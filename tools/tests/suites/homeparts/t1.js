@@ -38,7 +38,7 @@ async function open(b, when, d = data(), o = {}) {
   // the bar: まだ and 完了 at the foot, まだ at first; on きょう alone
   const bar = await p.evaluate(() => { const x = document.getElementById("homeParts"), r = x.getBoundingClientRect();
     return { on: getComputedStyle(x).display, words: [...x.querySelectorAll("button")].map((y) => y.textContent + (y.getAttribute("aria-pressed") === "true" ? "*" : "")).join("|"), label: x.getAttribute("aria-label"), bottom: Math.round(innerHeight - r.bottom), tabTop: Math.round(document.querySelector(".menu").getBoundingClientRect().top), barBottom: Math.round(r.bottom) }; });
-  ok(bar.on === "flex" && bar.words === "まだ*|完了" && bar.label === "きょうのタイルの表示の切り替え" && bar.barBottom <= bar.tabTop, "the bar: まだ・完了 over the tab bar, まだ at first", bar);
+  ok(bar.on === "flex" && bar.words === "まだ*|完了" && bar.label === "つみあげるのタイルの表示の切り替え" /* (the page called つみあげる since 2026-11-30, the user's call) */ && bar.barBottom <= bar.tabTop, "the bar: まだ・完了 over the tab bar, まだ at first", bar);
   // every tile まだ at first: nothing of today's yet (yesterday's 日記 and 勉強, a 固定費, last night's おやすみ don't count)
   const all0 = await shown(p);
   ok(["journal", "study", "money", "h4sleep", "todo", "routine", "calendar", "weather", "h3time", "h4memo"].every((k) => all0.includes(k)), "まだ: every tile at first (yesterday's, a 固定費, last night's おやすみ: not today's put in)", all0);
