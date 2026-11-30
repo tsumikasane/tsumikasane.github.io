@@ -1,5 +1,5 @@
-// つみかさね その8 10 なかよし度: taken out at the user's call (2026-11-21, tools/REMOVED.md). つみねこ pressed still says
-// its words; the times it was petted, kept in this browser before, are left as they were, counted no more. Through the
+// つみかさね その8 10 なかよし度: taken out at the user's call (2026-11-21, tools/REMOVED.md). つみねこ pressed is glad (its
+// words at a press: taken out at the user's call, 2026-11-30); the times it was petted, kept in this browser before, are left as they were, counted no more. Through the
 // hook build at 8840
 process.env.URL0 = process.env.URL0 || "http://localhost:8840/";
 const { chromium } = require("playwright");
@@ -16,7 +16,7 @@ const today = "2026-11-14";
   const xy = await p.evaluate(() => { const g = window.__ts8.geo(), r = document.getElementById("tsumiCanvas").getBoundingClientRect(); return g?.nekoAt ? { x: r.left + (g.nekoAt.x0 + g.nekoAt.x1) / 2, y: r.top + (g.nekoAt.y0 + g.nekoAt.y1) / 2 + 6 } : null; });
   ok(!!xy, "つみねこ on the stairs");
   if (xy) for (let i = 0; i < 3; i++) { await p.mouse.click(xy.x, xy.y); await p.waitForTimeout(300); }
-  ok(await p.isVisible("#nekoSay"), "pressed: its words, as before");
+  ok(!(await p.isVisible("#nekoSay")), "pressed: no words (taken out at the user's call, 2026-11-30)");
   const kept = await p.evaluate((P) => JSON.parse(localStorage.getItem(P + "tsumiPets")), P);
   ok(kept && kept.day === "2026-11-13" && kept.n === 10 && kept.total === 25, "pressed 3 times: nothing counted, the pets kept before left as they were", kept);
   ok(!(await p.$("#ts8Friend")), "no なかよし度");

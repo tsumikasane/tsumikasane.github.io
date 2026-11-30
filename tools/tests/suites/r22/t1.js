@@ -34,19 +34,20 @@ async function addMeal(p, text = "おにぎり") {
   const n0 = await p.evaluate(() => window.__ts.shown().length);
   ok(n0 === 2231 && !p.errs.length, "the page opens with every block, no error", [n0, p.errs]);
   ok(await p.isVisible("#tsumiAdd"), "③ ＋ by the gear");
-  // ⑧ the cat: in sight at the summit, pressed → its words, the next at the next press
+  // ⑧ the cat: in sight at the summit, pressed → glad, no words (its word at a press: taken out at the user's call,
+  // 2026-11-30, tools/REMOVED.md); its words when made glad otherwise, as they were
   await p.click("#tsumiToTop").catch(() => {}); await p.waitForTimeout(300);
   let xy = await nekoXY(p), lines = await p.evaluate(() => window.__ts.lines());
   ok(!!xy && lines[0] === "きょうは 5 こ積んだね。えらい！" && lines.some((l) => l.startsWith("436 日つづけて")) && lines.some((l) => l === "あと 47 こで 67 段目ができるよ") && lines.some((l) => l === "あと 269 こで「ケーキを食べる」だよ") && !lines.some((l) => /^(いまの高さは|このペースなら|きょうの目標まで|今月の目標まで)/.test(l)), "⑧ what it may say (高さ, このペースなら, the goals: taken out with them, 2026-11-21)", lines);
   await p.mouse.click(xy.x, xy.y); await p.waitForTimeout(250);
-  ok(await p.isVisible("#nekoSay") && (await txt(p, "#nekoSay")) === lines[0].replace(/\s+/g, " ") && (await txt(p, "#nekoSaySr")) === lines[0], "⑧ pressed: its first word, in a bubble and read out", await txt(p, "#nekoSay"));
+  ok(!(await p.isVisible("#nekoSay")) && (await txt(p, "#nekoSaySr")) !== lines[0], "⑧ pressed: no words (taken out, 2026-11-30)", [await txt(p, "#nekoSay"), await txt(p, "#nekoSaySr")]);
   ok(await p.evaluate(() => { const g = window.__ts.geo(); return !!g; }), "⑧ (stairs drawn)");
   await p.mouse.click(xy.x, xy.y); await p.waitForTimeout(250);
-  ok((await txt(p, "#nekoSaySr")) === lines[1], "⑧ pressed again: the next", await txt(p, "#nekoSaySr"));
-  // a press on a block: the bubble goes, the block is shown
+  ok(!(await p.isVisible("#nekoSay")) && (await txt(p, "#nekoSaySr")) !== lines[1], "⑧ pressed again: none still", await txt(p, "#nekoSaySr"));
+  // a press on a block: the block is shown, no words
   const bx = await p.evaluate(() => { const g = window.__ts.geo(), r = document.getElementById("tsumiCanvas").getBoundingClientRect(); return { x: r.left + g.ox + g.pitch * 0.5, y: r.top + g.gridH - g.pitch * 0.5 }; });
   await p.mouse.click(bx.x, bx.y); await p.waitForTimeout(250);
-  ok(!(await p.isVisible("#nekoSay")), "⑧ a press elsewhere: its words go");
+  ok(!(await p.isVisible("#nekoSay")), "⑧ a press elsewhere: no words");
   // ⑦ 高さくらべ: taken out at the user's call (2026-11-21, tools/REMOVED.md): 「N こ目」 a word again, no press for the height
   ok(await p.locator("#tsumiTip button", { hasText: "こ目" }).count() === 0 && (await txt(p, "#tsumiTip")).includes("こ目") && !(await p.$("#tsumiInfo")), "⑦ 「N こ目」: no press for the height", await txt(p, "#tsumiTip"));
   await p.click("#tsumiSettings"); await p.waitForTimeout(700);
@@ -191,8 +192,8 @@ async function addMeal(p, text = "おにぎり") {
   ok(await p.evaluate(() => window.__ts.shown().length) === 149, "149 blocks");
   await p.click("#tsumiToTop").catch(() => {}); await p.waitForTimeout(200);
   xy = await nekoXY(p);
-  if (xy) { await p.mouse.click(xy.x, xy.y); await p.waitForTimeout(250); }
-  ok((await txt(p, "#nekoSaySr")) === "きょうはまだ積んでないよ。1こだけでも積もう", "⑧ nothing today, in the evening (first: つみねこのおねがい was taken out, 2026-11-19)", await txt(p, "#nekoSaySr"));
+  lines = await p.evaluate(() => window.__ts.lines());
+  ok(!!xy && lines[0] === "きょうはまだ積んでないよ。1こだけでも積もう", "⑧ nothing today, in the evening: its first word when made glad (first: つみねこのおねがい was taken out, 2026-11-19; not said at a press since 2026-11-30)", lines);
   ok(await p.evaluate(() => window.__ts.look(149)) === "1" && await p.evaluate(() => [...document.querySelectorAll("#nekoCloset [data-item]")].length) === 0, "⑨ 100 and more: the scarf only, no season now (着せかえ taken out: nothing to pick)");
   // ② カレンダー: taken out at the user's call (2026-11-21, tools/REMOVED.md): the switch 大きく・全体・種類; カレンダー kept as
   // the view on this phone before, the stairs; 種類 still in their place

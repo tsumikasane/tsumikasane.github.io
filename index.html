@@ -23798,7 +23798,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // what the mouse shows there (tsumiTarget): a block; or a month's name, or a finger's width round it (less in 全体),
     // its first block (the user's calls: pressing one did nothing; then it was hard to hit); a place to come, nothing
     const hit = tsumiTarget(px, py);
-    if (hit?.neko) { petNeko(); return; } // ⑧
+    if (hit?.neko) { petNeko(false); return; } // ⑧ (glad, its hearts; its word at a press: taken out, 2026-11-30)
     if (hit?.m !== undefined) { goTsumiMonth(hit.m); return; }
     if (hit?.ghost !== undefined) { showTsumiGhost(hit.ghost, g.big && !g.near); return; } // (その5 1)
     if (!hit) { drawTsumi(); return; }
@@ -24841,7 +24841,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 14:29"; // afd26dd0 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 15:09"; // e5fa301b (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -29982,11 +29982,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const BLOCK_CM = 10;
   const fmtH = (n) => { const m = (n * BLOCK_CM) / 100; return m >= 1000 ? `${fmtN(Math.round(m))} m` : `${fmtN(Math.floor(m))}.${Math.round(m * 10) % 10} m`; };
 
-  // ⑧ つみねこ pressed (the user's call): glad, hearts over it, and a word on how things are going, the next one at the
-  // next press; in a bubble on its left (over it where the left has no room), read out too
+  // ⑧ つみねこ pressed (the user's call): glad, hearts over it (and a word on how things are going, in a bubble, at each
+  // press: taken out at the user's call, 2026-11-30, tools/REMOVED.md). Made glad by 記念日's line, はじめてからの記念日's,
+  // 記録更新's, クイズ answered right and おかえりなさい (say), it still says one, the next one the next time; in a
+  // bubble on its left (over it where the left has no room), read out too
   let nekoTalk = { at: 0, i: -1 }, nekoSayTimer = 0;
   const tsPetOn = () => !!tsPet && performance.now() < tsPet.end;
-  function petNeko() {
+  function petNeko(say = true) {
     const start = performance.now(), p = tsPet = { start, end: start + 1600 };
     const frame = () => {
       if (tsPet !== p || tab !== "tsumi") return;
@@ -29996,6 +29998,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     };
     if (reduceMotion.matches) drawTsumi(); else requestAnimationFrame(frame);
     setTimeout(() => { if (tsPet === p) { tsPet = null; if (tab === "tsumi") drawTsumi(); } }, 1700); // a hidden page draws no frames
+    if (!say) return;
     const lines = nekoLines(), now = Date.now();
     nekoTalk = { at: now, i: now - nekoTalk.at < 8000 ? (nekoTalk.i + 1) % lines.length : 0 };
     showNekoSay(lines[nekoTalk.i]);
