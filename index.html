@@ -24819,7 +24819,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月1日 0:53"; // 00e5bc65 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月1日 1:03"; // 0bf90003 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -46049,8 +46049,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const q = td6Quiet(), st = pushState();
     $("td6QuietOn").checked = q.on;
     for (const [id, v] of [["td6QuietFrom", q.from], ["td6QuietTo", q.to]]) { const f = $(id); if (document.activeElement !== f) f.value = v; f.disabled = !q.on; }
-    $("td6QuietFoot").textContent = !q.on ? "決めた時間に入るToDoのお知らせ（時刻・前もって・返事待ち・朝のまとめなど）を、終わりの時刻にまとめて届けます。その間の再通知はしません。"
-      : st === "on" ? `${q.from}〜${q.to} に入るToDoのお知らせは、${q.to} にまとめて届きます。その間の再通知はしません。` : pushWords(st).replace("通知アラーム", "お知らせ");
+    // (off: 「決めた時間に入るToDoのお知らせ（時刻・前もって・返事待ち・朝のまとめなど）を、終わりの時刻にまとめて届けます。その間の
+    // 再通知はしません。」: taken out at the user's call, 2026-11-30, tools/REMOVED.md; the foot hidden then)
+    const quietWords = !q.on ? "" : st === "on" ? `${q.from}〜${q.to} に入るToDoのお知らせは、${q.to} にまとめて届きます。その間の再通知はしません。` : pushWords(st).replace("通知アラーム", "お知らせ");
+    $("td6QuietFoot").textContent = quietWords; $("td6QuietFoot").hidden = !quietWords;
   }
   function saveTd6Quiet(patch) { act(() => settings.set(TD6_QUIET_ID, { ...td6Quiet(), ...patch, updatedAt: Date.now() })); renderTd6Quiet(); }
   $("td6QuietOn").addEventListener("change", (ev) => { saveTd6Quiet({ on: ev.target.checked }); if (ev.target.checked && pushState() === "off") pushEnable().then(renderTd6Quiet); });

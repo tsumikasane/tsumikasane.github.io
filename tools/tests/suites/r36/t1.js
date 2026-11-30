@@ -198,7 +198,9 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00"), WK = "2026-11-08";
   const before = await W(p, "alarms", WHEN.getTime());
   ok(before.some((a) => a.tag === "todo:h:2026-11-11" && a.at === at("2026-11-11", "20:00")) && before.some((a) => a.tag === "todo:c:2026-11-11"), "⑧ (before: at their times)");
   await p.click("#todoSettings"); await p.waitForTimeout(800);
-  ok(!(await p.isChecked("#td6QuietOn")) && (await p.isDisabled("#td6QuietFrom")) && (await txt(p, "#td6QuietFoot")).startsWith("決めた時間に入るToDoのお知らせ"), "⑧ in 編集, off at first");
+  // (off, its words 「決めた時間に入るToDoのお知らせ（…）を、終わりの時刻にまとめて届けます。その間の再通知はしません。」: taken out at
+  // the user's call, 2026-11-30, tools/REMOVED.md; the foot hidden)
+  ok(!(await p.isChecked("#td6QuietOn")) && (await p.isDisabled("#td6QuietFrom")) && !(await p.evaluate(() => document.body.innerText.includes("決めた時間に入るToDoのお知らせ"))) && (await p.isHidden("#td6QuietFoot")), "⑧ in 編集, off at first (no words under it)");
   const sig0 = await W(p, "sig");
   await p.click("#td6QuietOn"); await p.waitForTimeout(300);
   await p.fill("#td6QuietFrom", "19:00"); await p.dispatchEvent("#td6QuietFrom", "change");
