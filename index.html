@@ -24819,7 +24819,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月1日 1:03"; // 0bf90003 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月1日 1:10"; // 7f0bd5d3 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -32386,9 +32386,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function renderTdBadge() {
     const on = tdBadgeOn(), st = pushState();
     $("tdBadgeOn").checked = on;
-    $("tdBadgeFoot").textContent = !on ? "ホーム画面のアイコンに、期限切れときょうのToDoの数を出します（つみかさねの「1」のしるしの代わりに）。"
-      : st === "on" ? "アプリを使ったときと、朝のまとめ・夜のお知らせが届いたときに、数字が変わります。"
+    // (off: 「ホーム画面のアイコンに、期限切れときょうのToDoの数を出します（つみかさねの「1」のしるしの代わりに）。」: taken out at
+    // the user's call, 2026-11-30, tools/REMOVED.md; the foot hidden then)
+    const badgeWords = !on ? "" : st === "on" ? "アプリを使ったときと、朝のまとめ・夜のお知らせが届いたときに、数字が変わります。"
       : st === "denied" || st === "unsupported" ? pushWords(st) : "この端末で通知を受け取れるようにすると、数字が出ます。";
+    $("tdBadgeFoot").textContent = badgeWords; $("tdBadgeFoot").hidden = !badgeWords;
   }
   $("tdBadgeOn").addEventListener("change", (ev) => {
     act(() => settings.set("tdBadge", { on: ev.target.checked, updatedAt: Date.now() }));
