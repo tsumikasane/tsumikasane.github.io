@@ -51,8 +51,8 @@ const setting = (p, id) => p.evaluate(({ P, id }) => (JSON.parse(localStorage.ge
   ok((await p.getAttribute(".wx-daycard", "class")) === "card wx-daycard wx14-sky sun", "① today in the sun's colour", await p.getAttribute(".wx-daycard", "class"));
   // ④ eastward: head wind there, tail wind back
   ok((await txt(p, "#wx14Wind")) === flat("行き（8:00）は向かい風（東の風 6 m/s）。帰り（18:00）は追い風（東の風 5 m/s）。向かい風のときは、時間に余裕をもって"), "④ head wind there, tail wind back", await txt(p, "#wx14Wind"));
-  // ⑧ the week's rain against the normal
-  ok((await txt(p, "#wx14WeekRain")) === flat("この1週間の雨の量：合わせて 18 mm（平年のこのころの1週間は 22 mm。平年の 82%）"), "⑧ 18 mm against 22", await txt(p, "#wx14WeekRain"));
+  // ⑧ the week's rain against the normal: taken out at the user's call (2026-11-30, tools/REMOVED.md)
+  ok(!(await p.$("#wx14WeekRain")) && !(await txt(p, ".wx-days, #calPanelBody")).includes("この1週間の雨の量"), "⑧ (taken out) no 1週間の雨の量");
   // ⑩ the 16 days as a graph: taken out with 2週間（8日目から） at the user's call (2026-11-25, tools/REMOVED.md)
   ok(!(await p.$("#wx14Long")) && !(await p.$("#wx5Long")) && !(await p.$$eval("#calPanelBody > h3.group-head", (l) => l.some((x) => x.textContent.startsWith("2週間")))), "⑩ the 16 days' graph gone, with 2週間");
   // ① 11/19's rain colour (③ the plants, in 暮らしのひとこと: taken out 2026-11-18)

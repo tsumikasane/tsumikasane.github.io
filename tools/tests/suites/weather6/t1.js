@@ -31,9 +31,9 @@ const pick = async (p, n) => { await p.click(`.wx-days li:nth-child(${n}) button
   let p = await open(b, "2026-11-16T10:00:00+09:00");
   ok(p.calls.some((u) => u.includes("hourly=") && u.includes("cape,visibility,wind_gusts_10m")), "④⑤⑥ the forecast asks for CAPE, visibility and gusts", p.calls[0]);
 
-  // ① the week as words, ⑦ the month's coldest and warmest coming
-  ok((await txt(p, "#wx6Story")).startsWith(flat("きょうとあしたは晴れ、11/18（水）はくもり、11/19（木）と11/20（金）は雨、11/21（土）と11/22（日）は晴れの予報です。11/19（木）は気温がぐっと下がり、最高 9°（前の日より −5°）。11/21（土）は気温がぐっと上がり、最高 18°（前の日より +8°）。11/19（木）の朝は、この1か月でいちばんの冷えこみになりそう（最低 -1°）。11/21（土）は、この1か月でいちばんあたたかくなりそう（最高 18°）。")), // (その10 ⑨ and later add their own after)
-    "①⑦ the week's story", await txt(p, "#wx6Story"));
+  // ① the week as words, ⑦ the month's coldest and warmest coming: taken out at the user's call (2026-11-30, tools/REMOVED.md);
+  // 1週間's heading and its days' list kept
+  ok(!(await p.$("#wx6Story")) && (await p.$$eval("h3.group-head", (l) => l.some((x) => x.textContent === "1週間"))) && (await p.$$eval(".wx-days li", (l) => l.length)) >= 5, "①⑦ the week's story gone (taken out); 1週間's days kept");
   // ② what to wear by the time of day: taken out with 服装のめやす at the user's call (2026-11-27, tools/REMOVED.md)
   ok(!(await p.$("#wx6Times, .wx6-times")) && !(await txt(p, "#calPanelBody")).includes("服装のめやす"), "② 時間帯ごとの服装 gone (with 服装のめやす)");
   // ④ unstable, ⑥ strong wind

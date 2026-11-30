@@ -60,11 +60,9 @@ const ah = (rh) => { let s = 0, n = 0; for (let h = 7; h <= 21; h++) { const t =
   const b = await chromium.launch();
   let p = await open(b, "2026-11-16T10:00:00+09:00", { settings: [{ id: "wxCommute", on: true, go: "08:00", back: "18:00", weekdays: true, updatedAt: 1 }, { id: "wxMyThings", items: [{ w: "レインブーツ", when: "wet" }, { w: "水筒", when: "always" }], updatedAt: 1 }] });
 
-  // ③ 15 days since the last rain
-  ok((await txt(p, "#wx6Story")).endsWith("11/19（木）は、15日ぶりの雨になりそうです。"), "③ the first rain in 15 days", await txt(p, "#wx6Story"));
-  // ⑧ the days off: 11/21〜11/23 (勤労感謝の日), 11/23 from the 16 days
-  ok((await txt(p, "#wx11RestSay")) === "次の休みは11/21（土）から3連休（勤労感謝の日）。11/23（月）は雨の予報です。" && (await p.$$eval("#wx11Rest li", (l) => l.map((x) => x.getAttribute("aria-label")))).join("｜") === "11月21日（土）、晴れ、最高18度、最低8度、降水確率10%｜11月22日（日）、晴れ、最高17度、最低7度、降水確率5%｜11月23日（月）（勤労感謝の日）、雨、最高17度、最低8度、降水確率70%",
-    "⑧ 11/21〜11/23", [await txt(p, "#wx11RestSay"), await p.$$eval("#wx11Rest li", (l) => l.map((x) => x.getAttribute("aria-label")))]);
+  // ③ 15 days since the last rain (in 1週間's words) and ⑧ the days off (休みの天気): taken out at the user's call
+  // (2026-11-30, tools/REMOVED.md)
+  ok(!(await p.$("#wx6Story, #wx11Rest, #wx11RestSay")) && !(await p.$$eval("h3.group-head", (l) => l.some((x) => x.textContent === "休みの天気"))), "③ ⑧ (taken out): no week's words, no 休みの天気");
   // ⑩ a past day's weather (過去の天気): taken out at the user's call (2026-11-24, tools/REMOVED.md): no section, nor its
   // chip, nor the day asked of the archive
   ok(!(await p.$("#wx11Past")) && !(await p.$("#wx7-past")) && !(await p.$$eval("#wx7Jump button", (l) => l.some((x) => x.textContent === "過去の天気"))) && !p.calls.some((u) => u.includes("start_date=2025-11-16&end_date=2025-11-16")), "⑩ gone");
@@ -114,8 +112,7 @@ const ah = (rh) => { let s = 0, n = 0; for (let h = 7; h <= 21; h++) { const t =
 
   // ③ dry days on end: a dry, warm and humid week (19:00, the page at tomorrow) (⑤ mould, in 暮らしのひとこと: taken out 2026-11-18)
   p = await open(b, "2026-11-16T19:00:00+09:00", {}, humid);
-  ok((await txt(p, "#wx6Story")).endsWith("雨の降らない日が12日続いていて、この先1週間も雨の予報はありません。乾燥や火の元に気をつけて。"), "③ 12 dry days and none in the week", await txt(p, "#wx6Story"));
-  ok((await txt(p, "#wx11RestSay")) === "次の休みは11/21（土）から3連休（勤労感謝の日）。11/23（月）は雨の予報です。", "⑧ the same days off in the evening");
+  ok(!(await p.$("#wx6Story, #wx11RestSay")), "③ ⑧ (taken out) in the evening too");
   ok(!p.errs.length, "no page errors (evening)", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

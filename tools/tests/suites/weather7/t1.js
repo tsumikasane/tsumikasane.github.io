@@ -46,9 +46,9 @@ async function open(b, when, more = {}, o = {}) {
   ok(y > 0 && y < 140, "① 1週間 pressed: its heading at the top", y);
   // ④ the week's rainy days with plans
   ok((await txt(p, "#wx7RainPlans li")) === "11/19（木）雨12〜21時10:00授業、17:00バイト｜11/20（金）雨70%15:00歯医者", "④ 11/19 and 11/20 (not 11/18)", await txt(p, "#wx7RainPlans li"));
-  // ⑧ the weather and the runs
-  ok((await txt(p, "#wx7Runs .wx-line")) === "晴れ・くもりの日：24日のうち4日走りました合わせて18km（1回平均4.5km）｜雨・雪の日：6日のうち1日走りました合わせて2km（1回平均2km）。エアロバイクは2日", "⑧ dry and wet days", await txt(p, "#wx7Runs .wx-line"));
-  // ⑩ the year, still asked for (1週間の雨の量 and 先の日の天気 use it; its own section taken out 2026-11-18)
+  // ⑧ the weather and the runs (天気とラン（この1か月）): taken out at the user's call (2026-11-30, tools/REMOVED.md)
+  ok(!(await p.$("#wx7Runs")) && !(await p.$$eval("h3.group-head", (l) => l.some((x) => x.textContent.startsWith("天気とラン")))) && !(await p.$$eval("#wx7Jump button", (l) => l.some((x) => x.dataset.key === "runs" || x.textContent.includes("天気とラン")))), "⑧ 天気とラン gone (taken out), nor its chip");
+  // ⑩ the year, still asked for (先の日の天気 uses it, and 1週間の雨の量 till 2026-11-30; its own section taken out 2026-11-18)
   ok(p.calls.some((u) => u.includes("archive-api") && u.includes("start_date=2016-01-01") && u.includes("end_date=2025-12-31")), "⑩ the 10 years asked for");
   // ⑥ the wind's way
   await p.click('#wx3Seg [data-view="wind"]'); await p.waitForTimeout(300);

@@ -40,8 +40,8 @@ async function open(b, when, more = {}) {
   // ② the day before, the day and the day after
   const three = await p.$$eval("#wx10Three [role=listitem]", (l) => l.map((x) => x.getAttribute("aria-label")));
   ok(JSON.stringify(three) === JSON.stringify(["きのう、くもり、最高16度、最低8度、降水確率20%", "きょう、晴れ、最高15度、最低7度、降水確率40%", "あした、晴れ、最高16度、最低6度、降水確率10%"]), "② きのう・きょう・あした", three);
-  // ⑨ the first frost
-  ok((await txt(p, "#wx6Story")).includes("11/19（木）の朝は、この冬はじめて0°を下回りそうです。"), "⑨ the winter's first 0° and under", await txt(p, "#wx6Story"));
+  // ⑨ the first frost, in 1週間's words: taken out with them at the user's call (2026-11-30, tools/REMOVED.md)
+  ok(!(await p.$("#wx6Story")), "⑨ (taken out with 1週間's words)");
   // ① the page in brief
   await p.click('#wx7Jump [data-key="simple"]'); await p.waitForTimeout(400);
   const chips = await p.$$eval("#wx7Jump button", (l) => l.map((x) => x.textContent));
