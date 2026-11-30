@@ -2404,11 +2404,12 @@ details.bt9-parts > summary { cursor: pointer; color: var(--accent); min-height:
 .bt14-left li { display: grid; grid-template-columns: 1.2em minmax(0, 1fr); gap: 4px; line-height: 1.45; }
 .bt14-left li > span:last-child { display: grid; }
 .bt14-left li.ok .bt14-mark { color: var(--c-money); font-weight: 700; }
-/* バイト その15: ① ② the job's form, ③ ひな形, ④ 掛け持ち, ⑤ バイトと勉強, ⑥ やりくり, ⑧ バイト探し, ⑩ 目標に届く入れ方 */
+/* バイト その15: ① ② the job's form, ③ ひな形, ④ 掛け持ち, ⑤ バイトと勉強, ⑧ バイト探し, ⑩ 目標に届く入れ方 (⑥ やりくり: taken out
+   at the user's call, 2026-11-30, tools/REMOVED.md) */
 .bt15-form-note { margin: 0; }
-.bt15-multi, .bt15-purse, .bt15-weeks { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.bt15-multi-card, .bt15-study, .bt15-purse-card, .bt15-reach { display: grid; gap: 6px; }
-:is(.bt15-multi-card, .bt15-study, .bt15-purse-card, .bt15-reach) p { margin: 0; }
+.bt15-multi, .bt15-weeks { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.bt15-multi-card, .bt15-study, .bt15-reach { display: grid; gap: 6px; }
+:is(.bt15-multi-card, .bt15-study, .bt15-reach) p { margin: 0; }
 .bt15-multi li { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); gap: 6px; line-height: 1.45; }
 .bt15-multi li > span:last-child { display: grid; }
 .bt15-study { --bt15-job: #2a78d6; --bt15-st: var(--c-study); }
@@ -2427,11 +2428,7 @@ details.bt9-parts > summary { cursor: pointer; color: var(--accent); min-height:
 .bt15-table table { width: 100%; margin-top: 6px; border-collapse: collapse; font-size: var(--t-foot); font-variant-numeric: tabular-nums; }
 .bt15-table :is(th, td) { padding: 3px 4px; border-bottom: .5px solid var(--separator); text-align: right; font-weight: 400; }
 .bt15-table :is(th[scope="row"], thead th:first-child) { text-align: left; }
-.bt15-purse li { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; line-height: 1.45; }
-.bt15-purse li > span:first-child { min-width: 0; }
-.bt15-purse .amount { flex: none; font-variant-numeric: tabular-nums; }
-.bt15-purse-sum { padding-top: 4px; border-top: .5px solid var(--separator); font-weight: 600; }
-.bt15-purse-big { font-size: var(--t-title, 1.15em); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* (⑥ やりくり's rows, its のこり and its 1日あたり in large: taken out with it, 2026-11-30) */
 .bt15-reach-days { font-weight: 600; }
 /* バイト その16: ① カードを選ぶ, ② 仮のシフト, ③ 定期券, ④ シフト希望, ⑧ バイトの日の支出 */
 .bt16-tent-card, .bt16-pass-card, .bt16-asked-card { display: grid; gap: 6px; }
@@ -24911,7 +24908,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 10:21"; // 3f224e61 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 10:29"; // 71a88050 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -65331,8 +65328,8 @@ ${parts.join("\n")}
   }
 
   // ⑥ 次の給料日 (「次の給料日」 under 次のバイト: each job's soonest 給料日, あと ○ 日 and 約 ○円（○月分）): taken out at the
-  // user's call (2026-11-27, tools/REMOVED.md). It kept nothing of its own; the cards after it (次の給料日までのやりくり and
-  // the others) go after 次のバイト as they were
+  // user's call (2026-11-27, tools/REMOVED.md). It kept nothing of its own; the cards after it (次の給料日までのやりくり, itself taken
+  // out 2026-11-30, and the others) go after 次のバイト as they were
 
   // ⑦ 出来高: a shift's 件数 at its job's price, in its pay
   function bt10Units(x, job) { return num(x && x.units) > 0 && num(job && job.unitPrice) > 0 ? num(x.units) * num(job.unitPrice) : 0; }
@@ -66858,7 +66855,7 @@ ${parts.join("\n")}
 
   // ---------- バイト その15 ①〜⑩ (the user's calls, 2026-11-16): the last train (①), a shop counting in 15 minutes or so
   // (②), messages of the user's own (③), the hours of two jobs counted as one (④), バイト and 勉強 a week (⑤), the money to
-  // the next 給料日 (⑥), 年末調整 and 源泉徴収票 (⑦), jobs looked for (⑧), the plans before and after a shift (⑨), and the
+  // the next 給料日 (⑥, taken out at the user's call 2026-11-30, tools/REMOVED.md), 年末調整 and 源泉徴収票 (⑦), jobs looked for (⑧), the plans before and after a shift (⑨), and the
   // days that would reach the month's aim (⑩); ⑧ taken off 2026-11-19 (tools/REMOVED.md). ③ 連絡のひな形 taken off 2026-11-19 (the user's call, tools/REMOVED.md). Function declarations and var, as
   // the page may draw before this runs ----------
   function bt15Hm(m) { return `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`; }
@@ -66993,46 +66990,10 @@ ${parts.join("\n")}
           el("tbody", {}, ws.map((w) => el("tr", {}, el("th", { scope: "row" }, w.cur ? "今週" : `${fmtMD(w.from)}〜${fmtMD(w.to)}`), el("td", {}, h(w.job)), el("td", {}, h(w.st))))))));
   }
 
-  // ⑥ 次の給料日まで: from the last 給料日 (any job's, with pay), what came in and went out in 家計簿, the 固定費 still to go
-  // before the next one, and so what a day there is to spend until it; while 家計簿 has income since that day
-  function bt15Paydays() {
-    const out = [];
-    for (const j of jobList()) for (let i = -3; i <= 3; i++) for (const p of payParts(j, addMonths(periodMonthOf(j, todayKey), i))) { // (a month paid twice: each 給料日)
-      if (p.payday && p.amount > 0) out.push({ j, ym: p.ym, day: p.payday, amount: p.amount });
-    }
-    return out;
-  }
-  function bt15Purse() {
-    const ps = bt15Paydays(), past = ps.filter((x) => x.day <= todayKey).sort((a, b) => b.day.localeCompare(a.day)), next = ps.filter((x) => x.day > todayKey).sort((a, b) => a.day.localeCompare(b.day));
-    if (!past.length || !next.length) return null;
-    const from = past[0].day, to = next[0].day, at = (e) => isDay(e.date || "") && e.date >= from && e.date <= todayKey;
-    const got = sum(expenses.items.filter((e) => e.kind === "in" && at(e)), (e) => num(e.amount));
-    if (!(got > 0)) return null;
-    const spent = sum(expenses.items.filter((e) => e.kind !== "in" && at(e)), (e) => num(e.amount)), fx = [];
-    for (const f of fixedList()) {
-      if (f.kind === "in" || !(num(f.amount) > 0) || !isDay(f.since || "")) continue;
-      for (let ym = monthOf(addDays(todayKey, 1)); ym <= monthOf(to); ym = addMonths(ym, 1)) {
-        const d = fixedDay(f, ym);
-        if (d > todayKey && d < to && d >= f.since && !expenses.get(`fx-${f.id}-${ym}`)) fx.push({ f, d, amount: Math.round(num(f.amount)) });
-      }
-    }
-    fx.sort((a, b) => a.d.localeCompare(b.d));
-    const left = Math.round(got - spent - sum(fx, (x) => x.amount)), days = Math.max(1, Math.round((parseYmd(to) - parseYmd(todayKey)) / 864e5));
-    return { from, to, got, spent, fx, left, days, perDay: Math.floor(left / days), nexts: next.filter((x) => x.day === to) };
-  }
-  function renderBt15Purse() {
-    const box = $("bt15Purse"), r = jobList().length ? bt15Purse() : null;
-    box.hidden = !r;
-    if (!r) { box.replaceChildren(); return; }
-    const many = jobList().length > 1, li = (w, v, cls = "") => el("li", { class: cls || null }, el("span", {}, w), el("span", { class: "amount" + (v < 0 && cls ? " warn" : "") }, `${v < 0 ? "−" : ""}${fmtYen(Math.abs(v))}`));
-    setChildren(box, el("strong", { class: "bt2-head" }, "次の給料日までのやりくり"),
-      el("p", { class: "bt15-purse-big" + (r.left < 0 ? " warn" : "") }, r.left >= 0 ? bt4Ph("1日あたり", `${fmtYen(r.perDay)} 使えます`) : bt4Ph("このままだと", `${fmtYen(-r.left)} 足りません`)),
-      el("p", { class: "sub" }, bt4Ph(`${fmtMDW(r.to)}の給料日まで あと ${r.days} 日`, `（見込み 約 ${fmtYen(sum(r.nexts, (x) => x.amount))}${many ? `・${r.nexts.map((x) => x.j.name || "バイト先").join("と")}` : ""}）`)),
-      el("ul", { class: "bt15-purse" }, li(`${fmtMD(r.from)}からの収入`, r.got), li(`${fmtMD(r.from)}からの支出`, -r.spent),
-        r.fx.length ? li(bt4Ph("これからの固定費", `（${r.fx.map((x) => `${fmtMD(x.d)} ${x.f.name || "固定費"}`).join("・")}）`), -sum(r.fx, (x) => x.amount)) : null,
-        li("のこり", r.left, "bt15-purse-sum")),
-      el("p", { class: "sub" }, "前の給料日からの、家計簿の収入と支出で数えています。"));
-  }
+  // (⑥ 次の給料日までのやりくり: from the last 給料日 (any job's, with pay), what came in and went out in 家計簿 and the 固定費
+  // still to go before the next one, so 1日あたり ○円 使えます (or このままだと ○円 足りません) till it, あと ○ 日 and its
+  // 見込み, with 「前の給料日からの、家計簿の収入と支出で数えています。」: taken out at the user's call, 2026-11-30,
+  // tools/REMOVED.md. It kept nothing of its own; 家計簿's records are as they were)
 
   // ⑧ バイト探し (応募したところ, and its interviews' お知らせ): taken out at the user's call (2026-11-19, tools/REMOVED.md); what
   // was put in (settings bt15: hunt, huntOff) stays
@@ -67124,21 +67085,19 @@ ${parts.join("\n")}
     });
   }
 
-  // made once into バイト's part: ⑥ after 次のバイト (after 次の給料日 until it was taken off, 2026-11-27), ④⑤ after the week's
-  // shifts in bands, ⑩ under 月の目標 (⑦ 年末調整と源泉徴収票 taken off 2026-11-18, ⑧ バイト探し and ③ 連絡のひな形
-  // 2026-11-19, the user's calls)
+  // made once into バイト's part: ④⑤ after the week's shifts in bands, ⑩ under 月の目標 (⑥ やりくり, after 次のバイト: taken
+  // out 2026-11-30; ⑦ 年末調整と源泉徴収票 taken off 2026-11-18, ⑧ バイト探し and ③ 連絡のひな形 2026-11-19, the user's calls)
   function bt15Build() {
-    if ($("bt15Purse")) return;
+    if ($("bt15Multi")) return;
     const card = (id, cls) => el("div", { class: `card pad ${cls}`, id, hidden: true });
-    $("bt3Next").after(card("bt15Purse", "bt15-purse-card"));
     $("bt6Cal").after(card("bt15Multi", "bt15-multi-card"), card("bt15Study", "bt15-study")); // (after 1週間の勤務 until it was taken off, 2026-11-19)
     $("bt3Aim2").after(card("bt15Reach", "bt15-reach"));
   }
   function renderBt15() {
     bt15Build();
     const has = jobList().length > 0;
-    if (!has) { for (const id of ["bt15Purse", "bt15Multi", "bt15Study", "bt15Reach"]) $(id).hidden = true; return; }
-    draw(renderBt15Purse); draw(renderBt15Multi); draw(renderBt15Study); draw(renderBt15Reach);
+    if (!has) { for (const id of ["bt15Multi", "bt15Study", "bt15Reach"]) $(id).hidden = true; return; }
+    draw(renderBt15Multi); draw(renderBt15Study); draw(renderBt15Reach); // (⑥ やりくり: taken out, 2026-11-30)
   }
   // ---------- バイト その16 ①〜⑩ (the user's calls, 2026-11-16): the cards on the page, chosen (①), 仮 shifts made 確定 and
   // asked about (②), the 定期券's last day (③), シフト希望 marked as given (④), minutes early to be there (⑤), the month
@@ -67156,8 +67115,8 @@ ${parts.join("\n")}
   // ① ページに出すカード: those let go kept by id (with the account) and hidden by a rule of their own, whatever each card's
   // drawing says; chosen under the gear, by group
   var BT16_CARDS = [
-    ["上のほう", [["bt17Anniv", "勤続の記念日"], ["bt3Next", "次のバイト"], ["bt15Purse", "次の給料日までのやりくり"], ["bt16Tent", "まだ仮のシフト"], ["bt16Pass", "定期券の期限"], ["bt16Asked", "シフト希望を出したか"],
-      ["bt3Aim2", "月の目標"], ["bt17Caps", "月の上限・週の日数"], ["bt15Reach", "目標に届く入れ方"], ["bt17Raise", "時給アップまで"]]], // (期間の目標: taken out 2026-11-30)
+    ["上のほう", [["bt17Anniv", "勤続の記念日"], ["bt3Next", "次のバイト"], ["bt16Tent", "まだ仮のシフト"], ["bt16Pass", "定期券の期限"], ["bt16Asked", "シフト希望を出したか"],
+      ["bt3Aim2", "月の目標"], ["bt17Caps", "月の上限・週の日数"], ["bt15Reach", "目標に届く入れ方"], ["bt17Raise", "時給アップまで"]]], // (次の給料日までのやりくり and 期間の目標: taken out 2026-11-30)
     ["勤務を入れる", [["bt14Slips", "給料明細の写真"]]],
     ["勤務を見る", [["bt6Cal", "勤務カレンダー"], ["bt15Multi", "掛け持ちの日"], ["bt15Study", "バイトと勉強の時間"]]],
     ["1年・これまで", [["jobYear", "年に入る給料の見込み"], ["bt2Year", "月ごとの給料"],
@@ -67339,12 +67298,12 @@ ${parts.join("\n")}
   $("bt16PassChk").addEventListener("change", (ev) => bt16SaveAlarm({ passChk: ev.target.checked }));
   $("bt16CardsBox").addEventListener("toggle", () => renderBt16Cards());
 
-  // made once into バイト's part: ②③④ after やりくり, ⑦ after 何時間分？, and ① a way to the cards at the foot (⑧ バイトの日の
+  // made once into バイト's part: ②③④ after 次のバイト (after やりくり until it was taken out, 2026-11-30), ⑦ after 何時間分？, and ① a way to the cards at the foot (⑧ バイトの日の
   // 支出, after バイトと勉強, taken off 2026-11-19, the user's call; ⑨ 最低賃金, after やめたあとにすること, 2026-11-25)
   function bt16Build() {
     if ($("bt16Tent")) return;
     const card = (id, cls) => el("div", { class: `card pad ${cls}`, id, hidden: true });
-    $("bt15Purse").after(card("bt16Tent", "bt16-tent-card"), card("bt16Pass", "bt16-pass-card"), card("bt16Asked", "bt16-asked-card"));
+    $("bt3Next").after(card("bt16Tent", "bt16-tent-card"), card("bt16Pass", "bt16-pass-card"), card("bt16Asked", "bt16-asked-card")); // (where やりくり was, 2026-11-30)
     // (after バイト先の連絡先 till it went into the settings, 2026-11-28)
     $("bt10AlarmsCard").after(el("div", { class: "bt16-cards-link" }, el("button", { type: "button", class: "link-btn", id: "bt16CardsLink", onclick: (ev) => bt16OpenCards(ev) }, "ページに出すカードを選ぶ")));
   }

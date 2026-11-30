@@ -1,4 +1,5 @@
-// バイト その15 ①②④⑤⑥⑧⑨⑩: what is shown (⑦ 年末調整と源泉徴収票 は使う人が消した: 2026-11-18; its ticks stay in the data)
+// バイト その15 ①②④⑤⑥⑧⑨⑩: what is shown (⑦ 年末調整と源泉徴収票 は使う人が消した: 2026-11-18; its ticks stay in the data. ⑥ やりくり:
+// taken out at the user's call, 2026-11-30)
 process.env.URL0 = process.env.URL0 || "http://localhost:8876/";
 const { chromium } = require("playwright");
 const { P, at, phone, seed, shiftRow } = require("./lib");
@@ -29,8 +30,11 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   ok(st.rows.length === 8 && st.rows[6] === "11/8からの週：バイト 15.1 時間、勉強 1.5 時間" && st.rows[7] === "今週（ここまで）：バイト 0 時間、勉強 1 時間", "⑤ rows: " + JSON.stringify(st.rows));
   ok(JSON.stringify(st.text) === JSON.stringify(["この4週間の平均：バイト 週 6.3 時間・勉強 週 1 時間", "今週（ここまで）：バイト 0 時間・勉強 1 時間"]), "⑤ " + JSON.stringify(st.text));
   ok(JSON.stringify(st.bars[6]) === JSON.stringify(["100%", "10%"]) && JSON.stringify(st.keys) === JSON.stringify(["バイト", "勉強"]) && st.table === 8, "⑤ bars: " + JSON.stringify(st.bars));
-  // ⑥ 次の給料日まで: 11/10 から 収入 7,500・支出 4,200・11/23 のスマホ 2,500 → のこり 800 ÷ 5 日
-  ok((await txt(p, "#bt15Purse")) === "次の給料日までのやりくり 1日あたり 160 円 使えます 11月25日（水）の給料日まで あと 5 日（見込み 約 4,800 円・カフェ） 11/10からの収入 7,500 円 11/10からの支出 −4,200 円 これからの固定費（11/23 スマホ） −2,500 円 のこり 800 円 前の給料日からの、家計簿の収入と支出で数えています。", "⑥ " + (await txt(p, "#bt15Purse")));
+  // ⑥ 次の給料日までのやりくり (11/10 から 収入 7,500・支出 4,200・11/23 のスマホ 2,500 → のこり 800 ÷ 5 日 で 1日あたり 160 円):
+  // taken out at the user's call (2026-11-30, tools/REMOVED.md); 家計簿's records as they were
+  const purse = await p.evaluate((P) => ({ card: !!document.getElementById("bt15Purse"), text: (document.getElementById("moneyJob").innerText.match(/やりくり|使えます|足りません|家計簿の収入と支出で数えています/) || [null])[0],
+    ex: JSON.parse(localStorage.getItem(P + "expenses") || "[]").map((e) => e.id).sort().join() }), P);
+  ok(!purse.card && !purse.text && purse.ex.includes("x1"), "⑥ (taken out) 次の給料日までのやりくり: gone, 家計簿's records kept", purse);
   ok(!(await p.$("#bt15Tax")), "⑦ gone");
   // ⑧ お知らせ: none (面接の1時間前 went with バイト探し, 2026-11-19; ⑦ 12/1 の年末調整 no more, its taxChk though still in the data)
   const al = await p.evaluate(() => window.__bt15.alarms(Date.now()).filter((a) => /^bt15-/.test(a.tag)).map((a) => [a.tag, new Date(a.at).toISOString(), a.title, a.body]).sort((a, b) => a[1].localeCompare(b[1])));
