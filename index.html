@@ -4466,7 +4466,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal13-wk { font-size: 10px; line-height: 1.1; text-align: center; color: var(--muted); }
 .cal13-trash-list { margin-bottom: 8px; }
 .cal13-trash-add { display: grid; gap: 8px; margin-bottom: 8px; }
-.cal13-trash-add .sub { margin: 0; color: var(--muted); font-size: var(--t-sub); }
+/* (.cal13-trash-add .sub, 「曜日を選んで追加します。…」: taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
 .cal13-links { display: grid; gap: 6px; margin-bottom: 12px; }
 .cal13-link-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .cal13-link-list .link-btn { min-height: 36px; padding-inline: 0; overflow-wrap: anywhere; text-align: start; }
@@ -24822,7 +24822,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 20:31"; // 08656e1b (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 20:36"; // e19bbb19 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -36010,8 +36010,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const on = switchEl({ id: "cal13TrashOn" }), at = el("input", { type: "time", id: "cal13TrashAt", value: "20:00" });
     const when = el("select", { id: "cal13TrashWhen" }, el("option", { value: "eve" }, "前の日"), el("option", { value: "day" }, "その日"));
     $("cal12CountFoot").after(el("h3", { class: "group-head" }, "ゴミの日"), el("ul", { class: "list card cal13-trash-list", id: "cal13TrashList" }),
-      el("div", { class: "card pad cal13-trash-add" }, el("div", { class: "cal12-hw-row" }, name, el("button", { type: "button", class: "btn sm", "data-k": "trash-add", onclick: add }, "追加")), wds, nths,
-        el("p", { class: "sub" }, "曜日を選んで追加します。第何週を選ばなければ、毎週です。")),
+      el("div", { class: "card pad cal13-trash-add" }, el("div", { class: "cal12-hw-row" }, name, el("button", { type: "button", class: "btn sm", "data-k": "trash-add", onclick: add }, "追加")), wds, nths), // (「曜日を選んで追加します。第何週を選ばなければ、毎週です。」 under them: taken out at the user's call, 2026-11-30, tools/REMOVED.md)
       el("form", { class: "add", id: "cal13TrashForm", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() },
         el("label", { class: "flabel", for: "cal13TrashOn" }, "お知らせ"), el("div", { class: "ffield" }, on), ...recRow("いつ", when), ...recRow("時刻", at)),
       el("p", { class: "group-foot", id: "cal13TrashFoot" }));
