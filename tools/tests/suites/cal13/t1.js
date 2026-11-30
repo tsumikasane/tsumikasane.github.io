@@ -73,9 +73,10 @@ let b;
   await p.click("#cal13EvOn"); await p.waitForTimeout(400);
   await closeSheet(p);
 
-  // ③ 空き時間を探す: 土日・祝日, 夜; ⑦ 最近追加した予定
+  // ③ 空き時間を探す: 土日・祝日, 夜. (⑦ 最近追加した予定, 勉強会 11/18（水）18:00・きのうに追加 among them: taken out at the
+  // user's call, 2026-11-30, tools/REMOVED.md)
   await p.click("#calFind"); await p.waitForTimeout(700);
-  ok(nos(await txt(p, ".cal13-recent")).includes("勉強会11/18（水）18:00・きのうに追加"), "⑦ put in yesterday", await txt(p, ".cal13-recent"));
+  ok(!(await p.$(".cal13-recent")) && !(await p.evaluate(() => document.body.innerText.includes("最近追加した予定"))), "⑦ (taken out) 最近追加した予定: gone");
   await p.evaluate(() => { window.__shared = []; navigator.share = (d) => { window.__shared.push(d); return Promise.resolve(); }; });
   await p.click('.cal5-free [data-k="free-120"]'); await p.waitForTimeout(300);
   await p.click('[data-k="free-we"]'); await p.waitForTimeout(300);

@@ -24858,7 +24858,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 11:12"; // eb55b1c8 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 12:41"; // f8974ade (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -34191,7 +34191,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("button", { type: "button", class: "btn sm", "data-k": "dup", onclick: () => removeWithUndo(events, extra.map((e) => e.id), `${extra.length}件の同じ予定をまとめました`) }, "1つずつにまとめる"))];
   }
   // 予定 while nothing is typed (renderFind calls in): ⑩, ⑦ and ⑧ over what is coming
-  function cal5FindCards() { return calFive ? [...cal5DupCard(), ...cal7ClashCard(), ...cal10CountCard(), ...cal5FreeCard(), ...cal5SomeCard(), ...cal13RecentCard(), ...cal17Album(), ...cal9PeopleCard()] : null; } // (その7 ⑦ 重なっている予定, その9 ③④ 人と場所)
+  function cal5FindCards() { return calFive ? [...cal5DupCard(), ...cal7ClashCard(), ...cal10CountCard(), ...cal5FreeCard(), ...cal5SomeCard(), ...cal17Album(), ...cal9PeopleCard()] : null; } // (その7 ⑦ 重なっている予定, その9 ③④ 人と場所)
 
   // drawn with the calendar: ③ in the day's sheet, ⑥'s settings, ① the forms, ⑧ a plan made from the list
   function renderCalFive() {
@@ -36104,7 +36104,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- カレンダー その13 ①〜⑩ (the user's calls, 2026-11-15): the season's days on the calendar (①), the days the
   // rubbish goes out, with a notification (②), 空き時間を探す on weekdays or weekends, mornings, afternoons or evenings (③),
   // a monthly turn on a weekend or holiday moved to the weekday before or after (④), the term's week (⑤), the links in a
-  // plan's memo (⑥), the plans put in lately (⑦), a plan's photos kept on this device (⑧), and the time an all-day plan's
+  // plan's memo (⑥), the plans put in lately (⑦, taken out at the user's call 2026-11-30, tools/REMOVED.md), a plan's photos kept on this device (⑧), and the time an all-day plan's
   // notifications are counted from (⑨) (⑩, a plan without a day put in a day's free hour, went with it, 2026-11-18) ----------
   // (what was there calls in here; before this part has run, as the page opens, these do nothing: those it calls are
   // function declarations, there from the start)
@@ -36267,20 +36267,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("ul", { class: "cal13-link-list" }, urls.map((u) => el("li", {}, el("a", { class: "link-btn", href: u, target: "_blank", rel: "noopener noreferrer" }, cal13UrlText(u))))));
   }
 
-  // ⑦ 最近追加した予定 (予定, empty): the plans put in in the last 7 days (here or on another device), the newest first;
-  // pressed, the day of its next turn
-  function cal13RecentCard() {
-    if (!calThirteen) return [];
-    const since = Date.now() - 7 * 864e5;
-    const xs = events.items.filter((e) => typeof e.title === "string" && isDay(e.date || "") && num(e.createdAt) >= since && !e.cls).sort((a, b) => num(b.createdAt) - num(a.createdAt)).slice(0, 8);
-    if (!xs.length) return [];
-    return [el("h3", { class: "group-head" }, "最近追加した予定"), el("ul", { class: "list card cal13-recent" }, xs.map((e) => {
-      const d = turnStarts(e, todayKey, addDays(todayKey, 400))[0] || e.date, added = ymd(new Date(num(e.createdAt)));
-      return el("li", { class: "btn-row" }, el("button", { type: "button", class: "row-btn nav", "aria-label": `「${e.title}」（${fmtShort(d)}）の日を開く`, onclick: () => openDayFromFind(d) },
-        el("span", { class: "body" }, el("span", { class: "text" }, oneLine(e.title)), el("span", { class: "sub" }, `${fmtShort(d)}${isHm(e.time) ? " " + e.time : ""}・${relLabel(added) || fmtMD(added)}に追加`)),
-        el("span", { class: "chev" }, icon("next", 16))));
-    }))];
-  }
+  // (⑦ 最近追加した予定, under 予定's search while nothing is looked for: the plans put in in the last 7 days, the newest
+  // first, each 「○/○（○） ○:○○・○/○に追加」, pressed the day of its next turn: taken out at the user's call, 2026-11-30,
+  // tools/REMOVED.md. The plans are as they were)
 
   // ⑧ 予定の写真: in the plan opened, photos (チケット, チラシ, 地図) kept on this device alone (IndexedDB, as からだ's are: not
   // synced, not in the backup), 1,280 px a side at most, six to a plan; pressed, large; a day's list says how many
@@ -37778,7 +37767,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     ["予定（虫めがね）", [
       ["探す", "名前・メモ・場所・人・ラベルで探す。日付や日数でも。見つかった予定をまとめて変えられます。"],
       ["予定の時間", "今週・今月のラベルごとの時間と目安、移動の時間、予定の多い曜日と時間帯。"],
-      ["一覧", "カウントダウン、空き時間、日にち未定の予定、最近追加した予定、写真のある予定、人と場所。"],
+      ["一覧", "カウントダウン、空き時間、日にち未定の予定、写真のある予定、人と場所。"], // (最近追加した予定: taken out 2026-11-30)
     ]],
     ["時間割", [
       ["時間割", "授業を入れると、学期のあいだ毎週の予定になります。先生・メモ・単位・休める回数も。"],
