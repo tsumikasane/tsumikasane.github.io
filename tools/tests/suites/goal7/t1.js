@@ -38,17 +38,10 @@ const item = (p, words) => p.locator("#mMenu button", { hasText: words }).first(
   ok((await txt(p, "#goalDue")) === "期限が近いマス 2 マス 2日過ぎ 模試2回目 TOEIC 800点 あした 毎日30語 TOEIC 800点", "④ soonest first", await txt(p, "#goalDue"));
   // ① 期限の見通し
   ok((await p.$$eval("#goalLine .gl-row", (x) => x.length)) === 4 && (await p.evaluate(() => [...document.querySelectorAll(".gl-row")].find((x) => x.textContent.includes("ハーフ"))?.querySelector(".gl-bar.later"))), "① a bar a goal; the one to start, faded");
-  // ⑨ ポイント: 1 a cell done, 10 a goal achieved
-  const earned = await W(p, "earned");
-  ok(earned > 10 && (await txt(p, "#goalPoints .gp-now")) === `使えるのは ${earned}pt`, "⑨ the points", earned);
-  ok(await p.evaluate(() => [...document.querySelectorAll("#goalPoints .gp-list li")].find((x) => x.textContent.includes("シューズ")).querySelector(".btn").disabled) === (earned < 50), "⑨ one it can't buy, greyed");
-  await p.locator("#goalPoints .gp-list li", { hasText: "ケーキ" }).locator(".btn").click(); await p.waitForTimeout(500);
-  let s = (await ls(p, "settings")).find((x) => x.id === "goalPoints");
-  ok(s.log.length === 1 && s.log[0].cost === 10 && (await txt(p, "#goalPoints .gp-now")) === `使えるのは ${earned - 10}pt` && (await status(p)).includes("「ケーキを食べる」と交換しました（−10pt）"), "⑨ 交換", s.log);
-  await p.locator("#status button").click(); await p.waitForTimeout(400);
-  ok(!(await ls(p, "settings")).find((x) => x.id === "goalPoints").log.length, "⑨ 元に戻す");
-  await p.fill("#goalPoints input", "映画を見る"); await p.selectOption("#goalPoints select", "30"); await p.press("#goalPoints input", "Enter"); await p.waitForTimeout(500);
-  ok((await ls(p, "settings")).find((x) => x.id === "goalPoints").rewards.some((r) => r.name === "映画を見る" && r.cost === 30), "⑨ a reward added");
+  // ⑨ ポイント: taken out at the user's call (2026-11-30, tools/REMOVED.md): no card, not in the page's words; what was kept
+  // (its rewards, its exchanges) as it was
+  ok(!(await p.$("#goalPoints")) && !(await txt(p, "#sec-goal")).includes("ごほうびポイント"), "⑨ (taken out) no ごほうびポイント");
+  ok(JSON.stringify((await ls(p, "settings")).find((x) => x.id === "goalPoints")) === JSON.stringify(settings.find((x) => x.id === "goalPoints")), "⑨ (taken out) its rewards kept as they were");
   // ⑩ コンパクト
   await p.selectOption("#goalListView", "compact"); await p.waitForTimeout(400);
   ok(await p.evaluate(() => document.getElementById("goalList").classList.contains("compact") && localStorage.getItem("tsumikasane:goalView") === "compact"), "⑩ compact, kept on this device");

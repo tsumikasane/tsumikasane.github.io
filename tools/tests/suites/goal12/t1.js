@@ -27,15 +27,8 @@ const titles = (g) => g.mandala.map((c) => c?.t || null);
   // ③ 時間の経過, on the blocks: TOEIC from 9/1 to 1/31, 74 of 152 days; none on one not yet begun (12/1) or achieved
   const el = (name) => p.evaluate((name) => [...document.querySelectorAll(".goal")].find((x) => x.querySelector(".title")?.textContent.includes(name))?.querySelector(".goal-elapsed")?.textContent ?? null, name);
   ok((await el("TOEIC")) === "時間49%" && (await el("部屋を片づける")) === "時間35%" && (await el("ハーフマラソン")) === null, "③ the time gone by, on the blocks", [await el("TOEIC"), await el("部屋を片づける"), await el("ハーフマラソン")]);
-  // ⑧ ポイントの内訳
-  await p.click("#goalPointsBreak"); await p.waitForTimeout(400);
-  const rows = await p.$$eval("#goalPoints .gp-break-list li", (xs) => xs.map((x) => x.innerText.replace(/\s+/g, " ").trim()));
-  const earned = Number((await txt(p, "#goalPoints .goal-head")).match(/これまで (\d+)pt/)?.[1]);
-  const sum = rows.reduce((s, r) => s + Number(r.match(/(\d+)pt$/)?.[1] || 0), 0);
-  ok(rows[0] === "簿記3級に合格する マス 2・達成 10 12pt" && rows.some((r) => r === "TOEIC 800点 マス 6 6pt") && sum === earned && !rows.some((r) => r.includes("ハーフマラソン")), "⑧ the points goal by goal, adding up", { rows, earned });
-  ok((await p.getAttribute("#goalPointsBreak", "aria-expanded")) === "true" && (await p.evaluate(() => document.activeElement?.id)) === "goalPointsBreak", "⑧ open, the button kept in focus");
-  await p.click("#goalPointsBreak"); await p.waitForTimeout(300);
-  ok(!(await p.$("#goalPoints .gp-break-list")), "⑧ closed again");
+  // ⑧ ポイントの内訳: taken out with ごほうびポイント at the user's call (2026-11-30, tools/REMOVED.md)
+  ok(!(await p.$("#goalPointsBreak, #goalPoints, .gp-break-list")), "⑧ (taken out) no ポイントの内訳");
 
   // ④ まとめて選ぶ: 保留にする for two, with 元に戻す
   await p.click("#goalPickStart"); await p.waitForTimeout(400);
