@@ -5957,10 +5957,10 @@ ul.list > li.btn-row { padding: 0; }
 .dt10-l-list li.dt10-l-wo > i { background: var(--c-workout); }
 .dt10-l-list .body { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
 .dt10-l-list.loose li { opacity: .8; }
-/* ダイエット その11 (2026-11-14): ① 間食, ② ちょい足し, ③ 運動を文で, ④ 負荷, ⑤ ガイドライン, ⑥ 物に, ⑧ 睡眠, ⑨ 1年, ⑩ 目標の一覧 */
-.dt11-load .card-head, .dt11-guide .card-head, .dt11-things .card-head, .dt11-sleep .card-head, .dt11-year .card-head { padding: 0; }
-.dt11-load .sub, .dt11-guide .sub, .dt11-things .sub, .dt11-year .sub { margin: 0; }
-.dt11-load .num, .dt11-guide .num, .dt11-things .num, .dt11-sleep .num, .dt11-year .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+/* ダイエット その11 (2026-11-14): ① 間食, ② ちょい足し, ③ 運動を文で, ④ 負荷, ⑤ ガイドライン, (⑥ 物に: taken out 2026-11-30), ⑧ 睡眠, ⑨ 1年, ⑩ 目標の一覧 */
+.dt11-load .card-head, .dt11-guide .card-head, .dt11-sleep .card-head, .dt11-year .card-head { padding: 0; }
+.dt11-load .sub, .dt11-guide .sub, .dt11-year .sub { margin: 0; }
+.dt11-load .num, .dt11-guide .num, .dt11-sleep .num, .dt11-year .num { font-weight: 700; font-variant-numeric: tabular-nums; } /* (.dt11-things: ⑥ 物に, taken out 2026-11-30) */
 .dt11-goals select { min-height: 36px; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); font: inherit; font-size: 16px; }
 .dt11-add > summary { padding: 12px var(--space-2); font-weight: 600; cursor: pointer; }
 .dt11-add-in { display: grid; gap: 8px; padding: 0 var(--space-2) 12px; }
@@ -5989,9 +5989,7 @@ ul.list > li.btn-row { padding: 0; }
 .dt11-guide-row .bar-track i { background: var(--c-workout); }
 .dt11-guide-row .bar-track i.done { background: var(--accent); }
 .dt11-guide .num.ok { color: var(--accent); }
-.dt11-things-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.dt11-things-list li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 12px; background: var(--fill); text-align: center; font-size: var(--t-sub); }
-.dt11-things-list strong { font-size: var(--t-title3); font-variant-numeric: tabular-nums; }
+/* (.dt11-things-list: 減った体重を物にすると, taken out 2026-11-30) */
 .dt11-year { --dt11-cell: 13px; }
 .dt11-y-scroll { overflow-x: auto; padding-top: 16px; position: relative; -webkit-overflow-scrolling: touch; }
 .dt11-y-months { position: absolute; top: 0; left: 0; height: 14px; font-size: 10px; color: var(--muted); }
@@ -24828,7 +24826,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 16:28"; // 48f2a7f6 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 17:04"; // 5e5c728a (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -59111,7 +59109,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ---------- ダイエット その11 ①〜⑩ (the user's calls, 2026-11-14): 間食's times a week against a goal (①, taken off 2026-11-24), the little
   // extras at a press (②) and 運動 put in from words (③); the training load against the usual (④) and the guideline of 150
-  // minutes and 2 days of 筋トレ a week (⑤); the weight lost as things (⑥), サイズ and 体型の写真's お知らせ each month
+  // minutes and 2 days of 筋トレ a week (⑤); the weight lost as things (⑥, taken out at the user's call 2026-11-30), サイズ and 体型の写真's お知らせ each month
   // (⑦), the rhythm of sleep (⑧), the year of weights as squares (⑨) and the goals all together (⑩). Function
   // declarations and var, as the page may draw before this runs (dietEleven, set at its end) ③ 運動を文でまとめて入れる taken off 2026-11-19 (the user's call, tools/REMOVED.md). ----------
   var dietEleven = false;
@@ -59175,20 +59173,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("p", { class: "sub" }, aero >= 150 && str >= 2 ? `今週はガイドラインに届いています${xs.some((w) => w.type === "ランニング" && num(w.minutes) > 0) ? "（ランは1分を2分として数えています）" : ""}` : `1週間に有酸素150分（ランは1分を2分として）と、筋トレ2日が目安です（WHO・厚生労働省）。`));
   }
 
-  // ⑥ 減った体重を物にたとえる: from the day the diet began (その4 ⑨'s, else the first weight), the 7日平均's loss as 2L の
-  // ペットボトル, バター (200g), and the kcal of that much fat as ごはん
-  function renderDt11Things() {
-    let box = $("dt11Things");
-    if (!box) { box = el("div", { class: "card pad dt11-things", id: "dt11Things", hidden: true }); ($("dt7Split") || $("dt4Since") || $("wtStats")).after(box); }
-    const start = dt4Start() || sortedWeights()[0]?.id || "", ws = sortedWeights().filter((r) => r.id >= start && r.id <= todayKey), a7 = avg7();
-    const lost = ws.length >= 2 ? (a7.get(ws[0].id) || num(ws[0].kg)) - (a7.get(ws[ws.length - 1].id) || num(ws[ws.length - 1].kg)) : 0;
-    if (!(lost >= 0.5)) { box.hidden = true; box.replaceChildren(); return; }
-    box.hidden = false;
-    const kcal = Math.round(lost * 7200), item = (n, w) => el("li", {}, el("strong", {}, n), el("span", {}, w));
-    setChildren(box, el("div", { class: "card-head row-between" }, el("span", {}, "減った体重を物にすると"), el("span", { class: "num" }, `−${fmtKg(lost)} kg`)),
-      el("ul", { class: "dt11-things-list" }, item(`${fmtNum(lost / 2)} 本`, "2L のペットボトル"), item(`${fmtNum(lost / 0.2)} 箱`, "バター（200g）"), item(`${fmtN(Math.round(kcal / 234))} 杯`, `ごはん（${fmtN(kcal)} kcal ぶんの脂肪）`)),
-      el("p", { class: "sub" }, `${fmtDayLong(start)}からの、7日平均の体重の変化です。`));
-  }
+  // (⑥ 減った体重を物にすると, the 7日平均's loss from the day the diet began as 2L のペットボトル, バター (200g) and the
+  // kcal of that much fat as ごはん: taken out at the user's call, 2026-11-30, tools/REMOVED.md. The weights and their 7日平均 stay)
 
   // ⑦ サイズと体型写真のお知らせ (settings sizeRemind, with the account): each month on the day picked, at the time, with the
   // last ウエスト and the days since the last 体型の写真; the next 2 months
@@ -59309,7 +59295,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // as each part is drawn
   function renderDt11Meal() { draw(renderDt11Add); }
   function renderDt11Wo() { draw(renderDt11Guide); draw(renderDt11Load); }
-  function renderDt11Body() { draw(renderDt11Goals); draw(renderDt11Things); draw(renderDt11Sleep); draw(renderDt11Year); draw(renderDt11RemindSet); }
+  function renderDt11Body() { draw(renderDt11Goals); draw(renderDt11Sleep); draw(renderDt11Year); draw(renderDt11RemindSet); } // (⑥ 物に: taken out, 2026-11-30)
   dietEleven = true;
 
   // ---------- ダイエット その12 ①〜⑩ (the user's calls, 2026-11-15): a 食事's kcal not known, as 軽め・ふつう・多め (①), the

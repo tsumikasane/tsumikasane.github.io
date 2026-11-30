@@ -55,9 +55,8 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   await p.click('#dt11Goals button[aria-label="たんぱく質を決める"]'); await p.waitForTimeout(700);
   ok(await p.isVisible("#proteinGoal"), "⑩ 決める opens its setting");
   await p.keyboard.press("Escape"); await p.waitForTimeout(400);
-  // ⑥ 減った体重を物にすると
-  r = await txt(p, "#dt11Things");
-  ok(/減った体重を物にすると −3\.\d kg/.test(r) && /本 2L のペットボトル/.test(r) && /箱 バター（200g）/.test(r), "⑥ as things", r);
+  // ⑥ 減った体重を物にすると: taken out at the user's call (2026-11-30, tools/REMOVED.md); the weights as they were
+  ok(!(await p.$("#dt11Things")) && !(await p.evaluate(() => document.body.innerText.includes("減った体重を物にすると"))), "⑥ (taken out) no 減った体重を物にすると");
   // ⑧ 睡眠のリズム: weekends 2.5 hours later
   const sl = await W(p, "sleep");
   ok(sl && sl.lag === 150 && sl.n === 30, "⑧ worked out", sl);
