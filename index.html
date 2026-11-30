@@ -24819,7 +24819,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月1日 1:10"; // 7f0bd5d3 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月1日 1:16"; // 1a1a8a46 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -32370,8 +32370,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("tdEveningOn").checked = r.on;
     if (document.activeElement !== f) f.value = r.at;
     f.disabled = !r.on;
-    $("tdEveningFoot").textContent = !r.on ? "毎晩、その日までのToDo（きょうやるもふくむ）がまだ残っていたら、何件残っているかをお知らせします。"
-      : st === "on" ? `毎晩 ${r.at} に、まだ残っているToDoがあれば、この端末に届きます。ぜんぶ終わっていれば届きません。` : pushWords(st).replace("通知アラーム", "お知らせ");
+    // (off: 「毎晩、その日までのToDo（きょうやるもふくむ）がまだ残っていたら、何件残っているかをお知らせします。」: taken out at the
+    // user's call, 2026-11-30, tools/REMOVED.md; the foot hidden then)
+    const eveWords = !r.on ? "" : st === "on" ? `毎晩 ${r.at} に、まだ残っているToDoがあれば、この端末に届きます。ぜんぶ終わっていれば届きません。` : pushWords(st).replace("通知アラーム", "お知らせ");
+    $("tdEveningFoot").textContent = eveWords; $("tdEveningFoot").hidden = !eveWords;
   }
   function saveTdEvening(patch) { act(() => settings.set("tdEvening", { ...tdEvening(), ...patch, updatedAt: Date.now() })); renderTdEvening(); }
   $("tdEveningOn").addEventListener("change", (ev) => { saveTdEvening({ on: ev.target.checked }); if (ev.target.checked && pushState() === "off") pushEnable().then(renderTdEvening); });
