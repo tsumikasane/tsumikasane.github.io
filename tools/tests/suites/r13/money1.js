@@ -81,8 +81,10 @@ const opts = (p, sel) => p.evaluate((sel) => [...document.querySelector(sel).opt
   await p.locator("#monthNav .chip-btn").click(); await p.waitForTimeout(400);
   // まとめ
   await p.locator('#moneyParts button[data-part="stats"]').click(); await p.waitForTimeout(500);
-  const pay = await p.evaluate(() => document.getElementById("payList").innerText.replace(/\s+/g, " "));
-  ok(/カード 3,000 ?円/.test(pay) && /QR決済 400 ?円/.test(pay) && /指定なし 800 ?円/.test(pay) && pay.includes("12月ごろに引き落とされる"), "⑩ まとめ by method: " + pay);
+  // (⑩ まとめ by method, 支払い方法ごと with 「カードの ○円 は、○月ごろに引き落とされる見込みです。」: taken out at the user's call,
+  // 2026-11-30, tools/REMOVED.md)
+  const stats = await p.evaluate(() => document.getElementById("moneyStats").innerText);
+  ok(!(await p.$("#payList")) && !stats.includes("支払い方法ごと") && !stats.includes("引き落とされる"), "⑩ まとめ by method: gone");
   const fx = await p.evaluate(() => document.getElementById("fixedList").innerText.replace(/\s+/g, " "));
   ok(fx.includes("家賃") && fx.includes("毎月5日") && fx.includes("動画サブスク") && fx.includes("毎月25日・カード") && /支出 50,980 ?円/.test(fx), "① まとめ's 固定費: " + fx);
   await p.screenshot({ path: out + "/stats-393.png", fullPage: true });

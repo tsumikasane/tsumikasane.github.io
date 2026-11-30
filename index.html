@@ -1441,7 +1441,7 @@ button.cat-row:active { background: var(--fill-press); }
 .cat-edit.off .cat-name { color: var(--muted); }
 .cat-edit input.switch, #td9ShowList input.switch { margin: 0; }
 /* まとめ */
-.pay-note { margin: 0; padding: 4px var(--space-2) 12px; }
+/* (.pay-note, under まとめ's 支払い方法ごと: taken out with it, 2026-11-30) */
 #fixedList li.fixed-sum .body { color: var(--muted); font-size: var(--t-sub); }
 #fixedList li.empty { display: block; }
 .fixed-edit + .fixed-edit { margin-top: var(--space-2); }
@@ -8794,10 +8794,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
             <div class="card-head">貯金の目標</div>
             <ul class="list" id="saveList"></ul>
           </div>
-          <div class="card" id="payCard">
-            <div class="card-head">支払い方法ごと</div>
-            <div id="payList"></div>
-          </div>
+          <!-- (支払い方法ごと: the month's 支出 by how it was paid, with what of it the card takes the month after: taken out at
+               the user's call, 2026-11-30, tools/REMOVED.md) -->
           <div class="card" id="fixedCard">
             <div class="card-head">毎月の固定費</div>
             <ul class="list" id="fixedList"></ul>
@@ -16859,20 +16857,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     clearTimeout(saveTimer); saveTimer = setTimeout(saveSavings, 300);
   });
 
-  // まとめ (the user's calls, 2026-11-10): the month's 支出 by how it was paid (the card's to come out the month after), and
-  // the fixed ones with what they come to a month
+  // まとめ (the user's calls, 2026-11-10): the fixed ones with what they come to a month (the month's 支出 by how it was
+  // paid before them: taken out, 2026-11-30)
   function renderMoneyStats(m) {
     draw(renderTrend); draw(() => renderExCal(m)); draw(renderSavings);
-    const by = new Map();
-    for (const e of m.outs) { const k = PAY_METHODS.some(([x]) => x === e.method) ? e.method : ""; by.set(k, (by.get(k) || 0) + num(e.amount)); }
-    const rows = [...PAY_METHODS, ["", "指定なし"]].filter(([k]) => by.get(k)), card = mo2CardSum(by), next = addMonths(viewMonth, 1);
-    setChildren($("payList"), rows.length ? [
-      ...rows.map(([k, n]) => el("div", { class: "cat-row" }, el("span", { class: "cat" }, n),
-        el("div", { class: "cat-track" }, el("div", { class: "cat-bar", style: `width:${Math.max(1, (by.get(k) / m.out) * 100)}%` })),
-        el("span", { class: "amount" }, fmtYen(by.get(k)), el("small", {}, `${Math.round((by.get(k) / m.out) * 100)}%`)))),
-      card ? el("p", { class: "sub pay-note" }, el("span", { class: "phrase" }, `カードの ${fmtYen(card)} は、`), el("span", { class: "phrase" }, `${Number(next.slice(5))}月ごろに引き落とされる見込みです。`)) : null,
-      // (with 指定なし alone, 「記録するときに支払い方法を選ぶと、ここで分かれます。」: taken off at the user's call, 2026-11-27)
-    ] : el("p", { class: "sub pay-note" }, `${fmtMonth(viewMonth)}の支出はまだありません。`));
+    // (支払い方法ごと, each way of paying's 支出 with its bar and %, and 「カードの ○円 は、○月ごろに引き落とされる見込みです。」:
+    // taken out at the user's call, 2026-11-30, tools/REMOVED.md)
     const fx = fixedList().filter((f) => num(f.amount) > 0), sumOf = (k) => sum(fx.filter((f) => (f.kind === "in" ? "in" : "out") === k), (f) => num(f.amount));
     setChildren($("fixedList"), fx.length ? [
       ...fx.map((f) => el("li", {}, el("span", { class: "chip", style: `--chip-c: ${f.kind === "in" ? "var(--accent)" : "var(--c-money)"}` }, f.category || ""),
@@ -24940,7 +24930,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 9:46"; // fe6c495f (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 9:52"; // 2c0c460c (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -61691,8 +61681,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return (list.length ? list : MO2_PAY_DEF).map((x) => ({ ...x }));
   }
   function mo2PayMenu(cur) { return mo2Pays().filter((x) => !x.off || x.id === cur).map((x) => [x.id, x.name]); }
-  function mo2IsCard(id) { return mo2Pays().some((x) => x.id === id && x.card); }
-  function mo2CardSum(by) { let s = 0; for (const [k, v] of by) if (k && mo2IsCard(k)) s += v; return s; }
+  // (mo2IsCard and mo2CardSum, what まとめ's 支払い方法ごと said the card takes the month after: taken out with it, 2026-11-30)
   function mo2SyncPay() { // (and the form's 支払い's menu with them: taken out, 2026-11-27, tools/REMOVED.md)
     PAY_METHODS.splice(0, PAY_METHODS.length, ...mo2Pays().map((x) => [x.id, x.name]));
   }

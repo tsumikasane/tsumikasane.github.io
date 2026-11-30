@@ -2,8 +2,8 @@
 // No 支払い in the form (支出 nor 収入); a 支出 put in from it has none, though the device kept one picked before and
 // though a メモ of before fills its amount and 費目; ひとことで追加 and a meal's price (食費) none either, the device's one
 // being read no more. What stays stays: the edit sheet's 支払い (and its picking), the 明細's names of them, a way of paying
-// written in ひとことで追加's line, まとめ's 支払い方法ごと, the 固定費's 支払い; the records' as they were. (設定's 支払い方法, kept
-// then: taken out at the user's call, 2026-11-30; the ways of paying kept read as before)
+// written in ひとことで追加's line, the 固定費's 支払い; the records' as they were. (設定's 支払い方法 and まとめ's 支払い方法ごと,
+// kept then: taken out at the user's calls, 2026-11-30; the ways of paying kept read as before)
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -69,10 +69,10 @@ async function open(b, hash) {
   await p.selectOption("#reMethod", "card"); await p.click("#recSave"); await p.waitForTimeout(500);
   e = await byMemo(p, "シャツ");
   ok(e.length === 1 && e[0].method === "card", "5. picked in the edit sheet: カード", e);
-  // 6. まとめ: 支払い方法ごと
+  // 6. まとめ: 支払い方法ごと taken out (2026-11-30, the user's call)
   await p.click('#moneyParts button[data-part="stats"]'); await p.waitForTimeout(500);
-  const pay = await txt(p, "#payCard");
-  ok(pay && pay.startsWith("支払い方法ごと") && pay.includes("カード") && pay.includes("QR決済") && pay.includes("現金") && pay.includes("指定なし"), "6. まとめ's 支払い方法ごと kept", pay);
+  const stats = await txt(p, "#moneyStats");
+  ok(!(await p.$("#payCard, #payList")) && !stats.includes("支払い方法ごと") && !stats.includes("引き落とされる見込み") && stats.includes("毎月の固定費"), "6. まとめ's 支払い方法ごと: gone (毎月の固定費 there)");
   // 7. 設定: 支払い方法 taken out (2026-11-30, the user's call), the 固定費's 支払い kept
   await p.locator("#moneySettings").click(); await p.waitForTimeout(600);
   const heads = await p.evaluate(() => [...document.querySelectorAll("#moneyGroup h3.group-head")].filter((h) => !h.closest("[hidden]")).map((h) => h.textContent));
