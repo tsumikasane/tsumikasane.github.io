@@ -23,28 +23,25 @@ let b;
   let p = await open();
   ok(!p.errs.length, "the page opens, no error", p.errs);
 
-  // ① a day off of one's own: red with its name, the repeat resting on holidays rests on it too
+  // ① 自分の休みの日: taken out at the user's call (2026-11-30, tools/REMOVED.md): the day kept from before (創立記念日,
+  // 11/18) not red nor named, and the repeat resting on holidays not resting on it
   let c = await cell(p, "11月18日");
-  ok(c && c.red && c.hol === "創立記念日" && !c.bars.includes("英会話"), "① 創立記念日 as a holiday, 英会話 resting", c);
+  ok(c && !c.red && c.hol === "" && c.bars.includes("英会話"), "① taken out: 創立記念日 not a holiday, 英会話 there", c);
   ok((await cell(p, "11月25日")).bars.includes("英会話"), "① the other turns as they were");
   let al = await p.evaluate(() => window.__cal7.alarms(Date.now()));
   // ⑩ a mark before its name: Lucide's icon (the user's call, 2026-11-23), named for VoiceOver
   const mk = await p.evaluate(() => { const c = [...document.querySelectorAll(".cal-day")].find((x) => x.getAttribute("aria-label").startsWith("11月16日")); const b = c && [...c.querySelectorAll(".bar")].find((x) => x.textContent.endsWith("ゼミ")); const v = b?.querySelector("svg.lc"); return b ? { text: b.textContent, href: v?.querySelector("use")?.getAttribute("href"), name: v?.getAttribute("aria-label"), first: b.firstChild === v || b.firstElementChild === v } : null; });
   ok(mk && mk.text === "ゼミ" && mk.href === "#lc-graduation-cap" && mk.name === "学校", "⑩ the mark before its name in the month: its icon", mk);
-  // ① in the gear: one more, a run of days, then deleted
+  // ① not in the gear; the days kept from before as they were
   await p.click("#calSettings"); await p.waitForTimeout(700);
-  ok((await txt(p, ".cal7-offs")).includes("創立記念日"), "① listed in the gear");
-  await p.fill("#cal7OffName", "学園祭"); await setVal(p, "cal7OffFrom", "2026-11-21"); await setVal(p, "cal7OffTo", "2026-11-23");
-  await p.click("#cal7OffAdd"); await p.waitForTimeout(500);
+  ok(!(await p.$(".cal7-offs")) && !(await p.$("#cal7OffName")) && !(await p.$("#cal7OffAdd")) && !(await txt(p, "#daySheet")).includes("自分の休みの日"), "① taken out: not in the gear");
   let offs = (await setting(p, "calendar")).offDays;
-  ok(offs.length === 2 && offs[1].name === "学園祭" && offs[1].from === "2026-11-21" && offs[1].to === "2026-11-23", "① 学園祭 put in", offs);
+  ok(offs.length === 1 && offs[0].name === "創立記念日" && offs[0].from === "2026-11-18", "① the days kept from before as they were", offs);
   // ③ the label's 通知アラーム in the gear; ④ the evening before taken out (the user's call, 2026-11-22): not in the gear,
   // and none comes for the ★ plan, its setting kept on from before (data.js) as it was
   ok((await p.inputValue("#cal7LA-l1")) === "30" && (await p.inputValue("#cal7LA-l2")) === "", "③ ゼミ 30分前, 遊び いつもどおり");
   ok(!(await p.$("#cal7StarOn")) && !(await txt(p, "#daySheet")).includes("大事な予定の前の日のお知らせ"), "④ taken out: not in the gear");
   await closeSheet(p);
-  c = await cell(p, "11月22日");
-  ok(c && c.red && c.hol === "学園祭", "① each of its days red", c);
   al = await p.evaluate(() => window.__cal7.alarms(Date.now()));
   ok(!al.some((a) => a.tag.startsWith("cal-star:")) && (await setting(p, "calendar")).starEve?.on === true, "④ taken out: none the evening before a ★ plan, the setting kept");
 

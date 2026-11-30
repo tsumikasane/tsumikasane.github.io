@@ -4312,13 +4312,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal5-some-add .btn { flex: none; white-space: nowrap; }
 .cal5-some-add input { min-height: 40px; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
 .cal5-some-add + .sub { padding-top: 8px; }
-/* カレンダー その7 ①〜⑩ (2026-11-14). ① 自分の休みの日 in the gear: the days kept, and one more put in */
-.cal7-offs[hidden] { display: none; }
-.cal7-offs .past .body { opacity: .55; }
-.cal7-off-add { display: grid; gap: 8px; }
-.cal7-off-row { display: flex; align-items: center; gap: 6px; }
-.cal7-off-row input { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
-.cal7-off-add .btn { justify-self: start; }
+/* カレンダー その7 ①〜⑩ (2026-11-14). (① 自分の休みの日 in the gear, .cal7-offs and .cal7-off-*: taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
 /* (② 次回を入れる, in the plan opened, .cal7-next: taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
 /* ⑥ 持ち物のセット, under the forms' 持ち物・準備 */
 .cal7-sets { display: grid; gap: 8px; }
@@ -4339,7 +4333,6 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal7-marks-row { display: grid; gap: 6px; }
 .cal7-marks-head { font-size: var(--t-body, 17px); }
 .cal7-marks { display: flex; flex-wrap: wrap; gap: 2px; }
-.cal7-off-label { flex: none; width: 3.5em; color: var(--muted); font-size: var(--t-sub); }
 .cal7-mark { display: inline-grid; place-items: center; min-width: 36px; min-height: 36px; padding: 0 4px; border: 0; border-radius: 10px; background: transparent; color: var(--fg); font-size: 20px; line-height: 1; cursor: pointer; }
 /* (2026-11-23) a plan's icon before its name: Lucide's, the words' size and colour */
 .cal7-ico { vertical-align: -0.14em; margin-inline-end: 0.12em; }
@@ -17255,8 +17248,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const lo = addDays(from, -extraDays(e));
     if (!e.repeat) return e.date >= lo && e.date <= to ? [e.date] : [];
     const last = e.repeatUntil && e.repeatUntil < to ? e.repeatUntil : to, skip = new Set(e.skip || []), out = [];
-    const noHol = !e.toEnd && !!e.noHol; // (カレンダー その3 ③ 祝日はお休み: a plan's turns on a holiday left out)
-    const take = (d) => { if (d >= lo && d <= last && !skip.has(d) && !(noHol && (holidayName(d) || cal7OffName(d))) && !cal5Paused(e, d) && !cjDoneDay(e, d)) out.push(d); }; // (バイトを家計簿へ: the turns made shifts left out) // (その7 ① 自分の休みの日 too) // (その5 ④ お休みの期間)
+    const noHol = !e.toEnd && !!e.noHol; // (カレンダー その3 ③ 祝日はお休み: a plan's turns on a holiday left out; on その7 ① 自分の休みの日 too till it was taken out, 2026-11-30)
+    const take = (d) => { if (d >= lo && d <= last && !skip.has(d) && !(noHol && holidayName(d)) && !cal5Paused(e, d) && !cjDoneDay(e, d)) out.push(d); }; // (バイトを家計簿へ: the turns made shifts left out) // (その7 ① 自分の休みの日 too) // (その5 ④ お休みの期間)
     const by8 = todoEight && e.toEnd ? td8Every(e.repeat) : !e.toEnd ? cal9Every(e.repeat) : null; // (カレンダー その9 ① N日・N週間・Nか月・N年ごと too) // (ToDo その8 ① 3日ごと, 3か月ごと: a ToDo's own)
     const days3 = !e.toEnd && e.repeat === "weekly" ? cal3Days(e) : null; // (カレンダー その3 ① 毎週 月・水・金)
     if (days3) { for (let d = lo > e.date ? lo : e.date; d <= last; d = addDays(d, 1)) if (days3.includes(parseYmd(d).getDay())) take(d); }
@@ -17835,7 +17828,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const e of events.items) { const a = alarmsOf(e); if (a.length) parts.push([e.id, e.title, e.date, e.endDate, e.time, e.endTime, e.repeat, e.repeatUntil, e.skip, a, e.place, !!e.ten, e.repeatDays, !!e.noHol]); }
     parts.push(...cal4Push()); // (カレンダー その4 ② 中止; ⑤ 終わったらお知らせ taken out, 2026-11-30)
     parts.push(...cal5Push()); // (カレンダー その5 ⑥ 来週の予定, ④ お休み)
-    parts.push(...cal7Push()); // (カレンダー その7 ① 自分の休みの日)
+    // (カレンダー その7 ① 自分の休みの日's: taken out at the user's call, 2026-11-30, tools/REMOVED.md)
     parts.push(...cal10Push()); // (カレンダー その10 ⑩ 支度)
     parts.push(...cal11Push()); // (カレンダー その11 ② ひとこと, ⑩ 集合)
     parts.push(...cal12Push()); // (カレンダー その12 ② 雨, ③ 帰る時刻, ⑥ お知らせしない, ⑨ カウントダウン)
@@ -20845,7 +20838,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           ...todosDue.map((t) => ({ text: t.text, hue: "var(--c-todo)", due: true })),
           ...goalsDue.map((g) => ({ text: g.title, hue: goalHue(g), due: true })),
         ];
-        const hol = calHolName(d); // (その7 ① 自分の休みの日 too)
+        const hol = calHolName(d); // (その7 ① 自分の休みの日: taken out, 2026-11-30)
         const evNames = [...new Set(evs.map(({ e }) => (labelOf(e) || {}).name).filter(Boolean))];
         const notes = [evs.length ? `予定 ${evs.length} 件` + (evNames.length ? `（${evNames.join("、")}）` : "") : "", sh.length ? `バイト ${sh.map((p) => shiftText(p.x)).join("、")}` : "", examsDay.length ? `試験 ${examsDay.map((x) => x.e.name).join("、")}` : "",
           todosDue.length ? `ToDo の期限 ${todosDue.length} 件` : "", goalsDue.length ? `目標の期限 ${goalsDue.length} 件` : "",
@@ -24825,7 +24818,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 23:55"; // 69e9b68c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月1日 0:03"; // ff3977c8 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -34420,7 +34413,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   calSix = true;
 
-  // ---------- カレンダー その7 ①〜⑩ (the user's calls, 2026-11-14): days off of one's own (①), the next time at the usual
+  // ---------- カレンダー その7 ①〜⑩ (the user's calls, 2026-11-14): days off of one's own (①, taken out 2026-11-30), the next time at the usual
   // gap (②), a label's own 通知アラーム (③), the evening before a 大事な予定 (④), a day's plans read out (⑤, taken out 2026-11-24), sets of 持ち物
   // (⑥), the plans running into each other (⑦), ふりかえり in a list (⑧, taken off 2026-11-23), a month's plans as words
   // (⑨), and a plan's mark
@@ -34429,48 +34422,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // function declarations, there from the start)
   var calSeven = false;
 
-  // ① 自分の休みの日 (休校日, 会社の休み, 夏休み): a name and a day or a run of days, in the gear. They show as a holiday does
-  // (red, its name in the month, 週・日 and 年), and the repeats that rest on holidays (祝日はお休み, the timetable's classes
-  // with it) rest on them too. Kept with the calendar's settings, so they go to the other devices
-  function cal7Offs() {
-    if (!calSeven) return [];
-    const v = calSet().offDays;
-    return Array.isArray(v) ? v.filter((x) => x && x.id && isDay(x.from || "") && isDay(x.to || "") && x.to >= x.from) : [];
-  }
-  function cal7OffName(d) {
-    if (!calSeven) return "";
-    const x = cal7Offs().find((o) => d >= o.from && d <= o.to);
-    return x ? oneLine(x.name) || "休み" : "";
-  }
-  function calHolName(d) { return holidayName(d) || cal7OffName(d); }
-  const cal7OffBox = el("div", { class: "card cal7-offs" });
-  {
-    const head = [...$("labelsGroup").querySelectorAll("h3.group-head")].find((h) => h.textContent === "朝の予定のお知らせ");
-    const name = el("input", { type: "text", id: "cal7OffName", maxlength: 30, autocomplete: "off", "aria-label": "休みの名前" });
-    const from = el("input", { type: "date", id: "cal7OffFrom", "aria-label": "休みのはじまり" }), to = el("input", { type: "date", id: "cal7OffTo", "aria-label": "休みのおわり（1日だけなら空のまま）" });
-    const add = el("button", { type: "button", class: "btn sm", id: "cal7OffAdd" }, "追加");
-    add.addEventListener("click", () => {
-      const a = from.value, b = to.value || from.value, n = oneLine(name.value).slice(0, 30) || "休み", list = cal7Offs();
-      if (!isDay(a)) { flash("休みの日を選んでください"); from.focus(); return; }
-      if (b < a) { flash("おわりは、はじまりより後にしてください"); to.focus(); return; }
-      if (list.length >= 60) { flash("自分の休みの日は60個までです"); return; }
-      saveCalSet({ offDays: [...list, { id: uid(), name: n, from: a, to: b }].sort((x, y) => x.from.localeCompare(y.from)) });
-      name.value = ""; from.value = ""; to.value = "";
-      flash(`「${n}」を休みの日にしました`);
-    });
-    head.before(el("h3", { class: "group-head" }, "自分の休みの日"), cal7OffBox,
-      el("div", { class: "card pad cal7-off-add" }, el("div", { class: "cal7-off-row" }, el("span", { class: "cal7-off-label", "aria-hidden": "true" }, "名前"), name),
-        el("div", { class: "cal7-off-row" }, el("span", { class: "cal7-off-label", "aria-hidden": "true" }, "日にち"), from, el("span", { "aria-hidden": "true" }, "〜"), to), add));
-    // (its foot, 「学校や会社の休み（休校日・創立記念日・夏休みなど）を入れると、祝日のように赤く出ます。「祝日はお休み」の繰り返しの
-    // 予定（授業も）は、この日もお休みになります。」: taken out at the user's call, 2026-11-30, tools/REMOVED.md; what it said kept)
-  }
-  function renderCal7Offs() {
-    const list = cal7Offs();
-    cal7OffBox.hidden = !list.length;
-    setChildren(cal7OffBox, list.length ? el("ul", { class: "list" }, list.map((o) => el("li", { class: o.to < todayKey ? "past" : null },
-      el("span", { class: "body" }, el("span", { class: "text" }, oneLine(o.name)), el("span", { class: "sub" }, o.from === o.to ? fmtDay(o.from) : `${fmtDay(o.from)}〜${fmtDay(o.to)}`)),
-      delButton(() => { const before = cal7Offs(); saveCalSet({ offDays: before.filter((x) => x.id !== o.id) }); flash(`「${oneLine(o.name)}」を消しました`, () => saveCalSet({ offDays: before })); }, "削除", oneLine(o.name))))) : null);
-  }
+  // (① 自分の休みの日 (休校日, 会社の休み, 夏休み), in the gear: a name and a day or a run of days, shown as a holiday is (red,
+  // its name in the month, 週・日 and 年), the repeats resting on holidays resting on them too: taken out at the user's call, 2026-11-30, tools/REMOVED.md.
+  // The days kept with the calendar's settings (offDays) as they were, not read)
+  function calHolName(d) { return holidayName(d); }
 
   // ② 次回を入れる: a plan of one day opened, with no later one of its name, offered the next time (いつもの○週間後 at the
   // usual gap between the times before, and 1週間後・2週間後・1か月後), a new plan as 複製 makes it on that day: taken out at
@@ -34508,12 +34463,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // (④ 大事な予定の前の日のお知らせ taken out: the user's call, 2026-11-22; what was kept for it (starEve) stays)
-  function cal7Push() {
-    if (!calSeven) return [];
-    const out = [], offs = cal7Offs();
-    if (offs.length) out.push(["cal7Off", offs.map((o) => [o.from, o.to])]); // (① the repeats resting on them: no 通知アラーム)
-    return out;
-  }
+  // (cal7Push, what ①'s days made of the notifications: taken out at the user's call, 2026-11-30, tools/REMOVED.md)
 
   // ⑤ a day's plans read out: taken out at the user's call (2026-11-24, tools/REMOVED.md)
 
@@ -34657,10 +34607,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // (the plan opened: ② 次回を入れる, taken out 2026-11-30)
 
-  // drawn with the calendar: the gear's ①③④, ⑥ the forms' sets
+  // drawn with the calendar: the gear's ③, ⑥ the forms' sets (① and ④ taken out)
   function renderCalSeven() {
     if (!calSeven) return;
-    renderCal7Offs();
     renderCal7LabelAlarms();
     cal7RenderSets("plan"); cal7RenderSets("ed");
   }
@@ -56438,7 +56387,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // Function declarations and var, as the page may draw before this part has run ----------
   var homeSix = false, h6Scroll = null, h6ClockTimer = 0, h6Wake = null;
 
-  // ① when a tile shows: always, mornings, days, evenings, weekdays or days off (土日・祝日, and カレンダー's own days off)
+  // ① when a tile shows: always, mornings, days, evenings, weekdays or days off (土日・祝日; カレンダー's own days off taken out, 2026-11-30)
   const H6_WHEN = [["", "いつも"], ["am", "朝だけ（4時〜11時）"], ["day", "昼だけ（11時〜18時）"], ["pm", "夜だけ（18時〜4時）"], ["wd", "平日だけ"], ["we", "休みの日だけ（土日・祝日）"]];
   function h6IsOff(d) { const w = parseYmd(d).getDay(); return w === 0 || w === 6 || !!calHolName(d); }
   function h6WhenOf(k) { const v = (homePrefs().when || {})[k]; return H6_WHEN.some(([x]) => x && x === v) ? v : ""; }
