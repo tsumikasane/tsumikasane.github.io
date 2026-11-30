@@ -24819,7 +24819,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月1日 0:48"; // 09ca3231 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月1日 0:53"; // 00e5bc65 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -35277,7 +35277,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function cal10Stamps() { const v = calTen ? calSet().stampSet : null; const ok = Array.isArray(v) ? v.filter((x) => CAL10_PALETTE.includes(x)).slice(0, 10) : []; return ok.length ? ok : CAL4_STAMPS; }
   function cal10StampOk(s) { return CAL4_STAMPS.includes(s) || (calTen && CAL10_PALETTE.includes(s)); }
   const cal10StampBox = el("div", { class: "card pad cal10-stamps" });
-  $("cal10Up").after(el("h3", { class: "group-head" }, "日のスタンプ"), cal10StampBox, el("p", { class: "group-foot" }, "日のシートに出す10個を選びます（押すと入る・外れる）。付けてあるスタンプはそのままです。"));
+  $("cal10Up").after(el("h3", { class: "group-head" }, "日のスタンプ"), cal10StampBox); // (its foot, 「日のシートに出す10個を選びます（押すと入る・外れる）。付けてあるスタンプはそのままです。」: taken out at the user's call, 2026-11-30, tools/REMOVED.md)
   function renderCal10Stamps() {
     const cur = cal10Stamps(), had = cal10StampBox.contains(document.activeElement) ? document.activeElement.dataset.s : null;
     setChildren(cal10StampBox, el("p", { class: "sub" }, `${cur.length} / 10 個`), el("div", { class: "cal10-palette", role: "group", "aria-label": "日のスタンプを選ぶ" }, CAL10_PALETTE.map((s) => el("button", { type: "button", class: "cal4-stamp-btn", "data-s": s, "aria-pressed": String(cur.includes(s)), "aria-label": `スタンプ ${cal4StampName(s)}`,
