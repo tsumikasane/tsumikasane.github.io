@@ -4398,7 +4398,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 }
 /* カレンダー その9 ①〜⑩ (2026-11-14). ① 間隔を決める…, under the forms' 繰り返し */
 .cal9-every { display: grid; gap: 8px; padding: 10px; border-radius: 12px; background: var(--fill); }
-.cal9-every .sub, .cal9-bulk .sub, .cal9-people .sub { margin: 0; color: var(--muted); font-size: var(--t-sub); }
+.cal9-every .sub, .cal9-bulk .sub { margin: 0; color: var(--muted); font-size: var(--t-sub); } /* (.cal9-people: taken out, 2026-11-30) */
 .cal9-every-row { display: flex; align-items: center; gap: 8px; }
 .cal9-every-row input { width: 5em; min-height: 40px; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
 .cal9-every-row select { min-height: 40px; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
@@ -4412,12 +4412,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal9-bulk-list li { display: flex; gap: 8px; overflow-wrap: anywhere; }
 .cal9-bulk-when { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
 .cal9-bulk .btn { justify-self: start; }
-/* ③④ 人と場所, in 予定 */
-.cal9-people { display: grid; gap: 10px; }
-.cal9-people-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.cal9-people-head { margin-inline-end: 4px; color: var(--muted); font-size: var(--t-sub); }
-.cal9-who { display: inline-flex; align-items: baseline; gap: 6px; background: var(--fill); box-shadow: none; color: var(--fg); }
-.cal9-who-n { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+/* (③④ 人と場所, in 予定: taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
 /* カレンダー その10 ①〜⑩ (2026-11-14). ① the month's weeks under 毎月（第N曜日）, as the weekdays are under 毎週 */
 .cal10-nths[hidden] { display: none; }
 /* ② この回のメモ */
@@ -4551,17 +4546,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal16-mk-row select { flex-basis: 11em; }
 #cal16Route { text-decoration: none; }
 .cal6-day #cal16ShiftBy { min-height: 40px; min-width: 0; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
-.cal16-heat { display: grid; gap: 8px; }
-.cal16-heat .sub { margin: 0; color: var(--muted); font-size: var(--t-sub); }
-.cal16-heat-grid { display: grid; grid-template-columns: 1.6em repeat(18, minmax(0, 1fr)); gap: 2px; align-items: center; }
-.cal16-heat-grid i { display: block; aspect-ratio: 1; border-radius: 3px; background: var(--fill); }
-.cal16-heat-grid i.l1 { background: color-mix(in srgb, var(--c-cal) 25%, var(--fill)); }
-.cal16-heat-grid i.l2 { background: color-mix(in srgb, var(--c-cal) 50%, var(--fill)); }
-.cal16-heat-grid i.l3 { background: color-mix(in srgb, var(--c-cal) 75%, var(--fill)); }
-.cal16-heat-grid i.l4 { background: var(--c-cal); }
-.cal16-heat-h { color: var(--muted); font-size: 10px; line-height: 1; text-align: start; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.cal16-heat-wd { color: var(--muted); font-size: var(--t-foot); line-height: 1; }
-.cal16-heat-wd.sun { color: var(--warn); }
+/* (⑥ 予定の多い曜日と時間帯's grid: taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
 .tt-card .cal16-credits { margin: 8px 0 0; padding: 0 var(--space-2) 10px; color: var(--muted); font-size: var(--t-sub); }
 /* カレンダー その17: ② ラベルをまとめる, ④ 時限の帯, ⑦ この週を印刷, ⑧ ほかの回, ⑨ 写真のある予定, ⑩ 月のメモ */
 .cal17-merge { display: grid; gap: 8px; }
@@ -21228,7 +21213,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("span", { class: "sum-name" }, el("i", { style: `--bc: ${r.hue}` }), r.name),
         el("span", { class: "sum-bar", "aria-hidden": "true" }, el("i", { style: `--bc: ${r.hue}; width: ${Math.max(2, Math.round((r.m / max) * 100))}%` })),
         el("span", { class: "num" }, cal8SumNum(r)))))
-        : el("p", { class: "sub" }, sumBy === "week" ? "今週の時間のある予定はありません。" : "今月の時間のある予定はありません。"), cal15TravelLine(from, to)), ...cal16Heat()];
+        : el("p", { class: "sub" }, sumBy === "week" ? "今週の時間のある予定はありません。" : "今月の時間のある予定はありません。"), cal15TravelLine(from, to))]; // (その16 ⑥ 予定の多い曜日と時間帯, after it: taken out, 2026-11-30)
   }
 
   // ⑨ 朝の予定のお知らせ: on or off and a time (7:00 at first), kept with the account; each morning with plans (or
@@ -24858,7 +24843,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 12:41"; // f8974ade (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 12:52"; // 8358de26 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -34191,7 +34176,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("button", { type: "button", class: "btn sm", "data-k": "dup", onclick: () => removeWithUndo(events, extra.map((e) => e.id), `${extra.length}件の同じ予定をまとめました`) }, "1つずつにまとめる"))];
   }
   // 予定 while nothing is typed (renderFind calls in): ⑩, ⑦ and ⑧ over what is coming
-  function cal5FindCards() { return calFive ? [...cal5DupCard(), ...cal7ClashCard(), ...cal10CountCard(), ...cal5FreeCard(), ...cal5SomeCard(), ...cal17Album(), ...cal9PeopleCard()] : null; } // (その7 ⑦ 重なっている予定, その9 ③④ 人と場所)
+  function cal5FindCards() { return calFive ? [...cal5DupCard(), ...cal7ClashCard(), ...cal10CountCard(), ...cal5FreeCard(), ...cal5SomeCard(), ...cal17Album()] : null; } // (その7 ⑦ 重なっている予定; その9 ③④ 人と場所: taken out, 2026-11-30)
 
   // drawn with the calendar: ③ in the day's sheet, ⑥'s settings, ① the forms, ⑧ a plan made from the list
   function renderCalFive() {
@@ -35047,7 +35032,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   renderCal8Starts();
 
   // ---------- カレンダー その9 ①〜⑩ (the user's calls, 2026-11-14): a repeat every few days, weeks, months or years (①),
-  // plans from lines of words at once (②), the people (③) and the places (④) of the plans, a while without 予定's
+  // plans from lines of words at once (②), the people (③) and the places (④) of the plans (their 人と場所
+  // in 予定: taken out at the user's call 2026-11-30, tools/REMOVED.md), a while without 予定's
   // notifications (⑤), a day's hours kept to a limit (⑥), the plans deleted lately (⑦), よく使う tidied (⑧; its 整理 in the new
   // plan's form went with that よく使う, 2026-11-18), a week as a picture (⑨), and a day's own records in its sheet (⑩) ----------
   // (what was there calls in here; before this part has run, as the page opens, these do nothing: those it calls are
@@ -35165,33 +35151,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     cal9BulkBox.replaceChildren(el("p", { class: "sub" }, "1行に1つずつ。「11/20 14時 面接」「あした 10:00-11:30 ゼミ」のように日と時刻を書くと、その日時に（日がないときはこの日）。"), ta, list, add);
   }
 
-  // ③ いっしょの人 and ④ よく行く場所 (予定, empty): each name with how many plans and the last time (to today); pressed,
-  // 予定 looks for it
-  function cal9Tally(key) {
-    const by = new Map();
-    for (const e of events.items) {
-      const v = typeof e[key] === "string" ? oneLine(e[key]) : "";
-      if (!v || typeof e.title !== "string") continue;
-      const k = foldText(v), x = by.get(k) || { v, n: 0, last: "" };
-      const past = turnStarts(e, addDays(todayKey, -730), todayKey).filter((s) => !cal4Cx(e, s));
-      x.n += e.repeat ? past.length || 0 : 1;
-      if (past.length && past[past.length - 1] > x.last) x.last = past[past.length - 1];
-      by.set(k, x);
-    }
-    return [...by.values()].filter((x) => x.n > 0).sort((a, b) => b.n - a.n || b.last.localeCompare(a.last)).slice(0, 12);
-  }
-  function cal9PeopleCard() {
-    if (!calNine) return [];
-    const ppl = cal9Tally("with"), pls = cal9Tally("place");
-    if (!ppl.length && !pls.length) return [];
-    const chip = (x, what) => el("button", { type: "button", class: "chip-btn cal9-who", "data-who": x.v, "aria-label": `${x.v}（${x.n}回${x.last ? `・最後は${fmtDay(x.last)}` : ""}）の予定を探す`,
-      onclick: () => { const t = $("findText"); t.value = x.v; t.dispatchEvent(new Event("input", { bubbles: true })); } },
-      el("span", {}, x.v), el("span", { class: "cal9-who-n" }, `${x.n}回${x.last ? "・" + fmtMD(x.last) : ""}`));
-    return [el("h3", { class: "group-head" }, "人と場所"), el("div", { class: "card pad cal9-people" },
-      ppl.length ? el("div", { class: "cal9-people-row", role: "group", "aria-label": "いっしょの人" }, el("span", { class: "cal9-people-head" }, "いっしょの人"), ppl.map((x) => chip(x, "with"))) : null,
-      pls.length ? el("div", { class: "cal9-people-row", role: "group", "aria-label": "よく行く場所" }, el("span", { class: "cal9-people-head" }, "場所"), pls.map((x) => chip(x, "place"))) : null,
-      el("p", { class: "sub" }, "回数と、最後の日（きょうまで）。押すと、その人・場所の予定を探します。"))];
-  }
+  // (③④ 人と場所, under 予定's search: the people with and the places of the plans, each pressed looked for, with how many
+  // times and the last day till today: taken out at the user's call, 2026-11-30, tools/REMOVED.md. A plan's いっしょの人 and
+  // 場所 are as they were, and found by their words)
 
   // (⑤ 予定のお知らせを休む and ⑥ 1日の予定の目安 taken out: the user's call, 2026-11-22; what was kept for them
   // (quiet9, busyMax) stays.) Whether a notification is one of the calendar's own (これから届く予定のお知らせ, その10 ⑤)
@@ -37002,7 +36964,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ---------- カレンダー その16 ①〜⑩ (the user's calls, 2026-11-16): a plan held down in a day's list for its menu (①), a
   // repeat's first turns under it in the forms (②), a class's 補講・振替 by its day and period (③), the day's places joined
-  // on the map (④), the day's plans moved later or earlier at once (⑤), the weekdays and hours the plans fill (⑥), the
+  // on the map (④), the day's plans moved later or earlier at once (⑤), the weekdays and hours the plans fill (⑥, taken out at the user's call 2026-11-30, tools/REMOVED.md), the
   // year summed up (⑦), the timetable's 単位 (⑧), plans read in from a table (CSV, ⑨), and what is still to take in the
   // notifications (⑩) ----------
   // (what was there calls in here; before this part has run, as the page opens, these do nothing: those it calls are
@@ -37191,33 +37153,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       () => act(async () => { if (made.length) takeBack(events, made); for (const b of before) await events.set(b.id, b); flash("元に戻しました"); }));
   }
 
-  // ⑥ 予定の多い曜日と時間帯 (予定, under 予定の時間): the 8 weeks to today, each weekday's hours from 6時 to 24時 darker for
-  // more time in plans and shifts, and the busiest said in words
-  function cal16Heat() {
-    if (!calSixteen) return [];
-    const from = addDays(todayKey, -55), H0 = 6, H = 18, grid = Array.from({ length: 7 }, () => new Array(H).fill(0));
-    const put = (d, s, end) => {
-      const row = grid[parseYmd(d).getDay()];
-      for (let h = Math.max(s, H0 * 60); h < Math.min(end, 1440);) { const hi = Math.min(end, 1440, (Math.floor(h / 60) + 1) * 60); row[Math.floor(h / 60) - H0] += hi - h; h = hi; }
-    };
-    for (const [d, list] of turnsByDay(from, todayKey)) for (const t of list) {
-      if (t.e.cand || cal4Cx(t.e, t.start)) continue;
-      const sp = turnSpan(t);
-      if (sp) put(d, sp[0], sp[1]);
-    }
-    for (const [d, parts] of shiftsByDay(from, todayKey)) for (const p of parts) put(d, p.s, p.end);
-    const max = Math.max(0, ...grid.flat()), head = el("h3", { class: "group-head" }, "予定の多い曜日と時間帯");
-    if (!max) return [head, el("div", { class: "card pad cal16-heat" }, el("p", { class: "sub" }, "この8週間の、時間のある予定がありません。"))];
-    const ws = weekStart(), order = Array.from({ length: 7 }, (_, i) => (ws + i) % 7);
-    let top = null;
-    for (const wd of order) for (let h = 0; h < H; h++) if (!top || grid[wd][h] > top.m) top = { wd, h, m: grid[wd][h] };
-    const lv = (m) => (m ? Math.max(1, Math.min(4, Math.ceil((m / max) * 4))) : 0), say = `${WD[top.wd]}曜日の${top.h + H0}時台`;
-    return [head, el("div", { class: "card pad cal16-heat" },
-      el("div", { class: "cal16-heat-grid", role: "img", "aria-label": `この8週間で予定がいちばん多いのは、${say}（${durText(top.m)}）` },
-        el("span", {}), Array.from({ length: H }, (_, h) => el("span", { class: "cal16-heat-h" }, (h + H0) % 3 === 0 ? String(h + H0) : "")),
-        order.map((wd) => [el("span", { class: "cal16-heat-wd" + (wd === 0 ? " sun" : wd === 6 ? " sat" : "") }, WD[wd]), ...grid[wd].map((m, h) => el("i", { class: "l" + lv(m), "data-wh": wd + "-" + (h + H0) }))]).flat()),
-      el("p", { class: "sub" }, el("span", { class: "phrase" }, `この8週間（${fmtMD(from)}〜${fmtMD(todayKey)}）で、`), el("span", { class: "phrase" }, `いちばん多いのは${say}（${durText(top.m)}）`)))];
-  }
+  // (⑥ 予定の多い曜日と時間帯, under 予定の時間 in 予定's search: the 8 weeks to today, each weekday's hours from 6時 to 24時
+  // darker for more time in plans and shifts, and 「この8週間（○/○〜○/○）で、いちばん多いのは○曜日の○時台（○ 時間）」:
+  // taken out at the user's call, 2026-11-30, tools/REMOVED.md)
 
   // ⑧ 単位 (the timetable): each class's credits in its square's form (0.5 at a time); under the timetable, the term's
   // total (a class in several squares counted once, by its name)
@@ -37766,8 +37704,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     ]],
     ["予定（虫めがね）", [
       ["探す", "名前・メモ・場所・人・ラベルで探す。日付や日数でも。見つかった予定をまとめて変えられます。"],
-      ["予定の時間", "今週・今月のラベルごとの時間と目安、移動の時間、予定の多い曜日と時間帯。"],
-      ["一覧", "カウントダウン、空き時間、日にち未定の予定、写真のある予定、人と場所。"], // (最近追加した予定: taken out 2026-11-30)
+      ["予定の時間", "今週・今月のラベルごとの時間と目安、移動の時間。"], // (予定の多い曜日と時間帯: taken out 2026-11-30)
+      ["一覧", "カウントダウン、空き時間、日にち未定の予定、写真のある予定。"], // (最近追加した予定 and 人と場所: taken out 2026-11-30)
     ]],
     ["時間割", [
       ["時間割", "授業を入れると、学期のあいだ毎週の予定になります。先生・メモ・単位・休める回数も。"],

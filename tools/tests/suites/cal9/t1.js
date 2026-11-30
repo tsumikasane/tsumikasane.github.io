@@ -66,11 +66,11 @@ let b;
   ok((await tabNow(p)) === "journal", "⑩ 日記 opens on its page", await tabNow(p));
   p = await open();
 
-  // ③④ people and places in 予定
+  // ③④ people and places in 予定: their card 人と場所 (田中さん 2回・11/10, 3号館 2回・11/12, … each pressed looked for) taken
+  // out at the user's call (2026-11-30, tools/REMOVED.md); a person's plans found by the name typed
   await p.click("#calFind"); await p.waitForTimeout(700);
-  const ppl = nos(await txt(p, ".cal9-people"));
-  ok(ppl.includes("田中さん2回・11/10") && ppl.includes("佐藤さん1回・11/12") && ppl.includes("3号館2回・11/12") && ppl.includes("居酒屋1回・11/10"), "③④ with how many and the last", ppl);
-  await p.click('.cal9-people [data-who="田中さん"]'); await p.waitForTimeout(500);
+  ok(!(await p.$(".cal9-people, .cal9-who")) && !(await txt(p, "#findView")).includes("人と場所"), "③④ (taken out) 人と場所: gone");
+  await p.fill("#findText", "田中さん"); await p.waitForTimeout(500);
   const found = await txt(p, "#findList");
   ok((await p.inputValue("#findText")) === "田中さん" && found.includes("ゼミ") && found.includes("飲み会") && !found.includes("勉強会"), "③ 田中さん's plans", found.slice(0, 200));
   await closeSheet(p);
