@@ -21213,8 +21213,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("calMorningOn").checked = r.on;
     if (document.activeElement !== f) f.value = r.at;
     f.disabled = !r.on;
-    $("calMorningFoot").textContent = !r.on ? "毎朝、その日の予定とバイトを1つの通知でお知らせします。予定がない日は届きません。"
-      : st === "on" ? `予定がある日は、毎朝 ${r.at} にこの端末に届きます。` : pushWords(st).replace("通知アラーム", "お知らせ");
+    // (on, this device getting them: 「予定がある日は、毎朝 07:00 にこの端末に届きます。」: taken out at the user's call,
+    // 2026-11-30, tools/REMOVED.md; the foot hidden then)
+    const mornWords = !r.on ? "毎朝、その日の予定とバイトを1つの通知でお知らせします。予定がない日は届きません。"
+      : st === "on" ? "" : pushWords(st).replace("通知アラーム", "お知らせ");
+    $("calMorningFoot").textContent = mornWords; $("calMorningFoot").hidden = !mornWords;
   }
   function saveCalMorning(patch) { act(() => settings.set(CAL_MORNING_ID, { ...calMorning(), ...patch, updatedAt: Date.now() })); renderCalMorning(); }
   $("calMorningOn").addEventListener("change", (ev) => { saveCalMorning({ on: ev.target.checked }); if (ev.target.checked && pushState() === "off") pushEnable().then(renderCalMorning); });
@@ -24822,7 +24825,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 22:44"; // c4110b79 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 23:45"; // 268631d0 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
