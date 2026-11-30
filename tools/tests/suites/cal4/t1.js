@@ -63,29 +63,17 @@ let b;
   await openPlan(p, "11月25日", "英会話");
   ln = await txt(p, ".cal4-lastnext");
   ok(ln && ln.includes("前回 11/11（水）") && ln.includes("次回 12/2（水）"), "⑧ a weekly one: its turns before and after (not the one called off)", ln);
-  ok(await p.evaluate(() => !document.querySelector(".cal4-move")), "⑨ none for a repeating plan");
+  ok(await p.evaluate(() => !document.querySelector(".cal4-move")), "⑨ ずらす: none (taken out 2026-11-30)");
   await closeSheet(p);
 
-  // ② 中止 from the plan, and back with 元に戻す
+  // ② 中止 and ⑨ ずらす at the plan opened (この予定を中止にする, 1時間後・次の日・1週間後・次の空き時間): taken out at the user's
+  // call (2026-11-30, tools/REMOVED.md); the day's list keeps them in the menu a plan held down opens (cal16)
   await openPlan(p, "11月16日", "ゼミ");
   ok(!(await p.$("#edStar")) && !(await txt(p, "#evEdit")).includes("大事な予定") && (await p.inputValue("#edWith")) === "田中さん", "① no 大事な予定 in the form (taken out), ⑥ いっしょの人 there");
-  await p.click('.cal4-plan [data-k="cx"]'); await p.waitForTimeout(600);
-  ok(JSON.stringify((await ev(p, "e1")).cancel) === '["2026-11-16"]', "② called off", (await ev(p, "e1")).cancel);
-  ok((await txt(p, '.cal4-plan [data-k="cx"]')) === "中止をやめる", "② the button now takes it back");
-  await p.click('.cal4-plan [data-k="cx"]'); await p.waitForTimeout(600);
-  ok(!(await ev(p, "e1")).cancel, "② 中止をやめる", (await ev(p, "e1")).cancel);
-  // ⑨ ずらす: 次の日, then 元に戻す
-  await p.click('.cal4-plan [data-k="mv-day"]'); await p.waitForTimeout(700);
-  ok((await ev(p, "e1")).date === "2026-11-17", "⑨ moved to the next day", (await ev(p, "e1")).date);
-  ok((await toast(p)).includes("11月17日（火）に移しました"), "⑨ says where it went", await toast(p));
-  await p.locator(".show button", { hasText: "元に戻す" }).first().click(); await p.waitForTimeout(600);
-  ok((await ev(p, "e1")).date === "2026-11-16", "⑨ 元に戻す", (await ev(p, "e1")).date);
+  const opened = await txt(p, "#evEdit");
+  ok(!(await p.$('[data-k="cx"], [data-k^="mv-"], .cal4-move, .cal4-cx-btn')) && !/ずらす|中止にする|中止をやめる|1週間後|次の空き時間/.test(opened), "② 中止 and ⑨ ずらす: gone from the plan opened", opened.match(/ずらす|中止にする|中止をやめる|1週間後|次の空き時間/)?.[0]);
   await closeSheet(p);
-  await openPlan(p, "11月16日", "ゼミ");
-  await p.click('.cal4-plan [data-k="mv-hour"]'); await p.waitForTimeout(700);
-  let e1 = await ev(p, "e1");
-  ok(e1.time === "11:00" && e1.endTime === "12:30", "⑨ 1時間後", e1);
-  await closeSheet(p);
+  let e1;
   // saved again: the ★ kept from before stays (the data is not taken off with 大事な予定)
   await openPlan(p, "11月16日", "ゼミ");
   await p.fill("#edWith", "田中さん・山田さん");

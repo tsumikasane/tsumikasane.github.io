@@ -4274,14 +4274,11 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal4-stamps { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 var(--space-1); }
 .cal4-stamp-btn { display: inline-grid; place-items: center; min-width: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--fg); font-size: 20px; line-height: 1; cursor: pointer; opacity: .55; }
 .cal4-stamp-btn[aria-pressed="true"] { background: var(--fill); box-shadow: inset 0 0 0 2px var(--accent); opacity: 1; }
-/* ⑧ 前回・次回, ⑨ ずらす and ② 中止, over the plan's form */
+/* ⑧ 前回・次回, over the plan's form (⑨ ずらす and ② 中止 there, .cal4-move and .cal4-cx-btn: taken out at the user's call,
+   2026-11-30, tools/REMOVED.md) */
 .cal4-plan { display: grid; gap: 10px; }
 .cal4-plan .sub { margin: 0; color: var(--muted); font-size: var(--t-sub); }
 .cal4-lastnext { font-variant-numeric: tabular-nums; }
-.cal4-move { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.cal4-move-head { margin-inline-end: 4px; color: var(--muted); font-size: var(--t-sub); }
-.cal4-move .chip-btn { background: var(--fill); box-shadow: none; color: var(--accent); }
-.cal4-cx-btn { justify-self: start; min-height: 40px; }
 /* カレンダー その5 ①〜⑩ (2026-11-14). ① a plan's length at a press, under 開始 and 終了 (and ⑦'s lengths to look for) */
 .cal5-lens { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .cal5-lens[hidden] { display: none; }
@@ -24963,7 +24960,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月28日 18:14"; // 99f6f0d1 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 9:02"; // 382fe7ed (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -34029,23 +34026,17 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const end = isHm(e.endTime) && e.endTime > e.time ? minOf(e.endTime) : minOf(e.time);
     return end + 60 < 1440;
   }
-  // the plan opened: over its cards, 前回・次回 (⑧), ずらす (⑨), and 中止 for this turn (②)
+  // the plan opened: over its cards, 前回・次回 (⑧). (⑨ ずらす there — 1時間後・次の日・1週間後, and その8 ② 次の空き時間 — and ②
+  // 中止 for this turn — この予定を中止にする, この回（○/○）を中止にする, 中止をやめる with its words: taken out at the user's call,
+  // 2026-11-30, tools/REMOVED.md. A day's list keeps its own, in the menu a plan held down opens: 中止 and ずらす)
   function cal4EditCards(e, d) {
     if (!calFour || !isDay(d || "")) return null;
-    const cx = cal4Cx(e, d), { last, next } = cal4LastNext(e, d), parts = [];
+    const { last, next } = cal4LastNext(e, d), parts = [];
     if (last) parts.push(el("span", { class: "phrase" }, `前回 ${fmtDay(last)}・${cal4Far(last)}`));
     if (next) parts.push(el("span", { class: "phrase" }, (last ? "　" : "") + `次回 ${fmtDay(next)}・${cal4Far(next)}`));
-    const movable = !e.repeat && !e.ten;
-    return el("div", { class: "card pad cal4-plan" },
-      parts.length ? el("p", { class: "sub cal4-lastnext" }, parts) : null,
-      cal5NthLine(e, d), // (その5 ⑨)
-      movable ? el("div", { class: "cal4-move", role: "group", "aria-label": "予定をずらす" }, el("span", { class: "cal4-move-head" }, "ずらす"),
-        cal4CanHour(e) ? el("button", { type: "button", class: "chip-btn", "data-k": "mv-hour", onclick: () => cal4Move(e, "hour") }, "1時間後") : null,
-        el("button", { type: "button", class: "chip-btn", "data-k": "mv-day", onclick: () => cal4Move(e, "day") }, "次の日"),
-        el("button", { type: "button", class: "chip-btn", "data-k": "mv-week", onclick: () => cal4Move(e, "week") }, "1週間後"), cal8FreeChip(e)) : null, // (その8 ② 次の空き時間)
-      el("button", { type: "button", class: "link-btn cal4-cx-btn" + (cx ? "" : " danger"), "data-k": "cx", "aria-pressed": String(cx), onclick: () => cal4SetCancel(e, d, !cx) },
-        cx ? "中止をやめる" : e.repeat ? `この回（${fmtMD(d)}）を中止にする` : "この予定を中止にする"),
-      cx ? el("p", { class: "sub" }, "中止にした予定は、カレンダーに線を引いて残ります。通知は届きません。") : null);
+    const nth = cal5NthLine(e, d); // (その5 ⑨)
+    if (!parts.length && !nth) return null;
+    return el("div", { class: "card pad cal4-plan" }, parts.length ? el("p", { class: "sub cal4-lastnext" }, parts) : null, nth);
   }
 
   // ④ a stamp on a day: one of a few marks, picked in the day's sheet, in the corner of its square in the month. Kept
@@ -34928,34 +34919,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   cal8NoteIn.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.isComposing) { ev.preventDefault(); cal8NoteIn.blur(); } });
 
   // ② 次の空き時間へ (その4's ずらす): a plan of one day with a time moved to the first free time as long as it, after it
-  // (from now, for today's), within two weeks, in the free hours; 元に戻す there
-  function cal8NextFree(e) {
-    if (e.repeat || e.ten || extraDays(e) || !isHm(e.time) || !isDay(e.date || "")) return null;
-    const s = minOf(e.time), end = isHm(e.endTime) && e.endTime > e.time ? minOf(e.endTime) : s + 60, len = end - s;
-    const from = e.date < todayKey ? todayKey : e.date, to = addDays(from, 13), tb = turnsByDay(from, to), sb = shiftsByDay(from, to);
-    for (let i = 0; i < 14; i++) {
-      const d = addDays(from, i), others = (tb.get(d) || []).filter((t) => t.e.id !== e.id);
-      for (const [a, b] of freeSlots(d, others, sb.get(d) || [], true)) {
-        const st = d === e.date ? Math.max(a, end) : a;
-        if (b - st >= len && st + len <= 1440 && !(d === e.date && st === s)) return { d, s: st, end: st + len };
-      }
-    }
-    return null;
-  }
-  function cal8MoveFree(e) {
-    const x = cal8NextFree(e);
-    if (!x) { flash("2週間のうちに、同じ長さの空き時間がありません"); return; }
-    const before = JSON.parse(JSON.stringify(e)), patch = { date: x.d, time: atMin(x.s), endTime: atMin(Math.min(x.end, 1439)) };
-    if (x.d !== e.date && e.cancel) patch.cancel = undefined;
-    calDay = x.d;
-    showDayView();
-    act(() => events.update(e.id, patch));
-    flash(`${fmtMDW(x.d)} ${patch.time}からに移しました`, () => act(async () => { await events.set(before.id, before); flash("元に戻しました"); }));
-  }
-  function cal8FreeChip(e) {
-    if (!calEight || e.repeat || e.ten || extraDays(e) || !isHm(e.time)) return null;
-    return el("button", { type: "button", class: "chip-btn", "data-k": "mv-free", onclick: () => cal8MoveFree(e) }, "次の空き時間");
-  }
+  // (from now, for today's), within two weeks: taken out with ずらす at the user's call (2026-11-30, tools/REMOVED.md)
 
   // ③ 帰りの移動時間: in the forms beside 移動時間, the time to get back after a plan with a time; under it when it gets
   // you home, in a day's list, as a band after it in 週・日, and out of the free hours
@@ -37933,8 +37897,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["ひな形・まとめて入れる", "1日・1週間のひな形、文字でまとめて入れる。"],
     ]],
     ["開いた予定", [
-      ["ずらす・次回・前の予定へ", "1時間後・次の日・1週間後・次の空き時間。次回を入れる、前の予定・次の予定へ。"],
-      ["中止・この回だけ", "繰り返しのこの回だけ中止・変更・削除。中止・削除した回は戻せます。"],
+      ["次回・前の予定へ", "次回を入れる、前の予定・次の予定へ。"], // (ずらす: 1時間後・次の日・1週間後・次の空き時間, taken out 2026-11-30)
+      ["この回だけ", "繰り返しのこの回だけ変更・削除。中止・削除した回は戻せます。"], // (中止 at the plan opened, taken out 2026-11-30: the day's list's 長押し keeps it)
       ["ふりかえり・この回のメモ", "予定のあとのひとことと気分。ほかの回のメモの一覧も。"],
       ["補講・振替", "授業の予定から、日付と時限で入れます。"],
       ["写真・リンク", "予定の写真（この端末だけ）、メモのリンク。"],

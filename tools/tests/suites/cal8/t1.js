@@ -35,14 +35,11 @@ let b;
   const c16 = await p.evaluate(() => { const c = [...document.querySelectorAll(".cal-day")].find((x) => x.getAttribute("aria-label").startsWith("11月16日")); return { cls: c.className, label: c.getAttribute("aria-label") }; });
   ok(c16.cls.includes("c8note") && c16.label.includes("メモ 雨なら中止"), "① its date marked in the month", c16);
 
-  // ② the next free time
+  // ② 次の空き時間へ: taken out with その4's ずらす at the user's call (2026-11-30, tools/REMOVED.md)
   await openPlan(p, "11月17日", "打ち合わせ");
-  await p.click('.cal4-plan [data-k="mv-free"]'); await p.waitForTimeout(700);
+  ok(!(await p.$('[data-k="mv-free"]')) && !(await txt(p, "#evEdit")).includes("次の空き時間"), "② 次の空き時間: gone from the plan opened");
   let e3 = await ev(p, "e3");
-  ok(e3.date === "2026-11-17" && e3.time === "17:00" && e3.endTime === "18:00", "② moved to 17:00, after 授業", e3);
-  await undo(p);
-  e3 = await ev(p, "e3");
-  ok(e3.time === "10:00" && e3.endTime === "11:00", "② 元に戻す", e3);
+  ok(e3.time === "10:00" && e3.endTime === "11:00", "② the plan where it was", e3);
   await closeSheet(p);
 
   // ④ a ひな形 put on a day, and one kept from a day
