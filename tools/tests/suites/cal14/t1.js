@@ -97,15 +97,16 @@ let b;
   ok(nos(await txt(p, "#calDayList")).includes("2日目：京都観光"), "④ that day's line in its list", await txt(p, "#calDayList"));
   await closeSheet(p);
 
-  // ②⑦ the notifications
+  // ⑦ the notifications (② 出発の前にも, まもなく出発: taken out at the user's call with 出発のお知らせ, 2026-11-30,
+  // tools/REMOVED.md: none, though its 10 minutes are kept in the settings)
   let al = await alarms(p);
-  const soon = al.find((a) => a.tag === "cal-soon:e8:2026-11-16"), rev = al.find((a) => a.tag === "cal-review:2026-11-16");
-  ok(soon && iso(soon) === "2026-11-16T04:20:00.000Z" && soon.title === "まもなく出発：面接" && soon.body === "10分後の 13:30 に出発（14:00から）", "② 10 minutes before leaving", soon);
+  const rev = al.find((a) => a.tag === "cal-review:2026-11-16");
+  ok(!al.some((a) => /^cal-(soon|leave):/.test(a.tag) || /まもなく出発|そろそろ出発/.test(a.title)), "② no まもなく出発 (taken out)", al.map((a) => a.tag));
   ok(rev && iso(rev) === "2026-11-16T12:30:00.000Z" && rev.title === "きょうの予定のふりかえり" && rev.body.startsWith("2件：線形代数・面接。"), "⑦ at 21:30", rev);
 
-  // ⑧ the days gone by, from the gear (② and ⑦ there too)
+  // ⑧ the days gone by, from the gear (⑦ there too; ② 出発の前にも taken out, 2026-11-30)
   await p.click("#calSettings"); await p.waitForTimeout(800);
-  ok((await p.inputValue("#cal14Soon")) === "10" && await p.isChecked("#cal14ReviewOn"), "②⑦ in the gear");
+  ok(!(await p.$("#cal14Soon")) && await p.isChecked("#cal14ReviewOn"), "⑦ in the gear; ② 出発の前にも not");
   await p.click("#cal14PastDim"); await p.waitForTimeout(400);
   ok((await setting(p, "calendar")).pastDim === true, "⑧ on");
   await closeSheet(p);

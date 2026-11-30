@@ -51,16 +51,14 @@ let b;
   // ② the free hours leave out the way there (面接 40 分, 打ち合わせ 30 分)
   let free = await p.evaluate(() => window.__cal.free("2026-11-12"));
   ok(JSON.stringify(free) === "[[540,800],[900,930]]", "② free: 9:00〜13:20 and 15:00〜15:30", free);
-  // ② 出発のお知らせ (on at first): 面接 at 13:20; not the 仮 one
+  // ② 出発のお知らせ: taken out at the user's call (2026-11-30, tools/REMOVED.md): none for 面接 (移動 40 分) nor for the 仮 one
   let al = await alarms(p);
-  const leave = al.find((a) => a.tag === "cal-leave:e2:2026-11-12");
-  ok(leave && leave.title === "そろそろ出発：面接" && leave.when.endsWith("13:20") && leave.body.includes("14:00から・移動 40") && leave.body.includes("〇〇ビル 5F"), "② 出発のお知らせ at 13:20", leave);
-  ok(!al.some((a) => a.tag.startsWith("cal-leave:" + made.id)), "② none for a 仮 plan");
+  ok(!al.some((a) => /^cal-(leave|soon):/.test(a.tag) || /そろそろ出発/.test(a.title)), "② no 出発のお知らせ (taken out)", al.map((a) => a.tag));
   // ③ 前の晩のお知らせ: off at first; on, the evening before 11/12 (面接, 歯医者, 打ち合わせ（仮）, バイト)
   ok(!al.some((a) => a.tag.startsWith("cal-eve:")), "③ off at first");
   await p.click("#sheetDone").catch(() => {}); await p.waitForTimeout(600);
   await p.click("#calSettings"); await p.waitForTimeout(700);
-  ok(await p.isVisible("#calEveForm") && !(await p.isChecked("#calEveOn")) && (await p.inputValue("#calEveAt")) === "21:00" && await p.isChecked("#calLeaveOn"), "③② the gear: 前の晩 off at 21:00, 出発 on");
+  ok(await p.isVisible("#calEveForm") && !(await p.isChecked("#calEveOn")) && (await p.inputValue("#calEveAt")) === "21:00" && !(await p.$("#calLeaveOn")) && !(await p.$("#calLeaveForm")), "③② the gear: 前の晩 off at 21:00; 出発のお知らせ not there");
   const sig0 = await p.evaluate(() => window.__cal.sig());
   await p.check("#calEveOn"); await p.waitForTimeout(500);
   ok((await setting(p, "calEve"))?.on === true && (await p.evaluate(() => window.__cal.sig())) !== sig0, "③ turned on: kept, sent again");
@@ -68,8 +66,7 @@ let b;
   const eve = al.find((a) => a.tag === "cal-eve:2026-11-12");
   ok(eve && eve.when.startsWith("11/11") && eve.when.endsWith("21:00") && eve.title === "あしたの予定 4件" && eve.body.startsWith("14:00 面接、14:30 歯医者、16:00 打ち合わせ（仮）、17:00 バイト") && eve.body.includes("13:20 に出発（面接）") && eve.body.includes("持ち物・準備：履歴書、スーツ、資料、ノートPC"), "③ the night before 11/12, its plans, when to leave, what to take", eve);
   ok(!al.some((a) => a.tag === "cal-eve:2026-11-17"), "③ none for a day with nothing");
-  await p.uncheck("#calLeaveOn"); await p.waitForTimeout(400);
-  ok((await setting(p, "calendar"))?.leave === false && !(await alarms(p)).some((a) => a.tag.startsWith("cal-leave:")), "② 出発のお知らせ off: none");
+  // (② 出発のお知らせ off: its switch taken out with it, 2026-11-30)
   // ⑧ 授業の時間割
   await p.click("#calTTOpen"); await p.waitForTimeout(500);
   ok((await p.evaluate(() => window.__cal.panel())) === "tt" && (await txt(p, "#sheetTitle")) === "授業の時間割" && (await p.inputValue("#ttFrom")) === "2026-10-01" && (await p.inputValue("#ttTo")) === "2027-01-31", "⑧ the timetable: the term guessed (後期)");

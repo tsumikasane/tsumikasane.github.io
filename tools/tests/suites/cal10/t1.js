@@ -72,9 +72,10 @@ let b;
   ok((await p.inputValue("#edBy")) === "電車" && (await p.inputValue("#edPrep")) === "30" && (await txt(p, "#edPrepFoot")).startsWith("13:00 から支度（13:30 に出発）"), "⑨⑩ in the form", await txt(p, "#edPrepFoot"));
   await closeSheet(p);
   const al = await p.evaluate(() => window.__cal10.alarms(Date.now()));
-  const prep = al.find((a) => a.tag === "cal-prep:e6:2026-11-17"), leave = al.find((a) => a.tag === "cal-leave:e6:2026-11-17");
+  const prep = al.find((a) => a.tag === "cal-prep:e6:2026-11-17");
   ok(prep && prep.title === "そろそろ支度：面接" && new Date(prep.at).toISOString() === "2026-11-17T04:00:00.000Z" && prep.body.startsWith("13:30 に出発・14:00から"), "⑩ そろそろ支度 at 13:00", prep);
-  ok(leave && leave.body.includes("電車で移動 30 分"), "⑨ 出発のお知らせ says 電車で", leave);
+  // (⑨ 出発のお知らせ, which said 電車で: taken out at the user's call, 2026-11-30, tools/REMOVED.md; そろそろ支度 without it)
+  ok(!al.some((a) => /^cal-(leave|soon):/.test(a.tag) || /そろそろ出発|まもなく出発/.test(a.title)), "⑨ no 出発のお知らせ (taken out)", al.map((a) => a.tag));
 
   // ④ countdowns, ⑧ the days with nothing, in 予定
   await p.click("#calFind"); await p.waitForTimeout(700);
@@ -95,7 +96,7 @@ let b;
   // ⑤ the notifications to come, ⑦ one's own stamps, in the gear
   await p.click("#calSettings"); await p.waitForTimeout(800);
   const up = await txt(p, "#cal10Up");
-  ok(up.includes("これから届く予定のお知らせ") && up.includes("そろそろ支度：面接") && up.includes("そろそろ出発：面接"), "⑤ listed", up && up.slice(0, 300));
+  ok(up.includes("これから届く予定のお知らせ") && up.includes("そろそろ支度：面接") && !up.includes("そろそろ出発"), "⑤ listed (そろそろ出発 taken out, 2026-11-30)", up && up.slice(0, 300));
   await p.click('.cal10-palette [data-s="🎓"]'); await p.waitForTimeout(300);
   ok(!(await setting(p, "calendar")).stampSet, "⑦ not an eleventh");
   const pal = await p.evaluate(() => [...document.querySelectorAll(".cal10-palette [data-s]")].map((x) => { const h = x.querySelector("svg.lc use")?.getAttribute("href"); return { s: x.dataset.s, icon: !!(h && document.querySelector("symbol" + h)), label: x.getAttribute("aria-label") }; }));

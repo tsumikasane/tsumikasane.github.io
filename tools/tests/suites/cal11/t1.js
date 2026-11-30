@@ -44,12 +44,12 @@ let b;
   ok(!(await turns(p, "2026-11-23")).includes("ゼミ準備") && !(await turns(p, "2026-11-28")).includes("歯医者"), "① 元に戻す");
   await closeSheet(p);
 
-  // ② a word in the alarm, ⑩ the meeting in it and in the leave's
+  // ② a word in the alarm, ⑩ the meeting in it (the leave's: 出発のお知らせ taken out at the user's call, 2026-11-30)
   let al = await p.evaluate(() => window.__cal11.alarms(Date.now()));
-  const dent = al.find((a) => a.tag === "e7:2026-11-21"), drink = al.find((a) => a.tag === "e5:2026-11-20"), leave = al.find((a) => a.tag === "cal-leave:e5:2026-11-20");
+  const dent = al.find((a) => a.tag === "e7:2026-11-21"), drink = al.find((a) => a.tag === "e5:2026-11-20");
   ok(dent && dent.body.split("\n").includes("保険証を持っていく"), "② the word in 歯医者's", dent);
   ok(drink && drink.body.split("\n")[1] === "集合 17:30・ハチ公前", "⑩ 集合 in 飲み会's", drink);
-  ok(leave && new Date(leave.at).toISOString() === "2026-11-20T08:00:00.000Z" && leave.body === "集合 17:30・18:00から・移動 30 分\n集合場所：ハチ公前", "⑩ そろそろ出発 at 17:00 for 17:30", leave);
+  ok(!al.some((a) => /^cal-leave:/.test(a.tag)), "⑩ no そろそろ出発 (出発のお知らせ taken out)", al.map((a) => a.tag));
   ok(JSON.stringify(await p.evaluate(() => window.__cal11.free("2026-11-20"))) === "[[630,1020],[1260,1320]]", "⑩ free (after 数学) up to 17:00", await p.evaluate(() => window.__cal11.free("2026-11-20")));
   ok((await p.evaluate(() => window.__cal11.text("e5", "2026-11-20"))).includes("集合：17:30・ハチ公前"), "⑩ in the plan's text to send");
 

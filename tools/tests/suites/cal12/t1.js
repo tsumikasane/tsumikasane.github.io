@@ -59,14 +59,14 @@ let b;
   const home = al.find((a) => a.tag === "cal-home:e5:2026-11-16");
   ok(home && iso(home) === "2026-11-16T14:15:00.000Z" && home.title === "そろそろ帰る時間：飲み会" && home.body === "23:30 に出る予定です（帰りの移動 30 分・00:00 ごろ着く）", "③ そろそろ帰る時間 at 23:15", home);
 
-  // ② the rain: 通院 tomorrow leaves 10 minutes early
-  const leave = al.find((a) => a.tag === "cal-leave:e8:2026-11-17");
-  ok(leave && iso(leave) === "2026-11-17T00:20:00.000Z" && leave.body.includes("雨の予報なので10分早めに"), "② 出発のお知らせ at 9:20", leave);
-  ok(JSON.stringify(await p.evaluate(() => window.__cal12.free("2026-11-17"))) === "[[660,1320]]", "② the free hours from 9:20 busy", await p.evaluate(() => window.__cal12.free("2026-11-17")));
+  // ② the rain (雨の予報のとき, its 10 minutes kept in the settings, rain in the forecast): taken out at the user's call with
+  // 出発のお知らせ (2026-11-30, tools/REMOVED.md): 通院 tomorrow leaves at 9:30 as its 移動時間 has it, and no notification
+  ok(!al.some((a) => /^cal-(leave|soon):/.test(a.tag)), "② no 出発のお知らせ", al.map((a) => a.tag));
+  ok(JSON.stringify(await p.evaluate(() => window.__cal12.free("2026-11-17"))) === "[[540,570],[660,1320]]", "② the free hours: busy from 9:30 (no rain's minutes)", await p.evaluate(() => window.__cal12.free("2026-11-17")));
   await openDayOf(p, "11月17日");
-  ok(nos(await txt(p, "#calDayList")).includes("移動30分・09:20出発（雨の予報で10分早め）"), "② in the day's list", await txt(p, "#calDayList"));
+  ok(nos(await txt(p, "#calDayList")).includes("移動30分・09:30出発") && !(await txt(p, "#calDayList")).includes("雨の予報"), "② the day's list: 09:30 出発, no rain's", await txt(p, "#calDayList"));
   await p.locator("#calDayList .row-btn", { hasText: "通院" }).first().click(); await p.waitForTimeout(700);
-  ok((await txt(p, "#edTravelFoot")).startsWith("09:20 に出発（雨の予報で10分早め）"), "② in the form", await txt(p, "#edTravelFoot"));
+  ok((await txt(p, "#edTravelFoot")).startsWith("09:30 に出発") && !(await txt(p, "#edTravelFoot")).includes("雨の予報"), "② the form: 09:30 に出発", await txt(p, "#edTravelFoot"));
   await closeSheet(p);
   const sigRain = await p.evaluate(() => window.__cal12.sig());
 
@@ -126,7 +126,7 @@ let b;
 
   // ⑨ countdown's notifications, from the gear
   await p.click("#calSettings"); await p.waitForTimeout(800);
-  ok((await p.inputValue("#cal12Rain")) === "10" && (await txt(p, "#cal12RainFoot")).includes("10分早めます"), "② the gear", await txt(p, "#cal12RainFoot"));
+  ok(!(await p.$("#cal12Rain")) && !(await p.$("#cal12RainFoot")) && !(await p.$("#calLeaveOn")), "② not in the gear (雨の予報のとき and 出発のお知らせ taken out)");
   await p.click("#cal12CountOn"); await p.waitForTimeout(400);
   ok(JSON.stringify((await setting(p, "calendar")).count12) === '{"on":true,"at":"09:00","days":[7,1]}', "⑨ on", (await setting(p, "calendar")).count12);
   await p.click('#cal12CountDays [data-n="3"]'); await p.waitForTimeout(400);
