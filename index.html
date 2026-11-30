@@ -4389,6 +4389,8 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal9-every-row { display: flex; align-items: center; gap: 8px; }
 .cal9-every-row input { width: 5em; min-height: 40px; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
 .cal9-every-row select { min-height: 40px; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
+/* ⑧ よく使うに出さない予定, in the gear: with none, out of the column (its gap with it), as 新しい予定と表示 no longer has a foot over it (2026-11-30) */
+.cal9-often-back:empty { display: none; }
 .cal9-every-acts { display: flex; align-items: center; gap: 14px; }
 /* ② 文字でまとめて入れる, under the day's list */
 .cal9-bulk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 4px var(--space-2) 14px; }
@@ -24817,7 +24819,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月1日 0:39"; // ff71c111 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月1日 0:48"; // 09ca3231 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -37241,8 +37243,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("form", { class: "add", id: "cal17Form", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() },
         ...recRow("新しい予定の長さ", len),
         el("label", { class: "flabel", for: "cal17BarTime" }, "月のマスに時刻"), el("div", { class: "ffield" }, bar),
-        el("label", { class: "flabel", for: "cal17Bands" }, "週・日に時限の帯"), el("div", { class: "ffield" }, bands)),
-      el("p", { class: "group-foot" }, el("span", { class: "phrase" }, "時限の帯は、時間割の授業がある曜日に、"), el("span", { class: "phrase" }, "学期のあいだ出ます。")));
+        el("label", { class: "flabel", for: "cal17Bands" }, "週・日に時限の帯"), el("div", { class: "ffield" }, bands)));
+    // (its foot, 「時限の帯は、時間割の授業がある曜日に、学期のあいだ出ます。」: taken out at the user's call, 2026-11-30,
+    // tools/REMOVED.md; the bands as they were)
     len.addEventListener("change", () => saveCalSet({ len17: Number(len.value) === 60 ? undefined : Number(len.value) }));
     bar.addEventListener("change", () => saveCalSet({ barTime17: bar.checked || undefined }));
     bands.addEventListener("change", () => saveCalSet({ bands17: bands.checked || undefined }));
