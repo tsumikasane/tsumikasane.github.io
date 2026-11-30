@@ -5939,8 +5939,11 @@ ul.list > li.btn-row { padding: 0; }
 .dt10-st-left { font-size: 52px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .dt10-movekg > .sub { margin: 8px 0 0; }
 .dt10-movekg .num, .dt10-ch .num, .dt10-fat .num { font-weight: 700; font-variant-numeric: tabular-nums; }
-.dt10-ch-picks { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip-btn.dt10-ch-pick { background: var(--fill); box-shadow: none; }
+/* 30日チャレンジの項目: a 箇条書き, an item a line, never side by side though there is room (the user's call, 2026-11-30) */
+.dt10-ch-picks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.dt10-ch-picks li { display: flex; align-items: center; }
+.dt10-ch-picks li::before { content: "・"; flex: none; width: 1em; color: var(--muted); }
+.dt10-ch-pick { flex: 1; min-width: 0; min-height: 40px; padding: 0; background: transparent; border: 0; color: var(--accent); font-size: var(--t-body); font-weight: 600; line-height: 1.3; text-align: left; cursor: pointer; }
 .dt10-ch-name { margin: 0; font-weight: 600; }
 .dt10-ch-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
 .dt10-ch-grid li { display: grid; place-items: center; aspect-ratio: 1; border-radius: 6px; background: var(--fill); color: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
@@ -24826,7 +24829,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 17:14"; // c4a2de12 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 17:22"; // 12aff662 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -59021,7 +59024,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑧ 30日チャレンジ (settings dietChallenge, with the account): one of 7 (野菜を5皿 taken out at the user's call with 野菜の
   // 皿数, 2026-11-23, tools/REMOVED.md: one begun before kept in the settings, not shown), from the day it began, each day judged from the
-  // records (a day with none of the kind it asks for is not met; today not yet, till it is); 30 squares, the days met and on end
+  // records (a day with none of the kind it asks for is not met; today not yet, till it is); 30 squares, the days met and on end.
+  // The picks a 箇条書き, an item a line, never side by side though there is room (the user's call, 2026-11-30)
   const DT10_CH = [
     ["weigh", "毎日体重を測る", (d) => !!weights.get(d)],
     ["nosnack", "間食をしない", (d) => meals.items.some((m) => m.date === d) && !meals.items.some((m) => m.date === d && m.slot === "間食")],
@@ -59038,7 +59042,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const c = dt10Ch();
     if (!c) {
       setChildren(box, el("div", { class: "card-head" }, "30日チャレンジ"), el("p", { class: "sub" }, "ひとつ選ぶと、きょうから30日、記録から自動で「できた日」を数えます。"),
-        el("div", { class: "dt10-ch-picks" }, DT10_CH.map(([k, w]) => el("button", { type: "button", class: "chip-btn dt10-ch-pick", onclick: () => { act(() => settings.set("dietChallenge", { kind: k, start: todayKey, updatedAt: Date.now() })); flash(`「${w}」のチャレンジを始めました`); } }, w))));
+        el("ul", { class: "dt10-ch-picks" }, DT10_CH.map(([k, w]) => el("li", {}, el("button", { type: "button", class: "dt10-ch-pick", onclick: () => { act(() => settings.set("dietChallenge", { kind: k, start: todayKey, updatedAt: Date.now() })); flash(`「${w}」のチャレンジを始めました`); } }, w)))));
       return;
     }
     const [, word, test] = DT10_CH.find(([k]) => k === c.kind), days = Array.from({ length: 30 }, (_, i) => addDays(c.start, i));
