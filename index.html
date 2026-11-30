@@ -17773,7 +17773,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         }
       }
     }
-    out.push(...cal4Alarms(now)); // (カレンダー その4 ⑤ 終わったらお知らせ)
+    // (カレンダー その4 ⑤ 終わったらお知らせ: taken out at the user's call, 2026-11-30, tools/REMOVED.md)
     out.push(...cal5WeekAlarms(now)); // (カレンダー その5 ⑥ 来週の予定)
     out.push(...cal10Alarms(now)); // (カレンダー その10 ⑩ そろそろ支度)
     out.push(...cal12Alarms(now)); // (カレンダー その12 ③ 帰る時刻, ⑨ カウントダウン)
@@ -17839,7 +17839,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (cm.on) { const last = addDays(todayKey, PUSH_AHEAD), tb = turnsByDay(todayKey, last), sb = shiftsByDay(todayKey, last); parts.push(["calMorning", cm.at, [...new Set([...tb.keys(), ...sb.keys()])].sort().map((d) => d + dayAgenda(tb.get(d) || [], sb.get(d) || []).join("|"))]); }
     for (const g of goals.items) if (!g.done && !g.pausedAt && g.deadline) parts.push(["goal", g.id, g.title, g.deadline]); // (目標の期限の通知)
     for (const e of events.items) { const a = alarmsOf(e); if (a.length) parts.push([e.id, e.title, e.date, e.endDate, e.time, e.endTime, e.repeat, e.repeatUntil, e.skip, a, e.place, !!e.ten, e.repeatDays, !!e.noHol]); }
-    parts.push(...cal4Push()); // (カレンダー その4 ⑤ 終わったらお知らせ, ② 中止)
+    parts.push(...cal4Push()); // (カレンダー その4 ② 中止; ⑤ 終わったらお知らせ taken out, 2026-11-30)
     parts.push(...cal5Push()); // (カレンダー その5 ⑥ 来週の予定, ④ お休み)
     parts.push(...cal7Push()); // (カレンダー その7 ① 自分の休みの日)
     parts.push(...cal10Push()); // (カレンダー その10 ⑩ 支度)
@@ -24829,7 +24829,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 19:13"; // 8350fbb0 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 19:49"; // 981118a3 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -33720,7 +33720,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return i < 0 ? s : [s.slice(0, i), cal7MarkIcon(m, "1em", true), s.slice(i + m.length)];
   }
 
-  // ② a turn called off (中止): kept in the calendar struck through, but no 通知アラーム, 出発 or 終わりのお知らせ, not in the
+  // ② a turn called off (中止): kept in the calendar struck through, but no 通知アラーム or 出発 (終わりのお知らせ taken out, 2026-11-30), not in the
   // morning's and the night before's lists, not running into another, and its time free again. Kept as its first day in
   // the plan's cancel
   function cal4Cx(e, start) { return calFour && Array.isArray(e?.cancel) && e.cancel.includes(start); }
@@ -33731,38 +33731,19 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     flash(on ? `${fmtMDW(d)}の「${oneLine(e.title)}」を中止にしました` : "中止をやめました", () => act(() => events.update(e.id, { cancel: before })));
   }
 
-  // ⑤ 終わったらお知らせ: as a plan with a time ends (its 終了時刻, or an hour after its start), おつかれさま and a word to
-  // open it and write how it went (その2 ⑩). Pressed, its day
-  function cal4EndAt(e, start) {
-    const last = addDays(start, extraDays(e)), s = minOf(e.time), end = isHm(e.endTime) && (extraDays(e) || e.endTime > e.time) ? e.endTime : atMin(Math.min(s + 60, 1439));
-    return dayAt(last, end);
-  }
-  function cal4Alarms(now) {
-    if (!calFour) return [];
-    const out = [];
-    for (const e of events.items) {
-      if (!e.endNote || !isHm(e.time) || e.ten || typeof e.title !== "string") continue;
-      for (const start of turnStarts(e, addDays(todayKey, -1), addDays(todayKey, PUSH_AHEAD))) {
-        if (cal4Cx(e, start)) continue;
-        const at = cal4EndAt(e, start);
-        if (at <= now + 5000 || at > now + PUSH_AHEAD * 864e5) continue;
-        out.push({ at, title: `おつかれさま：${oneLine(e.title).slice(0, 80)}`, body: "予定が終わりました。開くと、ふりかえりを書けます", tag: `cal-end:${e.id}:${start}`, url: `./#calendar:${start}` });
-      }
-    }
-    return out;
-  }
-  // (what the notifications come from: a plan's 終わり, and every turn called off)
+  // ⑤ 終わったらお知らせ (as a plan with a time ended, おつかれさま and a word to open it and write how it went): taken out at
+  // the user's call (2026-11-30, tools/REMOVED.md), with its switch in the forms. A plan's endNote kept as it was (not read)
+  // (what the notifications come from: every turn called off)
   function cal4Push() {
     if (!calFour) return [];
     const parts = [];
     for (const e of events.items) {
-      if (e.endNote) parts.push(["cal4End", e.id, e.title, e.date, e.endDate, e.time, e.endTime, e.repeat, e.repeatUntil, e.skip, e.repeatDays, !!e.noHol, !!e.ten]);
       if (Array.isArray(e.cancel) && e.cancel.length) parts.push(["cal4Cx", e.id, e.cancel]);
     }
     return parts;
   }
 
-  // the forms: ⑤ 終わったらお知らせ under カウントダウン (① 大事な予定 over it taken out, 2026-11-23), ③ はじまりの年 under the repeat while it is 毎年,
+  // the forms: (⑤ 終わったらお知らせ under カウントダウン: taken out, 2026-11-30; ① 大事な予定 over it, 2026-11-23) ③ はじまりの年 under the repeat while it is 毎年,
   // ⑥ いっしょの人 under 移動時間; ⑦ the places and the people put in before offered as they are typed
   const cal4Places = el("datalist", { id: "cal4PlaceList" }), cal4People = el("datalist", { id: "cal4WithList" });
   document.body.append(cal4Places, cal4People);
@@ -33780,10 +33761,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function cal4FillList(list, key) { list.replaceChildren(...cal4Often(key).map((v) => el("option", { value: v }))); }
   for (const f of ["plan", "ed"]) {
-    const endNote = switchEl({ id: f + "EndNote" }); // (① 大事な予定 taken out: the user's call, 2026-11-23)
-    $(f + "Count").parentElement.after(
-      el("div", { class: "form-rows", id: f + "EndNoteRow" }, el("label", { class: "flabel", for: f + "EndNote" }, "終わったらお知らせ"), el("div", { class: "ffield" }, endNote)),
-      el("p", { class: "full cal-travel-foot", id: f + "EndNoteFoot", hidden: true }));
+    // (⑤ 終わったらお知らせ's switch and its foot: taken out at the user's call, 2026-11-30, tools/REMOVED.md; ① 大事な
+    // 予定, 2026-11-23)
     const since = el("input", { type: "number", id: f + "Since", min: 1900, max: 2100, step: 1, inputmode: "numeric", disabled: true });
     $(f + "NoHolRow").after(el("div", { class: "form-rows", id: f + "SinceRow", hidden: true }, recRow("はじまりの年", since, { opt: true, unit: "年" })),
       el("p", { class: "full cal-travel-foot", id: f + "SinceFoot", hidden: true }));
@@ -33793,12 +33772,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $(f + "Place").addEventListener("focus", () => cal4FillList(cal4Places, "place"));
     withIn.addEventListener("focus", () => cal4FillList(cal4People, "with"));
     since.addEventListener("input", () => cal4SyncRows(f));
-    endNote.addEventListener("change", () => cal4SyncRows(f));
     $(f + "Repeat").addEventListener("change", () => cal4SyncRows(f));
     for (const k of ["Time", "EndTime"]) $(f + k).addEventListener("change", () => cal4SyncRows(f));
   }
   // drawn again with the form's rows (その3's cal3SyncRows calls in): はじまりの年 while it is 毎年 (the whole plan), what the
-  // year makes of it, and 終わったらお知らせ only for a plan with a time
+  // year makes of it (終わったらお知らせ only for a plan with a time: taken out, 2026-11-30)
   function cal4SyncRows(f) {
     if (!calFour) return;
     const yearly = $(f + "Repeat").value === "yearly" && cal3Whole(f), since = $(f + "Since"), foot = $(f + "SinceFoot");
@@ -33807,9 +33785,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const words = yearly && y >= 1900 && isDay(date) ? cal4Years({ repeat: "yearly", fromYear: y, title: $(f + "Title").value }, date) : "";
     foot.hidden = !yearly;
     foot.textContent = foot.hidden ? "" : words ? `この日は「${words}」と出ます（誕生日なら生まれた年を入れてください）` : "誕生日なら生まれた年、記念日ならはじめの年を入れると、何歳・何周年かが出ます";
-    const timed = !!$(f + "Time").value, en = $(f + "EndNote"), ef = $(f + "EndNoteFoot");
-    en.disabled = !timed;
-    ef.hidden = !(timed && en.checked);
     cal9SyncRepeat(f); // (その9 ① 間隔を決める…)
     cal10SyncNths(f); cal10SyncPrep(f); // (その10 ① 第2・第4, ⑩ 支度)
     cal11SyncRows(f); // (その11 ④ いつまで, ⑤ 夜中, ⑥ 同じ予定, ⑩ 集合)
@@ -33817,16 +33792,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     cal13SyncRows(f); // (その13 ④ 土日・祝日のとき)
     cal14SyncRows(f); // (その14 ① だいたいの時間)
     cal16SyncNext(f); // (その16 ② 繰り返しの回)
-    ef.textContent = ef.hidden ? "" : "終わる時刻に「おつかれさま」の通知が届きます。開くと、ふりかえりを書けます" + (pushState() === "on" ? "" : "（通知を受け取る設定が必要です）");
   }
   // what the forms add to a plan (その2's calFormExtras calls in, so they are told apart when changed too): each said,
   // undefined when not set, so a change takes it off
   function cal4FormExtras(f) {
-    const x = { fromYear: undefined, endNote: undefined, with: undefined }; // (no star: the one kept stays as it is)
+    const x = { fromYear: undefined, with: undefined }; // (no star, no endNote (終わったらお知らせ taken out, 2026-11-30): the one kept stays as it is)
     if (!calFour) return {};
     const y = Math.round(Number($(f + "Since").value));
     if ($(f + "Repeat").value === "yearly" && y >= 1900 && y <= 2100) x.fromYear = y;
-    if ($(f + "EndNote").checked && $(f + "Time").value) x.endNote = true;
     const w = oneLine($(f + "With").value).slice(0, 100);
     if (w) x.with = w;
     return x;
@@ -33835,7 +33808,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function cal4FillForm(f, e) {
     if (!calFour) return;
     $(f + "Since").value = num(e?.fromYear) >= 1900 ? String(Math.round(num(e.fromYear))) : "";
-    $(f + "EndNote").checked = !!e?.endNote;
     $(f + "With").value = typeof e?.with === "string" ? e.with : "";
     cal4SyncRows(f);
     cal6FillForm(f, e); // (その6 ⑩ 費用, ④)
@@ -34795,7 +34767,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ④ 1日のひな形: a day's plans (those beginning that day, not 仮 and not called off) kept by a name (平日, テスト期間),
   // and put on another day at once from its sheet (元に戻す takes them all back); taken off there too. Kept with the
   // calendar's settings
-  const CAL8_KEEP = ["title", "time", "endTime", "labelId", "place", "mark", "alarms", "travel", "travelBack", "memo", "with", "cost", "url", "count", "endNote"];
+  const CAL8_KEEP = ["title", "time", "endTime", "labelId", "place", "mark", "alarms", "travel", "travelBack", "memo", "with", "cost", "url", "count", "endNote"]; // (endNote: kept as it was, though 終わったらお知らせ is taken out, 2026-11-30)
   const cal8Tpls = () => (calEight && Array.isArray(calSet().dayTpls) ? calSet().dayTpls.filter((x) => x && x.id && typeof x.name === "string" && Array.isArray(x.plans)) : []);
   function cal8TplOf(d) {
     return cal6DayTurns(d).filter((t) => t.days === 1).map((t) => {
@@ -35374,7 +35346,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         return el("li", {}, el("span", { class: "chip", style: "--chip-c: var(--c-cal)" }, `${relLabel(d) || fmtMD(d)} ${pad(t.getHours())}:${pad(t.getMinutes())}`),
           el("span", { class: "body" }, el("span", { class: "text" }, a.title), a.body ? el("span", { class: "sub" }, oneLine(String(a.body).split("\n")[0])) : null)); }))
         : el("div", { class: "card empty" }, "これから40日に届く予定のお知らせはありません。"),
-      el("p", { class: "group-foot" }, st === "on" ? "通知アラーム・出発・朝と前の晩・来週・終わったら・支度のお知らせの、近いものから10件です。" : "通知を受け取る設定をすると、これらが届きます（下の「通知」から）。"));
+      el("p", { class: "group-foot" }, st === "on" ? "通知アラーム・出発・朝と前の晩・来週・支度のお知らせの、近いものから10件です。" /* (終わったら: taken out, 2026-11-30) */ : "通知を受け取る設定をすると、これらが届きます（下の「通知」から）。"));
   }
 
   $("calSettings").addEventListener("click", () => setTimeout(() => { if (calTen && sheetEl.open) renderCal10Upcoming(); }, 0)); // (drawn as the gear opens)
@@ -35892,7 +35864,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ⑥ この回はお知らせしない: a repeat's turn opened, without its notifications (通知アラーム, 出発, 支度, 帰る時刻,
-  // 終わったら, カウントダウン); its other turns as they are
+  // カウントダウン; 終わったら taken out, 2026-11-30); its other turns as they are
   const cal12Muted = (e, d) => calTwelve && !!e && Array.isArray(e.mute) && e.mute.includes(d);
   function cal12SetMute(id, d, on) {
     const e = events.get(id);
@@ -35904,7 +35876,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function cal12MuteCard(e, d) {
     if (!calTwelve || !e.repeat || !isDay(d || "") || d < todayKey) return null;
-    if (!alarmsOf(e).length && !(num(e.travel) > 0) && !e.endNote && !(num(e.prep) > 0) && !isHm(e.home) && !e.count) return null; // (★ no longer: 大事な予定の前の日, taken out)
+    if (!alarmsOf(e).length && !(num(e.travel) > 0) && !(num(e.prep) > 0) && !isHm(e.home) && !e.count) return null; // (★ no longer: 大事な予定の前の日, taken out; nor 終わったら, 2026-11-30)
     const on = cal12Muted(e, d);
     return el("div", { class: "card cal12-mute" }, el("button", { type: "button", class: "link-btn sheet-row", "data-k": "mute", "aria-pressed": String(on), onclick: () => cal12SetMute(e.id, d, !on) },
       on ? `${fmtMD(d)}の回のお知らせを戻す` : `${fmtMD(d)}の回はお知らせしない`));
@@ -37704,7 +37676,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     ]],
     ["お知らせ（設定）", [
       ["朝・前の晩・来週", "朝の予定、前の晩の予定、来週の予定のお知らせ。"],
-      ["予定のまわり", "出発、まもなく出発、支度、帰る時刻、終わったら、締め切り。"],
+      ["予定のまわり", "出発、まもなく出発、支度、帰る時刻、締め切り。"], // (終わったら: taken out 2026-11-30)
       ["1日のふりかえり・ゴミの日・カウントダウン", "夜のふりかえり、ゴミの日、カウントダウンのお知らせ。"],
       ["この回はお知らせしない", "繰り返しの予定の、この回だけお知らせしない。"],
     ]],

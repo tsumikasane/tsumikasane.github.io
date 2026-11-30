@@ -33,14 +33,13 @@ let b;
   c = await cell(p, "11月20日");
   ok(c && c.bars.includes("母の誕生日（56歳）"), "③ a birthday says how old", c);
 
-  // ② and ⑤ the notifications
+  // ② the notifications (⑤ 終わったらお知らせ taken out at the user's call, 2026-11-30, tools/REMOVED.md: no おつかれさま as
+  // 面接 ends, its endNote kept)
   let al = await p.evaluate(() => window.__cal4.alarms(Date.now()));
   ok(!al.some((a) => a.tag === "e2:2026-11-18") && al.some((a) => a.tag === "e2:2026-11-25"), "② no 通知アラーム for the turn called off", al.map((a) => a.tag));
-  const end = al.find((a) => a.tag === "cal-end:e6:2026-11-17");
-  ok(end && end.title === "おつかれさま：面接" && new Date(end.at).toISOString() === "2026-11-17T06:00:00.000Z", "⑤ おつかれさま at 15:00 as 面接 ends", end);
+  ok(!al.some((a) => /^cal-end:/.test(a.tag) || /おつかれさま/.test(a.title)) && (await ev(p, "e6"))?.endNote === true, "⑤ taken out: no おつかれさま as 面接 ends, its endNote kept", al.map((a) => a.tag));
   ok((await p.evaluate(() => window.__cal4.clashes("2026-11-18", 18 * 60 + 30, 19 * 60, null))).length === 0, "② a turn called off runs into nothing");
   ok(JSON.stringify(await p.evaluate(() => window.__cal4.agenda("2026-11-18"))) === "[]", "② not in the morning's list");
-  const sig0 = await p.evaluate(() => window.__cal4.sig());
 
   // ⑩ and ④ the day's sheet
   await openDayOf(p, "11月25日");
@@ -88,16 +87,13 @@ let b;
   await p.focus("#planPlace"); await p.waitForTimeout(150);
   const opts = await p.evaluate(() => [...document.querySelectorAll("#cal4PlaceList option")].map((o) => o.value));
   ok(opts.includes("3号館") && opts.includes("駅前の美容院") && (await p.getAttribute("#planPlace", "list")) === "cal4PlaceList", "⑦ the places used before offered", opts);
-  await setVal(p, "planTime", ""); await p.waitForTimeout(200);
-  ok(await p.$eval("#planEndNote", (x) => x.disabled), "⑤ 終わったらお知らせ: not for an all-day plan");
   await setVal(p, "planTime", "13:00"); await p.waitForTimeout(200);
-  ok(!(await p.$eval("#planEndNote", (x) => x.disabled)), "⑤ there once it has a time");
+  ok(!(await p.$("#planEndNote")) && !(await p.$("#planEndNoteRow")) && !(await txt(p, "#planForm")).includes("終わったらお知らせ"), "⑤ 終わったらお知らせ taken out: not in the new plan's form (with a time)");
   ok(!(await p.$("#planStar")), "① no 大事な予定 in the new plan's form");
-  await p.click("#planEndNote"); await p.fill("#planWith", "佐藤さん");
+  await p.fill("#planWith", "佐藤さん");
   await p.click("#planSave"); await p.waitForTimeout(700);
   const made = (await ls(p, "events")).find((e) => e.title === "打ち合わせ");
-  ok(made && !("star" in made) && made.endNote === true && made.with === "佐藤さん", "⑤⑥ saved with them (no star)", made);
-  ok((await p.evaluate(() => window.__cal4.sig())) !== sig0, "⑤ the notifications sent again");
+  ok(made && !("star" in made) && !("endNote" in made) && made.with === "佐藤さん", "⑥ saved with who it is with (no star, no endNote)", made);
   // 予定を探す: by who it is with (★ no longer: 大事な予定 taken out)
   await p.click("#calFind"); await p.waitForTimeout(600);
   await p.fill("#findText", "佐藤"); await p.waitForTimeout(400);
