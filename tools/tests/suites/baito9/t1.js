@@ -19,8 +19,8 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   await blk.evaluate((b) => { b.querySelector("details.bt9-parts").open = true; });
   const parts = await blk.evaluate((b) => [...b.querySelectorAll("details.bt9-parts li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()));
   ok(JSON.stringify(parts) === JSON.stringify(["基本（時給 × 時間） 28,000 円", "深夜の割増 250 円", "交通費 1,800 円", "合計 30,050 円"]), "⑨ " + JSON.stringify(parts));
-  // ⑦ 塾 ended: not in the form's menu
-  ok(await p.evaluate(() => [...document.querySelectorAll("#shiftJob option")].map((o) => o.value).join(",")) === "j1" && await p.isHidden("#shiftJobField"), "⑦ the form: カフェ alone");
+  // ⑦ 塾 ended: not in the form's menu (the form taken out at the user's call, 2026-11-30, tools/REMOVED.md)
+  ok(!(await p.$("#shiftJob")) && !(await p.$("#shiftForm")), "⑦ the form's menu: gone with it");
   // ① the jobs side by side: 塾 at 1,500 an hour the best
   const cmp = await txt(p, "#bt9Cmp");
   ok(cmp.includes("バイト先をくらべる（この3か月）") && /塾 1時間あたりがいちばん 3\s回・9\s時間・13,500\s円 1時間あたり 1,500\s円/.test(cmp), "① " + cmp);

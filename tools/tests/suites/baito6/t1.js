@@ -28,8 +28,11 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   ok(await p.evaluate(() => document.querySelector('#bt6Cal [data-day="2026-11-02"]').classList.contains("lv2")), "① tinted by its hours");
   await p.click('#bt6Cal [data-day="2026-11-02"]'); await p.waitForTimeout(300);
   ok((await txt(p, "#bt6Cal .bt6-cal-day")).includes("17:00〜22:00"), "① the day's shifts");
-  await p.click("#bt6Cal .bt6-cal-day .link-btn:last-child"); await p.waitForTimeout(300);
-  ok((await p.inputValue("#shiftDate")) === "2026-11-02", "① この日に勤務を入れる");
+  // この日に勤務を入れる: the sheet シフトを追加 on that day (the form, given the day, till it was taken out at the user's
+  // call, 2026-11-30)
+  await p.click("#bt6Cal .bt6-cal-day .link-btn:last-child"); await p.waitForTimeout(500);
+  ok(await p.evaluate(() => document.querySelector("dialog[open]")?.innerText.includes("シフトを追加")) && (await p.inputValue("#reDate")) === "2026-11-02", "① この日に勤務を入れる: シフトを追加, 11/2");
+  await p.keyboard.press("Escape"); await p.waitForTimeout(500);
   // ⑤ the second mark: 15,300 in 2026 (11月分, paid 12/25)
   const yr = await txt(p, "#jobYear");
   ok(/130万の壁（1,300,000\s円）まで、あと 1,284,700\s円/.test(yr) && yr.includes("目安の 1,030,000 円"), "⑤ " + yr);

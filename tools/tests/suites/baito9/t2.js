@@ -29,7 +29,8 @@ const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === 
   await p.click("#confirmYes"); await p.waitForTimeout(500);
   ok((await setting(p, "jobs")).items.find((j) => j.id === "j1").ended === today, "⑦ カフェ ended today");
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
-  ok(await p.evaluate(() => [...document.querySelectorAll("#shiftJob option")].map((o) => o.value).join(",")) === "j1,j2", "⑦ ended today still in the menu");
+  // (⑦ ended today still in the form's menu: the form taken out at the user's call, 2026-11-30, tools/REMOVED.md)
+  ok(!(await p.$("#shiftJob")), "⑦ the form's menu: gone with it");
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

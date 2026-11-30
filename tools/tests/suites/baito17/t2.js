@@ -1,7 +1,7 @@
 // バイト その17 ②④⑤: what is pressed and typed (⑨ と ⑩ 写真を見ながら入れる は使う人が消した: 2026-11-18)
 process.env.URL0 = process.env.URL0 || "http://localhost:8879/";
 const { chromium } = require("playwright");
-const { P, at, phone, seed, openShift } = require("./lib");
+const { P, at, phone, seed, openShift, addShift } = require("./lib");
 const { DATA, today } = require("./data");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -16,14 +16,11 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR
   const p = await phone(b, at("12:00", today));
   await seed(p, DATA, "money");
   await p.evaluate((P) => localStorage.setItem(P + "moneyPart", "job"), P); await p.reload(); await p.waitForTimeout(900);
-  // ② 担当 as a shift goes in (カフェ's), none for 塾; ④ the 上限 said
-  await p.selectOption("#shiftJob", "j2"); await p.waitForTimeout(200);
-  ok(await p.isHidden("#bt17RoleRow"), "② none for 塾");
-  await p.selectOption("#shiftJob", "j1"); await p.waitForTimeout(200);
-  ok(!(await p.isHidden("#bt17RoleRow")) && JSON.stringify(await p.evaluate(() => [...document.querySelectorAll("#bt17Role option")].map((o) => o.value))) === JSON.stringify(["", "レジ", "キッチン"]), "② カフェ's");
+  // ② 担当 as a shift goes in, from シフトを追加 (カフェ's: レジ・キッチン); ④ the 上限 said. (The form's 担当, none for 塾 and
+  // カフェ's as its job was picked: the form under the month taken out at the user's call, 2026-11-30, tools/REMOVED.md)
+  ok(!(await p.$("#bt17RoleRow")) && !(await p.$("#shiftForm")), "② the form's 担当: gone with it");
   await p.clock.setFixedTime(at("12:01", today));
-  await p.selectOption("#bt17Role", "キッチン"); await p.fill("#shiftDate", "2026-11-19"); await p.fill("#shiftStart", "17:00"); await p.fill("#shiftEnd", "22:00"); await p.fill("#shiftRest", "0");
-  await p.locator('#shiftForm button[type="submit"]').click(); await p.waitForTimeout(500);
+  await addShift(p, "2026-11-19", { job: "j1", start: "17:00", end: "22:00", rest: 0, role: "キッチン" });
   const nw = (await ls(p, "shifts")).find((x) => x.date === "2026-11-19");
   ok(nw && nw.role === "キッチン" && nw.jobId === "j1", "② kept: " + JSON.stringify(nw));
   ok((await txt(p, "#status")).includes("11月は 35 時間になり、上限の 20 時間をこえます。この週は 3 日になり、上限の 2 日をこえます"), "④ said: " + (await txt(p, "#status")));

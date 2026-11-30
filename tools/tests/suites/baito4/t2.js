@@ -1,6 +1,6 @@
 // バイト その4 ④⑤⑦ and the job's settings (①②③⑥): what is typed in
 const { chromium } = require("playwright");
-const { P, at, phone, seed, openShift, shiftRow } = require("./lib");
+const { P, at, phone, seed, openShift, shiftRow, addShift } = require("./lib");
 const { DATA, today } = require("./data");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -15,12 +15,10 @@ const job = async (p, id) => (await setting(p, "jobs")).items.find((j) => j.id =
   const data = { ...DATA, shifts: DATA.shifts.filter((x) => x.jobId === "j1"), settings: [{ ...DATA.settings[0], items: DATA.settings[0].items.map((j) => (j.id === "j1" ? { ...j, autoIn: undefined } : j)) }] };
   await seed(p, data, "money");
   await p.evaluate((P) => localStorage.setItem(P + "moneyPart", "job"), P); await p.reload(); await p.waitForTimeout(800);
-  // ④ a メモ from the form, kept on the shift and gone from the field
-  await p.fill("#shiftDate", "2026-11-29"); await p.fill("#shiftStart", "10:00"); await p.fill("#shiftEnd", "14:00"); await p.fill("#shiftRest", "0");
-  await p.fill("#shiftMemo", "代わり（田中さん）");
-  await p.locator('#shiftForm button[type="submit"]').click(); await p.waitForTimeout(500);
+  // ④ a メモ as a shift goes in, from シフトを追加 (the form under the month taken out at the user's call, 2026-11-30, tools/REMOVED.md)
+  await addShift(p, "2026-11-29", { job: "j1", start: "10:00", end: "14:00", rest: 0, memo: "代わり（田中さん）" });
   let sh = (await ls(p, "shifts")).find((x) => x.date === "2026-11-29");
-  ok(sh && sh.memo === "代わり（田中さん）" && (await p.inputValue("#shiftMemo")) === "", "④ the form's メモ: " + JSON.stringify(sh));
+  ok(sh && sh.memo === "代わり（田中さん）" && !(await p.$("#shiftMemo")), "④ シフトを追加's メモ (the form's gone): " + JSON.stringify(sh));
   // and changed in its sheet
   await openShift(p, sh.id);
   ok((await p.inputValue("#reShiftMemo")) === "代わり（田中さん）", "④ in the sheet");
@@ -29,9 +27,9 @@ const job = async (p, id) => (await setting(p, "jobs")).items.find((j) => j.id =
   await openShift(p, sh.id);
   await p.fill("#reShiftMemo", ""); await p.locator("#recSave").click(); await p.waitForTimeout(600);
   ok(!("memo" in (await ls(p, "shifts")).find((x) => x.id === sh.id)), "④ taken off");
-  // ⑤ 休憩の目安: off, nothing; on, by the length, till one is typed
-  await p.fill("#shiftRest", ""); await p.fill("#shiftStart", "09:00"); await p.fill("#shiftEnd", "18:00"); await p.dispatchEvent("#shiftEnd", "change");
-  ok((await p.inputValue("#shiftRest")) === "", "⑤ off: left empty");
+  // ⑤ 休憩の目安: it filled the form's 休憩 by the length, till the form was taken out (2026-11-30, tools/REMOVED.md); the
+  // setting stays (a shift made from the calendar's バイト plans is given it)
+  ok(!(await p.$("#shiftRest")), "⑤ the form's 休憩: gone");
   await p.click("#moneySettings"); await p.waitForTimeout(500);
   await p.evaluate(() => { const c = document.getElementById("bt4AutoRest"); c.checked = true; c.dispatchEvent(new Event("change")); }); await p.waitForTimeout(300);
   ok((await setting(p, "bt4")).autoRest === true, "⑤ turned on");
@@ -48,14 +46,9 @@ const job = async (p, id) => (await setting(p, "jobs")).items.find((j) => j.id =
   // ① off: 11/2's 9 時間 is 9,000 (no 250), ③ none taken
   const n1 = await shiftRow(p, "n1");
   ok(n1.includes("9,000 円"), "① off: " + n1);
-  // ⑤ on: 9:00〜18:00 is 60, 9:00〜16:00 45; one typed stays
-  await p.fill("#shiftRest", ""); await p.fill("#shiftStart", "09:00"); await p.fill("#shiftEnd", "18:00"); await p.dispatchEvent("#shiftEnd", "change");
-  ok((await p.inputValue("#shiftRest")) === "60", "⑤ 9 時間: 60");
-  await p.fill("#shiftEnd", "16:00"); await p.dispatchEvent("#shiftEnd", "change");
-  ok((await p.inputValue("#shiftRest")) === "45", "⑤ 7 時間: 45");
-  await p.fill("#shiftRest", "30"); await p.fill("#shiftEnd", "18:00"); await p.dispatchEvent("#shiftEnd", "change");
-  ok((await p.inputValue("#shiftRest")) === "30", "⑤ typed: kept");
-  // ⑤④ ひとことで: taken out with ひとことでシフト (2026-11-18, the user's call); the form's 休憩 and メモ are checked above
+  // ⑤ on, kept (the form's 休憩 it filled in: gone with the form, 2026-11-30)
+  ok((await setting(p, "bt4")).autoRest === true && !(await p.$("#shiftRest")), "⑤ the setting kept on");
+  // ⑤④ ひとことで: taken out with ひとことでシフト (2026-11-18, the user's call); 休憩 and メモ are checked above
   ok(!(await p.$("#bt3QuickText")), "⑤④ (taken out) ひとことでシフト: gone");
   // ⑦ 前払い: 5,000 from November's; what is left for 給料日; 収入に入れる puts in that; deleted with its 収入
   const blk = '#jobSum .job-block';

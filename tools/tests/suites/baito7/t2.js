@@ -1,7 +1,7 @@
 // バイト その7 ③④⑥⑦⑧⑩: what is typed in (⑤ シフト表の写真 は使う人が消した: 2026-11-18; ⑨ ほかの日にもコピー: 2026-11-19)
 process.env.URL0 = process.env.URL0 || "http://localhost:8867/";
 const { chromium } = require("playwright");
-const { P, at, phone, seed, openShift } = require("./lib");
+const { P, at, phone, seed, openShift, addShift } = require("./lib");
 const { DATA, today } = require("./data");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -15,24 +15,18 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR
   const p = await phone(b, at("12:00", today));
   await seed(p, DATA, "money");
   await p.evaluate((P) => localStorage.setItem(P + "moneyPart", "job"), P); await p.reload(); await p.waitForTimeout(800);
-  // ④ the form's: what it comes to as it is typed
-  await p.fill("#shiftDate", "2026-11-28"); await p.fill("#shiftStart", "10:00"); await p.fill("#shiftEnd", "14:00"); await p.fill("#shiftRest", "0"); await p.dispatchEvent("#shiftEnd", "change");
-  ok((await txt(p, "#bt7FormPay")) === "この勤務は 約 4,000 円（4 時間）", "④ the form: " + (await txt(p, "#bt7FormPay")));
-  // ③ 日給 from the form
-  await p.click("#bt7PayKind"); await p.waitForTimeout(100);
-  ok((await txt(p, 'label[for="shiftWage"]')).startsWith("日給") && (await p.textContent("#bt7PayKind")) === "時給で入れる", "③ turned to 日給");
-  await p.fill("#shiftWage", "9000"); await p.dispatchEvent("#shiftWage", "input");
-  ok((await txt(p, "#bt7FormPay")).startsWith("この勤務は 約 9,000 円"), "④ with 日給: " + (await txt(p, "#bt7FormPay")));
-  await p.locator('#shiftForm button[type="submit"]').click(); await p.waitForTimeout(500);
+  // ④ この勤務は 約 ○円, under the form as it was typed, and its 日給で入れる: taken out with the form at the user's call
+  // (2026-11-30, tools/REMOVED.md)
+  ok(!(await p.$("#bt7FormPay")) && !(await p.$("#bt7PayKind")) && !(await p.$("#shiftForm")), "④③ the form's この勤務は 約 ○円 and 日給で入れる: gone");
+  // ③ 日給 as a shift goes in, from シフトを追加
+  await addShift(p, "2026-11-28", { start: "10:00", end: "14:00", rest: 0, dayPay: 9000 });
   let sh = (await ls(p, "shifts")).find((x) => x.date === "2026-11-28");
   ok(sh && sh.dayPay === 9000 && !("wage" in sh), "③ put in: " + JSON.stringify(sh));
-  await p.click("#bt7PayKind"); // (back to 時給)
-  // ⑩ one put in 1 day before 試験 (from the form; ひとことでシフト taken out 2026-11-19): said as it goes in (on its row too,
-  // till the month's list was taken out, 2026-11-26)
+  // ⑩ one put in 1 day before 試験 (from シフトを追加: the form taken out 2026-11-30; ひとことでシフト 2026-11-19): said as it
+  // goes in (on its row too, till the month's list was taken out, 2026-11-26)
   await p.clock.setFixedTime(at("12:01", today)); // (the one put in last, by its time)
-  await p.fill("#shiftDate", "2026-12-11"); await p.fill("#shiftStart", "17:00"); await p.fill("#shiftEnd", "22:00");
-  await p.locator('#shiftForm button[type="submit"]').click(); await p.waitForTimeout(500);
-  ok((await p.evaluate(() => document.body.innerText)).includes("試験「数学」の1日前です"), "⑩ said as it goes in");
+  await addShift(p, "2026-12-11", { start: "17:00", end: "22:00" });
+  ok((await txt(p, "#status")).includes("試験「数学」の1日前です"), "⑩ said as it goes in", await txt(p, "#status"));
   if ((await txt(p, "#monthNav")).includes("12月")) { await p.click("#monthNav .navbtn"); await p.waitForTimeout(300); } // (back to 11月)
   // ⑨ この勤務をほかの日にもコピー: taken out at the user's call (2026-11-19, tools/REMOVED.md)
   await openShift(p, "n1");

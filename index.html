@@ -2281,8 +2281,7 @@ details.bt3-ask > summary { min-height: 48px; display: flex; align-items: center
 .bt4-adv-form input[type="date"] { flex: 0 1 10em; }
 /* (その5 ② 有給を使った日's card, .bt4-leave: taken out at the user's call, 2026-11-28, tools/REMOVED.md) */
 /* バイト その5 */
-.ffield input#shiftWage[type="number"], .ffield input#reShiftWage[type="number"] { flex: 0 1 8.5em; }
-.bt5-wage-note { margin: -4px 0 0; }
+.ffield input#reShiftWage[type="number"] { flex: 0 1 8.5em; } /* (the form's #shiftWage and its words under it: taken out with it, 2026-11-30) */
 .bt5-next-more { display: grid; gap: 4px; margin-top: 2px; }
 .bt5-next-more p { margin: 0; }
 .bt5-go.warn { color: var(--warn); font-weight: 600; }
@@ -2323,10 +2322,7 @@ details.bt3-ask > summary { min-height: 48px; display: flex; align-items: center
 .bt6-notes-set { display: grid; gap: 12px; padding: 12px var(--space-2) 14px; } /* (in バイト's settings since 2026-11-28) */
 .bt6-wall2 { margin-top: 8px; }
 /* バイト その7 */
-.bt7-form-pay { margin: -4px 0 0; font-weight: 600; color: var(--fg); }
-.bt7-form-pay:empty { display: none; }
-.bt7-form-pay.warn { color: var(--warn); }
-#bt7PayKind { min-height: 32px; }
+/* (④ この勤務は 約 ○円 under the form, and its 日給で入れる: taken out with the form, 2026-11-30, tools/REMOVED.md) */
 .bt7-extra { display: flex; align-items: center; gap: 4px; }
 .bt7-photo-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
 .bt7-photo-list > p { grid-column: 1 / -1; margin: 0; }
@@ -8777,34 +8773,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
             <div class="mo2-year" id="mo2Year"></div>
           </div>
         </div>
-        <!-- バイト: each job's month as its 締め日 has it (its pay worked out from 時給, its days and hours, its 給料日 and
-             収入に入れる), the form for a shift, and the year's pay against a mark (the month's shifts: taken out, 2026-11-26) -->
+        <!-- バイト: each job's month as its 締め日 has it (its pay worked out from 時給, and 収入に入れる) and the year's pay
+             against a mark (the month's shifts: taken out, 2026-11-26; the form for a shift, 2026-11-30) -->
         <div id="moneyJob" hidden>
           <div class="card pad job-sum" id="jobSum"></div>
-          <form class="add" id="shiftForm" autocomplete="off" hidden>
-            <label class="flabel" for="shiftJob" id="shiftJobLabel" hidden>バイト先</label>
-            <div class="ffield" id="shiftJobField" hidden><select id="shiftJob"></select></div>
-            <!-- (バイト その6 ⑥) the shifts' patterns (早番・遅番), each filling in the times -->
-            <label class="flabel" for="shiftDate">日付</label>
-            <div class="ffield"><input type="date" id="shiftDate" required></div>
-            <label class="flabel" for="shiftStart">始まり</label>
-            <div class="ffield"><input type="time" id="shiftStart" required></div>
-            <label class="flabel" for="shiftEnd">終わり</label>
-            <div class="ffield"><input type="time" id="shiftEnd" required></div>
-            <label class="flabel" for="shiftRest">休憩</label>
-            <div class="ffield"><input type="number" id="shiftRest" min="0" max="600" step="1" placeholder="0" inputmode="numeric"><span class="unit">分</span></div>
-            <!-- (バイト その5 ①) a 時給 for this shift alone (単発のバイトなど) -->
-            <label class="flabel" for="shiftWage">時給 <span class="opt">任意</span></label>
-            <div class="ffield"><input type="number" id="shiftWage" min="1" max="100000" step="1" placeholder="いつもどおり" inputmode="numeric" aria-describedby="shiftWageNote"><span class="unit">円</span></div>
-            <p class="full sub bt5-wage-note" id="shiftWageNote"><span id="bt7WageWords">時給は、この回だけちがうとき（単発のバイトなど）に入れます。</span> <button type="button" class="link-btn" id="bt7PayKind" aria-pressed="false">日給で入れる</button></p>
-            <!-- (バイト その7 ④) what the shift comes to, as it is typed -->
-            <p class="full sub bt7-form-pay" id="bt7FormPay" aria-live="polite"></p>
-            <!-- (バイト その6 ⑧) 仮: not settled yet -->
-            <label class="check-row full" for="shiftTent"><input type="checkbox" id="shiftTent"><span>仮のシフト（まだ確定していない）</span></label>
-            <!-- (バイト その4 ④) a shift's メモ -->
-            <input type="text" id="shiftMemo" class="full" placeholder="メモ" aria-label="メモ" maxlength="100">
-            <div class="actions"><button class="btn" type="submit"><svg class="icon" width="24" height="24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>追加</button></div>
-          </form>
+          <!-- (the form for a shift — バイト先 when there are more, 日付, 始まり, 終わり, 休憩, 時給 (この回だけ) or 日給で入れる,
+               この勤務は 約 ○円（○ 時間）, 仮のシフト, 担当, メモ and 追加: taken out at the user's call, 2026-11-30,
+               tools/REMOVED.md. The shifts stay; one is added from the calendar's day (シフトを追加) or 勤務カレンダー's day
+               (この日に勤務を入れる), in the same sheet as a shift is changed in, which now says what the form said as one went in) -->
           <!-- (the month's shifts, ○月分の勤務: its list, each shift with its pay and its words, and この月のシフトを文字で送る・
                表（CSV）で書き出す・勤務表を印刷・カレンダーに入れる（.ics） under it: taken out at the user's call, 2026-11-26,
                tools/REMOVED.md. The shifts stay, opened from 勤務カレンダー or the calendar) -->
@@ -14160,9 +14136,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function setMoneyPart(p) { moneyPart = p; lsPut(MONEY_PART_KEY, p); renderMoney(); }
   $("moneyParts").addEventListener("click", (ev) => { const b = ev.target.closest("button[data-part]"); if (b && b.dataset.part !== moneyPart) setMoneyPart(b.dataset.part); });
-  $("shiftDate").value = todayKey;
-  // バイト drawn: each job's month (its pay big, its days and hours, its 給料日, and 収入に入れる or that it is in), the form
-  // (its job when there are more, its times as the last shift had them), the month's shifts, and the year's pay
+  // バイト drawn: each job's month (its pay big, and 収入に入れる or that it is in) and the year's pay (the form for a shift,
+  // its job when there were more and its times as the last shift had them: taken out at the user's call, 2026-11-30)
   function renderJob() {
     draw(renderBt2); // (バイト その2)
     draw(renderBt3); // (バイト その3)
@@ -14179,24 +14154,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     draw(renderBt16); // (バイト その16)
     draw(renderBt17); // (バイト その17)
     const jobs = jobList(), many = jobs.length > 1, mo = `${Number(viewMonth.slice(5))}月分`;
-    $("shiftForm").hidden = $("jobYear").hidden = !jobs.length;
+    $("jobYear").hidden = !jobs.length;
     if (!jobs.length) {
       setChildren($("jobSum"), el("p", { class: "job-start" }, el("span", { class: "phrase" }, "時給や締め日を決めると、"), el("span", { class: "phrase" }, "働いた時間から給料の見込みが出ます。")),
         el("button", { type: "button", class: "btn", onclick: (ev) => openSettings(ev.detail === 0, "job") }, "バイト先を決める"));
       return;
-    }
-    const act9 = bt9Active(jobs), manyAct = act9.length > 1; // (バイト その9 ⑦ やめたバイト先は、入れる欄に出さない)
-    $("shiftJobLabel").hidden = $("shiftJobField").hidden = !manyAct;
-    if (act9.length) { // (one alone too, hidden: the form's 追加 reads it while there are more jobs)
-      const pick = $("shiftJob"), was = pick.value;
-      setChildren(pick, act9.map((j) => el("option", { value: j.id }, j.name || "バイト先")));
-      pick.value = act9.some((j) => j.id === was) ? was : act9[0].id;
-    }
-    const last = [...shifts.items].sort((a, b) => num(b.createdAt) - num(a.createdAt))[0];
-    if (last) {
-      if (!$("shiftStart").value) $("shiftStart").value = last.start;
-      if (!$("shiftEnd").value) $("shiftEnd").value = last.end;
-      if ($("shiftRest").value === "" && num(last.rest) > 0) $("shiftRest").value = last.rest;
     }
     const sums = jobs.map((j) => [j, paySummary(j, viewMonth)]).filter(([j, p]) => !bt9Hide(j, p)); // (バイト その9 ⑦ やめたあとの月は出さない)
     // (a block a pay: the month's, or each part's when it is paid twice, 1回目 and 2回目)
@@ -14242,18 +14204,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     parts.splice(parts.length - 1, 0, ...bt6WallParts(total), ...bt9CapParts(y), ...bt17YearParts(y)); // (その17 ⑦ 去年のこの時期まで) // (その9 ③ 月いくらまで) // (バイト その6 ⑤ もう1つの目安)
     setChildren($("jobYear"), parts);
   }
-  // a shift added: to the month whose pay it is in, the form's times kept for the next
-  $("shiftForm").addEventListener("submit", (ev) => {
-    ev.preventDefault();
-    const jobs = jobList(), job = (jobs.length > 1 && jobs.find((j) => j.id === $("shiftJob").value)) || jobs[0];
-    const date = $("shiftDate").value, start = $("shiftStart").value, end = $("shiftEnd").value;
-    if (!job || !isDay(date)) { $("shiftDate").focus(); return; }
-    if (!/^\d{2}:\d{2}$/.test(start)) { $("shiftStart").focus(); return; }
-    if (!/^\d{2}:\d{2}$/.test(end) || end === start) { $("shiftEnd").focus(); return; }
-    act(() => shifts.add({ date, start, end, rest: Math.max(0, Math.round(num($("shiftRest").value))), jobId: job.id, createdAt: Date.now(), ...bt4MemoTake(), ...bt5WageTake(), ...bt17RoleTake(), ...($("shiftTent").checked ? { tentative: true } : {}) })); // (バイト その4 ④ メモ, その5 ① この回だけの時給)
-    const ym = periodMonthOf(job, date);
-    if (ym !== viewMonth) { viewMonth = ym; renderMoney(); }
-  });
+  // (a shift added from the form, to the month whose pay it is in: taken out with the form, 2026-11-30)
   // 収入に入れる: 家計簿's form filled with the month's pay as 給与 on its 給料日 (today when it has none), to be added as it is or
   // put right first; the month then says it is in
   function payToIncome(job, p, key) {
@@ -16857,7 +16808,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function setMoneyMonth(m) {
     viewMonth = m;
     if (monthOf(exDate.value) !== m) exDate.value = m === monthOf(todayKey) ? todayKey : `${m}-${pad(Math.min(parseYmd(todayKey).getDate(), daysInMonth(m)))}`;
-    if (monthOf($("shiftDate").value) !== m) $("shiftDate").value = exDate.value;
     renderMoney();
   }
   function renderMoney() {
@@ -20539,7 +20489,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     act(async () => { id = await nw.add(dropUndef(patch)); });
     if (recFromDay) backFromRec(); else closeSheet(); // (① a shift added from a day's sheet: back to its list)
     const up = kind === "workout" && runLevelOf(runKm()) > lv ? `。走った距離が${rlNamed(RUN_LEVELS[runLevelOf(runKm())])}に届きました` : "";
-    flash(`${nw.what}を記録しました${up}`, () => act(async () => { if (id) await st.remove(id); flash("元に戻しました"); }));
+    // a shift: what the バイト page's form said as one went in from it (its week over the limit, a 試験 near, the last train…),
+    // said here since the form was taken out at the user's call, 2026-11-30 (bt3ShiftSaid)
+    const said = kind === "shift" ? bt3ShiftSaid() : "";
+    flash(`${nw.what}を記録しました${up}${said ? "。" + said : ""}`, () => act(async () => { if (id) await st.remove(id); flash("元に戻しました"); }), said ? 8000 : undefined);
   }
   let recSets = null; // an entry of 筋トレ's sets one by one, in its edit form (setsEditor)
   // item: a ルーティーン item to light, the one a block of つみかさね was (the user's call: its day's items opened, none
@@ -24905,7 +24858,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 10:51"; // 7ccbefb9 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 11:12"; // eb55b1c8 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -61518,9 +61471,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // tools/REMOVED.md); both stay on the job, not read. A shift's 時給 is the job's own (or its own, その5 ①)
   function bt2WageOn(job) { return num(job && job.wage); }
   function bt2PlanWords(x) { return x && x.plan && isHm(x.plan.start || "") && (x.plan.start !== x.start || x.plan.end !== x.end) ? `予定 ${x.plan.start}〜${x.plan.end}` : null; }
-  // which job a shift is for (one whose job is gone counts as the first's), and the job the form has
+  // which job a shift is for (one whose job is gone counts as the first's) (and the job the form had, bt2FormJob: taken out
+  // with the form, 2026-11-30)
   function bt2JobIdOf(x) { const jobs = jobList(); return jobs.some((j) => j.id === x.jobId) ? x.jobId : jobs[0]?.id; }
-  function bt2FormJob() { const jobs = bt9Active(jobList()); return (jobs.length > 1 && jobs.find((j) => j.id === $("shiftJob").value)) || jobs[0] || jobList()[0] || null; } // (その9 ⑦ やめたバイト先はのぞく)
 
   // the cards, made once into バイト's part: ⑥⑦ and ⑩ under the year (① 決まったシフトをまとめて入れる, under the form, taken
   // out at the user's call, 2026-11-19; ⑧, under the shifts, with them, 2026-11-26)
@@ -62543,15 +62496,16 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     box.hidden = !parts.length;
     setChildren(box, parts);
   }
-  // (and その4 ⑨ the calendar's plans in the way of the one just added)
-  $("shiftForm").addEventListener("submit", () => {
-    const d = $("shiftDate").value;
-    setTimeout(() => {
-      const last = [...shifts.items].sort((a, b) => num(b.createdAt) - num(a.createdAt))[0], fresh = last && Date.now() - num(last.createdAt) < 3000 ? last : null;
-      const w = [isDay(d) && fresh ? bt3WeekWarn(d) : "", fresh ? bt4Clash(fresh) : null, fresh ? bt7ExamWord(fresh.date) : null, fresh ? bt11GapWarn(fresh) : null, fresh ? bt12ClosedWarn(fresh) : null, fresh ? bt15TrainWarn(fresh) : null, fresh ? bt15AroundWarn(fresh) : null, fresh ? bt16OddWarn(fresh) : null, fresh ? bt17CapWarn(fresh) : null].filter(Boolean).join("。"); // (その15 ① 終電, ⑨ 前後の予定, その16 ⑩ 時刻) // (その7 ⑩ 試験の近く, その11 ① 勤務のあいだ)
-      if (w) flash(w, null, 8000);
-    }, 0);
-  });
+  // what is said as a shift goes in — ④ its week over the limit, その4 ⑨ the calendar's plans in its way, その7 ⑩ a 試験
+  // near, その11 ① the gap after the last, その12 ⑦ a day the shop is closed, その15 ①⑨ the last train and the plans around
+  // it, その16 ⑩ times that look mistyped, その17 ④ over the month's cap: said as one went in from the バイト page's form,
+  // and since the form was taken out at the user's call (2026-11-30, tools/REMOVED.md) as one goes in from シフトを追加
+  // (saveRecNew), with 勤務を記録しました. The one just put in: the newest, of the last moment
+  function bt3ShiftSaid() {
+    const last = [...shifts.items].sort((a, b) => num(b.createdAt) - num(a.createdAt))[0], fresh = last && Date.now() - num(last.createdAt) < 3000 ? last : null;
+    if (!fresh) return "";
+    return [isDay(fresh.date || "") ? bt3WeekWarn(fresh.date) : "", bt4Clash(fresh), bt7ExamWord(fresh.date), bt11GapWarn(fresh), bt12ClosedWarn(fresh), bt15TrainWarn(fresh), bt15AroundWarn(fresh), bt16OddWarn(fresh), bt17CapWarn(fresh)].filter(Boolean).join("。"); // (その15 ① 終電, ⑨ 前後の予定, その16 ⑩ 時刻) // (その7 ⑩ 試験の近く, その11 ① 勤務のあいだ)
+  }
 
   // ⑩ the month against the one before; ③ 6 days or more in a row. (⑥ 実際の給料 ○円（見込みどおり, or 見込みより ±○円）,
   // the pay put in 家計簿 against the estimate, and ⑦ 1時間あたり ○円（交通費をのぞくと ○円）: taken out at the user's call,
@@ -62954,32 +62908,17 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     };
   }
 
-  // ④ a shift's メモ: the add form's, taken as the shift goes in
-  function bt4MemoTake() {
-    const f = $("shiftMemo"), v = f ? f.value.trim().replace(/\s+/g, " ").slice(0, 100) : "";
-    if (f) f.value = "";
-    return v ? { memo: v } : {};
-  }
+  // (④ a shift's メモ from the add form: taken out with it, 2026-11-30; a shift's メモ stays in its sheet)
 
-  // ⑤ 休憩の目安: past 6 hours from start to end, 45 minutes; past 8 hours 45 (8 hours of work and more), 60. The form's
-  // field filled as the times change while it is empty or was filled so
+  // ⑤ 休憩の目安: past 6 hours from start to end, 45 minutes; past 8 hours 45 (8 hours of work and more), 60: a shift made
+  // from the calendar's バイト plans (and the form's field as its times changed, till the form was taken out, 2026-11-30)
   function bt4RestFor(start, end) {
     const a = clockMin(start), b0 = clockMin(end);
     if (a === null || b0 === null || a === b0) return 0;
     const span = (b0 <= a ? b0 + 1440 : b0) - a;
     return span > 525 ? 60 : span > 360 ? 45 : 0;
   }
-  function bt4FormRest() {
-    if (!bt4Set().autoRest) return;
-    const r = $("shiftRest");
-    if (document.activeElement === r || (r.value !== "" && r.dataset.auto !== "1")) return; // (one typed is left as it is)
-    const v = bt4RestFor($("shiftStart").value, $("shiftEnd").value);
-    r.value = v ? String(v) : ""; r.dataset.auto = v ? "1" : "";
-  }
-  $("shiftStart").addEventListener("change", bt4FormRest);
-  $("shiftEnd").addEventListener("change", bt4FormRest);
-  $("shiftRest").addEventListener("input", () => { $("shiftRest").dataset.auto = ""; });
-  $("bt4AutoRest").addEventListener("change", (ev) => { act(() => settings.set("bt4", { ...(settings.get("bt4") || {}), autoRest: ev.target.checked, updatedAt: Date.now() })); if (ev.target.checked) bt4FormRest(); });
+  $("bt4AutoRest").addEventListener("change", (ev) => { act(() => settings.set("bt4", { ...(settings.get("bt4") || {}), autoRest: ev.target.checked, updatedAt: Date.now() })); });
 
   // ⑥ 給料日に自動で収入に入れる: each month's pay whose 給料日 has come since it was turned on, less its 前払い, put in as
   // 給与 under an id of its own (the same on every device), not again once deleted. Signed in, only just after a sync, so
@@ -63100,8 +63039,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (made into バイト's part once: その5 ② 有給を使った日's card, after バイト先をくらべる; taken out 2026-11-28, the user's call)
   function renderBt4() {
     if (!jobList().length) return;
-    $("bt4AutoRest").checked = bt4Set().autoRest;
-    bt4FormRest();
+    $("bt4AutoRest").checked = bt4Set().autoRest; // (the form's 休憩 filled in by it: taken out with the form, 2026-11-30)
     if (!bt4AutoSoon) bt4AutoSoon = setTimeout(() => { bt4AutoSoon = 0; draw(bt4AutoPay); }, 0);
   }
 
@@ -63112,11 +63050,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ① この回だけの時給: a shift's own (no 土日祝's more on it), else its job's for its day
   function bt5Wage(x, job) { return num(x && x.wage) > 0 ? num(x.wage) : job ? bt2WageOn(job, x.date) + (bt2HolDay(x.date) ? num(job.plusHol) : 0) + bt6PeriodPlus(job, x.date) : 0; } // (その6 ④ 期間の時給アップ)
-  function bt5WageTake() {
-    const f = $("shiftWage"), v = f ? Math.round(num(f.value)) : 0, day = f && f.dataset.kind === "day"; // (その7 ③ 日給で入れる)
-    if (f) f.value = "";
-    return v > 0 ? (day ? { dayPay: Math.min(1000000, v) } : { wage: Math.min(100000, v) }) : {};
-  }
+  // (the form's この回だけの時給 (or 日給), taken as a shift went in: taken out with the form, 2026-11-30; a shift's own stays
+  // in its sheet)
 
   // ② 有給を使った日: [{ id, jobId, date, hours }] with the account; each paid its hours at the job's 時給 of the day, in
   // the month whose days it is in. Its card on the page (the days, each with its ×, and 有給を使った日を記録 with the day and
@@ -63559,7 +63494,7 @@ ${parts.join("\n")}
       const list = (by.get(bt6CalPick) || []).sort((a, b) => String(a.start).localeCompare(String(b.start)));
       parts.push(el("div", { class: "bt6-cal-day" }, el("p", { class: "bt6-cal-dayhead" }, fmtMDW(bt6CalPick)),
         list.length ? el("ul", { class: "list" }, list.map((x) => { const nm = `${x.start}〜${x.end}`; return el("li", {}, el("span", { class: "body" }, editLink("shift", x.id, nm, `${fmtShort(x.date)} ${nm}`), el("span", { class: "sub" }, dotParts([bt3JobName(x), durText(shiftMinutes(x).all), x.tentative ? "仮" : null, x.memo || null]))), el("span", { class: "amount" }, fmtYen(shiftPay(x, jobOf(x.jobId))))); })) : null,
-        el("button", { type: "button", class: "link-btn", onclick: () => { $("shiftDate").value = bt6CalPick; $("shiftForm").scrollIntoView({ block: "center", behavior: reduceMotion.matches ? "auto" : "smooth" }); $("shiftStart").focus({ preventScroll: true }); } }, "この日に勤務を入れる")));
+        el("button", { type: "button", class: "link-btn", onclick: (ev) => openRecNew("shift", ev.detail === 0, { date: bt6CalPick }) }, "この日に勤務を入れる"))); // (the form, filled with the day: taken out at the user's call, 2026-11-30; the sheet シフトを追加, as from the calendar's day)
     }
     setChildren(box, parts);
   }
@@ -64353,7 +64288,7 @@ ${parts.join("\n")}
   jn5Ready = true;
 
   // ---------- バイト その7 ①〜⑩ (the user's calls, 2026-11-14): お知らせ when to leave (①), the job so far (②), shifts
-  // paid by the day (③), what a shift comes to as it is typed (④), photos of the shift table on this device (⑤), 手当
+  // paid by the day (③), what a shift comes to as it is typed (④, taken out with the form 2026-11-30), photos of the shift table on this device (⑤), 手当
   // and ボーナス (⑥), a 給料日 on a day off (⑦), お知らせ the night before (⑧), a shift copied to other days (⑨), and
   // shifts near a 試験 of 勉強 (⑩); ② and ⑨ taken off 2026-11-19 (tools/REMOVED.md). Function declarations and var, as the page may
   // draw before this runs ----------
@@ -64362,34 +64297,11 @@ ${parts.join("\n")}
 
   // ③ 日給: a shift paid by the day, its hours aside (交通費 each time and the amount taken each time still count)
   function bt7DayPay(x, job) { return num(x.dayPay) + bt12Fare(x, job) + bt10Units(x, job) - Math.max(0, num(job.deduct)); } // (その10 ⑦ 出来高も)
-  $("bt7PayKind").addEventListener("click", () => {
-    const f = $("shiftWage"), day = f.dataset.kind !== "day";
-    f.dataset.kind = day ? "day" : "";
-    $("bt7PayKind").setAttribute("aria-pressed", String(day));
-    $("bt7PayKind").textContent = day ? "時給で入れる" : "日給で入れる";
-    $("bt7WageWords").textContent = day ? "日給は、時間にかかわらず1回いくらと決まっている勤務に入れます。" : "時給は、この回だけちがうとき（単発のバイトなど）に入れます。";
-    document.querySelector('label[for="shiftWage"]').firstChild.textContent = day ? "日給 " : "時給 ";
-    f.placeholder = day ? "1回の金額" : "いつもどおり";
-    f.max = day ? "1000000" : "100000";
-    bt7FormPay();
-  });
+  // (the form's 日給で入れる, its 時給 field made the shift's 日給: taken out with the form, 2026-11-30; a shift's 日給 stays in
+  // its sheet)
 
-  // ④ what a shift comes to before it goes in: the form's (as it is typed)
-  function bt7PreviewPay(p) {
-    if (!p || p.error || !p.job) return 0;
-    const x = { id: "", date: p.date, start: p.start, end: p.end, rest: p.rest, jobId: p.job.id, createdAt: Date.now(), ...(p.wage ? { wage: p.wage } : {}), ...(p.dayPay ? { dayPay: p.dayPay } : {}) };
-    return Math.max(0, Math.round(shiftPay(x, p.job)));
-  }
-  function bt7FormPay() {
-    const box = $("bt7FormPay"), job = bt2FormJob(), date = $("shiftDate").value, start = $("shiftStart").value, end = $("shiftEnd").value;
-    if (!job || !isDay(date) || !isHm(start) || !isHm(end) || start === end) { box.textContent = ""; return; }
-    const f = $("shiftWage"), v = Math.round(num(f.value)), day = f.dataset.kind === "day";
-    const p = { job, date, start, end, rest: Math.max(0, Math.round(num($("shiftRest").value))), wage: !day && v > 0 ? v : 0, dayPay: day && v > 0 ? v : 0 };
-    const pay = bt7PreviewPay(p), m = shiftMinutes(p), wk = bt3WeekMins(date), max = bt3Set().weekMax;
-    box.textContent = pay > 0 ? keepUnits(`この勤務は 約 ${fmtYen(pay)}（${durText(m.all)}）${max > 0 ? `・入れると、その週は ${bt3Hours(wk.mins + m.all)}（上限 ${max} 時間）` : ""}`) : "";
-    box.classList.toggle("warn", max > 0 && wk.mins + m.all > max * 60);
-  }
-  for (const id of ["shiftDate", "shiftStart", "shiftEnd", "shiftRest", "shiftWage", "shiftJob"]) { $(id).addEventListener("input", () => bt7FormPay()); $(id).addEventListener("change", () => bt7FormPay()); }
+  // (④ この勤務は 約 ○円（○ 時間）・入れると、その週は ○ 時間（上限 ○ 時間）, under the form as it was typed: taken out with
+  // the form at the user's call, 2026-11-30, tools/REMOVED.md)
 
   // ⑥ 手当とボーナス: each job's 毎月の手当 (皆勤手当など, in a month with a shift) and a month's own, with the account
   // ({ items: { "job|ym": [{ id, name, amount }] } })
@@ -64561,10 +64473,7 @@ ${parts.join("\n")}
   }
   function renderBt7() {
     bt7Build();
-    const has = jobList().length > 0;
-    renderBt7Settings();
-    if (!has) return;
-    draw(bt7FormPay);
+    renderBt7Settings(); // (④ この勤務は 約 ○円, under the form: taken out with it, 2026-11-30)
   }
 
   // ---------- 日記 その6 ①〜⑩ (the user's calls, 2026-11-14): the 見出し of every 日記 as a 目次 (①), tags offered from the
@@ -67743,19 +67652,9 @@ ${parts.join("\n")}
   function bt17App(j) { const u = String((j && j.app) || "").trim(); return /^https:\/\/[^\s"<>]+$/i.test(u) ? u : ""; }
   function bt17AppLink(j) { const u = bt17App(j); return u ? el("a", { class: "btn ghost sm bt17-app", href: u, target: "_blank", rel: "noopener" }, "シフトのアプリ") : null; }
 
-  // ② 担当: a job's own (レジ、キッチン…) picked for a shift as it goes in or under its edit; the last 3 months' hours of each
+  // ② 担当: a job's own (レジ、キッチン…) picked for a shift under its edit (and as it went in from the form, till the form was
+  // taken out, 2026-11-30); the last 3 months' hours of each
   function bt17Roles(j) { return [...new Set(String((j && j.roles) || "").split(/[、,，\/／\s]+/).map((x) => x.trim().slice(0, 12)).filter(Boolean))].slice(0, 8); }
-  function bt17FormJob() { const jobs = jobList(); return (jobs.length > 1 && jobs.find((j) => j.id === $("shiftJob").value)) || jobs[0] || null; }
-  function bt17RoleSync() {
-    const box = $("bt17RoleRow"), sel = $("bt17Role");
-    if (!box || !sel) return;
-    const roles = bt17Roles(bt17FormJob()), was = sel.value;
-    box.hidden = !roles.length;
-    if ($("bt17RoleLabel")) $("bt17RoleLabel").hidden = box.hidden;
-    if (sel.dataset.roles !== roles.join("|")) { setChildren(sel, el("option", { value: "" }, "えらばない"), roles.map((r) => el("option", { value: r }, r))); sel.dataset.roles = roles.join("|"); }
-    sel.value = roles.includes(was) ? was : "";
-  }
-  function bt17RoleTake() { const sel = $("bt17Role"); return sel && !$("bt17RoleRow").hidden && sel.value ? { role: sel.value } : {}; }
   function bt17EditRows(x) {
     const roles = bt17Roles(jobOf(x.jobId)), all = x.role && !roles.includes(x.role) ? [...roles, x.role] : roles;
     return all.length ? recRow("担当", el("select", { id: "reShiftRole" }, el("option", { value: "" }, "えらばない"), all.map((r) => el("option", { value: r, selected: r === x.role }, r))), { opt: true }) : [];
@@ -67920,7 +67819,7 @@ ${parts.join("\n")}
 
   // made once into バイト's part: ⑥ before 次のバイト (⑤ 給料の使いみち, after 次の給料日, taken off 2026-11-25), ③ after 目標に届く入れ方 (after 期間の目標
   // until it was taken out, 2026-11-30), ④ after 月の目標, ② after
-  // 月ごとの給料 (after がんばりの記録 until it was taken off, 2026-11-19), and ② the 担当 picked as a shift goes in (⑨ 定期と1回ごと and ⑩ 写真を見ながら入れる taken off 2026-11-18)
+  // 月ごとの給料 (after がんばりの記録 until it was taken off, 2026-11-19), and ② the 担当 picked as a shift went in from the form (taken out with it, 2026-11-30) (⑨ 定期と1回ごと and ⑩ 写真を見ながら入れる taken off 2026-11-18)
   function bt17Build() {
     if ($("bt17Anniv")) return;
     const card = (id, cls) => el("div", { class: `card pad ${cls}`, id, hidden: true });
@@ -67928,14 +67827,11 @@ ${parts.join("\n")}
     ($("bt15Reach") || $("bt3Aim2")).after(card("bt17Raise", "bt17-raise-card")); // (where 期間の目標 was, 2026-11-30)
     $("bt3Aim2").after(card("bt17Caps", "bt3-aim bt17-caps"));
     $("bt2Year").after(card("bt17Roles", "bt17-roles-card")); // (after がんばりの記録 until it was taken off, 2026-11-19)
-    const sel = el("select", { id: "bt17Role", "aria-label": "担当" });
-    $("shiftMemo").before(el("label", { class: "flabel", for: "bt17Role", id: "bt17RoleLabel" }, "担当 ", el("span", { class: "opt" }, "任意")), el("div", { class: "ffield", id: "bt17RoleRow", hidden: true }, sel));
-    $("shiftJob").addEventListener("change", () => bt17RoleSync());
+    // (② the 担当 picked in the form, after its 時給: taken out with the form, 2026-11-30)
   }
   function renderBt17() {
     bt17Build();
     renderBt17Settings();
-    bt17RoleSync();
     const has = jobList().length > 0;
     if (!has) { for (const id of ["bt17Anniv", "bt17Raise", "bt17Caps", "bt17Roles"]) $(id).hidden = true; return; }
     draw(renderBt17Anniv); draw(renderBt17Raise); draw(renderBt17Caps); draw(renderBt17Roles);

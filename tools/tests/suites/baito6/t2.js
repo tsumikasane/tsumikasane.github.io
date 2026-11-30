@@ -2,7 +2,7 @@
 // いっしょに: 2026-11-18; ⑥ シフトのパターン: 2026-11-19)
 process.env.URL0 = process.env.URL0 || "http://localhost:8866/";
 const { chromium } = require("playwright");
-const { P, at, phone, seed, openShift } = require("./lib");
+const { P, at, phone, seed, openShift, addShift } = require("./lib");
 const { DATA, today } = require("./data");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -16,10 +16,9 @@ const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === 
   await p.evaluate((P) => localStorage.setItem(P + "moneyPart", "job"), P); await p.reload(); await p.waitForTimeout(800);
   // ⑥ シフトのパターン: taken out at the user's call (2026-11-19, tools/REMOVED.md); ひとことでシフト too (2026-11-19)
   ok(!(await p.$("#bt6Pats")) && !(await p.$("#bt3QuickText")), "⑥ the patterns' buttons: gone");
-  // ⑧ 仮 from the form
-  await p.fill("#shiftDate", "2026-11-29"); await p.fill("#shiftStart", "10:00"); await p.fill("#shiftEnd", "14:00"); await p.evaluate(() => { document.getElementById("shiftTent").checked = true; }); // (the toast may lie over it)
-  await p.locator('#shiftForm button[type="submit"]').click(); await p.waitForTimeout(500);
-  ok((await ls(p, "shifts")).some((x) => x.date === "2026-11-29" && x.tentative === true), "⑧ the form's 仮");
+  // ⑧ 仮 as a shift goes in, from シフトを追加 (the form under the month taken out at the user's call, 2026-11-30, tools/REMOVED.md)
+  await addShift(p, "2026-11-29", { start: "10:00", end: "14:00", tent: true });
+  ok((await ls(p, "shifts")).some((x) => x.date === "2026-11-29" && x.tentative === true), "⑧ シフトを追加's 仮");
   // ⑧ in the sheet (⑨ its ふりかえり no more there)
   await openShift(p, "n1");
   ok(!(await p.$("#reShiftFeel")), "⑨ no ふりかえり in the sheet");

@@ -1,7 +1,7 @@
 // バイト その15 ①②③⑧⑩: what is pressed and typed (⑦ 年末調整と源泉徴収票 は使う人が消した: 2026-11-18)
 process.env.URL0 = process.env.URL0 || "http://localhost:8876/";
 const { chromium } = require("playwright");
-const { P, at, phone, seed, shiftRow } = require("./lib");
+const { P, at, phone, seed, shiftRow, addShift } = require("./lib");
 const { DATA, today } = require("./data");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -25,10 +25,9 @@ const copied = (p) => p.evaluate(() => window.__copied);
   ok(JSON.stringify(tent) === JSON.stringify([["2026-11-23", "17:00", "22:00", "j1"], ["2026-11-28", "17:00", "22:00", "j1"], ["2026-11-30", "17:00", "22:00", "j1"]]) && (await p.isHidden("#bt15Reach")), "⑩ " + JSON.stringify(tent));
   await p.click(".toast.show .toast-undo"); await p.waitForTimeout(500);
   ok(!(await ls(p, "shifts")).some((x) => x.tentative) && !(await p.isHidden("#bt15Reach")), "⑩ taken back");
-  // ① a shift to 23:45: said as it goes in
+  // ① a shift to 23:45: said as it goes in, from シフトを追加 (the form under the month taken out at the user's call, 2026-11-30, tools/REMOVED.md)
   await p.clock.setFixedTime(at("12:01", today));
-  await p.selectOption("#shiftJob", "j1"); await p.fill("#shiftDate", "2026-11-27"); await p.fill("#shiftStart", "18:00"); await p.fill("#shiftEnd", "23:45"); await p.fill("#shiftRest", "0");
-  await p.locator('#shiftForm button[type="submit"]').click(); await p.waitForTimeout(500);
+  await addShift(p, "2026-11-27", { job: "j1", start: "18:00", end: "23:45", rest: 0 });
   ok((await txt(p, "#status")).includes("終電（23:40）に間に合わないかもしれません（駅まで 15 分）"), "① said: " + (await txt(p, "#status")));
   // ② 1分ごとに, the job's ⑦ tick (j.fuyo) kept as its form is saved; ⑧ お知らせ off
   await p.click("#moneySettings"); await p.waitForTimeout(500);

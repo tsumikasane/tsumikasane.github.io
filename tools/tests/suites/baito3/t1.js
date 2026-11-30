@@ -1,7 +1,7 @@
 // バイト その3 ①②③④⑤⑥⑦⑩ on バイト
 process.env.URL0 = process.env.URL0 || "http://localhost:8861/";
 const { chromium } = require("playwright");
-const { P, at, phone, seed } = require("./lib");
+const { P, at, phone, seed, addShift } = require("./lib");
 const { DATA, today } = require("./data");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -30,11 +30,11 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   // (③ 休憩が足りないかも on a shift's row: went with the month's list at the user's call, 2026-11-26, tools/REMOVED.md)
   // ② ひとことでシフト: taken out at the user's call (2026-11-18, tools/REMOVED.md)
   ok(!(await p.$("#bt3QuickText")) && !(await p.$("#bt3QuickSay")), "② (taken out) ひとことでシフト: gone");
-  // ④ a shift past the week's limit, put in from the form (11/14 is this week's 土): said
-  await p.fill("#shiftDate", "2026-11-14"); await p.fill("#shiftStart", "09:00"); await p.fill("#shiftEnd", "19:00"); await p.fill("#shiftRest", "60");
-  await p.locator('#shiftForm button[type="submit"]').click(); await p.waitForTimeout(500);
-  ok((await ls(p, "shifts")).some((x) => x.date === "2026-11-14" && x.start === "09:00" && x.end === "19:00" && x.rest === 60 && x.jobId === "j1"), "④ 11/14 9-19 put in");
-  ok(/上限の 20\s時間を超えています/.test(await p.evaluate(() => document.body.innerText)), "④ over the limit said");
+  // ④ a shift past the week's limit (11/14 is this week's 土), put in from シフトを追加 (the form under the month taken out at the user's call, 2026-11-30, tools/REMOVED.md): said as
+  // it goes in, as the form said it
+  await addShift(p, "2026-11-14", { start: "09:00", end: "19:00", rest: 60 });
+  ok(!(await p.$("#shiftForm")) && (await ls(p, "shifts")).some((x) => x.date === "2026-11-14" && x.start === "09:00" && x.end === "19:00" && x.rest === 60 && x.jobId === "j1"), "④ 11/14 9-19 put in (シフトを追加; the form gone)");
+  ok(/勤務を記録しました。.*上限の 20\s時間を超えています/.test(await txt(p, "#status")), "④ over the limit said", await txt(p, "#status"));
   // ⑥ the pay as it came
   await p.evaluate((P) => { const e = JSON.parse(localStorage.getItem(P + "expenses") || "[]"); e.push({ id: "pay1", date: "2026-11-25", kind: "in", category: "給与", amount: 70000, pay: "j1|2026-11", createdAt: 1 }); localStorage.setItem(P + "expenses", JSON.stringify(e)); }, P);
   await p.reload(); await p.waitForTimeout(800);

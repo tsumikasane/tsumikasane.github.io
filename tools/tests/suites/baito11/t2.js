@@ -2,7 +2,7 @@
 // ⑦ 勤務表を印刷 and ⑧ .ics with the month's list of shifts: 2026-11-26)
 process.env.URL0 = process.env.URL0 || "http://localhost:8862/";
 const { chromium } = require("playwright");
-const { P, at, phone, seed } = require("./lib");
+const { P, at, phone, seed, addShift } = require("./lib");
 const { DATA, today } = require("./data");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -21,10 +21,10 @@ const shift = async (p, id) => (await ls(p, "shifts")).find((x) => x.id === id);
   // ⑦ 勤務表を印刷, ⑧ カレンダーに入れる（.ics）: taken out with the month's list at the user's call (2026-11-26,
   // tools/REMOVED.md)
   ok(!(await p.$("#bt11PrintBtn")) && !(await p.$("#bt11Ics")) && !(await p.$("#bt11Print")), "⑦⑧ gone");
-  // ① a shift 10 時間 after 塾's: said as it goes in (on its row too, till the month's list was taken out, 2026-11-26)
+  // ① a shift 10 時間 after 塾's: said as it goes in, from シフトを追加 (the form under the month taken out at the user's call, 2026-11-30, tools/REMOVED.md; on its row too, till the
+  // month's list was taken out, 2026-11-26)
   await p.clock.setFixedTime(at("12:01", today)); // (the one put in last, by its time)
-  await p.fill("#shiftDate", "2026-11-18"); await p.fill("#shiftStart", "07:00"); await p.fill("#shiftEnd", "10:00"); await p.fill("#shiftRest", "0");
-  await p.locator('#shiftForm button[type="submit"]').click(); await p.waitForTimeout(500);
+  await addShift(p, "2026-11-18", { job: "j1", start: "07:00", end: "10:00", rest: 0 });
   ok((await txt(p, "#status")).includes("前の勤務の終わりから 10 時間です。休む時間が 11 時間より短くなります"), "① said: " + (await txt(p, "#status")));
   const nw = (await ls(p, "shifts")).find((x) => x.date === "2026-11-18");
   ok(!!nw, "① it went in");

@@ -39,4 +39,26 @@ async function shiftRow(p, id) {
   if (!(await p.$(`#bt6Cal [data-edit="${id}"]`))) { await p.click(`#bt6Cal button[data-day="${d}"]`); await p.waitForTimeout(300); }
   return p.evaluate((id) => document.querySelector(`#bt6Cal li:has([data-edit="${id}"])`)?.innerText.replace(/\s+/g, " ").trim() || "", id);
 }
-module.exports = { URL0, P, at, phone, seed, T0, openShift, shiftRow };
+// a shift put in as one is now (the form under the month, where shifts went in before, was taken out at the user's call,
+// 2026-11-30): 勤務カレンダー's day pressed (the month shown moved to the day's), この日に勤務を入れる, the sheet シフトを追加
+// filled and saved. o: { job, start, end, rest, wage, dayPay, memo, role, tent }
+async function addShift(p, date, o = {}) {
+  for (let i = 0; i < 24 && !(await p.$(`#bt6Cal button[data-day="${date}"]`)); i++) {
+    const cur = await p.evaluate(() => document.querySelector("#bt6Cal button[data-day]")?.dataset.day.slice(0, 7) || "");
+    if (!cur) break;
+    await p.locator("#monthNav .navbtn", { hasText: cur < date.slice(0, 7) ? "翌月" : "前月" }).click(); await p.waitForTimeout(300);
+  }
+  if ((await p.getAttribute(`#bt6Cal button[data-day="${date}"]`, "aria-pressed")) !== "true") { await p.click(`#bt6Cal button[data-day="${date}"]`); await p.waitForTimeout(300); }
+  await p.locator("#bt6Cal .bt6-cal-day button", { hasText: "この日に勤務を入れる" }).click(); await p.waitForTimeout(500);
+  if (o.job) await p.selectOption("#reJob", o.job);
+  if (o.start) await p.fill("#reStart", o.start);
+  if (o.end) await p.fill("#reEnd", o.end);
+  if (o.rest !== undefined) await p.fill("#reRest", String(o.rest));
+  if (o.wage !== undefined) await p.fill("#reShiftWage", String(o.wage));
+  if (o.dayPay !== undefined) await p.fill("#reShiftDayPay", String(o.dayPay));
+  if (o.memo !== undefined) await p.fill("#reShiftMemo", o.memo);
+  if (o.role !== undefined) await p.selectOption("#reShiftRole", o.role);
+  if (o.tent) await p.evaluate(() => { document.getElementById("reShiftTent").checked = true; });
+  await p.click("#recSave"); await p.waitForTimeout(600);
+}
+module.exports = { URL0, P, at, phone, seed, T0, openShift, shiftRow, addShift };

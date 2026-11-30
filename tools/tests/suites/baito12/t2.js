@@ -2,7 +2,7 @@
 // ⑨ 予定の終わりで退勤 は出勤・退勤といっしょに; ⑧ の .ics と ⑥⑦⑧ の勤務の行は、勤務の一覧といっしょに: 2026-11-26)
 process.env.URL0 = process.env.URL0 || "http://localhost:8863/";
 const { chromium } = require("playwright");
-const { P, at, phone, seed, openShift, shiftRow } = require("./lib");
+const { P, at, phone, seed, openShift, shiftRow, addShift } = require("./lib");
 const { DATA, today } = require("./data");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -42,10 +42,9 @@ const shift = async (p, id) => (await ls(p, "shifts")).find((x) => x.id === id);
   await p.fill("#reShiftFare", ""); await p.locator("#recSave").click(); await p.waitForTimeout(600);
   const p1 = await shift(p, "p1");
   ok(!("fare" in p1) && p1.place === "新宿店（ヘルプ）" && !("changes" in p1) && (await shiftRow(p, "p1")).includes("5,300 円"), "⑧ " + JSON.stringify(p1));
-  // ⑦ a shift on a Wednesday: said as it goes in
+  // ⑦ a shift on a Wednesday: said as it goes in, from シフトを追加 (the form under the month taken out at the user's call, 2026-11-30, tools/REMOVED.md)
   await p.clock.setFixedTime(at("22:31", today));
-  await p.fill("#shiftDate", "2026-12-02"); await p.fill("#shiftStart", "17:00"); await p.fill("#shiftEnd", "22:00"); await p.fill("#shiftRest", "0");
-  await p.locator('#shiftForm button[type="submit"]').click(); await p.waitForTimeout(500);
+  await addShift(p, "2026-12-02", { job: "j1", start: "17:00", end: "22:00", rest: 0 });
   ok((await txt(p, "#status")).includes("カフェの定休日（水曜）の勤務です。日付をたしかめてください"), "⑦ said: " + (await txt(p, "#status")));
   // ⑦ the 定休日 changed in the job's form; ① off
   await p.click("#moneySettings"); await p.waitForTimeout(500);

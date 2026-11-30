@@ -1,6 +1,6 @@
 // バイト その5 ①②③④⑤⑥: what is typed in
 const { chromium } = require("playwright");
-const { P, at, phone, seed, openShift } = require("./lib");
+const { P, at, phone, seed, openShift, addShift } = require("./lib");
 const { DATA, today, job } = require("./data");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -16,11 +16,10 @@ const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === 
   await p.evaluate((P) => localStorage.setItem(P + "moneyPart", "job"), P); await p.reload(); await p.waitForTimeout(800);
   const est = async () => Number(/見込み\s*([\d,]+)\s*円/.exec(await txt(p, "#jobSum"))[1].replace(/,/g, ""));
   const base = await est();
-  // ① the form's 時給, for that shift alone
-  await p.fill("#shiftDate", "2026-11-29"); await p.fill("#shiftStart", "10:00"); await p.fill("#shiftEnd", "14:00"); await p.fill("#shiftRest", "0"); await p.fill("#shiftWage", "1300");
-  await p.locator('#shiftForm button[type="submit"]').click(); await p.waitForTimeout(500);
+  // ① a 時給 for that shift alone, as it goes in from シフトを追加 (the form under the month taken out at the user's call, 2026-11-30, tools/REMOVED.md)
+  await addShift(p, "2026-11-29", { start: "10:00", end: "14:00", rest: 0, wage: 1300 });
   let sh = (await ls(p, "shifts")).find((x) => x.date === "2026-11-29");
-  ok(sh && sh.wage === 1300 && (await p.inputValue("#shiftWage")) === "" && (await est()) === base + 5200, "① the form: " + JSON.stringify(sh));
+  ok(sh && sh.wage === 1300 && !(await p.$("#shiftWage")) && (await est()) === base + 5200, "① シフトを追加's 時給 (the form's gone): " + JSON.stringify(sh));
   // in the sheet: set and taken off
   await openShift(p, "n1");
   ok((await p.inputValue("#reShiftWage")) === "", "① n1 has none");
