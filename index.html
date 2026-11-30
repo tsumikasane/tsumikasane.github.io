@@ -24819,7 +24819,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月1日 1:51"; // 1fb48ce4 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月1日 1:58"; // 43819602 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -51455,7 +51455,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     foot.after(el("h3", { class: "group-head" }, "1週間の目標"),
       el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() }, el("label", { class: "flabel", for: "td21Week" + "Sel" }, "1週間に"),
         el("div", { class: "ffield" }, el("select", { id: "td21WeekSel", onchange: (ev) => td21Put({ week: Number(ev.target.value) || 0 }) }, [[0, "決めない"], ...TD21_WEEK.map((n) => [n, `${n} 件`])].map(([v, w]) => el("option", { value: String(v) }, w))))),
-      el("p", { class: "group-foot", id: "td21WeekFoot" }, "1週間に終えるToDoの数です（1日の目標と同じ数え方）。「ぜんぶ」の上の目標のカードに出ます。"));
+      el("p", { class: "group-foot", id: "td21WeekFoot", hidden: true }));
+    // (1週間の目標's foot, 「1週間に終えるToDoの数です（1日の目標と同じ数え方）。「ぜんぶ」の上の目標のカードに出ます。」: taken out at the
+    // user's call, 2026-11-30, tools/REMOVED.md; the foot kept, empty and hidden, as サブタスク and 片手で追加 come after it)
     renderTd21Settings();
   }
   function renderTd21Settings() {
