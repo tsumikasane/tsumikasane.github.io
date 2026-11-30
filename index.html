@@ -24819,7 +24819,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月1日 1:22"; // 5557329b (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月1日 1:30"; // 19565f66 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -26421,7 +26421,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function renderTdSettings() {
     if (document.activeElement !== $("tdRemindAt")) $("tdRemindAt").value = tdRemindAt();
     const st = pushState();
-    $("tdRemindFoot").textContent = st === "on" ? `時刻のないToDoのお知らせ（返事待ち・期限まで毎日など）は、その日の ${tdRemindAt()} に届きます。` : pushWords(st).replace("通知アラーム", "お知らせ");
+    // (this device getting them: 「時刻のないToDoのお知らせ（返事待ち・期限まで毎日など）は、その日の 09:00 に届きます。」: taken out at
+    // the user's call, 2026-11-30, tools/REMOVED.md; the foot hidden then)
+    const remindWords = st === "on" ? "" : pushWords(st).replace("通知アラーム", "お知らせ");
+    $("tdRemindFoot").textContent = remindWords; $("tdRemindFoot").hidden = !remindWords;
     renderTdSetRows();
     if (todoEleven) renderTd11Settings(); // (その11 ③⑩②)
   }
