@@ -24828,7 +24828,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 16:07"; // dea573e1 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 16:28"; // 48f2a7f6 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -54973,8 +54973,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const form = (...rows) => el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() }, ...rows);
     const tm = (id, put) => el("input", { type: "time", id, onchange: (ev) => { if (isHm(ev.target.value)) put(ev.target.value); } });
     $("wx9Box").after(el("div", { id: "wx10NoteBox" }, el("h3", { class: "group-head" }, "ほかのお知らせ"),
-      form(recRow("水分補給", wx10Sw("wx10DrinkOn", (on) => wx10FlagPut("wxDrink", on))), recRow("夕焼け・星空", wx10Sw("wx10SkyOn", (on) => wx10FlagPut("wxSkyAlert", on)))),
-      el("p", { class: "group-foot" }, wx4Ph("水分補給は、暑さ指数が28以上になる日の10・12・14・16時に。"), wx4Ph("夕焼け・星空は、夕焼けがきれいに見えそうな日の日の入り30分前と、星や流星群がよく見えそうな夜の20時にお知らせします。"))));
+      form(recRow("水分補給", wx10Sw("wx10DrinkOn", (on) => wx10FlagPut("wxDrink", on))), recRow("夕焼け・星空", wx10Sw("wx10SkyOn", (on) => wx10FlagPut("wxSkyAlert", on))))));
+    // (the words under ほかのお知らせ, 「水分補給は、暑さ指数が28以上になる日の10・12・14・16時に。夕焼け・星空は、…」 with 荒れた天気's,
+    // 雪's, 休みの前の晩's and 空気's after them: taken out at the user's call, 2026-11-30, tools/REMOVED.md)
     $("wx6Box").after(el("div", { id: "wx10CalmBox" }, el("h3", { class: "group-head" }, "おやすみ時間"),
       form(recRow("夜は鳴らさない", wx10Sw("wx10CalmOn", (on) => wx10CalmPut({ on }))), recRow("この時刻から", tm("wx10CalmFrom", (from) => wx10CalmPut({ from }))), recRow("この時刻まで", tm("wx10CalmTo", (to) => wx10CalmPut({ to })))),
       el("p", { class: "group-foot" }, "この時間帯にあたる天気のお知らせは、届きません（ほかのページのお知らせは、そのままです）。")));
@@ -55151,7 +55152,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if ($("wx11Order") || !$("wx10NoteBox") || !$("wx10Box") || !$("wx7Show") || !$("wx4ComOn")) return;
     const form = (...rows) => el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() }, ...rows);
     $("wx10DrinkOn").closest("form").append(...recRow("荒れた天気", wx10Sw("wx11StormOn", (on) => wx10FlagPut("wxStorm", on))));
-    $("wx10NoteBox").querySelector(".group-foot").append(wx4Ph("荒れた天気は、雷・強い雨（1時間に20mm以上）・強い風（15m/s、突風20m/s以上）の予報の1時間前に（6時までなら前の日の21時に）、きょうとあしたの分をお知らせします。"));
+    // (its words under ほかのお知らせ, 「荒れた天気は、…」: taken out with them, 2026-11-30)
     $("wx4ComOn").closest("form").append(...recRow("傘の忘れもの", wx10Sw("wx11UmbOn", (on) => wx10FlagPut("wxUmbBack", on))));
     // (its words under 行きと帰りの天気, 「「傘の忘れもの」は、…」: taken out with them, 2026-11-30)
     $("wx7Box").querySelector(".group-foot").after(el("details", { class: "wx6-next wx7-show", id: "wx11Order" }, el("summary", { id: "wx11OrderSum" }, "項目の順番を変える"),
@@ -55295,7 +55296,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if ($("wx12WatchBox") || !$("wx10NoteBox") || !$("wx11Order") || !$("wx6NextList")) return;
     const form = (...rows) => el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() }, ...rows);
     $("wx10DrinkOn").closest("form").append(...recRow("雪", wx10Sw("wx12SnowOn", (on) => wx10FlagPut("wxSnowAlert", on))));
-    $("wx10NoteBox").querySelector(".group-foot").append(wx4Ph("雪は、きょうかあしたに雪が1cm以上降りそうなとき、前の日の20時に（間に合わなければ降り出す1時間前に）お知らせします。"));
+    // (its words under ほかのお知らせ, 「雪は、…」: taken out with them, 2026-11-30)
     $("wx10NoteBox").after(el("div", { id: "wx12WatchBox" }, el("h3", { class: "group-head" }, "見守りの場所のお知らせ"),
       form(recRow("お知らせ", wx10Sw("wx12WatchOn", (on) => wx12WatchPut({ on }))),
         recRow("場所", el("select", { id: "wx12WatchPlace", onchange: (ev) => { const p = wxPlaces()[Number(ev.target.value)]; wx12WatchPut({ place: p ? { name: p.name, lat: p.lat, lon: p.lon } : null }); } }))),
@@ -55494,7 +55495,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function wx13MoreBuild() {
     if ($("wx13RestOn") || !$("wx10NoteBox") || !$("wx12WatchBox")) return;
     $("wx10DrinkOn").closest("form").append(...recRow("休みの前の晩", wx10Sw("wx13RestOn", (on) => wx10FlagPut("wxRestAlert", on))), ...recRow("空気（黄砂など）", wx10Sw("wx13AirOn", (on) => wx10FlagPut("wxAirAlert", on))));
-    $("wx10NoteBox").querySelector(".group-foot").append(wx4Ph("休みの前の晩は、土日・祝日（連休）の前の日の20時に、休みのあいだの天気をお知らせします。"), wx4Ph("空気は、黄砂・PM2.5・光化学スモッグが多そうな日の朝（朝の天気のお知らせの時刻、なければ7時）にお知らせします。"));
+    // (its words under ほかのお知らせ, 「休みの前の晩は、…」「空気は、…」: taken out with them, 2026-11-30)
   }
   function wx13MoreSync() {
     wx13MoreBuild();
