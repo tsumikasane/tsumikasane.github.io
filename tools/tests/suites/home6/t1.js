@@ -83,25 +83,20 @@ async function open(b, when) {
   await p.click("#h6CClose"); await p.waitForTimeout(300);
   ok(!(await p.evaluate(() => document.getElementById("h6Clock").open)) && (await p.evaluate(() => window.__wake.join(","))) === "on:screen,off", "⑥ closed, let go");
 
-  // ⑧ what the page can do, and a tile's own (25 tiles: 33 before 水分 and きょうのテーマ were taken out, 2026-11-20, 31
-  // before きょうの記録・今週のまとめ・ことしのまとめ・あの日から went to つみかさね's page, 2026-11-26, 27 before これから1週間
-  // was taken out, 2026-11-27, 26 before 続けている記録 went to つみかさね's page, the same day, and 25 before 次にすること
-  // was taken out, the same day too)
-  await more(p, "h6-guide-btn");
-  const dts = await p.$$eval("#h6GuideBody dt[data-about]", (l) => l.map((x) => x.dataset.about));
-  ok(await p.evaluate(() => document.getElementById("h6Guide").open) && dts.length >= 23 && dts.includes("h5links") && !["quick", "h4mood", "h4watch", "h4breath", "h5mood", "h3water", "h3theme", "h3recs", "h3week", "h5since", "h5year", "h4week", "h3streak", "h3now", "countdown"].some((k) => dts.includes(k)), "⑧ every tile's word", dts.length);
+  // ⑧ このページでできること (the page's ways and every tile's word in one list): taken out at the user's call (2026-11-30,
+  // tools/REMOVED.md); a tile's own word kept, from its menu (このタイルについて), that tile's alone
+  await p.click("#h6MoreBtn"); await p.waitForTimeout(300);
+  ok(!(await p.$("#h6MenuGroup .h6-guide-btn")) && !(await p.textContent("#h6MenuGroup")).includes("できること"), "⑧ その他: no このページでできること (taken out)");
   await p.keyboard.press("Escape"); await p.waitForTimeout(300);
   await hold(p, "calendar"); await p.waitForTimeout(300);
   await p.locator("#h2TileGroup button", { hasText: "このタイルについて" }).click(); await p.waitForTimeout(500);
-  ok(await p.evaluate(() => document.getElementById("h6Guide").open) && await p.$eval("#h6About-calendar", (x) => x.classList.contains("spot")), "⑧ このタイルについて: its own, lit up");
+  ok(await p.evaluate(() => document.getElementById("h6Guide").open) && (await p.textContent("#h6GuideHead")) === "きょうの予定" && (await p.textContent("#h6GuideBody")).includes("きょうの予定と、次の予定まであと何分") && !(await p.$("#h6GuideBody dl, #h6GuideBody h3")), "⑧ このタイルについて: that tile's own word alone", await p.textContent("#h6GuideBody"));
   await p.keyboard.press("Escape"); await p.waitForTimeout(300);
 
-  // ⑩ the day as a picture
-  const rows = await H(p, "rows");
-  ok(JSON.stringify(rows.map(([k]) => k)) === JSON.stringify(["つみかさね", "ToDo", "勉強", "睡眠", "水分", "テーマ"]) && !rows.some(([k]) => /支出|体重/.test(k)), "⑩ what goes in (no money, no weight)", rows);
-  await more(p, "h6-pic-btn"); await p.waitForTimeout(600);
-  const sh = await p.evaluate(() => window.__shared);
-  ok(sh && sh.files.length === 1 && sh.files[0][0] === "tsumikasane-2026-11-14.png" && sh.files[0][1] === "image/png" && sh.files[0][2] > 20000, "⑩ a picture to the share sheet", sh);
+  // ⑩ the day as a picture (1日のまとめを画像で送る): taken out at the user's call (2026-11-30, tools/REMOVED.md)
+  await p.click("#h6MoreBtn"); await p.waitForTimeout(300);
+  ok(!(await p.$("#h6MenuGroup .h6-pic-btn")) && !(await p.textContent("#h6MenuGroup")).includes("画像") && (await p.$$eval("#h6MenuGroup .ask-btn", (l) => l.length)) === 2, "⑩ その他: no 1日のまとめを画像で送る (taken out); 数字をかくす and 置き時計 kept");
+  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
 
   // ② the order of use
   // (on メモ: 書く, 保存 and 消す. 水分, pressed before, was taken out 2026-11-20, and きょうの気分 before it, 2026-11-19;

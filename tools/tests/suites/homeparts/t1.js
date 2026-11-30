@@ -117,11 +117,8 @@ async function open(b, when, d = data(), o = {}) {
   ok(foot[0] <= foot[1], "the last tile clear of the bar, scrolled to the foot", foot);
   await p.screenshot({ path: out + "/hp-todo-foot.png" });
 
-  // the guide (このページでできること) and the gear's sheet say so
+  // the gear's sheet says so (and the guide, このページでできること, till it was taken out at the user's call, 2026-11-30)
   await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(200);
-  await p.click("#h6MoreBtn"); await p.waitForTimeout(300); await p.click("#h6MenuGroup .h6-guide-btn"); await p.waitForTimeout(500);
-  ok((await p.textContent("#h6GuideBody")).includes("下の「まだ」「完了」"), "the guide: まだ・完了");
-  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
   await p.click("#homeSettings"); await p.waitForTimeout(700);
   ok((await p.textContent("#h2Set")).includes("下の「まだ」「完了」では、きょう開いたタイルと、きょう記録を入れたタイルが完了に移ります"), "the settings: まだ・完了 said");
   await p.click("#sheetCancel").catch(() => {}); await p.keyboard.press("Escape"); await p.waitForTimeout(500);

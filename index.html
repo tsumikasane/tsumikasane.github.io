@@ -1997,10 +1997,9 @@ dialog.h6-clock::backdrop { background: #000; }
 .h6-c-close { margin-top: 24px; min-height: 44px; padding: 0 24px; border: 1px solid #48484a; border-radius: 999px; background: transparent; color: #fff; font: inherit; cursor: pointer; }
 .h6-guide-body { max-height: min(70vh, 640px); overflow-y: auto; padding: 16px 16px 8px; text-align: start; }
 .h6-guide-head { margin: 0 0 8px; font-size: var(--t-title3); }
-.h6-guide-list { display: grid; gap: 2px; margin: 0; }
-.h6-guide-list dt { margin-top: 8px; font-weight: 700; color: var(--tile-c, var(--fg)); }
-.h6-guide-list dd { margin: 0; font-size: var(--t-sub); color: var(--muted); line-height: 1.5; }
-.h6-guide-list dt.spot { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.h6-guide-head { color: var(--tile-c, var(--fg)); }
+.h6-about { margin: 0; font-size: var(--t-sub); color: var(--muted); line-height: 1.5; }
+/* (.h6-guide-list: このページでできること's list, taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
 /* (出すときを決めたタイル in the gear's sheet, .h6-when-row: taken out at the user's call, 2026-11-27, tools/REMOVED.md) */
 /* きょう あしたの準備のページ (2026-11-19): ToDo's picker rows (td-pick) for the checks, the tile's rows for the day */
 .tp-about { padding: 10px var(--space-2); }
@@ -24831,7 +24830,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 15:41"; // 4d9d6a96 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 15:53"; // 85293bbd (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -55904,7 +55903,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       homeFive ? h5FoldItem(k, item) : null, // (きょう その5 ①)
       homeSix ? item(`出すとき：${h6WhenWord(k)}`, () => h6WhenMenu(k)) : null, // (きょう その6 ①)
       item("このタイルを隠す", () => h2Hide(k)),
-      homeSix ? item("このタイルについて", () => h6Guide(k)) : null, // (きょう その6 ⑧)
+      homeSix && H6_ABOUT[k] ? item("このタイルについて", () => h6About(k)) : null, // (きょう その6 ⑧: that tile's own word)
       item("タイルの設定", (byKey) => openSettings(byKey, "home")));
     t.classList.add("held");
     h2MenuDown = false;
@@ -56657,8 +56656,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ---------- きょう その6 ①〜⑩ (the user's calls, 2026-11-14): when a tile shows (①), the tiles put in the order they are
   // used in (②), the tiles' look (③), the figures hidden (④), a clock to stand the phone up with (⑥), what きょう can do
-  // (⑧), the place on the page kept (⑨), and the day as a picture (⑩). (⑤ ひとことで記録 by voice and ⑦ the next days
-  // off were taken out: the user's call, 2026-11-16.) The choices are in きょう's settings (synced); the counts, the figures hidden and the place on this device alone.
+  // (⑧; its list taken out at the user's call 2026-11-30, a tile's own word kept), the place on the page kept (⑨), and the
+  // day as a picture (⑩, taken out at the user's call 2026-11-30). (⑤ ひとことで記録 by voice and ⑦ the next days off were
+  // taken out: the user's call, 2026-11-16.) The choices are in きょう's settings (synced); the counts, the figures hidden and the place on this device alone.
   // Function declarations and var, as the page may draw before this part has run ----------
   var homeSix = false, h6Scroll = null, h6ClockTimer = 0, h6Wake = null;
 
@@ -56745,7 +56745,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // (the weather, 晴れ 16° / 4°・降水確率 0%, and the plan, いま「…」 or 次は 15:00「…」（あと …）: taken out, 2026-11-30)
   }
 
-  // ⑧ what きょう can do: its ways, then each tile's own word; a tile's from its menu (このタイルについて) shown and lit up
+  // ⑧ each tile's own word, shown from its menu (このタイルについて) (with the page's ways in one list till 2026-11-30)
   const H6_ABOUT = {
     review: "夜の時刻から。きょう積んだブロックと、記録したものの一覧。「文字で送る」でLINEなどに",
     tomorrow: "夜の時刻から。あしたの予定・ToDo・バイト・運動・天気・持ち物。押すと、あしたの準備のページ（予定と持ち物、あしたが期限のToDo、あしたやるToDoを選ぶ）",
@@ -56765,15 +56765,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     h4memo: "買うものや、わすれないこと（ほかの端末にもそろう）",
     h5links: "よく開くサイトをボタンに",
   };
-  const H6_WAYS = [
-    ["タイルを長押し", "前へ・後ろへ・大きさ・たたむ・出すとき（朝だけ・平日だけ など）・隠す・このタイルについて（パソコンは右クリック）"],
-    ["右上の歯車", "出すタイルと並び、タイルの見本、よく使う順に並べる、朝と夜の時刻 など"], // (タイルの表示: taken out, 2026-11-27)
-    ["上から引っぱる", "天気を取りなおして、同期をすぐに"],
-    ["日付の下", "誕生日・記念日。「タイルへ移動」「その他」"],
-    ["その他", "数字をかくす（お金・体重など）、置き時計、1日のまとめを画像で、この一覧"],
-    ["済んだタイル", "きょうの分が済んだタイルは、アイコンが✓に"],
-  ];
-  function h6Guide(focus = null) {
+  // (the page's ways and every tile's word in one list, その他's このページでできること: taken out at the user's call,
+  // 2026-11-30, tools/REMOVED.md. A tile's own word, from its menu's このタイルについて, is kept: that tile's alone)
+  function h6About(k) {
+    const t = homeTile(k), words = H6_ABOUT[k];
+    if (!t || !words) return;
     let d = $("h6Guide");
     if (!d) {
       d = el("dialog", { class: "ask h6-guide", id: "h6Guide", "aria-labelledby": "h6GuideHead" }, el("div", { class: "ask-group h6-guide-body", id: "h6GuideBody" }),
@@ -56782,15 +56778,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       document.body.append(d);
     }
     if (d.open || sheetEl.open) return;
-    const keys = homeTileOrder();
-    setChildren($("h6GuideBody"), el("h2", { class: "h6-guide-head", id: "h6GuideHead" }, "つみあげるのページでできること"),
-      el("dl", { class: "h6-guide-list" }, H6_WAYS.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)])),
-      el("h3", { class: "group-head" }, "タイル"),
-      el("dl", { class: "h6-guide-list" }, keys.filter((k) => H6_ABOUT[k]).flatMap((k) => [el("dt", { "data-about": k, id: "h6About-" + k, style: `--tile-c:${homeTile(k).color}` }, homeTile(k).label), el("dd", {}, H6_ABOUT[k])])));
+    setChildren($("h6GuideBody"), el("h2", { class: "h6-guide-head", id: "h6GuideHead", style: `--tile-c:${t.color}` }, t.label), el("p", { class: "h6-about" }, words));
     d.showModal();
-    const t = focus && $("h6About-" + focus);
-    if (t) { t.scrollIntoView({ block: "center" }); t.classList.add("spot"); setTimeout(() => t.classList.remove("spot"), 1800); }
-    else $("h6GuideBody").scrollTop = 0;
   }
 
   // ⑨ the place on きょう kept when another page is opened from it, and gone back to on coming back (within half an hour)
@@ -56802,44 +56791,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     requestAnimationFrame(() => window.scrollTo(0, s.y));
   }
 
-  // ⑩ the day as a picture to send (the share sheet, or saved): its blocks, ToDo done, 勉強, 運動, 睡眠, 水分 and
-  // the theme; money and weight left out
-  function h6DayRows() {
-    const tz = tsumiBlocks(false, "tally"), wo = workouts.items.filter((x) => x.date === todayKey), km = Math.round(sum(wo.filter((x) => x.type === "ランニング"), (x) => num(x.km)) * 100) / 100;
-    const done = todos.items.filter((t) => t.done && !t.cancelled && doneDay(t) === todayKey).length, st = sum(study.items.filter((x) => x.date === todayKey), (x) => x.minutes);
-    const sl = bd2SleepMins(bd2Day(todayKey)), water = num(bd2Day(todayKey)?.water), th = h3Theme();
-    return [
-      ["つみかさね", tz.today ? `${tz.today}こ 積みました` : null], ["ToDo", done ? `${done}件 完了` : null], ["勉強", st > 0 ? durText(st) : null],
-      ["運動", wo.length ? (km > 0 ? `ラン ${km} km` : `${wo.length}件`) : null], ["睡眠", sl ? durText(sl) : null], ["水分", water ? `${fmtN(water)} ml` : null],
-      ["テーマ", th ? `「${th.text}」${th.done === true ? " できた" : ""}` : null],
-    ].filter(([, v]) => v);
-  }
-  async function h6DayPicture() {
-    const rows = h6DayRows(), W = 1080, H = 1350, c = document.createElement("canvas");
-    c.width = W; c.height = H;
-    const g = c.getContext("2d");
-    if (!g) { flash("画像にできませんでした。"); return; }
-    const font = '"Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif';
-    const bg = g.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#fff7ec"); bg.addColorStop(1, "#eef6ff");
-    g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    g.fillStyle = "#1c1c1e"; g.font = `700 76px ${font}`; g.fillText(fmtMDW(todayKey), 80, 170);
-    g.fillStyle = "#6b6b70"; g.font = `500 40px ${font}`; g.fillText("きょうのまとめ", 84, 240);
-    g.strokeStyle = "rgba(0,0,0,.08)"; g.lineWidth = 3; g.beginPath(); g.moveTo(80, 290); g.lineTo(W - 80, 290); g.stroke();
-    let y = 380;
-    if (!rows.length) { g.fillStyle = "#6b6b70"; g.font = `500 44px ${font}`; g.fillText("きょうは、まだ記録がありません", 80, y); }
-    for (const [k, v] of rows.slice(0, 8)) {
-      g.fillStyle = "#6b6b70"; g.font = `500 40px ${font}`; g.fillText(k, 80, y);
-      g.fillStyle = "#1c1c1e"; g.font = `700 52px ${font}`;
-      let t = v; while (g.measureText(t).width > W - 420 && t.length > 2) t = t.slice(0, -2) + "…";
-      g.fillText(t, 340, y);
-      y += 112;
-    }
-    g.fillStyle = "#1a7f37"; g.font = `700 36px ${font}`; g.fillText("つみかさね", 80, H - 80);
-    await savePicture(c, `tsumikasane-${todayKey}.png`, `${fmtMDW(todayKey)}のまとめ`);
-  }
+  // (⑩ the day as a picture to send, its blocks, ToDo done, 勉強, 運動, 睡眠, 水分 and the theme on one image, その他's
+  // 1日のまとめを画像で送る: taken out at the user's call, 2026-11-30, tools/REMOVED.md. savePicture stays, for the others)
 
-  // その他 (under the date): ④ ⑥ ⑩ ⑧ in an action sheet
+  // その他 (under the date): ④ ⑥ in an action sheet (⑩ 1日のまとめを画像で送る and ⑧ このページでできること: taken out at
+  // the user's call, 2026-11-30, tools/REMOVED.md)
   function h6MenuOpen() {
     let m = $("h6Menu");
     if (!m) {
@@ -56852,9 +56808,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const item = (cls, w, go) => el("button", { type: "button", class: "ask-btn " + cls, onclick: () => { m.close(); go(); } }, w);
     setChildren($("h6MenuGroup"), el("p", { class: "ask-msg", id: "h6MenuMsg" }, "つみあげるのページ"),
       item("h6-hide-btn", h6Hidden() ? "数字を出す" : "数字をかくす（お金・体重など）", () => h6SetHidden(!h6Hidden())),
-      item("h6-clock-btn", "置き時計", h6ClockOpen),
-      item("h6-pic-btn", "1日のまとめを画像で送る", () => h6DayPicture()),
-      item("h6-guide-btn", "このページでできること", () => h6Guide()));
+      item("h6-clock-btn", "置き時計", h6ClockOpen));
     m.showModal();
   }
   // under the date (after その5's): その他 on the line under the date; ③ ④ on the tiles drawn
@@ -56998,7 +56952,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const x of $("homeParts").querySelectorAll("button")) x.setAttribute("aria-pressed", String(x.dataset.part === part));
     renderHome();
   });
-  H6_WAYS.push(["下の「まだ」「完了」", "きょう開いたタイルと、きょう記録を入れたタイルは完了へ。次の日は、また全部まだに"]);
+  // (its line in このページでできること: taken out with the list, 2026-11-30; the gear's sheet says it, as before)
   homeParted = true;
   if (tab === "home") draw(() => renderHome());
 

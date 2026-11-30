@@ -22,11 +22,9 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   const mark = await p.evaluate(() => { const m = document.querySelector("#homeDate .page-mark"); return { label: m?.getAttribute("aria-label"), icon: m?.querySelector("use")?.getAttribute("href") }; });
   ok(mark.label === "つみあげる" && mark.icon === "#i-stackup", "2. the page's mark: つみあげる, the same icon", mark);
   await p.screenshot({ path: out + "/tsumiageru-page.png" });
-  // 3. its その他: つみあげるのページ; できること: つみあげるのページでできること
+  // 3. its その他: つみあげるのページ (its できること, つみあげるのページでできること: taken out at the user's call, 2026-11-30)
   await p.click("#h6MoreBtn"); await p.waitForTimeout(400);
   ok((await txt(p, "#h6MenuMsg")) === "つみあげるのページ", "3. その他: つみあげるのページ", await txt(p, "#h6MenuMsg"));
-  await p.click("#h6MenuGroup .h6-guide-btn"); await p.waitForTimeout(600);
-  ok((await txt(p, "#h6GuideHead")) === "つみあげるのページでできること", "3. できること: つみあげるのページでできること", await txt(p, "#h6GuideHead"));
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
   if (await p.evaluate(() => !!document.querySelector("dialog[open]"))) { await p.keyboard.press("Escape"); await p.waitForTimeout(500); }
   // 4. the tiles' settings: つみあげるのタイル, 「…つみあげるに出ます」
