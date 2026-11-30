@@ -10201,9 +10201,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <div class="ffield"><input type="date" id="todoUntil" disabled></div>
         </div>
         <!-- (① お知らせ, その5 ③ 再通知 and その3 ② 前もって: taken off the forms 2026-11-23, the user's call) -->
-        <!-- ⑨ the day it starts: out of the list (under あとで) until then -->
-        <label class="flabel" for="todoStart">開始日 <span class="opt">任意</span></label>
-        <div class="ffield below"><input type="date" id="todoStart"><button type="button" class="link-btn" id="todoStartClear" hidden>開始日なしにする</button></div>
+        <!-- (⑨ 開始日 with 開始日なしにする: taken off the new ToDo's form at the user's call, 2026-11-30, tools/REMOVED.md. A ToDo's
+             sheet keeps its 開始日, and one given it there is out of the list, under あとで, until then) -->
         <!-- (out of sight since 2026-11-19, as 時刻 above: かかる時間 to 費目) -->
         <div class="td-gone" hidden>
         <!-- ④ how long it takes -->
@@ -11897,8 +11896,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const away = tab === "todo" && !!todoTab && listId !== todoTab, where = away && listId ? `「${clip(todoLists.get(listId).name, 20)}」に` : "";
     const repeatDays = repeat === "weekly" ? keptDays(pickedDays(todoDaysEl), due) : undefined;
     const until = $("todoUntil").value, repeatUntil = repeat && until && until >= due ? until : undefined;
-    // ①②④⑨ its time, its steps, how long it takes, the day it starts
-    const time = due && isHm($("todoTime").value) ? $("todoTime").value : "", start = tdStartOf($("todoStart").value, due), mins = tdMinsOf($("todoMins")), steps = tdNewSteps.read(), photos = tdTakeNewPhotos();
+    // ①②④ its time, its steps, how long it takes (⑨ the day it starts: off this form at the user's call, 2026-11-30)
+    const time = due && isHm($("todoTime").value) ? $("todoTime").value : "", mins = tdMinsOf($("todoMins")), steps = tdNewSteps.read(), photos = tdTakeNewPhotos();
     const more2 = tdNewMore(); // (その2 ④⑤)
     const more3 = tdNewTen(due); // (その3 ①②⑦⑩)
     const more4 = todoFour ? td4NewRead() : { done: false, fields: {} }; // (その4 ④⑤⑥⑨)
@@ -11908,14 +11907,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (todoPart !== "open" && tab === "todo") { setTodoPart("open", false, false); try { localStorage.setItem(TODO_TAB_KEY, ""); } catch {} } // nor in 完了: すべて's ぜんぶ, where it is
     act(async () => {
       const now = Date.now(), ids = await todos.addMany(lines.map((text, i) => ({ text, done: false, due, ...(repeat ? { repeat } : {}), ...(repeatDays ? { repeatDays } : {}), ...(repeatUntil ? { repeatUntil } : {}), ...(memo ? { memo } : {}), ...(labelId ? { labelId } : {}), ...(listId ? { listId } : {}),
-        ...(time ? { time } : {}), ...(start ? { start } : {}), ...(mins ? { mins } : {}), ...more2, ...more3, ...more4.fields, ...more5, ...more11, ...(steps.length ? { steps: i ? tdFreshSteps(steps) : steps } : {}), createdAt: now + i })));
+        ...(time ? { time } : {}), ...(mins ? { mins } : {}), ...more2, ...more3, ...more4.fields, ...more5, ...more11, ...(steps.length ? { steps: i ? tdFreshSteps(steps) : steps } : {}), createdAt: now + i })));
       todoNewIds.push(...ids); // lit in the list as the sheet goes down
       tdKeepNewPhotos(ids[0], photos); // ⑩ (the first one's)
       if (more4.done) { await td4DoneNew(ids, lines); return; } // (その4 ⑨ as done at once, said so)
-      // ⑨ one that starts later goes under あとで, folded: said where
-      const later = start && start > todayKey ? `（開始日の ${fmtDay(start)} までは「あとで」に入ります）` : "";
+      // (⑨ one that starts later said to go under あとで: with the form's 開始日, taken out 2026-11-30)
       const afterSay = more3.after ? `（「${clip(oneLine(todos.get(more3.after)?.text || ""), 20)}」が終わるまでは「あとで」に入ります）` : ""; // (その3 ⑦)
-      flash((ids.length > 1 ? `${where}ToDoを ${ids.length} 件追加しました` : `「${clip(lines[0], 40)}」を${where}追加しました`) + (away && !listId ? "（リストなしなので「ぜんぶ」に出ます）" : "") + later + afterSay + (cut ? `（長い名前は ${TODO_NAME} 字までにしました）` : ""), () => takeBack(todos, ids));
+      flash((ids.length > 1 ? `${where}ToDoを ${ids.length} 件追加しました` : `「${clip(lines[0], 40)}」を${where}追加しました`) + (away && !listId ? "（リストなしなので「ぜんぶ」に出ます）" : "") + afterSay + (cut ? `（長い名前は ${TODO_NAME} 字までにしました）` : ""), () => takeBack(todos, ids));
     });
     // the sheet stays, empty, with the typing ready for the next one (the user's call: it had to be opened again for each);
     // the bar's キャンセル becomes 閉じる. The next one keeps this one's 期限 (the user's call: several for one day were each
@@ -24843,7 +24841,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 12:52"; // 8358de26 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 14:29"; // afd26dd0 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -25739,19 +25737,20 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return parts;
   }
   // the rows ① and ⑨ add to a ToDo's forms (the new one's and its edit form): 時刻 with 時刻なしにする, 開始日 with 開始日
-  // なしにする. A time given with no 期限 makes it today (as a repeat does); the 期限 emptied takes it with it. (お知らせ,
+  // なしにする (開始日 on its edit form only: off the new one's at the user's call, 2026-11-30). A time given with no 期限
+  // makes it today (as a repeat does); the 期限 emptied takes it with it. (お知らせ,
   // with what it would do under it, and a time put in turning it on: taken off the forms 2026-11-23, the user's call; one
   // kept, or put on by 時間をおいて知らせる・予定のあとに知らせる, is told as before)
-  function tdWireMore({ due, time, timeClear, start, startClear }) {
+  function tdWireMore({ due, time, timeClear, start = null, startClear = null }) {
     const today = () => { if (!due.value) { due.value = todayKey; due.dispatchEvent(new Event("change", { bubbles: true })); } };
     const sync = () => {
       if (!due.value) time.value = "";
-      timeClear.hidden = !time.value; startClear.hidden = !start.value;
+      timeClear.hidden = !time.value; if (start && startClear) startClear.hidden = !start.value;
     };
     const timed = () => { if (time.value) today(); sync(); };
-    for (const type of ["input", "change"]) { time.addEventListener(type, timed); start.addEventListener(type, sync); due.addEventListener(type, sync); }
+    for (const type of ["input", "change"]) { time.addEventListener(type, timed); start?.addEventListener(type, sync); due.addEventListener(type, sync); }
     timeClear.addEventListener("click", () => { time.value = ""; sync(); time.focus(); });
-    startClear.addEventListener("click", () => { start.value = ""; sync(); start.focus(); });
+    if (start) startClear?.addEventListener("click", () => { start.value = ""; sync(); start.focus(); });
     return sync;
   }
   // ⑨ the 開始日 read from a form: none after the 期限 (it comes back to it)
@@ -26451,7 +26450,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   $("tdRemindAt").addEventListener("change", (ev) => { if (isHm(ev.target.value)) act(() => settings.set(TD_REMIND_ID, { at: ev.target.value, updatedAt: Date.now() })); });
 
   // the new ToDo's form: its rows wired, its steps and photos drawn, and ③⑥ under its name as it is typed
-  const tdSyncNew = tdWireMore({ due: $("todoDue"), time: $("todoTime"), timeClear: $("todoTimeClear"), start: $("todoStart"), startClear: $("todoStartClear") });
+  const tdSyncNew = tdWireMore({ due: $("todoDue"), time: $("todoTime"), timeClear: $("todoTimeClear") }); // (開始日: off the new ToDo's form, 2026-11-30)
   setChildren($("todoMins"), tdMinsOptions(0));
   const tdNewSteps = tdStepsEditor("todoSteps");
   $("todoSteps").replaceWith(tdNewSteps);
@@ -48170,13 +48169,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // it holds nothing; ほかの欄も出す shows them all for that time. Each one's rows by their ids, in the new ToDo's form (n)
   // and in a ToDo's sheet (s): "@id" the row id is in (its label and field, or the box of rows), "id" that one
   // (時刻, かかる時間, 勉強の科目, 金額, きょうやる and 場所 left the choice as they left the new ToDo's form, the user's call
-  // of 2026-11-19: a ToDo's sheet shows them as it shows a field with no switch)
+  // of 2026-11-19: a ToDo's sheet shows them as it shows a field with no switch; 開始日, off the new ToDo's form at the user's
+  // call of 2026-11-30, keeps its switch, for a ToDo's sheet)
   const TD11_FIELDS = [["by", "予定"], ["repeat", "繰り返し"], ["start", "開始日"], ["after", "前のToDo"],
     ["prog", "進み具合"], ["wait", "返事待ち"], ["list", "リスト"], ["label", "ラベル"], ["steps", "サブタスク"], ["log", "経過メモ"]];
   const TD11_ROWS = {
     by: { n: ["todoByLabel", "todoByBox", "todoByList"], s: ["reByLabel", "reByBox", "reByList"] },
     repeat: { n: ["@todoRepeat", "todoUntilRow", "td11CountRow"], s: ["@reRepeat", "@reUntil", "reCount11Row"] },
-    start: { n: ["@todoStart"], s: ["@reStart"] },
+    start: { n: [], s: ["@reStart"] },
     after: { n: [], s: ["@reAfter", "reAfterNote"] }, prog: { n: [], s: ["@reProg"] }, wait: { n: [], s: ["@reWait", "reWaitRows"] },
     list: { n: ["todoListLabel", "todoListPick"], s: ["reListLabel", "reLists"] }, label: { n: ["todoLabelLabel", "todoLabels"], s: ["reLabelLabel", "reLabels"] },
     steps: { n: ["todoSteps"], s: ["reSteps"] }, log: { n: [], s: ["reLog"] },
@@ -48197,7 +48197,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // what the new ToDo's form holds now, and what a ToDo holds
   function td11HasNew(k) {
     const v = (id) => String($(id)?.value || "").trim(), on = (id) => !!$(id)?.checked;
-    return k === "repeat" ? !!v("todoRepeat") : k === "start" ? !!v("todoStart")
+    return k === "repeat" ? !!v("todoRepeat")
       : k === "list" ? !!(todoListChoice && todoLists.get(todoListChoice)) : k === "label" ? !!(todoLabelChoice && todoLabels.get(todoLabelChoice))
       : k === "steps" ? !!$("todoSteps")?.querySelector("li") : false;
   }
@@ -49223,12 +49223,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function td14SpreadBtn(boxId, dueId, startId) {
     const sync = () => {
-      const plan = td14SpreadPlan($(boxId), $(dueId), $(startId));
+      const plan = td14SpreadPlan($(boxId), $(dueId), startId ? $(startId) : null);
       btn.hidden = !plan;
       if (plan) btn.setAttribute("aria-label", `まだのサブタスク ${plan.length} 個に、期限までの日を割り振る`);
     };
     const btn = el("button", { type: "button", class: "link-btn td14-spread", hidden: true, onclick: () => {
-      const plan = td14SpreadPlan($(boxId), $(dueId), $(startId));
+      const plan = td14SpreadPlan($(boxId), $(dueId), startId ? $(startId) : null);
       if (!plan) return;
       for (const [li, d] of plan) td14StepDue(li, d);
       sync();
@@ -49554,7 +49554,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // the forms: ② under the steps (both), ③ the new ToDo's name; ① a repeat's calendar in its sheet
   function td14InitForms() {
-    const nb = td14SpreadBtn("todoSteps", "todoDue", "todoStart");
+    const nb = td14SpreadBtn("todoSteps", "todoDue", null); // (from today: no 開始日 on the new ToDo's form since 2026-11-30)
     $("todoSteps")?.after(nb);
     if ($("todoSteps")) td14SpreadWire(nb, $("todoForm"), $("todoSteps"));
     $("todoText").addEventListener("input", td14IndentSync);
