@@ -24826,7 +24826,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 17:04"; // 5e5c728a (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 17:14"; // c4a2de12 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -60075,7 +60075,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (2026-11-24, tools/REMOVED.md). What was put in (bodyDays' sleepQ) kept as it is, and read still (その19 ④ 運動と睡眠)
 
   // ⑩ 体脂肪率の判定: the latest 体脂肪率 (to the day shown) against the ranges by 性別 and 年齢 (those a 体組成計 commonly has:
-  // 低い・標準・やや高い・高い), a bar with its mark, and the points to 標準; 身長・年齢・性別 wanting, asked for
+  // 低い・標準・やや高い・高い), a bar with its mark, and the points to 標準; 身長・年齢・性別 wanting, asked for. The points to 標準
+  // and the line under it taken out at the user's call (2026-11-30, tools/REMOVED.md): toStd kept, though not shown
   const DT14_FAT = { m: [[39, [11, 22, 27]], [59, [12, 23, 28]], [200, [14, 25, 30]]], f: [[39, [21, 35, 40]], [59, [22, 36, 41]], [200, [23, 37, 42]]] };
   function dt14FatClass(fat, p = bodyProfile()) {
     if (!(fat > 0) || (p.sex !== "m" && p.sex !== "f") || !(num(p.age) > 0)) return null;
@@ -60095,9 +60096,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("div", { class: "dt14-fat-scale", role: "img", "aria-label": `${fmtNum(c.fat)}%、${c.cls}（標準は ${c.lo}〜${c.hi - 0.1}%）` },
         el("i", { class: "low", style: `width:${at(c.lo)}%` }), el("i", { class: "std", style: `width:${at(c.hi) - at(c.lo)}%` }), el("i", { class: "mid", style: `width:${at(c.top) - at(c.hi)}%` }), el("i", { class: "hi", style: `width:${100 - at(c.top)}%` }),
         el("b", { style: `left:${at(c.fat)}%`, "aria-hidden": "true" })),
-      el("div", { class: "dt14-fat-keys", "aria-hidden": "true" }, el("span", { style: `left:${at(c.lo)}%` }, `${c.lo}`), el("span", { style: `left:${at(c.hi)}%` }, `${c.hi}`), el("span", { style: `left:${at(c.top)}%` }, `${c.top}`)),
-      el("p", { class: "sub" }, c.cls === "標準" ? `標準（${c.lo}〜${fmtNum(c.hi - 0.1)}%）の中です。` : c.cls === "低い" ? `標準まで、あと ${fmtNum(c.toStd)} ポイントです。減らしすぎに気をつけましょう。` : `標準（${fmtNum(c.hi - 0.1)}% まで）まで、あと ${fmtNum(c.toStd)} ポイントです。`),
-      el("p", { class: "sub muted small" }, `${fmtShort(last.id)}の記録。体組成計でよく使われる、性別・年齢ごとの目安です。`));
+      el("div", { class: "dt14-fat-keys", "aria-hidden": "true" }, el("span", { style: `left:${at(c.lo)}%` }, `${c.lo}`), el("span", { style: `left:${at(c.hi)}%` }, `${c.hi}`), el("span", { style: `left:${at(c.top)}%` }, `${c.top}`)));
+    // (the lines under the bar, 「標準（…% まで）まで、あと … ポイントです。」 (as it read when 標準の中・低い too: 「標準（…）の
+    // 中です。」「標準まで、あと … ポイントです。減らしすぎに気をつけましょう。」) and 「…の記録。体組成計でよく使われる、性別・年齢
+    // ごとの目安です。」: taken out at the user's call, 2026-11-30, tools/REMOVED.md. The class, the bar and its marks kept)
   }
 
   function renderDt14Meal() { draw(renderDt14Reset); draw(renderDt14Salt); draw(renderDt14Over); }

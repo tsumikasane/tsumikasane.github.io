@@ -60,9 +60,10 @@ const goDay = (p, d) => p.evaluate((d) => { const i = [...document.querySelector
   const toc9 = await p.evaluate(() => document.getElementById("dt16Toc-weight")?.textContent || ""), sq = (await ls(p, "bodyDays")).filter((x) => [1, 2, 3].includes(x.sleepQ)).length;
   ok(!(await p.$("#dt14Sq")) && !(await p.$(".dt14-sq-btn")) && !/睡眠の質/.test(toc9) && toc9.length > 0 && sq > 0 && sq === D.bodyDays().filter((x) => [1, 2, 3].includes(x.sleepQ)).length, "⑨ 睡眠の質 gone, the nights put in kept", [sq, toc9]);
   await part(p, "weight");
-  // ⑩ 体脂肪率の判定: 24% for a man of 30, やや高い
+  // ⑩ 体脂肪率の判定: 24% for a man of 30, やや高い. The lines under the bar (「標準（21.9% まで）まで、あと 2.1 ポイントです。」
+  // and 「…の記録。体組成計でよく使われる、性別・年齢ごとの目安です。」) taken out at the user's call (2026-11-30, tools/REMOVED.md)
   r = await txt(p, "#dt14Fat");
-  ok(/体脂肪率の判定 24%・やや高い/.test(r) && /標準（21\.9% まで）まで、あと 2\.1 ポイントです。/.test(r), "⑩ the class", r);
+  ok(/体脂肪率の判定 24%・やや高い/.test(r) && !/ポイントです|体組成計|の記録。/.test(r) && !!(await p.$("#dt14Fat .dt14-fat-scale b")), "⑩ the class and the bar, no lines under it", r);
   const cs = await Promise.all([20, 10, 28].map((f) => W(p, "fat", f)));
   ok(cs.map((c) => c.cls).join() === "標準,低い,高い", "⑩ the ranges", cs);
 
