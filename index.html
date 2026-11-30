@@ -14182,6 +14182,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function syncMoneyPart() {
     for (const b of $("moneyParts").querySelectorAll("button[data-part]")) b.setAttribute("aria-pressed", String(b.dataset.part === moneyPart));
     $("moneyBook").hidden = moneyPart !== "book"; $("moneyJob").hidden = moneyPart !== "job"; $("moneyStats").hidden = moneyPart !== "stats";
+    // ‹ 前月・○年○月・翌月 › (and 今月へ) over 家計簿's own part: taken out at the user's call, 2026-11-30, tools/REMOVED.md.
+    // まとめ and バイト keep it; the month 家計簿 shows is still theirs, and the form's date's
+    $("monthNav").hidden = moneyPart === "book";
     $("moneySettings").setAttribute("aria-label", moneyPart === "job" ? "バイトの設定" : "家計簿の設定");
   }
   function setMoneyPart(p) { moneyPart = p; lsPut(MONEY_PART_KEY, p); renderMoney(); }
@@ -24930,7 +24933,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 9:52"; // 2c0c460c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 9:58"; // 51018b99 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }

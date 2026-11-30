@@ -75,10 +75,16 @@ const opts = (p, sel) => p.evaluate((sel) => [...document.querySelector(sel).opt
   ok(!(await ls(p, "expenses")).some((e) => e.id === id115), "① 11/5's deleted");
   await p.reload(); await p.waitForTimeout(800);
   ok(!(await ls(p, "expenses")).some((e) => e.id === id115), "① and not put in again on opening");
-  // the 明細 row says 固定費 (10月's: 11月's was deleted above)
+  // the 明細 row says 固定費 (10月's: 11月's was deleted above). (‹ 前月・翌月 › over 家計簿's own part: taken out at the user's
+  // call, 2026-11-30; 10月 is gone to from まとめ's, and back)
+  ok(await p.isHidden("#monthNav"), "the month's ‹ 前月・翌月 › not over 家計簿's own part");
+  await p.locator('#moneyParts button[data-part="stats"]').click(); await p.waitForTimeout(400);
   await p.locator("#monthNav .navbtn").first().click(); await p.waitForTimeout(400);
+  await p.locator('#moneyParts button[data-part="book"]').click(); await p.waitForTimeout(400);
   ok((await p.evaluate(() => document.getElementById("exList").innerText)).includes("固定費"), "① 明細 says 固定費");
+  await p.locator('#moneyParts button[data-part="stats"]').click(); await p.waitForTimeout(400);
   await p.locator("#monthNav .chip-btn").click(); await p.waitForTimeout(400);
+  await p.locator('#moneyParts button[data-part="book"]').click(); await p.waitForTimeout(400);
   // まとめ
   await p.locator('#moneyParts button[data-part="stats"]').click(); await p.waitForTimeout(500);
   // (⑩ まとめ by method, 支払い方法ごと with 「カードの ○円 は、○月ごろに引き落とされる見込みです。」: taken out at the user's call,
