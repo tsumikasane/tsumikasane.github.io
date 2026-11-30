@@ -2,7 +2,8 @@
 // No 支払い in the form (支出 nor 収入); a 支出 put in from it has none, though the device kept one picked before and
 // though a メモ of before fills its amount and 費目; ひとことで追加 and a meal's price (食費) none either, the device's one
 // being read no more. What stays stays: the edit sheet's 支払い (and its picking), the 明細's names of them, a way of paying
-// written in ひとことで追加's line, まとめ's 支払い方法ごと, 設定's 支払い方法, the 固定費's 支払い; the records' as they were
+// written in ひとことで追加's line, まとめ's 支払い方法ごと, the 固定費's 支払い; the records' as they were. (設定's 支払い方法, kept
+// then: taken out at the user's call, 2026-11-30; the ways of paying kept read as before)
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -72,10 +73,10 @@ async function open(b, hash) {
   await p.click('#moneyParts button[data-part="stats"]'); await p.waitForTimeout(500);
   const pay = await txt(p, "#payCard");
   ok(pay && pay.startsWith("支払い方法ごと") && pay.includes("カード") && pay.includes("QR決済") && pay.includes("現金") && pay.includes("指定なし"), "6. まとめ's 支払い方法ごと kept", pay);
-  // 7. 設定: 支払い方法 and the 固定費's 支払い
+  // 7. 設定: 支払い方法 taken out (2026-11-30, the user's call), the 固定費's 支払い kept
   await p.locator("#moneySettings").click(); await p.waitForTimeout(600);
-  const pays = await p.evaluate(() => [...document.querySelectorAll("#mo2PayList li input.mo2-pay-name")].map((x) => x.value));
-  ok(JSON.stringify(pays) === JSON.stringify(["現金", "カード", "QR決済"]) && await p.isVisible("#mo2PayAdd"), "7. 設定's 支払い方法 kept", pays);
+  const heads = await p.evaluate(() => [...document.querySelectorAll("#moneyGroup h3.group-head")].filter((h) => !h.closest("[hidden]")).map((h) => h.textContent));
+  ok(!(await p.$("#mo2PayList, #mo2PayAdd, #mo2PayName")) && !heads.includes("支払い方法") && heads.includes("毎月の固定費") && !(await p.evaluate(() => document.getElementById("moneyGroup").innerText)).includes("新しい支払い方法"), "7. 設定's 支払い方法: gone", heads);
   ok(await p.evaluate(() => document.querySelector('.fixed-edit [data-f="method"]')?.value) === "card", "7. the 固定費's 支払い kept");
   // 8. the records of before as they were
   const all = await ls(p, "expenses");
