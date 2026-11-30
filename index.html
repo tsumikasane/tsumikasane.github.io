@@ -2573,8 +2573,7 @@ a.bt17-app { text-decoration: none; }
 .mo3-box .amount.good { color: var(--accent); }
 #mo3SelDel { color: var(--warn); }
 .mo3-box ul.list > li { align-items: flex-start; }
-.mo3-note { padding: 4px var(--space-2) 14px; }
-.mo3-note textarea { width: 100%; min-height: 5.5em; padding: 10px 12px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 12px; line-height: 1.5; resize: vertical; }
+/* (⑨ ふりかえりメモ's field: taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
 .mo3-bud-row .cat { min-width: 3.2em; }
 .mo3-bud-row .cat-bar.over { background-color: var(--warn); }
 
@@ -8715,11 +8714,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         </div>
         <!-- まとめ (the user's calls, 2026-11-10): the month by how it was paid, the fixed ones, and more -->
         <div id="moneyStats" hidden>
-          <!-- (家計簿 その3 ⑨) ふりかえりメモ: a few words on the month shown, kept with the account -->
-          <div class="card" id="mo3NoteCard">
-            <div class="card-head"><label for="mo3NoteText" id="mo3NoteHead">ふりかえりメモ</label></div>
-            <div class="mo3-note"><textarea id="mo3NoteText" rows="3" maxlength="2000" placeholder="この月のお金のこと"></textarea></div>
-          </div>
+          <!-- ((家計簿 その3 ⑨) ○年○月のふりかえりメモ, a few words on the month shown: taken out at the user's call, 2026-11-30,
+               tools/REMOVED.md. The words written are kept with the account, in settings "moNotes") -->
           <!-- ③ 月ごとの推移 (the user's call, 2026-11-10): 支出 and 収入 a month each, 収支 under them; a month pressed is shown -->
           <div class="card" id="trendCard">
             <div class="card-head">月ごとの推移</div>
@@ -24909,7 +24905,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 10:43"; // 572f1010 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 10:51"; // 7ccbefb9 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -61872,7 +61868,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ---------- 家計簿 その3 ①〜⑩ (the user's calls, 2026-11-14): each 費目 against its usual (①), a sum written in ひとことで
   // 追加 (②, taken out with it 2026-11-30), 明細 in order of amount (③), several 明細 picked at once (④), the tags in メモ (⑤), the days of the week (⑥, taken out 2026-11-26),
-  // the month's biggest (⑦), the months the budget held (⑧), a few words on the month (⑨), and this week against the
+  // the month's biggest (⑦), the months the budget held (⑧), a few words on the month (⑨, taken out at the user's call 2026-11-30, tools/REMOVED.md), and this week against the
   // budget (⑩, taken out at the user's call 2026-11-26, tools/REMOVED.md). Function declarations and var, as the page may
   // draw before this runs ----------
 
@@ -61882,7 +61878,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("mo3Pick").setAttribute("aria-pressed", String(mo3Picking));
     $("mo3Pick").textContent = mo3Picking ? "選ぶのをやめる" : "選ぶ";
     // (⑩ 今週の支出, on 家計簿 under the budget's line: taken out at the user's call, 2026-11-26, tools/REMOVED.md)
-    if (moneyPart === "stats") { draw(renderMo3Note); draw(() => renderMo3Usual(m)); draw(renderMo3Bud); draw(() => renderMo3Big(m)); draw(() => renderMo3Tags(m)); } // (⑥ 曜日ごとの支出: taken out, 2026-11-26)
+    if (moneyPart === "stats") { draw(() => renderMo3Usual(m)); draw(renderMo3Bud); draw(() => renderMo3Big(m)); draw(() => renderMo3Tags(m)); } // (⑥ 曜日ごとの支出: taken out, 2026-11-26; ⑨ ふりかえりメモ: 2026-11-30)
   }
   var mo3Outs = (e) => e.kind !== "in" && !e.fixed; // (固定費 aside: the same each month)
   function mo3Phr(...ws) { return ws.filter(Boolean).map((w) => (typeof w === "string" ? el("span", { class: "phrase" }, keepUnits(w)) : w)); }
@@ -62054,26 +62050,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("span", { class: "cat-note" + (left < 0 ? " warn" : "") }, el("span", {}, keepUnits(r.now ? (left >= 0 ? `途中・残り ${fmtYen(left)}` : `途中・${fmtYen(-left)} 超え`) : left >= 0 ? `○ 予算内（${fmtYen(left)} 残った）` : `× ${fmtYen(-left)} 超えた`)))); }));
   }
 
-  // ⑨ ふりかえりメモ: the month shown's words, kept with the account a moment after they are typed (and as it is left)
-  var mo3NoteTimer = 0, mo3NoteMonth = "";
-  function mo3Notes() { const s = settings.get("moNotes"); return s && s.notes && typeof s.notes === "object" ? { ...s.notes } : {}; }
-  function renderMo3Note() {
-    const f = $("mo3NoteText");
-    $("mo3NoteHead").textContent = `${fmtMonth(viewMonth)}のふりかえりメモ`;
-    if (document.activeElement === f && mo3NoteMonth === viewMonth) return;
-    if (mo3NoteMonth && mo3NoteMonth !== viewMonth) mo3SaveNote();
-    mo3NoteMonth = viewMonth;
-    f.value = mo3Notes()[viewMonth] || "";
-  }
-  function mo3SaveNote() {
-    clearTimeout(mo3NoteTimer); mo3NoteTimer = 0;
-    const ym = mo3NoteMonth, v = $("mo3NoteText").value.replace(/\s+$/, "").slice(0, 2000), notes = mo3Notes();
-    if (!ym || (notes[ym] || "") === v) return;
-    if (v) notes[ym] = v; else delete notes[ym];
-    act(() => settings.set("moNotes", { notes, updatedAt: Date.now() }));
-  }
-  $("mo3NoteText").addEventListener("input", () => { clearTimeout(mo3NoteTimer); mo3NoteTimer = setTimeout(mo3SaveNote, 700); });
-  $("mo3NoteText").addEventListener("blur", mo3SaveNote);
+  // (⑨ ○年○月のふりかえりメモ, the month shown's words at the head of まとめ, kept with the account a moment after they were
+  // typed: taken out at the user's call, 2026-11-30, tools/REMOVED.md. The words written stay in settings "moNotes", read
+  // no more)
 
   // ⑩ 今週の支出 (「今週（○/○〜）の支出は ○円・週の目安 ○円 を ○円 超えています」, the week's share of the budget):
   // taken out at the user's call (2026-11-26, tools/REMOVED.md)

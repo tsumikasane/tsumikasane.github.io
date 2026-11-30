@@ -1,4 +1,4 @@
-// 家計簿 その3 ①⑤⑦⑧⑨ in まとめ (⑥ 曜日ごとの支出: taken out, 2026-11-26)
+// 家計簿 その3 ①⑤⑦⑧⑨ in まとめ (⑥ 曜日ごとの支出: taken out, 2026-11-26; ⑨ ふりかえりメモ: 2026-11-30)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { DATA, today } = require("./data");
@@ -31,15 +31,15 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   ok(tg.includes("#旅行") && tg.includes("すべての月で 48,000 円") && tg.includes("#推し活"), "⑤ tags: " + tg);
   await p.click("#mo3Tags button.mo3-tag"); await p.waitForTimeout(400);
   ok(await p.isVisible("#moneyBook") && (await p.inputValue("#exFind")) === "#旅行" && (await txt(p, "#exFilter")).includes("2 件"), "⑤ a tag pressed: its 明細");
-  // ⑨ the note
+  // ⑨ ○年○月のふりかえりメモ: taken out at the user's call (2026-11-30, tools/REMOVED.md); the words written before kept
   await p.click('#moneyParts button[data-part="stats"]'); await p.waitForTimeout(300);
-  ok((await txt(p, "#mo3NoteHead")).includes("11月") && (await p.inputValue("#mo3NoteText")) === "", "⑨ November's empty");
-  await p.fill("#mo3NoteText", "外食を減らす"); await p.waitForTimeout(1000);
+  const noteGone = async () => !(await p.$("#mo3NoteCard, #mo3NoteText, #mo3NoteHead")) && !(await txt(p, "#moneyStats")).includes("ふりかえりメモ");
+  ok(await noteGone(), "⑨ (taken out) November: no ふりかえりメモ");
   const notes = await p.evaluate((P) => JSON.parse(localStorage.getItem(P + "settings")).find((s) => s.id === "moNotes").notes, P);
-  ok(notes["2026-11"] === "外食を減らす" && notes["2026-10"] === "旅行で使いすぎた", "⑨ kept", notes);
+  ok(JSON.stringify(notes) === JSON.stringify({ "2026-10": "旅行で使いすぎた" }), "⑨ the words written before kept", notes);
   await p.screenshot({ path: (process.argv[2] || __dirname) + "/money3-stats.png", fullPage: true });
   await p.click("#monthNav .navbtn"); await p.waitForTimeout(400);
-  ok((await p.inputValue("#mo3NoteText")) === "旅行で使いすぎた", "⑨ October's");
+  ok(await noteGone(), "⑨ (taken out) October: none either");
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");
