@@ -16,7 +16,8 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   // ② November: 22,500 of shifts + 有給 5 時間 5,000 = 27,500; その3 ⑦ without the 有給
   const sum = await txt(p, "#jobSum");
   ok(/見込み 27,500\s?円/.test(sum) && /有給 1\s日（5\s時間・\+5,000\s円）/.test(sum), "② 有給 in the month: " + sum);
-  ok(/1時間あたり 1,125\s円/.test(sum), "② その3 ⑦ the 有給 aside");
+  // (その3 ⑦ 1時間あたり 1,125 円, the 有給 aside: taken out at the user's call, 2026-11-30, tools/REMOVED.md; ⑤ 移動もふくめると stays)
+  ok(!/(?<!ふくめると )1時間あたり/.test(sum) && /移動もふくめると 1時間あたり/.test(sum), "② (その3 ⑦ taken out) 1時間あたり gone, ⑤'s kept", sum);
   // ② its card (the days, 有給を使った日を記録): taken out at the user's call (2026-11-28, tools/REMOVED.md); the day put in
   // before (11/5) paid as before, above
   ok(!(await p.$("#bt4Leave")) && !(await txt(p, "#moneyJob")).includes("有給を使った日"), "② the card gone (the day put in before still paid)");

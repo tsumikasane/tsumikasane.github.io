@@ -14210,7 +14210,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         many ? el("div", { class: "job-name" }, j.name || "バイト先") : null,
         el("div", { class: "job-period" }, `${mo}${nth}（${fmtMD(p.start)}〜${fmtMD(p.end)}）の見込み`),
         el("div", { class: "job-pay" }, fmtN(p.amount), el("small", {}, "円")),
-        el("div", { class: "sub" }, dotParts([`${p.list.length} 回`, durText(p.mins), p.night ? `うち深夜 ${durText(p.night)}` : null, p.payday ? `給料日 ${fmtMDW(p.payday)}` : null])),
+        // (○ 回・○ 時間 ○ 分・うち深夜 ○ 分・給料日 ○月○日（○）, under the amount: taken out at the user's call, 2026-11-30,
+        // tools/REMOVED.md. The 給料日 is as it was where it is used: 収入に入れる's date, its お知らせ, the year's pay)
         bt3Notes(j, p, key, inBook), // (バイト その3 ⑥⑦⑩, ③ 連勤)
         bt5Notes(j, p, key, inBook), // (バイト その5 ② 有給, ③ 明細, ⑤ 移動もふくめて, ⑥ 行かなかった勤務)
         bt10Notes(j, p), // (バイト その10 ⑦ 出来高, ⑧ 契約)
@@ -24908,7 +24909,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 10:29"; // 71a88050 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 10:43"; // 572f1010 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -62470,7 +62471,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ---------- バイト その3 ①〜⑩ (the user's calls, 2026-11-14): the next shifts (①), a shift from a few words (②), rest and
   // days in a row looked over (③), the week's hours against a limit (④), the month's aim (⑤), the pay as it came against
-  // the estimate (⑥), what an hour came to (⑦), シフト希望 made and sent (⑧), お知らせ on 給料日 (⑨), and the month against
+  // the estimate (⑥), what an hour came to (⑦) (⑥⑦ taken out at the user's call 2026-11-30, tools/REMOVED.md), シフト希望 made and sent (⑧), お知らせ on 給料日 (⑨), and the month against
   // the one before (⑩). Function declarations and var, as the page may draw before this runs ----------
   function bt3Set() { const v = settings.get("bt3") || {}; return { weekMax: clampTo(Math.round(num(v.weekMax)), 0, 100), aim: Math.max(0, Math.round(num(v.aim))), payOn: !!v.payOn, payAt: isHm(v.payAt || "") ? v.payAt : "09:00" }; }
   function bt3Save(patch) { act(() => settings.set("bt3", { ...(settings.get("bt3") || {}), ...patch, updatedAt: Date.now() })); }
@@ -62573,16 +62574,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }, 0);
   });
 
-  // ⑥ the pay as it came (収入に入れた), against the estimate; ⑦ what an hour came to; ⑩ the month against the one before;
-  // ③ 6 days or more in a row
+  // ⑩ the month against the one before; ③ 6 days or more in a row. (⑥ 実際の給料 ○円（見込みどおり, or 見込みより ±○円）,
+  // the pay put in 家計簿 against the estimate, and ⑦ 1時間あたり ○円（交通費をのぞくと ○円）: taken out at the user's call,
+  // 2026-11-30, tools/REMOVED.md)
   function bt3Notes(j, p, key, inBook) {
-    const out = [], fare = j.fareMode === "month" ? (p.list.length ? num(j.fare) : 0) : sum(p.list, (x) => bt12Fare(x, j)) - num(p.fareCut); // (その12 ⑧ この回の交通費, その14 ② 上限)
-    if (inBook) {
-      const got = sum(expenses.items.filter((e) => e.pay === key), (e) => e.amount), d = got - (p.amount - payAdvOf(j, key)); // (その4 ⑦ 前払いの分をのぞく)
-      out.push(el("p", {}, bt3Ph(`実際の給料 ${fmtYen(got)}`), d === 0 ? bt3Ph("（見込みどおり）") : el("span", { class: "phrase" + (d < 0 ? " warn" : "") }, keepUnits(`（見込みより ${d > 0 ? "+" : "−"}${fmtYen(Math.abs(d))}）`))));
-    }
-    const worked = p.amount - (p.leave ? p.leave.pay : 0) - (p.extra ? p.extra.sum : 0); // (その5 ② 有給の分, その7 ⑥ 手当・ボーナスはのぞく)
-    if (p.mins > 0 && worked > 0) out.push(el("p", {}, bt3Ph(`1時間あたり ${fmtYen(worked / (p.mins / 60))}`, fare > 0 ? `（交通費をのぞくと ${fmtYen((worked - fare) / (p.mins / 60))}）` : "")));
+    const out = [];
     const q = paySummary(j, addMonths(viewMonth, -1), p.n || 0); // (a part: the same part of the month before)
     if (q.list.length && p.list.length) {
       const dn = p.list.length - q.list.length, dm = p.mins - q.mins, da = p.amount - q.amount, sg = (v, f) => (v === 0 ? "±0" : (v > 0 ? "+" : "−") + f(Math.abs(v)));

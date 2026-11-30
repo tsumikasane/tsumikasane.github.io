@@ -22,7 +22,9 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   // November: 6×4h + 7h + 4.5h + 5h = 40.5h → 48,600 + night 0 + fare 9×300 = 51,300
   ok(aim.includes("11月分の目標 60,000 円") && aim.includes("あと 8,700 円（約 8 時間）"), "⑤ aim: " + aim);
   const sum = await txt(p, "#jobSum");
-  ok(sum.includes("1時間あたり 1,267 円（交通費をのぞくと 1,200 円）"), "⑦ an hour: " + sum);
+  // ⑦ 1時間あたり (1,267 円（交通費をのぞくと 1,200 円）) and the line under the amount (回・時間・給料日): taken out at the
+  // user's call (2026-11-30, tools/REMOVED.md)
+  ok(!/1時間あたり|交通費をのぞくと/.test(sum) && !sum.includes("給料日 12月25日"), "⑦ (taken out) 1時間あたり, and the 回・時間・給料日 line: gone", sum);
   ok(/先月より \+7\s回・\+30.5\s時間・\+38,700\s円/.test(sum), "⑩ against October: " + sum);
   ok(sum.includes("6 連勤があります（11/2〜11/7）"), "③ 6 in a row: " + sum);
   // (③ 休憩が足りないかも on a shift's row: went with the month's list at the user's call, 2026-11-26, tools/REMOVED.md)
@@ -37,7 +39,8 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   await p.evaluate((P) => { const e = JSON.parse(localStorage.getItem(P + "expenses") || "[]"); e.push({ id: "pay1", date: "2026-11-25", kind: "in", category: "給与", amount: 70000, pay: "j1|2026-11", createdAt: 1 }); localStorage.setItem(P + "expenses", JSON.stringify(e)); }, P);
   await p.reload(); await p.waitForTimeout(800);
   const s2 = await txt(p, "#jobSum");
-  ok(/実際の給料 70,000 円（見込みより [+−][\d,]+ 円）/.test(s2), "⑥ as it came: " + s2);
+  // ⑥ 実際の給料 70,000 円（見込みより …）: taken out at the user's call (2026-11-30, tools/REMOVED.md); 収入に入れました said
+  ok(!/実際の給料|見込みより|見込みどおり/.test(s2) && s2.includes("収入に入れました"), "⑥ (taken out) 実際の給料: gone, 収入に入れました said", s2);
   await p.screenshot({ path: (process.argv[2] || __dirname) + "/baito3-job.png", fullPage: true });
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();

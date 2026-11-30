@@ -36,9 +36,9 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   // 2. まだ仮のシフト, 定期券の期限, シフト希望を出したか right after 次のバイト, as they were after やりくり
   const order = await p.evaluate(() => { const ids = [...document.getElementById("bt3Next").parentElement.children].map((e) => e.id), i = ids.indexOf("bt3Next"); return ids.slice(i - 1, i + 4); });
   ok(JSON.stringify(order) === JSON.stringify(["bt17Anniv", "bt3Next", "bt16Tent", "bt16Pass", "bt16Asked"]), "2. 次のバイト, then まだ仮のシフト・定期券の期限・シフト希望を出したか (in a row)", order);
-  // 3. the month's 見込み and its 給料日 kept
+  // 3. the month's 見込み kept (its 回・時間・給料日 line under the amount: taken out at the user's call, 2026-11-30)
   const sum = await p.evaluate(() => document.getElementById("jobSum").innerText.replace(/\s+/g, " "));
-  ok(sum.includes("11月分") && sum.includes("の見込み") && sum.includes("15,000") && sum.includes("給料日 12月25日"), "3. 11月分の見込み 15,000 円・給料日 12月25日 kept", sum.slice(0, 120));
+  ok(sum.includes("11月分") && sum.includes("の見込み") && sum.includes("15,000") && !sum.includes("給料日 12月25日"), "3. 11月分の見込み 15,000 円 kept", sum.slice(0, 120));
   await p.locator("#jobSum").screenshot({ path: out + "/baitopurse-job.png" }).catch(() => {});
   // 4. 家計簿's records, and its own 収入・支出, as they were
   const ex = await ls(p, "expenses");

@@ -74,7 +74,8 @@ const job = async (p, id) => (await setting(p, "jobs")).items.find((j) => j.id =
   ok((await ls(p, "expenses")).some((e) => e.pay === "j1|2026-11" && e.amount === est - 5000), "⑦ marked as the month's pay");
   await p.click('#moneyParts button[data-part="job"]'); await p.waitForTimeout(400);
   await p.click("#monthNav .navbtn"); await p.waitForTimeout(400); // (収入に入れる went to 12月, the month of 給料日)
-  ok((await txt(p, blk)).includes("実際の給料") && (await txt(p, blk)).includes("見込みどおり"), "⑦ その3 ⑥ against what was left: " + (await txt(p, blk)));
+  // (その3 ⑥ 実際の給料, against what was left after the 前払い: taken out at the user's call, 2026-11-30, tools/REMOVED.md)
+  ok(!(await txt(p, blk)).includes("実際の給料") && (await txt(p, blk)).includes("収入に入れました"), "⑦ the pay in: 収入に入れました (その3 ⑥ 実際の給料 gone)", await txt(p, blk));
   await p.click(`${blk} .bt4-adv-x`); await p.waitForTimeout(500);
   ok(!(await setting(p, "bt4Adv")).items.length && !(await ls(p, "expenses")).some((e) => e.id === adv.ex), "⑦ deleted with its 収入");
   await p.screenshot({ path: (process.argv[2] || __dirname) + "/baito4-form.png", fullPage: true });

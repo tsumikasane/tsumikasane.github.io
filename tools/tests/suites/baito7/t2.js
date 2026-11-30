@@ -61,7 +61,10 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
   // ⑦ October's 11/28 (土) now the weekday after: 11/30 (月)
   await p.click("#monthNav .navbtn"); await p.waitForTimeout(400);
-  ok((await txt(p, "#jobSum")).includes("給料日 11月30日（月）"), "⑦ after: " + (await txt(p, "#jobSum")));
+  // (the 給料日 under the amount: taken out at the user's call, 2026-11-30; the day 収入に入れる puts it on)
+  ok(!(await txt(p, "#jobSum")).includes("給料日 11月"), "⑦ no 給料日 line", await txt(p, "#jobSum"));
+  await p.click("#jobSum .job-block .job-act"); await p.waitForTimeout(500);
+  ok((await p.inputValue("#exDate")) === "2026-11-30", "⑦ after: 収入に入れる on 11/30", await p.inputValue("#exDate"));
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

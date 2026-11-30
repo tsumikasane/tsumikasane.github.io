@@ -34,9 +34,9 @@ async function open(b, data = DATA) {
   ok(juku.length === 1 && juku[0].key === "j2|2026-11" && juku[0].start === "2026-11-01" && juku[0].end === "2026-11-30" && juku[0].payday === "2026-12-10" && juku[0].amount === 3000 && juku[0].n === 0, "paid once: as before", juku);
   // the month's blocks: カフェ 1回目・2回目, then 塾
   let bl = await blocks(p);
-  ok(bl.length === 3 && bl[0].includes("11月分・1回目（11/1〜11/15）の見込み") && bl[0].includes("8,000") && bl[0].includes("給料日 11月25日（水）") && bl[0].includes("収入に入れる")
-    && bl[1].includes("11月分・2回目（11/16〜11/30）の見込み") && bl[1].includes("8,000") && bl[1].includes("給料日 12月10日（木）")
-    && bl[2].includes("11月分（11/1〜11/30）の見込み") && !bl[2].includes("回目"), "the card: a block a pay", bl);
+  ok(bl.length === 3 && bl[0].includes("11月分・1回目（11/1〜11/15）の見込み") && bl[0].includes("8,000") && !bl[0].includes("給料日") && bl[0].includes("収入に入れる")
+    && bl[1].includes("11月分・2回目（11/16〜11/30）の見込み") && bl[1].includes("8,000") && !bl[1].includes("給料日")
+    && bl[2].includes("11月分（11/1〜11/30）の見込み") && !bl[2].includes("回目"), "the card: a block a pay (the 給料日 under each amount: taken out 2026-11-30; each part's above)", bl);
   ok((await p.$$eval("#bt6Cal .bt6-d", (l) => l.reduce((n, d) => n + Number((d.getAttribute("aria-label").match(/勤務 (\d+) 回/) || [0, 0])[1]), 0))) === 5, "the month's shifts: all of them (in 勤務カレンダー: the month's list was taken out, 2026-11-26)");
   ok((await W(p, "year", 2026)) === 23000 && flat(await p.textContent("#jobYear")).includes("23,000"), "the year: each part by its 給料日 (4,000 + 8,000 + 8,000 + 塾 3,000)", await W(p, "year", 2026));
   // (このペース（最近の月 平均 …）なら、年末までに約 … under 2026年の月ごとの給料: taken out at the user's call, 2026-11-27,
