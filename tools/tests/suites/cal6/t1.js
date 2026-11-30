@@ -114,18 +114,12 @@ let b;
   ok((await txt(p, "#findList")).includes("ゼミ"), "⑥ すべて again");
   await closeSheet(p);
 
-  // ⑧ the old plans (the class kept), deleted with a second press, and back
+  // ⑧ 古い予定の整理: taken out at the user's call (2026-11-30, tools/REMOVED.md): not in the gear; the old plans and the
+  // class as they were; 最近削除した予定 still there, where it was
   await p.click("#calSettings"); await p.waitForTimeout(700);
-  ok((await txt(p, "#cal6OldN")) === "2件", "⑧ two old plans (not the class)", await txt(p, "#cal6OldN"));
-  await p.selectOption("#cal6OldYears", "3"); await p.waitForTimeout(200);
-  ok((await txt(p, "#cal6OldN")) === "ありません", "⑧ none before three years ago");
-  await p.selectOption("#cal6OldYears", "1"); await p.waitForTimeout(200);
-  await p.click("#cal6OldDel"); await p.waitForTimeout(200);
-  ok(!!(await ev(p, "e7")), "⑧ not on the first press");
-  await p.click("#cal6OldDel"); await p.waitForTimeout(700);
-  ok(!(await ev(p, "e7")) && !(await ev(p, "e8")) && !!(await ev(p, "e9")), "⑧ deleted on the second, the class kept");
-  await undo(p);
-  ok(!!(await ev(p, "e7")) && !!(await ev(p, "e8")), "⑧ 元に戻す");
+  const gear = await p.evaluate(() => ({ text: document.getElementById("daySheet").innerText, old: !!document.querySelector(".cal6-old, #cal6OldDel, #cal6OldYears"), trash: !!document.getElementById("cal9Trash") }));
+  ok(!gear.old && !/古い予定の整理|まとめて削除します/.test(gear.text) && gear.trash, "⑧ 古い予定の整理 not in the gear; 最近削除した予定 there", { old: gear.old, trash: gear.trash });
+  ok(!!(await ev(p, "e7")) && !!(await ev(p, "e8")) && !!(await ev(p, "e9")), "⑧ the old plans and the class as they were");
 
   ok(!p.errs.length, "no error on the way", p.errs);
   await b.close();

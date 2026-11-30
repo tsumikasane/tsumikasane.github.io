@@ -4273,8 +4273,8 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 /* カレンダー その6 ①〜⑩ (2026-11-14). ① a day's plans moved or copied at once, under its list */
 .cal6-day { display: grid; gap: 8px; padding: 4px var(--space-2) 14px; }
 .cal6-day[hidden] { display: none; }
-.cal6-day .sub, .cal6-sum .sub, .cal6-old .sub, .cal6-money .sub { margin: 0; color: var(--muted); font-size: var(--t-sub); }
-.cal6-day-row, .cal6-money-row, .cal6-old-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cal6-day .sub, .cal6-sum .sub, .cal6-money .sub { margin: 0; color: var(--muted); font-size: var(--t-sub); }
+.cal6-day-row, .cal6-money-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .cal6-day-row input[type="date"] { flex: 1 1 140px; min-width: 0; }
 /* ② the month summed up, ③ a number of days on: under the month picker's wheels */
 .cal6-sum, .cal6-jump { display: grid; gap: 8px; }
@@ -4296,9 +4296,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal6-find-chip { display: inline-flex; align-items: center; gap: 6px; }
 .cal6-find-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lc); }
 .cal6-find-chip[aria-pressed="true"] { background: var(--accent); color: #fff; }
-/* ⑧ 古い予定の整理 */
-.cal6-old { display: grid; gap: 10px; }
-.cal6-old-n { flex: 1 1 auto; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* (⑧ 古い予定の整理: taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
 /* ⑨ いま・あと何分, ⑩ 費用, in a plan's row */
 .cal6-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .cal6-now:empty { display: none; }
@@ -4310,7 +4308,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal6-money p { margin: 0; }
 .cal6-money .link-btn { justify-self: start; }
 /* the 費目 and how long ago, in their cards, as the forms' fields; and (その5 ⑧) 追加 kept on one line beside its field */
-.cal6-money select, .cal6-old select, .cal6-day input[type="date"], .cal6-jump input { min-height: 40px; min-width: 0; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
+.cal6-money select, .cal6-day input[type="date"], .cal6-jump input { min-height: 40px; min-width: 0; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
 .cal6-money select { flex: 1 1 8em; }
 .cal5-some-add .btn { flex: none; white-space: nowrap; }
 .cal5-some-add input { min-height: 40px; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
@@ -34353,36 +34351,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (how) flash(how === "shared" ? "予定をファイルで送りました" : `「${name}」を書き出しました`);
   });
 
-  // ⑧ the old plans deleted at once (the gear, under ほかのカレンダー): those over before 1, 2 or 3 years ago (a repeat
-  // ended by then; the classes of the timetable left alone), how many said, deleted with a second press; 元に戻す and
-  // 最近削除した項目 have them back
-  function cal6OldIds(years) {
-    const cut = `${Number(todayKey.slice(0, 4)) - years}${todayKey.slice(4)}`;
-    return events.items.filter((e) => !e.cls && isDay(e.date || "") && (e.repeat ? isDay(e.repeatUntil || "") && e.repeatUntil < cut : addDays(e.date, extraDays(e)) < cut)).map((e) => e.id);
-  }
-  let cal6OldArmed = false, cal6OldTimer = null;
-  {
-    const foot = [...$("labelsGroup").querySelectorAll("p.group-foot")].find((p) => p.previousElementSibling?.contains($("icsExport")));
-    const sel = el("select", { id: "cal6OldYears", "aria-label": "どれくらい前の予定" }, [1, 2, 3].map((y) => el("option", { value: String(y) }, `${y}年より前`)));
-    const btn = el("button", { type: "button", class: "btn sm ghost", id: "cal6OldDel" }, "削除");
-    (foot || $("icsExport").closest("ul")).after(el("h3", { class: "group-head" }, "古い予定の整理"), el("div", { class: "card pad cal6-old" },
-      el("div", { class: "cal6-old-row" }, sel, el("span", { id: "cal6OldN", class: "cal6-old-n", role: "status" }), btn),
-      el("p", { class: "sub" }, "終わった予定（繰り返しは終わったもの）をまとめて削除します。授業の時間割の予定は残します。")));
-    sel.addEventListener("change", () => { cal6Disarm(); renderCal6Old(); });
-    btn.addEventListener("click", () => {
-      const ids = cal6OldIds(Number(sel.value));
-      if (!ids.length) return;
-      if (!cal6OldArmed) { cal6OldArmed = true; btn.textContent = "もう一度押すと削除します"; btn.classList.add("danger-fill"); cal6OldTimer = setTimeout(() => { cal6Disarm(); }, 4000); return; }
-      cal6Disarm();
-      removeWithUndo(events, ids, `${ids.length}件の古い予定を削除しました`);
-    });
-  }
-  function cal6Disarm() { clearTimeout(cal6OldTimer); cal6OldArmed = false; const b = $("cal6OldDel"); if (b) { b.textContent = "削除"; b.classList.remove("danger-fill"); } }
-  function renderCal6Old() {
-    const n = cal6OldIds(Number($("cal6OldYears").value)).length;
-    $("cal6OldN").textContent = n ? `${n}件` : "ありません";
-    $("cal6OldDel").disabled = !n;
-  }
+  // (⑧ 古い予定の整理, in the gear under ほかのカレンダー: the plans over before 1, 2 or 3 years ago deleted at once: taken
+  // out at the user's call, 2026-11-30, tools/REMOVED.md. The plans themselves as they are)
 
   // ⑨ today's plans in a day's list (and 予定): いま while one goes on, あと45分 before one (twelve hours ahead at most),
   // 終わり after; kept up to the minute while the list shows. ⑩ its 費用 there too
@@ -34454,11 +34424,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       d > todayKey ? el("p", { class: "sub" }, "まだ先の予定なので、きょうの日付で記録します。") : null);
   }
 
-  // drawn with the calendar: ① the day's sheet, ⑥ 予定's chips, ⑧ the gear's count, ⑤ the form
+  // drawn with the calendar: ① the day's sheet, ⑥ 予定's chips, ⑤ the form (⑧ the gear's count: taken out, 2026-11-30)
   function renderCalSix() {
     if (!calSix) return;
     renderCal6Day();
-    renderCal6Old();
     if (planNew) renderCal6Same();
   }
   calSix = true;
@@ -35125,7 +35094,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   {
     const btn = el("button", { type: "button", class: "link-btn sheet-row", id: "cal9Trash" }, "最近削除した予定");
     btn.addEventListener("click", () => { closeSheet(true); trashOf = "events"; trashBack = "calendar"; renderTrash(); showTab("trash"); });
-    document.querySelector(".cal6-old").after(el("div", { class: "card cal9-trash" }, btn));
+    const foot = [...$("labelsGroup").querySelectorAll("p.group-foot")].find((p) => p.previousElementSibling?.contains($("icsExport"))); // (where その6 ⑧ 古い予定の整理 was, before it was taken out, 2026-11-30)
+    (foot || $("icsExport").closest("ul")).after(el("div", { class: "card cal9-trash" }, btn));
   }
   const cal9TrashN = () => trashItems().filter((t) => t.store === "events").length;
 
@@ -37683,7 +37653,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     ["設定・ほか", [
       ["表示", "記録のしるし、空き時間の時間帯と前後のゆとり、週のはじまり、過ぎた日をうすく、新しい予定の長さ。"],
       ["ラベル", "色、表示・非表示、ラベルをまとめる、ラベルごとの既定。"],
-      ["ほかのカレンダー", ".ics と表（CSV）の書き出し・読み込み、古い予定の整理。"],
+      ["ほかのカレンダー", ".ics と表（CSV）の書き出し・読み込み。"], // (古い予定の整理: taken out 2026-11-30)
       ["キーボード", "パソコンでは N（新しい予定）、/（探す）、T（きょう）など。? で一覧。"],
     ]],
   ];
