@@ -24817,7 +24817,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月1日 0:33"; // f0eef5b2 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月1日 0:39"; // ff71c111 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -36426,7 +36426,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("cal14ReviewOn").checked = r.on;
     if (document.activeElement !== $("cal14ReviewAt")) $("cal14ReviewAt").value = r.at;
     $("cal14ReviewAt").disabled = !r.on;
-    $("cal14ReviewFoot").textContent = `予定のあった日の${r.at}に「きょうの予定のふりかえり」を通知で届けます。きょうの予定をぜんぶふりかえっていれば届きません。` + (r.on && pushState() !== "on" ? "通知を受け取るには、この端末で通知をオンにしてください。" : "");
+    // (「予定のあった日の20:30に「きょうの予定のふりかえり」を通知で届けます。きょうの予定をぜんぶふりかえっていれば届きません。」:
+    // taken out at the user's call, 2026-11-30, tools/REMOVED.md; the foot hidden while it has nothing to say)
+    const reviewWarn = r.on && pushState() !== "on" ? "通知を受け取るには、この端末で通知をオンにしてください。" : "";
+    $("cal14ReviewFoot").textContent = reviewWarn; $("cal14ReviewFoot").hidden = !reviewWarn;
     $("cal14PastDim").checked = !!calSet().pastDim;
   }
   calFourteen = true;
