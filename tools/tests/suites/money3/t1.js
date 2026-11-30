@@ -1,4 +1,4 @@
-// 家計簿 その3 ②③④⑩: ひとことで足し算, 並べ方, 選ぶ, 今週
+// 家計簿 その3 ②③④⑩: ひとことで足し算 (taken out with ひとことで追加, 2026-11-30), 並べ方, 選ぶ, 今週 (taken out)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { DATA, today } = require("./data");
@@ -17,20 +17,16 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   const book = await txt(p, "#sec-money");
   const over = await p.evaluate(() => { const i = document.querySelector("#budgetLine .bar-track i"); return { words: document.getElementById("budgetLine").innerText.trim(), w: i?.style.width ?? null, over: !!i?.classList.contains("over") }; });
   ok(!(await p.$("#mo3Week")) && !(await p.$("#mo2Fore")) && !/今週（|週の目安|このペースなら|収まりそう|多くなりそう|1日あたり|給料日（|超えています/.test(book) && over.words === "" && over.w === "100%" && over.over, "⑩ 今週の支出, その2 ⑤ 見込み, 1日あたり, the budget's words: gone (its bar kept: full, red)", [over, book.match(/今週（|週の目安|このペースなら|収まりそう|多くなりそう|1日あたり|給料日（|超えています/)?.[0]]);
-  // ② a sum
-  await p.fill("#mo2QuickText", "ランチ 800+120"); await p.waitForTimeout(200);
-  ok((await txt(p, "#mo2QuickSay")).includes("920 円"), "② said as 920: " + (await txt(p, "#mo2QuickSay")));
-  await p.press("#mo2QuickText", "Enter"); await p.waitForTimeout(400);
-  let ex = (await ls(p, "expenses")).filter((e) => e.memo === "ランチ" && e.date === today);
-  ok(ex.some((e) => e.amount === 920), "② put in as 920", ex);
-  await p.fill("#mo2QuickText", "ジュース 150×3"); await p.press("#mo2QuickText", "Enter"); await p.waitForTimeout(400);
-  ok((await ls(p, "expenses")).some((e) => e.memo === "ジュース" && e.amount === 450), "② 150×3 as 450");
-  await p.fill("#mo2QuickText", "給料 +52000"); await p.press("#mo2QuickText", "Enter"); await p.waitForTimeout(400);
-  ok((await ls(p, "expenses")).some((e) => e.kind === "in" && e.amount === 52000), "② + first is still 収入");
+  // ② a sum (800+120, 150×3) in ひとことで追加's line: taken out with ひとことで追加 at the user's call (2026-11-30,
+  // tools/REMOVED.md): no line of words on 家計簿 to write it in; the form kept
+  const quick = await p.evaluate(() => ({ ids: ["mo2Quick", "mo2QuickText", "mo2QuickSay"].filter((id) => document.getElementById(id)),
+    lines: [...document.querySelectorAll("#moneyBook input")].filter((i) => /ひとこと/.test((i.placeholder || "") + (i.getAttribute("aria-label") || ""))).length, form: !!document.getElementById("exForm") }));
+  ok(!quick.ids.length && !quick.lines && quick.form, "② (taken out with ひとことで追加) no line to write a sum in; the form kept", quick);
+  let ex;
   // ③ in order of amount
   await p.selectOption("#mo3Sort", "amt"); await p.waitForTimeout(300);
   const first = await p.evaluate(() => [...document.querySelectorAll("#exList li[data-ex]")].slice(0, 3).map((li) => li.dataset.ex));
-  ok(first[0] === "n7" || first[0] === (await ls(p, "expenses")).find((e) => e.amount === 52000).id, "③ the biggest first: " + first);
+  ok(first[0] === "n7", "③ the biggest first: " + first);
   ok(!(await p.$("#exList li.dayhead")), "③ no day heads");
   ok((await txt(p, '#exList li[data-ex="n2"]')).includes("11/6"), "③ each says its day");
   await p.reload(); await p.waitForTimeout(700);

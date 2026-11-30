@@ -1,9 +1,10 @@
 // 家計簿の入力の「支払い」 (the user's call, 2026-11-27, asked twice): the way of paying picked in 家計簿's form taken out.
 // No 支払い in the form (支出 nor 収入); a 支出 put in from it has none, though the device kept one picked before and
-// though a メモ of before fills its amount and 費目; ひとことで追加 and a meal's price (食費) none either, the device's one
-// being read no more. What stays stays: the edit sheet's 支払い (and its picking), the 明細's names of them, a way of paying
-// written in ひとことで追加's line, the 固定費's 支払い; the records' as they were. (設定's 支払い方法 and まとめ's 支払い方法ごと,
-// kept then: taken out at the user's calls, 2026-11-30; the ways of paying kept read as before)
+// though a メモ of before fills its amount and 費目; a meal's price (食費) none either, the device's one being read no
+// more. What stays stays: the edit sheet's 支払い (and its picking), the 明細's names of them, the 固定費's 支払い; the
+// records' as they were. (設定's 支払い方法 and まとめ's 支払い方法ごと, kept then: taken out at the user's calls, 2026-11-30;
+// the ways of paying kept read as before. ひとことで追加, which gave none and kept a way of paying written in its line:
+// taken out at the user's call, 2026-11-30)
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -51,16 +52,9 @@ async function open(b, hash) {
   await p.click("#exGo"); await p.waitForTimeout(500);
   e = (await byMemo(p, "ランチ")).filter((x) => x.id !== "x2");
   ok(e.length === 1 && e[0].amount === 900 && !("method" in e[0]), "3. put in with no way of paying (the last time's カード not given)", e);
-  // 4. ひとことで追加: none given; one written in its line still goes with it
-  await p.fill("#mo2QuickText", "お茶 150"); await p.waitForTimeout(200);
-  const said = await txt(p, "#mo2QuickSay");
-  ok(said && said.includes("150 円") && !/カード|現金|QR決済/.test(said), "4. said with no way of paying", said);
-  await p.press("#mo2QuickText", "Enter"); await p.waitForTimeout(500);
-  e = await byMemo(p, "お茶");
-  ok(e.length === 1 && e[0].amount === 150 && !("method" in e[0]), "4. put in with none", e);
-  await p.fill("#mo2QuickText", "現金 300 パン"); await p.press("#mo2QuickText", "Enter"); await p.waitForTimeout(500);
-  e = await byMemo(p, "パン");
-  ok(e.length === 1 && e[0].amount === 300 && e[0].method === "cash", "4. 現金 written in the line: kept", e);
+  // 4. ひとことで追加 (it gave none, and kept a way of paying written in its line): taken out at the user's call,
+  // 2026-11-30, tools/REMOVED.md
+  ok(!(await p.$("#mo2Quick, #mo2QuickText, #mo2QuickSay")), "4. (taken out) ひとことで追加: gone");
   // 5. the 明細 say the ways of paying of before; the edit sheet's 支払い stays and picks
   const row = await p.evaluate(() => [...document.querySelectorAll("#exList li")].find((li) => li.textContent.includes("バス"))?.innerText.replace(/\s+/g, " "));
   ok(row && row.includes("QR決済"), "5. the 明細 says QR決済", row);
