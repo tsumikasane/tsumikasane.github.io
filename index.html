@@ -4357,12 +4357,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal7-off-row { display: flex; align-items: center; gap: 6px; }
 .cal7-off-row input { flex: 1 1 0; min-width: 0; min-height: 40px; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
 .cal7-off-add .btn { justify-self: start; }
-/* ② 次回を入れる, in the plan opened */
-.cal7-next { display: grid; gap: 8px; }
-.cal7-next-head { margin: 0; color: var(--muted); font-size: var(--t-sub); font-weight: 700; }
-.cal7-next-row { display: flex; flex-wrap: wrap; gap: 6px; }
-.cal7-next-row .chip-btn { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 0; min-height: 44px; padding: 4px 12px; background: var(--fill); box-shadow: none; color: var(--accent); line-height: 1.25; }
-.cal7-next-day { color: var(--muted); font-size: 11px; font-weight: 400; font-variant-numeric: tabular-nums; }
+/* (② 次回を入れる, in the plan opened, .cal7-next: taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
 /* ⑥ 持ち物のセット, under the forms' 持ち物・準備 */
 .cal7-sets { display: grid; gap: 8px; }
 .cal7-sets-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -24960,7 +24955,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 9:02"; // 382fe7ed (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 9:11"; // feaf9df5 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -33329,7 +33324,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!e) { box.replaceChildren(); return; }
     const d = e.repeat ? editingStart || e.date : e.date, act0 = document.activeElement, k = box.contains(act0) ? act0.dataset.k || act0.id : null;
     const typed = act0?.id === "edNoteText" ? act0.value : null;
-    setChildren(box, cal11QuickCard(e), cal12MeetCard(e, d), cal13LinkCard(e), cal14TopCards(e, d), cal15ResvCard(e), cal18DueCard(e), calThree ? cal3EditCards(e, d) : null, cal4EditCards(e, d), cal5EditCards(e, d), cal6EditCards(e, d), cal7EditCards(e, d), cal10EditCards(e, d), cal11StudyCard(e, d), cal12EditCards(e, d), cal13EditCards(e), cal14EditCards(e), cal16EditCards(e, d), cal17EditCards(e, d), calDecideCard(e, editingStart), calChecksCard(e, d), calNoteCard(e, d)); // (カレンダー その3 ②⑧ first; その11 ⑦⑧ 参加する・電話 over all)
+    setChildren(box, cal11QuickCard(e), cal12MeetCard(e, d), cal13LinkCard(e), cal14TopCards(e, d), cal15ResvCard(e), cal18DueCard(e), calThree ? cal3EditCards(e, d) : null, cal4EditCards(e, d), cal5EditCards(e, d), cal6EditCards(e, d), cal10EditCards(e, d), cal11StudyCard(e, d), cal12EditCards(e, d), cal13EditCards(e), cal14EditCards(e), cal16EditCards(e, d), cal17EditCards(e, d), calDecideCard(e, editingStart), calChecksCard(e, d), calNoteCard(e, d)); // (カレンダー その3 ②⑧ first; その11 ⑦⑧ 参加する・電話 over all)
     cal15RenderNav(e, d); // (カレンダー その15 ⑥ 前の予定・次の予定, under the form)
     if (k) { const n = box.querySelector(`[data-k="${k}"]`) || $(k); if (n) { if (typed !== null && n.id === "edNoteText") n.value = typed; n.focus(); } }
   }
@@ -34669,35 +34664,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       delButton(() => { const before = cal7Offs(); saveCalSet({ offDays: before.filter((x) => x.id !== o.id) }); flash(`「${oneLine(o.name)}」を消しました`, () => saveCalSet({ offDays: before })); }, "削除", oneLine(o.name))))) : null);
   }
 
-  // ② 次回を入れる: a plan of one day opened, with no later one of its name, offers the next time: at the usual gap between
-  // the times before (the middle of the last five), and a week, two weeks and a month on. Pressed, a new plan as it is
-  // (its time, place, label and the rest) on that day, as 複製 makes it
-  function cal7Gap(e) {
-    const k = foldText(oneLine(e.title)), ds = new Set();
-    for (const x of events.items) if (foldText(oneLine(x.title)) === k) for (const s of turnStarts(x, addDays(todayKey, -1100), addDays(todayKey, 1100))) if (!cal4Cx(x, s)) ds.add(s);
-    const days = [...ds].sort(), gaps = [];
-    for (let i = 1; i < days.length; i++) gaps.push(daysBetween(days[i - 1], days[i]));
-    const last = gaps.slice(-5).sort((a, b) => a - b);
-    return last.length ? last[Math.floor(last.length / 2)] : 0;
-  }
-  const cal7GapWords = (g) => (g % 7 === 0 ? `${g / 7}週間後` : `${g}日後`);
-  function cal7NextAt(e, to) {
-    copyPlan();
-    const extra = extraDays(e);
-    $("planDate").value = to; $("planEndDate").value = extra ? addDays(to, extra) : "";
-    whenOpen.plan = null; syncPlanRows("plan"); remember("plan"); syncPlanSave();
-  }
-  function cal7NextCard(e, d) {
-    if (e.repeat || e.ten || !isDay(d || "")) return null;
-    if (cal4LastNext(e, d).next) return null;
-    const base = d < todayKey ? todayKey : d, gap = cal7Gap(e), opts = [];
-    if (gap >= 1) opts.push([addDays(d, gap) < todayKey ? todayKey : addDays(d, gap), `いつもの${cal7GapWords(gap)}`, "usual"]);
-    for (const [n, w, k] of [[7, "1週間後", "w1"], [14, "2週間後", "w2"]]) opts.push([addDays(base, n), w, k]);
-    opts.push([addMonthsDay(base, 1), "1か月後", "m1"]);
-    return el("div", { class: "card pad cal7-next" }, el("p", { class: "cal7-next-head" }, "次回を入れる"),
-      el("div", { class: "cal7-next-row", role: "group", "aria-label": "次回の日" }, opts.map(([to, w, k]) => el("button", { type: "button", class: "chip-btn", "data-k": "next-" + k,
-        "aria-label": `${w}の${fmtDayLong(to)}に「${e.title}」を入れる`, onclick: () => cal7NextAt(e, to) }, el("span", {}, w), el("span", { class: "cal7-next-day" }, fmtShort(to))))));
-  }
+  // ② 次回を入れる: a plan of one day opened, with no later one of its name, offered the next time (いつもの○週間後 at the
+  // usual gap between the times before, and 1週間後・2週間後・1か月後), a new plan as 複製 makes it on that day: taken out at
+  // the user's call (2026-11-30, tools/REMOVED.md)
 
   // ③ ラベルごとの通知アラーム (in the gear): a new plan with a time takes its label's, once the label is picked (one picked
   // by hand stays, as with いつもの通知アラーム); いつもどおり leaves it to that
@@ -34878,8 +34847,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function cal7FillForm(f, e) { if (calSeven) cal7SetMark(f, cal7MarkOf(e)); }
 
-  // the plan opened: ② 次回を入れる
-  function cal7EditCards(e, d) { return calSeven ? cal7NextCard(e, d) : null; }
+  // (the plan opened: ② 次回を入れる, taken out 2026-11-30)
 
   // drawn with the calendar: the gear's ①③④, ⑥ the forms' sets
   function renderCalSeven() {
@@ -37897,7 +37865,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["ひな形・まとめて入れる", "1日・1週間のひな形、文字でまとめて入れる。"],
     ]],
     ["開いた予定", [
-      ["次回・前の予定へ", "次回を入れる、前の予定・次の予定へ。"], // (ずらす: 1時間後・次の日・1週間後・次の空き時間, taken out 2026-11-30)
+      ["前の予定・次の予定へ", "開いた予定から、前の予定・次の予定へ。"], // (ずらす: 1時間後・次の日・1週間後・次の空き時間, and 次回を入れる, taken out 2026-11-30)
       ["この回だけ", "繰り返しのこの回だけ変更・削除。中止・削除した回は戻せます。"], // (中止 at the plan opened, taken out 2026-11-30: the day's list's 長押し keeps it)
       ["ふりかえり・この回のメモ", "予定のあとのひとことと気分。ほかの回のメモの一覧も。"],
       ["補講・振替", "授業の予定から、日付と時限で入れます。"],

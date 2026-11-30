@@ -60,18 +60,11 @@ let b;
   ok(shared && shared.title === "2026年11月の予定" && shared.text.includes("11月17日（火）") && shared.text.includes("14:00〜15:00 面接") && shared.text.includes("11月4日（水）"), "⑨ この月の予定", shared);
   await closeSheet(p);
 
-  // ② 次回を入れる at the usual gap
+  // ② 次回を入れる (いつもの○週間後・1週間後・2週間後・1か月後): taken out at the user's call (2026-11-30, tools/REMOVED.md)
   await p.evaluate(() => document.getElementById("calPrev").click()); await p.waitForTimeout(600);
   await openPlan(p, "10月24日", "美容院");
-  const nx = nos(await txt(p, ".cal7-next"));
-  ok(nx.includes("いつもの6週間後") && nx.includes("12/5（土）") && nx.includes("1週間後11/21（土）"), "② the usual gap, and a week on from today", nx);
-  await p.click('.cal7-next [data-k="next-usual"]'); await p.waitForTimeout(700);
-  ok((await p.inputValue("#planTitle")) === "美容院" && (await p.inputValue("#planDate")) === "2026-12-05" && (await p.inputValue("#planTime")) === "14:00" && (await p.inputValue("#planPlace")) === "駅前の美容院", "② a new plan as it was, on 12/5");
-  await p.click("#planSave"); await p.waitForTimeout(700);
-  ok((await ls(p, "events")).some((e) => e.title === "美容院" && e.date === "2026-12-05"), "② added");
-  await closeSheet(p);
-  await openPlan(p, "10月24日", "美容院");
-  ok(await p.evaluate(() => !document.querySelector(".cal7-next")), "② not once there is a next one");
+  const opened = nos(await txt(p, "#evEdit"));
+  ok(!(await p.$('.cal7-next, [data-k^="next-"]')) && !/次回を入れる|いつもの\d+週間後|2週間後|1か月後/.test(opened), "② 次回を入れる: gone from the plan opened", opened.match(/次回を入れる|いつもの\d+週間後|2週間後|1か月後/)?.[0]);
   await closeSheet(p);
   await p.evaluate(() => document.getElementById("calNext").click()); await p.waitForTimeout(600);
 
