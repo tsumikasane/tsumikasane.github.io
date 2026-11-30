@@ -2381,20 +2381,10 @@ details.bt9-parts > summary { cursor: pointer; color: var(--accent); min-height:
 .bt12-wds { display: flex; flex-wrap: wrap; gap: 6px; }
 .bt12-wd { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 10px; border-radius: 10px; background: var(--fill); cursor: pointer; }
 .bt12-wd input { width: 18px; height: 18px; margin: 0; accent-color: var(--c-money); }
-/* バイト その13: ② the span's goals, ⑥ 代わり, ⑦⑧ the record, ⑨ the week by the hour, ⑩ 休憩の長さ */
-.bt13-goal-card, .bt13-swap-card { display: grid; gap: 6px; }
-.bt13-goal-card p, .bt13-swap-card p { margin: 0; line-height: 1.5; }
-.bt13-goal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.bt13-goal { display: grid; gap: 4px; padding-top: 8px; border-top: .5px solid var(--separator); }
-.bt13-goal-head { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; }
-.bt13-goal-head .bt4-adv-x { margin-left: auto; }
-.bt13-bar { position: relative; height: 10px; border-radius: 5px; background: var(--fill); overflow: hidden; }
-.bt13-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; }
-.bt13-bar i.plan { background: color-mix(in srgb, var(--c-money) 35%, var(--surface)); }
-.bt13-bar i.done { background: var(--c-money); }
-.bt13-goal-ok { color: var(--c-money); font-weight: 600; }
-.bt13-goal-form { display: grid; gap: 6px; }
-.bt13-goal-form input[type="text"] { min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background-color: var(--surface); color: var(--fg); font: inherit; }
+/* バイト その13: ⑥ 代わり, ⑦⑧ the record, ⑨ the week by the hour, ⑩ 休憩の長さ. (② 期間の目標's card, its goals with their bars
+   and its form: taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
+.bt13-swap-card { display: grid; gap: 6px; }
+.bt13-swap-card p { margin: 0; line-height: 1.5; }
 .bt13-swaps { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .bt13-swaps li { display: grid; gap: 0; line-height: 1.45; }
 .bt13-swap-by { min-height: 40px; min-width: 0; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background-color: var(--surface); color: var(--fg); font: inherit; }
@@ -24921,7 +24911,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 10:12"; // 55fd7625 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 10:21"; // 3f224e61 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -66258,7 +66248,7 @@ ${parts.join("\n")}
   rt4Ready = true;
 
   // ---------- バイト その13 ①〜⑩ (the user's calls, 2026-11-15): お知らせ when next week has no shift yet (①), a goal for
-  // a span of days (②), what the シフト希望's ○ come to (③), the バイト's お知らせ held for some days (④), words home after
+  // a span of days (②, taken out at the user's call 2026-11-30, tools/REMOVED.md), what the シフト希望's ○ come to (③), the バイト's お知らせ held for some days (④), words home after
   // 退勤 (⑤), 代わり given and taken with each person (⑥), shifts in a row without a day off (⑦), milestones (⑧), the
   // week's shifts by the hour (⑨), and お知らせ as a 休憩 ends (⑩); ⑤ and ⑩ went with 出勤・退勤 (2026-11-18). Function declarations and var, as the page may draw
   // before this runs ----------
@@ -66324,46 +66314,10 @@ ${parts.join("\n")}
   $("bt13MuteTo").addEventListener("change", bt13MuteSync);
   $("bt13MuteOff").addEventListener("click", () => { $("bt13MuteFrom").value = $("bt13MuteTo").value = ""; bt13Save({ muteFrom: undefined, muteTo: undefined }); renderBt13Settings(); flash("バイトのお知らせを、また送ります"); });
 
-  // ② 期間の目標: { id, name, from, to, amount }, kept with the account; the pay of the shifts in the span, done and planned
-  function bt13Goals() { const s = settings.get("bt13Goal"); return s && Array.isArray(s.items) ? s.items.filter((g) => g && g.id && isDay(g.from || "") && isDay(g.to || "") && num(g.amount) > 0) : []; }
-  function bt13GoalSave(items) { act(() => settings.set("bt13Goal", { items, updatedAt: Date.now() })); }
-  function bt13GoalOf(g) {
-    const list = shifts.items.filter((x) => isDay(x.date || "") && x.date >= g.from && x.date <= g.to), pay = (l) => sum(l, (x) => shiftPay(x, jobOf(x.jobId)));
-    const done = list.filter((x) => x.date <= todayKey);
-    return { done: pay(done), all: pay(list) };
-  }
-  var bt13GoalOpen = false;
-  function renderBt13Goal() {
-    const box = $("bt13Goal");
-    if (bt10Typing(box)) return;
-    const goals = bt13Goals().filter((g) => g.to >= addDays(todayKey, -30)).sort((a, b) => a.from.localeCompare(b.from)), j = bt9Active(jobList())[0], wage = j ? bt2WageOn(j, todayKey) : 0;
-    const rows = goals.map((g) => {
-      const r = bt13GoalOf(g), a = num(g.amount), pct = (v) => `${Math.min(100, Math.round((v / a) * 100))}%`, left = a - r.all;
-      const word = r.done >= a ? "目標に届きました！" : r.all >= a ? "いまの予定で、目標に届きます。" : `あと ${fmtYen(left)}${wage > 0 ? `（時給 ${fmtN(wage)}円で 約 ${fmtN(Math.ceil(left / wage))} 時間）` : ""}`;
-      return el("div", { class: "bt13-goal", "data-goal": g.id },
-        el("div", { class: "bt13-goal-head" }, el("strong", {}, g.name || "期間の目標"), el("span", { class: "sub" }, keepUnits(`${bt4Ymd(g.from)}〜${bt4Ymd(g.to)}・目標 ${fmtYen(num(g.amount))}`)),
-          el("button", { type: "button", class: "icon-btn bt4-adv-x", "aria-label": `「${g.name || "期間の目標"}」を消す`, onclick: () => { const was = bt13Goals(); bt13GoalSave(was.filter((y) => y.id !== g.id)); flash("期間の目標を消しました", () => bt13GoalSave(was)); } }, icon("close", 16))),
-        el("div", { class: "bt13-bar", role: "img", "aria-label": `目標 ${fmtYen(a)} のうち、いま ${fmtYen(r.done)}、予定をふくめると ${fmtYen(r.all)}` }, el("i", { class: "plan", style: `width:${pct(r.all)}` }), el("i", { class: "done", style: `width:${pct(r.done)}` })),
-        el("p", {}, bt4Ph(`いま ${fmtYen(r.done)}`, r.all > r.done ? `（予定をふくめると ${fmtYen(r.all)}）` : "")),
-        el("p", { class: r.done >= a ? "bt13-goal-ok" : "sub" }, keepUnits(word)));
-    });
-    const name = el("input", { type: "text", "data-g": "name", maxlength: 20, placeholder: "目標の名前", "aria-label": "目標の名前" }), from = el("input", { type: "date", "data-g": "from", value: todayKey, "aria-label": "いつから" }),
-      to = el("input", { type: "date", "data-g": "to", value: addDays(todayKey, 30), "aria-label": "いつまで" }), amt = el("input", { type: "number", "data-g": "amount", min: 1, max: 99999999, step: 1, inputmode: "numeric", placeholder: "100000", "aria-label": "目標の額（円）" });
-    const add = () => {
-      const a = Math.round(num(amt.value)), f = from.value, t = to.value;
-      if (!isDay(f)) { from.focus(); return; }
-      if (!isDay(t) || t < f) { to.focus(); flash("終わりの日は、始まりの日より後にしてください"); return; }
-      if (!(a > 0)) { amt.focus(); return; }
-      bt10Unfocus(box);
-      bt13GoalOpen = false;
-      bt13GoalSave([...bt13Goals(), { id: uid(), name: name.value.trim().replace(/\s+/g, " ").slice(0, 20) || undefined, from: f, to: t, amount: Math.min(99999999, a) }].map((g) => dropUndef(g)));
-      flash("期間の目標を入れました");
-    };
-    setChildren(box, el("div", { class: "bt13-goal-top" }, el("strong", { class: "bt2-head" }, "期間の目標"),
-        el("button", { type: "button", class: "link-btn", id: "bt13GoalAdd", "aria-expanded": String(bt13GoalOpen), onclick: () => { bt13GoalOpen = !bt13GoalOpen; renderBt13Goal(); if (bt13GoalOpen) box.querySelector('[data-g="name"]')?.focus(); } }, bt13GoalOpen ? "やめる" : "足す")),
-      rows.length ? rows : el("p", { class: "sub" }, "夏休み・春休みなど、期間を決めて、稼ぎたい額を入れられます。"),
-      bt13GoalOpen ? el("div", { class: "bt13-goal-form" }, name, el("div", { class: "bt4-adv-form" }, from, el("span", {}, "〜"), to), el("div", { class: "bt4-adv-form" }, amt, el("span", { class: "unit" }, "円"), el("button", { type: "button", class: "btn sm", "data-g": "go", onclick: add }, "入れる"))) : null);
-  }
+  // (② 期間の目標, a goal for a span of days ({ id, name, from, to, amount }, settings "bt13Goal"): the pay of the shifts in
+  // it, done and planned, against it with a bar and あと ○円（約 ○ 時間）, 足す and its form, × with 元に戻す, and its words
+  // 「夏休み・春休みなど、期間を決めて、稼ぎたい額を入れられます。」: taken out at the user's call, 2026-11-30, tools/REMOVED.md.
+  // The goals put in are kept as they are, read no more)
 
   // ⑥ 代わりの貸し借り: a shift worked for someone (coverFor), and 代わってもらった (その5 ⑥) with who did (by); the last year's, by
   // person (さん and the like aside)
@@ -66390,19 +66344,17 @@ ${parts.join("\n")}
 
   // ⑦ 休まず続けて and ⑧ 通算の節目 (がんばりの記録), ⑨ 1週間の勤務: taken out at the user's call (2026-11-19, tools/REMOVED.md)
 
-  // made once into バイト's part: ② after 月の目標, ⑥ after いっしょに入った人
+  // made once into バイト's part: ⑥ after いっしょに入った人 (② 期間の目標, after 月の目標: taken out, 2026-11-30)
   function bt13Build() {
-    if ($("bt13Goal")) return;
-    $("bt3Aim2").after(el("div", { class: "card pad bt13-goal-card", id: "bt13Goal", hidden: true }));
+    if ($("bt13Swap")) return;
     $("bt10With").after(el("div", { class: "card pad bt13-swap-card", id: "bt13Swap", hidden: true }));
   }
   function renderBt13() {
     bt13Build();
     renderBt13Settings();
     const has = jobList().length > 0;
-    $("bt13Goal").hidden = !has;
     if (!has) { $("bt13Swap").hidden = true; return; }
-    draw(renderBt13Goal); draw(renderBt13Swap);
+    draw(renderBt13Swap);
   }
 
   // ---------- ルーティーン その5 ①〜⑩ (the user's calls, 2026-11-15; still daily, no weekdays, no groups): ごほうび for days
@@ -67205,7 +67157,7 @@ ${parts.join("\n")}
   // drawing says; chosen under the gear, by group
   var BT16_CARDS = [
     ["上のほう", [["bt17Anniv", "勤続の記念日"], ["bt3Next", "次のバイト"], ["bt15Purse", "次の給料日までのやりくり"], ["bt16Tent", "まだ仮のシフト"], ["bt16Pass", "定期券の期限"], ["bt16Asked", "シフト希望を出したか"],
-      ["bt3Aim2", "月の目標"], ["bt17Caps", "月の上限・週の日数"], ["bt15Reach", "目標に届く入れ方"], ["bt13Goal", "期間の目標"], ["bt17Raise", "時給アップまで"]]],
+      ["bt3Aim2", "月の目標"], ["bt17Caps", "月の上限・週の日数"], ["bt15Reach", "目標に届く入れ方"], ["bt17Raise", "時給アップまで"]]], // (期間の目標: taken out 2026-11-30)
     ["勤務を入れる", [["bt14Slips", "給料明細の写真"]]],
     ["勤務を見る", [["bt6Cal", "勤務カレンダー"], ["bt15Multi", "掛け持ちの日"], ["bt15Study", "バイトと勉強の時間"]]],
     ["1年・これまで", [["jobYear", "年に入る給料の見込み"], ["bt2Year", "月ごとの給料"],
@@ -68032,13 +67984,14 @@ ${parts.join("\n")}
   }
   $("bt17CapForm").addEventListener("change", () => bt17Save({ monthMax: clampTo(Math.round(num($("bt17MonthMax").value)), 0, 400) || undefined, weekDays: clampTo(Math.round(num($("bt17WeekDays").value)), 0, 7) || undefined }));
 
-  // made once into バイト's part: ⑥ before 次のバイト (⑤ 給料の使いみち, after 次の給料日, taken off 2026-11-25), ③ after 期間の目標, ④ after 月の目標, ② after
+  // made once into バイト's part: ⑥ before 次のバイト (⑤ 給料の使いみち, after 次の給料日, taken off 2026-11-25), ③ after 目標に届く入れ方 (after 期間の目標
+  // until it was taken out, 2026-11-30), ④ after 月の目標, ② after
   // 月ごとの給料 (after がんばりの記録 until it was taken off, 2026-11-19), and ② the 担当 picked as a shift goes in (⑨ 定期と1回ごと and ⑩ 写真を見ながら入れる taken off 2026-11-18)
   function bt17Build() {
     if ($("bt17Anniv")) return;
     const card = (id, cls) => el("div", { class: `card pad ${cls}`, id, hidden: true });
     $("bt3Next").before(card("bt17Anniv", "bt17-anniv-card"));
-    $("bt13Goal").after(card("bt17Raise", "bt17-raise-card"));
+    ($("bt15Reach") || $("bt3Aim2")).after(card("bt17Raise", "bt17-raise-card")); // (where 期間の目標 was, 2026-11-30)
     $("bt3Aim2").after(card("bt17Caps", "bt3-aim bt17-caps"));
     $("bt2Year").after(card("bt17Roles", "bt17-roles-card")); // (after がんばりの記録 until it was taken off, 2026-11-19)
     const sel = el("select", { id: "bt17Role", "aria-label": "担当" });

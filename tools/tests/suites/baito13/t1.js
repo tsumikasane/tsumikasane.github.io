@@ -1,4 +1,4 @@
-// バイト その13 ①②④⑥⑦⑧⑨: what is shown (③ は使う人が消した: 2026-11-18)
+// バイト その13 ①②④⑥⑦⑧⑨: what is shown (③ は使う人が消した: 2026-11-18; ② 期間の目標: 2026-11-30)
 process.env.URL0 = process.env.URL0 || "http://localhost:8864/";
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -11,10 +11,11 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   const p = await phone(b, at("12:00", today));
   await seed(p, DATA, "money");
   await p.evaluate((P) => localStorage.setItem(P + "moneyPart", "job"), P); await p.reload(); await p.waitForTimeout(900);
-  // ② 冬休み: 11月の 4 回 × 5,300 + 塾 4,500 = 25,700; 11/20 のぶん 5,300 をふくめて 31,000
-  const g = await txt(p, "#bt13Goal");
-  ok(g === "期間の目標 足す 冬休み 11/1〜11/30・目標 50,000 円 いま 25,700 円（予定をふくめると 31,000 円） あと 19,000 円（時給 1,000円で 約 19 時間）", "② " + g);
-  ok(await p.evaluate(() => { const b = document.querySelector('#bt13Goal [data-goal="g1"] .bt13-bar'); return b.querySelector("i.done").style.width === "51%" && b.querySelector("i.plan").style.width === "62%"; }), "② the bar");
+  // ② 期間の目標 (冬休み 11/1〜11/30・目標 50,000 円 with its bar, 足す, 「夏休み・春休みなど、期間を決めて、稼ぎたい額を入れら
+  // れます。」): taken out at the user's call (2026-11-30, tools/REMOVED.md); the goal put in kept as it was
+  const goal = await p.evaluate((P) => ({ card: [...document.querySelectorAll("#bt13Goal, #bt13GoalAdd, .bt13-goal-card, .bt13-bar")].length, text: /期間の目標|夏休み・春休み|稼ぎたい額を入れ/.test(document.getElementById("moneyJob").innerText),
+    kept: (JSON.parse(localStorage.getItem(P + "settings") || "[]").find((s) => s.id === "bt13Goal") || {}).items }), P);
+  ok(!goal.card && !goal.text && JSON.stringify(goal.kept) === JSON.stringify([{ id: "g1", name: "冬休み", from: "2026-11-01", to: "2026-11-30", amount: 50000 }]), "② (taken out) 期間の目標: gone, the goal put in kept", goal);
   // ⑥ 代わりの貸し借り: 田中 1 and 1, 佐藤 1 and 0
   const sw = await txt(p, "#bt13Swap");
   ok(sw.startsWith("代わりの貸し借り（この1年） 田中 代わりに入った 1 回・代わってもらった 1 回 おあいこ 佐藤 代わりに入った 1 回・代わってもらった 0 回 入ったほうが 1 回多い"), "⑥ " + sw);

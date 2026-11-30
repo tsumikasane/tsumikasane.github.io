@@ -1,5 +1,5 @@
 // バイト その13 ①②④⑥: what is pressed and typed (⑨ 1週間の勤務: taken out 2026-11-19, the user's call; ⑤ 帰る連絡 and ⑩ 休憩の終わり
-// went with 出勤・退勤)
+// went with 出勤・退勤; ② 期間の目標: taken out at the user's call, 2026-11-30)
 process.env.URL0 = process.env.URL0 || "http://localhost:8864/";
 const { chromium } = require("playwright");
 const { P, at, phone, seed, openShift } = require("./lib");
@@ -19,16 +19,9 @@ const tags = (p) => p.evaluate(() => window.__bt13.alarms(Date.now()).filter((a)
   await p.evaluate((P) => localStorage.setItem(P + "moneyPart", "job"), P); await p.reload(); await p.waitForTimeout(900);
   // ⑨ 1週間の勤務: taken out at the user's call (2026-11-19, tools/REMOVED.md)
   ok(!(await p.$("#bt13Week")), "⑨ gone");
-  // ② a goal put in, one taken off and back
-  await p.click("#bt13GoalAdd"); await p.waitForTimeout(200);
-  await p.fill('#bt13Goal [data-g="name"]', "12月"); await p.fill('#bt13Goal [data-g="from"]', "2026-12-01"); await p.fill('#bt13Goal [data-g="to"]', "2026-12-31"); await p.fill('#bt13Goal [data-g="amount"]', "30000");
-  await p.click('#bt13Goal [data-g="go"]'); await p.waitForTimeout(400);
-  const gs = (await setting(p, "bt13Goal")).items;
-  ok(gs.length === 2 && gs[1].name === "12月" && gs[1].amount === 30000 && (await txt(p, "#bt13Goal")).includes("12月 12/1〜12/31・目標 30,000 円 いま 0 円（予定をふくめると 5,300 円）"), "② put in: " + (await txt(p, "#bt13Goal")));
-  await p.click('#bt13Goal [data-goal="g1"] .bt4-adv-x'); await p.waitForTimeout(300);
-  ok((await setting(p, "bt13Goal")).items.length === 1 && !(await p.$('#bt13Goal [data-goal="g1"]')), "② taken off");
-  await p.click(".toast.show .toast-undo"); await p.waitForTimeout(300);
-  ok((await setting(p, "bt13Goal")).items.length === 2, "② back");
+  // ② 期間の目標 (a goal put in with 足す, taken off with × and back): taken out at the user's call (2026-11-30,
+  // tools/REMOVED.md); nothing to press, the goal put in before kept
+  ok(!(await p.$("#bt13GoalAdd, #bt13Goal, [data-goal]")) && (await setting(p, "bt13Goal")).items.length === 1, "② (taken out) 期間の目標's 足す and ×: gone, the goal kept");
   // ⑥ 佐藤 taken off r2; 鈴木 covered 11/7
   await openShift(p, "r2"); // (from 勤務カレンダー: the month's list was taken out, 2026-11-26)
   ok((await p.inputValue("#reShiftCover")) === "佐藤", "⑥ in the sheet");
