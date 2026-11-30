@@ -24825,7 +24825,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 23:50"; // e094a9ba (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 23:55"; // 69e9b68c (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -35935,8 +35935,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (document.activeElement !== $("cal12CountAt")) $("cal12CountAt").value = r.at;
     $("cal12CountAt").disabled = !r.on;
     for (const b of $("cal12CountDays").querySelectorAll("button")) { b.setAttribute("aria-pressed", String(r.days.includes(Number(b.dataset.n)))); b.disabled = !r.on; }
-    const words = r.days.map((n) => CAL12_COUNT.find(([x]) => x === n)[1]).join("・");
-    $("cal12CountFoot").textContent = `カウントダウンにした予定（カレンダーの下の「月・週」の右に「あと何日」が出る予定）を、${words || "選んだ日"}の${r.at}に通知で届けます。` + (r.on && pushState() !== "on" ? "通知を受け取るには、この端末で通知をオンにしてください。" : "");
+    // (「カウントダウンにした予定（カレンダーの下の「月・週」の右に「あと何日」が出る予定）を、30日前・7日前・3日前の20:00に通知
+    // で届けます。」: taken out at the user's call, 2026-11-30, tools/REMOVED.md; the foot kept, hidden while it has nothing to
+    // say, as ゴミの日 is put after it)
+    const countWarn = r.on && pushState() !== "on" ? "通知を受け取るには、この端末で通知をオンにしてください。" : "";
+    $("cal12CountFoot").textContent = countWarn; $("cal12CountFoot").hidden = !countWarn;
   }
   calTwelve = true;
 
