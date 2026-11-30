@@ -24819,7 +24819,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月1日 1:30"; // 19565f66 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月1日 1:45"; // d9c1f885 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -52323,8 +52323,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("p", { class: "group-foot" }, "最後のサブタスクにチェックを付けたら、ToDoも完了にします。"),
       el("h3", { class: "group-head" }, "片手で追加"),
       el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() }, el("label", { class: "flabel", for: "td23FabOn" }, "下に＋を出す"),
-        el("div", { class: "ffield" }, switchEl({ id: "td23FabOn", onchange: (ev) => { lsJsonPut(TD23_FAB_KEY, ev.target.checked ? null : false); td23FabSync(); } }))),
-      el("p", { class: "group-foot", id: "td23FabFoot" }, el("span", { class: "phrase" }, "スマホで、ToDoのページの右下にも＋を出します。"), el("span", { class: "phrase" }, "この端末だけの設定です。")));
+        el("div", { class: "ffield" }, switchEl({ id: "td23FabOn", onchange: (ev) => { lsJsonPut(TD23_FAB_KEY, ev.target.checked ? null : false); td23FabSync(); } }))));
+    // (片手で追加's foot, 「スマホで、ToDoのページの右下にも＋を出します。この端末だけの設定です。」: taken out at the user's call,
+    // 2026-11-30, tools/REMOVED.md; 下に＋を出す, still this device's, stays)
     renderTd23Settings();
   }
   function renderTd23Settings() {
