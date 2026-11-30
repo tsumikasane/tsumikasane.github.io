@@ -1993,7 +1993,7 @@ dialog.h6-clock[open] { display: flex; flex-direction: column; align-items: cent
 dialog.h6-clock::backdrop { background: #000; }
 .h6-c-time { margin: 0; font-size: min(30vw, 46vh); font-weight: 200; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .h6-c-date { margin: 0; font-size: min(7vw, 9vh); font-weight: 500; }
-.h6-c-wx, .h6-c-next { margin: 0; font-size: min(5vw, 6vh); color: #c7c7cc; }
+/* (.h6-c-wx, .h6-c-next: the weather and the plan under the date, taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
 .h6-c-close { margin-top: 24px; min-height: 44px; padding: 0 24px; border: 1px solid #48484a; border-radius: 999px; background: transparent; color: #fff; font: inherit; cursor: pointer; }
 .h6-guide-body { max-height: min(70vh, 640px); overflow-y: auto; padding: 16px 16px 8px; text-align: start; }
 .h6-guide-head { margin: 0 0 8px; font-size: var(--t-title3); }
@@ -24829,7 +24829,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 15:18"; // f1c89e61 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 15:26"; // 225ec615 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -56715,13 +56715,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const h6Hidden = () => !!lsJson(H6_HIDE);
   function h6SetHidden(on) { lsJsonPut(H6_HIDE, on ? 1 : null); renderHome(); flash(on ? "お金や体重などの数字をかくしました" : "数字を出しました"); }
 
-  // ⑥ a clock to stand the phone up with: the time large, the date, the weather and the next plan; the screen kept on
-  // (where the browser can) while it shows
+  // ⑥ a clock to stand the phone up with: the time large and the date with its day of the week (the weather and the plan
+  // now or next under them: taken out at the user's call, 2026-11-30, tools/REMOVED.md, the time, the date and the day
+  // alone); the screen kept on (where the browser can) while it shows, 閉じる (or a press round it) to leave
   function h6ClockOpen() {
     let d = $("h6Clock");
     if (!d) {
       d = el("dialog", { class: "h6-clock", id: "h6Clock", "aria-label": "置き時計" },
-        el("p", { class: "h6-c-time", id: "h6CTime" }), el("p", { class: "h6-c-date", id: "h6CDate" }), el("p", { class: "h6-c-wx", id: "h6CWx" }), el("p", { class: "h6-c-next", id: "h6CNext" }),
+        el("p", { class: "h6-c-time", id: "h6CTime" }), el("p", { class: "h6-c-date", id: "h6CDate" }),
         el("button", { type: "button", class: "h6-c-close", id: "h6CClose", onclick: () => d.close() }, "閉じる"));
       d.addEventListener("click", (ev) => { if (ev.target === d) d.close(); });
       d.addEventListener("close", () => { clearInterval(h6ClockTimer); h6ClockTimer = 0; if (h6Wake) { h6Wake.release?.().catch?.(() => {}); h6Wake = null; } });
@@ -56736,12 +56737,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   async function h6WakeOn() { try { if (navigator.wakeLock && $("h6Clock")?.open && !h6Wake) h6Wake = await navigator.wakeLock.request("screen"); } catch { h6Wake = null; } }
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && $("h6Clock")?.open) { h6Wake = null; h6WakeOn(); h6ClockDraw(); } });
   function h6ClockDraw() {
-    const n = new Date(), w = wxPlace() ? wxDay(todayKey) : null;
+    const n = new Date();
     $("h6CTime").textContent = `${n.getHours()}:${pad(n.getMinutes())}`;
-    $("h6CDate").textContent = fmtMDW(todayKey);
-    $("h6CWx").textContent = w ? `${w.word} ${w.hi}° / ${w.lo}°・降水確率 ${w.rain}%` : "";
-    const nx = planNow(turnsByDay(todayKey, todayKey).get(todayKey) || []).find((x) => !x.past && (x.now || x.left != null));
-    $("h6CNext").textContent = nx ? (nx.now ? `いま「${oneLine(nx.t.e.title)}」` : `次は ${turnTime(nx.t)}「${oneLine(nx.t.e.title)}」（${leftWords(nx.left)}）`) : "";
+    $("h6CDate").textContent = fmtMDW(todayKey); // (11月30日（月）: the date and its day of the week)
+    // (the weather, 晴れ 16° / 4°・降水確率 0%, and the plan, いま「…」 or 次は 15:00「…」（あと …）: taken out, 2026-11-30)
   }
 
   // ⑧ what きょう can do: its ways, then each tile's own word; a tile's from its menu (このタイルについて) shown and lit up

@@ -77,7 +77,7 @@ async function open(b, when) {
   // ⑥ the clock
   await more(p, "h6-clock-btn");
   ok(await p.evaluate(() => document.getElementById("h6Clock").open) && (await p.textContent("#h6CTime")) === "10:00" && (await p.textContent("#h6CDate")) === "11月14日（土）"
-    && (await p.textContent("#h6CNext")).startsWith("次は 15:00「映画」"), "⑥ the time, the date, the next plan", [await p.textContent("#h6CTime"), await p.textContent("#h6CNext")]);
+    && !(await p.$("#h6CWx, #h6CNext")) && !/次は|いま「|降水確率/.test(await p.textContent("#h6Clock")), "⑥ the time and the date (its weather and next plan: taken out at the user's call, 2026-11-30)", [await p.textContent("#h6CTime"), await p.textContent("#h6Clock")]);
   ok((await p.evaluate(() => window.__wake.join(","))) === "on:screen", "⑥ the screen kept on");
   await p.screenshot({ path: out + "/h6-clock.png" });
   await p.click("#h6CClose"); await p.waitForTimeout(300);
