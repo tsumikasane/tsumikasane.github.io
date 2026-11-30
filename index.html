@@ -15974,7 +15974,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     else {
       const p = fc.pace ? `今のペース（${fmtWtPace(fc.pace.perWeek)}）` : "";
       rows.push(row(`目標 ${fmtKg(fc.target)} kg`, fc.reached ? "達成" : targetText(fc.cur, fc.target),
-        fc.reached ? "目標を達成しています。" : !fc.pace ? "1週間以上のあいだに4回ほど記録すると、届く日の予想が出ます。"
+        fc.reached ? "目標を達成しています。" : !fc.pace ? null // (「1週間以上のあいだに4回ほど記録すると、届く日の予想が出ます。」: taken out at the user's call, 2026-11-30, tools/REMOVED.md)
           : fc.when ? phrases([`${p}なら`, `${fmtWhen(fc.when)}ごろに届きます。`], " ") : fc.far ? `${p}だと、3年以上かかります。` : `${p}では、目標に近づいていません。`,
         !fc.by ? el("p", { class: "sub" }, setLink("期限を決める", "wtBy"), "と、1週間に必要なペースと1日の摂取カロリーが出ます。")
           : fc.reached ? null : fc.daysLeft <= 0 ? `期限（${fmtWhen(fc.by)}）を過ぎています。` : null));
@@ -24829,7 +24829,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 17:22"; // 12aff662 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 19:13"; // 8350fbb0 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
