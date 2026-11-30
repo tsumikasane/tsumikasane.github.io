@@ -2867,8 +2867,8 @@ form.add .memo-area { display: none; }
    two, clear of the date), and in 週 a day's weather under its name, in 日 a line over 終日 */
 .cal-day { position: relative; }
 .cal-day .marks { position: absolute; top: 7px; right: 3px; display: grid; grid-template-columns: repeat(2, 4px); gap: 2px; }
-.cal-day .marks i, .mark-legend i { display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--mc); }
-.mark-legend i { width: 8px; height: 8px; margin-inline: 8px 4px; vertical-align: 1px; }
+.cal-day .marks i { display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--mc); }
+/* (.mark-legend, the gear's 「記録のしるし：日記 運動 勉強 体重」: taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
 /* ① a shift in 家計簿's colour; ④ a block held up and its shadow where it would go; ⑥ a free time, a dashed band */
 .tg-ev { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .tg-ev.lifted { opacity: .3; }
@@ -2891,7 +2891,6 @@ form.add .memo-area { display: none; }
 .cal-free-hours select { flex: 0 1 6em; }
 .ics-in { position: relative; cursor: pointer; }
 .ics-in:focus-within { outline: 3px solid var(--focus); outline-offset: -3px; }
-.mark-legend { display: block; }
 /* ToDo ①〜⑩ と集中タイマー (2026-11-10). ① the note under お知らせ; ③ what the words say and ⑥ いつものセット, as chips
    on the form's grey */
 .td-note { margin: -4px 0 0; font-size: var(--t-foot); line-height: 1.4; color: var(--muted); }
@@ -9101,7 +9100,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <label class="flabel" for="calFreeFrom">空き時間の時間帯</label>
           <div class="ffield cal-free-hours"><select id="calFreeFrom" aria-label="空き時間を探す時間帯の始まり"></select><span class="unit">〜</span><select id="calFreeTo" aria-label="空き時間を探す時間帯の終わり"></select></div>
         </form>
-        <p class="group-foot" id="calShowFoot"></p>
+        <!-- (the foot under 表示, 「記録のしるし：日記 運動 勉強 体重」 with their colours, and その3 ⑦'s 「週・日では、この時間帯を
+             大きく出します。外の時間の予定は ↑ ↓ と件数で出ます。」 after it: taken out at the user's call, 2026-11-30, tools/REMOVED.md.
+             The switch, the hours and what they do kept) -->
         <!-- ⑨ 朝の予定のお知らせ (the user's call, 2026-11-10) -->
         <h3 class="group-head">朝の予定のお知らせ</h3>
         <form class="add" id="calMorningForm" autocomplete="off" onsubmit="return false">
@@ -21219,13 +21220,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   $("calMorningOn").addEventListener("change", (ev) => { saveCalMorning({ on: ev.target.checked }); if (ev.target.checked && pushState() === "off") pushEnable().then(renderCalMorning); });
   $("calMorningAt").addEventListener("change", (ev) => { if (/^\d\d:\d\d$/.test(ev.target.value)) saveCalMorning({ at: ev.target.value }); });
 
-  // ⑤⑥⑦ the switches, the free hours' span, and what the marks' colours are
+  // ⑤⑥⑦ the switches and the free hours' span (what the marks' colours are, 「記録のしるし：日記 運動 勉強 体重」 under them:
+  // taken out at the user's call, 2026-11-30, tools/REMOVED.md; the marks on the month kept)
   function renderCalShow() {
     const fh = freeHours();
     $("calMarks").checked = marksOn();
     for (const [id, v] of [["calFreeFrom", fh.from], ["calFreeTo", fh.to]]) { const f = $(id); if (document.activeElement !== f) f.value = v; }
-    setChildren($("calShowFoot"),
-      el("span", { class: "mark-legend" }, el("span", { class: "phrase" }, "記録のしるし："), MARKS.map(([, name, c]) => el("span", { class: "phrase" }, el("i", { style: `--mc: var(${c})` }), name))));
   }
   // (the hours on the hour: 0時〜23時 to begin, 1時〜24時 to end)
   setChildren($("calFreeFrom"), Array.from({ length: 24 }, (_, h) => el("option", { value: `${pad(h)}:00` }, `${h}時`)));
@@ -24822,7 +24822,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年11月30日 20:08"; // 3e0ad0ef (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年11月30日 20:31"; // 08656e1b (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -33531,7 +33531,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const from = el("select", { id: "cal3HourFrom", "aria-label": "週・日に出す時間帯の始まり" }, Array.from({ length: 24 }, (_, h) => el("option", { value: String(h) }, `${h}時`)));
     const to = el("select", { id: "cal3HourTo", "aria-label": "週・日に出す時間帯の終わり" }, Array.from({ length: 24 }, (_, h) => el("option", { value: String(h + 1) }, `${h + 1}時`)));
     $("calShowForm").append(el("span", { class: "flabel" }, "週・日の時間帯"), el("div", { class: "ffield cal-free-hours" }, from, el("span", { class: "unit" }, "〜"), to));
-    $("calShowFoot").after(el("p", { class: "group-foot", id: "cal3HourFoot", hidden: true }, "週・日では、この時間帯を大きく出します。外の時間の予定は ↑ ↓ と件数で出ます。"));
+    // (its words under the gear's 表示, 「週・日では、この時間帯を大きく出します。外の時間の予定は ↑ ↓ と件数で出ます。」: taken out at
+    // the user's call, 2026-11-30, tools/REMOVED.md; the hours and what they do kept)
     for (const s of [from, to]) s.addEventListener("change", () => {
       const a = Number(from.value), b = Number(to.value);
       if (a < b) saveCalSet({ tgFrom: a, tgTo: b }); else { flash("始まりは終わりより前にしてください"); renderCalThree(); }
@@ -33665,7 +33666,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("cal3AlarmFoot").textContent = "新しく作る予定に、はじめから入る通知アラームです。予定ごとに変えられます。"; // (whether they come here: 通知, right under it)
     const [a, b] = cal3Hours();
     for (const [id, v] of [["cal3HourFrom", a], ["cal3HourTo", b]]) { const f = $(id); if (document.activeElement !== f) f.value = String(v); }
-    $("cal3HourFoot").hidden = a === 0 && b === 24;
   }
   calThree = true;
   cal3SyncRows("plan"); cal3SyncRows("ed");
