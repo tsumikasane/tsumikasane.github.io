@@ -4453,8 +4453,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal12-days { display: flex; flex-wrap: wrap; gap: 6px; }
 .cal12-days .chip-btn[aria-pressed="true"] { background: var(--accent); color: #fff; }
 .cal12-days .chip-btn:disabled { opacity: .5; cursor: default; }
-/* カレンダー その13: ① 季節の行事 (grey, as a holiday is drawn), ②⑤ the day's sheet, ② ゴミの日, ⑤ 第何週, ⑥ メモのリンク, ⑧ 写真 */
-.cal-day .hol.cal13-ev, .tg-bar.hol.cal13-ev, .cal-day.out .hol.cal13-ev { color: var(--muted); }
+/* カレンダー その13: (① 季節の行事, grey as a holiday is drawn, .cal13-ev: taken out at the user's call, 2026-11-30, tools/REMOVED.md) ②⑤ the day's sheet, ② ゴミの日, ⑤ 第何週, ⑥ メモのリンク, ⑧ 写真 */
 .cal13-info { margin: 0; padding: 0 var(--space-2); color: var(--muted); font-size: var(--t-sub); }
 .cal13-wk { font-size: 10px; line-height: 1.1; text-align: center; color: var(--muted); }
 .cal13-trash-list { margin-bottom: 8px; }
@@ -20677,7 +20676,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       }
       const hol = calHolName(d); // (その7 ①)
       if (hol) items.push({ kind: 1, c0: c, n: 1, hol });
-      else if (cal13EvName(d)) items.push({ kind: 1, c0: c, n: 1, hol: cal13EvName(d), ev13: true }); // (その13 ① 季節の行事)
+      // (その13 ① 季節の行事 there, grey: taken out at the user's call, 2026-11-30, tools/REMOVED.md)
       for (const x of (todoBy.get(d) || []).filter((x) => !x.done)) items.push({ kind: 3, c0: c, n: 1, todo: x, day: d });
       for (const x of (goalBy.get(d) || []).filter((x) => !x.done && !x.pausedAt)) items.push({ kind: 4, c0: c, n: 1, goal: x, day: d });
       for (const x of examBy.get(d) || []) items.push({ kind: 2.5, c0: c, n: 1, exam: x, day: d }); // (勉強の試験)
@@ -20695,7 +20694,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
     const bar = (it) => {
       const at = `grid-column: ${it.c0 + 1} / span ${it.n}; grid-row: ${it.lane + 1}`;
-      if (it.hol) return el("span", { class: "tg-bar hol" + (it.ev13 ? " cal13-ev" : ""), style: at }, it.hol);
+      if (it.hol) return el("span", { class: "tg-bar hol", style: at }, it.hol); // (その13 ① 季節の行事's grey: taken out, 2026-11-30)
       if (it.t) {
         const e = it.t.e, l = labelOf(e), when = it.t.days > 1 ? `${fmtMD(it.t.start)}〜${fmtMD(addDays(it.t.start, it.t.days - 1))}` : "終日";
         return el("button", { type: "button", class: "tg-bar" + (it.from ? " from" : "") + (it.on ? " on" : "") + (l ? "" : " plain") + (e.ten ? " ten" : "") + (cal4Cx(e, it.t.start) ? " cx" : ""), style: `${at}; --bc: ${labelHue(l)}`, "data-ev": e.id + "|" + it.t.start,
@@ -20848,15 +20847,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           class: "cal-day" + (cal14PastDim(d) ? " cal14-past" : "") + (cal8NoteOf(d) ? " c8note" : "") + (monthOf(d) !== calMonth ? " out" : "") + (wd === 0 ? " sun" : wd === 6 ? " sat" : "") + (hol ? " hol" : "") + (d === todayKey ? " today" : "") + (d === calDay ? " sel" : "") + (i >= count - 7 ? " lastweek" : ""),
           "aria-haspopup": "dialog",
           "aria-current": d === todayKey ? "date" : null,
-          "aria-label": [fmtMDW(d), hol, cal13EvName(d), ...notes, cal4StampOf(d) ? "スタンプ " + cal4StampName(cal4StampOf(d)) : "", cal8NoteOf(d) ? "メモ " + cal8NoteOf(d) : ""].filter(Boolean).join("、"), // (その8 ① 日のメモ)
+          "aria-label": [fmtMDW(d), hol, ...notes, cal4StampOf(d) ? "スタンプ " + cal4StampName(cal4StampOf(d)) : "", cal8NoteOf(d) ? "メモ " + cal8NoteOf(d) : ""].filter(Boolean).join("、"), // (その8 ① 日のメモ)
           onclick: (ev) => openDay(d, ev.detail === 0),
         },
           el("span", { class: "n" }, dt.getDate()),
           cal4StampOf(d) ? el("span", { class: "cal4-stamp", "aria-hidden": "true" }, cal4StampIcon(cal4StampOf(d), 12)) : null, // (カレンダー その4 ④)
           mk ? el("span", { class: "marks", "aria-hidden": "true" }, MARKS.filter(([k]) => mk.has(k)).map(([, , c]) => el("i", { style: `--mc: var(${c})` }))) : null,
-          laneCount || hol || cal13EvName(d) || plans.length ? el("span", { class: "bars", "aria-hidden": "true" },
+          laneCount || hol || plans.length ? el("span", { class: "bars", "aria-hidden": "true" },
             Array.from({ length: laneCount }, (_, k) => el("span", { class: "lane", "data-lane": k })),
-            hol ? el("span", { class: "hol" }, hol) : null, cal13EvSpan(d, hol), // (その13 ① 季節の行事)
+            hol ? el("span", { class: "hol" }, hol) : null, // (その13 ① 季節の行事 by it: taken out at the user's call, 2026-11-30, tools/REMOVED.md)
             plans.map((x) => el("span", { class: "bar" + (x.due ? " due" : x.plain ? " plain" : "") + (x.ten ? " ten" : "") + (x.cx ? " cx" : ""), style: `--bc:${x.hue}` }, x.text))) : null
         ));
       }
@@ -24818,7 +24817,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月1日 0:03"; // ff3977c8 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月1日 0:33"; // f0eef5b2 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -35892,7 +35891,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   calTwelve = true;
 
-  // ---------- カレンダー その13 ①〜⑩ (the user's calls, 2026-11-15): the season's days on the calendar (①), the days the
+  // ---------- カレンダー その13 ①〜⑩ (the user's calls, 2026-11-15): the season's days on the calendar (①, taken out 2026-11-30), the days the
   // rubbish goes out, with a notification (②), 空き時間を探す on weekdays or weekends, mornings, afternoons or evenings (③),
   // a monthly turn on a weekend or holiday moved to the weekday before or after (④), the term's week (⑤), the links in a
   // plan's memo (⑥), the plans put in lately (⑦, taken out at the user's call 2026-11-30, tools/REMOVED.md), a plan's photos kept on this device (⑧), and the time an all-day plan's
@@ -35901,26 +35900,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // function declarations, there from the start)
   var calThirteen = false;
 
-  // ① 季節の行事 (in the gear, off at first): 節分, バレンタインデー, ひな祭り, ホワイトデー, 母の日, 父の日, 七夕, お盆, ハロウィン,
-  // 七五三, クリスマスイブ, クリスマス, 大晦日, on the month and in 週・日 as the holidays are (grey), and in the day's sheet;
-  // none on a holiday (its own name there). 節分 the day before 立春 (日記's reckoning of the sun, where it is), else 2/3
-  const cal13EvMemo = new Map();
-  function cal13NthSun(y, m, n) { const d1 = new Date(y, m - 1, 1).getDay(); return `${y}-${pad(m)}-${pad(1 + ((7 - d1) % 7) + 7 * (n - 1))}`; }
-  function cal13EvYear(y) {
-    if (!cal13EvMemo.has(y)) {
-      const m = new Map(), put = (d, w) => { if (!holidayName(d)) m.set(d, m.has(d) ? `${m.get(d)}・${w}` : w); };
-      let setsubun = `${y}-02-03`;
-      try { if (typeof jn4Passes === "function") for (const d of [`${y}-02-02`, `${y}-02-03`, `${y}-02-04`]) if (jn4Passes(addDays(d, 1), 315)) setsubun = d; } catch {}
-      put(setsubun, "節分"); put(`${y}-02-14`, "バレンタインデー"); put(`${y}-03-03`, "ひな祭り"); put(`${y}-03-14`, "ホワイトデー");
-      put(cal13NthSun(y, 5, 2), "母の日"); put(cal13NthSun(y, 6, 3), "父の日"); put(`${y}-07-07`, "七夕");
-      for (let i = 13; i <= 16; i++) put(`${y}-08-${i}`, "お盆");
-      put(`${y}-10-31`, "ハロウィン"); put(`${y}-11-15`, "七五三"); put(`${y}-12-24`, "クリスマスイブ"); put(`${y}-12-25`, "クリスマス"); put(`${y}-12-31`, "大晦日");
-      cal13EvMemo.set(y, m);
-    }
-    return cal13EvMemo.get(y);
-  }
-  function cal13EvName(d) { return calThirteen && calSet().gyoji && isDay(d || "") ? cal13EvYear(Number(d.slice(0, 4))).get(d) || "" : ""; }
-  function cal13EvSpan(d, hol) { const w = hol ? "" : cal13EvName(d); return w ? el("span", { class: "hol cal13-ev" }, w) : null; }
+  // (① 季節の行事, in the gear (off at first): 節分, バレンタインデー, ひな祭り, ホワイトデー, 母の日, 父の日, 七夕, お盆, ハロウィン,
+  // 七五三, クリスマスイブ, クリスマス, 大晦日 on the month and in 週・日 as the holidays are (grey), and in the day's sheet:
+  // taken out at the user's call, 2026-11-30, tools/REMOVED.md. The settings' gyoji kept as it was, not read)
 
   // ② ゴミの日 (in the gear): kinds by name, each on weekdays (and some weeks of the month: 第2・第4); said in the day's sheet,
   // and a notification the evening before or that morning (on, at the time set)
@@ -35980,13 +35962,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     when.addEventListener("change", () => { const was = cal13Trash(); saveCal13Trash({ when: when.value, at: was.at === (was.when === "day" ? "07:00" : "20:00") ? (when.value === "day" ? "07:00" : "20:00") : was.at }); });
     at.addEventListener("change", () => { if (isHm(at.value)) saveCal13Trash({ at: at.value }); });
   }
-  {
-    const on = switchEl({ id: "cal13EvOn" });
-    $("cal13TrashFoot").after(el("h3", { class: "group-head" }, "季節の行事"),
-      el("form", { class: "add", id: "cal13EvForm", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() }, el("label", { class: "flabel", for: "cal13EvOn" }, "カレンダーに出す"), el("div", { class: "ffield" }, on)),
-      el("p", { class: "group-foot" }, "節分・バレンタインデー・ひな祭り・ホワイトデー・母の日・父の日・七夕・お盆・ハロウィン・七五三・クリスマス・大晦日を、祝日のように（灰色で）出します。"));
-    on.addEventListener("change", () => saveCalSet({ gyoji: on.checked || undefined }));
-  }
+  // (① 季節の行事 in the gear, under ゴミの日 (カレンダーに出す, and its words): taken out at the user's call, 2026-11-30, tools/REMOVED.md)
 
   // ③ 空き時間を探す: also 平日 or 土日・祝日, and 午前 (to 12時), 午後 (12時〜18時) or 夜 (18時から); what is sent (その12 ①) too
   let cal13FreeDay = "", cal13FreePart = "";
@@ -36183,14 +36159,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return parts;
   }
 
-  // drawn with the calendar: ①②⑤ in the day's sheet, ②①⑨ in the gear
+  // drawn with the calendar: ②⑤ in the day's sheet, ②⑨ in the gear (① taken out, 2026-11-30)
   function renderCalThirteen() {
     if (!calThirteen) return;
     const box = $("cal4Day");
     box.querySelector(".cal13-info")?.remove();
-    const d = calDay, bits = [], wk = cal13TermWeek(d), ev = cal13EvName(d), tr = cal13TrashOf(d);
+    const d = calDay, bits = [], wk = cal13TermWeek(d), tr = cal13TrashOf(d); // (① 季節の行事 there: taken out, 2026-11-30)
     if (wk) bits.push(`授業 第${wk}週`);
-    if (ev && !calHolName(d)) bits.push(ev);
     if (tr.length) bits.push(`ゴミの日：${tr.join("・")}`);
     if (bits.length) box.prepend(el("p", { class: "cal13-info" }, phrasesOf(bits)));
     const r = cal13Trash(), st = pushState();
@@ -36204,7 +36179,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("cal13TrashWhen").disabled = $("cal13TrashAt").disabled = !r.on;
     $("cal13TrashFoot").textContent = !r.items.length ? "ゴミを出す曜日を入れると、日のシートに出て、前の日の夜かその日の朝に通知でお知らせできます。"
       : `${r.when === "eve" ? "前の日" : "その日"}の${r.at}に「${r.when === "eve" ? "あした" : "きょう"}は〇〇の日」と通知で届けます。` + (r.on ? (st !== "on" ? "通知を受け取るには、この端末で通知をオンにしてください。" : "") : "（お知らせはオフです）");
-    $("cal13EvOn").checked = !!calSet().gyoji;
     const t = cal13AllDayAt();
     if (document.activeElement !== $("cal13AllDayAt")) $("cal13AllDayAt").value = t;
     for (const o of $("cal3AlarmAllDay").options) if (o.value !== "") o.textContent = cal3AllDayName(Number(o.value));
@@ -36425,11 +36399,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return parts;
   }
 
-  // the gear: ⑦ and ⑧, under 季節の行事
+  // the gear: ⑦ and ⑧, under ゴミの日 (where その13 ① 季節の行事 was, till it was taken out, 2026-11-30)
   {
     const on = switchEl({ id: "cal14ReviewOn" }), at = el("input", { type: "time", id: "cal14ReviewAt", value: "21:30" });
     const dim = switchEl({ id: "cal14PastDim" });
-    $("cal13EvForm").nextElementSibling.after(
+    $("cal13TrashFoot").after(
       el("h3", { class: "group-head" }, "1日のふりかえりのお知らせ"),
       el("form", { class: "add", id: "cal14ReviewForm", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() },
         el("label", { class: "flabel", for: "cal14ReviewOn" }, "お知らせ"), el("div", { class: "ffield" }, on), ...recRow("時刻", at)),

@@ -25,12 +25,11 @@ let b;
   let p = await open();
   ok(!p.errs.length, "the page opens, no error", p.errs);
 
-  // ① the season's days
-  ok((await txt(p, '.cal-day[aria-label^="11月15日"] .cal13-ev')) === "七五三" && (await p.getAttribute('.cal-day[aria-label^="11月15日"]', "aria-label")).includes("七五三"), "① 七五三 on the month");
-  const evs = await p.evaluate(() => ["2027-05-09", "2027-06-20", "2027-02-03", "2026-12-24", "2026-11-23", "2026-11-14"].map((d) => window.__cal13.ev(d)));
-  ok(JSON.stringify(evs) === '["母の日","父の日","節分","クリスマスイブ","",""]', "① 母の日, 父の日, 節分, クリスマスイブ; none on a holiday", evs);
+  // ① 季節の行事: taken out at the user's call (2026-11-30, tools/REMOVED.md): though the settings' gyoji is on from before
+  // (data.js), 七五三 not on the month, nor in 週, nor in its sheet
+  ok(!(await p.$(".cal13-ev")) && !(await txt(p, '.cal-day[aria-label^="11月15日"]')).includes("七五三") && !(await p.getAttribute('.cal-day[aria-label^="11月15日"]', "aria-label")).includes("七五三"), "① (taken out) no 七五三 on the month");
   await p.evaluate(() => window.__cal13.view("week", "2026-11-15")); await p.waitForTimeout(500);
-  ok((await txt(p, "#tgAllDay .tg-bar.cal13-ev")) === "七五三" && (await txt(p, "#tgHead .cal13-wk")) === "第8週", "① in 週, ⑤ its week of the term", [await txt(p, "#tgAllDay .tg-bar.cal13-ev"), await txt(p, "#tgHead .cal13-wk")]);
+  ok(!(await p.$("#tgAllDay .cal13-ev")) && !(await txt(p, "#tgAllDay")).includes("七五三") && (await txt(p, "#tgHead .cal13-wk")) === "第8週", "① (taken out) not in 週; ⑤ its week of the term", [await txt(p, "#tgAllDay"), await txt(p, "#tgHead .cal13-wk")]);
   await p.evaluate(() => window.__cal13.view("month", "2026-11-16")); await p.waitForTimeout(500);
 
   // ⑤② the day's sheet
@@ -41,7 +40,7 @@ let b;
   ok(nos(await txt(p, ".cal13-info")) === "授業第9週・ゴミの日：資源ゴミ", "② 資源ゴミ on the 4th Wednesday", await txt(p, ".cal13-info"));
   await closeSheet(p);
   await openDayOf(p, "11月15日");
-  ok(nos(await txt(p, ".cal13-info")) === "授業第8週・七五三", "① in its sheet", await txt(p, ".cal13-info"));
+  ok(nos(await txt(p, ".cal13-info")) === "授業第8週", "① (taken out) not in its sheet; ⑤ its week there", await txt(p, ".cal13-info"));
   await closeSheet(p);
   let al = await alarms(p);
   const tr = al.find((a) => a.tag === "cal-trash:2026-11-19"), tr2 = al.find((a) => a.tag === "cal-trash:2026-11-25");
@@ -64,13 +63,7 @@ let b;
   ok((await setting(p, "calendar")).allDayAt === "07:30" && (await p.evaluate(() => document.querySelector('#cal3AlarmAllDay option[value="0"]').textContent)) === "当日（7:30）", "⑨ 7:30 kept and said");
   al = await alarms(p);
   ok(iso(al.find((a) => a.tag === "e4:2026-11-20")) === "2026-11-19T22:30:00.000Z", "⑨ 誕生日's alarm at 7:30", al.find((a) => a.tag === "e4:2026-11-20"));
-  ok(await p.isChecked("#cal13EvOn"), "① on in the gear");
-  await p.click("#cal13EvOn"); await p.waitForTimeout(400);
-  ok(!(await setting(p, "calendar")).gyoji, "① off");
-  await closeSheet(p);
-  ok(!(await p.isVisible('.cal-day[aria-label^="11月15日"] .cal13-ev')), "① gone from the month");
-  await p.click("#calSettings"); await p.waitForTimeout(800);
-  await p.click("#cal13EvOn"); await p.waitForTimeout(400);
+  ok(!(await p.$("#cal13EvOn")) && !(await p.$("#cal13EvForm")) && !(await txt(p, "#daySheet")).includes("季節の行事") && (await setting(p, "calendar")).gyoji === true, "① (taken out) not in the gear; the setting kept as it was");
   await closeSheet(p);
 
   // ③ 空き時間を探す: 土日・祝日, 夜. (⑦ 最近追加した予定, 勉強会 11/18（水）18:00・きのうに追加 among them: taken out at the
