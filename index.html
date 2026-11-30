@@ -24819,7 +24819,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月1日 1:16"; // 1a1a8a46 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月1日 1:22"; // 5557329b (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -31992,8 +31992,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("tdMorningOn").checked = r.on;
     if (document.activeElement !== f) f.value = r.at;
     f.disabled = !r.on;
-    $("tdMorningFoot").textContent = !r.on ? "毎朝、その日までの期限のToDo（期限切れもふくむ）を、1つの通知でお知らせします。"
-      : st === "on" ? `毎朝 ${r.at} に、この端末に届きます。お知らせを付けた時刻のないToDoも、この通知にまとまります。` : pushWords(st).replace("通知アラーム", "お知らせ");
+    // (off: 「毎朝、その日までの期限のToDo（期限切れもふくむ）を、1つの通知でお知らせします。」: taken out at the user's call,
+    // 2026-11-30, tools/REMOVED.md; the foot hidden then)
+    const mornWords = !r.on ? "" : st === "on" ? `毎朝 ${r.at} に、この端末に届きます。お知らせを付けた時刻のないToDoも、この通知にまとまります。` : pushWords(st).replace("通知アラーム", "お知らせ");
+    $("tdMorningFoot").textContent = mornWords; $("tdMorningFoot").hidden = !mornWords;
   }
   function saveTdMorning(patch) { act(() => settings.set(TD_MORNING_ID, { ...tdMorning(), ...patch, updatedAt: Date.now() })); renderTdMorning(); }
   $("tdMorningOn").addEventListener("change", (ev) => { saveTdMorning({ on: ev.target.checked }); if (ev.target.checked && pushState() === "off") pushEnable().then(renderTdMorning); });

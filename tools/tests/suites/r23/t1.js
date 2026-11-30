@@ -47,7 +47,9 @@ let b;
   ok(al.length === 3 && al[0].tag === "td-wait:d:2026-11-13" && al[1].tag === "td-wait:d:2026-11-15" && al[0].body === "教授の返事を待って 4 日です。確認してみましょう" && al[0].title === "返事待ち：先生にメール", "⑥ told to look again every 2 days from 11/9 (the next three; 11/11 9:00 gone by)", al.map((a) => a.tag + " " + a.body));
   // ① 朝のまとめのお知らせ
   await p.click("#todoSettings"); await p.waitForTimeout(600);
-  ok(await p.isVisible("#tdMorningForm") && !(await p.isChecked("#tdMorningOn")) && (await txt(p, "#tdMorningFoot")).includes("毎朝、その日までの期限のToDo"), "① in 編集, off at first");
+  // (off, its words 「毎朝、その日までの期限のToDo（期限切れもふくむ）を、1つの通知でお知らせします。」: taken out at the user's call,
+  // 2026-11-30, tools/REMOVED.md; the foot hidden)
+  ok(await p.isVisible("#tdMorningForm") && !(await p.isChecked("#tdMorningOn")) && !(await p.evaluate(() => document.body.innerText.includes("毎朝、その日までの期限のToDo"))) && (await p.isHidden("#tdMorningFoot")), "① in 編集, off at first (no words under it)");
   await p.click("#tdMorningOn"); await p.waitForTimeout(200);
   await p.fill("#tdMorningAt", "07:00"); await p.dispatchEvent("#tdMorningAt", "change"); await p.waitForTimeout(200);
   ok((await setting(p, "tdMorning"))?.on === true && (await setting(p, "tdMorning")).at === "07:00", "① kept");
