@@ -9507,10 +9507,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <label class="flabel" for="tsumiPraiseOn">つみねこのほめことば</label>
           <div class="ffield"><input type="checkbox" id="tsumiPraiseOn" class="switch" role="switch"></div>
         </form>
-        <p class="group-foot" id="tsumiSceneFoot"></p>
-        <p class="group-foot" id="tsumiSkyFoot"></p>
-        <p class="group-foot">ほめことばは、きょう積んだブロックが落ちてきたときに、つみねこが言ってくれます。</p>
-        <p class="group-foot">模様をオンにすると、ブロックとつみあげた記録の色の見本に種類ごとの模様がつき、色の近い種類も見分けやすくなります。音はこの端末だけの設定です。</p>
+        <!-- (見え方と音's words under it: 「積んだ高さで、階段のうしろが「地面→空→雲の上→空のてっぺん→宇宙」と変わります。いまは「…」（… m）。」,
+             「朝・昼・夕方・夜で空の色が、季節で舞うもの（春は桜、初夏の夜は蛍、秋は紅葉、冬は雪）が変わります。いまは「…」。」,
+             「ほめことばは、きょう積んだブロックが落ちてきたときに、つみねこが言ってくれます。」 and 「模様をオンにすると、ブロックとつみあげた
+             記録の色の見本に種類ごとの模様がつき、色の近い種類も見分けやすくなります。音はこの端末だけの設定です。」: taken out at the
+             user's call, 2026-12-01, tools/REMOVED.md. 模様, 積んだときの音 (still this device's), 高さで変わる景色, 時間と季節の空 and
+             つみねこのほめことば, and what they do, stay) -->
         <!-- (お休みの日: きょうをお休みにする, a day picked, the ones to come with やめる, the same days as ルーティーン's お休み:
              taken out at the user's call, 2026-11-26, tools/REMOVED.md. The days taken off stay お休み) -->
         <!-- その10 6 お休みの日のふりかえり (the user's call, 2026-11-14) -->
@@ -24819,7 +24821,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月1日 11:32"; // 3857b25a (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月1日 13:33"; // 194c4bca (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -30228,9 +30230,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("tsumiPattern").checked = tsLook().pattern;
     $("tsumiSound").checked = tsSoundOn();
     $("tsumiScene").checked = tsLook().scene; // (高さで変わる景色)
-    $("tsumiSkyOn").checked = tsLook().sky; $("tsumiPraiseOn").checked = tsLook().praise; renderTsumiSkyFoot(); // (その5 8, 9)
-    const sc = tsScene(tsumiList().length);
-    $("tsumiSceneFoot").textContent = `積んだ高さで、階段のうしろが「地面→空→雲の上→空のてっぺん→宇宙」と変わります。いまは「${TS_SCENE_NAMES[sc]}」（${fmtH(tsumiList().length)}）。`;
+    $("tsumiSkyOn").checked = tsLook().sky; $("tsumiPraiseOn").checked = tsLook().praise; // (その5 8, 9)
+    // (the words under it, 景色's 「積んだ高さで、階段のうしろが…いまは「…」（… m）。」 and 空's 「朝・昼・夕方・夜で空の色が、…いまは「…」。」
+    // with the two others: taken out at the user's call, 2026-12-01, tools/REMOVED.md)
   }
   $("tsumiPattern").addEventListener("change", (ev) => {
     act(() => settings.set(TS_LOOK_ID, { ...(settings.get(TS_LOOK_ID) || {}), pattern: ev.target.checked, updatedAt: Date.now() }));
@@ -30493,7 +30495,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("span", { class: "mark", "aria-hidden": "true" }, b.mark), el("span", { class: "nm" }, b.label), el("span", { class: "sub" }, b.on ? (isDay(b.day) ? `${shortDay(b.day)} にもらった` : "もらった") : b.how))));
   }
   // 5 高さで変わる景色: by the height (1 こ 10 cm), on unless switched off in 見え方と音
-  const TS_SCENE_NAMES = { ground: "地面", sky: "空", cloud: "雲の上", high: "空のてっぺん", space: "宇宙" };
+  // (TS_SCENE_NAMES, the scenes' names for the words under 見え方と音: gone with them, 2026-12-01, tools/REMOVED.md)
   const tsScene = (n) => (n < 100 ? "ground" : n < 3000 ? "sky" : n < 30000 ? "cloud" : n < 100000 ? "high" : "space");
   function syncTsumiScene() { syncTsumiSky(); const w = $("tsumiWrap"), sc = tsLook().scene && tsumiShown.length ? tsScene(tsumiShown.length) : ""; if ((w.dataset.scene || "") !== sc) { if (sc) w.dataset.scene = sc; else delete w.dataset.scene; } }
   // 6 写真のアルバム: the photos of the blocks that have some (ToDo, a goal achieved, からだ), newest first, the first 60;
@@ -30857,7 +30859,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // 8 時間と季節で変わる空: behind the stairs, the hour's sky (朝焼け, 夕焼け, 夜の星) and the season's falling softly (桜,
   // 紅葉, 雪; 初夏の夜の蛍, rising), over 高さで変わる景色; still with less motion. On unless switched off in 見え方と音
   const TS_SKY_SEASONS = [["sakura", "03-20", "04-15"], ["fire", "06-01", "07-31"], ["leaf", "10-20", "11-30"], ["snow", "12-01", "12-31"], ["snow", "01-01", "02-29"]];
-  const TS_SKY_WORDS = { dawn: "朝", day: "昼", dusk: "夕方", night: "夜" }, TS_SEASON_WORDS = { sakura: "桜", fire: "蛍", leaf: "紅葉", snow: "雪" };
+  // (TS_SKY_WORDS and TS_SEASON_WORDS, the times' and seasons' names for the words under 見え方と音: gone with them, 2026-12-01,
+  // tools/REMOVED.md)
   function tsSkyNow(now = new Date()) {
     const h = now.getHours() + now.getMinutes() / 60, md = ymd(now).slice(5);
     const time = h >= 5 && h < 7.5 ? "dawn" : h >= 7.5 && h < 16 ? "day" : h >= 16 && h < 18.5 ? "dusk" : "night";
@@ -30871,10 +30874,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if ((s.dataset.season || "") !== season) { if (season) s.dataset.season = season; else delete s.dataset.season; }
   }
   setInterval(() => { if (tab === "tsumi" && document.visibilityState === "visible") syncTsumiSky(); }, 60e3);
-  function renderTsumiSkyFoot() {
-    const v = tsSkyNow();
-    $("tsumiSkyFoot").textContent = `朝・昼・夕方・夜で空の色が、季節で舞うもの（春は桜、初夏の夜は蛍、秋は紅葉、冬は雪）が変わります。いまは「${TS_SKY_WORDS[v.time]}${v.season ? "・" + TS_SEASON_WORDS[v.season] : ""}」。`;
-  }
+  // (renderTsumiSkyFoot, the words under 時間と季節の空: taken out at the user's call, 2026-12-01, tools/REMOVED.md)
   const saveTsLook = (patch) => act(() => settings.set(TS_LOOK_ID, { ...(settings.get(TS_LOOK_ID) || {}), ...patch, updatedAt: Date.now() }));
   $("tsumiSkyOn").addEventListener("change", (ev) => saveTsLook({ sky: ev.target.checked }));
   $("tsumiPraiseOn").addEventListener("change", (ev) => saveTsLook({ praise: ev.target.checked }));
