@@ -24819,7 +24819,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月1日 9:50"; // 5c751a1d (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月1日 9:57"; // 61ff9f88 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -48878,7 +48878,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() }, el("label", { class: "flabel", for: "td13SomeDays" }, "いつかやるへ"),
         el("div", { class: "ffield" }, el("select", { id: "td13SomeDays", onchange: (ev) => td13Put({ someDays: Number(ev.target.value) || 0 }) },
           [[0, "移さない"], [30, "30日たったら"], [60, "60日たったら"], [90, "90日たったら"], [180, "180日たったら"]].map(([v, n]) => el("option", { value: v }, n))))),
-      el("p", { class: "group-foot" }, "期限のないToDoが、追加してからその日数たっても残っていたら、自動で「いつかやる」に移します（元に戻せます）。"));
+      el("p", { class: "group-foot", hidden: true }));
+    // (長く手つかずのToDo's foot, 「期限のないToDoが、追加してからその日数たっても残っていたら、自動で「いつかやる」に移します（元に戻せ
+    // ます）。」: taken out at the user's call, 2026-12-01, tools/REMOVED.md; the foot kept, empty and hidden, as 週のふりかえり comes after it)
     renderTd13Settings();
   }
   function renderTd13Settings() {
