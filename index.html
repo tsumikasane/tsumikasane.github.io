@@ -9714,7 +9714,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- (目標 その11 ⑧) more 期限 notifications -->
         <h3 class="group-head">期限のお知らせを増やす</h3>
         <div class="card pad"><div class="six-tags" id="goalDueMore" role="group" aria-label="期限のお知らせを足す日"></div></div>
-        <p class="group-foot" id="goalDueMoreFoot"></p>
+        <p class="group-foot" id="goalDueMoreFoot" hidden></p>
         <!-- (目標 その18 ④ 連続を守るお知らせ: taken out at the user's call, 2026-11-25, tools/REMOVED.md) -->
         <!-- (目標 その15 ④) the goals' notifications to come -->
         <h3 class="group-head">これから届くお知らせ</h3>
@@ -24827,7 +24827,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月1日 14:54"; // 835f9f88 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月1日 20:02"; // a99b8f69 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -42094,7 +42094,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!goalEleven) return;
     const ds = dueMore();
     setChildren($("goalDueMore"), DUE_MORE.map(([d, w]) => el("button", { type: "button", class: "chip-btn", "aria-pressed": String(ds.includes(d)), onclick: () => setDueMore(d) }, w)));
-    $("goalDueMoreFoot").textContent = `いつもの1週間前と前日に加えて、選んだ日の朝9時にもお知らせします。${ds.length ? `いま：${DUE_MORE.filter(([d]) => ds.includes(d)).map(([, w]) => w).join("・")}` : ""}`;
+    // (its words, 「いつもの1週間前と前日に加えて、選んだ日の朝9時にもお知らせします。」: taken out at the user's call, 2026-12-01,
+    // tools/REMOVED.md; what is picked, いま：…, kept, the foot hidden with none picked)
+    const dueWords = ds.length ? `いま：${DUE_MORE.filter(([d]) => ds.includes(d)).map(([, w]) => w).join("・")}` : "";
+    $("goalDueMoreFoot").textContent = dueWords; $("goalDueMoreFoot").hidden = !dueWords;
   }
   // the goal's own level: ①②③ (and その9's 目次 again, with these drawn)
   function renderGoalEleven(g) {
