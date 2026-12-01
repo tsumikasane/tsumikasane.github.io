@@ -1,7 +1,7 @@
 // ToDo (the user's call, 2026-12-01): under 期限のボタン in the gear, 「期限の「きょう・あした」のとなりに出すボタンです。」 taken out:
 // not there (no gap left: スワイプ as far under it as 期限切れ is under スワイプ). Kept: the buttons (あさって・週末・来週のはじめ・
-// 2週間後・月末・来月, off at first); 週末 on, kept, by きょう・あした in a new ToDo, and pressed, its 期限 that day; スワイプ after
-// it. No errors
+// 2週間後・月末・来月, off at first; あした at their top, on, since the user's call of 2026-12-01: todoquickd1); 週末 on, kept,
+// by きょう・あした in a new ToDo, and pressed, its 期限 that day; スワイプ after it. No errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -28,7 +28,7 @@ const look = (p) => p.evaluate(() => {
   await seed(p, {}, "todo"); await p.waitForTimeout(600);
   await p.click("#todoSettings"); await p.waitForTimeout(900);
   let s = await look(p);
-  ok(s.head === "期限のボタン" && JSON.stringify(s.rows) === '[["あさって",false],["週末",false],["来週のはじめ",false],["2週間後",false],["月末",false],["来月",false]]', "1a. 期限のボタン, あさって〜来月 (off at first) still there", { head: s.head, rows: s.rows });
+  ok(s.head === "期限のボタン" && JSON.stringify(s.rows) === '[["あした",true],["あさって",false],["週末",false],["来週のはじめ",false],["2週間後",false],["月末",false],["来月",false]]', "1a. 期限のボタン, あした (on) and あさって〜来月 (off at first) still there", { head: s.head, rows: s.rows });
   ok(!s.text.includes(GONE) && !s.sec.includes("となりに出す"), "1b. no 「期限の「きょう・あした」のとなりに出すボタンです。」", s.sec);
   ok(s.next === "H3:スワイプ" && s.swNext === "H3:期限切れ" && s.gapQuick >= 0 && s.gapQuick === s.gapSwipe, "1c. スワイプ after it, as far under it as 期限切れ under スワイプ", { next: s.next, gapQuick: s.gapQuick, swNext: s.swNext, gapSwipe: s.gapSwipe });
   await p.locator("#td11QuickList").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
@@ -37,7 +37,7 @@ const look = (p) => p.evaluate(() => {
   await p.locator("#td11Quick_wkend").click({ force: true }); await p.waitForTimeout(300);
   const set = (await ls(p, "settings")).find((x) => x.id === "td11");
   s = await look(p);
-  ok(JSON.stringify(set?.quick) === '["wkend"]' && s.rows[1][1] === true && !s.text.includes(GONE), "2. 週末 on: kept, still no words", { set, rows: s.rows });
+  ok(JSON.stringify(set?.quick) === '["wkend"]' && s.rows[2][1] === true && !s.text.includes(GONE), "2. 週末 on: kept, still no words", { set, rows: s.rows });
   await closeSheet(p);
   // 3. a new ToDo: 週末 by きょう・あした; pressed, its 期限 the 5th
   await p.click("#todoAdd"); await p.waitForTimeout(800);

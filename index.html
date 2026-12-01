@@ -24846,7 +24846,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月2日 0:45"; // 7c7a25a6 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月2日 0:56"; // 919db415 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -47864,10 +47864,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // user's call, 2026-11-21. Function declarations and var, as the page may draw before this runs ----------
   var todoEleven = false;
   var td11Hist = [], td11EditAll = false, td11NewAll = false, td11AisleIdx = null;
-  // kept with the account (td11): ③ the fields turned off, ⑩ the days added by the 期限, ② the swipe to the right off
+  // kept with the account (td11): ③ the fields turned off, ⑩ the days added by the 期限 (and, the user's call 2026-12-01,
+  // あした by きょう turned off: d1Off), ② the swipe to the right off
   function td11Set() {
     const v = settings.get("td11") || {}, keys = (a) => (Array.isArray(a) ? a.filter((k) => typeof k === "string") : []);
-    return { off: keys(v.off), quick: keys(v.quick), swipeOff: !!v.swipeOff };
+    return { off: keys(v.off), quick: keys(v.quick), swipeOff: !!v.swipeOff, d1Off: !!v.d1Off };
   }
   function td11Put(patch) { act(() => settings.set("td11", { ...td11Set(), ...patch, updatedAt: Date.now() })); }
 
@@ -48189,6 +48190,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function td11QuickFill(quick, due) {
     if (!quick || !due) return;
     for (const b of quick.querySelectorAll(".td11-q")) b.remove();
+    // (期限のボタン's あした, the user's call 2026-12-01: the あした by きょう (wireTodoDue's), shown unless turned off)
+    const d1 = [...quick.children].find((b) => b.textContent === "あした");
+    if (d1) d1.hidden = td11Set().d1Off;
     const on = new Set(td11Set().quick);
     for (const [k, name] of TD11_QUICK) {
       if (!on.has(k)) continue;
@@ -48258,7 +48262,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       // 「ほかの欄も出す」で出せます。」: taken out at the user's call, 2026-12-01, tools/REMOVED.md; the foot kept, empty and hidden, as
       // サブタスクの候補 comes after it)
       el("h3", { class: "group-head" }, "期限のボタン"),
-      el("ul", { class: "list card td11-switches", id: "td11QuickList" }, TD11_QUICK.map(([k, name]) => td11Switch("td11Quick_" + k, name, s.quick.includes(k), (on) => toggle("quick", k, on)))),
+      el("ul", { class: "list card td11-switches", id: "td11QuickList" }, td11Switch("td11Quick_d1", "あした", !s.d1Off, (on) => td11Put({ d1Off: !on })), // (the user's call, 2026-12-01)
+        TD11_QUICK.map(([k, name]) => td11Switch("td11Quick_" + k, name, s.quick.includes(k), (on) => toggle("quick", k, on)))),
       // (期限のボタン's foot, 「期限の「きょう・あした」のとなりに出すボタンです。」: taken out at the user's call, 2026-12-01,
       // tools/REMOVED.md; the buttons and what they do stay)
       el("h3", { class: "group-head" }, "スワイプ"),
@@ -48274,6 +48279,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const s = td11Set(), keep = (x, v) => { if (x && document.activeElement !== x) x.checked = v; };
     for (const [k] of TD11_FIELDS) keep($("td11Field_" + k), !s.off.includes(k));
     for (const [k] of TD11_QUICK) keep($("td11Quick_" + k), s.quick.includes(k));
+    keep($("td11Quick_d1"), !s.d1Off);
     keep($("td11SwipeOn"), !s.swipeOff);
     for (const h of document.querySelectorAll(".td11-hint")) h.hidden = s.swipeOff;
   }
