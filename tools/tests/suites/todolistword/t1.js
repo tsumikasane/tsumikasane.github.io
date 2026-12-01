@@ -1,6 +1,7 @@
 // ToDoの設定の「リスト」の下の文字 (the user's call, 2026-11-28): 「ToDoページの上に並ぶタブです。ラベルとは別に作れます。
 // リストを消すと、入っていたToDoは「ぜんぶ」にだけ出ます。」 taken off. Not in the settings; the lists' rows and リストを追加
-// as before, the words under ラベル and いつものセット kept (not among them); a list still added; no errors
+// as before, the words under いつものセット kept (not among them; those under ラベル taken out too, at the user's call,
+// 2026-12-01: todolabelnote); a list still added; no errors
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -22,7 +23,7 @@ const DATA = {
   ok(await p.isVisible("#todoLabelsGroup") && !GONE.test(g), "the words under リスト: gone", g?.match(GONE)?.[0]);
   const rows = await p.evaluate(() => [...document.querySelectorAll("#todoListRows li input:not([type]), #todoListRows li input[type=text]")].map((i) => i.value)); // (each name in its box)
   ok(g.startsWith("リスト") && rows.join() === "大学,バイト" && await p.isVisible("#todoListAdd"), "リスト kept: its rows and リストを追加", [g.slice(0, 40), rows]);
-  ok(g.includes("ToDoに付けて色分けできます。") && g.includes("ラベルを消すと、付いていたToDoは「ラベルなし」になります。") && g.includes("「旅行の持ち物」のような決まった何件かを、"), "the words under ラベル and いつものセット: kept");
+  ok(!g.includes("ToDoに付けて色分けできます。") && !g.includes("ラベルを消すと、付いていたToDoは「ラベルなし」になります。") && g.includes("「旅行の持ち物」のような決まった何件かを、"), "the words under いつものセット: kept (those under ラベル: gone, 2026-12-01)");
   // the head of ラベル right under the lists' card, the space between them as between the others
   const gap = await p.evaluate(() => { const card = document.getElementById("todoListRows").closest(".card"), head = card.nextElementSibling; return { head: head?.tagName === "H3" ? head.textContent : null, gap: head ? Math.round(head.getBoundingClientRect().top - card.getBoundingClientRect().bottom) : null }; });
   ok(gap.head === "ラベル" && gap.gap >= 0 && gap.gap <= 40, "ラベル's head under the lists' card", gap);
