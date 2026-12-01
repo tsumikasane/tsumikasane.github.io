@@ -3436,7 +3436,7 @@ ul.list li.rec8-cmp::before { display: none; }
 .ts9-stamp.on { border: 0; background: var(--accent); color: var(--accent-ink, #fff); }
 .ts9-card .sub { font-size: var(--t-foot); color: var(--muted); }
 /* (3 きょうのいちばん's, its picker's star and the days before: taken out with it, 2026-12-01) */
-#ts9Special .tsumi-hit > .dot { flex: none; width: 12px; height: 12px; border-radius: 3px; }
+/* (#ts9Special's rows: gone with ゾロ目・連番のブロック, 2026-12-01) */
 /* 9 the span played again, under 期間をえらんで数える */
 .ts9-play { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 4px; padding: 0 var(--space-2); }
 .ts9-play .chip-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; background: var(--fill); box-shadow: none; }
@@ -8889,9 +8889,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <!-- その8 1 おかえりなさい, 2 きょうのめあて (the user's calls, 2026-11-14) -->
           <p class="tsumi-past" id="ts8BackLine" hidden><button type="button" class="link-btn" id="ts8BackBtn"></button></p>
           <p class="tsumi-past" id="ts8AimLine" hidden><button type="button" class="link-btn" id="ts8AimBtn"></button></p>
-          <!-- その9 1 スタンプカード, 2 ゾロ目・連番, 6 いちばん長い連続まで (the user's calls, 2026-11-14) -->
+          <!-- その9 1 スタンプカード, 6 いちばん長い連続まで (the user's calls, 2026-11-14; 2 ゾロ目・連番's line: taken out at the
+               user's call, 2026-12-01, tools/REMOVED.md) -->
           <p class="tsumi-past" id="ts9StampLine" hidden><button type="button" class="link-btn" id="ts9StampBtn"></button></p>
-          <p class="tsumi-past" id="ts9SpecialLine" hidden><button type="button" class="link-btn" id="ts9SpecialBtn"></button></p>
           <p class="tsumi-past" id="ts9LongLine" hidden><button type="button" class="link-btn" id="ts9LongBtn"></button></p>
           <!-- その10 1 きょうのペース (the user's call, 2026-11-14) -->
           <p class="tsumi-past" id="ts10PaceLine" hidden><button type="button" class="link-btn" id="ts10PaceBtn"></button></p>
@@ -9422,9 +9422,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <ul class="list card" id="tsumiMemos"></ul>
         <!-- (its words under it, 「記念のブロックには、階段の上で小さな星が付きます（節目は金色の点）。」: taken out at the user's call,
              2026-12-01, tools/REMOVED.md, with the foot they were in; the list, and the stars and gold dots on the stairs, stay) -->
-        <!-- その9 2 ゾロ目・連番のブロック (the user's call, 2026-11-14) -->
-        <h3 class="group-head" id="ts9SpecialHead" hidden>ゾロ目・連番のブロック</h3>
-        <ul class="list card tsumi-found" id="ts9Special" hidden></ul>
+        <!-- (その9 2 ゾロ目・連番のブロック, the next one and those passed: taken out at the user's call, 2026-12-01, tools/REMOVED.md) -->
         <!-- 実績バッジ (the user's call): twelve to win -->
         <h3 class="group-head" id="tsumiBadgeHead">実績バッジ</h3>
         <div class="card ts-badges" id="tsumiBadges"></div>
@@ -24812,7 +24810,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月2日 1:56"; // d4e2fdcf (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月2日 2:06"; // a6c8fc00 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -31447,11 +31445,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (st && st.done.length === st.kinds.length && mark(LS_PREFIX + "tsumiAimSeen")) { celebrate(); said.push("きょうのめあてを、ぜんぶ果たしました！"); }
   }
 
-  // ---------- つみかさね その9 (the user's calls, 2026-11-14): 1 スタンプカード, 2 ゾロ目・連番のブロック, 3 きょうの
+  // ---------- つみかさね その9 (the user's calls, 2026-11-14): 1 スタンプカード, 2 ゾロ目・連番のブロック (taken out, 2026-12-01), 3 きょうの
   // いちばん, 4 天気とつみかさね, 5 体調・睡眠とつみかさね, 6 いちばん長い連続まで, 7 今月・ことしを文字で送る (taken out, 2026-12-01), 8 去年と
   // くらべる, 9 期間を再生 (10 お気に入りの一覧: taken out with お気に入り, the user's call, 2026-11-18; 4 taken out with 日記's weather (the user's call, 2026-11-19, tools/REMOVED.md)). (var, not const: the
   // gear and the card's foot, above, may be drawn before this runs) ----------
-  var ts9Sorted = () => [...tsumiList()].sort((a, b) => a.t - b.t);
+  // (ts9Sorted, the blocks oldest first for 2's count: gone with it, 2026-12-01)
   var ts9Row = (name, val, sub) => el("li", { class: "ts6-row" }, el("span", { class: "ts6-name" }, name, sub ? el("small", {}, sub) : null), el("span", { class: "ts6-val" }, val));
   var ts9Avg = (xs) => (Math.round((sum(xs, (x) => x) / xs.length) * 10) / 10).toFixed(1);
   // a block as a row a press away from the stairs, as 記念のブロック's: its kind, its day (and time), its words
@@ -31487,35 +31485,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (on) { $("ts9StampBtn").textContent = `スタンプカード ${fmtN(s.card)} 枚目が、いっぱいになりました！`; $("ts9StampBtn").onclick = (ev) => tsGearAt(ev, "ts9StampHead"); }
   }
 
-  // 2 ゾロ目・連番のブロック: the 111th, 222nd… 1,111th, and the 123rd, 1,234th… (to 5 figures), each with its block and
-  // day, the latest first, and the next one with how many to it; at the card's foot within 10 of it, and on the day one
-  // is stacked (紙ふぶき once)
-  var TS9_SPECIAL = (() => {
-    const out = new Map();
-    for (let len = 3; len <= 5; len++) {
-      for (let d = 1; d <= 9; d++) out.set(Number(String(d).repeat(len)), "ゾロ目");
-      for (let s = 1; s + len - 1 <= 9; s++) { let x = ""; for (let i = 0; i < len; i++) x += String(s + i); out.set(Number(x), "連番"); }
-    }
-    return [...out].sort((a, b) => a[0] - b[0]);
-  })();
-  function ts9Special() {
-    const bs = ts9Sorted(), n = bs.length, got = [];
-    for (const [s, what] of TS9_SPECIAL) { if (s > n) break; got.push({ s, what, b: bs[s - 1] }); }
-    const next = TS9_SPECIAL.find(([s]) => s > n);
-    return { n, got: got.reverse(), next: next ? { s: next[0], what: next[1], left: next[0] - n } : null, today: got.find((x) => x.b.day === todayKey) || null };
-  }
-  function renderTs9Special() {
-    const x = ts9Special(), show = x.n > 0;
-    $("ts9SpecialHead").hidden = $("ts9Special").hidden = !show;
-    if (!show) return;
-    setChildren($("ts9Special"), x.next ? el("li", { class: "ts6-row" }, el("span", { class: "ts6-name" }, `次は ${fmtN(x.next.s)} こ目（${x.next.what}）`), el("span", { class: "ts6-val" }, `あと ${fmtN(x.next.left)} こ`)) : null,
-      x.got.map((g) => ts9BlockRow(g.b, g.b.text, `${fmtN(g.s)} こ目（${g.what}）・${fmtDayLong(g.b.day)}`)));
-  }
-  function renderTs9SpecialLine() {
-    const x = ts9Special(), say = x.today ? `きょう ${fmtN(x.today.s)} こ目（${x.today.what}）を積みました！` : x.next && x.n && x.next.left <= 10 ? `あと ${fmtN(x.next.left)} こで ${fmtN(x.next.s)} こ目（${x.next.what}）です` : "";
-    $("ts9SpecialLine").hidden = !say;
-    if (say) { $("ts9SpecialBtn").textContent = say; $("ts9SpecialBtn").onclick = (ev) => tsGearAt(ev, "ts9SpecialHead"); }
-  }
+  // (2 ゾロ目・連番のブロック, the 111th, 222nd… and the 123rd, 1,234th…: the next and those passed in the gear, a line at the
+  // card's foot within 10 of it or on the day, 紙ふぶき once: taken out at the user's call, 2026-12-01, tools/REMOVED.md)
 
   // (3 きょうのいちばん, one of today's blocks picked as the day's best and the days before (これまでの、きょうのいちばん):
   // taken out at the user's call, 2026-12-01, tools/REMOVED.md. The days picked (settings tsumiDayBest) are left with the
@@ -31622,14 +31593,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // 10 お気に入りの一覧: taken out with お気に入り (the user's call, 2026-11-18)
 
-  function renderTsumiGear9() { renderTs9LastYear(); renderTs9Body(); renderTs9Special(); renderTs9Stamp(); } // (renderTs9Best: taken out, 2026-12-01)
-  function renderTsumiFoot9() { renderTs9StampLine(); renderTs9SpecialLine(); renderTs9LongLine(); }
-  // once a day (tsDailyChecks): 1 a card filled, 2 a ゾロ目 or 連番 stacked
+  function renderTsumiGear9() { renderTs9LastYear(); renderTs9Body(); renderTs9Stamp(); } // (renderTs9Best and renderTs9Special: taken out, 2026-12-01)
+  function renderTsumiFoot9() { renderTs9StampLine(); renderTs9LongLine(); } // (renderTs9SpecialLine: taken out, 2026-12-01)
+  // once a day (tsDailyChecks): 1 a card filled (2 a ゾロ目 or 連番 stacked, with 紙ふぶき: taken out, 2026-12-01; the day it
+  // was said, this device's tsumiSpecialSeen, is left as it was, read by nothing)
   function tsDailyChecks9(said, mark) {
     const s = ts9Stamps();
     if (s?.filledToday && mark(LS_PREFIX + "tsumiStampSeen")) { celebrate(); said.push(`スタンプカード ${fmtN(s.card)} 枚目が、いっぱいになりました！`); }
-    const x = ts9Special();
-    if (x.today && mark(LS_PREFIX + "tsumiSpecialSeen")) { celebrate(); said.push(`きょう ${fmtN(x.today.s)} こ目（${x.today.what}）を積みました！`); }
   }
 
   // ---------- つみかさね その10 (the user's calls, 2026-11-14): 1 きょうのペース, 2 時間ごとの積み方, 3 予定とつみかさね,

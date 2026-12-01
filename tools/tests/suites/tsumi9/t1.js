@@ -50,9 +50,8 @@ const count = (from, to) => blocks.filter((b) => b.d >= from && b.d <= to).lengt
   // 1 スタンプカード: 63 days with blocks: the 3rd card, 3 stamps
   ok((await txt(p, "#ts9Stamp")).startsWith("3 枚目 3 / 30") && (await txt(p, "#ts9Stamp .sub")) === "あと 27 日でいっぱい・いっぱいにしたカード 2 枚" && (await p.locator("#ts9Stamp .ts9-stamp.on").count()) === 3
     && (await p.getAttribute("#ts9Stamp .ts9-stamp:first-child", "aria-label")) === "1 こ目、11月12日（木）", "1 the card being filled", await txt(p, "#ts9Stamp"));
-  // 2 ゾロ目・連番: 162 blocks (today's 4 食事 one); the 123rd and the 111th
-  const b123 = blocks[122], b111 = blocks[110], sp = await rows(p, "#ts9Special");
-  ok(blocks.length === 162 && sp[0] === "次は 222 こ目（ゾロ目） あと 60 こ" && sp[1].startsWith(`${b123.kind} 123 こ目（連番）・${long(b123.d)}`) && sp[2].startsWith(`${b111.kind} 111 こ目（ゾロ目）・${long(b111.d)}`) && sp.length === 3, "2 the next, and the ones passed, the latest first", { sp, b123, b111 });
+  // 2 ゾロ目・連番のブロック: taken out (the user's call, 2026-12-01, tools/REMOVED.md): not in the gear
+  ok(!(await p.$("#ts9Special")) && !(await p.$("#ts9SpecialHead")) && !(await txt(p, "#tsumiGroup")).includes("ゾロ目"), "2 (taken out) no ゾロ目・連番のブロック");
   // 3 きょうのいちばん: taken out (the user's call, 2026-12-01, tools/REMOVED.md): no picker, no days before; the days picked
   // kept with the account
   ok(!(await p.$("#ts9BestToday")) && !(await p.$("#ts9BestPast")) && !(await p.$("#ts9BestHead")) && !(await txt(p, "#tsumiGroup")).includes("きょうのいちばん"), "3 (taken out) no きょうのいちばん");
@@ -95,10 +94,10 @@ const count = (from, to) => blocks.filter((b) => b.d >= from && b.d <= to).lengt
   for (let i = 1; i <= 6; i++) add(addDays(today, -i), 7);
   add(today, 9);
   p = await open(b, { todos: m3 }, "10:00");
-  ok(m3.length === 111 && (await txt(p, "#ts9SpecialBtn")) === "きょう 111 こ目（ゾロ目）を積みました！", "2 the 111th today: the line", await txt(p, "#ts9SpecialBtn"));
+  ok(m3.length === 111 && !(await p.$("#ts9SpecialLine")) && !(await p.$("#ts9SpecialBtn")), "2 (taken out) the 111th today: no line");
   ok((await txt(p, "#ts9LongBtn")) === "いちばん長い連続（10 日）を超えるまで、あと 4 日です（いま 7 日）", "6 the days to passing the longest", await txt(p, "#ts9LongBtn"));
   await wait(p, 900);
-  ok((await toast(p)).includes("きょう 111 こ目（ゾロ目）を積みました！"), "2 said once", await toast(p));
+  ok(!(await toast(p)).includes("こ目（ゾロ目）"), "2 (taken out) nothing said of it", await toast(p));
   // 9 a span with none
   await p.click("#tsumiSettings"); await wait(p, 800);
   await p.fill("#tsumiSpanFrom", "2026-11-01"); await p.fill("#tsumiSpanTo", "2026-11-05"); await wait(p, 200);

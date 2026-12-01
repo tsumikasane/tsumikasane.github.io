@@ -1,5 +1,6 @@
 // つみかさね (the user's call, 2026-12-01): under 記念のブロック in the gear, 「記念のブロックには、階段の上で小さな星が付きます
-// （節目は金色の点）。」 taken out: not there, no gap left (ゾロ目・連番のブロック as far under the list as a head under another card).
+// （節目は金色の点）。」 taken out: not there, no gap left (実績バッジ as far under the list as a head under another card; ゾロ目・連番のブロック,
+// there before, taken out 2026-12-01: tsumispecialnote).
 // Kept: the list (はじめての食事の記録), a row pressed going to its block; with none, no head and no list. No errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -34,7 +35,7 @@ const look = (p) => p.evaluate(() => {
   let s = await look(p);
   ok(s.head === "記念のブロック" && (s.list || "").includes("はじめての食事の記録"), "1a. 記念のブロック and its list (はじめての食事の記録) still there", { head: s.head, list: s.list });
   ok(GONE.every((w) => !s.text.includes(w)) && !s.foot, "1b. no 「記念のブロックには、階段の上で小さな星が付きます（節目は金色の点）。」", { found: GONE.filter((w) => s.text.includes(w)), foot: s.foot });
-  ok(s.next === "H3:ts9SpecialHead" && s.ref && s.gap === s.ref.gap, "1c. ゾロ目・連番のブロック under the list, as far as a head under another card", { next: s.next, gap: s.gap, ref: s.ref });
+  ok(s.next === "H3:tsumiBadgeHead" && s.ref && s.gap === s.ref.gap, "1c. 実績バッジ under the list (ゾロ目・連番のブロック taken out), as far as a head under another card", { next: s.next, gap: s.gap, ref: s.ref });
   await p.locator("#tsumiMemos").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/tsumimemonote.png" });
   // 2. a row pressed: to its block, the sheet closed
