@@ -1,0 +1,53 @@
+// ToDo (the user's call, 2026-12-01): under 期限のボタン in the gear, 「期限の「きょう・あした」のとなりに出すボタンです。」 taken out:
+// not there (no gap left: スワイプ as far under it as 期限切れ is under スワイプ). Kept: the buttons (あさって・週末・来週のはじめ・
+// 2週間後・月末・来月, off at first); 週末 on, kept, by きょう・あした in a new ToDo, and pressed, its 期限 that day; スワイプ after
+// it. No errors
+const { chromium } = require("playwright");
+const { P, phone, seed } = require("./lib");
+const out = process.argv[2] || __dirname + "/shots";
+let fails = 0;
+const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
+const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
+const DAY = "2026-12-01"; // (a Tuesday: 週末 the 5th)
+const GONE = "期限の「きょう・あした」のとなりに出すボタンです。";
+const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone", "sheetCancel"].map((id) => document.getElementById(id)).find((x) => x && !x.hidden); b?.click(); }); await p.waitForTimeout(700); };
+const look = (p) => p.evaluate(() => {
+  const list = document.getElementById("td11QuickList"), head = list?.previousElementSibling, box = list?.closest("dialog") || document.body;
+  const vis = (n) => { while (n && (n.hidden || getComputedStyle(n).display === "none")) n = n.nextElementSibling; return n; };
+  const next = vis(list?.nextElementSibling), sw = document.getElementById("td11SwipeOn")?.closest("ul"), swNext = vis(sw?.nextElementSibling);
+  const gap = (a, b) => (a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null);
+  let sec = ""; // (期限のボタン, from its head to the next one)
+  for (let n = head; n; n = n.nextElementSibling) { if (n !== head && n.matches("h3.group-head")) break; sec += n.innerText + "\n"; }
+  return { head: head?.textContent || "", rows: [...(list?.querySelectorAll("li") || [])].map((li) => [li.querySelector("label")?.textContent, !!li.querySelector("input")?.checked]), sec, text: box.innerText,
+    next: next ? `${next.tagName}:${next.textContent}` : null, gapQuick: gap(list, next), swNext: swNext ? `${swNext.tagName}:${swNext.textContent}` : null, gapSwipe: gap(sw, swNext) };
+});
+(async () => {
+  const b = await chromium.launch();
+  const p = await phone(b, new Date(`${DAY}T12:00:00+09:00`), { deviceScaleFactor: 1 });
+  await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (x) => x.abort());
+  await seed(p, {}, "todo"); await p.waitForTimeout(600);
+  await p.click("#todoSettings"); await p.waitForTimeout(900);
+  let s = await look(p);
+  ok(s.head === "期限のボタン" && JSON.stringify(s.rows) === '[["あさって",false],["週末",false],["来週のはじめ",false],["2週間後",false],["月末",false],["来月",false]]', "1a. 期限のボタン, あさって〜来月 (off at first) still there", { head: s.head, rows: s.rows });
+  ok(!s.text.includes(GONE) && !s.sec.includes("となりに出す"), "1b. no 「期限の「きょう・あした」のとなりに出すボタンです。」", s.sec);
+  ok(s.next === "H3:スワイプ" && s.swNext === "H3:期限切れ" && s.gapQuick >= 0 && s.gapQuick === s.gapSwipe, "1c. スワイプ after it, as far under it as 期限切れ under スワイプ", { next: s.next, gapQuick: s.gapQuick, swNext: s.swNext, gapSwipe: s.gapSwipe });
+  await p.locator("#td11QuickList").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
+  await p.screenshot({ path: out + "/todoquicknote.png" });
+  // 2. 週末 on: kept, still no words
+  await p.locator("#td11Quick_wkend").click({ force: true }); await p.waitForTimeout(300);
+  const set = (await ls(p, "settings")).find((x) => x.id === "td11");
+  s = await look(p);
+  ok(JSON.stringify(set?.quick) === '["wkend"]' && s.rows[1][1] === true && !s.text.includes(GONE), "2. 週末 on: kept, still no words", { set, rows: s.rows });
+  await closeSheet(p);
+  // 3. a new ToDo: 週末 by きょう・あした; pressed, its 期限 the 5th
+  await p.click("#todoAdd"); await p.waitForTimeout(800);
+  const qs = await p.evaluate(() => [...document.querySelectorAll("#todoQuick .td11-q")].map((x) => [x.textContent, x.dataset.day]));
+  await p.locator("#todoQuick .td11-q", { hasText: "週末" }).first().click(); await p.waitForTimeout(300);
+  const due = await p.inputValue("#todoDue");
+  ok(JSON.stringify(qs) === '[["週末","2026-12-05"]]' && due === "2026-12-05", "3. a new ToDo: 週末 there; pressed, its 期限 the 5th", { qs, due });
+  await closeSheet(p);
+  ok(!p.errs.length, "no page errors", p.errs);
+  await b.close();
+  console.log(fails ? `FAIL ${fails}` : "ALL OK");
+  process.exit(fails ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });
