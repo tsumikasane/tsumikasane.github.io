@@ -9433,21 +9433,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <div class="card" id="tsumiAlbumCard"><div class="ts-album" id="tsumiAlbum"></div></div>
         <!-- (its words under it, 「写真は、ToDo・目標・からだの記録に付けたものです（この端末の中だけ）。押すと、そのブロックを見られます。」:
              taken out at the user's call, 2026-12-01, tools/REMOVED.md; the album, and a photo pressed showing its block, stay) -->
-        <!-- その6 1 文字で送る, 9 表にして書き出す (the user's calls, 2026-11-14) -->
-        <h3 class="group-head" id="ts6SendHead">送る・書き出す</h3>
-        <ul class="list card">
-          <li class="btn-row"><button type="button" class="row-btn" id="ts6SendDay"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-export"/></svg><span>きょうのつみかさねを文字で送る</span></button></li>
-          <li class="btn-row"><button type="button" class="row-btn" id="ts6SendWeek"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-export"/></svg><span>この1週間のつみかさねを文字で送る</span></button></li>
-          <!-- その7 10 (the user's call, 2026-11-14) -->
-          <li class="btn-row"><button type="button" class="row-btn" id="ts7Jn"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-journal"/></svg><span>きょうのつみかさねを日記に書き足す</span></button></li>
-          <!-- その9 7 (the user's call, 2026-11-14) -->
-          <li class="btn-row"><button type="button" class="row-btn" id="ts9SendMonth"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-export"/></svg><span>今月のつみかさねを文字で送る</span></button></li>
-          <li class="btn-row"><button type="button" class="row-btn" id="ts9SendYear"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-export"/></svg><span>ことしのつみかさねを文字で送る</span></button></li>
-          <li class="btn-row"><button type="button" class="row-btn" id="ts6Csv"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-records"/></svg><span>ブロックを表にして書き出す</span><span class="row-count" id="ts6CsvCount"></span></button></li>
-        </ul>
-        <!-- (送る・書き出す's words under it, 「文字はLINEなどに送れます（送れないときはコピーします）。表は日付・時刻・種類・中身の CSV で、
-             Excel・Numbers・Googleスプレッドシートで開けます。」: taken out at the user's call, 2026-12-01, tools/REMOVED.md; the
-             buttons and what they do stay) -->
+        <!-- (送る・書き出す: きょう・この1週間・今月・ことしのつみかさねを文字で送る (その6 1, その9 7), きょうのつみかさねを日記に書き足す
+             (その7 10) and ブロックを表にして書き出す (その6 9): taken out at the user's call, 2026-12-01, tools/REMOVED.md) -->
         <!-- (⑥ ごほうびの約束, a count and what to give oneself at it (the promises, ブロックの数・ごほうび・約束する): taken out at the
              user's call, 2026-12-01, tools/REMOVED.md; the promises are left with the account, those given still in 記念のブロック) -->
         <!-- 未来の自分への手紙, ⑦ 高さくらべ, このペースなら, 今月の目標, ことしの目標, きょうの目標 (with その7 5 目標のおすすめ under
@@ -24825,7 +24812,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月2日 1:45"; // cde9691a (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月2日 1:56"; // d4e2fdcf (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -30890,37 +30877,17 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return m && m.text && m.kind !== "journal" ? `${tsAgo(m.day)}の「${clip(m.text, 14)}」、おぼえてる？` : null;
   }
 
-  // ---------- つみかさね その6 (the user's calls, 2026-11-14): 1 文字で送る, 2 1日のタイムライン, 3 先月の自分とくらべる,
+  // ---------- つみかさね その6 (the user's calls, 2026-11-14): 1 文字で送る (taken out, 2026-12-01), 2 1日のタイムライン, 3 先月の自分とくらべる,
   // 4 ことしの目標 (taken out, 2026-11-21), 5 朝のつみかさね, 6 しばらく積んでいない種類, 7 いっしょに積んでいる種類, 8 つみねこおみくじ (taken out, 2026-11-18),
-  // 9 ブロックを表にして書き出す, 10 月のランキング. (var, not const: the gear and the card's foot, above, may be drawn
+  // 9 ブロックを表にして書き出す (taken out, 2026-12-01), 10 月のランキング. (var, not const: the gear and the card's foot, above, may be drawn
   // before this runs) ----------
   var ts6Pad = (n) => String(n).padStart(2, "0");
   var ts6Hm = (min) => { const m = Math.round(min); return `${ts6Pad(Math.floor(m / 60) % 24)}:${ts6Pad(m % 60)}`; };
   var ts6TimeOf = (b) => (realT(b) ? ts6Hm(new Date(b.t).getHours() * 60 + new Date(b.t).getMinutes()) : "");
-  var ts6Kinds = (bs) => Object.keys(TSUMI_KINDS).map((k) => [k, bs.filter((b) => b.kind === k).length]).filter(([, n]) => n);
-  var ts6KindWords = (bs) => ts6Kinds(bs).map(([k, n]) => `${TSUMI_KINDS[k].label} ${fmtN(n)}`).join("・");
-  async function ts6Send(text, title, n) {
-    await sendText(text, title, `${title}（${fmtN(n)} こ）`);
-  }
+  // (ts6Kinds, ts6KindWords and ts6Send, for the words sent: gone with 送る・書き出す, 2026-12-01)
 
-  // 1 文字で送る: today's blocks, each with its time, kind and words; or the last 7 days, a line a day
-  function ts6DayText(d = todayKey) {
-    const bs = tsumiList().filter((b) => b.day === d).sort((a, b) => a.t - b.t);
-    if (!bs.length) return null;
-    const lines = [`${fmtDayLong(d)}のつみかさね　${fmtN(bs.length)} こ`, `（${ts6KindWords(bs)}）`, "",
-      ...bs.map((b) => [ts6TimeOf(b) || "--:--", TSUMI_KINDS[b.kind].label, b.text ? clip(oneLine(b.text), 40) : ""].filter(Boolean).join(" ")),
-      "", `ぜんぶで ${fmtN(tsumiList().length)} こ`];
-    return { text: lines.join("\n"), n: bs.length };
-  }
-  function ts6WeekText() {
-    const from = addDays(todayKey, -6), all = tsumiList(), bs = all.filter((b) => b.day >= from && b.day <= todayKey);
-    if (!bs.length) return null;
-    const days = [];
-    for (let d = from; d <= todayKey; d = addDays(d, 1)) { const n = bs.filter((b) => b.day === d).length; days.push(`${fmtShort(d)} ${n ? `${fmtN(n)} こ` : "—"}`); }
-    return { text: [`${fmtMD(from)}〜${fmtMD(todayKey)}のつみかさね　${fmtN(bs.length)} こ`, `（${ts6KindWords(bs)}）`, "", ...days, "", `ぜんぶで ${fmtN(all.length)} こ`].join("\n"), n: bs.length };
-  }
-  $("ts6SendDay").addEventListener("click", () => { const x = ts6DayText(); if (!x) { flash("きょうのブロックはまだありません"); return; } ts6Send(x.text, "きょうのつみかさね", x.n); });
-  $("ts6SendWeek").addEventListener("click", () => { const x = ts6WeekText(); if (!x) { flash("この1週間のブロックはありません"); return; } ts6Send(x.text, "この1週間のつみかさね", x.n); });
+  // (1 文字で送る, today's blocks or the last 7 days as words: taken out with 送る・書き出す, at the user's call, 2026-12-01,
+  // tools/REMOVED.md)
 
   // 2 1日のタイムライン: the day's blocks by their time (one made with no time kept, at the end); ◀ ▶ a day; pressed, on
   // the stairs
@@ -31039,17 +31006,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // 8 つみねこおみくじ: taken out at the user's call (2026-11-18, tools/REMOVED.md); the day it was drawn (tsumiLuck) is
   // left in this browser's storage, read by nothing
 
-  // 9 ブロックを表にして書き出す: every block, oldest first: its day, time (none where none was kept), kind, words, and
-  // 削除済み for one whose record was deleted
-  function ts6CsvRows() {
-    return [["日付", "時刻", "種類", "中身", "もとの記録"], ...[...tsumiList()].sort((a, b) => a.t - b.t).map((b) => [b.day, ts6TimeOf(b), TSUMI_KINDS[b.kind].label, b.text || "", b.gone ? "削除済み" : ""])];
-  }
-  $("ts6Csv").addEventListener("click", async () => {
-    const n = tsumiList().length;
-    if (!n) { flash("書き出すブロックがありません"); return; }
-    const name = `tsumikasane-blocks-${todayKey}.csv`, how = await handOut(new Blob([csvOf(ts6CsvRows())], { type: "text/csv" }), name);
-    if (how) flash(how === "shared" ? `ブロック ${fmtN(n)} こを表にして書き出しました` : `「${name}」を書き出しました`);
-  });
+  // (9 ブロックを表にして書き出す, every block as a CSV: taken out with 送る・書き出す, at the user's call, 2026-12-01,
+  // tools/REMOVED.md)
 
   // 10 月のランキング: the five months with the most blocks (equal ones, the earlier first), this month marked; and this
   // month's place when it isn't among them. Pressed, the month's first block on the stairs
@@ -31069,13 +31027,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("span", { class: "ts6-rank" }, `${x.rank}位`), el("span", { class: "ts6-name" }, fmtMonth(x.m) + (x.m === mo ? "（今月）" : "")), el("span", { class: "ts6-val" }, `${fmtN(x.n)} こ`), icon("next", 16)))));
   }
 
-  function renderTsumiGear6() { renderTs6Day(); renderTs6Rank(); renderTs6Morn(); renderTs6Idle(); renderTs6Pair(); $("ts6CsvCount").textContent = `${fmtN(tsumiList().length)} こ`; }
+  function renderTsumiGear6() { renderTs6Day(); renderTs6Rank(); renderTs6Morn(); renderTs6Idle(); renderTs6Pair(); } // (9's count: gone with it, 2026-12-01)
   function renderTsumiFoot6() { renderTs6Last(); }
 
   // ---------- つみかさね その7 (the user's calls, 2026-11-14): 1 新記録のお祝い, 2 今週の皆勤, 3 連続のピンチ, 4 この時間に
   // よく積む記録, 5 目標のおすすめ (taken out with the goals, 2026-11-21), 6 今週のふりかえり, 7 よく積んでいることば (taken out,
   // 2026-11-27), 8 思い出クイズ, 10 きょうのつみかさねを
-  // 日記に書き足す (9 ひとことのタグ: taken out with ブロックにひとこと, the user's call, 2026-11-18). (var, not const: the gear
+  // 日記に書き足す (taken out, 2026-12-01) (9 ひとことのタグ: taken out with ブロックにひとこと, the user's call, 2026-11-18). (var, not const: the gear
   // and the card's foot, above, may be drawn before this runs) ----------
   var ts7PerDay = () => { const m = new Map(); for (const b of tsumiList()) m.set(b.day, (m.get(b.day) || 0) + 1); return m; };
   var ts7Label = (k) => TSUMI_KINDS[k]?.label || "";
@@ -31253,25 +31211,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // 9 ひとことのタグ: taken out with ブロックにひとこと (the user's call, 2026-11-18)
 
-  // 10 きょうのつみかさねを日記に書き足す: today's blocks (not 日記's own), each its kind and words, onto today's 日記, as
-  // ToDo's 終えたToDoを日記に; written again later in the day, the part written before is put right; 元に戻す
-  function ts7JnText() {
-    const bs = tsumiList().filter((b) => b.day === todayKey && b.kind !== "journal").sort((a, b) => a.t - b.t);
-    return bs.length ? { n: bs.length, text: [`きょうのつみかさね（${fmtN(bs.length)} こ）`, ...bs.map((b) => `・${ts7Label(b.kind)}${b.text ? "：" + clip(oneLine(b.text), 40) : ""}`)].join("\n") } : null;
-  }
-  var TS7_JN = /きょうのつみかさね（[\d,]+ こ）(\n・[^\n]*)*/;
-  async function ts7ToJournal() {
-    await flushJournal();
-    const x = ts7JnText();
-    if (!x) { flash("日記に書き足すブロックが、きょうはまだありません"); return; }
-    const was = journal.get(todayKey), cur = (was?.text || "").trimEnd();
-    if (cur.includes(x.text)) { flash("きょうのつみかさねは、もう日記に入っています"); return; }
-    const text = TS7_JN.test(cur) ? cur.replace(TS7_JN, x.text) : (cur ? cur + "\n\n" : "") + x.text;
-    await act(() => journal.write(todayKey, { ...was, date: todayKey, text, createdAt: was?.createdAt || Date.now(), updatedAt: Date.now() }));
-    if (viewDate === todayKey && !journalDirty) loadJournalForm();
-    flash(`きょうのブロック ${fmtN(x.n)} こを日記に書き足しました`, () => act(async () => { if (was) await journal.write(todayKey, was); else takeBack(journal, [todayKey]); if (viewDate === todayKey && !journalDirty) loadJournalForm(); }));
-  }
-  $("ts7Jn").addEventListener("click", () => ts7ToJournal());
+  // (10 きょうのつみかさねを日記に書き足す: taken out with 送る・書き出す, at the user's call, 2026-12-01, tools/REMOVED.md;
+  // what it wrote in 日記 before stays there as it is)
 
   function renderTsumiGear7() { renderTs7All(); renderTs7Rev(); renderTs7Quiz(); }
   function renderTsumiFoot7() { renderTs7Record(); renderTs7WeekLine(); renderTs7Pinch(); renderTs7Hour(); }
@@ -31507,7 +31448,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ---------- つみかさね その9 (the user's calls, 2026-11-14): 1 スタンプカード, 2 ゾロ目・連番のブロック, 3 きょうの
-  // いちばん, 4 天気とつみかさね, 5 体調・睡眠とつみかさね, 6 いちばん長い連続まで, 7 今月・ことしを文字で送る, 8 去年と
+  // いちばん, 4 天気とつみかさね, 5 体調・睡眠とつみかさね, 6 いちばん長い連続まで, 7 今月・ことしを文字で送る (taken out, 2026-12-01), 8 去年と
   // くらべる, 9 期間を再生 (10 お気に入りの一覧: taken out with お気に入り, the user's call, 2026-11-18; 4 taken out with 日記's weather (the user's call, 2026-11-19, tools/REMOVED.md)). (var, not const: the
   // gear and the card's foot, above, may be drawn before this runs) ----------
   var ts9Sorted = () => [...tsumiList()].sort((a, b) => a.t - b.t);
@@ -31622,28 +31563,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (x) { $("ts9LongBtn").textContent = `いちばん長い連続（${fmtN(x.best)} 日）を超えるまで、あと ${fmtN(x.left)} 日です（いま ${fmtN(x.cur)} 日）`; $("ts9LongBtn").onclick = (ev) => tsGearAt(ev, "ts8RunsHead"); }
   }
 
-  // 7 今月・ことしを文字で送る: the month to today (its kinds, days stacked, the day with the most), and the year to today
-  // (a line a month)
-  function ts9MonthText() {
-    const mo = todayKey.slice(0, 7), from = mo + "-01", bs = tsumiList().filter((b) => b.day >= from && b.day <= todayKey);
-    if (!bs.length) return null;
-    const per = new Map();
-    for (const b of bs) per.set(b.day, (per.get(b.day) || 0) + 1);
-    let top = null;
-    for (const [d, n] of per) if (!top || n > top[1] || (n === top[1] && d > top[0])) top = [d, n];
-    return { n: bs.length, text: [`${Number(mo.slice(5))}月のつみかさね（${fmtMD(from)}〜${fmtMD(todayKey)}）　${fmtN(bs.length)} こ`, `（${ts6KindWords(bs)}）`, "",
-      `積んだ日 ${per.size} 日・いちばん多い日 ${fmtShort(top[0])} ${fmtN(top[1])} こ`, "", `ぜんぶで ${fmtN(tsumiList().length)} こ`].join("\n") };
-  }
-  function ts9YearText() {
-    const y = todayKey.slice(0, 4), bs = tsumiList().filter((b) => b.day.slice(0, 4) === y && b.day <= todayKey);
-    if (!bs.length) return null;
-    const months = [];
-    for (let m = 1; m <= Number(todayKey.slice(5, 7)); m++) { const mo = `${y}-${String(m).padStart(2, "0")}`, n = bs.filter((b) => b.day.slice(0, 7) === mo).length; months.push(`${m}月 ${n ? `${fmtN(n)} こ` : "—"}`); }
-    return { n: bs.length, text: [`${Number(y)}年のつみかさね（きょうまで）　${fmtN(bs.length)} こ`, `（${ts6KindWords(bs)}）`, "", ...months, "",
-      `積んだ日 ${fmtN(new Set(bs.map((b) => b.day)).size)} 日`, `ぜんぶで ${fmtN(tsumiList().length)} こ`].join("\n") };
-  }
-  $("ts9SendMonth").addEventListener("click", () => { const x = ts9MonthText(); if (!x) { flash("今月のブロックはまだありません"); return; } ts6Send(x.text, "今月のつみかさね", x.n); });
-  $("ts9SendYear").addEventListener("click", () => { const x = ts9YearText(); if (!x) { flash("ことしのブロックはまだありません"); return; } ts6Send(x.text, "ことしのつみかさね", x.n); });
+  // (7 今月・ことしを文字で送る: taken out with 送る・書き出す, at the user's call, 2026-12-01, tools/REMOVED.md)
 
   // 8 去年とくらべる: this year to today against last year to the same day (2月28日 for a 29th), and month by month (the
   // month now, to the same day); once last year has blocks

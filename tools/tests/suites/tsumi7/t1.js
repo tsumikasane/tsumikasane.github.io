@@ -87,13 +87,8 @@ const sumDays = (from, to) => [...per].filter(([d]) => d >= from && d <= to).red
   ok(!(await p.$("#ts7Tags")) && !(await p.$("#ts7TagList")) && !(await txt(p, "#tsumiGroup")).includes("ひとことのタグ"), "9 no ひとことのタグ");
   // 5 目標のおすすめ: under きょう・今月・ことし's goals, taken out with them at the user's call (2026-11-21, tools/REMOVED.md)
   ok(!(await p.$("#ts7SugDay")) && !(await p.$("#ts7SugMonth")) && !(await p.$("#ts7SugYear")) && !(await txt(p, "#tsumiGroup")).includes("おすすめ："), "5 no 目標のおすすめ");
-  // 10 日記に書き足す
-  await p.click("#ts7Jn"); await wait(p, 600);
-  let jn = (await ls(p, "journal")).find((j) => (j.date || j.id) === today);
-  ok(jn && jn.text.startsWith("きょうのつみかさね（5 こ）\n") && jn.text.includes("\n・食事：4 回・1,600 kcal：朝食 パン、昼食 うどん、間食 カレー、間食 そば\n") && jn.text.includes("\n・運動：") && jn.text.split("\n").length === 6 && (await toast(p)).includes("きょうのブロック 5 こを日記に書き足しました"), "10 today's blocks onto today's 日記", jn?.text);
-  await wait(p, 3200);
-  await p.click("#ts7Jn"); await wait(p, 500);
-  ok((await toast(p)).includes("もう日記に入っています") && (await ls(p, "journal")).filter((j) => (j.date || j.id) === today).length === 1, "10 again: already there", await toast(p));
+  // 10 日記に書き足す: taken out with 送る・書き出す (the user's call, 2026-12-01, tools/REMOVED.md): no button; 日記 as it was
+  ok(!(await p.$("#ts7Jn")) && !(await txt(p, "#tsumiGroup")).includes("日記に書き足す") && !((await ls(p, "journal")).find((j) => (j.date || j.id) === today)?.text || "").includes("きょうのつみかさね（"), "10 (taken out) no 日記に書き足す");
   if (p.errs.length) errs.push(...p.errs);
   await p.close();
 

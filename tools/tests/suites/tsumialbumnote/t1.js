@@ -1,6 +1,6 @@
 // つみかさね (the user's call, 2026-12-01): under 写真のアルバム in the gear, 「写真は、ToDo・目標・からだの記録に付けたものです（この
 // 端末の中だけ）。押すと、そのブロックを見られます。」 taken out: not there, no gap left. Kept: 写真のアルバム (with no photos,
-// 「写真の付いた記録は、まだありません。」); 送る・書き出す after it. No errors
+// 「写真の付いた記録は、まだありません。」); きょう・あしたのめあて after it (送る・書き出す, there before, taken out 2026-12-01). No errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -34,7 +34,7 @@ const look = (p) => p.evaluate(() => {
   for (let i = 0; i < 10 && s.album.includes("読みこんでいます"); i++) { await p.waitForTimeout(300); s = await look(p); }
   ok(s.head === "写真のアルバム" && s.album === "写真の付いた記録は、まだありません。", "1a. 写真のアルバム still there (no photos yet: 「写真の付いた記録は、まだありません。」)", { head: s.head, album: s.album });
   ok(GONE.every((w) => !s.text.includes(w)), "1b. no 「写真は、ToDo・目標・からだの記録に付けたものです（この端末の中だけ）。押すと、そのブロックを見られます。」", GONE.filter((w) => s.text.includes(w)));
-  ok(s.next === "H3:送る・書き出す" && s.ref && s.gap === s.ref.gap, "1c. 送る・書き出す under it, as far as under another card", { next: s.next, gap: s.gap, ref: s.ref });
+  ok(s.next === "H3:きょう・あしたのめあて" && s.ref && s.gap === s.ref.gap, "1c. きょう・あしたのめあて under it (送る・書き出す, there before, taken out 2026-12-01: tsumisendnote), as far as under another card", { next: s.next, gap: s.gap, ref: s.ref });
   await p.locator("#tsumiAlbumCard").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/tsumialbumnote.png" });
   await closeSheet(p);

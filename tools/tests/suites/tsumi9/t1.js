@@ -69,13 +69,8 @@ const count = (from, to) => blocks.filter((b) => b.d >= from && b.d <= to).lengt
   // 10 お気に入りの一覧: taken out with お気に入り (the user's call, 2026-11-18, tools/REMOVED.md); the hearts stay kept
   ok(!(await p.$("#ts9Fav")) && !(await p.$("#ts9FavSend")) && !(await txt(p, "#tsumiGroup")).includes("お気に入り"), "10 no お気に入りの一覧");
   let words;
-  // 7 今月・ことしを文字で送る
-  await p.click("#ts9SendMonth"); await wait(p, 400);
-  words = await p.evaluate(() => navigator.clipboard.readText());
-  ok(words.startsWith(`11月のつみかさね（11/1〜11/14）　${count("2026-11-01", today)} こ\n（${["日記", "食事", "運動", "勉強"].map((k) => `${k} ${blocks.filter((x) => x.d >= "2026-11-01" && x.kind === k).length}`).join("・")}）\n\n積んだ日 14 日・いちばん多い日 11/11（水） 4 こ`) && words.endsWith(`ぜんぶで ${blocks.length} こ`), "7 this month as words", words);
-  await p.click("#ts9SendYear"); await wait(p, 400);
-  words = await p.evaluate(() => navigator.clipboard.readText());
-  ok(words.startsWith(`2026年のつみかさね（きょうまで）　${now} こ`) && words.includes("\n1月 —\n") && words.includes(`\n10月 ${count("2026-10-01", "2026-10-31")} こ\n`) && words.includes("積んだ日 60 日"), "7 this year as words, a line a month", words);
+  // 7 今月・ことしを文字で送る: taken out with 送る・書き出す (the user's call, 2026-12-01, tools/REMOVED.md)
+  ok(!(await p.$("#ts9SendMonth")) && !(await p.$("#ts9SendYear")) && !(await txt(p, "#tsumiGroup")).includes("文字で送る"), "7 (taken out) no 今月・ことしを文字で送る");
   // 9 期間を再生: this week, from the gear
   await p.click("#ts9PlayWeek"); await wait(p, 600);
   ok(!(await p.evaluate(() => document.getElementById("daySheet").open)) && (await toast(p)).includes(`この1週間のブロック ${count(addDays(today, -6), today)} こを再生します`), "9 the gear shut, the week played", await toast(p));

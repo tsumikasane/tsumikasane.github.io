@@ -63,19 +63,8 @@ const inMonth = (m, to = "9999") => [...perDay].filter(([d]) => d.startsWith(m) 
   // 7 いっしょに積んでいる種類
   rows = await p.evaluate(() => [...document.querySelectorAll("#ts6Pair li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()));
   ok(rows.length >= 2 && rows[0].includes("100%") && rows.some((r) => r.startsWith("運動を積んだ日は、食事も") && r.includes("20 日のうち 20 日")), "7 pairs", rows);
-  // 1 文字で送る
-  await p.click("#ts6SendDay"); await wait(p, 500);
-  let words = await p.evaluate(() => navigator.clipboard.readText());
-  ok(words.startsWith("11月14日（土）のつみかさね　3 こ\n（日記 1・食事 1・運動 1）\n\n07:30 食事 朝食・パン・300 kcal\n18:00 運動 ランニング") && words.endsWith(`ぜんぶで ${total.toLocaleString()} こ`) && (await toast(p)).includes("文字でコピーしました"), "1 today as words", words);
-  await p.click("#ts6SendWeek"); await wait(p, 500);
-  words = await p.evaluate(() => navigator.clipboard.readText());
-  const week = [...Array(7)].reduce((a, _, i) => a + (perDay.get(addDays(today, -i)) || 0), 0);
-  ok(words.startsWith(`11/8〜11/14のつみかさね　${week} こ`) && words.includes("11/14（土） 3 こ") && words.includes("11/8（日） "), "1 the week as words", words);
-  // 9 ブロックを表にして書き出す
-  ok((await txt(p, "#ts6CsvCount")) === `${total.toLocaleString()} こ`, "9 how many");
-  const [dl] = await Promise.all([p.waitForEvent("download"), p.click("#ts6Csv")]);
-  const csv = fs.readFileSync(await dl.path(), "utf8").replace(/^﻿/, "").trim().split("\r\n");
-  ok(dl.suggestedFilename() === `tsumikasane-blocks-${today}.csv` && csv[0] === "日付,時刻,種類,中身,もとの記録" && csv.length === total + 1 && csv[csv.length - 1].startsWith(`${today},21:00,日記`), "9 the table, oldest first", csv.slice(-2));
+  // 1 文字で送る and 9 ブロックを表にして書き出す: taken out with 送る・書き出す (the user's call, 2026-12-01, tools/REMOVED.md)
+  ok(!(await p.$("#ts6SendDay")) && !(await p.$("#ts6SendWeek")) && !(await p.$("#ts6Csv")) && !(await txt(p, "#tsumiGroup")).includes("送る・書き出す"), "1 9 (taken out) no 送る・書き出す");
   // 4 ことしの目標: taken out (2026-11-21); a goal kept with the account before, read by nothing
   ok(!(await p.$("#ts6YearForm")) && !(await p.$("#ts6YearGoal")) && !(await txt(p, "#tsumiGroup")).includes("ことしの目標"), "4 the gear: no ことしの目標");
   // 6 積む: the way to it (the gear still open)

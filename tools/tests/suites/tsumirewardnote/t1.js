@@ -1,5 +1,6 @@
 // つみかさね (the user's call, 2026-12-01): ごほうびの約束 taken out of the gear (its promises, ブロックの数, ごほうび, 約束する):
-// not there, no gap left (the next head as far under 送る・書き出す as a head under another card); the promises kept with the
+// not there, no gap left (the next head as far under 写真のアルバム (送る・書き出す, there before, taken out 2026-12-01) as a head
+// under another card); the promises kept with the
 // account; a promise's count reached by a new block: no 「ごほうびの時間です」, no 紙ふぶき, not marked given; the one given
 // before still in 記念のブロック. No errors
 const { chromium } = require("playwright");
@@ -15,7 +16,7 @@ const GONE = ["ごほうびの約束", "約束する", "ブロックの数", "�
 const REWARDS = { id: "tsumiRewards", items: [{ id: "r1", n: 2, text: "ケーキを食べる", createdAt: 1 }, { id: "r2", n: 1, text: "新しいイヤホン", got: YDAY, at: T(YDAY, 20), createdAt: 1 }], updatedAt: 1 };
 const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone", "sheetCancel"].map((id) => document.getElementById(id)).find((x) => x && !x.hidden); b?.click(); }); await p.waitForTimeout(700); };
 const look = (p) => p.evaluate(() => {
-  const list = document.getElementById("ts6SendDay")?.closest("ul"), box = list?.closest("dialog") || document.body;
+  const list = document.getElementById("tsumiAlbumCard"), box = list?.closest("dialog") || document.body;
   const shown = (n) => n && !n.hidden && getComputedStyle(n).display !== "none";
   const vis = (n) => { while (n && !shown(n)) n = n.nextElementSibling; return n; };
   const gap = (a, b) => (a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null);
@@ -35,13 +36,13 @@ const look = (p) => p.evaluate(() => {
   const p = await phone(b, new Date(`${DAY}T12:00:00+09:00`), { deviceScaleFactor: 1 });
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (x) => x.abort());
   await seed(p, { meals: [{ id: "m0", date: YDAY, slot: "朝食", text: "パン", createdAt: T(YDAY, 8) }], settings: [REWARDS] }, "tsumi"); await p.waitForTimeout(1500);
-  // 1. the gear: no ごほうびの約束; the next head right under 送る・書き出す; the one given before in 記念のブロック
+  // 1. the gear: no ごほうびの約束; the next head right under 写真のアルバム; the one given before in 記念のブロック
   await p.click("#tsumiSettings"); await p.waitForTimeout(900);
   const s = await look(p);
   ok(!s.els.length && !s.heads.includes("ごほうびの約束") && GONE.every((w) => !s.text.includes(w)), "1a. no ごほうびの約束 (its promises, ブロックの数, ごほうび, 約束する) in the gear", { els: s.els, found: GONE.filter((w) => s.text.includes(w)) });
-  ok(/^H3:/.test(s.next || "") && s.ref && s.gap === s.ref.gap, "1b. the next head right under 送る・書き出す, as far as under another card", { next: s.next, gap: s.gap, ref: s.ref });
+  ok(/^H3:/.test(s.next || "") && s.ref && s.gap === s.ref.gap, "1b. the next head right under 写真のアルバム, as far as under another card", { next: s.next, gap: s.gap, ref: s.ref });
   ok(s.memos.includes("ごほうび：新しいイヤホン（1 こ）"), "1c. the one given before still in 記念のブロック", s.memos.slice(0, 160));
-  await p.locator("#ts6SendDay").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
+  await p.locator("#tsumiAlbumCard").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/tsumirewardnote.png" });
   await closeSheet(p);
   // 2. a meal today: the 2nd block, ケーキを食べる's count: nothing said of it, no 紙ふぶき, not marked given

@@ -59,7 +59,7 @@ async function addMeal(p, text = "おにぎり") {
   ok(!left.length, "the gear: none of the ten", left);
   // (its contents at the top, 探す・記録・ふりかえり・記念・写真・送る・クイズ・目標・見え方・お知らせ, each a press away: taken
   // out at the user's call, 2026-11-28, tools/REMOVED.md): none; the groups themselves and their headings kept
-  const heads = await p.evaluate(() => ["tsumiFindHead", "tsumiKindsHead", "tsumiMemoHead", "tsumiAlbumHead", "ts6SendHead", "ts7QuizHead", "ts8AimHead", "tsumiLookHead", "recRemindHead"].filter((id) => !document.getElementById(id)));
+  const heads = await p.evaluate(() => ["tsumiFindHead", "tsumiKindsHead", "tsumiMemoHead", "tsumiAlbumHead", /* (ts6SendHead: 送る・書き出す, taken out 2026-12-01) */ "ts7QuizHead", "ts8AimHead", "tsumiLookHead", "recRemindHead"].filter((id) => !document.getElementById(id)));
   ok(!(await p.$("#tsumiToc")) && !(await p.$("#tsumiGroup nav")) && !heads.length, "the gear: no contents at its top (its groups kept)", heads);
   // ⑤ 記念
   const memo = await txt(p, "#tsumiMemos");

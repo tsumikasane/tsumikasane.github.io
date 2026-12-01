@@ -76,8 +76,14 @@ const DATA = { meals, study, workouts, settings, tsumiPets: { day: today, n: 0, 
   await p.click('#ts8AimSeg [data-day="today"]'); await wait(p);
   const pressed = await p.evaluate(() => [...document.querySelectorAll('#ts8AimKinds .chip-btn[aria-pressed="true"]')].map((x) => x.textContent));
   ok(pressed.join(",") === "日記,食事,運動", "2 きょう's", pressed);
-  // 2 日記 written (その7 10): the めあて all on, said once the gear is shut
-  await p.click("#ts7Jn"); await wait(p, 800);
+  // 2 日記 written (by その7 10's 日記に書き足す till it was taken out, 2026-12-01; here as from another tab): the めあて all on,
+  // said once the gear is shut
+  await p.evaluate(({ P, today }) => {
+    const k = P + "journal", list = JSON.parse(localStorage.getItem(k) || "[]");
+    list.push({ id: today, date: today, text: "きょうも積んだ", createdAt: Date.now(), updatedAt: Date.now() });
+    localStorage.setItem(k, JSON.stringify(list));
+    window.dispatchEvent(new StorageEvent("storage", { key: k }));
+  }, { P, today }); await wait(p, 800);
   await p.keyboard.press("Escape"); await wait(p, 1800);
   ok((await txt(p, "#ts8AimBtn")) === "きょうのめあてを、ぜんぶ果たしました！（食事・運動・日記）" && (await toast(p)).includes("きょうのめあてを、ぜんぶ果たしました！"), "2 all on: the line, and said", { line: await txt(p, "#ts8AimBtn"), said: await toast(p) });
   if (p.errs.length) errs.push(...p.errs);
