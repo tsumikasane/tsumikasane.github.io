@@ -59,8 +59,8 @@ const avg = (xs) => (Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10
   const g = { none: [], few: [], many: [] };
   for (let i = 60; i >= 1; i--) { const d = addDays(today, -i), n = plans.get(d) || 0; g[n === 0 ? "none" : n <= 2 ? "few" : "many"].push(perDay.get(d) || 0); }
   ok(JSON.stringify(await rows(p, "#ts10Plan")) === JSON.stringify([`予定がない日 ${g.none.length} 日 1日 ${avg(g.none)} こ`, `予定が1〜2こある日 5 日 1日 ${avg(g.few)} こ`, `予定が3こ以上ある日 3 日 1日 ${avg(g.many)} こ`]), "3 by the plans a day had", await rows(p, "#ts10Plan"));
-  // 4 まだ積んだことのない種類
-  ok(JSON.stringify(await rows(p, "#ts10New")) === JSON.stringify(["ToDo 積んでみる", "ルーティーン 積んでみる", "からだ 積んでみる", "家計簿 積んでみる", "目標 積んでみる"]), "4 the kinds never stacked", await rows(p, "#ts10New"));
+  // 4 まだ積んだことのない種類: taken out (the user's call, 2026-12-01, tools/REMOVED.md): not in the gear
+  ok(!(await p.$("#ts10New")) && !(await p.$("#ts10NewHead")) && !(await txt(p, "#tsumiGroup")).includes("まだ積んだことのない種類") && !(await txt(p, "#tsumiGroup")).includes("積んでみる"), "4 (taken out) no まだ積んだことのない種類");
   // 5 重なっているかもしれない記録
   ok(JSON.stringify(await rows(p, "#ts10Same")) === JSON.stringify(["食事 11/12（木） 朝食・パン・500 kcal・07:30 と 07:35 あとのほうを開く"]), "5 the 食事 made twice", await rows(p, "#ts10Same"));
   // 6 お休みの日のふりかえり
@@ -83,10 +83,7 @@ const avg = (xs) => (Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10
   await p.locator("#ts10Same .link-btn").click(); await wait(p, 900);
   ok(await p.evaluate(() => document.getElementById("daySheet").open), "5 pressed: the 食事 opened, to put right or delete");
   await p.keyboard.press("Escape"); await wait(p, 700);
-  // 4 積んでみる: ToDo's page
-  await p.click("#tsumiSettings"); await wait(p, 800);
-  await p.locator("#ts10New .link-btn").first().click(); await wait(p, 900);
-  ok(await p.evaluate(() => document.documentElement.dataset.tab) === "todo", "4 積んでみる: ToDo's page");
+  // (4 積んでみる, pressed to ToDo's page: taken out with まだ積んだことのない種類, 2026-12-01)
   if (p.errs.length) errs.push(...p.errs);
   await p.close();
 

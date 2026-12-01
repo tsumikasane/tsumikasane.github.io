@@ -3428,7 +3428,7 @@ ul.list li.rec8-cmp::before { display: none; }
 .ty-times .num { text-align: end; font-variant-numeric: tabular-nums; }
 .ty-memos { margin: 0 calc(-1 * var(--space-2)) -6px; }
 /* つみかさね その10 (2026-11-14). (2 時間ごとの積み方, drawn with その8's chart: taken out, 2026-12-01); 9 a year's day heading its blocks */
-#ts10New > li > .dot, #ts10Same > li > .dot, #ts10Kind > li > .dot, #ts10Ago .tsumi-hit > .dot { flex: none; width: 12px; height: 12px; border-radius: 3px; }
+#ts10Same > li > .dot, #ts10Kind > li > .dot, #ts10Ago .tsumi-hit > .dot { flex: none; width: 12px; height: 12px; border-radius: 3px; } /* (4's rows: gone with まだ積んだことのない種類, 2026-12-01) */
 #ts10Ago li.dayhead { padding-top: 12px; }
 /* つみかさね その9 (2026-11-14). 1 the card: 30 rounds, six to a row, the stamped ones in the accent with a check */
 .ts9-stamps { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; justify-items: center; }
@@ -9376,9 +9376,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- その6 6 しばらく積んでいない種類 (the user's call, 2026-11-14) -->
         <h3 class="group-head" id="ts6IdleHead" hidden>しばらく積んでいない種類</h3>
         <ul class="list card" id="ts6Idle" hidden></ul>
-        <!-- その10 4 まだ積んだことのない種類, 5 重なっているかもしれない記録 (the user's calls, 2026-11-14) -->
-        <h3 class="group-head" id="ts10NewHead" hidden>まだ積んだことのない種類</h3>
-        <ul class="list card" id="ts10New" hidden></ul>
+        <!-- その10 5 重なっているかもしれない記録 (the user's calls, 2026-11-14; 4 まだ積んだことのない種類, the kinds with no block yet,
+             each with 積んでみる: taken out at the user's call, 2026-12-01, tools/REMOVED.md) -->
         <h3 class="group-head" id="ts10SameHead" hidden>重なっているかもしれない記録</h3>
         <ul class="list card" id="ts10Same" hidden></ul>
         <p class="group-foot" id="ts10SameFoot" hidden>同じ日に同じ中身で、10分以内に2回記録したものです。まちがえて2回記録していたら、開いて消せます。</p>
@@ -24809,7 +24808,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月2日 2:14"; // c59a7c68 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月2日 2:21"; // 89573f0d (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -31602,7 +31601,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ---------- つみかさね その10 (the user's calls, 2026-11-14): 1 きょうのペース, 2 時間ごとの積み方 (taken out, 2026-12-01), 3 予定とつみかさね,
-  // 4 まだ積んだことのない種類, 5 重なっているかもしれない記録, 6 お休みの日のふりかえり, 7 種類ごとに先月とくらべる,
+  // 4 まだ積んだことのない種類 (taken out, 2026-12-01), 5 重なっているかもしれない記録, 6 お休みの日のふりかえり, 7 種類ごとに先月とくらべる,
   // 8 週のランキング, 9 1年前のきょうのブロック (10 きょうの目標の達成記録: taken out with it, 2026-11-21). (var, not const: the gear and the card's
   // foot, above, may be drawn before this runs) ----------
   var ts10Diff = (a, b, word) => (a > b ? `${word}より +${fmtN(a - b)}` : a < b ? `${word}より −${fmtN(b - a)}` : `${word}と同じ`);
@@ -31651,16 +31650,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (xs.length) setChildren($("ts10Plan"), xs.map((x) => ts9Row(x.label, `1日 ${x.avg} こ`, `${fmtN(x.days)} 日`)));
   }
 
-  // 4 まだ積んだことのない種類: the kinds with no block yet, each with the way to stack it (once there are blocks)
-  function renderTs10New() {
-    const all = tsumiList(), have = new Set(all.map((b) => b.kind)), xs = all.length ? Object.keys(TSUMI_KINDS).filter((k) => !have.has(k)) : [];
-    $("ts10NewHead").hidden = $("ts10New").hidden = !xs.length;
-    setChildren($("ts10New"), xs.map((k) => {
-      const add = TS_ADD.find(([x]) => x === k);
-      return el("li", { class: "ts6-row" }, el("span", { class: "dot blk", style: `--k: ${tsumiInk(k)}` }), el("span", { class: "ts6-name" }, ts7Label(k)),
-        add ? el("button", { type: "button", class: "link-btn", "aria-label": `${ts7Label(k)}：${add[1]}`, onclick: () => { closeSheet(true); setTimeout(() => add[2](false), 60); } }, "積んでみる") : null);
-    }));
-  }
+  // (4 まだ積んだことのない種類, once there are blocks the kinds with none yet, each with 積んでみる to stack it: taken out at
+  // the user's call, 2026-12-01, tools/REMOVED.md; it kept nothing of its own)
 
   // 5 重なっているかもしれない記録: 食事・運動・勉強・家計簿 the same on the same day, made 10 minutes apart or less (twice
   // by mistake?): each pair once, the later one a press away to put right or delete
@@ -31752,7 +31743,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren($("ts10Ago"), xs.flatMap((x) => [el("li", { class: "dayhead" }, `${x.y}年前・${fmtDayLong(x.d)}（${fmtN(x.bs.length)} こ）`), ...x.bs.map((b) => ts9BlockRow(b, b.text, ts6TimeOf(b) || ""))]));
   }
 
-  function renderTsumiGear10() { renderTs10Plans(); renderTs10New(); renderTs10Same(); renderTs10Rest(); renderTs10Kinds(); renderTs10Weeks(); renderTs10Ago(); } // (renderTs10Hours: taken out, 2026-12-01)
+  function renderTsumiGear10() { renderTs10Plans(); renderTs10Same(); renderTs10Rest(); renderTs10Kinds(); renderTs10Weeks(); renderTs10Ago(); } // (renderTs10Hours, renderTs10New: taken out, 2026-12-01)
   function renderTsumiFoot10() { renderTs10Pace(); }
 
   // ---------- ToDo その2 ①〜⑩ (the user's calls, 2026-11-11): the morning's ToDos as one notification (①), 紙ふぶき once
