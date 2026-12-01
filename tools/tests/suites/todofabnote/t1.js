@@ -1,6 +1,6 @@
 // ToDo (the user's call, 2026-11-30): under 片手で追加 in the gear, 「スマホで、ToDoのページの右下にも＋を出します。この端末だけの
 // 設定です。」 taken out: not there. Kept: 下に＋を出す (this device's, on at first) and what it does, the ＋ at the page's foot on
-// a phone; できることの一覧's 片手で追加; 一覧の文字の大きさ's own 「…この端末だけの設定です。」. No errors
+// a phone; できることの一覧's 片手で追加; 一覧の文字の大きさ (its own 「…この端末だけの設定です。」 taken out too, 2026-12-01). No errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -28,7 +28,7 @@ const look = (p) => p.evaluate(() => {
   const s = await look(p);
   ok(s.on && s.checked && s.label === "下に＋を出す" && s.head === "片手で追加", "1a. 片手で追加 and 下に＋を出す (on) still there", { ...s, text: undefined });
   ok(!s.foot && GONE.every((w) => !s.sec.includes(w)) && !s.text.includes(GONE[0]), "1b. no 「スマホで、ToDoのページの右下にも＋を出します。この端末だけの設定です。」", { foot: s.foot, sec: s.sec, found: GONE.filter((w) => s.text.includes(w)) });
-  ok(s.text.includes("ToDoの一覧の文字と行の大きさです。この端末だけの設定です。"), "1d. 一覧の文字の大きさ's words (another's) kept");
+  ok(s.text.includes("一覧の文字の大きさ") && !s.text.includes("ToDoの一覧の文字と行の大きさです。"), "1d. 一覧の文字の大きさ still there (its own words taken out too, the user's call of 2026-12-01)");
   ok(s.next === null || s.gap >= 0, "1c. nothing over or into the switch's card under it", { next: s.next, gap: s.gap });
   await p.locator("#td23FabOn").scrollIntoViewIfNeeded(); await p.evaluate(() => scrollBy(0, 0)); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/todofabnote.png" });

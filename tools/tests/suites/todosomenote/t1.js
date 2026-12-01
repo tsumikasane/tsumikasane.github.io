@@ -1,7 +1,8 @@
 // ToDo (the user's call, 2026-12-01): under 長く手つかずのToDo in the gear, 「期限のないToDoが、追加してからその日数たっても残って
 // いたら、自動で「いつかやる」に移します（元に戻せます）。」 taken out: not there, its foot hidden (no gap left: 週のふりかえり as
 // far under it as 前の晩のまとめ is under 左スワイプのボタン). Kept: いつかやるへ (移さない at first), put in and kept, and what it
-// does (a ToDo with no 期限 left that long moved to いつかやる, said); 一覧の文字の大きさ's words; 週のふりかえり after it. No errors
+// does (a ToDo with no 期限 left that long moved to いつかやる, said); 一覧の文字の大きさ (its words taken out too, 2026-12-01);
+// 週のふりかえり after it. No errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -35,7 +36,7 @@ const look = (p) => p.evaluate(() => {
   ok(s.sel && s.value === "0" && s.opt === "移さない" && s.label === "いつかやるへ" && s.head === "長く手つかずのToDo", "1a. 長く手つかずのToDo and いつかやるへ (移さない at first) still there", { ...s, text: undefined });
   ok(GONE.every((w) => !s.text.includes(w)) && s.foot && s.foot.hidden && !s.foot.shown && s.foot.text === "", "1b. no 「期限のないToDoが、…自動で「いつかやる」に移します（元に戻せます）。」, its foot hidden", { foot: s.foot, found: GONE.filter((w) => s.text.includes(w)) });
   ok(s.next === "H3:週のふりかえり" && s.swNext === "H3:前の晩のまとめ" && s.gapSome >= 0 && s.gapSome === s.gapSwipe, "1c. 週のふりかえり after it, as far under it as 前の晩のまとめ under 左スワイプのボタン", { next: s.next, gapSome: s.gapSome, swNext: s.swNext, gapSwipe: s.gapSwipe });
-  ok(s.text.includes("ToDoの一覧の文字と行の大きさです。この端末だけの設定です。"), "1d. 一覧の文字の大きさ's words (another's) kept");
+  ok(s.text.includes("一覧の文字の大きさ") && !s.text.includes("ToDoの一覧の文字と行の大きさです。"), "1d. 一覧の文字の大きさ still there (its own words taken out too, the user's call of 2026-12-01)");
   await p.locator("#td13SomeDays").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/todosomenote.png" });
   // 2. 30日たったら: kept, still no words
