@@ -81,13 +81,13 @@ async function open(b, when, o = {}) {
   ok(!(await todo(p, third)).done, "⑨ 元に戻す", await todo(p, third));
   await p.click("#sheetDone").catch(() => p.click("#sheetCancel")); await p.waitForTimeout(600);
 
-  // ---- ⑩ 期限切れをきょうに持ち越す
+  // ---- ⑩ 期限切れをきょうに持ち越す: taken out at the user's call (2026-12-01, tools/REMOVED.md): its record on, still none
+  // carried (the record kept as it was)
   const late = await W(p, "late");
   ok(late.length === 2, "⑩ 期限切れ before", late);
-  await W(p, "setting", "td12", { rules: [], carry: true, updatedAt: Date.now() }); await p.waitForTimeout(1800);
-  ok((await W(p, "late")).length === 0 && (await todo(p, late[0])).due === "2026-11-11" && (await status(p)).includes("きょうに持ち越しました"), "⑩ carried to today", [await W(p, "late"), await status(p)]);
-  await undo(p); await p.waitForTimeout(1800);
-  ok((await W(p, "late")).length === 2, "⑩ 元に戻す: back, and not carried again today", await W(p, "late"));
+  await W(p, "setting", "td12", { rules: [], carry: true, updatedAt: Date.now() }); await W(p, "render"); await p.waitForTimeout(1800);
+  ok((await W(p, "late")).length === 2 && (await todo(p, late[0])).due !== "2026-11-11" && !(await status(p)).includes("きょうに持ち越しました") && (await W(p, "set")).carry === true,
+    "⑩ (taken out) its record on: none carried, the record kept", [await W(p, "late"), await status(p)]);
   // a pinned one stays where it is
   await W(p, "update", late[0], { pin: true }); await p.waitForTimeout(200);
   ok((await W(p, "section", late[0])) === "固定", "⑩ pinned: under 固定");

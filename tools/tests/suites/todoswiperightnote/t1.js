@@ -1,7 +1,8 @@
 // ToDo (the user's call, 2026-12-01): under スワイプ in the gear, 「ToDoの行を右にスワイプして離すと、完了にします（元に戻せます）。」
-// taken out: not there, its foot hidden (no gap left: 期限切れ as far under it as 一覧の文字の大きさ is under 期限切れ). Kept: 右に
+// taken out: not there, its foot hidden (no gap left: the next head as far under it as スワイプ is under 期限のボタン). Kept: 右に
 // スワイプで完了 (on at first) and what it does (a row swiped right and let go, done, said); off, put in and kept, a row swiped
-// right not done; 期限のボタン before it, 期限切れ after it. No errors
+// right not done; 期限のボタン before it, 一覧の文字の大きさ after it (期限切れ, there before, taken out at the user's call,
+// 2026-12-01: todocarrynote). No errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -27,12 +28,12 @@ const look = (p) => p.evaluate(() => {
   const on = document.getElementById("td11SwipeOn"), card = on?.closest("ul"), head = card?.previousElementSibling, f = card?.nextElementSibling;
   const box = on?.closest("dialog") || document.body;
   const vis = (n) => { while (n && (n.hidden || getComputedStyle(n).display === "none")) n = n.nextElementSibling; return n; };
-  const next = vis(card?.nextElementSibling), late = document.getElementById("td12CarryOn")?.closest("ul"), lateNext = vis(late?.nextElementSibling);
+  const next = vis(card?.nextElementSibling), quick = document.getElementById("td11QuickList"), quickNext = vis(quick?.nextElementSibling);
   const gap = (a, b) => (a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null);
   let prev = head?.previousElementSibling; while (prev && !prev.matches("h3.group-head")) prev = prev.previousElementSibling;
   return { on: !!on, checked: !!on?.checked, name: card?.innerText.trim() || "", head: head?.textContent || "", prevHead: prev?.textContent || "", text: box.innerText,
     foot: f && f.tagName === "P" ? { hidden: f.hidden, shown: getComputedStyle(f).display !== "none", text: f.textContent } : null,
-    next: next ? `${next.tagName}:${next.textContent}` : null, gapSwipe: gap(card, next), lateNext: lateNext ? `${lateNext.tagName}:${lateNext.textContent}` : null, gapLate: gap(late, lateNext) };
+    next: next ? `${next.tagName}:${next.textContent}` : null, gapSwipe: gap(card, next), quickNext: quickNext ? `${quickNext.tagName}:${quickNext.textContent}` : null, gapQuick: gap(quick, quickNext) };
 });
 (async () => {
   const b = await chromium.launch();
@@ -44,7 +45,7 @@ const look = (p) => p.evaluate(() => {
   let s = await look(p);
   ok(s.on && s.checked && s.name === "右にスワイプで完了" && s.head === "スワイプ" && s.prevHead === "期限のボタン", "1a. スワイプ and 右にスワイプで完了 (on at first) still there, 期限のボタン before it", { ...s, text: undefined });
   ok(GONE.every((w) => !s.text.includes(w)) && s.foot && s.foot.hidden && !s.foot.shown && s.foot.text === "", "1b. no 「ToDoの行を右にスワイプして離すと、完了にします（元に戻せます）。」, its foot hidden", { foot: s.foot, found: GONE.filter((w) => s.text.includes(w)) });
-  ok(s.next === "H3:期限切れ" && s.lateNext === "H3:一覧の文字の大きさ" && s.gapSwipe >= 0 && s.gapSwipe === s.gapLate, "1c. 期限切れ after it, as far under it as 一覧の文字の大きさ under 期限切れ", { next: s.next, gapSwipe: s.gapSwipe, lateNext: s.lateNext, gapLate: s.gapLate });
+  ok(s.next === "H3:一覧の文字の大きさ" && s.quickNext === "H3:スワイプ" && s.gapSwipe >= 0 && s.gapSwipe === s.gapQuick, "1c. 一覧の文字の大きさ after it (期限切れ taken out), as far under it as スワイプ under 期限のボタン", { next: s.next, gapSwipe: s.gapSwipe, quickNext: s.quickNext, gapQuick: s.gapQuick });
   await p.locator("#td11SwipeOn").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/todoswiperightnote.png" });
   await closeSheet(p);

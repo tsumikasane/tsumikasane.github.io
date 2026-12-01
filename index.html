@@ -24846,7 +24846,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月2日 0:56"; // 919db415 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月2日 1:06"; // fea4778f (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -48270,7 +48270,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("ul", { class: "list card td11-switches" }, td11Switch("td11SwipeOn", "右にスワイプで完了", !s.swipeOff, (on) => td11Put({ swipeOff: !on }))),
       el("p", { class: "group-foot", hidden: true }));
     // (スワイプ's foot, 「ToDoの行を右にスワイプして離すと、完了にします（元に戻せます）。」: taken out at the user's call, 2026-12-01,
-    // tools/REMOVED.md; the foot kept, empty and hidden, as 期限切れ comes after it)
+    // tools/REMOVED.md; the foot kept, empty and hidden, as 一覧の文字の大きさ comes after it (期限切れ, before it, taken out 2026-12-01))
     $("todoSwipeHint")?.append(el("span", { class: "phrase td11-hint" }, "右にスワイプすると、完了にできます。"));
     renderTd11Settings();
   }
@@ -48291,17 +48291,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- ToDo その12 ①〜⑩ (the user's calls, 2026-11-14): one pinned at the top of the list (①), a new ToDo put in a
   // list or a label by its words (②), today's ToDos read out (③), one done after so many times (④), the best days (⑤),
   // the ToDos opened lately (⑥), the list printed (⑦), ToDos joined to each other (⑧), 期限切れ gone through one by one
-  // (⑨), and 期限切れ carried to today by itself (⑩). Function declarations and var, as the page may draw before this
-  // runs ----------
+  // (⑨), and 期限切れ carried to today by itself (⑩; taken out at the user's call, 2026-12-01, tools/REMOVED.md). Function
+  // declarations and var, as the page may draw before this runs ----------
   var todoTwelve = false;
-  var td12LateIds = [], td12LateAt = 0, td12LateDid = 0, td12CarryT = null;
-  // kept with the account (td12): ② the rules (kept since ② went, 2026-11-27, read by nothing), ⑩ the carry on or off
-  function td12Set() {
-    const v = settings.get("td12") || {};
-    const rules = (Array.isArray(v.rules) ? v.rules : []).filter((r) => r && typeof r.w === "string").map((r) => ({ w: r.w, list: typeof r.list === "string" ? r.list : "", label: typeof r.label === "string" ? r.label : "", flag: !!r.flag }));
-    return { rules, carry: !!v.carry };
-  }
-  function td12Put(patch) { act(() => settings.set("td12", { ...td12Set(), ...patch, updatedAt: Date.now() })); }
+  var td12LateIds = [], td12LateAt = 0, td12LateDid = 0; // (⑩'s timer: gone with it, 2026-12-01)
+  // (td12Set and td12Put, the account's td12: ② the rules, kept since ② went (2026-11-27), and ⑩ the carry on or off:
+  // read and written by nothing since ⑩ went, at the user's call, 2026-12-01, tools/REMOVED.md; the record is left with the
+  // account)
 
   // ① いちばん上に固定 (pin): from a row's menu; one pinned is under 固定 at the top of the list (before きょうやる), with
   // its pin, whatever its 期限, until it is taken off (one waiting, put off or put away stays where it is). Done today, it
@@ -48532,24 +48528,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("div", { class: "td12-late-skip" }, el("button", { type: "button", class: "link-btn", onclick: () => { td12LateAt++; renderTdPanel(); } }, "あとで決める（次へ）"))));
   }
 
-  // ⑩ 期限切れをきょうに持ち越す (編集; off at first): as ToDo's page is open, those under 期限切れ are moved to きょう by
-  // themselves, as きょうに移す does, said with 元に戻す; those taken back stay where they were for the day (this device)
-  const TD12_KEPT = LS_PREFIX + "td12Kept";
-  function td12CarryCheck() {
-    if (!todoTwelve || !td12Set().carry || tab !== "todo" || document.visibilityState !== "visible" || sheetEl.open || todoMenu.open) return;
-    const kept = lsJson(TD12_KEPT), skip = new Set(kept && kept.day === todayKey && Array.isArray(kept.ids) ? kept.ids : []);
-    const go = td12LateNow().filter((t) => !skip.has(t.id));
-    if (!go.length) return;
-    const undo = tdUndoOf(go), ids = go.map((t) => t.id);
-    act(() => todos.updateMany(go.map((x) => [x.id, tdDuePatch(x, todayKey)])));
-    flash(`期限切れのToDoを ${go.length} 件、きょうに持ち越しました`, () => { lsJsonPut(TD12_KEPT, { day: todayKey, ids: [...skip, ...ids] }); undo(); });
-  }
-  const td12RenderBase = renderTodos;
-  renderTodos = function () {
-    td12RenderBase();
-    if (todoTwelve && td12Set().carry) { clearTimeout(td12CarryT); td12CarryT = setTimeout(td12CarryCheck, 900); }
-  };
-  document.addEventListener("visibilitychange", () => { if (todoTwelve && document.visibilityState === "visible") { clearTimeout(td12CarryT); td12CarryT = setTimeout(td12CarryCheck, 900); } });
+  // (⑩ 期限切れをきょうに持ち越す, those under 期限切れ moved to きょう by themselves as ToDo's page was open, said with 元に
+  // 戻す, and its switch in 編集 (期限切れ): taken out at the user's call, 2026-12-01, tools/REMOVED.md. The switch's record
+  // (td12's carry) is left with the account, and the ones taken back for the day (this device's td12Kept) in this browser,
+  // read by nothing)
 
   // その他's items, the panels and their titles
   function td12MoreItems(item) {
@@ -48572,7 +48554,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const g = td12GuideBase();
     if (!todoTwelve) return g;
     const add = (head, rows) => { const x = g.find(([h]) => h === head); if (x) x[1].push(...rows); else g.push([head, rows]); };
-    add("整理する", [["いちばん上に固定", "長押し。一覧のいちばん上の「固定」に出ます"], ["期限切れを片づける", "「その他」。1件ずつ、きょう・あした・期限なしなどに。「編集」で、毎朝きょうに持ち越すことも"], ["関連するToDo", "ToDoの画面、または長押し"]]);
+    add("整理する", [["いちばん上に固定", "長押し。一覧のいちばん上の「固定」に出ます"], ["期限切れを片づける", "「その他」。1件ずつ、きょう・あした・期限なしなどに"] /* (「「編集」で、毎朝きょうに持ち越すことも」: gone with ⑩, 2026-12-01) */, ["関連するToDo", "ToDoの画面、または長押し"]]);
     add("取り組む", [["数えるToDo", "ToDoの画面の「数える」。一覧の＋1で進めて、その回数で完了します"]]);
     add("ふりかえる", [["ToDoの記録", "「その他」。自己ベストの日や週、続けて終えた日"], ["最近開いたToDo", "「その他」"]]);
     add("ほかとつなぐ", [["印刷", "「その他」。一覧を紙やPDFにできます"]]);
@@ -48599,28 +48581,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     REC_EDIT.todo.read = (t) => { const p = read(t); return todoTwelve && p && typeof p === "object" ? { ...p, ...td12EditRead(t) } : p; };
   }
 
-  // ToDo's 編集: ② the rules, ⑩ the carry
-  function td12InitSettings() {
-    const foot = $("td11SwipeOn")?.closest("ul")?.nextElementSibling;
-    if (!foot) return;
-    // (② 自動で振り分け, its rules and ルールを追加 and the words under them, before 期限切れ: taken out at the user's call,
-    // 2026-11-27, tools/REMOVED.md)
-    foot.after(
-      el("h3", { class: "group-head" }, "期限切れ"),
-      el("ul", { class: "list card td11-switches" }, td11Switch("td12CarryOn", "期限切れをきょうに持ち越す", td12Set().carry, (on) => td12Put({ carry: on }))),
-      el("p", { class: "group-foot", hidden: true }));
-    // (期限切れ's foot, 「ToDoのページを開いたとき、期限切れのToDoを自動できょうに移します（元に戻せます）。」: taken out at the user's
-    // call, 2026-12-01, tools/REMOVED.md; the foot kept, empty and hidden, as 一覧の文字の大きさ comes after it)
-    renderTd12Settings();
-  }
-  function renderTd12Settings() {
-    if ($("td12CarryOn") && document.activeElement !== $("td12CarryOn")) $("td12CarryOn").checked = td12Set().carry;
-  }
-  const td12SettingsBase = renderTd11Settings;
-  renderTd11Settings = function () { td12SettingsBase(); if (todoTwelve) renderTd12Settings(); };
+  // (ToDo's 編集's 期限切れ, ⑩'s switch: taken out with it, 2026-12-01; 一覧の文字の大きさ, after it, now after スワイプ)
 
-  td12InitForms();
-  td12InitSettings();
+  td12InitForms(); // (td12InitSettings: taken out with ⑩, 2026-12-01)
   TODO_SECTIONS.unshift("固定"); // (① first of all)
   todoTwelve = true;
 
@@ -48895,7 +48858,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ToDo's 編集: ④ the size, ⑨ the days
   function td13InitSettings() {
-    const foot = $("td12CarryOn")?.closest("ul")?.nextElementSibling;
+    const foot = $("td11SwipeOn")?.closest("ul")?.nextElementSibling; // (スワイプ's foot: 期限切れ, between them, taken out 2026-12-01)
     if (!foot) return;
     foot.after(el("h3", { class: "group-head" }, "一覧の文字の大きさ"),
       el("div", { class: "seg td13-size", id: "td13SizeSeg", role: "group", "aria-label": "一覧の文字の大きさ" }, TD13_SIZES.map(([k, name]) => el("button", { type: "button", "data-k": k, onclick: () => td13SizePut(k) }, name))),

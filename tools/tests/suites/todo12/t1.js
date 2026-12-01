@@ -71,11 +71,10 @@ async function open(b, when, o = {}) {
   // 編集: no rules, nor their words
   await p.click("#todoSettings"); await p.waitForTimeout(800);
   const ed = await p.evaluate(() => document.querySelector("dialog[open]")?.innerText || "");
-  ok(!(await p.$("#td12Rules")) && !(await p.$("#td12RuleAdd")) && !(await p.$(".td12-rule-w")) && !/自動で振り分け|ルールを追加|新しいToDoの名前にことばが入っていると/.test(ed) && ed.includes("期限切れをきょうに持ち越す"), "② 編集: no rules, ルールを追加 nor their words (期限切れ there)");
+  ok(!(await p.$("#td12Rules")) && !(await p.$("#td12RuleAdd")) && !(await p.$(".td12-rule-w")) && !/自動で振り分け|ルールを追加|新しいToDoの名前にことばが入っていると/.test(ed), "② 編集: no rules, ルールを追加 nor their words");
   ok((await W(p, "set")).rules.map((r) => r.w).join(",") === "買う", "② the rules kept in the setting", (await W(p, "set")).rules);
-  await p.locator("#td12CarryOn").click({ force: true }); await p.waitForTimeout(200);
-  ok((await W(p, "set")).carry === true, "⑩ the switch in 編集");
-  await p.locator("#td12CarryOn").click({ force: true }); await p.waitForTimeout(200);
+  // ⑩ 期限切れをきょうに持ち越す: taken out at the user's call (2026-12-01, tools/REMOVED.md): no 期限切れ in 編集, its switch gone
+  ok(!(await p.$("#td12CarryOn")) && !/期限切れをきょうに持ち越す/.test(ed), "⑩ (taken out) no 期限切れをきょうに持ち越す in 編集");
   await p.click("#sheetDone"); await p.waitForTimeout(700);
 
   // ---- ③ the day's ToDos read out: taken out at the user's call (2026-11-24, tools/REMOVED.md): not in その他
