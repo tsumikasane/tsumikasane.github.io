@@ -53,16 +53,11 @@ const count = (from, to) => blocks.filter((b) => b.d >= from && b.d <= to).lengt
   // 2 ゾロ目・連番: 162 blocks (today's 4 食事 one); the 123rd and the 111th
   const b123 = blocks[122], b111 = blocks[110], sp = await rows(p, "#ts9Special");
   ok(blocks.length === 162 && sp[0] === "次は 222 こ目（ゾロ目） あと 60 こ" && sp[1].startsWith(`${b123.kind} 123 こ目（連番）・${long(b123.d)}`) && sp[2].startsWith(`${b111.kind} 111 こ目（ゾロ目）・${long(b111.d)}`) && sp.length === 3, "2 the next, and the ones passed, the latest first", { sp, b123, b111 });
-  // 3 きょうのいちばん: today's 2 to pick from (its 食事 one block); the days before (picked as 食事's own meal before 2026-11-25)
-  ok((await p.locator("#ts9BestToday .ts9-pick").count()) === 2 && (await p.locator('#ts9BestToday .ts9-pick[aria-pressed="true"]').count()) === 0, "3 today's blocks, none picked");
-  const past = await rows(p, "#ts9BestPast");
-  ok(past.length === 2 && past[0].startsWith("食事 11月12日（木） 朝食・パン") && past[1].startsWith("食事 11月10日（火） 朝食・パン"), "3 the days before, the latest first", past);
-  await p.locator("#ts9BestToday .ts9-pick", { hasText: "カレー" }).click(); await wait(p, 300);
-  let best = (await ls(p, "settings")).find((x) => x.id === "tsumiDayBest");
-  ok(best.days[today] === "meal:" + today && (await p.locator('#ts9BestToday .ts9-pick[aria-pressed="true"]').innerText()).includes("カレー"), "3 picked, kept with the account", best.days);
-  await p.locator("#ts9BestToday .ts9-pick", { hasText: "カレー" }).click(); await wait(p, 300);
-  best = (await ls(p, "settings")).find((x) => x.id === "tsumiDayBest");
-  ok(!(today in best.days), "3 pressed again: put back", best.days);
+  // 3 きょうのいちばん: taken out (the user's call, 2026-12-01, tools/REMOVED.md): no picker, no days before; the days picked
+  // kept with the account
+  ok(!(await p.$("#ts9BestToday")) && !(await p.$("#ts9BestPast")) && !(await p.$("#ts9BestHead")) && !(await txt(p, "#tsumiGroup")).includes("きょうのいちばん"), "3 (taken out) no きょうのいちばん");
+  const best = (await ls(p, "settings")).find((x) => x.id === "tsumiDayBest");
+  ok(JSON.stringify(best?.days) === JSON.stringify({ "2026-11-12": "meal:m2", "2026-11-10": "meal:m4" }), "3 (taken out) the days picked kept", best?.days);
   // 4 天気とつみかさね: taken out (the user's call, 2026-11-19, tools/REMOVED.md), as 日記's weather is
   ok(!(await p.$("#ts9Wx")) && !(await p.$("#ts9WxHead")), "4 (taken out) no 天気とつみかさね");
   // 5 体調・睡眠とつみかさね

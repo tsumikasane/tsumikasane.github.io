@@ -3446,11 +3446,8 @@ ul.list li.rec8-cmp::before { display: none; }
 .ts9-stamp { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1.5px dashed var(--separator); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ts9-stamp.on { border: 0; background: var(--accent); color: var(--accent-ink, #fff); }
 .ts9-card .sub { font-size: var(--t-foot); color: var(--muted); }
-/* 3 today's blocks to pick from: a star in front */
-.ts9-pick .ts9-star { flex: none; width: 1.2em; font-size: 18px; color: var(--muted); text-align: center; }
-.ts9-pick[aria-pressed="true"] .ts9-star { color: var(--accent); }
-.ts9-pick > .dot { flex: none; width: 12px; height: 12px; border-radius: 3px; }
-#ts9BestPast .tsumi-hit > .dot, #ts9Special .tsumi-hit > .dot { flex: none; width: 12px; height: 12px; border-radius: 3px; }
+/* (3 きょうのいちばん's, its picker's star and the days before: taken out with it, 2026-12-01) */
+#ts9Special .tsumi-hit > .dot { flex: none; width: 12px; height: 12px; border-radius: 3px; }
 /* 9 the span played again, under 期間をえらんで数える */
 .ts9-play { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 4px; padding: 0 var(--space-2); }
 .ts9-play .chip-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; background: var(--fill); box-shadow: none; }
@@ -9348,13 +9345,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <button type="button" class="icon-btn" id="ts6DayNext" aria-label="次の日"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-next"/></svg></button>
         </div>
         <ul class="list card tsumi-found ts6-line" id="ts6DayList"></ul>
-        <!-- その9 3 きょうのいちばん (the user's call, 2026-11-14): one of today's blocks, picked -->
-        <h3 class="group-head" id="ts9BestHead">きょうのいちばん</h3>
-        <ul class="list card tsumi-found" id="ts9BestToday"></ul>
-        <!-- (its words under it, 「きょう積んだブロックから、いちばんのものを1つ選べます。もう一度押すと、選ぶのをやめます。」: taken out at
-             the user's call, 2026-12-01, tools/REMOVED.md; picking one, and pressing it again to stop, stay) -->
-        <h3 class="group-head" id="ts9BestPastHead" hidden>これまでの、きょうのいちばん</h3>
-        <ul class="list card tsumi-found" id="ts9BestPast" hidden></ul>
+        <!-- (その9 3 きょうのいちばん, today's blocks to pick the day's best from (「きょうのブロックを積むと、ここから選べます。」 with
+             none) and これまでの、きょうのいちばん: taken out at the user's call, 2026-12-01, tools/REMOVED.md; the days picked are
+             left with the account) -->
         <!-- その7 2 今週の皆勤, 6 今週のふりかえり, 8 思い出クイズ (the user's calls, 2026-11-14) -->
         <h3 class="group-head" id="ts7AllHead" hidden>今週の皆勤</h3>
         <div class="card ts-mgoal ts7-all" id="ts7All" hidden></div>
@@ -24853,7 +24846,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月2日 0:38"; // d1808802 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月2日 0:45"; // 7c7a25a6 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -31645,31 +31638,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (say) { $("ts9SpecialBtn").textContent = say; $("ts9SpecialBtn").onclick = (ev) => tsGearAt(ev, "ts9SpecialHead"); }
   }
 
-  // 3 きょうのいちばん: one of today's blocks picked as the day's best (kept with the account), pressed again to put back;
-  // the days before, the latest first, each a press away on the stairs
-  var TS9_BEST_ID = "tsumiDayBest";
-  var ts9BestAll = false;
-  // (a meal picked before 食事 was one block a day, 2026-11-25, is kept as "meal:<its id>": that day's 食事 block now)
-  const ts9Key = (k) => { const m = typeof k === "string" && k.startsWith("meal:") ? meals.get(k.slice(5)) : null; return m?.date ? "meal:" + m.date : k; };
-  function ts9Bests() { const v = settings.get(TS9_BEST_ID)?.days; return v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([d, k]) => [d, ts9Key(k)])) : {}; }
-  function ts9SetBest(d, key) {
-    const days = { ...ts9Bests() };
-    if (key) days[d] = key; else delete days[d];
-    act(() => settings.set(TS9_BEST_ID, { days, updatedAt: Date.now() }));
-  }
-  function renderTs9Best() {
-    const today = tsumiList().filter((b) => b.day === todayKey).sort((a, b) => a.t - b.t), pick = ts9Bests()[todayKey];
-    setChildren($("ts9BestToday"), today.length ? today.map((b) => el("li", { class: "btn-row" }, el("button", { type: "button", class: "row-btn tsumi-hit ts9-pick", "aria-pressed": String(b.key === pick),
-      "aria-label": `${ts6TimeOf(b) || ""} ${ts7Label(b.kind)}${b.text ? "、" + b.text : ""}${b.key === pick ? "（きょうのいちばん）" : "をきょうのいちばんにする"}`,
-      onclick: () => { ts9SetBest(todayKey, b.key === pick ? null : b.key); renderTs9Best(); } },
-      el("span", { class: "ts9-star", "aria-hidden": "true" }, b.key === pick ? "★" : "☆"), el("span", { class: "dot blk", style: `--k: ${tsumiInk(b.kind)}` }),
-      el("span", { class: "hit-body" }, el("span", { class: "hit-head" }, el("strong", {}, ts7Label(b.kind)), ts6TimeOf(b) ? " " + ts6TimeOf(b) : ""), b.text ? el("span", { class: "hit-text" }, b.text) : null))))
-      : el("li", { class: "empty" }, "きょうのブロックを積むと、ここから選べます。"));
-    const byKey = new Map(tsumiList().map((b) => [b.key, b])), past = Object.entries(ts9Bests()).filter(([d, k]) => d < todayKey && byKey.has(k)).sort((a, b) => b[0].localeCompare(a[0]));
-    $("ts9BestPastHead").hidden = $("ts9BestPast").hidden = !past.length;
-    setChildren($("ts9BestPast"), (ts9BestAll ? past : past.slice(0, 7)).map(([d, k]) => ts9BlockRow(byKey.get(k))),
-      past.length > 7 ? el("li", { class: "btn-row" }, el("button", { type: "button", class: "row-btn", onclick: () => { ts9BestAll = !ts9BestAll; renderTs9Best(); } }, ts9BestAll ? "少なく表示" : `ほか ${fmtN(past.length - 7)} 日を見る`)) : null);
-  }
+  // (3 きょうのいちばん, one of today's blocks picked as the day's best and the days before (これまでの、きょうのいちばん):
+  // taken out at the user's call, 2026-12-01, tools/REMOVED.md. The days picked (settings tsumiDayBest) are left with the
+  // account, read by nothing)
 
   // 4 天気とつみかさね: taken out with 日記's weather (the user's call, 2026-11-19, tools/REMOVED.md)
 
@@ -31793,7 +31764,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // 10 お気に入りの一覧: taken out with お気に入り (the user's call, 2026-11-18)
 
-  function renderTsumiGear9() { renderTs9Best(); renderTs9LastYear(); renderTs9Body(); renderTs9Special(); renderTs9Stamp(); }
+  function renderTsumiGear9() { renderTs9LastYear(); renderTs9Body(); renderTs9Special(); renderTs9Stamp(); } // (renderTs9Best: taken out, 2026-12-01)
   function renderTsumiFoot9() { renderTs9StampLine(); renderTs9SpecialLine(); renderTs9LongLine(); }
   // once a day (tsDailyChecks): 1 a card filled, 2 a ゾロ目 or 連番 stacked
   function tsDailyChecks9(said, mark) {
