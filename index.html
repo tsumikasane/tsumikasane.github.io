@@ -9380,7 +9380,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- その6 5 朝のつみかさね (the user's call, 2026-11-14): when the day's first block goes on -->
         <h3 class="group-head" id="ts6MornHead" hidden>朝のつみかさね</h3>
         <ul class="list card" id="ts6Morn" hidden></ul>
-        <p class="group-foot" id="ts6MornFoot" hidden>その日の最初のブロックの時刻です（朝4時より前は、前の日のぶん）。朝9時までに積んだ日を「朝に積んだ日」と数えます。</p>
+        <!-- (its words under it, 「その日の最初のブロックの時刻です（朝4時より前は、前の日のぶん）。朝9時までに積んだ日を「朝に積んだ日」と
+             数えます。」: taken out at the user's call, 2026-12-01, tools/REMOVED.md, with the foot they were in; the card and its
+             counting (from 4 in the morning, by 9 a 朝に積んだ日) stay) -->
         <!-- その6 6 しばらく積んでいない種類 (the user's call, 2026-11-14) -->
         <h3 class="group-head" id="ts6IdleHead" hidden>しばらく積んでいない種類</h3>
         <ul class="list card" id="ts6Idle" hidden></ul>
@@ -24842,7 +24844,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月2日 0:23"; // 998929f7 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月2日 0:29"; // 59c93d3b (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -31026,7 +31028,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function renderTs6Morn() {
     const first = ts6Firsts(), box = $("ts6Morn");
     const show = first.size > 0;
-    $("ts6MornHead").hidden = box.hidden = $("ts6MornFoot").hidden = !show;
+    $("ts6MornHead").hidden = box.hidden = !show; // (ts6MornFoot, the words under it: taken out, 2026-12-01)
     if (!show) return;
     const avg = (from, to) => { const xs = []; for (let d = from; d <= to; d = addDays(d, 1)) if (first.has(d)) xs.push(first.get(d)); return xs.length ? sum(xs, (x) => x) / xs.length : null; };
     const a = avg(addDays(todayKey, -6), todayKey), p = avg(addDays(todayKey, -13), addDays(todayKey, -7));
