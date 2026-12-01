@@ -62,16 +62,14 @@ async function open(b, when, o = {}) {
   await hold(p, "c"); await press(p, "ひみつをやめる");
   ok(!(await todo(p, "c")).secret && (await txt(p, '#todoList [data-edit="c"]')) === "メールに返信", "③ ひみつをやめる");
 
-  // ---- ④ 文字の大きさ
+  // ---- ④ 文字の大きさ: taken out at the user's call (2026-12-01, tools/REMOVED.md): not in 編集; the list as ふつう
   await p.click("#todoSettings"); await p.waitForTimeout(800);
-  await p.locator("#td13SizeSeg button", { hasText: "特大" }).click(); await p.waitForTimeout(200);
-  ok((await p.evaluate(() => document.getElementById("todoList").style.zoom)) === "1.3", "④ 特大");
+  ok(!(await p.$("#td13SizeSeg")) && !(await p.evaluate(() => document.querySelector("dialog[open]")?.innerText || "")).includes("一覧の文字の大きさ")
+    && (await p.evaluate(() => document.getElementById("todoList").style.zoom)) === "", "④ (taken out) no 一覧の文字の大きさ; the list as ふつう");
   // ⑨'s menu, while here
   await p.selectOption("#td13SomeDays", "30"); await p.waitForTimeout(200);
   ok((await W(p, "set")).someDays === 30, "⑨ set in 編集");
   await p.selectOption("#td13SomeDays", "0"); await p.waitForTimeout(200);
-  await p.locator("#td13SizeSeg button", { hasText: "ふつう" }).click(); await p.waitForTimeout(200);
-  ok((await p.evaluate(() => document.getElementById("todoList").style.zoom)) === "", "④ back to ふつう");
   await p.click("#sheetDone"); await p.waitForTimeout(700);
 
   // ---- ⑤ 節目: the 50th
