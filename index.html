@@ -9427,7 +9427,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- ⑤ 記念のブロック: the first of each kind, goals achieved, 自己ベスト, ごほうび and 節目, newest first; pressed, on the stairs -->
         <h3 class="group-head" id="tsumiMemoHead">記念のブロック</h3>
         <ul class="list card" id="tsumiMemos"></ul>
-        <p class="group-foot" id="tsumiMemoFoot">記念のブロックには、階段の上で小さな星が付きます（節目は金色の点）。</p>
+        <!-- (its words under it, 「記念のブロックには、階段の上で小さな星が付きます（節目は金色の点）。」: taken out at the user's call,
+             2026-12-01, tools/REMOVED.md, with the foot they were in; the list, and the stars and gold dots on the stairs, stay) -->
         <!-- その9 2 ゾロ目・連番のブロック (the user's call, 2026-11-14) -->
         <h3 class="group-head" id="ts9SpecialHead" hidden>ゾロ目・連番のブロック</h3>
         <ul class="list card tsumi-found" id="ts9Special" hidden></ul>
@@ -24841,7 +24842,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月2日 0:16"; // 3e5e4d0e (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月2日 0:23"; // 998929f7 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -29927,7 +29928,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   let tsMemoAll = false;
   function renderTsumiMemos() {
     const list = [...tsMemos()].sort((a, b) => b.t - a.t || (a.type === "milestone") - (b.type === "milestone")), box = $("tsumiMemos");
-    $("tsumiMemoHead").hidden = box.hidden = $("tsumiMemoFoot").hidden = !list.length;
+    $("tsumiMemoHead").hidden = box.hidden = !list.length; // (tsumiMemoFoot, the words under it: taken out, 2026-12-01)
     const shown = tsMemoAll ? list : list.slice(0, 6);
     setChildren(box, shown.map(tsMemoRow),
       list.length > 6 ? el("li", { class: "btn-row" }, el("button", { type: "button", class: "row-btn", "data-more": "1", onclick: () => { tsMemoAll = !tsMemoAll; renderTsumiMemos(); box.querySelector("[data-more]")?.focus(); } },
