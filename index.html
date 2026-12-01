@@ -24846,7 +24846,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月2日 1:14"; // e4fef9c3 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月2日 1:24"; // f6118d3e (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -48862,7 +48862,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           [[0, "移さない"], [30, "30日たったら"], [60, "60日たったら"], [90, "90日たったら"], [180, "180日たったら"]].map(([v, n]) => el("option", { value: v }, n))))),
       el("p", { class: "group-foot", hidden: true }));
     // (長く手つかずのToDo's foot, 「期限のないToDoが、追加してからその日数たっても残っていたら、自動で「いつかやる」に移します（元に戻せ
-    // ます）。」: taken out at the user's call, 2026-12-01, tools/REMOVED.md; the foot kept, empty and hidden, as 週のふりかえり comes after it)
+    // ます）。」: taken out at the user's call, 2026-12-01, tools/REMOVED.md; the foot kept, empty and hidden, as 左スワイプのボタン comes after
+    // it (週のふりかえり, before it, taken out 2026-12-01))
     renderTd13Settings();
   }
   function renderTd13Settings() {
@@ -48877,16 +48878,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- ToDo その14 ①〜⑩ (the user's calls, 2026-11-14): a repeat's days done on a month's calendar (①), the steps
   // given 期限 up to the ToDo's (②), lines written indented made steps (③), a list copied (④), a list's memo (⑤), time
   // spent put in by hand (⑥), the lightest days offered (⑦), the day's done ones sent as words (⑧), the week looked back
-  // on step by step, with its お知らせ (⑨), and a done one to do again (⑩). Function declarations and var, as the page
+  // on step by step, with its お知らせ (⑨; the お知らせ taken out 2026-12-01, tools/REMOVED.md), and a done one to do again
+  // (⑩). Function declarations and var, as the page
   // may draw before this runs ----------
   var todoFourteen = false;
   var td14Month = "", td14Indent = null;
-  // kept with the account (td14): ⑨ the week's お知らせ, on or off, its weekday and time
-  function td14Set() {
-    const v = settings.get("td14") || {}, r = v.review || {};
-    return { review: { on: !!r.on, wd: Number.isInteger(r.wd) && r.wd >= 0 && r.wd <= 6 ? r.wd : 0, at: isHm(r.at) ? r.at : "20:00" } };
-  }
-  function td14Put(patch) { act(() => settings.set("td14", { ...td14Set(), ...patch, updatedAt: Date.now() })); }
+  // (td14Set and td14Put, the account's td14: ⑨ the week's お知らせ, on or off, its weekday and time: read and written by
+  // nothing since that お知らせ went, at the user's call, 2026-12-01, tools/REMOVED.md; the record is left with the account)
   const td14Name = (t) => (todoThirteen ? td13Name(t) : oneLine(t.text));
   // a few words handed to another app, or copied where it can't be
   async function td14Hand(title, text, said) {
@@ -49175,8 +49173,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑨ 週のふりかえり (その他): the week (from 週のはじまり) looked back on in steps, each opening what it is about and
   // ticked as it is opened or pressed (on this device, for the week): the done ones against last week's, 期限切れ, 手つかず,
-  // いつかやる, the week ahead and 今週やる. Its お知らせ once a week, on the weekday and at the time set in 編集 (off at
-  // first; 日曜 20:00)
+  // いつかやる, the week ahead and 今週やる. (Its お知らせ once a week, on the weekday and at the time set in 編集: taken out
+  // at the user's call, 2026-12-01, tools/REMOVED.md)
   function td14Week() { const ws = weekStart(), from = addDays(todayKey, -((parseYmd(todayKey).getDay() - ws + 7) % 7)); return { from, to: addDays(from, 6) }; }
   const TD14_REV = LS_PREFIX + "td14Rev";
   function td14RevDone() { const v = lsJson(TD14_REV); return v && v.week === td14Week().from && Array.isArray(v.keys) ? new Set(v.keys) : new Set(); }
@@ -49198,25 +49196,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("button", { type: "button", class: "td14-rev-check", "aria-pressed": String(did.has(key)), "aria-label": `${name}：${did.has(key) ? "済み" : "まだ"}`, onclick: () => { td14RevMark(key, !did.has(key)); renderTdPanel(); } }, did.has(key) ? "✓" : String(i + 1)),
         el("span", { class: "td14-rev-body" }, el("span", { class: "td14-rev-name" }, name), sub ? el("span", { class: "sub" }, sub) : null),
         el("button", { type: "button", class: "chip-btn td14-rev-go", "aria-label": `${name}（開く）`, onclick: () => { td14RevMark(key); closeSheet(true); go(); } }, "開く")))),
-      k === steps.length ? el("p", { class: "group-foot td14-rev-end" }, "今週のふりかえりは、ぜんぶ済みました。おつかれさまでした。") : null,
-      el("p", { class: "group-foot" }, "決めた曜日と時刻にお知らせすることもできます（「編集」の「週のふりかえり」）。"));
+      k === steps.length ? el("p", { class: "group-foot td14-rev-end" }, "今週のふりかえりは、ぜんぶ済みました。おつかれさまでした。") : null);
+    // (「決めた曜日と時刻にお知らせすることもできます（「編集」の「週のふりかえり」）。」: gone with that お知らせ, 2026-12-01)
   }
-  function td14Alarms(now) {
-    const r = td14Set().review;
-    if (!todoFourteen || !r.on) return [];
-    const out = [];
-    for (let i = 0; i <= PUSH_AHEAD; i++) {
-      const d = addDays(todayKey, i);
-      if (parseYmd(d).getDay() !== r.wd) continue;
-      const at = dayAt(d, r.at);
-      if (at > now + 5000 && at <= now + PUSH_AHEAD * 864e5) out.push({ at, title: "週のふりかえり", body: "今週のToDoをふりかえって、来週の見通しを立てましょう", tag: `td-review:${d}`, url: "./#todo" });
-    }
-    return out;
-  }
-  const td14AlarmBase = alarmTimes;
-  alarmTimes = function (now = Date.now()) { const out = td14AlarmBase(now); if (todoFourteen) out.push(...td14Alarms(now)); return out; };
-  const td14BellBase = td10BellKind;
-  td10BellKind = function (tag) { return String(tag).startsWith("td-review:") ? "週のふりかえり" : td14BellBase(tag); };
+  // (⑨'s お知らせ, once a week on the weekday and at the time set in 編集 (td14Alarms, in alarmTimes and これから届くお知らせ):
+  // taken out at the user's call, 2026-12-01, tools/REMOVED.md; the next list sent to the push server is without them)
 
   // ⑩ もう一度やる (a done one's menu, not a repeat's turn): the same ToDo again, to do きょう, あした or with no 期限: its
   // name, list, label, 重要, memo, かかる時間, place and steps (all to do), with 元に戻す
@@ -49262,7 +49246,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     add("追加する", [["字下げでサブタスク", "新しいToDoの画面。行の頭を空白で下げると、上の行のサブタスクに"], ["もう一度やる", "完了したToDoの長押し"]]);
     add("きょうの計画", [["空いている日に入れる", "長押し。ToDoと予定が少ない日を3つ出します"], ["サブタスクに期限を割り振る", "ToDoの画面のサブタスクの下"]]);
     add("整理する", [["リストのメモ・リストを複製", "リストを開いて「その他」"]]);
-    add("ふりかえる", [["繰り返しの記録", "繰り返しのToDoの画面。終えた日をカレンダーで"], ["やった時間を足す", "長押し。タイマーなしでやった時間を"], ["週のふりかえり", "「その他」。1週間を順番に見直します。「編集」でお知らせも"]]);
+    add("ふりかえる", [["繰り返しの記録", "繰り返しのToDoの画面。終えた日をカレンダーで"], ["やった時間を足す", "長押し。タイマーなしでやった時間を"], ["週のふりかえり", "「その他」。1週間を順番に見直します"] /* (「「編集」でお知らせも」: gone with it, 2026-12-01) */]);
     add("ほかとつなぐ", [["きょうやったことを送る", "「その他」。終えたToDoとあしたのToDoを文字で"]]);
     return g;
   };
@@ -49292,36 +49276,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }).observe($("recForm"), { childList: true });
   }
 
-  // ToDo's 編集: ⑨ the week's お知らせ
-  function td14InitSettings() {
-    const foot = $("td13SomeDays")?.closest("form")?.nextElementSibling;
-    if (!foot) return;
-    const r = td14Set().review;
-    foot.after(el("h3", { class: "group-head" }, "週のふりかえり"),
-      el("ul", { class: "list card td11-switches" }, td11Switch("td14RevOn", "週のふりかえりのお知らせ", r.on, (on) => td14Put({ review: { ...td14Set().review, on } }))),
-      el("form", { class: "add", id: "td14RevForm", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() },
-        el("label", { class: "flabel", for: "td14RevWd" }, "曜日"),
-        el("div", { class: "ffield" }, el("select", { id: "td14RevWd", onchange: (ev) => td14Put({ review: { ...td14Set().review, wd: Number(ev.target.value) } }) }, WD.map((w, i) => el("option", { value: i }, `${w}曜日`)))),
-        el("label", { class: "flabel", for: "td14RevAt" }, "時刻"),
-        el("div", { class: "ffield" }, el("input", { type: "time", id: "td14RevAt", value: r.at, onchange: (ev) => { if (isHm(ev.target.value)) td14Put({ review: { ...td14Set().review, at: ev.target.value } }); } }))),
-      el("p", { class: "group-foot", hidden: true }));
-    // (週のふりかえり's foot, 「「その他」の「週のふりかえり」で、1週間を順番に見直せます。オンにすると、決めた曜日と時刻にお知らせします。」:
-    // taken out at the user's call, 2026-12-01, tools/REMOVED.md; the foot kept, empty and hidden, as 左スワイプのボタン comes after it)
-    renderTd14Settings();
-  }
-  function renderTd14Settings() {
-    if (!$("td14RevOn")) return;
-    const r = td14Set().review, keep = (x, f) => { if (x && document.activeElement !== x) f(x); };
-    keep($("td14RevOn"), (x) => { x.checked = r.on; });
-    keep($("td14RevWd"), (x) => { x.value = String(r.wd); });
-    keep($("td14RevAt"), (x) => { x.value = r.at; });
-    $("td14RevForm").hidden = !r.on;
-  }
-  const td14SettingsBase = renderTd11Settings;
-  renderTd11Settings = function () { td14SettingsBase(); if (todoFourteen) renderTd14Settings(); };
+  // (ToDo's 編集's 週のふりかえり, ⑨'s お知らせ: its switch, 曜日 and 時刻: taken out with it, 2026-12-01; 左スワイプのボタン, after
+  // it, now after 長く手つかずのToDo)
 
-  td14InitForms();
-  td14InitSettings();
+  td14InitForms(); // (td14InitSettings: taken out with ⑨'s お知らせ, 2026-12-01)
   todoFourteen = true;
   td14MemoSync();
 
@@ -50023,7 +49981,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ToDo's 編集: ④ the swipe's buttons
   function td16InitSettings() {
-    const foot = $("td14RevForm")?.nextElementSibling;
+    const foot = $("td13SomeDays")?.closest("form")?.nextElementSibling; // (長く手つかずのToDo's foot: 週のふりかえり, between them, taken out 2026-12-01)
     if (!foot) return;
     const sel = (i) => el("select", { id: `td16Swipe${i}`, "aria-label": `左スワイプの ${i + 1} つ目のボタン`, onchange: (ev) => { const sw = [...td16Set().swipe]; sw[i] = ev.target.value; td16Put({ swipe: sw }); renderTodos(); } },
       el("option", { value: "" }, "なし"), TD16_ACTS.map(([k, n]) => el("option", { value: k }, n)));

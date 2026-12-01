@@ -149,16 +149,13 @@ const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone
   await p.locator(".td14-rev > li", { hasText: "今週終えた" }).locator(".td14-rev-check").click(); await p.waitForTimeout(300);
   ok((await txt(p, "#tdPanelBody")).includes("（2/7）"), "⑨ ticked by hand");
   await closeSheet(p);
-  // its お知らせ, from 編集
+  // its お知らせ, from 編集: taken out at the user's call (2026-12-01, tools/REMOVED.md): not in 編集; with its record on (kept
+  // with the account, Saturday 21:30), no お知らせ, none in これから届くお知らせ
+  await W(p, "setting", "td14", { review: { on: true, wd: 6, at: "21:30" }, updatedAt: Date.now() }); await p.waitForTimeout(300);
   await p.click("#todoSettings"); await p.waitForTimeout(800);
-  ok(!(await p.isVisible("#td14RevForm")), "⑨ 曜日・時刻 hidden while off");
-  await p.locator("#td14RevOn").click({ force: true }); await p.waitForTimeout(300);
-  ok((await W(p, "set")).review.on === true && await p.isVisible("#td14RevForm"), "⑨ on");
-  await p.selectOption("#td14RevWd", "6"); await p.waitForTimeout(200);
-  await p.fill("#td14RevAt", "21:30"); await p.dispatchEvent("#td14RevAt", "change"); await p.waitForTimeout(200);
+  ok(!(await p.$("#td14RevOn")) && !(await p.$("#td14RevForm")) && !(await p.evaluate(() => document.querySelector("dialog[open]")?.innerText || "")).includes("週のふりかえりのお知らせ"), "⑨ (お知らせ taken out) not in 編集");
   const al = await W(p, "alarms", Date.parse("2026-11-11T08:30:00+09:00"));
-  ok(al.length >= 5 && al[0].at === Date.parse("2026-11-14T21:30:00+09:00") && al[0].url === "./#todo", "⑨ each Saturday 21:30", al.slice(0, 2));
-  ok(JSON.stringify(await W(p, "bells", Date.parse("2026-11-11T08:30:00+09:00"))) === '["週のふりかえり"]', "⑨ in これから届くお知らせ");
+  ok(al.length === 0 && JSON.stringify(await W(p, "bells", Date.parse("2026-11-11T08:30:00+09:00"))) === "[]" && (await W(p, "set")).review?.on === true, "⑨ (お知らせ taken out) its record on: no お知らせ, the record kept", al.slice(0, 2));
   await p.click("#sheetDone"); await p.waitForTimeout(700);
 
   // ---- ⑩ もう一度やる
