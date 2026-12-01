@@ -1,7 +1,7 @@
 // つみかさね (the user's call, 2026-12-01): under 記念日 in the gear, 「毎年その日に、つみねこがパーティーの帽子をかぶってお祝いし
 // ます。」 taken out: not there at first nor once one is put in; the foot hidden. Kept: 名前, 日付 and 登録する; with no name or
-// no day, 「名前を入れてください。」 and 「日付を選んでください。」; one put in, kept, said, in the list (毎年 12月24日); はじめて
-// からの記念日's words under it. No errors
+// no day, 「名前を入れてください。」 and 「日付を選んでください。」; one put in, kept, said, in the list (毎年 12月24日); 見え方と音
+// right under it (はじめてからの記念日's words, there before, taken out too at the user's call, 2026-12-01: tsumistartnote). No errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -32,7 +32,7 @@ const look = (p) => p.evaluate(() => {
   let s = await look(p);
   ok(s.head === "記念日" && JSON.stringify(s.labels) === '["名前","日付"]' && s.btn === "登録する", "1a. 記念日, 名前・日付・登録する still there", { head: s.head, labels: s.labels, btn: s.btn });
   ok(!s.text.includes(GONE) && s.foot && s.foot.hidden && !s.foot.shown && s.foot.text === "", "1b. no 「毎年その日に、つみねこがパーティーの帽子をかぶってお祝いします。」, the foot hidden", s.foot);
-  ok(s.next === "tsumiStartFoot" && (s.start || "").startsWith("つみかさねをはじめた日は"), "1c. はじめてからの記念日's words right under it, as before", { next: s.next, start: s.start });
+  ok(s.next === "tsumiLookHead" && s.start === null && !s.text.includes("つみかさねをはじめた日は"), "1c. 見え方と音 right under it (はじめてからの記念日's words gone too, 2026-12-01)", { next: s.next, start: s.start });
   await p.locator("#tsumiAnnivForm").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/tsumiannivnote.png" });
   // 2. no name, then no day: what is missing said

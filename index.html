@@ -9504,8 +9504,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- (its words, 「毎年その日に、つみねこがパーティーの帽子をかぶってお祝いします。」: taken out at the user's call, 2026-12-01,
              tools/REMOVED.md; the foot kept, hidden, for 名前を入れてください。 and 日付を選んでください。) -->
         <p class="group-foot" id="tsumiAnnivFoot" hidden></p>
-        <!-- その5 7 はじめてからの記念日 (the user's call, 2026-11-13) -->
-        <p class="group-foot" id="tsumiStartFoot" hidden></p>
+        <!-- (その5 7 はじめてからの記念日's words under 記念日, 「つみかさねをはじめた日は○月○日（○）。きょうで ○ 日目です。つぎのお祝いは、
+             ○日目の○年○月○日（○）です。」: taken out at the user's call, 2026-12-01, tools/REMOVED.md, with the foot they were in.
+             The days themselves kept: on one, 「きょうは…。おめでとう！」 on the page, つみねこ in its party hat, 紙ふぶき) -->
         <!-- ⑨ つみねこの着せかえ: taken out at the user's call, 2026-11-21 (what it wears by the season and its count stays) -->
         <!-- 模様 and 積んだときの音 (the user's calls) -->
         <h3 class="group-head" id="tsumiLookHead">見え方と音</h3>
@@ -24840,7 +24841,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月1日 23:37"; // d1743d47 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月2日 0:16"; // 3e5e4d0e (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -30853,32 +30854,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (START_DAYS.includes(nth) || (nth >= 1000 && nth % 1000 === 0)) return { n: nth, words: `つみかさねをはじめて${fmtN(nth)}日目` };
     return null;
   }
-  // the next of them after today: [its day, its words]
-  function tsNextStartAnniv() {
-    const first = tsStartDay();
-    if (!first) return null;
-    const nth = daysBetween(first, todayKey) + 1, dayN = [...START_DAYS, ...Array.from({ length: 30 }, (_, i) => (i + 1) * 1000)].find((x) => x > nth);
-    let best = dayN ? [addDays(first, dayN - 1), `${fmtN(dayN)}日目`] : null;
-    for (let y = Number(todayKey.slice(0, 4)); y <= Number(todayKey.slice(0, 4)) + 4; y++) {
-      const d = `${y}${first.slice(4)}`;
-      if (!isDay(d) || d <= todayKey || y <= Number(first.slice(0, 4))) continue; // (2月29日 in other years: none)
-      if (!best || d < best[0]) best = [d, `${y - Number(first.slice(0, 4))}年`];
-      break;
-    }
-    return best;
-  }
+  // (tsNextStartAnniv, the next of them after today for the words under 記念日: gone with those words, 2026-12-01,
+  // tools/REMOVED.md)
   function renderTsumiStartLine() {
     const sa = tsStartAnniv(), line = $("tsumiStartLine");
     line.hidden = !sa;
     if (sa) { $("tsumiStartBtn").textContent = `きょうは${sa.words}。おめでとう！`; $("tsumiStartBtn").onclick = () => { celebrate(); if (tsumiGeo?.nekoAt) petNeko(); }; }
   }
-  function renderTsumiStartFoot() {
-    const first = tsStartDay(), foot = $("tsumiStartFoot");
-    foot.hidden = !first;
-    if (!first) return;
-    const nx = tsNextStartAnniv();
-    foot.textContent = `つみかさねをはじめた日は${fmtDayLong(first)}。きょうで ${fmtN(daysBetween(first, todayKey) + 1)} 日目です。${nx ? `つぎのお祝いは、${nx[1]}の${fmtDayLong(nx[0])}です。` : ""}`;
-  }
+  // (renderTsumiStartFoot, under 記念日 in the gear 「つみかさねをはじめた日は○月○日（○）。きょうで ○ 日目です。つぎのお祝いは、…です。」:
+  // taken out at the user's call, 2026-12-01, tools/REMOVED.md)
 
   // 8 時間と季節で変わる空: behind the stairs, the hour's sky (朝焼け, 夕焼け, 夜の星) and the season's falling softly (桜,
   // 紅葉, 雪; 初夏の夜の蛍, rising), over 高さで変わる景色; still with less motion. On unless switched off in 見え方と音
@@ -30926,7 +30910,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // 2026-11-25, tools/REMOVED.md. 毎日の記録のお知らせ and the まとめ are sent as they were: alarmTimes makes them)
 
   // the gear's and the card's parts of these, drawn with the others
-  function renderTsumiGear5() { renderTsumiMemory(); renderTsumiBest(); renderTsumiKindGoals(); renderTsumiStartFoot(); }
+  function renderTsumiGear5() { renderTsumiMemory(); renderTsumiBest(); renderTsumiKindGoals(); } // (renderTsumiStartFoot: taken out, 2026-12-01)
   function renderTsumiFoot5() { renderTsumiKindGoalLine(); renderTsumiStartLine(); }
   // said once, as つみかさね is drawn: はじめてからの記念日 (with 紙ふぶき, unless a 記念日 had it), a kind's week reached
   function tsDailyChecks5(said, mark) {
