@@ -12,7 +12,8 @@ const tabNow = (p) => p.evaluate(() => document.documentElement.dataset.tab);
 const sheetOpen = (p) => p.evaluate(() => document.getElementById("daySheet").open);
 const closeSheet = async (p) => { for (let i = 0; i < 3 && await sheetOpen(p); i++) { if (await p.isVisible("#sheetDone")) await p.click("#sheetDone"); else await p.keyboard.press("Escape"); await p.waitForTimeout(600); } };
 const nekoXY = (p) => p.evaluate(() => { const g = window.__ts.geo(), r = document.getElementById("tsumiCanvas").getBoundingClientRect(); return g?.nekoAt ? { x: r.left + (g.nekoAt.x0 + g.nekoAt.x1) / 2, y: r.top + (g.nekoAt.y0 + g.nekoAt.y1) / 2 + 6 } : null; });
-const REWARDS = { id: "tsumiRewards", items: [{ id: "r1", n: 2500, text: "ケーキを食べる", createdAt: 1 }, { id: "r2", n: 1000, text: "新しいイヤホン", got: "2026-03-01", at: T("2026-03-01", 20), createdAt: 1 }], updatedAt: 1 };
+const REWARDS = { id: "tsumiRewards", items: [{ id: "r1", n: 2500, text: "ケーキを食べる", createdAt: 1 }, { id: "r2", n: 1000, text: "新しいイヤホン", got: "2026-03-01", at: T("2026-03-01", 20), createdAt: 1 },
+  { id: "r3", n: 2232, text: "映画を見る", createdAt: 1 }], updatedAt: 1 }; // (r3: promised before ⑥ went, 2026-12-01; reached by the meal below)
 async function addMeal(p, text = "おにぎり") {
   await p.click("#tsumiAdd"); await p.waitForTimeout(250);
   await p.locator("#tsumiAddGroup button", { hasText: "食事を記録" }).click(); await p.waitForTimeout(600);
@@ -38,7 +39,7 @@ async function addMeal(p, text = "おにぎり") {
   // 2026-11-30, tools/REMOVED.md); its words when made glad otherwise, as they were
   await p.click("#tsumiToTop").catch(() => {}); await p.waitForTimeout(300);
   let xy = await nekoXY(p), lines = await p.evaluate(() => window.__ts.lines());
-  ok(!!xy && lines[0] === "きょうは 5 こ積んだね。えらい！" && lines.some((l) => l.startsWith("436 日つづけて")) && lines.some((l) => l === "あと 47 こで 67 段目ができるよ") && lines.some((l) => l === "あと 269 こで「ケーキを食べる」だよ") && !lines.some((l) => /^(いまの高さは|このペースなら|きょうの目標まで|今月の目標まで)/.test(l)), "⑧ what it may say (高さ, このペースなら, the goals: taken out with them, 2026-11-21)", lines);
+  ok(!!xy && lines[0] === "きょうは 5 こ積んだね。えらい！" && lines.some((l) => l.startsWith("436 日つづけて")) && lines.some((l) => l === "あと 47 こで 67 段目ができるよ") && !lines.some((l) => /こで「.+」だよ$/.test(l)) /* (its words on the next ごほうび: taken out with ⑥, 2026-12-01) */ && !lines.some((l) => /^(いまの高さは|このペースなら|きょうの目標まで|今月の目標まで)/.test(l)), "⑧ what it may say (高さ, このペースなら, the goals: taken out with them, 2026-11-21)", lines);
   await p.mouse.click(xy.x, xy.y); await p.waitForTimeout(250);
   ok(!(await p.isVisible("#nekoSay")) && (await txt(p, "#nekoSaySr")) !== lines[0], "⑧ pressed: no words (taken out, 2026-11-30)", [await txt(p, "#nekoSay"), await txt(p, "#nekoSaySr")]);
   ok(await p.evaluate(() => { const g = window.__ts.geo(); return !!g; }), "⑧ (stairs drawn)");
@@ -68,13 +69,11 @@ async function addMeal(p, text = "おにぎり") {
   ok(memoAll.includes("はじめての日記") && memoAll.includes("はじめての運動") && memoAll.includes("自己ベスト更新：ラン 最長") && memoAll.includes("少なく表示"), "⑤ all of them", memoAll.slice(-400));
   const memos = await p.evaluate(() => window.__ts.memos().map((m) => m.type + ":" + m.words));
   ok(memos.filter((m) => m.startsWith("first:")).length === 9 && memos.some((m) => m.startsWith("best:自己ベスト更新：ラン 最長 3 km")), "⑤ one first of each kind; the second run's longer one a best", memos.filter((m) => m.startsWith("first") || m.startsWith("best")).slice(0, 12));
-  // ⑥ ごほうび: the form
-  ok((await txt(p, "#tsumiRewards")).includes("2,500 こで ケーキを食べる あと 269 こ") && (await txt(p, "#tsumiRewards")).includes("新しいイヤホン 3月1日（日）にもらいました"), "⑥ the ones there", await txt(p, "#tsumiRewards"));
-  await p.fill("#tsumiRewardN", "100"); await p.fill("#tsumiRewardText", "映画"); await p.click("#tsumiRewardForm button[type=submit]"); await p.waitForTimeout(200);
-  ok((await txt(p, "#tsumiRewardFoot")).includes("いまの数（2,231 こ）より大きい数にしてください") && (await setting(p, "tsumiRewards")).items.length === 2, "⑥ a count already passed: said, not kept");
-  await p.fill("#tsumiRewardN", "2232"); await p.fill("#tsumiRewardText", "映画を見る"); await p.click("#tsumiRewardForm button[type=submit]"); await p.waitForTimeout(300);
+  // ⑥ ごほうびの約束: taken out at the user's call (2026-12-01, tools/REMOVED.md): not in the gear; the promises kept with the
+  // account, the one given still in 記念のブロック (above)
+  ok(!(await p.$("#tsumiRewards")) && !(await p.$("#tsumiRewardForm")) && !(await txt(p, "#tsumiGroup")).includes("ごほうびの約束"), "⑥ (taken out) no ごほうびの約束 in the gear");
   let rw = (await setting(p, "tsumiRewards")).items;
-  ok(rw.length === 3 && rw.some((r) => r.n === 2232 && r.text === "映画を見る" && !r.got) && (await toast(p)).includes("2,232 こで「映画を見る」の約束をしました") && (await txt(p, "#tsumiRewards")).includes("2,232 こで 映画を見る あと 1 こ"), "⑥ promised", rw);
+  ok(rw.length === 3 && rw.some((r) => r.n === 2232 && !r.got), "⑥ (taken out) the promises kept", rw);
   // ⑨ 着せかえ: taken out at the user's call (2026-11-21, tools/REMOVED.md): what it wears by the season and its count stays,
   // the one picked before (kept with the account: Santa's hat, the scarf off) read by nothing
   ok(!(await p.$("#nekoCloset")) && await p.evaluate(() => window.__ts.look(2231)) === "1crown" && (await setting(p, "tsumiNeko"))?.head === "santa", "⑨ no 着せかえ: in November the crown (1,000 and more) and the scarf, as おまかせ had it", await p.evaluate(() => window.__ts.look(2231)));
@@ -109,11 +108,11 @@ async function addMeal(p, text = "おにぎり") {
   ok(after.anim === 2231 && after.pick === null, "③ shown dropping in, though a block was picked", after);
   await p.waitForTimeout(400);
   const t1 = await toast(p);
-  ok(t1.includes("食事を記録しました") && t1.includes("ごほうびの時間です：映画を見る"), "⑥ reached: said after the record's own words", t1);
-  ok(await p.evaluate(() => !!document.querySelector("canvas.confetti")), "⑥ 紙ふぶき");
+  ok(t1.includes("食事を記録しました") && !t1.includes("ごほうびの時間です"), "⑥ (taken out) a promise's count reached: nothing said of it", t1);
+  ok(!(await p.evaluate(() => !!document.querySelector("canvas.confetti"))), "⑥ (taken out) no 紙ふぶき for it");
   await p.waitForTimeout(300);
   rw = (await setting(p, "tsumiRewards")).items;
-  ok(rw.find((r) => r.text === "映画を見る")?.got === "2026-11-10", "⑥ kept with its day", rw);
+  ok(!rw.find((r) => r.text === "映画を見る")?.got, "⑥ (taken out) not marked given", rw);
   ok(!(await p.evaluate(() => window.__ts.alarms(Date.now()).filter((a) => a.tag.startsWith("tsumi-week:")).length)), "⑩ (taken out) none sent as a block goes on either");
   // ④ a block with no photo: no 写真; ② その日をまとめて見る, and back
   ok(!(await p.isVisible("#tsumiPhoto")) && await p.isVisible("#tsumiDayAll"), "② ④ under the stairs: その日をまとめて見る, no 写真");

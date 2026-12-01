@@ -3310,18 +3310,7 @@ ul.list li.rec8-cmp::before { display: none; }
 /* ⑤ what makes a block one of 記念, under the stairs, after its star */
 .ts-memo-word .star { margin-inline-end: 2px; color: #d9a400; }
 .tsumi-hit.ts-memo .hit-text { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-/* ⑥ ごほうびの約束: the count, what, how far there (or the day it came), 削除 */
-.ts-reward { align-items: flex-start; }
-.ts-reward .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.ts-reward .text { display: flex; align-items: center; gap: 4px; overflow-wrap: anywhere; }
-.ts-reward .text .icon { flex: none; color: var(--accent); }
-.ts-reward .sub { font-size: var(--t-sub); color: var(--muted); }
-.ts-reward .bar-track { flex: none; height: 6px; }
-.ts-reward .bar-track i { background: var(--accent); }
-.ts-reward .body > .sub:first-child { font-variant-numeric: tabular-nums; }
-.ts-reward .ts-del { flex: none; min-height: 32px; padding: 0; font-size: var(--t-sub); }
-#tsumiRewardForm .ts-n { display: flex; align-items: center; gap: 6px; }
-#tsumiRewardForm .ts-n input { max-width: 8em; }
+/* (⑥ ごほうびの約束's list and form: taken out with it, 2026-12-01) */
 /* a row of a list in つみかさね's gear: its words, and a button at the end (お休みの日's, taken out 2026-11-26; 記念日's) */
 .ts-l-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .ts-l-body .sub { overflow-wrap: anywhere; }
@@ -9459,17 +9448,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- (送る・書き出す's words under it, 「文字はLINEなどに送れます（送れないときはコピーします）。表は日付・時刻・種類・中身の CSV で、
              Excel・Numbers・Googleスプレッドシートで開けます。」: taken out at the user's call, 2026-12-01, tools/REMOVED.md; the
              buttons and what they do stay) -->
-        <!-- ⑥ ごほうびの約束: a count and what to give oneself at it -->
-        <h3 class="group-head" id="tsumiRewardHead">ごほうびの約束</h3>
-        <ul class="list card" id="tsumiRewards" hidden></ul>
-        <form class="add" id="tsumiRewardForm" autocomplete="off" novalidate>
-          <label class="flabel" for="tsumiRewardN">ブロックの数</label>
-          <div class="ffield ts-n"><input type="number" id="tsumiRewardN" inputmode="numeric" min="1" step="1"><span>こ</span></div>
-          <label class="flabel" for="tsumiRewardText">ごほうび</label>
-          <div class="ffield"><input type="text" id="tsumiRewardText" maxlength="40" enterkeyhint="done"></div>
-          <div class="actions"><button class="btn" type="submit"><svg class="icon" width="24" height="24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>約束する</button></div>
-        </form>
-        <p class="group-foot" id="tsumiRewardFoot" aria-live="polite"></p>
+        <!-- (⑥ ごほうびの約束, a count and what to give oneself at it (the promises, ブロックの数・ごほうび・約束する): taken out at the
+             user's call, 2026-12-01, tools/REMOVED.md; the promises are left with the account, those given still in 記念のブロック) -->
         <!-- 未来の自分への手紙, ⑦ 高さくらべ, このペースなら, 今月の目標, ことしの目標, きょうの目標 (with その7 5 目標のおすすめ under
              the three, and その10 10 きょうの目標の達成記録): taken out at the user's call, 2026-11-21 (tools/REMOVED.md) -->
         <!-- その8 2 きょう・あしたのめあて (the user's call, 2026-11-14): the kinds to stack on a day -->
@@ -24103,16 +24083,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   let tsumiCounted = null; // { n, k, best, top }: blocks and steps at the last count, and the most steps and the round count said since
   function noteTsumiStep() {
     const n = tsumiBlocks(false, "tally").n, k = tsumiCol(n), round = tsumiRound(n), was = tsumiCounted;
-    if (!was || Math.abs(n - was.n) > 3) { tsumiCounted = { n, k, best: k, top: round }; tsRewardCheck(n, true); return; }
+    if (!was || Math.abs(n - was.n) > 3) { tsumiCounted = { n, k, best: k, top: round }; return; }
     const rise = k > was.k && k > was.best, hit = round > tsumiRound(was.n) && round > was.top;
-    // ⑥ a ごほうび reached (the user's call; ⑦ a height passed, with 高さくらべ, taken out 2026-11-21)
-    const gifts = tsRewardCheck(n, false);
+    // (⑥ a ごほうび reached, said with 紙ふぶき: taken out with ごほうびの約束, at the user's call, 2026-12-01, tools/REMOVED.md;
+    // ⑦ a height passed, with 高さくらべ, taken out 2026-11-21)
     tsumiCounted = { n, k, best: rise ? k : was.best, top: hit ? round : was.top };
-    if (!rise && !hit && !gifts.length) return;
-    if ((hit && tsumiMilestone(round)) || gifts.length) setTimeout(celebrate, 200); // 節目 (the user's call), ⑥
+    if (!rise && !hit) return;
+    if (hit && tsumiMilestone(round)) setTimeout(celebrate, 200); // 節目 (the user's call)
     setTimeout(() => {
-      const say = [rise || hit ? `つみかさねが ${[hit ? `${fmtN(round)} こ` : "", rise ? `${k} 段` : ""].filter(Boolean).join("・")}になりました` : "",
-        ...gifts.map((r) => `ごほうびの時間です：${r.text}`)].filter(Boolean).join("。");
+      const say = [rise || hit ? `つみかさねが ${[hit ? `${fmtN(round)} こ` : "", rise ? `${k} 段` : ""].filter(Boolean).join("・")}になりました` : ""].filter(Boolean).join("。");
       if (flashed && Date.now() < flashed.until && typeof flashed.msg === "string") flash(`${flashed.msg.replace(/。$/, "")}。${say}`, flashed.undo, undefined, flashed.label); else flash(say);
     }, 150);
   }
@@ -24846,7 +24825,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月2日 1:34"; // e3e9771e (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月2日 1:45"; // cde9691a (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -29939,53 +29918,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         tsMemoAll ? "少なく表示" : `ほか ${fmtN(list.length - 6)} 件を見る`)) : null);
   }
 
-  // ⑥ ごほうびの約束 (the user's call): a count and what to give oneself at it, kept with the account; reached, 紙ふぶき and
-  // its words where it was recorded (noteTsumiStep), and kept with the day it came
+  // (⑥ ごほうびの約束, a count and what to give oneself at it (kept with the account), reached with 紙ふぶき and its words:
+  // taken out at the user's call, 2026-12-01, tools/REMOVED.md. The promises stay with the account; those given (got) are
+  // still read for 記念のブロック)
   const REWARD_ID = "tsumiRewards";
   const tsRewards = () => { const v = settings.get(REWARD_ID)?.items; return Array.isArray(v) ? v.filter((r) => r && num(r.n) > 0 && typeof r.text === "string" && r.id) : []; };
-  function saveRewards(items, words = null) {
-    const was = tsRewards();
-    act(() => settings.set(REWARD_ID, { items, updatedAt: Date.now() }));
-    if (words) flash(words, () => act(() => settings.set(REWARD_ID, { items: was, updatedAt: Date.now() })));
-  }
-  // the ones n has reached: marked with today, a moment after (they are found while the pages are drawn); said, unless
-  // they came with many blocks at once (a backup read in)
-  function tsRewardCheck(n, quiet) {
-    const hit = tsRewards().filter((r) => !r.got && n >= num(r.n));
-    if (!hit.length) return [];
-    const ids = new Set(hit.map((r) => r.id));
-    setTimeout(() => {
-      const items = tsRewards();
-      if (!items.some((r) => ids.has(r.id) && !r.got)) return;
-      act(() => settings.set(REWARD_ID, { items: items.map((r) => (ids.has(r.id) && !r.got ? { ...r, got: todayKey, at: Date.now() } : r)), updatedAt: Date.now() }));
-    }, 0);
-    return quiet ? [] : hit;
-  }
   const TS_ROUNDS = [100, 200, 300, 500, 1000, 1500, 2000, 3000, 5000, 7500, 10000, 15000, 20000, 30000, 50000, 100000];
-  function renderTsumiRewards() {
-    const n = tsumiList().length, items = tsRewards().sort((a, b) => Number(!!a.got) - Number(!!b.got) || (a.got ? num(b.at) - num(a.at) : num(a.n) - num(b.n)));
-    $("tsumiRewardN").min = String(n + 1);
-    $("tsumiRewards").hidden = !items.length;
-    setChildren($("tsumiRewards"), items.map((r) => {
-      const del = el("button", { type: "button", class: "link-btn danger ts-del" }, "削除");
-      armLink(del, "削除", "もう一度押すと削除", () => saveRewards(tsRewards().filter((x) => x.id !== r.id), "ごほうびの約束を削除しました"));
-      const left = num(r.n) - n;
-      return el("li", { class: "ts-reward" + (r.got ? " got" : "") },
-        el("span", { class: "body" }, el("span", { class: "sub" }, `${fmtN(num(r.n))} こで`), el("span", { class: "text" }, r.got ? icon("check", 16) : null, r.text),
-          el("span", { class: "sub" }, r.got ? `${fmtDayLong(r.got)}にもらいました` : left > 0 ? `あと ${fmtN(left)} こ` : "もうすぐ"),
-          r.got ? null : el("span", { class: "bar-track" }, el("i", { style: `width: ${Math.min(100, Math.floor((n / num(r.n)) * 100))}%` }))),
-        del);
-    }));
-  }
-  $("tsumiRewardForm").addEventListener("submit", (ev) => {
-    ev.preventDefault();
-    const n = tsumiList().length, v = Math.round(Number($("tsumiRewardN").value)), text = oneLine($("tsumiRewardText").value).slice(0, 40), foot = $("tsumiRewardFoot");
-    if (!(v > n) || v > 1e6) { foot.textContent = `いまの数（${fmtN(n)} こ）より大きい数にしてください。`; $("tsumiRewardN").focus(); return; }
-    if (!text) { foot.textContent = "ごほうびを書いてください。"; $("tsumiRewardText").focus(); return; }
-    foot.textContent = "";
-    saveRewards([...tsRewards(), { id: uid(), n: v, text, createdAt: Date.now() }], `${fmtN(v)} こで「${text}」の約束をしました`);
-    $("tsumiRewardN").value = ""; $("tsumiRewardText").value = "";
-  });
+  // (renderTsumiRewards and 約束する's form: taken out with ごほうびの約束, 2026-12-01)
 
   // ⑦ 高さくらべ: taken out at the user's call (2026-11-21, tools/REMOVED.md). A block as 10 cm, and a height so said,
   // stay for 高さで変わる景色
@@ -30029,8 +29968,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (run >= 2) lines.push(`${fmtN(run)} 日つづけて積んでるよ${run >= longest && run >= 3 ? "。いままででいちばん長いよ" : ""}`);
     else if (!today && run === 1) lines.push("きょうも積むと、2 日つづけてになるよ");
     lines.push(`あと ${left} こで ${k + 1} 段目ができるよ`);
-    const rw = tsRewards().filter((r) => !r.got && num(r.n) > n).sort((a, b) => num(a.n) - num(b.n))[0];
-    if (rw) lines.push(`あと ${fmtN(num(rw.n) - n)} こで「${rw.text}」だよ`);
+    // (its words on the next ごほうび, 「あと ○ こで「…」だよ」: taken out with ごほうびの約束, 2026-12-01)
     // (its words on 高さ, きょうの目標, 今月の目標 and このペースなら: taken out with them, 2026-11-21)
     if (goalFour) lines.push(...goalNekoLines()); // (目標 その4 ⑨)
     lines.push(...five, ...[nekoMemoryLine()].filter(Boolean)); // (その5 2, 5 きょうの思い出)
@@ -30094,7 +30032,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // the gear's new parts, drawn while it is open (and as it opens)
   function renderTsumiGear(force = false) {
     if (!force && !(sheetEl.open && settingsFrom && settingsScope === "tsumi")) return;
-    renderTsumiYears(); renderTsumiMemos(); renderTsumiRewards(); // (週のまとめのお知らせ after them: taken out, 2026-11-28)
+    renderTsumiYears(); renderTsumiMemos(); // (renderTsumiRewards: taken out with ごほうびの約束, 2026-12-01; 週のまとめのお知らせ after them: taken out, 2026-11-28)
     renderTsumiLook(); // (the user's call, 2026-11-10; お休みの日 beside it taken out, 2026-11-26)
     renderTsumiSpan(); // (and the ten after them; 1日のまとめのお知らせ among them taken out, 2026-11-27)
     renderTsumiChal(); renderTsumiBadges(); renderTsumiAlbum(); renderTsumiAnniv(); renderTsumiRemindTip(); // (and the ten after those; 月のまとめのお知らせ among them taken out, 2026-11-28)

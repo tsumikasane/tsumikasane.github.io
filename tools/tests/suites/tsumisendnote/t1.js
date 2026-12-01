@@ -39,7 +39,7 @@ const look = (p) => p.evaluate(() => {
   const want = ["きょうのつみかさねを文字で送る", "この1週間のつみかさねを文字で送る", "きょうのつみかさねを日記に書き足す", "今月のつみかさねを文字で送る", "ことしのつみかさねを文字で送る", "ブロックを表にして書き出す"];
   ok(s.head === "送る・書き出す" && want.every((w) => s.btns.includes(w)), "1a. 送る・書き出す and its buttons still there", { head: s.head, btns: s.btns });
   ok(GONE.every((w) => !s.text.includes(w)), "1b. no 「文字はLINEなどに送れます（…）。表は…で開けます。」", GONE.filter((w) => s.text.includes(w)));
-  ok(s.next === "H3:ごほうびの約束" && s.ref && s.gap === s.ref.gap, "1c. ごほうびの約束 under it, as far as under another card", { next: s.next, gap: s.gap, ref: s.ref });
+  ok(s.next === "H3:きょう・あしたのめあて" && s.ref && s.gap === s.ref.gap, "1c. きょう・あしたのめあて under it (ごほうびの約束, there before, taken out 2026-12-01: tsumirewardnote), as far as under another card", { next: s.next, gap: s.gap, ref: s.ref });
   await p.locator("#ts6SendHead").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/tsumisendnote.png" });
   // 2. ブロックを表にして書き出す: the CSV saved (no share sheet here), said
