@@ -9691,7 +9691,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <label class="flabel" for="goalDueAt">時刻</label>
           <div class="ffield"><input type="time" id="goalDueAt"></div>
         </form>
-        <p class="group-foot" id="goalDueFoot"></p>
+        <p class="group-foot" id="goalDueFoot" hidden></p>
         <!-- (目標 その5 ⑩) a press on a cell: writing in it, or checking it (this device's) -->
         <h3 class="group-head" id="goalTapHead">マスを押したとき</h3>
         <div class="card pad goal-tap-card"><div class="seg" role="group" aria-labelledby="goalTapHead" id="goalTap"><button type="button" data-tap="write" aria-pressed="true">書く</button><button type="button" data-tap="check" aria-pressed="false">達成にする</button></div></div>
@@ -24829,7 +24829,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月1日 20:59"; // a90cf24f (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月1日 21:07"; // 9c7d4536 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -40147,8 +40147,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (document.activeElement !== f) f.value = s.at;
     f.disabled = !s.on;
     const n = cellDues().filter((x) => x.deadline >= todayKey).length;
-    $("goalDueFoot").textContent = !s.on ? "オンにすると、マスに付けた期限の日の朝に、その日が期限のマスを1つの通知でお知らせします。"
-      : st === "on" ? `マスの期限の日の ${s.at} に、その日が期限のマスをまとめて、この端末にお知らせします。${n ? `いま期限のついたマスは ${n} あります。` : "マスの期限は、マスの長押しの「期限をつける」で付けられます。"}` : pushWords(st).replace("通知アラーム", "お知らせ");
+    // (on, this device getting them: 「マスの期限の日の 09:00 に、その日が期限のマスをまとめて、この端末にお知らせします。」 (the time as
+    // set) and, with no cell given a 期限, 「マスの期限は、マスの長押しの「期限をつける」で付けられます。」: taken out at the user's call,
+    // 2026-12-01, tools/REMOVED.md; with some, 「いま期限のついたマスは ○ あります。」 kept; with none, the foot hidden)
+    const dueWords = !s.on ? "オンにすると、マスに付けた期限の日の朝に、その日が期限のマスを1つの通知でお知らせします。"
+      : st === "on" ? (n ? `いま期限のついたマスは ${n} あります。` : "") : pushWords(st).replace("通知アラーム", "お知らせ");
+    $("goalDueFoot").textContent = dueWords; $("goalDueFoot").hidden = !dueWords;
     const tap = fiveTapOn(); // ⑩
     for (const b of $("goalTap").querySelectorAll("button")) b.setAttribute("aria-pressed", String((b.dataset.tap === "check") === tap));
     // (書く's, 「マスを押すと、そのマスに書けます。押して達成にしたいときは「達成にする」に。この端末だけの設定です。」: taken out at the
