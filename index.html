@@ -3427,7 +3427,7 @@ ul.list li.rec8-cmp::before { display: none; }
 .ty-times li.top .bar i { background: var(--accent); }
 .ty-times .num { text-align: end; font-variant-numeric: tabular-nums; }
 .ty-memos { margin: 0 calc(-1 * var(--space-2)) -6px; }
-/* つみかさね その10 (2026-11-14). 2 drawn with その8's chart (.ts8-chart); 9 a year's day heading its blocks */
+/* つみかさね その10 (2026-11-14). (2 時間ごとの積み方, drawn with その8's chart: taken out, 2026-12-01); 9 a year's day heading its blocks */
 #ts10New > li > .dot, #ts10Same > li > .dot, #ts10Kind > li > .dot, #ts10Ago .tsumi-hit > .dot { flex: none; width: 12px; height: 12px; border-radius: 3px; }
 #ts10Ago li.dayhead { padding-top: 12px; }
 /* つみかさね その9 (2026-11-14). 1 the card: 30 rounds, six to a row, the stamped ones in the accent with a check */
@@ -9345,9 +9345,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- その8 6 この30日の積み方, 7 連続の記録ベスト5 (the user's calls, 2026-11-14) -->
         <h3 class="group-head" id="ts8ChartHead" hidden>この30日の積み方</h3>
         <div class="card ts8-chart" id="ts8Chart" hidden></div>
-        <!-- その10 2 時間ごとの積み方 (the user's call, 2026-11-14): drawn as この30日の積み方 is -->
-        <h3 class="group-head" id="ts10HourHead" hidden>時間ごとの積み方（この30日）</h3>
-        <div class="card ts8-chart" id="ts10Hour" hidden></div>
+        <!-- (その10 2 時間ごとの積み方（この30日）, a column an hour of the last 30 days' blocks: taken out at the user's call,
+             2026-12-01, tools/REMOVED.md) -->
         <h3 class="group-head" id="ts8RunsHead" hidden>連続の記録ベスト5</h3>
         <ul class="list card" id="ts8Runs" hidden></ul>
         <h3 class="group-head" id="ts7QuizHead" hidden>思い出クイズ</h3>
@@ -24810,7 +24809,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月2日 2:06"; // a6c8fc00 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月2日 2:14"; // c59a7c68 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -31602,7 +31601,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (s?.filledToday && mark(LS_PREFIX + "tsumiStampSeen")) { celebrate(); said.push(`スタンプカード ${fmtN(s.card)} 枚目が、いっぱいになりました！`); }
   }
 
-  // ---------- つみかさね その10 (the user's calls, 2026-11-14): 1 きょうのペース, 2 時間ごとの積み方, 3 予定とつみかさね,
+  // ---------- つみかさね その10 (the user's calls, 2026-11-14): 1 きょうのペース, 2 時間ごとの積み方 (taken out, 2026-12-01), 3 予定とつみかさね,
   // 4 まだ積んだことのない種類, 5 重なっているかもしれない記録, 6 お休みの日のふりかえり, 7 種類ごとに先月とくらべる,
   // 8 週のランキング, 9 1年前のきょうのブロック (10 きょうの目標の達成記録: taken out with it, 2026-11-21). (var, not const: the gear and the card's
   // foot, above, may be drawn before this runs) ----------
@@ -31631,38 +31630,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("ts10PaceLine").hidden = !x;
     if (!x) return;
     $("ts10PaceBtn").textContent = x.ahead ? `いつもよりいいペースです（いつもはこの時間までに ${x.avg} こ、きょうは ${fmtN(x.today)} こ）` : `いつもはこの時間までに ${x.avg} こ。きょうは ${fmtN(x.today)} こです`;
-    $("ts10PaceBtn").onclick = (ev) => tsGearAt(ev, "ts10HourHead");
+    // pressed, to 1日のタイムライン (時間ごとの積み方, where it went before, was taken out at the user's call, 2026-12-01)
+    $("ts10PaceBtn").onclick = (ev) => tsGearAt(ev, "ts6DayHead");
   }
 
-  // 2 時間ごとの積み方: the last 30 days' blocks with their time, a column an hour (0時 to 23時), drawn as この30日の積み方 is
-  // (one series, no key; each column a button named with its hour and count); pressed or pointed at, its count first
-  var ts10HourAt = null;
-  function ts10Hours() {
-    const from = addDays(todayKey, -29), hs = Array(24).fill(0);
-    for (const b of tsumiList()) if (b.day >= from && realT(b)) hs[new Date(b.t).getHours()]++;
-    return hs;
-  }
-  function ts10HourRead(hs) {
-    const box = $("ts10HourRead"), total = sum(hs, (x) => x);
-    if (ts10HourAt != null) { setChildren(box, el("strong", {}, `${fmtN(hs[ts10HourAt])} こ`), ` ${ts10HourAt}時台`); return; }
-    let top = 0;
-    hs.forEach((n, h) => { if (n > hs[top]) top = h; });
-    setChildren(box, `いちばん多いのは ${top}時台（${fmtN(hs[top])} こ）・時刻のわかるブロック ${fmtN(total)} こ`);
-  }
-  function renderTs10Hours() {
-    const hs = ts10Hours(), show = hs.some((n) => n);
-    $("ts10HourHead").hidden = $("ts10Hour").hidden = !show;
-    if (!show) return;
-    const max = Math.max(...hs), top = max <= 5 ? max : Math.ceil(max / 5) * 5;
-    const mark = (h) => { ts10HourAt = h; for (const b of $("ts10Hour").querySelectorAll(".ts8-bar")) b.classList.toggle("on", Number(b.dataset.h) === h); ts10HourRead(hs); };
-    setChildren($("ts10Hour"),
-      el("div", { class: "ts8-plot" }, el("span", { class: "ts8-top", "aria-hidden": "true" }, `${fmtN(top)} こ`),
-        el("div", { class: "ts8-bars", role: "group", "aria-label": "この30日の、時間ごとのブロックの数" }, hs.map((n, h) => el("button", { type: "button", class: "ts8-bar" + (h === ts10HourAt ? " on" : ""), "data-h": String(h), "aria-label": `${h}時台、${n} こ`,
-          onpointerenter: () => mark(h), onfocus: () => mark(h), onclick: () => mark(h) }, n ? el("i", { style: `height: ${Math.max(4, Math.round((n / top) * 100))}%` }) : null)))),
-      el("div", { class: "ts8-x", "aria-hidden": "true" }, el("span", {}, "0時"), el("span", {}, "12時"), el("span", {}, "23時")),
-      el("p", { class: "ts8-read", id: "ts10HourRead", "aria-live": "polite" }));
-    ts10HourRead(hs);
-  }
+  // (2 時間ごとの積み方, the last 30 days' blocks a column an hour (0時 to 23時), pressed or pointed at its count: taken out
+  // at the user's call, 2026-12-01, tools/REMOVED.md; it kept nothing of its own)
 
   // 3 予定とつみかさね: the last 60 days (not today) by how many plans the calendar had on them (くり返しも): none, 1〜2,
   // 3 or more, 3 days or more each and two of them at least, each one's blocks a day on average
@@ -31779,7 +31752,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren($("ts10Ago"), xs.flatMap((x) => [el("li", { class: "dayhead" }, `${x.y}年前・${fmtDayLong(x.d)}（${fmtN(x.bs.length)} こ）`), ...x.bs.map((b) => ts9BlockRow(b, b.text, ts6TimeOf(b) || ""))]));
   }
 
-  function renderTsumiGear10() { renderTs10Hours(); renderTs10Plans(); renderTs10New(); renderTs10Same(); renderTs10Rest(); renderTs10Kinds(); renderTs10Weeks(); renderTs10Ago(); }
+  function renderTsumiGear10() { renderTs10Plans(); renderTs10New(); renderTs10Same(); renderTs10Rest(); renderTs10Kinds(); renderTs10Weeks(); renderTs10Ago(); } // (renderTs10Hours: taken out, 2026-12-01)
   function renderTsumiFoot10() { renderTs10Pace(); }
 
   // ---------- ToDo その2 ①〜⑩ (the user's calls, 2026-11-11): the morning's ToDos as one notification (①), 紙ふぶき once

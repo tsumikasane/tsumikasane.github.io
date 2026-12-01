@@ -53,13 +53,8 @@ const avg = (xs) => (Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10
   ok((await txt(p, "#ts10PaceBtn")) === `いつもよりいいペースです（いつもはこの時間までに ${(Math.round((by / 28) * 10) / 10).toFixed(1)} こ、きょうは 2 こ）`, "1 ahead of the usual pace", await txt(p, "#ts10PaceBtn"));
 
   await p.click("#tsumiSettings"); await wait(p, 800);
-  // 2 時間ごとの積み方
-  const hs = Array(24).fill(0);
-  for (const x of blocks) { const h = (new Date(x.t).getUTCHours() + 9) % 24, m = new Date(x.t).getUTCMinutes(); if (x.d >= addDays(today, -29) && !(h === 12 && m === 0)) hs[h]++; }
-  const top = Math.max(...hs), topH = hs.indexOf(top), axis = top <= 5 ? top : Math.ceil(top / 5) * 5;
-  ok((await p.locator("#ts10Hour .ts8-bar").count()) === 24 && (await txt(p, "#ts10Hour .ts8-top")) === `${axis} こ` && (await txt(p, "#ts10HourRead")) === `いちばん多いのは ${topH}時台（${top} こ）・時刻のわかるブロック ${hs.reduce((a, c) => a + c, 0)} こ`, "2 24 columns, the top and the busiest hour", { read: await txt(p, "#ts10HourRead"), hs });
-  await p.locator("#ts10Hour .ts8-bar").nth(21).click(); await wait(p);
-  ok((await txt(p, "#ts10HourRead")) === `${hs[21]} こ 21時台` && (await p.getAttribute("#ts10Hour .ts8-bar:nth-child(19)", "aria-label")) === `18時台、${hs[18]} こ`, "2 an hour pressed: its count first; each named", await txt(p, "#ts10HourRead"));
+  // 2 時間ごとの積み方: taken out (the user's call, 2026-12-01, tools/REMOVED.md): not in the gear
+  ok(!(await p.$("#ts10Hour")) && !(await p.$("#ts10HourHead")) && !(await txt(p, "#tsumiGroup")).includes("時間ごとの積み方"), "2 (taken out) no 時間ごとの積み方");
   // 3 予定とつみかさね
   const g = { none: [], few: [], many: [] };
   for (let i = 60; i >= 1; i--) { const d = addDays(today, -i), n = plans.get(d) || 0; g[n === 0 ? "none" : n <= 2 ? "few" : "many"].push(perDay.get(d) || 0); }
