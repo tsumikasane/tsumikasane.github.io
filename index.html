@@ -9496,7 +9496,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <div class="ffield"><input type="date" id="tsumiAnnivDay"></div>
           <div class="actions"><button class="btn" type="submit"><svg class="icon" width="24" height="24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>登録する</button></div>
         </form>
-        <p class="group-foot" id="tsumiAnnivFoot">毎年その日に、つみねこがパーティーの帽子をかぶってお祝いします。</p>
+        <!-- (its words, 「毎年その日に、つみねこがパーティーの帽子をかぶってお祝いします。」: taken out at the user's call, 2026-12-01,
+             tools/REMOVED.md; the foot kept, hidden, for 名前を入れてください。 and 日付を選んでください。) -->
+        <p class="group-foot" id="tsumiAnnivFoot" hidden></p>
         <!-- その5 7 はじめてからの記念日 (the user's call, 2026-11-13) -->
         <p class="group-foot" id="tsumiStartFoot" hidden></p>
         <!-- ⑨ つみねこの着せかえ: taken out at the user's call, 2026-11-21 (what it wears by the season and its count stays) -->
@@ -24833,7 +24835,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月1日 22:34"; // 2964c52a (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月1日 22:44"; // 5eca2074 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -30585,8 +30587,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   $("tsumiAnnivForm").addEventListener("submit", (ev) => {
     ev.preventDefault();
     const name = oneLine($("tsumiAnnivName").value).slice(0, 20), day = $("tsumiAnnivDay").value, foot = $("tsumiAnnivFoot");
-    if (!name || !isDay(day)) { foot.textContent = !name ? "名前を入れてください。" : "日付を選んでください。"; return; }
-    foot.textContent = "毎年その日に、つみねこがパーティーの帽子をかぶってお祝いします。";
+    if (!name || !isDay(day)) { foot.textContent = !name ? "名前を入れてください。" : "日付を選んでください。"; foot.hidden = false; return; }
+    // (its words when all is well, 「毎年その日に、つみねこがパーティーの帽子をかぶってお祝いします。」: taken out at the user's call,
+    // 2026-12-01, tools/REMOVED.md; the foot hidden then)
+    foot.textContent = ""; foot.hidden = true;
     const was = tsAnnivs();
     act(() => settings.set(ANNIV_ID, { items: [...was, { id: uid(), name, md: day.slice(5) }], updatedAt: Date.now() }));
     $("tsumiAnnivForm").reset();
