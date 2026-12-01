@@ -1,7 +1,8 @@
 // ToDo (the user's calls, 2026-12-01): 週のふりかえり in the gear, first its words, then the whole of it taken out (its お知らせ,
 // 曜日 and 時刻): not in the gear; with its record on (kept with the account), no 週のふりかえり in the list sent to the
 // notification server (one of the test's own here); the record left as it was; no gap left (左スワイプのボタン right after
-// 長く手つかずのToDo, as far under it as 前の晩のまとめ under 左スワイプのボタン). Kept: その他's 週のふりかえり (without 「決めた曜日
+// スワイプ (長く手つかずのToDo, there before, taken out too, 2026-12-01: todosomenote), as far under it as 前の晩のまとめ under
+// 左スワイプのボタン). Kept: その他's 週のふりかえり (without 「決めた曜日
 // と時刻にお知らせすることもできます」), できることの一覧's 週のふりかえり (without 「「編集」でお知らせも」). No errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -13,7 +14,7 @@ const DAY = "2026-12-01"; // (a Tuesday)
 const GONE = ["週のふりかえりのお知らせ", "1週間を順番に見直せます", "決めた曜日と時刻にお知らせ", "「編集」でお知らせも"];
 const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone", "sheetCancel"].map((id) => document.getElementById(id)).find((x) => x && !x.hidden); b?.click(); }); await p.waitForTimeout(700); };
 const look = (p) => p.evaluate(() => {
-  const some = document.getElementById("td13SomeDays")?.closest("form"), sw = document.getElementById("td16SwipeForm"), box = some?.closest("dialog") || document.body;
+  const some = document.getElementById("td11SwipeOn")?.closest("ul"), sw = document.getElementById("td16SwipeForm"), box = some?.closest("dialog") || document.body;
   const vis = (n) => { while (n && (n.hidden || getComputedStyle(n).display === "none")) n = n.nextElementSibling; return n; };
   const gap = (a, b) => (a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null);
   const next = vis(some?.nextElementSibling), swNext = vis(sw?.nextElementSibling);
@@ -36,14 +37,14 @@ const look = (p) => p.evaluate(() => {
   for (let i = 0; i < 32 && !sent.length; i++) await p.waitForTimeout(250);
   const rev = sent.flat().filter((a) => a && (a.title === "週のふりかえり" || String(a.tag || "").startsWith("td-review:")));
   ok(sent.length > 0 && !rev.length, "1. its record on: the list sent has no 週のふりかえり", { sends: sent.length, alarms: sent.flat().map((a) => a.title).slice(0, 6), rev: rev.length });
-  // 2. the gear: no 週のふりかえり; 左スワイプのボタン right after 長く手つかずのToDo
+  // 2. the gear: no 週のふりかえり; 左スワイプのボタン right after スワイプ
   await p.click("#todoSettings"); await p.waitForTimeout(900);
   const s = await look(p);
   ok(!s.els.length && !s.heads.includes("週のふりかえり") && GONE.every((w) => !s.text.includes(w)), "2a. no 週のふりかえり (お知らせ, 曜日, 時刻) in the gear", { els: s.els, heads: s.heads, found: GONE.filter((w) => s.text.includes(w)) });
-  ok(s.next === "H3:左スワイプのボタン" && s.swNext === "H3:前の晩のまとめ" && s.gapSome >= 0 && s.gapSome === s.gapSwipe, "2b. 左スワイプのボタン right after 長く手つかずのToDo, as far under it as 前の晩のまとめ under 左スワイプのボタン", { next: s.next, gapSome: s.gapSome, swNext: s.swNext, gapSwipe: s.gapSwipe });
+  ok(s.next === "H3:左スワイプのボタン" && s.swNext === "H3:前の晩のまとめ" && s.gapSome >= 0 && s.gapSome === s.gapSwipe, "2b. 左スワイプのボタン right after スワイプ (長く手つかずのToDo taken out too), as far under it as 前の晩のまとめ under 左スワイプのボタン", { next: s.next, gapSome: s.gapSome, swNext: s.swNext, gapSwipe: s.gapSwipe });
   const set = (await ls(p, "settings")).find((x) => x.id === "td14");
   ok(set?.review?.on === true && set.review.wd === 2 && set.review.at === "21:00", "2c. its record left as it was", set);
-  await p.locator("#td13SomeDays").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
+  await p.locator("#td11SwipeOn").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/todorevnote.png" });
   await closeSheet(p);
   // 3. その他's 週のふりかえり as before, without its お知らせ's words

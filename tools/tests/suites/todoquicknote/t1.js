@@ -30,7 +30,7 @@ const look = (p) => p.evaluate(() => {
   let s = await look(p);
   ok(s.head === "期限のボタン" && JSON.stringify(s.rows) === '[["あした",true],["あさって",false],["週末",false],["来週のはじめ",false],["2週間後",false],["月末",false],["来月",false]]', "1a. 期限のボタン, あした (on) and あさって〜来月 (off at first) still there", { head: s.head, rows: s.rows });
   ok(!s.text.includes(GONE) && !s.sec.includes("となりに出す"), "1b. no 「期限の「きょう・あした」のとなりに出すボタンです。」", s.sec);
-  ok(s.next === "H3:スワイプ" && s.swNext === "H3:長く手つかずのToDo" && s.gapQuick >= 0 && s.gapQuick === s.gapSwipe, "1c. スワイプ after it, as far under it as 長く手つかずのToDo (期限切れ and 一覧の文字の大きさ, there before, taken out 2026-12-01) under スワイプ", { next: s.next, gapQuick: s.gapQuick, swNext: s.swNext, gapSwipe: s.gapSwipe });
+  ok(s.next === "H3:スワイプ" && s.swNext === "H3:左スワイプのボタン" && s.gapQuick >= 0 && s.gapQuick === s.gapSwipe, "1c. スワイプ after it, (左スワイプのボタン now) as far under it as 長く手つかずのToDo (期限切れ and 一覧の文字の大きさ, there before, taken out 2026-12-01) under スワイプ", { next: s.next, gapQuick: s.gapQuick, swNext: s.swNext, gapSwipe: s.gapSwipe });
   await p.locator("#td11QuickList").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/todoquicknote.png" });
   // 2. 週末 on: kept, still no words

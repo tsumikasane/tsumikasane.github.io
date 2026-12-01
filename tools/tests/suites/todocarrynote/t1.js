@@ -1,7 +1,8 @@
 // ToDo (the user's calls, 2026-12-01): 期限切れ in the gear, first its words (「ToDoのページを開いたとき、期限切れのToDoを自動で
 // きょうに移します（元に戻せます）。」), then the whole of it taken out: no 期限切れ, no 期限切れをきょうに持ち越す; with its record
 // on (kept with the account), a ToDo past its 期限 stays where it is as ToDo's page is open, nothing said; the record left as it
-// was; no gap left (長く手つかずのToDo right after スワイプ (一覧の文字の大きさ, there before, taken out 2026-12-01: todosizenote), as far
+// was; no gap left (左スワイプのボタン right after スワイプ (一覧の文字の大きさ, 長く手つかずのToDo and 週のふりかえり, there before, taken
+// out 2026-12-01), as far
 // under it as スワイプ under 期限のボタン); その他's 期限切れを
 // 1件ずつ片づける as before. No errors
 const { chromium } = require("playwright");
@@ -36,11 +37,11 @@ const look = (p) => p.evaluate(() => {
   for (let i = 0; i < 12; i++) { await p.waitForTimeout(250); st += await status(p); }
   let ts = await ls(p, "todos");
   ok(ts.find((x) => x.id === "late")?.due === "2026-11-30" && ts.find((x) => x.id === "next")?.due === "2026-12-03" && !st.includes("持ち越しました"), "1. its record on: none carried to きょう, nothing said", { late: ts.find((x) => x.id === "late")?.due, st: st.slice(0, 80) });
-  // 2. the gear: no 期限切れ, no switch; 長く手つかずのToDo right after スワイプ
+  // 2. the gear: no 期限切れ, no switch; 左スワイプのボタン right after スワイプ
   await p.click("#todoSettings"); await p.waitForTimeout(900);
   const s = await look(p);
   ok(!s.on && !s.heads.includes("期限切れ") && GONE.every((w) => !s.text.includes(w)), "2a. no 期限切れ nor 期限切れをきょうに持ち越す in the gear", { on: s.on, heads: s.heads, found: GONE.filter((w) => s.text.includes(w)) });
-  ok(s.swNext === "H3:長く手つかずのToDo" && s.qNext === "H3:スワイプ" && s.gapSwipe >= 0 && s.gapSwipe === s.gapQuick, "2b. 長く手つかずのToDo right after スワイプ, as far under it as スワイプ under 期限のボタン", { swNext: s.swNext, gapSwipe: s.gapSwipe, qNext: s.qNext, gapQuick: s.gapQuick });
+  ok(s.swNext === "H3:左スワイプのボタン" && s.qNext === "H3:スワイプ" && s.gapSwipe >= 0 && s.gapSwipe === s.gapQuick, "2b. 左スワイプのボタン (長く手つかずのToDo right after スワイプ, as far under it as スワイプ under 期限のボタン", { swNext: s.swNext, gapSwipe: s.gapSwipe, qNext: s.qNext, gapQuick: s.gapQuick });
   const set = (await ls(p, "settings")).find((x) => x.id === "td12");
   ok(set?.carry === true, "2c. its record left as it was", set);
   await p.locator("#td11SwipeOn").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);

@@ -24846,7 +24846,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月2日 1:24"; // f6118d3e (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月2日 1:34"; // e3e9771e (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -48270,8 +48270,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("ul", { class: "list card td11-switches" }, td11Switch("td11SwipeOn", "右にスワイプで完了", !s.swipeOff, (on) => td11Put({ swipeOff: !on }))),
       el("p", { class: "group-foot", hidden: true }));
     // (スワイプ's foot, 「ToDoの行を右にスワイプして離すと、完了にします（元に戻せます）。」: taken out at the user's call, 2026-12-01,
-    // tools/REMOVED.md; the foot kept, empty and hidden, as 長く手つかずのToDo comes after it (期限切れ and 一覧の文字の大きさ, before
-    // it, taken out 2026-12-01))
+    // tools/REMOVED.md; the foot kept, empty and hidden, as 左スワイプのボタン comes after it (期限切れ, 一覧の文字の大きさ, 長く手つかず
+    // のToDo and 週のふりかえり, before it, taken out 2026-12-01))
     $("todoSwipeHint")?.append(el("span", { class: "phrase td11-hint" }, "右にスワイプすると、完了にできます。"));
     renderTd11Settings();
   }
@@ -48592,12 +48592,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (②), ひみつ (③), the list's letters bigger or smaller (④; taken out 2026-12-01, tools/REMOVED.md), 節目 of ToDos done
   // (⑤), those with no list put in one (⑥),
   // the same ToDo twice made one (⑦), the day's theme (⑧; taken out 2026-11-26, tools/REMOVED.md), long untouched ones to
-  // いつかやる by themselves (⑨), and a name
+  // いつかやる by themselves (⑨; taken out 2026-12-01, tools/REMOVED.md), and a name
   // of several split into ToDos (⑩). Function declarations and var, as the page may draw before this runs ----------
   var todoThirteen = false;
-  var td13NoListIds = [], td13NoListAt = 0, td13NoListDid = 0, td13SomeT = null, td13MileWas = null;
+  var td13NoListIds = [], td13NoListAt = 0, td13NoListDid = 0, td13MileWas = null; // (⑨'s timer: gone with it, 2026-12-01)
   // kept with the account (td13): ⑤ the 節目 celebrated, ⑧ the day's theme (kept as it was; nothing shows it since
-  // 2026-11-26), ⑨ after how many days (0: off)
+  // 2026-11-26), ⑨ after how many days (0: off; kept as it was, so ⑤'s saving keeps it too; nothing reads it since ⑨ went,
+  // 2026-12-01)
   function td13Set() {
     const v = settings.get("td13") || {};
     return { miles: Array.isArray(v.miles) ? v.miles.filter((n) => Number.isFinite(n)) : [], theme: v.theme && isDay(v.theme.day || "") && typeof v.theme.text === "string" ? v.theme : null,
@@ -48757,29 +48758,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ⑧ きょうのテーマ (a line over ToDo's list for the day, written in place): taken out at the user's call (2026-11-26,
   // tools/REMOVED.md). The theme kept with the account (td13's theme) stays, read by nothing now
 
-  // ⑨ 長く手つかずをいつかやるへ (編集; off at first): those with no 期限, not repeating, waiting or put aside, added that
-  // many days ago and more, go under いつかやる by themselves as ToDo's page opens; said with 元に戻す (those taken back
-  // stay for the day, on this device)
-  const TD13_KEPT = LS_PREFIX + "td13Kept";
-  function td13SomeList() {
-    const n = td13Set().someDays;
-    if (!n || !todoEight) return [];
-    const from = Date.now() - n * 864e5;
-    return todos.items.filter((t) => !t.done && typeof t.text === "string" && !t.due && !t.repeat && !t.someday && !t.pin && !tdWaiting(t) && !tdLater(t) && !tdToday(t) && !(todoFive && td5CheckList(t)) && !(todoFour && td4ShopList(t))
-      && num(t.createdAt) > 1.5e12 && num(t.createdAt) < from && !(num(t.someBack) > from));
-  }
-  // one brought back from いつかやる stays: kept on it when (someBack)
-  const td13SomeBackBase = td8SomeBack;
-  td8SomeBack = function (t, due) { td13SomeBackBase(t, due); if (todoThirteen && todos.get(t.id) && !todos.get(t.id).someday) todos.get(t.id).someBack = Date.now(); };
-  function td13SomeCheck() {
-    if (!todoThirteen || !td13Set().someDays || tab !== "todo" || document.visibilityState !== "visible" || sheetEl.open || todoMenu.open) return;
-    const kept = lsJson(TD13_KEPT), skip = new Set(kept && kept.day === todayKey && Array.isArray(kept.ids) ? kept.ids : []);
-    const go = td13SomeList().filter((t) => !skip.has(t.id));
-    if (!go.length) return;
-    const undo = tdUndoOf(go), ids = go.map((t) => t.id), at = Date.now();
-    act(() => todos.updateMany(go.map((x) => [x.id, { someday: true, someAt: at }])));
-    flash(`${td13Set().someDays}日以上手つかずのToDoを ${go.length} 件、「いつかやる」に移しました`, () => { lsJsonPut(TD13_KEPT, { day: todayKey, ids: [...skip, ...ids] }); undo(); });
-  }
+  // (⑨ 長く手つかずをいつかやるへ, those with no 期限 left that many days moved under いつかやる by themselves as ToDo's page
+  // opened, said with 元に戻す, and 編集's 長く手つかずのToDo (いつかやるへ: 移さない・30〜180日たったら): taken out at the user's
+  // call, 2026-12-01, tools/REMOVED.md. The days picked (td13's someDays) are left with the account, the ones taken back for
+  // the day (this device's td13Kept) in this browser, and someBack on the ToDos brought back, all read by nothing)
 
   // ⑩ 名前を分ける (a row's menu, when its name lists several: 牛乳、卵、パン / 牛乳・卵 / a, b): one ToDo each, the same
   // 期限, time, list, label and 重要; the first keeps the rest of it (memo, steps). 元に戻す takes it back to one
@@ -48827,8 +48809,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!todoThirteen) return g;
     const add = (head, rows) => { const x = g.find(([h]) => h === head); if (x) x[1].push(...rows); else g.push([head, rows]); };
     add("期限とお知らせ", [["時間をおいて知らせる", "長押し。30分後・1時間後・今夜・あしたの朝など"]]);
-    add("整理する", [["ひみつのToDo", "長押し。一覧では名前を隠します"], ["名前を分ける", "長押し。「牛乳、卵、パン」を3件に"], ["リストなし・同じ名前の整理", "「その他」"],
-      ["長く手つかずをいつかやるへ", "「編集」。期限のないToDoを、決めた日数で自動で"]]); // (文字の大きさ: gone with ④, 2026-12-01)
+    add("整理する", [["ひみつのToDo", "長押し。一覧では名前を隠します"], ["名前を分ける", "長押し。「牛乳、卵、パン」を3件に"], ["リストなし・同じ名前の整理", "「その他」"]]); // (文字の大きさ: gone with ④, and 長く手つかずをいつかやるへ with ⑨, 2026-12-01)
     add("ふりかえる", [["節目のお祝い", "10・50・100件目…の完了で紙ふぶき。「ToDoの記録」に次の節目"]]);
     add("ほかとつなぐ", [["このToDoを送る", "長押し。1件をLINEなどに"]]);
     return g;
@@ -48840,40 +48821,19 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const keep = todos.items.filter(td13Secret).map((t) => [t, t.text, t.memo, t.steps]);
     try { for (const [t] of keep) { t.text = TD13_SECRET; t.memo = undefined; t.steps = undefined; } return td13PrintBase(); } finally { for (const [t, s, m, st] of keep) { t.text = s; t.memo = m; t.steps = st; } }
   };
-  // after the list is drawn: ③ the secret ones hidden, ⑨ the check (⑧ the theme: taken out, 2026-11-26; ④ its size: taken
-  // out, 2026-12-01)
+  // after the list is drawn: ③ the secret ones hidden (⑧ the theme: taken out, 2026-11-26; ④ its size and ⑨ the check:
+  // taken out, 2026-12-01)
   const td13RenderBase = renderTodos;
   renderTodos = function () {
     td13RenderBase();
     if (!todoThirteen) return;
     draw(td13Mask);
-    if (td13Set().someDays) { clearTimeout(td13SomeT); td13SomeT = setTimeout(td13SomeCheck, 1000); }
   };
-  document.addEventListener("visibilitychange", () => { if (todoThirteen && document.visibilityState === "visible" && td13Set().someDays) { clearTimeout(td13SomeT); td13SomeT = setTimeout(td13SomeCheck, 1000); } });
 
-  // ToDo's 編集: ⑨ the days (④ the size, 一覧の文字の大きさ, before them: taken out at the user's call, 2026-12-01,
+  // (ToDo's 編集's 一覧の文字の大きさ (④) and 長く手つかずのToDo (⑨): taken out at the user's calls, 2026-12-01,
   // tools/REMOVED.md)
-  function td13InitSettings() {
-    const foot = $("td11SwipeOn")?.closest("ul")?.nextElementSibling; // (スワイプ's foot: 期限切れ, between them, taken out 2026-12-01)
-    if (!foot) return;
-    foot.after(el("h3", { class: "group-head" }, "長く手つかずのToDo"),
-      el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() }, el("label", { class: "flabel", for: "td13SomeDays" }, "いつかやるへ"),
-        el("div", { class: "ffield" }, el("select", { id: "td13SomeDays", onchange: (ev) => td13Put({ someDays: Number(ev.target.value) || 0 }) },
-          [[0, "移さない"], [30, "30日たったら"], [60, "60日たったら"], [90, "90日たったら"], [180, "180日たったら"]].map(([v, n]) => el("option", { value: v }, n))))),
-      el("p", { class: "group-foot", hidden: true }));
-    // (長く手つかずのToDo's foot, 「期限のないToDoが、追加してからその日数たっても残っていたら、自動で「いつかやる」に移します（元に戻せ
-    // ます）。」: taken out at the user's call, 2026-12-01, tools/REMOVED.md; the foot kept, empty and hidden, as 左スワイプのボタン comes after
-    // it (週のふりかえり, before it, taken out 2026-12-01))
-    renderTd13Settings();
-  }
-  function renderTd13Settings() {
-    if ($("td13SomeDays") && document.activeElement !== $("td13SomeDays")) $("td13SomeDays").value = String(td13Set().someDays);
-  }
-  const td13SettingsBase = renderTd11Settings;
-  renderTd11Settings = function () { td13SettingsBase(); if (todoThirteen) renderTd13Settings(); };
 
-  td13InitSettings();
-  todoThirteen = true; // (td13SizeApply: gone with ④, 2026-12-01)
+  todoThirteen = true; // (td13SizeApply: gone with ④, td13InitSettings with ⑨, 2026-12-01)
 
   // ---------- ToDo その14 ①〜⑩ (the user's calls, 2026-11-14): a repeat's days done on a month's calendar (①), the steps
   // given 期限 up to the ToDo's (②), lines written indented made steps (③), a list copied (④), a list's memo (⑤), time
@@ -49277,7 +49237,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // (ToDo's 編集's 週のふりかえり, ⑨'s お知らせ: its switch, 曜日 and 時刻: taken out with it, 2026-12-01; 左スワイプのボタン, after
-  // it, now after 長く手つかずのToDo)
+  // it, now after スワイプ)
 
   td14InitForms(); // (td14InitSettings: taken out with ⑨'s お知らせ, 2026-12-01)
   todoFourteen = true;
@@ -49981,7 +49941,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ToDo's 編集: ④ the swipe's buttons
   function td16InitSettings() {
-    const foot = $("td13SomeDays")?.closest("form")?.nextElementSibling; // (長く手つかずのToDo's foot: 週のふりかえり, between them, taken out 2026-12-01)
+    const foot = $("td11SwipeOn")?.closest("ul")?.nextElementSibling; // (スワイプ's foot: 期限切れ, 一覧の文字の大きさ, 長く手つかずのToDo and 週のふりかえり, between them, taken out 2026-12-01)
     if (!foot) return;
     const sel = (i) => el("select", { id: `td16Swipe${i}`, "aria-label": `左スワイプの ${i + 1} つ目のボタン`, onchange: (ev) => { const sw = [...td16Set().swipe]; sw[i] = ev.target.value; td16Put({ swipe: sw }); renderTodos(); } },
       el("option", { value: "" }, "なし"), TD16_ACTS.map(([k, n]) => el("option", { value: k }, n)));

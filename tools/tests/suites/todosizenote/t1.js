@@ -1,6 +1,7 @@
 // ToDo (the user's calls, 2026-12-01): 一覧の文字の大きさ in the gear, first its words (「ToDoの一覧の文字と行の大きさです。この端末
 // だけの設定です。」), then the whole of it taken out: no 一覧の文字の大きさ (小さめ・ふつう・大きめ・特大); on a device with 特大
-// picked, the list as ふつう, the pick left as it was; no gap left (長く手つかずのToDo right after スワイプ, as far under it as スワイプ
+// picked, the list as ふつう, the pick left as it was; no gap left (左スワイプのボタン right after スワイプ (長く手つかずのToDo and
+// 週のふりかえり, there before, taken out 2026-12-01: todosomenote, todorevnote), as far under it as スワイプ
 // under 期限のボタン); できることの一覧 without 文字の大きさ. No errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -31,19 +32,19 @@ const look = (p) => p.evaluate(() => {
   const zoom = await p.evaluate(() => { const l = document.getElementById("todoList"); return [l?.style.zoom ?? null, l ? getComputedStyle(l).zoom : null]; });
   const kept = await p.evaluate((P) => localStorage.getItem(P + "td13Size"), P);
   ok(zoom[0] === "" && (zoom[1] === "1" || zoom[1] === "normal") && kept === "xl", "1. 特大 picked before: the list as ふつう, the pick left as it was", { zoom, kept });
-  // 2. the gear: no 一覧の文字の大きさ; 長く手つかずのToDo right after スワイプ
+  // 2. the gear: no 一覧の文字の大きさ; 左スワイプのボタン right after スワイプ
   await p.click("#todoSettings"); await p.waitForTimeout(900);
   const s = await look(p);
   ok(!s.seg && !s.heads.includes("一覧の文字の大きさ") && GONE.every((w) => !s.text.includes(w)), "2a. no 一覧の文字の大きさ (小さめ・ふつう・大きめ・特大) in the gear", { seg: s.seg, heads: s.heads, found: GONE.filter((w) => s.text.includes(w)) });
-  ok(s.swNext === "H3:長く手つかずのToDo" && s.qNext === "H3:スワイプ" && s.gapSwipe >= 0 && s.gapSwipe === s.gapQuick, "2b. 長く手つかずのToDo right after スワイプ, as far under it as スワイプ under 期限のボタン", { swNext: s.swNext, gapSwipe: s.gapSwipe, qNext: s.qNext, gapQuick: s.gapQuick });
+  ok(s.swNext === "H3:左スワイプのボタン" && s.qNext === "H3:スワイプ" && s.gapSwipe >= 0 && s.gapSwipe === s.gapQuick, "2b. 左スワイプのボタン (長く手つかずのToDo right after スワイプ, as far under it as スワイプ under 期限のボタン", { swNext: s.swNext, gapSwipe: s.gapSwipe, qNext: s.qNext, gapQuick: s.gapQuick });
   await p.locator("#td11SwipeOn").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/todosizenote.png" });
   await closeSheet(p);
-  // 3. できることの一覧: no 文字の大きさ (長く手つかず and the rest there)
+  // 3. できることの一覧: no 文字の大きさ (リストなし・同じ名前の整理 and the rest there)
   await p.click("#todoMore"); await p.waitForTimeout(400);
   await p.locator("#todoMenuGroup button", { hasText: "できることの一覧" }).first().click(); await p.waitForTimeout(800);
   const guide = await p.evaluate(() => document.querySelector("dialog[open]")?.innerText || "");
-  ok(guide.includes("長く手つかずをいつかやるへ") && !guide.includes("一覧の文字を大きく・小さく") && !/(^|\n)文字の大きさ/.test(guide), "3. できることの一覧: no 文字の大きさ (長く手つかずをいつかやるへ there)", guide.slice(0, 120));
+  ok(guide.includes("リストなし・同じ名前の整理") && !guide.includes("一覧の文字を大きく・小さく") && !/(^|\n)文字の大きさ/.test(guide), "3. できることの一覧: no 文字の大きさ (長く手つかずをいつかやるへ there)", guide.slice(0, 120));
   await closeSheet(p);
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();

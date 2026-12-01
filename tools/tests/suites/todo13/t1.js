@@ -66,10 +66,8 @@ async function open(b, when, o = {}) {
   await p.click("#todoSettings"); await p.waitForTimeout(800);
   ok(!(await p.$("#td13SizeSeg")) && !(await p.evaluate(() => document.querySelector("dialog[open]")?.innerText || "")).includes("一覧の文字の大きさ")
     && (await p.evaluate(() => document.getElementById("todoList").style.zoom)) === "", "④ (taken out) no 一覧の文字の大きさ; the list as ふつう");
-  // ⑨'s menu, while here
-  await p.selectOption("#td13SomeDays", "30"); await p.waitForTimeout(200);
-  ok((await W(p, "set")).someDays === 30, "⑨ set in 編集");
-  await p.selectOption("#td13SomeDays", "0"); await p.waitForTimeout(200);
+  // ⑨'s menu, while here: taken out at the user's call (2026-12-01, tools/REMOVED.md)
+  ok(!(await p.$("#td13SomeDays")) && !(await p.evaluate(() => document.querySelector("dialog[open]")?.innerText || "")).includes("長く手つかずのToDo"), "⑨ (taken out) no 長く手つかずのToDo in 編集");
   await p.click("#sheetDone"); await p.waitForTimeout(700);
 
   // ---- ⑤ 節目: the 50th
@@ -108,13 +106,12 @@ async function open(b, when, o = {}) {
   ok(!(await p.$("#td13Theme")) && !(await p.$("#td13ThemeText")) && !(await p.evaluate(() => document.getElementById("sec-todo").innerText)).includes("きょうのテーマ")
     && !(await p.evaluate(() => document.getElementById("sec-todo").innerText)).includes("レポートを終わらせる"), "⑧ none over the list, the theme kept not shown");
 
-  // ---- ⑨ 長く手つかず → いつかやる
+  // ---- ⑨ 長く手つかず → いつかやる: taken out at the user's call (2026-12-01, tools/REMOVED.md): its record at 60 days (kept
+  // with the account), an old one stays where it is, nothing said
   await W(p, "add", { text: "古いアイデア", createdAt: Date.parse("2026-08-01T09:00:00+09:00") }); await p.waitForTimeout(200);
   await W(p, "setting", "td13", { ...(await W(p, "set")), someDays: 60, updatedAt: Date.now() }); await p.waitForTimeout(1800);
   const old = (await byText(p, "古いアイデア"))[0];
-  ok(old.someday === true && (await status(p)).includes("60日以上手つかずのToDo"), "⑨ moved to いつかやる", [old, await status(p)]);
-  await undo(p); await p.waitForTimeout(1800);
-  ok(!(await byText(p, "古いアイデア"))[0].someday, "⑨ 元に戻す: stays for the day");
+  ok(!old.someday && !(await status(p)).includes("手つかずのToDo") && (await W(p, "set")).someDays === 60, "⑨ (taken out) its record at 60 days: not moved, nothing said, the record kept", [old, await status(p)]);
   await W(p, "setting", "td13", { ...(await W(p, "set")), someDays: 0, updatedAt: Date.now() });
   ok((await W(p, "set")).theme?.text === "レポートを終わらせる", "⑧ the theme kept from before stays", await W(p, "set"));
 
