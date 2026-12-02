@@ -9478,12 +9478,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
              ○日目の○年○月○日（○）です。」: taken out at the user's call, 2026-12-01, tools/REMOVED.md, with the foot they were in.
              The days themselves kept: on one, 「きょうは…。おめでとう！」 on the page, つみねこ in its party hat, 紙ふぶき) -->
         <!-- ⑨ つみねこの着せかえ: taken out at the user's call, 2026-11-21 (what it wears by the season and its count stays) -->
-        <!-- 模様 and 積んだときの音 (the user's calls) -->
+        <!-- 模様 and 再生の音楽 (the user's calls). 積んだときの音, a soft knock as blocks land: taken out at the user's call
+             (2026-12-02, tools/REMOVED.md). Its switch turned 再生に音楽 (その3 8) on too, so it stays for that alone, as 再生の音楽
+             (this device's setting as it was) -->
         <h3 class="group-head" id="tsumiLookHead">見え方と音</h3>
         <form class="add" id="tsumiLookForm" autocomplete="off" onsubmit="return false">
           <label class="flabel" for="tsumiPattern">模様</label>
           <div class="ffield"><input type="checkbox" id="tsumiPattern" class="switch" role="switch"></div>
-          <label class="flabel" for="tsumiSound">積んだときの音</label>
+          <label class="flabel" for="tsumiSound">再生の音楽</label>
           <div class="ffield"><input type="checkbox" id="tsumiSound" class="switch" role="switch"></div>
           <label class="flabel" for="tsumiScene">高さで変わる景色</label>
           <div class="ffield"><input type="checkbox" id="tsumiScene" class="switch" role="switch"></div>
@@ -9497,8 +9499,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
              「朝・昼・夕方・夜で空の色が、季節で舞うもの（春は桜、初夏の夜は蛍、秋は紅葉、冬は雪）が変わります。いまは「…」。」,
              「ほめことばは、きょう積んだブロックが落ちてきたときに、つみねこが言ってくれます。」 and 「模様をオンにすると、ブロックとつみあげた
              記録の色の見本に種類ごとの模様がつき、色の近い種類も見分けやすくなります。音はこの端末だけの設定です。」: taken out at the
-             user's call, 2026-12-01, tools/REMOVED.md. 模様, 積んだときの音 (still this device's), 高さで変わる景色, 時間と季節の空 and
-             つみねこのほめことば, and what they do, stay) -->
+             user's call, 2026-12-01, tools/REMOVED.md. 模様, 再生の音楽 (still this device's; 積んだときの音 taken out 2026-12-02),
+             高さで変わる景色, 時間と季節の空 and つみねこのほめことば, and what they do, stay) -->
         <!-- (お休みの日: きょうをお休みにする, a day picked, the ones to come with やめる, the same days as ルーティーン's お休み:
              taken out at the user's call, 2026-11-26, tools/REMOVED.md. The days taken off stay お休み) -->
         <!-- その10 6 お休みの日のふりかえり (the user's call, 2026-11-14) -->
@@ -22999,10 +23001,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function drawTsumi(now = 0) {
     if (tsumiCal && tsumiShown.length) { syncTsumiViews(); renderTsumiPillars(); return; } // 種類 in place of the stairs
     const a = tsumiAnim, t = a ? now || performance.now() : 0;
-    // 積んだときの音 (the user's call): a soft knock as blocks land (not in a replay)
-    // 再生に音楽 (the user's call): in a replay (a year's, a span's), the newest block landed rings its kind's note
+    // (積んだときの音, a soft knock as blocks land outside a replay: taken out at the user's call, 2026-12-02,
+    // tools/REMOVED.md)
+    // 再生に音楽 (the user's call): in a replay (a year's, a span's), the newest block landed rings its kind's note, with
+    // 再生の音楽 on
     if (a && a.replay && a.step > 0 && tsSoundOn()) { const landed = clampTo(Math.floor((t - a.start - 380) / a.step) + 1, 0, (a.to ?? tsumiShown.length) - a.from); if (landed > (a.knocked || 0)) { a.knocked = landed; const b = tsumiShown[a.from + landed - 1]; if (b) tsNote(b.kind); } }
-    if (a && !a.replay && a.step > 0) { const landed = clampTo(Math.floor((t - a.start - 380) / a.step) + 1, 0, tsumiShown.length - a.from); if (landed > (a.knocked || 0)) { a.knocked = landed; tsKnock(); } }
     $("tsumiBody").classList.toggle("beside", !!tsumiSideW()); // ◀ ▶ and the words beside the stairs or under them
     const L = tsumiLayout(), { n, k, cols, W, axis, pitch, C, R, near } = L, r = n - (k * (k + 1)) / 2;
     let [c0, r0] = near ? tsumiAnchor || L.summit : [0, 0];
@@ -24816,7 +24819,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月2日 15:04"; // 2c811944 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月2日 15:23"; // 13c7cf30 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -30161,30 +30164,17 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
     x.restore();
   }
-  // 10 積んだときの音: a soft knock (a short tone falling), at most one in 70 ms; this device's setting, off at first.
-  // iPhone plays sound only once a press has let it: the first press readies it
+  // 10 積んだときの音 (a soft knock as blocks land): taken out at the user's call (2026-12-02, tools/REMOVED.md). Its switch
+  // turned 再生に音楽 (その3 8) on too, so it stays for that alone, as 再生の音楽: this device's setting (as it was), off at
+  // first. iPhone plays sound only once a press has let it: the first press readies it
   const SOUND_KEY = LS_PREFIX + "tsumiSound";
   const tsSoundOn = () => { try { return localStorage.getItem(SOUND_KEY) === "1"; } catch { return false; } };
-  let tsAudio = null, tsKnockAt = 0;
+  let tsAudio = null;
   function tsAudioReady() { try { tsAudio = tsAudio || new (window.AudioContext || window.webkitAudioContext)(); if (tsAudio.state === "suspended") tsAudio.resume?.(); } catch { tsAudio = null; } return tsAudio; }
-  function tsKnock() {
-    if (!tsSoundOn()) return;
-    const t0 = performance.now();
-    if (t0 - tsKnockAt < 70) return;
-    tsKnockAt = t0;
-    const c = tsAudioReady();
-    if (!c) return;
-    try {
-      const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
-      o.type = "triangle"; o.frequency.setValueAtTime(560, t); o.frequency.exponentialRampToValueAtTime(190, t + 0.08);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.14);
-    } catch {}
-  }
   addEventListener("pointerdown", () => { if (tsSoundOn()) tsAudioReady(); }, { capture: true, passive: true });
   function renderTsumiLook() {
     $("tsumiPattern").checked = tsLook().pattern;
-    $("tsumiSound").checked = tsSoundOn();
+    $("tsumiSound").checked = tsSoundOn(); // (再生の音楽)
     $("tsumiScene").checked = tsLook().scene; // (高さで変わる景色)
     $("tsumiSkyOn").checked = tsLook().sky; $("tsumiPraiseOn").checked = tsLook().praise; // (その5 8, 9)
     // (the words under it, 景色's 「積んだ高さで、階段のうしろが…いまは「…」（… m）。」 and 空's 「朝・昼・夕方・夜で空の色が、…いまは「…」。」
@@ -30196,9 +30186,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   $("tsumiScene").addEventListener("change", (ev) => {
     act(() => settings.set(TS_LOOK_ID, { ...(settings.get(TS_LOOK_ID) || {}), scene: ev.target.checked, updatedAt: Date.now() }));
   });
+  // 再生の音楽: turned on, this press lets the sound play (without the knock it gave as 積んだときの音, taken out 2026-12-02)
   $("tsumiSound").addEventListener("change", (ev) => {
     lsPut(SOUND_KEY, ev.target.checked ? "1" : "0");
-    if (ev.target.checked) { tsKnockAt = 0; tsKnock(); } // (heard as it goes on: this press lets the sound play)
+    if (ev.target.checked) tsAudioReady();
   });
   // 8 未来の自分への手紙: taken out at the user's call (2026-11-21, tools/REMOVED.md); the letters (tsumiLetters) are left
   // with the account, read for the badge of one opened, when it was won
@@ -30297,7 +30288,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (7 1日のまとめのお知らせ, each night at its time 「きょうは N こ積んだよ（kinds）」 while today had blocks: taken out at the
   // user's call, 2026-11-27, tools/REMOVED.md, its お知らせ, 時刻 and words with it. Its setting, "tsumiDaySum" (on, at),
   // is kept with the account as it was, read by nothing)
-  // 8 再生に音楽: a note of each kind's own (a pentatonic scale), soft and short, at most one in 90 ms
+  // 8 再生に音楽: a note of each kind's own (a pentatonic scale), soft and short, at most one in 90 ms; with 再生の音楽 on
+  // (the gear's switch, this device's)
   const TS_NOTES = { todo: 523.25, journal: 587.33, meal: 659.25, workout: 783.99, study: 880, routine: 1046.5, weight: 1174.66, money: 1318.51, goal: 1567.98 };
   let tsNoteAt = 0;
   function tsNote(kind) {

@@ -1,7 +1,8 @@
 // つみかさね (the user's call, 2026-12-01): under 見え方と音 in the gear, its four lines of words taken out: 「積んだ高さで、階段の
 // うしろが「地面→空→雲の上→空のてっぺん→宇宙」と変わります。いまは…」, 「朝・昼・夕方・夜で空の色が、季節で舞うもの（…）が変わります。
 // いまは…」, 「ほめことばは、きょう積んだブロックが落ちてきたときに、つみねこが言ってくれます。」 and 「模様をオンにすると、…音はこの端末
-// だけの設定です。」: none there, no gap left. Kept: 模様 and 積んだときの音 (off at first), 高さで変わる景色, 時間と季節の空 and
+// だけの設定です。」: none there, no gap left. Kept: 模様 and 再生の音楽 (積んだときの音's switch, kept for 再生に音楽 when
+// 積んだときの音 was taken out at the user's call, 2026-12-02: tools/tests/suites/tsuminosound; off at first), 高さで変わる景色, 時間と季節の空 and
 // つみねこのほめことば (on at first), each put in and kept; 景色 and 空 behind the stairs as before (地面; 昼・雪 at noon on 12/1),
 // gone when turned off. No errors
 const { chromium } = require("playwright");
@@ -44,7 +45,7 @@ const flip = async (p, id) => { await p.locator("#" + id).click({ force: true })
   ok(st0.scene === "ground" && st0.time === "day" && st0.season === "snow", "0. 景色 and 空 behind the stairs (地面; 昼・雪)", st0);
   await p.click("#tsumiSettings"); await p.waitForTimeout(800);
   let s = await look(p);
-  ok(s.head === "見え方と音" && JSON.stringify(s.labels) === '["模様","積んだときの音","高さで変わる景色","時間と季節の空","つみねこのほめことば"]' && JSON.stringify(s.on) === '{"pattern":false,"sound":false,"scene":true,"sky":true,"praise":true}', "1a. 見え方と音 and its five switches (as at first) still there", { head: s.head, labels: s.labels, on: s.on });
+  ok(s.head === "見え方と音" && JSON.stringify(s.labels) === '["模様","再生の音楽","高さで変わる景色","時間と季節の空","つみねこのほめことば"]' && JSON.stringify(s.on) === '{"pattern":false,"sound":false,"scene":true,"sky":true,"praise":true}', "1a. 見え方と音 and its five switches (as at first) still there", { head: s.head, labels: s.labels, on: s.on });
   ok(GONE.every((w) => !s.text.includes(w)), "1b. none of the four lines of words", GONE.filter((w) => s.text.includes(w)));
   ok(s.next && s.next.startsWith("H3:") && s.gapLook >= 0 && s.ref && s.gapLook === s.ref.gap, "1c. the next head as far under it as under another card", { next: s.next, gapLook: s.gapLook, ref: s.ref });
   await p.locator("#tsumiLookForm").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
