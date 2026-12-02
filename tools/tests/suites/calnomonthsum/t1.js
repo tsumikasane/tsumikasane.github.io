@@ -1,10 +1,10 @@
 // カレンダー (the user's call, 2026-12-02): the month picker's 「○年○月のまとめ」 under the wheels (the month in their band
 // summed up as they turned: plans and their hours, called off, the busiest day, the labels, shifts and 費用) taken out,
 // the whole of it. With plans, labels, shifts and a 費用 in the month: no まとめ under the wheels (no heading, no list, no
-// words of it), at the start or with the wheels turned; under them 今月に戻る, この月を印刷・PDFにする and 日数で探す, in
-// that order as before, each card the same room from the next; the wheels still take the month in their band (この月を
-// 印刷・PDFにする prints it, 完了 goes there); 今月に戻る and 日数で探す (その日へ) still work; the plans, labels, shifts and
-// 費用 kept as they were; no sideways scroll; no errors; the real notification server never asked
+// words of it), at the start or with the wheels turned; under them 今月に戻る and 日数で探す, in that order as before, the
+// same room between the cards (この月を印刷・PDFにする, between them, taken out too, 2026-12-02: not there); the wheels
+// still take the month in their band (完了 goes there); 今月に戻る and 日数で探す (その日へ) still work; the plans, labels,
+// shifts and 費用 kept as they were; no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -55,20 +55,18 @@ const month = (p) => txt(p, "#calMonthName");
   await p.click("#calMonthBtn"); await p.waitForTimeout(800);
   let a = await look(p);
   ok(a.open && !a.sum && !GONE.test(a.text), "1. no 「2026年12月のまとめ」 under the wheels (no heading, no list, no words of it)", { sum: a.sum, said: a.text.match(GONE)?.[0], text: a.text.slice(0, 200) });
-  ok(JSON.stringify(a.order) === JSON.stringify(["mpWheels", "mpToday", "cal8PrintBtn", "日数で探す"]) && a.head && a.head.text === "日数で探す" && Number(a.head.weight) >= 600,
-    "2. under the wheels: 今月に戻る, この月を印刷・PDFにする, 日数で探す (its heading as it was), in that order", { order: a.order, head: a.head });
-  ok(a.gaps.length === 3 && Math.max(...a.gaps) - Math.min(...a.gaps) <= 2, "3. each card the same room from the next", a.gaps);
+  ok(JSON.stringify(a.order) === JSON.stringify(["mpWheels", "mpToday", "日数で探す"]) && a.head && a.head.text === "日数で探す" && Number(a.head.weight) >= 600,
+    "2. under the wheels: 今月に戻る, 日数で探す (its heading as it was), in that order", { order: a.order, head: a.head });
+  ok(a.gaps.length === 2 && Math.max(...a.gaps) - Math.min(...a.gaps) <= 2, "3. each card the same room from the next", a.gaps);
   ok(!a.wide, "4. no sideways scroll");
   await p.screenshot({ path: out + "/calnomonthsum.png" });
 
-  // 5. the wheels turned to 11月: still nothing of the まとめ; この月を印刷・PDFにする prints the month in the band
+  // 5. the wheels turned to 11月: still nothing of the まとめ (6. この月を印刷・PDFにする, which printed the month in the band:
+  // taken out too, 2026-12-02)
   await p.click("#mpM-11"); await p.waitForTimeout(600);
   a = await look(p);
   ok(a.open && !a.sum && !GONE.test(a.text), "5. the wheels turned to 11月: still no まとめ", { sum: a.sum, said: a.text.match(GONE)?.[0] });
-  await p.evaluate(() => { window.__printed = null; window.print = () => { window.__printed = document.getElementById("cal8Print")?.innerText.replace(/\s+/g, " "); }; });
-  await p.click("#cal8PrintBtn"); await p.waitForTimeout(400);
-  const printed = await p.evaluate(() => window.__printed);
-  ok(printed && printed.includes("2026年11月") && printed.includes("買い物") && !printed.includes("2026年12月"), "6. この月を印刷・PDFにする: the month in the band (2026年11月) printed", printed && printed.slice(0, 200));
+  ok(!(await p.$("#cal8PrintBtn")) && !/この月を印刷|PDFにする/.test(a.text), "6. (この月を印刷・PDFにする: taken out too) not there", a.text.slice(-120));
 
   // 7. 完了: the calendar at the month in the band
   await p.click("#sheetDone"); await p.waitForTimeout(800);

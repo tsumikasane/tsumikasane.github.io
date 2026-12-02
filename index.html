@@ -4327,7 +4327,8 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal8-bulk-row select { flex: 1 1 10em; min-width: 0; min-height: 40px; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
 /* ⑩ 開始をボタンで: as その5 ①'s lengths */
 .cal8-starts .chip-btn { color: var(--accent); }
-/* ⑧ この月を印刷: the month as a table on its own on paper */
+/* ⑧ この月を印刷 (taken out at the user's call, 2026-12-02, tools/REMOVED.md): the paper it printed on, on its own, kept for
+   その17 ⑦ この週を印刷 and その18 ⑤ 時間割の印刷, which print on it */
 #cal8Print { display: none; }
 @media print {
   body:has(#cal8Print) > :not(#cal8Print) { display: none !important; }
@@ -4337,11 +4338,9 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
   #cal8Print table { width: 100%; border-collapse: collapse; table-layout: fixed; }
   #cal8Print th { padding: 2pt; border: 1px solid #999999; font-size: 9pt; }
   #cal8Print td { height: 82pt; padding: 2pt 3pt; border: 1px solid #999999; vertical-align: top; overflow: hidden; }
-  #cal8Print td.out { background: #f2f2f2; }
   #cal8Print .sun { color: #c00000; }
   #cal8Print .sat { color: #0050c0; }
-  #cal8Print .cal8-p-n { font-weight: 700; }
-  #cal8Print .cal8-p-n .lc { margin-inline-start: 3pt; vertical-align: -1.5pt; }
+  /* (the month's own: the days outside it greyed, each day's number with its stamp: went with ⑧, 2026-12-02) */
   #cal8Print .cal8-p-hol { margin-left: 3pt; font-size: 7.5pt; font-weight: 400; }
   #cal8Print .cal8-p-ev { color: #000000; overflow-wrap: anywhere; }
   #cal8Print .cal8-p-ev.cx { color: #777777; text-decoration: line-through; }
@@ -18758,7 +18757,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const months = Array.from({ length: 12 }, (_, i) => i + 1);
     pickYM = [y0, m0];
     // (その6 ② the month in the band summed up under the wheels as they turned: taken out at the user's call, 2026-12-02,
-    // tools/REMOVED.md; the month in the band still kept, for その8's この月を印刷・PDFにする)
+    // tools/REMOVED.md; the month in the band still kept, for 完了. その8's この月を印刷・PDFにする, which printed it: taken
+    // out too, 2026-12-02)
     const cols = [wheelCol(years, years.indexOf(y0), { label: "年", idBase: "mpY", show: (y) => `${y}年`, loop: false, onTake: (j) => { pickYM[0] = years[j]; } }),
       wheelCol(months, m0 - 1, { label: "月", idBase: "mpM", show: (m) => `${m}月`, cls: "months", onTake: (j) => { pickYM[1] = months[j]; } })];
     setChildren($("mpWheels"), el("div", { class: "wheel", role: "group", "aria-label": "年と月" }, el("div", { class: "wheel-band" }), cols));
@@ -24779,7 +24779,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月3日 1:36"; // b695ce54 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月3日 2:00"; // 2bae2c1d (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -34320,8 +34320,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ---------- カレンダー その8 ①〜⑩ (the user's calls, 2026-11-14): a day's own note (①), a plan moved to the next free
   // time (②), the way back (③), a day's plans kept as a ひな形 (④), a label's hours for a week (⑤), the timetable as words
-  // (⑥), the keyboard on a computer (⑦), a month printed (⑧), what 予定 found changed at once (⑨), and a new plan's start
-  // at a press (⑩) ----------
+  // (⑥), the keyboard on a computer (⑦), a month printed (⑧, taken out 2026-12-02), what 予定 found changed at once (⑨),
+  // and a new plan's start at a press (⑩) ----------
   // (what was there calls in here; before this part has run, as the page opens, these do nothing: those it calls are
   // function declarations, there from the start)
   var calEight = false, cal8TplOpen = false, cal8TplFor = null;
@@ -34496,32 +34496,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (k === "?") return go(() => tdAsk("キーボードの操作（カレンダー）", [el("dl", { class: "goal-keys" }, CAL8_KEYS.flatMap(([x, w]) => [el("dt", {}, el("kbd", {}, x)), el("dd", {}, w)]))]));
   });
 
-  // ⑧ この月を印刷 (the month picker, the month on its wheels): the month as a table, each day its plans (★, marks, 中止
-  // struck through), holidays and days off, shifts, and its note; the browser's print (or PDF) on its own
-  function cal8PrintBox(ym) {
-    const ws = weekStart(), first = `${ym}-01`, lead = (parseYmd(first).getDay() - ws + 7) % 7, n = daysInMonth(ym), hidden = calHidden();
-    const tb = turnsByDay(first, `${ym}-${pad(n)}`), sb = shiftsByDay(first, `${ym}-${pad(n)}`), rows = [];
-    let cells = Array.from({ length: lead }, () => el("td", { class: "out" }));
-    for (let i = 1; i <= n; i++) {
-      const d = `${ym}-${pad(i)}`, wd = parseYmd(d).getDay(), hol = calHolName(d), note = cal8NoteOf(d);
-      const ts = (tb.get(d) || []).filter((t) => onCalendar(t.e, hidden) && !t.e.cand), sh = (sb.get(d) || []).filter((p) => p.first);
-      const lines = [...ts.map((t) => ({ k: turnTime(t), w: [turnTime(t) ? turnTime(t) + " " : "", cal4NameEl(t)].flat(), cx: cal4Cx(t.e, t.start) })), ...sh.map((p) => ({ k: p.x.start, w: `${p.x.start} ${shiftName(p.x)}` }))].sort((a, b) => a.k.localeCompare(b.k));
-      cells.push(el("td", { class: (wd === 0 || hol ? "sun" : wd === 6 ? "sat" : "") + (d === todayKey ? " today" : "") },
-        el("div", { class: "cal8-p-n" }, String(i), hol ? el("span", { class: "cal8-p-hol" }, hol) : null, cal4StampOf(d) ? cal4StampIcon(cal4StampOf(d), 12) : null),
-        lines.map((x) => el("div", { class: "cal8-p-ev" + (x.cx ? " cx" : "") }, x.w)), note ? el("div", { class: "cal8-p-note" }, note) : null));
-      if (cells.length === 7) { rows.push(el("tr", {}, cells)); cells = []; }
-    }
-    if (cells.length) { while (cells.length < 7) cells.push(el("td", { class: "out" })); rows.push(el("tr", {}, cells)); }
-    return el("div", { id: "cal8Print" }, el("h1", {}, fmtMonth(ym)),
-      el("table", {}, el("thead", {}, el("tr", {}, Array.from({ length: 7 }, (_, i) => { const w = (i + ws) % 7; return el("th", { class: w === 0 ? "sun" : w === 6 ? "sat" : "" }, WD[w]); }))), el("tbody", {}, rows)));
-  }
-  function cal8Print(ym) {
-    $("cal8Print")?.remove();
-    const box = cal8PrintBox(ym);
-    printBox(box);
-  }
-  // (under 今月に戻る and before ③, as it was under ② till that was taken out, 2026-12-02)
-  $("mpToday").closest(".card").after(el("div", { class: "card" }, el("button", { type: "button", class: "link-btn sheet-row", id: "cal8PrintBtn", onclick: () => { if (pickYM) cal8Print(`${pickYM[0]}-${pad(pickYM[1])}`); } }, "この月を印刷・PDFにする")));
+  // (⑧ この月を印刷 (the month picker, the month on its wheels): 「この月を印刷・PDFにする」, the month as a table on paper,
+  // each day its plans, holidays, shifts and note: taken out at the user's call, 2026-12-02, tools/REMOVED.md. The paper it
+  // printed on (#cal8Print and its print styles) kept for その17 ⑦ この週を印刷 and その18 ⑤ 時間割の印刷)
 
   // ⑨ 見つかった予定をまとめて (予定, words typed): the plans found (each whole, with all its turns) given another label at
   // once, or deleted at once (a second press); 元に戻す for both

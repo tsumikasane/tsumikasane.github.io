@@ -32,11 +32,12 @@ let b;
   ok(!p.errs.length, "the page opens, no error", p.errs);
 
   // ② the month summed up under the picker's wheels (「2026年11月のまとめ」): taken out at the user's call (2026-12-02,
-  // tools/REMOVED.md): none there; under the wheels 今月に戻る, この月を印刷・PDFにする and ③ 日数で探す, in that order
+  // tools/REMOVED.md): none there; under the wheels 今月に戻る and ③ 日数で探す, in that order (この月を印刷・PDFにする,
+  // between them: taken out too, 2026-12-02)
   await p.click("#calMonthBtn"); await p.waitForTimeout(800);
   const mp = await p.evaluate(() => { const v = document.getElementById("monthView"); return { sum: document.querySelectorAll("#cal6Sum, .cal6-sum, .cal6-sum-list").length, said: /のまとめ|いちばん多い日|予定の費用/.test(v.innerText),
     order: [...v.children].filter((x) => !x.hidden).map((x) => x.id || (x.classList.contains("cal6-jump") ? "cal6-jump" : x.querySelector("button[id]")?.id) || x.className) }; });
-  ok(!mp.sum && !mp.said && JSON.stringify(mp.order) === JSON.stringify(["mpWheels", "mpToday", "cal8PrintBtn", "cal6-jump"]), "② (taken out) the month summed up: none under the wheels; 今月に戻る, 印刷, 日数で探す there in order", mp);
+  ok(!mp.sum && !mp.said && JSON.stringify(mp.order) === JSON.stringify(["mpWheels", "mpToday", "cal6-jump"]), "② (taken out) the month summed up: none under the wheels; 今月に戻る and 日数で探す there in order", mp);
   // ③ 100日後
   await p.fill("#cal6JumpN", "100"); await p.waitForTimeout(200);
   ok((await txt(p, "#cal6JumpTo")) === "→ 2027年2月22日（月）", "③ the day 100 days on", await txt(p, "#cal6JumpTo"));
