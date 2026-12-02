@@ -68,31 +68,38 @@ async function putBack(p, kept) {
   await putBack(p, kept6);
   ok((await ls(p, "workouts")).filter((w) => w.date === DAY && w.exercise === "スクワット" && w.reps === 20 && w.sets === 1).length === 1 && /きょうのすきま運動：スクワット 20回/.test(await txt(p, "#dt13Quick")), "⑥ (put back as it was kept: one)", await txt(p, "#dt13Quick"));
   // ⑥ the moves: プランク 30秒, 膝つき腕立て 15回, 階段 3分 and もも上げ 1分 taken off at the user's call (2026-11-27,
-  // tools/REMOVED.md); the 8 more of that day's call after ランジ (膝つき腕立て of them gone): 合掌プレス in 秒, the rest
-  // in 回; kept as the others are (筋トレ, 1 セット), and said in the row's order
+  // tools/REMOVED.md); the 8 more of that day's call after ランジ (膝つき腕立て of them gone): in 回; kept as the others are
+  // (筋トレ, 1 セット), and said in the row's order
   const qs = await p.$$eval("#dt13Quick .dt13-quick-row button", (l) => l.map((x) => x.getAttribute("aria-label")));
-  // (かかと上げ 30回 taken off after them the same day, カーフレイズ being the same move)
-  ok(JSON.stringify(qs) === JSON.stringify(["スクワット 20回", "腕立て伏せ 10回", "クランチ 20回", "ランジ 20回", "合掌プレス 30秒", "バックエクステンション 15回",
-    "ナロー腕立て 10回", "レッグレイズ 15回", "カーフレイズ 30回", "ヒップリフト 20回", "フロントレイズ 15回"].map((x) => x + "を記録する")), "⑥ the moves, the 4 taken off not among them", qs);
+  // (かかと上げ 30回 taken off after them the same day, カーフレイズ being the same move; 合掌プレス 30秒, ナロー腕立て 10回
+  // and フロントレイズ 15回 at the user's call, 2026-12-02)
+  ok(JSON.stringify(qs) === JSON.stringify(["スクワット 20回", "腕立て伏せ 10回", "クランチ 20回", "ランジ 20回", "バックエクステンション 15回",
+    "レッグレイズ 15回", "カーフレイズ 30回", "ヒップリフト 20回"].map((x) => x + "を記録する")), "⑥ the moves, the ones taken off not among them", qs);
   ok(!/プランク|膝つき腕立て|階段|もも上げ|かかと上げ/.test(await txt(p, "#dt13Quick")), "⑥ the 4 taken off: nowhere in the card", await txt(p, "#dt13Quick"));
-  await p.click('#dt13Quick button[aria-label="合掌プレス 30秒を記録する"]'); await p.waitForTimeout(300);
+  ok(!/合掌プレス|ナロー腕立て|フロントレイズ/.test(await txt(p, "#dt13Quick")), "⑥ 合掌プレス, ナロー腕立て and フロントレイズ (2026-12-02): nowhere in the card", await txt(p, "#dt13Quick"));
   await p.click('#dt13Quick button[aria-label="バックエクステンション 15回を記録する"]'); await p.waitForTimeout(300);
+  await p.click('#dt13Quick button[aria-label="レッグレイズ 15回を記録する"]'); await p.waitForTimeout(300);
   const ws2 = (await ls(p, "workouts")).filter((w) => w.date === DAY);
-  ok(ws2.some((w) => w.type === "筋トレ" && w.exercise === "合掌プレス" && w.per === "sec" && w.reps === 30 && w.sets === 1) && ws2.some((w) => w.type === "筋トレ" && w.exercise === "バックエクステンション" && !w.per && w.reps === 15 && w.sets === 1), "⑥ the new ones kept as the others", ws2);
-  ok(/きょうのすきま運動：スクワット 20回・合掌プレス 30秒・バックエクステンション 15回/.test(await txt(p, "#dt13Quick")), "⑥ the new ones said, in the row's order", await txt(p, "#dt13Quick"));
-  // ⑥ records the 4 put in before they were taken off (プランク 30秒 as 筋トレ in 秒, 階段 3分 as その他): kept, and in the
-  // day's list as any 運動; the すきま運動 line as it was (the moves of the row only)
+  ok(ws2.some((w) => w.type === "筋トレ" && w.exercise === "バックエクステンション" && !w.per && w.reps === 15 && w.sets === 1) && ws2.some((w) => w.type === "筋トレ" && w.exercise === "レッグレイズ" && !w.per && w.reps === 15 && w.sets === 1), "⑥ the new ones kept as the others", ws2);
+  ok(/きょうのすきま運動：スクワット 20回・バックエクステンション 15回・レッグレイズ 15回/.test(await txt(p, "#dt13Quick")), "⑥ the new ones said, in the row's order", await txt(p, "#dt13Quick"));
+  // ⑥ records the 4 put in before they were taken off (プランク 30秒 as 筋トレ in 秒, 階段 3分 as その他), and of the 3 taken
+  // off 2026-12-02 (合掌プレス 30秒 in 秒, ナロー腕立て 10回, フロントレイズ 15回): kept, and in the day's list as any 運動; the
+  // すきま運動 line as it was (the moves of the row only)
   await p.evaluate(({ P, DAY }) => {
     const k = P + "workouts", xs = JSON.parse(localStorage.getItem(k) || "[]"), t = Date.now();
     xs.push({ id: "old-plank", date: DAY, type: "筋トレ", exercise: "プランク", reps: 30, sets: 1, per: "sec", createdAt: t, updatedAt: t },
-      { id: "old-stairs", date: DAY, type: "その他", minutes: 3, note: "階段", createdAt: t + 1, updatedAt: t + 1 });
+      { id: "old-stairs", date: DAY, type: "その他", minutes: 3, note: "階段", createdAt: t + 1, updatedAt: t + 1 },
+      { id: "old-gassho", date: DAY, type: "筋トレ", exercise: "合掌プレス", reps: 30, sets: 1, per: "sec", createdAt: t + 2, updatedAt: t + 2 },
+      { id: "old-narrow", date: DAY, type: "筋トレ", exercise: "ナロー腕立て", reps: 10, sets: 1, createdAt: t + 3, updatedAt: t + 3 },
+      { id: "old-front", date: DAY, type: "筋トレ", exercise: "フロントレイズ", reps: 15, sets: 1, createdAt: t + 4, updatedAt: t + 4 });
     localStorage.setItem(k, JSON.stringify(xs));
   }, { P, DAY });
   await part(p, "workout");
   const ws3 = await ls(p, "workouts");
   r = await txt(p, "#workoutList");
   ok(ws3.some((w) => w.id === "old-plank") && ws3.some((w) => w.id === "old-stairs") && /プランク/.test(r) && /階段/.test(r), "⑥ the records of the 4 kept, in the day's list", r);
-  ok(/きょうのすきま運動：スクワット 20回・合掌プレス 30秒・バックエクステンション 15回 *$/.test(await txt(p, "#dt13Quick")), "⑥ the line: the row's moves only", await txt(p, "#dt13Quick"));
+  ok(["old-gassho", "old-narrow", "old-front"].every((id) => ws3.some((w) => w.id === id)) && /合掌プレス・30 秒/.test(r) && /ナロー腕立て・10 回/.test(r) && /フロントレイズ・15 回/.test(r), "⑥ the records of the 3 (2026-12-02) kept, in the day's list (合掌プレス in 秒)", r);
+  ok(/きょうのすきま運動：スクワット 20回・バックエクステンション 15回・レッグレイズ 15回 *$/.test(await txt(p, "#dt13Quick")), "⑥ the line: the row's moves only", await txt(p, "#dt13Quick"));
 
   // ⑧ もし1日 ○ kcal なら taken out at the user's call (2026-11-25, tools/REMOVED.md): no card; the 目安 as it was
   await part(p, "weight");
