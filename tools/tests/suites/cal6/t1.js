@@ -6,7 +6,6 @@ const { make, today } = require("./data");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
-const nos = (s) => String(s || "").replace(/\s+/g, "");
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const ev = async (p, id) => (await ls(p, "events")).find((e) => e.id === id);
 const openDayOf = async (p, md) => { await p.evaluate((md) => [...document.querySelectorAll(".cal-day")].find((x) => x.getAttribute("aria-label").startsWith(md)).click(), md); await p.waitForTimeout(700); };
@@ -32,10 +31,12 @@ let b;
   let p = await open();
   ok(!p.errs.length, "the page opens, no error", p.errs);
 
-  // ② the month summed up, under the picker's wheels
+  // ② the month summed up under the picker's wheels (「2026年11月のまとめ」): taken out at the user's call (2026-12-02,
+  // tools/REMOVED.md): none there; under the wheels 今月に戻る, この月を印刷・PDFにする and ③ 日数で探す, in that order
   await p.click("#calMonthBtn"); await p.waitForTimeout(800);
-  const sum = nos(await txt(p, "#cal6Sum"));
-  ok(sum.includes("2026年11月のまとめ") && sum.includes("予定9件・合計11時間") && sum.includes("いちばん多い日：11/14（土）3件") && sum.includes("ラベル：遊び5件・ゼミ1件") && sum.includes("バイト1回") && sum.includes("予定の費用4,000円"), "② the month summed up", sum);
+  const mp = await p.evaluate(() => { const v = document.getElementById("monthView"); return { sum: document.querySelectorAll("#cal6Sum, .cal6-sum, .cal6-sum-list").length, said: /のまとめ|いちばん多い日|予定の費用/.test(v.innerText),
+    order: [...v.children].filter((x) => !x.hidden).map((x) => x.id || (x.classList.contains("cal6-jump") ? "cal6-jump" : x.querySelector("button[id]")?.id) || x.className) }; });
+  ok(!mp.sum && !mp.said && JSON.stringify(mp.order) === JSON.stringify(["mpWheels", "mpToday", "cal8PrintBtn", "cal6-jump"]), "② (taken out) the month summed up: none under the wheels; 今月に戻る, 印刷, 日数で探す there in order", mp);
   // ③ 100日後
   await p.fill("#cal6JumpN", "100"); await p.waitForTimeout(200);
   ok((await txt(p, "#cal6JumpTo")) === "→ 2027年2月22日（月）", "③ the day 100 days on", await txt(p, "#cal6JumpTo"));

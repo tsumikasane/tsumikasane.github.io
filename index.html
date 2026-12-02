@@ -4240,13 +4240,12 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 /* カレンダー その6 ①〜⑩ (2026-11-14). ① a day's plans moved or copied at once, under its list */
 .cal6-day { display: grid; gap: 8px; padding: 4px var(--space-2) 14px; }
 .cal6-day[hidden] { display: none; }
-.cal6-day .sub, .cal6-sum .sub, .cal6-money .sub { margin: 0; color: var(--muted); font-size: var(--t-sub); }
+.cal6-day .sub, .cal6-money .sub { margin: 0; color: var(--muted); font-size: var(--t-sub); }
 .cal6-day-row, .cal6-money-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .cal6-day-row input[type="date"] { flex: 1 1 140px; min-width: 0; }
 /* ② the month summed up, ③ a number of days on: under the month picker's wheels */
-.cal6-sum, .cal6-jump { display: grid; gap: 8px; }
-.cal6-sum-head { margin: 0; font-size: var(--t-sub); font-weight: 700; color: var(--muted); }
-.cal6-sum-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cal6-jump { display: grid; gap: 8px; }
+.cal6-sum-head { margin: 0; font-size: var(--t-sub); font-weight: 700; color: var(--muted); } /* (日数で探す's heading; ② the month's まとめ it was first for: taken out, 2026-12-02) */
 .cal6-jump-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .cal6-jump-row input { width: 7em; }
 .cal6-jump-row output { flex: 1 1 auto; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -18758,11 +18757,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const years = Array.from({ length: Math.max(now + 30, y0) - Math.min(now - 30, y0) + 1 }, (_, i) => Math.min(now - 30, y0) + i);
     const months = Array.from({ length: 12 }, (_, i) => i + 1);
     pickYM = [y0, m0];
-    const cols = [wheelCol(years, years.indexOf(y0), { label: "年", idBase: "mpY", show: (y) => `${y}年`, loop: false, onTake: (j) => { pickYM[0] = years[j]; cal6Pick(); } }),
-      wheelCol(months, m0 - 1, { label: "月", idBase: "mpM", show: (m) => `${m}月`, cls: "months", onTake: (j) => { pickYM[1] = months[j]; cal6Pick(); } })]; // (その6 ② the month summed up)
+    // (その6 ② the month in the band summed up under the wheels as they turned: taken out at the user's call, 2026-12-02,
+    // tools/REMOVED.md; the month in the band still kept, for その8's この月を印刷・PDFにする)
+    const cols = [wheelCol(years, years.indexOf(y0), { label: "年", idBase: "mpY", show: (y) => `${y}年`, loop: false, onTake: (j) => { pickYM[0] = years[j]; } }),
+      wheelCol(months, m0 - 1, { label: "月", idBase: "mpM", show: (m) => `${m}月`, cls: "months", onTake: (j) => { pickYM[1] = months[j]; } })];
     setChildren($("mpWheels"), el("div", { class: "wheel", role: "group", "aria-label": "年と月" }, el("div", { class: "wheel-band" }), cols));
     syncSheetHead();
-    cal6Pick(); // (その6 ②)
     presentSheet(byKey, "month");
     for (const col of cols) col.place(); // laid out by now (the sheet is open), so each stops on its row
   }
@@ -24779,7 +24779,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月3日 0:31"; // 4079af60 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月3日 1:36"; // b695ce54 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -33873,7 +33873,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   calFive = true;
 
   // ---------- カレンダー その6 ①〜⑩ (the user's calls, 2026-11-14): a day's plans copied or moved to another day at once
-  // (①), the month on the picker's wheels summed up (②), the day a number of days on (③), a place's 移動時間 remembered
+  // (①), the month on the picker's wheels summed up (②, taken out 2026-12-02), the day a number of days on (③), a place's 移動時間 remembered
   // (④), a new plan filled in from the last one of its name (⑤), 予定 narrowed to a label (⑥), a plan as a .ics file (⑦),
   // the old plans deleted at once (⑧), いま and あと何分 on today's plans (⑨), and a plan's 費用 put in 家計簿 (⑩) ----------
   // (what was there calls in here; before this part has run, as the page opens, these do nothing)
@@ -33936,46 +33936,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("p", { class: "sub" }, "繰り返しの予定は、この日の回だけ。仮の予定と中止の予定は動かしません。"));
   }
 
-  // ② the month picker: under the wheels, the month in their band summed up as they turn (plans, their hours, called
-  // off, the busiest day, the labels, shifts, and ⑩'s 費用)
-  const cal6Sum = el("div", { class: "card pad cal6-sum", id: "cal6Sum", "aria-live": "polite" });
-  $("mpToday").closest(".card").after(cal6Sum);
-  function cal6MonthSum(ym) {
-    const first = ym + "-01", last = `${ym}-${pad(daysInMonth(ym))}`, by = turnsByDay(first, last), hidden = calHidden();
-    const seen = new Set(), perDay = new Map(), perLabel = new Map();
-    let n = 0, cx = 0, min = 0, cost = 0;
-    for (const [d, list] of by) for (const t of list) {
-      if (t.e.cand || !onCalendar(t.e, hidden)) continue;
-      const off = cal4Cx(t.e, t.start), key = t.e.id + "|" + t.start;
-      if (!off) { const sp = turnSpan(t); if (sp) min += sp[1] - sp[0]; perDay.set(d, (perDay.get(d) || 0) + 1); }
-      if (seen.has(key)) continue;
-      seen.add(key);
-      if (off) { cx++; continue; }
-      n++;
-      if (num(t.e.cost) > 0) cost += Math.round(num(t.e.cost));
-      const l = labelOf(t.e);
-      if (l) perLabel.set(l.id, { l, n: (perLabel.get(l.id)?.n || 0) + 1 });
-    }
-    let busy = null;
-    for (const [d, c] of perDay) if (!busy || c > busy.c || (c === busy.c && d < busy.d)) busy = { d, c };
-    const shifts = [...shiftsByDay(first, last).values()].flat().filter((p) => p.first).length;
-    return { n, cx, min, cost, busy, labels: [...perLabel.values()].sort((a, b) => b.n - a.n), shifts };
-  }
-  function cal6Pick() {
-    if (!calSix || !pickYM) return;
-    const ym = `${pickYM[0]}-${pad(pickYM[1])}`, s = cal6MonthSum(ym), lines = [];
-    lines.push([`予定 ${s.n}件`, s.min ? `合計 ${durText(s.min)}` : "", s.cx ? `中止 ${s.cx}件` : ""].filter(Boolean).join("・"));
-    if (s.busy && s.busy.c >= 2) lines.push(`いちばん多い日：${fmtShort(s.busy.d)} ${s.busy.c}件`);
-    if (s.labels.length) lines.push("ラベル：" + s.labels.slice(0, 4).map((x) => `${oneLine(x.l.name)} ${x.n}件`).join("・"));
-    if (s.shifts) lines.push(`バイト ${s.shifts}回`);
-    if (s.cost) lines.push(`予定の費用 ${fmtN(s.cost)}円`);
-    cal6Sum.replaceChildren(el("h3", { class: "cal6-sum-head" }, `${fmtMonth(ym)}のまとめ`),
-      s.n || s.cx || s.shifts ? el("ul", { class: "cal6-sum-list" }, lines.map((x) => el("li", {}, x))) : el("p", { class: "sub" }, "この月の予定はありません。"));
-  }
+  // (② the month picker: under the wheels, the month in their band summed up as they turned (「○年○月のまとめ」: plans and
+  // their hours, called off, the busiest day, the labels, shifts, and ⑩'s 費用): taken out at the user's call, 2026-12-02,
+  // tools/REMOVED.md. The plans, labels, shifts and 費用 stay as they were)
 
   // ③ the month picker: the day a number of days from today (100日後, 30日前), and that day at a press
   const cal6Jump = el("div", { class: "card pad cal6-jump" });
-  cal6Sum.after(cal6Jump);
+  $("mpToday").closest(".card").after(cal6Jump); // (under 今月に戻る, where ② was: taken out, 2026-12-02)
   {
     const n = el("input", { type: "number", id: "cal6JumpN", min: -9999, max: 9999, step: 1, inputmode: "numeric", "aria-label": "きょうから何日" });
     const out = el("output", { id: "cal6JumpTo", for: "cal6JumpN" }), go = el("button", { type: "button", class: "btn sm", id: "cal6JumpGo", disabled: true }, "その日へ");
@@ -34553,7 +34520,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const box = cal8PrintBox(ym);
     printBox(box);
   }
-  $("cal6Sum").after(el("div", { class: "card" }, el("button", { type: "button", class: "link-btn sheet-row", id: "cal8PrintBtn", onclick: () => { if (pickYM) cal8Print(`${pickYM[0]}-${pad(pickYM[1])}`); } }, "この月を印刷・PDFにする")));
+  // (under 今月に戻る and before ③, as it was under ② till that was taken out, 2026-12-02)
+  $("mpToday").closest(".card").after(el("div", { class: "card" }, el("button", { type: "button", class: "link-btn sheet-row", id: "cal8PrintBtn", onclick: () => { if (pickYM) cal8Print(`${pickYM[0]}-${pad(pickYM[1])}`); } }, "この月を印刷・PDFにする")));
 
   // ⑨ 見つかった予定をまとめて (予定, words typed): the plans found (each whole, with all its turns) given another label at
   // once, or deleted at once (a second press); 元に戻す for both
