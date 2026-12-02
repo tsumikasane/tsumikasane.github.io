@@ -128,9 +128,10 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(!p.errs.length, "no page errors", p.errs);
   await p.close();
 
-  // (⑦ taken out) a Tuesday and a week on: the page as it is, the line under the date with タイルへ移動 and その他
+  // (⑦ taken out) a Tuesday and a week on: the page as it is, the line under the date with その他 (その5's タイルへ移動
+  // beside it: taken out, 2026-12-02)
   p = await open(b, "2026-11-17T12:00:00+09:00");
-  ok(!(await p.$("#h6Rest")) && !!(await p.$("#h4Head #h5JumpBtn")) && !!(await p.$("#h4Head #h6MoreBtn")), "⑦ none, and the line under the date as it was");
+  ok(!(await p.$("#h6Rest")) && !(await p.$("#h5JumpBtn")) && !!(await p.$("#h4Head #h6MoreBtn")), "⑦ none, and the line under the date: その他 (タイルへ移動 taken out)");
   await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(200);
   await p.screenshot({ path: out + "/h6-top.png" });
   await p.close();

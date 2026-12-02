@@ -80,19 +80,10 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await p.click('.tile[data-tile="calendar"] .h5-unfold'); await p.waitForTimeout(400);
   ok(!(await H(p, "prefs")).fold?.includes("calendar") && !(await p.$('.tile[data-tile="calendar"].h5-fold')), "① ひらく");
 
-  // ③ to a tile
+  // ③ to a tile (タイルへ移動): taken out at the user's call (2026-12-02, tools/REMOVED.md): no button on the line under
+  // the date (nor under the birthdays), no list of the tiles to go to; その他 still on that line
   await p.evaluate(() => window.scrollTo(0, 0));
-  await p.click("#h5JumpBtn"); await p.waitForTimeout(300);
-  const items = await p.$$eval("#h5JumpGroup [data-go]", (l) => l.map((x) => x.dataset.go));
-  ok(await p.evaluate(() => document.getElementById("h5Jump").open) && JSON.stringify(items) === JSON.stringify(await shown(p)), "③ the tiles listed (those showing: まだ's " + "since 2026-11-25)", [items.length, (await shown(p)).length]);
-  // (one far down the list, not touched above (リンク, written on, goes to 完了 as it settles): ことしのまとめ, gone to
-  // before, is on つみかさね's page since 2026-11-26)
-  const far = items.filter((k) => !["h5links", "calendar"].includes(k)).pop();
-  await p.click(`#h5JumpGroup [data-go="${far}"]`); await p.waitForTimeout(300);
-  const lit = await p.$eval(`#homeTiles .tile[data-tile="${far}"]`, (t) => t.classList.contains("spot"));
-  await p.waitForTimeout(1700);
-  const vis = await p.$eval(`#homeTiles .tile[data-tile="${far}"]`, (t, lit) => { const r = t.getBoundingClientRect(); return [lit, r.top >= 0 && r.bottom <= innerHeight]; }, lit);
-  ok(!(await p.evaluate(() => document.getElementById("h5Jump").open)) && vis[0] && vis[1], "③ gone to, lit up", vis);
+  ok(!(await p.$("#h5JumpBtn, #h5Jump, #h5JumpGroup, .h5-jump-btn")) && !/タイルへ移動/.test(await p.evaluate(() => document.body.innerText)) && !!(await p.$("#h4Head #h6MoreBtn")), "③ (taken out) タイルへ移動: no button, no list; その他 under the date");
 
   // ② a set (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.click("#homeSettings"); await p.waitForTimeout(700);

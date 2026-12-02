@@ -1965,8 +1965,7 @@ ul.wx-days > li { padding: 0; }
 .h5-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
 .h5-anniv { flex-basis: 100%; margin: 2px 0 0; font-size: var(--t-sub); line-height: 1.45; }
 .h5-anniv.today { font-weight: 600; }
-.h5-jump-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0; font-size: var(--t-sub); }
-.h5-jump .ask-group { max-height: min(60vh, 520px); overflow-y: auto; }
+/* (③ タイルへ移動, its button under the date and the list of the tiles to go to: taken out at the user's call, 2026-12-02, tools/REMOVED.md) */
 .tile .h5-edit, .tile .h5-links { position: relative; z-index: 1; }
 .tile ul.h5-rows li { grid-template-columns: minmax(0, 7em) auto minmax(0, 1fr); }
 .tile .h5-edit ul.h5-rows li { grid-template-columns: minmax(0, 1fr) auto 40px; }
@@ -21879,7 +21878,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (focusRow.rt) $("homeTiles").querySelector(`[data-rt="${focusRow.rt}"]`)?.focus();
     if (focusRow.td) $("homeTiles").querySelector(`[data-td="${focusRow.td}"]`)?.focus();
     if (homeFour) h4HeadSync(); // (きょう その4: the line under the date, and a field typed in on a tile given its focus back)
-    if (homeFive) h5HeadSync(); // (きょう その5 ⑨③)
+    if (homeFive) h5HeadSync(); // (きょう その5 ⑨; ③ タイルへ移動 taken out, 2026-12-02)
     if (homeSix) h6Sync(); // (きょう その6: その他 under the date; ③ タイルの表示 and ④ 数字をかくす taken out)
     if (homeTwo) { if (focusRow.pc) $("homeTiles").querySelector(`[data-pc="${focusRow.pc}"]`)?.focus(); h2Dock(hidden); } // (きょう その2 ⑤ a check pressed from the keyboard, ⑦)
     tpSync(); // (あしたの準備のページ, while open: drawn again with the records)
@@ -24780,7 +24779,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月3日 0:21"; // a75eaec0 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月3日 0:31"; // 4079af60 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -55509,8 +55508,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ⑧ これから1週間 (the week ahead: each day's weather, its plans, ToDos due and バイト, a day pressed opening it in カレンダー):
   // taken out at the user's call (2026-11-27, tools/REMOVED.md); the plans, ToDos and shifts stay as they were
 
-  // the line under the date (その5's タイルへ移動 and その6's その他 go on it); and the fields typed in on the tiles given
-  // their focus back
+  // the line under the date (その6's その他 goes on it; その5's タイルへ移動 did, till it was taken out 2026-12-02); and the
+  // fields typed in on the tiles given their focus back
   function h4HeadSync() {
     let box = $("h4Head");
     if (!box) { box = el("div", { class: "h4-head", id: "h4Head" }); $("homeHoliday").after(box); }
@@ -55550,7 +55549,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   if (tab === "home") draw(() => renderHome());
 
   // ---------- きょう その5 ①〜⑩ (the user's calls, 2026-11-14): a tile folded to its name and number (①), the tiles to
-  // show picked from a few sets (②), the tiles listed to go to one (③), the days since a day (④), links (⑤), yesterday in
+  // show picked from a few sets (②), the tiles listed to go to one (③, taken out 2026-12-02), the days since a day (④),
+  // links (⑤), yesterday in
   // the morning (⑥), mood and sleep side by side (⑦, gone with きょうの気分 2026-11-19), a line with no figures to ToDo, 日記 or メモ (⑧, gone with すぐに記録 2026-11-19), birthdays and
   // anniversaries under the date (⑨), and the year so far (⑩). The folds are in きょう's settings, the days and the links
   // in 設定 (synced). Function declarations and var, as the page may draw before this part has run ----------
@@ -55602,30 +55602,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     flash(`タイルを「${s[1]}」の見本にしました`, () => saveHomePrefs({ hidden: was }));
   }
 
-  // ③ the tiles showing, listed: one pressed is gone to and lit up
-  function h5Jump() {
-    let m = $("h5Jump");
-    if (!m) {
-      m = el("dialog", { class: "ask h5-jump", id: "h5Jump", "aria-labelledby": "h5JumpMsg" }, el("div", { class: "ask-group", id: "h5JumpGroup" }),
-        el("button", { type: "button", class: "ask-btn ask-keep", onclick: () => m.close() }, "やめる"));
-      m.addEventListener("click", (ev) => { if (ev.target === m) m.close(); });
-      document.body.append(m);
-    }
-    if (m.open || sheetEl.open) return;
-    const tiles = [...$("homeTiles").querySelectorAll(":scope > .tile")];
-    setChildren($("h5JumpGroup"), el("p", { class: "ask-msg", id: "h5JumpMsg" }, "どのタイルへ移動しますか？"),
-      tiles.map((t) => el("button", { type: "button", class: "ask-btn", "data-go": t.dataset.tile, onclick: () => { m.close(); h5GoTile(t.dataset.tile); } }, homeTile(t.dataset.tile)?.label || t.dataset.tile)));
-    m.showModal();
-  }
-  function h5GoTile(k) {
-    const t = $("homeTiles").querySelector(`:scope > .tile[data-tile="${k}"]`);
-    if (!t) return;
-    t.scrollIntoView({ block: "center", behavior: reduceMotion.matches ? "auto" : "smooth" });
-    t.classList.add("spot");
-    setTimeout(() => t.classList.remove("spot"), 1800);
-    const f = t.querySelector(".tile-head, button, a[href], input");
-    if (f) f.focus({ preventScroll: true });
-  }
+  // (③ タイルへ移動: the tiles showing, listed, one pressed gone to and lit up. Taken out at the user's call, 2026-12-02,
+  // tools/REMOVED.md; nothing was kept for it)
 
   // ④ the days since a day: each its days gone by, and the next round number (100日, 200日 …) or year to come
   function h5Since() { const v = settings.get("h5since"); return (v && Array.isArray(v.items) ? v.items : []).filter((x) => x && x.id && typeof x.name === "string" && isDay(x.date || "") && x.date <= todayKey).slice(0, 8); }
@@ -55731,14 +55709,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function h5HeadSync() {
     let box = $("h5Head");
     if (!box) { box = el("div", { class: "h5-head", id: "h5Head" }); ($("h4Head") || $("homeHoliday")).after(box); }
-    const an = homePrefs().noAnniv ? [] : h5Annivs(), h4 = $("h4Head");
-    const jump = el("button", { type: "button", class: "link-btn h5-jump-btn", id: "h5JumpBtn", onclick: h5Jump }, icon("list", 16), "タイルへ移動");
-    if (h4 && !h4.hidden) h4.append(jump); // (on the line under the date)
+    const an = homePrefs().noAnniv ? [] : h5Annivs();
+    // (③ タイルへ移動, on the line under the date, or here when that line was not there: taken out, 2026-12-02)
     setChildren(box, an.map((x) => {
       const left = daysBetween(todayKey, x.s), cake = /誕生日|バースデー|生まれ/.test(x.e.title);
       return el("p", { class: "h5-anniv" + (left ? "" : " today") }, el("span", { "aria-hidden": "true" }, cake ? "🎂 " : "🎉 "),
         left ? `あと${left}日（${fmtMD(x.s)}）：「${x.e.title}」${x.y ? `（${x.y}）` : ""}` : `きょうは「${x.e.title}」${x.y ? `（${x.y}）` : ""}`);
-    }), h4 && !h4.hidden ? null : jump);
+    }));
   }
 
   // ⑩ the year so far: the days recorded, 勉強, 運動 (and the run), 日記, ToDo done, the weight since its first of the year
@@ -55950,8 +55927,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       item("h6-clock-btn", "置き時計", h6ClockOpen)); // (④ 数字をかくす（お金・体重など）・数字を出す, above it: taken out 2026-12-02)
     m.showModal();
   }
-  // under the date (after その5's): その他 on the line under the date (③ タイルの表示 on the tiles drawn: taken out,
-  // 2026-11-27; ④ 数字を出す beside it and the figures blurred on the tiles drawn: taken out, 2026-12-02)
+  // under the date: その他 on the line under the date (after その5's タイルへ移動, till that was taken out 2026-12-02) (③
+  // タイルの表示 on the tiles drawn: taken out, 2026-11-27; ④ 数字を出す beside it and the figures blurred on the tiles drawn:
+  // taken out, 2026-12-02)
   function h6Sync() {
     const box = $("h5Head"), h4 = $("h4Head");
     const more = el("button", { type: "button", class: "link-btn h6-more-btn", id: "h6MoreBtn", onclick: h6MenuOpen }, icon("more", 16), "その他");
