@@ -4243,14 +4243,9 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal6-day .sub, .cal6-money .sub { margin: 0; color: var(--muted); font-size: var(--t-sub); }
 .cal6-day-row, .cal6-money-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .cal6-day-row input[type="date"] { flex: 1 1 140px; min-width: 0; }
-/* ② the month summed up, ③ a number of days on: under the month picker's wheels */
-.cal6-jump { display: grid; gap: 8px; }
-.cal6-sum-head { margin: 0; font-size: var(--t-sub); font-weight: 700; color: var(--muted); } /* (日数で探す's heading; ② the month's まとめ it was first for: taken out, 2026-12-02) */
-.cal6-jump-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.cal6-jump-row input { width: 7em; }
-.cal6-jump-row output { flex: 1 1 auto; font-weight: 600; font-variant-numeric: tabular-nums; }
-.cal6-jump-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.cal6-jump-chips .chip-btn, .cal6-same-btn, .cal6-find-chip { background: var(--fill); box-shadow: none; color: var(--fg); }
+/* (② the month summed up and ③ 日数で探す, a number of days on, under the month picker's wheels: taken out at the user's
+   call, 2026-12-02, tools/REMOVED.md) */
+.cal6-same-btn, .cal6-find-chip { background: var(--fill); box-shadow: none; color: var(--fg); }
 /* ⑤ 前と同じにする, under the new plan's name */
 .cal6-same[hidden] { display: none; }
 .cal6-same-btn { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; max-width: 100%; min-height: 40px; padding: 6px 14px; text-align: start; }
@@ -4274,7 +4269,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal6-money p { margin: 0; }
 .cal6-money .link-btn { justify-self: start; }
 /* the 費目 and how long ago, in their cards, as the forms' fields */
-.cal6-money select, .cal6-day input[type="date"], .cal6-jump input { min-height: 40px; min-width: 0; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
+.cal6-money select, .cal6-day input[type="date"] { min-height: 40px; min-width: 0; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
 .cal6-money select { flex: 1 1 8em; }
 /* カレンダー その7 ①〜⑩ (2026-11-14). (① 自分の休みの日 in the gear, .cal7-offs and .cal7-off-*: taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
 /* (② 次回を入れる, in the plan opened, .cal7-next: taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
@@ -33873,7 +33868,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   calFive = true;
 
   // ---------- カレンダー その6 ①〜⑩ (the user's calls, 2026-11-14): a day's plans copied or moved to another day at once
-  // (①), the month on the picker's wheels summed up (②, taken out 2026-12-02), the day a number of days on (③), a place's 移動時間 remembered
+  // (①), the month on the picker's wheels summed up (②, taken out 2026-12-02), the day a number of days on (③, taken out 2026-12-02), a place's 移動時間 remembered
   // (④), a new plan filled in from the last one of its name (⑤), 予定 narrowed to a label (⑥), a plan as a .ics file (⑦),
   // the old plans deleted at once (⑧), いま and あと何分 on today's plans (⑨), and a plan's 費用 put in 家計簿 (⑩) ----------
   // (what was there calls in here; before this part has run, as the page opens, these do nothing)
@@ -33940,25 +33935,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // their hours, called off, the busiest day, the labels, shifts, and ⑩'s 費用): taken out at the user's call, 2026-12-02,
   // tools/REMOVED.md. The plans, labels, shifts and 費用 stay as they were)
 
-  // ③ the month picker: the day a number of days from today (100日後, 30日前), and that day at a press
-  const cal6Jump = el("div", { class: "card pad cal6-jump" });
-  $("mpToday").closest(".card").after(cal6Jump); // (under 今月に戻る, where ② was: taken out, 2026-12-02)
-  {
-    const n = el("input", { type: "number", id: "cal6JumpN", min: -9999, max: 9999, step: 1, inputmode: "numeric", "aria-label": "きょうから何日" });
-    const out = el("output", { id: "cal6JumpTo", for: "cal6JumpN" }), go = el("button", { type: "button", class: "btn sm", id: "cal6JumpGo", disabled: true }, "その日へ");
-    const sync = () => {
-      const v = Math.round(Number(n.value)), ok = n.value !== "" && Number.isFinite(v) && Math.abs(v) <= 9999;
-      out.textContent = ok ? `→ ${fmtDayLong(addDays(todayKey, v))}` : "";
-      go.disabled = !ok;
-      $("cal6JumpWord").textContent = ok && v < 0 ? "日前" : "日後";
-    };
-    n.addEventListener("input", sync);
-    go.addEventListener("click", () => { const v = Math.round(Number(n.value)); if (!Number.isFinite(v)) return; setCalDay(addDays(todayKey, v)); closeSheet(); });
-    cal6Jump.append(el("h3", { class: "cal6-sum-head" }, "日数で探す"),
-      el("div", { class: "cal6-jump-row" }, el("span", {}, "きょうから"), n, el("span", { id: "cal6JumpWord" }, "日後")),
-      el("div", { class: "cal6-jump-chips", role: "group", "aria-label": "よく使う日数" }, [7, 30, 100, 365].map((v) => el("button", { type: "button", class: "chip-btn", onclick: () => { n.value = String(v); sync(); } }, `${v}日後`))),
-      el("div", { class: "cal6-jump-row" }, out, go));
-  }
+  // (③ the month picker: 日数で探す, the day a number of days from today (きょうから○日後, 7日後・30日後・100日後・365日後)
+  // and that day at a press (その日へ): taken out at the user's call, 2026-12-02, tools/REMOVED.md. 今月に戻る alone under
+  // the wheels now; 予定 still opens a day typed as 100日後 (その11 ⑨))
 
   // ④ a place's 移動時間 remembered: a place put in (the form's 移動時間 still なし and not set by hand) takes the time of the
   // last plan at that place, and says so

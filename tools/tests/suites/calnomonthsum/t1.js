@@ -1,10 +1,10 @@
 // カレンダー (the user's call, 2026-12-02): the month picker's 「○年○月のまとめ」 under the wheels (the month in their band
 // summed up as they turned: plans and their hours, called off, the busiest day, the labels, shifts and 費用) taken out,
 // the whole of it. With plans, labels, shifts and a 費用 in the month: no まとめ under the wheels (no heading, no list, no
-// words of it), at the start or with the wheels turned; under them 今月に戻る and 日数で探す, in that order as before, the
-// same room between the cards (この月を印刷・PDFにする, between them, taken out too, 2026-12-02: not there); the wheels
-// still take the month in their band (完了 goes there); 今月に戻る and 日数で探す (その日へ) still work; the plans, labels,
-// shifts and 費用 kept as they were; no sideways scroll; no errors; the real notification server never asked
+// words of it), at the start or with the wheels turned; under them 今月に戻る alone, the room above it as before
+// (この月を印刷・PDFにする and 日数で探す, under it, taken out too, 2026-12-02: not there); the wheels still take the month
+// in their band (完了 goes there); 今月に戻る still works; the plans, labels, shifts and 費用 kept as they were; no
+// sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -32,12 +32,10 @@ const kept = (p) => p.evaluate(({ P, KEYS }) => KEYS.map((k) => localStorage.get
 const look = (p) => p.evaluate(() => {
   const v = document.getElementById("monthView"), sheet = document.getElementById("daySheet");
   const kids = [...v.children].filter((x) => !x.hidden && x.getBoundingClientRect().height);
-  const name = (x) => x.id || (x.classList.contains("cal6-jump") ? "日数で探す" : x.querySelector("button[id]")?.id) || x.className;
-  const head = v.querySelector(".cal6-jump h3");
+  const name = (x) => x.id || x.querySelector("button[id]")?.id || x.className;
   return { open: sheet.open && !v.hidden, sum: document.querySelectorAll("#cal6Sum, .cal6-sum, .cal6-sum-list").length,
     text: v.innerText.replace(/\s+/g, " ").trim(), order: kids.map(name),
     gaps: kids.slice(1).map((x, i) => Math.round(x.getBoundingClientRect().top - kids[i].getBoundingClientRect().bottom)),
-    head: head ? { text: head.textContent, weight: getComputedStyle(head).fontWeight } : null,
     wide: document.documentElement.scrollWidth > innerWidth || v.scrollWidth > v.clientWidth };
 });
 const month = (p) => txt(p, "#calMonthName");
@@ -55,9 +53,8 @@ const month = (p) => txt(p, "#calMonthName");
   await p.click("#calMonthBtn"); await p.waitForTimeout(800);
   let a = await look(p);
   ok(a.open && !a.sum && !GONE.test(a.text), "1. no 「2026年12月のまとめ」 under the wheels (no heading, no list, no words of it)", { sum: a.sum, said: a.text.match(GONE)?.[0], text: a.text.slice(0, 200) });
-  ok(JSON.stringify(a.order) === JSON.stringify(["mpWheels", "mpToday", "日数で探す"]) && a.head && a.head.text === "日数で探す" && Number(a.head.weight) >= 600,
-    "2. under the wheels: 今月に戻る, 日数で探す (its heading as it was), in that order", { order: a.order, head: a.head });
-  ok(a.gaps.length === 2 && Math.max(...a.gaps) - Math.min(...a.gaps) <= 2, "3. each card the same room from the next", a.gaps);
+  ok(JSON.stringify(a.order) === JSON.stringify(["mpWheels", "mpToday"]), "2. under the wheels: 今月に戻る alone (日数で探す: taken out too, 2026-12-02)", a.order);
+  ok(a.gaps.length === 1 && Math.abs(a.gaps[0] - 16) <= 2, "3. 今月に戻る the room from the wheels it had (16, as before)", a.gaps);
   ok(!a.wide, "4. no sideways scroll");
   await p.screenshot({ path: out + "/calnomonthsum.png" });
 
@@ -77,12 +74,10 @@ const month = (p) => txt(p, "#calMonthName");
   await p.click("#mpToday"); await p.waitForTimeout(800);
   ok((await month(p) || "").includes("2026年12月") && !(await p.evaluate(() => document.getElementById("daySheet").open)), "8. 今月に戻る: back to 2026年12月", await month(p));
 
-  // 9. 日数で探す: 100日後, and その日へ
+  // 9. 日数で探す (100日後, その日へ): taken out too (2026-12-02): nothing of it in the month picker
   await p.click("#calMonthBtn"); await p.waitForTimeout(800);
-  await p.fill("#cal6JumpN", "100"); await p.waitForTimeout(200);
-  const to = await txt(p, "#cal6JumpTo");
-  await p.click("#cal6JumpGo"); await p.waitForTimeout(900);
-  ok(to === "→ 2027年3月12日（金）" && (await month(p) || "").includes("2027年3月"), "9. 日数で探す: 100日後 → 2027年3月12日（金）, その日へ goes there", [to, await month(p)]);
+  a = await look(p);
+  ok(!(await p.$("#cal6JumpN, #cal6JumpGo, .cal6-jump")) && !/日数で探す|きょうから|その日へ/.test(a.text), "9. (日数で探す: taken out too) not there", a.text.slice(-120));
 
   // 10. what the まとめ summed up, kept as it was
   ok(JSON.stringify(await kept(p)) === JSON.stringify(kept0) && JSON.parse(kept0[0]).find((e) => e.id === "e2")?.cost === 2000 && JSON.parse(kept0[2]).length === 2,

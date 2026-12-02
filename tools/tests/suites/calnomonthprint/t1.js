@@ -1,7 +1,7 @@
 // カレンダー (the user's call, 2026-12-02): 「この月を印刷・PDFにする」 in the month picker (the month on its wheels as a
 // table on paper: each day its plans, holidays, shifts and note) taken out, the whole of it. In the month picker: no such
-// button, no words of it, and nothing printed with the wheels turned; under the wheels 今月に戻る and 日数で探す, in that
-// order, the same room between the cards; 完了 still goes to the month on the wheels, 今月に戻る still comes back. この週を
+// button, no words of it, and nothing printed with the wheels turned; under the wheels 今月に戻る alone (日数で探す, under
+// it: taken out too, 2026-12-02), the room above it as before; 完了 still goes to the month on the wheels, 今月に戻る still comes back. この週を
 // 印刷 (a day's 文字で送る), which prints on the same paper, kept: the week of the day open as a table (its plans and a
 // shift), and in print that table alone (the page under it hidden, the table's lines there); the plans and shifts kept as
 // they were; no sideways scroll; no errors; the real notification server never asked
@@ -28,7 +28,7 @@ const GONE = /この月を印刷|PDFにする/;
 const look = (p) => p.evaluate(() => {
   const v = document.getElementById("monthView"), sheet = document.getElementById("daySheet");
   const kids = [...v.children].filter((x) => !x.hidden && x.getBoundingClientRect().height);
-  const name = (x) => x.id || (x.classList.contains("cal6-jump") ? "日数で探す" : x.querySelector("button[id]")?.id) || x.className;
+  const name = (x) => x.id || x.querySelector("button[id]")?.id || x.className;
   return { open: sheet.open && !v.hidden, btn: !!document.getElementById("cal8PrintBtn"), text: v.innerText.replace(/\s+/g, " ").trim(), order: kids.map(name),
     gaps: kids.slice(1).map((x, i) => Math.round(x.getBoundingClientRect().top - kids[i].getBoundingClientRect().bottom)),
     wide: document.documentElement.scrollWidth > innerWidth || v.scrollWidth > v.clientWidth };
@@ -51,8 +51,8 @@ const sheetOpen = (p) => p.evaluate(() => document.getElementById("daySheet").op
   await p.click("#calMonthBtn"); await p.waitForTimeout(800);
   let a = await look(p);
   ok(a.open && !a.btn && !GONE.test(a.text), "1. no 「この月を印刷・PDFにする」 in the month picker (no button, no words of it)", { btn: a.btn, said: a.text.match(GONE)?.[0] });
-  ok(JSON.stringify(a.order) === JSON.stringify(["mpWheels", "mpToday", "日数で探す"]), "2. under the wheels: 今月に戻る, 日数で探す, in that order", a.order);
-  ok(a.gaps.length === 2 && Math.max(...a.gaps) - Math.min(...a.gaps) <= 2, "3. the same room between the cards", a.gaps);
+  ok(JSON.stringify(a.order) === JSON.stringify(["mpWheels", "mpToday"]), "2. under the wheels: 今月に戻る alone (日数で探す: taken out too, 2026-12-02)", a.order);
+  ok(a.gaps.length === 1 && Math.abs(a.gaps[0] - 16) <= 2, "3. 今月に戻る the room from the wheels it had (16, as before)", a.gaps);
   ok(!a.wide, "4. no sideways scroll");
   await p.screenshot({ path: out + "/calnomonthprint.png" });
 
