@@ -99,14 +99,14 @@ let b;
   await p.click('.cal5-free [data-k="free-300"]'); await p.waitForTimeout(400);
   const free = await p.evaluate(() => [...document.querySelectorAll(".cal5-free-list li")].map((x) => x.innerText.replace(/\s+/g, "")));
   ok(free.length === 14 && free[0].includes("きょう") && free[0].includes("10:00〜22:00"), "⑦ the days with 5時間 free", free.slice(0, 3));
-  // ⑧
+  // ⑧ (putting one in by name, its field and 追加, and the words under them: taken out at the user's call, 2026-12-02,
+  // tools/REMOVED.md): the plan with no day listed, with nothing to put one in
   ok((await txt(p, ".cal5-some")).includes("温泉旅行"), "⑧ the plan with no day");
-  await p.fill("#cal5SomeText", "美術館"); await p.press("#cal5SomeText", "Enter"); await p.waitForTimeout(500);
-  ok((await setting(p, "calendar")).someday.map((x) => x.t).join() === "温泉旅行,美術館", "⑧ one more put in", (await setting(p, "calendar")).someday);
+  ok(!(await p.$("#cal5SomeText")) && !(await p.$(".cal5-some-add")) && !(await txt(p, "#findView")).includes("メモしておけます"), "⑧ no field, 追加 or words to put one in (taken out)");
   await p.locator(".cal5-some-go", { hasText: "日を決める" }).first().click(); await p.waitForTimeout(800);
   ok((await p.inputValue("#planTitle")) === "温泉旅行" && (await p.inputValue("#planDate")) === today, "⑧ 日を決める: a new plan of that name");
   await p.click("#planSave"); await p.waitForTimeout(900);
-  ok((await ls(p, "events")).some((e) => e.title === "温泉旅行") && (await setting(p, "calendar")).someday.map((x) => x.t).join() === "美術館", "⑧ added, and gone from the list", (await setting(p, "calendar")).someday);
+  ok((await ls(p, "events")).some((e) => e.title === "温泉旅行") && !(await setting(p, "calendar")).someday.length, "⑧ added, and gone from the list", (await setting(p, "calendar")).someday);
 
   ok(!p.errs.length, "no error on the way", p.errs);
   await b.close();

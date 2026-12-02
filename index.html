@@ -4241,17 +4241,14 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal5-pause-row { display: flex; align-items: center; gap: 6px; }
 .cal5-pause-row input { flex: 1 1 0; min-width: 0; }
 .cal5-pause-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-.cal5-pause .sub, .cal5-free .sub, .cal5-some .sub { margin: 0; color: var(--muted); font-size: var(--t-sub); }
+.cal5-pause .sub, .cal5-free .sub { margin: 0; color: var(--muted); font-size: var(--t-sub); }
 /* ⑦ 空き時間を探す, ⑧ 日にち未定の予定, ⑩ the same plan twice: in 予定 */
 .cal5-free { display: grid; gap: 10px; }
 .cal5-free-list > li.btn-row { padding: 0; }
-.cal5-some { padding-bottom: 12px; }
-.cal5-some .sub { padding: 0 var(--space-2); }
+/* (⑧'s field and 追加, .cal5-some-add, and the words under them: taken out at the user's call, 2026-12-02, tools/REMOVED.md) */
 .cal5-some-row { display: flex; align-items: center; gap: 8px; }
 .cal5-some-row .body { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .cal5-some-go { flex: none; background: var(--fill); box-shadow: none; color: var(--accent); }
-.cal5-some-add { display: flex; gap: 8px; padding: 12px var(--space-2) 0; }
-.cal5-some-add input { flex: 1 1 auto; min-width: 0; }
 .cal5-dup { display: grid; gap: 10px; margin-bottom: 12px; }
 .cal5-dup p { margin: 0; }
 .cal5-dup .btn { justify-self: start; }
@@ -4292,12 +4289,9 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal6-money { display: grid; gap: 8px; }
 .cal6-money p { margin: 0; }
 .cal6-money .link-btn { justify-self: start; }
-/* the 費目 and how long ago, in their cards, as the forms' fields; and (その5 ⑧) 追加 kept on one line beside its field */
+/* the 費目 and how long ago, in their cards, as the forms' fields */
 .cal6-money select, .cal6-day input[type="date"], .cal6-jump input { min-height: 40px; min-width: 0; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
 .cal6-money select { flex: 1 1 8em; }
-.cal5-some-add .btn { flex: none; white-space: nowrap; }
-.cal5-some-add input { min-height: 40px; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
-.cal5-some-add + .sub { padding-top: 8px; }
 /* カレンダー その7 ①〜⑩ (2026-11-14). (① 自分の休みの日 in the gear, .cal7-offs and .cal7-off-*: taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
 /* (② 次回を入れる, in the plan opened, .cal7-next: taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
 /* ⑥ 持ち物のセット, under the forms' 持ち物・準備 */
@@ -24819,7 +24813,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月2日 15:23"; // 13c7cf30 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月2日 15:38"; // 4d455dfa (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -33852,17 +33846,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         : el("p", { class: "sub" }, cal5FreeLen === -1 ? "これから2週間に、予定のない日はありません。" : `これから2週間に、${durText(cal5FreeLen)}以上の空き時間はありません。`)) : null, cal12FreeShare(found))]; // (その12 ① 文字で送る)
   }
 
-  // ⑧ 日にち未定の予定: plans with no day yet (いつか行きたい), in 予定 while empty: put in by name, taken off, and 日を
-  // 決める opening a new plan of that name (on today, its day to change); once that plan is added, it goes from the list.
-  // Kept with the calendar's settings, so it goes to the other devices
+  // ⑧ 日にち未定の予定: plans with no day yet, in 予定 while nothing is looked for: taken off, and 日を決める opening a new
+  // plan of that name (on today, its day to change); once that plan is added, it goes from the list. Kept with the
+  // calendar's settings, so it goes to the other devices. (Putting one in by name, its field and 追加, the words under
+  // them, いつか行きたい・やりたいけれど、…メモしておけます。, and the heading while the list holds nothing: taken out at the
+  // user's call, 2026-12-02, tools/REMOVED.md. The plans put off with その14 ⑨ 日にち未定に戻す come here, listed as before)
   const cal5Some = () => (Array.isArray(calSet().someday) ? calSet().someday.filter((x) => x && typeof x.t === "string" && x.id) : []);
-  function cal5SomeAdd(t) {
-    t = oneLine(t).slice(0, 100);
-    if (!t) return;
-    const list = cal5Some();
-    if (list.length >= 50) { flash("日にち未定の予定は50個までです"); return; }
-    saveCalSet({ someday: [...list, { id: uid(), t, at: Date.now() }] });
-  }
   function cal5SomeDel(id) {
     const before = cal5Some(), x = before.find((y) => y.id === id);
     saveCalSet({ someday: before.filter((y) => y.id !== id) });
@@ -33884,16 +33873,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function cal5SomeCard() {
     const list = cal5Some();
-    const input = el("input", { type: "text", id: "cal5SomeText", maxlength: 100, enterkeyhint: "done", autocomplete: "off", "aria-label": "日にち未定の予定を追加" });
-    const add = () => { const v = input.value; input.value = ""; cal5SomeAdd(v); setTimeout(() => $("cal5SomeText")?.focus(), 0); };
-    input.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.isComposing) { ev.preventDefault(); add(); } });
-    return [el("h3", { class: "group-head" }, `日にち未定の予定${list.length ? `（${list.length}）` : ""}`), el("div", { class: "card cal5-some" },
-      list.length ? el("ul", { class: "list" }, list.map((x) => el("li", { class: "cal5-some-row" },
+    if (!list.length) return []; // (nothing of it while it holds nothing: the user's call, 2026-12-02)
+    return [el("h3", { class: "group-head" }, `日にち未定の予定（${list.length}）`), el("div", { class: "card cal5-some" },
+      el("ul", { class: "list" }, list.map((x) => el("li", { class: "cal5-some-row" },
         el("span", { class: "body" }, el("span", { class: "text" }, x.t)),
         el("button", { type: "button", class: "chip-btn cal5-some-go", "aria-label": `「${x.t}」の日を決める`, onclick: () => cal5SomePlan(x) }, "日を決める"),
-        delButton(() => cal5SomeDel(x.id), "削除", x.t)))) : null,
-      el("div", { class: "cal5-some-add" }, input, el("button", { type: "button", class: "btn sm", onclick: add }, "追加")),
-      list.length ? null : el("p", { class: "sub" }, "いつか行きたい・やりたいけれど、日にちが決まっていない予定をメモしておけます。")) ];
+        delButton(() => cal5SomeDel(x.id), "削除", x.t)))))];
   }
 
   // ⑩ the same plan put in twice (the same name, day, times and repeat; .ics read in twice): said in 予定, and made one at
