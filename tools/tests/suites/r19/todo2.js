@@ -34,6 +34,17 @@ async function open(b, when = "08:30", data = DATA) {
   return p;
 }
 const editRow = async (p, text) => { await p.locator("#todoList li", { hasText: text }).locator(".row-link").first().click(); await p.waitForTimeout(600); };
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 
 (async () => {
   const b = await chromium.launch();
@@ -47,9 +58,8 @@ const editRow = async (p, text) => { await p.locator("#todoList li", { hasText: 
   await p.locator("#recSlots .chip-btn").nth(0).click(); await p.waitForTimeout(600);
   let ev = (await ls(p, "events")).find((e) => e.title === "レポート");
   ok(ev && ev.date === today && ev.time === "15:00" && ev.endTime === "16:30" && ev.labelId === "tl1", "④ made a plan there, with its label", ev);
-  ok((await toast(p)).includes("きょう 15:00〜16:30に予定を入れました"), "④ said, with 元に戻す", await toast(p));
-  await p.click(".toast.show .toast-undo"); await p.waitForTimeout(400);
-  ok(!(await ls(p, "events")).some((e) => e.title === "レポート"), "④ 元に戻す: the plan gone");
+  ok((await toast(p)).includes("きょう 15:00〜16:30に予定を入れました"), "④ said", await toast(p));
+  ok(await noUndo(p), "④ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   // ④ the calendar's free hours turned off: still offered here
   await p.evaluate(({ P }) => { const s = JSON.parse(localStorage.getItem(P + "settings")); s.push({ id: "calendar", free: false, updatedAt: 1 }); localStorage.setItem(P + "settings", JSON.stringify(s)); }, { P });
   await p.reload(); await p.waitForTimeout(700);
@@ -67,15 +77,13 @@ const editRow = async (p, text) => { await p.locator("#todoList li", { hasText: 
   await p.locator("#todoList li", { hasText: "卵を買う" }).locator(".row-link").click();
   ok(await txt(p, "#tdSelN") === "2 件を選択" && await p.locator("#todoList li.picked").count() === 2 && !(await p.evaluate(() => document.getElementById("daySheet").open)), "⑤ a ring or a name picks (no sheet)");
   ok(!(await ls(p, "todos")).find((t) => t.id === "b").done, "⑤ the ring picks, doesn't check off");
-  // their 期限 to あした, with 元に戻す
+  // their 期限 to あした (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.click("#tdSelDue"); await p.waitForTimeout(300);
   await pressMenu(p, "あした");
   let td = await ls(p, "todos");
   ok(td.find((t) => t.id === "b").due === addDays(today, 1) && td.find((t) => t.id === "c").due === addDays(today, 1) && td.find((t) => t.id === "c").moved === 2, "⑤ both to あした (⑧ put off once more)", td.filter((t) => "bc".includes(t.id)));
   ok(await p.isHidden("#tdSelBar") && (await toast(p)).includes("2 件の期限をあしたにしました"), "⑤ done picking, said", await toast(p));
-  await p.click(".toast.show .toast-undo"); await p.waitForTimeout(400);
-  td = await ls(p, "todos");
-  ok(td.find((t) => t.id === "b").due === today && td.find((t) => t.id === "c").moved === 1, "⑤ 元に戻す");
+  ok(await noUndo(p), "⑤ said, with no 元に戻す");
   // into a list, checked off, deleted (重要: taken off, 2026-11-23)
   await p.click("#todoMore"); await p.waitForTimeout(300); await pressMenu(p, "選択して");
   await p.click("#tdSelAll");
@@ -94,12 +102,15 @@ const editRow = async (p, text) => { await p.locator("#todoList li", { hasText: 
   if (await p.isVisible("#tdSelDone")) { await p.click("#tdSelDone"); await p.waitForTimeout(300); }
   await p.click("#todoMore"); await p.waitForTimeout(300); await pressMenu(p, "選択して");
   for (const n of ["本を読む", "申込書"]) await p.locator("#todoList li", { hasText: n }).locator(".check").click();
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the rest put back, for what follows)
+  const kept5 = await keep(p);
   await p.click("#tdSelCheck"); await p.waitForTimeout(500);
   td = await ls(p, "todos");
   ok(td.find((t) => t.id === "e").done && td.find((t) => t.id === "d").done && (await toast(p)).includes("2 件を完了にしました"), "⑤ checked off at once", await toast(p));
-  await p.click(".toast.show .toast-undo"); await p.waitForTimeout(500);
+  ok(await noUndo(p), "⑤ checked off at once: said, with no 元に戻す");
+  await putBack(p, kept5);
   td = await ls(p, "todos");
-  ok(!td.find((t) => t.id === "e").done && !td.find((t) => t.id === "d").done, "⑤ 元に戻す: to do again");
+  ok(!td.find((t) => t.id === "e").done && !td.find((t) => t.id === "d").done, "⑤ (put back as it was kept): to do again");
   // ⑥ made a set from them
   await p.click("#todoMore"); await p.waitForTimeout(300); await pressMenu(p, "選択して");
   for (const n of ["牛乳を買う", "卵を買う"]) await p.locator("#todoList li", { hasText: n }).locator(".check").click();

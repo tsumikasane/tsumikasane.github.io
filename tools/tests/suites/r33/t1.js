@@ -18,6 +18,17 @@ const done = async (p) => { await p.click("#sheetDone"); await p.waitForTimeout(
 const heads = (p) => p.evaluate(() => [...document.querySelectorAll("#todoList > li.dayhead [role=heading], #todoList > li.td4-slot-head")].map((x) => x.textContent.trim()));
 const WHEN = new Date("2026-11-11T08:30:00+09:00");
 const base = () => ({ todos: D.todos(), todoLists: D.lists(), events: D.events(), ...D.weather(WHEN.getTime() - 60000) });
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, WHEN, { deviceScaleFactor: 1 });
@@ -136,11 +147,14 @@ const base = () => ({ todos: D.todos(), todoLists: D.lists(), events: D.events()
   const rep = await W(p, "rep");
   ok(rep?.repeat === "weekly" && JSON.stringify(rep.wds) === "[1]" && rep.n === 4 && rep.next === "2026-11-16", "⑧ found: every Monday, next 11/16", rep);
   ok((await txt(p, "#td4RepCard")).startsWith("「ゴミ出し」を、4 回（毎週（月曜日））手で追加しています。"), "⑧ offered over the list", await txt(p, "#td4RepCard"));
+  const kept8 = await keep(p);
   await p.locator("#td4RepCard .btn").click(); await p.waitForTimeout(600);
   const gd = (await byText(p, "ゴミ出し")).find((t) => !t.done);
   ok(gd?.repeat === "weekly" && gd.due === "2026-11-16" && await p.evaluate(() => document.getElementById("td4RepCard").hidden), "⑧ made a repeat (next Monday); offered no more", gd);
-  await p.locator("#status button").click(); await p.waitForTimeout(500);
-  ok(!(await byText(p, "ゴミ出し")).some((t) => !t.done) && !(await p.evaluate(() => document.getElementById("td4RepCard").hidden)), "⑧ 元に戻す: offered again");
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back as kept, for しない)
+  ok(await noUndo(p), "⑧ said, with no 元に戻す");
+  await putBack(p, kept8);
+  ok(!(await byText(p, "ゴミ出し")).some((t) => !t.done) && !(await p.evaluate(() => document.getElementById("td4RepCard").hidden)), "⑧ (put back as it was kept): offered again");
   await p.locator("#td4RepCard button", { hasText: "しない" }).click(); await p.waitForTimeout(500);
   ok((await W(p, "rep")) === null && await p.evaluate(() => document.getElementById("td4RepCard").hidden), "⑧ しない: not offered again");
 

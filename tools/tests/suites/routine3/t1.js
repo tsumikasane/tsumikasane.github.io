@@ -14,7 +14,6 @@ const item = async (p, id) => (await ls(p, "routines")).find((x) => x.id === id)
 const row = (p, id) => p.locator(`#rtList li[data-rt="${id}"]`);
 const rowText = async (p, id) => flat(await row(p, id).innerText());
 const toast = (p) => txt(p, "#status");
-const undo = async (p) => { await p.locator("#status button:visible, #sheetStatus button:visible").first().click(); await p.waitForTimeout(400); };
 const alarms = (p, re) => p.evaluate((src) => window.__rt3.alarms(Date.now(), new RegExp(src)), re);
 const Y = "2026-11-14";
 async function open(b, hm = "07:30") {
@@ -22,6 +21,17 @@ async function open(b, hm = "07:30") {
   p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) p.errs.push("console: " + m.text().slice(0, 200)); });
   await seed(p, D.all(), "routine"); await p.waitForTimeout(800);
   return p;
+}
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
 }
 (async () => {
   const b = await chromium.launch();
@@ -34,8 +44,7 @@ async function open(b, hm = "07:30") {
   await p.locator("#rt3YdayCard li", { hasText: "水を飲む" }).locator("button", { hasText: "やった" }).click(); await p.waitForTimeout(300); // (その7 ①: できなかった beside it)
   let yy = await day(p, Y);
   ok(yy.done.includes("r5") && yy.counts.r5 === 8 && (await toast(p)).includes("きのうの「水を飲む」にチェックしました"), "③ やった: yesterday's 水 to 8", { yy, t: await toast(p) });
-  await undo(p);
-  ok(!(await day(p, Y)).done.includes("r5"), "③ 元に戻す");
+  ok(await noUndo(p), "③ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.locator("#rt3YdayCard button", { hasText: "とじる" }).click(); await p.waitForTimeout(300);
   ok(!(await shown(p, "#rt3YdayCard")), "③ とじる");
   await p.reload(); await p.waitForTimeout(800);
@@ -57,12 +66,14 @@ async function open(b, hm = "07:30") {
   // ⑦ 英単語: 自己ベスト
   await row(p, "r3").locator(".check").click(); await p.waitForTimeout(300);
   ok((await toast(p)).includes("「英単語」の連続が自己ベストを更新しました（6日）"), "⑦ 自己ベスト", await toast(p));
-  // ④ taken off: 元に戻す, the time as it was
-  const at3 = (await day(p)).at.r3;
+  // ④ taken off: said, with no 元に戻す (taken out at the user's call, 2026-12-02); the day put back as it was kept (checked
+  // again, its time as it was), for ① below
+  const at3 = (await day(p)).at.r3, kept4 = await keep(p);
   await row(p, "r3").locator(".check").click(); await p.waitForTimeout(300);
   ok((await toast(p)).includes("「英単語」のチェックを外しました") && !(await day(p)).done.includes("r3"), "④ taken off, said", await toast(p));
-  await undo(p);
-  ok((await day(p)).done.includes("r3") && (await day(p)).at.r3 === at3, "④ 元に戻す: checked again, its time kept", (await day(p)).at);
+  ok(await noUndo(p), "④ said, with no 元に戻す");
+  await putBack(p, kept4);
+  ok((await day(p)).done.includes("r3") && (await day(p)).at.r3 === at3 && (await row(p, "r3").getAttribute("class")).includes("done"), "④ (put back as it was kept: the page takes it up)", (await day(p)).at);
   // ① パス from the foot
   await p.locator("#rtFoot button", { hasText: "項目をパスする" }).click(); await p.waitForTimeout(300);
   const opts = await p.evaluate(() => [...document.querySelectorAll("#rt3PassGroup .ask-btn")].map((x) => x.textContent));
@@ -102,8 +113,7 @@ async function open(b, hm = "07:30") {
   await p.locator("#rt3RestList button", { hasText: "やめる" }).click(); await p.waitForTimeout(400);
   rs = (await ls(p, "routineDays")).filter((x) => x.date >= "2026-11-20");
   ok(!rs.length && (await txt(p, "#rt3RestList")) === "お休みの予定はありません。", "② やめる: the days gone", rs);
-  await undo(p);
-  ok((await ls(p, "routineDays")).filter((x) => x.rest && x.date >= "2026-11-20").length === 3, "② 元に戻す");
+  ok(await noUndo(p), "② said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   // ⑨
   await p.locator("#rt3WeekOn").click(); await p.waitForTimeout(300);
   ok((await ls(p, "settings")).find((x) => x.id === "rtWeekSum")?.on === true, "⑨ kept with the account");

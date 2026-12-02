@@ -79,7 +79,7 @@ const ok = (c, m, x) => { if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') +
   // the rest, from the keyboard: focus on the first of them, in 完了
   await p.evaluate(() => todoList.querySelector('.more-done button').click()); await p.waitForTimeout(400);
   ok(await p.evaluate(() => document.activeElement?.closest('li')?.querySelector('.row-link')?.textContent === '前にやったこと4'), 'ほか…を見る from the keyboard: focus on the eleventh in 完了', await p.evaluate(() => document.activeElement?.closest('li')?.textContent));
-  // ---- unchecked in 完了: gone to すべて (said, with 元に戻す), to do again in its place, with its 期限 and memo
+  // ---- unchecked in 完了: gone to すべて (said), to do again in its place, with its 期限 and memo
   await check('歯医者の予約'); await p.waitForTimeout(400);
   r = await rows();
   ok(!r.some((x) => x.includes('歯医者の予約')) && /「歯医者の予約」を未完了に戻しました/.test(await p.evaluate(() => document.getElementById('status').textContent)), 'unchecked in 完了: gone from it, said so', r.slice(0, 3));
@@ -95,16 +95,21 @@ const ok = (c, m, x) => { if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') +
   await part('done');
   r = await rows();
   ok(r.indexOf('✓牛乳を買う') > head(r, '完了') && !r.some((x) => x.endsWith('(kept)')), 'opened again the same day: in 完了');
-  // ---- × on a done one: deleted with 元に戻す, back in 完了
+  // ---- × on a done one: deleted, said (the message's 元に戻す: taken out at the user's call, 2026-12-02,
+  // tools/REMOVED.md); put back as it was kept, in 完了 again, for what follows
   // (a two-press ×, as before)
   const del = () => p.evaluate(() => [...todoList.querySelectorAll('li')].find((li) => li.querySelector('.row-link')?.textContent === '牛乳を買う').querySelector('.del').click());
+  const kept = await p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
   await del(); await p.waitForTimeout(200);
   ok(await p.evaluate(() => !!todoList.querySelector('li.done .del.armed')), 'the first press arms it');
   await del(); await p.waitForTimeout(400);
   ok(!(await rows()).some((x) => x.includes('牛乳を買う')), '× on a done one: gone');
-  await p.evaluate(() => document.querySelector('#status .toast-undo')?.click()); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => document.getElementById('status').classList.contains('show') && !document.querySelector('#status .toast-undo') && !document.getElementById('status').textContent.includes('元に戻す')), '× on a done one: said, with no 元に戻す', await p.evaluate(() => document.getElementById('status').textContent));
+  await p.evaluate((kept) => { localStorage.clear(); for (const [k, v] of JSON.parse(kept)) localStorage.setItem(k, v); }, kept);
+  await p.reload(); await p.waitForTimeout(800);
+  await part('done');
   r = await rows();
-  ok(r.indexOf('✓牛乳を買う') > head(r, '完了'), '元に戻す: back in 完了');
+  ok(r.indexOf('✓牛乳を買う') > head(r, '完了'), '(put back as it was kept): back in 完了');
   // ---- the next day: still in 完了
   await p.evaluate((pre) => { const T = JSON.parse(localStorage.getItem(pre + 'todos')); const m = new Date(); m.setHours(0, 0, 0, 0); for (const t of T) if (t.done && t.doneAt >= m.getTime()) t.doneAt = m.getTime() - 7200e3; localStorage.setItem(pre + 'todos', JSON.stringify(T)); }, pre);
   await p.reload(); await p.waitForTimeout(800);

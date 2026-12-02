@@ -8,6 +8,17 @@ const today = "2026-11-10";
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim(), sel);
 const X = (id, date, category, amount, memo, method, kind = "out") => ({ id, date, kind, category, amount, ...(memo ? { memo } : {}), ...(method ? { method } : {}), createdAt: T0 });
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 const DATA = {
   expenses: [
     X("a1", "2026-10-03", "食費", 600, "コンビニ昼", "qr"), X("a2", "2026-10-12", "食費", 1200, "スーパー"), X("a3", "2026-10-20", "交通費", 2000, "定期"),
@@ -40,14 +51,17 @@ const DATA = {
   ok(food.includes("4,200 円") && food.includes("前月より +2,400 円") && food.includes("予算 10,000 円・残り 5,800 円"), "② 食費: " + food);
   ok(party.includes("予算 3,000 円 を 1,000 円 超過") && await p.locator("#catList .cat-note.warn").count() === 1, "② 交際費 over: " + party);
   ok(beauty && beauty.includes("0 円") && beauty.includes("予算 2,000 円・残り 2,000 円"), "② 美容 with a budget, nothing spent: " + beauty);
-  // ⑤ よく使う: コンビニ昼 600 (3 times)
+  // ⑤ よく使う: コンビニ昼 600 (3 times) (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back as it
+  // was kept, for what follows)
   const often = await txt(p, "#exOften");
   ok(often === "よく使う コンビニ昼 600 円", "⑤ よく使う: " + often);
+  const kept5 = await keep(p);
   await p.locator("#exOften .often").first().click(); await p.waitForTimeout(500);
   let ex = (await ls(p, "expenses")).filter((e) => e.memo === "コンビニ昼" && e.date === today);
   ok(ex.length === 1 && ex[0].amount === 600 && ex[0].category === "食費" && ex[0].method === "qr", "⑤ one press: put in today " + JSON.stringify(ex[0]));
-  await p.evaluate(() => document.querySelector("#status.show button, #status.show .undo")?.click()); await p.waitForTimeout(500);
-  ok(!(await ls(p, "expenses")).some((e) => e.memo === "コンビニ昼" && e.date === today), "⑤ 元に戻す");
+  ok(await noUndo(p), "⑤ said, with no 元に戻す");
+  await putBack(p, kept5);
+  ok(!(await ls(p, "expenses")).some((e) => e.memo === "コンビニ昼" && e.date === today), "⑤ (put back as it was kept)");
   // ⑤ メモ's suggestions and its fill
   const hints = await p.evaluate(() => [...document.querySelectorAll("#exMemoHints option")].map((o) => o.value));
   ok(hints.includes("シャツ") && hints.includes("定期") && hints[0] === "シャツ", "⑤ メモ's suggestions, newest first: " + hints.slice(0, 4).join(","));

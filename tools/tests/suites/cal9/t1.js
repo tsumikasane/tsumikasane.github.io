@@ -13,10 +13,11 @@ const setting = async (p, id) => (await ls(p, "settings")).find((x) => x.id === 
 const openDayOf = async (p, md) => { await p.evaluate((md) => [...document.querySelectorAll(".cal-day")].find((x) => x.getAttribute("aria-label").startsWith(md)).click(), md); await p.waitForTimeout(700); };
 const openPlan = async (p, md, title) => { await openDayOf(p, md); await p.locator("#calDayList .row-btn", { hasText: title }).first().click(); await p.waitForTimeout(700); };
 const closeSheet = async (p) => { for (let i = 0; i < 4 && (await p.evaluate(() => document.getElementById("daySheet").open)); i++) { await p.keyboard.press("Escape"); await p.waitForTimeout(700); } };
-const undo = async (p) => { await p.locator(".show button", { hasText: "元に戻す" }).first().click(); await p.waitForTimeout(600); };
 const setVal = (p, id, v) => p.evaluate(({ id, v }) => { const t = document.getElementById(id); t.value = v; t.dispatchEvent(new Event("input", { bubbles: true })); t.dispatchEvent(new Event("change", { bubbles: true })); }, { id, v });
 const tabNow = (p) => p.evaluate(() => document.documentElement.dataset.tab);
 async function open(data = make(), when = "10:30", day = today) { const p = await phone(b, at(when, day), { deviceScaleFactor: 1 }); await seed(p, data, "calendar"); await p.waitForTimeout(900); return p; }
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 let b;
 
 (async () => {
@@ -44,7 +45,7 @@ let b;
   ok((await p.evaluate((d) => window.__cal9.turns(d), sweep && require_add(sweep.date, 21))).includes("掃除"), "① three weeks on, again");
   await closeSheet(p);
 
-  // ② lines of words at once
+  // ② lines of words at once (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await openDayOf(p, "11月19日");
   await p.click("#cal9BulkBtn"); await p.waitForTimeout(300);
   await p.fill("#cal9BulkText", "10:00 ゼミ準備\nあした 14時 面接練習\n買い出し"); await p.waitForTimeout(300);
@@ -53,9 +54,7 @@ let b;
   await p.click("#cal9BulkAdd"); await p.waitForTimeout(700);
   let all = await ls(p, "events");
   ok(["ゼミ準備", "面接練習", "買い出し"].every((t) => all.some((e) => e.title === t)), "② all three added");
-  await undo(p);
-  all = await ls(p, "events");
-  ok(!["ゼミ準備", "面接練習", "買い出し"].some((t) => all.some((e) => e.title === t)), "② 元に戻す");
+  ok(await noUndo(p), "② said, with no 元に戻す");
   await closeSheet(p);
 
   // ⑩ a past day's records

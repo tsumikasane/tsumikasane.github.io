@@ -11,6 +11,8 @@ const toast = (p) => p.evaluate(() => [...document.querySelectorAll(".toast.show
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const tab = (p) => p.evaluate(() => document.documentElement.dataset.tab);
 const wait = (p, ms = 300) => p.waitForTimeout(ms);
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 const LONG = "朝から雨だった。" + "あ".repeat(80) + "とても長い一日のまんなかで、ことばを探す。" + "い".repeat(80) + "おわり。";
 const DATA = {
   journal: [
@@ -117,7 +119,7 @@ const DATA = {
   // ⑩ 最近見た日, a card: taken out at the user's call (2026-11-18, tools/REMOVED.md); the days looked at are no more kept
   ok(!(await p.$('#sumCards [data-card="seen"]')) && await p.evaluate((P) => localStorage.getItem(P + "recSeen") === null, P), "⑩ no 最近見た日, nothing kept for it");
 
-  // ④ a copy kept: made now, opened, 完全に削除 out of it too, let go of (元に戻す)
+  // ④ a copy kept: made now, opened, 完全に削除 out of it too, let go of (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.click("#recSettings"); await wait(p, 800);
   await p.click("#copiesBtn"); await wait(p, 1000);
   ok((await tab(p)) === "copies" && await p.isVisible("#rec10KeepNow") && await p.isHidden("#rec10KeptList"), "④ the copies' page: none kept yet");
@@ -145,8 +147,7 @@ const DATA = {
   await p.click("#recSettings"); await wait(p, 800); await p.click("#copiesBtn"); await wait(p, 1000);
   await p.locator("#rec10KeptList li button", { hasText: "外す" }).click(); await wait(p, 600);
   ok(await p.isHidden("#rec10KeptList") && (await kept()).length === 0 && (await toast(p)).includes("のコピーを外しました"), "④ let go of", await toast(p));
-  await p.locator(".toast.show .toast-undo").click(); await wait(p, 800);
-  ok((await rows(p, "#rec10KeptList li")).length === 1 && (await kept()).length === 1, "④ 元に戻す: kept again");
+  ok(await noUndo(p), "④ said, with no 元に戻す");
 
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();

@@ -8,6 +8,17 @@ const today = "2026-11-10";
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim(), sel);
 const T = (d, h = 9) => Date.parse(`${d}T${String(h).padStart(2, "0")}:00:00+09:00`);
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 let i = 0;
 const M = (date, slot, text, kcal, extra = {}) => ({ id: "m" + ++i, date, slot, text, kcal, createdAt: T(date, 23) + i, ...extra });
 const DATA = {
@@ -82,16 +93,19 @@ const DATA = {
   await p.fill("#rePrice", ""); await p.locator("#recSave").click(); await p.waitForTimeout(500);
   lunch = (await ls(p, "meals")).find((m) => m.text === "ランチ");
   ok(!(await ls(p, "expenses")).some((e) => e.meal === lunch.id) && !lunch.exId, "⑨ emptied: taken from 家計簿");
-  // ⑨ deleted with its 食費, and back
+  // ⑨ deleted with its 食費 (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back as it was kept, for
+  // what follows)
   await p.locator('#mealList [data-edit]:has-text("ランチ")').click(); await p.waitForTimeout(500);
   await p.fill("#rePrice", "700"); await p.locator("#recSave").click(); await p.waitForTimeout(500);
   lunch = (await ls(p, "meals")).find((m) => m.text === "ランチ");
   ok((await ls(p, "expenses")).some((e) => e.id === lunch.exId && e.amount === 700), "⑨ put in again from its sheet");
   const del = p.locator("#mealList li", { hasText: "ランチ" }).locator(".del");
+  const kept9 = await keep(p);
   await del.click(); await del.click(); await p.waitForTimeout(400);
   ok(!(await ls(p, "meals")).some((m) => m.text === "ランチ") && !(await ls(p, "expenses")).some((e) => e.memo === "ランチ") && (await p.evaluate(() => document.querySelector("#status").textContent)).startsWith("食事を削除しました。家計簿の食費も消しました"), "⑨ deleted with its 食費");
-  await p.evaluate(() => document.querySelector("#status .toast-undo")?.click()); await p.waitForTimeout(400);
-  ok((await ls(p, "meals")).some((m) => m.text === "ランチ") && (await ls(p, "expenses")).some((e) => e.memo === "ランチ"), "⑨ 元に戻す: both back");
+  ok(await noUndo(p), "⑨ said, with no 元に戻す");
+  await putBack(p, kept9);
+  ok((await ls(p, "meals")).some((m) => m.text === "ランチ") && (await ls(p, "expenses")).some((e) => e.memo === "ランチ") && (await p.locator("#mealList li", { hasText: "ランチ" }).count()) === 1, "⑨ (put back as it was kept: both)");
   // ⑤ the day's PFC, then a protein goal
   g = await txt(p, "#mealGoalCard");
   ok(g.includes("たんぱく質 22 g") && g.includes("脂質 1.5 g・炭水化物 3 g"), "⑤ " + g);

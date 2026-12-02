@@ -15,6 +15,8 @@ const open = async (p, name) => { await p.locator(".goal-open", { hasText: name 
 const done = async (p) => { await p.click("#sheetDone"); await p.waitForTimeout(500); };
 const shown = (p, id) => p.evaluate((id) => { const x = document.getElementById(id); return !!x && !x.hidden && getComputedStyle(x).display !== "none"; }, id);
 const nows = (p) => p.evaluate(() => Date.now());
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date("2026-11-11T20:30:00+09:00"), { deviceScaleFactor: 1, acceptDownloads: true });
@@ -70,9 +72,7 @@ const nows = (p) => p.evaluate(() => Date.now());
   await p.click("#mSugFill"); await p.waitForTimeout(500);
   let g = await goal(p, "g1");
   ok(words === "候補で 2マスを埋める" && g.mandala[6]?.t && g.mandala[7]?.t && !(await shown(p, "mSugRow")), "⑦ filled", [words, g.mandala[6], g.mandala[7]]);
-  await p.locator("#sheetStatus button").click(); await p.waitForTimeout(400);
-  g = await goal(p, "g1");
-  ok(!g.mandala[6] && !g.mandala[7], "⑦ 元に戻す");
+  ok(await noUndo(p), "⑦ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   // ⑩ 全体を大きく
   await p.click('#mView button[data-view="whole"]'); await p.waitForTimeout(500);
   ok(await shown(p, "mZoomRow"), "⑩ offered in 全体");

@@ -16,7 +16,6 @@ const menu = async (p, words) => { await p.click("#todoMore"); await p.waitForTi
 const hold = async (p, id) => { await p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`).closest("li").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), id); await p.waitForTimeout(300); };
 const items = (p) => p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent));
 const press = async (p, words) => { await p.locator("#todoMenuGroup button", { hasText: words }).first().click(); await p.waitForTimeout(500); };
-const undo = async (p) => { await p.locator("#sheetStatus button:visible, #status button:visible").first().click(); await p.waitForTimeout(500); };
 const heads = (p) => p.evaluate(() => [...document.querySelectorAll("#todoList .dayhead [role=heading]")].map((x) => x.textContent));
 const rowSub = (p, id) => p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`)?.closest("li")?.querySelector(".sub.due")?.innerText ?? null, id).then(flat);
 const firstRows = (p, n) => p.evaluate((n) => [...document.querySelectorAll("#todoList [data-check]")].slice(0, n).map((x) => x.dataset.check), n);
@@ -30,6 +29,8 @@ async function open(b, when, o = {}) {
 }
 const sheetTitle = (p) => p.evaluate(() => document.getElementById("sheetTitle").textContent);
 const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone", "sheetCancel"].map((id) => document.getElementById(id)).find((x) => x && !x.hidden); b?.click(); }); await p.waitForTimeout(700); await p.evaluate(() => { if (document.getElementById("discardAsk").open) document.getElementById("discardYes").click(); }); await p.waitForTimeout(300); };
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   const p = await open(b, "2026-11-11T08:30:00+09:00");
@@ -87,8 +88,7 @@ const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone
   await p.locator(".td17-mins > li").first().locator("button").filter({ hasText: /^30\s*分$/ }).click(); await p.waitForTimeout(400);
   const got = (await ls(p, "todos")).find((t) => t.text === firstName && !t.done);
   ok(got?.mins === 30 && (await p.evaluate(() => document.querySelectorAll(".td17-mins > li").length)) === n0 - 1, "⑤ 30 minutes, gone from the list", [got, n0]);
-  await undo(p);
-  ok(!(await ls(p, "todos")).find((t) => t.text === firstName && !t.done).mins, "⑤ 元に戻す");
+  ok(await noUndo(p), "⑤ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await closeSheet(p);
 
   // ---- ⑥ リストの成績

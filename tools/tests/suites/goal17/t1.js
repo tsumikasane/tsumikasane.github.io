@@ -16,7 +16,6 @@ const open = async (p, name) => { await block(p, name).click(); await p.waitForT
 const done = async (p) => { await p.click("#sheetDone"); await p.waitForTimeout(500); };
 const shown = (p, id) => p.evaluate((id) => { const x = document.getElementById(id); return !!x && !x.hidden && getComputedStyle(x).display !== "none"; }, id);
 const sheetOpen = (p) => p.evaluate(() => document.getElementById("daySheet").open);
-const undo = async (p) => { await p.locator((await sheetOpen(p)) ? "#sheetStatus button" : "#status button").first().click(); await p.waitForTimeout(600); };
 const menuOf = (p, k) => p.evaluate((k) => document.querySelector(`.m-cell[data-k="${k}"]`).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), k);
 const names = (p, sel) => p.$$eval(sel, (xs) => xs.map((x) => x.textContent));
 const swipe = (p, dx) => p.evaluate((dx) => { // a finger across the chart
@@ -26,6 +25,8 @@ const swipe = (p, dx) => p.evaluate((dx) => { // a finger across the chart
   g.dispatchEvent(new TouchEvent("touchend", { bubbles: true, touches: [], changedTouches: [t(x + dx)] }));
 }, dx);
 const J = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date("2026-11-15T20:30:00+09:00"), { deviceScaleFactor: 1 });
@@ -50,8 +51,7 @@ const J = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
   await p.click("#goalMovedJn"); await p.waitForTimeout(800);
   let jn = (await ls(p, "journal")).find((x) => x.id === "2026-11-15");
   ok(jn?.text === "きょう進めた目標のマス\n・長文（達成）" && (await txt(p, "#goalTodayDone")).endsWith("きょうの日記に入っています") && (await status(p)).includes("きょう進めたマス 1 つを日記に書き足しました"), "⑦ written into today's 日記", [jn, await txt(p, "#goalTodayDone")]);
-  await undo(p);
-  ok(!(await ls(p, "journal")).some((x) => x.id === "2026-11-15") && (await txt(p, "#goalTodayDone")).endsWith("きょうの日記に書き足す"), "⑦ 元に戻す");
+  ok(await noUndo(p), "⑦ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   // ④ すきま時間
   await p.locator('#goalGap [data-mins="15"]').click(); await p.waitForTimeout(300);
@@ -70,8 +70,7 @@ const J = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
   await p.locator("#goalCrowd .g17-crowd-plan li", { hasText: "本棚" }).locator("input").uncheck(); await p.click("#goalCrowdApply"); await p.waitForTimeout(600);
   let g2 = await goal(p, "g2"); g3 = await goal(p, "g3");
   ok(g2.mandala[3].due === "2026-11-24" && g3.mandala[2].due === "2026-11-25" && (await status(p)).includes("1マスの期限を前の日に動かしました") && (await txt(p, "#goalCrowd")).includes("11月25日（水）に 3マス"), "⑨ moved, all but the one left", [g2.mandala[3].due, g3.mandala[2].due]);
-  await undo(p);
-  ok((await goal(p, "g2")).mandala[3].due === "2026-11-25", "⑨ 元に戻す");
+  ok(await noUndo(p), "⑨ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   // ⑤ 数えるマスの見込み, ⑥ やる気が出ないとき, ⑩ まとめて空き時間に入れる (TOEIC)
   await open(p, "TOEIC 800点");
@@ -94,9 +93,7 @@ const J = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
   g1 = await goal(p, "g1");
   ok(mine.length === 3 && mine.map((e) => `${e.title} ${e.date} ${e.time}-${e.endTime}`).join("|") === "毎日15分 2026-11-15 20:30-21:00|模試2回目 2026-11-16 08:00-10:00|シャドーイング 2026-11-15 21:00-21:30"
     && g1.mandala[3].c[0].ev?.includes(mine[0].id) && g1.mandala[2].c[1].ev?.includes(mine[1].id) && JSON.stringify(g1.mandala[3].c[1].ev) === JSON.stringify(["e1", "e0", mine[2].id]) && (await status(p)).includes("3マスを空き時間の予定に入れました（はじめは きょう 20:30）"), "⑩ in at once, each kept by its cell", [mine, await status(p)]);
-  await undo(p);
-  g1 = await goal(p, "g1");
-  ok((await ls(p, "events")).length === evs0 && !g1.mandala[3].c[0].ev && JSON.stringify(g1.mandala[3].c[1].ev) === '["e1","e0"]', "⑩ 元に戻す: all out", [g1.mandala[3].c[1].ev]);
+  ok(await noUndo(p), "⑩ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   // ⑥ the focus timer on the next cell
   await p.click("#mLowFocus"); await p.waitForTimeout(500);
   const fv = await p.evaluate((P) => JSON.parse(localStorage.getItem(P + "focus") || "null"), P);

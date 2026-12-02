@@ -15,9 +15,9 @@ const block = (p, name) => p.locator(".goal-open").filter({ has: p.locator(".tit
 const open = async (p, name) => { await block(p, name).click(); await p.waitForTimeout(900); };
 const done = async (p) => { await p.click("#sheetDone"); await p.waitForTimeout(500); };
 const shown = (p, id) => p.evaluate((id) => { const x = document.getElementById(id); return !!x && !x.hidden && getComputedStyle(x).display !== "none"; }, id);
-const sheetOpen = (p) => p.evaluate(() => document.getElementById("daySheet").open);
-const undo = async (p) => { await p.locator((await sheetOpen(p)) ? "#sheetStatus button" : "#status button").first().click(); await p.waitForTimeout(600); };
 const menuOf = (p, k) => p.evaluate((k) => document.querySelector(`.m-cell[data-k="${k}"]`).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), k);
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date("2026-11-15T20:30:00+09:00"), { deviceScaleFactor: 1 });
@@ -51,9 +51,7 @@ const menuOf = (p, k) => p.evaluate((k) => document.querySelector(`.m-cell[data-
   let es = await ls(p, "events"), e = es.find((x) => x.title === "長文");
   let g1 = await goal(p, "g1");
   ok(es.length === evs + 1 && e?.date === "2026-11-15" && e.time === "20:30" && e.endTime === "21:00" && g1.mandala[4].ev?.includes(e.id) && (await status(p)).includes("「長文」を 11月15日（日） 20:30〜21:00 の予定に入れました"), "① a plan there, kept by the cell", [e, await status(p)]);
-  await undo(p);
-  es = await ls(p, "events"); g1 = await goal(p, "g1");
-  ok(es.length === evs && !(g1.mandala[4].ev || []).includes(e.id), "① 元に戻す");
+  ok(await noUndo(p), "① said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   // ⑤ ★ first; ⑥ sent as words
   await p.fill("#mReflect", "2つ目のふりかえり"); await p.click("#mReflectAdd"); await p.waitForTimeout(500);
   let rows = await p.$$eval("#mReflectList li .text", (xs) => xs.map((x) => x.textContent));

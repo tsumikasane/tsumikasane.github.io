@@ -19,6 +19,17 @@ async function rec(p, slot, panel) {
   if (panel && !(await p.evaluate((k) => document.getElementById({ often: "mealOften", sets: "dt4Sets", recipe: "dt18Recipe", label: "dt18Label", bulk: "dt8Bulk" }[k])?.classList.contains("mr-on"), panel))) { await p.click(panel === "bulk" ? "#mealRecBulk" : `#mealRecTiles button[data-tile="${panel}"]`); await p.waitForTimeout(250); }
 }
 async function unrec(p) { if (await p.evaluate(() => document.getElementById("mealRec").open)) { await p.click("#mealRecClose"); await p.waitForTimeout(200); } }
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 // the app's reckonings, done here from the example
 const ws = D.weights(), kgOn = new Map(ws.map((w) => [w.id, w.kg]));
 const avg7 = (d) => { const xs = ws.filter((w) => w.id <= d && w.id >= D.addDays(d, -6)); return xs.reduce((s, w) => s + w.kg, 0) / xs.length; };
@@ -30,17 +41,20 @@ const avg7 = (d) => { const xs = ws.filter((w) => w.id <= d && w.id >= D.addDays
   await seed(p, base(), "diet");
   await part(p, "meal");
 
-  // ① 作りおきの残り: カレー 2 left from 11/13 (its 4th day), one eaten, 冷凍した, another made
+  // ① 作りおきの残り: カレー 2 left from 11/13 (its 4th day), one eaten (the message's 元に戻す: taken out at the user's call,
+  // 2026-12-02; put back as it was kept, for what follows), 冷凍した, another made
   await rec(p, null, "recipe");
   let r = await txt(p, "#dt19Stock");
   ok(/^作りおきの残り 2 人分 カレー 1人分 350 kcal 残り 2 \/ 4 11\/13（金）に作った・作って4日目です。きょうのうちに食べるか、冷凍しましょう。 1人分 食べた 冷凍した なくなった レシピで作ったら： ＋ カレー（4 人分）$/.test(r) && (await p.locator("#dt19Stock .sub.warn").count()) === 1, "① what is left", r);
   const slot = await p.evaluate(() => document.querySelector('input[name="mealSlot"]:checked')?.value || "朝食");
+  const kept1 = await keep(p);
   await p.click('#dt19Stock button[aria-label="「カレー」を1人分食べた"]'); await p.waitForTimeout(400);
   let m = (await ls(p, "meals")).filter((x) => x.text === "カレー");
   let st = (await setting(p, "mealStock"))?.list || [];
   ok(m.length === 1 && m[0].kcal === 350 && m[0].slot === slot && m[0].date === D.DAY && st.length === 1 && st[0].left === 1 && /残り 1 \/ 4/.test(await txt(p, "#dt19Stock")), "① one eaten", [m, st]);
-  await p.click(".toast-undo >> visible=true"); await p.waitForTimeout(400);
-  ok(!(await ls(p, "meals")).some((x) => x.text === "カレー") && ((await setting(p, "mealStock"))?.list || [])[0]?.left === 2, "① taken back");
+  ok(await noUndo(p), "① said, with no 元に戻す");
+  await putBack(p, kept1);
+  ok(!(await ls(p, "meals")).some((x) => x.text === "カレー") && ((await setting(p, "mealStock"))?.list || [])[0]?.left === 2 && /残り 2 \/ 4/.test(await txt(p, "#dt19Stock")), "① (put back as it was kept)", await txt(p, "#dt19Stock"));
   await p.click('#dt19Stock button:has-text("冷凍した")'); await p.waitForTimeout(400);
   st = (await setting(p, "mealStock"))?.list || [];
   ok(st[0].frozen === D.DAY && /冷凍中（11\/16から）。1か月ほどが目安です。/.test(await txt(p, "#dt19Stock")) && (await p.getAttribute("#dt19Stock .dt19-st-ice", "aria-pressed")) === "true", "① 冷凍した", st);

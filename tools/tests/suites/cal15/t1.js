@@ -14,10 +14,11 @@ const ev = async (p, id) => (await ls(p, "events")).find((e) => e.id === id);
 const openDayOf = async (p, md) => { await p.evaluate((md) => [...document.querySelectorAll(".cal-day")].find((x) => x.getAttribute("aria-label").startsWith(md)).click(), md); await p.waitForTimeout(700); };
 const openPlan = async (p, md, title) => { await openDayOf(p, md); await p.locator("#calDayList .row-btn", { hasText: title }).first().click(); await p.waitForTimeout(700); };
 const closeSheet = async (p) => { for (let i = 0; i < 4 && (await p.evaluate(() => document.getElementById("daySheet").open)); i++) { await p.keyboard.press("Escape"); await p.waitForTimeout(700); } };
-const undo = async (p) => { await p.locator(".show button", { hasText: "元に戻す" }).first().click(); await p.waitForTimeout(700); };
 const alarms = (p) => p.evaluate(() => window.__cal15.alarms(Date.now()));
 const iso = (a) => (a ? new Date(a.at).toISOString() : null);
 async function open(when = "10:00", day = today, data = make()) { const p = await phone(b, at(when, day), { deviceScaleFactor: 1 }); await seed(p, data, "calendar"); await p.waitForTimeout(900); return p; }
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 let b;
 
 (async () => {
@@ -109,13 +110,12 @@ let b;
   ok(await p.evaluate(() => [...document.querySelectorAll(".cal-decide .cal15-cand")].map((x) => x.classList.contains("clash")).join()) === "true,false,false", "③ those running into one stand out");
   await closeSheet(p);
 
-  // ⑤ 11/18's plans called off at once
+  // ⑤ 11/18's plans called off at once (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await openDayOf(p, "11月18日");
   await p.click("#cal6DayBtn"); await p.waitForTimeout(300);
   await p.click('[data-k="day-cx"]'); await p.waitForTimeout(800);
   ok(JSON.stringify((await ev(p, "e4")).cancel) === '["2026-11-18"]' && JSON.stringify((await ev(p, "e5")).cancel) === '["2026-11-18"]', "⑤ both called off (the repeat this turn)");
-  await undo(p);
-  ok(!(await ev(p, "e4")).cancel && !(await ev(p, "e5")).cancel, "⑤ 元に戻す");
+  ok(await noUndo(p), "⑤ said, with no 元に戻す");
   await closeSheet(p);
 
   // ⑧ 予定の時間: the way there and back this week

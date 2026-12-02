@@ -13,6 +13,8 @@ const WHEN = new Date("2026-11-15T12:00:00+09:00"), DAY = D.DAY;
 const base = () => ({ weights: D.weights(), meals: D.meals(), workouts: D.workouts(), bodyDays: D.bodyDays(), settings: D.settings() });
 async function part(p, k) { await p.evaluate(({ P, k }) => localStorage.setItem(P + "dietPart", k), { P, k }); await p.reload(); await p.waitForTimeout(1000); }
 const goDay = (p, d) => p.evaluate((d) => { const i = [...document.querySelectorAll('.datenav input[type="date"]')].find((x) => x.offsetParent); i.value = d; i.dispatchEvent(new Event("change", { bubbles: true })); }, d);
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, WHEN, { deviceScaleFactor: 1 });
@@ -37,13 +39,13 @@ const goDay = (p, d) => p.evaluate((d) => { const i = [...document.querySelector
   ok(mw.length === 8 && mw.slice(0, 7).every((w) => w.setPct === 29 && w.kmPct === 50) && mw[7].setPct === 0, "⑥ the weeks", mw);
   r = await txt(p, "#dt14Menu");
   ok(/9\/27〜 29% 50%/.test(r) && /今週 0% 0%/.test(r) && /今週の前の7週の平均・筋トレ 29%・ラン 50%/.test(r), "⑥ said", r);
-  // ⑦ 歩数の目標の見直し: up to 9,000, then 10,000 asked; taken back
+  // ⑦ 歩数の目標の見直し: up to 9,000, then 10,000 asked (taken back with the message's 元に戻す till it was taken out at the
+  // user's call, 2026-12-02)
   r = await txt(p, "#dt14Steps");
   ok(/平均 9,321 歩・目標（8,000 歩）に届いた日 93% よく届いています。目標を 9,000 歩に上げてみませんか。/.test(r), "⑦ up", r);
   await p.click('#dt14Steps button:has-text("9,000 歩にする")'); await p.waitForTimeout(400);
   ok((await setting(p, "stepGoal"))?.steps === 9000 && /目標を 10,000 歩に上げてみませんか/.test(await txt(p, "#dt14Steps")), "⑦ made the goal, the next asked", await txt(p, "#dt14Steps"));
-  await p.click(".toast-undo >> visible=true"); await p.waitForTimeout(400);
-  ok((await setting(p, "stepGoal"))?.steps === 8000, "⑦ taken back");
+  ok(await noUndo(p), "⑦ said, with no 元に戻す");
   // ④ 練習のペースの目安: taken out at the user's call (2026-11-27, tools/REMOVED.md): no card on 運動's page, nor its
   // もくじ's line; the 5 km pace it was made from kept (25:00 for 5 km), as その17 ⑥ ランの強さの配分 reads it
   const woText = await p.evaluate(() => document.getElementById("part-workout")?.innerText || ""), toc4 = await p.evaluate(() => document.getElementById("dt16Toc-workout")?.textContent || "");

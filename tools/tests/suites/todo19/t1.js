@@ -16,7 +16,6 @@ const menu = async (p, words) => { await p.click("#todoMore"); await p.waitForTi
 const hold = async (p, id) => { await p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`).closest("li").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), id); await p.waitForTimeout(300); };
 const items = (p) => p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent));
 const press = async (p, words) => { await p.locator("#todoMenuGroup button", { hasText: words }).first().click(); await p.waitForTimeout(500); };
-const undo = async (p) => { await p.locator("#sheetStatus button:visible, #status button:visible").first().click(); await p.waitForTimeout(500); };
 const heads = (p) => p.evaluate(() => [...document.querySelectorAll("#todoList .dayhead [role=heading]")].map((x) => x.textContent));
 const rowSub = (p, id) => p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`)?.closest("li")?.querySelector(".sub.due")?.innerText ?? null, id).then(flat);
 const firstRows = (p, n) => p.evaluate((n) => [...document.querySelectorAll("#todoList [data-check]")].slice(0, n).map((x) => x.dataset.check), n);
@@ -37,6 +36,8 @@ const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone
 const moreItems = async (p) => { await p.click("#todoMore"); await p.waitForTimeout(300); const xs = await items(p); await p.keyboard.press("Escape"); await p.waitForTimeout(300); return xs.map(flat); };
 const shown = (p) => p.evaluate(() => [...document.querySelectorAll("#todoList [data-check]")].map((x) => x.dataset.check).sort().join(","));
 const chip = async (p, words) => { await p.locator("#td19Chips button", { hasText: words }).first().click(); await p.waitForTimeout(400); };
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   const p = await open(b, "2026-11-11T08:30:00+09:00");
@@ -55,9 +56,7 @@ const chip = async (p, words) => { await p.locator("#td19Chips button", { hasTex
   ok((await status(p)).includes("「銀行で振り込み」を、英語のあと（あした12:10）にお知らせします"), "① said so", await status(p));
   ok((await rowSub(p, "f")).includes("英語のあと"), "① on its row", await rowSub(p, "f"));
   ok((await W(p, "alarms")).some((a) => a.url === "./#todo:f" && a.at === Date.parse("2026-11-12T12:10:00+09:00")), "① told then");
-  await undo(p);
-  f = await todo(p, "f");
-  ok(f.due === "2026-11-13" && !f.time && !f.aft, "① 元に戻す", f);
+  ok(await noUndo(p), "① said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   // ---- ② 期限までのバー
   await W(p, "update", "lw", { start: "2026-11-13" }); await p.waitForTimeout(300);

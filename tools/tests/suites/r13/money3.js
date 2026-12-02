@@ -9,6 +9,8 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim(), sel);
 const X = (id, date, category, amount, memo, extra = {}) => ({ id, date, kind: "out", category, amount, ...(memo ? { memo } : {}), createdAt: T0, ...extra });
 const I = (id, date, amount) => ({ id, date, kind: "in", category: "給与", amount, memo: "バイト代", createdAt: T0 });
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 const DATA = {
   expenses: [
     I("i6", "2026-06-25", 80000), X("o6", "2026-06-10", "食費", 20000),
@@ -139,12 +141,11 @@ const DATA = {
   await p.locator("#sheetDone").click(); await p.waitForTimeout(800);
   goal = await txt(p, "#saveList");
   ok(goal === "旅行 130,200 円 / 100,000 円" && await p.locator("#saveList .bar-track i.done").count() === 1, "⑨ 達成: " + goal);
-  // ⑨ deleted, and back
+  // ⑨ deleted (back with the message's 元に戻す till it was taken out at the user's call, 2026-12-02)
   await p.locator("#moneySettings").click(); await p.waitForTimeout(600);
   await p.locator(`[data-save="${fid}"] .link-btn.danger`).click(); await p.waitForTimeout(400);
   ok(!(await ls(p, "settings")).find((s) => s.id === "savings").items.length, "⑨ deleted");
-  await p.evaluate(() => document.querySelector(".toast-undo")?.click()); await p.waitForTimeout(500);
-  ok((await ls(p, "settings")).find((s) => s.id === "savings").items.length === 1 && await p.locator("#saveForms [data-save]").count() === 1, "⑨ 元に戻す");
+  ok(await noUndo(p), "⑨ said, with no 元に戻す");
   await p.locator("#sheetDone").click(); await p.waitForTimeout(500);
   ok(!p.errs.length, "no page errors: " + p.errs.join(" | "));
   // dark, for the look

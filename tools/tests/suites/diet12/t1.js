@@ -20,6 +20,17 @@ async function rec(p, slot, panel) {
 }
 async function unrec(p) { if (await p.evaluate(() => document.getElementById("mealRec").open)) { await p.click("#mealRecClose"); await p.waitForTimeout(200); } }
 const meal = async (p, text) => (await ls(p, "meals")).find((m) => m.text === text);
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, WHEN, { deviceScaleFactor: 1 });
@@ -41,20 +52,23 @@ const meal = async (p, text) => (await ls(p, "meals")).find((m) => m.text === te
   ok(e.own && e.v.join() === "210,300,390", "① 朝食 (トースト 300 every day)", e);
   await p.fill("#mealKcal", ""); await p.fill("#mealText", ""); await unrec(p);
 
-  // ② カロリーを入れ忘れた食事: 3, folded; the おにぎり's 目安 from the common dishes put in with nothing typed, then taken back
+  // ② カロリーを入れ忘れた食事: 3, folded; the おにぎり's 目安 from the common dishes put in with nothing typed (the message's
+  // 元に戻す: taken out at the user's call, 2026-12-02; put back as it was kept, for what follows)
   r = await txt(p, "#dt12NoKcal summary");
   ok(r === "カロリーを入れ忘れた食事（3 件）", "② counted", r);
   await p.click("#dt12NoKcal summary"); await p.waitForTimeout(200);
   r = await txt(p, "#dt12NoKcal");
   ok(/手作りスープ きょう・朝食/.test(r) && /おにぎり（鮭） 11\/13（金）・昼食/.test(r) && /サラダ 11\/12（木）・夕食/.test(r), "② listed, newest first", r);
   ok(await p.getAttribute('#dt12NoKcal input[aria-label="「おにぎり（鮭）」のカロリー（kcal）"]', "placeholder") === "180", "② the 目安 shown");
+  const kept2 = await keep(p);
   await p.click('#dt12NoKcal button[aria-label="「おにぎり（鮭）」にカロリーを入れる"]'); await p.waitForTimeout(400);
   let m = await meal(p, "おにぎり（鮭）");
   ok(m?.kcal === 180 && m.p > 0, "② the 目安 put in, its PFC too", m);
   ok(/カロリーを入れ忘れた食事（2 件）/.test(await txt(p, "#dt12NoKcal summary")), "② one fewer");
-  await p.click(".toast-undo >> visible=true"); await p.waitForTimeout(400);
+  ok(await noUndo(p), "② said, with no 元に戻す");
+  await putBack(p, kept2);
   m = await meal(p, "おにぎり（鮭）");
-  ok(m && m.kcal === undefined && m.p === undefined, "② taken back", m);
+  ok(m && m.kcal === undefined && m.p === undefined && /カロリーを入れ忘れた食事（3 件）/.test(await txt(p, "#dt12NoKcal summary")), "② (put back as it was kept)", m);
   await p.fill('#dt12NoKcal input[aria-label="「サラダ」のカロリー（kcal）"]', "120"); await p.press('#dt12NoKcal input[aria-label="「サラダ」のカロリー（kcal）"]', "Enter"); await p.waitForTimeout(400);
   ok((await meal(p, "サラダ"))?.kcal === 120, "② typed and Enter");
   ok(await p.getAttribute("#dt12NoKcal", "open") !== null, "② stays open");

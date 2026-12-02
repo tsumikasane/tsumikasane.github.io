@@ -10,7 +10,6 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
 const shown = (p, sel) => p.evaluate((sel) => { const e = document.querySelector(sel); return !!e && !e.closest("[hidden]") && e.getClientRects().length > 0; }, sel);
 const H = (p, f, ...a) => p.evaluate(({ f, a }) => window.__jn2[f](...a), { f, a });
 const val = (p) => p.inputValue("#journalText");
-const undo = async (p) => { await p.locator("#status button:visible, #sheetStatus button:visible").first().click(); await p.waitForTimeout(500); };
 const PNG64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 // photos already on this device (写真を付ける taken out, 2026-11-19), put in as the app kept them: { id, jnDay, blob, w, h,
 // createdAt }; the page is opened again after, as it reads them once
@@ -30,6 +29,17 @@ async function open(b, when) {
   p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) p.errs.push("console: " + m.text().slice(0, 200)); });
   await seed(p, D.all(), "journal"); await p.waitForTimeout(1000);
   return p;
+}
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
 }
 (async () => {
   const b = await chromium.launch();
@@ -75,15 +85,18 @@ async function open(b, when) {
   const e = await H(p, "entry", D.DAY);
   ok(!("wx" in e) && e.text.startsWith("きょうのこと"), "③ (taken out) saved without the weather", e);
   ok(await shown(p, "#jn2Fav") && (await txt(p, "#jn2Fav")) === "☆お気に入り", "② ☆ once written", await txt(p, "#jn2Fav"));
+  const kept2 = await keep(p);
   await p.click("#jn2Fav"); await p.waitForTimeout(500);
   ok((await H(p, "entry", D.DAY)).fav === true && (await txt(p, "#jn2Fav")) === "★お気に入り", "② ★", await H(p, "entry", D.DAY));
   const favs = await p.evaluate(() => [...document.querySelectorAll("#jn2FavList .jn-back-head strong")].map((x) => x.textContent));
   ok(favs.join() === "きょう,きのう", "② the list, the latest first", favs);
-  await undo(p);
-  ok((await H(p, "entry", D.DAY)).fav === false, "② 元に戻す", await H(p, "entry", D.DAY));
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; ☆ put back as it was kept, for ⑦ below)
+  ok(await noUndo(p), "② said, with no 元に戻す");
+  await putBack(p, kept2);
+  ok(!(await H(p, "entry", D.DAY)).fav && (await txt(p, "#jn2Fav")) === "☆お気に入り", "② (put back as it was kept: the page takes it up)", await H(p, "entry", D.DAY));
 
   // ① 写真: 写真を付ける (its button and file field) taken out (the user's call, 2026-11-19). One already on this device
-  // still shows under the field, large at a press, deleted (twice) and back
+  // still shows under the field, large at a press, deleted (twice; the message's 元に戻す taken out, 2026-12-02)
   ok(!(await p.$("#jn2PhotoPick")) && !(await p.$("#jn2PhotoFile")), "① (taken out) no 写真を付ける");
   await putPhotos(p, [D.DAY]); await p.reload(); await p.waitForTimeout(1200);
   ok((await p.locator("#jn2Photos .td-thumb").count()) === 1, "① one under the field");
@@ -94,9 +107,9 @@ async function open(b, when) {
   await p.locator("#jn2PhotoView button", { hasText: "削除" }).click(); await p.waitForTimeout(200);
   await p.locator("#jn2PhotoView button", { hasText: "もう一度押すと削除" }).click(); await p.waitForTimeout(500);
   ok((await p.locator("#jn2Photos .td-thumb").count()) === 0 && (await H(p, "photos")).length === 0, "① deleted");
-  await undo(p);
-  ok((await p.locator("#jn2Photos .td-thumb").count()) === 1, "① 元に戻す");
-  await putPhotos(p, [D.DAY, D.DAY]); await p.reload(); await p.waitForTimeout(1200);
+  ok(await noUndo(p), "① said, with no 元に戻す");
+  // (the one deleted not back, with no 元に戻す: three put in)
+  await putPhotos(p, [D.DAY, D.DAY, D.DAY]); await p.reload(); await p.waitForTimeout(1200);
   ok((await p.locator("#jn2Photos .td-thumb").count()) === 3, "① three of them");
 
   // ④ 広げて書く: taken out (the user's call, 2026-11-19)

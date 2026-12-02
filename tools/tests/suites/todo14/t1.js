@@ -16,7 +16,6 @@ const menu = async (p, words) => { await p.click("#todoMore"); await p.waitForTi
 const hold = async (p, id) => { await p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`).closest("li").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), id); await p.waitForTimeout(300); };
 const items = (p) => p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent));
 const press = async (p, words) => { await p.locator("#todoMenuGroup button", { hasText: words }).first().click(); await p.waitForTimeout(500); };
-const undo = async (p) => { await p.locator("#sheetStatus button:visible, #status button:visible").first().click(); await p.waitForTimeout(500); };
 const heads = (p) => p.evaluate(() => [...document.querySelectorAll("#todoList .dayhead [role=heading]")].map((x) => x.textContent));
 const rowSub = (p, id) => p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`)?.closest("li")?.querySelector(".sub.due")?.innerText ?? null, id).then(flat);
 const firstRows = (p, n) => p.evaluate((n) => [...document.querySelectorAll("#todoList [data-check]")].slice(0, n).map((x) => x.dataset.check), n);
@@ -28,6 +27,8 @@ async function open(b, when, o = {}) {
 }
 const sheetTitle = (p) => p.evaluate(() => document.getElementById("sheetTitle").textContent);
 const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone", "sheetCancel"].map((id) => document.getElementById(id)).find((x) => x && !x.hidden); b?.click(); }); await p.waitForTimeout(700); await p.evaluate(() => { if (document.getElementById("discardAsk").open) document.getElementById("discardYes").click(); }); await p.waitForTimeout(300); };
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   const p = await open(b, "2026-11-11T08:30:00+09:00");
@@ -55,9 +56,8 @@ const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone
   const dues = () => p.evaluate(() => [...document.querySelectorAll("#reSteps .td-step-due")].map((x) => x.value));
   ok(JSON.stringify(await dues()) === '["","2026-11-15","2026-11-20"]' && !(await p.isVisible("#recForm .td14-spread")), "② given 11/15 and 11/20 (not the one done)", await dues());
   ok((await status(p)).includes("サブタスク2個に"), "② said", await status(p));
-  await undo(p);
-  ok(JSON.stringify(await dues()) === '["","",""]', "② 元に戻す: empty again", await dues());
-  await p.click("#recForm .td14-spread"); await p.waitForTimeout(300);
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02: saved as given, not given again)
+  ok(await noUndo(p), "② said, with no 元に戻す");
   await p.click("#recSave"); await p.waitForTimeout(700);
   ok(JSON.stringify((await todo(p, "b")).steps.map((s) => s.due || "")) === '["","2026-11-15","2026-11-20"]', "② kept as it is saved", (await todo(p, "b")).steps);
   // in the new form, by its 期限
@@ -94,8 +94,7 @@ const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone
   const cps = (await ls(p, "todos")).filter((t) => cp && t.listId === cp.id);
   ok(cp && cp.check === true && cps.length === 5 && cps.every((t) => !t.done && !t.due), "④ a checklist, its five to do again", [cp, cps.length]);
   ok((await p.evaluate(() => document.querySelector('#todoTabs [aria-pressed="true"]')?.textContent || "")).includes("持ち物（コピー）"), "④ its tab open");
-  await undo(p);
-  ok(!(await W(p, "lists")).some((l) => l.name === "持ち物（コピー）") && !(await ls(p, "todos")).some((t) => t.listId === cp.id), "④ 元に戻す: gone");
+  ok(await noUndo(p), "④ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   // ---- ⑤ リストのメモ
   await p.locator("#todoTabs button", { hasText: "大学" }).click(); await p.waitForTimeout(400);
@@ -113,8 +112,7 @@ const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone
   ok((await todo(p, "c")).focus === 30 && (await status(p)).includes("合わせて30分"), "⑥ 30 minutes", await status(p));
   await hold(p, "c"); await press(p, "やった時間を足す"); await p.locator("#todoMenuGroup button").filter({ hasText: /^1\s*時間$/ }).click(); await p.waitForTimeout(500);
   ok((await todo(p, "c")).focus === 90, "⑥ and an hour more", await todo(p, "c"));
-  await undo(p);
-  ok((await todo(p, "c")).focus === 30, "⑥ 元に戻す");
+  ok(await noUndo(p), "⑥ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   // ---- ⑦ 空いている日に入れる
   const fr = await W(p, "free", "f");
@@ -127,8 +125,7 @@ const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone
   ok(opts.filter((x) => /：/.test(x)).length === 3, "⑦ three offered", opts);
   await p.locator("#todoMenuGroup button", { hasText: "：" }).first().click(); await p.waitForTimeout(500);
   ok((await todo(p, "f")).due === fr[0].d && (await status(p)).includes("の期限を"), "⑦ its 期限 the first", await todo(p, "f"));
-  await undo(p);
-  ok((await todo(p, "f")).due === "2026-11-13", "⑦ 元に戻す");
+  ok(await noUndo(p), "⑦ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   // ---- ⑧ きょうやったことを送る
   const dt = await W(p, "dayText");
@@ -167,8 +164,7 @@ const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone
   await press(p, "もう一度やる"); await press(p, "きょう");
   const again = (await byText(p, "洗濯")).filter((t) => !t.done);
   ok(again.length === 1 && again[0].due === "2026-11-11" && (await status(p)).includes("もう一度追加しました"), "⑩ to do today", again);
-  await undo(p);
-  ok(!(await byText(p, "洗濯")).some((t) => !t.done), "⑩ 元に戻す");
+  ok(await noUndo(p), "⑩ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   ok((await W(p, "guide")).includes("繰り返しの記録") && (await W(p, "guide")).includes("週のふりかえり"), "the guide says them");
   ok(!p.errs.length, "no errors", p.errs);

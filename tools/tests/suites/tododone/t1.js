@@ -52,7 +52,7 @@ async function open(b, data) {
   const at = r.indexOf("✓Vポイント獲得");
   ok(r[0] === "#完了" && at >= 0 && at < r.indexOf("✓資料を印刷") && !r.some((x) => x === "つみかさねアプリ整理" || x.includes("傘")), "完了: the done ones of every list, newest first (a checklist's not)", r);
   ok(!(await shown(p, "#todoTabs")) && !(await shown(p, "#td13Theme")) && await shown(p, "#todoSearchBox"), "完了: the tabs put away (the day's theme: taken out, 2026-11-26), the search kept");
-  // unchecked in 完了: gone from it, said with 元に戻す, back in すべて
+  // unchecked in 完了: gone from it, said (the message's 元に戻す: taken out at the user's call, 2026-12-02), back in すべて
   await check(p, "Vポイント獲得"); await p.waitForTimeout(500);
   r = await rows(p);
   ok(!r.some((x) => x.includes("Vポイント獲得")) && /「Vポイント獲得」を未完了に戻しました/.test(await p.evaluate(() => document.getElementById("status").textContent)), "unchecked in 完了: gone from it, said so", r);

@@ -18,12 +18,22 @@ const hold = async (p, id) => { await p.evaluate((id) => document.querySelector(
 const items = (p) => p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent));
 const press = async (p, words) => { await p.locator("#todoMenuGroup button", { hasText: words }).first().click(); await p.waitForTimeout(500); };
 const title = (p) => p.evaluate(() => document.getElementById("sheetTitle").textContent);
-const undo = async (p) => { await p.locator("#sheetStatus button:visible, #status button:visible").first().click(); await p.waitForTimeout(500); };
 const heads = (p) => p.evaluate(() => [...document.querySelectorAll("#todoList .dayhead [role=heading]")].map((x) => x.textContent));
 const rowSub = (p, id) => p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`)?.closest("li")?.querySelector(".sub.due")?.innerText ?? null, id).then(flat);
 const shown = (p, id) => p.evaluate((id) => !!document.querySelector(`#todoList [data-check="${id}"]`), id);
 const tabs = (p) => p.evaluate(() => [...document.querySelectorAll("#todoTabs .td-tab:not(.add) .td-tab-name")].map((x) => x.textContent));
 const at = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 async function open(b, when, o = {}) {
   const p = await phone(b, new Date(when), { deviceScaleFactor: 1, ...o });
   p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) p.errs.push("console: " + m.text().slice(0, 200)); });
@@ -82,12 +92,15 @@ async function open(b, when, o = {}) {
   // ---- ② いつかやる
   await hold(p, "f");
   ok((await items(p)).includes("いつかやるに移す（期限なし）"), "② in a row's menu", await items(p));
+  const kept2 = await keep(p);
   await press(p, "いつかやるに移す");
   let f = await todo(p, "f");
   ok(f.someday === true && !f.due && (await status(p)).includes("「銀行で振り込み」を「いつかやる」にしました"), "② moved: no 期限, said", f);
   ok((await heads(p)).some((h) => h.startsWith("いつかやる")) && !(await shown(p, "f")), "② under いつかやる, folded", await heads(p));
-  await undo(p);
-  ok((await todo(p, "f")).due === "2026-11-13" && !(await todo(p, "f")).someday, "② 元に戻す");
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back as kept, for what follows)
+  ok(await noUndo(p), "② said, with no 元に戻す");
+  await putBack(p, kept2);
+  ok((await todo(p, "f")).due === "2026-11-13" && !(await todo(p, "f")).someday && await shown(p, "f"), "② (put back as it was kept: on the page again)");
   await p.locator("#todoList .dayhead button", { hasText: "表示する" }).last().click(); await p.waitForTimeout(300);
   ok(await shown(p, "sd1") && await shown(p, "sd2"), "② 表示する: they show");
   await hold(p, "sd2");
@@ -103,10 +116,13 @@ async function open(b, when, o = {}) {
   await p.click("#sheetDone"); await p.waitForTimeout(500);
   ok(await p.isHidden("#td8SomeCard"), "② gone over: no card this month");
   // nothing of them in the counts, いまやるなら or the お知らせ
+  const kept2c = await keep(p);
   await hold(p, "c"); await press(p, "いつかやるに移す");
   ok(!(await W(p, "dueCount")) || (await W(p, "dueCount")) === 5, "② out of the count (c was due today)", await W(p, "dueCount"));
   ok((await W(p, "later", "c")) === true, "② as あとで for the rest (tdLater)");
-  await undo(p);
+  ok(await noUndo(p), "② c: said, with no 元に戻す");
+  await putBack(p, kept2c);
+  ok((await W(p, "later", "c")) === false && await shown(p, "c"), "② (put back as it was kept, for ④)");
 
   // ---- ③ 始めどき (taken out, 2026-11-21)
   ok(!(await rowSub(p, "a")).includes("始める") && !(await rowSub(p, "g")).includes("始める") && !(await rowSub(p, "k8")).includes("すぐ始めましょう") && !(await p.$(".td8-start")), "③ not on the rows", await rowSub(p, "a"));
@@ -213,8 +229,7 @@ async function open(b, when, o = {}) {
   await p.locator(".td8-view-edit").click(); await p.waitForTimeout(300);
   await p.locator(".td8-view-form button", { hasText: "削除" }).click(); await p.waitForTimeout(600);
   ok(!(await W(p, "views")).length && !(await p.$(".td8-views")), "⑨ 削除");
-  await undo(p);
-  ok((await W(p, "views")).length === 1, "⑨ 元に戻す");
+  ok(await noUndo(p), "⑨ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.click("#sheetDone"); await p.waitForTimeout(500);
   ok(!p.errs.length, "no errors (phone)", p.errs);
   await p.context().close();

@@ -38,6 +38,8 @@ const sheetTitle = (p) => p.evaluate(() => document.getElementById("sheetTitle")
 const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone", "sheetCancel"].map((id) => document.getElementById(id)).find((x) => x && !x.hidden); b?.click(); }); await p.waitForTimeout(700); await p.evaluate(() => { if (document.getElementById("discardAsk")?.open) document.querySelector("#discardAsk .danger, #discardAsk button")?.click(); }); await p.waitForTimeout(400); };
 const moreItems = async (p) => { await p.click("#todoMore"); await p.waitForTimeout(300); const xs = await items(p); await p.keyboard.press("Escape"); await p.waitForTimeout(300); return xs.map(flat); };
 const saveSheet = async (p) => { await p.click("#recSave"); await p.waitForTimeout(800); };
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] });
   const p = await open(b, "2026-11-11T08:30:00+09:00");
@@ -50,8 +52,7 @@ const saveSheet = async (p) => { await p.click("#recSave"); await p.waitForTimeo
   const hc2 = (await byText(p, "美容院")).find((t) => !t.done);
   ok(hc2 && hc2.due === "2026-12-11" && hc2.askNext === true && hc2.listId === "l-job" && hc2.memo === "駅前の店" && (await p.isHidden("#td25AgainCard")), "③ the next one a month on, as it was, asked again", hc2);
   ok((await status(p)).includes("「美容院」の次を") && (await status(p)).includes("に入れました"), "③ said", await status(p));
-  await p.locator("#status button", { hasText: "元に戻す" }).click(); await p.waitForTimeout(700);
-  ok(!(await byText(p, "美容院")).some((t) => !t.done), "③ 元に戻す", await byText(p, "美容院"));
+  ok(await noUndo(p), "③ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await hold(p, "k8"); await press(p, "終えたら次の期限を聞く");
   ok((await todo(p, "k8")).askNext === true && (await row(p, "k8")).includes("そのつど"), "③ from its menu", await todo(p, "k8"));
   await check(p, "k8");

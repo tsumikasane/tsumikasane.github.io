@@ -22,6 +22,17 @@ const openSlot = async (p, s) => { await p.click(`#mealSlots button[data-slot="$
 const pickSlot = async (p, s) => { await p.click(`#mealRecSlots button:has-text("${s}")`); await p.waitForTimeout(400); };
 const closeRec = async (p) => { await p.click("#mealRecClose"); await p.waitForTimeout(400); };
 const put = async (p) => { await p.click('#mealRecPlan .meal-plan-form button[type="submit"]'); await p.waitForTimeout(500); };
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 async function open(b, data, when = `${DAY}T12:00:00+09:00`) {
   const p = await phone(b, new Date(when));
   await seed(p, data, "diet");
@@ -55,12 +66,15 @@ async function open(b, data, when = `${DAY}T12:00:00+09:00`) {
   await p.press("#mealPlanText", "Enter"); await p.waitForTimeout(500);
   l = await plans(p);
   ok(l.length === 2 && l[1].slot === "昼食" && l[1].text === "おにぎり" && l[1].kcal === 180, "no kcal: as the last time, 昼食's (Enter)", l[1]);
-  // 元に戻す takes a plan put in back off
+  // a plan put in: said, with no 元に戻す (the message's 元に戻す, which took it back off: taken out at the user's call,
+  // 2026-12-02; put back as it was kept, for what follows)
   await pickSlot(p, "間食");
+  const kept = await keep(p);
   await p.fill("#mealPlanText", "ゆで卵"); await p.fill("#mealPlanKcal", "80"); await put(p);
   ok((await plans(p)).some((x) => x.slot === "間食" && x.text === "ゆで卵"), "間食's put in");
-  await p.locator("#status button").first().click(); await p.waitForTimeout(500);
-  ok(!(await plans(p)).some((x) => x.text === "ゆで卵") && !(await p.$("#mealRecPlan .meal-plan-list")), "元に戻す: off again", await plans(p));
+  ok(await noUndo(p), "間食's: said, with no 元に戻す");
+  await putBack(p, kept);
+  ok(!(await plans(p)).some((x) => x.text === "ゆで卵") && !(await p.$("#mealRecPlan .meal-plan-list")), "(put back as it was kept: off again)", await plans(p));
   await closeRec(p);
 
   // きょうの記録: each under its 区分, what they come to (300 eaten, 300 planned, against 2,000); the day's own total as it was

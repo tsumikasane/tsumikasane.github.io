@@ -14,7 +14,6 @@ const item = async (p, id) => (await ls(p, "routines")).find((x) => x.id === id)
 const row = (p, id) => p.locator(`#rtList li[data-rt="${id}"]`);
 const rowText = async (p, id) => flat(await row(p, id).innerText());
 const toast = (p) => txt(p, "#status");
-const undo = async (p) => { await p.locator("#status button:visible, #sheetStatus button:visible").first().click(); await p.waitForTimeout(400); };
 const alarms = (p, re) => p.evaluate((src) => window.__rt4.alarms(Date.now(), src), re);
 const stat = (p, i) => p.locator("#rtStats li.rt-stat").nth(i);
 async function open(b, hm = "08:00") {
@@ -24,6 +23,8 @@ async function open(b, hm = "08:00") {
   await p.evaluate(() => { window.__shared = []; navigator.share = async (x) => { window.__shared.push(x.text); }; window.print = () => { window.__printed = document.querySelector("#rt4Print")?.innerText || null; }; });
   return p;
 }
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   let p = await open(b);
@@ -63,8 +64,7 @@ async function open(b, hm = "08:00") {
   await row(p, "r3").locator(".rt4-note-add").click(); await p.waitForTimeout(300);
   await p.fill("#rt4NoteInput", "レポート"); await p.click("#rt4NoteSave"); await p.waitForTimeout(300);
   ok((await day(p)).notes?.r3 === "レポート", "③ on one another page's record checked", (await day(p)).notes);
-  await undo(p);
-  ok(!(await day(p)).notes?.r3 && (await day(p)).notes?.r2 === "p.140まで", "③ 元に戻す", (await day(p)).notes);
+  ok(await noUndo(p), "③ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   // ① 文字で送る (きょうのルーティーンを文字で送る・この1週間を文字で送る), with その6 ⑨ 画像で送る and その7 ④ 日記に書き足す
   // beside them: taken out at the user's call (2026-11-28, tools/REMOVED.md): none of the row nor its words on the page
   const page1 = await p.evaluate(() => document.getElementById("sec-routine")?.innerText || "");
@@ -85,8 +85,7 @@ async function open(b, hm = "08:00") {
   await p.fill("#rt4RangeTo", "2026-11-07"); await p.click("#rt4RangeGo"); await p.waitForTimeout(400);
   const wk = (await ls(p, "routineDays")).filter((x) => x.date >= "2026-11-01" && x.date <= "2026-11-07" && x.done.includes("r4"));
   ok(!(await shown(p, "#rt4RangeAsk")) && wk.length === 7 && (await toast(p)).includes("「水を飲む」を7日チェックしました"), "⑥ 11/1〜11/7 checked", { n: wk.length, t: await toast(p) });
-  await undo(p);
-  ok(!(await ls(p, "routineDays")).some((x) => x.date >= "2026-11-01" && x.date <= "2026-11-07" && x.done.includes("r4")) && (await day(p, "2026-11-12")).done.includes("r4"), "⑥ 元に戻す (11/12's kept)");
+  ok(await noUndo(p), "⑥ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   // ⑦ この月のチェック表
   await p.click("#rt4PrintBtn"); await p.waitForTimeout(300);
   const pr = await p.evaluate(() => window.__printed);

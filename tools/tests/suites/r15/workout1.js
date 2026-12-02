@@ -8,6 +8,8 @@ const today = "2026-11-10";
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim(), sel);
 const T = (d, h = 9) => Date.parse(`${d}T${String(h).padStart(2, "0")}:00:00+09:00`);
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 let i = 0;
 const RUN = (date, km, minutes) => ({ id: "w" + ++i, date, type: "ランニング", km, minutes, createdAt: T(date, 7) });
 const ST = (date, exercise, kg, reps, sets, extra = {}) => ({ id: "w" + ++i, date, type: "筋トレ", exercise, kg, reps, sets, createdAt: T(date, 8) + i, ...extra });
@@ -98,9 +100,9 @@ const DATA = {
   await p.locator('#woMenu li:has-text("レッグカール") .wo-plus1').click(); await p.waitForTimeout(400);
   w = (await ls(p, "workouts")).filter((x) => x.exercise === "レッグカール" && x.date === today);
   ok(w.length === 1 && w[0].sets === 2, "⑨ the second on the same entry: " + JSON.stringify(w));
-  await p.evaluate(() => document.querySelector("#status .toast-undo")?.click()); await p.waitForTimeout(400);
-  w = (await ls(p, "workouts")).filter((x) => x.exercise === "レッグカール" && x.date === today);
-  ok(w[0].sets === 1 && await p.isHidden("#restBar"), "⑨ 元に戻す: back to 1, the rest stopped");
+  // (the message's 元に戻す, which took the set back and stopped the rest: taken out at the user's call, 2026-12-02; a set
+  // pressed starts the rest again from 1:00 all the same)
+  ok(await noUndo(p), "⑨ said, with no 元に戻す");
   await p.locator('#woMenu li:has-text("レッグカール") .wo-plus1').click(); await p.waitForTimeout(300);
   await p.locator("#restMore").click(); await p.waitForTimeout(100);
   ok((await txt(p, "#restLeft")) === "1:30", "⑨ ＋30秒: " + await txt(p, "#restLeft"));

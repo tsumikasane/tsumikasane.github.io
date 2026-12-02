@@ -16,7 +16,6 @@ const menu = async (p, words) => { await p.click("#todoMore"); await p.waitForTi
 const hold = async (p, id) => { await p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`).closest("li").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), id); await p.waitForTimeout(300); };
 const items = (p) => p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent));
 const press = async (p, words) => { await p.locator("#todoMenuGroup button", { hasText: words }).first().click(); await p.waitForTimeout(500); };
-const undo = async (p) => { await p.locator("#sheetStatus button:visible, #status button:visible").first().click(); await p.waitForTimeout(500); };
 const heads = (p) => p.evaluate(() => [...document.querySelectorAll("#todoList .dayhead [role=heading]")].map((x) => x.textContent));
 const rowSub = (p, id) => p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`)?.closest("li")?.querySelector(".sub.due")?.innerText ?? null, id).then(flat);
 const firstRows = (p, n) => p.evaluate((n) => [...document.querySelectorAll("#todoList [data-check]")].slice(0, n).map((x) => x.dataset.check), n);
@@ -25,6 +24,17 @@ async function open(b, when, o = {}) {
   p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) p.errs.push("console: " + m.text().slice(0, 200)); });
   await seed(p, D.all(), "todo"); await p.waitForTimeout(1200);
   return p;
+}
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
 }
 (async () => {
   const b = await chromium.launch();
@@ -75,10 +85,13 @@ async function open(b, when, o = {}) {
   await p.locator(".td12-late-skip button").click(); await p.waitForTimeout(400);
   ok((await todo(p, second)).due < "2026-11-11", "⑨ あとで決める: left as it was");
   const third = await p.evaluate(() => document.querySelector(".td12-late-name").dataset.edit);
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the rest put back, for what follows)
+  const kept9 = await keep(p);
   await p.locator(".td12-late-acts button", { hasText: "完了" }).click(); await p.waitForTimeout(500);
   ok((await todo(p, third)).done === true && (await txt(p, "#tdPanelBody")).includes("片づけ終わりました（2件）"), "⑨ 完了, the end", await txt(p, "#tdPanelBody"));
-  await undo(p);
-  ok(!(await todo(p, third)).done, "⑨ 元に戻す", await todo(p, third));
+  ok(await noUndo(p), "⑨ said, with no 元に戻す");
+  await putBack(p, kept9);
+  ok(!(await todo(p, third)).done, "⑨ (put back as it was kept)", await todo(p, third));
   await p.click("#sheetDone").catch(() => p.click("#sheetCancel")); await p.waitForTimeout(600);
 
   // ---- ⑩ 期限切れをきょうに持ち越す: taken out at the user's call (2026-12-01, tools/REMOVED.md): its record on, still none

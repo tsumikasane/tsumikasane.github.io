@@ -17,9 +17,19 @@ const hold = async (p, id) => { await p.evaluate((id) => document.querySelector(
 const items = (p) => p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent));
 const press = async (p, words) => { await p.locator("#todoMenuGroup button", { hasText: words }).first().click(); await p.waitForTimeout(500); };
 const title = (p) => p.evaluate(() => document.getElementById("sheetTitle").textContent);
-const undo = async (p) => { await p.locator("#sheetStatus button:visible, #status button:visible").first().click(); await p.waitForTimeout(500); };
 const at = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
 const WHEN = new Date("2026-11-11T08:30:00+09:00"), WK = "2026-11-08";
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, WHEN, { deviceScaleFactor: 1 });
@@ -36,7 +46,8 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00"), WK = "2026-11-08";
   ok(await p.isHidden("#td6WeekCard"), "② not while looking for words");
   await p.fill("#todoSearch", ""); await p.waitForTimeout(400);
 
-  // ---- ② 今週やる: the card, the row's mark, its sheet, the filter, the row's menu, and きょうやるを選ぶ
+  // ---- ② 今週やる: the card, the row's mark, its sheet, the filter, the row's menu, and きょうやるを選ぶ (the message's
+  // 元に戻す: taken out at the user's call, 2026-12-02; what it took back put back as kept, for what follows)
   ok((await txt(p, "#td6WeekCard .td-fc-n")) === "1/3" && (await txt(p, "#td6WeekCard .td-fc-text")) === "のこり：「レポートを書く」「プレゼン準備」", "② the card: 1 of 3 done, what is left", await txt(p, "#td6WeekCard"));
   const weekMarks = await p.evaluate(() => [...document.querySelectorAll("#todoList .td6-week")].map((x) => x.closest("li").querySelector("[data-check]").dataset.check).join(","));
   ok(weekMarks === "a,g", "② 今週 on their rows", weekMarks);
@@ -44,18 +55,22 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00"), WK = "2026-11-08";
   ok((await title(p)) === "今週やる", "② its sheet");
   const free = await W(p, "weekFree");
   ok((await txt(p, "#tdPanelBody .td-pick-count")) === "3件を選んでいます（1件完了）" && (await txt(p, "#tdPanelBody .td6-week-free")).startsWith("のこり6時間30分、今週の空き時間は") && free > 0, "② how many, how long, and the week's free time", [await txt(p, "#tdPanelBody .td-pick-count"), await txt(p, "#tdPanelBody .td6-week-free"), free]);
+  const kept2 = await keep(p);
   await p.locator("#tdPanelBody .chip-btn", { hasText: "先週の残り 1 件を入れる" }).click(); await p.waitForTimeout(400);
   ok((await todo(p, "lw")).week === WK && (await status(p)).includes("1件を今週やるに入れました"), "② last week's left over, at a press");
-  await undo(p);
-  ok((await todo(p, "lw")).week === "2026-11-01", "② 元に戻す");
+  ok(await noUndo(p), "② said, with no 元に戻す");
+  await putBack(p, kept2);
+  ok((await W(p, "get", "lw")).week === "2026-11-01", "② (put back as it was kept)");
   await p.click('#tdPanelBody [data-wk="c"]'); await p.waitForTimeout(400);
   ok((await todo(p, "c")).week === WK && (await p.getAttribute('#tdPanelBody [data-wk="c"]', "aria-checked")) === "true" && (await p.evaluate(() => document.activeElement?.dataset.wk)) === "c", "② a row pressed: in, the press kept on it");
   await p.click('#tdPanelBody [data-wk="c"]'); await p.waitForTimeout(400);
   ok(!(await todo(p, "c")).week, "② pressed again: out");
+  const kept2b = await keep(p);
   await p.locator("#tdPanelBody .chip-btn", { hasText: "選んだのをぜんぶ外す" }).click(); await p.waitForTimeout(400);
   ok(!(await todo(p, "a")).week && !(await todo(p, "g")).week, "② all out");
-  await undo(p);
-  ok((await todo(p, "a")).week === WK && (await todo(p, "g")).week === WK, "② 元に戻す");
+  ok(await noUndo(p), "② all out: said, with no 元に戻す");
+  await putBack(p, kept2b);
+  ok((await W(p, "get", "a")).week === WK && (await W(p, "get", "g")).week === WK, "② (put back as it was kept)");
   await p.click("#sheetDone"); await p.waitForTimeout(500);
   await p.locator("#td6WeekCard button", { hasText: "今週やるだけを表示" }).click(); await p.waitForTimeout(500);
   const onlyWeek = await p.evaluate(() => [...document.querySelectorAll("#todoList [data-check]")].map((x) => x.dataset.check).join(","));
@@ -70,9 +85,12 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00"), WK = "2026-11-08";
   await menu(p, "きょうやるを選ぶ");
   const heads = await p.evaluate(() => [...document.querySelectorAll("#tdPanelBody .group-head")].map((x) => x.textContent));
   ok(heads[0] === "今週やる（2）" && !!(await p.$('#tdPanelBody .chip-btn:has-text("今週やるの 2 件を選ぶ")')), "② first in きょうやるを選ぶ, with all of them at a press", heads);
+  const kept2c = await keep(p);
   await p.locator("#tdPanelBody .chip-btn", { hasText: "今週やるの 2 件を選ぶ" }).click(); await p.waitForTimeout(400);
   ok((await todo(p, "a")).today === "2026-11-11" && (await todo(p, "g")).today === "2026-11-11", "② both in きょうやる");
-  await undo(p);
+  ok(await noUndo(p), "② きょうやる: said, with no 元に戻す");
+  await putBack(p, kept2c);
+  ok(!(await W(p, "get", "a")).today && !(await W(p, "get", "g")).today, "② (put back as it was kept)");
   await p.click("#sheetDone"); await p.waitForTimeout(500);
 
   // ---- ③ あとで: under あとで with when it is back, put aside from a row's menu (1時間後), its notification, and back
@@ -89,9 +107,7 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00"), WK = "2026-11-08";
   ok(num((await todo(p, "c")).snooze) === at("2026-11-11", "09:30") && (await W(p, "section", "c")) === "あとで" && (await status(p)).includes("「メールに返信」を09:30まで「あとで」に入れました"), "③ put aside to 9:30, said", await todo(p, "c"));
   const alarms = await W(p, "alarms", WHEN.getTime());
   ok(alarms.some((a) => a.tag === `todo-snooze:c:${at("2026-11-11", "09:30")}` && a.at === at("2026-11-11", "09:30") && a.title === "メールに返信" && a.body === "期限11/11（水）・あとでにしていたToDoです".replace("期限", "期限 ")), "③ its notification at 9:30", alarms.filter((a) => /snooze/.test(a.tag)));
-  const sig1 = await W(p, "sig");
-  await undo(p);
-  ok(!(await todo(p, "c")).snooze && (await W(p, "sig")) !== sig1, "③ 元に戻す (and the notifications go again)");
+  ok(await noUndo(p), "③ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   // a time picked: 薬を飲む to 21:00, its own お知らせ at 20:00 and 再通知 at 20:30 held
   await hold(p, "h"); await press(p, "あとでにする");
   await p.fill("#todoMenuGroup input[type=datetime-local]", "2026-11-11T21:00"); await p.locator("#todoMenuGroup button", { hasText: "この時刻まで" }).click(); await p.waitForTimeout(500);
@@ -113,13 +129,16 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00"), WK = "2026-11-08";
   ok((await items(p)).includes("繰り返しを休む"), "④ a repeat's menu");
   await press(p, "繰り返しを休む");
   ok(JSON.stringify((await items(p)).map(flat)) === JSON.stringify(["1週間", "2週間", "1か月", "この日から再開"]), "④ how long", await items(p));
+  const kept4 = await keep(p);
   await press(p, "1週間");
   let r1 = await todo(p, "r1");
   ok(r1.due === "2026-11-19" && JSON.stringify(r1.rest) === JSON.stringify({ until: "2026-11-18", due: "2026-11-12" }) && (await W(p, "section", "r1")) === "あとで" && (await status(p)).includes("「ゴミ出し」の繰り返しを休みます。11/19（木）の回から戻ります"), "④ a week: its first turn from 11/18 (Thursday 11/19), under あとで", r1);
   ok((await txt(p, '#todoList li:has([data-check="r1"]) .td6-rest')) === "休み中（11/18（水）から）", "④ said on its row", await txt(p, '#todoList li:has([data-check="r1"])'));
-  await undo(p);
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back as kept, for a day picked)
+  ok(await noUndo(p), "④ said, with no 元に戻す");
+  await putBack(p, kept4);
   r1 = await todo(p, "r1");
-  ok(r1.due === "2026-11-12" && !r1.rest, "④ 元に戻す");
+  ok(r1.due === "2026-11-12" && !r1.rest && (await W(p, "section", "r1")) === "あした", "④ (put back as it was kept)", r1);
   await hold(p, "r1"); await press(p, "繰り返しを休む");
   await p.fill("#todoMenuGroup input[type=date]", "2026-11-30"); await p.locator("#todoMenuGroup button", { hasText: "この日から再開" }).click(); await p.waitForTimeout(500);
   r1 = await todo(p, "r1");
@@ -152,6 +171,7 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00"), WK = "2026-11-08";
   // ---- ⑥ 人に頼む: sent from the share sheet, then 返事待ち on whom; cancelled, nothing; no share sheet, copied
   await p.evaluate(() => { window.__shared = []; navigator.share = async (d) => { window.__shared.push(d); }; });
   await hold(p, "f"); await press(p, "人に頼む");
+  const kept6 = await keep(p);
   await p.fill("#todoMenuGroup input[type=text]", "田中さん"); await p.locator("#todoMenuGroup button", { hasText: "送る" }).click(); await p.waitForTimeout(600);
   const shared = await p.evaluate(() => window.__shared);
   ok(shared.length === 1 && shared[0].text === "「銀行で振り込み」をお願いできますか？\n期限：11/13（金）\n場所：駅前の銀行", "⑥ what is sent", shared);
@@ -159,8 +179,10 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00"), WK = "2026-11-08";
   ok(JSON.stringify(f.wait) === JSON.stringify({ since: "2026-11-11", who: "田中さん", days: 3 }) && (await W(p, "section", "f")) === "待ち" && (await status(p)).includes("「銀行で振り込み」を田中さんに頼んで、返事待ちにしました。3日後に確認のお知らせが届きます"), "⑥ 返事待ち on 田中さん", f);
   const wa = (await W(p, "alarms", WHEN.getTime())).find((a) => a.tag === "td-wait:f:2026-11-14");
   ok(wa && wa.at === at("2026-11-14", "09:00") && wa.body === "田中さんを待って 3 日です。確認してみましょう", "⑥ told to look in 3 days", wa);
-  await undo(p);
-  ok(!(await todo(p, "f")).wait, "⑥ 元に戻す");
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back as kept, for the share sheet closed)
+  ok(await noUndo(p), "⑥ said, with no 元に戻す");
+  await putBack(p, kept6);
+  ok(!(await W(p, "get", "f")).wait, "⑥ (put back as it was kept)");
   await p.evaluate(() => { navigator.share = async () => { throw new DOMException("cancelled", "AbortError"); }; });
   await hold(p, "f"); await press(p, "人に頼む"); await p.locator("#todoMenuGroup button", { hasText: "送る" }).click(); await p.waitForTimeout(500);
   ok(!(await todo(p, "f")).wait, "⑥ the share sheet closed: nothing");
@@ -168,7 +190,7 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00"), WK = "2026-11-08";
   await hold(p, "a"); await press(p, "人に頼む"); await p.locator("#todoMenuGroup button", { hasText: "送る" }).click(); await p.waitForTimeout(600);
   ok((await p.evaluate(() => window.__copied)) === "「レポートを書く」をお願いできますか？\n期限：11/12（木）\nメモ：テーマは環境問題" && (await todo(p, "a")).wait?.since === "2026-11-11" && !(await todo(p, "a")).wait.who
     && (await status(p)).includes("頼む文をコピーしました"), "⑥ no share sheet: copied, and waiting (on no one named)", await p.evaluate(() => window.__copied));
-  await undo(p);
+  ok(await noUndo(p), "⑥ copied: said, with no 元に戻す");
 
   // ---- ⑦ 期限をまとめてずらす: レポート (11/12), 振り込み (11/13), 英単語 (11/20) and 学生証 (none) a week on, keeping their spacing
   await menu(p, "選択して、まとめて変える");
@@ -177,12 +199,15 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00"), WK = "2026-11-08";
   ok((await items(p)).some((x) => x.startsWith("間隔はそのままでずらす")), "⑦ in the 期限 of those picked", await items(p));
   await press(p, "間隔はそのままでずらす");
   ok(flat(await txt(p, "#todoMenuMsg")) === "期限のある3件を、間隔はそのままでずらします（期限なしなどの1件はそのまま）" && JSON.stringify(await items(p)) === JSON.stringify(["1日あとへ", "2日あとへ", "1週間あとへ", "1日まえへ"]), "⑦ how far", [await txt(p, "#todoMenuMsg"), await items(p)]);
+  const kept7 = await keep(p);
   await press(p, "1週間あとへ");
   let xs = await ls(p, "todos"), due = (id) => xs.find((t) => t.id === id).due;
   ok(due("a") === "2026-11-19" && due("f") === "2026-11-20" && due("b") === "2026-11-27" && !due("p3") && xs.find((t) => t.id === "a").moved === 1 && (await status(p)).includes("3件の期限を1週間あとにずらしました") && await p.isHidden("#tdSelBar"), "⑦ a week on each (put off once), the one with none as it was", xs.filter((t) => "afb".includes(t.id)).map((t) => [t.id, t.due, t.moved]));
-  await undo(p);
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back as kept, for a day on)
+  ok(await noUndo(p), "⑦ said, with no 元に戻す");
+  await putBack(p, kept7);
   xs = await ls(p, "todos");
-  ok(due("a") === "2026-11-12" && due("f") === "2026-11-13" && due("b") === "2026-11-20" && !xs.find((t) => t.id === "a").moved, "⑦ 元に戻す");
+  ok(due("a") === "2026-11-12" && due("f") === "2026-11-13" && due("b") === "2026-11-20" && !(await W(p, "get", "a")).moved, "⑦ (put back as it was kept: the page takes it up)");
   await menu(p, "選択して、まとめて変える");
   for (const id of ["a", "e"]) { await p.click(`#todoList [data-check="${id}"]`); await p.waitForTimeout(120); }
   await p.click("#tdSelDue"); await p.waitForTimeout(300); await press(p, "間隔はそのままでずらす");
@@ -190,7 +215,7 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00"), WK = "2026-11-08";
   await press(p, "1日あとへ");
   xs = await ls(p, "todos");
   ok(due("a") === "2026-11-13" && due("e") === "2026-11-11", "⑦ a day on");
-  await undo(p);
+  ok(await noUndo(p), "⑦ a day on: said, with no 元に戻す");
 
   // ---- ⑧ 通知の静かな時間: in 編集; 19:00〜21:00: 薬を飲む at 20:00 and メールに返信 at 19:30 come at 21:00 as one, 再通知 at 20:30 not sent
   await p.evaluate(({ P }) => { const k = P + "todos", xs = JSON.parse(localStorage.getItem(k)); const c = xs.find((t) => t.id === "c"); c.time = "19:30"; c.remind = true; localStorage.setItem(k, JSON.stringify(xs)); }, { P });
@@ -226,7 +251,8 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00"), WK = "2026-11-08";
   await p.click("#sheetCancel"); await p.waitForTimeout(500);
   if (await p.isVisible("#todoMenuGroup")) { await p.locator("#todoMenuGroup button", { hasText: "破棄" }).first().click().catch(() => {}); await p.waitForTimeout(400); }
 
-  // ---- ⑩ ほかのアプリから取り込む: lines, then a CSV with its heading, then Todoist's, a file, and 元に戻す
+  // ---- ⑩ ほかのアプリから取り込む: lines, then a CSV with its heading, then Todoist's, a file (the message's 元に戻す: taken
+  // out at the user's call, 2026-12-02)
   await menu(p, "ほかのアプリから取り込む");
   ok((await title(p)) === "ToDoを取り込む" && await p.isVisible(".td6-imp-ta"), "⑩ its sheet");
   await p.fill(".td6-imp-ta", "- [ ] 図書館に本を返す 11/20\n- [x] 済んだこと\n・牛乳を買う あした\n毎週月曜 燃えないゴミ\nメールに返信\n"); await p.waitForTimeout(300);
@@ -243,8 +269,7 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00"), WK = "2026-11-08";
   const g1 = got.find((t) => t.text === "燃えないゴミ");
   ok(got.length === 4 && got.every((t) => t.listId === "l-uni" && !t.done) && g1.repeat === "weekly" && !g1.repeatDays && g1.due === "2026-11-16" && got.find((t) => t.text === "図書館に本を返す").due === "2026-11-20"
     && (await status(p)).includes("ToDoを4件取り込みました（「大学」）") && !(await p.evaluate(() => document.getElementById("daySheet").open)), "⑩ 4 in 大学 (the repeat as one), said", got);
-  await undo(p);
-  ok(!(await ls(p, "todos")).some((t) => t.text === "図書館に本を返す"), "⑩ 元に戻す");
+  ok(await noUndo(p), "⑩ said, with no 元に戻す");
   // a CSV with its heading: a comma and a line break inside quotes (a 重要 column read for nothing: 重要 taken off, 2026-11-23)
   await menu(p, "ほかのアプリから取り込む");
   await p.fill(".td6-imp-ta", 'タイトル,期限,メモ,重要\n"報告書, 第2版",2026/11/25,"1行目\n2行目",1\n発表練習,11/18,,\n'); await p.waitForTimeout(300);

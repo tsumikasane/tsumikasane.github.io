@@ -10,12 +10,22 @@ const shown = (p, sel) => p.evaluate((sel) => { const e = document.querySelector
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const rec = async (p, id) => (await ls(p, "study")).find((x) => x.id === id);
 const setting = async (p, id) => (await ls(p, "settings")).find((x) => x.id === id);
-const undo = async (p) => { await p.locator("#status button:visible, #sheetStatus button:visible").first().click(); await p.waitForTimeout(400); };
 async function open(b, when) {
   const p = await phone(b, new Date(when), { deviceScaleFactor: 1 });
   p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) p.errs.push("console: " + m.text().slice(0, 200)); });
   await seed(p, D.all(), "study"); await p.waitForTimeout(1000);
   return p;
+}
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
 }
 (async () => {
   const b = await chromium.launch();
@@ -38,11 +48,14 @@ async function open(b, when) {
   await p.locator("#sec-study .datenav button", { hasText: "前日" }).click(); await p.waitForTimeout(500); // 11/13 has r1
   await p.locator("#sec-study .datenav button", { hasText: "前日" }).click(); await p.waitForTimeout(500); // 11/12: none
   ok(await shown(p, "#st2Copy") && (await txt(p, "#st2Copy")).includes("11月10日（火）と同じにする"), "③ offered", await txt(p, "#st2Copy"));
+  const kept3 = await keep(p);
   await p.click("#st2Copy button"); await p.waitForTimeout(600);
   const cp = (await ls(p, "study")).filter((x) => x.date === "2026-11-12");
   ok(cp.length === 2 && cp.some((x) => x.mat === "bk" && !x.upto && x.subjectId === "en") && cp.some((x) => x.subjectId === "ma" && x.note === "問題集"), "③ both copied (not how far)", cp);
-  await undo(p);
-  ok(!(await ls(p, "study")).some((x) => x.date === "2026-11-12"), "③ 元に戻す");
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the day put back as it was kept, for ⑩'s week below)
+  ok(await noUndo(p), "③ said, with no 元に戻す");
+  await putBack(p, kept3);
+  ok(!(await ls(p, "study")).some((x) => x.date === "2026-11-12") && await shown(p, "#st2Copy"), "③ (put back as it was kept: offered again)");
   await p.locator("#sec-study .datenav .chip-btn", { hasText: "きょうへ" }).click(); await p.waitForTimeout(500);
 
   // ④ 12 weeks

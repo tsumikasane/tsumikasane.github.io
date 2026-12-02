@@ -13,10 +13,20 @@ const setting = async (p, id) => (await ls(p, "settings")).find((x) => x.id === 
 const openDayOf = async (p, md) => { await p.evaluate((md) => [...document.querySelectorAll(".cal-day")].find((x) => x.getAttribute("aria-label").startsWith(md)).click(), md); await p.waitForTimeout(700); };
 const openPlan = async (p, md, title) => { await openDayOf(p, md); await p.locator("#calDayList .row-btn", { hasText: title }).first().click(); await p.waitForTimeout(700); };
 const view = async (p, v) => { await p.click(`#calViews button[data-view="${v}"]`); await p.waitForTimeout(500); };
-const undo = async (p) => { await p.locator(".toast.show button", { hasText: "元に戻す" }).first().click(); await p.waitForTimeout(500); };
 const alarms = (p) => p.evaluate(() => window.__cal.alarms(Date.now()).map((a) => ({ ...a, when: new Date(a.at).toLocaleString("ja-JP", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) })));
 const setTime = (p, id, v) => p.evaluate(({ id, v }) => { const t = document.getElementById(id); t.value = v; t.dispatchEvent(new Event("change", { bubbles: true })); }, { id, v });
 async function open(data = make(), when = "10:00", day = today, hash = "calendar") { const p = await phone(b, at(when, day), { deviceScaleFactor: 1 }); await seed(p, data, hash); await p.waitForTimeout(900); return p; }
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 let b;
 
 (async () => {
@@ -83,17 +93,20 @@ let b;
   await p.click(".tt-times summary"); await p.waitForTimeout(200);
   await setTime(p, "ttP2a", "10:45"); await p.waitForTimeout(700);
   ok((await ls(p, "events")).find((e) => e.title === "線形代数")?.time === "10:45" && (await p.evaluate(() => window.__cal.tt().periods[1].from)) === "10:45", "⑧ a period's time changed: its classes follow");
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the class put back, for the calendar's turns below)
   await p.click("#tt-1-2"); await p.waitForTimeout(200);
+  const kept8 = await keep(p);
   await p.locator(".tt-edit button", { hasText: "この授業を消す" }).click(); await p.waitForTimeout(700);
   ok(!(await ls(p, "events")).some((e) => e.title === "線形代数" && e.cls), "⑧ a class taken away: its plan goes");
-  await undo(p);
-  ok((await ls(p, "events")).some((e) => e.title === "線形代数" && e.cls), "⑧ 元に戻す: back");
+  ok(await noUndo(p), "⑧ said, with no 元に戻す");
+  await putBack(p, kept8);
+  ok((await ls(p, "events")).some((e) => e.title === "線形代数" && e.cls), "⑧ (put back as it was kept)");
   await p.click("#sheetDone"); await p.waitForTimeout(700);
   ok((await p.evaluate(() => window.__cal.turns("2026-11-16"))).includes("線形代数") && (await p.evaluate(() => window.__cal.turns("2026-11-18"))).includes("英語"), "⑧ on the calendar every week");
   ok(!(await p.evaluate(() => window.__cal.turns("2027-02-01"))).includes("線形代数"), "⑧ not after the term");
   await p.close();
 
-  // ④ a 仮 plan: its other days, no alarm, decided, 元に戻す
+  // ④ a 仮 plan: its other days, no alarm, decided (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   const D = make();
   D.events.find((e) => e.id === "e4").alarms = [10];
   p = await open(D);
@@ -106,9 +119,7 @@ let b;
   let e4 = await ev(p, "e4");
   ok(e4.date === "2026-11-14" && e4.time === "19:00" && !e4.ten && !e4.cands && (await toast(p)).includes("「飲み会」を11月14日（土） 19:00に決めました"), "④ この日に決める", e4);
   ok((await p.evaluate(() => window.__cal.turns("2026-11-13"))).length === 0 && (await alarms(p)).some((a) => a.tag === "e4:2026-11-14"), "④ decided: one day, its alarm back");
-  await undo(p);
-  e4 = await ev(p, "e4");
-  ok(e4.ten === true && e4.cands.length === 2 && e4.date === "2026-11-13", "④ 元に戻す: 仮 again");
+  ok(await noUndo(p), "④ said, with no 元に戻す");
   await p.close();
 
   // ⑤ as words: a day, its week, the free hours, a plan
@@ -137,8 +148,7 @@ let b;
   await p.click('#edCards [data-k="chk-todo"]'); await p.waitForTimeout(500);
   let tds = await ls(p, "todos");
   ok(tds.length === 1 && tds[0].text === "スーツ" && tds[0].due === "2026-11-11" && tds[0].memo === "「面接」（11月12日（木））の準備" && (await toast(p)).includes("ToDoに 1 件を入れました"), "⑨ the one left to ToDo, due the day before", tds);
-  await undo(p);
-  ok((await ls(p, "todos")).length === 0, "⑨ 元に戻す: taken back");
+  ok(await noUndo(p), "⑨ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   // ⑩ not over yet: no ふりかえり; the edit form told apart by 移動時間 alone
   ok(!(await p.isVisible("#edNoteText")), "⑩ none before it is over");
   await p.selectOption("#edTravel", "60"); await p.waitForTimeout(150);
@@ -146,7 +156,7 @@ let b;
   ok((await ev(p, "e2")).travel === 60, "② a change of 移動時間 alone is saved");
   await p.close();
 
-  // ⑥ an end dragged: ゼミ to 12:30; a repeat's turn alone; 元に戻す
+  // ⑥ an end dragged: ゼミ to 12:30; a repeat's turn alone (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   p = await open();
   await view(p, "week");
   const dragEnd = async (sel, mins) => {
@@ -159,13 +169,12 @@ let b;
   await dragEnd('[data-ev="e1|2026-11-11"]', 60);
   ok((await ev(p, "e1")).endTime === "12:30" && (await toast(p)).includes("「ゼミ」を 10:00〜12:30 にしました"), "⑥ ゼミ's end dragged to 12:30", (await ev(p, "e1")).endTime);
   ok(!(await p.evaluate(() => document.getElementById("daySheet").open)), "⑥ the drag opens nothing");
-  await undo(p);
-  ok((await ev(p, "e1")).endTime === "11:30", "⑥ 元に戻す");
+  ok(await noUndo(p), "⑥ said, with no 元に戻す");
   await dragEnd('[data-ev="e5|2026-11-11"]', 30);
   let ev5 = await ev(p, "e5"), one = (await ls(p, "events")).find((e) => e.title === "英会話" && e.id !== "e5");
   ok(ev5.skip?.includes("2026-11-11") && one && one.date === "2026-11-11" && one.endTime === "19:30" && !one.repeat && !one.notes && !one.checked && (await toast(p)).includes("（この回だけ）"), "⑥ a repeat's turn alone", { skip: ev5.skip, one });
+  ok(await noUndo(p), "⑥ a repeat's turn: said, with no 元に戻す");
   // ① the end dragged into another says so
-  await undo(p);
   await dragEnd('[data-ev="e1|2026-11-11"]', 0);
   // ⑦ 年: taken out at the user's call (2026-11-24, tools/REMOVED.md)
   ok(!(await p.$('#calViews button[data-view="year"]')) && !(await p.$("#calYear")), "⑦ 年: gone");

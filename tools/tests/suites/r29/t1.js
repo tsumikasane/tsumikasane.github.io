@@ -15,6 +15,17 @@ const hold = (p, sel, ms = 700) => p.evaluate(async ({ sel, ms }) => {
   t.dispatchEvent(new PointerEvent("pointerdown", o)); await new Promise((f) => setTimeout(f, ms)); t.dispatchEvent(new PointerEvent("pointerup", o));
   t.dispatchEvent(new MouseEvent("click", { clientX: x, clientY: y, bubbles: true, cancelable: true, detail: 1 }));
 }, { sel, ms });
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 const G1 = { id: "g1", title: "TOEIC 800点", criterion: "TOEIC 800点", deadline: "2027-01-31", depth: 2, done: false, createdAt: T("2026-09-20"),
   mandala: [{ t: "単語", c: [{ t: "単語帳1周", d: true, at: T("2026-11-08", 21) }, { t: "単語帳2周" }, { t: "毎日30語" }, null, null, null, null, null] },
     { t: "文法", d: true, at: T("2026-11-01", 20) }, { t: "模試", c: [{ t: "模試1回目", d: true, at: T("2026-10-10", 15) }, { t: "模試2回目", due: "2026-11-12" }, null, null, null, null, null, null] },
@@ -63,6 +74,7 @@ const G3 = { id: "g3", title: "簿記3級に合格する", criterion: "合格", 
   const pct0 = await p.evaluate(() => document.querySelector(".m-center .m-pct").textContent);
   // ＋1 twice: 2/4, the cell half filled, the goal's % up by half a cell
   await p.click('.m-cell[data-k="4"] .m-cnt'); await p.waitForTimeout(300);
+  const kept1 = await keep(p);
   await p.click('.m-cell[data-k="4"] .m-cnt'); await p.waitForTimeout(400);
   c = (await goal(p)).mandala[4];
   ok(c.v === 2 && c.log?.["2026-11-11"] === 2 && !c.d, "① ＋1 twice: 2, two today", c);
@@ -70,9 +82,10 @@ const G3 = { id: "g3", title: "簿記3級に合格する", criterion: "合格", 
   ok(await p.evaluate(() => document.querySelector('.m-cell[data-k="4"]').style.getPropertyValue("--cnt") === "50%"), "① the cell half filled");
   const pct1 = await p.evaluate(() => document.querySelector(".m-center .m-pct").textContent);
   ok(parseInt(pct1) > parseInt(pct0), "① the goal's % went up with it", [pct0, pct1]);
-  // 元に戻す: back to 1
-  await p.locator("#sheetStatus button").click(); await p.waitForTimeout(400);
-  ok((await goal(p)).mandala[4].v === 1, "① 元に戻す: one back", (await goal(p)).mandala[4]);
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back to 1, for what follows)
+  ok(await noUndo(p), "① said, with no 元に戻す");
+  await putBack(p, kept1);
+  ok((await goal(p)).mandala[4].v === 1, "① (put back as it was kept: one back)", (await goal(p)).mandala[4]);
   // to 4: done, with the day
   for (let i = 0; i < 3; i++) { await p.click('.m-cell[data-k="4"] .m-cnt'); await p.waitForTimeout(300); }
   c = (await goal(p)).mandala[4];

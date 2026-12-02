@@ -12,7 +12,6 @@ const tileTxt = (p, k) => p.evaluate((k) => document.querySelector(`.tile[data-t
 const H = (p, f, ...a) => p.evaluate(({ f, a }) => window.__h4[f](...a), { f, a });
 const lsOf = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const setOf = async (p, id) => (await lsOf(p, "settings")).find((x) => x.id === id);
-const undo = async (p) => { await p.locator("#status button:visible, #sheetStatus button:visible").first().click(); await p.waitForTimeout(500); };
 async function open(b, when) {
   const p = await phone(b, new Date(when), { deviceScaleFactor: 1 });
   p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) p.errs.push("console: " + m.text().slice(0, 200)); });
@@ -24,6 +23,8 @@ async function open(b, when) {
   await seed(p, D.all(), "home"); await p.waitForTimeout(1000);
   return p;
 }
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   let p = await open(b, "2026-11-14T07:30:00+09:00");
@@ -49,8 +50,7 @@ async function open(b, when) {
   ok((await setOf(p, "h4memo"))?.text === "牛乳\nたまご" && (await tileTxt(p, "h4memo")).startsWith("メモ牛乳たまご"), "④ kept and shown", await tileTxt(p, "h4memo"));
   await p.click(".h4-memo-clear"); await p.waitForTimeout(300);
   ok(!(await setOf(p, "h4memo")), "④ cleared");
-  await undo(p);
-  ok((await setOf(p, "h4memo"))?.text === "牛乳\nたまご", "④ 元に戻す");
+  ok(await noUndo(p), "④ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   // ⑤ the season was taken out (the user's call, 2026-11-16): nothing of it under the date
   ok(!(await p.$("#h4Koyomi")) && !(await p.evaluate(() => document.getElementById("sec-home").innerText.includes("二十四節気"))), "⑤ no 暦 under the date (taken out)");

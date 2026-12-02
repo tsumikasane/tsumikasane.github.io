@@ -13,8 +13,9 @@ const T0 = Date.parse(`${D.DAY}T21:00:00+09:00`);
 const at = async (p, ms) => { await p.context().clock.setFixedTime(new Date(T0 + ms)); await p.waitForTimeout(1300); }; // (its time shown each second)
 const press = async (p, words) => { await p.locator("#stTimer button", { hasText: words }).click(); await p.waitForTimeout(350); };
 const mode = (p) => p.getAttribute("#stTimer", "data-mode");
-const undo = async (p) => { await p.locator("#status button:visible").first().click(); await p.waitForTimeout(400); };
 const M = 60e3;
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date(T0), { deviceScaleFactor: 1 });
@@ -46,15 +47,14 @@ const M = 60e3;
   await at(p, 43 * M); await p.reload(); await p.waitForTimeout(1300);
   ok((await mode(p)) === "run" && (await txt(p, "#stTmTime")) === "25:05", "② 再開: 25:05 after 13 minutes more, over a reload", await txt(p, "#stTmTime"));
 
-  // 時間に入れる: 25 in 時間 as it is (the 30 typed there before replaced), the timer back to 0; 元に戻す takes it back
+  // 時間に入れる: 25 in 時間 as it is (the 30 typed there before replaced), the timer back to 0 (the message's 元に戻す:
+  // taken out at the user's call, 2026-12-02: said alone)
   await p.fill("#stMin", "30");
   await press(p, "時間に入れる");
   ok((await p.inputValue("#stMin")) === "25" && (await mode(p)) === "idle" && (await ls(p, "stTimer")) === null && (await txt(p, "#status")).startsWith(flat("時間に 25 分を入れました。「追加」で記録します")),
     "② 時間に入れる: 25 in 時間, the timer at 0", [await p.inputValue("#stMin"), await txt(p, "#status")]);
-  await undo(p);
-  ok((await p.inputValue("#stMin")) === "30" && (await mode(p)) === "run" && (await txt(p, "#stTmTime")) === "25:05", "② 元に戻す: 30 again, the timer going on", [await p.inputValue("#stMin"), await txt(p, "#stTimer")]);
-  // again, then 英語 and 追加: a record of 25 分 as one put in by hand
-  await press(p, "時間に入れる");
+  ok(await noUndo(p), "② said, with no 元に戻す");
+  // then 英語 and 追加 (the 25 left in 時間): a record of 25 分 as one put in by hand
   await p.locator("#stSubjects label, #stSubjects button", { hasText: "英語" }).first().click();
   await p.click("#studyForm button[type=submit]"); await p.waitForTimeout(600);
   const day = (await ls(p, "study")).filter((x) => x.date === D.DAY);
@@ -76,15 +76,19 @@ const M = 60e3;
   await press(p, "時間に入れる");
   ok((await p.inputValue("#stMin")) === "1", "② 10 seconds: 1", await p.inputValue("#stMin"));
 
-  // リセット (when paused): back to 0, and 元に戻す
+  // リセット (when paused): back to 0 (the message's 元に戻す: taken out at the user's call, 2026-12-02: said alone)
   await press(p, "スタート");
   await at(p, 43 * M + 65 * M + 3e3 + 30 * 3600e3 + 10e3 + 7 * M);
   await press(p, "一時停止");
   await p.screenshot({ path: out + "/st-timer-pause.png" });
   await press(p, "リセット");
   ok((await mode(p)) === "idle" && (await ls(p, "stTimer")) === null && (await txt(p, "#status")).startsWith("タイマーをリセットしました") && (await p.inputValue("#stMin")) === "1", "② リセット: 0, 時間 as it was", await txt(p, "#status"));
-  await undo(p);
-  ok((await mode(p)) === "pause" && (await txt(p, "#stTmTime")) === "7:00", "② リセット's 元に戻す: 7:00 again", await txt(p, "#stTimer"));
+  ok(await noUndo(p), "② リセット said, with no 元に戻す");
+  // (7:00 measured again and paused, by the timer's own buttons, for what follows)
+  await press(p, "スタート");
+  await at(p, 43 * M + 65 * M + 3e3 + 30 * 3600e3 + 10e3 + 14 * M);
+  await press(p, "一時停止");
+  ok((await mode(p)) === "pause" && (await txt(p, "#stTmTime")) === "7:00", "② (7:00 again, paused)", await txt(p, "#stTimer"));
 
   // on another day shown too (what it measured goes in that day's 時間, as typed would)
   await p.locator("#sec-study .datenav button", { hasText: "前日" }).click(); await p.waitForTimeout(500);

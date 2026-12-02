@@ -13,10 +13,11 @@ const setting = async (p, id) => (await ls(p, "settings")).find((x) => x.id === 
 const openDayOf = async (p, md) => { await p.evaluate((md) => [...document.querySelectorAll(".cal-day")].find((x) => x.getAttribute("aria-label").startsWith(md)).click(), md); await p.waitForTimeout(700); };
 const openPlan = async (p, md, title) => { await openDayOf(p, md); await p.locator("#calDayList .row-btn", { hasText: title }).first().click(); await p.waitForTimeout(700); };
 const closeSheet = async (p) => { for (let i = 0; i < 4 && (await p.evaluate(() => document.getElementById("daySheet").open)); i++) { await p.keyboard.press("Escape"); await p.waitForTimeout(700); } };
-const undo = async (p) => { await p.locator(".show button", { hasText: "元に戻す" }).first().click(); await p.waitForTimeout(700); };
 const alarms = (p) => p.evaluate(() => window.__cal14.alarms(Date.now()));
 const iso = (a) => (a ? new Date(a.at).toISOString() : null);
 async function open(when = "10:00", day = today, data = make()) { const p = await phone(b, at(when, day), { deviceScaleFactor: 1 }); await seed(p, data, "calendar"); await p.waitForTimeout(900); return p; }
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 let b;
 
 (async () => {
@@ -34,13 +35,12 @@ let b;
   ok(way && way[0] === "https://www.google.com/maps/dir/?api=1&origin=%E9%A7%85%E5%89%8D%E3%82%AF%E3%83%AA%E3%83%8B%E3%83%83%E3%82%AF&destination=%E3%83%AC%E3%82%B9%E3%83%88%E3%83%A9%E3%83%B3&travelmode=transit" && way[1] === "前の「歯医者」（駅前クリニック）からの経路", "⑤ from 歯医者's place", way);
   ok(await p.isVisible("#cal14LaterCard"), "⑨ offered for a plan that does not repeat");
   await closeSheet(p);
-  // ⑨ 歯医者 put off
+  // ⑨ 歯医者 put off (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await openPlan(p, "11月17日", "歯医者");
   ok(!(await p.isVisible(".cal14-way")), "⑤ none for the first with a place");
   await p.click("#cal14Later"); await p.waitForTimeout(800);
   ok(!(await ev(p, "e4")) && ((await setting(p, "calendar")).someday || []).some((x) => x.t === "歯医者"), "⑨ off the calendar, in 日にち未定");
-  await undo(p);
-  ok(!!(await ev(p, "e4")) && !((await setting(p, "calendar")).someday || []).some((x) => x.t === "歯医者"), "⑨ 元に戻す: both back");
+  ok(await noUndo(p), "⑨ said, with no 元に戻す");
   await closeSheet(p);
 
   // ① a new plan at night, no time

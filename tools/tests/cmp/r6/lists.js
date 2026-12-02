@@ -138,13 +138,15 @@ const ok = (c, m, x) => { if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') +
   await p.tap('#sheetCancel'); await p.waitForTimeout(500);
   if (await p.evaluate(() => daySheet.open)) { await p.tap('#sheetCancel'); await p.waitForTimeout(500); }
 
-  // ---- a list deleted: its tab goes, its ToDos stay (under ぜんぶ), labels untouched, 元に戻す brings it back
+  // ---- a list deleted: its tab goes, its ToDos stay (under ぜんぶ), labels untouched (the message's 元に戻す: taken out at
+  // the user's call, 2026-12-02, tools/REMOVED.md)
   await tapTab('大学'); await p.waitForTimeout(200);
   await p.tap('#todoSettings'); await p.waitForTimeout(500);
   await p.evaluate(() => todoListRows.querySelector('li[data-id="c"] .del').click()); await p.waitForTimeout(300);
   ok(/「大学」はToDo 3 件で使っています。もう一度押すと削除し、そのToDoはリストなしになります/.test(await status()), 'the first press says what it holds', await status());
   await p.evaluate(() => todoListRows.querySelector('li[data-id="c"] .del').click()); await p.waitForTimeout(400);
   ok(/リスト「大学」を削除しました。ToDo 3 件はリストなしになりました/.test(await status()), 'deleted, said so', await status());
+  ok(!(await status()).includes('元に戻す') && await p.evaluate(() => !document.querySelector('#status .toast-undo, #sheetStatus .toast-undo')), 'deleted: no 元に戻す in the message', await status());
   ok(!(await store('todoLists')).some((l) => l.id === 'c') && (await store('todoLabels')).some((l) => l.id === 'c'), 'the list gone, the label 大学 still there');
   await p.tap('#sheetDone'); await p.waitForTimeout(500);
   t = await tabs();

@@ -16,7 +16,6 @@ const menu = async (p, words) => { await p.click("#todoMore"); await p.waitForTi
 const hold = async (p, id) => { await p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`).closest("li").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), id); await p.waitForTimeout(300); };
 const items = (p) => p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent));
 const press = async (p, words) => { await p.locator("#todoMenuGroup button", { hasText: words }).first().click(); await p.waitForTimeout(500); };
-const undo = async (p) => { await p.locator("#sheetStatus button:visible, #status button:visible").first().click(); await p.waitForTimeout(500); };
 const heads = (p) => p.evaluate(() => [...document.querySelectorAll("#todoList .dayhead [role=heading]")].map((x) => x.textContent));
 const rowSub = (p, id) => p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`)?.closest("li")?.querySelector(".sub.due")?.innerText ?? null, id).then(flat);
 const firstRows = (p, n) => p.evaluate((n) => [...document.querySelectorAll("#todoList [data-check]")].slice(0, n).map((x) => x.dataset.check), n);
@@ -37,6 +36,8 @@ const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone
 const moreItems = async (p) => { await p.click("#todoMore"); await p.waitForTimeout(300); const xs = await items(p); await p.keyboard.press("Escape"); await p.waitForTimeout(300); return xs.map(flat); };
 const shown = (p) => p.evaluate(() => [...document.querySelectorAll("#todoList [data-check]")].map((x) => x.dataset.check).sort().join(","));
 const at = (s) => Date.parse(`${s}+09:00`);
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   const p = await open(b, "2026-11-11T08:30:00+09:00");
@@ -66,8 +67,7 @@ const at = (s) => Date.parse(`${s}+09:00`);
   await p.fill("#todoSearch", ""); await p.click("#todoMore"); await p.waitForTimeout(300); await p.keyboard.press("Escape"); await p.waitForTimeout(400);
   await menu(p, "保存した探し方を消す"); await press(p, "大学のToDo");
   ok((await W(p, "set")).views.length === 0, "② taken off");
-  await undo(p);
-  ok((await W(p, "set")).views.length === 1, "② 元に戻す");
+  ok(await noUndo(p), "② said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   // ---- ③ 時間の使いかた
   await W(p, "update", "a", { focus: 30 }); await p.waitForTimeout(300);
@@ -92,9 +92,7 @@ const at = (s) => Date.parse(`${s}+09:00`);
   let a = await todo(p, "a");
   ok(!(await todo(p, "e")) && a.steps?.length === 1 && a.steps[0].text === "資料を読む" && a.steps[0].due === "2026-11-10" && a.memo === "テーマは環境問題", "④ it goes in as the last step", a.steps);
   ok((await status(p)).includes("「資料を読む」を「レポートを書く」のサブタスクにしました"), "④ said so", await status(p));
-  await undo(p); await p.waitForTimeout(300);
-  a = await todo(p, "a");
-  ok((await todo(p, "e"))?.pct === 40 && !a.steps, "④ 元に戻す: both as they were", a);
+  ok(await noUndo(p), "④ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   // ---- ⑤ 今月やる
   await hold(p, "f"); await press(p, "今月やる");

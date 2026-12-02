@@ -12,6 +12,8 @@ const toast = (p) => p.evaluate(() => [...document.querySelectorAll(".toast.show
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const tab = (p) => p.evaluate(() => document.documentElement.dataset.tab);
 const wait = (p, ms = 300) => p.waitForTimeout(ms);
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 const DATA = {
   meals: [
     { id: "m1", date: today, slot: "昼食", text: "カレー", kcal: 800, p: 20, f: 25, c: 110, createdAt: T(today, "12:15") },
@@ -124,9 +126,7 @@ const DATA = {
   let jn = (await ls(p, "journal")).find((j) => j.id === today);
   ok(jn?.text === "書きかけの日記" && (await ls(p, "deleted")).some((t) => t.store === "journal" && t.data?.text === "きょうの日記") && (await toast(p)).includes("このコピーのときに戻しました"), "⑩ brought back alone; the one here to 最近削除した項目", jn?.text);
   ok((await ls(p, "meals")).every((m) => m.id !== "old1"), "⑩ the other left as it was");
-  await p.locator(".toast.show button").first().click(); await wait(p, 800);
-  jn = (await ls(p, "journal")).find((j) => j.id === today);
-  ok(jn?.text === "きょうの日記", "⑩ 元に戻す: as before", jn?.text);
+  ok(await noUndo(p), "⑩ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.fill("#rec6CopyFind", "トースト"); await wait(p, 300);
   await p.locator("#rec6CopyList li button", { hasText: "戻す" }).click(); await wait(p, 800);
   ok((await ls(p, "meals")).some((m) => m.id === "old1" && m.text === "トースト"), "⑩ one not here: added");

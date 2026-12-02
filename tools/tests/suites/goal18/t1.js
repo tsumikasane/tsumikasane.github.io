@@ -15,12 +15,21 @@ const block = (p, name) => p.locator(".goal-open").filter({ has: p.locator(".tit
 const open = async (p, name) => { await block(p, name).click(); await p.waitForTimeout(900); };
 const done = async (p) => { await p.click("#sheetDone"); await p.waitForTimeout(500); };
 const shown = (p, id) => p.evaluate((id) => { const x = document.getElementById(id); return !!x && !x.hidden && getComputedStyle(x).display !== "none"; }, id);
-const sheetOpen = (p) => p.evaluate(() => document.getElementById("daySheet").open);
-const undo = async (p) => { await p.locator((await sheetOpen(p)) ? "#sheetStatus button" : "#status button").first().click(); await p.waitForTimeout(600); };
 const menuOf = (p, k) => p.evaluate((k) => document.querySelector(`.m-cell[data-k="${k}"]`).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), k);
 const tops = (p) => p.$$eval(".m-cell[data-k] .m-top", (xs) => xs.map((x) => x.innerText.replace(/\s+/g, " ").trim()));
 const order = (p) => p.evaluate(() => [...document.getElementById("goalFindBox").parentElement.children].map((x) => x.id).filter((id) => ["goalDayPace", "goalNow", "goalNext", "goalDue"].includes(id)));
 const guard = async (p) => (await W(p, "alarms", await p.evaluate(() => Date.now()))).filter((a) => a.tag.startsWith("goal-guard:"));
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date("2026-11-15T17:30:00+09:00"), { deviceScaleFactor: 1 });
@@ -79,10 +88,13 @@ const guard = async (p) => (await W(p, "alarms", await p.evaluate(() => Date.now
   await p.fill("#mNoteListText", "見直しノートを作る"); await p.press("#mNoteListText", "Enter"); await p.waitForTimeout(500);
   let g1 = await goal(p, "g1");
   ok(g1.mandala[2].c[1].list.length === 4 && g1.mandala[2].c[1].list[3].t === "見直しノートを作る" && (await p.evaluate(() => document.activeElement?.id)) === "mNoteListText", "⑦ one more, the field ready for the next");
+  const kept7 = await keep(p);
   await p.locator("#mNoteList .g18-list li", { hasText: "見直しノートを作る" }).locator(".link-btn").click(); await p.waitForTimeout(500);
   ok((await goal(p, "g1")).mandala[2].c[1].list.length === 3 && (await status(p)).includes("「見直しノートを作る」を消しました"), "⑦ one taken off");
-  await undo(p);
-  ok((await goal(p, "g1")).mandala[2].c[1].list.length === 4, "⑦ 元に戻す");
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the one taken off put back, for what follows)
+  ok(await noUndo(p), "⑦ said, with no 元に戻す");
+  await putBack(p, kept7);
+  ok((await goal(p, "g1")).mandala[2].c[1].list.length === 4 && (await p.$$eval("#mNoteList .g18-list li", (xs) => xs.length)) === 4, "⑦ (put back as it was kept: in its memo again)");
   for (const t of ["採点する", "復習する", "見直しノートを作る"]) { await p.locator("#mNoteList .g18-list li", { hasText: t }).locator("input").click(); await p.waitForTimeout(400); }
   ok((await p.evaluate(() => document.activeElement?.closest?.("li")?.textContent)).includes("見直しノートを作る"), "⑦ the box ticked keeps the focus");
   g1 = await goal(p, "g1");

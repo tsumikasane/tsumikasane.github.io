@@ -10,6 +10,8 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
 const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === id);
 const job = async (p, id) => (await setting(p, "jobs")).items.find((j) => j.id === id);
 const tags = (p) => p.evaluate(() => window.__bt14.alarms(Date.now()).filter((a) => /^bt14-/.test(a.tag)).map((a) => a.tag));
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 // a 2 × 2 PNG
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==", "base64");
 (async () => {
@@ -31,7 +33,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR
   await p.clock.setFixedTime(at("12:00", today)); await p.reload(); await p.waitForTimeout(900);
   // ⑥ ヘルプに入れる日を文字で: taken out at the user's call (2026-11-19, tools/REMOVED.md)
   ok(!(await p.$("#bt14Help")), "⑥ gone");
-  // ⑤ 社員 佐藤 in; 店長 田中 off and back
+  // ⑤ 社員 佐藤 in; 店長 田中 off (back with the message's 元に戻す till it was taken out at the user's call, 2026-12-02)
   await p.click("#moneySettings"); await p.waitForTimeout(600); // (in バイト's settings since 2026-11-28)
   await p.fill('#bt14PeopleBody [data-job="j1"] [data-p="name"]', "社員 佐藤"); await p.fill('#bt14PeopleBody [data-job="j1"] [data-p="tel"]', "080-3333-4444");
   await p.click('#bt14PeopleBody [data-job="j1"] .bt4-adv-form button'); await p.waitForTimeout(400);
@@ -39,8 +41,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR
   ok(pe.length === 2 && pe[1].name === "社員 佐藤" && pe[1].tel === "080-3333-4444" && (await p.getAttribute('#bt14PeopleBody [data-job="j1"] li:last-child a', "href")) === "tel:08033334444", "⑤ in: " + JSON.stringify(pe));
   await p.click('#bt14PeopleBody [data-job="j1"] li:nth-child(2) .bt4-adv-x'); await p.waitForTimeout(400);
   ok(JSON.stringify((await job(p, "j1")).people.map((x) => x.name)) === '["社員 佐藤"]', "⑤ off");
-  await p.click(".toast.show .toast-undo"); await p.waitForTimeout(400);
-  ok((await job(p, "j1")).people.length === 2, "⑤ back");
+  ok(await noUndo(p), "⑤ said, with no 元に戻す");
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
   // ⑦ 時給が変わったら: taken out at the user's call (2026-11-19)
   ok(!(await p.$("#bt14What")), "⑦ 時給が変わったら: gone");

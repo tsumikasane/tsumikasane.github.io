@@ -1,6 +1,7 @@
 // 食事の記録画面 (the user's call, 2026-11-18: like the picture sent), as a user would: the 区分 on the page, a 区分's screen
-// (its title, tiles, the past foods by 区分 or all and looked for, one put in and taken back, a new one typed and 追加,
-// a photo picked, 食べなかった and its taking back, × to close)
+// (its title, tiles, the past foods by 区分 or all and looked for, one put in (taken back with the message's 元に戻す till
+// it was taken out at the user's call, 2026-12-02), a new one typed and 追加, a photo picked, 食べなかった and its taking
+// back, × to close)
 process.env.URL0 = process.env.URL0 || "http://localhost:8765/";
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -15,6 +16,17 @@ const DATA = { meals: [M("m1", "2026-11-16", "朝食", "トースト", 180), M("
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
 const open = (p) => p.evaluate(() => document.getElementById("mealRec").open);
 const rows = (p) => p.evaluate(() => [...document.querySelectorAll("#mealRecHistList .mr-h-name > span")].map((e) => e.textContent));
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, WHEN, { deviceScaleFactor: 1 });
@@ -39,14 +51,16 @@ const rows = (p) => p.evaluate(() => [...document.querySelectorAll("#mealRecHist
   await p.fill("#mealRecHist .mr-h-q", "パン"); await p.waitForTimeout(200);
   ok((await txt(p, "#mealRecHistList")) === "見つかりませんでした。", "none found");
   await p.fill("#mealRecHist .mr-h-q", "カ"); await p.waitForTimeout(200);
-  // カレー put in 朝食 at a press; what it has, 700 kcal and 記録をおえる; the toast over the screen, 元に戻す
+  // カレー put in 朝食 at a press; what it has, 700 kcal and 記録をおえる; the toast over the screen, with no 元に戻す (the
+  // message's 元に戻す: taken out at the user's call, 2026-12-02; put back as it was kept, for what follows)
+  const kept = await keep(p);
   await p.click('#mealRecHist button[aria-label="「カレー」を朝食に追加"]'); await p.waitForTimeout(400);
   let ms = (await ls(p, "meals")).filter((m) => m.date === DAY);
   ok(ms.length === 1 && ms[0].text === "カレー" && ms[0].slot === "朝食" && ms[0].kcal === 700, "put in", ms);
   ok((await txt(p, "#mealRecDone")) === "この朝食に入れたもの カレー 700 kcal" && (await txt(p, "#mealRecFoot")) === "700 kcal 記録をおえる", "what 朝食 has", [await txt(p, "#mealRecDone"), await txt(p, "#mealRecFoot")]);
-  ok(await p.evaluate(() => document.getElementById("status").parentElement.id === "mealRec") && await p.isVisible(".toast-undo"), "the toast over the screen");
-  await p.click(".toast-undo >> visible=true"); await p.waitForTimeout(400);
-  ok(!(await ls(p, "meals")).some((m) => m.date === DAY) && (await txt(p, "#mealRecFoot")) === "0 kcal 食べなかった", "taken back");
+  ok(await p.evaluate(() => document.getElementById("status").parentElement.id === "mealRec") && await p.isVisible("#status") && await noUndo(p), "the toast over the screen, with no 元に戻す");
+  await putBack(p, kept);
+  ok(!(await ls(p, "meals")).some((m) => m.date === DAY) && (await txt(p, "#mealRecFoot")) === "0 kcal 食べなかった", "(put back as it was kept)", await txt(p, "#mealRecFoot"));
   // a new one typed: the fields shown, the bottom 追加
   await p.fill("#mealText", "バナナ"); await p.waitForTimeout(150);
   ok(await p.isVisible("#mealKcal") && (await txt(p, "#mealRecFoot")) === "0 kcal 追加" && !(await p.isVisible("#mealRecBulk")), "typing: the fields and 追加", await txt(p, "#mealRecFoot"));

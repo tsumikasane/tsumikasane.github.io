@@ -16,7 +16,6 @@ const menu = async (p, words) => { await p.click("#todoMore"); await p.waitForTi
 const hold = async (p, id) => { await p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`).closest("li").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), id); await p.waitForTimeout(300); };
 const items = (p) => p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent));
 const press = async (p, words) => { await p.locator("#todoMenuGroup button", { hasText: words }).first().click(); await p.waitForTimeout(500); };
-const undo = async (p) => { await p.locator("#sheetStatus button:visible, #status button:visible").first().click(); await p.waitForTimeout(500); };
 const heads = (p) => p.evaluate(() => [...document.querySelectorAll("#todoList .dayhead [role=heading]")].map((x) => x.textContent));
 const rowSub = (p, id) => p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`)?.closest("li")?.querySelector(".sub.due")?.innerText ?? null, id).then(flat);
 const firstRows = (p, n) => p.evaluate((n) => [...document.querySelectorAll("#todoList [data-check]")].slice(0, n).map((x) => x.dataset.check), n);
@@ -25,6 +24,17 @@ async function open(b, when, o = {}) {
   p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) p.errs.push("console: " + m.text().slice(0, 200)); });
   await seed(p, D.all(), "todo"); await p.waitForTimeout(1200);
   return p;
+}
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
 }
 (async () => {
   const b = await chromium.launch();
@@ -37,9 +47,8 @@ async function open(b, when, o = {}) {
   ok((await todo(p, "f")).pin === true && (await W(p, "section", "f")) === "固定", "① pinned: under 固定");
   ok((await heads(p))[0]?.startsWith("固定") && (await firstRows(p, 1))[0] === "f", "① 固定 first, the row at the top", [await heads(p), await firstRows(p, 2)]);
   ok((await status(p)).includes("いちばん上に固定しました"), "① said", await status(p));
-  await undo(p);
-  ok(!(await todo(p, "f")).pin && (await W(p, "section", "f")) !== "固定", "① 元に戻す: not pinned");
-  await hold(p, "f"); await press(p, "いちばん上に固定");
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; pinned still, for what follows)
+  ok(await noUndo(p), "① said, with no 元に戻す");
   await hold(p, "f");
   ok((await items(p)).includes("固定をはずす"), "① then 固定をはずす");
   await p.click("#todoMenuNo"); await p.waitForTimeout(300);
@@ -97,10 +106,13 @@ async function open(b, when, o = {}) {
   const plus = async () => { await p.locator(`#todoList [data-check="${ct.id}"]`).locator("xpath=..").locator(".td12-plus").click({ timeout: 3000 }); await p.waitForTimeout(400); };
   await plus(); await plus();
   ok((await todo(p, ct.id)).cnt === 2 && (await rowSub(p, ct.id)).includes("2/3回"), "④ ＋1 twice: 2/3", await todo(p, ct.id));
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the rest put back, for what follows)
+  const kept4 = await keep(p);
   await plus();
   ok((await todo(p, ct.id)).done === true && (await status(p)).includes("3回で完了にしました"), "④ the third: done", [await todo(p, ct.id), await status(p)]);
-  await undo(p);
-  ok(!(await todo(p, ct.id)).done && (await todo(p, ct.id)).cnt === 2, "④ 元に戻す: to do, 2 回", await todo(p, ct.id));
+  ok(await noUndo(p), "④ said, with no 元に戻す");
+  await putBack(p, kept4);
+  ok(!(await todo(p, ct.id)).done && (await todo(p, ct.id)).cnt === 2, "④ (put back as it was kept): to do, 2 回", await todo(p, ct.id));
   // in its sheet: changed to 5, the count to 4
   await p.waitForTimeout(1600);
   await p.click(`#todoList [data-edit="${ct.id}"]`); await p.waitForTimeout(800);

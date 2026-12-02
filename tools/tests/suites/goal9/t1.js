@@ -15,6 +15,8 @@ const done = async (p) => { await p.click("#sheetDone"); await p.waitForTimeout(
 const menuOf = (p, k) => p.evaluate((k) => document.querySelector(`.m-cell[data-k="${k}"]`).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), k);
 const shown = (p, id) => p.evaluate((id) => { const x = document.getElementById(id); return !!x && !x.hidden && getComputedStyle(x).display !== "none"; }, id);
 const block = (p, name) => p.evaluate((name) => [...document.querySelectorAll(".goal")].find((x) => x.querySelector(".title")?.textContent.includes(name))?.innerText.replace(/\s+/g, " ") ?? "", name);
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date("2026-11-11T20:30:00+09:00"), { deviceScaleFactor: 1 });
@@ -70,8 +72,7 @@ const block = (p, name) => p.evaluate((name) => [...document.querySelectorAll(".
   await p.locator("#mMenu button", { hasText: "このマスを複製" }).click(); await p.waitForTimeout(500);
   let c = (await goal(p, "g1")).mandala[1].c[3];
   ok(c?.t === "文法書1周（2）" && !c.d && !c.at, "⑩ copied into the first empty place, unchecked", c);
-  await p.locator("#sheetStatus button").click(); await p.waitForTimeout(400);
-  ok(!(await goal(p, "g1")).mandala[1].c[3], "⑩ 元に戻す");
+  ok(await noUndo(p), "⑩ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.click("#sheetCancel"); await p.waitForTimeout(500);
   // ⑥ ロック
   await p.click("#mLock"); await p.waitForTimeout(400);

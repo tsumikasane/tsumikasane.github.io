@@ -13,6 +13,17 @@ const WHEN = new Date("2026-11-15T12:00:00+09:00"), DAY = D.DAY;
 const base = () => ({ weights: D.weights(), meals: D.meals(), expenses: D.expenses(), workouts: D.workouts(), bodyDays: D.bodyDays(), settings: D.settings() });
 async function part(p, k) { await p.evaluate(({ P, k }) => localStorage.setItem(P + "dietPart", k), { P, k }); await p.reload(); await p.waitForTimeout(1000); }
 const N = new Intl.NumberFormat("ja-JP");
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, WHEN, { deviceScaleFactor: 1 });
@@ -47,12 +58,15 @@ const N = new Intl.NumberFormat("ja-JP");
   // ⑦ 曜日のくせ: runs on 火・木; 歩数 least on 日
   r = await txt(p, "#dt13Wd");
   ok(/日 0\/8 3,000 歩 月 0\/8 8,000 歩 火 8\/8 8,000 歩 水 0\/8 8,000 歩 木 8\/8 8,000 歩 金 5\/8 8,000 歩 土 0\/8 6,000 歩/.test(r) && /運動しやすいのは火・木曜・少ないのは日・月・水・土曜・歩数がいちばん少ないのは日曜（平均 3,000 歩）/.test(r), "⑦ the weekdays", r);
-  // ⑥ すきま運動: スクワット twice, one taken back
+  // ⑥ すきま運動: スクワット twice (the message's 元に戻す, which took one back: taken out at the user's call, 2026-12-02; put
+  // back as it was kept, for what follows)
   await p.click('#dt13Quick button[aria-label="スクワット 20回を記録する"]'); await p.waitForTimeout(300);
+  const kept6 = await keep(p);
   await p.click('#dt13Quick button[aria-label="スクワット 20回を記録する"]'); await p.waitForTimeout(300);
   ok(/きょうのすきま運動：スクワット 40回/.test(await txt(p, "#dt13Quick")), "⑥ counted", await txt(p, "#dt13Quick"));
-  await p.click(".toast-undo >> visible=true"); await p.waitForTimeout(400);
-  ok((await ls(p, "workouts")).filter((w) => w.date === DAY && w.exercise === "スクワット" && w.reps === 20 && w.sets === 1).length === 1, "⑥ one taken back");
+  ok(await noUndo(p), "⑥ said, with no 元に戻す");
+  await putBack(p, kept6);
+  ok((await ls(p, "workouts")).filter((w) => w.date === DAY && w.exercise === "スクワット" && w.reps === 20 && w.sets === 1).length === 1 && /きょうのすきま運動：スクワット 20回/.test(await txt(p, "#dt13Quick")), "⑥ (put back as it was kept: one)", await txt(p, "#dt13Quick"));
   // ⑥ the moves: プランク 30秒, 膝つき腕立て 15回, 階段 3分 and もも上げ 1分 taken off at the user's call (2026-11-27,
   // tools/REMOVED.md); the 8 more of that day's call after ランジ (膝つき腕立て of them gone): 合掌プレス in 秒, the rest
   // in 回; kept as the others are (筋トレ, 1 セット), and said in the row's order

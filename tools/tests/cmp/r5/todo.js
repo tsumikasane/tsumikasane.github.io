@@ -55,7 +55,9 @@ const ok = (c, m, x) => { if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') +
   await p.screenshot({ path: `${out}/td_more.png` });
   await p.tap('#todoMenuGroup .ask-btn.danger'); await p.waitForTimeout(500);
   const left = await p.evaluate((pre) => JSON.parse(localStorage.getItem(pre + 'todos')).filter((x) => x.done).length, pre);
-  ok(left === 0 && /完了したToDoを 14 件削除しました/.test(await p.evaluate(() => document.getElementById('status').textContent)), 'deleted: all 14, said with 元に戻す', left);
+  ok(left === 0 && /完了したToDoを 14 件削除しました/.test(await p.evaluate(() => document.getElementById('status').textContent)), 'deleted: all 14, said so', left);
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02, tools/REMOVED.md)
+  ok(await p.evaluate(() => !document.querySelector('#status .toast-undo, #sheetStatus .toast-undo') && !document.getElementById('status').textContent.includes('元に戻す')), 'deleted: no 元に戻す in the message', await p.evaluate(() => document.getElementById('status').textContent));
   // その他 counts those deleted; 最近削除したToDo opens its page
   await p.tap('#todoMore'); await p.waitForTimeout(300);
   menu = await p.evaluate(() => [...todoMenuGroup.querySelectorAll('button')].map((x) => x.textContent));

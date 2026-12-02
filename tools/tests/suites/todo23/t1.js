@@ -17,7 +17,6 @@ const menu = async (p, words) => { await p.click("#todoMore"); await p.waitForTi
 const hold = async (p, id) => { await p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`).closest("li").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), id); await p.waitForTimeout(300); };
 const items = (p) => p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent));
 const press = async (p, words) => { await p.locator("#todoMenuGroup button", { hasText: words }).first().click(); await p.waitForTimeout(500); };
-const undo = async (p) => { await p.locator("#sheetStatus button:visible, #status button:visible").first().click(); await p.waitForTimeout(500); };
 const heads = (p) => p.evaluate(() => [...document.querySelectorAll("#todoList .dayhead [role=heading]")].map((x) => x.textContent.replace(/⁠/g, "")));
 const row = (p, id) => p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`)?.closest("li")?.innerText ?? null, id).then(flat);
 const { T } = D;
@@ -38,6 +37,8 @@ const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone
 const moreItems = async (p) => { await p.click("#todoMore"); await p.waitForTimeout(300); const xs = await items(p); await p.keyboard.press("Escape"); await p.waitForTimeout(300); return xs.map(flat); };
 const tab = async (p, name) => { await p.locator("#todoTabs button", { hasText: name }).first().click(); await p.waitForTimeout(400); };
 const saveSheet = async (p) => { await p.click("#recSave"); await p.waitForTimeout(800); };
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   const p = await open(b, "2026-11-11T08:30:00+09:00");
@@ -64,8 +65,7 @@ const saveSheet = async (p) => { await p.click("#recSave"); await p.waitForTimeo
   const wo = (await W(p, "wo")).find((w) => w.note === "ジョギング");
   ok(wo?.type === "ランニング" && wo.minutes === 30 && wo.date === "2026-11-11" && (await todo(p, "ja")).woMade === wo.id, "② done: in 運動, 30 minutes", wo);
   ok((await status(p)).includes("運動（ランニング）に30分を記録しました"), "② said", await status(p));
-  await undo(p); await p.waitForTimeout(400);
-  ok(!(await W(p, "wo")).some((w) => w.note === "ジョギング") && !(await todo(p, "ja")).done, "② 元に戻す: taken back");
+  ok(await noUndo(p), "② said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.click("#todoAdd"); await p.waitForTimeout(700);
   ok(await p.isHidden("#td23MoveRow"), "② the new ToDo's row: not for any name");
   await p.fill("#todoText", "朝ラン"); await p.dispatchEvent("#todoText", "input"); await p.waitForTimeout(200);
@@ -131,8 +131,7 @@ const saveSheet = async (p) => { await p.click("#recSave"); await p.waitForTimeo
   await W(p, "step", "b", "s3"); await p.waitForTimeout(300); // (taken off again)
   await W(p, "step", "b", "s3"); await p.waitForTimeout(900);
   ok((await todo(p, "b")).done === true && (await status(p)).includes("サブタスクがぜんぶ終わったので、「英単語を覚える」も完了にしました"), "⑧ on: the ToDo done too", await status(p));
-  await undo(p);
-  ok(!(await todo(p, "b")).done, "⑧ 元に戻す");
+  ok(await noUndo(p), "⑧ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   // ---- ⑩ 集中中に離れた回数, ④ 集中した時間帯 (taken out with ToDo's 集中, 2026-11-21)
   await W(p, "put", { kind: "work", todoId: "c", len: 25, end: NOW + 10 * MIN, left: null, at: NOW - 15 * MIN }); await p.waitForTimeout(300);

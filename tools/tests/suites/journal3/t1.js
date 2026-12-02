@@ -11,7 +11,6 @@ const shown = (p, sel) => p.evaluate((sel) => { const e = document.querySelector
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "null"), { P, k });
 const entry = async (p, d) => ((await ls(p, "journal")) || []).find((j) => j.id === d);
 const val = (p) => p.inputValue("#journalText");
-const undo = async (p) => { await p.locator("#status button:visible, #sheetStatus button:visible").first().click(); await p.waitForTimeout(500); };
 const go = async (p, d) => { await p.fill("#sec-journal .datenav input[type=date]", d); await p.dispatchEvent("#sec-journal .datenav input[type=date]", "change"); await p.waitForTimeout(500); };
 const photos = (p) => p.evaluate(() => new Promise((res) => { const r = indexedDB.open("tsumikasane-photos", 1); r.onsuccess = () => { const q = r.result.transaction("photos").objectStore("photos").getAll(); q.onsuccess = () => res(q.result.map((x) => ({ jnDay: x.jnDay, draw: !!x.draw, type: x.blob?.type }))); }; r.onerror = () => res([]); }));
 // a picture already on this device (絵を描く taken out, 2026-11-19), put in as the app kept one: { id, jnDay, blob (PNG), w,
@@ -36,6 +35,17 @@ async function open(b, when) {
   p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) p.errs.push("console: " + m.text().slice(0, 200)); });
   await seed(p, D.all(), "journal"); await p.waitForTimeout(1000);
   return p;
+}
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
 }
 (async () => {
   const b = await chromium.launch();
@@ -70,7 +80,8 @@ async function open(b, when) {
   const refs = await p.evaluate(() => [...document.querySelectorAll("#jn3RefList .jn-back-head span")].map((x) => x.textContent));
   ok(refs.length === 2 && refs[0].startsWith("11月12日") && refs[1].startsWith("11月5日"), "⑩ この日が出てくる日記", refs);
 
-  // ① 変更の履歴: a version kept as the writing begins, put back, and 元に戻す
+  // ① 変更の履歴: a version kept as the writing begins, and put back (the message's 元に戻す: taken out at the user's call,
+  // 2026-12-02; the 日記 put back as it was kept, for ④ ⑤ below)
   await go(p, "2026-11-13");
   ok(!(await shown(p, "#jn3HistBtn")), "① no history yet");
   ok((await txt(p, "#jn3Times")) === "23:30に書きはじめ", "⑦ the day's begun", await txt(p, "#jn3Times"));
@@ -80,11 +91,13 @@ async function open(b, when) {
   ok((await txt(p, "#jn3Times")) === "23:30に書きはじめ・11/1421:00に最後に直しました", "⑦ last put right", await txt(p, "#jn3Times"));
   await p.click("#jn3HistBtn"); await p.waitForTimeout(200);
   ok((await txt(p, "#jn3Hist")).startsWith("前の版1つ") && (await txt(p, "#jn3Hist")).includes("23:30の版"), "① the list", await txt(p, "#jn3Hist"));
+  const kept1 = await keep(p);
   await p.locator("#jn3Hist button", { hasText: "この版に戻す" }).click(); await p.waitForTimeout(800);
   ok((await val(p)) === "あしたは雨。" && (await entry(p, "2026-11-13")).text === "あしたは雨。", "① put back", await val(p));
   ok((await ls(p, "jnHist"))["2026-11-13"].length === 2, "① what was there kept too", await ls(p, "jnHist"));
-  await undo(p); await p.waitForTimeout(400);
-  ok((await val(p)) === "あしたは雨。追記", "① 元に戻す", await val(p));
+  ok(await noUndo(p), "① said, with no 元に戻す");
+  await putBack(p, kept1);
+  ok((await val(p)) === "あしたは雨。追記" && (await entry(p, "2026-11-13")).text === "あしたは雨。追記", "① (put back as it was kept: the page takes it up)", await val(p));
 
   // ⑨ the part picked, made a ToDo
   await p.evaluate(() => { const t = document.getElementById("journalText"); t.focus(); t.setSelectionRange(0, 5); t.dispatchEvent(new Event("select")); });
@@ -93,8 +106,7 @@ async function open(b, when) {
   await p.click("#jn3SelTodo"); await p.waitForTimeout(500);
   const td = await ls(p, "todos");
   ok(td.length === 1 && td[0].text === "あしたは雨" && td[0].memo === "11/13の日記から" && !td[0].done, "⑨ a ToDo", td);
-  await undo(p);
-  ok(((await ls(p, "todos")) || []).length === 0, "⑨ 元に戻す");
+  ok(await noUndo(p), "⑨ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   // ④ この日を送る (copied: no share sheet here)
   await p.click("#jn3Send"); await p.waitForTimeout(500);

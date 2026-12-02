@@ -13,6 +13,8 @@ const between = (a, b) => Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(
 const slopeOf = (pts) => { const n = pts.length, mx = pts.reduce((s, p) => s + p[0], 0) / n, my = pts.reduce((s, p) => s + p[1], 0) / n; let a = 0, b = 0; for (const [x, y] of pts) { a += (x - mx) * (y - my); b += (x - mx) ** 2; } return a / b; };
 const WD = ["日", "月", "火", "水", "木", "金", "土"];
 const short = (d) => { const x = new Date(d + "T12:00:00Z"); return `${x.getUTCMonth() + 1}/${x.getUTCDate()}（${WD[x.getUTCDay()]}）`; };
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 // 40 days going down about 0.05 kg a day, every third day missed; 体脂肪率 from 30 days back, ウエスト and 二の腕 weekly
 const weights = [];
 for (let i = 40; i >= 0; i--) {
@@ -102,9 +104,7 @@ const fmtN = (n) => n.toLocaleString("en-US");
   await p.locator('#wtPlan button:has-text("食事の目安にする")').click(); await p.waitForTimeout(300);
   set = await ls(p, "settings");
   ok(set.find((x) => x.id === "kcalGoal")?.target === kcal && (await txt(p, "#wtPlan")).includes("食事の目安になっています。"), "⑧ made 食事's 目安");
-  await p.locator(".toast-undo:visible").first().click(); await p.waitForTimeout(300);
-  set = await ls(p, "settings");
-  ok(!set.find((x) => x.id === "kcalGoal"), "⑧ 元に戻す: none again", set.find((x) => x.id === "kcalGoal"));
+  ok(await noUndo(p), "⑧ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   // ⑤ sizes typed with a day's weight: the day before, which has none
   await p.locator("#wtForm").scrollIntoViewIfNeeded();
@@ -141,12 +141,14 @@ const fmtN = (n) => n.toLocaleString("en-US");
   const stored = await p.evaluate(() => new Promise((res) => { const r = indexedDB.open("tsumikasane-photos"); r.onsuccess = () => { const g = r.result.transaction("photos").objectStore("photos").getAll(); g.onsuccess = () => res(g.result.map((x) => [x.date, x.w, x.h, x.blob.type, x.blob.size > 100])); }; }));
   ok(stored.length === 2 && stored.every((x) => x[3] === "image/jpeg" && x[4]) && stored.some((x) => x[1] === 600 && x[2] === 800), "⑩ kept on this device as JPEG", stored);
   ok(!(await ls(p, "settings")).some((x) => JSON.stringify(x).includes("blob")), "⑩ not in the synced records");
-  // deleted (pressed twice), then 元に戻す
+  // deleted (pressed twice): said, with no 元に戻す (the message's 元に戻す: taken out at the user's call, 2026-12-02); the
+  // one deleted (today's) put in again, for what follows
   const del = p.locator("#photoCompare figure").nth(1).locator(".photo-del");
   await del.click(); await del.click(); await p.waitForTimeout(500);
   ok(await p.locator("#photoStrip .photo-thumb").count() === 1, "⑩ deleted");
-  await p.locator(".toast-undo:visible").first().click(); await p.waitForTimeout(500);
-  ok(await p.locator("#photoStrip .photo-thumb").count() === 2, "⑩ 元に戻す: back");
+  ok(await noUndo(p), "⑩ said, with no 元に戻す");
+  await p.setInputFiles("#wtPhotoFile", __dirname + "/photo2.png"); await p.waitForTimeout(800);
+  ok(await p.locator("#photoStrip .photo-thumb").count() === 2 && await p.locator("#photoCompare figure").count() === 2, "⑩ (today's put in again)");
   await p.reload(); await p.waitForTimeout(900);
   ok(await p.locator("#photoStrip .photo-thumb").count() === 2 && await p.locator("#photoCompare figure").count() === 2, "⑩ still there after a reload");
   // a thumbnail pressed: only it, then both again

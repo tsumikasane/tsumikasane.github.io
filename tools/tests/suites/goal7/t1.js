@@ -14,6 +14,8 @@ const open = async (p, name) => { await p.locator(".goal-open", { hasText: name 
 const done = async (p) => { await p.click("#sheetDone"); await p.waitForTimeout(500); };
 const menuOf = (p, k) => p.evaluate((k) => document.querySelector(`.m-cell[data-k="${k}"]`).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), k);
 const item = (p, words) => p.locator("#mMenu button", { hasText: words }).first().click().then(() => p.waitForTimeout(400));
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date("2026-11-11T20:30:00+09:00"), { deviceScaleFactor: 1 });
@@ -53,8 +55,7 @@ const item = (p, words) => p.locator("#mMenu button", { hasText: words }).first(
   ok((await txt(p, "#goalNow")).startsWith("いまやる 1 / 5 毎日15分"), "② over the page", await txt(p, "#goalNow"));
   await p.locator("#goalNow .check").click(); await p.waitForTimeout(500);
   ok((await goal(p, "g1")).mandala[3].c[0].d === true && (await p.evaluate(() => document.getElementById("goalNow").hidden)), "② checked there; gone from it");
-  await p.locator("#status button").click(); await p.waitForTimeout(400);
-  ok(!(await goal(p, "g1")).mandala[3].c[0].d, "② 元に戻す");
+  ok(await noUndo(p), "② said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   // in the chart: 長押し's いまやる, あとで, 順番
   await open(p, "TOEIC");
@@ -72,8 +73,7 @@ const item = (p, words) => p.locator("#mMenu button", { hasText: words }).first(
   await item(p, "順番をつける");
   await p.locator("#mMenu .chip-btn", { hasText: /^3$/ }).click(); await p.waitForTimeout(400);
   ok((await goal(p, "g1")).mandala[0].c[2].ord === 3 && (await txt(p, '.m-cell[data-k="2"] .m-ord')) === "3", "⑦ 3番");
-  await p.locator("#sheetStatus button").click(); await p.waitForTimeout(400);
-  ok(!(await goal(p, "g1")).mandala[0].c[2].ord, "⑦ 元に戻す");
+  ok(await noUndo(p), "⑦ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.click("#sheetCancel"); await p.waitForTimeout(500);
   // ⑧ 始める日 from the sheet
   await p.fill("#mStartDay", "2026-11-20"); await p.dispatchEvent("#mStartDay", "change"); await p.waitForTimeout(400);

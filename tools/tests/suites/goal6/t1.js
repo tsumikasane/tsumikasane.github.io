@@ -12,9 +12,10 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
 const W = (p, f, ...a) => p.evaluate(({ f, a }) => window.__g6[f](...a), { f, a });
 const open = async (p, name) => { await p.locator(".goal-open", { hasText: name }).first().click(); await p.waitForTimeout(900); };
 const done = async (p) => { await p.click("#sheetDone"); await p.waitForTimeout(500); };
-const undo = async (p) => { await p.locator("#sheetStatus button").click(); await p.waitForTimeout(400); };
 const menuOf = (p, k) => p.evaluate((k) => document.querySelector(`.m-cell[data-k="${k}"]`).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), k);
 const titles = (p) => p.evaluate(() => [...document.querySelectorAll("#goalList .goal .title")].map((x) => x.textContent));
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date("2026-11-11T20:30:00+09:00"), { deviceScaleFactor: 1 });
@@ -76,8 +77,7 @@ const titles = (p) => p.evaluate(() => [...document.querySelectorAll("#goalList 
   ok((await txt(p, "#mIfs")).includes("もし 疲れて帰ってきたら なら 単語を5個だけやる"), "② shown", await txt(p, "#mIfs"));
   await p.locator("#mIfs .six-list button", { hasText: "削除" }).click(); await p.waitForTimeout(400);
   ok(!(await goal(p, "g1")).ifs, "② deleted");
-  await undo(p);
-  ok((await goal(p, "g1")).ifs?.length === 1, "② 元に戻す");
+  ok(await noUndo(p), "② said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.fill("#mNots input", "寝る前にスマホを見ない"); await p.press("#mNots input", "Enter"); await p.waitForTimeout(500);
   ok((await goal(p, "g1")).nots?.[0]?.t === "寝る前にスマホを見ない" && (await txt(p, "#mNots")).includes("× 寝る前にスマホを見ない"), "③ kept and shown");
 

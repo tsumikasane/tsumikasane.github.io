@@ -13,10 +13,11 @@ const setting = async (p, id) => (await ls(p, "settings")).find((x) => x.id === 
 const openDayOf = async (p, md) => { await p.evaluate((md) => [...document.querySelectorAll(".cal-day")].find((x) => x.getAttribute("aria-label").startsWith(md)).click(), md); await p.waitForTimeout(700); };
 const openPlan = async (p, md, title) => { await openDayOf(p, md); await p.locator("#calDayList .row-btn", { hasText: title }).first().click(); await p.waitForTimeout(700); };
 const closeSheet = async (p) => { for (let i = 0; i < 4 && (await p.evaluate(() => document.getElementById("daySheet").open)); i++) { await p.keyboard.press("Escape"); await p.waitForTimeout(700); } };
-const undo = async (p) => { await p.locator(".show button", { hasText: "元に戻す" }).first().click(); await p.waitForTimeout(600); };
 const setVal = (p, id, v) => p.evaluate(({ id, v }) => { const t = document.getElementById(id); t.value = v; t.dispatchEvent(new Event("input", { bubbles: true })); t.dispatchEvent(new Event("change", { bubbles: true })); }, { id, v });
 const turns = (p, d) => p.evaluate((d) => window.__cal11.turns(d), d);
 async function open(data = make(), when = "10:30", day = today) { const p = await phone(b, at(when, day), { deviceScaleFactor: 1 }); await seed(p, data, "calendar"); await p.waitForTimeout(900); return p; }
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 let b;
 
 (async () => {
@@ -40,8 +41,7 @@ let b;
   ok((await txt(p, "#cal8TplBox")).includes("予定 5件・月・水・木・金・土"), "① its weekdays", await txt(p, "#cal8TplBox"));
   await p.click("[data-wtpl]"); await p.waitForTimeout(700);
   ok((await turns(p, "2026-11-23")).includes("ゼミ準備") && (await turns(p, "2026-11-25")).includes("ジム") && (await turns(p, "2026-11-27")).includes("飲み会") && (await turns(p, "2026-11-28")).includes("歯医者"), "① put on the week of 11/22");
-  await undo(p);
-  ok(!(await turns(p, "2026-11-23")).includes("ゼミ準備") && !(await turns(p, "2026-11-28")).includes("歯医者"), "① 元に戻す");
+  ok(await noUndo(p), "① said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await closeSheet(p);
 
   // ② a word in the alarm, ⑩ the meeting in it (the leave's: 出発のお知らせ taken out at the user's call, 2026-11-30)

@@ -15,9 +15,18 @@ const block = (p, name) => p.locator(".goal-open").filter({ has: p.locator(".tit
 const open = async (p, name) => { await block(p, name).click(); await p.waitForTimeout(900); };
 const done = async (p) => { await p.click("#sheetDone"); await p.waitForTimeout(500); };
 const shown = (p, id) => p.evaluate((id) => { const x = document.getElementById(id); return !!x && !x.hidden && getComputedStyle(x).display !== "none"; }, id);
-const sheetOpen = (p) => p.evaluate(() => document.getElementById("daySheet").open);
-const undo = async (p) => { await p.locator((await sheetOpen(p)) ? "#sheetStatus button" : "#status button").first().click(); await p.waitForTimeout(600); };
 const tags = async (p) => (await W(p, "alarms", await p.evaluate(() => Date.now()))).map((a) => a.tag);
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date("2026-11-14T20:30:00+09:00"), { deviceScaleFactor: 1 });
@@ -39,15 +48,18 @@ const tags = async (p) => (await W(p, "alarms", await p.evaluate(() => Date.now(
   // ⑩ 今週の報告を送る: taken out at the user's call (2026-11-21, tools/REMOVED.md)
   ok(!(await p.$("#goalReport")) && !(await txt(p, "#sec-goal")).includes("今週の報告"), "⑩ (taken out) no 今週の報告を送る");
 
-  // ① まとめて選ぶ: 期限を延ばす for two
+  // ① まとめて選ぶ: 期限を延ばす for two (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back, for what
+  // follows)
   await p.click("#goalPickStart"); await p.waitForTimeout(300);
   await block(p, "朝ランを習慣に").click(); await block(p, "部屋を片づける").click(); await p.waitForTimeout(300);
+  const kept1 = await keep(p);
   await p.selectOption('#goalPickBar select[aria-label="期限を延ばす"]', "1m"); await p.waitForTimeout(600);
   let g8 = await goal(p, "g8"), g3 = await goal(p, "g3");
   ok(g8.deadline === "2026-12-14" && g3.deadline === "2027-01-31" && g8.dlog?.[0]?.from === "2026-11-12" && g3.dlog?.[0]?.to === "2027-01-31" && (await status(p)).includes("2件の期限を1か月延ばしました"), "① both a month on (one past its 期限, from today), each kept", [g8.deadline, g3.deadline, g8.dlog, await status(p)]);
-  await undo(p);
+  ok(await noUndo(p), "① said, with no 元に戻す");
+  await putBack(p, kept1);
   g8 = await goal(p, "g8"); g3 = await goal(p, "g3");
-  ok(g8.deadline === "2026-11-12" && g3.deadline === "2026-12-31" && !g8.dlog && !g3.dlog, "① 元に戻す", [g8.deadline, g3.deadline, g8.dlog]);
+  ok(g8.deadline === "2026-11-12" && g3.deadline === "2026-12-31" && !g8.dlog && !g3.dlog, "① (put back as it was kept)", [g8.deadline, g3.deadline, g8.dlog]);
 
   // ⑤ お知らせを休む and ⑨ 時間を聞く: taken out (the user's call, 2026-11-20)
   ok((await tags(p)).includes("goal-review:2026-11-15"), "⑤ tomorrow's 見直し");
@@ -71,13 +83,16 @@ const tags = async (p) => (await W(p, "alarms", await p.evaluate(() => Date.now(
   ok((await txt(p, "#mDlog li")) === "11/14 11/12 → 11/21（9日のばす）", "② the change kept", await txt(p, "#mDlog"));
   await p.fill("#mDlogWhy", "かぜで休んだ"); await p.press("#mDlogWhy", "Enter"); await p.waitForTimeout(500);
   ok((await goal(p, "g8")).dlog[0].why === "かぜで休んだ" && (await txt(p, "#mDlog li")).endsWith("かぜで休んだ"), "② and why", (await goal(p, "g8")).dlog);
-  // ③ in its own fields: 3か月後, kept by ②, and 元に戻す
+  // ③ in its own fields: 3か月後, kept by ② (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back, for
+  // what follows)
+  const kept3 = await keep(p);
   await p.locator("#mDeadlinePicks .chip-btn", { hasText: "3か月後" }).click(); await p.waitForTimeout(600);
   g8 = await goal(p, "g8");
   ok(g8.deadline === "2027-02-14" && g8.dlog.length === 2 && g8.dlog[1].from === "2026-11-21" && (await status(p)).includes("期限を書き換えました"), "③ its 期限 at a press, kept by ②", [g8.deadline, g8.dlog]);
-  await undo(p);
+  ok(await noUndo(p), "③ said, with no 元に戻す");
+  await putBack(p, kept3);
   g8 = await goal(p, "g8");
-  ok(g8.deadline === "2026-11-21" && g8.dlog.length === 1 && (await p.inputValue("#mDeadline")) === "2026-11-21", "③ 元に戻す, its record too", [g8.deadline, g8.dlog]);
+  ok(g8.deadline === "2026-11-21" && g8.dlog.length === 1 && (await p.inputValue("#mDeadline")) === "2026-11-21", "③ (put back as it was kept, its record too: the sheet takes it up)", [g8.deadline, g8.dlog]);
   // ⑧ 未来の自分への手紙: taken out at the user's call (2026-11-25, tools/REMOVED.md)
   ok(!(await p.$("#mLetter")) && !(await p.$("#mLetterText")) && !(await p.$("#mLetterHead")), "⑧ (taken out) no letter to write");
   // ⑨ 5回目 checked: nothing asked (時間を聞く was taken out, the user's call, 2026-11-20)

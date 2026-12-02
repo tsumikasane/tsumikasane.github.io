@@ -15,6 +15,8 @@ const done = async (p) => { await p.click("#sheetDone"); await p.waitForTimeout(
 const menuOf = (p, k) => p.evaluate((k) => document.querySelector(`.m-cell[data-k="${k}"]`).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), k);
 const item = (p, words) => p.locator("#mMenu button", { hasText: words }).first().click().then(() => p.waitForTimeout(400));
 const expenses = async (p) => p.evaluate(async ({ P }) => { const v = localStorage.getItem(P + "expenses"); if (v) return JSON.parse(v); return null; }, { P });
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date("2026-11-11T20:30:00+09:00"), { deviceScaleFactor: 1, acceptDownloads: true });
@@ -41,7 +43,7 @@ const expenses = async (p) => p.evaluate(async ({ P }) => { const v = localStora
   // ⑦ 絵文字
   await p.locator('#mEmo .emo-btn[aria-label="絵文字 📚"]').click(); await p.waitForTimeout(400);
   ok((await goal(p, "g1")).emo === "📚", "⑦ picked");
-  // ③ お金: a budget, one spent (家計簿にも), deleted and back
+  // ③ お金: a budget, one spent (家計簿にも), deleted (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.fill("#mMoney input[aria-label='予算（円）']", "10000"); await p.dispatchEvent("#mMoney input[aria-label='予算（円）']", "change"); await p.waitForTimeout(400);
   ok((await goal(p, "g1")).budget === 10000, "③ the budget");
   await p.fill("#mMoney input[aria-label='使った金額（円）']", "2980"); await p.fill("#mMoney input[aria-label='何に使ったか']", "問題集");
@@ -54,8 +56,7 @@ const expenses = async (p) => p.evaluate(async ({ P }) => { const v = localStora
   ok(t.includes("使ったお金2,980円（1件）") && t.includes("予算10,000円まで、あと7,020円"), "③ against its budget", t);
   await p.locator("#mMoney .money-list button", { hasText: "削除" }).click(); await p.waitForTimeout(500);
   ok(!(await goal(p, "g1")).spend && !(await expenses(p)).some((e) => e.amount === 2980), "③ deleted, from 家計簿 too");
-  await p.locator("#sheetStatus button").click(); await p.waitForTimeout(500);
-  ok((await goal(p, "g1")).spend?.length === 1 && (await expenses(p)).some((e) => e.amount === 2980), "③ 元に戻す");
+  ok(await noUndo(p), "③ said, with no 元に戻す");
   // ④ 要素のロードマップ: 単語 (毎日30語 11/12) and 模試 (模試2回目 11/9, past)
   ok((await p.$$eval("#mRoad .gl-row", (x) => x.map((r) => r.querySelector(".gl-name").textContent))).join() === "模試,単語" && (await p.evaluate(() => !!document.querySelector("#mRoad .gl-bar.late"))) && (await txt(p, "#mRoad")).includes("期限のない要素："), "④ the elements with 期限, the one past in red", await txt(p, "#mRoad"));
   // ⑥ 宣言カード

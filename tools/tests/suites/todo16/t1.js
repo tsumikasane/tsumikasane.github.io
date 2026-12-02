@@ -16,7 +16,6 @@ const menu = async (p, words) => { await p.click("#todoMore"); await p.waitForTi
 const hold = async (p, id) => { await p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`).closest("li").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), id); await p.waitForTimeout(300); };
 const items = (p) => p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent));
 const press = async (p, words) => { await p.locator("#todoMenuGroup button", { hasText: words }).first().click(); await p.waitForTimeout(500); };
-const undo = async (p) => { await p.locator("#sheetStatus button:visible, #status button:visible").first().click(); await p.waitForTimeout(500); };
 const heads = (p) => p.evaluate(() => [...document.querySelectorAll("#todoList .dayhead [role=heading]")].map((x) => x.textContent));
 const rowSub = (p, id) => p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`)?.closest("li")?.querySelector(".sub.due")?.innerText ?? null, id).then(flat);
 const firstRows = (p, n) => p.evaluate((n) => [...document.querySelectorAll("#todoList [data-check]")].slice(0, n).map((x) => x.dataset.check), n);
@@ -33,6 +32,17 @@ async function open(b, when, o = {}) {
 }
 const sheetTitle = (p) => p.evaluate(() => document.getElementById("sheetTitle").textContent);
 const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone", "sheetCancel"].map((id) => document.getElementById(id)).find((x) => x && !x.hidden); b?.click(); }); await p.waitForTimeout(700); await p.evaluate(() => { if (document.getElementById("discardAsk").open) document.getElementById("discardYes").click(); }); await p.waitForTimeout(300); };
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 (async () => {
   const b = await chromium.launch();
   const p = await open(b, "2026-11-11T08:30:00+09:00");
@@ -47,8 +57,7 @@ const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone
   await p.click("#recSave"); await p.waitForTimeout(700);
   f = await todo(p, "f");
   ok(f.dueLog.length === 2 && f.dueLog[1].from === "2026-11-12" && f.dueLog[1].to === "2026-11-20", "① its sheet's change kept too", f.dueLog);
-  await undo(p);
-  ok((await todo(p, "f")).dueLog.length === 1, "① 元に戻す takes it back with it");
+  ok(await noUndo(p), "① said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   // ---- ② まとめてサブタスク: メモの行をサブタスクにする (まとめて書く under the steps: taken off, the user's call 2026-11-23)
   await p.click('#todoList [data-edit="a"]'); await p.waitForTimeout(800);
@@ -77,10 +86,13 @@ const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone
   await p.click("#sheetDone"); await p.waitForTimeout(700);
   const acts = await p.evaluate(() => [...document.querySelector('#todoList [data-check="c"]').closest("li").querySelectorAll(".swipe-acts > button")].map((x) => x.className));
   ok(JSON.stringify(acts) === '["swipe-act td16-act-some","swipe-act td16-act-d1","swipe-act td16-act-del"]', "④ the row's buttons", acts);
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the rest put back, for what follows)
+  const kept4 = await keep(p);
   await p.evaluate(() => document.querySelector('#todoList [data-check="c"]').closest("li").querySelector(".td16-act-del").click()); await p.waitForTimeout(400);
   ok(!(await todo(p, "c")), "④ 削除 from the swipe");
-  await undo(p);
-  ok(!!(await todo(p, "c")), "④ 元に戻す");
+  ok(await noUndo(p), "④ said, with no 元に戻す");
+  await putBack(p, kept4);
+  ok(!!(await todo(p, "c")) && !!(await p.$('#todoList [data-check="c"]')), "④ (put back as it was kept: the page takes it up)");
   await W(p, "setting", "td16", { swipe: ["d0", "d1", ""], updatedAt: Date.now() }); await p.waitForTimeout(300); // (the first ones again: 来週 taken out, the user's call of 2026-11-18)
 
   // ---- ⑤ 集中した時間（14日） (taken out with ToDo's 集中, 2026-11-21: the timer's log kept, not drawn here)
@@ -119,8 +131,9 @@ const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone
   const tl = (await W(p, "lists")).find((l) => l.name === "旅行の持ち物");
   const tt = (await ls(p, "todos")).filter((t) => tl && t.listId === tl.id);
   ok(tl && tl.check === true && tt.length === 12 && tt.every((t) => !t.due && !t.done), "⑨ a checklist with its twelve", [tl, tt.length]);
-  await undo(p);
-  ok(!(await W(p, "lists")).some((l) => l.name === "旅行の持ち物") && !(await ls(p, "todos")).some((t) => t.listId === tl.id), "⑨ 元に戻す");
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; ぜんぶ pressed instead, the tab it went back to)
+  ok(await noUndo(p), "⑨ said, with no 元に戻す");
+  await p.locator("#todoTabs button", { hasText: "ぜんぶ" }).click(); await p.waitForTimeout(400);
 
   // ---- ⑩ 頼まれごと
   await hold(p, "c"); await press(p, "頼まれごとにする");

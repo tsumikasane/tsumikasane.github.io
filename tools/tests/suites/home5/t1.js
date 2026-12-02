@@ -12,13 +12,14 @@ const tileTxt = (p, k) => p.evaluate((k) => document.querySelector(`.tile[data-t
 const H = (p, f, ...a) => p.evaluate(({ f, a }) => window.__h5[f](...a), { f, a });
 const lsOf = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const shown = (p) => p.$$eval("#homeTiles > .tile", (l) => l.map((t) => t.dataset.tile));
-const undo = async (p) => { await p.locator("#status button:visible, #sheetStatus button:visible").first().click(); await p.waitForTimeout(500); };
 async function open(b, when) {
   const p = await phone(b, new Date(when), { deviceScaleFactor: 1 });
   p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) p.errs.push("console: " + m.text().slice(0, 200)); });
   await seed(p, D.all(), "home"); await p.waitForTimeout(1000);
   return p;
 }
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   let p = await open(b, "2026-11-14T07:30:00+09:00");
@@ -93,13 +94,11 @@ async function open(b, when) {
   const vis = await p.$eval(`#homeTiles .tile[data-tile="${far}"]`, (t, lit) => { const r = t.getBoundingClientRect(); return [lit, r.top >= 0 && r.bottom <= innerHeight]; }, lit);
   ok(!(await p.evaluate(() => document.getElementById("h5Jump").open)) && vis[0] && vis[1], "③ gone to, lit up", vis);
 
-  // ② a set, and 元に戻す
+  // ② a set (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.click("#homeSettings"); await p.waitForTimeout(700);
   await p.click('#h5Set [data-set="simple"]'); await p.waitForTimeout(500);
   ok((await H(p, "prefs")).hidden?.includes("goal"), "② シンプル: the others hidden");
-  await p.locator("#sheetStatus button:visible").first().click(); await p.waitForTimeout(400);
-  ok(!(await H(p, "prefs")).hidden?.length, "② 元に戻す");
-  await p.click('#h5Set [data-set="simple"]'); await p.waitForTimeout(500);
+  ok(await noUndo(p), "② said, with no 元に戻す");
   await p.click("#h5AnnivOn"); await p.waitForTimeout(200);
   ok((await H(p, "prefs")).noAnniv === true, "⑨ off in the gear's sheet");
   await p.click("#sheetCancel").catch(() => {}); await p.keyboard.press("Escape"); await p.waitForTimeout(600);

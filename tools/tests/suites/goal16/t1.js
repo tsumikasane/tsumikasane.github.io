@@ -16,9 +16,19 @@ const open = async (p, name) => { await block(p, name).click(); await p.waitForT
 const done = async (p) => { await p.click("#sheetDone"); await p.waitForTimeout(500); };
 const shown = (p, id) => p.evaluate((id) => { const x = document.getElementById(id); return !!x && !x.hidden && getComputedStyle(x).display !== "none"; }, id);
 const sheetOpen = (p) => p.evaluate(() => document.getElementById("daySheet").open);
-const undo = async (p) => { await p.locator((await sheetOpen(p)) ? "#sheetStatus button" : "#status button").first().click(); await p.waitForTimeout(600); };
 const menuOf = (p, k) => p.evaluate((k) => document.querySelector(`.m-cell[data-k="${k}"]`).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), k);
 const tags = async (p) => W(p, "alarms", await p.evaluate(() => Date.now()));
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date("2026-11-15T20:30:00+09:00"), { deviceScaleFactor: 1 });
@@ -66,12 +76,15 @@ const tags = async (p) => W(p, "alarms", await p.evaluate(() => Date.now()));
   // ⑦ アイデア: one around the goal, one inside リスニング
   await p.fill("#mIdeaText", "過去問を時間をはかって解く"); await p.press("#mIdeaText", "Enter"); await p.waitForTimeout(400);
   ok((await goal(p, "g1")).ideas?.[0]?.t === "過去問を時間をはかって解く" && (await p.inputValue("#mIdeaText")) === "" && (await p.evaluate(() => document.activeElement?.id)) === "mIdeaText", "⑦ kept, the field ready for the next");
+  const kept7 = await keep(p);
   await p.selectOption("#mIdeas .g16-idea-to", ""); await p.waitForTimeout(600);
   let g1 = await goal(p, "g1");
   ok(g1.mandala[6]?.t === "過去問を時間をはかって解く" && !g1.ideas && (await status(p)).includes("をマスにしました"), "⑦ a cell around the goal", [g1.mandala[6], g1.ideas]);
-  await undo(p);
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the idea put back, for what follows)
+  ok(await noUndo(p), "⑦ said, with no 元に戻す");
+  await putBack(p, kept7);
   g1 = await goal(p, "g1");
-  ok(!g1.mandala[6] && g1.ideas?.length === 1, "⑦ 元に戻す", [g1.mandala[6], g1.ideas]);
+  ok(!g1.mandala[6] && g1.ideas?.length === 1 && (await p.locator("#mIdeas .g16-idea-to").count()) === 1, "⑦ (put back as it was kept: the idea in the sheet again)", [g1.mandala[6], g1.ideas]);
   await p.selectOption("#mIdeas .g16-idea-to", "3"); await p.waitForTimeout(600);
   g1 = await goal(p, "g1");
   ok(g1.mandala[3].c[2]?.t === "過去問を時間をはかって解く" && !g1.ideas, "⑦ inside リスニング", g1.mandala[3].c);
@@ -83,8 +96,7 @@ const tags = async (p) => W(p, "alarms", await p.evaluate(() => Date.now()));
   let es = await ls(p, "events"), e = es.find((x) => x.title === "単語帳2周");
   g1 = await goal(p, "g1");
   ok(e?.date === "2026-11-16" && e.time === "19:00" && e.endTime === "20:00" && e.repeat === "weekly" && JSON.stringify(e.repeatDays) === "[1,3,5]" && g1.mandala[0].c[1].ev?.includes(e.id) && (await status(p)).includes("「単語帳2周」を毎週月水金曜日 19:00 の予定に入れました"), "⑤ a plan each week on its days", [e, await status(p)]);
-  await undo(p);
-  ok(!(await ls(p, "events")).some((x) => x.title === "単語帳2周"), "⑤ 元に戻す");
+  ok(await noUndo(p), "⑤ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   // ⑨ 数えるマスの30日
   await menuOf(p, 1); await p.waitForTimeout(300);
   await p.locator("#mMenu button", { hasText: "メモを見る・書く" }).click(); await p.waitForTimeout(400);
@@ -106,13 +118,12 @@ const tags = async (p) => W(p, "alarms", await p.evaluate(() => Date.now()));
   await p.reload(); await p.waitForTimeout(1500);
   g3 = await goal(p, "g3");
   ok(!g3.pausedAt && !g3.resumeOn && (await status(p)).includes("「部屋を片づける」の保留が終わって、再開しました"), "③ back by itself that day", [g3.pausedAt, await status(p)]);
-  // 元に戻す: on hold still, with no day to come back (not back again at the next opening)
-  await undo(p);
-  g3 = await goal(p, "g3");
-  ok(g3.pausedAt > 0 && !g3.resumeOn && !g3.pauseFor, "③ 元に戻す: on hold, no day to come back", g3);
+  // (its 元に戻す, on hold still with no day to come back: taken out at the user's call, 2026-12-02): under way, not said
+  // again at the next opening
+  ok(await noUndo(p), "③ said, with no 元に戻す");
   await p.reload(); await p.waitForTimeout(1500);
   g3 = await goal(p, "g3");
-  ok(g3.pausedAt > 0 && !(await status(p)).includes("再開しました") && !(await tags(p)).some((a) => a.tag === "goal-resume:g3"), "③ and so it stays", [g3.pausedAt, await status(p)]);
+  ok(!g3.pausedAt && !(await status(p)).includes("再開しました") && !(await tags(p)).some((a) => a.tag === "goal-resume:g3"), "③ and so it stays (under way, not said again)", [g3.pausedAt, await status(p)]);
 
   ok(!p.errs.length, "no errors", p.errs);
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

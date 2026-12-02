@@ -16,6 +16,17 @@ const open = async (p, name) => { await p.locator(".goal-open", { hasText: name 
 const done = async (p) => { await p.click("#sheetDone"); await p.waitForTimeout(500); };
 const menuOf = (p, k) => p.evaluate((k) => document.querySelector(`.m-cell[data-k="${k}"]`).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), k);
 const PIC = fs.readFileSync(__dirname + "/pic.png");
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date("2026-11-11T20:30:00+09:00"), { deviceScaleFactor: 1 });
@@ -48,12 +59,15 @@ const PIC = fs.readFileSync(__dirname + "/pic.png");
   await p.locator("#mMenu button", { hasText: "時間・写真・重み" }).click(); await p.waitForTimeout(300);
   ok((await p.evaluate(() => [...document.querySelectorAll("#mMenu button[role=menuitem]")].map((x) => x.textContent.replace(/\s/g, "")))).includes("取り組んだ時間を足す（いま1時間35分）"), "② its time in the menu");
   await p.locator("#mMenu button", { hasText: "取り組んだ時間を足す" }).click(); await p.waitForTimeout(300);
+  const kept2 = await keep(p);
   await p.locator("#mMenu .chip-btn", { hasText: /^30\s?分$/ }).click(); await p.waitForTimeout(500);
   let c = (await goal(p, "g1")).mandala[0].c[1];
   ok(c.mins === 125 && c.tlog["2026-11-11"] === 75, "② 30分 put in: 2時間5分 on it, 75 today", [c.mins, c.tlog]);
   ok((await status(p)).replace(/\s/g, "").includes("「単語帳2周」に30分を記録しました") && (await txt(p, '.m-cell[data-k="1"] .m-top')).replace(/\s/g, "").includes("2時間5分"), "② said, and over its words", await status(p));
-  await p.locator("#sheetStatus button").click(); await p.waitForTimeout(400);
-  ok((await goal(p, "g1")).mandala[0].c[1].mins === 95, "② 元に戻す");
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back as it was kept, for what follows)
+  ok(await noUndo(p), "② said, with no 元に戻す");
+  await putBack(p, kept2);
+  ok((await goal(p, "g1")).mandala[0].c[1].mins === 95, "② (put back as it was kept: 1時間35分)");
   // the focus timer from the cell: its end puts its minutes on the cell
   await menuOf(p, 1); await p.waitForTimeout(300);
   await p.locator("#mMenu button", { hasText: "時間・写真・重み" }).click(); await p.waitForTimeout(300);
@@ -82,10 +96,13 @@ const PIC = fs.readFileSync(__dirname + "/pic.png");
   // ⑧ the weight from the menu: 模試 大 → 中
   await menuOf(p, 2); await p.waitForTimeout(300);
   await p.locator("#mMenu button", { hasText: "時間・写真・重み" }).click(); await p.waitForTimeout(300);
+  const kept8 = await keep(p);
   await p.locator("#mMenu .m-menu-wt button", { hasText: "中" }).click(); await p.waitForTimeout(500);
   ok((await goal(p, "g1")).mandala[2].wt === undefined && (await status(p)).includes("「模試」の重みを「中」にしました"), "⑧ 中: its weight gone", await status(p));
-  await p.locator("#sheetStatus button").click(); await p.waitForTimeout(400);
-  ok((await goal(p, "g1")).mandala[2].wt === 2, "⑧ 元に戻す: 大 again");
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back as it was kept, for what follows)
+  ok(await noUndo(p), "⑧ said, with no 元に戻す");
+  await putBack(p, kept8);
+  ok((await goal(p, "g1")).mandala[2].wt === 2, "⑧ (put back as it was kept: 大 again)");
   // ① a number: 760 today; then 800 reached
   await p.evaluate(() => document.getElementById("mMetric").scrollIntoView({ block: "center" }));
   await p.fill('#mMetric input[aria-label="模試の点数の値"]', "760"); await p.click("#mMetric .m-metric-add button[type=submit]"); await p.waitForTimeout(500);

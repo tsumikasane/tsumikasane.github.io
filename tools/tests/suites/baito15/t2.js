@@ -11,6 +11,8 @@ const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === 
 const job = async (p, id) => (await setting(p, "jobs")).items.find((j) => j.id === id);
 const tags = (p) => p.evaluate(() => window.__bt15.alarms(Date.now()).filter((a) => /^bt15-/.test(a.tag)).map((a) => a.tag));
 const copied = (p) => p.evaluate(() => window.__copied);
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, at("12:00", today));
@@ -19,12 +21,11 @@ const copied = (p) => p.evaluate(() => window.__copied);
   await p.evaluate((P) => localStorage.setItem(P + "moneyPart", "job"), P); await p.reload(); await p.waitForTimeout(900);
   // ③ 連絡のひな形（自分で作る）: taken out at the user's call (2026-11-19, tools/REMOVED.md); settings bt15 tpls stays
   ok(!(await p.$("#bt15Tpl")), "③ gone");
-  // ⑩ the 3 days put in as 仮 at once, and taken back
+  // ⑩ the 3 days put in as 仮 at once (taken back with the message's 元に戻す till it was taken out at the user's call, 2026-12-02)
   await p.click("#bt15ReachAdd"); await p.waitForTimeout(500);
   const tent = (await ls(p, "shifts")).filter((x) => x.tentative).map((x) => [x.date, x.start, x.end, x.jobId]).sort();
   ok(JSON.stringify(tent) === JSON.stringify([["2026-11-23", "17:00", "22:00", "j1"], ["2026-11-28", "17:00", "22:00", "j1"], ["2026-11-30", "17:00", "22:00", "j1"]]) && (await p.isHidden("#bt15Reach")), "⑩ " + JSON.stringify(tent));
-  await p.click(".toast.show .toast-undo"); await p.waitForTimeout(500);
-  ok(!(await ls(p, "shifts")).some((x) => x.tentative) && !(await p.isHidden("#bt15Reach")), "⑩ taken back");
+  ok(await noUndo(p), "⑩ said, with no 元に戻す");
   // ① a shift to 23:45: said as it goes in, from シフトを追加 (the form under the month taken out at the user's call, 2026-11-30, tools/REMOVED.md)
   await p.clock.setFixedTime(at("12:01", today));
   await addShift(p, "2026-11-27", { job: "j1", start: "18:00", end: "23:45", rest: 0 });

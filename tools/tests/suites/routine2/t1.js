@@ -15,12 +15,22 @@ const row = (p, id) => p.locator(`#rtList li[data-rt="${id}"]`);
 const rowText = async (p, id) => flat(await row(p, id).innerText());
 const names = (p) => p.evaluate(() => [...document.querySelectorAll("#rtList .rt-name")].map((i) => i.value).join(","));
 const toast = (p) => txt(p, "#status");
-const undo = async (p) => { await p.locator("#status button:visible").first().click(); await p.waitForTimeout(400); };
 async function open(b, hm) {
   const p = await phone(b, new Date(`${D.DAY}T${hm}:00+09:00`), { deviceScaleFactor: 1 });
   p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) p.errs.push("console: " + m.text().slice(0, 200)); });
   await seed(p, D.all(), "routine"); await p.waitForTimeout(800);
   return p;
+}
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
 }
 (async () => {
   const b = await chromium.launch();
@@ -40,15 +50,14 @@ async function open(b, hm) {
   await row(p, "r1").locator(".check").click(); await p.waitForTimeout(300);
   ok((await toast(p)).includes("「ストレッチ」が7日連続になりました"), "⑥ 7日連続 cheered", await toast(p));
   ok((await rowText(p, "r1")).includes("7:30にやった"), "① 7:30にやった on the row", await rowText(p, "r1"));
-  // ① the time put right: 7:05, then 元に戻す
+  // ① the time put right: 7:05 (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await row(p, "r1").locator(".rt2-at").click(); await p.waitForTimeout(200);
   ok(await shown(p, "#rt2AtAsk") && (await p.inputValue("#rt2AtInput")) === "07:30" && (await txt(p, "#rt2AtTitle")).includes("「ストレッチ」をやった時刻"), "① the time asked", await txt(p, "#rt2AtTitle"));
   await p.fill("#rt2AtInput", "09:00"); await p.click("#rt2AtSave"); await p.waitForTimeout(200);
   ok(await shown(p, "#rt2AtAsk") && (await txt(p, "#rt2AtTitle")).includes("まだ来ていない時刻"), "① not one still to come", await txt(p, "#rt2AtTitle"));
   await p.fill("#rt2AtInput", "07:05"); await p.click("#rt2AtSave"); await p.waitForTimeout(300);
   ok(!(await shown(p, "#rt2AtAsk")) && (await day(p)).at.r1 === Date.parse(`${D.DAY}T07:05:00+09:00`) && (await rowText(p, "r1")).includes("7:05にやった"), "① saved as 7:05", (await day(p)).at);
-  await undo(p);
-  ok((await day(p)).at.r1 === Date.parse(`${D.DAY}T07:30:00+09:00`), "① 元に戻す", (await day(p)).at);
+  ok(await noUndo(p), "① said, with no 元に戻す");
 
   // ⑤ one at a time
   await p.locator("#rtFoot button", { hasText: "1つずつ進める" }).click(); await p.waitForTimeout(300);
@@ -100,12 +109,15 @@ async function open(b, hm) {
   await st2.locator(".rt2-grid-btn").click(); await p.waitForTimeout(300);
   const g = await p.evaluate(() => { const li = document.querySelectorAll("#rtStats li")[1], cs = [...li.querySelectorAll(".rt2-grid .rt2-g")]; const n = (k) => cs.filter((c) => c.classList.contains(k)).length; return { all: cs.length, on: n("on"), miss: n("miss"), yet: n("yet"), rest: n("rest"), off: n("off"), now: n("now"), label: li.querySelector(".rt2-grid").getAttribute("aria-label"), mos: [...li.querySelectorAll(".rt2-g-mos span")].map((s) => s.textContent).filter(Boolean).join(","), btn: li.querySelector(".rt2-grid-btn").getAttribute("aria-expanded"), focus: document.activeElement === li.querySelector(".rt2-grid-btn") }; });
   ok(g.all === 84 && g.on === 73 && g.miss === 10 && g.yet === 1 && g.now === 1 && g.label === "この12週間で 83 日のうち 73 日できました" && g.mos === "8月,9月,10月,11月" && g.btn === "true" && g.focus, "⑩ 歯みがき's 12 weeks", g);
-  // ⑦ the rest checked at once, and back
+  // ⑦ the rest checked at once (the message's 元に戻す: taken out at the user's call, 2026-12-02; the day put back as it
+  // was kept, for ⑧)
+  const kept7 = await keep(p);
   await p.locator("#rtFoot button", { hasText: "のこりをぜんぶチェック" }).click(); await p.waitForTimeout(300);
   let dd = await day(p);
   ok(dd && dd.done.length === 6 && dd.counts.r5 === 8 && (await toast(p)).includes("のこりの6項目をチェックしました。きょうのルーティーンをぜんぶできました") && (await txt(p, "#rtCount")) === "6/6", "⑦ all checked", { dd, t: await toast(p) });
-  await undo(p);
-  ok(!(await day(p)) && (await txt(p, "#rtCount")) === "0/6", "⑦ 元に戻す", await day(p));
+  ok(await noUndo(p), "⑦ said, with no 元に戻す");
+  await putBack(p, kept7);
+  ok(!(await day(p)) && (await txt(p, "#rtCount")) === "0/6", "⑦ (put back as it was kept: the page takes it up)", await day(p));
   // ⑧ できた項目を下へ, in the gear
   await p.click("#rtSettings"); await p.waitForTimeout(400);
   ok(await shown(p, "#rt2DownOn") && !(await p.isChecked("#rt2DownOn")), "⑧ the switch in the gear, off");

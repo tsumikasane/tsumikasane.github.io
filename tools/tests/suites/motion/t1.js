@@ -69,11 +69,12 @@ const wide = (p) => p.evaluate(() => document.documentElement.scrollWidth <= inn
     await chk.click(); await p.waitForTimeout(60);
     ok((await mine(p)).some((x) => /(^| )check( |$)/.test(x.cls) && x.props.includes("transform")), "a check pressed pops");
   } else ok(false, "a ルーティーン's check to press");
-  // bars: 家計簿's grow from nothing
+  // bars: 家計簿's grow from nothing (a bar from no width; the columns drawn in their 費目's colours since, from their foot:
+  // scaleY(0))
   await p.close();
   p = await open(b, "money", {});
   await p.evaluate(() => window.scrollTo(0, 0));
-  const bars = await p.evaluate(() => [...document.querySelectorAll("#sec-money [style*='%']")].filter((x) => x.getClientRects().length).map((x) => x.getAnimations().map((a) => a.effect.getKeyframes()[0]).filter(Boolean).map((k) => k.width || k.height || "")).flat());
+  const bars = await p.evaluate(() => [...document.querySelectorAll("#sec-money [style*='%']")].filter((x) => x.getClientRects().length).map((x) => x.getAnimations().map((a) => a.effect.getKeyframes()[0]).filter(Boolean).map((k) => k.width || k.height || (/^scale[XY]?\(0\)$/.test(k.transform || "") ? "0%" : ""))).flat());
   ok(bars.length === 0 || bars.every((w) => w === "0%"), "家計簿's bars grew from nothing (or have grown)", bars);
   // printing: whatever is held is shown as it is
   await p.evaluate(() => dispatchEvent(new Event("beforeprint"))); await p.waitForTimeout(50);

@@ -11,6 +11,8 @@ const status = (p) => p.evaluate(() => [document.getElementById("status")?.textC
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
 const W = (p, f, ...a) => p.evaluate(({ f, a }) => window.__bd2[f](...a), { f, a });
 const goDay = (p, d) => p.evaluate((d) => { const f = document.querySelector("#sec-diet .datenav input[type=date]"); f.value = d; f.dispatchEvent(new Event("change", { bubbles: true })); }, d);
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 const WHEN = new Date("2026-11-11T07:40:00+09:00");
 const base = () => ({ weights: D.weights(), bodyDays: D.bodyDays(), settings: D.settings() });
 (async () => {
@@ -87,8 +89,7 @@ const base = () => ({ weights: D.weights(), bodyDays: D.bodyDays(), settings: D.
   ok((await txt(q, "#bd2ImportNote")).startsWith("3 日分（8/1〜10/20）を読みました。うち 1 日はもう記録があり、そのままにします。") && (await txt(q, "#bd2ImportGo")) === "2 日分を取り込む", "⑩ what it read", await txt(q, "#bd2ImportNote"));
   await q.click("#bd2ImportGo"); await q.waitForTimeout(700);
   ok((await wt(q, "2026-08-01"))?.kg === 70.4 && (await wt(q, "2026-08-01")).fat === 25.1 && (await wt(q, "2026-08-02"))?.kg === 70.2 && (await wt(q, "2026-10-20")).kg !== 60, "⑩ put in, the one recorded left as it was");
-  await q.locator("#sheetStatus button, #status button").first().click(); await q.waitForTimeout(500);
-  ok(!(await wt(q, "2026-08-01")), "⑩ 元に戻す");
+  ok(await noUndo(q), "⑩ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   ok(p.errs.length === 0 && q.errs.length === 0, "no errors on the page", [...p.errs, ...q.errs]);
   await b.close();
   console.log(fails ? `${fails} FAILED` : "ALL OK");

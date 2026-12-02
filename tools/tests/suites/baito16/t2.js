@@ -11,16 +11,29 @@ const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === 
 const job = async (p, id) => (await setting(p, "jobs")).items.find((j) => j.id === id);
 const tags = (p) => p.evaluate(() => window.__bt16.alarms(Date.now()).map((a) => a.tag));
 const shown = (p, id) => p.evaluate((id) => getComputedStyle(document.getElementById(id)).display !== "none" && !document.getElementById(id).hidden, id);
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, at("12:00", today));
   await seed(p, DATA, "money");
   await p.evaluate((P) => localStorage.setItem(P + "moneyPart", "job"), P); await p.reload(); await p.waitForTimeout(900);
-  // ② 11/23 確定, and back; then both at once
+  // ② 11/23 確定 (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back as it was kept); then both at once
+  const kept2 = await keep(p);
   await p.click('#bt16Tent li[data-shift="tz1"] .btn'); await p.waitForTimeout(400);
   ok(!(await ls(p, "shifts")).find((x) => x.id === "tz1").tentative && (await txt(p, "#bt16Tent")).startsWith("まだ仮のシフト（1）") && !(await tags(p)).includes("bt16-tent:tz1:2026-11-23:17:00"), "② 確定: " + (await txt(p, "#bt16Tent")));
-  await p.click(".toast.show .toast-undo"); await p.waitForTimeout(400);
-  ok((await ls(p, "shifts")).find((x) => x.id === "tz1").tentative === true, "② back to 仮");
+  ok(await noUndo(p), "② said, with no 元に戻す");
+  await putBack(p, kept2);
+  ok((await ls(p, "shifts")).find((x) => x.id === "tz1").tentative === true && (await txt(p, "#bt16Tent")).startsWith("まだ仮のシフト（2）"), "② (put back as it was kept: 仮 again)", await txt(p, "#bt16Tent"));
   await p.click("#bt16FixAll"); await p.waitForTimeout(400);
   ok(!(await ls(p, "shifts")).some((x) => x.tentative) && (await p.isHidden("#bt16Tent")), "② all 確定");
   // ④ 出した: the 締め切り's お知らせ quiet; 取り消す

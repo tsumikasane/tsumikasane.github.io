@@ -15,7 +15,6 @@ const item = async (p, id) => (await ls(p, "routines")).find((x) => x.id === id)
 const row = (p, id) => p.locator(`#rtList li[data-rt="${id}"]`);
 const rowText = async (p, id) => flat(await row(p, id).innerText());
 const toast = (p) => p.evaluate(() => [document.querySelector("#status"), document.querySelector("#sheetStatus")].filter((x) => x?.classList.contains("show")).map((x) => x.innerText).join("")).then(flat);
-const undo = async (p) => { await p.locator("#status button:visible, #sheetStatus button:visible").first().click(); await p.waitForTimeout(400); };
 const isOpen = (p, id) => p.evaluate((id) => !!document.getElementById(id)?.open, id);
 const goDay = async (p, d) => { await p.fill("#sec-routine .datenav input[type=date]", d); await p.waitForTimeout(500); };
 const hold = async (p, id) => {
@@ -30,6 +29,17 @@ async function open(b, data, hm = "09:00") {
   p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) p.errs.push("console: " + m.text().slice(0, 200)); });
   await seed(p, data, "routine"); await p.waitForTimeout(1000);
   return p;
+}
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
 }
 (async () => {
   const b = await chromium.launch();
@@ -51,8 +61,7 @@ async function open(b, data, hm = "09:00") {
   ok(await isOpen(p, "rt7YenAsk") && (await p.inputValue("#rt7YenIn")) === "300", "⑧ its ask, with 300");
   await p.fill("#rt7YenIn", "500"); await p.press("#rt7YenIn", "Enter"); await p.waitForTimeout(300);
   ok((await item(p, "q1")).yen === 500 && (await txt(p, "#rt6QuitList .rt-sub")).endsWith("浮いたお金16,500円") && (await toast(p)).includes("「夜ふかし」は1日500円で数えます"), "⑧ 500 円: 16,500 円", await txt(p, "#rt6QuitList .rt-sub"));
-  await undo(p);
-  ok((await item(p, "q1")).yen === 300, "⑧ 元に戻す");
+  ok(await noUndo(p), "⑧ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   // ② 数を入れる: 歩く 5,200 / 8,000 歩 (its ring says 5k)
   ok((await rowText(p, "r4")).startsWith("5k5,200/8,000歩") && (await p.evaluate(() => document.querySelector('#rtList li[data-rt="r4"] .rt-ring-n').textContent)) === "5k", "② a big count, its ring short", await rowText(p, "r4"));
@@ -60,12 +69,15 @@ async function open(b, data, hm = "09:00") {
   ok(await isOpen(p, "rt7CountAsk") && (await p.inputValue("#rt7CountIn")) === "5200" && (await txt(p, "#rt7CountTitle")) === "「歩く」のきょうの数（8,000歩でチェック）", "② its ask", await txt(p, "#rt7CountTitle"));
   await p.click("#rt7CountAsk .chip-btn:has-text('+100')"); await p.waitForTimeout(100);
   ok((await p.inputValue("#rt7CountIn")) === "5300", "② +100 on the field");
+  const kept2 = await keep(p);
   await p.fill("#rt7CountIn", "8000"); await p.click("#rt7CountAsk .ask-go"); await p.waitForTimeout(400);
   let dd = await day(p);
   ok(dd.counts.r4 === 8000 && dd.done.includes("r4") && (await toast(p)).startsWith("「歩く」を8,000歩にしました"), "② 8,000: checked", { c: dd.counts, t: await toast(p) });
-  await undo(p);
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the day put back as it was kept, for ⑨ ⑥ below)
+  ok(await noUndo(p), "② said, with no 元に戻す");
+  await putBack(p, kept2);
   dd = await day(p);
-  ok(dd.counts.r4 === 5200 && !dd.done.includes("r4"), "② 元に戻す", dd);
+  ok(dd.counts.r4 === 5200 && !dd.done.includes("r4") && (await rowText(p, "r4")).startsWith("5k5,200/8,000歩"), "② (put back as it was kept: the page takes it up)", dd);
   await hold(p, "r4");
   ok((await menu(p)).includes("数を入れる"), "② in its 長押し menu too", await menu(p));
   await p.click("#rt6MenuNo"); await p.waitForTimeout(300);
@@ -106,8 +118,7 @@ async function open(b, data, hm = "09:00") {
   await row(p, "r2").locator(".rt7-why-add").click(); await p.waitForTimeout(300);
   await p.click("#rt7WhyGroup .ask-btn:has-text('忘れた')"); await p.waitForTimeout(300);
   ok((await rowText(p, "r2")).includes("理由：忘れた"), "① 理由 from a day gone by's row");
-  await undo(p);
-  ok(!(await item(p, "r2")).why, "① 元に戻す");
+  ok(await noUndo(p), "① said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await row(p, "r1").locator(".rt7-why").click(); await p.waitForTimeout(300);
   ok(await p.evaluate(() => document.querySelector("#rt7WhyGroup .rt7-cur")?.textContent === "忙しかった") && await shown(p, "#rt7WhyGroup .ask-btn.danger"), "① its own marked; 理由を消す");
   await p.click("#rt7WhyGroup .ask-btn.danger"); await p.waitForTimeout(300);
@@ -124,7 +135,7 @@ async function open(b, data, hm = "09:00") {
   ok(!(await p.$("#rt7JnBtn")) && !/日記に書き足す/.test(await p.evaluate(() => document.getElementById("sec-routine")?.innerText || "")), "④ 日記に書き足す: gone");
   await row(p, "r2").locator(".check").click(); await p.waitForTimeout(300);
   ok((await day(p)).done.includes("r2") && !(await ls(p, "journal")).some((x) => x.id === D.DAY && /【ルーティーン】/.test(x.text || "")), "④ checked: nothing put in the 日記", await ls(p, "journal"));
-  await undo(p);
+  ok(await noUndo(p), "④ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   // ③ 勉強の科目で連携: 英語 not checked by today's 数学; all subjects, it is
   ok((await rowText(p, "r3")).includes("「英語」を30分以上記録したら自動でチェック") && !(await day(p)).done.includes("r3"), "③ 英語's 勉強 alone", await rowText(p, "r3"));
@@ -132,8 +143,7 @@ async function open(b, data, hm = "09:00") {
   ok((await p.inputValue("#rtiSub")) === "s1" && (await p.evaluate(() => [...document.querySelectorAll("#rtiSub option")].map((o) => o.textContent).join(","))) === "すべての科目,英語,数学", "③ 科目 in ⋯");
   await p.selectOption("#rtiSub", ""); await p.click("#recSave"); await p.waitForTimeout(800);
   ok(!(await item(p, "r3")).linkSub && (await rowText(p, "r3")).includes("勉強を30分以上記録したのでチェック"), "③ any subject: 数学 60 分 checks it", await rowText(p, "r3"));
-  await undo(p);
-  ok((await item(p, "r3")).linkSub === "s1", "③ 元に戻す");
+  ok(await noUndo(p), "③ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   ok(!p.errs.length, "no error on the way", p.errs);
   await p.close();

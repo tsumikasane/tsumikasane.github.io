@@ -9,9 +9,19 @@ const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undef
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const kept = async (p) => (await ls(p, "settings")).find((x) => x.id === "td8Ideas") || null;
 const toast = (p) => p.evaluate(() => [document.getElementById("status")?.textContent || "", document.getElementById("sheetStatus")?.textContent || ""].join("｜"));
-const undo = async (p) => { await p.locator("#sheetStatus button:visible, #status button:visible").first().click(); await p.waitForTimeout(400); };
 const sets = (p, scope) => p.evaluate((scope) => [...document.querySelectorAll(`${scope} .td8-ed-name`)].map((x) => x.textContent), scope);
 const picks = (p) => p.evaluate(() => [...document.querySelectorAll("#todoForm .td8-idea-set summary")].map((x) => x.textContent));
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 const T = Date.parse("2026-11-20T09:00:00+09:00");
 (async () => {
   const b = await chromium.launch();
@@ -46,17 +56,20 @@ const T = Date.parse("2026-11-20T09:00:00+09:00");
   ok(k && k.sets.length === 9 && JSON.stringify(k.sets[8].words) === '["バイト","シフト"]' && JSON.stringify(k.sets[8].steps) === '["制服を洗う","名札を入れる","交通費を用意する"]' && k.sets[8].title === "バイトの準備",
     "⑤ added, kept with the account (its words, its steps without their marks)", k?.sets?.[8]);
   ok((await toast(p)).includes("候補「バイトの準備」を追加しました") && await p.isVisible("#todoForm .td8-ed-reset"), "⑤ said; はじめの候補に戻す now there");
-  // ↑ moves it; 編集 writes it over; 削除 with 元に戻す
+  // ↑ moves it; 編集 writes it over; 削除 (the message's 元に戻す: taken out at the user's call, 2026-12-02; the rest put back,
+  // for what follows)
   await p.locator('#todoForm .td8-ed-set[data-set] .td8-ed-up').last().click(); await p.waitForTimeout(300);
   ok((await sets(p, "#todoForm"))[7] === "バイトの準備", "⑤ ↑: one up", await sets(p, "#todoForm"));
   await p.locator("#todoForm .td8-ed-set", { hasText: "レポート・課題" }).locator(".td8-ed-open").click(); await p.waitForTimeout(200);
   await p.fill("#todoForm .td8-ed-steps", "テーマを決める\n書く\n出す");
   await p.click("#todoForm .td8-ed-save"); await p.waitForTimeout(300);
   ok((await kept(p)).sets.find((x) => x.title === "レポート・課題")?.steps.join("・") === "テーマを決める・書く・出す", "⑤ 編集: written over");
+  const kept5 = await keep(p);
   await p.locator("#todoForm .td8-ed-set", { hasText: "就活・応募" }).locator(".td8-ed-del").click(); await p.waitForTimeout(300);
   ok(!(await sets(p, "#todoForm")).includes("就活・応募") && (await toast(p)).includes("候補「就活・応募」を削除しました"), "⑤ 削除");
-  await undo(p);
-  ok((await kept(p)).sets.some((x) => x.title === "就活・応募") && (await sets(p, "#todoForm")).includes("就活・応募"), "⑤ 元に戻す: back");
+  ok(await noUndo(p), "⑤ said, with no 元に戻す");
+  await putBack(p, kept5);
+  ok((await kept(p)).sets.some((x) => x.title === "就活・応募"), "⑤ (put back as it was kept)");
   // できた: back to picking; the set picked from goes in as steps
   await p.click("#todoForm .td8-ed-done"); await p.waitForTimeout(300);
   await p.fill("#todoText", "シフトの前に"); await p.dispatchEvent("#todoText", "input");
@@ -74,15 +87,15 @@ const T = Date.parse("2026-11-20T09:00:00+09:00");
   await p.click("#sheetCancel"); await p.waitForTimeout(600);
   if (await p.evaluate(() => document.getElementById("daySheet").open)) { await p.keyboard.press("Escape"); await p.waitForTimeout(600); }
 
-  // ToDo's 編集: サブタスクの候補, the same sets, drawn again as it opens; はじめの候補に戻す with 元に戻す
+  // ToDo's 編集: サブタスクの候補, the same sets, drawn again as it opens; はじめの候補に戻す (the message's 元に戻す: taken out at
+  // the user's call, 2026-12-02)
   await p.click("#todoSettings"); await p.waitForTimeout(800);
   const fields = await p.evaluate(() => [...document.querySelectorAll("#td11FieldList li")].map((x) => x.innerText.trim()));
   ok(fields.includes("予定") && !fields.some((x) => /重要|お知らせ|授業/.test(x)), "ToDoの画面に出す欄: 予定, no 重要 nor お知らせ", fields);
   ok((await p.textContent("#td8IdeasHead")) === "サブタスクの候補" && (await sets(p, "#td8IdeasSet"))[0] === "ジムの準備" && (await sets(p, "#td8IdeasSet")).length === 10, "編集: サブタスクの候補, as kept", await sets(p, "#td8IdeasSet"));
   await p.click("#td8IdeasSet .td8-ed-reset"); await p.waitForTimeout(300);
   ok((await sets(p, "#td8IdeasSet")).length === 8 && (await sets(p, "#td8IdeasSet"))[0] === "レポート・課題" && !(await kept(p)).sets, "はじめの候補に戻す: the eight again");
-  await undo(p);
-  ok((await kept(p)).sets?.length === 10, "元に戻す: one's own again");
+  ok(await noUndo(p), "はじめの候補に戻す: said, with no 元に戻す");
   await p.click("#sheetDone"); await p.waitForTimeout(600);
 
   // a ToDo's own sheet: 予定から選ぶ, no 重要・お知らせ; kept as it was on 保存

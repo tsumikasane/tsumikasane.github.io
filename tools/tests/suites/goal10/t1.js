@@ -15,6 +15,8 @@ const open = async (p, name) => { await p.locator(".goal-open", { hasText: name 
 const done = async (p) => { await p.click("#sheetDone"); await p.waitForTimeout(500); };
 const menuOf = (p, k) => p.evaluate((k) => document.querySelector(`.m-cell[data-k="${k}"]`).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), k);
 const nows = (p) => p.evaluate(() => Date.now());
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date("2026-11-11T20:30:00+09:00"), { deviceScaleFactor: 1, acceptDownloads: true });
@@ -51,7 +53,7 @@ const nows = (p) => p.evaluate(() => Date.now());
   // ⑨ 連続日数: 単語帳2周, 11/9・10・11
   ok((await txt(p, '.m-cell[data-k="1"] .m-streak')) === "🔥3日", "⑨ 3 days in a row", await txt(p, '.m-cell[data-k="1"] .m-top'));
   await p.click("#sheetCancel"); await p.waitForTimeout(500);
-  // ⑦ 模試's cells still to do into ToDo (1週間後), and back
+  // ⑦ 模試's cells still to do into ToDo (1週間後) (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await menuOf(p, 2); await p.waitForTimeout(300);
   await p.locator("#mMenu button", { hasText: "中のまだのマスをToDoに（2マス）" }).click(); await p.waitForTimeout(300);
   await p.locator("#mMenu button", { hasText: "1週間後" }).click(); await p.waitForTimeout(700);
@@ -59,9 +61,7 @@ const nows = (p) => p.evaluate(() => Date.now());
   const ids = [g.mandala[2].c[1].todo, g.mandala[2].c[2].todo];
   ok(ids.every(Boolean) && ids.every((id) => td.some((x) => x.id === id && x.due === "2026-11-18" && x.goal === "g1")) && !g.mandala[2].c[0].todo, "⑦ two ToDos, each joined to its cell", ids);
   ok((await status(p)).includes("「模試」の 2マスをToDoに入れました"), "⑦ said", await status(p));
-  await p.locator("#sheetStatus button").click(); await p.waitForTimeout(600);
-  g = await goal(p, "g1"); td = await ls(p, "todos");
-  ok(!g.mandala[2].c[1].todo && !g.mandala[2].c[2].todo && !td.some((x) => ids.includes(x.id)), "⑦ 元に戻す");
+  ok(await noUndo(p), "⑦ said, with no 元に戻す");
   // ⑩ CSV
   const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 8000 }).catch(() => null), p.click("#mCsv")]);
   const csv = dl ? fs.readFileSync(await dl.path(), "utf8") : "";
@@ -79,9 +79,7 @@ const nows = (p) => p.evaluate(() => Date.now());
   const nowNames = []; (function walk(cs) { for (const c of cs || []) { if (!c) continue; if (c.now) nowNames.push(c.t); walk(c.c); } })(g.mandala);
   ok(num(g.reviewedAt) > 0 && g.notes.some((n) => n.text === "よかったこと：毎日続いた\n課題：\n次にやること：模試") && nowNames.includes(n1) && nowNames.includes(n2), "① kept: when, the ふりかえり, next week's cells in いまやる", { nowNames, n1, n2 });
   ok((await status(p)).includes("見直しをしました（ふりかえりに書きました）。2マスをいまやるに入れました"), "① said", await status(p));
-  await p.locator("#sheetStatus button").click(); await p.waitForTimeout(500);
-  g = await goal(p, "g1");
-  ok(!g.reviewedAt && g.notes.length === 1, "① 元に戻す");
+  ok(await noUndo(p), "① said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await done(p);
 
   ok(!p.errs.length, "no errors", p.errs);

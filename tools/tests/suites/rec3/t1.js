@@ -12,6 +12,17 @@ const toast = (p) => p.evaluate(() => [...document.querySelectorAll(".toast.show
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const tab = (p) => p.evaluate(() => document.documentElement.dataset.tab);
 const wait = (p, ms = 300) => p.waitForTimeout(ms);
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 const DATA = {
   meals: [
     { id: "m1", date: today, slot: "朝食", text: "パン", kcal: 300, createdAt: T(today, "07:30") },
@@ -68,19 +79,22 @@ const DATA = {
   ok(none === 359 && (await rows(p, "#recList li.rec3-none"))[0].endsWith("11月11日（水） 記録なし") && (await txt(p, "#rec3GapsBtn")) === "記録のない日を出さない" && await p.evaluate((P) => localStorage.getItem(P + "recListGaps"), P) === "1", "④ every day between, the ones with none quiet", { none, first: (await rows(p, "#recList li.rec3-none"))[0] });
   await p.click("#rec3GapsBtn"); await wait(p, 300);
   ok((await p.locator("#recList li.rec3-none").count()) === 0, "④ off again");
-  // ① picked and deleted at once (a 食事 with its 食費, and another), and back
+  // ① picked and deleted at once (a 食事 with its 食費, and another) (the message's 元に戻す: taken out at the user's call,
+  // 2026-12-02; put back as it was kept, for what follows)
   await p.click("#rec3PickBtn"); await wait(p);
   ok(await p.isVisible("#rec3Bar") && (await txt(p, "#rec3BarSay")) === "削除する記録を押して選びます" && await p.isDisabled("#rec3Del"), "① picking: the bar");
   await p.click('#recList [data-edit="m4"]'); await p.click('#recList [data-edit="m5"]'); await wait(p);
   ok((await txt(p, "#rec3BarSay")).startsWith("2 件を選んでいます") && (await p.locator("#recList li.rec3-on").count()) === 2 && !(await p.evaluate(() => document.getElementById("daySheet").open)), "① two picked (not opened)");
   await p.click("#rec3Del"); await wait(p, 200);
   ok((await txt(p, "#rec3Del")) === "もう一度押すと、2 件を削除します" && (await ls(p, "meals")).length === 8, "① one press: asks again, nothing deleted");
+  const kept1 = await keep(p);
   await p.click("#rec3Del"); await wait(p, 600);
   let meals = await ls(p, "meals"), ex = await ls(p, "expenses");
   ok(meals.length === 6 && !meals.some((m) => m.id === "m4" || m.id === "m5") && !ex.some((e) => e.id === "ex1") && (await toast(p)).includes("食事の記録 2 件を削除しました。家計簿の食費も消しました") && await p.isHidden("#rec3Bar"), "① deleted, its 食費 too", await toast(p));
-  await p.locator(".toast.show button").first().click(); await wait(p, 600);
+  ok(await noUndo(p), "① said, with no 元に戻す");
+  await putBack(p, kept1);
   meals = await ls(p, "meals"); ex = await ls(p, "expenses");
-  ok(meals.length === 8 && ex.some((e) => e.id === "ex1"), "① 元に戻す: both back");
+  ok(meals.length === 8 && ex.some((e) => e.id === "ex1"), "① (put back as it was kept)");
   // ⑩ a span for 表 and 日記の本
   await p.click("#backBtn"); await wait(p, 700);
   await p.click("#recSettings"); await wait(p, 600);

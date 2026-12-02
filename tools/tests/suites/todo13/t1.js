@@ -16,7 +16,6 @@ const menu = async (p, words) => { await p.click("#todoMore"); await p.waitForTi
 const hold = async (p, id) => { await p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`).closest("li").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), id); await p.waitForTimeout(300); };
 const items = (p) => p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent));
 const press = async (p, words) => { await p.locator("#todoMenuGroup button", { hasText: words }).first().click(); await p.waitForTimeout(500); };
-const undo = async (p) => { await p.locator("#sheetStatus button:visible, #status button:visible").first().click(); await p.waitForTimeout(500); };
 const heads = (p) => p.evaluate(() => [...document.querySelectorAll("#todoList .dayhead [role=heading]")].map((x) => x.textContent));
 const rowSub = (p, id) => p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`)?.closest("li")?.querySelector(".sub.due")?.innerText ?? null, id).then(flat);
 const firstRows = (p, n) => p.evaluate((n) => [...document.querySelectorAll("#todoList [data-check]")].slice(0, n).map((x) => x.dataset.check), n);
@@ -26,6 +25,8 @@ async function open(b, when, o = {}) {
   await seed(p, D.all(), "todo"); await p.waitForTimeout(1200);
   return p;
 }
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   const p = await open(b, "2026-11-11T08:30:00+09:00");
@@ -39,9 +40,7 @@ async function open(b, when, o = {}) {
   await press(p, "1時間後");
   let f = await todo(p, "f");
   ok(f.due === "2026-11-11" && f.time === "09:30" && f.remind === true && (await status(p)).includes("9:30にお知らせします"), "① today 9:30, お知らせ on", [f, await status(p)]);
-  await undo(p);
-  f = await todo(p, "f");
-  ok(f.due === "2026-11-13" && !f.time && !f.remind, "① 元に戻す", f);
+  ok(await noUndo(p), "① said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   // ---- ② このToDoを送る
   const one = await W(p, "one", "b");
@@ -96,8 +95,7 @@ async function open(b, when, o = {}) {
   await menu(p, "同じ名前のToDoをまとめる（1）");
   await p.locator(".td13-keep").first().click(); await p.waitForTimeout(500);
   ok((await byText(p, "英単語を覚える")).filter((t) => !t.done).length === 1 && !!(await todo(p, "b")) && (await W(p, "dups")).length === 0, "⑦ one kept (the one due first)");
-  await undo(p);
-  ok((await byText(p, "英単語を覚える")).filter((t) => !t.done).length === 2, "⑦ 元に戻す");
+  ok(await noUndo(p), "⑦ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.click("#sheetDone").catch(() => {}); await p.waitForTimeout(600);
 
   // ---- ⑧ きょうのテーマ: taken out at the user's call (2026-11-26, tools/REMOVED.md). A theme kept from before (td13's
@@ -124,8 +122,7 @@ async function open(b, when, o = {}) {
   await press(p, "名前を分ける");
   const eggs = (await byText(p, "卵"))[0];
   ok((await todo(p, mk.id)).text === "牛乳" && eggs?.due === "2026-11-12" && eggs.listId === "l-job" && eggs.flag === true && (await byText(p, "パン")).length === 1, "⑩ three ToDos", eggs);
-  await undo(p);
-  ok((await todo(p, mk.id)).text === "牛乳、卵、パン" && !(await byText(p, "卵")).length, "⑩ 元に戻す: one again");
+  ok(await noUndo(p), "⑩ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   ok((await W(p, "guide")).includes("時間をおいて知らせる") && !(await W(p, "guide")).includes("きょうのテーマ"), "the guide says them (not きょうのテーマ, taken out)");
   ok(!p.errs.length, "no errors", p.errs);

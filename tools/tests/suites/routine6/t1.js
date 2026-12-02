@@ -14,7 +14,6 @@ const day = async (p, d = D.DAY) => (await ls(p, "routineDays")).find((x) => x.i
 const row = (p, id) => p.locator(`#rtList li[data-rt="${id}"]`);
 const rowText = async (p, id) => flat(await row(p, id).innerText());
 const toast = (p) => p.evaluate(() => [document.querySelector("#status"), document.querySelector("#sheetStatus")].filter((x) => x?.classList.contains("show")).map((x) => x.innerText).join("")).then(flat);
-const undo = async (p) => { await p.locator("#status button:visible, #sheetStatus button:visible").first().click(); await p.waitForTimeout(400); };
 const names = (p) => p.evaluate(() => [...document.querySelectorAll("#rtList .rt-name")].map((i) => i.value).join(","));
 const isOpen = (p, id) => p.evaluate((id) => !!document.getElementById(id)?.open, id);
 async function open(b, data, hm = "09:00") {
@@ -41,6 +40,17 @@ const hold = async (p, id, sel = ".check", move = 0) => {
 };
 const menu = (p) => p.evaluate(() => [...document.querySelectorAll("#rt6MenuGroup .ask-btn")].map((b) => b.textContent).join(","));
 const png = (file) => { const b = fs.readFileSync(file); return b.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) ? [b.readUInt32BE(16), b.readUInt32BE(20)] : null; };
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 (async () => {
   const b = await chromium.launch();
   let p = await open(b, D.all());
@@ -86,8 +96,7 @@ const png = (file) => { const b = fs.readFileSync(file); return b.slice(0, 8).eq
   qs = await q();
   ok((await quits())[0].slips.join() === "2026-11-10,2026-11-16" && qs[0].n === "0日" && qs[0].sub === "やってしまった日・30日で2回やってしまった" && qs[0].btn === "取り消す" && qs[0].dots.endsWith("bad now")
     && (await toast(p)).includes("「夜ふかし」はきょうやってしまった日にしました。また次の日から数えます"), "① やってしまった", { qs, t: await toast(p) });
-  await undo(p);
-  ok((await quits())[0].slips.join() === "2026-11-10" && (await q())[0].n === "6日", "① 元に戻す", await q());
+  ok(await noUndo(p), "① said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.fill("#sec-routine .datenav input[type=date]", "2026-11-07"); await p.waitForTimeout(500);
   qs = await q();
   ok(qs[0].n === "7日" && qs[0].mile && qs[0].sub === "やめて7日目の節目です・最長9日・14日目まであと7日", "① a day gone by: 7日目, a 節目", qs);
@@ -103,12 +112,14 @@ const png = (file) => { const b = fs.readFileSync(file); return b.slice(0, 8).eq
   const inp = p.locator("#rt6QuitList input").nth(1);
   await inp.fill("おやつ"); await inp.press("Enter"); await p.waitForTimeout(300);
   ok((await quits())[1].name === "おやつ", "① its name changed where it stands");
-  const del = p.locator("#rt6QuitList li").nth(1).locator("button.del");
+  const del = p.locator("#rt6QuitList li").nth(1).locator("button.del"), keptDel = await keep(p);
   await del.click(); await p.waitForTimeout(150); await del.click(); await p.waitForTimeout(300);
   const gone = (await ls(p, "deleted")).find((x) => x.store === "routines" && x.data?.name === "おやつ");
   ok((await quits()).length === 1 && gone?.data?.quit === D.DAY && (await toast(p)).includes("やめる習慣の「おやつ」を削除しました"), "① × twice: gone, into 最近削除した項目", gone);
-  await undo(p);
-  ok((await quits()).map((x) => x.name).join() === "夜ふかし,おやつ", "① 元に戻す");
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; おやつ put back as it was kept, for what follows)
+  ok(await noUndo(p), "① said, with no 元に戻す");
+  await putBack(p, keptDel);
+  ok((await quits()).map((x) => x.name).join() === "夜ふかし,おやつ" && (await q()).length === 2, "① (put back as it was kept: the page takes it up)", await q());
   await p.click(".rt6-add-tools button:has-text('やめる習慣を追加')"); await p.waitForTimeout(300);
   ok(await isOpen(p, "rt6QuitAsk"), "① also from under the form");
   await p.fill("#rt6QuitFrom", "2026-12-01"); await p.fill("#rt6QuitName", "未来"); await p.click("#rt6QuitAsk .ask-go"); await p.waitForTimeout(200);
@@ -119,11 +130,13 @@ const png = (file) => { const b = fs.readFileSync(file); return b.slice(0, 8).eq
   await p.click("#rtSettings"); await p.waitForTimeout(600);
   const order = () => p.evaluate(() => [...document.querySelectorAll("#rtOrderList .rt-o-name")].map((x) => x.firstChild.textContent).join(","));
   ok((await txt(p, "#rt6ByTimeFoot")) === "ふだんの時刻：7:05ストレッチ→7:25歯みがき→12:00水を飲む→22:30日記を書く（時刻のない項目は、そのあとに）" && (await order()) === "日記を書く,ストレッチ,歯みがき,水を飲む", "⑧ the usual times", await txt(p, "#rt6ByTimeFoot"));
+  const kept8 = await keep(p);
   await p.click("#rt6ByTimeBtn"); await p.waitForTimeout(400);
   ok((await order()) === "ストレッチ,歯みがき,水を飲む,日記を書く" && await p.evaluate(() => document.querySelector("#rt6ByTimeBtn").disabled) && (await txt(p, "#rt6ByTimeFoot")) === "いまの並びは、ふだんやる時刻の順になっています。", "⑧ put in that order", await order());
-  ok((await toast(p)).includes("ふだんやる時刻の順に並べました"), "⑧ said, with 元に戻す");
-  await undo(p);
-  ok((await order()) === "日記を書く,ストレッチ,歯みがき,水を飲む", "⑧ 元に戻す", await order());
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the order put back as it was kept, for what follows)
+  ok((await toast(p)).includes("ふだんやる時刻の順に並べました") && await noUndo(p), "⑧ said, with no 元に戻す");
+  await putBack(p, kept8);
+  ok((await order()) === "日記を書く,ストレッチ,歯みがき,水を飲む", "⑧ (put back as it was kept: the page takes it up)", await order());
   // ⑩ ふるえ where the device buzzes, off at first (its 音: taken out at the user's call (2026-11-25, tools/REMOVED.md))
   ok(!(await p.$("#rt6SoundOn")) && await shown(p, "#rt6BuzzOn") && !(await p.isChecked("#rt6BuzzOn")) && (await p.evaluate(() => { const t = document.getElementById("rtGroup").textContent; return t.includes("チェックのふるえ") && !t.includes("チェックの音"); })), "⑩ ふるえ alone (音 taken out), off at first");
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
@@ -137,7 +150,7 @@ const png = (file) => { const b = fs.readFileSync(file); return b.slice(0, 8).eq
   ok(!(await day(p)).done.includes("r1"), "② the finger let go checks nothing");
   await p.click("#rt6MenuGroup .ask-btn:has-text('きょうはパス')"); await p.waitForTimeout(300);
   ok(!(await isOpen(p, "rt6Menu")) && (await day(p)).skip?.join() === "r1" && (await toast(p)).includes("「日記を書く」をきょうはパスにしました"), "② きょうはパス from it", await toast(p));
-  await undo(p);
+  ok(await noUndo(p), "② said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await hold(p, "r4");
   ok((await menu(p)).startsWith("1つ増やす（3→4杯）,できた（8杯）".replace("3→4", "3 → 4")), "② a counted one's", await menu(p));
   await p.click("#rt6MenuGroup .ask-btn:has-text('1つ増やす')"); await p.waitForTimeout(300);
@@ -158,28 +171,38 @@ const png = (file) => { const b = fs.readFileSync(file); return b.slice(0, 8).eq
 
   // ④ 複製: from the menu, right under it, with its settings and days of its own
   await hold(p, "r3");
+  const kept4 = await keep(p);
   await p.click("#rt6MenuGroup .ask-btn:has-text('複製')"); await p.waitForTimeout(400);
   const cp = (await ls(p, "routines")).find((x) => x.name === "歯みがき（コピー）");
   ok((await names(p)) === "日記を書く,ストレッチ,歯みがき,歯みがき（コピー）,水を飲む" && (await toast(p)).includes("「歯みがき」を複製しました"), "④ 複製: right under it", await names(p));
   ok(cp && cp.memo === "3分" && cp.by === "07:30" && !cp.pauses && !(await day(p)).done.includes(cp.id) && (await rowText(p, cp.id)).includes("7:30を過ぎています"), "④ its settings, its days its own", cp);
-  await undo(p);
-  ok((await names(p)) === "日記を書く,ストレッチ,歯みがき,水を飲む" && (await ls(p, "routines")).every((x) => x.order === undefined), "④ 元に戻す: gone, the order as it was", await names(p));
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the items put back as they were kept, for what follows)
+  ok(await noUndo(p), "④ said, with no 元に戻す");
+  await putBack(p, kept4);
+  ok((await names(p)) === "日記を書く,ストレッチ,歯みがき,水を飲む", "④ (put back as it was kept: the page takes it up)", await names(p));
   await row(p, "r2").locator(".rt-opts").click(); await p.waitForTimeout(700);
   ok(await shown(p, ".rt6-copy-row button"), "④ この項目を複製 in ⋯");
+  const kept4b = await keep(p);
   await p.click(".rt6-copy-row button"); await p.waitForTimeout(900);
   ok((await names(p)) === "日記を書く,ストレッチ,ストレッチ（コピー）,歯みがき,水を飲む" && !(await p.evaluate(() => document.querySelector("#daySheet").open)), "④ from ⋯: the sheet closed, the copy under it", await names(p));
-  await undo(p);
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the items put back as they were kept, for ③)
+  ok(await noUndo(p), "④ from ⋯: said, with no 元に戻す");
+  await putBack(p, kept4b);
+  ok((await names(p)) === "日記を書く,ストレッチ,歯みがき,水を飲む", "④ from ⋯ (put back as it was kept)", await names(p));
 
   // ③ まとめて追加: lines, their marks dropped, an 絵文字 kept, none there already
   await p.click(".rt6-add-tools button:has-text('まとめて追加')"); await p.waitForTimeout(300);
   ok(await isOpen(p, "rt6BulkAsk") && await p.evaluate(() => document.querySelector("#rt6BulkGo").disabled), "③ the ask, 追加 off while empty");
   await p.fill("#rt6BulkText", "・散歩\n💧 水を飲む\n2. 読書\n🧘 ヨガ\n\n散歩"); await p.waitForTimeout(200);
   ok((await txt(p, "#rt6BulkGo")) === "3項目を追加" && (await txt(p, "#rt6BulkSay")) === "同じ名前の2項目は追加しません", "③ counted as typed", [await txt(p, "#rt6BulkGo"), await txt(p, "#rt6BulkSay")]);
+  const kept3 = await keep(p);
   await p.click("#rt6BulkGo"); await p.waitForTimeout(400);
   const rs = await ls(p, "routines"), yoga = rs.find((x) => x.name === "ヨガ");
   ok((await names(p)) === "日記を書く,ストレッチ,歯みがき,水を飲む,散歩,読書,ヨガ" && yoga?.emoji === "🧘" && !rs.find((x) => x.name === "散歩").emoji && (await toast(p)).includes("3項目を追加しました（同じ名前の2項目は飛ばしました）"), "③ added in their order", { n: await names(p), t: await toast(p) });
-  await undo(p);
-  ok((await names(p)) === "日記を書く,ストレッチ,歯みがき,水を飲む", "③ 元に戻す");
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the items put back as they were kept, for ⑩)
+  ok(await noUndo(p), "③ said, with no 元に戻す");
+  await putBack(p, kept3);
+  ok((await names(p)) === "日記を書く,ストレッチ,歯みがき,水を飲む", "③ (put back as it was kept: the page takes it up)", await names(p));
   ok(JSON.stringify(await p.evaluate(() => window.__rt6.lines("1) ストレッチ\n- 腕立て 20回\n✓ 日記を書く\n□ 掃除"))) === JSON.stringify({ out: [{ name: "腕立て 20回", emoji: "" }, { name: "掃除", emoji: "" }], same: 2 }), "③ the marks a list begins with", await p.evaluate(() => window.__rt6.lines("1) ストレッチ\n- 腕立て 20回\n✓ 日記を書く\n□ 掃除")));
 
   // ⑩ ふるえ: none while off; on, a buzz as one is checked, a lighter one for one more, another as all are done. Its sound

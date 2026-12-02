@@ -15,13 +15,22 @@ const blockText = async (p, name) => (await block(p, name).innerText()).replace(
 const open = async (p, name) => { await block(p, name).click(); await p.waitForTimeout(900); };
 const done = async (p) => { await p.click("#sheetDone"); await p.waitForTimeout(500); };
 const shown = (p, id) => p.evaluate((id) => { const x = document.getElementById(id); return !!x && !x.hidden && getComputedStyle(x).display !== "none"; }, id);
-const sheetOpen = (p) => p.evaluate(() => document.getElementById("daySheet").open);
-const undo = async (p) => { await p.locator((await sheetOpen(p)) ? "#sheetStatus button" : "#status button").first().click(); await p.waitForTimeout(600); };
 const guard = async (p) => (await W(p, "alarms", await p.evaluate(() => Date.now()))).filter((a) => a.tag.startsWith("goal-guard:"));
 // 習慣のチェック表's rows: the name, then each day's mark (● ○ 休 or -), then how many
 const habit = (p) => p.$$eval("#goalHabitTable tbody tr", (rs) => rs.map((r) => [...r.children].map((c) => c.textContent.trim() || "-").join(" ")));
 const quad = (p) => p.$$eval("#goalQuad .g20-q", (xs) => xs.map((x) => x.innerText.replace(/\s+/g, " ").trim()));
 const bulk = (p) => p.$$eval("#mDoBulk .g17-batch li", (xs) => xs.map((x) => (x.querySelector("input").checked ? "✓" : "・") + x.innerText.replace(/\s+/g, " ").trim()));
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date("2026-11-15T17:30:00+09:00"), { deviceScaleFactor: 1 });
@@ -45,12 +54,15 @@ const bulk = (p) => p.$$eval("#mDoBulk .g17-batch li", (xs) => xs.map((x) => (x.
   ok((await amt.count()) === 1 && (await p.locator("#goalNow li", { hasText: "毎日15分" }).locator(".g20-amt-btn").count()) === 0, "⑥ ＋量 on the counted cell only");
   await amt.click(); await p.waitForTimeout(400);
   ok((await txt(p, "#todoMenu")).startsWith("「単語帳2周」をきょう進めた量（いま 133/300ページ） +5ページ +10ページ +20ページ"), "⑥ asked how much", await txt(p, "#todoMenu"));
+  const kept6 = await keep(p);
   await p.click('[data-amt="10"]'); await p.waitForTimeout(500);
   let g1 = await goal(p, "g1");
   ok(g1.mandala[0].c[1].v === 143 && g1.mandala[0].c[1].log["2026-11-15"] === 10 && (await status(p)).startsWith("「単語帳2周」+10ページ（143/300ページ）"), "⑥ +10, kept as today's", await status(p));
-  await undo(p);
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back, for what follows)
+  ok(await noUndo(p), "⑥ said, with no 元に戻す");
+  await putBack(p, kept6);
   g1 = await goal(p, "g1");
-  ok(g1.mandala[0].c[1].v === 133 && !g1.mandala[0].c[1].log["2026-11-15"], "⑥ 元に戻す");
+  ok(g1.mandala[0].c[1].v === 133 && !g1.mandala[0].c[1].log["2026-11-15"], "⑥ (put back as it was kept)");
   await amt.click(); await p.waitForTimeout(400);
   await p.fill("#goalAmtIn", "25"); await p.press("#goalAmtIn", "Enter"); await p.waitForTimeout(500);
   g1 = await goal(p, "g1");
@@ -94,9 +106,7 @@ const bulk = (p) => p.$$eval("#mDoBulk .g17-batch li", (xs) => xs.map((x) => (x.
   await p.click("#mEstFixGo"); await p.waitForTimeout(600);
   g1 = await goal(p, "g1");
   ok(g1.mandala[2].c[1].est === 180 && g1.mandala[3].c[1].est === 30 && g1.estFixAt > 0 && !(await shown(p, "mEstFix")) && (await status(p)).includes("2マスの見積もりを ×1.5 にしました"), "⑤ 2時間 → 3時間, 20分 → 30分; asked no more", await status(p));
-  await undo(p);
-  g1 = await goal(p, "g1");
-  ok(g1.mandala[2].c[1].est === 120 && g1.mandala[3].c[1].est === 20 && !g1.estFixAt && (await shown(p, "mEstFix")), "⑤ 元に戻す");
+  ok(await noUndo(p), "⑤ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   // ① やる日をまとめて決める: one a day, then two; a day other cells are to be done on counted (模試2回目 today, 本棚 11/17)
   await p.click("#mDoBulkStart"); await p.waitForTimeout(400);
   let bl = await bulk(p);
@@ -110,9 +120,7 @@ const bulk = (p) => p.$$eval("#mDoBulk .g17-batch li", (xs) => xs.map((x) => (x.
   g1 = await goal(p, "g1");
   ok(g1.mandala[3].c[0].doOn === "2026-11-15" && g1.mandala[0].c[1].doOn === "2026-11-16" && g1.mandala[0].c[2].doOn === "2026-11-16" && g1.mandala[2].c[2].doOn === "2026-11-17" && !g1.mandala[4].doOn
     && (await status(p)).includes("4マスのやる日を決めました（11/15〜11/17）") && !(await shown(p, "mDoBulk")), "① put", await status(p));
-  await undo(p);
-  g1 = await goal(p, "g1");
-  ok(!g1.mandala[3].c[0].doOn && !g1.mandala[0].c[1].doOn && g1.mandala[0].c[2].doOn === "2026-11-14", "① 元に戻す (毎日30語 as it was)");
+  ok(await noUndo(p), "① said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   // ⑨ マスをまとめて選ぶ: a block cannot be picked
   await p.evaluate(() => document.getElementById("daySheet").scrollTo(0, 0));
@@ -130,9 +138,7 @@ const bulk = (p) => p.$$eval("#mDoBulk .g17-batch li", (xs) => xs.map((x) => (x.
   await p.click("#mPickDue7"); await p.waitForTimeout(600);
   g1 = await goal(p, "g1");
   ok(g1.mandala[0].c[1].due === "2026-11-22" && g1.mandala[0].c[2].due === "2026-11-22" && (await status(p)).includes("2マスの期限を11/22にしました") && !(await shown(p, "mPick20")) && !(await p.$$(".m-cell.g20-picked")).length, "⑨ 期限：1週間後, for both", await status(p));
-  await undo(p);
-  g1 = await goal(p, "g1");
-  ok(!g1.mandala[0].c[1].due && g1.mandala[0].c[2].due === "2026-11-12", "⑨ 元に戻す");
+  ok(await noUndo(p), "⑨ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.click("#mPickStart"); await p.waitForTimeout(300);
   await p.click('.m-cell[data-k="2"]'); await p.waitForTimeout(200);
   await p.click('.m-cell[data-k="1"]'); await p.waitForTimeout(200);

@@ -11,6 +11,17 @@ const status = (p) => p.evaluate(() => [document.getElementById("status")?.textC
 const rows = (p) => p.evaluate(() => [...document.querySelectorAll("#todoList > li [data-check]")].map((b) => b.dataset.check));
 const vis = (p, sel) => p.evaluate((sel) => { const x = document.querySelector(sel); return !!x && x.offsetParent !== null && getComputedStyle(x).display !== "none"; }, sel);
 const card = (p) => p.evaluate(() => { const c = document.getElementById("tdFocusCard"); return c.hidden ? null : c.innerText.replace(/\s+/g, " ").trim(); });
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 const TODOS = [
   { id: "a", text: "レポートを出す", done: false, due: "2026-11-09", createdAt: T("2026-11-01"), mins: 60 },
   { id: "b", text: "洗濯", done: false, due: "2026-11-11", createdAt: T("2026-11-05") },
@@ -55,14 +66,16 @@ const TODOS = [
   await p.click('[data-pick="c"]'); await p.waitForTimeout(400);
   ok((await todo(p, "c")).today === undefined, "pressed again: out");
   // those due by today at once (4: a, b, c, h)
+  const kept = await keep(p);
   await p.locator(".td-pick-quick button", { hasText: "期限がきょうまで" }).click(); await p.waitForTimeout(500);
   let ts = await ls(p, "todos");
   ok(["a", "b", "c", "h"].every((id) => ts.find((t) => t.id === id).today === "2026-11-11") && !ts.find((t) => t.id === "d").today, "期限がきょうまで: the four in", ts.map((t) => [t.id, t.today]));
   ok((await p.evaluate(() => document.querySelector(".td-pick-count").textContent)).startsWith("4 件を選んでいます・のこり 1時間45分") || (await p.evaluate(() => document.querySelector(".td-pick-count").textContent)).startsWith("4 件を選んでいます"), "the count and the time", await p.evaluate(() => document.querySelector(".td-pick-count").textContent));
-  // 元に戻す
-  await p.locator("#sheetStatus button").click(); await p.waitForTimeout(400);
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back as it was kept, for what follows)
+  ok(await noUndo(p), "said, with no 元に戻す");
+  await putBack(p, kept);
   ts = await ls(p, "todos");
-  ok(["a", "b", "c"].every((id) => !ts.find((t) => t.id === id).today) && ts.find((t) => t.id === "h").today === "2026-11-10", "元に戻す: as before", ts.map((t) => [t.id, t.today]));
+  ok(["a", "b", "c"].every((id) => !ts.find((t) => t.id === id).today) && ts.find((t) => t.id === "h").today === "2026-11-10", "(put back as it was kept): as before", ts.map((t) => [t.id, t.today]));
   for (const id of ["a", "b", "c"]) { await p.click(`[data-pick="${id}"]`); await p.waitForTimeout(250); }
   // written in there: straight into きょうやる
   await p.fill(".td-pick-in", "郵便局へ行く"); await p.keyboard.press("Enter"); await p.waitForTimeout(500);

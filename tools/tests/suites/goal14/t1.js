@@ -16,8 +16,9 @@ const open = async (p, name) => { await block(p, name).click(); await p.waitForT
 const done = async (p) => { await p.click("#sheetDone"); await p.waitForTimeout(500); };
 const shown = (p, id) => p.evaluate((id) => { const x = document.getElementById(id); return !!x && !x.hidden && getComputedStyle(x).display !== "none"; }, id);
 const sheetOpen = (p) => p.evaluate(() => document.getElementById("daySheet").open);
-const undo = async (p) => { await p.locator((await sheetOpen(p)) ? "#sheetStatus button" : "#status button").first().click(); await p.waitForTimeout(600); };
 const menuOf = (p, k) => p.evaluate((k) => document.querySelector(`.m-cell[data-k="${k}"]`).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), k);
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date("2026-11-15T20:30:00+09:00"), { deviceScaleFactor: 1 });
@@ -31,8 +32,7 @@ const menuOf = (p, k) => p.evaluate((k) => document.querySelector(`.m-cell[data-
   ok((await txt(p, "#goalStale")) === "しばらく進めていない目標 1 件 社会人になるまでに 最後に進めたのは 16日前（10/30） 保留", "④ the goal left standing still", await txt(p, "#goalStale"));
   await p.locator("#goalStale .g14-pause").click(); await p.waitForTimeout(600);
   ok((await goal(p, "g2")).pausedAt > 0 && (await status(p)).includes("「社会人になるまでに」を保留にしました") && !(await shown(p, "goalStale")), "④ put on hold there", await status(p));
-  await undo(p);
-  ok(!(await goal(p, "g2")).pausedAt, "④ 元に戻す");
+  ok(await noUndo(p), "④ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   // ① できること, ⑤ 上限 in 目標's 設定 (③ 曜日のマスのお知らせ was taken out, the user's call, 2026-11-20)
   await p.click("#goalSettings"); await p.waitForTimeout(600);
@@ -71,8 +71,7 @@ const menuOf = (p, k) => p.evaluate((k) => document.querySelector(`.m-cell[data-
   await p.click("#mPaceFix"); await p.waitForTimeout(600);
   let g1 = await goal(p, "g1");
   ok(g1.deadline > "2027-01-31" && fix.includes(`${Number(g1.deadline.slice(5, 7))}/${Number(g1.deadline.slice(8))}`) && g1.dlog?.length === 1 && (await status(p)).includes("期限を予想の"), "⑦ put, kept by その13 ②", [g1.deadline, g1.dlog]);
-  await undo(p);
-  ok((await goal(p, "g1")).deadline === "2027-01-31", "⑦ 元に戻す");
+  ok(await noUndo(p), "⑦ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   // ⑧ 経過メモ on 長文
   await menuOf(p, 4); await p.waitForTimeout(300);
   await p.locator("#mMenu button", { hasText: "メモを見る・書く" }).click(); await p.waitForTimeout(400);
@@ -83,8 +82,7 @@ const menuOf = (p, k) => p.evaluate((k) => document.querySelector(`.m-cell[data-
   ok(g1.mandala[4].jl?.length === 2 && g1.mandala[4].jl[0].t === "15分読んだ" && log[0] === "11/15 要約を書いた 削除" && (await p.inputValue("#mNoteLogText")) === "" && g1.mandala[4].m === "教材はここ https://example.com/toeic を見る", "⑧ dated lines on the cell, the newest first", [g1.mandala[4].jl, log]);
   await p.locator("#mNoteLog li", { hasText: "15分読んだ" }).locator(".link-btn").click(); await p.waitForTimeout(500);
   ok((await goal(p, "g1")).mandala[4].jl.length === 1, "⑧ one deleted");
-  await undo(p);
-  ok((await goal(p, "g1")).mandala[4].jl.length === 2, "⑧ 元に戻す");
+  ok(await noUndo(p), "⑧ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.click("#mNoteClose"); await p.waitForTimeout(300);
   // ⑩ the goal read out: taken out at the user's call (2026-11-24, tools/REMOVED.md): no button in the goal's sheet
   ok(!(await p.$("#mSpeak")) && !(await p.evaluate(() => document.getElementById("mRoot").innerText.includes("読み上げ"))), "⑩ no reading out (taken out)");

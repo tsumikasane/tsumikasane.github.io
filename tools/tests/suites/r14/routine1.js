@@ -24,6 +24,8 @@ const DATA = {
   study: [{ id: "s1", date: "2026-11-10", minutes: 45, createdAt: T(today, 7) }, { id: "s2", date: "2026-11-09", minutes: 20, createdAt: T("2026-11-09", 7) }],
 };
 const rows = (p) => p.evaluate(() => [...document.querySelectorAll("#rtList > li")].map((li) => li.innerText.replace(/\s+/g, " ").trim() + " | " + (li.querySelector(".rt-name")?.value || "")));
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   let p = await phone(b, at("12:00", today));
@@ -127,8 +129,7 @@ const rows = (p) => p.evaluate(() => [...document.querySelectorAll("#rtList > li
   ok(tile.length === 4 && tile[0].startsWith("水を飲む") && tile[0].includes("8/8") && tile[1].startsWith("日記を書く") && tile[2].startsWith("ストレッチ") && tile[3] === "ほか 1 項目", "きょう's tile: " + tile.join(" | "));
   await p.locator('[data-tile="routine"] button[data-rt="r2"]').click(); await p.waitForTimeout(300);
   ok((await p.evaluate(() => document.querySelector('[data-tile="routine"] button[data-rt="r2"]').innerText)).includes("9/8") && (await p.evaluate(() => document.querySelector("#status").textContent)).includes("「水を飲む」9 / 8杯"), "the tile counts one up, past its number: " + await p.evaluate(() => document.querySelector("#status").textContent));
-  await p.evaluate(() => document.querySelector("#status .toast-undo")?.click()); await p.waitForTimeout(300);
-  ok((await p.evaluate(() => document.querySelector('[data-tile="routine"] button[data-rt="r2"]').innerText)).includes("8/8"), "元に戻す: 8/8");
+  ok(await noUndo(p), "the tile's count said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   ok(!p.errs.length, "no page errors: " + p.errs.join(" | "));
   // dark, for the look
   const d = await phone(b, at("12:00", today), { colorScheme: "dark" });

@@ -14,13 +14,23 @@ const item = async (p, id) => (await ls(p, "routines")).find((x) => x.id === id)
 const row = (p, id) => p.locator(`#rtList li[data-rt="${id}"]`);
 const rowText = async (p, id) => flat(await row(p, id).innerText());
 const toast = (p) => txt(p, "#status");
-const undo = async (p) => { await p.locator("#status button:visible, #sheetStatus button:visible").first().click(); await p.waitForTimeout(400); };
 const names = (p) => p.evaluate(() => [...document.querySelectorAll("#rtList .rt-name")].map((i) => i.value).join(","));
 async function open(b, data, hm = "09:00") {
   const p = await phone(b, new Date(`${D.DAY}T${hm}:00+09:00`), { deviceScaleFactor: 1 });
   p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) p.errs.push("console: " + m.text().slice(0, 200)); });
   await seed(p, data, "routine"); await p.waitForTimeout(900);
   return p;
+}
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
 }
 (async () => {
   const b = await chromium.launch();
@@ -44,9 +54,13 @@ async function open(b, data, hm = "09:00") {
   await p.locator("#rt5ReviewCard li", { hasText: "ストレッチ" }).locator("button", { hasText: "そのまま" }).click(); await p.waitForTimeout(300);
   const rvNames = () => p.evaluate(() => [...document.querySelectorAll("#rt5ReviewCard .rt5-review-name")].map((x) => x.textContent).join(","));
   ok((await ls(p, "settings")).find((x) => x.id === "rtReview")?.later?.r1 === "2026-12-15" && (await rvNames()) === "英単語,薬を飲む", "② そのまま: put by for 30 days (the next one in its place)", await rvNames());
+  const kept2 = await keep(p);
   await p.locator("#rt5ReviewCard li", { hasText: "英単語" }).locator("button", { hasText: "休止する" }).click(); await p.waitForTimeout(300);
   ok((await item(p, "r2")).pauses?.length === 1 && !(await rvNames()).includes("英単語"), "② 休止する", await rvNames());
-  await undo(p);
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; 英単語 put back as it was kept, for ⑥ ④ below)
+  ok(await noUndo(p), "② said, with no 元に戻す");
+  await putBack(p, kept2);
+  ok(!(await item(p, "r2")).pauses?.length && (await names(p)).includes("英単語"), "② (put back as it was kept: the page takes it up)", await names(p));
   // ⑤ 参考リンク and ⑩ ミニマム on 読書's row
   ok((await row(p, "r4").locator("a.rt5-link").getAttribute("href")) === "https://example.com/reading", "⑤ 参考 on the row");
   await row(p, "r4").locator(".rt5-mini-btn").click(); await p.waitForTimeout(300);
@@ -65,8 +79,7 @@ async function open(b, data, hm = "09:00") {
   await p.evaluate(() => window.__rt5.heard("英単語と薬を飲む")); await p.waitForTimeout(300);
   dd = await day(p);
   ok(dd.done.includes("r2") && dd.done.includes("r3") && (await toast(p)).includes("「英単語」「薬を飲む」にチェックしました"), "⑥ checked from the words", await toast(p));
-  await undo(p);
-  ok(!(await day(p)).done.includes("r2"), "⑥ 元に戻す");
+  ok(await noUndo(p), "⑥ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.evaluate(() => window.__rt5.heard("カレーを食べる")); await p.waitForTimeout(200);
   ok((await toast(p)).includes("に合う、まだの項目がありませんでした"), "⑥ nothing matched, said");
   // ⑦ the items read out in 1つずつ進める: taken out at the user's call (2026-11-24, tools/REMOVED.md); and ⑩ ⑤ there

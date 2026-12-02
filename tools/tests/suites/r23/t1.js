@@ -27,7 +27,7 @@ let b;
   ok(list.includes("数学の課題 30 分・ 数学") || /数学の課題 30 分.*数学/.test(list), "④ a 科目 on its row", list);
   ok(list.includes("電気代を払う 5,000 円"), "⑤ a 金額 on its row");
   ok(/待ち 1 件 先生にメール あしたまで・? ?待ち 3日目・先生の返事/.test(list) || (list.includes("待ち 1 件 先生にメール") && list.includes("待ち 3日目・先生の返事")), "⑥ 待ち: its heading, how long", list);
-  // ⑥ from the row's menu: set and let go, with 元に戻す
+  // ⑥ from the row's menu: set and let go (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.locator("#todoList > li", { hasText: "レポートを出す" }).dispatchEvent("contextmenu"); await p.waitForTimeout(250);
   await p.locator("#todoMenuGroup .ask-btn", { hasText: "返事待ちにする" }).click(); await p.waitForTimeout(400);
   let r = await todo(p, "c");

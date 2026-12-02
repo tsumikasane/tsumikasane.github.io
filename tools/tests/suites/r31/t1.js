@@ -19,6 +19,17 @@ const hold = (p, sel, ms = 700) => p.evaluate(async ({ sel, ms }) => {
 const W = (p, f, ...a) => p.evaluate(({ f, a }) => window.__g3[f](...a), { f, a });
 const open = async (p, name) => { await p.locator(".goal-open", { hasText: name }).first().click(); await p.waitForTimeout(900); };
 const done = async (p) => { await p.click("#sheetDone"); await p.waitForTimeout(500); };
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date("2026-11-11T20:30:00+09:00"), { deviceScaleFactor: 1 });
@@ -62,13 +73,16 @@ const done = async (p) => { await p.click("#sheetDone"); await p.waitForTimeout(
   await p.evaluate(() => document.getElementById("mSpread").scrollIntoView({ block: "center" }));
   await p.click("#mSpread button"); await p.waitForTimeout(300);
   ok((await txt(p, "#mSpread")).includes("7 マスに、11/23から1/31まで期限を付けます"), "④ the plan shown first", await txt(p, "#mSpread"));
+  const kept4 = await keep(p);
   await p.locator("#mSpread button", { hasText: "この案で割り振る" }).click(); await p.waitForTimeout(500);
   let g1 = await goal(p, "g1");
   ok(g1.mandala[0].c[1].due === plan[0][1] && g1.mandala[4].due && !g1.mandala[0].c[0].due, "④ put in (not on the done ones)", [g1.mandala[0].c[1].due, g1.mandala[4].due]);
   ok((await status(p)).includes("7 マスに期限を付けました"), "④ said", await status(p));
-  await p.locator("#sheetStatus button").click(); await p.waitForTimeout(500);
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back as it was kept, for what follows)
+  ok(await noUndo(p), "④ said, with no 元に戻す");
+  await putBack(p, kept4);
   g1 = await goal(p, "g1");
-  ok(!g1.mandala[0].c[1].due && !g1.mandala[4].due, "④ 元に戻す: taken off again");
+  ok(!g1.mandala[0].c[1].due && !g1.mandala[4].due, "④ (put back as it was kept: taken off again)");
   // ⑧ ごほうび: taken out at the user's call (2026-11-25, tools/REMOVED.md): not in its progress, nothing to set; 50% reached: none said
   ok(!pr.includes("ごほうび") && !(await p.$("#mRewardHalf")), "⑧ (taken out) not in its progress, nothing to set", pr);
   await p.evaluate(() => document.getElementById("daySheet").scrollTop = 0); await p.waitForTimeout(200);
@@ -145,7 +159,7 @@ const done = async (p) => { await p.click("#sheetDone"); await p.waitForTimeout(
   ok(await p.evaluate(() => document.getElementById("goalStats").hidden), "⑩ away while searching");
   await p.fill("#goalFind", ""); await p.click('#goalFilters button[data-filter="active"]'); await p.waitForTimeout(400);
 
-  // ⑥ きょう's tile: the next step, checked there, with 元に戻す
+  // ⑥ きょう's tile: the next step, checked there; said, with no 元に戻す (taken out at the user's call, 2026-12-02)
   await p.goto(process.env.URL0 + "#home"); await p.reload(); await p.waitForTimeout(1200);
   const nx = (await W(p, "next"))[0];
   await toTile(p, "goal");
@@ -157,9 +171,7 @@ const done = async (p) => { await p.click("#sheetDone"); await p.waitForTimeout(
   const c = find(g.mandala);
   ok(c && (c.d || num(c.v) > 0), "⑥ checked from the tile", c);
   ok((await status(p)).includes(nx[1]), "⑥ said", await status(p));
-  await p.locator("#status button").click(); await p.waitForTimeout(500);
-  const c2 = find((await goal(p, nx[0])).mandala);
-  ok(c2 && !c2.d, "⑥ 元に戻す", c2);
+  ok(await noUndo(p), "⑥ said, with no 元に戻す");
   ok(p.errs.length === 0, "no errors on the page", p.errs);
   await b.close();
   console.log(fails ? `${fails} FAILED` : "ALL OK");

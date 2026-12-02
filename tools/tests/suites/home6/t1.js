@@ -27,6 +27,8 @@ async function open(b, when) {
   await seed(p, D.all(), "home"); await p.waitForTimeout(1000);
   return p;
 }
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   let p = await open(b, "2026-11-14T10:00:00+09:00");
@@ -109,8 +111,7 @@ async function open(b, when) {
   ok(flat(await p.textContent("#h6UseNote")).startsWith("この端末でよく押すタイル：メモ（"), "② the counts said", await p.textContent("#h6UseNote"));
   await p.click("#h6SortUse"); await p.waitForTimeout(400);
   ok((await H(p, "prefs")).order?.[0] === "h4memo", "② メモ first", (await H(p, "prefs")).order?.slice(0, 3));
-  await p.locator("#sheetStatus button:visible").first().click(); await p.waitForTimeout(400);
-  ok(!(await H(p, "prefs")).order, "② 元に戻す");
+  ok(await noUndo(p), "② said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await closeSheet(p);
 
   // ⑨ the place on きょう kept: カレンダー and back

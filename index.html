@@ -6640,7 +6640,7 @@ ul.list.rec-list > li.one { flex-wrap: wrap; column-gap: 12px; }
   opacity: 0; transform: translate(-50%, 8px); pointer-events: none; transition: opacity .2s, transform .2s;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
-/* a plan just deleted: 元に戻す in the message for those seconds */
+/* a plan just deleted: 元に戻す in the message for those seconds (taken out, 2026-12-02: もう1回 and リストをしまう use it now) */
 .toast.show.has-undo { pointer-events: auto; }
 .toast.has-undo { display: flex; align-items: center; gap: 12px; text-align: start; }
 .toast-undo { flex: none; min-height: 44px; margin: -10px -10px -10px 0; padding: 0 10px; background: transparent; border: 0; color: #30d158; font-weight: 600; cursor: pointer; }
@@ -11388,10 +11388,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // a short message above the tab bar for a few seconds; role=status reads it out as well. The day sheet covers the
   // page, so while it is open the message shows in the sheet's own copy (on the page once the sheet is going down)
   const sheetEl = $("daySheet"), sheetStatus = $("sheetStatus");
-  // with undo (a plan just deleted), a 元に戻す button in it for those seconds. One showing in the sheet as it closes
-  // carries on under the page for the rest of its time (flashed, handOverFlash), 元に戻す and all
+  // with undo (a plan just deleted), a 元に戻す button was in it for those seconds: taken out at the user's call
+  // (2026-12-02, tools/REMOVED.md), whatever the message, the message alone showing. A button of another kind (もう1回,
+  // リストをしまう) still shows in it. One showing in the sheet as it closes carries on under the page for the rest of its
+  // time (flashed, handOverFlash), its button and all. (ToDo's さっきの操作, その11 ⑨, still keeps what can be taken back)
   let flashed = null;
   function flash(msg, undo, ms = 6000, label = "元に戻す") {
+    if (label === "元に戻す") undo = null; // (no 元に戻す, 2026-12-02)
     clearTimeout(statusTimer);
     const t = sheetEl.open && !sheetClosing ? sheetStatus : statusEl;
     (t === statusEl ? sheetStatus : statusEl).classList.remove("show");
@@ -12982,7 +12985,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     mealRecPanel = ""; mealRecTab = "slot"; mealRecQ = ""; mealRecFind = false; mealRecMore = false;
     const dlg = $("mealRec");
     if (!dlg.open) { try { dlg.showModal(); } catch { dlg.setAttribute("open", ""); } }
-    // the page's toast (flash, its 元に戻す) over the screen while it is open, put back as it closes
+    // the page's toast (flash, and a button of its own) over the screen while it is open, put back as it closes
     const st = $("status");
     if (st && st.parentElement !== dlg) { mealRecStatusHome = [st.parentElement, st.nextSibling]; dlg.append(st); }
     mealRecPick(SLOTS.includes(slot) ? slot : mealRecSlot());
@@ -18905,7 +18908,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!flashed || !sheetStatus.classList.contains("show")) return;
     sheetStatus.classList.remove("show");
     const left = flashed.until - Date.now();
-    if (left > 300) flash(flashed.msg, flashed.undo, left);
+    if (left > 300) flash(flashed.msg, flashed.undo, left, flashed.label); // (its button's own words: もう1回 stays もう1回)
   }
   // it slides back down (fades on wide screens) before it closes; instant when the page under it needs focus at once
   function closeSheet(instant) {

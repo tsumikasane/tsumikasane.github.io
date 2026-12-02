@@ -13,6 +13,17 @@ const WHEN = new Date("2026-11-16T12:00:00+09:00"), N = new Intl.NumberFormat("j
 const base = () => ({ weights: D.weights(), meals: D.meals(), workouts: D.workouts(), bodyDays: D.bodyDays(), settings: D.settings() });
 async function part(p, k) { await p.evaluate(({ P, k }) => localStorage.setItem(P + "dietPart", k), { P, k }); await p.reload(); await p.waitForTimeout(1000); }
 const off = (p, id) => p.evaluate((id) => document.getElementById(id)?.classList.contains("dt16-off"), id);
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, WHEN, { deviceScaleFactor: 1 });
@@ -48,14 +59,17 @@ const off = (p, id) => p.evaluate((id) => document.getElementById(id)?.classList
   let top = 9999;
   for (let i = 0; i < 30 && !(top >= 0 && top < 852); i++) { await p.waitForTimeout(200); top = await p.evaluate((id) => document.getElementById(id).getBoundingClientRect().top, lastId); }
   ok(top >= 0 && top < 852, "⑨ gone to (the card in sight)", [lastId, top]);
-  // ⑩ かくす (運動's): 1年の距離 hidden, taken back, hidden again and shown
+  // ⑩ かくす (運動's): 1年の距離 hidden (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back as it was
+  // kept), hidden again and shown
   await p.evaluate(() => window.scrollTo(0, 0));
   const ynm = await p.evaluate(() => document.querySelector('#dt16Toc-workout .dt16-toc-go[data-id="dt16Year"]')?.textContent);
+  const kept10 = await keep(p);
   await p.click(`#dt16Toc-workout button[aria-label="「${ynm}」をかくす"]`); await p.waitForTimeout(400);
   ok(!!ynm && await off(p, "dt16Year") && !(await p.isVisible("#dt16Year")) && ((await setting(p, "dietHide"))?.list || []).some((x) => x.id === "dt16Year" && x.name === ynm), "⑩ hidden", ynm);
   ok(/かくしたカード 1/.test(await txt(p, "#dt16Toc-workout summary")) && (await txt(p, "#dt16Toc-workout")).includes(`かくしたカード ${ynm} 出す`), "⑩ listed as hidden", await txt(p, "#dt16Toc-workout"));
-  await p.click(".toast-undo >> visible=true"); await p.waitForTimeout(400);
-  ok(!(await off(p, "dt16Year")) && await p.isVisible("#dt16Year"), "⑩ taken back");
+  ok(await noUndo(p), "⑩ said, with no 元に戻す");
+  await putBack(p, kept10);
+  ok(!(await off(p, "dt16Year")) && await p.isVisible("#dt16Year"), "⑩ (put back as it was kept: shown)");
   await p.click(`#dt16Toc-workout button[aria-label="「${ynm}」をかくす"]`); await p.waitForTimeout(400);
   await part(p, "workout");
   ok(await off(p, "dt16Year"), "⑩ still hidden after a reload");

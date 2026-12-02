@@ -19,7 +19,17 @@ const hold = (p, sel, ms = 700) => p.evaluate(async ({ sel, ms }) => {
   t.dispatchEvent(new PointerEvent("pointerdown", o)); await new Promise((f) => setTimeout(f, ms)); t.dispatchEvent(new PointerEvent("pointerup", o));
   t.dispatchEvent(new MouseEvent("click", { clientX: x, clientY: y, bubbles: true, cancelable: true, detail: 1 }));
 }, { sel, ms });
-const undo = async (p) => { await p.locator(".toast.show button", { hasText: "元に戻す" }).first().click(); await p.waitForTimeout(500); };
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date("2026-11-11T12:00:00+09:00"), { deviceScaleFactor: 1 });
@@ -28,6 +38,7 @@ const undo = async (p) => { await p.locator(".toast.show button", { hasText: "�
   const pct0 = await txt(p, "#mProgress");
   // the button under the eight
   ok(await p.isVisible("#mCrossAll") && (await txt(p, "#mCrossAll")) === "空いている 2 マスを×で埋める", "the button: 空いている 2 マスを×で埋める", await txt(p, "#mCrossAll"));
+  const kept = await keep(p);
   await p.click("#mCrossAll"); await p.waitForTimeout(500);
   let m = await chart(p);
   ok(JSON.stringify(m[6]) === '{"t":"","x":true}' && JSON.stringify(m[7]) === '{"t":"","x":true}' && (await toast(p)).includes("空いていた 2 マスを×で埋めました"), "both filled with ×, said", [m[6], m[7]]);
@@ -35,9 +46,11 @@ const undo = async (p) => { await p.locator(".toast.show button", { hasText: "�
   ok(await p.evaluate(() => getComputedStyle(document.querySelector('.m-cell[data-k="6"]'), "::before").content !== "none" && getComputedStyle(document.querySelector('.m-cell[data-k="6"] .m-plus')).display === "none"), "a large × in place of the ＋");
   ok(await p.isHidden("#mCrossRow"), "no empty one left: the button goes");
   ok((await txt(p, "#mProgress")) === pct0, "the progress as it was");
-  await undo(p);
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back, for what follows)
+  ok(await noUndo(p), "said, with no 元に戻す");
+  await putBack(p, kept);
   m = await chart(p);
-  ok(m[6] === null && m[7] === null && !(await p.evaluate(() => document.querySelector('.m-cell[data-k="6"]').classList.contains("crossed"))), "元に戻す: empty again");
+  ok(m[6] === null && m[7] === null && !(await p.evaluate(() => document.querySelector('.m-cell[data-k="6"]').classList.contains("crossed"))), "(put back as it was kept: empty again, on the page too)");
   // one held: its menu
   await hold(p, '.m-cell[data-k="6"]'); await p.waitForTimeout(200);
   let w = await menu(p);

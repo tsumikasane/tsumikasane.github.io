@@ -35,6 +35,17 @@ async function open(b, when = "08:30", data = DATA) {
 }
 const daySheet = async (p, d) => { await p.locator(`.cal-day[aria-label^="${Number(d.slice(5, 7))}月${Number(d.slice(8))}日"]`).first().click(); await p.waitForTimeout(600); };
 const closeSheet = async (p) => { await p.keyboard.press("Escape"); await p.waitForTimeout(500); };
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 
 (async () => {
   const b = await chromium.launch();
@@ -58,13 +69,16 @@ const closeSheet = async (p) => { await p.keyboard.press("Escape"); await p.wait
   ok(await p.isVisible("#dayShiftAdd"), "① シフトを追加 there (a job is set)");
   // ⑥ the free hours: taken out at the user's call (2026-11-18, tools/REMOVED.md)
   ok(!(await p.$("#dayFree")), "⑥ no free hours in the day's sheet");
-  // ③ the plans made often: one more today
+  // ③ the plans made often: one more today (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back,
+  // for ⑧'s hours)
   ok(await txt(p, "#dayOften") === "よく使う ジム 19:00〜20:00", "③ よく使う in the day's sheet", await txt(p, "#dayOften"));
+  const kept3 = await keep(p);
   await p.locator("#dayOften button").click(); await p.waitForTimeout(400);
   let evs = await ls(p, "events"), gym = evs.find((e) => e.title === "ジム" && e.date === today);
   ok(gym && gym.time === "19:00" && gym.endTime === "20:00" && gym.place === "駅前ジム" && !gym.repeat, "③ added today with its times and place", gym);
-  await p.locator(".toast-undo:visible").first().click(); await p.waitForTimeout(300);
-  ok(!(await ls(p, "events")).some((e) => e.title === "ジム" && e.date === today), "③ 元に戻す");
+  ok(await noUndo(p), "③ said, with no 元に戻す");
+  await putBack(p, kept3);
+  ok(!(await ls(p, "events")).some((e) => e.title === "ジム" && e.date === today), "③ (put back as it was kept)");
   // the shift's form in the sheet
   await p.locator('#calDayList button[aria-label^="コンビニの勤務"]').click(); await p.waitForTimeout(400);
   ok(await p.inputValue("#reStart") === "17:00" && await p.inputValue("#reEnd") === "22:00", "① the shift opens in the sheet");
@@ -124,8 +138,10 @@ const closeSheet = async (p) => { await p.keyboard.press("Escape"); await p.wait
   await p.locator('#calDays [data-days="1"]').click(); await p.waitForTimeout(500);
   ok(!(await txt(p, "#tgWx")), "⑤ 日: no weather for the day (taken out)", await txt(p, "#tgWx"));
   ok(await p.locator("#tgBody .tg-free").count() === 0, "⑥ 日: no free bands (taken out, 2026-11-18)");
-  // ④ 授業 held and moved down 3 hours
+  // ④ 授業 held and moved down 3 hours (the message's 元に戻す: taken out at the user's call, 2026-12-02; 授業 put back, for
+  // ゼミ's turn at 13:00 moved after it)
   const box = await p.locator('#tgBody .tg-ev[data-ev^="e1|"]').boundingBox(), colH = (await p.locator("#tgBody .tg-col").boundingBox()).height;
+  const kept4 = await keep(p);
   await p.mouse.move(box.x + box.width / 2, box.y + 5); await p.mouse.down(); await p.waitForTimeout(600);
   ok(await p.locator("#tgBody .tg-ghost").count() === 1, "④ held: lifted");
   await p.mouse.move(box.x + box.width / 2, box.y + 5 + colH / 8, { steps: 6 }); await p.waitForTimeout(100);
@@ -133,8 +149,9 @@ const closeSheet = async (p) => { await p.keyboard.press("Escape"); await p.wait
   await p.mouse.up(); await p.waitForTimeout(500);
   let e1 = (await ls(p, "events")).find((e) => e.id === "e1");
   ok(e1.time === "13:00" && e1.endTime === "15:00" && e1.date === today && await p.isHidden("#sheet .sheet-view:not([hidden]) #evEdit"), "④ moved to 13:00〜15:00, nothing opened", e1);
-  await p.locator(".toast-undo:visible").first().click(); await p.waitForTimeout(400);
-  ok((await ls(p, "events")).find((e) => e.id === "e1").time === "10:00", "④ 元に戻す");
+  ok(await noUndo(p), "④ said, with no 元に戻す");
+  await putBack(p, kept4);
+  ok((await ls(p, "events")).find((e) => e.id === "e1").time === "10:00", "④ (put back as it was kept)");
   // a press without holding still opens it
   await p.locator('#tgBody .tg-ev[data-ev^="e1|"]').click(); await p.waitForTimeout(500);
   ok(await p.inputValue("#edTitle") === "授業", "④ a plain press still opens the plan");
@@ -146,9 +163,7 @@ const closeSheet = async (p) => { await p.keyboard.press("Escape"); await p.wait
   evs = await ls(p, "events");
   const e5 = evs.find((e) => e.id === "e5"), moved = evs.find((e) => e.title === "ゼミ" && e.id !== "e5");
   ok(e5.skip?.includes(today) && moved && moved.date === today && moved.time === "15:00" && moved.endTime === "16:30" && !moved.repeat && moved.labelId === "l1", "④ a repeat's turn alone moved", [e5.skip, moved]);
-  await p.locator(".toast-undo:visible").first().click(); await p.waitForTimeout(400);
-  evs = await ls(p, "events");
-  ok(!evs.find((e) => e.id === "e5").skip?.length && !evs.some((e) => e.title === "ゼミ" && e.id !== "e5"), "④ 元に戻す: the repeat as it was");
+  ok(await noUndo(p), "④ a repeat's turn: said, with no 元に戻す");
   // the shift moved
   const sb = await p.locator('#tgBody .tg-ev.shift[data-shift="s1"]').boundingBox();
   await p.mouse.move(sb.x + sb.width / 2, sb.y + 5); await p.mouse.down(); await p.waitForTimeout(600);
@@ -200,8 +215,7 @@ const closeSheet = async (p) => { await p.keyboard.press("Escape"); await p.wait
   ok(g("月末の会")?.repeat === "monthlyLast" && g("月末の会").date === "2026-11-27", "⑩ the last Friday each month: kept (カレンダー その3)", g("月末の会"));
   ok(!g("中止") && !g("英語（変更）") && evs.filter((e) => e.title === "旅行").length === 1, "⑩ called off, a changed turn and one here already: not read in");
   ok(g("とても長い名前の予定で、七十五バイトを超える行がちゃんと折り返されても読めるかどうかを確かめる"), "⑩ a folded line read whole");
-  await p.locator(".toast-undo:visible").first().click(); await p.waitForTimeout(400);
-  ok(!(await ls(p, "events")).some((e) => e.icsUid?.startsWith("a-")), "⑩ 元に戻す: all taken back");
+  ok(await noUndo(p), "⑩ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   // ⑩ written out, then read in again: nothing twice
   const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 5000 }).catch(() => null), p.locator("#icsExport").click()]);
   const out = dl ? fs.readFileSync(await dl.path(), "utf8") : "";

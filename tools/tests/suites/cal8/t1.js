@@ -13,8 +13,18 @@ const setting = async (p, id) => (await ls(p, "settings")).find((x) => x.id === 
 const openDayOf = async (p, md) => { await p.evaluate((md) => [...document.querySelectorAll(".cal-day")].find((x) => x.getAttribute("aria-label").startsWith(md)).click(), md); await p.waitForTimeout(700); };
 const openPlan = async (p, md, title) => { await openDayOf(p, md); await p.locator("#calDayList .row-btn", { hasText: title }).first().click(); await p.waitForTimeout(700); };
 const closeSheet = async (p) => { for (let i = 0; i < 4 && (await p.evaluate(() => document.getElementById("daySheet").open)); i++) { await p.keyboard.press("Escape"); await p.waitForTimeout(700); } };
-const undo = async (p) => { await p.locator(".show button", { hasText: "元に戻す" }).first().click(); await p.waitForTimeout(600); };
 async function open(data = make(), when = "10:30", day = today) { const p = await phone(b, at(when, day), { deviceScaleFactor: 1 }); await seed(p, data, "calendar"); await p.waitForTimeout(900); return p; }
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 let b;
 
 (async () => {
@@ -42,16 +52,14 @@ let b;
   ok(e3.time === "10:00" && e3.endTime === "11:00", "② the plan where it was", e3);
   await closeSheet(p);
 
-  // ④ a ひな形 put on a day, and one kept from a day
+  // ④ a ひな形 put on a day (the message's 元に戻す: taken out at the user's call, 2026-12-02), and one kept from a day
   await openDayOf(p, "11月19日");
   await p.click("#cal8TplBtn"); await p.waitForTimeout(300);
   await p.click('#cal8TplBox [data-tpl="t1"]'); await p.waitForTimeout(700);
   let all = await ls(p, "events");
   const run = all.find((e) => e.title === "朝ラン" && e.date === "2026-11-19"), eng = all.find((e) => e.title === "英語" && e.date === "2026-11-19");
   ok(run && run.time === "06:30" && eng && eng.labelId === "l2" && eng.checks?.[0]?.text === "単語帳", "④ 平日's plans on 11/19", [run, eng]);
-  await undo(p);
-  all = await ls(p, "events");
-  ok(!all.some((e) => e.date === "2026-11-19"), "④ 元に戻す");
+  ok(await noUndo(p), "④ said, with no 元に戻す");
   await closeSheet(p);
   await openDayOf(p, "11月17日");
   await p.click("#cal8TplBtn"); await p.waitForTimeout(300);
@@ -64,19 +72,20 @@ let b;
   await p.click("#calFind"); await p.waitForTimeout(700);
   const sum = nos(await txt(p, ".cal-sum"));
   ok(sum.includes("勉強3時間/10時間"), "⑤ 勉強 3時間 / 10時間", sum);
-  // ⑨ what was found, changed at once
+  // ⑨ what was found, changed at once (the message's 元に戻す: taken out, 2026-12-02; the two deleted put back, for ⑧)
   await p.fill("#findText", "ゼミ"); await p.waitForTimeout(400);
   ok((await txt(p, ".cal8-bulk")).includes("見つかった予定 2件"), "⑨ the two found", await txt(p, ".cal8-bulk"));
   await p.selectOption("#cal8BulkLabel", "l2"); await p.waitForTimeout(600);
   ok((await ev(p, "e1")).labelId === "l2" && (await ev(p, "e7")).labelId === "l2", "⑨ both given 勉強");
-  await undo(p);
-  ok((await ev(p, "e1")).labelId === "l1" && !(await ev(p, "e7")).labelId, "⑨ 元に戻す");
+  ok(await noUndo(p), "⑨ said, with no 元に戻す");
+  const kept9 = await keep(p);
   await p.click("#cal8BulkDel"); await p.waitForTimeout(200);
   ok(!!(await ev(p, "e1")), "⑨ not deleted on the first press");
   await p.click("#cal8BulkDel"); await p.waitForTimeout(600);
   ok(!(await ev(p, "e1")) && !(await ev(p, "e7")), "⑨ deleted on the second");
-  await undo(p);
-  ok(!!(await ev(p, "e1")) && !!(await ev(p, "e7")), "⑨ 元に戻す");
+  ok(await noUndo(p), "⑨ deleted: said, with no 元に戻す");
+  await putBack(p, kept9);
+  ok(!!(await ev(p, "e1")) && !!(await ev(p, "e7")), "⑨ (put back as it was kept)");
   await closeSheet(p);
 
   // ⑧ the month printed

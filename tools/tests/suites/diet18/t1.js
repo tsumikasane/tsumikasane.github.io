@@ -19,6 +19,8 @@ async function rec(p, slot, panel) {
   if (panel && !(await p.evaluate((k) => document.getElementById({ often: "mealOften", sets: "dt4Sets", recipe: "dt18Recipe", label: "dt18Label", bulk: "dt8Bulk" }[k])?.classList.contains("mr-on"), panel))) { await p.click(panel === "bulk" ? "#mealRecBulk" : `#mealRecTiles button[data-tile="${panel}"]`); await p.waitForTimeout(250); }
 }
 async function unrec(p) { if (await p.evaluate(() => document.getElementById("mealRec").open)) { await p.click("#mealRecClose"); await p.waitForTimeout(200); } }
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 // the app's reckonings, done here from the example
 const days = (a, b) => Math.round((Date.parse(b + "T00:00:00Z") - Date.parse(a + "T00:00:00Z")) / 864e5);
 const ws = D.weights(), kgOn = new Map(ws.map((w) => [w.id, w.kg]));
@@ -33,6 +35,7 @@ const mmss = (s) => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 
   await part(p, "meal");
 
   // ① 手作り料理のカロリー: the カレー kept, put in; a サンドイッチ written (ゆで卵 the last time's, からし none), kept; カレー mended
+  // (the message's 元に戻す, which took the カレー put in and the サンドイッチ taken out back: taken out at the user's call, 2026-12-02)
   await rec(p, null, "recipe");
   let r = await txt(p, "#dt18Recipe");
   ok(/^手作り料理のカロリー 保存 1 カレー 1人分 350 kcal（4 人分） 記録 直す 消す レシピを作る/.test(r), "① the one kept", r);
@@ -40,8 +43,7 @@ const mmss = (s) => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 
   await p.click('#dt18Recipe button[aria-label="「カレー」を1人分記録する"]'); await p.waitForTimeout(400);
   let m = (await ls(p, "meals")).find((x) => x.text === "カレー");
   ok(m && m.kcal === 350 && m.date === D.DAY && m.slot === slot, "① カレー put in", [m, slot]);
-  await p.click(".toast-undo >> visible=true"); await p.waitForTimeout(400);
-  ok(!(await ls(p, "meals")).some((x) => x.text === "カレー"), "① taken back");
+  ok(await noUndo(p), "① said, with no 元に戻す");
   await p.click("#dt18Recipe .dt18-r-make > summary"); await p.waitForTimeout(200);
   await p.fill("#dt18RName", "サンドイッチ"); await p.fill("#dt18RServ", "2");
   await p.fill("#dt18RText", "食パン 4枚 600\nゆで卵\nハム 4枚 80\nレタス 20\nマヨネーズ 大さじ1 100\nからし 少々"); await p.waitForTimeout(200);
@@ -58,8 +60,7 @@ const mmss = (s) => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 
   ok(rs.length === 2 && rs[0].name === "カレー" && rs[0].id === "r1" && rs[0].one === 280 && rs[0].serv === 5, "① mended", rs);
   await p.click('#dt18Recipe button[aria-label="「サンドイッチ」を消す"]'); await p.waitForTimeout(400);
   ok(((await setting(p, "recipes"))?.list || []).length === 1, "① taken out");
-  await p.click(".toast-undo >> visible=true"); await p.waitForTimeout(400);
-  ok(((await setting(p, "recipes"))?.list || []).length === 2, "① brought back");
+  ok(await noUndo(p), "① taken out: said, with no 元に戻す");
   // ② 栄養成分表示から: 100 g あたり 250 kcal・P 10・F 8・C 35, 120 g eaten; then 1袋 180 kcal × 2
   await rec(p, null, "label");
   await p.fill("#dt18L-kcal", "250"); await p.fill("#dt18L-amt", "120"); await p.fill("#dt18L-p", "10"); await p.fill("#dt18L-f", "8"); await p.fill("#dt18L-c", "35"); await p.waitForTimeout(150);

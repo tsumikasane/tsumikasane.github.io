@@ -16,7 +16,6 @@ const menu = async (p, words) => { await p.click("#todoMore"); await p.waitForTi
 const hold = async (p, id) => { await p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`).closest("li").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), id); await p.waitForTimeout(300); };
 const items = (p) => p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent));
 const press = async (p, words) => { await p.locator("#todoMenuGroup button", { hasText: words }).first().click(); await p.waitForTimeout(500); };
-const undo = async (p) => { await p.locator("#sheetStatus button:visible, #status button:visible").first().click(); await p.waitForTimeout(500); };
 const heads = (p) => p.evaluate(() => [...document.querySelectorAll("#todoList .dayhead [role=heading]")].map((x) => x.textContent));
 const rowSub = (p, id) => p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`)?.closest("li")?.querySelector(".sub.due")?.innerText ?? null, id).then(flat);
 const firstRows = (p, n) => p.evaluate((n) => [...document.querySelectorAll("#todoList [data-check]")].slice(0, n).map((x) => x.dataset.check), n);
@@ -35,6 +34,17 @@ const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone
 const moreItems = async (p) => { await p.click("#todoMore"); await p.waitForTimeout(300); const xs = await items(p); await p.keyboard.press("Escape"); await p.waitForTimeout(300); return xs.map(flat); };
 const shown = (p) => p.evaluate(() => [...document.querySelectorAll("#todoList [data-check]")].map((x) => x.dataset.check).sort().join(","));
 const find = async (p, q) => { await p.fill("#todoSearch", q); await p.waitForTimeout(400); return shown(p); };
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 (async () => {
   const b = await chromium.launch();
   const p = await open(b, "2026-11-11T08:30:00+09:00");
@@ -50,20 +60,27 @@ const find = async (p, q) => { await p.fill("#todoSearch", q); await p.waitForTi
   ok((await rowSub(p, "c")).includes("はかっている25分"), "① the minutes since", await rowSub(p, "c"));
   await hold(p, "c");
   ok((await items(p)).map(flat).includes("はかるのをやめる（25分を足す）"), "① はかるのをやめる with the minutes", await items(p));
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the rest put back, for what follows)
+  const kept1 = await keep(p);
   await press(p, "はかるのをやめる");
   let c = await todo(p, "c");
   ok(c.focus === 25 && !c.runAt, "① stopped: its minutes added to the time spent", c);
   ok((await status(p)).includes("「メールに返信」に25分を足しました"), "① said so", await status(p));
-  await undo(p);
+  ok(await noUndo(p), "① said, with no 元に戻す");
+  await putBack(p, kept1);
   c = await todo(p, "c");
-  ok(c.runAt === NOW - 25 * 60e3 && !c.focus, "① 元に戻す: measured still, nothing added", c);
+  ok(c.runAt === NOW - 25 * 60e3 && !c.focus, "① (put back as it was kept): measured still, nothing added", c);
   await p.click('#todoList [data-check="c"]'); await p.waitForTimeout(900);
   c = await todo(p, "c");
   ok(c.done && c.focus === 25 && !c.runAt, "① checked off: its minutes added", c);
   ok((await status(p)).includes("はかった25分を足しました") && (await status(p)).includes("見積もり15分→実際25分"), "① said as it is done", await status(p));
-  await undo(p); await p.waitForTimeout(400);
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; taken back at once with its own check, in 完了)
+  ok(await noUndo(p), "① said as it is done, with no 元に戻す");
+  await p.click('#todoParts button[data-part="done"]'); await p.waitForTimeout(300);
+  await p.click('#todoList [data-check="c"]'); await p.waitForTimeout(600);
+  await p.click('#todoParts button[data-part="open"]'); await p.waitForTimeout(300);
   c = await todo(p, "c");
-  ok(!c.done && c.runAt === NOW - 25 * 60e3 && !c.focus, "① taken back at once: measured still", c);
+  ok(!c.done && c.runAt === NOW - 25 * 60e3 && !c.focus, "① taken back at once (in 完了): measured still", c);
   await W(p, "update", "c", { runAt: undefined }); await p.waitForTimeout(300);
   ok(!(await rowSub(p, "c")).includes("はかっている"), "① gone from its row once it isn't measured", await rowSub(p, "c"));
 
@@ -89,14 +106,18 @@ const find = async (p, q) => { await p.fill("#todoSearch", q); await p.waitForTi
   ok(l.ckDaily === true && l.ckDay === "2026-11-11", "③ set on the list, from tomorrow", l);
   ok((await status(p)).includes("あしたから毎朝チェックを外します"), "③ said so", await status(p));
   ok((await todo(p, "p1")).done && !(await todo(p, "p1")).ckOff, "③ nothing taken off today");
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the rest put back, for what follows: the list as
+  // the morning left it, once a day)
+  const kept3 = await keep(p);
   await W(p, "list", "l-pack", { ckDay: "2026-11-10" }); await p.waitForTimeout(1500); // (as the next morning would find it)
   const p1 = await todo(p, "p1"), p2 = await todo(p, "p2"), fresh = (await byText(p, "財布")).filter((t) => !t.done);
   ok(p1.ckOff === true && fresh.length === 1 && fresh[0].listId === "l-pack", "③ the one checked before today checked again", { p1, fresh });
   ok(p2.done && !p2.ckOff, "③ the one checked today left checked", p2);
   ok((await W(p, "lists")).find((x) => x.id === "l-pack").ckDay === "2026-11-11", "③ once a day");
   ok((await status(p)).includes("けさは「持ち物」の1件のチェックを外しました（毎朝）"), "③ said so", await status(p));
-  await undo(p);
-  ok(!(await todo(p, "p1")).ckOff && !(await byText(p, "財布")).some((t) => !t.done), "③ 元に戻す");
+  ok(await noUndo(p), "③ said, with no 元に戻す");
+  await putBack(p, kept3);
+  ok(!(await todo(p, "p1")).ckOff && !(await byText(p, "財布")).some((t) => !t.done) && (await W(p, "lists")).find((x) => x.id === "l-pack").ckDay === "2026-11-11", "③ (put back as it was kept)");
   await p.waitForTimeout(900);
   ok(!(await byText(p, "財布")).some((t) => !t.done), "③ not again that day");
   await menu(p, "「持ち物」の毎朝のリセットをやめる");

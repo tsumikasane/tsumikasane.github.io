@@ -14,6 +14,8 @@ const status = (p) => p.evaluate(() => [document.getElementById("status")?.textC
 const menu = async (p, words) => { await p.click("#todoMore"); await p.waitForTimeout(300); await p.locator("#todoMenuGroup button", { hasText: words }).first().click(); await p.waitForTimeout(500); };
 const hold = (p, id) => p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`).closest("li").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), id);
 const WHEN = new Date("2026-11-11T08:30:00+09:00");
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, WHEN, { deviceScaleFactor: 1 });
@@ -37,8 +39,7 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00");
   await p.locator("#td4ShopCard button", { hasText: "買い物を終える" }).click(); await p.waitForTimeout(600);
   await p.locator("#tdPanelBody button", { hasText: "記録しないで終える" }).click(); await p.waitForTimeout(600);
   ok((await todo(p, "s3")).paid === true && !(await ls(p, "expenses")).length && (await status(p)).includes("買い物を終えました"), "⑥ 記録しないで終える: paid, nothing in 家計簿");
-  await p.locator("#status button").click(); await p.waitForTimeout(500);
-  ok(!(await todo(p, "s3")).paid, "⑥ 元に戻す");
+  ok(await noUndo(p), "⑥ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.locator("#todoTabs button", { hasText: "ぜんぶ" }).click(); await p.waitForTimeout(300);
 
   // a filter kept as the app opens again; under きょうやるだけ, neither it nor its line

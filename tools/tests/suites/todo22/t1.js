@@ -16,7 +16,6 @@ const menu = async (p, words) => { await p.click("#todoMore"); await p.waitForTi
 const hold = async (p, id) => { await p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`).closest("li").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), id); await p.waitForTimeout(300); };
 const items = (p) => p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent));
 const press = async (p, words) => { await p.locator("#todoMenuGroup button", { hasText: words }).first().click(); await p.waitForTimeout(500); };
-const undo = async (p) => { await p.locator("#sheetStatus button:visible, #status button:visible").first().click(); await p.waitForTimeout(500); };
 const row = (p, id) => p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`)?.closest("li")?.innerText ?? null, id).then(flat);
 const { T } = D;
 const NOW = Date.parse("2026-11-11T08:30:00+09:00"), MIN = 60e3;
@@ -48,6 +47,17 @@ const wl = (p) => p.evaluate(() => window.__wl);
 // (the chips as a tap on each would: its check off, change told)
 const offMonths = (p, sel, ms) => p.evaluate(({ sel, ms }) => { for (const m of ms) { const x = document.querySelector(`${sel} input[value="${m}"]`); x.checked = false; x.dispatchEvent(new Event("change", { bubbles: true })); } }, { sel, ms });
 const saveSheet = async (p) => { await p.click("#recSave"); await p.waitForTimeout(800); };
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 (async () => {
   const b = await chromium.launch();
   const p = await open(b, "2026-11-11T08:30:00+09:00");
@@ -107,12 +117,15 @@ const saveSheet = async (p) => { await p.click("#recSave"); await p.waitForTimeo
   const shown = await p.evaluate(() => [...document.querySelectorAll(".td22-cmp-order .text")].map((x) => x.textContent));
   const names = await p.evaluate((ids) => ids.map((id) => window.__td22.get(id).text), want);
   ok(g.ids.length >= 5 && JSON.stringify(shown) === JSON.stringify(names), "④ the new one first each time: their order turned around", { shown, names, n });
+  const kept4 = await keep(p);
   await p.locator(".td22-cmp-go").click(); await p.waitForTimeout(700);
   const ranks = await Promise.all(want.map(async (id) => (await todo(p, id)).rank));
   ok(JSON.stringify(ranks) === JSON.stringify(want.map((_, i) => i + 1)), "④ put as their own order", ranks);
   ok((await status(p)).includes(`「きょう」の${want.length}件を、くらべた順に並べました`), "④ said", await status(p));
-  await undo(p);
-  ok((await Promise.all(want.map(async (id) => (await todo(p, id)).rank))).every((r) => r === undefined || r === null), "④ 元に戻す");
+  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the order put back as kept, for ⑦'s order)
+  ok(await noUndo(p), "④ said, with no 元に戻す");
+  await putBack(p, kept4);
+  ok((await Promise.all(want.map(async (id) => (await W(p, "get", id)).rank))).every((r) => r === undefined || r === null), "④ (put back as it was kept: the page takes it up)");
 
   // ---- ⑤ サブタスクを買い物リストに
   await hold(p, "cu");

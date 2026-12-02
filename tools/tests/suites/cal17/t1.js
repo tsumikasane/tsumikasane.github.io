@@ -14,11 +14,12 @@ const setting = async (p, id) => (await ls(p, "settings")).find((x) => x.id === 
 const openDayOf = async (p, md) => { await p.evaluate((md) => [...document.querySelectorAll(".cal-day")].find((x) => x.getAttribute("aria-label").startsWith(md)).click(), md); await p.waitForTimeout(700); };
 const openPlan = async (p, md, title) => { await openDayOf(p, md); await p.locator("#calDayList .row-btn", { hasText: title }).first().click(); await p.waitForTimeout(700); };
 const closeSheet = async (p) => { for (let i = 0; i < 6 && (await p.evaluate(() => document.getElementById("daySheet").open)); i++) { if (await p.evaluate(() => document.getElementById("discardAsk").open)) await p.click("#discardYes"); else await p.keyboard.press("Escape"); await p.waitForTimeout(700); } };
-const undo = async (p) => { await p.locator(".toast.show button", { hasText: "元に戻す" }).first().click(); await p.waitForTimeout(700); };
 const gear = async (p) => { await p.click("#calSettings"); await p.waitForTimeout(800); };
 const tap = (p, sel) => p.evaluate((sel) => document.querySelector(sel).click(), sel);
 const alarms = (p) => p.evaluate(() => window.__cal17.alarms(Date.now()));
 async function open(when = "10:00", day = today, data = make()) { const p = await phone(b, at(when, day), { deviceScaleFactor: 1 }); await seed(p, data, "calendar"); await p.waitForTimeout(900); return p; }
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 let b;
 
 (async () => {
@@ -36,13 +37,12 @@ let b;
   const cs = await setting(p, "calendar");
   ok(cs.barTime17 === true && cs.bands17 === true, "④⑤ on", cs);
   ok(!(await p.$("#cal17GapOn")) && !(await txt(p, "#daySheet")).includes("すきま時間のお知らせ"), "⑥ taken out: not in the gear");
-  // ② 研究 made one with ゼミ
+  // ② 研究 made one with ゼミ (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   ok(await p.isVisible("#cal17Merge"), "② under the labels");
   await p.selectOption("#cal17From", "l2"); await p.selectOption("#cal17To", "l1");
   await p.click("#cal17MergeGo"); await p.waitForTimeout(800);
   ok((await ev(p, "e2")).labelId === "l1" && (await ev(p, "e3")).labelId === "l1" && !(await ls(p, "labels")).some((l) => l.id === "l2"), "② 研究's plans are ゼミ's, 研究 gone");
-  await undo(p);
-  ok((await ev(p, "e2")).labelId === "l2" && (await ev(p, "e3")).labelId === "l2" && (await ls(p, "labels")).some((l) => l.id === "l2"), "② 元に戻す");
+  ok(await noUndo(p), "② said, with no 元に戻す");
   await closeSheet(p);
   await p.click("#calAdd"); await p.waitForTimeout(700);
   ok((await p.inputValue("#planTime")) === "11:00" && (await p.inputValue("#planEndTime")) === "11:30", "① a new plan of 30分", [await p.inputValue("#planTime"), await p.inputValue("#planEndTime")]);

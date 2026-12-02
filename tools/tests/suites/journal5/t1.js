@@ -11,7 +11,6 @@ const shown = (p, sel) => p.evaluate((sel) => { const e = document.querySelector
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "null"), { P, k });
 const entry = async (p, d) => ((await ls(p, "journal")) || []).find((j) => j.id === d);
 const val = (p) => p.inputValue("#journalText");
-const undo = async (p) => { await p.locator("#status button:visible, #sheetStatus button:visible").first().click(); await p.waitForTimeout(600); };
 const go = async (p, d) => { await p.fill("#sec-journal .datenav input[type=date]", d); await p.dispatchEvent("#sec-journal .datenav input[type=date]", "change"); await p.waitForTimeout(500); };
 const pick = (p, a, b) => p.evaluate(({ a, b }) => { const t = document.getElementById("journalText"); t.focus(); t.setSelectionRange(a, b); t.dispatchEvent(new Event("select")); }, { a, b });
 const PNG64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
@@ -28,6 +27,8 @@ const putPhotos = (p, days) => p.evaluate(({ days, b64 }) => new Promise((res, r
     tx.onerror = () => rej(tx.error);
   };
 }), { days, b64: PNG64 });
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date("2026-11-14T21:00:00+09:00"), { deviceScaleFactor: 1, acceptDownloads: true });
@@ -68,14 +69,13 @@ const putPhotos = (p, days) => p.evaluate(({ days, b64 }) => new Promise((res, r
   ok(dl1.suggestedFilename() === "nikki-2026-11-12-card.png" && fs.statSync(await dl1.path()).size > 5000, "④ saved", dl1.suggestedFilename());
   await p.click("#jn5PicClose"); await p.waitForTimeout(300);
 
-  // ⑦ タグの名前を変える: #カフェ → #喫茶店 (not inside 伏せ字), and 元に戻す
+  // ⑦ タグの名前を変える: #カフェ → #喫茶店 (not inside 伏せ字; the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.locator("#jnTagAll .jn-tag", { hasText: "カフェ" }).click(); await p.waitForTimeout(300);
   await p.locator("#jn5TagEdit button", { hasText: "の名前を変える" }).click(); await p.waitForTimeout(200);
   await p.fill("#jn5TagName", "喫茶店"); await p.locator("#jn5TagEdit button", { hasText: "変える" }).click(); await p.waitForTimeout(700);
   ok((await entry(p, "2026-11-03")).text === "文化の日。#喫茶店 に行った。｟#カフェ ひみつ｠" && (await entry(p, "2026-11-12")).text.endsWith("#喫茶店") && (await entry(p, "2026-11-01")).text.endsWith("#喫茶店"), "⑦ changed in every 日記, not in 伏せ字", (await entry(p, "2026-11-03")).text);
   ok((await txt(p, "#jnTagAll")).includes("#喫茶店3") && (await val(p)).endsWith("#喫茶店"), "⑦ the tag card and the field", await txt(p, "#jnTagAll"));
-  await undo(p);
-  ok((await entry(p, "2026-11-12")).text.endsWith("#カフェ") && (await entry(p, "2026-11-03")).text.startsWith("文化の日。#カフェ"), "⑦ 元に戻す");
+  ok(await noUndo(p), "⑦ said, with no 元に戻す");
 
   // ③ 飾り in 月の日記を読む (taken out at the user's call (2026-11-25, tools/REMOVED.md): the marks as typed), and ① 縦書きで読む
   await go(p, "2026-11-01");

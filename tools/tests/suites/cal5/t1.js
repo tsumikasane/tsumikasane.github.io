@@ -15,6 +15,17 @@ const openPlan = async (p, md, title) => { await openDayOf(p, md); await p.locat
 const closeSheet = async (p) => { for (let i = 0; i < 4 && (await p.evaluate(() => document.getElementById("daySheet").open)); i++) { await p.keyboard.press("Escape"); await p.waitForTimeout(700); } };
 const setVal = (p, id, v) => p.evaluate(({ id, v }) => { const t = document.getElementById(id); t.value = v; t.dispatchEvent(new Event("input", { bubbles: true })); t.dispatchEvent(new Event("change", { bubbles: true })); }, { id, v });
 async function open(data = make(), when = "10:00", day = today) { const p = await phone(b, at(when, day), { deviceScaleFactor: 1 }); await seed(p, data, "calendar"); await p.waitForTimeout(900); return p; }
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 let b;
 
 (async () => {
@@ -40,13 +51,15 @@ let b;
   ok((await txt(p, ".cal5-nth")) === "同じ名前の予定は、今年 3回目です", "⑨ the turn this year", await txt(p, ".cal5-nth"));
   ok(await p.evaluate(() => !document.querySelector(".cal5-pause")), "④ no お休み for a plan that doesn't repeat");
   await closeSheet(p);
-  // ④ in the plan opened: said, taken off, 元に戻す
+  // ④ in the plan opened: said, taken off (the message's 元に戻す: taken out, 2026-12-02; the rest put back, for what follows)
   await openPlan(p, "11月18日", "英会話");
   ok((await txt(p, ".cal5-pause .sub")).includes("11/23（月）〜12/6（日）の回はお休みです"), "④ the rest said", await txt(p, ".cal5-pause .sub"));
+  const kept4 = await keep(p);
   await p.click('.cal5-pause [data-k="pause-off"]'); await p.waitForTimeout(600);
   ok(!(await ev(p, "e2")).pauseFrom, "④ お休みをやめる");
-  await p.locator(".show button", { hasText: "元に戻す" }).first().click(); await p.waitForTimeout(600);
-  ok((await ev(p, "e2")).pauseFrom === "2026-11-23", "④ 元に戻す", await ev(p, "e2"));
+  ok(await noUndo(p), "④ said, with no 元に戻す");
+  await putBack(p, kept4);
+  ok((await ev(p, "e2")).pauseFrom === "2026-11-23" && (await txt(p, ".cal5-pause .sub"))?.includes("お休みです"), "④ (put back as it was kept: the page takes it up)", await txt(p, ".cal5-pause .sub"));
   await closeSheet(p);
 
   // ⑤ the year's birthdays and anniversaries, under 年's months: taken out with 年 (その2 ⑦) at the user's call
@@ -76,10 +89,12 @@ let b;
   p = await open();
   await p.click("#calFind"); await p.waitForTimeout(700);
   ok((await txt(p, ".cal5-dup")).includes("「ゼミ」"), "⑩ the same plan twice said", await txt(p, ".cal5-dup"));
+  const kept10 = await keep(p);
   await p.click('.cal5-dup [data-k="dup"]'); await p.waitForTimeout(600);
   ok(!(await ev(p, "e8")) && !!(await ev(p, "e7")), "⑩ made one, the first kept");
-  await p.locator(".show button", { hasText: "元に戻す" }).first().click(); await p.waitForTimeout(600);
-  ok(!!(await ev(p, "e8")), "⑩ 元に戻す");
+  ok(await noUndo(p), "⑩ said, with no 元に戻す");
+  await putBack(p, kept10);
+  ok(!!(await ev(p, "e8")), "⑩ (put back as it was kept)");
   // ⑦
   await p.click('.cal5-free [data-k="free-300"]'); await p.waitForTimeout(400);
   const free = await p.evaluate(() => [...document.querySelectorAll(".cal5-free-list li")].map((x) => x.innerText.replace(/\s+/g, "")));

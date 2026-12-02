@@ -10,7 +10,6 @@ const shown = (p, sel) => p.evaluate((sel) => { const e = document.querySelector
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "null"), { P, k });
 const entry = async (p, d) => ((await ls(p, "journal")) || []).find((j) => j.id === d);
 const val = (p) => p.inputValue("#journalText");
-const undo = async (p) => { await p.locator("#status button:visible, #sheetStatus button:visible").first().click(); await p.waitForTimeout(500); };
 const go = async (p, d) => { await p.fill("#sec-journal .datenav input[type=date]", d); await p.dispatchEvent("#sec-journal .datenav input[type=date]", "change"); await p.waitForTimeout(500); };
 const store = (p) => p.evaluate(() => new Promise((res) => { const r = indexedDB.open("tsumikasane-photos", 1); r.onsuccess = () => { const q = r.result.transaction("photos").objectStore("photos").getAll(); q.onsuccess = () => res(q.result.map((x) => ({ jnDay: x.jnDay, jnVoiceDay: x.jnVoiceDay, cap: x.cap, type: x.blob?.type, size: x.blob?.size }))); }; r.onerror = () => res([]); }));
 const PNG64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
@@ -36,6 +35,8 @@ const putMedia = (p, list) => p.evaluate(({ list, b64 }) => new Promise((res, re
     tx.onerror = () => rej(tx.error);
   };
 }), { list, b64: PNG64 });
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date("2026-11-14T21:00:00+09:00"), { deviceScaleFactor: 1 });
@@ -105,8 +106,7 @@ const putMedia = (p, list) => p.evaluate(({ list, b64 }) => new Promise((res, re
   await back.locator(".jn4-add-go").click(); await p.waitForTimeout(700);
   ok((await entry(p, "2026-11-07")).text === "立冬の日。寒くなった。\n\n（2026/11/14 追記）あとから一言", "⑨ added with today's date", (await entry(p, "2026-11-07")).text);
   ok((await ls(p, "jnHist"))?.["2026-11-07"]?.[0]?.t === "立冬の日。寒くなった。", "⑨ what it was, in 変更の履歴", await ls(p, "jnHist"));
-  await undo(p);
-  ok((await entry(p, "2026-11-07")).text === "立冬の日。寒くなった。", "⑨ 元に戻す");
+  ok(await noUndo(p), "⑨ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   // ⑧ 今週のふりかえり
   ok((await txt(p, "#jn4WeekHead")) === "今週のふりかえり" && (await txt(p, "#jn4WeekSum")).startsWith("4日"), "⑧ this week: 4 days", await txt(p, "#jn4WeekSum"));

@@ -12,9 +12,19 @@ const ev = async (p, id) => (await ls(p, "events")).find((e) => e.id === id);
 const openDayOf = async (p, md) => { await p.evaluate((md) => [...document.querySelectorAll(".cal-day")].find((x) => x.getAttribute("aria-label").startsWith(md)).click(), md); await p.waitForTimeout(700); };
 const openPlan = async (p, md, title) => { await openDayOf(p, md); await p.locator("#calDayList .row-btn", { hasText: title }).first().click(); await p.waitForTimeout(700); };
 const closeSheet = async (p) => { for (let i = 0; i < 4 && (await p.evaluate(() => document.getElementById("daySheet").open)); i++) { await p.keyboard.press("Escape"); await p.waitForTimeout(700); } };
-const undo = async (p) => { await p.locator(".show button", { hasText: "元に戻す" }).first().click(); await p.waitForTimeout(600); };
 const setVal = (p, id, v) => p.evaluate(({ id, v }) => { const t = document.getElementById(id); t.value = v; t.dispatchEvent(new Event("input", { bubbles: true })); t.dispatchEvent(new Event("change", { bubbles: true })); }, { id, v });
 async function open(data = make(), when = "10:30", day = today) { const p = await phone(b, at(when, day), { deviceScaleFactor: 1 }); await seed(p, data, "calendar"); await p.waitForTimeout(900); return p; }
+// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
+const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
+// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
+const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+async function putBack(p, kept) {
+  const q = await p.context().newPage();
+  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
+  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
+  await q.close(); await p.waitForTimeout(600);
+}
 let b;
 
 (async () => {
@@ -42,15 +52,17 @@ let b;
   ok(rows.some((r) => r.includes("歯医者") && r.includes("終わり")) && rows.some((r) => r.includes("買い物") && r.includes("いま")) && rows.some((r) => r.includes("映画") && r.includes("あと2時間30分")), "⑨ 終わり, いま and あと何分", rows);
   await closeSheet(p);
 
-  // ① a day's plans moved at once, then 元に戻す
+  // ① a day's plans moved at once, said (the message's 元に戻す: taken out, 2026-12-02; put back, for ⑩ on 11/16)
   await openDayOf(p, "11月16日");
   ok(await p.isVisible("#cal6DayBtn"), "① まとめて動かす under the list");
   await p.click("#cal6DayBtn"); await p.waitForTimeout(300);
   ok((await p.inputValue("#cal6DayTo")) === "2026-11-17", "① the next day to begin with");
+  const kept1 = await keep(p);
   await p.click('#cal6DayBox [data-k="day-move"]'); await p.waitForTimeout(700);
   ok((await ev(p, "e1")).date === "2026-11-17" && (await ev(p, "e3")).date === "2026-11-17", "① both moved", [(await ev(p, "e1")).date, (await ev(p, "e3")).date]);
-  await undo(p);
-  ok((await ev(p, "e1")).date === "2026-11-16" && (await ev(p, "e3")).date === "2026-11-16", "① 元に戻す");
+  ok(await noUndo(p), "① said, with no 元に戻す");
+  await putBack(p, kept1);
+  ok((await ev(p, "e1")).date === "2026-11-16" && (await ev(p, "e3")).date === "2026-11-16", "① (put back as it was kept)");
   await closeSheet(p);
   // a repeating plan's turn: copied as its own, then moved (taken out of it)
   await openDayOf(p, "11月18日");
