@@ -24780,7 +24780,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月2日 23:31"; // fa49332f (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月3日 0:21"; // a75eaec0 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -35863,8 +35863,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (document.activeElement !== $("cal13TrashWhen")) $("cal13TrashWhen").value = r.when;
     if (document.activeElement !== $("cal13TrashAt")) $("cal13TrashAt").value = r.at;
     $("cal13TrashWhen").disabled = $("cal13TrashAt").disabled = !r.on;
-    $("cal13TrashFoot").textContent = !r.items.length ? "ゴミを出す曜日を入れると、日のシートに出て、前の日の夜かその日の朝に通知でお知らせできます。"
+    // (with none put in yet: 「ゴミを出す曜日を入れると、日のシートに出て、前の日の夜かその日の朝に通知でお知らせできます。」, taken
+    // out at the user's call, 2026-12-02, tools/REMOVED.md; the foot hidden then. What it says once some are put in, kept)
+    const trashWords = !r.items.length ? ""
       : `${r.when === "eve" ? "前の日" : "その日"}の${r.at}に「${r.when === "eve" ? "あした" : "きょう"}は〇〇の日」と通知で届けます。` + (r.on ? (st !== "on" ? "通知を受け取るには、この端末で通知をオンにしてください。" : "") : "（お知らせはオフです）");
+    $("cal13TrashFoot").textContent = trashWords; $("cal13TrashFoot").hidden = !trashWords;
     const t = cal13AllDayAt();
     if (document.activeElement !== $("cal13AllDayAt")) $("cal13AllDayAt").value = t;
     for (const o of $("cal3AlarmAllDay").options) if (o.value !== "") o.textContent = cal3AllDayName(Number(o.value));

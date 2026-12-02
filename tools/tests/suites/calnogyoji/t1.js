@@ -37,7 +37,8 @@ const CAL = { id: "calendar", gyoji: true, updatedAt: 1 };
   });
   ok(!g.head && !g.ev && !/季節の行事|祝日のように（灰色で）出します/.test(g.text), "5. the gear: no 季節の行事 (カレンダーに出す, its words)", { head: g.head, ev: g.ev });
   ok(g.rev && g.past && g.afterTrash, "6. 1日のふりかえりのお知らせ and 過ぎた日 kept, just under ゴミの日", g.afterTrash);
-  await p.locator("#cal13TrashFoot").scrollIntoViewIfNeeded();
+  // (with no ゴミの日 put in, its foot hidden since its words were taken out, 2026-12-02: the form above it, looked at)
+  await p.locator("#cal13TrashForm").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/calnogyoji.png" });
   ok((await ls(p, "settings")).find((x) => x.id === "calendar")?.gyoji === true, "7. the setting kept as it was");
   ok(!p.errs.length, "no page errors", p.errs);
