@@ -122,7 +122,8 @@ async function putBack(p, kept) {
   await p.locator("#calFind").click(); await p.waitForTimeout(500);
   let sum = await txt(p, ".cal-sum");
   ok(sum.startsWith("11/8〜11/14・合計") && sum.includes("バイト 14 時間") && sum.includes("大学 3 時間 30 分") && sum.includes("ラベルなし 1 時間"), "⑧ this week by label", sum);
-  ok((await txt(p, "#findList")).includes("11月12日（木） 22:00 コンビニ 22:00〜05:00"), "① the shifts in これからの予定");
+  // (① the shifts in これからの予定: taken out with it at the user's call, 2026-12-02, tools/REMOVED.md; counted in 予定の時間)
+  ok(!(await txt(p, "#findList")).includes("これからの予定") && !(await txt(p, "#findList")).includes("22:00〜05:00"), "① no これからの予定 (taken out); the shifts in 予定の時間 (バイト 14 時間)");
   await p.locator('.cal-sum button:has-text("今月")').click(); await p.waitForTimeout(200);
   sum = await txt(p, ".cal-sum");
   ok(sum.startsWith("11/1〜11/30・合計") && sum.includes("大学 8 時間"), "⑧ this month (授業 2 h, ゼミ 4 × 1.5 h)", sum);

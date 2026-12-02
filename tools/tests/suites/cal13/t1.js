@@ -66,21 +66,12 @@ let b;
   ok(!(await p.$("#cal13EvOn")) && !(await p.$("#cal13EvForm")) && !(await txt(p, "#daySheet")).includes("季節の行事") && (await setting(p, "calendar")).gyoji === true, "① (taken out) not in the gear; the setting kept as it was");
   await closeSheet(p);
 
-  // ③ 空き時間を探す: 土日・祝日, 夜. (⑦ 最近追加した予定, 勉強会 11/18（水）18:00・きのうに追加 among them: taken out at the
-  // user's call, 2026-11-30, tools/REMOVED.md)
+  // ③ 空き時間を探す's いつ (平日・土日・祝日、午前・午後・夜): taken out with it at the user's call (2026-12-02,
+  // tools/REMOVED.md). (⑦ 最近追加した予定, 勉強会 11/18（水）18:00・きのうに追加 among them: taken out at the user's call,
+  // 2026-11-30, tools/REMOVED.md)
   await p.click("#calFind"); await p.waitForTimeout(700);
   ok(!(await p.$(".cal13-recent")) && !(await p.evaluate(() => document.body.innerText.includes("最近追加した予定"))), "⑦ (taken out) 最近追加した予定: gone");
-  await p.evaluate(() => { window.__shared = []; navigator.share = (d) => { window.__shared.push(d); return Promise.resolve(); }; });
-  await p.click('.cal5-free [data-k="free-120"]'); await p.waitForTimeout(300);
-  await p.click('[data-k="free-we"]'); await p.waitForTimeout(300);
-  let days = await p.evaluate(() => [...document.querySelectorAll(".cal5-free-list li")].map((x) => x.innerText.replace(/\s+/g, "")));
-  ok(days.length && days.every((x) => /（土）|（日）|11\/23/.test(x)), "③ 土日・祝日 only", days);
-  await p.click('[data-k="free-ev"]'); await p.waitForTimeout(300);
-  days = await p.evaluate(() => [...document.querySelectorAll(".cal5-free-list li")].map((x) => x.innerText.replace(/\s+/g, "")));
-  ok(days.length === 4 && days.every((x) => x.includes("18:00〜22:00")), "③ the evening (11/21 has ライブ till 21:00)", days);
-  await p.click('[data-k="free-share"]'); await p.waitForTimeout(300);
-  const sh = (await p.evaluate(() => window.__shared))[0];
-  ok(sh && sh.text.split("\n")[0] === "空いている時間（2 時間以上・土日・祝日・夜）" && sh.text.split("\n").slice(1).every((l) => /（[土日]）|11\/23/.test(l)), "③ what is sent says so", sh);
+  ok(!(await p.$('.cal13-free-f, [data-k="free-we"], [data-k="free-ev"], .cal5-free')) && !/土日・祝日|空き時間を探す/.test(await txt(p, "#findView")), "③ (taken out) no いつ to look for free time by");
   await closeSheet(p);
 
   // ⑩ 日にち未定の予定を空き時間に: taken out with the day's 空き時間 (the user's call, 2026-11-18, tools/REMOVED.md)

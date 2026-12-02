@@ -102,7 +102,8 @@ let b;
   await closeSheet(p);
 
   // ⑦ 重なっている予定, in 予定; ⑧ ふりかえり (予定's third view) taken off 2026-11-23, the user's call, with その3 ⑤'s
-  // 繰り返し beside it: no 見方 to switch, これから at once, the label chips under the field; the plans' ふりかえり kept,
+  // 繰り返し beside it: no 見方 to switch (これからの予定 itself taken out at the user's call, 2026-12-02), the label chips
+  // under the field; the plans' ふりかえり kept,
   // and found by their words
   p = await open();
   await p.click("#calFind"); await p.waitForTimeout(700);
@@ -115,7 +116,7 @@ let b;
   }));
   ok(!view.seg && !view.tabs.length && !view.notes, "⑧ gone: no これから・繰り返し・ふりかえり to switch, no list of ふりかえり", view);
   ok(view.order.join(",") === "rec-search,cal6FindLabels,findList", "the label chips right under the field", view.order);
-  ok((await txt(p, "#findList")).includes("これからの予定"), "これから at once");
+  ok(!(await txt(p, "#findList")).includes("これからの予定"), "no これからの予定 (taken out)");
   const e8 = await ev(p, "e8"), e9 = await ev(p, "e9");
   ok(e8?.notes?.["2026-11-10"]?.text === "楽しかった" && e9?.notes?.["2026-11-12"]?.mood === "bad", "the plans' ふりかえり kept as they were", [e8?.notes, e9?.notes]);
   await p.fill("#findText", "楽しかった"); await p.waitForTimeout(500);

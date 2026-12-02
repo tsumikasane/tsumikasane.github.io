@@ -4229,7 +4229,8 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal4-plan { display: grid; gap: 10px; }
 .cal4-plan .sub { margin: 0; color: var(--muted); font-size: var(--t-sub); }
 .cal4-lastnext { font-variant-numeric: tabular-nums; }
-/* カレンダー その5 ①〜⑩ (2026-11-14). ① a plan's length at a press, under 開始 and 終了 (and ⑦'s lengths to look for) */
+/* カレンダー その5 ①〜⑩ (2026-11-14). ① a plan's length at a press, under 開始 and 終了 (its row of chips kept for その8's 開始
+   and その11's いつまで; ⑦'s lengths to look for: taken out, 2026-12-02) */
 .cal5-lens { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .cal5-lens[hidden] { display: none; }
 .cal5-lens-head { margin-inline-end: 4px; color: var(--muted); font-size: var(--t-sub); }
@@ -4241,10 +4242,9 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal5-pause-row { display: flex; align-items: center; gap: 6px; }
 .cal5-pause-row input { flex: 1 1 0; min-width: 0; }
 .cal5-pause-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-.cal5-pause .sub, .cal5-free .sub { margin: 0; color: var(--muted); font-size: var(--t-sub); }
-/* ⑦ 空き時間を探す, ⑧ 日にち未定の予定, ⑩ the same plan twice: in 予定 */
-.cal5-free { display: grid; gap: 10px; }
-.cal5-free-list > li.btn-row { padding: 0; }
+.cal5-pause .sub { margin: 0; color: var(--muted); font-size: var(--t-sub); }
+/* ⑧ 日にち未定の予定, ⑩ the same plan twice: in 予定 (⑦ 空き時間を探す, .cal5-free: taken out at the user's call, 2026-12-02,
+   tools/REMOVED.md) */
 /* (⑧'s field and 追加, .cal5-some-add, and the words under them: taken out at the user's call, 2026-12-02, tools/REMOVED.md) */
 .cal5-some-row { display: flex; align-items: center; gap: 8px; }
 .cal5-some-row .body { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
@@ -4392,8 +4392,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 /* ③ 1年前のきょう, in the day's sheet */
 .cal10-ago { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; justify-self: start; min-height: 36px; padding: 0 var(--space-2); text-align: start; }
 .cal10-ago-head { color: var(--muted); font-size: var(--t-sub); font-weight: 400; }
-/* ④ カウントダウン, in 予定 */
-.cal10-count .cal10-left { flex: none; min-width: 5.5em; color: var(--c-cal); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* (④ カウントダウン in 予定, .cal10-count: taken out at the user's call, 2026-12-02, tools/REMOVED.md) */
 /* ⑥ よく使う時刻, beside 開始's buttons */
 .cal10-often { display: inline-flex; align-items: baseline; gap: 4px; }
 .cal10-often-w { color: var(--muted); font-size: 10px; font-weight: 400; }
@@ -4413,8 +4412,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal11-date { margin-bottom: 12px; }
 #planTel, #edTel { flex: 1 1 auto; min-width: 0; }
 .cal11-night .link-btn { display: inline; min-height: 0; padding: 0; font: inherit; font-weight: 600; }
-/* カレンダー その12: ① 空き時間を送る, ④ いまの授業・次の授業, ⑤ 次の回までにやること, ⑥ この回はお知らせしない, ⑦ 移動が間に合わない, ⑨ お知らせする日, ⑩ 待ち合わせの連絡 (⑧ 声で入れる taken out, 2026-11-23) */
-.cal12-free-share { justify-self: start; }
+/* カレンダー その12: (① 空き時間を送る: taken out, 2026-12-02) ④ いまの授業・次の授業, ⑤ 次の回までにやること, ⑥ この回はお知らせしない, ⑦ 移動が間に合わない, ⑨ お知らせする日, ⑩ 待ち合わせの連絡 (⑧ 声で入れる taken out, 2026-11-23) */
 .cal12-tt { display: grid; gap: 4px; margin-bottom: 12px; }
 .cal12-tt p { display: flex; gap: 8px; margin: 0; overflow-wrap: anywhere; }
 .cal12-tt strong { flex: none; color: var(--accent); }
@@ -18449,7 +18447,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   let planCopy = false; // that form holds a copy of a plan (この予定を複製)
   let planFromTodo = false; // that form was filled from a ToDo's sheet (この内容で予定を作る)
   let findOpen = false, dayFromFind = false; // the sheet holds 予定 (the magnifier); a day was opened from it, which 戻る goes back to
-  let findPages = 1; // how many three months これからの予定 shows (もっと見る adds three more)
+  // (findPages, how many three months これからの予定 showed (もっと見る adding three more): taken out with it at the user's
+  // call, 2026-12-02, tools/REMOVED.md)
   let monthPick = false; // the sheet holds the month picker, opened from the month's name
   let todoNew = false; // the sheet holds a new ToDo's form, opened from the ＋ beside ToDo's title
   let alarmFor = null; // the sheet holds a plan's 通知アラーム, over its form: "plan" (a new one) or "ed" (one being changed)
@@ -18691,7 +18690,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function openFind(byKey) {
     if (sheetEl.open) return;
     resetSheet();
-    findOpen = true; findPages = 1; $("findText").value = ""; $("findClear").hidden = true;
+    findOpen = true; $("findText").value = ""; $("findClear").hidden = true;
     renderFind(); syncSheetHead();
     presentSheet(byKey, "find");
   }
@@ -18707,31 +18706,23 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     ...goals.items.filter((g) => !g.done && !g.pausedAt && g.deadline).map((g) => ({ date: g.deadline, text: g.title, chip: "目標", hue: goalHue(g), sub: "目標の期限" })),
     ...cellDues().map((x) => ({ date: x.deadline, text: x.title, chip: "目標", hue: goalHue(x), sub: `マスの期限・${x.cell.goal}` })),
   ];
-  // anything after a day: a plan's turn (five years ahead) or a deadline, for もっと見る
-  const anyAfter = (d) => dueItems().some((x) => x.date > d) || events.items.some((e) => turnStarts(e, addDays(d, 1), addDays(d, 1830)).some((s) => s > d));
   function renderFind() {
     renderCal6FindChips(); // (カレンダー その6 ⑥ ラベルで絞り込む)
     const q = foldText($("findText").value.trim()), groups = [];
     const dayHead = (d) => el("h3", { class: "group-head" }, (relLabel(d) ? relLabel(d) + "・" : "") + fmtMDW(d));
     // a day's rows: its plans, then its deadlines
-    const dayGroup = (d, turns, dues, sh = []) => [dayHead(d), el("ul", { class: "list card" },
-      turns.map((t) => planRow(t, () => openDayFromFind(t.start), "の日を開く")), sh.map((p) => shiftRow(p.x, () => openDayFromFind(d))), dues.map(dueRow))];
+    const dayGroup = (d, turns, dues) => [dayHead(d), el("ul", { class: "list card" },
+      turns.map((t) => planRow(t, () => openDayFromFind(t.start), "の日を開く")), dues.map(dueRow))];
     if (!q) {
-      // what is coming, by day: the plans (a run once, on its first day or today) and the ToDo and goal deadlines; three
-      // months at first, three more each time もっと見る is pressed
-      const end = addDays(todayKey, 92 * findPages - 1), by = turnsByDay(todayKey, end), sb = shiftsByDay(todayKey, end); // (① the shifts too)
-      const dues = groupBy(dueItems().filter((x) => x.date >= todayKey && x.date <= end), (x) => x.date);
-      for (const d of [...new Set([...by.keys(), ...dues.keys(), ...sb.keys()])].sort()) {
-        const turns = (by.get(d) || []).filter((t) => (t.day === 0 || d === todayKey) && cal6FindOk(t.e)), dd = cal6FindOn() ? [] : dues.get(d) || [], sh = cal6FindOn() ? [] : (sb.get(d) || []).filter((p) => p.first); // (その6 ⑥)
-        if (turns.length || dd.length || sh.length) groups.push(...dayGroup(d, turns, dd, sh));
-      }
-      const more = anyAfter(end) ? el("div", { class: "card" }, el("button", { type: "button", class: "link-btn sheet-row", id: "findMore", onclick: () => { findPages++; renderFind(); } }, "もっと見る")) : null;
-      // the ToDos past their 期限 first, each opening its day, as ToDo's page puts them (the user's call: 予定 showed only
+      // (これからの予定, what was coming by day — the plans (a run once, on its first day or today), the ToDo and goal
+      // deadlines and the shifts, three months at a time with もっと見る, or これから3か月の予定はありません。 — taken out at
+      // the user's call, 2026-12-02, tools/REMOVED.md: nothing typed, no plans are listed)
+      // the ToDos past their 期限, each opening its day, as ToDo's page puts them (the user's call: 予定 showed only
       // what was ahead, so they went unseen)
       const late = cal6FindOn() ? [] : todos.items.filter((t) => !t.done && t.due && t.due < todayKey).sort(todoOrder); // (その6 ⑥: none while a label is picked)
       const lateGroup = late.length ? [el("h3", { class: "group-head warn" }, "期限切れの ToDo"), el("ul", { class: "list card" },
         late.map((t) => dueRow({ date: t.due, text: t.text, chip: "ToDo", hue: "var(--c-todo)", sub: `${daysBetween(t.due, todayKey)} 日過ぎています・${fmtDay(t.due)}` })))] : [];
-      setChildren($("findList"), cal5FindCards(), sumSection(), lateGroup, groups.length ? [el("h3", { class: "group-head" }, "これからの予定"), ...groups] : el("div", { class: "card empty" }, findPages > 1 ? "この先の予定はありません。" : "これから3か月の予定はありません。"), more);
+      setChildren($("findList"), cal5FindCards(), sumSection(), lateGroup);
       return;
     }
     // what was found: each plan once, at its next turn (or its last, if they are all past), and the deadlines; its name,
@@ -21117,8 +21108,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ⑥ the free hours: the gaps of 30 minutes or more between the plans with a time and the shifts, within the hours set
-  // (8:00〜22:00 at first); none on a day gone by, today's from now. What looks for them (空き時間を探す, 次の空き時間, ToDo
-  // and 目標) has them; the calendar shows them no more (its bands in 週 and 日 and the list in a day's sheet, with their
+  // (8:00〜22:00 at first); none on a day gone by, today's from now. What looks for them (ToDo and 目標, the day's
+  // 文字で送る; 空き時間を探す and 次の空き時間 taken out) has them; the calendar shows them no more (its bands in 週 and 日 and the list in a day's sheet, with their
   // switch, taken out at the user's call, 2026-11-18; the callers' true, from when they were shown or not, is no more read)
   function freeHours() {
     const s = calSet(), ok = (t) => /^([01]\d|2[0-4]):[0-5]\d$/.test(t || "");
@@ -21716,7 +21707,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   $("wxHere").addEventListener("click", wxAsk);
   $("wxForget").addEventListener("click", () => { lsJsonPut(WX_PLACE, null); lsJsonPut(WX_DATA, null); wxError = ""; syncWxSettings(); renderHome(); flash("天気の場所を消しました"); });
   // カウントダウン at the calendar's foot, at 週's right (the user's call, 2026-11-27: きょう's tile moved there): the plans
-  // marked for it as 予定を探す lists them (カレンダー その10 ④: each by its next turn, 中止 left out, the nearest first),
+  // marked for it (カレンダー その10 ④: each by its next turn, 中止 left out, the nearest first; 予定を探す's list of them
+  // taken out, 2026-12-02),
   // else the nearest plan, else none; the name small over the days left; pressed, them all, each opening its day
   function calCdNow() {
     const cds = calTen ? cal10Countdowns() : [];
@@ -24813,7 +24805,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月2日 15:38"; // 4d455dfa (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月2日 21:30"; // 81c542df (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -33694,10 +33686,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ---------- カレンダー その5 ①〜⑩ (the user's calls, 2026-11-14): a plan's length at a press (①), which day of a run a
   // day is (②), the day's planned hours (③), a repeat resting for a while (④), (⑤ the year's birthdays and anniversaries:
-  // taken out with 年, 2026-11-24), next week's plans as a notification (⑥), days with a long free time (⑦), plans with no day yet (⑧), the turn of
+  // taken out with 年, 2026-11-24), next week's plans as a notification (⑥), days with a long free time (⑦, taken out 2026-12-02), plans with no day yet (⑧), the turn of
   // the same plan this year (⑨), and the same plan put in twice made one (⑩) ----------
   // (what was there calls in here; before this part has run, as the page opens, these do nothing)
-  var calFive = false, cal5FreeLen = 0, cal5SomeFor = null;
+  var calFive = false, cal5SomeFor = null;
 
   // (① 長さのボタン, 30分〜3時間, taken out: the user's call, 2026-11-23, tools/REMOVED.md; the form's length, cal5Len,
   // stays for よく使う時刻)
@@ -33824,27 +33816,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   $("cal5WeekWd").addEventListener("change", (ev) => saveCal5Week({ wd: Number(ev.target.value) }));
   $("cal5WeekAt").addEventListener("change", (ev) => { if (isHm(ev.target.value)) saveCal5Week({ at: ev.target.value }); });
 
-  // ⑦ 空き時間を探す (予定, empty): a length pressed, the next 14 days with that much free in the free hours (the day's plans,
-  // the way there and the shifts left out), each with its longest; pressed, its day
-  function cal5FreeDays(len) {
-    const out = [], last = addDays(todayKey, 13), tb = turnsByDay(todayKey, last), sb = shiftsByDay(todayKey, last);
-    for (let i = 0; i < 14; i++) {
-      const d = addDays(todayKey, i), slots = cal13Clip(d, freeSlots(d, tb.get(d) || [], sb.get(d) || [], true)).filter((s) => s[1] - s[0] >= len); // (その13 ③)
-      if (slots.length) out.push({ d, slot: slots.reduce((a, b) => (b[1] - b[0] > a[1] - a[0] ? b : a)) });
-    }
-    return out;
-  }
-  function cal5FreeCard() {
-    const lens = [60, 120, 180, 300, ...(calTen ? [-1] : [])], found = cal5FreeLen === -1 ? cal10EmptyDays().filter((x) => cal13DayOk(x.d)) : cal5FreeLen ? cal5FreeDays(cal5FreeLen) : null; // (その10 ⑧ 予定のない日)
-    return [el("h3", { class: "group-head" }, "空き時間を探す"), el("div", { class: "card pad cal5-free" },
-      el("div", { class: "cal5-lens", role: "group", "aria-label": "探す空き時間の長さ" }, el("span", { class: "cal5-lens-head" }, "これから2週間で"),
-        lens.map((m) => el("button", { type: "button", class: "chip-btn", "data-k": "free-" + m, "aria-pressed": String(cal5FreeLen === m), onclick: () => { cal5FreeLen = cal5FreeLen === m ? 0 : m; renderFind(); } }, m === -1 ? "予定のない日" : `${durText(m)}以上`))), cal13FreeFilters(), // (その13 ③ 平日・土日、午前・午後・夜)
-      found ? (found.length ? el("ul", { class: "list cal5-free-list" }, found.map(({ d, slot }) => el("li", { class: "btn-row" },
-        el("button", { type: "button", class: "row-btn nav", "aria-label": `${fmtMDW(d)} ${slotText(slot)} が空いています。この日を開く`, onclick: () => openDayFromFind(d) },
-          el("span", { class: "body" }, el("span", { class: "text" }, (relLabel(d) ? relLabel(d) + "・" : "") + fmtShort(d)), el("span", { class: "sub" }, `${slotText(slot)}（${durText(slot[1] - slot[0])}）`)),
-          el("span", { class: "chev" }, icon("next", 16))))))
-        : el("p", { class: "sub" }, cal5FreeLen === -1 ? "これから2週間に、予定のない日はありません。" : `これから2週間に、${durText(cal5FreeLen)}以上の空き時間はありません。`)) : null, cal12FreeShare(found))]; // (その12 ① 文字で送る)
-  }
+  // (⑦ 空き時間を探す in 予定 — これから2週間で 1〜5時間以上 (and その10 ⑧ 予定のない日), each day's longest free time, a
+  // press away from its day — taken out at the user's call, 2026-12-02, tools/REMOVED.md, with what went with it: その10
+  // ⑧, その12 ① 文字で送る and その13 ③ いつ (平日・土日・祝日、午前・午後・夜). The free hours themselves (freeSlots) stay
+  // for the others that look for them)
 
   // ⑧ 日にち未定の予定: plans with no day yet, in 予定 while nothing is looked for: taken off, and 日を決める opening a new
   // plan of that name (on today, its day to change); once that plan is added, it goes from the list. Kept with the
@@ -33900,8 +33875,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("p", {}, `同じ予定が2つ以上入っています（${names.slice(0, 3).map((t) => `「${t}」`).join("")}${names.length > 3 ? `ほか${names.length - 3}件` : ""}、余分なもの ${extra.length}件）`),
       el("button", { type: "button", class: "btn sm", "data-k": "dup", onclick: () => removeWithUndo(events, extra.map((e) => e.id), `${extra.length}件の同じ予定をまとめました`) }, "1つずつにまとめる"))];
   }
-  // 予定 while nothing is typed (renderFind calls in): ⑩, ⑦ and ⑧ over what is coming
-  function cal5FindCards() { return calFive ? [...cal5DupCard(), ...cal7ClashCard(), ...cal10CountCard(), ...cal5FreeCard(), ...cal5SomeCard(), ...cal17Album()] : null; } // (その7 ⑦ 重なっている予定; その9 ③④ 人と場所: taken out, 2026-11-30)
+  // 予定 while nothing is typed (renderFind calls in): ⑩ and ⑧
+  function cal5FindCards() { return calFive ? [...cal5DupCard(), ...cal7ClashCard(), ...cal5SomeCard(), ...cal17Album()] : null; } // (その7 ⑦ 重なっている予定; その9 ③④ 人と場所: taken out, 2026-11-30; その10 ④ カウントダウン and ⑦ 空き時間を探す: taken out, 2026-12-02)
 
   // drawn with the calendar: ③ in the day's sheet, ⑥'s settings, ① the forms, ⑧ a plan made from the list
   function renderCalFive() {
@@ -34097,7 +34072,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const cal6FindOn = () => calSix && !!cal6FindLabel;
   function renderCal6FindChips() {
     if (!calSix) return;
-    if (!sheetEl.open) { cal6FindLabel = ""; cal5FreeLen = 0; } // (予定 opened afresh: all of it, and その5 ⑦ asking nothing)
+    if (!sheetEl.open) cal6FindLabel = ""; // (予定 opened afresh: all of it)
     const ls = sortedLabels();
     if (cal6FindLabel && !labels.get(cal6FindLabel)) cal6FindLabel = "";
     cal6FindChips.hidden = !ls.length;
@@ -34923,8 +34898,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   calNine = true;
 
   // ---------- カレンダー その10 ①〜⑩ (the user's calls, 2026-11-14): a monthly repeat on a few of its weeks (①), a word
-  // for one turn of a repeat (②), the same day a year ago (③), the countdowns in a list (④), the notifications to come
-  // (⑤), the start times used often (⑥), one's own stamps (⑦), the days with nothing (⑧), how one gets there (⑨), and the
+  // for one turn of a repeat (②), the same day a year ago (③), the countdowns in a list (④; the list in 予定 taken out 2026-12-02), the notifications to come
+  // (⑤), the start times used often (⑥), one's own stamps (⑦), the days with nothing (⑧, taken out 2026-12-02), how one gets there (⑨), and the
   // time to get ready (⑩) ----------
   // (what was there calls in here; before this part has run, as the page opens, these do nothing: those it calls are
   // function declarations, there from the start)
@@ -35010,7 +34985,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return ts.length ? { d: ago, names: ts.map((t) => oneLine(t.e.title)) } : null;
   }
 
-  // ④ カウントダウン (予定, empty): the plans with カウントダウン on, how many days to each, the nearest first; pressed, its day
+  // ④ カウントダウン: the plans with カウントダウン on, how many days to each, the nearest first, for the calendar's foot (at
+  // 週's right: renderCalCd). (Their list in 予定 while nothing is typed, each a press away from its day: taken out at the
+  // user's call, 2026-12-02, tools/REMOVED.md; the countdowns elsewhere stay)
   function cal10Countdowns() {
     const out = [];
     for (const e of events.items) {
@@ -35019,16 +34996,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       if (next) out.push({ e, d: next, left: daysBetween(todayKey, next) });
     }
     return out.sort((a, b) => a.left - b.left).slice(0, 10);
-  }
-  function cal10CountCard() {
-    if (!calTen) return [];
-    const xs = cal10Countdowns();
-    if (!xs.length) return [];
-    return [el("h3", { class: "group-head" }, "カウントダウン"), el("ul", { class: "list card cal10-count" }, xs.map((x) => el("li", { class: "btn-row" },
-      el("button", { type: "button", class: "row-btn nav", "aria-label": `「${x.e.title}」まで${x.left ? `あと${x.left}日` : "きょう"}（${fmtMDW(x.d)}）。この日を開く`, onclick: () => openDayFromFind(x.d) },
-        el("span", { class: "num cal10-left" }, x.left ? `あと${x.left}日` : "きょう"),
-        el("span", { class: "body" }, el("span", { class: "text" }, x.e.title), el("span", { class: "sub" }, fmtDay(x.d))),
-        el("span", { class: "chev" }, icon("next", 16))))))];
   }
 
   // ⑤ これから届く予定のお知らせ (in the gear): the next ten of the calendar's own, when and what, as they will come
@@ -35076,15 +35043,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (had) cal10StampBox.querySelector(`[data-s="${had}"]`)?.focus();
   }
 
-  // ⑧ 予定のない日 (その5 ⑦'s 空き時間を探す): the days of the next two weeks with no plan and no shift at all
-  function cal10EmptyDays() {
-    const last = addDays(todayKey, 13), tb = turnsByDay(todayKey, last), sb = shiftsByDay(todayKey, last), hidden = calHidden(), fh = freeHours(), out = [];
-    for (let i = 0; i < 14; i++) {
-      const d = addDays(todayKey, i), ts = (tb.get(d) || []).filter((t) => onCalendar(t.e, hidden) && !cal4Cx(t.e, t.start));
-      if (!ts.length && !(sb.get(d) || []).length) out.push({ d, slot: [minOf(fh.from), minOf(fh.to)] });
-    }
-    return out;
-  }
+  // (⑧ 予定のない日, the days of the next two weeks with no plan and no shift, as その5 ⑦'s 空き時間を探す: taken out with
+  // it at the user's call, 2026-12-02, tools/REMOVED.md)
 
   // ⑨ 移動手段 (電車・バス・車・自転車・徒歩) beside 移動時間: in a day's list (電車で移動 30 分; in 出発のお知らせ too, till it was taken out, 2026-11-30)
   const CAL10_BY = ["電車", "バス", "車", "自転車", "徒歩"];
@@ -35408,7 +35368,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   calEleven = true;
 
-  // ---------- カレンダー その12 ①〜⑩ (the user's calls, 2026-11-15): the free hours sent as words (①), leaving earlier in the
+  // ---------- カレンダー その12 ①〜⑩ (the user's calls, 2026-11-15): the free hours sent as words (①, taken out 2026-12-02), leaving earlier in the
   // rain (②), the time to go home with its notification (③), the class going on and the next in the timetable (④), what
   // to do by a repeat's next turn put in ToDo (⑤), a turn without its notifications (⑥), a way there too short after the
   // plan before (⑦), a plan's name by voice (⑧), the days before a countdown's day as notifications (⑨), and words to
@@ -35417,26 +35377,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // function declarations, there from the start)
   var calTwelve = false;
 
-  // ① 空いている時間を送る: under 空き時間を探す (予定), what was found as words to send (each day's free hours of that
-  // length, or the days with nothing), for a time to meet to be picked
-  function cal12FreeText() {
-    const len = cal5FreeLen, last = addDays(todayKey, 13);
-    if (len === -1) {
-      const days = cal10EmptyDays().filter((x) => cal13DayOk(x.d)).map((x) => fmtShort(x.d)); // (その13 ③)
-      return days.length ? `予定のない日（${[`${fmtMD(todayKey)}〜${fmtMD(last)}`, ...cal13FreeWords(true)].join("・")}）\n${days.join("、")}` : "";
-    }
-    const tb = turnsByDay(todayKey, last), sb = shiftsByDay(todayKey, last), lines = [];
-    for (let i = 0; i < 14; i++) {
-      const d = addDays(todayKey, i), slots = cal13Clip(d, freeSlots(d, tb.get(d) || [], sb.get(d) || [], true)).filter((s) => s[1] - s[0] >= len); // (その13 ③)
-      if (slots.length) lines.push(`${fmtShort(d)} ${slots.map(slotText).join("、")}`);
-    }
-    return lines.length ? `空いている時間（${[`${durText(len)}以上`, ...cal13FreeWords()].join("・")}）\n${lines.join("\n")}` : "";
-  }
-  function cal12FreeShare(found) {
-    if (!calTwelve || !found || !found.length) return null;
-    return el("button", { type: "button", class: "btn sm ghost cal12-free-share", "data-k": "free-share", onclick: () => { const t = cal12FreeText(); if (t) calShare(cal5FreeLen === -1 ? "予定のない日" : "空いている時間", t); } },
-      cal5FreeLen === -1 ? "予定のない日を文字で送る" : "この空き時間を文字で送る");
-  }
+  // (① 空いている時間を送る, under 空き時間を探す (この空き時間を文字で送る・予定のない日を文字で送る): taken out with it at
+  // the user's call, 2026-12-02, tools/REMOVED.md. The day's 文字で送る (空き時間（7日）) is its own, and stays)
 
   // (② 雨の日は早めに出発, 「雨の予報のとき」 in the gear under 出発のお知らせ (rain or snow on the way there in the forecast
   // kept, leaving that much earlier): taken out at the user's call with it, 2026-11-30, tools/REMOVED.md. The settings'
@@ -35680,7 +35622,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   calTwelve = true;
 
   // ---------- カレンダー その13 ①〜⑩ (the user's calls, 2026-11-15): the season's days on the calendar (①, taken out 2026-11-30), the days the
-  // rubbish goes out, with a notification (②), 空き時間を探す on weekdays or weekends, mornings, afternoons or evenings (③),
+  // rubbish goes out, with a notification (②), 空き時間を探す on weekdays or weekends, mornings, afternoons or evenings (③, taken out 2026-12-02),
   // a monthly turn on a weekend or holiday moved to the weekday before or after (④), the term's week (⑤), the links in a
   // plan's memo (⑥), the plans put in lately (⑦, taken out at the user's call 2026-11-30, tools/REMOVED.md), a plan's photos kept on this device (⑧), and the time an all-day plan's
   // notifications are counted from (⑨) (⑩, a plan without a day put in a day's free hour, went with it, 2026-11-18) ----------
@@ -35752,30 +35694,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   // (① 季節の行事 in the gear, under ゴミの日 (カレンダーに出す, and its words): taken out at the user's call, 2026-11-30, tools/REMOVED.md)
 
-  // ③ 空き時間を探す: also 平日 or 土日・祝日, and 午前 (to 12時), 午後 (12時〜18時) or 夜 (18時から); what is sent (その12 ①) too
-  let cal13FreeDay = "", cal13FreePart = "";
-  const CAL13_DAYS = [["wd", "平日"], ["we", "土日・祝日"]], CAL13_PARTS = [["am", "午前", 0, 720], ["pm", "午後", 720, 1080], ["ev", "夜", 1080, 1440]];
-  function cal13DayOk(d) {
-    if (!calThirteen || !cal13FreeDay) return true;
-    const off = cal3Off(d);
-    return cal13FreeDay === "we" ? off : !off;
-  }
-  function cal13Clip(d, slots) {
-    if (!calThirteen) return slots;
-    if (!cal13DayOk(d)) return [];
-    const p = CAL13_PARTS.find(([k]) => k === cal13FreePart);
-    return p ? slots.map(([a, b]) => [Math.max(a, p[2]), Math.min(b, p[3])]).filter(([a, b]) => b - a >= 30) : slots;
-  }
-  function cal13FreeWords(daysOnly = false) {
-    if (!calThirteen) return [];
-    return [CAL13_DAYS.find(([k]) => k === cal13FreeDay)?.[1], daysOnly ? null : CAL13_PARTS.find(([k]) => k === cal13FreePart)?.[1]].filter(Boolean);
-  }
-  function cal13FreeFilters() {
-    if (!calThirteen) return null;
-    const chip = (k, w, cur, set) => el("button", { type: "button", class: "chip-btn", "data-k": "free-" + k, "aria-pressed": String(cur === k), onclick: () => { set(cur === k ? "" : k); renderFind(); } }, w);
-    return el("div", { class: "cal5-lens cal13-free-f", role: "group", "aria-label": "空き時間の曜日と時間帯" }, el("span", { class: "cal5-lens-head" }, "いつ"),
-      CAL13_DAYS.map(([k, w]) => chip(k, w, cal13FreeDay, (v) => { cal13FreeDay = v; })), CAL13_PARTS.map(([k, w]) => chip(k, w, cal13FreePart, (v) => { cal13FreePart = v; })));
-  }
+  // (③ 空き時間を探す's いつ — 平日 or 土日・祝日, and 午前, 午後 or 夜, what was sent saying so too: taken out with it at the
+  // user's call, 2026-12-02, tools/REMOVED.md)
 
   // ④ 土日・祝日のとき (毎月, 毎年, Nか月ごと, 月末): its turn on a weekend or holiday on the weekday before (家賃, 引き落とし) or
   // after; a turn moved is that day's in all (its 削除, 中止 and notifications), never before the plan's first day
@@ -37278,7 +37198,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     ["予定（虫めがね）", [
       ["探す", "名前・メモ・場所・人・ラベルで探す。日付や日数でも。見つかった予定をまとめて変えられます。"],
       ["予定の時間", "今週・今月のラベルごとの時間と目安、移動の時間。"], // (予定の多い曜日と時間帯: taken out 2026-11-30)
-      ["一覧", "カウントダウン、空き時間、日にち未定の予定、写真のある予定。"], // (最近追加した予定 and 人と場所: taken out 2026-11-30)
+      ["一覧", "日にち未定の予定、写真のある予定。"], // (最近追加した予定 and 人と場所: taken out 2026-11-30; カウントダウン, 空き時間 and これからの予定: 2026-12-02)
     ]],
     ["時間割", [
       ["時間割", "授業を入れると、学期のあいだ毎週の予定になります。先生・メモ・単位・休める回数も。"],

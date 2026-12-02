@@ -1,7 +1,8 @@
 // カレンダー's 予定の検索, its 最近追加した予定 (the user's call, 2026-11-30: 「カレンダーページの予定の検索の「最近追加した予定
 // 皇居ラン 12/4（金） 09:30・11/28に追加 丸の内イルミ 12/4（金） 13:00・11/27に追加 …」を削除して」, asked twice): the list
-// taken out. Not under the search (the magnifier) though plans were put in these 7 days; 空き時間 and the rest there, and
-// words looked for found; the plans as they were; カレンダーでできること's 一覧 without it; no errors
+// taken out. Not under the search (the magnifier) though plans were put in these 7 days; 予定の時間 there (空き時間を探す
+// and これからの予定: taken out 2026-12-02), and words looked for found; the plans as they were; カレンダーでできること's 一覧
+// without it; no errors
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -27,8 +28,9 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   await p.click("#calFind"); await p.waitForTimeout(800);
   const v = await p.evaluate(() => { const f = document.getElementById("findView"); return { shown: !!f && !f.hidden, recent: document.querySelectorAll(".cal13-recent").length, heads: [...f.querySelectorAll("h3.group-head")].map((h) => h.textContent), words: f.innerText.includes("最近追加した予定") || /に追加$/m.test(f.innerText) }; });
   ok(v.shown && !v.recent && !v.words && !v.heads.includes("最近追加した予定"), "1. 予定を探す: no 最近追加した予定", v);
-  // 2. the other lists there (空き時間), and the plans by day
-  ok(!!(await p.$("#findView .cal5-free")) && (await p.evaluate(() => document.getElementById("findView").innerText.includes("皇居ラン"))), "2. 空き時間 and the plans to come, there", v.heads);
+  // 2. 予定の時間 there (空き時間を探す and これからの予定, the plans by day: taken out at the user's call, 2026-12-02,
+  // tools/REMOVED.md)
+  ok(!!(await p.$("#findView .cal-sum")) && v.heads.includes("予定の時間"), "2. 予定の時間 there", v.heads);
   await p.locator("#findView").screenshot({ path: out + "/calrecent-find.png" }).catch(() => {});
   // 3. words looked for: found
   await p.fill("#findText", "ラン"); await p.waitForTimeout(500);

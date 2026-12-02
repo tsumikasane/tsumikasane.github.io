@@ -26,8 +26,8 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   const v = await p.evaluate(() => { const f = document.getElementById("findView"); return { shown: !!f && !f.hidden, heads: [...f.querySelectorAll("h3.group-head")].map((h) => h.textContent),
     els: f.querySelectorAll(".cal9-people, .cal9-who, .cal16-heat, [data-wh]").length, words: (f.innerText.match(/人と場所|予定の多い曜日と時間帯|いちばん多いのは|押すと、その人・場所の予定を探します/) || [null])[0] }; });
   ok(v.shown && !v.els && !v.words && !v.heads.includes("人と場所") && !v.heads.includes("予定の多い曜日と時間帯"), "1. 予定を探す: no 人と場所, no 予定の多い曜日と時間帯", v);
-  // 2. 予定の時間 and the other lists there
-  ok(v.heads.includes("予定の時間") && v.heads.includes("空き時間を探す") && !!(await p.$("#findView .cal-sum")), "2. 予定の時間 and 空き時間を探す kept", v.heads);
+  // 2. 予定の時間 there (空き時間を探す: taken out at the user's call, 2026-12-02, tools/REMOVED.md)
+  ok(v.heads.includes("予定の時間") && !!(await p.$("#findView .cal-sum")), "2. 予定の時間 kept", v.heads);
   await p.locator("#findView").screenshot({ path: out + "/calfindcards-find.png" }).catch(() => {});
   // 3. a place's and a person's plans found by the name typed
   await p.fill("#findText", "有楽町駅"); await p.waitForTimeout(500);

@@ -105,18 +105,10 @@ let b;
   ok(!(await ev(p, "e6")).mute, "⑥ back");
   await closeSheet(p);
 
-  // ① the free hours sent
+  // ① the free hours sent (この空き時間を文字で送る・予定のない日を文字で送る): taken out with 空き時間を探す at the user's
+  // call (2026-12-02, tools/REMOVED.md)
   await p.click("#calFind"); await p.waitForTimeout(700);
-  await catchShare(p);
-  await p.click('.cal5-free [data-k="free-120"]'); await p.waitForTimeout(400);
-  await p.click('[data-k="free-share"]'); await p.waitForTimeout(300);
-  let s1 = (await shared(p))[0];
-  ok(s1 && s1.title === "空いている時間" && s1.text.split("\n")[0] === "空いている時間（2 時間以上）" && s1.text.split("\n")[1] === "11/17（火） 11:00〜22:00" && !s1.text.includes("11/16"), "① 2時間以上", s1);
-  await p.click('.cal5-free [data-k="free--1"]'); await p.waitForTimeout(400);
-  ok((await txt(p, '[data-k="free-share"]')) === "予定のない日を文字で送る", "① the days with nothing too");
-  await p.click('[data-k="free-share"]'); await p.waitForTimeout(300);
-  s1 = (await shared(p))[1];
-  ok(s1 && s1.text.startsWith("予定のない日（11/16〜11/29）\n") && s1.text.includes("11/19（木）"), "① 予定のない日", s1);
+  ok(!(await p.$('[data-k="free-share"], .cal12-free-share, .cal5-free')) && !/文字で送る|空き時間を探す/.test(await txt(p, "#findView")), "① (taken out) no free hours to send in 予定");
   await closeSheet(p);
 
   // (⑧ by voice taken out: the user's call, 2026-11-23)

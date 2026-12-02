@@ -85,7 +85,7 @@ let b;
   await closeSheet(p);
   if (await p.evaluate(() => document.getElementById("daySheet").open)) await closeSheet(p);
 
-  // 予定: ⑩, ⑦ and ⑧
+  // 予定: ⑩ and ⑧ (⑦ 空き時間を探す: taken out at the user's call, 2026-12-02, tools/REMOVED.md)
   p = await open();
   await p.click("#calFind"); await p.waitForTimeout(700);
   ok((await txt(p, ".cal5-dup")).includes("「ゼミ」"), "⑩ the same plan twice said", await txt(p, ".cal5-dup"));
@@ -95,10 +95,8 @@ let b;
   ok(await noUndo(p), "⑩ said, with no 元に戻す");
   await putBack(p, kept10);
   ok(!!(await ev(p, "e8")), "⑩ (put back as it was kept)");
-  // ⑦
-  await p.click('.cal5-free [data-k="free-300"]'); await p.waitForTimeout(400);
-  const free = await p.evaluate(() => [...document.querySelectorAll(".cal5-free-list li")].map((x) => x.innerText.replace(/\s+/g, "")));
-  ok(free.length === 14 && free[0].includes("きょう") && free[0].includes("10:00〜22:00"), "⑦ the days with 5時間 free", free.slice(0, 3));
+  // ⑦ (taken out)
+  ok(!(await p.$('.cal5-free, [data-k^="free-"]')) && !(await txt(p, "#findView")).includes("空き時間を探す"), "⑦ (taken out) 空き時間を探す: gone");
   // ⑧ (putting one in by name, its field and 追加, and the words under them: taken out at the user's call, 2026-12-02,
   // tools/REMOVED.md): the plan with no day listed, with nothing to put one in
   ok((await txt(p, ".cal5-some")).includes("温泉旅行"), "⑧ the plan with no day");
