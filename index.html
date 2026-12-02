@@ -1890,7 +1890,6 @@ ul.wx-days > li { padding: 0; }
 .wx-days .wx-d.sat { color: var(--sat); }
 .wx-days .wx-w { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: var(--t-sub); }
 .wx-days .wx-p { min-width: 3em; text-align: end; font-size: var(--t-sub); color: var(--sat); }
-.wx-foot-note { margin-top: 12px; }
 #wxMoreBox form.add { margin: 0; }
 #wxMoreBox > ul.list, #wxMoreBox > form.add, #wxFoundBox > ul.list { margin-bottom: 12px; }
 .wx-places li { display: flex; align-items: center; gap: 8px; }
@@ -2103,13 +2102,11 @@ ul.wx7-rainplans li { display: grid; grid-template-columns: 6.8em minmax(0, 1fr)
 .wx5-speak { min-height: 32px; font-size: var(--t-sub); }
 .wx5-now dd small { display: block; }
 .wx5-speak { display: inline-grid; place-items: center; min-width: 32px; padding: 0; }
-.group-foot + .group-foot.wx-foot-note { margin-top: 12px; }  /* (a foot under another foot, not over it) */
 ul.wx5-long > li { display: grid; grid-template-columns: 6.6em 22px minmax(0, 1fr) auto 3em; align-items: center; gap: 8px; min-height: 44px; font-variant-numeric: tabular-nums; }
 .wx5-long .wx-d.sun { color: var(--warn); }
 .wx5-long .wx-d.sat { color: var(--sat); }
 .wx5-long .wx-w { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: var(--t-sub); }
 .wx5-long .wx-p { text-align: end; font-size: var(--t-sub); color: var(--sat); }
-.wx-lines .wx-line.wx5-check .icon { color: var(--accent); }
 /* 天気 その4 */
 .wx4-norm { margin: 0; padding-top: 10px; border-top: .5px solid var(--separator); font-size: var(--t-sub); line-height: 1.5; font-variant-numeric: tabular-nums; }
 .wx4-norm small { font-size: var(--t-foot); color: var(--muted); }
@@ -21659,7 +21656,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const w0 = wxDay(todayKey);
     if (!w0) { wxFetch(); return tile("weather", null, null, wxError || "天気を調べています…", wxError ? el("button", { type: "button", class: "link-btn wx-ask", onclick: () => wxFetch(true) }, "もう一度") : null); }
     wxFetch(); // (an hour on, afresh)
-    if (wxFive) wx5Remember(); // (天気 その5 ⑩ tomorrow's forecast, kept for its day)
     // (きょう その2 ⑧) from the evening's hour tomorrow's weather first, and the temperature now
     const tmr = homeTwo ? h2WxTomorrow() : null, w = tmr ? wxDay(tmr) : w0, now = homeTwo ? h2WxNow() : null;
     return tile("weather", tmr ? `あしたは${w.word}` : w.word, null, null, [
@@ -24784,7 +24780,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月2日 23:14"; // 05b5f225 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月2日 23:24"; // 930a8a07 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -52614,7 +52610,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       data && data.at ? el("span", {}, `${new Date(data.at).getHours()}:${pad(new Date(data.at).getMinutes())} に更新`) : null,
       el("button", { type: "button", class: "link-btn", disabled: wxBusy, onclick: () => { wxError = ""; wxFetch(true); renderWxPage(); } }, wxBusy ? "更新しています…" : "更新"));
     if (!w) { setChildren(body, head, el("div", { class: "card empty" }, wxBusy ? "天気を調べています…" : wxError || "天気を調べています…")); if (!wxBusy) wxFetch(); return; }
-    if (wxFive) wx5Remember(); // (天気 その5 ⑩)
     const now = new Date(), nowH = `${todayKey}T${pad(now.getHours())}:00`;
     // ③⑥⑦ the day
     const curH = sel === todayKey ? wxHours(nowH, 1)[0] : null, dayHs = wxHours(sel + "T00:00", 24).filter((x) => x.d === sel && x.h >= 9 && x.h <= 18);
@@ -52671,10 +52666,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           el("span", { class: "wx-w" }, x.word), el("span", { class: "wx-hl" }, `${x.hi}° / ${x.lo}°`), el("span", { class: "wx-p" }, `${x.rain}%`), wx2Bar(week, x), wxEight ? wx8Tag(x) : null)); // (天気 その2 ⑩; その8 ④'s name under the day, where the word's room cut it short)
       }))] : null,
       wxThree && week.length ? wx3BestEl() : null, wxEight && week.length ? wx8Season(place) : null, wxEleven ? wx11KeepLong(place) : null, wxSeven ? wx7RainPlans() : null, wxNine ? wx9OutPlansEl() : null, // (天気 その7 ④; その5 ① 2週間 taken out 2026-11-25; その13 ⑩ 先の日の天気, 2026-12-02)
-      wxThree ? wx3Places(place) : null, wxSix ? wx6Other(place) : null, wxFour ? wx4Month(place) : null, wxThirteen ? wx13Records(place) : null, // (その6 ⑧; その7 ⑧ 天気とラン taken out, 2026-11-30) // (天気 その3 ③②, その4 ⑧②)
-      wxFive ? wx5CheckEl(sel) : null, // (天気 その5 ⑩)
-      el("p", { class: "group-foot wx-foot-note" }, wxFive ? "天気と空気は Open-Meteo の予報です。平年とこの1か月の天気、答え合わせの「実際」は、Open-Meteo の記録（推定）から出しています。答え合わせの「予報」は、前の日に見たものです。"
-        : wxFour ? "天気と空気は Open-Meteo の予報です。平年とこの1か月の天気は、Open-Meteo の記録から出しています。" : "天気と空気は Open-Meteo の予報です。"));
+      wxThree ? wx3Places(place) : null, wxSix ? wx6Other(place) : null, wxFour ? wx4Month(place) : null, wxThirteen ? wx13Records(place) : null); // (その6 ⑧; その7 ⑧ 天気とラン taken out, 2026-11-30) // (天気 その3 ③②, その4 ⑧②)
+    // (天気 その5 ⑩ きのうの答え合わせ, and the page's foot under it, 「天気と空気は Open-Meteo の予報です。…」: taken out at
+    // the user's call, 2026-12-02, tools/REMOVED.md; Open-Meteo is still named under 場所, and in the settings)
     if (wxSeven) wx7Arrange(body); // (天気 その7 ①② the sections: those hidden taken out, the rest's chips)
   }
 
@@ -53511,7 +53505,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // the air pressure falls (②) and one on a day of heat or of frozen roads (③): taken out, 2026-12-02), when the washing hung out would be dry (④), now
   // against the same hour yesterday (⑤), the day read aloud (⑥, taken out 2026-11-24), heating or cooling, and airing the futon (⑦), the
   // moon's rise and set (⑧), the sky's events: full and new moons and the meteor showers, with the night's clouds (⑨),
-  // and yesterday's forecast against what came (⑩). Open-Meteo as before (one more request, for the 16 days); the moon
+  // and (yesterday's forecast against what came (⑩): taken out, 2026-12-02). Open-Meteo as before (one more request, for the 16 days); the moon
   // reckoned here (Meeus's main terms: rise and set within a minute or so, its phases within 5). Function declarations
   // and var ----------
   var wxFive = false;
@@ -53633,41 +53627,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }))];
   }
 
-  // ⑩ yesterday's forecast against what came: each day's forecast as seen the day before (the last seen that day), kept on
-  // this device with the place (the last 15 days), and what came as Open-Meteo has it now (its record of the day before)
-  const WX5_GUESS = LS_PREFIX + "wxGuess";
-  function wx5Actual(day) {
-    const d = lsJson(WX_DATA), D = d && d.daily, i = D && Array.isArray(D.time) ? D.time.indexOf(day) : -1;
-    if (i < 0 || D.temperature_2m_max?.[i] == null || D.temperature_2m_min?.[i] == null) return null;
-    return { hi: Math.round(num(D.temperature_2m_max[i])), lo: Math.round(num(D.temperature_2m_min[i])), mm: Math.round(num(D.precipitation_sum?.[i]) * 10) / 10 };
-  }
-  function wx5Remember() {
-    const place = wxPlace(), tmr = addDays(todayKey, 1), w = place && wxDay(tmr), y = addDays(todayKey, -1);
-    if (!w) return;
-    const g = lsJson(WX5_GUESS), days = g && g.lat === place.lat && g.lon === place.lon && g.days && typeof g.days === "object" ? { ...g.days } : {};
-    const v = { hi: w.hi, lo: w.lo, rain: w.rain, word: w.word }, was = days[tmr];
-    let changed = !was || was.hi !== v.hi || was.lo !== v.lo || was.rain !== v.rain || was.word !== v.word;
-    if (changed) days[tmr] = { ...v, ...(was && was.act ? { act: was.act } : {}) };
-    const a = days[y] && !days[y].act ? wx5Actual(y) : null;
-    if (a) { days[y] = { ...days[y], act: a }; changed = true; }
-    if (!changed) return;
-    const out = {};
-    for (const k of Object.keys(days).sort().slice(-15)) out[k] = days[k];
-    lsJsonPut(WX5_GUESS, { lat: place.lat, lon: place.lon, days: out });
-  }
-  function wx5CheckEl(sel) {
-    const g = lsJson(WX5_GUESS), place = wxPlace();
-    if (sel !== todayKey || !g || !place || g.lat !== place.lat || g.lon !== place.lon || !g.days) return null;
-    const y = addDays(todayKey, -1), f = g.days[y], a = (f && f.act) || wx5Actual(y);
-    if (!f || !a) return null;
-    const hit = (x, z) => (x.rain >= 50) === (z.mm >= 1), off = (x, z) => Math.max(Math.abs(x.hi - z.hi), Math.abs(x.lo - z.lo)), dt = off(f, a);
-    const t = dt <= 1 ? "気温はほぼぴったり" : dt <= 3 ? `気温は ${dt}° ずれ` : `気温は ${dt}° はずれ`;
-    const r = hit(f, a) ? (a.mm >= 1 ? "雨はあたり（降った）" : "雨はあたり（降らなかった）") : a.mm >= 1 ? "雨ははずれ（降った）" : "雨ははずれ（降らなかった）";
-    const past = Object.keys(g.days).filter((k) => k < todayKey && g.days[k].act).map((k) => [g.days[k], g.days[k].act]);
-    const lines = [wx3Line(hit(f, a) && dt <= 3 ? "check" : "cloud", `${t}、${r}`, `予報 ${f.word} ${f.hi}° / ${f.lo}°・降水確率 ${f.rain}% → 実際 ${a.hi}° / ${a.lo}°・雨 ${a.mm} mm`, "wx5-check")];
-    if (past.length >= 3) lines.push(wx3Line("cal-month", `この${past.length}日の雨のあたり ${past.filter(([x, z]) => hit(x, z)).length} / ${past.length} 日`, `気温のずれは、平均 ${Math.round((sum(past, ([x, z]) => off(x, z)) / past.length) * 10) / 10}°`, "wx5-score"));
-    return [el("h3", { class: "group-head" }, "きのうの答え合わせ"), el("div", { class: "card wx-lines", id: "wx5Check" }, lines)];
-  }
+  // (⑩ きのうの答え合わせ, yesterday's forecast against what came: taken out at the user's call, 2026-12-02,
+  // tools/REMOVED.md. The forecasts it kept on this device (wxGuess) left as they are, read and written no more)
 
   // (体調のお知らせ under the page, after 雨のお知らせ: taken out with ②③, 2026-12-02)
   wxFive = true;
@@ -53785,8 +53746,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     ["plans", "予定の天気", (t) => t === "予定の時間の天気"], ["night", "夜の空", (t) => t === "夜の空"],
     ["events", "空のイベント", (t) => t === "空のイベント"], ["glow", "朝焼け・夕焼け", (t) => t === "朝焼け・夕焼け"], ["week", "1週間", (t) => t === "1週間"],
     ["rainplans", "雨の日の予定", (t) => t.startsWith("雨の日の予定")], ["places", "登録した場所", (t) => t === "登録した場所のきょう"],
-    ["other", "ほかの場所", (t) => t === "ほかの場所の1週間"], ["month", "この1か月", (t) => t === "この1か月"],
-    ["check", "答え合わせ", (t) => t === "きのうの答え合わせ"]];
+    ["other", "ほかの場所", (t) => t === "ほかの場所の1週間"], ["month", "この1か月", (t) => t === "この1か月"]];
+    // (["check", "答え合わせ"]: きのうの答え合わせ, taken out at the user's call 2026-12-02)
   function wx7Hidden() { const v = settings.get("wxHide"); return Array.isArray(v && v.keys) ? v.keys.filter((k) => typeof k === "string") : []; }
   function wx7HidePut(key, hide) {
     const l = new Set(wx7Hidden());
@@ -53794,13 +53755,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     act(() => (l.size ? settings.set("wxHide", { keys: [...l], updatedAt: Date.now() }) : settings.remove("wxHide")));
     wx4Redraw();
   }
-  // (once the page is drawn: each section from its heading to the next, those hidden taken out, the rest's chips at the top)
+  // (once the page is drawn: each section from its heading to the next, those hidden taken out, the rest's chips at the top;
+  // the page's foot, that ended the last, taken out with きのうの答え合わせ, 2026-12-02)
   function wx7Arrange(body) {
     const hide = wxTen ? wx10Hide(new Set(wx7Hidden())) : new Set(wx7Hidden()), found = []; // (天気 その10 ① かんたん表示)
     let cur = null;
     for (const n of [...body.children]) {
       if (n.matches("h3.group-head")) { const t = n.textContent.trim(), s = WX7_SECS.find(([, , m]) => m(t)); cur = s ? { key: s[0], label: s[1], h: n, nodes: [] } : null; if (cur) found.push(cur); }
-      else if (n.classList.contains("wx-foot-note")) cur = null;
       if (cur) cur.nodes.push(n);
     }
     for (const s of found) if (hide.has(s.key)) for (const n of s.nodes) n.remove();
@@ -54371,7 +54332,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ⑥ the sections in the user's order (the account's settings), moved up and down under the page; none kept, the page's
   // own (as renderWxPage draws them); a section not in the order kept goes after the one before it in the page's
   const WX11_PAGE = ["hours", "rain", "out", "commute", "plans", "night", "events", "glow", "week", "rainplans", "outplans",
-    "places", "other", "month", "records", "check"]; // (ahead, 2026-12-02; rest and runs, 2026-11-30; bousai・outing・past taken out, 2026-11-24; take・long・words, 2026-11-25; wear, 2026-11-27)
+    "places", "other", "month", "records"]; // (check, 2026-12-02; ahead, 2026-12-02; rest and runs, 2026-11-30; bousai・outing・past taken out, 2026-11-24; take・long・words, 2026-11-25; wear, 2026-11-27)
   const wx11Fill = (base, ref) => {
     const out = [...new Set(base.filter((k) => ref.includes(k)))];
     ref.forEach((k, i) => { if (out.includes(k)) return; let j = -1; for (let p = i - 1; p >= 0 && j < 0; p--) j = out.indexOf(ref[p]); out.splice(j + 1, 0, k); });

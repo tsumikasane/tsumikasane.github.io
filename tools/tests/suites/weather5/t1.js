@@ -50,11 +50,13 @@ async function open(b, when, more = {}, o = {}) {
     ok(q.calls.some((u) => u.includes("forecast_days=16")) && !!rest && rest.body.includes("11/23") && !rest.body.includes("まだ予報がありません"), "休みの前の晩 on: the 16 days still asked for, 11/23 from them", rest);
     await q.context().close();
   }
-  // ⑩ yesterday's forecast against what came, and the days before
-  ok((await txt(p, "#wx5Check .wx5-check")) === "気温は2°ずれ、雨ははずれ（降らなかった）予報雨18°/9°・降水確率70%→実際16°/8°・雨0mm", "⑩ yesterday's: 2° off, no rain", await txt(p, "#wx5Check .wx5-check"));
-  ok((await txt(p, "#wx5Check .wx5-score")) === "この4日の雨のあたり2/4日気温のずれは、平均1.3°", "⑩ the 4 days", await txt(p, "#wx5Check .wx5-score"));
+  // ⑩ yesterday's forecast against what came (きのうの答え合わせ): taken out at the user's call (2026-12-02,
+  // tools/REMOVED.md): no card, no chip, no foot under the page (「天気と空気は Open-Meteo の予報です。…」); what it kept
+  // (wxGuess) left as it was: tomorrow's not put in, yesterday's what-came not filled in
+  const page = await txt(p, "#calPanelBody");
+  ok(!(await p.$("#wx5Check, .wx5-check, .wx5-score, .wx-foot-note, #wx7-check")) && !/答え合わせ|雨のあたり|気温のずれ|天気と空気は/.test(page), "⑩ きのうの答え合わせ gone, and the foot under the page", page.slice(-200));
   const g = await p.evaluate((P) => JSON.parse(localStorage.getItem(P + "wxGuess")), P);
-  ok(JSON.stringify(g.days["2026-11-17"]) === JSON.stringify({ hi: 16, lo: 6, rain: 10, word: "晴れ" }) && JSON.stringify(g.days["2026-11-15"].act) === JSON.stringify({ hi: 16, lo: 8, mm: 0 }), "⑩ tomorrow's kept, yesterday's come", g.days);
+  ok(JSON.stringify(g) === JSON.stringify(D.all().wxGuess), "⑩ what it kept (wxGuess) as it was", g);
   // ⑥ the day read aloud: taken out at the user's call (2026-11-24, tools/REMOVED.md): no button by the place (画像で送る still there)
   ok(!(await p.$("#wx5Speak")) && !!(await p.$(".wx-place-line")), "⑥ no reading aloud (taken out)");
   await p.screenshot({ path: out + "/wx5-top.png" });
