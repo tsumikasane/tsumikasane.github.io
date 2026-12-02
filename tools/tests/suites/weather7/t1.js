@@ -48,8 +48,9 @@ async function open(b, when, more = {}, o = {}) {
   ok((await txt(p, "#wx7RainPlans li")) === "11/19（木）雨12〜21時10:00授業、17:00バイト｜11/20（金）雨70%15:00歯医者", "④ 11/19 and 11/20 (not 11/18)", await txt(p, "#wx7RainPlans li"));
   // ⑧ the weather and the runs (天気とラン（この1か月）): taken out at the user's call (2026-11-30, tools/REMOVED.md)
   ok(!(await p.$("#wx7Runs")) && !(await p.$$eval("h3.group-head", (l) => l.some((x) => x.textContent.startsWith("天気とラン")))) && !(await p.$$eval("#wx7Jump button", (l) => l.some((x) => x.dataset.key === "runs" || x.textContent.includes("天気とラン")))), "⑧ 天気とラン gone (taken out), nor its chip");
-  // ⑩ the year, still asked for (先の日の天気 uses it, and 1週間の雨の量 till 2026-11-30; its own section taken out 2026-11-18)
-  ok(p.calls.some((u) => u.includes("archive-api") && u.includes("start_date=2016-01-01") && u.includes("end_date=2025-12-31")), "⑩ the 10 years asked for");
+  // ⑩ the year: no longer asked for (its own section taken out 2026-11-18, 1週間の雨の量 2026-11-30, and 先の日の天気, the
+  // last to use it, at the user's call 2026-12-02, tools/REMOVED.md)
+  ok(!p.calls.some((u) => u.includes("archive-api") && u.includes("start_date=2016-01-01") && u.includes("end_date=2025-12-31")), "⑩ the 10 years not asked for", p.calls.filter((u) => u.includes("archive-api")));
   // ⑥ the wind's way
   await p.click('#wx3Seg [data-view="wind"]'); await p.waitForTimeout(300);
   const a = await p.$eval(".wx-hours .wx7-arrow path", (x) => x.getAttribute("transform"));

@@ -1,4 +1,4 @@
-// 天気 その13 ①〜⑩, through weather7's hook build at 8809 (きょう・天気's ports all taken) and as a user would
+// 天気 その13 ①〜⑩ (⑩ 先の日の天気のめやす: taken out, 2026-12-02), through weather7's hook build at 8809 (きょう・天気's ports all taken) and as a user would
 process.env.URL0 = process.env.URL0 || "http://localhost:8809/";
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -59,13 +59,17 @@ const rd = [["2026-11-14", ["r1", "r2"]], ["2026-11-09", ["r1"]], ["2026-11-10",
   // ⑧ the records against the weather
   ok((await txt(p, "#wx13Records .wx-line")) === flat("出費：晴れ・くもりの日 121 円／雨・雪の日 1,200 円雨の日のほうが多め（約9.9倍）（24日と6日の平均）｜勉強：晴れ・くもりの日 11分／雨・雪の日 8分雨の日のほうが少なめ（26%少ない）（24日と6日の平均）｜ルーティーン：晴れ・くもりの日 10%／雨・雪の日 25%雨の日のほうが多め（約2.4倍）（24日と6日の平均）"),
     "⑧ 出費・勉強・ルーティーン", await txt(p, "#wx13Records .wx-line"));
-  // ⑩ further ahead: 12/16 (today + 30) and the plan on 12/24, from その7 ⑩'s one request
-  ok(p.calls.filter((u) => u.includes("start_date=2016-01-01&end_date=2025-12-31")).length === 1 && (await txt(p, "#wx13AheadOut")) === flat("12月16日（水）は、ときどき雨の降る時期ですこの10年で雨（1mm以上）の日は 20%。平均の最高 12°・最低 4°")
-    && (await p.getAttribute("#wx13Plans li", "aria-label")) === "12月24日（木）、クリスマス会、この10年で雨の日は20%、平均の最高12度、最低4度", "⑩ 12/16 and 12/24's plan", [await txt(p, "#wx13AheadOut"), await p.getAttribute("#wx13Plans li", "aria-label")]);
-  await p.fill("#wx13AheadDay", "2027-01-01"); await p.dispatchEvent("#wx13AheadDay", "change"); await p.waitForTimeout(500);
-  ok((await txt(p, "#wx13AheadOut")) === flat("2027年1月1日（金）は、ときどき雨の降る時期ですこの10年で雨（1mm以上）の日は 20%。平均の最高 11°・最低 3°"), "⑩ 2027/1/1", await txt(p, "#wx13AheadOut"));
-  await p.locator("#wx13Ahead").scrollIntoViewIfNeeded(); await p.waitForTimeout(200);
-  await p.screenshot({ path: out + "/wx13-ahead.png" });
+  // ⑩ 先の日の天気のめやす（過去10年）: taken out at the user's call (2026-12-02, tools/REMOVED.md): no heading, no card (日付,
+  // the day's words, 先の予定), no words under it, no chip, no line in the sections to show or their order; the 10 years
+  // not asked for; 天気と記録 next to it as it was
+  const page = await p.evaluate(() => document.getElementById("daySheet").innerText);
+  ok(!(await p.$("#wx13Ahead")) && !(await p.$("#wx13AheadDay")) && !(await p.$("#wx13Plans")) && !(await p.$$eval("h3.group-head", (l) => l.some((x) => x.textContent.startsWith("先の日"))))
+    && !/先の日の天気|晴れやすい日です|ときどき雨の降る時期です|雨の多い時期です|その日と前後2日の|先の予定/.test(page), "⑩ 先の日の天気のめやす: gone");
+  ok(!(await p.$$eval("#wx7Jump button", (l) => l.some((x) => x.dataset.key === "ahead" || x.textContent.includes("先の日")))) && !(await p.$("#wx7s-ahead")) && !(await p.$('#wx11OrderList [data-key="ahead"]'))
+    && !!(await p.$("#wx7s-records")) && !!(await p.$('#wx11OrderList [data-key="records"]')), "⑩ no chip, no line in the sections to show or their order (天気と記録's kept)");
+  ok(!p.calls.some((u) => u.includes("start_date=2016-01-01&end_date=2025-12-31")), "⑩ the 10 years not asked for", p.calls.filter((u) => u.includes("archive-api")));
+  await p.locator("#wx13Records").scrollIntoViewIfNeeded(); await p.waitForTimeout(200);
+  await p.screenshot({ path: out + "/wx13-ahead-gone.png" });
   // ③ 放射冷却 on 11/18 (⑦ hair and static, ② the night: taken out with 暮らしのひとこと, 2026-11-18)
   await day(p, 3);
   ok((await txt(p, "#wx13Kotoba")).startsWith("放射冷却で、朝は冷えこみそう"), "③ 放射冷却 on 11/18", await txt(p, "#wx13Kotoba"));

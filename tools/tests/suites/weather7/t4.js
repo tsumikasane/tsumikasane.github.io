@@ -34,7 +34,7 @@ async function open(b, when, more = {}) {
 (async () => {
   const b = await chromium.launch();
   let p = await open(b, "2026-11-16T10:00:00+09:00", { settings: [{ id: "wxCommute", on: true, go: "08:00", back: "18:00", weekdays: true, updatedAt: 1 },
-    { id: "wxHide", keys: ["take", "long", "words"], updatedAt: 1 }] }); // (the three hidden before they were taken out, 2026-11-25)
+    { id: "wxHide", keys: ["take", "long", "words", "ahead"], updatedAt: 1 }] }); // (the three hidden before they were taken out, 2026-11-25; 先の日, 2026-12-02)
   ok((await txt(p, "#wx7ShowSum")) === "天気のページに出す項目を選ぶ" && (await p.$$eval("#wx7ShowList input", (l) => l.every((x) => x.checked))), "sections taken out but kept hidden in the settings: not counted", await txt(p, "#wx7ShowSum"));
 
   // ② the day before, the day and the day after

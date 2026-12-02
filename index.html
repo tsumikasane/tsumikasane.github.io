@@ -2037,14 +2037,7 @@ ul.tp-due > li { display: grid; gap: 2px; align-content: center; }
 .wx13-kotoba { margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--fill); font-size: var(--t-sub); }
 .wx13-kotoba strong { color: var(--accent); }
 .wx13-kotoba small { color: var(--muted); font-size: var(--t-foot); }
-.wx13-ahead { display: grid; gap: 10px; padding: 12px var(--space-2); }
-.wx13-ahead-out { margin: 0; }
-.wx13-ahead-h { margin: 4px 0 0; font-size: var(--t-foot); font-weight: 600; color: var(--muted); }
-ul.wx13-plans { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.wx13-plans li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: var(--t-sub); font-variant-numeric: tabular-nums; }
-.wx13-ad { min-width: 0; overflow-wrap: anywhere; }
-.wx13-ad small, .wx13-ao small { margin-inline-start: 6px; color: var(--muted); font-size: var(--t-foot); }
-.wx13-ao { flex: none; color: var(--sat); }
+/* (⑩ 先の日の天気のめやす, .wx13-ahead and .wx13-plans: taken out at the user's call, 2026-12-02, tools/REMOVED.md) */
 /* 天気 その12 */
 .wx12-dark { display: flex; align-items: flex-start; gap: 8px; margin: 10px 4px 0; font-size: var(--t-sub); }
 .wx12-dark .icon { flex: none; margin-top: 3px; color: var(--muted); }
@@ -2052,10 +2045,8 @@ ul.wx13-plans { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none
 .wx6-next li .wx12-mute { flex: none; align-self: center; margin-inline-start: auto; min-height: 32px; padding: 0 12px; font-size: var(--t-foot); }
 #wx12Unmute { min-height: 44px; }
 /* 天気 その11 */
-/* (.wx11-rest: 休みの天気, taken out 2026-11-30) */
-.wx11-past-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.wx11-past-row > label { flex: none; min-width: 3em; }
-.wx11-past-row input[type="date"] { flex: 1; min-width: 0; max-width: 15em; }
+/* (.wx11-rest: 休みの天気, taken out 2026-11-30; .wx11-past-row, the row of 日付 that 先の日の天気 was the last to use:
+   taken out with it, 2026-12-02) */
 .wx6-next li.wx11-ord { display: flex; align-items: center; gap: 4px; min-height: 44px; font-size: var(--t-body); }
 .wx11-ord > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .wx11-ord small { margin-inline-start: 4px; color: var(--muted); font-size: var(--t-foot); }
@@ -52674,7 +52665,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const line = (ic, words, sub) => el("div", { class: "wx-line" }, icon(ic, 18), el("p", {}, words, sub ? el("span", { class: "sub" }, el("br"), sub) : null));
     // the week, a day pressed to see it
     const week = Array.from({ length: WX_DAYS }, (_, i) => addDays(todayKey, i)).map((d) => [d, wxDay(d)]).filter(([, x]) => x);
-    if (wxSeven) wx7YearGet(place); // (the place's year for 先の日の天気 (and 1週間の雨の量 till 2026-11-30); この場所の1年 itself taken out, 2026-11-18)
+    // (the place's 10 years, asked for 先の日の天気, the last to use them (1週間の雨の量 till 2026-11-30; この場所の1年 itself,
+    // 2026-11-18): no longer asked for since it was taken out, 2026-12-02; what was kept (wxYear) left as it is)
     setChildren(body, head, day, wxTen ? wx10Three(sel) : null, // (天気 その10 ②; その7 ⑦ 予報の変化 taken out at the user's call, 2026-11-26)
       hours ? [el("h3", { class: "group-head" }, sel === todayKey ? "1時間ごと（48時間）" : `1時間ごと（${relLabel(sel) || fmtMDW(sel)}）`), wx2Graph(hs, sel), wxThree ? wx3HourSeg() : null, hours, wxFour ? wx4HourPanel(hs) : null] : null, // (天気 その2 ①, その3 ⑨, その4 ⑤)
       el("h3", { class: "group-head" }, "雨"),
@@ -52691,7 +52683,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           el("span", { class: "wx-icon " + x.icon, "aria-hidden": "true" }, icon(x.icon, 20)),
           el("span", { class: "wx-w" }, x.word), el("span", { class: "wx-hl" }, `${x.hi}° / ${x.lo}°`), el("span", { class: "wx-p" }, `${x.rain}%`), wx2Bar(week, x), wxEight ? wx8Tag(x) : null)); // (天気 その2 ⑩; その8 ④'s name under the day, where the word's room cut it short)
       }))] : null,
-      wxThree && week.length ? wx3BestEl() : null, wxEight && week.length ? wx8Season(place) : null, wxEleven ? wx11KeepLong(place) : null, wxSeven ? wx7RainPlans() : null, wxNine ? wx9OutPlansEl() : null, wxThirteen ? wx13AheadEl(place) : null, // (天気 その7 ④; その5 ① 2週間 taken out 2026-11-25)
+      wxThree && week.length ? wx3BestEl() : null, wxEight && week.length ? wx8Season(place) : null, wxEleven ? wx11KeepLong(place) : null, wxSeven ? wx7RainPlans() : null, wxNine ? wx9OutPlansEl() : null, // (天気 その7 ④; その5 ① 2週間 taken out 2026-11-25; その13 ⑩ 先の日の天気, 2026-12-02)
       wxThree ? wx3Places(place) : null, wxSix ? wx6Other(place) : null, wxFour ? wx4Month(place) : null, wxThirteen ? wx13Records(place) : null, // (その6 ⑧; その7 ⑧ 天気とラン taken out, 2026-11-30) // (天気 その3 ③②, その4 ⑧②)
       wxFive ? wx5CheckEl(sel) : null, // (天気 その5 ⑩)
       el("p", { class: "group-foot wx-foot-note" }, wxFive ? "天気と空気は Open-Meteo の予報です。平年とこの1か月の天気、答え合わせの「実際」は、Open-Meteo の記録（推定）から出しています。答え合わせの「予報」は、前の日に見たものです。"
@@ -54001,27 +53993,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("button", { type: "button", class: "link-btn", onclick: () => { wx7EditAt = null; wxMoreSync(); } }, "やめる")));
   }
 
-  // ⑩ the place's year: each month's highest and lowest on average and its rain in all, over the 10 years before (Open-Meteo's
-  // archive, one request, kept with the place till the year turns), for 1週間の雨の量 (その14 ⑧) and 先の日の天気 (その13 ⑩'s
-  // days). Its own section, この場所の1年, taken out at the user's call (2026-11-18, tools/REMOVED.md)
-  function wx7YearGet(place) {
-    const y = Number(todayKey.slice(0, 4));
-    wx4Get("wxYear", place, `https://archive-api.open-meteo.com/v1/archive?latitude=${place.lat}&longitude=${place.lon}&start_date=${y - 10}-01-01&end_date=${y - 1}-12-31&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto`,
-      (x) => !Array.isArray(x.months) || x.months.length !== 12 || x.from !== y - 10 || (wxThirteen && !x.doy), // (天気 その13 ⑩'s days kept with it)
-      (j) => {
-        const D = j && j.daily;
-        if (!D || !Array.isArray(D.time)) return null;
-        const acc = Array.from({ length: 12 }, () => ({ hi: 0, lo: 0, n: 0, mm: 0, ys: new Set() }));
-        D.time.forEach((t, i) => {
-          const hi = D.temperature_2m_max?.[i], lo = D.temperature_2m_min?.[i];
-          if (hi == null || lo == null) return;
-          const a = acc[Number(t.slice(5, 7)) - 1];
-          a.hi += num(hi); a.lo += num(lo); a.n++; a.mm += num(D.precipitation_sum?.[i]); a.ys.add(t.slice(0, 4));
-        });
-        if (acc.some((a) => a.n < 28)) return null;
-        return { from: y - 10, months: acc.map((a) => [Math.round((a.hi / a.n) * 10) / 10, Math.round((a.lo / a.n) * 10) / 10, Math.round(a.mm / a.ys.size)]), ...(wxThirteen ? { doy: wx13DoyOf(D) } : {}) };
-      });
-  }
+  // (⑩ the place's year, the 10 years before from Open-Meteo's archive (one request, kept with the place till the year
+  // turns): its own section, この場所の1年, taken out at the user's call (2026-11-18), 1週間の雨の量 (その14 ⑧, 2026-11-30)
+  // and 先の日の天気 (その13 ⑩'s days), the last to use it, 2026-12-02, tools/REMOVED.md: no longer asked for; what was
+  // kept with the place (wxYear) left as it is)
 
   // ② under the page, at its end: the sections to show
   function wx7MoreBuild() {
@@ -54475,8 +54450,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑥ the sections in the user's order (the account's settings), moved up and down under the page; none kept, the page's
   // own (as renderWxPage draws them); a section not in the order kept goes after the one before it in the page's
-  const WX11_PAGE = ["hours", "rain", "out", "commute", "plans", "night", "events", "glow", "week", "rainplans", "outplans", "ahead",
-    "places", "other", "month", "records", "check"]; // (rest and runs, 2026-11-30; bousai・outing・past taken out, 2026-11-24; take・long・words, 2026-11-25; wear, 2026-11-27)
+  const WX11_PAGE = ["hours", "rain", "out", "commute", "plans", "night", "events", "glow", "week", "rainplans", "outplans",
+    "places", "other", "month", "records", "check"]; // (ahead, 2026-12-02; rest and runs, 2026-11-30; bousai・outing・past taken out, 2026-11-24; take・long・words, 2026-11-25; wear, 2026-11-27)
   const wx11Fill = (base, ref) => {
     const out = [...new Set(base.filter((k) => ref.includes(k)))];
     ref.forEach((k, i) => { if (out.includes(k)) return; let j = -1; for (let p = i - 1; p >= 0 && j < 0; p--) j = out.indexOf(ref[p]); out.splice(j + 1, 0, k); });
@@ -54739,10 +54714,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- 天気 その13 ①〜⑩ (the user's calls, 2026-11-16): the breaks in a rainy day (①), the night: what to sleep
   // with (②), the season's words for the weather: 小春日和, 木枯らし and the like (③), (④ 持ち物 told before going out: taken out, 2026-11-22), the
   // days off told the evening before (⑤), the air told in the morning: 黄砂, PM2.5, 光化学スモッグ (⑥), hair and static (⑦),
-  // the weather and the records: spending, study, routines (⑧), where the sun rises and sets (⑨), and a day further ahead
-  // by its 10 years gone by (⑩). The 10 years from その7 ⑩'s archive (one request for both, kept till the year turns); the rest
-  // from the forecast and the air kept; the notifications on this device. Function declarations and var ----------
-  var wxThirteen = false, wx13AheadAt = "";
+  // the weather and the records: spending, study, routines (⑧), where the sun rises and sets (⑨), and (⑩ a day further
+  // ahead by its 10 years gone by: taken out, 2026-12-02). From the forecast and the air kept; the notifications on this
+  // device. Function declarations and var ----------
+  var wxThirteen = false;
 
   // ① the breaks in a rainy day (7時〜21時, today from now): the driest run of hours with rain before and after it; a day
   // wet all through said so
@@ -54857,47 +54832,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return x;
   }
 
-  // ⑩ a day further ahead (17 days to a year) by its 10 years gone by (the day and 2 either side; その7 ⑩'s archive, kept
-  // with it till the year turns): how often it rained (1 mm and more), its highest and lowest on average; the
-  // plans 17〜90 days ahead with theirs
-  function wx13DoyOf(D) {
-    const doy = {};
-    D.time.forEach((t, i) => {
-      const hi = D.temperature_2m_max?.[i], lo = D.temperature_2m_min?.[i], mm = D.precipitation_sum?.[i];
-      if (hi == null || lo == null || mm == null) return;
-      const a = doy[t.slice(5)] || (doy[t.slice(5)] = [0, 0, 0, 0]);
-      a[0]++; a[1] += num(mm) >= 1 ? 1 : 0; a[2] += num(hi); a[3] += num(lo);
-    });
-    return Object.fromEntries(Object.entries(doy).map(([md, a]) => [md, [a[0], a[1], Math.round(a[2] * 10) / 10, Math.round(a[3] * 10) / 10]]));
-  }
-  // (the place's year asked for here too, as the page does)
-  function wx13Doy(place) {
-    const y = Number(todayKey.slice(0, 4)), k = wx4Kept("wxYear", place);
-    if (k && k.from === y - 10 && k.doy && Object.keys(k.doy).length >= 360) return k.doy;
-    if (wxSeven) wx7YearGet(place);
-    return null;
-  }
-  function wx13Odds(doy, d) {
-    let n = 0, wet = 0, hi = 0, lo = 0;
-    for (let k = -2; k <= 2; k++) { const a = doy[addDays(d, k).slice(5)]; if (a) { n += a[0]; wet += a[1]; hi += a[2]; lo += a[3]; } }
-    return n >= 20 ? { wet: Math.round((wet / n) * 100), hi: Math.round(hi / n), lo: Math.round(lo / n) } : null;
-  }
-  function wx13AheadEl(place) {
-    const doy = wx13Doy(place);
-    if (!doy) return null;
-    const lim = addDays(todayKey, 16), d = isDay(wx13AheadAt) && wx13AheadAt > lim ? wx13AheadAt : addDays(todayKey, 30), x = wx13Odds(doy, d);
-    const say = (o) => (o.wet <= 15 ? "晴れやすい日です" : o.wet >= 40 ? "雨の多い時期です" : "ときどき雨の降る時期です");
-    let turns = new Map();
-    try { turns = turnsByDay(addDays(todayKey, 17), addDays(todayKey, 90)); } catch { turns = new Map(); }
-    const plans = [...turns.entries()].sort(([a], [b]) => a.localeCompare(b)).flatMap(([dd, l]) => l.filter((t) => t.day === 0 && !t.e.ten).slice(0, 1).map((t) => ({ d: dd, title: oneLine(t.e.title || "予定") }))).slice(0, 5);
-    const rows = plans.map((p) => { const o = wx13Odds(doy, p.d); return o ? el("li", { "aria-label": `${fmtDayLong(p.d)}、${p.title}、この10年で雨の日は${o.wet}%、平均の最高${o.hi}度、最低${o.lo}度` },
-      el("span", { class: "wx13-ad", "aria-hidden": "true" }, fmtDay(p.d), el("small", {}, p.title)), el("span", { class: "wx13-ao", "aria-hidden": "true" }, `雨 ${o.wet}%`, el("small", {}, `${o.hi}° / ${o.lo}°`))) : null; }).filter(Boolean);
-    return [el("h3", { class: "group-head" }, "先の日の天気のめやす（過去10年）"), el("div", { class: "card wx13-ahead", id: "wx13Ahead" },
-      el("div", { class: "wx11-past-row" }, el("label", { for: "wx13AheadDay" }, "日付"), el("input", { type: "date", id: "wx13AheadDay", value: d, min: addDays(todayKey, 17), max: addDays(todayKey, 365), onchange: (ev) => { const v = ev.target.value; if (isDay(v) && v > lim) { wx13AheadAt = v; wx4Redraw(); } } })),
-      x ? el("p", { class: "wx13-ahead-out", id: "wx13AheadOut" }, el("strong", {}, `${fmtDayLong(d)}は、${say(x)}`), el("br"), `この10年で雨（1mm以上）の日は ${x.wet}%。平均の最高 ${x.hi}°・最低 ${x.lo}°`) : null,
-      rows.length ? [el("p", { class: "wx13-ahead-h" }, "先の予定"), el("ul", { class: "wx13-plans", id: "wx13Plans" }, rows)] : null),
-      el("p", { class: "group-foot" }, "その日と前後2日の、過去10年の記録（Open-Meteo の推定）から出しています。予報ではありません。")];
-  }
+  // (⑩ 先の日の天気のめやす（過去10年）: a day 17 days to a year ahead (日付) by its 10 years gone by — the day and 2 either
+  // side, from その7 ⑩'s archive: 晴れやすい日です and the like, how often it rained (1 mm and more), its highest and lowest
+  // on average, and the plans 17〜90 days ahead (先の予定) with theirs — taken out at the user's call, 2026-12-02,
+  // tools/REMOVED.md, with the words under it and its chip and its line in the sections to show and their order)
 
   // (the notifications: ⑤⑥)
   function wx13Alarms(now) { return [...wx13RestAlarms(now), ...wx13AirAlarms(now)]; }
@@ -54919,7 +54857,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!$("wx13RestOn")) return;
     $("wx13RestOn").checked = wx10Flag("wxRestAlert"); $("wx13AirOn").checked = wx10Flag("wxAirAlert");
   }
-  WX7_SECS.push(["records", "天気と記録", (t) => t.startsWith("天気と記録")], ["ahead", "先の日", (t) => t.startsWith("先の日の天気")]);
+  WX7_SECS.push(["records", "天気と記録", (t) => t.startsWith("天気と記録")]); // (["ahead", "先の日"]: 先の日の天気, taken out 2026-12-02)
   wxThirteen = true;
 
   // ---------- 天気 その14 ①〜⑩ (the user's calls, 2026-11-16): the day card in the sky's colour (①), sunrise and sunset
