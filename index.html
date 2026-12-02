@@ -5383,6 +5383,7 @@ form.add.td8-view-form { margin-top: 8px; }
 .label-row select { flex: none; }
 .label-tools { padding: 0 var(--space-2) 6px; }
 #settingsView .label-tools, #dayView .label-tools { margin-inline-start: var(--space-2); padding-inline-start: 0; border-top: .5px solid var(--separator); }
+#todoListRows:empty + .label-tools { border-top: 0; } /* (no list: its line, with nothing over it since the words went, 2026-12-02) */
 #dayView .label-tools { display: flex; flex-wrap: wrap; column-gap: var(--space-3); }  /* 予定を追加 and ToDoを追加 */
 /* large text: the name keeps the first line to itself and the colour and × move under it, so the name stays readable */
 @container (max-width: 17.5em) {
@@ -17482,7 +17483,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (list.contains(a) && a.matches("input, select")) { list.dataset.stale = "1"; return; }
     delete list.dataset.stale;
     const items = [...store.items].sort((x, y) => num(x.createdAt) - num(y.createdAt));
-    if (!items.length) { setChildren(list, el("li", { class: "empty" }, `${what}はまだありません。下の「${what}を追加」から作れます。`)); return; }
+    // (リスト's words with none: taken out at the user's call, 2026-12-02, tools/REMOVED.md; ラベル's and 科目's stay)
+    if (!items.length) { setChildren(list, store === todoLists ? null : el("li", { class: "empty" }, `${what}はまだありません。下の「${what}を追加」から作れます。`)); return; }
     // a label or subject in use says on how many records, before it goes and as it goes (the user's call: deleting one said
     // nothing of the plans that lost it); the calendar's label its plans, ToDo's its ToDos
     const usesOf = (l) => (store === labels ? [["予定", events.items.filter((e) => e.labelId === l.id).length]]
@@ -24808,7 +24810,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月2日 2:21"; // 89573f0d (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月2日 13:25"; // 674985d4 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -46974,7 +46976,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (list.contains(a) && a.matches("input, select")) { list.dataset.td8Stale = "1"; return; }
     delete list.dataset.td8Stale;
     const on = td8Lists(), off = td8Shelf();
-    if (!on.length && !off.length) { setChildren(list, el("li", { class: "empty" }, "リストはまだありません。下の「リストを追加」から作れます。")); return; }
+    // with none, no row (its words 「リストはまだありません。下の「リストを追加」から作れます。」: taken out at the user's call,
+    // 2026-12-02, tools/REMOVED.md); リストを追加 under it as ever
+    if (!on.length && !off.length) { setChildren(list); return; }
     const uses = (l) => todos.items.filter((t) => t.listId === l.id).length;
     const del = (l) => delButton(() => { const n = uses(l); removeWithUndo(todoLists, l.id, n ? `リスト「${l.name}」を削除しました。ToDo ${fmtN(n)} 件はリストなしになりました` : undefined); }, "削除", l.name, undefined,
       () => { const n = uses(l); if (n) flash(`「${l.name}」はToDo ${fmtN(n)} 件で使っています。もう一度押すと削除し、そのToDoはリストなしになります`); });
