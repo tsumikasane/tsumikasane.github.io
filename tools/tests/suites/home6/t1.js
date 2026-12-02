@@ -63,14 +63,17 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   const ar = await p.$eval('.tile[data-tile="journal"]', (t) => [getComputedStyle(t).aspectRatio, Math.round(t.getBoundingClientRect().height), Math.round(t.getBoundingClientRect().width)]);
   ok(ar[0] !== "auto", "③ half tiles square as ever", ar);
 
-  // ④ the figures hidden, and shown
-  await more(p, "h6-hide-btn");
+  // ④ the figures hidden (その他's 数字をかくす（お金・体重など）, 数字を出す and the tiles blurred): taken out at the user's call
+  // (2026-12-02, tools/REMOVED.md): not in その他; on a device that had hidden them (h6hide, kept), money as it is
+  await p.click("#h6MoreBtn"); await p.waitForTimeout(300);
+  ok(!(await p.$("#h6MenuGroup .h6-hide-btn")) && !/数字をかくす|数字を出す/.test(await p.textContent("#h6MenuGroup")), "④ その他: no 数字をかくす (taken out)");
+  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+  await p.evaluate((P) => localStorage.setItem(P + "h6hide", "1"), P); await p.reload(); await p.waitForTimeout(1000);
   await toTile(p, "money"); // (きょう まだ・完了, 2026-11-25: a tile with its record put in today, or opened, is in 完了)
-  const bl = await p.$eval('.tile[data-tile="money"] .big', (x) => getComputedStyle(x).filter);
-  ok(await p.$eval("#homeTiles", (g) => g.classList.contains("h6-hide")) && bl.includes("blur") && (await p.getAttribute('.tile[data-tile="money"] .big', "aria-hidden")) === "true", "④ money blurred, out of a reader's way", bl);
-  ok(!(await p.$eval('.tile[data-tile="todo"] .big', (x) => getComputedStyle(x).filter)).includes("blur"), "④ ToDo's as it was");
-  await p.click("#h6ShowBtn"); await p.waitForTimeout(400);
-  ok(!(await p.$eval("#homeTiles", (g) => g.classList.contains("h6-hide"))) && !(await p.$("#h6ShowBtn")), "④ 数字を出す");
+  const bl = await p.$eval('.tile[data-tile="money"] .big', (x) => [getComputedStyle(x).filter, x.getAttribute("aria-hidden")]);
+  ok(!(await p.$eval("#homeTiles", (g) => g.classList.contains("h6-hide"))) && !(await p.$("#homeTiles > .tile.h6-secret")) && !bl[0].includes("blur") && bl[1] === null && !(await p.$("#h6ShowBtn")),
+    "④ hidden before on this device: money as it is, out of no one's way, no 数字を出す", bl);
+  ok((await p.evaluate((P) => localStorage.getItem(P + "h6hide"), P)) === "1", "④ what the device kept: left as it is");
   await part(p, "todo");
 
   // ⑤ by voice was taken out (the user's call, 2026-11-16), and すぐに記録 with its field (2026-11-19)
@@ -97,7 +100,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
 
   // ⑩ the day as a picture (1日のまとめを画像で送る): taken out at the user's call (2026-11-30, tools/REMOVED.md)
   await p.click("#h6MoreBtn"); await p.waitForTimeout(300);
-  ok(!(await p.$("#h6MenuGroup .h6-pic-btn")) && !(await p.textContent("#h6MenuGroup")).includes("画像") && (await p.$$eval("#h6MenuGroup .ask-btn", (l) => l.length)) === 2, "⑩ その他: no 1日のまとめを画像で送る (taken out); 数字をかくす and 置き時計 kept");
+  ok(!(await p.$("#h6MenuGroup .h6-pic-btn")) && !(await p.textContent("#h6MenuGroup")).includes("画像") && (await p.$$eval("#h6MenuGroup .ask-btn", (l) => l.length)) === 1, "⑩ その他: no 1日のまとめを画像で送る (taken out); 置き時計 kept (④ 数字をかくす: taken out, 2026-12-02)");
   await p.keyboard.press("Escape"); await p.waitForTimeout(300);
 
   // ② the order of use

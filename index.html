@@ -1985,8 +1985,9 @@ ul.wx-days > li { padding: 0; }
 .h5-set-name small { font-size: var(--t-foot); color: var(--muted); font-weight: 400; }
 /* きょう その6 */
 /* (③ タイルの表示, .h6-compact and .h6-large on the tiles: taken out at the user's call, 2026-11-27, tools/REMOVED.md) */
-#homeTiles.h6-hide > .tile.h6-secret > :not(.tile-head) { filter: blur(9px); pointer-events: none; -webkit-user-select: none; user-select: none; }
-.h6-more-btn, .h6-show-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0; font-size: var(--t-sub); }
+/* (④ 数字をかくす, the tiles' figures blurred (.h6-hide, .h6-secret) and 数字を出す (.h6-show-btn): taken out at the user's call,
+   2026-12-02, tools/REMOVED.md) */
+.h6-more-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0; font-size: var(--t-sub); }
 .ask-btn.h6-cur { font-weight: 700; }
 dialog.h6-clock { inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: env(safe-area-inset-top, 0px) 16px env(safe-area-inset-bottom, 0px); border: 0; background: #000; color: #fff; text-align: center; }
 dialog.h6-clock[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
@@ -21897,7 +21898,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (focusRow.td) $("homeTiles").querySelector(`[data-td="${focusRow.td}"]`)?.focus();
     if (homeFour) h4HeadSync(); // (きょう その4: the line under the date, and a field typed in on a tile given its focus back)
     if (homeFive) h5HeadSync(); // (きょう その5 ⑨③)
-    if (homeSix) h6Sync(); // (きょう その6 ③④⑦, その他)
+    if (homeSix) h6Sync(); // (きょう その6: その他 under the date; ③ タイルの表示 and ④ 数字をかくす taken out)
     if (homeTwo) { if (focusRow.pc) $("homeTiles").querySelector(`[data-pc="${focusRow.pc}"]`)?.focus(); h2Dock(hidden); } // (きょう その2 ⑤ a check pressed from the keyboard, ⑦)
     tpSync(); // (あしたの準備のページ, while open: drawn again with the records)
   }
@@ -24797,7 +24798,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月2日 21:37"; // e4c5c39f (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月2日 22:01"; // 2cc23599 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -55917,10 +55918,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   if (tab === "home") draw(() => renderHome());
 
   // ---------- きょう その6 ①〜⑩ (the user's calls, 2026-11-14): when a tile shows (①), the tiles put in the order they are
-  // used in (②), the tiles' look (③), the figures hidden (④), a clock to stand the phone up with (⑥), what きょう can do
-  // (⑧; its list taken out at the user's call 2026-11-30, a tile's own word kept), the place on the page kept (⑨), and the
-  // day as a picture (⑩, taken out at the user's call 2026-11-30). (⑤ ひとことで記録 by voice and ⑦ the next days off were
-  // taken out: the user's call, 2026-11-16.) The choices are in きょう's settings (synced); the counts, the figures hidden and the place on this device alone.
+  // used in (②), the tiles' look (③), the figures hidden (④, taken out at the user's call 2026-12-02), a clock to stand the
+  // phone up with (⑥), what きょう can do (⑧; its list taken out at the user's call 2026-11-30, a tile's own word kept), the
+  // place on the page kept (⑨), and the day as a picture (⑩, taken out at the user's call 2026-11-30). (⑤ ひとことで記録 by
+  // voice and ⑦ the next days off were taken out: the user's call, 2026-11-16.) The choices are in きょう's settings
+  // (synced); the counts and the place on this device alone.
   // Function declarations and var, as the page may draw before this part has run ----------
   var homeSix = false, h6Scroll = null, h6ClockTimer = 0, h6Wake = null;
 
@@ -55974,10 +55976,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // 2026-11-27, tools/REMOVED.md, the tiles as they are again. The one picked, homePrefs' look, is kept as it was, read by
   // nothing)
 
-  // ④ the figures hidden (money, weight and the like), when the screen is shown to someone: this device, till shown again
-  const H6_HIDE = LS_PREFIX + "h6hide", H6_SECRET = ["money", "job", "h3spend", "diet", "h5yday", "review"]; // (今週のまとめ and ことしのまとめ: on つみかさね's page, 2026-11-26)
-  const h6Hidden = () => !!lsJson(H6_HIDE);
-  function h6SetHidden(on) { lsJsonPut(H6_HIDE, on ? 1 : null); renderHome(); flash(on ? "お金や体重などの数字をかくしました" : "数字を出しました"); }
+  // (④ the figures hidden (money, weight and the like) when the screen is shown to someone, その他's 数字をかくす（お金・体重
+  // など） with 数字を出す under the date, the tiles of 家計簿, バイト, 使えるお金, ダイエット, きのうのまとめ and きょうのふりかえり blurred:
+  // taken out at the user's call, 2026-12-02, tools/REMOVED.md, the tiles as they are. What a device kept of it (h6hide)
+  // left as it is, read by nothing)
 
   // ⑥ a clock to stand the phone up with: the time large and the date with its day of the week (the weather and the plan
   // now or next under them: taken out at the user's call, 2026-11-30, tools/REMOVED.md, the time, the date and the day
@@ -56056,8 +56058,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (⑩ the day as a picture to send, its blocks, ToDo done, 勉強, 運動, 睡眠, 水分 and the theme on one image, その他's
   // 1日のまとめを画像で送る: taken out at the user's call, 2026-11-30, tools/REMOVED.md. savePicture stays, for the others)
 
-  // その他 (under the date): ④ ⑥ in an action sheet (⑩ 1日のまとめを画像で送る and ⑧ このページでできること: taken out at
-  // the user's call, 2026-11-30, tools/REMOVED.md)
+  // その他 (under the date): ⑥ in an action sheet (⑩ 1日のまとめを画像で送る and ⑧ このページでできること: taken out at
+  // the user's call, 2026-11-30; ④ 数字をかくす, 2026-12-02, tools/REMOVED.md)
   function h6MenuOpen() {
     let m = $("h6Menu");
     if (!m) {
@@ -56069,24 +56071,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (m.open || sheetEl.open) return;
     const item = (cls, w, go) => el("button", { type: "button", class: "ask-btn " + cls, onclick: () => { m.close(); go(); } }, w);
     setChildren($("h6MenuGroup"), el("p", { class: "ask-msg", id: "h6MenuMsg" }, "つみあげるのページ"),
-      item("h6-hide-btn", h6Hidden() ? "数字を出す" : "数字をかくす（お金・体重など）", () => h6SetHidden(!h6Hidden())),
-      item("h6-clock-btn", "置き時計", h6ClockOpen));
+      item("h6-clock-btn", "置き時計", h6ClockOpen)); // (④ 数字をかくす（お金・体重など）・数字を出す, above it: taken out 2026-12-02)
     m.showModal();
   }
-  // under the date (after その5's): その他 on the line under the date; ③ ④ on the tiles drawn
+  // under the date (after その5's): その他 on the line under the date (③ タイルの表示 on the tiles drawn: taken out,
+  // 2026-11-27; ④ 数字を出す beside it and the figures blurred on the tiles drawn: taken out, 2026-12-02)
   function h6Sync() {
     const box = $("h5Head"), h4 = $("h4Head");
     const more = el("button", { type: "button", class: "link-btn h6-more-btn", id: "h6MoreBtn", onclick: h6MenuOpen }, icon("more", 16), "その他");
     if (h4 && !h4.hidden) h4.append(more); else if (box) box.append(more);
-    if (h6Hidden()) (h4 && !h4.hidden ? h4 : box)?.append(el("button", { type: "button", class: "link-btn h6-show-btn", id: "h6ShowBtn", onclick: () => h6SetHidden(false) }, "数字を出す"));
-    const tiles = $("homeTiles"), hide = h6Hidden(); // (③ タイルの表示: taken out, 2026-11-27)
-    tiles.classList.toggle("h6-hide", hide);
-    for (const t of tiles.querySelectorAll(":scope > .tile")) {
-      const secret = H6_SECRET.includes(t.dataset.tile);
-      t.classList.toggle("h6-secret", secret);
-      if (secret) for (const c of t.children) if (!c.classList.contains("tile-head")) { if (hide) c.setAttribute("aria-hidden", "true"); else c.removeAttribute("aria-hidden"); }
-      if (secret && hide) t.querySelector(".tile-head")?.setAttribute("aria-description", "数字をかくしています");
-    }
   }
 
   // ② in the gear's sheet, under その5's. (③ タイルの表示 (ふつう・コンパクト・大きい文字 and its words) and ① 出すときを決めた

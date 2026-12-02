@@ -1,5 +1,5 @@
 // つみあげる's その他 (the user's calls, 2026-11-30): 「1日のまとめを画像で送る機能を削除して」 and 「「きょうのページでできること
-// タイルを長押し … タイル」を削除して」. その他 without the two (数字をかくす and 置き時計 kept); a tile's このタイルについて: that tile's
+// タイルを長押し … タイル」を削除して」. その他 without the two (置き時計 kept; 数字をかくす taken out too, 2026-12-02); a tile's このタイルについて: that tile's
 // own word alone (no ways, no other tile's); 置き時計 opens; no picture made; no errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -13,10 +13,10 @@ const hold = (p, k) => p.evaluate((k) => document.querySelector(`.tile[data-tile
   const p = await phone(b, new Date("2026-11-30T15:50:00+09:00"), { deviceScaleFactor: 1 });
   await p.context().addInitScript(() => { window.__shared = null; navigator.share = async (d) => { window.__shared = d; }; navigator.canShare = () => true; });
   await seed(p, { meals: [{ id: "m1", date: "2026-11-30", slot: "朝食", text: "パン", createdAt: Date.parse("2026-11-30T08:00:00+09:00") }] }, "home"); await p.waitForTimeout(1200);
-  // 1. その他: 数字をかくす and 置き時計 alone
+  // 1. その他: 置き時計 alone (数字をかくす: taken out at the user's call, 2026-12-02, tools/REMOVED.md)
   await p.click("#h6MoreBtn"); await p.waitForTimeout(400);
   const items = await p.evaluate(() => [...document.querySelectorAll("#h6MenuGroup .ask-btn")].map((x) => x.textContent));
-  ok(JSON.stringify(items) === '["数字をかくす（お金・体重など）","置き時計"]', "1. その他: no 1日のまとめを画像で送る, no このページでできること", items);
+  ok(JSON.stringify(items) === '["置き時計"]', "1. その他: no 1日のまとめを画像で送る, no このページでできること", items);
   await p.screenshot({ path: out + "/homenoguide-menu.png" });
   // 2. 置き時計 still opens
   await p.click("#h6MenuGroup .h6-clock-btn"); await p.waitForTimeout(500);
