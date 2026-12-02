@@ -24780,7 +24780,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月2日 23:24"; // 930a8a07 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月2日 23:31"; // fa49332f (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -34973,7 +34973,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return out.sort((a, b) => a.left - b.left).slice(0, 10);
   }
 
-  // ⑤ これから届く予定のお知らせ (in the gear): the next ten of the calendar's own, when and what, as they will come
+  // ⑤ これから届く予定のお知らせ (in the gear): the next ten of the calendar's own, when and what, as they will come (the
+  // words under them, this device getting them, taken out 2026-12-02)
   const cal10Upcoming = el("div", { class: "cal10-up", id: "cal10Up" });
   $("cal9OftenBack").after(cal10Upcoming);
   function renderCal10Upcoming() {
@@ -34983,7 +34984,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         return el("li", {}, el("span", { class: "chip", style: "--chip-c: var(--c-cal)" }, `${relLabel(d) || fmtMD(d)} ${pad(t.getHours())}:${pad(t.getMinutes())}`),
           el("span", { class: "body" }, el("span", { class: "text" }, a.title), a.body ? el("span", { class: "sub" }, oneLine(String(a.body).split("\n")[0])) : null)); }))
         : el("div", { class: "card empty" }, "これから40日に届く予定のお知らせはありません。"),
-      el("p", { class: "group-foot" }, st === "on" ? "通知アラーム・朝と前の晩・来週・支度のお知らせの、近いものから10件です。" /* (終わったら, 出発: taken out, 2026-11-30) */ : "通知を受け取る設定をすると、これらが届きます（下の「通知」から）。"));
+      // (under it, this device getting them: 「通知アラーム・朝と前の晩・来週・支度のお知らせの、近いものから10件です。」, taken
+      // out at the user's call, 2026-12-02, tools/REMOVED.md; what to do while they are not set up here, kept)
+      st === "on" ? null : el("p", { class: "group-foot" }, "通知を受け取る設定をすると、これらが届きます（下の「通知」から）。"));
   }
 
   $("calSettings").addEventListener("click", () => setTimeout(() => { if (calTen && sheetEl.open) renderCal10Upcoming(); }, 0)); // (drawn as the gear opens)
