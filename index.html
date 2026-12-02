@@ -13751,7 +13751,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren($("woWeekSum"), [`ラン ${fmtNum(kmDone)} / ${fmtNum(kmPlan)} km`, `筋トレ ${setDone} / ${setPlan} セット`, `メニューをぜんぶできた日 ${full} 日`].map((w, i, a) => el("span", { class: "phrase" }, keepUnits(w + (i < a.length - 1 ? "・" : "")))));
   }
   // ⑦ the 7 days up to the day shown, sets by 部位 (a move's 部位 as the menu has it; one not in it, その他), against the
-  // menu's week, and the day each 部位 was last done
+  // menu's week, and the day each 部位 was last done (one never done: nothing said, 2026-12-02)
   function renderWoParts() {
     const partOf = new Map(), plan = new Map();
     for (const d of woDays()) for (const [part, name, sets] of d.moves || []) { if (WO_PARTS.includes(part)) { partOf.set(woKey(name), part); plan.set(part, (plan.get(part) || 0) + num(sets)); } }
@@ -13770,7 +13770,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       return el("li", { class: "wo-part" + (goal && !n ? " none" : "") },
         el("div", { class: "wo-part-top" }, el("span", { class: "wo-part-name" }, p), el("span", { class: "num" }, goal ? `${n} / ${goal} セット` : `${n} セット`)),
         el("div", { class: "bar-track", role: "img", "aria-label": goal ? `${p} ${n} / ${goal} セット` : `${p} ${n} セット` }, el("i", { style: `width:${goal ? Math.min(100, Math.round((n / goal) * 100)) : n ? 100 : 0}%` })),
-        el("span", { class: "sub" }, l ? (ago === 0 ? "最後はこの日" : `最後は${ago}日前`) + (ago >= 7 ? "・しばらくやっていません" : "") : "まだやっていません"));
+        // (one never done: nothing under its bar; its words, まだやっていません, taken out at the user's call, 2026-12-02:
+        // tools/REMOVED.md)
+        l ? el("span", { class: "sub" }, (ago === 0 ? "最後はこの日" : `最後は${ago}日前`) + (ago >= 7 ? "・しばらくやっていません" : "")) : null);
     }));
   }
   // ⑧ the month's runs against its goal (the settings', 運動's gear). What was left under it (あと ○ km, and this month
@@ -24813,7 +24815,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月2日 14:42"; // 8307109c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月2日 14:55"; // 19e5bcb9 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }

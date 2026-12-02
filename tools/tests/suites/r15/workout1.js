@@ -54,7 +54,10 @@ const DATA = {
   ok(await p.isDisabled("#woWeekList li:nth-child(5) button") && (await p.getAttribute("#woWeekList li:nth-child(3)", "class")).includes("cur"), "⑥ days to come can't be pressed; today marked");
   // ⑦ sets by 部位 (11/4〜11/10)
   const parts = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#woPartsList li")].map((li) => [li.querySelector(".wo-part-name").textContent, li.innerText.replace(/\s+/g, " ").trim()])));
-  ok(parts["脚"].includes("6 / 18 セット") && parts["胸"].includes("3 / 6 セット") && parts["体幹"].includes("3 / 15 セット") && parts["背中"].includes("0 / 12 セット") && parts["背中"].includes("最後は7日前・しばらくやっていません") && parts["肩"].includes("まだやっていません"), "⑦ " + JSON.stringify(parts));
+  ok(parts["脚"].includes("6 / 18 セット") && parts["胸"].includes("3 / 6 セット") && parts["体幹"].includes("3 / 15 セット") && parts["背中"].includes("0 / 12 セット") && parts["背中"].includes("最後は7日前・しばらくやっていません") && /^肩 0( \/ \d+)? セット$/.test(parts["肩"]), "⑦ " + JSON.stringify(parts));
+  // ⑦ 肩, never done: nothing under its bar (its words, まだやっていません, taken out at the user's call, 2026-12-02,
+  // tools/REMOVED.md); 背中's 最後は… as it was
+  ok(await p.evaluate(() => { const li = [...document.querySelectorAll("#woPartsList li")].find((x) => x.querySelector(".wo-part-name").textContent === "肩"); return !!li && !li.querySelector(".sub") && li.lastElementChild.classList.contains("bar-track") && !document.getElementById("woPartsList").innerText.includes("まだやっていません"); }), "⑦ 肩, never done: no words under its bar (まだやっていません taken out)");
   // ③ 自己ベスト
   let best = await p.evaluate(() => [...document.querySelectorAll("#woBestList li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()));
   ok(best[0] === "ラン 最長 11/5（木） 8 km" && best[1] === "ラン 最速 4 km・11/7（土） 5:30/km" && best.some((x) => x.startsWith("レッグプレス") && x.endsWith("40 kg × 20 回")) && best.some((x) => x.startsWith("プランク") && x.endsWith("60 秒")) && best.some((x) => x.startsWith("ラットプルダウン") && x.endsWith("30 kg × 20 回")), "③ " + best.join(" | "));
