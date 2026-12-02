@@ -59,23 +59,17 @@ async function open(b, when, more = {}, o = {}) {
   ok(!(await p.$("#wx5Speak")) && !!(await p.$(".wx-place-line")), "⑥ no reading aloud (taken out)");
   await p.screenshot({ path: out + "/wx5-top.png" });
 
-  // ② before the pressure falls
-  await p.locator("#wx5PressOn").scrollIntoViewIfNeeded();
-  await p.click("#wx5PressOn"); await p.waitForTimeout(300);
-  let al = (await W(p, "alarms", T("10:00"))).filter((a) => a.tag.startsWith("wx-press:"));
-  ok(al.length === 1 && al[0].at === T("14:00") && al[0].title === "気圧が大きく下がりそうです" && al[0].body === "17時ごろから、6時間で 6 hPa 下がる予報です。頭痛やだるさが出やすいので、無理をしないで" && al[0].tag === "wx-press:2026-11-16:17",
-    "② 3 hours before 17時's fall of 6 hPa", al);
-  await p.click("#wx5PressSmall"); await p.waitForTimeout(300);
-  al = (await W(p, "alarms", T("10:00"))).filter((a) => a.tag.startsWith("wx-press:"));
-  ok(al.length === 2 && al[1].at === T("21:00") && al[1].title === "気圧が下がりそうです" && al[1].body === "あしたの4時ごろから、6時間で 2.5 hPa 下がる予報です。気圧に敏感な人は、気をつけて", "② 少しでも: tomorrow 4時's, the evening before at 21:00", al[1]);
-  // ③ heat and frozen roads
-  await p.click("#wx5HealthOn"); await p.waitForTimeout(300);
-  al = (await W(p, "alarms", T("10:00"))).filter((a) => /^wx-(heat|ice):/.test(a.tag));
-  ok(al.length === 2 && al[0].tag === "wx-ice:2026-11-19" && al[0].at === T("07:00", "2026-11-19") && al[0].title === "路面の凍結に気をつけて：最低 -1°" && al[1].tag === "wx-heat:2026-11-20" && al[1].title === "熱中症に気をつけて：暑さ指数 31（危険）" && al[1].body === "いちばん暑いのは 12時ごろ（最高 33°）。こまめに水分と塩分を。外での運動はやめて、すずしい室内で",
-    "③ 11/19's ice and 11/20's heat, at 7:00", al);
-  const parts = await W(p, "parts");
-  ok(parts.some((x) => x[0] === "wxPress" && x[1] === 1) && parts.some((x) => x[0] === "wxHealth" && x[1] === "07:00"), "②③ in the push's signature");
-  await p.locator("#wx5Box").scrollIntoViewIfNeeded();
+  // ② before the air pressure falls, ③ heat and frozen roads (体調のお知らせ under the page): taken out at the user's call
+  // (2026-12-02, tools/REMOVED.md): no switches; on a device that had them on (wxPressAlert, wxHealthAlert, kept), none
+  // made, none in the push's signature (wxnohealth has the rest)
+  ok(!(await p.$("#wx5Box, #wx5PressOn, #wx5PressSmall, #wx5HealthOn, #wx5HealthAt")), "②③ 体調のお知らせ: gone");
+  {
+    const q = await open(b, "2026-11-16T10:00:00+09:00", { wxPressAlert: { on: true, small: true }, wxHealthAlert: { on: true, at: "07:00" } });
+    const al = (await W(q, "alarms", T("10:00"))).filter((a) => /^wx-(press|heat|ice):/.test(a.tag)), parts = await W(q, "parts");
+    ok(!al.length && !parts.some((x) => x[0] === "wxPress" || x[0] === "wxHealth"), "②③ on before: none made, none in the push's signature", { al, parts: parts.map((x) => x[0]) });
+    await q.context().close();
+  }
+  await p.locator("#wx3RainBox").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/wx5-more.png" });
   ok(!p.errs.length, "no page errors", p.errs);
   await p.close();
