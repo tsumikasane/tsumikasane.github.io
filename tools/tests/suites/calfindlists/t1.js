@@ -1,7 +1,7 @@
 // カレンダー's 予定の検索 (the magnifier), nothing typed (the user's calls, 2026-12-02, each asked twice): 空き時間を探す
 // (これから2週間で 1〜5時間以上・予定のない日, and いつ 平日・土日・祝日・午前・午後・夜), its カウントダウン (あと2日 丸の内イルミ
-// …, 「他の場所にあるカウントダウンはそのままで」) and これからの予定 (the plans by day, もっと見る) taken out. Kept: 予定の時間
-// and 期限切れの ToDo there; what words typed find (これから, 過ぎた予定); the countdown at the calendar's foot (月・週's right)
+// …, 「他の場所にあるカウントダウンはそのままで」) and これからの予定 (the plans by day, もっと見る) taken out. Kept: 期限切れの
+// ToDo there (予定の時間, over it: taken out too, 2026-12-02); what words typed find (これから, 過ぎた予定); the countdown at the calendar's foot (月・週's right)
 // and its list pressed, a plan's カウントダウン switch, カウントダウンのお知らせ in the gear; the day's 文字で送る's 空き時間（7日）;
 // カレンダーでできること's 一覧 without カウントダウン and 空き時間; the plans as they were; no errors
 const { chromium } = require("playwright");
@@ -43,8 +43,8 @@ const find = (p) => p.evaluate(() => {
   let v = await find(p);
   const names = ["丸の内イルミ", "クリスマス", "皇居ラン", "卓球", "ゼミ", "年賀状を買う"].filter((n) => v.text.includes(n));
   ok(v.shown && !v.els.length && !GONE.test(v.text) && !names.length, "1. 予定の検索: no 空き時間を探す, カウントダウン or これからの予定", { heads: v.heads, els: v.els, words: (v.text.match(GONE) || [])[0], names });
-  // 2. kept there: 予定の時間, and 期限切れの ToDo
-  ok(v.heads.includes("予定の時間") && !!(await p.$("#findView .cal-sum")) && v.heads.includes("期限切れの ToDo") && v.text.includes("レポートを出す"), "2. 予定の時間 and 期限切れの ToDo, there", v.heads);
+  // 2. kept there: 期限切れの ToDo (予定の時間, over it: taken out at the user's call, 2026-12-02, tools/REMOVED.md)
+  ok(!v.heads.includes("予定の時間") && !(await p.$("#findView .cal-sum")) && v.heads.includes("期限切れの ToDo") && v.text.includes("レポートを出す"), "2. 期限切れの ToDo there (予定の時間: taken out too)", v.heads);
   await p.locator("#findView").screenshot({ path: out + "/calfindlists-find.png" }).catch(() => {});
   // 3. words typed: what is coming and what is past, found
   await p.fill("#findText", "イルミ"); await wait(p, 500);

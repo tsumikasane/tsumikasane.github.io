@@ -68,10 +68,12 @@ let b;
   ok(tpls.length === 2 && tpls[1].name === "研究日" && tpls[1].plans.map((x) => x.title).join() === "打ち合わせ,授業", "④ 11/17 kept as 研究日", tpls);
   await closeSheet(p);
 
-  // ⑤ the label's hours against its 目安 (今週)
+  // ⑤ the label's hours against its 目安 (今週), in 予定's 予定の時間: taken out with it at the user's call (2026-12-02,
+  // tools/REMOVED.md): none in 予定; the 目安 (勉強 10時間) kept as it was
   await p.click("#calFind"); await p.waitForTimeout(700);
-  const sum = nos(await txt(p, ".cal-sum"));
-  ok(sum.includes("勉強3時間/10時間"), "⑤ 勉強 3時間 / 10時間", sum);
+  const found0 = nos(await txt(p, "#findList"));
+  ok(!(await p.$(".cal-sum")) && !found0.includes("予定の時間") && !found0.includes("/10時間"), "⑤ (taken out) 予定の時間: no hours against the 目安 in 予定", found0);
+  ok(JSON.stringify((await setting(p, "calendar")).labelGoals) === JSON.stringify({ l2: 10 }), "⑤ the 目安 kept as it was (勉強 10時間)", (await setting(p, "calendar")).labelGoals);
   // ⑨ what was found, changed at once (the message's 元に戻す: taken out, 2026-12-02; the two deleted put back, for ⑧)
   await p.fill("#findText", "ゼミ"); await p.waitForTimeout(400);
   ok((await txt(p, ".cal8-bulk")).includes("見つかった予定 2件"), "⑨ the two found", await txt(p, ".cal8-bulk"));

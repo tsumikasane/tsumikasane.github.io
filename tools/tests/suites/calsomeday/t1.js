@@ -3,7 +3,7 @@
 // (its field and 追加) and the words under them taken out, and nothing of it there while it holds nothing (its heading
 // too). Kept: a plan put off with 日にち未定に戻す（延期） (その14 ⑨) listed there as before, as 日にち未定の予定（1）, with
 // 日を決める and 削除 (and no field, 追加 or words); 日を決める's plan added, the list gone again; 削除 the same. 予定の時間
-// there (空き時間を探す and これからの予定: taken out 2026-12-02); no errors
+// not there (taken out 2026-12-02, as 空き時間を探す and これからの予定 were); no errors
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -45,8 +45,9 @@ const find = (p) => p.evaluate(() => {
   await openFind(p);
   let v = await find(p);
   ok(v.shown && !v.card && !v.field && !v.add && !v.heads.some(isHead) && !v.text.includes("日にち未定") && !WORDS.test(v.text), "1. 予定の検索: no 日にち未定の予定, field, 追加 or words", { heads: v.heads, card: v.card, field: v.field, add: v.add });
-  // 2. 予定の時間 there (空き時間を探す and これからの予定: taken out at the user's call, 2026-12-02, tools/REMOVED.md)
-  ok(v.heads.includes("予定の時間"), "2. 予定の時間 there", v.heads);
+  // 2. 予定の時間 (空き時間を探す and これからの予定, then 予定の時間 too: taken out at the user's call, 2026-12-02,
+  // tools/REMOVED.md): not there
+  ok(!v.heads.includes("予定の時間"), "2. 予定の時間: taken out too", v.heads);
   await p.locator("#findView").screenshot({ path: out + "/calsomeday-empty.png" }).catch(() => {});
   // 3. 歯医者 put off (その14 ⑨ 日にち未定に戻す（延期）, kept): off the calendar, in 日にち未定
   await openPlan(p, "12月8日", "歯医者");

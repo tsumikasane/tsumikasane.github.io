@@ -118,9 +118,12 @@ let b;
   ok(await noUndo(p), "⑤ said, with no 元に戻す");
   await closeSheet(p);
 
-  // ⑧ 予定の時間: the way there and back this week
+  // ⑧ 予定の時間's 移動の時間 (the way there and back this week, under the labels): taken out with 予定の時間 at the user's
+  // call (2026-12-02, tools/REMOVED.md): not in 予定; the plans' 移動時間 and 帰りの移動時間 kept as they were
   await p.click("#calFind"); await p.waitForTimeout(700);
-  ok(nos(await txt(p, ".cal15-travel")) === "移動の時間1時間5分（行き45分・帰り20分、2件）", "⑧ under the labels", await txt(p, ".cal15-travel"));
+  ok(!(await p.$(".cal15-travel, .cal-sum")) && !nos(await txt(p, "#findList")).includes("移動の時間"), "⑧ (taken out) 移動の時間: not in 予定", await txt(p, "#findList"));
+  const e3t = await ev(p, "e3");
+  ok((await ev(p, "e2")).travel === 30 && e3t.travel === 15 && e3t.travelBack === 20, "⑧ the plans' 移動時間 and 帰りの移動時間 kept", e3t);
   await closeSheet(p);
 
   // ⑩ the timetable as a picture

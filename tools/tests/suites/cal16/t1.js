@@ -143,9 +143,9 @@ let b;
   await closeSheet(p);
 
   // ⑥ the weekdays and hours the 8 weeks filled (この8週間（9/22〜11/16）で、いちばん多いのは火曜日の18時台（16時間）, its grid
-  // darker for more): taken out at the user's call (2026-11-30, tools/REMOVED.md); 予定の時間 above it kept
+  // darker for more): taken out at the user's call (2026-11-30, tools/REMOVED.md); 予定の時間 above it: taken out too (2026-12-02)
   await p.click("#calFind"); await p.waitForTimeout(700);
-  ok(!(await p.$(".cal16-heat, [data-wh]")) && !(await txt(p, "#findView")).includes("予定の多い曜日と時間帯") && !!(await p.$("#findView .cal-sum")), "⑥ (taken out) 予定の多い曜日と時間帯: gone; 予定の時間 kept");
+  ok(!(await p.$(".cal16-heat, [data-wh]")) && !(await txt(p, "#findView")).includes("予定の多い曜日と時間帯") && !(await p.$("#findView .cal-sum")), "⑥ (taken out) 予定の多い曜日と時間帯: gone (予定の時間 above it too)");
   await closeSheet(p);
 
   // ⑦ the year so far: taken away by the user's call (2026-11-18, tools/REMOVED.md), and 年 itself (2026-11-24)

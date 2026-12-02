@@ -45,12 +45,11 @@ let b;
   await closeSheet(p);
   ok(await barOf(p, "11月20日", "カフェ") === "var(--lc-orange)", "シフトを追加: its bar in the month too", await bars(p, "11月20日"));
 
-  // the week: its block in orange; ラベルごとの時間: バイト (the shifts) in orange
+  // the week: its block in orange (ラベルごとの時間, 予定's 予定の時間, where the shifts' バイト was in orange too: taken out at
+  // the user's call, 2026-12-02, tools/REMOVED.md)
   await p.click('#calViews [data-view="week"]'); await p.waitForTimeout(700);
   const blk = await p.evaluate(() => document.querySelector('.tg-ev.shift[data-shift="s1"]')?.getAttribute("style") || "");
   ok(/--bc:\s*var\(--lc-orange\)/.test(blk), "the week: the shift's block in the label's colour", blk);
-  const hrs = await p.evaluate(() => window.__caljob.hours("2026-11-15", "2026-11-21"));
-  ok(hrs.includes("バイト:var(--lc-orange)"), "ラベルごとの時間: the shifts' バイト in the label's colour", hrs);
   ok(!p.errs.length, "no error", p.errs);
   await p.context().close();
 

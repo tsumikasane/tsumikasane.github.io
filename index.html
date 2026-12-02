@@ -2864,8 +2864,8 @@ form.add .memo-area { display: none; }
 .day-often { margin: var(--space-2) 0 0; }
 .plan-nl .chip-btn { background: var(--fill); box-shadow: none; }
 .nl-pick { min-height: 36px; padding-block: 4px; text-align: start; }
-/* ⑧ the hours by label: a name, a bar in its label's colour, the hours */
-.cal-sum .row-between { margin-bottom: 4px; }
+/* a name, a bar in its colour, a number: the rows of ToDo's ふりかえり and its 時間帯 (made for ⑧ 予定の時間, the hours by
+   label in 予定: taken out at the user's call, 2026-12-02, tools/REMOVED.md) */
 .sum-rows { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .sum-rows li { display: grid; grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: var(--t-sub); }
 .sum-name { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -4448,7 +4448,8 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal14-gone-list .text { font-variant-numeric: tabular-nums; }
 .cal14-gone-list .link-btn { margin-inline-start: auto; min-height: 40px; }
 .cal-day.cal14-past:not(.sel) .n, .cal-day.cal14-past:not(.sel) .bars, .cal-day.cal14-past:not(.sel) .marks, .cal-day.cal14-past:not(.sel) .cal4-stamp { opacity: .45; }
-/* カレンダー その15: ① 時刻で決める, ③ 候補の重なり, ⑥ 前の予定・次の予定, ⑦ 予約番号, ⑧ 移動の時間 */
+/* カレンダー その15: ① 時刻で決める, ③ 候補の重なり, ⑥ 前の予定・次の予定, ⑦ 予約番号 (⑧ 移動の時間, in 予定の時間: taken
+   out with it, 2026-12-02) */
 .cal15-clock { display: grid; gap: 8px; margin-top: 18px; }
 .cal15-clock[hidden] { display: none; }
 .cal15-clock .group-head, .cal15-clock .group-foot { margin: 0; }
@@ -4476,7 +4477,6 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal15-resv .sub { flex: none; color: var(--muted); font-size: var(--t-sub); }
 .cal15-resv-v { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .cal15-resv .btn { flex: none; }
-.cal-sum .cal15-travel { margin: 8px 0 0; color: var(--muted); }
 /* カレンダー その16: ① 長押し, ② 繰り返しの回, ③ 補講・振替, ⑥ 曜日と時間帯, ⑧ 単位 */
 #calDayList li[data-ev] .row-btn { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .cal16-next { margin: -2px 0 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.45; font-variant-numeric: tabular-nums; }
@@ -18701,7 +18701,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       const late = cal6FindOn() ? [] : todos.items.filter((t) => !t.done && t.due && t.due < todayKey).sort(todoOrder); // (その6 ⑥: none while a label is picked)
       const lateGroup = late.length ? [el("h3", { class: "group-head warn" }, "期限切れの ToDo"), el("ul", { class: "list card" },
         late.map((t) => dueRow({ date: t.due, text: t.text, chip: "ToDo", hue: "var(--c-todo)", sub: `${daysBetween(t.due, todayKey)} 日過ぎています・${fmtDay(t.due)}` })))] : [];
-      setChildren($("findList"), cal5FindCards(), sumSection(), lateGroup);
+      // (⑧ 予定の時間, between them — this week's or this month's hours of the plans with a time by label (今週・今月, 合計),
+      // the shifts as バイト, その8 ⑤'s 目安 and その15 ⑧'s 移動の時間 — taken out at the user's call, 2026-12-02,
+      // tools/REMOVED.md)
+      setChildren($("findList"), cal5FindCards(), lateGroup);
       return;
     }
     // what was found: each plan once, at its next turn (or its last, if they are all past), and the deadlines; its name,
@@ -21127,34 +21130,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const marksOn = () => calSet().marks !== false;
 
 
-  // ⑧ the hours of the plans with a time, by label, this week or this month (a run of days by its hours on each day),
-  // and the shifts as バイト; in 予定, over what is coming
-  let sumBy = "week";
-  function hoursByLabel(from, to) {
-    const by = new Map(), add = (key, name, hue, m) => { const x = by.get(key) || { key, name, hue, m: 0 }; x.m += m; by.set(key, x); }; // (key: その8 ⑤'s 目安)
-    for (const list of turnsByDay(from, to).values()) for (const t of list) {
-      const sp = cal4Cx(t.e, t.start) ? null : turnSpan(t); // (その4 ② 中止 not counted)
-      if (!sp) continue;
-      const l = labelOf(t.e);
-      add(l ? l.id : "", l ? l.name : "ラベルなし", labelHue(l), sp[1] - sp[0]);
-    }
-    for (const parts of shiftsByDay(from, to).values()) for (const p of parts) add("\u0001shift", "バイト", cjHue(p.x), p.end - p.s); // (in the バイト label's colour)
-    return [...by.values()].filter((x) => x.m > 0).sort((a, b) => b.m - a.m);
-  }
-  function sumSection() {
-    const ws = weekStart(), wFrom = addDays(todayKey, -((parseYmd(todayKey).getDay() - ws + 7) % 7)), ym = monthOf(todayKey);
-    const [from, to] = sumBy === "week" ? [wFrom, addDays(wFrom, 6)] : [`${ym}-01`, `${ym}-${pad(daysInMonth(ym))}`];
-    const rows = cal8GoalRows(hoursByLabel(from, to), sumBy), max = Math.max(1, ...rows.map((r) => r.m)), total = sum(rows, (r) => r.m); // (その8 ⑤ 目安)
-    const seg = el("div", { class: "seg", role: "group", "aria-label": "集計の期間" }, [["week", "今週"], ["month", "今月"]].map(([k, w]) =>
-      el("button", { type: "button", "aria-pressed": String(sumBy === k), onclick: () => { sumBy = k; renderFind(); } }, w)));
-    return [el("h3", { class: "group-head" }, "予定の時間"), el("div", { class: "card pad cal-sum" },
-      el("div", { class: "row-between" }, el("span", { class: "sub" }, `${fmtMD(from)}〜${fmtMD(to)}・合計 ${total ? durText(total) : "0分"}`), seg),
-      rows.length ? el("ul", { class: "sum-rows" }, rows.map((r) => el("li", {},
-        el("span", { class: "sum-name" }, el("i", { style: `--bc: ${r.hue}` }), r.name),
-        el("span", { class: "sum-bar", "aria-hidden": "true" }, el("i", { style: `--bc: ${r.hue}; width: ${Math.max(2, Math.round((r.m / max) * 100))}%` })),
-        el("span", { class: "num" }, cal8SumNum(r)))))
-        : el("p", { class: "sub" }, sumBy === "week" ? "今週の時間のある予定はありません。" : "今月の時間のある予定はありません。"), cal15TravelLine(from, to))]; // (その16 ⑥ 予定の多い曜日と時間帯, after it: taken out, 2026-11-30)
-  }
+  // (⑧ 予定 (the magnifier) with nothing typed: 予定の時間, the hours of the plans with a time by label, this week or this
+  // month (今週・今月 and their 合計; a run of days by its hours on each day; called off not counted), the shifts as バイト in
+  // its label's colour, その8 ⑤'s 目安 and その15 ⑧'s 移動の時間 under them: taken out at the user's call, 2026-12-02,
+  // tools/REMOVED.md. The plans, labels, shifts and 目安 stay as they were)
 
   // ⑨ 朝の予定のお知らせ: on or off and a time (7:00 at first), kept with the account; each morning with plans (or
   // shifts), the day's in a line comes to the devices that get 通知; pressed, the day opens
@@ -24774,7 +24753,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月3日 2:00"; // 2bae2c1d (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月3日 2:24"; // 5573add6 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -34298,7 +34277,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   calSeven = true;
 
   // ---------- カレンダー その8 ①〜⑩ (the user's calls, 2026-11-14): a day's own note (①), a plan moved to the next free
-  // time (②), the way back (③), a day's plans kept as a ひな形 (④), a label's hours for a week (⑤), the timetable as words
+  // time (②), the way back (③), a day's plans kept as a ひな形 (④), a label's hours for a week (⑤; 予定の時間, where they
+  // showed, taken out 2026-12-02), the timetable as words
   // (⑥), the keyboard on a computer (⑦), a month printed (⑧, taken out 2026-12-02), what 予定 found changed at once (⑨),
   // and a new plan's start at a press (⑩) ----------
   // (what was there calls in here; before this part has run, as the page opens, these do nothing: those it calls are
@@ -34413,16 +34393,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         delButton(() => { const before = cal8Tpls(); saveCalSet({ dayTpls: before.filter((x) => x.id !== tp.id) }); flash(`ひな形「${tp.name}」を消しました`, () => saveCalSet({ dayTpls: before })); }, "削除", tp.name)))) : null, cal11WeekUi(d)); // (その11 ① 1週間のひな形)
   }
 
-  // ⑤ ラベルごとの1週間の目安 (in the gear, under ラベルごとの通知アラーム): hours a week for a label (勉強 10時間); 予定の
-  // 時間 (今週) says each label's hours against it, those not begun yet too
+  // ⑤ ラベルごとの1週間の目安 (in the gear, under ラベルごとの通知アラーム): hours a week for a label (勉強 10時間), kept with
+  // the calendar's settings (labelGoals). (予定の時間's 今週, where each label's hours stood against it, those not begun
+  // yet too: taken out at the user's call, 2026-12-02, tools/REMOVED.md. The 目安 stay as they were, shown nowhere now)
   const cal8Goals = () => (calEight && calSet().labelGoals && typeof calSet().labelGoals === "object" ? calSet().labelGoals : {});
-  function cal8GoalRows(rows, by) {
-    if (!calEight || by !== "week") return rows;
-    const g = cal8Goals(), out = rows.map((r) => ({ ...r, goal: num(g[r.key]) > 0 ? Math.round(num(g[r.key]) * 60) : 0 }));
-    for (const l of sortedLabels()) if (num(g[l.id]) > 0 && !out.some((r) => r.key === l.id)) out.push({ key: l.id, name: l.name, hue: labelHue(l), m: 0, goal: Math.round(num(g[l.id]) * 60) });
-    return out;
-  }
-  const cal8SumNum = (r) => (r.goal ? `${r.m ? durText(r.m) : "0分"} / ${durText(r.goal)}${r.m >= r.goal ? " ✓" : ""}` : durText(r.m));
   const cal8GoalForm = el("form", { class: "add", id: "cal8GoalForm", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() });
   const cal8GoalFoot = el("p", { class: "group-foot", id: "cal8GoalFoot" });
   $("cal7LabelAlarmFoot").after(el("h3", { class: "group-head" }, "ラベルごとの1週間の目安"), cal8GoalForm, cal8GoalFoot);
@@ -34439,7 +34413,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       });
       return recRow(oneLine(l.name), inp, { opt: true, unit: "時間" });
     }));
-    cal8GoalFoot.textContent = ls.length ? "予定（虫めがね）の「予定の時間」の今週に、ラベルごとの時間と目安が並びます。" : "ラベルを作ると、ラベルごとに1週間の時間の目安を決められます。";
+    // (with labels, 「予定（虫めがね）の「予定の時間」の今週に、ラベルごとの時間と目安が並びます。」: taken out with 予定の時間,
+    // 2026-12-02, tools/REMOVED.md; the foot hidden then)
+    cal8GoalFoot.textContent = ls.length ? "" : "ラベルを作ると、ラベルごとに1週間の時間の目安を決められます。";
+    cal8GoalFoot.hidden = !!ls.length;
   }
 
   // ⑥ 時間割を文字で送る: under the timetable, the classes by weekday with their times and rooms, and the term
@@ -36048,7 +36025,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ---------- カレンダー その15 ①〜⑩ (the user's calls, 2026-11-16): a notification at a time of the day (①), the plans as a
   // table (CSV, ②), what a 仮 plan's days run into (③), a new plan at the next free time (④), a day's plans called off at
-  // once (⑤), the plan before and the one after (⑥), a 予約番号 (⑦), the time getting there and back in 予定の時間 (⑧),
+  // once (⑤), the plan before and the one after (⑥), a 予約番号 (⑦), the time getting there and back in 予定の時間 (⑧,
+  // taken out with it 2026-12-02),
   // the year's 大事な予定 (⑨, taken out 2026-11-23) and the timetable as a picture (⑩) ----------
   // (what was there calls in here; before this part has run, as the page opens, these do nothing: those it calls are
   // function declarations, there from the start)
@@ -36275,23 +36253,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     syncAlarmRow(f);
   }
 
-  // ⑧ 予定の時間 (予定, the magnifier): under the labels, the time getting there and back that week or month (移動時間 and
-  // 帰りの移動時間 of the plans not called off)
-  function cal15TravelLine(from, to) {
-    if (!calFifteen) return null;
-    let go = 0, back = 0;
-    const seen = new Set();
-    for (const list of turnsByDay(from, to).values()) for (const t of list) {
-      if (t.e.cand || cal4Cx(t.e, t.start) || !isHm(t.e.time)) continue;
-      const a = t.day === 0 ? num(t.e.travel) : 0, b = calEight && t.day === t.days - 1 ? num(t.e.travelBack) : 0;
-      if (a > 0) go += a;
-      if (b > 0) back += b;
-      if (a > 0 || b > 0) seen.add(t.e.id + "|" + t.start);
-    }
-    if (!go && !back) return null;
-    return el("p", { class: "sub cal15-travel" }, el("span", { class: "phrase" }, `移動の時間 ${durText(go + back)}`),
-      el("span", { class: "phrase" }, `（行き ${durText(go)}・帰り ${durText(back)}、${seen.size}件）`));
-  }
+  // (⑧ 予定の時間 (予定, the magnifier): under the labels, the time getting there and back that week or month (移動時間 and
+  // 帰りの移動時間 of the plans not called off): taken out with 予定の時間 at the user's call, 2026-12-02, tools/REMOVED.md.
+  // The plans' 移動時間 and 帰りの移動時間 stay as they were)
 
   // (⑨ 年の大事な予定 taken out with 大事な予定: the user's call, 2026-11-23, tools/REMOVED.md)
 
@@ -37101,7 +37065,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     ]],
     ["予定（虫めがね）", [
       ["探す", "名前・メモ・場所・人・ラベルで探す。日付や日数でも。見つかった予定をまとめて変えられます。"],
-      ["予定の時間", "今週・今月のラベルごとの時間と目安、移動の時間。"], // (予定の多い曜日と時間帯: taken out 2026-11-30)
+      // (予定の時間, 「今週・今月のラベルごとの時間と目安、移動の時間。」: taken out 2026-12-02; 予定の多い曜日と時間帯: 2026-11-30)
       ["一覧", "日にち未定の予定、写真のある予定。"], // (最近追加した予定 and 人と場所: taken out 2026-11-30; カウントダウン, 空き時間 and これからの予定: 2026-12-02)
     ]],
     ["時間割", [

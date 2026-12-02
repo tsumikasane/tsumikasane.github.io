@@ -118,15 +118,13 @@ async function putBack(p, kept) {
   await closeSheet(p);
   await p.evaluate(() => { document.querySelector("#planTitle").value = ""; });
 
-  // ⑧ the hours by label in 予定
+  // ⑧ the hours by label in 予定 (予定の時間: 今週・今月, 合計, the shifts as バイト): taken out at the user's call (2026-12-02,
+  // tools/REMOVED.md): none there
   await p.locator("#calFind").click(); await p.waitForTimeout(500);
-  let sum = await txt(p, ".cal-sum");
-  ok(sum.startsWith("11/8〜11/14・合計") && sum.includes("バイト 14 時間") && sum.includes("大学 3 時間 30 分") && sum.includes("ラベルなし 1 時間"), "⑧ this week by label", sum);
-  // (① the shifts in これからの予定: taken out with it at the user's call, 2026-12-02, tools/REMOVED.md; counted in 予定の時間)
-  ok(!(await txt(p, "#findList")).includes("これからの予定") && !(await txt(p, "#findList")).includes("22:00〜05:00"), "① no これからの予定 (taken out); the shifts in 予定の時間 (バイト 14 時間)");
-  await p.locator('.cal-sum button:has-text("今月")').click(); await p.waitForTimeout(200);
-  sum = await txt(p, ".cal-sum");
-  ok(sum.startsWith("11/1〜11/30・合計") && sum.includes("大学 8 時間"), "⑧ this month (授業 2 h, ゼミ 4 × 1.5 h)", sum);
+  const fl = (await txt(p, "#findList")) || "";
+  ok(!(await p.$(".cal-sum")) && !fl.includes("予定の時間") && !fl.includes("合計"), "⑧ (taken out) 予定の時間: not in 予定", fl.slice(0, 120));
+  // (① the shifts in これからの予定: taken out with it at the user's call, 2026-12-02, tools/REMOVED.md)
+  ok(!fl.includes("これからの予定") && !fl.includes("22:00〜05:00"), "① no これからの予定 (taken out)");
   await closeSheet(p);
 
   // 週: ① the shift blocks, ⑤ the weather under the days, ⑥ no free bands
