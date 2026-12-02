@@ -124,6 +124,13 @@ const DATA = {
   // ⑩ 最近削除した項目 looked through
   await p.click("#trashBtn"); await wait(p, 700);
   ok(await p.isVisible("#rec2TrashFind") && (await p.locator("#trashList > li").count()) === 5, "⑩ the field, with 5 there");
+  // its words under the page (削除してから 30 日のあいだは、…名前を消して残ります。), taken out at the user's call
+  // (2026-12-02, tools/REMOVED.md): none of them, nothing under すべて完全に削除; each row's 戻す・完全に削除 and あと ○ 日 kept
+  const trashPage = await txt(p, "#sec-trash");
+  ok(!/削除してから 30 日のあいだは|ここから戻せます|そのあとは自動で消えます|この端末の中のコピーからも消えます|前に書き出したファイルには残ります|名前を消して残ります/.test(trashPage)
+    && await p.evaluate(() => !document.querySelector("#sec-trash p.group-foot") && document.getElementById("trashFoot") === document.getElementById("sec-trash").lastElementChild)
+    && await p.isVisible("#trashPurgeAll") && (await p.locator("#trashList > li").first().locator("button", { hasText: "戻す" }).count()) === 1
+    && /あと 2[0-9] 日/.test(await txt(p, "#trashList > li")), "⑩ no words under the page (taken out); すべて完全に削除, 戻す and あと ○ 日 kept", trashPage);
   await p.fill("#rec2TrashFind", "ねこ"); await wait(p);
   ok((await p.locator("#trashList > li").count()) === 1 && (await txt(p, "#trashList")).includes("ねこと遊んだ") && (await txt(p, "#trashNote")) === "5 件のうち 1 件" && await p.isHidden("#trashFoot"), "⑩ ねこ: the 日記, すべて完全に削除 out of the way");
   await p.fill("#rec2TrashFind", "todo"); await wait(p);
