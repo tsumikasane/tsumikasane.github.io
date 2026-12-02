@@ -24813,7 +24813,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月2日 13:25"; // 674985d4 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月2日 14:42"; // 8307109c (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -59275,6 +59275,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ⑥ すきま運動: small moves put in at a press for the day shown (1 セット, or その他 with its 分); the day's of them said
+  // (a day of none: no words, 2026-12-02)
   // (its 元に戻す went with the message's, 2026-12-02)
   // (プランク 30秒, 膝つき腕立て 15回, 階段 3分 and もも上げ 1分 taken off at the user's call, 2026-11-27, and かかと上げ 30回
   // after them, カーフレイズ being the same move; 合掌プレス 30秒, ナロー腕立て 10回 and フロントレイズ 15回 at the user's call
@@ -59302,7 +59303,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren(box, el("div", { class: "card-head row-between" }, el("span", {}, "すきま運動"), el("span", { class: "muted small" }, d === todayKey ? "きょう" : fmtShort(d))),
       el("div", { class: "dt13-quick-row" }, DT13_QUICK.map((q) => el("button", { type: "button", class: "chip-btn meal-pick", "aria-label": `${q[0]} ${q[1]}${dt13QuickUnit(q[2])}を記録する`, onclick: () => dt13QuickAdd(q) },
         el("span", { class: "meal-pick-name" }, q[0]), el("small", {}, `${q[1]}${dt13QuickUnit(q[2])}`)))),
-      el("p", { class: "sub" }, mine.size ? `${d === todayKey ? "きょう" : "この日"}のすきま運動：${[...mine.values()].join("・")}` : "押すと1セットとして記録します。少しの時間でも、こまめに動くと続きます。"));
+      // (the day's line: for a day of none, nothing; its words, 押すと1セットとして記録します。少しの時間でも、こまめに動くと
+      // 続きます。, taken out at the user's call, 2026-12-02: tools/REMOVED.md)
+      mine.size ? el("p", { class: "sub" }, `${d === todayKey ? "きょう" : "この日"}のすきま運動：${[...mine.values()].join("・")}`) : null);
   }
 
   // ⑦ 曜日のくせ: the 8 weeks to the day shown (to today), each weekday's days of 運動 against its days, and the average of

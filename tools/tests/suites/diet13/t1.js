@@ -58,6 +58,10 @@ async function putBack(p, kept) {
   // ⑦ 曜日のくせ: runs on 火・木; 歩数 least on 日
   r = await txt(p, "#dt13Wd");
   ok(/日 0\/8 3,000 歩 月 0\/8 8,000 歩 火 8\/8 8,000 歩 水 0\/8 8,000 歩 木 8\/8 8,000 歩 金 5\/8 8,000 歩 土 0\/8 6,000 歩/.test(r) && /運動しやすいのは火・木曜・少ないのは日・月・水・土曜・歩数がいちばん少ないのは日曜（平均 3,000 歩）/.test(r), "⑦ the weekdays", r);
+  // ⑥ すきま運動, a day of none yet: the buttons alone, nothing under them (its words, 押すと1セットとして記録します。少しの
+  // 時間でも、こまめに動くと続きます。, taken out at the user's call, 2026-12-02, tools/REMOVED.md)
+  r = await txt(p, "#dt13Quick");
+  ok(!/押すと1セットとして記録します|こまめに動くと続きます|すきま運動：/.test(r) && await p.evaluate(() => { const c = document.getElementById("dt13Quick"); return !c.querySelector("p") && c.lastElementChild.classList.contains("dt13-quick-row"); }), "⑥ a day of none: no words under the buttons", r);
   // ⑥ すきま運動: スクワット twice (the message's 元に戻す, which took one back: taken out at the user's call, 2026-12-02; put
   // back as it was kept, for what follows)
   await p.click('#dt13Quick button[aria-label="スクワット 20回を記録する"]'); await p.waitForTimeout(300);
