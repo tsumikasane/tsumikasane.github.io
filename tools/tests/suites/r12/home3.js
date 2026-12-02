@@ -1,7 +1,8 @@
-// きょう ⑧⑨⑩: ふりかえり, あしたの準備, カウントダウン
+// きょう ⑧⑨⑩: ふりかえり, あしたの準備, カウントダウン (⑧ きょうのふりかえり's tile: taken out at the user's call, 2026-12-02;
+// these see it gone, at any hour)
 const { chromium } = require("playwright");
 const { URL0, P, at, phone, seed, T0 } = require("./lib");
-const { toTile } = require("../homeparts/parts"); // (きょう まだ・完了, 2026-11-25: a tile with its record put in today, or opened, is in 完了)
+const { toTile, part } = require("../homeparts/parts"); // (きょう まだ・完了, 2026-11-25: a tile with its record put in today, or opened, is in 完了)
 const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -13,6 +14,7 @@ const order = (p) => p.evaluate(() => [...document.querySelectorAll("#homeTiles 
 const cdBar = (p) => p.evaluate(() => { const x = document.getElementById("calCd"); return x ? { text: x.textContent, label: x.getAttribute("aria-label") } : null; });
 const cdList = async (p) => { await p.evaluate(() => document.getElementById("calCd").click()); await p.waitForTimeout(500);
   const l = await p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup .ask-btn")].map((x) => x.textContent)); await p.keyboard.press("Escape"); await p.waitForTimeout(300); return l; };
+const rvGone2 = (p) => p.evaluate(() => !document.querySelector('.tile[data-tile="review"]') && !document.getElementById("homeTiles").textContent.includes("日記は書きました"));
 const at21 = Date.parse("2026-11-09T21:00:00+09:00");
 const DATA = {
   todos: [
@@ -43,25 +45,30 @@ function forecast() {
 }
 (async () => {
   const b = await chromium.launch();
-  // 21:00: the evening's two on top
+  // 21:00: the evening's one on top (two, till きょうのふりかえり was taken out, 2026-12-02)
   let p = await phone(b, at("21:00"));
   await p.route("https://api.open-meteo.com/**", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(forecast()) }));
   await seed(p, DATA);
   await p.evaluate((P) => localStorage.setItem(P + "wxPlace", JSON.stringify({ lat: 35.68, lon: 139.77, at: Date.now() })), P);
   await p.reload(); await p.waitForTimeout(1000);
-  ok((await order(p)).startsWith("review,tomorrow,weather,calendar,") && !(await order(p)).includes("countdown"), "21:00 (まだ: ToDo, one done today, in 完了; カウントダウン at the calendar's foot): " + await order(p));
-  const rv = await tileText(p, "review");
-  ok(rv === "きょうのふりかえり 6こ きょう積んだブロック ToDo 1件 完了 勉強 1時間 30分 運動 ラン 4 km・筋トレ 3セット 食事 2回・1,350 kcal 体重 65.2 kg 支出 1,200円 日記を書く"
-    || /^きょうのふりかえり 6こ きょう積んだブロック ToDo 1件 完了 勉強 1 時間 30 分 運動 ラン 4 km・筋トレ 3セット 食事 2回・1,350 kcal 体重 65.2 kg 支出 1,200 円 日記を書く( 文字で送る)?$/.test(rv), "⑧ " + rv); // (文字で送る: きょう その2, 2026-11-13; 6こ: 食事 one block a day since 2026-11-25, its 2 meals in one)
+  ok((await order(p)).startsWith("tomorrow,weather,calendar,") && !(await order(p)).includes("countdown") && !(await order(p)).includes("review"), "21:00 (まだ: ToDo, one done today, in 完了; カウントダウン at the calendar's foot; きょうのふりかえり gone): " + await order(p));
+  // ⑧ きょうのふりかえり: not in either part (まだ, 完了), nor its words, its 日記を書く or its 文字で送る
+  const rvGone = async () => { const r = [];
+    for (const w of ["todo", "done"]) { await part(p, w); r.push(await p.evaluate(() => !document.querySelector('.tile[data-tile="review"], .rv-act, .h2-share')
+      && !document.getElementById("homeTiles").textContent.includes("きょうのふりかえり"))); }
+    return r.every(Boolean); };
+  ok(await rvGone(), "⑧ gone: no きょうのふりかえり tile, in まだ or 完了");
+  await part(p, "todo");
   const tm = await tileText(p, "tomorrow");
   ok(tm.includes("予定 09:00 ゼミ、13:00 面談") && tm.includes("ToDo レポート提出、本を返す") && tm.includes("バイト 17:00〜22:00") && tm.includes("運動 ラン 4 km・レッグカール・ラットプルダウン・アームカール") && tm.includes("天気 晴れ 20° / 11°・降水確率 10%"), "⑨ " + tm);
   const cd = await cdBar(p), cdl = await cdList(p);
   ok(cd.text === "期末試験あと12日" && cd.label === "カウントダウン：「期末試験」まであと12日。押すと一覧" && JSON.stringify(cdl) === JSON.stringify(["期末試験　11/21（土）・あと12日", "面接　11/29（日）・あと20日", "誕生日　12/1（火）・あと22日"]),
     "⑩ at the calendar's foot, the list pressed (終わった試験 not among them)", { cd, cdl });
   await p.screenshot({ path: out + "/evening-393.png", fullPage: true });
-  // 日記を書く: 日記 opens
-  await p.locator('.tile[data-tile="review"] .rv-act').click(); await p.waitForTimeout(700);
-  ok(await p.evaluate(() => document.documentElement.dataset.tab) === "journal", "⑧ 日記を書く opens 日記");
+  // 日記: its own tile still opens it (⑧'s 日記を書く went with ⑧)
+  await toTile(p, "journal");
+  await p.locator('.tile[data-tile="journal"] .tile-head').click(); await p.waitForTimeout(700);
+  ok(await p.evaluate(() => document.documentElement.dataset.tab) === "journal", "日記's own tile opens 日記");
   // あしたの準備's head: its own page (2026-11-19, the user's call; the calendar at tomorrow before)
   await p.goto(URL0 + "#home"); await p.reload(); await p.waitForTimeout(800);
   await p.locator('.tile[data-tile="tomorrow"] .tile-head').click(); await p.waitForTimeout(800);
@@ -72,17 +79,18 @@ function forecast() {
   await p.locator("#homeSettings").click(); await p.waitForTimeout(500);
   const notes = await p.evaluate(() => [...document.querySelectorAll("#tileList li")].filter((li) => li.querySelector(".tnote")).map((li) => li.dataset.key + ":" + li.querySelector(".tnote").textContent));
   // (きょう その2, 2026-11-13, added tiles of their own times: きょうの準備, きのうの書き忘れ)
-  ok(notes.includes("review:夜8時から") && notes.includes("tomorrow:夜8時から"), "the settings: " + notes.join(" "));
+  const keys = await p.evaluate(() => [...document.querySelectorAll("#tileList li")].map((li) => li.dataset.key));
+  ok(notes.includes("tomorrow:夜8時から") && !keys.includes("review") && keys.includes("tomorrow"), "the settings (きょうのふりかえり not among the tiles): " + notes.join(" "), keys);
   ok(!p.errs.length, "no page errors", p.errs);
   await p.close();
-  // 14:15: no evening ones; 日記 written: said so
+  // 14:15: no evening ones; 21:30 with 日記 written: still none (⑧ said so, till it was taken out)
   p = await phone(b, at("14:15"));
   await seed(p, DATA);
   ok(!(await order(p)).includes("review") && !(await order(p)).includes("tomorrow"), "14:15: not shown: " + await order(p));
   await p.close();
   p = await phone(b, at("21:30"));
   await seed(p, { ...DATA, journal: [{ id: today, date: today, text: "いい日だった", createdAt: T0 }] });
-  ok((await tileText(p, "review")).replace(/ 文字で送る$/, "").endsWith("日記は書きました"), "⑧ written: " + (await tileText(p, "review")).slice(-12));
+  ok(!(await order(p)).includes("review") && (await order(p)).startsWith("tomorrow,") && await rvGone2(p), "⑧ gone, 日記 written: " + await order(p));
   await p.close();
   // ⑩ one today; none at all
   p = await phone(b, at("10:00"));
