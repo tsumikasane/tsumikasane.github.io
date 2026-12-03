@@ -4460,8 +4460,8 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal14-gone-list .text { font-variant-numeric: tabular-nums; }
 .cal14-gone-list .link-btn { margin-inline-start: auto; min-height: 40px; }
 .cal-day.cal14-past:not(.sel) .n, .cal-day.cal14-past:not(.sel) .bars, .cal-day.cal14-past:not(.sel) .marks, .cal-day.cal14-past:not(.sel) .cal4-stamp { opacity: .45; }
-/* カレンダー その15: ① 時刻で決める, ③ 候補の重なり, ⑥ 前の予定・次の予定, ⑦ 予約番号 (⑧ 移動の時間, in 予定の時間: taken
-   out with it, 2026-12-02) */
+/* カレンダー その15: ① 時刻で決める, ③ 候補の重なり, ⑥ 前の予定・次の予定 (⑦ 予約番号: taken out at the user's call,
+   2026-12-03, tools/REMOVED.md; ⑧ 移動の時間, in 予定の時間: taken out with it, 2026-12-02) */
 .cal15-clock { display: grid; gap: 8px; margin-top: 18px; }
 .cal15-clock[hidden] { display: none; }
 .cal15-clock .group-head, .cal15-clock .group-foot { margin: 0; }
@@ -4485,10 +4485,6 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal15-nav .sub { color: var(--muted); font-size: var(--t-sub); }
 .cal15-nav-next { grid-column: 2; justify-content: flex-end; text-align: end; }
 .cal15-nav-prev + .cal15-nav-next { border-inline-start: .5px solid var(--separator); }
-.card.pad.cal15-resv { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
-.cal15-resv .sub { flex: none; color: var(--muted); font-size: var(--t-sub); }
-.cal15-resv-v { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.cal15-resv .btn { flex: none; }
 /* カレンダー その16: ① 長押し, ② 繰り返しの回, ③ 補講・振替, ⑥ 曜日と時間帯, ⑧ 単位 */
 #calDayList li[data-ev] .row-btn { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .cal16-next { margin: -2px 0 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.45; font-variant-numeric: tabular-nums; }
@@ -24783,7 +24779,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月3日 23:17"; // 613a158c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月3日 23:33"; // ff1c629f (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -32489,7 +32485,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (e.place) lines.push("場所：" + e.place);
     if (cal11Meet(e)) lines.push("集合：" + cal11MeetLine(e).slice(3)); // (その11 ⑩)
     if (e.url) lines.push(e.url);
-    if (cal15Resv(e)) lines.push("予約番号：" + cal15Resv(e)); // (その15 ⑦)
+    // (予約番号：…, その15 ⑦: taken out with it at the user's call, 2026-12-03, tools/REMOVED.md)
     if (e.memo) lines.push("", e.memo);
     return lines.join("\n");
   }
@@ -32796,7 +32792,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     Object.assign(x, cal12FormExtras(f)); // (カレンダー その12 ③ 帰る時刻)
     Object.assign(x, cal13FormExtras(f)); // (カレンダー その13 ④ 土日・祝日のとき)
     Object.assign(x, cal14FormExtras(f)); // (カレンダー その14 ① だいたいの時間)
-    Object.assign(x, cal15FormExtras(f)); // (カレンダー その15 ① 時刻で決める通知, ⑦ 予約番号)
+    Object.assign(x, cal15FormExtras(f)); // (カレンダー その15 ① 時刻で決める通知; ⑦ 予約番号: taken out, 2026-12-03)
     Object.assign(x, cal18FormExtras(f)); // (カレンダー その18 ① 締め切り)
     return x;
   }
@@ -32823,7 +32819,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!e) { box.replaceChildren(); return; }
     const d = e.repeat ? editingStart || e.date : e.date, act0 = document.activeElement, k = box.contains(act0) ? act0.dataset.k || act0.id : null;
     const typed = act0?.id === "edNoteText" ? act0.value : null;
-    setChildren(box, cal11QuickCard(e), cal12MeetCard(e, d), cal13LinkCard(e), cal14TopCards(e, d), cal15ResvCard(e), cal18DueCard(e), calThree ? cal3EditCards(e, d) : null, cal4EditCards(e, d), cal5EditCards(e, d), cal6EditCards(e, d), cal10EditCards(e, d), cal11StudyCard(e, d), cal12EditCards(e, d), cal13EditCards(e), cal14EditCards(e), cal16EditCards(e, d), cal17EditCards(e, d), calDecideCard(e, editingStart), calChecksCard(e, d), calNoteCard(e, d)); // (カレンダー その3 ②⑧ first; その11 ⑦⑧ 参加する・電話 over all)
+    setChildren(box, cal11QuickCard(e), cal12MeetCard(e, d), cal13LinkCard(e), cal14TopCards(e, d), cal18DueCard(e), calThree ? cal3EditCards(e, d) : null, cal4EditCards(e, d), cal5EditCards(e, d), cal6EditCards(e, d), cal10EditCards(e, d), cal11StudyCard(e, d), cal12EditCards(e, d), cal13EditCards(e), cal14EditCards(e), cal16EditCards(e, d), cal17EditCards(e, d), calDecideCard(e, editingStart), calChecksCard(e, d), calNoteCard(e, d)); // (カレンダー その3 ②⑧ first; その11 ⑦⑧ 参加する・電話 over all)
     cal15RenderNav(e, d); // (カレンダー その15 ⑥ 前の予定・次の予定, under the form)
     if (k) { const n = box.querySelector(`[data-k="${k}"]`) || $(k); if (n) { if (typed !== null && n.id === "edNoteText") n.value = typed; n.focus(); } }
   }
@@ -35904,8 +35900,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ---------- カレンダー その15 ①〜⑩ (the user's calls, 2026-11-16): a notification at a time of the day (①), the plans as a
   // table (CSV, ②), what a 仮 plan's days run into (③), a new plan at the next free time (④), a day's plans called off at
-  // once (⑤), the plan before and the one after (⑥), a 予約番号 (⑦), the time getting there and back in 予定の時間 (⑧,
-  // taken out with it 2026-12-02),
+  // once (⑤), the plan before and the one after (⑥), a 予約番号 (⑦, taken out 2026-12-03), the time getting there and
+  // back in 予定の時間 (⑧, taken out with it 2026-12-02),
   // the year's 大事な予定 (⑨, taken out 2026-11-23) and the timetable as a picture (⑩) ----------
   // (what was there calls in here; before this part has run, as the page opens, these do nothing: those it calls are
   // function declarations, there from the start)
@@ -36084,29 +36080,19 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     });
   }
 
-  // ⑦ 予約番号: in the forms under the phone number; the plan opened shows it at the top to copy, and 文字で送る says it
-  for (const f of ["plan", "ed"]) {
-    const v = el("input", { type: "text", id: f + "Resv", maxlength: 60, autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false", placeholder: "予約番号", "aria-label": "予約番号" });
-    $(f + "Tel").closest(".ffield").after(el("div", { class: "full ffield" }, v));
-  }
-  function cal15Resv(e) { return calFifteen && typeof e?.resv === "string" ? oneLine(e.resv).slice(0, 60) : ""; }
-  function cal15ResvCard(e) {
-    const v = cal15Resv(e);
-    if (!v) return null;
-    return el("div", { class: "card pad cal15-resv" }, el("span", { class: "sub" }, "予約番号"), el("strong", { class: "cal15-resv-v" }, v),
-      el("button", { type: "button", class: "btn sm ghost", "data-k": "resv-copy", "aria-label": `予約番号 ${v} をコピー`, onclick: async () => flash((await copyText(v)) ? "予約番号をコピーしました" : "コピーできませんでした") }, "コピー"));
-  }
+  // (⑦ 予約番号: in the forms under the phone number, at the top of the plan opened with コピー, and in 文字で送る: taken
+  // out at the user's call, 2026-12-03, tools/REMOVED.md. A plan's 予約番号 (resv) stays in it as it was: a plan saved
+  // from the form keeps it, the form no longer having it to change)
 
-  // the forms: ①⑦ (an empty one taken off)
+  // the forms: ① (an empty one taken off)
   function cal15FormExtras(f) {
     if (!calFifteen) return {};
-    const cs = cal15FormClock(f), v = oneLine($(f + "Resv").value).slice(0, 60);
-    return { clock: cs.length ? cs : undefined, resv: v || undefined };
+    const cs = cal15FormClock(f);
+    return { clock: cs.length ? cs : undefined };
   }
   function cal15FillForm(f, e) {
     if (!calFifteen) return;
     $(f + "Clock").value = cal15Clean(e?.clock).map((c) => c.k + "@" + c.at).join(",");
-    $(f + "Resv").value = cal15Resv(e);
     syncAlarmRow(f);
   }
 
@@ -36622,7 +36608,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // function declarations, there from the start)
   var calEighteen = false;
 
-  // ① 締め切り (the forms, under 予約番号): 申込・支払い・キャンセル・提出 or another by a day (the day before the plan at
+  // ① 締め切り (the forms, under the phone number, where 予約番号 was till it was taken out, 2026-12-03): 申込・支払い・
+  // キャンセル・提出 or another by a day (the day before the plan at
   // first); at the top of the plan opened with how long is left, over that day's list, and a notification the evening
   // before (20:00) and that morning (9:00), while the plan is still to come
   const CAL18_DUES = [["", "なし"], ["apply", "申込"], ["pay", "支払い"], ["cancel", "キャンセル"], ["submit", "提出"], ["other", "締め切り"]];
@@ -36636,7 +36623,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       day.disabled = !kind.value;
       if (kind.value && !isDay(day.value)) { const d = $(f + "Date").value; day.value = isDay(d) ? (addDays(d, -1) < todayKey ? todayKey : addDays(d, -1)) : todayKey; }
     });
-    $(f + "Resv").closest(".ffield").after(el("div", { class: "full ffield cal18-due" }, el("span", { class: "cal18-due-w" }, "締め切り"), kind, day));
+    $(f + "Tel").closest(".ffield").after(el("div", { class: "full ffield cal18-due" }, el("span", { class: "cal18-due-w" }, "締め切り"), kind, day));
   }
   function cal18DueLeft(d) { const n = daysBetween(todayKey, d); return n === 0 ? "きょう" : n === 1 ? "あした" : n > 0 ? `あと${n}日` : "過ぎました"; }
   function cal18DueCard(e) {
@@ -36821,7 +36808,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["仮の予定", "候補の日をいくつか入れて、あとで決めます。候補日を文字で送れます。"],
       ["持ち物・準備", "予定ごとのチェックリスト。持ち物のセットも使えます。"],
       ["アイコン", "予定の名前の前に出すアイコン。"],
-      ["場所・URL・電話・予約番号・締め切り", "地図や経路を開く、電話をかける、予約番号をコピー、申込や支払いの締め切り。"],
+      // (予約番号, 「予約番号をコピー」: taken out with it at the user's call, 2026-12-03, tools/REMOVED.md)
+      ["場所・URL・電話・締め切り", "地図や経路を開く、電話をかける、申込や支払いの締め切り。"],
       // (ラベルの既定: its words, 「ラベルを選ぶと長さと場所が入ります。名前の言葉でラベルを自動で選べます。」, taken out at the
       // user's call, 2026-12-03, and its name, there alone after that, taken out too the same day; tools/REMOVED.md)
     ]],

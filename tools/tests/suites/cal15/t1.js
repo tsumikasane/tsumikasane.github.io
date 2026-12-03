@@ -86,17 +86,18 @@ let b;
   ok((await p.inputValue("#edTitle")) === "歯医者", "⑥ back to 歯医者");
   await closeSheet(p);
 
-  // ⑦ 予約番号
+  // ⑦ 予約番号: taken out at the user's call (2026-12-03, tools/REMOVED.md): not at the top of the plan opened, not in the
+  // form, not in 文字で送る; the plan's 予約番号 kept as it was, a change saved from the form keeping it
   await openPlan(p, "11月16日", "面接");
-  ok(nos(await txt(p, ".cal15-resv")) === "予約番号AB-1234コピー", "⑦ at the top of the plan opened", await txt(p, ".cal15-resv"));
-  await p.evaluate(() => { window.__copied = null; navigator.clipboard.writeText = (t) => { window.__copied = t; return Promise.resolve(); }; window.__shared = []; navigator.share = (d) => { window.__shared.push(d); return Promise.resolve(); }; });
-  await p.click('[data-k="resv-copy"]'); await p.waitForTimeout(300);
-  ok((await p.evaluate(() => window.__copied)) === "AB-1234", "⑦ copied");
+  ok(!(await p.$(".cal15-resv, #edResv, #planResv, [data-k='resv-copy']")) && !nos(await txt(p, "#daySheet")).includes("予約番号"),
+    "⑦ (taken out) 予約番号: not at the top of the plan opened, not in the form", await txt(p, "#daySheet"));
+  await p.evaluate(() => { window.__shared = []; navigator.share = (d) => { window.__shared.push(d); return Promise.resolve(); }; });
   await p.click("#edShare"); await p.waitForTimeout(300);
-  ok(((await p.evaluate(() => window.__shared))[0]?.text || "").includes("\n予約番号：AB-1234"), "⑦ 文字で送る says it", await p.evaluate(() => window.__shared));
-  ok((await p.inputValue("#edResv")) === "AB-1234", "⑦ in the form");
-  await p.fill("#edResv", "CD-5678"); await p.click("#sheetSave"); await p.waitForTimeout(800);
-  ok((await ev(p, "e2")).resv === "CD-5678", "⑦ changed", (await ev(p, "e2")).resv);
+  const said7 = (await p.evaluate(() => window.__shared))[0]?.text || "";
+  ok(said7.startsWith("面接\n") && said7.includes("\n場所：本社") && !said7.includes("予約番号") && !said7.includes("AB-1234"), "⑦ (taken out) 文字で送る: no 予約番号, the rest as before", said7);
+  await p.fill("#edPlace", "本社 3階"); await p.click("#sheetSave"); await p.waitForTimeout(800);
+  const e2s = await ev(p, "e2");
+  ok(e2s.place === "本社 3階" && e2s.resv === "AB-1234", "⑦ a change saved from the form: the plan's 予約番号 kept as it was", e2s);
   await closeSheet(p);
 
   // ③ 仮の予定's days: what each runs into
