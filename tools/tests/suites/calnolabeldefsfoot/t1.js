@@ -3,8 +3,9 @@
 // （言葉は「、」で区切ります）。」. Not in the gear, no line under the labels' cards: 家計簿のバイト right under them, as far
 // from them as a heading is from the card before it there; the lengths, places and words kept from before shown, a change
 // kept with the calendar's settings; a new plan: a label picked by the words in its name, its length and place put in;
-// カレンダーでできること's ラベルの既定 kept, its name alone (its words taken out at the user's call too, 2026-12-03: 「全部
-// やって」 to the offers); the plan there as it was; no sideways scroll; no errors; the real
+// カレンダーでできること's ラベルの既定: its words taken out at the user's call too (2026-12-03: 「全部やって」 to the
+// offers), then its name, there alone after that (the user's call, 2026-12-03): not in the list, by its name nor by its
+// old words, the rest of 予定を入れる there; the plan there as it was; no sideways scroll; no errors; the real
 // notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
@@ -65,12 +66,18 @@ const look = (p) => p.evaluate(() => {
   const d2 = ((await cal(p)).labelDefs18 || {}).l2;
   ok(d2 && d2.len === 120 && d2.place === "公園" && d2.words === "遊び、映画" && !GONE.test(await sheetText(p)), "6. 遊び's 2時間, 公園 and words: kept; still no words", d2);
 
-  // 7. the help kept: カレンダーでできること's ラベルの既定, its name alone (its words taken out, 2026-12-03)
+  // 7. カレンダーでできること: ラベルの既定 not in it (its words taken out, 2026-12-03, then its name, the same day); the rest
+  // of 予定を入れる there
   await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
   await p.click("#cal18HelpOpen"); await wait(p, 400);
+  const all = await p.evaluate(() => [...document.querySelectorAll("#cal18HelpList section")].map((s) => [s.querySelector("h4")?.textContent, [...s.querySelectorAll("dt")].map((dt) => dt.textContent)]));
+  const put = (all.find(([h]) => h === "予定を入れる") || [])[1] || [];
+  ok(!all.some(([, xs]) => xs.includes("ラベルの既定")) && put.length === 9 && put[put.length - 1] === "場所・URL・電話・予約番号・締め切り", "7. カレンダーでできること: no ラベルの既定; the rest of 予定を入れる there", put);
   await p.fill("#cal18HelpFind", "ラベルの既定"); await wait(p, 300);
-  const help = await p.evaluate(() => (document.getElementById("cal18HelpList")?.innerText || "").replace(/\s+/g, ""));
-  ok(help.includes("ラベルの既定") && !help.includes("ラベルを選ぶと長さと場所が入ります") && !help.includes("名前の言葉でラベルを自動で選べます"), "7. カレンダーでできること's ラベルの既定 kept, without its words", help.slice(0, 120));
+  // (the words for nothing found say what was searched for: 「「ラベルの既定」に合うものはありません。」; the rest, without them)
+  const help = await p.evaluate(() => { const l = document.getElementById("cal18HelpList"); return { text: (l?.innerText || "").replace(/\s+/g, ""), dts: [...(l?.querySelectorAll("dt") || [])].map((dt) => dt.textContent) }; });
+  const restA = help.text.replace("「ラベルの既定」に合うものはありません", "");
+  ok(!help.dts.length && help.text.includes("「ラベルの既定」に合うものはありません") && !restA.includes("ラベルの既定") && !help.text.includes("ラベルを選ぶと長さと場所が入ります") && !help.text.includes("名前の言葉でラベルを自動で選べます"), "7a. 「ラベルの既定」 searched for: nothing found", help);
   // the old words searched for: nothing found (they were in 検索's reach before, 2026-12-03)
   await p.fill("#cal18HelpFind", "自動で選べます"); await wait(p, 300);
   const found = await p.evaluate(() => [...document.querySelectorAll("#cal18HelpList dt")].filter((x) => x.getClientRects().length).map((x) => x.textContent));

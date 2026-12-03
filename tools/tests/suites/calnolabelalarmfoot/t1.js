@@ -4,8 +4,10 @@
 // の目安 was taken out, 2026-12-03), as far from them as a heading is from the card before it there; the labels' alarms
 // kept from before shown, a change kept with the calendar's settings, a new plan with a time taking its label's when the
 // label is picked; with no labels, the words then (「ラベルを作ると、ラベルごとに新しい予定の通知アラームを決められます。」)
-// taken out too (2026-12-03, 「全部やって」 to the offers), and the line with them; the plan there as it was; no sideways
-// scroll; no errors; the real notification server never asked
+// taken out too (2026-12-03, 「全部やって」 to the offers), and the line with them; then the heading, there alone with no
+// labels, taken out too (the user's call, 2026-12-03): with no labels, no ラベルごとの通知アラーム at all, 通知 right under
+// 新しい予定の通知アラーム's rows, as far as a heading after a card; a label made there, the heading and its row back; the
+// plan there as it was; no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -31,7 +33,10 @@ const look = (p) => p.evaluate(() => {
   let next = form?.nextElementSibling; while (next && !shown(next)) next = next.nextElementSibling;
   const gapOf = (a, c) => Math.round(c.getBoundingClientRect().top - a.getBoundingClientRect().bottom);
   const h = [...sheet.querySelectorAll("h3.group-head")].find((x) => x.textContent === "新しい予定の通知アラーム"), before = h?.previousElementSibling;
-  return { head: form?.previousElementSibling?.textContent || null, formShown: shown(form),
+  const head = [...sheet.querySelectorAll("h3.group-head")].find((x) => x.textContent === "ラベルごとの通知アラーム"), alarm = document.getElementById("cal3AlarmForm");
+  let under = alarm?.nextElementSibling; while (under && !shown(under)) under = under.nextElementSibling;
+  return { head: form?.previousElementSibling?.textContent || null, formShown: shown(form), headShown: shown(head), headIsBefore: !!head && head.nextElementSibling === form,
+    under: under ? under.textContent : null, underGap: alarm && under ? gapOf(alarm, under) : null,
     rows: form ? [...form.querySelectorAll(".flabel")].map((x) => x.textContent) : null,
     l1: document.getElementById("cal7LA-l1")?.value ?? null, l2: document.getElementById("cal7LA-l2")?.value ?? null,
     footShown: shown(foot), foot: foot ? foot.textContent : null, next: next ? next.textContent : null, nextIsHead: !!next && next.matches("h3.group-head"),
@@ -85,12 +90,23 @@ async function open(b, data) {
   ok(evs.length === 1 && JSON.stringify(evs[0]) === JSON.stringify(EVENTS[0]), "8. the plan there kept as it was (the new one not added)", evs.map((e) => e.title));
   ok(!p.errs.length && !p.real.length, "9. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
-  // 10. no labels: the words then taken out too (2026-12-03), no line under the heading; the rows hidden
+  // 10. no labels: the words then taken out too (2026-12-03), and the heading left alone then (taken out, 2026-12-03): no
+  // ラベルごとの通知アラーム at all; 通知 right under 新しい予定の通知アラーム's rows, as far as a heading after a card there
   const q = await open(b, { events: [], labels: [], settings: [{ id: "calendar", updatedAt: T0 }] });
   await q.click("#calSettings"); await wait(q, 900);
   const n = await look(q);
-  ok(!n.formShown && !n.footShown && n.foot === null && !(await sheetText(q)).includes(NONE_WORDS) && !GONE.test(await sheetText(q)), "10. no labels: no 「ラベルを作ると、…決められます。」, no line under the heading", n);
-  ok(!q.errs.length && !q.real.length, "11. no page errors there either", { errs: q.errs, real: q.real });
+  ok(!n.formShown && !n.footShown && n.foot === null && !(await sheetText(q)).includes(NONE_WORDS) && !GONE.test(await sheetText(q)), "10a. no labels: no 「ラベルを作ると、…決められます。」, no line, the rows hidden", n);
+  ok(!n.headShown && !(await sheetText(q)).includes("ラベルごとの通知アラーム"), "10b. no labels: no ラベルごとの通知アラーム heading (taken out, 2026-12-03)", { headShown: n.headShown });
+  ok(n.under === "通知" && Number.isFinite(n.underGap) && Number.isFinite(n.ref) && Math.abs(n.underGap - n.ref) <= 1, "10c. 通知 right under 新しい予定の通知アラーム's rows, as far as a heading after a card", { under: n.under, gap: n.underGap, ref: n.ref });
+  ok(!n.wide, "10d. no sideways scroll");
+  await q.locator("#cal3AlarmForm").scrollIntoViewIfNeeded();
+  await q.screenshot({ path: out + "/calnolabelalarmfoot-none.png" });
+  // 11. a label made there: the heading back, with its row, right above it
+  await q.locator("#labelAdd").scrollIntoViewIfNeeded(); await q.click("#labelAdd"); await wait(q, 800);
+  await q.evaluate(() => document.activeElement?.blur()); await wait(q, 500);
+  const m = await look(q);
+  ok((await ls(q, "labels")).length === 1 && m.headShown && m.headIsBefore && m.formShown && m.rows.length === 1, "11. a label made: ラベルごとの通知アラーム back, its row under it", { head: m.headShown, form: m.formShown, rows: m.rows });
+  ok(!q.errs.length && !q.real.length, "12. no page errors there either", { errs: q.errs, real: q.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");
   process.exit(fails ? 1 : 0);
