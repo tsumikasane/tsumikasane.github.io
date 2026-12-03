@@ -2,6 +2,8 @@
 process.env.URL0 = process.env.URL0 || "http://localhost:8878/";
 const fs = require("fs");
 const { chromium } = require("playwright");
+// (ルーティーン's day picked on its wheels since 2026-12-03, the user's call: the date field and 前日・翌日 taken out there, tools/REMOVED.md)
+const { goDay } = require("../rtdaywheel/pick");
 const { P, phone, seed } = require("./lib");
 const D = require("./data");
 let fails = 0;
@@ -67,11 +69,11 @@ async function putBack(p, kept) {
   // ⑥ かかった時間: today still to do, when they are usually all done; 11/15 all done 7:00〜22:00 (others 7:05〜22:30)
   ok(await p.evaluate(() => document.querySelector(".rt6-took")?.textContent) === "ふだんは 22:30ごろに、ぜんぶ終わっています", "⑥ today: the usual end", await p.evaluate(() => document.querySelector(".rt6-took")?.textContent));
   ok(JSON.stringify(await p.evaluate(() => { const x = window.__rt6.span("2026-11-15"), u = window.__rt6.usual("2026-11-15"); return [x.m, u.m, u.end]; })) === "[900,925,1350]", "⑥ the span and the usual");
-  await p.fill("#sec-routine .datenav input[type=date]", "2026-11-15"); await p.waitForTimeout(500);
+  await goDay(p, "2026-11-15");
   ok(await p.evaluate(() => document.querySelector(".rt6-took")?.textContent) === "かかった時間 7:00〜22:00・15時間（ふだんより25分短い）" && (await txt(p, ".rt-all")).startsWith("22:00にぜんぶできました"), "⑥ 11/15: from the first to the last, against the usual", await p.evaluate(() => document.querySelector("#rtFoot")?.innerText));
-  await p.fill("#sec-routine .datenav input[type=date]", "2026-11-10"); await p.waitForTimeout(500);
+  await goDay(p, "2026-11-10");
   ok(!(await p.evaluate(() => document.querySelector(".rt6-took"))), "⑥ none on a day not all done");
-  await p.fill("#sec-routine .datenav input[type=date]", D.DAY); await p.waitForTimeout(500);
+  await goDay(p, D.DAY);
 
   // ⑦ チェックした時間帯: the last 30 days' checks by hand, by the part of the day, the items under each
   const hrs = await p.evaluate(() => [...document.querySelectorAll("#rt6HourList li")].map((li) => li.innerText.replace(/\s+/g, "")));
@@ -97,13 +99,13 @@ async function putBack(p, kept) {
   ok((await quits())[0].slips.join() === "2026-11-10,2026-11-16" && qs[0].n === "0日" && qs[0].sub === "やってしまった日・30日で2回やってしまった" && qs[0].btn === "取り消す" && qs[0].dots.endsWith("bad now")
     && (await toast(p)).includes("「夜ふかし」はきょうやってしまった日にしました。また次の日から数えます"), "① やってしまった", { qs, t: await toast(p) });
   ok(await noUndo(p), "① said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
-  await p.fill("#sec-routine .datenav input[type=date]", "2026-11-07"); await p.waitForTimeout(500);
+  await goDay(p, "2026-11-07");
   qs = await q();
   ok(qs[0].n === "7日" && qs[0].mile && qs[0].sub === "やめて7日目の節目です・最長9日・14日目まであと7日", "① a day gone by: 7日目, a 節目", qs);
-  await p.fill("#sec-routine .datenav input[type=date]", "2026-10-30"); await p.waitForTimeout(500);
+  await goDay(p, "2026-10-30");
   qs = await q();
   ok(qs[0].n === "–" && qs[0].sub.startsWith("まだ始めていません・11月1日") && !qs[0].btn, "① before it began", qs);
-  await p.fill("#sec-routine .datenav input[type=date]", D.DAY); await p.waitForTimeout(500);
+  await goDay(p, D.DAY);
   await p.click("#rt6QuitCard .rt6-quit-add"); await p.waitForTimeout(300);
   ok(await isOpen(p, "rt6QuitAsk") && (await p.inputValue("#rt6QuitFrom")) === D.DAY, "① 追加: はじめた日 today");
   await p.fill("#rt6QuitName", "間食"); await p.press("#rt6QuitName", "Enter"); await p.waitForTimeout(300);

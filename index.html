@@ -362,6 +362,11 @@ section { display: flex; flex-direction: column; gap: var(--space-2); }
 .datenav input[type="date"]::-webkit-calendar-picker-indicator { margin-inline-start: 1.1em; }
 /* the -8px above lines the buttons' text up with the title; these two can wrap to a row of their own, so they step back in */
 .datenav .chip-btn, .monthnav .chip-btn { margin-inline-start: 8px; }
+/* ルーティーン's: its day alone (no 前日 and 翌日 before it, so the field lines up with the title), as the date field showed it
+   (2026/12/03), pressed for it on wheels (the user's call, 2026-12-03) */
+#sec-routine .datenav { margin-inline-start: 0; }
+.datenav .dp-btn { min-height: 44px; padding: 0 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--fg); font: inherit; line-height: 1.3; font-variant-numeric: tabular-nums; cursor: pointer; }
+.datenav .dp-btn:active { background: var(--fill-press); }
 .monthnav .cur { min-width: 6.5em; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
 .navbtn { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 8px; background: transparent; border: 0; color: var(--accent); cursor: pointer; line-height: 1.2; }
 .navbtn .icon { width: 18px; height: 18px; }
@@ -5440,6 +5445,10 @@ dialog.ask::backdrop { background: rgba(0, 0, 0, .2); }
 .mp-wheels .wheel { gap: 8px; }
 .mp-wheels .wheel-col { width: 5.6em; }
 .mp-wheels .wheel-col.months { width: 4.2em; }
+/* ルーティーン's day picker (the user's call, 2026-12-03): the day beside them, as narrow as the month; a day it can't go to
+   (past today, or one the month hasn't) paler, as iPhone's are, a turn that comes to rest there going back */
+.mp-wheels .wheel-col.days { width: 4.2em; }
+.wheel-item.off { opacity: .35; }
 .sheet-del, .sheet-row { display: block; width: 100%; min-height: 50px; padding: 0 var(--space-2); text-align: center; }
 .sheet-del:not([hidden]) + .sheet-del, .sheet-row:not([hidden]) + .sheet-row { border-top: .5px solid var(--separator); }  /* two in one card */
 .row-btn > .chip { min-width: 4.6em; text-align: center; }  /* the times line up in a column */
@@ -10104,6 +10113,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       <div class="card mp-wheels" id="mpWheels"></div>
       <div class="card"><button type="button" class="link-btn sheet-row" id="mpToday">今月に戻る</button></div>
     </div>
+    <!-- ルーティーン's day, from the day on its page: the year, the month and the day on wheels (the user's call, 2026-12-03:
+         「2026/12/03はドラムロール式にしてほしい」), 完了 on the bar going there and キャンセル leaving it as it was -->
+    <div class="sheet-view" id="dayPickView" hidden>
+      <div class="card mp-wheels" id="dpWheels"></div>
+    </div>
     <!-- a new ToDo, from the ＋ beside ToDo's title: キャンセル and 追加 on the bar, as for a new plan. Its 期限 has きょう・
          あした・来週 under it, a repeat once it is set, and a memo (the user's call) -->
     <div class="sheet-view" id="todoView" hidden>
@@ -11713,6 +11727,17 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     lastNavDate = viewDate;
     const rel = relLabel(viewDate);
     document.querySelectorAll(".datenav").forEach((nav) => {
+      // ルーティーン's (the user's call, 2026-12-03: 「ルーティーンページの「前日翌日きょう」を削除して。2026/12/03はドラムロール式
+      // にしてほしい」, tools/REMOVED.md): no 前日 and 翌日, nor きょう beside the day; the day as the date field showed it
+      // (2026/12/03), pressed for the year, the month and the day on wheels (openDayPicker). きのう beside it and きょうへ on
+      // another day as before
+      if (nav.closest("#sec-routine")) {
+        setChildren(nav,
+          el("button", { type: "button", class: "dp-btn", "aria-haspopup": "dialog", "aria-label": "日付を選ぶ " + viewDate.replaceAll("-", "/"), onclick: (ev) => openDayPicker(ev.detail === 0) }, viewDate.replaceAll("-", "/")),
+          rel && rel !== "きょう" ? el("span", { class: "rel" }, rel) : null,
+          viewDate !== todayKey ? el("button", { type: "button", class: "chip-btn", onclick: () => setViewDate(todayKey) }, "きょうへ") : null);
+        return;
+      }
       setChildren(nav,
         // the two steps and the date first, so on a phone they share one row and the extras wrap below
         el("button", { type: "button", class: "navbtn", onclick: () => setViewDate(addDays(viewDate, -1)) }, icon("prev"), "前日"),
@@ -18223,6 +18248,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       turnTo(i, false); light(i); take(i); recentre();
     });
     col.place = () => { const i = mid + at; turnTo(i, false); light(i); };
+    // turned to its row j from outside (ルーティーン's day picker putting a day back), smoothly from the middle lap, without
+    // taking it as a turn of its own
+    col.turn = (j) => {
+      if (j === at && pos === mid + j) return;
+      if (loop && (pos < mid || pos >= mid + len)) col.scrollTop = (mid + of(pos)) * ROW_H;
+      at = j; const i = mid + j; turnTo(i, true); light(i);
+    };
     return col;
   }
   function drawWheels(f, p, k) {
@@ -18436,6 +18468,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (findPages, how many three months これからの予定 showed (もっと見る adding three more): taken out with it at the user's
   // call, 2026-12-02, tools/REMOVED.md)
   let monthPick = false; // the sheet holds the month picker, opened from the month's name
+  let dayPick = false; // the sheet holds ルーティーン's day picker, opened from the day on its page (2026-12-03)
+  let pickYMD = null, dpCols = null; // its [year, month, day] in the wheels' band, and its three wheels
   let todoNew = false; // the sheet holds a new ToDo's form, opened from the ＋ beside ToDo's title
   let alarmFor = null; // the sheet holds a plan's 通知アラーム, over its form: "plan" (a new one) or "ed" (one being changed)
   let todoAdded = false; // a ToDo has been added from it since it opened, so its キャンセル reads 閉じる
@@ -18458,8 +18492,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // what the sheet holds, one view at a time: a new goal, a goal's chart, the settings, a new plan, an entry of a record
   // page, an event's edit form, or (by default) a day's plans. The settings come before a new plan, which can lead to
   // them to make its first label
-  const SHEET_VIEWS = { calpanel: "calPanelView", tdpanel: "tdPanelView", tdreview: "tdReviewView", alarm: "alarmView", find: "findView", month: "monthView", goal: "goalView", chart: "mandalaView", settings: "settingsView", plan: "planView", todo: "todoView", rec: "recView", edit: "editView", day: "dayView" };
-  const sheetMode = () => (calPanel ? "calpanel" : tdPanel ? "tdpanel" : tdReviewOpen ? "tdreview" : alarmFor ? "alarm" : findOpen ? "find" : monthPick ? "month" : goalNew ? "goal" : mandalaGoal ? "chart" : settingsFrom ? "settings" : planNew ? "plan" : todoNew ? "todo" : recEdit ? "rec" : editingId ? "edit" : "day");
+  const SHEET_VIEWS = { calpanel: "calPanelView", tdpanel: "tdPanelView", tdreview: "tdReviewView", alarm: "alarmView", find: "findView", month: "monthView", dayp: "dayPickView", goal: "goalView", chart: "mandalaView", settings: "settingsView", plan: "planView", todo: "todoView", rec: "recView", edit: "editView", day: "dayView" };
+  const sheetMode = () => (calPanel ? "calpanel" : tdPanel ? "tdpanel" : tdReviewOpen ? "tdreview" : alarmFor ? "alarm" : findOpen ? "find" : monthPick ? "month" : dayPick ? "dayp" : goalNew ? "goal" : mandalaGoal ? "chart" : settingsFrom ? "settings" : planNew ? "plan" : todoNew ? "todo" : recEdit ? "rec" : editingId ? "edit" : "day");
   // the form under a plan's 通知アラーム: what is kept and asked about as for the form itself (drafts, changes not saved)
   const formMode = () => { const m = sheetMode(); return m === "alarm" ? (alarmFor === "ed" ? "edit" : "plan") : m; };
   // the bar on top: 完了 over the day's list, the settings and a chart; キャンセル and 保存 over an event's or an entry's edit form, as iOS edit sheets have, and キャンセル and 追加 over a new goal or plan; 戻る over the settings when a day's
@@ -18467,15 +18501,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function syncSheetHead() {
     const mode = sheetMode(), adding = mode === "goal" || mode === "plan" || mode === "todo", changing = mode === "edit" || mode === "rec";
     for (const [m, id] of Object.entries(SHEET_VIEWS)) $(id).hidden = m !== mode;
-    sheetEl.classList.toggle("compact", mode === "month");
+    sheetEl.classList.toggle("compact", mode === "month" || mode === "dayp");
     $("labelsGroup").hidden = settingsScope !== "calendar"; $("todoLabelsGroup").hidden = settingsScope !== "todo"; $("subjectsGroup").hidden = settingsScope !== "study"; $("tilesGroup").hidden = settingsScope !== "home"; $("bodyGroup").hidden = settingsScope !== "weight"; $("moneyGroup").hidden = settingsScope !== "money"; $("woMenuGroup").hidden = settingsScope !== "woMenu"; $("jobGroup").hidden = settingsScope !== "job"; $("backupGroup").hidden = settingsScope !== "records"; $("tsumiGroup").hidden = settingsScope !== "tsumi"; $("rtGroup").hidden = settingsScope !== "routine"; $("woSetGroup").hidden = settingsScope !== "workout"; $("mealSetGroup").hidden = settingsScope !== "meal"; $("goalSetGroup").hidden = settingsScope !== "goal"; $("jnSetGroup").hidden = settingsScope !== "journal"; // (日記の設定)
     $("sheetDone").hidden = changing || adding || mode === "alarm"; $("sheetSave").hidden = mode !== "edit"; $("recSave").hidden = mode !== "rec";
     $("recSave").textContent = mode === "rec" && recEdit.fresh ? "追加" : "保存"; // (a new one from きょう)
     $("goalSave").hidden = mode !== "goal"; $("planSave").hidden = mode !== "plan"; $("todoSave").hidden = mode !== "todo";
-    $("sheetCancel").hidden = !(changing || adding || mode === "month" || mode === "alarm" || (mode === "chart" && (mPath.length || chartFromDay)) || (mode === "settings" && settingsFrom === "day") || (mode === "day" && dayFromFind));
-    $("sheetCancel").textContent = mode === "todo" && todoAdded ? "閉じる" : changing || adding || mode === "month" ? "キャンセル" : "戻る";
+    $("sheetCancel").hidden = !(changing || adding || mode === "month" || mode === "dayp" || mode === "alarm" || (mode === "chart" && (mPath.length || chartFromDay)) || (mode === "settings" && settingsFrom === "day") || (mode === "day" && dayFromFind));
+    $("sheetCancel").textContent = mode === "todo" && todoAdded ? "閉じる" : changing || adding || mode === "month" || mode === "dayp" ? "キャンセル" : "戻る";
     const rel = mode === "day" ? relLabel(calDay) : "";
-    $("sheetTitle").textContent = mode === "calpanel" ? (calPanel === "wx" ? "天気" : calPanel === "tp" ? "あしたの準備" : "授業の時間割") : mode === "tdpanel" ? (tdPanel === "guide9" ? "できることの一覧" : tdPanel === "tmr10" ? "あしたやるを選ぶ" : tdPanel === "rep10" ? "繰り返しのToDo" : tdPanel === "bell10" ? "これから届くお知らせ" : tdPanel === "week" ? (todoFive && td5Month() ? "期限カレンダー" : "週の見通し") : todoEight && tdPanel === "some8" ? "いつかやる" : todoSeven && tdPanel === "board" ? "ボード" : todoSeven && tdPanel === "close7" ? "きょうのしめくくり" : todoSix && tdPanel === "week6" ? "今週やる" : todoSix && tdPanel === "import" ? "ToDoを取り込む" : todoFive && tdPanel === "risk" ? "間に合うかチェック" : tdPanel === "plan" ? "きょうの時間割" : tdPanel === "pick" ? "きょうやるを選ぶ" : tdPanel === "view" ? "絞り込みと並べ方" : tdPanel === "gap" ? "すき間時間" : tdPanel === "split" ? "日に分ける" : tdPanel === "shop" ? "買い物を終える" : "手つかずのToDo") : mode === "tdreview" ? "完了のふりかえり" : mode === "alarm" ? "通知アラーム" : mode === "find" ? "予定" : mode === "month" ? "月を選ぶ" : mode === "goal" ? "新しい目標" : mode === "plan" ? (planCopy ? "予定を複製" : "新しい予定") : mode === "todo" ? "新しいToDo" : mode === "chart" ? chartTitle()
+    $("sheetTitle").textContent = mode === "calpanel" ? (calPanel === "wx" ? "天気" : calPanel === "tp" ? "あしたの準備" : "授業の時間割") : mode === "tdpanel" ? (tdPanel === "guide9" ? "できることの一覧" : tdPanel === "tmr10" ? "あしたやるを選ぶ" : tdPanel === "rep10" ? "繰り返しのToDo" : tdPanel === "bell10" ? "これから届くお知らせ" : tdPanel === "week" ? (todoFive && td5Month() ? "期限カレンダー" : "週の見通し") : todoEight && tdPanel === "some8" ? "いつかやる" : todoSeven && tdPanel === "board" ? "ボード" : todoSeven && tdPanel === "close7" ? "きょうのしめくくり" : todoSix && tdPanel === "week6" ? "今週やる" : todoSix && tdPanel === "import" ? "ToDoを取り込む" : todoFive && tdPanel === "risk" ? "間に合うかチェック" : tdPanel === "plan" ? "きょうの時間割" : tdPanel === "pick" ? "きょうやるを選ぶ" : tdPanel === "view" ? "絞り込みと並べ方" : tdPanel === "gap" ? "すき間時間" : tdPanel === "split" ? "日に分ける" : tdPanel === "shop" ? "買い物を終える" : "手つかずのToDo") : mode === "tdreview" ? "完了のふりかえり" : mode === "alarm" ? "通知アラーム" : mode === "find" ? "予定" : mode === "month" ? "月を選ぶ" : mode === "dayp" ? "日付を選ぶ" : mode === "goal" ? "新しい目標" : mode === "plan" ? (planCopy ? "予定を複製" : "新しい予定") : mode === "todo" ? "新しいToDo" : mode === "chart" ? chartTitle()
       : mode === "settings" ? (settingsScope === "woMenu" ? "運動のメニュー" : settingsScope === "job" ? "バイトの設定" : "設定") : mode === "rec" ? (recEdit.fresh ? REC_NEW[recEdit.kind].title : REC_EDIT[recEdit.kind].title) : mode === "edit" ? "予定を編集" : (rel ? rel + "・" : "") + fmtMDW(calDay) + (holidayName(calDay) ? "・" + holidayName(calDay) : "");
     // a plan's メモ on its own page: 完了 alone on the bar, back to the form
     $("memoDone").hidden = !memoFor;
@@ -18491,7 +18525,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     sheetEl.style.transform = "";
     commitChartText(); // a cell's unsaved text goes in before the chart lets go
     dropKeptDue();
-    alarmFor = null; tdReviewOpen = false; tdPanel = null; calPanel = null; $("dayShareBox").hidden = true; noteFor = null; stepsAll = false; $("mNote").hidden = true; gridEdit = false; memoFor = null; $("planView").classList.remove("memo-open"); $("editView").classList.remove("memo-open"); editingId = null; settingsFrom = null; goalNew = false; planNew = false; planFromDay = false; planCopy = false; planFromTodo = false; monthPick = false; findOpen = false; dayFromFind = false; todoNew = false; todoAdded = false; todoNewIds = []; todoFromDay = false; recEdit = null; recShown = null; recFromDay = false; mandalaGoal = null; mPath = []; mEditGoal = null; chartFromDay = false; mOverview = false; mWholeFrom = []; mSwap = null; menuFor = null; $("mMenu").hidden = true;
+    alarmFor = null; tdReviewOpen = false; tdPanel = null; calPanel = null; $("dayShareBox").hidden = true; noteFor = null; stepsAll = false; $("mNote").hidden = true; gridEdit = false; memoFor = null; $("planView").classList.remove("memo-open"); $("editView").classList.remove("memo-open"); editingId = null; settingsFrom = null; goalNew = false; planNew = false; planFromDay = false; planCopy = false; planFromTodo = false; monthPick = false; dayPick = false; dpCols = null; findOpen = false; dayFromFind = false; todoNew = false; todoAdded = false; todoNewIds = []; todoFromDay = false; recEdit = null; recShown = null; recFromDay = false; mandalaGoal = null; mPath = []; mEditGoal = null; chartFromDay = false; mOverview = false; mWholeFrom = []; mSwap = null; menuFor = null; $("mMenu").hidden = true;
     disarmDelete(); disarmGoalDelete(); disarmRecDelete(); syncSheetHead();
   }
   // a grey day of the month before or after opens its sheet too, without turning the month (the user's call)
@@ -18778,6 +18812,52 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (calView === "month") { calMonth = ym; renderCalendar(); } else setCalDay(ym === monthOf(todayKey) ? todayKey : ym + "-01");
   }
   $("calMonthBtn").addEventListener("click", (ev) => openMonthPicker(ev.detail === 0));
+  // ルーティーン's day picker (the user's call, 2026-12-03: 「2026/12/03はドラムロール式にしてほしい」): the year, the month and
+  // the day on wheels, as the month picker's, starting at the day on show; 完了 goes there, キャンセル or the sheet put away
+  // leaves the page as it was. No day past today, as before (a record made there counted nowhere): a turn that comes to
+  // rest past today goes back to today, and on a day its month hasn't (2月30日) back to the month's last, as iPhone's
+  // wheels do; those days (and the months past this one) paler. The years run thirty back from this one (and as far as
+  // the day on show, should it be further)
+  // the day the wheels can stop on for a year, a month and a day: the month's last at most, today at most
+  function dpDay(y, m, d) {
+    const ym = `${y}-${pad(m)}`, s = `${ym}-${pad(Math.min(d, daysInMonth(ym)))}`;
+    return s > todayKey ? todayKey : s;
+  }
+  // the months past this one, and the days past today or past the month's last, paler
+  function dpPale() {
+    if (!dpCols || !pickYMD) return;
+    const [y, m] = pickYMD, [ty, tm, td] = todayKey.split("-").map(Number), last = daysInMonth(`${y}-${pad(m)}`);
+    [...dpCols[1].children].forEach((it, i) => it.classList.toggle("off", y === ty && (i % 12) + 1 > tm));
+    [...dpCols[2].children].forEach((it, i) => { const d = (i % 31) + 1; it.classList.toggle("off", d > last || (y === ty && (m > tm || (m === tm && d > td)))); });
+  }
+  function openDayPicker(byKey) {
+    if (sheetEl.open) return;
+    resetSheet();
+    dayPick = true;
+    const [y0, m0, d0] = viewDate.split("-").map(Number), now = Number(todayKey.slice(0, 4)), from = Math.min(now - 30, y0);
+    const years = Array.from({ length: now - from + 1 }, (_, i) => from + i);
+    const months = Array.from({ length: 12 }, (_, i) => i + 1), days = Array.from({ length: 31 }, (_, i) => i + 1);
+    pickYMD = [y0, m0, d0];
+    // a wheel come to rest: the day it makes, put back to one it can be (turning back the wheels that moved)
+    const settle = () => {
+      const [y, m, d] = pickYMD, [y1, m1, d1] = dpDay(y, m, d).split("-").map(Number);
+      pickYMD = [y1, m1, d1];
+      if (y1 !== y) cols[0].turn(years.indexOf(y1));
+      if (m1 !== m) cols[1].turn(m1 - 1);
+      if (d1 !== d) cols[2].turn(d1 - 1);
+      dpPale();
+    };
+    const cols = dpCols = [wheelCol(years, years.indexOf(y0), { label: "年", idBase: "dpY", show: (y) => `${y}年`, loop: false, onTake: (j) => { pickYMD[0] = years[j]; settle(); } }),
+      wheelCol(months, m0 - 1, { label: "月", idBase: "dpM", show: (m) => `${m}月`, cls: "months", onTake: (j) => { pickYMD[1] = months[j]; settle(); } }),
+      wheelCol(days, d0 - 1, { label: "日", idBase: "dpD", show: (d) => `${d}日`, cls: "days", onTake: (j) => { pickYMD[2] = days[j]; settle(); } })];
+    setChildren($("dpWheels"), el("div", { class: "wheel", role: "group", "aria-label": "日付" }, el("div", { class: "wheel-band" }), cols));
+    dpPale();
+    syncSheetHead();
+    presentSheet(byKey, "dayp");
+    for (const col of cols) col.place(); // laid out by now (the sheet is open), so each stops on its row
+  }
+  // 完了: ルーティーン's page at the day in the band
+  function pickDay() { if (pickYMD) setViewDate(dpDay(...pickYMD)); }
   $("mpToday").addEventListener("click", () => { setCalDay(todayKey); closeSheet(); });
   // the settings open in the same sheet: the calendar's labels from its gear or from a day's sheet, 勉強's subjects and
   // きょう's tiles from their own gears
@@ -18921,7 +19001,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     resetSheet();
     // keyboard users land back on what they opened it from: the day (the grid has been redrawn since), the gear, or an
     // entry's row on the page showing (記録's list and the record page can hold the same entry)
-    if (sheetByKey) ({ calpanel: $("calSettings"), tdreview: $("todoMore"), tdstale: $("todoMore"), tdweek: $("todoWeek"), goalgear: $("goalSettings"), find: $("calFind"), month: $("calMonthBtn"), gear: $("calSettings"), plan: $("calAdd"), todo: $("todoAdd"), todogear: $("todoSettings"), records: $("recSettings"), tsumi: $("tsumiSettings"), tsumiadd: $("tsumiAdd"), todonav: navbar.classList.contains("scrolled") ? $("navAdd") : $("todoAdd"), rec: $("sec-" + tab).querySelector(`[data-edit="${recReturnId}"]`), study: $("studySettings"), home: $("homeSettings"), homerec: homeReturn && $("homeTiles").querySelector(homeReturn), grid: $("calTime").querySelector(`[data-ev="${CSS.escape(gridReturn)}"]`), weight: $("wtSettings"), money: $("moneySettings"), tiletodo: $("homeTiles").querySelector(".td-add button"), goal: $("goalAdd"), chart: $("goalList").querySelector(`[data-goal="${chartReturnId}"]`) || $("goalAdd") }[sheetOpener] || $("calGrid").querySelector(".cal-day.sel"))?.focus();
+    if (sheetByKey) ({ calpanel: $("calSettings"), tdreview: $("todoMore"), tdstale: $("todoMore"), tdweek: $("todoWeek"), goalgear: $("goalSettings"), find: $("calFind"), month: $("calMonthBtn"), dayp: $("sec-routine").querySelector(".datenav .dp-btn"), gear: $("calSettings"), plan: $("calAdd"), todo: $("todoAdd"), todogear: $("todoSettings"), records: $("recSettings"), tsumi: $("tsumiSettings"), tsumiadd: $("tsumiAdd"), todonav: navbar.classList.contains("scrolled") ? $("navAdd") : $("todoAdd"), rec: $("sec-" + tab).querySelector(`[data-edit="${recReturnId}"]`), study: $("studySettings"), home: $("homeSettings"), homerec: homeReturn && $("homeTiles").querySelector(homeReturn), grid: $("calTime").querySelector(`[data-ev="${CSS.escape(gridReturn)}"]`), weight: $("wtSettings"), money: $("moneySettings"), tiletodo: $("homeTiles").querySelector(".td-add button"), goal: $("goalAdd"), chart: $("goalList").querySelector(`[data-goal="${chartReturnId}"]`) || $("goalAdd") }[sheetOpener] || $("calGrid").querySelector(".cal-day.sel"))?.focus();
   });
   // Esc: from an edit form (or settings or a chart reached from a day) back to the day's list, from a chart's cell back
   // out of it, otherwise out of the sheet
@@ -18939,12 +19019,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const r = sheetEl.getBoundingClientRect();
     if (ev.clientY < r.top || ev.clientY > r.bottom || ev.clientX < r.left || ev.clientX > r.right) leaveRec(() => closeSheet());
   });
-  $("sheetDone").addEventListener("click", () => { if (sheetMode() === "month") pickMonth(); closeSheet(); }); // (the month picker's goes to the month picked)
+  $("sheetDone").addEventListener("click", () => { if (sheetMode() === "month") pickMonth(); if (sheetMode() === "dayp") pickDay(); closeSheet(); }); // (the month picker's goes to the month picked, ルーティーン's day picker's to the day)
   // キャンセル: a new goal or plan is dropped (one begun from a day's list goes back to it), an entry's changes too; 戻る:
   // out of a chart's cell, or from an edit form or settings back to the day's list (or to the new plan that led to them)
   $("sheetCancel").addEventListener("click", () => {
     const mode = sheetMode();
-    if (mode === "month") { closeSheet(); return; } // the calendar as it was
+    if (mode === "month" || mode === "dayp") { closeSheet(); return; } // the calendar (ルーティーン's page) as it was
     if (mode === "alarm") { alarmBack(); return; }
     if (mode === "goal") { clearGoalForm(); closeSheet(); } else if (mode === "plan") { clearPlanForm(); if (planFromDay) backToDay(); else closeSheet(); }
     else if (mode === "todo") { if (!todoAdded) clearTodoForm(); if (todoFromDay) backFromTodo(); else closeSheet(); } // 閉じる keeps what was typed, as a pull down does
@@ -24758,7 +24838,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月3日 13:25"; // b49f2def (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月3日 15:55"; // 31735090 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }

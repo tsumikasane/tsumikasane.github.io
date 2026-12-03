@@ -16,7 +16,8 @@ const row = (p, id) => p.locator(`#rtList li[data-rt="${id}"]`);
 const rowText = async (p, id) => flat(await row(p, id).innerText());
 const toast = (p) => p.evaluate(() => [document.querySelector("#status"), document.querySelector("#sheetStatus")].filter((x) => x?.classList.contains("show")).map((x) => x.innerText).join("")).then(flat);
 const isOpen = (p, id) => p.evaluate((id) => !!document.getElementById(id)?.open, id);
-const goDay = async (p, d) => { await p.fill("#sec-routine .datenav input[type=date]", d); await p.waitForTimeout(500); };
+// (ルーティーン's day picked on its wheels since 2026-12-03, the user's call: the date field and 前日・翌日 taken out there, tools/REMOVED.md)
+const { goDay } = require("../rtdaywheel/pick");
 const hold = async (p, id) => {
   const l = row(p, id).locator(".check").first(); await l.scrollIntoViewIfNeeded();
   const bx = await l.boundingBox();

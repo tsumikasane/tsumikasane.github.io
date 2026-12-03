@@ -8,6 +8,7 @@
 // no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
+const { goDay } = require("../rtdaywheel/pick");
 const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -65,7 +66,7 @@ async function device(b, hm = "10:00") {
   // ---- 6. a day before the items were added: its words kept
   const r = await device(b);
   await seed(r, { routines: [{ id: "r1", name: "ストレッチ", createdAt: T(today, "08:00") }] }, "routine"); await wait(r, 800);
-  await r.locator("#sec-routine .datenav .navbtn").first().click(); await wait(r, 500);
+  await goDay(r, "2026-12-02"); // (the day before: on the wheels since 2026-12-03, 前日 taken out at the user's call)
   g = await look(r);
   ok(g.head === "12月2日（水）のルーティーン" && JSON.stringify(g.rows) === JSON.stringify(["empty:この日は、まだ項目がありませんでした。"]) && !g.text.includes(GONE),
     "6. the day before the item was added: 「この日は、まだ項目がありませんでした。」 kept", { head: g.head, rows: g.rows });

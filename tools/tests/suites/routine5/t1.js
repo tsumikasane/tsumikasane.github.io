@@ -1,6 +1,8 @@
 // ルーティーン その5 ①〜⑩, through the hook build at 8875 (⑥'s words heard) and as a user would
 process.env.URL0 = process.env.URL0 || "http://localhost:8875/";
 const { chromium } = require("playwright");
+// (ルーティーン's day picked on its wheels since 2026-12-03, the user's call: the date field and 前日・翌日 taken out there, tools/REMOVED.md)
+const { goDay } = require("../rtdaywheel/pick");
 const { P, phone, seed } = require("./lib");
 const D = require("./data");
 let fails = 0;
@@ -106,7 +108,7 @@ async function putBack(p, kept) {
   {
     const d = D.all(); d.routineDays = d.routineDays.map((x) => (x.id === "2026-11-14" ? { ...x, skip: ["r5"], charm: ["r5"] } : x));
     const q = await open(b, d);
-    await q.fill("#sec-routine .datenav input[type=date]", "2026-11-14"); await q.dispatchEvent("#sec-routine .datenav input[type=date]", "change"); await q.waitForTimeout(500);
+    await goDay(q, "2026-11-14");
     ok((await rowText(q, "r5")).includes("おまもり"), "③ a day made パス by おまもり before: おまもり on its row, as before", await rowText(q, "r5"));
     ok(!q.errs.length, "no errors (おまもり's day)", q.errs);
     await q.close();
