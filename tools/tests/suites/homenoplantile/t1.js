@@ -1,6 +1,6 @@
 // つみあげる's きょうの予定 (the user's call, 2026-12-03): 「つみあげるページの今日の予定タイルを削除して」. The tile taken out:
 // on つみあげる neither in まだ nor in 完了, no tile of that name; not in the gear's list of tiles; in no タイルの見本 (シンプル
-// 「天気・ToDo」, 予定とToDo's words 「ToDo・タイムライン・バイトなど」); a saved order, hidden list, fold list and today's
+// 「天気・ToDo・タイムライン」 since きょうのタイムライン was put in it, 2026-12-03; 予定とToDo's words 「ToDo・タイムライン・バイトなど」); a saved order, hidden list, fold list and today's
 // opened list naming it (from before) read past: the others in their order, the hidden one hidden, none folded, no errors.
 // The plans themselves kept: きょうのタイムライン (alike, so kept) with each of today's and いま among them, its head to
 // カレンダー at today with today's plans there, the plans in the account as they were. With nothing saved, the app's own
@@ -76,15 +76,15 @@ async function device(b, hm) {
   ok(gear.list.length > 5 && !gear.list.some((x) => x[0] === "calendar" || x[1] === "きょうの予定") && gear.list.some((x) => x[0] === "h3line" && x[2] === "true")
     && gear.list.some((x) => x[0] === "goal" && x[2] === "false") && gear.list.some((x) => x[0] === "todo" && x[2] === "true"),
     "5. the gear's list of tiles: no きょうの予定 (きょうのタイムライン there, 目標 not checked)", gear.list);
-  ok(JSON.stringify(gear.sets) === JSON.stringify([["simple", "シンプル", "天気・ToDo"], ["plan", "予定とToDo", "ToDo・タイムライン・バイトなど"], ["rec", "記録をしっかり", "ダイエット・日記・勉強・ルーティーン・家計簿・睡眠など"], ["all", "ぜんぶ", "すべてのタイルを出す"]])
-    && !gear.text.includes("きょうの予定"), "6. タイルの見本: シンプル 「天気・ToDo」, 予定とToDo 「ToDo・タイムライン・バイトなど」; no きょうの予定 in the gear's tiles", gear.sets);
+  ok(JSON.stringify(gear.sets) === JSON.stringify([["simple", "シンプル", "天気・ToDo・タイムライン"], ["plan", "予定とToDo", "ToDo・タイムライン・バイトなど"], ["rec", "記録をしっかり", "ダイエット・日記・勉強・ルーティーン・家計簿・睡眠など"], ["all", "ぜんぶ", "すべてのタイルを出す"]])
+    && !gear.text.includes("きょうの予定"), "6. タイルの見本: シンプル 「天気・ToDo・タイムライン」 (2026-12-03), 予定とToDo 「ToDo・タイムライン・バイトなど」; no きょうの予定 in the gear's tiles", gear.sets);
   await p.screenshot({ path: out + "/homenoplantile-gear.png" });
 
-  // 7–8. シンプル: 天気 and ToDo alone; ぜんぶ: every tile, no きょうの予定
+  // 7–8. シンプル: 天気, ToDo and きょうのタイムライン (put in, 2026-12-03) alone; ぜんぶ: every tile, no きょうの予定
   await p.click('#h5Set [data-set="simple"]'); await wait(p, 500);
   await p.click("#sheetCancel").catch(() => {}); await p.keyboard.press("Escape"); await wait(p, 700);
   const simple = (await allTiles(p)).filter((k) => !["tomorrow", "prep", "missed", "h5yday"].includes(k)).sort();
-  ok(JSON.stringify(simple) === JSON.stringify(["todo", "weather"]), "7. シンプル pressed: 天気 and ToDo alone", simple);
+  ok(JSON.stringify(simple) === JSON.stringify(["h3line", "todo", "weather"]), "7. シンプル pressed: 天気, ToDo and きょうのタイムライン alone", simple);
   await p.click("#homeSettings"); await wait(p, 700);
   await p.click('#h5Set [data-set="all"]'); await wait(p, 500);
   await p.click("#sheetCancel").catch(() => {}); await p.keyboard.press("Escape"); await wait(p, 700);

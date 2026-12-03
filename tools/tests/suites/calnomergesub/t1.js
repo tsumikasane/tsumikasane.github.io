@@ -2,8 +2,9 @@
 // alone — 「はじめのラベルの予定が、まとめ先のラベルになります。はじめのラベルは消えます。」. Not in the gear, no line under
 // まとめる: the card ends with it (the room under it as in the cards' padding); ラベルごとの既定 right under the card, as far
 // from it as a heading is from the card before it there; merging: the first label's plans given the other, the first
-// taken away, the other plans as they were; カレンダーでできること's ラベル kept; no sideways scroll; no errors; the real
-// notification server never asked
+// taken away, the other plans as they were; カレンダーでできること's ラベル kept, its name alone (its words, 「色、表示・非表示、
+// ラベルをまとめる、ラベルごとの既定。」, taken out at the user's call too, 2026-12-03: 「全部やって」 to the offers); no
+// sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -62,12 +63,18 @@ const look = (p) => p.evaluate(() => {
   await p.locator("#cal17Merge").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/calnomergesub.png" });
 
-  // 6. the help kept: カレンダーでできること's ラベル
+  // 6. the help kept: カレンダーでできること's ラベル, its name alone (its words taken out, 2026-12-03)
   await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
   await p.click("#cal18HelpOpen"); await wait(p, 400);
-  await p.fill("#cal18HelpFind", "ラベルをまとめる"); await wait(p, 300);
-  const help = await p.evaluate(() => (document.getElementById("cal18HelpList")?.innerText || "").replace(/\s+/g, ""));
-  ok(help.includes("色、表示・非表示、ラベルをまとめる、ラベルごとの既定。"), "6. カレンダーでできること's ラベル kept", help.slice(0, 120));
+  await p.fill("#cal18HelpFind", "ラベル"); await wait(p, 300);
+  const help = await p.evaluate(() => ({ text: (document.getElementById("cal18HelpList")?.innerText || "").replace(/\s+/g, ""),
+    rows: [...document.querySelectorAll("#cal18HelpList section")].flatMap((s) => [...s.querySelectorAll("dt")].map((dt) => [s.querySelector("h4")?.textContent, dt.textContent, dt.nextElementSibling?.matches("dd") ? dt.nextElementSibling.textContent : null])) }));
+  ok(help.rows.some((r) => r[0] === "設定・ほか" && r[1] === "ラベル" && r[2] === null) && !help.text.includes("色、表示・非表示、ラベルをまとめる"), "6. カレンダーでできること's ラベル kept, without its words", help);
+  // the old words searched for: nothing found (they were in 検索's reach before, 2026-12-03)
+  await p.fill("#cal18HelpFind", "表示・非表示"); await wait(p, 300);
+  const found = await p.evaluate(() => [...document.querySelectorAll("#cal18HelpList section")].filter((s) => s.getClientRects().length).flatMap((s) => [...s.querySelectorAll("dt")].filter((x) => x.getClientRects().length).map((dt) => s.querySelector("h4")?.textContent + "/" + dt.textContent)));
+  ok(!found.includes("設定・ほか/ラベル"), "6b. 「表示・非表示」 searched for: ラベル not found by its old words", found);
+  await p.fill("#cal18HelpFind", ""); await wait(p, 300);
 
   // 7–9. ゼミ into 遊び: its two plans given 遊び, ゼミ taken away, 映画 as it was; the card gone with one label left
   await p.locator("#cal17Merge").scrollIntoViewIfNeeded();

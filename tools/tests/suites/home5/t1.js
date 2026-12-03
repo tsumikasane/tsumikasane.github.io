@@ -42,8 +42,8 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
 
   // ⑩ the year
   const yr = await tileTxt(p, "h5year"), x = await H(p, "year");
-  ok(x.of === 318 && x.study === 165 && x.moveDays === 2 && x.km === 8 && x.diary === 2 && x.done === 2 && x.kg === -2, "⑩ the year's sums", x);
-  ok(yr.includes("勉強2時間45分") && yr.includes("運動した日2日ラン8km") && yr.includes("ToDo2件完了") && yr.includes("体重−2.0kg1/10（土）から") && yr.includes("2026年の318日のうち"), "⑩ its tile", yr);
+  ok(!("of" in x) && x.study === 165 && x.moveDays === 2 && x.km === 8 && x.diary === 2 && x.done === 2 && x.kg === -2, "⑩ the year's sums (the year's days so far, for 「2026年の 318日のうち」, gone with those words, 2026-12-03)", x);
+  ok(yr.includes("勉強2時間45分") && yr.includes("運動した日2日ラン8km") && yr.includes("ToDo2件完了") && yr.includes("体重−2.0kg1/10（土）から") && yr.includes("記録した日") && !yr.includes("日のうち") && !yr.includes("2026年の"), "⑩ its tile (no 「2026年の 318日のうち」, taken out 2026-12-03)", yr);
 
   // ④ the days since
   ok(JSON.stringify(await H(p, "since", { date: "2026-08-06" })) === JSON.stringify({ n: 100, now: "きょうで100日" }), "④ 100 days today");
@@ -95,7 +95,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok((await H(p, "prefs")).noAnniv === true, "⑨ off in the gear's sheet");
   await p.click("#sheetCancel").catch(() => {}); await p.keyboard.press("Escape"); await p.waitForTimeout(600);
   const simple = await shown(p);
-  ok(JSON.stringify(simple.filter((k) => !["review", "tomorrow", "prep", "missed"].includes(k)).sort()) === JSON.stringify(["h5yday", "todo", "weather"]), "② シンプル: those alone (次にすること taken out, 2026-11-27; きょうの予定, 2026-12-03)", simple);
+  ok(JSON.stringify(simple.filter((k) => !["review", "tomorrow", "prep", "missed"].includes(k)).sort()) === JSON.stringify(["h3line", "h5yday", "todo", "weather"]), "② シンプル: those alone, きょうのタイムライン among them (次にすること taken out, 2026-11-27; きょうの予定, 2026-12-03; きょうのタイムライン put in, 2026-12-03)", simple);
   ok(!(await p.$("#h5Head .h5-anniv")), "⑨ none when off");
   await p.click("#homeSettings"); await p.waitForTimeout(700);
   await p.click('#h5Set [data-set="all"]'); await p.waitForTimeout(400);

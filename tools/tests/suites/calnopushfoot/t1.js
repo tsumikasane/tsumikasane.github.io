@@ -1,8 +1,9 @@
 // カレンダー (the user's call, 2026-12-03, asked twice): the words under the gear's 通知 while this device gets them taken
 // out, the words alone — 「予定の通知アラームが、この端末に届きます。」. Not in the gear then, no line under its rows
 // (テスト通知を送る, この端末の通知をオフにする): ラベル right under them, as far from them as a heading is from the card
-// before it there; a test one sent, and turned off as before; the words while they don't come kept (「オンにすると、予定の
-// 通知アラームがこの端末に届きます。」 once off, and not allowed in the browser's settings); no sideways scroll; no errors;
+// before it there; a test one sent, and turned off as before; once off, its words (「オンにすると、予定の通知アラームがこの
+// 端末に届きます。」) taken out too (the user's call, 2026-12-03: 「全部やって」 to the offers), この端末で通知を受け取る
+// alone with ラベル right under it; not allowed in the browser's settings, its words kept; no sideways scroll; no errors;
 // the real notification server never asked (the test's own one only)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -66,13 +67,16 @@ async function device(b, perm) {
   const said = await toast(p);
   ok(p.asked.includes("POST /d/dev1/test") && said.includes("テスト通知を送りました。") && !GONE.test(await sheetText(p)), "5. テスト通知を送る: sent, said so; still no words", { asked: p.asked, said });
 
-  // 6. この端末の通知をオフにする: off, said so; the words then kept, with この端末で通知を受け取る
+  // 6. この端末の通知をオフにする: off, said so; この端末で通知を受け取る, no words under it (「オンにすると、…」 taken out,
+  // 2026-12-03): ラベル right under it
   await p.click("#pushOff");
-  for (let i = 0; i < 30 && (await look(p)).foot !== OFF_WORDS; i++) await wait(p, 500);
+  for (let i = 0; i < 30 && JSON.stringify((await look(p)).rows) !== JSON.stringify(["この端末で通知を受け取る"]); i++) await wait(p, 500);
+  await wait(p, 300);
   g = await look(p);
   const said2 = await toast(p);
-  ok(p.asked.includes("DELETE /d/dev1") && g.footShown && g.foot === OFF_WORDS && JSON.stringify(g.rows) === JSON.stringify(["この端末で通知を受け取る"]) && !GONE.test(await sheetText(p)),
-    "6. オフにする: off; 「オンにすると、予定の通知アラームがこの端末に届きます。」 and この端末で通知を受け取る kept", { g, said2 });
+  ok(p.asked.includes("DELETE /d/dev1") && !g.footShown && g.foot === "" && JSON.stringify(g.rows) === JSON.stringify(["この端末で通知を受け取る"]) && g.nextIsHead && g.next === "ラベル"
+    && !(await sheetText(p)).includes(OFF_WORDS) && !GONE.test(await sheetText(p)),
+    "6. オフにする: off; この端末で通知を受け取る, no 「オンにすると、予定の通知アラームがこの端末に届きます。」 under it: ラベル right under it", { g, said2 });
   ok(!p.errs.length && !p.real.length, "7. no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // ---- 8. another device, not allowed in the browser's settings: its words kept

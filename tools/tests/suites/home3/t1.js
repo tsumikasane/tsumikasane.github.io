@@ -23,7 +23,7 @@ const lsOf = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(
   ok(!keys.includes("h3recs") && !keys.includes("h3week") && !keys.includes("h3streak") && onTs.includes("h3recs") && onTs.includes("h3week") && onTs[onTs.length - 1] === "h3streak", "⑤⑩④ on つみかさね's page, not on きょう", { keys, onTs });;
   // ① time: the year alone, as a ring (きょう・今週・今月 taken out at the user's call, 2026-11-23, tools/REMOVED.md)
   const pr = await H(p, "prog", "2026-11-14T12:00:00+09:00");
-  ok(pr.y === 2026 && pr.year === 86 && pr.yearLeft === 47 && Math.abs(pr.f - 317.5 / 365) < 1e-9 && !("day" in pr) && !("week" in pr) && !("month" in pr), "① the year gone and the days left in it (no day, week or month)", pr);
+  ok(pr.y === 2026 && pr.year === 86 && !("yearLeft" in pr) && Math.abs(pr.f - 317.5 / 365) < 1e-9 && !("day" in pr) && !("week" in pr) && !("month" in pr), "① the year gone (no day, week or month; the days left in it gone with the last day's words, 2026-12-03)", pr);
   const tt = await tileTxt(p, "h3time");
   // (the year under the per cent and the days left under the ring: taken out at the user's call, 2026-12-03, tools/REMOVED.md;
   // the ring still read out by its year)
@@ -31,7 +31,7 @@ const lsOf = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(
   const rg = await p.$eval('.tile[data-tile="h3time"]', (t) => { const r = t.querySelector(".h3-ring"), d = (r?.querySelector(".arc")?.getAttribute("stroke-dasharray") || "0 1").split(" ").map(Number); return { v: r?.getAttribute("aria-valuenow"), l: r?.getAttribute("aria-label"), f: d[0] / d[1], rows: t.querySelectorAll("li, .h3-bar").length }; });
   ok(rg.v === "87" && rg.l === "2026年" && Math.abs(rg.f - 317.5625 / 365) < 1e-4 && rg.rows === 0, "① the ring as far as the year has gone, no bars", rg);
   const ends = [await H(p, "timeTile", "2026-12-31T22:00:00+09:00"), await H(p, "timeTile", "2027-01-01T00:00:00+09:00")];
-  ok(ends[0].t === "時間の進み99%きょうが最後の日" && ends[0].arc && ends[1].t === "時間の進み0%" && !ends[1].arc, "① the year's last day (its words kept), and its first moment (no arc; no 2027年, no あと364日)", ends);
+  ok(ends[0].t === "時間の進み99%" && ends[0].arc && ends[1].t === "時間の進み0%" && !ends[1].arc, "① the year's last day (no 「きょうが最後の日」, 2026-12-03), and its first moment (no arc; no 2027年, no あと364日)", ends);
   // ② 水分 and ③ きょうのテーマ: taken out at the user's call (2026-11-20, tools/REMOVED.md)
   ok(!(await p.$('.tile[data-tile="h3water"]')) && !(await p.$('.tile[data-tile="h3theme"]')) && !(await p.$(".h3-theme-in")) && !(await p.$(".h3-plus")), "②③ gone");
   // ④ streaks

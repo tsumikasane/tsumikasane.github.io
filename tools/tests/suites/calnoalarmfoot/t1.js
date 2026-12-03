@@ -52,7 +52,7 @@ const look = (p) => p.evaluate(() => {
     "2. no line under its rows: ラベルごとの通知アラーム right under them; 時刻のある予定・終日の予定 kept", { next: g.next, nextText: g.nextText, rows: g.rows });
   ok(Number.isFinite(g.gap) && Number.isFinite(g.ref) && Math.abs(g.gap - g.ref) <= 1, "3. the room above ラベルごとの通知アラーム as above a heading after a card there", { gap: g.gap, ref: g.ref, refOf: g.refOf });
   ok(g.timed === "10" && g.allDay === "1440", "4. the alarms kept from before: 10分前, 前日", { timed: g.timed, allDay: g.allDay });
-  ok(g.labelFoot && !g.labelFoot.shown && !g.labelFoot.text, "5. ラベルごとの通知アラーム: no words under it either (taken out, 2026-12-03)", g.labelFoot);
+  ok(g.labelFoot === null, "5. ラベルごとの通知アラーム: no words under it either (taken out, 2026-12-03; its line too, as the words with no labels went, 2026-12-03)", g.labelFoot);
   ok(!g.wide, "6. no sideways scroll");
   await p.locator("#cal3AlarmForm").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/calnoalarmfoot.png" });

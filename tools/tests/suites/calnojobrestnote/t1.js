@@ -3,8 +3,8 @@
 // 同じ）。」. Not in the gear: what つなぐ will do right under the switch, as far from it as the form's rows are; the switch
 // kept, turned on kept with 家計簿のバイト's setting, and つなぐ giving the shifts their rest by their length (45分 over 6
 // hours, 60分 over 8 hours 45, none under); つなぐのをやめる: still no words, the switch turned off kept; 家計簿のバイト's
-// own 休憩の目安 words kept; the other plan as it was; no sideways scroll; no errors; the real notification server never
-// asked
+// own 休憩の目安 words taken out too (the user's call, 2026-12-03: 「全部やって」 to the offers), its heading and switch
+// kept; the other plan as it was; no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -75,9 +75,10 @@ const look = (p) => p.evaluate(() => {
   await p.click("#cjRest"); await wait(p, 600);
   ok((await setting(p, "bt4")).autoRest === false && (await look(p)).on === false && !GONE.test(await sheetText(p)), "8. 休憩を長さから off: kept; still no words", await setting(p, "bt4"));
 
-  // 9. 家計簿のバイト's own 休憩の目安 kept
-  const bt = await p.evaluate(() => [...document.querySelectorAll("p.group-foot")].map((x) => x.textContent).filter((t) => t.includes("休憩の欄が空なら")));
-  ok(bt.length === 1 && bt[0] === BT_WORDS, "9. 家計簿のバイトの設定's 休憩の目安 words kept", bt);
+  // 9. 家計簿のバイト's own 休憩の目安: its words taken out too (2026-12-03), its heading and switch kept
+  const bt = await p.evaluate((w) => ({ words: [...document.querySelectorAll("p.group-foot")].map((x) => x.textContent).filter((t) => t.includes("休憩の欄が空なら")),
+    head: [...document.querySelectorAll("h3.group-head")].some((h) => h.textContent === "休憩の目安"), sw: !!document.getElementById("bt4AutoRest"), all: document.body.innerText.includes(w) }), BT_WORDS);
+  ok(!bt.words.length && !bt.all && bt.head && bt.sw, "9. 家計簿のバイトの設定's 休憩の目安: no words under it, its heading and switch kept", bt);
 
   // 10. the other plan, as it was
   const evs = await ls(p, "events");

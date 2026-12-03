@@ -3,7 +3,8 @@
 // （言葉は「、」で区切ります）。」. Not in the gear, no line under the labels' cards: 家計簿のバイト right under them, as far
 // from them as a heading is from the card before it there; the lengths, places and words kept from before shown, a change
 // kept with the calendar's settings; a new plan: a label picked by the words in its name, its length and place put in;
-// カレンダーでできること's ラベルの既定 kept; the plan there as it was; no sideways scroll; no errors; the real
+// カレンダーでできること's ラベルの既定 kept, its name alone (its words taken out at the user's call too, 2026-12-03: 「全部
+// やって」 to the offers); the plan there as it was; no sideways scroll; no errors; the real
 // notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
@@ -64,12 +65,17 @@ const look = (p) => p.evaluate(() => {
   const d2 = ((await cal(p)).labelDefs18 || {}).l2;
   ok(d2 && d2.len === 120 && d2.place === "公園" && d2.words === "遊び、映画" && !GONE.test(await sheetText(p)), "6. 遊び's 2時間, 公園 and words: kept; still no words", d2);
 
-  // 7. the help kept: カレンダーでできること's ラベルの既定
+  // 7. the help kept: カレンダーでできること's ラベルの既定, its name alone (its words taken out, 2026-12-03)
   await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
   await p.click("#cal18HelpOpen"); await wait(p, 400);
   await p.fill("#cal18HelpFind", "ラベルの既定"); await wait(p, 300);
   const help = await p.evaluate(() => (document.getElementById("cal18HelpList")?.innerText || "").replace(/\s+/g, ""));
-  ok(help.includes("ラベルの既定") && help.includes("ラベルを選ぶと長さと場所が入ります。名前の言葉でラベルを自動で選べます。"), "7. カレンダーでできること's ラベルの既定 kept", help.slice(0, 120));
+  ok(help.includes("ラベルの既定") && !help.includes("ラベルを選ぶと長さと場所が入ります") && !help.includes("名前の言葉でラベルを自動で選べます"), "7. カレンダーでできること's ラベルの既定 kept, without its words", help.slice(0, 120));
+  // the old words searched for: nothing found (they were in 検索's reach before, 2026-12-03)
+  await p.fill("#cal18HelpFind", "自動で選べます"); await wait(p, 300);
+  const found = await p.evaluate(() => [...document.querySelectorAll("#cal18HelpList dt")].filter((x) => x.getClientRects().length).map((x) => x.textContent));
+  ok(!found.includes("ラベルの既定"), "7b. 「自動で選べます」 searched for: ラベルの既定 not found by its old words", found);
+  await p.fill("#cal18HelpFind", ""); await wait(p, 300);
   await closeSheet(p);
 
   // 8–9. a new plan: a label picked by the words in its name, its length and place put in

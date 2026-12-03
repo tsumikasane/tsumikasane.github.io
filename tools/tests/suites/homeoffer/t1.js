@@ -1,0 +1,116 @@
+// つみあげる's offers 10, 11 and 13 (the user's call, 2026-12-03: 「全部やって」 to the offers). ルーティーン's tile with no item
+// today: its head alone, nothing in the big place (its 「まだ」 taken out); 日記's, 勉強's, 家計簿's and つみかさね's 「まだ」
+// kept (alike, so kept); with items, 「1 / 2」 and the list as before, its head to ルーティーン's page. タイルの見本's シンプル
+// with きょうのタイムライン put in: its words 「天気・ToDo・タイムライン」, pressed, 天気, ToDo and きょうのタイムライン alone
+// (those always shown aside), the timeline with today's plan and いま, its head to カレンダー at today; the other 見本 as
+// before, ぜんぶ bringing all back. 時間の進み on 12/31: 「99%」 alone, nothing under the ring, 「きょうが最後の日」 nowhere on
+// the page. No sideways scroll (393 and 320 wide); no errors; the real notification server never asked
+const { chromium } = require("playwright");
+const { P, at, phone, seed } = require("./lib");
+const { part, toTile, allTiles } = require("../homeparts/parts");
+const out = process.argv[2] || __dirname + "/shots";
+let fails = 0;
+const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
+const today = "2026-12-03", Y = Date.parse("2026-12-02T09:00:00+09:00");
+const EVENTS = [{ id: "e1", date: today, time: "15:00", endTime: "16:00", title: "研究室", createdAt: Y }];
+const ROUTINES = [{ id: "r1", name: "ストレッチ", createdAt: Y }, { id: "r2", name: "水を飲む", createdAt: Y }];
+const wait = (p, ms) => p.waitForTimeout(ms);
+const flat = (s) => (s ?? "").replace(/[\s  ]+/g, "");
+const wide = (p) => p.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+const ALWAYS = ["tomorrow", "prep", "missed", "h5yday"];
+// a tile: its words, what is in its big place, its list's rows
+const tileOf = (p, k) => p.evaluate((k) => {
+  const t = document.querySelector(`#homeTiles > .tile[data-tile="${k}"]`);
+  return t ? { text: t.innerText.replace(/[\s  ]+/g, ""), big: t.querySelector(".big")?.innerText.replace(/[\s  ]+/g, "") ?? null,
+    rows: [...t.querySelectorAll("li")].map((li) => li.innerText.replace(/[\s  ]+/g, "")), h: Math.round(t.getBoundingClientRect().height) } : null;
+}, k);
+async function device(b, when, width = 393) {
+  const p = await phone(b, when, { deviceScaleFactor: 1, viewport: { width, height: 852 } });
+  p.real = [];
+  p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) p.errs.push("console: " + m.text().slice(0, 200)); });
+  await p.context().addInitScript(() => { window.__pushServer = "https://push.example.test"; });
+  await p.context().route("https://push.example.test/**", (r) => r.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
+  await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
+  return p;
+}
+const shut = async (p) => { await p.click("#sheetCancel").catch(() => {}); await p.keyboard.press("Escape"); await wait(p, 700); };
+(async () => {
+  const b = await chromium.launch();
+  // ---- 1–3. 10:00, no ルーティーン item (a plan today, nothing else)
+  const p = await device(b, at("10:00", today));
+  await seed(p, { events: EVENTS }, "home"); await wait(p, 1200);
+  await toTile(p, "routine");
+  let t = await tileOf(p, "routine");
+  ok(t && t.text === "ルーティーン" && t.big === null && !t.rows.length, "1. ルーティーン's tile with no item today: its head alone, no 「まだ」", t);
+  const kept = {};
+  for (const k of ["journal", "study", "money", "tsumi"]) { await toTile(p, k); kept[k] = (await tileOf(p, k))?.big ?? null; }
+  ok(Object.values(kept).every((x) => x === "まだ"), "2. 日記's, 勉強's, 家計簿's and つみかさね's 「まだ」 kept", kept);
+  ok(!(await wide(p)), "3. no sideways scroll");
+  await toTile(p, "routine");
+  await p.locator('#homeTiles > .tile[data-tile="routine"]').scrollIntoViewIfNeeded();
+  await p.screenshot({ path: out + "/homeoffer-routine.png" });
+  ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
+
+  // ---- 4–5. 10:00, two items, one done: as before
+  const q = await device(b, at("10:00", today));
+  await seed(q, { events: EVENTS, routines: ROUTINES, routineDays: [{ id: today, date: today, done: ["r1"], updatedAt: Y }] }, "home"); await wait(q, 1200);
+  await toTile(q, "routine");
+  t = await tileOf(q, "routine");
+  ok(t && t.big === "1/2" && JSON.stringify(t.rows) === JSON.stringify(["ストレッチ", "水を飲む"]), "4. with items: 「1 / 2」 and the list as before", t);
+  await q.click('#homeTiles > .tile[data-tile="routine"] .tile-head'); await wait(q, 900);
+  ok(await q.evaluate(() => { const s = document.getElementById("sec-routine"); return !!s && s.getClientRects().length > 0; }), "5. its head: ルーティーン's page");
+  await q.click('.menu button[data-tab="home"]'); await wait(q, 900);
+
+  // ---- 6–10. the gear's タイルの見本
+  await q.click("#homeSettings"); await wait(q, 700);
+  const sets = await q.evaluate(() => [...document.querySelectorAll("#h5Set [data-set]")].map((x) => [x.dataset.set, x.querySelector(".h5-set-name")?.firstChild?.textContent ?? "", x.querySelector("small")?.textContent ?? ""]));
+  ok(JSON.stringify(sets) === JSON.stringify([["simple", "シンプル", "天気・ToDo・タイムライン"], ["plan", "予定とToDo", "ToDo・タイムライン・バイトなど"], ["rec", "記録をしっかり", "ダイエット・日記・勉強・ルーティーン・家計簿・睡眠など"], ["all", "ぜんぶ", "すべてのタイルを出す"]]),
+    "6. タイルの見本: シンプル 「天気・ToDo・タイムライン」, the others as before", sets);
+  ok(!(await wide(q)), "6. the gear: no sideways scroll");
+  await q.locator("#h5Set").scrollIntoViewIfNeeded();
+  await q.screenshot({ path: out + "/homeoffer-sets.png" });
+  await q.click('#h5Set [data-set="simple"]'); await wait(q, 500);
+  const said = await q.evaluate(() => [...document.querySelectorAll("#status.show, #sheetStatus.show")].map((x) => x.textContent).join(""));
+  ok(said.includes("タイルを「シンプル」の見本にしました"), "7. シンプル pressed: said as before", said);
+  await shut(q);
+  const simple = (await allTiles(q)).filter((k) => !ALWAYS.includes(k)).sort();
+  ok(JSON.stringify(simple) === JSON.stringify(["h3line", "todo", "weather"]), "8. シンプル: 天気, ToDo and きょうのタイムライン alone", simple);
+  await toTile(q, "h3line");
+  const tl = await tileOf(q, "h3line");
+  ok(tl && tl.rows.some((r) => r.startsWith("10:00いま")) && tl.rows.some((r) => r.startsWith("15:00研究室")), "9. きょうのタイムライン: today's plan and いま", tl);
+  ok(!(await wide(q)), "9. no sideways scroll");
+  await q.screenshot({ path: out + "/homeoffer-simple.png" });
+  await q.click('#homeTiles > .tile[data-tile="h3line"] .tile-head'); await wait(q, 900);
+  const cal = await q.evaluate(() => ({ tab: document.documentElement.dataset.tab, rows: [...document.querySelectorAll("#calDayList .row-btn")].map((x) => x.innerText.replace(/\s+/g, " ").trim()) }));
+  ok(cal.tab === "calendar" && cal.rows.some((r) => r.includes("研究室")), "10. きょうのタイムライン's head: カレンダー at today, the plan there", cal);
+  await q.click('.menu button[data-tab="home"]'); await wait(q, 900);
+  await q.click("#homeSettings"); await wait(q, 700);
+  await q.click('#h5Set [data-set="all"]'); await wait(q, 500);
+  await shut(q);
+  const every = await allTiles(q);
+  ok(["weather", "todo", "h3line", "journal", "study", "routine", "money", "tsumi", "goal", "h3time"].every((k) => every.includes(k)), "10. ぜんぶ pressed: every tile back", every);
+  ok(!q.errs.length && !q.real.length, "no page errors there, the real notification server never asked", { errs: q.errs, real: q.real });
+
+  // ---- 11. 2026-12-31 22:00, the year's last day: 「99%」 alone, no 「きょうが最後の日」
+  const r = await device(b, at("22:00", "2026-12-31"));
+  await seed(r, {}, "home"); await wait(r, 1200);
+  await toTile(r, "h3time");
+  const e = await r.evaluate(() => { const t = document.querySelector('#homeTiles > .tile[data-tile="h3time"]');
+    return t ? { text: t.innerText.replace(/[\s  ]+/g, ""), last: [...t.children].filter((x) => x.getClientRects().length > 0).pop()?.className ?? null, under: t.querySelectorAll(".h3-ring-left").length,
+      any: document.body.innerText.includes("きょうが最後の日") } : null; });
+  ok(e && e.text === "時間の進み99%" && e.last === "h3-ring" && !e.under && !e.any, "11. the year's last day: 「99%」 alone, nothing under the ring, 「きょうが最後の日」 nowhere", e);
+  ok(!(await wide(r)) && !r.errs.length && !r.real.length, "no sideways scroll, no page errors there, the real notification server never asked", { errs: r.errs, real: r.real });
+
+  // ---- 12. 320 wide: no sideways scroll on つみあげる nor in the gear
+  const s = await device(b, at("10:00", today), 320);
+  await seed(s, { events: EVENTS }, "home"); await wait(s, 1200);
+  const w1 = await wide(s);
+  await s.click("#homeSettings"); await wait(s, 700);
+  await s.locator("#h5Set").scrollIntoViewIfNeeded();
+  const w2 = await wide(s);
+  await s.screenshot({ path: out + "/homeoffer-320.png" });
+  ok(!w1 && !w2 && !s.errs.length && !s.real.length, "12. 320 wide: no sideways scroll on つみあげる nor in the gear; no page errors, the real notification server never asked", { w1, w2, errs: s.errs, real: s.real });
+  await b.close();
+  console.log(fails ? `FAIL ${fails}` : "ALL OK");
+  process.exit(fails ? 1 : 0);
+})().catch((e) => { console.log("FAIL Error " + e.message); process.exit(1); });

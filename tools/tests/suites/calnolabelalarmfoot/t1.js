@@ -1,9 +1,10 @@
 // カレンダー (the user's call, 2026-12-03, asked twice): the words under the gear's ラベルごとの通知アラーム, with labels,
 // taken out, the words alone — 「時刻のある新しい予定でラベルを選ぶと、そのラベルの通知アラームになります（予定ごとに変えら
-// れます）。」. Not in the gear, no line under the labels' rows: ラベルごとの1週間の目安 right under them, as far from them
-// as a heading is from the card before it there; the labels' alarms kept from before shown, a change kept with the
-// calendar's settings, a new plan with a time taking its label's when the label is picked; with no labels, the words then
-// (「ラベルを作ると、ラベルごとに新しい予定の通知アラームを決められます。」) kept; the plan there as it was; no sideways
+// れます）。」. Not in the gear, no line under the labels' rows: the next heading right under them (通知 since ラベルごとの1週間
+// の目安 was taken out, 2026-12-03), as far from them as a heading is from the card before it there; the labels' alarms
+// kept from before shown, a change kept with the calendar's settings, a new plan with a time taking its label's when the
+// label is picked; with no labels, the words then (「ラベルを作ると、ラベルごとに新しい予定の通知アラームを決められます。」)
+// taken out too (2026-12-03, 「全部やって」 to the offers), and the line with them; the plan there as it was; no sideways
 // scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
@@ -55,9 +56,9 @@ async function open(b, data) {
   await p.click("#calSettings"); await wait(p, 900);
   let g = await look(p);
   ok(!GONE.test(await sheetText(p)), "1. the words under ラベルごとの通知アラーム: not in the gear", (await sheetText(p)).match(GONE)?.[0]);
-  ok(g.head === "ラベルごとの通知アラーム" && g.formShown && JSON.stringify(g.rows) === JSON.stringify(["ゼミ", "遊び"]) && !g.footShown && g.nextIsHead && g.next === "ラベルごとの1週間の目安",
-    "2. no line under the labels' rows: ラベルごとの1週間の目安 right under them", g);
-  ok(Number.isFinite(g.gap) && Number.isFinite(g.ref) && Math.abs(g.gap - g.ref) <= 1, "3. the room above ラベルごとの1週間の目安 as above a heading after a card there", { gap: g.gap, ref: g.ref });
+  ok(g.head === "ラベルごとの通知アラーム" && g.formShown && JSON.stringify(g.rows) === JSON.stringify(["ゼミ", "遊び"]) && !g.footShown && g.nextIsHead && g.next === "通知",
+    "2. no line under the labels' rows: the next heading (通知) right under them", g);
+  ok(Number.isFinite(g.gap) && Number.isFinite(g.ref) && Math.abs(g.gap - g.ref) <= 1, "3. the room above it as above a heading after a card there", { gap: g.gap, ref: g.ref });
   ok(g.l1 === "30" && g.l2 === "", "4. the labels' alarms kept from before: ゼミ 30分前, 遊び いつもどおり", { l1: g.l1, l2: g.l2 });
   ok(!g.wide, "5. no sideways scroll");
   await p.locator("#cal7LabelAlarmForm").scrollIntoViewIfNeeded();
@@ -84,11 +85,11 @@ async function open(b, data) {
   ok(evs.length === 1 && JSON.stringify(evs[0]) === JSON.stringify(EVENTS[0]), "8. the plan there kept as it was (the new one not added)", evs.map((e) => e.title));
   ok(!p.errs.length && !p.real.length, "9. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
-  // 10. no labels: the words then kept, the rows hidden
+  // 10. no labels: the words then taken out too (2026-12-03), no line under the heading; the rows hidden
   const q = await open(b, { events: [], labels: [], settings: [{ id: "calendar", updatedAt: T0 }] });
   await q.click("#calSettings"); await wait(q, 900);
   const n = await look(q);
-  ok(!n.formShown && n.footShown && n.foot === NONE_WORDS && !GONE.test(await sheetText(q)), "10. no labels: 「ラベルを作ると、…決められます。」 kept", n);
+  ok(!n.formShown && !n.footShown && n.foot === null && !(await sheetText(q)).includes(NONE_WORDS) && !GONE.test(await sheetText(q)), "10. no labels: no 「ラベルを作ると、…決められます。」, no line under the heading", n);
   ok(!q.errs.length && !q.real.length, "11. no page errors there either", { errs: q.errs, real: q.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

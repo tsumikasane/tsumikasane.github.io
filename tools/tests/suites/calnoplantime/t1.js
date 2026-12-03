@@ -2,8 +2,9 @@
 // or the month's span and 合計, 今週・今月, each label's hours and bar, the shifts as バイト, the hours against その8 ⑤'s 目安,
 // その15 ⑧'s 移動の時間 under them) taken out, the whole of it. With plans with a time this week and this month, labels,
 // a shift, a plan's 移動時間 and a 目安: no heading, no span or 合計, no 今週・今月, no rows, no 移動の時間, nor once words
-// typed are cleared again; 期限切れの ToDo still there; words typed still find. In the gear, ラベルごとの1週間の目安 kept
-// (its value as it was, and changed, kept), without the words pointing to 予定の時間 (those with no labels, kept);
+// typed are cleared again; 期限切れの ToDo still there; words typed still find. In the gear, ラベルごとの1週間の目安 taken
+// out too (the user's call, 2026-12-03: 「全部やって」 to the offers; it was kept here till then), its words with no labels
+// with it, the 目安 put in kept with the calendar's settings as they were, another of them changed there;
 // カレンダーでできること without 予定の時間; the rows' look (a name, a bar, a number), which ToDo's ふりかえり uses, kept;
 // the plans, labels, shifts and ToDos as they were; no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
@@ -68,19 +69,18 @@ const route = async (p) => {
   ok(!v.heads.includes("予定の時間") && !v.els.length && !v.seg.length && !GONE.test(v.text) && v.heads.includes("期限切れの ToDo"), "5. cleared again: still no 予定の時間, 期限切れの ToDo there", { heads: v.heads, els: v.els });
   await closeSheet(p);
 
-  // 6–7. the gear: ラベルごとの1週間の目安 kept, its value as it was, without the words pointing to 予定の時間; changed, kept
+  // 6–7. the gear: no ラベルごとの1週間の目安 (taken out, 2026-12-03), nor words pointing to 予定の時間; the 目安 put in kept
+  // as they were, another of the calendar's settings changed there (ゼミ's 通知アラーム)
   await p.click("#calSettings"); await wait(p, 800);
-  const g = await p.evaluate(() => { const sheet = document.getElementById("daySheet"), foot = document.getElementById("cal8GoalFoot"), form = document.getElementById("cal8GoalForm");
-    return { head: [...sheet.querySelectorAll("h3.group-head")].some((h) => h.textContent === "ラベルごとの1週間の目安"), form: !!form && !form.hidden,
-      v1: document.getElementById("cal8Goal-l1")?.value ?? null, v2: document.getElementById("cal8Goal-l2")?.value ?? null,
-      foot: foot ? { hidden: foot.hidden || getComputedStyle(foot).display === "none", text: foot.textContent } : null, said: sheet.innerText.includes("予定の時間") }; });
-  ok(g.head && g.form && g.v1 === "5" && g.v2 === "" && g.foot && g.foot.hidden && !g.foot.text && !g.said,
-    "6. the gear: ラベルごとの1週間の目安 there (ゼミ 5), no words pointing to 予定の時間", g);
-  await p.fill("#cal8Goal-l1", "6"); await p.press("#cal8Goal-l1", "Tab"); await wait(p, 500);
-  ok(JSON.stringify(await goals(p)) === JSON.stringify({ l1: 6 }), "7. the 目安 changed to 6: kept", await goals(p));
+  const g = await p.evaluate(() => { const sheet = document.getElementById("daySheet");
+    return { head: [...sheet.querySelectorAll("h3.group-head")].some((h) => h.textContent === "ラベルごとの1週間の目安"), form: !!document.getElementById("cal8GoalForm"),
+      foot: !!document.getElementById("cal8GoalFoot"), input: !!document.querySelector('[id^="cal8Goal-"]'), words: /1週間の目安|1週間の時間の目安/.test(sheet.innerText), said: sheet.innerText.includes("予定の時間") }; });
+  ok(!g.head && !g.form && !g.foot && !g.input && !g.words && !g.said, "6. the gear: no ラベルごとの1週間の目安 (heading, rows, words), no words pointing to 予定の時間", g);
+  await p.selectOption("#cal7LA-l1", "15"); await wait(p, 500);
+  ok(JSON.stringify(await goals(p)) === JSON.stringify({ l1: 5 }), "7. another setting changed there (ゼミ's 通知アラーム): the 目安 put in kept as they were", await goals(p));
   // 8. カレンダーでできること: no 予定の時間 (探す kept)
   await p.click("#cal18HelpOpen"); await wait(p, 400);
-  const help = await p.evaluate(() => [...document.querySelectorAll("#cal18HelpList dt")].map((dt) => [dt.textContent, dt.nextElementSibling?.textContent || ""]));
+  const help = await p.evaluate(() => [...document.querySelectorAll("#cal18HelpList dt")].map((dt) => [dt.textContent, dt.nextElementSibling?.matches("dd") ? dt.nextElementSibling.textContent : ""])); // (a name alone, its words taken out: no dd)
   ok(help.length > 5 && !help.some(([n, h]) => n.includes("予定の時間") || h.includes("予定の時間") || h.includes("移動の時間")) && help.some(([n]) => n === "探す"),
     "8. カレンダーでできること: no 予定の時間 (探す there)", help.filter(([n]) => /予定|探す/.test(n)));
   await closeSheet(p);
@@ -99,14 +99,15 @@ const route = async (p) => {
   ok(!p.errs.length && !p.real.length, "no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 
-  // 11. no labels: the words under ラベルごとの1週間の目安 kept (ラベルを作ると…)
+  // 11. no labels: no ラベルごとの1週間の目安, nor its words then (「ラベルを作ると…」, taken out with it, 2026-12-03)
   const q = await phone(b, at("10:00", today), { deviceScaleFactor: 1 });
   await route(q);
   await seed(q, { events: DATA.events.map((e) => ({ ...e, labelId: undefined })) }, "calendar"); await wait(q, 900);
   await q.click("#calSettings"); await wait(q, 800);
-  const g2 = await q.evaluate(() => { const foot = document.getElementById("cal8GoalFoot"), form = document.getElementById("cal8GoalForm");
-    return { form: !!form && !form.hidden, foot: foot ? { shown: !foot.hidden && getComputedStyle(foot).display !== "none", text: foot.textContent } : null }; });
-  ok(!g2.form && g2.foot && g2.foot.shown && g2.foot.text === "ラベルを作ると、ラベルごとに1週間の時間の目安を決められます。", "11. no labels: 「ラベルを作ると…」 under ラベルごとの1週間の目安, kept", g2);
+  const g2 = await q.evaluate(() => { const sheet = document.getElementById("daySheet");
+    return { form: !!document.getElementById("cal8GoalForm"), foot: !!document.getElementById("cal8GoalFoot"), head: [...sheet.querySelectorAll("h3.group-head")].some((h) => h.textContent === "ラベルごとの1週間の目安"),
+      words: sheet.innerText.includes("ラベルを作ると、ラベルごとに1週間の時間の目安を決められます。") }; });
+  ok(!g2.form && !g2.foot && !g2.head && !g2.words, "11. no labels: no ラベルごとの1週間の目安, no 「ラベルを作ると…」", g2);
   ok(!q.errs.length && !q.real.length, "no page errors (no labels), the real notification server never asked", { errs: q.errs, real: q.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

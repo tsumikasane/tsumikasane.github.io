@@ -6,8 +6,9 @@
 // offers): with only a paused item, 「この日の項目はありません。休止中の項目は、下の「休止中の項目」から再開できます。」 (the
 // list empty, the card its heading alone, the paused one under 休止中の項目 with 再開); on a day before the items were added,
 // 「この日は、まだ項目がありませんでした。」 (the list empty); the gear's list to put them in order with none, 「まだ項目があり
-// ません。」 (nothing there, no empty box; the words under it kept). つみあげる's ルーティーン tile's 「まだ」 as before. No
-// sideways scroll; no errors; the real notification server never asked
+// ません。」 (nothing there, no empty box; the words under it kept). つみあげる's ルーティーン tile's 「まだ」 taken out too
+// (2026-12-03, 「全部やって」 to the offers): its head alone. No sideways scroll; no errors; the real notification server
+// never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { goDay } = require("../rtdaywheel/pick");
@@ -89,10 +90,10 @@ async function device(b, hm = "10:00") {
     "7. the gear's 並べ替え with none: no 「まだ項目がありません。」, no empty box; the words under it as before", order);
   await s.click("#sheetCancel").catch(() => {}); await s.keyboard.press("Escape"); await wait(s, 500);
 
-  // 8. つみあげる's ルーティーン tile with none: 「まだ」 as before
+  // 8. つみあげる's ルーティーン tile with none: no 「まだ」 (taken out, 2026-12-03), its head alone
   await s.click('.menu button[data-tab="home"]'); await wait(s, 900);
   const tile = await s.evaluate(() => document.querySelector('#homeTiles > .tile[data-tile="routine"]')?.innerText.replace(/\s+/g, "") ?? null);
-  ok(tile === "ルーティーンまだ", "8. つみあげる's ルーティーン tile: 「まだ」 as before", tile);
+  ok(tile === "ルーティーン", "8. つみあげる's ルーティーン tile: no 「まだ」, its head alone", tile);
   ok(!r.errs.length && !s.errs.length && !r.real.length && !s.real.length, "no page errors there, the real notification server never asked", { errs: [...r.errs, ...s.errs], real: [...r.real, ...s.real] });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

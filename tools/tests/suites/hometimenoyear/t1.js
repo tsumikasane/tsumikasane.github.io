@@ -1,7 +1,8 @@
 // つみあげる's 時間の進み (the user's call, 2026-12-03, asked twice): 「つみあげるページの時間の進みタイルの「2026年」「あと28日」の
 // 表示機能を削除して」. In the ring its per cent alone, 「92%」, no 「2026年」 under it; nothing under the ring, no 「あと 28 日」;
 // the ring as far as the year has gone, the per cent in its middle, still read out by its year; the year's last day's
-// 「きょうが最後の日」 kept (alike, so kept); the year's first moment 「0%」 alone, no 「2027年」 nor 「あと364日」; its
+// 「きょうが最後の日」 taken out too (the user's call, 2026-12-03: 「全部やって」 to the offers, one of them that one), the
+// last day 「99%」 alone with nothing under the ring; the year's first moment 「0%」 alone, no 「2027年」 nor 「あと364日」; its
 // このタイルについて without 「あと何日」; つみかさね's ことしのまとめ (「2026年の…」) kept; no sideways scroll; no errors; the
 // real notification server never asked
 const { chromium } = require("playwright");
@@ -60,18 +61,19 @@ async function device(b, when) {
   ok(about && about.open && about.head === "時間の進み" && about.words === "ことしが何%過ぎたか（リング）", "7. このタイルについて: 「ことしが何%過ぎたか（リング）」 alone", about);
   await p.keyboard.press("Escape"); await wait(p, 400);
 
-  // 8. つみかさね's ことしのまとめ kept (「2026年の…」)
+  // 8. つみかさね's ことしのまとめ kept (with nothing yet, 「記録すると、2026年の合計がここに出ます」)
   await p.click('.menu button[data-tab="tsumi"]'); await wait(p, 800);
   const year = await p.evaluate(() => document.querySelector('#tsTiles .tile[data-tile="h5year"]')?.innerText.replace(/\s+/g, "") ?? null);
-  ok(!!year && year.includes("2026年の"), "8. つみかさね's ことしのまとめ (「2026年の…」) kept", year);
+  ok(!!year && year.includes("記録すると、2026年の合計がここに出ます"), "8. つみかさね's ことしのまとめ (with nothing yet, 「記録すると、2026年の合計がここに出ます」) kept", year);
   ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
 
-  // ---- 9. 2026-12-31 22:00, the year's last day: 「きょうが最後の日」 kept under the ring, no 2026年
+  // ---- 9. 2026-12-31 22:00, the year's last day: 「99%」 alone, nothing under the ring (its 「きょうが最後の日」 taken out,
+  // 2026-12-03), no 2026年
   const q = await device(b, at("22:00", "2026-12-31"));
   await toTile(q, "h3time");
   const e = await look(q);
-  ok(e && e.text === "時間の進み99%きょうが最後の日" && JSON.stringify(e.under) === JSON.stringify(["きょうが最後の日"]) && JSON.stringify(e.mid) === JSON.stringify(["b:99%"]) && e.arc,
-    "9. the year's last day: 99%, 「きょうが最後の日」 kept under the ring, no 2026年", e && { text: e.text, under: e.under, mid: e.mid });
+  ok(e && e.text === "時間の進み99%" && !e.under.length && e.last === "h3-ring" && JSON.stringify(e.mid) === JSON.stringify(["b:99%"]) && e.arc,
+    "9. the year's last day: 「99%」 alone, nothing under the ring (no 「きょうが最後の日」), no 2026年", e && { text: e.text, under: e.under, last: e.last, mid: e.mid });
   ok(e && !e.wide && !q.errs.length && !q.real.length, "no sideways scroll, no page errors there, the real notification server never asked", { errs: q.errs, real: q.real });
 
   // ---- 10. 2027-01-01 00:00, the year's first moment: 0% alone, no arc, no 2027年, no あと364日

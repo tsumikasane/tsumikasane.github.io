@@ -1909,8 +1909,8 @@ ul.wx-days > li { padding: 0; }
 .h3-ring-c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
 .h3-ring-c b { font-family: var(--font-round); font-size: var(--t-title1); font-weight: 700; font-variant-numeric: tabular-nums; }
 /* (.h3-ring-c small, the year under the per cent 「2026年」: taken out at the user's call, 2026-12-03, tools/REMOVED.md) */
-.h3-ring-left { margin: 2px 0 0; text-align: center; font-size: var(--t-sub); color: var(--muted); font-variant-numeric: tabular-nums; }  /* (the year's last day's words) */
-/* (.h3-ring-left b, the days left under the ring 「あと 28 日」: taken out at the user's call, 2026-12-03, tools/REMOVED.md) */
+/* (.h3-ring-left, under the ring: the days left 「あと 28 日」 and the year's last day's 「きょうが最後の日」, taken out at the
+   user's call, 2026-12-03, tools/REMOVED.md) */
 .h3-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
 .h3-btns .chip-btn { min-height: 36px; padding-inline: 12px; background: var(--fill); box-shadow: none; display: inline-flex; align-items: center; gap: 2px; }
 .h3-btns .chip-btn[aria-pressed="true"] { background: var(--tile-c); color: #fff; }
@@ -9836,7 +9836,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <label class="flabel" for="bt4AutoRest">自動で入れる</label>
           <div class="ffield"><input type="checkbox" id="bt4AutoRest" class="switch" role="switch"></div>
         </form>
-        <p class="group-foot"><span class="phrase">勤務を入れるとき、休憩の欄が空なら、</span><span class="phrase">6時間をこえる勤務は45分、</span><span class="phrase">8時間45分をこえる勤務は60分を入れておきます（あとから変えられます）。</span></p>
+        <!-- (the words under it, 「勤務を入れるとき、休憩の欄が空なら、6時間をこえる勤務は45分、8時間45分をこえる勤務は60分を入れておきます（あとから変えられます）。」: taken out at the user's call, 2026-12-03, tools/REMOVED.md) -->
         <!-- (バイト その11 ①) 勤務と勤務のあいだ, ④ 週のはじめのお知らせ, ⑩ 有給が使えなくなる前 -->
         <h3 class="group-head">勤務と勤務のあいだ</h3>
         <form class="add" id="bt11GapForm" autocomplete="off" onsubmit="return false">
@@ -17967,10 +17967,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       : st === "off" ? [pushRow("pushOn", "bell", "この端末で通知を受け取る", () => pushEnable())] : [];
     setChildren($("pushRows"), rows);
     $("pushRows").hidden = !rows.length;
-    // (on, 「予定の通知アラームが、この端末に届きます。」 under the rows: taken out at the user's call, 2026-12-03,
-    // tools/REMOVED.md; the line hidden then. The words when they don't come yet kept)
-    $("pushFoot").textContent = st === "on" ? "" : st === "off" ? "オンにすると、予定の通知アラームがこの端末に届きます。" : pushWords(st);
-    $("pushFoot").hidden = st === "on";
+    // (on, 「予定の通知アラームが、この端末に届きます。」 under the rows, and off, 「オンにすると、予定の通知アラームがこの端末に
+    // 届きます。」: taken out at the user's call, 2026-12-03, tools/REMOVED.md; the line hidden then. The words when they
+    // can't come yet kept)
+    const quiet = st === "on" || st === "off";
+    $("pushFoot").textContent = quiet ? "" : pushWords(st);
+    $("pushFoot").hidden = quiet;
     renderRecRemind(); // (つみかさね's 毎日の記録のお知らせ says whether they come here)
     renderGoalAlarmFoot(); // (and 目標の期限の通知)
   }
@@ -21893,8 +21895,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       // 勉強: today's time alone (the user's call: the subjects under it were taken out), まだ before any (the user's call:
       // not 0 分)
       tile("study", stMins > 0 ? String(stMins) : "まだ", stMins > 0 ? "分" : null),
-      // 「0 / 3」 alone, without 「できた」 (the user's call)
-      tile("routine", rts.length ? String(rts.length - rtLeft.length) : "まだ", rts.length ? `/ ${rts.length}` : null,
+      // 「0 / 3」 alone, without 「できた」 (the user's call); with none today, nothing in the big place (its 「まだ」: taken out
+      // at the user's call, 2026-12-03, tools/REMOVED.md), the tile its head alone
+      tile("routine", rts.length ? String(rts.length - rtLeft.length) : null, rts.length ? `/ ${rts.length}` : null,
         null, routineTileList(rts, rtDone)),
       // this month's balance, 収入 less 支出, signed, and nothing under it (the user's call: the month's 支出 showed, with a line
       // of 支出・収入・きょう); まだ while the month has nothing in it (the user's call: not 0 円)
@@ -34184,8 +34187,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return v === -1 ? [] : Number.isFinite(v) && ALARM_MINS.includes(v) ? [v] : null;
   }
   const cal7LAForm = el("form", { class: "add", id: "cal7LabelAlarmForm", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() });
-  const cal7LAFoot = el("p", { class: "group-foot", id: "cal7LabelAlarmFoot" });
-  $("cal3AlarmForm").after(el("h3", { class: "group-head" }, "ラベルごとの通知アラーム"), cal7LAForm, cal7LAFoot); // (just under it: the words under it taken out, 2026-12-03)
+  // (the line under it, #cal7LabelAlarmFoot: its words with labels, 「時刻のある新しい予定でラベルを選ぶと、…」, and with none,
+  // 「ラベルを作ると、ラベルごとに新しい予定の通知アラームを決められます。」, taken out at the user's call, 2026-12-03,
+  // tools/REMOVED.md, and the line with them)
+  $("cal3AlarmForm").after(el("h3", { class: "group-head" }, "ラベルごとの通知アラーム"), cal7LAForm); // (just under it)
   $("planLabels").addEventListener("change", () => { if (calSeven) cal3AlarmFollow(); }); // (after the picker's own: the label is the plan's by then)
   function renderCal7LabelAlarms() {
     if (cal7LAForm.contains(document.activeElement)) return;
@@ -34203,10 +34208,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       });
       return recRow(oneLine(l.name), sel);
     }));
-    // (with labels, 「時刻のある新しい予定でラベルを選ぶと、そのラベルの通知アラームになります（予定ごとに変えられます）。」:
-    // taken out at the user's call, 2026-12-03, tools/REMOVED.md; the foot hidden then)
-    cal7LAFoot.textContent = ls.length ? "" : "ラベルを作ると、ラベルごとに新しい予定の通知アラームを決められます。";
-    cal7LAFoot.hidden = !!ls.length;
+    // (the words under the rows, with labels and with none: taken out at the user's call, 2026-12-03, tools/REMOVED.md)
   }
 
   // (④ 大事な予定の前の日のお知らせ taken out: the user's call, 2026-11-22; what was kept for it (starEve) stays)
@@ -34364,7 +34366,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ---------- カレンダー その8 ①〜⑩ (the user's calls, 2026-11-14): a day's own note (①), a plan moved to the next free
   // time (②), the way back (③), a day's plans kept as a ひな形 (④), a label's hours for a week (⑤; 予定の時間, where they
-  // showed, taken out 2026-12-02), the timetable as words
+  // showed, taken out 2026-12-02, and ⑤ itself 2026-12-03, its 目安 kept), the timetable as words
   // (⑥), the keyboard on a computer (⑦), a month printed (⑧, taken out 2026-12-02), what 予定 found changed at once (⑨),
   // and a new plan's start at a press (⑩) ----------
   // (what was there calls in here; before this part has run, as the page opens, these do nothing: those it calls are
@@ -34479,31 +34481,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         delButton(() => { const before = cal8Tpls(); saveCalSet({ dayTpls: before.filter((x) => x.id !== tp.id) }); flash(`ひな形「${tp.name}」を消しました`, () => saveCalSet({ dayTpls: before })); }, "削除", tp.name)))) : null, cal11WeekUi(d)); // (その11 ① 1週間のひな形)
   }
 
-  // ⑤ ラベルごとの1週間の目安 (in the gear, under ラベルごとの通知アラーム): hours a week for a label (勉強 10時間), kept with
-  // the calendar's settings (labelGoals). (予定の時間's 今週, where each label's hours stood against it, those not begun
-  // yet too: taken out at the user's call, 2026-12-02, tools/REMOVED.md. The 目安 stay as they were, shown nowhere now)
-  const cal8Goals = () => (calEight && calSet().labelGoals && typeof calSet().labelGoals === "object" ? calSet().labelGoals : {});
-  const cal8GoalForm = el("form", { class: "add", id: "cal8GoalForm", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() });
-  const cal8GoalFoot = el("p", { class: "group-foot", id: "cal8GoalFoot" });
-  $("cal7LabelAlarmFoot").after(el("h3", { class: "group-head" }, "ラベルごとの1週間の目安"), cal8GoalForm, cal8GoalFoot);
-  function renderCal8Goals() {
-    if (cal8GoalForm.contains(document.activeElement)) return;
-    const ls = sortedLabels(), g = cal8Goals();
-    cal8GoalForm.hidden = !ls.length;
-    setChildren(cal8GoalForm, ls.flatMap((l) => {
-      const inp = el("input", { type: "number", id: "cal8Goal-" + l.id, min: 0, max: 168, step: 0.5, inputmode: "decimal", value: num(g[l.id]) > 0 ? String(num(g[l.id])) : "" });
-      inp.addEventListener("change", () => {
-        const v = Math.round(Math.max(0, Math.min(168, Number(inp.value) || 0)) * 2) / 2, all = { ...cal8Goals() };
-        if (v > 0) all[l.id] = v; else delete all[l.id];
-        saveCalSet({ labelGoals: all });
-      });
-      return recRow(oneLine(l.name), inp, { opt: true, unit: "時間" });
-    }));
-    // (with labels, 「予定（虫めがね）の「予定の時間」の今週に、ラベルごとの時間と目安が並びます。」: taken out with 予定の時間,
-    // 2026-12-02, tools/REMOVED.md; the foot hidden then)
-    cal8GoalFoot.textContent = ls.length ? "" : "ラベルを作ると、ラベルごとに1週間の時間の目安を決められます。";
-    cal8GoalFoot.hidden = !!ls.length;
-  }
+  // (⑤ ラベルごとの1週間の目安, in the gear under ラベルごとの通知アラーム: hours a week for a label (勉強 10時間), stood
+  // against in 予定の時間's 今週 till that went, 2026-12-02, and shown nowhere since. Taken out at the user's call,
+  // 2026-12-03, tools/REMOVED.md, with its words with no labels (「ラベルを作ると、ラベルごとに1週間の時間の目安を決められ
+  // ます。」); the 目安 put in stay with the calendar's settings (labelGoals) as they were)
 
   // ⑥ 時間割を文字で送る: under the timetable, the classes by weekday with their times and rooms, and the term
   function cal8TTText(tt) {
@@ -34611,12 +34592,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     cal8SyncBack(f);
   }
 
-  // drawn with the calendar: ① the day's note, ④ its ひな形, ⑤ the gear, ⑩ the new plan's starts
+  // drawn with the calendar: ① the day's note, ④ its ひな形, ⑩ the new plan's starts (⑤ the gear's 1週間の目安: taken out,
+  // 2026-12-03)
   function renderCalEight() {
     if (!calEight) return;
     if (document.activeElement !== cal8NoteIn) cal8NoteIn.value = cal8NoteOf(calDay);
     renderCal8Tpl();
-    renderCal8Goals();
     if (planNew) renderCal8Starts();
     cal8SyncBack("plan"); cal8SyncBack("ed");
   }
@@ -37135,7 +37116,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["持ち物・準備", "予定ごとのチェックリスト。持ち物のセットも使えます。"],
       ["アイコン", "予定の名前の前に出すアイコン。"],
       ["場所・URL・電話・予約番号・締め切り", "地図や経路を開く、電話をかける、予約番号をコピー、申込や支払いの締め切り。"],
-      ["ラベルの既定", "ラベルを選ぶと長さと場所が入ります。名前の言葉でラベルを自動で選べます。"],
+      ["ラベルの既定"], // (its words, 「ラベルを選ぶと長さと場所が入ります。名前の言葉でラベルを自動で選べます。」: taken out at the user's call, 2026-12-03, tools/REMOVED.md)
     ]],
     ["日のリスト", [
       ["長押しでメニュー", "予定を長押しで、中止・ずらす・複製・文字で送る・削除。"],
@@ -37170,7 +37151,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     ]],
     ["設定・ほか", [
       ["表示", "記録のしるし、空き時間の時間帯と前後のゆとり、週のはじまり、過ぎた日をうすく、新しい予定の長さ。"],
-      ["ラベル", "色、表示・非表示、ラベルをまとめる、ラベルごとの既定。"],
+      ["ラベル"], // (its words, 「色、表示・非表示、ラベルをまとめる、ラベルごとの既定。」: taken out at the user's call, 2026-12-03, tools/REMOVED.md)
       ["ほかのカレンダー", ".ics と表（CSV）の書き出し・読み込み。"], // (古い予定の整理: taken out 2026-11-30)
       ["キーボード", "パソコンでは N（新しい予定）、/（探す）、T（きょう）など。? で一覧。"],
     ]],
@@ -37195,9 +37176,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function renderCal18HelpList() {
     const words = foldText(cal18HelpQ.trim()).split(/\s+/).filter(Boolean), has = (s) => { const t = foldText(s); return words.every((w) => t.includes(w)); };
-    const groups = CAL18_HELP.map(([place, xs]) => [place, xs.filter(([name, how]) => !words.length || has(`${place} ${name} ${how}`))]).filter(([, xs]) => xs.length);
+    const groups = CAL18_HELP.map(([place, xs]) => [place, xs.filter(([name, how]) => !words.length || has(`${place} ${name} ${how || ""}`))]).filter(([, xs]) => xs.length);
     setChildren($("cal18HelpList"), groups.length ? groups.map(([place, xs]) => el("section", { class: "help-group cal18-help-group" }, el("h4", {}, place),
-      el("dl", {}, xs.flatMap(([name, how]) => [el("dt", {}, name), el("dd", {}, how)]))))
+      el("dl", {}, xs.flatMap(([name, how]) => [el("dt", {}, name), how ? el("dd", {}, how) : null])))) // (one whose words were taken out: its name alone)
       : el("p", { class: "sub" }, `「${cal18HelpQ.trim()}」に合うものはありません。`));
   }
   function cal18Push() {
@@ -55239,15 +55220,16 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function h3Kept(id) { const v = settings.get(id); return v && typeof v.days === "object" && v.days ? v : { days: {} }; }
   const h3Rows = (cls, rows) => el("ul", { class: "h3-rows " + cls }, rows);
 
-  // ① the year: how much of it is gone (f, 0〜1; year, the whole per cent) and the days left after today, shown as a
-  // ring with the per cent in its middle (案 B, the user's choice). The day (from 0:00), the week (from its first day) and
-  // the month, a bar each beside the year's, were taken out at the user's call (2026-11-23, tools/REMOVED.md); the year
-  // under the per cent and the days left under the ring too (2026-12-03, tools/REMOVED.md)
+  // ① the year: how much of it is gone (f, 0〜1; year, the whole per cent), shown as a ring with the per cent in its middle
+  // (案 B, the user's choice). The day (from 0:00), the week (from its first day) and the month, a bar each beside the
+  // year's, were taken out at the user's call (2026-11-23, tools/REMOVED.md); the year under the per cent and the days left
+  // under the ring too (2026-12-03, tools/REMOVED.md), and the year's last day's words (2026-12-03, tools/REMOVED.md), with
+  // the days left counted for them
   function h3Progress(now = new Date()) {
-    const t = now.getTime(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(), DAY = 86400000;
+    const t = now.getTime();
     const y0 = new Date(now.getFullYear(), 0, 1).getTime(), y1 = new Date(now.getFullYear() + 1, 0, 1).getTime();
     const f = Math.max(0, Math.min(1, (t - y0) / (y1 - y0)));
-    return { y: now.getFullYear(), f, year: Math.floor(f * 100), yearLeft: Math.ceil((y1 - d0) / DAY) - 1 };
+    return { y: now.getFullYear(), f, year: Math.floor(f * 100) };
   }
   function h3TimeTile(now = new Date()) {
     const p = h3Progress(now), r = 46, C = 2 * Math.PI * r, w = 10;
@@ -55259,8 +55241,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("div", { class: "h3-ring", role: "progressbar", "aria-label": `${p.y}年`, "aria-valuenow": p.year, "aria-valuemin": 0, "aria-valuemax": 100 },
         ring, el("div", { class: "h3-ring-c", "aria-hidden": "true" }, el("b", {}, `${p.year}%`))),
       // (the year under the per cent, 「2026年」, and the days left under the ring, 「あと 28 日」: taken out at the user's
-      // call, 2026-12-03, tools/REMOVED.md; the ring still read out by its year. The year's last day's words kept)
-      p.yearLeft > 0 ? null : el("p", { class: "h3-ring-left" }, "きょうが最後の日")]);
+      // call, 2026-12-03, tools/REMOVED.md; the ring still read out by its year. Under the ring on the year's last day,
+      // 「きょうが最後の日」: taken out at the user's call too, 2026-12-03, tools/REMOVED.md)
+    ]);
   }
 
   // ② 水分 (からだ's water, a cup at a press): taken out at the user's call (2026-11-20, tools/REMOVED.md)
@@ -55573,7 +55556,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ② the tiles to show, as a set: one press, 元に戻す. Those that come only when they have something to say stay
   const H5_SETS = [
     // (calendar, きょうの予定, in シンプル, 予定とToDo and 記録をしっかり, and its name in their words: gone with its tile, 2026-12-03)
-    ["simple", "シンプル", "天気・ToDo", ["weather", "todo"]], // (h3now, 次にすること: taken out, 2026-11-27)
+    // (h3now, 次にすること: taken out, 2026-11-27). きょうのタイムライン put in at the user's call (2026-12-03: 「全部やって」 to the
+    // offers, one of them to put it in シンプル, the day's plans there since きょうの予定's tile went)
+    ["simple", "シンプル", "天気・ToDo・タイムライン", ["weather", "todo", "h3line"]],
     ["plan", "予定とToDo", "ToDo・タイムライン・バイトなど", ["weather", "todo", "job", "h3line"]], // (countdown: at the calendar's foot, 2026-11-27) // (h4week, これから1週間, and h3now, 次にすること: taken out, 2026-11-27)
     ["rec", "記録をしっかり", "ダイエット・日記・勉強・ルーティーン・家計簿・睡眠など", ["weather", "todo", "diet", "move", "journal", "study", "routine", "money", "tsumi", "h4sleep"]], // (きょうの記録: on つみかさね's page, 2026-11-26, and 続けている記録, 2026-11-27)
     ["all", "ぜんぶ", "すべてのタイルを出す", null],
@@ -55705,14 +55690,16 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }));
   }
 
-  // ⑩ the year so far: the days recorded, 勉強, 運動 (and the run), 日記, ToDo done, the weight since its first of the year
+  // ⑩ the year so far: the days recorded, 勉強, 運動 (and the run), 日記, ToDo done, the weight since its first of the year.
+  // (The days recorded out of the year's so far, 「2026年の 337日のうち」, with the count of the year's days for it: taken
+  // out at the user's call, 2026-12-03, tools/REMOVED.md)
   function h5Year() {
     const y0 = todayKey.slice(0, 4) + "-01-01", inY = (d) => typeof d === "string" && d >= y0 && d <= todayKey;
     const days = new Set();
     for (const s of [journal, weights, meals, workouts, study, expenses]) for (const x of s.items) { const d = x.date || x.id; if (inY(d) && (s !== journal || x.text)) days.add(d); }
     const wo = workouts.items.filter((w) => inY(w.date)), ws = sortedWeights().filter((r) => inY(r.id) && num(r.kg) > 0);
     return {
-      days: days.size, of: daysBetween(y0, todayKey) + 1,
+      days: days.size,
       study: sum(study.items.filter((x) => inY(x.date)), (x) => x.minutes),
       moveDays: new Set(wo.map((w) => w.date)).size, km: Math.round(sum(wo.filter((w) => w.type === "ランニング"), (w) => num(w.km)) * 10) / 10,
       diary: journal.items.filter((j) => inY(j.date || j.id) && j.text).length,
@@ -55724,7 +55711,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const x = h5Year(), y = todayKey.slice(0, 4);
     if (!x.days && !x.done) return tile("h5year", null, null, `記録すると、${y}年の合計がここに出ます`);
     const rows = [
-      ["記録した日", `${x.days}日`, `${y}年の ${x.of}日のうち`],
+      ["記録した日", `${x.days}日`, null], // (「2026年の 337日のうち」 beside it: taken out, 2026-12-03, tools/REMOVED.md)
       x.study ? ["勉強", durText(x.study), null] : null,
       x.moveDays ? ["運動した日", `${x.moveDays}日`, x.km ? `ラン ${x.km} km` : null] : null,
       x.diary ? ["日記", `${x.diary}日`, null] : null,
