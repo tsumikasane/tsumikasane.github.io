@@ -1,8 +1,8 @@
 // ToDo (the user's call, 2026-12-01): under ラベル in the gear, 「ToDoに付けて色分けできます。カレンダーの予定のラベルとは別です。
-// ラベルを消すと、付いていたToDoは「ラベルなし」になります。」 taken out: not there, no gap left (いつものセット's head as far
-// under the labels' card as ラベル's head under the lists' card). Kept: the labels' rows (name and colour), ラベルを追加 (a
-// label still added, with a colour); リスト and いつものセット as before (いつものセット's words taken out too, the user's call,
-// 2026-12-01: todosetnote). No errors
+// ラベルを消すと、付いていたToDoは「ラベルなし」になります。」 taken out: not there, no gap left (the next head, ページに出すもの
+// since いつものセット was taken out at the user's call, 2026-12-03, as far under the labels' card as ラベル's head under the
+// lists' card). Kept: the labels' rows (name and colour), ラベルを追加 (a label still added, with a colour); リスト as before.
+// No errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -36,8 +36,9 @@ const look = (p) => p.evaluate(() => {
   let s = await look(p);
   ok(s.shown && s.head === "ラベル" && s.rows.map((r) => r[0]).join() === "大学,バイト" && s.rows.every((r) => r[1]) && s.add, "1a. ラベル: its rows (name and colour) and ラベルを追加 still there", { head: s.head, rows: s.rows, add: s.add });
   ok(GONE.every((w) => !s.text.includes(w)), "1b. no 「ToDoに付けて色分けできます。カレンダーの予定のラベルとは別です。ラベルを消すと、…「ラベルなし」になります。」", GONE.filter((w) => s.text.includes(w)));
-  ok(s.next === "H3:いつものセット" && s.ref.at === "H3:ラベル" && s.gap === s.ref.gap, "1c. いつものセット right under the labels' card, as far as ラベル under the lists' card", { next: s.next, gap: s.gap, ref: s.ref });
-  ok(s.heads[0] === "リスト" && s.heads.includes("いつものセット") && !s.text.includes("「旅行の持ち物」のような決まった何件かを、"), "1d. リスト and いつものセット as before (its words gone too, 2026-12-01)", s.heads);
+  // (いつものセット: taken out at the user's call, 2026-12-03, todosetnote: ページに出すもの right under the labels' card now)
+  ok(s.next === "H3:ページに出すもの" && s.ref.at === "H3:ラベル" && s.gap === s.ref.gap, "1c. ページに出すもの right under the labels' card, as far as ラベル under the lists' card", { next: s.next, gap: s.gap, ref: s.ref });
+  ok(s.heads[0] === "リスト" && !s.heads.includes("いつものセット") && !s.text.includes("「旅行の持ち物」のような決まった何件かを、"), "1d. リスト as before; no いつものセット (taken out, 2026-12-03)", s.heads);
   await p.locator("#todoLabelList").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/todolabelnote.png" });
   // 2. a label added as before, with a colour

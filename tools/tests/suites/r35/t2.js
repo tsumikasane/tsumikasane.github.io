@@ -151,15 +151,12 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00");
   const href = await r.evaluate(() => document.querySelector('#todoList [data-edit="f"]')?.closest("li").querySelector("a.td5-place")?.getAttribute("href"));
   ok(href === "https://maps.apple.com/?q=" + encodeURIComponent("駅前の銀行"), "④ Apple's map on an iPhone", href);
 
-  // ---- ⑩ sets: the words read; one 期限 only: none kept; a set with none: as before
-  const pr = await Promise.all(["見直す（前日）", "準備（2週間前）", "提出（当日）", "メモ（あとで）", "（3日前）", "読む(5日前)"].map((x) => W(p, "parse", x)));
-  ok(JSON.stringify(pr) === JSON.stringify([{ text: "見直す", off: 1 }, { text: "準備", off: 14 }, { text: "提出", off: 0 }, { text: "メモ（あとで）" }, { text: "（3日前）" }, { text: "読む", off: 5 }]), "⑩ the words read", pr);
-  ok(JSON.stringify((await W(p, "made", ["a", "p3"])).map((x) => x.off ?? null)) === "[null,null]", "⑩ made with one 期限: no days kept"); // (d was given one above)
+  // ---- (⑩ sets — the words read, made with one 期限, a set with none: taken out with いつものセット at the user's call,
+  // 2026-12-03, tools/REMOVED.md) no set's chip for a 期限 put in
   await p.click("#todoAdd"); await p.waitForTimeout(600);
   await p.fill("#todoText", ""); await p.fill("#todoDue", "2026-11-20"); await p.dispatchEvent("#todoDue", "change"); await p.waitForTimeout(200);
-  await p.locator("#todoSetPick .chip-btn", { hasText: "旅行の準備" }).click(); await p.waitForTimeout(500);
-  const tr = (await ls(p, "todos")).filter((x) => ["宿を予約", "荷物をまとめる"].includes(x.text)).map((x) => x.due);
-  ok(JSON.stringify(tr) === '["2026-11-20","2026-11-20"]', "⑩ a set with none: all on the 期限, as before", tr);
+  ok(!(await p.$("#todoSetPick")) && !(await p.evaluate(() => document.getElementById("todoForm").innerText.includes("旅行の準備"))), "⑩ no set's chips (taken out, 2026-12-03)");
+  ok(!(await ls(p, "todos")).some((x) => ["宿を予約", "荷物をまとめる"].includes(x.text)), "⑩ none of a set's ToDos added");
 
   ok([e, p, q, r].every((x) => !x.errs.length), "no errors on the pages", [...e.errs, ...p.errs, ...q.errs, ...r.errs]);
   await b.close();

@@ -73,17 +73,27 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   const mv = (await byText(p, "引っ越しの準備"))[0];
   ok(mv && JSON.stringify(mv.steps.map((s) => s.due)) === '["2026-11-12","2026-11-13","2026-11-14"]', "② added with them (to 11/14, the last on it)", mv?.steps);
 
-  // ---- ③ 字下げした行はサブタスクに
+  // ---- ③ 字下げした行はサブタスクに: with one line not indented (a ToDo a line, 「○ 件を追加」, taken out at the user's
+  // call, 2026-12-03: the lines are one ToDo now)
+  const paste = (v) => p.evaluate((v) => { const t = document.getElementById("todoText"); t.focus(); t.value = v; t.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertFromPaste" })); }, v);
   await p.click("#todoAdd"); await p.waitForTimeout(700);
   // pasted (the field trims its lines as they come in)
-  await p.evaluate(() => { const t = document.getElementById("todoText"); t.focus(); t.value = "旅行の準備\n  宿を予約\n\t・切符を買う\nお土産を買う"; t.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertFromPaste" })); }); await p.waitForTimeout(200);
-  ok((await p.inputValue("#todoText")) === "旅行の準備\n宿を予約\n・切符を買う\nお土産を買う", "③ the field as it trims it", await p.inputValue("#todoText"));
-  ok((await p.textContent("#todoSave")) === "2 件を追加" && (await txt(p, "#todoLinesText")).includes("字下げした2行は"), "③ said under the name", [await p.textContent("#todoSave"), await txt(p, "#todoLinesText")]);
+  await paste("旅行の準備\n  宿を予約\n\t・切符を買う");
+  ok((await p.inputValue("#todoText")) === "旅行の準備\n宿を予約\n・切符を買う", "③ the field as it trims it", await p.inputValue("#todoText"));
+  ok((await p.textContent("#todoSave")) === "追加" && (await txt(p, "#todoLinesText")).includes("字下げした2行は"), "③ said under the name; 追加 as it is (no 「○ 件を追加」)", [await p.textContent("#todoSave"), await txt(p, "#todoLinesText")]);
   await p.click("#todoSave"); await p.waitForTimeout(700);
-  ok((await status(p)).includes("ToDoを2件追加しました"), "③ two added", await status(p));
+  ok((await status(p)).includes("「旅行の準備」を追加しました"), "③ one added, by its first line", await status(p));
   await p.click("#sheetCancel"); await p.waitForTimeout(600);
   const trip = (await byText(p, "旅行の準備"))[0];
-  ok(trip && JSON.stringify(trip.steps.map((s) => s.text)) === '["宿を予約","切符を買う"]' && (await byText(p, "お土産を買う")).length === 1 && !(await byText(p, "宿を予約")).length, "③ the indented ones its steps", trip?.steps);
+  ok(trip && JSON.stringify(trip.steps.map((s) => s.text)) === '["宿を予約","切符を買う"]' && !(await byText(p, "宿を予約")).length, "③ the indented ones its steps", trip?.steps);
+  // two lines not indented: one ToDo, its lines run into one name; no 字下げ words
+  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await paste("旅行の準備2\n  宿を予約\nお土産を買う");
+  ok((await p.textContent("#todoSave")) === "追加" && !(await p.isVisible("#todoLinesText")) && (await p.isVisible("#todoAsSteps")), "③ two not indented: 追加, no 字下げ words; 1行目を名前、残りをサブタスクにする there", [await p.textContent("#todoSave"), await txt(p, "#todoLinesText")]);
+  await p.click("#todoSave"); await p.waitForTimeout(700);
+  await p.click("#sheetCancel"); await p.waitForTimeout(600);
+  const one = await byText(p, "旅行の準備2 宿を予約 お土産を買う");
+  ok(one.length === 1 && !(one[0].steps || []).length && !(await byText(p, "お土産を買う")).length && !(await byText(p, "旅行の準備2")).length, "③ two not indented: one ToDo, its lines run into one name", one);
 
   // ---- ④ リストを複製
   await p.locator("#todoTabs button", { hasText: "持ち物" }).click(); await p.waitForTimeout(400);

@@ -150,37 +150,23 @@ async function putBack(p, kept) {
   await p.locator("#todoMenuGroup button", { hasText: "チェックリストをやめる" }).click(); await p.waitForTimeout(400);
   ok(!(await ls(p, "todoLists")).find((l) => l.id === "l-uni").check, "⑤ back to a list");
 
-  // ⑩ いつものセット by the days before a date: asked for, then from the 期限
+  // ⑩ (いつものセット by the days before a date: taken out with いつものセット at the user's call, 2026-12-03,
+  // tools/REMOVED.md) no set's chips in the new ToDo's sheet, with no 期限 nor with one; nor いつものセット in 編集. The sets
+  // kept as they were, their days before (off) too
   await p.locator("#todoTabs button", { hasText: "ぜんぶ" }).click(); await p.waitForTimeout(400);
+  const setsBefore = (await ls(p, "settings")).find((x) => x.id === "todoSets");
   await p.click("#todoAdd"); await p.waitForTimeout(700);
   await p.fill("#todoDue", ""); await p.dispatchEvent("#todoDue", "change"); await p.waitForTimeout(200);
-  const chips = await p.evaluate(() => [...document.querySelectorAll("#todoSetPick .chip-btn")].map((x) => x.textContent));
-  ok(JSON.stringify(chips) === '["レポート提出4件・日付つき","旅行の準備2件"]', "⑩ a set with days before says so", chips);
-  await p.locator("#todoSetPick .chip-btn", { hasText: "レポート提出" }).click(); await p.waitForTimeout(300);
-  ok(!!(await p.$("#td5SetDay")), "⑩ no 期限 in: the day asked");
-  const kept10 = await keep(p);
-  await p.fill("#td5SetDay", "2026-11-25"); await p.locator("#todoSetPick button", { hasText: "この日に合わせて追加" }).click(); await p.waitForTimeout(600);
-  const got = (await ls(p, "todos")).filter((x) => ["資料を集める", "下書きを書く", "見直す", "提出する"].includes(x.text)).map((x) => `${x.text}:${x.due}`);
-  ok(JSON.stringify(got) === '["資料を集める:2026-11-18","下書きを書く:2026-11-22","見直す:2026-11-24","提出する:2026-11-25"]', "⑩ each by its days before", got);
-  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back as kept, for the next way in)
-  ok(await noUndo(p), "⑩ said, with no 元に戻す");
-  await putBack(p, kept10);
-  ok(!(await ls(p, "todos")).some((x) => ["資料を集める", "下書きを書く", "見直す", "提出する"].includes(x.text)), "⑩ (put back as it was kept)");
+  ok(!(await p.$("#todoSetPick")) && !(await p.$("#td5SetDay")) && !(await p.evaluate(() => document.getElementById("todoForm").innerText.includes("いつものセット"))), "⑩ no 期限 in: no set's chips (taken out, 2026-12-03)");
   await p.fill("#todoDue", "2026-11-14"); await p.dispatchEvent("#todoDue", "change"); await p.waitForTimeout(200);
-  await p.locator("#todoSetPick .chip-btn", { hasText: "レポート提出" }).click(); await p.waitForTimeout(600);
-  const got2 = (await ls(p, "todos")).filter((x) => ["資料を集める", "下書きを書く", "見直す", "提出する"].includes(x.text)).map((x) => `${x.text}:${x.due}`);
-  ok(JSON.stringify(got2) === '["資料を集める:2026-11-11","下書きを書く:2026-11-11","見直す:2026-11-13","提出する:2026-11-14"]' && (await status(p)).includes("1 件は日が過ぎるので、きょうにしました"), "⑩ from the 期限 in; one past today: today", [got2, await status(p)]);
-  await p.click("#sheetCancel"); await p.waitForTimeout(600);
-  // its lines in 編集 say the days, and are read back
+  ok(!(await p.$("#todoSetPick")) && !(await p.evaluate(() => document.getElementById("todoForm").innerText.includes("レポート提出"))), "⑩ with a 期限: no set's chips");
+  await p.click("#sheetCancel"); await p.waitForTimeout(500);
+  if (await p.evaluate(() => document.getElementById("discardAsk")?.open)) { await p.click("#discardYes"); await p.waitForTimeout(500); }
   await p.click("#todoSettings"); await p.waitForTimeout(800);
-  await p.locator("#tdSetRows button", { hasText: "レポート提出" }).click(); await p.waitForTimeout(300);
-  const ta = await p.inputValue("#tdSetRows textarea");
-  ok(ta === "資料を集める（7日前）\n下書きを書く（3日前）\n見直す（前日）\n提出する", "⑩ in 編集, a line each with its days", ta);
-  await p.fill("#tdSetRows textarea", ta + "\n印刷する（2日前）\n読み直す（1週間前）"); await p.locator("#tdSetRows button", { hasText: "保存" }).click(); await p.waitForTimeout(500);
-  const s1 = (await ls(p, "settings")).find((x) => x.id === "todoSets").list.find((s) => s.id === "s1");
-  ok(JSON.stringify(s1.items.slice(4)) === JSON.stringify([{ text: "印刷する", off: 2 }, { text: "読み直す", off: 7 }]) && s1.items[0].off === 7, "⑩ read back（2日前, 1週間前）", s1.items);
-  ok(JSON.stringify(await W(p, "made", ["a", "b", "d"])) === JSON.stringify([{ text: "レポートを書く", memo: "テーマは環境問題", flag: true, listId: "l-uni", mins: 300, off: 8 }, { text: "英単語を覚える", flag: true, listId: "l-uni", mins: 60 }, { text: "部屋の片付け" }]),
-    "⑩ made from ToDos picked: the days to the last 期限", await W(p, "made", ["a", "b", "d"]));
+  ok(!(await p.$("#tdSetRows")) && !(await p.evaluate(() => [...document.querySelectorAll("h3.group-head")].some((h) => h.textContent === "いつものセット"))), "⑩ in 編集: no いつものセット");
+  const setsNow = (await ls(p, "settings")).find((x) => x.id === "todoSets");
+  ok(setsBefore && JSON.stringify(setsNow) === JSON.stringify(setsBefore) && setsNow.list.find((x) => x.id === "s1").items[0].off === 7, "⑩ the sets kept as they were, their days before too", setsNow);
+  ok(!(await ls(p, "todos")).some((x) => ["資料を集める", "下書きを書く", "見直す", "提出する"].includes(x.text)), "⑩ none of a set's ToDos added");
   ok(p.errs.length === 0, "no errors on the page", p.errs);
   await b.close();
   console.log(fails ? `${fails} FAILED` : "ALL OK");

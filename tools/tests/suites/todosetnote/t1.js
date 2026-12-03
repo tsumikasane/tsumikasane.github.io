@@ -1,62 +1,98 @@
-// ToDo (the user's call, 2026-12-01): under いつものセット in the gear, 「「旅行の持ち物」のような決まった何件かを、新しいToDoの
-// 画面から一度に追加できます。選んだToDoからも作れます。「資料を集める（7日前）」「見直す（前日）」のように書くと、期限の日から
-// 逆算して置きます。」 taken out: not there, no gap left (the next head as far under the sets' card as ラベル's under the lists'
-// card). Kept: the sets' rows and セットを追加; a set's lines with their （7日前）（前日）; a set added at once from the new ToDo's
-// sheet; リスト, ラベル and ページに出すもの as before. No errors
+// ToDo: いつものセット taken out at the user's call, 2026-12-03 (「全部やって」 to the offers; its words under it in the gear,
+// 「「旅行の持ち物」のような決まった何件かを、…期限の日から逆算して置きます。」, taken out before, 2026-12-01). In the gear:
+// no いつものセット (its heading, the sets' rows, セットを追加), ページに出すもの right under the labels' card, as far as ラベル
+// under the lists' card; リスト, ラベル and ページに出すもの as before. In the new ToDo's sheet: no set's chips, with no 期限
+// nor with one. The sets made before kept with the account's settings as they were, a switch of the gear changed too. No
+// sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
-const DAY = "2026-12-01", T0 = Date.parse(`${DAY}T09:00:00+09:00`);
-const GONE = ["「旅行の持ち物」のような決まった何件かを、", "新しいToDoの画面から一度に追加できます。", "選んだToDoからも作れます。", "「資料を集める（7日前）」「見直す（前日）」のように書くと、", "期限の日から逆算して置きます。"];
+const DAY = "2026-12-03", T0 = Date.parse(`${DAY}T09:00:00+09:00`);
+const SETS = { id: "todoSets", list: [
+  { id: "s1", name: "レポート提出", items: [{ text: "資料を集める", off: 7 }, { text: "見直す", off: 1 }, { text: "提出する" }] },
+  { id: "s2", name: "旅行の準備", items: [{ text: "宿を予約" }, { text: "荷物をまとめる" }] },
+], updatedAt: T0 };
 const DATA = {
   todoLists: [{ id: "l-uni", name: "授業", order: 0, createdAt: T0 }],
-  settings: [{ id: "todoSets", list: [
-    { id: "s1", name: "レポート提出", items: [{ text: "資料を集める", off: 7 }, { text: "見直す", off: 1 }, { text: "提出する" }] },
-    { id: "s2", name: "旅行の準備", items: [{ text: "宿を予約" }, { text: "荷物をまとめる" }] },
-  ], updatedAt: T0 }],
+  todoLabels: [{ id: "tl1", name: "大学", color: "blue", createdAt: T0 }],
+  settings: [SETS],
 };
-const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone", "sheetCancel"].map((id) => document.getElementById(id)).find((x) => x && !x.hidden); b?.click(); }); await p.waitForTimeout(700); };
+const wait = (p, ms) => p.waitForTimeout(ms);
+const closeSheet = async (p) => {
+  for (let i = 0; i < 6 && (await p.evaluate(() => document.getElementById("daySheet")?.open || [...document.querySelectorAll("dialog[open]")].length > 0)); i++) {
+    if (await p.evaluate(() => document.getElementById("discardAsk")?.open)) await p.click("#discardYes"); else await p.keyboard.press("Escape");
+    await wait(p, 600);
+  }
+};
 const look = (p) => p.evaluate(() => {
-  const g = document.getElementById("todoLabelsGroup"), card = document.getElementById("tdSetRows")?.closest(".card"), lists = document.getElementById("todoListRows")?.closest(".card");
+  const g = document.getElementById("todoLabelsGroup"), labels = document.getElementById("todoLabelList")?.closest(".card"), lists = document.getElementById("todoListRows")?.closest(".card");
   const shown = (n) => n && !n.hidden && getComputedStyle(n).display !== "none";
   const vis = (n) => { while (n && !shown(n)) n = n.nextElementSibling; return n; };
   const gap = (a, b) => (a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null);
-  const head = card?.previousElementSibling, next = vis(card?.nextElementSibling), refHead = vis(lists?.nextElementSibling);
-  return { shown: shown(g), head: head?.textContent || "", rows: (document.getElementById("tdSetRows")?.innerText || "").replace(/\s+/g, " ").trim(), add: shown(document.getElementById("tdSetAdd")),
-    text: g?.innerText || "", heads: [...(g?.querySelectorAll("h3.group-head") || [])].map((h) => h.textContent),
-    next: next ? `${next.tagName}:${next.textContent.trim().slice(0, 40)}` : null, gap: gap(card, next), ref: { at: refHead ? `${refHead.tagName}:${refHead.textContent.trim()}` : null, gap: gap(lists, refHead) } };
+  const next = vis(labels?.nextElementSibling), refHead = vis(lists?.nextElementSibling);
+  return { shown: shown(g), text: g?.innerText || "", heads: [...(g?.querySelectorAll("h3.group-head") || [])].map((h) => h.textContent),
+    rows: !!document.getElementById("tdSetRows"), add: !!document.getElementById("tdSetAdd"),
+    next: next ? `${next.tagName}:${next.textContent.trim().slice(0, 40)}` : null, gap: gap(labels, next), ref: { at: refHead ? `${refHead.tagName}:${refHead.textContent.trim()}` : null, gap: gap(lists, refHead) },
+    wide: document.documentElement.scrollWidth > innerWidth };
 });
+const sheetLook = (p) => p.evaluate(() => {
+  const f = document.getElementById("todoForm");
+  return { pick: !!document.getElementById("todoSetPick"), sets: ["レポート提出", "旅行の準備", "いつものセット"].filter((w) => f.innerText.includes(w)), wide: document.documentElement.scrollWidth > innerWidth };
+});
+async function device(b, width = 393) {
+  const p = await phone(b, new Date(`${DAY}T12:00:00+09:00`), { deviceScaleFactor: 1, viewport: { width, height: 852 } });
+  p.real = [];
+  await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (x) => { p.real.push(x.request().url()); return x.abort(); });
+  await seed(p, DATA, "todo"); await wait(p, 600);
+  return p;
+}
 (async () => {
   const b = await chromium.launch();
-  const p = await phone(b, new Date(`${DAY}T12:00:00+09:00`), { deviceScaleFactor: 1 });
-  await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (x) => x.abort());
-  await seed(p, DATA, "todo"); await p.waitForTimeout(600);
-  await p.click("#todoSettings"); await p.waitForTimeout(900);
+  const p = await device(b);
+  // 1. the gear
+  await p.click("#todoSettings"); await wait(p, 900);
   let s = await look(p);
-  ok(s.shown && s.head === "いつものセット" && s.rows.includes("レポート提出") && s.rows.includes("旅行の準備") && s.add, "1a. いつものセット: its rows and セットを追加 still there", { head: s.head, rows: s.rows, add: s.add });
-  ok(GONE.every((w) => !s.text.includes(w)), "1b. no 「「旅行の持ち物」のような決まった何件かを、…期限の日から逆算して置きます。」", GONE.filter((w) => s.text.includes(w)));
-  ok(s.next === "H3:ページに出すもの" && s.ref.at === "H3:ラベル" && s.gap === s.ref.gap, "1c. ページに出すもの right under the sets' card, as far as ラベル under the lists' card", { next: s.next, gap: s.gap, ref: s.ref });
-  ok(["リスト", "ラベル", "いつものセット", "ページに出すもの"].every((h) => s.heads.includes(h)), "1d. リスト, ラベル and ページに出すもの as before", s.heads);
-  await p.locator("#tdSetRows").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
+  ok(s.shown && !s.heads.includes("いつものセット") && !s.rows && !s.add && !s.text.includes("セットを追加"), "1a. no いつものセット: its heading, the sets' rows and セットを追加 gone", { heads: s.heads, rows: s.rows, add: s.add });
+  ok(!s.text.includes("レポート提出") && !s.text.includes("旅行の準備") && !s.text.includes("「旅行の持ち物」のような決まった何件かを、"), "1b. the sets made before nowhere in the gear, nor its words");
+  ok(s.next === "H3:ページに出すもの" && s.ref.at === "H3:ラベル" && s.gap === s.ref.gap, "1c. ページに出すもの right under the labels' card, as far as ラベル under the lists' card", { next: s.next, gap: s.gap, ref: s.ref });
+  ok(["リスト", "ラベル", "ページに出すもの"].every((h) => s.heads.includes(h)) && !s.wide, "1d. リスト, ラベル and ページに出すもの as before; no sideways scroll", s.heads);
+  await p.locator("#todoLabelList").scrollIntoViewIfNeeded(); await wait(p, 300);
   await p.screenshot({ path: out + "/todosetnote.png" });
-  // 2. a set's lines with their days before, as before
-  await p.locator("#tdSetRows button", { hasText: "レポート提出" }).first().click(); await p.waitForTimeout(400);
-  const ta = await p.inputValue("#tdSetRows textarea").catch(() => null);
-  s = await look(p);
-  ok(ta === "資料を集める（7日前）\n見直す（前日）\n提出する" && GONE.every((w) => !s.text.includes(w)), "2. a set's lines with （7日前）（前日） as before; still no words", ta);
+  // 2. a switch of the gear changed (ページに出すもの): the sets kept as they were
+  const sw = p.locator("#td9ShowList input[type=checkbox]").first();
+  const was = await sw.isChecked();
+  await sw.click(); await wait(p, 500);
+  const mid = (await ls(p, "settings")).find((x) => x.id === "todoSets");
+  await sw.click(); await wait(p, 500);
+  ok((await sw.isChecked()) === was && JSON.stringify(mid) === JSON.stringify(SETS), "2. a switch changed and back: the sets kept as they were", mid);
   await closeSheet(p);
-  // 3. a set added at once from the new ToDo's sheet
-  await p.click("#todoAdd"); await p.waitForTimeout(800);
-  const chips = await p.evaluate(() => [...document.querySelectorAll("#todoSetPick .chip-btn")].map((x) => x.textContent));
-  await p.locator("#todoSetPick .chip-btn", { hasText: "旅行の準備" }).click(); await p.waitForTimeout(700);
-  const added = (await ls(p, "todos")).map((t) => t.text);
-  ok(chips.some((c) => c.startsWith("レポート提出")) && chips.some((c) => c.startsWith("旅行の準備")) && ["宿を予約", "荷物をまとめる"].every((w) => added.includes(w)), "3. a set added at once from the new ToDo's sheet", { chips, added });
+  // 3. the new ToDo's sheet: no set's chips, with no 期限 nor with one
+  await p.click("#todoAdd"); await wait(p, 800);
+  await p.fill("#todoDue", ""); await p.dispatchEvent("#todoDue", "change"); await wait(p, 200);
+  let t = await sheetLook(p);
+  ok(!t.pick && !t.sets.length && !t.wide, "3a. no 期限: no set's chips (いつものセット taken out, 2026-12-03)", t);
+  await p.fill("#todoDue", "2026-12-10"); await p.dispatchEvent("#todoDue", "change"); await wait(p, 200);
+  t = await sheetLook(p);
+  ok(!t.pick && !t.sets.length, "3b. with a 期限: no set's chips", t);
   await closeSheet(p);
-  ok(!p.errs.length, "no page errors", p.errs);
+  ok(!(await ls(p, "todos")).some((x) => ["資料を集める", "見直す", "提出する", "宿を予約", "荷物をまとめる"].includes(x.text)), "3c. none of the sets' ToDos added");
+  // 4. after a reload: the sets still kept as they were
+  await p.reload(); await wait(p, 900);
+  ok(JSON.stringify((await ls(p, "settings")).find((x) => x.id === "todoSets")) === JSON.stringify(SETS), "4. reloaded: the sets kept as they were");
+  ok(!p.errs.length && !p.real.length, "no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
+  // 5. at 320 wide: the gear and the new ToDo's sheet without sideways scroll
+  const q = await device(b, 320);
+  await q.click("#todoSettings"); await wait(q, 900);
+  const s5 = await look(q);
+  await closeSheet(q);
+  await q.click("#todoAdd"); await wait(q, 800);
+  const t5 = await sheetLook(q);
+  ok(!s5.wide && !t5.wide && !s5.rows && !t5.pick, "5. at 320 wide: no sideways scroll, no いつものセット", { s5: s5.wide, t5: t5.wide });
+  ok(!q.errs.length && !q.real.length, "5. no page errors there", { errs: q.errs, real: q.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");
   process.exit(fails ? 1 : 0);
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.log("FAIL Error " + e.message); process.exit(1); });
