@@ -63,13 +63,13 @@ let b;
   ok((await txt(p, "#sheetTitle")).includes("11月16日") && (await txt(p, "#calDayList")).includes("合宿"), "③ that day at a press", await txt(p, "#sheetTitle"));
   await closeSheet(p);
 
-  // ⑨⑩ by train, with time to get ready
+  // ⑩ with time to get ready (⑨ by train: 移動手段 taken out at the user's call, 2026-12-03, tools/REMOVED.md; the plan's 電車 kept)
   ok(JSON.stringify(await p.evaluate(() => window.__cal10.free("2026-11-17"))) === "[[540,780],[900,1320]]", "⑩ free: up to the time to get ready", await p.evaluate(() => window.__cal10.free("2026-11-17")));
   await openDayOf(p, "11月17日");
   const row = nos(await txt(p, "#calDayList"));
-  ok(row.includes("電車で移動30分・13:30出発") && row.includes("支度30分・13:00から"), "⑨⑩ in the day's list", row);
+  ok(row.includes("移動30分・13:30出発") && !row.includes("電車") && row.includes("支度30分・13:00から"), "⑩ in the day's list (⑨ 電車で: taken out with 移動手段, 2026-12-03)", row);
   await p.locator("#calDayList .row-btn", { hasText: "面接" }).first().click(); await p.waitForTimeout(700);
-  ok((await p.inputValue("#edBy")) === "電車" && (await p.inputValue("#edPrep")) === "30" && (await txt(p, "#edPrepFoot")).startsWith("13:00 から支度（13:30 に出発）"), "⑨⑩ in the form", await txt(p, "#edPrepFoot"));
+  ok(!(await p.$("#edBy")) && (await p.inputValue("#edPrep")) === "30" && (await txt(p, "#edPrepFoot")).startsWith("13:00 から支度（13:30 に出発）"), "⑩ in the form (⑨ 移動手段: taken out 2026-12-03)", await txt(p, "#edPrepFoot"));
   await closeSheet(p);
   const al = await p.evaluate(() => window.__cal10.alarms(Date.now()));
   const prep = al.find((a) => a.tag === "cal-prep:e6:2026-11-17");

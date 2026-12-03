@@ -70,8 +70,8 @@ const shared = (p) => p.evaluate(() => (window.__shared || []).map((x) => x.text
   await p.click("#calAdd"); await wait(p, 800);
   let f = await form(p, "plan");
   ok(!f.meet, "1. 新しい予定: no 集合の時刻 (no field, no 集合場所, no words of it)", f);
-  ok(JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify(["planPlace", "label:planTravel", "planTravel", "label:planBy"]) && f.rows[1].gap > 0 && f.rows[1].gap === f.rows[3].gap,
-    "2. 新しい予定: 移動時間 right under 場所, as far from it as the rows are from each other", f.rows);
+  ok(JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify(["planPlace", "label:planTravel", "planTravel", "label:planTravelBack"]) && f.rows[1].gap > 0 && f.rows[1].gap === f.rows[3].gap,
+    "2. 新しい予定: 移動時間 right under 場所, as far from it as the rows are from each other (then 帰りの移動時間: 移動手段 taken out, 2026-12-03)", f.rows);
   const room = f.rows[3].gap;
   await p.fill("#planTitle", "買い物"); await setVal(p, "planDate", "2026-12-05"); await setVal(p, "planTime", "15:00"); await wait(p, 200);
   await p.fill("#planPlace", "モール"); await p.selectOption("#planTravel", "30"); await wait(p, 200);
