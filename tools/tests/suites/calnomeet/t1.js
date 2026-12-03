@@ -6,9 +6,9 @@
 // one, its 出発 from its start. A plan with a time to meet from before (飲み会, 19:00, 移動 30 分, 支度 15 分, 集合 18:30):
 // nothing of it shown and all from its start — its row (18:30 出発, 支度 from 18:15, in time after カラオケ till 18:30), the
 // form (18:30 に出発, 18:15 から支度), 文字で送る, そろそろ支度 (18:15: 「18:30 に出発・19:00から」), 週's way there (18:30 to
-// 19:00), つみあげる's きょうの準備 (18:30 に出発) — and no 待ち合わせの連絡 for it (no one with it); a change saved from the
-// form keeping its meet and meetPlace (the data as they were); 複製 making a new plan without them. 待ち合わせの連絡 kept for
-// the plan with people with it (カラオケ): from its start, at its place. カレンダーでできること: 「移動時間と帰りの移動時間、
+// 19:00), つみあげる's きょうの準備 (18:30 に出発) — and 待ち合わせの連絡 from its start (for a plan at a place, since
+// いっしょの人 was taken out too, 2026-12-03); a change saved from the form keeping its meet and meetPlace (the data as
+// they were); 複製 making a new plan without them. 待ち合わせの連絡 for カラオケ too: from its start, at its place. カレンダーでできること: 「移動時間と帰りの移動時間、
 // 支度の時間。」, nothing found by 「集合」. The other plan as it was; 320 wide, no sideways scroll; no errors; the real
 // notification server never asked
 const { chromium } = require("playwright");
@@ -88,16 +88,16 @@ const shared = (p) => p.evaluate(() => (window.__shared || []).map((x) => x.text
   await openDay(p, "12月3日");
   const list = nos(await txt(p, "#calDayList"));
   ok(!GONE.test(list), "4. the day's list: no 集合 under 飲み会 nor カラオケ (their times and places to meet)", list);
-  ok(list.includes("移動30分・18:30出発") && list.includes("支度15分・18:15から") && !list.includes("移動が間に合いません") && list.includes("いっしょ：佐藤さん"),
+  ok(list.includes("移動30分・18:30出発") && list.includes("支度15分・18:15から") && !list.includes("移動が間に合いません") && !list.includes("いっしょ"), // (「いっしょ：佐藤さん」: taken out with いっしょの人, 2026-12-03)
     "5. 飲み会 from its start: 18:30 出発, 支度 from 18:15, in time after カラオケ (till 18:30)", list);
 
-  // 6–8. 飲み会 opened: no 集合 in its form, 出発 and 支度 from its start; no 待ち合わせの連絡 (no one with it); 文字で送る
+  // 6–8. 飲み会 opened: no 集合 in its form, 出発 and 支度 from its start; 待ち合わせの連絡 from its start (at 居酒屋); 文字で送る
   await p.locator("#calDayList .row-btn", { hasText: "飲み会" }).first().click(); await wait(p, 800);
   f = await form(p, "ed");
-  const ed = { travel: await txt(p, "#edTravelFoot"), prep: await txt(p, "#edPrepFoot"), card: await p.evaluate(() => !!document.querySelector(".cal12-meet")), sheet: await txt(p, "#daySheet") };
+  const ed = { travel: await txt(p, "#edTravelFoot"), prep: await txt(p, "#edPrepFoot"), card: await txt(p, ".cal12-meet .cal12-head"), sheet: await txt(p, "#daySheet") };
   ok(!f.meet && JSON.stringify(f.rows.slice(0, 3).map((r) => r.what)) === JSON.stringify(["edPlace", "label:edTravel", "edTravel"]) && f.rows[1].gap === room && !GONE.test(ed.sheet),
     "6. 飲み会 opened: no 集合 (no field, no 集合場所, none of its words); 移動時間 right under 場所, as far as the rows are", { f, room, sheet: ed.sheet.match(GONE)?.[0] });
-  ok(ed.travel === "18:30 に出発" && ed.prep === "18:15 から支度（18:30 に出発）" && !ed.card, "7. its 出発 and 支度 from its start (18:30, 18:15); no 待ち合わせの連絡 for it", ed);
+  ok(ed.travel === "18:30 に出発" && ed.prep === "18:15 から支度（18:30 に出発）" && ed.card === "待ち合わせの連絡（19:00から）", "7. its 出発 and 支度 from its start (18:30, 18:15); 待ち合わせの連絡 from its start too (19:00, not 集合's 18:30)", ed);
   await catchShare(p);
   await p.click("#edShare"); await wait(p, 300);
   const said = (await shared(p))[0] || "";
@@ -109,10 +109,10 @@ const shared = (p) => p.evaluate(() => (window.__shared || []).map((x) => x.text
   ok(e1 && e1.place === "居酒屋 2階" && e1.meet === "18:30" && e1.meetPlace === "ハチ公前" && e1.travel === 30 && e1.prep === 15 && e1.time === "19:00", "9. saved from the form: its meet and meetPlace kept as they were", e1);
   await closeSheet(p);
 
-  // 10–11. カラオケ (佐藤さん with it): 待ち合わせの連絡 from its start, at its place
+  // 10–11. カラオケ (at 駅前店): 待ち合わせの連絡 from its start, at its place
   await openPlan(p, "12月3日", "カラオケ");
   const head = await txt(p, ".cal12-meet .cal12-head");
-  ok(head === "待ち合わせの連絡（17:30から）", "10. カラオケ: 待ち合わせの連絡 kept for the one with it, from its start (17:30)", await txt(p, ".cal12-meet"));
+  ok(head === "待ち合わせの連絡（17:30から）", "10. カラオケ: 待ち合わせの連絡 kept (for a plan at a place), from its start (17:30)", await txt(p, ".cal12-meet"));
   await catchShare(p);
   for (const w of ["いまから向かいます", "10分おくれます", "着きました"]) { await p.click(`.cal12-meet [data-msg="${w}"]`); await wait(p, 200); }
   const words = await shared(p);

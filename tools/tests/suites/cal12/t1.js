@@ -58,7 +58,7 @@ let b;
   ok((await p.inputValue("#edHome")) === "23:30" && (await txt(p, "#edHomeFoot")) === "23:30 に出る（00:00 ごろ着く）" && await p.isHidden("#edTravelBackFoot"), "③ in the form", await txt(p, "#edHomeFoot"));
   // ⑩ words to send to the one met
   await catchShare(p);
-  ok((await txt(p, ".cal12-meet .cal12-head")) === "待ち合わせの連絡（19:00から）", "⑩ offered for the one with it (3 hours before its start; its 集合: taken out, 2026-12-03)", await txt(p, ".cal12-meet"));
+  ok((await txt(p, ".cal12-meet .cal12-head")) === "待ち合わせの連絡（19:00から）", "⑩ offered for the one at a place (3 hours before its start; its 集合 and いっしょの人: taken out, 2026-12-03)", await txt(p, ".cal12-meet"));
   await p.click('.cal12-meet [data-msg="いまから向かいます"]'); await p.waitForTimeout(200);
   await p.click('.cal12-meet [data-msg="10分おくれます"]'); await p.waitForTimeout(200);
   await p.click('.cal12-meet [data-msg="着きました"]'); await p.waitForTimeout(200);

@@ -1,0 +1,190 @@
+// カレンダー (the user's call, 2026-12-03, asked twice): いっしょの人 taken out, the whole of it — in 新しい予定 and the
+// plan opened, its field under 支度 and the people put in before offered; 「いっしょ：…」 under a plan in a day's list and
+// in 予定を探す; a plan found by it there, in 見つかった予定をまとめて and in 記録's search; ToDo's 次に会う日 by it; the 人
+// of カレンダーでできること's 探す (tools/REMOVED.md). None of it in the forms: 費用 right under 支度, as far from it as the
+// rows are from each other there; a new plan saved without one. A plan with people with it from before (飲み会 with
+// 田中さん): their names nowhere, not found by them, a change saved from the form keeping them (the data as it was), 複製
+// making a new plan without them; ToDo's 次に会う日 by a plan's name alone (鈴木さんと昼ごはん: あしたに会う; 田中さん's
+// ToDo, met only in 飲み会's いっしょの人: none). 待ち合わせの連絡 kept, for today's plan at a place (飲み会, at 居酒屋),
+// none for one with no place (電話で相談, 佐藤さん with it). The places put in before offered as before; the other plans
+// as they were; 320 wide, no sideways scroll; no errors; the real notification server never asked
+const { chromium } = require("playwright");
+const { P, at, phone, seed, T0 } = require("./lib");
+const out = process.argv[2] || __dirname + "/shots";
+let fails = 0;
+const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
+const today = "2026-12-03";
+const EVENTS = [
+  { id: "e1", title: "飲み会", date: today, time: "19:00", endTime: "21:00", place: "居酒屋", travel: 30, with: "田中さん", createdAt: 1 },
+  { id: "e2", title: "電話で相談", date: today, time: "18:00", endTime: "18:30", with: "佐藤さん", createdAt: 2 },
+  { id: "e3", title: "ゼミ", date: "2026-12-04", time: "10:00", endTime: "11:30", place: "研究棟", with: "山田先生", createdAt: 3 },
+  { id: "e4", title: "鈴木さんと昼ごはん", date: "2026-12-04", time: "12:00", endTime: "13:00", createdAt: 4 },
+];
+const TODOS = [
+  { id: "t1", text: "本を返す", due: today, with: "田中さん", createdAt: T0 },
+  { id: "t2", text: "資料を渡す", due: today, with: "鈴木さん", createdAt: T0 + 1 },
+];
+const GONE = /いっしょの人|いっしょ：|田中さん|佐藤さん|山田先生/;
+const FIND = ["予定（虫めがね）", "探す", "名前・メモ・場所・ラベルで探す。日付や日数でも。見つかった予定をまとめて変えられます。"];
+const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
+const wait = (p, ms) => p.waitForTimeout(ms);
+const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
+const nos = (s) => String(s || "").replace(/\s+/g, "");
+const setVal = (p, id, v) => p.evaluate(({ id, v }) => { const t = document.getElementById(id); t.value = v; t.dispatchEvent(new Event("input", { bubbles: true })); t.dispatchEvent(new Event("change", { bubbles: true })); }, { id, v });
+const closeSheet = async (p) => {
+  for (let i = 0; i < 4 && (await p.evaluate(() => document.getElementById("daySheet").open)); i++) {
+    await p.keyboard.press("Escape"); await wait(p, 700);
+    if (await p.evaluate(() => document.getElementById("discardAsk")?.open)) { await p.click("#discardYes"); await wait(p, 600); }
+  }
+};
+// a form (plan / ed): the rows shown from 支度 down and the room above each; anything of いっしょの人 in it (its field, its
+// list of people, a label or a placeholder naming it, its words)
+const form = (p, f) => p.evaluate((f) => {
+  const place = document.getElementById(f + "Place")?.closest(".cal3-place"), box = place?.parentElement, sheet = document.getElementById("daySheet");
+  const shown = (x) => x.getClientRects().length > 0, kids = box ? [...box.children].filter(shown) : [];
+  const what = (x) => (x.matches("label") ? "label:" + x.getAttribute("for") : x.id || [...x.querySelectorAll("input, select")].map((y) => y.id).join(","));
+  const i = kids.findIndex((x) => what(x) === "label:" + f + "Prep");
+  const gapOf = (a, c) => Math.round(c.getBoundingClientRect().top - a.getBoundingClientRect().bottom);
+  const fields = box ? [...box.querySelectorAll("input, select, textarea")] : [];
+  return { rows: i < 0 ? [] : kids.slice(i, i + 4).map((x, k, a) => ({ what: what(x), gap: k ? gapOf(a[k - 1], x) : null })),
+    with: !!document.getElementById(f + "With") || !!document.getElementById("cal4WithList") || fields.some((x) => /いっしょ/.test((x.placeholder || "") + (x.getAttribute("aria-label") || "")))
+      || (box ? /いっしょ/.test(box.innerText) : false),
+    wide: document.documentElement.scrollWidth > innerWidth || sheet.scrollWidth > sheet.clientWidth };
+}, f);
+const help = (p) => p.evaluate(() => [...document.querySelectorAll("#cal18HelpList section")].filter((s) => s.getClientRects().length).flatMap((s) =>
+  [...s.querySelectorAll("dt")].filter((dt) => dt.getClientRects().length).map((dt) => [s.querySelector("h4")?.textContent, dt.textContent, dt.nextElementSibling?.matches("dd") ? dt.nextElementSibling.textContent : null])));
+async function device(b, o = {}) {
+  const p = await phone(b, at("16:30", today), { deviceScaleFactor: 1, ...o });
+  p.real = [];
+  await p.context().addInitScript(() => { window.__pushServer = "https://push.example.test"; });
+  await p.context().route("https://push.example.test/**", (r) => r.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
+  await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
+  await seed(p, { events: EVENTS, todos: TODOS }, "calendar"); await wait(p, 900);
+  return p;
+}
+const openDay = async (p, md) => { await p.click(`#calGrid .cal-day[aria-label^="${md}"]`); await wait(p, 800); };
+const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator("#calDayList .row-btn", { hasText: title }).first().click(); await wait(p, 800); };
+const catchShare = (p) => p.evaluate(() => { window.__shared = []; navigator.share = (d) => { window.__shared.push(d); return Promise.resolve(); }; });
+const shared = (p) => p.evaluate(() => (window.__shared || []).map((x) => x.text || ""));
+const { URL0 } = require("./lib");
+const go = async (p, hash) => { await p.goto(URL0 + "#" + hash); await p.reload(); await wait(p, 1200); }; // (a page opened afresh, the data kept)
+const find = async (p, q) => { await p.fill("#findText", q); await wait(p, 500); return txt(p, "#findList"); };
+(async () => {
+  const b = await chromium.launch();
+  const p = await device(b);
+
+  // 1–3. 新しい予定: no いっしょの人 (nor the people put in before); 費用 right under 支度; saved without one
+  await p.click("#calAdd"); await wait(p, 800);
+  let f = await form(p, "plan");
+  ok(!f.with, "1. 新しい予定: no いっしょの人 (no field, no list of the people put in before, no words of it)", f);
+  ok(JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify(["label:planPrep", "planPrep", "label:planCost", "planCost"]) && f.rows[2].gap > 0,
+    "2. 新しい予定: 費用 right under 支度", f.rows);
+  const room = await p.evaluate(() => { // the room above 支度's label: as between the rows there
+    const l = document.querySelector('label[for="planPrep"]'); let prev = l.previousElementSibling;
+    while (prev && !prev.getClientRects().length) prev = prev.previousElementSibling;
+    return Math.round(l.getBoundingClientRect().top - prev.getBoundingClientRect().bottom); });
+  ok(f.rows[2].gap === room, "2a. as far from 支度 as the rows are from each other there", { gap: f.rows[2].gap, room });
+  await p.fill("#planTitle", "打ち上げ"); await setVal(p, "planDate", "2026-12-05"); await setVal(p, "planTime", "18:00"); await wait(p, 200);
+  await p.focus("#planPlace"); await wait(p, 200);
+  const places = await p.evaluate(() => [...document.querySelectorAll("#cal4PlaceList option")].map((o) => o.value));
+  ok(places.includes("居酒屋") && places.includes("研究棟") && (await p.getAttribute("#planPlace", "list")) === "cal4PlaceList", "2b. the places put in before still offered", places);
+  await p.fill("#planPlace", "カラオケ店"); await p.fill("#planCost", "3000"); await wait(p, 200);
+  await p.evaluate(() => document.getElementById("planCost").scrollIntoView({ block: "center" })); await wait(p, 300);
+  await p.screenshot({ path: out + "/calnowith.png" });
+  await p.click("#planSave"); await wait(p, 900);
+  const made = (await ls(p, "events")).find((e) => e.title === "打ち上げ");
+  ok(made && made.date === "2026-12-05" && made.time === "18:00" && made.place === "カラオケ店" && made.cost === 3000 && !("with" in made), "3. saved: its place and 費用, no いっしょの人", made);
+  await closeSheet(p);
+
+  // 4. the day's list: no 「いっしょ：…」 under 飲み会 nor 電話で相談
+  await openDay(p, "12月3日");
+  const list = await txt(p, "#calDayList");
+  ok(list.includes("飲み会") && list.includes("電話で相談") && !GONE.test(list), "4. the day's list: no 「いっしょ：…」 (their people) under 飲み会 nor 電話で相談", list);
+
+  // 5–7. 飲み会 opened: no いっしょの人, 費用 right under 支度; 待ち合わせの連絡 for it (at 居酒屋); saved, its people kept
+  await p.locator("#calDayList .row-btn", { hasText: "飲み会" }).first().click(); await wait(p, 800);
+  f = await form(p, "ed");
+  const sheet = await txt(p, "#daySheet");
+  ok(!f.with && JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify(["label:edPrep", "edPrep", "label:edCost", "edCost"]) && f.rows[2].gap === room && !GONE.test(sheet),
+    "5. 飲み会 opened: no いっしょの人 (no field, no 田中さん); 費用 right under 支度, as far as the rows are", { f, room, sheet: sheet.match(GONE)?.[0] });
+  ok((await txt(p, ".cal12-meet .cal12-head")) === "待ち合わせの連絡（19:00から）", "6. 待ち合わせの連絡 kept: for 飲み会, at a place (from 3 hours before its start)", await txt(p, ".cal12-meet"));
+  await catchShare(p);
+  for (const w of ["いまから向かいます", "10分おくれます", "着きました"]) { await p.click(`.cal12-meet [data-msg="${w}"]`); await wait(p, 200); }
+  const words = await shared(p);
+  ok(JSON.stringify(words) === JSON.stringify(["いまから向かいます。17:00ごろ着きます。", "すみません、10分ほどおくれます（19:10ごろ着きます）。", "着きました（居酒屋）。"]), "6a. its words: 30 分 on the way, from 19:00, at 居酒屋", words);
+  await p.fill("#edPlace", "居酒屋 2階"); await p.click("#sheetSave"); await wait(p, 900);
+  const e1 = (await ls(p, "events")).find((e) => e.id === "e1");
+  ok(e1 && e1.place === "居酒屋 2階" && e1.with === "田中さん" && e1.travel === 30 && e1.time === "19:00", "7. saved from the form: its いっしょの人 kept as it was", e1);
+  await closeSheet(p);
+
+  // 8. 電話で相談 (佐藤さん with it, no place): no 待ち合わせの連絡, no 佐藤さん
+  await openPlan(p, "12月3日", "電話で相談");
+  ok(!(await p.$(".cal12-meet")) && !GONE.test(await txt(p, "#daySheet")), "8. 電話で相談 (no place): no 待ち合わせの連絡, no 佐藤さん", await txt(p, ".cal12-meet"));
+  await closeSheet(p);
+
+  // 9. 複製: 新しい予定 without いっしょの人, saved without it
+  await openPlan(p, "12月3日", "飲み会");
+  await p.click("#edCopy"); await wait(p, 800);
+  f = await form(p, "plan");
+  ok((await p.inputValue("#planTitle")) === "飲み会" && !f.with, "9. 複製: 新しい予定 with its name, no いっしょの人", f);
+  await p.click("#planSave"); await wait(p, 900);
+  const copy = (await ls(p, "events")).find((e) => e.title === "飲み会" && e.id !== "e1");
+  ok(copy && copy.date === today && copy.place === "居酒屋 2階" && !("with" in copy), "9a. the copy saved: no いっしょの人", copy);
+  await closeSheet(p);
+
+  // 10. 予定を探す: not by the people (田中, 山田先生: nothing, so nothing to change at once); by a place as before
+  await p.click("#calFind"); await wait(p, 600);
+  let found = await find(p, "田中");
+  ok(found === "見つかりませんでした。" && !(await p.$("#findList .cal8-bulk")), "10. 予定を探す 「田中」: nothing (飲み会's いっしょの人 not looked in)", found);
+  found = await find(p, "山田先生");
+  ok(found === "見つかりませんでした。", "10a. 「山田先生」: nothing (ゼミ's いっしょの人 not looked in)", found);
+  found = await find(p, "研究棟");
+  ok(found.includes("ゼミ") && !GONE.test(found), "10b. 「研究棟」: ゼミ found by its place, no 「いっしょ：…」 on its row", found);
+  await closeSheet(p);
+
+  // 11. カレンダーでできること: 探す without 人; nothing found by 「いっしょ」
+  await p.click("#calSettings"); await wait(p, 900);
+  await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
+  await p.click("#cal18HelpOpen"); await wait(p, 400);
+  const rows = await help(p);
+  ok(rows.some((r) => JSON.stringify(r) === JSON.stringify(FIND)), "11. カレンダーでできること: 「名前・メモ・場所・ラベルで探す。…」 (no 人)", rows.filter((r) => r[1] === "探す"));
+  await p.fill("#cal18HelpFind", "いっしょ"); await wait(p, 300);
+  const none = await txt(p, "#cal18HelpList");
+  ok(none.includes("に合うものはありません"), "11a. 「いっしょ」: nothing found", none);
+  await closeSheet(p);
+
+  // 12. 記録's search: not by the people (田中さん), by a place (居酒屋)
+  await go(p, "records");
+  await p.fill("#recAll", "田中さん"); await wait(p, 400);
+  const r1 = await txt(p, "#recFound");
+  await p.fill("#recAll", "居酒屋"); await wait(p, 400);
+  const r2 = await txt(p, "#recFound");
+  ok(!r1.includes("飲み会") && r2.includes("飲み会"), "12. 記録's search: 飲み会 not found by 田中さん, found by 居酒屋", { r1, r2 });
+  await p.click("#recAllClear"); await wait(p, 300);
+
+  // 13. ToDo's 次に会う日: by a plan's name (鈴木さん: あしたに会う), not by いっしょの人 (田中さん: none)
+  await go(p, "todo");
+  const row = (id) => p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`)?.closest("li")?.innerText.replace(/\s+/g, " ") ?? null, id);
+  const t1 = await row("t1"), t2 = await row("t2");
+  ok(t2 && t2.includes("あしたに会う") && t1 && !t1.includes("会う"), "13. ToDo: 次に会う日 by a plan's name (鈴木さん: あしたに会う), none by いっしょの人 (田中さん)", { t1, t2 });
+  await go(p, "calendar");
+
+  // 14. the other plans as they were (their いっしょの人 too)
+  const evs = await ls(p, "events");
+  ok(["e2", "e3", "e4"].every((id, k) => JSON.stringify(evs.find((e) => e.id === id)) === JSON.stringify(EVENTS[k + 1])), "14. 電話で相談, ゼミ and 鈴木さんと昼ごはん as they were (their いっしょの人 too)", evs.filter((e) => ["e2", "e3", "e4"].includes(e.id)));
+  ok(!p.errs.length && !p.real.length, "no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
+
+  // 15. 320 wide: 新しい予定 and the plan opened, no sideways scroll
+  const q = await device(b, { viewport: { width: 320, height: 700 } });
+  await q.click("#calAdd"); await wait(q, 800);
+  await q.evaluate(() => document.getElementById("planCost").scrollIntoView({ block: "center" })); await wait(q, 200);
+  const nf = await form(q, "plan");
+  await closeSheet(q);
+  await openPlan(q, "12月3日", "飲み会");
+  const ef = await form(q, "ed");
+  ok(!nf.wide && !ef.wide && !nf.with && !ef.with, "15. 320 wide: no sideways scroll, no いっしょの人", { nf, ef });
+  ok(!q.errs.length && !q.real.length, "320 wide: no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
+  await b.close();
+  console.log(fails ? `FAIL ${fails}` : "ALL OK");
+  process.exit(fails ? 1 : 0);
+})().catch((e) => { console.log("FAIL Error " + e.message); process.exit(1); });

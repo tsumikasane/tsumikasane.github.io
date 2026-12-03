@@ -66,12 +66,16 @@ let b;
   p = await open();
 
   // ③④ people and places in 予定: their card 人と場所 (田中さん 2回・11/10, 3号館 2回・11/12, … each pressed looked for) taken
-  // out at the user's call (2026-11-30, tools/REMOVED.md); a person's plans found by the name typed
+  // out at the user's call (2026-11-30, tools/REMOVED.md); a place's plans found by the name typed (a person's, by their
+  // いっしょの人: not since it was taken out at the user's call, 2026-12-03, tools/REMOVED.md)
   await p.click("#calFind"); await p.waitForTimeout(700);
   ok(!(await p.$(".cal9-people, .cal9-who")) && !(await txt(p, "#findView")).includes("人と場所"), "③④ (taken out) 人と場所: gone");
   await p.fill("#findText", "田中さん"); await p.waitForTimeout(500);
-  const found = await txt(p, "#findList");
-  ok((await p.inputValue("#findText")) === "田中さん" && found.includes("ゼミ") && found.includes("飲み会") && !found.includes("勉強会"), "③ 田中さん's plans", found.slice(0, 200));
+  let found = await txt(p, "#findList");
+  ok((await p.inputValue("#findText")) === "田中さん" && !found.includes("ゼミ") && !found.includes("飲み会") && !found.includes("勉強会"), "③ 田中さん: not found by いっしょの人 (taken out 2026-12-03)", found.slice(0, 200));
+  await p.fill("#findText", "3号館"); await p.waitForTimeout(500);
+  found = await txt(p, "#findList");
+  ok(found.includes("ゼミ") && found.includes("勉強会") && !found.includes("飲み会"), "④ 3号館's plans", found.slice(0, 200));
   await closeSheet(p);
 
   // ⑤ a while without 予定's notifications and ⑥ a day's limit taken out (the user's call, 2026-11-22): not in the gear;

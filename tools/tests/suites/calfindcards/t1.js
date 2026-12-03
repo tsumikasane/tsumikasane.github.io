@@ -30,13 +30,14 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   // tools/REMOVED.md): not there
   ok(!v.heads.includes("予定の時間") && !(await p.$("#findView .cal-sum")), "2. 予定の時間: taken out too", v.heads);
   await p.locator("#findView").screenshot({ path: out + "/calfindcards-find.png" }).catch(() => {});
-  // 3. a place's and a person's plans found by the name typed
+  // 3. a place's plans found by the name typed (a person's, by いっしょの人: not since it was taken out at the user's call,
+  // 2026-12-03, tools/REMOVED.md)
   await p.fill("#findText", "有楽町駅"); await p.waitForTimeout(500);
   let found = await p.evaluate(() => document.getElementById("findList").innerText.replace(/\s+/g, " "));
   ok(found.includes("映画") && !found.includes("ゼミ"), "3. 有楽町駅: 映画", found.slice(0, 100));
   await p.fill("#findText", "田中さん"); await p.waitForTimeout(500);
   found = await p.evaluate(() => document.getElementById("findList").innerText.replace(/\s+/g, " "));
-  ok(found.includes("ゼミ") && !found.includes("映画"), "3. 田中さん: ゼミ", found.slice(0, 100));
+  ok(!found.includes("ゼミ") && !found.includes("映画"), "3. 田中さん: not found by いっしょの人 (taken out 2026-12-03)", found.slice(0, 100));
   // 4. the plans as they were
   ok(JSON.stringify(await ls(p, "events")) === JSON.stringify(EVENTS), "4. the plans (with their people and places) as they were");
   // 5. カレンダーでできること: without them

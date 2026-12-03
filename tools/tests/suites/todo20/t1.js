@@ -24,8 +24,10 @@ async function open(b, when, o = {}) {
   const p = await phone(b, new Date(when), { deviceScaleFactor: 1, ...o });
   p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) p.errs.push("console: " + m.text().slice(0, 200)); });
   const data = D.all();
-  // ① a lunch tomorrow with 山田さん and 佐藤さん, a shift with 田中 on Friday; ⑩ a ToDo for 英語 (Thursdays)
-  data.events = [...data.events, { id: "ev-lu", title: "ランチ", date: "2026-11-12", time: "12:00", endTime: "13:00", with: "山田さん、佐藤さん", createdAt: T("2026-11-01") }];
+  // ① a lunch tomorrow with 山田さん and 佐藤さん (in its name) and 鈴木さん (in its いっしょの人 alone, from before: not
+  // looked in since いっしょの人 was taken out at the user's call, 2026-12-03, tools/REMOVED.md), a shift with 田中 on
+  // Friday; ⑩ a ToDo for 英語 (Thursdays)
+  data.events = [...data.events, { id: "ev-lu", title: "山田さん・佐藤さんと昼食", date: "2026-11-12", time: "12:00", endTime: "13:00", with: "鈴木さん", createdAt: T("2026-11-01") }];
   data.shifts = [{ id: "sh2", date: "2026-11-13", start: "17:00", end: "22:00", with: ["田中"], createdAt: T("2026-11-01") }];
   data.todos = [...data.todos, { id: "en1", text: "英語の単語テストの勉強", due: "2026-11-12", createdAt: T("2026-11-05") }];
   await seed(p, data, "todo"); await p.waitForTimeout(1200);
@@ -47,9 +49,12 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok((await rowSub(p, "g")).includes("あしたに会う"), "① the day one meets them next, on its row", await rowSub(p, "g"));
   ok((await rowSub(p, "a")).includes("11/13（金）に会う"), "① a shift with them too (田中先生 as 田中)", await rowSub(p, "a"));
   ok(!(await rowSub(p, "c")).includes("会う"), "① none with no one");
+  await W(p, "update", "c", { with: "鈴木さん" }); await p.waitForTimeout(400);
+  ok(!(await rowSub(p, "c")).includes("会う"), "① none by a plan's いっしょの人 (鈴木さん, at the lunch: taken out 2026-12-03)", await rowSub(p, "c"));
+  await W(p, "update", "c", { with: undefined }); await p.waitForTimeout(400);
   await menu(p, "人ごとのToDo");
   let body = await txt(p, "#tdPanelBody");
-  ok(body.includes("山田さん（1件）次に会うあした・ランチ12:00"), "① by each name in 人ごとのToDo", body);
+  ok(body.includes("山田さん（1件）次に会うあした・山田さん・佐藤さんと昼食12:00"), "① by each name in 人ごとのToDo", body);
   await closeSheet(p);
 
   // ---- ② 保存した探し方

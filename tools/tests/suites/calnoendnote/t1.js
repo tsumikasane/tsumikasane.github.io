@@ -23,7 +23,7 @@ const setVal = (p, id, v) => p.evaluate(({ id, v }) => { const x = document.getE
   await p.fill("#planTitle", "打ち合わせ"); await setVal(p, "planTime", "13:00"); await p.waitForTimeout(300);
   let f = await p.evaluate(() => ({ text: document.getElementById("daySheet").innerText, sw: !!document.getElementById("planEndNote"), row: !!document.getElementById("planEndNoteRow"), with: !!document.getElementById("planWith"), count: !!document.getElementById("planCount") }));
   ok(!f.sw && !f.row && !/終わったらお知らせ|おつかれさま/.test(f.text), "1. the new plan's form: no 「終わったらお知らせ」 (a time put in)", { sw: f.sw, row: f.row });
-  ok(f.with && f.count, "1. its other rows (いっしょの人, カウントダウン) there", f);
+  ok(f.count, "1. its other rows (カウントダウン) there (いっしょの人: taken out at the user's call, 2026-12-03)", f);
   await p.screenshot({ path: out + "/calnoendnote.png" });
   await closeSheet(p);
   // 2. the plan it was on for: its edit form without it; saved, endNote kept

@@ -68,17 +68,18 @@ let b;
   // ② 中止 and ⑨ ずらす at the plan opened (この予定を中止にする, 1時間後・次の日・1週間後・次の空き時間): taken out at the user's
   // call (2026-11-30, tools/REMOVED.md); the day's list keeps them in the menu a plan held down opens (cal16)
   await openPlan(p, "11月16日", "ゼミ");
-  ok(!(await p.$("#edStar")) && !(await txt(p, "#evEdit")).includes("大事な予定") && (await p.inputValue("#edWith")) === "田中さん", "① no 大事な予定 in the form (taken out), ⑥ いっしょの人 there");
+  ok(!(await p.$("#edStar")) && !(await txt(p, "#evEdit")).includes("大事な予定") && !(await p.$("#edWith")) && !(await txt(p, "#evEdit")).includes("田中さん"), "① no 大事な予定 in the form (taken out), ⑥ no いっしょの人 (taken out 2026-12-03)");
   const opened = await txt(p, "#evEdit");
   ok(!(await p.$('[data-k="cx"], [data-k^="mv-"], .cal4-move, .cal4-cx-btn')) && !/ずらす|中止にする|中止をやめる|1週間後|次の空き時間/.test(opened), "② 中止 and ⑨ ずらす: gone from the plan opened", opened.match(/ずらす|中止にする|中止をやめる|1週間後|次の空き時間/)?.[0]);
   await closeSheet(p);
   let e1;
-  // saved again: the ★ kept from before stays (the data is not taken off with 大事な予定)
+  // saved again: the ★ kept from before stays (the data is not taken off with 大事な予定), and so does its いっしょの人
+  // (taken out at the user's call, 2026-12-03, tools/REMOVED.md)
   await openPlan(p, "11月16日", "ゼミ");
-  await p.fill("#edWith", "田中さん・山田さん");
+  await setVal(p, "edMemo", "資料を持っていく");
   await p.click("#sheetSave"); await p.waitForTimeout(700);
   e1 = await ev(p, "e1");
-  ok(e1.star === true && e1.with === "田中さん・山田さん", "① its star kept as it was, ⑥ the change saved", e1);
+  ok(e1.star === true && e1.with === "田中さん" && e1.memo === "資料を持っていく", "① its star kept as it was, ⑥ its いっしょの人 too (the change saved)", e1);
   await closeSheet(p);
 
   // a new plan: ①⑤⑥⑦ and ③
@@ -90,14 +91,17 @@ let b;
   await setVal(p, "planTime", "13:00"); await p.waitForTimeout(200);
   ok(!(await p.$("#planEndNote")) && !(await p.$("#planEndNoteRow")) && !(await txt(p, "#planForm")).includes("終わったらお知らせ"), "⑤ 終わったらお知らせ taken out: not in the new plan's form (with a time)");
   ok(!(await p.$("#planStar")), "① no 大事な予定 in the new plan's form");
-  await p.fill("#planWith", "佐藤さん");
+  ok(!(await p.$("#planWith")) && !(await p.$("#cal4WithList")), "⑥ no いっしょの人 in the new plan's form, nor the people put in before (taken out 2026-12-03)");
   await p.click("#planSave"); await p.waitForTimeout(700);
   const made = (await ls(p, "events")).find((e) => e.title === "打ち合わせ");
-  ok(made && !("star" in made) && !("endNote" in made) && made.with === "佐藤さん", "⑥ saved with who it is with (no star, no endNote)", made);
-  // 予定を探す: by who it is with (★ no longer: 大事な予定 taken out)
+  ok(made && !("star" in made) && !("endNote" in made) && !("with" in made), "⑥ saved without who it is with (no star, no endNote)", made);
+  // 予定を探す: by its name (★ no longer: 大事な予定 taken out; by who it is with and its 「いっしょ：…」: taken out with
+  // いっしょの人, 2026-12-03)
   await p.click("#calFind"); await p.waitForTimeout(600);
-  await p.fill("#findText", "佐藤"); await p.waitForTimeout(400);
-  ok((await txt(p, "#findList")).includes("打ち合わせ") && !(await txt(p, "#findList")).includes("★") && (await txt(p, "#findList")).includes("いっしょ：佐藤さん"), "⑥ found by who it is with", await txt(p, "#findList"));
+  await p.fill("#findText", "打ち合わせ"); await p.waitForTimeout(400);
+  ok((await txt(p, "#findList")).includes("打ち合わせ") && !(await txt(p, "#findList")).includes("★") && !(await txt(p, "#findList")).includes("いっしょ"), "⑥ found by its name, no 「いっしょ：…」", await txt(p, "#findList"));
+  await p.fill("#findText", "田中さん"); await p.waitForTimeout(400);
+  ok((await txt(p, "#findList")) === "見つかりませんでした。", "⑥ not by who it is with (ゼミ's 田中さん kept, not looked in)", await txt(p, "#findList"));
   await closeSheet(p);
   // ③ はじまりの年 while it is 毎年
   await p.click("#calAdd"); await p.waitForTimeout(700);
