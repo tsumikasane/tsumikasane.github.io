@@ -4382,7 +4382,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 /* ⑦ スタンプを選ぶ */
 .cal10-stamps { display: grid; gap: 8px; }
 .cal10-palette { display: flex; flex-wrap: wrap; gap: 4px; }
-/* カレンダー その11: ① 1週間のひな形 (under the day's), ③ 勉強の記録に, ⑦⑧ 参加する・電話をかける, ⑨ 日付で探す, ⑩ 集合 */
+/* カレンダー その11: ① 1週間のひな形 (under the day's), ③ 勉強の記録に, ⑦⑧ 参加する・電話をかける, ⑨ 日付で探す (⑩ 集合: taken out at the user's call, 2026-12-03, tools/REMOVED.md) */
 .cal11-week-head { margin: 6px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-weight: 600; }
 .cal11-study { display: grid; gap: 8px; margin-bottom: 12px; }
 .cal11-study p { margin: 0; }
@@ -17818,7 +17818,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     let when = name(start) + (e.time ? " " + e.time : extra ? "" : " 終日");
     if (extra) when += `から ${name(addDays(start, extra))}${e.time && e.endTime ? " " + e.endTime : ""}まで`;
     else if (e.time && e.endTime && e.endTime !== e.time) when += "〜" + e.endTime;
-    return [when, cal11MeetLine(e), e.place, cal11Say(e), cal16Left(e, start)].filter(Boolean).join("\n").slice(0, 300); // (カレンダー その11 ⑩ 集合, ② ひとこと)
+    return [when, e.place, cal11Say(e), cal16Left(e, start)].filter(Boolean).join("\n").slice(0, 300); // (カレンダー その11 ② ひとこと; ⑩ 集合: taken out at the user's call, 2026-12-03, tools/REMOVED.md)
   }
   // what the alarms are made from, short: when it changes (or the day turns, or half a day has gone by) they go again
   function pushSig() {
@@ -17834,7 +17834,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     parts.push(...cal5Push()); // (カレンダー その5 ⑥ 来週の予定, ④ お休み)
     // (カレンダー その7 ① 自分の休みの日's: taken out at the user's call, 2026-11-30, tools/REMOVED.md)
     parts.push(...cal10Push()); // (カレンダー その10 ⑩ 支度)
-    parts.push(...cal11Push()); // (カレンダー その11 ② ひとこと, ⑩ 集合)
+    parts.push(...cal11Push()); // (カレンダー その11 ② ひとこと; ⑩ 集合: taken out, 2026-12-03)
     parts.push(...cal12Push()); // (カレンダー その12 ② 雨, ③ 帰る時刻, ⑥ お知らせしない, ⑨ カウントダウン)
     parts.push(...cal13Push()); // (カレンダー その13 ② ゴミの日, ④ 平日に, ⑨ 終日の時刻)
     // (カレンダー その14 ⑦ ふりかえり: taken out, 2026-12-03; ② まもなく出発, 2026-11-30)
@@ -20992,7 +20992,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("span", { class: "body" }, el("span", { class: "text" }, cal4NameEl(t)), sub ? el("span", { class: "sub" + (l ? " ev-label" : "") }, sub) : null,
           // its place on a line of its own with a pin (the user's call: a plan's 場所 as the iPhone's カレンダー has it)
           e.place ? el("span", { class: "sub ev-place" }, icon("place", 14), el("span", {}, e.place)) : null,
-          e.memo ? el("span", { class: "sub ev-memo clamp" }, e.memo) : null, calRowMore(t), calThree ? cal3RowMore(t) : null, cal4RowMore(t), cal5RowMore(t), cal6RowMore(t), cal8RowMore(t), cal10RowMore(t), cal11RowMore(t), cal12RowMore(t), cal13RowMore(t), cal14RowMore(t)), // (その14 ③④, その13 ④⑧, その12 ③⑥⑦, その11 ⑦⑩, その10 ②⑩, カレンダー その3 ⑧, その4 ②⑥, その5 ②, その6 ⑨⑩, その8 ③)
+          e.memo ? el("span", { class: "sub ev-memo clamp" }, e.memo) : null, calRowMore(t), calThree ? cal3RowMore(t) : null, cal4RowMore(t), cal5RowMore(t), cal6RowMore(t), cal8RowMore(t), cal10RowMore(t), cal12RowMore(t), cal13RowMore(t), cal14RowMore(t)), // (その14 ③④, その13 ④⑧, その12 ③⑥⑦, その11 ⑦ (⑩ 集合: taken out, 2026-12-03), その10 ②⑩, カレンダー その3 ⑧, その4 ②⑥, その5 ②, その6 ⑨⑩, その8 ③)
         el("span", { class: "chev" }, icon("next", 16))));
   }
 
@@ -24767,7 +24767,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月3日 23:50"; // 7def8824 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月4日 0:33"; // fd6de0ca (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -32308,28 +32308,27 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $(f + "Travel").addEventListener("change", () => calSyncTravel(f));
   }
   // (calLeaveOn, 出発のお知らせ's switch: taken out, 2026-11-30; the settings' leave kept as it was)
-  const calLeaveAt = (e) => atMin(Math.max(0, minOf(cal11Start(e)) - num(e.travel))); // (その11 ⑩ from the time to meet; その12 ② earlier in the rain: taken out, 2026-11-30)
+  const calLeaveAt = (e) => atMin(Math.max(0, minOf(e.time) - num(e.travel))); // (その12 ② earlier in the rain: taken out, 2026-11-30; その11 ⑩ from the time to meet: taken out, 2026-12-03)
   function calSyncTravel(f) {
     if (!calTwo || !$(f + "Travel")) return;
     const sel = $(f + "Travel"), s = calHm($(f + "Time").value), tv = Number(sel.value) || 0, foot = $(f + "TravelFoot");
     sel.disabled = s === null;
     foot.hidden = !(s !== null && tv > 0);
-    const s0 = cal11FormStart(f, s); // (その11 ⑩ from the time to meet)
-    if (!foot.hidden) foot.textContent = `${atMin(Math.max(0, s0 - tv))} に出発` + (s0 !== s ? `（集合 ${atMin(s0)}）` : ""); // (その12 ② 雨の予報で早め, and 「そのころ出発のお知らせが届きます」: taken out, 2026-11-30)
+    if (!foot.hidden) foot.textContent = `${atMin(Math.max(0, s - tv))} に出発`; // (その12 ② 雨の予報で早め, and 「そのころ出発のお知らせが届きます」: taken out, 2026-11-30; その11 ⑩ from the time to meet, with 「（集合 …）」: taken out, 2026-12-03)
   }
   // a turn's busy time in the free hours: from when to leave for it
   function calBusySpan(t) {
     if (cal4Cx(t.e, t.start)) return null; // (その4 ② 中止: its time free)
     const sp = turnSpan(t);
     if (!sp || !calTwo) return sp;
-    const tv = t.day === 0 ? num(t.e.travel) + (calTen && isHm(t.e.time) ? num(t.e.prep) : 0) + cal11Gap(t.e) : 0, back = calEight && t.day === t.days - 1 ? num(t.e.travelBack) : 0; // (その8 ③ 帰りの移動時間 after it; その11 ⑩ from the time to meet; その12 ② the rain's minutes: taken out, 2026-11-30)
+    const tv = t.day === 0 ? num(t.e.travel) + (calTen && isHm(t.e.time) ? num(t.e.prep) : 0) : 0, back = calEight && t.day === t.days - 1 ? num(t.e.travelBack) : 0; // (その8 ③ 帰りの移動時間 after it; その12 ② the rain's minutes: taken out, 2026-11-30; その11 ⑩ from the time to meet: taken out, 2026-12-03)
     return [Math.max(0, sp[0] - (tv > 0 ? tv : 0)), Math.min(1440, sp[1] + (back > 0 ? back : 0))];
   }
   // 週 and 日: the way there, before its plan, under it
   function calTravelBands(blocks, n) {
     if (!calTwo) return null;
     return blocks.filter((x) => x.t && num(x.t.e.travel) > 0).map((x) => {
-      const tv = num(x.t.e.travel), a = Math.max(0, x.s - tv - cal11Gap(x.t.e)); // (その11 ⑩ to the time to meet; その12 ② the rain's minutes: taken out, 2026-11-30)
+      const tv = num(x.t.e.travel), a = Math.max(0, x.s - tv); // (その12 ② the rain's minutes: taken out, 2026-11-30; その11 ⑩ to the time to meet: taken out, 2026-12-03)
       return el("div", { class: "tg-travel", "aria-hidden": "true", style: `top: ${a / 14.4}%; height: ${(x.s - a) / 14.4}%; left: ${(x.c / x.n) * 100}%; width: ${100 / x.n}%` },
         n <= 3 && tv >= 30 ? el("span", {}, `移動 ${durText(tv)}`) : null);
     });
@@ -32460,7 +32459,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const lines = [e.title, calWhenText(e, start)];
     if (e.ten) lines.push(Array.isArray(e.cands) && e.cands.length ? "（仮）ほかの候補：" + e.cands.map((c) => fmtMDW(c.date) + (c.time ? " " + c.time : "")).join("、") : "（仮）");
     if (e.place) lines.push("場所：" + e.place);
-    if (cal11Meet(e)) lines.push("集合：" + cal11MeetLine(e).slice(3)); // (その11 ⑩)
+    // (集合：…, その11 ⑩: taken out at the user's call, 2026-12-03, tools/REMOVED.md)
     // (its URL: taken out with the URL at the user's call, 2026-12-03, tools/REMOVED.md)
     // (予約番号：…, その15 ⑦: taken out with it at the user's call, 2026-12-03, tools/REMOVED.md)
     if (e.memo) lines.push("", e.memo);
@@ -33334,7 +33333,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     foot.textContent = foot.hidden ? "" : words ? `この日は「${words}」と出ます（誕生日なら生まれた年を入れてください）` : "誕生日なら生まれた年、記念日ならはじめの年を入れると、何歳・何周年かが出ます";
     cal9SyncRepeat(f); // (その9 ① 間隔を決める…)
     cal10SyncNths(f); cal10SyncPrep(f); // (その10 ① 第2・第4, ⑩ 支度)
-    cal11SyncRows(f); // (その11 ④ いつまで, ⑤ 夜中, ⑥ 同じ予定, ⑩ 集合)
+    cal11SyncRows(f); // (その11 ④ いつまで, ⑤ 夜中, ⑥ 同じ予定; ⑩ 集合: taken out, 2026-12-03)
     cal12SyncRows(f); // (その12 ③ 帰る時刻, ⑦ 移動が間に合わない)
     cal13SyncRows(f); // (その13 ④ 土日・祝日のとき)
     cal14SyncRows(f); // (その14 ① だいたいの時間)
@@ -34754,18 +34753,18 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const s = calHm($(f + "Time").value), tv = Number($(f + "Travel").value) || 0, pv = Number($(f + "Prep").value) || 0, foot = $(f + "PrepFoot");
     $(f + "Prep").disabled = s === null; $(f + "By").disabled = !(tv > 0) || s === null;
     foot.hidden = !(s !== null && pv > 0);
-    if (!foot.hidden) foot.textContent = `${atMin(Math.max(0, cal11FormStart(f, s) - tv - pv))} から支度` + (tv > 0 ? `（${atMin(Math.max(0, cal11FormStart(f, s) - tv))} に出発）` : "") + (pushState() === "on" ? "。そのころお知らせが届きます" : ""); // (その12 ② the rain's, and 出発のお知らせ's switch: taken out, 2026-11-30)
+    if (!foot.hidden) foot.textContent = `${atMin(Math.max(0, s - tv - pv))} から支度` + (tv > 0 ? `（${atMin(Math.max(0, s - tv))} に出発）` : "") + (pushState() === "on" ? "。そのころお知らせが届きます" : ""); // (その12 ② the rain's, and 出発のお知らせ's switch: taken out, 2026-11-30; その11 ⑩ from the time to meet: taken out, 2026-12-03)
   }
-  const cal10PrepAt = (e) => atMin(Math.max(0, minOf(cal11Start(e)) - num(e.travel) - num(e.prep))); // (その11 ⑩ from the time to meet; その12 ② the rain's: taken out, 2026-11-30)
+  const cal10PrepAt = (e) => atMin(Math.max(0, minOf(e.time) - num(e.travel) - num(e.prep))); // (その12 ② the rain's: taken out, 2026-11-30; その11 ⑩ from the time to meet: taken out, 2026-12-03)
   function cal10Alarms(now) {
     if (!calTen) return []; // (with 出発のお知らせ on no longer: that taken out, 2026-11-30)
     const out = [];
     for (const [d, list] of turnsByDay(todayKey, addDays(todayKey, PUSH_AHEAD))) for (const t of list) {
       const e = t.e, pv = num(e.prep);
       if (t.day !== 0 || !(pv > 0) || !isHm(e.time) || e.ten || typeof e.title !== "string" || cal4Cx(e, t.start)) continue;
-      const at = dayAt(d, cal11Start(e)) - (num(e.travel) + pv) * 60e3; // (その11 ⑩; その12 ② the rain's: taken out, 2026-11-30)
+      const at = dayAt(d, e.time) - (num(e.travel) + pv) * 60e3; // (その12 ② the rain's: taken out, 2026-11-30; その11 ⑩ 集合: taken out, 2026-12-03)
       if (at <= now + 5000 || at > now + PUSH_AHEAD * 864e5) continue;
-      out.push({ at, title: `そろそろ支度：${oneLine(e.title).slice(0, 80)}`, body: [(num(e.travel) > 0 ? `${calLeaveAt(e, d)} に出発・` : "") + (cal11Meet(e) ? `集合 ${cal11Meet(e)}・` : "") + `${e.time}から`, e.place ? oneLine(e.place) : ""].filter(Boolean).join("\n"), tag: `cal-prep:${e.id}:${d}`, url: `./#calendar:${d}` });
+      out.push({ at, title: `そろそろ支度：${oneLine(e.title).slice(0, 80)}`, body: [(num(e.travel) > 0 ? `${calLeaveAt(e, d)} に出発・` : "") + `${e.time}から`, e.place ? oneLine(e.place) : ""].filter(Boolean).join("\n"), tag: `cal-prep:${e.id}:${d}`, url: `./#calendar:${d}` });
     }
     return out;
   }
@@ -34817,11 +34816,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- カレンダー その11 ①〜⑩ (the user's calls, 2026-11-14): a week's plans kept as a ひな形 (①), a plan's own word
   // in its notification (②), a class that is over put in 勉強 (③), いつまで at a press (④), a time in the night asked about
   // (⑤), the same plan put in twice said before it is (⑥), a plan online and joined at a press (⑦), a phone number to call
-  // (⑧), a day found by its date (⑨), and when and where to meet before a plan (⑩) ----------
+  // (⑧) and a day found by its date (⑨) (when and where to meet before a plan, ⑩: taken out at the user's call,
+  // 2026-12-03, tools/REMOVED.md) ----------
   // (what was there calls in here; before this part has run, as the page opens, these do nothing: those it calls are
   // function declarations, there from the start)
   var calEleven = false;
-  CAL8_KEEP.push("by", "prep", "say", "online", "tel", "meet", "meetPlace"); // (the day's and the week's ひな形 keep them too)
+  CAL8_KEEP.push("by", "prep", "say", "online", "tel", "meet", "meetPlace"); // (the day's and the week's ひな形 keep them too; meet and meetPlace: kept as they were, though 集合 is taken out, 2026-12-03)
   CAL6_DROP.add("studyMade"); // (a plan copied or moved is not in 勉強 again)
 
   // ① 1週間のひな形: in ひな形 (その8 ④), under the day's, the week of the day open (from the calendar's first weekday)
@@ -34981,57 +34981,28 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return el("div", { class: "card cal11-date" }, el("button", { type: "button", class: "link-btn sheet-row", "data-k": "find-day", onclick: () => openDayFromFind(p.date) }, `${fmtDayLong(p.date)}を開く`));
   }
 
-  // ⑩ 集合: a time (before the start) and a place to meet; the way there (出発, 支度, the free time and their
-  // お知らせ) from it, and it under the plan in a day's list and in its 通知アラーム
-  function cal11Meet(e) { return calEleven && isHm(e?.meet) && isHm(e?.time) && e.meet < e.time ? e.meet : ""; }
-  function cal11Start(e) { return cal11Meet(e) || e.time; }
-  function cal11Gap(e) { const m = cal11Meet(e); return m ? minOf(e.time) - minOf(m) : 0; }
-  function cal11MeetLine(e) { const m = cal11Meet(e); return m ? `集合 ${m}${typeof e.meetPlace === "string" && e.meetPlace.trim() ? "・" + oneLine(e.meetPlace).slice(0, 100) : ""}` : ""; }
-  // the form's: the start's minutes (s) or the meeting's before it
-  function cal11FormStart(f, s) {
-    if (!calEleven || s === null || !$(f + "Meet")) return s;
-    const m = calHm($(f + "Meet").value);
-    return m !== null && m < s ? m : s;
-  }
-  for (const f of ["plan", "ed"]) {
-    const t = el("input", { type: "time", id: f + "Meet" });
-    const pl = el("input", { type: "text", id: f + "MeetPlace", maxlength: 100, autocomplete: "off", placeholder: "集合場所", "aria-label": "集合場所", list: "cal4PlaceList" });
-    $(f + "Place").closest(".cal3-place").after(...recRow("集合の時刻", t, { opt: true }), el("div", { class: "full ffield", id: f + "MeetPlaceRow", hidden: true }, pl),
-      el("p", { class: "full cal-travel-foot", id: f + "MeetFoot", hidden: true }));
-    for (const type of ["input", "change"]) t.addEventListener(type, () => cal11SyncMeet(f));
-  }
-  function cal11SyncMeet(f) {
-    if (!calEleven) return;
-    const time = $(f + "Time").value, m = $(f + "Meet").value, foot = $(f + "MeetFoot");
-    $(f + "Meet").disabled = $(f + "MeetPlace").disabled = !isHm(time);
-    $(f + "MeetPlaceRow").hidden = !isHm(m) && !$(f + "MeetPlace").value.trim();
-    const bad = isHm(time) && isHm(m) && m >= time;
-    foot.hidden = !bad;
-    foot.textContent = bad ? `集合は、始まり（${time}）より前の時刻にしてください` : "";
-    calSyncTravel(f); cal10SyncPrep(f);
-  }
+  // (⑩ 集合, a time before the start and a place to meet in the forms, the way there (出発, 支度, the free time and
+  // their お知らせ) from it, and it under the plan in a day's list, in its 通知アラーム and in its words sent: taken out at
+  // the user's call, 2026-12-03, tools/REMOVED.md; a plan's meet and meetPlace stay in it as they were, not read)
 
-  // the forms: ②⑧⑩ (an empty one taken off)
+  // the forms: ②⑧ (an empty one taken off; ⑩ 集合: taken out, 2026-12-03)
   function cal11FormExtras(f) {
     if (!calEleven) return {};
-    const x = { say: undefined, tel: undefined, meet: undefined, meetPlace: undefined }; // (no online: the one kept stays as it is)
-    const say = oneLine($(f + "Say").value).slice(0, 100), tel = oneLine($(f + "Tel").value).slice(0, 30), time = $(f + "Time").value, m = $(f + "Meet").value, mp = oneLine($(f + "MeetPlace").value).slice(0, 100);
+    const x = { say: undefined, tel: undefined }; // (no online: the one kept stays as it is; nor meet and meetPlace, 集合 taken out, 2026-12-03)
+    const say = oneLine($(f + "Say").value).slice(0, 100), tel = oneLine($(f + "Tel").value).slice(0, 30);
     if (say) x.say = say;
     if (tel) x.tel = tel;
-    if (isHm(time) && isHm(m) && m < time) { x.meet = m; if (mp) x.meetPlace = mp; }
     return x;
   }
   function cal11FillForm(f, e) {
     if (!calEleven) return;
     $(f + "Say").value = typeof e?.say === "string" ? e.say : "";
     $(f + "Tel").value = typeof e?.tel === "string" ? e.tel : "";
-    $(f + "Meet").value = isHm(e?.meet) ? e.meet : "";
-    $(f + "MeetPlace").value = typeof e?.meetPlace === "string" ? e.meetPlace : "";
     cal11SyncRows(f);
   }
   function cal11SyncRows(f) {
     if (!calEleven) return;
-    cal11SyncUntil(f); cal11SyncNight(f); cal11SyncMeet(f); cal11SyncSay(f);
+    cal11SyncUntil(f); cal11SyncNight(f); cal11SyncSay(f); // (⑩ 集合: taken out, 2026-12-03)
     if (f === "plan") cal11SyncDup();
   }
   for (const f of ["plan", "ed"]) {
@@ -35043,17 +35014,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $(f + "SayRow").hidden = !formAlarms(f).length && !cal15HasClock(f) && !$(f + "Say").value.trim(); // (その15 ① 時刻で決めた通知も)
   }
 
-  // a plan's row (a day's list, 予定を探す): ⑩ 集合
-  function cal11RowMore(t) {
-    if (!calEleven) return null;
-    const parts = [], meet = t.day === 0 ? cal11MeetLine(t.e) : "";
-    if (meet) parts.push(meet);
-    return parts.length ? el("span", { class: "sub cal-more" }, phrasesOf(parts)) : null;
-  }
-  // what the server is sent changes with ②⑩
+  // (a plan's row (a day's list, 予定を探す): ⑩ 集合 under it: taken out at the user's call, 2026-12-03, tools/REMOVED.md)
+  // what the server is sent changes with ② (⑩ 集合: taken out, 2026-12-03)
   function cal11Push() {
     if (!calEleven) return [];
-    const xs = events.items.filter((e) => e.say || e.meet).map((e) => [e.id, e.say, e.meet, e.meetPlace]);
+    const xs = events.items.filter((e) => e.say).map((e) => [e.id, e.say]);
     return xs.length ? [["cal11", xs]] : [];
   }
   calEleven = true;
@@ -35187,7 +35152,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!calTwelve || !isDay(d || "") || !isHm(e?.time)) return null;
     const tv = num(e.travel); // (その12 ② the rain's: taken out, 2026-11-30)
     if (!(tv > 0)) return null;
-    const s0 = minOf(cal11Start(e)), leave = s0 - tv;
+    const s0 = minOf(e.time), leave = s0 - tv; // (from the time to meet, その11 ⑩: taken out, 2026-12-03)
     let worst = null;
     for (const u of turnsByDay(d, d).get(d) || []) {
       if (u.e.id === e.id || u.e.ten || u.e.cand || cal4Cx(u.e, u.start)) continue;
@@ -35201,12 +35166,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   for (const f of ["plan", "ed"]) {
     $(f + "Clash").after(el("p", { class: "full plan-clash cal12-late", id: f + "Late", role: "status", hidden: true }));
     $(f + "Travel").addEventListener("change", () => cal12SyncLate(f));
-    for (const type of ["input", "change"]) $(f + "Meet")?.addEventListener(type, () => cal12SyncLate(f));
   }
   function cal12SyncLate(f) {
     if (!calTwelve) return;
     const p = $(f + "Late"), d = $(f + "Date").value, time = $(f + "Time").value, multi = $(f + "EndDate").value > d;
-    const x = !multi ? cal12LateOf(d, { id: f === "ed" ? editingId : null, time, travel: Number($(f + "Travel").value) || 0, meet: $(f + "Meet")?.value }) : null;
+    const x = !multi ? cal12LateOf(d, { id: f === "ed" ? editingId : null, time, travel: Number($(f + "Travel").value) || 0 }) : null;
     p.hidden = !x;
     p.textContent = x ? cal12LateWords(x) : "";
   }
@@ -35245,17 +35209,18 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     at.addEventListener("change", () => { if (isHm(at.value)) saveCalSet({ count12: { ...cal12Count(), at: at.value } }); });
   }
 
-  // ⑩ 待ち合わせの連絡: today's plan with a time to meet or people with it, from three hours before it until it ends: words
-  // to send (LINE and the like) at a press: いまから向かいます (when the way there gets there), おくれます, 着きました
+  // ⑩ 待ち合わせの連絡: today's plan with people with it (or a time to meet, till 集合 was taken out, 2026-12-03), from
+  // three hours before it until it ends: words to send (LINE and the like) at a press: いまから向かいます (when the way
+  // there gets there), おくれます, 着きました
   function cal12MeetCard(e, d) {
-    if (!calTwelve || d !== todayKey || !isHm(e.time) || !(cal11Meet(e) || (typeof e.with === "string" && e.with.trim()))) return null;
-    const now = nowMinutes(), s0 = minOf(cal11Start(e)), sp = turnSpan({ e, start: d, day: 0, days: extraDays(e) + 1 });
+    if (!calTwelve || d !== todayKey || !isHm(e.time) || !(typeof e.with === "string" && e.with.trim())) return null;
+    const now = nowMinutes(), s0 = minOf(e.time), sp = turnSpan({ e, start: d, day: 0, days: extraDays(e) + 1 });
     if ((sp && now >= sp[1] && !extraDays(e)) || now < s0 - 180) return null;
-    const tv = num(e.travel), where = cal11Meet(e) && typeof e.meetPlace === "string" && e.meetPlace.trim() ? oneLine(e.meetPlace) : e.place ? oneLine(e.place) : "";
+    const tv = num(e.travel), where = e.place ? oneLine(e.place) : ""; // (集合場所 first: taken out with 集合, 2026-12-03)
     const msgs = [["いまから向かいます", `いまから向かいます。${tv > 0 ? `${atMin(Math.min(1439, now + tv))}ごろ着きます。` : ""}`],
       ...[5, 10, 15].map((m) => [`${m}分おくれます`, `すみません、${m}分ほどおくれます（${atMin(Math.min(1439, s0 + m))}ごろ着きます）。`]),
       ["着きました", `着きました${where ? `（${where}）` : ""}。`]];
-    return el("div", { class: "card pad cal12-meet" }, el("p", { class: "cal12-head" }, `待ち合わせの連絡（${cal11Meet(e) ? "集合 " + cal11Meet(e) : e.time + "から"}）`),
+    return el("div", { class: "card pad cal12-meet" }, el("p", { class: "cal12-head" }, `待ち合わせの連絡（${e.time}から）`),
       el("div", { class: "cal12-meet-row" }, msgs.map(([w, text]) => el("button", { type: "button", class: "chip-btn", "data-msg": w, onclick: () => calShare(oneLine(e.title), text) }, w))));
   }
 
@@ -35910,7 +35875,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function cal15Push() {
     if (!calFifteen) return [];
-    const xs = events.items.filter((e) => cal15ClockOf(e).length).map((e) => [e.id, e.title, e.date, e.endDate, e.time, e.endTime, e.repeat, e.repeatUntil, e.skip, e.cancel, cal15ClockOf(e), e.place, !!e.ten, e.repeatDays, !!e.noHol, e.say, e.meet]);
+    const xs = events.items.filter((e) => cal15ClockOf(e).length).map((e) => [e.id, e.title, e.date, e.endDate, e.time, e.endTime, e.repeat, e.repeatUntil, e.skip, e.cancel, cal15ClockOf(e), e.place, !!e.ten, e.repeatDays, !!e.noHol, e.say]); // (e.meet: 集合 taken out, 2026-12-03)
     return xs.length ? [["cal15Clock", xs]] : [];
   }
 
@@ -36709,7 +36674,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["よく使う開始時刻", "同じ時刻に3回以上はじめた予定があると、新しい予定の開始の下にボタンで出ます。"],
       ["繰り返し", "毎日・平日・毎週（曜日を選んで）・隔週・毎月（第2・第4、月末）・毎年・〇日ごと。はじめの回の日付も出ます。"],
       ["通知アラーム", "〇分前・〇日前、時刻で決める（前の日の21:00 など）、ラベルごとの通知。"],
-      ["移動時間・出発", "移動時間と帰りの移動時間、支度の時間、集合の時刻と場所。"], // (出発のお知らせ: taken out 2026-11-30)
+      ["移動時間・出発", "移動時間と帰りの移動時間、支度の時間。"], // (出発のお知らせ: taken out 2026-11-30; 集合の時刻と場所: taken out at the user's call, 2026-12-03, tools/REMOVED.md)
       ["仮の予定", "候補の日をいくつか入れて、あとで決めます。候補日を文字で送れます。"],
       ["持ち物・準備", "予定ごとのチェックリスト。持ち物のセットも使えます。"],
       ["アイコン", "予定の名前の前に出すアイコン。"],
@@ -54659,7 +54624,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function h2PrepTile() {
     const now = nowMinutes(), w = h2Times();
     const turns = (turnsByDay(todayKey, todayKey).get(todayKey) || []).filter((t) => t.day === 0 && !t.e.ten);
-    const leave = calTwo ? turns.filter((t) => isHm(t.e.time || "") && num(t.e.travel) > 0).map((t) => ({ t, at: minOf(cal11Start(t.e)) - num(t.e.travel) })) // (カレンダー その11 ⑩: from the time to meet; その12 ② earlier in the rain: taken out, 2026-11-30)
+    const leave = calTwo ? turns.filter((t) => isHm(t.e.time || "") && num(t.e.travel) > 0).map((t) => ({ t, at: minOf(t.e.time) - num(t.e.travel) })) // (カレンダー その11 ⑩ from the time to meet: taken out, 2026-12-03; その12 ② earlier in the rain: taken out, 2026-11-30)
       .filter((x) => x.at >= now - 15).sort((a, b) => a.at - b.at)[0] : null;
     if (!(now >= w.am && now < w.amTo) && !(leave && leave.at - now <= 120)) return null;
     const wx = wxPlace() ? wxDay(todayKey) : null, wear = wx ? wxWear(todayKey) : null;

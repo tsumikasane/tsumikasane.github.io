@@ -34,7 +34,7 @@ let b;
   await p.click('[data-k="wtpl-save"]'); await p.waitForTimeout(500);
   const wt = (await setting(p, "calendar")).weekTpls;
   ok(wt && wt.length === 1 && wt[0].name === "いつもの週" && wt[0].plans.map((x) => x.at + x.title).join(",") === "1ゼミ準備,3ジム,4オンライン面談,5飲み会,6歯医者", "① saved, not the repeating ones", wt);
-  ok(wt[0].plans.find((x) => x.title === "飲み会")?.meet === "17:30" && wt[0].plans.find((x) => x.title === "歯医者")?.say === "保険証を持っていく", "① with ⑩ 集合 and ② ひとこと kept");
+  ok(wt[0].plans.find((x) => x.title === "飲み会")?.meet === "17:30" && wt[0].plans.find((x) => x.title === "歯医者")?.say === "保険証を持っていく", "① with its meet (kept as it was, though ⑩ 集合 is taken out, 2026-12-03) and ② ひとこと kept");
   await closeSheet(p);
   await openDayOf(p, "11月25日");
   await p.click("#cal8TplBtn"); await p.waitForTimeout(300);
@@ -44,24 +44,23 @@ let b;
   ok(await noUndo(p), "① said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await closeSheet(p);
 
-  // ② a word in the alarm, ⑩ the meeting in it (the leave's: 出発のお知らせ taken out at the user's call, 2026-11-30)
+  // ② a word in the alarm (the leave's: 出発のお知らせ taken out at the user's call, 2026-11-30; ⑩ the meeting in it: taken
+  // out with 集合 at the user's call, 2026-12-03 — 飲み会's meet kept in it, not read: all from its start)
   let al = await p.evaluate(() => window.__cal11.alarms(Date.now()));
   const dent = al.find((a) => a.tag === "e7:2026-11-21"), drink = al.find((a) => a.tag === "e5:2026-11-20");
   ok(dent && dent.body.split("\n").includes("保険証を持っていく"), "② the word in 歯医者's", dent);
-  ok(drink && drink.body.split("\n")[1] === "集合 17:30・ハチ公前", "⑩ 集合 in 飲み会's", drink);
+  ok(drink && drink.body.split("\n")[1] === "渋谷" && !/集合|ハチ公前/.test(drink.body), "⑩ (taken out) no 集合 in 飲み会's: its place next", drink);
   ok(!al.some((a) => /^cal-leave:/.test(a.tag)), "⑩ no そろそろ出発 (出発のお知らせ taken out)", al.map((a) => a.tag));
-  ok(JSON.stringify(await p.evaluate(() => window.__cal11.free("2026-11-20"))) === "[[630,1020],[1260,1320]]", "⑩ free (after 数学) up to 17:00", await p.evaluate(() => window.__cal11.free("2026-11-20")));
-  ok((await p.evaluate(() => window.__cal11.text("e5", "2026-11-20"))).includes("集合：17:30・ハチ公前"), "⑩ in the plan's text to send");
+  ok(JSON.stringify(await p.evaluate(() => window.__cal11.free("2026-11-20"))) === "[[630,1050],[1260,1320]]", "⑩ (taken out) free (after 数学) up to 17:30: its 移動時間 before its start", await p.evaluate(() => window.__cal11.free("2026-11-20")));
+  const sent = await p.evaluate(() => window.__cal11.text("e5", "2026-11-20"));
+  ok(!/集合|ハチ公前/.test(sent) && sent.includes("場所：渋谷"), "⑩ (taken out) not in the plan's text to send", sent);
 
-  // ⑩ the day's list and the form
+  // ⑩ (taken out, 2026-12-03) the day's list and the form: no 集合, the time to leave from its start
   await openDayOf(p, "11月20日");
   const row = nos(await txt(p, "#calDayList"));
-  ok(row.includes("集合17:30・ハチ公前") && row.includes("移動30分・17:00出発"), "⑩ in the day's list", row);
+  ok(!/集合|ハチ公前/.test(row) && row.includes("移動30分・17:30出発"), "⑩ (taken out) not in the day's list: 17:30 to leave", row);
   await p.locator("#calDayList .row-btn", { hasText: "飲み会" }).first().click(); await p.waitForTimeout(700);
-  ok((await p.inputValue("#edMeet")) === "17:30" && (await p.inputValue("#edMeetPlace")) === "ハチ公前" && await p.isVisible("#edMeetPlace") && (await txt(p, "#edTravelFoot")).startsWith("17:00 に出発（集合 17:30）"), "⑩ in the form", await txt(p, "#edTravelFoot"));
-  await setVal(p, "edMeet", "18:30"); await p.waitForTimeout(200);
-  ok(await p.isVisible("#edMeetFoot") && (await txt(p, "#edMeetFoot")).includes("より前の時刻"), "⑩ after the start: said", await txt(p, "#edMeetFoot"));
-  await setVal(p, "edMeet", "17:30"); await p.waitForTimeout(200);
+  ok(!(await p.$("#edMeet, #edMeetPlace, #edMeetFoot")) && (await txt(p, "#edTravelFoot")) === "17:30 に出発", "⑩ (taken out) not in the form: 17:30 に出発, no 集合", await txt(p, "#edTravelFoot"));
   await closeSheet(p);
 
   // ⑧ a phone (⑦ オンライン taken out: the user's call, 2026-11-23; its online kept on the plan does nothing)
@@ -108,7 +107,7 @@ let b;
   ok((await p.inputValue("#planUntil")) === "2026-11-30", "④ 今月末", await p.inputValue("#planUntil"));
   await p.click('#planUntilQuick [data-until="学期の終わり"]'); await p.waitForTimeout(200);
   ok((await p.inputValue("#planUntil")) === "2027-02-10" && (await p.getAttribute('#planUntilQuick [data-until="学期の終わり"]', "aria-pressed")) === "true", "④ 学期の終わり", await p.inputValue("#planUntil"));
-  // ② ⑦ ⑧ ⑩ put in and saved
+  // ② ⑦ ⑧ put in and saved (⑩ 集合: taken out, 2026-12-03)
   ok(await p.isHidden("#planSayRow"), "② no word while there is no alarm");
   await setVal(p, "planAlarms", "10"); await p.waitForTimeout(200);
   ok(await p.isVisible("#planSayRow"), "② the word once there is one");
@@ -116,10 +115,10 @@ let b;
   await p.selectOption("#planTravel", "15"); await p.waitForTimeout(150);
   ok(!(await p.$("#planOnline")), "⑦ no オンライン in the new plan's form (taken out)");
   await p.fill("#planTel", "090-0000-1111");
-  await setVal(p, "planMeet", "13:45"); await p.fill("#planMeetPlace", "駅");
+  ok(!(await p.$("#planMeet, #planMeetPlace")), "⑩ no 集合の時刻 nor 集合場所 in the new plan's form (taken out)");
   await p.click("#planSave"); await p.waitForTimeout(800);
   const made = (await ls(p, "events")).find((e) => e.title === "掃除");
-  ok(made && made.repeat === "weekly" && made.repeatUntil === "2027-02-10" && made.say === "ゴミ袋を買う" && !made.online && made.tel === "090-0000-1111" && made.meet === "13:45" && made.meetPlace === "駅" && made.time === "14:00", "②④⑧⑩ saved", made);
+  ok(made && made.repeat === "weekly" && made.repeatUntil === "2027-02-10" && made.say === "ゴミ袋を買う" && !made.online && made.tel === "090-0000-1111" && !("meet" in made) && !("meetPlace" in made) && made.time === "14:00", "②④⑧ saved (⑩ no meet: taken out)", made);
   await closeSheet(p);
 
   // ⑨ a day found by its date
@@ -135,10 +134,10 @@ let b;
   ok((await txt(p, "#sheetTitle")).includes("12月24日"), "⑨ opened", await txt(p, "#sheetTitle"));
   await closeSheet(p);
 
-  // ⑩ きょう's きょうの準備: to leave for the time to meet
+  // ⑩ きょう's きょうの準備: to leave for its start (for the time to meet till 集合 was taken out, 2026-12-03)
   p = await open(make(), "15:30", "2026-11-20");
   const prep = await p.evaluate(() => window.__cal11.prep());
-  ok(prep && prep.includes("17:00 に出発"), "⑩ きょうの準備 says 17:00", prep);
+  ok(prep && prep.includes("17:30 に出発") && !prep.includes("17:00 に出発"), "⑩ (taken out) きょうの準備 says 17:30, from its start", prep);
 
   ok(!p.errs.length, "no error on the way", p.errs);
   await b.close();

@@ -58,12 +58,12 @@ let b;
   ok((await p.inputValue("#edHome")) === "23:30" && (await txt(p, "#edHomeFoot")) === "23:30 に出る（00:00 ごろ着く）" && await p.isHidden("#edTravelBackFoot"), "③ in the form", await txt(p, "#edHomeFoot"));
   // ⑩ words to send to the one met
   await catchShare(p);
-  ok((await txt(p, ".cal12-meet .cal12-head")) === "待ち合わせの連絡（集合 18:45）", "⑩ offered (3 hours before)", await txt(p, ".cal12-meet"));
+  ok((await txt(p, ".cal12-meet .cal12-head")) === "待ち合わせの連絡（19:00から）", "⑩ offered for the one with it (3 hours before its start; its 集合: taken out, 2026-12-03)", await txt(p, ".cal12-meet"));
   await p.click('.cal12-meet [data-msg="いまから向かいます"]'); await p.waitForTimeout(200);
   await p.click('.cal12-meet [data-msg="10分おくれます"]'); await p.waitForTimeout(200);
   await p.click('.cal12-meet [data-msg="着きました"]'); await p.waitForTimeout(200);
   const sent = (await shared(p)).map((x) => x.text);
-  ok(sent[0] === "いまから向かいます。16:30ごろ着きます。" && sent[1] === "すみません、10分ほどおくれます（18:55ごろ着きます）。" && sent[2] === "着きました（駅前）。", "⑩ the words", sent);
+  ok(sent[0] === "いまから向かいます。16:30ごろ着きます。" && sent[1] === "すみません、10分ほどおくれます（19:10ごろ着きます）。" && sent[2] === "着きました（居酒屋）。", "⑩ the words (from its start, at its place: 集合 taken out, 2026-12-03)", sent);
   await closeSheet(p);
   let al = await alarms(p);
   const home = al.find((a) => a.tag === "cal-home:e5:2026-11-16");
