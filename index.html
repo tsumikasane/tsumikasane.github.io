@@ -2742,7 +2742,8 @@ form.add .memo-area { display: none; }
 @media (hover: none), (pointer: coarse) {
   .day-steps:not(:focus-within) { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
 }
-/* 開く beside a plan's URL (a link, not a button): as tall as the field, its words in the middle */
+/* 地図 and 経路 beside a plan's place (links, not buttons): as tall as the field, their words in the middle (開く beside
+   its URL: taken out with the URL at the user's call, 2026-12-03, tools/REMOVED.md) */
 .ffield > a.link-btn { display: inline-flex; align-items: center; min-height: 44px; }
 /* a plan's place, under its title in the lists, after a pin */
 .ev-place { display: flex; align-items: center; gap: 3px; }
@@ -4205,7 +4206,7 @@ ul.td-week > li.none { color: var(--muted); }
 .cal3-att-chip.a-out { background: color-mix(in srgb, var(--warn) 14%, var(--surface)); color: var(--warn); }
 /* ② which turn the plan opened is, over its cards */
 .cal3-nth { margin: 0 0 -4px; padding: 0 var(--space-2); color: var(--muted); font-size: var(--t-sub); font-variant-numeric: tabular-nums; }
-/* ⑩ 場所: 地図 and 経路 after it, as URL has 開く */
+/* ⑩ 場所: 地図 and 経路 after it (as the URL had 開く till it was taken out, 2026-12-03) */
 .cal3-place .link-btn { flex: none; min-height: 44px; padding-inline: 6px; }
 /* カレンダー その4 ①〜⑩ (2026-11-14). ② a turn called off (中止): struck through and pale, wherever it shows */
 .cal-day .bar.cx, .cal-runs .run.cx, .tg-bar.cx, .tg-ev.cx { opacity: .5; text-decoration: line-through; }
@@ -9056,13 +9057,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <div class="ffield" id="edLabels"></div>
         <label class="flabel" for="edCount">カウントダウン</label>
         <div class="ffield"><input type="checkbox" id="edCount" class="switch" role="switch"></div>
-        <!-- 場所 and URL over メモ (the user's call: as the iPhone's カレンダー has them); a URL there is a press from 開く -->
+        <!-- 場所 over メモ (the user's call: as the iPhone's カレンダー has it). (URL, under it with 開く: taken out at the
+             user's call, 2026-12-03, tools/REMOVED.md; a plan's URL stays in it as it was) -->
         <input type="text" id="edPlace" class="full" placeholder="場所" aria-label="場所" maxlength="200">
         <!-- (カレンダー その2 ②) how long it takes to get there, and so the time to leave -->
         <label class="flabel" for="edTravel">移動時間</label>
         <div class="ffield"><select id="edTravel"></select></div>
         <p class="full cal-travel-foot" id="edTravelFoot" hidden></p>
-        <div class="full ffield"><input type="text" id="edUrl" placeholder="URL" aria-label="URL" maxlength="1000" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false"><a class="link-btn" id="edUrlOpen" target="_blank" rel="noopener noreferrer" hidden>開く</a></div>
         <!-- メモ: its first lines here, a press opening its own page to write it large (the user's call: as a calendar app
              they showed has it); the field itself is there only (openMemo) -->
         <div class="full" id="edChecksBox"></div><!-- (カレンダー その2 ⑨ 持ち物・準備) -->
@@ -10089,7 +10090,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <label class="flabel" for="planTravel">移動時間</label>
         <div class="ffield"><select id="planTravel"></select></div>
         <p class="full cal-travel-foot" id="planTravelFoot" hidden></p>
-        <div class="full ffield"><input type="text" id="planUrl" placeholder="URL" aria-label="URL" maxlength="1000" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false"><a class="link-btn" id="planUrlOpen" target="_blank" rel="noopener noreferrer" hidden>開く</a></div>
+        <!-- (URL, with 開く: taken out at the user's call, 2026-12-03, tools/REMOVED.md) -->
         <!-- メモ: its first lines here, a press opening its own page to write it large (the user's call: as a calendar app
              they showed has it); the field itself is there only (openMemo) -->
         <div class="full" id="planChecksBox"></div><!-- (カレンダー その2 ⑨ 持ち物・準備) -->
@@ -18072,7 +18073,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // keeps its distance from the start (the user's call: an hour after it at first)
   const lastDate = {}, lastTime = {};
   const remember = (f) => { lastDate[f] = $(f + "Date").value; lastTime[f] = $(f + "Time").value; };
-  function clearPlanForm() { $("planForm").reset(); setFormAlarms("plan", []); whenOpen.plan = null; whenKeep.plan = null; syncPlanSave(); syncPlanRows("plan"); syncUrlOpen("plan"); syncMemoRow("plan"); remember("plan"); calFillForm("plan", null); cal3Clear(); }
+  function clearPlanForm() { $("planForm").reset(); setFormAlarms("plan", []); whenOpen.plan = null; whenKeep.plan = null; syncPlanSave(); syncPlanRows("plan"); syncMemoRow("plan"); remember("plan"); calFillForm("plan", null); cal3Clear(); }
   for (const id of ["planRepeat", "edRepeat"]) setChildren($(id), REPEATS.map(([k, name]) => el("option", { value: k }, name)));
   setChildren($("todoRepeat"), todoRepeatOptions());
   // a plan form's rows that come and go (f: "plan" for a new one, "ed" for a change): the repeat's end once it repeats;
@@ -18287,10 +18288,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (endDate > date) x.endDate = endDate;
     if (time && endTime && (x.endDate || endTime > time)) x.endTime = endTime;
     if (REPEATS.some(([k]) => k && k === rep) || cal3Kind(rep) || cal9Every(rep)) { x.repeat = rep; if (until >= date) x.repeatUntil = until; } // (その9 ① 3週間ごと too) // (カレンダー その3 ① 月末, 最終〇曜日 too)
-    const memo = $(f + "Memo").value.trim(), place = $(f + "Place").value.trim(), url = $(f + "Url").value.trim();
+    const memo = $(f + "Memo").value.trim(), place = $(f + "Place").value.trim();
     if (memo) x.memo = memo;
     if (place) x.place = place;
-    if (url) x.url = url;
+    // (URL: taken out at the user's call, 2026-12-03, tools/REMOVED.md; a plan's URL stays as it is)
     const alarms = formAlarms(f);
     if (alarms.length) x.alarms = alarms;
     if ($(f + "Count").checked) x.count = true; // カウントダウン (at the calendar's foot, since 2026-11-27)
@@ -18298,14 +18299,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     Object.assign(x, cal3FormExtras(f, date, x)); // (カレンダー その3 ①②③)
     return x;
   }
-  // a plan's URL opened from 開く beside it, once it reads as one: with its https:// or without (example.com/…)
-  const urlHref = (v) => (/^https?:\/\/\S+$/i.test(v) ? v : /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v) ? "https://" + v : null);
-  function syncUrlOpen(f) {
-    const href = urlHref($(f + "Url").value.trim()), a = $(f + "UrlOpen");
-    a.hidden = !href;
-    if (href) { a.href = href; a.setAttribute("aria-label", "このURLを開く"); } else a.removeAttribute("href");
-  }
-  for (const f of ["plan", "ed"]) for (const type of ["input", "change"]) $(f + "Url").addEventListener(type, () => syncUrlOpen(f));
+  // (a plan's URL opened from 開く beside it: taken out with the URL at the user's call, 2026-12-03, tools/REMOVED.md)
   // the day a fresh form starts on: the day picked in the month on show, else today if it is that month, else the 1st
   const planDay = () => (monthOf(calDay) === calMonth ? calDay : monthOf(todayKey) === calMonth ? todayKey : calMonth + "-01");
   $("calAdd").addEventListener("click", (ev) => openNewPlan(ev.detail === 0));
@@ -18664,7 +18658,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     clearPlanForm();
     $("planTitle").value = e.title; $("planDate").value = start; $("planEndDate").value = extra ? addDays(start, extra) : "";
     $("planTime").value = e.time || ""; $("planEndTime").value = e.time ? e.endTime || e.time : ""; $("planMemo").value = e.memo || "";
-    $("planPlace").value = e.place || ""; $("planUrl").value = e.url || ""; syncUrlOpen("plan"); syncMemoRow("plan"); setFormAlarms("plan", alarmsOf(e));
+    $("planPlace").value = e.place || ""; syncMemoRow("plan"); setFormAlarms("plan", alarmsOf(e)); // (its URL: taken out, 2026-12-03)
     $("planCount").checked = !!e.count;
     calFillForm("plan", e, true); // (カレンダー その2 ②⑨)
     cal3FillForm("plan", e, true); // (カレンダー その3 ⑥⑩: its alarms kept, its place on the map)
@@ -19926,7 +19920,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // it is taken out of the plan and kept as a plan of its own), that turn and the ones after it (この回以降: the plan
   // ends the day before and a new one carries on, so the turns past stay as they were) or every turn (すべての回, the
   // plan itself). 保存 with nothing changed only goes back to the list
-  const editFields = () => [$("edTitle").value.trim(), $("edTime").value, $("edEndTime").value, $("edRepeat").value, $("edUntil").value, edLabelChoice, $("edMemo").value.trim(), $("edPlace").value.trim(), $("edUrl").value.trim(), $("edAlarms").value, $("edCount").checked, calFormSig("ed"), cal3Sig("ed")].join("\n");
+  const editFields = () => [$("edTitle").value.trim(), $("edTime").value, $("edEndTime").value, $("edRepeat").value, $("edUntil").value, edLabelChoice, $("edMemo").value.trim(), $("edPlace").value.trim(), $("edAlarms").value, $("edCount").checked, calFormSig("ed"), cal3Sig("ed")].join("\n");
   function editEvent(id, start) {
     const e = events.get(id);
     if (!e) return;
@@ -19936,7 +19930,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("edTime").value = e.time || ""; $("edEndTime").value = e.time ? e.endTime || e.time : ""; // no end time: its start's
     whenOpen.ed = null; whenKeep.ed = null; whenMonth.ed = null;
     $("edRepeat").value = e.repeat || ""; $("edUntil").value = e.repeatUntil || ""; $("edMemo").value = e.memo || "";
-    $("edPlace").value = e.place || ""; $("edUrl").value = e.url || ""; syncUrlOpen("ed"); syncMemoRow("ed"); setFormAlarms("ed", alarmsOf(e));
+    $("edPlace").value = e.place || ""; syncMemoRow("ed"); setFormAlarms("ed", alarmsOf(e)); // (its URL: taken out, 2026-12-03)
     $("edCount").checked = !!e.count;
     calFillForm("ed", e); // (カレンダー その2 ②④⑨)
     cal3FillForm("ed", e); // (カレンダー その3 ①②③⑩)
@@ -19996,7 +19990,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // added meanwhile went with it)
     const before = JSON.parse(JSON.stringify(e)), made = [];
     const saved = (msg) => flash(msg, () => act(async () => { if (made.length) takeBack(events, made); await events.set(before.id, before); flash("元に戻しました"); }));
-    const fields = { title, date, time: time || undefined, labelId, endDate: undefined, endTime: undefined, memo: undefined, place: undefined, url: undefined, alarms: undefined, count: undefined, travel: undefined, ten: undefined, cands: undefined, checks: undefined, ...rest };
+    const fields = { title, date, time: time || undefined, labelId, endDate: undefined, endTime: undefined, memo: undefined, place: undefined, alarms: undefined, count: undefined, travel: undefined, ten: undefined, cands: undefined, checks: undefined, ...rest };
     if (e.repeat && editScope === "one") {
       // this turn alone: taken out of the plan, and kept as a plan of its own with what the form says
       const skip = [...new Set([...(e.skip || []), editingStart])], moved = date !== editingStart;
@@ -21170,9 +21164,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   const oftenWhen = (e) => (e.time ? `${e.time}${e.endTime ? "〜" + e.endTime : ""}` : "終日");
   const oftenChip = (e, label, onclick) => el("button", { type: "button", class: "chip-btn often", "aria-label": label, onclick }, e.title, el("small", {}, ` ${oftenWhen(e)}`));
-  // what a new one takes from it: its name, times, label, place, URL and 通知アラーム (not its memo, nor a repeat)
+  // what a new one takes from it: its name, times, label, place and 通知アラーム (not its memo, nor a repeat; its URL: taken
+  // out with the URL at the user's call, 2026-12-03, tools/REMOVED.md)
   const planFrom = (e, date) => dropUndef({ date, title: e.title, time: e.time || undefined, endTime: e.time && e.endTime ? e.endTime : undefined,
-    labelId: labelOf(e) ? e.labelId : undefined, place: e.place || undefined, url: e.url || undefined, alarms: e.alarms?.length ? [...e.alarms] : undefined, createdAt: Date.now() });
+    labelId: labelOf(e) ? e.labelId : undefined, place: e.place || undefined, alarms: e.alarms?.length ? [...e.alarms] : undefined, createdAt: Date.now() });
   function addOftenPlan(e, d) {
     let id = null;
     act(async () => { id = await events.add(planFrom(e, d)); });
@@ -21183,7 +21178,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("planTitle").value = e.title;
     $("planEndDate").value = "";
     $("planTime").value = e.time || ""; $("planEndTime").value = e.time && e.endTime ? e.endTime : "";
-    $("planPlace").value = e.place || ""; $("planUrl").value = e.url || ""; syncUrlOpen("plan");
+    $("planPlace").value = e.place || ""; // (its URL: taken out, 2026-12-03)
     setFormAlarms("plan", e.alarms || []);
     calFillForm("plan", e, true); // (カレンダー その2 ②⑨)
     cal3FillForm("plan", e, true); // (カレンダー その3 ⑥⑩: its alarms kept, its place on the map)
@@ -21381,7 +21376,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // 2026-12-03, tools/REMOVED.md. The plans read in before stay as they are, with their UID)
   // a plan out as an .ics file the iPhone's カレンダー (and the others) take in (カレンダー その6 ⑦, from the plan opened; all
   // the plans at once, under ほかのカレンダー, taken out with it at the user's call, 2026-12-03, tools/REMOVED.md): its repeat
-  // as RRULE, turns taken out as EXDATE, the place, memo, URL and label too. Times carry no zone, so they stay the clock
+  // as RRULE, turns taken out as EXDATE, the place, memo and label too (its URL: taken out with the URL at the user's
+  // call, 2026-12-03, tools/REMOVED.md). Times carry no zone, so they stay the clock
   // times they were written in; one with a start and no end lasts an hour there. One read in before keeps its UID
   function icsOf(list) {
     const esc = (t) => String(t).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
@@ -21408,7 +21404,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       }
       if (e.place) lines.push(`LOCATION:${esc(e.place)}`);
       if (e.memo) lines.push(`DESCRIPTION:${esc(e.memo)}`);
-      if (e.url) lines.push(`URL:${esc(e.url)}`);
       if (labelOf(e)) lines.push(`CATEGORIES:${esc(labelOf(e).name)}`);
       lines.push("END:VEVENT");
     }
@@ -24779,7 +24774,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月3日 23:33"; // ff1c629f (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月3日 23:50"; // 7def8824 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -32484,7 +32479,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (e.ten) lines.push(Array.isArray(e.cands) && e.cands.length ? "（仮）ほかの候補：" + e.cands.map((c) => fmtMDW(c.date) + (c.time ? " " + c.time : "")).join("、") : "（仮）");
     if (e.place) lines.push("場所：" + e.place);
     if (cal11Meet(e)) lines.push("集合：" + cal11MeetLine(e).slice(3)); // (その11 ⑩)
-    if (e.url) lines.push(e.url);
+    // (its URL: taken out with the URL at the user's call, 2026-12-03, tools/REMOVED.md)
     // (予約番号：…, その15 ⑦: taken out with it at the user's call, 2026-12-03, tools/REMOVED.md)
     if (e.memo) lines.push("", e.memo);
     return lines.join("\n");
@@ -35020,12 +35015,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren(p, twin ? [el("span", { class: "phrase" }, `${fmtMDW(d)}には、`), el("span", { class: "phrase" }, `もう「${oneLine(twin.e.title)}」`), el("span", { class: "phrase" }, `（${turnTimeText(twin)}）があります`)] : []);
   }
 
-  // ⑧ 電話: in the forms, a phone number under the URL; the plan opened offers 電話をかける at the top. (⑦ オンライン, over
+  // ⑧ 電話: in the forms, a phone number over 持ち物・準備 (under the URL till it was taken out, 2026-12-03); the plan
+  // opened offers 電話をかける at the top. (⑦ オンライン, over
   // 場所, with 参加する and a day's list's オンライン, taken out: the user's call, 2026-11-23, tools/REMOVED.md; online
   // kept on a plan stays, and does nothing)
   for (const f of ["plan", "ed"]) {
     const tel = el("input", { type: "tel", id: f + "Tel", maxlength: 30, autocomplete: "off", inputmode: "tel", placeholder: "電話番号", "aria-label": "電話番号" });
-    $(f + "Url").closest(".ffield").after(el("div", { class: "full ffield" }, tel));
+    $(f + "Checks").before(el("div", { class: "full ffield" }, tel));
   }
   const cal11TelHref = (v) => { const n = String(v || "").normalize("NFKC").replace(/[^\d+#*]/g, ""); return /\d{3,}/.test(n) ? `tel:${n}` : null; };
   function cal11QuickCard(e) {
@@ -36809,7 +36805,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["持ち物・準備", "予定ごとのチェックリスト。持ち物のセットも使えます。"],
       ["アイコン", "予定の名前の前に出すアイコン。"],
       // (予約番号, 「予約番号をコピー」: taken out with it at the user's call, 2026-12-03, tools/REMOVED.md)
-      ["場所・URL・電話・締め切り", "地図や経路を開く、電話をかける、申込や支払いの締め切り。"],
+      // (URL: taken out at the user's call, 2026-12-03, tools/REMOVED.md)
+      ["場所・電話・締め切り", "地図や経路を開く、電話をかける、申込や支払いの締め切り。"],
       // (ラベルの既定: its words, 「ラベルを選ぶと長さと場所が入ります。名前の言葉でラベルを自動で選べます。」, taken out at the
       // user's call, 2026-12-03, and its name, there alone after that, taken out too the same day; tools/REMOVED.md)
     ]],

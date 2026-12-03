@@ -138,7 +138,8 @@ let b;
   ok(w.startsWith("11/8〜11/14の予定\n11月10日（火）\n　13:00〜14:00 説明会\n11月11日（水）\n　10:00〜11:30 ゼミ\n　18:00〜19:00 英会話") && w.includes("　19:00〜21:00 飲み会（仮）"), "⑤ the week's plans", w);
   await p.locator("#calDayList .row-btn", { hasText: "面接" }).click(); await p.waitForTimeout(600);
   await p.click("#edShare"); await p.waitForTimeout(400);
-  ok((await copied()) === "面接\n11月12日（木） 14:00〜15:00\n場所：〇〇ビル 5F\nhttps://example.com/info", "⑤ a plan as words", await copied());
+  // (its URL, the line after 場所: taken out with the URL at the user's call, 2026-12-03, tools/REMOVED.md; the plan keeps it)
+  ok((await copied()) === "面接\n11月12日（木） 14:00〜15:00\n場所：〇〇ビル 5F", "⑤ a plan as words (no URL)", await copied());
   // ② a 移動時間 not among the choices (40 分) stays as it was
   ok((await p.inputValue("#edTravel")) === "40" && (await txt(p, "#edTravelFoot")) === "13:20 に出発", "② 40 分 kept in the form");
   // ⑨ its list for 11/12: checked off, the rest to ToDo
