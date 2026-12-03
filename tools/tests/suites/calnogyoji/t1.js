@@ -1,6 +1,6 @@
 // カレンダー (the user's call, 2026-11-30): 季節の行事 in the gear (カレンダーに出す, and 「節分・バレンタインデー・…・大晦日を、
 // 祝日のように（灰色で）出します。」) taken out, and the days it put on the calendar. On from before (gyoji): 七五三 (11/15)
-// not on the month, nor in 週, nor in its sheet; a holiday still one (勤労感謝の日, 11/23); 1日のふりかえりのお知らせ and 過ぎた
+// not on the month, nor in 週, nor in its sheet; a holiday still one (勤労感謝の日, 11/23); (1日のふりかえりのお知らせ: taken out, 2026-12-03) 過ぎた
 // 日, under it before, now just under ゴミの日; the setting kept as it was; no errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -31,12 +31,13 @@ const CAL = { id: "calendar", gyoji: true, updatedAt: 1 };
   // 5. the gear
   await p.click("#calSettings"); await p.waitForTimeout(900);
   const g = await p.evaluate(() => {
+    // (1日のふりかえりのお知らせ, there under ゴミの日 too: taken out at the user's call, 2026-12-03, tools/REMOVED.md)
     const hs = [...document.querySelectorAll("h3.group-head")], rev = hs.find((h) => h.textContent === "1日のふりかえりのお知らせ"), past = hs.find((h) => h.textContent === "過ぎた日");
     return { text: document.body.innerText, ev: !!document.getElementById("cal13EvOn") || !!document.getElementById("cal13EvForm"), head: hs.some((h) => h.textContent === "季節の行事"),
-      rev: !!rev, past: !!past, afterTrash: rev?.previousElementSibling?.id === "cal13TrashFoot" };
+      rev: !!rev, past: !!past, afterTrash: past?.previousElementSibling?.id === "cal13TrashFoot" };
   });
   ok(!g.head && !g.ev && !/季節の行事|祝日のように（灰色で）出します/.test(g.text), "5. the gear: no 季節の行事 (カレンダーに出す, its words)", { head: g.head, ev: g.ev });
-  ok(g.rev && g.past && g.afterTrash, "6. 1日のふりかえりのお知らせ and 過ぎた日 kept, just under ゴミの日", g.afterTrash);
+  ok(!g.rev && g.past && g.afterTrash, "6. 過ぎた日 kept, just under ゴミの日 (1日のふりかえりのお知らせ: taken out, 2026-12-03)", g);
   // (with no ゴミの日 put in, its foot hidden since its words were taken out, 2026-12-02: the form above it, looked at)
   await p.locator("#cal13TrashForm").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/calnogyoji.png" });

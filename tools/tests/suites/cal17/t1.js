@@ -95,10 +95,13 @@ let b;
   const printed = nos(await p.evaluate(() => window.__printed));
   ok(printed.startsWith("11/15〜11/21の予定") && printed.includes("11/16（月）09:00〜10:30線形代数（A101）10:00〜12:00ゼミ（研究棟）14:00〜15:00面接（本社）19:00〜20:00夕食") && printed.includes("11/21（土）18:00〜20:00映画"), "⑦ a line a day", printed);
 
-  // ⑧ the class's other turns
+  // ⑧ the class's other turns: those with a 回のメモ (a turn's ふりかえり, 11/2's, there too till the plan's ふりかえり was
+  // taken out at the user's call, 2026-12-03, tools/REMOVED.md: not now, kept in the plan as it was)
   await p.locator("#calDayList .row-btn", { hasText: "線形代数" }).first().click(); await p.waitForTimeout(700);
   const past = (await txts(p, ".cal17-past li")).map(nos);
-  ok(JSON.stringify(past) === '["11/23小テスト","11/9第6回行列式","11/2よかったよくわかった"]', "⑧ the latest first", past);
+  ok(JSON.stringify(past) === '["11/23小テスト","11/9第6回行列式"]', "⑧ the latest first (no ふりかえり)", past);
+  ok(await p.evaluate(() => [...document.querySelectorAll("#edCards h3.group-head")].some((h) => h.textContent === "ほかの回のメモ") && ![...document.querySelectorAll("#edCards h3.group-head")].some((h) => /ふりかえり/.test(h.textContent))), "⑧ its heading: ほかの回のメモ");
+  ok(JSON.stringify((await ev(p, "e4")).notes) === '{"2026-11-02":{"mood":"good","text":"よくわかった"}}', "⑧ 11/2's ふりかえり kept in the plan", (await ev(p, "e4")).notes);
   await p.click('[data-k="past-2026-11-09"]'); await p.waitForTimeout(700);
   ok((await p.inputValue("#edDate")) === "2026-11-09" && (await p.evaluate(() => window.__cal17.day())) === "2026-11-09", "⑧ that turn opened");
   await closeSheet(p);

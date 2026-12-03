@@ -66,11 +66,12 @@ const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwA
 
   // ⑧ 最近のはじめて, a card: taken out at the user's call (2026-11-18, tools/REMOVED.md)
   ok(!(await p.$('#sumCards [data-card="news"]')), "⑧ no 最近のはじめて");
-  // ① 予定 in the search: by its name, by its ふりかえり; one ahead of today, not yet
+  // ① 予定 in the search: by its name (by its ふりかえり: taken out with it at the user's call, 2026-12-03, tools/REMOVED.md:
+  // not found by it now); one ahead of today, not yet
   await p.fill("#recAll", "歯医者"); await wait(p, 400);
   ok((await txt(p, "#recFound .rec-found-say")) === "「歯医者」の記録 1 件" && JSON.stringify(await rows(p, "#recFound .rec9-plans > li")).includes("歯医者") && (await rows(p, "#recFound .rec-found-head")).join() === "予定1 件", "① 予定 found by its name", await rows(p, "#recFound .rec9-plans > li"));
   await p.fill("#recAll", "痛くなかった"); await wait(p, 400);
-  ok((await txt(p, "#recFound .rec-found-say")) === "「痛くなかった」の記録 1 件" && (await txt(p, "#recFound .rec9-plans li.dayhead")).startsWith("11月14日（土）"), "① and by its ふりかえり, on its day", await txt(p, "#recFound .rec9-plans"));
+  ok((await txt(p, "#recFound .rec-found-say")) === "「痛くなかった」に合う記録はありません。" && !(await p.$("#recFound .rec9-plans")), "① not by its ふりかえり (taken out, 2026-12-03)", await txt(p, "#recFound"));
   await p.fill("#recAll", "旅行"); await wait(p, 400);
   ok((await rows(p, "#recFound .rec-found-head")).join() === "日記1 件" && (await txt(p, "#recFound .rec-found-say")) === "「旅行」の記録 1 件", "① a plan ahead of today: not found yet", await rows(p, "#recFound .rec-found-head"));
   await p.fill("#recAll", "カフェ 日記"); await wait(p, 300);
@@ -118,9 +119,11 @@ const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwA
   await dl.saveAs(png);
   const buf = fs.readFileSync(png);
   ok(dl.suggestedFilename() === `tsumikasane-${today}.png` && buf.slice(1, 4).toString() === "PNG" && buf.readUInt32BE(16) === 1080 && buf.readUInt32BE(20) > 600, "⑩ a picture 1080 wide", [dl.suggestedFilename(), buf.readUInt32BE(16), buf.readUInt32BE(20)]);
-  // ④ 11/14: its plan's ふりかえり
+  // ④ 11/14: its plan's ふりかえり, taken out with it at the user's call (2026-12-03, tools/REMOVED.md): the plan there, no
+  // ふりかえり under it
   await p.click("#recDayPrev"); await wait(p, 400); await p.click("#recDayPrev"); await wait(p, 900);
-  ok((await txt(p, "#recDayTitle")) === "11月14日（土）" && (await txt(p, "#recDayBody .rec4-plans .rec9-note")) === "ふりかえり：よかった「痛くなかった」", "④ the plan's ふりかえり", await txt(p, "#recDayBody .rec4-plans"));
+  const plans14 = await txt(p, "#recDayBody .rec4-plans");
+  ok((await txt(p, "#recDayTitle")) === "11月14日（土）" && (plans14 || "").includes("歯医者") && !(await p.$("#recDayBody .rec4-plans .rec9-note")) && !/ふりかえり|痛くなかった/.test(plans14 || ""), "④ (taken out) the plan there, no ふりかえり under it", plans14);
   ok((await txt(p, "#recDayNote")) === "2 日前", "③ nothing more on a plain day", await txt(p, "#recDayNote"));
   // ③ a 祝日
   await p.click("#backBtn"); await wait(p, 700); await p.click("#backBtn"); await wait(p, 800);

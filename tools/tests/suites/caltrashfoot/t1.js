@@ -1,6 +1,7 @@
 // カレンダー (the user's call, 2026-12-02): under ゴミの日 in the gear, 「ゴミを出す曜日を入れると、日のシートに出て、前の日の夜か
 // その日の朝に通知でお知らせできます。」 (none put in yet) taken out, the words only. None put in: not there, the foot hidden; the
-// heading, the box to put one in (種類・曜日・第何週・追加) and お知らせ・いつ・時刻 kept, 1日のふりかえりのお知らせ next, no
+// heading, the box to put one in (種類・曜日・第何週・追加) and お知らせ・いつ・時刻 kept, 過ぎた日 next (1日のふりかえりのお知らせ,
+// there till it was taken out at the user's call, 2026-12-03, tools/REMOVED.md), no
 // further off than a heading is elsewhere. One put in (燃えるゴミ, 月・木): what it says then kept (「前の日の20:00に「あしたは
 // 〇〇の日」と通知で届けます。（お知らせはオフです）」), kept in the settings, said in the day's sheet (ゴミの日：燃えるゴミ); taken
 // out again (削除, pressed twice): the foot hidden again. Put in and on from before, the notifications not set up here: what it
@@ -60,7 +61,7 @@ const trashSet = async (p) => (await ls(p, "settings")).find((x) => x.id === "ca
   ok(a.foot && a.foot.hidden && !a.foot.shown && a.foot.text === "" && !GONE.test(body), "1. none put in: no 「ゴミを出す曜日を入れると、日のシートに出て、前の日の夜かその日の朝に通知でお知らせできます。」, the foot hidden", a.foot);
   ok(a.head && a.add && a.form && a.list && a.list.hidden, "2. ゴミの日 kept: the heading, the box to put one in (種類・曜日・第何週・追加), お知らせ・いつ・時刻", a);
   const room = await usual(p);
-  ok(a.next === "1日のふりかえりのお知らせ" && a.gap !== null && room.length && a.gap <= Math.max(...room) + 2, "3. 1日のふりかえりのお知らせ next, no further off than a heading is elsewhere", { next: a.next, gap: a.gap, usual: room });
+  ok(a.next === "過ぎた日" && a.gap !== null && room.length && a.gap <= Math.max(...room) + 2, "3. 過ぎた日 next (1日のふりかえりのお知らせ: taken out, 2026-12-03), no further off than a heading is elsewhere", { next: a.next, gap: a.gap, usual: room });
   await p.locator("#cal13TrashForm").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/caltrashnote-none.png" });
   ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), "4. no sideways scroll");

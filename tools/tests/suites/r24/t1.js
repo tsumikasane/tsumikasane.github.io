@@ -150,8 +150,9 @@ let b;
   let tds = await ls(p, "todos");
   ok(tds.length === 1 && tds[0].text === "スーツ" && tds[0].due === "2026-11-11" && tds[0].memo === "「面接」（11月12日（木））の準備" && (await toast(p)).includes("ToDoに 1 件を入れました"), "⑨ the one left to ToDo, due the day before", tds);
   ok(await noUndo(p), "⑨ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
-  // ⑩ not over yet: no ふりかえり; the edit form told apart by 移動時間 alone
-  ok(!(await p.isVisible("#edNoteText")), "⑩ none before it is over");
+  // ⑩ ふりかえり: taken out at the user's call (2026-12-03, tools/REMOVED.md): none here; the edit form told apart by
+  // 移動時間 alone
+  ok(!(await p.$("#edNoteText")), "⑩ (taken out) no ふりかえり");
   await p.selectOption("#edTravel", "60"); await p.waitForTimeout(150);
   await p.click("#sheetSave"); await p.waitForTimeout(600);
   ok((await ev(p, "e2")).travel === 60, "② a change of 移動時間 alone is saved");
@@ -166,24 +167,24 @@ let b;
   ok(!(await p.$('#calViews button[data-view="year"]')) && !(await p.$("#calYear")), "⑦ 年: gone");
   await p.close();
 
-  // ⑩ ふりかえり on 説明会 (11/10): kept, in the day's list, on 日記's page, found
+  // ⑩ ふりかえり: taken out at the user's call (2026-12-03, tools/REMOVED.md): 説明会 (11/10, over) opened, none to write;
+  // 英会話's of 11/4, kept in it as it was, not under it in the day's list, nor found by its words, nor on 日記's page for
+  // that day (calnoreview)
   p = await open();
   await openPlan(p, "11月10日", "説明会");
-  ok(await p.isVisible("#edNoteText"), "⑩ over: ふりかえり shows");
-  await p.click('#edCards [data-k="mood-good"]'); await p.waitForTimeout(300);
-  await p.fill("#edNoteText", "社員さんの話が面白かった"); await p.press("#edNoteText", "Enter"); await p.waitForTimeout(400);
-  let n7 = (await ev(p, "e7")).notes?.["2026-11-10"];
-  ok(n7 && n7.mood === "good" && n7.text === "社員さんの話が面白かった", "⑩ how it went and a word, kept", n7);
-  ok((await p.getAttribute('#edCards [data-k="mood-good"]', "aria-pressed")) === "true", "⑩ よかった pressed");
+  ok(!(await p.$("#edNoteText")) && !(await p.$('#edCards [data-k^="mood-"]')) && !/ふりかえり/.test(await txt(p, "#edCards") || ""), "⑩ (taken out) over: no ふりかえり to write", await txt(p, "#edCards"));
   await p.click("#sheetCancel"); await p.waitForTimeout(500);
-  ok((await txt(p, "#calDayList")).includes("よかった 社員さんの話が面白かった"), "⑩ under it in the day's list", await txt(p, "#calDayList"));
+  await p.click("#sheetDone"); await p.waitForTimeout(600);
+  await openDayOf(p, "11月4日");
+  ok((await txt(p, "#calDayList")).includes("英会話") && !(await txt(p, "#calDayList")).includes("発音をほめられた"), "⑩ (taken out) not under it in the day's list", await txt(p, "#calDayList"));
   await p.click("#sheetDone"); await p.waitForTimeout(600);
   await p.click("#calFind"); await p.waitForTimeout(500);
   await p.fill("#findText", "ほめられ"); await p.waitForTimeout(400);
-  ok((await txt(p, "#findList")).includes("英会話") && (await txt(p, "#findList")).includes("11月4日"), "⑩ found by its words, on its day", await txt(p, "#findList"));
+  ok(!(await txt(p, "#findList")).includes("英会話") && (await txt(p, "#findList")).includes("見つかりませんでした。"), "⑩ (taken out) not found by its words", await txt(p, "#findList"));
+  ok((await ev(p, "e5")).notes?.["2026-11-04"]?.text === "発音をほめられた", "⑩ the one written kept in the plan as it was", (await ev(p, "e5")).notes);
   await p.close();
   p = await open(make(), "10:00", "2026-11-04", "journal");
-  ok((await txt(p, "#jnPlanNotes")).includes("英会話") && (await txt(p, "#jnPlanNotes")).includes("発音をほめられた") && await p.isVisible("#jnPlanNotes"), "⑩ on 日記's page for that day", await txt(p, "#jnPlanNotes"));
+  ok(!(await p.$("#jnPlanNotes")) && !(await p.evaluate(() => document.body.innerText)).includes("発音をほめられた"), "⑩ (taken out) not on 日記's page for that day");
   await p.close();
 
   // ⑨ あしたの準備 (きょう, from 20:00): what is left for tomorrow

@@ -103,8 +103,8 @@ let b;
 
   // ⑦ 重なっている予定, in 予定; ⑧ ふりかえり (予定's third view) taken off 2026-11-23, the user's call, with その3 ⑤'s
   // 繰り返し beside it: no 見方 to switch (これからの予定 itself taken out at the user's call, 2026-12-02), the label chips
-  // under the field; the plans' ふりかえり kept,
-  // and found by their words
+  // under the field; the plans' ふりかえり kept as they were (the plan's ふりかえり itself taken out at the user's call,
+  // 2026-12-03, tools/REMOVED.md: its words find nothing now)
   p = await open();
   await p.click("#calFind"); await p.waitForTimeout(700);
   ok(nos(await txt(p, ".cal7-clash")).includes("面接と歯医者") && nos(await txt(p, ".cal7-clash")).includes("11/17（火）"), "⑦ 面接 runs into 歯医者", await txt(p, ".cal7-clash"));
@@ -120,7 +120,7 @@ let b;
   const e8 = await ev(p, "e8"), e9 = await ev(p, "e9");
   ok(e8?.notes?.["2026-11-10"]?.text === "楽しかった" && e9?.notes?.["2026-11-12"]?.mood === "bad", "the plans' ふりかえり kept as they were", [e8?.notes, e9?.notes]);
   await p.fill("#findText", "楽しかった"); await p.waitForTimeout(500);
-  ok(nos(await txt(p, "#findList")).includes("サークル"), "a ふりかえり's words still find its plan", await txt(p, "#findList"));
+  ok(!nos(await txt(p, "#findList")).includes("サークル") && nos(await txt(p, "#findList")).includes("見つかりませんでした。"), "a ふりかえり's words: its plan not found by them (taken out, 2026-12-03)", await txt(p, "#findList"));
   await closeSheet(p);
   // a plan's own 繰り返し stays (the user's call: 予定を追加における繰り返しの機能はそのまま): picked in 新しい予定, kept;
   // in the plan opened, there too

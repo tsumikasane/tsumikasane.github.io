@@ -99,26 +99,29 @@ let b;
 
   // ⑦ the notifications (② 出発の前にも, まもなく出発: taken out at the user's call with 出発のお知らせ, 2026-11-30,
   // tools/REMOVED.md: none, though its 10 minutes are kept in the settings)
+  // (⑦ 1日のふりかえりのお知らせ: taken out with the plan's ふりかえり at the user's call, 2026-12-03, tools/REMOVED.md: none,
+  // though it was on in the settings, kept there as it was)
   let al = await alarms(p);
-  const rev = al.find((a) => a.tag === "cal-review:2026-11-16");
   ok(!al.some((a) => /^cal-(soon|leave):/.test(a.tag) || /まもなく出発|そろそろ出発/.test(a.title)), "② no まもなく出発 (taken out)", al.map((a) => a.tag));
-  ok(rev && iso(rev) === "2026-11-16T12:30:00.000Z" && rev.title === "きょうの予定のふりかえり" && rev.body.startsWith("2件：線形代数・面接。"), "⑦ at 21:30", rev);
+  ok(!al.some((a) => /^cal-review:/.test(a.tag) || /の予定のふりかえり/.test(a.title)), "⑦ (taken out) no 1日のふりかえり", al.filter((a) => /review|ふりかえり/.test(a.tag + a.title)));
 
-  // ⑧ the days gone by, from the gear (⑦ there too; ② 出発の前にも taken out, 2026-11-30)
+  // ⑧ the days gone by, from the gear (⑦ 1日のふりかえりのお知らせ, taken out 2026-12-03, and ② 出発の前にも, 2026-11-30: not)
   await p.click("#calSettings"); await p.waitForTimeout(800);
-  ok(!(await p.$("#cal14Soon")) && await p.isChecked("#cal14ReviewOn"), "⑦ in the gear; ② 出発の前にも not");
+  ok(!(await p.$("#cal14Soon")) && !(await p.$("#cal14ReviewOn")) && !(await p.evaluate(() => [...document.querySelectorAll("h3.group-head")].some((h) => h.textContent === "1日のふりかえりのお知らせ"))), "⑦ and ② not in the gear");
+  ok(JSON.stringify((await setting(p, "calendar")).review14) === '{"on":true,"at":"21:30"}', "⑦ its setting kept as it was", (await setting(p, "calendar")).review14);
   await p.click("#cal14PastDim"); await p.waitForTimeout(400);
   ok((await setting(p, "calendar")).pastDim === true, "⑧ on");
   await closeSheet(p);
   ok(await p.evaluate(() => { const c = (md) => [...document.querySelectorAll(".cal-day")].find((x) => x.getAttribute("aria-label").startsWith(md)); return c("11月15日").classList.contains("cal14-past") && !c("11月16日").classList.contains("cal14-past"); }), "⑧ the days before today paler");
   ok(!p.errs.length, "no error on the way", p.errs);
 
-  // ⑦ none today once all of today's have their ふりかえり
+  // ⑦ (taken out, 2026-12-03) none, with today's ふりかえり written before or not; those written kept as they were
   const d2 = make();
   for (const e of d2.events) if (e.id === "e1" || e.id === "e8") e.notes = { [today]: { mood: "good", text: "よかった" } };
   p = await open("10:00", today, d2);
   al = await alarms(p);
-  ok(!al.some((a) => a.tag === "cal-review:2026-11-16") && al.some((a) => a.tag === "cal-review:2026-11-17"), "⑦ today's gone once looked back on, tomorrow's there");
+  ok(!al.some((a) => /^cal-review:/.test(a.tag)), "⑦ (taken out) none, today's or tomorrow's");
+  ok((await ev(p, "e1")).notes?.[today]?.text === "よかった" && (await ev(p, "e8")).notes?.[today]?.mood === "good", "⑦ the ふりかえり written kept as they were");
   ok(!p.errs.length, "no error", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");
