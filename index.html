@@ -5044,10 +5044,22 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .bd2-sec + .bd2-sec { padding-top: 12px; border-top: .5px solid var(--separator); }
 .bd2-sec-head { font-weight: 700; }
 .bd2-sleep-v { font-variant-numeric: tabular-nums; color: var(--fg); font-size: 18px; font-weight: 700; }
-/* 寝た and 起きた side by side, each its word over its field */
-.bd2-sleep-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
-.bd2-sleep-row label { display: grid; gap: 4px; justify-items: start; min-width: 0; font-size: var(--t-foot); color: var(--muted); }
-.bd2-sleep-row input { width: 100%; max-width: 11em; min-height: 40px; min-width: 0; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); font-size: var(--t-body, 16px); line-height: 1.3; }
+/* 寝た and 起きた as a plan's 開始 and 終了 in the calendar (the user's call, 2026-12-03: tidied; each its word over its
+   field, side by side, before): a row each, its mark and word on the left and its time a grey capsule on the right, a line
+   between. The capsule pressed opens the time's own picker (its field, unseen, over the capsule), the capsule in the tint
+   while it is open; with no time, --:-- in grey. The two capsules as wide as each other */
+.bd2-sleep-rows { display: flex; flex-direction: column; }
+.bd2-sleep-rows > * + * { border-top: .5px solid var(--separator); }
+.bd2-sleep-line { display: flex; align-items: center; justify-content: space-between; column-gap: 12px; min-height: 52px; }
+.bd2-sleep-name { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.bd2-sleep-name .icon { flex: none; color: var(--muted); }
+.bd2-sleep-pill { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 5.4em; min-height: 36px; padding: 0 14px; border-radius: 999px; background: var(--fill); color: var(--fg); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
+.bd2-sleep-pill.none { color: var(--muted); font-variant-numeric: normal; }  /* (--:-- close together, not spaced out as figures are) */
+.bd2-sleep-pill:has(input:focus) { color: var(--accent); }
+.bd2-sleep-pill:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.bd2-sleep-pill:active { background: var(--fill-press); }
+/* (its field over it, a 44px reach, unseen; 16px so the iPhone doesn't zoom in on it) */
+.bd2-sleep-pill input { position: absolute; top: -4px; left: 0; width: 100%; height: calc(100% + 8px); min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 16px; cursor: pointer; -webkit-appearance: none; appearance: none; }
 .bd2-daily .sub { margin: 0; }
 /* ⑩ 取り込み */
 .bd2-import textarea { width: 100%; min-height: 6.5em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
@@ -24823,7 +24835,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月3日 19:11"; // 92777903 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月3日 21:01"; // 6d80065e (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -44854,6 +44866,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (let i = 0; i < 7; i++) { const m = bd2SleepMins(bd2Day(addDays(d, -i))); if (m) xs.push(m); }
     return xs.length >= 3 ? Math.round(sum(xs, (m) => m) / xs.length) : 0;
   }
+  // each capsule's time as its field has it (00:30), or --:-- in grey while it has none
+  function bd2SleepPills(box) {
+    for (const p of box.querySelectorAll(".bd2-sleep-pill")) {
+      const v = p.querySelector("input").value, has = isHm(v);
+      p.querySelector(".bd2-sleep-t").textContent = has ? v : "--:--";
+      p.classList.toggle("none", !has);
+    }
+  }
   function renderBd2Daily() {
     const box = $("bd2Daily"), d = viewDate, x = bd2Day(d);
     const inUse = box.contains(document.activeElement) && document.activeElement.matches("input, select") && box.dataset.day === d;
@@ -44862,11 +44882,20 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       const bed = el("input", { type: "time", id: "bd2Bed", value: x?.bed || "", "aria-label": "寝た時刻" }), wake = el("input", { type: "time", id: "bd2Wake", value: x?.wake || "", "aria-label": "起きた時刻" });
       const save = () => { const y = bd2Day(d), b = isHm(bed.value) ? bed.value : undefined, w = isHm(wake.value) ? wake.value : undefined; if (b !== y?.bed || w !== y?.wake) bd2PutDay(d, { bed: b, wake: w }); };
       bed.addEventListener("change", save); wake.addEventListener("change", save);
+      // (the user's call, 2026-12-03: tidied, as a plan's 開始 and 終了 in the calendar) a row each, its mark and word, and
+      // its time a grey capsule with the field over it, unseen: pressed, the time's own picker (as the field opened it before)
+      const pill = (f) => {
+        f.addEventListener("click", () => { try { f.showPicker?.(); } catch {} });
+        f.addEventListener("input", () => bd2SleepPills(box));
+        return el("label", { class: "bd2-sleep-pill" }, el("span", { class: "bd2-sleep-t", "aria-hidden": "true" }), f);
+      };
+      const line = (mark, word, f) => el("div", { class: "bd2-sleep-line" }, el("span", { class: "bd2-sleep-name" }, icon(mark, 18), el("span", {}, word)), pill(f));
       setChildren(box,
         el("div", { class: "bd2-sec" }, el("div", { class: "row-between" }, el("span", { class: "bd2-sec-head" }, "睡眠"), el("span", { class: "bd2-sleep-v" })),
-          el("div", { class: "bd2-sleep-row" }, el("label", {}, el("span", {}, "寝た"), bed), el("label", {}, el("span", {}, "起きた"), wake)),
+          el("div", { class: "bd2-sleep-rows" }, line("moon", "寝た", bed), line("sun", "起きた", wake)),
           el("p", { class: "sub bd2-sleep-note" })));
     }
+    bd2SleepPills(box);
     // the numbers, as they are now (a time just changed in its field too)
     const mins = bd2SleepMins(x), avg = bd2SleepAvg(d);
     box.querySelector(".bd2-sleep-v").textContent = mins ? keepUnits(durText(mins)) : "—";
