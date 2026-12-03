@@ -1,6 +1,6 @@
 // カレンダー (the user's call, 2026-11-30): the gear's 「古い予定の整理」 (1・2・3年より前, ありません/○件, 削除, 「終わった予定
 // （繰り返しは終わったもの）をまとめて削除します。授業の時間割の予定は残します。」) taken out. With plans over two years
-// ago, a repeat ended and a class: none of it in the gear; 「最近削除した予定」 kept, just after ほかのカレンダー's foot; the
+// ago, a repeat ended and a class: none of it in the gear; 「最近削除した予定」 kept, just after ほかのカレンダー's list (the words under it: taken out, 2026-12-03); the
 // plans as they were; not named among what the calendar does; no errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -23,10 +23,10 @@ const EVS = [
   const g = await p.evaluate(() => {
     const t = document.getElementById("cal9Trash"), card = t?.closest(".card"), prev = card?.previousElementSibling;
     return { text: document.body.innerText, old: !!document.querySelector(".cal6-old, #cal6OldDel, #cal6OldYears, #cal6OldN"), trash: !!t,
-      afterFoot: !!prev && prev.matches("p.group-foot") && !!prev.previousElementSibling?.contains(document.getElementById("icsExport")) };
+      afterList: !!prev && prev.matches("ul.list") && prev.contains(document.getElementById("icsExport")) }; // (the words under it, between them: taken out, 2026-12-03)
   });
   ok(!g.old && !/古い予定の整理|まとめて削除します|授業の時間割の予定は残します/.test(g.text), "1. no 「古い予定の整理」 in the gear (old plans there to tidy)", { old: g.old });
-  ok(g.trash && g.afterFoot, "2. 「最近削除した予定」 kept, just after ほかのカレンダー's foot", g);
+  ok(g.trash && g.afterList, "2. 「最近削除した予定」 kept, just after ほかのカレンダー's list", g);
   await p.locator("#cal9Trash").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/calnooldtidy.png" });
   ok(JSON.stringify(await ls(p, "events")) === JSON.stringify(EVS), "3. the plans as they were");

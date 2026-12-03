@@ -9105,7 +9105,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <li class="btn-row"><label class="row-btn ics-in"><input type="file" id="icsFile" accept=".ics,text/calendar" class="sr-only"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-import"/></svg>.ics の予定を読み込む</label></li>
           <li class="btn-row"><button type="button" class="row-btn" id="icsExport"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-export"/></svg>予定を .ics で書き出す</button></li>
         </ul>
-        <p class="group-foot"><span class="phrase">iPhoneやGoogleのカレンダー、時間割などの .ics ファイルから予定を取り込めます。</span><span class="phrase">書き出したファイルは、ほかのカレンダーに取り込めます。</span></p>
+        <!-- (the words under it — 「iPhoneやGoogleのカレンダー、時間割などの .ics ファイルから予定を取り込めます。」「書き出した
+             ファイルは、ほかのカレンダーに取り込めます。」, and those カレンダー その15 ② and その16 ⑨ put after them: taken out at
+             the user's call, 2026-12-03, tools/REMOVED.md; the buttons kept) -->
       </div>
       <!-- ToDo's lists, the tabs over its list (the user's call: apart from the labels), and its own labels (the user's call:
            they were the calendar's), from ToDo's 編集 -->
@@ -24753,7 +24755,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月3日 2:24"; // 5573add6 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月3日 9:12"; // 0b4d7945 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -34669,8 +34671,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   {
     const btn = el("button", { type: "button", class: "link-btn sheet-row", id: "cal9Trash" }, "最近削除した予定");
     btn.addEventListener("click", () => { closeSheet(true); trashOf = "events"; trashBack = "calendar"; renderTrash(); showTab("trash"); });
-    const foot = [...$("labelsGroup").querySelectorAll("p.group-foot")].find((p) => p.previousElementSibling?.contains($("icsExport"))); // (where その6 ⑧ 古い予定の整理 was, before it was taken out, 2026-11-30)
-    (foot || $("icsExport").closest("ul")).after(el("div", { class: "card cal9-trash" }, btn));
+    // (where その6 ⑧ 古い予定の整理 was, before it was taken out, 2026-11-30: after ほかのカレンダー's list, the words under
+    // it taken out at the user's call, 2026-12-03)
+    $("icsExport").closest("ul").after(el("div", { class: "card cal9-trash" }, btn));
   }
   const cal9TrashN = () => trashItems().filter((t) => t.store === "events").length;
 
@@ -36154,10 +36157,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const name = `tsumikasane-calendar-${todayKey}.csv`, how = await handOut(new Blob([csvOf(rows)], { type: "text/csv" }), name);
     if (how) flash(how === "shared" ? `予定 ${rows.length - 1}件を書き出しました` : `「${name}」を書き出しました`);
   });
-  {
-    const foot = $("icsExport").closest("ul").nextElementSibling;
-    if (foot?.classList.contains("group-foot")) foot.append(el("span", { class: "phrase" }, "表（CSV）は、Excelなどで開けます。"));
-  }
+  // (under ほかのカレンダー, 「表（CSV）は、Excelなどで開けます。」: taken out with the words there at the user's call,
+  // 2026-12-03, tools/REMOVED.md)
 
   // ③ 仮の予定の候補 (候補から決める): under each day, what it runs into there (the plans with a time and the shifts, as the
   // forms say it), or for one all day, the day's other plans; else that it is free
@@ -36628,8 +36629,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const input = el("input", { type: "file", id: "cal16CsvFile", accept: ".csv,.tsv,.txt,text/csv,text/tab-separated-values", class: "sr-only" });
     input.addEventListener("change", (ev) => { const f = ev.target.files?.[0]; ev.target.value = ""; if (f) cal16ImportCsv(f); });
     $("cal15Csv").closest("li").after(el("li", { class: "btn-row" }, el("label", { class: "row-btn ics-in", id: "cal16CsvIn" }, input, icon("import", 22), "表（CSV）から予定を読み込む")));
-    const foot = $("icsExport").closest("ul").nextElementSibling;
-    if (foot?.classList.contains("group-foot")) foot.append(el("span", { class: "phrase" }, "表から読み込むときは、1行目の「日付」「開始」「終了」「予定」「場所」「メモ」などの列で読み取ります。"));
+    // (under ほかのカレンダー, 「表から読み込むときは、1行目の「日付」「開始」「終了」「予定」「場所」「メモ」などの列で読み取
+    // ります。」: taken out with the words there at the user's call, 2026-12-03, tools/REMOVED.md; the columns are read as
+    // before)
   }
 
   // ⑩ 通知に持ち物 (通知アラーム, 時刻で決めた通知; 出発のお知らせ taken out, 2026-11-30): the plan's 持ち物・準備 not yet checked for that turn,
