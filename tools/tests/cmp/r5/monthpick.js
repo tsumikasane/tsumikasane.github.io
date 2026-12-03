@@ -13,7 +13,7 @@ const ok = (c, m, x) => { if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') +
   const t0 = await title();
   await p.tap('#calMonthBtn'); await p.waitForTimeout(600);
   const st = await p.evaluate(() => ({ open: daySheet.open, title: sheetTitle.textContent, cancel: !sheetCancel.hidden && sheetCancel.textContent, done: !sheetDone.hidden && sheetDone.textContent, cols: mpWheels.querySelectorAll('.wheel-col').length, band: !!mpWheels.querySelector('.wheel-band'), today: !!document.getElementById('mpToday') }));
-  ok(st.open && st.title === '月を選ぶ' && st.cancel === 'キャンセル' && st.done === '完了' && st.cols === 2 && st.band && !st.today, 'the picker: two wheels in a band, キャンセル and 完了 (今月に戻る: taken out, 2026-12-03)', st);
+  ok(st.open && st.title === '' && st.cancel === 'キャンセル' && st.done === '完了' && st.cols === 2 && st.band && !st.today, 'the picker: two wheels in a band, キャンセル and 完了 (今月に戻る and the words 月を選ぶ between them: taken out, 2026-12-03)', st);
   ok(JSON.stringify(await band()) === JSON.stringify(t0.match(/(\d+年)(\d+月)/).slice(1)), 'it starts at the month on show', await band());
   await p.screenshot({ path: `${out}/mp_open.png` });
   // turn the year two rows down, the month three rows up (by touch-like scrolling), then 完了
