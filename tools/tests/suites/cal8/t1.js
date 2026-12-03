@@ -91,11 +91,11 @@ let b;
   await closeSheet(p);
 
   // ⑧ the month printed (「この月を印刷・PDFにする」 in the month picker): taken out at the user's call (2026-12-02,
-  // tools/REMOVED.md): no such button there, nothing printed; 今月に戻る kept (日数で探す, under it: taken out too, 2026-12-02)
+  // tools/REMOVED.md): no such button there, nothing printed (日数で探す, under it: taken out too, 2026-12-02; 今月に戻る, 2026-12-03)
   await p.evaluate(() => { window.__printed = null; window.print = () => { window.__printed = document.getElementById("cal8Print")?.innerText.replace(/\s+/g, " "); }; });
   await p.click("#calMonthBtn"); await p.waitForTimeout(800);
   const mp = await p.evaluate(() => { const v = document.getElementById("monthView"); return { btn: !!document.getElementById("cal8PrintBtn"), said: /この月を印刷|PDFにする/.test(v.innerText), today: !!document.getElementById("mpToday"), jump: !!v.querySelector(".cal6-jump"), printed: window.__printed, box: !!document.getElementById("cal8Print") }; });
-  ok(!mp.btn && !mp.said && mp.today && !mp.jump && mp.printed === null && !mp.box, "⑧ (taken out) この月を印刷・PDFにする: not in the month picker, nothing printed; 今月に戻る kept (日数で探す: taken out too)", mp);
+  ok(!mp.btn && !mp.said && !mp.today && !mp.jump && mp.printed === null && !mp.box, "⑧ (taken out) この月を印刷・PDFにする: not in the month picker, nothing printed (日数で探す and 今月に戻る: taken out too)", mp);
   await closeSheet(p);
 
   // ⑦ the keyboard

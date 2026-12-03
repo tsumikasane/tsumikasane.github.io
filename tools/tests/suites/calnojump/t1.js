@@ -1,8 +1,8 @@
 // カレンダー (the user's call, 2026-12-02): 「日数で探す」 in the month picker (the day a number of days from today:
 // きょうから○日後 typed, or 7日後・30日後・100日後・365日後 at a press, and that day at その日へ) taken out, the whole of it.
 // In the month picker, as it opens and with the wheels turned: no heading, no box for the days, no chips, no その日へ, no
-// words of it; under the wheels 今月に戻る alone, the room above it as before; 完了 still goes to the month on the wheels,
-// 今月に戻る still comes back. 予定 (the magnifier) still opens a day typed as 「100日後」 (その11 ⑨ 日付で探す, kept): the
+// words of it; nothing under the wheels (今月に戻る: taken out too, 2026-12-03); 完了 still goes to the month on the
+// wheels, and back to this month the same way. 予定 (the magnifier) still opens a day typed as 「100日後」 (その11 ⑨ 日付で探す, kept): the
 // day offered, and pressed, open with its plan; the plans kept as they were; no sideways scroll; no errors; the real
 // notification server never asked
 const { chromium } = require("playwright");
@@ -47,8 +47,7 @@ const sheetOpen = (p) => p.evaluate(() => document.getElementById("daySheet").op
   await p.click("#calMonthBtn"); await p.waitForTimeout(800);
   let a = await look(p);
   ok(a.open && !a.els && !GONE.test(a.text), "1. no 日数で探す in the month picker (no heading, no box, no 7日後〜365日後, no その日へ, no words of it)", { els: a.els, said: a.text.match(GONE)?.[0] });
-  ok(JSON.stringify(a.order) === JSON.stringify(["mpWheels", "mpToday"]), "2. under the wheels: 今月に戻る alone", a.order);
-  ok(a.gaps.length === 1 && Math.abs(a.gaps[0] - 16) <= 2, "3. 今月に戻る the room from the wheels it had (16, as before)", a.gaps);
+  ok(JSON.stringify(a.order) === JSON.stringify(["mpWheels"]) && !a.gaps.length, "2–3. under the wheels: nothing (今月に戻る: taken out too, 2026-12-03)", a.order);
   ok(!a.wide, "4. no sideways scroll");
   await p.screenshot({ path: out + "/calnojump.png" });
 
@@ -58,10 +57,12 @@ const sheetOpen = (p) => p.evaluate(() => document.getElementById("daySheet").op
   ok(a.open && !a.els && !GONE.test(a.text), "5. the wheels turned to 11月: still no 日数で探す", { els: a.els, said: a.text.match(GONE)?.[0] });
   await p.click("#sheetDone"); await p.waitForTimeout(800);
   ok((await month(p) || "").includes("2026年11月") && !(await sheetOpen(p)), "6. 完了: the calendar goes to 2026年11月", await month(p));
-  // 7. 今月に戻る
+  // 7. (今月に戻る: taken out too, 2026-12-03, tools/REMOVED.md): not there; back to 2026年12月 by the wheels (12月, 完了)
   await p.click("#calMonthBtn"); await p.waitForTimeout(800);
-  await p.click("#mpToday"); await p.waitForTimeout(800);
-  ok((await month(p) || "").includes("2026年12月") && !(await sheetOpen(p)), "7. 今月に戻る: back to 2026年12月", await month(p));
+  ok(!(await p.$("#mpToday")) && !/今月に戻る/.test((await look(p)).text), "7. (今月に戻る: taken out too) not there", (await look(p)).text.slice(-120));
+  await p.click("#mpM-12"); await p.waitForTimeout(600);
+  await p.click("#sheetDone"); await p.waitForTimeout(800);
+  ok((await month(p) || "").includes("2026年12月") && !(await sheetOpen(p)), "7. back to 2026年12月 by the wheels (12月, 完了)", await month(p));
 
   // 8–9. 予定 (the magnifier), 「100日後」 typed (その11 ⑨ 日付で探す, kept): the day offered, and pressed, open
   await p.click("#calFind"); await p.waitForTimeout(700);

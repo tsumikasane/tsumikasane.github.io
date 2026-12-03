@@ -1,9 +1,9 @@
 // カレンダー (the user's call, 2026-12-02): the month picker's 「○年○月のまとめ」 under the wheels (the month in their band
 // summed up as they turned: plans and their hours, called off, the busiest day, the labels, shifts and 費用) taken out,
 // the whole of it. With plans, labels, shifts and a 費用 in the month: no まとめ under the wheels (no heading, no list, no
-// words of it), at the start or with the wheels turned; under them 今月に戻る alone, the room above it as before
-// (この月を印刷・PDFにする and 日数で探す, under it, taken out too, 2026-12-02: not there); the wheels still take the month
-// in their band (完了 goes there); 今月に戻る still works; the plans, labels, shifts and 費用 kept as they were; no
+// words of it), at the start or with the wheels turned; nothing under them (この月を印刷・PDFにする and 日数で探す, taken
+// out too, 2026-12-02, and 今月に戻る, 2026-12-03: not there); the wheels still take the month in their band (完了 goes
+// there, and back to this month the same way); the plans, labels, shifts and 費用 kept as they were; no
 // sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -53,8 +53,7 @@ const month = (p) => txt(p, "#calMonthName");
   await p.click("#calMonthBtn"); await p.waitForTimeout(800);
   let a = await look(p);
   ok(a.open && !a.sum && !GONE.test(a.text), "1. no 「2026年12月のまとめ」 under the wheels (no heading, no list, no words of it)", { sum: a.sum, said: a.text.match(GONE)?.[0], text: a.text.slice(0, 200) });
-  ok(JSON.stringify(a.order) === JSON.stringify(["mpWheels", "mpToday"]), "2. under the wheels: 今月に戻る alone (日数で探す: taken out too, 2026-12-02)", a.order);
-  ok(a.gaps.length === 1 && Math.abs(a.gaps[0] - 16) <= 2, "3. 今月に戻る the room from the wheels it had (16, as before)", a.gaps);
+  ok(JSON.stringify(a.order) === JSON.stringify(["mpWheels"]) && !a.gaps.length, "2–3. under the wheels: nothing (今月に戻る: taken out too, 2026-12-03)", a.order);
   ok(!a.wide, "4. no sideways scroll");
   await p.screenshot({ path: out + "/calnomonthsum.png" });
 
@@ -69,10 +68,12 @@ const month = (p) => txt(p, "#calMonthName");
   await p.click("#sheetDone"); await p.waitForTimeout(800);
   ok((await month(p) || "").includes("2026年11月") && !(await p.evaluate(() => document.getElementById("daySheet").open)), "7. 完了: the calendar goes to 2026年11月", await month(p));
 
-  // 8. 今月に戻る
+  // 8. (今月に戻る: taken out too, 2026-12-03, tools/REMOVED.md): not there; back to 2026年12月 by the wheels (12月, 完了)
   await p.click("#calMonthBtn"); await p.waitForTimeout(800);
-  await p.click("#mpToday"); await p.waitForTimeout(800);
-  ok((await month(p) || "").includes("2026年12月") && !(await p.evaluate(() => document.getElementById("daySheet").open)), "8. 今月に戻る: back to 2026年12月", await month(p));
+  ok(!(await p.$("#mpToday")) && !/今月に戻る/.test((await look(p)).text), "8. (今月に戻る: taken out too) not there", (await look(p)).text.slice(-120));
+  await p.click("#mpM-12"); await p.waitForTimeout(600);
+  await p.click("#sheetDone"); await p.waitForTimeout(800);
+  ok((await month(p) || "").includes("2026年12月") && !(await p.evaluate(() => document.getElementById("daySheet").open)), "8. back to 2026年12月 by the wheels (12月, 完了)", await month(p));
 
   // 9. 日数で探す (100日後, その日へ): taken out too (2026-12-02): nothing of it in the month picker
   await p.click("#calMonthBtn"); await p.waitForTimeout(800);

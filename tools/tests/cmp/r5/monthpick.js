@@ -12,8 +12,8 @@ const ok = (c, m, x) => { if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') +
   const band = () => p.evaluate(() => [...mpWheels.querySelectorAll('.wheel-col')].map((c) => c.querySelector('.wheel-item.on')?.textContent));
   const t0 = await title();
   await p.tap('#calMonthBtn'); await p.waitForTimeout(600);
-  const st = await p.evaluate(() => ({ open: daySheet.open, title: sheetTitle.textContent, cancel: !sheetCancel.hidden && sheetCancel.textContent, done: !sheetDone.hidden && sheetDone.textContent, cols: mpWheels.querySelectorAll('.wheel-col').length, band: !!mpWheels.querySelector('.wheel-band'), today: !!mpToday }));
-  ok(st.open && st.title === '月を選ぶ' && st.cancel === 'キャンセル' && st.done === '完了' && st.cols === 2 && st.band, 'the picker: two wheels in a band, キャンセル and 完了', st);
+  const st = await p.evaluate(() => ({ open: daySheet.open, title: sheetTitle.textContent, cancel: !sheetCancel.hidden && sheetCancel.textContent, done: !sheetDone.hidden && sheetDone.textContent, cols: mpWheels.querySelectorAll('.wheel-col').length, band: !!mpWheels.querySelector('.wheel-band'), today: !!document.getElementById('mpToday') }));
+  ok(st.open && st.title === '月を選ぶ' && st.cancel === 'キャンセル' && st.done === '完了' && st.cols === 2 && st.band && !st.today, 'the picker: two wheels in a band, キャンセル and 完了 (今月に戻る: taken out, 2026-12-03)', st);
   ok(JSON.stringify(await band()) === JSON.stringify(t0.match(/(\d+年)(\d+月)/).slice(1)), 'it starts at the month on show', await band());
   await p.screenshot({ path: `${out}/mp_open.png` });
   // turn the year two rows down, the month three rows up (by touch-like scrolling), then 完了
@@ -38,10 +38,13 @@ const ok = (c, m, x) => { if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') +
   ok((await band())[0] === '2029年', 'a key: the next year', await band());
   await p.keyboard.press('Escape'); await p.waitForTimeout(500);
   ok((await title()) === '2028年8月' && !(await p.evaluate(() => daySheet.open)), 'Esc: as it was', await title());
-  // 今月に戻る
+  // (今月に戻る under the wheels: taken out at the user's call, 2026-12-03, tools/REMOVED.md): not there; this month again
+  // from the calendar's tab pressed again, as before
   await p.tap('#calMonthBtn'); await p.waitForTimeout(600);
-  await p.tap('#mpToday'); await p.waitForTimeout(600);
-  ok((await title()) === t0, '今月に戻る: this month', await title());
+  ok(!(await p.$('#mpToday')) && !/今月に戻る/.test(await p.evaluate(() => monthView.innerText)), 'no 今月に戻る under the wheels');
+  await p.tap('#sheetCancel'); await p.waitForTimeout(600);
+  await p.tap('#menu button[data-tab="calendar"]'); await p.waitForTimeout(600);
+  ok((await title()) === t0, 'the calendar\'s tab again: this month', await title());
   // in 日 (週's 1日 since 2026-11-27, 月・週 at the foot): 完了 goes to the month's 1st
   if (await p.$('#calViews button[data-view="day"]')) await p.tap('#calViews button[data-view="day"]');
   else { await p.tap('#calViews button[data-view="week"]'); await p.waitForTimeout(300); await p.tap('#calDays button[data-days="1"]'); }

@@ -32,12 +32,12 @@ let b;
   ok(!p.errs.length, "the page opens, no error", p.errs);
 
   // ② the month summed up under the picker's wheels (「2026年11月のまとめ」): taken out at the user's call (2026-12-02,
-  // tools/REMOVED.md): none there; under the wheels 今月に戻る alone (この月を印刷・PDFにする and ③ 日数で探す: taken out
-  // too, 2026-12-02)
+  // tools/REMOVED.md): none there; nothing under the wheels (この月を印刷・PDFにする and ③ 日数で探す: taken out too,
+  // 2026-12-02; 今月に戻る, 2026-12-03)
   await p.click("#calMonthBtn"); await p.waitForTimeout(800);
   const mp = await p.evaluate(() => { const v = document.getElementById("monthView"); return { sum: document.querySelectorAll("#cal6Sum, .cal6-sum, .cal6-sum-list").length, said: /のまとめ|いちばん多い日|予定の費用/.test(v.innerText),
     order: [...v.children].filter((x) => !x.hidden).map((x) => x.id || x.querySelector("button[id]")?.id || x.className) }; });
-  ok(!mp.sum && !mp.said && JSON.stringify(mp.order) === JSON.stringify(["mpWheels", "mpToday"]), "② (taken out) the month summed up: none under the wheels; 今月に戻る alone there", mp);
+  ok(!mp.sum && !mp.said && JSON.stringify(mp.order) === JSON.stringify(["mpWheels"]), "② (taken out) the month summed up: none under the wheels; nothing else there (今月に戻る: taken out too, 2026-12-03)", mp);
   // ③ 日数で探す (the day a number of days from today, and that day at その日へ): taken out at the user's call (2026-12-02,
   // tools/REMOVED.md): nothing of it in the month picker
   const jump = await p.evaluate(() => { const v = document.getElementById("monthView"); return { els: document.querySelectorAll("#cal6JumpN, #cal6JumpGo, #cal6JumpTo, #cal6JumpWord, .cal6-jump").length, said: /日数で探す|きょうから|その日へ|日後/.test(v.innerText) }; });

@@ -1,7 +1,7 @@
 // カレンダー (the user's call, 2026-12-02): 「この月を印刷・PDFにする」 in the month picker (the month on its wheels as a
 // table on paper: each day its plans, holidays, shifts and note) taken out, the whole of it. In the month picker: no such
-// button, no words of it, and nothing printed with the wheels turned; under the wheels 今月に戻る alone (日数で探す, under
-// it: taken out too, 2026-12-02), the room above it as before; 完了 still goes to the month on the wheels, 今月に戻る still comes back. この週を
+// button, no words of it, and nothing printed with the wheels turned; nothing under the wheels (日数で探す, under it:
+// taken out too, 2026-12-02; 今月に戻る, 2026-12-03); 完了 still goes to the month on the wheels, and back to this month the same way. この週を
 // 印刷 (a day's 文字で送る), which prints on the same paper, kept: the week of the day open as a table (its plans and a
 // shift), and in print that table alone (the page under it hidden, the table's lines there); the plans and shifts kept as
 // they were; no sideways scroll; no errors; the real notification server never asked
@@ -51,8 +51,7 @@ const sheetOpen = (p) => p.evaluate(() => document.getElementById("daySheet").op
   await p.click("#calMonthBtn"); await p.waitForTimeout(800);
   let a = await look(p);
   ok(a.open && !a.btn && !GONE.test(a.text), "1. no 「この月を印刷・PDFにする」 in the month picker (no button, no words of it)", { btn: a.btn, said: a.text.match(GONE)?.[0] });
-  ok(JSON.stringify(a.order) === JSON.stringify(["mpWheels", "mpToday"]), "2. under the wheels: 今月に戻る alone (日数で探す: taken out too, 2026-12-02)", a.order);
-  ok(a.gaps.length === 1 && Math.abs(a.gaps[0] - 16) <= 2, "3. 今月に戻る the room from the wheels it had (16, as before)", a.gaps);
+  ok(JSON.stringify(a.order) === JSON.stringify(["mpWheels"]) && !a.gaps.length, "2–3. under the wheels: nothing (今月に戻る: taken out too, 2026-12-03)", a.order);
   ok(!a.wide, "4. no sideways scroll");
   await p.screenshot({ path: out + "/calnomonthprint.png" });
 
@@ -62,10 +61,12 @@ const sheetOpen = (p) => p.evaluate(() => document.getElementById("daySheet").op
   ok(!a.btn && !GONE.test(a.text) && !(await p.evaluate(() => window.__prints.length || !!document.getElementById("cal8Print"))), "5. the wheels turned to 11月: still none, nothing printed", { btn: a.btn, prints: await p.evaluate(() => window.__prints) });
   await p.click("#sheetDone"); await p.waitForTimeout(800);
   ok((await month(p) || "").includes("2026年11月") && !(await sheetOpen(p)), "6. 完了: the calendar goes to 2026年11月", await month(p));
-  // 7. 今月に戻る
+  // 7. (今月に戻る: taken out too, 2026-12-03, tools/REMOVED.md): not there; back to 2026年12月 by the wheels (12月, 完了)
   await p.click("#calMonthBtn"); await p.waitForTimeout(800);
-  await p.click("#mpToday"); await p.waitForTimeout(800);
-  ok((await month(p) || "").includes("2026年12月") && !(await sheetOpen(p)), "7. 今月に戻る: back to 2026年12月", await month(p));
+  ok(!(await p.$("#mpToday")) && !/今月に戻る/.test((await look(p)).text), "7. (今月に戻る: taken out too) not there", (await look(p)).text.slice(-120));
+  await p.click("#mpM-12"); await p.waitForTimeout(600);
+  await p.click("#sheetDone"); await p.waitForTimeout(800);
+  ok((await month(p) || "").includes("2026年12月") && !(await sheetOpen(p)), "7. back to 2026年12月 by the wheels (12月, 完了)", await month(p));
 
   // 8. この週を印刷 (kept): the week of the day open, as a table
   await p.evaluate(() => [...document.querySelectorAll(".cal-day")].find((x) => (x.getAttribute("aria-label") || "").startsWith("12月2日")).click()); await p.waitForTimeout(700);
