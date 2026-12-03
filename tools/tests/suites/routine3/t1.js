@@ -129,9 +129,10 @@ async function putBack(p, kept) {
   ok((await p.evaluate(() => document.querySelector(".datenav input[type=date]")?.value)) === "2026-11-10", "⑧ pressed: that day");
   await p.goto(p.url().split("#")[0] + "#routine"); await p.reload(); await p.waitForTimeout(800);
 
-  // ⑩ 候補 was taken out (the user's call, 2026-11-16): none under the form; その6's まとめて追加 still right after it
+  // ⑩ 候補 was taken out (the user's call, 2026-11-16): none under the form; その6's tools (やめる習慣を追加; まとめて追加
+  // taken out at the user's call, 2026-12-03) still right after it
   ok(!(await p.$("#rt3Ideas")) && !(await p.evaluate(() => document.getElementById("sec-routine").innerText.includes("候補から選ぶ"))), "⑩ no 候補 (taken out)");
-  ok(await p.evaluate(() => document.getElementById("rtForm").nextElementSibling?.classList.contains("rt6-add-tools")), "⑩ まとめて追加 right after the form, as before");
+  ok(await p.evaluate(() => document.getElementById("rtForm").nextElementSibling?.classList.contains("rt6-add-tools")), "⑩ その6's tools (やめる習慣を追加) right after the form, as before");
 
   // ⑤ ⑥ in ⋯: 歯みがき can't come after ストレッチ (which comes after it); 読書 on a 30日チャレンジ
   await row(p, "r2").locator(".rt-opts").click(); await p.waitForTimeout(400);

@@ -192,20 +192,12 @@ async function putBack(p, kept) {
   await putBack(p, kept4b);
   ok((await names(p)) === "日記を書く,ストレッチ,歯みがき,水を飲む", "④ from ⋯ (put back as it was kept)", await names(p));
 
-  // ③ まとめて追加: lines, their marks dropped, an 絵文字 kept, none there already
-  await p.click(".rt6-add-tools button:has-text('まとめて追加')"); await p.waitForTimeout(300);
-  ok(await isOpen(p, "rt6BulkAsk") && await p.evaluate(() => document.querySelector("#rt6BulkGo").disabled), "③ the ask, 追加 off while empty");
-  await p.fill("#rt6BulkText", "・散歩\n💧 水を飲む\n2. 読書\n🧘 ヨガ\n\n散歩"); await p.waitForTimeout(200);
-  ok((await txt(p, "#rt6BulkGo")) === "3項目を追加" && (await txt(p, "#rt6BulkSay")) === "同じ名前の2項目は追加しません", "③ counted as typed", [await txt(p, "#rt6BulkGo"), await txt(p, "#rt6BulkSay")]);
-  const kept3 = await keep(p);
-  await p.click("#rt6BulkGo"); await p.waitForTimeout(400);
-  const rs = await ls(p, "routines"), yoga = rs.find((x) => x.name === "ヨガ");
-  ok((await names(p)) === "日記を書く,ストレッチ,歯みがき,水を飲む,散歩,読書,ヨガ" && yoga?.emoji === "🧘" && !rs.find((x) => x.name === "散歩").emoji && (await toast(p)).includes("3項目を追加しました（同じ名前の2項目は飛ばしました）"), "③ added in their order", { n: await names(p), t: await toast(p) });
-  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the items put back as they were kept, for ⑩)
-  ok(await noUndo(p), "③ said, with no 元に戻す");
-  await putBack(p, kept3);
-  ok((await names(p)) === "日記を書く,ストレッチ,歯みがき,水を飲む", "③ (put back as it was kept: the page takes it up)", await names(p));
-  ok(JSON.stringify(await p.evaluate(() => window.__rt6.lines("1) ストレッチ\n- 腕立て 20回\n✓ 日記を書く\n□ 掃除"))) === JSON.stringify({ out: [{ name: "腕立て 20回", emoji: "" }, { name: "掃除", emoji: "" }], same: 2 }), "③ the marks a list begins with", await p.evaluate(() => window.__rt6.lines("1) ストレッチ\n- 腕立て 20回\n✓ 日記を書く\n□ 掃除")));
+  // ③ まとめて追加: taken out at the user's call (2026-12-03, tools/REMOVED.md): no button under the form and no dialog
+  // for it; やめる習慣を追加 kept there, the items as they were
+  ok(!(await p.locator("#sec-routine button:has-text('まとめて追加')").count()) && !(await p.$("#rt6BulkAsk")) && !(await p.$("#rt6BulkText"))
+    && !/まとめて追加/.test(await p.evaluate(() => document.getElementById("sec-routine")?.innerText || "")), "③ まとめて追加: gone, no dialog for it");
+  const tools3 = await p.evaluate(() => { const t = document.getElementById("rtForm").nextElementSibling; return t?.classList.contains("rt6-add-tools") && t.getClientRects().length > 0 ? [...t.querySelectorAll("button")].map((x) => x.textContent.trim()) : null; });
+  ok(JSON.stringify(tools3) === '["やめる習慣を追加"]' && (await names(p)) === "日記を書く,ストレッチ,歯みがき,水を飲む", "③ やめる習慣を追加 alone under the form; the items as they were", { tools: tools3, names: await names(p) });
 
   // ⑩ ふるえ: none while off; on, a buzz as one is checked, a lighter one for one more, another as all are done. Its sound
   // taken out at the user's call (2026-11-25, tools/REMOVED.md): none heard, on before (rt6Sound) or not

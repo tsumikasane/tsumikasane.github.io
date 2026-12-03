@@ -989,13 +989,7 @@ span.rtc-d { background: transparent; color: var(--muted); cursor: default; }
 #rtList > li .sub, #rtList > li .rt2-memo, #rtList > li .rt4-emoji, #rtList > li > .check { -webkit-user-select: none; user-select: none; }
 #rtList > li.rt6-held { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
 #rt6Menu { max-height: 100dvh; overflow-y: auto; }
-/* ③ まとめて追加 */
-.ask-field.rt6-bulk-field { display: grid; gap: 8px; }
-.rt6-bulk-in { box-sizing: border-box; width: 100%; min-height: 140px; padding: 10px 12px; border: 1px solid var(--separator); border-radius: 10px; background-color: var(--surface); color: var(--fg); font: inherit; resize: vertical; }
-.rt6-bulk-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.rt6-bulk-say { font-size: var(--t-foot); color: var(--muted); }
-.rt6-bulk-foot .ask-go { margin-inline-start: auto; }
-.rt6-bulk-foot .ask-go:disabled { opacity: .45; cursor: default; }
+/* (③ まとめて追加's, .rt6-bulk-field, .rt6-bulk-in, .rt6-bulk-foot, .rt6-bulk-say: taken out at the user's call, 2026-12-03, tools/REMOVED.md) */
 /* ④ 複製 in ⋯ */
 .rt6-copy-row { padding-top: 4px; }
 /* ⑤ and ⑦: their cards' feet; ⑦'s rows as 勉強's 時間帯 */
@@ -24838,7 +24832,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月3日 15:55"; // 31735090 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月3日 16:08"; // 49950ed2 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -66109,7 +66103,7 @@ ${parts.join("\n")}
   }
 
   // ---------- ルーティーン その6 ①〜⑩ (the user's calls, 2026-11-16; still daily, no weekdays, no groups): やめる習慣, kept
-  // without a check (①), a row held down for its menu (②), items added from lines of words (③), an item copied (④), the
+  // without a check (①), a row held down for its menu (②), items added from lines of words (③, taken out 2026-12-03), an item copied (④), the
   // 12 months' rates (⑤), how long the day's took (⑥), the parts of the day they are checked in (⑦), the order by the
   // usual times (⑧), the day or the month as a picture to send (⑨) and a sound and a buzz as one is checked (⑩). Function
   // declarations and var, as the page may draw before this runs ----------
@@ -66267,62 +66261,8 @@ ${parts.join("\n")}
     ul.addEventListener("click", (ev) => { if ($("rt6Menu")?.open) { ev.preventDefault(); ev.stopPropagation(); } }, true); // (the press that opened it, let go)
   }
 
-  // ③ まとめて追加: items from lines of words (a list pasted from a note), one a line, the marks they begin with dropped
-  // (・, -, 1.), an 絵文字 at the start kept as its own; none already there by name. With 元に戻す
-  function rt6Lines(text) {
-    const names = new Set(routines.items.map((r) => oneLine(r.name))), out = [], seen = new Set();
-    let same = 0;
-    for (const raw of String(text || "").split(/\r?\n/)) {
-      let s = raw.trim().replace(LIST_MARK, "").trim(), emoji = "";
-      const g = rt4Grapheme(s);
-      if (g && /\p{Extended_Pictographic}/u.test(g)) { emoji = g; s = s.slice(g.length).trim(); }
-      const name = [...oneLine(s)].slice(0, 40).join("");
-      if (!name) continue;
-      if (names.has(name) || seen.has(name)) { same++; continue; }
-      seen.add(name);
-      out.push({ name, emoji });
-      if (out.length >= 50) break;
-    }
-    return { out, same };
-  }
-  function rt6BulkAsk() {
-    let dlg = $("rt6BulkAsk");
-    if (dlg) return dlg;
-    dlg = el("dialog", { class: "ask", id: "rt6BulkAsk", "aria-labelledby": "rt6BulkTitle" },
-      el("div", { class: "ask-group" },
-        el("p", { class: "ask-msg", id: "rt6BulkTitle" }, el("strong", {}, "まとめて追加"), el("br"), "1行に1項目ずつ書きます。行のはじめに絵文字を入れると、絵文字も付きます。"),
-        el("div", { class: "ask-field rt6-bulk-field" },
-          el("textarea", { id: "rt6BulkText", class: "rt6-bulk-in", rows: 6, maxlength: 2000, placeholder: "ストレッチ\n💧 水を飲む\n歯みがき", "aria-labelledby": "rt6BulkTitle", "aria-describedby": "rt6BulkSay", oninput: () => rt6BulkSync() }),
-          el("div", { class: "rt6-bulk-foot" }, el("span", { class: "rt6-bulk-say", id: "rt6BulkSay", "aria-live": "polite" }),
-            el("button", { type: "button", class: "ask-go", id: "rt6BulkGo", disabled: true, onclick: () => { if (rt6BulkAdd($("rt6BulkText").value)) dlg.close(); } }, "追加")))),
-      el("button", { type: "button", class: "ask-btn ask-keep", onclick: () => dlg.close() }, "やめる"));
-    dlg.addEventListener("click", (ev) => { if (ev.target === dlg) dlg.close(); });
-    document.body.append(dlg);
-    return dlg;
-  }
-  function rt6BulkSync() {
-    const { out, same } = rt6Lines($("rt6BulkText").value);
-    $("rt6BulkGo").textContent = out.length ? `${out.length}項目を追加` : "追加";
-    $("rt6BulkGo").disabled = !out.length;
-    $("rt6BulkSay").textContent = same ? `同じ名前の ${same} 項目は追加しません` : "";
-  }
-  function openRt6Bulk() {
-    const dlg = rt6BulkAsk();
-    $("rt6BulkText").value = "";
-    rt6BulkSync();
-    dlg.showModal();
-    $("rt6BulkText").focus();
-  }
-  function rt6BulkAdd(text) {
-    const { out, same } = rt6Lines(text);
-    if (!out.length) return false;
-    const top = Math.max(-1, ...routines.items.filter(rtHasOrder).map((r) => r.order)), now = Date.now(); // (after the ones put in order, as the form adds)
-    act(async () => {
-      const ids = await routines.addMany(out.map((x, i) => ({ name: x.name, ...(x.emoji ? { emoji: x.emoji } : {}), createdAt: now + i, ...(top >= 0 ? { order: top + 1 + i } : {}) })));
-      flash(`${ids.length}項目を追加しました` + (same ? `（同じ名前の ${same} 項目は飛ばしました）` : ""), () => act(() => routines.removeMany(ids)));
-    });
-    return true;
-  }
+  // (③ まとめて追加, items from lines of words, one a line, under the form beside やめる習慣を追加, and its dialog: taken out
+  // at the user's call, 2026-12-03, tools/REMOVED.md; the items once added so kept as any other)
 
   // ④ 複製: an item made again with all its settings (its name with （コピー）), right under it; its days, its pauses and
   // its チャレンジ's start are its own, from today. From ⋯ and the row's 長押し, with 元に戻す
@@ -66510,7 +66450,8 @@ ${parts.join("\n")}
     if (tab !== "routine") return;
     draw(() => renderRt6Months(list)); draw(() => renderRt6Hours(list));
   }
-  // made once: ① under the day's list, ③ and ① under the form, ⑤ after 週ごとの達成率, ⑦ after 1年のカレンダー (⑨ beside
+  // made once: ① under the day's list, ① under the form (③ まとめて追加 beside it: taken out at the user's call, 2026-12-03,
+  // tools/REMOVED.md), ⑤ after 週ごとの達成率, ⑦ after 1年のカレンダー (⑨ beside
   // 文字で送る: taken out, 2026-11-28), ⑧ under 並べ替え and ⑩ at the gear's end; ② on the list (the 長押し once said in the words under the form, with
   // them: taken out at the user's call, 2026-11-27, tools/REMOVED.md)
   function rt6Build() {
@@ -66519,7 +66460,6 @@ ${parts.join("\n")}
       el("div", { class: "card-head row-between" }, el("span", {}, "やめる習慣"), el("button", { type: "button", class: "link-btn rt6-quit-add", "aria-haspopup": "dialog", "aria-label": "やめる習慣を追加", onclick: () => openRt6Quit() }, "追加")),
       el("ul", { class: "list", id: "rt6QuitList" })));
     $("rtForm").after(el("div", { class: "rt6-add-tools" },
-      el("button", { type: "button", class: "link-btn", "aria-haspopup": "dialog", onclick: () => openRt6Bulk() }, "まとめて追加"),
       el("button", { type: "button", class: "link-btn", "aria-haspopup": "dialog", onclick: () => openRt6Quit() }, "やめる習慣を追加")));
     $("rt2WeeksCard").after(el("div", { class: "card", id: "rt6MonthsCard", hidden: true },
       el("div", { class: "card-head row-between" }, el("span", {}, "月ごとの達成率"), el("span", { class: "muted small", id: "rt6MonthsSum" })),

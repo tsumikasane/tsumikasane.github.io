@@ -1,7 +1,7 @@
 // ルーティーンの文字 (the user's call, 2026-11-27, asked twice): the words under the form (名前はタップすると… and the
 // 長押し one put after them) and, under the list, 「ぜんぶできた日が ○日続いています。あと ○ 項目です」 taken off. Neither
 // shows (on a day all done the two days before, too); what stays stays (a name renamed by a tap, ⋯, ×, the 長押し menu,
-// まとめて追加 and やめる習慣を追加, the tools under the list, 「のこり ○ 項目・約○分」 when an item has its minutes,
+// やめる習慣を追加 (まとめて追加 beside it taken out at the user's call, 2026-12-03), the tools under the list, 「のこり ○ 項目・約○分」 when an item has its minutes,
 // 「ぜんぶできました（○日連続）」 once all are done); the records as they were; no errors
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -41,7 +41,7 @@ const menu = (p) => p.evaluate(() => [...document.querySelectorAll("#rt6MenuGrou
   ok(!(await p.locator("#rtFoot .rt-all").count()), "1. no line of words under the list (the run going today not said)", await txt(p, "#rtFoot"));
   const foot1 = await txt(p, "#rtFoot");
   ok(foot1.includes("項目をパスする") && (await p.locator("#rtFoot button").count()) >= 1, "1. the tools under the list kept", foot1);
-  ok(await p.isVisible(".rt6-add-tools button:has-text('まとめて追加')") && await p.isVisible(".rt6-add-tools button:has-text('やめる習慣を追加')") && await p.isVisible("#rtName"), "1. the form, まとめて追加 and やめる習慣を追加 kept");
+  ok(await p.isVisible(".rt6-add-tools button:has-text('やめる習慣を追加')") && await p.isVisible("#rtName"), "1. the form and やめる習慣を追加 kept (まとめて追加: taken out, 2026-12-03)");
   ok((await row(p, "r1").locator(".rt-opts").count()) === 1 && (await row(p, "r1").locator(".rt-name").count()) === 1 && (await row(p, "r1").locator("button[aria-label*='削除']").count()) >= 1, "1. a row's name, ⋯ and × kept");
   await p.screenshot({ path: out + "/rttext-1.png", fullPage: false });
   // a name renamed by a tap, as before
