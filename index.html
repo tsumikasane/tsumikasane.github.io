@@ -4143,11 +4143,7 @@ ul.td-week > li.none { color: var(--muted); }
 /* ⑤ what to send, under a day's buttons */
 .cal-share-pick { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 var(--space-2) 10px; }
 .cal-share-pick .chip-btn { background: var(--fill); box-shadow: none; }
-/* ⑥ the line at a plan's foot, dragged for its end */
-.tg-end { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; cursor: ns-resize; touch-action: none; }
-.tg-end::after { content: ""; position: absolute; left: 50%; bottom: 2px; width: 14px; height: 3px; margin-inline-start: -7px; border-radius: 2px; background: color-mix(in srgb, var(--bc) 75%, var(--fg)); opacity: .55; }
-.tg-ev.resizing { z-index: 4; box-shadow: 0 0 0 2px var(--accent); }
-.tg-ev.resizing .tm { color: var(--fg); font-weight: 700; }
+/* (⑥ the line at a plan's foot, dragged for its end: taken out at the user's call, 2026-12-03, tools/REMOVED.md) */
 /* ⑧ 授業の時間割: the weekdays across, the periods down; a class pressed is filled in under it */
 .tt-card { padding: 8px; }
 .tt-grid { display: grid; grid-template-columns: 30px repeat(var(--tt-cols), minmax(0, 1fr)); gap: 3px; }
@@ -20817,8 +20813,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
             style: `top: ${x.s / 14.4}%; height: ${(Math.min(x.end, 1440) - x.s) / 14.4}%; left: ${(x.c / x.n) * 100}%; width: ${100 / x.n}%; --bc: ${labelHue(l)}`,
             "data-ev": e.id + "|" + x.t.start, "aria-label": `「${e.title}」を編集（${when}${l ? "・" + l.name : ""}${e.place ? "・場所 " + e.place : ""}）`, onclick: (ev) => editFromGrid(e.id, x.t.start, d, ev.detail === 0) },
             // (a short one in 7日 and 5日's narrow columns: its name alone, its place showing its time)
-            el("span", { class: "t" }, cal4NameEl(x.t)), n >= 5 && x.end - x.s <= 45 ? null : el("span", { class: "tm" }, n >= 5 ? e.time : when),
-            x.end - x.s > 45 && !e.ten ? el("span", { class: "tg-end", "aria-hidden": "true" }) : null); // (カレンダー その2 ⑥)
+            el("span", { class: "t" }, cal4NameEl(x.t)), n >= 5 && x.end - x.s <= 45 ? null : el("span", { class: "tm" }, n >= 5 ? e.time : when)); // (カレンダー その2 ⑥ the line at its foot: taken out, 2026-12-03)
         }),
         d === todayKey ? el("div", { class: "tg-now", style: `top: ${nowMinutes() / 14.4}%` }) : null);
     });
@@ -24892,7 +24887,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月3日 21:23"; // 25695272 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月3日 22:21"; // a5889f11 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -32629,58 +32624,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     el("button", { type: "button", class: "chip-btn", "data-share": k, onclick: () => { $("dayShareBox").hidden = true; f(calDay); } }, w)));
   $("edShare").addEventListener("click", () => { const e = events.get(editingId); if (e) calShare(e.title, calPlanText(e, e.repeat ? editingStart || e.date : e.date)); });
 
-  // ⑥ in 週 and 日, a plan's end dragged by the line at its foot (a mouse or a finger at once, as it scrolls nothing):
-  // by 15 minutes, its start where it was; let go, it ends there (a repeat's turn alone, as この回だけ), with 元に戻す
-  let calRz = null;
-  $("tgBody").addEventListener("pointerdown", (ev) => {
-    const g = ev.target.closest?.(".tg-end"), b = g && g.closest(".tg-ev");
-    if (!b || !b.dataset.ev || !ev.isPrimary || (ev.pointerType === "mouse" && ev.button !== 0)) return;
-    const [id, start] = b.dataset.ev.split("|"), e = events.get(id);
-    if (!e || !isHm(e.time) || e.ten) return;
-    ev.stopPropagation(); ev.preventDefault();
-    const s = minOf(e.time), end0 = isHm(e.endTime) && e.endTime > e.time ? minOf(e.endTime) : s + 30;
-    const col = b.closest(".tg-col"), r = col.getBoundingClientRect();
-    calRz = { b, pid: ev.pointerId, id, start, s, end: end0, end0, col, off: end0 - ((ev.clientY - r.top) / r.height) * 1440 }; // (where it was held: the end follows the finger's move)
-    try { b.setPointerCapture(ev.pointerId); } catch {}
-    b.classList.add("resizing");
-    navigator.vibrate?.(10);
-  }, true);
-  $("tgBody").addEventListener("pointermove", (ev) => {
-    const z = calRz;
-    if (!z || ev.pointerId !== z.pid) return;
-    ev.preventDefault(); ev.stopPropagation();
-    const r = z.col.getBoundingClientRect(), m = clampTo(Math.round((((ev.clientY - r.top) / r.height) * 1440 + z.off) / 15) * 15, z.s + 15, 1439);
-    if (m === z.end) return;
-    z.end = m;
-    z.b.style.height = `${(m - z.s) / 14.4}%`;
-    const tm = z.b.querySelector(".tm");
-    if (tm) tm.textContent = `${atMin(z.s)}〜${atMin(m)}`;
-  }, true);
-  function calRzEnd(ev) {
-    const z = calRz;
-    if (!z || ev.pointerId !== z.pid) return;
-    calRz = null;
-    ev.stopPropagation();
-    z.b.classList.remove("resizing");
-    gridDragged = true; setTimeout(() => { gridDragged = false; }, 400); // (the press opens nothing)
-    const e = events.get(z.id);
-    if (ev.type !== "pointerup" || z.end === z.end0 || !e) { renderCalendar(); return; }
-    calSetEnd(e, z.start, atMin(z.end));
-  }
-  $("tgBody").addEventListener("pointerup", calRzEnd, true);
-  $("tgBody").addEventListener("pointercancel", calRzEnd, true);
-  function calSetEnd(e, start, end) {
-    const before = JSON.parse(JSON.stringify(e)), made = [];
-    const said = `「${clip(e.title, 30)}」を ${e.time}〜${end} にしました` + calClashNote(start, minOf(e.time), minOf(end), e.id);
-    if (e.repeat) {
-      const { id: _id, repeat, repeatUntil, skip, createdAt, updatedAt, cls, checked, notes, repeatDays: _rd, noHol: _nh, repeatCount: _rc, nthBase: _nb, att: _at, ...rest } = e; // (カレンダー その3: not the repeat's own)
-      act(async () => { await events.update(e.id, { skip: [...new Set([...(e.skip || []), start])] }); made.push(await events.add(dropUndef({ ...rest, date: start, endTime: end, createdAt: Date.now() }))); });
-      flash(said + "（この回だけ）", () => act(async () => { if (made.length) takeBack(events, made); await events.set(before.id, before); flash("元に戻しました"); }));
-    } else {
-      act(() => events.update(e.id, { endTime: end }));
-      flash(said, () => act(async () => { await events.set(before.id, before); flash("元に戻しました"); }));
-    }
-  }
+  // (⑥ in 週 and 日, a plan's end dragged by the line at its foot: taken out at the user's call, 2026-12-03, tools/REMOVED.md;
+  // its end changed in its form, as before. ④, a plan held and moved, stays)
 
   // (⑦ 年: the year's 12 months at once: taken out at the user's call, 2026-11-24, tools/REMOVED.md, with その5 ⑤'s 誕生日・記念日 under them)
 
@@ -37084,7 +37029,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const CAL18_HELP = [
     ["月・週", [ // (月・週・日 till 日 went into 週 as 1日, 2026-11-27)
       ["月の表示", "日を押すと、その日の予定・記録が開きます。左右にスワイプで前後の月。"],
-      ["週の表示", "時間の流れで見ます。予定を長押しで動かす、下の端で長さを変える、空いているところを押して予定を入れる。"],
+      ["週の表示", "時間の流れで見ます。予定を長押しで動かす、空いているところを押して予定を入れる。"], // (「下の端で長さを変える」: taken out with it, 2026-12-03)
       ["7日・5日・3日・1日", "週の表示の日数。1日は、その日だけを出します。週の日付を押しても1日になります。"],
       ["カウントダウン", "下の「月・週」の右に、カウントダウンにした予定まであと何日かが出ます（ないときは、いちばん近い予定まで）。押すと一覧。"],
       ["月のメモ", "日のリストの「〇月のメモ」から。月の表示の上に出ます。"],

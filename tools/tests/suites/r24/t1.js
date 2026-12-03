@@ -156,26 +156,11 @@ let b;
   ok((await ev(p, "e2")).travel === 60, "② a change of 移動時間 alone is saved");
   await p.close();
 
-  // ⑥ an end dragged: ゼミ to 12:30; a repeat's turn alone (the message's 元に戻す: taken out at the user's call, 2026-12-02)
+  // ⑥ an end dragged by the line at a plan's foot: taken out at the user's call (2026-12-03, tools/REMOVED.md): no line at
+  // any plan's foot in 週 (what a drag or a press there does now: calnoenddrag)
   p = await open();
   await view(p, "week");
-  const dragEnd = async (sel, mins) => {
-    const g = await p.locator(sel + " .tg-end").boundingBox(), col = await p.locator(sel).evaluate((b) => { const r = b.closest(".tg-col").getBoundingClientRect(); return { h: r.height }; });
-    const x = g.x + g.width / 2, y = g.y + g.height / 2, dy = (col.h / 1440) * mins;
-    await p.mouse.move(x, y); await p.mouse.down();
-    for (let k = 1; k <= 6; k++) { await p.mouse.move(x, y + (dy * k) / 6); await p.waitForTimeout(30); }
-    await p.mouse.up(); await p.waitForTimeout(500);
-  };
-  await dragEnd('[data-ev="e1|2026-11-11"]', 60);
-  ok((await ev(p, "e1")).endTime === "12:30" && (await toast(p)).includes("「ゼミ」を 10:00〜12:30 にしました"), "⑥ ゼミ's end dragged to 12:30", (await ev(p, "e1")).endTime);
-  ok(!(await p.evaluate(() => document.getElementById("daySheet").open)), "⑥ the drag opens nothing");
-  ok(await noUndo(p), "⑥ said, with no 元に戻す");
-  await dragEnd('[data-ev="e5|2026-11-11"]', 30);
-  let ev5 = await ev(p, "e5"), one = (await ls(p, "events")).find((e) => e.title === "英会話" && e.id !== "e5");
-  ok(ev5.skip?.includes("2026-11-11") && one && one.date === "2026-11-11" && one.endTime === "19:30" && !one.repeat && !one.notes && !one.checked && (await toast(p)).includes("（この回だけ）"), "⑥ a repeat's turn alone", { skip: ev5.skip, one });
-  ok(await noUndo(p), "⑥ a repeat's turn: said, with no 元に戻す");
-  // ① the end dragged into another says so
-  await dragEnd('[data-ev="e1|2026-11-11"]', 0);
+  ok(await p.locator("#tgBody .tg-ev").count() > 0 && !(await p.$("#tgBody .tg-end")), "⑥ (taken out) no line at a plan's foot");
   // ⑦ 年: taken out at the user's call (2026-11-24, tools/REMOVED.md)
   ok(!(await p.$('#calViews button[data-view="year"]')) && !(await p.$("#calYear")), "⑦ 年: gone");
   await p.close();
