@@ -2,8 +2,8 @@
 // words alone — 「新しく作る予定に、はじめから入る通知アラームです。予定ごとに変えられます。」. Not in the gear, no line under
 // its rows: ラベルごとの通知アラーム right under them, as far from them as a heading is from the card before it there; the
 // alarms kept from before shown, a change kept with the calendar's settings, a new plan's form starting with it;
-// ラベルごとの通知アラーム's own words kept; the plan there as it was; no sideways scroll; no errors; the real notification
-// server never asked
+// ラベルごとの通知アラーム's own words under it gone too (taken out, 2026-12-03); the plan there as it was; no sideways
+// scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -14,7 +14,6 @@ const EVENTS = [{ id: "e1", title: "ゼミ", date: today, time: "10:00", endTime
 const LABELS = [{ id: "l1", name: "ゼミ", color: "blue", createdAt: 1 }];
 // (「予定ごとに変えられます。」 with its 。: ラベルごとの通知アラーム's own has 「（予定ごとに変えられます）。」)
 const GONE = /新しく作る予定に|はじめから入る通知アラーム|予定ごとに変えられます。/;
-const LABEL_WORDS = "時刻のある新しい予定でラベルを選ぶと、そのラベルの通知アラームになります（予定ごとに変えられます）。";
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const cal = async (p) => (await ls(p, "settings")).find((x) => x.id === "calendar") || {};
 const wait = (p, ms) => p.waitForTimeout(ms);
@@ -32,7 +31,7 @@ const look = (p) => p.evaluate(() => {
     rows: form ? [...form.querySelectorAll(".flabel")].map((x) => x.textContent) : null,
     timed: document.getElementById("cal3AlarmTimed")?.value ?? null, allDay: document.getElementById("cal3AlarmAllDay")?.value ?? null,
     gap: form && next ? gapOf(form, next) : null, ref: before && h && before.matches(".card") ? gapOf(before, h) : null, refOf: before ? (before.className || before.tagName) : null,
-    labelFoot: document.getElementById("cal7LabelAlarmFoot")?.textContent ?? null,
+    labelFoot: (() => { const f = document.getElementById("cal7LabelAlarmFoot"); return f ? { text: f.textContent, shown: f.getClientRects().length > 0 } : null; })(),
     wide: document.documentElement.scrollWidth > innerWidth || sheet.scrollWidth > sheet.clientWidth };
 });
 (async () => {
@@ -53,7 +52,7 @@ const look = (p) => p.evaluate(() => {
     "2. no line under its rows: ラベルごとの通知アラーム right under them; 時刻のある予定・終日の予定 kept", { next: g.next, nextText: g.nextText, rows: g.rows });
   ok(Number.isFinite(g.gap) && Number.isFinite(g.ref) && Math.abs(g.gap - g.ref) <= 1, "3. the room above ラベルごとの通知アラーム as above a heading after a card there", { gap: g.gap, ref: g.ref, refOf: g.refOf });
   ok(g.timed === "10" && g.allDay === "1440", "4. the alarms kept from before: 10分前, 前日", { timed: g.timed, allDay: g.allDay });
-  ok(g.labelFoot === LABEL_WORDS, "5. ラベルごとの通知アラーム's own words kept", g.labelFoot);
+  ok(g.labelFoot && !g.labelFoot.shown && !g.labelFoot.text, "5. ラベルごとの通知アラーム: no words under it either (taken out, 2026-12-03)", g.labelFoot);
   ok(!g.wide, "6. no sideways scroll");
   await p.locator("#cal3AlarmForm").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/calnoalarmfoot.png" });

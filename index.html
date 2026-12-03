@@ -24755,7 +24755,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月3日 9:27"; // f313e602 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月3日 9:38"; // 3f6a1736 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -34122,7 +34122,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       });
       return recRow(oneLine(l.name), sel);
     }));
-    cal7LAFoot.textContent = ls.length ? "時刻のある新しい予定でラベルを選ぶと、そのラベルの通知アラームになります（予定ごとに変えられます）。" : "ラベルを作ると、ラベルごとに新しい予定の通知アラームを決められます。";
+    // (with labels, 「時刻のある新しい予定でラベルを選ぶと、そのラベルの通知アラームになります（予定ごとに変えられます）。」:
+    // taken out at the user's call, 2026-12-03, tools/REMOVED.md; the foot hidden then)
+    cal7LAFoot.textContent = ls.length ? "" : "ラベルを作ると、ラベルごとに新しい予定の通知アラームを決められます。";
+    cal7LAFoot.hidden = !!ls.length;
   }
 
   // (④ 大事な予定の前の日のお知らせ taken out: the user's call, 2026-11-22; what was kept for it (starEve) stays)
