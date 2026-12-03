@@ -37291,7 +37291,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function cjBuild() {
     if (cjBox) return;
     cjBox = el("div", { class: "cj-box", id: "cjBox" });
-    const parts = [el("h3", { class: "group-head" }, "家計簿のバイト"), cjBox, el("p", { class: "group-foot", id: "cjFoot" })];
+    const parts = [el("h3", { class: "group-head" }, "家計簿のバイト"), cjBox, el("p", { class: "group-foot", id: "cjFoot", hidden: true })];
     const head = [...$("labelsGroup").querySelectorAll("h3.group-head")].find((h) => h.textContent === "ほかのカレンダー");
     if (head) head.before(...parts); else $("labelsGroup").append(...parts);
   }
@@ -37318,8 +37318,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const keep = force && a && cjBox.contains(a) ? a.id : "";
     const l = cjLink(), j = cjJob(l), jobs = jobList();
     setChildren(cjBox, j ? cjOnView(l, j) : jobs.length ? cjSetupView(jobs) : cjNewJobView());
-    $("cjFoot").replaceChildren(...(j ? ["バイトの予定は、保存すると勤務になります。", "勤務は、日のリストから開いて直せます（休憩や、実際に働いた時刻も）。"]
-      : ["つなぐと、その予定は家計簿のバイトの勤務になり、給料の見込みに入ります。", "くり返しの予定は、2か月先までの回が勤務になります（日がたつと、その先も）。"]).map((w) => el("span", { class: "phrase" }, w)));
+    // (before つなぐ, 「つなぐと、その予定は家計簿のバイトの勤務になり、給料の見込みに入ります。」「くり返しの予定は、2か月先
+    // までの回が勤務になります（日がたつと、その先も）。」: taken out at the user's call, 2026-12-03, tools/REMOVED.md; the
+    // line hidden then. Those once linked kept)
+    $("cjFoot").hidden = !j;
+    $("cjFoot").replaceChildren(...(j ? ["バイトの予定は、保存すると勤務になります。", "勤務は、日のリストから開いて直せます（休憩や、実際に働いた時刻も）。"] : []).map((w) => el("span", { class: "phrase" }, w)));
     if (keep && $(keep)) $(keep).focus();
   }
   function cjNewJobView() {
