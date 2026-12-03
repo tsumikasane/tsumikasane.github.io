@@ -363,7 +363,8 @@ section { display: flex; flex-direction: column; gap: var(--space-2); }
 /* the -8px above lines the buttons' text up with the title; these two can wrap to a row of their own, so they step back in */
 .datenav .chip-btn, .monthnav .chip-btn { margin-inline-start: 8px; }
 /* ルーティーン's: its day alone (no 前日 and 翌日 before it, so the field lines up with the title), as the date field showed it
-   (2026/12/03), pressed for it on wheels (the user's call, 2026-12-03) */
+   (2026/12/03), pressed for it on wheels (the user's call, 2026-12-03); 日記・からだ・勉強's day too, between 前日 and 翌日 (the
+   user's call, 2026-12-03: their date field before) */
 #sec-routine .datenav { margin-inline-start: 0; }
 .datenav .dp-btn { min-height: 44px; padding: 0 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--fg); font: inherit; line-height: 1.3; font-variant-numeric: tabular-nums; cursor: pointer; }
 .datenav .dp-btn:active { background: var(--fill-press); }
@@ -771,8 +772,9 @@ li.done .text { color: var(--muted); }  /* done: grey, as Reminders has it */
 .rt-foot .rt-all { margin: 0; padding: 8px var(--space-2) 0; font-size: var(--t-sub); color: var(--muted); }
 .rt-foot .rt-all.on { color: var(--fg); font-weight: 700; }
 .rt-foot .label-tools { padding-top: 0; }
-/* no item at all: nothing in the list (its words 「まだ項目がありません。下の欄から、毎日やることを追加してください。」 taken
-   out at the user's call, 2026-12-03, tools/REMOVED.md), so under the heading the same room as over it, not pressed to the edge */
+/* no item on the day: nothing in the list (its words 「まだ項目がありません。下の欄から、毎日やることを追加してください。」, and with
+   items but none on the day 「この日の項目はありません。…」「この日は、まだ項目がありませんでした。」, taken out at the user's call,
+   2026-12-03, tools/REMOVED.md), so under the heading the same room as over it, not pressed to the edge */
 #rtList:empty { padding-bottom: 12px; }
 #rtPausedList .btn { flex: none; }
 /* ① この1週間: an item a row, a day a column, each square a check; today's column marked, お休み's with 休 */
@@ -990,8 +992,7 @@ span.rtc-d { background: transparent; color: var(--muted); cursor: default; }
 #rtList > li.rt6-held { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
 #rt6Menu { max-height: 100dvh; overflow-y: auto; }
 /* (③ まとめて追加's, .rt6-bulk-field, .rt6-bulk-in, .rt6-bulk-foot, .rt6-bulk-say: taken out at the user's call, 2026-12-03, tools/REMOVED.md) */
-/* ④ 複製 in ⋯ */
-.rt6-copy-row { padding-top: 4px; }
+/* (④ 複製 in ⋯'s, .rt6-copy-row: taken out at the user's call, 2026-12-03, tools/REMOVED.md) */
 /* ⑤ and ⑦: their cards' feet; ⑦'s rows as 勉強's 時間帯 */
 .rt6-foot { margin: 0; padding: 4px var(--space-2) 14px; font-size: var(--t-foot); line-height: 1.5; color: var(--muted); }
 .rt6-foot:empty { display: none; }
@@ -11720,22 +11721,24 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (lastNavDate === viewDate) return;
     lastNavDate = viewDate;
     const rel = relLabel(viewDate);
+    // the day as the date field showed it (2026/12/03), pressed for the year, the month and the day on wheels (openDayPicker):
+    // ルーティーン's (the user's call, 2026-12-03), and 日記・からだ・勉強's in place of their date field (the user's call too,
+    // 2026-12-03: 「全部やって」 to the offers, one of them to pick their day on wheels as ルーティーン's)
+    const day = () => el("button", { type: "button", class: "dp-btn", "aria-haspopup": "dialog", "aria-label": "日付を選ぶ " + viewDate.replaceAll("-", "/"), onclick: (ev) => openDayPicker(ev.detail === 0) }, viewDate.replaceAll("-", "/"));
     document.querySelectorAll(".datenav").forEach((nav) => {
       // ルーティーン's (the user's call, 2026-12-03: 「ルーティーンページの「前日翌日きょう」を削除して。2026/12/03はドラムロール式
       // にしてほしい」, tools/REMOVED.md): no 前日 and 翌日, nor きょう beside the day; the day as the date field showed it
-      // (2026/12/03), pressed for the year, the month and the day on wheels (openDayPicker). きのう beside it and きょうへ on
-      // another day as before
+      // (2026/12/03), pressed for the year, the month and the day on wheels (openDayPicker). (きのう beside it on the day
+      // before, and きょうへ on another day: taken out at the user's call too, 2026-12-03, tools/REMOVED.md; today is picked on
+      // the wheels as any day)
       if (nav.closest("#sec-routine")) {
-        setChildren(nav,
-          el("button", { type: "button", class: "dp-btn", "aria-haspopup": "dialog", "aria-label": "日付を選ぶ " + viewDate.replaceAll("-", "/"), onclick: (ev) => openDayPicker(ev.detail === 0) }, viewDate.replaceAll("-", "/")),
-          rel && rel !== "きょう" ? el("span", { class: "rel" }, rel) : null,
-          viewDate !== todayKey ? el("button", { type: "button", class: "chip-btn", onclick: () => setViewDate(todayKey) }, "きょうへ") : null);
+        setChildren(nav, day());
         return;
       }
       setChildren(nav,
         // the two steps and the date first, so on a phone they share one row and the extras wrap below
         el("button", { type: "button", class: "navbtn", onclick: () => setViewDate(addDays(viewDate, -1)) }, icon("prev"), "前日"),
-        el("input", { type: "date", value: viewDate, max: todayKey, "aria-label": "日付を選ぶ", onchange: (e) => setViewDate(e.target.value) }),
+        day(), // (a date field till 2026-12-03, its max today: the wheels pale the days past today and go back from them)
         el("button", { type: "button", class: "navbtn", disabled: viewDate >= todayKey, onclick: () => setViewDate(addDays(viewDate, 1)) }, "翌日", icon("next")),
         rel && !nav.closest("#sec-diet") ? el("span", { class: "rel" }, rel) : null, // not on ダイエット's, as からだ's had none (the user's call)
         viewDate !== todayKey ? el("button", { type: "button", class: "chip-btn", onclick: () => setViewDate(todayKey) }, "きょうへ") : null
@@ -15162,8 +15165,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const ul = $("rtList");
     ul.replaceChildren();
     // with no item at all, the list empty: its words 「まだ項目がありません。下の欄から、毎日やることを追加してください。」 taken
-    // out at the user's call (2026-12-03, tools/REMOVED.md); with items but none on the day, its words as before
-    if (!rows.length && list.length) ul.append(el("li", { class: "empty" }, list.some(rtPausedNow) ? "この日の項目はありません。休止中の項目は、下の「休止中の項目」から再開できます。" : "この日は、まだ項目がありませんでした。"));
+    // out at the user's call (2026-12-03, tools/REMOVED.md); with items but none on the day, the list empty too (its words, 「この
+    // 日の項目はありません。休止中の項目は、下の「休止中の項目」から再開できます。」 with only paused ones and 「この日は、まだ項目が
+    // ありませんでした。」 on a day before them: taken out at the user's call, 2026-12-03, tools/REMOVED.md)
     for (const r of rt2Order(rows, viewDate)) ul.append(rtRow(r)); // (その2 ⑧ できた項目を下へ, when it is on)
     renderRtFoot(st);
     renderRtPaused(list);
@@ -15306,7 +15310,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const list = $("rtOrderList");
     if (tileDrag) return;
     const a = list.contains(document.activeElement) ? document.activeElement : null, focusKey = a?.closest("li")?.dataset.key, items = sortedRoutines();
-    setChildren(list, items.length ? items.map((r, i) => el("li", { "data-key": r.id },
+    setChildren(list, items.map((r, i) => el("li", { "data-key": r.id },
       el("span", { class: "rt-o-name" }, r.name, rtPausedNow(r) ? el("small", {}, "休止中") : null),
       el("button", { type: "button", class: "grip", "aria-label": `「${r.name}」を動かす（${i + 1} 番目）`, onpointerdown: (ev) => startTileDrag(ev, r.id, list, moveRoutine),
         onkeydown: (ev) => {
@@ -15314,7 +15318,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           if (to === i) return;
           ev.preventDefault();
           if (to >= 0 && to < items.length) moveRoutine(r.id, to);
-        } }, icon("grip", 22)))) : el("li", { class: "empty" }, "まだ項目がありません。"));
+        } }, icon("grip", 22))))); // (with no item, its words 「まだ項目がありません。」: taken out at the user's call, 2026-12-03, tools/REMOVED.md)
     if (focusKey) list.querySelector(`li[data-key="${focusKey}"] .grip`)?.focus();
   }
   $("rtOrderList").addEventListener("pointermove", (ev) => { if (tileDrag?.id === ev.pointerId) { tileDrag.py = ev.clientY; placeTileDrag(); } });
@@ -18462,7 +18466,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (findPages, how many three months これからの予定 showed (もっと見る adding three more): taken out with it at the user's
   // call, 2026-12-02, tools/REMOVED.md)
   let monthPick = false; // the sheet holds the month picker, opened from the month's name
-  let dayPick = false; // the sheet holds ルーティーン's day picker, opened from the day on its page (2026-12-03)
+  let dayPick = false; // the sheet holds the day picker, opened from the day on ルーティーン's page, 日記's, ダイエット's or 勉強's (2026-12-03)
   let pickYMD = null, dpCols = null; // its [year, month, day] in the wheels' band, and its three wheels
   let todoNew = false; // the sheet holds a new ToDo's form, opened from the ＋ beside ToDo's title
   let alarmFor = null; // the sheet holds a plan's 通知アラーム, over its form: "plan" (a new one) or "ed" (one being changed)
@@ -18850,7 +18854,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     presentSheet(byKey, "dayp");
     for (const col of cols) col.place(); // laid out by now (the sheet is open), so each stops on its row
   }
-  // 完了: ルーティーン's page at the day in the band
+  // 完了: the page (ルーティーン, 日記, ダイエット or 勉強) at the day in the band
   function pickDay() { if (pickYMD) setViewDate(dpDay(...pickYMD)); }
   $("mpToday").addEventListener("click", () => { setCalDay(todayKey); closeSheet(); });
   // the settings open in the same sheet: the calendar's labels from its gear or from a day's sheet, 勉強's subjects and
@@ -18995,7 +18999,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     resetSheet();
     // keyboard users land back on what they opened it from: the day (the grid has been redrawn since), the gear, or an
     // entry's row on the page showing (記録's list and the record page can hold the same entry)
-    if (sheetByKey) ({ calpanel: $("calSettings"), tdreview: $("todoMore"), tdstale: $("todoMore"), tdweek: $("todoWeek"), goalgear: $("goalSettings"), find: $("calFind"), month: $("calMonthBtn"), dayp: $("sec-routine").querySelector(".datenav .dp-btn"), gear: $("calSettings"), plan: $("calAdd"), todo: $("todoAdd"), todogear: $("todoSettings"), records: $("recSettings"), tsumi: $("tsumiSettings"), tsumiadd: $("tsumiAdd"), todonav: navbar.classList.contains("scrolled") ? $("navAdd") : $("todoAdd"), rec: $("sec-" + tab).querySelector(`[data-edit="${recReturnId}"]`), study: $("studySettings"), home: $("homeSettings"), homerec: homeReturn && $("homeTiles").querySelector(homeReturn), grid: $("calTime").querySelector(`[data-ev="${CSS.escape(gridReturn)}"]`), weight: $("wtSettings"), money: $("moneySettings"), tiletodo: $("homeTiles").querySelector(".td-add button"), goal: $("goalAdd"), chart: $("goalList").querySelector(`[data-goal="${chartReturnId}"]`) || $("goalAdd") }[sheetOpener] || $("calGrid").querySelector(".cal-day.sel"))?.focus();
+    if (sheetByKey) ({ calpanel: $("calSettings"), tdreview: $("todoMore"), tdstale: $("todoMore"), tdweek: $("todoWeek"), goalgear: $("goalSettings"), find: $("calFind"), month: $("calMonthBtn"), dayp: [...document.querySelectorAll(".datenav .dp-btn")].find((x) => x.offsetParent), gear: $("calSettings"), plan: $("calAdd"), todo: $("todoAdd"), todogear: $("todoSettings"), records: $("recSettings"), tsumi: $("tsumiSettings"), tsumiadd: $("tsumiAdd"), todonav: navbar.classList.contains("scrolled") ? $("navAdd") : $("todoAdd"), rec: $("sec-" + tab).querySelector(`[data-edit="${recReturnId}"]`), study: $("studySettings"), home: $("homeSettings"), homerec: homeReturn && $("homeTiles").querySelector(homeReturn), grid: $("calTime").querySelector(`[data-ev="${CSS.escape(gridReturn)}"]`), weight: $("wtSettings"), money: $("moneySettings"), tiletodo: $("homeTiles").querySelector(".td-add button"), goal: $("goalAdd"), chart: $("goalList").querySelector(`[data-goal="${chartReturnId}"]`) || $("goalAdd") }[sheetOpener] || $("calGrid").querySelector(".cal-day.sel"))?.focus();
   });
   // Esc: from an edit form (or settings or a chart reached from a day) back to the day's list, from a chart's cell back
   // out of it, otherwise out of the sheet
@@ -19013,12 +19017,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const r = sheetEl.getBoundingClientRect();
     if (ev.clientY < r.top || ev.clientY > r.bottom || ev.clientX < r.left || ev.clientX > r.right) leaveRec(() => closeSheet());
   });
-  $("sheetDone").addEventListener("click", () => { if (sheetMode() === "month") pickMonth(); if (sheetMode() === "dayp") pickDay(); closeSheet(); }); // (the month picker's goes to the month picked, ルーティーン's day picker's to the day)
+  $("sheetDone").addEventListener("click", () => { if (sheetMode() === "month") pickMonth(); if (sheetMode() === "dayp") pickDay(); closeSheet(); }); // (the month picker's goes to the month picked, the day picker's to the day)
   // キャンセル: a new goal or plan is dropped (one begun from a day's list goes back to it), an entry's changes too; 戻る:
   // out of a chart's cell, or from an edit form or settings back to the day's list (or to the new plan that led to them)
   $("sheetCancel").addEventListener("click", () => {
     const mode = sheetMode();
-    if (mode === "month" || mode === "dayp") { closeSheet(); return; } // the calendar (ルーティーン's page) as it was
+    if (mode === "month" || mode === "dayp") { closeSheet(); return; } // the calendar (the page with the day) as it was
     if (mode === "alarm") { alarmBack(); return; }
     if (mode === "goal") { clearGoalForm(); closeSheet(); } else if (mode === "plan") { clearPlanForm(); if (planFromDay) backToDay(); else closeSheet(); }
     else if (mode === "todo") { if (!todoAdded) clearTodoForm(); if (todoFromDay) backFromTodo(); else closeSheet(); } // 閉じる keeps what was typed, as a pull down does
@@ -20432,7 +20436,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
             el("span", { class: "phrase" }, "はじめの日・おわりの日を決めると、そのあいだだけ一覧に出ます。"),
             el("span", { class: "phrase" }, "連携すると、その日にほかのページで記録したとき、自動でチェックが付きます。"),
             el("span", { class: "phrase" }, "一時停止すると、毎日の一覧とつみあげるのページのタイルから外れます。記録と連続は残ります。")),
-          rt6Fields(r), // (その6 ④ 複製)
+          // (その6 ④ この項目を複製: taken out at the user's call, 2026-12-03, tools/REMOVED.md)
         ];
       },
       read: (r) => {
@@ -66237,7 +66241,7 @@ ${parts.join("\n")}
       on && rt2At(r, d) ? item("やった時刻を直す", () => openRt2At(r, d)) : null,
       url ? item("参考リンクを開く", () => window.open(url, "_blank", "noopener")) : null,
       item("期間でまとめてチェック", () => openRt4Range(r)),
-      item("複製", () => rt6Copy(r.id)),
+      // (複製: taken out at the user's call, 2026-12-03, tools/REMOVED.md)
       item("休止する", () => pauseRoutine(r.id, true)),
       item("設定", (byKey) => openRecEdit("rtItem", r.id, byKey)),
       item("削除", () => removeWithUndo(routines, r.id), true));
@@ -66266,26 +66270,8 @@ ${parts.join("\n")}
   // (③ まとめて追加, items from lines of words, one a line, under the form beside やめる習慣を追加, and its dialog: taken out
   // at the user's call, 2026-12-03, tools/REMOVED.md; the items once added so kept as any other)
 
-  // ④ 複製: an item made again with all its settings (its name with （コピー）), right under it; its days, its pauses and
-  // its チャレンジ's start are its own, from today. From ⋯ and the row's 長押し, with 元に戻す
-  function rt6Copy(id) {
-    const r = routines.get(id);
-    if (!r) return;
-    const list = sortedRoutines(), at = list.findIndex((x) => x.id === r.id), before = list.map((x) => [x.id, rtHasOrder(x) ? x.order : undefined]);
-    const { id: _id, order: _o, createdAt: _c, updatedAt: _u, pauses: _p, ...rest } = JSON.parse(JSON.stringify(r));
-    const name = [...r.name].slice(0, 35).join("") + "（コピー）";
-    if (rest.ch && typeof rest.ch === "object") rest.ch = { ...rest.ch, from: todayKey };
-    act(async () => {
-      const nid = await routines.add({ ...rest, name, createdAt: Date.now() });
-      const ids = list.map((x) => x.id);
-      ids.splice(at + 1, 0, nid);
-      await routines.updateMany(ids.map((x, i) => [x, { order: i }]));
-      flash(`「${oneLine(r.name)}」を複製しました`, () => act(async () => { await routines.remove(nid); await routines.updateMany(before.map(([x, o]) => [x, { order: o }])); }));
-    });
-  }
-  function rt6Fields(r) {
-    return el("div", { class: "full rt6-copy-row" }, el("button", { type: "button", class: "link-btn", onclick: () => leaveRec(() => { closeSheet(); rt6Copy(r.id); }) }, "この項目を複製"));
-  }
+  // (④ 複製, an item made again with all its settings under its name with （コピー）, from the row's 長押し menu and ⋯'s
+  // この項目を複製: taken out at the user's call, 2026-12-03, tools/REMOVED.md; the items once so made kept as any other)
 
   // ⑤ 月ごとの達成率: the 12 months to this one, each the share of its items' days done (counted as その2 ⑨ counts a week),
   // a bar each; pressed, 達成カレンダー goes to that month. Once there is a month before this one

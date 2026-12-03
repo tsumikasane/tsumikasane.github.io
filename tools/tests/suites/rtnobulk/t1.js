@@ -2,7 +2,8 @@
 // the form and its dialog (items written one a line) gone, from the page and from the document; what stays: the form
 // (新しい項目, 追加) and やめる習慣を追加 right under it (its dialog as before), the items once added in a batch (their names,
 // 絵文字 and order as kept, in the list and in storage, after a reload too), one added from the form as before (after
-// them), 複製 in a row's 長押し menu. No sideways scroll; no errors; the real notification server never asked
+// them), a row's 長押し menu (its 複製 taken out since, at the user's call, 2026-12-03). No sideways scroll; no errors; the
+// real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -65,12 +66,12 @@ async function device(b, hm = "10:00") {
   const kept5 = await ls(p, "routines");
   ok(JSON.stringify(g.rows) === JSON.stringify(["ストレッチ", "💧水を飲む", "読書", "🧘ヨガ", "歯みがき"]) && kept5.length === 5 && kept5.some((r) => r.name === "歯みがき")
     && JSON.stringify(kept5.filter((r) => /^r\d$/.test(r.id)).map(pick)) === JSON.stringify(ITEMS.map(pick)), "5. one added from the form: last in the list, the others as they were", { rows: g.rows, kept: kept5.map(pick) });
-  // 6. 複製 in a row's 長押し menu, kept
+  // 6. a row's 長押し menu: no まとめて追加 (its 複製, kept then: taken out at the user's call, 2026-12-03)
   const chk = p.locator('#rtList > li[data-rt="r1"] .check').first(); await chk.scrollIntoViewIfNeeded();
   const bx = await chk.boundingBox();
   await chk.dispatchEvent("pointerdown", { pointerType: "touch", isPrimary: true, pointerId: 9, clientX: bx.x + 4, clientY: bx.y + 4 }); await wait(p, 700); // (held down)
   const menu = await p.evaluate(() => ({ open: !!document.getElementById("rt6Menu")?.open, items: [...document.querySelectorAll("#rt6MenuGroup .ask-btn")].map((x) => x.textContent.trim()) }));
-  ok(menu.open && menu.items.includes("複製") && !menu.items.some((t) => t.includes("まとめて追加")), "6. 長押し's menu: 複製 there as before", menu);
+  ok(menu.open && menu.items.includes("休止する") && !menu.items.includes("複製") && !menu.items.some((t) => t.includes("まとめて追加")), "6. 長押し's menu: opens, no まとめて追加 (nor 複製, taken out since)", menu);
   await p.keyboard.press("Escape"); await wait(p, 400);
   // 7. opened again: the same
   await p.reload(); await wait(p, 1000);

@@ -11,7 +11,8 @@ const shown = (p, sel) => p.evaluate((sel) => { const e = document.querySelector
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "null"), { P, k });
 const entry = async (p, d) => ((await ls(p, "journal")) || []).find((j) => j.id === d);
 const val = (p) => p.inputValue("#journalText");
-const go = async (p, d) => { await p.fill("#sec-journal .datenav input[type=date]", d); await p.dispatchEvent("#sec-journal .datenav input[type=date]", "change"); await p.waitForTimeout(500); };
+const { goDay, dayOn } = require("../rtdaywheel/pick"); // (日記's day on wheels since 2026-12-03, the user's call: its date field before)
+const go = (p, d) => goDay(p, d, "#sec-journal");
 const pick = (p, a, b) => p.evaluate(({ a, b }) => { const t = document.getElementById("journalText"); t.focus(); t.setSelectionRange(a, b); t.dispatchEvent(new Event("select")); }, { a, b });
 const PNG64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 // photos already on this device (写真を付ける taken out, 2026-11-19), put in as the app kept them: { id, jnDay, blob, w, h,

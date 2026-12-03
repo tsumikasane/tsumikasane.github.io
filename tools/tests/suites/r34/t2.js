@@ -16,7 +16,7 @@ const status = (p) => p.evaluate(() => [document.getElementById("status")?.textC
 const W = (p, f, ...a) => p.evaluate(({ f, a }) => window.__bd2[f](...a), { f, a });
 const prev = (p) => p.evaluate(() => document.querySelectorAll("#sec-diet .datenav .navbtn")[0].click());
 const next = (p) => p.evaluate(() => document.querySelectorAll("#sec-diet .datenav .navbtn")[1].click());
-const goDay = (p, d) => p.evaluate((d) => { const f = document.querySelector("#sec-diet .datenav input[type=date]"); f.value = d; f.dispatchEvent(new Event("change", { bubbles: true })); }, d);
+const goDay = (p, d) => require("../rtdaywheel/pick").goDay(p, d, "#sec-diet"); // (からだ's day on wheels since 2026-12-03, the user's call: its date field before)
 const setTime = async (p, sel, v) => { await p.fill(sel, v); await p.dispatchEvent(sel, "change"); await p.waitForTimeout(300); };
 // the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
 const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));

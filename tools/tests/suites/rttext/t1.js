@@ -50,7 +50,7 @@ const menu = (p) => p.evaluate(() => [...document.querySelectorAll("#rt6MenuGrou
   // the 長押し menu, as before
   await hold(p, "r2");
   const m = await menu(p);
-  ok(m.includes("きょうはパス") && m.includes("複製"), "1. the 長押し menu kept", m);
+  ok(m.includes("きょうはパス") && !m.includes("複製"), "1. the 長押し menu kept (its 複製: taken out at the user's call, 2026-12-03)", m);
   await p.keyboard.press("Escape"); await p.waitForTimeout(300);
   ok(!p.errs.length, "1. no errors", p.errs);
   await p.context().close();

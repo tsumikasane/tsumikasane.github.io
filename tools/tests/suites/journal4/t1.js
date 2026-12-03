@@ -10,7 +10,8 @@ const shown = (p, sel) => p.evaluate((sel) => { const e = document.querySelector
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "null"), { P, k });
 const entry = async (p, d) => ((await ls(p, "journal")) || []).find((j) => j.id === d);
 const val = (p) => p.inputValue("#journalText");
-const go = async (p, d) => { await p.fill("#sec-journal .datenav input[type=date]", d); await p.dispatchEvent("#sec-journal .datenav input[type=date]", "change"); await p.waitForTimeout(500); };
+const { goDay, dayOn } = require("../rtdaywheel/pick"); // (日記's day on wheels since 2026-12-03, the user's call: its date field before)
+const go = (p, d) => goDay(p, d, "#sec-journal");
 const store = (p) => p.evaluate(() => new Promise((res) => { const r = indexedDB.open("tsumikasane-photos", 1); r.onsuccess = () => { const q = r.result.transaction("photos").objectStore("photos").getAll(); q.onsuccess = () => res(q.result.map((x) => ({ jnDay: x.jnDay, jnVoiceDay: x.jnVoiceDay, cap: x.cap, type: x.blob?.type, size: x.blob?.size }))); }; r.onerror = () => res([]); }));
 const PNG64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 // photos and voices already on this device (写真を付ける and 声で残す taken out, 2026-11-19), put in as the app kept them:
@@ -55,7 +56,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   const hop = await p.evaluate(() => { const r = document.getElementById("jn4Hop").getBoundingClientRect(), bs = [...document.querySelectorAll("#jn4Hop button")]; return { n: bs.length, right: bs[0] ? Math.round(r.right - bs[0].getBoundingClientRect().right) : null }; });
   ok((await txt(p, "#jn4Hop")) === "次に書いた日11/10" && hop.n === 1 && hop.right <= 2, "⑩ 次に書いた日 alone, at the right (no 前に書いた日 11/3)", [await txt(p, "#jn4Hop"), hop]);
   await p.locator("#jn4Hop button", { hasText: "次に書いた日" }).click(); await p.waitForTimeout(500);
-  ok(await p.inputValue("#sec-journal .datenav input[type=date]") === "2026-11-10", "⑩ 次に書いた日 pressed: 11/10", await p.inputValue("#sec-journal .datenav input[type=date]"));
+  ok(await dayOn(p, "#sec-journal") === "2026-11-10", "⑩ 次に書いた日 pressed: 11/10", await dayOn(p, "#sec-journal"));
   await go(p, "2026-11-03");
   ok((await txt(p, "#jn4Season")) === flat("11/3は 文化の日"), "⑦ 文化の日", await txt(p, "#jn4Season"));
 

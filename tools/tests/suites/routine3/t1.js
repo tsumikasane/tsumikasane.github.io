@@ -126,7 +126,7 @@ async function putBack(p, kept) {
   const yr = await p.evaluate(() => ({ n: document.querySelectorAll("#rt3YearWrap .yr12-c").length, mons: document.querySelectorAll("#rt3YearWrap .yr12-mon").length, now: document.querySelectorAll("#rt3YearWrap .yr12-c.today").length, days: document.querySelectorAll("#rt3YearWrap .yr12-c[data-d]").length, sum: document.querySelector("#rt3YearSum").textContent, label: document.querySelector("#rt3YearWrap .yr12").getAttribute("aria-label"), wide: (() => { const w = document.getElementById("rt3YearWrap"); return w.scrollWidth <= w.clientWidth + 1; })() }));
   ok(yr.mons >= 1 && yr.mons <= 12 && yr.n >= 28 && yr.n <= 366 && yr.now === 1 && yr.days > 0 && yr.wide && /^ぜんぶできた日 \d+ 日・チェックした日 \d+ 日$/.test(yr.sum.replace(/ /g, " ")) && yr.label.startsWith("この1年で"), "⑧ small months from the first one begun (twelve at most), nothing to scroll", yr);
   await p.evaluate(() => document.querySelector('#rt3YearWrap [data-d="2026-11-10"]').click()); await p.waitForTimeout(400);
-  ok((await p.evaluate(() => document.querySelector(".datenav input[type=date]")?.value)) === "2026-11-10", "⑧ pressed: that day");
+  ok((await p.evaluate(() => document.querySelector("#sec-routine .datenav .dp-btn")?.textContent.trim().replaceAll("/", "-"))) === "2026-11-10", "⑧ pressed: that day");
   await p.goto(p.url().split("#")[0] + "#routine"); await p.reload(); await p.waitForTimeout(800);
 
   // ⑩ 候補 was taken out (the user's call, 2026-11-16): none under the form; その6's tools (やめる習慣を追加; まとめて追加

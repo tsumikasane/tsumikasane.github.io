@@ -68,7 +68,7 @@ const download = async (p, click) => { const [d] = await Promise.all([p.waitForE
   // ① "この日に書く": 日記 on that day
   await p.locator("#recList .rec-day-open").nth(2).click(); await p.waitForTimeout(700); // (11/8: 11/7 has none)
   await p.locator(".rec-day-go .chip-btn", { hasText: "日記を開く" }).click(); await p.waitForTimeout(700);
-  ok(await p.evaluate(() => document.documentElement.dataset.tab) === "journal" && await p.evaluate(() => document.querySelector("#sec-journal .datenav input[type=date]").value) === "2026-11-08", "① この日に書く: 日記 on that day");
+  ok(await p.evaluate(() => document.documentElement.dataset.tab) === "journal" && await p.evaluate(() => document.querySelector("#sec-journal .datenav .dp-btn").textContent.trim()) === "2026/11/08", "① この日に書く: 日記 on that day");
   // (⑦ a day left out pressed, to write it: taken out with 書き忘れた日, 2026-11-25)
   // ② every record looked for
   await p.goto(URL0 + "#records"); await p.reload(); await p.waitForTimeout(800);

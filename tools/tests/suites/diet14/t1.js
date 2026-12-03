@@ -12,7 +12,7 @@ const W = (p, f, ...a) => p.evaluate(({ f, a }) => window.__dt14[f](...a), { f, 
 const WHEN = new Date("2026-11-15T12:00:00+09:00"), DAY = D.DAY;
 const base = () => ({ weights: D.weights(), meals: D.meals(), workouts: D.workouts(), bodyDays: D.bodyDays(), settings: D.settings() });
 async function part(p, k) { await p.evaluate(({ P, k }) => localStorage.setItem(P + "dietPart", k), { P, k }); await p.reload(); await p.waitForTimeout(1000); }
-const goDay = (p, d) => p.evaluate((d) => { const i = [...document.querySelectorAll('.datenav input[type="date"]')].find((x) => x.offsetParent); i.value = d; i.dispatchEvent(new Event("change", { bubbles: true })); }, d);
+// (goDay, a page's date field set: the field gone since 2026-12-03, the day on wheels at the user's call; not used here)
 // the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
 const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {

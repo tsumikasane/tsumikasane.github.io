@@ -2,10 +2,12 @@
 // やることを追加してください。」の文言を削除して」. With no item at all, those words nowhere on the page and nothing in the
 // list; the card's heading 「きょうのルーティーン」 alone, the same room under it as over it, and the form under the card
 // (新しい項目, 追加) as before; the first item added
-// shows in the list as before, kept. The words alike kept: with only a paused item, 「この日の項目はありません。休止中の項目
-// は、下の「休止中の項目」から再開できます。」; on a day before the items were added, 「この日は、まだ項目がありませんでした。」;
-// the gear's list to put them in order, 「まだ項目がありません。」; つみあげる's ルーティーン tile's 「まだ」. No sideways scroll;
-// no errors; the real notification server never asked
+// shows in the list as before, kept. The words alike, taken out too (the user's call, 2026-12-03: 「全部やって」 to the
+// offers): with only a paused item, 「この日の項目はありません。休止中の項目は、下の「休止中の項目」から再開できます。」 (the
+// list empty, the card its heading alone, the paused one under 休止中の項目 with 再開); on a day before the items were added,
+// 「この日は、まだ項目がありませんでした。」 (the list empty); the gear's list to put them in order with none, 「まだ項目があり
+// ません。」 (nothing there, no empty box; the words under it kept). つみあげる's ルーティーン tile's 「まだ」 as before. No
+// sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { goDay } = require("../rtdaywheel/pick");
@@ -55,28 +57,36 @@ async function device(b, hm = "10:00") {
   ok(JSON.stringify(names) === '["ストレッチ"]' && JSON.stringify(kept) === '["ストレッチ"]' && !g.rows.some((r) => r.startsWith("empty")), "4. the first item added: in the list, kept", { names, kept, rows: g.rows });
   ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
 
-  // ---- 5. only a paused item: its words kept
+  // ---- 5. only a paused item: its words taken out too (2026-12-03), the list empty, the card its heading alone; the paused
+  // one under 休止中の項目 with 再開, as before
   const q = await device(b);
   await seed(q, { routines: [{ id: "r1", name: "読書", createdAt: T("2026-11-01"), pauses: [{ from: "2026-11-20" }] }] }, "routine"); await wait(q, 800);
   g = await look(q);
-  ok(JSON.stringify(g.rows) === JSON.stringify(["empty:この日の項目はありません。休止中の項目は、下の「休止中の項目」から再開できます。"]) && !g.text.includes(GONE),
-    "5. only a paused item: 「この日の項目はありません。休止中の項目は、…から再開できます。」 kept", g.rows);
+  const paused = await q.evaluate(() => [...document.querySelectorAll("#rtPausedList > li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()));
+  ok(JSON.stringify(g.rows) === "[]" && !g.text.includes("この日の項目はありません") && !g.text.includes("から再開できます") && !g.text.includes(GONE),
+    "5. only a paused item: no 「この日の項目はありません。休止中の項目は、…から再開できます。」, nothing in the list", { rows: g.rows, text: g.text.slice(0, 200) });
+  ok(g.cardH > 0 && g.cardH < 80 && g.room && Math.abs(g.room[0] - g.room[1]) <= 2 && paused.length === 1 && paused[0].startsWith("読書") && paused[0].includes("再開") && !g.wide,
+    "5. the card its heading alone, the same room under it as over it; 読書 under 休止中の項目 with 再開", { cardH: g.cardH, room: g.room, paused });
+  await q.screenshot({ path: out + "/rtnoemptyword-paused.png" });
   ok(!q.errs.length && !q.real.length, "no page errors there, the real notification server never asked", { errs: q.errs, real: q.real });
 
-  // ---- 6. a day before the items were added: its words kept
+  // ---- 6. a day before the items were added: its words taken out too (2026-12-03), the list empty
   const r = await device(b);
   await seed(r, { routines: [{ id: "r1", name: "ストレッチ", createdAt: T(today, "08:00") }] }, "routine"); await wait(r, 800);
   await goDay(r, "2026-12-02"); // (the day before: on the wheels since 2026-12-03, 前日 taken out at the user's call)
   g = await look(r);
-  ok(g.head === "12月2日（水）のルーティーン" && JSON.stringify(g.rows) === JSON.stringify(["empty:この日は、まだ項目がありませんでした。"]) && !g.text.includes(GONE),
-    "6. the day before the item was added: 「この日は、まだ項目がありませんでした。」 kept", { head: g.head, rows: g.rows });
+  ok(g.head === "12月2日（水）のルーティーン" && JSON.stringify(g.rows) === "[]" && !g.text.includes("まだ項目がありませんでした") && !g.text.includes(GONE) && g.room && Math.abs(g.room[0] - g.room[1]) <= 2,
+    "6. the day before the item was added: no 「この日は、まだ項目がありませんでした。」, nothing in the list", { head: g.head, rows: g.rows, room: g.room });
 
-  // ---- 7. the gear's list to put them in order, with none: 「まだ項目がありません。」 kept
+  // ---- 7. the gear's list to put them in order, with none: its 「まだ項目がありません。」 taken out too (2026-12-03): nothing
+  // there, no empty box; the words under it as before
   const s = await device(b);
   await seed(s, {}, "routine"); await wait(s, 800);
   await s.click("#rtSettings"); await wait(s, 700);
-  const order = await s.evaluate(() => [...document.querySelectorAll("#rtOrderList > li")].map((li) => li.className + ":" + li.innerText.trim()));
-  ok(JSON.stringify(order) === JSON.stringify(["empty:まだ項目がありません。"]), "7. the gear's list to put them in order: 「まだ項目がありません。」 kept", order);
+  const order = await s.evaluate(() => { const u = document.getElementById("rtOrderList"), f = u?.nextElementSibling;
+    return { rows: [...u.children].map((li) => li.className + ":" + li.innerText.trim()), h: Math.round(u.getBoundingClientRect().height), gear: document.getElementById("rtGroup").innerText, foot: f?.classList.contains("group-foot") ? f.innerText.replace(/\s+/g, "") : null }; });
+  ok(JSON.stringify(order.rows) === "[]" && order.h === 0 && !order.gear.includes("まだ項目がありません") && order.gear.includes("並べ替え") && (order.foot || "").startsWith("≡を上下にドラッグすると、順番を変えられます。"),
+    "7. the gear's 並べ替え with none: no 「まだ項目がありません。」, no empty box; the words under it as before", order);
   await s.click("#sheetCancel").catch(() => {}); await s.keyboard.press("Escape"); await wait(s, 500);
 
   // 8. つみあげる's ルーティーン tile with none: 「まだ」 as before

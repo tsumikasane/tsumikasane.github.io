@@ -11,7 +11,8 @@ const shown = (p, sel) => p.evaluate((sel) => { const e = document.querySelector
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "null"), { P, k });
 const entry = async (p, d) => ((await ls(p, "journal")) || []).find((j) => j.id === d);
 const val = (p) => p.inputValue("#journalText");
-const go = async (p, d) => { await p.fill("#sec-journal .datenav input[type=date]", d); await p.dispatchEvent("#sec-journal .datenav input[type=date]", "change"); await p.waitForTimeout(500); };
+const { goDay, dayOn } = require("../rtdaywheel/pick"); // (日記's day on wheels since 2026-12-03, the user's call: its date field before)
+const go = (p, d) => goDay(p, d, "#sec-journal");
 const photos = (p) => p.evaluate(() => new Promise((res) => { const r = indexedDB.open("tsumikasane-photos", 1); r.onsuccess = () => { const q = r.result.transaction("photos").objectStore("photos").getAll(); q.onsuccess = () => res(q.result.map((x) => ({ jnDay: x.jnDay, draw: !!x.draw, type: x.blob?.type }))); }; r.onerror = () => res([]); }));
 // a picture already on this device (絵を描く taken out, 2026-11-19), put in as the app kept one: { id, jnDay, blob (PNG), w,
 // h, draw: true, createdAt }; the page is opened again after, as it reads them once
@@ -128,7 +129,7 @@ async function putBack(p, kept) {
   await p.click("#jn3Album .jn3-cell"); await p.waitForTimeout(300);
   ok(await shown(p, "#jn2PhotoOpen"), "③ この日を開く from another day");
   await p.click("#jn2PhotoOpen"); await p.waitForTimeout(600);
-  ok((await p.inputValue("#sec-journal .datenav input[type=date]")) === D.DAY, "③ opened its day");
+  ok((await dayOn(p, "#sec-journal")) === D.DAY, "③ opened its day");
 
   // ⑧ 文字の大きさと書体: taken out at the user's call (2026-11-24, tools/REMOVED.md): not under the gear; a size and face
   // chosen before not used (the letters as they are), kept on this device. ⑤ 写真ごと書き出す (この月), under the gear

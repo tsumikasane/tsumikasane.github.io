@@ -2,6 +2,7 @@
 const { chromium } = require("playwright");
 const { URL0, P, phone, seed } = require("./lib");
 const D = require("./data");
+const { dayOn } = require("../rtdaywheel/pick"); // (日記's day on wheels since 2026-12-03, the user's call: its date field before)
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const flat = (s) => (s ?? "").replace(/[\s　 ]+/g, "");
@@ -75,7 +76,7 @@ async function open(b, when) {
   ok(pick === "思い出す", "⑩ a day picked", pick);
   await chip(p, "#jnBack", "ほかの日").click(); await p.waitForTimeout(200);
   await p.locator("#jnBack li").filter({ has: p.locator("strong", { hasText: /^1年前$/ }) }).locator("button", { hasText: "この日を開く" }).click(); await p.waitForTimeout(800);
-  ok((await p.inputValue("#sec-journal .datenav input[type=date]")) === "2025-11-13" && (await p.inputValue("#journalText")).startsWith("1年前の日記"), "⑦ この日を開く: that day");
+  ok((await dayOn(p, "#sec-journal")) === "2025-11-13" && (await p.inputValue("#journalText")).startsWith("1年前の日記"), "⑦ この日を開く: that day");
 
   // ⑧ 日記カレンダー: taken out at the user's call (2026-11-25, tools/REMOVED.md): no card (この1年, 日記 その5 ⑨, stays)
   await p.locator("#sec-journal .datenav .chip-btn", { hasText: "きょうへ" }).click(); await p.waitForTimeout(800);

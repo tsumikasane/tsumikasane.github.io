@@ -11,7 +11,8 @@ const shown = (p, sel) => p.evaluate((sel) => { const e = document.querySelector
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "null"), { P, k });
 const setting = async (p, id) => ((await ls(p, "settings")) || []).find((s) => s.id === id);
 const val = (p) => p.inputValue("#journalText");
-const go = async (p, d) => { await p.fill("#sec-journal .datenav input[type=date]", d); await p.dispatchEvent("#sec-journal .datenav input[type=date]", "change"); await p.waitForTimeout(500); };
+const { goDay, dayOn } = require("../rtdaywheel/pick"); // (日記's day on wheels since 2026-12-03, the user's call: its date field before)
+const go = (p, d) => goDay(p, d, "#sec-journal");
 const store = (p) => p.evaluate(() => new Promise((res) => { const r = indexedDB.open("tsumikasane-photos", 1); r.onsuccess = () => { const q = r.result.transaction("photos").objectStore("photos").getAll(); q.onsuccess = () => res(q.result.filter((x) => x.jnDay).map((x) => x.jnDay).sort()); }; r.onerror = () => res([]); }));
 const PNG64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 // photos already on this device (写真を付ける and ⑤ 撮った日にまとめて付ける taken out, 2026-11-19), put in as the app kept

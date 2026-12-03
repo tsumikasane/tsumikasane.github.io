@@ -146,7 +146,7 @@ async function putBack(p, kept) {
   // ② 長押し: 日記を書く held down
   await p.evaluate(() => { window.__buzz = []; });
   await hold(p, "r1");
-  ok(await isOpen(p, "rt6Menu") && (await txt(p, "#rt6MenuMsg")) === "日記を書く" && (await menu(p)) === "やった,きょうはパス,できなかった理由,期間でまとめてチェック,複製,休止する,設定,削除", "② held: its menu (その7 ① できなかった理由 in it)", await menu(p));
+  ok(await isOpen(p, "rt6Menu") && (await txt(p, "#rt6MenuMsg")) === "日記を書く" && (await menu(p)) === "やった,きょうはパス,できなかった理由,期間でまとめてチェック,休止する,設定,削除", "② held: its menu (その7 ① できなかった理由 in it)", await menu(p));
   ok(await p.evaluate(() => document.querySelector('#rtList li[data-rt="r1"]').classList.contains("rt6-held")) && (await p.evaluate(() => window.__buzz.join())) === "15", "② the row marked, a buzz");
   await p.evaluate(() => document.querySelector('#rtList li[data-rt="r1"] .check').click()); await p.waitForTimeout(200);
   ok(!(await day(p)).done.includes("r1"), "② the finger let go checks nothing");
@@ -158,7 +158,7 @@ async function putBack(p, kept) {
   await p.click("#rt6MenuGroup .ask-btn:has-text('1つ増やす')"); await p.waitForTimeout(300);
   ok((await day(p)).counts?.r4 === 4, "② 1つ増やす", (await day(p)).counts);
   await hold(p, "r2", ".rt-sub");
-  ok((await menu(p)) === "チェックを外す,ひとことを書く,やった時刻を直す,期間でまとめてチェック,複製,休止する,設定,削除", "② a done one's", await menu(p));
+  ok((await menu(p)) === "チェックを外す,ひとことを書く,やった時刻を直す,期間でまとめてチェック,休止する,設定,削除", "② a done one's", await menu(p));
   await p.click("#rt6MenuGroup .ask-btn:has-text('ひとことを書く')"); await p.waitForTimeout(300);
   ok(await isOpen(p, "rt4NoteAsk") && (await txt(p, "#rt4NoteTitle")) === "「ストレッチ」のきょうのひとこと", "② ひとことを書く opens its ask");
   await p.click("#rt4NoteAsk .ask-keep"); await p.waitForTimeout(200);
@@ -171,26 +171,15 @@ async function putBack(p, kept) {
   await hold(p, "r1", ".check", 40);
   ok(!(await isOpen(p, "rt6Menu")), "② moved (a scroll): none");
 
-  // ④ 複製: from the menu, right under it, with its settings and days of its own
+  // ④ 複製: taken out at the user's call (2026-12-03, tools/REMOVED.md): not in a row's 長押し menu (② above), nor
+  // この項目を複製 in ⋯; the items as they were
   await hold(p, "r3");
-  const kept4 = await keep(p);
-  await p.click("#rt6MenuGroup .ask-btn:has-text('複製')"); await p.waitForTimeout(400);
-  const cp = (await ls(p, "routines")).find((x) => x.name === "歯みがき（コピー）");
-  ok((await names(p)) === "日記を書く,ストレッチ,歯みがき,歯みがき（コピー）,水を飲む" && (await toast(p)).includes("「歯みがき」を複製しました"), "④ 複製: right under it", await names(p));
-  ok(cp && cp.memo === "3分" && cp.by === "07:30" && !cp.pauses && !(await day(p)).done.includes(cp.id) && (await rowText(p, cp.id)).includes("7:30を過ぎています"), "④ its settings, its days its own", cp);
-  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the items put back as they were kept, for what follows)
-  ok(await noUndo(p), "④ said, with no 元に戻す");
-  await putBack(p, kept4);
-  ok((await names(p)) === "日記を書く,ストレッチ,歯みがき,水を飲む", "④ (put back as it was kept: the page takes it up)", await names(p));
+  ok(await isOpen(p, "rt6Menu") && !(await menu(p)).split(",").includes("複製"), "④ 複製: not in the 長押し menu", await menu(p));
+  await p.click("#rt6MenuNo"); await p.waitForTimeout(300);
   await row(p, "r2").locator(".rt-opts").click(); await p.waitForTimeout(700);
-  ok(await shown(p, ".rt6-copy-row button"), "④ この項目を複製 in ⋯");
-  const kept4b = await keep(p);
-  await p.click(".rt6-copy-row button"); await p.waitForTimeout(900);
-  ok((await names(p)) === "日記を書く,ストレッチ,ストレッチ（コピー）,歯みがき,水を飲む" && !(await p.evaluate(() => document.querySelector("#daySheet").open)), "④ from ⋯: the sheet closed, the copy under it", await names(p));
-  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the items put back as they were kept, for ③)
-  ok(await noUndo(p), "④ from ⋯: said, with no 元に戻す");
-  await putBack(p, kept4b);
-  ok((await names(p)) === "日記を書く,ストレッチ,歯みがき,水を飲む", "④ from ⋯ (put back as it was kept)", await names(p));
+  ok(await p.evaluate(() => document.querySelector("#daySheet").open) && !(await p.$(".rt6-copy-row")) && !(await p.evaluate(() => [...document.querySelectorAll("#daySheet button")].some((x) => x.textContent.includes("複製") && x.getClientRects().length > 0 && !x.closest("[hidden]")))), "④ no この項目を複製 in ⋯"); // (the sheet's other views, hidden, hold other pages' 複製)
+  await p.keyboard.press("Escape"); await p.waitForTimeout(800);
+  ok((await names(p)) === "日記を書く,ストレッチ,歯みがき,水を飲む" && !(await ls(p, "routines")).some((x) => x.name.includes("（コピー）")), "④ the items as they were", await names(p));
 
   // ③ まとめて追加: taken out at the user's call (2026-12-03, tools/REMOVED.md): no button under the form and no dialog
   // for it; やめる習慣を追加 kept there, the items as they were

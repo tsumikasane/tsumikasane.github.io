@@ -80,7 +80,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   // ⑧ 11/5, taken off before: お休み as it was (said so, no button to call it off here: taken out, 2026-11-26)
   await p.locator('#rtCal .rtc-d:has(.dn:text-is("5"))').click(); await p.waitForTimeout(400);
   ok((await txt(p, "#rtHead")) === "11月5日（木）のルーティーン" && await p.isVisible("#rtRestNote") && (await txt(p, "#rtCount")).startsWith("お休み") && !(await p.locator("#rtFoot button", { hasText: "お休み" }).count()), "⑧ 11/5: お休み as it was, no button here", [await txt(p, "#rtCount"), await txt(p, "#rtFoot")]);
-  await p.locator("#sec-routine .datenav .chip-btn").click(); await p.waitForTimeout(300);
+  await require("../rtdaywheel/pick").goDay(p, today); // (back to today on the wheels: ルーティーン's きょうへ taken out at the user's call, 2026-12-03)
   // ③ each item's record
   const st = await p.evaluate(() => [...document.querySelectorAll("#rtStats li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()));
   ok(st[0].startsWith("ストレッチ") && st[0].includes("いまの連続 7 日") && st[0].includes("これまで 7 日"), "③ ストレッチ: " + st[0]);

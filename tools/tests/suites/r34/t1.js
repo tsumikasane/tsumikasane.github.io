@@ -10,7 +10,7 @@ const wt = async (p, d) => (await ls(p, "weights")).find((r) => r.id === d);
 const status = (p) => p.evaluate(() => [document.getElementById("status")?.textContent || "", document.getElementById("sheetStatus").textContent].join("｜"));
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
 const W = (p, f, ...a) => p.evaluate(({ f, a }) => window.__bd2[f](...a), { f, a });
-const goDay = (p, d) => p.evaluate((d) => { const f = document.querySelector("#sec-diet .datenav input[type=date]"); f.value = d; f.dispatchEvent(new Event("change", { bubbles: true })); }, d);
+const goDay = (p, d) => require("../rtdaywheel/pick").goDay(p, d, "#sec-diet"); // (からだ's day on wheels since 2026-12-03, the user's call: its date field before)
 // the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
 const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 const WHEN = new Date("2026-11-11T07:40:00+09:00");

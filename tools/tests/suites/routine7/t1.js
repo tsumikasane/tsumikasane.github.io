@@ -128,7 +128,7 @@ async function putBack(p, kept) {
   ok(!(await rowText(p, "r1")).includes("理由"), "① none once done");
   await goDay(p, D.DAY);
   await hold(p, "r2");
-  ok((await menu(p)) === "やった,きょうはパス,できなかった理由,期間でまとめてチェック,複製,休止する,設定,削除", "① in the 長押し menu", await menu(p));
+  ok((await menu(p)) === "やった,きょうはパス,できなかった理由,期間でまとめてチェック,休止する,設定,削除", "① in the 長押し menu (its 複製: taken out, 2026-12-03)", await menu(p));
   await p.click("#rt6MenuNo"); await p.waitForTimeout(300);
 
   // ④ 日記に書き足す (きょうを日記に書き足す, beside 文字で送る): taken out at the user's call (2026-11-28, tools/REMOVED.md):

@@ -100,7 +100,7 @@ async function putBack(p, kept) {
   ok(wk.length === 12 && wk[11][0] === "59%" && wk[11][1] === "今週" && wk[11][2].includes("34 回のうち 20 回") && wk[0][1] === "8/23", "⑨ 12 weeks, this one 59%", wk.slice(-2));
   ok(/^12週で\d+%$/.test(await txt(p, "#rt2WeeksSum")), "⑨ the 12 weeks' rate", await txt(p, "#rt2WeeksSum"));
   await p.locator("#rt2Weeks .st-day").nth(10).click(); await p.waitForTimeout(300);
-  ok((await p.evaluate(() => document.querySelector(".datenav input[type=date]")?.value)) === "2026-11-07", "⑨ pressed: that week's last day", await p.evaluate(() => document.querySelector(".datenav input[type=date]")?.value));
+  ok((await p.evaluate(() => document.querySelector("#sec-routine .datenav .dp-btn")?.textContent.trim().replaceAll("/", "-"))) === "2026-11-07", "⑨ pressed: that week's last day", await p.evaluate(() => document.querySelector("#sec-routine .datenav .dp-btn")?.textContent.trim().replaceAll("/", "-")));
   await p.goto(p.url().split("#")[0] + "#routine"); await p.reload(); await p.waitForTimeout(800);
   // ⑥ 節目 in each item's record, ⑩ its 12 weeks
   const st2 = p.locator("#rtStats li").nth(1);
