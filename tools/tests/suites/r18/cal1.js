@@ -1,6 +1,5 @@
 // カレンダー ①〜⑩
 const { chromium } = require("playwright");
-const fs = require("fs");
 const { URL0, P, at, phone, seed } = require("./lib");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -187,44 +186,18 @@ async function putBack(p, kept) {
   ok(!(await p.$("#dayFree")), "⑥ the span kept for what looks for free time; no list in the day's sheet");
   await closeSheet(p);
 
-  // ⑩ .ics read in
-  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0",
-    "BEGIN:VEVENT", "UID:a-1@example.com", "DTSTART:20261120T100000", "DTEND:20261120T113000", "SUMMARY:面談", "LOCATION:3号館", "DESCRIPTION:持ち物\\n履歴書", "BEGIN:VALARM", "TRIGGER:-PT10M", "END:VALARM", "END:VEVENT",
-    "BEGIN:VEVENT", "UID:a-2@example.com", "DTSTART;VALUE=DATE:20261123", "DTEND;VALUE=DATE:20261126", "SUMMARY:合宿", "END:VEVENT",
-    "BEGIN:VEVENT", "UID:a-3@example.com", "DTSTART:20261121T010000Z", "DURATION:PT1H30M", "SUMMARY:オンライン", "END:VEVENT",
-    "BEGIN:VEVENT", "UID:a-4@example.com", "DTSTART;TZID=Asia/Tokyo:20261117T090000", "DTEND;TZID=Asia/Tokyo:20261117T103000", "RRULE:FREQ=WEEKLY;UNTIL=20261215T000000Z", "EXDATE;TZID=Asia/Tokyo:20261124T090000", "SUMMARY:英語", "END:VEVENT",
-    "BEGIN:VEVENT", "UID:a-5@example.com", "DTSTART;VALUE=DATE:20261127", "RRULE:FREQ=MONTHLY;BYDAY=-1FR", "SUMMARY:月末の会", "END:VEVENT",
-    "BEGIN:VEVENT", "UID:a-6@example.com", "DTSTART:20261122T100000", "SUMMARY:中止", "STATUS:CANCELLED", "END:VEVENT",
-    "BEGIN:VEVENT", "UID:a-4@example.com", "RECURRENCE-ID:20261201T090000", "DTSTART:20261201T100000", "SUMMARY:英語（変更）", "END:VEVENT",
-    "BEGIN:VEVENT", "UID:trip-1@example.com", "DTSTART;VALUE=DATE:20261113", "SUMMARY:旅行", "END:VEVENT",
-    "BEGIN:VEVENT", "UID:a-7@example.com", "DTSTART:20261128T120000", "DTEND:20261128T130000", "SUMMARY:とても長い名前の予定で、七十五バイトを超える行がちゃんと折り返されても読めるかどうかを確かめる", "END:VEVENT",
-    "END:VCALENDAR"].join("\r\n").replace("SUMMARY:とても長い名前の予定で、", "SUMMARY:とても長い名前の予定で、\r\n ");
-  fs.writeFileSync(__dirname + "/in.ics", ics);
+  // ⑩ (.ics read in and written out, under ほかのカレンダー in the gear: taken out with it at the user's call, 2026-12-03,
+  // tools/REMOVED.md; the table's (CSV) too): none of it in the gear; the plan read in before (旅行, with its UID) as it was
   await p.locator("#calSettings").click(); await p.waitForTimeout(500);
-  await p.setInputFiles("#icsFile", __dirname + "/in.ics"); await p.waitForTimeout(600);
-  const said = await p.evaluate(() => document.querySelector("#sheetStatus.show, #status.show")?.firstChild?.textContent);
-  // (カレンダー その3 ①, 2026-11-13: 最終〇曜 (BYDAY=-1FR) is kept as a repeat now, so none is cut to its first turn)
-  ok(said === "6 件の予定を読み込みました。すでにある 1 件は読み込んでいません", "⑩ read in: said", said);
+  const gear = await p.evaluate(() => ({ files: document.querySelectorAll('#labelsGroup input[type="file"]').length,
+    ids: ["icsFile", "icsExport", "cal15Csv", "cal16CsvIn", "cal16CsvFile"].filter((id) => document.getElementById(id)),
+    heads: [...document.querySelectorAll("#labelsGroup h3.group-head")].map((h) => h.textContent),
+    said: /ほかのカレンダー|\.ics|（CSV）/.test(document.getElementById("labelsGroup").innerText) }));
+  ok(!gear.files && !gear.ids.length && !gear.heads.includes("ほかのカレンダー") && !gear.said, "⑩ (taken out) no ほかのカレンダー in the gear: no .ics or table (CSV) to read in or write out", gear);
   evs = await ls(p, "events");
-  const g = (t) => evs.find((e) => e.title === t);
-  ok(g("面談")?.date === "2026-11-20" && g("面談").time === "10:00" && g("面談").endTime === "11:30" && g("面談").place === "3号館" && g("面談").memo === "持ち物\n履歴書" && g("面談").icsUid === "a-1@example.com", "⑩ a timed one, its place and memo", g("面談"));
-  ok(g("合宿")?.date === "2026-11-23" && g("合宿").endDate === "2026-11-25" && !g("合宿").time, "⑩ days, its last the day before DTEND", g("合宿"));
-  ok(g("オンライン")?.date === "2026-11-21" && g("オンライン").time === "10:00" && g("オンライン").endTime === "11:30", "⑩ UTC to this phone's time, DURATION", g("オンライン"));
-  ok(g("英語")?.repeat === "weekly" && g("英語").repeatUntil === "2026-12-15" && JSON.stringify(g("英語").skip) === '["2026-11-24"]' && g("英語").time === "09:00", "⑩ a weekly repeat, UNTIL and EXDATE", g("英語"));
-  ok(g("月末の会")?.repeat === "monthlyLast" && g("月末の会").date === "2026-11-27", "⑩ the last Friday each month: kept (カレンダー その3)", g("月末の会"));
-  ok(!g("中止") && !g("英語（変更）") && evs.filter((e) => e.title === "旅行").length === 1, "⑩ called off, a changed turn and one here already: not read in");
-  ok(g("とても長い名前の予定で、七十五バイトを超える行がちゃんと折り返されても読めるかどうかを確かめる"), "⑩ a folded line read whole");
-  ok(await noUndo(p), "⑩ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
-  // ⑩ written out, then read in again: nothing twice
-  const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 5000 }).catch(() => null), p.locator("#icsExport").click()]);
-  const out = dl ? fs.readFileSync(await dl.path(), "utf8") : "";
-  ok(out.includes("BEGIN:VEVENT") && out.includes("SUMMARY:授業") && out.includes("RRULE:FREQ=WEEKLY") && out.includes("LOCATION:駅前ジム") && out.includes("UID:trip-1@example.com") && out.includes("DTSTART;VALUE=DATE:20261113"), "⑩ written out", out.slice(0, 200));
-  if (out) {
-    fs.writeFileSync(__dirname + "/out.ics", out);
-    await p.setInputFiles("#icsFile", __dirname + "/out.ics"); await p.waitForTimeout(500);
-    const said2 = await p.evaluate(() => document.querySelector("#sheetStatus.show, #status.show")?.firstChild?.textContent);
-    ok(said2 === "読み込む予定はありませんでした（どれもすでにあります）", "⑩ its own file again: nothing twice", said2);
-  }
+  const trip = evs.filter((e) => e.title === "旅行");
+  ok(trip.length === 1 && trip[0].icsUid === "trip-1@example.com", "⑩ the plan read in before (旅行, its UID) as it was", trip);
+  await closeSheet(p);
   ok(!p.errs.length, "no page errors: " + p.errs.join(" | "));
   // dark
   const d = await phone(b, at("08:30", today), { colorScheme: "dark" });

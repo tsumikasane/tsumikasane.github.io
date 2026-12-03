@@ -159,19 +159,10 @@ let b;
   ok((await setting(p, "timetable")).items.find((x) => x.id === "c1")?.credit === 2 && (await txt(p, "#cal16Credits")) === "単位の合計 3単位（2科目）", "⑧ kept, added in", await txt(p, "#cal16Credits"));
   await closeSheet(p);
 
-  // ⑨ plans read in from a table (the message's 元に戻す: taken out at the user's call, 2026-12-02)
+  // ⑨ plans read in from a table (表（CSV）から予定を読み込む, under ほかのカレンダー in the gear): taken out with it at the
+  // user's call, 2026-12-03, tools/REMOVED.md
   await p.click("#calSettings"); await p.waitForTimeout(800);
-  ok((await txt(p, "#cal16CsvIn")) === "表（CSV）から予定を読み込む", "⑨ under 表で書き出す");
-  const csv = "﻿日付,終了日,開始,終了,予定,場所,ラベル,繰り返し,繰り返しの終わり,メモ\r\n2026-11-20,,10:00,11:00,美容院,駅前,授業,,,\r\n2026/11/21,,午後3:00,,買い物,,,,,\"メモ, 2行\n目\"\r\n2026-11-16,,10:00,12:00,ゼミ,研究棟,,,,\r\n11/25/2026,,,,,,,,,\r\n";
-  await p.setInputFiles("#cal16CsvFile", { name: "plans.csv", mimeType: "text/csv", buffer: Buffer.from(csv, "utf8") }); await p.waitForTimeout(800);
-  const evs = await ls(p, "events"), bi = evs.find((e) => e.title === "美容院"), kai = evs.find((e) => e.title === "買い物");
-  ok(bi && bi.date === "2026-11-20" && bi.time === "10:00" && bi.endTime === "11:00" && bi.place === "駅前" && bi.labelId === "lc" && kai && kai.date === "2026-11-21" && kai.time === "15:00" && !kai.endTime && kai.memo === "メモ, 2行\n目" && evs.filter((e) => e.title === "ゼミ").length === 1, "⑨ two read in, the one there not twice", [bi, kai]);
-  ok((await txt(p, ".toast.show")).includes("2 件の予定を表から読み込みました。すでにある 1 件は読み込んでいません。日付・予定・時刻が読めない 1 行は飛ばしました"), "⑨ said", await txt(p, ".toast.show"));
-  ok(await noUndo(p), "⑨ said, with no 元に戻す");
-  const g = "Subject,Start Date,Start Time,End Date,End Time,All Day Event,Description,Location\n歯科検診,12/01/2026,10:00 AM,12/01/2026,11:30 AM,False,,駅前クリニック\n";
-  await p.setInputFiles("#cal16CsvFile", { name: "google.csv", mimeType: "text/csv", buffer: Buffer.from(g, "utf8") }); await p.waitForTimeout(800);
-  const gx = (await ls(p, "events")).find((e) => e.title === "歯科検診");
-  ok(gx && gx.date === "2026-12-01" && gx.time === "10:00" && gx.endTime === "11:30" && gx.place === "駅前クリニック", "⑨ Google カレンダー's columns", gx);
+  ok(!(await p.$("#cal16CsvIn")) && !(await p.$("#cal16CsvFile")) && !/表（CSV）から予定を読み込む/.test(await txt(p, "#labelsGroup")), "⑨ 表から読み込む: gone from the gear (taken out)");
   await closeSheet(p);
   ok(!p.errs.length, "no error on the way", p.errs);
 

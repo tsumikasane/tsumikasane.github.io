@@ -1,6 +1,5 @@
 // カレンダー その15 ①〜⑩ (on the hooked copy at 8961)
 process.env.URL0 = process.env.URL0 || "http://localhost:8961/";
-const fs = require("fs");
 const { chromium } = require("playwright");
 const { phone, seed, at, P } = require("./lib");
 const { make, today } = require("./data");
@@ -37,13 +36,10 @@ let b;
   // ⑨ the year's 大事な予定: taken out with 大事な予定 (the user's call, 2026-11-23), and 年 itself (2026-11-24)
   ok(!(await p.$('#calViews [data-view="year"]')) && !(await p.$(".cal15-stars")), "⑨ the year's 大事な予定: gone (taken out), and 年 too");
 
-  // ② the plans as a table
+  // ② the plans as a table (予定を表（CSV）で書き出す, under ほかのカレンダー in the gear): taken out with it at the user's
+  // call, 2026-12-03, tools/REMOVED.md
   await p.click("#calSettings"); await p.waitForTimeout(800);
-  ok((await txt(p, "#cal15Csv")) === "予定を表（CSV）で書き出す", "② under .ics");
-  const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 5000 }), p.click("#cal15Csv")]);
-  const lines = fs.readFileSync(await dl.path(), "utf8").replace(/^﻿/, "").trim().split(/\r\n/);
-  ok(dl.suggestedFilename() === "tsumikasane-calendar-2026-11-16.csv" && lines[0] === "日付,終了日,開始,終了,予定,場所,ラベル,繰り返し,繰り返しの終わり,メモ", "② its head", lines[0]);
-  ok(lines.length === 12 && lines[1] === "1970-05-05,,,,母の誕生日,,,毎年,," && lines[3] === "2026-11-04,,10:00,11:00,会議,,,毎週,," && lines[5] === "2026-11-16,,14:00,15:00,面接,本社,,,," && lines[11] === "2026-12-10,,09:00,12:00,試験,,,,,", "② a plan a line, by day", lines);
+  ok(!(await p.$("#cal15Csv")) && !/予定を表（CSV）で書き出す/.test(await txt(p, "#labelsGroup")), "② 表で書き出す: gone from the gear (taken out)");
   await closeSheet(p);
 
   // ④ a new plan at the next free time (ゼミ till 12:00, 面接 at 14:00 with 30 minutes to get there)

@@ -75,7 +75,8 @@ const look = (p) => p.evaluate(() => {
   await p.fill("#cal18HelpFind", ""); await wait(p, 300);
   const rest = await p.evaluate(() => [...document.querySelectorAll("#cal18HelpList section")].filter((s) => s.querySelector("h4")?.textContent === "設定・ほか").flatMap((s) => [...s.querySelectorAll("dt")].map((dt) => dt.textContent)));
   // (家計簿のバイト: put at the end of 設定・ほか once the gear's 家計簿のバイト is ready, as before)
-  ok(JSON.stringify(rest) === JSON.stringify(["表示", "ほかのカレンダー", "キーボード", "家計簿のバイト"]), "6a. 設定・ほか: the rest there (表示, ほかのカレンダー, キーボード, 家計簿のバイト)", rest);
+  // (ほかのカレンダー: taken out at the user's call, 2026-12-03, tools/REMOVED.md)
+  ok(JSON.stringify(rest) === JSON.stringify(["表示", "キーボード", "家計簿のバイト"]), "6a. 設定・ほか: the rest there (表示, キーボード, 家計簿のバイト)", rest);
   // the old words searched for: nothing found (they were in 検索's reach before, 2026-12-03)
   await p.fill("#cal18HelpFind", "表示・非表示"); await wait(p, 300);
   const found = await p.evaluate(() => [...document.querySelectorAll("#cal18HelpList section")].filter((s) => s.getClientRects().length).flatMap((s) => [...s.querySelectorAll("dt")].filter((x) => x.getClientRects().length).map((dt) => s.querySelector("h4")?.textContent + "/" + dt.textContent)));

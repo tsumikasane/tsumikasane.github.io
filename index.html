@@ -2898,8 +2898,7 @@ form.add .memo-area { display: none; }
 .sum-bar i { display: block; height: 100%; border-radius: 4px; background: var(--bc); }
 .sum-rows .num { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 .cal-free-hours select { flex: 0 1 6em; }
-.ics-in { position: relative; cursor: pointer; }
-.ics-in:focus-within { outline: 3px solid var(--focus); outline-offset: -3px; }
+/* (.ics-in, the file buttons under ほかのカレンダー: taken out with them at the user's call, 2026-12-03, tools/REMOVED.md) */
 /* ToDo ①〜⑩ と集中タイマー (2026-11-10). ① the note under お知らせ; ③ what the words say, as chips on the form's grey
    (⑥ いつものセット's: taken out, 2026-12-03; .td-pick-head kept, 目標's ひな形 using it) */
 .td-note { margin: -4px 0 0; font-size: var(--t-foot); line-height: 1.4; color: var(--muted); }
@@ -9134,16 +9133,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <div class="label-tools"><button type="button" class="link-btn" id="labelAdd"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>ラベルを追加</button></div>
         </div>
         <!-- (no words under the labels: taken out, the user's call) -->
-        <!-- ⑩ another calendar's plans read in, and these written out, as .ics (the user's call, 2026-11-10; 予定を書き出す had
-             been taken out on 11/7, and was asked for again with 読み込む) -->
-        <h3 class="group-head">ほかのカレンダー</h3>
-        <ul class="list card">
-          <li class="btn-row"><label class="row-btn ics-in"><input type="file" id="icsFile" accept=".ics,text/calendar" class="sr-only"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-import"/></svg>.ics の予定を読み込む</label></li>
-          <li class="btn-row"><button type="button" class="row-btn" id="icsExport"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-export"/></svg>予定を .ics で書き出す</button></li>
-        </ul>
-        <!-- (the words under it — 「iPhoneやGoogleのカレンダー、時間割などの .ics ファイルから予定を取り込めます。」「書き出した
-             ファイルは、ほかのカレンダーに取り込めます。」, and those カレンダー その15 ② and その16 ⑨ put after them: taken out at
-             the user's call, 2026-12-03, tools/REMOVED.md; the buttons kept) -->
+        <!-- (⑩ ほかのカレンダー: another calendar's plans read in from .ics, these written out as .ics, and その15 ② and その16 ⑨,
+             the plans out as a table (CSV) and read in from one: taken out at the user's call, 2026-12-03, tools/REMOVED.md. The
+             plans read in before stay as they are; a plan opened still goes out as .ics by itself, その6 ⑦) -->
       </div>
       <!-- ToDo's lists, the tabs over its list (the user's call: apart from the labels), and its own labels (the user's call:
            they were the calendar's), from ToDo's 編集 -->
@@ -21389,108 +21381,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     noteHidden(e.labelId);
   }
 
-  // ⑩ another calendar's plans read in from an .ics file (iPhone's カレンダー, Google カレンダー, a school's timetable):
-  // each VEVENT a plan with its days and times (a time in UTC turned to this phone's, others as written), place, memo,
-  // URL, and its repeat when it is one of the calendar's own (others: the first turn alone), turns taken out kept out.
-  // One already here (the same UID, or the same name, day and time) isn't read twice. 元に戻す takes them all back
-  const icsText = (v) => String(v || "").replace(/\\n/gi, "\n").replace(/\\([,;\\])/g, "$1");
-  function parseIcs(text) {
-    const lines = String(text).replace(/\r?\n[ \t]/g, "").split(/\r?\n/), out = [];
-    let cur = null, depth = 0;
-    for (const line of lines) {
-      if (/^BEGIN:VEVENT$/i.test(line)) { cur = {}; depth = 0; continue; }
-      if (/^END:VEVENT$/i.test(line)) { if (cur) out.push(cur); cur = null; continue; }
-      if (!cur) continue;
-      if (/^BEGIN:/i.test(line)) { depth++; continue; } // (a VALARM inside)
-      if (/^END:/i.test(line)) { depth--; continue; }
-      if (depth > 0) continue;
-      const m = line.match(/^([A-Za-z-]+)((?:;[^:]*)?):(.*)$/);
-      if (m) (cur[m[1].toUpperCase()] ||= []).push({ params: m[2].toUpperCase(), value: m[3] });
-    }
-    return out;
-  }
-  function icsWhen(v) {
-    let m = String(v || "").trim().match(/^(\d{4})(\d{2})(\d{2})$/);
-    if (m) return { date: `${m[1]}-${m[2]}-${m[3]}`, time: "" };
-    m = String(v || "").trim().match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?(Z?)$/);
-    if (!m) return null;
-    if (m[7]) { const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0))); return { date: ymdOf(d), time: `${pad(d.getHours())}:${pad(d.getMinutes())}` }; }
-    return { date: `${m[1]}-${m[2]}-${m[3]}`, time: `${m[4]}:${m[5]}` };
-  }
-  function icsToPlan(v) {
-    const get = (k) => v[k]?.[0], text = (k) => icsText(get(k)?.value).trim();
-    if (get("RECURRENCE-ID") || /^CANCELLED$/i.test(text("STATUS"))) return null; // (a turn changed elsewhere, or called off)
-    const st = icsWhen(get("DTSTART")?.value);
-    if (!st || !isDay(st.date)) return null;
-    const p = { date: st.date, title: text("SUMMARY").slice(0, 100) || "（無題）" };
-    const en = icsWhen(get("DTEND")?.value);
-    if (st.time) {
-      p.time = st.time;
-      let end = en;
-      const dur = String(get("DURATION")?.value || "").match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?$/);
-      if (!end && dur) { const mins = minOf(st.time) + (+(dur[1] || 0)) * 1440 + (+(dur[2] || 0)) * 60 + (+(dur[3] || 0)); end = { date: addDays(st.date, Math.floor(mins / 1440)), time: atMin(mins % 1440) }; }
-      if (end && end.time) {
-        if (end.date > st.date) { if (!(end.date === addDays(st.date, 1) && end.time === "00:00")) p.endDate = end.date; p.endTime = end.date === addDays(st.date, 1) && end.time === "00:00" ? "23:59" : end.time; }
-        else if (end.time > st.time) p.endTime = end.time;
-      }
-    } else if (en && en.date > addDays(st.date, 1)) p.endDate = addDays(en.date, -1); // (its end is the day after)
-    const place = text("LOCATION"), memo = text("DESCRIPTION"), url = text("URL"), uid = text("UID");
-    if (place) p.place = place.slice(0, 200);
-    if (memo) p.memo = memo.slice(0, 5000);
-    if (/^https?:\/\//i.test(url)) p.url = url.slice(0, 1000);
-    if (uid) p.icsUid = uid.slice(0, 300);
-    const rr = get("RRULE")?.value;
-    if (rr) {
-      const r = Object.fromEntries(rr.toUpperCase().split(";").map((kv) => kv.split("="))), iv = Number(r.INTERVAL || 1), by = (r.BYDAY || "").split(",").filter(Boolean).sort();
-      const wd = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"][parseYmd(st.date).getDay()];
-      const c3 = cal3IcsRep(r, st.date, by, iv) || cal10IcsRep(r, st.date, by, iv); // (カレンダー その3 ① 曜日を選ぶ, 月末, 最終〇曜日, その10 ① 第2・第4)
-      const rep = c3 ? c3.repeat : r.FREQ === "DAILY" && iv === 1 ? "daily"
-        : r.FREQ === "WEEKLY" && iv === 1 && by.join() === "FR,MO,TH,TU,WE" ? "weekdays"
-        : r.FREQ === "WEEKLY" && iv <= 2 && (!by.length || by.join() === wd) ? (iv === 2 ? "biweekly" : "weekly")
-        : r.FREQ === "MONTHLY" && iv === 1 && !by.length ? "monthly"
-        : r.FREQ === "MONTHLY" && iv === 1 && by.length === 1 && by[0] === `${nthOf(st.date)}${wd}` ? "monthlyNth"
-        : r.FREQ === "YEARLY" && iv === 1 ? "yearly" : cal9IcsRep(r, by, iv); // (その9 ① INTERVAL)
-      if (rep) {
-        p.repeat = rep;
-        if (c3?.days) p.repeatDays = c3.days;
-        if (c3?.nths) p.nths = c3.nths; // (その10 ①)
-        const skip = (v.EXDATE || []).flatMap((x) => x.value.split(",")).map((x) => icsWhen(x)?.date).filter((d) => d && isDay(d));
-        if (skip.length) p.skip = [...new Set(skip)];
-        if (r.UNTIL) { const u = icsWhen(r.UNTIL); if (u) p.repeatUntil = u.date; }
-        else if (Number(r.COUNT) > 0) { const all = turnStarts({ ...p, skip: [] }, p.date, addDays(p.date, 3660 * 3)); if (all[Number(r.COUNT) - 1]) p.repeatUntil = all[Number(r.COUNT) - 1]; }
-      } else p.partly = true;
-    }
-    return p;
-  }
-  async function importIcs(file) {
-    let text = "";
-    try { text = await file.text(); } catch { flash("ファイルを読めませんでした"); return; }
-    if (!/BEGIN:VCALENDAR/i.test(text)) { flash(".ics のファイルではないようです"); return; }
-    const key = (p) => [foldText(p.title), p.date, p.time || ""].join("\u0001");
-    const have = new Set(events.items.map(key)), uids = new Set(events.items.map((e) => e.icsUid).filter(Boolean)), list = [];
-    let dup = 0, partly = 0;
-    for (const v of parseIcs(text)) {
-      const p = icsToPlan(v);
-      if (!p) continue;
-      const own = /^(.+)@tsumikasane$/.exec(p.icsUid || "")?.[1];
-      if ((p.icsUid && uids.has(p.icsUid)) || (own && events.get(own)) || have.has(key(p))) { dup++; continue; }
-      if (p.icsUid) uids.add(p.icsUid);
-      have.add(key(p));
-      if (p.partly) partly++;
-      delete p.partly;
-      list.push({ ...p, createdAt: Date.now() });
-    }
-    if (!list.length) { flash(dup ? "読み込む予定はありませんでした（どれもすでにあります）" : "読み込める予定がありませんでした"); return; }
-    let ids = [];
-    act(async () => { ids = await events.addMany(list); });
-    flash([`${list.length} 件の予定を読み込みました`, dup ? `すでにある ${dup} 件は読み込んでいません` : "", partly ? `繰り返しの ${partly} 件は1回目だけです` : ""].filter(Boolean).join("。"),
-      () => { takeBack(events, ids); flash("元に戻しました"); }, 10000);
-  }
-  $("icsFile").addEventListener("change", (ev) => { const f = ev.target.files?.[0]; ev.target.value = ""; if (f) importIcs(f); });
-  // the plans out as an .ics file the iPhone's カレンダー (and the others) take in: repeats as RRULE, turns taken out as
-  // EXDATE, the place, memo, URL and label too. Times carry no zone, so they stay the clock times they were written in;
-  // one with a start and no end lasts an hour there. One read in from another keeps its UID, so it isn't made twice there
-  function icsOf(list = events.items) { // (カレンダー その6 ⑦: one plan too)
+  // (⑩ another calendar's plans read in from an .ics file, under ほかのカレンダー: taken out with it at the user's call,
+  // 2026-12-03, tools/REMOVED.md. The plans read in before stay as they are, with their UID)
+  // a plan out as an .ics file the iPhone's カレンダー (and the others) take in (カレンダー その6 ⑦, from the plan opened; all
+  // the plans at once, under ほかのカレンダー, taken out with it at the user's call, 2026-12-03, tools/REMOVED.md): its repeat
+  // as RRULE, turns taken out as EXDATE, the place, memo, URL and label too. Times carry no zone, so they stay the clock
+  // times they were written in; one with a start and no end lasts an hour there. One read in before keeps its UID
+  function icsOf(list) {
     const esc = (t) => String(t).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
     const day = (d) => d.replace(/-/g, ""), at = (d, t) => `${day(d)}T${t.replace(":", "")}00`;
     const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
@@ -21536,11 +21433,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     out.push(cur);
     return out.join("\r\n ");
   }
-  $("icsExport").addEventListener("click", async () => {
-    if (!events.items.length) { flash("書き出す予定がありません"); return; }
-    const name = `tsumikasane-calendar-${todayKey}.ics`, how = await handOut(new Blob([icsOf()], { type: "text/calendar" }), name);
-    if (how) flash(how === "shared" ? "予定を書き出しました" : `「${name}」を書き出しました`);
-  });
+  // (予定を .ics で書き出す, all the plans at once, under ほかのカレンダー: taken out with it at the user's call, 2026-12-03)
 
   // ---------- ホーム ----------
   // a tile shows today, so the page it opens starts at today too: a record page left on another day comes back to today
@@ -24890,7 +24783,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月3日 22:44"; // 640600b6 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月3日 23:17"; // 613a158c (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -33388,7 +33281,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     else { map.removeAttribute("href"); route.removeAttribute("href"); }
   }
 
-  // .ics: ① its weekdays (BYDAY), 月末 (BYMONTHDAY=-1) and 最終〇曜 (BYDAY=-1FR) out and in; ③ the holidays left out as
+  // .ics: ① its weekdays (BYDAY), 月末 (BYMONTHDAY=-1) and 最終〇曜 (BYDAY=-1FR) out (in: taken out with ほかのカレンダー's
+  // .ics の予定を読み込む at the user's call, 2026-12-03, tools/REMOVED.md); ③ the holidays left out as
   // turns taken out (EXDATE), for the turns up to its end or three years on
   function cal3IcsRule(e) {
     const DAYS = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
@@ -33401,13 +33295,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!e.noHol || !e.repeat) return [];
     const to = e.repeatUntil || addDays(todayKey, 3 * 366), on = new Set(turnStarts(e, e.date, to));
     return turnStarts({ ...e, noHol: undefined }, e.date, to).filter((d) => !on.has(d) && holidayName(d));
-  }
-  function cal3IcsRep(r, date, by, iv) {
-    const DAYS = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
-    if (r.FREQ === "WEEKLY" && iv === 1 && by.length > 1 && by.every((x) => DAYS.includes(x)) && by.join() !== "FR,MO,TH,TU,WE") return { repeat: "weekly", days: by.map((x) => DAYS.indexOf(x)).sort((a, b) => a - b) };
-    if (r.FREQ === "MONTHLY" && iv === 1 && r.BYMONTHDAY === "-1" && !by.length) return { repeat: "monthlyEnd" };
-    if (r.FREQ === "MONTHLY" && iv === 1 && by.length === 1 && by[0] === "-1" + DAYS[parseYmd(date).getDay()]) return { repeat: "monthlyLast" };
-    return null;
   }
 
   // the gear's: ⑥ いつもの通知アラーム, ⑦ the hours (drawn with the calendar: renderCalendar)
@@ -34547,7 +34434,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   var calNine = false, cal9BulkOpen = false, cal9BulkFor = null;
 
   // ① 間隔を決める… in the forms' 繰り返し: every 3 days, 3 weeks, 2 months, 2 years (ToDo その8's keys: every3w); the turns
-  // counted from the plan's first day (turnStarts), in the lists as 3週間ごと, and .ics out and in with its INTERVAL
+  // counted from the plan's first day (turnStarts), in the lists as 3週間ごと, and .ics out with its INTERVAL (in: taken out
+  // with ほかのカレンダー, 2026-12-03)
   const CAL9_PICK = "cal9:pick";
   function cal9Every(r) { return calNine ? td8Every(r) : null; }
   function cal9Opt(sel, key, date) {
@@ -34608,12 +34496,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const x = td8Rep(e.repeat);
     return x?.kind === "every" ? `FREQ=${{ d: "DAILY", w: "WEEKLY", m: "MONTHLY", y: "YEARLY" }[x.u]};INTERVAL=${x.n}` : "";
   }
-  function cal9IcsRep(r, by, iv) {
-    if (!calNine || !(iv >= 1)) return null;
-    const u = { DAILY: "d", WEEKLY: "w", MONTHLY: "m", YEARLY: "y" }[r.FREQ];
-    if (!u || (by.length && u !== "w") || by.length > 1) return null;
-    return td8KeyOf("every", iv, u);
-  }
 
   // ② 文字でまとめて入れる: in a day's sheet, lines of words (11/20 14時 面接, あした 10:00-11:30 ゼミ, 歯医者), each a plan:
   // its day and time as 文字で入れる reads them (no day: the day open; a time alone: an hour), what it makes shown under
@@ -34670,8 +34552,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const btn = el("button", { type: "button", class: "link-btn sheet-row", id: "cal9Trash" }, "最近削除した予定");
     btn.addEventListener("click", () => { closeSheet(true); trashOf = "events"; trashBack = "calendar"; renderTrash(); showTab("trash"); });
     // (where その6 ⑧ 古い予定の整理 was, before it was taken out, 2026-11-30: after ほかのカレンダー's list, the words under
-    // it taken out at the user's call, 2026-12-03)
-    $("icsExport").closest("ul").after(el("div", { class: "card cal9-trash" }, btn));
+    // it taken out at the user's call, 2026-12-03; the list itself taken out too the same day, so at the gear's foot, where
+    // it was, above カレンダーでできること)
+    $("labelsGroup").append(el("div", { class: "card cal9-trash" }, btn));
   }
   const cal9TrashN = () => trashItems().filter((t) => t.store === "events").length;
 
@@ -34783,7 +34666,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const cal10NthWas = { plan: null, ed: null };
 
   // ① 毎月（第2・第4月曜日）: 毎月（第N曜日） on more than one of the month's weeks (nths, the plan's own among them), picked
-  // under the menu; its turns in each month (turnStarts), its name in the lists, .ics out and in (BYDAY=2MO,4MO)
+  // under the menu; its turns in each month (turnStarts), its name in the lists, .ics out (BYDAY=2MO,4MO; in: taken out with
+  // ほかのカレンダー, 2026-12-03)
   function cal10Nths(e) {
     if (!calTen || e?.repeat !== "monthlyNth" || !Array.isArray(e.nths) || !isDay(e.date || "")) return null;
     const own = nthOf(e.date), ns = [...new Set([own, ...e.nths.map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 5)])].sort((a, b) => a - b);
@@ -34824,12 +34708,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function cal10IcsRule(e) {
     const ns = cal10Nths(e);
     return ns ? `FREQ=MONTHLY;BYDAY=${ns.map((n) => n + ["SU", "MO", "TU", "WE", "TH", "FR", "SA"][parseYmd(e.date).getDay()]).join(",")}` : "";
-  }
-  function cal10IcsRep(r, date, by, iv) {
-    if (!calTen || r.FREQ !== "MONTHLY" || iv !== 1 || by.length < 2) return null;
-    const wd = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"][parseYmd(date).getDay()], ns = [];
-    for (const x of by) { const m = /^([1-5])([A-Z]{2})$/.exec(x); if (!m || m[2] !== wd) return null; ns.push(Number(m[1])); }
-    return ns.includes(nthOf(date)) ? { repeat: "monthlyNth", nths: [...new Set(ns)].sort((a, b) => a - b) } : null;
   }
 
   // ② この回のメモ: a repeat's turn opened has a line of its own (この回のテーマ), under its row in a day's list
@@ -36135,28 +36013,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return xs.length ? [["cal15Clock", xs]] : [];
   }
 
-  // ② 予定を表（CSV）で書き出す (ほかのカレンダー, under .ics): a plan a line by its first day, for Excel, Numbers or Google's
-  // (UTF-8 with its mark): its days and times, name, place, label, repeat and memo. Not for reading back in
-  function cal15CsvRows() {
-    const rows = [["日付", "終了日", "開始", "終了", "予定", "場所", "ラベル", "繰り返し", "繰り返しの終わり", "メモ"]];
-    const xs = events.items.filter((e) => isDay(e.date || "") && typeof e.title === "string")
-      .sort((a, b) => (a.date + (isHm(a.time) ? a.time : "")).localeCompare(b.date + (isHm(b.time) ? b.time : "")) || num(a.createdAt) - num(b.createdAt));
-    for (const e of xs) {
-      const extra = extraDays(e), timed = isHm(e.time);
-      rows.push([e.date, extra ? addDays(e.date, extra) : "", timed ? e.time : "", timed && isHm(e.endTime) ? e.endTime : "", e.title, typeof e.place === "string" ? e.place : "", labelOf(e)?.name || "",
-        e.repeat ? cal10RepName(e) : "", e.repeat && isDay(e.repeatUntil || "") ? e.repeatUntil : "", typeof e.memo === "string" ? e.memo : ""]);
-    }
-    return rows;
-  }
-  $("icsExport").closest("li").after(el("li", { class: "btn-row" }, el("button", { type: "button", class: "row-btn", id: "cal15Csv" }, icon("export", 22), "予定を表（CSV）で書き出す")));
-  $("cal15Csv").addEventListener("click", async () => {
-    const rows = cal15CsvRows();
-    if (rows.length < 2) { flash("書き出す予定がありません"); return; }
-    const name = `tsumikasane-calendar-${todayKey}.csv`, how = await handOut(new Blob([csvOf(rows)], { type: "text/csv" }), name);
-    if (how) flash(how === "shared" ? `予定 ${rows.length - 1}件を書き出しました` : `「${name}」を書き出しました`);
-  });
-  // (under ほかのカレンダー, 「表（CSV）は、Excelなどで開けます。」: taken out with the words there at the user's call,
-  // 2026-12-03, tools/REMOVED.md)
+  // (② 予定を表（CSV）で書き出す, under ほかのカレンダー: the plans a line each, for Excel, Numbers or Google's: taken out
+  // with it at the user's call, 2026-12-03, tools/REMOVED.md)
 
   // ③ 仮の予定の候補 (候補から決める): under each day, what it runs into there (the plans with a time and the shifts, as the
   // forms say it), or for one all day, the day's other plans; else that it is free
@@ -36544,93 +36402,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     card.append(el("p", { class: "sub cal16-credits", id: "cal16Credits" }, `単位の合計 ${c.sum}単位（${c.n}科目）`));
   }
 
-  // ⑨ 表（CSV）から読み込む (ほかのカレンダー, under 表で書き出す): a table with its names in the first line, the columns
-  // found by them (日付・終了日・開始・終了・予定・場所・ラベル・メモ, as 表で書き出す writes them, or Google カレンダー's
-  // Subject, Start Date, Start Time, End Date, End Time, Location, Description), each line a plan (a label by its name, when
-  // there is one; a repeat as its first day); one already there (the same name, day and time) isn't made twice
-  const CAL16_COLS = { date: ["日付", "開始日", "date", "startdate"], endDate: ["終了日", "enddate"], time: ["開始", "開始時刻", "時刻", "starttime", "start"],
-    endTime: ["終了", "終了時刻", "endtime", "end"], title: ["予定", "タイトル", "件名", "名前", "subject", "title", "summary"], place: ["場所", "location", "place"],
-    label: ["ラベル", "label", "category", "categories"], memo: ["メモ", "説明", "備考", "description", "notes", "note"], repeat: ["繰り返し", "repeat"] };
-  function cal16CsvRows(text) {
-    const s = String(text).replace(/^﻿/, ""), first = s.split(/\r?\n/, 1)[0] || "", sep = first.includes("\t") && !first.includes(",") ? "\t" : ",", rows = [];
-    let row = [], cell = "", q = false;
-    for (let i = 0; i < s.length; i++) {
-      const ch = s[i];
-      if (q) { if (ch === '"') { if (s[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; continue; }
-      if (ch === '"' && !cell) q = true;
-      else if (ch === sep) { row.push(cell); cell = ""; }
-      else if (ch === "\n" || ch === "\r") { if (ch === "\r" && s[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; }
-      else cell += ch;
-    }
-    if (cell || row.length) { row.push(cell); rows.push(row); }
-    return rows.filter((r) => r.some((c) => c.trim()));
-  }
-  function cal16Day(v) {
-    const s = String(v || "").normalize("NFKC").trim();
-    const ok = (y, mo, d) => { const k = `${y}-${pad(Number(mo))}-${pad(Number(d))}`; return isDay(k) && ymd(parseYmd(k)) === k ? k : null; };
-    let m = /^(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})日?$/.exec(s);
-    if (m) return ok(m[1], m[2], m[3]);
-    m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s); // (Google カレンダー's: 月/日/年)
-    return m ? ok(m[3], m[1], m[2]) : null;
-  }
-  function cal16Hm(v) {
-    const s = String(v || "").normalize("NFKC").trim().toUpperCase();
-    if (!s) return "";
-    const m = /^(午前|午後)?\s*(\d{1,2})[:時](\d{2})?分?(?::\d{2})?\s*(AM|PM)?$/.exec(s);
-    if (!m) return null;
-    let h = Number(m[2]);
-    const mi = Number(m[3] || 0), pm = m[1] === "午後" || m[4] === "PM", am = m[1] === "午前" || m[4] === "AM";
-    if (pm && h < 12) h += 12;
-    if (am && h === 12) h = 0;
-    return h <= 23 && mi <= 59 ? `${pad(h)}:${pad(mi)}` : null;
-  }
-  function cal16CsvPlans(text) {
-    const rows = cal16CsvRows(text);
-    if (rows.length < 2) return null;
-    const head = rows[0].map((h) => h.normalize("NFKC").toLowerCase().replace(/[\s_]/g, "")), col = {};
-    for (const [k, names] of Object.entries(CAL16_COLS)) { const i = head.findIndex((h) => names.includes(h)); if (i >= 0) col[k] = i; }
-    if (col.date === undefined || col.title === undefined) return null;
-    const get = (r, k) => (col[k] === undefined ? "" : String(r[col[k]] ?? "").trim()), out = [];
-    let bad = 0, reps = 0;
-    for (const r of rows.slice(1)) {
-      const title = oneLine(get(r, "title")).slice(0, 100), date = cal16Day(get(r, "date"));
-      const time = cal16Hm(get(r, "time")), endTime = cal16Hm(get(r, "endTime")), endDate = get(r, "endDate") ? cal16Day(get(r, "endDate")) : null;
-      if (!title || !date || time === null) { bad++; continue; }
-      const p = { title, date };
-      if (endDate && endDate > date && daysBetween(date, endDate) <= 365) p.endDate = endDate;
-      if (time) { p.time = time; if (endTime && (p.endDate || endTime > time)) p.endTime = endTime; }
-      const place = oneLine(get(r, "place")).slice(0, 200), memo = get(r, "memo").slice(0, 5000), ln = oneLine(get(r, "label"));
-      if (place) p.place = place;
-      if (memo) p.memo = memo;
-      const l = ln ? labels.items.find((x) => foldText(x.name) === foldText(ln)) : null;
-      if (l) p.labelId = l.id;
-      if (get(r, "repeat")) reps++;
-      out.push(p);
-    }
-    return { list: out, bad, reps };
-  }
-  async function cal16ImportCsv(file) {
-    let text = "";
-    try { text = await file.text(); } catch { flash("ファイルを読めませんでした"); return; }
-    const got = cal16CsvPlans(text);
-    if (!got) { flash("表の1行目に「日付」と「予定」の列が見つかりませんでした"); return; }
-    const key = (p) => [foldText(p.title), p.date, p.time || ""].join("\u0001"), have = new Set(events.items.map(key)), list = [];
-    let dup = 0;
-    for (const p of got.list) { if (have.has(key(p))) { dup++; continue; } have.add(key(p)); list.push({ ...p, createdAt: Date.now() }); }
-    if (!list.length) { flash(dup ? "読み込む予定はありませんでした（どれもすでにあります）" : "読み込める予定がありませんでした"); return; }
-    let ids = [];
-    act(async () => { ids = await events.addMany(list); });
-    flash([`${list.length} 件の予定を表から読み込みました`, dup ? `すでにある ${dup} 件は読み込んでいません` : "", got.bad ? `日付・予定・時刻が読めない ${got.bad} 行は飛ばしました` : "", got.reps ? "繰り返しは1回目だけです" : ""].filter(Boolean).join("。"),
-      () => { takeBack(events, ids); flash("元に戻しました"); }, 10000);
-  }
-  {
-    const input = el("input", { type: "file", id: "cal16CsvFile", accept: ".csv,.tsv,.txt,text/csv,text/tab-separated-values", class: "sr-only" });
-    input.addEventListener("change", (ev) => { const f = ev.target.files?.[0]; ev.target.value = ""; if (f) cal16ImportCsv(f); });
-    $("cal15Csv").closest("li").after(el("li", { class: "btn-row" }, el("label", { class: "row-btn ics-in", id: "cal16CsvIn" }, input, icon("import", 22), "表（CSV）から予定を読み込む")));
-    // (under ほかのカレンダー, 「表から読み込むときは、1行目の「日付」「開始」「終了」「予定」「場所」「メモ」などの列で読み取
-    // ります。」: taken out with the words there at the user's call, 2026-12-03, tools/REMOVED.md; the columns are read as
-    // before)
-  }
+  // (⑨ 表（CSV）から読み込む, under ほかのカレンダー: a table's lines read in as plans: taken out with it at the user's call,
+  // 2026-12-03, tools/REMOVED.md. The plans read in before stay as they are)
 
   // ⑩ 通知に持ち物 (通知アラーム, 時刻で決めた通知; 出発のお知らせ taken out, 2026-11-30): the plan's 持ち物・準備 not yet checked for that turn,
   // in a line under the rest; what the server is sent changes as they are checked
@@ -37087,7 +36860,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["表示", "記録のしるし、空き時間の時間帯と前後のゆとり、週のはじまり、過ぎた日をうすく、新しい予定の長さ。"],
       // (ラベル: its words, 「色、表示・非表示、ラベルをまとめる、ラベルごとの既定。」, taken out at the user's call, 2026-12-03,
       // and its name, there alone after that, taken out too the same day; tools/REMOVED.md)
-      ["ほかのカレンダー", ".ics と表（CSV）の書き出し・読み込み。"], // (古い予定の整理: taken out 2026-11-30)
+      // (ほかのカレンダー, 「.ics と表（CSV）の書き出し・読み込み。」: taken out with it at the user's call, 2026-12-03,
+      // tools/REMOVED.md; 古い予定の整理: 2026-11-30)
       ["キーボード", "パソコンでは N（新しい予定）、/（探す）、T（きょう）など。? で一覧。"],
     ]],
   ];
@@ -37290,13 +37064,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return v > 0 ? fmtYen(v) : null;
   }
 
-  // the gear: 家計簿のバイト, before ほかのカレンダー
+  // the gear: 家計簿のバイト, before 最近削除した予定 (where ほかのカレンダー was, till it was taken out, 2026-12-03)
   function cjBuild() {
     if (cjBox) return;
     cjBox = el("div", { class: "cj-box", id: "cjBox" });
     const parts = [el("h3", { class: "group-head" }, "家計簿のバイト"), cjBox, el("p", { class: "group-foot", id: "cjFoot", hidden: true })];
-    const head = [...$("labelsGroup").querySelectorAll("h3.group-head")].find((h) => h.textContent === "ほかのカレンダー");
-    if (head) head.before(...parts); else $("labelsGroup").append(...parts);
+    const at = $("labelsGroup").querySelector(".cal9-trash");
+    if (at) at.before(...parts); else $("labelsGroup").append(...parts);
   }
   function cjDraftLink() { return cjDraft ? (cjDraft.by.startsWith("label:") ? { by: "label", label: cjDraft.by.slice(6), job: cjDraft.job } : { by: "word", job: cjDraft.job }) : null; }
   function cjWordsSaid(j) { return ["バイト", ...(oneLine((j && j.name) || "").length >= 2 ? [oneLine(j.name)] : [])].map((w) => `「${w}」`).join("か"); }
