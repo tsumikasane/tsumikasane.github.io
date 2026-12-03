@@ -11,7 +11,9 @@ const T = (d, h = 9) => Date.parse(`${d}T${String(h).padStart(2, "0")}:00:00+09:
   const b = await chromium.launch();
   let p = await phone(b, at("12:00", today));
   await seed(p, {}, "routine");
-  ok((await txt(p, "#rtList")).includes("まだ項目がありません"), "none yet: " + await txt(p, "#rtList"));
+  // (its words, 「まだ項目がありません。下の欄から、毎日やることを追加してください。」: taken out at the user's call, 2026-12-03,
+  // tools/REMOVED.md: nothing in the list)
+  ok((await txt(p, "#rtList")) === "" && !(await p.$("#rtList > li")), "none yet: nothing in the list (its words taken out): " + await txt(p, "#rtList"));
   ok(await p.isHidden("#rtWeekCard") && await p.isHidden("#rtCalCard") && await p.isHidden("#rtStatsCard") && await p.isHidden("#rtPausedCard"), "the week, the month and the records hidden");
   await p.fill("#rtName", "ストレッチ"); await p.press("#rtName", "Enter"); await p.waitForTimeout(300);
   ok((await p.evaluate(() => [...document.querySelectorAll("#rtList .rt-name")].map((i) => i.value).join(","))) === "ストレッチ" && await p.isVisible("#rtCalCard") && await p.isVisible("#rtWeekCard"), "the first added, the cards shown");

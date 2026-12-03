@@ -766,6 +766,9 @@ li.done .text { color: var(--muted); }  /* done: grey, as Reminders has it */
 .rt-foot .rt-all { margin: 0; padding: 8px var(--space-2) 0; font-size: var(--t-sub); color: var(--muted); }
 .rt-foot .rt-all.on { color: var(--fg); font-weight: 700; }
 .rt-foot .label-tools { padding-top: 0; }
+/* no item at all: nothing in the list (its words 「まだ項目がありません。下の欄から、毎日やることを追加してください。」 taken
+   out at the user's call, 2026-12-03, tools/REMOVED.md), so under the heading the same room as over it, not pressed to the edge */
+#rtList:empty { padding-bottom: 12px; }
 #rtPausedList .btn { flex: none; }
 /* ① この1週間: an item a row, a day a column, each square a check; today's column marked, お休み's with 休 */
 .rt-week-wrap { overflow-x: auto; padding: 0 var(--space-1) 8px; }
@@ -15139,8 +15142,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("rtRestNote").hidden = !rest;
     const ul = $("rtList");
     ul.replaceChildren();
-    if (!rows.length) ul.append(el("li", { class: "empty" }, !list.length ? "まだ項目がありません。下の欄から、毎日やることを追加してください。"
-      : list.some(rtPausedNow) ? "この日の項目はありません。休止中の項目は、下の「休止中の項目」から再開できます。" : "この日は、まだ項目がありませんでした。"));
+    // with no item at all, the list empty: its words 「まだ項目がありません。下の欄から、毎日やることを追加してください。」 taken
+    // out at the user's call (2026-12-03, tools/REMOVED.md); with items but none on the day, its words as before
+    if (!rows.length && list.length) ul.append(el("li", { class: "empty" }, list.some(rtPausedNow) ? "この日の項目はありません。休止中の項目は、下の「休止中の項目」から再開できます。" : "この日は、まだ項目がありませんでした。"));
     for (const r of rt2Order(rows, viewDate)) ul.append(rtRow(r)); // (その2 ⑧ できた項目を下へ, when it is on)
     renderRtFoot(st);
     renderRtPaused(list);
@@ -24754,7 +24758,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月3日 12:50"; // 6a7df7d7 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月3日 13:25"; // b49f2def (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
