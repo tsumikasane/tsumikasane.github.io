@@ -70,15 +70,16 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(!(await p.$("#h4LineIn")) && !(await p.$(".h5-to-diary")), "⑧ no line to type in (taken out)");
   await p.screenshot({ path: out + "/h5-top.png" });
 
-  // ① a tile folded from its menu, and opened again
+  // ① a tile folded from its menu, and opened again (ToDo's: きょうの予定's, folded here before, taken out at the user's
+  // call, 2026-12-03, tools/REMOVED.md)
   const hold = (k) => p.evaluate((k) => document.querySelector(`.tile[data-tile="${k}"]`).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), k);
-  await hold("calendar"); await p.waitForTimeout(300);
+  await hold("todo"); await p.waitForTimeout(300);
   await p.locator("#h2TileGroup button", { hasText: "たたむ" }).click(); await p.waitForTimeout(500);
-  const f = await p.$eval('.tile[data-tile="calendar"]', (t) => [t.classList.contains("h5-fold"), t.classList.contains("wide"), getComputedStyle(t.querySelector("ul.ev") || t).display, Math.round(t.getBoundingClientRect().height)]);
-  ok((await H(p, "prefs")).fold?.includes("calendar") && f[0] && !f[1] && f[2] === "none" && f[3] < 150, "① folded: kept, half, its list hidden, short", f);
-  ok(flat(await tileTxt(p, "calendar")) === "きょうの予定1件ひらく", "① its name and number (the birthday today)", await tileTxt(p, "calendar"));
-  await p.click('.tile[data-tile="calendar"] .h5-unfold'); await p.waitForTimeout(400);
-  ok(!(await H(p, "prefs")).fold?.includes("calendar") && !(await p.$('.tile[data-tile="calendar"].h5-fold')), "① ひらく");
+  const f = await p.$eval('.tile[data-tile="todo"]', (t) => [t.classList.contains("h5-fold"), t.classList.contains("wide"), getComputedStyle(t.querySelector("ul.td-tile") || t).display, getComputedStyle(t.querySelector(".sub") || t).display, Math.round(t.getBoundingClientRect().height)]);
+  ok((await H(p, "prefs")).fold?.includes("todo") && f[0] && !f[1] && f[2] === "none" && f[3] === "none" && f[4] < 150, "① folded: kept, half, its list and the line under its number hidden, short", f);
+  ok(flat(await tileTxt(p, "todo")) === "ToDo0件きょうまでひらく", "① its name and number (none to do by today)", await tileTxt(p, "todo"));
+  await p.click('.tile[data-tile="todo"] .h5-unfold'); await p.waitForTimeout(400);
+  ok(!(await H(p, "prefs")).fold?.includes("todo") && !(await p.$('.tile[data-tile="todo"].h5-fold')) && flat(await tileTxt(p, "todo")) === "ToDo0件きょうまですべて完了", "① ひらく: as before", await tileTxt(p, "todo"));
 
   // ③ to a tile (タイルへ移動): taken out at the user's call (2026-12-02, tools/REMOVED.md): no button on the line under
   // the date (nor under the birthdays), no list of the tiles to go to; その他 still on that line
@@ -94,7 +95,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok((await H(p, "prefs")).noAnniv === true, "⑨ off in the gear's sheet");
   await p.click("#sheetCancel").catch(() => {}); await p.keyboard.press("Escape"); await p.waitForTimeout(600);
   const simple = await shown(p);
-  ok(JSON.stringify(simple.filter((k) => !["review", "tomorrow", "prep", "missed"].includes(k)).sort()) === JSON.stringify(["calendar", "h5yday", "todo", "weather"]), "② シンプル: those alone (次にすること taken out, 2026-11-27)", simple);
+  ok(JSON.stringify(simple.filter((k) => !["review", "tomorrow", "prep", "missed"].includes(k)).sort()) === JSON.stringify(["h5yday", "todo", "weather"]), "② シンプル: those alone (次にすること taken out, 2026-11-27; きょうの予定, 2026-12-03)", simple);
   ok(!(await p.$("#h5Head .h5-anniv")), "⑨ none when off");
   await p.click("#homeSettings"); await p.waitForTimeout(700);
   await p.click('#h5Set [data-set="all"]'); await p.waitForTimeout(400);

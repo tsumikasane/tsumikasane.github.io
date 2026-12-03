@@ -41,28 +41,29 @@ async function open(b, when, d = data(), o = {}) {
   ok(bar.on === "flex" && bar.words === "まだ*|完了" && bar.label === "つみあげるのタイルの表示の切り替え" /* (the page called つみあげる since 2026-11-30, the user's call) */ && bar.barBottom <= bar.tabTop, "the bar: まだ・完了 over the tab bar, まだ at first", bar);
   // every tile まだ at first: nothing of today's yet (yesterday's 日記 and 勉強, a 固定費, last night's おやすみ don't count)
   const all0 = await shown(p);
-  ok(["journal", "study", "money", "h4sleep", "todo", "routine", "calendar", "weather", "h3time", "h4memo"].every((k) => all0.includes(k)), "まだ: every tile at first (yesterday's, a 固定費, last night's おやすみ: not today's put in)", all0);
+  ok(["journal", "study", "money", "h4sleep", "todo", "routine", "h3line", "weather", "h3time", "h4memo"].every((k) => all0.includes(k)), "まだ: every tile at first (yesterday's, a 固定費, last night's おやすみ: not today's put in)", all0);
   await part(p, "done");
   ok((await shown(p)).length === 0 && (await none(p)) === "きょう完了したタイルは、まだありません。タイルを開いたり、記録を入れたりすると、ここに移ります。", "完了: none yet, and said so", await none(p));
   await part(p, "todo");
   ok((await allTiles(p)).length === all0.length, "both parts: the same tiles");
 
-  // a tile opened (its page): きょうの予定's head goes to カレンダー (カウントダウン's, till its tile moved to the calendar's
-  // foot, 2026-11-27); kept with the account; back on きょう, in 完了
-  await p.click('.tile[data-tile="calendar"] .tile-head'); await p.waitForTimeout(700);
-  ok((await p.evaluate(() => document.documentElement.dataset.tab)) === "calendar", "きょうの予定's head: カレンダー");
+  // a tile opened (its page): きょうのタイムライン's head goes to カレンダー (カウントダウン's, till its tile moved to the
+  // calendar's foot, 2026-11-27; きょうの予定's, till its tile was taken out at the user's call, 2026-12-03); kept with the
+  // account; back on きょう, in 完了
+  await p.click('.tile[data-tile="h3line"] .tile-head'); await p.waitForTimeout(700);
+  ok((await p.evaluate(() => document.documentElement.dataset.tab)) === "calendar", "きょうのタイムライン's head: カレンダー");
   ok(JSON.stringify(await p.evaluate(() => getComputedStyle(document.getElementById("homeParts")).display)) === '"none"', "the bar: not on カレンダー");
   const hd = await setting(p, "homeDone");
-  ok(hd && hd.day === DAY && JSON.stringify(hd.keys) === '["calendar"]', "opened: kept (設定 homeDone: the day and the tile)", hd);
+  ok(hd && hd.day === DAY && JSON.stringify(hd.keys) === '["h3line"]', "opened: kept (設定 homeDone: the day and the tile)", hd);
   await p.click('.menu button[data-tab="home"]'); await p.waitForTimeout(2600);
-  ok(!(await shown(p)).includes("calendar") && (await toTile(p, "calendar")) === "done", "back on きょう: きょうの予定 in 完了");
+  ok(!(await shown(p)).includes("h3line") && (await toTile(p, "h3line")) === "done", "back on きょう: きょうのタイムライン in 完了");
   await part(p, "todo");
 
   // a sheet opened from a tile: 天気's page
   await p.click('.tile[data-tile="weather"] .tile-head'); await p.waitForTimeout(700);
   ok(await p.evaluate(() => document.getElementById("daySheet").open), "天気's head: its page (a sheet)");
   await p.keyboard.press("Escape"); await p.waitForTimeout(2600);
-  ok(!(await shown(p)).includes("weather") && JSON.stringify((await setting(p, "homeDone")).keys) === '["calendar","weather"]', "天気: in 完了", (await setting(p, "homeDone")).keys);
+  ok(!(await shown(p)).includes("weather") && JSON.stringify((await setting(p, "homeDone")).keys) === '["h3line","weather"]', "天気: in 完了", (await setting(p, "homeDone")).keys);
 
   // a press that opens nothing doesn't count: メモ's やめる; a plain tile looked at does
   await p.click('.tile[data-tile="h4memo"] .h4-memo-write'); await p.waitForTimeout(300);
@@ -109,7 +110,7 @@ async function open(b, when, d = data(), o = {}) {
   ok((await partNow(p)) === "todo" && !(await shown(p)).includes("journal"), "日記 written today: not in まだ (まだ, as the app opens)");
   await part(p, "done");
   const done1 = await shown(p);
-  ok(["calendar", "weather", "h3time", "todo", "h4memo", "journal"].every((k) => done1.includes(k)) && !done1.includes("routine"), "完了: the ones opened and the ones recorded", done1);
+  ok(["h3line", "weather", "h3time", "todo", "h4memo", "journal"].every((k) => done1.includes(k)) && !done1.includes("routine"), "完了: the ones opened and the ones recorded", done1);
   await p.screenshot({ path: out + "/hp-done.png" });
   await part(p, "todo");
   await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(400);
@@ -128,7 +129,7 @@ async function open(b, when, d = data(), o = {}) {
   await p.context().clock.setFixedTime(new Date("2026-11-26T08:00:00+09:00"));
   await p.reload(); await p.waitForTimeout(900);
   const next = await shown(p);
-  ok(["calendar", "weather", "h3time", "todo", "h4memo", "journal", "routine"].every((k) => next.includes(k)) && (await setting(p, "homeDone")).day === DAY, "the next day: every tile まだ again", next);
+  ok(["h3line", "weather", "h3time", "todo", "h4memo", "journal", "routine"].every((k) => next.includes(k)) && (await setting(p, "homeDone")).day === DAY, "the next day: every tile まだ again", next);
   await part(p, "done");
   ok((await shown(p)).length === 0, "the next day: 完了 empty");
   await p.close();

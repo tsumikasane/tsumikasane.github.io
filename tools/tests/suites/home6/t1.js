@@ -93,10 +93,14 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await p.click("#h6MoreBtn"); await p.waitForTimeout(300);
   ok(!(await p.$("#h6MenuGroup .h6-guide-btn")) && !(await p.textContent("#h6MenuGroup")).includes("できること"), "⑧ その他: no このページでできること (taken out)");
   await p.keyboard.press("Escape"); await p.waitForTimeout(300);
-  await hold(p, "calendar"); await p.waitForTimeout(300);
+  // (ToDo's, in 完了 with one done today: きょうの予定's, asked here before, taken out at the user's call, 2026-12-03,
+  // tools/REMOVED.md)
+  await toTile(p, "todo");
+  await hold(p, "todo"); await p.waitForTimeout(300);
   await p.locator("#h2TileGroup button", { hasText: "このタイルについて" }).click(); await p.waitForTimeout(500);
-  ok(await p.evaluate(() => document.getElementById("h6Guide").open) && (await p.textContent("#h6GuideHead")) === "きょうの予定" && (await p.textContent("#h6GuideBody")).includes("きょうの予定と、次の予定まであと何分") && !(await p.$("#h6GuideBody dl, #h6GuideBody h3")), "⑧ このタイルについて: that tile's own word alone", await p.textContent("#h6GuideBody"));
+  ok(await p.evaluate(() => document.getElementById("h6Guide").open) && (await p.textContent("#h6GuideHead")) === "ToDo" && (await p.textContent("#h6GuideBody")).includes("きょうまでのToDoの数と、上から3つ") && !(await p.$("#h6GuideBody dl, #h6GuideBody h3")), "⑧ このタイルについて: that tile's own word alone", await p.textContent("#h6GuideBody"));
   await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+  await part(p, "todo"); // (まだ again)
 
   // ⑩ the day as a picture (1日のまとめを画像で送る): taken out at the user's call (2026-11-30, tools/REMOVED.md)
   await p.click("#h6MoreBtn"); await p.waitForTimeout(300);

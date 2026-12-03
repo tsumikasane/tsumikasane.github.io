@@ -51,7 +51,8 @@ function forecast() {
   await seed(p, DATA);
   await p.evaluate((P) => localStorage.setItem(P + "wxPlace", JSON.stringify({ lat: 35.68, lon: 139.77, at: Date.now() })), P);
   await p.reload(); await p.waitForTimeout(1000);
-  ok((await order(p)).startsWith("tomorrow,weather,calendar,") && !(await order(p)).includes("countdown") && !(await order(p)).includes("review"), "21:00 (まだ: ToDo, one done today, in 完了; カウントダウン at the calendar's foot; きょうのふりかえり gone): " + await order(p));
+  // (きょうの予定, after 天気 here till it was taken out at the user's call, 2026-12-03, tools/REMOVED.md: none now)
+  ok((await order(p)).startsWith("tomorrow,weather,") && !(await order(p)).split(",").includes("calendar") && !(await order(p)).includes("countdown") && !(await order(p)).includes("review"), "21:00 (まだ: ToDo, one done today, in 完了; カウントダウン at the calendar's foot; きょうのふりかえり and きょうの予定 gone): " + await order(p));
   // ⑧ きょうのふりかえり: not in either part (まだ, 完了), nor its words, its 日記を書く or its 文字で送る
   const rvGone = async () => { const r = [];
     for (const w of ["todo", "done"]) { await part(p, w); r.push(await p.evaluate(() => !document.querySelector('.tile[data-tile="review"], .rv-act, .h2-share')

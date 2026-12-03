@@ -1798,15 +1798,8 @@ ul.list > li.wo-edit-note { display: grid; grid-template-columns: minmax(0, 1fr)
 .tile ul { margin: 4px 0 0; padding: 0; list-style: none; }
 .tile ul li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.5; }
 .tile ul li::before { content: "・"; color: var(--tile-c); }
-/* today's events: a dot in each event's label colour */
-.tile ul.ev li::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-inline: 4px 8px; border-radius: 50%; background: var(--dot); vertical-align: 1px; }
-/* its name cut short before あと45分 or いま is, and the ones over faded (the user's call) */
-.tile ul.ev li { display: flex; align-items: center; }
-.tile ul.ev li::before { flex: none; }
-.tile ul.ev .ev-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.tile ul.ev .ev-left { flex: none; margin-inline-start: 6px; font-size: var(--t-foot); font-weight: 600; color: var(--tile-c); }
-.tile ul.ev li.past { color: var(--muted); }
-.tile ul.ev li.past::before { opacity: .45; }
+/* (.tile ul.ev, きょうの予定's tile: today's plans each with a dot in its label's colour, あと45分 or いま, the ones over
+   faded. Taken out at the user's call, 2026-12-03, tools/REMOVED.md) */
 /* a name of 7 or more (カウントダウン) a step smaller in half a row, so it stays on one line */
 #homeTiles > .tile:not(.wide) .tile-head .lbl.long { font-size: var(--t-foot); }
 /* a tile whose head opens nothing (きょうの運動, バイト and others) */
@@ -21468,7 +21461,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     { key: "missed", label: "きのうの書き忘れ", color: "var(--lc-orange)", icon: "bell", open: false, wide: true },
     { key: "weather", label: "天気", color: "var(--sat)", icon: "sun", open: (ev) => wxOpenPage(ev?.detail === 0), wide: true }, // (天気 その1 ①: its page)
     { key: "todo", label: "ToDo", color: "var(--c-todo)" },
-    { key: "calendar", label: "きょうの予定", color: "var(--c-cal)" },
+    // (calendar, きょうの予定: today's plans, their number and three of them with あと… and いま, taken out at the user's
+    // call, 2026-12-03, tools/REMOVED.md. The plans themselves are カレンダー's, kept; a saved order or hidden list naming it
+    // left as it was, read past)
     // (countdown, カウントダウン: at the calendar's foot, at 週's right, since the user's call, 2026-11-27: renderCalCd)
     { key: "journal", label: "日記", color: "var(--c-journal)" },
     { key: "study", label: "勉強", color: "var(--c-study)" },
@@ -21737,8 +21732,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const active = goals.items.filter((g) => !g.done && !g.pausedAt), onHold = goals.items.some((g) => !g.done && g.pausedAt && !(goalFour && g.quit)); // (その4 ⑦ not one given up)
     const nearest = (goalFour && active.find((g) => g.focus)) || [...active].sort((a, b) => (a.deadline || "9999").localeCompare(b.deadline || "9999"))[0]; // (その4 ⑥ 重点目標 first)
     const left = nearest?.deadline ? daysUntil(nearest.deadline) : null;
-    const evToday = turnsByDay(todayKey, todayKey).get(todayKey) || [];
-    const evNow = planNow(evToday);
+    // (today's plans, evToday and evNow, read for きょうの予定's tile alone: gone with it, 2026-12-03)
     // ③ きょうの運動 (the user's call): the day's menu, its run and its moves, each checked once done and pressed to record
     // it, the form filled from the menu (重さ to type in)
     const mm = woDays()[parseYmd(todayKey).getDay()], wt = woTally(todayKey), mKm = num(mm.km);
@@ -21781,9 +21775,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     ]);
     // (⑩ カウントダウン: at the calendar's foot since the user's call, 2026-11-27: renderCalCd)
     // (きょう その2 ③) the tiles whose day is done: 日記 written, ルーティーン all done, nothing left to do by today in ToDo
-    // with some done today, きょうの運動's menu all done, ダイエット's three, the plans all over, and some 勉強
+    // with some done today, きょうの運動's menu all done, ダイエット's three, and some 勉強 (きょうの予定's, the plans all over:
+    // gone with its tile, 2026-12-03)
     const doneOf = { journal: !!j?.text, routine: rts.length > 0 && !rtLeft.length, todo: dueToday + overdue === 0 && todoDone > 0, move: mvRows.length > 0 && mvRows.every((r) => r.done),
-      diet: num(wToday?.kg) > 0 && ms.length > 0 && woMenuDone(todayKey), calendar: evToday.length > 0 && evNow.every((x) => x.past), study: stMins > 0 };
+      diet: num(wToday?.kg) > 0 && ms.length > 0 && woMenuDone(todayKey), study: stMins > 0 };
 
     const tiles = [
       tile("tomorrow", null, null, fmtDayLong(tmr), tomorrowRows),
@@ -21799,13 +21794,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       tile("todo", String(dueToday + overdue), "件 きょうまで",
         undone.length ? todoTileSub(overdue, undone.length - dueToday - overdue) : (todos.items.length ? "すべて完了" : "まだありません"),
         todoTileList(top)),
-      // none today: なし only (the user's call: the next plan under it was taken out, and なし rather than 0 件). The ones
-      // still to come first, the next of them counting down (あと45分) and one going on now saying いま, then the ones over
-      // faded (the user's call); those two without their time, いま or あと… saying it, so half a row has room for the name
-      tile("calendar", evToday.length ? String(evToday.length) : "なし", evToday.length ? "件" : null, null,
-        evToday.length ? el("ul", { class: "ev" }, evNow.slice(0, 3).map(({ t, past, now, left }) => el("li", { class: past ? "past" : null, title: t.e.title, style: `--dot:${labelHue(labelOf(t.e))}` },
-          el("span", { class: "ev-name" }, (turnTime(t) && !now && left == null ? turnTime(t) + " " : "") + t.e.title),
-          now ? el("span", { class: "ev-left" }, "いま") : left != null ? el("span", { class: "ev-left" }, leftWords(left)) : null))) : null),
+      // (きょうの予定: today's plans, their number (なし with none) and three of them, the ones to come first, the next
+      // counting down (あと45分), one going on saying いま, the ones over faded: taken out at the user's call, 2026-12-03,
+      // tools/REMOVED.md. きょうのタイムライン kept, with the plans, バイト and the ToDos with a time)
       // 日記: 記録済み once the day is written, not its words (the user's call), まだ before then (the user's call: no
       // field to write in on the tile, and まだ rather than 未記録)
       tile("journal", j?.text ? "記録済み" : "まだ"),
@@ -24763,7 +24754,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月3日 12:02"; // 310eca3c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月3日 12:50"; // 6a7df7d7 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -55499,9 +55490,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ② the tiles to show, as a set: one press, 元に戻す. Those that come only when they have something to say stay
   const H5_SETS = [
-    ["simple", "シンプル", "天気・ToDo・きょうの予定", ["weather", "todo", "calendar"]], // (h3now, 次にすること: taken out, 2026-11-27)
-    ["plan", "予定とToDo", "予定・ToDo・タイムライン・バイトなど", ["weather", "todo", "calendar", "job", "h3line"]], // (countdown: at the calendar's foot, 2026-11-27) // (h4week, これから1週間, and h3now, 次にすること: taken out, 2026-11-27)
-    ["rec", "記録をしっかり", "ダイエット・日記・勉強・ルーティーン・家計簿・睡眠など", ["weather", "todo", "calendar", "diet", "move", "journal", "study", "routine", "money", "tsumi", "h4sleep"]], // (きょうの記録: on つみかさね's page, 2026-11-26, and 続けている記録, 2026-11-27)
+    // (calendar, きょうの予定, in シンプル, 予定とToDo and 記録をしっかり, and its name in their words: gone with its tile, 2026-12-03)
+    ["simple", "シンプル", "天気・ToDo", ["weather", "todo"]], // (h3now, 次にすること: taken out, 2026-11-27)
+    ["plan", "予定とToDo", "ToDo・タイムライン・バイトなど", ["weather", "todo", "job", "h3line"]], // (countdown: at the calendar's foot, 2026-11-27) // (h4week, これから1週間, and h3now, 次にすること: taken out, 2026-11-27)
+    ["rec", "記録をしっかり", "ダイエット・日記・勉強・ルーティーン・家計簿・睡眠など", ["weather", "todo", "diet", "move", "journal", "study", "routine", "money", "tsumi", "h4sleep"]], // (きょうの記録: on つみかさね's page, 2026-11-26, and 続けている記録, 2026-11-27)
     ["all", "ぜんぶ", "すべてのタイルを出す", null],
   ];
   const H5_ALWAYS = ["tomorrow", "prep", "missed", "h5yday"];
@@ -55783,7 +55775,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     h5yday: "朝だけ。きのうのToDo・勉強・運動・支出・体重・テーマ",
     weather: "いる場所の天気といまの気温。押すと、1時間ごとの予報や雨・1週間の天気のページ", // (服装のめやす: taken out, 2026-11-27)
     todo: "きょうまでのToDoの数と、上から3つ。その場で完了にできる",
-    calendar: "きょうの予定と、次の予定まであと何分",
+    // (calendar, きょうの予定's: gone with its tile, 2026-12-03)
     journal: "きょうの日記を書いたかどうか", study: "きょうの勉強の時間",
     diet: "からだ（体重）・食事・運動の、きょうの記録", move: "きょうの運動のメニュー。押して記録",
     routine: "きょうのルーティーン。その場でチェック", money: "今月の収支", job: "今月の給料の見込みと、次のシフト",
@@ -55898,7 +55890,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (k === "routine") return routineDone(d).size > 0;
     if (k === "money") return mo2ZeroDays().has(d) || expenses.items.some((x) => x.date === d && !x.fixed); // (a 固定費 put in by itself not one)
     if (k === "todo") return todos.items.some((t) => t.done && doneDay(t) === d);
-    if (k === "calendar") return events.items.some((e) => hpToday(e.createdAt));
+    // (calendar, きょうの予定's, a plan put in today: gone with its tile, 2026-12-03)
     if (k === "job") return shifts.items.some((x) => hpToday(x.createdAt));
     if (k === "goal") return goals.items.some((g) => hpToday(g.createdAt) || moveDays(g).has(d));
     if (k === "prep") return calTwo && (turnsByDay(d, d).get(d) || []).some((t) => t.day === 0 && !t.e.ten && calChecked(t.e, d).size > 0); // (its 持ち物・準備)
