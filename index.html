@@ -24755,7 +24755,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月3日 9:38"; // 3f6a1736 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月3日 9:49"; // 10d530c9 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -36919,11 +36919,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     saveCalSet({ labelDefs18: Object.keys(all).length ? all : undefined });
   }
   const cal18DefsHead = el("h3", { class: "group-head" }, "ラベルごとの既定"), cal18Defs = el("div", { class: "cal18-defs", id: "cal18Defs" });
-  const cal18DefsFoot = el("p", { class: "group-foot" }, el("span", { class: "phrase" }, "新しい予定でラベルを選ぶと、長さと場所が入ります。"), el("span", { class: "phrase" }, "予定の名前に「言葉」が入っていると、そのラベルを自動で選びます（言葉は「、」で区切ります）。"));
-  $("cal17Merge").after(cal18DefsHead, cal18Defs, cal18DefsFoot);
+  // (the words under it, 「新しい予定でラベルを選ぶと、長さと場所が入ります。」「予定の名前に「言葉」が入っていると、そのラベル
+  // を自動で選びます（言葉は「、」で区切ります）。」, and the line they were on: taken out at the user's call, 2026-12-03,
+  // tools/REMOVED.md; the lengths, places and words kept, and what they do)
+  $("cal17Merge").after(cal18DefsHead, cal18Defs);
   function renderCal18Defs() {
     const ls = sortedLabels();
-    cal18DefsHead.hidden = cal18Defs.hidden = cal18DefsFoot.hidden = !ls.length;
+    cal18DefsHead.hidden = cal18Defs.hidden = !ls.length;
     if (cal18Defs.contains(document.activeElement)) return;
     setChildren(cal18Defs, ls.map((l) => {
       const d = cal18Def(l.id);
