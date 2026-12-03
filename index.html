@@ -24755,7 +24755,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月3日 9:12"; // 0b4d7945 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月3日 9:27"; // f313e602 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -33220,8 +33220,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   $("pushRows").previousElementSibling.before(el("h3", { class: "group-head" }, "新しい予定の通知アラーム"),
     el("form", { class: "add", id: "cal3AlarmForm", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() },
       recRow("時刻のある予定", el("select", { id: "cal3AlarmTimed" }, CAL3_TIMED.map((m) => el("option", { value: m === null ? "" : String(m) }, m === null ? "なし" : alarmName(m))))),
-      recRow("終日の予定", el("select", { id: "cal3AlarmAllDay" }, CAL3_ALLDAY.map((m) => el("option", { value: m === null ? "" : String(m) }, m === null ? "なし" : cal3AllDayName(m)))))),
-    el("p", { class: "group-foot", id: "cal3AlarmFoot" }));
+      recRow("終日の予定", el("select", { id: "cal3AlarmAllDay" }, CAL3_ALLDAY.map((m) => el("option", { value: m === null ? "" : String(m) }, m === null ? "なし" : cal3AllDayName(m)))))));
+  // (the words under it, 「新しく作る予定に、はじめから入る通知アラームです。予定ごとに変えられます。」, and the line they were
+  // on: taken out at the user's call, 2026-12-03, tools/REMOVED.md; the alarms kept)
   for (const [id, k] of [["cal3AlarmTimed", "alarmTimed"], ["cal3AlarmAllDay", "alarmAllDay"]]) $(id).addEventListener("change", (ev) => {
     const v = ev.target.value === "" ? null : Number(ev.target.value);
     saveCalSet({ [k]: v });
@@ -33400,7 +33401,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!calThree) return;
     const s = calSet();
     for (const [id, k] of [["cal3AlarmTimed", "alarmTimed"], ["cal3AlarmAllDay", "alarmAllDay"]]) { const f = $(id); if (document.activeElement !== f) f.value = Number.isFinite(s[k]) ? String(s[k]) : ""; }
-    $("cal3AlarmFoot").textContent = "新しく作る予定に、はじめから入る通知アラームです。予定ごとに変えられます。"; // (whether they come here: 通知, right under it)
     const [a, b] = cal3Hours();
     for (const [id, v] of [["cal3HourFrom", a], ["cal3HourTo", b]]) { const f = $(id); if (document.activeElement !== f) f.value = String(v); }
   }
@@ -34104,7 +34104,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   const cal7LAForm = el("form", { class: "add", id: "cal7LabelAlarmForm", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() });
   const cal7LAFoot = el("p", { class: "group-foot", id: "cal7LabelAlarmFoot" });
-  $("cal3AlarmFoot").after(el("h3", { class: "group-head" }, "ラベルごとの通知アラーム"), cal7LAForm, cal7LAFoot);
+  $("cal3AlarmForm").after(el("h3", { class: "group-head" }, "ラベルごとの通知アラーム"), cal7LAForm, cal7LAFoot); // (just under it: the words under it taken out, 2026-12-03)
   $("planLabels").addEventListener("change", () => { if (calSeven) cal3AlarmFollow(); }); // (after the picker's own: the label is the plan's by then)
   function renderCal7LabelAlarms() {
     if (cal7LAForm.contains(document.activeElement)) return;
