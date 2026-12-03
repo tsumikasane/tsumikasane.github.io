@@ -2,8 +2,8 @@
 // 横に並ばせずに縦に箇条書きに修正して」. Its links a 箇条書き: one to a line, never side by side though there is room (two
 // short names), in the order they were put in, the tile's ・ before each; a long name whole (not cut short), inside the
 // tile, on a narrow phone too; each tall enough to tap; pressed, its site opening in a new tab (its address, _blank and
-// noopener kept); 編集 under them, and 足す, 消す and おわる as before, a 箇条書き again after; with none, the words and 足す
-// as before; no sideways scroll; no errors; the real notification server never asked
+// noopener kept); 編集 under them, and 足す, 消す and おわる as before, a 箇条書き again after; with none, the words (their
+// ボタン made 並べておけます, 2026-12-03) and 足す as before; no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { toTile } = require("../homeparts/parts");
@@ -16,7 +16,8 @@ const LINKS = [
   { id: "k2", name: "時刻表", url: "https://example.com/timetable" },
   { id: "k3", name: "図書館の予約とマイページ（学外から）", url: "https://lib.example.ac.jp/my" },
 ];
-const NONE_WORDS = "大学のページや時刻表など、よく開くサイトをボタンにできます";
+// (「…よく開くサイトをボタンにできます」 till 2026-12-03, the user's call: the links a list, not ボタン)
+const NONE_WORDS = "大学のページや時刻表など、よく開くサイトを並べておけます";
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
 // the tile: its list and each row (its link, the ・ before it, where it is, how tall its link is, whether its name is cut

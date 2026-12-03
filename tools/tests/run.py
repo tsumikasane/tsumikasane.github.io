@@ -6,8 +6,10 @@ before. Exits 1 with any NEW.
 
   python3 tools/tests/run.py              everything: the comparison tests and every suite (about 25 minutes)
   python3 tools/tests/run.py ToDo         a chat's suites and comparison tests (and those for every page)
-  python3 tools/tests/run.py --changed   before a release (the user's call, 2026-11-22: the tests of the parts changed
-                                          and of the features they touch, no more): the suites of the parts it changes
+  python3 tools/tests/run.py --changed   the tests of the parts changed and of the features they touch (run before a
+                                          release from 2026-11-22; since 2026-12-03, the user's call, only the tests of
+                                          the spots changed are run, named as below; --changed --dry still shows what a
+                                          change reaches, tests/README.md): the suites of the parts it changes
                                           (a section 「ToDo その15」 → the suite about 「ToDo その15」), those of the
                                           features it touches (a part that uses a name it touches, a suite that mentions
                                           one: SMALL, FEW, MANY below), any suite that mentions what it takes away (an

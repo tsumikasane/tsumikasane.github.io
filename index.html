@@ -24832,7 +24832,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月3日 16:08"; // 49950ed2 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月3日 17:48"; // 2944793d (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -55653,7 +55653,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("div", { class: "h3-btns" }, el("button", { type: "button", class: "chip-btn h5-done", onclick: () => { h5LinkEdit = false; renderHome(); } }, "おわる"))));
     }
     const edit = el("button", { type: "button", class: "link-btn h5-edit-btn", onclick: () => { h5LinkEdit = true; renderHome(); $("h5LinkName")?.focus(); } }, l.length ? "編集" : "足す");
-    if (!l.length) return tile("h5links", null, null, "大学のページや時刻表など、よく開くサイトをボタンにできます", el("div", { class: "h3-btns" }, edit));
+    // (its words a list's, not ボタン, since the links went a line each: the user's call, 2026-12-03)
+    if (!l.length) return tile("h5links", null, null, "大学のページや時刻表など、よく開くサイトを並べておけます", el("div", { class: "h3-btns" }, edit));
     // the links a 箇条書き, a link a line, never side by side (the user's call, 2026-12-03; chips side by side till then)
     return tile("h5links", null, null, null, [el("ul", { class: "h5-links" }, l.map((x) => el("li", {}, el("a", { class: "h5-link", href: x.url, target: "_blank", rel: "noopener noreferrer" }, x.name)))),
       el("div", { class: "h3-btns" }, edit)]);
@@ -55738,7 +55739,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("h3", { class: "group-head" }, "タイルの見本"),
       el("ul", { class: "list card h5-sets" }, H5_SETS.map(([id, name, words]) => el("li", { class: "btn-row" },
         el("button", { type: "button", class: "row-btn", "data-set": id, onclick: () => h5ApplySet(id) }, el("span", { class: "h5-set-name" }, name, el("small", {}, words)))))),
-      el("p", { class: "group-foot" }, el("span", { class: "phrase" }, "押すと、その見本のタイルだけを出します（元に戻せます）。"), el("span", { class: "phrase" }, "出したあとで、上の一覧から1つずつ選びなおせます。"),
+      // (（元に戻せます） after 出します: taken out at the user's call, 2026-12-03, the message's 元に戻す gone since 2026-12-02)
+      el("p", { class: "group-foot" }, el("span", { class: "phrase" }, "押すと、その見本のタイルだけを出します。"), el("span", { class: "phrase" }, "出したあとで、上の一覧から1つずつ選びなおせます。"),
         el("span", { class: "phrase" }, "タイルを長押しすると、名前と数字だけに「たたむ」こともできます。")),
       el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() },
         recRow("誕生日・記念日", switchEl({ id: "h5AnnivOn", onchange: (ev) => saveHomePrefs({ noAnniv: !ev.target.checked }) }))),
@@ -55862,7 +55864,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     h3spend: "家計簿の予算の残り。今月あといくら使えるか（給料日からの予算なら、次の給料日まで）", h3time: "ことしが何%過ぎたか（リング）", // (と、あと何日: taken out with the days left, 2026-12-03)
     h4sleep: "ゆうべ寝た時間（からだの睡眠の記録から）", // (朝の「おはよう」, 2026-11-25, and 夜の「おやすみ」, 2026-11-26: taken out at the user's calls)
     h4memo: "買うものや、わすれないこと（ほかの端末にもそろう）",
-    h5links: "よく開くサイトをボタンに",
+    h5links: "よく開くサイトの一覧。押すと、そのサイトを開く", // (「よく開くサイトをボタンに」 till 2026-12-03: a list since)
   };
   // (the page's ways and every tile's word in one list, その他's このページでできること: taken out at the user's call,
   // 2026-11-30, tools/REMOVED.md. A tile's own word, from its menu's このタイルについて, is kept: that tile's alone)
