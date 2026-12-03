@@ -10,10 +10,15 @@ const today = "2026-11-09", tmr = "2026-11-10";
 const tileText = async (p, key) => (await toTile(p, key), p.evaluate((key) => { const t = document.querySelector(`.tile[data-tile="${key}"]`); return t ? t.innerText.replace(/\s+/g, " ").trim() : null; }, key));
 const order = (p) => p.evaluate(() => [...document.querySelectorAll("#homeTiles > .tile")].map((t) => t.dataset.tile).join(","));
 // ⑩ カウントダウン: at the calendar's foot, at 週's right, since the user's call (2026-11-27: きょう's tile moved there): its
-// words (the name, the days left) and its label, drawn with the calendar whatever the page; pressed, the list
+// words (the name, the days left) and its label, drawn with the calendar whatever the page; pressed, the list (on a page of
+// its own since the user's call, 2026-12-03: read as the list was, 期末試験　11/21（土）・あと12日, then back to the page it was
+// pressed from)
 const cdBar = (p) => p.evaluate(() => { const x = document.getElementById("calCd"); return x ? { text: x.textContent, label: x.getAttribute("aria-label") } : null; });
-const cdList = async (p) => { await p.evaluate(() => document.getElementById("calCd").click()); await p.waitForTimeout(500);
-  const l = await p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup .ask-btn")].map((x) => x.textContent)); await p.keyboard.press("Escape"); await p.waitForTimeout(300); return l; };
+const cdList = async (p) => { const from = await p.evaluate(() => document.documentElement.dataset.tab);
+  await p.evaluate(() => document.getElementById("calCd").click()); await p.waitForTimeout(800);
+  const l = await p.evaluate(() => [...document.querySelectorAll("#cdPage [data-cd]")].map((x) => { const [y, m, d] = x.dataset.cd.split("|")[2].split("-").map(Number);
+    return `${x.querySelector(".cd-hero-name, .text").textContent}　${m}/${d}（${"日月火水木金土"[new Date(y, m - 1, d).getDay()]}）・${x.querySelector(".cd-hero-left, .cd-left").textContent}`; }));
+  await p.evaluate((from) => document.querySelector(`#menu button[data-tab="${from}"]`)?.click(), from); await p.waitForTimeout(600); return l; };
 const rvGone2 = (p) => p.evaluate(() => !document.querySelector('.tile[data-tile="review"]') && !document.getElementById("homeTiles").textContent.includes("日記は書きました"));
 const at21 = Date.parse("2026-11-09T21:00:00+09:00");
 const DATA = {

@@ -77,14 +77,15 @@ let b;
   // (⑨ 出発のお知らせ, which said 電車で: taken out at the user's call, 2026-11-30, tools/REMOVED.md; そろそろ支度 without it)
   ok(!al.some((a) => /^cal-(leave|soon):/.test(a.tag) || /そろそろ出発|まもなく出発/.test(a.title)), "⑨ no 出発のお知らせ (taken out)", al.map((a) => a.tag));
 
-  // ④ countdowns: at the calendar's foot (at 週's right), the nearest; pressed, the two, nearest first. In 予定, their list
-  // and ⑧ the days with nothing (with 空き時間を探す): taken out at the user's call (2026-12-02, tools/REMOVED.md)
+  // ④ countdowns: at the calendar's foot (at 週's right), the nearest; pressed, the two, nearest first (on their own page since
+  // the user's call, 2026-12-03, back to the calendar with 戻る). In 予定, their list and ⑧ the days with nothing (with
+  // 空き時間を探す): taken out at the user's call (2026-12-02, tools/REMOVED.md)
   const cdb = await p.evaluate(() => document.getElementById("calCd")?.textContent || "");
   ok(cdb === "旅行あと17日", "④ at the foot: 旅行 あと17日", cdb);
-  await p.evaluate(() => document.getElementById("calCd").click()); await p.waitForTimeout(500);
-  const cd = await p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup .ask-btn")].map((x) => x.textContent.replace(/\s+/g, "")));
-  ok(cd.length === 2 && cd[0].startsWith("旅行") && cd[0].endsWith("あと17日") && cd[1].startsWith("誕生日") && cd[1].endsWith("あと57日"), "④ pressed: the countdowns, nearest first", cd);
-  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  await p.evaluate(() => document.getElementById("calCd").click()); await p.waitForTimeout(800);
+  const cd = await p.evaluate(() => [...document.querySelectorAll("#cdPage [data-cd]")].map((x) => x.textContent.replace(/\s+/g, "")));
+  ok(cd.length === 2 && cd[0].startsWith("旅行") && cd[0].endsWith("あと17日") && cd[1].startsWith("誕生日") && cd[1].endsWith("あと57日"), "④ pressed: the countdowns' page, nearest first", cd);
+  await p.click("#backBtn"); await p.waitForTimeout(800);
   await p.click("#calFind"); await p.waitForTimeout(700);
   ok(!(await p.$('.cal10-count, .cal5-free, [data-k="free--1"]')) && !/カウントダウン|予定のない日|空き時間を探す/.test(await txt(p, "#findView")), "④⑧ (taken out) in 予定: no countdowns' list, no 予定のない日");
   await closeSheet(p);

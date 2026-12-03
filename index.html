@@ -258,6 +258,28 @@ html:is(.td-selecting, .td-focusing) #todoParts { display: none !important; }
 .cal-cd-w { display: grid; min-width: 0; text-align: start; line-height: 1.15; }
 .cal-cd-w small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 500; color: var(--muted); }
 .cal-cd-w b { white-space: nowrap; font-size: 14px; font-variant-numeric: tabular-nums; }
+/* its own page (the user's call, 2026-12-03: pressed, a page in place of the list rising from below): its name in the top
+   bar from the start, as ランレベル's; the nearest large, the days left in big figures, the rest in a list under it with
+   their labels' colours, the days at the right */
+html[data-tab="countdown"] .navtitle { opacity: 1; }
+.cd-page { display: flex; flex-direction: column; gap: var(--space-3); }
+.cd-hero-card { overflow: hidden; }
+.cd-hero { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 22px var(--space-3) 26px; border: 0; background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--c-cal) 14%, transparent), transparent 72%); color: var(--fg); font: inherit; text-align: center; cursor: pointer; }
+.cd-hero:active { background-color: var(--fill-press); }
+.cd-hero > .icon { margin-bottom: 6px; color: var(--c-cal); }
+.cd-hero-name { max-width: 100%; overflow-wrap: anywhere; font-size: calc(1rem + 3px); font-weight: 700; line-height: 1.3; }
+.cd-hero-when { font-size: var(--t-sub); color: var(--muted); font-variant-numeric: tabular-nums; }
+.cd-hero-left { display: flex; align-items: baseline; justify-content: center; gap: 6px; margin-top: 12px; line-height: 1; }
+.cd-hero-left small { font-size: var(--t-body); font-weight: 600; color: var(--muted); }
+.cd-hero-left b { font-size: 64px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.cd-hero-left b.today { font-size: 44px; letter-spacing: 0; color: var(--c-cal); }
+.cd-list .row-btn { color: var(--fg); }
+.cd-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--lc); }
+.cd-left { flex: none; display: flex; align-items: baseline; gap: 2px; white-space: nowrap; }
+.cd-left small { font-size: var(--t-foot); font-weight: 600; color: var(--muted); }
+.cd-left b { font-size: 22px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.cd-left b.today { font-size: var(--t-body); color: var(--c-cal); }
+.cd-page > .group-foot { margin-top: calc(var(--space-1) - var(--space-3)); }
 html:is([data-tab="goal"], [data-tab="diet"], [data-tab="todo"], [data-tab="home"]) .wrap { padding-bottom: calc(var(--tabbar) + max(12px, env(safe-area-inset-bottom, 0px)) + var(--space-1) + var(--pagebar) + var(--space-4)); }
 html:is([data-tab="goal"], [data-tab="diet"], [data-tab="calendar"], [data-tab="todo"], [data-tab="home"]) #status { bottom: calc(var(--tabbar) + max(12px, env(safe-area-inset-bottom, 0px)) + var(--space-1) + var(--pagebar) + 12px); }
 /* (ToDo's) its ＋ (その23) over the bar */
@@ -8435,6 +8457,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <p class="group-foot"><span class="phrase">ランニングの記録の距離を、</span><span class="phrase">これまでの分すべて足したものです。</span><span class="phrase">距離を入れていない記録は数えません。</span></p>
       </section>
 
+      <!-- カウントダウン, from its button at the calendar's 月・週's right (the user's call, 2026-12-03: a page of its own, in
+           place of the list rising from below): the nearest large, the rest under it, each opening its day. Its name is in
+           the top bar, as ランレベル's is -->
+      <section id="sec-countdown" style="--sec-c: var(--c-cal)" hidden>
+        <div class="sec-head"><h2 class="sr-only">カウントダウン</h2></div>
+        <div class="cd-page" id="cdPage"></div>
+      </section>
+
       <!-- 勉強: time by subject, entered after studying (the user's call at first: no timer; since 2026-11-25 a タイマー that puts
            what it measured in 時間). The subjects are the user's own, each with
            a colour, set up under the gear like the calendar's labels. And since 2026-11-13 (the user's call, 勉強 ①〜⑩):
@@ -8957,7 +8987,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       <button type="button" data-view="month" aria-pressed="true"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-cal-month"/></svg>月</button>
       <button type="button" data-view="week" aria-pressed="false"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-cal-week"/></svg>週</button>
       <!-- カウントダウン (the user's call, 2026-11-27: きょう's tile moved here, to 週's right): the days to the nearest plan
-           marked for it, or to the nearest plan; pressed, them all (renderCalCd) -->
+           marked for it, or to the nearest plan (renderCalCd); pressed, them all on their own page (#sec-countdown, since
+           2026-12-03) -->
       <button type="button" class="cal-cd" id="calCd"></button>
     </div>
     <div class="pagebar" role="group" aria-label="ダイエットの記録の切り替え" id="dietParts">
@@ -10946,7 +10977,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const PAGES = [...TABS, ...RECORDS];
   const isRecord = (key) => RECORDS.some((r) => r.key === key);
   // a page a level down, under a tab, outside the menu: a record's entries under 記録
-  const SUBPAGES = [{ key: "reclist", parent: "tsumi" }, { key: "recday", parent: "tsumi" }, { key: "trash", parent: "tsumi" }, { key: "copies", parent: "tsumi" }, { key: "sync", parent: "tsumi" }, { key: "runlevel", parent: "diet" }, { key: "tsumiyear", parent: "tsumi" }];
+  const SUBPAGES = [{ key: "reclist", parent: "tsumi" }, { key: "recday", parent: "tsumi" }, { key: "trash", parent: "tsumi" }, { key: "copies", parent: "tsumi" }, { key: "sync", parent: "tsumi" }, { key: "runlevel", parent: "diet" }, { key: "tsumiyear", parent: "tsumi" }, { key: "countdown", parent: "calendar" }];
   // the page a page sits under: きょう for the record pages, 記録 for a record's entries
   const parentOf = (key) => (isRecord(key) ? "home" : key === "trash" && (trashBack || trashOf === "todos") ? trashBack || "todo" : (key === "reclist" && recListBack) || (key === "recday" && recDayBack === "reclist" && recListKind ? "reclist" : key === "recday" && recDayBack === "tsumi" ? "tsumi" : null) || SUBPAGES.find((p) => p.key === key)?.parent || null);
   const SLOTS = ["朝食", "昼食", "夕食", "間食"];
@@ -11618,6 +11649,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     watchTitle();
     if (key === "diet") syncDietPart(); // its part, and からだ's chart at the width it now has
     if (key === "runlevel") draw(renderRunLevel);
+    if (key === "countdown") draw(renderCdPage); // (カウントダウン's page, under the calendar)
     if (key === "routine") draw(renderRoutine); // (its week, month and records are drawn for the page alone)
     // つみかさね opened: the newest, and what came since; back from 最近削除した項目 opened from a block there: as it was, the
     // kind pressed, the block shown, 大きく's place and the page's (the user's call: they were all gone)
@@ -18997,7 +19029,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     resetSheet();
     // keyboard users land back on what they opened it from: the day (the grid has been redrawn since), the gear, or an
     // entry's row on the page showing (記録's list and the record page can hold the same entry)
-    if (sheetByKey) ({ calpanel: $("calSettings"), tdreview: $("todoMore"), tdstale: $("todoMore"), tdweek: $("todoWeek"), goalgear: $("goalSettings"), find: $("calFind"), month: $("calMonthBtn"), dayp: [...document.querySelectorAll(".datenav .dp-btn")].find((x) => x.offsetParent), gear: $("calSettings"), plan: $("calAdd"), todo: $("todoAdd"), todogear: $("todoSettings"), records: $("recSettings"), tsumi: $("tsumiSettings"), tsumiadd: $("tsumiAdd"), todonav: navbar.classList.contains("scrolled") ? $("navAdd") : $("todoAdd"), rec: $("sec-" + tab).querySelector(`[data-edit="${recReturnId}"]`), study: $("studySettings"), home: $("homeSettings"), homerec: homeReturn && $("homeTiles").querySelector(homeReturn), grid: $("calTime").querySelector(`[data-ev="${CSS.escape(gridReturn)}"]`), weight: $("wtSettings"), money: $("moneySettings"), tiletodo: $("homeTiles").querySelector(".td-add button"), goal: $("goalAdd"), chart: $("goalList").querySelector(`[data-goal="${chartReturnId}"]`) || $("goalAdd") }[sheetOpener] || $("calGrid").querySelector(".cal-day.sel"))?.focus();
+    if (sheetByKey) ({ calpanel: $("calSettings"), tdreview: $("todoMore"), tdstale: $("todoMore"), tdweek: $("todoWeek"), goalgear: $("goalSettings"), find: $("calFind"), month: $("calMonthBtn"), dayp: [...document.querySelectorAll(".datenav .dp-btn")].find((x) => x.offsetParent), gear: $("calSettings"), plan: $("calAdd"), todo: $("todoAdd"), todogear: $("todoSettings"), records: $("recSettings"), tsumi: $("tsumiSettings"), tsumiadd: $("tsumiAdd"), todonav: navbar.classList.contains("scrolled") ? $("navAdd") : $("todoAdd"), rec: $("sec-" + tab).querySelector(`[data-edit="${recReturnId}"]`), study: $("studySettings"), home: $("homeSettings"), homerec: homeReturn && $("homeTiles").querySelector(homeReturn), grid: $("calTime").querySelector(`[data-ev="${CSS.escape(gridReturn)}"]`), weight: $("wtSettings"), money: $("moneySettings"), tiletodo: $("homeTiles").querySelector(".td-add button"), goal: $("goalAdd"), chart: $("goalList").querySelector(`[data-goal="${chartReturnId}"]`) || $("goalAdd"), cd: $("cdPage").querySelector(`[data-cd="${CSS.escape(cdReturn)}"]`) }[sheetOpener] || $("calGrid").querySelector(".cal-day.sel"))?.focus();
   });
   // Esc: from an edit form (or settings or a chart reached from a day) back to the day's list, from a chart's cell back
   // out of it, otherwise out of the sheet
@@ -21753,13 +21785,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // カウントダウン at the calendar's foot, at 週's right (the user's call, 2026-11-27: きょう's tile moved there): the plans
   // marked for it (カレンダー その10 ④: each by its next turn, 中止 left out, the nearest first; 予定を探す's list of them
   // taken out, 2026-12-02),
-  // else the nearest plan, else none; the name small over the days left; pressed, them all, each opening its day
+  // else the nearest plan, else none; the name small over the days left; pressed, them all on a page of their own
+  // (renderCdPage), each opening its day
   function calCdNow() {
     const cds = calTen ? cal10Countdowns() : [];
     return { cds, near: cds.length ? null : homeNearestPlan(planNow(turnsByDay(todayKey, todayKey).get(todayKey) || [])) };
   }
   const calCdLeft = (d) => { const n = daysBetween(todayKey, d); return n > 0 ? `あと${n}日` : "きょう"; };
   function renderCalCd() {
+    if (tab === "countdown") draw(renderCdPage); // (its page, as the plans change under it)
     const b = $("calCd");
     if (!b) return;
     const { cds, near } = calCdNow(), x = cds[0], d = x ? x.d : near ? near.d : null, name = x ? oneLine(x.e.title) : near ? oneLine(near.t.e.title) : "カウントダウン";
@@ -21769,13 +21803,36 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     b.dataset.sig = sig;
     setChildren(b, icon("timer", 20), el("span", { class: "cal-cd-w", "aria-hidden": "true" }, el("small", {}, name), el("b", {}, left)));
   }
-  function calCdList() {
-    const { cds, near } = calCdNow(), row = (d, name) => [`${name}　${fmtShort(d)}・${calCdLeft(d)}`, () => openDay(d)];
-    const how = "予定の「カウントダウン」をオンにすると、ここに出ます。";
-    tdAsk("カウントダウン", cds.length ? cds.map((x) => row(x.d, oneLine(x.e.title)))
-      : [el("p", { class: "ask-msg" }, near ? `カウントダウンにした予定はありません。いちばん近い予定です。${how}` : `これからの予定はありません。${how}`), near ? row(near.d, oneLine(near.t.e.title)) : null]);
+  // pressed, a page of their own (the user's call, 2026-12-03: in place of the list rising from below, tdAsk): the nearest
+  // large with the days left in big figures, the rest in a list under it, each with its label's colour, its day and time;
+  // a press opens its day's sheet over the page. With none marked, the nearest plan, under it the words the list had
+  let cdReturn = ""; // the one a day was opened from: a keyboard lands back on it as the sheet closes
+  function renderCdPage() {
+    const { cds, near } = calCdNow(), how = "予定の「カウントダウン」をオンにすると、ここに出ます。";
+    const xs = cds.length ? cds.map((x) => ({ d: x.d, t: { e: x.e, start: x.d, day: 0, days: extraDays(x.e) + 1 } })) : near ? [{ d: near.d, t: near.t }] : [];
+    const open = (x, key) => (ev) => { cdReturn = key; openDay(x.d, ev.detail === 0); if (sheetEl.open) sheetOpener = "cd"; };
+    // (in the list, the day short, 11/29（日）, with its year when it isn't this year's; the day and the time each kept whole
+    // on a narrow phone)
+    const say = (x) => { const name = oneLine(x.t.e.title), time = turnTimeText(x.t), when = `${fmtDayLong(x.d)}・${time}`;
+      const short = (x.d.slice(0, 4) === todayKey.slice(0, 4) ? "" : `${Number(x.d.slice(0, 4))}/`) + fmtShort(x.d);
+      return { name, when, sub: [el("span", { class: "phrase" }, short + "・"), el("span", { class: "phrase" }, time)], label: `「${name}」の日を開く（${when}・${calCdLeft(x.d)}）` }; };
+    const left = (x, cls) => { const n = daysBetween(todayKey, x.d);
+      return el("span", { class: cls, "aria-hidden": "true" }, n > 0 ? [el("small", {}, "あと"), el("b", {}, String(n)), el("small", {}, "日")] : el("b", { class: "today" }, "きょう")); };
+    const key = (x, i) => `${i}|${x.t.e.id}|${x.d}`;
+    if (!xs.length) { setChildren($("cdPage"), el("div", { class: "card empty" }, `これからの予定はありません。${how}`)); return; }
+    const top = xs[0], s0 = say(top);
+    setChildren($("cdPage"),
+      el("div", { class: "card cd-hero-card" },
+        el("button", { type: "button", class: "cd-hero", "data-cd": key(top, 0), "aria-label": s0.label, onclick: open(top, key(top, 0)) },
+          icon("timer", 28), el("span", { class: "cd-hero-name" }, s0.name), el("span", { class: "cd-hero-when" }, s0.when), left(top, "cd-hero-left"))),
+      xs.length > 1 ? el("ul", { class: "list card cd-list" }, xs.slice(1).map((x, i) => { const s = say(x), k = key(x, i + 1);
+        return el("li", { class: "btn-row", style: labelStyle(labelOf(x.t.e)) },
+          el("button", { type: "button", class: "row-btn nav", "data-cd": k, "aria-label": s.label, onclick: open(x, k) },
+            el("span", { class: "cd-dot", "aria-hidden": "true" }), el("span", { class: "body" }, el("span", { class: "text" }, s.name), el("span", { class: "sub" }, s.sub)),
+            left(x, "cd-left"), el("span", { class: "chev" }, icon("next", 16)))); })) : null,
+      cds.length ? null : el("p", { class: "group-foot" }, `カウントダウンにした予定はありません。いちばん近い予定です。${how}`));
   }
-  $("calCd").addEventListener("click", calCdList);
+  $("calCd").addEventListener("click", () => { renderCdPage(); showTab("countdown"); });
   // カウントダウン with no plan marked for it (the user's call, 2026-11-16: the nearest plan in place of the word on how to mark
   // one): today's still to come or going on, else the first day ahead with any, a year at most
   function homeNearestPlan(evNow) {
@@ -24835,7 +24892,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月3日 21:01"; // 6d80065e (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月3日 21:23"; // 25695272 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -67830,7 +67887,7 @@ ${parts.join("\n")}
     if (linkRecs) initial = "tsumi";
     if (isDietPart(initial)) { setDietPart(initial); initial = "diet"; } // 食事's, 運動's and からだ's own pages, from before ダイエット
     // straight there: no slide in from きょう as the app opens (a record's entries open at 記録, which record being unknown)
-    draw(() => setTab(["records", "reclist", "recday", "trash", "copies", "sync", "tsumiyear"].includes(initial) ? "tsumi" : PAGES.some((p) => p.key === initial) || initial === "runlevel" ? initial : "home"));
+    draw(() => setTab(["records", "reclist", "recday", "trash", "copies", "sync", "tsumiyear"].includes(initial) ? "tsumi" : PAGES.some((p) => p.key === initial) || initial === "runlevel" || initial === "countdown" ? initial : "home"));
     draw(loadJournalForm);
     renderAll();
     draw(() => moPage(tab)); // (動き: the page as the app opens rises in, now that it is drawn)

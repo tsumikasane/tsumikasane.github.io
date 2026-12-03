@@ -57,13 +57,14 @@ const find = (p) => p.evaluate(() => {
   found = await p.evaluate(() => document.getElementById("findList").innerText.replace(/\s+/g, " "));
   ok(found.includes("年賀状を買う"), "3. a ToDo's 期限 found too", found.slice(0, 120));
   await closeSheet(p);
-  // 4. the countdown at the calendar's foot (月・週's right), kept: the nearest; pressed, the two, nearest first
+  // 4. the countdown at the calendar's foot (月・週's right), kept: the nearest; pressed, the two, nearest first (on their own
+  // page since the user's call, 2026-12-03: name, day, days left; back to the calendar with 戻る)
   const cdb = await p.evaluate(() => document.getElementById("calCd")?.textContent || "");
   ok(cdb === "丸の内イルミあと2日", "4. at 月・週's right: 丸の内イルミ あと2日", cdb);
-  await p.evaluate(() => document.getElementById("calCd").click()); await wait(p, 500);
-  const cds = await p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup .ask-btn")].map((x) => x.textContent.replace(/\s+/g, "")));
-  ok(JSON.stringify(cds) === '["丸の内イルミ12/4（金）・あと2日","クリスマス12/24（木）・あと22日"]', "4. pressed: the countdowns, nearest first", cds);
-  await p.keyboard.press("Escape"); await wait(p, 400);
+  await p.evaluate(() => document.getElementById("calCd").click()); await wait(p, 800);
+  const cds = await p.evaluate(() => [...document.querySelectorAll("#cdPage [data-cd]")].map((x) => `${x.querySelector(".cd-hero-name, .text").textContent}${x.dataset.cd.split("|")[2]}・${x.querySelector(".cd-hero-left, .cd-left").textContent}`));
+  ok(JSON.stringify(cds) === '["丸の内イルミ2026-12-04・あと2日","クリスマス2026-12-24・あと22日"]', "4. pressed: the countdowns' page, nearest first", cds);
+  await p.click("#backBtn"); await wait(p, 800);
   // 5. a plan's カウントダウン switch, kept
   await p.click("#calAdd"); await wait(p, 700);
   ok(!!(await p.$("#planCount")) && (await p.evaluate(() => document.querySelector("label[for=planCount]")?.textContent)) === "カウントダウン", "5. a new plan's カウントダウン, kept");
