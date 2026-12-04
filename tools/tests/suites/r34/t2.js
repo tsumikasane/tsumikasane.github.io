@@ -14,9 +14,9 @@ const bday = async (p, d) => (await ls(p, "bodyDays")).find((x) => x.id === d);
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
 const status = (p) => p.evaluate(() => [document.getElementById("status")?.textContent || "", document.getElementById("sheetStatus").textContent].join("｜"));
 const W = (p, f, ...a) => p.evaluate(({ f, a }) => window.__bd2[f](...a), { f, a });
-const prev = (p) => p.evaluate(() => document.querySelectorAll("#sec-diet .datenav .navbtn")[0].click());
-const next = (p) => p.evaluate(() => document.querySelectorAll("#sec-diet .datenav .navbtn")[1].click());
-const goDay = (p, d) => require("../rtdaywheel/pick").goDay(p, d, "#sec-diet"); // (からだ's day on wheels since 2026-12-03, the user's call: its date field before)
+// (からだ's day on wheels since 2026-12-03, the user's call: its date field before; its 前日 and 翌日 taken out at the user's
+// call, 2026-12-04, tools/REMOVED.md: the day before and back picked on the wheels too)
+const goDay = (p, d) => require("../rtdaywheel/pick").goDay(p, d, "#sec-diet");
 const setTime = async (p, sel, v) => { await p.fill(sel, v); await p.dispatchEvent(sel, "change"); await p.waitForTimeout(300); };
 // the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
 const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
@@ -68,7 +68,7 @@ const base = () => ({ weights: D.weights(), bodyDays: D.bodyDays(), settings: D.
   ok(!(await p.$("#bd2Tags")) && !(await p.$(".bd2-tag")) && !(await txt(p, "#wtForm")).includes("生理"), "② no buttons, 女性 too");
   await p.fill("#wtInput", "67.0"); await p.click("#wtSubmit"); await p.waitForTimeout(700);
   ok((await wt(p, "2026-11-11"))?.kg === 67 && !("tags" in (await wt(p, "2026-11-11"))), "a weight in, no tags", await wt(p, "2026-11-11"));
-  await prev(p); await p.waitForTimeout(400);
+  await goDay(p, "2026-11-10");
   const r10 = await wt(p, "2026-11-10");
   ok(!("tags" in r10) && r10.kg === 67.2, "the day before as it was", r10);
   // ⑦ a past day's 水分: taken out at the user's call (2026-11-20, tools/REMOVED.md); the day before's 1,600 ml stays
@@ -90,9 +90,9 @@ const base = () => ({ weights: D.weights(), bodyDays: D.bodyDays(), settings: D.
   ok((await q.getAttribute('#bd2Cal .bd2-cal-day[aria-label^="11/2（"]', "aria-label")).endsWith("記録なし"), "④ a day without: 記録なし");
   await q.click('#bd2Cal [aria-label="前の月"]'); await q.waitForTimeout(200); await q.click('#bd2Cal [aria-label="前の月"]'); await q.waitForTimeout(200);
   ok((await txt(q, "#bd2Cal .bd2-cal-ym")) === "2026年9月" && (await txt(q, "#bd2Cal .sub")).startsWith("この月は 7 日記録"), "④ September: 7 days", await txt(q, "#bd2Cal .sub"));
-  await prev(q); await q.waitForTimeout(400);
+  await goDay(q, "2026-11-10");
   ok((await txt(q, "#bd2Cal .bd2-cal-ym")) === "2026年11月", "④ the day moved from the dates: its month again", await txt(q, "#bd2Cal .bd2-cal-ym"));
-  await next(q); await q.waitForTimeout(400);
+  await goDay(q, "2026-11-11");
 
   // ---- 節目: 66.2 (this year has 66 kg台 already, short of half): nothing; 65.6: half way and 65 kg台; 65.5 written again:
   // not again; a past day: nothing; 61.9: the goal

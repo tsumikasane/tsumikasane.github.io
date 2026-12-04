@@ -1,6 +1,7 @@
 // 食事 ①〜⑩
 const { chromium } = require("playwright");
 const { URL0, P, at, phone, seed } = require("./lib");
+const { goDay } = require("../rtdaywheel/pick");
 const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -130,7 +131,7 @@ const DATA = {
   ok(await p.isVisible("#mealWeekTip"), "⑦ the tip: " + await txt(p, "#mealWeekTip"));
   await p.screenshot({ path: out + "/meal-week.png" });
   // ⑧ yesterday's late one
-  await p.locator("#sec-diet .datenav .navbtn").first().click(); await p.waitForTimeout(400);
+  await goDay(p, "2026-11-09", "#sec-diet"); // (ダイエット's 前日 and 翌日: taken out at the user's call, 2026-12-04; the day on wheels)
   const row = await p.evaluate(() => [...document.querySelectorAll("#mealList li")].find((li) => li.textContent.includes("ラーメン"))?.innerText.replace(/\s+/g, " "));
   ok(row.includes("22:15（21時以降）"), "⑧ " + row);
   ok((await p.inputValue("#mealAt")) === "", "⑧ another day: no time put in");

@@ -1,6 +1,7 @@
 // からだ ①〜⑩
 const { chromium } = require("playwright");
 const { URL0, P, at, phone, seed } = require("./lib");
+const { goDay } = require("../rtdaywheel/pick");
 const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -108,8 +109,8 @@ const fmtN = (n) => n.toLocaleString("en-US");
 
   // ⑤ sizes typed with a day's weight: the day before, which has none
   await p.locator("#wtForm").scrollIntoViewIfNeeded();
-  await p.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent.trim() === "前日"); b?.click(); }); await p.waitForTimeout(300);
   const y1 = addDays(today, -1);
+  await goDay(p, y1, "#sec-diet"); // (ダイエット's 前日 and 翌日: taken out at the user's call, 2026-12-04; the day on wheels)
   ok(await p.isVisible("#wtSizeOpen") && await p.isHidden("#wtSize-waist"), "⑤ the sizes asked for, not shown");
   await p.locator("#wtSizeOpen").click(); await p.waitForTimeout(100);
   ok(await p.isVisible("#wtSize-thigh"), "⑤ shown once asked for");
@@ -131,10 +132,10 @@ const fmtN = (n) => n.toLocaleString("en-US");
   // ⑩ photos
   await p.goto(URL0 + "#diet"); await p.evaluate((P) => localStorage.setItem(P + "dietPart", "weight"), P); await p.reload(); await p.waitForTimeout(800);
   ok(await p.isVisible("#photoEmpty") && await p.isHidden("#photoCompare"), "⑩ none yet: the note");
-  await p.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent.trim() === "前日"); for (let i = 0; i < 1; i++) b?.click(); }); await p.waitForTimeout(300);
+  await goDay(p, addDays(today, -1), "#sec-diet");
   await p.setInputFiles("#wtPhotoFile", __dirname + "/photo1.png"); await p.waitForTimeout(800);
   ok(await p.locator("#photoStrip .photo-thumb").count() === 1 && (await txt(p, "#photoCompare")).includes("もう1枚追加すると"), "⑩ one photo: shown, asks for another");
-  await p.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent.trim().startsWith("翌日")); b?.click(); }); await p.waitForTimeout(300);
+  await goDay(p, today, "#sec-diet");
   await p.setInputFiles("#wtPhotoFile", __dirname + "/photo2.png"); await p.waitForTimeout(800);
   const cmp = await txt(p, "#photoCompare");
   ok(await p.locator("#photoCompare figure").count() === 2 && cmp.includes(short(addDays(today, -1))) && cmp.includes(short(today)) && cmp.includes("1 日のあいだ・体重 −0.3 kg"), "⑩ two side by side, older first, with the weights", cmp);

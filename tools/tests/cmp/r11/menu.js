@@ -1,5 +1,6 @@
 // 運動のメニュー: the 筋トレ made anew (2026-11-09)
 const { chromium } = require("playwright");
+const { goDay } = require("../../suites/rtdaywheel/pick");
 const URL0 = process.env.URL0 || "http://localhost:8765/", P = process.env.PFX || "tsumikasane:", out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? " " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -31,7 +32,13 @@ const OLD_NOTES = [["ペース", ["変化走以外は、話しながら走れる
     const m = document.getElementById("woMenu");
     return { head: m.querySelector(".card-head").innerText.replace(/\s+/g, " ").trim(), rows: [...m.querySelectorAll("ul.list > li")].map((li) => li.innerText.replace(/\s+/g, " ").replace(/ /g, " ").trim().replace(/ ?＋1$/, "").replace(/・1段階上げどき/, "")), sum: m.querySelector(".wo-menu-sum")?.textContent || "", notes: [...m.querySelectorAll(".wo-notes dt")].map((dt) => dt.textContent + "：" + dt.nextElementSibling.textContent), week: m.querySelector(".wo-notes .week")?.textContent || "" };
   });
-  const back = (p) => p.evaluate(() => [...document.querySelectorAll("button.navbtn")].find((x) => x.textContent.includes("前日") && x.offsetParent).click()).then(() => p.waitForTimeout(250));
+  // the day before, picked on the wheels (ダイエット's 前日 and 翌日 taken out at the user's call, 2026-12-04, tools/REMOVED.md;
+  // its day on wheels since 2026-12-03, so on the page before too)
+  const back = async (p) => {
+    const d = new Date((await p.evaluate(() => document.querySelector("#sec-diet .datenav .dp-btn").textContent.trim().replaceAll("/", "-"))) + "T12:00:00Z");
+    d.setUTCDate(d.getUTCDate() - 1);
+    await goDay(p, d.toISOString().slice(0, 10), "#sec-diet");
+  };
 
   // 1. the sheet's menu (none made in the app): every day as planned
   let p = await page();

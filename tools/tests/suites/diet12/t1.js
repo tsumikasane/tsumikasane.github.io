@@ -2,6 +2,7 @@
 process.env.URL0 = process.env.URL0 || "http://localhost:8890/";
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
+const { goDay } = require("../rtdaywheel/pick");
 const D = require("./data");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -131,7 +132,7 @@ async function putBack(p, kept) {
   ok(/体重を測る時刻 7:10 ごろ/.test(r) && /この60日 60 回・朝 48 回・夜 12 回/.test(r) && /夜に測った日は、朝より 0\.\d kg ほど重めに出ています（12 回）/.test(r), "⑩ the times", r);
   ok((await p.locator("#dt12When .dt12-when-axis i").count()) === 60, "⑩ the dots");
   // an earlier day: no gain, and the cards hold
-  await p.locator('.navbtn:has-text("前日") >> visible=true').first().click(); await p.waitForTimeout(500);
+  await goDay(p, "2026-11-14", "#sec-diet"); // (ダイエット's 前日 and 翌日: taken out at the user's call, 2026-12-04; the day on wheels)
   ok(await p.isHidden("#dt12Gain"), "⑨ a day without a gain: hidden");
 
   const wide = await p.evaluate(() => document.documentElement.scrollWidth);

@@ -385,9 +385,10 @@ section { display: flex; flex-direction: column; gap: var(--space-2); }
 /* the -8px above lines the buttons' text up with the title; these two can wrap to a row of their own, so they step back in */
 .datenav .chip-btn, .monthnav .chip-btn { margin-inline-start: 8px; }
 /* ルーティーン's: its day alone (no 前日 and 翌日 before it, so the field lines up with the title), as the date field showed it
-   (2026/12/03), pressed for it on wheels (the user's call, 2026-12-03); 日記・からだ・勉強's day too, between 前日 and 翌日 (the
-   user's call, 2026-12-03: their date field before) */
-#sec-routine .datenav { margin-inline-start: 0; }
+   (2026/12/03), pressed for it on wheels (the user's call, 2026-12-03); 日記・勉強's day too, between 前日 and 翌日 (the
+   user's call, 2026-12-03: their date field before). ダイエット's (からだ・運動・食事) day alone too, its 前日 and 翌日 taken
+   out at the user's call (2026-12-04, tools/REMOVED.md; on wheels since 2026-12-03, between them) */
+#sec-routine .datenav, #sec-diet .datenav { margin-inline-start: 0; }
 .datenav .dp-btn { min-height: 44px; padding: 0 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--fg); font: inherit; line-height: 1.3; font-variant-numeric: tabular-nums; cursor: pointer; }
 .datenav .dp-btn:active { background: var(--fill-press); }
 .monthnav .cur { min-width: 6.5em; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -11738,13 +11739,22 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         setChildren(nav, day());
         return;
       }
+      const toToday = () => viewDate !== todayKey ? el("button", { type: "button", class: "chip-btn", onclick: () => setViewDate(todayKey) }, "きょうへ") : null;
+      // ダイエット's, one date for からだ・運動・食事 (the user's call, 2026-12-04: 「からだページ、運動ページ、食事ページの「<前日
+      // 翌日>」を削除し、2026/12/04の日付変更のボタンをドラムロール式に修正して」, tools/REMOVED.md): no 前日 and 翌日; the day
+      // alone, pressed for it on wheels as since 2026-12-03 (openDayPicker), and きょうへ on another day as before. (No きょう
+      // or きのう beside it, as からだ's had none: the user's call)
+      if (nav.closest("#sec-diet")) {
+        setChildren(nav, day(), toToday());
+        return;
+      }
       setChildren(nav,
         // the two steps and the date first, so on a phone they share one row and the extras wrap below
         el("button", { type: "button", class: "navbtn", onclick: () => setViewDate(addDays(viewDate, -1)) }, icon("prev"), "前日"),
         day(), // (a date field till 2026-12-03, its max today: the wheels pale the days past today and go back from them)
         el("button", { type: "button", class: "navbtn", disabled: viewDate >= todayKey, onclick: () => setViewDate(addDays(viewDate, 1)) }, "翌日", icon("next")),
-        rel && !nav.closest("#sec-diet") ? el("span", { class: "rel" }, rel) : null, // not on ダイエット's, as からだ's had none (the user's call)
-        viewDate !== todayKey ? el("button", { type: "button", class: "chip-btn", onclick: () => setViewDate(todayKey) }, "きょうへ") : null
+        rel ? el("span", { class: "rel" }, rel) : null,
+        toToday()
       );
     });
   }
@@ -24847,7 +24857,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月4日 20:20"; // f54b01ce (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月4日 20:43"; // 415c83fc (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }

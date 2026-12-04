@@ -4,6 +4,7 @@
 process.env.URL0 = process.env.URL0 || "http://localhost:8765/";
 const { chromium } = require("playwright");
 const { URL0, P, phone, seed } = require("./lib");
+const { goDay } = require("../rtdaywheel/pick");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
@@ -23,7 +24,7 @@ const T = Date.parse("2026-11-20T09:00:00+09:00");
   const gone = (t) => !/食事の間隔|最後に食べてから|食べた時間帯|夜のあいだ/.test(t);
   ok(!(await p.$("#dt4Fast, .dt4-fast")) && gone(await page()) && (await page()).includes("おにぎり"), "no 食事の間隔 card today (the 食事 listed as before)", (await page()).slice(0, 300));
   // another day (the one before, its 夕食 there)
-  await p.locator("#sec-diet .datenav button.navbtn:visible", { hasText: "前日" }).first().click(); await p.waitForTimeout(600);
+  await goDay(p, "2026-11-22", "#sec-diet"); // (ダイエット's 前日 and 翌日: taken out at the user's call, 2026-12-04; the day on wheels)
   ok(!(await p.$("#dt4Fast")) && gone(await page()) && (await page()).includes("カレー"), "nor on another day (11/22, its 夕食 there)", (await page()).slice(0, 200));
   // the 食事 and their times kept as they were
   const kept = await p.evaluate((P) => JSON.parse(localStorage.getItem(P + "meals") || "[]").map((m) => `${m.id}:${m.at}`).sort().join(","), P);

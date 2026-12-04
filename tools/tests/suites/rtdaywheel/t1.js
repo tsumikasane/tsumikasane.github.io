@@ -6,8 +6,9 @@
 // the band (by a turn or a row pressed), that day's checks there; キャンセル, Esc and a tap above the sheet leave it as it
 // was; the keyboard back on the day after. The day alone on any day: きのう beside the day before and きょうへ on another
 // day taken out too (the user's call, 2026-12-03: 「全部やって」 to the offers), today picked on the wheels as any day;
-// years thirty back to this one, none ahead. The other pages' date rows (日記・からだ・勉強): 前日, the day as here (on
-// wheels since 2026-12-03, the user's call: the date field before), 翌日, きょう. Narrow screens too: no sideways scroll;
+// years thirty back to this one, none ahead. The other pages' date rows (日記・勉強): 前日, the day as here (on wheels
+// since 2026-12-03, the user's call: the date field before), 翌日, きょう; ダイエット's (からだ・運動・食事) the day and きょうへ,
+// its 前日 and 翌日 taken out at the user's call (2026-12-04, tools/REMOVED.md). Narrow screens too: no sideways scroll;
 // no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -133,11 +134,12 @@ async function device(b, hm = "10:00", opts = {}) {
   ok(g.head === "10月31日（土）のルーティーン" && g.text === "2026/10/31", "12. turned to 2026-10-31 and 完了: that day", g);
 
   // 13. the other pages' date rows: 前日, the day as here (on wheels since 2026-12-03, the user's call: the date field
-  // before), 翌日 and きょうへ
+  // before), 翌日 and きょうへ; ダイエット's the day and きょうへ (its 前日 and 翌日 taken out at the user's call, 2026-12-04)
   const others = await p.evaluate(() => ["#sec-journal", "#sec-diet", "#sec-study"].map((s) => { const n = document.querySelector(s + " .datenav");
     return n ? [...n.children].map((x) => x.tagName.toLowerCase() + (x.classList.contains("dp-btn") ? ".dp-btn" : "") + ":" + (x.type === "date" ? x.value : x.textContent.trim())).join("|") : null; }));
-  ok(others.every((x) => x && x.startsWith("button:前日|button.dp-btn:2026/10/31|button:翌日")) && others.every((x) => x.endsWith("button:きょうへ")),
-    "13. 日記・からだ・勉強's date rows: 前日, the day on wheels, 翌日 (and きょうへ)", others);
+  ok([others[0], others[2]].every((x) => x && x.startsWith("button:前日|button.dp-btn:2026/10/31|button:翌日")) && others.every((x) => x && x.endsWith("button:きょうへ"))
+    && others[1] === "button.dp-btn:2026/10/31|button:きょうへ",
+    "13. 日記・勉強's date rows: 前日, the day on wheels, 翌日 (and きょうへ); ダイエット's the day on wheels and きょうへ", others);
   ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // ---- 14. a narrow screen (320): the field and the wheels fit, no sideways scroll; 日記's row: 前日, the day, 翌日, きょう

@@ -5,6 +5,7 @@
 process.env.URL0 = process.env.URL0 || "http://localhost:8765/";
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
+const { goDay } = require("../rtdaywheel/pick");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const DAY = "2026-11-24", T = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
@@ -106,7 +107,7 @@ async function open(b, data, when = `${DAY}T12:00:00+09:00`) {
 
   // the day before: its plan left (食べた still), on the card and on its 区分's screen, nothing to put in; back to today: the form
   p = await open(b, { meals: [], settings: [{ id: "mealPlans", list: [{ id: "a", date: "2026-11-23", slot: "夕食", text: "カレー", kcal: 700 }], updatedAt: 1 }] });
-  await p.click('#sec-diet .datenav button:has-text("前日")'); await p.waitForTimeout(600);
+  await goDay(p, "2026-11-23", "#sec-diet"); // (ダイエット's 前日 and 翌日: taken out at the user's call, 2026-12-04; the day on wheels)
   ok(JSON.stringify(await rows(p, "夕食")) === JSON.stringify(["カレー|予定・700 kcal"]) && !!(await p.$("#mealSlots .meal-plan-eat")) && !(await card(p)).includes("予定をぜんぶ"), "the day before: its plan, 食べた, no sum", await card(p));
   await openSlot(p, "夕食");
   ok((await head(p)) === "夕食に食べる予定" && JSON.stringify(await recRows(p, "夕食")) === JSON.stringify(["カレー|予定・700 kcal"]) && !(await formShown(p)), "its screen: the plan, no form", await head(p));
@@ -116,7 +117,7 @@ async function open(b, data, when = `${DAY}T12:00:00+09:00`) {
   await p.click("#mealRecPlan .meal-plan-eat"); await p.waitForTimeout(600);
   ok((await meals(p)).some((m) => m.date === "2026-11-23" && m.slot === "夕食" && m.text === "カレー" && m.kcal === 700 && !m.at) && !(await plans(p)).length && (await head(p)) === null, "食べた that day: put in on its day, no time; the section gone", await meals(p));
   await closeRec(p);
-  await p.click('#sec-diet .datenav button:has-text("翌日")'); await p.waitForTimeout(600);
+  await goDay(p, DAY, "#sec-diet");
   await openSlot(p, "朝食");
   ok((await head(p)) === "朝食に食べる予定" && await formShown(p), "back to today: the form");
   ok(!p.errs.length, "no page errors", p.errs);
