@@ -32,8 +32,9 @@ let b;
   let p = await open();
   ok(!p.errs.length, "the page opens, no error", p.errs);
 
-  // ③ the way back: in the free hours, the day's list and the form
-  ok(JSON.stringify(await p.evaluate(() => window.__cal8.free("2026-11-16"))) === "[[540,570],[730,780],[840,1320]]", "③ free: up to the way there, after the way back", await p.evaluate(() => window.__cal8.free("2026-11-16")));
+  // ③ the way back: in the free hours, the day's list and the form (its 移動時間, the way there, taken out at the
+  // user's call, 2026-12-03, tools/REMOVED.md: busy from its start, the plan's 30 分 kept but not used)
+  ok(JSON.stringify(await p.evaluate(() => window.__cal8.free("2026-11-16"))) === "[[540,600],[730,780],[840,1320]]", "③ free: from its start (移動時間 not used), after the way back", await p.evaluate(() => window.__cal8.free("2026-11-16")));
   await openDayOf(p, "11月16日");
   ok(nos(await txt(p, "#calDayList")).includes("帰り40分・12:10ごろ着く"), "③ said in the day's list", await txt(p, "#calDayList"));
   // ① a note for the day

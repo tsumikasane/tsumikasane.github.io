@@ -51,16 +51,17 @@ let b;
   ok(dent && dent.body.split("\n").includes("保険証を持っていく"), "② the word in 歯医者's", dent);
   ok(drink && drink.body.split("\n")[1] === "渋谷" && !/集合|ハチ公前/.test(drink.body), "⑩ (taken out) no 集合 in 飲み会's: its place next", drink);
   ok(!al.some((a) => /^cal-leave:/.test(a.tag)), "⑩ no そろそろ出発 (出発のお知らせ taken out)", al.map((a) => a.tag));
-  ok(JSON.stringify(await p.evaluate(() => window.__cal11.free("2026-11-20"))) === "[[630,1050],[1260,1320]]", "⑩ (taken out) free (after 数学) up to 17:30: its 移動時間 before its start", await p.evaluate(() => window.__cal11.free("2026-11-20")));
+  // (its 移動時間 taken out at the user's call too, 2026-12-03, tools/REMOVED.md: the plan's 30 分 kept, not used)
+  ok(JSON.stringify(await p.evaluate(() => window.__cal11.free("2026-11-20"))) === "[[630,1080],[1260,1320]]", "⑩ (taken out) free (after 数学) up to 18:00, its start (移動時間 not used)", await p.evaluate(() => window.__cal11.free("2026-11-20")));
   const sent = await p.evaluate(() => window.__cal11.text("e5", "2026-11-20"));
   ok(!/集合|ハチ公前/.test(sent) && sent.includes("場所：渋谷"), "⑩ (taken out) not in the plan's text to send", sent);
 
-  // ⑩ (taken out, 2026-12-03) the day's list and the form: no 集合, the time to leave from its start
+  // ⑩ (taken out, 2026-12-03) the day's list and the form: no 集合, and no time to leave (移動時間 taken out, 2026-12-03)
   await openDayOf(p, "11月20日");
   const row = nos(await txt(p, "#calDayList"));
-  ok(!/集合|ハチ公前/.test(row) && row.includes("移動30分・17:30出発"), "⑩ (taken out) not in the day's list: 17:30 to leave", row);
+  ok(!/集合|ハチ公前/.test(row) && !row.includes("移動") && !row.includes("出発"), "⑩ (taken out) not in the day's list, nor 移動 30 分・17:30 出発", row);
   await p.locator("#calDayList .row-btn", { hasText: "飲み会" }).first().click(); await p.waitForTimeout(700);
-  ok(!(await p.$("#edMeet, #edMeetPlace, #edMeetFoot")) && (await txt(p, "#edTravelFoot")) === "17:30 に出発", "⑩ (taken out) not in the form: 17:30 に出発, no 集合", await txt(p, "#edTravelFoot"));
+  ok(!(await p.$("#edMeet, #edMeetPlace, #edMeetFoot, #edTravel, #edTravelFoot")), "⑩ (taken out) not in the form: no 集合, no 移動時間 nor 17:30 に出発");
   await closeSheet(p);
 
   // ⑧ a phone (⑦ オンライン taken out: the user's call, 2026-11-23; its online kept on the plan does nothing)
@@ -112,13 +113,13 @@ let b;
   await setVal(p, "planAlarms", "10"); await p.waitForTimeout(200);
   ok(await p.isVisible("#planSayRow"), "② the word once there is one");
   await p.fill("#planSay", "ゴミ袋を買う");
-  await p.selectOption("#planTravel", "15"); await p.waitForTimeout(150);
+  ok(!(await p.$("#planTravel")), "no 移動時間 in the new plan's form (taken out, 2026-12-03)");
   ok(!(await p.$("#planOnline")), "⑦ no オンライン in the new plan's form (taken out)");
   await p.fill("#planTel", "090-0000-1111");
   ok(!(await p.$("#planMeet, #planMeetPlace")), "⑩ no 集合の時刻 nor 集合場所 in the new plan's form (taken out)");
   await p.click("#planSave"); await p.waitForTimeout(800);
   const made = (await ls(p, "events")).find((e) => e.title === "掃除");
-  ok(made && made.repeat === "weekly" && made.repeatUntil === "2027-02-10" && made.say === "ゴミ袋を買う" && !made.online && made.tel === "090-0000-1111" && !("meet" in made) && !("meetPlace" in made) && made.time === "14:00", "②④⑧ saved (⑩ no meet: taken out)", made);
+  ok(made && made.repeat === "weekly" && made.repeatUntil === "2027-02-10" && made.say === "ゴミ袋を買う" && !made.online && made.tel === "090-0000-1111" && !("meet" in made) && !("meetPlace" in made) && !("travel" in made) && made.time === "14:00", "②④⑧ saved (⑩ no meet, no travel: taken out)", made);
   await closeSheet(p);
 
   // ⑨ a day found by its date
@@ -134,10 +135,11 @@ let b;
   ok((await txt(p, "#sheetTitle")).includes("12月24日"), "⑨ opened", await txt(p, "#sheetTitle"));
   await closeSheet(p);
 
-  // ⑩ きょう's きょうの準備: to leave for its start (for the time to meet till 集合 was taken out, 2026-12-03)
+  // ⑩ きょう's きょうの準備: to leave for its start (for the time to meet till 集合 was taken out, 2026-12-03); with
+  // 移動時間 taken out too (2026-12-03, tools/REMOVED.md), no きょうの準備 2 hours before leaving: none at 15:30
   p = await open(make(), "15:30", "2026-11-20");
   const prep = await p.evaluate(() => window.__cal11.prep());
-  ok(prep && prep.includes("17:30 に出発") && !prep.includes("17:00 に出発"), "⑩ (taken out) きょうの準備 says 17:30, from its start", prep);
+  ok(prep === null, "⑩ (taken out) no きょうの準備 at 15:30 for leaving at 17:30 (移動時間 taken out)", prep);
 
   ok(!p.errs.length, "no error on the way", p.errs);
   await b.close();

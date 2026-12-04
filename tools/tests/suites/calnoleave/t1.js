@@ -2,7 +2,9 @@
 // A plan tomorrow 14:00 with 移動時間 30 分 and 支度 20 分, rain in the forecast at 13:00, and the settings as they were
 // (出発のお知らせ on, 雨の予報のとき 10 分, 出発の前にも 10 分): none of it in the gear; no そろそろ出発 nor まもなく出発
 // among the notices to come, そろそろ支度 (13:10) still; the time to leave not made earlier by the rain (13:30 in the day's
-// list and the form); the settings kept as they were; the words that named it gone; no errors
+// list and the form); the settings kept as they were; the words that named it gone; no errors.
+// With 移動時間 itself taken out at the user's call (2026-12-03, tools/REMOVED.md, calnotravel): no time to leave at all,
+// 支度 from its start (13:40), the plan's 30 分 kept but not used
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -32,22 +34,22 @@ const openDayOf = async (p, md) => { await p.evaluate((md) => [...document.query
   const b = await chromium.launch();
   const p = await phone(b, new Date(NOW), { deviceScaleFactor: 1 });
   await seed(p, { events: [E1], settings: [CAL], ...weather() }, "calendar"); await p.waitForTimeout(900);
-  // 1. the gear: no 出発のお知らせ; 2. the notices to come: そろそろ支度 at 13:10, no 出発
+  // 1. the gear: no 出発のお知らせ; 2. the notices to come: そろそろ支度 at 13:40 (from its start: 移動時間 taken out), no 出発
   await p.click("#calSettings"); await p.waitForTimeout(900);
   const g = await p.evaluate(() => ({ text: document.body.innerText, els: ["calLeaveOn", "calLeaveForm", "calLeaveFoot", "cal12Rain", "cal12RainFoot", "cal14Soon"].filter((id) => document.getElementById(id)) }));
   ok(!g.els.length && !/出発のお知らせ|雨の予報のとき|出発の前にも|始まる時刻から移動時間を引いた時刻|出発の時刻とお知らせを早め/.test(g.text), "1. the gear: no 出発のお知らせ (お知らせ・雨の予報のとき・出発の前にも, their words)", g.els);
   const up = await txt(p, "#cal10Up");
-  ok(/そろそろ支度：面接/.test(up) && /13:10/.test(up) && !/そろそろ出発|まもなく出発/.test(up), "2. among the notices to come: そろそろ支度 at 13:10, no そろそろ出発 nor まもなく出発", up.slice(0, 300));
+  ok(/13:40 そろそろ支度：面接 14:00から/.test(up) && !/出発/.test(up), "2. among the notices to come: そろそろ支度 at 13:40, no そろそろ出発 nor まもなく出発 (nor 出発 at all)", up.slice(0, 300));
   await p.locator("#calEveForm").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/calnoleave.png" });
   await p.click("#sheetDone").catch(() => {}); await p.waitForTimeout(700);
-  // 3. the time to leave: 13:30 (移動時間 30 分), not made earlier by the rain
+  // 3. no time to leave (移動時間 taken out, 2026-12-03; till then 13:30), nothing made earlier by the rain
   await openDayOf(p, "12月1日");
   const row = nos(await txt(p, "#calDayList"));
-  ok(row.includes("移動30分・13:30出発") && !row.includes("雨の予報") && row.includes("支度20分・13:10から"), "3. the day's list: 13:30 出発 (no rain's minutes), 支度 from 13:10", row);
+  ok(!/移動|出発/.test(row) && !row.includes("雨の予報") && row.includes("支度20分・13:40から"), "3. the day's list: no 出発 (no rain's minutes), 支度 from 13:40", row);
   await p.locator("#calDayList .row-btn", { hasText: "面接" }).first().click(); await p.waitForTimeout(700);
-  const tf = await txt(p, "#edTravelFoot"), pf = await txt(p, "#edPrepFoot");
-  ok(tf.startsWith("13:30 に出発") && !/雨の予報|出発のお知らせ/.test(tf) && pf.startsWith("13:10 から支度（13:30 に出発）"), "4. the form: 13:30 に出発, 13:10 から支度", [tf, pf]);
+  const pf = await txt(p, "#edPrepFoot");
+  ok(!(await p.$("#edTravel, #edTravelFoot")) && pf.startsWith("13:40 から支度") && !/出発|雨の予報/.test(pf), "4. the form: no 移動時間 nor 出発, 13:40 から支度", pf);
   // 5. the settings kept as they were
   const cal = (await ls(p, "settings")).find((x) => x.id === "calendar");
   ok(cal && cal.leave === true && cal.rainEarly === 10 && cal.soon14 === 10, "5. the settings kept as they were", cal);

@@ -94,16 +94,17 @@ let b;
   ok(ics.includes("SUMMARY:英会話") && ics.split("BEGIN:VEVENT").length === 2 && ics.includes("RRULE:FREQ=WEEKLY"), "⑦ the one plan, with its repeat", ics);
   await closeSheet(p);
 
-  // ④ a place's 移動時間, ⑤ 前と同じにする, ⑩ 費用 in the form
+  // ④ a place's 移動時間 (taken out with 移動時間 at the user's call, 2026-12-03, tools/REMOVED.md: no 移動時間 to put in, none
+  // remembered for 3号館 — ゼミ's 30 分 kept), ⑤ 前と同じにする, ⑩ 費用 in the form
   await p.click("#calAdd"); await p.waitForTimeout(700);
   await p.fill("#planTitle", "ゼミ発表");
   await setVal(p, "planTime", "13:00"); await p.waitForTimeout(150);
   await setVal(p, "planPlace", "3号館"); await p.waitForTimeout(200);
-  ok((await p.inputValue("#planTravel")) === "30" && (await txt(p, "#planTravelMemo")).includes("前と同じ 30 分"), "④ the place's 移動時間 as before", [await p.inputValue("#planTravel"), await txt(p, "#planTravelMemo")]);
+  ok(!(await p.$("#planTravel, #planTravelMemo")) && !(await txt(p, "#planForm")).includes("前と同じ 30 分"), "④ (taken out) no 移動時間 and none remembered for the place", await txt(p, "#planForm"));
   await p.fill("#planCost", "1500");
   await p.click("#planSave"); await p.waitForTimeout(700);
   const ze = (await ls(p, "events")).find((e) => e.title === "ゼミ発表");
-  ok(ze && ze.travel === 30 && ze.cost === 1500, "④⑩ saved with them", ze);
+  ok(ze && !("travel" in ze) && ze.cost === 1500, "⑩ saved with its 費用 (④ no travel: taken out)", ze);
   await p.click("#calAdd"); await p.waitForTimeout(700);
   await p.fill("#planTitle", "美容院"); await p.waitForTimeout(200);
   ok(await p.isVisible("#planSame") && (await txt(p, "#planSame")).includes("前と同じにする"), "⑤ 前と同じにする for a name used before", await txt(p, "#planSame"));

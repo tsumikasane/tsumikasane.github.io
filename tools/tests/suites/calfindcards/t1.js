@@ -46,7 +46,8 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   await p.click("#calSettings"); await p.waitForTimeout(800);
   await p.click("#cal18HelpOpen"); await p.waitForTimeout(400);
   const help = await p.evaluate(() => document.getElementById("cal18HelpList")?.innerText.replace(/\s+/g, " ") || "");
-  ok(!/人と場所|予定の多い曜日と時間帯|予定の時間|移動の時間/.test(help) && help.includes("移動時間と帰りの移動時間") && help.includes("写真のある予定"), "5. カレンダーでできること: without them (予定の時間 too, 2026-12-02)", help.slice(0, 60));
+  // (its row of 移動時間: 「帰りの移動時間、支度の時間。」 since 移動時間 was taken out at the user's call, 2026-12-03)
+  ok(!/人と場所|予定の多い曜日と時間帯|予定の時間|移動の時間/.test(help) && help.includes("帰りの移動時間、支度の時間") && !help.includes("移動時間と帰りの移動時間") && help.includes("写真のある予定"), "5. カレンダーでできること: without them (予定の時間 too, 2026-12-02)", help.slice(0, 60));
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

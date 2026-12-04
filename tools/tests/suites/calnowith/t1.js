@@ -111,7 +111,8 @@ const find = async (p, q) => { await p.fill("#findText", q); await wait(p, 500);
   await catchShare(p);
   for (const w of ["いまから向かいます", "10分おくれます", "着きました"]) { await p.click(`.cal12-meet [data-msg="${w}"]`); await wait(p, 200); }
   const words = await shared(p);
-  ok(JSON.stringify(words) === JSON.stringify(["いまから向かいます。17:00ごろ着きます。", "すみません、10分ほどおくれます（19:10ごろ着きます）。", "着きました（居酒屋）。"]), "6a. its words: 30 分 on the way, from 19:00, at 居酒屋", words);
+  // (「いまから向かいます。」 with no 「○○ごろ着きます。」 since 移動時間 was taken out at the user's call, 2026-12-03, tools/REMOVED.md)
+  ok(JSON.stringify(words) === JSON.stringify(["いまから向かいます。", "すみません、10分ほどおくれます（19:10ごろ着きます）。", "着きました（居酒屋）。"]), "6a. its words: from 19:00, at 居酒屋 (its 30 分 on the way not used: 移動時間 taken out)", words);
   await p.fill("#edPlace", "居酒屋 2階"); await p.click("#sheetSave"); await wait(p, 900);
   const e1 = (await ls(p, "events")).find((e) => e.id === "e1");
   ok(e1 && e1.place === "居酒屋 2階" && e1.with === "田中さん" && e1.travel === 30 && e1.time === "19:00", "7. saved from the form: its いっしょの人 kept as it was", e1);

@@ -49,18 +49,18 @@ let b;
   ok((await txt(p, "#planClash")) === "14:00〜15:00の「面接」ほか1件と重なっています", "① the form says what the time runs into", await txt(p, "#planClash"));
   await setTime(p, "planTime", "16:00"); await p.waitForTimeout(200);
   ok(await p.isHidden("#planClash") && (await p.inputValue("#planEndTime")) === "17:00", "① 16:00〜17:00: nothing said (バイト from 17:00)");
-  // ② 移動時間, ⑨ the list, ④ 仮 with one more day
-  await p.selectOption("#planTravel", "30"); await p.waitForTimeout(150);
-  ok((await txt(p, "#planTravelFoot")) === "15:30 に出発", "② the time to leave under it", await txt(p, "#planTravelFoot"));
+  // ② 移動時間 (taken out at the user's call, 2026-12-03, tools/REMOVED.md: none in the form), ⑨ the list, ④ 仮 with one more day
+  ok(!(await p.$("#planTravel, #planTravelFoot")), "② (taken out) no 移動時間 nor its time to leave in the new plan's form");
   await p.click("#planChecks > .link-btn"); await p.keyboard.type("資料"); await p.keyboard.press("Enter"); await p.keyboard.type("ノートPC"); await p.waitForTimeout(150);
   await p.check("#planTen"); await p.waitForTimeout(200);
   ok(await p.isVisible("#planCands") && (await p.locator("#planCandList li").count()) === 1 && (await p.inputValue("#planCandList .cand-date")) === "2026-11-13" && (await p.inputValue("#planCandList .cand-time")) === "16:00", "④ 仮の予定: one more day made, the next day at the same time");
   await p.click("#planSave"); await p.waitForTimeout(700);
   let made = (await ls(p, "events")).find((e) => e.title === "打ち合わせ");
-  ok(made && made.travel === 30 && made.ten === true && made.cands?.length === 1 && made.cands[0].date === "2026-11-13" && made.cands[0].endTime === "17:00" && made.checks?.map((x) => x.text).join() === "資料,ノートPC", "②④⑨ saved with them", made);
-  // ② the free hours leave out the way there (面接 40 分, 打ち合わせ 30 分)
+  ok(made && !("travel" in made) && made.ten === true && made.cands?.length === 1 && made.cands[0].date === "2026-11-13" && made.cands[0].endTime === "17:00" && made.checks?.map((x) => x.text).join() === "資料,ノートPC", "④⑨ saved with them (② no travel: taken out)", made);
+  // ② the free hours: busy from each start (the way there left out till 移動時間 was taken out, 2026-12-03: 面接's 40 分
+  // kept, not used)
   let free = await p.evaluate(() => window.__cal.free("2026-11-12"));
-  ok(JSON.stringify(free) === "[[540,800],[900,930]]", "② free: 9:00〜13:20 and 15:00〜15:30", free);
+  ok(JSON.stringify(free) === "[[540,840],[900,960]]", "② free: 9:00〜14:00 and 15:00〜16:00 (移動時間 not used)", free);
   // ② 出発のお知らせ: taken out at the user's call (2026-11-30, tools/REMOVED.md): none for 面接 (移動 40 分) nor for the 仮 one
   let al = await alarms(p);
   ok(!al.some((a) => /^cal-(leave|soon):/.test(a.tag) || /そろそろ出発/.test(a.title)), "② no 出発のお知らせ (taken out)", al.map((a) => a.tag));
@@ -74,7 +74,7 @@ let b;
   ok((await setting(p, "calEve"))?.on === true && (await p.evaluate(() => window.__cal.sig())) !== sig0, "③ turned on: kept, sent again");
   al = await alarms(p);
   const eve = al.find((a) => a.tag === "cal-eve:2026-11-12");
-  ok(eve && eve.when.startsWith("11/11") && eve.when.endsWith("21:00") && eve.title === "あしたの予定 4件" && eve.body.startsWith("14:00 面接、14:30 歯医者、16:00 打ち合わせ（仮）、17:00 バイト") && eve.body.includes("13:20 に出発（面接）") && eve.body.includes("持ち物・準備：履歴書、スーツ、資料、ノートPC"), "③ the night before 11/12, its plans, when to leave, what to take", eve);
+  ok(eve && eve.when.startsWith("11/11") && eve.when.endsWith("21:00") && eve.title === "あしたの予定 4件" && eve.body.startsWith("14:00 面接、14:30 歯医者、16:00 打ち合わせ（仮）、17:00 バイト") && !eve.body.includes("出発") && eve.body.includes("持ち物・準備：履歴書、スーツ、資料、ノートPC"), "③ the night before 11/12, its plans, what to take (when to leave: taken out with 移動時間, 2026-12-03)", eve);
   ok(!al.some((a) => a.tag === "cal-eve:2026-11-17"), "③ none for a day with nothing");
   // (② 出発のお知らせ off: its switch taken out with it, 2026-11-30)
   // ⑧ 授業の時間割
@@ -132,7 +132,7 @@ let b;
   ok((await copied()) === "11月12日（木）の予定\n14:00〜15:00 面接（〇〇ビル 5F）\n14:30〜15:00 歯医者\n17:00〜22:00 バイト" && (await toast(p)).includes("文字でコピーしました"), "⑤ the day's plans as words", await copied());
   await p.click("#dayShare"); await p.click('#dayShareBox [data-share="free"]'); await p.waitForTimeout(400);
   let w = await copied();
-  ok(w.startsWith("空いている時間（11/12〜11/18・9時〜22時のうち）\n11月12日（木） 09:00〜13:20、15:00〜17:00\n11月13日（金） 09:00〜19:00、21:00〜22:00"), "⑤ the free hours of the 7 days", w);
+  ok(w.startsWith("空いている時間（11/12〜11/18・9時〜22時のうち）\n11月12日（木） 09:00〜14:00、15:00〜17:00\n11月13日（金） 09:00〜19:00、21:00〜22:00"), "⑤ the free hours of the 7 days (面接 from 14:00: 移動時間 taken out)", w);
   await p.click("#dayShare"); await p.click('#dayShareBox [data-share="week"]'); await p.waitForTimeout(400);
   w = await copied();
   ok(w.startsWith("11/8〜11/14の予定\n11月10日（火）\n　13:00〜14:00 説明会\n11月11日（水）\n　10:00〜11:30 ゼミ\n　18:00〜19:00 英会話") && w.includes("　19:00〜21:00 飲み会（仮）"), "⑤ the week's plans", w);
@@ -140,8 +140,8 @@ let b;
   await p.click("#edShare"); await p.waitForTimeout(400);
   // (its URL, the line after 場所: taken out with the URL at the user's call, 2026-12-03, tools/REMOVED.md; the plan keeps it)
   ok((await copied()) === "面接\n11月12日（木） 14:00〜15:00\n場所：〇〇ビル 5F", "⑤ a plan as words (no URL)", await copied());
-  // ② a 移動時間 not among the choices (40 分) stays as it was
-  ok((await p.inputValue("#edTravel")) === "40" && (await txt(p, "#edTravelFoot")) === "13:20 に出発", "② 40 分 kept in the form");
+  // ② a 移動時間 not among the choices (40 分): no 移動時間 in the form now (taken out, 2026-12-03); its 40 分 kept (below)
+  ok(!(await p.$("#edTravel, #edTravelFoot")), "② (taken out) no 移動時間 nor 13:20 に出発 in the form");
   // ⑨ its list for 11/12: checked off, the rest to ToDo
   ok((await txt(p, "#edCards .cal-checks-head")).includes("1 / 3"), "⑨ 1 of 3 done");
   await p.click('#edCards [data-k="chk-c1"]'); await p.waitForTimeout(400);
@@ -151,11 +151,11 @@ let b;
   ok(tds.length === 1 && tds[0].text === "スーツ" && tds[0].due === "2026-11-11" && tds[0].memo === "「面接」（11月12日（木））の準備" && (await toast(p)).includes("ToDoに 1 件を入れました"), "⑨ the one left to ToDo, due the day before", tds);
   ok(await noUndo(p), "⑨ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   // ⑩ ふりかえり: taken out at the user's call (2026-12-03, tools/REMOVED.md): none here; the edit form told apart by
-  // 移動時間 alone
+  // 帰りの移動時間 alone (移動時間 till it was taken out, 2026-12-03)
   ok(!(await p.$("#edNoteText")), "⑩ (taken out) no ふりかえり");
-  await p.selectOption("#edTravel", "60"); await p.waitForTimeout(150);
+  await p.selectOption("#edTravelBack", "60"); await p.waitForTimeout(150);
   await p.click("#sheetSave"); await p.waitForTimeout(600);
-  ok((await ev(p, "e2")).travel === 60, "② a change of 移動時間 alone is saved");
+  ok((await ev(p, "e2")).travelBack === 60 && (await ev(p, "e2")).travel === 40, "② a change of 帰りの移動時間 alone is saved; its 移動時間 (40 分) kept as it was", await ev(p, "e2"));
   await p.close();
 
   // ⑥ an end dragged by the line at a plan's foot: taken out at the user's call (2026-12-03, tools/REMOVED.md): no line at

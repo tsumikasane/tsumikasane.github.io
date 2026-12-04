@@ -63,17 +63,18 @@ let b;
   ok((await txt(p, "#sheetTitle")).includes("11月16日") && (await txt(p, "#calDayList")).includes("合宿"), "③ that day at a press", await txt(p, "#sheetTitle"));
   await closeSheet(p);
 
-  // ⑩ with time to get ready (⑨ by train: 移動手段 taken out at the user's call, 2026-12-03, tools/REMOVED.md; the plan's 電車 kept)
-  ok(JSON.stringify(await p.evaluate(() => window.__cal10.free("2026-11-17"))) === "[[540,780],[900,1320]]", "⑩ free: up to the time to get ready", await p.evaluate(() => window.__cal10.free("2026-11-17")));
+  // ⑩ with time to get ready (⑨ by train: 移動手段 taken out at the user's call, 2026-12-03, tools/REMOVED.md; the plan's 電車 kept).
+  // Its 移動時間 (30 分) taken out at the user's call too (2026-12-03, tools/REMOVED.md): 支度 from its start, no 出発
+  ok(JSON.stringify(await p.evaluate(() => window.__cal10.free("2026-11-17"))) === "[[540,810],[900,1320]]", "⑩ free: up to the time to get ready (13:30, its 移動時間 not used)", await p.evaluate(() => window.__cal10.free("2026-11-17")));
   await openDayOf(p, "11月17日");
   const row = nos(await txt(p, "#calDayList"));
-  ok(row.includes("移動30分・13:30出発") && !row.includes("電車") && row.includes("支度30分・13:00から"), "⑩ in the day's list (⑨ 電車で: taken out with 移動手段, 2026-12-03)", row);
+  ok(!row.includes("移動") && !row.includes("出発") && !row.includes("電車") && row.includes("支度30分・13:30から"), "⑩ in the day's list: 支度 from 13:30 (⑨ 電車で and 移動 30 分・13:30 出発: taken out, 2026-12-03)", row);
   await p.locator("#calDayList .row-btn", { hasText: "面接" }).first().click(); await p.waitForTimeout(700);
-  ok(!(await p.$("#edBy")) && (await p.inputValue("#edPrep")) === "30" && (await txt(p, "#edPrepFoot")).startsWith("13:00 から支度（13:30 に出発）"), "⑩ in the form (⑨ 移動手段: taken out 2026-12-03)", await txt(p, "#edPrepFoot"));
+  ok(!(await p.$("#edBy")) && (await p.inputValue("#edPrep")) === "30" && (await txt(p, "#edPrepFoot")).startsWith("13:30 から支度") && !(await txt(p, "#edPrepFoot")).includes("出発"), "⑩ in the form: 13:30 から支度 (⑨ 移動手段 and 「（13:30 に出発）」: taken out 2026-12-03)", await txt(p, "#edPrepFoot"));
   await closeSheet(p);
   const al = await p.evaluate(() => window.__cal10.alarms(Date.now()));
   const prep = al.find((a) => a.tag === "cal-prep:e6:2026-11-17");
-  ok(prep && prep.title === "そろそろ支度：面接" && new Date(prep.at).toISOString() === "2026-11-17T04:00:00.000Z" && prep.body.startsWith("13:30 に出発・14:00から"), "⑩ そろそろ支度 at 13:00", prep);
+  ok(prep && prep.title === "そろそろ支度：面接" && new Date(prep.at).toISOString() === "2026-11-17T04:30:00.000Z" && prep.body.startsWith("14:00から") && !prep.body.includes("出発"), "⑩ そろそろ支度 at 13:30 (from its start: 移動時間 taken out, 2026-12-03)", prep);
   // (⑨ 出発のお知らせ, which said 電車で: taken out at the user's call, 2026-11-30, tools/REMOVED.md; そろそろ支度 without it)
   ok(!al.some((a) => /^cal-(leave|soon):/.test(a.tag) || /そろそろ出発|まもなく出発/.test(a.title)), "⑨ no 出発のお知らせ (taken out)", al.map((a) => a.tag));
 

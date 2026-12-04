@@ -43,14 +43,15 @@ let b;
   let p = await open();
   ok(!p.errs.length, "the page opens, no error", p.errs);
 
-  // ⑦ the way there too short after ゼミ
+  // ⑦ the way there too short after ゼミ: with 移動時間 taken out at the user's call (2026-12-03, tools/REMOVED.md),
+  // nothing said (面接's 30 分 kept, not used; ⑦ itself kept)
   await openDayOf(p, "11月16日");
   const list = nos(await txt(p, "#calDayList"));
-  ok(list.includes("移動が間に合いません（15分おくれ）"), "⑦ in the day's list", list);
+  ok(!list.includes("移動が間に合いません") && !list.includes("おくれ"), "⑦ (移動時間 taken out) not in the day's list", list);
   // ③ 帰る時刻 in it (その8's 帰り said from it)
   ok(list.includes("23:30に帰る・帰り30分・00:00ごろ着く") && !list.includes("22:30ごろ着く"), "③ 帰る時刻 in the day's list", list);
   await p.locator("#calDayList .row-btn", { hasText: "面接" }).first().click(); await p.waitForTimeout(700);
-  ok(await p.isVisible("#edLate") && nos(await txt(p, "#edLate")).includes("15分おくれ"), "⑦ in the form", await txt(p, "#edLate"));
+  ok(await p.isHidden("#edLate") && !(await p.$("#edTravel")), "⑦ (移動時間 taken out) not in the form, no 移動時間", await txt(p, "#edLate"));
   await closeSheet(p);
 
   // ③ the form and its notification
@@ -63,20 +64,21 @@ let b;
   await p.click('.cal12-meet [data-msg="10分おくれます"]'); await p.waitForTimeout(200);
   await p.click('.cal12-meet [data-msg="着きました"]'); await p.waitForTimeout(200);
   const sent = (await shared(p)).map((x) => x.text);
-  ok(sent[0] === "いまから向かいます。16:30ごろ着きます。" && sent[1] === "すみません、10分ほどおくれます（19:10ごろ着きます）。" && sent[2] === "着きました（居酒屋）。", "⑩ the words (from its start, at its place: 集合 taken out, 2026-12-03)", sent);
+  ok(sent[0] === "いまから向かいます。" && sent[1] === "すみません、10分ほどおくれます（19:10ごろ着きます）。" && sent[2] === "着きました（居酒屋）。", "⑩ the words (from its start, at its place: 集合 taken out, 2026-12-03; no ごろ着きます with いまから向かいます: 移動時間 taken out, 2026-12-03)", sent);
   await closeSheet(p);
   let al = await alarms(p);
   const home = al.find((a) => a.tag === "cal-home:e5:2026-11-16");
   ok(home && iso(home) === "2026-11-16T14:15:00.000Z" && home.title === "そろそろ帰る時間：飲み会" && home.body === "23:30 に出る予定です（帰りの移動 30 分・00:00 ごろ着く）", "③ そろそろ帰る時間 at 23:15", home);
 
   // ② the rain (雨の予報のとき, its 10 minutes kept in the settings, rain in the forecast): taken out at the user's call with
-  // 出発のお知らせ (2026-11-30, tools/REMOVED.md): 通院 tomorrow leaves at 9:30 as its 移動時間 has it, and no notification
+  // 出発のお知らせ (2026-11-30, tools/REMOVED.md): no notification; and with 移動時間 taken out (2026-12-03), 通院 tomorrow
+  // busy from its start (its 30 分 kept, not used), no 出発 said
   ok(!al.some((a) => /^cal-(leave|soon):/.test(a.tag)), "② no 出発のお知らせ", al.map((a) => a.tag));
-  ok(JSON.stringify(await p.evaluate(() => window.__cal12.free("2026-11-17"))) === "[[540,570],[660,1320]]", "② the free hours: busy from 9:30 (no rain's minutes)", await p.evaluate(() => window.__cal12.free("2026-11-17")));
+  ok(JSON.stringify(await p.evaluate(() => window.__cal12.free("2026-11-17"))) === "[[540,600],[660,1320]]", "② the free hours: busy from 10:00, its start (no rain's minutes, 移動時間 not used)", await p.evaluate(() => window.__cal12.free("2026-11-17")));
   await openDayOf(p, "11月17日");
-  ok(nos(await txt(p, "#calDayList")).includes("移動30分・09:30出発") && !(await txt(p, "#calDayList")).includes("雨の予報"), "② the day's list: 09:30 出発, no rain's", await txt(p, "#calDayList"));
+  ok(!nos(await txt(p, "#calDayList")).includes("出発") && !(await txt(p, "#calDayList")).includes("雨の予報"), "② the day's list: no 出発 (移動時間 taken out), no rain's", await txt(p, "#calDayList"));
   await p.locator("#calDayList .row-btn", { hasText: "通院" }).first().click(); await p.waitForTimeout(700);
-  ok((await txt(p, "#edTravelFoot")).startsWith("09:30 に出発") && !(await txt(p, "#edTravelFoot")).includes("雨の予報"), "② the form: 09:30 に出発", await txt(p, "#edTravelFoot"));
+  ok(!(await p.$("#edTravel, #edTravelFoot")) && !(await txt(p, "#evEdit")).includes("雨の予報"), "② the form: no 移動時間 nor 09:30 に出発 (taken out, 2026-12-03)");
   await closeSheet(p);
   const sigRain = await p.evaluate(() => window.__cal12.sig());
 
@@ -120,12 +122,11 @@ let b;
   ok((await p.inputValue("#planTitle")) === "歯医者" && (await p.inputValue("#planDate")) === "2026-11-17" && (await p.inputValue("#planTime")) === "15:00" && (await p.inputValue("#planEndTime")) === "16:00", "⑧ heard and put in", [await p.inputValue("#planTitle"), await p.inputValue("#planDate"), await p.inputValue("#planTime")]);
   // ⑦ in a new plan's form, ③ saved
   await setVal(p, "planDate", today); await setVal(p, "planTime", "17:00"); await p.waitForTimeout(150);
-  await p.selectOption("#planTravel", "30"); await p.waitForTimeout(200);
-  ok(await p.isVisible("#planLate"), "⑦ said in a new plan's form", await txt(p, "#planLate"));
+  ok(!(await p.$("#planTravel")) && await p.isHidden("#planLate"), "⑦ not said in a new plan's form, no 移動時間 there (taken out, 2026-12-03)", await txt(p, "#planLate"));
   await setVal(p, "planHome", "20:30"); await p.waitForTimeout(150);
   await p.click("#planSave"); await p.waitForTimeout(700);
   const made = (await ls(p, "events")).find((e) => e.title === "歯医者");
-  ok(made && made.home === "20:30" && made.travel === 30, "③ saved", made);
+  ok(made && made.home === "20:30" && !("travel" in made), "③ saved (no travel: 移動時間 taken out)", made);
   await closeSheet(p);
 
   // ⑨ countdown's notifications, from the gear
