@@ -13459,21 +13459,16 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   // ---------- ランレベル: the distance run so far, as levels (the user's call: as a running app has them) ----------
   // every ランニング's 距離 added up, all of them so far; one without a 距離 doesn't count. The levels are famous distances
-  // reached, as milestones (the user's call, 2026-11-27, in place of the gems of 2026-11-24, tools/REMOVED.md): from the
-  // start, 5 km and 10 km, the half and the full marathon, 100 km, then the famous journeys, round the earth the last. Each
-  // a medal of its own: its metal (tones from the lightest to the deepest, then its outline), its ribbon's two colours,
-  // the words on its face (a short name, its distance under it; スタート a flag), its distance as said (約 where it is a
-  // 目安), and what it is when its name doesn't say it
+  // reached, as milestones (the user's call, 2026-11-27, in place of the gems of 2026-11-24, tools/REMOVED.md): the half
+  // and the full marathon, 100 km, then the famous journeys, round the earth the last (スタート, 5 km and 10 km before the
+  // half: taken out at the user's call, 2026-12-04, tools/REMOVED.md; under the half, none reached yet). Each a medal of
+  // its own: its metal (tones from the lightest to the deepest, then its outline), its ribbon's two colours, the words on
+  // its face (a short name, its distance under it), its distance as said (約 where it is a 目安), and what it is
   const RL_METALS = {
-    steel: ["#f5f7fa", "#dfe5ec", "#bcc6d1", "#93a0ae", "#6e7b89", "#525d69"],
-    bronze: ["#fde7d4", "#efbb92", "#d38550", "#ad6533", "#844a24", "#673a1c"],
     silver: ["#ffffff", "#eef1f5", "#cfd6df", "#a8b3c0", "#7d8996", "#5d6874"],
     gold: ["#fff7d6", "#fde48f", "#f1c64c", "#d6a021", "#a97814", "#86610f"],
   };
   const RUN_LEVELS = [
-    { key: "start", name: "スタート", from: 0, metal: "steel", ribbon: ["#a7b8ca", "#8397ad"], mark: null, dist: "", about: "ここから走りはじめ" },
-    { key: "5k", name: "5km", from: 5, metal: "bronze", ribbon: ["#43b06f", "#2f8c55"], mark: ["5", "km"], dist: "5 km", self: true },
-    { key: "10k", name: "10km", from: 10, metal: "bronze", ribbon: ["#3f86c8", "#2e69a3"], mark: ["10", "km"], dist: "10 km", self: true },
     { key: "half", name: "ハーフマラソン", from: 21.0975, metal: "silver", ribbon: ["#f2903f", "#d27025"], mark: ["ハーフ", "21.0975"], dist: "21.0975 km" },
     { key: "full", name: "フルマラソン", from: 42.195, metal: "gold", ribbon: ["#e24b4b", "#bb3434"], mark: ["フル", "42.195"], dist: "42.195 km" },
     { key: "ultra", name: "ウルトラマラソン", from: 100, metal: "gold", ribbon: ["#8d5fca", "#6f45a8"], mark: ["100", "km"], dist: "100 km" },
@@ -13487,15 +13482,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       bar: "linear-gradient(90deg, #2f88d2, #2aa56e)" },
   ];
   const runKm = () => Math.round(sum(workouts.items.filter((w) => w.type === "ランニング"), (w) => w.km) * 100) / 100;
-  const runLevelOf = (km) => RUN_LEVELS.reduce((at, l, i) => (km >= l.from ? i : at), 0);
+  const runLevelOf = (km) => RUN_LEVELS.reduce((at, l, i) => (km >= l.from ? i : at), -1); // (-1: none reached yet)
   const kmText = (n) => `${n.toLocaleString("ja-JP", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} km`;
-  // a milestone with its distance after it, when its name doesn't say it (as the words under the bar and the message have it)
-  const rlNamed = (l) => l.name + (l.self || !l.dist ? "" : `（${l.dist}）`);
+  // a milestone with its distance after it (as the words under the bar and the message have it)
+  const rlNamed = (l) => `${l.name}（${l.dist}）`;
   // the day each milestone was reached: the runs in their order (by their days, then as they were put in), added up
   function rlReached() {
     const out = new Map(), rs = workouts.items.filter((w) => w.type === "ランニング" && num(w.km) > 0)
       .sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")) || num(a.createdAt) - num(b.createdAt));
-    let acc = 0, j = 1;
+    let acc = 0, j = 0;
     for (const w of rs) {
       acc += num(w.km);
       while (j < RUN_LEVELS.length && Math.round(acc * 100) / 100 >= RUN_LEVELS[j].from) out.set(j++, w.date);
@@ -13504,8 +13499,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   const rlGlint = (x, y, r) => svgEl("path", { class: "rl-glint", d: `M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z`, fill: "#ffffff", opacity: 0.95 });
   // a medal in a 64 box: the ribbon's two straps down from the top, the medal under them (its rim, the face lit from the
-  // upper left; 地球's blue with its lines), the words on the face (its short name, the distance under it; スタート a
-  // flag) and a glint. The words as large as the face lets them be
+  // upper left; 地球's blue with its lines), the words on the face (its short name, the distance under it) and a glint.
+  // The words as large as the face lets them be
   let rlMedalSeq = 0;
   function rlMedal(l) {
     const t = RL_METALS[l.metal], id = `rlFace${++rlMedalSeq}`, g = svgEl("g", { class: "rl-art" }), defs = svgEl("defs"), face = svgEl("linearGradient", { id, x1: 0, y1: 0, x2: 1, y2: 1 });
@@ -13518,13 +13513,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       svgEl("circle", { class: "rl-rim", cx: 32, cy: 41, r: 21, fill: t[2], stroke: t[5], "stroke-width": 1.5 }),
       svgEl("circle", { class: "rl-face", cx: 32, cy: 41, r: 17, fill: `url(#${id})`, stroke: t[4], "stroke-width": 0.8 }));
     if (l.face) g.append(svgEl("path", { d: "M15 41h34M32 24c-7 5-7 29 0 34M32 24c7 5 7 29 0 34", fill: "none", stroke: "#ffffff", "stroke-width": 0.8, opacity: 0.45 }));
-    if (!l.mark) g.append(svgEl("path", { d: "M27 31v20", stroke: ink, "stroke-width": 2, "stroke-linecap": "round" }),
-      svgEl("polygon", { points: "28,31 41,35.5 28,40", fill: l.ribbon[0], stroke: t[5], "stroke-width": 0.6, "stroke-linejoin": "round" }));
-    else {
-      const [w, sub] = l.mark, wide = [...w].reduce((s, ch) => s + (/[\x20-\x7e]/.test(ch) ? 0.6 : 1), 0), size = Math.min(16, Math.round((30 / wide) * 10) / 10);
-      g.append(svgEl("text", { class: "rl-mark", x: 32, y: Math.round((38.5 + size * 0.37) * 10) / 10, "text-anchor": "middle", "font-size": size, "font-weight": 700, fill: ink }, w),
-        svgEl("text", { class: "rl-mark-sub", x: 32, y: 52, "text-anchor": "middle", "font-size": 5.6, "font-weight": 600, fill: ink, opacity: 0.85 }, sub));
-    }
+    const [w, sub] = l.mark, wide = [...w].reduce((s, ch) => s + (/[\x20-\x7e]/.test(ch) ? 0.6 : 1), 0), size = Math.min(16, Math.round((30 / wide) * 10) / 10);
+    g.append(svgEl("text", { class: "rl-mark", x: 32, y: Math.round((38.5 + size * 0.37) * 10) / 10, "text-anchor": "middle", "font-size": size, "font-weight": 700, fill: ink }, w),
+      svgEl("text", { class: "rl-mark-sub", x: 32, y: 52, "text-anchor": "middle", "font-size": 5.6, "font-weight": 600, fill: ink, opacity: 0.85 }, sub));
     g.append(rlGlint(20, 31, 3.4));
     return g;
   }
@@ -13597,42 +13588,45 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       setTimeout(() => b.remove(), 1200);
     }
   }
-  // the bar to the next milestone, in this one's ribbon's colour (full at the last)
+  // the bar to the next milestone, in this one's ribbon's colour (full at the last); none reached yet, from 0 to the first
+  // in its colour
   function runTrack(i, km) {
-    const l = RUN_LEVELS[i], next = RUN_LEVELS[i + 1], part = next ? clampTo((km - l.from) / (next.from - l.from), 0, 1) : 1;
-    return el("div", { class: "rl-track", "aria-hidden": "true" }, el("span", { class: "rl-fill", style: `width: ${(part * 100).toFixed(1)}%; background: ${l.bar || l.ribbon[0]}` }));
+    const l = RUN_LEVELS[i], next = RUN_LEVELS[i + 1], from = l ? l.from : 0, part = next ? clampTo((km - from) / (next.from - from), 0, 1) : 1;
+    return el("div", { class: "rl-track", "aria-hidden": "true" }, el("span", { class: "rl-fill", style: `width: ${(part * 100).toFixed(1)}%; background: ${l ? l.bar || l.ribbon[0] : next.ribbon[0]}` }));
   }
   const runToGo = (i, km) => (RUN_LEVELS[i + 1] ? `あと ${kmText(RUN_LEVELS[i + 1].from - km)} で${rlNamed(RUN_LEVELS[i + 1])}` : `いちばん先の${RUN_LEVELS[i].name}に届いています`);
   // (as it is shown: in two phrases, the line breaking between them, each km kept with its number)
   const runToGoEl = (i, km) => (RUN_LEVELS[i + 1] ? [el("span", { class: "phrase" }, keepUnits(`あと ${kmText(RUN_LEVELS[i + 1].from - km)} で`)), el("span", { class: "phrase" }, keepUnits(rlNamed(RUN_LEVELS[i + 1])))] : runToGo(i, km));
   // the card on 運動, and the page when it shows: the medal, the bar with the next one's medal at its end, what is left to
   // run, the distance so far, and every milestone (its distance, what it is, and the day it was reached), the one reached
-  // last with いまのレベル, those ahead faded. Each drawn again only as the level or the distance changes, so the shine
-  // runs on; the page's medal comes in afresh as the page opens
+  // last with いまのレベル, those ahead faded. None reached yet: on the card the first one's medal faded and no name, on
+  // the page no large medal. Each drawn again only as the level or the distance changes, so the shine runs on; the page's
+  // medal comes in afresh as the page opens
   let rlCardSig = "", rlPageSig = "";
   function renderRunLevel() {
     const km = runKm(), i = runLevelOf(km), l = RUN_LEVELS[i], sig = `${i}|${km}`;
     if (sig !== rlCardSig || !$("runLevelCard").firstChild) {
       rlCardSig = sig;
-      setChildren($("runLevelCard"), runBadge(i, 40),
-        el("span", { class: "rl-card-body" }, el("span", { class: "rl-card-title" }, "ランレベル", el("strong", {}, l.name)), runTrack(i, km),
+      setChildren($("runLevelCard"), runBadge(Math.max(i, 0), 40, i < 0),
+        el("span", { class: "rl-card-body" }, el("span", { class: "rl-card-title" }, "ランレベル", l ? el("strong", {}, l.name) : null), runTrack(i, km),
           el("span", { class: "rl-card-sub" }, runToGoEl(i, km))),
         el("span", { class: "chev" }, icon("next", 16)));
     }
     if (tab !== "runlevel" || sig === rlPageSig) return;
     const fresh = !rlPageSig, next = RUN_LEVELS[i + 1], when = rlReached();
     rlPageSig = sig;
-    $("runLevelHero").style.setProperty("--rl-c", l.face ? l.face[1] : RL_METALS[l.metal][2]);
+    if (l) $("runLevelHero").style.setProperty("--rl-c", l.face ? l.face[1] : RL_METALS[l.metal][2]);
+    else $("runLevelHero").style.removeProperty("--rl-c");
     setChildren($("runLevelHero"),
-      rlStage(i, fresh),
+      l ? rlStage(i, fresh) : null,
       el("div", { class: "rl-goal" }, next ? el("span", { class: "rl-next" }, runBadge(i + 1, 18)) : null, runTrack(i, km)),
       el("p", { class: "rl-said" }, runToGoEl(i, km)),
       el("p", { class: "rl-total" }, `走った距離 ${kmText(km)}`));
     setChildren($("runLevelList"), RUN_LEVELS.map((x, j) => el("li", { class: j > i ? "ahead" : null, "aria-current": j === i ? "true" : null, "data-medal": x.key },
       runBadge(j, 48, j > i),
       el("span", { class: "body" }, el("span", { class: "rl-name" }, x.name, j === i ? el("span", { class: "rl-now" }, "いまのレベル") : null),
-        x.self && !x.about ? null : el("span", { class: "rl-dist" }, keepUnits([x.self ? "" : x.dist, x.about].filter(Boolean).join("・"))),
-        j > 0 && j <= i && isDay(when.get(j) || "") ? el("span", { class: "rl-when" }, `${fmtDayLong(when.get(j))}に到達`) : null))));
+        el("span", { class: "rl-dist" }, keepUnits([x.dist, x.about].filter(Boolean).join("・"))),
+        j <= i && isDay(when.get(j) || "") ? el("span", { class: "rl-when" }, `${fmtDayLong(when.get(j))}に到達`) : null))));
   }
   $("runLevelCard").addEventListener("click", () => { rlPageSig = ""; renderRunLevel(); showTab("runlevel"); });
   function renderWorkouts() {
@@ -24853,7 +24847,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月4日 20:10"; // dc63626f (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月4日 20:20"; // f54b01ce (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }

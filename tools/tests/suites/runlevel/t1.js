@@ -2,7 +2,8 @@
 // run, as gems, 水晶〜ダイヤモンド; from now on famous distances, フルマラソン and the like, as its milestones). The same
 // count as before (every ランニング's 距離 added up); each milestone a medal (its ribbon, its name and distance on it);
 // the card, its page (the medal, the bar to the next, every milestone with the day it was reached, the ones ahead faded),
-// a run that reaches one saying so; the medals' shine (kept from the gems), still with 動きを減らす
+// a run that reaches one saying so; the medals' shine (kept from the gems), still with 動きを減らす. スタート, 5km and 10km
+// taken out at the user's call (2026-12-04, tools/REMOVED.md; runlevelnostart): ハーフマラソン the first, none reached under it
 process.env.URL0 = process.env.URL0 || "http://localhost:8765/";
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -10,9 +11,9 @@ let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 // (ランニング's 距離 and 時間 on wheels since 2026-12-04, worunwheel: put in as a turn of them does)
 const runIn = (p, km, min) => p.evaluate(([km, min]) => { for (const [id, v] of [["woDist", km], ["woMin", min]]) { const x = document.getElementById(id); x.value = v; for (const t of ["input", "change"]) x.dispatchEvent(new Event(t, { bubbles: true })); } }, [String(km), String(min)]);
-const NAMES = ["スタート", "5km", "10km", "ハーフマラソン", "フルマラソン", "ウルトラマラソン", "箱根駅伝", "東海道五十三次", "四国八十八か所", "おくのほそ道", "日本列島", "万里の長城", "地球一周"];
-const DISTS = ["ここから走りはじめ", null, null, "21.0975 km", "42.195 km", "100 km", "217.1 km・往路と復路", "約492 km・日本橋から京都まで", "約1,200 km・お遍路の道のり", "約2,400 km・松尾芭蕉の旅", "約3,000 km・北から南まで", "約21,196 km・長城の全長", "約40,075 km・赤道をひとまわり"];
-const KEYS = ["start", "5k", "10k", "half", "full", "ultra", "hakone", "tokaido", "henro", "hosomichi", "japan", "wall", "earth"];
+const NAMES = ["ハーフマラソン", "フルマラソン", "ウルトラマラソン", "箱根駅伝", "東海道五十三次", "四国八十八か所", "おくのほそ道", "日本列島", "万里の長城", "地球一周"];
+const DISTS = ["21.0975 km", "42.195 km", "100 km", "217.1 km・往路と復路", "約492 km・日本橋から京都まで", "約1,200 km・お遍路の道のり", "約2,400 km・松尾芭蕉の旅", "約3,000 km・北から南まで", "約21,196 km・長城の全長", "約40,075 km・赤道をひとまわり"];
+const KEYS = ["half", "full", "ultra", "hakone", "tokaido", "henro", "hosomichi", "japan", "wall", "earth"];
 const GEMS = ["水晶", "アメジスト", "トパーズ", "エメラルド", "サファイア", "ルビー", "ダイヤモンド"];
 const day = (i) => new Date(Date.UTC(2026, 10, 27) - Math.floor(i / 2) * 864e5).toISOString().slice(0, 10);
 const runs = (n, km) => Array.from({ length: n }, (_, i) => ({ id: "w" + i, date: day(i + 2), type: "ランニング", km, minutes: 40, createdAt: Date.parse(`${day(i + 2)}T07:00:00+09:00`) + i }));
@@ -26,17 +27,16 @@ async function open(b, workouts, o = {}) {
 const card = (p) => p.evaluate(() => {
   const c = document.getElementById("runLevelCard"), f = c.querySelector(".rl-fill"), cs = f && getComputedStyle(f);
   return { name: c.querySelector(".rl-card-title strong")?.textContent, sub: c.querySelector(".rl-card-sub")?.textContent.replace(/ /g, " "), medal: c.querySelector(".rl-badge")?.dataset.medal,
-    size: c.querySelector(".rl-badge svg")?.getAttribute("width"), width: f?.style.width, color: cs?.backgroundColor, image: cs?.backgroundImage };
+    size: c.querySelector(".rl-badge svg")?.getAttribute("width"), width: f?.style.width, color: cs?.backgroundColor, image: cs?.backgroundImage, ahead: !!c.querySelector(".rl-badge.ahead") };
 });
 const words = (p) => p.evaluate(() => document.getElementById("sec-diet").innerText + document.getElementById("sec-runlevel").innerText);
 (async () => {
   const b = await chromium.launch();
-  // no run yet: スタート, 5 km to 5km, its flag (no words on it)
+  // no run yet: none reached, 21.10 km to ハーフマラソン, its medal faded (スタート taken out, 2026-12-04)
   let p = await open(b, []);
   let c = await card(p);
-  ok(c.name === "スタート" && c.sub === "あと 5.00 km で5km" && c.medal === "start" && c.size === "40", "0 km: スタート, あと 5.00 km で5km, its medal", c);
-  ok(await p.evaluate(() => { const s = document.querySelector("#runLevelCard .rl-badge svg"); return !s.querySelector("text") && !!s.querySelector("polygon[points^='28,31']") && s.querySelectorAll(".rl-strap").length === 2; }), "スタート's medal: its ribbon, a flag on it");
-  ok(!GEMS.some((g) => c.name.includes(g)), "no gem's name");
+  ok(c.name === undefined && c.sub === "あと 21.10 km でハーフマラソン（21.0975 km）" && c.medal === "half" && c.ahead && c.size === "40" && c.width === "0%", "0 km: none reached, あと 21.10 km でハーフマラソン（21.0975 km）, its medal faded", c);
+  ok(!GEMS.some((g) => (c.name || "").includes(g)), "no gem's name");
   await p.close();
   // 30 km: ハーフマラソン, 12.20 km to フルマラソン, the bar 42.2% along in its ribbon's orange
   p = await open(b, runs(5, 6));
@@ -59,11 +59,11 @@ const words = (p) => p.evaluate(() => document.getElementById("sec-diet").innerT
   ok(pg.shown && pg.said === "いまのランレベルはハーフマラソン（21.0975 km）" && pg.heroMedal === "half" && pg.heroSize === "120", "the page: its ハーフマラソン, large", pg);
   ok(pg.next === "full" && pg.line === "あと 12.20 km でフルマラソン（42.195 km）" && pg.total === "走った距離 30.00 km", "the next, フルマラソン, at the bar's end; what is left said; the distance so far", pg);
   ok(JSON.stringify(pg.names) === JSON.stringify(NAMES), "the milestones: " + pg.names.join("・"), pg.names);
-  ok(JSON.stringify(pg.dists) === JSON.stringify(DISTS), "their distances and what they are (5km, 10km: their names say it)", pg.dists);
+  ok(JSON.stringify(pg.dists) === JSON.stringify(DISTS), "their distances and what they are", pg.dists);
   ok(JSON.stringify(pg.keys) === JSON.stringify(KEYS) && pg.straps.every((n) => n === 2), "each its own medal, on its ribbon", pg.keys);
-  ok(JSON.stringify(pg.whens.slice(0, 4)) === JSON.stringify([null, "11月24日（火）に到達", "11月25日（水）に到達", "11月26日（木）に到達"]) && pg.whens.slice(4).every((w) => w === null), "the days 5km, 10km and ハーフマラソン were reached", pg.whens);
-  ok(JSON.stringify(pg.now) === JSON.stringify([null, null, null, "true", ...Array(9).fill(null)]) && pg.here.filter(Boolean).length === 1 && pg.here[3], "ハーフマラソン: いまのレベル", pg.now);
-  ok(JSON.stringify(pg.ahead) === JSON.stringify([...Array(4).fill(false), ...Array(9).fill(true)]), "the nine ahead faded", pg.ahead);
+  ok(pg.whens[0] === "11月26日（木）に到達" && pg.whens.slice(1).every((w) => w === null), "the day ハーフマラソン was reached", pg.whens);
+  ok(JSON.stringify(pg.now) === JSON.stringify(["true", ...Array(9).fill(null)]) && pg.here.filter(Boolean).length === 1 && pg.here[0], "ハーフマラソン: いまのレベル", pg.now);
+  ok(JSON.stringify(pg.ahead) === JSON.stringify([false, ...Array(9).fill(true)]), "the nine ahead faded", pg.ahead);
   ok(!GEMS.some((g) => pg.names.join("").includes(g)) && !(await p.$("#sec-runlevel .rl-fire, #sec-runlevel .rl-flash, #sec-runlevel .rl-edge")), "no gems left");
   // the shine: in the medals reached a light, a band of light sweeping, glints twinkling; none on the ones ahead nor on the
   // next one's small one. The large one before light rays and a glow, sparkles about it, coming in as the page opens,
@@ -78,7 +78,7 @@ const words = (p) => p.evaluate(() => document.getElementById("sec-diet").innerT
       glow: getComputedStyle(document.querySelector("#runLevelHero .rl-glow")).animationName };
   });
   ok(sh.card && sh.hero && sh.spec && sh.stage && sh.coming && !sh.next, "the shine: on the card's medal and the page's, the stage about it", sh);
-  ok(JSON.stringify(sh.rows) === JSON.stringify([...Array(4).fill(true), ...Array(9).fill(false)]), "in the list: the four reached lit, the nine ahead not", sh.rows);
+  ok(JSON.stringify(sh.rows) === JSON.stringify([true, ...Array(9).fill(false)]), "in the list: the one reached lit, the nine ahead not", sh.rows);
   ok(sh.sweep === "rl-sweep" && /rl-glow-in/.test(sh.glow), "moving: the sweep, the glow coming in", sh);
   const stage = await p.$("#runLevelHero .rl-stage"), box = await stage.boundingBox();
   await p.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.5); await p.waitForTimeout(200);
@@ -114,8 +114,8 @@ const words = (p) => p.evaluate(() => document.getElementById("sec-diet").innerT
   ok(c.width === "100%" && /linear-gradient/.test(c.image), "its bar full, its colours along it", c);
   await p.click("#runLevelCard"); await p.waitForTimeout(700);
   ok(await p.evaluate(() => !document.querySelector("#runLevelHero .rl-next") && !document.querySelector("#runLevelList li.ahead")), "nothing ahead: no next medal, none faded");
-  ok(await p.evaluate(() => document.querySelectorAll("#runLevelList .rl-badge.lit .rl-shine").length === 13 && document.querySelector("#runLevelHero .rl-stage").dataset.medal === "earth"
-    && document.querySelectorAll("#runLevelList .rl-when").length === 12), "all thirteen lit, each reached on its day; 地球's own rays");
+  ok(await p.evaluate(() => document.querySelectorAll("#runLevelList .rl-badge.lit .rl-shine").length === 10 && document.querySelector("#runLevelHero .rl-stage").dataset.medal === "earth"
+    && document.querySelectorAll("#runLevelList .rl-when").length === 10), "all ten lit, each reached on its day; 地球's own rays");
   ok(!p.errs.length, "no page errors", p.errs);
   await p.close();
   // 動きを減らす: the shine still, as the medals were drawn; no burst
