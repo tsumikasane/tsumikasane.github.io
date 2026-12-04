@@ -1,8 +1,9 @@
 // 目標 (the user's call, 2026-12-04: 「目標ページの達成基準について、改行できるように修正して欲しい」): 達成基準 on as many
 // lines as wanted. In the ＋ sheet (新しい目標) and under the chart (目標の内容), 改行 makes a new line in it, the field
 // growing with it: nothing added, the typing not moved on. Lines pasted in stay. The goal added has them, and the goal
-// changed has them once the field is left. Its block in the list shows them a line each (two lines at most, as before). A
-// goal read from a file (ファイルで送る) keeps them too. The goal's name as before: one line, 改行 on to the next empty field.
+// changed has them once the field is left. Its block in the list shows them a line each (two lines at most, as before). The
+// goal's name as before: one line, 改行 on to the next empty field. (A goal read from a file, 「ファイルから目標を読み込む」, was
+// taken out at the user's call, 2026-12-04, tools/REMOVED.md.)
 // 320 wide, no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -98,14 +99,9 @@ async function device(b, o = {}) {
   ok((await p.inputValue("#goalTitle")) === "読書 月に4冊" && (await p.getAttribute("#mTitle", "enterkeyhint")) === "done", "6. the name: lines pasted in run into one; under the chart its key 完了 as before");
   await paste(p, "goalTitle", "");
 
-  // 7. a goal read from a file (ファイルで送る): its 達成基準's lines kept (CR LF made LF)
-  const file = { app: "tsumikasane", kind: "goal", v: 1, at: T(today, 9), goal: { title: "毎朝走る", criterion: "週に3回\r\n1回5km", deadline: "2027-06-30", depth: 2, mandala: [] } };
-  await p.setInputFiles("#goalFileIn", { name: "tsumikasane-goal-2026-12-04.json", mimeType: "application/json", buffer: Buffer.from(J(file)) }); await wait(p, 500);
-  await p.evaluate(() => document.getElementById("goalFromFileGo").click()); await wait(p, 1200);
-  gs = await ls(p, "goals");
-  const fg = gs.find((g) => g.title === "毎朝走る");
-  ok(fg?.criterion === "週に3回\n1回5km" && (await field(p, "mCriterion")).v === "週に3回\n1回5km", "7. from a file: 達成基準 on its two lines", fg);
+  // 7. (a goal read from a file, 「ファイルから目標を読み込む」: taken out at the user's call, 2026-12-04, tools/REMOVED.md)
   await closeSheet(p);
+  gs = await ls(p, "goals");
   ok(J(gs.find((g) => g.id === "g1")) === J(GOALS[0]), "7. the goal from before as it was");
   ok(!p.errs.length && !p.real.length, "7. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 

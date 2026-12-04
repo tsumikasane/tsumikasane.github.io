@@ -10281,14 +10281,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <div class="m-notes-acts"><button type="button" class="btn sm" id="goalFromTextGo" disabled>この文字で作る</button></div>
       </div>
       <p class="group-foot">「文字で送る」で送られた目標や、1行に1マスの箇条書き（1行目が目標の名前。行の頭を空白で下げると、上の行のマスの中）から、マスの入った目標を作れます。</p>
-      <!-- (目標 その11 ⑤) a goal read in from a file -->
-      <div class="card"><button type="button" class="link-btn sheet-del" id="goalFileOpen">ファイルから目標を読み込む</button><input type="file" id="goalFileIn" accept=".json,application/json" hidden></div>
-      <div class="card pad goal-from-text" id="goalFromFile" hidden>
-        <p class="sub" id="goalFromFileSay" role="status"></p>
-        <label class="m-time-row"><span>達成したマスや記録もそのまま入れる</span><input type="checkbox" class="switch" role="switch" id="goalFromFileDone"></label>
-        <div class="m-notes-acts"><button type="button" class="btn sm" id="goalFromFileGo" disabled>読み込む</button></div>
-      </div>
-      <p class="group-foot">目標の下の「ファイルで送る」で書き出したファイルから、マスやメモの入った目標を作れます。</p>
+      <!-- (目標 その11 ⑤ a goal read in from a file, 「ファイルから目標を読み込む」: taken out at the user's call (2026-12-04, asked
+           twice, tools/REMOVED.md); the goals made from one stay as they are, and 「ファイルで送る」 under a goal's chart stays) -->
     </div>
     <!-- a goal's mandala chart, from the goal's row in the list (the user's call: break a goal down like マンダラチャート and
          get it done one cell at a time). The goal's own part (達成基準, 期限, 分割, delete) shows under its first chart -->
@@ -10624,9 +10618,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- (目標 その10 ⑩) the goal as a table -->
         <div class="card"><button type="button" class="link-btn sheet-del" id="mCsv">表（CSV）で書き出す</button></div>
         <p class="group-foot">マスを1行ずつ、段・達成した日・期限・数・メモなどと一緒に、表計算のアプリで開ける形で書き出します。</p>
-        <!-- (目標 その11 ⑤) the goal as a file, to read in again -->
+        <!-- (目標 その11 ⑤) the goal as a file (reading one in again, 「ファイルから目標を読み込む」, was taken out at the user's call,
+             2026-12-04, tools/REMOVED.md: the words that sent one there went with it) -->
         <div class="card"><button type="button" class="link-btn sheet-del" id="mJson">ファイルで送る</button></div>
-        <p class="group-foot">マスやメモ・中間目標などをそのまま1つのファイルにします。別の端末や人の「ファイルから目標を読み込む」で、同じ目標が作れます（ToDo・予定・写真は入りません）。</p>
+        <p class="group-foot">マスやメモ・中間目標などをそのまま1つのファイルにします（ToDo・予定・写真は入りません）。</p>
         <!-- (目標 その8 ⑥) the goal as a card, a picture -->
         <div class="card"><button type="button" class="link-btn sheet-del" id="mCard">宣言カードを画像で保存</button></div>
         <p class="group-foot">目標・達成基準・期限・なぜと、いまの進み具合を1枚の画像にします。待ち受けや、人に見せるときに。</p>
@@ -24832,7 +24827,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月4日 21:20"; // 71db90d5 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月4日 21:34"; // 9ab8bc39 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -41026,8 +41021,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ④ 進行中の目標を画像で保存: taken out at the user's call (2026-11-21, tools/REMOVED.md)
 
-  // ⑤ ファイルで送る・読み込む: one goal and its cells (memos and all, not the ToDos, plans or photos of this device) as a
-  // file, and read in again under a new goal, its checks kept or not
+  // ⑤ ファイルで送る: one goal and its cells (memos and all, not the ToDos, plans or photos of this device) as a file. Reading
+  // one in again under a new goal (「ファイルから目標を読み込む」) was taken out at the user's call (2026-12-04, asked twice,
+  // tools/REMOVED.md); the goals made from one stay as they are
   const GOAL_FILE_KEYS = ["title", "criterion", "deadline", "depth", "memo", "why", "vision", "colour", "emo", "tag", "ifs", "nots", "crits", "ms", "budget", "timeGoal"];
   function fileCells(cells, keep) {
     if (!Array.isArray(cells)) return undefined;
@@ -41055,49 +41051,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (how) flash(how === "shared" ? "目標をファイルにして送りました" : `「${name}」を書き出しました`);
   }
   $("mJson").addEventListener("click", () => { if (mandalaGoal) goalJson(mandalaGoal); });
-  let fileGoal = null;
-  function readGoalFile(text) {
-    let d = null;
-    try { d = JSON.parse(text); } catch {}
-    const g = d && d.app === "tsumikasane" && d.kind === "goal" && d.goal && typeof d.goal.title === "string" && d.goal.title.trim() ? d.goal : null;
-    return g && (!g.mandala || Array.isArray(g.mandala)) ? g : null;
-  }
-  $("goalFileIn").addEventListener("change", async (ev) => {
-    const f = ev.target.files?.[0];
-    ev.target.value = "";
-    if (!f) return;
-    if (f.size > 2e6) { flash("ファイルが大きすぎます"); return; }
-    fileGoal = readGoalFile(await f.text());
-    const box = $("goalFromFile");
-    box.hidden = false;
-    if (!fileGoal) { $("goalFromFileSay").textContent = "つみかさねの「ファイルで送る」で書き出した目標のファイルではないようです。"; $("goalFromFileGo").disabled = true; return; }
-    let n = 0;
-    (function walk(cs) { for (const c of cs || []) { if (c?.t?.trim?.()) { n++; walk(c.c); } } })(fileGoal.mandala);
-    $("goalFromFileSay").textContent = `「${clip(oneLine(fileGoal.title), 24)}」・マス ${n}` + (isDay(fileGoal.deadline || "") ? `・期限 ${fmtMD(fileGoal.deadline)}` : "");
-    $("goalFromFileGo").disabled = false;
-  });
-  $("goalFromFileGo").addEventListener("click", () => {
-    const f = fileGoal;
-    if (!f) return;
-    const keep = $("goalFromFileDone").checked, g = { done: false, createdAt: Date.now() };
-    for (const k of GOAL_FILE_KEYS) if (f[k] !== undefined) g[k] = JSON.parse(JSON.stringify(f[k]));
-    g.title = [...oneLine(g.title)].slice(0, 200).join("");
-    g.criterion = [...(String(g.criterion || "").replace(/\r\n?/g, "\n").trim() || g.title)].slice(0, 100).join(""); // (its line breaks kept, 2026-12-04)
-    g.deadline = isDay(g.deadline || "") && g.deadline >= todayKey ? g.deadline : addDays(todayKey, 90);
-    g.depth = Number.isInteger(g.depth) && g.depth >= 1 && g.depth <= GOAL_MAX_DEPTH ? g.depth : 2;
-    g.mandala = fileCells(f.mandala, keep) || Array(8).fill(null);
-    if (!keep) { if (Array.isArray(g.crits)) g.crits = g.crits.map((c) => ({ id: c.id, t: c.t })); if (Array.isArray(g.ms)) g.ms = g.ms.map(({ hit, ...m }) => m); }
-    for (const k of ["colour", "emo", "tag"]) if (typeof g[k] !== "string") delete g[k];
-    fileGoal = null;
-    act(async () => {
-      const id = await goals.add(g);
-      $("goalFromFile").hidden = true;
-      clearGoalForm();
-      showNewChart(id);
-      flash(`ファイルから「${clip(g.title, 20)}」を読み込みました`, () => { takeBack(goals, [id]); if (mandalaGoal === id) closeSheet(true); });
-    });
-  });
-  $("goalFileOpen").addEventListener("click", () => $("goalFileIn").click());
 
   // ⑥ 達成を取り消すときは2回押す: taken out at the user's call (2026-11-21, tools/REMOVED.md); a check is taken off at
   // one press, as it was with it off. Its switch kept on this device (goalUncheck2) is read by nothing
@@ -41222,7 +41175,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!goalEleven) return;
     draw(renderGoalLinks);
   }
-  sheetEl.addEventListener("close", () => { if (sheetEl.open) return; clearTimeout(replayTimer); replayTimer = null; replayFor = null; fileGoal = null; $("goalFromFile").hidden = true; });
+  sheetEl.addEventListener("close", () => { if (sheetEl.open) return; clearTimeout(replayTimer); replayTimer = null; replayFor = null; });
   goalEleven = true;
 
   // ---------- 目標 その12 ①〜⑩ (the user's calls, 2026-11-14): a ふりかえり written over (①), the cells' 期限 moved at once
@@ -41790,7 +41743,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["急ぎ × 大事", "まだのマスを、期限・やる日（急ぎ）と、重点目標・重み・いまやる（大事）で4つに分けます。"],
       ["成績表・しまった目標", "「達成」のタブで、達成した目標の成績と、しまった目標を見られます。"]]],
     ["新しい目標", [
-      ["文字から作る・ファイルから読み込む", "箇条書きや「文字で送る」の文、「ファイルで送る」のファイルから作れます。"],
+      ["文字から作る", "箇条書きや「文字で送る」の文から作れます。"],
       ["似た目標", "名前を書くと、似た目標がもうあるときに知らせます。"],
       ["立て方チェック", "具体的か、数字があるか、などを見ます。"]]],
     ["チャート", [

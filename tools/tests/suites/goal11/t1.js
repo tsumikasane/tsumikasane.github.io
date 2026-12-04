@@ -90,17 +90,16 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok((await W(p, "tab")) === "calendar" && (await p.evaluate(() => document.getElementById("daySheet").open && document.getElementById("sheetTitle").textContent.includes("11月20日"))), "② the day in the calendar", await txt(p, "#sheetTitle"));
   await p.evaluate(() => document.getElementById("sheetDone").click()); await p.waitForTimeout(500);
 
-  // ⑤ ファイルから目標を読み込む (checks left out)
+  // ⑤ ファイルから目標を読み込む: taken out at the user's call (2026-12-04, tools/REMOVED.md). The new goal's sheet (＋) without
+  // it: no button, file input, panel or its words; the goal written out above kept as it was, not read in again
   await p.goto(URL0 + "#goal"); await p.reload(); await p.waitForTimeout(900);
   await p.click("#goalAdd"); await p.waitForTimeout(700);
-  await p.setInputFiles("#goalFileIn", file); await p.waitForTimeout(500);
-  ok((await txt(p, "#goalFromFileSay")).startsWith("「TOEIC 800点」・マス ") && (await txt(p, "#goalFromFileSay")).endsWith("・期限 1/31"), "⑤ what it reads", await txt(p, "#goalFromFileSay"));
-  await p.click("#goalFromFileGo"); await p.waitForTimeout(900);
-  const copies = (await ls(p, "goals")).filter((x) => x.title === "TOEIC 800点");
-  const ng = copies.find((x) => x.id !== "g1");
-  ok(copies.length === 2 && ng && ng.mandala[0].c[1].m === "公式の単語帳" && !ng.mandala[1].c[0].d && ng.deadline === "2027-01-31" && ng.depth === 2, "⑤ read in as a new goal, unchecked", ng && ng.mandala[1]);
-  ok((await status(p)).includes("ファイルから「TOEIC 800点」を読み込みました"), "⑤ said");
-  await done(p);
+  const gone = await p.evaluate(() => ({ ids: ["goalFileOpen", "goalFileIn", "goalFromFile", "goalFromFileSay", "goalFromFileDone", "goalFromFileGo"].filter((id) => document.getElementById(id)),
+    input: !!document.querySelector('#goalView input[type="file"]'), words: ["ファイルから目標", "読み込", "書き出したファイル"].filter((w) => document.getElementById("goalView").innerText.includes(w)) }));
+  ok(!gone.ids.length && !gone.input && !gone.words.length, "⑤ (taken out) no ファイルから目標を読み込む in the new goal's sheet", gone);
+  ok((await ls(p, "goals")).filter((x) => x.title === "TOEIC 800点").length === 1, "⑤ (taken out) the goal as it was, no second one");
+  await p.click("#sheetCancel"); await p.waitForTimeout(500);
+  ok(!(await p.evaluate(() => document.getElementById("daySheet").open)), "⑤ (taken out) the new goal's sheet closed, nothing added");
 
   ok(!p.errs.length, "no errors", p.errs);
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

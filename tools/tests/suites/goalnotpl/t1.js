@@ -97,7 +97,7 @@ async function device(b, o = {}) {
   await p.click("#goalSettings"); await wait(p, 600);
   await p.click("#goalHelpOpen"); await wait(p, 400);
   const help = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#goalHelpList .help-group")].map((s) => [s.querySelector("h4").textContent.trim(), [...s.querySelectorAll("dt")].map((d) => d.textContent.trim())])));
-  ok(J(help["新しい目標"]) === J(["文字から作る・ファイルから読み込む", "似た目標", "立て方チェック"]) && !Object.values(help).flat().some((x) => x.includes("ひな形")), "5. できること: 新しい目標 without ひな形から作る, the other three kept", help["新しい目標"]);
+  ok(J(help["新しい目標"]) === J(["文字から作る", "似た目標", "立て方チェック"]) && !Object.values(help).flat().some((x) => x.includes("ひな形")), "5. できること: 新しい目標 without ひな形から作る, the other three kept", help["新しい目標"]);
   ok((help["チャート"] || []).includes("×で埋める・候補で埋める"), "5. できること: 候補で埋める kept", help["チャート"]);
   await p.click("#goalHelpClose"); await wait(p, 200);
   await closeSheet(p);
