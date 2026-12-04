@@ -6050,7 +6050,16 @@ form.add .dt12-alt { grid-column: 1 / -1; margin-top: -4px; } /* (in 筋トレ's
 .dt13-t-day { display: flex; flex-direction: column; align-items: center; width: 100%; min-height: 36px; padding: 2px 0; border: 0; border-radius: 6px; background: var(--fill); color: var(--fg); font: inherit; font-size: 11px; cursor: pointer; }
 .dt13-t-day small { color: var(--muted); font-size: 10px; }
 .dt13-tag { display: inline-block; margin-inline-start: 6px; padding: 0 6px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); font-size: 11px; font-weight: 600; vertical-align: 1px; }
-.dt13-quick-row { display: flex; flex-wrap: wrap; gap: 6px; }
+/* ⑥ すきま運動: a 箇条書き, a move a line, never side by side though there is room (the user's call, 2026-12-04: 「運動ページの
+   すきま運動について、横に並べるのではなく縦に箇条書きに修正して」, asked twice; chips side by side till then; as 30日チャレンジ's
+   items and つみあげる's links): the dot before each, the whole row the button that puts it in, its name and figure on one
+   baseline in the middle of the row (as the chips' were, 2026-11-27) */
+.dt13-quick-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; font-size: var(--t-body); }
+.dt13-quick-list li { display: flex; align-items: baseline; }  /* (the dot on the name's line, not the row's middle) */
+.dt13-quick-list li::before { content: "・"; flex: none; width: 1em; color: var(--muted); }
+.dt13-quick-pick { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; column-gap: 6px; min-height: 40px; padding: 0; background: transparent; border: 0; border-radius: 8px; color: var(--accent); font: inherit; font-size: var(--t-body); font-weight: 600; line-height: 1.3; text-align: left; cursor: pointer; }
+.dt13-quick-pick small { color: var(--muted); font-size: var(--t-sub); font-weight: 400; font-variant-numeric: tabular-nums; }
+.dt13-quick-pick:active { opacity: .5; transition: none; }
 .dt13-wd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .dt13-wd-list li { display: grid; grid-template-columns: 1.4em minmax(0, 1fr) 3.2em auto; align-items: center; gap: 8px; font-size: var(--t-sub); }
 .dt13-wd-k { font-weight: 600; text-align: center; }
@@ -24852,7 +24861,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月4日 15:24"; // 86303935 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月4日 15:36"; // dd7b0241 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -58445,8 +58454,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       if (v > 0) mine.set(name, `${name} ${v}${dt13QuickUnit(per)}`);
     }
     setChildren(box, el("div", { class: "card-head row-between" }, el("span", {}, "すきま運動"), el("span", { class: "muted small" }, d === todayKey ? "きょう" : fmtShort(d))),
-      el("div", { class: "dt13-quick-row" }, DT13_QUICK.map((q) => el("button", { type: "button", class: "chip-btn meal-pick", "aria-label": `${q[0]} ${q[1]}${dt13QuickUnit(q[2])}を記録する`, onclick: () => dt13QuickAdd(q) },
-        el("span", { class: "meal-pick-name" }, q[0]), el("small", {}, `${q[1]}${dt13QuickUnit(q[2])}`)))),
+      // the moves a 箇条書き, a move a line, never side by side (the user's call, 2026-12-04, asked twice; chips side by side
+      // till then)
+      el("ul", { class: "dt13-quick-list" }, DT13_QUICK.map((q) => el("li", {}, el("button", { type: "button", class: "dt13-quick-pick", "aria-label": `${q[0]} ${q[1]}${dt13QuickUnit(q[2])}を記録する`, onclick: () => dt13QuickAdd(q) },
+        el("span", { class: "dt13-quick-name" }, q[0]), el("small", {}, `${q[1]}${dt13QuickUnit(q[2])}`))))),
       // (the day's line: for a day of none, nothing; its words, 押すと1セットとして記録します。少しの時間でも、こまめに動くと
       // 続きます。, taken out at the user's call, 2026-12-02: tools/REMOVED.md)
       mine.size ? el("p", { class: "sub" }, `${d === todayKey ? "きょう" : "この日"}のすきま運動：${[...mine.values()].join("・")}`) : null);
@@ -67213,7 +67224,7 @@ ${parts.join("\n")}
   // (todoForm: ToDo's 追加 in its sheet, which stays for the next one, the user's call, 2026-11-27; a 予定 and the day's 日記
   // land with rfxSpot, below)
   var RFX_FORMS = { mealForm: "meal", workoutForm: "workout", studyForm: "study", wtForm: "weight", exForm: "money", recForm: "", todoForm: "todo" };
-  var RFX_CHIPS = [["#dt13Quick .meal-pick", "workout"], ["#mealOften .often, #mealYesterday .often, #dt4Sets .often:not(.dt4-set-make)", "meal"], ["#exOften .often", "money"]];
+  var RFX_CHIPS = [["#dt13Quick .dt13-quick-pick", "workout"], ["#mealOften .often, #mealYesterday .often, #dt4Sets .often:not(.dt4-set-make)", "meal"], ["#exOften .often", "money"]];
   var RFX_SEL = Object.keys(RFX_FORMS).map((id) => `#${id} [type="submit"], [form="${id}"][type="submit"]`).concat(RFX_CHIPS.map(([q]) => q)).join(", ");
   function rfxOn() { return typeof moOn === "function" && moOn(); }
   function rfxKindOf(b) {

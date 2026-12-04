@@ -61,7 +61,7 @@ async function putBack(p, kept) {
   // ⑥ すきま運動, a day of none yet: the buttons alone, nothing under them (its words, 押すと1セットとして記録します。少しの
   // 時間でも、こまめに動くと続きます。, taken out at the user's call, 2026-12-02, tools/REMOVED.md)
   r = await txt(p, "#dt13Quick");
-  ok(!/押すと1セットとして記録します|こまめに動くと続きます|すきま運動：/.test(r) && await p.evaluate(() => { const c = document.getElementById("dt13Quick"); return !c.querySelector("p") && c.lastElementChild.classList.contains("dt13-quick-row"); }), "⑥ a day of none: no words under the buttons", r);
+  ok(!/押すと1セットとして記録します|こまめに動くと続きます|すきま運動：/.test(r) && await p.evaluate(() => { const c = document.getElementById("dt13Quick"); return !c.querySelector("p") && c.lastElementChild.classList.contains("dt13-quick-list"); }), "⑥ a day of none: no words under the buttons", r);
   // ⑥ すきま運動: スクワット twice (the message's 元に戻す, which took one back: taken out at the user's call, 2026-12-02; put
   // back as it was kept, for what follows)
   await p.click('#dt13Quick button[aria-label="スクワット 20回を記録する"]'); await p.waitForTimeout(300);
@@ -74,7 +74,7 @@ async function putBack(p, kept) {
   // ⑥ the moves: プランク 30秒, 膝つき腕立て 15回, 階段 3分 and もも上げ 1分 taken off at the user's call (2026-11-27,
   // tools/REMOVED.md); the 8 more of that day's call after ランジ (膝つき腕立て of them gone): in 回; kept as the others are
   // (筋トレ, 1 セット), and said in the row's order
-  const qs = await p.$$eval("#dt13Quick .dt13-quick-row button", (l) => l.map((x) => x.getAttribute("aria-label")));
+  const qs = await p.$$eval("#dt13Quick .dt13-quick-list button", (l) => l.map((x) => x.getAttribute("aria-label")));
   // (かかと上げ 30回 taken off after them the same day, カーフレイズ being the same move; 合掌プレス 30秒, ナロー腕立て 10回
   // and フロントレイズ 15回 at the user's call, 2026-12-02)
   ok(JSON.stringify(qs) === JSON.stringify(["スクワット 20回", "腕立て伏せ 10回", "クランチ 20回", "ランジ 20回", "バックエクステンション 15回",
