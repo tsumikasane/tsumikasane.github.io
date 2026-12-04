@@ -77,17 +77,13 @@ let b;
   ok((await ev(p, "e2")).skip?.includes("2026-11-25") && all.some((e) => e.title === "英会話" && e.date === "2026-11-27" && !e.repeat), "① moved: the turn taken out, kept on its new day", (await ev(p, "e2")).skip);
   await closeSheet(p);
 
-  // ⑩ a plan's 費用 in 家計簿, and taken back
+  // ⑩ a plan's 費用 in 家計簿: taken out at the user's call, 2026-12-04, tools/REMOVED.md (calnocost) — 飲み会, with its
+  // 費用 from before, opened: no card of it, no 家計簿に入れる; nothing put in 家計簿; its 費用 kept as it was
   await openPlan(p, "11月16日", "飲み会");
-  ok((await txt(p, ".cal6-money")).includes("費用 4,000円") && (await p.inputValue("#cal6MoneyCat")) === "交際費", "⑩ its 費用, the 費目 its name says");
-  await p.click('.cal6-money [data-k="money-go"]'); await p.waitForTimeout(700);
-  let ex = await p.evaluate(() => window.__cal6.expenses());
-  const made = ex.find((x) => x.amount === 4000);
-  ok(made && made.category === "交際費" && made.date === today && made.kind === "out" && made.memo === "飲み会" && (await ev(p, "e3")).exMade?.["2026-11-16"] === made.id, "⑩ in 家計簿 (today, the plan still to come)", made);
-  ok((await txt(p, ".cal6-money")).includes("家計簿に記録しました"), "⑩ said in the plan");
-  await p.click('.cal6-money [data-k="money-undo"]'); await p.waitForTimeout(700);
-  ex = await p.evaluate(() => window.__cal6.expenses());
-  ok(!ex.some((x) => x.amount === 4000) && !(await ev(p, "e3")).exMade, "⑩ 取り消す");
+  const sh = await txt(p, "#daySheet");
+  ok(!(await p.$(".cal6-money, #cal6MoneyCat, [data-k='money-go'], [data-k='money-undo']")) && !/費用|4,000円|家計簿に入れる/.test(sh), "⑩ (taken out) no 費用 and no 家計簿に入れる in the plan", sh);
+  const ex = await p.evaluate(() => window.__cal6.expenses());
+  ok(!ex.some((x) => x.amount === 4000) && (await ev(p, "e3")).cost === 4000 && !(await ev(p, "e3")).exMade, "⑩ (taken out) nothing in 家計簿; its 費用 kept as it was", await ev(p, "e3"));
   // ⑦ the plan as a .ics file
   ok(await p.isVisible("#cal6Ics"), "⑦ カレンダーのファイルで送る in the plan");
   const ics = await p.evaluate(() => window.__cal6.ics("e2"));
@@ -95,16 +91,16 @@ let b;
   await closeSheet(p);
 
   // ④ a place's 移動時間 (taken out with 移動時間 at the user's call, 2026-12-03, tools/REMOVED.md: no 移動時間 to put in, none
-  // remembered for 3号館 — ゼミ's 30 分 kept), ⑤ 前と同じにする, ⑩ 費用 in the form
+  // remembered for 3号館 — ゼミ's 30 分 kept), ⑤ 前と同じにする, ⑩ 費用 in the form (taken out, 2026-12-04: none in it)
   await p.click("#calAdd"); await p.waitForTimeout(700);
   await p.fill("#planTitle", "ゼミ発表");
   await setVal(p, "planTime", "13:00"); await p.waitForTimeout(150);
   await setVal(p, "planPlace", "3号館"); await p.waitForTimeout(200);
   ok(!(await p.$("#planTravel, #planTravelMemo")) && !(await txt(p, "#planForm")).includes("前と同じ 30 分"), "④ (taken out) no 移動時間 and none remembered for the place", await txt(p, "#planForm"));
-  await p.fill("#planCost", "1500");
+  ok(!(await p.$("#planCost")) && !/費用/.test(await txt(p, "#planForm")), "⑩ (taken out) no 費用 in the form", await txt(p, "#planForm"));
   await p.click("#planSave"); await p.waitForTimeout(700);
   const ze = (await ls(p, "events")).find((e) => e.title === "ゼミ発表");
-  ok(ze && !("travel" in ze) && ze.cost === 1500, "⑩ saved with its 費用 (④ no travel: taken out)", ze);
+  ok(ze && !("travel" in ze) && !("cost" in ze), "⑩ saved without a 費用 (taken out; ④ no travel: taken out)", ze);
   await p.click("#calAdd"); await p.waitForTimeout(700);
   await p.fill("#planTitle", "美容院"); await p.waitForTimeout(200);
   ok(await p.isVisible("#planSame") && (await txt(p, "#planSame")).includes("前と同じにする"), "⑤ 前と同じにする for a name used before", await txt(p, "#planSame"));

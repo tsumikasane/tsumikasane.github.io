@@ -1,5 +1,5 @@
 // plans for カレンダー その6: two on a day to move at once, a weekly one, today's three (over, going on, to come), a plan
-// with a 費用, a place with a 移動時間, old plans to tidy away (and an old class, kept), two labels and a shift
+// with a 費用 (kept as it was: ⑩ taken out, 2026-12-04), a place with a 移動時間, old plans to tidy away (and an old class, kept), two labels and a shift
 const today = "2026-11-14"; // a Saturday
 function make() {
   return {

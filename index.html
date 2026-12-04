@@ -4245,8 +4245,8 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 /* カレンダー その6 ①〜⑩ (2026-11-14). ① a day's plans moved or copied at once, under its list */
 .cal6-day { display: grid; gap: 8px; padding: 4px var(--space-2) 14px; }
 .cal6-day[hidden] { display: none; }
-.cal6-day .sub, .cal6-money .sub { margin: 0; color: var(--muted); font-size: var(--t-sub); }
-.cal6-day-row, .cal6-money-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cal6-day .sub { margin: 0; color: var(--muted); font-size: var(--t-sub); }
+.cal6-day-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .cal6-day-row input[type="date"] { flex: 1 1 140px; min-width: 0; }
 /* (② the month summed up and ③ 日数で探す, a number of days on, under the month picker's wheels: taken out at the user's
    call, 2026-12-02, tools/REMOVED.md) */
@@ -4263,19 +4263,15 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal6-find-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lc); }
 .cal6-find-chip[aria-pressed="true"] { background: var(--accent); color: #fff; }
 /* (⑧ 古い予定の整理: taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
-/* ⑨ いま・あと何分, ⑩ 費用, in a plan's row */
+/* ⑨ いま・あと何分, in a plan's row (⑩ 費用 there: taken out at the user's call, 2026-12-04, tools/REMOVED.md) */
 .cal6-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .cal6-now:empty { display: none; }
 .cal6-now { display: inline-block; padding: 0 7px; border-radius: 999px; background: var(--fill); color: var(--accent); font-size: 11px; font-weight: 700; line-height: 1.6; font-variant-numeric: tabular-nums; }
 .cal6-now.on { background: var(--accent); color: #fff; }
 .cal6-now.over { color: var(--muted); }
-/* ⑩ 費用 in 家計簿, in the plan opened */
-.cal6-money { display: grid; gap: 8px; }
-.cal6-money p { margin: 0; }
-.cal6-money .link-btn { justify-self: start; }
-/* the 費目 and how long ago, in their cards, as the forms' fields */
-.cal6-money select, .cal6-day input[type="date"] { min-height: 40px; min-width: 0; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
-.cal6-money select { flex: 1 1 8em; }
+/* (⑩ 費用 in 家計簿, in the plan opened, .cal6-money: taken out at the user's call, 2026-12-04, tools/REMOVED.md) */
+/* the day to move to, in its card, as the forms' fields (⑩'s 費目 too, till that was taken out, 2026-12-04) */
+.cal6-day input[type="date"] { min-height: 40px; min-width: 0; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
 /* カレンダー その7 ①〜⑩ (2026-11-14). (① 自分の休みの日 in the gear, .cal7-offs and .cal7-off-*: taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
 /* (② 次回を入れる, in the plan opened, .cal7-next: taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
 /* ⑥ 持ち物のセット, under the forms' 持ち物・準備 */
@@ -19978,7 +19974,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // added meanwhile went with it)
     const before = JSON.parse(JSON.stringify(e)), made = [];
     const saved = (msg) => flash(msg, () => act(async () => { if (made.length) takeBack(events, made); await events.set(before.id, before); flash("元に戻しました"); }));
-    const fields = { title, date, time: time || undefined, labelId, endDate: undefined, endTime: undefined, memo: undefined, place: undefined, alarms: undefined, count: undefined, ten: undefined, cands: undefined, checks: undefined, ...rest }; // (travel: kept as it was, 移動時間 taken out at the user's call, 2026-12-03; travelBack too, 帰りの移動時間 taken out, 2026-12-04)
+    const fields = { title, date, time: time || undefined, labelId, endDate: undefined, endTime: undefined, memo: undefined, place: undefined, alarms: undefined, count: undefined, ten: undefined, cands: undefined, checks: undefined, ...rest }; // (travel: kept as it was, 移動時間 taken out at the user's call, 2026-12-03; travelBack too, 帰りの移動時間 taken out, 2026-12-04; cost too, 費用 taken out, 2026-12-04)
     if (e.repeat && editScope === "one") {
       // this turn alone: taken out of the plan, and kept as a plan of its own with what the form says
       const skip = [...new Set([...(e.skip || []), editingStart])], moved = date !== editingStart;
@@ -24762,7 +24758,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月4日 9:28"; // 4537b00e (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月4日 9:51"; // 69c1c082 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -32698,7 +32694,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const cs = calChecksEd[f].read().map((c) => (rep ? { id: c.id, text: c.text } : c));
     if (cs.length) x.checks = cs;
     Object.assign(x, cal4FormExtras(f)); // (カレンダー その4 ①③⑤⑥)
-    Object.assign(x, cal6FormExtras(f)); // (カレンダー その6 ⑩ 費用)
+    // (カレンダー その6 ⑩ 費用: taken out at the user's call, 2026-12-04; a plan's kept as it was)
     Object.assign(x, cal7FormExtras(f)); // (カレンダー その7 ⑩ アイコン)
     // (カレンダー その8 ③ 帰りの移動時間: taken out at the user's call, 2026-12-04; a plan's kept as it was)
     Object.assign(x, cal10FormExtras(f)); // (カレンダー その10 ①⑩; ⑨ 移動手段: taken out, 2026-12-03)
@@ -32729,7 +32725,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const e = editingId && events.get(editingId);
     if (!e) { box.replaceChildren(); return; }
     const d = e.repeat ? editingStart || e.date : e.date, act0 = document.activeElement, k = box.contains(act0) ? act0.dataset.k || act0.id : null;
-    setChildren(box, cal11QuickCard(e), cal12MeetCard(e, d), cal13LinkCard(e), cal14TopCards(e, d), cal18DueCard(e), calThree ? cal3EditCards(e, d) : null, cal4EditCards(e, d), cal5EditCards(e, d), cal6EditCards(e, d), cal10EditCards(e, d), cal11StudyCard(e, d), cal12EditCards(e, d), cal13EditCards(e), cal14EditCards(e), cal16EditCards(e, d), cal17EditCards(e, d), calDecideCard(e, editingStart), calChecksCard(e, d)); // (カレンダー その3 ②⑧ first; その11 ⑦⑧ 参加する・電話 over all; その2 ⑩ ふりかえり last, till it was taken out, 2026-12-03)
+    setChildren(box, cal11QuickCard(e), cal12MeetCard(e, d), cal13LinkCard(e), cal14TopCards(e, d), cal18DueCard(e), calThree ? cal3EditCards(e, d) : null, cal4EditCards(e, d), cal5EditCards(e, d), cal10EditCards(e, d), cal11StudyCard(e, d), cal12EditCards(e, d), cal13EditCards(e), cal14EditCards(e), cal16EditCards(e, d), cal17EditCards(e, d), calDecideCard(e, editingStart), calChecksCard(e, d)); // (カレンダー その3 ②⑧ first; その11 ⑦⑧ 参加する・電話 over all; その2 ⑩ ふりかえり last, till it was taken out, 2026-12-03; その6 ⑩ 費用's card: taken out, 2026-12-04)
     cal15RenderNav(e, d); // (カレンダー その15 ⑥ 前の予定・次の予定, under the form)
     if (k) { const n = box.querySelector(`[data-k="${k}"]`) || $(k); if (n) n.focus(); }
   }
@@ -33181,8 +33177,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("a", { class: "link-btn", id: f + "PlaceRoute", target: "_blank", rel: "noopener noreferrer", hidden: true }, "経路"));
     for (const type of ["input", "change"]) inp.addEventListener(type, () => cal3SyncPlace(f));
   }
-  // 場所's row (the field, 地図 and 経路): the rows put in under it (費用, 支度の時間, 帰る時刻; 帰りの移動時間 till that was
-  // taken out, 2026-12-04) go after it
+  // 場所's row (the field, 地図 and 経路): the rows put in under it (支度の時間, 帰る時刻; 帰りの移動時間 and 費用 till those
+  // were taken out, 2026-12-04) go after it
   const calPlaceRow = (f) => $(f + "Place").closest(".cal3-place") || $(f + "Place");
   function cal3SyncPlace(f) {
     const p = $(f + "Place").value.trim(), map = $(f + "PlaceMap"), route = $(f + "PlaceRoute");
@@ -33331,7 +33327,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!calFour) return;
     $(f + "Since").value = num(e?.fromYear) >= 1900 ? String(Math.round(num(e.fromYear))) : "";
     cal4SyncRows(f);
-    cal6FillForm(f, e); // (その6 ⑩ 費用, ④)
+    // (その6 ⑩ 費用: taken out, 2026-12-04; ④'s with 移動時間, 2026-12-03)
     cal7FillForm(f, e); // (その7 ⑩ アイコン)
     // (その8 ③ 帰りの移動時間: taken out, 2026-12-04)
     cal9FillForm(f, e); // (その9 ① its interval in the menu)
@@ -33658,7 +33654,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- カレンダー その6 ①〜⑩ (the user's calls, 2026-11-14): a day's plans copied or moved to another day at once
   // (①), the month on the picker's wheels summed up (②, taken out 2026-12-02), the day a number of days on (③, taken out 2026-12-02), a place's 移動時間 remembered
   // (④, taken out with 移動時間 2026-12-03), a new plan filled in from the last one of its name (⑤), 予定 narrowed to a label (⑥), a plan as a .ics file (⑦),
-  // the old plans deleted at once (⑧), いま and あと何分 on today's plans (⑨), and a plan's 費用 put in 家計簿 (⑩) ----------
+  // the old plans deleted at once (⑧), いま and あと何分 on today's plans (⑨), and a plan's 費用 put in 家計簿 (⑩, taken out 2026-12-04) ----------
   // (what was there calls in here; before this part has run, as the page opens, these do nothing)
   var calSix = false, cal6FindLabel = "", cal6DayOpen = false, cal6DayFor = null;
 
@@ -33786,7 +33782,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // out at the user's call, 2026-11-30, tools/REMOVED.md. The plans themselves as they are)
 
   // ⑨ today's plans in a day's list (and 予定): いま while one goes on, あと45分 before one (twelve hours ahead at most),
-  // 終わり after; kept up to the minute while the list shows. ⑩ its 費用 there too
+  // 終わり after; kept up to the minute while the list shows. (⑩ its 費用 there, 「費用 ○円（家計簿に記録済み）」: taken out at
+  // the user's call, 2026-12-04, tools/REMOVED.md)
   function cal6NowWords(s, e, at = nowMinutes()) { return at >= e ? "終わり" : at >= s ? "いま" : s - at <= 720 ? leftWords(s - at) : ""; }
   function cal6RowMore(t) {
     if (!calSix) return null;
@@ -33795,7 +33792,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       const w = cal6NowWords(sp[0], sp[1]);
       parts.push(el("span", { class: "cal6-now" + (w === "いま" ? " on" : w === "終わり" ? " over" : ""), "data-s": sp[0], "data-e": sp[1] }, w));
     }
-    if (t.day === 0 && num(t.e.cost) > 0) parts.push(el("span", { class: "phrase cal6-cost" }, `費用 ${fmtN(Math.round(num(t.e.cost)))}円` + (t.e.exMade?.[t.start] && expenses.get(t.e.exMade[t.start]) ? "（家計簿に記録済み）" : "")));
     return parts.length ? el("span", { class: "sub cal6-row" }, parts) : null;
   }
   setInterval(() => {
@@ -33806,53 +33802,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
   }, 30000);
 
-  // ⑩ a plan's 費用 (円): in the forms under 支度の時間 (under いっしょの人 till that was taken out, 2026-12-03: put
-  // after 場所's row (after 移動時間's lines till those were taken out, 2026-12-03), with the rows put in later over it); the plan opened puts it in 家計簿 as spending on its day (today for a
-  // day still to come), under the 費目 picked (the one its name says, else 交際費), once a turn, with 取り消す
-  for (const f of ["plan", "ed"]) {
-    const cost = el("input", { type: "number", id: f + "Cost", min: 1, max: 9999999, step: 1, inputmode: "numeric" });
-    calPlaceRow(f).after(...recRow("費用", cost, { opt: true, unit: "円" }));
-  }
-  function cal6FormExtras(f) {
-    if (!calSix) return {};
-    const v = Math.round(Number($(f + "Cost").value));
-    return { cost: v >= 1 && v <= 9999999 ? v : undefined };
-  }
-  function cal6FillForm(f, e) {
-    if (!calSix) return;
-    $(f + "Cost").value = num(e?.cost) > 0 ? String(Math.round(num(e.cost))) : ""; // (④'s: taken out with 移動時間, 2026-12-03)
-  }
-  function cal6GuessCat(title) {
-    const cats = exCats("out"), g = typeof mo2Guess === "function" ? mo2Guess(title, "out") : "";
-    return g && cats.includes(g) ? g : cats.includes("交際費") ? "交際費" : cats[0];
-  }
-  async function cal6ToMoney(id, d, cat) {
-    const e = events.get(id), amount = Math.round(num(e?.cost));
-    if (!e || !(amount > 0)) return;
-    const day = d > todayKey ? todayKey : d, m = lastMethod();
-    const xid = await expenses.add({ date: day, kind: "out", category: cat, amount, memo: clip(oneLine(e.title), 60), ...(m ? { method: m } : {}), createdAt: Date.now() });
-    await events.update(id, { exMade: { ...(e.exMade || {}), [d]: xid } });
-    flash(`家計簿に ${fmtN(amount)} 円（${cat}）を記録しました`, () => act(() => cal6UndoMoney(id, d)));
-  }
-  async function cal6UndoMoney(id, d) {
-    const e = events.get(id), xid = e?.exMade?.[d];
-    if (!e) return;
-    if (xid && expenses.get(xid)) takeBack(expenses, [xid]);
-    const rest = { ...(e.exMade || {}) };
-    delete rest[d];
-    await events.update(id, { exMade: Object.keys(rest).length ? rest : undefined });
-  }
-  function cal6EditCards(e, d) {
-    if (!calSix || !isDay(d || "") || !(num(e.cost) > 0)) return null;
-    const amount = Math.round(num(e.cost)), xid = e.exMade?.[d], x = xid && expenses.get(xid);
-    if (x) return el("div", { class: "card pad cal6-money" }, el("p", {}, `費用 ${fmtN(amount)}円：家計簿に記録しました（${fmtShort(x.date)}・${expenseCat(x)}）`),
-      el("button", { type: "button", class: "link-btn", "data-k": "money-undo", onclick: () => act(async () => { await cal6UndoMoney(e.id, d); flash("家計簿の記録を取り消しました"); }) }, "取り消す"));
-    const sel = el("select", { id: "cal6MoneyCat", "aria-label": "費目" }, exCats("out").map((c) => el("option", { value: c }, c)));
-    sel.value = cal6GuessCat(e.title);
-    return el("div", { class: "card pad cal6-money" }, el("p", {}, `費用 ${fmtN(amount)}円`),
-      el("div", { class: "cal6-money-row" }, sel, el("button", { type: "button", class: "btn sm", "data-k": "money-go", onclick: () => act(() => cal6ToMoney(e.id, d, sel.value)) }, "家計簿に入れる")),
-      d > todayKey ? el("p", { class: "sub" }, "まだ先の予定なので、きょうの日付で記録します。") : null);
-  }
+  // (⑩ a plan's 費用 (円): in the forms, under 支度の時間, and the plan opened putting it in 家計簿 as spending on its day
+  // under the 費目 picked (「家計簿に入れる」, with 取り消す): taken out at the user's call, 2026-12-04, tools/REMOVED.md. The
+  // 費用 and exMade kept in the plans are not used; the 家計簿 records it made are kept as they are)
 
   // drawn with the calendar: ① the day's sheet, ⑥ 予定's chips, ⑤ the form (⑧ the gear's count: taken out, 2026-11-30)
   function renderCalSix() {
@@ -34110,7 +34062,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // calendar's settings
   const CAL8_KEEP = ["title", "time", "endTime", "labelId", "place", "mark", "alarms", "travel", "travelBack", "memo", "with", "cost", "url", "count", "endNote"]; // (endNote: kept as it was, though 終わったらお知らせ is taken out, 2026-11-30)
   // (with: kept as it was too, though いっしょの人 is taken out, 2026-12-03; travel too, though 移動時間 is, 2026-12-03;
-  // travelBack too, though 帰りの移動時間 is, 2026-12-04)
+  // travelBack too, though 帰りの移動時間 is, 2026-12-04; cost too, though 費用 is, 2026-12-04)
   const cal8Tpls = () => (calEight && Array.isArray(calSet().dayTpls) ? calSet().dayTpls.filter((x) => x && x.id && typeof x.name === "string" && Array.isArray(x.plans)) : []);
   function cal8TplOf(d) {
     return cal6DayTurns(d).filter((t) => t.days === 1).map((t) => {
@@ -36608,7 +36560,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["この回のメモ", "繰り返しの予定の、この回だけのメモ。ほかの回のメモの一覧も。"], // (ふりかえり, 「予定のあとのひとことと気分。」: taken out with it at the user's call, 2026-12-03, tools/REMOVED.md)
       ["補講・振替", "授業の予定から、日付と時限で入れます。"],
       ["写真・リンク", "予定の写真（この端末だけ）、メモのリンク。"],
-      ["費用", "予定の費用を家計簿に入れます。"],
+      // (費用, 「予定の費用を家計簿に入れます。」: taken out with it at the user's call, 2026-12-04, tools/REMOVED.md)
     ]],
     ["予定（虫めがね）", [
       ["探す", "名前・メモ・場所・ラベルで探す。日付や日数でも。見つかった予定をまとめて変えられます。"], // (人: taken out with いっしょの人 at the user's call, 2026-12-03, tools/REMOVED.md)
@@ -59960,8 +59912,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (① ひとことで追加, a line of メモ and amount put in as it is — a day first (きょう, きのう, おととい, 11/12), a 費目's or a
   // way of paying's name among the words, + first or words of pay for 収入, the 費目 and way of paying of the last record of
   // the same メモ — and what it read as under it while typed: taken out at the user's call, 2026-11-30, tools/REMOVED.md.
-  // The records it put in are kept.) The 費目 the words say (MO2_WORDS, mo2Guess) stays: カレンダー's 費用 put in 家計簿 reads
-  // it (cal6GuessCat)
+  // The records it put in are kept.) The 費目 the words say (MO2_WORDS, mo2Guess) stays, though nothing reads it now:
+  // カレンダー's 費用 put in 家計簿 read it (cal6GuessCat) till that was taken out, 2026-12-04 (kept till the user says)
   var MO2_WORDS = [
     ["交際費", /飲み会|プレゼント|誕生日|お祝い|交際|カラオケ|デート|おごり|奢り|遊び|お土産|おみやげ/],
     ["医療費", /病院|薬|くすり|歯医者|歯科|眼科|皮膚科|内科|整骨|整体|医療|診察|処方|通院/],

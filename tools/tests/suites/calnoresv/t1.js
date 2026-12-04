@@ -28,10 +28,10 @@ const closeSheet = async (p) => {
     if (await p.evaluate(() => document.getElementById("discardAsk")?.open)) { await p.click("#discardYes"); await wait(p, 600); }
   }
 };
-// a form (plan / ed) from its 費用 down (from its URL till that was taken out, 2026-12-03): each shown row, what is in
-// it and the room above it; 予約番号 anywhere in it
+// a form (plan / ed) from its 支度の時間 down (from its 費用 till that was taken out, 2026-12-04; from its URL till that
+// was, 2026-12-03): each shown row, what is in it and the room above it; 予約番号 anywhere in it
 const form = (p, f) => p.evaluate((f) => {
-  const top = document.getElementById(f + "Cost")?.closest(".ffield"), box = top?.parentElement, sheet = document.getElementById("daySheet");
+  const top = document.getElementById(f + "Prep")?.closest(".ffield"), box = top?.parentElement, sheet = document.getElementById("daySheet");
   const shown = (x) => x.getClientRects().length > 0, kids = box ? [...box.children].filter(shown) : [], i = kids.indexOf(top);
   const gapOf = (a, c) => Math.round(c.getBoundingClientRect().top - a.getBoundingClientRect().bottom);
   const fields = box ? [...box.querySelectorAll("input, select, textarea")] : [];
@@ -62,7 +62,7 @@ const openPlan = async (p, md, title) => {
   await p.click("#calAdd"); await wait(p, 800);
   let f = await form(p, "plan");
   ok(!f.resv, "1. 新しい予定: no 予約番号 (no field, no word)", f);
-  ok(JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify(["planCost", "planTel", "planDueKind,planDueDay", "planChecks"]) && f.rows[2].gap === f.rows[1].gap && f.rows[1].gap > 0,
+  ok(JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify(["planPrep", "planTel", "planDueKind,planDueDay", "planChecks"]) && f.rows[2].gap === f.rows[1].gap && f.rows[1].gap > 0,
     "2. 新しい予定: 締め切り right under the phone number, as far from it as the rows are from each other", f.rows);
   await p.fill("#planTitle", "コンサート"); await setVal(p, "planDate", "2026-12-20"); await wait(p, 200);
   await p.fill("#planTel", "06-1111-2222");
@@ -82,7 +82,7 @@ const openPlan = async (p, md, title) => {
   ok(!(await p.$(".cal15-resv, [data-k='resv-copy']")) && !/予約番号|AB-1234/.test(shown), "4. the plan opened: no 予約番号, no コピー of it", shown);
   ok(top[0] === "card pad cal11-quick" && top[1] === "card pad cal13-ph" && (await txt(p, ".cal11-quick")).includes("03-1234-5678"), "5. at its top: 電話をかける, then 写真", top);
   f = await form(p, "ed");
-  ok(!f.resv && JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify(["edCost", "edTel", "edDueKind,edDueDay", "edChecks"]) && f.rows[2].gap === f.rows[1].gap && (await p.inputValue("#edTel")) === "03-1234-5678",
+  ok(!f.resv && JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify(["edPrep", "edTel", "edDueKind,edDueDay", "edChecks"]) && f.rows[2].gap === f.rows[1].gap && (await p.inputValue("#edTel")) === "03-1234-5678",
     "6. its form: no 予約番号, 締め切り right under the phone number", f);
 
   // 7. 文字で送る: no 予約番号, the rest there

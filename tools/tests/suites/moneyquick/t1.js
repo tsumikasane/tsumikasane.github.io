@@ -1,8 +1,9 @@
 // 家計簿's ひとことで追加 (the user's call, 2026-11-30: 「家計簿の家計簿ページの「ひとことで追加」機能を削除して」, asked
 // twice): its line (ひとことで追加 and 追加) and what it read as under it, taken out. None on 家計簿, nor anywhere on the page;
 // the form straight over よく使う. The form still puts a 支出 in, よく使う one more at a press; what ひとことで追加 put in
-// before kept in 明細. The words for a 費目 (MO2_WORDS) kept, as カレンダー's 費用 reads them (病院 → 医療費, 電車 → 交通費)
-// and puts it in 家計簿 so; no errors
+// before kept in 明細. The words for a 費目 (MO2_WORDS) kept in the code; カレンダー's 費用, which read them to put it in
+// 家計簿 (病院 → 医療費, 電車 → 交通費), taken out at the user's call, 2026-12-04 (tools/REMOVED.md): no 費用 and no
+// 家計簿に入れる in those plans opened, nothing put in 家計簿, their 費用 kept; no errors
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -50,19 +51,19 @@ const closeSheet = async (p) => { for (let i = 0; i < 4 && (await p.evaluate(() 
   const rows = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#exList > li[data-ex]")].map((li) => [li.dataset.ex, li.querySelector(".amount")?.textContent])));
   ok(rows.q1 === "920 円" && rows.q2 === "+52,000 円" && ex.some((e) => e.id === "q1") && ex.some((e) => e.id === "q2"), "5. ランチ 920 円 and 給料 +52,000 円 kept in 明細", rows);
   ok(!p.errs.length, "no errors (家計簿)", p.errs);
-  // 6. カレンダー's 費用 into 家計簿: the 費目 its name says, by the words kept (病院 → 医療費, 電車 → 交通費)
+  // 6. カレンダー's 費用 into 家計簿 (which read the words kept: 病院 → 医療費, 電車 → 交通費): taken out at the user's call,
+  // 2026-12-04, tools/REMOVED.md — 病院 and 電車で実家へ opened: no 費用, no 家計簿に入れる; nothing put in 家計簿; their 費用 kept
   await p.goto(p.url().replace(/#.*$/, "") + "#calendar"); await p.reload(); await p.waitForTimeout(1000);
-  await openPlan(p, "11月30日", "病院");
-  const card = await p.evaluate(() => ({ text: document.querySelector(".cal6-money")?.innerText.replace(/\s+/g, " ") || null, cat: document.getElementById("cal6MoneyCat")?.value || null }));
-  ok(card.text && card.text.includes("費用 3,000円") && card.cat === "医療費", "6. 病院's 費用: 医療費, by its name", card);
-  await p.click('.cal6-money [data-k="money-go"]'); await p.waitForTimeout(700);
+  for (const t of ["病院", "電車で実家へ"]) {
+    await openPlan(p, "11月30日", t);
+    const seen = await p.evaluate(() => ({ card: !!document.querySelector(".cal6-money, #cal6MoneyCat, [data-k='money-go']"), title: document.getElementById("edTitle")?.value ?? null, text: document.getElementById("daySheet").innerText }));
+    ok(!seen.card && seen.title === t && !/費用|家計簿に入れる|3,000円|1,200円/.test(seen.text), `6. ${t} opened: no 費用, no 家計簿に入れる (taken out)`, { card: seen.card, title: seen.title, said: seen.text.match(/.{0,20}(費用|家計簿に入れる|3,000円|1,200円).{0,20}/s)?.[0] });
+    await closeSheet(p);
+  }
   ex = await ls(p, "expenses");
-  ok(ex.some((e) => e.amount === 3000 && e.category === "医療費" && e.memo === "病院" && e.date === today && e.kind === "out"), "6. put in 家計簿 as 医療費", ex.filter((e) => e.amount === 3000));
-  await closeSheet(p);
-  await openPlan(p, "11月30日", "電車で実家へ");
-  const cat2 = await p.evaluate(() => document.getElementById("cal6MoneyCat")?.value || null);
-  ok(cat2 === "交通費", "6. 電車で実家へ's 費用: 交通費", cat2);
-  await closeSheet(p);
+  const evs = await ls(p, "events");
+  ok(!ex.some((e) => e.amount === 3000 || e.amount === 1200) && evs.find((e) => e.id === "v1")?.cost === 3000 && evs.find((e) => e.id === "v2")?.cost === 1200,
+    "6. nothing put in 家計簿; their 費用 kept as they were", { ex: ex.filter((e) => e.amount >= 1000), evs });
   ok(!p.errs.length, "no errors (カレンダー)", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

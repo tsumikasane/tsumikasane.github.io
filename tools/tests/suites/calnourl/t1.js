@@ -1,7 +1,8 @@
 // カレンダー (the user's call, 2026-12-03, asked twice): a plan's URL taken out, the whole of it — the field to put it in
 // (新しい予定 and the plan opened, under 費用, with 開く beside it), its line in 文字で送る, its URL in the .ics the plan goes
 // out as (カレンダーのファイル（.ics）で送る), and 「URL」 in カレンダーでできること (tools/REMOVED.md). None of it in the forms:
-// the phone number right under 費用, as far from it as the rows are from each other there; a new plan saved without one. A
+// the phone number right under 費用 (支度の時間 since 費用 was taken out, 2026-12-04), as far from it as the rows are from
+// each other there; a new plan saved without one. A
 // plan with a URL from before: nothing of it shown (no 開く, no link to it), 文字で送る and the .ics without it, the rest
 // there (its name, place and memo); a change saved from the form keeping its URL (the data as it was); 複製 and よく使う
 // making new plans without it. Kept: 場所's 地図 and 経路 (as tall as the field, their words in the middle) and メモのリンク.
@@ -32,10 +33,11 @@ const closeSheet = async (p) => {
     if (await p.evaluate(() => document.getElementById("discardAsk")?.open)) { await p.click("#discardYes"); await wait(p, 600); }
   }
 };
-// a form (plan / ed) from its 費用 down: each shown row, what is in it and the room above it; a URL anywhere in it (a
+// a form (plan / ed) from its 支度の時間 down (from its 費用 till that was taken out, 2026-12-04): each shown row, what is
+// in it and the room above it; a URL anywhere in it (a
 // field for one, 開く, a link to the plan's)
 const form = (p, f, href) => p.evaluate(({ f, href }) => {
-  const top = document.getElementById(f + "Cost")?.closest(".ffield"), box = top?.parentElement, sheet = document.getElementById("daySheet");
+  const top = document.getElementById(f + "Prep")?.closest(".ffield"), box = top?.parentElement, sheet = document.getElementById("daySheet");
   const shown = (x) => x.getClientRects().length > 0, kids = box ? [...box.children].filter(shown) : [], i = kids.indexOf(top);
   const gapOf = (a, c) => Math.round(c.getBoundingClientRect().top - a.getBoundingClientRect().bottom);
   const fields = box ? [...box.querySelectorAll("input, select, textarea")] : [];
@@ -61,12 +63,12 @@ const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1–3. 新しい予定: no URL; the phone number right under 費用; saved without one
+  // 1–3. 新しい予定: no URL; the phone number right under 支度の時間 (費用 between them taken out, 2026-12-04); saved without one
   await p.click("#calAdd"); await wait(p, 800);
   let f = await form(p, "plan");
   ok(!f.url, "1. 新しい予定: no URL (no field, no 開く)", f);
-  ok(JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify(["planCost", "planTel", "planDueKind,planDueDay", "planChecks"]) && f.rows[1].gap > 0 && f.rows[1].gap === f.rows[2].gap,
-    "2. 新しい予定: the phone number right under 費用, as far from it as the rows are from each other", f.rows);
+  ok(JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify(["planPrep", "planTel", "planDueKind,planDueDay", "planChecks"]) && f.rows[1].gap > 0 && f.rows[1].gap === f.rows[2].gap,
+    "2. 新しい予定: the phone number right under 支度の時間, as far from it as the rows are from each other", f.rows);
   await p.fill("#planTitle", "説明会"); await setVal(p, "planDate", "2026-12-15"); await wait(p, 200);
   await p.fill("#planPlace", "ホール"); await p.fill("#planTel", "06-1111-2222");
   await p.evaluate(() => document.getElementById("planTel").scrollIntoView({ block: "center" })); await wait(p, 300);
@@ -82,7 +84,7 @@ const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator
   const shown = await txt(p, "#daySheet");
   ok(!f.url && !shown.includes("example.com/info") && (await p.inputValue("#edPlace")) === "本社" && (await p.inputValue("#edTel")) === "03-1234-5678",
     "4. the plan opened: no URL (no field, no 開く, no link to it); its place and phone number there", { f, shown });
-  ok(JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify(["edCost", "edTel", "edDueKind,edDueDay", "edChecks"]) && f.rows[1].gap === f.rows[2].gap, "5. its form: the phone number right under 費用", f.rows);
+  ok(JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify(["edPrep", "edTel", "edDueKind,edDueDay", "edChecks"]) && f.rows[1].gap === f.rows[2].gap, "5. its form: the phone number right under 支度の時間", f.rows);
   const kept = await p.evaluate(() => {
     const look = (id) => { const a = document.getElementById(id), cs = getComputedStyle(a), r = a.getBoundingClientRect(), box = a.parentElement.querySelector("input").getBoundingClientRect();
       return { shown: a.getClientRects().length > 0, href: a.getAttribute("href") || "", display: cs.display, align: cs.alignItems, h: Math.round(r.height), field: Math.round(box.height) }; };
