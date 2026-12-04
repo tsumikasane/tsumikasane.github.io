@@ -6,6 +6,8 @@
 // there; a change saved from the form keeping its 予約番号 (the data as it was); 複製 opening 新しい予定 without it.
 // カレンダーでできること: 「場所・電話・締め切り」 (予約番号 and 予約番号をコピー out of it; URL too, taken out 2026-12-03),
 // nothing found by 「予約番号」.
+// (電話番号 taken out too, at the user's call, 2026-12-04, calnotel: 締め切り right under 支度の時間 now; a new plan saved with
+// its 締め切り alone; 写真 at the top of 面接, no 電話をかける; 複製 without a phone number; the row 「場所・締め切り」)
 // The other plan as it was; 320 wide, no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -17,7 +19,7 @@ const EVENTS = [
   { id: "e1", title: "ゼミ", date: today, time: "10:00", endTime: "11:30", place: "研究棟", createdAt: 1 },
   { id: "e2", title: "面接", date: "2026-12-08", time: "14:00", endTime: "15:00", place: "本社", tel: "03-1234-5678", resv: "AB-1234", memo: "履歴書を持っていく", createdAt: 2 },
 ];
-const ROW = ["場所・電話・締め切り", "地図や経路を開く、電話をかける、申込や支払いの締め切り。"]; // (URL: taken out, 2026-12-03)
+const ROW = ["場所・締め切り", "地図や経路を開く、申込や支払いの締め切り。"]; // (URL: taken out, 2026-12-03; 電話, 電話をかける: with the phone number, 2026-12-04)
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
@@ -58,32 +60,33 @@ const openPlan = async (p, md, title) => {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1–3. 新しい予定: no 予約番号; 締め切り right under the phone number; saved with its phone number and 締め切り
+  // 1–3. 新しい予定: no 予約番号; 締め切り right under 支度の時間 (under the phone number till that was taken out, 2026-12-04);
+  // saved with its 締め切り
   await p.click("#calAdd"); await wait(p, 800);
   let f = await form(p, "plan");
   ok(!f.resv, "1. 新しい予定: no 予約番号 (no field, no word)", f);
-  ok(JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify(["planPrep", "planTel", "planDueKind,planDueDay", "planChecks"]) && f.rows[2].gap === f.rows[1].gap && f.rows[1].gap > 0,
-    "2. 新しい予定: 締め切り right under the phone number, as far from it as the rows are from each other", f.rows);
+  ok(JSON.stringify(f.rows.slice(0, 3).map((r) => r.what)) === JSON.stringify(["planPrep", "planDueKind,planDueDay", "planChecks"]) && f.rows[2].gap === f.rows[1].gap && f.rows[1].gap > 0,
+    "2. 新しい予定: 締め切り right under 支度の時間 (the phone number taken out), as far from it as the rows are from each other", f.rows);
   await p.fill("#planTitle", "コンサート"); await setVal(p, "planDate", "2026-12-20"); await wait(p, 200);
-  await p.fill("#planTel", "06-1111-2222");
   await p.selectOption("#planDueKind", "pay"); await setVal(p, "planDueDay", "2026-12-10"); await wait(p, 200);
-  await p.evaluate(() => document.getElementById("planTel").scrollIntoView({ block: "center" })); await wait(p, 300);
+  await p.evaluate(() => document.getElementById("planDueKind").scrollIntoView({ block: "center" })); await wait(p, 300);
   await p.screenshot({ path: out + "/calnoresv.png" });
   await p.click("#planSave"); await wait(p, 900);
   const made = (await ls(p, "events")).find((e) => e.title === "コンサート");
-  ok(made && made.date === "2026-12-20" && made.tel === "06-1111-2222" && made.due18?.k === "pay" && made.due18?.d === "2026-12-10" && !("resv" in made),
-    "3. saved: its phone number and 締め切り (支払い 12/10), no 予約番号", made);
+  ok(made && made.date === "2026-12-20" && !("tel" in made) && made.due18?.k === "pay" && made.due18?.d === "2026-12-10" && !("resv" in made),
+    "3. saved: its 締め切り (支払い 12/10), no 予約番号 (nor a phone number: taken out)", made);
   await closeSheet(p);
 
-  // 4–6. 面接, with a 予約番号 from before: none of it shown; 電話をかける, then 写真, at its top; the form as 新しい予定's
+  // 4–6. 面接, with a 予約番号 from before: none of it shown; 写真 at its top (電話をかける over it till that was taken out,
+  // 2026-12-04); the form as 新しい予定's
   await openPlan(p, "12月8日", "面接");
   const top = await p.evaluate(() => [...document.querySelectorAll("#daySheet .card")].filter((x) => x.getClientRects().length).slice(0, 2).map((x) => x.className));
   const shown = await txt(p, "#daySheet");
   ok(!(await p.$(".cal15-resv, [data-k='resv-copy']")) && !/予約番号|AB-1234/.test(shown), "4. the plan opened: no 予約番号, no コピー of it", shown);
-  ok(top[0] === "card pad cal11-quick" && top[1] === "card pad cal13-ph" && (await txt(p, ".cal11-quick")).includes("03-1234-5678"), "5. at its top: 電話をかける, then 写真", top);
+  ok(top[0] === "card pad cal13-ph" && !(await p.$("#daySheet .cal11-quick")), "5. at its top: 写真 (電話をかける taken out)", top);
   f = await form(p, "ed");
-  ok(!f.resv && JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify(["edPrep", "edTel", "edDueKind,edDueDay", "edChecks"]) && f.rows[2].gap === f.rows[1].gap && (await p.inputValue("#edTel")) === "03-1234-5678",
-    "6. its form: no 予約番号, 締め切り right under the phone number", f);
+  ok(!f.resv && JSON.stringify(f.rows.slice(0, 3).map((r) => r.what)) === JSON.stringify(["edPrep", "edDueKind,edDueDay", "edChecks"]) && f.rows[2].gap === f.rows[1].gap && !(await p.$("#edTel")),
+    "6. its form: no 予約番号, 締め切り right under 支度の時間 (no phone number: taken out)", f);
 
   // 7. 文字で送る: no 予約番号, the rest there
   await p.evaluate(() => { window.__shared = []; navigator.share = (d) => { window.__shared.push(d); return Promise.resolve(); }; });
@@ -101,16 +104,16 @@ const openPlan = async (p, md, title) => {
   await openPlan(p, "12月8日", "面接");
   await p.click("#edCopy"); await wait(p, 800);
   f = await form(p, "plan");
-  ok((await p.inputValue("#planTitle")) === "面接" && (await p.inputValue("#planTel")) === "03-1234-5678" && !f.resv, "9. 複製: 新しい予定 with its name and phone number, no 予約番号", f);
+  ok((await p.inputValue("#planTitle")) === "面接" && !(await p.$("#planTel")) && !f.resv, "9. 複製: 新しい予定 with its name, no 予約番号 (nor a phone number: taken out)", f);
   await closeSheet(p);
 
-  // 10–11. カレンダーでできること: 「場所・電話・締め切り」 (URL: taken out, 2026-12-03); nothing found by 「予約番号」
+  // 10–11. カレンダーでできること: 「場所・締め切り」 (URL: taken out, 2026-12-03; 電話, 2026-12-04); nothing found by 「予約番号」
   await p.click("#calSettings"); await wait(p, 900);
   await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
   await p.click("#cal18HelpOpen"); await wait(p, 400);
   const rows = await help(p);
   ok(rows.some((r) => r[0] === "予定を入れる" && r[1] === ROW[0] && r[2] === ROW[1]) && !rows.some((r) => /予約番号/.test(r[1] + r[2])),
-    "10. カレンダーでできること: 「場所・電話・締め切り」, 予約番号 not in it", rows.filter((r) => /場所|予約/.test(r[1] + r[2])));
+    "10. カレンダーでできること: 「場所・締め切り」, 予約番号 not in it", rows.filter((r) => /場所|予約/.test(r[1] + r[2])));
   await p.fill("#cal18HelpFind", "予約番号"); await wait(p, 300);
   const none = await txt(p, "#cal18HelpList");
   await p.fill("#cal18HelpFind", "締め切り"); await wait(p, 300);
@@ -126,7 +129,7 @@ const openPlan = async (p, md, title) => {
   // 13. 320 wide: 新しい予定 and the plan opened, no sideways scroll
   const q = await device(b, { viewport: { width: 320, height: 700 } });
   await q.click("#calAdd"); await wait(q, 800);
-  await q.locator("#planTel").scrollIntoViewIfNeeded();
+  await q.locator("#planDueKind").scrollIntoViewIfNeeded();
   const nf = await form(q, "plan");
   await closeSheet(q);
   await openPlan(q, "12月8日", "面接");

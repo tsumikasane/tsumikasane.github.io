@@ -4377,7 +4377,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 /* ⑦ スタンプを選ぶ */
 .cal10-stamps { display: grid; gap: 8px; }
 .cal10-palette { display: flex; flex-wrap: wrap; gap: 4px; }
-/* カレンダー その11: ① 1週間のひな形 (under the day's), ③ 勉強の記録に, ⑦⑧ 参加する・電話をかける, ⑨ 日付で探す (⑩ 集合: taken out at the user's call, 2026-12-03, tools/REMOVED.md) */
+/* カレンダー その11: ① 1週間のひな形 (under the day's), ③ 勉強の記録に, ⑨ 日付で探す (⑦ 参加する: taken out at the user's call, 2026-11-23; ⑧ 電話をかける, .cal11-quick, and the forms' phone number: 2026-12-04; ⑩ 集合: 2026-12-03; tools/REMOVED.md) */
 .cal11-week-head { margin: 6px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-weight: 600; }
 .cal11-study { display: grid; gap: 8px; margin-bottom: 12px; }
 .cal11-study p { margin: 0; }
@@ -4385,10 +4385,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal11-study-row select { flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
 .cal11-study-row .btn { flex: none; white-space: nowrap; }
 .cal11-study .link-btn { justify-self: start; min-height: 44px; padding-inline: 0; }
-.cal11-quick { display: grid; gap: 8px; margin-bottom: 12px; }
-.cal11-quick .btn { min-height: 44px; text-align: center; text-decoration: none; white-space: normal; }
 .cal11-date { margin-bottom: 12px; }
-#planTel, #edTel { flex: 1 1 auto; min-width: 0; }
 .cal11-night .link-btn { display: inline; min-height: 0; padding: 0; font: inherit; font-weight: 600; }
 /* カレンダー その12: (① 空き時間を送る: taken out, 2026-12-02) ④ いまの授業・次の授業, ⑤ 次の回までにやること, ⑥ この回はお知らせしない, ⑦ 移動が間に合わない, ⑨ お知らせする日, ⑩ 待ち合わせの連絡 (⑧ 声で入れる taken out, 2026-11-23) */
 .cal12-tt { display: grid; gap: 4px; margin-bottom: 12px; }
@@ -19974,7 +19971,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // added meanwhile went with it)
     const before = JSON.parse(JSON.stringify(e)), made = [];
     const saved = (msg) => flash(msg, () => act(async () => { if (made.length) takeBack(events, made); await events.set(before.id, before); flash("元に戻しました"); }));
-    const fields = { title, date, time: time || undefined, labelId, endDate: undefined, endTime: undefined, memo: undefined, place: undefined, alarms: undefined, count: undefined, ten: undefined, cands: undefined, checks: undefined, ...rest }; // (travel: kept as it was, 移動時間 taken out at the user's call, 2026-12-03; travelBack too, 帰りの移動時間 taken out, 2026-12-04; cost too, 費用 taken out, 2026-12-04)
+    const fields = { title, date, time: time || undefined, labelId, endDate: undefined, endTime: undefined, memo: undefined, place: undefined, alarms: undefined, count: undefined, ten: undefined, cands: undefined, checks: undefined, ...rest }; // (travel: kept as it was, 移動時間 taken out at the user's call, 2026-12-03; travelBack too, 帰りの移動時間 taken out, 2026-12-04; cost too, 費用 taken out, 2026-12-04; tel too, 電話番号 taken out, 2026-12-04)
     if (e.repeat && editScope === "one") {
       // this turn alone: taken out of the plan, and kept as a plan of its own with what the form says
       const skip = [...new Set([...(e.skip || []), editingStart])], moved = date !== editingStart;
@@ -24758,7 +24755,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月4日 9:51"; // 69c1c082 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月4日 11:48"; // 7392ccab (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -32725,7 +32722,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const e = editingId && events.get(editingId);
     if (!e) { box.replaceChildren(); return; }
     const d = e.repeat ? editingStart || e.date : e.date, act0 = document.activeElement, k = box.contains(act0) ? act0.dataset.k || act0.id : null;
-    setChildren(box, cal11QuickCard(e), cal12MeetCard(e, d), cal13LinkCard(e), cal14TopCards(e, d), cal18DueCard(e), calThree ? cal3EditCards(e, d) : null, cal4EditCards(e, d), cal5EditCards(e, d), cal10EditCards(e, d), cal11StudyCard(e, d), cal12EditCards(e, d), cal13EditCards(e), cal14EditCards(e), cal16EditCards(e, d), cal17EditCards(e, d), calDecideCard(e, editingStart), calChecksCard(e, d)); // (カレンダー その3 ②⑧ first; その11 ⑦⑧ 参加する・電話 over all; その2 ⑩ ふりかえり last, till it was taken out, 2026-12-03; その6 ⑩ 費用's card: taken out, 2026-12-04)
+    setChildren(box, cal12MeetCard(e, d), cal13LinkCard(e), cal14TopCards(e, d), cal18DueCard(e), calThree ? cal3EditCards(e, d) : null, cal4EditCards(e, d), cal5EditCards(e, d), cal10EditCards(e, d), cal11StudyCard(e, d), cal12EditCards(e, d), cal13EditCards(e), cal14EditCards(e), cal16EditCards(e, d), cal17EditCards(e, d), calDecideCard(e, editingStart), calChecksCard(e, d)); // (カレンダー その3 ②⑧ first; その11 ⑦⑧ 参加する・電話 over all till they were taken out, 2026-11-23 and 2026-12-04; その2 ⑩ ふりかえり last, till it was taken out, 2026-12-03; その6 ⑩ 費用's card: taken out, 2026-12-04)
     cal15RenderNav(e, d); // (カレンダー その15 ⑥ 前の予定・次の予定, under the form)
     if (k) { const n = box.querySelector(`[data-k="${k}"]`) || $(k); if (n) n.focus(); }
   }
@@ -34677,14 +34674,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ---------- カレンダー その11 ①〜⑩ (the user's calls, 2026-11-14): a week's plans kept as a ひな形 (①), a plan's own word
   // in its notification (②), a class that is over put in 勉強 (③), いつまで at a press (④), a time in the night asked about
-  // (⑤), the same plan put in twice said before it is (⑥), a plan online and joined at a press (⑦), a phone number to call
-  // (⑧) and a day found by its date (⑨) (when and where to meet before a plan, ⑩: taken out at the user's call,
+  // (⑤), the same plan put in twice said before it is (⑥), a plan online and joined at a press (⑦, taken out 2026-11-23), a phone number to call
+  // (⑧, taken out 2026-12-04) and a day found by its date (⑨) (when and where to meet before a plan, ⑩: taken out at the user's call,
   // 2026-12-03, tools/REMOVED.md) ----------
   // (what was there calls in here; before this part has run, as the page opens, these do nothing: those it calls are
   // function declarations, there from the start)
   var calEleven = false;
   CAL8_KEEP.push("by", "prep", "say", "online", "tel", "meet", "meetPlace"); // (the day's and the week's ひな形 keep them too; meet and meetPlace: kept as they were, though 集合 is taken out, 2026-12-03;
-  // by: kept as it was too, though 移動手段 is taken out, 2026-12-03)
+  // by: kept as it was too, though 移動手段 is taken out, 2026-12-03; tel too, though 電話番号 is, 2026-12-04)
   CAL6_DROP.add("studyMade"); // (a plan copied or moved is not in 勉強 again)
 
   // ① 1週間のひな形: in ひな形 (その8 ④), under the day's, the week of the day open (from the calendar's first weekday)
@@ -34819,22 +34816,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren(p, twin ? [el("span", { class: "phrase" }, `${fmtMDW(d)}には、`), el("span", { class: "phrase" }, `もう「${oneLine(twin.e.title)}」`), el("span", { class: "phrase" }, `（${turnTimeText(twin)}）があります`)] : []);
   }
 
-  // ⑧ 電話: in the forms, a phone number over 持ち物・準備 (under the URL till it was taken out, 2026-12-03); the plan
-  // opened offers 電話をかける at the top. (⑦ オンライン, over
-  // 場所, with 参加する and a day's list's オンライン, taken out: the user's call, 2026-11-23, tools/REMOVED.md; online
-  // kept on a plan stays, and does nothing)
-  for (const f of ["plan", "ed"]) {
-    const tel = el("input", { type: "tel", id: f + "Tel", maxlength: 30, autocomplete: "off", inputmode: "tel", placeholder: "電話番号", "aria-label": "電話番号" });
-    $(f + "Checks").before(el("div", { class: "full ffield" }, tel));
-  }
-  const cal11TelHref = (v) => { const n = String(v || "").normalize("NFKC").replace(/[^\d+#*]/g, ""); return /\d{3,}/.test(n) ? `tel:${n}` : null; };
-  function cal11QuickCard(e) {
-    if (!calEleven || !e) return null;
-    const tel = cal11TelHref(e.tel); // (⑦'s 参加する, an online plan's URL, taken out)
-    if (!tel) return null;
-    return el("div", { class: "card pad cal11-quick" },
-      tel ? el("a", { class: "btn sm ghost", href: tel, "data-k": "tel", "aria-label": `${oneLine(e.tel)} に電話をかける` }, `電話をかける（${oneLine(e.tel)}）`) : null);
-  }
+  // (⑧ 電話: a phone number in the forms, over 持ち物・準備 (under the URL till it was taken out, 2026-12-03), and the
+  // plan opened offering 電話をかける（…） at the top: taken out at the user's call, 2026-12-04, tools/REMOVED.md. A plan's
+  // tel stays in it as it was, not read. ⑦ オンライン, over 場所, with 参加する and a day's list's オンライン: taken out
+  // at the user's call, 2026-11-23, tools/REMOVED.md; online kept on a plan stays, and does nothing)
 
   // ⑨ 日付で探す (予定): words that are a day alone (12/24, あした, 来週の金曜) offer that day to open, over what is found
   function cal11DateCard() {
@@ -34848,19 +34833,18 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // their お知らせ) from it, and it under the plan in a day's list, in its 通知アラーム and in its words sent: taken out at
   // the user's call, 2026-12-03, tools/REMOVED.md; a plan's meet and meetPlace stay in it as they were, not read)
 
-  // the forms: ②⑧ (an empty one taken off; ⑩ 集合: taken out, 2026-12-03)
+  // the forms: ② (an empty one taken off; ⑧ 電話: taken out, 2026-12-04; ⑩ 集合: taken out, 2026-12-03)
   function cal11FormExtras(f) {
     if (!calEleven) return {};
-    const x = { say: undefined, tel: undefined }; // (no online: the one kept stays as it is; nor meet and meetPlace, 集合 taken out, 2026-12-03)
-    const say = oneLine($(f + "Say").value).slice(0, 100), tel = oneLine($(f + "Tel").value).slice(0, 30);
+    const x = { say: undefined }; // (no online: the one kept stays as it is; nor meet and meetPlace, 集合 taken out, 2026-12-03; nor tel, 電話番号 taken out, 2026-12-04)
+    const say = oneLine($(f + "Say").value).slice(0, 100);
     if (say) x.say = say;
-    if (tel) x.tel = tel;
     return x;
   }
   function cal11FillForm(f, e) {
     if (!calEleven) return;
     $(f + "Say").value = typeof e?.say === "string" ? e.say : "";
-    $(f + "Tel").value = typeof e?.tel === "string" ? e.tel : "";
+    // (its tel: ⑧ 電話 taken out, 2026-12-04)
     cal11SyncRows(f);
   }
   function cal11SyncRows(f) {
@@ -36341,7 +36325,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // function declarations, there from the start)
   var calEighteen = false;
 
-  // ① 締め切り (the forms, under the phone number, where 予約番号 was till it was taken out, 2026-12-03): 申込・支払い・
+  // ① 締め切り (the forms, over 持ち物・準備: under the phone number till that was taken out, 2026-12-04, where 予約番号 was
+  // till it was taken out, 2026-12-03): 申込・支払い・
   // キャンセル・提出 or another by a day (the day before the plan at
   // first); at the top of the plan opened with how long is left, over that day's list, and a notification the evening
   // before (20:00) and that morning (9:00), while the plan is still to come
@@ -36356,7 +36341,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       day.disabled = !kind.value;
       if (kind.value && !isDay(day.value)) { const d = $(f + "Date").value; day.value = isDay(d) ? (addDays(d, -1) < todayKey ? todayKey : addDays(d, -1)) : todayKey; }
     });
-    $(f + "Tel").closest(".ffield").after(el("div", { class: "full ffield cal18-due" }, el("span", { class: "cal18-due-w" }, "締め切り"), kind, day));
+    $(f + "Checks").before(el("div", { class: "full ffield cal18-due" }, el("span", { class: "cal18-due-w" }, "締め切り"), kind, day));
   }
   function cal18DueLeft(d) { const n = daysBetween(todayKey, d); return n === 0 ? "きょう" : n === 1 ? "あした" : n > 0 ? `あと${n}日` : "過ぎました"; }
   function cal18DueCard(e) {
@@ -36543,7 +36528,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["アイコン", "予定の名前の前に出すアイコン。"],
       // (予約番号, 「予約番号をコピー」: taken out with it at the user's call, 2026-12-03, tools/REMOVED.md)
       // (URL: taken out at the user's call, 2026-12-03, tools/REMOVED.md)
-      ["場所・電話・締め切り", "地図や経路を開く、電話をかける、申込や支払いの締め切り。"],
+      ["場所・締め切り", "地図や経路を開く、申込や支払いの締め切り。"], // (電話, 「電話をかける」: taken out with the phone number at the user's call, 2026-12-04, tools/REMOVED.md)
       // (ラベルの既定: its words, 「ラベルを選ぶと長さと場所が入ります。名前の言葉でラベルを自動で選べます。」, taken out at the
       // user's call, 2026-12-03, and its name, there alone after that, taken out too the same day; tools/REMOVED.md)
     ]],

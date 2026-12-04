@@ -6,8 +6,10 @@
 // plan with a URL from before: nothing of it shown (no 開く, no link to it), 文字で送る and the .ics without it, the rest
 // there (its name, place and memo); a change saved from the form keeping its URL (the data as it was); 複製 and よく使う
 // making new plans without it. Kept: 場所's 地図 and 経路 (as tall as the field, their words in the middle) and メモのリンク.
-// カレンダーでできること: 「場所・電話・締め切り」, nothing found by 「URL」, 「写真・リンク」 by 「リンク」. The other plans as
+// カレンダーでできること: 「場所・締め切り」 (電話 out of it with the phone number, 2026-12-04), nothing found by 「URL」, 「写真・リンク」 by 「リンク」. The other plans as
 // they were; 320 wide, no sideways scroll; no errors; the real notification server never asked
+// (電話番号 taken out too, at the user's call, 2026-12-04, calnotel: 締め切り right under 支度の時間 now; a new plan saved
+// without a phone number; 面接's kept as it was)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const fs = require("fs");
@@ -22,7 +24,7 @@ const EVENTS = [
   { id: "e3", title: "英会話", date: "2026-11-20", time: "18:00", endTime: "19:00", place: "駅前", url: URL3, createdAt: 3 },
   { id: "e4", title: "英会話", date: "2026-11-27", time: "18:00", endTime: "19:00", place: "駅前", url: URL3, createdAt: 4 },
 ];
-const ROW = ["予定を入れる", "場所・電話・締め切り", "地図や経路を開く、電話をかける、申込や支払いの締め切り。"];
+const ROW = ["予定を入れる", "場所・締め切り", "地図や経路を開く、申込や支払いの締め切り。"]; // (電話, 電話をかける: taken out with the phone number, 2026-12-04)
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
@@ -63,28 +65,29 @@ const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1–3. 新しい予定: no URL; the phone number right under 支度の時間 (費用 between them taken out, 2026-12-04); saved without one
+  // 1–3. 新しい予定: no URL; 締め切り right under 支度の時間 (費用 and the phone number between them taken out, 2026-12-04);
+  // saved without one
   await p.click("#calAdd"); await wait(p, 800);
   let f = await form(p, "plan");
   ok(!f.url, "1. 新しい予定: no URL (no field, no 開く)", f);
-  ok(JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify(["planPrep", "planTel", "planDueKind,planDueDay", "planChecks"]) && f.rows[1].gap > 0 && f.rows[1].gap === f.rows[2].gap,
-    "2. 新しい予定: the phone number right under 支度の時間, as far from it as the rows are from each other", f.rows);
+  ok(JSON.stringify(f.rows.slice(0, 3).map((r) => r.what)) === JSON.stringify(["planPrep", "planDueKind,planDueDay", "planChecks"]) && f.rows[1].gap > 0 && f.rows[1].gap === f.rows[2].gap,
+    "2. 新しい予定: 締め切り right under 支度の時間 (the phone number taken out), as far from it as the rows are from each other", f.rows);
   await p.fill("#planTitle", "説明会"); await setVal(p, "planDate", "2026-12-15"); await wait(p, 200);
-  await p.fill("#planPlace", "ホール"); await p.fill("#planTel", "06-1111-2222");
-  await p.evaluate(() => document.getElementById("planTel").scrollIntoView({ block: "center" })); await wait(p, 300);
+  await p.fill("#planPlace", "ホール"); // (and its phone number till that was taken out, 2026-12-04)
+  await p.evaluate(() => document.getElementById("planDueKind").scrollIntoView({ block: "center" })); await wait(p, 300);
   await p.screenshot({ path: out + "/calnourl.png" });
   await p.click("#planSave"); await wait(p, 900);
   const made = (await ls(p, "events")).find((e) => e.title === "説明会");
-  ok(made && made.date === "2026-12-15" && made.place === "ホール" && made.tel === "06-1111-2222" && !("url" in made), "3. saved: its place and phone number, no URL", made);
+  ok(made && made.date === "2026-12-15" && made.place === "ホール" && !("tel" in made) && !("url" in made), "3. saved: its place, no URL (nor a phone number: taken out)", made);
   await closeSheet(p);
 
   // 4–6. 面接, with a URL from before: nothing of it shown; 地図 and 経路, メモのリンク kept
   await openPlan(p, "12月8日", "面接");
   f = await form(p, "ed", URL1);
   const shown = await txt(p, "#daySheet");
-  ok(!f.url && !shown.includes("example.com/info") && (await p.inputValue("#edPlace")) === "本社" && (await p.inputValue("#edTel")) === "03-1234-5678",
-    "4. the plan opened: no URL (no field, no 開く, no link to it); its place and phone number there", { f, shown });
-  ok(JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify(["edPrep", "edTel", "edDueKind,edDueDay", "edChecks"]) && f.rows[1].gap === f.rows[2].gap, "5. its form: the phone number right under 支度の時間", f.rows);
+  ok(!f.url && !shown.includes("example.com/info") && (await p.inputValue("#edPlace")) === "本社" && !(await p.$("#edTel")),
+    "4. the plan opened: no URL (no field, no 開く, no link to it); its place there (no phone number: taken out)", { f, shown });
+  ok(JSON.stringify(f.rows.slice(0, 3).map((r) => r.what)) === JSON.stringify(["edPrep", "edDueKind,edDueDay", "edChecks"]) && f.rows[1].gap === f.rows[2].gap, "5. its form: 締め切り right under 支度の時間 (the phone number taken out)", f.rows);
   const kept = await p.evaluate(() => {
     const look = (id) => { const a = document.getElementById(id), cs = getComputedStyle(a), r = a.getBoundingClientRect(), box = a.parentElement.querySelector("input").getBoundingClientRect();
       return { shown: a.getClientRects().length > 0, href: a.getAttribute("href") || "", display: cs.display, align: cs.alignItems, h: Math.round(r.height), field: Math.round(box.height) }; };
@@ -130,12 +133,12 @@ const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator
   ok(one && one.time === "18:00" && one.endTime === "19:00" && one.place === "駅前" && !("url" in one), "11a. よく使う: 英会話 on 12/10, no URL", one);
   await closeSheet(p);
 
-  // 12–13. カレンダーでできること: 「場所・電話・締め切り」; nothing found by 「URL」, 写真・リンク by 「リンク」
+  // 12–13. カレンダーでできること: 「場所・締め切り」 (電話: taken out, 2026-12-04); nothing found by 「URL」, 写真・リンク by 「リンク」
   await p.click("#calSettings"); await wait(p, 900);
   await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
   await p.click("#cal18HelpOpen"); await wait(p, 400);
   const rows = await help(p);
-  ok(rows.some((r) => JSON.stringify(r) === JSON.stringify(ROW)) && !rows.some((r) => /URL/i.test(r[1] + r[2])), "12. カレンダーでできること: 「場所・電話・締め切り」, no URL in it", rows.filter((r) => /場所|URL/i.test(r[1] + r[2])));
+  ok(rows.some((r) => JSON.stringify(r) === JSON.stringify(ROW)) && !rows.some((r) => /URL/i.test(r[1] + r[2])), "12. カレンダーでできること: 「場所・締め切り」, no URL in it", rows.filter((r) => /場所|URL/i.test(r[1] + r[2])));
   await p.fill("#cal18HelpFind", "URL"); await wait(p, 300);
   const none = await txt(p, "#cal18HelpList");
   await p.fill("#cal18HelpFind", "リンク"); await wait(p, 300);
@@ -151,7 +154,7 @@ const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator
   // 15. 320 wide: 新しい予定 and the plan opened, no sideways scroll
   const q = await device(b, { viewport: { width: 320, height: 700 } });
   await q.click("#calAdd"); await wait(q, 800);
-  await q.evaluate(() => document.getElementById("planTel").scrollIntoView({ block: "center" })); await wait(q, 200);
+  await q.evaluate(() => document.getElementById("planDueKind").scrollIntoView({ block: "center" })); await wait(q, 200);
   const nf = await form(q, "plan");
   await closeSheet(q);
   await openPlan(q, "12月8日", "面接");

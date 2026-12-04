@@ -64,13 +64,16 @@ let b;
   ok(!(await p.$("#edMeet, #edMeetPlace, #edMeetFoot, #edTravel, #edTravelFoot")), "⑩ (taken out) not in the form: no 集合, no 移動時間 nor 17:30 に出発");
   await closeSheet(p);
 
-  // ⑧ a phone (⑦ オンライン taken out: the user's call, 2026-11-23; its online kept on the plan does nothing)
+  // ⑧ a phone: taken out at the user's call, 2026-12-04 (tools/REMOVED.md): no 電話をかける at the top, no phone number
+  // in the form, the plan's tel kept as it was (⑦ オンライン taken out: the user's call, 2026-11-23; its online kept on the
+  // plan does nothing)
   await openDayOf(p, "11月19日");
   ok(!(await p.evaluate(() => [...document.querySelectorAll("#calDayList .cal-more")].some((x) => x.textContent.includes("オンライン")))), "⑦ no オンライン under its name (taken out)");
   await p.locator("#calDayList .row-btn", { hasText: "オンライン面談" }).first().click(); await p.waitForTimeout(700);
-  const join = await p.evaluate(() => document.querySelector('.cal11-quick [data-k="join"]')?.getAttribute("href")), tel = await p.evaluate(() => document.querySelector('.cal11-quick [data-k="tel"]')?.getAttribute("href"));
-  ok(!join && tel === "tel:0312345678", "⑧ 電話をかける at the top (⑦ 参加する taken out)", [join, tel]);
-  ok(!(await p.$("#edOnline")) && (await p.inputValue("#edTel")) === "03-1234-5678" && await p.isHidden("#edSayRow"), "⑧ in the form, no オンライン (no alarm: no word)");
+  const quick = await p.evaluate(() => [...document.querySelectorAll('#daySheet .cal11-quick, #daySheet [data-k="join"], #daySheet [data-k="tel"], #daySheet a[href^="tel:"]')].map((x) => x.outerHTML.slice(0, 80)));
+  ok(!quick.length && !(await txt(p, "#daySheet")).includes("電話をかける"), "⑧ (taken out) no 電話をかける at the top (⑦ 参加する taken out)", quick);
+  ok(!(await p.$("#edOnline")) && !(await p.$("#edTel")) && await p.isHidden("#edSayRow"), "⑧ (taken out) no phone number in the form, no オンライン (no alarm: no word)");
+  ok((await ev(p, "e6"))?.tel === "03-1234-5678", "⑧ (taken out) the plan's tel kept as it was", await ev(p, "e6"));
   await closeSheet(p);
 
   // ③ the class put in 勉強
@@ -108,18 +111,18 @@ let b;
   ok((await p.inputValue("#planUntil")) === "2026-11-30", "④ 今月末", await p.inputValue("#planUntil"));
   await p.click('#planUntilQuick [data-until="学期の終わり"]'); await p.waitForTimeout(200);
   ok((await p.inputValue("#planUntil")) === "2027-02-10" && (await p.getAttribute('#planUntilQuick [data-until="学期の終わり"]', "aria-pressed")) === "true", "④ 学期の終わり", await p.inputValue("#planUntil"));
-  // ② ⑦ ⑧ put in and saved (⑩ 集合: taken out, 2026-12-03)
+  // ② put in and saved (⑦ オンライン, ⑧ 電話 and ⑩ 集合: taken out, 2026-11-23, 2026-12-04 and 2026-12-03)
   ok(await p.isHidden("#planSayRow"), "② no word while there is no alarm");
   await setVal(p, "planAlarms", "10"); await p.waitForTimeout(200);
   ok(await p.isVisible("#planSayRow"), "② the word once there is one");
   await p.fill("#planSay", "ゴミ袋を買う");
   ok(!(await p.$("#planTravel")), "no 移動時間 in the new plan's form (taken out, 2026-12-03)");
   ok(!(await p.$("#planOnline")), "⑦ no オンライン in the new plan's form (taken out)");
-  await p.fill("#planTel", "090-0000-1111");
+  ok(!(await p.$("#planTel")), "⑧ no phone number in the new plan's form (taken out, 2026-12-04)");
   ok(!(await p.$("#planMeet, #planMeetPlace")), "⑩ no 集合の時刻 nor 集合場所 in the new plan's form (taken out)");
   await p.click("#planSave"); await p.waitForTimeout(800);
   const made = (await ls(p, "events")).find((e) => e.title === "掃除");
-  ok(made && made.repeat === "weekly" && made.repeatUntil === "2027-02-10" && made.say === "ゴミ袋を買う" && !made.online && made.tel === "090-0000-1111" && !("meet" in made) && !("meetPlace" in made) && !("travel" in made) && made.time === "14:00", "②④⑧ saved (⑩ no meet, no travel: taken out)", made);
+  ok(made && made.repeat === "weekly" && made.repeatUntil === "2027-02-10" && made.say === "ゴミ袋を買う" && !made.online && !("tel" in made) && !("meet" in made) && !("meetPlace" in made) && !("travel" in made) && made.time === "14:00", "②④ saved (⑧ no tel, ⑩ no meet, no travel: taken out)", made);
   await closeSheet(p);
 
   // ⑨ a day found by its date

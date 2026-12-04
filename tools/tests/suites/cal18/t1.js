@@ -120,7 +120,7 @@ let b;
   await p.click("#cal18HelpOpen"); await p.waitForTimeout(400);
   await p.fill("#cal18HelpFind", "締め切り"); await p.waitForTimeout(300);
   const found = await p.evaluate(() => [...document.querySelectorAll("#cal18HelpList dt")].map((x) => x.textContent));
-  ok(found.includes("場所・電話・締め切り") && found.length >= 2, "⑥ looked for", found); // (URL out of it, taken out 2026-12-03)
+  ok(found.includes("場所・締め切り") && found.length >= 2, "⑥ looked for", found); // (URL out of it, taken out 2026-12-03; 電話 too, with the phone number, 2026-12-04)
   await p.fill("#cal18HelpFind", "あいうえおかきくけこ"); await p.waitForTimeout(300);
   ok((await txt(p, "#cal18HelpList")).includes("に合うものはありません"), "⑥ none");
   await closeSheet(p);
