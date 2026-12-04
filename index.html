@@ -21576,6 +21576,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("span", { class: "dt-val" + (/^[\d.,]+$/.test(big) ? "" : " word") }, big, unit ? el("small", {}, unit) : null),
       sub ? el("span", { class: "sub dt-sub" }, sub) : null);
   }
+  // ダイエット's three done for the day, as its tile's columns say them: からだ's 体重 put in, 食事 recorded, 運動's menu all
+  // done. Its ✓ (きょう その2 ③) and its going to 完了 (きょう まだ・完了: the user's call, 2026-12-04) both by it
+  function dietDayDone(d) {
+    return num(weights.get(d)?.kg) > 0 && meals.items.some((m) => m.date === d) && woMenuDone(d);
+  }
   // a day's menu (運動のメニュー) all done: its run as far as it says (one recorded without a distance counts), and every move
   // as many sets as it says, by the 種目's name recorded (the user's call: きょう's tile says only whether)
   function woMenuDone(day) {
@@ -21846,7 +21851,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // with some done today, きょうの運動's menu all done, ダイエット's three, and some 勉強 (きょうの予定's, the plans all over:
     // gone with its tile, 2026-12-03)
     const doneOf = { journal: !!j?.text, routine: rts.length > 0 && !rtLeft.length, todo: dueToday + overdue === 0 && todoDone > 0, move: mvRows.length > 0 && mvRows.every((r) => r.done),
-      diet: num(wToday?.kg) > 0 && ms.length > 0 && woMenuDone(todayKey), study: stMins > 0 };
+      diet: dietDayDone(todayKey), study: stMins > 0 };
 
     const tiles = [
       tile("tomorrow", null, null, fmtDayLong(tmr), tomorrowRows),
@@ -24823,7 +24828,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月4日 21:57"; // cb3297a5 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 7:29"; // de25d7de (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -55248,10 +55253,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- きょう まだ・完了 (the user's call, 2026-11-25): a bar at the foot of きょう, as ToDo's すべて・完了 and 目標's
   // 進行中・達成, with まだ and 完了. Every tile starts the day in まだ and goes to 完了 by itself for the rest of the day once
   // it is opened (its page, or a sheet, opened from it; a link on it; a press on a part of it with nothing to press) or its
-  // own record is put in today (日記 written, a 勉強, ダイエット's 体重・食事・運動, a ルーティーン checked, a ToDo done, a 予定
-  // or a シフト put in, a goal moved, and the like); the next day every tile is まだ again (the app starts afresh as the day
-  // turns). The tiles opened are kept with the account (設定 "homeDone": the day and their keys, so another device has
-  // them too); the records are read as they are, so one taken back (元に戻す) takes its tile back to まだ. A tile in use on
+  // own record is put in today (日記 written, a 勉強, a ルーティーン checked, a ToDo done, a 予定 or a シフト put in, a goal
+  // moved, and the like); the next day every tile is まだ again (the app starts afresh as the day turns). ダイエット goes
+  // once its からだ・食事・運動 are all done, as its ✓ (dietDayDone), and by that alone: not opened, nor by one of them (the
+  // user's call, 2026-12-04: its 体重, 食事 or 運動 put in, or it opened, took it to 完了 before). The tiles opened are
+  // kept with the account (設定 "homeDone": the day and their keys, so another device has them too); the records are read
+  // as they are, so one taken back (元に戻す) takes its tile back to まだ. A tile in use on
   // its own parts (a check, a field) stays where it is meanwhile and a moment after, as ToDo's checked ones do (the user's
   // call: rows moved under the finger), then goes, the part it went to nudged at the foot.
   // Function declarations and var, as the page may draw before this part has run ----------
@@ -55262,7 +55269,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function hpOpen(k) {
     const s = hpOpened();
-    if (!homeTile(k) || s.has(k)) return;
+    if (!homeTile(k) || k === "diet" || s.has(k)) return; // (ダイエット not kept as opened: by its three alone)
     s.add(k);
     act(() => settings.set("homeDone", { day: todayKey, keys: [...s], updatedAt: Date.now() }));
   }
@@ -55273,7 +55280,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (k === "journal") return !!(journal.get(d)?.text || "").trim();
     if (k === "study") return study.items.some((x) => x.date === d);
     if (k === "move") return workouts.items.some((w) => w.date === d);
-    if (k === "diet") return !!weights.get(d) || meals.items.some((m) => m.date === d) || mealSkips(d).length > 0 || workouts.items.some((w) => w.date === d);
+    if (k === "diet") return dietDayDone(d); // (its three all done: the user's call, 2026-12-04)
     if (k === "routine") return routineDone(d).size > 0;
     if (k === "money") return mo2ZeroDays().has(d) || expenses.items.some((x) => x.date === d && !x.fixed); // (a 固定費 put in by itself not one)
     if (k === "todo") return todos.items.some((t) => t.done && doneDay(t) === d);
@@ -55285,7 +55292,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (k === "h4memo" || k === "h5links") return hpToday(settings.get(k)?.updatedAt);
     return false;
   }
-  function hpPartOf(k, opened = hpOpened()) { return opened.has(k) || hpRecorded(k) ? "done" : "todo"; }
+  function hpPartOf(k, opened = hpOpened()) { return (opened.has(k) && k !== "diet") || hpRecorded(k) ? "done" : "todo"; } // (ダイエット: one opened before kept, not read)
   // a tile in use stays in the part it was in: a moment after a press on it (2 s, by a timer of its own), while a field on
   // it has the focus, and while it is being written on (メモ, あの日から, リンク)
   function hpStay(k) {

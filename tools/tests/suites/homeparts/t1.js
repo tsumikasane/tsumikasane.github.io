@@ -134,8 +134,16 @@ async function open(b, when, d = data(), o = {}) {
   ok((await shown(p)).length === 0, "the next day: 完了 empty");
   await p.close();
 
-  // another device's: the tiles it opened (synced as 設定), in 完了 here too; all in 完了: まだ says so
-  p = await open(b, `${DAY}T10:00:00+09:00`, { ...data(), settings: [{ id: "homeDone", day: DAY, keys: ["goal", "tsumi"], updatedAt: T(DAY, "09:00") }] });
+  // another device's: the tiles it opened (synced as 設定), in 完了 here too; all in 完了: まだ says so. (ダイエット goes by its
+  // からだ・食事・運動 all done today alone, not by being opened (the user's call, 2026-12-04): today's 体重, a meal, and the
+  // Wednesday's menu, a run of 5 km and its three moves of 3 sets, put in)
+  const diet3 = {
+    weights: [{ id: DAY, date: DAY, kg: 61.8, createdAt: T(DAY, "07:30") }],
+    meals: [{ id: "m1", date: DAY, slot: "朝食", text: "パンとたまご", createdAt: T(DAY, "08:00") }],
+    workouts: [{ id: "w1", date: DAY, type: "ランニング", km: 5, minutes: 32, createdAt: T(DAY, "07:00") },
+      ...["ヒップアブダクション", "ショルダープレス", "バックプランク"].map((exercise, i) => ({ id: "w" + (i + 2), date: DAY, type: "筋トレ", exercise, sets: 3, kg: 20, reps: 20, createdAt: T(DAY, "07:40") }))],
+  };
+  p = await open(b, `${DAY}T10:00:00+09:00`, { ...data(), ...diet3, settings: [{ id: "homeDone", day: DAY, keys: ["goal", "tsumi"], updatedAt: T(DAY, "09:00") }] });
   ok(!(await shown(p)).includes("goal") && !(await shown(p)).includes("tsumi"), "opened on another device: not in まだ here");
   const every = await shown(p);
   await p.evaluate(({ P, every, DAY }) => { const l = JSON.parse(localStorage.getItem(P + "settings") || "[]"); l.push({ id: "homeDone", day: DAY, keys: every, updatedAt: Date.now() }); localStorage.setItem(P + "settings", JSON.stringify(l.filter((x, i, a) => x.id !== "homeDone" || i === a.length - 1))); }, { P, every: [...every, "goal", "tsumi"], DAY });
