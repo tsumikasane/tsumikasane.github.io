@@ -119,16 +119,14 @@ async function putBack(p, kept) {
   await close(p);
   await p.click("#goalFindClear"); await p.waitForTimeout(200);
   ok(await p.isVisible("#goalList") && await p.isHidden("#goalFound"), "⑨ cleared: the list back");
-  // ⑩ a 雛形
+  // ⑩ a 雛形: ひな形から始める taken out at the user's call (2026-12-04, tools/REMOVED.md): none in the new goal's sheet; a
+  // goal added as typed, its chart empty, joined to nothing
   await p.click("#goalAdd"); await p.waitForTimeout(600);
-  ok((await txt(p, "#goalTpl")).includes("資格試験") && (await txt(p, "#goalTpl")).includes("就活"), "⑩ the 雛形 in the new goal's sheet");
-  await p.locator("#goalTpl .chip-btn", { hasText: "語学" }).click(); await p.waitForTimeout(200);
-  ok(await p.inputValue("#goalTitle") === "TOEIC ○点をとる" && await p.inputValue("#goalCriterion") === "TOEIC ○点", "⑩ its name and 達成基準 put in");
-  await p.fill("#goalTitle", "TOEIC 900点をとる"); await p.fill("#goalDeadline", "2027-06-30"); await p.dispatchEvent("#goalDeadline", "change");
+  ok(await p.evaluate(() => !document.getElementById("goalTpl") && !document.getElementById("goalView").innerText.includes("ひな形") && ![...document.querySelectorAll("#goalView button")].some((x) => ["資格試験", "ダイエット", "貯金", "語学", "就活", "筋トレ"].includes(x.textContent.trim()))), "⑩ no 雛形 in the new goal's sheet");
+  await p.fill("#goalTitle", "TOEIC 900点をとる"); await p.fill("#goalCriterion", "TOEIC 900点"); await p.fill("#goalDeadline", "2027-06-30"); await p.dispatchEvent("#goalDeadline", "change");
   await p.click("#goalSave"); await p.waitForTimeout(900);
   const ng = (await ls(p, "goals")).find((g) => g.title === "TOEIC 900点をとる");
-  ok(ng && ng.mandala.length === 8 && ng.mandala[0].t === "単語" && ng.mandala[0].c[0].t === "単語帳を1冊決める" && ng.link.kind === "study" && ng.link.since === today, "⑩ the chart made from it, joined to 勉強", ng && { m0: ng.mandala[0], link: ng.link });
-  ok(await p.evaluate(() => [...document.querySelectorAll(".m-cell .m-text")].map((x) => x.textContent).filter(Boolean).length) === 8, "⑩ its eight shown straight away");
+  ok(ng && ng.criterion === "TOEIC 900点" && !(ng.mandala || []).some(Boolean) && !ng.link, "⑩ added as typed: its chart empty, joined to nothing", ng);
   await close(p);
   // ⑤ 見直しのお知らせ: off at first; on, Sunday 20:00 by default, once a week, the goals under way
   await p.click("#goalSettings"); await p.waitForTimeout(500);

@@ -2902,12 +2902,11 @@ form.add .memo-area { display: none; }
 .cal-free-hours select { flex: 0 1 6em; }
 /* (.ics-in, the file buttons under ほかのカレンダー: taken out with them at the user's call, 2026-12-03, tools/REMOVED.md) */
 /* ToDo ①〜⑩ と集中タイマー (2026-11-10). ① the note under お知らせ; ③ what the words say, as chips on the form's grey
-   (⑥ いつものセット's: taken out, 2026-12-03; .td-pick-head kept, 目標's ひな形 using it) */
+   (⑥ いつものセット's: taken out, 2026-12-03; .td-pick-head, kept for 目標's ひな形, taken out with it 2026-12-04) */
 .td-note { margin: -4px 0 0; font-size: var(--t-foot); line-height: 1.4; color: var(--muted); }
 .nl-parse { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -2px 0 0; }
 .nl-parse[hidden] { display: none; }
 .nl-parse .chip-btn { background: var(--fill); box-shadow: none; }
-.td-pick-head { width: 100%; font-size: var(--t-foot); color: var(--muted); }
 /* ② the steps in a ToDo's forms: a row each, its ring, its name and ×, サブタスクを追加 under them; ⑩ its photos */
 .td-steps-edit, .td-photos-edit { display: grid; gap: 4px; }
 .td-edit-head { font-size: var(--t-body); }
@@ -3238,13 +3237,7 @@ ul.list li.rec8-cmp::before { display: none; }
 .goal-hit { display: grid; gap: 2px; padding: 4px 0; }
 .goal-hit-path { font-size: var(--t-foot); color: var(--muted); }
 .goal-hit .chip { margin-inline-start: 6px; }
-/* ⑩ the 雛形, chips over the new goal's form */
-.goal-tpl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 var(--space-2); }
-.goal-tpl:empty { display: none; }
-.goal-tpl .td-pick-head { width: 100%; }
-.goal-tpl .chip-btn { min-height: 36px; background: var(--surface); }
-.goal-tpl .chip-btn[aria-pressed="true"] { background: var(--accent-fill); color: var(--accent-ink); }
-.goal-tpl .sub { width: 100%; margin: 0; }
+/* (⑩ the 雛形's chips over the new goal's form: taken out at the user's call, 2026-12-04, tools/REMOVED.md) */
 /* ⑧ a goal's photo over its block, and in its sheet; ①② under its progress, the records' and the pace */
 .goal-photo { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; margin-bottom: 8px; background: var(--fill); }
 .goal .goal-link, .goal .goal-pace { font-size: var(--t-foot); color: var(--muted); }
@@ -10251,8 +10244,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     <div class="sheet-view" id="goalView" hidden>
       <!-- the name, 達成基準 and 期限 are all needed (the user's call); 達成基準 is one field where 目標値 and 単位 were two.
            分割 is how many levels the goal's mandala chart goes down (the user's call: chosen per goal) -->
-      <!-- ⑩ a goal begun from a 雛形, its eight 要素 and their 行動 written in (the user's call, 2026-11-10) -->
-      <div class="goal-tpl" id="goalTpl"></div>
+      <!-- (⑩ ひな形から始める, a goal begun from a 雛形: taken out at the user's call, 2026-12-04, tools/REMOVED.md) -->
       <form class="add" id="goalForm" autocomplete="off">
         <textarea id="goalTitle" class="full grow" rows="1" placeholder="新たな目標" aria-label="新たな目標" maxlength="200" required></textarea>
         <!-- (目標 その14 ⑥⑤) one like it already; the goals under way at their limit -->
@@ -17033,7 +17025,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const GOAL_MAX_DEPTH = 9;
   const syncGoalSave = () => { $("goalSave").disabled = goalFields.some((id) => !$(id).value.trim()); };
   for (const id of goalFields) for (const type of ["input", "change"]) $(id).addEventListener(type, syncGoalSave);
-  function clearGoalForm() { $("goalForm").reset(); goalSplitNew = 2; goalTplPick = null; renderGoalTpl(); showGoalSplit(); syncGoalSave(); growField($("goalTitle")); growField($("goalCriterion")); }
+  function clearGoalForm() { $("goalForm").reset(); goalSplitNew = 2; showGoalSplit(); syncGoalSave(); growField($("goalTitle")); growField($("goalCriterion")); }
   // a new goal's 分割, with − ＋ beside it, 2 at first
   let goalSplitNew = 2;
   function showGoalSplit() { $("goalSplitValue").textContent = `${goalSplitNew}回`; $("goalSplitMinus").disabled = goalSplitNew <= 1; $("goalSplitPlus").disabled = goalSplitNew >= GOAL_MAX_DEPTH; }
@@ -17044,9 +17036,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     ev.preventDefault();
     const title = $("goalTitle").value.trim(), criterion = $("goalCriterion").value.trim(), deadline = $("goalDeadline").value;
     if (!title || !criterion || !deadline) return;
-    const depth = goalSplitNew, tpl = goalTplPick; // (⑩ a 雛形's cells and the records it goes with)
+    const depth = goalSplitNew;
     act(async () => {
-      const id = await goals.add({ title, criterion, deadline, depth, done: false, createdAt: Date.now(), ...(tpl ? { mandala: tplChart(tpl), ...(tpl.link ? { link: { kind: tpl.link, since: todayKey } } : {}) } : {}) });
+      const id = await goals.add({ title, criterion, deadline, depth, done: false, createdAt: Date.now() });
       clearGoalForm();
       showNewChart(id); // the new goal's chart takes the sheet, to write its elements in straight away
     });
@@ -18986,7 +18978,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function openNewGoal(byKey) {
     if (sheetEl.open) return;
     resetSheet();
-    goalNew = true; syncSheetHead(); syncGoalSave(); renderGoalTpl(); // (⑩)
+    goalNew = true; syncSheetHead(); syncGoalSave();
     presentSheet(byKey, "goal", $("goalTitle"));
   }
   // a new plan: its text ready to type in. What was typed stays if the sheet is pulled away; a fresh form starts on the
@@ -24861,7 +24853,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月4日 16:04"; // 8f948d8e (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月4日 20:10"; // dc63626f (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -29125,7 +29117,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ---------- 目標 ①〜⑩ (the user's calls, 2026-11-10): joined to the records (①), the pace against its 期限 (②), the
   // steps taken (③), ふりかえり (④), 見直しのお知らせ (⑤), a copy (⑥), a cell's memo (⑦), a photo (⑧), goals and cells
-  // looked for (⑨), and 雛形 to begin from (⑩). No 次にやること (the user's call before) ----------
+  // looked for (⑨), and 雛形 to begin from (⑩: its chips taken out at the user's call, 2026-12-04, its words kept for ⑥
+  // マスの候補). No 次にやること (the user's call before) ----------
   const goalStartDay = (g) => (isDay(g.link?.since || "") ? g.link.since : num(g.createdAt) > 0 ? ymd(new Date(num(g.createdAt))) : todayKey);
 
   // ① a goal joined to the app's records: 勉強 (a subject or all), 運動, ラン, 体重, 収支, 日記, ToDo, ルーティーン, counted
@@ -29499,8 +29492,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   $("goalFindClear").addEventListener("pointerdown", (ev) => ev.preventDefault());
   $("goalFindClear").addEventListener("click", () => { goalQuery = ""; $("goalFind").value = ""; renderGoalFound(); $("goalFind").focus(); });
 
-  // ⑩ 雛形 (the user's call): a common goal with its eight 要素 and three 行動 under each written in, pressed in the new goal's
-  // sheet: its name and 達成基準 put in (to be put right), and the chart made with it; joined to the records it goes with
+  // ⑩ 雛形: a common goal with its eight 要素 and three 行動 under each. Its chips over the new goal's form (ひな形から始める,
+  // the chart made with it) taken out at the user's call, 2026-12-04, tools/REMOVED.md; the words kept, ⑥ マスの候補
+  // (cellSuggest, and 候補で埋める with it) giving them
   const GOAL_TEMPLATES = [
     { name: "資格試験", title: "○○の資格試験に合格する", criterion: "本番で合格点をとる", link: "study", els: [
       ["試験を知る", ["出題範囲を確認する", "試験日と申込期限を確認する", "合格点を調べる"]], ["教材", ["参考書を1冊に決める", "問題集をそろえる", "学習アプリを入れる"]],
@@ -29533,25 +29527,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["食事", ["体重×2gのたんぱく質", "トレーニング後に食べる", "間食にプロテイン"]], ["休養", ["7時間寝る", "同じ部位は2日あける", "ストレッチする"]],
       ["記録", ["重さと回数を記録する", "週ごとに重さを上げる", "フォームを動画で見る"]]] },
   ];
-  let goalTplPick = null;
-  function renderGoalTpl() {
-    setChildren($("goalTpl"), el("span", { class: "td-pick-head" }, "ひな形から始める（押すと8つの要素と行動が入ります）"),
-      GOAL_TEMPLATES.map((t) => el("button", { type: "button", class: "chip-btn", "aria-pressed": String(goalTplPick === t), onclick: () => pickGoalTpl(t) }, t.name)),
-      goalTplPick ? el("p", { class: "sub" }, `「${goalTplPick.name}」のマスで始めます。名前の「○」を書きかえてください。`) : null);
-  }
-  function pickGoalTpl(t) {
-    const was = goalTplPick;
-    goalTplPick = was === t ? null : t;
-    // the name and 達成基準 put in when empty, or still the 雛形's own
-    for (const [id, key] of [["goalTitle", "title"], ["goalCriterion", "criterion"]]) {
-      const f = $(id), v = f.value.trim();
-      if (!v || (was && v === was[key])) f.value = goalTplPick ? goalTplPick[key] : "";
-      growField(f);
-    }
-    if (goalTplPick && goalSplitNew < 2) { goalSplitNew = 2; showGoalSplit(); }
-    syncGoalSave(); renderGoalTpl();
-  }
-  const tplChart = (t) => t.els.map(([name, acts]) => ({ t: name, c: [...acts.map((a) => ({ t: a })), ...Array(8 - acts.length).fill(null)] }));
 
   // the block of a goal in the list: ⑧ its photo over it, ① its records' progress, ② its pace
   function goalBlockExtras(g) {
@@ -41836,7 +41811,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["急ぎ × 大事", "まだのマスを、期限・やる日（急ぎ）と、重点目標・重み・いまやる（大事）で4つに分けます。"],
       ["成績表・しまった目標", "「達成」のタブで、達成した目標の成績と、しまった目標を見られます。"]]],
     ["新しい目標", [
-      ["ひな形から作る", "よくある目標から、マスの入った目標を作れます。"],
       ["文字から作る・ファイルから読み込む", "箇条書きや「文字で送る」の文、「ファイルで送る」のファイルから作れます。"],
       ["似た目標", "名前を書くと、似た目標がもうあるときに知らせます。"],
       ["立て方チェック", "具体的か、数字があるか、などを見ます。"]]],
