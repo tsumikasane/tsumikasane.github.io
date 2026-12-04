@@ -57,7 +57,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await p.fill("#goalTitle", "ギターを弾けるようになる"); await p.waitForTimeout(200);
   ok(!(await shown(p, "goalSimilar")), "⑥ none for one unlike any");
   await p.fill("#goalTitle", "TOEIC 900点"); await p.fill("#goalCriterion", "900点をとる");
-  await p.locator("#goalDeadlinePicks .chip-btn", { hasText: "半年後" }).click(); await p.waitForTimeout(200);
+  await p.fill("#goalDeadline", "2027-05-15"); await p.waitForTimeout(200); // (半年後 under its 期限 before: taken out at the user's call, 2026-12-04)
   await p.click("#goalSave"); await p.waitForTimeout(600);
   await p.waitForTimeout(300);
   const gs = await ls(p, "goals"), ng = gs.find((g) => g.title === "TOEIC 900点");

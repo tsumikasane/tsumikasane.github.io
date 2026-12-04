@@ -67,10 +67,10 @@ async function putBack(p, kept) {
   ok(!(await p.$("#goalQuiet")) && !(await p.$("#goalAskTime")), "⑤ ⑨ (taken out) not in 設定");
   await done(p);
   ok(!(await p.$("#goalQuietLine")), "⑤ (taken out) nothing said over the page");
-  // ③ a new goal's 期限 from the usual spans
+  // ③ a new goal's 期限 from the usual spans: taken out of its form at the user's call (2026-12-04, tools/REMOVED.md), none
+  // of the six under its 期限 (a goal's own keep them: below)
   await p.click("#goalAdd"); await p.waitForTimeout(700);
-  await p.locator("#goalDeadlinePicks .chip-btn", { hasText: "年度末" }).click(); await p.waitForTimeout(200);
-  ok((await p.inputValue("#goalDeadline")) === "2027-03-31" && (await p.getAttribute('#goalDeadlinePicks .chip-btn:has-text("年度末")', "aria-pressed")) === "true", "③ a new goal's 期限 at a press", await p.inputValue("#goalDeadline"));
+  ok(!(await p.$("#goalDeadlinePicks")) && !(await p.evaluate(() => [...document.querySelectorAll("#goalForm button")].some((b) => ["1か月後", "3か月後", "半年後", "1年後", "年末", "年度末"].includes(b.textContent.trim())))), "③ (taken out) a new goal's form: no 期限 at a press");
   await p.click("#sheetCancel"); await p.waitForTimeout(500);
 
   // the goal past its 期限

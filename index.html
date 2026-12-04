@@ -10262,8 +10262,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <div class="ffield"><textarea id="goalCriterion" class="grow keep-lines" rows="1" maxlength="100" required></textarea></div>
         <label class="flabel" for="goalDeadline">期限</label>
         <div class="ffield"><input type="date" id="goalDeadline" required></div>
-        <!-- (目標 その13 ③) 期限 from the usual spans -->
-        <div class="field-note six-tags dl-picks" id="goalDeadlinePicks" role="group" aria-label="期限の候補"></div>
+        <!-- (目標 その13 ③ 期限の候補 under its 期限, 1か月後 to 年度末: taken out of a new goal's form at the user's call,
+             2026-12-04, tools/REMOVED.md; a goal's own 目標の内容 keeps them) -->
         <span class="flabel" id="goalSplitLabel">分割</span>
         <div class="ffield">
           <div class="split-step">
@@ -24861,7 +24861,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月4日 15:56"; // e4fb6a34 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月4日 16:04"; // 8f948d8e (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -41643,7 +41643,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     flash(`${go.length}件の期限を${f[1]}延ばしました`, () => act(() => goals.updateMany(was)));
   }
 
-  // ③ 期限の候補: 1か月後 to 1年後, the year's end and the 年度末 (3/31), at a press, in a new goal's form and a goal's own
+  // ③ 期限の候補: 1か月後 to 1年後, the year's end and the 年度末 (3/31), at a press, in a goal's own (目標の内容); a new goal's
+  // form's were taken out at the user's call (2026-12-04, tools/REMOVED.md: 「目標ページの新しい目標について、期限の下にある
+  // 「1か月後 3か月後 半年後 1年後 年末 年度末」のボタンを削除して」)
   function g13PickDays() {
     const y = Number(todayKey.slice(0, 4));
     return [["1か月後", addMonthsDay(todayKey, 1)], ["3か月後", addMonthsDay(todayKey, 3)], ["半年後", addMonthsDay(todayKey, 6)], ["1年後", addMonthsDay(todayKey, 12)],
@@ -41659,7 +41661,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       renderDlPicks(boxId, inputId);
     } }, w)));
   }
-  $("goalDeadline").addEventListener("input", () => { if (goalThirteen) renderDlPicks("goalDeadlinePicks", "goalDeadline"); });
 
   // ④ 印刷する: the chart showing (全体 where two levels lie below, else the eight) on paper, with its name, 達成基準,
   // 期限 and how far it has got; the browser's print (or PDF) on its own
@@ -41780,11 +41781,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     renderExtend(g); renderDlog(g); renderDlPicks("mDeadlinePicks", "mDeadline");
     if (goalNine) renderToc();
   }
-  // the page: ⑦⑥, and ③ in a new goal's form
+  // the page: ⑦⑥ (③ in a new goal's form: taken out, 2026-12-04)
   function renderGoalPageThirteen() {
     if (!goalThirteen) return;
     draw(renderNear); draw(renderBadges);
-    renderDlPicks("goalDeadlinePicks", "goalDeadline");
   }
   goalThirteen = true;
 
@@ -41838,7 +41838,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     ["新しい目標", [
       ["ひな形から作る", "よくある目標から、マスの入った目標を作れます。"],
       ["文字から作る・ファイルから読み込む", "箇条書きや「文字で送る」の文、「ファイルで送る」のファイルから作れます。"],
-      ["期限の候補", "期限の下のボタンで、1か月後・3か月後・半年後・1年後・年末・年度末を入れられます。"],
       ["似た目標", "名前を書くと、似た目標がもうあるときに知らせます。"],
       ["立て方チェック", "具体的か、数字があるか、などを見ます。"]]],
     ["チャート", [
@@ -41887,6 +41886,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["やる気が出ないとき", "なぜ・★のふりかえり・あと少しの節目と、次のマスの小さな一歩を出します。"],
       ["期限を延ばす・期限の変更", "期限が近い・過ぎた目標を1週間〜3か月延ばせます。変えた記録と理由も残ります。"],
       ["目標の内容", "名前・達成基準・期限・メモ。達成基準のチェックリストや「なぜこの目標？」も。"],
+      ["期限の候補", "期限の下のボタンで、1か月後・3か月後・半年後・1年後・年末・年度末を入れられます。"], // (新しい目標's taken out, 2026-12-04: told here, under a goal, where they still are)
       ["中間目標・もし〜なら・やらないこと", "途中の目標や、つまずいたときの決め事、やらないことを書けます。"],
       ["記録とつなぐ・お金・時間", "体重や勉強などの記録、目標に使ったお金、取り組んだ時間。"],
       ["週のノルマ・お知らせ", "1週間に進めるマスの数（おすすめも出ます）、しばらく進めていないとき・取り組む時間のお知らせ。"],
