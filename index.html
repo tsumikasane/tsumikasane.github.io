@@ -24834,7 +24834,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 7:41"; // f6f42de6 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 7:56"; // 1d33b6fd (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -54530,7 +54530,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // day (④), this week against last (⑤), the day's hours in one line (⑥), what can be spent today by the budget (⑦), the
   // one thing to do now (⑧; taken out at the user's call, 2026-11-27), and the records of today done and not (⑩). (⑨, a word of greeting under the date, was
   // taken out: the user's call, 2026-11-16; ② 水分 and ③ きょうのテーマ were taken out: the user's call, 2026-11-20.)
-  // The themes put in stay in 設定 (h3theme) and are read still (きのうのまとめ, the day's picture, 記録's day); water is
+  // The themes put in stay in 設定 (h3theme) and are read still by 記録's day (by きのうのまとめ till its テーマ was taken out,
+  // 2026-12-05; the day's picture went 2026-11-30); water is
   // からだ's own (その2 ⑦). Function declarations and var, as the page may draw before this part has run ----------
   var homeThree = false;
   // the tiles (shown at first; hidden or moved as the others are). ⑩ きょうの記録 and ⑤ 今週のまとめ are on つみかさね's
@@ -54543,8 +54544,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   ];
   // (in the settings' list the tiles made with a list keep a whole row, as ふりかえり's do)
   const H3_FIXED = ["h3line"];
-  // a day's value kept in 設定 (③ きょうのテーマ's, read still; what put it in went with ③, 2026-11-20)
-  function h3Kept(id) { const v = settings.get(id); return v && typeof v.days === "object" && v.days ? v : { days: {} }; }
+  // (h3Kept, a day's value kept in 設定, ③ きょうのテーマ's: gone with its last reader, きのうのまとめ's テーマ, 2026-12-05)
   const h3Rows = (cls, rows) => el("ul", { class: "h3-rows " + cls }, rows);
 
   // ① the year: how much of it is gone (f, 0〜1; year, the whole per cent), shown as a ring with the per cent in its middle
@@ -54576,8 +54576,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ② 水分 (からだ's water, a cup at a press): taken out at the user's call (2026-11-20, tools/REMOVED.md)
 
   // ③ きょうのテーマ (a few words for the day, looked back on as できた or まだ): taken out at the user's call (2026-11-20,
-  // tools/REMOVED.md). What was put in stays in 設定 (h3theme), read as before by きのうのまとめ, the day's picture and 記録's day
-  function h3Theme(day = todayKey) { const x = h3Kept("h3theme").days[day]; return x && typeof x.text === "string" && x.text ? x : null; }
+  // tools/REMOVED.md). What was put in stays in 設定 (h3theme), read as before by 記録's day (rec11DayHome). (h3Theme, a
+  // day's theme for きのうのまとめ: gone with its テーマ, taken out at the user's call, 2026-12-05, tools/REMOVED.md)
 
   // ④ the records kept up day after day: each kind's days on end to today (or to yesterday, today not yet: then today's
   // would make it one more), two days and more, the longest first
@@ -54976,21 +54976,22 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("div", { class: "h3-btns" }, edit)]);
   }
 
-  // ⑥ yesterday, in the morning's hours (as きょうの準備's): ToDo done, 勉強, 運動, 支出, 体重 and the theme
+  // ⑥ yesterday, in the morning's hours (as きょうの準備's): ToDo done, 勉強, 運動, 支出 and 体重. (The theme, 「テーマ「…」
+  // できた」 or まだ, the day's as きょうのテーマ kept it: taken out at the user's call, 2026-12-05, tools/REMOVED.md, as one
+  // can't be put in since きょうのテーマ went, 2026-11-20; the themes kept in 設定, read still by 記録's day)
   function h5YdayTile() {
     if (!homeTwo) return null;
     const w = h2Times(), now = nowMinutes();
     if (!(now >= w.am && now < w.amTo)) return null;
     const y = addDays(todayKey, -1), wo = workouts.items.filter((x) => x.date === y), km = Math.round(sum(wo.filter((x) => x.type === "ランニング"), (x) => num(x.km)) * 100) / 100;
     const done = todos.items.filter((t) => t.done && !t.cancelled && doneDay(t) === y).length, st = sum(study.items.filter((x) => x.date === y), (x) => x.minutes);
-    const spent = sum(expenses.items.filter((x) => x.date === y && x.kind !== "in"), (x) => num(x.amount)), kg = num(weights.get(y)?.kg), th = h3Theme(y);
+    const spent = sum(expenses.items.filter((x) => x.date === y && x.kind !== "in"), (x) => num(x.amount)), kg = num(weights.get(y)?.kg);
     const list = [
       done ? ["ToDo", `${done}件 完了`] : null,
       st > 0 ? ["勉強", durText(st)] : null,
       wo.length ? ["運動", km > 0 ? `ラン ${km} km` : `${wo.length}件`] : null,
       spent ? ["支出", fmtYen(spent)] : null,
       kg > 0 ? ["体重", `${fmtKg(kg)} kg`] : null,
-      th ? ["テーマ", `「${th.text}」${th.done === true ? " できた" : th.done === false ? " まだ" : ""}`] : null,
     ].filter(Boolean);
     return tile("h5yday", null, null, list.length ? `${fmtMDW(y)}` : `${fmtMDW(y)}は、記録がありませんでした`, list.length ? h2Rows(list) : null);
   }
@@ -55170,7 +55171,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     tomorrow: "夜の時刻から。あしたの予定・ToDo・バイト・運動・天気・持ち物。押すと、あしたの準備のページ（予定と持ち物、あしたが期限のToDo、あしたやるToDoを選ぶ）",
     prep: "朝に。バイト、傘、服装、持ち物のチェック", // (「移動時間のある予定の出発前」 and 「出発の時刻」: taken out with 移動時間, 2026-12-03)
     missed: "いつも記録しているのに、きのうの分がないもの。押すと、きのうの日付で開く",
-    h5yday: "朝だけ。きのうのToDo・勉強・運動・支出・体重・テーマ",
+    h5yday: "朝だけ。きのうのToDo・勉強・運動・支出・体重", // (・テーマ: taken out with its row, 2026-12-05)
     weather: "いる場所の天気といまの気温。押すと、1時間ごとの予報や雨・1週間の天気のページ", // (服装のめやす: taken out, 2026-11-27)
     todo: "きょうまでのToDoの数と、上から3つ。その場で完了にできる",
     // (calendar, きょうの予定's: gone with its tile, 2026-12-03)

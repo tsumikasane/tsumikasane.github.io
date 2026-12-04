@@ -35,7 +35,8 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
 
   // ⑥ yesterday
   const yd = await tileTxt(p, "h5yday");
-  ok(["ToDo1件完了", "勉強45分", "運動ラン3km", "支出1,200円", "体重60.0kg", "テーマ「早く寝る」できた"].every((w) => yd.includes(w)) && !yd.includes("気分"), "⑥ yesterday's (no mood: taken out)", yd);
+  // (its テーマ, 「テーマ「早く寝る」できた」, the theme kept in 設定: taken out at the user's call, 2026-12-05, tools/REMOVED.md)
+  ok(["ToDo1件完了", "勉強45分", "運動ラン3km", "支出1,200円", "体重60.0kg"].every((w) => yd.includes(w)) && !yd.includes("気分") && !yd.includes("テーマ") && !yd.includes("早く寝る"), "⑥ yesterday's (no mood: taken out; no テーマ, its theme kept in 設定: taken out 2026-12-05)", yd);
 
   // ⑦ 気分と睡眠 went with きょうの気分 (taken out, the user's call 2026-11-19)
   ok(!(await p.$(".h5-msd")), "⑦ no 気分と睡眠 (taken out)");
