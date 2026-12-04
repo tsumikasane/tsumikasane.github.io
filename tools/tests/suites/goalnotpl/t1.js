@@ -2,7 +2,8 @@
 // ダイエット貯金語学就活筋トレ」機能を削除して」): a new goal's form (＋) without ひな形から始める, neither its words nor the six,
 // the name's field first. A goal added as typed, its chart empty, joined to nothing. The 雛形's words kept for the cells'
 // 候補: a TOEIC goal's empty cell offered 語学's 要素, pressed in; inside リスニング, its 行動. A goal made from one before as
-// it was, its cells and its 記録 (運動の時間) kept. 目標でできること's 新しい目標 without ひな形から作る, the other three kept.
+// it was, its cells and its 記録 (運動の時間) kept. 目標でできること's 新しい目標 without ひな形から作る, the others kept (文字から作る and
+// ファイルから読み込む were taken out after it, 2026-12-04).
 // 320 wide, no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -93,11 +94,12 @@ async function device(b, o = {}) {
   ok(J(g1.mandala) === J(G1.mandala) && J(g1.link) === J(G1.link), "4. opened: its cells and 記録 kept", g1);
   await closeSheet(p); await wait(p, 300);
 
-  // 5. 目標でできること: 新しい目標 without ひな形から作る, the other three kept; 候補で埋める kept under チャート
+  // 5. 目標でできること: 新しい目標 without ひな形から作る, the others kept (文字から作る and ファイルから読み込む taken out after
+  // it, 2026-12-04); 候補で埋める kept under チャート
   await p.click("#goalSettings"); await wait(p, 600);
   await p.click("#goalHelpOpen"); await wait(p, 400);
   const help = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#goalHelpList .help-group")].map((s) => [s.querySelector("h4").textContent.trim(), [...s.querySelectorAll("dt")].map((d) => d.textContent.trim())])));
-  ok(J(help["新しい目標"]) === J(["文字から作る", "似た目標", "立て方チェック"]) && !Object.values(help).flat().some((x) => x.includes("ひな形")), "5. できること: 新しい目標 without ひな形から作る, the other three kept", help["新しい目標"]);
+  ok(J(help["新しい目標"]) === J(["似た目標", "立て方チェック"]) && !Object.values(help).flat().some((x) => x.includes("ひな形")), "5. できること: 新しい目標 without ひな形から作る, 似た目標・立て方チェック kept", help["新しい目標"]);
   ok((help["チャート"] || []).includes("×で埋める・候補で埋める"), "5. できること: 候補で埋める kept", help["チャート"]);
   await p.click("#goalHelpClose"); await wait(p, 200);
   await closeSheet(p);

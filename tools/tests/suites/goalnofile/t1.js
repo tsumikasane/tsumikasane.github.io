@@ -1,10 +1,10 @@
 // 目標 (the user's call, 2026-12-04, asked twice: 「目標ページの新しい目標の「ファイルから目標を読み込む 目標の下の「ファイルで
 // 送る」で書き出したファイルから、マスやメモの入った目標を作れます。 」機能を削除して」): a new goal's sheet (＋) without
-// ファイルから目標を読み込む, neither its button, its file input, its panel nor the words under it. 文字から目標を作る as before,
-// a goal made from its lines. 「ファイルで送る」 under a goal's chart kept: the goal as a file, as before, the words under it no
-// longer sending one to the reading in. 目標でできること's 新しい目標 as 文字から作る; 送る・書き出す still with ファイルで送る. A
-// goal read in from a file before kept as it was, its cells, memo and 中間目標. 320 wide, no sideways scroll; no errors; the
-// real notification server never asked
+// ファイルから目標を読み込む, neither its button, its file input, its panel nor the words under it (文字から目標を作る, beside it,
+// was taken out after it at the user's call, 2026-12-04: goalnotext has it). 「ファイルで送る」 under a goal's chart kept: the
+// goal as a file, as before, the words under it no longer sending one to the reading in. 目標でできること without the reading
+// in; 送る・書き出す still with ファイルで送る. A goal read in from a file before kept as it was, its cells, memo and 中間目標.
+// 320 wide, no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const fs = require("fs");
 const { P, at, phone, seed } = require("./lib");
@@ -20,12 +20,11 @@ const G1 = { id: "g1", title: "TOEIC 800点", criterion: "TOEIC 800点", deadlin
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
 const J = JSON.stringify;
-// the new goal's sheet: anything of the reading in, and 文字から目標を作る
+// the new goal's sheet: anything of the reading in
 const sheet = (p) => p.evaluate(() => {
-  const v = document.getElementById("goalView"), vis = (x) => !!x && x.getClientRects().length > 0;
+  const v = document.getElementById("goalView");
   return { ids: ["goalFileOpen", "goalFileIn", "goalFromFile", "goalFromFileSay", "goalFromFileDone", "goalFromFileGo"].filter((id) => document.getElementById(id)),
-    input: !!v.querySelector('input[type="file"]'), words: ["ファイルから目標", "読み込", "書き出したファイル", "マスやメモの入った目標"].filter((w) => v.innerText.includes(w)),
-    text: vis(document.getElementById("goalFromTextOpen")) && document.getElementById("goalFromTextOpen").textContent.trim() };
+    input: !!v.querySelector('input[type="file"]'), words: ["ファイルから目標", "読み込", "書き出したファイル", "マスやメモの入った目標"].filter((w) => v.innerText.includes(w)) };
 });
 const side = (p) => p.evaluate(() => { const d = document.getElementById("daySheet"); return Math.max(document.documentElement.scrollWidth - innerWidth, d.open ? d.scrollWidth - d.clientWidth : 0); });
 const closeSheet = async (p) => {
@@ -47,22 +46,10 @@ async function device(b, o = {}) {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. 新しい目標 (＋): no ファイルから目標を読み込む, nothing of it; 文字から目標を作る there
+  // 1. 新しい目標 (＋): no ファイルから目標を読み込む, nothing of it
   await p.click("#goalAdd"); await wait(p, 800);
   let s = await sheet(p);
   ok(!s.ids.length && !s.input && !s.words.length, "1. ＋: no ファイルから目標を読み込む, no file input, no panel, not its words", s);
-  ok(s.text === "文字から目標を作る", "1. ＋: 文字から目標を作る kept", s.text);
-
-  // 2. 文字から目標を作る as before: a goal made from its lines, its cells in, its chart opened
-  await p.click("#goalFromTextOpen"); await wait(p, 300);
-  await p.fill("#goalFromTextIn", "【目標】英検2級\n達成基準：二次試験に合格\n期限：2027年2月28日\n⬜ 単語\n　⬜ 単語帳1周\n⬜ 面接"); await wait(p, 300);
-  const say = await p.textContent("#goalFromTextSay");
-  ok(say.startsWith("「英検2級」・マス 3") && say.includes("期限 2/28") && !(await p.isDisabled("#goalFromTextGo")), "2. 文字から: what it makes, ready", say);
-  await p.click("#goalFromTextGo"); await wait(p, 1200);
-  let gs = await ls(p, "goals");
-  const ng = gs.find((g) => g.title === "英検2級");
-  ok(gs.length === 2 && ng?.criterion === "二次試験に合格" && ng.deadline === "2027-02-28" && ng.mandala?.[0]?.t === "単語" && ng.mandala[0].c?.[0]?.t === "単語帳1周" && ng.mandala[1]?.t === "面接", "2. 文字から: made, its cells in", ng);
-  ok(await p.evaluate(() => document.getElementById("daySheet").open && !document.getElementById("mandalaView").hidden), "2. 文字から: its chart opened");
   await closeSheet(p); await wait(p, 300);
 
   // 3. ファイルで送る under the goal's chart kept: the goal as a file, as before; the words under it not about reading in
@@ -76,18 +63,18 @@ async function device(b, o = {}) {
   ok((await p.evaluate(() => [document.getElementById("status").textContent, document.getElementById("sheetStatus").textContent].join("｜"))).includes(`「tsumikasane-goal-${today}.json」を書き出しました`), "3. ファイルで送る: said");
   await closeSheet(p); await wait(p, 300);
 
-  // 4. 目標でできること: 新しい目標 as 文字から作る, no reading in anywhere; 送る・書き出す still with ファイルで送る
+  // 4. 目標でできること: no reading in anywhere; 送る・書き出す still with ファイルで送る
   await p.click("#goalSettings"); await wait(p, 600);
   await p.click("#goalHelpOpen"); await wait(p, 400);
   const help = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#goalHelpList .help-group")].map((s) => [s.querySelector("h4").textContent.trim(), [...s.querySelectorAll("dt")].map((d) => [d.textContent.trim(), d.nextElementSibling?.textContent.trim()])])));
   const rows = Object.values(help).flat();
-  ok(J(help["新しい目標"]?.[0]) === J(["文字から作る", "箇条書きや「文字で送る」の文から作れます。"]) && !rows.some(([t, d]) => (t + d).includes("読み込")), "4. できること: 新しい目標 文字から作る, no reading in", help["新しい目標"]);
+  ok(!rows.some(([t, d]) => (t + d).includes("読み込")), "4. できること: no reading in", help["新しい目標"]);
   ok(rows.some(([t, d]) => t === "送る・書き出す" && d.includes("ファイルで送る")), "4. できること: 送る・書き出す with ファイルで送る kept", rows.find(([t]) => t === "送る・書き出す"));
   await p.click("#goalHelpClose"); await wait(p, 200);
   await closeSheet(p);
 
   // 5. the goal read in from a file before: as it was
-  gs = await ls(p, "goals");
+  const gs = await ls(p, "goals");
   ok(J(gs.find((g) => g.id === "g1")) === J(G1), "5. the goal read in before: as it was", gs.find((g) => g.id === "g1"));
   ok(!p.errs.length && !p.real.length, "5. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
@@ -95,7 +82,7 @@ async function device(b, o = {}) {
   const q = await device(b, { viewport: { width: 320, height: 700 } });
   await q.click("#goalAdd"); await wait(q, 800);
   s = await sheet(q);
-  ok(!s.ids.length && !s.input && !s.words.length && s.text === "文字から目標を作る" && (await side(q)) <= 0, "6. 320 wide: no ファイルから目標を読み込む, no sideways scroll", { s, side: await side(q) });
+  ok(!s.ids.length && !s.input && !s.words.length && (await side(q)) <= 0, "6. 320 wide: no ファイルから目標を読み込む, no sideways scroll", { s, side: await side(q) });
   ok(!q.errs.length && !q.real.length, "6. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 
   await b.close();

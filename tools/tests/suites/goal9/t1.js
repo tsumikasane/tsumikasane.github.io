@@ -44,17 +44,15 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await p.reload(); await p.waitForTimeout(900);
   ok(!(await shown(p, "goalNow")) && (await shown(p, "goalToday")), "① still off after a reload; the rest as before");
 
-  // ⑧ 文字から目標を作る
+  // ⑧ 文字から目標を作る: taken out at the user's call (2026-12-04, tools/REMOVED.md). The new goal's sheet (＋) without it:
+  // no button, box, switch or its words; closed, nothing added
   await p.click("#goalAdd"); await p.waitForTimeout(700);
-  await p.click("#goalFromTextOpen"); await p.waitForTimeout(200);
-  await p.fill("#goalFromTextIn", "【目標】英検2級に合格する\n達成基準：二次試験まで合格\n期限：2027年1月25日（月）・あと 75 日\n進み具合：20%\n\n✅ 単語（1/2）\n　✅ でる順パス単\n　⬜ 熟語（10/50ページ）\n⬜ リスニング\n⬜ 面接");
-  await p.waitForTimeout(200);
-  ok((await txt(p, "#goalFromTextSay")) === "「英検2級に合格する」・マス 5・期限 1/25", "⑧ what it reads", await txt(p, "#goalFromTextSay"));
-  await p.click("#goalFromTextGo"); await p.waitForTimeout(900);
-  const ng = (await ls(p, "goals")).find((g) => g.title === "英検2級に合格する");
-  ok(ng && ng.criterion === "二次試験まで合格" && ng.deadline === "2027-01-25" && ng.depth === 2 && ng.mandala[0].t === "単語" && ng.mandala[0].c[0].t === "でる順パス単" && !ng.mandala[0].c[0].d && ng.mandala[0].c[1].t === "熟語" && ng.mandala[0].c[1].n === 50 && ng.mandala[0].c[1].u === "ページ" && ng.mandala[1].t === "リスニング" && ng.mandala[2].t === "面接" && ng.mandala.length === 8, "⑧ made, its cells unchecked", ng);
-  ok((await W(p, "open")) === ng.id && (await status(p)).includes("文字から「英検2級に合格する」を作りました（マス 5）"), "⑧ its chart opened, and said");
-  await done(p);
+  const gone8 = await p.evaluate(() => ({ ids: ["goalFromTextOpen", "goalFromText", "goalFromTextIn", "goalFromTextDone", "goalFromTextSay", "goalFromTextGo"].filter((id) => document.getElementById(id)),
+    words: ["文字から目標", "この文字で作る", "1行に1マスの箇条書き"].filter((w) => document.getElementById("goalView").innerText.includes(w)) }));
+  ok(!gone8.ids.length && !gone8.words.length, "⑧ (taken out) no 文字から目標を作る in the new goal's sheet", gone8);
+  const n8 = (await ls(p, "goals")).length;
+  await p.click("#sheetCancel"); await p.waitForTimeout(500);
+  ok(!(await p.evaluate(() => document.getElementById("daySheet").open)) && (await ls(p, "goals")).length === n8, "⑧ (taken out) the sheet closed, nothing added");
 
   // TOEIC: ② 目次, ⑩ 複製, ⑥ ロック, ⑦ 達成基準
   await open(p, "TOEIC");

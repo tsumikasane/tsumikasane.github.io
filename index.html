@@ -6939,10 +6939,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 .crit-list li.ok .crit-body > span:first-child { color: var(--muted); }
 .crit-all { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: 12px; background: color-mix(in srgb, var(--c-goal) 12%, var(--surface)); font-weight: 600; }
 .crit-all p { margin: 0; }
-.goal-from-text { gap: 8px; }
-.goal-from-text[hidden] { display: none; }
-.goal-from-text textarea { width: 100%; }
-.goal-from-text p { margin: 0; }
+/* (.goal-from-text, 文字から目標を作る's panel: taken out with it at the user's call, 2026-12-04, tools/REMOVED.md) */
 .gn-list li { display: block; }
 .gn-row { display: grid; gap: 2px; width: 100%; padding: 10px var(--space-2); border: 0; background: none; color: var(--fg); font: inherit; text-align: start; cursor: pointer; }
 .gn-meta { font-size: var(--t-foot); color: var(--muted); }
@@ -10272,15 +10269,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       <p class="group-foot goal-check-new" id="goalCheckNew" role="status" hidden></p>
       <p class="group-foot">分割は、マンダラチャートのマスをさらに8つずつに分ける回数で、1〜9回にできます。2回で本家と同じ形（9×9マス）。あとから変えられます。</p>
       <p class="group-foot" id="goalAlarmFoot">期限の1週間前と前日の朝9時に、通知でお知らせします。</p>
-      <!-- (目標 その9 ⑧) a goal made from words: one sent by 文字で送る, or a list -->
-      <div class="card"><button type="button" class="link-btn sheet-del" id="goalFromTextOpen" aria-expanded="false" aria-controls="goalFromText">文字から目標を作る</button></div>
-      <div class="card pad goal-from-text" id="goalFromText" hidden>
-        <textarea id="goalFromTextIn" class="memo" rows="8" maxlength="8000" placeholder="【目標】TOEIC 800点&#10;達成基準：TOEIC 800点&#10;期限：2027年3月31日&#10;✅ 単語&#10;　⬜ 単語帳1周" aria-label="目標にする文字"></textarea>
-        <label class="m-time-row"><span>✅ のマスは達成にする</span><input type="checkbox" class="switch" role="switch" id="goalFromTextDone"></label>
-        <p class="sub" id="goalFromTextSay" role="status"></p>
-        <div class="m-notes-acts"><button type="button" class="btn sm" id="goalFromTextGo" disabled>この文字で作る</button></div>
-      </div>
-      <p class="group-foot">「文字で送る」で送られた目標や、1行に1マスの箇条書き（1行目が目標の名前。行の頭を空白で下げると、上の行のマスの中）から、マスの入った目標を作れます。</p>
+      <!-- (目標 その9 ⑧ a goal made from words, 「文字から目標を作る」 (one sent by 文字で送る, or a list): taken out at the user's
+           call (2026-12-04, asked twice, tools/REMOVED.md); the goals made from it stay as they are, and 「文字で送る」 under a
+           goal's chart stays) -->
       <!-- (目標 その11 ⑤ a goal read in from a file, 「ファイルから目標を読み込む」: taken out at the user's call (2026-12-04, asked
            twice, tools/REMOVED.md); the goals made from one stay as they are, and 「ファイルで送る」 under a goal's chart stays) -->
     </div>
@@ -24827,7 +24818,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月4日 21:34"; // 9ab8bc39 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月4日 21:43"; // 2985f8f6 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -40345,7 +40336,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ---------- 目標 その9 ①〜⑩ (the user's calls, 2026-11-14): what 目標's page shows, picked (①), a table of contents under
   // the goal (②), the goal to start once this one is achieved (③), this year's goals and its theme (④), this week's cells
-  // done (⑤), a chart locked against changes (⑥), 達成基準 as a checklist (⑦), a goal made from words (⑧), the latest
+  // done (⑤), a chart locked against changes (⑥), 達成基準 as a checklist (⑦), a goal made from words (⑧, taken out at the
+  // user's call, 2026-12-04), the latest
   // ふりかえり of every goal (⑨), and a cell copied with all inside it (⑩) ----------
   // (what was there calls in here as it draws; before this part has run, as the page opens, these do nothing)
   var goalNine = false;
@@ -40537,89 +40529,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       } }, t, el("button", { type: "submit", class: "btn sm" }, "足す")) : null);
   }
 
-  // ⑧ 文字から目標を作る: the words 文字で送る sends (【目標】, 達成基準：, 期限：, then ✅ and ⬜ a cell a line, a step in for the
-  // cells inside), or any list a cell a line (the first line its name; a line put in with spaces, 　 or a tab inside the
-  // one over it). Eight a level, the rest left out and said; 期限 three months on when none is given
-  function parseGoalText(text) {
-    const out = { title: "", criterion: "", deadline: "", cells: [], skipped: 0, n: 0, levels: 0 };
-    const stack = [];
-    let skipAt = -1; // (a line left out: those inside it go with it)
-    const day = (s) => {
-      let m = s.match(/(\d{4})\s*[年/.\-]\s*(\d{1,2})\s*[月/.\-]\s*(\d{1,2})/);
-      if (m) { const d = `${m[1]}-${String(m[2]).padStart(2, "0")}-${String(m[3]).padStart(2, "0")}`; return isDay(d) ? d : ""; }
-      m = s.match(/(\d{1,2})\s*[月/]\s*(\d{1,2})/);
-      if (!m) return "";
-      let d = `${todayKey.slice(0, 4)}-${String(m[1]).padStart(2, "0")}-${String(m[2]).padStart(2, "0")}`;
-      if (isDay(d) && d < todayKey) d = `${Number(todayKey.slice(0, 4)) + 1}${d.slice(4)}`;
-      return isDay(d) ? d : "";
-    };
-    for (const raw of String(text || "").replace(/\r/g, "").split("\n")) {
-      if (!raw.trim()) continue;
-      const lead = raw.match(/^[ 　\t]*/)[0];
-      let level = 0, half = 0;
-      for (const ch of lead) { if (ch === "　" || ch === "\t") level++; else half++; }
-      level += Math.floor(half / 2);
-      let line = raw.trim();
-      let m;
-      if ((m = line.match(/^【目標】\s*(.+)$/))) { out.title = m[1].trim(); continue; }
-      if ((m = line.match(/^達成基準[：:]\s*(.+)$/))) { out.criterion = m[1].trim(); continue; }
-      if ((m = line.match(/^期限[：:]\s*(.+)$/))) { out.deadline = day(m[1]); continue; }
-      if (/^(進み具合|今週のノルマ)[：:]/.test(line) || /に達成しました$|^達成しました$/.test(line)) continue;
-      const done = /^(✅|☑️|☑|✔️|✔)/.test(line);
-      line = line.replace(/^(✅|⬜|☑️|☑|✔️|✔|□|■|・|•|●|○|〇|-|\*|\d+[.)．])\s*/u, "").trim();
-      if (!line) continue;
-      if (!out.title) { out.title = line; continue; }
-      let cnt = null;
-      const cm = line.match(/[（(]\s*(\d+)\s*\/\s*(\d+)\s*([^）)]*)[）)]$/);
-      if (cm) { line = line.slice(0, cm.index).trim(); if (cm[3].trim()) cnt = { v: Number(cm[1]), n: Number(cm[2]), u: cm[3].trim().slice(0, 6) }; }
-      if (!line) continue;
-      const cell = { t: [...line].slice(0, 40).join(""), done, cnt, c: [] };
-      level = Math.min(level, stack.length, GOAL_MAX_DEPTH - 1);
-      if (skipAt >= 0) { if (level > skipAt) { out.skipped++; continue; } skipAt = -1; }
-      const parent = level ? stack[level - 1] : null, sibs = parent ? parent.c : out.cells;
-      if (sibs.length >= 8) { out.skipped++; skipAt = level; continue; }
-      sibs.push(cell);
-      stack.length = level; stack.push(cell);
-      out.n++; out.levels = Math.max(out.levels, level + 1);
-    }
-    return out;
-  }
-  function goalFromParsed(p, keep) {
-    const now = Date.now();
-    const build = (cells) => { const xs = cells.map((x) => {
-      const c = { t: x.t };
-      if (x.cnt && x.cnt.n > 0) { c.n = Math.min(9999, x.cnt.n); c.u = x.cnt.u; if (keep && x.cnt.v > 0) { c.v = Math.min(c.n, x.cnt.v); c.vt = now; } }
-      if (x.c.length) c.c = build(x.c);
-      else if (keep && (x.done || (c.n && c.v >= c.n))) { c.d = true; c.at = now; }
-      return c;
-    }); while (xs.length < 8) xs.push(null); return xs; };
-    const deadline = isDay(p.deadline || "") && p.deadline >= todayKey ? p.deadline : addDays(todayKey, 90);
-    return { title: [...p.title].slice(0, 200).join(""), criterion: [...(p.criterion || p.title)].slice(0, 100).join(""), deadline, depth: Math.max(2, Math.min(GOAL_MAX_DEPTH, p.levels || 1)), done: false, createdAt: now, mandala: build(p.cells) };
-  }
-  function syncFromText() {
-    const p = parseGoalText($("goalFromTextIn").value);
-    $("goalFromTextGo").disabled = !p.title;
-    $("goalFromTextSay").textContent = !p.title ? "" : `「${clip(p.title, 24)}」` + (p.n ? `・マス ${p.n}` : "・マスなし") + (p.deadline ? `・期限 ${fmtMD(p.deadline)}` : "・期限は3か月後に") + (p.skipped ? `・8つをこえた ${p.skipped} 行は入りません` : "");
-  }
-  $("goalFromTextOpen").addEventListener("click", () => {
-    const box = $("goalFromText"), open = box.hidden;
-    box.hidden = !open;
-    $("goalFromTextOpen").setAttribute("aria-expanded", String(open));
-    if (open) { syncFromText(); $("goalFromTextIn").focus(); }
-  });
-  $("goalFromTextIn").addEventListener("input", syncFromText);
-  $("goalFromTextGo").addEventListener("click", () => {
-    const p = parseGoalText($("goalFromTextIn").value);
-    if (!p.title) return;
-    const g = goalFromParsed(p, $("goalFromTextDone").checked);
-    act(async () => {
-      const id = await goals.add(g);
-      $("goalFromTextIn").value = ""; $("goalFromText").hidden = true; $("goalFromTextOpen").setAttribute("aria-expanded", "false"); syncFromText();
-      clearGoalForm();
-      showNewChart(id);
-      flash(`文字から「${clip(g.title, 20)}」を作りました（マス ${p.n}）`, () => { takeBack(goals, [id]); if (mandalaGoal === id) closeSheet(true); });
-    });
-  });
+  // ⑧ 文字から目標を作る (a goal made from the words 文字で送る sends, or from any list a cell a line): taken out at the
+  // user's call (2026-12-04, asked twice, tools/REMOVED.md); the goals made from it stay as they are. まとめて書く (the words
+  // put into a chart's empty cells) reads 文字で送る's words on its own, and stays
 
   // ⑨ 最近のふりかえり: every goal's ふりかえり (その1 ④), the newest first; pressed, its goal opens at its ふりかえり
   let notesAllMore = false;
@@ -40692,7 +40604,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!goalNine) return;
     draw(renderGoalYear); draw(renderNotesAll); applyGoalShow();
   }
-  sheetEl.addEventListener("close", () => { if (sheetEl.open) return; $("goalFromText").hidden = true; $("goalFromTextOpen").setAttribute("aria-expanded", "false"); });
+  // (the sheet closing put 文字から目標を作る's panel away: taken out with it, 2026-12-04)
   goalNine = true;
 
   // ---------- 目標 その10 ①〜⑩ (the user's calls, 2026-11-14): a 見直し in one place (①), things to do some day (②), the
@@ -41743,7 +41655,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["急ぎ × 大事", "まだのマスを、期限・やる日（急ぎ）と、重点目標・重み・いまやる（大事）で4つに分けます。"],
       ["成績表・しまった目標", "「達成」のタブで、達成した目標の成績と、しまった目標を見られます。"]]],
     ["新しい目標", [
-      ["文字から作る", "箇条書きや「文字で送る」の文から作れます。"],
       ["似た目標", "名前を書くと、似た目標がもうあるときに知らせます。"],
       ["立て方チェック", "具体的か、数字があるか、などを見ます。"]]],
     ["チャート", [
