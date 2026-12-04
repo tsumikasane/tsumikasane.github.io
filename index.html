@@ -4959,8 +4959,6 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .bd3-steps-head .seg { flex: none; }
 .bd3-steps-head .seg button { white-space: nowrap; }
 .bd3-steps-title { font-weight: 600; }
-.bd3-part-row { flex: 1; min-width: 0; }
-#bd3PartForm .btn { flex: none; white-space: nowrap; }
 .bd3-steps-next { margin: 8px 0 0; }
 /* ダイエット その4 ①〜⑩ (2026-11-13): ① 食事の写真, ② いつもの, ③ 食事の間隔（2026-11-27 に消した）, ④ 今週の貯金, ⑤ 種目のメモ, ⑦ 運動カレンダー,
    ⑧ 歩数, ⑨ はじめてから */
@@ -9953,14 +9951,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <h3 class="group-head">サイズの目標</h3>
         <form class="add" id="bd2SizeGoalForm" autocomplete="off" onsubmit="return false"><div class="form-rows" id="bd2SizeGoalRows"></div></form>
         <p class="group-foot">決めたサイズは、サイズのグラフに線で出て、あと何 cm かがわかります。</p>
-        <!-- (からだ その3 ⑦) サイズの部位 of one's own: in the day's サイズ, the sheet, the plot and its goals -->
-        <h3 class="group-head">サイズの部位</h3>
-        <ul class="list card" id="bd3PartList" hidden></ul>
-        <form class="add" id="bd3PartForm" autocomplete="off">
-          <label class="flabel" for="bd3PartName">部位を足す</label>
-          <div class="ffield"><input type="text" id="bd3PartName" maxlength="12"><button class="btn ghost sm" type="submit">追加</button></div>
-        </form>
-        <p class="group-foot">ウエスト・胸囲・ヒップ・二の腕・太もものほかに、測りたいところを足せます。体重の記録の「サイズ」とサイズのグラフに出ます。</p>
+        <!-- (からだ その3 ⑦ サイズの部位 of one's own, 部位を足す and its words: taken out at the user's call, 2026-12-05,
+             tools/REMOVED.md; the parts added (settings bd3Parts), the days' cm and the goals kept, bd3PartVals) -->
         <!-- (⑥ 測り忘れのお知らせ: in つみかさね's 毎日の記録のお知らせ since 2026-11-23, the user's call) -->
         <!-- (からだ その2 ⑨) each Monday, the week before's -->
         <h3 class="group-head">週のまとめのお知らせ</h3>
@@ -15443,7 +15435,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       const was = weights.get(date); // first written when (つみかさね's order); one from before that, at its day's noon
       const bmr = dayBmr(kg, was), am = auto ? autoMaintOf(bmr.bmr) : null;
       await weights.write(date, { date, kg, ...(rawFat !== "" ? { fat: Math.round(f * 10) / 10 } : {}), ...bmr,
-        ...(am ? { maint: am, maintAuto: true } : rawMaint !== "" ? { maint: Math.round(m), ...(was?.maintAuto && Math.round(m) === was.maint ? { maintAuto: true } : {}) } : {}), ...(rawIntake !== "" ? { intake: Math.round(i) } : {}), ...sz.sizes, ...bd3KeepComp(was), ...(bodyTwo ? bd2KeepTags(was) : {}),
+        ...(am ? { maint: am, maintAuto: true } : rawMaint !== "" ? { maint: Math.round(m), ...(was?.maintAuto && Math.round(m) === was.maint ? { maintAuto: true } : {}) } : {}), ...(rawIntake !== "" ? { intake: Math.round(i) } : {}), ...sz.sizes, ...bd3KeepComp(was), ...bd3PartVals(was), ...(bodyTwo ? bd2KeepTags(was) : {}),
         createdAt: was?.createdAt || (was ? noonOf(date) : Date.now()), updatedAt: Date.now() });
       if (date === viewDate) wtState.textContent = weights.unsaved ? "保存できませんでした" : "記録しました";
       if (bodyTwo && !weights.unsaved) { const ms = bd2Milestone(date, kg, was); if (ms) flash(ms); } // (その2 ⑤)
@@ -15626,7 +15618,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const r of document.getElementsByName("bodySex")) r.checked = r.value === prof.sex;
     renderPal(); // (活動レベル)
     syncWtCalc();
-    bd3PartsSync(); // (からだ その3 ⑦ the parts of one's own, into SIZES)
     syncWtSizes(entry);
     if (document.activeElement !== $("wtBy")) $("wtBy").value = wtBy(); // (no min: one gone by would stop the form's 保存)
 
@@ -24888,7 +24879,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 8:34"; // 9cc84163 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 8:43"; // f1fc1212 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -44323,7 +44314,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   // one size's goal set (10〜300 cm) or emptied; out of range, the field goes back to the one kept (false)
   function bd2SetSizeGoal(k, raw) {
-    const v = Math.round(Number(raw) * 10) / 10, goals = Object.fromEntries(SIZES.map(([x]) => [x, bd2SizeGoal(x)]).filter(([, g]) => g > 0));
+    // (a part of one's own's, from before ⑦ of その3 went, 2026-12-05: kept, bd3PartVals)
+    const v = Math.round(Number(raw) * 10) / 10, goals = { ...bd3PartVals(bd2SizeGoals()), ...Object.fromEntries(SIZES.map(([x]) => [x, bd2SizeGoal(x)]).filter(([, g]) => g > 0)) };
     if (raw === "") { if (!(k in goals)) return true; delete goals[k]; } else if (v >= 10 && v <= 300) goals[k] = v; else return false;
     act(() => (Object.keys(goals).length ? settings.set("sizeGoals", { ...goals, updatedAt: Date.now() }) : settings.remove("sizeGoals")));
     return true;
@@ -55498,7 +55490,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     else if (was) body.querySelector(`[data-tp="${CSS.escape(was)}"]`)?.focus({ preventScroll: true });
   }
 
-  // ---------- からだ その3 ①〜⑩ (the user's calls, 2026-11-13; ②③ taken off 2026-11-24, ①'s fields on the からだ page 2026-12-05, the user's calls, tools/REMOVED.md): 体組成 (①), 体温 (②), the day's 体調 (③), 寝る時刻 (④) and
+  // ---------- からだ その3 ①〜⑩ (the user's calls, 2026-11-13; ②③ taken off 2026-11-24, ①'s fields on the からだ page and ⑦ 2026-12-05, the user's calls, tools/REMOVED.md): 体組成 (①), 体温 (②), the day's 体調 (③), 寝る時刻 (④) and
   // 水分 (⑤)'s お知らせ, ウエスト身長比 (⑥), サイズの部位 of one's own (⑦), 区切りの目標 (⑧), the days on end recorded (⑨), and
   // 運動 and 摂取 in ふりかえり (⑩). Function declarations and var, as the page may draw before this runs (その2's, after the
   // boot, is asked for only once it has run: bodyTwo) ----------
@@ -55543,46 +55535,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       d === null ? null : `${rangeLabel()}で ${d > 0 ? "+" : d < 0 ? "−" : "±"}${kd[5] ? Math.abs(d).toFixed(1) : Math.abs(Math.round(d))}${kd[2] === "%" ? " ポイント" : kd[2] ? " " + kd[2] : ""}`]));
   }
 
-  // ⑦ サイズの部位 of one's own (settings bd3Parts): put into SIZES after its five, so the day's form, its sheet, the plot and
-  // その2's goals take them as their own; their fields made in the form after 太もも's (the day's values stay on a part taken
-  // away, unseen)
-  function bd3Parts() { const l = settings.get("bd3Parts")?.list; return Array.isArray(l) ? l.filter((p) => p && /^px_[a-z0-9]+$/.test(p.key) && typeof p.name === "string").slice(0, 10) : []; }
-  function bd3PartsSync() {
-    const want = bd3Parts(), form = $("wtForm");
-    if (SIZES.length >= 5) SIZES.splice(5, SIZES.length - 5, ...want.map((p) => [p.key, p.name]));
-    for (const x of form.querySelectorAll(".bd3-part")) if (!want.some((p) => p.key === x.dataset.part)) x.remove();
-    let at = $("wtSize-thigh").closest(".ffield");
-    for (const p of want) {
-      let lab = form.querySelector(`label.bd3-part[data-part="${p.key}"]`), fld = form.querySelector(`div.bd3-part[data-part="${p.key}"]`);
-      if (!lab || !fld) {
-        lab = el("label", { class: "flabel wt-size bd3-part", "data-part": p.key, for: "wtSize-" + p.key, hidden: true }, el("span", { class: "bd3-pname" }, p.name), " ", el("span", { class: "opt" }, "任意"));
-        fld = el("div", { class: "ffield wt-size bd3-part", "data-part": p.key, hidden: true }, el("input", { type: "number", id: "wtSize-" + p.key, step: "0.1", min: 10, max: 300, inputmode: "decimal" }), el("span", { class: "unit" }, "cm"));
-      } else lab.querySelector(".bd3-pname").textContent = p.name;
-      at.after(lab, fld); at = fld;
-    }
-  }
-  function renderBd3Parts() {
-    const list = bd3Parts(), ul = $("bd3PartList");
-    ul.hidden = !list.length;
-    setChildren(ul, list.map((p) => el("li", {}, el("span", { class: "bd3-part-row" }, p.name), delButton(() => bd3PartDrop(p.key), "削除", p.name))));
-  }
-  function bd3PartDrop(key) {
-    const was = settings.get("bd3Parts"), p = bd3Parts().find((x) => x.key === key);
-    if (!p) return;
-    act(() => settings.set("bd3Parts", { list: bd3Parts().filter((x) => x.key !== key), updatedAt: Date.now() }));
-    flash(`サイズの部位「${p.name}」を消しました（記録した数字は残ります）`, () => act(() => settings.set("bd3Parts", { ...(was || {}), updatedAt: Date.now() })));
-  }
-  $("bd3PartForm").addEventListener("submit", (ev) => {
-    ev.preventDefault();
-    const name = oneLine($("bd3PartName").value).slice(0, 12), list = bd3Parts();
-    if (!name) { $("bd3PartName").focus(); return; }
-    if (list.length >= 10) { flash("サイズの部位は10まで足せます"); return; }
-    if ([...SIZES.map(([, n]) => n)].includes(name)) { flash(`「${name}」はもうあります`); return; }
-    const key = "px_" + String(uid()).toLowerCase().replace(/[^a-z0-9]/g, "").slice(-8);
-    act(() => settings.set("bd3Parts", { list: [...list, { key, name }], updatedAt: Date.now() }));
-    $("bd3PartName").value = "";
-    flash(`サイズの部位に「${name}」を足しました`);
-  });
+  // ⑦ サイズの部位 of one's own (部位を足す in the gear, put into SIZES after its five for the day's form, its sheet, the plot,
+  // その2's goals and the table): taken out at the user's call, 2026-12-05, tools/REMOVED.md. The parts added (settings
+  // bd3Parts) kept as they are; what was kept under one (px_…: a day's cm, its goal) kept too, as the page's save writes the
+  // day afresh and a goal set writes the goals afresh: bd3PartVals
+  function bd3PartVals(o) { return o ? Object.fromEntries(Object.entries(o).filter(([k, v]) => /^px_[a-z0-9]+$/.test(k) && v != null)) : {}; }
 
   // ②③ the day's 体温 and 体調 (with a word) and their 7 days: taken out at the user's call (2026-11-24, tools/REMOVED.md).
   // What was put in (bodyDays' temp, cond and note) kept as it is, and read still (記録's day, つみかさね's 体調・睡眠,
@@ -55704,7 +55661,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // as からだ is drawn
-  function renderBd3() { draw(renderBd3Steps); draw(renderBd3Settings); draw(renderBd3Parts); }
+  function renderBd3() { draw(renderBd3Steps); draw(renderBd3Settings); } // (⑦'s list: taken out, 2026-12-05)
 
   // ---------- ダイエット その4 ①〜⑩ (the user's calls, 2026-11-13): 食事's photo, on this device only (①), いつもの組み合わせ
   // (②), the hours between meals (③, taken out at the user's call, 2026-11-27) and the week's calories against its 目安 (④); a move's own memo (⑤), 総負荷量 (⑥), 運動
