@@ -46,17 +46,20 @@ async function putBack(p, kept) {
   let al = await p.evaluate(() => window.__rt2.alarms(Date.now()));
   const at8 = Date.parse(`${D.DAY}T08:00:00+09:00`);
   ok(al.length === 40 && al[0].at === at8 && al[0].tag === `rt2-by:r3:${D.DAY}` && al[0].body === "「薬を飲む」の時間です（朝ごはんのあと）" && al[0].url === "./#routine", "③ the reminders, today's first", al.slice(0, 2));
-  // ⑥ ストレッチ checked: 7日連続, and ① its time on the row
+  // ⑥ ストレッチ checked: 7日連続, and ① its time kept (on the row, 「7:30にやった」 pressed to put it right, till it was
+  // taken out at the user's call, 2026-12-05, tools/REMOVED.md)
   await row(p, "r1").locator(".check").click(); await p.waitForTimeout(300);
   ok((await toast(p)).includes("「ストレッチ」が7日連続になりました"), "⑥ 7日連続 cheered", await toast(p));
-  ok((await rowText(p, "r1")).includes("7:30にやった"), "① 7:30にやった on the row", await rowText(p, "r1"));
-  // ① the time put right: 7:05 (the message's 元に戻す: taken out at the user's call, 2026-12-02)
-  await row(p, "r1").locator(".rt2-at").click(); await p.waitForTimeout(200);
+  ok(!/\d:\d\dにやった/.test(await rowText(p, "r1")) && !(await row(p, "r1").locator(".rt2-at").count()) && (await day(p)).at.r1 === Date.parse(`${D.DAY}T07:30:00+09:00`), "① its time kept, not on the row", { row: await rowText(p, "r1"), at: (await day(p)).at });
+  // ① the time put right: 7:05, from the row's menu (a long press, or a right-click), やった時刻を直す (the message's
+  // 元に戻す: taken out at the user's call, 2026-12-02)
+  await row(p, "r1").locator(".check").click({ button: "right" }); await p.waitForTimeout(300);
+  await p.click("#rt6MenuGroup .ask-btn:has-text('やった時刻を直す')"); await p.waitForTimeout(300);
   ok(await shown(p, "#rt2AtAsk") && (await p.inputValue("#rt2AtInput")) === "07:30" && (await txt(p, "#rt2AtTitle")).includes("「ストレッチ」をやった時刻"), "① the time asked", await txt(p, "#rt2AtTitle"));
   await p.fill("#rt2AtInput", "09:00"); await p.click("#rt2AtSave"); await p.waitForTimeout(200);
   ok(await shown(p, "#rt2AtAsk") && (await txt(p, "#rt2AtTitle")).includes("まだ来ていない時刻"), "① not one still to come", await txt(p, "#rt2AtTitle"));
   await p.fill("#rt2AtInput", "07:05"); await p.click("#rt2AtSave"); await p.waitForTimeout(300);
-  ok(!(await shown(p, "#rt2AtAsk")) && (await day(p)).at.r1 === Date.parse(`${D.DAY}T07:05:00+09:00`) && (await rowText(p, "r1")).includes("7:05にやった"), "① saved as 7:05", (await day(p)).at);
+  ok(!(await shown(p, "#rt2AtAsk")) && (await day(p)).at.r1 === Date.parse(`${D.DAY}T07:05:00+09:00`) && !/\d:\d\dにやった/.test(await rowText(p, "r1")), "① saved as 7:05 (not on the row)", (await day(p)).at);
   ok(await noUndo(p), "① said, with no 元に戻す");
 
   // ⑤ one at a time
@@ -85,7 +88,8 @@ async function putBack(p, kept) {
   ok((await step()).name === "水を飲む" && !(await shown(p, "#rt2StepLater")), "⑤ the last: no あとで");
   await p.click("#rt2StepDone"); await p.waitForTimeout(400);
   ok(!(await shown(p, "#rt2Step")) && (await toast(p)).includes("きょうのルーティーンをぜんぶできました") && (await day(p)).counts.r5 === 8, "⑤ all done: closed, cheered", await toast(p));
-  ok((await txt(p, "#rtFoot")).startsWith("7:30にぜんぶできました"), "① the time all were done", await txt(p, "#rtFoot"));
+  // (① the time all were done before it, 「7:30に」: taken out at the user's call, 2026-12-05, tools/REMOVED.md)
+  ok((await txt(p, "#rtFoot")).startsWith("ぜんぶできました") && !/\d:\d\dにぜんぶ/.test(await txt(p, "#rtFoot")), "① all done said, without the time", await txt(p, "#rtFoot"));
   // ③ today's reminder gone once 薬 is done
   al = await p.evaluate(() => window.__rt2.alarms(Date.now()));
   ok(al.length === 39 && al[0].tag === "rt2-by:r3:2026-11-15", "③ today's gone once done", al.slice(0, 1));

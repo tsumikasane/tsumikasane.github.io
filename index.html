@@ -15241,6 +15241,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function rtRow(r) {
     const d = viewDate, on = rtDoneOn(r, d), auto = on && !rtChecked(r, d), t = rtTarget(r), n = t ? rtCount(r, d) : 0, streak = routineStreak(r.id, d);
     const pass = rt3Skipped(r, d), sub = [pass ? el("span", { class: "rt3-pass" }, rt5Charmed(r, d) ? "おまもり" : "パス") : null, t ? rt7CountBtn(r, d, n, t) : null, ...rt2Sub(r, d, on), ...rt3Sub(r, d, on, pass), ...rt5Sub(r, d, on), ...rt7RowSub(r, d, on, pass), r.link ? (auto ? `${rtLinkWords(r, true)}のでチェック` : `${rtLinkWords(r, false)}自動でチェック`) : null, streak >= 2 ? `${streak}日連続` : null].filter(Boolean); // (その5 ③ おまもり, ⑩ ミニ, ④ まで)
+    // the line's buttons: − (one counted), パスをやめる (その3 ①), ひとこと (その4 ③), ミニでやった and 参考リンク (その5 ⑩ ⑤)
+    const tools = [t && n > 0 ? el("button", { type: "button", class: "rt-minus", "aria-label": `「${r.name}」を1つ減らす`, onclick: () => bumpRoutine(r.id, -1) }, icon("minus", 14)) : null,
+      pass ? el("button", { type: "button", class: "link-btn rt3-unpass", "aria-label": `「${r.name}」のパスをやめる`, onclick: () => rt3Pass(r, d, false) }, "パスをやめる") : null,
+      on && !rt4Note(r, d) ? el("button", { type: "button", class: "link-btn rt3-unpass rt4-note-add", "aria-label": `「${r.name}」にひとことを書く`, onclick: () => openRt4Note(r, d) }, "ひとこと") : null,
+      rt5Buttons(r, d, on, pass)].flat().filter(Boolean);
     return el("li", { class: (on ? "done" : "") + (auto ? " auto" : "") + (rt2Late(r, d) ? " rt2-late-row" : "") + (pass ? " rt3-skipped" : ""), "data-rt": r.id },
       el("button", { type: "button", class: "check" + (t ? " rt-count" : ""), disabled: auto, "aria-label": rtPressWords(r, d), onclick: () => (t ? bumpRoutine(r.id, 1) : toggleRoutine(r.id)) }, // (one counted: one more a tap, past its number too; − takes one off)
         t ? rtRing(n, t, on) : checkMark()),
@@ -15249,11 +15254,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("input", { type: "text", class: "rt-name", value: r.name, maxlength: 40, "aria-label": "項目の名前",
           onchange: (ev) => renameRoutine(r, ev.target), onkeydown: (ev) => { if (ev.key === "Enter" && !ev.isComposing) ev.target.blur(); } }),
         rt2Memo(r) ? el("span", { class: "rt2-memo" }, rt2Memo(r)) : null, // (その2 ② 項目のメモ)
-        sub.length ? el("span", { class: "sub rt-sub" }, el("span", {}, rt2Join(sub)), // (その2 ①③④ in it: when it was done, its time, its minutes)
-          t && n > 0 ? el("button", { type: "button", class: "rt-minus", "aria-label": `「${r.name}」を1つ減らす`, onclick: () => bumpRoutine(r.id, -1) }, icon("minus", 14)) : null,
-          pass ? el("button", { type: "button", class: "link-btn rt3-unpass", "aria-label": `「${r.name}」のパスをやめる`, onclick: () => rt3Pass(r, d, false) }, "パスをやめる") : null,
-          on && !rt4Note(r, d) ? el("button", { type: "button", class: "link-btn rt3-unpass rt4-note-add", "aria-label": `「${r.name}」にひとことを書く`, onclick: () => openRt4Note(r, d) }, "ひとこと") : null, // (その4 ③)
-          rt5Buttons(r, d, on, pass)) : rt5Buttons(r, d, on, pass, true), // (その5 ⑩ ミニでやった, ⑤ 参考リンク)
+        // (その2 ③④ in the line: its time, its minutes. ① 「7:12にやった」, when it was done, pressed to put it right: taken
+        // out at the user's call, 2026-12-05, tools/REMOVED.md; the time kept, put right from the row's long press (やった時刻
+        // を直す), and the line still there where the time had it, for ひとこと and the rest by it)
+        sub.length || (on && rt2At(r, d) && tools.length) ? el("span", { class: "sub rt-sub" }, sub.length ? el("span", {}, rt2Join(sub)) : null, tools)
+          : rt5Buttons(r, d, on, pass, true), // (その5 ⑩ ミニでやった, ⑤ 参考リンク)
         rt4NoteLine(r, d)),
       el("button", { type: "button", class: "icon-btn rt-opts", "aria-label": `「${r.name}」の設定`, "aria-haspopup": "dialog", onclick: (ev) => openRecEdit("rtItem", r.id, ev.detail === 0) }, icon("more", 22)),
       delButton(() => removeWithUndo(routines, r.id), "削除", r.name));
@@ -15263,9 +15268,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // going today, 「ぜんぶできた日が ○日続いています。あと ○ 項目です」: taken out at the user's call, 2026-11-27, tools/REMOVED.md)
   function renderRtFoot(st) {
     const today = viewDate === todayKey, run = st.items.length ? rtAllRun(viewDate) : 0, left = st.items.length - st.done.length;
-    // (その2 ① the time they were all done, ④ the minutes left)
-    const allAt = rt2AllAt(st, viewDate), mins = today && !st.all ? rt2LeftWords(st, viewDate) : "";
-    const words = st.all ? (allAt ? `${rt2Hm(allAt)}に` : "") + "ぜんぶできました" + (run >= 2 ? `（${run}日連続）` : "")
+    // (その2 ④ the minutes left. ① the time they were all done, 「7:14に」 before ぜんぶできました: taken out at the user's
+    // call, 2026-12-05, tools/REMOVED.md)
+    const mins = today && !st.all ? rt2LeftWords(st, viewDate) : "";
+    const words = st.all ? "ぜんぶできました" + (run >= 2 ? `（${run}日連続）` : "")
       : mins ? `のこり ${left} 項目・${mins}` : "";
     const tools = st.items.length ? rt2FootButtons(st, today).filter(Boolean) : []; // (その2 ⑤ 1つずつ進める, ⑦ のこりをぜんぶチェック, その3 ① 項目をパスする)
     setChildren($("rtFoot"), words ? el("p", { class: "rt-all" + (st.all ? " on" : "") }, words) : null,
@@ -24828,7 +24834,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 7:29"; // de25d7de (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 7:41"; // f6f42de6 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -62968,7 +62974,9 @@ ${parts.join("\n")}
   // done, put right if need be (①), an item's メモ (②), a time to do it by and a reminder then (③), the minutes it takes and
   // those left (④), one at a time (⑤), 節目 of days in a row (⑥), the rest checked at once (⑦), those done put below (⑧),
   // the 12 weeks' rates (⑨) and an item's own 12 weeks (⑩). Function declarations and var, as the page may draw before
-  // this runs ----------
+  // this runs. (①'s times shown, 「7:12にやった」 on a row and 「7:14に」 before ぜんぶできました: taken out at the user's call,
+  // 2026-12-05, tools/REMOVED.md. The times are kept as before, put right from a row's long press, and read by その4 ④
+  // ふだんの時刻, その5 ⑨ タイムライン and その6 ⑥ かかった時間, ⑦ チェックした時間帯, ⑧ ふだんやる時刻の順に) ----------
   var rt2Ready = false, rt2AtFor = null, rt2Run = null, rt2Timer = 0, rt2Open = null, rt2Cheered = null;
   var RT2_MEMO = 200, RT2_DOWN = "rtDoneDown", RT2_MILES = [7, 30, 100, 200, 365, 500, 1000];
   function rt2Hm(t) { const x = new Date(t); return `${x.getHours()}:${pad(x.getMinutes())}`; }
@@ -63055,11 +63063,11 @@ ${parts.join("\n")}
     const total = ms.reduce((a, b) => a + b, 0);
     return ms.length === left.length ? `約${rt2Dur(total)}` : `時間を決めた ${ms.length} 項目で約${rt2Dur(total)}`;
   }
-  // a row's line: ① 7:12にやった (pressed, put right), ③ 目安 8:00 or 8:00を過ぎています (today and on), ④ 約5分 (still to do)
+  // a row's line: ③ 目安 8:00 or 8:00を過ぎています (today and on), ④ 約5分 (still to do). (① 7:12にやった, when it was
+  // done, pressed to put it right: taken out at the user's call, 2026-12-05, tools/REMOVED.md)
   function rt2Sub(r, d, on) {
-    const out = [], t = on ? rt2At(r, d) : 0, b = rt2By(r), m = rt2Mins(r), pass = !on && rt3Skipped(r, d); // (その3 ① パス: no time nor minutes)
-    if (t) out.push(el("button", { type: "button", class: "rt2-at", "aria-label": `「${r.name}」を${rt2Hm(t)}にやりました。押すと時刻を直せます`, onclick: () => openRt2At(r, d) }, `${rt2Hm(t)}にやった`));
-    else if (b && !on && !pass && d >= todayKey) out.push(rt2Late(r, d) ? el("span", { class: "rt2-late" }, `${rt2Clock(b)}を過ぎています`) : `目安 ${rt2Clock(b)}`);
+    const out = [], b = rt2By(r), m = rt2Mins(r), pass = !on && rt3Skipped(r, d); // (その3 ① パス: no time nor minutes)
+    if (b && !on && !pass && d >= todayKey) out.push(rt2Late(r, d) ? el("span", { class: "rt2-late" }, `${rt2Clock(b)}を過ぎています`) : `目安 ${rt2Clock(b)}`);
     if (m && !on && !pass) out.push(`約${rt2Dur(m)}`);
     return out;
   }

@@ -65,7 +65,7 @@ const menu = (p) => p.evaluate(() => [...document.querySelectorAll("#rt6MenuGrou
   ok((await txt(p, "#rtFoot .rt-all")) === "のこり 1 項目・約10分", "2. one left, its minutes", await txt(p, "#rtFoot .rt-all"));
   await row(p, "r3").locator(".check").click(); await p.waitForTimeout(500);
   const all = await txt(p, "#rtFoot .rt-all");
-  ok(/^12:00にぜんぶできました（3日連続）$/.test(all) && await p.evaluate(() => document.querySelector("#rtFoot .rt-all")?.classList.contains("on")), "2. all done: ぜんぶできました（3日連続） kept", all);
+  ok(/^ぜんぶできました（3日連続）$/.test(all) && await p.evaluate(() => document.querySelector("#rtFoot .rt-all")?.classList.contains("on")), "2. all done: ぜんぶできました（3日連続） kept", all);
   const days = await ls(p, "routineDays");
   ok(["2026-11-24", "2026-11-25", "2026-11-26"].every((d) => JSON.stringify(days.find((x) => x.id === d)?.done) === JSON.stringify(DAYS(["r1", "r2", "r3"]).find((x) => x.id === d).done))
     && JSON.stringify([...(days.find((x) => x.id === today)?.done || [])].sort()) === '["r1","r2","r3"]', "2. the records as they were (today's checks put in)", days.map((d) => d.id + ":" + d.done.join("+")));
