@@ -5052,10 +5052,6 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 /* (its field over it, a 44px reach, unseen; 16px so the iPhone doesn't zoom in on it) */
 .bd2-sleep-pill input { position: absolute; top: -4px; left: 0; width: 100%; height: calc(100% + 8px); min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 16px; cursor: pointer; -webkit-appearance: none; appearance: none; }
 .bd2-daily .sub { margin: 0; }
-/* ⑩ 取り込み */
-.bd2-import textarea { width: 100%; min-height: 6.5em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
-.bd2-import-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.bd2-import-row label { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-sub); }
 /* ToDo その5 ①〜⑩ (2026-11-11). (① 重要と急ぎ, its four boxes: taken off with 重要, 2026-11-23) */
 /* ② 授業・予定: its words, what to do with them, and the choices opened under them */
 .td5-by { flex-wrap: wrap; align-items: center; gap: 2px 14px; }
@@ -10022,15 +10018,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <p class="group-foot" id="bodyPalFoot"></p>
         <h3 class="group-head">からだの記録</h3>
         <ul class="list card" id="wtList"></ul>
-        <!-- (からだ その2 ⑩) records from another app: a day, a weight and a 体脂肪率 a line -->
-        <h3 class="group-head" id="bd2ImportHead">ほかのアプリから取り込む</h3>
-        <div class="card pad bd2-import">
-          <textarea id="bd2ImportText" rows="4" aria-labelledby="bd2ImportHead" placeholder="2026/11/01,65.2,22.1&#10;2026/11/02,65.0,22.0"></textarea>
-          <p class="sub" id="bd2ImportNote" role="status">日付・体重（・体脂肪率）を1日1行で貼り付けてください。</p>
-          <div class="bd2-import-row"><label><input type="checkbox" id="bd2ImportOver">記録のある日も上書きする</label><button type="button" class="btn sm" id="bd2ImportGo" disabled>取り込む</button></div>
-        </div>
-        <p class="group-foot">ほかの体重アプリや体組成計のアプリで書き出したCSVの、日付・体重・体脂肪率の列を貼り付けると、まとめて記録できます。</p>
-        <p class="group-foot"><span class="phrase">記録を押すと、その日をページで開いて直せます。</span><span class="phrase">× を2回押すと、その日の記録を削除します。</span></p>
+        <!-- (からだ その2 ⑩ ほかのアプリから取り込む, its box, 記録のある日も上書きする, 取り込む and its words, and 「記録を押すと、
+             その日をページで開いて直せます。」 under the list: taken out at the user's call, 2026-12-05, tools/REMOVED.md; the
+             days put in kept) -->
+        <p class="group-foot">× を2回押すと、その日の記録を削除します。</p>
       </div>
     </div>
     <!-- a new plan, from the ＋ beside the calendar's gear: キャンセル and 追加 on the bar, as for a new goal. Its day starts
@@ -24879,7 +24870,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 8:43"; // f1fc1212 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 8:53"; // ba014171 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -44209,7 +44200,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- からだ その2 ①〜⑩ (the user's calls, 2026-11-11): the weight put in from the last one (①; taken out
   // 2026-11-26, tools/REMOVED.md), what happened that day, as tags, and what came of them the day after (②; the buttons taken off 2026-11-25, tools/REMOVED.md), 停滞期 (③), the month as a calendar of weights (④), the
   // 節目 crossed (⑤), サイズの目標 (⑥), 水分 (⑦), 睡眠 (⑧), the week's summary as a notification (⑨) and records from
-  // another app put in from CSV (⑩) ----------
+  // another app put in from CSV (⑩; taken out 2026-12-05, tools/REMOVED.md) ----------
   // (what was there calls in here as it draws; before this part has run, as the page opens, these do nothing)
   var bodyTwo = false;
 
@@ -44417,54 +44408,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   $("bd2WeekOn").addEventListener("change", (ev) => { saveBd2Week({ on: ev.target.checked }); if (ev.target.checked && pushState() === "off") pushEnable().then(renderBd2Week); });
   $("bd2WeekAt").addEventListener("change", (ev) => { if (isHm(ev.target.value)) saveBd2Week({ at: ev.target.value }); });
 
-  // ⑩ ほかのアプリから取り込む: lines of a day, a weight and, after it, a 体脂肪率 (2026/11/01,65.2,22.1; a header line or
-  // others left out), pasted in the gear; what it makes of them said first, then put in, a day already recorded left as it
-  // is (or, picked, written over), with 元に戻す
-  function bd2Parse(text) {
-    const rows = [], bad = [];
-    for (const raw of String(text || "").split(/\r?\n/)) {
-      const line = raw.trim();
-      if (!line) continue;
-      // (a time after the day, in its quotes or not: "2026-11-01 07:30", 2026-11-01T07:30:00+09:00; kg and % after the numbers)
-      const m = line.match(/^"?(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})日?(?:[ T]\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?"?\s*[,\t;]\s*"?([\d.]+) *(?:[kK][gG])?"?(?:\s*[,\t;]\s*"?([\d.]*) *%?"?)?/);
-      if (!m) { if (/\d/.test(line)) bad.push(line); continue; }
-      const d = `${m[1]}-${pad(Number(m[2]))}-${pad(Number(m[3]))}`, kg = Number(m[4]), fat = m[5] ? Number(m[5]) : 0;
-      if (!isDay(d) || d > todayKey || !(kg >= 20 && kg <= 300)) { bad.push(line); continue; }
-      rows.push({ d, kg: Math.round(kg * 10) / 10, fat: fat >= 1 && fat <= 70 ? Math.round(fat * 10) / 10 : 0 });
-    }
-    const byDay = new Map(rows.map((r) => [r.d, r])); // (the last line of a day stands)
-    return { rows: [...byDay.values()].sort((a, b) => a.d.localeCompare(b.d)), bad };
-  }
-  function renderBd2Import() {
-    const p = bd2Parse($("bd2ImportText").value), over = $("bd2ImportOver").checked, had = p.rows.filter((r) => weights.get(r.d)).length;
-    const n = over ? p.rows.length : p.rows.length - had;
-    $("bd2ImportNote").textContent = !p.rows.length ? (p.bad.length ? `読めない行が ${p.bad.length} 行あります。「2026/11/01,65.2,22.1」のように、日付・体重・体脂肪率の順で1日1行にしてください。` : "日付・体重（・体脂肪率）を1日1行で貼り付けてください。")
-      : `${p.rows.length} 日分（${fmtMD(p.rows[0].d)}〜${fmtMD(p.rows[p.rows.length - 1].d)}）を読みました。` + (had ? `うち ${had} 日はもう記録があり、${over ? "上書きします" : "そのままにします"}。` : "") + (p.bad.length ? `読めない行 ${p.bad.length} 行はとばします。` : "");
-    $("bd2ImportGo").disabled = !n;
-    $("bd2ImportGo").textContent = n ? `${n} 日分を取り込む` : "取り込む";
-  }
-  $("bd2ImportText").addEventListener("input", renderBd2Import);
-  $("bd2ImportOver").addEventListener("change", renderBd2Import);
-  $("bd2ImportGo").addEventListener("click", () => {
-    const p = bd2Parse($("bd2ImportText").value), over = $("bd2ImportOver").checked, rows = p.rows.filter((r) => over || !weights.get(r.d));
-    if (!rows.length) return;
-    // all at once, with one save and one redraw (a year's lines pasted); a day new here as a day written is (setAside)
-    const was = rows.map((r) => [r.d, weights.get(r.d) || null]);
-    act(async () => {
-      const list = rows.map((r) => {
-        const old = weights.get(r.d);
-        if (!old) setAside(weights, r.d);
-        return { ...(old || {}), id: r.d, date: r.d, kg: r.kg, ...(r.fat ? { fat: r.fat } : {}), ...dayBmr(r.kg, old), createdAt: old?.createdAt || noonOf(r.d), updatedAt: Date.now() };
-      });
-      await weights.putMany(list);
-    });
-    $("bd2ImportText").value = ""; renderBd2Import();
-    flash(`体重の記録を ${rows.length} 日分取り込みました`, () => act(async () => {
-      const olds = was.filter(([, o]) => o).map(([, o]) => o), fresh = was.filter(([, o]) => !o).map(([d]) => d);
-      if (olds.length) await weights.putMany(olds);
-      if (fresh.length) takeBack(weights, fresh);
-    }));
-  });
+  // ⑩ ほかのアプリから取り込む (lines of a day, a weight and a 体脂肪率 pasted in the gear, put in at a press, a day already
+  // recorded left as it is or written over): taken out at the user's call, 2026-12-05, tools/REMOVED.md. The days put in
+  // kept as they are
 
   // as からだ is drawn
   function renderBodyTwo() { draw(renderBd2Daily); draw(renderBd2Plateau); draw(renderBd2Cal); }

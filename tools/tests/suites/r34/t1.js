@@ -11,8 +11,6 @@ const status = (p) => p.evaluate(() => [document.getElementById("status")?.textC
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
 const W = (p, f, ...a) => p.evaluate(({ f, a }) => window.__bd2[f](...a), { f, a });
 const goDay = (p, d) => require("../rtdaywheel/pick").goDay(p, d, "#sec-diet"); // (からだ's day on wheels since 2026-12-03, the user's call: its date field before)
-// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
-const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 const WHEN = new Date("2026-11-11T07:40:00+09:00");
 const base = () => ({ weights: D.weights(), bodyDays: D.bodyDays(), settings: D.settings() });
 (async () => {
@@ -83,13 +81,13 @@ const base = () => ({ weights: D.weights(), bodyDays: D.bodyDays(), settings: D.
   await q.click("#bd2WeekOn"); await q.waitForTimeout(400);
   const al = await W(q, "alarms", WHEN.getTime());
   ok(al[0]?.tag === "bd2-week:2026-11-16" && al[0].title.startsWith("先週の体重：平均") && al[0].body.includes("記録"), "⑨ next Monday's", al[0]);
-  // ⑩ ほかのアプリから取り込む: three lines, one already recorded, a bad one
-  await q.evaluate(() => document.getElementById("bd2ImportText").scrollIntoView({ block: "center" }));
-  await q.fill("#bd2ImportText", "日付,体重,体脂肪率\n2026/08/01,70.4,25.1\n2026/08/02,70.2,\n2026-10-20,60.0,20.0\nabc"); await q.waitForTimeout(300);
-  ok((await txt(q, "#bd2ImportNote")).startsWith("3 日分（8/1〜10/20）を読みました。うち 1 日はもう記録があり、そのままにします。") && (await txt(q, "#bd2ImportGo")) === "2 日分を取り込む", "⑩ what it read", await txt(q, "#bd2ImportNote"));
-  await q.click("#bd2ImportGo"); await q.waitForTimeout(700);
-  ok((await wt(q, "2026-08-01"))?.kg === 70.4 && (await wt(q, "2026-08-01")).fat === 25.1 && (await wt(q, "2026-08-02"))?.kg === 70.2 && (await wt(q, "2026-10-20")).kg !== 60, "⑩ put in, the one recorded left as it was");
-  ok(await noUndo(q), "⑩ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
+  // ⑩ ほかのアプリから取り込む: taken out at the user's call, 2026-12-05 (tools/REMOVED.md): not in the gear, nor its box,
+  // 記録のある日も上書きする, 取り込む or its words; under からだの記録, 「× を2回押すと、その日の記録を削除します。」 alone
+  const imp = await q.evaluate(() => { const g = document.getElementById("bodyGroup"); return { own: document.querySelectorAll("#bd2ImportHead, #bd2ImportText, #bd2ImportNote, #bd2ImportOver, #bd2ImportGo").length,
+    heads: [...g.querySelectorAll(".group-head")].map((h) => h.textContent.trim()), text: g.textContent.replace(/\s+/g, ""), foot: document.getElementById("wtList").nextElementSibling?.textContent.trim() }; });
+  ok(imp.own === 0 && !imp.heads.includes("ほかのアプリから取り込む") && !["ほかのアプリから取り込む", "1日1行で貼り付け", "記録のある日も上書きする", "体組成計のアプリで書き出したCSV", "その日をページで開いて直せます"].some((x) => imp.text.includes(x)),
+    "⑩ ほかのアプリから取り込む: none in the gear, nor its words", imp);
+  ok(imp.foot === "× を2回押すと、その日の記録を削除します。", "⑩ under からだの記録: 「× を2回押すと、その日の記録を削除します。」 alone", imp.foot);
   ok(p.errs.length === 0 && q.errs.length === 0, "no errors on the page", [...p.errs, ...q.errs]);
   await b.close();
   console.log(fails ? `${fails} FAILED` : "ALL OK");
