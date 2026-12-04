@@ -3006,7 +3006,7 @@ dialog.td-photo-view::backdrop { background: rgba(0, 0, 0, .6); }
 .td-photo-view img { display: block; width: 100%; max-height: calc(100dvh - 120px); object-fit: contain; background: #000000; }
 .td-photo-bar { display: flex; justify-content: space-between; padding: 4px var(--space-2); }
 .td-photo-bar .link-btn { min-height: 48px; }
-/* the focus timer: as 休憩's, its ToDo's name cut short */
+/* the focus timer: on .rest-bar (運動's 休憩's too till 2026-12-04), its ToDo's name cut short */
 .focus-bar { z-index: 30; }
 .focus-name { min-width: 0; max-width: 9em; overflow: hidden; text-overflow: ellipsis; font-size: var(--t-sub); opacity: .85; }
 .focus-name:empty { display: none; }
@@ -6439,7 +6439,8 @@ dialog.meal-rec::backdrop { background: var(--bg); }
 .mr-kcal b { font-size: 34px; line-height: 1; color: var(--c-meal); font-variant-numeric: tabular-nums; }
 .mr-end { flex: 1; min-height: 54px; border-radius: 999px; font-size: 17px; font-weight: 700; }
 .mr-end.ghost { border: 1.5px solid var(--line); background: var(--surface); color: var(--fg); font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
-/* ⑨ the rest, counted down above the tab bar over every page, with ＋30秒 and おわり */
+/* the focus timer's bar, counted down above the tab bar over every page (⑨ 運動's rest's first, with ＋30秒 and おわり, till
+   休憩タイマー was taken out at the user's call, 2026-12-04, tools/REMOVED.md) */
 .rest-bar {
   position: fixed; z-index: 29; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabbar) + max(12px, env(safe-area-inset-bottom, 0px)) + 68px);
   display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 32px); padding: 6px 6px 6px 16px; border-radius: 22px;
@@ -9564,7 +9565,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         </div>
         <p class="group-foot" id="jn3OutFoot">日記と写真・絵を、1つのページ（HTML のファイル）にまとめます。ブラウザで開いて読んだり、印刷したりできます。写真はこの端末の中にしかないので、残しておきたいときに使ってください。</p>
       </div>
-      <!-- 運動の設定 (the gear while 運動 shows): ⑧ the month's distance goal and ⑨ the rest's time (the user's calls, 2026-11-10) -->
+      <!-- 運動の設定 (the gear while 運動 shows): ⑧ the month's distance goal (the user's call, 2026-11-10; ⑨ the rest's time went
+           with its timer, 2026-12-04) -->
       <div class="sheet-view" id="woSetGroup" hidden>
         <h3 class="group-head">月の距離目標</h3>
         <form class="add" id="runGoalForm" autocomplete="off">
@@ -9572,12 +9574,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <div class="ffield"><input type="number" id="runGoal" min="1" max="9999" step="0.1" placeholder="未設定" inputmode="decimal"><span class="unit">km</span><button class="btn ghost sm" type="submit">保存</button></div>
         </form>
         <p class="group-foot"><span class="phrase">毎月のランニングの距離の目標です。</span><span class="phrase">空にすると、目標なしになります。</span></p>
-        <h3 class="group-head">休憩タイマー</h3>
-        <form class="add" id="restForm" autocomplete="off" onsubmit="return false">
-          <label class="flabel" for="restSec">休憩の時間</label>
-          <div class="ffield"><select id="restSec"><option value="60">60秒</option><option value="90">90秒</option><option value="120">2分</option><option value="180">3分</option></select></div>
-        </form>
-        <p class="group-foot"><span class="phrase">メニューの「＋1」を押すと、この時間を数えます。</span><span class="phrase">終わると音と振動で知らせます</span><span class="phrase">（iPhoneは音だけで、マナーモードでは鳴りません）。</span></p>
+        <!-- ⑨ 休憩タイマー (休憩の時間: 60秒・90秒・2分・3分, counted after the menu's ＋1, with a beep and a buzz at its end, and
+             the words under it): taken out at the user's call (2026-12-04: 「運動ページの設定の「休憩タイマー 休憩の時間 60秒 90秒
+             2分 3分 …」機能を削除して」, asked twice, tools/REMOVED.md). The time picked (settings woRest) kept as it is; ＋1 still
+             puts in a set -->
         <!-- (ダイエット その4 ⑧) 歩数's aim -->
         <h3 class="group-head">歩数</h3>
         <form class="add" id="dt4StepForm" autocomplete="off" onsubmit="return false">
@@ -10767,7 +10767,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   <button type="button" class="td-sel-btn" id="tdSelDel"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg>削除</button>
   <button type="button" class="td-sel-btn" id="tdSelMore"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-more"/></svg>その他</button>
 </div>
-<!-- the focus timer, counting down over every page as 休憩 does (the user's call, 2026-11-10) -->
+<!-- the focus timer, counting down over every page as 運動's 休憩 did till 2026-12-04 (the user's call, 2026-11-10) -->
 <div class="rest-bar focus-bar" id="focusBar" role="timer" aria-label="集中タイマーの残り時間" hidden>
   <span class="rest-label" id="focusKind">集中</span><span class="rest-left" id="focusLeft">25:00</span><span class="focus-name" id="focusName"></span>
   <button type="button" class="rest-btn" id="focusPause">一時停止</button><button type="button" class="rest-btn" id="focusStop">終わる</button>
@@ -10775,11 +10775,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
 <!-- short messages (saved, exported, errors) float above the tab bar, so they show wherever you are on the page -->
 <div class="toast" id="status" role="status"></div>
-<!-- ⑨ 運動's rest between sets, counted down over every page (the user's call, 2026-11-10) -->
-<div class="rest-bar" id="restBar" role="timer" aria-label="休憩の残り時間" hidden>
-  <span class="rest-label">休憩</span><span class="rest-left" id="restLeft">1:30</span>
-  <button type="button" class="rest-btn" id="restMore">＋30秒</button><button type="button" class="rest-btn" id="restStop">おわり</button>
-</div>
+<!-- (⑨ 運動's rest between sets, counted down over every page with ＋30秒 and おわり (2026-11-10): taken out with 休憩タイマー,
+     2026-12-04, tools/REMOVED.md; its look, .rest-bar, stays the focus timer's) -->
 
 <script>
 (() => {
@@ -13989,14 +13986,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
   }
   // ⑨ a set at a press (the menu's ＋1セット): the menu's 回数 (秒 for 「1分」), the last weight of that move; one more set on the
-  // entry these presses make for it that day, or a new one. Then the rest, counted down (the gear's time, 90 秒 at first)
+  // entry these presses make for it that day, or a new one. (The rest counted down after it, the gear's time: taken out at the
+  // user's call, 2026-12-04, tools/REMOVED.md)
   function quickSet(name, repsWord, sets) {
     const word = String(repsWord || ""), ns = (word.match(/\d+/g) || []).map(Number), sec = /秒|分/.test(word);
     if (!ns.length) { fillWorkout({ type: "筋トレ", exercise: name, sets, reps: repsWord }); return; } // (できる回数: typed in the form)
     const reps = /分/.test(word) ? ns[0] * 60 : ns[0], last = woLastFor("筋トレ", name), lastKg = last ? num((setListOf(last) || []).slice(-1)[0]?.kg ?? last.kg) : 0;
     const k = woKey(name), cur = workouts.items.filter((w) => w.date === viewDate && w.live && w.exercise && woKey(w.exercise) === k).pop();
     const set = lastKg > 0 ? { kg: lastKg, reps } : { reps }, before = workouts.items.length ? woBests() : null;
-    unlockBeep();
     act(async () => {
       let n, undo;
       if (cur) {
@@ -14009,29 +14006,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       }
       const beat = before ? woBestBeaten(before, woBests(), { exercise: name }) : "";
       if (beat) setTimeout(celebrate, 150);
-      flash(`${name} ${n}セット目を記録` + (beat ? `。自己ベスト更新：${beat}` : ""), () => { undo(); stopRest(); });
-      startRest();
+      flash(`${name} ${n}セット目を記録` + (beat ? `。自己ベスト更新：${beat}` : ""), undo);
     });
   }
-  let restEnd = 0, restTimer = 0, restCtx = null;
-  const restSecs = () => clampTo(Math.round(num((settings.get("woRest") || {}).sec)) || 90, 15, 600);
-  function startRest(sec = restSecs()) { restEnd = Date.now() + sec * 1000; tickRest(); }
-  function stopRest() { restEnd = 0; clearTimeout(restTimer); $("restBar").hidden = true; }
-  function tickRest() {
-    clearTimeout(restTimer);
-    if (!restEnd) { $("restBar").hidden = true; return; }
-    const left = Math.ceil((restEnd - Date.now()) / 1000);
-    if (left <= 0) {
-      stopRest(); beep(); navigator.vibrate?.([200, 100, 200]);
-      flash("休憩おわり。次のセットへ");
-      return;
-    }
-    $("restBar").hidden = false;
-    // (over the place messages come up, wherever the page has them: above its own bar, or the keyboard)
-    $("restBar").style.bottom = `${(parseFloat(getComputedStyle($("status")).bottom) || 90) + 76}px`;
-    $("restLeft").textContent = `${Math.floor(left / 60)}:${pad(left % 60)}`;
-    restTimer = setTimeout(tickRest, 250);
-  }
+  // (⑨ 休憩タイマー, the rest counted down after ＋1 with ＋30秒 and おわり, a beep and a buzz at its end: taken out at the
+  // user's call, 2026-12-04, tools/REMOVED.md. Its sound stays, the focus timer's: unlockBeep, beep)
+  let restCtx = null;
   // sound: made ready on the press (a phone plays none till something is touched), two short beeps at the end
   function unlockBeep() { try { restCtx = restCtx || new (window.AudioContext || window.webkitAudioContext)(); restCtx.resume?.(); } catch {} }
   function beep() {
@@ -14046,13 +14026,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       }
     } catch {}
   }
-  $("restMore").addEventListener("click", () => { restEnd += 30000; tickRest(); });
-  $("restStop").addEventListener("click", stopRest);
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && restEnd) tickRest(); });
-  // ⑧⑨ 運動's settings (the gear while 運動 shows): the month's goal and the rest's time
+  // ⑧ 運動's settings (the gear while 運動 shows): the month's goal (⑨ the rest's time went with its timer, 2026-12-04)
   function renderWoSettings() {
     if (document.activeElement !== $("runGoal")) $("runGoal").value = runGoal() > 0 ? runGoal() : "";
-    $("restSec").value = String([60, 90, 120, 180].includes(restSecs()) ? restSecs() : 90);
   }
   function saveRunGoal() {
     const raw = $("runGoal").value, v = raw === "" ? 0 : Math.round(Number(raw) * 10) / 10;
@@ -14062,7 +14038,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   $("runGoalForm").addEventListener("submit", (ev) => { ev.preventDefault(); saveRunGoal(); $("runGoal").blur(); });
   $("runGoal").addEventListener("change", saveRunGoal);
-  $("restSec").addEventListener("change", (ev) => act(() => settings.set("woRest", { sec: Number(ev.target.value) || 90, updatedAt: Date.now() })));
   // ⑩ the day's 食事 against what its 運動 burnt (its own 消費カロリー, else worked out)
   function renderWoBalance(items) {
     const burnt = items.map(woKcalOf), out = sum(burnt, (b) => b.v), est = burnt.some((b) => b.est && b.v > 0);
@@ -14455,10 +14430,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         (m.moves || []).map(([kind, name, sets, reps]) => el("li", { class: t.setsOf(name) >= sets ? "done" : null }, chip(kind, kind === "補助" ? "var(--muted)" : "var(--c-workout)"),
           el("span", { class: "body" }, el("button", { type: "button", class: "text row-link", "aria-label": `${name} ${reps} × ${sets}セットを下の欄に入れる`, onclick: () => fillWorkout({ type: "筋トレ", exercise: name, reps, sets }) }, name),
             el("span", { class: "sub" }, `${reps} × ${sets}セット`, woUpReady(name, reps, sets) ? el("span", { class: "wo-up" }, "・1段階上げどき") : null), dietFour ? dt4MenuNote(name) : null), // (②, ダイエット その4 ⑤)
-          // ⑨ one set at a press, the rest counted after it; how many so far in it
-          el("button", { type: "button", class: "wo-plus1", "aria-label": `${name}を1セット記録して、休憩を数える（いま ${t.setsOf(name)} / ${sets} セット）`, onclick: () => quickSet(name, reps, sets) }, "＋1"),
+          // ⑨ one set at a press; how many so far in it (the rest counted after it: taken out with 休憩タイマー, 2026-12-04)
+          el("button", { type: "button", class: "wo-plus1", "aria-label": `${name}を1セット記録する（いま ${t.setsOf(name)} / ${sets} セット）`, onclick: () => quickSet(name, reps, sets) }, "＋1"),
           done(t.setsOf(name) >= sets)))),
-      el("p", { class: "wo-menu-tip muted small" }, el("span", { class: "phrase" }, "名前を押すと、下の欄に入ります。"), el("span", { class: "phrase" }, "＋1 で1セットずつ記録して、休憩を数えます。")),
+      el("p", { class: "wo-menu-tip muted small" }, el("span", { class: "phrase" }, "名前を押すと、下の欄に入ります。"), el("span", { class: "phrase" }, "＋1 で1セットずつ記録します。")),
       (m.moves || []).length ? el("p", { class: "wo-menu-sum muted small" }, `1日の合計 ${sum(m.moves, (x) => x[2])} セット`) : null,
       el("details", { class: "wo-notes", open: woNotesOpen, ontoggle: (ev) => { woNotesOpen = ev.currentTarget.open; } },
         el("summary", {}, el("span", { class: "more" }, "メモを見る"), el("span", { class: "less" }, "メモをとじる")),
@@ -24857,7 +24832,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月4日 20:43"; // 415c83fc (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月4日 21:20"; // 71db90d5 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -26283,7 +26258,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   $("tdPhotoView").addEventListener("close", () => { tdPhotoShown = null; tdPhotoGone = null; });
 
   // the focus timer (the user's call): 集中 for the time set (25 minutes at first), then 休憩 (5 at first), counted down
-  // over every page as 休憩 between sets is; paused, ended early (the minutes so far kept), and once over, もう1回. The
+  // over every page as 運動's 休憩 did till 2026-12-04; paused, ended early (the minutes so far kept), and once over, もう1回. The
   // minutes go on the day (settings focusLog), and on 勉強's subject or 目標's cell it was started from. Kept on this
   // device, so the app closed and opened again carries on; its end comes as a notification to this device too. (Started
   // from ToDo, and its lengths picked in ToDo's 編集: taken out at the user's call, 2026-11-21. One begun on a ToDo before
@@ -26355,8 +26330,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("focusName").textContent = t ? oneLine(t.text) : goalFour && v.cell ? focusCellName(v.cell) : v.study && typeof stFocusName === "function" ? stFocusName(v.study) : "";
     $("focusPause").textContent = v.kind === "rest" ? "集中する" : v.end ? "一時停止" : "再開";
     bar.setAttribute("aria-label", (v.kind === "work" ? "集中" : "休憩") + "の残り時間");
-    // (over the place messages come up, and over 休憩 between sets when it shows)
-    bar.style.bottom = `${(parseFloat(getComputedStyle($("status")).bottom) || 90) + 76 + ($("restBar").hidden ? 0 : 56)}px`;
+    // (over the place messages come up; over 運動's 休憩 between sets too while it showed, till 2026-12-04)
+    bar.style.bottom = `${(parseFloat(getComputedStyle($("status")).bottom) || 90) + 76}px`;
     if (v.end) focusTimer = setTimeout(focusTick, 250);
   }
   $("focusPause").addEventListener("click", () => {
@@ -51269,7 +51244,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     b.hidden = !show;
     document.body.classList.toggle("td23-fab-on", show);
     if (!show) return;
-    const bars = [$("focusBar"), $("restBar")].filter((x) => x && !x.hidden).map((x) => x.getBoundingClientRect().top).filter((y) => y > 0);
+    const bars = [$("focusBar")].filter((x) => x && !x.hidden).map((x) => x.getBoundingClientRect().top).filter((y) => y > 0);
     b.style.bottom = bars.length ? `${Math.round(innerHeight - Math.min(...bars) + 12)}px` : "";
   }
   function td23InitFab() {
@@ -51277,7 +51252,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const b = el("button", { type: "button", class: "td23-fab", id: "td23Fab", "aria-label": "ToDoを追加", hidden: true, onclick: () => $("todoAdd")?.click() }, icon("plus", 28));
     document.body.append(b);
     const mo = new MutationObserver(() => td23FabSync());
-    for (const x of [$("status"), sheetEl, todoMenu, $("focusBar"), $("restBar"), $("sec-todo"), document.documentElement]) if (x) mo.observe(x, { attributes: true, attributeFilter: ["class", "open", "hidden", "style", "data-tab"] });
+    for (const x of [$("status"), sheetEl, todoMenu, $("focusBar"), $("sec-todo"), document.documentElement]) if (x) mo.observe(x, { attributes: true, attributeFilter: ["class", "open", "hidden", "style", "data-tab"] });
     document.addEventListener("focusin", td23FabSync); document.addEventListener("focusout", () => setTimeout(td23FabSync, 0));
     addEventListener("resize", td23FabSync);
     td23FabSync();
@@ -57579,7 +57554,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ⑥ ストレッチのタイマー (8 stretches, 首 … ふくらはぎ, 20・30・45 秒 each, one after another with a beep and a buzz, 次へ
   // and やめる, once done put in 運動 as その他): taken out at the user's call (2026-12-04: 「運動ページの「ストレッチ 8種類・
   // 全部で 4:00 …」機能を削除して」, asked twice, tools/REMOVED.md). Its 1つの長さ (settings stretchSec) kept as it is; the
-  // ストレッチ put in 運動 are 運動's own (その他, メモ ストレッチ 8種類). 休憩タイマー (メニューの＋1) stays
+  // ストレッチ put in 運動 are 運動's own (その他, メモ ストレッチ 8種類). 休憩タイマー (メニューの＋1) stayed then, till 2026-12-04
 
   // ⑦ 運動と次の日の体重: over the 90 days, the next morning's weight against the day before's, after a day of 運動 and
   // after one without (and after a day at the 歩数's 目標 and one under it, when there are steps); said once each has 5

@@ -2,8 +2,9 @@
 // 30秒ずつ 45秒ずつ スタート 運動のあとや寝る前に。1つおわるごとに音と振動で知らせます。」機能を削除して」): ダイエット その10
 // ⑥'s ストレッチ gone from the 運動 page: no card, nor its name, its 8 parts, its 秒ずつ, its スタート or its words. What was
 // kept stays: its 秒 (settings stretchSec), a ストレッチ put in before (その他, ストレッチ 8種類, in the day's list), the
-// もくじ's 上に and かくす of it (dietPin, dietHide: nothing shown, not counted among かくしたカード). 休憩タイマー's setting
-// stays. The page hidden and shown again: no errors. 320 wide, no sideways scroll; the real notification server never asked
+// もくじ's 上に and かくす of it (dietPin, dietHide: nothing shown, not counted among かくしたカード). (休憩タイマー's setting
+// stayed then; taken out itself at the user's call, 2026-12-04, worestgone.) The page hidden and shown again: no errors. 320
+// wide, no sideways scroll; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -55,9 +56,8 @@ async function device(b, o = {}) {
   const ws = await ls(p, "workouts"), sets = await ls(p, "settings");
   ok(J(ws.find((w) => w.id === "s1")) === J(ST) && ws.length === 2, "2. the ストレッチ put in before kept as it was", ws);
   ok(SETS.every((x) => J(sets.find((y) => y.id === x.id)) === J(x)), "2. its 秒 (stretchSec), 上に (dietPin) and かくす (dietHide) kept as they were", sets.filter((x) => SETS.some((y) => y.id === x.id)));
-  // 休憩タイマー (a timer of 運動 too) stays
-  const rest = await p.evaluate(() => [...(document.getElementById("restSec")?.options || [])].map((o) => o.textContent));
-  ok(J(rest) === J(["60秒", "90秒", "2分", "3分"]), "2. 休憩タイマー's 休憩の時間 still there", rest);
+  // (休憩タイマー, a timer of 運動 too, stayed then: taken out itself at the user's call, 2026-12-04, tools/REMOVED.md; its
+  // test is worestgone)
 
   // 3. the page hidden and shown again (the timer's catching up went with it): no errors
   await p.evaluate(() => { Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" }); document.dispatchEvent(new Event("visibilitychange")); });

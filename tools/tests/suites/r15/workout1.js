@@ -1,4 +1,5 @@
-// 運動 ①〜⑩
+// 運動 ①〜⑩ (⑨'s rest after ＋1, 休憩タイマー: taken out at the user's call, 2026-12-04, tools/REMOVED.md; ＋1 still puts in
+// a set. Its test is worestgone)
 const { chromium } = require("playwright");
 const { URL0, P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -39,13 +40,15 @@ const DATA = {
   ok(rm.startsWith("11月のラン 17 km") && rm.includes("月の目標を決める"), "⑧ no goal: " + rm);
   await p.locator("#runMonthCard .link-btn").click(); await p.waitForTimeout(600);
   ok(await p.evaluate(() => document.activeElement.id) === "runGoal", "⑧ the button opens the gear at the goal");
-  await p.fill("#runGoal", "50"); await p.selectOption("#restSec", "60"); await p.waitForTimeout(200);
+  // (⑨ 休憩タイマー's 休憩の時間, beside it: none since 2026-12-04)
+  ok(!(await p.$("#restSec")) && !(await txt(p, "#woSetGroup")).includes("休憩"), "⑨ no 休憩タイマー in the gear: " + await txt(p, "#woSetGroup"));
+  await p.fill("#runGoal", "50"); await p.waitForTimeout(200);
   await p.locator("#sheetDone").click(); await p.waitForTimeout(600);
   rm = await txt(p, "#runMonthCard");
   // (あと ○ km・1日あたり ○ km（残り ○ 日） taken out at the user's call, 2026-11-26, tools/REMOVED.md: the head and the bar only)
   ok(rm === "11月のラン 17 / 50 km" && !/あと|1日あたり|残り/.test(rm) && await p.isVisible("#runMonthCard .bar-track"), "⑧ with a goal: " + rm);
   const st = await ls(p, "settings");
-  ok(st.find((x) => x.id === "runGoal")?.km === 50 && st.find((x) => x.id === "woRest")?.sec === 60, "⑧⑨ kept: " + JSON.stringify(st.filter((x) => /runGoal|woRest/.test(x.id))));
+  ok(st.find((x) => x.id === "runGoal")?.km === 50, "⑧ kept: " + JSON.stringify(st.filter((x) => /runGoal/.test(x.id))));
   // ② the menu (火曜): レッグカール did 3 × 20 last time, ラットプルダウン not
   const rows = await p.evaluate(() => [...document.querySelectorAll("#woMenu li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()));
   ok(rows.find((r) => r.includes("レッグカール"))?.includes("1段階上げどき") && !rows.find((r) => r.includes("ラットプルダウン"))?.includes("上げどき"), "② 上げどき: " + rows.join(" | "));
@@ -95,24 +98,21 @@ const DATA = {
   await p.locator("#workoutForm button[type=submit]").click(); await p.waitForTimeout(400);
   said = await p.evaluate(() => document.querySelector("#status").textContent);
   ok(said.includes("自己ベスト更新：レッグプレス 45 kg × 10 回"), "③ said: " + said);
-  // ⑨ ＋1 on レッグカール: one set, 25 kg (its last), then the rest (60 秒 as set)
+  // ⑨ ＋1 on レッグカール: one set, 25 kg (its last); no rest counted after it (休憩タイマー: taken out, 2026-12-04)
   await p.locator('#woMenu li:has-text("レッグカール") .wo-plus1').click(); await p.waitForTimeout(400);
   let w = (await ls(p, "workouts")).filter((x) => x.exercise === "レッグカール" && x.date === today);
   ok(w.length === 1 && w[0].kg === 25 && w[0].reps === 20 && w[0].sets === 1 && w[0].live === true, "⑨ a set: " + JSON.stringify(w));
-  ok(await p.isVisible("#restBar") && (await txt(p, "#restLeft")) === "1:00", "⑨ the rest counts down from 1:00: " + await txt(p, "#restLeft"));
+  ok(!(await p.$("#restBar")) && !(await p.$('[role="timer"]:not([hidden])')), "⑨ no rest counted after it");
   said = await p.evaluate(() => document.querySelector("#status").textContent);
   ok(said.startsWith("レッグカール 1セット目を記録"), "⑨ said: " + said);
   await p.locator('#woMenu li:has-text("レッグカール") .wo-plus1').click(); await p.waitForTimeout(400);
   w = (await ls(p, "workouts")).filter((x) => x.exercise === "レッグカール" && x.date === today);
   ok(w.length === 1 && w[0].sets === 2, "⑨ the second on the same entry: " + JSON.stringify(w));
-  // (the message's 元に戻す, which took the set back and stopped the rest: taken out at the user's call, 2026-12-02; a set
-  // pressed starts the rest again from 1:00 all the same)
+  // (the message's 元に戻す, which took the set back: taken out at the user's call, 2026-12-02)
   ok(await noUndo(p), "⑨ said, with no 元に戻す");
   await p.locator('#woMenu li:has-text("レッグカール") .wo-plus1').click(); await p.waitForTimeout(300);
-  await p.locator("#restMore").click(); await p.waitForTimeout(100);
-  ok((await txt(p, "#restLeft")) === "1:30", "⑨ ＋30秒: " + await txt(p, "#restLeft"));
-  await p.locator("#restStop").click(); await p.waitForTimeout(100);
-  ok(await p.isHidden("#restBar"), "⑨ おわり");
+  w = (await ls(p, "workouts")).filter((x) => x.exercise === "レッグカール" && x.date === today);
+  ok(w.length === 1 && w[0].sets === 3 && !(await p.$('[role="timer"]:not([hidden])')), "⑨ the third, no rest after it: " + JSON.stringify(w));
   // ⑤ the chart: レッグプレス
   await p.locator("#woChartCard").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   const opts = await p.evaluate(() => [...document.querySelectorAll("#woChartPick option")].map((o) => o.textContent));
@@ -130,16 +130,16 @@ const DATA = {
   ok(!p.errs.length, "no page errors: " + p.errs.join(" | "));
   await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(200);
   await p.screenshot({ path: out + "/wo-top.png", fullPage: true });
-  // ⑨ the rest's end: a clock that runs
+  // ⑨ a clock that runs: no rest counted after ＋1, nor its end said (休憩タイマー: taken out, 2026-12-04)
   const c2 = await b.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true, timezoneId: "Asia/Tokyo", locale: "ja-JP" });
   await c2.clock.install({ time: at("12:00", today) });
   const q = await c2.newPage(); q.errs = []; q.on("pageerror", (e) => q.errs.push(e.message));
   await q.goto(URL0); await q.evaluate(({ P, DATA }) => { localStorage.clear(); for (const [k, v] of Object.entries(DATA)) localStorage.setItem(P + k, JSON.stringify(v)); localStorage.setItem(P + "dietPart", "workout"); }, { P, DATA });
   await q.goto(URL0 + "#diet"); await q.reload(); await q.clock.runFor(1500);
   await q.locator('#woMenu li:has-text("レッグカール") .wo-plus1').click(); await q.clock.runFor(1000);
-  ok((await q.evaluate(() => document.querySelector("#restLeft").textContent)) === "1:29", "⑨ counting: " + await q.evaluate(() => document.querySelector("#restLeft").textContent));
-  await q.clock.runFor(90000);
-  ok(await q.evaluate(() => document.querySelector("#restBar").hidden) && (await q.evaluate(() => document.querySelector("#status").textContent)).includes("休憩おわり"), "⑨ the end: said and gone");
+  ok(!(await q.$("#restBar")) && !(await q.$('[role="timer"]:not([hidden])')), "⑨ not counting");
+  await q.clock.runFor(200000);
+  ok(!(await q.$('[role="timer"]:not([hidden])')) && !(await q.evaluate(() => document.querySelector("#status").textContent)).includes("休憩おわり"), "⑨ no end said: " + await q.evaluate(() => document.querySelector("#status").textContent));
   ok(!q.errs.length, "clock page: no errors: " + q.errs.join(" | "));
   // dark, for the look
   const d = await phone(b, at("12:00", today), { colorScheme: "dark" });
