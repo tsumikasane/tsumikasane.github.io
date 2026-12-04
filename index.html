@@ -24888,7 +24888,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 8:28"; // f22b7314 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 8:34"; // 9cc84163 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -56197,8 +56197,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const f = $("dt4Start"), first = sortedWeights()[0]?.id;
     if (document.activeElement !== f) f.value = dt4Start();
     f.max = todayKey;
-    $("dt4StartFoot").textContent = dt4Start() ? "からだの「はじめてから」は、この日から数えます。空にすると、最初に体重を記録した日からになります。"
-      : first ? `決めるまでは、最初に体重を記録した日（${fmtDayLong(first)}）から数えます。` : "からだの「はじめてから」を数えはじめる日です。";
+    // (with a day set, none: its words, 「からだの「はじめてから」は、この日から数えます。空にすると、最初に体重を記録した日から
+    // になります。」, taken out at the user's call, 2026-12-05, tools/REMOVED.md; the line hidden then)
+    const foot = dt4Start() ? "" : first ? `決めるまでは、最初に体重を記録した日（${fmtDayLong(first)}）から数えます。` : "からだの「はじめてから」を数えはじめる日です。";
+    $("dt4StartFoot").textContent = foot;
+    $("dt4StartFoot").hidden = !foot;
   }
   $("dt4Start").addEventListener("change", (ev) => {
     const v = ev.target.value;
