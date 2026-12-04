@@ -8400,6 +8400,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
             </div>
             <!-- ① the last time of the move (or kind), with 前回と同じ; ② and when to go up a step, as the menu's メモ has it -->
             <p class="full field-note wo-last" id="woLast" hidden></p>
+            <!-- (not for ランニング: taken out at the user's call, 2026-12-04, tools/REMOVED.md; syncWorkoutKind hides it) -->
             <label class="flabel" for="woNote">メモ <span class="opt">任意</span></label>
             <div class="ffield"><input type="text" id="woNote" maxlength="1000"></div>
             <div class="actions"><button class="btn" type="submit"><svg class="icon" width="24" height="24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>追加</button></div>
@@ -13213,6 +13214,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       for (const input of $(id).querySelectorAll("input")) input.disabled = !on;
     }
     $("woMin").required = !woWheelsOn(); // (on wheels, a run with no 時間 is asked for at 追加: a hidden field can't say so)
+    // ランニング: no メモ (the user's call, 2026-12-04: 「運動ページのランニングについて、メモの欄を削除して」, asked twice,
+    // tools/REMOVED.md): its name and field hidden, and one typed for another kind let go as it turns to ランニング, so none
+    // goes in unseen. A run's メモ kept as it was (its row, the edit form's メモ); 同じコースのラン's このコースで記録 puts its
+    // course's name in after this, as before, for the run added to be of that course
+    const note = $("woNote"), noteField = note.closest(".ffield"), run = woWheelsOn();
+    noteField.hidden = noteField.previousElementSibling.hidden = run;
+    if (run) note.value = "";
     woEach.sync();
     woWheelSync();
   }
@@ -24844,7 +24852,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月4日 12:14"; // 3f8e3c78 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月4日 15:24"; // 86303935 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -59446,7 +59454,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑦ 同じコースのラン: the runs of the year to today with the same メモ (the course's name) and about the same km (to 0.5),
   // twice and more: the best time, the last and how far it is from the best, the latest 4 courses; a course pressed put in
-  // the form (ランニング, its km and メモ)
+  // the form (ランニング, its km and メモ: the メモ unseen since ランニング has none in the form, 2026-12-04, still the run's
+  // course's name)
   function dt18Clock(min) { const s = Math.round(num(min) * 60); return s >= 3600 ? `${Math.floor(s / 3600)}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}` : `${Math.floor(s / 60)}:${pad(s % 60)}`; }
   function dt18Courses() {
     const from = addDays(todayKey, -364), by = new Map();
