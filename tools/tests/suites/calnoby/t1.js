@@ -6,7 +6,8 @@
 // making new plans without it (their 移動時間 copied). そろそろ支度 as before; the other plans as they were; 320 wide, no
 // sideways scroll; no errors; the real notification server never asked.
 // 移動時間 itself taken out at the user's call too (2026-12-03, tools/REMOVED.md, calnotravel): 帰りの移動時間 right under 場所
-// now, no 移動 nor 出発 said, 支度 from the start; a plan's 移動時間 kept as its 移動手段 is, 複製 and 前と同じにする without it
+// now, no 移動 nor 出発 said, 支度 from the start; a plan's 移動時間 kept as its 移動手段 is, 複製 and 前と同じにする without it.
+// 帰りの移動時間 taken out at the user's call too (2026-12-04, tools/REMOVED.md, calnoback): 帰る時刻 right under 場所 now
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -44,11 +45,11 @@ const form = (p, f) => p.evaluate((f) => {
       || fields.some((x) => /移動手段/.test((x.placeholder || "") + (x.getAttribute("aria-label") || ""))) || (box ? /移動手段/.test(box.innerText) : false),
     wide: document.documentElement.scrollWidth > innerWidth || sheet.scrollWidth > sheet.clientWidth };
 }, f);
-// the rows as they should be: 場所, then 帰りの移動時間 (its label and field), then the next row (after its foot, when that
-// shows), as far apart as the rows are
+// the rows as they should be: 場所, then 帰る時刻 (its label and field; 帰りの移動時間 there till it was taken out,
+// 2026-12-04), then the next row (after its foot, when that shows), as far apart as the rows are
 const rowsOk = (f, x) => {
   const j = f.rows.findIndex((r, k) => k > 2 && r.what.startsWith("label:"));
-  return JSON.stringify(f.rows.slice(0, 3).map((r) => r.what)) === JSON.stringify([x + "Place", "label:" + x + "TravelBack", x + "TravelBack"])
+  return JSON.stringify(f.rows.slice(0, 3).map((r) => r.what)) === JSON.stringify([x + "Place", "label:" + x + "Home", x + "Home"])
     && j > 2 && f.rows[1].gap > 0 && f.rows[1].gap === f.rows[j].gap;
 };
 async function device(b, o = {}) {
@@ -66,15 +67,15 @@ const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1–3. 新しい予定: no 移動手段; 帰りの移動時間 right under 場所 (移動時間 taken out, 2026-12-03); saved without one
+  // 1–3. 新しい予定: no 移動手段; 帰る時刻 right under 場所 (移動時間 and 帰りの移動時間 taken out, 2026-12-03・04); saved without one
   await p.click("#calAdd"); await wait(p, 800);
   let f = await form(p, "plan");
   ok(!f.by, "1. 新しい予定: no 移動手段 (no field, no 電車・自転車・徒歩 to pick, no words of it)", f);
-  ok(rowsOk(f, "plan"), "2. 新しい予定: 帰りの移動時間 right under 場所 (移動時間 taken out), as far from it as the rows are from each other there", f);
+  ok(rowsOk(f, "plan"), "2. 新しい予定: 帰る時刻 right under 場所 (移動時間 and 帰りの移動時間 taken out), as far from it as the rows are from each other there", f);
   await p.fill("#planTitle", "打ち合わせ"); await setVal(p, "planDate", "2026-12-06"); await setVal(p, "planTime", "15:00"); await wait(p, 200);
   await p.fill("#planPlace", "駅前"); await p.dispatchEvent("#planPlace", "change"); await wait(p, 300);
   f = await form(p, "plan");
-  ok(!f.by && rowsOk(f, "plan"), "2a. with a place put in: 帰りの移動時間 still right under 場所, no 移動手段", f);
+  ok(!f.by && rowsOk(f, "plan"), "2a. with a place put in: 帰る時刻 still right under 場所, no 移動手段", f);
   await p.evaluate(() => document.getElementById("planPlace").scrollIntoView({ block: "center" })); await wait(p, 300);
   await p.screenshot({ path: out + "/calnoby.png" });
   await p.click("#planSave"); await wait(p, 900);
@@ -92,7 +93,7 @@ const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator
   f = await form(p, "ed");
   const sheet = await txt(p, "#daySheet");
   ok(!f.by && rowsOk(f, "ed") && !GONE.test(sheet),
-    "5. 面接 opened: no 移動手段 (no field, no 電車); 帰りの移動時間 right under 場所, as far as the rows are", { f, sheet: sheet.match(GONE)?.[0] });
+    "5. 面接 opened: no 移動手段 (no field, no 電車); 帰る時刻 right under 場所, as far as the rows are", { f, sheet: sheet.match(GONE)?.[0] });
   ok(!(await p.$("#edTravel")) && (await p.inputValue("#edPrep")) === "30" && (await txt(p, "#edPrepFoot")).startsWith("13:30 から支度") && !(await txt(p, "#edPrepFoot")).includes("出発"),
     "5a. its 支度の時間 as it was, from its start (13:30 から支度; 移動時間 and 13:30 に出発 taken out)", await txt(p, "#edPrepFoot"));
   await p.fill("#edPlace", "〇〇ビル 3階"); await p.click("#sheetSave"); await wait(p, 900);

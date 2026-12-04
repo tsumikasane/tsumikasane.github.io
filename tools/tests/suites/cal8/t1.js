@@ -32,16 +32,17 @@ let b;
   let p = await open();
   ok(!p.errs.length, "the page opens, no error", p.errs);
 
-  // ③ the way back: in the free hours, the day's list and the form (its 移動時間, the way there, taken out at the
-  // user's call, 2026-12-03, tools/REMOVED.md: busy from its start, the plan's 30 分 kept but not used)
-  ok(JSON.stringify(await p.evaluate(() => window.__cal8.free("2026-11-16"))) === "[[540,600],[730,780],[840,1320]]", "③ free: from its start (移動時間 not used), after the way back", await p.evaluate(() => window.__cal8.free("2026-11-16")));
+  // ③ the way back: taken out at the user's call (2026-12-04, tools/REMOVED.md), as its 移動時間, the way there, was
+  // (2026-12-03): busy from its start to its end, the plan's 30 分 and 40 分 kept but not used; not in the day's list
+  ok(JSON.stringify(await p.evaluate(() => window.__cal8.free("2026-11-16"))) === "[[540,600],[690,780],[840,1320]]", "③ free: from its start to its end (移動時間 and 帰りの移動時間 not used)", await p.evaluate(() => window.__cal8.free("2026-11-16")));
   await openDayOf(p, "11月16日");
-  ok(nos(await txt(p, "#calDayList")).includes("帰り40分・12:10ごろ着く"), "③ said in the day's list", await txt(p, "#calDayList"));
+  ok(nos(await txt(p, "#calDayList")).includes("10:00〜11:30ゼミ") && !(await txt(p, "#calDayList")).includes("帰り") && !(await txt(p, "#calDayList")).includes("ごろ着く"), "③ not said in the day's list", await txt(p, "#calDayList"));
   // ① a note for the day
   await p.fill("#cal8Note", "雨なら中止"); await p.press("#cal8Note", "Enter"); await p.waitForTimeout(500);
   ok((await setting(p, "calendar")).dayNotes?.["2026-11-16"] === "雨なら中止", "① the note kept", (await setting(p, "calendar")).dayNotes);
   await p.locator("#calDayList .row-btn", { hasText: "ゼミ" }).first().click(); await p.waitForTimeout(700);
-  ok((await p.inputValue("#edTravelBack")) === "40" && (await txt(p, "#edTravelBackFoot")) === "12:10 ごろ着きます", "③ in the form", [await p.inputValue("#edTravelBack"), await txt(p, "#edTravelBackFoot")]);
+  ok(!(await p.$("#edTravelBack")) && !(await p.$("#edTravelBackFoot")) && !(await txt(p, "#evEdit")).includes("帰りの移動時間") && !(await txt(p, "#evEdit")).includes("ごろ着きます"), "③ not in the form", await txt(p, "#evEdit"));
+  ok((await ev(p, "e1")).travelBack === 40 && (await ev(p, "e1")).travel === 30, "③ the plan's 帰りの移動時間 (40 分) kept as it was", await ev(p, "e1"));
   await closeSheet(p);
   const c16 = await p.evaluate(() => { const c = [...document.querySelectorAll(".cal-day")].find((x) => x.getAttribute("aria-label").startsWith("11月16日")); return { cls: c.className, label: c.getAttribute("aria-label") }; });
   ok(c16.cls.includes("c8note") && c16.label.includes("メモ 雨なら中止"), "① its date marked in the month", c16);

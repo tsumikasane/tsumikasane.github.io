@@ -4120,11 +4120,10 @@ ul.td-week > li.none { color: var(--muted); }
 /* カレンダー その2 ①〜⑩ (2026-11-11). ① in the forms, a time running into another; in 週 and 日, a dot on each that does */
 .plan-clash { margin: -2px 0 0; color: var(--warn); font-size: var(--t-sub); font-weight: 600; line-height: 1.4; }
 .tg-ev.clash::after { content: ""; position: absolute; top: 2px; inset-inline-end: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 1px var(--surface); }
-/* ② the feet under the forms' fields (the time to leave under 移動時間 till that was taken out, 2026-12-03); in 週 and
-   日, the way back striped after its plan (その8 ③; the way there before it: taken out with 移動時間, 2026-12-03) */
+/* ② the feet under the forms' fields (the time to leave under 移動時間 till that was taken out, 2026-12-03). (In 週 and
+   日, the way back striped after its plan, その8 ③: taken out with 帰りの移動時間, 2026-12-04; the way there before it
+   with 移動時間, 2026-12-03) */
 .cal-travel-foot { margin: -2px 0 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.4; }
-.tg-travel { position: absolute; margin: 0; overflow: hidden; border-radius: 4px 4px 0 0; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--muted) 26%, transparent) 0 3px, transparent 3px 7px); color: var(--muted); font-size: calc(1rem - 7px); line-height: 1.2; pointer-events: none; }
-.tg-travel span { display: block; padding: 1px 3px; white-space: nowrap; }
 /* ④ 仮の予定: dashed in the month, 週 and 日; its other days in the forms; the days to pick from in the plan */
 .cal-day .bar.ten, .tg-bar.ten, .tg-ev.ten { background: color-mix(in srgb, var(--bc) 7%, var(--surface)); outline: 1.5px dashed color-mix(in srgb, var(--bc) 80%, var(--muted)); outline-offset: -1.5px; }
 .tg-ev.ten.plain, .cal-day .bar.ten.plain, .tg-bar.ten.plain { outline-color: var(--muted); }
@@ -4308,8 +4307,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal8-note-head { color: var(--muted); font-size: var(--t-sub); padding: 0 4px; }
 .cal8-note input { min-height: 40px; padding: 0 12px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
 .cal-day.c8note .n { text-decoration: underline dotted; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-/* ③ the way back after a plan, in 週・日 (as the way there is) */
-.tg-travel.cal8-back { border-radius: 0 0 6px 6px; }
+/* (③ the way back after a plan, in 週・日: taken out with 帰りの移動時間, 2026-12-04) */
 /* ④ 1日のひな形, under the day's list */
 .cal8-tpl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 4px var(--space-2) 14px; }
 .cal8-tpl > *, .cal6-day > * { min-width: 0; }
@@ -19980,7 +19978,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // added meanwhile went with it)
     const before = JSON.parse(JSON.stringify(e)), made = [];
     const saved = (msg) => flash(msg, () => act(async () => { if (made.length) takeBack(events, made); await events.set(before.id, before); flash("元に戻しました"); }));
-    const fields = { title, date, time: time || undefined, labelId, endDate: undefined, endTime: undefined, memo: undefined, place: undefined, alarms: undefined, count: undefined, ten: undefined, cands: undefined, checks: undefined, ...rest }; // (travel: kept as it was, 移動時間 taken out at the user's call, 2026-12-03)
+    const fields = { title, date, time: time || undefined, labelId, endDate: undefined, endTime: undefined, memo: undefined, place: undefined, alarms: undefined, count: undefined, ten: undefined, cands: undefined, checks: undefined, ...rest }; // (travel: kept as it was, 移動時間 taken out at the user's call, 2026-12-03; travelBack too, 帰りの移動時間 taken out, 2026-12-04)
     if (e.repeat && editScope === "one") {
       // this turn alone: taken out of the plan, and kept as a plan of its own with what the form says
       const skip = [...new Set([...(e.skip || []), editingStart])], moved = date !== editingStart;
@@ -20773,7 +20771,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       }), ...(shiftBy.get(d) || []).map((p) => ({ p, s: p.s, end: Math.max(p.end, p.s + 30) }))];
       layoutCols(blocks);
       return el("div", { class: "tg-col" + (d === todayKey && n > 1 ? " today" : ""), "data-day": d, role: "group", "aria-label": fmtMDW(d) + (blocks.length ? "" : "、予定なし") }, cal17Bands(d), // (カレンダー その17 ④ 時限の帯)
-        cal8BackBands(blocks, n), // (カレンダー その8 ③ 帰り; その2 ② the way there: taken out with 移動時間, 2026-12-03)
+        // (カレンダー その8 ③ the way back after it: taken out with 帰りの移動時間, 2026-12-04; その2 ② the way there: with 移動時間, 2026-12-03)
         blocks.map((x) => {
           if (x.p) {
             // ① a shift (a part past midnight on the next day's, which can't be moved)
@@ -20989,7 +20987,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("span", { class: "body" }, el("span", { class: "text" }, cal4NameEl(t)), sub ? el("span", { class: "sub" + (l ? " ev-label" : "") }, sub) : null,
           // its place on a line of its own with a pin (the user's call: a plan's 場所 as the iPhone's カレンダー has it)
           e.place ? el("span", { class: "sub ev-place" }, icon("place", 14), el("span", {}, e.place)) : null,
-          e.memo ? el("span", { class: "sub ev-memo clamp" }, e.memo) : null, calRowMore(t), calThree ? cal3RowMore(t) : null, cal4RowMore(t), cal5RowMore(t), cal6RowMore(t), cal8RowMore(t), cal10RowMore(t), cal12RowMore(t), cal13RowMore(t), cal14RowMore(t)), // (その14 ③④, その13 ④⑧, その12 ③⑥⑦, その11 ⑦ (⑩ 集合: taken out, 2026-12-03), その10 ②⑩, カレンダー その3 ⑧, その4 ②⑥, その5 ②, その6 ⑨⑩, その8 ③)
+          e.memo ? el("span", { class: "sub ev-memo clamp" }, e.memo) : null, calRowMore(t), calThree ? cal3RowMore(t) : null, cal4RowMore(t), cal5RowMore(t), cal6RowMore(t), cal10RowMore(t), cal12RowMore(t), cal13RowMore(t), cal14RowMore(t)), // (その14 ③④, その13 ④⑧, その12 ③⑥⑦, その11 ⑦ (⑩ 集合: taken out, 2026-12-03), その10 ②⑩, カレンダー その3 ⑧, その4 ②⑥, その5 ②, その6 ⑨⑩, その8 ③)
         el("span", { class: "chev" }, icon("next", 16))));
   }
 
@@ -24764,7 +24762,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月4日 9:01"; // fc53b77c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月4日 9:28"; // 4537b00e (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -32301,18 +32299,18 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (② 移動時間, how long it takes to get to a plan with a time: in the forms with the time to leave under it, 週 and 日
   // drawing it over the hours before the plan, the free hours leaving it out, and the time to leave in a day's list,
   // 前の晩のお知らせ and きょうの準備: taken out at the user's call, 2026-12-03, tools/REMOVED.md. The 移動時間 kept in the
-  // plans is not used. 出発のお知らせ at the time to leave: taken out, 2026-11-30.) Its choices, for 帰りの移動時間 (その8 ③)
-  const CAL_TRAVEL = [[0, "なし"], [10, "10分"], [15, "15分"], [20, "20分"], [30, "30分"], [45, "45分"], [60, "1時間"], [90, "1時間30分"], [120, "2時間"], [180, "3時間"]];
+  // plans is not used. 出発のお知らせ at the time to leave: taken out, 2026-11-30. Its choices, CAL_TRAVEL, for 帰りの移動時間
+  // (その8 ③) after that: taken out with it, 2026-12-04)
   // (calLeaveOn, 出発のお知らせ's switch: taken out, 2026-11-30; the settings' leave kept as it was)
   // (calLeaveAt and calSyncTravel, the time to leave and the form's 「○:○ に出発」: taken out with 移動時間, 2026-12-03)
   // a turn's busy time in the free hours: from when to get ready for it (from when to leave for it, by its 移動時間, till that
-  // was taken out, 2026-12-03)
+  // was taken out, 2026-12-03) to its end (to when home is reached, by its 帰りの移動時間, till that was taken out, 2026-12-04)
   function calBusySpan(t) {
     if (cal4Cx(t.e, t.start)) return null; // (その4 ② 中止: its time free)
     const sp = turnSpan(t);
     if (!sp || !calTwo) return sp;
-    const pv = t.day === 0 && calTen && isHm(t.e.time) ? num(t.e.prep) : 0, back = calEight && t.day === t.days - 1 ? num(t.e.travelBack) : 0; // (その8 ③ 帰りの移動時間 after it; その12 ② the rain's minutes: taken out, 2026-11-30; その11 ⑩ from the time to meet: taken out, 2026-12-03; 移動時間: taken out, 2026-12-03)
-    return [Math.max(0, sp[0] - (pv > 0 ? pv : 0)), Math.min(1440, sp[1] + (back > 0 ? back : 0))];
+    const pv = t.day === 0 && calTen && isHm(t.e.time) ? num(t.e.prep) : 0; // (その8 ③ 帰りの移動時間 after it: taken out, 2026-12-04; その12 ② the rain's minutes: taken out, 2026-11-30; その11 ⑩ from the time to meet: taken out, 2026-12-03; 移動時間: taken out, 2026-12-03)
+    return [Math.max(0, sp[0] - (pv > 0 ? pv : 0)), Math.min(1440, sp[1])];
   }
   // (週 and 日: the way there, before its plan, under it: taken out with 移動時間, 2026-12-03)
   // (calLeaveAlarms, そろそろ出発 at the time to leave, and its switch: taken out at the user's call, 2026-11-30, tools/REMOVED.md)
@@ -32702,7 +32700,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     Object.assign(x, cal4FormExtras(f)); // (カレンダー その4 ①③⑤⑥)
     Object.assign(x, cal6FormExtras(f)); // (カレンダー その6 ⑩ 費用)
     Object.assign(x, cal7FormExtras(f)); // (カレンダー その7 ⑩ アイコン)
-    Object.assign(x, cal8FormExtras(f)); // (カレンダー その8 ③ 帰りの移動時間)
+    // (カレンダー その8 ③ 帰りの移動時間: taken out at the user's call, 2026-12-04; a plan's kept as it was)
     Object.assign(x, cal10FormExtras(f)); // (カレンダー その10 ①⑩; ⑨ 移動手段: taken out, 2026-12-03)
     Object.assign(x, cal11FormExtras(f)); // (カレンダー その11 ②⑦⑧⑩)
     Object.assign(x, cal12FormExtras(f)); // (カレンダー その12 ③ 帰る時刻)
@@ -33183,7 +33181,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("a", { class: "link-btn", id: f + "PlaceRoute", target: "_blank", rel: "noopener noreferrer", hidden: true }, "経路"));
     for (const type of ["input", "change"]) inp.addEventListener(type, () => cal3SyncPlace(f));
   }
-  // 場所's row (the field, 地図 and 経路): the rows put in under it (費用, 帰りの移動時間) go after it
+  // 場所's row (the field, 地図 and 経路): the rows put in under it (費用, 支度の時間, 帰る時刻; 帰りの移動時間 till that was
+  // taken out, 2026-12-04) go after it
   const calPlaceRow = (f) => $(f + "Place").closest(".cal3-place") || $(f + "Place");
   function cal3SyncPlace(f) {
     const p = $(f + "Place").value.trim(), map = $(f + "PlaceMap"), route = $(f + "PlaceRoute");
@@ -33334,7 +33333,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     cal4SyncRows(f);
     cal6FillForm(f, e); // (その6 ⑩ 費用, ④)
     cal7FillForm(f, e); // (その7 ⑩ アイコン)
-    cal8FillForm(f, e); // (その8 ③)
+    // (その8 ③ 帰りの移動時間: taken out, 2026-12-04)
     cal9FillForm(f, e); // (その9 ① its interval in the menu)
     cal10FillForm(f, e); // (その10 ①⑩)
     cal11FillForm(f, e); // (その11 ②⑦⑧⑩)
@@ -34102,37 +34101,16 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ② 次の空き時間へ (その4's ずらす): a plan of one day with a time moved to the first free time as long as it, after it
   // (from now, for today's), within two weeks: taken out with ずらす at the user's call (2026-11-30, tools/REMOVED.md)
 
-  // ③ 帰りの移動時間: in the forms under 場所 (beside 移動時間 till that was taken out, 2026-12-03), the time to get back
-  // after a plan with a time; under it when it gets
-  // you home, in a day's list, as a band after it in 週・日, and out of the free hours
-  for (const f of ["plan", "ed"]) {
-    const sel = el("select", { id: f + "TravelBack" }, CAL_TRAVEL.map(([v, w]) => el("option", { value: v }, w)));
-    calPlaceRow(f).after(...recRow("帰りの移動時間", sel), el("p", { class: "full cal-travel-foot", id: f + "TravelBackFoot", hidden: true }));
-    sel.addEventListener("change", () => cal8SyncBack(f));
-    for (const k of ["Time", "EndTime"]) $(f + k).addEventListener("change", () => cal8SyncBack(f));
-  }
-  function cal8SyncBack(f) {
-    if (!calEight) return;
-    const sel = $(f + "TravelBack"), s = calHm($(f + "Time").value), e = calHm($(f + "EndTime").value), v = Number(sel.value) || 0, foot = $(f + "TravelBackFoot");
-    sel.disabled = s === null;
-    const end = e !== null && e > s ? e : s !== null ? s + 60 : null;
-    foot.hidden = !(end !== null && v > 0) || (calTwelve && isHm($(f + "Home")?.value || "")); // (その12 ③ 帰る時刻: said from it, under it)
-    if (!foot.hidden) foot.textContent = `${atMin(Math.min(end + v, 1439))} ごろ着きます`;
-  }
-  function cal8BackBands(blocks, n) {
-    if (!calEight) return null;
-    return blocks.filter((x) => x.t && num(x.t.e.travelBack) > 0 && x.t.day === x.t.days - 1 && !cal4Cx(x.t.e, x.t.start)).map((x) => {
-      const tb = num(x.t.e.travelBack), a = Math.min(x.end, 1440), b = Math.min(a + tb, 1440);
-      return el("div", { class: "tg-travel cal8-back", "aria-hidden": "true", style: `top: ${a / 14.4}%; height: ${(b - a) / 14.4}%; left: ${(x.c / x.n) * 100}%; width: ${100 / x.n}%` },
-        n <= 3 && tb >= 30 ? el("span", {}, `帰り ${durText(tb)}`) : null);
-    });
-  }
+  // (③ 帰りの移動時間, the time to get back after a plan with a time: in the forms under 場所 with when it gets you home
+  // under it, in a day's list, as a band after it in 週・日, and out of the free hours: taken out at the user's call,
+  // 2026-12-04, tools/REMOVED.md. The 帰りの移動時間 kept in the plans is not used)
 
   // ④ 1日のひな形: a day's plans (those beginning that day, not 仮 and not called off) kept by a name (平日, テスト期間),
   // and put on another day at once from its sheet (元に戻す takes them all back); taken off there too. Kept with the
   // calendar's settings
   const CAL8_KEEP = ["title", "time", "endTime", "labelId", "place", "mark", "alarms", "travel", "travelBack", "memo", "with", "cost", "url", "count", "endNote"]; // (endNote: kept as it was, though 終わったらお知らせ is taken out, 2026-11-30)
-  // (with: kept as it was too, though いっしょの人 is taken out, 2026-12-03; travel too, though 移動時間 is, 2026-12-03)
+  // (with: kept as it was too, though いっしょの人 is taken out, 2026-12-03; travel too, though 移動時間 is, 2026-12-03;
+  // travelBack too, though 帰りの移動時間 is, 2026-12-04)
   const cal8Tpls = () => (calEight && Array.isArray(calSet().dayTpls) ? calSet().dayTpls.filter((x) => x && x.id && typeof x.name === "string" && Array.isArray(x.plans)) : []);
   function cal8TplOf(d) {
     return cal6DayTurns(d).filter((t) => t.days === 1).map((t) => {
@@ -34278,27 +34256,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   $("calAdd").addEventListener("click", () => { if (calEight) renderCal8Starts(); }, true);
   $("dayAdd").addEventListener("click", () => { if (calEight) renderCal8Starts(); }, true);
 
-  // a plan's row (a day's list, 予定を探す): ③ the way back
-  function cal8RowMore(t) {
-    if (!calEight) return null;
-    const tb = num(t.e.travelBack), sp = t.day === t.days - 1 ? turnSpan(t) : null;
-    if (calTwelve && isHm(t.e.home) && t.day === 0) return null; // (その12 ③ 帰る時刻: said from it, in its part)
-    return tb > 0 && sp ? el("span", { class: "sub cal-more" }, el("span", { class: "phrase" }, `帰り ${durText(tb)}・`), el("span", { class: "phrase" }, `${atMin(Math.min(sp[1] + tb, 1439))} ごろ着く`)) : null;
-  }
-  // the forms: ③
-  function cal8FormExtras(f) {
-    if (!calEight) return {};
-    const v = Number($(f + "TravelBack").value) || 0;
-    return { travelBack: v > 0 && $(f + "Time").value ? v : undefined };
-  }
-  function cal8FillForm(f, e) {
-    if (!calEight) return;
-    const tb = Math.round(num(e?.travelBack)), sel = $(f + "TravelBack");
-    for (const o of [...sel.options]) if (o.dataset.own) o.remove();
-    if (tb > 0 && tb <= 600 && !CAL_TRAVEL.some(([v]) => v === tb)) sel.append(el("option", { value: tb, "data-own": "1" }, durText(tb)));
-    sel.value = String(tb > 0 && tb <= 600 ? tb : 0);
-    cal8SyncBack(f);
-  }
+  // (a plan's row (a day's list, 予定を探す) and the forms: ③ the way back: taken out with 帰りの移動時間, 2026-12-04)
 
   // drawn with the calendar: ① the day's note, ④ its ひな形, ⑩ the new plan's starts (⑤ the gear's 1週間の目安: taken out,
   // 2026-12-03)
@@ -34306,8 +34264,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!calEight) return;
     if (document.activeElement !== cal8NoteIn) cal8NoteIn.value = cal8NoteOf(calDay);
     renderCal8Tpl();
-    if (planNew) renderCal8Starts();
-    cal8SyncBack("plan"); cal8SyncBack("ed");
+    if (planNew) renderCal8Starts(); // (③'s feet: taken out with 帰りの移動時間, 2026-12-04)
   }
   calEight = true;
   renderCal8Starts();
@@ -34699,7 +34656,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const CAL10_PREP = [[0, "なし"], [10, "10分"], [15, "15分"], [20, "20分"], [30, "30分"], [45, "45分"], [60, "1時間"], [90, "1時間30分"]];
   for (const f of ["plan", "ed"]) {
     const prep = el("select", { id: f + "Prep" }, CAL10_PREP.map(([v, w]) => el("option", { value: v }, w)));
-    $(f + "TravelBackFoot").after(...recRow("支度の時間", prep), el("p", { class: "full cal-travel-foot", id: f + "PrepFoot", hidden: true }));
+    calPlaceRow(f).after(...recRow("支度の時間", prep), el("p", { class: "full cal-travel-foot", id: f + "PrepFoot", hidden: true })); // (under 帰りの移動時間 till that was taken out, 2026-12-04)
     prep.addEventListener("change", () => cal10SyncPrep(f));
     $(f + "Time").addEventListener("change", () => cal10SyncPrep(f)); // (移動時間's: taken out with it, 2026-12-03)
   }
@@ -34994,20 +34951,19 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // rainEarly kept as it was, not read)
 
   // ③ 帰る時刻 (終電など): the time to leave the plan for home (one past midnight is the next day's); in a day's list, and
-  // 15 minutes before it a notification (そろそろ帰る時間), with when home is reached (帰りの移動時間)
+  // 15 minutes before it a notification (そろそろ帰る時間) (with when home is reached, by its 帰りの移動時間: taken out with
+  // it, 2026-12-04)
   for (const f of ["plan", "ed"]) {
     const t = el("input", { type: "time", id: f + "Home" });
-    $(f + "TravelBackFoot").after(...recRow("帰る時刻", t, { opt: true }), el("p", { class: "full cal-travel-foot", id: f + "HomeFoot", hidden: true }));
+    calPlaceRow(f).after(...recRow("帰る時刻", t, { opt: true }), el("p", { class: "full cal-travel-foot", id: f + "HomeFoot", hidden: true })); // (under 帰りの移動時間 till that was taken out, 2026-12-04)
     for (const type of ["input", "change"]) t.addEventListener(type, () => cal12SyncHome(f));
-    $(f + "TravelBack")?.addEventListener("change", () => cal12SyncHome(f));
   }
   function cal12SyncHome(f) {
     if (!calTwelve) return;
-    const v = $(f + "Home").value, s = $(f + "Time").value, back = Number($(f + "TravelBack")?.value) || 0, foot = $(f + "HomeFoot");
+    const v = $(f + "Home").value, s = $(f + "Time").value, foot = $(f + "HomeFoot");
     $(f + "Home").disabled = !isHm(s) || !!$(f + "AllDay")?.checked;
     foot.hidden = !(isHm(v) && isHm(s));
-    if (!foot.hidden) foot.textContent = `${v} に出る` + (back > 0 ? `（${atMin((minOf(v) + back) % 1440)} ごろ着く）` : "") + (pushState() === "on" ? "。15分前にお知らせが届きます" : "");
-    cal8SyncBack(f); // (その8's own foot gives way to it)
+    if (!foot.hidden) foot.textContent = `${v} に出る` + (pushState() === "on" ? "。15分前にお知らせが届きます" : ""); // (「（○:○ ごろ着く）」 by 帰りの移動時間: taken out with it, 2026-12-04)
   }
   // (when: the first time of that hour after its start, so 0:30 after 21:00 is the next day's)
   function cal12HomeAt(e, start) {
@@ -35019,9 +34975,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const e of events.items) {
       if (!isHm(e.home) || e.ten || typeof e.title !== "string") continue;
       for (const s of turnStarts(e, addDays(todayKey, -1), addDays(todayKey, PUSH_AHEAD))) {
-        const h = cal12HomeAt(e, s), at = h === null ? 0 : h - 15 * 60e3, back = num(e.travelBack);
+        const h = cal12HomeAt(e, s), at = h === null ? 0 : h - 15 * 60e3;
         if (cal4Cx(e, s) || at <= now + 5000 || at > now + PUSH_AHEAD * 864e5) continue;
-        out.push({ at, title: `そろそろ帰る時間：${oneLine(e.title).slice(0, 80)}`, body: `${e.home} に出る予定です` + (back > 0 ? `（帰りの移動 ${durText(back)}・${atMin((minOf(e.home) + back) % 1440)} ごろ着く）` : ""), tag: `cal-home:${e.id}:${s}`, url: `./#calendar:${s}` });
+        out.push({ at, title: `そろそろ帰る時間：${oneLine(e.title).slice(0, 80)}`, body: `${e.home} に出る予定です`, tag: `cal-home:${e.id}:${s}`, url: `./#calendar:${s}` });
       }
     }
     return out;
@@ -35198,7 +35154,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function cal12RowMore(t) {
     if (!calTwelve) return null;
     const e = t.e, parts = [], late = t.day === 0 && !e.ten && !cal4Cx(e, t.start) ? cal12LateOf(t.start, e) : null;
-    if (isHm(e.home) && t.day === 0) { const back = num(e.travelBack); parts.push(`${e.home} に帰る`); if (back > 0) parts.push(`帰り ${durText(back)}`, `${atMin((minOf(e.home) + back) % 1440)} ごろ着く`); }
+    if (isHm(e.home) && t.day === 0) parts.push(`${e.home} に帰る`); // (帰り ○分・○:○ ごろ着く: taken out with 帰りの移動時間, 2026-12-04)
     if (cal12Muted(e, t.start)) parts.push("この回はお知らせなし");
     return [parts.length ? el("span", { class: "sub cal-more" }, phrasesOf(parts)) : null, late ? el("span", { class: "sub cal12-late-line" }, el("span", { class: "phrase" }, "移動が間に合いません"), el("span", { class: "phrase" }, `（${durText(late.late)}おくれ）`)) : null];
   }
@@ -35209,7 +35165,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function cal12Push() {
     if (!calTwelve) return [];
     const parts = [], r = cal12Count();
-    const xs = events.items.filter((e) => isHm(e.home) || (Array.isArray(e.mute) && e.mute.length)).map((e) => [e.id, e.home, e.mute, e.travelBack]);
+    const xs = events.items.filter((e) => isHm(e.home) || (Array.isArray(e.mute) && e.mute.length)).map((e) => [e.id, e.home, e.mute]); // (travelBack: not read since 帰りの移動時間 was taken out, 2026-12-04)
     if (xs.length) parts.push(["cal12", xs]);
     if (r.on) parts.push(["cal12Count", r.at, r.days, events.items.filter((e) => e.count).map((e) => [e.id, e.title, e.date, e.time, e.place, e.repeat, e.repeatUntil, e.skip, e.cancel])]);
     return parts;
@@ -36629,7 +36585,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["よく使う開始時刻", "同じ時刻に3回以上はじめた予定があると、新しい予定の開始の下にボタンで出ます。"],
       ["繰り返し", "毎日・平日・毎週（曜日を選んで）・隔週・毎月（第2・第4、月末）・毎年・〇日ごと。はじめの回の日付も出ます。"],
       ["通知アラーム", "〇分前・〇日前、時刻で決める（前の日の21:00 など）、ラベルごとの通知。"],
-      ["帰りの移動時間・支度", "帰りの移動時間、支度の時間。"], // (出発のお知らせ: taken out 2026-11-30; 集合の時刻と場所: taken out at the user's call, 2026-12-03, tools/REMOVED.md; 移動時間, with 「移動時間・出発」: taken out, 2026-12-03)
+      ["支度", "支度の時間。"], // (出発のお知らせ: taken out 2026-11-30; 集合の時刻と場所: taken out at the user's call, 2026-12-03, tools/REMOVED.md; 移動時間, with 「移動時間・出発」: taken out, 2026-12-03; 帰りの移動時間, with 「帰りの移動時間・支度」: taken out, 2026-12-04)
       ["仮の予定", "候補の日をいくつか入れて、あとで決めます。候補日を文字で送れます。"],
       ["持ち物・準備", "予定ごとのチェックリスト。持ち物のセットも使えます。"],
       ["アイコン", "予定の名前の前に出すアイコン。"],

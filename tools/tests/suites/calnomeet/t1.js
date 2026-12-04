@@ -13,7 +13,8 @@
 // notification server never asked.
 // 移動時間 itself taken out at the user's call too (2026-12-03, tools/REMOVED.md, calnotravel): 帰りの移動時間 right under
 // 場所 now; no 出発 anywhere (the row, the form, そろそろ支度), 支度 from the start (18:45), no way there in 週, no
-// きょうの準備 in the afternoon for leaving; the plans' 移動時間 kept as their 集合 is
+// きょうの準備 in the afternoon for leaving; the plans' 移動時間 kept as their 集合 is. 帰りの移動時間 taken out at the user's
+// call too (2026-12-04, tools/REMOVED.md, calnoback): 帰る時刻 right under 場所 now; カレンダーでできること: 「支度の時間。」
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -26,7 +27,7 @@ const EVENTS = [
   { id: "e3", title: "ゼミ", date: "2026-12-04", time: "10:00", endTime: "11:30", place: "研究棟", createdAt: 3 },
 ];
 const GONE = /集合|ハチ公前|北口改札/;
-const ROW = ["予定を入れる", "帰りの移動時間・支度", "帰りの移動時間、支度の時間。"]; // (「移動時間・出発」 till 移動時間 was taken out, 2026-12-03)
+const ROW = ["予定を入れる", "支度", "支度の時間。"]; // (「移動時間・出発」 till 移動時間 was taken out, 2026-12-03; 「帰りの移動時間・支度」 till 帰りの移動時間 was, 2026-12-04)
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
@@ -50,11 +51,11 @@ const form = (p, f) => p.evaluate((f) => {
       || (box ? /集合/.test(box.innerText) : false),
     wide: document.documentElement.scrollWidth > innerWidth || sheet.scrollWidth > sheet.clientWidth };
 }, f);
-// the rows as they should be: 場所, then 帰りの移動時間 (its label and field; 移動時間 there till it was taken out,
-// 2026-12-03), then the next row (after its foot, when that shows), as far apart as the rows are
+// the rows as they should be: 場所, then 帰る時刻 (its label and field; 移動時間 there till it was taken out, 2026-12-03,
+// and 帰りの移動時間 till 2026-12-04), then the next row (after its foot, when that shows), as far apart as the rows are
 const rowsOk = (f, x) => {
   const j = f.rows.findIndex((r, k) => k > 2 && r.what.startsWith("label:"));
-  return JSON.stringify(f.rows.slice(0, 3).map((r) => r.what)) === JSON.stringify([x + "Place", "label:" + x + "TravelBack", x + "TravelBack"])
+  return JSON.stringify(f.rows.slice(0, 3).map((r) => r.what)) === JSON.stringify([x + "Place", "label:" + x + "Home", x + "Home"])
     && j > 2 && f.rows[1].gap > 0 && f.rows[1].gap === f.rows[j].gap;
 };
 const help = (p) => p.evaluate(() => [...document.querySelectorAll("#cal18HelpList section")].filter((s) => s.getClientRects().length).flatMap((s) =>
@@ -76,11 +77,11 @@ const shared = (p) => p.evaluate(() => (window.__shared || []).map((x) => x.text
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1–3. 新しい予定: no 集合の時刻 nor 集合場所; 帰りの移動時間 right under 場所 (移動時間 taken out); saved without one
+  // 1–3. 新しい予定: no 集合の時刻 nor 集合場所; 帰る時刻 right under 場所 (移動時間 and 帰りの移動時間 taken out); saved without one
   await p.click("#calAdd"); await wait(p, 800);
   let f = await form(p, "plan");
   ok(!f.meet, "1. 新しい予定: no 集合の時刻 (no field, no 集合場所, no words of it)", f);
-  ok(rowsOk(f, "plan"), "2. 新しい予定: 帰りの移動時間 right under 場所 (移動時間 taken out, 2026-12-03), as far from it as the rows are from each other", f.rows);
+  ok(rowsOk(f, "plan"), "2. 新しい予定: 帰る時刻 right under 場所 (移動時間 and 帰りの移動時間 taken out, 2026-12-03・04), as far from it as the rows are from each other", f.rows);
   await p.fill("#planTitle", "買い物"); await setVal(p, "planDate", "2026-12-05"); await setVal(p, "planTime", "15:00"); await wait(p, 200);
   await p.fill("#planPlace", "モール"); await p.dispatchEvent("#planPlace", "change"); await wait(p, 200);
   await p.evaluate(() => document.getElementById("planPlace").scrollIntoView({ block: "center" })); await wait(p, 300);
@@ -104,7 +105,7 @@ const shared = (p) => p.evaluate(() => (window.__shared || []).map((x) => x.text
   f = await form(p, "ed");
   const ed = { travel: await txt(p, "#edTravelFoot"), prep: await txt(p, "#edPrepFoot"), card: await txt(p, ".cal12-meet .cal12-head"), sheet: await txt(p, "#daySheet") };
   ok(!f.meet && rowsOk(f, "ed") && !GONE.test(ed.sheet),
-    "6. 飲み会 opened: no 集合 (no field, no 集合場所, none of its words); 帰りの移動時間 right under 場所, as far as the rows are", { f, sheet: ed.sheet.match(GONE)?.[0] });
+    "6. 飲み会 opened: no 集合 (no field, no 集合場所, none of its words); 帰る時刻 right under 場所, as far as the rows are", { f, sheet: ed.sheet.match(GONE)?.[0] });
   ok(ed.travel === null && ed.prep.startsWith("18:45 から支度") && !ed.prep.includes("出発") && ed.card === "待ち合わせの連絡（19:00から）", "7. its 支度 from its start (18:45; no 移動時間 nor 出発); 待ち合わせの連絡 from its start too (19:00, not 集合's 18:30)", ed);
   await catchShare(p);
   await p.click("#edShare"); await wait(p, 300);
@@ -132,11 +133,11 @@ const shared = (p) => p.evaluate(() => (window.__shared || []).map((x) => x.text
   const up = await txt(p, "#cal10Up");
   ok(/きょう 18:45 そろそろ支度：飲み会 19:00から/.test(up) && !/出発/.test(up) && !GONE.test(up), "12. coming: そろそろ支度 at 18:45 (19:00から, no 出発), no 集合", up);
 
-  // 13–14. カレンダーでできること: 帰りの移動時間・支度 (移動時間・出発 till 2026-12-03) without 集合; nothing found by 「集合」
+  // 13–14. カレンダーでできること: 支度 (移動時間・出発 till 2026-12-03, 帰りの移動時間・支度 till 2026-12-04) without 集合; nothing found by 「集合」
   await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
   await p.click("#cal18HelpOpen"); await wait(p, 400);
   const rows = await help(p);
-  ok(rows.some((r) => JSON.stringify(r) === JSON.stringify(ROW)) && !rows.some((r) => /集合/.test(r[1] + r[2])), "13. カレンダーでできること: 「帰りの移動時間、支度の時間。」, no 集合 in it", rows.filter((r) => /移動|集合/.test(r[1] + r[2])));
+  ok(rows.some((r) => JSON.stringify(r) === JSON.stringify(ROW)) && !rows.some((r) => /集合/.test(r[1] + r[2])), "13. カレンダーでできること: 「支度の時間。」, no 集合 in it", rows.filter((r) => /移動|集合/.test(r[1] + r[2])));
   await p.fill("#cal18HelpFind", "集合"); await wait(p, 300);
   const none = await txt(p, "#cal18HelpList");
   ok(none.includes("に合うものはありません"), "14. 「集合」: nothing found", none);

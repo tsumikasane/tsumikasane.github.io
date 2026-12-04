@@ -7,7 +7,10 @@
 // with one from before: nothing of it shown, 支度 from the start; a change saved from the form keeping it (the data as it
 // was); 複製 and 前と同じにする making new plans without it. 帰りの移動時間 and its band as before; the other plans as they
 // were; the words naming it (the gear's 前の晩のお知らせ, カレンダーでできること, つみあげる's gear and このタイルについて);
-// 320 wide, no sideways scroll; no errors; the real notification server never asked
+// 320 wide, no sideways scroll; no errors; the real notification server never asked.
+// 帰りの移動時間 taken out at the user's call too (2026-12-04, tools/REMOVED.md, calnoback): 帰る時刻 right under 場所 now; no
+// 帰り in a day's list, the free hours to 面接's end, no band after it in 週; its 帰りの移動時間 kept as its 移動時間 is (a change
+// saved from the form keeping them), 前と同じにする without it; カレンダーでできること: 「支度」「支度の時間。」
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { toTile } = require("../homeparts/parts");
@@ -21,7 +24,7 @@ const EVENTS = [
   { id: "e3", title: "ランチ", date: today, time: "11:30", endTime: "12:30", place: "駅前カフェ", travel: 15, createdAt: 3 },
   { id: "e4", title: "授業", date: today, time: "12:30", endTime: "13:45", createdAt: 4 },
 ];
-const HELP_ROW = ["予定を入れる", "帰りの移動時間・支度", "帰りの移動時間、支度の時間。"];
+const HELP_ROW = ["予定を入れる", "支度", "支度の時間。"]; // (「帰りの移動時間・支度」 till 帰りの移動時間 was taken out, 2026-12-04)
 const EVE_OFF = "前の晩に、あしたの予定とバイト・持ち物を1つの通知でお知らせします。予定がない日は届きません。";
 const PREP_ABOUT = "朝に。バイト、傘、服装、持ち物のチェック";
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
@@ -49,11 +52,11 @@ const form = (p, f) => p.evaluate((f) => {
       || (box ? /に出発|までの移動時間/.test(box.innerText) : false),
     wide: document.documentElement.scrollWidth > innerWidth || sheet.scrollWidth > sheet.clientWidth };
 }, f);
-// the rows as they should be: 場所, then 帰りの移動時間 (its label and field), then the next row (after its foot, when that
-// shows), as far apart as the rows are
+// the rows as they should be: 場所, then 帰る時刻 (its label and field; 帰りの移動時間 there till it was taken out,
+// 2026-12-04), then the next row (after its foot, when that shows), as far apart as the rows are
 const rowsOk = (f, x) => {
   const j = f.rows.findIndex((r, k) => k > 2 && r.what.startsWith("label:"));
-  return JSON.stringify(f.rows.slice(0, 3).map((r) => r.what)) === JSON.stringify([x + "Place", "label:" + x + "TravelBack", x + "TravelBack"])
+  return JSON.stringify(f.rows.slice(0, 3).map((r) => r.what)) === JSON.stringify([x + "Place", "label:" + x + "Home", x + "Home"])
     && j > 2 && f.rows[1].gap > 0 && f.rows[1].gap === f.rows[j].gap;
 };
 const help = (p) => p.evaluate(() => [...document.querySelectorAll("#cal18HelpList section")].filter((s) => s.getClientRects().length).flatMap((s) =>
@@ -75,15 +78,15 @@ const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1–3. 新しい予定: no 移動時間; 帰りの移動時間 right under 場所; saved without one
+  // 1–3. 新しい予定: no 移動時間; 帰る時刻 right under 場所 (帰りの移動時間 taken out too, 2026-12-04); saved without one
   await p.click("#calAdd"); await wait(p, 800);
   let f = await form(p, "plan");
   ok(!f.travel, "1. 新しい予定: no 移動時間 (no field, no foot, no label of it)", f);
-  ok(rowsOk(f, "plan"), "2. 新しい予定: 帰りの移動時間 right under 場所, as far from it as the rows are from each other", f.rows);
+  ok(rowsOk(f, "plan"), "2. 新しい予定: 帰る時刻 right under 場所 (帰りの移動時間 taken out too), as far from it as the rows are from each other", f.rows);
   await p.fill("#planTitle", "打ち合わせ"); await setVal(p, "planDate", "2026-12-06"); await setVal(p, "planTime", "15:00"); await wait(p, 200);
   await p.fill("#planPlace", "駅前"); await p.dispatchEvent("#planPlace", "change"); await wait(p, 300);
   f = await form(p, "plan");
-  ok(!f.travel && rowsOk(f, "plan"), "2a. with a time and a place put in: no 移動時間 nor 出発, 帰りの移動時間 still right under 場所", f);
+  ok(!f.travel && rowsOk(f, "plan"), "2a. with a time and a place put in: no 移動時間 nor 出発, 帰る時刻 still right under 場所", f);
   await p.evaluate(() => document.getElementById("planPlace").scrollIntoView({ block: "center" })); await wait(p, 300);
   await p.screenshot({ path: out + "/calnotravel.png" });
   await p.click("#planSave"); await wait(p, 900);
@@ -91,31 +94,34 @@ const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator
   ok(made && made.date === "2026-12-06" && made.time === "15:00" && made.place === "駅前" && !("travel" in made), "3. saved: its place, no 移動時間", made);
   await closeSheet(p);
 
-  // 4. the day's list: no 移動 nor 出発 (面接's 支度 from its start, no 移動が間に合いません after 授業); 帰り as before
+  // 4. the day's list: no 移動 nor 出発 (面接's 支度 from its start, no 移動が間に合いません after 授業); no 帰り (帰りの移動時間
+  // taken out, 2026-12-04)
   await openDay(p, "12月3日");
   const list = await txt(p, "#calDayList");
-  ok(!/移動|出発/.test(list) && nos(list).includes("支度30分・13:30から") && nos(list).includes("帰り20分・15:20ごろ着く"),
-    "4. the day's list: no 「移動 30 分・13:30 出発」 nor 「移動が間に合いません」; 支度 from 13:30 (its start), 帰り as before", list);
+  ok(!/移動|出発/.test(list) && nos(list).includes("支度30分・13:30から") && !/帰り|ごろ着く/.test(list),
+    "4. the day's list: no 「移動 30 分・13:30 出発」 nor 「移動が間に合いません」; 支度 from 13:30 (its start); no 「帰り 20 分・15:20 ごろ着く」", list);
 
-  // 5. the free hours (文字で送る): from the starts (ランチ's 11:30, not 11:15), 面接 from its 支度 (13:30) to its way back (15:20)
+  // 5. the free hours (文字で送る): from the starts (ランチ's 11:30, not 11:15), 面接 from its 支度 (13:30) to its end (15:00; to
+  // its way back, 15:20, till 帰りの移動時間 was taken out, 2026-12-04)
   await catchShare(p);
   await p.click("#dayShare"); await wait(p, 200);
   await p.click('#dayShareBox [data-share="free"]'); await wait(p, 400);
   const free = (await shared(p))[0] || "";
-  ok(free.startsWith("空いている時間（12/3〜12/9・8時〜22時のうち）\n12月3日（木） 10:00〜11:30、15:20〜22:00\n12月4日（金） 08:00〜15:00、16:00〜22:00\n"),
-    "5. the free hours: to ランチ's start (11:30) and 買い物's (15:00), after 面接's way back (15:20)", free);
+  ok(free.startsWith("空いている時間（12/3〜12/9・8時〜22時のうち）\n12月3日（木） 10:00〜11:30、15:00〜22:00\n12月4日（金） 08:00〜15:00、16:00〜22:00\n"),
+    "5. the free hours: to ランチ's start (11:30) and 買い物's (15:00), after 面接's end (15:00: no way back)", free);
 
-  // 6–7. 面接 opened: no 移動時間, 帰りの移動時間 right under 場所, 支度 from its start, no 移動が間に合わない; saved, its 移動時間 kept
+  // 6–7. 面接 opened: no 移動時間 nor 帰りの移動時間, 帰る時刻 right under 場所, 支度 from its start, no 移動が間に合わない; saved,
+  // its 移動時間 and 帰りの移動時間 kept
   await p.locator("#calDayList .row-btn", { hasText: "面接" }).first().click(); await wait(p, 800);
   f = await form(p, "ed");
-  const sheet = (await txt(p, "#daySheet")).replace(/帰りの移動時間/g, "");
-  ok(!f.travel && rowsOk(f, "ed") && !/移動時間|出発/.test(sheet), "6. 面接 opened: no 移動時間 (no field, no 13:30 に出発); 帰りの移動時間 right under 場所, as far as the rows are", { f, sheet: sheet.match(/移動時間|出発/)?.[0] });
+  const sheet = await txt(p, "#daySheet");
+  ok(!f.travel && rowsOk(f, "ed") && !/移動時間|出発/.test(sheet), "6. 面接 opened: no 移動時間 nor 帰りの移動時間 (no field, no 13:30 に出発); 帰る時刻 right under 場所, as far as the rows are", { f, sheet: sheet.match(/移動時間|出発/)?.[0] });
   const pf = await txt(p, "#edPrepFoot");
-  ok((await p.inputValue("#edTravelBack")) === "20" && (await p.inputValue("#edPrep")) === "30" && pf.startsWith("13:30 から支度") && !pf.includes("出発") && !(await p.isVisible("#edLate")),
-    "6a. its 帰りの移動時間 and 支度の時間 as they were; 「13:30 から支度」 (no 出発); no 移動が間に合わない", { pf, late: await txt(p, "#edLate") });
+  ok(!(await p.$("#edTravelBack")) && (await p.inputValue("#edPrep")) === "30" && pf.startsWith("13:30 から支度") && !pf.includes("出発") && !(await p.isVisible("#edLate")),
+    "6a. its 支度の時間 as it was (no 帰りの移動時間: taken out); 「13:30 から支度」 (no 出発); no 移動が間に合わない", { pf, late: await txt(p, "#edLate") });
   await p.fill("#edPlace", "〇〇ビル 3階"); await p.click("#sheetSave"); await wait(p, 900);
   const e1 = (await ls(p, "events")).find((e) => e.id === "e1");
-  ok(e1 && e1.place === "〇〇ビル 3階" && e1.travel === 30 && e1.prep === 30 && e1.travelBack === 20 && e1.time === "14:00", "7. saved from the form: its 移動時間 kept as it was", e1);
+  ok(e1 && e1.place === "〇〇ビル 3階" && e1.travel === 30 && e1.prep === 30 && e1.travelBack === 20 && e1.time === "14:00", "7. saved from the form: its 移動時間 and 帰りの移動時間 kept as they were", e1);
   await closeSheet(p);
 
   // 8. ランチ (today, at 駅前カフェ): 待ち合わせの連絡 kept; いまから向かいます without 「○:○ごろ着きます」
@@ -137,20 +143,20 @@ const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator
   ok(copy && copy.place === "モール" && !("travel" in copy), "9a. the copy saved: no 移動時間", copy);
   await closeSheet(p);
 
-  // 10. 前と同じにする (面接): 新しい予定 filled from it (支度, 帰りの移動時間), saved without 移動時間
+  // 10. 前と同じにする (面接): 新しい予定 filled from it (支度), saved without 移動時間 nor 帰りの移動時間 (taken out, 2026-12-04)
   await p.click("#calAdd"); await wait(p, 800);
   await p.fill("#planTitle", "面接"); await wait(p, 400);
   await p.click("#planSame .cal6-same-btn"); await wait(p, 400);
   await setVal(p, "planDate", "2026-12-08"); await wait(p, 200);
   f = await form(p, "plan");
-  ok((await p.inputValue("#planPrep")) === "30" && (await p.inputValue("#planTravelBack")) === "20" && !f.travel, "10. 前と同じにする: its 支度 and 帰りの移動時間 filled in, no 移動時間", f);
+  ok((await p.inputValue("#planPrep")) === "30" && !(await p.$("#planTravelBack")) && !f.travel, "10. 前と同じにする: its 支度 filled in, no 移動時間 nor 帰りの移動時間", f);
   await p.click("#planSave"); await wait(p, 900);
   const again = (await ls(p, "events")).find((e) => e.title === "面接" && e.id !== "e1");
-  ok(again && again.date === "2026-12-08" && again.prep === 30 && again.travelBack === 20 && !("travel" in again), "10a. saved: no 移動時間", again);
+  ok(again && again.date === "2026-12-08" && again.prep === 30 && !("travelBack" in again) && !("travel" in again), "10a. saved: no 移動時間 nor 帰りの移動時間", again);
   await closeSheet(p);
 
   // 11–13. the gear: そろそろ支度 for 面接 at 13:30 (14:00から, no 出発); 前の晩のお知らせ's words without 出発の時刻;
-  // カレンダーでできること: 「帰りの移動時間・支度」, no 移動時間・出発
+  // カレンダーでできること: 「支度」 (「帰りの移動時間・支度」 till 2026-12-04), no 移動時間・出発
   await p.click("#calSettings"); await wait(p, 900);
   const up = await txt(p, "#cal10Up");
   ok(/きょう 13:30 そろそろ支度：面接 14:00から/.test(up) && !up.includes("出発"), "11. coming: そろそろ支度 at 13:30 (14:00から), no 出発", up);
@@ -158,14 +164,14 @@ const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator
   await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
   await p.click("#cal18HelpOpen"); await wait(p, 400);
   const rows = await help(p);
-  ok(rows.some((r) => JSON.stringify(r) === JSON.stringify(HELP_ROW)) && !rows.some((r) => /出発|移動時間と/.test(r[1] + r[2]) || r[1] === "移動時間"),
-    "13. カレンダーでできること: 「帰りの移動時間・支度」「帰りの移動時間、支度の時間。」, no 移動時間・出発", rows.filter((r) => /移動|出発|支度/.test(r[1] + r[2])));
+  ok(rows.some((r) => JSON.stringify(r) === JSON.stringify(HELP_ROW)) && !rows.some((r) => /出発|移動時間/.test(r[1] + r[2])),
+    "13. カレンダーでできること: 「支度」「支度の時間。」, no 移動時間・出発 (nor 帰りの移動時間)", rows.filter((r) => /移動|出発|支度/.test(r[1] + r[2])));
   await closeSheet(p);
 
-  // 14. 週: no way there (ランチ's, 面接's, 買い物's); 面接's way back as before (15:00–15:20)
+  // 14. 週: no way there (ランチ's, 面接's, 買い物's); no way back (面接's 15:00–15:20 till 帰りの移動時間 was taken out, 2026-12-04)
   await p.click('[data-view="week"]'); await wait(p, 900);
   const bands = await p.evaluate(() => [...document.querySelectorAll(".tg-travel")].filter((x) => x.getClientRects().length).map((x) => [x.classList.contains("cal8-back") ? "back" : "there", Math.round(parseFloat(x.style.top) * 14.4), Math.round(parseFloat(x.style.height) * 14.4)]));
-  ok(JSON.stringify(bands) === JSON.stringify([["back", 900, 20]]), "14. 週: no way there; 面接's way back 15:00–15:20 as before", bands);
+  ok(JSON.stringify(bands) === "[]" && (await p.locator(".tg-ev", { hasText: "面接" }).count()) > 0, "14. 週: no way there, no way back (面接 itself drawn)", bands);
   await p.click('[data-view="month"]'); await wait(p, 700);
 
   // 15. the other plans as they were (their 移動時間 too)

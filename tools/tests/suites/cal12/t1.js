@@ -48,15 +48,16 @@ let b;
   await openDayOf(p, "11月16日");
   const list = nos(await txt(p, "#calDayList"));
   ok(!list.includes("移動が間に合いません") && !list.includes("おくれ"), "⑦ (移動時間 taken out) not in the day's list", list);
-  // ③ 帰る時刻 in it (その8's 帰り said from it)
-  ok(list.includes("23:30に帰る・帰り30分・00:00ごろ着く") && !list.includes("22:30ごろ着く"), "③ 帰る時刻 in the day's list", list);
+  // ③ 帰る時刻 in it (its 帰り ○分・○:○ ごろ着く, by その8's 帰りの移動時間: taken out at the user's call, 2026-12-04,
+  // tools/REMOVED.md; 飲み会's 30 分 kept, not used)
+  ok(list.includes("23:30に帰る") && !list.includes("帰り") && !list.includes("ごろ着く"), "③ 帰る時刻 in the day's list (帰りの移動時間 taken out: no 帰り ○分・○:○ ごろ着く)", list);
   await p.locator("#calDayList .row-btn", { hasText: "面接" }).first().click(); await p.waitForTimeout(700);
   ok(await p.isHidden("#edLate") && !(await p.$("#edTravel")), "⑦ (移動時間 taken out) not in the form, no 移動時間", await txt(p, "#edLate"));
   await closeSheet(p);
 
   // ③ the form and its notification
   await openPlan(p, "11月16日", "飲み会");
-  ok((await p.inputValue("#edHome")) === "23:30" && (await txt(p, "#edHomeFoot")) === "23:30 に出る（00:00 ごろ着く）" && await p.isHidden("#edTravelBackFoot"), "③ in the form", await txt(p, "#edHomeFoot"));
+  ok((await p.inputValue("#edHome")) === "23:30" && (await txt(p, "#edHomeFoot")) === "23:30 に出る" && !(await p.$("#edTravelBack")) && !(await p.$("#edTravelBackFoot")), "③ in the form (帰りの移動時間 taken out: no field, no ごろ着く)", await txt(p, "#edHomeFoot"));
   // ⑩ words to send to the one met
   await catchShare(p);
   ok((await txt(p, ".cal12-meet .cal12-head")) === "待ち合わせの連絡（19:00から）", "⑩ offered for the one at a place (3 hours before its start; its 集合 and いっしょの人: taken out, 2026-12-03)", await txt(p, ".cal12-meet"));
@@ -68,7 +69,9 @@ let b;
   await closeSheet(p);
   let al = await alarms(p);
   const home = al.find((a) => a.tag === "cal-home:e5:2026-11-16");
-  ok(home && iso(home) === "2026-11-16T14:15:00.000Z" && home.title === "そろそろ帰る時間：飲み会" && home.body === "23:30 に出る予定です（帰りの移動 30 分・00:00 ごろ着く）", "③ そろそろ帰る時間 at 23:15", home);
+  ok(home && iso(home) === "2026-11-16T14:15:00.000Z" && home.title === "そろそろ帰る時間：飲み会" && home.body === "23:30 に出る予定です", "③ そろそろ帰る時間 at 23:15 (帰りの移動時間 taken out: no 帰りの移動・ごろ着く)", home);
+  const e5 = (await ls(p, "events")).find((e) => e.id === "e5");
+  ok(e5 && e5.travelBack === 30 && e5.home === "23:30", "③ 飲み会's 帰りの移動時間 (30 分) kept as it was", e5);
 
   // ② the rain (雨の予報のとき, its 10 minutes kept in the settings, rain in the forecast): taken out at the user's call with
   // 出発のお知らせ (2026-11-30, tools/REMOVED.md): no notification; and with 移動時間 taken out (2026-12-03), 通院 tomorrow
@@ -126,7 +129,7 @@ let b;
   await setVal(p, "planHome", "20:30"); await p.waitForTimeout(150);
   await p.click("#planSave"); await p.waitForTimeout(700);
   const made = (await ls(p, "events")).find((e) => e.title === "歯医者");
-  ok(made && made.home === "20:30" && !("travel" in made), "③ saved (no travel: 移動時間 taken out)", made);
+  ok(made && made.home === "20:30" && !("travel" in made) && !("travelBack" in made), "③ saved (no travel nor travelBack: 移動時間 and 帰りの移動時間 taken out)", made);
   await closeSheet(p);
 
   // ⑨ countdown's notifications, from the gear

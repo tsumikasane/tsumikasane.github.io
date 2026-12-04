@@ -151,11 +151,12 @@ let b;
   ok(tds.length === 1 && tds[0].text === "スーツ" && tds[0].due === "2026-11-11" && tds[0].memo === "「面接」（11月12日（木））の準備" && (await toast(p)).includes("ToDoに 1 件を入れました"), "⑨ the one left to ToDo, due the day before", tds);
   ok(await noUndo(p), "⑨ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   // ⑩ ふりかえり: taken out at the user's call (2026-12-03, tools/REMOVED.md): none here; the edit form told apart by
-  // 帰りの移動時間 alone (移動時間 till it was taken out, 2026-12-03)
+  // 支度の時間 alone (移動時間 till it was taken out, 2026-12-03; 帰りの移動時間 till it was, 2026-12-04)
   ok(!(await p.$("#edNoteText")), "⑩ (taken out) no ふりかえり");
-  await p.selectOption("#edTravelBack", "60"); await p.waitForTimeout(150);
+  ok(!(await p.$("#edTravelBack, #edTravelBackFoot")), "(その8 ③ taken out) no 帰りの移動時間 in the form");
+  await p.selectOption("#edPrep", "30"); await p.waitForTimeout(150);
   await p.click("#sheetSave"); await p.waitForTimeout(600);
-  ok((await ev(p, "e2")).travelBack === 60 && (await ev(p, "e2")).travel === 40, "② a change of 帰りの移動時間 alone is saved; its 移動時間 (40 分) kept as it was", await ev(p, "e2"));
+  ok((await ev(p, "e2")).prep === 30 && (await ev(p, "e2")).travel === 40 && !("travelBack" in (await ev(p, "e2"))), "② a change of 支度の時間 alone is saved; its 移動時間 (40 分) kept as it was, no 帰りの移動時間 put in", await ev(p, "e2"));
   await p.close();
 
   // ⑥ an end dragged by the line at a plan's foot: taken out at the user's call (2026-12-03, tools/REMOVED.md): no line at
