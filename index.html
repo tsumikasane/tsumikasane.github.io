@@ -1590,6 +1590,7 @@ button.cat-row:active { background: var(--fill-press); }
 .goal .title { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .goal .goal-meta { font-size: var(--t-sub); }
 .goal .goal-meta .sub.phrase { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.goal-meta .crit-text { white-space: pre-line; } /* 達成基準 on its own lines, as written (the user's call, 2026-12-04) */
 .goal .progress { margin-top: auto; flex-wrap: wrap; row-gap: 2px; }
 .goal .progress .els { flex-basis: 100%; }
 .goal { position: relative; background: var(--surface); border-radius: var(--radius); }
@@ -10257,7 +10258,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- (目標 その14 ⑥⑤) one like it already; the goals under way at their limit -->
         <p class="full sub goal-similar" id="goalSimilar" role="status" hidden></p>
         <label class="flabel" for="goalCriterion">達成基準</label>
-        <div class="ffield"><textarea id="goalCriterion" class="grow" rows="1" maxlength="100" required></textarea></div>
+        <!-- 達成基準 on as many lines as wanted, 改行 a new line in it (the user's call, 2026-12-04) -->
+        <div class="ffield"><textarea id="goalCriterion" class="grow keep-lines" rows="1" maxlength="100" required></textarea></div>
         <label class="flabel" for="goalDeadline">期限</label>
         <div class="ffield"><input type="date" id="goalDeadline" required></div>
         <!-- (目標 その13 ③) 期限 from the usual spans -->
@@ -10390,7 +10392,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <form class="add" id="mEdit" autocomplete="off">
           <textarea id="mTitle" class="full grow" rows="1" aria-label="目標の名前" maxlength="200" enterkeyhint="done" required></textarea>
           <label class="flabel" for="mCriterion">達成基準</label>
-          <div class="ffield"><textarea id="mCriterion" class="grow" rows="1" maxlength="100" enterkeyhint="done" required></textarea></div>
+          <div class="ffield"><textarea id="mCriterion" class="grow keep-lines" rows="1" maxlength="100" required></textarea></div>
           <label class="flabel" for="mDeadline">期限</label>
           <div class="ffield"><input type="date" id="mDeadline" required></div>
           <span class="sub field-note" id="mDeadlineNote"></span>
@@ -17174,7 +17176,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
             el("span", { class: "row-between" },
               el("span", { class: "title" }, goalEight ? emoPre(g) : null, g.title), // (目標 その8 ⑦ 絵文字)
               g.done ? el("span", { class: "chip", style: "--chip-c: var(--c-goal)" }, "達成") : null),
-            when || crit ? el("span", { class: "goal-meta" }, when, crit ? el("span", { class: "sub phrase" }, `達成基準：${crit}`) : null) : null,
+            when || crit ? el("span", { class: "goal-meta" }, when, crit ? el("span", { class: "sub phrase crit-text" }, `達成基準：${crit}`) : null) : null,
             el("span", { class: "progress" }, el("span", { class: "bar-track" }, el("i", { style: `width:${pct}%` })), el("span", { class: "pct" }, `${pct}%`),
               els.length ? el("span", { class: "els" }, `要素 ${els.filter((x) => cellDone(x, depth - 1)).length}/${els.length}`) : null), ex.lines))));
     }
@@ -19472,9 +19474,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   });
   $("mEdit").addEventListener("submit", (ev) => { ev.preventDefault(); saveGoalEdit(); });
   // a goal's name and 達成基準, here and in the ＋ sheet, and a new ToDo's text wrap onto as many lines as they need (the
-  // user's call: long ones were cut off in their one line), the fields growing with them. Each stays one line of text:
-  // 改行 adds the ToDo; for a goal it moves on to the next empty field (or adds the goal once all are filled in) in the ＋
-  // sheet, and under the chart ends the typing
+  // user's call: long ones were cut off in their one line), the fields growing with them. Each stays one line of text
+  // (達成基準 aside, since 2026-12-04: below): 改行 adds the ToDo; for a goal's name it moves on to the next empty field (or
+  // adds the goal once all are filled in) in the ＋ sheet, and under the chart ends the typing
   function growField(ta) {
     const key = `${ta.value}\n${ta.clientWidth}`;
     if (ta.dataset.fit === key) return; // as it was: measured again only when the name or the width changes
@@ -19484,7 +19486,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     ta.dataset.fit = key;
   }
   $("mMemo").addEventListener("input", () => growField($("mMemo"))); // the memo grows too, but keeps its line breaks
-  for (const ta of document.querySelectorAll("textarea.grow:not(.memo)")) {
+  // and so does 達成基準, here and in the ＋ sheet (the user's call, 2026-12-04: 「目標ページの達成基準について、改行できるように
+  // 修正して欲しい」): 改行 makes a new line in it, and lines pasted in stay as they are
+  for (const ta of document.querySelectorAll("textarea.keep-lines")) ta.addEventListener("input", () => growField(ta));
+  for (const ta of document.querySelectorAll("textarea.grow:not(.memo):not(.keep-lines)")) {
     ta.addEventListener("input", () => {
       // pasted in on several lines: they run into one, except in a new ToDo's name, where its lines stay (run into one name
       // as it is added, todoLines; for 1行目を名前、残りをサブタスクにする and 字下げ), each line trimmed and the empty ones dropped
@@ -24856,7 +24861,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月4日 15:43"; // 44bf6458 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月4日 15:56"; // e4fb6a34 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -41123,7 +41128,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const keep = $("goalFromFileDone").checked, g = { done: false, createdAt: Date.now() };
     for (const k of GOAL_FILE_KEYS) if (f[k] !== undefined) g[k] = JSON.parse(JSON.stringify(f[k]));
     g.title = [...oneLine(g.title)].slice(0, 200).join("");
-    g.criterion = [...oneLine(g.criterion || g.title)].slice(0, 100).join("");
+    g.criterion = [...(String(g.criterion || "").replace(/\r\n?/g, "\n").trim() || g.title)].slice(0, 100).join(""); // (its line breaks kept, 2026-12-04)
     g.deadline = isDay(g.deadline || "") && g.deadline >= todayKey ? g.deadline : addDays(todayKey, 90);
     g.depth = Number.isInteger(g.depth) && g.depth >= 1 && g.depth <= GOAL_MAX_DEPTH ? g.depth : 2;
     g.mandala = fileCells(f.mandala, keep) || Array(8).fill(null);
