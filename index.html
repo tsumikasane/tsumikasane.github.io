@@ -10267,7 +10267,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       </form>
       <!-- (目標 その4 ⑩) how it is set, as it is typed -->
       <p class="group-foot goal-check-new" id="goalCheckNew" role="status" hidden></p>
-      <p class="group-foot">分割は、マンダラチャートのマスをさらに8つずつに分ける回数で、1〜9回にできます。2回で本家と同じ形（9×9マス）。あとから変えられます。</p>
+      <!-- (分割's words under the form, 「分割は、マンダラチャートのマスをさらに8つずつに分ける回数で、1〜9回にできます。2回で
+           本家と同じ形（9×9マス）。あとから変えられます。」: taken out at the user's call (2026-12-04, asked twice,
+           tools/REMOVED.md); 分割 itself, its − and ＋, stays, and so does 分割の回数 under a goal's chart) -->
       <p class="group-foot" id="goalAlarmFoot">期限の1週間前と前日の朝9時に、通知でお知らせします。</p>
       <!-- (目標 その9 ⑧ a goal made from words, 「文字から目標を作る」 (one sent by 文字で送る, or a list): taken out at the user's
            call (2026-12-04, asked twice, tools/REMOVED.md); the goals made from it stay as they are, and 「文字で送る」 under a
@@ -18030,10 +18032,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     renderGoalAlarmFoot(); // (and 目標の期限の通知)
   }
   // 目標の期限の通知, under the 新しい目標 sheet: when they come, and whether to this device (they need no switch of their
-  // own: the device's 通知, in the calendar's settings)
+  // own: the device's 通知, in the calendar's settings). (This device getting them, 「期限の1週間前と前日の朝9時に、この端末に
+  // 通知が届きます。」: taken out at the user's call (2026-12-04, asked twice, tools/REMOVED.md); the line hidden then. The
+  // words while they don't come here yet kept)
   function renderGoalAlarmFoot() {
-    const st = pushState(), when = "期限の1週間前と前日の朝9時に、";
-    $("goalAlarmFoot").textContent = st === "on" ? when + "この端末に通知が届きます。"
+    const st = pushState(), when = "期限の1週間前と前日の朝9時に、", foot = $("goalAlarmFoot");
+    foot.hidden = st === "on";
+    foot.textContent = st === "on" ? ""
       : when + "通知でお知らせします。" + (st === "off" ? "この端末に届けるには、カレンダーの設定（歯車）で「この端末で通知を受け取る」を押してください。"
       : st === "unset" ? "" : pushWords(st));
   }
@@ -24818,7 +24823,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月4日 21:43"; // 2985f8f6 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月4日 21:57"; // cb3297a5 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -38760,10 +38765,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ⑩ how the goal is set: 具体的か, 測れるか (a number in 達成基準), 期限, 要素 three and more, 行動 to do, なぜ (③); what
   // is missing said in a word. In the new goal's sheet, the first three as it is typed
   const VAGUE = /がんば|頑張|なんとか|できるだけ|ちゃんと|しっかり/;
+  const NUM_TIP = "達成基準に数字を入れると、達成したか分かりやすくなります（例：800点、5kg、10回）";
   function goalChecks({ title = "", criterion = "", deadline = "", g = null }) {
     const t = oneLine(title), c = oneLine(criterion), out = [];
     out.push({ name: "具体的", ok: [...t].length >= 4 && !VAGUE.test(t), tip: VAGUE.test(t) ? "「がんばる」より、「何を・どれだけ」にすると進めやすくなります" : "目標の名前を、もう少し具体的に（何を・どれだけ）" });
-    out.push({ name: "測れる", ok: /[0-9０-９]/.test(c) && c !== t, tip: c && c === t ? "達成基準は「どうなったら達成か」を、名前とは別に数字で書くと分かりやすくなります" : "達成基準に数字を入れると、達成したか分かりやすくなります（例：800点、5kg、10回）" });
+    out.push({ name: "測れる", ok: /[0-9０-９]/.test(c) && c !== t, tip: c && c === t ? "達成基準は「どうなったら達成か」を、名前とは別に数字で書くと分かりやすくなります" : NUM_TIP });
     const dl = isDay(deadline || "") ? deadline : null;
     out.push({ name: "期限", ok: !!dl && dl >= todayKey && daysUntil(dl) <= 400, tip: !dl ? "期限を決めましょう" : dl < todayKey ? "期限が過ぎています。延ばすか見直しましょう" : "1年より先なら、マスに途中の期限を付けると進めやすくなります" });
     if (g) {
@@ -38782,13 +38788,16 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("ul", { class: "m-check-list" }, cs.map((x) => el("li", { class: x.ok ? "ok" : "" }, el("span", { class: "m-check-mark", "aria-hidden": "true" }, x.ok ? "✓" : "！"),
         el("span", { class: "m-check-body" }, el("span", { class: "m-check-name" }, x.name + (x.ok ? "" : "：まだ")), x.ok ? null : el("span", { class: "sub" }, x.tip))))));
   }
+  // (in it, 「達成基準に数字を入れると、達成したか分かりやすくなります（例：800点、5kg、10回）。」: taken out at the user's call
+  // (2026-12-04, asked twice, tools/REMOVED.md); the others kept as they showed, and a goal's 立て方チェック under its chart
+  // keeps it)
   function renderGoalCheckNew() {
     const box = $("goalCheckNew");
     if (!box || !goalFour) return;
     const title = $("goalTitle").value;
-    const cs = title.trim() ? goalChecks({ title, criterion: $("goalCriterion").value, deadline: $("goalDeadline").value }).filter((x) => !x.ok) : [];
+    const cs = (title.trim() ? goalChecks({ title, criterion: $("goalCriterion").value, deadline: $("goalDeadline").value }).filter((x) => !x.ok) : []).slice(0, 2).filter((x) => x.tip !== NUM_TIP);
     box.hidden = !cs.length;
-    setChildren(box, cs.slice(0, 2).map((x) => el("span", { class: "phrase" }, `${x.tip}。`)));
+    setChildren(box, cs.map((x) => el("span", { class: "phrase" }, `${x.tip}。`)));
   }
   for (const id of ["goalTitle", "goalCriterion", "goalDeadline"]) {
     $(id).addEventListener("change", renderGoalCheckNew); // (a field left: not at the first letter typed)

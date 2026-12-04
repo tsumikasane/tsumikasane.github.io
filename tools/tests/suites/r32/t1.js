@@ -154,15 +154,17 @@ async function putBack(p, kept) {
   await done(p);
   await p.click('#goalFilters button[data-filter="active"]'); await p.waitForTimeout(400);
 
-  // ⑩ the new goal's form: what is missing, once a field is left, then as it is typed; gone with the form
+  // ⑩ the new goal's form: what is missing, once a field is left, then as it is typed; gone with the form. (In it,
+  // 「達成基準に数字を入れると、達成したか分かりやすくなります（例：800点、5kg、10回）。」 taken out at the user's call,
+  // 2026-12-04, tools/REMOVED.md: not said here, the others as they were)
   await p.click("#goalAdd"); await p.waitForTimeout(600);
   await p.fill("#goalTitle", "英語をがんばる"); await p.waitForTimeout(200);
   ok(await p.evaluate(() => document.getElementById("goalCheckNew").hidden), "⑩ nothing said while the name is typed");
   await p.press("#goalTitle", "Tab"); await p.fill("#goalCriterion", "毎日やる"); await p.press("#goalCriterion", "Tab"); await p.waitForTimeout(200);
   const nc = await txt(p, "#goalCheckNew");
-  ok(nc.includes("「がんばる」より") && nc.includes("達成基準に数字を入れると"), "⑩ in the new goal's sheet, once the fields are left", nc);
-  await p.fill("#goalCriterion", "毎日30分やる"); await p.waitForTimeout(200);
-  ok(!(await txt(p, "#goalCheckNew")).includes("達成基準に数字を入れると"), "⑩ put right as it is typed: gone", await txt(p, "#goalCheckNew"));
+  ok(nc.includes("「がんばる」より") && !nc.includes("達成基準に数字を入れると"), "⑩ in the new goal's sheet, once the fields are left (no 「達成基準に数字を入れると、…」)", nc);
+  await p.fill("#goalTitle", "英語の単語を毎日20こ覚える"); await p.waitForTimeout(200);
+  ok(!(await txt(p, "#goalCheckNew")).includes("「がんばる」より"), "⑩ put right as it is typed: gone", await txt(p, "#goalCheckNew"));
   await p.click("#sheetCancel"); await p.waitForTimeout(500);
   await p.click("#goalAdd"); await p.waitForTimeout(600);
   ok(await p.evaluate(() => document.getElementById("goalCheckNew").hidden), "⑩ a new form: nothing said");
