@@ -5661,6 +5661,14 @@ ul.list > li.btn-row { padding: 0; }
 .wo-last { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; font-size: var(--t-sub); color: var(--muted); }
 .wo-last .wo-up { flex-basis: 100%; font-weight: 400; }
 .wo-kcal-hint { grid-column: 1 / -1; margin: -4px 0 0; font-size: var(--t-sub); color: var(--muted); }
+/* ランニング's 距離 and 時間 on wheels (the user's call, 2026-12-04): each a grey capsule, as a plan's time is (.when-pill),
+   that opens its wheels under its row: 距離 its km, the point and its two places, 時間 its hours and minutes, each unit
+   beside the band */
+.wo-pick { grid-column: 1 / -1; padding: 0 0 6px; }
+.wo-pick .wheel { gap: 4px; }
+.wo-pick .wheel-col { width: 3.4em; }
+.wo-pick .wheel-col.digit { width: 2.6em; }
+.wo-wheel-unit { position: relative; padding: 0 4px; font-size: 17px; font-weight: 600; color: var(--accent); }
 .wo-balance { margin: 4px var(--space-2) 0; }
 /* ⑧ the month's runs */
 .run-month .card-head { padding: 0; }
@@ -13204,9 +13212,87 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       $(id).hidden = !on;
       for (const input of $(id).querySelectorAll("input")) input.disabled = !on;
     }
+    $("woMin").required = !woWheelsOn(); // (on wheels, a run with no 時間 is asked for at 追加: a hidden field can't say so)
     woEach.sync();
+    woWheelSync();
   }
   $("woType").addEventListener("change", syncWorkoutKind);
+  // ランニング's 距離 and 時間 on wheels (the user's call, 2026-12-04: 「「距離」と「時間」の数値入力をドラムロール式に」): in
+  // place of their fields, each a grey capsule saying what it holds (as a plan's time is), that opens its wheels under its
+  // row and closes them at another press (the other's closing): 距離 its km, the point and its two places (0.01 km), 時間
+  // its hours and minutes. A turn that comes to rest puts the number in the field (hidden, still the form's: a draft, the
+  // 目安 of 消費カロリー and 追加 read it as before), as typing would; all at 0 is none. The other kinds keep their fields
+  const WO_WHEELS = { dist: { input: "woDist", name: "距離" }, min: { input: "woMin", name: "時間" } };
+  let woWheelOpen = null; // "dist", "min", or none open
+  const woWheelsOn = () => $("woType").value === "ランニング";
+  // the field's number as the wheels have it: 距離 [km, 0.1, 0.01], 時間 [hours, minutes]
+  function woWheelParts(k) {
+    const v = Number($(WO_WHEELS[k].input).value);
+    if (k === "min") { const m = v > 0 ? Math.round(v) : 0; return [Math.floor(m / 60), m % 60]; }
+    const c = v > 0 ? Math.round(v * 100) : 0;
+    return [Math.floor(c / 100), Math.floor(c / 10) % 10, c % 10];
+  }
+  function woWheelWords(k) {
+    const [a, b, c] = woWheelParts(k);
+    if (k === "dist") return a || b || c ? `${a}.${b}${c} km` : "なし";
+    return a ? `${a}時間${b ? `${b}分` : ""}` : b ? `${b}分` : "なし"; // (1時間5分, 1時間, 5分)
+  }
+  for (const [k, { input }] of Object.entries(WO_WHEELS)) {
+    const field = $(input).parentElement;
+    field.append(el("button", { type: "button", class: "when-pill wo-pill", id: input + "Pill", "aria-expanded": "false", "aria-controls": input + "Pick", hidden: true,
+      onclick: () => woOpenWheels(woWheelOpen === k ? null : k) }));
+    field.after(el("div", { class: "wo-pick", id: input + "Pick", hidden: true }));
+    $(input).addEventListener("input", woWheelSync);
+  }
+  function woOpenWheels(k, block = "nearest") {
+    woWheelOpen = k;
+    woWheelSync();
+    if (k) $(WO_WHEELS[k].input + "Pick").scrollIntoView({ block, behavior: reduceMotion.matches ? "auto" : "smooth" });
+  }
+  // 時間 still to put in (a menu's run, a course's, or 追加 without it): its wheels open and in sight, on wheels; else its field
+  function woAskTime() {
+    if (!woWheelsOn()) { $("woMin").focus(); return; }
+    woOpenWheels("min", "center");
+    $("woMinPill").focus({ preventScroll: true });
+  }
+  // the capsules (or the fields, for the other kinds) as the fields and the kind have them, the open one's wheels turned
+  // to its number when it was put in from elsewhere (前回と同じ, a menu's row, a draft)
+  function woWheelSync() {
+    const on = woWheelsOn();
+    if (!on) woWheelOpen = null;
+    for (const [k, { input, name }] of Object.entries(WO_WHEELS)) {
+      const x = $(input), pill = $(input + "Pill"), p = $(input + "Pick"), words = woWheelWords(k), open = woWheelOpen === k;
+      x.hidden = x.nextElementSibling.hidden = on; // the field and its unit
+      pill.hidden = !on;
+      x.parentElement.previousElementSibling.htmlFor = on ? pill.id : input; // its name pressed, the capsule
+      pill.textContent = words;
+      pill.setAttribute("aria-label", `${name}、${words}`);
+      pill.setAttribute("aria-expanded", String(open));
+      if (!open) { if (!p.hidden) { p.hidden = true; p.replaceChildren(); delete p.dataset.v; } continue; }
+      p.hidden = false;
+      if (p.dataset.v !== x.value) woDrawWheels(k, p);
+    }
+  }
+  function woDrawWheels(k, p) {
+    const { input, name } = WO_WHEELS[k], x = $(input), at = woWheelParts(k), dist = k === "dist";
+    const upTo = (n, also) => Array.from({ length: Math.max(n, also + 1) }, (_, i) => i);
+    const lists = dist ? [upTo(101, at[0]), upTo(10, 0), upTo(10, 0)] : [upTo(24, at[0]), upTo(60, 0)];
+    const labels = dist ? ["km", "小数第1位", "小数第2位"] : ["時間", "分"];
+    const write = () => {
+      const v = dist ? (at[0] * 100 + at[1] * 10 + at[2]) / 100 : at[0] * 60 + at[1], s = v > 0 ? String(v) : "";
+      p.dataset.v = s; // (its own turn: not drawn again for it)
+      if (x.value === s) return;
+      x.value = s;
+      for (const type of ["input", "change"]) x.dispatchEvent(new Event(type, { bubbles: true }));
+    };
+    const cols = lists.map((items, c) => wheelCol(items, at[c], { label: labels[c], idBase: `${input}W${c}`, loop: c > 0, cls: dist && c ? "digit" : "",
+      onTake: (j) => { at[c] = j; write(); } }));
+    const unit = (s) => el("span", { class: "wo-wheel-unit", "aria-hidden": "true" }, s);
+    p.dataset.v = x.value;
+    p.replaceChildren(el("div", { class: "wheel", role: "group", "aria-label": name }, el("div", { class: "wheel-band" }),
+      dist ? [cols[0], el("span", { class: "wheel-sep", "aria-hidden": "true" }, "."), cols[1], cols[2], unit("km")] : [cols[0], unit("時間"), cols[1], unit("分")]));
+    for (const col of cols) col.place(); // laid out by now (the box is shown), so each stops on its row
+  }
   function setRepsUnit(per) { $("woPer").value = per; $("woRepsLabel").textContent = per === "sec" ? "秒数" : "回数"; }
   $("woPer").addEventListener("change", () => setRepsUnit($("woPer").value));
   // ---------- 筋トレ: 重さ・回数が異なるセット ----------
@@ -13325,7 +13411,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       if (set.setList) item.setList = set.setList;
     } else {
       const minutes = Math.round(n("woMin"));
-      if (!(minutes > 0)) return;
+      if (!(minutes > 0)) { if (woWheelsOn()) { flash("時間を選んでください。"); woAskTime(); } return; } // (on wheels; a field says so itself)
       item.minutes = minutes;
       if (n("woDist") > 0) item.km = Math.round(n("woDist") * 100) / 100;
       if (n("woKcal") > 0) item.kcal = Math.round(n("woKcal"));
@@ -13342,7 +13428,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const id of WO_FIELDS) $(id).value = "";
     woEach.reset();
     setRepsUnit(""); // 回 again for the next move
-    nextField($(type === "筋トレ" ? "woExercise" : "woDist")); // the kind stays picked for the next one
+    woOpenWheels(null); // (ランニング's wheels closed, the capsules back to なし)
+    nextField($(type === "筋トレ" ? "woExercise" : woWheelsOn() ? "woDistPill" : "woDist")); // the kind stays picked for the next one
   });
   // what an entry says: 5.2 km・30 分・320 kcal, or ベンチプレス・60 kg × 10 回 × 3 セット; one from before the kinds, its minutes.
   // Sets of their own each say theirs, those alike one after another as one (60 kg × 10 回 × 2 セット、50 kg × 12 回)
@@ -13638,6 +13725,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       else { woEach.reset(); $("woWeight").value = num(w.kg) > 0 ? w.kg : ""; $("woReps").value = num(w.reps) || ""; $("woSets").value = num(w.sets) || ""; }
     } else { $("woDist").value = num(w.km) > 0 ? w.km : ""; $("woMin").value = num(w.minutes) || ""; $("woKcal").value = num(w.kcal) > 0 ? w.kcal : ""; }
     syncWoKcal();
+    woWheelSync(); // (ランニング's capsules, and the wheels open)
     $("workoutForm").querySelector('button[type="submit"]').focus({ preventScroll: true });
   }
   for (const id of ["woExercise", "woType"]) for (const t of ["input", "change"]) $(id).addEventListener(t, renderWoLast);
@@ -14328,7 +14416,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       $("woExercise").value = f.exercise; $("woSets").value = f.sets; $("woReps").value = n > 0 ? (mins ? n * 60 : n) : "";
       setRepsUnit(/秒|分/.test(f.reps) ? "sec" : "");
       if (!(n > 0)) next = $("woReps");
-    } else { $("woDist").value = f.km; next = $("woMin"); }
+    } else if (woWheelsOn()) { $("woDist").value = f.km; woWheelOpen = "min"; woWheelSync(); next = $("woMinPill"); } // (ランニング: 時間's wheels opened)
+    else { $("woDist").value = f.km; next = $("woMin"); }
     $("workoutForm").scrollIntoView({ block: "center", behavior: reduceMotion.matches ? "auto" : "smooth" });
     next?.focus({ preventScroll: true });
     if (dietFour) renderDt4MoveNote(); // (ダイエット その4 ⑤)
@@ -24755,7 +24844,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月4日 11:48"; // 7392ccab (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月4日 12:14"; // 3f8e3c78 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -59379,7 +59468,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const cs = dt18Courses();
     if (!cs.length) { box.hidden = true; box.replaceChildren(); return; }
     box.hidden = false;
-    const put = (c) => { const t = $("woType"); t.value = "ランニング"; t.dispatchEvent(new Event("change", { bubbles: true })); const k = $("woDist"); k.value = String(c.km); k.dispatchEvent(new Event("input", { bubbles: true })); $("woNote").value = c.name; $("woMin").focus(); };
+    const put = (c) => { const t = $("woType"); t.value = "ランニング"; t.dispatchEvent(new Event("change", { bubbles: true })); const k = $("woDist"); k.value = String(c.km); k.dispatchEvent(new Event("input", { bubbles: true })); $("woNote").value = c.name; woAskTime(); }; // (時間 on wheels, 2026-12-04)
     setChildren(box, el("div", { class: "card-head" }, "同じコースのラン"),
       cs.map((c) => el("div", { class: "dt18-c" }, el("div", { class: "row-between" }, el("span", { class: "dt18-c-name" }, `${c.name}（${fmtNum(c.km)} km）`), el("span", { class: "muted small" }, `${c.n} 回`)),
         el("p", { class: "sub" }, phrases([`ベスト ${dt18Clock(c.best.minutes)}（${fmtMD(c.best.date)}）`, c.last === c.best ? "前回がベストです" : `前回 ${dt18Clock(c.last.minutes)}（${fmtMD(c.last.date)}）`, c.last === c.best ? null : `ベストより +${dt18Clock(c.gap)}`])),

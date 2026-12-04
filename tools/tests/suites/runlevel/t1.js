@@ -8,6 +8,8 @@ const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
+// (ランニング's 距離 and 時間 on wheels since 2026-12-04, worunwheel: put in as a turn of them does)
+const runIn = (p, km, min) => p.evaluate(([km, min]) => { for (const [id, v] of [["woDist", km], ["woMin", min]]) { const x = document.getElementById(id); x.value = v; for (const t of ["input", "change"]) x.dispatchEvent(new Event(t, { bubbles: true })); } }, [String(km), String(min)]);
 const NAMES = ["スタート", "5km", "10km", "ハーフマラソン", "フルマラソン", "ウルトラマラソン", "箱根駅伝", "東海道五十三次", "四国八十八か所", "おくのほそ道", "日本列島", "万里の長城", "地球一周"];
 const DISTS = ["ここから走りはじめ", null, null, "21.0975 km", "42.195 km", "100 km", "217.1 km・往路と復路", "約492 km・日本橋から京都まで", "約1,200 km・お遍路の道のり", "約2,400 km・松尾芭蕉の旅", "約3,000 km・北から南まで", "約21,196 km・長城の全長", "約40,075 km・赤道をひとまわり"];
 const KEYS = ["start", "5k", "10k", "half", "full", "ultra", "hakone", "tokaido", "henro", "hosomichi", "japan", "wall", "earth"];
@@ -95,7 +97,7 @@ const words = (p) => p.evaluate(() => document.getElementById("sec-diet").innerT
   p = await open(b, runs(5, 8));
   ok((await card(p)).name === "ハーフマラソン", "40 km: ハーフマラソン still");
   await p.selectOption("#woType", "ランニング"); await p.waitForTimeout(200);
-  await p.fill("#woDist", "5"); await p.fill("#woMin", "30");
+  await runIn(p, 5, 30);
   await p.locator("#workoutForm button[type=submit]").click(); await p.waitForTimeout(500);
   const said = await p.evaluate(() => document.querySelector("#status").textContent);
   c = await card(p);

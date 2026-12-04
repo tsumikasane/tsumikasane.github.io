@@ -4,6 +4,8 @@ const { URL0, P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
+// (ランニング's 距離 and 時間 on wheels since 2026-12-04, worunwheel: put in as a turn of them does)
+const runIn = (p, km, min) => p.evaluate(([km, min]) => { for (const [id, v] of [["woDist", km], ["woMin", min]]) { const x = document.getElementById(id); x.value = v; for (const t of ["input", "change"]) x.dispatchEvent(new Event(t, { bubbles: true })); } }, [String(km), String(min)]);
 const today = "2026-11-10";
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim(), sel);
@@ -77,14 +79,14 @@ const DATA = {
   last = await txt(p, "#woLast");
   ok(last.startsWith("前回 11/7（土）：4 km・22 分・5:30/km"), "①④ the last run, with its pace: " + last);
   // ⑩ 目安 for a run typed in
-  await p.fill("#woDist", "3"); await p.fill("#woMin", "20"); await p.waitForTimeout(150);
+  await runIn(p, 3, 20); await p.waitForTimeout(150);
   ok((await txt(p, "#woKcalHint")) === "目安 約 180 kcal を入れる", "⑩ the form's 目安: " + await txt(p, "#woKcalHint"));
   await p.locator("#workoutForm button[type=submit]").click(); await p.waitForTimeout(400);
   let row = await p.evaluate(() => [...document.querySelectorAll("#workoutList li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()));
   ok(row.some((r) => r.includes("3 km・20 分・6:40/km") && r.includes("消費 約 180 kcal（体重から計算）")), "④⑩ the row: " + row.join(" | "));
   ok((await txt(p, "#workoutTotal")).includes("消費 約 180 kcal") && (await txt(p, "#woBalance")) === "食事 1,400 kcal − 運動 約 180 kcal = 1,220 kcal", "⑩ the day: " + await txt(p, "#workoutTotal") + " | " + await txt(p, "#woBalance"));
   // ③ a longer run: 自己ベスト更新
-  await p.fill("#woDist", "10"); await p.fill("#woMin", "60"); await p.locator("#workoutForm button[type=submit]").click(); await p.waitForTimeout(400);
+  await runIn(p, 10, 60); await p.locator("#workoutForm button[type=submit]").click(); await p.waitForTimeout(400);
   let said = await p.evaluate(() => document.querySelector("#status").textContent);
   ok(said.includes("自己ベスト更新：ラン 最長 10 km"), "③ said: " + said);
   ok(await p.locator("canvas.confetti").count() >= 0, "③ (confetti drawn unless less motion)");

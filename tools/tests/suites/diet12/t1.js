@@ -5,6 +5,8 @@ const { P, phone, seed } = require("./lib");
 const D = require("./data");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
+// (ランニング's 距離 and 時間 on wheels since 2026-12-04, worunwheel: put in as a turn of them does)
+const runIn = (p, km, min) => p.evaluate(([km, min]) => { for (const [id, v] of [["woDist", km], ["woMin", min]]) { const x = document.getElementById(id); x.value = v; for (const t of ["input", "change"]) x.dispatchEvent(new Event(t, { bubbles: true })); } }, [String(km), String(min)]);
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
 const setting = async (p, id) => (await ls(p, "settings")).find((x) => x.id === id);
@@ -107,7 +109,7 @@ async function putBack(p, kept) {
   ok(/休養日 8 日続けて運動 8 日続けて運動しています。週に1〜2日は休むと/.test(r) && (await p.locator("#dt12Rest .dt12-rest-days i.wo").count()) === 8 + 2, "⑦ said", r);
   ok(JSON.stringify(await W(p, "rest")).includes('"run":8'), "⑦ worked out");
   // another run of 9 km today: over the 目安
-  await p.selectOption("#woType", "ランニング"); await p.fill("#woDist", "9"); await p.fill("#woMin", "54"); await p.click('#workoutForm button[type="submit"]'); await p.waitForTimeout(500);
+  await p.selectOption("#woType", "ランニング"); await runIn(p, 9, 54); await p.click('#workoutForm button[type="submit"]'); await p.waitForTimeout(500);
   r = await txt(p, "#dt12Run");
   ok(/19 \/ 17\.6 km まで/.test(r) && /目安の 17\.6 km を超えています/.test(r), "⑥ over it", r);
 
