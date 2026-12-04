@@ -68,19 +68,8 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   ok(/この月 \d+ km・前の月 \d+ km/.test(await txt(p, "#woChartNote")) && (await p.locator("#woChart .wo-bar").count()) >= 3, "⑤ ランの距離（月ごと）", await txt(p, "#woChartNote"));
   await p.selectOption("#woChartPick", "dt10min"); await p.waitForTimeout(300);
   ok(/1セット2.5分/.test(await txt(p, "#woChartNote")), "⑤ 運動の時間", await txt(p, "#woChartNote"));
-  // ⑥ ストレッチ: 首, then 肩 after 30 s, 次へ to 胸; done and put in
-  await p.click('#dt10Stretch button:has-text("スタート")'); await p.waitForTimeout(300);
-  ok(/1 \/ 8/.test(await txt(p, "#dt10Stretch")) && (await txt(p, ".dt10-st-name")) === "首", "⑥ 首", await txt(p, "#dt10Stretch"));
-  await p.clock.setFixedTime(new Date(WHEN.getTime() + 31000)); await p.waitForTimeout(500);
-  ok((await txt(p, ".dt10-st-name")) === "肩", "⑥ 肩 after 30 s", await txt(p, ".dt10-st-name"));
-  await p.click('#dt10Stretch button:has-text("次へ")'); await p.waitForTimeout(400);
-  ok((await txt(p, ".dt10-st-name")) === "胸" && /3 \/ 8/.test(await txt(p, "#dt10Stretch")), "⑥ 次へ", await txt(p, "#dt10Stretch"));
-  await p.clock.setFixedTime(new Date(WHEN.getTime() + 300000)); await p.waitForTimeout(600);
-  ok(/できました/.test(await txt(p, "#dt10Stretch")), "⑥ done", await txt(p, "#dt10Stretch"));
-  await p.click('#dt10Stretch button:has-text("運動に記録する")'); await p.waitForTimeout(500);
-  const st = (await ls(p, "workouts")).find((x) => /ストレッチ/.test(x.note || ""));
-  ok(st && st.type === "その他" && st.minutes === 4, "⑥ put in", st);
-  await p.clock.setFixedTime(WHEN);
+  // ⑥ ストレッチ: taken out at the user's call (2026-12-04, tools/REMOVED.md): no card, nor its スタート
+  ok(!(await p.$("#dt10Stretch")) && !(await p.evaluate(() => [...document.querySelectorAll("#part-workout button")].some((b) => b.textContent.trim() === "スタート"))), "⑥ gone");
 
   await part(p, "weight");
   // ⑦ 運動と次の日の体重
