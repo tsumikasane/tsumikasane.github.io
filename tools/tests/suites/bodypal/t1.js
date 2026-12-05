@@ -1,7 +1,8 @@
 // からだ (the user's call, 2026-12-05: 「ダイエットのからだページのメンテナンスカロリーについて、基礎代謝から自動的に計算できる
 // ようにしてほしい。その際、1日の活動レベルを知る必要があると思うが、設定の中に活動レベルを設定できる機能を実装してほしい」):
 // 設定's メンテナンスカロリーの計算 › 活動レベル (選ばない, 低い ×1.50, ふつう ×1.75, 高い ×2.00), kept at once. The からだ page's
-// メンテナンスカロリー put in as 基礎代謝 × it, following the weight typed, said how under it, saved marked so; one typed is
+// メンテナンスカロリー put in as 基礎代謝 × it, following the weight typed (the words under it saying how: taken out,
+// 2026-12-05; bodymaintnote has it), saved marked so; one typed is
 // the day's own (a press puts the worked-out one back); none chosen, a link to choose one. 記録's からだの記録を編集 and
 // つみかさね's ＋ からだを記録 the same way; 目標までの見通し's day's kcal from it; 選ばない: none worked out, the days' kept.
 // No errors; the real notification server never asked
@@ -76,10 +77,10 @@ async function device(b, data) {
   ok((await setting(p, "activity"))?.level === "mid" && g.foot === "ふつう：座り仕事が中心で、通勤・家事・軽い運動などで動く。メンテナンスカロリーは、基礎代謝×1.75です。", "3. ふつう: kept at once, said what it is", { g, set: await setting(p, "activity") });
   await p.click("#sheetDone"); await wait(p, 900);
 
-  // 4. the からだ page: 基礎代謝 × 1.75 put in, following the weight typed, said under it; the balance with it; saved marked so
+  // 4. the からだ page: 基礎代謝 × 1.75 put in, following the weight typed (nothing said under it: taken out, 2026-12-05); the balance with it; saved marked so
   await p.fill("#wtInput", "62.0"); await wait(p, 200);
   s = await form(p);
-  ok(s.maint === String(am(62, 1.75)) && s.note === "自動：基礎代謝×1.75（活動レベル「ふつう」）" && s.back === null && s.pal === null && s.prev === null, `4. 62.0 kg: ${am(62, 1.75)} kcal put in, 「自動：基礎代謝 × 1.75（活動レベル「ふつう」）」`, s);
+  ok(s.maint === String(am(62, 1.75)) && s.note === null && s.back === null && s.pal === null && s.prev === null, `4. 62.0 kg: ${am(62, 1.75)} kcal put in (nothing said under it, 2026-12-05)`, s);
   await p.fill("#wtInput", "60.0"); await wait(p, 200);
   s = await form(p);
   ok(s.maint === String(am(60, 1.75)), `4. 60.0 kg: ${am(60, 1.75)} kcal, as the weight is`, s);
@@ -103,7 +104,7 @@ async function device(b, data) {
   ok(s.maint === "2700" && s.back === `基礎代謝×1.75の${n(am(62, 1.75))}kcalにする` && s.note === null, "5. after a reload: 2,700 kept", s);
   await p.click("#wtMaintAuto"); await wait(p, 200);
   s = await form(p);
-  ok(s.maint === String(am(62, 1.75)) && s.note === "自動：基礎代謝×1.75（活動レベル「ふつう」）" && s.back === null, "5. pressed: the worked-out one back", s);
+  ok(s.maint === String(am(62, 1.75)) && s.note === null && s.back === null, "5. pressed: the worked-out one back", s);
   await p.locator("#wtSubmit").click(); await wait(p, 700);
   r = await day(p, DAY);
   ok(r && r.maint === am(62, 1.75) && r.maintAuto === true, "5. saved: worked out again", r);
@@ -117,7 +118,7 @@ async function device(b, data) {
   // 7. 高い: the day's put in afresh (× 2.00); 目標までの見通し's day's kcal from 基礎代謝 × 2.00, not yesterday's typed
   g = await pick(p, "high");
   s = await form(p);
-  ok((await setting(p, "activity"))?.level === "high" && s.maint === String(am(62, 2)) && s.note === "自動：基礎代謝×2.00（活動レベル「高い」）", `7. 高い: ${am(62, 2)} kcal`, { s, g });
+  ok((await setting(p, "activity"))?.level === "high" && s.maint === String(am(62, 2)) && s.note === null, `7. 高い: ${am(62, 2)} kcal`, { s, g });
   const plan = w(await p.evaluate(() => document.getElementById("wtPlan").innerText));
   ok(plan.includes(`基礎代謝×2.00（活動レベル「高い」）${n(Math.round(bmr(62) * 2 / 10) * 10)}kcalから`) && !plan.includes("記録したメンテナンスカロリー"), "7. 目標までの見通し: from 基礎代謝 × 2.00", plan);
 

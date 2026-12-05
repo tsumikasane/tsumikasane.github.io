@@ -8207,9 +8207,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
             <label class="flabel long" for="wtMaint"><span class="phrase">メンテナンス</span><span class="phrase">カロリー</span> <span class="opt">任意</span></label>
             <div class="ffield"><input type="number" id="wtMaint" step="1" min="1" max="9999" inputmode="numeric"><span class="unit">kcal</span></div>
             <!-- (the user's call, 2026-12-05) a day's メンテナンスカロリー worked out as 基礎代謝 × the 活動レベル chosen under the gear,
-                 put in by itself till another is typed: how it came under it; once another is typed, a press puts it back;
-                 none chosen yet, where to choose one -->
-            <p class="field-note muted small" id="wtMaintAutoNote" hidden></p>
+                 put in by itself till another is typed; once another is typed, a press puts it back; none chosen yet, where to
+                 choose one. (The words under it saying how it came, 基礎代謝 × … with the 活動レベル: taken out at the user's
+                 call, 2026-12-05, tools/REMOVED.md) -->
             <p class="field-note" id="wtMaintAutoRow" hidden><button type="button" class="link-btn" id="wtMaintAuto"></button></p>
             <p class="field-note" id="wtPalRow" hidden><button type="button" class="link-btn" id="wtPalSet" aria-haspopup="dialog"><span class="phrase">活動レベルを選ぶと、</span><span class="phrase">自動で出ます</span></button></p>
             <p class="field-note" id="wtMaintFillRow" hidden><button type="button" class="link-btn" id="wtMaintFill"></button></p>
@@ -15686,12 +15686,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const fills = calFills();
     $("wtIntakeFillRow").hidden = !(wtIntake.value === "" && fills.intake !== null);
     setChildren($("wtIntakeFill"), el("span", { class: "phrase" }, "食事の合計"), " ", el("span", { class: "phrase" }, keepUnits(`${fmtN(fills.intake ?? 0)} kcal を入れる`)));
-    // メンテナンスカロリー worked out (the user's call, 2026-12-05): 基礎代謝 × 活動レベル while it is the form's, said how
-    // under it; another typed, a press puts it back; no 活動レベル yet (身長・年齢・性別 there), where to choose one
+    // メンテナンスカロリー worked out (the user's call, 2026-12-05): 基礎代謝 × 活動レベル while it is the form's (the words
+    // under it saying how it came: taken out at the user's call, 2026-12-05); another typed, a press puts it back; no
+    // 活動レベル yet (身長・年齢・性別 there), where to choose one
     const pal = palNow(), auto = autoMaintOf(bmr, pal);
     if (wtMaintAuto) wtMaint.value = auto ? String(auto) : "";
-    $("wtMaintAutoNote").hidden = !(wtMaintAuto && pal);
-    setChildren($("wtMaintAutoNote"), pal ? [el("span", { class: "phrase" }, `自動：基礎代謝 × ${fmtPal(pal[2])}`), el("span", { class: "phrase" }, `（活動レベル「${pal[1]}」）`)] : []);
     $("wtMaintAutoRow").hidden = !(!wtMaintAuto && auto && wtMaint.value !== String(auto));
     setChildren($("wtMaintAuto"), el("span", { class: "phrase" }, `基礎代謝 × ${fmtPal(pal?.[2] ?? 0)} の`), " ", el("span", { class: "phrase" }, keepUnits(`${fmtN(auto || 0)} kcal にする`)));
     $("wtPalRow").hidden = !(ready && !pal && wtMaint.value === "");
@@ -25019,7 +25018,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 20:42"; // 380100c5 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 20:47"; // 2884e4e0 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
