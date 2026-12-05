@@ -3,7 +3,8 @@
 // count as before (every ランニング's 距離 added up); each milestone a medal (its ribbon, its name and distance on it);
 // the card, its page (the medal, the bar to the next, every milestone with the day it was reached, the ones ahead faded),
 // a run that reaches one saying so; the medals' shine (kept from the gems), still with 動きを減らす. スタート, 5km and 10km
-// taken out at the user's call (2026-12-04, tools/REMOVED.md; runlevelnostart): ハーフマラソン the first, none reached under it
+// taken out at the user's call (2026-12-04, tools/REMOVED.md; runlevelnostart): ハーフマラソン the first, none reached under it.
+// 箱根駅伝 its course on a map in place of its medal (the user's call, 2026-12-05; rlhakone)
 process.env.URL0 = process.env.URL0 || "http://localhost:8765/";
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -53,14 +54,16 @@ const words = (p) => p.evaluate(() => document.getElementById("sec-diet").innerT
       heroSize: hero.querySelector('[role="img"] svg')?.getAttribute("width"), next: hero.querySelector(".rl-next .rl-badge")?.dataset.medal, line: hero.querySelector(".rl-said")?.textContent.replace(/ /g, " "),
       total: hero.querySelector(".rl-total")?.textContent, names: rows.map((r) => r.querySelector(".rl-name")?.firstChild?.textContent),
       dists: rows.map((r) => r.querySelector(".rl-dist")?.textContent.replace(/ /g, " ") ?? null), whens: rows.map((r) => r.querySelector(".rl-when")?.textContent ?? null),
-      keys: rows.map((r) => r.querySelector(".rl-badge")?.dataset.medal), now: rows.map((r) => r.getAttribute("aria-current")), here: rows.map((r) => !!r.querySelector(".rl-now")),
-      ahead: rows.map((r) => r.classList.contains("ahead") && r.querySelector(".rl-badge").classList.contains("ahead")), straps: rows.map((r) => r.querySelectorAll(".rl-strap").length) };
+      keys: rows.map((r) => r.querySelector(".rl-badge, .rl-map")?.dataset.medal), now: rows.map((r) => r.getAttribute("aria-current")), here: rows.map((r) => !!r.querySelector(".rl-now")),
+      ahead: rows.map((r) => r.classList.contains("ahead") && (r.querySelector(".rl-badge")?.classList.contains("ahead") ?? !!r.querySelector(".rl-map"))), straps: rows.map((r) => r.querySelectorAll(".rl-strap").length),
+      maps: rows.map((r) => !!r.querySelector(".rl-map")) };
   });
   ok(pg.shown && pg.said === "いまのランレベルはハーフマラソン（21.0975 km）" && pg.heroMedal === "half" && pg.heroSize === "120", "the page: its ハーフマラソン, large", pg);
   ok(pg.next === "full" && pg.line === "あと 12.20 km でフルマラソン（42.195 km）" && pg.total === "走った距離 30.00 km", "the next, フルマラソン, at the bar's end; what is left said; the distance so far", pg);
   ok(JSON.stringify(pg.names) === JSON.stringify(NAMES), "the milestones: " + pg.names.join("・"), pg.names);
   ok(JSON.stringify(pg.dists) === JSON.stringify(DISTS), "their distances and what they are", pg.dists);
-  ok(JSON.stringify(pg.keys) === JSON.stringify(KEYS) && pg.straps.every((n) => n === 2), "each its own medal, on its ribbon", pg.keys);
+  ok(JSON.stringify(pg.keys) === JSON.stringify(KEYS) && pg.straps.every((n, j) => n === (KEYS[j] === "hakone" ? 0 : 2)) && JSON.stringify(pg.maps) === JSON.stringify(KEYS.map((k) => k === "hakone")),
+    "each its own medal, on its ribbon; 箱根駅伝 its course's map (rlhakone)", pg);
   ok(pg.whens[0] === "11月26日（木）に到達" && pg.whens.slice(1).every((w) => w === null), "the day ハーフマラソン was reached", pg.whens);
   ok(JSON.stringify(pg.now) === JSON.stringify(["true", ...Array(9).fill(null)]) && pg.here.filter(Boolean).length === 1 && pg.here[0], "ハーフマラソン: いまのレベル", pg.now);
   ok(JSON.stringify(pg.ahead) === JSON.stringify([false, ...Array(9).fill(true)]), "the nine ahead faded", pg.ahead);
@@ -78,7 +81,7 @@ const words = (p) => p.evaluate(() => document.getElementById("sec-diet").innerT
       glow: getComputedStyle(document.querySelector("#runLevelHero .rl-glow")).animationName };
   });
   ok(sh.card && sh.hero && sh.spec && sh.stage && sh.coming && !sh.next, "the shine: on the card's medal and the page's, the stage about it", sh);
-  ok(JSON.stringify(sh.rows) === JSON.stringify([true, ...Array(9).fill(false)]), "in the list: the one reached lit, the nine ahead not", sh.rows);
+  ok(JSON.stringify(sh.rows) === JSON.stringify([true, ...Array(8).fill(false)]), "in the list: the one reached lit, the eight medals ahead not (箱根駅伝 a map)", sh.rows);
   ok(sh.sweep === "rl-sweep" && /rl-glow-in/.test(sh.glow), "moving: the sweep, the glow coming in", sh);
   const stage = await p.$("#runLevelHero .rl-stage"), box = await stage.boundingBox();
   await p.mouse.move(box.x + box.width * 0.9, box.y + box.height * 0.5); await p.waitForTimeout(200);
@@ -114,8 +117,8 @@ const words = (p) => p.evaluate(() => document.getElementById("sec-diet").innerT
   ok(c.width === "100%" && /linear-gradient/.test(c.image), "its bar full, its colours along it", c);
   await p.click("#runLevelCard"); await p.waitForTimeout(700);
   ok(await p.evaluate(() => !document.querySelector("#runLevelHero .rl-next") && !document.querySelector("#runLevelList li.ahead")), "nothing ahead: no next medal, none faded");
-  ok(await p.evaluate(() => document.querySelectorAll("#runLevelList .rl-badge.lit .rl-shine").length === 10 && document.querySelector("#runLevelHero .rl-stage").dataset.medal === "earth"
-    && document.querySelectorAll("#runLevelList .rl-when").length === 10), "all ten lit, each reached on its day; 地球's own rays");
+  ok(await p.evaluate(() => document.querySelectorAll("#runLevelList .rl-badge.lit .rl-shine").length === 9 && !!document.querySelector('#runLevelList li[data-medal="hakone"] .rl-map')
+    && document.querySelector("#runLevelHero .rl-stage").dataset.medal === "earth" && document.querySelectorAll("#runLevelList .rl-when").length === 10), "all nine medals lit (箱根駅伝 its map), each reached on its day; 地球's own rays");
   ok(!p.errs.length, "no page errors", p.errs);
   await p.close();
   // 動きを減らす: the shine still, as the medals were drawn; no burst

@@ -2858,6 +2858,31 @@ form.add .memo-area { display: none; }
   .rl-stage .rl-badge svg, .rl-stage .rl-spec { transform: none !important; }
   .rl-fill::after, .rl-burst { display: none; }
 }
+/* 箱根駅伝: its course on a map in place of its medal (the user's call, 2026-12-05): the land and its coast, the borders
+   dashed, the sea the card's own colour; the rest of the leg red, the part run blue up to a dot (as the user's drawings
+   had them), the leg at the upper left. In the list under its name, on the page's top in place of the large medal; small
+   (運動's card, the bar's end) the course alone on a tile. Dark: its own steps */
+.rl-map, .rl-route { --rlm-land: #e8e8e6; --rlm-coast: #acacab; --rlm-bound: #bdbdbc; --rlm-run: #407ada; --rlm-rest: #d35751; --rlm-ring: #ffffff; --rlm-edge: rgba(60, 60, 67, .2); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.rl-map, .rl-route) { --rlm-land: #2c2c2e; --rlm-coast: #5f5f63; --rlm-bound: #505054; --rlm-run: #5e9bf2; --rlm-rest: #ff6961; --rlm-ring: #1c1c1e; --rlm-edge: rgba(235, 235, 245, .16); } }
+:root[data-theme="dark"] :is(.rl-map, .rl-route) { --rlm-land: #2c2c2e; --rlm-coast: #5f5f63; --rlm-bound: #505054; --rlm-run: #5e9bf2; --rlm-rest: #ff6961; --rlm-ring: #1c1c1e; --rlm-edge: rgba(235, 235, 245, .16); }
+.rl-map { position: relative; display: block; width: 100%; aspect-ratio: 380 / 300; border-radius: 14px; overflow: hidden; }
+.rl-map::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--rlm-edge); pointer-events: none; }
+.rl-map-svg { display: block; width: 100%; height: 100%; }
+.rl-map-land { fill: var(--rlm-land); stroke: var(--rlm-coast); stroke-width: .6; stroke-linejoin: round; }
+.rl-map-bound { fill: none; stroke: var(--rlm-bound); stroke-width: .6; stroke-dasharray: 2 1.4; }
+.rl-map-run, .rl-map-rest { fill: none; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.rl-map-run { stroke: var(--rlm-run); }
+.rl-map-rest { stroke: var(--rlm-rest); }
+.rl-map-now { fill: var(--rlm-run); stroke: var(--rlm-ring); stroke-width: 1.8; transform-box: fill-box; transform-origin: center; }
+.rl-map-leg { position: absolute; top: 8px; left: 8px; padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--surface) 86%, transparent); color: var(--fg); font-size: var(--t-foot); font-weight: 600; line-height: 1.5; }
+.rl-route svg { display: block; border-radius: 24%; background: var(--rlm-land); }
+.rl-route .rl-map-run, .rl-route .rl-map-rest { vector-effect: non-scaling-stroke; }
+.rl-levels li.rl-route-row { flex-direction: column; align-items: stretch; gap: 10px; }
+.rl-levels li.rl-route-row .body { padding-inline-start: 60px; } /* (its name in line with the others': a medal's 48 and the row's gap) */
+.rl-route-stage { width: min(100%, 360px); }
+.rl-route-stage.rl-in { animation: rl-map-in .5s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes rl-map-in { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rl-route-stage { animation: none !important; } }
 /* the words looked for, lit where they are in the names and memos found (lightWords), as iOS lights what it finds */
 ::highlight(todo-hit) { background-color: rgba(255, 204, 0, .42); color: var(--fg); }
 /* one reached from the keyboard: the memo shows whole while it has the focus, or its two lines would be scrolled to it,
@@ -8428,12 +8453,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       </section>
 
       <!-- ランレベル, from its card on 運動: the milestone reached, how far to the next and every milestone (the day each
-           was reached), the ones ahead faded. Its name is in the top bar, as the medal under it is its picture -->
+           was reached), the ones ahead faded; 箱根駅伝's course on a map in place of its medal, the map's source under the
+           page. Its name is in the top bar, as the medal under it is its picture -->
       <section id="sec-runlevel" style="--sec-c: var(--c-workout)" hidden>
         <div class="sec-head"><h2 class="sr-only">ランレベル</h2></div>
         <div class="card rl-hero" id="runLevelHero"></div>
         <ul class="list card rl-levels" id="runLevelList"></ul>
         <p class="group-foot"><span class="phrase">ランニングの記録の距離を、</span><span class="phrase">これまでの分すべて足したものです。</span><span class="phrase">距離を入れていない記録は数えません。</span></p>
+        <p class="group-foot rl-credit"><span class="phrase">地図：地球地図日本（国土地理院）を</span><span class="phrase">加工して作成</span></p>
       </section>
 
       <!-- カウントダウン, from its button at the calendar's 月・週's right (the user's call, 2026-12-03: a page of its own, in
@@ -13542,8 +13569,154 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     glint.setAttribute("style", `animation-delay: ${-((n * 0.8) % 2.6).toFixed(2)}s`);
     svg.append(defs, over, glint);
   }
+  // 箱根駅伝: its course on a map in place of its medal, and on it how far the distance run reaches (the user's call,
+  // 2026-12-05: 「箱根駅伝のメダルの代わりに箱根駅伝の実際のルートを表示して」「自分が走った距離に応じて…ルートのどれくらいを
+  // 走ったのか地図上で表示する」, the map drawn here, nothing fetched). The course: 往路 from 大手町 to 芦ノ湖, 復路 the same
+  // way back (as the race runs it, on nearly the same roads). The distance run as a place on it from 大手町: up to 107.5 km
+  // on 往路, then back from 芦ノ湖 on 復路, each 区 of 復路 laid on the stretch of 往路 between the same relay points;
+  // 217.1 km and on, the whole way. The leg run now blue up to a dot where the distance reaches, the rest of it red (as
+  // the user's own drawings had them).
+  // The land, its coast and the prefectures' borders: traced from the user's drawing made from 地球地図日本 (国土地理院), as
+  // processed; said under the page (地図：地球地図日本（国土地理院）を加工して作成). The course: nagix/hakone-ekiden
+  // (https://github.com/nagix/hakone-ekiden)'s 2022 往路 data, simplified, its distances fitted to the official ones at each
+  // relay point; under its licence:
+  //   The MIT License (MIT)
+  //
+  //   Copyright (c) 2021-2022 Akihiko Kusanagi
+  //
+  //   Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+  //   documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+  //   rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
+  //   permit persons to whom the Software is furnished to do so, subject to the following conditions:
+  //
+  //   The above copyright notice and this permission notice shall be included in all copies or substantial portions of
+  //   the Software.
+  //
+  //   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+  //   THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  //   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+  //   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  //   SOFTWARE.
+  // In a box 380 × 300 (as the drawing was): the land (its holes the sea), the borders, and the course's points (x, y and
+  // the km from 大手町 on 往路)
+  const HK_LAND = "M366.6 180L364.7 182.9L364.4 184.5L369.5 187.4L370.5 190.9L368.9 192.5L366.6 193.2L363.1 187.4L357 194.5L359.2 198L363.4 198.3L364 199.6L355 204.1L354.4 205.4L355.7 206.7L355.3 208L347.3 209.3L340.8 209.3L342.1 210.6L353.7 213.5L357.6 215.1L364.4 219L369.2 223.8L369.2 225.1L366.9 230.2L374.4 238.9L375.6 247.3L375.6 251.2L374 256L367.3 259.6L365.7 261.2L360.8 263.4L358.2 266L358.2 267.3L355.7 272.1L355.7 274.7L354.7 275.7L355.3 276.6L354.4 278.6L354.7 280.8L356.6 281.8L355.7 284.4L355.7 286.6L354.7 286.9L358.9 288.9L359.9 289.8L363.1 296.3L363.7 300L380 300L380 185.4L378.2 185.4L373.4 183.8ZM297.3 135.5L297.3 137.8L301.2 139L306 142.6L309.3 140.3L307 136.8L303.8 139L302.5 138.4L302.5 137.4L305.7 135.2L304.7 132ZM339.2 115.5L332.1 115.5L330.5 117.1L327.9 117.8L325.4 119.7L321.8 120.7L308.6 128.1L311.2 130.7L313.4 135.2L323.1 130.3L324.4 129.1L322.1 124.9L322.1 123.9L323.1 122.9L323.8 122.9L325.7 125.2L326.7 125.5L331.8 122.9L330.8 121.3L331.2 120.4L333.7 121.3L339.2 118.1L338.3 117.1ZM352.1 62.7L348.3 64.9L344.4 70.4L344.4 72L345.4 72L345.7 73.3L347 73L350.5 75.9L352.8 74.9L352.8 73.3"
+    + "L358.9 69.8L356 65.6ZM349.2 68.8L350.5 68.5L352.8 72.3L352.4 73.3L351.8 73.3L348.9 69.8ZM358.2 54L359.2 58.5L360.5 59.1L360.8 61.4L361.8 62.4L362.8 62.4L364 54ZM0 0L0 300L71.1 300L72 294.4L77.2 289.2L81.1 289.2L82.3 290.5L83.6 290.5L85.9 292.7L87.5 293.1L88.5 294L89.8 294L90.7 293.1L92 293.7L92 291.8L91.1 290.8L86.9 290.5L85.3 288.9L85.3 288.2L85.9 287.9L83.6 282.8L85.9 280.5L85.9 279.5L83 275L82.3 271.5L83.3 269.9L83.3 264.4L84.6 260.2L84.6 256.7L85.9 248.3L87.5 245.7L88.5 246L95.9 238.6L104.3 233.1L112 226.4L122 222.8L127.8 219.9L151.6 213.2L155.5 212.8L155.8 211.5L161 210.3L171 209.3L178.4 209.3L185.5 208L196.1 208L202.2 206.7L214.5 209L218.7 210.3L220 212.8L220 214.8L218 216.7L218.7 217.7L219.3 216.7L222.6 216.7L220.6 214.8L220.6 214.1L223.5 211.9L225.1 212.8L237.4 215.4L241.2 214.1L242.5 211.9L246.4 211.9L248.7 215.1L248.7 219L250.9 218.3L251.2 220.2L256.4 219.3L257.4 220.9L257.4 222.5L256.4 222.8L256.1 224.1L255.1 224.1L256.1 227.7L256.1 229.3L255.1 230.2L256.1 231.2L255.4 232.8L258 233.5L258.7 234.1L258.7 235.1L259.9 237.3L259.9 238L258.7 238.9L260.3 238.9L265.1 242.8"
+    + "L265.1 243.8L266.1 244.1L266.4 245.1L268.6 246.3L268.6 248.3L269.9 249.9L269.9 253.4L273.5 253.4L277 254.7L277.3 257L278.3 257.6L278 259.9L277 261.2L271.2 259.9L272.5 260.8L272.5 262.1L271.2 262.5L269.9 263.7L269.9 265.7L268.6 266L267.7 267L268.6 268.3L271.5 268.3L271.5 269.5L274.8 269.9L274.8 271.8L275.4 273.1L273.8 273.4L276.1 276.6L276.1 277.6L274.8 279.9L274.8 281.8L278.6 282.1L278.3 283.7L276.7 283.1L275.1 284.4L274.1 284.4L272.5 283.4L272.5 285.3L275.4 286L275.1 286.9L271.5 286.9L272.5 287.9L272.5 289.2L274.1 289.5L274.1 291.5L272.5 293.1L272.5 294L273.5 294.4L273.5 295.3L272.5 295.6L272.5 297.9L273.8 297.9L274.4 300L274.4 300L276.4 300L276.7 298.2L278 300L278 300L279.6 300L279.6 300L277.3 296.9L273.5 296L273.8 295L274.8 295.3L276.1 294L277 294L277.3 295.3L279.9 295.3L283.5 294L284.4 294L284.8 295.3L287 295.3L288.6 294L289.6 294L290.9 295.3L292.2 294L293.5 294L293.5 291.8L294.7 291.8L297 295L297.3 294L299.6 294L299.3 292.1L300.6 291.8L299.9 291.1L299.9 290.2L300.9 289.2L299.6 286L295.1 285.7L294.7 284.7L293.5 285.3L292.2 281.5L292.2 279.5L290.9 279.5L289.6 277.3L290.9 271.8"
+    + "L294.1 267.6L301.8 262.1L306.4 259.9L318 259.9L317 256.3L314.7 256L314.4 255L313.4 254.7L314.1 252.8L315.4 251.5L316.3 251.5L317 252.1L317 253.4L319.6 253.4L319.6 249.2L318.3 247.6L316.7 247.3L315.7 244.7L316.7 244.4L318 245.1L318.3 246L320.5 245.1L321.8 241.5L326.7 238.9L326.7 238.3L325.4 236.4L324.1 236.4L323.1 235.4L321.2 235.4L320.5 232.8L319.6 232.8L317.3 234.1L307 234.1L305.1 233.1L302.2 229.3L301.8 227.7L298.6 226.4L298.6 225.1L299.6 223.1L298.3 223.8L297 223.5L297 221.9L299.3 220.6L299.3 218.6L296.7 215.4L293.8 215.4L292.5 216.7L293.5 217.7L293.5 220.6L292.5 220.9L292.2 219.6L292.2 220.6L291.2 221.5L292.8 223.1L292.5 224.1L289.6 224.1L287 219.6L287.3 218.3L288.6 219L289.6 218L288.9 217.3L288.9 216.4L290.9 215.4L289.6 213.2L288.6 213.2L287 214.8L286.4 216.4L285.1 216.7L283.8 218.6L282.8 218.6L281.9 217.7L281.9 215.7L283.5 215.4L283.5 214.4L284.8 214.1L283.8 211.5L286 211.5L286 210.3L287.3 210.3L288.3 208.3L287.7 206.4L288.6 205.4L292.2 205.4L292.2 202.2L287 203.2L284.8 200.9L283.8 202.8L282.8 202.8L281.9 201.9L282.2 198L283.5 195.8L285.1 196.4L284.8 197.7L286 199.3L286 198.7"
+    + "L287.3 198L287.7 196.4L290.9 195.4L290.9 189.6L289.6 189.6L288.3 187.4L288.3 183.8L290.6 183.5L290.9 181.3L289.6 180L288.9 180.6L288 180.6L286 178.7L286.7 176.7L287.3 176.1L288.3 176.1L287.7 175.5L287.7 174.5L289.3 173.5L286 172.6L283.5 175.1L280.9 176.1L279 174.2L279.3 173.2L282.2 172.2L282.2 171.3L280.9 170L278.6 170.6L277.3 170.3L277.3 168L278.6 166.1L279.9 166.1L280.9 167.1L282.2 167.4L286 165.8L284.8 163.9L279.6 164.8L279 162.9L283.8 161.3L288.9 161.3L293.1 163.5L295.1 162.6L295.7 163.2L295.1 165.1L296 166.1L298.6 167.1L300.9 164.8L302.2 164.8L304.4 162.6L303.5 161.6L302.2 162.6L299.6 162.2L299.3 157.1L299.6 156.1L300.9 156.1L300.9 154.2L302.2 153.5L304.4 147.7L302.2 146.8L300.2 151.9L298.9 152.3L298.6 150.6L300.9 146.5L298.6 146.5L298.3 145.5L296.7 146.5L296.4 144.8L297 142.9L296 141.9L295.7 143.6L293.5 146.5L291.5 146.1L291.2 145.2L294.4 142.9L291.8 143.9L290.9 142.9L290.9 141.9L288.6 145.2L286.7 144.5L286.4 143.6L288.3 141.6L287.3 140.7L286 140.7L286 139L284.8 139.4L283.5 138.7L283.5 134.9L285.7 132.9L286.4 132.9L289.6 136.1L288.6 134.5L289.6 132.9L288.9 130.3L289.6 129.7"
+    + "L294.7 129.1L296.4 129.4L296 130.3L294.7 130.3L296 133.9L298 132.9L298.6 131.6L300.6 131.6L300.9 129.1L302.2 127.8L303.5 127.8L304.4 126.8L303.5 122.9L303.8 121.3L304.4 121.3L306.4 123.3L306 124.2L307.6 125.2L312.5 122.6L315.1 122L315.7 120.4L320.5 118.1L320.9 117.5L322.5 117.8L326.3 115.8L328.3 113.9L329.6 114.2L334.1 112L332.1 106.2L329.9 103.9L330.2 103L332.5 103.6L335 107.1L334.7 108.4L337.3 112.3L338.3 112.9L339.9 112L341.5 112L344.4 114.2L345.4 112.3L345 111L346.6 109.4L343.1 108.1L343.1 105.5L344.4 104.2L345.7 101.7L350.5 100.1L351.5 99.1L341.8 83.6L337.3 84.6L333.7 88.1L333.1 88.1L331.8 86.2L329.2 86.8L328.3 85.2L328.6 84.3L331.5 83.3L332.5 84.9L334.4 85.6L336.6 81L330.8 81L331.2 82.3L330.2 82.7L327.9 79.8L327 76.9L327.3 67.8L328.3 68.2L328.3 75.9L330.5 79.4L332.8 79.8L334.4 78.5L335.4 78.5L335.7 79.4L334.7 79.8L341.5 79.8L342.8 78.8L339.6 76.2L337 76.2L337.9 73.3L333.1 65.3L333.1 63.6L331.2 60.7L331.2 60.1L331.8 59.8L331.8 52.7L329.6 52.7L329.2 51.1L329.9 50.1L331.8 50.1L331.8 45.9L333.1 41.4L334.1 40.4L335.4 40.8L335.4 41.4L334.7 41.7L336 44L336 45.3L337 46.2L343.4 41.7"
+    + "L344.7 41.4L345.4 42.1L345 43.3L338.6 47.9L339.9 48.5L344.7 45.6L346 44L347 44.3L347 46.6L342.5 51.1L339.6 50.1L339.6 51.4L337 51.4L337 52.4L338.6 51.4L339.6 52.4L339.6 53.7L338.3 54L335.7 56.6L335.7 59.8L337.3 60.1L341.8 67.2L343.4 66.9L345.4 64L345 62.4L346.6 60.1L346.6 58.8L349.2 56.2L347.9 54L347.9 51.7L350.2 51.4L350.8 48.8L356.3 48.2L356.6 49.1L355.7 50.1L357 52.4L364 52.4L364.4 47.5L368.2 47.5L369.2 48.2L368.9 49.1L367.9 49.1L368.2 50.1L371.1 51.4L371.8 50.1L372.7 49.8L373.1 51.1L374.4 52.4L375 52.4L373.7 51.1L374 50.1L377.3 50.1L377.6 51.4L376.6 53L376.6 55.9L380 57.2L380 0ZM283.8 141.6L286 141.3L286.4 142.6L284.4 142.9ZM319.6 112L320.9 112.3L320.5 114.2L319.6 113.9ZM327.3 108.4L327 110.7L325.7 110.7L324.1 111.7L323.1 111.3L323.1 110.7L325 109.7L326 108.1ZM341.5 56.6L342.8 57.2L344.7 60.4L344.7 62L344.1 62L340.8 58.2L340.8 57.2ZM328.6 54.9L329.6 55.3L329.2 61.1L328.3 60.7ZM340.2 51.7L340.8 51.7L343.4 54.9L343.1 55.9L341.8 56.2L340.5 55.3L340.5 53.7L339.9 52.7ZM361.8 49.8L361.8 51.1L361.1 51.7L358.6 52.4L357.6 52L358.2 50.1L360.2 50.1L360.8 49.5Z";
+  const HK_BOUNDS = "M224.2 76.5L223.2 73.6L221.9 72.7L218.7 68.5L216.4 68.5L214.5 64.9L209.3 65.9L208.4 64.3L208.7 61.4L211.6 58.2L213.9 57.5L215.8 58.8L218 59.5L218.7 60.1L218.7 61.7L220.6 63.3L221.3 64.6L224.2 65.9L225.8 65.9L226.4 65.3M70.7 294L62.4 294L58.8 291.8L51.7 291.5L50.4 290.5L48.8 290.5L46.6 289.5L40.4 289.2L39.8 288.6L39.8 281.5L39.5 279.5L38.5 278.9L38.5 276.6L36.6 274.7L35.6 274.7L34.3 273.4L31.7 272.4L28.8 269.5L27.2 268.9L24 265.4L22.7 264.7L22.4 257.6L21.1 255.7L21.1 252.5L20.1 251.2L19.8 249.6L18.9 248.6L18.9 242.2L17.9 240.2L18.2 234.1L19.5 232.5L19.5 231.5L21.8 228.9L21.8 228L23 227L25.3 223.5L27.2 221.9L28.5 221.5L30.1 219.6L30.5 217L31.7 214.4L32.4 208L33 205.7L34 205.1L34.6 203.8L34.6 201.2L33 199.3L32.4 197.4L32.4 194.5L31.7 193.5L31.7 190.9L32.7 189L32.7 187.4L31.4 186.4L30.8 184.8L30.5 180.9L29.5 179.6L29.5 178.7L27.9 176.7L28.5 169.7L27.9 166.8L26.6 166.1L23 166.1L22.1 165.5L20.8 165.5L20.1 164.8L16.6 164.8L15.3 166.1L8.9 166.1L7.6 167.1L5 167.4L2.1 166.8L2.1 166.1M220 115.5L219.3 116.8L215.1 116.5L214.8 114.2L213.9 112.6L213.9 110L212.6 108.1L210.3 107.8L210.9 103.9L210 103"
+    + "L210 102.3L205.1 96.8L203.9 96.8L199 92.3L198.1 90.1L192.3 83.3L191.9 81.7L188.7 79.4L187.4 76.2L184.5 75.6L183.6 74.6L181.6 74.3L179 72.7L177.4 72.7L172.9 69.8L170.3 69.8L165.2 66.5L158.7 66.9L157.8 66.2L155.2 65.9L147.8 65.9L144.6 63.3L141 62.4L135.9 64.6L133.9 67.2L128.1 66.9L126.8 65.9L124.2 65.9L121 62.7L119.4 59.1L116.2 55.9L116.2 54L114.6 50.4L114.6 46.9L113.3 45.3L112.3 45.3L110.1 43.3L107.5 43L103.3 45.9L99.4 46.2L94.9 43L94.6 38.8L92 35.6M79.8 34.3L79.4 35.6L77.5 37.5L76.5 39.2L76.5 40.1L75.3 41.7M223.8 87.2L222.9 86.2L222.9 84.9L221.9 83.9L222.6 78.1M80.4 63.3L80.4 70.1L79.4 72L77.5 73.6L77.2 76.5L78.5 78.1L78.5 79.8L79.4 81.7L79.4 87.5L73 93L73.3 99.7L68.8 104.6L68.8 105.5L66.2 107.5L65.6 107.5L62.4 111.7L59.5 112L57.9 112.9L55 112.9L53.7 113.9L51.1 113.9L49.8 113.3L46.9 112.9L46.3 113.6L46.3 116.2L45.3 119.1L43.4 121L43.4 122L39.5 125.2L39.2 126.5L37.5 127.8L34 127.8L30.5 130.3L25.9 130.3L25 131L23.7 131L22.4 132.9L19.8 134.5L14.3 134.9L3.7 141.9L2.4 143.2L2.4 145.5L1.5 146.5M230.3 81.7L227.7 85.6L227.1 85.6L225.8 86.8L224.2 87.2M216.1 87.5L215.8 84.6L217.1 82.7L217.4 81"
+    + "L219 79.1L222.2 77.8M226.4 64.9L226.4 60.1L230 57.5L232.9 57.2L233.8 56.2L233.8 55.3L236.7 52.4L237.1 49.5L238.3 48.2L241.2 48.2L242.5 49.1L243.8 49.1L246.4 51.1L247.4 51.1L248.7 52.4L252.5 52.7L259 58.2L261.9 58.5L263.5 59.8L267.4 60.1L269.3 61.1L272.5 61.1L276.4 62.7L284.4 68.5L289.3 73L294.1 74.9L299.6 87.2L303.8 90.1L305.1 90.1L306.4 91L308.9 91.7L308.9 94.6L307.6 96.2L307.6 98.4L308.3 99.4L315.1 99.4L317.3 97.8L322.8 97.5L323.8 96.5L330.5 96.2L332.1 96.5L334.7 98.8L335.4 98.8L341.5 103L343.1 103M219 87.5L219.7 88.5L219.7 89.7L220.9 91.7L220.6 96.5L222.6 99.1L222.2 107.8L220 109.4L220 110.7L219 111.7L219.3 113.9L220 114.9M230 81L225.8 77.5L224.2 76.9M80.1 34L84.6 34L87.5 36.3L91.7 35.6M81.4 61.1L77.2 55.9L77.2 52.4L78.2 50.8L78.5 47.9L77.8 46.9L77.8 45.6L75.6 43.3L75.6 42.4M79.8 33.7L79.8 33L76.9 29.8L74 28.2L69.8 24.3L64.3 24L62 22.7L60.8 22.7L58.5 21.8L56.6 21.8L53.3 18.9L49.8 17.9L47.9 16L44 14L42.4 12.4L38.2 9.8L38.2 8.5L34.6 3.4";
+  const HK_ROUTE = [
+    333.8,25.9,0,333.6,25.8,0.048,332,31.9,1.461,331.1,33,1.77,330.2,34.7,2.2,328.3,39.8,3.434,327.5,45.6,4.746,325.6,46.8,5.266,325.2,47.4,5.422,
+    323.8,50.5,6.186,323.3,52.2,6.604,323,54.9,7.196,323.3,56.7,7.61,323.2,57.4,7.773,324.4,59.7,8.359,324.5,61.6,8.777,325.3,65.6,9.702,
+    324.1,67.5,10.207,322.6,71.5,11.172,322.4,75.2,12.021,322.7,77.8,12.596,321.6,82,13.577,312.2,97.2,17.6,311.7,98.2,17.853,311,101.5,18.615,
+    309.1,104.9,19.507,304.2,108.2,20.827,303.2,110,21.3,302,112,21.841,297.5,118.4,23.609,294.6,121.4,24.56,290.5,124.8,25.764,289.1,125.3,26.104,
+    286.7,125.7,26.654,285.7,126.3,26.92,283.8,128.1,27.514,280.2,132.7,28.84,278.5,133.6,29.277,277.6,135,29.653,277.6,137.4,30.191,277,138.6,30.513,
+    274.6,139.7,31.103,269.9,142.3,32.327,269,143.2,32.622,267.8,144.7,33.048,266.5,145.7,33.429,263.3,144.9,34.177,261.6,145.1,34.568,260.3,145,34.883,
+    259.4,145,35.088,258.9,145.4,35.217,258,147.2,35.674,258,147.9,35.842,258.4,148.6,36.008,258.5,150,36.33,258.3,151.2,36.609,257.8,152.3,36.893,
+    257.4,152.9,37.062,256.4,153.7,37.344,255.8,154.6,37.587,254.8,155.1,37.835,253.7,156.6,38.25,252.8,157.2,38.506,252,157.1,38.691,250.4,156.7,39.046,
+    249,157,39.378,248.2,157.3,39.565,247.6,158.1,39.801,245.1,160,40.504,243.8,160.4,40.815,242.1,160.5,41.197,241,161.2,41.51,240.5,161.8,41.665,
+    240.2,162.8,41.912,239.5,163.8,42.188,239,165.3,42.548,239,166.1,42.733,239.2,168.1,43.178,238.9,169,43.403,238.5,169.9,43.621,236.6,171.8,44.228,
+    236.3,172.4,44.4,235.5,173.2,44.652,234.7,174.5,44.992,234.1,174.8,45.145,233.7,175.7,45.362,233.2,176.1,45.519,232.8,176.7,45.675,230.5,178.2,46.296,
+    230,178.7,46.479,228.3,181.9,47.288,226.9,185,48.067,225.8,186.5,48.475,224.3,190.5,49.459,224.2,191.9,49.769,223.1,193.6,50.237,221.6,194.8,50.663,
+    220.5,195.8,50.999,219.3,196.4,51.306,218.4,197.9,51.702,217.1,199.2,52.128,216.3,199.3,52.302,214.9,199,52.644,214.5,199.1,52.739,211.5,201.1,53.56,
+    209.6,202.8,54.132,205.6,203.6,55.049,204.4,204,55.337,202.2,205.2,55.923,201.3,206.4,56.26,199.2,206.5,56.743,194.9,207.4,57.737,191.3,207.1,58.559,
+    188.7,207.1,59.133,181.8,208,60.724,180.8,207.7,60.953,179.2,206.5,61.416,178.6,206.3,61.561,174.4,207.7,62.574,172.3,208.2,63.055,167.9,208.5,64.057,
+    164,209,64.964,162.3,208.9,65.343,160.4,209.5,65.8,155.8,211.2,66.916,155.5,211.2,66.989,154.6,210.8,67.204,153.9,212.3,67.588,153.3,212.6,67.726,
+    151.4,212.3,68.163,150.7,212.4,68.339,145.5,213.9,69.557,144.6,214.3,69.789,140.7,214,70.686,139,214.1,71.068,136.9,214.5,71.542,132.8,216.7,72.606,
+    128.9,218.2,73.556,125,220,74.535,123.8,220.4,74.831,123,221.2,75.091,121.1,222.3,75.586,120.2,223,75.849,118.3,224,76.333,117.1,224.3,76.613,
+    115.3,225.4,77.091,111,226.4,78.084,110,226.8,78.344,109.6,227.2,78.457,108.5,229.1,78.958,106.8,230.6,79.469,104.5,232.2,80.105,101.1,233.6,80.956,
+    98.7,236.3,81.762,97.9,236.9,82,97,237.5,82.24,96.2,237.8,82.45,95.1,238.5,82.737,94.1,239.3,83.029,93.3,240.3,83.31,91.7,240.5,83.672,
+    91.9,241.5,83.918,90.8,242,84.183,87.9,242.4,84.861,86.3,242.8,85.23,85.5,242.8,85.416,84,242.3,85.778,82,242.4,86.228,81.1,242.3,86.445,
+    80.1,242.8,86.7,75.5,246.1,88.002,74.4,247.1,88.342,73.7,248.1,88.603,73.3,248.3,88.706,72.1,248.8,89.007,71.1,248.6,89.246,70.2,248.7,89.443,
+    69.6,248.9,89.591,68.8,249.6,89.832,68.3,249.7,89.957,66.6,249.1,90.382,66.2,249.2,90.489,65.4,249,90.683,64.7,249.4,90.857,64.1,248.9,91.052,
+    62.9,249.1,91.328,62.7,249,91.395,62.6,248.3,91.542,62.4,248.2,91.597,62.2,248.3,91.653,61.6,249.1,91.876,61.1,249.2,92.01,60.9,249,92.072,
+    60.7,249,92.131,60.3,248.8,92.231,60.7,248.6,92.338,60.7,248.3,92.408,60.1,248.2,92.536,59.6,248.4,92.665,59.4,247.8,92.819,59.5,247.6,92.874,
+    59.2,247.3,92.962,58.8,247.3,93.053,58.7,246.7,93.212,57.5,246.1,93.533,57,245.5,93.694,56.9,245.6,93.729,57.5,246.5,93.986,57.2,246.6,94.053,
+    56.6,246.4,94.222,56.2,246.8,94.363,55.7,246.9,94.466,55.5,246.3,94.63,55.2,246.2,94.711,54.9,246.4,94.791,54.8,245.9,94.895,54.4,245.7,94.995,
+    53.8,244.9,95.244,53.5,244.9,95.317,53.1,244.3,95.492,52,243.6,95.804,51.7,243.2,95.904,51.1,243.4,96.046,50.5,244.1,96.261,50.3,244.4,96.341,
+    50.2,245.5,96.609,49.9,245,96.749,49.2,245,96.93,49.3,245.4,97.022,49.7,245.5,97.146,49.6,245.6,97.2,48.8,245.5,97.375,48,245.9,97.596,
+    47.8,245.8,97.63,48,245.5,97.713,47.6,245.1,97.857,46.8,244.9,98.049,47,245.7,98.255,46.6,246.2,98.411,47.1,248.1,98.859,47.7,248.7,99.061,
+    47.7,249.3,99.198,47.5,249.7,99.296,47.9,249.7,99.405,48.4,249.9,99.527,48.1,250.2,99.617,47.8,250,99.694,47.5,250.7,99.876,47.8,251.5,100.07,
+    47.6,252.9,100.396,47.4,252.9,100.445,47.5,252.4,100.554,47.4,252.3,100.597,46.8,253.3,100.88,47.1,253.8,101.012,47.8,254.2,101.192,
+    48.3,254.1,101.329,48.3,254.4,101.398,48.5,254.7,101.481,47.3,254.6,101.78,47.3,254.9,101.877,47.2,255.1,101.944,46.7,254.8,102.071,
+    46.2,254.8,102.194,43.5,256.6,102.933,42.8,257.5,103.196,42.6,258,103.33,42.5,258.7,103.482,42.6,259.7,103.72,42.8,260.4,103.885,43.3,260.6,104.012,
+    43.4,261.1,104.122,43.2,261.3,104.192,41.9,261.8,104.514,40.9,262.5,104.792,41,262.8,104.877,41.8,262.6,105.087,41.5,263,105.209,40.9,263.1,105.352,
+    41.4,263.2,105.499,40.7,263.7,105.71,40.5,264.1,105.814,39.6,266.6,106.416,39.5,267,106.52,38.8,268.3,106.859,39,269.4,107.11,38,270.6,107.455,
+    37.9,270.5,107.5];
+  // the ten 区 by the distance run (往路 1区〜5区, then 復路 6区〜10区; official), and where on 往路 (its km) each begins:
+  // 大手町, 鶴見, 戸塚, 平塚, 小田原, 芦ノ湖, then back through them
+  const HK_KU = [0, 21.3, 44.4, 65.8, 86.7, 107.5, 128.3, 149.6, 171, 194.1, 217.1];
+  const HK_AT = [0, 21.3, 44.4, 65.8, 86.7, 107.5, 86.7, 65.8, 44.4, 21.3, 0];
+  // where a distance run is on the course: its 区 (0 at the goal and past it), on 復路 or not, the place as 往路's km
+  function hkWhere(km) {
+    const n = HK_KU.findIndex((k, j) => j < 10 && km < HK_KU[j + 1]);
+    if (n < 0) return { ku: 0, back: true, at: 0 };
+    return { ku: n + 1, back: n >= 5, at: HK_AT[n] + (HK_AT[n + 1] - HK_AT[n]) * clampTo((km - HK_KU[n]) / (HK_KU[n + 1] - HK_KU[n]), 0, 1) };
+  }
+  // the point at 往路's km k, the course from a to b (往路's km) as points, a line through them and its length
+  function hkPoint(k) {
+    const R = HK_ROUTE;
+    for (let j = 3; j < R.length; j += 3) {
+      if (k > R[j + 2]) continue;
+      const t = clampTo((k - R[j - 1]) / (R[j + 2] - R[j - 1] || 1), 0, 1);
+      return [R[j - 3] + (R[j] - R[j - 3]) * t, R[j - 2] + (R[j + 1] - R[j - 2]) * t];
+    }
+    return [R[R.length - 3], R[R.length - 2]];
+  }
+  function hkStretch(a, b) {
+    const R = HK_ROUTE, pts = [hkPoint(a)];
+    for (let j = 0; j < R.length; j += 3) if (R[j + 2] > a && R[j + 2] < b) pts.push([R[j], R[j + 1]]);
+    pts.push(hkPoint(b));
+    return pts;
+  }
+  const hkD = (pts) => pts.map(([x, y], n) => `${n ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("");
+  const hkLen = (pts) => pts.reduce((s, p, n) => s + (n ? Math.hypot(p[0] - pts[n - 1][0], p[1] - pts[n - 1][1]) : 0), 0);
+  // the part run, in the way it was run (from 大手町 on 往路, from 芦ノ湖 on 復路, the whole of 復路 at the goal), and the rest
+  const hkRun = (w) => (w.back ? hkStretch(w.at, 107.5).reverse() : hkStretch(0, w.at));
+  const hkRest = (w) => (w.back ? hkStretch(0, w.at) : hkStretch(w.at, 107.5));
+  // the map, as wide as where it is: the land, the borders, the rest of the leg red, the part run blue, a dot where the
+  // distance reaches, the leg (往路 3区, 復路 8区; none at the goal) at its upper left. As the page opens, drawn in once it
+  // comes into view (the blue line run along, then the dot); still with 動きを減らす
+  function rlHakoneMap(km, label, drawIn) {
+    const w = hkWhere(km), run = hkRun(w), rest = hkRest(w), len = hkLen(run), [x, y] = hkPoint(w.at), leg = w.ku ? `${w.back ? "復路" : "往路"} ${w.ku}区` : "";
+    const svg = svgEl("svg", { class: "rl-map-svg", viewBox: "0 0 380 300", "aria-hidden": "true", focusable: "false" });
+    const line = len > 0.05 ? svgEl("path", { class: "rl-map-run", d: hkD(run), "stroke-dasharray": `${(len + 1).toFixed(1)} ${(len + 1).toFixed(1)}` }) : null;
+    const dot = svgEl("circle", { class: "rl-map-now", cx: x.toFixed(1), cy: y.toFixed(1), r: 4.8 });
+    svg.append(...[svgEl("path", { class: "rl-map-land", d: HK_LAND, "fill-rule": "evenodd" }), svgEl("path", { class: "rl-map-bound", d: HK_BOUNDS }),
+      hkLen(rest) > 0.05 ? svgEl("path", { class: "rl-map-rest", d: hkD(rest) }) : null, line, dot].filter(Boolean));
+    const map = el("span", { class: "rl-map", role: "img", "aria-label": label || `箱根駅伝のコース（${leg || "ゴール"}）`, "data-medal": "hakone", "data-leg": leg || null },
+      svg, leg ? el("span", { class: "rl-map-leg", "aria-hidden": "true" }, leg) : null);
+    if (drawIn && !matchMedia("(prefers-reduced-motion: reduce)").matches) { // (once it comes into view: the line hidden till then)
+      const ms = Math.round(500 + Math.min(len, 340) * 3), from = `${(len + 1).toFixed(1)}px`;
+      const play = () => {
+        if (line) { line.style.strokeDashoffset = ""; line.animate([{ strokeDashoffset: from }, { strokeDashoffset: "0px" }], { duration: ms, easing: "cubic-bezier(.35, 0, .25, 1)", fill: "backwards" }); }
+        dot.style.opacity = "";
+        dot.animate([{ opacity: 0, transform: "scale(.2)" }, { opacity: 1, transform: "scale(1.3)", offset: 0.65 }, { opacity: 1, transform: "scale(1)" }], { duration: 450, delay: line ? ms - 60 : 0, easing: "ease-out", fill: "backwards" });
+      };
+      if (!("IntersectionObserver" in window)) play();
+      else {
+        if (line) line.style.strokeDashoffset = from;
+        dot.style.opacity = "0";
+        const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); play(); } }, { threshold: 0.35 });
+        io.observe(map);
+      }
+    }
+    return map;
+  }
+  // small (運動's card, the bar's end): the course alone on a tile, the part run blue and the rest red
+  function rlRouteIcon(km, size, ahead) {
+    const w = hkWhere(km), sw = size >= 30 ? 2.4 : 1.5;
+    const svg = svgEl("svg", { class: "rl-route-svg", viewBox: "13.8 -23.8 344 344", width: size, height: size, "aria-hidden": "true", focusable: "false" });
+    for (const [cls, pts] of [["rl-map-rest", hkRest(w)], ["rl-map-run", hkRun(w)]]) if (hkLen(pts) > 0.05) svg.append(svgEl("path", { class: cls, d: hkD(pts), style: `stroke-width: ${sw}px` }));
+    return el("span", { class: "rl-badge rl-route" + (ahead ? " ahead" : ""), "data-medal": "hakone" }, svg);
+  }
   // a level's badge: its medal, lit with its shine; one not reached yet faded and still, and the smallest still too
   function runBadge(i, size, ahead = false, spec = false) {
+    if (RUN_LEVELS[i].key === "hakone") return rlRouteIcon(runKm(), size, ahead); // (箱根駅伝: its course, in place of a medal)
     const l = RUN_LEVELS[i], t = RL_METALS[l.metal], svg = svgEl("svg", { class: "rl-medal", viewBox: "0 0 64 64", width: size, height: size, "aria-hidden": "true", focusable: "false" }), lit = !ahead && size >= 24;
     svg.append(rlMedal(l));
     if (lit) rlShine(svg, spec);
@@ -13614,15 +13787,18 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (l) $("runLevelHero").style.setProperty("--rl-c", l.face ? l.face[1] : RL_METALS[l.metal][2]);
     else $("runLevelHero").style.removeProperty("--rl-c");
     setChildren($("runLevelHero"),
-      l ? rlStage(i, fresh) : null,
+      l ? (l.key === "hakone" ? el("div", { class: "rl-route-stage" + (fresh ? " rl-in" : "") }, rlHakoneMap(km, `いまのランレベルは${rlNamed(l)}`, fresh)) : rlStage(i, fresh)) : null,
       el("div", { class: "rl-goal" }, next ? el("span", { class: "rl-next" }, runBadge(i + 1, 18)) : null, runTrack(i, km)),
       el("p", { class: "rl-said" }, runToGoEl(i, km)),
       el("p", { class: "rl-total" }, `走った距離 ${kmText(km)}`));
-    setChildren($("runLevelList"), RUN_LEVELS.map((x, j) => el("li", { class: j > i ? "ahead" : null, "aria-current": j === i ? "true" : null, "data-medal": x.key },
-      runBadge(j, 48, j > i),
-      el("span", { class: "body" }, el("span", { class: "rl-name" }, x.name, j === i ? el("span", { class: "rl-now" }, "いまのレベル") : null),
+    setChildren($("runLevelList"), RUN_LEVELS.map((x, j) => {
+      const body = el("span", { class: "body" }, el("span", { class: "rl-name" }, x.name, j === i ? el("span", { class: "rl-now" }, "いまのレベル") : null),
         el("span", { class: "rl-dist" }, keepUnits([x.dist, x.about].filter(Boolean).join("・"))),
-        j <= i && isDay(when.get(j) || "") ? el("span", { class: "rl-when" }, `${fmtDayLong(when.get(j))}に到達`) : null))));
+        j <= i && isDay(when.get(j) || "") ? el("span", { class: "rl-when" }, `${fmtDayLong(when.get(j))}に到達`) : null);
+      const route = x.key === "hakone"; // (箱根駅伝: its name, then its course on a map under it, in place of its medal)
+      return el("li", { class: [j > i ? "ahead" : "", route ? "rl-route-row" : ""].join(" ").trim() || null, "aria-current": j === i ? "true" : null, "data-medal": x.key },
+        route ? [body, rlHakoneMap(km, null, fresh && j !== i)] : [runBadge(j, 48, j > i), body]);
+    }));
   }
   $("runLevelCard").addEventListener("click", () => { rlPageSig = ""; renderRunLevel(); showTab("runlevel"); });
   function renderWorkouts() {
@@ -24898,7 +25074,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 10:56"; // 1c0510d0 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 11:37"; // ee4ae678 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
