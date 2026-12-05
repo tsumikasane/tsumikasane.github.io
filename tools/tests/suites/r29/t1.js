@@ -165,14 +165,8 @@ const G3 = { id: "g3", title: "簿記3級に合格する", criterion: "合格", 
   // ① the steps: a day counted
   ok(await p.evaluate(() => [...document.querySelectorAll("#mSteps li")].some((li) => li.textContent.includes("長文 ＋3ページ"))), "① これまでの歩み: 長文 ＋3ページ", await p.evaluate(() => document.getElementById("mSteps").innerText));
 
-  // ⑧ 文字で送る: copied (no share sheet here)
-  await p.context().grantPermissions(["clipboard-read", "clipboard-write"]);
-  await p.evaluate(() => { delete navigator.share; Object.defineProperty(navigator, "share", { value: undefined, configurable: true }); });
-  await p.click("#mShare"); await p.waitForTimeout(500);
-  const text = await p.evaluate(() => navigator.clipboard.readText());
-  ok(text.startsWith("【目標】TOEIC 800点\n達成基準：TOEIC 800点\n期限：2027年1月31日（日）・あと 81 日\n進み具合："), "⑧ its head", text.slice(0, 80));
-  ok(text.includes("⬜ 単語（") && text.includes("　✅ 単語帳1周") && text.includes("　⬜ 単語帳2周") && text.includes("✅ 文法") && text.includes("今週のノルマ："), "⑧ the cells, done and not, inside a step in", text);
-  ok((await status(p)).includes("コピーしました"), "⑧ said");
+  // ⑧ 文字で送る（LINEなど）: taken out at the user's call (2026-12-05, tools/REMOVED.md): no button, nor the words under it
+  ok(await p.evaluate(() => !document.getElementById("mShare") && !document.getElementById("daySheet").innerText.includes("文字で送る（LINEなど）") && !document.getElementById("daySheet").innerText.includes("人に宣言したいときに")), "⑧ 文字で送る: taken out (2026-12-05)");
   await p.click("#sheetDone"); await p.waitForTimeout(600);
   // ② on the block
   ok(await p.evaluate(() => [...document.querySelectorAll(".goal")].find((x) => x.textContent.includes("TOEIC"))?.querySelector(".goal-quota")?.textContent.startsWith("今週 ")), "② 今週 n/3 on the block");

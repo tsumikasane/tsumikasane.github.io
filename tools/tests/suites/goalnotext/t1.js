@@ -1,10 +1,11 @@
 // 目標 (the user's call, 2026-12-04, asked twice: 「目標ページの新しい目標の「文字から目標を作る 「文字で送る」で送られた目標や、
 // 1行に1マスの箇条書き（1行目が目標の名前。行の頭を空白で下げると、上の行のマスの中）から、マスの入った目標を作れます。 」機能を
 // 削除して」): a new goal's sheet (＋) without 文字から目標を作る, neither its button, its box, ✅ のマスは達成にする, この文字で作る
-// nor the words under it; a goal added as typed, as before. 「文字で送る（LINEなど）」 under a goal's chart kept, its words as
-// before; まとめて書く in a chart still puts those words into the empty cells. 目標でできること's 新しい目標 without 文字から作る,
-// 似た目標 and 立て方チェック kept, 送る・書き出す still with 文字で送る, まとめて書く kept. A goal made from words before kept as
-// it was. 320 wide, no sideways scroll; no errors; the real notification server never asked
+// nor the words under it; a goal added as typed, as before. 「文字で送る（LINEなど）」 under a goal's chart: taken out since
+// (the user's call, 2026-12-05, tools/REMOVED.md); まとめて書く in a chart still puts the words it sent before into the empty
+// cells. 目標でできること's 新しい目標 without 文字から作る, 似た目標 and 立て方チェック kept, 送る・書き出す (without 文字で送る
+// since 2026-12-05), まとめて書く kept. A goal made from words before kept as it was. 320 wide, no sideways scroll; no
+// errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -20,6 +21,8 @@ const G2 = { id: "g2", title: "英検準1級に合格する", criterion: "一次
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
 const J = JSON.stringify;
+// the words 文字で送る（LINEなど） sent for G1 before it was taken out (2026-12-05)
+const SENT = "【目標】英検2級に合格する\n達成基準：二次試験まで合格\n期限：2027年1月25日（月）・あと 52 日\n進み具合：17%\n\n⬜ 単語（1/2）\n　✅ でる順パス単\n　⬜ 熟語（10/50ページ）\n⬜ リスニング\n⬜ 面接";
 // the new goal's sheet: anything of 文字から目標を作る, and the name's field and 追加 as before
 const sheet = (p) => p.evaluate(() => {
   const v = document.getElementById("goalView"), vis = (x) => !!x && x.getClientRects().length > 0;
@@ -39,7 +42,7 @@ async function device(b, o = {}) {
   p.real = [];
   await p.context().addInitScript(() => {
     window.__pushServer = "https://push.example.test";
-    // the phone's share sheet, kept to look at what 文字で送る hands it
+    // the phone's share sheet, kept to see that nothing is handed to it (文字で送る taken out, 2026-12-05)
     window.__shared = [];
     Object.defineProperty(navigator, "share", { configurable: true, value: async (d) => { window.__shared.push(d); } });
   });
@@ -67,32 +70,31 @@ async function device(b, o = {}) {
   ok(await p.evaluate(() => document.getElementById("daySheet").open && !document.getElementById("mandalaView").hidden), "2. its chart opened");
   await closeSheet(p); await wait(p, 300);
 
-  // 3. 文字で送る（LINEなど） under the goal's chart kept: its words as before
+  // 3. 文字で送る（LINEなど） under the goal's chart: taken out (2026-12-05): no button, nor the words under it; nothing sent
   await p.locator(".goal-open", { hasText: "英検2級に合格する" }).first().click(); await wait(p, 900);
-  await p.click("#mShare"); await wait(p, 600);
-  const shared = await p.evaluate(() => window.__shared.slice());
-  const text = shared[0]?.text || "";
-  ok(shared.length === 1 && text.startsWith("【目標】英検2級に合格する\n達成基準：二次試験まで合格\n期限：2027年1月25日") && text.includes("\n⬜ 単語（1/2）\n　✅ でる順パス単\n　⬜ 熟語（10/50ページ）\n⬜ リスニング\n⬜ 面接"), "3. 文字で送る: the goal's words as before", shared);
+  const gone = await p.evaluate(() => ({ btn: !!document.getElementById("mShare"), words: ["文字で送る（LINEなど）", "人に宣言したいときに"].filter((w) => document.getElementById("daySheet").innerText.includes(w)), shared: window.__shared.length }));
+  ok(!gone.btn && !gone.words.length && !gone.shared, "3. 文字で送る（LINEなど）: taken out (2026-12-05), nothing sent", gone);
   await closeSheet(p); await wait(p, 300);
 
   // 4. まとめて書く kept: those words put into an empty chart's cells, a line a cell, those set in inside the one over them
   await p.locator(".goal-open", { hasText: "英検準1級に合格する" }).first().click(); await wait(p, 900);
   ok(await p.evaluate(() => !document.getElementById("mBulkRow").hidden && document.getElementById("mBulkOpen").textContent.trim() === "まとめて書く"), "4. まとめて書く: there");
   await p.click("#mBulkOpen"); await wait(p, 400);
-  await p.fill("#mBulkText", text); await wait(p, 200);
+  await p.fill("#mBulkText", SENT); await wait(p, 200);
   await p.click("#mBulkGo"); await wait(p, 900);
   const g2 = (await ls(p, "goals")).find((g) => g.id === "g2");
   const top = (g2?.mandala || []).map((c) => c?.t || null), in1 = (g2?.mandala?.[0]?.c || []).map((c) => c?.t || null).filter(Boolean);
-  ok(J(top.slice(0, 3)) === J(["単語", "リスニング", "面接"]) && J(in1) === J(["でる順パス単", "熟語"]) && !top.slice(3).some(Boolean), "4. まとめて書く: 文字で送る's words into the cells", { top, in1 });
+  ok(J(top.slice(0, 3)) === J(["単語", "リスニング", "面接"]) && J(in1) === J(["でる順パス単", "熟語"]) && !top.slice(3).some(Boolean), "4. まとめて書く: the words 文字で送る sent before, into the cells", { top, in1 });
   await closeSheet(p); await wait(p, 300);
 
-  // 5. 目標でできること: 新しい目標 without 文字から作る; 似た目標 and 立て方チェック kept; 送る・書き出す with 文字で送る; まとめて書く kept
+  // 5. 目標でできること: 新しい目標 without 文字から作る; 似た目標 and 立て方チェック kept; 送る・書き出す without 文字で送る
+  // (2026-12-05); まとめて書く kept
   await p.click("#goalSettings"); await wait(p, 600);
   await p.click("#goalHelpOpen"); await wait(p, 400);
   const help = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#goalHelpList .help-group")].map((s) => [s.querySelector("h4").textContent.trim(), [...s.querySelectorAll("dt")].map((d) => [d.textContent.trim(), d.nextElementSibling?.textContent.trim()])])));
   const rows = Object.values(help).flat();
   ok(J((help["新しい目標"] || []).map(([t]) => t)) === J(["似た目標", "立て方チェック"]) && !rows.some(([t, d]) => (t + d).includes("文字から")), "5. できること: 新しい目標 without 文字から作る, 似た目標・立て方チェック kept", help["新しい目標"]);
-  ok(rows.some(([t, d]) => t === "送る・書き出す" && d.includes("文字で送る")) && rows.some(([t]) => t === "まとめて書く"), "5. できること: 送る・書き出す with 文字で送る, まとめて書く kept", rows.filter(([t]) => t === "送る・書き出す" || t === "まとめて書く"));
+  ok(rows.some(([t, d]) => t === "送る・書き出す" && !d.includes("文字で送る") && d.includes("ファイルで送る")) && rows.some(([t]) => t === "まとめて書く"), "5. できること: 送る・書き出す without 文字で送る (2026-12-05), まとめて書く kept", rows.filter(([t]) => t === "送る・書き出す" || t === "まとめて書く"));
   await p.click("#goalHelpClose"); await wait(p, 200);
   await closeSheet(p);
 

@@ -10613,9 +10613,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           </div>
         </div>
         <p class="group-foot">減らしても、深いマスに書いたことは消えずに残り、また増やすと戻ります。</p>
-        <!-- (目標 その2 ⑧) the goal and its cells as words to send (LINE and the like) -->
-        <div class="card"><button type="button" class="link-btn sheet-del" id="mShare">文字で送る（LINEなど）</button></div>
-        <p class="group-foot">目標・達成基準・期限と、マスを ✅ と ⬜ で送れます。人に宣言したいときに。</p>
+        <!-- (目標 その2 ⑧ 文字で送る（LINEなど）, the goal and its cells as words to send, with the words under it 「目標・達成基準・
+             期限と、マスを ✅ と ⬜ で送れます。人に宣言したいときに。」: taken out at the user's call (2026-12-05, asked twice,
+             tools/REMOVED.md); the goal and its cells stay as they are -->
         <!-- (目標 その14 ⑩ the goal read out: taken out at the user's call (2026-11-24, tools/REMOVED.md)) -->
         <!-- (目標 その10 ⑩) the goal as a table -->
         <div class="card"><button type="button" class="link-btn sheet-del" id="mCsv">表（CSV）で書き出す</button></div>
@@ -25065,7 +25065,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 15:00"; // c241c9d6 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 17:00"; // 9d38a426 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -37817,33 +37817,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     syncSuggest();
   }
 
-  // ⑧ the goal as words (LINE and the like): its name, 達成基準, 期限 and how far it has got, then every cell written, ✅
-  // done and ⬜ not, those inside a cell under it a step in; a counted one with its count. Sent from the share sheet,
-  // or copied where there is none (calShare)
-  function goalText(g) {
-    const depth = goalDepth(g), lines = [`【目標】${oneLine(g.title)}`], crit = criterionText(g);
-    if (crit) lines.push(`達成基準：${oneLine(crit)}`);
-    if (g.done) lines.push(g.doneAt ? `${fmtDayLong(ymd(new Date(num(g.doneAt))))}に達成しました` : "達成しました");
-    else if (isDay(g.deadline || "")) lines.push(`期限：${fmtDayLong(g.deadline)}${deadlineNote(g) ? `・${deadlineNote(g)}` : ""}`);
-    lines.push(`進み具合：${goalPct(g)}%`);
-    const qn = quotaNow(g);
-    if (qn) lines.push(`今週のノルマ：${qn.got}/${qn.q}マス`);
-    const body = [];
-    const walk = (cells, left, step) => { for (const c of cells || []) {
-      if (!c?.t?.trim()) continue;
-      const kids = kidsOf(c, left - 1), done = cellDone(c, left - 1);
-      body.push(`${"　".repeat(step)}${done ? "✅" : "⬜"} ${oneLine(c.t)}${kids.length ? `（${kids.filter((x) => cellDone(x, left - 2)).length}/${kids.length}）` : cntOf(c) && !done ? `（${cntWords(c)}）` : ""}`);
-      if (kids.length) walk(c.c, left - 1, step + 1);
-    } };
-    walk(g.mandala, depth, 0);
-    if (body.length) lines.push("", ...body);
-    return lines.join("\n");
-  }
-  function shareGoal() {
-    commitChartText(); saveGoalEdit();
-    const g = goals.get(mandalaGoal);
-    if (g) calShare(oneLine(g.title), goalText(g));
-  }
+  // (⑧ 文字で送る（LINEなど）: the goal as words (its name, 達成基準, 期限, how far it has got and every cell written, ✅ done
+  // and ⬜ not), sent from the share sheet: taken out at the user's call, 2026-12-05, tools/REMOVED.md. まとめて書く still
+  // reads the words it sent before)
 
   // ⑨ 達成の記録: an achieved goal's card over its chart: the days it took, the cells done, the days it moved on, the best
   // week, and its last ふりかえり; kept as a picture too
@@ -37987,7 +37963,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   $("mQuota").addEventListener("change", (ev) => { const g = goals.get(mandalaGoal); if (g) setQuota(g.id, Number(ev.target.value) || 0); });
   $("mNudge").addEventListener("change", (ev) => { const g = goals.get(mandalaGoal); if (g) setNudge(g.id, Number(ev.target.value) || 0); });
-  $("mShare").addEventListener("click", shareGoal);
   goalTwo = true;
 
   // ③ the search box and its × draw the next steps away, and back
@@ -39301,8 +39276,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ④ まとめて書く (the user's call: a plan written elsewhere put in at once): a line a cell, into the empty places of the
   // eight showing in reading order; a line set in (spaces, a tab or 　) or begun with ・ - and the like goes inside the
   // line over it (where the lines are all marked, the marks say nothing). A name already there is written into rather than
-  // again. 「文字で送る」's words go in as they are: its head lines, ✅ ⬜ and counts left out. What doesn't fit stays in
-  // the box, and 元に戻す takes all of it back
+  // again. 「文字で送る」's words (those sent before it was taken out, 2026-12-05) go in as they are: its head lines, ✅ ⬜
+  // and counts left out. What doesn't fit stays in the box, and 元に戻す takes all of it back
   var BULK_SKIP = /^(【目標】|達成基準：|期限：|進み具合：|今週のノルマ：|(.+に)?達成しました$)/;
   var BULK_MARK = /^(?:[・･\-*•‐－◦▪■□☐☑✅⬜✔✓→]️?|\d{1,2}[.)．）]\s|[①-⑳])/;
   function bulkLines(text) {
@@ -41975,7 +41950,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["ふりかえり・見直し", "日付つきのふりかえり（書きなおし・★・まとめて文字で送る）と、1週間の見直し。"],
       ["日記でふれた日", "日記にこの目標の言葉が出てきた日。押すとその日の日記が開きます。"],
       ["グラフと記録", "要素ごとの進み具合・進み具合の推移・進めた日・よく進める曜日・これまでを再生・これまでの歩み。"],
-      ["送る・書き出す", "文字で送る、表（CSV）、ファイルで送る、複製。"]]],
+      ["送る・書き出す", "表（CSV）、ファイルで送る、複製。"]]], // (文字で送る taken out, 2026-12-05)
     ["目標の設定", [
       ["目標のページに出すもの", "目標のページのカードを、出す・出さないで選べます。"],
       ["お知らせ", "見直し・マスの期限・期限（1か月前〜当日）。"],

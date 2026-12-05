@@ -60,13 +60,10 @@ const G = (id, title, extra = {}) => ({ id, title, criterion: "達成", deadline
   ok(food[0] === "カロリーの目安を決める" && food.includes("夜9時以降は食べない") && food.length === 8, "⑥ 食事's actions (the 雛形's)", food);
   ok((await W("sug", "s6", [0]))[0] === "体重×2gのたんぱく質" && (await W("sug", "s6", []))[0] === "胸", "⑥ ベンチプレス○kg: 筋トレ's first, its 食事 too", [await W("sug", "s6", []), await W("sug", "s6", [0])]);
 
-  // ⑧ deeper (分割 3): steps in; × and empty left out; a counted one with its count; an achieved goal
+  // a deeper goal (分割 3) and an achieved one, for ① and ④ below (⑧ 文字で送る's words for them: taken out with it, 2026-12-05)
   const D = G("d1", "deep", { depth: 3, mandala: [{ t: "A", c: [{ t: "A1", c: [{ t: "A1a", d: true, at: T("2026-11-01") }, { t: "A1b", n: 5, v: 2 }, { t: "", x: true }, null, null, null, null, null] }, { t: "", x: true }, null, null, null, null, null, null] }, { t: "B", n: 10, v: 10, d: true, at: T("2026-11-02"), u: "ページ" }, null, null, null, null, null, null] });
   const E = G("e1", "achieved", { done: true, doneAt: T("2026-11-05", 20), mandala: [{ t: "X", d: true, at: T("2026-11-05", 20) }, null, null, null, null, null, null, null] });
   await seed(p, { goals: [D, E] }, "goal"); await p.waitForTimeout(900);
-  const tx = await W("text", "d1");
-  ok(tx.split("\n").slice(5).join("\n") === "⬜ A（0/1）\n　⬜ A1（1/2）\n　　✅ A1a\n　　⬜ A1b（2/5回）\n✅ B", "⑧ deeper: a step in each level, × and empty out", tx);
-  ok((await W("text", "e1")).includes("11月5日（木）に達成しました") && !(await W("text", "e1")).includes("期限："), "⑧ achieved: the day, no 期限", await W("text", "e1"));
   // ① the % with a count under way: A = A1 = (1 + .4)/2 = .7; B done → (0.7 + 1)/2 = 85%
   ok((await W("pct", "d1")) === 85, "① 2 of 5 counts as 40% of a cell", await W("pct", "d1"));
   // ④ the days: a count's days and a check's, a cell once a day
