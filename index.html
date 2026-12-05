@@ -5860,16 +5860,9 @@ ul.list > li.btn-row { padding: 0; }
 .dt8-week-bar { display: flex; justify-content: flex-end; }
 /* (⑩ グラフを画像にする's row: taken out, 2026-11-28; the picture's view below stays, every picShow's) */
 .dt8-img-view img { background: #ffffff; }
-/* ダイエット その9 (2026-11-14): ① 食べた理由, ② 画像, ③ 先月, ④ 強さ, ⑤ 旅, ⑦ 消費, ⑧ 印刷, ⑨ 血圧（2026-11-24 に消した）, ⑩ バッジ */
-.dt9-why-field { display: grid; gap: 4px; }
-.dt9-why-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.dt9-why-chip { min-height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--fg); font: inherit; font-size: var(--t-sub); cursor: pointer; }
-.dt9-why-chip[aria-pressed="true"] { background: var(--c-meal); border-color: var(--c-meal); color: #ffffff; font-weight: 600; }
-.dt9-why-edit { display: grid; gap: 6px; }
-.dt9-why-tag { display: inline-block; margin: 2px 6px 0 0; padding: 0 6px; border-radius: 6px; background: var(--fill); color: var(--muted); font-size: var(--t-foot); font-weight: 600; line-height: 1.5; }
-.dt9-why-card .card-head, .dt9-trip .card-head, .dt9-badges .card-head { padding: 0; }
-.dt9-why-card .sub, .dt9-trip .sub, .dt9-badges .sub { margin: 0; }
-.dt9-why-card .bar-track i.warn { background: var(--warn); }
+/* ダイエット その9 (2026-11-14): ① 食べた理由（2026-12-05 に消した）, ② 画像, ③ 先月, ④ 強さ, ⑤ 旅, ⑦ 消費, ⑧ 印刷, ⑨ 血圧（2026-11-24 に消した）, ⑩ バッジ */
+.dt9-trip .card-head, .dt9-badges .card-head { padding: 0; }
+.dt9-trip .sub, .dt9-badges .sub { margin: 0; }
 .dt9-rel .dt9-rel-v { display: flex; flex-direction: column; align-items: flex-end; flex: none; }
 .dt9-rel .dt9-rel-v strong { font-variant-numeric: tabular-nums; }
 .dt9-rel .dt9-rel-v small { color: var(--accent); font-weight: 600; font-size: var(--t-foot); }
@@ -12760,7 +12753,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const text = $("mealText").value.trim();
     if (!text) return;
     const item = { date: viewDate, slot: checkedValue("mealSlot") || SLOTS[0], text, createdAt: Date.now() };
-    if (dietNine) Object.assign(item, dt9TakeWhy()); // (ダイエット その9 ① 食べた理由)
     const kcalRaw = $("mealKcal").value;
     if (kcalRaw !== "") item.kcal = Math.max(0, Math.round(Number(kcalRaw)));
     // ⑤ PFC (g), ⑧ the time eaten, ⑨ its price, put in 家計簿 as 食費 too
@@ -12801,7 +12793,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const m of items) {
       list.append(el("li", {},
         el("span", { class: "chip", style: "--chip-c: var(--c-meal)" }, m.slot || "食事"),
-        el("span", { class: "body" }, editLink("meal", m.id, m.text), mealSub(m), dietNine ? dt9WhyTag(m) : null, dietFour ? dt4MealThumb(m) : null), // (ダイエット その4 ①, その9 ①)
+        el("span", { class: "body" }, editLink("meal", m.id, m.text), mealSub(m), dietFour ? dt4MealThumb(m) : null), // (ダイエット その4 ①; その9 ① 食べた理由: taken out, 2026-12-05)
         typeof m.kcal === "number" ? el("span", { class: "num" }, `${fmtN(m.kcal)} kcal`) : null,
         delButton(() => removeMeal(m), "削除", m.text)
       ));
@@ -20442,7 +20434,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         recRow("値段", el("input", { type: "number", id: "rePrice", value: (m.exId && expenses.get(m.exId)?.amount) || "", min: 1, max: 999999, inputmode: "numeric" }), { unit: "円", opt: true }),
         recRow("日付", recDate(m.date, todayKey)),
         dietFour && m.id ? dt4PhotoRow(m) : null, // (ダイエット その4 ①)
-        dietNine && m.id ? dt9WhyRow(m) : null, // (ダイエット その9 ① 食べた理由)
       ],
       read: (m) => {
         const text = $("reText").value.trim(), kcal = $("reKcal").value, date = recDay();
@@ -25072,7 +25063,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 12:18"; // 6333f18b (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 12:24"; // 58f0c221 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -57213,55 +57204,16 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function renderDt8Body() { draw(dt8WeekFollow); draw(renderDt8Week); } // (⑩ グラフを画像にする: taken out, 2026-11-28)
   dietEight = true;
 
-  // ---------- ダイエット その9 ①〜⑩ (the user's calls, 2026-11-14): why a 食事 was eaten (①), the day's 食事 as a picture
+  // ---------- ダイエット その9 ①〜⑩ (the user's calls, 2026-11-14): why a 食事 was eaten (①, taken off 2026-12-05, the user's call, tools/REMOVED.md), the day's 食事 as a picture
   // (②) and 食事's month against the one before (③); the lifts against the weight (④), the km as a trip across Japan (⑤),
   // the best times for 5 km and the like (⑥) and 消費カロリー as foods (⑦); the month as a page to print (⑧), 血圧 over
   // 30 days (⑨) and バッジ (⑩). ⑥ 距離ごとのベスト taken off 2026-11-19 (the user's call, tools/REMOVED.md). ⑨ 血圧のまとめ taken off 2026-11-24 (the user's call, tools/REMOVED.md). ⑧ 月のレポート taken off 2026-11-27 (the user's call, tools/REMOVED.md). Function declarations and var, as the page may draw before this runs (dietNine, set at
   // its end) ----------
   var dietNine = false;
 
-  // ① 食べた理由: picked on the form (one, or none) and kept with the 食事 (why); changed in 食事を編集 at a press; under its
-  // name in the list; and the 30 days' by reason, 間食's on their own, with a word when ストレス or なんとなく lead
-  const DT9_WHY = [["hungry", "おなかがすいた"], ["time", "時間だから"], ["stress", "ストレス"], ["social", "つきあい"], ["idle", "なんとなく"], ["treat", "ごほうび"]];
-  const dt9WhyWord = (k) => (DT9_WHY.find(([x]) => x === k) || [])[1] || "";
-  var dt9WhyPick = "";
-  function dt9WhyChips(cur, onPick, label) {
-    return el("div", { class: "dt9-why-chips", role: "group", "aria-label": label }, DT9_WHY.map(([k, w]) =>
-      el("button", { type: "button", class: "dt9-why-chip", "aria-pressed": String(cur === k), onclick: () => onPick(cur === k ? "" : k) }, w)));
-  }
-  function renderDt9WhyField() {
-    let box = $("dt9WhyField");
-    if (!box) { box = el("div", { class: "full dt9-why-field", id: "dt9WhyField" }); $("mealForm").querySelector(".actions").before(box); }
-    setChildren(box, el("span", { class: "flabel" }, "食べた理由 ", el("span", { class: "opt" }, "任意")), dt9WhyChips(dt9WhyPick, (k) => { dt9WhyPick = k; renderDt9WhyField(); }, "食べた理由"));
-  }
-  // the form's, as the 食事 is added (then cleared)
-  function dt9TakeWhy() { const k = dt9WhyPick; dt9WhyPick = ""; if ($("dt9WhyField")) renderDt9WhyField(); return k ? { why: k } : {}; }
-  function dt9WhyTag(m) { return m.why && dt9WhyWord(m.why) ? el("span", { class: "dt9-why-tag" }, dt9WhyWord(m.why)) : null; }
-  function dt9WhyRow(m) {
-    const box = el("div", { class: "full dt9-why-edit" });
-    const paint = (cur) => setChildren(box, el("span", { class: "td-edit-head" }, "食べた理由"), dt9WhyChips(cur, (k) => {
-      const was = meals.get(m.id)?.why || "";
-      act(() => meals.update(m.id, { why: k || undefined }));
-      paint(k);
-      flash(k ? `理由を「${dt9WhyWord(k)}」にしました` : "理由を外しました", () => act(() => meals.update(m.id, { why: was || undefined })));
-    }, "食べた理由"));
-    paint(m.why || "");
-    return box;
-  }
-  function renderDt9WhyCard() {
-    let box = $("dt9WhyCard");
-    if (!box) { box = el("div", { class: "card pad dt9-why-card", id: "dt9WhyCard", hidden: true }); ($("dt7MealCal") || $("dt5Slots") || $("mealWeekCard")).after(box); }
-    const from = addDays(viewDate, -29), xs = meals.items.filter((m) => isDay(m.date || "") && m.date >= from && m.date <= viewDate && dt9WhyWord(m.why));
-    if (!xs.length) { box.hidden = true; box.replaceChildren(); return; }
-    box.hidden = false;
-    const by = DT9_WHY.map(([k, w]) => { const ys = xs.filter((m) => m.why === k); return { k, w, n: ys.length, kcal: sum(ys, (m) => (typeof m.kcal === "number" ? m.kcal : 0)) }; }).filter((x) => x.n).sort((a, b) => b.n - a.n);
-    const snacks = xs.filter((m) => m.slot === "間食"), emo = snacks.filter((m) => m.why === "stress" || m.why === "idle").length, top = Math.max(...by.map((x) => x.n));
-    setChildren(box, el("div", { class: "card-head row-between" }, el("span", {}, "食べた理由"), el("span", { class: "muted small" }, `この30日・${xs.length} 件`)),
-      el("ul", { class: "dt8-move-list" }, by.map((x) => el("li", {}, el("div", { class: "row-between" }, el("span", {}, x.w), el("span", { class: "num" }, `${x.n} 回`)),
-        el("span", { class: "bar-track", role: "img", "aria-label": `${x.w} ${x.n} 回` }, el("i", { class: x.k === "stress" || x.k === "idle" ? "warn" : "", style: `width:${Math.round((x.n / top) * 100)}%` })),
-        x.kcal ? el("span", { class: "sub" }, `合計 ${fmtN(Math.round(x.kcal))} kcal`) : null))),
-      el("p", { class: "sub" }, snacks.length && emo / snacks.length >= 0.3 ? `間食の ${Math.round((emo / snacks.length) * 100)}% が「ストレス」か「なんとなく」です。食べる前に、水を飲んだり5分待ったりしてみましょう。` : "食事の入力で「食べた理由」を選ぶと、ここにたまります。"));
-  }
+  // ① 食べた理由 (picked on the 食事's form: おなかがすいた・時間だから・ストレス・つきあい・なんとなく・ごほうび; changed in 食事を
+  // 編集; under its name in the list; and the 30 days' by reason): taken out at the user's call, 2026-12-05 (tools/REMOVED.md).
+  // The reasons kept with the 食事 (why) stay as they were
 
   // ② その日の食事を画像に (1080 × 1350): each 区分's foods with their kcal and, kept on this device, their photos; the day's
   // kcal against the 目安 and its PFC; saved or shared, as 体重's picture
@@ -57342,7 +57294,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function renderDt9MealMonth() {
     let box = $("dt9MealMonth");
-    if (!box) { box = el("div", { class: "card pad dt8-month dt9-meal-month", id: "dt9MealMonth", hidden: true }); ($("dt9WhyCard") || $("dt7MealCal") || $("dt5Slots") || $("mealWeekCard")).after(box); }
+    if (!box) { box = el("div", { class: "card pad dt8-month dt9-meal-month", id: "dt9MealMonth", hidden: true }); ($("dt7MealCal") || $("dt5Slots") || $("mealWeekCard")).after(box); }
     const ym = viewDate.slice(0, 7), pm = addMonths(ym, -1), upto = ym === todayKey.slice(0, 7) ? Number(todayKey.slice(8)) : daysInMonth(ym), pupto = Math.min(upto, daysInMonth(pm));
     const a = dt9MealMonth(ym, upto), b = dt9MealMonth(pm, pupto);
     if (!a.days && !b.days) { box.hidden = true; box.replaceChildren(); return; }
@@ -57468,7 +57420,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // as each part is drawn
-  function renderDt9Meal() { draw(renderDt9WhyField); draw(renderDt9WhyCard); draw(renderDt9DayImg); draw(renderDt9MealMonth); }
+  function renderDt9Meal() { draw(renderDt9DayImg); draw(renderDt9MealMonth); }
   function renderDt9Wo() { draw(renderDt9Rel); draw(renderDt9Trip); draw(renderDt9Burn); }
   function renderDt9Body() { draw(renderDt9Badges); } // (⑧'s link: taken out, 2026-11-27)
   dietNine = true;

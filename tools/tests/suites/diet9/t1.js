@@ -50,23 +50,24 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   ok((await ls(p, "bodyDays")).length === D.bodyDays().length && (await ls(p, "weights")).length === D.weights().length && (await p.evaluate(() => window.__printed)) === 0, "⑧ the records kept, nothing printed");
 
   await part(p, "meal");
-  // ① 食べた理由: picked, kept with the 食事, cleared; under its name; changed in 食事を編集
-  ok((await p.locator("#dt9WhyField .dt9-why-chip").count()) === 6, "① the chips");
+  // ① 食べた理由: taken out at the user's call, 2026-12-05 (tools/REMOVED.md): no reasons on the 食事's form, none under the
+  // names in the list, none in 食事を編集, no card of the 30 days'. A 食事 added has none; the reasons kept with the 食事
+  // before (ケーキ・バナナ) stay as they were
+  ok(!(await p.$("#dt9WhyField")) && !(await p.$(".dt9-why-chip")), "① no reasons on the form");
   await rec(p, "間食"); await p.fill("#mealText", "チョコ");
-  await p.click('#dt9WhyField button:has-text("ストレス")');
+  ok(!(await p.evaluate(() => document.getElementById("mealRec").innerText.includes("食べた理由"))), "① none on the 食事's screen");
   await p.fill("#mealKcal", "200"); await p.click("#mealRecAdd"); await p.waitForTimeout(600);
   let m = (await ls(p, "meals")).find((x) => x.text === "チョコ");
-  ok(m && m.why === "stress" && m.slot === "間食", "① kept", m);
-  ok((await p.locator('#dt9WhyField [aria-pressed="true"]').count()) === 0, "① cleared");
-  ok(/チョコ.*ストレス/.test(await txt(p, "#mealList")), "① under its name", await txt(p, "#mealList"));
+  ok(m && m.why === undefined && m.slot === "間食", "① added, with no reason", m);
+  const kept = (await ls(p, "meals")).filter((x) => x.why);
+  ok(kept.length === D.meals().filter((x) => x.why).length && kept.length > 0 && kept.every((x) => x.text === "ケーキ" || x.text === "バナナ"), "① the reasons kept with the 食事 before stay", kept.length);
+  r = await txt(p, "#mealList");
+  ok(/チョコ/.test(r) && !(await p.$("#mealList .dt9-why-tag")), "① none under the names", r);
   await unrec(p);
   await p.click('#mealList [aria-label="「チョコ」を編集"]'); await p.waitForTimeout(500);
-  await p.click('.dt9-why-edit button:has-text("つきあい")'); await p.waitForTimeout(300);
-  m = (await ls(p, "meals")).find((x) => x.text === "チョコ");
-  ok(m.why === "social", "① changed in 食事を編集", m);
+  ok(!(await p.$(".dt9-why-edit")) && !(await p.evaluate(() => document.body.innerText.includes("食べた理由"))), "① none in 食事を編集");
   await p.keyboard.press("Escape"); await p.waitForTimeout(400);
-  r = await txt(p, "#dt9WhyCard");
-  ok(/食べた理由/.test(r) && /ストレス \d+ 回/.test(r) && /なんとなく \d+ 回/.test(r) && /間食の \d+% が「ストレス」か「なんとなく」/.test(r), "① the 30 days", r);
+  ok(!(await p.$("#dt9WhyCard")) && !(await p.evaluate(() => document.getElementById("sec-diet").innerText.includes("食べた理由"))), "① no card of the 30 days'");
   // ③ 食事の先月とくらべる: fewer late days than October
   r = await txt(p, "#dt9MealMonth");
   ok(/11月1〜14日と、10月1〜14日/.test(r) && /記録した日 14 日 ±0/.test(r) && /21時以降に食べた日 0 日 −7 日 10月 7 日/.test(r), "③ the rows", r);
