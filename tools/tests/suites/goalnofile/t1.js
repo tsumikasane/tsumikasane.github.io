@@ -1,12 +1,11 @@
 // 目標 (the user's call, 2026-12-04, asked twice: 「目標ページの新しい目標の「ファイルから目標を読み込む 目標の下の「ファイルで
 // 送る」で書き出したファイルから、マスやメモの入った目標を作れます。 」機能を削除して」): a new goal's sheet (＋) without
 // ファイルから目標を読み込む, neither its button, its file input, its panel nor the words under it (文字から目標を作る, beside it,
-// was taken out after it at the user's call, 2026-12-04: goalnotext has it). 「ファイルで送る」 under a goal's chart kept: the
-// goal as a file, as before, the words under it no longer sending one to the reading in. 目標でできること without the reading
-// in; 送る・書き出す still with ファイルで送る. A goal read in from a file before kept as it was, its cells, memo and 中間目標.
+// was taken out after it at the user's call, 2026-12-04: goalnotext has it). 「ファイルで送る」 under a goal's chart: taken
+// out too since (the user's call, 2026-12-05: goalnojson has it); nothing of the reading in there. 目標でできること without
+// the reading in; 送る・書き出す without ファイルで送る since. A goal read in from a file before kept as it was, its cells, memo and 中間目標.
 // 320 wide, no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
-const fs = require("fs");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -52,24 +51,19 @@ async function device(b, o = {}) {
   ok(!s.ids.length && !s.input && !s.words.length, "1. ＋: no ファイルから目標を読み込む, no file input, no panel, not its words", s);
   await closeSheet(p); await wait(p, 300);
 
-  // 3. ファイルで送る under the goal's chart kept: the goal as a file, as before; the words under it not about reading in
+  // 3. the goal's chart: nothing of the reading in (ファイルで送る taken out too since, the user's call, 2026-12-05)
   await p.locator(".goal-open", { hasText: "TOEIC 800点" }).first().click(); await wait(p, 900);
-  const foot = await p.evaluate(() => document.getElementById("mJson").closest(".card").nextElementSibling?.textContent.trim());
-  ok(foot === "マスやメモ・中間目標などをそのまま1つのファイルにします（ToDo・予定・写真は入りません）。", "3. ファイルで送る: its words, without 「ファイルから目標を読み込む」", foot);
-  const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 8000 }).catch(() => null), p.click("#mJson")]);
-  const data = dl ? JSON.parse(fs.readFileSync(await dl.path(), "utf8")) : null;
-  ok(dl?.suggestedFilename() === `tsumikasane-goal-${today}.json` && data?.app === "tsumikasane" && data.kind === "goal" && data.goal.title === "TOEIC 800点" && data.goal.memo === "公式問題集から"
-    && data.goal.mandala[0].c[1].m === "毎朝10分" && data.goal.mandala[0].c[0].d === true && data.goal.ms?.[0]?.t === "模試で700点", "3. ファイルで送る: the goal as a file, as before", data && data.goal);
-  ok((await p.evaluate(() => [document.getElementById("status").textContent, document.getElementById("sheetStatus").textContent].join("｜"))).includes(`「tsumikasane-goal-${today}.json」を書き出しました`), "3. ファイルで送る: said");
+  const words = await p.evaluate(() => ["ファイルから目標", "読み込", "ファイルで送る"].filter((w) => document.getElementById("daySheet").innerText.includes(w)));
+  ok(!(await p.$("#mJson")) && !words.length, "3. the chart: nothing of the reading in (ファイルで送る taken out too, 2026-12-05)", words);
   await closeSheet(p); await wait(p, 300);
 
-  // 4. 目標でできること: no reading in anywhere; 送る・書き出す still with ファイルで送る
+  // 4. 目標でできること: no reading in anywhere; 送る・書き出す without ファイルで送る (2026-12-05)
   await p.click("#goalSettings"); await wait(p, 600);
   await p.click("#goalHelpOpen"); await wait(p, 400);
   const help = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#goalHelpList .help-group")].map((s) => [s.querySelector("h4").textContent.trim(), [...s.querySelectorAll("dt")].map((d) => [d.textContent.trim(), d.nextElementSibling?.textContent.trim()])])));
   const rows = Object.values(help).flat();
   ok(!rows.some(([t, d]) => (t + d).includes("読み込")), "4. できること: no reading in", help["新しい目標"]);
-  ok(rows.some(([t, d]) => t === "送る・書き出す" && d.includes("ファイルで送る")), "4. できること: 送る・書き出す with ファイルで送る kept", rows.find(([t]) => t === "送る・書き出す"));
+  ok(rows.some(([t, d]) => t === "送る・書き出す" && d === "複製。"), "4. できること: 送る・書き出す without ファイルで送る (2026-12-05)", rows.find(([t]) => t === "送る・書き出す"));
   await p.click("#goalHelpClose"); await wait(p, 200);
   await closeSheet(p);
 

@@ -10281,10 +10281,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
            tools/REMOVED.md); 分割 itself, its − and ＋, stays, and so does 分割の回数 under a goal's chart) -->
       <p class="group-foot" id="goalAlarmFoot">期限の1週間前と前日の朝9時に、通知でお知らせします。</p>
       <!-- (目標 その9 ⑧ a goal made from words, 「文字から目標を作る」 (one sent by 文字で送る, or a list): taken out at the user's
-           call (2026-12-04, asked twice, tools/REMOVED.md); the goals made from it stay as they are, and 「文字で送る」 under a
-           goal's chart stays) -->
+           call (2026-12-04, asked twice, tools/REMOVED.md); the goals made from it stay as they are (「文字で送る」 under a
+           goal's chart was taken out too, 2026-12-05) -->
       <!-- (目標 その11 ⑤ a goal read in from a file, 「ファイルから目標を読み込む」: taken out at the user's call (2026-12-04, asked
-           twice, tools/REMOVED.md); the goals made from one stay as they are, and 「ファイルで送る」 under a goal's chart stays) -->
+           twice, tools/REMOVED.md); the goals made from one stay as they are (「ファイルで送る」 under a goal's chart was taken
+           out too, 2026-12-05) -->
     </div>
     <!-- a goal's mandala chart, from the goal's row in the list (the user's call: break a goal down like マンダラチャート and
          get it done one cell at a time). The goal's own part (達成基準, 期限, 分割, delete) shows under its first chart -->
@@ -10620,10 +10621,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- (目標 その10 ⑩ 表（CSV）で書き出す, the goal's cells as a table, with the words under it 「マスを1行ずつ、段・達成した日・
              期限・数・メモなどと一緒に、表計算のアプリで開ける形で書き出します。」: taken out at the user's call (2026-12-05, asked
              twice, tools/REMOVED.md); the goal and its cells stay as they are -->
-        <!-- (目標 その11 ⑤) the goal as a file (reading one in again, 「ファイルから目標を読み込む」, was taken out at the user's call,
-             2026-12-04, tools/REMOVED.md: the words that sent one there went with it) -->
-        <div class="card"><button type="button" class="link-btn sheet-del" id="mJson">ファイルで送る</button></div>
-        <p class="group-foot">マスやメモ・中間目標などをそのまま1つのファイルにします（ToDo・予定・写真は入りません）。</p>
+        <!-- (目標 その11 ⑤ ファイルで送る, the goal and its cells as a file, with the words under it 「マスやメモ・中間目標などを
+             そのまま1つのファイルにします（ToDo・予定・写真は入りません）。」: taken out at the user's call (2026-12-05, asked
+             twice, tools/REMOVED.md; reading one in, 「ファイルから目標を読み込む」, went 2026-12-04); the goal and its cells stay as
+             they are -->
         <!-- (目標 その8 ⑥) the goal as a card, a picture -->
         <div class="card"><button type="button" class="link-btn sheet-del" id="mCard">宣言カードを画像で保存</button></div>
         <p class="group-foot">目標・達成基準・期限・なぜと、いまの進み具合を1枚の画像にします。待ち受けや、人に見せるときに。</p>
@@ -25065,7 +25066,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 17:05"; // d695b64a (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 17:14"; // c1bf1d5a (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -41153,36 +41154,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ④ 進行中の目標を画像で保存: taken out at the user's call (2026-11-21, tools/REMOVED.md)
 
-  // ⑤ ファイルで送る: one goal and its cells (memos and all, not the ToDos, plans or photos of this device) as a file. Reading
-  // one in again under a new goal (「ファイルから目標を読み込む」) was taken out at the user's call (2026-12-04, asked twice,
-  // tools/REMOVED.md); the goals made from one stay as they are
-  const GOAL_FILE_KEYS = ["title", "criterion", "deadline", "depth", "memo", "why", "vision", "colour", "emo", "tag", "ifs", "nots", "crits", "ms", "budget", "timeGoal"];
-  function fileCells(cells, keep) {
-    if (!Array.isArray(cells)) return undefined;
-    const drop = ["todo", "ev", "pid", "now", "g"], drop2 = ["d", "at", "v", "vt", "log", "tlog", "mins", "tt", "feel"];
-    const out = cells.slice(0, 8).map((c) => {
-      if (!c || typeof c !== "object" || (!c.t?.trim?.() && !c.x)) return null;
-      const x = {};
-      for (const [k, v] of Object.entries(c)) if (!drop.includes(k) && !(keep ? [] : drop2).includes(k) && k !== "c") x[k] = v;
-      if (typeof x.t === "string") x.t = [...x.t].slice(0, 40).join("");
-      if (Array.isArray(c.c)) x.c = fileCells(c.c, keep);
-      return x;
-    });
-    while (out.length < 8) out.push(null);
-    return out;
-  }
-  async function goalJson(id) {
-    commitChartText();
-    const g = goals.get(id);
-    if (!g) return;
-    const goal = {};
-    for (const k of GOAL_FILE_KEYS) if (g[k] !== undefined) goal[k] = JSON.parse(JSON.stringify(g[k]));
-    goal.mandala = fileCells(g.mandala, true);
-    const data = { app: "tsumikasane", kind: "goal", v: 1, at: Date.now(), goal };
-    const name = `tsumikasane-goal-${todayKey}.json`, how = await handOut(new Blob([JSON.stringify(data)], { type: "application/json" }), name);
-    if (how) flash(how === "shared" ? "目標をファイルにして送りました" : `「${name}」を書き出しました`);
-  }
-  $("mJson").addEventListener("click", () => { if (mandalaGoal) goalJson(mandalaGoal); });
+  // (⑤ ファイルで送る: one goal and its cells, memos and all (not the ToDos, plans or photos of this device), as a file: taken
+  // out at the user's call, 2026-12-05, tools/REMOVED.md. Reading one in, 「ファイルから目標を読み込む」, went 2026-12-04)
 
   // ⑥ 達成を取り消すときは2回押す: taken out at the user's call (2026-11-21, tools/REMOVED.md); a check is taken off at
   // one press, as it was with it off. Its switch kept on this device (goalUncheck2) is read by nothing
@@ -41932,7 +41905,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["ふりかえり・見直し", "日付つきのふりかえり（書きなおし・★・まとめて文字で送る）と、1週間の見直し。"],
       ["日記でふれた日", "日記にこの目標の言葉が出てきた日。押すとその日の日記が開きます。"],
       ["グラフと記録", "要素ごとの進み具合・進み具合の推移・進めた日・よく進める曜日・これまでを再生・これまでの歩み。"],
-      ["送る・書き出す", "ファイルで送る、複製。"]]], // (文字で送る and 表（CSV） taken out, 2026-12-05)
+      ["送る・書き出す", "複製。"]]], // (文字で送る, 表（CSV） and ファイルで送る taken out, 2026-12-05)
     ["目標の設定", [
       ["目標のページに出すもの", "目標のページのカードを、出す・出さないで選べます。"],
       ["お知らせ", "見直し・マスの期限・期限（1か月前〜当日）。"],

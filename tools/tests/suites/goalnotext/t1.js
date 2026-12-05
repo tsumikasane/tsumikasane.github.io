@@ -3,8 +3,8 @@
 // 削除して」): a new goal's sheet (＋) without 文字から目標を作る, neither its button, its box, ✅ のマスは達成にする, この文字で作る
 // nor the words under it; a goal added as typed, as before. 「文字で送る（LINEなど）」 under a goal's chart: taken out since
 // (the user's call, 2026-12-05, tools/REMOVED.md); まとめて書く in a chart still puts the words it sent before into the empty
-// cells. 目標でできること's 新しい目標 without 文字から作る, 似た目標 and 立て方チェック kept, 送る・書き出す (without 文字で送る
-// since 2026-12-05), まとめて書く kept. A goal made from words before kept as it was. 320 wide, no sideways scroll; no
+// cells. 目標でできること's 新しい目標 without 文字から作る, 似た目標 and 立て方チェック kept, 送る・書き出す (without 文字で送る,
+// 表（CSV） and ファイルで送る since 2026-12-05), まとめて書く kept. A goal made from words before kept as it was. 320 wide, no sideways scroll; no
 // errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -94,7 +94,7 @@ async function device(b, o = {}) {
   const help = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#goalHelpList .help-group")].map((s) => [s.querySelector("h4").textContent.trim(), [...s.querySelectorAll("dt")].map((d) => [d.textContent.trim(), d.nextElementSibling?.textContent.trim()])])));
   const rows = Object.values(help).flat();
   ok(J((help["新しい目標"] || []).map(([t]) => t)) === J(["似た目標", "立て方チェック"]) && !rows.some(([t, d]) => (t + d).includes("文字から")), "5. できること: 新しい目標 without 文字から作る, 似た目標・立て方チェック kept", help["新しい目標"]);
-  ok(rows.some(([t, d]) => t === "送る・書き出す" && !d.includes("文字で送る") && d.includes("ファイルで送る")) && rows.some(([t]) => t === "まとめて書く"), "5. できること: 送る・書き出す without 文字で送る (2026-12-05), まとめて書く kept", rows.filter(([t]) => t === "送る・書き出す" || t === "まとめて書く"));
+  ok(rows.some(([t, d]) => t === "送る・書き出す" && d === "複製。") && rows.some(([t]) => t === "まとめて書く"), "5. できること: 送る・書き出す without 文字で送る (表（CSV） and ファイルで送る too, 2026-12-05), まとめて書く kept", rows.filter(([t]) => t === "送る・書き出す" || t === "まとめて書く"));
   await p.click("#goalHelpClose"); await wait(p, 200);
   await closeSheet(p);
 
