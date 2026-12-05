@@ -78,7 +78,13 @@ const base = () => ({ weights: D.weights(), bodyDays: D.bodyDays(), settings: D.
   ok(await q.isDisabled('#bd2Cal .bd2-cal-day[aria-label^="11/12（"]'), "④ a day to come can't be pressed");
   ok((await q.getAttribute('#bd2Cal .bd2-cal-day[aria-label^="11/2（"]', "aria-label")).endsWith("記録なし"), "④ a day without: 記録なし");
   await q.click('#bd2Cal [aria-label="前の月"]'); await q.waitForTimeout(200); await q.click('#bd2Cal [aria-label="前の月"]'); await q.waitForTimeout(200);
-  ok((await txt(q, "#bd2Cal .bd2-cal-ym")) === "2026年9月" && (await txt(q, "#bd2Cal .sub")).startsWith("この月は 7 日記録"), "④ September: 7 days", await txt(q, "#bd2Cal .sub"));
+  // September: its 7 days, with no line under them (「この月は ○ 日記録・前回より減った日 ○ 日」: taken out at the user's call,
+  // 2026-12-05); August, with none: 「この月の記録はまだありません」 as before
+  const sep = await q.evaluate(() => ({ ym: document.querySelector("#bd2Cal .bd2-cal-ym")?.textContent, kg: document.querySelectorAll("#bd2Cal .bd2-cal-kg").length,
+    subs: document.querySelectorAll("#bd2Cal .sub").length, text: document.getElementById("bd2Cal").innerText }));
+  ok(sep.ym === "2026年9月" && sep.kg === 7 && sep.subs === 0 && !sep.text.includes("この月は") && !sep.text.includes("前回より減った日"), "④ September: 7 days, no line under them", sep);
+  await q.click('#bd2Cal [aria-label="前の月"]'); await q.waitForTimeout(200);
+  ok((await txt(q, "#bd2Cal .bd2-cal-ym")) === "2026年8月" && (await txt(q, "#bd2Cal .sub")) === "この月の記録はまだありません", "④ August, none: この月の記録はまだありません", await txt(q, "#bd2Cal .sub"));
   await goDay(q, "2026-11-10");
   ok((await txt(q, "#bd2Cal .bd2-cal-ym")) === "2026年11月", "④ the day moved from the dates: its month again", await txt(q, "#bd2Cal .bd2-cal-ym"));
   await goDay(q, "2026-11-11");

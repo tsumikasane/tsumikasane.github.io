@@ -25072,7 +25072,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 12:12"; // dd083004 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 12:18"; // 6333f18b (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -44471,7 +44471,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       cells.push(el("button", { type: "button", class: cls, disabled: d > todayKey, "aria-label": `${fmtShort(d)}${r && num(r.kg) > 0 ? `、${fmtKg(r.kg)} kg${p ? `、前回より ${signed(diff)} kg` : ""}` : "、記録なし"}`, onclick: () => setViewDate(d) },
         el("span", { class: "bd2-cal-n" }, String(i)), r && num(r.kg) > 0 ? el("span", { class: "bd2-cal-kg" }, fmtKg(r.kg)) : null));
     }
-    const recs = all.filter((r) => r.id.startsWith(ym)), down = recs.filter((r) => prevOf.get(r.id) && num(r.kg) < num(prevOf.get(r.id).kg) - 0.04).length;
+    const recs = all.filter((r) => r.id.startsWith(ym));
     const step = (k) => { const [y, m] = ym.split("-").map(Number), dt = new Date(y, m - 1 + k, 1); bd2CalMonth = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}`; renderBd2Cal(); };
     setChildren(box, el("div", { class: "card-head row-between" }, el("span", {}, "体重カレンダー"),
         el("span", { class: "bd2-cal-nav" }, el("button", { type: "button", class: "icon-btn", "aria-label": "前の月", onclick: () => step(-1) }, icon("prev", 18)),
@@ -44479,7 +44479,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           el("button", { type: "button", class: "icon-btn", "aria-label": "次の月", disabled: ym >= todayKey.slice(0, 7), onclick: () => step(1) }, icon("next", 18)))),
       el("div", { class: "bd2-cal-wd", "aria-hidden": "true" }, Array.from({ length: 7 }, (_, i) => el("span", {}, WD[(ws + i) % 7]))),
       el("div", { class: "bd2-cal-grid" }, cells),
-      el("p", { class: "sub" }, recs.length ? `この月は ${recs.length} 日記録・前回より減った日 ${down} 日` : "この月の記録はまだありません"));
+      // (a month with records: its line 「この月は ○ 日記録・前回より減った日 ○ 日」 taken out at the user's call, 2026-12-05)
+      recs.length ? null : el("p", { class: "sub" }, "この月の記録はまだありません"));
   }
 
   // ⑤ 節目: a weight that crosses one, with 紙ふぶき as it is recorded — a new ○○kg台 lower than any this year (going down
