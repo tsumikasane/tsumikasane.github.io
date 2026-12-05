@@ -4,6 +4,7 @@ const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const { all, settings } = require("./data");
 let fails = 0;
+const J = JSON.stringify;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const goal = async (p, id) => (await ls(p, "goals")).find((g) => g.id === id);
@@ -40,8 +41,8 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
 
   // the chart: TOEIC
   await open(p, "TOEIC");
-  // ⑦ 絵文字
-  await p.locator('#mEmo .emo-btn[aria-label="絵文字 📚"]').click(); await p.waitForTimeout(400);
+  // ⑦ 絵文字 (each drawn with a Lucide icon and named, the user's call, 2026-12-05: 📚 is 本)
+  await p.locator('#mEmo .emo-btn[aria-label="絵文字 本"]').click(); await p.waitForTimeout(400);
   ok((await goal(p, "g1")).emo === "📚", "⑦ picked");
   // ③ お金: a budget, one spent (家計簿にも), deleted (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.fill("#mMoney input[aria-label='予算（円）']", "10000"); await p.dispatchEvent("#mMoney input[aria-label='予算（円）']", "change"); await p.waitForTimeout(400);
@@ -80,7 +81,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   t = await txt(p, "#mFeel");
   ok(t.includes("1 むずかしい") && t.includes("むずかしいが多いのは「単語」（1/1マス）"), "② counted up under the goal", t);
   await done(p);
-  ok((await p.evaluate(() => [...document.querySelectorAll("#goalList .goal .title")].find((x) => x.textContent.includes("TOEIC"))?.textContent)) === "📚TOEIC 800点", "⑦ before its name");
+  ok(J(await p.evaluate(() => { const t = [...document.querySelectorAll("#goalList .goal .title")].find((x) => x.textContent.includes("TOEIC")); return [t?.textContent, t?.querySelector(".goal-emo svg use")?.getAttribute("href")]; })) === J(["TOEIC 800点", "#lc-book-open"]), "⑦ before its name (its Lucide icon)");
 
   // ⑨ しまう: 簿記3級 under 達成
   await p.click('#goalFilters [data-filter="done"]'); await p.waitForTimeout(400);
