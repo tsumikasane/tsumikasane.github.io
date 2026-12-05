@@ -62,23 +62,23 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok((await p.$$eval("#mRoad .gl-row", (x) => x.map((r) => r.querySelector(".gl-name").textContent))).join() === "模試,単語" && (await p.evaluate(() => !!document.querySelector("#mRoad .gl-bar.late"))) && (await txt(p, "#mRoad")).includes("期限のない要素："), "④ the elements with 期限, the one past in red", await txt(p, "#mRoad"));
   // ⑥ 宣言カードを画像で保存: taken out at the user's call (2026-12-05, tools/REMOVED.md): no button, nor the words under it
   ok(await p.evaluate(() => !document.getElementById("mCard") && !document.getElementById("daySheet").innerText.includes("宣言カード") && !document.getElementById("daySheet").innerText.includes("待ち受けや、人に見せるときに")), "⑥ 宣言カードを画像で保存: taken out (2026-12-05)");
-  // ① 曜日 from the menu; ② 手ごたえ; ⑧ the chart's keys (taken out)
+  // ① 曜日 from the menu; ② 手ごたえ (taken out); ⑧ the chart's keys (taken out)
   await p.click('.m-cell[data-k="0"] [data-role="open"]'); await p.waitForTimeout(500);
   await menuOf(p, 2); await p.waitForTimeout(300);
   await item(p, "曜日を決める");
   await p.locator('#mMenu .m-wd-pick .chip-btn[aria-label="月曜日"]').click(); await p.locator('#mMenu .m-wd-pick .chip-btn[aria-label="金曜日"]').click();
   await p.locator("#mMenu button", { hasText: "決める" }).last().click(); await p.waitForTimeout(400);
   ok(JSON.stringify((await goal(p, "g1")).mandala[0].c[2].wd) === "[1,5]" && (await txt(p, '.m-cell[data-k="2"] .m-wd')) === "月金", "① 月金 from the menu", (await goal(p, "g1")).mandala[0].c[2].wd);
+  // ② 手ごたえ: taken out at the user's call, 2026-12-05 (tools/REMOVED.md; goalnofeel has it): nothing for it in 単語帳1周 (done)'s menu, no mark
   await menuOf(p, 0); await p.waitForTimeout(300);
-  await p.locator("#mMenu .m-menu-feel button", { hasText: "むずかしい" }).click(); await p.waitForTimeout(400);
-  ok((await goal(p, "g1")).mandala[0].c[0].feel === 3 && (await txt(p, '.m-cell[data-k="0"] .m-feel')) === "難", "② むずかしい on 単語帳1周");
+  ok(await p.evaluate(() => !document.getElementById("mMenu").hidden && !document.querySelector("#mMenu .m-menu-feel") && !document.getElementById("mMenu").innerText.includes("むずかしい")) && !(await p.$('.m-cell[data-k="0"] .m-feel')) && !(await goal(p, "g1")).mandala[0].c[0].feel, "② (taken out, 2026-12-05) not in 単語帳1周's menu, no mark");
+  await p.evaluate(() => document.getElementById("mWhy").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))); await p.waitForTimeout(300);
   // (⑧'s keys in a cell were taken out, the user's call, 2026-11-20: Ctrl+Enter goes on as Enter does, checking nothing)
   await p.focus('textarea[data-k="2"]');
   await p.keyboard.press("Control+Enter"); await p.waitForTimeout(500);
   ok(!(await goal(p, "g1")).mandala[0].c[2].d, "⑧ (taken out) Ctrl+Enter: not 達成");
   await p.click("#sheetCancel"); await p.waitForTimeout(500);
-  t = await txt(p, "#mFeel");
-  ok(t.includes("1 むずかしい") && t.includes("むずかしいが多いのは「単語」（1/1マス）"), "② counted up under the goal", t);
+  ok(!(await p.$("#mFeel")) && !(await p.evaluate(() => [...document.querySelectorAll("#mRoot h3")].some((h) => h.textContent.trim() === "手ごたえ"))), "② (taken out) no 手ごたえ under the goal");
   await done(p);
   ok(J(await p.evaluate(() => { const t = [...document.querySelectorAll("#goalList .goal .title")].find((x) => x.textContent.includes("TOEIC")); return [t?.textContent, t?.querySelector(".goal-emo svg use")?.getAttribute("href")]; })) === J(["TOEIC 800点", "#lc-book-open"]), "⑦ before its name (its Lucide icon)");
 
