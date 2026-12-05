@@ -81,12 +81,9 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await p.fill("#mNots input", "寝る前にスマホを見ない"); await p.press("#mNots input", "Enter"); await p.waitForTimeout(500);
   ok((await goal(p, "g1")).nots?.[0]?.t === "寝る前にスマホを見ない" && (await txt(p, "#mNots")).includes("× 寝る前にスマホを見ない"), "③ kept and shown");
 
-  // ④ やる気
-  await p.click('#mMood .mood-face[aria-label^="やる気 4"]'); await p.waitForTimeout(400);
-  ok((await goal(p, "g1")).mood?.["2026-11-11"] === 4 && (await p.getAttribute('#mMood .mood-face[aria-label^="やる気 4"]', "aria-pressed")) === "true", "④ today's 4");
-  ok((await txt(p, "#mMood")).includes("この7日の平均 4.0"), "④ its average", await txt(p, "#mMood"));
-  await p.click('#mMood .mood-face[aria-label^="やる気 4"]'); await p.waitForTimeout(400);
-  ok(!(await goal(p, "g1")).mood, "④ pressed again, taken off");
+  // ④ やる気: taken out at the user's call, 2026-12-05 (goalnomood has it): no やる気 under the goal
+  ok(!(await p.$("#mMoodHead")) && !(await p.$("#mMood")) && !(await p.$("#mMood .mood-face, .mood-faces, .mood-bars")) && !(await p.evaluate(() => [...document.querySelectorAll("#mRoot h3")].some((h) => h.textContent.trim() === "やる気"))), "④ (taken out, 2026-12-05) no やる気 under the goal");
+  ok(!(await goal(p, "g1")).mood, "④ nothing put in");
 
   // ⑥ 分類
   await p.locator("#mTag .chip-btn", { hasText: "学び" }).click(); await p.waitForTimeout(400);

@@ -72,14 +72,10 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(g2.mandala[3].due === "2026-11-24" && g3.mandala[2].due === "2026-11-25" && (await status(p)).includes("1マスの期限を前の日に動かしました") && (await txt(p, "#goalCrowd")).includes("11月25日（水）に 3マス"), "⑨ moved, all but the one left", [g2.mandala[3].due, g3.mandala[2].due]);
   ok(await noUndo(p), "⑨ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
-  // ⑤ 数えるマスの見込み, ⑥ やる気が出ないとき, ⑩ まとめて空き時間に入れる (TOEIC)
+  // ⑤ 数えるマスの見込み, ⑥ やる気が出ないとき (taken out with the やる気 at the user's call, 2026-12-05: goalnomood has it), ⑩ まとめて空き時間に入れる (TOEIC)
   await open(p, "TOEIC 800点");
   ok((await txt(p, "#mCntAhead .sub")) === "このペース（1日 5.5ページ）なら 12/13（日）ごろに終わります。", "⑤ a counted cell's pace to its end", await txt(p, "#mCntAhead"));
-  ok((await p.evaluate(() => document.getElementById("mLowOpen").classList.contains("g17-low-hi"))), "⑥ the day's やる気 low: it stands out");
-  await p.click("#mLowOpen"); await p.waitForTimeout(300);
-  const low = await txt(p, "#mLow");
-  ok(low.includes("なぜこの目標？ 海外で働きたいから") && !low.includes("ごほうび") && low.includes("最近のふりかえり 単語を毎日続けられた") && /あと少し あと \d+マスで (50|75)%です（いま \d+%）。/.test(low) && low.includes("まずは小さく 模試2回目"), "⑥ what to look at (its ごほうび taken out at the user's call, 2026-11-25)", low);
-  ok((await txt(p, "#mLowOpen")) === "閉じる", "⑥ open, closed from its own button");
+  ok(!(await p.$("#mLowRow")) && !(await p.$("#mLowOpen")) && !(await p.$("#mLow")) && !(await txt(p, "#daySheet")).includes("やる気が出ないとき"), "⑥ (taken out, 2026-12-05) no やる気が出ないときは, though the day's やる気 put in before is low");
   // ⑩: the first three, one changed
   await p.click("#mBatchStart"); await p.waitForTimeout(400);
   const row = (name) => p.locator("#mBatch .g17-batch li", { has: p.locator(".g17-batch-name", { hasText: name }) });
@@ -94,11 +90,9 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(mine.length === 3 && mine.map((e) => `${e.title} ${e.date} ${e.time}-${e.endTime}`).join("|") === "毎日15分 2026-11-15 20:30-21:00|模試2回目 2026-11-16 08:00-10:00|シャドーイング 2026-11-15 21:00-21:30"
     && g1.mandala[3].c[0].ev?.includes(mine[0].id) && g1.mandala[2].c[1].ev?.includes(mine[1].id) && JSON.stringify(g1.mandala[3].c[1].ev) === JSON.stringify(["e1", "e0", mine[2].id]) && (await status(p)).includes("3マスを空き時間の予定に入れました（はじめは きょう 20:30）"), "⑩ in at once, each kept by its cell", [mine, await status(p)]);
   ok(await noUndo(p), "⑩ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
-  // ⑥ the focus timer on the next cell
-  await p.click("#mLowFocus"); await p.waitForTimeout(500);
-  const fv = await p.evaluate((P) => JSON.parse(localStorage.getItem(P + "focus") || "null"), P);
-  ok(fv?.kind === "work" && JSON.stringify(fv.cell) === '{"g":"g1","p":[2,1]}' && !(await sheetOpen(p)), "⑥ the focus timer, on 模試2回目", fv);
-  await p.evaluate((P) => localStorage.removeItem(P + "focus"), P);
+  // (⑥'s focus timer on the next cell: taken out with it, 2026-12-05; a cell's 長押し menu keeps 集中タイマーを始める)
+  await done(p);
+  ok(!(await sheetOpen(p)), "(the sheet closed)");
 
   // ⑧ となりの要素へ, ③ 小さな一歩
   await open(p, "TOEIC 800点");
