@@ -8332,14 +8332,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           </div>
           <!-- (からだ その2 ④ 体重カレンダー; ② あったことと、次の日の体重 taken out at the user's call, 2026-11-25) -->
           <div class="card pad bd2-cal" id="bd2Cal" hidden></div>
-          <!-- ⑩ 体型の写真, on this device only: two side by side -->
+          <!-- ⑩ 体型の写真, on this device only: two side by side (its two lines of text, 「表示している日の写真として残ります。…」
+               and 「写真はこの端末の中だけに保存され、…」: taken out at the user's call, 2026-12-05) -->
           <div class="card pad wt-photos" id="wtPhotos">
             <div class="card-head row-between"><span>体型の写真</span><label class="btn ghost sm photo-add"><input type="file" accept="image/*" id="wtPhotoFile" class="sr-only">写真を追加</label></div>
             <div class="photo-compare" id="photoCompare" hidden></div>
             <div class="photo-strip" id="photoStrip"></div>
-            <p class="sub" id="photoEmpty">表示している日の写真として残ります。同じ場所・同じ姿勢で撮っておくと、あとで並べて比べやすくなります。</p>
             <p class="sub plan-warn" id="photoFail" hidden>この端末では写真を読み込めませんでした。</p>
-            <p class="sub muted">写真はこの端末の中だけに保存され、同期やバックアップには入りません。</p>
           </div>
         </div>
         <div class="diet-part" id="part-meal" style="--sec-c: var(--c-meal)" hidden>
@@ -16371,7 +16370,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     cmp.hidden = !sel.length;
     setChildren(cmp, sel.map(photoFigure), sel.length === 2 ? photoDiff(sel[0], sel[1])
       : el("p", { class: "sub photo-diff" }, list.length === 1 ? "もう1枚追加すると、2枚を並べて比べられます。" : "下の写真をもう1枚押すと、並べて比べられます。"));
-    $("photoEmpty").hidden = !!list.length;
     $("photoFail").hidden = !photoFailed;
   }
   function photoFigure(p) {
@@ -25074,7 +25072,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 11:37"; // ee4ae678 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 12:12"; // dd083004 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }

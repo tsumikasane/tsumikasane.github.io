@@ -131,7 +131,10 @@ const fmtN = (n) => n.toLocaleString("en-US");
 
   // ⑩ photos
   await p.goto(URL0 + "#diet"); await p.evaluate((P) => localStorage.setItem(P + "dietPart", "weight"), P); await p.reload(); await p.waitForTimeout(800);
-  ok(await p.isVisible("#photoEmpty") && await p.isHidden("#photoCompare"), "⑩ none yet: the note");
+  // none yet: the card's head (写真を追加) alone. Its two lines (「表示している日の写真として残ります。…」 and 「写真はこの端末の
+  // 中だけに保存され、…」): taken out at the user's call, 2026-12-05
+  const pc0 = await txt(p, "#wtPhotos");
+  ok(pc0 === "体型の写真 写真を追加" && !(await p.$("#photoEmpty")) && await p.isHidden("#photoCompare") && await p.isVisible("#wtPhotos .photo-add"), "⑩ none yet: the head alone, no lines of text", pc0);
   await goDay(p, addDays(today, -1), "#sec-diet");
   await p.setInputFiles("#wtPhotoFile", __dirname + "/photo1.png"); await p.waitForTimeout(800);
   ok(await p.locator("#photoStrip .photo-thumb").count() === 1 && (await txt(p, "#photoCompare")).includes("もう1枚追加すると"), "⑩ one photo: shown, asks for another");
