@@ -108,25 +108,35 @@ const avg7 = (d) => { const xs = ws.filter((w) => w.id <= d && w.id >= D.addDays
   ok((await setting(p, "dietSetup"))?.closed === true && !(await p.isVisible("#dt19Setup")), "⑧ closed");
 
   // ⑨ よく見るカードを上に. (食事's もくじ, where 上に was pressed for 食事's cards, taken out at the user's call, 2026-11-27,
-  // tools/REMOVED.md: a 食事's card put up before (dietPin) back in its own place, the setting as it was.) 運動 と 睡眠
-  // (運動's) put up under the day's records, kept after a reload, taken back
+  // tools/REMOVED.md: a 食事's card put up before (dietPin) back in its own place, the setting as it was; 運動's the same,
+  // taken out at the user's call too, 2026-12-05.) 体重の記録の1年 (からだ's) put up under 睡眠, kept after a reload,
+  // taken back
   await p.evaluate((P) => { const s = JSON.parse(localStorage.getItem(P + "settings") || "[]"); s.push({ id: "dietPin", list: [{ id: "dt7MealCal", name: "食事カレンダー", part: "meal" }], updatedAt: 1 }); localStorage.setItem(P + "settings", JSON.stringify(s)); }, P);
   await part(p, "meal");
   ok(!(await p.$("#dt16Toc-meal")) && (await p.evaluate(() => document.getElementById("mealTotal").nextElementSibling?.id)) !== "dt7MealCal" && !(await p.evaluate(() => document.getElementById("dt7MealCal").classList.contains("dt19-pinned"))) && (await W(p, "pinned")).some((x) => x.id === "dt7MealCal"),
     "⑨ no もくじ on 食事: 食事カレンダー put up before, in its own place (dietPin kept)");
   await p.evaluate((P) => { const s = JSON.parse(localStorage.getItem(P + "settings") || "[]").filter((x) => x.id !== "dietPin"); localStorage.setItem(P + "settings", JSON.stringify(s)); }, P);
+  // (運動: no もくじ, nor 上に; 運動と睡眠 put up before, in its own place, dietPin kept)
+  const woAt = () => p.evaluate(() => [...document.getElementById("part-workout").children].findIndex((e) => e.id === "dt19Nights"));
   await part(p, "workout");
-  const before = await p.evaluate(() => [...document.getElementById("part-workout").children].findIndex((e) => e.id === "dt19Nights"));
-  await p.click("#dt16Toc-workout summary"); await p.waitForTimeout(200);
-  await p.click('#dt16Toc-workout li:has(.dt16-toc-go[data-id="dt19Nights"]) .dt19-pin'); await p.waitForTimeout(400);
-  const after = () => p.evaluate(() => document.getElementById("workoutTotal").nextElementSibling?.id);
-  ok((await after()) === "dt19Nights" && (await W(p, "pinned")).map((x) => x.id).join() === "dt19Nights" && await p.evaluate(() => document.getElementById("dt19Nights").classList.contains("dt19-pinned")), "⑨ put up", await after());
+  const wasAt = await woAt();
+  await p.evaluate((P) => { const s = JSON.parse(localStorage.getItem(P + "settings") || "[]"); s.push({ id: "dietPin", list: [{ id: "dt19Nights", name: "運動と睡眠", part: "workout" }], updatedAt: 1 }); localStorage.setItem(P + "settings", JSON.stringify(s)); }, P);
   await part(p, "workout");
-  ok((await after()) === "dt19Nights", "⑨ kept after a reload");
-  await p.click("#dt16Toc-workout summary"); await p.waitForTimeout(200);
-  await p.click('#dt16Toc-workout li:has(.dt16-toc-go[data-id="dt19Nights"]) .dt19-pin'); await p.waitForTimeout(400);
-  const now = await p.evaluate(() => [...document.getElementById("part-workout").children].findIndex((e) => e.id === "dt19Nights"));
-  ok((await after()) !== "dt19Nights" && now === before && !(await W(p, "pinned")).length && !(await p.evaluate(() => document.getElementById("dt19Nights").classList.contains("dt19-pinned"))), "⑨ taken back where it was", [before, now]);
+  ok(!(await p.$("#dt16Toc-workout")) && !(await p.$("#part-workout .dt19-pin")) && wasAt > 0 && (await woAt()) === wasAt && (await p.evaluate(() => document.getElementById("workoutTotal").nextElementSibling?.id)) !== "dt19Nights"
+    && !(await p.evaluate(() => document.getElementById("dt19Nights").classList.contains("dt19-pinned"))) && (await W(p, "pinned")).some((x) => x.id === "dt19Nights"), "⑨ no もくじ on 運動: 運動と睡眠 put up before, in its own place (dietPin kept)", [wasAt, await woAt()]);
+  await p.evaluate((P) => { const s = JSON.parse(localStorage.getItem(P + "settings") || "[]").filter((x) => x.id !== "dietPin"); localStorage.setItem(P + "settings", JSON.stringify(s)); }, P);
+  await part(p, "weight");
+  const before = await p.evaluate(() => [...document.getElementById("part-weight").children].findIndex((e) => e.id === "dt11Year"));
+  await p.click("#dt16Toc-weight summary"); await p.waitForTimeout(200);
+  await p.click('#dt16Toc-weight li:has(.dt16-toc-go[data-id="dt11Year"]) .dt19-pin'); await p.waitForTimeout(400);
+  const after = () => p.evaluate(() => document.getElementById("bd2Daily").nextElementSibling?.id);
+  ok((await after()) === "dt11Year" && (await W(p, "pinned")).map((x) => x.id).join() === "dt11Year" && await p.evaluate(() => document.getElementById("dt11Year").classList.contains("dt19-pinned")), "⑨ put up", await after());
+  await part(p, "weight");
+  ok((await after()) === "dt11Year", "⑨ kept after a reload");
+  await p.click("#dt16Toc-weight summary"); await p.waitForTimeout(200);
+  await p.click('#dt16Toc-weight li:has(.dt16-toc-go[data-id="dt11Year"]) .dt19-pin'); await p.waitForTimeout(400);
+  const now = await p.evaluate(() => [...document.getElementById("part-weight").children].findIndex((e) => e.id === "dt11Year"));
+  ok((await after()) !== "dt11Year" && now === before && !(await W(p, "pinned")).length && !(await p.evaluate(() => document.getElementById("dt11Year").classList.contains("dt19-pinned"))), "⑨ taken back where it was", [before, now]);
   // ⑩ カードを名前で探す: 睡眠 from からだ's もくじ, 運動と睡眠 gone to
   const found = await W(p, "find", "睡眠");
   ok(found.some((x) => x.id === "dt19Nights" && x.part === "workout") && found.every((x) => x.name.includes("睡眠")), "⑩ found in every part", found);
@@ -138,6 +148,12 @@ const avg7 = (d) => { const xs = ws.filter((w) => w.id <= d && w.id >= D.addDays
   let top = 9999;
   for (let i = 0; i < 30 && !(top >= 0 && top < 852); i++) { await p.waitForTimeout(200); top = await p.evaluate(() => document.getElementById("dt19Nights").getBoundingClientRect().top); }
   ok(await p.evaluate(() => !document.getElementById("part-workout").hidden) && top >= 0 && top < 852, "⑩ gone to it", top);
+  // (運動's cards all shown, its もくじ taken out at the user's call, 2026-12-05: one hidden before (dietHide) found too)
+  await p.evaluate((P) => { const s = JSON.parse(localStorage.getItem(P + "settings") || "[]"); s.push({ id: "dietHide", list: [{ id: "dt19Nights", name: "運動と睡眠" }], updatedAt: 1 }); localStorage.setItem(P + "settings", JSON.stringify(s)); }, P);
+  await part(p, "weight");
+  const found2 = await W(p, "find", "睡眠");
+  ok(found2.some((x) => x.id === "dt19Nights" && x.part === "workout") && ((await setting(p, "dietHide"))?.list || []).some((x) => x.id === "dt19Nights"), "⑩ a 運動's card hidden before: found too, dietHide kept", found2);
+  await p.evaluate((P) => { const s = JSON.parse(localStorage.getItem(P + "settings") || "[]").filter((x) => x.id !== "dietHide"); localStorage.setItem(P + "settings", JSON.stringify(s)); }, P);
 
   const wide = await p.evaluate(() => document.documentElement.scrollWidth);
   ok(wide <= 393, "no sideways scroll", wide);

@@ -92,14 +92,15 @@ const mmss = (s) => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 
   // steps a minute chosen before (settings cadence) kept
   await p.evaluate(({ P }) => { const k = P + "settings", l = JSON.parse(localStorage.getItem(k) || "[]").filter((x) => x.id !== "cadence"); l.push({ id: "cadence", bpm: 180, updatedAt: 1 }); localStorage.setItem(k, JSON.stringify(l)); }, { P });
   await part(p, "workout");
-  const toc5 = await p.evaluate(() => document.getElementById("dt16Toc-workout")?.textContent || "");
-  ok(!(await p.$("#dt18Metro")) && !(await p.$(".dt18-m-go")) && !/メトロノーム/.test(toc5) && toc5.length > 0 && (await setting(p, "cadence"))?.bpm === 180, "⑤ メトロノーム gone, the 歩数 kept", toc5);
+  // (運動's もくじ: taken out itself at the user's call, 2026-12-05, tools/REMOVED.md; the page's words looked at)
+  const wo5 = await txt(p, "#part-workout");
+  ok(!(await p.$("#dt18Metro")) && !(await p.$(".dt18-m-go")) && !/メトロノーム/.test(wo5) && wo5.length > 0 && (await setting(p, "cadence"))?.bpm === 180, "⑤ メトロノーム gone, the 歩数 kept", wo5.slice(0, 120));
   // ⑥ ジムの会費の元 (月の会費, 数える日 筋トレの日・運動した日, 今月 and 先月's days and the fee a visit, 「会費を入れると、
   // 行った日数から1回あたりの金額がわかります。」): taken out at the user's call (2026-11-27, tools/REMOVED.md): no card, nor its
   // もくじ's line, anywhere on 運動; the fee put in before (settings gymFee: 8,000 円) kept
   const wo6 = await txt(p, "#part-workout");
-  ok(!(await p.$("#dt18Gym")) && !(await p.$(".dt18-gym-set")) && !/ジムの会費|月の会費|数える日|1回あたりの金額|日行くと、1回/.test(wo6) && !/ジムの会費/.test(toc5) && wo6.length > 0
-    && JSON.stringify(await setting(p, "gymFee")) === JSON.stringify(D.settings().find((x) => x.id === "gymFee")), "⑥ ジムの会費の元 gone, the fee kept", [wo6.match(/ジムの会費|月の会費|数える日|1回あたりの金額|日行くと、1回/)?.[0], toc5, await setting(p, "gymFee")]);
+  ok(!(await p.$("#dt18Gym")) && !(await p.$(".dt18-gym-set")) && !/ジムの会費|月の会費|数える日|1回あたりの金額|日行くと、1回/.test(wo6) && wo6.length > 0
+    && JSON.stringify(await setting(p, "gymFee")) === JSON.stringify(D.settings().find((x) => x.id === "gymFee")), "⑥ ジムの会費の元 gone, the fee kept", [wo6.match(/ジムの会費|月の会費|数える日|1回あたりの金額|日行くと、1回/)?.[0], await setting(p, "gymFee")]);
   // ⑦ 同じコースのラン: 川沿い (best 27:30, last 28:20) and 公園 (the last the best)
   const cs = await W(p, "courses");
   r = await txt(p, "#dt18Course");

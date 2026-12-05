@@ -41,41 +41,51 @@ async function putBack(p, kept) {
   r = await txt(p, "#dt16Snack");
   ok(/この30日 10 回 朝 0 昼 1 午後 6 夕方 0 夜 3 深夜 0 いちばん多いのは午後です。/.test(r), "② the hours", r);
   // ⑨ 食事's もくじ: taken out at the user's call (2026-11-27, tools/REMOVED.md): none on 食事, its words nowhere; a 食事's
-  // card kept hidden before (dietHide) shown, the setting as it was. からだ's and 運動's もくじ kept (⑨ ⑩ through 運動's)
+  // card kept hidden before (dietHide) shown, the setting as it was. 運動's the same (taken out at the user's call,
+  // 2026-12-05, tools/REMOVED.md). からだ's もくじ kept (⑨ ⑩ through からだ's)
   const mealWords = await txt(p, "#part-meal");
   ok(!(await p.$("#dt16Toc-meal")) && !mealWords.includes("もくじ") && !mealWords.includes("名前を押すと、そのカードへ行きます"), "⑨ no もくじ on 食事", mealWords.slice(0, 120));
   await p.evaluate((P) => { const s = JSON.parse(localStorage.getItem(P + "settings") || "[]"); s.push({ id: "dietHide", list: [{ id: "dt16Snack", name: "間食をよく食べる時間" }], updatedAt: 1 }); localStorage.setItem(P + "settings", JSON.stringify(s)); }, P);
   await part(p, "meal");
   ok(!(await off(p, "dt16Snack")) && await p.isVisible("#dt16Snack") && ((await setting(p, "dietHide"))?.list || []).some((x) => x.id === "dt16Snack"), "⑩ 食事's card hidden before: shown, dietHide kept");
   await p.evaluate((P) => { const s = JSON.parse(localStorage.getItem(P + "settings") || "[]").filter((x) => x.id !== "dietHide"); localStorage.setItem(P + "settings", JSON.stringify(s)); }, P);
-  // ⑨ もくじ (運動's): open, a card gone to
+  // ⑨ 運動's もくじ: none, nor its 上に, かくす, 探す or words; a 運動's card kept hidden before (1年の距離) shown, dietHide
+  // as it was
+  await p.evaluate((P) => { const s = JSON.parse(localStorage.getItem(P + "settings") || "[]"); s.push({ id: "dietHide", list: [{ id: "dt16Year", name: "1年の距離" }], updatedAt: 1 }); localStorage.setItem(P + "settings", JSON.stringify(s)); }, P);
   await part(p, "workout");
-  await p.click("#dt16Toc-workout summary"); await p.waitForTimeout(200);
-  r = await txt(p, "#dt16Toc-workout summary");
-  const shownWo = await p.evaluate(() => [...document.getElementById("part-workout").children].filter((e) => e.id && e.matches(".card, details") && !e.hidden && !e.classList.contains("dt16-off") && !["workoutForm", "workoutList", "dt16Toc-workout"].includes(e.id)).length);
-  ok(r === `もくじ（${shownWo}）` && (await p.locator("#dt16Toc-workout .dt16-toc-go").count()) === shownWo, "⑨ every card shown listed (運動)", [r, shownWo]);
-  const lastId = await p.getAttribute("#dt16Toc-workout .dt16-toc-go >> nth=-1", "data-id");
-  await p.click("#dt16Toc-workout .dt16-toc-go >> nth=-1");
+  const woWords = await txt(p, "#part-workout");
+  ok(!(await p.$("#dt16Toc-workout")) && !(await p.$("#part-workout .dt16-toc, #part-workout .dt16-toc-go, #part-workout .dt16-toc-hide, #part-workout .dt19-pin, #part-workout .dt19-find-in"))
+    && woWords.length > 0 && !/もくじ|かくしたカード|名前を押すと、そのカードへ行きます|このページから外せます/.test(woWords), "⑨ no もくじ on 運動", woWords.slice(0, 120));
+  ok(!(await off(p, "dt16Year")) && await p.isVisible("#dt16Year") && ((await setting(p, "dietHide"))?.list || []).some((x) => x.id === "dt16Year"), "⑩ 運動's card hidden before: shown, dietHide kept");
+  await p.evaluate((P) => { const s = JSON.parse(localStorage.getItem(P + "settings") || "[]").filter((x) => x.id !== "dietHide"); localStorage.setItem(P + "settings", JSON.stringify(s)); }, P);
+  // ⑨ もくじ (からだ's): open, a card gone to
+  await part(p, "weight");
+  await p.click("#dt16Toc-weight summary"); await p.waitForTimeout(200);
+  r = await txt(p, "#dt16Toc-weight summary");
+  const shownBd = await p.evaluate(() => [...document.getElementById("part-weight").children].filter((e) => e.id && e.matches(".card, details") && !e.hidden && !e.classList.contains("dt16-off") && !["wtForm", "dt16Toc-weight"].includes(e.id)).length);
+  ok(r === `もくじ（${shownBd}）` && (await p.locator("#dt16Toc-weight .dt16-toc-go").count()) === shownBd, "⑨ every card shown listed (からだ)", [r, shownBd]);
+  const lastId = await p.getAttribute("#dt16Toc-weight .dt16-toc-go >> nth=-1", "data-id");
+  await p.click("#dt16Toc-weight .dt16-toc-go >> nth=-1");
   let top = 9999;
   for (let i = 0; i < 30 && !(top >= 0 && top < 852); i++) { await p.waitForTimeout(200); top = await p.evaluate((id) => document.getElementById(id).getBoundingClientRect().top, lastId); }
   ok(top >= 0 && top < 852, "⑨ gone to (the card in sight)", [lastId, top]);
-  // ⑩ かくす (運動's): 1年の距離 hidden (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back as it was
-  // kept), hidden again and shown
+  // ⑩ かくす (からだ's): ウエスト・ヒップ比 hidden (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back
+  // as it was kept), hidden again and shown
   await p.evaluate(() => window.scrollTo(0, 0));
-  const ynm = await p.evaluate(() => document.querySelector('#dt16Toc-workout .dt16-toc-go[data-id="dt16Year"]')?.textContent);
+  const ynm = await p.evaluate(() => document.querySelector('#dt16Toc-weight .dt16-toc-go[data-id="dt16Whr"]')?.textContent);
   const kept10 = await keep(p);
-  await p.click(`#dt16Toc-workout button[aria-label="「${ynm}」をかくす"]`); await p.waitForTimeout(400);
-  ok(!!ynm && await off(p, "dt16Year") && !(await p.isVisible("#dt16Year")) && ((await setting(p, "dietHide"))?.list || []).some((x) => x.id === "dt16Year" && x.name === ynm), "⑩ hidden", ynm);
-  ok(/かくしたカード 1/.test(await txt(p, "#dt16Toc-workout summary")) && (await txt(p, "#dt16Toc-workout")).includes(`かくしたカード ${ynm} 出す`), "⑩ listed as hidden", await txt(p, "#dt16Toc-workout"));
+  await p.click(`#dt16Toc-weight button[aria-label="「${ynm}」をかくす"]`); await p.waitForTimeout(400);
+  ok(!!ynm && await off(p, "dt16Whr") && !(await p.isVisible("#dt16Whr")) && ((await setting(p, "dietHide"))?.list || []).some((x) => x.id === "dt16Whr" && x.name === ynm), "⑩ hidden", ynm);
+  ok(/かくしたカード 1/.test(await txt(p, "#dt16Toc-weight summary")) && (await txt(p, "#dt16Toc-weight")).includes(`かくしたカード ${ynm} 出す`), "⑩ listed as hidden", await txt(p, "#dt16Toc-weight"));
   ok(await noUndo(p), "⑩ said, with no 元に戻す");
   await putBack(p, kept10);
-  ok(!(await off(p, "dt16Year")) && await p.isVisible("#dt16Year"), "⑩ (put back as it was kept: shown)");
-  await p.click(`#dt16Toc-workout button[aria-label="「${ynm}」をかくす"]`); await p.waitForTimeout(400);
-  await part(p, "workout");
-  ok(await off(p, "dt16Year"), "⑩ still hidden after a reload");
-  await p.click("#dt16Toc-workout summary"); await p.waitForTimeout(200);
-  await p.click(`#dt16Toc-workout button[aria-label="「${ynm}」を出す"]`); await p.waitForTimeout(400);
-  ok(!(await off(p, "dt16Year")) && !(((await setting(p, "dietHide"))?.list || []).length), "⑩ shown again");
+  ok(!(await off(p, "dt16Whr")) && await p.isVisible("#dt16Whr"), "⑩ (put back as it was kept: shown)");
+  await p.click(`#dt16Toc-weight button[aria-label="「${ynm}」をかくす"]`); await p.waitForTimeout(400);
+  await part(p, "weight");
+  ok(await off(p, "dt16Whr"), "⑩ still hidden after a reload");
+  await p.click("#dt16Toc-weight summary"); await p.waitForTimeout(200);
+  await p.click(`#dt16Toc-weight button[aria-label="「${ynm}」を出す"]`); await p.waitForTimeout(400);
+  ok(!(await off(p, "dt16Whr")) && !(((await setting(p, "dietHide"))?.list || []).length), "⑩ shown again");
 
   // ④ 1年の距離の目標: none, then 500 km
   await part(p, "workout");

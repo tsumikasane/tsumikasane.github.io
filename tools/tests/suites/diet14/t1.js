@@ -48,8 +48,9 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(await noUndo(p), "⑦ said, with no 元に戻す");
   // ④ 練習のペースの目安: taken out at the user's call (2026-11-27, tools/REMOVED.md): no card on 運動's page, nor its
   // もくじ's line; the 5 km pace it was made from kept (25:00 for 5 km), as その17 ⑥ ランの強さの配分 reads it
-  const woText = await p.evaluate(() => document.getElementById("part-workout")?.innerText || ""), toc4 = await p.evaluate(() => document.getElementById("dt16Toc-workout")?.textContent || "");
-  ok(!(await p.$("#dt14Paces, .dt14-paces")) && !/練習のペースの目安|5km 換算|ペース走/.test(woText) && toc4.length > 0 && !/練習のペース/.test(toc4), "④ gone (nor in もくじ)", toc4);
+  // (運動's もくじ: taken out itself at the user's call, 2026-12-05, tools/REMOVED.md; the page's words looked at)
+  const woText = await p.evaluate(() => document.getElementById("part-workout")?.innerText || "");
+  ok(!(await p.$("#dt14Paces, .dt14-paces")) && !/練習のペースの目安|5km 換算|ペース走|練習のペース/.test(woText) && woText.length > 0, "④ gone (nor anywhere on 運動)", woText.slice(0, 120));
   ok((await W(p, "paces"))?.t5 === 1500, "④ the 5 km pace kept for ランの強さの配分", await W(p, "paces"));
   // ⑤ 体力チェック: taken out at the user's call (2026-11-19, tools/REMOVED.md); settings fitTests stays
   ok(!(await p.$("#dt14Fit")), "⑤ gone");

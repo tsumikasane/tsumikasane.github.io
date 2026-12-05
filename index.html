@@ -58844,9 +58844,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // the もくじ once the page is drawn, the cards of the rounds after this one too (ダイエット その17). (食事's もくじ, its cards
   // with 上に and かくす and its words: taken out at the user's call, 2026-11-27, tools/REMOVED.md; 食事's cards all shown,
-  // in their own places, whatever dietHide and dietPin keep of them. からだ's and 運動's stay)
+  // in their own places, whatever dietHide and dietPin keep of them. 運動's the same, its もくじ (its cards with 上に and
+  // かくす, the hidden ones with 出す, カードを名前で探す and its words) taken out at the user's call too, 2026-12-05. からだ's
+  // stays)
   function renderDt16Meal() { draw(renderDt16Snack); }
-  function renderDt16Wo() { draw(renderDt16Year); draw(renderDt16Mix); draw(renderDt16Parts); queueMicrotask(() => draw(() => renderDt16Toc("workout"))); }
+  function renderDt16Wo() { draw(renderDt16Year); draw(renderDt16Mix); draw(renderDt16Parts); }
   function renderDt16Body() { draw(renderDt16Water); draw(renderDt16Whr); queueMicrotask(() => draw(() => renderDt16Toc("weight"))); }
   dietSixteen = true;
 
@@ -59529,7 +59531,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       const host = $("part-" + p);
       if (!host) continue;
       for (const e of host.children) {
-        if (!e.id || !e.matches(".card, details") || e.hidden || (p !== "meal" && hid.has(e.id)) || (dietSixteen && DT16_KEEP.includes(e.id))) continue; // (食事's: all shown, its もくじ taken out)
+        if (!e.id || !e.matches(".card, details") || e.hidden || (p === "weight" && hid.has(e.id)) || (dietSixteen && DT16_KEEP.includes(e.id))) continue; // (食事's and 運動's: all shown, their もくじ taken out)
         const name = dietSixteen ? dt16Name(e) : "";
         if (name && key(name).includes(k)) out.push({ id: e.id, name, part: p, w });
       }
@@ -59551,7 +59553,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   function renderDt19Meal() { draw(renderDt19Stock); draw(renderDt19Back); } // (食事's cards put up (上に): with its もくじ, taken out 2026-11-27)
-  function renderDt19Wo() { draw(renderDt19Nights); draw(renderDt19Walk); queueMicrotask(() => draw(() => dt19ApplyPins("workout"))); }
+  function renderDt19Wo() { draw(renderDt19Nights); draw(renderDt19Walk); } // (運動's cards put up (上に): with its もくじ, taken out 2026-12-05)
   function renderDt19Body() { draw(renderDt19Story); draw(renderDt19Setup); queueMicrotask(() => draw(() => dt19ApplyPins("weight"))); }
   dietNineteen = true;
 

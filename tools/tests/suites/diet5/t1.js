@@ -55,8 +55,9 @@ async function part(p, k) { await p.evaluate(({ P, k }) => localStorage.setItem(
   // 秒 and 回 chosen before (settings hiit) kept
   await p.evaluate(({ P }) => { const k = P + "settings", l = JSON.parse(localStorage.getItem(k) || "[]").filter((x) => x.id !== "hiit"); l.push({ id: "hiit", work: 30, rest: 15, rounds: 6, updatedAt: 1 }); localStorage.setItem(k, JSON.stringify(l)); }, { P });
   await part(p, "workout");
-  const toc7 = await p.evaluate(() => document.getElementById("dt16Toc-workout")?.textContent || "");
-  ok(!(await p.$("#dt5Hiit")) && !(await p.$(".dt5-hi-phase")) && !/インターバル/.test(toc7) && toc7.length > 0 && (await ls(p, "settings")).find((x) => x.id === "hiit")?.rounds === 6, "⑦ インターバルタイマー gone, the 秒 and 回 kept", toc7);
+  // (運動's もくじ: taken out itself at the user's call, 2026-12-05, tools/REMOVED.md; the page's words looked at)
+  const wo7 = await txt(p, "#part-workout");
+  ok(!(await p.$("#dt5Hiit")) && !(await p.$(".dt5-hi-phase")) && !/インターバル/.test(wo7) && wo7.length > 0 && (await ls(p, "settings")).find((x) => x.id === "hiit")?.rounds === 6, "⑦ インターバルタイマー gone, the 秒 and 回 kept", wo7.slice(0, 120));
 
   // ⑧〜⑩ からだ
   await part(p, "weight");

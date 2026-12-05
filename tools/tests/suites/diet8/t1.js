@@ -61,8 +61,9 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   // was at on this device kept
   await p.evaluate((P) => localStorage.setItem(P + "dt8Watch", JSON.stringify({ start: 0, acc: 125000 })), P);
   await part(p, "workout");
-  const toc4 = await p.evaluate(() => document.getElementById("dt16Toc-workout")?.textContent || "");
-  ok(!(await p.$("#dt8Watch")) && !(await p.$("#dt8WTime")) && !/ストップウォッチ/.test(toc4) && toc4.length > 0 && JSON.parse(await p.evaluate((P) => localStorage.getItem(P + "dt8Watch"), P) || "{}").acc === 125000, "④ ストップウォッチ gone, what it was at kept", toc4);
+  // (運動's もくじ: taken out itself at the user's call, 2026-12-05, tools/REMOVED.md; the page's words looked at)
+  const wo4 = await txt(p, "#part-workout");
+  ok(!(await p.$("#dt8Watch")) && !(await p.$("#dt8WTime")) && !/ストップウォッチ/.test(wo4) && wo4.length > 0 && JSON.parse(await p.evaluate((P) => localStorage.getItem(P + "dt8Watch"), P) || "{}").acc === 125000, "④ ストップウォッチ gone, what it was at kept", wo4.slice(0, 120));
 
   await part(p, "weight");
   // ⑧ 週のまとめ: the week's words, copied; ‹ the week before
