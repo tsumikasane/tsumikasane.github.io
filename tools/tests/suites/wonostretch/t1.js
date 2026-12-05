@@ -10,6 +10,16 @@ const { P, at, phone, seed } = require("./lib");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const J = JSON.stringify;
+// a count picked on a move's wheel (すきま運動's 回数, on a wheel since the user's call, 2026-12-05: 「すきま運動の運動回数入力は
+// ドラムロール式に修正して」; typed in till then): its capsule pressed (unless its wheel is open), the wheel turned by the
+// keys from its first row (Home, then 5 rows at a time, then one)
+const pickQuick = async (p, name, n) => {
+  const pill = `#dt13Quick .dt13-quick-pill[aria-label^="${name}の回数、"]`;
+  if ((await p.getAttribute(pill, "aria-expanded")) !== "true") await p.click(pill);
+  await p.focus(`#${await p.getAttribute(pill, "aria-controls")} .wheel-col`); await p.keyboard.press("Home");
+  for (let k = 0; k < Math.floor((n - 1) / 5); k++) await p.keyboard.press("PageDown");
+  for (let k = 0; k < (n - 1) % 5; k++) await p.keyboard.press("ArrowDown");
+};
 const today = "2026-12-04";
 const T = (d, h) => Date.parse(`${d}T${String(h).padStart(2, "0")}:00:00+09:00`);
 const ST = { id: "s1", date: today, type: "その他", minutes: 4, note: "ストレッチ 8種類", createdAt: T(today, 7) };
@@ -52,8 +62,8 @@ async function device(b, o = {}) {
   const row = await p.evaluate(() => document.getElementById("workoutList")?.innerText.replace(/\s+/g, " ") || "");
   ok(/ストレッチ 8種類/.test(row), "2. the ストレッチ put in before: in the day's list", row);
   // (something put in, so the settings and records are saved again)
-  // (its 回数 typed in, then 記録: the set figure and the row pressed taken out at the user's call, 2026-12-05)
-  await p.fill('#dt13Quick input[aria-label="スクワットの回数"]', "20"); await p.click('#dt13Quick button[aria-label="スクワットを記録する"]'); await wait(p, 700);
+  // (its 回数 picked on its wheel, then 記録: the set figure and the row pressed taken out at the user's call, 2026-12-05)
+  await pickQuick(p, "スクワット", 20); await p.click('#dt13Quick button[aria-label="スクワットを記録する"]'); await wait(p, 700);
   const ws = await ls(p, "workouts"), sets = await ls(p, "settings");
   ok(J(ws.find((w) => w.id === "s1")) === J(ST) && ws.length === 2, "2. the ストレッチ put in before kept as it was", ws);
   ok(SETS.every((x) => J(sets.find((y) => y.id === x.id)) === J(x)), "2. its 秒 (stretchSec), 上に (dietPin) and かくす (dietHide) kept as they were", sets.filter((x) => SETS.some((y) => y.id === x.id)));

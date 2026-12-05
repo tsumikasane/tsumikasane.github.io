@@ -27,6 +27,16 @@ async function tap(p, sel, fx = .5) {
 }
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wide = (p) => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+// a count picked on a move's wheel (すきま運動's 回数, on a wheel since the user's call, 2026-12-05: 「すきま運動の運動回数入力は
+// ドラムロール式に修正して」; typed in till then): its capsule pressed (unless its wheel is open), the wheel turned by the
+// keys from its first row (Home, then 5 rows at a time, then one)
+const pickQuick = async (p, name, n) => {
+  const pill = `#dt13Quick .dt13-quick-pill[aria-label^="${name}の回数、"]`;
+  if ((await p.getAttribute(pill, "aria-expanded")) !== "true") await p.click(pill);
+  await p.focus(`#${await p.getAttribute(pill, "aria-controls")} .wheel-col`); await p.keyboard.press("Home");
+  for (let k = 0; k < Math.floor((n - 1) / 5); k++) await p.keyboard.press("PageDown");
+  for (let k = 0; k < (n - 1) % 5; k++) await p.keyboard.press("ArrowDown");
+};
 (async () => {
   const b = await chromium.launch();
 
@@ -70,26 +80,27 @@ const wide = (p) => p.evaluate(() => document.documentElement.scrollWidth <= inn
   ok((await fx(p)).length === 0 && (await ls(p, "meals")).length === 1 && !p.errs.length, "gone, the meal kept, no errors", p.errs);
   await p.close();
 
-  // ---- すきま運動's 記録: the same, its 回数 typed in first (the set figure each move had, and the row pressed to put it
-  // in: taken out at the user's call, 2026-12-05, tools/REMOVED.md); none typed in, it shakes its head ----
+  // ---- すきま運動's 記録: the same, its 回数 picked on its wheel first (the set figure each move had, and the row pressed to
+  // put it in: taken out at the user's call, 2026-12-05, tools/REMOVED.md; typed in, then on a wheel, the same day); none
+  // picked, it shakes its head (and its wheel opens) ----
   p = await open(b, "workout");
-  // (the move's row put in the middle first: the field filled at the foot of the screen leaves 記録 under the tab bar)
+  // (the move's row put in the middle first: its wheel opened at the foot of the screen leaves 記録 under the tab bar)
   const mid = (name) => p.evaluate((q) => document.querySelector(q).scrollIntoView({ block: "center" }), `#dt13Quick button[aria-label="${name}を記録する"]`);
-  await mid("スクワット"); await p.fill('#dt13Quick input[aria-label="スクワットの回数"]', "20");
+  await mid("スクワット"); await pickQuick(p, "スクワット", 20);
   await tap(p, '#dt13Quick button[aria-label="スクワットを記録する"]'); await p.waitForTimeout(200);
   f = await fx(p);
   ok(count(f, "rfx-box rfx-done") === 1 && count(f, "rfx-fly") === 1 && (await ls(p, "workouts")).length === 1, "すきま運動: filled, a block to つみかさね, the move kept", f);
   await p.waitForTimeout(2400);
   // (a second the same day: a block more for つみかさね too)
-  await mid("バックエクステンション"); await p.fill('#dt13Quick input[aria-label="バックエクステンションの回数"]', "15"); // (合掌プレス before it was taken off, 2026-12-02)
+  await mid("バックエクステンション"); await pickQuick(p, "バックエクステンション", 15); // (合掌プレス before it was taken off, 2026-12-02)
   await tap(p, '#dt13Quick button[aria-label="バックエクステンションを記録する"]'); await p.waitForTimeout(200);
   ok((await fx(p)).includes("rfx-box rfx-done"), "another move: filled again");
   await p.waitForTimeout(2400);
-  // (none typed in: the shake, and nothing filled nor kept)
+  // (none picked: the shake, and nothing filled nor kept)
   await mid("レッグレイズ"); await tap(p, '#dt13Quick button[aria-label="レッグレイズを記録する"]'); await p.waitForTimeout(150);
   const shook = await p.evaluate(() => document.querySelector('#dt13Quick button[aria-label="レッグレイズを記録する"]').getAnimations()
     .some((a) => a.effect.getKeyframes().some((k) => /translateX/.test(k.transform || ""))));
-  ok(shook && !(await fx(p)).includes("rfx-box rfx-done") && (await ls(p, "workouts")).length === 2, "none typed in: it shakes, nothing filled, nothing kept", await fx(p));
+  ok(shook && !(await fx(p)).includes("rfx-box rfx-done") && (await ls(p, "workouts")).length === 2, "none picked: it shakes, nothing filled, nothing kept", await fx(p));
   await p.waitForTimeout(2400);
   ok((await fx(p)).length === 0 && !p.errs.length, "gone, no errors", p.errs);
   await p.close();

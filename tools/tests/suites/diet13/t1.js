@@ -7,9 +7,19 @@ let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
-// ⑥ すきま運動: its 回数 typed in by the move and 記録 pressed (the set figure each had, 20回 and so on, and the row pressed
-// to put it in: taken out at the user's call, 2026-12-05, tools/REMOVED.md)
-const quick = async (p, name, n) => { await p.fill(`#dt13Quick input[aria-label="${name}の回数"]`, String(n)); await p.click(`#dt13Quick button[aria-label="${name}を記録する"]`); };
+// ⑥ すきま運動: its 回数 picked on the move's wheel and 記録 pressed (the set figure each had, 20回 and so on, and the row
+// pressed to put it in: taken out at the user's call, 2026-12-05, tools/REMOVED.md; typed in, then on a wheel, the same day)
+// a count picked on a move's wheel (すきま運動's 回数, on a wheel since the user's call, 2026-12-05: 「すきま運動の運動回数入力は
+// ドラムロール式に修正して」; typed in till then): its capsule pressed (unless its wheel is open), the wheel turned by the
+// keys from its first row (Home, then 5 rows at a time, then one)
+const pickQuick = async (p, name, n) => {
+  const pill = `#dt13Quick .dt13-quick-pill[aria-label^="${name}の回数、"]`;
+  if ((await p.getAttribute(pill, "aria-expanded")) !== "true") await p.click(pill);
+  await p.focus(`#${await p.getAttribute(pill, "aria-controls")} .wheel-col`); await p.keyboard.press("Home");
+  for (let k = 0; k < Math.floor((n - 1) / 5); k++) await p.keyboard.press("PageDown");
+  for (let k = 0; k < (n - 1) % 5; k++) await p.keyboard.press("ArrowDown");
+};
+const quick = async (p, name, n) => { await pickQuick(p, name, n); await p.click(`#dt13Quick button[aria-label="${name}を記録する"]`); };
 const setting = async (p, id) => (await ls(p, "settings")).find((x) => x.id === id);
 const W = (p, f, ...a) => p.evaluate(({ f, a }) => window.__dt13[f](...a), { f, a });
 const WHEN = new Date("2026-11-15T12:00:00+09:00"), DAY = D.DAY;
@@ -77,7 +87,7 @@ async function putBack(p, kept) {
   // ⑥ the moves: プランク 30秒, 膝つき腕立て 15回, 階段 3分 and もも上げ 1分 taken off at the user's call (2026-11-27,
   // tools/REMOVED.md); the 8 more of that day's call after ランジ (膝つき腕立て of them gone): in 回; kept as the others are
   // (筋トレ, 1 セット), and said in the row's order
-  const qs = await p.$$eval("#dt13Quick .dt13-quick-list button", (l) => l.map((x) => x.getAttribute("aria-label")));
+  const qs = await p.$$eval("#dt13Quick .dt13-quick-list .dt13-quick-pick", (l) => l.map((x) => x.getAttribute("aria-label"))); // (each 記録; its capsule of 回数 beside it, 2026-12-05)
   // (かかと上げ 30回 taken off after them the same day, カーフレイズ being the same move; 合掌プレス 30秒, ナロー腕立て 10回
   // and フロントレイズ 15回 at the user's call, 2026-12-02)
   ok(JSON.stringify(qs) === JSON.stringify(["スクワット", "腕立て伏せ", "クランチ", "ランジ", "バックエクステンション",

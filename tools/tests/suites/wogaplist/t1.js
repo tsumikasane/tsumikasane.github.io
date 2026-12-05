@@ -3,8 +3,9 @@
 // wide screen: a list of the 8, in order, each with its 「・」, each below the one before and all starting at the same left,
 // tall enough to tap; no sideways scroll. One put in puts its set in (1 セット), the day's line says so, and the list stays
 // one; no errors; the real notification server never asked. (Its set figure, スクワット 20回 and so on, and the row pressed
-// to put that in: taken out at the user's call, 2026-12-05, tools/REMOVED.md; a 回数 typed in and 記録 instead: each row
-// its field, empty, 回 and 記録 on one line, at the same right, and its name on that line or just above it; wogapcount)
+// to put that in: taken out at the user's call, 2026-12-05, tools/REMOVED.md; a 回数 typed in and 記録 instead, wogapcount;
+// the 回数 on a wheel since, the same day, wogapwheel: each row its capsule of 回数 and 記録 on one line, at the same right,
+// and its name on that line or just above it; its wheel closed)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -17,30 +18,42 @@ const MOVES = ["スクワット", "腕立て伏せ", "クランチ", "ランジ"
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
-// the card as it shows: its list and each row (the move's name, its button's and field's labels, the field's value and
-// its 回, any figure in the row's words, its 「・」, where the row is, how tall its button and field are, the field, 回 and
-// button on one line, the name on that line or above it), and how far the page goes sideways
+// a count picked on a move's wheel (すきま運動's 回数, on a wheel since the user's call, 2026-12-05: 「すきま運動の運動回数入力は
+// ドラムロール式に修正して」; typed in till then): its capsule pressed (unless its wheel is open), the wheel turned by the
+// keys from its first row (Home, then 5 rows at a time, then one)
+const pickQuick = async (p, name, n) => {
+  const pill = `#dt13Quick .dt13-quick-pill[aria-label^="${name}の回数、"]`;
+  if ((await p.getAttribute(pill, "aria-expanded")) !== "true") await p.click(pill);
+  await p.focus(`#${await p.getAttribute(pill, "aria-controls")} .wheel-col`); await p.keyboard.press("Home");
+  for (let k = 0; k < Math.floor((n - 1) / 5); k++) await p.keyboard.press("PageDown");
+  for (let k = 0; k < (n - 1) % 5; k++) await p.keyboard.press("ArrowDown");
+};
+// the card as it shows: its list and each row (the move's name, 記録's label and words, its capsule's name and words, the
+// figures in the row's words, its 「・」, where the row is, how tall 記録 is and how far the capsule reaches, the capsule and
+// 記録 on one line, the name on that line or above it, its wheel closed), and how far the page goes sideways
 const look = (p) => p.evaluate(() => {
   const box = document.getElementById("dt13Quick"), list = box?.querySelector("ul.dt13-quick-list");
   if (!list) return null;
   const mid = (r) => (r.top + r.bottom) / 2;
   const items = [...list.children].map((li) => {
-    const b = li.querySelector("button"), f = li.querySelector("input"), u = li.querySelector(".unit"), nm = li.querySelector(".dt13-quick-name"), r = li.getBoundingClientRect();
-    const br = b?.getBoundingClientRect(), fr = f?.getBoundingClientRect(), ur = u?.getBoundingClientRect(), nr = nm?.getBoundingClientRect();
+    const b = li.querySelector(".dt13-quick-pick"), c = li.querySelector(".dt13-quick-pill"), w = li.querySelector(".dt13-quick-wheel"), nm = li.querySelector(".dt13-quick-name"), r = li.getBoundingClientRect();
+    const br = b?.getBoundingClientRect(), cr = c?.getBoundingClientRect(), nr = nm?.getBoundingClientRect(), a = c ? getComputedStyle(c, "::after") : null;
     return { tag: li.tagName, buttons: li.querySelectorAll("button").length, fields: li.querySelectorAll("input").length, word: nm ? nm.innerText.trim() : null, label: b?.getAttribute("aria-label") ?? null,
-      flabel: f?.getAttribute("aria-label") ?? null, type: f?.type ?? null, value: f?.value ?? null, unit: u?.textContent ?? null, btext: b?.innerText.trim() ?? null, digits: /[0-9０-９]/.test(li.innerText), bullet: getComputedStyle(li, "::before").content,
-      top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: br ? Math.round(br.right) : null, bh: br ? Math.round(br.height) : 0, fh: fr ? Math.round(fr.height) : 0,
-      one: !!(br && fr && ur && Math.abs(mid(fr) - mid(br)) <= 2 && Math.abs(mid(ur) - mid(br)) <= 3 && fr.right <= ur.left + 1 && ur.right <= br.left + 1),
-      name: !!(nr && fr && (Math.abs(mid(nr) - mid(fr)) <= 3 && nr.right <= fr.left || nr.bottom <= fr.top + 1)) };
+      clabel: c?.getAttribute("aria-label") ?? null, ctext: c?.textContent ?? null, btext: b?.innerText.trim() ?? null, digits: (li.innerText.match(/[0-9０-９]+/g) || []).join(","), bullet: getComputedStyle(li, "::before").content,
+      top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: br ? Math.round(br.right) : null, bh: br ? Math.round(br.height) : 0, ch: cr ? Math.round(cr.height - parseFloat(a.top) - parseFloat(a.bottom)) : 0,
+      one: !!(br && cr && Math.abs(mid(cr) - mid(br)) <= 2 && cr.right <= br.left + 1),
+      name: !!(nr && cr && (Math.abs(mid(nr) - mid(cr)) <= 3 && nr.right <= cr.left || nr.bottom <= cr.top + 1)), closed: !!(w && w.hidden && !w.children.length) };
   });
   return { tag: list.tagName, items, others: box.querySelectorAll("button").length - list.querySelectorAll("button").length, side: document.documentElement.scrollWidth - innerWidth };
 });
-const check = (n, c, where) => {
-  ok(c && c.tag === "UL" && c.items.length === 8 && c.items.every((x) => x.tag === "LI" && x.buttons === 1 && x.fields === 1) && J(c.items.map((x) => x.word)) === J(MOVES) && J(c.items.map((x) => x.label)) === J(MOVES.map((m) => m + "を記録する")) && c.others === 0, `${n}. ${where}: a list of the 8, in order, a button and a field each`, c);
-  ok(c && c.items.every((x, i) => x.flabel === MOVES[i] + "の回数" && x.type === "number" && x.value === "" && x.unit === "回" && x.btext === "記録" && !x.digits), `${n}. ${where}: each its 回数 to type in, empty, 回 and 記録; no figure shown`, c?.items.map((x) => [x.flabel, x.type, x.value, x.unit, x.btext, x.digits]));
+// (picked: the counts picked on the wheels by then, by the move, each shown in its capsule; none other a figure)
+const check = (n, c, where, picked = {}) => {
+  const words = (m) => (picked[m] ? `${picked[m]}回` : "回数");
+  ok(c && c.tag === "UL" && c.items.length === 8 && c.items.every((x) => x.tag === "LI" && x.buttons === 2 && x.fields === 0) && J(c.items.map((x) => x.word)) === J(MOVES) && J(c.items.map((x) => x.label)) === J(MOVES.map((m) => m + "を記録する")) && c.others === 0, `${n}. ${where}: a list of the 8, in order, a capsule and 記録 each`, c);
+  ok(c && c.items.every((x, i) => x.ctext === words(MOVES[i]) && x.clabel === `${MOVES[i]}の回数、${picked[MOVES[i]] ? words(MOVES[i]) : "なし"}` && x.btext === "記録" && x.digits === String(picked[MOVES[i]] || "") && x.closed), `${n}. ${where}: each its capsule of 回数 (the count picked in it) and 記録, its wheel closed; no figure shown but a count picked`, c?.items.map((x) => [x.ctext, x.clabel, x.btext, x.digits, x.closed]));
   ok(c && c.items.every((x) => x.bullet === '"・"'), `${n}. ${where}: each with its 「・」`, c?.items.map((x) => x.bullet));
   ok(c && c.items.every((x, i, a) => i === 0 || x.top >= a[i - 1].bottom - 1) && new Set(c.items.map((x) => x.left)).size === 1, `${n}. ${where}: one a line, not side by side`, c?.items);
-  ok(c && c.items.every((x) => x.bh >= 44 && x.fh >= 44 && x.one && x.name) && new Set(c.items.map((x) => x.right)).size === 1, `${n}. ${where}: each tall enough to tap, its field, 回 and 記録 on one line at the same right, its name on that line or just above it`, c?.items.map((x) => [x.word, x.bh, x.fh, x.one, x.name, x.right]));
+  ok(c && c.items.every((x) => x.bh >= 44 && x.ch >= 44 && x.one && x.name) && new Set(c.items.map((x) => x.right)).size === 1, `${n}. ${where}: each tall enough to tap, its capsule and 記録 on one line at the same right, its name on that line or just above it`, c?.items.map((x) => [x.word, x.bh, x.ch, x.one, x.name, x.right]));
   ok(c && c.side <= 0, `${n}. ${where}: no sideways scroll`, c?.side);
 };
 async function device(b, o = {}) {
@@ -67,8 +80,9 @@ async function device(b, o = {}) {
   await p.setViewportSize({ width: 393, height: 852 }); await wait(p, 600);
   await p.evaluate(() => document.getElementById("dt13Quick").scrollIntoView({ block: "start" })); await wait(p, 300);
 
-  // 4. スクワット put in (20 typed in, 記録): its set in, said; then ヒップリフト, said after it; the list still the 8, one a line
-  const quick = async (name, n) => { await p.fill(`#dt13Quick input[aria-label="${name}の回数"]`, String(n)); await p.click(`#dt13Quick button[aria-label="${name}を記録する"]`); };
+  // 4. スクワット put in (20 picked on its wheel, 記録): its set in, said; then ヒップリフト, said after it; the list still the
+  // 8, one a line (the two capsules saying 20回, the wheels closed)
+  const quick = async (name, n) => { await pickQuick(p, name, n); await p.click(`#dt13Quick button[aria-label="${name}を記録する"]`); };
   await quick("スクワット", 20); await wait(p, 600);
   let ws = await ls(p, "workouts");
   ok(ws.length === 1 && ws[0].date === today && ws[0].type === "筋トレ" && ws[0].exercise === "スクワット" && ws[0].reps === 20 && ws[0].sets === 1, "4. スクワット put in: 20 回 × 1 セット in", ws);
@@ -77,7 +91,7 @@ async function device(b, o = {}) {
   ws = await ls(p, "workouts");
   ok(ws.length === 2 && ws.some((w) => w.exercise === "ヒップリフト" && w.reps === 20 && w.sets === 1) && /きょうのすきま運動：スクワット 20回・ヒップリフト 20回/.test((await txt(p, "#dt13Quick")) || ""), "4. ヒップリフト too, said after it", [ws, await txt(p, "#dt13Quick")]);
   const c = await look(p);
-  check(4, c, "after them");
+  check(4, c, "after them", { スクワット: 20, ヒップリフト: 20 });
   ok(await p.evaluate(() => document.getElementById("dt13Quick").lastElementChild.tagName === "P"), "4. the day's line under the list");
 
   // 5. no errors; the real notification server never asked
