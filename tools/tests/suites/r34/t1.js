@@ -10,6 +10,7 @@ const wt = async (p, d) => (await ls(p, "weights")).find((r) => r.id === d);
 const status = (p) => p.evaluate(() => [document.getElementById("status")?.textContent || "", document.getElementById("sheetStatus").textContent].join("｜"));
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
 const W = (p, f, ...a) => p.evaluate(({ f, a }) => window.__bd2[f](...a), { f, a });
+// (メンテナンスカロリー wanted on the からだ page since 2026-12-05, the user's call: a value put in before each save)
 const goDay = (p, d) => require("../rtdaywheel/pick").goDay(p, d, "#sec-diet"); // (からだ's day on wheels since 2026-12-03, the user's call: its date field before)
 const WHEN = new Date("2026-11-11T07:40:00+09:00");
 const base = () => ({ weights: D.weights(), bodyDays: D.bodyDays(), settings: D.settings() });
@@ -30,12 +31,12 @@ const base = () => ({ weights: D.weights(), bodyDays: D.bodyDays(), settings: D.
   // ② あったこと's buttons taken out at the user's call (2026-11-25, tools/REMOVED.md): none under the weight; a day's tags
   // kept as it is written again (11/6's 飲み会); ⑤ nothing crossed today
   ok(!(await p.$("#bd2Tags")) && !(await p.$("#bd2TagLabel")) && !(await p.$(".bd2-tag")) && !(await txt(p, "#wtForm")).includes("あったこと"), "② the buttons: gone");
-  await p.click("#wtSubmit"); await p.waitForTimeout(700);
+  await p.fill("#wtMaint", "2200"); await p.click("#wtSubmit"); await p.waitForTimeout(700);
   let r = await wt(p, "2026-11-11");
   ok(r?.kg === last.kg && !("tags" in r), "the day's weight in, no tags", r);
   const was6 = await wt(p, "2026-11-06");
   await goDay(p, "2026-11-06"); await p.waitForTimeout(500);
-  await p.fill("#wtInput", was6.kg.toFixed(1)); await p.click("#wtSubmit"); await p.waitForTimeout(700);
+  await p.fill("#wtInput", was6.kg.toFixed(1)); await p.fill("#wtMaint", "2200"); await p.click("#wtSubmit"); await p.waitForTimeout(700);
   ok(JSON.stringify((await wt(p, "2026-11-06")).tags) === '["drink"]' && (await wt(p, "2026-11-06")).updatedAt > was6.updatedAt, "② kept as the day is written again", await wt(p, "2026-11-06"));
   await goDay(p, "2026-11-11"); await p.waitForTimeout(500);
   // あったことと、次の日の体重 (each tag's next day): taken out at the user's call (2026-11-25, tools/REMOVED.md); the tags kept
@@ -69,7 +70,7 @@ const base = () => ({ weights: D.weights(), bodyDays: D.bodyDays(), settings: D.
   q.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) q.errs.push("console: " + m.text().slice(0, 200)); });
   await seed(q, base(), "weight"); await q.waitForTimeout(1000);
   const min = Math.min(...D.weights().map((x) => x.kg));
-  await q.fill("#wtInput", (Math.floor(min) - 0.2).toFixed(1)); await q.click("#wtSubmit"); await q.waitForTimeout(800);
+  await q.fill("#wtInput", (Math.floor(min) - 0.2).toFixed(1)); await q.fill("#wtMaint", "2200"); await q.click("#wtSubmit"); await q.waitForTimeout(800);
   ok((await status(q)).includes(`${Math.floor(min) - 1} kg台に入りました`), "⑤ a new ○○kg台, said with 紙ふぶき", await status(q));
 
   // ⑥ サイズの目標 from the gear: a line, and how far

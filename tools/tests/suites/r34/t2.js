@@ -14,6 +14,7 @@ const bday = async (p, d) => (await ls(p, "bodyDays")).find((x) => x.id === d);
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
 const status = (p) => p.evaluate(() => [document.getElementById("status")?.textContent || "", document.getElementById("sheetStatus").textContent].join("｜"));
 const W = (p, f, ...a) => p.evaluate(({ f, a }) => window.__bd2[f](...a), { f, a });
+// (メンテナンスカロリー wanted on the からだ page since 2026-12-05, the user's call: a value put in before each save)
 // (からだ's day on wheels since 2026-12-03, the user's call: its date field before; its 前日 and 翌日 taken out at the user's
 // call, 2026-12-04, tools/REMOVED.md: the day before and back picked on the wheels too)
 const goDay = (p, d) => require("../rtdaywheel/pick").goDay(p, d, "#sec-diet");
@@ -46,7 +47,7 @@ const base = () => ({ weights: D.weights(), bodyDays: D.bodyDays(), settings: D.
   await setTime(e, "#bd2Bed", ""); await setTime(e, "#bd2Wake", "");
   ok(!(await bday(e, "2026-11-11")), "⑧ both emptied: the day's gone", await bday(e, "2026-11-11"));
   // ⑤ no goal: a first weight crosses nothing
-  await e.fill("#wtInput", "70.0"); await e.click("#wtSubmit"); await e.waitForTimeout(800);
+  await e.fill("#wtInput", "70.0"); await e.fill("#wtMaint", "2200"); await e.click("#wtSubmit"); await e.waitForTimeout(800);
   ok((await wt(e, "2026-11-11"))?.kg === 70 && !/kg台|半分|届きました/.test(await status(e)), "⑤ a first weight, no goal: nothing said", await status(e));
   ok(await e.isVisible("#bd2Cal") && !(await e.$("#bd2Effects")), "④ one weight: the calendar (② あったことと、次の日の体重: taken out 2026-11-25)");
 
@@ -55,7 +56,7 @@ const base = () => ({ weights: D.weights(), bodyDays: D.bodyDays(), settings: D.
   const p = await mk();
   await seed(p, { ...base(), settings: [...D.settings().filter((x) => x.id !== "body"), { id: "body", height: 160, age: 25, sex: "f", updatedAt: D.T("2026-09-20") }] }, "weight"); await p.waitForTimeout(1000);
   ok(!(await p.$("#bd2Tags")) && !(await p.$(".bd2-tag")) && !(await txt(p, "#wtForm")).includes("生理"), "② no buttons, 女性 too");
-  await p.fill("#wtInput", "67.0"); await p.click("#wtSubmit"); await p.waitForTimeout(700);
+  await p.fill("#wtInput", "67.0"); await p.fill("#wtMaint", "2200"); await p.click("#wtSubmit"); await p.waitForTimeout(700);
   ok((await wt(p, "2026-11-11"))?.kg === 67 && !("tags" in (await wt(p, "2026-11-11"))), "a weight in, no tags", await wt(p, "2026-11-11"));
   await goDay(p, "2026-11-10");
   const r10 = await wt(p, "2026-11-10");
@@ -91,19 +92,19 @@ const base = () => ({ weights: D.weights(), bodyDays: D.bodyDays(), settings: D.
 
   // ---- 節目: 66.2 (this year has 66 kg台 already, short of half): nothing; 65.6: half way and 65 kg台; 65.5 written again:
   // not again; a past day: nothing; 61.9: the goal
-  await q.fill("#wtInput", "66.2"); await q.click("#wtSubmit"); await q.waitForTimeout(800);
+  await q.fill("#wtInput", "66.2"); await q.fill("#wtMaint", "2200"); await q.click("#wtSubmit"); await q.waitForTimeout(800);
   ok(!/kg台|半分|届きました/.test(await status(q)), "⑤ 66.2: nothing", await status(q));
-  await q.fill("#wtInput", "65.6"); await q.click("#wtSubmit"); await q.waitForTimeout(800);
+  await q.fill("#wtInput", "65.6"); await q.fill("#wtMaint", "2200"); await q.click("#wtSubmit"); await q.waitForTimeout(800);
   let s = await status(q);
   ok(s.includes("目標まで半分のところまで来ました（69.4 → 62.0 kg）") && s.includes("65 kg台に入りました（この1年でいちばん軽い）"), "⑤ 65.6: half way, and 65 kg台", s);
   await q.evaluate(() => { document.getElementById("status").textContent = ""; });
-  await q.fill("#wtInput", "65.5"); await q.click("#wtSubmit"); await q.waitForTimeout(800);
+  await q.fill("#wtInput", "65.5"); await q.fill("#wtMaint", "2200"); await q.click("#wtSubmit"); await q.waitForTimeout(800);
   ok(!/kg台|半分/.test(await status(q)), "⑤ 65.5, the day again: not said twice", await status(q));
   await goDay(q, "2026-11-02"); await q.waitForTimeout(500);
-  await q.fill("#wtInput", "61.0"); await q.click("#wtSubmit"); await q.waitForTimeout(800);
+  await q.fill("#wtInput", "61.0"); await q.fill("#wtMaint", "2200"); await q.click("#wtSubmit"); await q.waitForTimeout(800);
   ok((await wt(q, "2026-11-02"))?.kg === 61 && !/届きました|kg台/.test(await status(q)) && (await W(q, "miles")).reached === false, "⑤ a past day: not said", await status(q));
   await goDay(q, "2026-11-11"); await q.waitForTimeout(500);
-  await q.fill("#wtInput", "61.9"); await q.click("#wtSubmit"); await q.waitForTimeout(800);
+  await q.fill("#wtInput", "61.9"); await q.fill("#wtMaint", "2200"); await q.click("#wtSubmit"); await q.waitForTimeout(800);
   ok((await status(q)).includes("目標の 62.0 kg に届きました！") && (await W(q, "miles")).reached === true, "⑤ the goal reached", await status(q));
 
   // ---- サイズの目標: 78 kept and 5 not; under the plot, its line; ヒップ has none; emptied: gone

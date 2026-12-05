@@ -71,7 +71,7 @@ const sizeLook = (p) => p.evaluate(() => {
   await goDay(p, Y1, "#sec-diet");
   s = await sizeLook(p);
   ok(J(s.fields) === J(FIVE) && s.waist === "78.0" && s.own === 0 && !s.form.includes("ふくらはぎ"), "5. 12/2: the five (ウエスト 78.0), no ふくらはぎ", s);
-  await p.fill("#wtInput", "62.0"); await p.locator("#wtSubmit").click(); await wait(p, 700);
+  await p.fill("#wtInput", "62.0"); await p.fill("#wtMaint", "2200"); await p.locator("#wtSubmit").click(); await wait(p, 700); // (メンテナンスカロリー wanted on the からだ page since 2026-12-05, the user's call: a value put in before each save)
   let r = await day(p, Y1);
   ok(r && r.kg === 62 && r.waist === 78 && r.px_calf01 === 36.5, "5. saved (62.0 kg): the part's 36.5 kept, ウエスト too", r);
 

@@ -46,7 +46,7 @@ const pickQuick = async (p, name, n) => {
   const shake = await p.evaluate(() => document.getElementById("wtSubmit").getAnimations().filter((a) => JSON.stringify(a.effect.getKeyframes()).includes("translateX")).length);
   ok(shake === 1 && !(await fx(p)).some((x) => x.includes("rfx-done")) && (await ls(p, "weights")).length === 0, "nothing typed: 記録する shakes its head, nothing filled", { shake, fx: await fx(p) });
   await p.waitForTimeout(700);
-  await p.fill("#wtInput", "60.4");
+  await p.fill("#wtInput", "60.4"); await p.fill("#wtMaint", "2200"); // (メンテナンスカロリー wanted on the からだ page since 2026-12-05, the user's call: a value put in before each save)
   await tap(p, "#wtSubmit", .7); await p.waitForTimeout(40);
   ok((await fx(p)).includes("rfx-box rfx-press"), "pressed: a ripple from the finger", await fx(p));
   await p.waitForTimeout(140);
@@ -108,7 +108,7 @@ const pickQuick = async (p, name, n) => {
   // ---- with Reduce Motion, and in a test program's browser: none, the record kept as ever ----
   for (const [o, name] of [[{ reduce: true }, "Reduce Motion"], [{ plain: true }, "a test program's browser (no __moForce)"]]) {
     p = await open(b, "weight", o);
-    await p.fill("#wtInput", "61.0");
+    await p.fill("#wtInput", "61.0"); await p.fill("#wtMaint", "2200");
     await tap(p, "#wtSubmit"); await p.waitForTimeout(200);
     ok((await fx(p)).length === 0 && (await ls(p, "weights")).length === 1 && !p.errs.length, `${name}: nothing laid over, the weight kept`, await fx(p));
     await p.close();

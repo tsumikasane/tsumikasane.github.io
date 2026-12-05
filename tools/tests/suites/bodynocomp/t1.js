@@ -36,6 +36,7 @@ const plot = (p) => p.evaluate(() => {
 });
 async function save(p, kg) {
   if (kg) await p.fill("#wtInput", kg);
+  if (!(await p.inputValue("#wtMaint"))) await p.fill("#wtMaint", "2200"); // (メンテナンスカロリー wanted on the からだ page since 2026-12-05, the user's call: a value put in before each save)
   await p.locator("#wtSubmit").click(); await wait(p, 600);
   return p.evaluate(() => document.getElementById("wtState").textContent.trim());
 }

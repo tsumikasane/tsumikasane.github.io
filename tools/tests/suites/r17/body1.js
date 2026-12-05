@@ -114,8 +114,8 @@ const fmtN = (n) => n.toLocaleString("en-US");
   ok(await p.isVisible("#wtSizeOpen") && await p.isHidden("#wtSize-waist"), "⑤ the sizes asked for, not shown");
   await p.locator("#wtSizeOpen").click(); await p.waitForTimeout(100);
   ok(await p.isVisible("#wtSize-thigh"), "⑤ shown once asked for");
-  await p.fill("#wtInput", "64.0"); await p.fill("#wtFat", "19.0"); await p.fill("#wtIntake", "2050"); await p.fill("#wtSize-waist", "79.3"); await p.fill("#wtSize-thigh", "5");
-  await p.locator("#wtSubmit").click(); await p.waitForTimeout(200);
+  await p.fill("#wtInput", "64.0"); await p.fill("#wtFat", "19.0"); await p.fill("#wtIntake", "2050"); await p.fill("#wtMaint", "2200"); await p.fill("#wtSize-waist", "79.3"); await p.fill("#wtSize-thigh", "5");
+  await p.locator("#wtSubmit").click(); await p.waitForTimeout(200); // (メンテナンスカロリー wanted on the からだ page since 2026-12-05, the user's call: a value put in before each save)
   ok(await p.evaluate(() => document.querySelector("#wtSize-thigh").validity.rangeUnderflow) && !(await ls(p, "weights")).some((r) => r.id === addDays("2026-11-10", -1) && r.thigh), "⑤ a size out of range: not taken");
   await p.fill("#wtSize-thigh", "55.5"); await p.locator("#wtSubmit").click(); await p.waitForTimeout(300);
   let w1 = (await ls(p, "weights")).find((r) => r.id === y1);

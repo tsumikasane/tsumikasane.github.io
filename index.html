@@ -8201,11 +8201,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
             <label class="flabel" for="wtFat">体脂肪率 <span class="opt">任意</span></label>
             <div class="ffield"><input type="number" id="wtFat" step="0.1" min="1" max="70" inputmode="decimal"><span class="unit">%</span></div>
             <!-- the day's 基礎代謝, worked out from the weight above and the 身長・年齢・性別 under the gear (the user's call: not
-                 typed), and its メンテナンスカロリー and 摂取カロリー as typed (the user's call), with how the two stand -->
+                 typed), and its メンテナンスカロリー and 摂取カロリー as typed (the user's call), with how the two stand; the
+                 メンテナンスカロリー wanted, as the weight is (the user's call, 2026-12-05: 任意 no more) -->
             <span class="flabel" id="wtBmrLabel">基礎代謝</span>
             <div class="ffield"><span class="calc" id="wtBmr" hidden></span><span class="unit" id="wtBmrUnit" hidden>kcal</span><span class="muted small" id="wtBmrNote" hidden>体重を入れると出ます</span><button type="button" class="link-btn" id="wtBmrSet" aria-haspopup="dialog"><span class="phrase">身長・年齢・性別を</span><span class="phrase">入れる</span></button></div>
-            <label class="flabel long" for="wtMaint"><span class="phrase">メンテナンス</span><span class="phrase">カロリー</span> <span class="opt">任意</span></label>
-            <div class="ffield"><input type="number" id="wtMaint" step="1" min="1" max="9999" inputmode="numeric"><span class="unit">kcal</span></div>
+            <label class="flabel long" for="wtMaint"><span class="phrase">メンテナンス</span><span class="phrase">カロリー</span></label>
+            <div class="ffield"><input type="number" id="wtMaint" step="1" min="1" max="9999" inputmode="numeric" required><span class="unit">kcal</span></div>
             <!-- (the user's call, 2026-12-05) a day's メンテナンスカロリー worked out as 基礎代謝 × the 活動レベル chosen under the gear,
                  put in by itself till another is typed; once another is typed, a press puts it back; none chosen yet, where to
                  choose one. (The words under it saying how it came, 基礎代謝 × … with the 活動レベル: taken out at the user's
@@ -15573,8 +15574,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!(v >= 20 && v <= 300)) { wtState.textContent = "20〜300 の範囲で入力してください"; return; }
     // 体脂肪率 may stay empty: then the day has none (emptied, the one it had goes)
     if (rawFat !== "" && !(f >= 1 && f <= 70)) { wtState.textContent = "体脂肪率は 1〜70 の範囲で入力してください"; return; }
-    // so may メンテナンスカロリー and 摂取カロリー (the user's call: the day's, typed once known)
-    if (rawMaint !== "" && !(m >= 1 && m <= 9999)) { wtState.textContent = "メンテナンスカロリーは 1〜9999 の範囲で入力してください"; return; }
+    // メンテナンスカロリー may not (the user's call, 2026-12-05: 任意 no more; required, so the browser asks for it first)
+    if (rawMaint === "") { wtState.textContent = "メンテナンスカロリーを入力してください"; wtMaint.focus(); return; }
+    if (!(m >= 1 && m <= 9999)) { wtState.textContent = "メンテナンスカロリーは 1〜9999 の範囲で入力してください"; return; }
+    // 摂取カロリー may (the user's call: the day's, typed once known)
     if (rawIntake !== "" && !(i >= 0 && i <= 9999)) { wtState.textContent = "摂取カロリーは 0〜9999 の範囲で入力してください"; return; }
     const sz = readWtSizes(); // ⑤ (emptied, the day has none)
     if (sz.bad) { wtState.textContent = sz.say; return; }
@@ -25018,7 +25021,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 20:47"; // 2884e4e0 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月6日 0:07"; // 2414b29c (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
