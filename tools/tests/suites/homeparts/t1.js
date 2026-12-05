@@ -143,10 +143,10 @@ async function open(b, when, d = data(), o = {}) {
     workouts: [{ id: "w1", date: DAY, type: "ランニング", km: 5, minutes: 32, createdAt: T(DAY, "07:00") },
       ...["ヒップアブダクション", "ショルダープレス", "バックプランク"].map((exercise, i) => ({ id: "w" + (i + 2), date: DAY, type: "筋トレ", exercise, sets: 3, kg: 20, reps: 20, createdAt: T(DAY, "07:40") }))],
   };
-  p = await open(b, `${DAY}T10:00:00+09:00`, { ...data(), ...diet3, settings: [{ id: "homeDone", day: DAY, keys: ["goal", "tsumi"], updatedAt: T(DAY, "09:00") }] });
-  ok(!(await shown(p)).includes("goal") && !(await shown(p)).includes("tsumi"), "opened on another device: not in まだ here");
+  p = await open(b, `${DAY}T10:00:00+09:00`, { ...data(), ...diet3, settings: [{ id: "homeDone", day: DAY, keys: ["goal", "money"], updatedAt: T(DAY, "09:00") }] });
+  ok(!(await shown(p)).includes("goal") && !(await shown(p)).includes("money"), "opened on another device: not in まだ here");
   const every = await shown(p);
-  await p.evaluate(({ P, every, DAY }) => { const l = JSON.parse(localStorage.getItem(P + "settings") || "[]"); l.push({ id: "homeDone", day: DAY, keys: every, updatedAt: Date.now() }); localStorage.setItem(P + "settings", JSON.stringify(l.filter((x, i, a) => x.id !== "homeDone" || i === a.length - 1))); }, { P, every: [...every, "goal", "tsumi"], DAY });
+  await p.evaluate(({ P, every, DAY }) => { const l = JSON.parse(localStorage.getItem(P + "settings") || "[]"); l.push({ id: "homeDone", day: DAY, keys: every, updatedAt: Date.now() }); localStorage.setItem(P + "settings", JSON.stringify(l.filter((x, i, a) => x.id !== "homeDone" || i === a.length - 1))); }, { P, every: [...every, "goal", "money"], DAY });
   await p.reload(); await p.waitForTimeout(900);
   ok((await shown(p)).length === 0 && (await none(p)) === "きょうのタイルは、すべて完了しました。", "every tile done: まだ says so", await none(p));
   await p.close();

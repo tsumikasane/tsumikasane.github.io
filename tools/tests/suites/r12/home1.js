@@ -32,8 +32,9 @@ const tileText = (p, key) => p.evaluate((key) => { const t = document.querySelec
   const order = await p.evaluate(() => [...document.querySelectorAll("#homeTiles > .tile")].map((t) => t.dataset.tile).filter((k) => !/^h\d/.test(k)).join(",")); // (きょう その3's and その4's tiles: home3, home4)
   // (カウントダウン, a half tile, at the calendar's foot since 2026-11-27: the rows packed without it)
   // (きょうの予定, a half tile, taken out at the user's call, 2026-12-03: the rows packed without it, ルーティーン up beside 勉強
-  // before ダイエット and つみかさね beside 家計簿 before バイト, one left without a partner before a wide one taking the next)
-  ok(order === "weather,todo,journal,study,routine,diet,move,money,tsumi,job,goal", "order with a saved one (calendar in it, read past): " + order);
+  // before ダイエット and つみかさね beside 家計簿 before バイト, one left without a partner before a wide one taking the next;
+  // つみかさね's tile taken out at the user's call, 2026-12-05: 目標 up beside 家計簿 before バイト)
+  ok(order === "weather,todo,journal,study,routine,diet,move,money,goal,job", "order with a saved one (calendar in it, read past): " + order);
   // ① 予定: きょうの予定's tile taken out (2026-12-03); the plans in きょうのタイムライン, the hour now among them
   const tl = await tileText(p, "h3line");
   ok(!(await p.$('.tile[data-tile="calendar"]')) && !!tl && ["終日レポート締め切り予定", "09:00朝ゼミ予定", "14:00研究室予定", "14:15いま", "15:00面談予定", "17:00〜22:00カフェバイト", "18:30サークル予定"].every((w) => tl.includes(w)),
@@ -80,7 +81,7 @@ const tileText = (p, key) => p.evaluate((key) => { const t = document.querySelec
   ok(!(await p.$('.tile[data-tile="calendar"]')) && (await tileText(p, "h3line")).includes("16:40いま"), "① 16:40: no きょうの予定 (taken out); the hour now in きょうのタイムライン");
   ok((await tileText(p, "job")).includes("バイト先を決めると"), "② no jobs: how to begin");
   const order2 = await p.evaluate(() => [...document.querySelectorAll("#homeTiles > .tile")].map((t) => t.dataset.tile).filter((k) => !/^h\d/.test(k)).join(",")); // (きょう その3's and その4's tiles: home3, home4)
-  ok(order2 === "weather,todo,journal,study,routine,diet,move,money,tsumi,job,goal", "order with none saved (the rows packed, as above): " + order2);
+  ok(order2 === "weather,todo,journal,study,routine,diet,move,money,goal,job", "order with none saved (the rows packed, as above): " + order2);
   await p.screenshot({ path: out + "/home-393-b.png", fullPage: true });
   ok(!p.errs.length, "no page errors", p.errs);
   await p.close();

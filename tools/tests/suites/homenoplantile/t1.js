@@ -5,8 +5,8 @@
 // The plans themselves kept: きょうのタイムライン (alike, so kept) with each of today's and いま among them, its head to
 // カレンダー at today with today's plans there, the plans in the account as they were. With nothing saved, the app's own
 // order without it. Two half tiles to a row as before: one left without a partner before a wide one takes the next half
-// one up beside it (the user's call), so with this half tile gone ルーティーン comes up beside 勉強 and つみかさね beside
-// 家計簿. No sideways scroll; no errors; the real notification server never asked
+// one up beside it (the user's call), so with this half tile gone ルーティーン comes up beside 勉強 (and, つみかさね's tile taken
+// out too, 2026-12-05, 家計簿 left without a partner before バイト, the next half one up beside it). No sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { part, toTile, allTiles } = require("../homeparts/parts");
@@ -52,11 +52,11 @@ async function device(b, hm) {
   await part(p, "todo");
   const all = [...todo, ...done];
   ok(all.length > 5 && !all.some((t) => t.k === "calendar" || t.name === "きょうの予定"), "1. no きょうの予定 on つみあげる, neither in まだ nor in 完了", all.map((t) => t.k + ":" + t.name));
-  ok(mainOf(todo.map((t) => t.k)).join(",") === "todo,journal,study,routine,diet,move,money,tsumi,job" && mainOf(done.map((t) => t.k)).join(",") === "weather" && !all.some((t) => t.k === "goal"),
+  ok(mainOf(todo.map((t) => t.k)).join(",") === "todo,journal,study,routine,diet,move,money,job" && mainOf(done.map((t) => t.k)).join(",") === "weather" && !all.some((t) => t.k === "goal"),
     "2. an order, a hidden list and today's opened tiles naming it: the others in their order (two to a row, packed), 目標 (hidden) hidden, 天気 (opened today) in 完了", { todo: todo.map((t) => t.k), done: done.map((t) => t.k) });
   const rows = await p.evaluate(() => { const l = [...document.querySelectorAll("#homeTiles > .tile")].map((t) => ({ k: t.dataset.tile, top: Math.round(t.getBoundingClientRect().top) }));
     const out = []; for (const x of l) { const r = out.find((y) => Math.abs(y.top - x.top) <= 2); if (r) r.ks.push(x.k); else out.push({ top: x.top, ks: [x.k] }); } return out.map((r) => r.ks.join("+")); });
-  ok(["todo+journal", "study+routine", "diet", "move", "money+tsumi", "job"].every((r) => rows.includes(r)), "2. two to a row, no gap: ToDo and 日記, 勉強 and ルーティーン, 家計簿 and つみかさね", rows);
+  ok(["todo+journal", "study+routine", "diet", "move", "money+h3spend", "job"].every((r) => rows.includes(r)), "2. two to a row, no gap: ToDo and 日記, 勉強 and ルーティーン, 家計簿 and 予算の残り (つみかさね's tile taken out, 2026-12-05; 目標 hidden)", rows);
   ok(!(await p.$("#homeTiles > .tile.h5-fold")), "3. a fold list naming it: none folded");
 
   // 4. きょうのタイムライン kept: each of today's plans, いま among them, the one over faded
@@ -108,7 +108,7 @@ async function device(b, hm) {
   const q = await device(b, "08:00");
   await seed(q, { events: EVENTS }, "home"); await wait(q, 1200);
   const fresh = await allTiles(q);
-  ok(!fresh.includes("calendar") && mainOf(fresh).join(",") === "weather,todo,journal,study,routine,diet,move,money,tsumi,job,goal" && fresh.includes("h3line"),
+  ok(!fresh.includes("calendar") && mainOf(fresh).join(",") === "weather,todo,journal,study,routine,diet,move,money,goal,job" && fresh.includes("h3line"),
     "11. nothing saved: the app's order without it (two to a row, packed), きょうのタイムライン there", fresh);
   ok(!(await wide(q)) && !q.errs.length && !q.real.length, "no sideways scroll, no page errors there, the real notification server never asked", { errs: q.errs, real: q.real });
   await b.close();

@@ -1,6 +1,6 @@
 // つみあげる's offers 10, 11 and 13 (the user's call, 2026-12-03: 「全部やって」 to the offers). ルーティーン's tile with no item
-// today: its head alone, nothing in the big place (its 「まだ」 taken out); 日記's, 勉強's, 家計簿's and つみかさね's 「まだ」
-// kept (alike, so kept); with items, 「1 / 2」 and the list as before, its head to ルーティーン's page. タイルの見本's シンプル
+// today: its head alone, nothing in the big place (its 「まだ」 taken out); 日記's, 勉強's and 家計簿's 「まだ」 kept
+// (alike, so kept; つみかさね's tile taken out at the user's call, 2026-12-05); with items, 「1 / 2」 and the list as before, its head to ルーティーン's page. タイルの見本's シンプル
 // with きょうのタイムライン put in: its words 「天気・ToDo・タイムライン」, pressed, 天気, ToDo and きょうのタイムライン alone
 // (those always shown aside), the timeline with today's plan and いま, its head to カレンダー at today; the other 見本 as
 // before, ぜんぶ bringing all back. 時間の進み on 12/31: 「99%」 alone, nothing under the ring, 「きょうが最後の日」 nowhere on
@@ -43,8 +43,8 @@ const shut = async (p) => { await p.click("#sheetCancel").catch(() => {}); await
   let t = await tileOf(p, "routine");
   ok(t && t.text === "ルーティーン" && t.big === null && !t.rows.length, "1. ルーティーン's tile with no item today: its head alone, no 「まだ」", t);
   const kept = {};
-  for (const k of ["journal", "study", "money", "tsumi"]) { await toTile(p, k); kept[k] = (await tileOf(p, k))?.big ?? null; }
-  ok(Object.values(kept).every((x) => x === "まだ"), "2. 日記's, 勉強's, 家計簿's and つみかさね's 「まだ」 kept", kept);
+  for (const k of ["journal", "study", "money"]) { await toTile(p, k); kept[k] = (await tileOf(p, k))?.big ?? null; }
+  ok(Object.values(kept).every((x) => x === "まだ"), "2. 日記's, 勉強's and 家計簿's 「まだ」 kept (つみかさね's tile taken out, 2026-12-05)", kept);
   ok(!(await wide(p)), "3. no sideways scroll");
   await toTile(p, "routine");
   await p.locator('#homeTiles > .tile[data-tile="routine"]').scrollIntoViewIfNeeded();
@@ -88,7 +88,7 @@ const shut = async (p) => { await p.click("#sheetCancel").catch(() => {}); await
   await q.click('#h5Set [data-set="all"]'); await wait(q, 500);
   await shut(q);
   const every = await allTiles(q);
-  ok(["weather", "todo", "h3line", "journal", "study", "routine", "money", "tsumi", "goal", "h3time"].every((k) => every.includes(k)), "10. ぜんぶ pressed: every tile back", every);
+  ok(["weather", "todo", "h3line", "journal", "study", "routine", "money", "goal", "h3time"].every((k) => every.includes(k)), "10. ぜんぶ pressed: every tile back", every);
   ok(!q.errs.length && !q.real.length, "no page errors there, the real notification server never asked", { errs: q.errs, real: q.real });
 
   // ---- 11. 2026-12-31 22:00, the year's last day: 「99%」 alone, no 「きょうが最後の日」

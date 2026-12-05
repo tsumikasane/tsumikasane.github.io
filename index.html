@@ -1805,7 +1805,7 @@ ul.list > li.wo-edit-note { display: grid; grid-template-columns: minmax(0, 1fr)
 .tile .big small { margin-inline-start: 4px; font-family: var(--font-body); font-size: var(--t-sub); font-weight: 600; color: var(--muted); }
 .tile .sub { line-height: 1.4; }
 .tile .big.word { font-size: var(--t-title2); }
-.tile .neko { position: absolute; right: var(--space-2); bottom: 8px; pointer-events: none; }  /* つみねこ, in つみかさね's corner */
+/* (.tile .neko, つみねこ in つみかさね's tile's corner: gone with the tile, 2026-12-05) */
 /* ダイエット's tile: what からだ, 食事 and 運動 each have today, side by side in their own colours, as their tiles had it
    (the user's call: the three in one); each opens the page at its part, the rest of the tile at the part last shown */
 .dt-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
@@ -21751,7 +21751,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     { key: "routine", label: "ルーティーン", color: "var(--c-routine)" },
     { key: "money", label: "家計簿", color: "var(--c-money)" },
     { key: "job", label: "バイト", color: "var(--c-money)", icon: "money", open: ["money", "job"], wide: true },
-    { key: "tsumi", label: "つみかさね", color: "var(--accent)" },
+    // (tsumi, つみかさね: the steps stacked, with つみねこ in its corner, taken out at the user's call, 2026-12-05,
+    // tools/REMOVED.md. つみかさね's page and its blocks kept, the page from the menu; a saved order, hidden list or fold list
+    // naming it left as it was, read past)
     { key: "goal", label: "目標", color: "var(--c-goal)" },
   ];
   const tileIcon = (key) => (homeTile(key) || tsTile(key)).icon || PAGES.find((p) => p.key === key).icon;
@@ -22062,8 +22064,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const jobPay = sum(jobs, (j) => paySummary(j, periodMonthOf(j, todayKey)).amount);
     const nextShift = shifts.items.filter((x) => x.date >= todayKey).sort((a, b) => a.date.localeCompare(b.date) || String(a.start).localeCompare(String(b.start)))[0];
     const wall = num(jobSet().wall), wallLeft = jobs.length && wall > 0 ? wall - yearPay(Number(todayKey.slice(0, 4))) : null;
-    // つみかさね: the steps done, alone (the user's call: the next step, today's and the days on end under it were taken out)
-    const tz = tsumiBlocks(false, "tally"), tk = tsumiCol(tz.n);
+    // (the steps done, read for つみかさね's tile alone: gone with it, 2026-12-05)
     // ⑨ あしたの準備 (the user's call), from 20:00: a line a kind, [what, words] (⑧ きょうのふりかえり with it: taken out at
     // the user's call, 2026-12-02)
     // (a line of several, each kept whole: it breaks between them, sep after each but the last)
@@ -22132,11 +22133,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         left > 0 ? "日" : null,
         !nearest ? (goals.items.length ? "新しい目標を立ててみましょう。" : "目標を立ててみましょう。")
           : `「${nearest.title}」` + (left > 0 ? "の期限まで" : left === 0 ? "の期限です" : ""), goalThree ? goalTileNext() : null), // (目標 その3 ⑥ 次の一歩)
-      // and つみねこ in its corner, asleep till something goes on today (the user's call: on this tile too)
       ...(homeThree ? h3Tiles() : []), // (きょう その3 ①⑥⑦)
       ...(homeFour ? h4Tiles() : []), // (きょう その4 ③④⑥⑦⑧⑩)
       ...(homeFive ? h5Tiles() : []), // (きょう その5 ④⑤⑥⑦⑩)
-      tile("tsumi", tz.n ? String(tk) : "まだ", tz.n ? "段" : null, tz.n ? null : "記録すると、ブロックが積みあがります", tz.n ? nekoSvg(tz.today ? "awake" : "asleep", 0.74, nekoLook(tz.n)) : null),
+      // (つみかさね's: the steps done, or まだ with 「記録すると、ブロックが積みあがります」, つみねこ in its corner: taken out at the
+      // user's call, 2026-12-05)
     ];
     // the ones shown, in the user's order, two to a row: one left without a partner before a wide one takes the next half
     // one up beside it (the user's call: it took the row, as ルーティーン and 目標 did), and one left at the end stays half
@@ -23142,12 +23143,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     witch: [["M-14.6 -44.2C-7 -47.2 7 -47.2 14.6 -44.2C7 -42.6 -7 -42.6 -14.6 -44.2Z", "#4a3570"], ["M-7.4 -45.6C-4.6 -50.5 -1.2 -55.5 2.4 -59.4C2.9 -55.4 5.3 -50.3 7.4 -45.6Z", "#5b4189"], ["M-6.9 -46.9h13.8", null, "#ff9500", 2.3]],
   };
   const NEKO_ASLEEP_AT = [0.78, -8, 11.85];
-  // how high a sitting cat's head goes with each (for a picture of its own), and the days each season's is worn, any year
   // 記念日's (the user's call): a party hat, striped, with a pompom
   NEKO_HEADS.party = [["M-7.2 -44.2L0.4 -61.4L7.4 -44.2Z", "#ff9f0a", "#d97b00", 0.6], ["M-4.9 -49.6L5.6 -48.6", null, "#ffffff", 1.6], ["M-2.3 -55.4L3.3 -54.6", null, "#ffffff", 1.4],
     [oval(0.4, -61.6, 2.5), "#ff375f"]];
-  const NEKO_HEAD_TOP = { santa: -58.5, mochi: -58, witch: -60, crown: -55, party: -64.5 };
-  const NEKO_HEAD_RIGHT = { santa: 16.8, straw: 16.2 };
+  // the days each season's is worn, any year (how high and wide a sitting cat's hat goes, for a picture of its own: gone with
+  // つみあげる's つみかさね tile, 2026-12-05)
   const NEKO_SEASONS = [["mochi", "01-01", "01-07"], ["sakura", "03-20", "04-15"], ["straw", "07-15", "08-31"], ["witch", "10-15", "10-31"], ["santa", "12-01", "12-25"]];
   // dress: its look as words, "1santa": 1 with the scarf (0 without), then what it has on its head ("", hat, crown or a
   // season's); or a count's dress as before (1 the scarf, 2 and the hat, 3 the crown in its place)
@@ -23179,14 +23179,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     });
     x.restore();
   }
-  // as a picture of its own (きょう's tile), px a unit
-  function nekoSvg(pose, unit, dress = 0) {
-    const [x0, b0, r0, y1] = NEKO_BOX[pose], u = nekoUnit(52 * unit, pose), head = typeof dress === "string" ? dress.slice(1) : "", sit = pose !== "asleep";
-    const y0 = sit ? Math.min(b0, NEKO_HEAD_TOP[head] ?? b0) : b0, x1 = sit ? Math.max(r0, NEKO_HEAD_RIGHT[head] ?? r0) : r0; // (⑨ room for a tall or wide hat)
-    const s = svgEl("svg", { class: "neko", viewBox: `${x0} ${y0} ${x1 - x0} ${y1 - y0}`, width: ((x1 - x0) * u).toFixed(1), height: ((y1 - y0) * u).toFixed(1), "aria-hidden": "true", focusable: "false" });
-    for (const [d, fill, stroke, w, at] of nekoParts(pose, dress)) s.append(svgEl("path", { d, fill: fill || "none", stroke, "stroke-width": w, "stroke-linecap": stroke && "round", "stroke-linejoin": stroke && "round", transform: at && `translate(${at[1]} ${at[2]}) scale(${at[0]})` }));
-    return s;
-  }
+  // (as a picture of its own, nekoSvg, for つみあげる's つみかさね tile alone: gone with the tile, 2026-12-05)
   // where it sits on column c (k: the step being built): { cx, fy, u (px a unit), box (px) }; on the column's middle, or,
   // on small blocks where it would run into the ★'s ring, as far left as that takes, on the column under it there.
   // colAt(px): the column at a point across
@@ -25063,7 +25056,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 12:24"; // 58f0c221 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 12:45"; // 8d484515 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -55085,7 +55078,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // offers, one of them to put it in シンプル, the day's plans there since きょうの予定's tile went)
     ["simple", "シンプル", "天気・ToDo・タイムライン", ["weather", "todo", "h3line"]],
     ["plan", "予定とToDo", "ToDo・タイムライン・バイトなど", ["weather", "todo", "job", "h3line"]], // (countdown: at the calendar's foot, 2026-11-27) // (h4week, これから1週間, and h3now, 次にすること: taken out, 2026-11-27)
-    ["rec", "記録をしっかり", "ダイエット・日記・勉強・ルーティーン・家計簿・睡眠など", ["weather", "todo", "diet", "move", "journal", "study", "routine", "money", "tsumi", "h4sleep"]], // (きょうの記録: on つみかさね's page, 2026-11-26, and 続けている記録, 2026-11-27)
+    ["rec", "記録をしっかり", "ダイエット・日記・勉強・ルーティーン・家計簿・睡眠など", ["weather", "todo", "diet", "move", "journal", "study", "routine", "money", "h4sleep"]], // (きょうの記録: on つみかさね's page, 2026-11-26, and 続けている記録, 2026-11-27; つみかさね's tile taken out, 2026-12-05)
     ["all", "ぜんぶ", "すべてのタイルを出す", null],
   ];
   const H5_ALWAYS = ["tomorrow", "prep", "missed", "h5yday"];
@@ -55376,7 +55369,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     journal: "きょうの日記を書いたかどうか", study: "きょうの勉強の時間",
     diet: "からだ（体重）・食事・運動の、きょうの記録", move: "きょうの運動のメニュー。押して記録",
     routine: "きょうのルーティーン。その場でチェック", money: "今月の収支", job: "今月の給料の見込みと、次のシフト",
-    tsumi: "積んだブロックの段", goal: "期限のいちばん近い目標と、あと何日",
+    goal: "期限のいちばん近い目標と、あと何日", // (tsumi, 「積んだブロックの段」: gone with its tile, 2026-12-05)
     h3line: "予定・バイト・時刻のあるToDoを時間の順に、いまの線つき",
     h3spend: "家計簿の予算の残り。今月あといくら使えるか（給料日からの予算なら、次の給料日まで）", h3time: "ことしが何%過ぎたか（リング）", // (と、あと何日: taken out with the days left, 2026-12-03)
     h4sleep: "ゆうべ寝た時間（からだの睡眠の記録から）", // (朝の「おはよう」, 2026-11-25, and 夜の「おやすみ」, 2026-11-26: taken out at the user's calls)
