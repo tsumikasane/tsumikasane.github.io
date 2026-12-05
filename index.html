@@ -10625,9 +10625,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
              そのまま1つのファイルにします（ToDo・予定・写真は入りません）。」: taken out at the user's call (2026-12-05, asked
              twice, tools/REMOVED.md; reading one in, 「ファイルから目標を読み込む」, went 2026-12-04); the goal and its cells stay as
              they are -->
-        <!-- (目標 その8 ⑥) the goal as a card, a picture -->
-        <div class="card"><button type="button" class="link-btn sheet-del" id="mCard">宣言カードを画像で保存</button></div>
-        <p class="group-foot">目標・達成基準・期限・なぜと、いまの進み具合を1枚の画像にします。待ち受けや、人に見せるときに。</p>
+        <!-- (目標 その8 ⑥ 宣言カードを画像で保存, the goal as a card, a picture, with the words under it 「目標・達成基準・期限・
+             なぜと、いまの進み具合を1枚の画像にします。待ち受けや、人に見せるときに。」: taken out at the user's call (2026-12-05,
+             asked twice, tools/REMOVED.md); the goal and its cells stay as they are -->
         <!-- ⑥ a copy, its chart unchecked, for another go (the user's call, 2026-11-10) -->
         <div class="card"><button type="button" class="link-btn sheet-del" id="mCopy">この目標を複製</button></div>
         <p class="group-foot">マスの中身ごと、チェックを外して新しい目標にします。</p>
@@ -25066,7 +25066,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 17:14"; // c1bf1d5a (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 17:20"; // 44a5ca57 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -40431,7 +40431,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           el("span", { class: "gw-n" }, `${Math.round((x.m / all) * 100)}%`), el("span", { class: "ts-m" }, keepUnits(durText(x.m))))))) : el("p", { class: "sub" }, "今週はまだ時間を記録していません。")));
   }
 
-  // ⑦ 絵文字 (g.emo): one of a set, before the goal's name on its block and in the page's lists, and on its card (⑥)
+  // ⑦ 絵文字 (g.emo): one of a set, before the goal's name on its block and in the page's lists (and on its card, ⑥
+  // 宣言カード, till that was taken out at the user's call, 2026-12-05)
   const GOAL_EMOS = ["📚", "✏️", "🎓", "💼", "💻", "🗣️", "🏃", "💪", "🧘", "🥗", "😴", "❤️", "💰", "🏠", "🧹", "✈️", "🎸", "🎨", "📷", "🌱", "⭐", "🔥", "🎯", "🏆"];
   // each drawn with one of Lucide's icons (the user's call, 2026-12-05: lucide.dev, in the sprite as lc-…; those the
   // calendar's stamps have, the same), and named for VoiceOver and the messages; kept by its mark as before, so those
@@ -40461,60 +40462,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren(box, el("div", { class: "emo-pick", role: "group", "aria-label": "目標の絵文字" }, GOAL_EMOS.map((e) => el("button", { type: "button", class: "emo-btn", "aria-pressed": String(now === e), "aria-label": `絵文字 ${goalEmoName(e)}`, onclick: () => setGoalEmo(g.id, e) }, goalEmoIcon(e, 22)))));
   }
 
-  // ⑥ 宣言カード: the goal, its 達成基準, 期限, why and how far it has got, on a card in its colour, saved as a picture
-  async function saveGoalCard(id) {
-    commitChartText();
-    const g = goals.get(id);
-    if (!g) return;
-    const W = 540, H = 675, S = 2, font = getComputedStyle(document.body).fontFamily, rgb = goalRgb(g), co = `rgb(${rgb.join(",")})`;
-    const tint = (a) => `rgb(${rgb.map((v) => Math.round(v * a + 255 * (1 - a))).join(",")})`;
-    const cv = document.createElement("canvas");
-    cv.width = W * S; cv.height = H * S;
-    const x = cv.getContext("2d");
-    x.scale(S, S);
-    const wrap = (text, width, max) => {
-      const out = [];
-      let line = "";
-      for (const ch of [...String(text)]) { if (x.measureText(line + ch).width > width && line) { out.push(line); line = ""; if (out.length === max) break; } line += ch; }
-      if (out.length < max && line) out.push(line);
-      if (out.length === max && out.join("").length < [...String(text)].length) out[max - 1] = out[max - 1].slice(0, -1) + "…";
-      return out;
-    };
-    x.fillStyle = tint(0.12); x.fillRect(0, 0, W, H);
-    const card = () => { x.beginPath(); if (x.roundRect) x.roundRect(28, 28, W - 56, H - 56, 28); else x.rect(28, 28, W - 56, H - 56); };
-    x.fillStyle = "#ffffff"; card(); x.fill();
-    x.save(); card(); x.clip(); x.fillStyle = co; x.fillRect(28, 28, W - 56, 10); x.restore(); // (the band inside the card's round corners)
-    let y = 92;
-    x.textBaseline = "alphabetic";
-    x.fillStyle = co; x.font = `700 18px ${font}`; x.fillText("わたしの目標", 60, y);
-    y += 48;
-    const e = emoOf(g);
-    if (e) { if (!lcDraw(x, GOAL_EMO_ICONS[e]?.[0], 60, y - 36, 44, co)) { x.font = `44px ${font}`; x.fillText(e, 60, y + 4); } y += 58; }
-    x.fillStyle = "#1c1c1e"; x.font = `800 34px ${font}`;
-    for (const l of wrap(oneLine(g.title), W - 120, 3)) { x.fillText(l, 60, y); y += 44; }
-    y += 6;
-    x.font = `500 17px ${font}`; x.fillStyle = "#636366";
-    const crit = criterionText(g), dl = isDay(g.deadline || "") ? g.deadline : null;
-    if (crit) for (const l of wrap(`達成基準：${oneLine(crit)}`, W - 120, 2)) { x.fillText(l, 60, y); y += 26; }
-    if (dl) { const n = daysUntil(dl); x.fillText(`期限：${fmtMDW(dl)}${!g.done && n >= 0 ? `（あと ${n} 日）` : ""}`, 60, y); y += 26; }
-    y += 16;
-    const why = typeof g.why === "string" ? oneLine(g.why) : "", vision = typeof g.vision === "string" ? oneLine(g.vision) : "";
-    for (const [head, text] of [["なぜ", why], ["達成したら", vision]]) {
-      if (!text) continue;
-      x.fillStyle = co; x.font = `700 15px ${font}`; x.fillText(head, 60, y); y += 24;
-      x.fillStyle = "#1c1c1e"; x.font = `500 18px ${font}`;
-      for (const l of wrap(text, W - 120, 3)) { x.fillText(l, 60, y); y += 27; }
-      y += 10;
-    }
-    const p = goalPct(g), by = H - 120;
-    x.fillStyle = "#636366"; x.font = `600 15px ${font}`; x.fillText(g.done ? "達成しました" : "いまの進み具合", 60, by - 14);
-    x.fillStyle = co; x.font = `800 28px ${font}`; x.textAlign = "right"; x.fillText(`${p}%`, W - 60, by - 10); x.textAlign = "left";
-    x.fillStyle = tint(0.18); x.beginPath(); x.roundRect?.(60, by, W - 120, 14, 7); if (!x.roundRect) x.rect(60, by, W - 120, 14); x.fill();
-    x.fillStyle = co; x.beginPath(); x.roundRect?.(60, by, Math.max(14, ((W - 120) * p) / 100), 14, 7); if (!x.roundRect) x.rect(60, by, ((W - 120) * p) / 100, 14); x.fill();
-    x.fillStyle = "#8e8e93"; x.font = `500 13px ${font}`; x.fillText(`${fmtMDW(todayKey)}・つみかさね`, 60, H - 62);
-    await savePicture(cv, `tsumikasane-goal-card-${todayKey}.png`, oneLine(g.title)); // (a name in ASCII, as the chart's own picture has)
-  }
-  $("mCard").addEventListener("click", () => { if (mandalaGoal) saveGoalCard(mandalaGoal); });
+  // (⑥ 宣言カード: the goal, its 達成基準, 期限, why and how far it has got, on a card in its colour, saved as a picture
+  // (「宣言カードを画像で保存」): taken out at the user's call, 2026-12-05, tools/REMOVED.md. What it drew with (goalRgb,
+  // lcDraw, the icons) stays: other places draw with them)
 
   // ⑨ しまう (g.shelf: when): an achieved goal (or one given up) put away, out of 達成's list until 「しまった目標」 is opened
   // under it; still counted in 成績表 and found by 探す

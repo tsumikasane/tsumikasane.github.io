@@ -60,9 +60,8 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(await noUndo(p), "③ said, with no 元に戻す");
   // ④ 要素のロードマップ: 単語 (毎日30語 11/12) and 模試 (模試2回目 11/9, past)
   ok((await p.$$eval("#mRoad .gl-row", (x) => x.map((r) => r.querySelector(".gl-name").textContent))).join() === "模試,単語" && (await p.evaluate(() => !!document.querySelector("#mRoad .gl-bar.late"))) && (await txt(p, "#mRoad")).includes("期限のない要素："), "④ the elements with 期限, the one past in red", await txt(p, "#mRoad"));
-  // ⑥ 宣言カード
-  const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 8000 }).catch(() => null), p.click("#mCard")]);
-  ok(dl && dl.suggestedFilename() === "tsumikasane-goal-card-2026-11-11.png", "⑥ saved as a picture", dl && dl.suggestedFilename());
+  // ⑥ 宣言カードを画像で保存: taken out at the user's call (2026-12-05, tools/REMOVED.md): no button, nor the words under it
+  ok(await p.evaluate(() => !document.getElementById("mCard") && !document.getElementById("daySheet").innerText.includes("宣言カード") && !document.getElementById("daySheet").innerText.includes("待ち受けや、人に見せるときに")), "⑥ 宣言カードを画像で保存: taken out (2026-12-05)");
   // ① 曜日 from the menu; ② 手ごたえ; ⑧ the chart's keys (taken out)
   await p.click('.m-cell[data-k="0"] [data-role="open"]'); await p.waitForTimeout(500);
   await menuOf(p, 2); await p.waitForTimeout(300);

@@ -2,10 +2,10 @@
 // drawn with one of Lucide's icons, not as an emoji. The 24 in the chart's 絵文字 (named for VoiceOver: 本, えんぴつ, …), one
 // pressed picks it (kept as the same emoji as before) and says 「絵文字を「本」にしました」, pressed again takes it off; the
 // heading and the line under it as they were. Before the goal's name on its block, in 今週の時間の配分, ○年の目標, 目標のつながり,
-// あと少しの目標 and しばらく進めていない目標, those picked before too: its icon. The 宣言カード (a picture): the icon in
-// the goal's colour where the emoji was. Dark: the icons in the text's colour. 320 wide: the icons inside their buttons,
+// あと少しの目標 and しばらく進めていない目標, those picked before too: its icon. (The 宣言カード, a picture with the icon in
+// the goal's colour where the emoji was, was taken out since at the user's call, 2026-12-05: goalnocard has it.) Dark: the
+// icons in the text's colour. 320 wide: the icons inside their buttons,
 // no sideways scroll; no errors; the real notification server never asked
-const fs = require("fs");
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -83,20 +83,8 @@ const allRight = (marks) => marks.length > 0 && marks.every((m) => m.alone && m.
   ok((await goal(p, "g1")).emo === undefined && (await status(p)).includes("絵文字をはずしました") && !(await p.$("#mEmo .emo-btn[aria-pressed=true]")), "3. 本 again: taken off", [(await goal(p, "g1")).emo, await status(p)]);
   await p.locator('#mEmo .emo-btn[aria-label="絵文字 話す"]').click(); await wait(p, 500);
   ok((await goal(p, "g1")).emo === "🗣️", "3. 話す: kept as 🗣️");
-  // 4. 宣言カード: the icon in the goal's colour where the emoji was (no emoji written); its line beside it empty
-  await p.evaluate(() => { window.__ft = []; window.__st = 0; const C = CanvasRenderingContext2D.prototype, f = C.fillText, s = C.stroke;
-    C.fillText = function (t, ...a) { window.__ft.push(String(t)); return f.call(this, t, ...a); };
-    C.stroke = function (...a) { if (a[0] instanceof Path2D) window.__st++; return s.apply(this, a); }; });
-  const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 8000 }).catch(() => null), p.click("#mCard")]);
-  const png = dl ? fs.readFileSync(await dl.path()).toString("base64") : "";
-  const card = png ? await p.evaluate(async (b64) => {
-    const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode();
-    const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const x = c.getContext("2d"); x.drawImage(img, 0, 0);
-    const ink = (l, t, w, h) => { const d = x.getImageData(l, t, w, h).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 700) n++; return n; };
-    return { w: img.width, icon: ink(120, 208, 88, 88), beside: ink(260, 208, 88, 88), written: window.__ft, strokes: window.__st };
-  }, png) : null;
-  ok(card && card.w === 1080 && card.icon > 300 && card.beside === 0, "4. 宣言カード: the icon drawn where the emoji was, nothing beside it", card && { w: card.w, icon: card.icon, beside: card.beside });
-  ok(card && card.written.includes("わたしの目標") && !card.written.some((t) => EMOS.some((e) => t.includes(e))) && card.strokes >= 3, "4. 宣言カード: no emoji written, the icon's lines stroked", card && { written: card.written, strokes: card.strokes });
+  // 4. 宣言カード: taken out at the user's call (2026-12-05, tools/REMOVED.md): no button to draw it (goalnocard has it)
+  ok(!(await p.$("#mCard")), "4. 宣言カード: taken out (2026-12-05), no button");
   await p.click("#sheetDone"); await wait(p, 500);
   ok(!p.errs.length && !p.real.length, "4. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.close();
