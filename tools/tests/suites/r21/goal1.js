@@ -1,4 +1,5 @@
-// 目標 ①〜⑩ (on the hooked copy at 8768 for the alarms)
+// 目標 ①〜⑩ (on the hooked copy at 8768 for the alarms; ⑥ この目標を複製, taken out at the user's call since, 2026-12-05:
+// checked gone)
 process.env.URL0 = process.env.URL0 || "http://localhost:8768/";
 const { chromium } = require("playwright");
 const { URL0, P, at, phone, seed } = require("./lib");
@@ -29,15 +30,6 @@ const close = async (p) => { for (let i = 0; i < 3 && await p.evaluate(() => doc
 const img = async (p) => Buffer.from(await p.evaluate(() => { const c = document.createElement("canvas"); c.width = 64; c.height = 36; const g = c.getContext("2d"); g.fillStyle = "#2a8"; g.fillRect(0, 0, 64, 36); return c.toDataURL("image/jpeg").split(",")[1]; }), "base64");
 // the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
 const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
-// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
-// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
-const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
-async function putBack(p, kept) {
-  const q = await p.context().newPage();
-  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
-  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
-  await q.close(); await p.waitForTimeout(600);
-}
 
 (async () => {
   const b = await chromium.launch();
@@ -95,17 +87,10 @@ async function putBack(p, kept) {
   ok(await p.locator("#mPhoto img").count() === 1 && (await toast(p)).includes("写真を付けました"), "⑧ a photo in the sheet");
   await close(p);
   ok(await p.locator(".goal", { hasText: "TOEIC" }).locator("img.goal-photo").count() === 1, "⑧ over its block");
-  // ⑥ a copy
+  // ⑥ a copy (この目標を複製): taken out at the user's call (2026-12-05, tools/REMOVED.md): no button, not the words under
+  // it; no goal added
   await openGoal(p, "TOEIC");
-  const kept6 = await keep(p);
-  await p.click("#mCopy"); await p.waitForTimeout(800);
-  const gs = await ls(p, "goals"), cp = gs.find((g) => !["g1", "g2"].includes(g.id));
-  ok(cp && cp.title === "TOEIC 800点" && cp.deadline === "2027-01-31" && cp.mandala[0].c[0].t === "単語帳1周" && !cp.mandala[0].c[0].d && !cp.mandala[1].d && cp.mandala[2].m === "公式問題集を2回" && cp.link.since === today && !cp.notes, "⑥ a copy: its cells and memos, unchecked, counted from today", cp);
-  ok((await txt(p, "#mProgress")).includes("マス 0%") && (await toast(p)).includes("複製しました"), "⑥ opened straight away", await toast(p));
-  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back, for what follows)
-  ok(await noUndo(p), "⑥ said, with no 元に戻す");
-  await putBack(p, kept6);
-  ok((await ls(p, "goals")).length === 2, "⑥ (put back as it was kept)");
+  ok(await p.evaluate(() => !document.getElementById("mCopy") && !["この目標を複製", "チェックを外して新しい目標"].some((w) => document.getElementById("daySheet").innerText.includes(w))) && (await ls(p, "goals")).length === 2, "⑥ この目標を複製: taken out (2026-12-05), no button, not its words, no goal added", (await ls(p, "goals")).map((g) => g.id));
   await p.goto(URL0 + "#goal"); await p.reload(); await p.waitForTimeout(800);
   // ⑨ looked for: a goal, its cells and a cell's memo
   await p.fill("#goalFind", "問題集"); await p.waitForTimeout(300);

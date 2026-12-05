@@ -1,10 +1,10 @@
 // 目標 (the user's call, 2026-12-05, asked twice: 「目標ページの「表（CSV）で書き出す マスを1行ずつ、段・達成した日・期限・数・
 // メモなどと一緒に、表計算のアプリで開ける形で書き出します。」機能を削除して」): a goal's chart without 表（CSV）で書き出す nor
 // the words under it, for a goal going on (its cells counted, with 期限 and memos, as the table had them) and for one
-// achieved; nothing downloaded. この目標を複製 right under 分割の回数's words now (ファイルで送る and 宣言カードを画像で保存,
-// between them, taken out too since, at the user's call, 2026-12-05). 目標でできること's 送る・書き出す without 表（CSV）
-// (nor ファイルで送る since). 記録's own 表にして書き出す（CSV） kept. The goals kept as they were. 320 wide, no sideways
-// scroll; no errors; the real notification server never asked
+// achieved; nothing downloaded. この目標を保留にする right under 分割の回数's words now (ファイルで送る, 宣言カードを画像で保存
+// and この目標を複製, between them, taken out too since, at the user's call, 2026-12-05). 目標でできること without
+// 送る・書き出す (its 表（CSV）, ファイルで送る and 複製 all taken out). 記録's own 表にして書き出す（CSV） kept. The goals kept
+// as they were. 320 wide, no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -27,8 +27,8 @@ const look = (p, GONE) => p.evaluate((GONE) => {
   const d = document.getElementById("daySheet"), vis = (x) => !!x && x.getClientRects().length > 0, t = (id) => document.getElementById(id)?.textContent.trim();
   const foot = [...d.querySelectorAll("p.group-foot")].find((x) => x.textContent.startsWith("減らしても"));
   return { btn: !!document.getElementById("mCsv"), words: GONE.filter((w) => d.innerText.includes(w)),
-    copy: vis(document.getElementById("mCopy")) && t("mCopy"),
-    afterSplit: !!foot && !!foot.nextElementSibling?.querySelector("#mCopy") };
+    copy: !!document.getElementById("mCopy"), pause: vis(document.getElementById("mPause")) && t("mPause"),
+    afterSplit: !!foot && !!foot.nextElementSibling?.querySelector("#mPause") };
 }, GONE);
 const side = (p) => p.evaluate(() => { const d = document.getElementById("daySheet"); return Math.max(document.documentElement.scrollWidth - innerWidth, d.open ? d.scrollWidth - d.clientWidth : 0); });
 const closeSheet = async (p) => {
@@ -52,12 +52,12 @@ async function device(b, o = {}) {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. a goal going on: no 表（CSV）で書き出す, not its words; この目標を複製 right under 分割の回数's words (ファイルで送る and
-  // 宣言カードを画像で保存 taken out too, 2026-12-05)
+  // 1. a goal going on: no 表（CSV）で書き出す, not its words; この目標を保留にする right under 分割の回数's words (ファイルで送る,
+  // 宣言カードを画像で保存 and この目標を複製 taken out too, 2026-12-05)
   await open(p, "TOEIC 800点をとる");
   let s = await look(p, GONE);
   ok(!s.btn && !s.words.length, "1. going on: no 表（CSV）で書き出す, not the words under it", s);
-  ok(s.copy === "この目標を複製" && s.afterSplit, "1. この目標を複製 kept, right under 分割の回数's words (ファイルで送る and 宣言カード taken out too, 2026-12-05)", s);
+  ok(!s.copy && s.pause === "この目標を保留にする" && s.afterSplit, "1. この目標を保留にする right under 分割の回数's words (ファイルで送る, 宣言カード and 複製 taken out too, 2026-12-05)", s);
   await closeSheet(p);
 
   // 2. an achieved goal (under 達成): no 表（CSV）で書き出す either
@@ -68,12 +68,12 @@ async function device(b, o = {}) {
   await closeSheet(p);
   await p.click('#goalFilters [data-filter="active"]'); await wait(p, 400);
 
-  // 3. 目標でできること: 送る・書き出す without 表（CSV） (nor ファイルで送る since, 2026-12-05); no CSV anywhere in it
+  // 3. 目標でできること: no 送る・書き出す (its 表（CSV）, ファイルで送る and 複製 all taken out, 2026-12-05); no CSV anywhere in it
   await p.click("#goalSettings"); await wait(p, 600);
   await p.click("#goalHelpOpen"); await wait(p, 400);
   const rows = await p.evaluate(() => [...document.querySelectorAll("#goalHelpList dt")].map((d) => [d.textContent.trim(), d.nextElementSibling?.textContent.trim() || ""]));
   const send = rows.find(([t]) => t === "送る・書き出す");
-  ok(send && send[1] === "複製。", "3. できること: 送る・書き出す without 表（CSV） (nor ファイルで送る, 2026-12-05)", send);
+  ok(rows.length > 0 && !send, "3. できること: no 送る・書き出す (表（CSV）, ファイルで送る and 複製 taken out, 2026-12-05)", send);
   ok(!rows.some(([t, d]) => /CSV|表計算/.test(t + d)), "3. できること: no CSV anywhere", rows.filter(([t, d]) => /CSV|表計算/.test(t + d)));
   await p.click("#goalHelpClose"); await wait(p, 200);
   await closeSheet(p);
@@ -89,7 +89,7 @@ async function device(b, o = {}) {
   const q = await device(b, { viewport: { width: 320, height: 700 } });
   await open(q, "TOEIC 800点をとる");
   s = await look(q, GONE);
-  ok(!s.btn && !s.words.length && s.copy && (await side(q)) <= 0, "5. 320 wide: no 表（CSV）で書き出す, no sideways scroll", { s, side: await side(q) });
+  ok(!s.btn && !s.words.length && !s.copy && s.afterSplit && (await side(q)) <= 0, "5. 320 wide: no 表（CSV）で書き出す, no sideways scroll", { s, side: await side(q) });
   ok(!q.errs.length && !q.real.length, "5. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 
   await b.close();

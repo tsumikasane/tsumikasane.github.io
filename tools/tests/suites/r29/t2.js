@@ -1,5 +1,5 @@
 // 目標 その2: the insides (through the hook build at 8773): ⑩'s notifications, ② the weeks gone by, ⑥ words for other goals,
-// ⑧ deeper charts, ③ when little is left, ① the middle of a counted cell, a ToDo's, the copy, ⑦ the picture's colours
+// ⑧ deeper charts, ③ when little is left, ① the middle of a counted cell, a ToDo's, the copy (taken out, 2026-12-05), ⑦ the picture's colours
 process.env.URL0 = process.env.URL0 || "http://localhost:8773/";
 const { chromium } = require("playwright");
 const fs = require("fs");
@@ -92,10 +92,9 @@ const G = (id, title, extra = {}) => ({ id, title, criterion: "達成", deadline
   await p.click(".m-center [data-role=check]"); await p.waitForTimeout(500);
   ok((await goal(p, "c1")).mandala[0].v === 2 && !(await goal(p, "c1")).mandala[0].d, "① its check pressed: 2/3, to do", (await goal(p, "c1")).mandala[0]);
   await p.click("#sheetCancel"); await p.waitForTimeout(400);
-  // the copy keeps the numbers and colours, not the counts
-  await p.click("#mCopy"); await p.waitForTimeout(800);
-  const copy = (await ls(p, "goals")).find((g) => g.id !== "c1");
-  ok(copy && copy.mandala[0].n === 3 && copy.mandala[0].v === undefined && copy.mandala[0].log === undefined && !copy.mandala[0].d, "複製: the number kept, the count not", copy?.mandala[0]);
+  // (the copy, この目標を複製, which kept the numbers and colours and not the counts: taken out at the user's call, 2026-12-05,
+  // tools/REMOVED.md): no button, no goal added
+  ok(!(await p.$("#mCopy")) && JSON.stringify((await ls(p, "goals")).map((g) => g.id)) === JSON.stringify(["c1"]), "複製: taken out (2026-12-05), no button, no goal added", (await ls(p, "goals")).map((g) => g.id));
   await p.click("#sheetDone"); await p.waitForTimeout(400);
 
   // ⑦ the picture: 単語's block in its blue, 文法's in the goal's mint

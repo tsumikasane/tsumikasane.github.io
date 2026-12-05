@@ -1,8 +1,9 @@
 // 目標 (the user's call, 2026-12-05, asked twice: 「目標ページの「ファイルで送る マスやメモ・中間目標などをそのまま1つのファイルに
 // します（ToDo・予定・写真は入りません）。」機能を削除して」): a goal's chart without ファイルで送る nor the words under it, for a
 // goal going on (with memos and a 中間目標, as the file had them) and for one achieved; nothing downloaded.
-// この目標を複製 right under 分割の回数's words now (宣言カードを画像で保存, between them, taken out too since, at the user's
-// call, 2026-12-05). 目標でできること's 送る・書き出す without ファイルで送る. The goals kept as they were. 320 wide, no sideways scroll; no errors; the real notification server never asked
+// この目標を保留にする right under 分割の回数's words now (宣言カードを画像で保存 and この目標を複製, between them, taken out
+// too since, at the user's call, 2026-12-05). 目標でできること without 送る・書き出す (its ファイルで送る and 複製 taken out).
+// The goals kept as they were. 320 wide, no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -25,8 +26,8 @@ const look = (p, GONE) => p.evaluate((GONE) => {
   const d = document.getElementById("daySheet"), vis = (x) => !!x && x.getClientRects().length > 0, t = (id) => document.getElementById(id)?.textContent.trim();
   const foot = [...d.querySelectorAll("p.group-foot")].find((x) => x.textContent.startsWith("減らしても"));
   return { btn: !!document.getElementById("mJson"), words: GONE.filter((w) => d.innerText.includes(w)),
-    copy: vis(document.getElementById("mCopy")) && t("mCopy"),
-    afterSplit: !!foot && !!foot.nextElementSibling?.querySelector("#mCopy") };
+    copy: !!document.getElementById("mCopy"), pause: vis(document.getElementById("mPause")) && t("mPause"),
+    afterSplit: !!foot && !!foot.nextElementSibling?.querySelector("#mPause") };
 }, GONE);
 const side = (p) => p.evaluate(() => { const d = document.getElementById("daySheet"); return Math.max(document.documentElement.scrollWidth - innerWidth, d.open ? d.scrollWidth - d.clientWidth : 0); });
 const closeSheet = async (p) => {
@@ -50,12 +51,12 @@ async function device(b, o = {}) {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. a goal going on: no ファイルで送る, not its words; この目標を複製 right under 分割の回数's words (宣言カード taken out too,
-  // 2026-12-05)
+  // 1. a goal going on: no ファイルで送る, not its words; この目標を保留にする right under 分割の回数's words (宣言カード and
+  // この目標を複製 taken out too, 2026-12-05)
   await open(p, "TOEIC 800点をとる");
   let s = await look(p, GONE);
   ok(!s.btn && !s.words.length, "1. going on: no ファイルで送る, not the words under it", s);
-  ok(s.copy === "この目標を複製" && s.afterSplit, "1. この目標を複製 kept, right under 分割の回数's words (宣言カード taken out too, 2026-12-05)", s);
+  ok(!s.copy && s.pause === "この目標を保留にする" && s.afterSplit, "1. この目標を保留にする right under 分割の回数's words (宣言カード and 複製 taken out too, 2026-12-05)", s);
   await closeSheet(p);
 
   // 2. an achieved goal (under 達成): no ファイルで送る either
@@ -66,12 +67,12 @@ async function device(b, o = {}) {
   await closeSheet(p);
   await p.click('#goalFilters [data-filter="active"]'); await wait(p, 400);
 
-  // 3. 目標でできること: 送る・書き出す without ファイルで送る; not anywhere in it
+  // 3. 目標でできること: no 送る・書き出す (its ファイルで送る and 複製 taken out, 2026-12-05); ファイルで送る not anywhere in it
   await p.click("#goalSettings"); await wait(p, 600);
   await p.click("#goalHelpOpen"); await wait(p, 400);
   const rows = await p.evaluate(() => [...document.querySelectorAll("#goalHelpList dt")].map((d) => [d.textContent.trim(), d.nextElementSibling?.textContent.trim() || ""]));
   const send = rows.find(([t]) => t === "送る・書き出す");
-  ok(send && send[1] === "複製。", "3. できること: 送る・書き出す without ファイルで送る", send);
+  ok(rows.length > 0 && !send, "3. できること: no 送る・書き出す (ファイルで送る and 複製 taken out, 2026-12-05)", send);
   ok(!rows.some(([t, d]) => (t + d).includes("ファイルで送る")), "3. できること: no ファイルで送る anywhere", rows.filter(([t, d]) => (t + d).includes("ファイルで送る")));
   await p.click("#goalHelpClose"); await wait(p, 200);
   await closeSheet(p);
@@ -86,7 +87,7 @@ async function device(b, o = {}) {
   const q = await device(b, { viewport: { width: 320, height: 700 } });
   await open(q, "TOEIC 800点をとる");
   s = await look(q, GONE);
-  ok(!s.btn && !s.words.length && s.copy && (await side(q)) <= 0, "5. 320 wide: no ファイルで送る, no sideways scroll", { s, side: await side(q) });
+  ok(!s.btn && !s.words.length && !s.copy && s.afterSplit && (await side(q)) <= 0, "5. 320 wide: no ファイルで送る, no sideways scroll", { s, side: await side(q) });
   ok(!q.errs.length && !q.real.length, "5. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 
   await b.close();

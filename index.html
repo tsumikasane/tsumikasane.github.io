@@ -10628,9 +10628,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- (目標 その8 ⑥ 宣言カードを画像で保存, the goal as a card, a picture, with the words under it 「目標・達成基準・期限・
              なぜと、いまの進み具合を1枚の画像にします。待ち受けや、人に見せるときに。」: taken out at the user's call (2026-12-05,
              asked twice, tools/REMOVED.md); the goal and its cells stay as they are -->
-        <!-- ⑥ a copy, its chart unchecked, for another go (the user's call, 2026-11-10) -->
-        <div class="card"><button type="button" class="link-btn sheet-del" id="mCopy">この目標を複製</button></div>
-        <p class="group-foot">マスの中身ごと、チェックを外して新しい目標にします。</p>
+        <!-- (⑥ この目標を複製, a copy of the goal, its chart unchecked, for another go, with the words under it 「マスの中身ごと、
+             チェックを外して新しい目標にします。」: taken out at the user's call (2026-12-05, asked twice, tools/REMOVED.md); the
+             goal and its cells stay as they are. A cell's 「このマスを複製」 and 「ほかの目標へ複製」 kept) -->
         <!-- 保留: a goal set aside for now, and back (the user's call: one given up could only be deleted) -->
         <div class="card"><button type="button" class="link-btn sheet-del" id="mPause">この目標を保留にする</button></div>
         <p class="group-foot" id="mPauseFoot"></p>
@@ -25066,7 +25066,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 17:20"; // 44a5ca57 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 17:30"; // 67e67b09 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -29543,26 +29543,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   $("goalReviewAt").addEventListener("change", (ev) => { if (/^\d\d:\d\d$/.test(ev.target.value)) saveGoalReview({ at: ev.target.value }); });
   $("goalSettings").addEventListener("click", (ev) => openSettings(ev.detail === 0, "goal"));
 
-  // ⑥ a copy of the goal for another go (the user's call): its name, 達成基準, 分割, memo, records it is joined to (counted
-  // from today) and every cell with its memo and ×, unchecked and with no ToDo; its 期限 the same while it is still to
-  // come, else as far from today as the goal's was from its making. Opened straight away, with 元に戻す
-  function copyGoal() {
-    commitChartText(); saveGoalEdit();
-    const g = goals.get(mandalaGoal);
-    if (!g) return;
-    const strip = (cells) => (Array.isArray(cells) ? cells.map((c) => (c ? dropUndef({ t: c.t, x: c.x || undefined, m: c.m || undefined, co: c.co || undefined, n: c.n || undefined, u: c.u || undefined, c: strip(c.c) }) : null)) : undefined); // (目標 その2 ①⑦ kept)
-    const span = Math.max(7, daysBetween(goalStartDay(g), g.deadline || addDays(goalStartDay(g), 30)));
-    const deadline = isDay(g.deadline || "") && g.deadline > todayKey ? g.deadline : addDays(todayKey, span);
-    const copy = dropUndef({ title: g.title, criterion: criterionText(g) || "達成する", deadline, depth: goalDepth(g), memo: g.memo || undefined, mandala: strip(g.mandala),
-      link: g.link?.kind ? dropUndef({ ...g.link, since: todayKey }) : undefined, done: false, createdAt: Date.now() });
-    act(async () => {
-      const id = await goals.add(copy);
-      mandalaGoal = chartReturnId = id; mPath = []; mOverview = false; mWholeFrom = []; chartFromDay = false; mList = false;
-      showChartLevel();
-      flash(`「${clip(oneLine(g.title), 20)}」を複製しました（期限 ${fmtDay(deadline)}）`, () => takeBack(goals, [id]));
-    });
-  }
-  $("mCopy").addEventListener("click", copyGoal);
+  // (⑥ この目標を複製: a copy of the goal for another go, its name, 達成基準, 分割, memo, the records it was joined to and
+  // every cell, unchecked, opened straight away: taken out at the user's call, 2026-12-05, tools/REMOVED.md. A cell's copy
+  // (目標 その9 ⑩, 「このマスを複製」) and the copy into another goal (目標 その12 ⑦, 「ほかの目標へ複製」) kept)
 
   // ⑦ a cell's memo (the user's call): from its 長押し menu, written under the chart and kept with the cell (cell.m); a
   // cell with one has a mark. Its web addresses open under it
@@ -41854,8 +41837,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["この目標のToDo・予定", "マスから入れたToDoと予定。"],
       ["ふりかえり・見直し", "日付つきのふりかえり（書きなおし・★・まとめて文字で送る）と、1週間の見直し。"],
       ["日記でふれた日", "日記にこの目標の言葉が出てきた日。押すとその日の日記が開きます。"],
-      ["グラフと記録", "要素ごとの進み具合・進み具合の推移・進めた日・よく進める曜日・これまでを再生・これまでの歩み。"],
-      ["送る・書き出す", "複製。"]]], // (文字で送る, 表（CSV） and ファイルで送る taken out, 2026-12-05)
+      ["グラフと記録", "要素ごとの進み具合・進み具合の推移・進めた日・よく進める曜日・これまでを再生・これまでの歩み。"]]],
+    // (送る・書き出す: 文字で送る, 表（CSV）, ファイルで送る and 複製, all of it taken out at the user's call, 2026-12-05)
     ["目標の設定", [
       ["目標のページに出すもの", "目標のページのカードを、出す・出さないで選べます。"],
       ["お知らせ", "見直し・マスの期限・期限（1か月前〜当日）。"],

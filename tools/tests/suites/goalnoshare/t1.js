@@ -1,8 +1,9 @@
 // 目標 (the user's call, 2026-12-05, asked twice: 「目標ページの「文字で送る（LINEなど） 目標・達成基準・期限と、マスを ✅ と ⬜
 // で送れます。人に宣言したいときに。」の機能を削除して」): a goal's chart without 文字で送る（LINEなど） nor the words under it,
-// for a goal going on and for one achieved; nothing handed to the share sheet. この目標を複製 right under 分割の回数's words
-// (表（CSV）で書き出す, ファイルで送る and 宣言カードを画像で保存, between them, taken out too since, at the user's call, 2026-12-05);
-// ふりかえりを文字で送る kept. 目標でできること's 送る・書き出す without 文字で送る (nor 表（CSV） and ファイルで送る since).
+// for a goal going on and for one achieved; nothing handed to the share sheet. この目標を保留にする right under 分割の回数's
+// words (表（CSV）で書き出す, ファイルで送る, 宣言カードを画像で保存 and この目標を複製, between them, taken out too since, at the
+// user's call, 2026-12-05); ふりかえりを文字で送る kept. 目標でできること without 送る・書き出す (its 文字で送る, 表（CSV）,
+// ファイルで送る and 複製 all taken out).
 // The goals kept as they were. 320 wide, no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -26,8 +27,8 @@ const look = (p, GONE) => p.evaluate((GONE) => {
   const d = document.getElementById("daySheet"), vis = (x) => !!x && x.getClientRects().length > 0, t = (id) => document.getElementById(id)?.textContent.trim();
   const foot = [...d.querySelectorAll("p.group-foot")].find((x) => x.textContent.startsWith("減らしても"));
   return { btn: !!document.getElementById("mShare"), words: GONE.filter((w) => d.innerText.includes(w)), shared: window.__shared.length,
-    copy: vis(document.getElementById("mCopy")) && t("mCopy"),
-    afterSplit: !!foot && !!foot.nextElementSibling?.querySelector("#mCopy"),
+    copy: !!document.getElementById("mCopy"), pause: vis(document.getElementById("mPause")) && t("mPause"),
+    afterSplit: !!foot && !!foot.nextElementSibling?.querySelector("#mPause"),
     notes: vis(document.getElementById("mNotesSendBtn")) && t("mNotesSendBtn") };
 }, GONE);
 const side = (p) => p.evaluate(() => { const d = document.getElementById("daySheet"); return Math.max(document.documentElement.scrollWidth - innerWidth, d.open ? d.scrollWidth - d.clientWidth : 0); });
@@ -56,12 +57,12 @@ async function device(b, o = {}) {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. a goal going on: no 文字で送る（LINEなど）, not its words; この目標を複製 under 分割の回数's words; ふりかえりを文字で送る
-  // kept
+  // 1. a goal going on: no 文字で送る（LINEなど）, not its words; この目標を保留にする under 分割の回数's words (この目標を複製
+  // taken out too, 2026-12-05); ふりかえりを文字で送る kept
   await open(p, "英検2級に合格する");
   let s = await look(p, GONE);
   ok(!s.btn && !s.words.length, "1. going on: no 文字で送る（LINEなど）, not the words under it", s);
-  ok(s.copy === "この目標を複製" && s.afterSplit, "1. この目標を複製 under 分割の回数's words (表（CSV）で書き出す, ファイルで送る and 宣言カード taken out too, 2026-12-05)", s);
+  ok(!s.copy && s.pause === "この目標を保留にする" && s.afterSplit, "1. この目標を保留にする under 分割の回数's words (表（CSV）で書き出す, ファイルで送る, 宣言カード and 複製 taken out too, 2026-12-05)", s);
   ok(s.notes === "ふりかえりを文字で送る（1件）", "1. ふりかえりを文字で送る kept", s);
   ok(!s.shared, "1. nothing handed to the share sheet", s);
   await closeSheet(p);
@@ -74,13 +75,13 @@ async function device(b, o = {}) {
   await closeSheet(p);
   await p.click('#goalFilters [data-filter="active"]'); await wait(p, 400);
 
-  // 3. 目標でできること: 送る・書き出す without 文字で送る (nor 表（CSV） and ファイルで送る since, 2026-12-05; ふりかえり's
-  // まとめて文字で送る kept)
+  // 3. 目標でできること: no 送る・書き出す (its 文字で送る, 表（CSV）, ファイルで送る and 複製 all taken out, 2026-12-05;
+  // ふりかえり's まとめて文字で送る kept)
   await p.click("#goalSettings"); await wait(p, 600);
   await p.click("#goalHelpOpen"); await wait(p, 400);
   const rows = await p.evaluate(() => [...document.querySelectorAll("#goalHelpList dt")].map((d) => [d.textContent.trim(), d.nextElementSibling?.textContent.trim() || ""]));
   const send = rows.find(([t]) => t === "送る・書き出す");
-  ok(send && send[1] === "複製。", "3. できること: 送る・書き出す without 文字で送る", send);
+  ok(rows.length > 0 && !send, "3. できること: no 送る・書き出す (文字で送る, 表（CSV）, ファイルで送る and 複製 taken out, 2026-12-05)", send);
   ok(J(rows.filter(([t, d]) => (t + d).includes("文字で送る")).map(([t]) => t)) === J(["ふりかえり・見直し"]), "3. できること: 文字で送る only in ふりかえり's", rows.filter(([t, d]) => (t + d).includes("文字で送る")));
   await p.click("#goalHelpClose"); await wait(p, 200);
   await closeSheet(p);
@@ -94,7 +95,7 @@ async function device(b, o = {}) {
   const q = await device(b, { viewport: { width: 320, height: 700 } });
   await open(q, "英検2級に合格する");
   s = await look(q, GONE);
-  ok(!s.btn && !s.words.length && s.copy && (await side(q)) <= 0, "5. 320 wide: no 文字で送る（LINEなど）, no sideways scroll", { s, side: await side(q) });
+  ok(!s.btn && !s.words.length && !s.copy && s.afterSplit && (await side(q)) <= 0, "5. 320 wide: no 文字で送る（LINEなど）, no sideways scroll", { s, side: await side(q) });
   ok(!q.errs.length && !q.real.length, "5. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 
   await b.close();

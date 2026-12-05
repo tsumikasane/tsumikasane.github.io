@@ -3,7 +3,7 @@
 // ファイルから目標を読み込む, neither its button, its file input, its panel nor the words under it (文字から目標を作る, beside it,
 // was taken out after it at the user's call, 2026-12-04: goalnotext has it). 「ファイルで送る」 under a goal's chart: taken
 // out too since (the user's call, 2026-12-05: goalnojson has it); nothing of the reading in there. 目標でできること without
-// the reading in; 送る・書き出す without ファイルで送る since. A goal read in from a file before kept as it was, its cells, memo and 中間目標.
+// the reading in; no 送る・書き出す since (its ファイルで送る and 複製 taken out, 2026-12-05). A goal read in from a file before kept as it was, its cells, memo and 中間目標.
 // 320 wide, no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -57,13 +57,13 @@ async function device(b, o = {}) {
   ok(!(await p.$("#mJson")) && !words.length, "3. the chart: nothing of the reading in (ファイルで送る taken out too, 2026-12-05)", words);
   await closeSheet(p); await wait(p, 300);
 
-  // 4. 目標でできること: no reading in anywhere; 送る・書き出す without ファイルで送る (2026-12-05)
+  // 4. 目標でできること: no reading in anywhere; no 送る・書き出す (its ファイルで送る and 複製 taken out, 2026-12-05)
   await p.click("#goalSettings"); await wait(p, 600);
   await p.click("#goalHelpOpen"); await wait(p, 400);
   const help = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#goalHelpList .help-group")].map((s) => [s.querySelector("h4").textContent.trim(), [...s.querySelectorAll("dt")].map((d) => [d.textContent.trim(), d.nextElementSibling?.textContent.trim()])])));
   const rows = Object.values(help).flat();
   ok(!rows.some(([t, d]) => (t + d).includes("読み込")), "4. できること: no reading in", help["新しい目標"]);
-  ok(rows.some(([t, d]) => t === "送る・書き出す" && d === "複製。"), "4. できること: 送る・書き出す without ファイルで送る (2026-12-05)", rows.find(([t]) => t === "送る・書き出す"));
+  ok(rows.length > 0 && !rows.some(([t]) => t === "送る・書き出す"), "4. できること: no 送る・書き出す (ファイルで送る and 複製 taken out, 2026-12-05)", rows.find(([t]) => t === "送る・書き出す"));
   await p.click("#goalHelpClose"); await wait(p, 200);
   await closeSheet(p);
 
