@@ -40,7 +40,8 @@ async function putBack(p, kept) {
   // ⑧ ポイントの内訳: taken out with ごほうびポイント at the user's call (2026-11-30, tools/REMOVED.md)
   ok(!(await p.$("#goalPointsBreak, #goalPoints, .gp-break-list")), "⑧ (taken out) no ポイントの内訳");
 
-  // ④ まとめて選ぶ: 保留にする for two (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back, for what follows)
+  // ④ まとめて選ぶ (保留にする and 保留をやめる for them at once: taken out with 保留 at the user's call, 2026-12-05,
+  // tools/REMOVED.md; goalnopause has the rest)
   await p.click("#goalPickStart"); await p.waitForTimeout(400);
   ok((await txt(p, "#goalPickBar .gpk-head strong")) === "目標を押して選んでください", "④ picking");
   await block(p, "TOEIC").click(); await p.waitForTimeout(300);
@@ -49,14 +50,11 @@ async function putBack(p, kept) {
   await block(p, "部屋を片づける").click(); await p.waitForTimeout(300);
   await block(p, "部屋を片づける").click(); await p.waitForTimeout(300);
   ok((await txt(p, "#goalPickBar .gpk-head strong")) === "2件を選んでいます", "④ pressed again: let go, and picked again");
-  const kept4 = await keep(p);
-  await p.locator("#goalPickBar .chip-btn", { hasText: "保留にする" }).click(); await p.waitForTimeout(600);
+  const bar4 = await p.$$eval("#goalPickBar .gpk-acts > *", (x) => x.map((b) => b.textContent.trim()));
+  ok(bar4.length > 0 && !bar4.some((t) => t.includes("保留")), "④ (保留 taken out, 2026-12-05) no 保留にする nor 保留をやめる on the bar", bar4);
+  await p.click("#goalPickEnd"); await p.waitForTimeout(300);
   let g1 = await goal(p, "g1"), g3 = await goal(p, "g3");
-  ok(g1.pausedAt > 0 && g3.pausedAt > 0 && (await status(p)).includes("2件を保留にしました") && !(await p.$("#goalPickEnd")), "④ both on hold, picking over", await status(p));
-  ok(await noUndo(p), "④ said, with no 元に戻す");
-  await putBack(p, kept4);
-  g1 = await goal(p, "g1"); g3 = await goal(p, "g3");
-  ok(!g1.pausedAt && !g3.pausedAt && !(await p.$(".goal.paused")), "④ (put back as it was kept: under way on the page)");
+  ok(!g1.pausedAt && !g3.pausedAt && !(await p.$(".goal.paused")) && !(await p.$("#goalList.picking")), "④ おわる: the two under way as they were");
   // 分類 for one
   await p.click("#goalPickStart"); await p.waitForTimeout(300);
   await block(p, "社会人になるまでに").click(); await p.waitForTimeout(300);

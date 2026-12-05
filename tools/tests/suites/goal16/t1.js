@@ -104,26 +104,15 @@ async function putBack(p, kept) {
   await p.click("#mNoteClose"); await p.waitForTimeout(300);
   await done(p);
 
-  // ③ 期間を決めて保留: 部屋を片づける for a week
+  // ③ 期間を決めて保留 (1週間・2週間・1か月, back by itself that day, said then and in a notification at 9:00): taken out with
+  // 保留 at the user's call (2026-12-05, tools/REMOVED.md; goalnopause has the rest): not on the chart, nothing on the block,
+  // no notification, the goal under way as it was
   await open(p, "部屋を片づける");
-  await p.click('#mPauseFor [data-days="7"]'); await p.waitForTimeout(600);
-  let g3 = await goal(p, "g3");
-  ok(g3.pausedAt > 0 && g3.pauseFor === g3.pausedAt && g3.resumeOn === "2026-11-22" && (await status(p)).includes("「部屋を片づける」を 11月22日（日）まで保留にしました") && (await txt(p, "#mPauseFor")) === "11月22日（日）に、ひとりでに再開します。", "③ on hold for a week", [g3.resumeOn, await status(p)]);
+  ok(!(await p.$("#mPauseFor")) && !(await p.evaluate(() => document.getElementById("daySheet").innerText.includes("保留"))), "③ (taken out) no 期間を決めて保留 on the chart");
   await done(p);
-  ok((await p.locator(".goal", { has: p.locator(".title", { hasText: "部屋を片づける" }) }).locator(".g16-resume").textContent()) === "11/22に再開", "③ said on its block");
-  const ra = (await tags(p)).find((a) => a.tag === "goal-resume:g3");
-  ok(ra && new Date(ra.at).toISOString() === "2026-11-22T00:00:00.000Z" && ra.body === "保留が終わりました。きょうから再開です。", "③ a notification that day", ra);
-  // the day come: back by itself
-  await p.clock.setFixedTime(new Date("2026-11-22T10:00:00+09:00"));
-  await p.reload(); await p.waitForTimeout(1500);
-  g3 = await goal(p, "g3");
-  ok(!g3.pausedAt && !g3.resumeOn && (await status(p)).includes("「部屋を片づける」の保留が終わって、再開しました"), "③ back by itself that day", [g3.pausedAt, await status(p)]);
-  // (its 元に戻す, on hold still with no day to come back: taken out at the user's call, 2026-12-02): under way, not said
-  // again at the next opening
-  ok(await noUndo(p), "③ said, with no 元に戻す");
-  await p.reload(); await p.waitForTimeout(1500);
-  g3 = await goal(p, "g3");
-  ok(!g3.pausedAt && !(await status(p)).includes("再開しました") && !(await tags(p)).some((a) => a.tag === "goal-resume:g3"), "③ and so it stays (under way, not said again)", [g3.pausedAt, await status(p)]);
+  ok(!(await p.$(".g16-resume")) && !(await tags(p)).some((a) => a.tag.startsWith("goal-resume:")), "③ (taken out) nothing said on the block, no notification");
+  const g3 = await goal(p, "g3");
+  ok(!g3.pausedAt && !g3.resumeOn && !g3.pauseFor, "③ (taken out) the goal under way as it was", g3);
 
   ok(!p.errs.length, "no errors", p.errs);
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

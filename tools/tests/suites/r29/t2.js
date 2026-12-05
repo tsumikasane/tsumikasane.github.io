@@ -19,7 +19,7 @@ const G = (id, title, extra = {}) => ({ id, title, criterion: "達成", deadline
   // ⑩ notifications: 7 days after the last step (11/8 21:00 → 11/15, then every 7 days), at 9:00, naming the next step
   const N1 = G("n1", "TOEIC 800点", { nudge: 7, mandala: [{ t: "単語", c: [{ t: "単語帳1周", d: true, at: T("2026-11-08", 21) }, { t: "単語帳2周" }, null, null, null, null, null, null] }, { t: "文法" }, null, null, null, null, null, null] });
   const N2 = G("n2", "ギター", { nudge: 3 }); // nothing done since 8/1: every 3 days, the next after today's 9:00
-  const N3 = G("n3", "休止中", { nudge: 3, pausedAt: T("2026-11-01") });
+  const N3 = G("n3", "やめた", { nudge: 3, quit: { at: T("2026-11-01") }, pausedAt: T("2026-11-01") }); // (one on hold before 保留 was taken out, 2026-12-05: one given up)
   const N4 = G("n4", "通知なし");
   await seed(p, { goals: [N1, N2, N3, N4] }, "goal"); await p.waitForTimeout(900);
   let al = (await W("alarms", NOW)).filter((a) => a.tag.startsWith("goal-nudge:"));
@@ -28,7 +28,7 @@ const G = (id, title, extra = {}) => ({ id, title, criterion: "達成", deadline
   ok(a1[0].title === "TOEIC 800点" && a1[0].body === "7日進めていません。次の一歩は「単語帳2周」はどうですか？" && a1[0].url === "./#goal:n1" && a1[1].body.startsWith("14日進めていません"), "⑩ its words", a1.slice(0, 2));
   ok(a1.every((a) => a.at <= NOW + 40 * 864e5), "⑩ within the 40 days");
   ok(a2[0]?.tag === "goal-nudge:n2:2026-11-14" && a2[0].body.startsWith("105日進めていません"), "⑩ long still: the next after today's 9:00 (today's has gone)", a2.slice(0, 1));
-  ok(!al.some((a) => /:n3:|:n4:/.test(a.tag)), "⑩ none on hold, none when off");
+  ok(!al.some((a) => /:n3:|:n4:/.test(a.tag)), "⑩ none given up, none when off");
   const sig0 = await W("sig");
   // a step today: from today
   await p.evaluate(({ P }) => { const gs = JSON.parse(localStorage.getItem(P + "goals")); gs[0].mandala[1].d = true; gs[0].mandala[1].at = Date.now(); localStorage.setItem(P + "goals", JSON.stringify(gs)); }, { P });
@@ -73,10 +73,10 @@ const G = (id, title, extra = {}) => ({ id, title, criterion: "達成", deadline
   // ③ when every cell of a goal is done, it gives none; a goal with nothing but new cells: 次のマス
   const R1 = G("r1", "all done", { mandala: [{ t: "A", d: true, at: T("2026-11-10") }, null, null, null, null, null, null, null] });
   const R2 = G("r2", "fresh", { createdAt: T("2026-11-10"), mandala: [{ t: "first" }, { t: "second" }, null, null, null, null, null, null] });
-  const R3 = G("r3", "paused", { pausedAt: T("2026-11-01"), mandala: [{ t: "p", due: "2026-11-11" }, null, null, null, null, null, null, null] });
+  const R3 = G("r3", "given up", { quit: { at: T("2026-11-01") }, pausedAt: T("2026-11-01"), mandala: [{ t: "p", due: "2026-11-11" }, null, null, null, null, null, null, null] });
   await seed(p, { goals: [R1, R2, R3] }, "goal"); await p.waitForTimeout(900);
   const nx = await W("next");
-  ok(nx.length === 1 && nx[0][0] === "r2" && nx[0][1] === "first" && nx[0][3] === "次のマス", "③ only 次のマス when nothing else; none from done or paused", nx);
+  ok(nx.length === 1 && nx[0][0] === "r2" && nx[0][1] === "first" && nx[0][3] === "次のマス", "③ only 次のマス when nothing else; none from done or given up (保留 taken out, 2026-12-05)", nx);
   ok(await p.evaluate(() => document.querySelectorAll("#goalNext li").length === 1), "③ shown as one");
 
   // ① a counted cell walked into (to split it): its ring in the middle; and its ToDo checked off at the number

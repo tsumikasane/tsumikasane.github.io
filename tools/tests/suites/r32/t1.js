@@ -140,7 +140,7 @@ async function putBack(p, kept) {
   await p.fill("#mQuitWhy", "ほかの目標にしぼるため"); await p.locator("#mQuitCard button", { hasText: "やめる" }).first().click(); await p.waitForTimeout(500);
   let g2 = await goal(p, "g2");
   ok(g2.quit?.why === "ほかの目標にしぼるため" && g2.pausedAt === g2.quit.at, "⑦ given up, why kept", g2.quit);
-  ok(!(await p.evaluate(() => document.getElementById("mQuitInfo").hidden)) && (await txt(p, "#mQuitInfo")).includes("にやめた目標です") && await p.evaluate(() => document.getElementById("mPause").parentElement.hidden), "⑦ its sheet says so, no 保留");
+  ok(!(await p.evaluate(() => document.getElementById("mQuitInfo").hidden)) && (await txt(p, "#mQuitInfo")).includes("にやめた目標です") && await p.evaluate(() => !document.getElementById("mPause")), "⑦ its sheet says so, no 保留");
   ok((await txt(p, "#mDeadlineNote")) === "11/11（水）にやめた", "⑦ under its 期限: やめた, not 保留中", await txt(p, "#mDeadlineNote"));
   await done(p);
   ok(!(await p.evaluate(() => [...document.querySelectorAll(".goal")].some((x) => x.textContent.includes("社会人")))), "⑦ off 進行中");

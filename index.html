@@ -1602,7 +1602,8 @@ button.cat-row:active { background: var(--fill-press); }
 .goal-open { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px var(--space-2); background: transparent; border: 0; border-radius: inherit; color: var(--fg); font: inherit; line-height: 1.3; text-align: left; cursor: pointer; }
 .goal-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
 .goal .title { font-weight: 600; overflow-wrap: anywhere; }
-/* achieved or on hold (保留): the name muted, not struck through (the user's call: a line through looked like given up) */
+/* achieved or given up (やめた): the name muted, not struck through (the user's call: a line through looked like given up)
+   (保留 with them: taken out at the user's call, 2026-12-05, tools/REMOVED.md) */
 .goal.done .title, .goal.paused .title { color: var(--muted); }
 /* a goal held down is picked up and dragged to another place in its section (goalDrag): lifted over the rest, which slide
    out of its way, and not dimmed as a pressed button is. Nothing in a row is picked up as text or given iOS's callout */
@@ -7140,7 +7141,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 .g14-week .chip-btn { min-height: 30px; padding: 0 10px; font-size: var(--t-foot); }
 .g14-stale li { display: flex; align-items: center; padding-inline-end: var(--space-2); }
 .g14-stale .row-btn { flex: 1; min-width: 0; }
-.g14-stale .g14-pause { flex: none; background: var(--fill); box-shadow: none; }
+/* (.g14-pause, 保留 beside each: taken out with 保留 at the user's call, 2026-12-05, tools/REMOVED.md) */
 .goal-similar { margin: -4px 0 0; color: var(--warn); }
 .goal-similar[hidden] { display: none; }
 .m-pacefix { display: flex; justify-content: flex-start; }
@@ -7228,9 +7229,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 .g16-sq.c { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--goal-c, var(--c-goal)) 60%, transparent); }
 .g16-sq.c.goal { background: color-mix(in srgb, var(--goal-c, var(--c-goal)) 25%, var(--surface)); }
 .g16-sq.c.goal.on { background: var(--goal-c, var(--c-goal)); }
-.goal .goal-tag.g16-resume { background: var(--fill); color: var(--muted); }
-.m-pause-for { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: -4px 0 var(--space-2); padding: 0 var(--space-2); }
-.m-pause-for[hidden] { display: none; }
+/* (目標 その16 ③ 期間を決めて保留, its row (.m-pause-for) and its 「…に再開」 on the block (.g16-resume): taken out with 保留 at
+   the user's call, 2026-12-05, tools/REMOVED.md) */
 .m-pause-for .chip-btn { background: var(--fill); box-shadow: none; }
 .m-pause-for p { margin: 0; }
 .m-ideas { gap: 8px; }
@@ -10628,11 +10628,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- (⑥ この目標を複製, a copy of the goal, its chart unchecked, for another go, with the words under it 「マスの中身ごと、
              チェックを外して新しい目標にします。」: taken out at the user's call (2026-12-05, asked twice, tools/REMOVED.md); the
              goal and its cells stay as they are. A cell's 「このマスを複製」 and 「ほかの目標へ複製」 kept) -->
-        <!-- 保留: a goal set aside for now, and back (the user's call: one given up could only be deleted) -->
-        <div class="card"><button type="button" class="link-btn sheet-del" id="mPause">この目標を保留にする</button></div>
-        <p class="group-foot" id="mPauseFoot"></p>
-        <!-- (目標 その16 ③) on hold for a while, back by itself -->
-        <div class="m-pause-for" id="mPauseFor" hidden></div>
+        <!-- (保留, この目標を保留にする with the words under it 「保留にした目標は一覧の「保留」にまとまり、期限切れにもなりません。」
+             and 期間を決めて保留 (1週間・2週間・1か月, 目標 その16 ③, back by itself that day): taken out at the user's call
+             (2026-12-05, asked twice, tools/REMOVED.md); the goals stay as they are, one put on hold before (its pausedAt
+             kept) going on as any other. この目標をやめる (その4 ⑦) kept -->
         <!-- (目標 その9 ⑥ チャートをロックする（見るだけにする）, the chart locked against changes, with the words under it
              「ロックすると、チャートのマスを書きかえたり、達成を変えたりできなくなります（› で中は見られます）。目標のページの
              「いまやる」などからは、これまでどおり達成にできます。」: taken out at the user's call (2026-12-05, asked twice,
@@ -17279,12 +17278,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // call: the chart didn't say how far off it was), or the day the goal was achieved
   function deadlineNote(g) {
     if (g.done) return doneText(g);
-    if (g.pausedAt) return goalFour && g.quit ? quitText(g) : "保留中"; // never 期限切れ while on hold (その4 ⑦ やめた) (the user's call: it said how far past, in red)
+    if (goalOff(g)) return quitText(g); // never 期限切れ once given up (その4 ⑦ やめた) (the user's call: it said how far past, in red) (保留中: taken out with 保留, 2026-12-05)
     if (!g.deadline) return "";
     const n = daysUntil(g.deadline);
     return n < 0 ? `${-n} 日過ぎています` : n > 1 ? `あと ${n} 日` : n ? "あしたまで" : "きょうまで";
   }
-  // which goals show, from the page's own bar: those not yet achieved (保留 with them), or those achieved (the user's
+  // which goals show, from the page's own bar: those not yet achieved, or those achieved (the user's
   // call: すべて was taken out)
   let goalFilter = "active";
   $("goalFilters").querySelectorAll("button").forEach((b) => {
@@ -17294,19 +17293,21 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       renderGoals();
     });
   });
-  // 保留 (goal.pausedAt): set aside for now, in a section of its own, never 期限切れ, and off the calendar and きょう
-  const goalSection = (g) => (g.done ? "達成" : goalFour && g.quit ? "やめた" : g.pausedAt ? "保留" : goalSeven && startOf(g) ? "これから" : goalFour && g.focus ? "重点" : g.deadline && g.deadline < todayKey ? "期限切れ" : "進行中");
-  const pausedText = (g) => (goalFour && g.quit ? quitText(g) : `${fmtDay(ymd(new Date(g.pausedAt)))}から保留`); // (その4 ⑦ やめた)
-  // the goals in the list's order, a section at a time (期限切れ, 進行中, 保留, 達成): in each, the order the user put
-  // them in by moving one (order), or the section's own, the 期限 soonest first, the last put on hold or achieved first.
+  // (保留 (goal.pausedAt), set aside for now in a section of its own, never 期限切れ, off the calendar and きょう: taken out
+  // at the user's call, 2026-12-05, tools/REMOVED.md.) What stays off all that is under way is a goal given up (やめた,
+  // その4 ⑦: its quit, with the pausedAt set with it); one put on hold before goes on as any other, its pausedAt kept
+  function goalOff(g) { return !!g?.pausedAt && !!(goalFour && g.quit); }
+  const goalSection = (g) => (g.done ? "達成" : goalFour && g.quit ? "やめた" : goalSeven && startOf(g) ? "これから" : goalFour && g.focus ? "重点" : g.deadline && g.deadline < todayKey ? "期限切れ" : "進行中");
+  // the goals in the list's order, a section at a time (期限切れ, 進行中, 達成): in each, the order the user put
+  // them in by moving one (order), or the section's own, the 期限 soonest first, the last given up or achieved first.
   // One with no order (added since) comes after those with one
-  const GOAL_SECTIONS = ["重点", "期限切れ", "進行中", "これから", "保留", "達成", "やめた"]; // (その4 ⑥ 重点, ⑦ やめた; その7 ⑧ これから)
+  const GOAL_SECTIONS = ["重点", "期限切れ", "進行中", "これから", "達成", "やめた"]; // (その4 ⑥ 重点, ⑦ やめた; その7 ⑧ これから)
   const byOrder = (cmp) => (a, b) => (num(a.order) && num(b.order) ? num(a.order) - num(b.order) : num(a.order) ? -1 : num(b.order) ? 1 : cmp(a, b));
   function goalGroups() {
     const rank = (g) => GOAL_SECTIONS.indexOf(goalSection(g));
-    const active = goals.items.filter((g) => !g.done && !g.pausedAt).sort((a, b) => rank(a) - rank(b)
+    const active = goals.items.filter((g) => !g.done && !goalOff(g)).sort((a, b) => rank(a) - rank(b)
       || byOrder((x, y) => (x.deadline || "9999").localeCompare(y.deadline || "9999") || num(x.createdAt) - num(y.createdAt))(a, b));
-    const paused = goals.items.filter((g) => !g.done && g.pausedAt).sort(byOrder((a, b) => num(b.pausedAt) - num(a.pausedAt)));
+    const paused = goals.items.filter((g) => !g.done && goalOff(g)).sort(byOrder((a, b) => num(b.pausedAt) - num(a.pausedAt))); // (those given up only: 保留 taken out, 2026-12-05)
     const done = goals.items.filter((g) => g.done).sort(byOrder((a, b) => num(b.doneAt) - num(a.doneAt)));
     return { active, paused, done };
   }
@@ -17326,7 +17327,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (goalThirteen) renderGoalPageThirteen(); // (目標 その13 ⑦ あと少し, ⑥ バッジ)
     if (goalFourteen) renderGoalPageFourteen(); // (目標 その14 ⑤ 上限, ④ しばらく進めていない, ② 1週間のマス)
     if (goalFifteen) renderGoalPageFifteen(); // (目標 その15 ⑧ 習慣, ③ この1年)
-    if (goalSixteen) renderGoalPageSixteen(); // (目標 その16 ③ ひとりでに再開, ⑧ きょうのめやす, ① まだのマス, ⑩ 分類ごと)
+    if (goalSixteen) renderGoalPageSixteen(); // (目標 その16 ⑧ きょうのめやす, ① まだのマス, ⑩ 分類ごと; ③ ひとりでに再開 taken out with 保留, 2026-12-05)
     if (goalSeventeen) renderGoalPageSeventeen(); // (目標 その17 ④ すきま時間, ⑦ きょう進めたマス, ⑨ 期限が重なっている日)
     if (goalEighteen) renderGoalPageEighteen(); // (目標 その18 ③ 集中モード, ② 並び順, ① たたむ; ⑨ 棚卸し taken out, 2026-11-27)
     if (goalNineteen) renderGoalPageNineteen(); // (目標 その19 ② タブの数, ⑤ ことしのまとめ)
@@ -17340,13 +17341,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (goalEight) shown = eightShown(shown); // (目標 その8 ⑨ しまった目標)
     if (goalEighteen) shown = eighteenShown(shown); // (目標 その18 ③ 集中モード)
     if (!shown.length) { list.append(el("div", { class: "card empty" }, goalSix && goalTagPick ? `「${tagWord(goalTagPick)}」の目標は、ここにはありません。` : goalFilter === "done" ? "達成した目標はまだありません。" : "進行中の目標はありません。")); return; }
-    // in sections, each under its name with its count, as ToDo's list (the user's call): 期限切れ, 進行中, 保留, then 達成,
+    // in sections, each under its name with its count, as ToDo's list (the user's call): 期限切れ, 進行中, then 達成,
     // the order the goals already come in. With only 達成 showing, its name would just say the bar's choice again
     const counts = new Map();
     for (const g of shown) counts.set(goalSection(g), (counts.get(goalSection(g)) || 0) + 1);
     let section = null;
     // a block per goal, two to a row (the user's calls), that opens its chart, no chevron: its name; its 期限 (or the day it
-    // was achieved or put on hold), and 達成基準 on a line of its own (the user's call: a ・ between them was left at the
+    // was achieved or given up), and 達成基準 on a line of its own (the user's call: a ・ between them was left at the
     // end of the line, as a phone's row always broke there); how far the chart has got, with how many of the eight around
     // the goal are done. 分割 is left to the chart, where it is set
     for (const g of shown) {
@@ -17356,11 +17357,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       }
       const depth = goalDepth(g), root = nodeAt(g, []), els = kidsOf(root, depth), crit = criterionText(g);
       const pct = g.done ? 100 : Math.floor(cellProgress(root, depth) * 100);
-      const day = g.done ? (g.doneAt ? doneText(g) : "") : g.pausedAt ? pausedText(g) : "";
+      const day = g.done ? (g.doneAt ? doneText(g) : "") : goalOff(g) ? quitText(g) : ""; // (保留's day: taken out with it, 2026-12-05)
       const when = day ? el("span", { class: "sub" }, el("span", { class: "phrase" }, day)) : g.done ? null : deadlineText(g);
       const ex = goalBlockExtras(g); // ⑧ its photo, ① its records, ② its pace
       const gc = goalColour(g); // (its own colour: the block tinted, its bar)
-      list.append(el("div", { class: "goal" + (g.done ? " done" : g.pausedAt ? " paused" : "") + (gc ? " tinted" : ""), style: gc ? `--goal-c: ${gc}` : null },
+      list.append(el("div", { class: "goal" + (g.done ? " done" : goalOff(g) ? " paused" : "") + (gc ? " tinted" : ""), style: gc ? `--goal-c: ${gc}` : null },
         el("button", { type: "button", class: "goal-open", "data-goal": g.id, onclick: (ev) => openChart(g.id, ev.detail === 0) },
           el("span", { class: "goal-body" }, ex.photo,
             el("span", { class: "row-between" },
@@ -17998,10 +17999,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const PUSH_AHEAD = 40;
   function alarmTimes(now = Date.now()) {
     const out = [], to = addDays(todayKey, PUSH_AHEAD + 15); // a 2週間前 of a plan 54 days on comes within the 40
-    // 目標の期限の通知 (the user's call): a goal under way (not achieved, not on hold) with a 期限, a week before it and the
+    // 目標の期限の通知 (the user's call): a goal under way (not achieved, not given up) with a 期限, a week before it and the
     // day before, at 9:00; pressed, its chart
     for (const g of goals.items) {
-      if (g.done || g.pausedAt || !isDay(g.deadline || "") || typeof g.title !== "string") continue;
+      if (g.done || goalOff(g) || !isDay(g.deadline || "") || typeof g.title !== "string") continue;
       for (const [days, words] of [[7, `目標の期限まで、あと7日です（${fmtMD(g.deadline)}）`], [1, `目標の期限は、あしたです（${fmtMD(g.deadline)}）`]]) {
         const p = parseYmd(addDays(g.deadline, -days)), at = new Date(p.getFullYear(), p.getMonth(), p.getDate(), 9, 0).getTime();
         if (at > now + 5000 && at <= now + PUSH_AHEAD * 864e5) out.push({ at, title: oneLine(g.title).slice(0, 100), body: words, tag: `goal:${g.id}:${days}`, url: `./#goal:${g.id}` });
@@ -18083,7 +18084,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     out.push(...goalFourAlarms(now)); // (目標 その4 ⑤ 取り組む時間のお知らせ)
     out.push(...goalSevenAlarms(now)); // (目標 その7 ⑧ 始める日)
     out.push(...goalElevenAlarms(now)); // (目標 その11 ⑧ 期限のお知らせを増やす)
-    out.push(...goalSixteenAlarms(now)); // (目標 その16 ③ 再開の日)
+    // (目標 その16 ③ 再開の日's notification: taken out with 保留 at the user's call, 2026-12-05)
     out.push(...jn6Alarms(now)); // (日記 その6 ⑩ 週のふりかえりのお知らせ)
     out.push(...rt2Alarms(now)); // (ルーティーン その2 ③ 時刻の目安のお知らせ)
     out.push(...rt3Alarms(now)); // (ルーティーン その3 ⑨ 週のまとめ)
@@ -18109,7 +18110,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (rr.on) parts.push(["rtRemind", rr.at, rtRest(todayKey), rtItemsOn(todayKey).filter((r) => !rtDoneOn(r, todayKey)).map((r) => r.name), routineDays.items.filter((x) => x.rest && x.date > todayKey).map((x) => x.date)]); // (その3 ② お休みの予定)
     const cm = calMorning(); // (the calendar's morning: what each day's says)
     if (cm.on) { const last = addDays(todayKey, PUSH_AHEAD), tb = turnsByDay(todayKey, last), sb = shiftsByDay(todayKey, last); parts.push(["calMorning", cm.at, [...new Set([...tb.keys(), ...sb.keys()])].sort().map((d) => d + dayAgenda(tb.get(d) || [], sb.get(d) || []).join("|"))]); }
-    for (const g of goals.items) if (!g.done && !g.pausedAt && g.deadline) parts.push(["goal", g.id, g.title, g.deadline]); // (目標の期限の通知)
+    for (const g of goals.items) if (!g.done && !goalOff(g) && g.deadline) parts.push(["goal", g.id, g.title, g.deadline]); // (目標の期限の通知)
     for (const e of events.items) { const a = alarmsOf(e); if (a.length) parts.push([e.id, e.title, e.date, e.endDate, e.time, e.endTime, e.repeat, e.repeatUntil, e.skip, a, e.place, !!e.ten, e.repeatDays, !!e.noHol]); }
     parts.push(...cal4Push()); // (カレンダー その4 ② 中止; ⑤ 終わったらお知らせ taken out, 2026-11-30)
     parts.push(...cal5Push()); // (カレンダー その5 ⑥ 来週の予定, ④ お休み)
@@ -18153,7 +18154,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     parts.push(...goalFourPush()); // (目標 その4 ⑤)
     parts.push(...goalSevenParts()); // (目標 その7 ⑧)
     parts.push(...goalElevenParts()); // (目標 その11 ⑧)
-    parts.push(...goalSixteenParts()); // (目標 その16 ③)
+    // (目標 その16 ③: taken out with 保留, 2026-12-05)
     parts.push(...jn6PushParts()); // (日記 その6 ⑩)
     parts.push(...rt2PushParts()); // (ルーティーン その2 ③)
     parts.push(...rt3PushParts()); // (ルーティーン その3 ⑨)
@@ -19008,7 +19009,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // the ToDo and goal deadlines still to do, as items of 予定 (the calendar shows these too): { date, text, … }
   const dueItems = () => [
     ...todos.items.filter((t) => !t.done && t.due).map((t) => ({ date: t.due, text: t.text, chip: "ToDo", hue: "var(--c-todo)", sub: "ToDo の期限" })),
-    ...goals.items.filter((g) => !g.done && !g.pausedAt && g.deadline).map((g) => ({ date: g.deadline, text: g.title, chip: "目標", hue: goalHue(g), sub: "目標の期限" })),
+    ...goals.items.filter((g) => !g.done && !goalOff(g) && g.deadline).map((g) => ({ date: g.deadline, text: g.title, chip: "目標", hue: goalHue(g), sub: "目標の期限" })),
     ...cellDues().map((x) => ({ date: x.deadline, text: x.title, chip: "目標", hue: goalHue(x), sub: `マスの期限・${x.cell.goal}` })),
   ];
   function renderFind() {
@@ -19490,13 +19491,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       $("mAchieve").parentElement.hidden = g.done && hasEls && !g.doneByHand;
       $("mAchieve").textContent = g.done ? "達成を取り消す" : "この目標を達成にする";
       $("mAchieveFoot").hidden = g.done || !hasEls;
-      // 保留にする while under way, 保留をやめる while on hold; nothing once achieved
-      $("mPause").parentElement.hidden = $("mPauseFoot").hidden = !!g.done;
-      $("mPause").textContent = g.pausedAt ? "保留をやめる" : "この目標を保留にする";
-      $("mPauseFoot").textContent = g.pausedAt ? `${pausedText(g)}にしています。やめると、進行中に戻ります。` : "保留にした目標は一覧の「保留」にまとまり、期限切れにもなりません。";
+      // (保留にする / 保留をやめる with the words under it: taken out with 保留 at the user's call, 2026-12-05, tools/REMOVED.md)
       const note = $("mDeadlineNote");
       note.textContent = deadlineNote(g);
-      note.classList.toggle("warn", !g.done && !g.pausedAt && !!g.deadline && daysUntil(g.deadline) < 0);
+      note.classList.toggle("warn", !g.done && !goalOff(g) && !!g.deadline && daysUntil(g.deadline) < 0);
       $("mSplitValue").textContent = `${depth}回`; $("mSplitMinus").disabled = depth <= 1; $("mSplitPlus").disabled = depth >= GOAL_MAX_DEPTH;
       paintGoalColours(g);
       draw(() => renderGoalExtras(g)); // ①②③④⑧
@@ -19645,16 +19643,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (lost.length) flash(`${lost.length > 1 ? "目標" : GOAL_WORDS[lost[0]]}を書き換えました`, () => act(() => goals.update(id, before)));
   }
   $("mEdit").addEventListener("change", saveGoalEdit);
-  // 保留 and back; 元に戻す in the message takes it back
-  $("mPause").addEventListener("click", () => {
-    commitChartText(); saveGoalEdit();
-    const g = goals.get(mandalaGoal);
-    if (!g || g.done) return;
-    const id = g.id, put = (at) => act(() => goals.update(id, { pausedAt: at }));
-    if (g.pausedAt) { put(null); return; }
-    flash(`「${oneLine(g.title)}」を保留にしました`, () => put(null));
-    put(Date.now());
-  });
+  // (保留 and back, この目標を保留にする: taken out at the user's call, 2026-12-05, tools/REMOVED.md)
   // 達成 by hand and back: with nothing written around the goal, its middle's own check; with something, a mark of its own
   // the cells can't take away. 元に戻す in the message takes it back
   $("mAchieve").addEventListener("click", () => {
@@ -19720,7 +19709,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const byCells = cellDone({ d: selfDone, c: chart }, depth), done = byHand || byCells;
     const patch = { mandala: chart, depth, done }, keep = byHand && !byCells && kidsOf({ c: chart }, depth).length > 0;
     if (keep || g.doneByHand) patch.doneByHand = keep;
-    if (done && g.pausedAt) patch.pausedAt = null; // achieved, it is on hold no more
+    if (done && goalOff(g)) patch.pausedAt = null; // achieved, it is given up no more (one put on hold before 保留 was taken out, 2026-12-05: its pausedAt kept)
     if (done && !g.done) { patch.doneAt = Date.now(); said = (said ? said + "。" : "") + `「${oneLine(g.title)}」を達成しました`; setTimeout(celebrate, 200); } // (confetti: the user's call; その3 ⑧ its ごほうび taken out, 2026-11-25)
     if (goalNine && done && !g.done) said = nineNextStart(g, said); // (目標 その9 ③ 次の目標)
     else if (!done && goalTwo) { const m = goalMiles(g, chart, depth); if (m) { patch.miles = m.miles; if (m.words) { said = (said ? said + "。" : "") + m.words; setTimeout(celebrate, 200); } } } // (目標 その2 ⑤ 節目: 25・50・75%, an element finished)
@@ -19862,7 +19851,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function cellDues() {
     const out = [];
     for (const g of goals.items) {
-      if (g.done || g.pausedAt || !Array.isArray(g.mandala)) continue;
+      if (g.done || goalOff(g) || !Array.isArray(g.mandala)) continue;
       const walk = (cells, path, left) => (cells || []).forEach((c, k) => {
         if (!c?.t?.trim()) return;
         if (isDay(c.due || "") && !cellDone(c, left - 1)) out.push({ id: g.id, title: oneLine(c.t), deadline: c.due, colour: g.colour, cell: { path, k, goal: oneLine(g.title) } });
@@ -21037,7 +21026,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       if (hol) items.push({ kind: 1, c0: c, n: 1, hol });
       // (その13 ① 季節の行事 there, grey: taken out at the user's call, 2026-11-30, tools/REMOVED.md)
       for (const x of (todoBy.get(d) || []).filter((x) => !x.done)) items.push({ kind: 3, c0: c, n: 1, todo: x, day: d });
-      for (const x of (goalBy.get(d) || []).filter((x) => !x.done && !x.pausedAt)) items.push({ kind: 4, c0: c, n: 1, goal: x, day: d });
+      for (const x of (goalBy.get(d) || []).filter((x) => !x.done && !goalOff(x))) items.push({ kind: 4, c0: c, n: 1, goal: x, day: d });
       for (const x of examBy.get(d) || []) items.push({ kind: 2.5, c0: c, n: 1, exam: x, day: d }); // (勉強の試験)
     });
     items.sort((x, y) => x.kind - y.kind || x.c0 - y.c0 || y.n - x.n || (x.t && y.t ? num(x.t.e.createdAt) - num(y.t.e.createdAt) : 0));
@@ -21183,7 +21172,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         const evs = turnsBy.get(d) || [], laneCount = lanesAt.get(d) || 0;
         const own = evs.filter((t) => !drawn.has(w + "|" + t.e.id + "|" + t.start)); // the ones not drawn as a run's bar
         const todosDue = (todoBy.get(d) || []).filter((t) => !t.done);
-        const goalsDue = (goalBy.get(d) || []).filter((g) => !g.done && !g.pausedAt);
+        const goalsDue = (goalBy.get(d) || []).filter((g) => !g.done && !goalOff(g));
         const examsDay = examBy.get(d) || []; // (勉強の試験)
         // the day's plans as bars: events (and ① shifts) by time in their label's colour, then ToDo and goal deadlines; the
         // day's name lists the labels too
@@ -21261,7 +21250,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
     // a goal falling due opens its chart right here, as an event opens its form; a cell's 期限, the chart at that cell
     for (const g of goalsDue) {
-      const state = g.done ? "達成" : g.pausedAt ? "保留" : "", c = g.cell;
+      const state = g.done ? "達成" : goalOff(g) ? "やめた" : "", c = g.cell; // (保留: taken out, 2026-12-05; one given up says so)
       list.append(el("li", { class: "btn-row" + (state ? " done" : "") },
         el("button", { type: "button", class: "row-btn nav", "aria-label": c ? `「${g.title}」のマスを開く（${c.goal}のマスの期限）` : `「${g.title}」のマンダラチャートを開く（目標の期限${state ? "・" + state : ""}）`,
           onclick: () => (c ? openChartFromDay(g.id, c.path, c.k) : openChartFromDay(g.id)) },
@@ -22047,7 +22036,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const kcalNow = mealKcal.length ? sum(mealKcal, (m) => m.kcal) : typeof wToday?.intake === "number" ? wToday.intake : null;
     const mon = monthSummary(monthOf(todayKey)), bal = Math.round(mon.inn - mon.out);
     // the goal due soonest; one made before 期限 was needed may have none, so those come last
-    const active = goals.items.filter((g) => !g.done && !g.pausedAt), onHold = goals.items.some((g) => !g.done && g.pausedAt && !(goalFour && g.quit)); // (その4 ⑦ not one given up)
+    const active = goals.items.filter((g) => !g.done && !goalOff(g)); // (その4 ⑦ not one given up) (保留中, none but those on hold: taken out with 保留, 2026-12-05)
     const nearest = (goalFour && active.find((g) => g.focus)) || [...active].sort((a, b) => (a.deadline || "9999").localeCompare(b.deadline || "9999"))[0]; // (その4 ⑥ 重点目標 first)
     const left = nearest?.deadline ? daysUntil(nearest.deadline) : null;
     // (today's plans, evToday and evNow, read for きょうの予定's tile alone: gone with it, 2026-12-03)
@@ -22137,7 +22126,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       tile("money", mon.items.length ? (bal > 0 ? "+" : bal < 0 ? "−" : "") + fmtN(Math.abs(bal)) : "まだ", mon.items.length ? "円" : null),
       // 目標: no counts, as on its page (the user's call); the goal due soonest and the days left to it
       tile("goal",
-        !nearest ? (onHold ? "保留中" : (goalFour ? goals.items.some((g) => g.done) : goals.items.length) ? "すべて達成" : "まだ") : left === null ? "期限なし" : left < 0 ? "期限切れ" : left === 0 ? "きょう" : String(left),
+        !nearest ? ((goalFour ? goals.items.some((g) => g.done) : goals.items.length) ? "すべて達成" : "まだ") : left === null ? "期限なし" : left < 0 ? "期限切れ" : left === 0 ? "きょう" : String(left),
         left > 0 ? "日" : null,
         !nearest ? (goals.items.length ? "新しい目標を立ててみましょう。" : "目標を立ててみましょう。")
           : `「${nearest.title}」` + (left > 0 ? "の期限まで" : left === 0 ? "の期限です" : ""), goalThree ? goalTileNext() : null), // (目標 その3 ⑥ 次の一歩)
@@ -25064,7 +25053,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 17:30"; // 67e67b09 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 18:01"; // 1735ccc2 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -29411,7 +29400,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return { n, done };
   }
   function goalPace(g) {
-    if (g.done || g.pausedAt || !isDay(g.deadline || "") || g.deadline < todayKey || (goalSeven && startOf(g))) return null; // (その7 ⑧ none before it starts)
+    if (g.done || goalOff(g) || !isDay(g.deadline || "") || g.deadline < todayKey || (goalSeven && startOf(g))) return null; // (その7 ⑧ none before it starts)
     const start = goalStartDay(g), total = daysBetween(start, g.deadline);
     if (total <= 0) return null;
     const ls = goalLinkState(g), lv = goalLeaves(g), byLink = !!ls?.ready && ls.now !== null;
@@ -29503,7 +29492,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   const goalPct = (g) => (g.done ? 100 : Math.floor(Math.max(cellProgress(nodeAt(g, []), goalDepth(g)), goalLinkState(g)?.ready ? goalLinkState(g).ratio : 0) * 100));
   function goalReviewAlarms(now) {
-    const r = goalReview(), live = goals.items.filter((g) => !g.done && !g.pausedAt && typeof g.title === "string");
+    const r = goalReview(), live = goals.items.filter((g) => !g.done && !goalOff(g) && typeof g.title === "string");
     if (!r.on || !live.length) return [];
     const out = [], [h, mi] = r.at.split(":").map(Number), body = live.map((g) => `${clip(oneLine(g.title), 20)} ${goalPct(g)}%`).join("・");
     for (let i = 0; i <= PUSH_AHEAD; i++) {
@@ -29516,7 +29505,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function goalReviewParts() {
     const r = goalReview();
-    return r.on ? [["goalReview", r.wd, r.at, goals.items.filter((g) => !g.done && !g.pausedAt).map((g) => [g.id, g.title, goalPct(g)])]] : [];
+    return r.on ? [["goalReview", r.wd, r.at, goals.items.filter((g) => !g.done && !goalOff(g)).map((g) => [g.id, g.title, goalPct(g)])]] : [];
   }
   function renderGoalSettings() {
     const r = goalReview(), st = pushState();
@@ -29674,7 +29663,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       cells += hits.length;
       parts.push(el("div", { class: "card pad" },
         el("button", { type: "button", class: "link-btn goal-hit", onclick: () => openChart(g.id, false) }, el("strong", {}, oneLine(g.title), g.done ? el("span", { class: "chip", style: "--chip-c: var(--c-goal)" }, "達成") : null),
-          el("span", { class: "goal-hit-path" }, own && !has(g.title) ? "達成基準・メモ・ふりかえりに" : goalFour && g.quit ? "やめた" : g.pausedAt ? "保留中" : "")),
+          el("span", { class: "goal-hit-path" }, own && !has(g.title) ? "達成基準・メモ・ふりかえりに" : goalFour && g.quit ? "やめた" : "")), // (保留中: taken out with 保留, 2026-12-05)
         hits.slice(0, 12).map((h) => el("button", { type: "button", class: "link-btn goal-hit", onclick: () => openChart(g.id, false, h.path.slice(0, -1), h.path[h.path.length - 1]) },
           el("span", {}, h.name, h.done ? el("span", { class: "chip", style: "--chip-c: var(--c-goal)" }, "済") : null),
           el("span", { class: "goal-hit-path" }, [...h.above].join(" › ") + (h.memo ? (h.above.length ? "・" : "") + "メモに" : ""))))));
@@ -37416,7 +37405,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function quotaFor(log, s) { const e = addDays(s, 6); let n = 0; for (const [d, q] of log) if (d <= e) n = Math.max(0, Math.round(Number(q)) || 0); return n; }
   function quotaNow(g) {
     const q = quotaOf(g);
-    if (!q || g.done || g.pausedAt) return null;
+    if (!q || g.done || goalOff(g)) return null;
     const s = gwStart(todayKey), got = weekCount(doneDays(g), s);
     return { q, got, s, e: addDays(s, 6), ok: got >= q };
   }
@@ -37431,7 +37420,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function quotaSteps(g) {
     const log = quotaLog(g);
     if (!log.length) return [];
-    const days = doneDays(g), out = [], thisWeek = gwStart(todayKey), end = g.done && num(g.doneAt) ? ymd(new Date(num(g.doneAt))) : g.pausedAt ? ymd(new Date(num(g.pausedAt))) : null;
+    const days = doneDays(g), out = [], thisWeek = gwStart(todayKey), end = g.done && num(g.doneAt) ? ymd(new Date(num(g.doneAt))) : goalOff(g) ? ymd(new Date(num(g.pausedAt))) : null;
     for (let s = gwStart(log[0][0]), i = 0; s < thisWeek && i < 260; s = addDays(s, 7), i++) {
       if (end && s > end) break;
       const n = quotaFor(log, s);
@@ -37892,7 +37881,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // the days it would come, from today on (at most `max`)
   function nudgeDays(g, max = 40) {
     const n = nudgeOf(g), last = lastMove(g);
-    if (!n || !last || g.done || g.pausedAt) return [];
+    if (!n || !last || g.done || goalOff(g)) return [];
     const lastDay = ymd(new Date(last)), out = [];
     for (let i = Math.max(1, Math.floor(daysBetween(lastDay, todayKey) / n)); out.length < max && i < 1000; i++) {
       const d = addDays(lastDay, n * i), p = parseYmd(d);
@@ -37917,7 +37906,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function goalTwoPush() {
     if (!goalTwo) return [];
-    return goals.items.filter((g) => nudgeOf(g) && !g.done && !g.pausedAt).map((g) => ["goalNudge", g.id, g.title, nudgeOf(g), ymd(new Date(lastMove(g) || 0)), goalNextFor(g)[0]?.name || ""]);
+    return goals.items.filter((g) => nudgeOf(g) && !g.done && !goalOff(g)).map((g) => ["goalNudge", g.id, g.title, nudgeOf(g), ymd(new Date(lastMove(g) || 0)), goalNextFor(g)[0]?.name || ""]);
   }
   function renderNudge(g) {
     const sel = $("mNudge"), n = nudgeOf(g), st = pushState();
@@ -38211,13 +38200,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return { cur, best, today };
   }
   function streakChip(g) {
-    if (!goalThree || g.done || g.pausedAt) return null;
+    if (!goalThree || g.done || goalOff(g)) return null;
     const s = goalStreak(g);
     if (s.cur < 2 && !(s.cur >= 1 && !s.today)) return null;
     return el("span", { class: "goal-streak" + (s.today ? " on" : "") }, s.today ? `${s.cur}日連続` : `${s.cur}日連続・きょうまだ`);
   }
   function streakRows(g) {
-    if (g.done || g.pausedAt) return [];
+    if (g.done || goalOff(g)) return [];
     const s = goalStreak(g);
     if (!s.cur && s.best < 2) return [];
     const words = s.cur && s.today ? `${s.cur}日続けて進めています` + (s.best > s.cur ? `（いちばん長いのは ${s.best}日）` : s.cur >= 2 ? "（いちばん長い記録です）" : "")
@@ -38406,12 +38395,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (t && !t.done) act(() => setTodoDone(t, true));
   }
 
-  // ⑦ a goal past its 期限, still to do and not on hold: what to do about it, in one card over its progress. Put off, the
+  // ⑦ a goal past its 期限, still to do and not given up: what to do about it, in one card over its progress. Put off, the
   // change is kept (g.extends) and said in これまでの歩み
   function renderOverdue(g) {
     const box = $("mOverdue");
     if (!box) return;
-    const late = !g.done && !g.pausedAt && isDay(g.deadline || "") && g.deadline < todayKey;
+    const late = !g.done && !goalOff(g) && isDay(g.deadline || "") && g.deadline < todayKey;
     box.hidden = !late;
     if (!late) { box.replaceChildren(); return; }
     const n = daysBetween(g.deadline, todayKey), chip = (words, f) => el("button", { type: "button", class: "chip-btn", onclick: f }, words);
@@ -38420,7 +38409,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         chip("1週間延ばす", () => extendGoal(g.id, 7)), chip("1か月延ばす", () => extendGoal(g.id, 30)),
         chip("日付を決める", () => { const f = $("mDeadline"); f.scrollIntoView({ block: "center", behavior: reduceMotion.matches ? "auto" : "smooth" }); f.focus(); try { f.showPicker?.(); } catch {} }),
         chip("達成基準を見直す", () => { const f = $("mCriterion"); f.scrollIntoView({ block: "center", behavior: reduceMotion.matches ? "auto" : "smooth" }); f.focus(); }),
-        chip("保留にする", () => $("mPause").click()), chip("達成にする", () => $("mAchieve").click())));
+        chip("達成にする", () => $("mAchieve").click()))); // (保留にする: taken out with 保留, 2026-12-05)
   }
   function extendGoal(id, days) {
     commitChartText(); saveGoalEdit();
@@ -38490,7 +38479,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function renderGoalThree(g) {
     if (!goalThree) return;
     const f = goalForecast(g);
-    $("mProgress").append(...streakRows(g), ...(f && !g.done && !g.pausedAt ? [el("p", { class: "sub m-forecast" + (f.late > 0 ? " warn" : "") }, forecastWords(f, g))] : []));
+    $("mProgress").append(...streakRows(g), ...(f && !g.done && !goalOff(g) ? [el("p", { class: "sub m-forecast" + (f.late > 0 ? " warn" : "") }, forecastWords(f, g))] : []));
     renderOverdue(g); renderBalance(g); renderGoalTrend(g);
     if (!g.done) renderSpread(g);
   }
@@ -38862,7 +38851,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const out = [];
     for (const g of goals.items) {
       const r = goalRemindOf(g);
-      if (!r || g.done || g.pausedAt || typeof g.title !== "string") continue;
+      if (!r || g.done || goalOff(g) || typeof g.title !== "string") continue;
       const steps = goalNextFor(g), next = steps.find((x) => x.rank < 4) || steps[0], why = whyOf(g);
       for (let i = 0; i <= PUSH_AHEAD; i++) {
         const d = addDays(todayKey, i);
@@ -38876,7 +38865,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function goalFourPush() {
     if (!goalFour) return [];
-    return goals.items.filter((g) => goalRemindOf(g) && !g.done && !g.pausedAt).map((g) => ["goalTime", g.id, g.title, goalRemindOf(g), goalNextFor(g)[0]?.name || "", whyOf(g)]);
+    return goals.items.filter((g) => goalRemindOf(g) && !g.done && !goalOff(g)).map((g) => ["goalTime", g.id, g.title, goalRemindOf(g), goalNextFor(g)[0]?.name || "", whyOf(g)]);
   }
   function renderGoalRemind(g) {
     const box = $("mRemindDays"), r = g.remind || {}, days = Array.isArray(r.days) ? r.days : [], at = isHm(r.at || "") ? r.at : "21:00";
@@ -38932,7 +38921,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     info.hidden = !g.quit;
     if (g.quit) setChildren(info, el("p", { class: "m-od-lead" }, el("strong", {}, `${quitText(g)}目標です。`), g.quit.why ? el("span", { class: "phrase" }, `理由：${g.quit.why}`) : null),
       el("div", { class: "m-od-acts" }, el("button", { type: "button", class: "chip-btn", onclick: () => resumeGoal(g.id) }, "再開する")));
-    $("mPause").parentElement.hidden = $("mPauseFoot").hidden = !!g.done || !!g.quit;
+    // (保留's card, hidden once given up: taken out with 保留, 2026-12-05)
     card.hidden = !!g.done || !!g.quit;
     if (card.hidden) { if (quitAsk === g.id) quitAsk = null; return; }
     if (quitAsk !== g.id) { setChildren(card, el("button", { type: "button", class: "link-btn danger sheet-del", onclick: () => { quitAsk = g.id; renderGoalQuit(goals.get(g.id)); $("mQuitWhy")?.focus(); } }, "この目標をやめる")); return; }
@@ -39976,7 +39965,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   var goalSeven = false;
   var GOAL_VIEW_KEY = LS_PREFIX + "goalView";
   function goalCompact() { return lsGet(GOAL_VIEW_KEY) === "compact"; }
-  const live7 = (g) => typeof g?.title === "string" && !g.done && !g.pausedAt;
+  const live7 = (g) => typeof g?.title === "string" && !g.done && !goalOff(g);
   // a cell of the goal changed where it is (path: from the goal down), with 元に戻す putting back the keys it had
   function sevenCell(gid, path, keys, change, said) {
     commitChartText();
@@ -40033,7 +40022,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!goalSeven) return [];
     const out = [];
     for (const g of goals.items) {
-      const s = !g.pausedAt && startOf(g);
+      const s = !goalOff(g) && startOf(g);
       if (!s) continue;
       const p = parseYmd(s), at = new Date(p.getFullYear(), p.getMonth(), p.getDate(), 9, 0).getTime();
       if (at > now + 5000 && at <= now + PUSH_AHEAD * 864e5) out.push({ at, title: clip(oneLine(g.title), 60), body: `きょうから始める目標です。${isDay(g.deadline || "") ? `期限は ${fmtMD(g.deadline)} です。` : ""}最初のマスを1つ進めてみましょう。`, tag: `goal-start:${g.id}:${s}`, url: `./#goal:${g.id}` });
@@ -40042,7 +40031,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function goalSevenParts() {
     if (!goalSeven) return [];
-    return goals.items.filter((g) => !g.pausedAt && startOf(g)).map((g) => ["goalStart", g.id, g.title, g.startOn, g.deadline]);
+    return goals.items.filter((g) => !goalOff(g) && startOf(g)).map((g) => ["goalStart", g.id, g.title, g.startOn, g.deadline]);
   }
 
   // ③ あとで (cell.later): put off, faded with あとで over its words, and left out of 次の一歩; ⑦ 順番 (cell.ord, 1 to 8):
@@ -40552,7 +40541,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (h) { h.scrollIntoView({ block: "start", behavior: smooth }); h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
   });
 
-  // ③ 次の目標 (g.nextGoal: a goal's id): once this one is achieved, that one starts (its 始める日 and 保留 taken off), said
+  // ③ 次の目標 (g.nextGoal: a goal's id): once this one is achieved, that one starts (its 始める日 taken off; 保留 taken out, 2026-12-05), said
   // in the message; named on both blocks
   const nextGoalOf = (g) => { const x = goalNine && g?.nextGoal ? goals.get(g.nextGoal) : null; return x && x.id !== g.id && !x.done && !(goalFour && x.quit) ? x : null; };
   function renderNextGoal(g) {
@@ -40561,8 +40550,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const opts = goals.items.filter((x) => x.id !== g.id && typeof x.title === "string" && !x.done && !(goalFour && x.quit));
     const now = nextGoalOf(g);
     $("mNextHead").hidden = $("mNextForm").hidden = $("mNextFoot").hidden = !!g.done || !opts.length;
-    if (document.activeElement !== sel) setChildren(sel, el("option", { value: "", selected: !now }, "なし"), opts.map((x) => el("option", { value: x.id, selected: now?.id === x.id }, clip(oneLine(x.title), 30) + (startOf(x) ? `（${fmtMD(startOf(x))}から）` : x.pausedAt ? "（保留中）" : ""))));
-    $("mNextFoot").textContent = now ? `この目標を達成すると、「${clip(oneLine(now.title), 20)}」が始まります${startOf(now) || now.pausedAt ? "（始める日や保留は、その日にはずします）" : ""}。` : "決めておくと、この目標を達成したときに、その目標を始めます（「これから」や「保留」の目標も）。";
+    if (document.activeElement !== sel) setChildren(sel, el("option", { value: "", selected: !now }, "なし"), opts.map((x) => el("option", { value: x.id, selected: now?.id === x.id }, clip(oneLine(x.title), 30) + (startOf(x) ? `（${fmtMD(startOf(x))}から）` : ""))));
+    $("mNextFoot").textContent = now ? `この目標を達成すると、「${clip(oneLine(now.title), 20)}」が始まります${startOf(now) ? "（始める日は、その日にはずします）" : ""}。` : "決めておくと、この目標を達成したときに、その目標を始めます（「これから」の目標も）。";
   }
   $("mNextGoal").addEventListener("change", (ev) => {
     const g = goals.get(mandalaGoal);
@@ -40578,7 +40567,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!x) return said;
     const patch = {};
     if (startOf(x)) patch.startOn = undefined;
-    if (x.pausedAt) patch.pausedAt = null;
+    // (its 保留 taken off: gone with 保留, 2026-12-05; a pausedAt from before stays in its record)
     if (Object.keys(patch).length) act(() => goals.update(x.id, patch));
     return (said ? said + "。" : "") + `次の目標「${clip(oneLine(x.title), 20)}」を始めます`;
   }
@@ -40586,7 +40575,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!goalNine) return null;
     const x = nextGoalOf(g), from = !g.done ? goals.items.find((y) => y.id !== g.id && !y.done && y.nextGoal === g.id) : null, cs = critsOf(g);
     return [x ? el("span", { class: "goal-chain" }, `次は「${clip(oneLine(x.title), 10)}」`) : null,
-      from && (startOf(g) || g.pausedAt) ? el("span", { class: "goal-chain" }, `「${clip(oneLine(from.title), 10)}」のあと`) : null,
+      from && (startOf(g) || goalOff(g)) ? el("span", { class: "goal-chain" }, `「${clip(oneLine(from.title), 10)}」のあと`) : null,
       cs.length && !g.done ? el("span", { class: "goal-crit" + (cs.every((c) => c.d) ? " ok" : "") }, `達成基準 ${cs.filter((c) => c.d).length}/${cs.length}`) : null];
     // (⑥ ロック中 on the goal's block: taken out with the lock at the user's call, 2026-12-05, tools/REMOVED.md)
   }
@@ -41099,7 +41088,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const ds = dueMore(), out = [];
     if (!ds.length) return out;
     for (const g of goals.items) {
-      if (g.done || g.pausedAt || !isDay(g.deadline || "") || typeof g.title !== "string") continue;
+      if (g.done || goalOff(g) || !isDay(g.deadline || "") || typeof g.title !== "string") continue;
       for (const days of ds) {
         const p = parseYmd(addDays(g.deadline, -days)), at = new Date(p.getFullYear(), p.getMonth(), p.getDate(), 9, 0).getTime();
         if (at > now + 5000 && at <= now + PUSH_AHEAD * 864e5) out.push({ at, title: oneLine(g.title).slice(0, 100), body: days ? `目標の期限まで、あと${days}日です（${fmtMD(g.deadline)}・いま ${goalPct(g)}%）` : `目標の期限は、きょうです（いま ${goalPct(g)}%）`, tag: `goal:${g.id}:${days}`, url: `./#goal:${g.id}` });
@@ -41107,7 +41096,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
     return out;
   }
-  function goalElevenParts() { const ds = goalEleven ? dueMore() : []; return ds.length ? [["goalDueMore", ds, goals.items.filter((g) => !g.done && !g.pausedAt && isDay(g.deadline || "")).map((g) => [g.id, goalPct(g)])]] : []; }
+  function goalElevenParts() { const ds = goalEleven ? dueMore() : []; return ds.length ? [["goalDueMore", ds, goals.items.filter((g) => !g.done && !goalOff(g) && isDay(g.deadline || "")).map((g) => [g.id, goalPct(g)])]] : []; }
   function setDueMore(d) {
     const was = dueMore(), next = was.includes(d) ? was.filter((x) => x !== d) : [...was, d];
     act(() => settings.set(GOAL_DUEMORE_ID, { days: next, updatedAt: Date.now() }));
@@ -41278,9 +41267,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ③ 時間の経過: of the days from its start to its 期限, how many have gone by, beside how far it has got (on its block,
-  // and in its progress under the chart); none once achieved, on hold, not yet begun, or with no 期限
+  // and in its progress under the chart); none once achieved, given up, not yet begun, or with no 期限
   function elapsedOf(g) {
-    if (g.done || g.pausedAt || !isDay(g.deadline || "") || (goalSeven && startOf(g))) return null;
+    if (g.done || goalOff(g) || !isDay(g.deadline || "") || (goalSeven && startOf(g))) return null;
     const s = goalSeven && isDay(g.startOn || "") && g.startOn <= todayKey ? g.startOn : goalStartDay(g), total = daysBetween(s, g.deadline);
     return total > 0 ? Math.max(0, Math.min(100, Math.round((daysBetween(s, todayKey) / total) * 100))) : null;
   }
@@ -41300,8 +41289,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (first) first.after(row, say); else box.prepend(row, say);
   }
 
-  // ④ まとめて選ぶ: goals picked from the list (a press picks it, no chart opens), then 保留, 保留をやめる, しまう, 分類 or
-  // 削除 for all of them at once, each with 元に戻す
+  // ④ まとめて選ぶ: goals picked from the list (a press picks it, no chart opens), then しまう, 分類 or 削除 for all of
+  // them at once, each with 元に戻す (保留 and 保留をやめる: taken out with 保留 at the user's call, 2026-12-05)
   let pickMode = false;
   const goalPicked = new Set();
   function endPick() { pickMode = false; goalPicked.clear(); renderGoals(); }
@@ -41309,8 +41298,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const sel = [...goalPicked].map((id) => goals.get(id)).filter(Boolean), now = Date.now();
     if (kind === "delete") { const ids = sel.map((g) => g.id); pickMode = false; goalPicked.clear(); if (ids.length) removeWithUndo(goals, ids, ids.length > 1 ? `${ids.length}件の目標を削除しました。` : undefined); else renderGoals(); return; }
     let go = [], said = "";
-    if (kind === "pause") { go = sel.filter((g) => !g.done && !g.pausedAt).map((g) => [g, { pausedAt: now }]); said = `${go.length}件を保留にしました`; }
-    if (kind === "resume") { go = sel.filter((g) => !g.done && g.pausedAt && !(goalFour && g.quit)).map((g) => [g, { pausedAt: null }]); said = `${go.length}件の保留をやめました`; }
+    // (pause, resume: 保留にする and 保留をやめる, taken out with 保留 at the user's call, 2026-12-05)
     if (kind === "shelf") { go = sel.filter((g) => (g.done || (goalFour && g.quit)) && !shelved(g)).map((g) => [g, { shelf: now }]); said = `${go.length}件をしまいました`; }
     if (kind === "tag") { go = sel.filter((g) => (g.tag || "") !== (arg || "")).map((g) => [g, { tag: arg || undefined }]); said = arg ? `${go.length}件の分類を「${tagWord(arg)}」にしました` : `${go.length}件の分類をはずしました`; }
     if (!go.length) { flash("変えられる目標がありません"); return; }
@@ -41331,8 +41319,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const btn = (w, ok, f, cls = "") => el("button", { type: "button", class: "chip-btn" + cls, disabled: !ok, onclick: f }, w);
     setChildren(bar, el("div", { class: "gpk-head" }, el("strong", { role: "status" }, sel.length ? `${sel.length}件を選んでいます` : "目標を押して選んでください"), el("button", { type: "button", class: "link-btn", id: "goalPickEnd", onclick: endPick }, "おわる")),
       el("div", { class: "gpk-acts" },
-        btn("保留にする", sel.some((g) => !g.done && !g.pausedAt), () => bulkGoals("pause")),
-        btn("保留をやめる", sel.some((g) => !g.done && g.pausedAt && !(goalFour && g.quit)), () => bulkGoals("resume")),
+        // (保留にする, 保留をやめる: taken out with 保留, 2026-12-05)
         goalEight ? btn("しまう", sel.some((g) => (g.done || (goalFour && g.quit)) && !shelved(g)), () => bulkGoals("shelf")) : null,
         goalSix ? el("select", { class: "gpk-tag", "aria-label": "分類を付ける", disabled: !sel.length, onchange: (ev) => { const v = ev.target.value; ev.target.value = ""; if (v) bulkGoals("tag", v === "-" ? "" : v); } },
           el("option", { value: "" }, "分類…"), GOAL_TAGS.map(([k, w]) => el("option", { value: k }, w)), el("option", { value: "-" }, "分類をはずす")) : null,
@@ -41659,7 +41646,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function g13Near() {
     const out = [];
     for (const g of goals.items) {
-      if (typeof g.title !== "string" || g.done || g.pausedAt || (goalFour && g.quit) || (goalSeven && startOf(g))) continue;
+      if (typeof g.title !== "string" || g.done || (goalFour && g.quit) || (goalSeven && startOf(g))) continue;
       const ls = goalLeaves2(g).filter((l) => !(goalThree && linkOf(l.cell))), left = ls.filter((l) => !l.cell.d);
       if (ls.length >= 4 && left.length >= 1 && left.length <= 3) out.push({ g, left });
     }
@@ -41720,12 +41707,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["次の一歩", "いま進めるとよいマスを3つまで出します。押すとそのマスが開きます。"],
       ["期限が近いマス", "期限が近いマスと、過ぎたマスを並べます。"],
       ["あと少しの目標", "のこり3マス以下の目標と、のこりのマスを出します。"],
-      ["しばらく進めていない目標", "2週間以上進めていない目標を出します。その場で保留にもできます。"],
+      ["しばらく進めていない目標", "2週間以上進めていない目標を出します。"],
       ["今週", "今週進めたマスを出します。"],
       ["時間の配分", "今週どの目標に時間を使ったかを出します。"],
       ["探す", "目標・マス・メモ・ふりかえりをまとめて探します。"],
       ["分類・並べ方・表示", "分類でしぼる、期限や進み具合で並べる、1行ずつ（コンパクト）やミニチャートで見る、ができます。"],
-      ["まとめて選ぶ", "目標を選んで、保留・保留をやめる・しまう・分類・期限を延ばす・削除をまとめてできます。"],
+      ["まとめて選ぶ", "目標を選んで、しまう・分類・期限を延ばす・削除をまとめてできます。"],
       ["並べ替え", "目標のブロックを長押しすると、動かして順番を変えられます。"],
       ["期限の見通し", "目標を、始めた日から期限までの線で並べます。"],
       ["バッジ", "「はじめの一歩」「3日つづけて」など12このバッジと、手に入れた日。"],
@@ -41784,7 +41771,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["×で閉じる", "それより先に分けないマスにします。"]]],
     ["目標の下", [
       ["進み具合", "マス・記録・時間の経過と、30日前とのちがい、このペースならいつ達成するか。期限を予想の日にもできます。"],
-      ["期間を決めて保留", "1週間・2週間・1か月だけ保留にして、その日にひとりでに再開します。"],
+      // (期間を決めて保留: taken out with 保留 at the user's call, 2026-12-05)
       ["アイデア", "マスにする前の思いつきを書いておき、あとでマスにできます。"],
       ["数えるマスの見込み", "数えるマスが、このペースならいつ終わるかと、期限までに1日どれだけ要るか。"],
       ["おくれ・すすみ", "進み具合が、期限までの予定より何日分おくれているか（先か）を出します。"],
@@ -41857,7 +41844,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ④ しばらく進めていない目標: those under way not moved on for two weeks or more (or never, two weeks after they began),
-  // the longest first, each to open or put on hold
+  // the longest first, each to open (保留 beside each: taken out with 保留, 2026-12-05)
   const G14_STALE = 14;
   function lastMoved(g) { let last = null; for (const d of moveDays(g).keys()) if (!last || d > last) last = d; return last; }
   function staleGoals() {
@@ -41876,12 +41863,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("button", { type: "button", class: "row-btn nav", "data-goal": x.g.id, onclick: (ev) => openChart(x.g.id, ev.detail === 0) },
           el("span", { class: "body" }, el("span", { class: "text" }, emoPre(x.g), oneLine(x.g.title)),
             el("span", { class: "sub" }, x.last ? `最後に進めたのは ${x.n}日前（${g13Day(x.last)}）` : `始めてから ${x.n}日、まだ進めていません`)),
-          el("span", { class: "chev" }, icon("next", 16))),
-        el("button", { type: "button", class: "chip-btn g14-pause", "aria-label": `「${oneLine(x.g.title)}」を保留にする`, onclick: () => {
-          const id = x.g.id;
-          act(() => goals.update(id, { pausedAt: Date.now() }));
-          flash(`「${clip(oneLine(x.g.title), 20)}」を保留にしました`, () => act(() => goals.update(id, { pausedAt: null })));
-        } }, "保留")))));
+          el("span", { class: "chev" }, icon("next", 16)))))));
   }
 
   // ⑤ 進行中の目標の上限 (settings goalWip: { max }: a new goal asked about with that many under way, said over the page):
@@ -41911,7 +41893,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const p = $("goalSimilar"), g = goalFourteen ? similarGoal($("goalTitle").value) : null;
     p.hidden = !g;
     if (!g) { p.replaceChildren(); return; }
-    const state = g.done ? "達成" : goalFour && g.quit ? "やめた" : g.pausedAt ? "保留中" : `進行中・${goalPct(g)}%`;
+    const state = g.done ? "達成" : goalFour && g.quit ? "やめた" : `進行中・${goalPct(g)}%`;
     setChildren(p, `似た目標があります：「${clip(oneLine(g.title), 24)}」（${state}）`);
   }
   $("goalTitle").addEventListener("input", renderSimilar);
@@ -42259,7 +42241,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   goalFifteen = true;
 
   // ---------- 目標 その16 ①〜⑩ (the user's calls, 2026-11-15): every cell still to do, across the goals (①), the blocks
-  // as small charts (②), a goal on hold for a while, back by itself (③), the 週のノルマ said at the week's end (④), a
+  // as small charts (②), a goal on hold for a while, back by itself (③, taken out with 保留, 2026-12-05), the 週のノルマ said at the week's end (④), a
   // cell of given weekdays put in the calendar each week (⑤), the cells still to do on paper (⑥), ideas kept before they
   // are cells (⑦), the day's measure across the goals (⑧), a counted cell's last 30 days (⑨), and the goals by kind (⑩) ----------
   // (④, the 週のノルマ said at the week's end, was taken out: the user's call, 2026-11-20; ⑥, the cells still to do on paper,
@@ -42324,59 +42306,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!goalSixteen) return [];
     const out = [];
     if (miniView()) out.push(miniChart(g));
-    const r = resumeOf(g);
-    if (r) out.push(el("span", { class: "goal-tag g16-resume" }, `${fmtMD(r)}に再開`));
+    // (③ 「…に再開」: taken out with 保留, 2026-12-05)
     return out;
   }
 
-  // ③ 期間を決めて保留 (g.resumeOn with g.pauseFor, the pausedAt it was set with): a week, two or a month on hold, back
-  // by itself that day (said then, and in a notification at 9:00)
-  const resumeOf = (g) => (g?.pausedAt && num(g.pauseFor) === num(g.pausedAt) && isDay(g.resumeOn || "") ? g.resumeOn : null);
-  function pauseFor(id, days) {
-    commitChartText(); saveGoalEdit();
-    const g = goals.get(id);
-    if (!g || g.done || g.pausedAt) return;
-    const at = Date.now(), on = addDays(todayKey, days);
-    act(() => goals.update(id, { pausedAt: at, pauseFor: at, resumeOn: on }));
-    flash(`「${clip(oneLine(g.title), 20)}」を ${fmtMDW(on)}まで保留にしました`, () => act(() => goals.update(id, { pausedAt: null, pauseFor: undefined, resumeOn: undefined })));
-  }
-  function renderPauseFor(g) {
-    const box = $("mPauseFor"), r = resumeOf(g);
-    box.hidden = !!g.done || (!!g.pausedAt && !r);
-    if (box.hidden) { box.replaceChildren(); return; }
-    if (r) { setChildren(box, el("p", { class: "sub" }, `${fmtMDW(r)}に、ひとりでに再開します。`)); return; }
-    setChildren(box, el("span", { class: "sub" }, "期間を決めて保留："), el("div", { class: "six-tags" }, [["1週間", 7], ["2週間", 14], ["1か月", 30]].map(([w, n]) =>
-      el("button", { type: "button", class: "chip-btn", "data-days": n, onclick: () => pauseFor(g.id, n) }, w))));
-  }
-  const g16Resumed = new Set();
-  function resumeDue() { // (a goal whose day has come: back, once; 元に戻す keeps it on hold, with no day to come back)
-    for (const g of goals.items) {
-      const r = resumeOf(g);
-      if (!r || r > todayKey || g16Resumed.has(g.id)) continue;
-      g16Resumed.add(g.id);
-      const id = g.id, was = { pausedAt: g.pausedAt, pauseFor: undefined, resumeOn: undefined };
-      setTimeout(() => { act(() => goals.update(id, { pausedAt: null, pauseFor: undefined, resumeOn: undefined })); flash(`「${clip(oneLine(g.title), 20)}」の保留が終わって、再開しました`, () => act(() => goals.update(id, was))); }, 0);
-    }
-  }
-
-  // ③'s notification: the day a goal on hold comes back, at 9:00
-  function goalSixteenAlarms(now) {
-    if (!goalSixteen) return [];
-    const out = [];
-    for (const g of goals.items) { // ③ the day a goal comes back
-      const r = resumeOf(g);
-      if (!r) continue;
-      const p = parseYmd(r), at = new Date(p.getFullYear(), p.getMonth(), p.getDate(), 9, 0).getTime();
-      if (at > now + 5000 && at <= now + PUSH_AHEAD * 864e5) out.push({ at, title: oneLine(g.title).slice(0, 100), body: "保留が終わりました。きょうから再開です。", tag: `goal-resume:${g.id}`, url: `./#goal:${g.id}` });
-    }
-    return out;
-  }
-  function goalSixteenParts() {
-    if (!goalSixteen) return [];
-    const parts = [];
-    for (const g of goals.items) if (resumeOf(g)) parts.push(["goalResume", g.id, resumeOf(g)]);
-    return parts;
-  }
+  // (③ 期間を決めて保留 (g.resumeOn with g.pauseFor, the pausedAt it was set with), a week, two or a month on hold, back
+  // by itself that day, said then and in a notification at 9:00: taken out with 保留 at the user's call, 2026-12-05,
+  // tools/REMOVED.md; the days kept in the goals' records, read by nothing)
 
   // ⑤ 毎週の予定に入れる: a cell given weekdays (その8 ①), a plan each week on those days at the time picked, as long as
   // its 見積もり (an hour when none), kept by the cell as その5 ⑨'s; 元に戻す takes it out
@@ -42531,16 +42467,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!goalSixteen) return;
     if (noteFor && !$("mNote").hidden) renderCellCount();
   }
-  // the goal's own level: ③⑦
+  // the goal's own level: ⑦ (③ taken out with 保留, 2026-12-05)
   function renderGoalSixteen(g) {
     if (!goalSixteen) return;
-    renderPauseFor(g); renderIdeas(g);
+    renderIdeas(g);
     if (goalNine) renderToc();
   }
-  // the page: ③ (back by itself) ⑧ ① ⑩
+  // the page: ⑧ ① ⑩ (③ back by itself: taken out with 保留, 2026-12-05)
   function renderGoalPageSixteen() {
     if (!goalSixteen) return;
-    resumeDue();
     draw(renderDayMeasure); draw(renderAllLeft); draw(renderKinds);
   }
   goalSixteen = true;
@@ -43556,7 +43491,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ④ ブロックの小さなグラフ: on each block under way, how far it has got day by day for the last 30, as a small line
   function blockSpark(g) {
-    if (!goalTwenty || g.done || g.pausedAt || !kidsOf(nodeAt(g, []), goalDepth(g)).length) return null;
+    if (!goalTwenty || g.done || goalOff(g) || !kidsOf(nodeAt(g, []), goalDepth(g)).length) return null;
     const vals = Array.from({ length: 31 }, (_, i) => progressAt(g, addDays(todayKey, i - 30)));
     if (vals[30] - vals[0] < 0.005) return null; // (none moved on in these 30 days: nothing to draw)
     const W = 100, H = 22, pts = vals.map((v, i) => `${((i / 30) * W).toFixed(1)},${(H - 2 - v * (H - 4)).toFixed(1)}`).join(" ");

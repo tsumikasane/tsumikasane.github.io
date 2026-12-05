@@ -28,11 +28,10 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   // ② 1週間のマス: 単語帳2周 (月水金), シャドーイング (水)
   const week = await p.$$eval("#goalWeek7 li", (xs) => xs.map((x) => x.innerText.replace(/\s+/g, " ").trim()));
   ok(week.length === 7 && week[0] === "きょう 11/15 なし" && week[1] === "あした 11/16 単語帳2周" && week[3] === "水曜日 11/18 単語帳2周 シャドーイング" && week[5] === "金曜日 11/20 単語帳2周" && week[6] === "土曜日 11/21 なし", "② the week's cells by the day", week);
-  // ④ しばらく進めていない目標: 社会人になるまでに (10/30)
-  ok((await txt(p, "#goalStale")) === "しばらく進めていない目標 1 件 社会人になるまでに 最後に進めたのは 16日前（10/30） 保留", "④ the goal left standing still", await txt(p, "#goalStale"));
-  await p.locator("#goalStale .g14-pause").click(); await p.waitForTimeout(600);
-  ok((await goal(p, "g2")).pausedAt > 0 && (await status(p)).includes("「社会人になるまでに」を保留にしました") && !(await shown(p, "goalStale")), "④ put on hold there", await status(p));
-  ok(await noUndo(p), "④ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
+  // ④ しばらく進めていない目標: 社会人になるまでに (10/30) (保留 beside it: taken out with 保留 at the user's call, 2026-12-05,
+  // tools/REMOVED.md)
+  ok((await txt(p, "#goalStale")) === "しばらく進めていない目標 1 件 社会人になるまでに 最後に進めたのは 16日前（10/30）" && !(await p.$("#goalStale .g14-pause")), "④ the goal left standing still, no 保留 beside it", await txt(p, "#goalStale"));
+  ok(!(await goal(p, "g2")).pausedAt && (await shown(p, "goalStale")), "④ (保留 taken out) under way as it was");
 
   // ① できること, ⑤ 上限 in 目標's 設定 (③ 曜日のマスのお知らせ was taken out, the user's call, 2026-11-20)
   await p.click("#goalSettings"); await p.waitForTimeout(600);

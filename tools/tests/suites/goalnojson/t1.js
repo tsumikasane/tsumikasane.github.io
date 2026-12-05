@@ -1,7 +1,7 @@
 // 目標 (the user's call, 2026-12-05, asked twice: 「目標ページの「ファイルで送る マスやメモ・中間目標などをそのまま1つのファイルに
 // します（ToDo・予定・写真は入りません）。」機能を削除して」): a goal's chart without ファイルで送る nor the words under it, for a
 // goal going on (with memos and a 中間目標, as the file had them) and for one achieved; nothing downloaded.
-// この目標を保留にする right under 分割の回数's words now (宣言カードを画像で保存 and この目標を複製, between them, taken out
+// この目標をやめる right under 分割の回数's words now (宣言カードを画像で保存, この目標を複製 and この目標を保留にする, between them, taken out
 // too since, at the user's call, 2026-12-05). 目標でできること without 送る・書き出す (its ファイルで送る and 複製 taken out).
 // The goals kept as they were. 320 wide, no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
@@ -26,8 +26,8 @@ const look = (p, GONE) => p.evaluate((GONE) => {
   const d = document.getElementById("daySheet"), vis = (x) => !!x && x.getClientRects().length > 0, t = (id) => document.getElementById(id)?.textContent.trim();
   const foot = [...d.querySelectorAll("p.group-foot")].find((x) => x.textContent.startsWith("減らしても"));
   return { btn: !!document.getElementById("mJson"), words: GONE.filter((w) => d.innerText.includes(w)),
-    copy: !!document.getElementById("mCopy"), pause: vis(document.getElementById("mPause")) && t("mPause"),
-    afterSplit: !!foot && !!foot.nextElementSibling?.querySelector("#mPause") };
+    copy: !!document.getElementById("mCopy"), pause: !!document.getElementById("mPause"),
+    afterSplit: !!foot && (() => { let n = foot.nextElementSibling; while (n && !vis(n)) n = n.nextElementSibling; return n?.id === "mQuitCard"; })() };
 }, GONE);
 const side = (p) => p.evaluate(() => { const d = document.getElementById("daySheet"); return Math.max(document.documentElement.scrollWidth - innerWidth, d.open ? d.scrollWidth - d.clientWidth : 0); });
 const closeSheet = async (p) => {
@@ -51,12 +51,12 @@ async function device(b, o = {}) {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. a goal going on: no ファイルで送る, not its words; この目標を保留にする right under 分割の回数's words (宣言カード and
-  // この目標を複製 taken out too, 2026-12-05)
+  // 1. a goal going on: no ファイルで送る, not its words; この目標をやめる right under 分割の回数's words (宣言カード,
+  // この目標を複製 and 保留 taken out too, 2026-12-05)
   await open(p, "TOEIC 800点をとる");
   let s = await look(p, GONE);
   ok(!s.btn && !s.words.length, "1. going on: no ファイルで送る, not the words under it", s);
-  ok(!s.copy && s.pause === "この目標を保留にする" && s.afterSplit, "1. この目標を保留にする right under 分割の回数's words (宣言カード and 複製 taken out too, 2026-12-05)", s);
+  ok(!s.copy && !s.pause && s.afterSplit, "1. この目標をやめる right under 分割の回数's words (宣言カード, 複製 and 保留 taken out too, 2026-12-05)", s);
   await closeSheet(p);
 
   // 2. an achieved goal (under 達成): no ファイルで送る either
