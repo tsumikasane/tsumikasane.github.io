@@ -54,7 +54,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await p.click("#sheetCancel"); await p.waitForTimeout(500);
   ok(!(await p.evaluate(() => document.getElementById("daySheet").open)) && (await ls(p, "goals")).length === n8, "⑧ (taken out) the sheet closed, nothing added");
 
-  // TOEIC: ② 目次, ⑩ 複製, ⑥ ロック, ⑦ 達成基準
+  // TOEIC: ② 目次, ⑩ 複製, ⑥ ロック (taken out, 2026-12-05), ⑦ 達成基準
   await open(p, "TOEIC");
   const opts = await p.$$eval("#mToc option", (x) => x.map((o) => o.textContent));
   ok(opts[0] === "項目へ移動…" && opts.includes("ふりかえり") && opts.includes("お金") && opts.includes("達成基準のチェックリスト"), "② the headings", opts.length);
@@ -72,20 +72,10 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(c?.t === "文法書1周（2）" && !c.d && !c.at, "⑩ copied into the first empty place, unchecked", c);
   ok(await noUndo(p), "⑩ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.click("#sheetCancel"); await p.waitForTimeout(500);
-  // ⑥ ロック
-  await p.click("#mLock"); await p.waitForTimeout(400);
-  ok((await goal(p, "g1")).lock === true && (await shown(p, "mLockLine")), "⑥ locked, said over the chart");
-  await p.evaluate(() => document.getElementById("daySheet").scrollTo(0, 0));
-  await p.click('.m-cell[data-k="5"] [data-role="check"]', { force: true }); await p.waitForTimeout(400);
-  ok((await goal(p, "g1")).mandala[5].d === true, "⑥ a check does nothing");
-  await menuOf(p, 2); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => document.getElementById("mMenu").hidden), "⑥ no 長押し menu");
-  ok(await p.evaluate(() => document.querySelector('textarea[data-k="2"]').readOnly), "⑥ nothing written");
-  await p.click('.m-cell[data-k="0"] [data-role="open"]'); await p.waitForTimeout(500);
-  ok(JSON.stringify(await W(p, "path")) === "[0]", "⑥ › still opens");
-  await p.click("#sheetCancel"); await p.waitForTimeout(500);
-  await p.click("#mLockOff"); await p.waitForTimeout(400);
-  ok(!(await goal(p, "g1")).lock && !(await shown(p, "mLockLine")), "⑥ はずす");
+  // ⑥ ロック (チャートをロックする（見るだけにする）): taken out at the user's call (2026-12-05, tools/REMOVED.md): no button,
+  // nothing said over the chart, the chart open to writing as any other (goalnolock has the rest)
+  ok(!(await p.$("#mLock")) && !(await p.$("#mLockLine")) && !(await p.evaluate(() => /(?<!ブ)ロック/.test(document.getElementById("daySheet").innerText))), "⑥ (taken out) no ロック, nothing of it on the chart");
+  ok(await p.evaluate(() => !document.querySelector('textarea[data-k="2"]').readOnly && !document.getElementById("mandalaView").classList.contains("locked")), "⑥ (taken out) the chart open to writing");
   // ⑦ 達成基準のチェックリスト: two, both met, then 達成
   for (const v of ["模試で750点以上", "公式問題集を3周"]) { await p.fill("#mCrits input", v); await p.press("#mCrits input", "Enter"); await p.waitForTimeout(400); }
   let g = await goal(p, "g1");

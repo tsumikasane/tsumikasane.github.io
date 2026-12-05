@@ -1,7 +1,7 @@
 // 目標 (the user's call, 2026-12-05, asked twice: 「目標ページの「この目標を複製 マスの中身ごと、チェックを外して新しい目標に
 // します。」機能を削除して」): a goal's chart without この目標を複製 nor the words under it, for a goal going on (its cells
 // checked, one counted, one with a memo and one crossed out, as the copy took them) and for one achieved; no goal added.
-// この目標を保留にする right under 分割の回数's words now; ロック kept. A cell's own copies kept: its 長押し menu's
+// この目標を保留にする right under 分割の回数's words now; ロック taken out too since (2026-12-05). A cell's own copies kept: its 長押し menu's
 // 「このマスを複製（中のマスごと）」 and 「ほかの目標へ複製」. 目標でできること without 送る・書き出す (複製 was all that was left
 // in it); 入れ替える・複製 kept. The goals kept as they were. 320 wide, no sideways scroll; no errors; the real notification
 // server never asked
@@ -27,7 +27,7 @@ const look = (p, GONE) => p.evaluate((GONE) => {
   const d = document.getElementById("daySheet"), vis = (x) => !!x && x.getClientRects().length > 0, t = (id) => document.getElementById(id)?.textContent.trim();
   const foot = [...d.querySelectorAll("p.group-foot")].find((x) => x.textContent.startsWith("減らしても"));
   return { btn: !!document.getElementById("mCopy"), words: GONE.filter((w) => d.innerText.includes(w)),
-    pause: vis(document.getElementById("mPause")) && t("mPause"), lock: vis(document.getElementById("mLock")),
+    pause: vis(document.getElementById("mPause")) && t("mPause"), lock: !!document.getElementById("mLock"),
     afterSplit: !!foot && !!foot.nextElementSibling?.querySelector("#mPause") };
 }, GONE);
 const menuOf = (p, k) => p.evaluate((k) => document.querySelector(`.m-cell[data-k="${k}"]`).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), k);
@@ -53,12 +53,12 @@ async function device(b, o = {}) {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. a goal going on: no この目標を複製, not its words; この目標を保留にする right under 分割の回数's words; ロック kept
+  // 1. a goal going on: no この目標を複製, not its words; この目標を保留にする right under 分割の回数's words; ロック taken out too since (2026-12-05)
   await open(p, "TOEIC 800点をとる");
   let s = await look(p, GONE);
   ok(!s.btn && !s.words.length, "1. going on: no この目標を複製, not the words under it", s);
   ok(s.pause === "この目標を保留にする" && s.afterSplit, "1. この目標を保留にする right under 分割の回数's words", s);
-  ok(s.lock, "1. ロック kept", s);
+  ok(!s.lock, "1. no ロック (taken out too, at the user's call, 2026-12-05)", s);
 
   // 2. a cell's 長押し menu: its own copies kept (このマスを複製, ほかの目標へ複製); nothing pressed
   await menuOf(p, 0); await wait(p, 400);
