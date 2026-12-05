@@ -25062,7 +25062,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 14:48"; // bc56d7db (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 14:54"; // 869be0f8 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -56669,7 +56669,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ① 食事カレンダー: each day's kcal, tinted within the 目安 or over it (a day under 800 kcal taken as not all recorded, as
-  // the カロリー貯金 has it); a day pressed shows it; the month's days recorded, within the 目安 and the average
+  // the カロリー貯金 has it); a day pressed shows it. Under it, the month's days recorded, within the 目安 and the average
+  // (この月は ○ 日記録・目安以内 ○ / ○ 日・平均 ○ kcal): taken out at the user's call (2026-12-05: 「食事ページの食事カレンダーの
+  // 「この月は ○ 日記録」機能を削除して」, asked twice, the figure written ○ here; tools/REMOVED.md); a month with none still
+  // says so
   var dt7CalMonth = null, dt7CalSeen = "";
   function renderDt7MealCal() {
     let box = $("dt7MealCal");
@@ -56681,11 +56684,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const m of meals.items) if (isDay(m.date || "") && m.date.startsWith(ym)) { const b = by.get(m.date) || { n: 0, k: 0, kn: 0 }; b.n++; if (typeof m.kcal === "number") { b.k += m.kcal; b.kn++; } by.set(m.date, b); }
     const cells = [];
     for (let i = 0; i < lead; i++) cells.push(el("span", { class: "bd2-cal-day empty", "aria-hidden": "true" }));
-    let rec = 0, counted = 0, within = 0, kAll = 0;
+    let rec = 0;
     for (let i = 1; i <= n; i++) {
       const d = `${ym}-${pad(i)}`, b = by.get(d), k = b ? Math.round(b.k) : 0, full = b && b.kn && k >= 800, cls = !full ? "" : k <= goal ? " in" : " over";
       if (b && d <= todayKey) rec++;
-      if (full && d <= todayKey) { counted++; kAll += k; if (k <= goal) within++; }
       cells.push(el("button", { type: "button", class: "bd2-cal-day dt7-cal-day" + cls + (d === todayKey ? " today" : "") + (d === viewDate ? " sel" : "") + (d > todayKey ? " later" : ""),
         disabled: d > todayKey, "aria-label": `${fmtShort(d)}、${b ? (b.kn ? `${fmtN(k)} kcal` + (full ? (k <= goal ? "（目安以内）" : "（目安超え）") : "") : `${b.n} 件（カロリーなし）`) : "記録なし"}`, onclick: () => setViewDate(d) },
         el("span", { class: "bd2-cal-n" }, String(i)), b && b.kn ? el("span", { class: "bd2-cal-kg dt7-cal-k" }, fmtN(k)) : b ? el("span", { class: "dt7-cal-dot", "aria-hidden": "true" }) : null));
@@ -56698,7 +56700,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("div", { class: "bd2-cal-wd", "aria-hidden": "true" }, Array.from({ length: 7 }, (_, i) => el("span", {}, WD[(ws + i) % 7]))),
       el("div", { class: "bd2-cal-grid" }, cells),
       el("p", { class: "sub dt4-cal-key", "aria-hidden": "true" }, el("span", { class: "phrase" }, el("i", { class: "dt7-key in" }), `目安（${fmtN(goal)} kcal）以内`), "・", el("span", { class: "phrase" }, el("i", { class: "dt7-key over" }), "目安超え")),
-      el("p", { class: "sub" }, rec ? phrases([`この月は ${rec} 日記録`, counted ? `目安以内 ${within} / ${counted} 日` : null, counted ? `平均 ${fmtN(Math.round(kAll / counted))} kcal` : null]) : "この月の食事はまだありません"));
+      // (a month with records: its line 「この月は ○ 日記録・目安以内 ○ / ○ 日・平均 ○ kcal」 taken out at the user's call,
+      // 2026-12-05, tools/REMOVED.md)
+      rec ? null : el("p", { class: "sub" }, "この月の食事はまだありません"));
   }
 
   // ② 食べたものと次の日の体重: over the 90 days to the day shown, each food eaten on 3 days or more against the change from

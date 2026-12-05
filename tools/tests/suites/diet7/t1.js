@@ -36,7 +36,9 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   // ① 食事カレンダー: November, within and over the 目安; a day pressed shows it
   const cal = await p.evaluate(() => ({ ym: document.querySelector("#dt7MealCal .bd2-cal-ym")?.textContent, ins: document.querySelectorAll("#dt7MealCal .dt7-cal-day.in").length, overs: document.querySelectorAll("#dt7MealCal .dt7-cal-day.over").length, today: document.querySelector('#dt7MealCal .dt7-cal-day.today')?.className }));
   ok(cal.ym === "2026年11月" && cal.ins >= 5 && cal.overs >= 2 && /over/.test(cal.today || ""), "① the month, in and over", cal);
-  ok(/目安以内 \d+ \/ 14 日/.test(await txt(p, "#dt7MealCal")), "① the month's words", await txt(p, "#dt7MealCal"));
+  // its line under it (この月は ○ 日記録・目安以内 ○ / ○ 日・平均 ○ kcal): taken out at the user's call (2026-12-05,
+  // tools/REMOVED.md): the key (目安以内・目安超え) last
+  ok(!/この月は|日記録|目安以内 \d+ \/|平均 [\d,]+ kcal/.test(await txt(p, "#dt7MealCal")) && await p.evaluate(() => document.getElementById("dt7MealCal").lastElementChild?.classList.contains("dt4-cal-key")), "① the month's line gone", await txt(p, "#dt7MealCal"));
   await p.click('#dt7MealCal .dt7-cal-day[aria-label^="11/10"]'); await p.waitForTimeout(500);
   ok(/11月10日/.test(await txt(p, "#mealGoalCard .card-head")), "① a day pressed", await txt(p, "#mealGoalCard .card-head"));
   await p.click('#dt7MealCal .dt7-cal-day[aria-label^="11/14"]'); await p.waitForTimeout(500);
