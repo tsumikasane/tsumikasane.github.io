@@ -70,15 +70,26 @@ const wide = (p) => p.evaluate(() => document.documentElement.scrollWidth <= inn
   ok((await fx(p)).length === 0 && (await ls(p, "meals")).length === 1 && !p.errs.length, "gone, the meal kept, no errors", p.errs);
   await p.close();
 
-  // ---- すきま運動's chip: the same, a chip never shaking ----
+  // ---- すきま運動's 記録: the same, its 回数 typed in first (the set figure each move had, and the row pressed to put it
+  // in: taken out at the user's call, 2026-12-05, tools/REMOVED.md); none typed in, it shakes its head ----
   p = await open(b, "workout");
-  await tap(p, '#dt13Quick button[aria-label="スクワット 20回を記録する"]'); await p.waitForTimeout(200);
+  // (the move's row put in the middle first: the field filled at the foot of the screen leaves 記録 under the tab bar)
+  const mid = (name) => p.evaluate((q) => document.querySelector(q).scrollIntoView({ block: "center" }), `#dt13Quick button[aria-label="${name}を記録する"]`);
+  await mid("スクワット"); await p.fill('#dt13Quick input[aria-label="スクワットの回数"]', "20");
+  await tap(p, '#dt13Quick button[aria-label="スクワットを記録する"]'); await p.waitForTimeout(200);
   f = await fx(p);
   ok(count(f, "rfx-box rfx-done") === 1 && count(f, "rfx-fly") === 1 && (await ls(p, "workouts")).length === 1, "すきま運動: filled, a block to つみかさね, the move kept", f);
   await p.waitForTimeout(2400);
   // (a second the same day: a block more for つみかさね too)
-  await tap(p, '#dt13Quick button[aria-label="バックエクステンション 15回を記録する"]'); await p.waitForTimeout(200); // (合掌プレス 30秒 before it was taken off, 2026-12-02)
-  ok((await fx(p)).includes("rfx-box rfx-done"), "another chip: filled again");
+  await mid("バックエクステンション"); await p.fill('#dt13Quick input[aria-label="バックエクステンションの回数"]', "15"); // (合掌プレス before it was taken off, 2026-12-02)
+  await tap(p, '#dt13Quick button[aria-label="バックエクステンションを記録する"]'); await p.waitForTimeout(200);
+  ok((await fx(p)).includes("rfx-box rfx-done"), "another move: filled again");
+  await p.waitForTimeout(2400);
+  // (none typed in: the shake, and nothing filled nor kept)
+  await mid("レッグレイズ"); await tap(p, '#dt13Quick button[aria-label="レッグレイズを記録する"]'); await p.waitForTimeout(150);
+  const shook = await p.evaluate(() => document.querySelector('#dt13Quick button[aria-label="レッグレイズを記録する"]').getAnimations()
+    .some((a) => a.effect.getKeyframes().some((k) => /translateX/.test(k.transform || ""))));
+  ok(shook && !(await fx(p)).includes("rfx-box rfx-done") && (await ls(p, "workouts")).length === 2, "none typed in: it shakes, nothing filled, nothing kept", await fx(p));
   await p.waitForTimeout(2400);
   ok((await fx(p)).length === 0 && !p.errs.length, "gone, no errors", p.errs);
   await p.close();

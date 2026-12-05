@@ -7,6 +7,9 @@ let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
+// ⑥ すきま運動: its 回数 typed in by the move and 記録 pressed (the set figure each had, 20回 and so on, and the row pressed
+// to put it in: taken out at the user's call, 2026-12-05, tools/REMOVED.md)
+const quick = async (p, name, n) => { await p.fill(`#dt13Quick input[aria-label="${name}の回数"]`, String(n)); await p.click(`#dt13Quick button[aria-label="${name}を記録する"]`); };
 const setting = async (p, id) => (await ls(p, "settings")).find((x) => x.id === id);
 const W = (p, f, ...a) => p.evaluate(({ f, a }) => window.__dt13[f](...a), { f, a });
 const WHEN = new Date("2026-11-15T12:00:00+09:00"), DAY = D.DAY;
@@ -64,9 +67,9 @@ async function putBack(p, kept) {
   ok(!/押すと1セットとして記録します|こまめに動くと続きます|すきま運動：/.test(r) && await p.evaluate(() => { const c = document.getElementById("dt13Quick"); return !c.querySelector("p") && c.lastElementChild.classList.contains("dt13-quick-list"); }), "⑥ a day of none: no words under the buttons", r);
   // ⑥ すきま運動: スクワット twice (the message's 元に戻す, which took one back: taken out at the user's call, 2026-12-02; put
   // back as it was kept, for what follows)
-  await p.click('#dt13Quick button[aria-label="スクワット 20回を記録する"]'); await p.waitForTimeout(300);
+  await quick(p, "スクワット", 20); await p.waitForTimeout(300);
   const kept6 = await keep(p);
-  await p.click('#dt13Quick button[aria-label="スクワット 20回を記録する"]'); await p.waitForTimeout(300);
+  await quick(p, "スクワット", 20); await p.waitForTimeout(300);
   ok(/きょうのすきま運動：スクワット 40回/.test(await txt(p, "#dt13Quick")), "⑥ counted", await txt(p, "#dt13Quick"));
   ok(await noUndo(p), "⑥ said, with no 元に戻す");
   await putBack(p, kept6);
@@ -77,12 +80,12 @@ async function putBack(p, kept) {
   const qs = await p.$$eval("#dt13Quick .dt13-quick-list button", (l) => l.map((x) => x.getAttribute("aria-label")));
   // (かかと上げ 30回 taken off after them the same day, カーフレイズ being the same move; 合掌プレス 30秒, ナロー腕立て 10回
   // and フロントレイズ 15回 at the user's call, 2026-12-02)
-  ok(JSON.stringify(qs) === JSON.stringify(["スクワット 20回", "腕立て伏せ 10回", "クランチ 20回", "ランジ 20回", "バックエクステンション 15回",
-    "レッグレイズ 15回", "カーフレイズ 30回", "ヒップリフト 20回"].map((x) => x + "を記録する")), "⑥ the moves, the ones taken off not among them", qs);
+  ok(JSON.stringify(qs) === JSON.stringify(["スクワット", "腕立て伏せ", "クランチ", "ランジ", "バックエクステンション",
+    "レッグレイズ", "カーフレイズ", "ヒップリフト"].map((x) => x + "を記録する")), "⑥ the moves, the ones taken off not among them", qs);
   ok(!/プランク|膝つき腕立て|階段|もも上げ|かかと上げ/.test(await txt(p, "#dt13Quick")), "⑥ the 4 taken off: nowhere in the card", await txt(p, "#dt13Quick"));
   ok(!/合掌プレス|ナロー腕立て|フロントレイズ/.test(await txt(p, "#dt13Quick")), "⑥ 合掌プレス, ナロー腕立て and フロントレイズ (2026-12-02): nowhere in the card", await txt(p, "#dt13Quick"));
-  await p.click('#dt13Quick button[aria-label="バックエクステンション 15回を記録する"]'); await p.waitForTimeout(300);
-  await p.click('#dt13Quick button[aria-label="レッグレイズ 15回を記録する"]'); await p.waitForTimeout(300);
+  await quick(p, "バックエクステンション", 15); await p.waitForTimeout(300);
+  await quick(p, "レッグレイズ", 15); await p.waitForTimeout(300);
   const ws2 = (await ls(p, "workouts")).filter((w) => w.date === DAY);
   ok(ws2.some((w) => w.type === "筋トレ" && w.exercise === "バックエクステンション" && !w.per && w.reps === 15 && w.sets === 1) && ws2.some((w) => w.type === "筋トレ" && w.exercise === "レッグレイズ" && !w.per && w.reps === 15 && w.sets === 1), "⑥ the new ones kept as the others", ws2);
   ok(/きょうのすきま運動：スクワット 20回・バックエクステンション 15回・レッグレイズ 15回/.test(await txt(p, "#dt13Quick")), "⑥ the new ones said, in the row's order", await txt(p, "#dt13Quick"));

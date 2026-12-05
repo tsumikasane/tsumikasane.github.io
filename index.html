@@ -537,7 +537,7 @@ form.add > .flabel:has(+ .ffield > textarea.grow), form.add > .flabel:has(+ .ffi
   .flabel.long { max-width: none; }
   form.add > .flabel:has(+ .ffield > textarea.grow), form.add > .flabel:has(+ .ffield.below) { padding-top: 0; }
 }
-form.add input, form.add select, textarea, .inline input, .datenav input[type="date"], .label-row input, .label-row select {
+form.add input, form.add select, textarea, .inline input, .datenav input[type="date"], .label-row input, .label-row select, .dt13-quick-in input {
   min-height: 44px; min-width: 0; padding: 0 12px;
   background-color: var(--surface); border: 1px solid var(--line); border-radius: 12px; line-height: 1.3;
 }
@@ -6028,14 +6028,19 @@ form.add .dt12-alt { grid-column: 1 / -1; margin-top: -4px; } /* (in 筋トレ's
 .dt13-tag { display: inline-block; margin-inline-start: 6px; padding: 0 6px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); font-size: 11px; font-weight: 600; vertical-align: 1px; }
 /* ⑥ すきま運動: a 箇条書き, a move a line, never side by side though there is room (the user's call, 2026-12-04: 「運動ページの
    すきま運動について、横に並べるのではなく縦に箇条書きに修正して」, asked twice; chips side by side till then; as 30日チャレンジ's
-   items and つみあげる's links): the dot before each, the whole row the button that puts it in, its name and figure on one
-   baseline in the middle of the row (as the chips' were, 2026-11-27) */
-.dt13-quick-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; font-size: var(--t-body); }
+   items and つみあげる's links): the dot before each. Each its 回数 typed in (the user's call, 2026-12-05: 「すきま運動の回数の
+   表示を削除して、代わりに回数を入力できる機能を実装してほしい」, asked twice; till then the whole row the button that put
+   a set figure in, its name and that figure, 20回 and so on, on one baseline): the name, then at the row's end the field,
+   回 and 記録 (under the name, at its end, when the row is too narrow for them all; on a narrow phone, every row so, alike) */
+.dt13-quick-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--t-body); }
 .dt13-quick-list li { display: flex; align-items: baseline; }  /* (the dot on the name's line, not the row's middle) */
 .dt13-quick-list li::before { content: "・"; flex: none; width: 1em; color: var(--muted); }
-.dt13-quick-pick { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; column-gap: 6px; min-height: 40px; padding: 0; background: transparent; border: 0; border-radius: 8px; color: var(--accent); font: inherit; font-size: var(--t-body); font-weight: 600; line-height: 1.3; text-align: left; cursor: pointer; }
-.dt13-quick-pick small { color: var(--muted); font-size: var(--t-sub); font-weight: 400; font-variant-numeric: tabular-nums; }
-.dt13-quick-pick:active { opacity: .5; transition: none; }
+.dt13-quick-row { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.dt13-quick-name { flex: 1 1 auto; min-width: 0; line-height: 1.3; }
+.dt13-quick-in { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; }
+.dt13-quick-in input { flex: none; width: 3.6em; padding: 0 10px; text-align: right; font-variant-numeric: tabular-nums; }
+.dt13-quick-in .btn { flex: none; min-height: 44px; padding: 0 12px; }
+@media (max-width: 359px) { .dt13-quick-name { flex-basis: 100%; } }
 .dt13-wd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .dt13-wd-list li { display: grid; grid-template-columns: 1.4em minmax(0, 1fr) 3.2em auto; align-items: center; gap: 8px; font-size: var(--t-sub); }
 .dt13-wd-k { font-weight: 600; text-align: center; }
@@ -24852,7 +24857,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 9:49"; // e33c93bb (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 10:06"; // 440bc3ff (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -58111,40 +58116,56 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         : "ここ4週で、どの種目も推定1RMが伸びています。"));
   }
 
-  // ⑥ すきま運動: small moves put in at a press for the day shown (1 セット, or その他 with its 分); the day's of them said
-  // (a day of none: no words, 2026-12-02)
+  // ⑥ すきま運動: small moves put in for the day shown, as many as typed by each (1 セット, or その他 with its 分); the day's
+  // of them said (a day of none: no words, 2026-12-02)
   // (its 元に戻す went with the message's, 2026-12-02)
   // (プランク 30秒, 膝つき腕立て 15回, 階段 3分 and もも上げ 1分 taken off at the user's call, 2026-11-27, and かかと上げ 30回
   // after them, カーフレイズ being the same move; 合掌プレス 30秒, ナロー腕立て 10回 and フロントレイズ 15回 at the user's call
   // too, 2026-12-02: tools/REMOVED.md. The records they put in stay, as any 運動; a day's line says the moves of the row
   // only. A move in 分 (その他, as 階段 and もも上げ were) or in 秒 (as プランク and 合掌プレス were) still goes in so, should
   // one come)
-  const DT13_QUICK = [["スクワット", 20, ""], ["腕立て伏せ", 10, ""], ["クランチ", 20, ""], ["ランジ", 20, ""],
+  // (the set figure by each, shown by its name and put in at a press of the row, スクワット 20回, 腕立て伏せ 10回 and so on:
+  // taken out at the user's call, 2026-12-05, 「すきま運動の回数の表示を削除して、代わりに回数を入力できる機能を実装して
+  // ほしい」, asked twice; tools/REMOVED.md. The 回数 typed in by each instead, 記録 putting it in)
+  const DT13_QUICK = [["スクワット", ""], ["腕立て伏せ", ""], ["クランチ", ""], ["ランジ", ""],
     // (8 more at the user's call, 2026-11-27, in the order they were asked for; プランク, クランチ and スクワット of that list
     // were here before. 合掌プレス (in 秒), ナロー腕立て and フロントレイズ of them taken off, 2026-12-02)
-    ["バックエクステンション", 15, ""], ["レッグレイズ", 15, ""], ["カーフレイズ", 30, ""], ["ヒップリフト", 20, ""]];
+    ["バックエクステンション", ""], ["レッグレイズ", ""], ["カーフレイズ", ""], ["ヒップリフト", ""]];
   const dt13QuickUnit = (per) => (per === "sec" ? "秒" : per === "min" ? "分" : "回");
-  function dt13QuickAdd([name, n, per]) {
+  const dt13QuickMost = (per) => (per === "sec" ? 3600 : per === "min" ? 600 : 999);
+  // 記録: what was typed by the move, a whole number from 1 to its most, put in (the field emptied for the next); none or
+  // another, nothing put in, the field to type in and the button shaking its head
+  function dt13QuickAdd([name, per], f) {
+    const field = f.elements.n, n = Number(field.value);
+    if (!field.value.trim() || !Number.isInteger(n) || n < 1 || n > dt13QuickMost(per)) { field.focus(); if (rfxOn()) rfxNo(f.querySelector("button")); return; } // (the shake: with 動き only, as the other buttons)
+    field.value = "";
     const item = per === "min" ? { date: viewDate, type: "その他", minutes: n, note: name, createdAt: Date.now() } : { date: viewDate, type: "筋トレ", exercise: name, reps: n, sets: 1, ...(per === "sec" ? { per: "sec" } : {}), createdAt: Date.now() };
     act(async () => { const id = await workouts.add(item); flash(`${name} ${n}${dt13QuickUnit(per)}を記録しました`, () => act(() => workouts.remove(id))); });
   }
   function renderDt13Quick() {
     let box = $("dt13Quick");
     if (!box) { box = el("div", { class: "card pad dt13-quick", id: "dt13Quick" }); $("workoutForm").after(box); } // (after 運動を文でまとめて入れる until it was taken off, 2026-11-19)
+    // the head and the moves made once, and kept as the card is drawn again: what is being typed, and where, stays
+    if (!box.querySelector(".dt13-quick-list")) setChildren(box, el("div", { class: "card-head row-between" }, el("span", {}, "すきま運動"), el("span", { class: "muted small dt13-quick-day" })),
+      // the moves a 箇条書き, a move a line, never side by side (the user's call, 2026-12-04, asked twice; chips side by side
+      // till then); each its name, the field for its 回数, 回 and 記録
+      el("ul", { class: "dt13-quick-list" }, DT13_QUICK.map(([name, per], i) => el("li", {}, el("form", { class: "dt13-quick-row", novalidate: true, onsubmit: (ev) => { ev.preventDefault(); dt13QuickAdd([name, per], ev.currentTarget); } },
+        el("label", { class: "dt13-quick-name", for: `dt13QuickN${i}` }, name),
+        el("span", { class: "dt13-quick-in" }, el("input", { type: "number", id: `dt13QuickN${i}`, name: "n", min: 1, max: dt13QuickMost(per), step: 1, inputmode: "numeric", "aria-label": `${name}の${per === "sec" ? "秒数" : per === "min" ? "分数" : "回数"}` }),
+          el("span", { class: "unit" }, dt13QuickUnit(per)), el("button", { type: "submit", class: "btn ghost sm dt13-quick-pick", "aria-label": `${name}を記録する` }, "記録")))))));
     const d = viewDate, mine = new Map();
-    for (const [name, , per] of DT13_QUICK) {
+    for (const [name, per] of DT13_QUICK) {
       const xs = workouts.items.filter((w) => w.date === d && (per === "min" ? w.type === "その他" && w.note === name : w.exercise === name && num(w.sets) === 1));
       const v = per === "min" ? sum(xs, (w) => num(w.minutes)) : sum(xs, (w) => num(w.reps));
       if (v > 0) mine.set(name, `${name} ${v}${dt13QuickUnit(per)}`);
     }
-    setChildren(box, el("div", { class: "card-head row-between" }, el("span", {}, "すきま運動"), el("span", { class: "muted small" }, d === todayKey ? "きょう" : fmtShort(d))),
-      // the moves a 箇条書き, a move a line, never side by side (the user's call, 2026-12-04, asked twice; chips side by side
-      // till then)
-      el("ul", { class: "dt13-quick-list" }, DT13_QUICK.map((q) => el("li", {}, el("button", { type: "button", class: "dt13-quick-pick", "aria-label": `${q[0]} ${q[1]}${dt13QuickUnit(q[2])}を記録する`, onclick: () => dt13QuickAdd(q) },
-        el("span", { class: "dt13-quick-name" }, q[0]), el("small", {}, `${q[1]}${dt13QuickUnit(q[2])}`))))),
-      // (the day's line: for a day of none, nothing; its words, 押すと1セットとして記録します。少しの時間でも、こまめに動くと
-      // 続きます。, taken out at the user's call, 2026-12-02: tools/REMOVED.md)
-      mine.size ? el("p", { class: "sub" }, `${d === todayKey ? "きょう" : "この日"}のすきま運動：${[...mine.values()].join("・")}`) : null);
+    box.querySelector(".dt13-quick-day").textContent = d === todayKey ? "きょう" : fmtShort(d);
+    // (the day's line: for a day of none, nothing; its words, 押すと1セットとして記録します。少しの時間でも、こまめに動くと
+    // 続きます。, taken out at the user's call, 2026-12-02: tools/REMOVED.md)
+    let line = box.querySelector(":scope > p.sub");
+    if (!mine.size) { if (line) line.remove(); return; }
+    if (!line) box.append((line = el("p", { class: "sub" })));
+    line.textContent = `${d === todayKey ? "きょう" : "この日"}のすきま運動：${[...mine.values()].join("・")}`;
   }
 
   // ⑦ 曜日のくせ: the 8 weeks to the day shown (to today), each weekday's days of 運動 against its days, and the average of

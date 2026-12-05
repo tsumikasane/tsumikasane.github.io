@@ -52,7 +52,8 @@ async function device(b, o = {}) {
   const row = await p.evaluate(() => document.getElementById("workoutList")?.innerText.replace(/\s+/g, " ") || "");
   ok(/ストレッチ 8種類/.test(row), "2. the ストレッチ put in before: in the day's list", row);
   // (something put in, so the settings and records are saved again)
-  await p.click('#dt13Quick button[aria-label="スクワット 20回を記録する"]'); await wait(p, 700);
+  // (its 回数 typed in, then 記録: the set figure and the row pressed taken out at the user's call, 2026-12-05)
+  await p.fill('#dt13Quick input[aria-label="スクワットの回数"]', "20"); await p.click('#dt13Quick button[aria-label="スクワットを記録する"]'); await wait(p, 700);
   const ws = await ls(p, "workouts"), sets = await ls(p, "settings");
   ok(J(ws.find((w) => w.id === "s1")) === J(ST) && ws.length === 2, "2. the ストレッチ put in before kept as it was", ws);
   ok(SETS.every((x) => J(sets.find((y) => y.id === x.id)) === J(x)), "2. its 秒 (stretchSec), 上に (dietPin) and かくす (dietHide) kept as they were", sets.filter((x) => SETS.some((y) => y.id === x.id)));
