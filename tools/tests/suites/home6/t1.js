@@ -12,7 +12,10 @@ const H = (p, f, ...a) => p.evaluate(({ f, a }) => window.__h6[f](...a), { f, a 
 const shown = (p) => p.$$eval("#homeTiles > .tile", (l) => l.map((t) => t.dataset.tile));
 const hold = (p, k) => p.evaluate((k) => document.querySelector(`.tile[data-tile="${k}"]`).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), k);
 const closeSheet = async (p) => { await p.click("#sheetCancel").catch(() => {}); await p.keyboard.press("Escape"); await p.waitForTimeout(600); };
-const more = async (p, cls) => { await p.click("#h6MoreBtn"); await p.waitForTimeout(300); await p.click(`#h6MenuGroup .${cls}`); await p.waitForTimeout(500); };
+// (その他's items pressed, more: gone with その他, its one item, 置き時計, moved to 勉強's page as a tile at the user's call,
+// 2026-12-05.) A page opened as the app is (勉強's, for the clock), and つみあげる again
+const toPage = async (p, k) => { await p.goto(process.env.URL0 + "#" + k); await p.reload(); await p.waitForTimeout(1000); };
+const homeText = (p) => p.evaluate(() => document.getElementById("sec-home").innerText);
 async function open(b, when) {
   const p = await phone(b, new Date(when), { deviceScaleFactor: 1 });
   p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) p.errs.push("console: " + m.text().slice(0, 200)); });
@@ -64,10 +67,9 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(ar[0] !== "auto", "③ half tiles square as ever", ar);
 
   // ④ the figures hidden (その他's 数字をかくす（お金・体重など）, 数字を出す and the tiles blurred): taken out at the user's call
-  // (2026-12-02, tools/REMOVED.md): not in その他; on a device that had hidden them (h6hide, kept), money as it is
-  await p.click("#h6MoreBtn"); await p.waitForTimeout(300);
-  ok(!(await p.$("#h6MenuGroup .h6-hide-btn")) && !/数字をかくす|数字を出す/.test(await p.textContent("#h6MenuGroup")), "④ その他: no 数字をかくす (taken out)");
-  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+  // (2026-12-02, tools/REMOVED.md): not on the page (その他: gone, 2026-12-05); on a device that had hidden them (h6hide,
+  // kept), money as it is
+  ok(!(await p.$("#h6MoreBtn, .h6-hide-btn")) && !/数字をかくす|数字を出す/.test(await homeText(p)), "④ no 数字をかくす (taken out), no その他");
   await p.evaluate((P) => localStorage.setItem(P + "h6hide", "1"), P); await p.reload(); await p.waitForTimeout(1000);
   await toTile(p, "money"); // (きょう まだ・完了, 2026-11-25: a tile with its record put in today, or opened, is in 完了)
   const bl = await p.$eval('.tile[data-tile="money"] .big', (x) => [getComputedStyle(x).filter, x.getAttribute("aria-hidden")]);
@@ -79,20 +81,20 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   // ⑤ by voice was taken out (the user's call, 2026-11-16), and すぐに記録 with its field (2026-11-19)
   ok(!(await p.$(".h6-mic")) && !(await p.$("#h4LineIn")), "⑤ no voice button, no すぐに記録 (both taken out)");
 
-  // ⑥ the clock
-  await more(p, "h6-clock-btn");
+  // ⑥ the clock, from 勉強's page's tile (moved there from つみあげる's その他 at the user's call, 2026-12-05)
+  await toPage(p, "study");
+  await p.click('#stTiles [data-tile="stclock"] .tile-head'); await p.waitForTimeout(500);
   ok(await p.evaluate(() => document.getElementById("h6Clock").open) && (await p.textContent("#h6CTime")) === "10:00" && (await p.textContent("#h6CDate")) === "11月14日（土）"
     && !(await p.$("#h6CWx, #h6CNext")) && !/次は|いま「|降水確率/.test(await p.textContent("#h6Clock")), "⑥ the time and the date (its weather and next plan: taken out at the user's call, 2026-11-30)", [await p.textContent("#h6CTime"), await p.textContent("#h6Clock")]);
   ok((await p.evaluate(() => window.__wake.join(","))) === "on:screen", "⑥ the screen kept on");
   await p.screenshot({ path: out + "/h6-clock.png" });
   await p.click("#h6CClose"); await p.waitForTimeout(300);
   ok(!(await p.evaluate(() => document.getElementById("h6Clock").open)) && (await p.evaluate(() => window.__wake.join(","))) === "on:screen,off", "⑥ closed, let go");
+  await toPage(p, "home");
 
   // ⑧ このページでできること (the page's ways and every tile's word in one list): taken out at the user's call (2026-11-30,
   // tools/REMOVED.md); a tile's own word kept, from its menu (このタイルについて), that tile's alone
-  await p.click("#h6MoreBtn"); await p.waitForTimeout(300);
-  ok(!(await p.$("#h6MenuGroup .h6-guide-btn")) && !(await p.textContent("#h6MenuGroup")).includes("できること"), "⑧ その他: no このページでできること (taken out)");
-  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+  ok(!(await p.$("#h6MoreBtn, .h6-guide-btn")) && !(await homeText(p)).includes("このページでできること"), "⑧ no このページでできること (taken out), no その他");
   // (ToDo's, in 完了 with one done today: きょうの予定's, asked here before, taken out at the user's call, 2026-12-03,
   // tools/REMOVED.md)
   await toTile(p, "todo");
@@ -103,9 +105,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await part(p, "todo"); // (まだ again)
 
   // ⑩ the day as a picture (1日のまとめを画像で送る): taken out at the user's call (2026-11-30, tools/REMOVED.md)
-  await p.click("#h6MoreBtn"); await p.waitForTimeout(300);
-  ok(!(await p.$("#h6MenuGroup .h6-pic-btn")) && !(await p.textContent("#h6MenuGroup")).includes("画像") && (await p.$$eval("#h6MenuGroup .ask-btn", (l) => l.length)) === 1, "⑩ その他: no 1日のまとめを画像で送る (taken out); 置き時計 kept (④ 数字をかくす: taken out, 2026-12-02)");
-  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+  ok(!(await p.$("#h6MoreBtn, .h6-pic-btn")) && !(await homeText(p)).includes("1日のまとめを画像で送る"), "⑩ no 1日のまとめを画像で送る (taken out); no その他 (置き時計, its last item, moved to 勉強's page, 2026-12-05)");
 
   // ② the order of use
   // (on メモ: 書く, 保存 and 消す. 水分, pressed before, was taken out 2026-11-20, and きょうの気分 before it, 2026-11-19;
@@ -132,10 +132,10 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(!p.errs.length, "no page errors", p.errs);
   await p.close();
 
-  // (⑦ taken out) a Tuesday and a week on: the page as it is, the line under the date with その他 (その5's タイルへ移動
-  // beside it: taken out, 2026-12-02)
+  // (⑦ taken out) a Tuesday and a week on: the page as it is, the line under the date not shown (その5's タイルへ移動 on
+  // it: taken out, 2026-12-02; その他: gone with 置き時計's move to 勉強's page, 2026-12-05)
   p = await open(b, "2026-11-17T12:00:00+09:00");
-  ok(!(await p.$("#h6Rest")) && !(await p.$("#h5JumpBtn")) && !!(await p.$("#h4Head #h6MoreBtn")), "⑦ none, and the line under the date: その他 (タイルへ移動 taken out)");
+  ok(!(await p.$("#h6Rest")) && !(await p.$("#h5JumpBtn")) && !(await p.$("#h6MoreBtn")) && (await p.$eval("#h4Head", (x) => x.hidden && !x.children.length)), "⑦ none, and the line under the date not shown (タイルへ移動 taken out; その他 gone)");
   await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(200);
   await p.screenshot({ path: out + "/h6-top.png" });
   await p.close();

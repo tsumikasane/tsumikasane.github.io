@@ -1,6 +1,7 @@
 // きょう's 置き時計 (the user's call, 2026-11-30, with a screenshot of it): 「置き時計を時間と日付と曜日のみの表示にしてほしい」.
 // The time, and the date with its day of the week, alone: no weather (晴れ 16° / 4°・降水確率 0%), no plan (いま「…」, 次は
-// …) though a plan is on now and another later; 閉じる closes it; the plans as they were; no errors
+// …) though a plan is on now and another later; 閉じる closes it; the plans as they were; no errors. (Opened from 勉強's
+// page's tile since 2026-12-05: moved there from つみあげる's その他 at the user's call)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -15,9 +16,8 @@ const EVENTS = [
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date(`${today}T15:10:00+09:00`), { deviceScaleFactor: 1 });
-  await seed(p, { events: EVENTS }, "home"); await p.waitForTimeout(1000);
-  await p.click("#h6MoreBtn"); await p.waitForTimeout(300);
-  await p.click("#h6MenuGroup .h6-clock-btn"); await p.waitForTimeout(600);
+  await seed(p, { events: EVENTS }, "study"); await p.waitForTimeout(1000);
+  await p.click('#stTiles [data-tile="stclock"] .tile-head'); await p.waitForTimeout(600);
   // 1. the time and the date with its day of the week, alone
   const c = await p.evaluate(() => { const d = document.getElementById("h6Clock"); return { open: !!d?.open, lines: [...d.querySelectorAll("p")].map((x) => x.textContent), text: d.innerText.replace(/\s+/g, " ").trim(), btns: [...d.querySelectorAll("button")].map((x) => x.textContent) }; });
   ok(c.open && JSON.stringify(c.lines) === '["15:10","11月30日（月）"]', "1. 置き時計: the time and the date (its day of the week) alone", c);

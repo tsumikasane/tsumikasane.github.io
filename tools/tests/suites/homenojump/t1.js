@@ -1,8 +1,8 @@
 // つみあげる's タイルへ移動 (the user's call, 2026-12-02): 「つみあげるページの「タイルへ移動」機能を削除して」. In まだ and
-// 完了 alike: no button on the line under the date, nor under the birthdays, and no list of the tiles to go to; その他
-// alone left on that line, and pressed, its menu (つみあげるのページ: 置き時計) opening; a birthday in a few days still said
-// under the date; the tiles there; the line under the date no taller than its one button; no sideways scroll; no errors;
-// nothing asked of the real notification server
+// 完了 alike: no button on the line under the date, nor under the birthdays, and no list of the tiles to go to; that line
+// not shown (その他, left alone on it, gone with its one item, 置き時計, moved to 勉強's page as a tile, 2026-12-05); a
+// birthday in a few days still said under the date; the tiles there; no sideways scroll; no errors; nothing asked of the
+// real notification server
 const { chromium } = require("playwright");
 const { phone, seed } = require("./lib");
 const { part } = require("../homeparts/parts");
@@ -37,20 +37,17 @@ const look = (p) => p.evaluate(() => {
     await part(p, w);
     const a = await look(p);
     ok(!a.jump.length && !a.said, `1. ${w === "todo" ? "まだ" : "完了"}: no タイルへ移動 (no button, no list, no words of it)`, a.jump);
-    ok(a.line && !a.line.hidden && JSON.stringify(a.line.kids) === JSON.stringify(["h6MoreBtn"]), `2. ${w === "todo" ? "まだ" : "完了"}: その他 alone on the line under the date`, a.line);
+    ok(a.line && a.line.hidden && !a.line.kids.length, `2. ${w === "todo" ? "まだ" : "完了"}: the line under the date not shown, nothing on it (その他 gone with 置き時計's move, 2026-12-05)`, a.line);
     ok(a.under && a.under.buttons === 0 && a.under.annivs.some((t) => t.includes("あと3日") && t.includes("母の誕生日")), `3. ${w === "todo" ? "まだ" : "完了"}: the birthday under the date (あと3日), no button after it`, a.under);
     if (w === "todo") ok(a.tiles >= 3, "4. the tiles there", a.tiles);
   }
   await part(p, "todo");
   const a = await look(p);
-  ok(a.line && a.line.h > 0 && a.line.h <= 40, "5. the line under the date no taller than its one button", a.line);
+  ok(a.line && a.line.h === 0, "5. the line under the date takes no room", a.line);
   await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(200);
   await p.screenshot({ path: out + "/homenojump-top.png" });
-  // その他, pressed: its menu
-  await p.click("#h6MoreBtn"); await p.waitForTimeout(400);
-  const menu = await p.evaluate(() => { const m = document.getElementById("h6Menu"); return m ? { open: m.open, text: m.innerText.replace(/\s+/g, " ").trim() } : null; });
-  ok(menu && menu.open && menu.text.includes("つみあげるのページ") && menu.text.includes("置き時計") && !/タイルへ移動/.test(menu.text), "6. その他 pressed: つみあげるのページ (置き時計), no タイルへ移動 in it", menu);
-  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+  // (6. その他 and its menu, つみあげるのページ (置き時計): gone, 置き時計 moved to 勉強's page as a tile, 2026-12-05)
+  ok(!(await p.$("#h6MoreBtn, #h6Menu")), "6. no その他, no menu of it (置き時計 moved to 勉強's page)");
   ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), "7. no sideways scroll");
   ok(!p.errs.length && !p.real.length, "no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await b.close();

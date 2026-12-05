@@ -2009,7 +2009,8 @@ ul.wx-days > li { padding: 0; }
 /* (③ タイルの表示, .h6-compact and .h6-large on the tiles: taken out at the user's call, 2026-11-27, tools/REMOVED.md) */
 /* (④ 数字をかくす, the tiles' figures blurred (.h6-hide, .h6-secret) and 数字を出す (.h6-show-btn): taken out at the user's call,
    2026-12-02, tools/REMOVED.md) */
-.h6-more-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0; font-size: var(--t-sub); }
+/* (.h6-more-btn, その他 on the line under the date: gone, its one item, 置き時計, moved to 勉強's page as a tile at the user's
+   call, 2026-12-05) */
 .ask-btn.h6-cur { font-weight: 700; }
 dialog.h6-clock { inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: env(safe-area-inset-top, 0px) 16px env(safe-area-inset-bottom, 0px); border: 0; background: #000; color: #fff; text-align: center; }
 dialog.h6-clock[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
@@ -7493,6 +7494,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7.25 19.25h10a4.25 4.25 0 0 0 .62-8.46A6.25 6.25 0 0 0 5.9 9.36 5 5 0 0 0 7.25 19.25Z"/></symbol>
   <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7.25 15.25h10a4.25 4.25 0 0 0 .62-8.46A6.25 6.25 0 0 0 5.9 5.36a5 5 0 0 0 1.35 9.89Z"/><path d="M8 18l-1 3M12.5 18l-1 3M17 18l-1 3" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
   <symbol id="i-snow" viewBox="0 0 24 24"><path d="M7.25 15.25h10a4.25 4.25 0 0 0 .62-8.46A6.25 6.25 0 0 0 5.9 5.36a5 5 0 0 0 1.35 9.89Z"/><circle cx="8" cy="19.5" r="1.4"/><circle cx="12.5" cy="20.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 6.75V12l3.5 2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-timer" viewBox="0 0 24 24"><path d="M9.25 2.25h5.5M12 2.25v2.5M19.2 6.3l-1.3 1.3" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><circle cx="12" cy="13.75" r="7.5" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M12 9.5v4.25l2.75 1.75" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.25 14.6A8.25 8.25 0 0 1 9.4 3.75a8.25 8.25 0 1 0 10.85 10.85Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3.25" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M5.75 11.5a6.25 6.25 0 0 0 12.5 0M12 17.75v3" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></symbol>
@@ -8498,6 +8500,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <div class="muted small" id="studyTotal"></div>
         <!-- (勉強 その2 ③ 前に勉強した日と同じにする) -->
         <p class="st2-copy" id="st2Copy" hidden></p>
+        <!-- 置き時計, moved here from つみあげる's その他 (the user's call, 2026-12-05: 「つみあげるページのその他の「置き時計」に
+             ついて、勉強ページにタイルとして移してほしい」), under the day's records: drawn by stTilesRender -->
+        <div class="grid st-tiles" id="stTiles"></div>
         <!-- ⑧ the 試験 to come (put in under the gear), the nearest first, with the days left -->
         <div class="card" id="stExamCard" hidden>
           <div class="card-head">試験まで</div>
@@ -14743,6 +14748,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // the days studied up to today, each with its records (④⑤⑦)
     const byDay = new Map();
     for (const x of study.items) if (isDay(x.date || "") && x.date <= todayKey) { if (!byDay.has(x.date)) byDay.set(x.date, []); byDay.get(x.date).push(x); }
+    draw(stTilesRender); // (置き時計's tile, under the day's records: moved here from つみあげる's その他, 2026-12-05)
     for (const fn of [renderStOften, renderStExams, () => renderStStats(byDay), () => renderStWeek(byDay), () => renderStCal(byDay), renderStSubs, renderStMats]) draw(fn);
     draw(() => renderSt2(byDay)); // (勉強 その2 ①〜⑩)
   }
@@ -21756,7 +21762,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // naming it left as it was, read past)
     { key: "goal", label: "目標", color: "var(--c-goal)" },
   ];
-  const tileIcon = (key) => (homeTile(key) || tsTile(key)).icon || PAGES.find((p) => p.key === key).icon;
+  const tileIcon = (key) => (homeTile(key) || tsTile(key) || stTile(key)).icon || PAGES.find((p) => p.key === key).icon;
   const EVENING = 20 * 60; // ⑧⑨ from 20:00
   const homeTile = (key) => HOME_TILES.find((t) => t.key === key);
   // which of them show, and in what order, is the user's to choose (the user's call), from the gear by the date. The
@@ -21794,9 +21800,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     ? sub.split("・").map((s, i, all) => el("span", { class: "part" }, keepUnits(s) + (i < all.length - 1 ? "・" : ""))) : keepUnits(sub));
   // a Health-style summary card: the coloured head with its chevron opens the page, and its hit area covers the card.
   // A word in the big place (まだ, 未記録) is a step smaller than a number. A tile without a big one (日記) has none
-  // (a tile of きょう's, or one on つみかさね's page: tsTile)
+  // (a tile of きょう's, one on つみかさね's page: tsTile, or 勉強's page's 置き時計: stTile)
   function tile(key, big, unit, sub, extra) {
-    const { label, color, open } = homeTile(key) || tsTile(key), parts = subParts(sub), to = [].concat(open || key);
+    const { label, color, open } = homeTile(key) || tsTile(key) || stTile(key), parts = subParts(sub), to = [].concat(open || key);
     const go = typeof open === "function" ? open : () => openFromHome(to[0], to[1] || null);
     return el("div", { class: "card tile", "data-tile": key, style: `--tile-c:${color}` },
       open === false ? el("div", { class: "tile-head plain" }, icon(tileIcon(key), 18), el("span", { class: "lbl" }, label))
@@ -22164,7 +22170,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (focusRow.td) $("homeTiles").querySelector(`[data-td="${focusRow.td}"]`)?.focus();
     if (homeFour) h4HeadSync(); // (きょう その4: the line under the date, and a field typed in on a tile given its focus back)
     if (homeFive) h5HeadSync(); // (きょう その5 ⑨; ③ タイルへ移動 taken out, 2026-12-02)
-    if (homeSix) h6Sync(); // (きょう その6: その他 under the date; ③ タイルの表示 and ④ 数字をかくす taken out)
+    // (きょう その6's その他 under the date, h6Sync: gone, its one item, 置き時計, moved to 勉強's page as a tile, 2026-12-05)
     if (homeTwo) { if (focusRow.pc) $("homeTiles").querySelector(`[data-pc="${focusRow.pc}"]`)?.focus(); h2Dock(hidden); } // (きょう その2 ⑤ a check pressed from the keyboard, ⑦)
     tpSync(); // (あしたの準備のページ, while open: drawn again with the records)
   }
@@ -25056,7 +25062,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 12:45"; // 8d484515 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 13:02"; // 72b2f848 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -54993,12 +54999,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ⑧ これから1週間 (the week ahead: each day's weather, its plans, ToDos due and バイト, a day pressed opening it in カレンダー):
   // taken out at the user's call (2026-11-27, tools/REMOVED.md); the plans, ToDos and shifts stay as they were
 
-  // the line under the date (その6's その他 goes on it; その5's タイルへ移動 did, till it was taken out 2026-12-02); and the
-  // fields typed in on the tiles given their focus back
+  // the line under the date (その6's その他 went on it, till its one item, 置き時計, moved to 勉強's page, 2026-12-05; その5's
+  // タイルへ移動 did, till it was taken out 2026-12-02): nothing on it now, kept hidden; and the fields typed in on the tiles
+  // given their focus back
   function h4HeadSync() {
     let box = $("h4Head");
     if (!box) { box = el("div", { class: "h4-head", id: "h4Head" }); $("homeHoliday").after(box); }
-    box.hidden = false;
+    box.hidden = true;
     setChildren(box);
     const r = h4Refocus;
     h4Refocus = null;
@@ -55267,7 +55274,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ---------- きょう その6 ①〜⑩ (the user's calls, 2026-11-14): when a tile shows (①), the tiles put in the order they are
   // used in (②), the tiles' look (③), the figures hidden (④, taken out at the user's call 2026-12-02), a clock to stand the
-  // phone up with (⑥), what きょう can do (⑧; its list taken out at the user's call 2026-11-30, a tile's own word kept), the
+  // phone up with (⑥, opened from 勉強's page's tile since 2026-12-05), what きょう can do (⑧; its list taken out at the user's call 2026-11-30, a tile's own word kept), the
   // place on the page kept (⑨), and the day as a picture (⑩, taken out at the user's call 2026-11-30). (⑤ ひとことで記録 by
   // voice and ⑦ the next days off were taken out: the user's call, 2026-11-16.) The choices are in きょう's settings
   // (synced); the counts and the place on this device alone.
@@ -55331,7 +55338,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑥ a clock to stand the phone up with: the time large and the date with its day of the week (the weather and the plan
   // now or next under them: taken out at the user's call, 2026-11-30, tools/REMOVED.md, the time, the date and the day
-  // alone); the screen kept on (where the browser can) while it shows, 閉じる (or a press round it) to leave
+  // alone); the screen kept on (where the browser can) while it shows, 閉じる (or a press round it) to leave. Opened from
+  // 勉強's page's tile, 置き時計 (the user's call, 2026-12-05; from つみあげる's その他 under the date till then)
   function h6ClockOpen() {
     let d = $("h6Clock");
     if (!d) {
@@ -55353,9 +55361,33 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function h6ClockDraw() {
     const n = new Date();
     $("h6CTime").textContent = `${n.getHours()}:${pad(n.getMinutes())}`;
-    $("h6CDate").textContent = fmtMDW(todayKey); // (11月30日（月）: the date and its day of the week)
+    $("h6CDate").textContent = fmtMDW(ymd(n)); // (11月30日（月）: the date and its day of the week, as the clock reads it: past midnight, the new day's)
     // (the weather, 晴れ 16° / 4°・降水確率 0%, and the plan, いま「…」 or 次は 15:00「…」（あと …）: taken out, 2026-11-30)
   }
+  // 勉強's page's tile, 置き時計 (the user's call, 2026-12-05: 「つみあげるページのその他の「置き時計」について、勉強ページに
+  // タイルとして移してほしい」; in つみあげる's その他 till then): a whole row under the day's records, the time and the date
+  // with its day of the week as the clock has them, kept to the minute; pressed (anywhere on it), the clock above as it was.
+  // Function declarations, as the page may draw before this part has run
+  function stTile(key) { return key === "stclock" ? { key, label: "置き時計", color: "var(--c-study)", icon: "clock", open: h6ClockOpen } : undefined; }
+  function stTilesRender() {
+    const box = $("stTiles");
+    if (!box) return;
+    const n = new Date(), time = `${n.getHours()}:${pad(n.getMinutes())}`, date = fmtMDW(ymd(n));
+    const t = box.querySelector('[data-tile="stclock"]');
+    if (!t) {
+      const nt = tile("stclock", time, null, date);
+      nt.classList.add("wide");
+      nt.querySelector(".big").classList.remove("word"); // (a time of day, as large as a tile's figure)
+      box.replaceChildren(nt);
+      return;
+    }
+    // (the one there kept, its words alone written anew as the minute turns: nothing on the page moves for it)
+    const big = t.querySelector(".big"), sub = t.querySelector(".sub");
+    if (big.textContent !== time) big.textContent = time;
+    if (sub.textContent !== date) setChildren(sub, subParts(date));
+  }
+  (function stClockEvery() { setTimeout(() => { draw(stTilesRender); stClockEvery(); }, 60050 - (Date.now() % 60000)); })();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") draw(stTilesRender); });
 
   // ⑧ each tile's own word, shown from its menu (このタイルについて) (with the page's ways in one list till 2026-11-30)
   const H6_ABOUT = {
@@ -55405,30 +55437,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (⑩ the day as a picture to send, its blocks, ToDo done, 勉強, 運動, 睡眠, 水分 and the theme on one image, その他's
   // 1日のまとめを画像で送る: taken out at the user's call, 2026-11-30, tools/REMOVED.md. savePicture stays, for the others)
 
-  // その他 (under the date): ⑥ in an action sheet (⑩ 1日のまとめを画像で送る and ⑧ このページでできること: taken out at
-  // the user's call, 2026-11-30; ④ 数字をかくす, 2026-12-02, tools/REMOVED.md)
-  function h6MenuOpen() {
-    let m = $("h6Menu");
-    if (!m) {
-      m = el("dialog", { class: "ask", id: "h6Menu", "aria-labelledby": "h6MenuMsg" }, el("div", { class: "ask-group", id: "h6MenuGroup" }),
-        el("button", { type: "button", class: "ask-btn ask-keep", onclick: () => m.close() }, "やめる"));
-      m.addEventListener("click", (ev) => { if (ev.target === m) m.close(); });
-      document.body.append(m);
-    }
-    if (m.open || sheetEl.open) return;
-    const item = (cls, w, go) => el("button", { type: "button", class: "ask-btn " + cls, onclick: () => { m.close(); go(); } }, w);
-    setChildren($("h6MenuGroup"), el("p", { class: "ask-msg", id: "h6MenuMsg" }, "つみあげるのページ"),
-      item("h6-clock-btn", "置き時計", h6ClockOpen)); // (④ 数字をかくす（お金・体重など）・数字を出す, above it: taken out 2026-12-02)
-    m.showModal();
-  }
-  // under the date: その他 on the line under the date (after その5's タイルへ移動, till that was taken out 2026-12-02) (③
-  // タイルの表示 on the tiles drawn: taken out, 2026-11-27; ④ 数字を出す beside it and the figures blurred on the tiles drawn:
-  // taken out, 2026-12-02)
-  function h6Sync() {
-    const box = $("h5Head"), h4 = $("h4Head");
-    const more = el("button", { type: "button", class: "link-btn h6-more-btn", id: "h6MoreBtn", onclick: h6MenuOpen }, icon("more", 16), "その他");
-    if (h4 && !h4.hidden) h4.append(more); else if (box) box.append(more);
-  }
+  // (その他 under the date, an action sheet of ⑥ 置き時計 (⑩ 1日のまとめを画像で送る and ⑧ このページでできること: taken out at
+  // the user's call, 2026-11-30; ④ 数字をかくす, 2026-12-02, tools/REMOVED.md): its one item left, 置き時計, moved to 勉強's
+  // page as a tile at the user's call, 2026-12-05 (「つみあげるページのその他の「置き時計」について、勉強ページにタイルとして
+  // 移してほしい」); its button on the line under the date gone with it, nothing being left in it to open)
 
   // ② in the gear's sheet, under その5's. (③ タイルの表示 (ふつう・コンパクト・大きい文字 and its words) and ① 出すときを決めた
   // タイル (the tiles with a when, いつも出す on each, and its words) here: taken out at the user's call, 2026-11-27,

@@ -1,10 +1,11 @@
 // つみあげる's その他 (the user's call, 2026-12-02): 「つみあげるページの「数字をかくす（お金・体重など）」機能を削除して」.
-// その他 without 数字をかくす or 数字を出す (置き時計 kept, and opening); no 数字を出す under the date; on a device that had
+// no 数字をかくす or 数字を出す on the page (その他, 置き時計 alone left in it, gone with 置き時計's move to 勉強's page as a
+// tile, 2026-12-05; 置き時計 opening there); no 数字を出す under the date; on a device that had
 // hidden the figures before (h6hide, kept as it was), the tiles of 家計簿, 使えるお金, ダイエット, きょうのふりかえり and the
 // like as they are: not blurred, not out of a reader's way, nothing said of their being hidden, the money and the weight
 // read; no errors; nothing asked of the notification server
 const { chromium } = require("playwright");
-const { P, phone, seed } = require("./lib");
+const { URL0, P, phone, seed } = require("./lib");
 const { part } = require("../homeparts/parts");
 const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
@@ -14,6 +15,8 @@ const SECRET = ["money", "job", "h3spend", "diet", "h5yday", "review"]; // (the 
 const GONE = /数字をかくす|数字を出す|数字をかくしています|数字をかくしました/;
 // the tiles of the part showing: each one's key, the blur on any of its parts but its head, its parts under the head out
 // of a reader's way (as 数字をかくす put them), what its head says of it, and its words
+// 勉強's page (置き時計's tile is there: moved from つみあげる's その他 at the user's call, 2026-12-05), and つみあげる again
+const toPage = async (p, k) => { await p.goto(URL0 + "#" + k); await p.reload(); await p.waitForTimeout(1000); };
 const look = (p) => p.evaluate(() => [...document.querySelectorAll("#homeTiles > .tile")].map((t) => {
   const body = [...t.children].filter((c) => !c.classList.contains("tile-head"));
   const inner = body.flatMap((c) => [c, ...c.querySelectorAll("*")]);
@@ -38,16 +41,14 @@ const look = (p) => p.evaluate(() => [...document.querySelectorAll("#homeTiles >
   }, "home");
   await p.waitForTimeout(1200);
 
-  // 1. その他: 置き時計 alone
-  ok(await p.isVisible("#h6MoreBtn"), "1. その他: there");
-  await p.click("#h6MoreBtn"); await p.waitForTimeout(400);
-  const items = await p.evaluate(() => [...document.querySelectorAll("#h6MenuGroup .ask-btn")].map((x) => x.textContent));
-  ok(JSON.stringify(items) === '["置き時計"]' && !(await p.$("#h6MenuGroup .h6-hide-btn")) && !GONE.test(await p.textContent("#h6MenuGroup")), "1. その他: no 数字をかくす（お金・体重など）, 置き時計 alone", items);
-  await p.screenshot({ path: out + "/homenohide-menu.png" });
-  // 2. 置き時計: opens as it did
-  await p.click("#h6MenuGroup .h6-clock-btn"); await p.waitForTimeout(500);
-  ok(await p.evaluate(() => !!document.getElementById("h6Clock")?.open) && (await p.textContent("#h6CTime")) === "20:30", "2. 置き時計 opens", await p.textContent("#h6CTime").catch(() => null));
+  // 1. no 数字をかくす（お金・体重など） on the page; その他 gone (置き時計, its one item left, moved to 勉強's page, 2026-12-05)
+  ok(!(await p.$("#h6MoreBtn")) && !(await p.$("#h6Menu, .h6-hide-btn")) && !GONE.test(await p.evaluate(() => document.getElementById("sec-home").innerText)), "1. no 数字をかくす（お金・体重など）; no その他 (置き時計 moved to 勉強)");
+  // 2. 置き時計: opens as it did, from 勉強's page's tile
+  await toPage(p, "study");
+  await p.click('#stTiles [data-tile="stclock"] .tile-head'); await p.waitForTimeout(500);
+  ok(await p.evaluate(() => !!document.getElementById("h6Clock")?.open) && (await p.textContent("#h6CTime")) === "20:30", "2. 置き時計 opens (勉強's tile)", await p.textContent("#h6CTime").catch(() => null));
   await p.click("#h6CClose"); await p.waitForTimeout(400);
+  await toPage(p, "home");
 
   // 3. under the date: no 数字を出す
   const head = await p.evaluate(() => ["h4Head", "h5Head"].map((id) => document.getElementById(id)?.innerText || "").join(" "));

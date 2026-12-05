@@ -83,9 +83,10 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(!(await H(p, "prefs")).fold?.includes("todo") && !(await p.$('.tile[data-tile="todo"].h5-fold')) && flat(await tileTxt(p, "todo")) === "ToDo0件きょうまですべて完了", "① ひらく: as before", await tileTxt(p, "todo"));
 
   // ③ to a tile (タイルへ移動): taken out at the user's call (2026-12-02, tools/REMOVED.md): no button on the line under
-  // the date (nor under the birthdays), no list of the tiles to go to; その他 still on that line
+  // the date (nor under the birthdays), no list of the tiles to go to; (その他, left on that line: gone with its one item,
+  // 置き時計, moved to 勉強's page as a tile, 2026-12-05)
   await p.evaluate(() => window.scrollTo(0, 0));
-  ok(!(await p.$("#h5JumpBtn, #h5Jump, #h5JumpGroup, .h5-jump-btn")) && !/タイルへ移動/.test(await p.evaluate(() => document.body.innerText)) && !!(await p.$("#h4Head #h6MoreBtn")), "③ (taken out) タイルへ移動: no button, no list; その他 under the date");
+  ok(!(await p.$("#h5JumpBtn, #h5Jump, #h5JumpGroup, .h5-jump-btn")) && !/タイルへ移動/.test(await p.evaluate(() => document.body.innerText)) && !(await p.$("#h6MoreBtn")), "③ (taken out) タイルへ移動: no button, no list (and no その他: 置き時計 moved to 勉強's page)");
 
   // ② a set (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.click("#homeSettings"); await p.waitForTimeout(700);
