@@ -5651,13 +5651,13 @@ ul.list > li.btn-row { padding: 0; }
 .wo-last .wo-up { flex-basis: 100%; font-weight: 400; }
 .wo-kcal-hint { grid-column: 1 / -1; margin: -4px 0 0; font-size: var(--t-sub); color: var(--muted); }
 /* ランニング's 距離 and 時間 on wheels (the user's call, 2026-12-04): each a grey capsule, as a plan's time is (.when-pill),
-   that opens its wheels under its row: 距離 its km, the point and its two places, 時間 its hours and minutes, each unit
-   beside the band */
+   that opens its wheels under its row: 距離 its km, the point and its two places, 時間 its hours, minutes and seconds
+   (2026-12-05), each unit beside the band; the places and 時間's three narrower, for them to fit a phone */
 .wo-pick { grid-column: 1 / -1; padding: 0 0 6px; }
 .wo-pick .wheel { gap: 4px; }
 .wo-pick .wheel-col { width: 3.4em; }
 .wo-pick .wheel-col.digit { width: 2.6em; }
-.wo-wheel-unit { position: relative; padding: 0 4px; font-size: 17px; font-weight: 600; color: var(--accent); }
+.wo-wheel-unit { position: relative; padding: 0 4px; font-size: 17px; font-weight: 600; color: var(--accent); white-space: nowrap; }
 .wo-balance { margin: 4px var(--space-2) 0; }
 /* ⑧ the month's runs */
 .run-month .card-head { padding: 0; }
@@ -8355,7 +8355,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
               <label class="flabel" for="woDist">距離 <span class="opt">任意</span></label>
               <div class="ffield"><input type="number" id="woDist" min="0.01" max="500" step="any" inputmode="decimal"><span class="unit">km</span></div>
               <label class="flabel" for="woMin">時間</label>
-              <div class="ffield"><input type="number" id="woMin" min="1" max="1440" inputmode="numeric" required><span class="unit">分</span></div>
+              <div class="ffield"><input type="number" id="woMin" min="1" max="1440" inputmode="numeric" required><span class="unit">分</span><input type="hidden" id="woSec"></div>
               <label class="flabel" for="woKcal">消費カロリー <span class="opt">任意</span></label>
               <div class="ffield"><input type="number" id="woKcal" min="1" max="9999" inputmode="numeric"><span class="unit">kcal</span></div>
               <!-- ⑩ worked out from the weight, the time and the kind (the user's call), put in with a press -->
@@ -13194,23 +13194,29 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ランニング's 距離 and 時間 on wheels (the user's call, 2026-12-04: 「「距離」と「時間」の数値入力をドラムロール式に」): in
   // place of their fields, each a grey capsule saying what it holds (as a plan's time is), that opens its wheels under its
   // row and closes them at another press (the other's closing): 距離 its km, the point and its two places (0.01 km), 時間
-  // its hours and minutes. A turn that comes to rest puts the number in the field (hidden, still the form's: a draft, the
-  // 目安 of 消費カロリー and 追加 read it as before), as typing would; all at 0 is none. The other kinds keep their fields
+  // its hours, minutes and seconds (秒: the user's call, 2026-12-05: 「ランニングの時間を秒数単位で記録できるよう」). A turn
+  // that comes to rest puts the number in the field (hidden, still the form's: a draft, the 目安 of 消費カロリー and 追加 read
+  // it as before), as typing would: 時間's whole minutes in it, its seconds in the hidden woSec beside it; all at 0 is none.
+  // The other kinds keep their fields (時間 in whole minutes, as before)
   const WO_WHEELS = { dist: { input: "woDist", name: "距離" }, min: { input: "woMin", name: "時間" } };
   let woWheelOpen = null; // "dist", "min", or none open
   const woWheelsOn = () => $("woType").value === "ランニング";
-  // the field's number as the wheels have it: 距離 [km, 0.1, 0.01], 時間 [hours, minutes]
+  // the field's number as the wheels have it: 距離 [km, 0.1, 0.01], 時間 [hours, minutes, seconds]
   function woWheelParts(k) {
     const v = Number($(WO_WHEELS[k].input).value);
-    if (k === "min") { const m = v > 0 ? Math.round(v) : 0; return [Math.floor(m / 60), m % 60]; }
+    if (k === "min") { const m = v > 0 ? Math.round(v) : 0, sec = Math.min(59, Math.max(0, Math.round(Number($("woSec").value) || 0))); return [Math.floor(m / 60), m % 60, sec]; }
     const c = v > 0 ? Math.round(v * 100) : 0;
     return [Math.floor(c / 100), Math.floor(c / 10) % 10, c % 10];
   }
   function woWheelWords(k) {
     const [a, b, c] = woWheelParts(k);
     if (k === "dist") return a || b || c ? `${a}.${b}${c} km` : "なし";
-    return a ? `${a}時間${b ? `${b}分` : ""}` : b ? `${b}分` : "なし"; // (1時間5分, 1時間, 5分)
+    return [a ? `${a}時間` : "", b ? `${b}分` : "", c ? `${c}秒` : ""].join("") || "なし"; // (1時間5分, 1時間, 5分, 25分30秒)
   }
+  // what its wheels were drawn for: 時間's minutes and seconds both
+  function woWheelKey(k) { return $(WO_WHEELS[k].input).value + (k === "min" ? "|" + $("woSec").value : ""); }
+  // the form's 時間 in seconds: on wheels its minutes and seconds, else its minutes
+  function woFormSecs() { return Math.max(0, Math.round(Number($("woMin").value) || 0)) * 60 + (woWheelsOn() ? Math.min(59, Math.max(0, Math.round(Number($("woSec").value) || 0))) : 0); }
   for (const [k, { input }] of Object.entries(WO_WHEELS)) {
     const field = $(input).parentElement;
     field.append(el("button", { type: "button", class: "when-pill wo-pill", id: input + "Pill", "aria-expanded": "false", "aria-controls": input + "Pick", hidden: true,
@@ -13218,6 +13224,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     field.after(el("div", { class: "wo-pick", id: input + "Pick", hidden: true }));
     $(input).addEventListener("input", woWheelSync);
   }
+  $("woSec").addEventListener("input", woWheelSync);
   function woOpenWheels(k, block = "nearest") {
     woWheelOpen = k;
     woWheelSync();
@@ -13244,27 +13251,28 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       pill.setAttribute("aria-expanded", String(open));
       if (!open) { if (!p.hidden) { p.hidden = true; p.replaceChildren(); delete p.dataset.v; } continue; }
       p.hidden = false;
-      if (p.dataset.v !== x.value) woDrawWheels(k, p);
+      if (p.dataset.v !== woWheelKey(k)) woDrawWheels(k, p);
     }
   }
   function woDrawWheels(k, p) {
     const { input, name } = WO_WHEELS[k], x = $(input), at = woWheelParts(k), dist = k === "dist";
     const upTo = (n, also) => Array.from({ length: Math.max(n, also + 1) }, (_, i) => i);
-    const lists = dist ? [upTo(101, at[0]), upTo(10, 0), upTo(10, 0)] : [upTo(24, at[0]), upTo(60, 0)];
-    const labels = dist ? ["km", "小数第1位", "小数第2位"] : ["時間", "分"];
+    const lists = dist ? [upTo(101, at[0]), upTo(10, 0), upTo(10, 0)] : [upTo(24, at[0]), upTo(60, 0), upTo(60, 0)];
+    const labels = dist ? ["km", "小数第1位", "小数第2位"] : ["時間", "分", "秒"];
     const write = () => {
       const v = dist ? (at[0] * 100 + at[1] * 10 + at[2]) / 100 : at[0] * 60 + at[1], s = v > 0 ? String(v) : "";
-      p.dataset.v = s; // (its own turn: not drawn again for it)
-      if (x.value === s) return;
+      const sec = dist ? null : at[2] > 0 ? String(at[2]) : "", changed = [x.value !== s ? x : null, sec !== null && $("woSec").value !== sec ? $("woSec") : null].filter(Boolean);
       x.value = s;
-      for (const type of ["input", "change"]) x.dispatchEvent(new Event(type, { bubbles: true }));
+      if (sec !== null) $("woSec").value = sec;
+      p.dataset.v = woWheelKey(k); // (its own turn: not drawn again for it)
+      for (const f of changed) for (const type of ["input", "change"]) f.dispatchEvent(new Event(type, { bubbles: true }));
     };
-    const cols = lists.map((items, c) => wheelCol(items, at[c], { label: labels[c], idBase: `${input}W${c}`, loop: c > 0, cls: dist && c ? "digit" : "",
+    const cols = lists.map((items, c) => wheelCol(items, at[c], { label: labels[c], idBase: `${input}W${c}`, loop: c > 0, cls: c || !dist ? "digit" : "",
       onTake: (j) => { at[c] = j; write(); } }));
     const unit = (s) => el("span", { class: "wo-wheel-unit", "aria-hidden": "true" }, s);
-    p.dataset.v = x.value;
+    p.dataset.v = woWheelKey(k);
     p.replaceChildren(el("div", { class: "wheel", role: "group", "aria-label": name }, el("div", { class: "wheel-band" }),
-      dist ? [cols[0], el("span", { class: "wheel-sep", "aria-hidden": "true" }, "."), cols[1], cols[2], unit("km")] : [cols[0], unit("時間"), cols[1], unit("分")]));
+      dist ? [cols[0], el("span", { class: "wheel-sep", "aria-hidden": "true" }, "."), cols[1], cols[2], unit("km")] : [cols[0], unit("時間"), cols[1], unit("分"), cols[2], unit("秒")]));
     for (const col of cols) col.place(); // laid out by now (the box is shown), so each stops on its row
   }
   function setRepsUnit(per) { $("woPer").value = per; $("woRepsLabel").textContent = per === "sec" ? "秒数" : "回数"; }
@@ -13370,7 +13378,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const setListOf = (w) => (Array.isArray(w.setList) && w.setList.length > 1 && w.setList.every((x) => x && num(x.reps) > 0) ? w.setList : null);
   const woEach = setsEditor({ same: $("woSame"), kg: $("woWeight"), reps: $("woReps"), setsIn: $("woSets"), per: $("woPer"), onPer: setRepsUnit, box: $("woEachBox"), add: $("woEachAdd"), hidden: $("woEach") });
   syncWorkoutKind();
-  const WO_FIELDS = ["woDist", "woMin", "woKcal", "woExercise", "woWeight", "woReps", "woSets", "woNote"];
+  const WO_FIELDS = ["woDist", "woMin", "woSec", "woKcal", "woExercise", "woWeight", "woReps", "woSets", "woNote"];
   $("workoutForm").addEventListener("submit", (ev) => {
     ev.preventDefault();
     const type = $("woType").value, item = { date: viewDate, type, createdAt: Date.now() }, n = (id) => Number($(id).value);
@@ -13384,9 +13392,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       if (set.kg > 0) item.kg = set.kg;
       if (set.setList) item.setList = set.setList;
     } else {
-      const minutes = Math.round(n("woMin"));
+      // a run's seconds kept as its time to the second (sec), its minutes the nearest whole minute (at least 1), as all
+      // that adds minutes up reads them; a time of whole minutes, as before, minutes alone
+      const secs = woFormSecs(), minutes = secs > 0 ? Math.max(1, Math.round(secs / 60)) : 0;
       if (!(minutes > 0)) { if (woWheelsOn()) { flash("時間を選んでください。"); woAskTime(); } return; } // (on wheels; a field says so itself)
       item.minutes = minutes;
+      if (secs % 60) item.sec = secs;
       if (n("woDist") > 0) item.km = Math.round(n("woDist") * 100) / 100;
       if (n("woKcal") > 0) item.kcal = Math.round(n("woKcal"));
     }
@@ -13405,8 +13416,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     woOpenWheels(null); // (ランニング's wheels closed, the capsules back to なし)
     nextField($(type === "筋トレ" ? "woExercise" : woWheelsOn() ? "woDistPill" : "woDist")); // the kind stays picked for the next one
   });
-  // what an entry says: 5.2 km・30 分・320 kcal, or ベンチプレス・60 kg × 10 回 × 3 セット; one from before the kinds, its minutes.
-  // Sets of their own each say theirs, those alike one after another as one (60 kg × 10 回 × 2 セット、50 kg × 12 回)
+  // a run's time to the second (sec: the user's call, 2026-12-05), else its minutes; sec only while its minutes still
+  // agree with it (one changed where the seconds aren't known keeps to its minutes)
+  function woSecOf(w) { const s = Math.round(num(w.sec)), m = num(w.minutes); return s > 0 && Math.max(1, Math.round(s / 60)) === m ? s : m * 60; }
+  // its time as said: 30 分, 25 分 30 秒, 30 秒
+  function woTimeWords(w) { const t = Math.round(woSecOf(w)), m = Math.floor(t / 60), r = t % 60; return r ? (m ? `${m} 分 ${r}\u00a0秒` : `${r}\u00a0秒`) : `${m} 分`; }
+  // what an entry says: 5.2 km・30 分・320 kcal (a run to the second: 25 分 30 秒), or ベンチプレス・60 kg × 10 回 × 3 セット; one
+  // from before the kinds, its minutes. Sets of their own each say theirs, those alike one after another as one (60 kg ×
+  // 10 回 × 2 セット、50 kg × 12 回)
   function workoutDetail(w) {
     if (w.exercise) {
       const part = (kg, reps, n) => [num(kg) > 0 ? `${kg} kg` : null, `${num(reps)} ${w.per === "sec" ? "秒" : "回"}`, n ? `${n} セット` : null].filter(Boolean).join(" × ");
@@ -13414,7 +13431,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       for (const x of setListOf(w) || []) { const r = runs[runs.length - 1]; if (r && num(r.kg) === num(x.kg) && num(r.reps) === num(x.reps)) r.n++; else runs.push({ kg: x.kg, reps: x.reps, n: 1 }); }
       return keepUnits(`${w.exercise}・` + (runs.length ? runs.map((r) => part(r.kg, r.reps, r.n > 1 ? r.n : 0)).join("、") : part(w.kg, w.reps, num(w.sets))));
     }
-    return keepUnits([num(w.km) > 0 ? `${w.km} km` : null, num(w.minutes) > 0 ? `${num(w.minutes)} 分` : null,
+    return keepUnits([num(w.km) > 0 ? `${w.km} km` : null, num(w.minutes) > 0 ? woTimeWords(w) : null,
       (w.type === "ランニング" || w.type === "ウォーキング") && paceOf(w) > 0 ? fmtPace(paceOf(w)) : null, // (④ the pace, the user's call)
       num(w.kcal) > 0 ? `${fmtN(w.kcal)} kcal` : null].filter(Boolean).join("・"));
   }
@@ -13691,14 +13708,17 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       const list = setListOf(w);
       if (list) woEach.open(list.map((x) => ({ kg: num(x.kg) > 0 ? x.kg : "", reps: x.reps })));
       else { woEach.reset(); $("woWeight").value = num(w.kg) > 0 ? w.kg : ""; $("woReps").value = num(w.reps) || ""; $("woSets").value = num(w.sets) || ""; }
-    } else { $("woDist").value = num(w.km) > 0 ? w.km : ""; $("woMin").value = num(w.minutes) || ""; $("woKcal").value = num(w.kcal) > 0 ? w.kcal : ""; }
+    } else {
+      const t = Math.round(woSecOf(w)), run = woWheelsOn(); // (a run: its whole minutes and its seconds, on the wheels)
+      $("woDist").value = num(w.km) > 0 ? w.km : ""; $("woMin").value = (run ? Math.floor(t / 60) : num(w.minutes)) || ""; $("woSec").value = run && t % 60 ? t % 60 : ""; $("woKcal").value = num(w.kcal) > 0 ? w.kcal : "";
+    }
     syncWoKcal();
     woWheelSync(); // (ランニング's capsules, and the wheels open)
     $("workoutForm").querySelector('button[type="submit"]').focus({ preventScroll: true });
   }
   for (const id of ["woExercise", "woType"]) for (const t of ["input", "change"]) $(id).addEventListener(t, renderWoLast);
   // ④ ランのペース: the time a km, from its 距離 and 時間
-  const paceOf = (w) => (num(w.km) > 0 && num(w.minutes) > 0 ? (num(w.minutes) * 60) / num(w.km) : 0);
+  const paceOf = (w) => (num(w.km) > 0 && num(w.minutes) > 0 ? woSecOf(w) / num(w.km) : 0); // (to the second, 2026-12-05)
   const fmtPace = (s) => { const t = Math.round(s); return `${Math.floor(t / 60)}:${pad(t % 60)}/km`; };
   // ⑩ 消費カロリー worked out (the user's call): ランニング 体重 × 距離 (ウォーキング half that), else METs × 体重 × 時間 × 1.05;
   // 筋トレ with no time of its own, 2.5 分 a set (the menu's 20〜25 分 for 9). The weight the last one recorded by its day
@@ -13709,20 +13729,21 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const kg = bodyKgOn(w.date || viewDate);
     if (!(kg > 0)) return 0;
     if (!w.exercise && num(w.km) > 0 && (w.type === "ランニング" || w.type === "ウォーキング")) return Math.round(kg * num(w.km) * (w.type === "ランニング" ? 1 : 0.5));
-    const mins = num(w.minutes) > 0 ? num(w.minutes) : w.exercise ? num(w.sets) * 2.5 : 0;
+    const mins = num(w.minutes) > 0 ? woSecOf(w) / 60 : w.exercise ? num(w.sets) * 2.5 : 0;
     return mins > 0 ? Math.round((WO_METS[w.exercise ? "筋トレ" : w.type] || 4) * kg * (mins / 60) * 1.05) : 0;
   }
   const woKcalOf = (w) => (num(w.kcal) > 0 ? { v: Math.round(num(w.kcal)), est: false } : { v: woKcalEst(w), est: true });
   // the form's: 目安 with 入れる, once 時間 (or a run's 距離) is in and 消費カロリー isn't
   function syncWoKcal() {
     const type = $("woType").value, box = $("woKcalHint");
-    const w = { type, date: viewDate, km: Number($("woDist").value), minutes: Number($("woMin").value) }, est = type === "筋トレ" || $("woKcal").value !== "" ? 0 : woKcalEst(w);
+    const t = woFormSecs(), w = { type, date: viewDate, km: Number($("woDist").value), minutes: t > 0 ? Math.max(1, Math.round(t / 60)) : 0, sec: t % 60 ? t : undefined };
+    const est = type === "筋トレ" || $("woKcal").value !== "" ? 0 : woKcalEst(w);
     box.hidden = !est && !(type !== "筋トレ" && $("woKcal").value === "" && (w.minutes > 0 || w.km > 0) && !(bodyKgOn(viewDate) > 0));
     if (box.hidden) return;
     setChildren(box, est ? el("button", { type: "button", class: "link-btn", onclick: () => { $("woKcal").value = est; syncWoKcal(); } },
       el("span", { class: "phrase" }, "目安"), " ", el("span", { class: "phrase" }, keepUnits(`約 ${fmtN(est)} kcal を入れる`))) : "体重を記録すると、消費カロリーの目安が出ます。");
   }
-  for (const id of ["woDist", "woMin", "woKcal", "woType"]) $(id).addEventListener("input", syncWoKcal);
+  for (const id of ["woDist", "woMin", "woSec", "woKcal", "woType"]) $(id).addEventListener("input", syncWoKcal);
   $("woType").addEventListener("change", syncWoKcal);
   // ③ 自己ベスト: each move's heaviest (more 回 at the same weight the better), or its most 回 or 秒 when it has no weight;
   // the longest run and the fastest (of 1 km or more)
@@ -20263,9 +20284,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         // the add form's kinds, and this entry's own if it is from before them
         const kinds = [...new Set([...[...$("woType").options].map((o) => o.value), w.type].filter(Boolean))];
         const type = el("select", { id: "reType", class: "full", "aria-label": "種目" }, kinds.map((k) => el("option", { value: k, selected: k === w.type }, k)));
+        // a run's 時間 to the second (2026-12-05): its whole minutes (0 under a minute) and 秒 beside them, shown for ランニング
+        const t = Math.round(woSecOf(w)), toSec = w.type === "ランニング" && t % 60 > 0;
+        const minIn = recNum("reMin", w.minutes, { min: 1, max: 1440, inputmode: "numeric", required: true });
+        if (toSec) minIn.value = String(Math.floor(t / 60));
+        const secIn = recNum("reSec", toSec ? t % 60 : 0, { class: "re-sec", min: 0, max: 59, inputmode: "numeric", "aria-label": "秒" }), secUnit = el("span", { class: "unit" }, "秒");
         const cardio = el("div", { class: "wo-group" },
           recRow("距離", recNum("reDist", w.km, { min: 0.01, max: 500, step: "any", inputmode: "decimal" }), { opt: true, unit: "km" }),
-          recRow("時間", recNum("reMin", w.minutes, { min: 1, max: 1440, inputmode: "numeric", required: true }), { unit: "分" }),
+          recRow("時間", minIn, { unit: "分", after: [secIn, secUnit] }),
           recRow("消費カロリー", recNum("reKcal", w.kcal, { min: 1, max: 9999, inputmode: "numeric" }), { opt: true, unit: "kcal" }));
         // its 重さ・回数・セット数, or its sets one by one when they differ, as the add form has them (setsEditor)
         const kgIn = recNum("reWeight", w.kg, { min: 0.1, max: 999, step: "any", inputmode: "decimal" });
@@ -20288,6 +20314,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
             group.hidden = !on;
             for (const input of group.querySelectorAll("input")) input.disabled = !on;
           }
+          const run = !s && type.value === "ランニング"; // (秒 for ランニング alone; its minutes may be 0 then)
+          secIn.hidden = secUnit.hidden = secIn.disabled = !run;
+          minIn.min = run ? "0" : "1";
           recSets.sync();
         };
         type.addEventListener("change", sync);
@@ -20309,11 +20338,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
             if (!(sets > 0)) return recBad("reSets");
             set = { reps, sets, kg: n("reWeight") > 0 ? Math.round(n("reWeight") * 10) / 10 : undefined };
           }
-          patch = { exercise, reps: set.reps, sets: set.sets, per: $("rePer").value === "sec" ? "sec" : undefined, kg: set.kg, setList: set.setList, minutes: undefined, km: undefined, kcal: undefined };
+          patch = { exercise, reps: set.reps, sets: set.sets, per: $("rePer").value === "sec" ? "sec" : undefined, kg: set.kg, setList: set.setList, minutes: undefined, sec: undefined, km: undefined, kcal: undefined };
         } else {
-          const minutes = Math.round(n("reMin"));
+          // a run to the second: sec, its minutes the nearest whole minute (as the add form keeps them); else minutes alone
+          const secs = Math.max(0, Math.round(n("reMin"))) * 60 + (type === "ランニング" ? Math.min(59, Math.max(0, Math.round(n("reSec")))) : 0), minutes = secs > 0 ? Math.max(1, Math.round(secs / 60)) : 0;
           if (!(minutes > 0)) return recBad("reMin");
-          patch = { minutes, km: n("reDist") > 0 ? Math.round(n("reDist") * 100) / 100 : undefined, kcal: n("reKcal") > 0 ? Math.round(n("reKcal")) : undefined, exercise: undefined, reps: undefined, sets: undefined, per: undefined, kg: undefined, setList: undefined };
+          patch = { minutes, sec: secs % 60 ? secs : undefined, km: n("reDist") > 0 ? Math.round(n("reDist") * 100) / 100 : undefined, kcal: n("reKcal") > 0 ? Math.round(n("reKcal")) : undefined, exercise: undefined, reps: undefined, sets: undefined, per: undefined, kg: undefined, setList: undefined };
         }
         if (!date || date > todayKey) return recBad("reDate");
         return { ...patch, type, note: $("reNote").value.trim() || undefined, date };
@@ -24857,7 +24887,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 10:06"; // 440bc3ff (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 10:39"; // 9d62a9c5 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -58367,7 +58397,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function dt14Paces() {
     const from = addDays(todayKey, -55), runs = workouts.items.filter((w) => w.type === "ランニング" && isDay(w.date || "") && w.date >= from && w.date <= todayKey && num(w.km) >= 3 && num(w.minutes) > 0);
     if (!runs.length) return null;
-    const best = runs.map((w) => ({ w, t5: num(w.minutes) * 60 * Math.pow(5 / num(w.km), 1.06) })).sort((a, b) => a.t5 - b.t5 || b.w.date.localeCompare(a.w.date))[0], p5 = best.t5 / 5;
+    const best = runs.map((w) => ({ w, t5: woSecOf(w) * Math.pow(5 / num(w.km), 1.06) })).sort((a, b) => a.t5 - b.t5 || b.w.date.localeCompare(a.w.date))[0], p5 = best.t5 / 5;
     const recent = runs.filter((w) => w.date >= addDays(todayKey, -27)), fast = recent.filter((w) => paceOf(w) < p5 * 1.25).length;
     return { best: best.w, t5: Math.round(best.t5), easy: [p5 * 1.25, p5 * 1.35], quick: [p5 * 0.98, p5 * 1.03], tempo: [p5 * 1.06, p5 * 1.1], recent: recent.length, fast };
   }
@@ -59185,8 +59215,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       c.runs.push(w); by.set(k, c);
     }
     return [...by.values()].filter((c) => c.runs.length >= 2).map((c) => {
-      const rs = c.runs.sort((a, b) => a.date.localeCompare(b.date) || num(a.createdAt) - num(b.createdAt)), best = rs.reduce((a, b) => (num(b.minutes) < num(a.minutes) ? b : a)), last = rs[rs.length - 1];
-      return { name: c.name, km: c.km, n: rs.length, best, last, gap: num(last.minutes) - num(best.minutes) };
+      const rs = c.runs.sort((a, b) => a.date.localeCompare(b.date) || num(a.createdAt) - num(b.createdAt)), best = rs.reduce((a, b) => (woSecOf(b) < woSecOf(a) ? b : a)), last = rs[rs.length - 1];
+      return { name: c.name, km: c.km, n: rs.length, best, last, gap: (woSecOf(last) - woSecOf(best)) / 60 }; // (to the second, 2026-12-05)
     }).sort((a, b) => b.last.date.localeCompare(a.last.date)).slice(0, 4);
   }
   function renderDt18Course() {
@@ -59198,7 +59228,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const put = (c) => { const t = $("woType"); t.value = "ランニング"; t.dispatchEvent(new Event("change", { bubbles: true })); const k = $("woDist"); k.value = String(c.km); k.dispatchEvent(new Event("input", { bubbles: true })); $("woNote").value = c.name; woAskTime(); }; // (時間 on wheels, 2026-12-04)
     setChildren(box, el("div", { class: "card-head" }, "同じコースのラン"),
       cs.map((c) => el("div", { class: "dt18-c" }, el("div", { class: "row-between" }, el("span", { class: "dt18-c-name" }, `${c.name}（${fmtNum(c.km)} km）`), el("span", { class: "muted small" }, `${c.n} 回`)),
-        el("p", { class: "sub" }, phrases([`ベスト ${dt18Clock(c.best.minutes)}（${fmtMD(c.best.date)}）`, c.last === c.best ? "前回がベストです" : `前回 ${dt18Clock(c.last.minutes)}（${fmtMD(c.last.date)}）`, c.last === c.best ? null : `ベストより +${dt18Clock(c.gap)}`])),
+        el("p", { class: "sub" }, phrases([`ベスト ${dt18Clock(woSecOf(c.best) / 60)}（${fmtMD(c.best.date)}）`, c.last === c.best ? "前回がベストです" : `前回 ${dt18Clock(woSecOf(c.last) / 60)}（${fmtMD(c.last.date)}）`, c.last === c.best ? null : `ベストより +${dt18Clock(c.gap)}`])),
         el("button", { type: "button", class: "link-btn", "aria-label": `「${c.name}」のランを記録に入れる`, onclick: () => put(c) }, "このコースで記録"))),
       el("p", { class: "sub muted small" }, "メモが同じランを、同じコースとしてまとめています。"));
   }
@@ -59442,7 +59472,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const w of workouts.items.filter((x) => x.type === "ランニング" && num(x.km) > 0 && num(x.minutes) > 0 && isDay(x.date || "") && x.date >= start).sort((p, q) => p.date.localeCompare(q.date) || num(p.createdAt) - num(q.createdAt))) {
       const hit = DIST.find(([k]) => Math.abs(num(w.km) - k) <= k * 0.03);
       if (!hit) continue;
-      const t = num(w.minutes) * (hit[0] / num(w.km)), was = best.get(hit[1]);
+      const t = (woSecOf(w) / 60) * (hit[0] / num(w.km)), was = best.get(hit[1]); // (to the second, 2026-12-05)
       if (was === undefined) out.push({ d: w.date, m: "走", text: `はじめて ${hit[1]} を走った（${dt18Clock(t)}）` });
       else if (t < was - 1 / 60) out.push({ d: w.date, m: "走", text: `${hit[1]} の自己ベスト ${dt18Clock(t)}（−${dt18Clock(was - t)}）` });
       if (was === undefined || t < was) best.set(hit[1], t);

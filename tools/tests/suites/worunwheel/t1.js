@@ -1,7 +1,8 @@
 // 運動 (the user's call, 2026-12-04: 「運動ページのランニングについて、「距離」と「時間」の数値入力をドラムロール式に修正して」):
 // ランニング's 距離 and 時間 on wheels. In place of their fields, each a grey capsule saying what it holds (なし to start),
 // as a plan's time is; pressed, its wheels open under its row, pressed again they close (the other's pressed, they swap;
-// its name pressed opens them too). 距離: km, 小数第1位, 小数第2位; 時間: 時間, 分. A turn puts the number in the field
+// its name pressed opens them too). 距離: km, 小数第1位, 小数第2位; 時間: 時間, 分 (and 秒, 2026-12-05: their own suite
+// worunsec). A turn puts the number in the field
 // (5.23 km; 1時間5分 as 65 分), and the 目安 of 消費カロリー follows; all at 0 is none. 追加 with no 時間: 「時間を選んでください。」
 // and 時間's wheels open, nothing added. 追加: the run as before, the capsules back to なし, closed. 前回と同じ, a menu's
 // ラン row (時間's wheels opened) and a draft put back show in the capsules and the wheels. The other kinds keep their
@@ -84,8 +85,8 @@ async function device(b, o = {}) {
   ok(J(units) === J([".", "km"]), "3. the point between, km beside", units);
   await p.click("#woMinPill"); await wait(p, 500);
   s = await st(p);
-  ok(J(s.picks) === J([null, ["時間", ["時間", "0"], ["分", "0"]]]) && s.pills[0][2] === "false" && s.pills[1][2] === "true", "3. 時間 pressed: 距離's closed, 時間's open at 0 時間 0 分", s);
-  ok(J(await p.evaluate(() => [...document.querySelectorAll("#woMinPick .wheel > span")].map((x) => x.textContent))) === J(["時間", "分"]), "3. 時間 and 分 beside");
+  ok(J(s.picks) === J([null, ["時間", ["時間", "0"], ["分", "0"], ["秒", "0"]]]) && s.pills[0][2] === "false" && s.pills[1][2] === "true", "3. 時間 pressed: 距離's closed, 時間's open at 0 時間 0 分 0 秒", s);
+  ok(J(await p.evaluate(() => [...document.querySelectorAll("#woMinPick .wheel > span")].map((x) => x.textContent))) === J(["時間", "分", "秒"]), "3. 時間, 分 and 秒 beside");
   await p.click("#woMinPill"); await wait(p, 300);
   ok(J((await st(p)).picks) === J([null, null]), "3. pressed again: closed");
   await p.click('label[for="woDistPill"]'); await wait(p, 500);
@@ -108,13 +109,13 @@ async function device(b, o = {}) {
   await p.click('#workoutForm button[type="submit"]'); await wait(p, 700);
   s = await st(p);
   const said = await p.evaluate(() => document.getElementById("status").textContent);
-  ok(said.includes("時間を選んでください。") && J(s.picks) === J([null, ["時間", ["時間", "0"], ["分", "0"]]]) && s.focus === "woMinPill" && (await ls(p, "workouts")).length === n0 && s.dist === "5.23",
+  ok(said.includes("時間を選んでください。") && J(s.picks) === J([null, ["時間", ["時間", "0"], ["分", "0"], ["秒", "0"]]]) && s.focus === "woMinPill" && (await ls(p, "workouts")).length === n0 && s.dist === "5.23",
     "5. no 時間: 「時間を選んでください。」, its wheels open, nothing added", { said, s });
 
   // 6. 時間 turned: 1 時間 (the arrow key) 5 分 (a flick): 65 in the field, 1時間5分; 0 時間 5 分: 5分
   await keys(p, "woMinPick", "時間", "ArrowDown", 1); await turn(p, "woMinPick", 1, 5);
   s = await st(p);
-  ok(s.min === "65" && J(s.pills[1]) === J(["1時間5分", "時間、1時間5分", "true"]) && J(s.picks[1]) === J(["時間", ["時間", "1"], ["分", "5"]]), "6. 1 時間 5 分: 65, 1時間5分", s);
+  ok(s.min === "65" && J(s.pills[1]) === J(["1時間5分", "時間、1時間5分", "true"]) && J(s.picks[1]) === J(["時間", ["時間", "1"], ["分", "5"], ["秒", "0"]]), "6. 1 時間 5 分: 65, 1時間5分", s);
   await keys(p, "woMinPick", "時間", "ArrowUp", 1);
   s = await st(p);
   ok(s.min === "5" && s.pills[1][0] === "5分", "6. 0 時間 5 分: 5, 5分", s);
@@ -142,7 +143,7 @@ async function device(b, o = {}) {
   const last = await p.evaluate(() => document.getElementById("woLast").innerText.replace(/\s+/g, " ").trim());
   await p.click("#woLast .link-btn"); await wait(p, 400);
   s = await st(p);
-  ok(last.startsWith("前回 12/1（火）：6.4 km・38 分") && s.dist === "6.4" && s.min === "38" && J(s.pills.map((x) => x[0])) === J(["6.40 km", "38分"]) && J(s.picks[1]) === J(["時間", ["時間", "0"], ["分", "38"]]),
+  ok(last.startsWith("前回 12/1（火）：6.4 km・38 分") && s.dist === "6.4" && s.min === "38" && J(s.pills.map((x) => x[0])) === J(["6.40 km", "38分"]) && J(s.picks[1]) === J(["時間", ["時間", "0"], ["分", "38"], ["秒", "0"]]),
     "8. 前回と同じ: 6.40 km, 38分, the wheels turned", { last, s });
   await p.click("#woDistPill"); await wait(p, 400);
   ok(J((await st(p)).picks[0]) === J(["距離", ["km", "6"], ["小数第1位", "4"], ["小数第2位", "0"]]), "8. 距離's wheels at 6 . 4 0");
@@ -154,7 +155,7 @@ async function device(b, o = {}) {
   const km = Number((await menu.getAttribute("aria-label")).match(/ラン ([\d.]+) km/)[1]);
   await menu.click(); await wait(p, 900);
   s = await st(p);
-  ok(km > 0 && s.dist === String(km) && s.pills[0][0] === `${km.toFixed(2)} km` && s.pills[1][0] === "なし" && J(s.picks) === J([null, ["時間", ["時間", "0"], ["分", "0"]]]) && s.focus === "woMinPill",
+  ok(km > 0 && s.dist === String(km) && s.pills[0][0] === `${km.toFixed(2)} km` && s.pills[1][0] === "なし" && J(s.picks) === J([null, ["時間", ["時間", "0"], ["分", "0"], ["秒", "0"]]]) && s.focus === "woMinPill",
     `9. the menu's ラン ${km} km: ${km.toFixed(2)} km, 時間's wheels open`, s);
 
   // 10. a draft: 40 分 turned, the app opened again: put back in the capsules
