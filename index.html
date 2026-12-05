@@ -5880,28 +5880,20 @@ ul.list > li.btn-row { padding: 0; }
 .dt9-badge-grid li.ok .dt9-badge-ic { color: #f5a400; }
 .dt9-badge-name { font-size: var(--t-sub); font-weight: 600; overflow-wrap: anywhere; }
 .dt9-badge-sub { font-size: 11px; }
-/* ダイエット その10 (2026-11-14): ① 量, ② 平日と週末, ③ 探す, ④ 種目の目標, ⑥ ストレッチ (taken out 2026-12-04), ⑦ 運動と体重, ⑧ チャレンジ, ⑨ 体脂肪率, ⑩ タイムライン (taken out 2026-12-05) */
+/* ダイエット その10 (2026-11-14): ① 量, ② 平日と週末, ③ 探す (taken out 2026-12-05), ④ 種目の目標, ⑥ ストレッチ (taken out 2026-12-04), ⑦ 運動と体重, ⑧ チャレンジ, ⑨ 体脂肪率, ⑩ タイムライン (taken out 2026-12-05) */
 .dt10-mul { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -4px 0 0; }
 .dt10-mul[hidden] { display: none; }
 .dt10-mul-btn { min-height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--fg); font: inherit; font-size: var(--t-sub); font-variant-numeric: tabular-nums; cursor: pointer; }
 .dt10-mul-btn[aria-pressed="true"] { background: var(--c-meal); border-color: var(--c-meal); color: #ffffff; font-weight: 600; }
-.dt10-split .card-head, .dt10-find .card-head, .dt10-movekg .card-head, .dt10-ch .card-head, .dt10-fat .card-head { padding: 0; }
-.dt10-split .sub, .dt10-find .sub, .dt10-ch .sub, .dt10-fat .sub { margin: 0; }
+.dt10-split .card-head, .dt10-movekg .card-head, .dt10-ch .card-head, .dt10-fat .card-head { padding: 0; }
+.dt10-split .sub, .dt10-ch .sub, .dt10-fat .sub { margin: 0; }
 .dt10-split-table { width: 100%; border-collapse: collapse; font-size: var(--t-sub); }
 .dt10-split-table th, .dt10-split-table td { padding: 5px 0; border-top: .5px solid var(--separator); text-align: right; font-variant-numeric: tabular-nums; }
 .dt10-split-table thead th { border-top: 0; color: var(--muted); font-weight: 600; }
 .dt10-split-table tbody th { text-align: left; font-weight: 400; }
 .dt10-split-table td.more { color: var(--warn); font-weight: 700; }
-.dt10-find input { width: 100%; min-height: 40px; padding: 0 12px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); font: inherit; font-size: 16px; }
-.dt10-find-out { display: grid; gap: 6px; }
-.dt10-find-sum { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.dt10-find-sum li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
-.dt10-find-name { font-weight: 600; overflow-wrap: anywhere; }
-#dt10Find .dt10-find-list > li { padding: 0; }
-.dt10-find-go { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 0; background: none; border: 0; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
-.dt10-find-go .body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.dt10-find-day { flex: none; min-width: 3.4em; font-size: var(--t-sub); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.dt10-find-go .num { flex: none; font-variant-numeric: tabular-nums; font-size: var(--t-sub); }
+/* (③ 食事を探す's .dt10-find: its field, -out, -sum, -name, -list, -go and -day: taken out with it at the user's call, 2026-12-05,
+   tools/REMOVED.md) */
 /* (⑥ ストレッチ's .dt10-st-now, -name and -left: taken out with it, 2026-12-04, tools/REMOVED.md) */
 .dt10-movekg > .sub { margin: 8px 0 0; }
 .dt10-movekg .num, .dt10-ch .num, .dt10-fat .num { font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -25070,7 +25062,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 14:42"; // 2299b0c4 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 14:48"; // bc56d7db (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -57427,7 +57419,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   dietNine = true;
 
   // ---------- ダイエット その10 ①〜⑩ (the user's calls, 2026-11-14): a 食事's amount at a press (①), weekdays against
-  // weekends (②) and 食事 found by its words (③); a move's goal (④), the time, 消費カロリー and the runs' km as charts (⑤)
+  // weekends (②) and 食事 found by its words (③, taken out 2026-12-05, the user's call, tools/REMOVED.md); a move's goal (④), the time, 消費カロリー and the runs' km as charts (⑤)
   // and a stretch timer (⑥); 運動 against the next morning's weight (⑦), a 30日チャレンジ (⑧), 体脂肪率's way to its goal
   // (⑨) and the day as a timeline (⑩, taken out 2026-12-05, the user's call, tools/REMOVED.md). ④ 種目の目標 taken off 2026-11-19 (the user's call, tools/REMOVED.md). Function declarations and var, as the page may draw before this runs (dietTen, set
   // at its end) ----------
@@ -57491,31 +57483,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("p", { class: "sub" }, diff >= 150 ? `週末は平日より 1日 ${fmtN(diff)} kcal 多めです。週末の1食を軽めにすると、平日のがんばりが残ります。` : diff <= -150 ? `平日のほうが 1日 ${fmtN(-diff)} kcal 多めです。` : "平日と週末で、大きな差はありません。"));
   }
 
-  // ③ 食事を探す: the 食事 whose names have the words typed, grouped by name (how many times, the kcal on average, the last
-  // day), then the latest 20 each with its day, pressed to go there
-  var dt10Q = "";
-  function renderDt10Find() {
-    let box = $("dt10Find");
-    if (!box) {
-      const f = el("input", { type: "search", id: "dt10FindIn", maxlength: 50, placeholder: "食べたもので探す", "aria-label": "食事を探す", enterkeyhint: "search" });
-      f.addEventListener("input", () => { dt10Q = f.value; renderDt10Find(); });
-      box = el("div", { class: "card pad dt10-find", id: "dt10Find" }, el("div", { class: "card-head" }, "食事を探す"), f, el("div", { class: "dt10-find-out" }));
-      ($("dt10Split") || $("dt9MealMonth") || $("mealWeekCard")).after(box);
-    }
-    box.hidden = !meals.items.length;
-    const out = box.querySelector(".dt10-find-out"), q = dt5Key(dt10Q);
-    if (!q) { out.replaceChildren(); return; }
-    const xs = meals.items.filter((m) => isDay(m.date || "") && dt5Key(m.text).includes(q)).sort((a, b) => b.date.localeCompare(a.date) || num(b.createdAt) - num(a.createdAt));
-    if (!xs.length) { setChildren(out, el("p", { class: "sub" }, `「${oneLine(dt10Q)}」の食事は、まだありません。`)); return; }
-    const by = new Map();
-    for (const m of xs) { const k = dt5Key(m.text), b = by.get(k) || { name: oneLine(m.text), n: 0, kc: [], last: m.date }; b.n++; if (typeof m.kcal === "number") b.kc.push(m.kcal); by.set(k, b); }
-    setChildren(out, el("ul", { class: "dt10-find-sum" }, [...by.values()].sort((a, b) => b.n - a.n).slice(0, 5).map((b) => el("li", {}, el("span", { class: "dt10-find-name" }, b.name),
-        el("span", { class: "sub" }, phrases([`${b.n} 回`, b.kc.length ? `平均 ${fmtN(Math.round(sum(b.kc, (v) => v) / b.kc.length))} kcal` : null, `最後は ${fmtDay(b.last)}`]))))),
-      el("ul", { class: "list dt10-find-list" }, xs.slice(0, 20).map((m) => el("li", {}, el("button", { type: "button", class: "row-link dt10-find-go", "aria-label": `${fmtShort(m.date)}の${m.slot || "食事"}「${m.text}」の日を見る`, onclick: () => setViewDate(m.date) },
-        el("span", { class: "dt10-find-day" }, m.date.slice(0, 4) === todayKey.slice(0, 4) ? fmtMD(m.date) : `${m.date.slice(0, 4)}/${fmtMD(m.date)}`), el("span", { class: "chip", style: "--chip-c: var(--c-meal)" }, m.slot || "食事"), el("span", { class: "body" }, m.text),
-        typeof m.kcal === "number" ? el("span", { class: "num" }, `${fmtN(m.kcal)} kcal`) : null)))),
-      xs.length > 20 ? el("p", { class: "sub" }, `ほか ${xs.length - 20} 件`) : null);
-  }
+  // ③ 食事を探す (its field, 食べたもので探す: the 食事 whose names had the words typed, grouped by name, how many times, the
+  // kcal on average and the last day, then the latest 20 each with its day, pressed to go there; 「…」の食事は、まだありません。
+  // when none): taken out at the user's call (2026-12-05: 「食事ページの「食事を探す」機能を削除して」, asked twice,
+  // tools/REMOVED.md). The 食事 it found kept as they are; 食事の記録画面's 履歴を探す and 記録's 食事 list (食べたものや区分で
+  // 探す) as they were
 
   // ④ 種目の目標: taken out at the user's call (2026-11-19, tools/REMOVED.md); settings moveGoals stays
 
@@ -57640,7 +57612,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // it showed kept as they are
 
   // as each part is drawn
-  function renderDt10Meal() { draw(renderDt10Mul); draw(renderDt10Split); draw(renderDt10Find); }
+  function renderDt10Meal() { draw(renderDt10Mul); draw(renderDt10Split); } // (③ 食事を探す: taken out, 2026-12-05)
   // (運動's: ⑥ ストレッチ alone, taken out 2026-12-04)
   function renderDt10Body() { draw(renderDt10MoveKg); draw(renderDt10Ch); draw(renderDt10Fat); } // (⑩ タイムライン: taken out, 2026-12-05)
   dietTen = true;

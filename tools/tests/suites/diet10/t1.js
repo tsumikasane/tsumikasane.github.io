@@ -48,15 +48,11 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   ok(sp.we.kcal - sp.wd.kcal >= 500 && sp.wd.kcal === 1600 && sp.we.late === 100 && sp.wd.late === 0, "② worked out (today has ① too)", sp);
   let r = await txt(p, "#dt10Split");
   ok(/週末は平日より 1日 5\d\d kcal 多めです/.test(r) && /21時以降に食べた日 0% 100%/.test(r), "② said", r);
-  // ③ 食事を探す: ケーキ, its times and average; a day pressed
-  await p.fill("#dt10FindIn", "ケーキ"); await p.waitForTimeout(200);
-  r = await txt(p, "#dt10Find .dt10-find-sum");
-  const cakes = D.meals().filter((m) => m.text === "ケーキ").length;
-  ok(new RegExp(`ケーキ ${cakes} 回・平均 500 kcal・最後は`).test(r), "③ the summary", r);
-  const second = await p.evaluate(() => document.querySelectorAll("#dt10Find .dt10-find-go")[1]?.getAttribute("aria-label"));
-  await p.locator("#dt10Find .dt10-find-go").nth(1).click(); await p.waitForTimeout(500);
-  const md = (second || "").match(/^(\d+)\/(\d+)/);
-  ok(md && (await txt(p, "#mealGoalCard .card-head")).startsWith(`${md[1]}月${md[2]}日`), "③ the day pressed, shown", [second, await txt(p, "#mealGoalCard .card-head")]);
+  // ③ 食事を探す: taken out at the user's call (2026-12-05, tools/REMOVED.md): no card, no field, nothing said of it on the
+  // 食事 part; the 食事 it found (ケーキ, among them) kept
+  ok(!(await p.$("#dt10Find")) && !(await p.$("#dt10FindIn")) && !(await p.evaluate(() => /食事を探す|食べたもので探す/.test(document.getElementById("part-meal").innerText)
+    || !!document.querySelector('#part-meal input[placeholder="食べたもので探す"], #part-meal [aria-label="食事を探す"]'))), "③ gone");
+  ok((await ls(p, "meals")).filter((m) => m.text === "ケーキ").length === D.meals().filter((m) => m.text === "ケーキ").length, "③ the 食事 it found kept");
 
   await part(p, "workout");
   // ④ 種目の目標: taken out at the user's call (2026-11-19, tools/REMOVED.md)
