@@ -49,6 +49,9 @@ async function putBack(p, kept) {
   let r = await txt(p, "#dt13Table");
   ok(/朝食 400 400 400 400 400 400 400 昼食 800 800 800 800 800 800 1200 夕食 500 500 500 500 500 1000 間食 115 115 115\+ 合計 1815 1700 1815 1700 1815\+ 2200 1600/.test(r), "② the table", r);
   ok((await p.locator("#dt13Table tfoot td.over").count()) === 4, "② over the 目安 marked");
+  // the line under it (目安（○ kcal）を超えた日は赤・「+」はカロリーのない食事があるもの・日付を押すと、その日へ): taken out at the
+  // user's call (2026-12-05, tools/REMOVED.md), the words alone: the table last
+  ok(!/超えた日は赤|カロリーのない食事があるもの|日付を押すと、その日へ/.test(r) && await p.evaluate(() => document.getElementById("dt13Table").lastElementChild?.classList.contains("dt13-t-wrap")), "② the line under it gone", r);
   await p.click('#dt13Table button[aria-label="11/14（土）の食事を見る"]'); await p.waitForTimeout(400);
   ok(/11月14日（土）の食事/.test(await txt(p, "#mealGoalCard")), "② to that day", await txt(p, "#mealGoalCard"));
   await part(p, "meal");

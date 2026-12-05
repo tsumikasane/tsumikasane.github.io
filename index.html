@@ -6026,6 +6026,9 @@ form.add .dt12-alt { grid-column: 1 / -1; margin-top: -4px; } /* (in 筋トレ's
 .dt13-row { display: grid; gap: 2px; }
 .dt13-table .card-head, .dt13-protsrc .card-head, .dt13-stall .card-head { padding: 12px var(--space-2) 4px; }
 .dt13-t-wrap { overflow-x: auto; padding: 0 var(--space-2); -webkit-overflow-scrolling: touch; }
+/* 1週間の食事の表: the room under it as it was, with the line under it (目安（○ kcal）を超えた日は赤・…・日付を押すと、その日へ)
+   taken out at the user's call, 2026-12-05, tools/REMOVED.md */
+.dt13-table .dt13-t-wrap { padding-bottom: 12px; }
 .dt13-t { width: 100%; border-collapse: separate; border-spacing: 2px; table-layout: fixed; font-size: 12px; font-variant-numeric: tabular-nums; }
 .dt13-t th, .dt13-t td { padding: 4px 1px; text-align: center; border-radius: 6px; white-space: nowrap; }
 .dt13-t th[scope="row"] { width: 2.6em; text-align: start; font-weight: 600; color: var(--muted); }
@@ -25062,7 +25065,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 14:54"; // 869be0f8 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 15:00"; // c241c9d6 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -58193,7 +58196,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ② 1週間の食事の表: the 7 days to the day shown, each 区分's kcal (… where a 食事 has none) and the day's, those over the
-  // 目安 marked; a cell's colour as much as it is of the most; a day's head pressed goes to that day
+  // 目安 marked; a cell's colour as much as it is of the most; a day's head pressed goes to that day. The line under it
+  // saying so (目安（○ kcal）を超えた日は赤・「+」はカロリーのない食事があるもの・日付を押すと、その日へ): taken out at the
+  // user's call (2026-12-05, asked twice, the figure written ○ here; tools/REMOVED.md), the words alone
   function dt13Cell(d, s) {
     const ms = meals.items.filter((m) => m.date === d && (!s || m.slot === s)), k = ms.filter((m) => typeof m.kcal === "number");
     return { n: ms.length, kcal: k.length ? sum(k, (m) => m.kcal) : null, missing: ms.length > k.length };
@@ -58212,8 +58217,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           el("button", { type: "button", class: "dt13-t-day", "aria-label": `${fmtShort(d)}の食事を見る`, onclick: () => setViewDate(d) }, el("small", {}, WD[parseYmd(d).getDay()]), el("span", {}, fmtMD(d))))))),
         el("tbody", {}, SLOTS.map((s) => el("tr", {}, el("th", { scope: "row" }, s), days.map((d) => { const c = dt13Cell(d, s), a = c.kcal ? Math.round((c.kcal / top) * 45) : 0;
           return el("td", { class: d === viewDate ? "now" : "", style: a ? `background: color-mix(in srgb, var(--c-meal) ${a}%, transparent)` : null }, word(c)); })))),
-        el("tfoot", {}, el("tr", {}, el("th", { scope: "row" }, "合計"), days.map((d) => { const c = dt13Cell(d, ""); return el("td", { class: (c.kcal > goal ? "over" : "") + (d === viewDate ? " now" : "") }, word(c)); }))))),
-      el("p", { class: "sub dt12-card-foot" }, phrases([keepUnits(`目安（${fmtN(goal)} kcal）を超えた日は赤`), "「+」はカロリーのない食事があるもの", "日付を押すと、その日へ"])));
+        el("tfoot", {}, el("tr", {}, el("th", { scope: "row" }, "合計"), days.map((d) => { const c = dt13Cell(d, ""); return el("td", { class: (c.kcal > goal ? "over" : "") + (d === viewDate ? " now" : "") }, word(c)); }))))));
+    // (the line under it, 目安（○ kcal）を超えた日は赤・「+」はカロリーのない食事があるもの・日付を押すと、その日へ: taken out at the
+    // user's call, 2026-12-05, tools/REMOVED.md; the red, the + and a day pressed as they were)
   }
 
   // ③ たんぱく質のもと: the 30 days to the day shown, the foods with their たんぱく質 put in, the most of it first (5): each
