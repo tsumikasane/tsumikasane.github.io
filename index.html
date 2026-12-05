@@ -24863,7 +24863,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 9:31"; // b2330fb1 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 9:41"; // 3a6cd47d (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -57593,7 +57593,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (document.activeElement !== sel) sel.value = String(r.day);
     if (document.activeElement !== $("dt11SizeAt")) $("dt11SizeAt").value = r.at;
     sel.disabled = $("dt11SizeAt").disabled = !r.on;
-    $("dt11SizeFoot").textContent = !r.on ? "毎月決めた日に、サイズ（ウエストなど）を測って体型の写真を撮るよう、お知らせします。" : st === "on" ? `毎月 ${r.day} 日の ${r.at} に、この端末に届きます。` : pushWords(st).replace("通知アラーム", "お知らせ");
+    // (on, this device getting them: 「毎月 ○ 日の ○:○○ に、この端末に届きます。」: taken out at the user's call, 2026-12-05,
+    // tools/REMOVED.md; the line hidden then)
+    const foot = !r.on ? "毎月決めた日に、サイズ（ウエストなど）を測って体型の写真を撮るよう、お知らせします。" : st === "on" ? "" : pushWords(st).replace("通知アラーム", "お知らせ");
+    $("dt11SizeFoot").textContent = foot;
+    $("dt11SizeFoot").hidden = !foot;
   }
   $("dt11SizeOn").addEventListener("change", (ev) => dt11SaveRemind({ on: ev.target.checked }));
   $("dt11SizeDay").addEventListener("change", (ev) => dt11SaveRemind({ day: Number(ev.target.value) }));
