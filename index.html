@@ -6375,8 +6375,8 @@ textarea.dt18-in { width: 100%; padding: 8px 10px; line-height: 1.5; resize: ver
 .meal-slot-btn .num { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .meal-slot-plus { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--c-meal); color: #fff; }
 .meal-slot-btn.done .meal-slot-plus { background: color-mix(in srgb, var(--c-meal) 16%, var(--surface)); color: var(--c-meal); }
-/* 食事's きょうの記録: under each 区分, its plans for the day (in a dashed frame: the food, 予定 and its kcal; 食べた and 削除)
-   and what they come to (the user's call, 2026-11-24). Each 区分's own screen (食事の記録画面) has its plans too, with the
+/* 食事's きょうの記録: under each 区分, its plans for the day (in a dashed frame: the food, 予定 and its kcal; 食べた and 削除;
+   the user's call, 2026-11-24; what they came to under them taken out at the user's call, 2026-12-05). Each 区分's own screen (食事の記録画面) has its plans too, with the
    form that puts one in (the user's call, 2026-11-26; 食べる予定を置く under きょうの記録 taken out, tools/REMOVED.md) */
 .meal-plan-list { list-style: none; margin: 6px 0 0; padding: 0 0 0 12px; display: grid; gap: 6px; }
 .meal-plan-list li { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 4px 4px 14px; border: 1.5px dashed color-mix(in srgb, var(--c-meal) 55%, var(--line)); border-radius: 14px; }
@@ -6385,8 +6385,8 @@ textarea.dt18-in { width: 100%; padding: 8px 10px; line-height: 1.5; resize: ver
 .meal-plan-sub { color: var(--muted); font-size: var(--t-sub); font-variant-numeric: tabular-nums; }
 .meal-plan-sub b { color: var(--c-meal); font-weight: 700; }
 .meal-plan-list .btn.meal-plan-eat { flex: none; white-space: nowrap; }
-.meal-plan-sum { margin: 8px 0 0; }
-.meal-plan-sum.warn { color: var(--warn); }
+/* (.meal-plan-sum: 予定をぜんぶ食べると きょうは ○ kcal・目安まで あと ○ kcal under きょうの記録's plans, taken out at the user's
+   call, 2026-12-05, tools/REMOVED.md) */
 .mr-plan { display: grid; gap: 6px; }
 .mr-plan[hidden], .meal-plan-form[hidden] { display: none; }
 .mr-plan .meal-plan-list { margin: 0; padding: 0; }
@@ -13085,7 +13085,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
             : el("button", { type: "button", class: "mr-end ghost", onclick: () => { mealSkipSet(d, s, true); mealRecClose(); } }, "食べなかった"));
   }
   // on the page: each 区分 with its kcal and what was eaten (食べなかった said), a press opening its 記録画面; under each,
-  // the day's plans for it, and under them what they come to (ダイエット その7's plans: the user's call, 2026-11-24).
+  // the day's plans for it (ダイエット その7's plans: the user's call, 2026-11-24; what they came to under them taken out at
+  // the user's call, 2026-12-05, below).
   // 食べる予定を置く taken out at the user's call (2026-11-26, tools/REMOVED.md): a plan is put in on its 区分's 記録画面
   function renderMealSlots() {
     const box = $("mealSlots");
@@ -13097,8 +13098,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           el("span", { class: "meal-slot-name" }, s),
           el("span", { class: "meal-slot-what" }, xs.length ? xs.map((m) => m.text).slice(0, 3).join("・") + (xs.length > 3 ? ` ほか ${xs.length - 3} 品` : "") : skip.includes(s) ? "食べなかった" : "まだ記録していません"),
           xs.length && xs.some((m) => typeof m.kcal === "number") ? el("span", { class: "num" }, keepUnits(`${fmtN(k)} kcal`)) : el("span"),
-          el("span", { class: "meal-slot-plus", "aria-hidden": "true" }, icon("plus", 20))), plans ? dt7SlotPlans(d, s) : null); })),
-      plans ? dt7SlotSum(d) : null);
+          el("span", { class: "meal-slot-plus", "aria-hidden": "true" }, icon("plus", 20))), plans ? dt7SlotPlans(d, s) : null); })));
+    // (under them, what the day's plans came to, 予定をぜんぶ食べると きょうは ○ kcal・目安まで あと ○ kcal, or 目安を ○ kcal
+    // 超えます: taken out at the user's call, 2026-12-05, tools/REMOVED.md; the plans, 食べた and 削除 as they were)
   }
   $("mealRecClose").addEventListener("click", mealRecClose);
   $("mealRec").addEventListener("close", () => {
@@ -25068,7 +25070,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 14:32"; // 1d8e1cfc (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 14:42"; // 2299b0c4 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -56766,8 +56768,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ③ in 食事's きょうの記録 too (the user's call, 2026-11-24: きょうの記録 holding what is to be eaten, put there beforehand):
-  // under each 区分, its plans for the day shown (予定), 食べた putting one in as above and 削除 taking it off; under them,
-  // what the day comes to if all are eaten (today's). 食べる予定を置く under them (a 区分, a food and its kcal) taken out at
+  // under each 区分, its plans for the day shown (予定), 食べた putting one in as above and 削除 taking it off (under them,
+  // what the day came to if all were eaten, today's: taken out at the user's call, 2026-12-05, below). 食べる予定を置く under them (a 区分, a food and its kcal) taken out at
   // the user's call (2026-11-26, tools/REMOVED.md): a plan is put in on its 区分's own screen now (below)
   function dt7SlotPlans(d, s) {
     const mine = dt7Plans().filter((x) => x.date === d && x.slot === s);
@@ -56777,13 +56779,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       x.date <= todayKey ? el("button", { type: "button", class: "btn ghost sm meal-plan-eat", "aria-label": `予定の「${x.text}」を食べたので記録する`, onclick: () => dt7Eat(x) }, "食べた") : null,
       delButton(() => dt7DropPlan(x), "削除", x.text)))) : null;
   }
-  function dt7SlotSum(d) {
-    const mine = d === todayKey ? dt7Plans().filter((x) => x.date === d) : [], goal = kcalGoal();
-    if (!mine.length) return null;
-    const eaten = sum(meals.items.filter((m) => m.date === d && typeof m.kcal === "number"), (m) => m.kcal), planned = sum(mine, (x) => (typeof x.kcal === "number" ? x.kcal : 0));
-    return el("p", { class: "sub meal-plan-sum" + (eaten + planned > goal ? " warn" : "") }, phrases([`予定をぜんぶ食べると きょうは ${fmtN(eaten + planned)} kcal`,
-      eaten + planned > goal ? `目安を ${fmtN(eaten + planned - goal)} kcal 超えます` : `目安まで あと ${fmtN(goal - eaten - planned)} kcal`]));
-  }
+  // (dt7SlotSum, what the day's plans came to under them in きょうの記録, today's: 予定をぜんぶ食べると きょうは ○ kcal・目安まで
+  // あと ○ kcal, or 目安を ○ kcal 超えます in red: taken out at the user's call, 2026-12-05, 「食事ページの今日の記録の「予定を
+  // ぜんぶ食べると きょうは ○ kcal・目安まで あと ○ kcal」の文言を削除して」, asked twice; tools/REMOVED.md. The plans (settings
+  // mealPlans), 食べた and 削除, there and on each 区分's 記録画面, kept as they were)
 
   // ③ on each 区分's own screen (食事の記録画面: 朝食・昼食・夕食・間食; the user's call, 2026-11-26): ○○に食べる予定, the
   // 区分's plans for the day shown (食べた, 削除, as above) and, for today (食事's day goes no later), a food to be eaten put

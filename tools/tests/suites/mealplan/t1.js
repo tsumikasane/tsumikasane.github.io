@@ -1,5 +1,6 @@
 // 食事's 食べる予定 (ダイエット その7's plans). きょうの記録 (the user's call, 2026-11-24): under each 区分 its plans (予定,
-// 食べた, 削除) and what they come to. 食べる予定を置く there taken out at the user's call (2026-11-26, tools/REMOVED.md):
+// 食べた, 削除; what they came to under them, 予定をぜんぶ食べると きょうは ○ kcal・目安まで あと ○ kcal, taken out at the
+// user's call, 2026-12-05, tools/REMOVED.md: mealnoplansum). 食べる予定を置く there taken out at the user's call (2026-11-26, tools/REMOVED.md):
 // a plan is put in on each 区分's own screen (朝食・昼食・夕食・間食の記録), ○○に食べる予定 — the 区分's plans for the day
 // shown (食べた, 削除) and, for today, a food (its kcal guessed when none is given) put in as one of the 区分's
 process.env.URL0 = process.env.URL0 || "http://localhost:8765/";
@@ -78,9 +79,10 @@ async function open(b, data, when = `${DAY}T12:00:00+09:00`) {
   ok(!(await plans(p)).some((x) => x.text === "ゆで卵") && !(await p.$("#mealRecPlan .meal-plan-list")), "(put back as it was kept: off again)", await plans(p));
   await closeRec(p);
 
-  // きょうの記録: each under its 区分, what they come to (300 eaten, 300 planned, against 2,000); the day's own total as it was
+  // きょうの記録: each under its 区分 (300 eaten, 300 planned, against 2,000: what they came to, 予定をぜんぶ食べると きょうは
+  // 600 kcal・目安まで あと 1,400 kcal, not said since the user's call, 2026-12-05); the day's own total as it was
   ok(JSON.stringify(await rows(p, "夕食")) === JSON.stringify(["サラダチキン|予定・120 kcal"]) && JSON.stringify(await rows(p, "昼食")) === JSON.stringify(["おにぎり|予定・180 kcal"]), "きょうの記録: under 夕食 and 昼食", await card(p));
-  ok(/予定をぜんぶ食べると きょうは 600 kcal・目安まで あと 1,400 kcal/.test(await card(p)), "what they come to", await card(p));
+  ok(!/予定をぜんぶ食べると|目安まで あと|kcal 超えます/.test(await card(p)) && !(await p.$("#mealSlots .meal-plan-sum")), "what they come to: not said (taken out, 2026-12-05)", await card(p));
   ok(/300 \/ 2,000 kcal/.test(await p.evaluate(() => document.querySelector("#mealGoalCard .card-head").innerText)), "the day's total: the plans not in it");
   ok(!(await p.$("#dt7Plan")), "食事の予定's card: none");
   // 食べた in きょうの記録: 昼食 at 12:00, the plan off
