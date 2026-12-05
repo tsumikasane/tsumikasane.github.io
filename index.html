@@ -5764,11 +5764,10 @@ ul.list > li.btn-row { padding: 0; }
 .dt5-wd-col.up .dt5-wd-track i { background: var(--warn); }
 .dt5-ago .num.down { color: var(--accent); }
 .dt5-ago > .sub { margin-top: 8px; }
-/* ダイエット その6 (2026-11-14): ①② 野菜・お酒・カフェイン（① 野菜は 2026-11-23 に消した）, ③ 食べられるもの, ⑤ 1年, ⑦ シューズ, ⑧ スコア, ⑩ ごほうび（2026-11-24 に消した） */
+/* ダイエット その6 (2026-11-14): ①② 野菜・お酒・カフェイン（① 野菜は 2026-11-23 に消した）, ③ 食べられるもの（2026-12-05 に消した）, ⑤ 1年, ⑦ シューズ, ⑧ スコア, ⑩ ごほうび（2026-11-24 に消した） */
 .dt6-year .card-head, .dt6-score .card-head, .dt6-sleep .card-head { padding: 0; }
 .dt6-year .sub, .dt6-score .sub, .dt6-sleep > .sub { margin: 0; }
-.dt6-fit { display: grid; gap: 6px; padding-top: 10px; margin-top: 10px; border-top: .5px solid var(--separator); }
-.dt6-fit-row { display: flex; flex-wrap: wrap; gap: 6px; }
+/* (.dt6-fit, .dt6-fit-row: ③ 食べられるもの under きょうの食事's card, taken out at the user's call, 2026-12-05, tools/REMOVED.md) */
 .dt6-year-cells { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .dt6-year-cell { display: flex; flex-direction: column; padding: 8px 10px; border-radius: 10px; background: var(--fill); }
 .dt6-year-cell strong { font-variant-numeric: tabular-nums; }
@@ -12811,7 +12810,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     draw(() => renderMealGoal(items)); draw(renderMealOften); draw(renderMealYesterday); draw(renderMealWeek); draw(() => syncMealAt());
     if (dietFour) draw(renderDt4Meal); // (ダイエット その4, 2026-11-13)
     if (dietFive) draw(renderDt5Meal); // (ダイエット その5, 2026-11-14)
-    if (dietSix) draw(renderDt6Meal); // (ダイエット その6)
+    // (ダイエット その6's 食事 part, ③ 食べられるもの alone: taken out at the user's call, 2026-12-05, tools/REMOVED.md)
     if (dietSeven) draw(renderDt7Meal); // (ダイエット その7)
     if (dietEight) draw(renderDt8Meal); // (ダイエット その8)
     if (dietNine) draw(renderDt9Meal); // (ダイエット その9)
@@ -25062,7 +25061,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 13:02"; // 72b2f848 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 14:06"; // 5a6c003b (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -56537,7 +56536,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- ダイエット その6 ①〜⑩ (the user's calls, 2026-11-14): 野菜の皿数 (①), お酒 and カフェイン (②, taken off 2026-11-24) and what the
   // kcal left could still be (③); 心拍ゾーン (④), 運動's year (⑤), 歩数 as km and kcal (⑥) and the shoes' km (⑦); the
   // day's からだスコア (⑧), 睡眠 against the next morning's weight (⑨) and ごほうび at weights of one's own (⑩). Function
-  // declarations and var, as the page may draw before this runs (dietSix, set at its end) ④ 心拍ゾーン taken off 2026-11-19 (the user's call, tools/REMOVED.md). ⑦ シューズの距離 taken off 2026-11-22 (the user's call, tools/REMOVED.md). ① 野菜の皿数 taken off 2026-11-23 (the user's call, tools/REMOVED.md). ⑩ ごほうび taken off 2026-11-24 (the user's call, tools/REMOVED.md). ----------
+  // declarations and var, as the page may draw before this runs (dietSix, set at its end) ④ 心拍ゾーン taken off 2026-11-19 (the user's call, tools/REMOVED.md). ⑦ シューズの距離 taken off 2026-11-22 (the user's call, tools/REMOVED.md). ① 野菜の皿数 taken off 2026-11-23 (the user's call, tools/REMOVED.md). ③ 食べられるもの taken off 2026-12-05 (the user's call, tools/REMOVED.md). ⑩ ごほうび taken off 2026-11-24 (the user's call, tools/REMOVED.md). ----------
   var dietSix = false;
   function dt6Week(d, f, word) {
     return el("div", { class: "bd3-week" }, Array.from({ length: 7 }, (_, i) => addDays(d, i - 6)).map((dd) => { const r = f(dd);
@@ -56552,19 +56551,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ② 飲みもの (お酒 with the week's 休肝日, and カフェイン): taken out at the user's call (2026-11-24, tools/REMOVED.md). The 杯 put in (bodyDays' alc,
   // caf) kept as they are, and read still (記録's day; お酒 in 食事の先月とくらべる, 平日と週末, 体重が増えたとき, 食べすぎやすい日)
 
-  // ③ what the kcal left of the day's 目安 could still be: the common dishes that fit, the most たんぱく質 for their kcal first;
-  // one pressed goes in under the 区分 picked
-  function renderDt6Fit() {
-    const card = $("mealGoalCard");
-    card.querySelector(".dt6-fit")?.remove();
-    const items = meals.items.filter((m) => m.date === viewDate), left = kcalGoal() - sum(items, (m) => (typeof m.kcal === "number" ? m.kcal : 0));
-    if (viewDate !== todayKey || !items.length || left < 60) return;
-    const fit = MEAL_FOODS.filter((f) => f.kcal <= left && f.kcal >= 40).sort((a, b) => b.p / b.kcal - a.p / a.kcal || b.kcal - a.kcal).slice(0, 4);
-    if (!fit.length) return;
-    card.append(el("div", { class: "dt6-fit" }, el("span", { class: "sub" }, `あと ${fmtN(left)} kcal で食べられるもの（たんぱく質の多い順）`),
-      el("div", { class: "dt6-fit-row" }, fit.map((f) => el("button", { type: "button", class: "chip-btn meal-pick", "aria-label": `${f.name} 約 ${f.kcal} kcal を、選んでいる区分に追加`,
-        onclick: () => addMeals([{ text: f.name, kcal: f.kcal, p: f.p, f: f.f, c: f.c }], checkedValue("mealSlot") || "間食") }, el("span", { class: "meal-pick-name" }, f.name), el("small", {}, `${fmtN(f.kcal)} kcal`))))));
-  }
+  // ③ 食べられるもの (under 食事's きょうの食事 card, on the day itself with a 食事 put in: 「あと ○ kcal で食べられるもの
+  // （たんぱく質の多い順）」 and the 4 common dishes that fit the kcal left, the most たんぱく質 for their kcal first, one pressed
+  // going in under the 区分 picked): taken out at the user's call (2026-12-05, tools/REMOVED.md). The 食事 put in from it kept
+  // as they are; the dishes (MEAL_FOODS) kept, for the others (the names' suggestions, dt7Guess, 置きかえるなら)
 
   // ④ 心拍ゾーン: taken out at the user's call (2026-11-19, tools/REMOVED.md)
 
@@ -56660,7 +56650,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // taken out at the user's call (2026-11-24, tools/REMOVED.md). Those set (settings dietRewards) kept as they are
 
   // as each part is drawn
-  function renderDt6Meal() { draw(renderDt6Fit); }
+  // (renderDt6Meal, drawing ③ 食べられるもの alone: gone with it, 2026-12-05)
   function renderDt6Wo() { draw(renderDt6Year); draw(renderDt6Walk); }
   function renderDt6Body() { draw(renderDt6Score); draw(renderDt6Sleep); }
   dietSix = true;

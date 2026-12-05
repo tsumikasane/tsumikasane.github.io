@@ -25,13 +25,12 @@ async function part(p, k) { await p.evaluate(({ P, k }) => localStorage.setItem(
   // ② お酒・カフェイン: taken out at the user's call (2026-11-24, tools/REMOVED.md): no card, nor its もくじ's line; the 杯 put in kept
   ok(!(await p.$("#dt6Drink")) && !(await p.$('button[aria-label="お酒を1杯ふやす"]')) && !/お酒|カフェイン/.test(toc6) && (await day(p, D.DAY))?.alc === 2 && (await day(p, D.DAY))?.caf === 5, "② お酒・カフェイン gone, the 杯 kept", [await day(p, D.DAY), toc6]);
   let r;
-  // ③ 2,000 − 1,200 = 800 left: dishes that fit; one pressed goes in
-  r = await txt(p, "#mealGoalCard .dt6-fit");
-  ok(/あと 800 kcal で食べられるもの/.test(r || ""), "③ offered", r);
-  const n0 = (await ls(p, "meals")).length;
-  await p.click("#mealGoalCard .dt6-fit button"); await p.waitForTimeout(600);
-  const ms = await ls(p, "meals");
-  ok(ms.length === n0 + 1 && ms[ms.length - 1].kcal <= 800, "③ put in", ms[ms.length - 1]);
+  // ③ 食べられるもの (「あと ○ kcal で食べられるもの（たんぱく質の多い順）」 and the dishes that fit, under きょうの食事's card):
+  // taken out at the user's call (2026-12-05, tools/REMOVED.md): 2,000 − 1,200 = 800 left, none offered; the card's own
+  // 「あと 800 kcal」 kept, and the 食事 as they were
+  r = await txt(p, "#mealGoalCard");
+  ok(!(await p.$("#mealGoalCard .dt6-fit")) && !/で食べられるもの|たんぱく質の多い順/.test(r || "") && /あと 800 kcal/.test(r || ""), "③ 食べられるもの gone, the card's あと 800 kcal kept", r);
+  ok((await ls(p, "meals")).length === D.meals().length, "③ the 食事 kept as they were", (await ls(p, "meals")).length);
 
   await part(p, "workout");
   // ④ 心拍ゾーン: taken out at the user's call (2026-11-19, tools/REMOVED.md)
