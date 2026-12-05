@@ -80,10 +80,9 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   // ⑨ 体脂肪率の見通し: −0.35% a week, 20% in about a month
   r = await txt(p, "#dt10Fat");
   ok(/1週間に −0\.35%/.test(r) && /このペースなら 12月\d+日（.）ごろ に 20\.0%（あと 1\.\d%）/.test(r), "⑨ the way", r);
-  // ⑩ タイムライン: 起きた, 体重, 朝食… in order, 寝た the night after none (no record for tomorrow)
-  r = await txt(p, "#dt10Line .dt10-l-list");
-  const times = await p.evaluate(() => [...document.querySelectorAll("#dt10Line .dt10-l-list:not(.loose) .dt10-l-t")].map((x) => x.textContent));
-  ok(/^06:30 起きた 睡眠 7 時間 07:00 体重 \d\d\.\d kg 体脂肪率 \d\d\.\d% 07:30 朝食 トースト 300 kcal/.test(r) && /18:00 ランニング 5 km・30 分/.test(r) && /21:30 夕食 ごはん 600 kcal$/.test(r) && times.every((t, i) => !i || times[i - 1] <= t), "⑩ in order", r);
+  // ⑩ その日のタイムライン: taken out at the user's call (2026-12-05, tools/REMOVED.md): no card, nor its words, on the
+  // からだ part
+  ok(!(await p.$("#dt10Line")) && !(await p.evaluate(() => [...document.querySelectorAll("#part-weight .card")].some((c) => /のタイムライン|体重と運動は、記録した時刻です/.test(c.innerText)))), "⑩ gone");
   // ⑧ 野菜を5皿: taken out at the user's call (2026-11-23, tools/REMOVED.md): not among the picks; one begun before not
   // shown (the picks instead), kept in the settings
   const picks = await p.evaluate(() => [...document.querySelectorAll("#dt10Ch .dt10-ch-pick")].map((x) => x.textContent));
