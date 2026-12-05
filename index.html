@@ -10617,9 +10617,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
              期限と、マスを ✅ と ⬜ で送れます。人に宣言したいときに。」: taken out at the user's call (2026-12-05, asked twice,
              tools/REMOVED.md); the goal and its cells stay as they are -->
         <!-- (目標 その14 ⑩ the goal read out: taken out at the user's call (2026-11-24, tools/REMOVED.md)) -->
-        <!-- (目標 その10 ⑩) the goal as a table -->
-        <div class="card"><button type="button" class="link-btn sheet-del" id="mCsv">表（CSV）で書き出す</button></div>
-        <p class="group-foot">マスを1行ずつ、段・達成した日・期限・数・メモなどと一緒に、表計算のアプリで開ける形で書き出します。</p>
+        <!-- (目標 その10 ⑩ 表（CSV）で書き出す, the goal's cells as a table, with the words under it 「マスを1行ずつ、段・達成した日・
+             期限・数・メモなどと一緒に、表計算のアプリで開ける形で書き出します。」: taken out at the user's call (2026-12-05, asked
+             twice, tools/REMOVED.md); the goal and its cells stay as they are -->
         <!-- (目標 その11 ⑤) the goal as a file (reading one in again, 「ファイルから目標を読み込む」, was taken out at the user's call,
              2026-12-04, tools/REMOVED.md: the words that sent one there went with it) -->
         <div class="card"><button type="button" class="link-btn sheet-del" id="mJson">ファイルで送る</button></div>
@@ -25065,7 +25065,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月5日 17:00"; // 9d38a426 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月5日 17:05"; // d695b64a (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -41027,26 +41027,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return n >= 2 ? el("span", { class: "m-streak", title: `${n}日続けて進めています${num(cell.log?.[todayKey]) > 0 ? "" : "（きょうはまだ）"}` }, `🔥${n}日`) : null;
   }
 
-  // ⑩ 表（CSV）で書き出す: every cell written in, a row each, where it is, whether and when it was done, its 期限, count,
-  // weight, time and memo
-  async function goalCsv(id) {
-    commitChartText();
-    const g = goals.get(id);
-    if (!g) return;
-    const rows = [["段", "要素", "マス", "上のマス", "達成", "達成した日", "期限", "数（いま）", "数（目標）", "単位", "重み", "見積もり（分）", "取り組んだ時間（分）", "メモ"]];
-    const depth = goalDepth(g);
-    (function walk(cells, left, above, lv) { (cells || []).forEach((c) => {
-      if (!c?.t?.trim()) return;
-      const kids = kidsOf(c, left - 1), done = cellDone(c, left - 1);
-      rows.push([lv + 1, above[0] || oneLine(c.t), oneLine(c.t), above.length ? above[above.length - 1] : oneLine(g.title), done ? "○" : "", !kids.length && c.d && num(c.at) > 0 ? ymd(new Date(num(c.at))) : "",
-        isDay(c.due || "") ? c.due : "", cntOf(c) ? num(c.v) : "", cntOf(c) || "", cntOf(c) ? cntUnit(c) : "", num(c.wt) === 2 ? "大" : num(c.wt) === 0.5 ? "小" : "", num(c.est) || "", num(c.mins) ? Math.round(num(c.mins)) : "", typeof c.m === "string" ? c.m : ""]);
-      if (kids.length) walk(c.c, left - 1, [...above, oneLine(c.t)], lv + 1);
-    }); })(g.mandala, depth, [], 0);
-    if (rows.length < 2) { flash("書き出すマスがありません"); return; }
-    const name = `tsumikasane-goal-${todayKey}.csv`, how = await handOut(new Blob([csvOf(rows)], { type: "text/csv" }), name);
-    if (how) flash(how === "shared" ? "目標のマスを表にして書き出しました" : `「${name}」を書き出しました（${rows.length - 1}マス）`);
-  }
-  $("mCsv").addEventListener("click", () => { if (mandalaGoal) goalCsv(mandalaGoal); });
+  // (⑩ 表（CSV）で書き出す: every cell written in, a row each, with where it is, whether and when it was done, its 期限, count,
+  // weight, time and memo, as a file for a spreadsheet: taken out at the user's call, 2026-12-05, tools/REMOVED.md)
 
   // over the goal's block: ① a 見直し more than a week ago
   function tenChips(g) {
@@ -41950,7 +41932,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["ふりかえり・見直し", "日付つきのふりかえり（書きなおし・★・まとめて文字で送る）と、1週間の見直し。"],
       ["日記でふれた日", "日記にこの目標の言葉が出てきた日。押すとその日の日記が開きます。"],
       ["グラフと記録", "要素ごとの進み具合・進み具合の推移・進めた日・よく進める曜日・これまでを再生・これまでの歩み。"],
-      ["送る・書き出す", "表（CSV）、ファイルで送る、複製。"]]], // (文字で送る taken out, 2026-12-05)
+      ["送る・書き出す", "ファイルで送る、複製。"]]], // (文字で送る and 表（CSV） taken out, 2026-12-05)
     ["目標の設定", [
       ["目標のページに出すもの", "目標のページのカードを、出す・出さないで選べます。"],
       ["お知らせ", "見直し・マスの期限・期限（1か月前〜当日）。"],

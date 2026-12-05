@@ -1,7 +1,6 @@
 // 目標 その10 ①〜⑩, through the hook build at 8830 (the insides) and as a user would
 process.env.URL0 = process.env.URL0 || "http://localhost:8830/";
 const { chromium } = require("playwright");
-const fs = require("fs");
 const { P, phone, seed } = require("./lib");
 const { all, settings } = require("./data");
 let fails = 0;
@@ -62,10 +61,8 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(ids.every(Boolean) && ids.every((id) => td.some((x) => x.id === id && x.due === "2026-11-18" && x.goal === "g1")) && !g.mandala[2].c[0].todo, "⑦ two ToDos, each joined to its cell", ids);
   ok((await status(p)).includes("「模試」の 2マスをToDoに入れました"), "⑦ said", await status(p));
   ok(await noUndo(p), "⑦ said, with no 元に戻す");
-  // ⑩ CSV
-  const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 8000 }).catch(() => null), p.click("#mCsv")]);
-  const csv = dl ? fs.readFileSync(await dl.path(), "utf8") : "";
-  ok(dl && dl.suggestedFilename() === "tsumikasane-goal-2026-11-11.csv" && csv.startsWith("﻿段,要素,マス,上のマス,達成") && csv.includes("2,単語,単語帳2周,単語,,,,120,300,ページ") && csv.includes("1,単語,単語,TOEIC 800点"), "⑩ written out as a table", csv.slice(0, 300));
+  // ⑩ 表（CSV）で書き出す: taken out at the user's call (2026-12-05, tools/REMOVED.md): no button, nor the words under it
+  ok(await p.evaluate(() => !document.getElementById("mCsv") && !document.getElementById("daySheet").innerText.includes("表（CSV）で書き出す") && !document.getElementById("daySheet").innerText.includes("表計算のアプリで開ける形")), "⑩ 表（CSV）で書き出す: taken out (2026-12-05)");
   // ① 見直し
   await p.click("#mReviewOpen"); await p.waitForTimeout(500);
   t = await txt(p, "#mReview");
