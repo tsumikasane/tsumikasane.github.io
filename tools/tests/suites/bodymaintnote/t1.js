@@ -2,7 +2,8 @@
 // 「○」）」の文言を削除して」 (数字は○にしています), the words only): with a 活動レベル chosen and the メンテナンスカロリー worked out, nothing said
 // under it (ふつう and 高い, 320 wide too), the 摂取カロリー right under it, no gap. The working out kept: put in, following the
 // weight, saved marked so; one typed, 「基礎代謝 × … の … kcal にする」 under it, the press putting it back; none chosen,
-// 「活動レベルを選ぶと、自動で出ます」. 設定's words on the 活動レベル and 目標までの見通し's 基礎代謝 × … kept.
+// 「活動レベルを選ぶと、自動で出ます」. 目標までの見通し's 基礎代謝 × … kept (設定's words on the 活動レベル chosen: taken out,
+// 2026-12-06; bodypalnowords has it).
 // No sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -65,12 +66,13 @@ async function device(b, settings, o = {}) {
   s = await form(p);
   ok(s.maint === String(am(62, 1.75)) && none(s) && s.back === null && s.under === "wtIntake", "2. pressed: the worked-out one back, nothing said under it", s);
 
-  // 3. 目標までの見通し's 基礎代謝 × 1.75（活動レベル「ふつう」） and 設定's words on the 活動レベル, kept
+  // 3. 目標までの見通し's 基礎代謝 × 1.75（活動レベル「ふつう」） kept; 設定, nothing under the 活動レベル chosen (its words: taken
+  // out, 2026-12-06; bodypalnowords has it)
   const plan = w(await p.evaluate(() => document.getElementById("wtPlan").innerText));
   ok(plan.includes(`基礎代謝×1.75（活動レベル「ふつう」）${n(Math.round(bmr(62) * 1.75 / 10) * 10)}kcalから`), "3. 目標までの見通し: 基礎代謝 × 1.75（活動レベル「ふつう」） kept", plan);
   await p.click("#wtSettings"); await wait(p, 900);
-  const foot = await p.evaluate(() => document.getElementById("bodyPalFoot").innerText.replace(/\s+/g, ""));
-  ok(foot === "ふつう：座り仕事が中心で、通勤・家事・軽い運動などで動く。メンテナンスカロリーは、基礎代謝×1.75です。", "3. 設定: the 活動レベル's words kept", foot);
+  const foot = await p.evaluate(() => ((x) => (x.hidden || !x.getClientRects().length ? null : x.innerText.replace(/\s+/g, "")))(document.getElementById("bodyPalFoot")));
+  ok(foot === null, "3. 設定: nothing under the 活動レベル chosen (its words taken out, 2026-12-06)", foot);
 
   // 4. 高い: × 2.00 put in, nothing said
   await p.locator("#bodyPal").scrollIntoViewIfNeeded(); await p.selectOption("#bodyPal", "high"); await wait(p, 500);

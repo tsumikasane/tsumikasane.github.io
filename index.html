@@ -9955,7 +9955,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- (「基礎代謝は、その日の体重と身長・年齢・性別から、国立健康・栄養研究所の式で出します。身長は BMI にも使います。」
              under it: taken out at the user's call, 2026-12-05, tools/REMOVED.md; 身長・年齢・性別 and what they work out kept) -->
         <!-- (the user's call, 2026-12-05) the 活動レベル a day's メンテナンスカロリー is worked out with (基礎代謝 × it), its
-             three from 日本人の食事摂取基準 (palLevels); none chosen, none worked out -->
+             three from 日本人の食事摂取基準 (palLevels); none chosen, none worked out. Under it, with one chosen, nothing (its
+             words 「…：…。メンテナンスカロリーは、基礎代謝 × … です。」 taken out at the user's call, 2026-12-06,
+             tools/REMOVED.md); none chosen, the words on choosing one -->
         <h3 class="group-head">メンテナンスカロリーの計算</h3>
         <form class="add" id="bodyPalForm" autocomplete="off" onsubmit="return false">
           <label class="flabel" for="bodyPal">活動レベル</label>
@@ -15530,11 +15532,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // 活動レベル (settings activity; the user's call, 2026-12-05: 「メンテナンスカロリーについて、基礎代謝から自動的に計算できる
   // ようにしてほしい。その際、1日の活動レベルを知る必要があると思うが、設定の中に活動レベルを設定できる機能を実装してほしい」):
   // 日本人の食事摂取基準's 身体活動レベル, its three for grown-ups, as the National Institute of Health and Nutrition works a
-  // day's need out with the 基礎代謝 above: [key, name, × 基礎代謝, what it is]. Function declarations, as the page may draw
+  // day's need out with the 基礎代謝 above: [key, name, × 基礎代謝] (what each is, said under the setting with its ×: taken
+  // out with those words at the user's call, 2026-12-06, tools/REMOVED.md). Function declarations, as the page may draw
   // before this runs
   function palLevels() {
-    return [["low", "低い", 1.5, "座っていることが多い"], ["mid", "ふつう", 1.75, "座り仕事が中心で、通勤・家事・軽い運動などで動く"],
-      ["high", "高い", 2, "立ち仕事や移動が多い、または運動の習慣がある"]];
+    return [["low", "低い", 1.5], ["mid", "ふつう", 1.75], ["high", "高い", 2]];
   }
   function palNow() { const k = settings.get("activity")?.level; return palLevels().find(([x]) => x === k) || null; }
   function fmtPal(f) { return num(f).toFixed(2); }
@@ -15609,8 +15611,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function renderPal() {
     const pal = palNow();
     if ($("bodyPal").value !== (pal?.[0] || "")) $("bodyPal").value = pal?.[0] || "";
-    setChildren($("bodyPalFoot"), pal ? [`${pal[1]}：${pal[3]}。`, el("span", { class: "phrase" }, "メンテナンスカロリーは、"), el("span", { class: "phrase" }, `基礎代謝 × ${fmtPal(pal[2])} です。`)]
-      : [el("span", { class: "phrase" }, "選ぶと、"), el("span", { class: "phrase" }, "からだのページのメンテナンスカロリーを、"), el("span", { class: "phrase" }, "基礎代謝 × 活動レベルで"), el("span", { class: "phrase" }, "自動で出します。")]);
+    // with one chosen, nothing under it: its words (「…：…。メンテナンスカロリーは、基礎代謝 × … です。」, the 活動レベル
+    // chosen, what it is and its ×) taken out at the user's call, 2026-12-06, tools/REMOVED.md; none chosen, the words on
+    // choosing one as before
+    $("bodyPalFoot").hidden = !!pal;
+    setChildren($("bodyPalFoot"), pal ? [] : [el("span", { class: "phrase" }, "選ぶと、"), el("span", { class: "phrase" }, "からだのページのメンテナンスカロリーを、"), el("span", { class: "phrase" }, "基礎代謝 × 活動レベルで"), el("span", { class: "phrase" }, "自動で出します。")]);
   }
   // without 身長・年齢・性別, a press opens the gear's settings at the first one missing
   $("wtBmrSet").addEventListener("click", (ev) => {
@@ -24907,7 +24912,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月6日 15:51"; // 8d8efef7 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月6日 20:27"; // 3cb00a7f (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }

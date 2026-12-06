@@ -1,6 +1,7 @@
 // からだ (the user's call, 2026-12-05: 「ダイエットのからだページのメンテナンスカロリーについて、基礎代謝から自動的に計算できる
 // ようにしてほしい。その際、1日の活動レベルを知る必要があると思うが、設定の中に活動レベルを設定できる機能を実装してほしい」):
-// 設定's メンテナンスカロリーの計算 › 活動レベル (選ばない, 低い ×1.50, ふつう ×1.75, 高い ×2.00), kept at once. The からだ page's
+// 設定's メンテナンスカロリーの計算 › 活動レベル (選ばない, 低い ×1.50, ふつう ×1.75, 高い ×2.00), kept at once (with one chosen,
+// nothing under it: its words taken out, 2026-12-06; bodypalnowords has it). The からだ page's
 // メンテナンスカロリー put in as 基礎代謝 × it, following the weight typed (the words under it saying how: taken out,
 // 2026-12-05; bodymaintnote has it), saved marked so; one typed is
 // the day's own (a press puts the worked-out one back); none chosen, a link to choose one. 記録's からだの記録を編集 and
@@ -28,10 +29,10 @@ const form = (p) => p.evaluate(() => {
   return { kg: v("wtInput").value, bmr: v("wtBmr").textContent, maint: v("wtMaint").value, note: shown("wtMaintAutoNote") ? t("wtMaintAutoNote") : null,
     back: shown("wtMaintAutoRow") ? t("wtMaintAuto") : null, pal: shown("wtPalRow") ? t("wtPalSet") : null, prev: shown("wtMaintFillRow") ? t("wtMaintFill") : null, bal: t("wtBalance") };
 });
-// 設定's メンテナンスカロリーの計算: its head, the 活動レベル picked, its choices, the words under it
+// 設定's メンテナンスカロリーの計算: its head, the 活動レベル picked, its choices, the words under it (null when not on show)
 const palGroup = (p) => p.evaluate(() => {
   const f = document.getElementById("bodyPalForm"), s = document.getElementById("bodyPal");
-  return { head: f.previousElementSibling?.textContent.trim(), value: s.value, opts: [...s.options].map((o) => o.textContent), foot: document.getElementById("bodyPalFoot").innerText.replace(/\s+/g, "") };
+  return { head: f.previousElementSibling?.textContent.trim(), value: s.value, opts: [...s.options].map((o) => o.textContent), foot: ((x) => (x.hidden || !x.getClientRects().length ? null : x.innerText.replace(/\s+/g, "")))(document.getElementById("bodyPalFoot")) };
 });
 async function pick(p, level) {
   await p.click("#wtSettings"); await wait(p, 900);
@@ -71,10 +72,11 @@ async function device(b, data) {
   ok(g.head === "メンテナンスカロリーの計算" && g.value === "" && JSON.stringify(g.opts) === JSON.stringify(["選ばない", "低い（×1.50）", "ふつう（×1.75）", "高い（×2.00）"])
     && g.foot === "選ぶと、からだのページのメンテナンスカロリーを、基礎代謝×活動レベルで自動で出します。", "2. メンテナンスカロリーの計算: 選ばない・低い・ふつう・高い, none picked", g);
 
-  // 3. ふつう picked: kept at once, said what it is
+  // 3. ふつう picked: kept at once, nothing said under it (its words, 「…：…。メンテナンスカロリーは、基礎代謝 × … です。」:
+  // taken out, 2026-12-06; bodypalnowords has it)
   await p.locator("#bodyPal").scrollIntoViewIfNeeded(); await p.selectOption("#bodyPal", "mid"); await wait(p, 500);
   g = await palGroup(p);
-  ok((await setting(p, "activity"))?.level === "mid" && g.foot === "ふつう：座り仕事が中心で、通勤・家事・軽い運動などで動く。メンテナンスカロリーは、基礎代謝×1.75です。", "3. ふつう: kept at once, said what it is", { g, set: await setting(p, "activity") });
+  ok((await setting(p, "activity"))?.level === "mid" && g.foot === null, "3. ふつう: kept at once, nothing said under it", { g, set: await setting(p, "activity") });
   await p.click("#sheetDone"); await wait(p, 900);
 
   // 4. the からだ page: 基礎代謝 × 1.75 put in, following the weight typed (nothing said under it: taken out, 2026-12-05); the balance with it; saved marked so
