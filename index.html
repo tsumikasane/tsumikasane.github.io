@@ -9560,9 +9560,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <label class="flabel" for="proteinGoal">たんぱく質の目標<span class="sr-only">（g）</span></label>
           <div class="ffield"><input type="number" id="proteinGoal" step="1" min="1" max="500" inputmode="numeric"><span class="unit">g</span><button class="btn ghost sm" type="submit">保存</button></div>
         </form>
-        <p class="group-foot" id="proteinFoot"></p>
+        <!-- (the line under it, 「筋トレをしている人の目安は、…」 with a weight and 「体重を記録すると、目安が出ます。」 without one:
+             taken out at the user's calls, 2026-12-06, tools/REMOVED.md; the line with them) -->
         <!-- (⑩ 記録し忘れのお知らせ: in つみかさね's 毎日の記録のお知らせ since 2026-11-23, the user's call) -->
-        <!-- (ダイエット その4 ②) いつもの組み合わせ: made from a 区分 of the day shown, put in at a press on 食事 -->
+        <!-- (ダイエット その4 ②) いつもの組み合わせ: made from a 区分 of the day shown, put in at a press on 食事. Its head
+             over something only (one made, or the day shown with its 食事): over nothing, not shown (asked out with the words
+             under it, the user's call, 2026-12-06, tools/REMOVED.md) -->
         <h3 class="group-head" id="dt4SetHead" tabindex="-1">いつもの組み合わせ</h3>
         <ul class="list card" id="dt4SetList" hidden></ul>
         <form class="add" id="dt4SetForm" autocomplete="off">
@@ -9571,7 +9574,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <label class="flabel" for="dt4SetName">名前 <span class="opt">任意</span></label>
           <div class="ffield"><input type="text" id="dt4SetName" maxlength="20"><button class="btn ghost sm" type="submit">つくる</button></div>
         </form>
-        <p class="group-foot" id="dt4SetFoot"></p>
+        <!-- (the line under it, 「表示している日の食事を、…」 on a day with 食事 and 「食事を記録した日を表示しているときに、その日の
+             食事を区分ごとにひとまとめにできます。」 on one without: taken out at the user's calls, 2026-12-06, tools/REMOVED.md;
+             the line with them) -->
         <!-- (ダイエット その4 ③ 食事の間隔's 夜のあいだの目標: taken off 2026-11-23, the user's call; the card itself, 2026-11-27) -->
       </div>
       <!-- 目標's 設定 (its gear): ⑤ 見直しのお知らせ, once a week (the user's call, 2026-11-10) -->
@@ -13039,11 +13044,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const kg = bodyKgOn(todayKey);
     if (document.activeElement !== $("proteinGoal")) $("proteinGoal").value = proteinGoal() || "";
     $("proteinGoal").placeholder = kg > 0 ? String(Math.round(kg * 1.6)) : "未設定";
-    // (with a weight, what the 目安 is: 「筋トレをしている人の目安は、体重 1 kg あたり 1.6 g ほど（○ g）です。」: taken out at the
-    // user's call, 2026-12-06, tools/REMOVED.md; the line hidden then. The 目安 as the field's placeholder, kept)
-    const foot = kg > 0 ? "" : "体重を記録すると、目安が出ます。";
-    $("proteinFoot").textContent = foot;
-    $("proteinFoot").hidden = !foot;
+    // (the line under it: with a weight, what the 目安 is, 「筋トレをしている人の目安は、体重 1 kg あたり 1.6 g ほど（○ g）です。」,
+    // and without one, 「体重を記録すると、目安が出ます。」: taken out at the user's calls, 2026-12-06, tools/REMOVED.md, the line
+    // with them. The 目安 as the field's placeholder, kept)
   }
   function saveMealGoals() {
     saveBodyTarget("kcalGoal", $("mealKcalGoal"), 500, 9999);
@@ -24912,7 +24915,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月6日 20:27"; // 3cb00a7f (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月6日 20:37"; // 105df826 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -55324,11 +55327,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       if (slots.includes(was)) sel.value = was;
     }
     $("dt4SetForm").hidden = !slots.length;
-    // (with the day's 食事 there, what it does: 「表示している日の食事を、区分ごとにひとまとめにします。食事のページの「いつもの」を
-    // 押すと、選んでいる区分にまとめて入ります。」: taken out at the user's call, 2026-12-06, tools/REMOVED.md; the line hidden then)
-    const foot = slots.length ? "" : "食事を記録した日を表示しているときに、その日の食事を区分ごとにひとまとめにできます。";
-    $("dt4SetFoot").textContent = foot;
-    $("dt4SetFoot").hidden = !foot;
+    // (the line under it: with the day's 食事 there, 「表示している日の食事を、区分ごとにひとまとめにします。食事のページの「いつもの」
+    // を押すと、選んでいる区分にまとめて入ります。」, and without, 「食事を記録した日を表示しているときに、その日の食事を区分ごとに
+    // ひとまとめにできます。」: taken out at the user's calls, 2026-12-06, tools/REMOVED.md, the line with them.) Its head over
+    // nothing (none made, no 食事 on the day shown): not shown, asked out with those words (2026-12-06); over the list or the
+    // form, kept, as what they are. (食事's いつもの, whose つくる opens here at the head, shows only with one of them)
+    $("dt4SetHead").hidden = !sets.length && !slots.length;
   }
   $("dt4SetForm").addEventListener("submit", (ev) => {
     ev.preventDefault();

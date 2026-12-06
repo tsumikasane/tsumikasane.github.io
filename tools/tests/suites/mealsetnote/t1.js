@@ -2,8 +2,9 @@
 // 食事のページの「いつもの」を押すと、選んでいる区分にまとめて入ります。」の文言を削除して」): under 設定's いつもの組み合わせ, on
 // a day with 食事, the words gone: the line hidden, the group ending at its fields (no gap left), one made too. Kept: いつもの
 // 組み合わせ (もとにする食事, 名前, つくる, the list of those made, and on 食事's 記録 screen, いつもの組み合わせ's buttons
-// putting one in under the 区分 picked), and on a day without 食事, 「食事を記録した日を表示しているときに、その日の食事を区分
-// ごとにひとまとめにできます。」. No sideways scroll at 320 wide; no errors; the real notification server never asked
+// putting one in under the 区分 picked). On a day without 食事, 「食事を記録した日を表示しているときに、その日の食事を区分
+// ごとにひとまとめにできます。」 taken out too (2026-12-06, the line with it; mealnowords has it). No sideways scroll at 320
+// wide; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { goDay } = require("../rtdaywheel/pick");
@@ -25,11 +26,12 @@ const look = (p) => p.evaluate(() => {
   const g = document.getElementById("mealSetGroup"), f = document.getElementById("dt4SetFoot"), form = document.getElementById("dt4SetForm");
   const kids = [...g.children].filter(shown), last = kids[kids.length - 1];
   return { shown: g.offsetHeight > 0, head: document.getElementById("dt4SetHead").textContent.trim(), form: shown(form), from: [...document.getElementById("dt4SetFrom").options].map((o) => o.textContent),
-    foot: { hidden: f.hidden, shown: shown(f), text: f.textContent }, last: last?.id || null, end: last ? Math.round(g.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom) : null,
+    foot: f ? { hidden: f.hidden, shown: shown(f), text: f.textContent } : null, last: last?.id || null, end: last ? Math.round(g.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom) : null,
     made: shown(document.getElementById("dt4SetList")) ? [...document.querySelectorAll("#dt4SetList li .body > span:first-child")].map((x) => x.textContent) : [],
     sheet: document.getElementById("daySheet").innerText.replace(/\s+/g, ""), side: document.documentElement.scrollWidth - innerWidth };
 });
 const said = (s) => GONE.filter((w) => s.sheet.includes(w));
+const gone = (s) => !s.foot || (s.foot.hidden && !s.foot.shown && s.foot.text === ""); // (the line under it: no more, 2026-12-06)
 const status = (p) => p.evaluate(() => document.querySelector("#sheetStatus.show, #status.show")?.textContent.trim() ?? null);
 async function device(b, o = {}) {
   const p = await phone(b, at("20:00", DAY), { deviceScaleFactor: 1, ...o });
@@ -52,7 +54,7 @@ async function settings(p) { await p.click("#wtSettings"); await wait(p, 900); a
   await settings(p);
   let s = await look(p);
   ok(s.shown && s.head === "いつもの組み合わせ" && s.form && s.from.length === 2 && /朝食（2品）/.test(s.from[0]) && /昼食（1品）/.test(s.from[1]), "1. いつもの組み合わせ: もとにする食事, 朝食（2品）・昼食（1品）, as before", { head: s.head, form: s.form, from: s.from });
-  ok(s.foot.hidden && !s.foot.shown && s.foot.text === "" && !said(s).length, "1. no 「表示している日の食事を、区分ごとにひとまとめにします。…」, the line hidden", { foot: s.foot, said: said(s) });
+  ok(gone(s) && !said(s).length, "1. no 「表示している日の食事を、区分ごとにひとまとめにします。…」, the line hidden", { foot: s.foot, said: said(s) });
   ok(s.last === "dt4SetForm" && s.end === 0, "1. the fields the last in the group, nothing left under them (no gap)", { last: s.last, end: s.end });
 
   // 2. one made from 朝食, named 朝ごはん: kept (its 2 foods with their kcal), listed, said; still no words, no gap
@@ -63,7 +65,7 @@ async function settings(p) { await p.click("#wtSettings"); await wait(p, 900); a
   s = await look(p);
   ok(sets.length === 1 && sets[0].name === "朝ごはん" && sets[0].slot === "朝食" && J(sets[0].items) === J([{ text: "トースト", kcal: 200 }, { text: "ヨーグルト", kcal: 60 }]), "2. 朝ごはん made from 朝食: kept, its 2 foods", sets);
   ok(J(s.made) === J(["朝ごはん"]) && said2 === "いつもの「朝ごはん」をつくりました（2品）", "2. listed, said as before", { made: s.made, said: said2 });
-  ok(s.foot.hidden && !said(s).length && s.last === "dt4SetForm" && s.end === 0, "2. still no words, no gap", { foot: s.foot, last: s.last, end: s.end });
+  ok(gone(s) && !said(s).length && s.last === "dt4SetForm" && s.end === 0, "2. still no words, no gap", { foot: s.foot, last: s.last, end: s.end });
 
   // 3. on 食事, 昼食's 記録 screen, いつもの組み合わせ: 朝ごはん there; pressed, トースト and ヨーグルト put in under 昼食 (12/6)
   await p.click("#sheetDone"); await wait(p, 600);
@@ -76,19 +78,19 @@ async function settings(p) { await p.click("#wtSettings"); await wait(p, 900); a
   ok(J(lunch) === J(["カレー:700", "トースト:200", "ヨーグルト:60"]), "3. pressed: トースト and ヨーグルト put in under 昼食, as before", lunch);
   if (await p.evaluate(() => document.getElementById("mealRec").open)) { await p.click("#mealRecClose"); await wait(p, 300); }
 
-  // 4. 12/4 (no 食事) picked on the wheels, 設定: 「食事を記録した日を表示しているときに、…できます。」 as before, the fields
-  // hidden; 朝ごはん still listed; no words
+  // 4. 12/4 (no 食事) picked on the wheels, 設定: the fields hidden, 朝ごはん still listed under いつもの組み合わせ; no 「食事を
+  // 記録した日を表示しているときに、…できます。」 (taken out, 2026-12-06), no line left; no words
   await goDay(p, "2026-12-04", "#sec-diet"); await wait(p, 500);
   await settings(p);
   s = await look(p);
-  ok(!s.form && s.foot.shown && s.foot.text === NOMEAL && J(s.made) === J(["朝ごはん"]) && !said(s).length, "4. a day without 食事: 「食事を記録した日を表示しているときに、…」 as before, 朝ごはん listed", { form: s.form, foot: s.foot, made: s.made });
+  ok(!s.form && gone(s) && !s.sheet.includes(NOMEAL) && s.head === "いつもの組み合わせ" && J(s.made) === J(["朝ごはん"]) && !said(s).length, "4. a day without 食事: 朝ごはん listed under いつもの組み合わせ, no 「食事を記録した日を表示しているときに、…」", { form: s.form, foot: s.foot, made: s.made });
   ok(!p.errs.length && !p.real.length, "4. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // 5. 320 wide, 12/6, 設定: no words, the line hidden, no gap; no sideways scroll
   const q = await device(b, { viewport: { width: 320, height: 700 } });
   await settings(q);
   s = await look(q);
-  ok(s.form && s.foot.hidden && !said(s).length && s.last === "dt4SetForm" && s.end === 0 && s.side <= 0, "5. 320 wide: no words, the line hidden, no gap, no sideways scroll", { foot: s.foot, last: s.last, end: s.end, side: s.side });
+  ok(s.form && gone(s) && !said(s).length && s.last === "dt4SetForm" && s.end === 0 && s.side <= 0, "5. 320 wide: no words, the line hidden, no gap, no sideways scroll", { foot: s.foot, last: s.last, end: s.end, side: s.side });
   ok(!q.errs.length && !q.real.length, "5. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 
   await b.close();
