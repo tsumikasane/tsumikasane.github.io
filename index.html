@@ -9958,6 +9958,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
             <div class="seg seg-radio" role="radiogroup" aria-labelledby="bodySexLabel">
               <label><input type="radio" name="bodySex" value="m"><span>男性</span></label>
               <label><input type="radio" name="bodySex" value="f"><span>女性</span></label>
+              <label><input type="radio" name="bodySex" value="x"><span>カスタム</span></label>
             </div>
           </div>
         </form>
@@ -15518,12 +15519,17 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // 身長・年齢・性別, what 基礎代謝 is worked out from (the user's call: worked out, not typed), set under the gear as the goals
   // are: 保存, the return key or the sheet closing keeps them, 性別 as it is picked; emptied, that one goes
   const bodyProfile = () => settings.get("body") || {};
-  const profileReady = (p = bodyProfile()) => num(p.height) > 0 && num(p.age) > 0 && (p.sex === "m" || p.sex === "f");
+  // 性別: 男性 "m", 女性 "f", カスタム "x" (the user's call, 2026-12-06: 「からだページの設定の性別選択で「男女」の右隣に
+  // 「カスタム」という選択を追加してほしい」). What goes by 性別 (基礎代謝, 体脂肪率の判定, 体重あたりの強さ, 塩分の目安,
+  // ウエスト・ヒップ比, 健康診断の腹囲) takes, for カスタム, the middle of 男性's and 女性's; with none picked, as before
+  const sexSet = (s) => s === "m" || s === "f" || s === "x";
+  const bySex = (s, m, f) => (s === "f" ? f : s === "x" ? (m + f) / 2 : m);
+  const profileReady = (p = bodyProfile()) => num(p.height) > 0 && num(p.age) > 0 && sexSet(p.sex);
   // 基礎代謝 in kcal a day, by the National Institute of Health and Nutrition's formula for Japanese people (国立健康・栄養
   // 研究所の式, Ganpule 2007); null without what it needs
   function bmrOf(kg, p = bodyProfile()) {
     if (!(kg > 0) || !profileReady(p)) return null;
-    return Math.round((0.1238 + 0.0481 * kg + 0.0234 * num(p.height) - 0.0138 * num(p.age) - 0.5473 * (p.sex === "f" ? 2 : 1)) * 1000 / 4.186);
+    return Math.round((0.1238 + 0.0481 * kg + 0.0234 * num(p.height) - 0.0138 * num(p.age) - 0.5473 * bySex(p.sex, 1, 2)) * 1000 / 4.186);
   }
   // the day's 基礎代謝, kept with its weight (the user's call); without 身長・年齢・性別 to work it out from, the one it had
   // stays while its weight does
@@ -24911,7 +24917,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月6日 12:54"; // 8bc2a70d (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月6日 13:01"; // 19829fbb (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -56521,9 +56527,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     ["a1c", "HbA1c", "%", 0.1, 3, 20], ["tg", "中性脂肪", "mg/dL", 1, 10, 3000], ["hdl", "HDL（善玉）", "mg/dL", 1, 5, 200], ["ldl", "LDL（悪玉）", "mg/dL", 1, 10, 500],
     ["ast", "AST（GOT）", "U/L", 1, 1, 1000], ["alt", "ALT（GPT）", "U/L", 1, 1, 1000], ["ggt", "γ-GTP", "U/L", 1, 1, 2000]];
   function dt8HcFlag(k, v) {
-    const f = bodyProfile().sex === "f";
+    const sex = bodyProfile().sex;
     switch (k) {
-      case "waist": return v >= (f ? 90 : 85) ? "高め" : "";
+      case "waist": return v >= bySex(sex, 85, 90) ? "高め" : "";
       case "sys": return v >= 140 ? "高い" : v >= 130 ? "高め" : "";
       case "dia": return v >= 90 ? "高い" : v >= 85 ? "高め" : "";
       case "glu": return v >= 126 ? "高い" : v >= 100 ? "高め" : "";
@@ -56604,7 +56610,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const [re, name, m, f] of DT9_LIFTS) {
       const b = rms.filter((x) => re.test(x.name) && !/ダンベル|マシン|スミス|ブルガリアン|ゴブレット|ルーマニアン/.test(x.name)).sort((p, q) => q.rm - p.rm)[0];
       if (!b || !(kg > 0)) continue;
-      const ratio = b.rm / kg, std = sex === "f" ? f : sex === "m" ? m : null, lv = std ? std.filter((v) => ratio >= v).length : -1, next = std && lv < 5 ? std[lv] : 0;
+      const ratio = b.rm / kg, std = sexSet(sex) ? m.map((v, i) => bySex(sex, v, f[i])) : null, lv = std ? std.filter((v) => ratio >= v).length : -1, next = std && lv < 5 ? std[lv] : 0;
       rows.push(el("li", {}, el("span", { class: "body" }, el("span", {}, `${name}${b.name !== name ? `（${b.name}）` : ""}`),
         el("span", { class: "sub" }, keepUnits([`推定1RM ${fmtNum(dt5Half(b.rm))} kg ÷ 体重 ${fmtKg(kg)} kg`, next ? `${DT9_LEVELS[lv]}まで あと 約 ${fmtNum(Math.max(0.5, dt5Half(next * kg - b.rm)))} kg` : null].filter(Boolean).join("・")))),
         el("span", { class: "dt9-rel-v" }, el("strong", {}, `${ratio.toFixed(2)} 倍`), lv >= 0 ? el("small", {}, lv ? DT9_LEVELS[lv - 1] : "これから") : null)));
@@ -56612,7 +56618,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     box.hidden = !rows.length;
     if (!rows.length) return;
     setChildren(box.querySelector("ul"), rows);
-    box.querySelector(".dt5-card-foot").textContent = sex === "m" || sex === "f" ? "1RM が体重の何倍かです。段階は、筋トレをしている人のよくある目安です。" : "1RM が体重の何倍かです。からだの設定で性別を入れると、段階の目安も出ます。";
+    box.querySelector(".dt5-card-foot").textContent = sexSet(sex) ? "1RM が体重の何倍かです。段階は、筋トレをしている人のよくある目安です。" : "1RM が体重の何倍かです。からだの設定で性別を入れると、段階の目安も出ます。";
   }
 
   // ⑤ 日本を旅する: the km run and walked, all told, as a trip from 東京 down to 鹿児島 by road (a 目安), then round again; where
@@ -57843,7 +57849,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       rows.push({ d: x, g: Math.round(g * 10) / 10 });
     }
     if (rows.length < 3 || !known) return null;
-    const p = bodyProfile(), limit = p.sex === "f" ? 6.5 : 7.5;
+    const p = bodyProfile(), limit = bySex(p.sex, 7.5, 6.5);
     return { days: rows, avg: Math.round((sum(rows, (r) => r.g) / rows.length) * 10) / 10, limit, known, all, top: [...foods.values()].sort((a, b) => b.g * b.n - a.g * a.n).slice(0, 3) };
   }
   function renderDt14Salt() {
@@ -57964,8 +57970,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // and the line under it taken out at the user's call (2026-11-30, tools/REMOVED.md): toStd kept, though not shown
   const DT14_FAT = { m: [[39, [11, 22, 27]], [59, [12, 23, 28]], [200, [14, 25, 30]]], f: [[39, [21, 35, 40]], [59, [22, 36, 41]], [200, [23, 37, 42]]] };
   function dt14FatClass(fat, p = bodyProfile()) {
-    if (!(fat > 0) || (p.sex !== "m" && p.sex !== "f") || !(num(p.age) > 0)) return null;
-    const [lo, hi, top] = DT14_FAT[p.sex].find(([a]) => num(p.age) <= a)[1], cls = fat < lo ? "低い" : fat < hi ? "標準" : fat < top ? "やや高い" : "高い";
+    if (!(fat > 0) || !sexSet(p.sex) || !(num(p.age) > 0)) return null;
+    const of = (x) => DT14_FAT[x].find(([a]) => num(p.age) <= a)[1], fm = of("m"), ff = of("f");
+    const [lo, hi, top] = fm.map((v, i) => bySex(p.sex, v, ff[i])), cls = fat < lo ? "低い" : fat < hi ? "標準" : fat < top ? "やや高い" : "高い";
     return { fat, lo, hi, top, cls, toStd: fat >= hi ? Math.round((fat - hi + 0.1) * 10) / 10 : fat < lo ? Math.round((lo - fat) * 10) / 10 : 0 };
   }
   function renderDt14Fat() {
@@ -58291,7 +58298,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function dt16Whr(d = viewDate) {
     const xs = sortedWeights().filter((r) => r.id <= d && num(r.waist) > 0 && num(r.hip) > 0);
     if (!xs.length) return null;
-    const of = (r) => Math.round((num(r.waist) / num(r.hip)) * 100) / 100, last = xs[xs.length - 1], first = xs[0], line = bodyProfile().sex === "f" ? 0.85 : 0.9;
+    const of = (r) => Math.round((num(r.waist) / num(r.hip)) * 100) / 100, last = xs[xs.length - 1], first = xs[0], line = Math.round(bySex(bodyProfile().sex, 0.9, 0.85) * 100) / 100;
     return { v: of(last), date: last.id, waist: num(last.waist), hip: num(last.hip), first: xs.length > 1 ? { v: of(first), date: first.id } : null, line };
   }
   function renderDt16Whr() {
