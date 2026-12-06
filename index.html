@@ -1996,6 +1996,9 @@ ul.wx-days > li { padding: 0; }
 .h5-add { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .h5-add .h5-in { flex: 1 1 8em; min-width: 0; min-height: 44px; padding: 0 12px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 12px; -webkit-user-select: text; user-select: text; }
 .h5-add .h5-add-go { flex: none; min-height: 44px; }
+/* リンク's 足す a ＋ button, round and 44 across (the user's call, 2026-12-06): the form's, and with no link the one under the words */
+.h5-plus { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0; }
+.h3-btns .chip-btn.h5-plus { min-height: 44px; padding: 0; justify-content: center; }
 /* the links: a 箇条書き, a link a line, never side by side though there is room (the user's call, 2026-12-03; as
    30日チャレンジ's items): the tile's dot before each, the name whole (a long one wrapping), each a row to tap */
 .tile ul.h5-links { display: flex; flex-direction: column; margin: 2px 0 0; }
@@ -24904,7 +24907,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月6日 13:07"; // 2b5e9223 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月6日 13:20"; // eac4b6cd (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -54495,10 +54498,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       return tile("h5links", null, null, null, el("div", { class: "h5-edit" },
         el("ul", { class: "h3-rows h5-rows" }, l.map((x) => el("li", {}, el("span", { class: "h3-k" }, x.name), el("span", { class: "h3-s" }, x.url.replace(/^https?:\/\//, "")),
           el("button", { type: "button", class: "wx-del h5-del", "aria-label": `「${x.name}」を消す`, onclick: () => { h5LinksPut(l.filter((y) => y.id !== x.id)); flash(`「${x.name}」を消しました`, () => h5LinksPut(l)); } }, icon("close", 16))))),
-        el("form", { class: "h5-add", autocomplete: "off", novalidate: true, onsubmit: (ev) => { ev.preventDefault(); add(); } }, name, url, el("button", { type: "submit", class: "chip-btn h5-add-go" }, "足す")),
+        el("form", { class: "h5-add", autocomplete: "off", novalidate: true, onsubmit: (ev) => { ev.preventDefault(); add(); } }, name, url, el("button", { type: "submit", class: "chip-btn h5-add-go h5-plus", "aria-label": "リンクを足す" }, icon("plus", 20))),
         el("div", { class: "h3-btns" }, el("button", { type: "button", class: "chip-btn h5-done", onclick: () => { h5LinkEdit = false; renderHome(); } }, "おわる"))));
     }
-    const edit = el("button", { type: "button", class: "link-btn h5-edit-btn", onclick: () => { h5LinkEdit = true; renderHome(); $("h5LinkName")?.focus(); } }, l.length ? "編集" : "足す");
+    // 足す, with none, a ＋ button as the form's (the user's call, 2026-12-06: 「つみあげるページのリンクタイルの「足す」を「＋」
+    // ボタンに変更して」, asked twice; 「足す」 till then); 編集 as before
+    const open = () => { h5LinkEdit = true; renderHome(); $("h5LinkName")?.focus(); };
+    const edit = l.length ? el("button", { type: "button", class: "link-btn h5-edit-btn", onclick: open }, "編集")
+      : el("button", { type: "button", class: "chip-btn h5-edit-btn h5-plus", "aria-label": "リンクを足す", onclick: open }, icon("plus", 20));
     // (its words a list's, not ボタン, since the links went a line each: the user's call, 2026-12-03)
     if (!l.length) return tile("h5links", null, null, "大学のページや時刻表など、よく開くサイトを並べておけます", el("div", { class: "h3-btns" }, edit));
     // the links a 箇条書き, a link a line, never side by side (the user's call, 2026-12-03; chips side by side till then)

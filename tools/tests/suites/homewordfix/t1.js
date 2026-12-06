@@ -16,7 +16,7 @@ const SET_FOOT = ["押すと、その見本のタイルだけを出します。"
 const wait = (p, ms) => p.waitForTimeout(ms);
 const tileLook = (p) => p.evaluate(() => {
   const t = document.querySelector('#homeTiles > .tile[data-tile="h5links"]');
-  return t ? { sub: t.querySelector(".sub")?.textContent ?? null, edit: t.querySelector(".h5-edit-btn")?.textContent ?? null, text: t.innerText,
+  return t ? { sub: t.querySelector(".sub")?.textContent ?? null, edit: t.querySelector(".h5-edit-btn")?.textContent ?? null, plus: t.querySelector('.h5-edit-btn.h5-plus use[href="#i-plus"]') ? t.querySelector(".h5-edit-btn").getAttribute("aria-label") : null, text: t.innerText,
     links: [...t.querySelectorAll(".h5-links > li a.h5-link")].map((a) => a.textContent), wide: document.documentElement.scrollWidth > innerWidth } : null;
 });
 async function device(b) {
@@ -34,10 +34,10 @@ async function device(b) {
   const p = await device(b);
   await seed(p, {}, "home"); await wait(p, 1200);
 
-  // ---- 14. the リンク tile with none: its words with no ボタン, and 足す
+  // ---- 14. the リンク tile with none: its words with no ボタン, and 足す (a ＋ button since the user's call, 2026-12-06)
   ok((await toTile(p, "h5links")) !== null, "the リンク tile on つみあげる");
   let t = await tileLook(p);
-  ok(t && t.sub === NONE_WORDS && t.edit === "足す" && !t.text.includes("ボタン"), "1. none: 「大学のページや時刻表など、よく開くサイトを並べておけます」 and 足す, no ボタン", t);
+  ok(t && t.sub === NONE_WORDS && t.edit === "" && t.plus === "リンクを足す" && !t.text.includes("ボタン"), "1. none: 「大学のページや時刻表など、よく開くサイトを並べておけます」 and 足す (＋), no ボタン", t);
   await p.locator('.tile[data-tile="h5links"]').scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/homewordfix-links.png" });
   // 2. このタイルについて
