@@ -5213,8 +5213,7 @@ ul.list.td7-close > li { display: grid; gap: 8px; padding: 12px var(--space-2); 
 .td7-legend i.done, .td7-bar.done { background: var(--c-todo); fill: var(--c-todo); }
 .td7-flow-say { margin: 0; font-size: var(--t-sub); line-height: 1.5; }
 .td7-flow .sub { margin: 0; }
-/* ⑨ 期限を動かす in 見通し: the piece picked, and ここへ */
-.td-panel-lead .td7-week-move { margin-inline-start: 8px; min-height: 32px; vertical-align: baseline; }
+/* ⑨ 期限を動かす in 見通し: the piece picked, and ここへ (its button over 見通し's days: taken out, 2026-12-06) */
 .td7-move-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .td7-move-top .link-btn { flex: none; min-height: 36px; }
 .td7-piece[aria-pressed="true"] { background: var(--accent-fill); color: var(--accent-ink); }
@@ -24912,7 +24911,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月6日 12:44"; // 71dca6ab (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月6日 12:54"; // 8bc2a70d (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -31966,16 +31965,18 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         : el("div", { class: "card empty" }, "見直すToDoはありません。"));
   }
   // ⑨ the 7 days from today, of the list showing: each day's ToDos still to do (today's with those past their 期限), how
-  // long they take, a bar by how many, and their names to open
+  // long they take, a bar by how many, and their names to open; その先 ○ 件 under them. (The words over them 「これから1週間
+  // の（「○」の）ToDoです。」 with その7 ⑨'s 「期限を動かす」, and 「期限なし ○ 件」 under them: taken out at the user's call,
+  // 2026-12-06, tools/REMOVED.md)
   function renderTdWeek() {
-    if (todoSeven && td7Move.on) { renderTd7Move(); return; } // (その7 ⑨ 期限を動かす)
-    const name = todoTab ? todoLists.get(todoTab)?.name : "", live = todos.items.filter((t) => !t.done && inTodoTab(t) && typeof t.text === "string");
+    if (todoSeven && td7Move.on) { renderTd7Move(); return; } // (その7 ⑨ 期限を動かす: nothing starts it now, see there)
+    const live = todos.items.filter((t) => !t.done && inTodoTab(t) && typeof t.text === "string");
     const rows = Array.from({ length: 7 }, (_, i) => {
       const d = addDays(todayKey, i), xs = live.filter((t) => isDay(t.due || "") && (i ? t.due === d : t.due <= d)).sort(todoOrder);
       return { d, xs, late: i ? 0 : xs.filter((t) => t.due < d).length, mins: sum(xs, (t) => t.mins) };
     });
-    const most = Math.max(1, ...rows.map((r) => r.xs.length)), end = rows[6].d, after = live.filter((t) => isDay(t.due || "") && t.due > end).length, none = live.filter((t) => !t.due).length;
-    setChildren($("tdPanelBody"), todoFive ? td5WeekSeg() : null, el("p", { class: "group-foot td-panel-lead" }, `これから1週間の${name ? `「${name}」の` : ""}ToDoです。`, todoSeven ? td7WeekBtn() : null),
+    const most = Math.max(1, ...rows.map((r) => r.xs.length)), end = rows[6].d, after = live.filter((t) => isDay(t.due || "") && t.due > end).length;
+    setChildren($("tdPanelBody"), todoFive ? td5WeekSeg() : null,
       el("ul", { class: "list card td-week" }, rows.map((r) => el("li", { class: r.xs.length ? null : "none" },
         el("div", { class: "td-week-head" }, el("strong", {}, relLabel(r.d) || fmtMDW(r.d)), relLabel(r.d) ? el("span", { class: "sub" }, fmtMDW(r.d)) : null,
           el("span", { class: "td-week-n" }, r.xs.length ? keepUnits(`${r.xs.length} 件` + (r.mins ? `・${durText(r.mins)}` : "")) : "なし")),
@@ -31983,7 +31984,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         r.late ? el("span", { class: "sub warn" }, `期限切れ ${r.late} 件をふくむ`) : null,
         r.xs.length ? el("div", { class: "td-week-items" }, r.xs.slice(0, 5).map((t) => el("button", { type: "button", class: "chip-btn", onclick: () => tdPanelEdit(t.id) }, clip(oneLine(t.text), 18))),
           r.xs.length > 5 ? el("span", { class: "sub" }, `ほか ${r.xs.length - 5} 件`) : null) : null))),
-      after || none ? el("p", { class: "group-foot" }, [after ? `その先 ${after} 件` : "", none ? `期限なし ${none} 件` : ""].filter(Boolean).join("・")) : null);
+      after ? el("p", { class: "group-foot" }, `その先 ${after} 件`) : null);
   }
   $("todoWeek").addEventListener("click", (ev) => openTdPanel("week", ev.detail === 0));
 
@@ -45148,9 +45149,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑨ 週の見通しで期限を動かす: 期限を動かす makes its ToDos pieces to pick: one picked, a day's 「…」をここへ moves its 期限
   // there (a repeat keeps its days, one put later is counted as put off), with 元に戻す; those later than the week or with
-  // no 期限 can be put on a day too. 終わる goes back to it as it was
+  // no 期限 can be put on a day too. 終わる goes back to it as it was. (Its button, 「期限を動かす」 over 見通し's days, was
+  // taken out with the words there at the user's call, 2026-12-06, tools/REMOVED.md: nothing starts it now. The rest kept
+  // till the user says)
   let td7Move = { on: false, id: null, at: null };
-  function td7WeekBtn() { return el("button", { type: "button", class: "link-btn td7-week-move", onclick: () => { td7Move = { on: true, id: null, at: null }; renderTdPanel(); } }, "期限を動かす"); }
   function renderTd7Move() {
     const name = todoTab ? todoLists.get(todoTab)?.name : "", live = todos.items.filter((t) => !t.done && inTodoTab(t) && td7Plain(t)), end = addDays(todayKey, 6);
     const picked = td7Move.id && todos.get(td7Move.id), body = $("tdPanelBody");

@@ -130,9 +130,11 @@ async function open(b, when) {
   // ---- ④ 整理 (taken out, 2026-11-24): 履修登録 (done 10/1) stays where it is
   ok(!!(await todo(p, "old1")), "④ 履修登録 (done 10/1) stays");
 
-  // ---- ⑨ 見通しで期限を動かす: メールに返信 to tomorrow; 部屋の片付け (no 期限) to Saturday; 終わる
+  // ---- ⑨ 見通しで期限を動かす: メールに返信 to tomorrow; 部屋の片付け (no 期限) to Saturday; 終わる. (Its button over 見通し's
+  // days, 「期限を動かす」, taken out at the user's call, 2026-12-06: none there; started from the hook, nothing else starting it)
   await p.click("#todoWeek"); await p.waitForTimeout(600);
-  await p.locator("#tdPanelBody .td7-week-move").click(); await p.waitForTimeout(400);
+  ok(!(await p.$("#tdPanelBody .td7-week-move")) && !(await txt(p, "#tdPanelBody")).includes("期限を動かす"), "⑨ no 「期限を動かす」 over 見通し's days");
+  await W(p, "moveOn"); await p.waitForTimeout(400);
   ok((await txt(p, "#tdPanelBody .td-panel-lead")).startsWith("動かすToDoを押してから") && (await p.$$(".td7-here")).length === 0, "⑨ 期限を動かす: what to do");
   await p.click('.td7-piece[data-piece="c"]'); await p.waitForTimeout(300);
   ok((await p.getAttribute('.td7-piece[data-piece="c"]', "aria-pressed")) === "true" && (await p.$$(".td7-here")).length === 6, "⑨ picked: ここへ on the other 6 days");
@@ -143,7 +145,7 @@ async function open(b, when) {
   await p.locator(".td7-move-day", { hasText: "11月14日" }).locator(".td7-here").click(); await p.waitForTimeout(500);
   ok((await todo(p, "d")).due === "2026-11-14", "⑨ one with no 期限 put on Saturday");
   await p.locator("#tdPanelBody .td7-move-top button", { hasText: "終わる" }).click(); await p.waitForTimeout(400);
-  ok(!!(await p.$("#tdPanelBody .td7-week-move")) && !(await p.$(".td7-piece")), "⑨ 終わる: 見通し as it was");
+  ok(!!(await p.$("#tdPanelBody .td-week:not(.td7-moving)")) && !(await p.$(".td7-piece")) && !(await p.$("#tdPanelBody .td7-week-move")), "⑨ 終わる: 見通し as it was");
   await p.click("#sheetDone"); await p.waitForTimeout(500);
 
   const errs = [...p.errs];

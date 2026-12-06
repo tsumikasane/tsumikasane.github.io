@@ -108,7 +108,7 @@ async function open(b, when, more = {}, hash = "todo") {
   {
     const p = await open(b, "2026-11-11T08:30:00+09:00");
     await p.click("#todoWeek"); await p.waitForTimeout(600);
-    await p.locator("#tdPanelBody .td7-week-move").click(); await p.waitForTimeout(300);
+    await W(p, "moveOn"); await p.waitForTimeout(300); // (its button taken out, 2026-12-06: started from the hook)
     await p.click('.td7-piece[data-piece="r1"]'); await p.waitForTimeout(300);
     const heres = await p.evaluate(() => [...document.querySelectorAll(".td7-move-day")].map((li) => !!li.querySelector(".td7-here")));
     ok(JSON.stringify(heres) === JSON.stringify([true, false, true, true, true, true, true]), "⑨ no ここへ on its own day (あした)", heres);

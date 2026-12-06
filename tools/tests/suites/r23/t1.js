@@ -120,7 +120,7 @@ let b;
   // ⑨ 週の見通し
   await p.click("#todoWeek"); await p.waitForTimeout(600);
   const wk = await txt(p, "#tdPanelBody");
-  ok((await txt(p, "#sheetTitle")) === "週の見通し" && wk.includes("きょう 11月11日（水） 4 件・30 分") && wk.includes("期限切れ 2 件をふくむ") && wk.includes("あした 11月12日（木） 2 件") && wk.includes("11月13日（金） 1 件・20 分") && wk.includes("11月14日（土） なし") && wk.includes("期限なし 1 件"), "⑨ the 7 days", wk);
+  ok((await txt(p, "#sheetTitle")) === "週の見通し" && wk.includes("きょう 11月11日（水） 4 件・30 分") && wk.includes("期限切れ 2 件をふくむ") && wk.includes("あした 11月12日（木） 2 件") && wk.includes("11月13日（金） 1 件・20 分") && wk.includes("11月14日（土） なし") && !wk.includes("期限なし") && !wk.includes("これから1週間"), "⑨ the 7 days (no 「これから1週間の…」 nor 「期限なし ○ 件」, taken out 2026-12-06)", wk);
   await p.locator("#tdPanelBody .chip-btn", { hasText: "英単語" }).click(); await p.waitForTimeout(800);
   ok(await sheetOpen(p) && (await txt(p, "#sheetTitle")) === "ToDoを編集" && await p.inputValue("#reText") === "英単語", "⑨ a ToDo pressed: its own sheet");
   await closeSheet(p);
