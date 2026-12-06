@@ -89,7 +89,7 @@ async function putBack(p, kept) {
   // ---- ③ the day's ToDos read out: taken out at the user's call (2026-11-24, tools/REMOVED.md): not in その他
   const more = await p.evaluate(() => { document.getElementById("todoMore").click(); return [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent); });
   await p.keyboard.press("Escape"); await p.waitForTimeout(300);
-  ok(more.length > 3 && !more.some((w) => w.includes("読み上げ")) && more.some((w) => w.includes("印刷")), "③ not in その他 (taken out), 印刷 still there", more);
+  ok(more.length > 3 && !more.some((w) => w.includes("読み上げ")) && !more.some((w) => w.includes("印刷")) && more.includes("ToDoの記録"), "③ not in その他 (taken out), nor ⑦ 印刷 (taken out 2026-12-06); ToDoの記録 still there", more);
 
   // ---- ④ 数える: from its sheet (out of the new form since the user's call of 2026-11-19), on the row, ＋1 to the end
   await p.click("#todoAdd"); await p.waitForTimeout(700);

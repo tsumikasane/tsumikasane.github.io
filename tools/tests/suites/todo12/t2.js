@@ -58,20 +58,13 @@ async function putBack(p, kept) {
   ok((await p.inputValue("#reText")) === "レポートを書く", "⑥ pressed: opened");
   await p.click("#sheetCancel"); await p.waitForTimeout(600);
 
-  // ---- ⑦ 印刷
-  const pr = await W(p, "printBox");
-  ok(pr.includes("ToDo") && pr.includes("期限切れ（1 件）") && pr.includes("資料を読む") && pr.includes("☐") && !pr.includes("洗濯"), "⑦ what is printed", pr.slice(0, 300));
-  await p.evaluate(() => { window.__printed = 0; window.print = () => { window.__printed++; }; });
-  await menu(p, "ToDoを印刷する"); await p.waitForTimeout(300);
-  ok((await p.evaluate(() => window.__printed)) === 1 && !!(await p.$("#td12Print")) && !(await p.isVisible("#td12Print")), "⑦ printed, its page not on the screen");
-  await p.evaluate(() => window.dispatchEvent(new Event("afterprint"))); await p.waitForTimeout(100);
-  ok(!(await p.$("#td12Print")), "⑦ gone after printing");
-  await p.emulateMedia({ media: "print" });
-  await p.evaluate(() => { window.print = () => {}; });
-  await menu(p, "ToDoを印刷する"); await p.waitForTimeout(300);
-  ok(await p.isVisible("#td12Print") && !(await p.isVisible("#todoList")), "⑦ on paper: only it");
-  await p.emulateMedia({ media: "screen" });
-  await p.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+  // ---- ⑦ 印刷: その他's 「ToDoを印刷する」 taken out at the user's call (2026-12-06: 「Todoのその他の「Todoを印刷する」機能を
+  // 削除して」), so none in その他, and no page for paper
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const more7 = await items(p);
+  ok(more7.length > 0 && !more7.some((t) => t.includes("印刷")) && more7.includes("ToDoの記録"), "⑦ (taken out) no 「ToDoを印刷する」 in その他", more7);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  ok(!(await p.$("#td12Print")), "⑦ (taken out) no page for paper");
 
   // ---- ⑨ 期限切れを1件ずつ片づける
   await W(p, "update", "c", { due: "2026-11-08" }); await W(p, "update", "f", { due: "2026-11-09" }); await p.waitForTimeout(300);
