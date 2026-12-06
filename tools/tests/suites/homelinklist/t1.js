@@ -2,7 +2,7 @@
 // 横に並ばせずに縦に箇条書きに修正して」. Its links a 箇条書き: one to a line, never side by side though there is room (two
 // short names), in the order they were put in, the tile's ・ before each; a long name whole (not cut short), inside the
 // tile, on a narrow phone too; each tall enough to tap; pressed, its site opening in a new tab (its address, _blank and
-// noopener kept); 編集 under them, and 足す, 消す and おわる as before, a 箇条書き again after; with none, the words (their
+// noopener kept); 編集 under them, and 足す, 消す and おわる (キャンセル since 2026-12-06) as before, a 箇条書き again after; with none, the words (their
 // ボタン made 並べておけます, 2026-12-03) and 足す (a ＋ button since 2026-12-06, suites/homelinkplus); no sideways scroll; no
 // errors; the real notification server never asked
 const { chromium } = require("playwright");
@@ -79,7 +79,7 @@ async function device(b, size) {
   ok(np.url() === LINKS[1].url && p.url().startsWith(require("./lib").URL0), "8. 時刻表 pressed: its site in a new tab, つみあげる still here", { tab: np.url(), here: p.url() });
   await np.close(); await wait(p, 2300);
 
-  // 9–12. 編集: 足す, 消す, おわる as before; a 箇条書き again
+  // 9–12. 編集: 足す, 消す, キャンセル (おわる till 2026-12-06) as before; a 箇条書き again
   await toTile(p, "h5links");
   await p.click('.tile[data-tile="h5links"] .h5-edit-btn'); await wait(p, 400);
   const rowsIn = () => p.$$eval('.tile[data-tile="h5links"] .h5-edit ul.h5-rows li .h3-k', (l) => l.map((x) => x.textContent));
@@ -93,7 +93,7 @@ async function device(b, size) {
   const kept = ((await ls(p, "settings")).find((x) => x.id === "h5links") || {}).items || [];
   ok(JSON.stringify(kept.map((x) => [x.name, x.url])) === JSON.stringify([["大学", LINKS[0].url], [LINKS[2].name, LINKS[2].url], ["天気", "https://example.org/weather"]]), "11. kept so", kept);
   ok(g && g.list === "ul" && JSON.stringify(names(g)) === JSON.stringify(["大学", "図書館の予約とマイページ（学外から）", "天気"]) && stacked(g) && g.rows.every((r) => r.dot === '"・"' && r.aH >= 40 && r.target === "_blank"),
-    "12. おわる: a 箇条書き again, one to a line", g && g.rows.map((r) => [r.name, r.top, r.left]));
+    "12. キャンセル: a 箇条書き again, one to a line", g && g.rows.map((r) => [r.name, r.top, r.left]));
   ok(!p.errs.length && !p.real.length && p.sites.every((u) => u === LINKS[1].url), "no page errors there, the real notification server never asked, no site but the one pressed", { errs: p.errs, real: p.real, sites: p.sites });
 
   // ---- 13–15. a narrow phone: one to a line, the long name whole inside the tile, no sideways scroll

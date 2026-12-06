@@ -2,7 +2,7 @@
 // twice): its 足す a ＋ button, both of them: under the words with no link, and the form's (名前・アドレス). Round, 44 across
 // at least, read out 「リンクを足す」, the plus in its middle, no 「足す」 words left on the tile. ＋ pressed: the form, the name
 // to type in; the form's ＋, or a return in the address, puts one in; an address not https:// put in not, its message
-// shown; おわる: the links and 編集 (words, as before), whose form has the ＋ too. What is kept as before. At 320 wide the ＋
+// shown; キャンセル (おわる till 2026-12-06, suites/homelinkcancel): the links and 編集 (words, as before), whose form has the ＋ too. What is kept as before. At 320 wide the ＋
 // and the form inside the tile, no sideways scroll. No errors; the real notification server never asked, no site opened
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -58,7 +58,7 @@ async function device(b, size) {
   t = await tileLook(p);
   const focus = await p.evaluate(() => document.activeElement?.id || "");
   const go = await btnLook(p, ".h5-add-go");
-  ok(t && t.form && focus === "h5LinkName" && !!(await p.$("#h5LinkUrl")) && t.text.includes("おわる"), "2. ＋ pressed: the form, the name focused", { t, focus });
+  ok(t && t.form && focus === "h5LinkName" && !!(await p.$("#h5LinkUrl")) && t.text.includes("キャンセル") && !t.text.includes("おわる"), "2. ＋ pressed: the form, the name focused, キャンセル", { t, focus });
   ok(plusOk(go) && go.type === "submit" && !t.text.includes("足す"), "2. the form's 足す a ＋ button too, no 「足す」 words", { go, text: t && t.text });
 
   // 3. the form's ＋ puts one in; a return in the address too
@@ -73,15 +73,15 @@ async function device(b, size) {
   const msg = await said(p);
   ok(t && JSON.stringify(t.rows) === '["大学","時刻表"]' && msg.includes("https:// から始まるアドレスを入れてください"), "4. not https://: not put in, the message", { rows: t && t.rows, msg });
 
-  // 5. おわる: the links, and 編集 in words as before; kept as before
+  // 5. キャンセル (おわる till 2026-12-06): the links, and 編集 in words as before; kept as before
   await p.click(`${TILE} .h5-done`); await wait(p, 600);
   await toTile(p, "h5links");
   t = await tileLook(p); g = await btnLook(p, ".h5-edit-btn");
-  ok(t && JSON.stringify(t.links) === '["大学","時刻表"]' && t.edit === "編集" && g && !g.cls.includes("h5-plus") && !g.plus && !t.sub, "5. おわる: the links and 編集 (words) as before", { t, g });
+  ok(t && JSON.stringify(t.links) === '["大学","時刻表"]' && t.edit === "編集" && g && !g.cls.includes("h5-plus") && !g.plus && !t.sub, "5. キャンセル: the links and 編集 (words) as before", { t, g });
   const kept = ((await ls(p, "settings")).find((x) => x.id === "h5links") || {}).items || [];
   ok(JSON.stringify(kept.map((x) => [x.name, x.url])) === JSON.stringify([["大学", "https://example.ac.jp/portal"], ["時刻表", "https://example.com/timetable"]]) && kept.every((x) => x.id), "5. kept as before", kept);
 
-  // 6. 編集: its form's 足す the ＋ too; おわる
+  // 6. 編集: its form's 足す the ＋ too; キャンセル
   await p.click(`${TILE} .h5-edit-btn`); await wait(p, 400);
   ok(plusOk(await btnLook(p, ".h5-add-go")) && !(await tileLook(p)).text.includes("足す"), "6. 編集's form: ＋", await btnLook(p, ".h5-add-go"));
   await p.click(`${TILE} .h5-done`); await wait(p, 600);
