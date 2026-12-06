@@ -12128,7 +12128,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       todoFifteen ? td15MoreItems(item) : null, // (その15 ① お知らせを止める, ④ ならす, ⑨ 残りの推移, ⑤ リストをまとめる)
       todoFourteen ? td14MoreItems(item) : null, // (その14 ⑨ 週のふりかえり, ⑧ きょうやったこと, ⑤ リストのメモ, ④ リストを複製)
       todoThirteen ? td13MoreItems(item) : null, // (その13 ⑥ リストなし, ⑦ 同じ名前)
-      todoTwelve ? td12MoreItems(item) : null, // (その12 ⑨ 期限切れを片づける, ⑤ 記録, ⑥ 最近開いた; ③ taken out 2026-11-24, ⑦ 印刷 2026-12-06)
+      todoTwelve ? td12MoreItems(item) : null, // (その12 ⑨ 期限切れを片づける, ⑤ 記録; ③ taken out 2026-11-24, ⑦ 印刷 and ⑥ 最近開いた 2026-12-06)
       (() => { const n = tdStaleList().length; return n ? item(`手つかずのToDoを見直す（${n} 件）`, () => openTdPanel("stale", false)) : null; })(), // (その2 ⑧)
       // (その2 ⑩ ToDoを文字で送る: taken out at the user's call, 2026-12-06, tools/REMOVED.md)
       item(gone ? `最近削除したToDo（${gone} 件）` : "最近削除したToDo", openTodoTrash),
@@ -46819,7 +46819,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ---------- ToDo その12 ①〜⑩ (the user's calls, 2026-11-14): one pinned at the top of the list (①), a new ToDo put in a
   // list or a label by its words (②), today's ToDos read out (③), one done after so many times (④), the best days (⑤),
-  // the ToDos opened lately (⑥), the list printed (⑦; taken out at the user's call, 2026-12-06), ToDos joined to each
+  // the ToDos opened lately (⑥) and the list printed (⑦; both taken out at the user's calls, 2026-12-06), ToDos joined to each
   // other (⑧), 期限切れ gone through one by one (⑨), and 期限切れ carried to today by itself (⑩; taken out at the user's
   // call, 2026-12-01, tools/REMOVED.md). Function declarations and var, as the page may draw before this runs ----------
   var todoTwelve = false;
@@ -46943,18 +46943,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("p", { class: "group-foot" }, "やめたToDoは数えません。完了したToDoを削除すると、記録からも消えます。"));
   }
 
-  // ⑥ 最近開いたToDo (その他): the last ten ToDos whose sheet was opened, on this device; pressed, opened again
-  const TD12_RECENT = LS_PREFIX + "td12Recent";
-  function td12Recent() { const a = lsJson(TD12_RECENT); return (Array.isArray(a) ? a : []).filter((id) => typeof id === "string" && todos.get(id)); }
-  function td12Saw(id) { lsJsonPut(TD12_RECENT, [id, ...td12Recent().filter((x) => x !== id)].slice(0, 10)); }
-  function renderTd12Recent() {
-    const ids = td12Recent();
-    setChildren($("tdPanelBody"), el("p", { class: "group-foot td-panel-lead" }, "この端末で最近開いたToDoです（新しい順に10件）。"),
-      ids.length ? el("ul", { class: "list card td12-recent" }, ids.map((id) => {
-        const t = todos.get(id), when = t.done ? (doneDay(t) ? `${fmtDay(doneDay(t))}に完了` : "完了") : t.due ? `期限 ${fmtDay(t.due)}` : "期限なし";
-        return el("li", {}, el("button", { type: "button", class: "text row-link", "data-edit": id, onclick: () => tdPanelEdit(id) }, t.text), el("span", { class: "sub" }, when));
-      })) : el("p", { class: "group-foot" }, "まだありません。"));
-  }
+  // ⑥ 最近開いたToDo (その他's 「最近開いたToDo（…）」: the last ten ToDos whose sheet was opened on this device, each
+  // opened again at a press; its panel and できることの一覧's row): taken out at the user's call (2026-12-06,
+  // tools/REMOVED.md). A sheet opened is noted no more; what was noted (this device's td12Recent, the ids) is left in this
+  // browser, read by nothing
 
   // ⑦ 印刷する (その他's 「ToDoを印刷する」, a list's 「「…」を印刷する」: the tab's ToDos still to do by their headings, each
   // with a box to tick, its 期限 and time, label, memo's first line and steps still to do, on paper or as a PDF): taken out
@@ -47045,14 +47037,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (td12's carry) is left with the account, and the ones taken back for the day (this device's td12Kept) in this browser,
   // read by nothing)
 
-  // その他's items, the panels and their titles (⑦ 「ToDoを印刷する」: taken out at the user's call, 2026-12-06)
+  // その他's items, the panels and their titles (⑦ 「ToDoを印刷する」 and ⑥ 「最近開いたToDo（…）」: taken out at the user's
+  // calls, 2026-12-06)
   function td12MoreItems(item) {
-    const late = td12LateNow().length, recent = td12Recent().length;
+    const late = td12LateNow().length;
     return [late ? item(`期限切れを1件ずつ片づける（${late} 件）`, () => td12LateOpen(false)) : null,
-      item("ToDoの記録", () => openTdPanel("rec12", false)),
-      recent ? item(`最近開いたToDo（${recent}）`, () => openTdPanel("recent12", false)) : null];
+      item("ToDoの記録", () => openTdPanel("rec12", false))];
   }
-  const TD12_PANELS = { late12: ["期限切れを片づける", () => renderTd12Late()], rec12: ["ToDoの記録", () => renderTd12Rec()], recent12: ["最近開いたToDo", () => renderTd12Recent()] };
+  const TD12_PANELS = { late12: ["期限切れを片づける", () => renderTd12Late()], rec12: ["ToDoの記録", () => renderTd12Rec()] };
   const td12PanelBase = renderTdPanel;
   renderTdPanel = function () {
     if (todoTwelve && sheetEl.open && TD12_PANELS[tdPanel]) { TD12_PANELS[tdPanel][1](); return; }
@@ -47067,13 +47059,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const add = (head, rows) => { const x = g.find(([h]) => h === head); if (x) x[1].push(...rows); else g.push([head, rows]); };
     add("整理する", [["いちばん上に固定", "長押し。一覧のいちばん上の「固定」に出ます"], ["期限切れを片づける", "「その他」。1件ずつ、きょう・あした・期限なしなどに"] /* (「「編集」で、毎朝きょうに持ち越すことも」: gone with ⑩, 2026-12-01) */, ["関連するToDo", "ToDoの画面、または長押し"]]);
     add("取り組む", [["数えるToDo", "ToDoの画面の「数える」。一覧の＋1で進めて、その回数で完了します"]]);
-    add("ふりかえる", [["ToDoの記録", "「その他」。自己ベストの日や週、続けて終えた日"], ["最近開いたToDo", "「その他」"]]);
+    add("ふりかえる", [["ToDoの記録", "「その他」。自己ベストの日や週、続けて終えた日"]]); // (最近開いたToDo's row: gone with ⑥, 2026-12-06)
     // (ほかとつなぐ's 印刷 (「「その他」。一覧を紙やPDFにできます」): taken out with ⑦ at the user's call, 2026-12-06)
     return g;
   };
 
-  // the forms: ④ 数える and ⑧ in a ToDo's sheet (④ was in the new ToDo's form too, till the user's call of 2026-11-19), and
-  // ⑥ the sheet noted as opened
+  // the forms: ④ 数える and ⑧ in a ToDo's sheet (④ was in the new ToDo's form too, till the user's call of 2026-11-19). (⑥,
+  // the sheet noted as opened: taken out with it at the user's call, 2026-12-06)
   function td12InitForms() {
     new MutationObserver(() => {
       const text = $("reText");
@@ -47081,7 +47073,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       text.dataset.td12 = "1";
       const t = todos.get(recEdit.id);
       if (!t) return;
-      td12Saw(t.id);
       if (!t.done) ($("reLastFocus") || $("reMins")?.closest(".ffield"))?.after(td12GoalRows("reGoal12", "reCnt12", t));
       const memo = $("reMemo")?.closest(".ffield"), at = memo?.previousElementSibling?.matches(".flabel") ? memo.previousElementSibling : memo;
       (at || $("recForm").lastChild)?.before?.(td12RelBox(t));

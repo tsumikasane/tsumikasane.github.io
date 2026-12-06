@@ -62,7 +62,8 @@ async function device(b, width = 393) {
   const guide = await p.evaluate(() => document.getElementById("tdPanelBody")?.innerText || "");
   const all = await p.evaluate(() => document.getElementById("tdPanelBody")?.textContent || ""); // hidden parts too
   ok(all.length > 0 && !all.includes("印刷") && !all.includes("紙やPDF"), "3. できることの一覧: no 印刷");
-  ok(["ほかとつなぐ", "予定にする・空き時間に入れる", "場所と地図", "このToDoを送る", "きょうやったことを送る", "きょうのToDoを画像で送る", "ToDoの記録", "最近開いたToDo"].every((w) => guide.includes(w)), "3. ほかとつなぐ's others and ToDoの記録 kept", guide.slice(-500));
+  // (ふりかえる's 最近開いたToDo: taken out at the user's call, 2026-12-06, suites/todonorecent)
+  ok(["ほかとつなぐ", "予定にする・空き時間に入れる", "場所と地図", "このToDoを送る", "きょうやったことを送る", "きょうのToDoを画像で送る", "ToDoの記録"].every((w) => guide.includes(w)), "3. ほかとつなぐ's others and ToDoの記録 kept", guide.slice(-500));
   for (let i = 0; i < 3 && (await p.evaluate(() => document.getElementById("daySheet").open)); i++) { await p.keyboard.press("Escape"); await wait(p, 700); }
 
   // 4. the browser's print never called, no page for paper; ひみつ's name still hidden in the list

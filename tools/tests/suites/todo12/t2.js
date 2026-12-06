@@ -49,14 +49,14 @@ async function putBack(p, kept) {
   ok(rec.includes(`これまでに終えたToDo${st.total}件`) && rec.includes("いちばん多く終えた日") && rec.includes("続けて終えた日") && rec.includes("自己ベスト"), "⑤ shown", rec);
   await p.click("#sheetDone").catch(() => p.click("#sheetCancel")); await p.waitForTimeout(600);
 
-  // ---- ⑥ 最近開いたToDo
+  // ---- ⑥ 最近開いたToDo: taken out at the user's call (2026-12-06: 「Todoのその他の「最近開いたToDo（○）」機能を削除
+  // して」), so a sheet opened is noted no more, and その他 has none (suites/todonorecent too)
   for (const id of ["a", "c"]) { await p.click(`#todoList [data-edit="${id}"]`); await p.waitForTimeout(700); await p.click("#sheetCancel"); await p.waitForTimeout(600); }
-  ok(JSON.stringify(await W(p, "recent")) === '["c","a"]', "⑥ noted, newest first", await W(p, "recent"));
-  await menu(p, "最近開いたToDo");
-  ok((await txt(p, "#tdPanelBody")).includes("メールに返信") && (await p.evaluate(() => document.getElementById("sheetTitle").textContent)) === "最近開いたToDo", "⑥ its panel", await txt(p, "#tdPanelBody"));
-  await p.locator("#tdPanelBody [data-edit='a']").click(); await p.waitForTimeout(900);
-  ok((await p.inputValue("#reText")) === "レポートを書く", "⑥ pressed: opened");
-  await p.click("#sheetCancel"); await p.waitForTimeout(600);
+  ok((await p.evaluate((P) => localStorage.getItem(P + "td12Recent"), P)) === null, "⑥ (taken out) a sheet opened noted no more");
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const more6 = await items(p);
+  ok(more6.length > 0 && !more6.some((t) => t.includes("最近開いた")) && more6.includes("ToDoの記録"), "⑥ (taken out) no 「最近開いたToDo」 in その他", more6);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
 
   // ---- ⑦ 印刷: その他's 「ToDoを印刷する」 taken out at the user's call (2026-12-06: 「Todoのその他の「Todoを印刷する」機能を
   // 削除して」), so none in その他, and no page for paper
