@@ -24947,7 +24947,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月6日 12:11"; // ff8284cb (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月6日 12:17"; // 8d8fa14a (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -55502,8 +55502,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       if (slots.includes(was)) sel.value = was;
     }
     $("dt4SetForm").hidden = !slots.length;
-    $("dt4SetFoot").textContent = slots.length ? "表示している日の食事を、区分ごとにひとまとめにします。食事のページの「いつもの」を押すと、選んでいる区分にまとめて入ります。"
-      : "食事を記録した日を表示しているときに、その日の食事を区分ごとにひとまとめにできます。";
+    // (with the day's 食事 there, what it does: 「表示している日の食事を、区分ごとにひとまとめにします。食事のページの「いつもの」を
+    // 押すと、選んでいる区分にまとめて入ります。」: taken out at the user's call, 2026-12-06, tools/REMOVED.md; the line hidden then)
+    const foot = slots.length ? "" : "食事を記録した日を表示しているときに、その日の食事を区分ごとにひとまとめにできます。";
+    $("dt4SetFoot").textContent = foot;
+    $("dt4SetFoot").hidden = !foot;
   }
   $("dt4SetForm").addEventListener("submit", (ev) => {
     ev.preventDefault();
