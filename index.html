@@ -24917,7 +24917,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月6日 13:01"; // 19829fbb (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月6日 13:07"; // 2b5e9223 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -31971,7 +31971,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         : el("div", { class: "card empty" }, "見直すToDoはありません。"));
   }
   // ⑨ the 7 days from today, of the list showing: each day's ToDos still to do (today's with those past their 期限), how
-  // long they take, a bar by how many, and their names to open; その先 ○ 件 under them. (The words over them 「これから1週間
+  // many (「0 件」 on a day with none: 「なし」 till the user's call, 2026-12-06), how long they take, a bar by how many,
+  // and their names to open; その先 ○ 件 under them. (The words over them 「これから1週間
   // の（「○」の）ToDoです。」 with その7 ⑨'s 「期限を動かす」, and 「期限なし ○ 件」 under them: taken out at the user's call,
   // 2026-12-06, tools/REMOVED.md)
   function renderTdWeek() {
@@ -31985,7 +31986,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren($("tdPanelBody"), todoFive ? td5WeekSeg() : null,
       el("ul", { class: "list card td-week" }, rows.map((r) => el("li", { class: r.xs.length ? null : "none" },
         el("div", { class: "td-week-head" }, el("strong", {}, relLabel(r.d) || fmtMDW(r.d)), relLabel(r.d) ? el("span", { class: "sub" }, fmtMDW(r.d)) : null,
-          el("span", { class: "td-week-n" }, r.xs.length ? keepUnits(`${r.xs.length} 件` + (r.mins ? `・${durText(r.mins)}` : "")) : "なし")),
+          el("span", { class: "td-week-n" }, keepUnits(`${r.xs.length} 件` + (r.mins ? `・${durText(r.mins)}` : "")))),
         r.xs.length ? el("span", { class: "bar-track", "aria-hidden": "true" }, el("i", { style: `width: ${Math.round((r.xs.length / most) * 100)}%` })) : null,
         r.late ? el("span", { class: "sub warn" }, `期限切れ ${r.late} 件をふくむ`) : null,
         r.xs.length ? el("div", { class: "td-week-items" }, r.xs.slice(0, 5).map((t) => el("button", { type: "button", class: "chip-btn", onclick: () => tdPanelEdit(t.id) }, clip(oneLine(t.text), 18))),
