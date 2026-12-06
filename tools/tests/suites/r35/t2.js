@@ -34,7 +34,7 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00");
   await e.click("#sheetDone"); await e.waitForTimeout(400);
   await e.click("#todoWeek"); await e.waitForTimeout(600);
   await e.locator(".td5-week-seg button", { hasText: "1か月" }).click(); await e.waitForTimeout(400);
-  ok((await txt(e, ".td5-cal-sum")) === "この月に期限のToDoはありません" && (await e.$$(".td5-cal-c")).length === 0, "⑧ an empty month");
+  ok((await txt(e, ".td5-cal-sum")) === null && !(await txt(e, "#tdPanelBody")).includes("この月に期限のToDoはありません") && (await e.$$(".td5-cal-c")).length === 0, "⑧ an empty month: no line (「この月に期限のToDoはありません」 taken out, 2026-12-06)");
   await e.click("#sheetDone"); await e.waitForTimeout(400);
   await e.click("#todoAdd"); await e.waitForTimeout(600);
   await e.locator("#todoByBox button", { hasText: "予定から選ぶ" }).click(); await e.waitForTimeout(300);

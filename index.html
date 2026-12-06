@@ -24912,7 +24912,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月6日 12:37"; // 99ddcd16 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月6日 12:44"; // 71dca6ab (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -44251,7 +44251,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑧ 期限カレンダー: in 見通し, 1か月 beside 1週間: the month, each day with how many are due then still to do (red when it
   // has gone by) and darker for the longer they take; a day pressed shows its ToDos under it (the done ones too), with この
-  // 日に追加. ‹ › for the months
+  // 日に追加. ‹ › for the months. (The words over it 「…ToDoを、期限の日に並べました。」, an empty month's 「この月に期限の
+  // ToDoはありません」 and 「日を押すと、その日のToDoが出ます。」 under it: taken out at the user's call, 2026-12-06,
+  // tools/REMOVED.md)
   const td5Month = () => !!td5View().month;
   let td5CalYm = null, td5CalDay = null;
   function td5WeekSeg() {
@@ -44261,7 +44263,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function renderTd5Cal() {
     const ym = td5CalYm || todayKey.slice(0, 7), first = `${ym}-01`, n = daysInMonth(ym), ws = weekStart(), lead = (parseYmd(first).getDay() - ws + 7) % 7;
-    const name = todoTab ? todoLists.get(todoTab)?.name : "";
     const mine = todos.items.filter((t) => typeof t.text === "string" && inTodoTab(t) && isDay(t.due || "") && t.due.startsWith(ym) && !t.cancelled && td5Pass(t) && !(todoFour && td4Paid(t)));
     const by = new Map();
     for (const t of mine) { if (!by.has(t.due)) by.set(t.due, []); by.get(t.due).push(t); }
@@ -44280,18 +44281,17 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const left = mine.filter((t) => !t.done), late = left.filter((t) => t.due < todayKey).length;
     const day = td5CalDay ? [...(by.get(td5CalDay) || [])].sort((a, b) => Number(a.done) - Number(b.done) || todoOrder(a, b)) : null;
     setChildren($("tdPanelBody"), td5WeekSeg(),
-      el("p", { class: "group-foot td-panel-lead" }, `${name ? `「${name}」の` : ""}ToDoを、期限の日に並べました。`),
       el("div", { class: "card td5-cal" },
         el("div", { class: "td5-cal-top" }, el("button", { type: "button", class: "icon-btn", "aria-label": "前の月", onclick: () => step(-1) }, icon("prev", 18)),
           el("span", { class: "td5-cal-ym" }, `${Number(ym.slice(0, 4))}年${Number(ym.slice(5))}月`), el("button", { type: "button", class: "icon-btn", "aria-label": "次の月", onclick: () => step(1) }, icon("next", 18))),
         el("div", { class: "td5-cal-wd", "aria-hidden": "true" }, Array.from({ length: 7 }, (_, i) => el("span", {}, WD[(ws + i) % 7]))),
         el("div", { class: "td5-cal-grid" }, cells),
-        el("p", { class: "sub td5-cal-sum" }, mine.length ? `この月の期限 ${mine.length} 件（まだ ${left.length} 件${late ? `・期限切れ ${late} 件` : ""}）` : "この月に期限のToDoはありません")),
+        mine.length ? el("p", { class: "sub td5-cal-sum" }, `この月の期限 ${mine.length} 件（まだ ${left.length} 件${late ? `・期限切れ ${late} 件` : ""}）`) : null),
       day ? [el("h3", { class: "group-head" }, `${fmtMDW(td5CalDay)}が期限のToDo`),
         day.length ? el("ul", { class: "list card td5-cal-list" }, day.map((t) => el("li", { class: t.done ? "done" : null },
           el("button", { type: "button", class: "text row-link", onclick: () => tdPanelEdit(t.id) }, oneLine(t.text)),
           el("span", { class: "sub" }, t.done ? "完了" : [isHm(t.time) ? t.time : "", num(t.mins) > 0 ? durText(Math.round(num(t.mins))) : ""].filter(Boolean).join("・"))))) : el("div", { class: "card empty" }, "この日が期限のToDoはありません。"),
-        el("div", { class: "td-plan-go" }, el("button", { type: "button", class: "btn sm", onclick: () => td5AddOn(td5CalDay) }, `${fmtDay(td5CalDay)}に追加`))] : el("p", { class: "group-foot" }, "日を押すと、その日のToDoが出ます。"));
+        el("div", { class: "td-plan-go" }, el("button", { type: "button", class: "btn sm", onclick: () => td5AddOn(td5CalDay) }, `${fmtDay(td5CalDay)}に追加`))] : null);
   }
   function td5AddOn(d) {
     closeSheet(true);
