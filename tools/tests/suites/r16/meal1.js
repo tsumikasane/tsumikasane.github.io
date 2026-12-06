@@ -111,7 +111,10 @@ const DATA = {
   g = await txt(p, "#mealGoalCard");
   ok(g.includes("たんぱく質 22 g") && g.includes("脂質 1.5 g・炭水化物 3 g"), "⑤ " + g);
   await p.locator("#wtSettings").click(); await p.waitForTimeout(600);
-  ok(await p.isVisible("#mealSetGroup") && (await p.getAttribute("#proteinGoal", "placeholder")) === "96" && (await txt(p, "#proteinFoot")).includes("96 g"), "⑤ settings: the goal's 目安 from the weight");
+  // (the line under it saying what the 目安 is, 「筋トレをしている人の目安は、体重 1 kg あたり 1.6 g ほど（… g）です。」: taken out at
+  // the user's call, 2026-12-06, tools/REMOVED.md; suites/mealprotnote: hidden with a weight)
+  ok(await p.isVisible("#mealSetGroup") && (await p.getAttribute("#proteinGoal", "placeholder")) === "96" && await p.evaluate(() => { const f = document.getElementById("proteinFoot"); return f.hidden && f.textContent === ""; }),
+    "⑤ settings: the goal's 目安 from the weight, in its field (the line saying it taken out)");
   await p.fill("#proteinGoal", "100"); await p.fill("#mealKcalGoal", "2200");
   // ⑩ 記録し忘れのお知らせ: in つみかさね's 毎日の記録のお知らせ since 2026-11-23 (the user's call; suites/recremind): none here
   ok(!(await p.$("#mealRemindOn, #mealRemindB")) && !(await txt(p, "#mealSetGroup")).includes("記録し忘れのお知らせ"), "⑩ (in 毎日の記録のお知らせ) no 記録し忘れのお知らせ here");

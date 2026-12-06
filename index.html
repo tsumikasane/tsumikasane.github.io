@@ -13082,7 +13082,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const kg = bodyKgOn(todayKey);
     if (document.activeElement !== $("proteinGoal")) $("proteinGoal").value = proteinGoal() || "";
     $("proteinGoal").placeholder = kg > 0 ? String(Math.round(kg * 1.6)) : "未設定";
-    $("proteinFoot").textContent = kg > 0 ? `筋トレをしている人の目安は、体重 1 kg あたり 1.6 g ほど（${fmtN(Math.round(kg * 1.6))} g）です。` : "体重を記録すると、目安が出ます。";
+    // (with a weight, what the 目安 is: 「筋トレをしている人の目安は、体重 1 kg あたり 1.6 g ほど（○ g）です。」: taken out at the
+    // user's call, 2026-12-06, tools/REMOVED.md; the line hidden then. The 目安 as the field's placeholder, kept)
+    const foot = kg > 0 ? "" : "体重を記録すると、目安が出ます。";
+    $("proteinFoot").textContent = foot;
+    $("proteinFoot").hidden = !foot;
   }
   function saveMealGoals() {
     saveBodyTarget("kcalGoal", $("mealKcalGoal"), 500, 9999);
@@ -24943,7 +24947,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月6日 10:56"; // c237ba75 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月6日 12:11"; // ff8284cb (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
