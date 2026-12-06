@@ -6483,12 +6483,7 @@ dialog.meal-rec::backdrop { background: var(--bg); }
 .meal-pfc-fields label { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 6px; font-weight: 600; }
 .meal-pfc-fields input { flex: 1 1 0; width: 0; min-width: 0; text-align: right; font-variant-numeric: tabular-nums; }
 #mealOften .chip-btn small, #mealYesterday .chip-btn small { color: var(--muted); }
-/* ⑦ the week: bars in 食事's colour (4.5:1 on cards), the 目安 a dashed line across */
-.chart .meal-bar { fill: var(--c-meal); }
-.chart .meal-goal { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
-.chart .meal-goal-word { fill: var(--muted); font-size: 12px; }
-#mealWeekChart { touch-action: pan-y; }
-.meal-week-note { margin: 0; padding: 0 var(--space-2) 4px; }
+/* (⑦ the week's bars and its 目安 line, 食事's この1週間: taken out at the user's call, 2026-12-06, tools/REMOVED.md) */
 /* からだ ①〜⑩ (2026-11-10): ① the 7日平均 a line over the day's records (a thin line under it), ③ 普通体重 a grey band, and
    a legend saying which is which; ⑤ the size picked; ②⑦⑧ the plan's rows; ⑨ the table; ⑩ the photos */
 .chart .line.raw { stroke-width: 1.5; opacity: .45; }
@@ -8313,16 +8308,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <div class="card meal-slots" id="mealSlots"></div>
           <ul class="list card" id="mealList"></ul>
           <div class="muted small" id="mealTotal"></div>
-          <!-- ⑦ the 7 days up to the day shown against the 目安 -->
-          <div class="card" id="mealWeekCard" hidden>
-            <div class="card-head">この1週間</div>
-            <div class="chart-wrap" id="mealWeekWrap">
-              <svg class="chart" id="mealWeekChart" role="img" tabindex="0"></svg>
-              <div class="tip" id="mealWeekTip" hidden></div>
-            </div>
-            <p class="sub meal-week-note" id="mealWeekNote"></p>
-            <details class="ch-table"><summary>数字で見る</summary><div class="ch-scroll"><table id="mealWeekTable"></table></div></details>
-          </div>
+          <!-- (⑦ この1週間, the 7 days up to the day shown against the 目安: its bars, 平均・目安超え・21時以降の食事・たんぱく質
+               under them and 数字で見る's table, taken out at the user's call, 2026-12-06, tools/REMOVED.md. The card stays,
+               empty and hidden, as the place the cards after it go) -->
+          <div class="card" id="mealWeekCard" hidden></div>
         </div>
         <div class="diet-part" id="part-workout" style="--sec-c: var(--c-workout)" hidden>
           <h3 class="sr-only">運動</h3>
@@ -12772,7 +12761,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren($("mealTotal"), items.length
       ? dotParts([`${items.length} 回`, `合計 ${fmtN(total)} kcal` + (withK.length < items.length ? `（kcal 未入力 ${items.length - withK.length} 件）` : "")]) : null);
     // ①〜⑩ (the user's calls, 2026-11-10)
-    draw(() => renderMealGoal(items)); draw(renderMealOften); draw(renderMealYesterday); draw(renderMealWeek); draw(() => syncMealAt());
+    draw(() => renderMealGoal(items)); draw(renderMealOften); draw(renderMealYesterday); draw(() => syncMealAt()); // (⑦ この1週間: taken out, 2026-12-06)
     if (dietFour) draw(renderDt4Meal); // (ダイエット その4, 2026-11-13)
     if (dietFive) draw(renderDt5Meal); // (ダイエット その5, 2026-11-14)
     // (ダイエット その6's 食事 part, ③ 食べられるもの alone: taken out at the user's call, 2026-12-05, tools/REMOVED.md)
@@ -12800,8 +12789,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ---------- 食事 ①〜⑩ (the user's calls, 2026-11-10): the last time's kcal put in (①), what is eaten often at a press (②),
-  // yesterday's again (③), the day against its 目安 (④), PFC (⑤), common dishes' kcal (⑥), the week in a chart (⑦), the
-  // time eaten and late ones (⑧), its price into 家計簿 too (⑨), and a word when one hasn't been recorded (⑩) ----------
+  // yesterday's again (③), the day against its 目安 (④), PFC (⑤), common dishes' kcal (⑥), the week in a chart (⑦, taken
+  // out at the user's call, 2026-12-06), the time eaten and late ones (⑧), its price into 家計簿 too (⑨), and a word when
+  // one hasn't been recorded (⑩) ----------
   // ⑥ common dishes, each its usual kcal and PFC (g), from 日本食品標準成分表 and the chains' own figures, rounded: a 目安
   const MEAL_FOODS = [
     ["ごはん（茶わん1杯 150g）", 234, 3.8, 0.5, 55.7], ["ごはん（大盛り 250g）", 390, 6.3, 0.8, 92.8], ["ごはん（小盛り 100g）", 156, 2.5, 0.3, 37.1],
@@ -13088,57 +13078,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           el("span", { class: "num" }, pg ? `${fmtG(pf.p)} / ${pg} g` : fmtG(pf.p))),
         el("p", { class: "sub" }, `脂質 ${fmtG(pf.f)}・炭水化物 ${fmtG(pf.c)}`)) : null);
   }
-  // ⑦ the 7 days up to the day shown, a bar each against the 目安's line, with the average, the days over it, the late ones
-  // and the PFC's average; a bar pointed at says its numbers, and a table has them all
-  function renderMealWeek() {
-    const days = Array.from({ length: 7 }, (_, i) => addDays(viewDate, i - 6)), goal = kcalGoal();
-    const data = days.map((d) => { const ms = meals.items.filter((m) => m.date === d), k = ms.filter((m) => typeof m.kcal === "number"); return { d, kcal: k.length ? sum(k, (m) => m.kcal) : null, n: ms.length, late: ms.filter(mealLate).length, p: sum(ms, (m) => num(m.p)) }; });
-    const had = data.filter((x) => x.kcal !== null), avg = had.length ? Math.round(sum(had, (x) => x.kcal) / had.length) : 0, over = had.filter((x) => x.kcal > goal).length, late = sum(data, (x) => x.late);
-    $("mealWeekCard").hidden = !data.some((x) => x.n);
-    if ($("mealWeekCard").hidden) return;
-    setChildren($("mealWeekNote"), [had.length ? `平均 ${fmtN(avg)} kcal` : "カロリーの記録なし", `目安超え ${over} 日`, `21時以降の食事 ${late} 回`, ...(data.some((x) => x.p) ? [`たんぱく質 平均 ${fmtG(sum(data, (x) => x.p) / Math.max(1, data.filter((x) => x.n).length))}`] : [])]
-      .map((w, i, a) => el("span", { class: "phrase" }, keepUnits(w + (i < a.length - 1 ? "・" : "")))));
-    setChildren($("mealWeekTable"), el("tbody", {}, [...data].reverse().map((x) => el("tr", {}, el("th", { scope: "row" }, fmtShort(x.d)), el("td", {}, x.kcal === null ? "—" : `${fmtN(x.kcal)} kcal`)))));
-    const wrap = $("mealWeekWrap"), svg = $("mealWeekChart");
-    if (!wrap.clientWidth) return;
-    const W = Math.max(280, Math.round(wrap.clientWidth - 16)), H = 190, padL = 6, padR = 54, padT = 12, padB = 26, pw = W - padL - padR, ph = H - padT - padB, base = padT + ph;
-    const hi = Math.max(goal, ...had.map((x) => x.kcal)), step = yenStep(hi / 4), top = Math.ceil((hi * 1.05) / step) * step, y = (v) => base - (v / top) * ph, gw = pw / 7, bw = Math.min(26, gw - 8);
-    svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H); svg.replaceChildren(); $("mealWeekTip").hidden = true;
-    for (let v = 0; v <= top + step / 2; v += step) { svg.append(svgEl("line", { class: "gridline", x1: padL, x2: W - padR, y1: y(v), y2: y(v) }), svgEl("text", { class: "axis-text", x: W - padR + 6, y: y(v) + 4 }, fmtN(v))); }
-    svg._pts = data.map((x, i) => {
-      const cx = padL + gw * (i + 0.5);
-      if (x.kcal > 0) svg.append(svgEl("path", { class: "meal-bar" + (x.kcal > goal ? " over" : ""), d: barPath(cx - bw / 2, y(x.kcal), bw, base - y(x.kcal)) }));
-      svg.append(svgEl("text", { class: "axis-text" + (x.d === viewDate ? " cur" : ""), x: cx, y: H - 7, "text-anchor": "middle" }, WD[parseYmd(x.d).getDay()]));
-      return { ...x, cx, cy: x.kcal ? y(x.kcal) : base };
-    });
-    svg.append(svgEl("line", { class: "meal-goal", x1: padL, x2: W - padR, y1: y(goal), y2: y(goal) }), svgEl("text", { class: "axis-text meal-goal-word", x: padL + 2, y: y(goal) - 5 }, `目安 ${fmtN(goal)}`),
-      svgEl("line", { class: "ch-base", x1: padL, x2: W - padR, y1: base, y2: base }));
-    svg._W = W;
-    svg.setAttribute("aria-label", `${fmtMD(days[0])}〜${fmtMD(days[6])}の摂取カロリーのグラフ。目安は ${fmtN(goal)} kcal、` + (had.length ? `平均 ${fmtN(avg)} kcal、目安を超えた日は ${over} 日。` : "カロリーの記録はありません。") + "数字は下の表にもあります。");
-  }
-  {
-    const svg = $("mealWeekChart"), tip = $("mealWeekTip");
-    const show = (i) => {
-      for (const c of svg.querySelectorAll(".ch-hl")) c.remove();
-      const p = svg._pts?.[i];
-      if (!p) { tip.hidden = true; svg._at = -1; return; }
-      const gw = svg._pts.length > 1 ? svg._pts[1].cx - svg._pts[0].cx : 40;
-      svg.prepend(svgEl("rect", { class: "ch-hl", x: p.cx - gw / 2 + 1, y: 2, width: gw - 2, height: Number(svg.getAttribute("height")) - 4, rx: 8 }));
-      tip.replaceChildren(el("strong", {}, p.kcal === null ? "記録なし" : `${fmtN(p.kcal)} kcal`), " " + fmtShort(p.d) + (p.late ? `・21時以降 ${p.late} 回` : ""));
-      tip.style.left = Math.min(Math.max(p.cx + 8, 80), svg._W - 70) + "px"; tip.style.top = Math.max(30, p.cy) + "px"; tip.hidden = false; svg._at = i;
-    };
-    const near = (ev) => { const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * ((svg._W || r.width) / r.width); let best = -1, bd = Infinity; (svg._pts || []).forEach((p, i) => { const d = Math.abs(p.cx - px); if (d < bd) { bd = d; best = i; } }); return best; };
-    svg.addEventListener("pointermove", (ev) => show(near(ev)));
-    svg.addEventListener("pointerleave", () => show(-1));
-    svg.addEventListener("blur", () => show(-1));
-    svg.addEventListener("keydown", (ev) => {
-      const n = svg._pts?.length || 0, i = svg._at ?? -1;
-      if (!n) return;
-      if (ev.key === "ArrowLeft") show(i < 0 ? n - 1 : Math.max(0, i - 1)); else if (ev.key === "ArrowRight") show(i < 0 ? n - 1 : Math.min(n - 1, i + 1)); else if (ev.key === "Escape") show(-1); else return;
-      ev.preventDefault();
-    });
-    if ("ResizeObserver" in window) { let last = 0; new ResizeObserver(() => { const w = $("mealWeekWrap").clientWidth; if (!w) { last = 0; return; } if (w !== last) { last = w; renderMealWeek(); } }).observe($("mealWeekWrap")); }
-  }
+  // ⑦ この1週間 (the 7 days up to the day shown, a bar each against the 目安's line, the average, the days over it, the
+  // late ones and the PFC's average under them, a bar pointed at saying its numbers, and 数字で見る's table): taken out at
+  // the user's call (2026-12-06, tools/REMOVED.md). Its card stays in the page, empty and hidden, as the place the cards
+  // after it go
   // ⑨ a meal with its price is in 家計簿 too, as 食費; deleted, both go, with 元に戻す. (Its 支払い, the one last picked in
   // 家計簿's form: none since that 支払い was taken out, 2026-11-27, tools/REMOVED.md)
   function mealExpense(m, price) {
@@ -25019,7 +24962,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月6日 9:38"; // 9d9da6dd (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月6日 10:19"; // 5aba0384 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }

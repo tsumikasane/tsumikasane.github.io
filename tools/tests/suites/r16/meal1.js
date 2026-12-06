@@ -120,16 +120,9 @@ const DATA = {
   ok(st.find((x) => x.id === "pfcGoal")?.p === 100 && st.find((x) => x.id === "kcalGoal")?.target === 2200 && !st.some((x) => x.id === "mealRemind"), "⑤ kept (⑩ none made): " + JSON.stringify(st.filter((x) => /pfc|kcal|meal/.test(x.id))));
   g = await txt(p, "#mealGoalCard");
   ok(g.includes("/ 2,200 kcal") && g.includes("たんぱく質 22 g / 100 g"), "④⑤ with the goals: " + g);
-  // ⑦ the week (11/4〜11/10)
-  await p.locator("#mealWeekCard").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
-  const wn = await txt(p, "#mealWeekNote");
-  ok(wn.includes("目安超え 0 日") && wn.includes("21時以降の食事 2 回") && (await p.locator("#mealWeekChart .meal-bar").count()) === 5, "⑦ " + wn + " bars " + await p.locator("#mealWeekChart .meal-bar").count());
-  const tb = await p.evaluate(() => [...document.querySelectorAll("#mealWeekTable tr")].map((r) => r.textContent));
-  ok(tb.length === 7 && tb[1].includes("11/9（月）") && tb[1].includes("906 kcal") && tb[6].includes("—"), "⑦ table: " + tb.join(" | "));
-  const bx = await p.locator("#mealWeekChart").boundingBox();
-  await p.mouse.move(bx.x + bx.width * 0.66, bx.y + bx.height / 2); await p.waitForTimeout(150);
-  ok(await p.isVisible("#mealWeekTip"), "⑦ the tip: " + await txt(p, "#mealWeekTip"));
-  await p.screenshot({ path: out + "/meal-week.png" });
+  // ⑦ the week (この1週間: its bars against the 目安, 平均・目安超え・21時以降の食事・たんぱく質 under them and 数字で見る):
+  // taken out at the user's call (2026-12-06, tools/REMOVED.md; suites/mealnoweek): its card kept empty and hidden, none of it
+  ok(await p.evaluate(() => { const c = document.getElementById("mealWeekCard"); return !!c && c.hidden && !c.children.length && !document.querySelector("#mealWeekChart, #mealWeekNote, #mealWeekTable, #mealWeekTip") && !document.getElementById("part-meal").innerText.includes("この1週間"); }), "⑦ (taken out) no この1週間");
   // ⑧ yesterday's late one
   await goDay(p, "2026-11-09", "#sec-diet"); // (ダイエット's 前日 and 翌日: taken out at the user's call, 2026-12-04; the day on wheels)
   const row = await p.evaluate(() => [...document.querySelectorAll("#mealList li")].find((li) => li.textContent.includes("ラーメン"))?.innerText.replace(/\s+/g, " "));
