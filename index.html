@@ -3692,10 +3692,7 @@ ul.td10-reps > li .body, ul.td10-bells > li { min-width: 0; }
 #todoMenuGroup.td11-aisles > .ask-msg { grid-column: 1 / -1; }
 #todoMenuGroup.td11-aisles > .ask-btn { min-height: 52px; padding: 0 8px; border-top: 0; border-bottom: .5px solid var(--separator); }
 #todoMenuGroup.td11-aisles > .ask-btn:nth-of-type(odd) { border-right: .5px solid var(--separator); }
-/* ⑨ さっきの操作: each one's words and how long ago, 元に戻す at its end */
-.td11-hist > li { align-items: center; }
-.td11-hist-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.td11-hist-msg { overflow-wrap: anywhere; }
+/* ⑨ さっきの操作: taken out at the user's call (2026-12-06, tools/REMOVED.md) */
 /* ③⑩② the switches in ToDo's 編集, as ページに出すもの's */
 .td11-switches input.switch { -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 51px; height: 31px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 999px; background: var(--fill-press); cursor: pointer; transition: background-color .2s; }
 .td11-switches input.switch::before { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #ffffff; box-shadow: 0 3px 8px rgba(0, 0, 0, .15), 0 1px 1px rgba(0, 0, 0, .16); transition: transform .2s; }
@@ -11339,7 +11336,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // with undo (a plan just deleted), a 元に戻す button was in it for those seconds: taken out at the user's call
   // (2026-12-02, tools/REMOVED.md), whatever the message, the message alone showing. A button of another kind (もう1回,
   // リストをしまう) still shows in it. One showing in the sheet as it closes carries on under the page for the rest of its
-  // time (flashed, handOverFlash), its button and all. (ToDo's さっきの操作, その11 ⑨, still keeps what can be taken back)
+  // time (flashed, handOverFlash), its button and all. (ToDo's さっきの操作, その11 ⑨, which kept them to be taken back
+  // later: taken out at the user's call, 2026-12-06, tools/REMOVED.md)
   let flashed = null;
   function flash(msg, undo, ms = 6000, label = "元に戻す") {
     if (label === "元に戻す") undo = null; // (no 元に戻す, 2026-12-02)
@@ -12187,7 +12185,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       item("完了のふりかえり", () => openTdReview(false)), // ⑦
       item("できることの一覧", () => openTdPanel("guide9", false)), // (その9 ③)
       td10MoreItems(item), // (その10 ④ 繰り返しのToDo, ⑤ これから届くお知らせ)
-      todoEleven ? td11MoreItems(item) : null, // (その11 ⑨ さっきの操作)
+      // (その11 ⑨ さっきの操作: taken out at the user's call, 2026-12-06, tools/REMOVED.md)
       todoTwentyFive ? td25MoreItems(item) : null, // (その25 ⑧ 来週やる)
       todoTwentyFour ? td24MoreItems(item) : null, // (その24 ⑥ つながりで見る, ⑦ 使っていないリスト・ラベル)
       todoTwentyThree ? td23MoreItems(item) : null, // (その23 ① 行に出すもの, ⑤ 期間で見る, ⑦ 画像で送る, ③ 見出しの順番)
@@ -25021,7 +25019,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月6日 0:07"; // 2414b29c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月6日 9:32"; // 1bd8f27b (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -32120,7 +32118,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     presentSheet(byKey, kind === "week" ? "tdweek" : "tdstale");
     renderTdPanel();
   }
-  function renderTdPanel() { if (!sheetEl.open || !tdPanel) return; if (todoEleven && tdPanel === "hist11") renderTd11Hist(); else if (tdPanel === "tmr10") renderTd10Tmr(); else if (tdPanel === "rep10") renderTd10Rep(); else if (tdPanel === "bell10") renderTd10Bell(); else if (tdPanel === "guide9") renderTd9Guide(); else if (tdPanel === "stale") renderTdStale(); else if (tdPanel === "plan") renderTdPlan(); else if (tdPanel === "pick") renderTdPick(); else if (todoFour && tdPanel === "view") renderTd4View(); else if (todoFour && tdPanel === "gap") renderTd4Gap(); else if (todoFour && tdPanel === "split") renderTd4Split(); else if (todoFour && tdPanel === "shop") renderTd4Shop(); else if (todoEight && tdPanel === "some8") renderTd8Some(); else if (todoSeven && tdPanel === "board") renderTd7Board(); else if (todoSeven && tdPanel === "close7") renderTd7Close(); else if (todoSix && tdPanel === "week6") renderTd6Week(); else if (todoSix && tdPanel === "import") renderTd6Import(); else if (todoFive && tdPanel === "risk") renderTd5Risk(); else if (todoFive && td5Month()) renderTd5Cal(); else renderTdWeek(); }
+  // (その11 ⑨ さっきの操作's panel: taken out at the user's call, 2026-12-06)
+  function renderTdPanel() { if (!sheetEl.open || !tdPanel) return; if (tdPanel === "tmr10") renderTd10Tmr(); else if (tdPanel === "rep10") renderTd10Rep(); else if (tdPanel === "bell10") renderTd10Bell(); else if (tdPanel === "guide9") renderTd9Guide(); else if (tdPanel === "stale") renderTdStale(); else if (tdPanel === "plan") renderTdPlan(); else if (tdPanel === "pick") renderTdPick(); else if (todoFour && tdPanel === "view") renderTd4View(); else if (todoFour && tdPanel === "gap") renderTd4Gap(); else if (todoFour && tdPanel === "split") renderTd4Split(); else if (todoFour && tdPanel === "shop") renderTd4Shop(); else if (todoEight && tdPanel === "some8") renderTd8Some(); else if (todoSeven && tdPanel === "board") renderTd7Board(); else if (todoSeven && tdPanel === "close7") renderTd7Close(); else if (todoSix && tdPanel === "week6") renderTd6Week(); else if (todoSix && tdPanel === "import") renderTd6Import(); else if (todoFive && tdPanel === "risk") renderTd5Risk(); else if (todoFive && td5Month()) renderTd5Cal(); else renderTdWeek(); }
   // a ToDo pressed there: its own sheet
   function tdPanelEdit(id) { closeSheet(true); openRecEdit("todo", id, false); }
   // ⑧ still to do and not looked at for a long while: past its 期限 two weeks and more, put off three times and more, or
@@ -46243,10 +46242,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["きょうの計画", [["きょうやる", "長押し、または「その他」の「きょうやるを選ぶ」。終わる時刻の見込みも出ます"],
         ["今週やる", "「その他」の「今週やるを選ぶ」"], ["きょうの時間割・すき間時間", "「その他」。空き時間にToDoを並べます"], ["1日の目標", "「編集」"], ["あしたやる", "「その他」の「あしたやるを選ぶ」、または長押し。前の夜に選んでおけます"]]],
       ["取り組む", []], // (集中する once: 集中タイマー・5分だけ, 1件に集中する画面, 思いついたこと, 集中の音 taken out at the user's call, 2026-11-21)
+      // (整理する's さっきの操作: taken out at the user's call, 2026-12-06)
       ["整理する", [["リスト・ラベル", "「編集」。リストは色や順番を決めたり、しまったりできます"], ["絞り込みと並べ方", "探す欄の横のボタン。自分の絞り込みも作れます"],
         ["並べ替え・まとめて変える", "「その他」と長押し"], ["ボード", "「その他」"], ["あとで・いつかやる", "長押し"], ["返事待ち・人に頼む", "長押し"],
         ["順番", "長押しの「このあとにやるToDoを追加」、またはToDoの画面の「前のToDo」"], ["サブタスク", "ToDoの画面。サブタスクごとに期限も付けられます"],
-        ["やめた", "長押しの「やめる」。削除しないで残します"], ["手つかずの見直し", "「その他」"], ["ページに出すもの", "「編集」。一覧の上のカードを出す・出さないを選べます"], ["区切りをたたむ", "一覧の見出し（きょう・これから・完了など）を押す"], ["サブタスクの並べ替え", "ToDoの画面のサブタスクの「並べ替える」"], ["右にスワイプで完了", "行を右にスワイプして離します。「編集」でオフにもできます"], ["まとめ方", "探す欄の横のボタン。リスト・ラベル・場所で分けます"], ["売り場ごと", "買い物リストで。長押しの「売り場を変える」で直せます"], ["さっきの操作", "「その他」。最近の操作を、あとからでも元に戻せます"], ["繰り返しのToDo", "「その他」。間隔・次の回・連続をまとめて"]]],
+        ["やめた", "長押しの「やめる」。削除しないで残します"], ["手つかずの見直し", "「その他」"], ["ページに出すもの", "「編集」。一覧の上のカードを出す・出さないを選べます"], ["区切りをたたむ", "一覧の見出し（きょう・これから・完了など）を押す"], ["サブタスクの並べ替え", "ToDoの画面のサブタスクの「並べ替える」"], ["右にスワイプで完了", "行を右にスワイプして離します。「編集」でオフにもできます"], ["まとめ方", "探す欄の横のボタン。リスト・ラベル・場所で分けます"], ["売り場ごと", "買い物リストで。長押しの「売り場を変える」で直せます"], ["繰り返しのToDo", "「その他」。間隔・次の回・連続をまとめて"]]],
       ["ふりかえる", [["完了のふりかえり", "「その他」。週・月の数、はかどる時間帯、この1年"], ["経過メモ", "ToDoの画面。日付つきで書き足せます"],
         ["終えたときのひとこと", "長押しの「ひとことを書く」、またはToDoの画面"], ["繰り返しの連続", "ToDoの画面"], ["終えた日を変える", "長押し、または完了したToDoの画面"]]],
       ["ほかとつなぐ", [["予定にする・空き時間に入れる", "ToDoの画面"], ["勉強・家計簿とつなぐ", "ToDoの画面"], ["場所と地図", "ToDoの画面"], ["文字で送る", "「その他」。LINEなどに送れます"], ["予定にしたToDo", "予定にした時刻が行に出ます。予定の画面からToDoも開けます"]]],
@@ -46662,9 +46662,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // done (②), the fields the forms show (③), a repeat over after so many turns (④), the real 締め切り beside the 期限 (⑤),
   // the list put together by list, label, place, time of day or 重さ (⑥), a 買い物リスト by 売り場 (⑦), a sound while
   // focusing (⑧), what was just done, each to be taken back (⑨), and more days by the 期限 (⑩); ⑧ was taken out at the
-  // user's call, 2026-11-21. Function declarations and var, as the page may draw before this runs ----------
+  // user's call, 2026-11-21, ⑨ 2026-12-06. Function declarations and var, as the page may draw before this runs ----------
   var todoEleven = false;
-  var td11Hist = [], td11EditAll = false, td11NewAll = false, td11AisleIdx = null;
+  var td11EditAll = false, td11NewAll = false, td11AisleIdx = null; // (⑨'s td11Hist: taken out, 2026-12-06)
   // kept with the account (td11): ③ the fields turned off, ⑩ the days added by the 期限 (and, the user's call 2026-12-01,
   // あした by きょう turned off: d1Off), ② the swipe to the right off
   function td11Set() {
@@ -46940,41 +46940,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑧ 集中の音: taken out at the user's call (2026-11-21, tools/REMOVED.md). Its own on this device (td11Noise) stays, unused
 
-  // ⑨ さっきの操作: what was done on ToDo's page with 元に戻す (its message's words and when), the last thirty while the app
-  // is open, each still to be taken back from その他 once its message has gone
-  const td11Flash = flash;
-  flash = function (msg, undo, ms, label) {
-    if (todoEleven && typeof undo === "function" && (label === undefined || label === "元に戻す") && tab === "todo") {
-      const x = msg === "保存しました" ? todos.get(recEdit?.kind === "todo" ? recEdit.id : recReturnId) : null; // (a sheet's 保存: which one)
-      const e = { at: Date.now(), msg: x ? `「${clip(oneLine(x.text), 30)}」を保存しました` : typeof msg === "string" ? msg : String(msg?.textContent || ""), undo, used: false }, inner = undo;
-      td11Hist.push(e);
-      if (td11Hist.length > 30) td11Hist.shift();
-      undo = () => { e.used = true; return inner(); };
-    }
-    return td11Flash(msg, undo, ms, label);
-  };
-  const td11HistLeft = () => td11Hist.filter((e) => !e.used && Date.now() - e.at < 12 * 3600e3);
-  function td11Ago(at) {
-    const m = Math.floor((Date.now() - at) / 60e3);
-    return m < 1 ? "いま" : m < 60 ? `${m} 分前` : `${Math.floor(m / 60)} 時間前`;
-  }
-  function renderTd11Hist() {
-    const list = td11HistLeft().reverse();
-    setChildren($("tdPanelBody"), el("p", { class: "group-foot td-panel-lead" }, el("span", { class: "phrase" }, "このページでしたToDoの操作です。"), el("span", { class: "phrase" }, "元に戻すと、その操作の前の形にもどります。"), el("span", { class: "phrase" }, "アプリを閉じると消えます。")),
-      list.length ? el("ul", { class: "list card td11-hist" }, list.map((e) => el("li", {}, el("span", { class: "td11-hist-body" }, el("span", { class: "td11-hist-msg" }, e.msg), el("span", { class: "sub" }, td11Ago(e.at))),
-        el("button", { type: "button", class: "link-btn", "aria-label": `元に戻す：${e.msg}`, onclick: () => td11HistUndo(e) }, "元に戻す"))))
-        : el("p", { class: "group-foot" }, "まだありません。"));
-  }
-  function td11HistUndo(e) {
-    if (e.used) return;
-    e.used = true;
-    e.undo();
-    renderTdPanel();
-    td11Flash("元に戻しました");
-  }
-  function td11MoreItems(item) { const n = td11HistLeft().length; return n ? item(`さっきの操作（${n}）`, () => openTdPanel("hist11", false)) : null; }
-  const td11SheetHead = syncSheetHead;
-  syncSheetHead = function () { td11SheetHead(); if (todoEleven && tdPanel === "hist11" && sheetMode() === "tdpanel") $("sheetTitle").textContent = "さっきの操作"; };
+  // ⑨ さっきの操作 (what was just done on ToDo's page, each to be taken back from その他 once its message had gone, the
+  // last thirty while the app was open): taken out at the user's call (2026-12-06, tools/REMOVED.md). Kept in memory
+  // alone, nothing was saved
 
   // ⑩ more days by the 期限's きょう・あした・来週 (td11.quick): あさって, 週末 (this Saturday; from Saturday, the next), 来週の
   // はじめ (the next week's first day), 2週間後, 月末 (on its last day, next month's) and 来月 (the same day), in both forms

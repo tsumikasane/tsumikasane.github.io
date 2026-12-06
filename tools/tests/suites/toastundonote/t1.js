@@ -3,8 +3,8 @@
 // every case. A ToDo's sheet saved (保存しました, as on the user's screen), a ToDo deleted, one checked off and unchecked in
 // 完了, a plan deleted in the day sheet (there, then on the page once the sheet closes): the message shows, alone, and what
 // was done stays done.
-// A message's other buttons stay (リストをしまう, a list all done: shown, and it works); ToDo's その他 → さっきの操作 still
-// takes back; no errors
+// A message's other buttons stay (リストをしまう, a list all done: shown, and it works); ToDo's その他 has no さっきの操作
+// (taken out at the user's call, 2026-12-06: 「Todoのその他の「さっきの操作（○）」機能を削除して」, 数字は○にしています); no errors
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -50,16 +50,12 @@ const data = () => ({
   ok(alone(m, "削除しました"), "2a. deleted: said, no 元に戻す", m);
   ok(!(await todo(p, "c")), "2b. gone");
 
-  // 3. ToDo's その他 → さっきの操作: still there, its 元に戻す bringing the one deleted back
+  // 3. ToDo's その他: no さっきの操作 (taken out at the user's call, 2026-12-06); the one deleted stays gone
   await p.click("#todoMore"); await p.waitForTimeout(400);
-  const item = p.locator("#todoMenuGroup button", { hasText: "さっきの操作" });
-  ok((await item.count()) === 1, "3a. その他: さっきの操作 still there", await p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent)));
-  await item.click(); await p.waitForTimeout(800);
-  const back = p.locator('#tdPanelBody button[aria-label^="元に戻す："]', { hasText: "元に戻す" }).filter({ has: p.locator("xpath=self::*[contains(@aria-label, '削除')]") });
-  ok((await back.count()) >= 1, "3b. さっきの操作: the deletion with its 元に戻す", await p.evaluate(() => document.getElementById("tdPanelBody")?.innerText));
-  await back.first().click(); await p.waitForTimeout(700);
-  ok(!!(await todo(p, "c")), "3c. its 元に戻す: the ToDo back");
-  for (let i = 0; i < 3 && (await p.evaluate(() => document.getElementById("daySheet").open)); i++) { await p.keyboard.press("Escape"); await p.waitForTimeout(700); }
+  const items = await p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent.trim()));
+  ok(items.length > 0 && !items.some((t) => t.includes("さっきの操作")), "3a. その他: no さっきの操作", items);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(500);
+  ok(!(await todo(p, "c")) && !(await p.evaluate(() => document.getElementById("todoMenu").open)), "3b. the one deleted stays gone, その他 closed");
 
   // 4. one checked off: done (no 元に戻す); unchecked in 完了: 未完了に戻しました, alone; to do again
   await p.click('#todoList [data-check="b"]'); await p.waitForTimeout(500);
