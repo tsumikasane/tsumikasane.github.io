@@ -24907,7 +24907,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月6日 13:20"; // eac4b6cd (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月6日 15:51"; // 8d8efef7 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -54500,8 +54500,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const open = () => { h5LinkEdit = true; renderHome(); $("h5LinkName")?.focus(); };
     const edit = l.length ? el("button", { type: "button", class: "link-btn h5-edit-btn", onclick: open }, "編集")
       : el("button", { type: "button", class: "chip-btn h5-edit-btn h5-plus", "aria-label": "リンクを足す", onclick: open }, icon("plus", 20));
-    // (its words a list's, not ボタン, since the links went a line each: the user's call, 2026-12-03)
-    if (!l.length) return tile("h5links", null, null, "大学のページや時刻表など、よく開くサイトを並べておけます", el("div", { class: "h3-btns" }, edit));
+    // with none, the ＋ alone: its words under the title (「大学のページや時刻表など、よく開くサイトを並べておけます」; ボタン
+    // made 並べておけます in them, 2026-12-03) taken out at the user's call, 2026-12-06, tools/REMOVED.md
+    if (!l.length) return tile("h5links", null, null, null, el("div", { class: "h3-btns" }, edit));
     // the links a 箇条書き, a link a line, never side by side (the user's call, 2026-12-03; chips side by side till then)
     return tile("h5links", null, null, null, [el("ul", { class: "h5-links" }, l.map((x) => el("li", {}, el("a", { class: "h5-link", href: x.url, target: "_blank", rel: "noopener noreferrer" }, x.name)))),
       el("div", { class: "h3-btns" }, edit)]);

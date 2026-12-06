@@ -2,8 +2,8 @@
 // 横に並ばせずに縦に箇条書きに修正して」. Its links a 箇条書き: one to a line, never side by side though there is room (two
 // short names), in the order they were put in, the tile's ・ before each; a long name whole (not cut short), inside the
 // tile, on a narrow phone too; each tall enough to tap; pressed, its site opening in a new tab (its address, _blank and
-// noopener kept); 編集 under them, and 足す, 消す and おわる (キャンセル since 2026-12-06) as before, a 箇条書き again after; with none, the words (their
-// ボタン made 並べておけます, 2026-12-03) and 足す (a ＋ button since 2026-12-06, suites/homelinkplus); no sideways scroll; no
+// noopener kept); 編集 under them, and 足す, 消す and おわる (キャンセル since 2026-12-06) as before, a 箇条書き again after; with none, no words (theirs
+// taken out 2026-12-06, suites/homelinknowords) and 足す (a ＋ button since 2026-12-06, suites/homelinkplus); no sideways scroll; no
 // errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -108,12 +108,12 @@ async function device(b, size) {
   await q.screenshot({ path: out + "/homelinklist-narrow.png" });
   ok(!q.errs.length && !q.real.length && !q.sites.length, "no page errors there, the real notification server never asked", { errs: q.errs, real: q.real, sites: q.sites });
 
-  // ---- 16. none: the words as before, and 足す (a ＋ button since the user's call, 2026-12-06)
+  // ---- 16. none: no words (taken out at the user's call, 2026-12-06), and 足す (a ＋ button since the user's call, 2026-12-06)
   const r = await device(b);
   await seed(r, {}, "home"); await wait(r, 1200);
   await toTile(r, "h5links");
   const z = await look(r);
-  ok(z && !z.list && !z.rows.length && z.sub === NONE_WORDS && z.edit && z.edit.text === "" && z.edit.label === "リンクを足す" && z.edit.plus, "16. none: 「大学のページや時刻表など、…」 and 足す (＋)", z);
+  ok(z && !z.list && !z.rows.length && z.sub === null && z.edit && z.edit.text === "" && z.edit.label === "リンクを足す" && z.edit.plus, "16. none: no words (「大学のページや時刻表など、…」 taken out 2026-12-06), and 足す (＋)", z);
   ok(!r.errs.length && !r.real.length, "no page errors there, the real notification server never asked", { errs: r.errs, real: r.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

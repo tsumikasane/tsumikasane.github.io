@@ -49,7 +49,7 @@ async function device(b, size) {
   // 1. none: ＋ pressed, the form, and under it キャンセル (a button), no 「おわる」
   ok((await toTile(p, "h5links")) !== null, "the リンク tile on つみあげる");
   let t = await look(p);
-  ok(t && !t.form && t.sub === NONE_WORDS && t.plus && !t.cancel, "1. none: the words and the ＋, no form yet", t);
+  ok(t && !t.form && t.sub === null && !t.text.includes(NONE_WORDS) && t.plus && !t.cancel, "1. none: the ＋ (its words taken out, 2026-12-06), no form yet", t);
   await p.click(`${TILE} .h5-edit-btn`); await wait(p, 400);
   t = await look(p);
   ok(cancelOk(t), "1. ＋ pressed: the form, its キャンセル a button (36 high at least, inside the tile), no 「おわる」", t);
@@ -58,7 +58,7 @@ async function device(b, size) {
   await p.fill("#h5LinkName", "大学"); await p.fill("#h5LinkUrl", "example.ac.jp/portal");
   await cancel(p);
   t = await look(p);
-  ok(t && !t.form && t.sub === NONE_WORDS && t.plus && !t.links.length, "2. キャンセル: the form shut, the words and the ＋ again, no link", t);
+  ok(t && !t.form && t.sub === null && !t.text.includes(NONE_WORDS) && t.plus && !t.links.length, "2. キャンセル: the form shut, the ＋ again, no link", t);
   ok(JSON.stringify(await saved(p)) === "[]", "2. nothing saved", await saved(p));
 
   // 3. ＋ again: the form empty (what was typed let go)

@@ -1,5 +1,5 @@
 // つみあげる's リンク tile (the user's call, 2026-12-06: 「つみあげるページのリンクタイルの「足す」を「＋」ボタンに変更して」, asked
-// twice): its 足す a ＋ button, both of them: under the words with no link, and the form's (名前・アドレス). Round, 44 across
+// twice): its 足す a ＋ button, both of them: with no link (under its words till they went, 2026-12-06), and the form's (名前・アドレス). Round, 44 across
 // at least, read out 「リンクを足す」, the plus in its middle, no 「足す」 words left on the tile. ＋ pressed: the form, the name
 // to type in; the form's ＋, or a return in the address, puts one in; an address not https:// put in not, its message
 // shown; キャンセル (おわる till 2026-12-06, suites/homelinkcancel): the links and 編集 (words, as before), whose form has the ＋ too. What is kept as before. At 320 wide the ＋
@@ -47,10 +47,10 @@ async function device(b, size) {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. none: the words as before, and under them 足す a ＋ button; no 「足す」 words
+  // 1. none: 足す a ＋ button (the words over it taken out at the user's call, 2026-12-06, suites/homelinknowords); no 「足す」 words
   ok((await toTile(p, "h5links")) !== null, "the リンク tile on つみあげる");
   let t = await tileLook(p), g = await btnLook(p, ".h5-edit-btn");
-  ok(t && t.sub === NONE_WORDS && !t.links.length && !t.form, "1. none: the words as before, no form yet", t);
+  ok(t && t.sub === null && !t.text.includes(NONE_WORDS) && !t.links.length && !t.form, "1. none: no words (taken out 2026-12-06), no form yet", t);
   ok(plusOk(g) && g.cls.includes("h5-plus") && !t.text.includes("足す"), "1. none: 足す a ＋ button (round, 44 across, 「リンクを足す」), no 「足す」 words", { g, text: t && t.text });
 
   // 2. ＋ pressed: the form, the name to type in; its own 足す a ＋ too
