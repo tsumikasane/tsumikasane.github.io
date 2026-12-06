@@ -12201,7 +12201,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       todoThirteen ? td13MoreItems(item) : null, // (その13 ⑥ リストなし, ⑦ 同じ名前)
       todoTwelve ? td12MoreItems(item) : null, // (その12 ⑨ 期限切れを片づける, ⑤ 記録, ⑥ 最近開いた, ⑦ 印刷; ③ taken out 2026-11-24)
       (() => { const n = tdStaleList().length; return n ? item(`手つかずのToDoを見直す（${n} 件）`, () => openTdPanel("stale", false)) : null; })(), // (その2 ⑧)
-      item(name ? `「${name}」を文字で送る` : "ToDoを文字で送る", () => tdShare()), // (その2 ⑩)
+      // (その2 ⑩ ToDoを文字で送る: taken out at the user's call, 2026-12-06, tools/REMOVED.md)
       item(gone ? `最近削除したToDo（${gone} 件）` : "最近削除したToDo", openTodoTrash),
       done.length ? item(`完了した ${done.length} 件を削除`, () => removeWithUndo(todos, done.map((t) => t.id), `完了したToDoを ${done.length} 件削除しました`), true) : null);
     todoMenuDown = false;
@@ -25019,7 +25019,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月6日 9:32"; // 1bd8f27b (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月6日 9:38"; // 9d9da6dd (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -31834,7 +31834,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- ToDo その2 ①〜⑩ (the user's calls, 2026-11-11): the morning's ToDos as one notification (①), 紙ふぶき once
   // what was due by today is all done (②), an order of one's own (③), 勉強 (④) and 家計簿 (⑤) joined to a ToDo, 返事待ち
   // (⑥), the time guessed against the time it took (⑦), the ones left untouched gone over (⑧), the week ahead (⑨) and a
-  // list as words to send (⑩) ----------
+  // list as words to send (⑩, taken out at the user's call, 2026-12-06) ----------
   // a word after the message showing (its 元に戻す kept), or a message of its own
   function tdSay(words, undo = null) {
     setTimeout(() => {
@@ -32176,23 +32176,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   $("todoWeek").addEventListener("click", (ev) => openTdPanel("week", ev.detail === 0));
 
-  // ⑩ the list showing as words (the user's call): 「□ 牛乳」 a line, with each one's 期限 and its steps still to do, to send
-  // from the share sheet (LINE and the like); where there is none, copied
-  function tdShareText() {
-    const name = todoTab ? todoLists.get(todoTab)?.name || "" : "", list = todos.items.filter((t) => !t.done && inTodoTab(t) && typeof t.text === "string").sort(todoOrder);
-    const lines = [`ToDo${name ? `（${name}）` : ""}`];
-    for (const t of list) {
-      const when = isDay(t.due || "") ? `（${relLabel(t.due) || fmtMD(t.due)}${isHm(t.time) ? " " + t.time : ""}まで）` : "";
-      lines.push(`□ ${oneLine(t.text)}${when}`);
-      for (const s of Array.isArray(t.steps) ? t.steps : []) if (s && !s.done && s.text) lines.push(`　・${oneLine(s.text)}`);
-    }
-    return { name, text: lines.join("\n"), n: list.length };
-  }
-  async function tdShare() {
-    const { name, text, n } = tdShareText();
-    if (!n) { flash("送るToDoがありません"); return; }
-    await sendText(text, name || "ToDo", `ToDo ${n} 件`);
-  }
+  // ⑩ ToDoを文字で送る (the list showing as words, 「□ 牛乳」 a line with each one's 期限 and its steps still to do, sent from
+  // the share sheet or copied: その他's 「ToDoを文字で送る」, a list's 「「…」を文字で送る」): taken out at the user's call
+  // (2026-12-06, tools/REMOVED.md). Nothing was kept for it
 
   // ---------- ToDo その3 ①〜⑩ (the user's calls, 2026-11-11): きょうやる (①), お知らせ ahead of the 期限 (②), the evening's
   // (③), the number on the app's icon (④), やめた (⑤), 経過メモ (⑥), one after another (⑦), today's timetable (⑧), a
@@ -46249,7 +46235,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         ["やめた", "長押しの「やめる」。削除しないで残します"], ["手つかずの見直し", "「その他」"], ["ページに出すもの", "「編集」。一覧の上のカードを出す・出さないを選べます"], ["区切りをたたむ", "一覧の見出し（きょう・これから・完了など）を押す"], ["サブタスクの並べ替え", "ToDoの画面のサブタスクの「並べ替える」"], ["右にスワイプで完了", "行を右にスワイプして離します。「編集」でオフにもできます"], ["まとめ方", "探す欄の横のボタン。リスト・ラベル・場所で分けます"], ["売り場ごと", "買い物リストで。長押しの「売り場を変える」で直せます"], ["繰り返しのToDo", "「その他」。間隔・次の回・連続をまとめて"]]],
       ["ふりかえる", [["完了のふりかえり", "「その他」。週・月の数、はかどる時間帯、この1年"], ["経過メモ", "ToDoの画面。日付つきで書き足せます"],
         ["終えたときのひとこと", "長押しの「ひとことを書く」、またはToDoの画面"], ["繰り返しの連続", "ToDoの画面"], ["終えた日を変える", "長押し、または完了したToDoの画面"]]],
-      ["ほかとつなぐ", [["予定にする・空き時間に入れる", "ToDoの画面"], ["勉強・家計簿とつなぐ", "ToDoの画面"], ["場所と地図", "ToDoの画面"], ["文字で送る", "「その他」。LINEなどに送れます"], ["予定にしたToDo", "予定にした時刻が行に出ます。予定の画面からToDoも開けます"]]],
+      // (ほかとつなぐ's 文字で送る: taken out with it at the user's call, 2026-12-06)
+      ["ほかとつなぐ", [["予定にする・空き時間に入れる", "ToDoの画面"], ["勉強・家計簿とつなぐ", "ToDoの画面"], ["場所と地図", "ToDoの画面"], ["予定にしたToDo", "予定にした時刻が行に出ます。予定の画面からToDoも開けます"]]],
     ];
   }
   function renderTd9Guide() {

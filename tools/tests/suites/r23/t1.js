@@ -141,13 +141,12 @@ let b;
   await more(p, "完了のふりかえり");
   ok((await txt(p, "#tdRevBody")).includes("見積もりと実際 見積もりの 1.5 倍（多くかかりがち）・1 件"), "⑦ in 完了のふりかえり", await txt(p, "#tdRevBody"));
   await closeSheet(p);
-  // ⑩ the list as words
-  await p.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: URL0.replace(/\/$/, "") });
-  const sh = await p.evaluate(() => window.__td.share());
-  ok(sh.text.startsWith("ToDo\n□ レポートを出す（11/9まで）") && sh.text.includes("□ 買い物（あしたまで）\n　・牛乳\n　・パン") && !sh.text.includes("卵") && !sh.text.includes("数学の課題"), "⑩ the words: □ a line, 期限, steps still to do", sh.text);
-  await more(p, "ToDoを文字で送る");
-  const clip = await p.evaluate(() => navigator.clipboard.readText().catch(() => ""));
-  ok(clip === sh.text && (await toast(p)).includes("を文字でコピーしました"), "⑩ no share sheet here: copied", [clip.slice(0, 40), await toast(p)]);
+  // ⑩ the list as words: その他's 「ToDoを文字で送る」 taken out at the user's call (2026-12-06: 「Todoのその他の「Todoを文字で送る」
+  // 機能を削除して」), so none in その他
+  await p.click("#todoMore"); await p.waitForTimeout(250);
+  const more10 = await p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup .ask-btn")].map((x) => x.textContent));
+  ok(more10.length > 0 && !more10.some((t) => t.includes("文字で送る")), "⑩ (taken out) no 「ToDoを文字で送る」 in その他", more10);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
   ok(!p.errs.length, "no error", p.errs);
   await p.close();
 
