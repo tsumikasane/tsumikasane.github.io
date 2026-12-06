@@ -192,30 +192,18 @@ async function putBack(p, kept) {
     && (await status(p)).includes("頼む文をコピーしました"), "⑥ no share sheet: copied, and waiting (on no one named)", await p.evaluate(() => window.__copied));
   ok(await noUndo(p), "⑥ copied: said, with no 元に戻す");
 
-  // ---- ⑦ 期限をまとめてずらす: レポート (11/12), 振り込み (11/13), 英単語 (11/20) and 学生証 (none) a week on, keeping their spacing
-  await menu(p, "選択して、まとめて変える");
-  for (const id of ["a", "f", "b", "p3"]) { await p.click(`#todoList [data-check="${id}"]`); await p.waitForTimeout(120); }
-  await p.click("#tdSelDue"); await p.waitForTimeout(300);
-  ok((await items(p)).some((x) => x.startsWith("間隔はそのままでずらす")), "⑦ in the 期限 of those picked", await items(p));
-  await press(p, "間隔はそのままでずらす");
-  ok(flat(await txt(p, "#todoMenuMsg")) === "期限のある3件を、間隔はそのままでずらします（期限なしなどの1件はそのまま）" && JSON.stringify(await items(p)) === JSON.stringify(["1日あとへ", "2日あとへ", "1週間あとへ", "1日まえへ"]), "⑦ how far", [await txt(p, "#todoMenuMsg"), await items(p)]);
-  const kept7 = await keep(p);
-  await press(p, "1週間あとへ");
-  let xs = await ls(p, "todos"), due = (id) => xs.find((t) => t.id === id).due;
-  ok(due("a") === "2026-11-19" && due("f") === "2026-11-20" && due("b") === "2026-11-27" && !due("p3") && xs.find((t) => t.id === "a").moved === 1 && (await status(p)).includes("3件の期限を1週間あとにずらしました") && await p.isHidden("#tdSelBar"), "⑦ a week on each (put off once), the one with none as it was", xs.filter((t) => "afb".includes(t.id)).map((t) => [t.id, t.due, t.moved]));
-  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back as kept, for a day on)
-  ok(await noUndo(p), "⑦ said, with no 元に戻す");
-  await putBack(p, kept7);
-  xs = await ls(p, "todos");
-  ok(due("a") === "2026-11-12" && due("f") === "2026-11-13" && due("b") === "2026-11-20" && !(await W(p, "get", "a")).moved, "⑦ (put back as it was kept: the page takes it up)");
-  await menu(p, "選択して、まとめて変える");
-  for (const id of ["a", "e"]) { await p.click(`#todoList [data-check="${id}"]`); await p.waitForTimeout(120); }
-  await p.click("#tdSelDue"); await p.waitForTimeout(300); await press(p, "間隔はそのままでずらす");
-  ok(!(await items(p)).includes("1日まえへ"), "⑦ none earlier with one past its 期限 already");
-  await press(p, "1日あとへ");
-  xs = await ls(p, "todos");
-  ok(due("a") === "2026-11-13" && due("e") === "2026-11-11", "⑦ a day on");
-  ok(await noUndo(p), "⑦ a day on: said, with no 元に戻す");
+  // ---- ⑦ 期限をまとめてずらす (in the 期限 of those picked: taken out with ToDo's ⑤ 選択して、まとめて変える at the user's
+  // call, 2026-12-06): no way to it in その他 nor in a row's menu; the 期限 as they were
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  let m7 = await items(p);
+  ok(m7.length > 3 && !m7.some((x) => x.includes("選択して") || x.includes("間隔はそのままでずらす")), "⑦ その他: no 選択して、まとめて変える (taken out with it, 2026-12-06)", m7);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  await hold(p, "a");
+  m7 = await items(p);
+  ok(m7.length > 3 && !m7.some((x) => x.includes("選択して") || x.includes("間隔はそのままでずらす")), "⑦ a row's menu: none either", m7);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  const xs7 = await ls(p, "todos"), due7 = (id) => xs7.find((t) => t.id === id).due;
+  ok(due7("a") === "2026-11-12" && due7("f") === "2026-11-13" && due7("b") === "2026-11-20" && !due7("p3"), "⑦ the 期限 as they were", xs7.filter((t) => "afb".includes(t.id)).map((t) => t.id + ":" + t.due));
 
   // ---- ⑧ 通知の静かな時間: in 編集; 19:00〜21:00: 薬を飲む at 20:00 and メールに返信 at 19:30 come at 21:00 as one, 再通知 at 20:30 not sent
   await p.evaluate(({ P }) => { const k = P + "todos", xs = JSON.parse(localStorage.getItem(k)); const c = xs.find((t) => t.id === "c"); c.time = "19:30"; c.remind = true; localStorage.setItem(k, JSON.stringify(xs)); }, { P });

@@ -2,7 +2,7 @@
 // picked and let go in its own sheet, no お知らせ nor 再通知 to pick (off the forms, 2026-11-23), one kept with no time, a repeat
 // taking 再通知 and 場所 on, Apple's
 // map, a checklist's checks not deleted with the done ones, a card put away yesterday, the ones 間に合うか leaves out,
-// すっきり while picking, the calendar's other months, ⑨ under five, sets' words, and older data with none of these
+// すっきり while putting in order, the calendar's other months, ⑨ under five, sets' words, and older data with none of these
 process.env.URL0 = process.env.URL0 || "http://localhost:8780/";
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -121,13 +121,16 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00");
   const after = (await W(p, "risk")).find((x) => x.d === "2026-11-12");
   ok(after && before && after.work === before.work + 600 && after.n === before.n + 1, "⑥ 返事待ち and a checklist's left out; one not begun yet counted (its 期限 needs the time too)", [before, after]);
 
-  // ---- ⑦ すっきり, but not while picking
+  // ---- ⑦ すっきり, but not while putting in order (nor while picking, till ToDo's ⑤ was taken out, 2026-12-06)
   await p.click("#td4View"); await p.waitForTimeout(500);
   await p.locator(".td4-opt", { hasText: "すっきり" }).click(); await p.waitForTimeout(300);
   await p.click("#sheetDone"); await p.waitForTimeout(400);
-  await menu(p, "選択して、まとめて変える");
-  ok(!(await p.evaluate(() => document.getElementById("todoList").classList.contains("td5-compact"))), "⑦ not while picking");
-  await p.evaluate(() => document.getElementById("tdSelDone")?.click() ?? document.querySelector("#tdSelHead button:last-child")?.click()); await p.waitForTimeout(400);
+  const compact = () => p.evaluate(() => document.getElementById("todoList").classList.contains("td5-compact"));
+  ok(await compact(), "⑦ すっきり");
+  await menu(p, "並べ替える");
+  ok(await p.isVisible("#tdSortHead") && !(await compact()), "⑦ not while putting in order");
+  await p.click("#tdSortDone"); await p.waitForTimeout(400);
+  ok(await compact(), "⑦ すっきり again once done");
 
   // ---- ⑧ the calendar's months: October's done ones, December, a day pressed twice
   await p.click("#todoWeek"); await p.waitForTimeout(600);

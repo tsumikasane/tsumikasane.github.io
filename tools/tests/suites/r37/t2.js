@@ -84,17 +84,12 @@ async function open(b, when, more = {}, hash = "todo") {
     await p.context().close();
   }
 
-  // ---- ⑤ a repeat's step made a ToDo (no 期限); まとめる with a done one and a repeat
+  // ---- ⑤ a repeat's step made a ToDo (no 期限). (まとめる with a done one and a repeat: taken out with ToDo's ⑤, 2026-12-06)
   {
     const p = await open(b, "2026-11-11T08:30:00+09:00", { todos: [{ id: "r3", text: "週報", due: "2026-11-13", repeat: "weekly", steps: [{ id: "q1", text: "数字をまとめる" }], createdAt: T("2026-10-01") }] });
     await hold(p, "r3"); await press(p, "サブタスクをToDoにする"); await press(p, "数字をまとめる");
     const q = (await byText(p, "数字をまとめる"))[0];
     ok(q && q.due === "" && !(await todo(p, "r3")).steps, "⑤ from a repeat: no 期限; its steps empty", q);
-    await p.locator("#todoList li.dayhead button", { hasText: "表示する" }).click().catch(() => {});
-    await menu(p, "選択して、まとめて変える");
-    for (const id of ["r1", "c"]) { await p.click(`#todoList [data-check="${id}"]`); await p.waitForTimeout(120); }
-    await p.click("#tdSelMore"); await p.waitForTimeout(300); await press(p, "1つのToDoにまとめる");
-    ok((await status(p)).includes("繰り返しのToDoは、まとめられません") && !!(await todo(p, "c")), "⑤ a repeat and one more: not made one, said");
     errs.push(...p.errs);
     await p.context().close();
   }

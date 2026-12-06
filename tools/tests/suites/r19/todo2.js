@@ -1,4 +1,5 @@
-// ToDo ④⑤⑥⑦: a free time for it, several at once, (いつものセット: taken out, 2026-12-03, its sets kept), the done ones looked back on
+// ToDo ④⑤⑥⑦: a free time for it, (several at once: taken out, 2026-12-06), (いつものセット: taken out, 2026-12-03, its sets
+// kept), the done ones looked back on
 process.env.URL0 = process.env.URL0 || "http://localhost:8768/";
 const { chromium } = require("playwright");
 const { URL0, P, at, phone, seed } = require("./lib");
@@ -68,68 +69,26 @@ async function putBack(p, kept) {
   ok((await txt(p, "#recSlots")).includes("かかる時間が決まっていないので、30 分で探しました") && await p.locator("#recSlots .chip-btn").count() > 0, "④ none set: 30 分, while the calendar hides them", await txt(p, "#recSlots"));
   await p.keyboard.press("Escape"); await p.waitForTimeout(600);
 
-  // ⑤ picking: from その他
+  // ⑤ several at once (選択して、まとめて変える: taken out at the user's call, 2026-12-06, tools/REMOVED.md): not in その他
+  // nor in a row's menu, no bar or head for it; a row's ring checks it off and its name opens it, as before; the ToDos kept
   await p.click("#todoMore"); await p.waitForTimeout(300);
-  ok((await menu(p)).join("|").includes("選択して、まとめて変える") && (await menu(p)).includes("完了のふりかえり") && !(await menu(p)).some((w) => w.includes("集中タイマー")), "⑤⑦ in その他 (the timer taken out, 2026-11-21)", await menu(p));
-  await pressMenu(p, "選択して");
-  ok(await p.isVisible("#tdSelBar") && await p.isVisible("#tdSelHead") && await p.isHidden("#sec-todo .td-tools") && await txt(p, "#tdSelN") === "ToDoを選んでください" && await p.isDisabled("#tdSelDue"), "⑤ picking: the bar, nothing picked yet");
-  await p.locator("#todoList li", { hasText: "牛乳を買う" }).locator(".check").click();
-  await p.locator("#todoList li", { hasText: "卵を買う" }).locator(".row-link").click();
-  ok(await txt(p, "#tdSelN") === "2 件を選択" && await p.locator("#todoList li.picked").count() === 2 && !(await p.evaluate(() => document.getElementById("daySheet").open)), "⑤ a ring or a name picks (no sheet)");
-  ok(!(await ls(p, "todos")).find((t) => t.id === "b").done, "⑤ the ring picks, doesn't check off");
-  // their 期限 to あした (the message's 元に戻す: taken out at the user's call, 2026-12-02)
-  await p.click("#tdSelDue"); await p.waitForTimeout(300);
-  await pressMenu(p, "あした");
-  let td = await ls(p, "todos");
-  ok(td.find((t) => t.id === "b").due === addDays(today, 1) && td.find((t) => t.id === "c").due === addDays(today, 1) && td.find((t) => t.id === "c").moved === 2, "⑤ both to あした (⑧ put off once more)", td.filter((t) => "bc".includes(t.id)));
-  ok(await p.isHidden("#tdSelBar") && (await toast(p)).includes("2 件の期限をあしたにしました"), "⑤ done picking, said", await toast(p));
-  ok(await noUndo(p), "⑤ said, with no 元に戻す");
-  // into a list, checked off, deleted (重要: taken off, 2026-11-23)
-  await p.click("#todoMore"); await p.waitForTimeout(300); await pressMenu(p, "選択して");
-  await p.click("#tdSelAll");
-  ok(await txt(p, "#tdSelN") === "5 件を選択" && await txt(p, "#tdSelAll") === "選択を外す", "⑤ すべて選択");
-  await p.click("#tdSelAll");
-  for (const n of ["本を読む", "申込書"]) await p.locator("#todoList li", { hasText: n }).locator(".check").click();
-  await p.click("#tdSelList"); await p.waitForTimeout(300);
-  await pressMenu(p, "大学");
-  td = await ls(p, "todos");
-  ok(td.find((t) => t.id === "e").listId === "L2" && td.find((t) => t.id === "d").listId === "L2", "⑤ into a list", td.map((t) => t.id + ":" + t.listId + ":" + t.text));
-  await p.click("#todoMore"); await p.waitForTimeout(300); await pressMenu(p, "選択して");
-  for (const n of ["本を読む", "申込書"]) await p.locator("#todoList li", { hasText: n }).locator(".check").click();
-  await p.click("#tdSelMore"); await p.waitForTimeout(300);
-  ok(await p.locator("#todoMenuGroup .ask-btn", { hasText: "ラベルを付ける" }).count() === 1 && !(await p.locator("#todoMenuGroup .ask-btn", { hasText: "重要" }).count()), "⑤ その他: no 重要 (taken off with it, 2026-11-23)");
+  const more = await menu(p);
+  ok(!more.some((w) => w.includes("選択して") || w.includes("まとめて変える")) && more.includes("並べ替える") && more.includes("完了のふりかえり") && !more.some((w) => w.includes("集中タイマー")), "⑤ その他: no 選択して、まとめて変える (taken out, 2026-12-06); 並べ替える, ⑦ there (the timer taken out, 2026-11-21)", more);
   await p.keyboard.press("Escape"); await p.waitForTimeout(400);
-  if (await p.isVisible("#tdSelDone")) { await p.click("#tdSelDone"); await p.waitForTimeout(300); }
-  await p.click("#todoMore"); await p.waitForTimeout(300); await pressMenu(p, "選択して");
-  for (const n of ["本を読む", "申込書"]) await p.locator("#todoList li", { hasText: n }).locator(".check").click();
-  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the rest put back, for what follows)
+  await p.evaluate(() => document.querySelector('#todoList [data-check="b"]').closest("li").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))); await p.waitForTimeout(300);
+  const rowMenu = await menu(p);
+  ok(rowMenu.length > 3 && !rowMenu.some((w) => w.includes("選択して") || w.includes("まとめて変える")) && rowMenu.includes("複製") && rowMenu.includes("削除"), "⑤ a row's menu: no 選択して、まとめて変える; 複製 and 削除 there", rowMenu);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  ok(!(await p.$("#tdSelBar")) && !(await p.$("#tdSelHead")) && !(await p.$("#todoList li.picked, #todoList .check.pick")) && await p.isVisible("#sec-todo .td-tools") && !(await p.evaluate(() => document.documentElement.classList.contains("td-selecting"))), "⑤ no bar or head for picking; the tools as they were");
   const kept5 = await keep(p);
-  await p.click("#tdSelCheck"); await p.waitForTimeout(500);
-  td = await ls(p, "todos");
-  ok(td.find((t) => t.id === "e").done && td.find((t) => t.id === "d").done && (await toast(p)).includes("2 件を完了にしました"), "⑤ checked off at once", await toast(p));
-  ok(await noUndo(p), "⑤ checked off at once: said, with no 元に戻す");
+  await p.locator("#todoList li", { hasText: "牛乳を買う" }).locator(".check").click(); await p.waitForTimeout(500);
+  ok((await ls(p, "todos")).find((t) => t.id === "b").done === true, "⑤ a row's ring checks it off, as before");
   await putBack(p, kept5);
-  td = await ls(p, "todos");
-  ok(!td.find((t) => t.id === "e").done && !td.find((t) => t.id === "d").done, "⑤ (put back as it was kept): to do again");
-  // ⑥ (いつものセット: taken out at the user's call, 2026-12-03, tools/REMOVED.md) その他 of those picked: no いつものセットにする
-  await p.click("#todoMore"); await p.waitForTimeout(300); await pressMenu(p, "選択して");
-  for (const n of ["牛乳を買う", "卵を買う"]) await p.locator("#todoList li", { hasText: n }).locator(".check").click();
-  await p.click("#tdSelMore"); await p.waitForTimeout(300);
-  const selMenu = await p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup .ask-btn")].map((x) => x.textContent.trim()));
-  ok(selMenu.includes("ラベルを付ける") && !selMenu.some((x) => x.includes("いつものセット")), "⑥ その他 of those picked: ラベルを付ける, no いつものセットにする (taken out, 2026-12-03)", selMenu);
-  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
-  if (await p.isVisible("#tdSelDone")) { await p.click("#tdSelDone"); await p.waitForTimeout(300); }
-  // deleted at once (asked first)
-  await p.click("#todoMore"); await p.waitForTimeout(300); await pressMenu(p, "選択して");
-  await p.locator("#todoList li", { hasText: "本を読む" }).locator(".check").click();
-  await p.click("#tdSelDel"); await p.waitForTimeout(300);
-  await pressMenu(p, "1 件を削除");
-  ok(!(await ls(p, "todos")).some((t) => t.id === "e") && (await toast(p)).includes("ToDoを 1 件削除しました"), "⑤ deleted, asked first");
-  // picking ends with the page
-  await p.click("#todoMore"); await p.waitForTimeout(300); await pressMenu(p, "選択して");
-  await p.locator("nav button[data-tab='home'], .menu button[data-tab='home']").first().click(); await p.waitForTimeout(500);
-  ok(await p.isHidden("#tdSelBar") && !(await p.evaluate(() => document.documentElement.classList.contains("td-selecting"))), "⑤ another page ends picking");
-  await p.goto(URL0 + "#todo"); await p.reload(); await p.waitForTimeout(700);
+  ok(!(await ls(p, "todos")).find((t) => t.id === "b").done, "⑤ (put back as it was kept): to do again");
+  await editRow(p, "卵を買う");
+  ok(await p.evaluate(() => document.getElementById("daySheet").open), "⑤ a row's name opens it, as before");
+  await p.keyboard.press("Escape"); await p.waitForTimeout(600);
+  ok(JSON.stringify((await ls(p, "todos")).map((t) => t.id).sort()) === JSON.stringify(["a", "b", "c", "d", "e"]), "⑤ the ToDos all kept");
 
   // ⑥ a set made before (todoSets): no chip for it in the new ToDo's sheet, nor いつものセット in 編集; kept as it was
   const SETS = { id: "todoSets", list: [{ id: "s1", name: "買い出し", items: [{ text: "牛乳を買う", listId: "L1" }, { text: "卵を買う", listId: "L1" }] }], updatedAt: 1 };

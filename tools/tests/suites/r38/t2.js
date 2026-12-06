@@ -91,17 +91,19 @@ async function open(b, when, data = D.all(), o = {}) {
   ok(!p.errs.length, "no errors (phone)", p.errs);
   await p.context().close();
 
-  // ---- ⑩ the keys not while a menu is open, nor while picking
+  // ---- ⑩ the keys not while a menu is open, nor while putting in order (nor while picking, till ToDo's ⑤ was taken out,
+  // 2026-12-06)
   p = await open(b, "2026-11-11T08:30:00+09:00", D.all(), { viewport: { width: 1280, height: 860 }, isMobile: false, hasTouch: false });
   await p.click("#todoMore"); await p.waitForTimeout(300);
   await p.keyboard.press("n"); await p.waitForTimeout(300);
   ok(!(await p.evaluate(() => document.getElementById("daySheet").open)), "⑩ not with a menu open");
   await p.click("#todoMenuNo"); await p.waitForTimeout(300);
-  await W(p, "selStart", "c"); await p.waitForTimeout(300);
+  await p.click("#todoMore"); await p.waitForTimeout(300); await press(p, "並べ替える");
+  const before10 = JSON.stringify(await ls(p, "todos"));
   await p.keyboard.press("j"); await p.waitForTimeout(150);
   await p.keyboard.press("t"); await p.waitForTimeout(400);
-  ok((await todo(p, "e")).due === "2026-11-10", "⑩ picking: rows only, no moves", (await todo(p, "e")).due);
-  await W(p, "selEnd"); await p.waitForTimeout(300);
+  ok(await p.isVisible("#tdSortHead") && JSON.stringify(await ls(p, "todos")) === before10 && (await todo(p, "e")).due === "2026-11-10", "⑩ putting in order: no moves", (await todo(p, "e")).due);
+  await p.click("#tdSortDone"); await p.waitForTimeout(300);
   ok(!p.errs.length, "no errors (computer)", p.errs);
   console.log(fails ? `${fails} FAILED` : "ALL OK");
   await b.close();

@@ -238,8 +238,8 @@ button:active:not(:disabled) { opacity: .5; transition: none; }
   box-shadow: var(--shadow), inset 0 0 0 .5px var(--glass-edge);
 }
 html[data-tab="goal"] #goalFilters, html[data-tab="diet"] #dietParts, html[data-tab="calendar"] #calViews, html[data-tab="todo"] #todoParts, html[data-tab="home"] #homeParts { display: flex; }
-/* ToDo's: not while ToDos are picked (what to do with them is at the foot then) nor under きょうやるだけ (its tools put away) */
-html:is(.td-selecting, .td-focusing) #todoParts { display: none !important; }
+/* ToDo's: not under きょうやるだけ (its tools put away). (Nor while ToDos were picked, ⑤: taken out with it, 2026-12-06) */
+html.td-focusing #todoParts { display: none !important; }
 .pagebar button { flex: 1 1 0; min-width: 0; padding: 0 8px; background: transparent; border: 0; border-radius: 999px; color: var(--fg); font-size: 14px; font-weight: 600; line-height: 1.2; cursor: pointer; }
 /* the one picked: tint on the lighter bubble, as the selected tab */
 .pagebar button[aria-pressed="true"] { color: var(--accent); background: var(--pill); box-shadow: 0 1px 4px rgba(0, 0, 0, .12); }
@@ -2980,33 +2980,14 @@ form.add .memo-area { display: none; }
 .td-moved-card .link-btn { min-height: 40px; }
 /* ⑨ あとで: those whose 開始日 hasn't come, folded under a heading of their own */
 #todoList li.dayhead .dayhead-btn.later { color: var(--accent); }
-/* ⑤ picking: each row's ring a choice, and the bar of what to do with them over the tab bar */
+/* the tools put away while putting in order (その2 ③), and its head over the list. (⑤ picking: each row's ring a choice,
+   the bar of what to do with them over the tab bar: taken out at the user's call, 2026-12-06, tools/REMOVED.md) */
 .td-tools[hidden] { display: none; }
 /* (⑥ a set put right in ToDo's 編集: taken out with いつものセット, 2026-12-03) */
 .td-sel-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-block: -12px -6px; }
 .td-sel-head[hidden] { display: none; }
 .td-sel-head .link-btn { min-height: 44px; }
 .td-sel-n { font-size: var(--t-sub); font-weight: 600; }
-#todoList li.picked { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
-#todoList .check.pick circle { fill: none; stroke: var(--line); }  /* (a done one's ring too: picked or not, not done) */
-#todoList .check.pick path { fill: none; }
-#todoList .check.pick[aria-pressed="true"] circle { fill: var(--accent-fill); stroke: var(--accent-fill); }
-#todoList .check.pick[aria-pressed="true"] path { fill: var(--accent-ink); }
-.td-sel-bar {
-  position: fixed; z-index: 29; left: 50%; transform: translateX(-50%); bottom: calc(var(--tabbar) + max(12px, env(safe-area-inset-bottom, 0px)) + 8px);
-  display: flex; justify-content: space-around; gap: 2px; width: min(480px, calc(100vw - 24px)); padding: 6px; border-radius: 22px;
-  background: var(--glass-solid, var(--surface)); box-shadow: var(--shadow);
-}
-.td-sel-bar[hidden] { display: none; }
-.td-sel-btn { flex: 1; display: grid; justify-items: center; gap: 2px; min-height: 52px; padding: 4px 0; border: 0; border-radius: 14px; background: transparent; color: var(--accent); font: inherit; font-size: var(--t-foot); cursor: pointer; }
-.td-sel-btn:disabled { color: var(--muted); opacity: .5; cursor: default; }
-.td-sel-btn#tdSelDel:not(:disabled) { color: var(--warn); }
-html.td-selecting #status { bottom: calc(var(--tabbar) + max(12px, env(safe-area-inset-bottom, 0px)) + 84px); }
-html.td-selecting .wrap { padding-bottom: calc(var(--tabbar) + max(12px, env(safe-area-inset-bottom, 0px)) + 100px); }
-@media (min-width: 768px) {
-  .td-sel-bar { left: calc(50% + 136px); bottom: max(var(--space-2), env(safe-area-inset-bottom, 0px)); }
-  html.td-selecting #status { bottom: calc(max(var(--space-2), env(safe-area-inset-bottom, 0px)) + 76px); }
-}
 /* what a menu asks for (a day, a name): a field and its button in the menu's card */
 .ask-field { display: flex; gap: 8px; align-items: center; padding: 10px var(--space-2); border-top: .5px solid var(--separator); }
 .ask-field input { flex: 1; min-width: 0; min-height: 44px; }
@@ -7736,12 +7717,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <button type="button" class="td-tool" id="todoWeek" aria-haspopup="dialog" aria-label="これから1週間のToDoを見る"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-cal-week"/></svg>見通し</button><button type="button" class="td-tool" id="todoSettings" aria-haspopup="dialog" aria-label="リストとラベルを編集"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-list"/></svg>編集</button>
           <button type="button" class="td-tool" id="todoMore" aria-haspopup="dialog"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-more"/></svg>その他</button>
         </div>
-        <!-- ⑤ while ToDos are being picked to change at once: how many, all of them, and done (the user's call, 2026-11-10) -->
-        <div class="td-sel-head" id="tdSelHead" hidden>
-          <button type="button" class="link-btn" id="tdSelAll">すべて選択</button>
-          <span class="td-sel-n" id="tdSelN" role="status"></span>
-          <button type="button" class="link-btn" id="tdSelDone">終わる</button>
-        </div>
+        <!-- (⑤ while ToDos were picked to change at once, how many, all of them, and done: taken out at the user's call,
+             2026-12-06, tools/REMOVED.md) -->
         <!-- (その2 ③) while putting them in order: what to do, and done -->
         <div class="td-sel-head" id="tdSortHead" hidden>
           <span class="td-sel-n">≡ を上下にドラッグして並べ替え</span>
@@ -10706,14 +10683,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   <img id="tdPhotoImg" alt="">
   <div class="td-photo-bar"><button type="button" class="link-btn danger" id="tdPhotoDel">削除</button><button type="button" class="link-btn" id="tdPhotoClose">閉じる</button></div>
 </dialog>
-<!-- ⑤ what can be done to the ToDos picked, over the tab bar while picking -->
-<div class="td-sel-bar" id="tdSelBar" role="toolbar" aria-label="選んだToDo" hidden>
-  <button type="button" class="td-sel-btn" id="tdSelDue"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg>期限</button>
-  <button type="button" class="td-sel-btn" id="tdSelList"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-list"/></svg>リスト</button>
-  <button type="button" class="td-sel-btn" id="tdSelCheck"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>完了</button>
-  <button type="button" class="td-sel-btn" id="tdSelDel"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg>削除</button>
-  <button type="button" class="td-sel-btn" id="tdSelMore"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-more"/></svg>その他</button>
-</div>
+<!-- (ToDo's ⑤ what could be done to the ToDos picked, over the tab bar: taken out at the user's call, 2026-12-06) -->
 <!-- the focus timer, counting down over every page as 運動's 休憩 did till 2026-12-04 (the user's call, 2026-11-10) -->
 <div class="rest-bar focus-bar" id="focusBar" role="timer" aria-label="集中タイマーの残り時間" hidden>
   <span class="rest-label" id="focusKind">集中</span><span class="rest-left" id="focusLeft">25:00</span><span class="focus-name" id="focusName"></span>
@@ -11521,7 +11491,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (key !== "trash") trashMark = null;
     if (tab === "journal" && key !== "journal") flushJournal();
     if (key === "journal" && tab !== "journal") baseJournal(); // the day's 日記 as the page opens, for 書き直す前に戻す
-    if (key !== "todo" && tdSel) { tdSel = null; draw(renderTodos); } // ToDo's ⑤ picking ends with the page
     tab = key;
     document.documentElement.dataset.tab = key; // lets a page drop the top bar (the calendar does)
     if (isRecord(key)) lastRecord = key;
@@ -12144,7 +12113,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren($("todoMenuGroup"), el("p", { class: "ask-msg", id: "todoMenuMsg" }, name ? `ToDo（${name}）` : "ToDo"),
       todayTwo && todos.items.some((t) => !t.done) ? item("きょうやるを選ぶ", () => openTdPanel("pick", false)) : null, // (きょうやるを朝に選ぶ)
       todos.items.some((t) => !t.done) ? item("あしたやるを選ぶ", () => openTdPanel("tmr10", false)) : null, // (その10 ③)
-      todos.items.length ? item("選択して、まとめて変える", () => tdSelStart()) : null, // ⑤
+      // (⑤ 選択して、まとめて変える: taken out at the user's call, 2026-12-06, tools/REMOVED.md)
       todos.items.some((t) => !t.done) ? item("並べ替える", () => tdSortStart()) : null, // (その2 ③)
       item("きょうの時間割を作る", () => openTdPanel("plan", false)), // (その3 ⑧)
       todoFour ? td4MoreItems(item) : null, // (その4 ② すき間時間, ⑨ やったこと, ⑩ 日記, ⑥ 買い物リスト)
@@ -12197,13 +12166,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (todoEight) draw(td8Paint); // (その8 ③ 始めどき, ⑤②④ over the list)
     if (!tdPhotosRead) loadTdPhotos(); // ⑩ (read once; the list drawn again once they are)
     draw(renderTdSettings); draw(renderTdReview); draw(renderTdPanel); // (ToDo's 編集, ⑦, その2 ⑧⑨, should they be open)
-    const held = todoHeldBack(), picking = !!tdSel && tab === "todo";
+    const held = todoHeldBack();
     // with words to look for, only those holding all of them (in the name, the memo, the label's name or ② a step), every
     // one of them (no ten-row cut in 完了), and no button to delete all done, which would take more than are showing
     const words = todoEighteen ? td18Words(todayTwo && tdFocusOn() ? "" : todoQuery) : foldText(todayTwo && tdFocusOn() ? "" : todoQuery).split(/\s+/).filter(Boolean), hits = (t) => { const x = foldText(`${t.text} ${t.memo || ""} ${todoLabelOf(t)?.name || ""} ${(Array.isArray(t.steps) ? t.steps : []).map((st) => st?.text || "").join(" ")} ${tdLogOf(t).map((l) => l.text).join(" ")}`); return words.every((w) => x.includes(w)); }; // (その18 ⑦ its conditions apart)
     $("todoSearchClear").hidden = !todoQuery;
-    if (todayTwo) draw(() => renderTdFocus(words.length > 0, picking)); // (きょうやる's card, or きょうやるだけ's head)
-    const items = [...todos.items].filter((t) => !held.has(t.id) && (todoPart === "done" ? inTodoTab(t) : todayTwo ? tdListKeep(t, words.length > 0, picking) : inTodoTab(t)) && !tdGoneToDone(t) && (!words.length || hits(t)) && (!todoEighteen || td18Pass(t))).sort((a, b) => (todoFour ? td4Order(a, b) : todoOrder(todoPlaced(a), todoPlaced(b)))); // (その4 ① the order picked, ④ 朝・昼・夜)
+    if (todayTwo) draw(() => renderTdFocus(words.length > 0)); // (きょうやる's card, or きょうやるだけ's head)
+    const items = [...todos.items].filter((t) => !held.has(t.id) && (todoPart === "done" ? inTodoTab(t) : todayTwo ? tdListKeep(t, words.length > 0) : inTodoTab(t)) && !tdGoneToDone(t) && (!words.length || hits(t)) && (!todoEighteen || td18Pass(t))).sort((a, b) => (todoFour ? td4Order(a, b) : todoOrder(todoPlaced(a), todoPlaced(b)))); // (その4 ① the order picked, ④ 朝・昼・夜)
     // under きょう: what is to do by today, and under a heading of its own what was done today (the user's call: once checked
     // a ToDo went, so the day's progress didn't show and a mistaken tap was hard to take back)
     const shown = items.filter((t) => {
@@ -12212,20 +12181,19 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       if (todoFive && !td5Pass(t)) return false; // (その5 ⑤ a checklist's checks taken off)
       return todoFilter === "all" || (todoFilter === "done" ? p.done : todoFilter === "today" ? (!p.done && !!p.due && p.due <= todayKey) || (p.done && doneDay(p) === todayKey) : !p.done);
     });
-    $("todoSwipeHint").hidden = picking || !matchMedia("(pointer: coarse)").matches || swipedOnce() || !shown.some((t) => !todoPlaced(t).done);
+    $("todoSwipeHint").hidden = !matchMedia("(pointer: coarse)").matches || swipedOnce() || !shown.some((t) => !todoPlaced(t).done);
     const list = $("todoList");
     const focused = listFocus(list); // keyboard focus in the list, put back once it is drawn again (refocus)
     rowOpen = null; rowSwipe = null; // its rows are new: none swiped open
     list.replaceChildren();
     tdShownIds = [];
-    list.classList.toggle("picking", picking);
     // (その3 ① those put in きょうやる on a day before and still to do, offered again over the list: taken out at the user's
     // call, 2026-11-25; they are in the list as they were)
     if (!shown.length) {
-      tdSelSync(); tdSortSync();
+      tdSortSync();
       list.append(el("li", { class: "empty", tabindex: -1 }, todoPart === "done" ? (words.length ? `「${todoQuery.trim()}」に合うToDoはありません。` : "完了したToDoは、まだありません。") // (完了)
         : todayTwo && tdFocusOn() ? tdFocusEmpty() // (きょうやるだけ, none picked)
-        : todayTwo && !words.length && !picking && tdTodayStats().n && !items.length ? "ほかのToDoはありません。" // (all of them in きょうやる)
+        : todayTwo && !words.length && tdTodayStats().n && !items.length ? "ほかのToDoはありません。" // (all of them in きょうやる)
         : todoFour && td4View().filter && !tdFocusOn() && items.length ? td4Empty() // (その4 ①)
         : words.length
         ? `「${todoQuery.trim()}」に合うToDoはありません。`
@@ -12268,7 +12236,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const more = !words.length && !todoDoneAll ? [...group.keys()].slice(TODO_DONE_SHOWN) : [], cut = new Set(more);
     // きょう with nothing left to do: said, over what was done
     if (todoFilter === "today" && !words.length && !shown.some((t) => !todoPlaced(t).done)) list.append(el("li", { class: "empty" }, "きょうの分はすべて完了しました"));
-    const fold10 = !words.length && !picking && !tdSort; // (その10 ① headings fold, though not while looking, picking or sorting)
+    const fold10 = !words.length && !tdSort; // (その10 ① headings fold, though not while looking or sorting)
     let section = null;
     for (const t of shown) {
       if (cut.has(t) || (headOf(t) === "完了" && !group.has(t))) continue;
@@ -12284,7 +12252,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         const later = section === "あとで" && !words.length;
         list.append(el("li", { class: "dayhead" + (late ? " warn" : "") },
           td10Head(section, name, count, section === "きょうやる" ? el("span", { class: "td-today-head" }, icon("sun", 15), name) : section === "固定" ? el("span", { class: "td-today-head td12-pin-head" }, icon("pin", 15), name) : name, fold10),
-          late && !picking ? el("button", { type: "button", class: "link-btn dayhead-btn", "aria-label": "期限切れのToDoをすべてきょうに移す", onclick: overdueToToday }, "きょうに移す") : null,
+          late ? el("button", { type: "button", class: "link-btn dayhead-btn", "aria-label": "期限切れのToDoをすべてきょうに移す", onclick: overdueToToday }, "きょうに移す") : null,
           later ? el("button", { type: "button", class: "link-btn dayhead-btn later", "aria-expanded": String(laterOpen), "aria-label": laterOpen ? "あとでのToDoを隠す" : "あとでのToDoを表示する", onclick: () => { tdLaterOpen = !tdLaterOpen; renderTodos(); } }, laterOpen ? "隠す" : "表示する") : null, todoEight && section === "いつかやる" && !words.length ? td8FoldBtn() : null,
           el("span", { class: "dayhead-count", "aria-hidden": "true" }, count)));
       }
@@ -12306,21 +12274,18 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       if (due && t.due) due.querySelector(".due-parts > .phrase:not(.td-label):not(.td-x)")?.prepend(el("span", { class: "td-cal", "aria-hidden": "true" }, icon("calendar", 14)));
       const tag = !filed || !lab ? null : kept ? labelPart(t)
         : el("span", { class: "phrase td-label done-label", style: labelStyle(lab) }, el("span", { class: "td-dot", "aria-hidden": "true" }), el("span", { class: "done-label-name" }, lab.name));
-      // ⑤ while picking, its ring and its name pick it (and a row's × and swipe are out of the way); ② its steps and ⑩ its
-      // photos under its memo
-      const picked = picking && tdSel.has(t.id);
-      const row = el("li", { class: (t.done ? "done" : "") + (t.cancelled ? " cancelled" : "") + (kept ? " kept" : "") + (lab ? " tinted" : "") + (picked ? " picked" : ""), style: lab ? labelStyle(lab) : null },
-        picking ? el("button", { type: "button", class: "check pick", "data-check": t.id, "aria-pressed": String(picked), "aria-label": `「${t.text}」を選ぶ`, onclick: () => tdPick(t.id) }, checkMark())
-          : el("button", { type: "button", class: "check", "data-check": t.id, "aria-label": `「${t.text}」を${t.done ? (t.cancelled ? "やめたのを取り消す" : "未完了に戻す") : "完了にする"}`, disabled: tdSort, onclick: () => toggleTodo(t) }, t.cancelled ? cancelMark() : checkMark()),
-        el("span", { class: "body" }, flagged(todoPlaced(t), picking ? el("button", { type: "button", class: "text row-link", "data-edit": t.id, "aria-label": `「${t.text}」を選ぶ`, onclick: () => tdPick(t.id) }, t.text) : editLink("todo", t.id, t.text)),
+      // ② its steps and ⑩ its photos under its memo
+      const row = el("li", { class: (t.done ? "done" : "") + (t.cancelled ? " cancelled" : "") + (kept ? " kept" : "") + (lab ? " tinted" : ""), style: lab ? labelStyle(lab) : null },
+        el("button", { type: "button", class: "check", "data-check": t.id, "aria-label": `「${t.text}」を${t.done ? (t.cancelled ? "やめたのを取り消す" : "未完了に戻す") : "完了にする"}`, disabled: tdSort, onclick: () => toggleTodo(t) }, t.cancelled ? cancelMark() : checkMark()),
+        el("span", { class: "body" }, flagged(todoPlaced(t), editLink("todo", t.id, t.text)),
           filed ? (kept ? (tag || t.cancelled || t.doneNote) && el("span", { class: "sub due" }, el("span", { class: "due-parts" }, tag, t.cancelled ? el("span", { class: "phrase td-cancel" }, "やめた") : null, t.doneNote && !t.cancelled ? el("span", { class: "phrase td9-note" }, `ひとこと：${clip(oneLine(t.doneNote), 30)}`) : null))
             : [tag, when || n > 1 || t.cancelled ? el("span", { class: "done-day" }, keepUnits([t.cancelled ? "やめた" : "", n > 1 ? `${n} 回` : "", when].filter(Boolean).join("・"))) : null])
-            : [due, t.memo ? el("span", { class: "sub ev-memo" + (words.length ? "" : " clamp") }, linkedText(t.memo)) : null, tdLogPart(t), ...[tdStepsPart(t, picking)].flat()]),
-        picking || !filed ? null : n > 1 ? delButton(() => removeWithUndo(todos, turns.map((x) => x.id), `「${t.text}」の完了を ${n} 件削除しました`), "削除", `${t.text}（完了 ${n} 件）`)
+            : [due, t.memo ? el("span", { class: "sub ev-memo" + (words.length ? "" : " clamp") }, linkedText(t.memo)) : null, tdLogPart(t), ...[tdStepsPart(t)].flat()]),
+        !filed ? null : n > 1 ? delButton(() => removeWithUndo(todos, turns.map((x) => x.id), `「${t.text}」の完了を ${n} 件削除しました`), "削除", `${t.text}（完了 ${n} 件）`)
           : delButton(() => removeWithUndo(todos, t.id), "削除", t.text),
         // behind it, for a swipe (todoSwipe): out of reach (inert) until the row is open. The day it is due on already is
         // left out (the user's call: あした on one due tomorrow moved nothing and said it had)
-        t.done || picking || tdSort ? (tdSort && !filed ? tdGrip(t, t.text) : null) : el("span", { class: "swipe-acts", inert: true }, // (その2 ③ ≡ in its place)
+        t.done || tdSort ? (tdSort && !filed ? tdGrip(t, t.text) : null) : el("span", { class: "swipe-acts", inert: true }, // (その2 ③ ≡ in its place)
           t.due === todayKey ? null : el("button", { type: "button", class: "swipe-act day0", "aria-label": `「${t.text}」をきょうに移す`, onclick: () => putOff(t, 0) }, "きょう"),
           t.due === TODO_TOMORROW ? null : el("button", { type: "button", class: "swipe-act day1", "aria-label": `「${t.text}」をあしたに移す`, onclick: () => putOff(t, 1) }, "あした")) // (来週 taken out: the user's call, 2026-11-18)
       );
@@ -12331,7 +12296,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       `ほか ${sum(more, (t) => group.get(t).length)} 件を見る`)));
     if (focused) refocus(list, focused);
     lightWords(list, words.filter(Boolean)); // (その18 ⑦ "" for conditions alone lights nothing)
-    tdSelSync(); tdSortSync();
+    tdSortSync();
   }
   // the words looked for, lit in the names and memos that hold them (the user's call: a word found past a memo's two
   // lines didn't show, so why a ToDo was found didn't either; the memo shows whole while looking, too). CSS highlights
@@ -12492,7 +12457,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // which keeps its own. From a keyboard or VoiceOver, its sheet does the same
   const todoMenu = $("todoMenu");
   let todoHold = null, todoMenuDown = false; // the hold going on; whether a press has begun on the menu since it opened
-  const heldRow = (ev) => { const li = ev.target.closest("#todoList > li"); return li && !tdSel && !tdSort && todoRows.has(li) && !ev.target.closest("a[href], .td-steps, .td-thumbs, .td-steps-btn") ? li : null; }; // (⑤ not while picking; ②⑩ nor on a step or a photo)
+  const heldRow = (ev) => { const li = ev.target.closest("#todoList > li"); return li && !tdSort && todoRows.has(li) && !ev.target.closest("a[href], .td-steps, .td-thumbs, .td-steps-btn") ? li : null; }; // (②⑩ not on a step or a photo)
   const dropHold = () => { clearTimeout(todoHold?.timer); todoHold = null; };
   todoListEl.addEventListener("pointerdown", (ev) => {
     dropHold();
@@ -12550,7 +12515,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       t.done ? null : item("このあとにやるToDoを追加", (byKey) => tdAddAfter(t, byKey)), // (その3 ⑦)
       t.done ? null : item("やめる（削除しないで残す）", () => tdCancel(t)), // (その3 ⑤)
       item("複製", (byKey) => { recReturnId = t.id; fillTodoCopy(t); openNewTodo(byKey, "rec"); }),
-      item("選択して、まとめて変える", () => tdSelStart(t.id)), // ⑤
+      // (⑤ 選択して、まとめて変える: taken out at the user's call, 2026-12-06)
       again ? item("この回を削除（次の回は残す）", () => skipTurn(t), true) : null,
       item(n > 1 ? `完了 ${n} 件を削除` : t.repeat && !t.done ? "繰り返しごと削除" : "削除", () => removeWithUndo(todos, n > 1 ? turns : t.id,
         n > 1 ? `「${t.text}」の完了を ${n} 件削除しました` : t.repeat && !t.done ? `「${t.text}」を繰り返しごと削除しました` : undefined), true));
@@ -24947,7 +24912,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月6日 12:17"; // 8d8fa14a (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月6日 12:37"; // 99ddcd16 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -25866,12 +25831,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // each; the last one checked offers the ToDo itself done. A repeat's next turn has them all to do again
   const tdStepCount = (t) => { const s = Array.isArray(t?.steps) ? t.steps.filter((x) => x && x.text) : []; return s.length ? { n: s.length, done: s.filter((x) => x.done).length } : null; };
   const tdStepsOpen = new Set(); // the ToDos whose steps are open on their rows
-  function tdStepsPart(t, picking) {
+  function tdStepsPart(t) {
     const c = tdStepCount(t);
     if (!c) return null;
-    const open = !picking && tdStepsOpen.has(t.id), all = c.done === c.n, cls = "td-steps-btn" + (all ? " all" : "");
-    const btn = picking ? el("span", { class: cls }, icon("list", 14), `${c.done}/${c.n}`)
-      : el("button", { type: "button", class: cls, "aria-expanded": String(open), "aria-label": `サブタスク、${c.n} 件中 ${c.done} 件完了`,
+    const open = tdStepsOpen.has(t.id), all = c.done === c.n, cls = "td-steps-btn" + (all ? " all" : "");
+    const btn = el("button", { type: "button", class: cls, "aria-expanded": String(open), "aria-label": `サブタスク、${c.n} 件中 ${c.done} 件完了`,
         onclick: () => { if (tdStepsOpen.has(t.id)) tdStepsOpen.delete(t.id); else tdStepsOpen.add(t.id); renderTodos(); } }, icon("list", 14), `${c.done}/${c.n}`);
     const next = td9StepNext(t); // (その9 ⑤ the next step with a 期限)
     if (!open) return next ? [btn, next] : btn;
@@ -26019,40 +25983,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     });
   }
 
-  // ⑤ several ToDos picked and changed at once (the user's call): from その他 or a row's menu. Each row's ring picks it,
-  // and the bar over the tab bar moves their 期限, puts them in a list, checks them off or deletes them; その他 there gives
-  // a label (いつものセット too, till it was taken out, 2026-12-03; 重要 too, till it was taken off). Each with 元に戻す. 終わる, or another page, ends it
-  let tdSel = null; // the ids picked, while picking
-  let tdShownIds = []; // the rows the list shows, for すべて選択
-  function tdSelStart(id = null) {
-    tdSel = new Set(id && todos.get(id) ? [id] : []);
-    closeRow();
-    renderTodos();
-    $("tdSelDone").focus();
-  }
-  function tdSelEnd() { if (!tdSel) return; tdSel = null; renderTodos(); }
-  function tdPick(id) { if (!tdSel) return; if (tdSel.has(id)) tdSel.delete(id); else tdSel.add(id); renderTodos(); }
-  // drawn with the list: the head over it and the bar, those picked that have gone let go of
-  function tdSelSync() {
-    if (tdSel && tab !== "todo") tdSel = null;
-    const on = !!tdSel;
-    if (on) for (const id of [...tdSel]) if (!todos.get(id)) tdSel.delete(id);
-    document.documentElement.classList.toggle("td-selecting", on);
-    $("tdSelHead").hidden = !on; $("tdSelBar").hidden = !on;
-    document.querySelector("#sec-todo .td-tools").hidden = on;
-    if (!on) return;
-    const n = tdSel.size;
-    $("tdSelN").textContent = n ? `${n} 件を選択` : "ToDoを選んでください";
-    $("tdSelAll").textContent = tdShownIds.length && tdShownIds.every((id) => tdSel.has(id)) ? "選択を外す" : "すべて選択";
-    for (const id of ["tdSelDue", "tdSelList", "tdSelCheck", "tdSelDel", "tdSelMore"]) $(id).disabled = !n;
-  }
-  $("tdSelDone").addEventListener("click", tdSelEnd);
-  $("tdSelAll").addEventListener("click", () => {
-    if (!tdSel) return;
-    if (tdShownIds.length && tdShownIds.every((id) => tdSel.has(id))) tdSel.clear(); else for (const id of tdShownIds) tdSel.add(id);
-    renderTodos();
-  });
-  const tdPicked = () => [...(tdSel || [])].map((id) => todos.get(id)).filter(Boolean);
+  // (⑤ several ToDos picked and changed at once, from その他 or a row's menu: each row's ring picked it, and the bar over
+  // the tab bar moved their 期限 (その6 ⑦ 間隔はそのままでずらす too), put them in a list, checked them off or deleted them;
+  // その他 there gave a label (その7 ⑤ 1つのToDoにまとめる too): taken out at the user's call, 2026-12-06, tools/REMOVED.md.
+  // The ToDos stay as they are)
+  let tdShownIds = []; // the rows the list shows (その22 ④ くらべて並べる's)
   // what was changed, back as it was
   function tdUndoOf(list) {
     const before = list.map((x) => JSON.parse(JSON.stringify(x)));
@@ -26070,64 +26005,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     todoMenu.showModal();
     $("todoMenuNo").focus();
   }
-  // a 期限 moved (a row's swipe or menu, きょうに移す, several at once): a repeat keeps the day its turns count from, ⑧ one
+  // a 期限 moved (a row's swipe or menu, きょうに移す): a repeat keeps the day its turns count from, ⑧ one
   // put later is counted as put off, ⑨ a 開始日 after it comes back to it; emptied, its repeat, time and お知らせ go
   function tdDuePatch(x, due) {
     if (!due) return { due: "", repeat: undefined, repeatDays: undefined, repeatUntil: undefined, repeatFrom: undefined, time: undefined, remind: undefined, moved: undefined, rest: undefined }; // (その6 ④ its rest too)
     return { due, ...(x.rest ? { rest: undefined } : {}), ...(x.repeat && x.due ? { repeatFrom: repeatBase(x) } : {}), ...(x.due && due > x.due ? { moved: num(x.moved) + 1 } : {}), ...(x.start && x.start > due ? { start: due } : {}) };
   }
-  function tdSetDue(list, due) {
-    const go = list.filter((x) => !x.done && x.due !== due);
-    tdSelEnd();
-    if (!go.length) return;
-    const undo = tdUndoOf(go);
-    act(() => todos.updateMany(go.map((x) => [x.id, tdDuePatch(x, due)])));
-    flash(due ? `${go.length} 件の期限を${relLabel(due) || fmtDay(due)}にしました` : `${go.length} 件を期限なしにしました`, undo);
-  }
-  function tdSetField(list, patch, words) {
-    tdSelEnd();
-    if (!list.length) return;
-    const undo = tdUndoOf(list);
-    act(() => todos.updateMany(list.map((x) => [x.id, patch])));
-    flash(words, undo);
-  }
-  $("tdSelDue").addEventListener("click", () => {
-    const list = tdPicked();
-    if (!list.length) return;
-    const day = el("input", { type: "date", value: addDays(todayKey, 1), "aria-label": "期限の日" });
-    tdAsk(`${list.length} 件の期限`, [["きょう", () => tdSetDue(list, todayKey)], ["あした", () => tdSetDue(list, addDays(todayKey, 1))], ["来週", () => tdSetDue(list, addDays(todayKey, 7))], todoSix ? ["間隔はそのままでずらす", () => td6ShiftAsk(list)] : null, // (その6 ⑦)
-      el("div", { class: "ask-field" }, day, el("button", { type: "button", class: "ask-go", onclick: () => { if (!isDay(day.value)) { day.focus(); return; } todoMenu.close(); tdSetDue(list, day.value); } }, "この日にする")),
-      ["期限なしにする", () => tdSetDue(list, "")]]);
-  });
-  $("tdSelList").addEventListener("click", () => {
-    const list = tdPicked();
-    if (!list.length) return;
-    tdAsk(`${list.length} 件を入れるリスト`, [...sortedTodoLists().map((l) => [l.name, () => tdSetField(list, { listId: l.id }, `${list.length} 件を「${clip(l.name, 20)}」に入れました`)]),
-      ["リストなし（「ぜんぶ」だけ）", () => tdSetField(list, { listId: undefined }, `${list.length} 件をリストから外しました`)],
-      sortedTodoLists().length ? null : ["リストを作る", () => { tdSelEnd(); makeFirstTodoList(); }]]);
-  });
-  $("tdSelCheck").addEventListener("click", () => {
-    const list = tdPicked().filter((x) => !x.done);
-    tdSelEnd();
-    if (!list.length) return;
-    act(async () => { for (const x of list) { const y = todos.get(x.id); if (y && !y.done) await setTodoDone(y, true, true); } });
-    flash(`${list.length} 件を完了にしました`, () => act(async () => { for (const x of list) { const y = todos.get(x.id); if (y?.done) await setTodoDone(y, false); } flash("元に戻しました"); }));
-  });
-  $("tdSelDel").addEventListener("click", () => {
-    const list = tdPicked();
-    if (!list.length) return;
-    tdAsk(`選んだ ${list.length} 件のToDoを削除します。`, [[`${list.length} 件を削除`, () => { tdSelEnd(); removeWithUndo(todos, list.map((x) => x.id), `ToDoを ${list.length} 件削除しました`); }, true]]);
-  });
-  $("tdSelMore").addEventListener("click", () => {
-    const list = tdPicked(), open = list.filter((x) => !x.done);
-    if (!list.length) return;
-    tdAsk(`選んだ ${list.length} 件`, [
-      ["ラベルを付ける", () => tdAsk(`${list.length} 件に付けるラベル`, [...sortedTodoLabels().map((l) => [l.name, () => tdSetField(list, { labelId: l.id }, `${list.length} 件に「${clip(l.name, 20)}」を付けました`)]),
-        ["ラベルなし", () => tdSetField(list, { labelId: undefined }, `${list.length} 件のラベルをはずしました`)]])],
-      // (いつものセットにする: taken out with いつものセット, 2026-12-03)
-      todoSeven && list.length > 1 ? ["1つのToDoにまとめる（サブタスクに）", () => td7MergeAsk(list)] : null, // (その7 ⑤)
-    ]);
-  });
 
   // (⑥ いつものセット — a name and its ToDos, kept with the account's settings (todoSets); in the new ToDo's sheet, while
   // nothing was typed, a press added them all; made from ToDos picked (いつものセットにする) or in ToDo's 編集, put right
@@ -31824,7 +31707,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // Ones never moved come after, in the order they had. 終わる, or another page, ends it
   let tdSort = false, tdDrag = null;
   function tdSortStart() {
-    tdSel = null; tdSort = true; closeRow();
+    tdSort = true; closeRow();
     if (todoPart !== "open") setTodoPart("open", false); // (those to do are in すべて)
     if (todoQuery) { todoQuery = ""; $("todoSearch").value = ""; } // (every row of a heading, to put them all in order)
     renderTodos();
@@ -31836,7 +31719,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("todoList").classList.toggle("sorting", tdSort);
     $("todoSearch").disabled = tdSort; // (words looked for would leave some of a heading's rows out of its order)
     if (tdSort) document.querySelector("#sec-todo .td-tools").hidden = true;
-    else if (!tdSel) document.querySelector("#sec-todo .td-tools").hidden = false;
+    else document.querySelector("#sec-todo .td-tools").hidden = false;
   }
   $("tdSortDone").addEventListener("click", () => { tdSort = false; renderTodos(); });
   // the rows of the heading a row is under, those still to do
@@ -37841,16 +37724,16 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return { all, n: all.length, done, left: all.length - done, mins };
   }
   // which ToDos the list holds: under きょうやるだけ, today's alone (whatever the tab); otherwise the tab's, today's left out
-  // for the card over the list, but not while words are looked for or ToDos are picked or put in order
-  function tdListKeep(t, looking, picking) {
+  // for the card over the list, but not while words are looked for or ToDos are put in order
+  function tdListKeep(t, looking) {
     if (tdFocusOn()) return t.today === todayKey;
-    return inTodoTab(t) && (looking || picking || tdSort || t.today !== todayKey);
+    return inTodoTab(t) && (looking || tdSort || t.today !== todayKey);
   }
   function setTdFocus(on) {
     lsSetToday(TD_FOCUS_KEY, on);
     if (on) lsSetToday(TD_SKIP_KEY, false);
     closeRow();
-    tdSel = null; tdSort = false; // (picking or putting in order ends with the change)
+    tdSort = false; // (putting in order ends with the change)
     if (on) setTodoPart("open", false); // (today's are to do: in すべて)
     renderTodos();
     scrollTo({ top: 0, behavior: reduceMotion.matches ? "auto" : "smooth" });
@@ -37864,7 +37747,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // over the list (#tdFocusCard): in the list, きょうやる's card (pick them, or how far they have got and きょうやるだけ表示);
   // under きょうやるだけ, its head (the day, how far, 選び直す, きょうの時間割, すべてのToDoに戻る). (Those left from a day
   // before, offered again in it with その3 ①'s きょうも入れる・入れない: taken out at the user's call, 2026-11-25)
-  function renderTdFocus(looking, picking) {
+  function renderTdFocus(looking) {
     const box = $("tdFocusCard"), sec = $("sec-todo");
     if (!box) return;
     const focus = tdFocusOn();
@@ -37884,8 +37767,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       box.hidden = false;
       return;
     }
-    // in the list: none while words are looked for or ToDos picked; none picked, the offer to pick (until きょうは選ばない)
-    if (looking || picking || tdSort || (!st.n && (!open || lsIsToday(TD_SKIP_KEY)))) { box.hidden = true; box.replaceChildren(); return; }
+    // in the list: none while words are looked for or ToDos put in order; none picked, the offer to pick (until きょうは選ばない)
+    if (looking || tdSort || (!st.n && (!open || lsIsToday(TD_SKIP_KEY)))) { box.hidden = true; box.replaceChildren(); return; }
     if (!st.n) {
       const morning = new Date().getHours() < 11;
       setChildren(box, head(),
@@ -43480,7 +43363,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // what was done put in as done (⑨) and a day's done ones written into 日記 (⑩) ----------
   // (what was there calls in here as it draws; before this part has run, as the page opens, these do nothing)
   var todoFour = false;
-  const td4Looking = () => !!todoQuery.trim() || !!tdSel || tdSort || (todayTwo && tdFocusOn());
+  const td4Looking = () => !!todoQuery.trim() || tdSort || (todayTwo && tdFocusOn());
 
   // ① 絞り込みと並べ方: from 絞り込み by the tools, kept on this device. A filter shows only those it takes (and those done
   // today that it took, in their places); an order other than the usual puts those to do under one heading in that order,
@@ -43704,7 +43587,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function td4ShopCard() {
     const box = $("td4ShopCard");
-    if (!td4ShopTab() || tdSel || tdSort) { box.hidden = true; box.replaceChildren(); return; }
+    if (!td4ShopTab() || tdSort) { box.hidden = true; box.replaceChildren(); return; }
     const often = td4Often(todoTab), basket = td4Basket(todoTab), sum = basket.reduce((s, t) => s + td4Price(t), 0);
     setChildren(box, el("div", { class: "td-fc-head" }, el("span", { class: "td4-cart", "aria-hidden": "true" }, icon("cart", 20)), el("h3", { class: "td-fc-title" }, "買い物"),
         basket.length ? el("span", { class: "td-fc-n" }, `カゴ ${basket.length} 件${sum ? `・${fmtYen(sum)}` : ""}`) : null),
@@ -44279,7 +44162,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function td5CheckCard() {
     const box = $("td5CheckCard");
-    if (!td5CheckTab() || tdSel || tdSort) { box.hidden = true; box.replaceChildren(); return; }
+    if (!td5CheckTab() || tdSort) { box.hidden = true; box.replaceChildren(); return; }
     const xs = td5CheckItems(todoTab), done = xs.filter((t) => t.done).length, n = xs.length;
     setChildren(box, el("div", { class: "td-fc-head" }, el("span", { class: "td5-ck-mark", "aria-hidden": "true" }, icon("checklist", 20)), el("h3", { class: "td-fc-title" }, "チェックリスト"),
         n ? el("span", { class: "td-fc-n" }, `${done} / ${n}`) : null),
@@ -44491,7 +44374,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   // as ToDo's list is drawn: ⑦ its look, the cards of ⑤⑥
   function td5Paint() {
-    $("todoList").classList.toggle("td5-compact", td5Compact() && !tdSel && !tdSort);
+    $("todoList").classList.toggle("td5-compact", td5Compact() && !tdSort);
     td5CheckCard(); td5RiskCard();
   }
   todoFive = true;
@@ -44728,23 +44611,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     flash(`「${clip(x.text, 30)}」を${who ? `${who}に` : ""}頼んで、返事待ちにしました` + (how === "copied" ? "（頼む文をコピーしました。LINEなどに貼り付けてください）" : "") + "。3日後に確認のお知らせが届きます", () => act(() => todos.update(x.id, { wait: was })));
   }
 
-  // ⑦ 期限をまとめてずらす: those picked with a 期限, each the same days later (or earlier), so they keep their spacing; those
-  // with none stay as they are. As any 期限 moved: a repeat keeps its days, one put later is counted as put off
-  function td6ShiftAsk(list) {
-    const dated = list.filter((x) => !x.done && isDay(x.due || ""));
-    if (!dated.length) { tdSelEnd(); flash("選んだToDoに、期限のあるものがありません"); return; }
-    const rest = list.length - dated.length;
-    tdAsk(`期限のある ${dated.length} 件を、間隔はそのままでずらします` + (rest ? `（期限なしなどの ${rest} 件はそのまま）` : ""), [["1日あとへ", () => td6Shift(dated, 1)], ["2日あとへ", () => td6Shift(dated, 2)], ["1週間あとへ", () => td6Shift(dated, 7)],
-      dated.every((x) => x.due > todayKey) ? ["1日まえへ", () => td6Shift(dated, -1)] : null]);
-  }
-  function td6Shift(list, n) {
-    tdSelEnd();
-    const go = list.map((x) => todos.get(x.id)).filter((x) => x && !x.done && isDay(x.due || ""));
-    if (!go.length) return;
-    const undo = tdUndoOf(go);
-    act(() => todos.updateMany(go.map((x) => [x.id, tdDuePatch(x, addDays(x.due, n))])));
-    flash(`${go.length} 件の期限を${n === 7 ? "1週間" : `${Math.abs(n)}日`}${n > 0 ? "あと" : "まえ"}にずらしました`, undo);
-  }
+  // (⑦ 期限をまとめてずらす, those picked (ToDo's ⑤) with a 期限 each the same days later or earlier, keeping their
+  // spacing: taken out with ⑤ at the user's call, 2026-12-06, tools/REMOVED.md)
 
   // ⑧ 通知の静かな時間: ToDo's お知らせ due in the hours set (23:00〜7:00 at first) come at their end instead, those coming
   // then all in one; 再通知 is not sent in them. The focus timer's are not ToDo's. Kept with the account
@@ -45192,8 +45060,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // the days set (settings todoTidy) and the day last run (td7TidyRun, this device) stay, read by nothing now)
 
   // ⑤ サブタスクをToDoに: a step (or all those still to do) made a ToDo of its own (the list, label and 期限 of the one it
-  // was in; no 期限 from a repeat); 1つにまとめる: those picked (not a repeat) made one ToDo with them as its steps (the done
-  // ones checked), its 期限 the soonest, their memos and かかる時間 together; they go to 最近削除. Both with 元に戻す
+  // was in; no 期限 from a repeat), with 元に戻す. (1つにまとめる, those picked (ToDo's ⑤) made one ToDo with them as its
+  // steps: taken out with ⑤ at the user's call, 2026-12-06, tools/REMOVED.md)
   function td7PromoteAsk(t) {
     const x = todos.get(t.id), steps = (x?.steps || []).filter((s) => s && s.text && !s.done);
     if (!x || !steps.length) return;
@@ -45211,32 +45079,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       await todos.update(x.id, { steps: keep.length ? keep : undefined });
       todoNewIds.push(...ids);
       flash(go.length > 1 ? `サブタスク ${go.length} 件をToDoにしました` : `「${clip(oneLine(go[0].text), 30)}」をToDoにしました`, () => act(async () => { takeBack(todos, ids); await todos.update(x.id, { steps: was }); flash("元に戻しました"); }));
-    });
-  }
-  function td7MergeAsk(list) {
-    const xs = list.filter((t) => !t.repeat && typeof t.text === "string");
-    if (xs.length < 2) { tdSelEnd(); flash("繰り返しのToDoは、まとめられません（繰り返しでないものを2件以上選んでください）"); return; }
-    const name = el("input", { type: "text", maxlength: TODO_NAME, value: oneLine(xs[0].text), "aria-label": "まとめたToDoの名前" });
-    const go = () => { const n = oneLine(name.value).trim(); if (!n) { name.focus(); return; } todoMenu.close(); td7Merge(xs, n); };
-    name.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.isComposing && ev.keyCode !== 229) { ev.preventDefault(); go(); } });
-    tdAsk(`選んだ ${xs.length} 件を、1つのToDoのサブタスクにまとめます` + (xs.length < list.length ? `（繰り返しの ${list.length - xs.length} 件はそのまま）` : ""), [el("div", { class: "ask-field" }, name, el("button", { type: "button", class: "ask-go", onclick: go }, "まとめる"))]);
-    name.focus(); name.select();
-  }
-  function td7Merge(list, name) {
-    tdSelEnd();
-    const xs = list.map((t) => todos.get(t.id)).filter(Boolean);
-    if (xs.length < 2) return;
-    const before = xs.map((x) => JSON.parse(JSON.stringify(x))), open = xs.filter((x) => !x.done), dues = open.map((x) => x.due).filter((d) => isDay(d || "")).sort();
-    const same = (k) => (xs.every((x) => x[k] === xs[0][k]) ? xs[0][k] : undefined);
-    const memo = xs.filter((x) => x.memo).map((x) => `${oneLine(x.text)}：${String(x.memo).trim()}`).join("\n");
-    const rec = dropUndef({ text: name.slice(0, TODO_NAME), done: false, due: dues[0] || "", listId: same("listId") || xs[0].listId || undefined, labelId: same("labelId") || undefined,
-      flag: open.some((x) => x.flag) || undefined, mins: sum(open, (x) => num(x.mins)) || undefined, memo: memo || undefined,
-      steps: xs.map((x) => ({ id: uid(), text: oneLine(x.text).slice(0, 200), done: !!x.done })), createdAt: Date.now() });
-    act(async () => {
-      const id = await todos.add(rec);
-      await todos.removeMany(xs.map((x) => x.id));
-      todoNewIds.push(id);
-      flash(`${xs.length} 件を「${clip(name, 24)}」にまとめました`, () => act(async () => { takeBack(todos, [id]); await todos.putBack(before); flash("元に戻しました"); }));
     });
   }
 
@@ -46014,7 +45856,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (k === "n" || k === "N") return go(() => $("todoAdd").click());
     if (k === "/") return go(() => $("todoSearch").focus());
     if (k === "?") return go(td8KeyHelp);
-    if ((k === "[" || k === "]") && !tdSel && !tdSort) return go(() => td8TabStep(k === "]" ? 1 : -1));
+    if ((k === "[" || k === "]") && !tdSort) return go(() => td8TabStep(k === "]" ? 1 : -1));
     const move = k === "j" || k === "J" || (cur && k === "ArrowDown") ? 1 : k === "k" || k === "K" || (cur && k === "ArrowUp") ? -1 : 0;
     if (move) return go(() => {
       const xs = [...list.querySelectorAll("li [data-check]")];
@@ -46023,7 +45865,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       xs[n].focus();
       xs[n].scrollIntoView?.({ block: "nearest" });
     });
-    if (!t || tdSel || tdSort) return;
+    if (!t || tdSort) return;
     if (k === "e" || k === "E") return go(() => openRecEdit("todo", t.id, true));
     if (t.done) return;
     if (k === "t" || k === "T") return go(() => putOff(t, 0));
@@ -46161,7 +46003,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["取り組む", []], // (集中する once: 集中タイマー・5分だけ, 1件に集中する画面, 思いついたこと, 集中の音 taken out at the user's call, 2026-11-21)
       // (整理する's さっきの操作: taken out at the user's call, 2026-12-06)
       ["整理する", [["リスト・ラベル", "「編集」。リストは色や順番を決めたり、しまったりできます"], ["絞り込みと並べ方", "探す欄の横のボタン。自分の絞り込みも作れます"],
-        ["並べ替え・まとめて変える", "「その他」と長押し"], ["ボード", "「その他」"], ["あとで・いつかやる", "長押し"], ["返事待ち・人に頼む", "長押し"],
+        ["並べ替え", "「その他」"], ["ボード", "「その他」"], ["あとで・いつかやる", "長押し"], ["返事待ち・人に頼む", "長押し"],
         ["順番", "長押しの「このあとにやるToDoを追加」、またはToDoの画面の「前のToDo」"], ["サブタスク", "ToDoの画面。サブタスクごとに期限も付けられます"],
         ["やめた", "長押しの「やめる」。削除しないで残します"], ["手つかずの見直し", "「その他」"], ["ページに出すもの", "「編集」。一覧の上のカードを出す・出さないを選べます"], ["区切りをたたむ", "一覧の見出し（きょう・これから・完了など）を押す"], ["サブタスクの並べ替え", "ToDoの画面のサブタスクの「並べ替える」"], ["右にスワイプで完了", "行を右にスワイプして離します。「編集」でオフにもできます"], ["まとめ方", "探す欄の横のボタン。リスト・ラベル・場所で分けます"], ["売り場ごと", "買い物リストで。長押しの「売り場を変える」で直せます"], ["繰り返しのToDo", "「その他」。間隔・次の回・連続をまとめて"]]],
       ["ふりかえる", [["完了のふりかえり", "「その他」。週・月の数、はかどる時間帯、この1年"], ["経過メモ", "ToDoの画面。日付つきで書き足せます"],
@@ -46248,7 +46090,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // call, 2026-11-21. Function declarations and var, as the page may draw before this part has run ----------
 
   // ① a heading of the list pressed folds what is under it, and opens it again (kept on this device); its count stays.
-  // Not while looking for words, picking or sorting; あとで and いつかやる fold as they did
+  // Not while looking for words or sorting; あとで and いつかやる fold as they did
   var td10FoldSet = null;
   function td10Folds() {
     if (!td10FoldSet) { try { const v = JSON.parse(localStorage.getItem("tsumikasane:td10Fold") || "[]"); td10FoldSet = Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { td10FoldSet = []; } }
@@ -50838,7 +50680,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const b = $("td23Fab");
     if (!b) return;
     const ae = document.activeElement, typing = !!ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName || "") && ae.type !== "checkbox";
-    const show = !!todoTwentyThree && td23FabOn() && tab === "todo" && matchMedia("(pointer: coarse)").matches && !sheetEl.open && !todoMenu.open && !$("status")?.classList.contains("show") && !typing && !tdSel && !tdSort;
+    const show = !!todoTwentyThree && td23FabOn() && tab === "todo" && matchMedia("(pointer: coarse)").matches && !sheetEl.open && !todoMenu.open && !$("status")?.classList.contains("show") && !typing && !tdSort;
     b.hidden = !show;
     document.body.classList.toggle("td23-fab-on", show);
     if (!show) return;

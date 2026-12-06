@@ -87,25 +87,23 @@ async function open(b, when) {
   await p.locator("#todoTabs button", { hasText: "ぜんぶ" }).click(); await p.waitForTimeout(400);
   ok(await p.isHidden("#td7ListCard"), "② none under すべて");
 
-  // ---- ⑤ サブタスクをToDoに, 1つにまとめる
+  // ---- ⑤ サブタスクをToDoに (1つにまとめる: taken out with ToDo's ⑤ 選択して、まとめて変える, 2026-12-06)
   await hold(p, "b"); await press(p, "サブタスクをToDoにする");
   ok(JSON.stringify(await items(p)) === JSON.stringify(["単語帳 2章", "小テスト", "まだのサブタスク 2 件をぜんぶ"]), "⑤ its steps still to do", await items(p));
   await press(p, "小テスト");
   let q = (await byText(p, "小テスト"))[0];
   ok(q && q.due === "2026-11-20" && q.listId === "l-uni" && !q.done && (await todo(p, "b")).steps.map((s) => s.text).join("/") === "単語帳 1章/単語帳 2章" && (await status(p)).includes("「小テスト」をToDoにしました"), "⑤ a step made a ToDo (its 期限 and list)", q);
   ok(await noUndo(p), "⑤ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
-  await menu(p, "選択して、まとめて変える");
-  for (const id of ["c", "f"]) { await p.click(`#todoList [data-check="${id}"]`); await p.waitForTimeout(120); }
-  await p.click("#tdSelMore"); await p.waitForTimeout(300); await press(p, "1つのToDoにまとめる");
-  ok((await p.inputValue("#todoMenuGroup input[type=text]")) === "メールに返信", "⑤ まとめる: its name asked (the first's at first)");
-  const kept5 = await keep(p);
-  await p.fill("#todoMenuGroup input[type=text]", "用事"); await p.locator("#todoMenuGroup button", { hasText: "まとめる" }).click(); await p.waitForTimeout(700);
-  q = (await byText(p, "用事"))[0];
-  ok(q && q.due === "2026-11-11" && q.steps.map((s) => s.text + (s.done ? "✓" : "")).join("/") === "メールに返信/銀行で振り込み" && q.mins === 15 && !(await todo(p, "c")) && !(await todo(p, "f")) && (await status(p)).includes("2件を「用事」にまとめました"), "⑤ two made one: as its steps, the soonest 期限, their time", q);
-  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back as kept, for ⑧ and ⑨)
-  ok(await noUndo(p), "⑤ まとめる: said, with no 元に戻す");
-  await putBack(p, kept5);
-  ok(!(await byText(p, "用事")).length && !!(await W(p, "get", "c")) && !!(await W(p, "get", "f")), "⑤ (put back as it was kept: both back)");
+  // 1つにまとめる, those picked made one: no way to it in その他 nor in a row's menu; the ToDos as they were
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  let m5 = await items(p);
+  ok(m5.length > 3 && !m5.some((x) => x.includes("選択して") || x.includes("1つのToDoにまとめる")), "⑤ その他: no 選択して、まとめて変える (taken out with it, 2026-12-06)", m5);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  await hold(p, "c");
+  m5 = await items(p);
+  ok(m5.length > 3 && !m5.some((x) => x.includes("選択して") || x.includes("1つのToDoにまとめる")), "⑤ a row's menu: no 1つのToDoにまとめる either", m5);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  ok(!!(await W(p, "get", "c")) && !!(await W(p, "get", "f")) && !(await byText(p, "用事")).length, "⑤ c and f as they were");
 
   // ---- ⑥ 集中 (1件に集中する画面): taken out with ToDo's 集中, 2026-11-21
   ok(!(await p.$("#td6NowCard")), "⑥ いまやるなら: none either (taken out at the user's call, 2026-11-24)");
