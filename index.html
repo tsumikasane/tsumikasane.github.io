@@ -5720,7 +5720,7 @@ ul.list > li.btn-row { padding: 0; }
 #woChart { touch-action: pan-y; }
 /* ③ 自己ベスト */
 #woBestList .num { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-/* ダイエット その5 (2026-11-14): ① よく食べたもの, ② 区分ごとのカロリー, ③ コピー, ④ 推定1RM, ⑤ 週の目標, ⑦ インターバル（2026-11-24 に消した）, ⑧ 血圧（2026-11-24 に消した）, ⑨ 曜日, ⑩ 前と比べる */
+/* ダイエット その5 (2026-11-14): ① よく食べたもの, ② 区分ごとのカロリー, ③ コピー（2026-12-06 に消した。.dt5-copy は運動の「この日の運動を文字でコピー」に残る）, ④ 推定1RM, ⑤ 週の目標, ⑦ インターバル（2026-11-24 に消した）, ⑧ 血圧（2026-11-24 に消した）, ⑨ 曜日, ⑩ 前と比べる */
 .dt5-rank .card-head, .dt5-slots .card-head, .dt5-wd .card-head, .dt5-ago .card-head, .dt5-wo-goal .card-head { padding: 0; }
 .dt5-rank .sub, .dt5-slots .sub, .dt5-wd .sub, .dt5-ago > .sub, .dt5-wo-goal .sub { margin: 0; }
 .dt5-seg button { min-height: 32px; padding: 0 12px; white-space: nowrap; }
@@ -5856,9 +5856,8 @@ ul.list > li.btn-row { padding: 0; }
 .dt8-week-text p { margin: 0; overflow-wrap: anywhere; }
 .dt8-week-text p:first-child { font-weight: 600; margin-bottom: 2px; }
 .dt8-week-bar { display: flex; justify-content: flex-end; }
-/* (⑩ グラフを画像にする's row: taken out, 2026-11-28; the picture's view below stays, every picShow's) */
-.dt8-img-view img { background: #ffffff; }
-/* ダイエット その9 (2026-11-14): ① 食べた理由（2026-12-05 に消した）, ② 画像, ③ 先月, ④ 強さ, ⑤ 旅, ⑦ 消費, ⑧ 印刷, ⑨ 血圧（2026-11-24 に消した）, ⑩ バッジ */
+/* (⑩ グラフを画像にする's row: taken out, 2026-11-28; the picture's view, picShow's, with その9 ② この日の食事を画像にする, 2026-12-06) */
+/* ダイエット その9 (2026-11-14): ① 食べた理由（2026-12-05 に消した）, ② 画像（2026-12-06 に消した）, ③ 先月, ④ 強さ, ⑤ 旅, ⑦ 消費, ⑧ 印刷, ⑨ 血圧（2026-11-24 に消した）, ⑩ バッジ */
 .dt9-trip .card-head, .dt9-badges .card-head { padding: 0; }
 .dt9-trip .sub, .dt9-badges .sub { margin: 0; }
 .dt9-rel .dt9-rel-v { display: flex; flex-direction: column; align-items: flex-end; flex: none; }
@@ -10801,26 +10800,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(u), 60000);
   }
-  // a picture made to keep or send (体重のグラフ, その日の食事), looked at first: 共有 (where the device can share a file),
-  // 保存 (downloaded by its name) or 閉じる. p names its parts (`${p}ImgView`, `${p}ImgPic`, `${p}ImgSave`…)
-  function picShow(p, blob, name, title, label, alt) {
-    let d = $(`${p}ImgView`);
-    if (!d) {
-      const share = el("button", { type: "button", class: "link-btn", id: `${p}ImgShare` }, "共有"), save = el("button", { type: "button", class: "link-btn", id: `${p}ImgSave` }, "保存"), shut = el("button", { type: "button", class: "link-btn", id: `${p}ImgClose` }, "閉じる");
-      d = el("dialog", { class: "td-photo-view dt8-img-view", id: `${p}ImgView`, "aria-label": label }, el("img", { id: `${p}ImgPic`, alt }), el("div", { class: "td-photo-bar" }, share, save, shut));
-      share.addEventListener("click", async () => { const x = d.pic; try { await navigator.share({ files: [new File([x.blob], x.name, { type: "image/png" })], title: x.title }); } catch (e) { if (!e || e.name !== "AbortError") flash("共有できませんでした"); } });
-      save.addEventListener("click", () => { downloadBlob(d.pic.blob, d.pic.name); flash("画像を保存しました"); });
-      shut.addEventListener("click", () => d.close());
-      d.addEventListener("click", (ev) => { if (ev.target === d) d.close(); });
-      d.addEventListener("close", () => { const i = $(`${p}ImgPic`); if (i.src.startsWith("blob:")) URL.revokeObjectURL(i.src); i.removeAttribute("src"); });
-      document.body.append(d);
-    }
-    d.pic = { blob, name, title };
-    $(`${p}ImgPic`).src = URL.createObjectURL(blob);
-    $(`${p}ImgShare`).hidden = !(navigator.canShare && navigator.canShare({ files: [new File([blob], "a.png", { type: "image/png" })] }));
-    d.showModal();
-    $(`${p}ImgClose`).focus();
-  }
+  // (a picture made to keep or send, looked at first: 共有・保存・閉じる (picShow): taken out with the last picture that used it,
+  // 食事's 「この日の食事を画像にする」, at the user's call, 2026-12-06, tools/REMOVED.md)
   // ---------- 文字で送る・コピー (shared, 2026-11-17: what each page did on its own, in one place) ----------
   // words to the clipboard; where that is refused (an older iPhone, no permission), by a hidden field. Says if it worked
   async function copyText(text) {
@@ -24962,7 +24943,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月6日 10:33"; // d5d5ab1e (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月6日 10:56"; // c237ba75 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -55865,7 +55846,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- ダイエット その5 ①〜⑩ (the user's calls, 2026-11-14): what was eaten most, by times or by kcal (①), the
   // kcal by 区分 (②) and the day's 食事 as words to copy (③); 推定1RM (④), 運動's days a week against a goal (⑤), ランの
   // タイム予想 (⑥) and an interval timer (⑦); 血圧・脈拍 (⑧), the weight by weekday (⑨) and the weight against a week, a
-  // month, three months and a year before (⑩). ⑥ ランのタイム予想 taken off 2026-11-19 (the user's call, tools/REMOVED.md). ⑦ インターバルタイマー taken off 2026-11-24 (the user's call, tools/REMOVED.md). ⑧ 血圧・脈拍 taken off 2026-11-24 (the user's call, tools/REMOVED.md). Function declarations and var, as the page may draw before this runs
+  // month, three months and a year before (⑩). ③ この日の食事を文字でコピー taken off 2026-12-06 (the user's call, tools/REMOVED.md). ⑥ ランのタイム予想 taken off 2026-11-19 (the user's call, tools/REMOVED.md). ⑦ インターバルタイマー taken off 2026-11-24 (the user's call, tools/REMOVED.md). ⑧ 血圧・脈拍 taken off 2026-11-24 (the user's call, tools/REMOVED.md). Function declarations and var, as the page may draw before this runs
   // (dietFive, set at its end) ----------
   var dietFive = false;
   function dt5Range(d, n) { return [addDays(d, -(n - 1)), d]; }
@@ -55923,29 +55904,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("p", { class: "sub" }, phrases([`${fmtMD(addDays(viewDate, -29))}〜${fmtMD(viewDate)}のカロリーを入れた ${r.days} 日`, say])));
   }
 
-  // ③ the day's 食事 as words (区分 by 区分, with kcal and the day's PFC), shared or copied to paste into LINE and the like
-  function dt5DayText(d) {
-    const xs = meals.items.filter((m) => m.date === d).sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot) || (mealAt(a) || "99").localeCompare(mealAt(b) || "99") || num(a.createdAt) - num(b.createdAt));
-    if (!xs.length) return "";
-    const k = (m) => (typeof m.kcal === "number" ? ` ${fmtN(m.kcal)}kcal` : ""), lines = [`${fmtMDW(d)}の食事`];
-    for (const s of [...SLOTS, ""]) {
-      const ys = xs.filter((m) => (s ? m.slot === s : !SLOTS.includes(m.slot)));
-      if (ys.length) lines.push(`${s || "食事"}：${ys.map((m) => `${oneLine(m.text)}${k(m)}`).join("、")}`);
-    }
-    const wk = xs.filter((m) => typeof m.kcal === "number"), pfc = ["p", "f", "c"].map((x) => [x.toUpperCase(), sum(xs, (m) => (typeof m[x] === "number" ? m[x] : 0))]).filter(([, v]) => v > 0);
-    if (wk.length) lines.push(`合計 ${fmtN(sum(wk, (m) => m.kcal))} kcal` + (pfc.length ? `（${pfc.map(([x, v]) => `${x} ${fmtN(Math.round(v))}g`).join("・")}）` : "") + (wk.length < xs.length ? `（kcal 未入力 ${xs.length - wk.length} 件）` : ""));
-    return lines.join("\n");
-  }
-  async function dt5CopyDay() {
-    const text = dt5DayText(viewDate);
-    if (!text) { flash("この日の食事はまだありません"); return; }
-    await copySay(text, "この日の食事");
-  }
-  function renderDt5Copy() {
-    let p = $("dt5Copy");
-    if (!p) { p = el("p", { class: "dt5-copy", id: "dt5Copy", hidden: true }, el("button", { type: "button", class: "link-btn", onclick: dt5CopyDay }, "この日の食事を文字でコピー")); $("mealTotal").after(p); }
-    p.hidden = !meals.items.some((m) => m.date === viewDate);
-  }
+  // ③ the day's 食事 as words to copy (「この日の食事を文字でコピー」 under the day's total, 区分 by 区分 with kcal and the day's
+  // PFC): taken out at the user's call (2026-12-06, tools/REMOVED.md). The 食事 stay as they were
 
   // ④ 推定1RM (Epley: 重さ × (1 + 回数 / 30)), from sets of 1〜12 回 with a weight (秒 not); the best of a move, said under 種目
   // as it is typed with the weights for 5・8・10 回, and the moves' in a card under 自己ベスト
@@ -56063,7 +56023,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // as each part is drawn
-  function renderDt5Meal() { draw(renderDt5Rank); draw(renderDt5Slots); draw(renderDt5Copy); }
+  function renderDt5Meal() { draw(renderDt5Rank); draw(renderDt5Slots); } // (③ この日の食事を文字でコピー: taken out, 2026-12-06)
   function renderDt5Wo() { draw(renderDt5WoGoal); draw(renderDt5RmLine); draw(renderDt5RmCard); draw(renderDt5WoSettings); }
   function renderDt5Body() { draw(renderDt5Wd); draw(renderDt5Ago); }
   function renderDt5WoSettings() { const sel = $("dt5WoDays"); if (document.activeElement !== sel) sel.value = String(dt5DaysGoal()); }
@@ -56729,7 +56689,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function dt8HcFmt(k, v) { const d = DT8_HC.find((x) => x[0] === k); return d && d[3] < 1 ? num(v).toFixed(1) : fmtN(Math.round(num(v))); }
   // (⑩ 体重のグラフを画像に, 「グラフを画像にする」 with its 30日・90日・1年・はじめから under the weight's chart, a PNG of each
   // day's weight, the 7日平均 and 目標体重, shared or saved: taken out at the user's call, 2026-11-28, tools/REMOVED.md.
-  // picShow and its view stay: others' pictures use them)
+  // picShow and its view stayed for その9 ②'s picture, taken out with it, 2026-12-06)
 
   // as each part is drawn
   function renderDt8Meal() { draw(renderDt8Bulk); draw(renderDt8Pfc); }
@@ -56740,7 +56700,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- ダイエット その9 ①〜⑩ (the user's calls, 2026-11-14): why a 食事 was eaten (①, taken off 2026-12-05, the user's call, tools/REMOVED.md), the day's 食事 as a picture
   // (②) and 食事's month against the one before (③); the lifts against the weight (④), the km as a trip across Japan (⑤),
   // the best times for 5 km and the like (⑥) and 消費カロリー as foods (⑦); the month as a page to print (⑧), 血圧 over
-  // 30 days (⑨) and バッジ (⑩). ⑥ 距離ごとのベスト taken off 2026-11-19 (the user's call, tools/REMOVED.md). ⑨ 血圧のまとめ taken off 2026-11-24 (the user's call, tools/REMOVED.md). ⑧ 月のレポート taken off 2026-11-27 (the user's call, tools/REMOVED.md). Function declarations and var, as the page may draw before this runs (dietNine, set at
+  // 30 days (⑨) and バッジ (⑩). ② この日の食事を画像にする taken off 2026-12-06 (the user's call, tools/REMOVED.md). ⑥ 距離ごとのベスト taken off 2026-11-19 (the user's call, tools/REMOVED.md). ⑨ 血圧のまとめ taken off 2026-11-24 (the user's call, tools/REMOVED.md). ⑧ 月のレポート taken off 2026-11-27 (the user's call, tools/REMOVED.md). Function declarations and var, as the page may draw before this runs (dietNine, set at
   // its end) ----------
   var dietNine = false;
 
@@ -56748,71 +56708,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // 編集; under its name in the list; and the 30 days' by reason): taken out at the user's call, 2026-12-05 (tools/REMOVED.md).
   // The reasons kept with the 食事 (why) stay as they were
 
-  // ② その日の食事を画像に (1080 × 1350): each 区分's foods with their kcal and, kept on this device, their photos; the day's
-  // kcal against the 目安 and its PFC; saved or shared, as 体重's picture
-  async function dt9DayPng(d) {
-    const xs = meals.items.filter((m) => m.date === d).sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot) || num(a.createdAt) - num(b.createdAt));
-    if (!xs.length) return null;
-    if (!dt4PhotosRead) await dt4LoadPhotos(); else await dt4PhotosRead;
-    const W = 1080, H = 1350, c = document.createElement("canvas"), g = c.getContext("2d"), L = 72, font = (px, w = 400) => `${w} ${px}px -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif`;
-    c.width = W; c.height = H;
-    g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H);
-    const total = sum(xs, (m) => (typeof m.kcal === "number" ? m.kcal : 0)), goal = kcalGoal();
-    g.fillStyle = "#1c1c1e"; g.font = font(52, 700); g.fillText(`${fmtMDW(d)}の食事`, L, 110);
-    g.textAlign = "right"; g.font = font(44, 700); g.fillStyle = total > goal ? "#c4320a" : "#1a7f37"; g.fillText(`${fmtN(total)} kcal`, W - L, 110);
-    g.font = font(26); g.fillStyle = "#6e6e73"; g.fillText(`目安 ${fmtN(goal)} kcal`, W - L, 150); g.textAlign = "left";
-    let y = 200;
-    const photos = [];
-    for (const s of [...SLOTS, ""]) {
-      const ys = xs.filter((m) => (s ? m.slot === s : !SLOTS.includes(m.slot)));
-      if (!ys.length || y > H - 220) continue;
-      g.fillStyle = "#c2410c"; g.font = font(32, 700); g.fillText(s || "食事", L, y + 32);
-      g.textAlign = "right"; g.fillStyle = "#6e6e73"; g.font = font(28); g.fillText(`${fmtN(sum(ys, (m) => (typeof m.kcal === "number" ? m.kcal : 0)))} kcal`, W - L, y + 32); g.textAlign = "left";
-      y += 52;
-      const ph = ys.map((m) => dt4PhotoOf(m.id)).filter(Boolean).slice(0, 4);
-      if (ph.length) { photos.push({ y, list: ph }); y += 190; }
-      for (const m of ys.slice(0, 6)) {
-        if (y > H - 200) break;
-        g.fillStyle = "#1c1c1e"; g.font = font(32); let t = oneLine(m.text); while (g.measureText(t).width > W - L * 2 - 200 && t.length > 2) t = t.slice(0, -2) + "…";
-        g.fillText(t, L + 8, y + 34);
-        if (typeof m.kcal === "number") { g.textAlign = "right"; g.fillStyle = "#3a3a3c"; g.fillText(`${fmtN(m.kcal)} kcal`, W - L, y + 34); g.textAlign = "left"; }
-        y += 50;
-      }
-      y += 22; g.strokeStyle = "#e5e5ea"; g.lineWidth = 2; g.beginPath(); g.moveTo(L, y - 10); g.lineTo(W - L, y - 10); g.stroke();
-    }
-    for (const row of photos) {
-      let x = L;
-      for (const p of row.list) {
-        try {
-          const bmp = await createImageBitmap(p.blob), s = Math.min(bmp.width, bmp.height), size = 170;
-          g.save(); g.beginPath(); g.roundRect ? g.roundRect(x, row.y, size, size, 18) : g.rect(x, row.y, size, size); g.clip();
-          g.drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, x, row.y, size, size); g.restore();
-          bmp.close?.();
-        } catch {}
-        x += 186;
-      }
-    }
-    const r = dt8Pfc(xs);
-    if (r) {
-      const by = H - 150, bw = W - L * 2;
-      g.fillStyle = "#1c1c1e"; g.font = font(28, 600); g.fillText("PFCバランス", L, by - 18);
-      let x = L;
-      [["#2563eb", 0], ["#ff9500", 1], ["#e9a77f", 2]].forEach(([col, i]) => { const w = (bw * r.pct[i]) / 100; g.fillStyle = col; g.fillRect(x, by, w, 22); x += w; });
-      g.font = font(26); g.fillStyle = "#3a3a3c"; g.fillText(`P ${Math.round(r.pct[0])}%・F ${Math.round(r.pct[1])}%・C ${Math.round(r.pct[2])}%`, L, by + 62);
-    }
-    g.textAlign = "right"; g.font = font(22); g.fillStyle = "#8e8e93"; g.fillText("つみかさね", W - L, H - 36);
-    return new Promise((ok) => c.toBlob(ok, "image/png"));
-  }
-  async function dt9MakeDayImg() {
-    const d = viewDate, blob = await dt9DayPng(d).catch(() => null);
-    if (!blob) { flash("画像を作れませんでした"); return; }
-    picShow("dt9", blob, `食事_${d}.png`, "食事の記録", "食事の画像", "その日の食事");
-  }
-  function renderDt9DayImg() {
-    let p = $("dt9DayImg");
-    if (!p) { p = el("p", { class: "dt5-copy", id: "dt9DayImg", hidden: true }, el("button", { type: "button", class: "link-btn", onclick: dt9MakeDayImg }, "この日の食事を画像にする")); ($("dt5Copy") || $("mealTotal")).after(p); }
-    p.hidden = !meals.items.some((m) => m.date === viewDate);
-  }
+  // ② その日の食事を画像に (「この日の食事を画像にする」 under the day's total: each 区分's foods with their kcal and photos, the
+  // day's kcal against the 目安 and its PFC, 1080 × 1350, looked at, then 共有・保存・閉じる): taken out at the user's call
+  // (2026-12-06, tools/REMOVED.md), the picture's view (picShow) with it, as nothing else used it. The 食事 and their photos stay
 
   // ③ 食事の先月とくらべる: the month of the day shown (to today, this month) against the month before to the same day: the
   // days recorded, the kcal a day (a day under 800 left out), the days within the 目安, 間食, the days eaten from 21:00 on,
@@ -56953,7 +56851,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // as each part is drawn
-  function renderDt9Meal() { draw(renderDt9DayImg); draw(renderDt9MealMonth); }
+  function renderDt9Meal() { draw(renderDt9MealMonth); } // (② この日の食事を画像にする: taken out, 2026-12-06)
   function renderDt9Wo() { draw(renderDt9Rel); draw(renderDt9Trip); draw(renderDt9Burn); }
   function renderDt9Body() { draw(renderDt9Badges); } // (⑧'s link: taken out, 2026-11-27)
   dietNine = true;
@@ -58099,7 +57997,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function renderDt14Salt() {
     let box = $("dt14Salt");
-    if (!box) { box = el("div", { class: "card pad dt14-salt", id: "dt14Salt", hidden: true }); ($("dt9DayImg") || $("dt5Copy") || $("mealTotal")).after(box); }
+    if (!box) { box = el("div", { class: "card pad dt14-salt", id: "dt14Salt", hidden: true }); ($("dt12NoKcal") || $("mealTotal")).after(box); }
     const r = dt14Salt();
     if (!r) { box.hidden = true; box.replaceChildren(); return; }
     box.hidden = false;
@@ -58429,7 +58327,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function renderDt16Snack() {
     let box = $("dt16Snack");
-    if (!box) { box = el("div", { class: "card pad dt16-snack", id: "dt16Snack", hidden: true }); ($("dt14Salt") || $("dt9DayImg") || $("dt5Copy") || $("mealTotal")).after(box); }
+    if (!box) { box = el("div", { class: "card pad dt16-snack", id: "dt16Snack", hidden: true }); ($("dt14Salt") || $("dt12NoKcal") || $("mealTotal")).after(box); }
     const r = dt16Snacks();
     if (r.n < 3) { box.hidden = true; box.replaceChildren(); return; }
     box.hidden = false;
@@ -58627,7 +58525,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function renderDt17Fry() {
     let box = $("dt17Fry");
-    if (!box) { box = el("div", { class: "card pad dt17-fry", id: "dt17Fry", hidden: true }); ($("dt14Salt") || $("dt9DayImg") || $("dt5Copy") || $("mealTotal")).after(box); }
+    if (!box) { box = el("div", { class: "card pad dt17-fry", id: "dt17Fry", hidden: true }); ($("dt14Salt") || $("dt12NoKcal") || $("mealTotal")).after(box); }
     const r = dt17Fry();
     if (r.any < 5) { box.hidden = true; box.replaceChildren(); return; }
     box.hidden = false;

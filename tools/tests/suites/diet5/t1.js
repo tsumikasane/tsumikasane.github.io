@@ -28,12 +28,8 @@ async function part(p, k) { await p.evaluate(({ P, k }) => localStorage.setItem(
   r = await txt(p, "#dt5Slots");
   ok(/朝食 15%/.test(r) && /昼食 55%/.test(r) && /間食 10%/.test(r), "② the shares", r);
   ok(/間食/.test(r) && /1日 平均 725 kcal/.test(r), "② 昼食 725 a day", r);
-  // ③ the day's 食事, copied
-  ok(await p.isVisible("#dt5Copy"), "③ the button");
-  await p.click("#dt5Copy button"); await p.waitForTimeout(300);
-  const clip = await p.evaluate(() => navigator.clipboard.readText()).catch(() => "");
-  ok(clip.startsWith("11月14日（土）の食事") && clip.includes("朝食：トースト 200kcal") && clip.includes("合計 1,650 kcal（P 6g・F 3g・C 36g）"), "③ the words", clip);
-  ok((await status(p)).includes("コピーしました"), "③ said");
+  // ③ the day's 食事 as words to copy (「この日の食事を文字でコピー」): taken out at the user's call (2026-12-06, tools/REMOVED.md)
+  ok(!(await p.$("#dt5Copy")) && !(await p.evaluate(() => document.getElementById("part-meal").innerText.includes("この日の食事を文字でコピー"))), "③ gone");
 
   // ④〜⑦ 運動
   await part(p, "workout");

@@ -72,13 +72,9 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   r = await txt(p, "#dt9MealMonth");
   ok(/11月1〜14日と、10月1〜14日/.test(r) && /記録した日 14 日 ±0/.test(r) && /21時以降に食べた日 0 日 −7 日 10月 7 日/.test(r), "③ the rows", r);
   ok(await p.evaluate(() => [...document.querySelectorAll("#dt9MealMonth .dt8-month-row")].find((x) => /21時以降/.test(x.textContent))?.querySelector(".dt8-delta.up") != null), "③ fewer late days, said as better");
-  // ② the day's 食事 as a picture, saved
-  await p.click('#dt9DayImg button'); await p.waitForTimeout(1000);
-  const img = await p.evaluate(() => { const i = document.getElementById("dt9ImgPic"); return { open: document.getElementById("dt9ImgView")?.open === true, w: i?.naturalWidth, h: i?.naturalHeight }; });
-  ok(img.open && img.w === 1080 && img.h === 1350, "② the picture", img);
-  const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 5000 }), p.click("#dt9ImgSave")]);
-  ok(dl.suggestedFilename() === "食事_2026-11-14.png", "② saved", dl.suggestedFilename());
-  await p.click("#dt9ImgClose"); await p.waitForTimeout(200);
+  // ② the day's 食事 as a picture (「この日の食事を画像にする」, its view with 共有・保存・閉じる): taken out at the user's call
+  // (2026-12-06, tools/REMOVED.md)
+  ok(!(await p.$("#dt9DayImg")) && !(await p.$("#dt9ImgView")) && !(await p.evaluate(() => document.getElementById("part-meal").innerText.includes("この日の食事を画像にする"))), "② gone");
 
   await part(p, "workout");
   // ④ 体重あたりの強さ: ベンチプレス 70 kg ÷ 67.2 kg

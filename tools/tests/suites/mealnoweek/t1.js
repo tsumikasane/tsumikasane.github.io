@@ -18,8 +18,9 @@ const MEALS = [M("a1", "2026-11-30", "朝食", "トースト", 300, "07:30"), M(
   M("a3", "2026-12-02", "夕食", "カレー", 800, "21:30", { p: 18, f: 25, c: 110 }), M("a4", "2026-12-04", "間食", "おにぎり", 180, "16:00", { p: 4, f: 1, c: 39 }),
   M("a5", "2026-12-05", "夕食", "焼肉", 2150, "19:00", { p: 45, f: 120, c: 150 }), M("a6", DAY, "朝食", "ヨーグルト", 60, "07:30", { p: 4, f: 0, c: 5 })];
 const SETTINGS = [{ id: "kcalGoal", target: 1800, updatedAt: 1 }];
-// the 食事 page's cards showing, in order, as before この1週間 was taken out (it sat between dt17Fry and dt15Trend)
-const CARDS = ["mealGoalCard", "dt14Reset", "mealSlots", "mealList", "mealTotal", "dt5Copy", "dt9DayImg", "dt17Fry",
+// the 食事 page's cards showing, in order, as before この1週間 was taken out (it sat between dt17Fry and dt15Trend); this
+// day's 「この日の食事を文字でコピー」 and 「この日の食事を画像にする」 (dt5Copy, dt9DayImg) taken out after it (2026-12-06)
+const CARDS = ["mealGoalCard", "dt14Reset", "mealSlots", "mealList", "mealTotal", "dt17Fry",
   "dt15Trend", "dt13Table", "dt5Rank", "dt5Slots", "dt13ProtSrc", "dt7MealCal", "dt9MealMonth", "dt10Split"];
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
