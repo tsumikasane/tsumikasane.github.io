@@ -24962,7 +24962,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月6日 10:23"; // b7788378 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月6日 10:33"; // d5d5ab1e (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -44165,8 +44165,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("bd2WeekOn").checked = r.on;
     if (document.activeElement !== f) f.value = r.at;
     f.disabled = !r.on;
-    $("bd2WeekFoot").textContent = !r.on ? "毎週月曜の朝に、先週の平均体重と、その前の週からの変化をお知らせします。"
-      : st === "on" ? `毎週月曜の ${r.at} に、この端末に届きます（先週に2日以上の記録があるとき）。` : pushWords(st).replace("通知アラーム", "お知らせ");
+    // (off, what it does: 「毎週月曜の朝に、先週の平均体重と、その前の週からの変化をお知らせします。」: taken out at the user's
+    // call, 2026-12-06, tools/REMOVED.md; the line hidden then)
+    const foot = !r.on ? "" : st === "on" ? `毎週月曜の ${r.at} に、この端末に届きます（先週に2日以上の記録があるとき）。` : pushWords(st).replace("通知アラーム", "お知らせ");
+    $("bd2WeekFoot").textContent = foot;
+    $("bd2WeekFoot").hidden = !foot;
   }
   function saveBd2Week(patch) { act(() => settings.set("bd2Week", { ...bd2Week(), ...patch, updatedAt: Date.now() })); renderBd2Week(); }
   $("bd2WeekOn").addEventListener("change", (ev) => { saveBd2Week({ on: ev.target.checked }); if (ev.target.checked && pushState() === "off") pushEnable().then(renderBd2Week); });
