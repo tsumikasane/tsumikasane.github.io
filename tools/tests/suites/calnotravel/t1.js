@@ -190,7 +190,8 @@ const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator
   await m.keyboard.press("Escape"); await wait(m, 400);
   await m.click("#homeSettings"); await wait(m, 700);
   const gear = await m.evaluate(() => document.getElementById("daySheet")?.innerText || document.body.innerText);
-  ok(!gear.includes("移動時間") && !gear.includes("出発") && gear.includes("夜のタイルは、あしたの準備です。"), "18. つみあげる's gear: no 「…移動時間のある予定の出発2時間前からも出ます。」, the words after it as before", gear.match(/.{0,30}(移動時間|出発).{0,30}/)?.[0]);
+  // (the words after it, 「夜のタイルは、あしたの準備です。…」: taken out at the user's call, 2026-12-07, homeshownote)
+  ok(!gear.includes("移動時間") && !gear.includes("出発") && gear.includes("きょうの準備") && gear.includes("夜のタイル"), "18. つみあげる's gear: no 「…移動時間のある予定の出発2時間前からも出ます。」, きょうの準備's and 夜のタイル's hours as before", gear.match(/.{0,30}(移動時間|出発).{0,30}/)?.[0]);
   ok(!m.errs.length && !m.real.length, "つみあげる: no page errors, the real notification server never asked", { errs: m.errs, real: m.real });
 
   // 19. つみあげる at 12:00 (out of the morning's hours, 1 hour 30 before 面接's time to leave): no きょうの準備

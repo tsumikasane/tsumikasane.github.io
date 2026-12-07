@@ -2215,6 +2215,7 @@ ul.wx3-places > li { padding: 0; }
 .wx-now small { display: inline-block; }
 .tile.h2-done .big, .tile.h2-done .big small, .tile.h2-done > .sub, .tile.h2-done .dt-val, .tile.h2-done .dt-val small { color: var(--muted); }
 #h2Set .ffield .unit { flex: none; }
+#h3Set:empty, #h4Set:empty { display: none; } /* (the places その3's and その4's settings had, kept empty: no gap of their own, so タイルの見本 comes as far under タイルの出し方's card as a heading after a card does, 24px; the words under that card taken out, 2026-12-07) */
 #tileList .h2-size { flex: none; min-height: 32px; margin-inline-start: 8px; padding: 0 10px; background: var(--fill); box-shadow: none; color: var(--fg); font-size: var(--t-foot); font-weight: 400; white-space: nowrap; }
 #homeTiles > .tile[data-tile="weather"]:not(.wide) .wx-week { display: none; }
 .h2-miss { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
@@ -53751,12 +53752,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         recRow("済んだタイル", done),
         recRow("きょうの準備", time("h2AmFrom", "amFrom", "きょうの準備を出しはじめる時刻"), { unit: "から" }),
         el("span", { class: "flabel", "aria-hidden": "true" }), el("div", { class: "ffield" }, time("h2AmTo", "amTo", "きょうの準備を出しおわる時刻"), el("span", { class: "unit" }, "まで")),
-        recRow("夜のタイル", time("h2PmFrom", "pmFrom", "あしたの準備を出しはじめる時刻"), { unit: "から" })),
-      el("p", { class: "group-foot" }, el("span", { class: "phrase" }, "日記を書いた、ルーティーンがぜんぶできた、などできょうの分が済んだタイルは、名前の横に✓が付いて文字が薄くなります。"),
-        el("span", { class: "phrase" }, "下の「まだ」「完了」では、きょう開いたタイルと、きょう記録を入れたタイルが完了に移ります（次の日は、また全部まだに戻ります）。"),
-        // (「きょうの準備は、この時間のほか、移動時間のある予定の出発2時間前からも出ます。」: taken out with 移動時間, 2026-12-03)
-        el("span", { class: "phrase" }, "夜のタイルは、あしたの準備です。"),
-        el("span", { class: "phrase" }, "タイルを長押しすると、その場で動かしたり、大きさを変えたり、隠したりできます。"))));
+        recRow("夜のタイル", time("h2PmFrom", "pmFrom", "あしたの準備を出しはじめる時刻"), { unit: "から" }))));
+    // (the words under them, 「日記を書いた、ルーティーンがぜんぶできた、などできょうの分が済んだタイルは、名前の横に✓が付いて
+    // 文字が薄くなります。下の「まだ」「完了」では、きょう開いたタイルと、きょう記録を入れたタイルが完了に移ります（次の日は、
+    // また全部まだに戻ります）。夜のタイルは、あしたの準備です。タイルを長押しすると、その場で動かしたり、大きさを変えたり、
+    // 隠したりできます。」: taken out at the user's call, 2026-12-07, tools/REMOVED.md; 「きょうの準備は、この時間のほか、移動
+    // 時間のある予定の出発2時間前からも出ます。」 among them, with 移動時間, 2026-12-03. A tile done marked as 済んだタイル says,
+    // まだ・完了, 夜のタイル's hours and what a tile held down opens stay)
   }
   function h2SetSync(force = false) {
     if (!$("h2Set")) return;

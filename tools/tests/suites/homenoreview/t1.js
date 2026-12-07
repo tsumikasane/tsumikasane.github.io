@@ -66,9 +66,10 @@ async function guard(p) {
   // 2. the gear's sheet: not among the tiles; 夜のタイル of あしたの準備 alone
   await p.click("#homeSettings"); await p.waitForTimeout(500);
   const set = await p.evaluate(() => ({ keys: [...document.querySelectorAll("#tileList li")].map((li) => li.dataset.key), list: document.getElementById("tileList").textContent,
-    pm: document.getElementById("h2PmFrom")?.getAttribute("aria-label"), foot: document.querySelector("#h2Set .group-foot")?.textContent || "" }));
+    pm: document.getElementById("h2PmFrom")?.getAttribute("aria-label"), h2: document.getElementById("h2Set")?.textContent || "" }));
   ok(!set.keys.includes("review") && !set.list.includes("きょうのふりかえり") && set.keys.includes("tomorrow"), "2. the gear's list of tiles: no きょうのふりかえり", set.keys);
-  ok(set.pm === "あしたの準備を出しはじめる時刻" && set.foot.includes("夜のタイルは、あしたの準備です。") && !set.foot.includes("ふりかえり"), "2. 夜のタイル: あしたの準備 alone", set);
+  // (「夜のタイルは、あしたの準備です。」 under タイルの出し方: taken out at the user's call, 2026-12-07, homeshownote)
+  ok(set.pm === "あしたの準備を出しはじめる時刻" && set.h2.includes("夜のタイル") && !set.h2.includes("ふりかえり"), "2. 夜のタイル: あしたの準備 alone", set);
   await p.screenshot({ path: out + "/homenoreview-settings.png" });
   await p.keyboard.press("Escape"); await p.waitForTimeout(400);
 

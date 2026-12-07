@@ -1,6 +1,7 @@
 // きょう まだ・完了 (the user's call, 2026-11-25), at the page itself (8765) and as a user would: the bar at the foot, the
 // tiles of each part, a tile with its record put in today or opened today in 完了, the presses that don't count, a check
 // on a tile (it stays a moment, then goes), メモ written, the next day, another device's, the guide and the settings' words
+// (both taken out at the user's calls; the settings' words, 2026-12-07: none there now)
 const { chromium } = require("playwright");
 const { URL0, P, phone, seed } = require("./lib");
 const { part, partNow, toTile, allTiles } = require("./parts");
@@ -118,10 +119,11 @@ async function open(b, when, d = data(), o = {}) {
   ok(foot[0] <= foot[1], "the last tile clear of the bar, scrolled to the foot", foot);
   await p.screenshot({ path: out + "/hp-todo-foot.png" });
 
-  // the gear's sheet says so (and the guide, このページでできること, till it was taken out at the user's call, 2026-11-30)
+  // the gear's sheet: no words on まだ・完了 (「下の「まだ」「完了」では、…」 under タイルの出し方, taken out at the user's call,
+  // 2026-12-07: homeshownote; the guide, このページでできること, 2026-11-30)
   await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(200);
   await p.click("#homeSettings"); await p.waitForTimeout(700);
-  ok((await p.textContent("#h2Set")).includes("下の「まだ」「完了」では、きょう開いたタイルと、きょう記録を入れたタイルが完了に移ります"), "the settings: まだ・完了 said");
+  ok(!(await p.textContent("#h2Set")).includes("下の「まだ」「完了」では"), "the settings: no 「下の「まだ」「完了」では、…」 (taken out)");
   await p.click("#sheetCancel").catch(() => {}); await p.keyboard.press("Escape"); await p.waitForTimeout(500);
   ok(!p.errs.length, "no page errors", p.errs);
 
