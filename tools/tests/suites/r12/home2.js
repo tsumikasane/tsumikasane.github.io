@@ -54,7 +54,8 @@ function forecast() {
   await route(p);
   await seed(p, {});
   let wx = await tileText(p, "weather");
-  ok(wx === "天気 いる場所のきょうの天気を出せます 天気を出す", "⑦ before: " + wx);
+  // (「いる場所のきょうの天気を出せます」 over 天気を出す: taken out at the user's call, 2026-12-07, tools/REMOVED.md)
+  ok(wx === "天気 天気を出す", "⑦ before: " + wx);
   await p.locator('.tile[data-tile="weather"] .wx-ask').click(); await p.waitForTimeout(1200);
   wx = await tileText(p, "weather");
   // (since 2026-11-12, fb4d107, the user's call: the tile has the next days under it, from きょう)

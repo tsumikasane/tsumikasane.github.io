@@ -21801,7 +21801,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function weatherTile() {
     const ask = (words) => el("button", { type: "button", class: "btn sm wx-ask", disabled: wxBusy, onclick: wxAsk }, wxBusy ? "調べています…" : words);
-    if (!wxPlace()) return tile("weather", null, null, wxError || "いる場所のきょうの天気を出せます", ask("天気を出す"));
+    // (no place yet: 天気を出す alone, or what went wrong over it; 「いる場所のきょうの天気を出せます」: taken out at the user's
+    // call, 2026-12-07, tools/REMOVED.md)
+    if (!wxPlace()) return tile("weather", null, null, wxError || null, ask("天気を出す"));
     const w0 = wxDay(todayKey);
     if (!w0) { wxFetch(); return tile("weather", null, null, wxError || "天気を調べています…", wxError ? el("button", { type: "button", class: "link-btn wx-ask", onclick: () => wxFetch(true) }, "もう一度") : null); }
     wxFetch(); // (an hour on, afresh)
@@ -24999,7 +25001,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月7日 12:23"; // 7a6e9339 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月7日 12:44"; // b208c829 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
