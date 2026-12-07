@@ -2722,7 +2722,10 @@ a.bt17-app { text-decoration: none; }
 .tg-ev { position: absolute; display: flex; flex-direction: column; align-items: stretch; min-height: 14px; margin: 0; padding: 1px 3px; overflow: hidden; border: 0; border-radius: 4px; border-inline-start: 3px solid var(--bc); background: color-mix(in srgb, var(--bc) 24%, var(--surface)); box-shadow: 0 0 0 1px var(--surface); color: var(--fg); font: inherit; text-align: start; cursor: pointer; }
 .tg-ev.plain { border-inline-start-color: transparent; }
 .tg-ev .t { flex: none; overflow: hidden; overflow-wrap: anywhere; font-size: calc(1rem - 5px); line-height: 1.25; font-weight: 600; }
-.tg-ev .tm { flex: none; overflow: hidden; white-space: nowrap; font-size: calc(1rem - 6px); line-height: 1.25; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tg-ev .tm { flex: none; white-space: normal; font-size: calc(1rem - 6px); line-height: 1.25; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* its start and end as two pieces (the user's call, 2026-12-07): a narrow column breaks the line between them, never inside one;
+   a piece may run into the block's own padding (the block clips) */
+.tg-ev .tm .phrase { white-space: nowrap; }
 .tg-ev.short { flex-direction: row; align-items: baseline; gap: 4px; padding-block: 0; }
 .tg-ev.short .t { flex: 0 1 auto; min-width: 0; white-space: nowrap; text-overflow: ellipsis; }
 .tg-ev:focus-visible { z-index: 2; }
@@ -20914,6 +20917,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       more.map((k, c) => (k ? el("button", { type: "button", class: "tg-more", style: `grid-column: ${c + 1}; grid-row: ${MAX + 1}`, "aria-label": `${fmtMDW(days[c])}のほかの ${k} 件を見る`, onclick: () => openDay(days[c], false) }, `+${k}`) : null))));
     // the hours: a column a day, its plans with a time as blocks (two at once side by side), now as a line across today's
     const shiftBy = shiftsByDay(first, last); // ①
+    // a block's time, its start and its end (the user's call, 2026-12-07: 「カレンダーの時間表示について、開始時間に加えて
+    // 終了時間も表示して」; in 7日 and 5日 the start alone till then), 13:00〜 and 15:00 as two pieces kept whole, the line
+    // broken between them in a narrow column (7日, 5日, two at once), on one line where they fit
+    const tgTime = (w) => { const i = w.indexOf("〜"); return (i > 0 && i < w.length - 1 ? [w.slice(0, i + 1), w.slice(i + 1)] : [w]).map((x) => el("span", { class: "phrase" }, x)); };
     const cols = days.map((d) => {
       const blocks = [...(turnsBy.get(d) || []).filter((t) => t.days === 1 && t.e.time).map((t) => {
         const s = minOf(t.e.time), end = t.e.endTime && t.e.endTime > t.e.time ? minOf(t.e.endTime) : s;
@@ -20929,14 +20936,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
             return el("button", { type: "button", class: "tg-ev shift" + (x.end - x.s <= 45 ? " short" : "") + (blocks.some((y) => y !== x && y.s < x.end && x.s < y.end) ? " clash" : ""),
               style: `top: ${x.s / 14.4}%; height: ${(Math.min(x.end, 1440) - x.s) / 14.4}%; left: ${(x.c / x.n) * 100}%; width: ${100 / x.n}%; --bc: ${cjHue(sx)}`,
               "data-shift": x.p.first ? sx.id : null, "aria-label": `${name}の勤務（${shiftText(sx)}）を編集`, onclick: (ev) => openRecEdit("shift", sx.id, ev.detail === 0) },
-              el("span", { class: "t" }, name), n >= 5 && x.end - x.s <= 45 ? null : el("span", { class: "tm" }, !x.p.first ? `〜${sx.end}` : n >= 5 ? sx.start : shiftText(sx)));
+              el("span", { class: "t" }, name), n >= 5 && x.end - x.s <= 45 ? null : el("span", { class: "tm" }, tgTime(!x.p.first ? `〜${sx.end}` : shiftText(sx))));
           }
           const e = x.t.e, l = labelOf(e), when = turnTimeText(x.t);
           return el("button", { type: "button", class: "tg-ev" + (l ? "" : " plain") + (x.end - x.s <= 45 ? " short" : "") + (e.ten ? " ten" : "") + (cal4Cx(e, x.t.start) ? " cx" : "") + (blocks.some((y) => y !== x && y.s < x.end && x.s < y.end && !(y.t && cal4Cx(y.t.e, y.t.start))) && !cal4Cx(e, x.t.start) ? " clash" : ""),
             style: `top: ${x.s / 14.4}%; height: ${(Math.min(x.end, 1440) - x.s) / 14.4}%; left: ${(x.c / x.n) * 100}%; width: ${100 / x.n}%; --bc: ${labelHue(l)}`,
             "data-ev": e.id + "|" + x.t.start, "aria-label": `「${e.title}」を編集（${when}${l ? "・" + l.name : ""}${e.place ? "・場所 " + e.place : ""}）`, onclick: (ev) => editFromGrid(e.id, x.t.start, d, ev.detail === 0) },
             // (a short one in 7日 and 5日's narrow columns: its name alone, its place showing its time)
-            el("span", { class: "t" }, cal4NameEl(x.t)), n >= 5 && x.end - x.s <= 45 ? null : el("span", { class: "tm" }, n >= 5 ? e.time : when)); // (カレンダー その2 ⑥ the line at its foot: taken out, 2026-12-03)
+            el("span", { class: "t" }, cal4NameEl(x.t)), n >= 5 && x.end - x.s <= 45 ? null : el("span", { class: "tm" }, tgTime(when))); // (カレンダー その2 ⑥ the line at its foot: taken out, 2026-12-03)
         }),
         d === todayKey ? el("div", { class: "tg-now", style: `top: ${nowMinutes() / 14.4}%` }) : null);
     });
@@ -24978,7 +24985,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 1:38"; // 28dc751f (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 1:57"; // 55736000 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
