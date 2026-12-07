@@ -67,16 +67,10 @@ const redraw = async (p) => { await W(p, "redraw"); await p.waitForTimeout(200);
   const fb = await p.evaluate(() => (JSON.parse(localStorage.getItem("tsumikasane:settings") || "[]").find((x) => x.id === "wxWearFb") || {}).list || null);
   ok(JSON.stringify(fb) === JSON.stringify([{ d: "2026-11-12", v: 1 }, { d: "2026-11-13", v: 1 }]), "⑦ what was put in kept", fb);
 
-  // ② the month gone by
-  ok((await txt(p, ".wx4-mcount")) === "晴れ21日・くもり3日・雨6日10/15（木）〜11/13（金）（雨と雪は1mm以上の日）", "② the days by their weather", await txt(p, ".wx4-mcount"));
-  ok((await txt(p, ".wx4-mtemp")) === "いちばん暑かったのは10/20（火）（26°）いちばん寒かったのは11/10（火）（3°）" && (await txt(p, ".wx4-mrain")) === "雨の量は、合わせて30mm", "② the warmest, the coldest, the rain", [await txt(p, ".wx4-mtemp"), await txt(p, ".wx4-mrain")]);
-  await p.click(".wx4-month-cal summary"); await p.waitForTimeout(200);
-  const cal = await p.$$eval(".wx4-cd", (l) => l.map((x) => x.getAttribute("aria-label")));
-  ok(cal.length === 30 && cal[0] === "10月15日（木）、晴れ、最高20度、最低10度" && cal[4] === "10月19日（月）、雨、最高20度、最低10度、5ミリ" && (await p.$$eval(".wx4-cal > span:not(.wx4-wd)", (l) => l.length)) === 4, "② the calendar (Sunday first: 4 blank)", cal.slice(0, 5));
-  await redraw(p);
-  ok(await p.evaluate(() => document.querySelector(".wx4-month-cal").open), "② kept open as the page is drawn again");
-  await p.locator(".wx4-month").scrollIntoViewIfNeeded();
-  await p.screenshot({ path: out + "/wx4-month.png" });
+  // ② the month gone by (この1か月: the days by their weather, the warmest and the coldest, the rain, カレンダーで見る): taken out
+  // at the user's call (2026-12-07, tools/REMOVED.md; wxnomonth); the month itself still asked for, for 天気と記録（この1か月）
+  ok(!(await p.$(".wx4-month, .wx4-mcount, .wx4-mtemp, .wx4-mrain, .wx4-month-cal, .wx4-cal, .wx4-cd")) && !(await p.$$eval("#calPanelBody h3.group-head", (l) => l.some((x) => x.textContent === "この1か月")))
+    && !/雨と雪は1mm以上の日|いちばん暑かったのは|いちばん寒かったのは|雨の量は、合わせて|カレンダーで見る/.test(await txt(p, "#calPanelBody")), "② (taken out) no この1か月 (its heading, lines, calendar)", (await txt(p, "#calPanelBody")).match(/いちばん暑かったのは|カレンダーで見る/));
 
   // ③ the way there and back
   await p.locator("#wx4ComOn").scrollIntoViewIfNeeded();

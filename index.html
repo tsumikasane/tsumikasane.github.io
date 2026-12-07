@@ -2156,14 +2156,7 @@ ul.wx5-long > li { display: grid; grid-template-columns: 6.6em 22px minmax(0, 1f
 .wx4-hhead > span:not(.wx-icon) { color: var(--muted); font-size: var(--t-sub); }
 .wx4-hhead .link-btn { margin-inline-start: auto; min-height: 32px; }
 .wx4-hour .wx-dl dd { overflow-wrap: anywhere; }
-.wx4-month-cal > summary { display: flex; align-items: center; min-height: 40px; color: var(--accent); cursor: pointer; }
-.wx4-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px 2px; margin-top: 4px; text-align: center; font-variant-numeric: tabular-nums; }
-.wx4-wd { font-size: var(--t-foot); color: var(--muted); }
-.wx4-cd { display: grid; justify-items: center; gap: 2px; padding: 4px 0; }
-.wx4-cd .wx4-dn { font-size: var(--t-foot); }
-.wx4-cd .wx4-dn.sun { color: var(--warn); }
-.wx4-cd .wx4-dn.sat { color: var(--sat); }
-.wx4-cd .wx4-dt { font-size: 10px; color: var(--muted); white-space: nowrap; }
+/* (この1か月's カレンダーで見る, .wx4-month-cal and .wx4-cal: taken out with it, 2026-12-07) */
 /* 天気 その3 */
 .wx3-seg { margin: 0 0 6px; }
 .wx3-seg button { min-height: 32px; font-size: var(--t-sub); }
@@ -25005,7 +24998,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月7日 16:41"; // fb3308e9 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月7日 17:06"; // c8acf803 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -51585,7 +51578,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           el("span", { class: "wx-w" }, x.word), el("span", { class: "wx-hl" }, `${x.hi}° / ${x.lo}°`), el("span", { class: "wx-p" }, `${x.rain}%`), wx2Bar(week, x), wxEight ? wx8Tag(x) : null)); // (天気 その2 ⑩; その8 ④'s name under the day, where the word's room cut it short)
       }))] : null,
       wxEleven ? wx11KeepLong(place) : null, wxSeven ? wx7RainPlans() : null, wxNine ? wx9OutPlansEl() : null, // (天気 その7 ④; その5 ① 2週間 taken out 2026-11-25; その13 ⑩ 先の日の天気, 2026-12-02; その3 ③ 外に出やすい日・洗濯日和 and その8 ⑧ 季節のめやす, 2026-12-07)
-      wxThree ? wx3Places(place) : null, wxSix ? wx6Other(place) : null, wxFour ? wx4Month(place) : null, wxThirteen ? wx13Records(place) : null); // (その6 ⑧; その7 ⑧ 天気とラン taken out, 2026-11-30) // (天気 その3 ③②, その4 ⑧②)
+      wxThree ? wx3Places(place) : null, wxSix ? wx6Other(place) : null, wxThirteen ? wx13Records(place) : null); // (その6 ⑧; その7 ⑧ 天気とラン taken out, 2026-11-30; その4 ② この1か月, 2026-12-07) // (天気 その3 ③②, その4 ⑧)
     // (天気 その5 ⑩ きのうの答え合わせ, and the page's foot under it, 「天気と空気は Open-Meteo の予報です。…」: taken out at
     // the user's call, 2026-12-02, tools/REMOVED.md; Open-Meteo is still named in privacy.html (in つみあげる's settings, the
     // words under 天気 naming it, and those under this page's 場所: taken out at the user's call, 2026-12-07))
@@ -52107,13 +52100,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   setTimeout(() => wx3AutoPlace(), 1500); // (the app opened: the place followed, where it may)
 
   // ---------- 天気 その4 ①〜⑩ (the user's calls, 2026-11-14): the day against its normal and last year's (①), the month
-  // gone by (②), the weather on the way there and back (③), an evening's notification of tomorrow (④), an hour pressed
+  // gone by (②; この1か月 itself taken out at the user's call, 2026-12-07, the month kept for その13 ⑧), the weather on the way there and back (③), an evening's notification of tomorrow (④), an hour pressed
   // in full (⑤), the hours the UV is strong (⑥), what to wear fitted by the person's own 暑かった・寒かった (⑦; where they were
   // put in taken out with 服装のめやす, 2026-11-27), (⑧ how sure
   // the forecast is: taken out, 2026-11-24), 気象庁's 警報・注意報 for the place (⑨), and a notification as the rain stops (⑩). The forecast as
   // before (v5 asks for UV by the hour); Open-Meteo's archive for the normals and its models side by side, the place's
   // 市区町村 from 国土地理院, each kept on this device with the place. Function declarations and var ----------
-  var wxFour = false, wx4Hour = null, wx4MonthOpen = false;
+  var wxFour = false, wx4Hour = null; // (wx4MonthOpen, この1か月's カレンダーで見る kept open as the page is drawn again: taken out with it, 2026-12-07)
   const wx4Jobs = {};
   const wx4Sign = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "±0");
   const wx4Ph = (t) => el("span", { class: "phrase" }, t);
@@ -52180,8 +52173,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("small", {}, el("br"), `平年（過去10年の同じころ）は ${Math.round(n.hi)}° / ${Math.round(n.lo)}°${ly ? "。" + ly : ""}`));
   }
 
-  // ② the month gone by: the 30 days before today as they were (Open-Meteo's own record of them, kept for the day): the
-  // days by their weather (雨 and 雪 a day of 1 mm and more), the warmest and the coldest, the rain in all, and a calendar
+  // ② the month gone by: the 30 days before today as they were (Open-Meteo's own record of them, kept for the day), for
+  // 天気と記録（この1か月） (その13 ⑧), each day 雨 or 雪 with 1 mm and more (wx4Kind). The section it was drawn in, この1か月
+  // (晴れ ○日・くもり ○日・雨 ○日 ○/○〜○/○（雨と雪は 1 mm 以上の日）, いちばん暑かったのは …・いちばん寒かったのは …, 雨の量は、
+  // 合わせて ○ mm, カレンダーで見る), taken out at the user's call, 2026-12-07, tools/REMOVED.md
   function wx4MonthDays(place) {
     const kept = wx4Kept("wxMonth", place);
     wx4Get("wxMonth", place, `https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum&past_days=31&forecast_days=1&timezone=auto`,
@@ -52193,29 +52188,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       .filter((x) => x.d >= from && x.d < todayKey && x.hi != null && x.lo != null).map((x) => ({ ...x, hi: Math.round(x.hi), lo: Math.round(x.lo) }));
   }
   const wx4Kind = (x) => (x.mm >= 1 ? (x.code != null && WX_SNOW(x.code) ? "snow" : "rain") : x.code != null && x.code <= 2 ? "sun" : "cloud");
-  const WX4_KINDS = [["sun", "晴れ"], ["cloud", "くもり"], ["rain", "雨"], ["snow", "雪"]];
-  function wx4Month(place) {
-    const days = wx4MonthDays(place);
-    if (!days || days.length < 7) return null;
-    const n = { sun: 0, cloud: 0, rain: 0, snow: 0 };
-    for (const x of days) n[wx4Kind(x)]++;
-    const hot = days.reduce((a, x) => (x.hi > a.hi ? x : a)), cold = days.reduce((a, x) => (x.lo < a.lo ? x : a)), mm = sum(days, (x) => x.mm);
-    const ws = weekStart(), lead = (parseYmd(days[0].d).getDay() - ws + 7) % 7;
-    const cal = el("div", { class: "wx4-cal", role: "list", "aria-label": "この1か月の天気" },
-      Array.from({ length: 7 }, (_, i) => el("span", { class: "wx4-wd", "aria-hidden": "true" }, WD[(ws + i) % 7])),
-      Array.from({ length: lead }, () => el("span", { "aria-hidden": "true" })),
-      days.map((x) => {
-        const k = wx4Kind(x), wd = parseYmd(x.d).getDay(), word = (WX4_KINDS.find(([y]) => y === k) || [])[1];
-        return el("div", { role: "listitem", class: "wx4-cd", "aria-label": `${fmtMDW(x.d)}、${word}、最高${x.hi}度、最低${x.lo}度${x.mm >= 1 ? `、${Math.round(x.mm)}ミリ` : ""}` },
-          el("span", { class: "wx4-dn" + (wd === 0 || holidayName(x.d) ? " sun" : wd === 6 ? " sat" : ""), "aria-hidden": "true" }, Number(x.d.slice(5, 7)) !== Number(days[0].d.slice(5, 7)) && Number(x.d.slice(8)) === 1 ? fmtMD(x.d) : String(Number(x.d.slice(8)))),
-          el("span", { class: "wx-icon " + k, "aria-hidden": "true" }, icon(k, 16)), el("span", { class: "wx4-dt", "aria-hidden": "true" }, `${x.hi}/${x.lo}`));
-      }));
-    return [el("h3", { class: "group-head" }, "この1か月"), el("div", { class: "card wx-lines wx4-month" },
-      wx3Line("cal-month", WX4_KINDS.filter(([k]) => n[k]).map(([k, w]) => `${w} ${n[k]}日`).join("・"), `${fmtShort(days[0].d)}〜${fmtShort(days[days.length - 1].d)}（雨と雪は 1 mm 以上の日）`, "wx4-mcount"),
-      wx3Line("sun", `いちばん暑かったのは ${fmtShort(hot.d)}（${hot.hi}°）`, `いちばん寒かったのは ${fmtShort(cold.d)}（${cold.lo}°）`, "wx4-mtemp"),
-      mm >= 1 ? wx3Line("rain", `雨の量は、合わせて ${Math.round(mm)} mm`, "", "wx4-mrain") : null,
-      el("details", { class: "wx4-month-cal", open: wx4MonthOpen, ontoggle: (ev) => { wx4MonthOpen = ev.target.open; } }, el("summary", {}, "カレンダーで見る"), cal))];
-  }
 
   // ③ the way there and back: two times kept with the account's settings (weekdays alone, but for 祝日, if so set): the
   // weather at those hours on the page, on きょう's tile and in the morning's notification when rain is likely
@@ -52653,7 +52625,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     ["plans", "予定の天気", (t) => t === "予定の時間の天気"], ["night", "夜の空", (t) => t === "夜の空"],
     ["events", "空のイベント", (t) => t === "空のイベント"], ["week", "1週間", (t) => t === "1週間"], // (["glow", "朝焼け・夕焼け"]: taken out at the user's call 2026-12-07)
     ["rainplans", "雨の日の予定", (t) => t.startsWith("雨の日の予定")], ["places", "登録した場所", (t) => t === "登録した場所のきょう"],
-    ["other", "ほかの場所", (t) => t === "ほかの場所の1週間"], ["month", "この1か月", (t) => t === "この1か月"]];
+    ["other", "ほかの場所", (t) => t === "ほかの場所の1週間"]]; // (["month", "この1か月"]: taken out at the user's call 2026-12-07)
     // (["check", "答え合わせ"]: きのうの答え合わせ, taken out at the user's call 2026-12-02)
   function wx7Hidden() { const v = settings.get("wxHide"); return Array.isArray(v && v.keys) ? v.keys.filter((k) => typeof k === "string") : []; }
   function wx7HidePut(key, hide) {
@@ -52869,7 +52841,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // (⑧ the season's signs, from the week against the month gone by (その4's record of it), under 1週間, 「季節のめやす：…」:
   // winter clothes, summer clothes, heating or cooling, a frozen morning: taken out with その3 ③ at the user's call,
-  // 2026-12-07, tools/REMOVED.md. Nothing was kept of it; その4 ②'s month gone by stays, for この1か月 and その13 ⑧)
+  // 2026-12-07, tools/REMOVED.md. Nothing was kept of it; その4 ②'s month gone by stays, for その13 ⑧ (この1か月 itself taken out, 2026-12-07))
 
   // ⑨ the morning's notification on 土日・祝日 at a time of its own (with 朝の天気のお知らせ's settings, on this device)
   function wx8MornAt(m, d) { const wd = parseYmd(d).getDay(); return m.weAt && (wd === 0 || wd === 6 || !!holidayName(d)) ? m.weAt : m.at; }
@@ -53231,7 +53203,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ⑥ the sections in the user's order (the account's settings), moved up and down under the page; none kept, the page's
   // own (as renderWxPage draws them); a section not in the order kept goes after the one before it in the page's
   const WX11_PAGE = ["hours", "rain", "out", "commute", "plans", "night", "events", "week", "rainplans", "outplans",
-    "places", "other", "month", "records"]; // (glow, 2026-12-07; check, 2026-12-02; ahead, 2026-12-02; rest and runs, 2026-11-30; bousai・outing・past taken out, 2026-11-24; take・long・words, 2026-11-25; wear, 2026-11-27)
+    "places", "other", "records"]; // (month and glow, 2026-12-07; check, 2026-12-02; ahead, 2026-12-02; rest and runs, 2026-11-30; bousai・outing・past taken out, 2026-11-24; take・long・words, 2026-11-25; wear, 2026-11-27)
   const wx11Fill = (base, ref) => {
     const out = [...new Set(base.filter((k) => ref.includes(k)))];
     ref.forEach((k, i) => { if (out.includes(k)) return; let j = -1; for (let p = i - 1; p >= 0 && j < 0; p--) j = out.indexOf(ref[p]); out.splice(j + 1, 0, k); });
