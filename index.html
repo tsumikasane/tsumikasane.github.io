@@ -22074,7 +22074,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (homeThree) { h3SetBuild(); h3SetSync(); } // (きょう その3 ⑨)
     if (homeFour) h4SetBuild(); // (きょう その4: the place ② had; その5's goes after it)
     if (homeFive) { h5SetBuild(); h5SetSync(); } // (きょう その5 ②⑨)
-    if (homeSix) { h6SetBuild(); h6SetSync(); } // (きょう その6 ①②③⑦)
+    // (きょう その6 ② よく使う順 here: taken out at the user's call, 2026-12-07, tools/REMOVED.md)
     const list = $("tileList");
     if (tileDrag) return;
     const a = list.contains(document.activeElement) ? document.activeElement : null, focusKey = a?.closest("li")?.dataset.key, onGrip = a?.classList.contains("grip"), onSize = a?.classList.contains("h2-size");
@@ -25001,7 +25001,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月7日 12:44"; // b208c829 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月7日 13:21"; // 5dc67149 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -54737,25 +54737,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("h2TileNo").focus();
   }
 
-  // ② the tiles in the order they are pressed in (this device's counts), at a press in the gear's sheet, 元に戻す
-  const H6_USE = LS_PREFIX + "h6use";
-  function h6Uses() { const v = lsJson(H6_USE); return v && typeof v === "object" ? v : {}; }
-  function h6UseTop() { const u = h6Uses(); return Object.entries(u).filter(([k, n]) => homeTile(k) && num(n) > 0).sort((a, b) => num(b[1]) - num(a[1])); }
-  function h6SortByUse() {
-    const u = h6Uses(), top = h6UseTop();
-    if (!top.length) { flash("まだ数えられていません。タイルを使うと、この端末で押した回数を数えます"); return; }
-    const was = homePrefs().order, now = homeTileOrder(), next = [...now].sort((a, b) => num(u[b]) - num(u[a]));
-    saveHomePrefs({ order: next });
-    flash("タイルを、よく使う順に並べました", () => saveHomePrefs({ order: was }));
-  }
-  $("homeTiles").addEventListener("click", (ev) => {
-    if (!homeSix) return;
-    const t = ev.target.closest?.("#homeTiles > .tile");
-    if (!t || !ev.target.closest("button, a[href], input, textarea")) return;
-    const u = h6Uses(), k = t.dataset.tile;
-    u[k] = num(u[k]) + 1;
-    lsJsonPut(H6_USE, u);
-  }, true);
+  // (② よく使う順, the tiles put in the order they were pressed in (this device's counts) at a press in the gear's sheet
+  // (タイルを、よく使う順に並べる, and the tiles pressed most said under it): taken out at the user's call, 2026-12-07,
+  // tools/REMOVED.md. The presses are counted no more; what a device counted (h6use) and an order made by it are kept as
+  // they are)
 
   // (③ the tiles' look, as they are, compact (more on a screen) or with larger words: taken out at the user's call,
   // 2026-11-27, tools/REMOVED.md, the tiles as they are again. The one picked, homePrefs' look, is kept as it was, read by
@@ -54872,21 +54857,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // page as a tile at the user's call, 2026-12-05 (「つみあげるページのその他の「置き時計」について、勉強ページにタイルとして
   // 移してほしい」); its button on the line under the date gone with it, nothing being left in it to open)
 
-  // ② in the gear's sheet, under その5's. (③ タイルの表示 (ふつう・コンパクト・大きい文字 and its words) and ① 出すときを決めた
-  // タイル (the tiles with a when, いつも出す on each, and its words) here: taken out at the user's call, 2026-11-27,
-  // tools/REMOVED.md; a tile's 出すとき stays in its 長押し menu)
-  function h6SetBuild() {
-    if ($("h6Set") || !$("h5Set")) return;
-    $("h5Set").after(el("div", { id: "h6Set" },
-      el("h3", { class: "group-head" }, "よく使う順"),
-      el("ul", { class: "list card" }, el("li", { class: "btn-row" }, el("button", { type: "button", class: "row-btn", id: "h6SortUse", onclick: h6SortByUse }, "タイルを、よく使う順に並べる"))),
-      el("p", { class: "group-foot", id: "h6UseNote" })));
-  }
-  function h6SetSync() {
-    if (!$("h6Set")) return;
-    const top = h6UseTop().slice(0, 3);
-    setChildren($("h6UseNote"), top.length ? `この端末でよく押すタイル：${top.map(([k, n]) => `${homeTile(k).label}（${n}回）`).join("、")}` : "この端末でタイルを押した回数から並べます。まだ数えていません。");
-  }
+  // (その6's in the gear's sheet, under その5's: ② よく使う順 (タイルを、よく使う順に並べる): taken out at the user's call,
+  // 2026-12-07; ③ タイルの表示 (ふつう・コンパクト・大きい文字 and its words) and ① 出すときを決めたタイル (the tiles with a
+  // when, いつも出す on each, and its words): 2026-11-27, tools/REMOVED.md. A tile's 出すとき stays in its 長押し menu)
   homeSix = true;
   if (tab === "home") draw(() => renderHome());
 

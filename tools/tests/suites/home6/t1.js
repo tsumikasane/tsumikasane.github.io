@@ -30,8 +30,6 @@ async function open(b, when) {
   await seed(p, D.all(), "home"); await p.waitForTimeout(1000);
   return p;
 }
-// the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
-const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
 (async () => {
   const b = await chromium.launch();
   let p = await open(b, "2026-11-14T10:00:00+09:00");
@@ -48,12 +46,12 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok((await H(p, "prefs")).when?.weather === "pm" && !(await shown(p)).includes("weather"), "① 夜だけ: kept, not shown at 10:00");
   ok(flat(await p.textContent("#status")).includes("「天気」を夜だけ出します（いまは出ません）"), "① said", await p.textContent("#status"));
   // ⑧ the guide and ② the settings. (① 出すときを決めたタイル, the tiles with a when and いつも出す on each, and ③ タイルの表示,
-  // ふつう・コンパクト・大きい文字, with their words: taken out at the user's call, 2026-11-27, tools/REMOVED.md; よく使う順
-  // and the tiles' list, its note of when, kept)
+  // ふつう・コンパクト・大きい文字, with their words: taken out at the user's call, 2026-11-27, tools/REMOVED.md; ② よく使う順,
+  // 2026-12-07; the tiles' list, its note of when, kept)
   await p.click("#homeSettings"); await p.waitForTimeout(700);
   const gear = flat(await p.evaluate(() => document.getElementById("daySheet").innerText));
   ok(!gear.includes("出すときを決めたタイル") && !gear.includes("朝だけ・夜だけ・平日だけなどにできます") && !(await p.$("#h6WhenList")), "① no 出すときを決めたタイル in the gear's sheet", gear.slice(0, 160));
-  ok(!(await p.$("#h6Look")) && !gear.includes("タイルの表示") && !gear.includes("コンパクト") && !gear.includes("大きい文字") && gear.includes("よく使う順") && !!(await p.$("#h6SortUse")), "③ no タイルの表示 (よく使う順 kept)");
+  ok(!(await p.$("#h6Look")) && !gear.includes("タイルの表示") && !gear.includes("コンパクト") && !gear.includes("大きい文字") && !gear.includes("よく使う順") && !(await p.$("#h6Set, #h6SortUse, #h6UseNote")), "③ no タイルの表示 (② よく使う順: taken out too, 2026-12-07)");
   ok(flat(await p.textContent('#tileList li[data-key="weather"]')).includes("夜だけ"), "① its note in the tiles' list");
   await closeSheet(p);
   const ws = await p.evaluate(() => { const v = JSON.parse(localStorage.getItem("tsumikasane:settings") || "[]"); return v.find((x) => x.id === "home")?.when || {}; });
@@ -107,18 +105,19 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   // ⑩ the day as a picture (1日のまとめを画像で送る): taken out at the user's call (2026-11-30, tools/REMOVED.md)
   ok(!(await p.$("#h6MoreBtn, .h6-pic-btn")) && !(await homeText(p)).includes("1日のまとめを画像で送る"), "⑩ no 1日のまとめを画像で送る (taken out); no その他 (置き時計, its last item, moved to 勉強's page, 2026-12-05)");
 
-  // ② the order of use
-  // (on メモ: 書く, 保存 and 消す. 水分, pressed before, was taken out 2026-11-20, and きょうの気分 before it, 2026-11-19;
-  // the presses are said in the gear's sheet as it is drawn again with the records, so the memo is kept and then emptied)
+  // ② the order of use (よく使う順: タイルを、よく使う順に並べる, from this device's count of the presses on each tile): taken
+  // out at the user's call (2026-12-07, tools/REMOVED.md): presses on メモ (書く, 保存 and 消す) counted no more, what was
+  // counted before (h6use) left as it is; nothing of it in the gear's sheet; the order as it was
+  await p.evaluate((P) => localStorage.setItem(P + "h6use", JSON.stringify({ journal: 5 })), P);
+  const order0 = JSON.stringify((await H(p, "prefs")).order ?? null);
   await p.click('.tile[data-tile="h4memo"] .h4-memo-write'); await p.waitForTimeout(300);
   await p.fill("#h4MemoIn", "牛乳"); await p.click('.tile[data-tile="h4memo"] .h4-memo-save'); await p.waitForTimeout(400);
   await p.click('.tile[data-tile="h4memo"] .h4-memo-clear'); await p.waitForTimeout(400);
-  ok((await H(p, "uses")).h4memo >= 3, "② presses counted", await H(p, "uses"));
+  ok((await p.evaluate((P) => localStorage.getItem(P + "h6use"), P)) === JSON.stringify({ journal: 5 }), "② presses not counted; what was counted before left as it is", await p.evaluate((P) => localStorage.getItem(P + "h6use"), P));
   await p.click("#homeSettings"); await p.waitForTimeout(600);
-  ok(flat(await p.textContent("#h6UseNote")).startsWith("この端末でよく押すタイル：メモ（"), "② the counts said", await p.textContent("#h6UseNote"));
-  await p.click("#h6SortUse"); await p.waitForTimeout(400);
-  ok((await H(p, "prefs")).order?.[0] === "h4memo", "② メモ first", (await H(p, "prefs")).order?.slice(0, 3));
-  ok(await noUndo(p), "② said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
+  const gear2 = flat(await p.evaluate(() => document.getElementById("daySheet").innerText));
+  ok(!gear2.includes("よく使う順") && !gear2.includes("この端末でよく押すタイル") && !gear2.includes("押した回数") && !(await p.$("#h6Set, #h6SortUse, #h6UseNote")), "② no よく使う順 in the gear's sheet");
+  ok(JSON.stringify((await H(p, "prefs")).order ?? null) === order0, "② the order as it was");
   await closeSheet(p);
 
   // ⑨ the place on きょう kept: カレンダー and back
