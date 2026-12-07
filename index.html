@@ -2014,6 +2014,7 @@ ul.wx-days > li { padding: 0; }
 .tile ul.h5-year li { grid-template-columns: 6.5em auto minmax(0, 1fr); }
 .h5-set-name { display: grid; gap: 2px; text-align: start; }
 .h5-set-name small { font-size: var(--t-foot); color: var(--muted); font-weight: 400; }
+#h5Set > form.add { margin-top: 12px; } /* (誕生日・記念日 apart from the sets' list, the words between them taken out, 2026-12-07; 12px as #wxMoreBox's) */
 /* きょう その6 */
 /* (③ タイルの表示, .h6-compact and .h6-large on the tiles: taken out at the user's call, 2026-11-27, tools/REMOVED.md) */
 /* (④ 数字をかくす, the tiles' figures blurred (.h6-hide, .h6-secret) and 数字を出す (.h6-show-btn): taken out at the user's call,
@@ -25003,7 +25004,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月7日 13:37"; // 95fd8e6e (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月7日 13:47"; // 0ff0f2e5 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -54689,9 +54690,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("h3", { class: "group-head" }, "タイルの見本"),
       el("ul", { class: "list card h5-sets" }, H5_SETS.map(([id, name, words]) => el("li", { class: "btn-row" },
         el("button", { type: "button", class: "row-btn", "data-set": id, onclick: () => h5ApplySet(id) }, el("span", { class: "h5-set-name" }, name, el("small", {}, words)))))),
-      // (（元に戻せます） after 出します: taken out at the user's call, 2026-12-03, the message's 元に戻す gone since 2026-12-02)
-      el("p", { class: "group-foot" }, el("span", { class: "phrase" }, "押すと、その見本のタイルだけを出します。"), el("span", { class: "phrase" }, "出したあとで、上の一覧から1つずつ選びなおせます。"),
-        el("span", { class: "phrase" }, "タイルを長押しすると、名前と数字だけに「たたむ」こともできます。")),
+      // (the words under them, 「押すと、その見本のタイルだけを出します。出したあとで、上の一覧から1つずつ選びなおせます。タイ
+      // ルを長押しすると、名前と数字だけに「たたむ」こともできます。」: taken out at the user's call, 2026-12-07, tools/REMOVED.md;
+      // their （元に戻せます） after 出します, 2026-12-03. The sets, the list above and 長押し's たたむ stay)
       el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() },
         recRow("誕生日・記念日", switchEl({ id: "h5AnnivOn", onchange: (ev) => saveHomePrefs({ noAnniv: !ev.target.checked }) })))));
     // (the words under 誕生日・記念日, 「カレンダーの毎年の予定（誕生日・記念日）を、日付の下に1週間前から出します。」: taken out

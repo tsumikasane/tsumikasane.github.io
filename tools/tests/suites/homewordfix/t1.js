@@ -1,7 +1,7 @@
 // つみあげる's words made right (the user's call, 2026-12-03: 「12と14を直して」, of the offers waiting for an answer). 12:
-// the gear's タイルの見本, the words under them 「押すと、その見本のタイルだけを出します。」, no 「（元に戻せます）」 (the
-// message's 元に戻す gone since 2026-12-02), the two after it as before; a 見本 pressed: its tiles alone and the message with
-// no 元に戻す, as the words now say. 14: the リンク tile's words with no ボタン (its links a list since 2026-12-03): with
+// the gear's タイルの見本, the words under them 「押すと、その見本のタイルだけを出します。」 with no 「（元に戻せます）」 (the
+// message's 元に戻す gone since 2026-12-02); the words under them all taken out at the user's call, 2026-12-07
+// (suites/homesetsnote): none now; a 見本 pressed: its tiles alone and the message with no 元に戻す. 14: the リンク tile's words with no ボタン (its links a list since 2026-12-03): with
 // none, 「大学のページや時刻表など、よく開くサイトを並べておけます」 (taken out at the user's call, 2026-12-06: no words now) and 足す; its このタイルについて, 「よく開くサイトの一覧。
 // 押すと、そのサイトを開く」; one put in, a list as before. No sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
@@ -12,7 +12,8 @@ let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const today = "2026-12-03";
 const NONE_WORDS = "大学のページや時刻表など、よく開くサイトを並べておけます", ABOUT = "よく開くサイトの一覧。押すと、そのサイトを開く";
-const SET_FOOT = ["押すと、その見本のタイルだけを出します。", "出したあとで、上の一覧から1つずつ選びなおせます。", "タイルを長押しすると、名前と数字だけに「たたむ」こともできます。"];
+const SET_FOOT = [ // (taken out, 2026-12-07)
+  "押すと、その見本のタイルだけを出します。", "出したあとで、上の一覧から1つずつ選びなおせます。", "タイルを長押しすると、名前と数字だけに「たたむ」こともできます。"];
 const wait = (p, ms) => p.waitForTimeout(ms);
 const tileLook = (p) => p.evaluate(() => {
   const t = document.querySelector('#homeTiles > .tile[data-tile="h5links"]');
@@ -55,10 +56,11 @@ async function device(b) {
   t = await tileLook(p);
   ok(t && JSON.stringify(t.links) === '["大学"]' && t.edit === "編集" && t.sub === null && !t.text.includes("ボタン") && !t.wide, "3. one put in: the list as before (大学, 編集), no sideways scroll", t);
 
-  // ---- 12. the gear's タイルの見本: the words under them
+  // ---- 12. the gear's タイルの見本: the words under them (「押すと、その見本のタイルだけを出します。」, with no （元に戻せます）
+  // since 2026-12-03) taken out at the user's call, 2026-12-07 (suites/homesetsnote): none
   await p.click("#homeSettings"); await wait(p, 700);
-  const foot = await p.evaluate(() => { const f = document.querySelector("#h5Set > p.group-foot"); return f ? { phrases: [...f.querySelectorAll(".phrase")].map((x) => x.textContent), text: f.textContent } : null; });
-  ok(foot && JSON.stringify(foot.phrases) === JSON.stringify(SET_FOOT) && !foot.text.includes("元に戻せます"), "4. タイルの見本's words: 「押すと、その見本のタイルだけを出します。」 (no （元に戻せます）), the two after it as before", foot);
+  const foot = await p.evaluate((W) => { const t = document.getElementById("tilesGroup")?.textContent || ""; return { foot: !!document.querySelector("#h5Set > p.group-foot"), said: W.filter((w) => t.includes(w)), undo: t.includes("元に戻せます") }; }, SET_FOOT);
+  ok(!foot.foot && !foot.said.length && !foot.undo, "4. タイルの見本: no words under them (taken out 2026-12-07), no （元に戻せます） either", foot);
   await p.locator("#h5Set").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/homewordfix-sets.png" });
   // 5. a 見本 pressed: its tiles alone, the message with no 元に戻す (as the words say now)
