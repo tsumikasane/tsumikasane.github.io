@@ -67,28 +67,20 @@ const setting = (p, id) => p.evaluate(({ P, id }) => (JSON.parse(localStorage.ge
   // ⑤ readiness (防災の備え), under 防災: taken out with it at the user's call (2026-11-24, tools/REMOVED.md)
   ok(!(await p.$("#wx14Prep")) && !(await p.$("#wx14Meet")), "⑤ gone");
 
-  // ② sunset today 30 minutes before, sunrise tomorrow
-  await p.locator("#wx14Box").scrollIntoViewIfNeeded();
-  await p.click("#wx14RiseOn"); await p.click("#wx14SetOn"); await p.waitForTimeout(300);
-  let al = (await W(p, "alarms", T("10:00"))).filter((a) => a.tag.startsWith("wx-sun:"));
-  ok(al[0].at === T("16:04") && al[0].title === "あと30分で日の入り（16:34）" && al[0].body === "晴れの予報。西南西の空に沈みます" && al[1].at === T("05:49", "2026-11-17") && al[1].title === "あと30分で日の出（6:19）" && al[1].body === "晴れの予報。東南東の空から昇ります", "② 16:04 today, 5:49 tomorrow", al.slice(0, 2));
-  await p.selectOption("#wx14SunBefore", "0"); await p.waitForTimeout(300);
-  al = (await W(p, "alarms", T("10:00"))).filter((a) => a.tag.startsWith("wx-sun:"));
-  ok(al[0].at === T("16:34") && al[0].title === "まもなく日の入り（16:34）", "② just then", al[0]);
-  // ⑨ the turn of the season: winter clothes and the heating, once
-  await p.click("#wx14SeasonOn"); await p.waitForTimeout(300);
-  al = (await W(p, "alarms", T("10:00"))).filter((a) => a.tag.startsWith("wx-season:"));
-  ok(al.length === 2 && al.every((a) => a.at === T("20:00")) && al[0].title === "そろそろ冬物を出す時期です" && al[1].title === "暖房を使いはじめる時期です" && al[0].tag === "wx-season:winter:2026", "⑨ 冬物 and 暖房 at 20:00", al);
-  ok(!(await W(p, "alarms", T("21:00"))).some((a) => a.tag.startsWith("wx-season:")), "⑨ not again once told");
-  // ⑥ the week (11/23〜) not yet known on Monday: none
-  await p.click("#wx14WeekOn"); await p.waitForTimeout(300);
-  ok(!(await W(p, "alarms", T("10:00"))).some((a) => a.tag.startsWith("wx-week:")), "⑥ none while next week isn't known");
-  // ⑦ the list: 5 on (日の出, 日の入り, 週の天気, 季節の変わり目 and 0 others… as the switches are); 雪's setting a press away.
-  // 19 rows (気圧が下がる前 and 熱中症・凍結 taken out with 体調のお知らせ, 2026-12-02)
+  // ②⑥⑨ 日の出・日の入り, 週の天気, 季節の変わり目: taken out with 「日の出・日の入りと、季節のお知らせ」 at the user's call
+  // (2026-12-07, tools/REMOVED.md; wxnosunseason): no heading, no switches; on before on this device (kept), none of theirs
+  ok(!(await p.$("#wx14Box, #wx14RiseOn, #wx14SetOn, #wx14SunBefore, #wx14WeekOn, #wx14SeasonOn")), "②⑥⑨ (taken out) no 日の出・日の入りと、季節のお知らせ");
+  await p.evaluate((P) => { localStorage.setItem(P + "wxSunAlert", JSON.stringify({ rise: true, set: true, before: 30 })); localStorage.setItem(P + "wxSeasonAlert", "1"); localStorage.setItem(P + "wxWeekAlert", "1"); }, P);
+  const al = await W(p, "alarms", T("10:00"));
+  ok(!al.some((a) => /^wx-(sun|season|week):/.test(a.tag)), "②⑥⑨ (taken out) none of their notifications, though on before", al.map((a) => a.tag));
+  // ⑦ the list: 2 on (夕焼け・星空, 雪, as the switches are); 雪's setting a press away. 15 rows (気圧が下がる前 and 熱中症・凍結
+  // taken out with 体調のお知らせ, 2026-12-02; 日の出, 日の入り, 週の天気, 季節の変わり目 with ②⑥⑨, 2026-12-07)
+  await p.locator("#wx10SkyOn").scrollIntoViewIfNeeded();
+  await p.click("#wx10SkyOn"); await p.click("#wx12SnowOn"); await p.waitForTimeout(300);
   await p.locator("#wx14Notes summary").scrollIntoViewIfNeeded();
   await p.click("#wx14Notes summary"); await p.waitForTimeout(200);
   const ons = await p.$$eval("#wx14NoteList li.on .wx14-nl", (l) => l.map((x) => x.textContent));
-  ok((await txt(p, "#wx14NotesSum")) === flat("天気のお知らせの一覧（オン 4個）") && (await p.$$eval("#wx14NoteList li", (l) => l.length)) === 19 && !/旅行先の天気|自分で決めるお知らせ|^持ち物$|^気圧が下がる前$|^熱中症・凍結$/m.test((await p.$$eval("#wx14NoteList .wx14-nl", (l) => l.map((x) => x.textContent))).join("\n")) && JSON.stringify(ons) === JSON.stringify(["日の出", "日の入り", "週の天気", "季節の変わり目"]), "⑦ 4 on", [await txt(p, "#wx14NotesSum"), ons]);
+  ok((await txt(p, "#wx14NotesSum")) === flat("天気のお知らせの一覧（オン 2個）") && (await p.$$eval("#wx14NoteList li", (l) => l.length)) === 15 && !/旅行先の天気|自分で決めるお知らせ|^持ち物$|^気圧が下がる前$|^熱中症・凍結$|^日の出$|^日の入り$|^週の天気$|^季節の変わり目$/m.test((await p.$$eval("#wx14NoteList .wx14-nl", (l) => l.map((x) => x.textContent))).join("\n")) && JSON.stringify(ons) === JSON.stringify(["夕焼け・星空", "雪"]), "⑦ 2 on, 15 rows", [await txt(p, "#wx14NotesSum"), ons]);
   await p.screenshot({ path: out + "/wx14-notes.png" });
   await p.click('#wx14NoteList [aria-label="雪の設定へ"]'); await p.waitForTimeout(900);
   ok((await p.evaluate(() => document.activeElement && document.activeElement.id)) === "wx12SnowOn", "⑦ to 雪's switch");
@@ -96,11 +88,11 @@ const setting = (p, id) => p.evaluate(({ P, id }) => (JSON.parse(localStorage.ge
   ok(!p.errs.length, "no page errors", p.errs);
   await p.close();
 
-  // ⑥ the week known (Saturday 11/21): told on Sunday 20:00, 火 wet; ① today's card after dark
+  // ⑥ the week known (Saturday 11/21), on before (kept): taken out (2026-12-07), no 来週の天気 on Sunday 20:00; ① today's card after dark
   p = await open(b, "2026-11-21T19:00:00+09:00", {}, twoWeeks);
   await p.evaluate((P) => localStorage.setItem(P + "wxWeekAlert", "1"), P);
-  const wk = (await W(p, "alarms", T("19:00", "2026-11-21"))).filter((a) => a.tag.startsWith("wx-week:"));
-  ok(wk.length === 1 && wk[0].at === T("20:00", "2026-11-22") && wk[0].title === "来週の天気" && wk[0].body === "月 晴れ・火 雨・水 晴れ・木 くもり・金 晴れ・土 晴れ・日 晴れ。傘がいる日：火", "⑥ Sunday 20:00: the week, 火 wet", wk);
+  const wk = (await W(p, "alarms", T("19:00", "2026-11-21"))).filter((a) => a.tag.startsWith("wx-week:") || a.title === "来週の天気");
+  ok(wk.length === 0, "⑥ (taken out) no 来週の天気, though on before", wk);
   await p.click(".wx-days li:nth-child(1) button"); await p.waitForTimeout(400);
   ok((await p.getAttribute(".wx-daycard", "class")).endsWith("wx14-sky night"), "① today after dark: the night's", await p.getAttribute(".wx-daycard", "class"));
   ok(!p.errs.length, "no page errors (Saturday)", p.errs);

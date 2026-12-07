@@ -25004,7 +25004,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月7日 13:47"; // 0ff0f2e5 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月7日 14:02"; // 78d86a8c (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -51649,7 +51649,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function wxAlarms(now) {
     const m = wxMorning();
     if (!wxPlace()) return [];
-    const more = () => [...(wxThree ? wx3RainAlarms(now) : []), ...(wxFour ? wx4Alarms(now) : []), ...(wxNine ? wx9Alarms(now) : []), ...(wxTen ? wx10Alarms(now) : []), ...(wxEleven ? wx11Alarms(now) : []), ...(wxTwelve ? wx12Alarms(now) : []), ...(wxThirteen ? wx13Alarms(now) : []), ...(wxFourteen ? wx14Alarms(now) : [])]; // (天気 その3 ① 雨の前, その4 ④ あしたの天気 ⑩ 雨がやむとき, その9 ①② 外の予定・傘; その5 ②③ 体調: taken out, 2026-12-02)
+    const more = () => [...(wxThree ? wx3RainAlarms(now) : []), ...(wxFour ? wx4Alarms(now) : []), ...(wxNine ? wx9Alarms(now) : []), ...(wxTen ? wx10Alarms(now) : []), ...(wxEleven ? wx11Alarms(now) : []), ...(wxTwelve ? wx12Alarms(now) : []), ...(wxThirteen ? wx13Alarms(now) : [])]; // (天気 その3 ① 雨の前, その4 ④ あしたの天気 ⑩ 雨がやむとき, その9 ①② 外の予定・傘; その5 ②③ 体調: taken out, 2026-12-02; その14 ②⑥⑨ 日の出・日の入り・週の天気・季節の変わり目: taken out, 2026-12-07)
     if (!m.on) return wx10Fin(more()); // (天気 その10 ⑩ quiet hours)
     const out = [];
     for (let i = 0; i < WX_DAYS; i++) {
@@ -51686,7 +51686,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (wxEleven) out.push(...wx11PushParts()); // (天気 その11 ①②⑦)
     if (wxTwelve) out.push(...wx12PushParts()); // (天気 その12 ⑦⑧⑨⑩)
     if (wxThirteen) out.push(...wx13PushParts()); // (天気 その13 ④⑤⑥)
-    if (wxFourteen) out.push(...wx14PushParts()); // (天気 その14 ②⑥⑨)
+    // (天気 その14 ②⑥⑨: taken out, 2026-12-07)
     return out;
   }
   // under the page, drawn once and kept (what is typed in it stays as the page above is drawn again): ⑩ and ⑨
@@ -53660,10 +53660,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   WX7_SECS.push(["records", "天気と記録", (t) => t.startsWith("天気と記録")]); // (["ahead", "先の日"]: 先の日の天気, taken out 2026-12-02)
   wxThirteen = true;
 
-  // ---------- 天気 その14 ①〜⑩ (the user's calls, 2026-11-16): the day card in the sky's colour (①), sunrise and sunset
-  // told (②), the plants: frost, rain, heat, a drying day (③), head wind or tail wind on the way (④), (⑤ the household's
-  // readiness for a disaster: a list ticked and where to meet: taken out, 2026-11-24), the week told on Sunday evening (⑥), the weather's
-  // notifications in one list (⑦), the week's rain against the normal (⑧), the turn of the season told once (⑨), and (⑩ the
+  // ---------- 天気 その14 ①〜⑩ (the user's calls, 2026-11-16): the day card in the sky's colour (①), (② sunrise and sunset
+  // told: taken out, 2026-12-07), the plants: frost, rain, heat, a drying day (③), head wind or tail wind on the way (④), (⑤ the household's
+  // readiness for a disaster: a list ticked and where to meet: taken out, 2026-11-24), (⑥ the week told on Sunday evening: taken out, 2026-12-07), the weather's
+  // notifications in one list (⑦), the week's rain against the normal (⑧), (⑨ the turn of the season told once: taken out, 2026-12-07), and (⑩ the
   // 16 days' temperatures as a graph: taken out, 2026-11-25). All from the forecast kept (the normal, その7 ⑩'s); the way's
   // bearing and the readiness with the account's settings; the rest on this device. Function declarations and var ----------
   var wxFourteen = false;
@@ -53676,24 +53676,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return ` wx14-sky ${dark ? "night" : w.icon}`;
   }
 
-  // ② sunrise and sunset told, just then or 10, 30, 60 minutes before (this device's)
-  function wx14Sun() { const v = lsJson(LS_PREFIX + "wxSunAlert"); return { rise: !!(v && v.rise), set: !!(v && v.set), before: v && [0, 10, 30, 60].includes(v.before) ? v.before : 30 }; }
-  function wx14SunPut(p) { lsJsonPut(LS_PREFIX + "wxSunAlert", { ...wx14Sun(), ...p }); wxShare(); pushSoon(); wxMoreSync(); }
-  function wx14SunAlarms(now) {
-    const s = wx14Sun(), place = wxPlace(), out = [];
-    if ((!s.rise && !s.set) || !place) return out;
-    for (let i = 0; i < WX_DAYS; i++) {
-      const d = addDays(todayKey, i), m = wxDayMore(d), w = wxDay(d);
-      if (!m || !w) continue;
-      for (const [on, k, t] of [[s.rise, "rise", m.sunrise], [s.set, "set", m.sunset]]) {
-        if (!on || typeof t !== "string") continue;
-        const sun = wx12Ms(d, t.slice(11, 16)), at = sun - s.before * 60000, word = k === "rise" ? "日の出" : "日の入り";
-        const az = wxThirteen ? wx2Dir(wx13SunAz(sun, place.lat, place.lon)) : null;
-        if (at > now + 5000) out.push({ at, title: `${s.before ? `あと${s.before === 60 ? "1時間" : s.before + "分"}で` : "まもなく"}${word}（${wxHm(t)}）`, body: `${w.word}の予報${az ? `。${az}の空${k === "rise" ? "から昇ります" : "に沈みます"}` : ""}`, tag: `wx-sun:${d}:${k}`, url: "./#weather" });
-      }
-    }
-    return out;
-  }
+  // (② sunrise and sunset told, just then or 10, 30, 60 minutes before, 「日の出・日の入りと、季節のお知らせ」's 日の出・日の
+  // 入り・いつ, with ⑥ and ⑨: taken out at the user's call, 2026-12-07, tools/REMOVED.md; what was chosen kept on this device
+  // (wxSunAlert), read by nothing now. The day card's 日の出・日の入り and their bearing stay)
 
   // ④ head wind or tail wind (3 m/s and more) on the way there and back, by the way's bearing (the account's settings)
   const WX14_WAYS = [[null, "決めない"], [0, "北"], [45, "北東"], [90, "東"], [135, "南東"], [180, "南"], [225, "南西"], [270, "西"], [315, "北西"]];
@@ -53716,76 +53701,35 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // 2026-11-24, tools/REMOVED.md; the list ticked and where to meet kept with the account's settings (wxPrep), read by
   // nothing now)
 
-  // ⑥ the coming week told on Sunday at 20:00, the days known by then (Monday on); its wet days named (this device's)
-  function wx14WeekAlarms(now) {
-    if (!wx10Flag("wxWeekAlert")) return [];
-    const wd = parseYmd(todayKey).getDay(), sun = addDays(todayKey, (7 - wd) % 7), at = wx12Ms(sun, "20:00");
-    const days = Array.from({ length: 7 }, (_, i) => addDays(sun, i + 1)).map((d) => [d, wxDay(d)]).filter(([, w]) => w);
-    if (at <= now + 5000 || !days.length) return [];
-    const WD = ["日", "月", "火", "水", "木", "金", "土"], wet = days.filter(([, w]) => w.wet);
-    return [{ at, title: "来週の天気", body: `${days.map(([d, w]) => `${WD[parseYmd(d).getDay()]} ${w.word}`).join("・")}${wet.length ? `。傘がいる日：${wet.map(([d]) => WD[parseYmd(d).getDay()]).join("・")}` : "。雨の心配はなさそうです"}`, tag: `wx-week:${sun}`, url: "./#weather" }];
-  }
+  // (⑥ the coming week told on Sunday at 20:00, 週の天気: taken out with ②, 2026-12-07; its switch kept on this device
+  // (wxWeekAlert), read by nothing now)
 
   // ⑦ the weather's notifications in one list: each on or off as its switch is, a press away from it (気圧が下がる前 and
-  // 熱中症・凍結: taken out with 体調のお知らせ, 2026-12-02)
+  // 熱中症・凍結: taken out with 体調のお知らせ, 2026-12-02; 日の出, 日の入り, 週の天気, 季節の変わり目: taken out with
+  // ②⑥⑨, 2026-12-07)
   const WX14_NOTES = [["wxMornOn", "朝の天気"], ["wx4EveOn", "あしたの天気（夜）"], ["wx3RainOn", "雨の降り出す前"], ["wx4RainEnd", "雨がやむとき"],
     ["wx9OutOn", "外の予定と雨"], ["wx9UmbOn", "出かける前に傘"], ["wx10BackOn", "帰りが雨なら"], ["wx10DrinkOn", "水分補給"], ["wx10SkyOn", "夕焼け・星空"],
     ["wx11StormOn", "荒れた天気"], ["wx11UmbOn", "傘の忘れもの"], ["wx12SnowOn", "雪"], ["wx12WatchOn", "見守りの場所"],
-    ["wx13RestOn", "休みの前の晩"], ["wx13AirOn", "空気（黄砂など）"], ["wx14RiseOn", "日の出"], ["wx14SetOn", "日の入り"], ["wx14WeekOn", "週の天気"], ["wx14SeasonOn", "季節の変わり目"]];
+    ["wx13RestOn", "休みの前の晩"], ["wx13AirOn", "空気（黄砂など）"]];
   function wx14Go(id) { const x = $(id); if (!x) return; x.scrollIntoView({ block: "center", behavior: reduceMotion.matches ? "auto" : "smooth" }); setTimeout(() => x.focus({ preventScroll: true }), 300); }
 
   // (⑧ the week's rain in all against the normal's week, under 1週間: taken out at the user's call, 2026-11-30, tools/REMOVED.md)
 
-  // ⑨ the turn of the season told once a season at 20:00 (today's, else tomorrow's): winter or summer clothes, the
-  // heating or the cooling to start, as その8 ⑧'s guide sees the week (this device's; those told kept by their year)
-  function wx14SeasonKinds(place) {
-    const week = Array.from({ length: WX_DAYS }, (_, i) => wxDay(addDays(todayKey, i))).filter(Boolean);
-    if (week.length < 5) return [];
-    const hi = sum(week, (w) => w.hi) / week.length, lo = sum(week, (w) => w.lo) / week.length, past = wxFour ? wx4MonthDays(place) : null, pastHi = past && past.length >= 20 ? sum(past, (x) => x.hi) / past.length : null, out = [];
-    if (hi <= 15 && (pastHi == null || pastHi > 15)) out.push(["winter", "そろそろ冬物を出す時期です", "最高気温が15°を下回る日が続きます。コートや厚手の服の準備を"]);
-    else if (hi >= 25 && (pastHi == null || pastHi < 25)) out.push(["summer", "そろそろ夏物を出す時期です", "最高気温が25°をこえる日が続きます"]);
-    if (lo <= 5) out.push(["heat", "暖房を使いはじめる時期です", "朝晩の最低気温が5°前後に。暖房器具の点検や、加湿器の準備も"]);
-    else if (hi >= 28) out.push(["cool", "冷房を使いはじめる時期です", "最高気温が28°前後に。エアコンの試運転やフィルターの掃除を"]);
-    return out;
-  }
-  function wx14SeasonAlarms(now) {
-    const place = wxPlace();
-    if (!wx10Flag("wxSeasonAlert") || !place) return [];
-    const kept = lsJson(LS_PREFIX + "wxSeasonSent") || {}, y = Number(todayKey.slice(0, 4)), mo = Number(todayKey.slice(5, 7)), out = [];
-    let at = wx12Ms(todayKey, "20:00");
-    if (at <= now + 5000) at = wx12Ms(addDays(todayKey, 1), "20:00");
-    for (const [k, title, body] of wx14SeasonKinds(place)) {
-      const key = `${k}:${(k === "winter" || k === "heat") && mo <= 6 ? y - 1 : y}`, was = num(kept[key]);
-      if (was && was <= now) continue; // (told already this season)
-      if (!was) { kept[key] = at; lsJsonPut(LS_PREFIX + "wxSeasonSent", kept); }
-      out.push({ at: was || at, title, body, tag: `wx-season:${key}`, url: "./#weather" });
-    }
-    return out;
-  }
+  // (⑨ the turn of the season told once a season at 20:00, 季節の変わり目: taken out with ②, 2026-12-07; its switch and
+  // those told kept on this device (wxSeasonAlert, wxSeasonSent), read by nothing now. その8 ⑧'s 季節のめやす stays)
 
   // (⑩ the 16 days' highest and lowest as a graph: taken out with その5 ① at the user's call, 2026-11-25, tools/REMOVED.md)
 
-  // (the notifications: ②⑥⑨)
-  function wx14Alarms(now) { return [...wx14SunAlarms(now), ...wx14WeekAlarms(now), ...wx14SeasonAlarms(now)]; }
-  function wx14PushParts() {
-    const now = Date.now(), s = wx14Sun(), out = [];
-    if (s.rise || s.set) out.push(["wxSun", s.rise ? 1 : 0, s.set ? 1 : 0, s.before, wx14SunAlarms(now).map((a) => a.at)]);
-    if (wx10Flag("wxWeekAlert")) out.push(["wxWeek", wx14WeekAlarms(now).map((a) => [a.at, a.body])]);
-    if (wx10Flag("wxSeasonAlert")) out.push(["wxSeason", wx14SeasonAlarms(now).map((a) => a.tag)]);
-    return out;
-  }
+  // (the notifications, ②⑥⑨: taken out, 2026-12-07)
 
-  // (under the page: the list at the top; 日の出・日の入り, 週の天気, 季節の変わり目 after ページの出し方; the way's
-  // bearing with 行きと帰り; 空の色 with ページの出し方)
+  // (under the page: the list at the top; the way's bearing with 行きと帰り; 空の色 with ページの出し方. (日の出・日の入り,
+  // 週の天気, 季節の変わり目 after ページの出し方: taken out, 2026-12-07))
   function wx14MoreBuild() {
     if ($("wx14Notes") || !$("wxMornOn") || !$("wx13RestOn") || !$("wx4ComOn") || !$("wx10Box")) return;
     const form = (...rows) => el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() }, ...rows);
     $("wxMornOn").closest("form").previousElementSibling.before(el("details", { class: "wx6-next wx14-notes", id: "wx14Notes" }, el("summary", { id: "wx14NotesSum" }), el("ul", { class: "list card", id: "wx14NoteList" })));
-    $("wx10Box").after(el("div", { id: "wx14Box" }, el("h3", { class: "group-head" }, "日の出・日の入りと、季節のお知らせ"),
-      form(recRow("日の出", wx10Sw("wx14RiseOn", (rise) => wx14SunPut({ rise }))), recRow("日の入り", wx10Sw("wx14SetOn", (set) => wx14SunPut({ set }))),
-        recRow("いつ", el("select", { id: "wx14SunBefore", onchange: (ev) => wx14SunPut({ before: Number(ev.target.value) }) }, [[0, "ちょうど"], [10, "10分前"], [30, "30分前"], [60, "1時間前"]].map(([v, t]) => el("option", { value: v }, t)))),
-        recRow("週の天気", wx10Sw("wx14WeekOn", (on) => wx10FlagPut("wxWeekAlert", on))), recRow("季節の変わり目", wx10Sw("wx14SeasonOn", (on) => wx10FlagPut("wxSeasonAlert", on)))),
-      el("p", { class: "group-foot" }, wx4Ph("週の天気は、日曜の20時に、次の1週間の天気をお知らせします。"), wx4Ph("季節の変わり目は、衣替えや暖房・冷房を始める時期になったとき、季節ごとに1回だけお知らせします。"))));
+    // (「日の出・日の入りと、季節のお知らせ」 after ページの出し方, its 日の出・日の入り・いつ・週の天気・季節の変わり目 and the
+    // words under them: taken out with ②⑥⑨ at the user's call, 2026-12-07, tools/REMOVED.md)
     $("wx4ComOn").closest("form").append(...recRow("行く方角", el("select", { id: "wx14Way", onchange: (ev) => wx14WayPut(ev.target.value === "" ? null : Number(ev.target.value)) }, WX14_WAYS.map(([k, t]) => el("option", { value: k == null ? "" : k }, t)))));
     // (its words under 行きと帰りの天気, 「「行く方角」を決めると、…」: taken out with them, 2026-11-30)
     $("wx10EveOn").closest("form").append(...recRow("空の色", wx10Sw("wx14SkyOn", (on) => { lsJsonPut(LS_PREFIX + "wxSkyColorOff", on ? null : 1); wx4Redraw(); wxMoreSync(); })));
@@ -53793,9 +53737,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function wx14MoreSync() {
     wx14MoreBuild();
     if (!$("wx14Notes")) return;
-    const s = wx14Sun(), way = wx14Way();
-    $("wx14RiseOn").checked = s.rise; $("wx14SetOn").checked = s.set; $("wx14SunBefore").value = String(s.before); $("wx14SunBefore").disabled = !s.rise && !s.set;
-    $("wx14WeekOn").checked = wx10Flag("wxWeekAlert"); $("wx14SeasonOn").checked = wx10Flag("wxSeasonAlert");
+    const way = wx14Way();
     $("wx14Way").value = way == null ? "" : String(way); $("wx14SkyOn").checked = wx14SkyOn();
     const rows = WX14_NOTES.filter(([id]) => $(id)), on = rows.filter(([id]) => $(id).checked);
     $("wx14NotesSum").textContent = `天気のお知らせの一覧（オン ${on.length}個）`;
