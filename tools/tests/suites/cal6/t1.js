@@ -84,8 +84,9 @@ let b;
   ok(!(await p.$(".cal6-money, #cal6MoneyCat, [data-k='money-go'], [data-k='money-undo']")) && !/費用|4,000円|家計簿に入れる/.test(sh), "⑩ (taken out) no 費用 and no 家計簿に入れる in the plan", sh);
   const ex = await p.evaluate(() => window.__cal6.expenses());
   ok(!ex.some((x) => x.amount === 4000) && (await ev(p, "e3")).cost === 4000 && !(await ev(p, "e3")).exMade, "⑩ (taken out) nothing in 家計簿; its 費用 kept as it was", await ev(p, "e3"));
-  // ⑦ the plan as a .ics file
-  ok(await p.isVisible("#cal6Ics"), "⑦ カレンダーのファイルで送る in the plan");
+  // ⑦ the plan as a .ics file: カレンダーのファイル（.ics）で送る taken out of the plan opened at the user's call, 2026-12-07,
+  // tools/REMOVED.md (calnoedcards): not in it. (What made the file kept as it was, unused: the one plan, with its repeat)
+  ok(!(await p.$("#cal6Ics")) && !(await txt(p, "#daySheet")).includes("カレンダーのファイル"), "⑦ (taken out) no カレンダーのファイル（.ics）で送る in the plan");
   const ics = await p.evaluate(() => window.__cal6.ics("e2"));
   ok(ics.includes("SUMMARY:英会話") && ics.split("BEGIN:VEVENT").length === 2 && ics.includes("RRULE:FREQ=WEEKLY"), "⑦ the one plan, with its repeat", ics);
   await closeSheet(p);

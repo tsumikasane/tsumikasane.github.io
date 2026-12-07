@@ -65,7 +65,7 @@ let b;
   await closeSheet(p);
   await p.evaluate(() => document.getElementById("calNext").click()); await p.waitForTimeout(600);
 
-  // ③ a label picked: its 通知アラーム; ⑥ a set put in and kept; ⑩ a mark picked
+  // ③ a label picked: its 通知アラーム; ⑥ (taken out, 2026-12-07) no sets; ⑩ a mark picked
   await p.click("#calAdd"); await p.waitForTimeout(700);
   await p.fill("#planTitle", "ゼミ合宿");
   await setVal(p, "planTime", "13:00"); await p.waitForTimeout(150);
@@ -75,24 +75,18 @@ let b;
   await p.locator("#planLabels label", { hasText: "なし" }).click(); await p.waitForTimeout(300);
   ok((await txt(p, "#planAlarmText")) === before, "③ back to いつも for no label", await txt(p, "#planAlarmText"));
   await p.locator("#planLabels label", { hasText: "ゼミ" }).click(); await p.waitForTimeout(300);
-  await p.locator("#planSets .chip-btn", { hasText: "旅行" }).click(); await p.waitForTimeout(300);
-  let items = await p.evaluate(() => [...document.querySelectorAll("#planChecks .td-step-name")].map((x) => x.value));
-  ok(items.join() === "充電器,歯ブラシ", "⑥ 旅行's items put in", items);
-  await p.locator("#planSets .chip-btn", { hasText: "旅行" }).click(); await p.waitForTimeout(300);
-  items = await p.evaluate(() => [...document.querySelectorAll("#planChecks .td-step-name")].map((x) => x.value));
-  ok(items.length === 2, "⑥ not twice", items);
-  await p.click("#planChecks > .link-btn"); await p.keyboard.type("寝袋"); await p.waitForTimeout(150);
-  await p.click("#planSets .cal7-sets-edit"); await p.waitForTimeout(200);
-  await p.fill("#planSetName", "合宿"); await p.click('#planSets [data-k="set-save"]'); await p.waitForTimeout(400);
+  // ⑥ 持ち物のセット: taken out with 持ち物・準備 at the user's call, 2026-12-07, tools/REMOVED.md (calnofields) — neither the
+  // list nor its sets (旅行) in 新しい予定; the sets kept in the settings as they were
+  ok(!(await p.$("#planSets, #planChecks, .cal7-sets, .cal-checks")) && !/持ち物|セットにする|旅行/.test(await txt(p, "#planForm")), "⑥ (taken out) no 持ち物・準備 nor its sets in 新しい予定", await txt(p, "#planForm"));
   const sets = (await setting(p, "calendar")).checkSets;
-  ok(sets.length === 2 && sets[1].name === "合宿" && sets[1].items.join() === "充電器,歯ブラシ,寝袋", "⑥ the list kept as 合宿", sets);
+  ok(sets.length === 1 && sets[0].name === "旅行" && sets[0].items.join() === "充電器,歯ブラシ", "⑥ (taken out) the sets kept in the settings as they were", sets);
   // ⑩ the picker: the sixteen as Lucide's icons, each named (🍽️ its own, the rest as the stamps)
   const pk = await p.evaluate(() => [...document.querySelectorAll("#planMarks button[data-mark]")].filter((x) => x.dataset.mark).map((x) => [x.dataset.mark, x.querySelector("use")?.getAttribute("href"), x.getAttribute("aria-label"), x.textContent.trim()]));
   ok(pk.length === 16 && pk.every(([, h, , t]) => /^#lc-/.test(h || "") && t === "") && JSON.stringify(pk.find((x) => x[0] === "🍽️")) === JSON.stringify(["🍽️", "#lc-utensils", "アイコン 食事", ""]) && pk.find((x) => x[0] === "🍻")[2] === "アイコン 飲み会", "⑩ the picker: sixteen icons, named", pk.slice(0, 5));
   await p.click('#planMarks [data-mark="🍻"]'); await p.waitForTimeout(150);
   await p.click("#planSave"); await p.waitForTimeout(700);
   const made = (await ls(p, "events")).find((e) => e.title === "ゼミ合宿");
-  ok(made && made.labelId === "l1" && JSON.stringify(made.alarms) === "[30]" && made.mark === "🍻" && made.checks?.length === 3, "③⑥⑩ saved with them", made);
+  ok(made && made.labelId === "l1" && JSON.stringify(made.alarms) === "[30]" && made.mark === "🍻" && !("checks" in made), "③⑩ saved with them (⑥ no 持ち物・準備)", made);
   await closeSheet(p);
   // ⑩ taken off in the plan opened
   await openPlan(p, "11月16日", "ゼミ");

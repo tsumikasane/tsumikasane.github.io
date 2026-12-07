@@ -4,7 +4,9 @@
 // among the notices to come, そろそろ支度 (13:10) still; the time to leave not made earlier by the rain (13:30 in the day's
 // list and the form); the settings kept as they were; the words that named it gone; no errors.
 // With 移動時間 itself taken out at the user's call (2026-12-03, tools/REMOVED.md, calnotravel): no time to leave at all,
-// 支度 from its start (13:40), the plan's 30 分 kept but not used
+// 支度 from its start (13:40), the plan's 30 分 kept but not used. With 支度 itself taken out at the user's call (2026-12-07,
+// tools/REMOVED.md, calnofields): no そろそろ支度 among the notices to come, no 支度 in the day's list nor the form, the plan's
+// 20 分 kept but not used
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -34,25 +36,27 @@ const openDayOf = async (p, md) => { await p.evaluate((md) => [...document.query
   const b = await chromium.launch();
   const p = await phone(b, new Date(NOW), { deviceScaleFactor: 1 });
   await seed(p, { events: [E1], settings: [CAL], ...weather() }, "calendar"); await p.waitForTimeout(900);
-  // 1. the gear: no 出発のお知らせ; 2. the notices to come: そろそろ支度 at 13:40 (from its start: 移動時間 taken out), no 出発
+  // 1. the gear: no 出発のお知らせ; 2. the notices to come: no 出発, no そろそろ支度 (支度 taken out, 2026-12-07; till then 13:40)
   await p.click("#calSettings"); await p.waitForTimeout(900);
   const g = await p.evaluate(() => ({ text: document.body.innerText, els: ["calLeaveOn", "calLeaveForm", "calLeaveFoot", "cal12Rain", "cal12RainFoot", "cal14Soon"].filter((id) => document.getElementById(id)) }));
   ok(!g.els.length && !/出発のお知らせ|雨の予報のとき|出発の前にも|始まる時刻から移動時間を引いた時刻|出発の時刻とお知らせを早め/.test(g.text), "1. the gear: no 出発のお知らせ (お知らせ・雨の予報のとき・出発の前にも, their words)", g.els);
   const up = await txt(p, "#cal10Up");
-  ok(/13:40 そろそろ支度：面接 14:00から/.test(up) && !/出発/.test(up), "2. among the notices to come: そろそろ支度 at 13:40, no そろそろ出発 nor まもなく出発 (nor 出発 at all)", up.slice(0, 300));
+  ok(!/支度/.test(up) && !/出発/.test(up), "2. among the notices to come: no そろそろ出発 nor まもなく出発 (nor 出発 at all), no そろそろ支度", up.slice(0, 300));
   await p.locator("#calEveForm").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/calnoleave.png" });
   await p.click("#sheetDone").catch(() => {}); await p.waitForTimeout(700);
-  // 3. no time to leave (移動時間 taken out, 2026-12-03; till then 13:30), nothing made earlier by the rain
+  // 3. no time to leave (移動時間 taken out, 2026-12-03; till then 13:30), nothing made earlier by the rain; no 支度 (2026-12-07)
   await openDayOf(p, "12月1日");
   const row = nos(await txt(p, "#calDayList"));
-  ok(!/移動|出発/.test(row) && !row.includes("雨の予報") && row.includes("支度20分・13:40から"), "3. the day's list: no 出発 (no rain's minutes), 支度 from 13:40", row);
+  ok(!/移動|出発|支度/.test(row) && !row.includes("雨の予報") && row.includes("面接"), "3. the day's list: no 出発 (no rain's minutes), no 支度", row);
   await p.locator("#calDayList .row-btn", { hasText: "面接" }).first().click(); await p.waitForTimeout(700);
-  const pf = await txt(p, "#edPrepFoot");
-  ok(!(await p.$("#edTravel, #edTravelFoot")) && pf.startsWith("13:40 から支度") && !/出発|雨の予報/.test(pf), "4. the form: no 移動時間 nor 出発, 13:40 から支度", pf);
+  const form = nos(await txt(p, "#daySheet"));
+  ok(!(await p.$("#edTravel, #edTravelFoot, #edPrep, #edPrepFoot")) && !/出発|雨の予報|支度/.test(form), "4. the form: no 移動時間 nor 出発, no 支度", form.slice(0, 300));
   // 5. the settings kept as they were
   const cal = (await ls(p, "settings")).find((x) => x.id === "calendar");
   ok(cal && cal.leave === true && cal.rainEarly === 10 && cal.soon14 === 10, "5. the settings kept as they were", cal);
+  const e1 = (await ls(p, "events")).find((x) => x.id === "e1");
+  ok(e1 && e1.travel === 30 && e1.prep === 20, "5. the plan's 移動時間 30 分 and 支度 20 分 kept", e1);
   // 6. the words that named it
   const src = await p.evaluate(async () => (await fetch(location.pathname)).text());
   ok(!src.includes("通知アラーム・出発・朝と前の晩") && !src.includes("出発、まもなく出発、") && !src.includes("集合の時刻と場所。出発のお知らせが届きます。"), "6. 出発 not named among the notices");

@@ -35,11 +35,11 @@ let b;
   let p = await open();
   ok(!p.errs.length, "the page opens, no error", p.errs);
 
-  // ① 旅行's payment due tomorrow: the notifications
+  // ① 締め切り: taken out at the user's call (2026-12-07, tools/REMOVED.md, calnofields): 旅行's payment due tomorrow, no
+  // notification the evening before or that morning; its 締め切り kept as it was (the data)
   let al = await alarms(p);
-  const d1 = al.find((a) => a.tag === "cal-due:e1:2026-11-17:1"), d0 = al.find((a) => a.tag === "cal-due:e1:2026-11-17:0");
-  ok(d1 && iso(d1) === "2026-11-16T11:00:00.000Z" && d1.title === "あしたは支払いの締め切り" && d1.body === "「旅行」（11月21日（土））", "① the evening before", d1);
-  ok(d0 && iso(d0) === "2026-11-17T00:00:00.000Z" && d0.title === "きょうは支払いの締め切り", "① that morning", d0);
+  ok(!al.some((a) => /^cal-due:/.test(a.tag) || /締め切り/.test(`${a.title} ${a.body}`)), "① (taken out) no 締め切り's notifications", al.map((a) => a.tag));
+  ok(JSON.stringify((await ev(p, "e1")).due18) === '{"k":"pay","d":"2026-11-17"}', "① 旅行's 締め切り kept (the data)", await ev(p, "e1"));
   // ⑩ the secret one's notification
   const sec = al.find((a) => a.tag === "e2:2026-11-16");
   ok(sec && sec.title !== "予定のお知らせ" && /面接/.test(sec.title + sec.body), "⑩ ひみつ taken out (2026-11-23): its name as any plan's", sec);
@@ -67,12 +67,13 @@ let b;
   await putBack(p, kept4);
   ok((await ev(p, "e3")).time === "10:00" && (await ev(p, "e5")).time === "16:00", "④ (put back as it was kept)");
 
-  // ① that day: what is due, pressed to the plan
+  // ① (taken out, 2026-12-07) that day: nothing due over the day's list; 旅行 opened: nothing at its top, not in its form
   await p.evaluate(() => document.getElementById("dayNext").click()); await p.waitForTimeout(500);
-  ok(nos(await txt(p, "#cal18DueDay")) === "この日が締め切り支払い：旅行（11/21（土））", "① over the day's list", await txt(p, "#cal18DueDay"));
-  await p.click('[data-due="e1"]'); await p.waitForTimeout(700);
-  ok((await p.inputValue("#edTitle")) === "旅行" && nos(await txt(p, ".cal18-due-card")) === "支払いの締め切り11月17日（火）あした", "① the plan opened: said at its top", await txt(p, ".cal18-due-card"));
-  ok((await p.inputValue("#edDueKind")) === "pay" && (await p.inputValue("#edDueDay")) === "2026-11-17", "① in its form");
+  ok(!(await p.$("#cal18DueDay, [data-due]")) && !nos(await txt(p, "#daySheet")).includes("締め切り"), "① (taken out) nothing over the day's list", await txt(p, "#daySheet"));
+  await closeSheet(p);
+  await openPlan(p, "11月21日", "旅行");
+  ok((await p.inputValue("#edTitle")) === "旅行" && !(await p.$(".cal18-due-card, #edDueKind, #edDueDay")) && !nos(await txt(p, "#daySheet")).includes("締め切り"),
+    "① (taken out) the plan opened: not at its top, not in its form", await txt(p, "#daySheet"));
   await closeSheet(p);
 
   // ⑧ 打ち合わせ's days as words
@@ -91,12 +92,12 @@ let b;
   ok(await p.evaluate(() => document.querySelector('#planLabels input[value=""]').checked), "③ taken off as the words go");
   await p.evaluate(() => document.querySelector('#planLabels input[value="l2"]').click()); await p.fill("#planTitle", "ゼミの発表"); await p.waitForTimeout(300);
   ok(await p.evaluate(() => document.querySelector('#planLabels input[value="l2"]').checked), "③ one picked by hand stays");
-  // ① and ⑩ kept with a new plan
-  await p.selectOption("#planDueKind", "cancel"); await p.fill("#planDueDay", "2026-11-18");
+  // ① (taken out, 2026-12-07) and ⑩ not in the new plan's form
+  ok(!(await p.$("#planDueKind, #planDueDay")), "① (taken out) no 締め切り in the new plan's form");
   ok(!(await p.$("#planSecret")), "⑩ no ひみつ in the new plan's form");
   await p.click("#planSave"); await p.waitForTimeout(800);
   const made = (await ls(p, "events")).find((e) => e.title === "ゼミの発表");
-  ok(made && JSON.stringify(made.due18) === '{"k":"cancel","d":"2026-11-18"}' && !("secret" in made) && made.labelId === "l2", "① kept (no secret)", made);
+  ok(made && !("due18" in made) && !("secret" in made) && made.labelId === "l2", "① (taken out) saved with no 締め切り (no secret)", made);
   await closeSheet(p);
 
   await p.click("#calAdd"); await p.waitForTimeout(700);
@@ -118,9 +119,11 @@ let b;
   ok((await setting(p, "calendar")).labelDefs18?.l2?.place === "1号館", "② another kept");
   await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await p.waitForTimeout(200);
   await p.click("#cal18HelpOpen"); await p.waitForTimeout(400);
-  await p.fill("#cal18HelpFind", "締め切り"); await p.waitForTimeout(300);
+  await p.fill("#cal18HelpFind", "場所"); await p.waitForTimeout(300);
   const found = await p.evaluate(() => [...document.querySelectorAll("#cal18HelpList dt")].map((x) => x.textContent));
-  ok(found.includes("場所・締め切り") && found.length >= 2, "⑥ looked for", found); // (URL out of it, taken out 2026-12-03; 電話 too, with the phone number, 2026-12-04)
+  ok(found.includes("場所") && !found.some((x) => x.includes("締め切り")) && found.length >= 2, "⑥ looked for (場所・締め切り: 場所 since 締め切り was taken out, 2026-12-07)", found); // (URL out of it, taken out 2026-12-03; 電話 too, with the phone number, 2026-12-04)
+  await p.fill("#cal18HelpFind", "締め切り"); await p.waitForTimeout(300);
+  ok((await txt(p, "#cal18HelpList")).includes("に合うものはありません"), "⑥ 締め切り: none (taken out, 2026-12-07)", await txt(p, "#cal18HelpList"));
   await p.fill("#cal18HelpFind", "あいうえおかきくけこ"); await p.waitForTimeout(300);
   ok((await txt(p, "#cal18HelpList")).includes("に合うものはありません"), "⑥ none");
   await closeSheet(p);

@@ -72,7 +72,7 @@ const look = (p) => p.evaluate(() => {
   await p.click("#cal18HelpOpen"); await wait(p, 400);
   const all = await p.evaluate(() => [...document.querySelectorAll("#cal18HelpList section")].map((s) => [s.querySelector("h4")?.textContent, [...s.querySelectorAll("dt")].map((dt) => dt.textContent)]));
   const put = (all.find(([h]) => h === "予定を入れる") || [])[1] || [];
-  ok(!all.some(([, xs]) => xs.includes("ラベルの既定")) && put.length === 9 && put[put.length - 1] === "場所・締め切り", "7. カレンダーでできること: no ラベルの既定; the rest of 予定を入れる there", put); // (場所・電話・締め切り till the phone number was taken out, 2026-12-04)
+  ok(!all.some(([, xs]) => xs.includes("ラベルの既定")) && put.length === 7 && put[put.length - 1] === "場所", "7. カレンダーでできること: no ラベルの既定; the rest of 予定を入れる there", put); // (場所・電話・締め切り till the phone number was taken out, 2026-12-04; 場所・締め切り, and 支度 and 持ち物・準備 there, till they were taken out, 2026-12-07)
   await p.fill("#cal18HelpFind", "ラベルの既定"); await wait(p, 300);
   // (the words for nothing found say what was searched for: 「「ラベルの既定」に合うものはありません。」; the rest, without them)
   const help = await p.evaluate(() => { const l = document.getElementById("cal18HelpList"); return { text: (l?.innerText || "").replace(/\s+/g, ""), dts: [...(l?.querySelectorAll("dt") || [])].map((dt) => dt.textContent) }; });

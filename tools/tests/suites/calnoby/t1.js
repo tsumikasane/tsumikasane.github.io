@@ -7,7 +7,9 @@
 // sideways scroll; no errors; the real notification server never asked.
 // 移動時間 itself taken out at the user's call too (2026-12-03, tools/REMOVED.md, calnotravel): 帰りの移動時間 right under 場所
 // now, no 移動 nor 出発 said, 支度 from the start; a plan's 移動時間 kept as its 移動手段 is, 複製 and 前と同じにする without it.
-// 帰りの移動時間 taken out at the user's call too (2026-12-04, tools/REMOVED.md, calnoback): 帰る時刻 right under 場所 now
+// 帰りの移動時間 taken out at the user's call too (2026-12-04, tools/REMOVED.md, calnoback): 帰る時刻 right under 場所 then.
+// 帰る時刻, 支度の時間, 締め切り and 持ち物・準備 taken out at the user's calls (2026-12-07, tools/REMOVED.md, calnofields), and
+// the plan's 複製: メモ right under 場所 now, no 支度 shown nor そろそろ支度 (面接's kept); 複製 from the day's list held down
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -36,22 +38,19 @@ const closeSheet = async (p) => {
 const form = (p, f) => p.evaluate((f) => {
   const place = document.getElementById(f + "Place")?.closest(".cal3-place"), box = place?.parentElement, sheet = document.getElementById("daySheet");
   const shown = (x) => x.getClientRects().length > 0, kids = box ? [...box.children].filter(shown) : [];
-  const what = (x) => (x.matches("label") ? "label:" + x.getAttribute("for") : x.id || [...x.querySelectorAll("input, select")].map((y) => y.id).join(","));
+  const what = (x) => (x.matches("label") ? "label:" + x.getAttribute("for") : x.id || [...x.querySelectorAll("input, select, textarea, button")].map((y) => y.id).filter(Boolean).join(","));
   const i = kids.indexOf(place);
   const gapOf = (a, c) => Math.round(c.getBoundingClientRect().top - a.getBoundingClientRect().bottom);
   const fields = box ? [...box.querySelectorAll("input, select, textarea")] : [];
-  return { rows: i < 0 ? [] : kids.slice(i, i + 6).map((x, k, a) => ({ what: what(x), gap: k ? gapOf(a[k - 1], x) : null })),
+  return { rows: i < 0 ? [] : kids.slice(i, i + 2).map((x, k, a) => ({ what: what(x), gap: k ? gapOf(a[k - 1], x) : null })),
+    room: i > 0 ? gapOf(kids[i - 1], place) : null,
     by: !!document.getElementById(f + "By") || fields.some((x) => x.tagName === "SELECT" && [...x.options].some((o) => /電車|自転車|徒歩/.test(o.textContent)))
       || fields.some((x) => /移動手段/.test((x.placeholder || "") + (x.getAttribute("aria-label") || ""))) || (box ? /移動手段/.test(box.innerText) : false),
     wide: document.documentElement.scrollWidth > innerWidth || sheet.scrollWidth > sheet.clientWidth };
 }, f);
-// the rows as they should be: 場所, then 帰る時刻 (its label and field; 帰りの移動時間 there till it was taken out,
-// 2026-12-04), then the next row (after its foot, when that shows), as far apart as the rows are
-const rowsOk = (f, x) => {
-  const j = f.rows.findIndex((r, k) => k > 2 && r.what.startsWith("label:"));
-  return JSON.stringify(f.rows.slice(0, 3).map((r) => r.what)) === JSON.stringify([x + "Place", "label:" + x + "Home", x + "Home"])
-    && j > 2 && f.rows[1].gap > 0 && f.rows[1].gap === f.rows[j].gap;
-};
+// the rows as they should be: 場所, then メモ right under it (帰りの移動時間 there till it was taken out, 2026-12-04; 帰る時刻
+// till it was, 2026-12-07), as far apart as the rows are (as the row over 場所 and 場所)
+const rowsOk = (f, x) => JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify([x + "Place", x + "MemoBtn"]) && f.rows[1].gap > 0 && f.rows[1].gap === f.room;
 async function device(b, o = {}) {
   const p = await phone(b, at("10:00", today), { deviceScaleFactor: 1, ...o });
   p.real = [];
@@ -67,15 +66,16 @@ const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1–3. 新しい予定: no 移動手段; 帰る時刻 right under 場所 (移動時間 and 帰りの移動時間 taken out, 2026-12-03・04); saved without one
+  // 1–3. 新しい予定: no 移動手段; メモ right under 場所 (移動時間 and 帰りの移動時間 taken out, 2026-12-03・04; 帰る時刻 and the
+  // rest, 2026-12-07); saved without one
   await p.click("#calAdd"); await wait(p, 800);
   let f = await form(p, "plan");
   ok(!f.by, "1. 新しい予定: no 移動手段 (no field, no 電車・自転車・徒歩 to pick, no words of it)", f);
-  ok(rowsOk(f, "plan"), "2. 新しい予定: 帰る時刻 right under 場所 (移動時間 and 帰りの移動時間 taken out), as far from it as the rows are from each other there", f);
+  ok(rowsOk(f, "plan"), "2. 新しい予定: メモ right under 場所 (移動時間, 帰りの移動時間 and 帰る時刻 taken out), as far from it as the rows are from each other there", f);
   await p.fill("#planTitle", "打ち合わせ"); await setVal(p, "planDate", "2026-12-06"); await setVal(p, "planTime", "15:00"); await wait(p, 200);
   await p.fill("#planPlace", "駅前"); await p.dispatchEvent("#planPlace", "change"); await wait(p, 300);
   f = await form(p, "plan");
-  ok(!f.by && rowsOk(f, "plan"), "2a. with a place put in: 帰る時刻 still right under 場所, no 移動手段", f);
+  ok(!f.by && rowsOk(f, "plan"), "2a. with a place put in: メモ still right under 場所, no 移動手段", f);
   await p.evaluate(() => document.getElementById("planPlace").scrollIntoView({ block: "center" })); await wait(p, 300);
   await p.screenshot({ path: out + "/calnoby.png" });
   await p.click("#planSave"); await wait(p, 900);
@@ -83,27 +83,29 @@ const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator
   ok(made && made.date === "2026-12-06" && made.time === "15:00" && made.place === "駅前" && !("travel" in made) && !("by" in made), "3. saved: no 移動手段 (nor 移動時間: taken out)", made);
   await closeSheet(p);
 
-  // 4. the day's list: 面接's way there without 「電車で」 (nor 移動 30 分・13:30 出発 since 移動時間 was taken out), 支度 from its start
+  // 4. the day's list: 面接's way there without 「電車で」 (nor 移動 30 分・13:30 出発 since 移動時間 was taken out; nor 支度
+  // since it was, 2026-12-07)
   await openDay(p, "12月3日");
   const list = await txt(p, "#calDayList");
-  ok(!/移動|出発/.test(nos(list)) && nos(list).includes("支度30分・13:30から") && !GONE.test(list), "4. the day's list: no 電車で, no 移動 nor 出発 (移動時間 taken out), 支度 from 13:30", list);
+  ok(nos(list).includes("面接") && !/移動|出発|支度/.test(nos(list)) && !GONE.test(list), "4. the day's list: no 電車で, no 移動 nor 出発 (移動時間 taken out), no 支度 (taken out)", list);
 
-  // 5–6. 面接 opened: no 移動手段 (nor 移動時間), its 支度 as it was; saved, its way (and 移動時間) kept
+  // 5–6. 面接 opened: no 移動手段 (nor 移動時間, nor 支度: taken out, 2026-12-07); saved, its way (and 移動時間, 支度) kept
   await p.locator("#calDayList .row-btn", { hasText: "面接" }).first().click(); await wait(p, 800);
   f = await form(p, "ed");
   const sheet = await txt(p, "#daySheet");
   ok(!f.by && rowsOk(f, "ed") && !GONE.test(sheet),
-    "5. 面接 opened: no 移動手段 (no field, no 電車); 帰る時刻 right under 場所, as far as the rows are", { f, sheet: sheet.match(GONE)?.[0] });
-  ok(!(await p.$("#edTravel")) && (await p.inputValue("#edPrep")) === "30" && (await txt(p, "#edPrepFoot")).startsWith("13:30 から支度") && !(await txt(p, "#edPrepFoot")).includes("出発"),
-    "5a. its 支度の時間 as it was, from its start (13:30 から支度; 移動時間 and 13:30 に出発 taken out)", await txt(p, "#edPrepFoot"));
+    "5. 面接 opened: no 移動手段 (no field, no 電車); メモ right under 場所, as far as the rows are", { f, sheet: sheet.match(GONE)?.[0] });
+  ok(!(await p.$("#edTravel, #edPrep, #edPrepFoot")) && !/支度|出発/.test(sheet), "5a. no 移動時間 nor 支度の時間 (taken out, 2026-12-03 and 2026-12-07)", sheet.match(/.{0,20}(支度|出発).{0,20}/)?.[0]);
   await p.fill("#edPlace", "〇〇ビル 3階"); await p.click("#sheetSave"); await wait(p, 900);
   const e1 = (await ls(p, "events")).find((e) => e.id === "e1");
   ok(e1 && e1.place === "〇〇ビル 3階" && e1.by === "電車" && e1.travel === 30 && e1.prep === 30 && e1.time === "14:00", "6. saved from the form: its 移動手段 (and 移動時間) kept as they were", e1);
   await closeSheet(p);
 
-  // 7. 複製 of 買い物 (by 自転車): 新しい予定 without 移動手段, saved without it (nor its 移動時間, since 2026-12-03)
-  await openPlan(p, "12月4日", "買い物");
-  await p.click("#edCopy"); await wait(p, 800);
+  // 7. 複製 of 買い物 (by 自転車; the day's list held down: its menu): 新しい予定 without 移動手段, saved without it (nor its
+  // 移動時間, since 2026-12-03)
+  await openDay(p, "12月4日");
+  await p.locator("#calDayList li[data-ev]", { hasText: "買い物" }).first().dispatchEvent("contextmenu"); await wait(p, 400);
+  await p.click('#cal16Menu [data-k="m-copy"]'); await wait(p, 800);
   f = await form(p, "plan");
   ok((await p.inputValue("#planTitle")) === "買い物" && !(await p.$("#planTravel")) && !f.by, "7. 複製: 新しい予定 with its name, no 移動手段 (nor 移動時間)", f);
   await p.click("#planSave"); await wait(p, 900);
@@ -117,16 +119,16 @@ const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator
   await p.click("#planSame .cal6-same-btn"); await wait(p, 400);
   await setVal(p, "planDate", "2026-12-08"); await wait(p, 200);
   f = await form(p, "plan");
-  ok(!(await p.$("#planTravel")) && (await p.inputValue("#planPrep")) === "30" && !f.by, "8. 前と同じにする: its 支度 filled in, no 移動手段 (nor 移動時間)", f);
+  ok(!(await p.$("#planTravel, #planPrep")) && (await p.inputValue("#planTime")) === "14:00" && (await p.inputValue("#planPlace")) === "〇〇ビル 3階" && !f.by, "8. 前と同じにする: its time and place filled in, no 移動手段 (nor 移動時間, nor 支度)", f);
   await p.click("#planSave"); await wait(p, 900);
   const again = (await ls(p, "events")).find((e) => e.title === "面接" && e.id !== "e1");
-  ok(again && again.date === "2026-12-08" && !("travel" in again) && again.prep === 30 && !("by" in again), "8a. saved: no 移動手段 (nor 移動時間)", again);
+  ok(again && again.date === "2026-12-08" && !("travel" in again) && !("prep" in again) && !("by" in again), "8a. saved: no 移動手段 (nor 移動時間, nor 支度)", again);
   await closeSheet(p);
 
-  // 9. これから届く予定のお知らせ (the gear): そろそろ支度 for 面接 at 13:30, from its start (移動時間 taken out), no 電車
+  // 9. これから届く予定のお知らせ (the gear): no そろそろ支度 for 面接 (支度の時間 taken out, 2026-12-07), no 出発, no 電車
   await p.click("#calSettings"); await wait(p, 900);
   const up = await txt(p, "#cal10Up");
-  ok(/きょう 13:30 そろそろ支度：面接 14:00から/.test(up) && !/出発/.test(up) && !GONE.test(up), "9. coming: そろそろ支度 at 13:30 (14:00から, no 出発), no 電車", up);
+  ok(up.includes("これから届く予定のお知らせ") && !/支度|出発/.test(up) && !GONE.test(up), "9. coming: no そろそろ支度 (taken out), no 出発, no 電車", up);
   await closeSheet(p);
 
   // 10. the other plans as they were (買い物's 移動手段 too)

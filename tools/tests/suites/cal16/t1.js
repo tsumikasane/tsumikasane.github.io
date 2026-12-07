@@ -36,11 +36,11 @@ let b;
   let p = await open();
   ok(!p.errs.length, "the page opens, no error", p.errs);
 
-  // ⑩ what is still to take, in the notification an hour before (出発のお知らせ, which had it too: taken out at the user's
-  // call, 2026-11-30, tools/REMOVED.md)
+  // ⑩ the notification an hour before: what is still to take, no more in it (持ち物・準備 taken out at the user's call,
+  // 2026-12-07, tools/REMOVED.md, calnofields; 出発のお知らせ, which had it too: taken out 2026-11-30)
   let al = await p.evaluate(() => window.__cal16.alarms(Date.now()));
   const hour = al.find((a) => a.tag === "e2:2026-11-16");
-  ok(hour?.body === "きょう 14:00〜15:00\n本社\n持ち物・準備：履歴書", "⑩ 通知アラーム", hour);
+  ok(hour?.body === "きょう 14:00〜15:00\n本社", "⑩ 通知 (no 持ち物・準備 in it: taken out)", hour);
   ok(!al.some((a) => /^cal-leave:/.test(a.tag)), "⑩ no 出発のお知らせ (taken out)", al.map((a) => a.tag));
 
   // ④ the day's places joined on the map

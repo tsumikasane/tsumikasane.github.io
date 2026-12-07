@@ -18,7 +18,7 @@ const ok = (c, m, x) => { if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') +
   const items = await p.evaluate(() => [...document.querySelectorAll('#alarmList button')].map((x) => x.textContent));
   const want = ['予定時間', '1分前', '3分前', '5分前', '10分前', '15分前', '20分前', '30分前', '45分前', ...Array.from({ length: 23 }, (_, i) => `${i + 1}時間前`), '1日前', '2日前', '3日前', '7日前'];
   ok(JSON.stringify(items) === JSON.stringify(want), 'the choices as the photo has them', items);
-  ok(await p.evaluate(() => /最大3つ/.test(document.getElementById('alarmLead').textContent) && document.getElementById('sheetTitle').textContent === '通知アラーム'), 'its title and 最大3つ');
+  ok(await p.evaluate(() => /最大3つ/.test(document.getElementById('alarmLead').textContent) && document.getElementById('sheetTitle').textContent === '通知'), 'its title (通知: 通知アラーム till the user\'s call, 2026-12-07) and 最大3つ');
   // three chosen, a fourth refused
   for (const name of ['1時間前', '1日前', '3日前']) await p.evaluate((n) => [...document.querySelectorAll('#alarmList button')].find((x) => x.textContent === n).click(), name);
   await p.waitForTimeout(200);

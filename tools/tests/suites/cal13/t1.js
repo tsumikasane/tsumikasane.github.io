@@ -103,24 +103,31 @@ let b;
   ok(JSON.stringify(links) === '[["https://example.com/docs/a.pdf","example.com/docs/a.pdf"],["https://www.example.org/","example.org"]]', "⑥ its links", links);
   await closeSheet(p);
 
-  // ⑧ a photo for ライブ
+  // ⑧ 予定の写真: taken out at the user's call (2026-12-07, tools/REMOVED.md, calnoedcards): no 写真 in ライブ opened (no
+  // 写真を追加, no words), no 「写真 ○枚」 in the day's list; a photo put in before kept on the device, and in 予定's 写真のある予定
+  await p.evaluate(async (b64) => {
+    const blob = new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type: "image/png" });
+    await new Promise((res, rej) => {
+      const q = indexedDB.open("tsumikasane-plan-photos", 1);
+      q.onupgradeneeded = () => q.result.createObjectStore("photos", { keyPath: "id" });
+      q.onsuccess = () => { const tx = q.result.transaction("photos", "readwrite"); tx.objectStore("photos").put({ id: "ph1", planId: "e5", blob, createdAt: Date.now() });
+        tx.oncomplete = () => { q.result.close(); res(); }; tx.onerror = () => rej(tx.error); };
+      q.onerror = () => rej(q.error);
+    });
+  }, PNG.toString("base64"));
+  await p.reload(); await p.waitForTimeout(900);
   await openPlan(p, "11月21日", "ライブ");
-  ok(await p.isVisible(".cal13-ph"), "⑧ offered");
-  await p.setInputFiles("#cal13PhFile", { name: "ticket.png", mimeType: "image/png", buffer: PNG }); await p.waitForTimeout(1200);
-  ok((await p.evaluate(() => document.querySelectorAll(".cal13-ph-thumb").length)) === 1 && (await txt(p, ".cal13-ph .cal12-head")) === "写真（1枚）", "⑧ kept", await txt(p, ".cal13-ph"));
-  await p.click(".cal13-ph-thumb"); await p.waitForTimeout(400);
-  ok(await p.evaluate(() => !!document.querySelector("dialog.cal13-ph-view")?.open), "⑧ large at a press");
-  await p.click('[data-k="ph-close"]'); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => !document.querySelector("dialog.cal13-ph-view")), "⑧ closed");
+  const sheet = await txt(p, "#daySheet");
+  ok(!(await p.$(".cal13-ph, #cal13PhFile")) && !/写真を追加|チケットやチラシ|写真はこの端末だけ/.test(sheet), "⑧ (taken out) no 写真 in ライブ opened: no 写真を追加, no words", sheet.match(/.{0,20}写真.{0,20}/)?.[0]);
   await closeSheet(p);
   await openDayOf(p, "11月21日");
-  ok(nos(await txt(p, "#calDayList")).includes("写真1枚"), "⑧ said in the day's list");
-  await p.locator("#calDayList .row-btn", { hasText: "ライブ" }).first().click(); await p.waitForTimeout(700);
-  await p.click(".cal13-ph-item button:not(.cal13-ph-thumb)"); await p.waitForTimeout(200);
-  await p.click(".cal13-ph-item button:not(.cal13-ph-thumb)"); await p.waitForTimeout(700);
-  ok((await p.evaluate(() => document.querySelectorAll(".cal13-ph-thumb").length)) === 0, "⑧ deleted");
-  ok((await p.evaluate(async () => await new Promise((res) => { const q = indexedDB.open("tsumikasane-plan-photos", 1); q.onsuccess = () => { const g = q.result.transaction("photos", "readonly").objectStore("photos").getAll(); g.onsuccess = () => res(g.result.length); }; q.onerror = () => res(-1); }))) === 0, "⑧ none left on the device");
+  ok(!nos(await txt(p, "#calDayList")).includes("写真"), "⑧ (taken out) no 「写真 1枚」 in the day's list", await txt(p, "#calDayList"));
   await closeSheet(p);
+  await p.click("#calFind"); await p.waitForTimeout(1200);
+  const album = await p.evaluate(() => [...document.querySelectorAll(".cal17-album-item")].map((x) => x.getAttribute("data-plan")));
+  ok(JSON.stringify(album) === '["e5"]', "⑧ the photo put in before: ライブ in 予定's 写真のある予定 still", album);
+  await closeSheet(p);
+  ok((await p.evaluate(async () => await new Promise((res) => { const q = indexedDB.open("tsumikasane-plan-photos", 1); q.onsuccess = () => { const g = q.result.transaction("photos", "readonly").objectStore("photos").getAll(); g.onsuccess = () => res(g.result.length); }; q.onerror = () => res(-1); }))) === 1, "⑧ the photo put in before kept on the device");
 
   ok(!p.errs.length, "no error on the way", p.errs);
   await b.close();

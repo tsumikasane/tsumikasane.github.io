@@ -15,6 +15,9 @@
 // 場所 now; no 出発 anywhere (the row, the form, そろそろ支度), 支度 from the start (18:45), no way there in 週, no
 // きょうの準備 in the afternoon for leaving; the plans' 移動時間 kept as their 集合 is. 帰りの移動時間 taken out at the user's
 // call too (2026-12-04, tools/REMOVED.md, calnoback): 帰る時刻 right under 場所 now; カレンダーでできること: 「支度の時間。」
+// 帰る時刻, 支度 and the plan's own 文字で送る and 複製 taken out at the user's call too (2026-12-07, tools/REMOVED.md,
+// calnofields, calnoedcards): メモ right under 場所 now; no 支度 anywhere (the row, the form, そろそろ支度, カレンダーでできること);
+// 文字で送る and 複製 from the long press; the plans' 支度 kept as their 集合 is
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -27,7 +30,7 @@ const EVENTS = [
   { id: "e3", title: "ゼミ", date: "2026-12-04", time: "10:00", endTime: "11:30", place: "研究棟", createdAt: 3 },
 ];
 const GONE = /集合|ハチ公前|北口改札/;
-const ROW = ["予定を入れる", "支度", "支度の時間。"]; // (「移動時間・出発」 till 移動時間 was taken out, 2026-12-03; 「帰りの移動時間・支度」 till 帰りの移動時間 was, 2026-12-04)
+const ROW = ["予定を入れる", "場所", "地図や経路を開く。"]; // (「移動時間・出発」 till 移動時間 was taken out, 2026-12-03; 「帰りの移動時間・支度」 till 帰りの移動時間 was, 2026-12-04; 「支度」 till 支度 was, 2026-12-07)
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
@@ -46,18 +49,15 @@ const form = (p, f) => p.evaluate((f) => {
   const shown = (x) => x.getClientRects().length > 0, kids = box ? [...box.children].filter(shown) : [], i = kids.indexOf(place);
   const gapOf = (a, c) => Math.round(c.getBoundingClientRect().top - a.getBoundingClientRect().bottom);
   const fields = box ? [...box.querySelectorAll("input, select, textarea")] : [];
-  return { rows: i < 0 ? [] : kids.slice(i, i + 6).map((x, k, a) => ({ what: x.matches("label") ? "label:" + x.getAttribute("for") : x.id || [...x.querySelectorAll("input, select")].map((y) => y.id).join(","), gap: k ? gapOf(a[k - 1], x) : null })),
+  return { rows: i < 0 ? [] : kids.slice(i, i + 2).map((x, k, a) => ({ what: x.matches("label") ? "label:" + x.getAttribute("for") : x.id || [...x.querySelectorAll("input, select, textarea, button")].map((y) => y.id).filter(Boolean).join(","), gap: k ? gapOf(a[k - 1], x) : null })),
+    room: i > 0 ? gapOf(kids[i - 1], place) : null,
     meet: ["Meet", "MeetPlace", "MeetPlaceRow", "MeetFoot"].some((k) => document.getElementById(f + k)) || fields.some((x) => /集合/.test((x.placeholder || "") + (x.getAttribute("aria-label") || "")))
       || (box ? /集合/.test(box.innerText) : false),
     wide: document.documentElement.scrollWidth > innerWidth || sheet.scrollWidth > sheet.clientWidth };
 }, f);
-// the rows as they should be: 場所, then 帰る時刻 (its label and field; 移動時間 there till it was taken out, 2026-12-03,
-// and 帰りの移動時間 till 2026-12-04), then the next row (after its foot, when that shows), as far apart as the rows are
-const rowsOk = (f, x) => {
-  const j = f.rows.findIndex((r, k) => k > 2 && r.what.startsWith("label:"));
-  return JSON.stringify(f.rows.slice(0, 3).map((r) => r.what)) === JSON.stringify([x + "Place", "label:" + x + "Home", x + "Home"])
-    && j > 2 && f.rows[1].gap > 0 && f.rows[1].gap === f.rows[j].gap;
-};
+// the rows as they should be: 場所, then メモ (移動時間 there till it was taken out, 2026-12-03, 帰りの移動時間 till 2026-12-04,
+// 帰る時刻 and the rest till 2026-12-07), as far from it as 場所 is from the row over it
+const rowsOk = (f, x) => JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify([x + "Place", x + "MemoBtn"]) && f.rows[1].gap > 0 && f.rows[1].gap === f.room;
 const help = (p) => p.evaluate(() => [...document.querySelectorAll("#cal18HelpList section")].filter((s) => s.getClientRects().length).flatMap((s) =>
   [...s.querySelectorAll("dt")].filter((dt) => dt.getClientRects().length).map((dt) => [s.querySelector("h4")?.textContent, dt.textContent, dt.nextElementSibling?.matches("dd") ? dt.nextElementSibling.textContent : null])));
 async function device(b, o = {}) {
@@ -77,11 +77,11 @@ const shared = (p) => p.evaluate(() => (window.__shared || []).map((x) => x.text
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1–3. 新しい予定: no 集合の時刻 nor 集合場所; 帰る時刻 right under 場所 (移動時間 and 帰りの移動時間 taken out); saved without one
+  // 1–3. 新しい予定: no 集合の時刻 nor 集合場所; メモ right under 場所 (移動時間, 帰りの移動時間, 帰る時刻 and 支度 taken out); saved without one
   await p.click("#calAdd"); await wait(p, 800);
   let f = await form(p, "plan");
   ok(!f.meet, "1. 新しい予定: no 集合の時刻 (no field, no 集合場所, no words of it)", f);
-  ok(rowsOk(f, "plan"), "2. 新しい予定: 帰る時刻 right under 場所 (移動時間 and 帰りの移動時間 taken out, 2026-12-03・04), as far from it as the rows are from each other", f.rows);
+  ok(rowsOk(f, "plan"), "2. 新しい予定: メモ right under 場所 (移動時間, 帰りの移動時間, 帰る時刻… taken out, 2026-12-03・04・07), as far from it as the rows are from each other", f);
   await p.fill("#planTitle", "買い物"); await setVal(p, "planDate", "2026-12-05"); await setVal(p, "planTime", "15:00"); await wait(p, 200);
   await p.fill("#planPlace", "モール"); await p.dispatchEvent("#planPlace", "change"); await wait(p, 200);
   await p.evaluate(() => document.getElementById("planPlace").scrollIntoView({ block: "center" })); await wait(p, 300);
@@ -92,25 +92,31 @@ const shared = (p) => p.evaluate(() => (window.__shared || []).map((x) => x.text
     "3. saved: its place, no 集合 (nor 移動時間: taken out)", made);
   await closeSheet(p);
 
-  // 4–5. the day's list: 飲み会 from its start (支度 from 18:45, no 出発: 移動時間 taken out), nothing said of being late
-  // after カラオケ; no 集合 under either
+  // 4–5. the day's list: 飲み会 with no 出発 (移動時間 taken out) nor 支度 (taken out, 2026-12-07; from 18:45 till then),
+  // nothing said of being late after カラオケ; no 集合 under either
   await openDay(p, "12月3日");
   const list = nos(await txt(p, "#calDayList"));
   ok(!GONE.test(list), "4. the day's list: no 集合 under 飲み会 nor カラオケ (their times and places to meet)", list);
-  ok(!/移動|出発/.test(list) && list.includes("支度15分・18:45から") && !list.includes("いっしょ"), // (「いっしょ：佐藤さん」: taken out with いっしょの人, 2026-12-03)
-    "5. 飲み会 from its start: 支度 from 18:45, no 移動 nor 出発 (移動時間 taken out), no 移動が間に合いません", list);
+  ok(!/移動|出発|支度/.test(list) && list.includes("飲み会") && !list.includes("いっしょ"), // (「いっしょ：佐藤さん」: taken out with いっしょの人, 2026-12-03)
+    "5. 飲み会: no 支度, no 移動 nor 出発 (移動時間 taken out), no 移動が間に合いません", list);
 
-  // 6–8. 飲み会 opened: no 集合 in its form, 支度 from its start (no 出発); 待ち合わせの連絡 from its start (at 居酒屋); 文字で送る
+  // 6–8. 飲み会 opened: no 集合 in its form, no 支度 nor 出発; 待ち合わせの連絡 from its start (at 居酒屋); 文字で送る
   await p.locator("#calDayList .row-btn", { hasText: "飲み会" }).first().click(); await wait(p, 800);
   f = await form(p, "ed");
   const ed = { travel: await txt(p, "#edTravelFoot"), prep: await txt(p, "#edPrepFoot"), card: await txt(p, ".cal12-meet .cal12-head"), sheet: await txt(p, "#daySheet") };
   ok(!f.meet && rowsOk(f, "ed") && !GONE.test(ed.sheet),
-    "6. 飲み会 opened: no 集合 (no field, no 集合場所, none of its words); 帰る時刻 right under 場所, as far as the rows are", { f, sheet: ed.sheet.match(GONE)?.[0] });
-  ok(ed.travel === null && ed.prep.startsWith("18:45 から支度") && !ed.prep.includes("出発") && ed.card === "待ち合わせの連絡（19:00から）", "7. its 支度 from its start (18:45; no 移動時間 nor 出発); 待ち合わせの連絡 from its start too (19:00, not 集合's 18:30)", ed);
+    "6. 飲み会 opened: no 集合 (no field, no 集合場所, none of its words); メモ right under 場所, as far as the rows are", { f, sheet: ed.sheet.match(GONE)?.[0] });
+  ok(ed.travel === null && ed.prep === null && !/支度|出発/.test(ed.sheet) && ed.card === "待ち合わせの連絡（19:00から）", "7. no 支度 (taken out, 2026-12-07), no 移動時間 nor 出発; 待ち合わせの連絡 from its start (19:00, not 集合's 18:30)", ed);
+  // (文字で送る: the long press's, the plan's own 「この予定を文字で送る」 taken out, 2026-12-07)
+  await closeSheet(p);
+  await openDay(p, "12月3日");
   await catchShare(p);
-  await p.click("#edShare"); await wait(p, 300);
+  await p.locator("#calDayList li[data-ev]", { hasText: "飲み会" }).first().dispatchEvent("contextmenu"); await wait(p, 400);
+  await p.click('#cal16Menu [data-k="m-share"]'); await wait(p, 300);
   const said = (await shared(p))[0] || "";
-  ok(said === "飲み会\n12月3日（木） 19:00〜21:00\n場所：居酒屋", "8. 文字で送る: no 集合 line; its name, day and place", said);
+  ok(said === "飲み会\n12月3日（木） 19:00〜21:00\n場所：居酒屋", "8. 文字で送る (the long press): no 集合 line; its name, day and place", said);
+  await wait(p, 600); // (the click a long press ends in is let go for a moment)
+  await p.locator("#calDayList .row-btn", { hasText: "飲み会" }).first().click(); await wait(p, 800);
 
   // 9. a change saved from the form: its meet and meetPlace kept as they were
   await p.fill("#edPlace", "居酒屋 2階"); await p.click("#sheetSave"); await wait(p, 900);
@@ -128,16 +134,17 @@ const shared = (p) => p.evaluate(() => (window.__shared || []).map((x) => x.text
   ok(JSON.stringify(words) === JSON.stringify(["いまから向かいます。", "すみません、10分ほどおくれます（17:40ごろ着きます）。", "着きました（駅前店）。"]), "11. its words: from 17:30, at 駅前店 (not its place to meet)", words);
   await closeSheet(p);
 
-  // 12. これから届く予定のお知らせ (the gear): そろそろ支度 for 飲み会 at 18:45, 「19:00から」 (no 出発: 移動時間 taken out), no 集合
+  // 12. これから届く予定のお知らせ (the gear): 飲み会's 通知 (1 hour before), no そろそろ支度 (taken out, 2026-12-07; at 18:45
+  // till then), no 出発 (移動時間 taken out), no 集合
   await p.click("#calSettings"); await wait(p, 900);
   const up = await txt(p, "#cal10Up");
-  ok(/きょう 18:45 そろそろ支度：飲み会 19:00から/.test(up) && !/出発/.test(up) && !GONE.test(up), "12. coming: そろそろ支度 at 18:45 (19:00から, no 出発), no 集合", up);
+  ok(/きょう 18:00 .*飲み会/.test(up) && !/支度|出発/.test(up) && !GONE.test(up), "12. coming: 飲み会's 通知 at 18:00; no そろそろ支度, no 出発, no 集合", up);
 
-  // 13–14. カレンダーでできること: 支度 (移動時間・出発 till 2026-12-03, 帰りの移動時間・支度 till 2026-12-04) without 集合; nothing found by 「集合」
+  // 13–14. カレンダーでできること: 場所 last of 予定を入れる (支度 there till 2026-12-07), no 集合 nor 支度; nothing found by 「集合」
   await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
   await p.click("#cal18HelpOpen"); await wait(p, 400);
   const rows = await help(p);
-  ok(rows.some((r) => JSON.stringify(r) === JSON.stringify(ROW)) && !rows.some((r) => /集合/.test(r[1] + r[2])), "13. カレンダーでできること: 「支度の時間。」, no 集合 in it", rows.filter((r) => /移動|集合/.test(r[1] + r[2])));
+  ok(rows.some((r) => JSON.stringify(r) === JSON.stringify(ROW)) && !rows.some((r) => /集合|支度/.test(r[1] + r[2])), "13. カレンダーでできること: 場所 「地図や経路を開く。」, no 集合 nor 支度 in it", rows.filter((r) => r[0] === "予定を入れる"));
   await p.fill("#cal18HelpFind", "集合"); await wait(p, 300);
   const none = await txt(p, "#cal18HelpList");
   ok(none.includes("に合うものはありません"), "14. 「集合」: nothing found", none);
@@ -156,14 +163,15 @@ const shared = (p) => p.evaluate(() => (window.__shared || []).map((x) => x.text
   ok(!prep || (!prep.includes("出発") && !GONE.test(prep)), "16. つみあげる's きょうの準備: no 18:30 に出発 (移動時間 taken out)", prep);
   await p.evaluate(() => { location.hash = "calendar"; }); await wait(p, 1200);
 
-  // 17. 複製: 新しい予定 without 集合, saved without it
-  await openPlan(p, "12月3日", "飲み会");
-  await p.click("#edCopy"); await wait(p, 800);
+  // 17. 複製 (the long press's, the plan's own 「この予定を複製」 taken out, 2026-12-07): 新しい予定 without 集合, saved without it
+  await openDay(p, "12月3日");
+  await p.locator("#calDayList li[data-ev]", { hasText: "飲み会" }).first().dispatchEvent("contextmenu"); await wait(p, 400);
+  await p.click('#cal16Menu [data-k="m-copy"]'); await wait(p, 800);
   f = await form(p, "plan");
   ok((await p.inputValue("#planTitle")) === "飲み会" && !f.meet, "17. 複製: 新しい予定 with its name, no 集合", f);
   await p.click("#planSave"); await wait(p, 900);
   const copy = (await ls(p, "events")).find((e) => e.title === "飲み会" && e.id !== "e1");
-  ok(copy && copy.date === today && !("meet" in copy) && !("meetPlace" in copy), "17a. the copy saved: no meet, no meetPlace", copy);
+  ok(copy && copy.date === today && !("meet" in copy) && !("meetPlace" in copy) && !("prep" in copy), "17a. the copy saved: no meet, no meetPlace, no 支度", copy);
   await closeSheet(p);
 
   // 18. the other plans as they were (カラオケ's meet and meetPlace too)

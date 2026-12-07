@@ -6,10 +6,11 @@
 // カレンダーでできること: no ほかのカレンダー (nor its 「.ics と表（CSV）の書き出し・読み込み。」), its count the rows there,
 // nothing found by 「.ics」「CSV」「読み込」. The plan opened still goes out as an .ics by itself (カレンダーのファイル（.ics）で
 // 送る, その6 ⑦): the one read in from another calendar before, with its UID; a weekly one with its repeat. The plans as
-// they were; 320 wide, no sideways scroll; no errors; the real notification server never asked
+// they were; 320 wide, no sideways scroll; no errors; the real notification server never asked.
+// カレンダーのファイル（.ics）で送る taken out too at the user's call (2026-12-07, tools/REMOVED.md, calnoedcards): none of it
+// in the plan opened now; the plans as they were (the UID kept)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
-const fs = require("fs");
 const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -47,15 +48,14 @@ async function device(b, o = {}) {
   await seed(p, { events: EVENTS, deleted: DELETED }, "calendar"); await wait(p, 900);
   return p;
 }
-async function sent(p, md, title) {
+// the plan opened: its name, and anything of カレンダーのファイル（.ics）で送る in it (the button, its words)
+async function opened(p, md, title) {
   await p.click(`#calGrid .cal-day[aria-label^="${md}"]`); await wait(p, 800);
   await p.locator("#calDayList .row-btn", { hasText: title }).first().click(); await wait(p, 800);
-  const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 5000 }).catch(() => null), p.click("#cal6Ics")]);
-  await wait(p, 300);
-  const said = await txt(p, "#sheetStatus.show, #status.show");
-  const ics = dl ? fs.readFileSync(await dl.path(), "utf8") : "";
+  const r = await p.evaluate(() => ({ title: document.getElementById("edTitle")?.value ?? null, btn: !!document.getElementById("cal6Ics"),
+    said: /カレンダーのファイル|\.ics/.test(document.getElementById("daySheet").innerText) }));
   await closeSheet(p);
-  return { name: dl ? dl.suggestedFilename() : null, ics, said };
+  return r;
 }
 (async () => {
   const b = await chromium.launch();
@@ -87,17 +87,14 @@ async function sent(p, md, title) {
   await helpFind(p, "");
   await closeSheet(p);
 
-  // 8–9. the plan opened, still out as an .ics by itself
-  let s = await sent(p, "12月12日", "旅行");
-  // (the name it was saved by, said in the message: the browser here keeps 「download」 for a name not in ASCII)
-  ok(s.ics.split("BEGIN:VEVENT").length === 2 && s.ics.includes("SUMMARY:旅行") && s.ics.includes("UID:trip-1@example.com")
-    && s.ics.includes("DTSTART;VALUE=DATE:20261212") && s.ics.includes("DTEND;VALUE=DATE:20261214") && (s.said || "").includes("「旅行.ics」を書き出しました"),
-    "8. 旅行 (read in from another calendar before): カレンダーのファイル（.ics）で送る, with its UID", s);
-  s = await sent(p, "12月8日", "英会話");
-  ok(s.ics.split("BEGIN:VEVENT").length === 2 && s.ics.includes("SUMMARY:英会話") && s.ics.includes("RRULE:FREQ=WEEKLY") && s.ics.includes("DTSTART:20261201T180000") && (s.said || "").includes("「英会話.ics」を書き出しました"),
-    "9. 英会話: out with its repeat", s);
+  // 8–9. the plan opened: no カレンダーのファイル（.ics）で送る (taken out, 2026-12-07; till then it went out as an .ics by
+  // itself, with its UID and its repeat)
+  let s = await opened(p, "12月12日", "旅行");
+  ok(s.title === "旅行" && !s.btn && !s.said, "8. 旅行 (read in from another calendar before) opened: no カレンダーのファイル（.ics）で送る", s);
+  s = await opened(p, "12月8日", "英会話");
+  ok(s.title === "英会話" && !s.btn && !s.said, "9. 英会話 (weekly) opened: no カレンダーのファイル（.ics）で送る", s);
 
-  // 10. the plans as they were
+  // 10. the plans as they were (旅行's UID too)
   ok(JSON.stringify(await ls(p, "events")) === JSON.stringify(EVENTS) && JSON.stringify(await ls(p, "deleted")) === JSON.stringify(DELETED), "10. the plans as they were (and the one deleted)", await ls(p, "events"));
 
   // 11. 最近削除した予定: 記録's page with the plans deleted

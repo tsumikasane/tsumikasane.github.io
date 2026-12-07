@@ -3,7 +3,9 @@
 // (its field and 追加) and the words under them taken out, and nothing of it there while it holds nothing (its heading
 // too). Kept: a plan put off with 日にち未定に戻す（延期） (その14 ⑨) listed there as before, as 日にち未定の予定（1）, with
 // 日を決める and 削除 (and no field, 追加 or words); 日を決める's plan added, the list gone again; 削除 the same. 予定の時間
-// not there (taken out 2026-12-02, as 空き時間を探す and これからの予定 were); no errors
+// not there (taken out 2026-12-02, as 空き時間を探す and これからの予定 were); no errors.
+// 日にち未定に戻す（延期） taken out too at the user's call (2026-12-07, tools/REMOVED.md, calnoedcards): not offered in the
+// plan opened, the plan left on the calendar; the plans put off with it before kept in the list as before (日を決める, 削除)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -37,10 +39,17 @@ const find = (p) => p.evaluate(() => {
     card: !!card, rows: card ? [...card.querySelectorAll(".cal5-some-row .text")].map((x) => x.textContent) : [],
     go: card ? card.querySelectorAll(".cal5-some-go").length : 0, del: card ? [...card.querySelectorAll("button.del")].map((b) => b.getAttribute("aria-label")) : [] };
 });
+// a plan put off before (日にち未定に戻す（延期）, till that was taken out, 2026-12-07): off the calendar, in the list
+const OFF = (e, k) => ({ events: EVENTS.filter((x) => x.id !== e.id), settings: [{ id: "calendar", someday: [{ id: "s" + k, t: e.title, at: C("2026-11-25") }], updatedAt: C("2026-11-25") }] });
+async function device(b, data) {
+  const p = await phone(b, at("10:00", today), { deviceScaleFactor: 1 });
+  await seed(p, data, "calendar"); await wait(p, 800);
+  return p;
+}
 (async () => {
   const b = await chromium.launch();
-  const p = await phone(b, at("10:00", today), { deviceScaleFactor: 1 });
-  await seed(p, { events: EVENTS }, "calendar"); await wait(p, 800);
+  let p = await device(b, { events: EVENTS });
+  const errs = [];
   // 1. 予定の検索, nothing put off: nothing of 日にち未定の予定 (no heading, field, 追加 or words)
   await openFind(p);
   let v = await find(p);
@@ -49,12 +58,14 @@ const find = (p) => p.evaluate(() => {
   // tools/REMOVED.md): not there
   ok(!v.heads.includes("予定の時間"), "2. 予定の時間: taken out too", v.heads);
   await p.locator("#findView").screenshot({ path: out + "/calsomeday-empty.png" }).catch(() => {});
-  // 3. 歯医者 put off (その14 ⑨ 日にち未定に戻す（延期）, kept): off the calendar, in 日にち未定
+  // 3. 歯医者 opened: no 日にち未定に戻す（延期） (その14 ⑨, taken out at the user's call, 2026-12-07); on the calendar still
   await openPlan(p, "12月8日", "歯医者");
-  ok(await p.isVisible("#cal14Later"), "3. 日にち未定に戻す（延期）, offered");
-  await p.click("#cal14Later"); await wait(p, 800);
-  ok(!(await ls(p, "events")).some((e) => e.id === "e1") && JSON.stringify((await someday(p)).map((x) => x.t)) === '["歯医者"]', "3. off the calendar, in 日にち未定", await someday(p));
-  // 4. 予定の検索: 日にち未定の予定（1）, 歯医者 with 日を決める and 削除; no field, 追加 or words
+  const sheet = await p.evaluate(() => document.getElementById("daySheet").innerText);
+  ok(!(await p.$("#cal14Later, #cal14LaterCard")) && !/日にち未定に戻す|延期/.test(sheet), "3. 日にち未定に戻す（延期）: not offered", sheet.match(/.{0,20}(日にち未定|延期).{0,20}/)?.[0]);
+  ok((await ls(p, "events")).some((e) => e.id === "e1") && !(await someday(p)).length, "3. 歯医者 on the calendar still, nothing in 日にち未定", await someday(p));
+  errs.push(...p.errs);
+  // 4. 歯医者 put off before: 予定の検索: 日にち未定の予定（1）, 歯医者 with 日を決める and 削除; no field, 追加 or words
+  p = await device(b, OFF(EVENTS[0], 1));
   await openFind(p);
   v = await find(p);
   ok(v.heads.includes("日にち未定の予定（1）") && JSON.stringify(v.rows) === '["歯医者"]' && v.go === 1 && JSON.stringify(v.del) === '["「歯医者」を削除"]', "4. 日にち未定の予定（1）: 歯医者, 日を決める and 削除", { heads: v.heads, rows: v.rows, go: v.go, del: v.del });
@@ -69,9 +80,9 @@ const find = (p) => p.evaluate(() => {
   await openFind(p);
   v = await find(p);
   ok(!v.card && !v.heads.some(isHead) && !v.field && !v.add && !WORDS.test(v.text), "6. the list empty again: nothing of it", v.heads);
-  // 7. ゼミ発表 put off, and 削除 in the list (pressed twice): gone; 予定の検索 opened again, nothing of it left
-  await openPlan(p, "12月10日", "ゼミ発表");
-  await p.click("#cal14Later"); await wait(p, 800);
+  errs.push(...p.errs);
+  // 7. ゼミ発表 put off before, and 削除 in the list (pressed twice): gone; 予定の検索 opened again, nothing of it left
+  p = await device(b, OFF(EVENTS[1], 2));
   await openFind(p);
   ok(JSON.stringify((await find(p)).rows) === '["ゼミ発表"]', "7. ゼミ発表 put off, listed");
   const del = p.locator(".cal5-some button.del").first();
@@ -80,7 +91,8 @@ const find = (p) => p.evaluate(() => {
   await openFind(p);
   v = await find(p);
   ok(!v.card && !v.heads.some(isHead) && !v.field && !WORDS.test(v.text), "7. 予定の検索 again: nothing of it left", v.heads);
-  ok(!p.errs.length, "no page errors", p.errs);
+  errs.push(...p.errs);
+  ok(!errs.length, "no page errors", errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");
   process.exit(fails ? 1 : 0);

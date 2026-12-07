@@ -7,7 +7,10 @@
 // without one. The plans with one from before (飲み会, 4,000 円; ライブ, 6,000 円 put in 家計簿 before): nothing of it shown,
 // nothing put in 家計簿; a change saved from the form keeping it (the data as it was); 複製 and 前と同じにする making new
 // plans without it; the 家計簿 record put in before kept, in 明細. カレンダーでできること's 開いた予定 without 費用, nothing found
-// by 「費用」. The other plans as they were; 320 wide, no sideways scroll; no errors; the real notification server never asked
+// by 「費用」. The other plans as they were; 320 wide, no sideways scroll; no errors; the real notification server never asked.
+// (2026-12-07, the user's calls: 帰る時刻, 支度の時間, 締め切り and 持ち物・準備 taken out of the forms, and the plan's 写真 and
+// its 複製: メモ right under 場所, as far apart as the rows are; 複製 from the day's list held down (its menu); カレンダーで
+// できること's 開いた予定 with リンク its last, 写真・リンク till then)
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0, URL0 } = require("./lib");
 let fails = 0;
@@ -32,26 +35,23 @@ const closeSheet = async (p) => {
     if (await p.evaluate(() => document.getElementById("discardAsk")?.open)) { await p.click("#discardYes"); await wait(p, 600); }
   }
 };
-// a form (plan / ed): the rows shown from 支度の時間's label on, with the room above each, and the room between 帰る時刻's
-// field and 支度の時間's (the rows' room there); anything of 費用 in it (its field, a label naming it, its 円)
+// a form (plan / ed): the rows shown from 場所 on, with the room above each, and the room over 場所 (the rows' room there);
+// anything of 費用 in it (its field, a label naming it, its 円)
 const form = (p, f) => p.evaluate((f) => {
   const place = document.getElementById(f + "Place")?.closest(".cal3-place"), box = place?.parentElement, sheet = document.getElementById("daySheet");
   const shown = (x) => x.getClientRects().length > 0, kids = box ? [...box.children].filter(shown) : [];
-  const what = (x) => (x.matches("label") ? "label:" + x.getAttribute("for") : x.id || [...x.querySelectorAll("input, select")].map((y) => y.id).join(","));
-  const i = kids.findIndex((x) => what(x) === "label:" + f + "Prep");
+  const what = (x) => (x.matches("label") ? "label:" + x.getAttribute("for") : x.id || [...x.querySelectorAll("input, select, textarea, button")].map((y) => y.id).filter(Boolean).join(","));
+  const i = kids.indexOf(place);
   const gapOf = (a, c) => Math.round(c.getBoundingClientRect().top - a.getBoundingClientRect().bottom);
-  const home = document.getElementById(f + "Home")?.closest(".ffield"), prep = document.getElementById(f + "Prep")?.closest(".ffield");
   const labels = box ? [...box.querySelectorAll("label, .flabel")].filter(shown).map((x) => x.textContent.trim()) : [];
-  return { rows: i < 0 ? [] : kids.slice(i, i + 4).map((x, k, a) => ({ what: what(x), gap: k ? gapOf(a[k - 1], x) : null })),
-    room: home && prep ? gapOf(home, prep) : null,
+  return { rows: i < 0 ? [] : kids.slice(i, i + 2).map((x, k, a) => ({ what: what(x), gap: k ? gapOf(a[k - 1], x) : null })),
+    room: i > 0 ? gapOf(kids[i - 1], place) : null,
     cost: !!document.getElementById(f + "Cost") || labels.some((w) => w.includes("費用")) || (box ? /費用/.test(box.innerText) : false),
     wide: document.documentElement.scrollWidth > innerWidth || sheet.scrollWidth > sheet.clientWidth };
 }, f);
-// the rows as they should be: 支度の時間 (its label and field), then 締め切り, then 持ち物・準備 (電話 between 支度の時間 and
-// 締め切り till it was taken out, 2026-12-04), as far apart as the rows are (and,
-// with the labels beside the fields, as 帰る時刻's field and 支度の時間's are; 320 wide, the labels over them)
-const rowsOk = (f, x, side = true) => JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify(["label:" + x + "Prep", x + "Prep", x + "DueKind," + x + "DueDay", x + "Checks"])
-  && f.rows[2].gap > 0 && f.rows[2].gap === f.rows[3].gap && (!side || f.rows[2].gap === f.room);
+// the rows as they should be: 場所, then メモ right under it (支度の時間, 締め切り and 持ち物・準備 there till they were taken
+// out, 2026-12-07), as far apart as the rows are (as the row over 場所 and 場所)
+const rowsOk = (f, x) => JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify([x + "Place", x + "MemoBtn"]) && f.rows[1].gap > 0 && f.rows[1].gap === f.room;
 const help = (p) => p.evaluate(() => [...document.querySelectorAll("#cal18HelpList section")].filter((s) => s.getClientRects().length).flatMap((s) =>
   [...s.querySelectorAll("dt")].filter((dt) => dt.getClientRects().length).map((dt) => [s.querySelector("h4")?.textContent, dt.textContent, dt.nextElementSibling?.matches("dd") ? dt.nextElementSibling.textContent : null])));
 async function device(b, o = {}) {
@@ -70,14 +70,14 @@ const go = async (p, hash) => { await p.goto(URL0 + "#" + hash); await p.reload(
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1–3. 新しい予定: no 費用; 締め切り right under 支度の時間 (電話 taken out, 2026-12-04); saved without one
+  // 1–3. 新しい予定: no 費用; メモ right under 場所 (支度の時間 and the rest taken out, 2026-12-07); saved without one
   await p.click("#calAdd"); await wait(p, 800);
   let f = await form(p, "plan");
   ok(!f.cost, "1. 新しい予定: no 費用 (no field, no label, no 円)", f);
-  ok(rowsOk(f, "plan"), "2. 新しい予定: 締め切り right under 支度の時間 (電話 taken out), as far from it as the rows are from each other", f);
+  ok(rowsOk(f, "plan"), "2. 新しい予定: メモ right under 場所, as far from it as the rows are from each other", f);
   await p.fill("#planTitle", "打ち上げ"); await setVal(p, "planDate", "2026-12-05"); await setVal(p, "planTime", "18:00"); await wait(p, 200);
   await p.fill("#planPlace", "カラオケ店"); await p.dispatchEvent("#planPlace", "change"); await wait(p, 200);
-  await p.evaluate(() => document.getElementById("planDueKind").scrollIntoView({ block: "center" })); await wait(p, 200);
+  await p.evaluate(() => document.getElementById("planPlace").scrollIntoView({ block: "center" })); await wait(p, 200);
   await p.click("#planSave"); await wait(p, 900);
   const made = (await ls(p, "events")).find((e) => e.title === "打ち上げ");
   ok(made && made.date === "2026-12-05" && made.time === "18:00" && made.place === "カラオケ店" && !("cost" in made) && !("exMade" in made), "3. saved: its place, no 費用", made);
@@ -93,7 +93,7 @@ const go = async (p, hash) => { await p.goto(URL0 + "#" + hash); await p.reload(
   f = await form(p, "ed");
   const sheet = await txt(p, "#daySheet");
   const card = !!(await p.$(".cal6-money, #cal6MoneyCat, [data-k='money-go'], [data-k='money-undo']"));
-  ok(!f.cost && !card && !COST.test(nos(sheet)) && rowsOk(f, "ed"), "5. 飲み会 opened: no 費用 (no field, no card, no 家計簿に入れる); 締め切り right under 支度の時間 (電話 taken out)", { f, card, sheet: sheet.match(/.{0,20}(費用|家計簿).{0,20}/)?.[0] });
+  ok(!f.cost && !card && !COST.test(nos(sheet)) && rowsOk(f, "ed"), "5. 飲み会 opened: no 費用 (no field, no card, no 家計簿に入れる); メモ right under 場所", { f, card, sheet: sheet.match(/.{0,20}(費用|家計簿).{0,20}/)?.[0] });
   await p.fill("#edPlace", "居酒屋 2階"); await p.click("#sheetSave"); await wait(p, 900);
   const e1 = await ev(p, "e1");
   const ex1 = await ls(p, "expenses");
@@ -110,9 +110,10 @@ const go = async (p, hash) => { await p.goto(URL0 + "#" + hash); await p.reload(
   ok(!(await p.$(".cal6-money, [data-k='money-undo']")) && !COST.test(nos(sheet6)) && !/取り消す/.test(sheet6), "7a. ライブ opened: no 「家計簿に記録しました」, no 取り消す", sheet6.match(/.{0,20}(費用|家計簿|取り消す).{0,20}/)?.[0]);
   await closeSheet(p);
 
-  // 8. 複製 (飲み会): 新しい予定 with its name and place, no 費用; saved without it
-  await openPlan(p, "12月4日", "飲み会");
-  await p.click("#edCopy"); await wait(p, 800);
+  // 8. 複製 (飲み会; the day's list held down: its menu): 新しい予定 with its name and place, no 費用; saved without it
+  await openDay(p, "12月4日");
+  await p.locator("#calDayList li[data-ev]", { hasText: "飲み会" }).first().dispatchEvent("contextmenu"); await wait(p, 400);
+  await p.click('#cal16Menu [data-k="m-copy"]'); await wait(p, 800);
   f = await form(p, "plan");
   ok((await p.inputValue("#planTitle")) === "飲み会" && (await p.inputValue("#planPlace")) === "居酒屋 2階" && !f.cost, "8. 複製: 新しい予定 with its name and place, no 費用", f);
   await p.click("#planSave"); await wait(p, 900);
@@ -141,13 +142,14 @@ const go = async (p, hash) => { await p.goto(URL0 + "#" + hash); await p.reload(
   ok(nos(f1).includes("飲み会") && nos(f2).includes("ライブ") && !COST.test(nos(f1)) && !COST.test(nos(f2)), "10. 予定を探す: 飲み会 and ライブ without their 費用", { f1, f2 });
   await closeSheet(p);
 
-  // 11–12. カレンダーでできること: 開いた予定 without 費用 (写真・リンク its last); nothing found by 「費用」
+  // 11–12. カレンダーでできること: 開いた予定 without 費用 (リンク its last: 写真・リンク till 予定の写真 was taken out,
+  // 2026-12-07); nothing found by 「費用」
   await p.click("#calSettings"); await wait(p, 900);
   await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
   await p.click("#cal18HelpOpen"); await wait(p, 400);
   const rows = await help(p), opened = rows.filter((r) => r[0] === "開いた予定");
-  ok(opened.length > 0 && opened[opened.length - 1][1] === "写真・リンク" && !rows.some((r) => /費用/.test(r[1] + r[2])),
-    "11. カレンダーでできること: 開いた予定 without 「費用」「予定の費用を家計簿に入れます。」 (写真・リンク its last)", opened);
+  ok(opened.length > 0 && opened[opened.length - 1][1] === "リンク" && !rows.some((r) => /費用/.test(r[1] + r[2])),
+    "11. カレンダーでできること: 開いた予定 without 「費用」「予定の費用を家計簿に入れます。」 (リンク its last)", opened);
   await p.fill("#cal18HelpFind", "費用"); await wait(p, 300);
   const none = await txt(p, "#cal18HelpList");
   ok(none.includes("に合うものはありません"), "12. 「費用」: nothing found", none);
@@ -168,12 +170,12 @@ const go = async (p, hash) => { await p.goto(URL0 + "#" + hash); await p.reload(
   // 15. 320 wide: 新しい予定 and the plan opened, no sideways scroll
   const q = await device(b, { viewport: { width: 320, height: 700 } });
   await q.click("#calAdd"); await wait(q, 800);
-  await q.evaluate(() => document.getElementById("planPrep").scrollIntoView({ block: "center" })); await wait(q, 200);
+  await q.evaluate(() => document.getElementById("planPlace").scrollIntoView({ block: "center" })); await wait(q, 200);
   const nf = await form(q, "plan");
   await closeSheet(q);
   await openPlan(q, "12月4日", "飲み会");
   const ef = await form(q, "ed");
-  ok(!nf.wide && !ef.wide && !nf.cost && !ef.cost && rowsOk(nf, "plan", false) && rowsOk(ef, "ed", false), "15. 320 wide: no sideways scroll, no 費用, 締め切り under 支度の時間 (電話 taken out)", { nf, ef });
+  ok(!nf.wide && !ef.wide && !nf.cost && !ef.cost && rowsOk(nf, "plan") && rowsOk(ef, "ed"), "15. 320 wide: no sideways scroll, no 費用, メモ under 場所", { nf, ef });
   ok(!q.errs.length && !q.real.length, "320 wide: no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

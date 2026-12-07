@@ -5,8 +5,9 @@
 // first (its label's colour, name, day and time, days left); one gone by or not marked, not there. A press opens its day
 // over the page, back to the page as it closes (a keyboard back on what it pressed); 戻る to the calendar. The page follows
 // the plans as they change; #countdown opens it. One today: きょう; none marked: the nearest plan with the words the list
-// had; no plan: the list's words. 320 wide, no sideways scroll; in the dark, readable. No page errors; the real
-// notification server never asked
+// had; no plan: the list's words (those taken out at the user's call, 2026-12-07: 「カレンダーのカウントダウンの「これからの
+// 予定はありません。予定の「カウントダウン」をオンにすると、ここに出ます。」の文言を削除して」, the words alone — nothing on the
+// page then). 320 wide, no sideways scroll; in the dark, readable. No page errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -42,6 +43,7 @@ const look = (p) => p.evaluate(() => {
     calLit: !!menuCal && menuCal.classList.contains("on") && menuCal.getAttribute("aria-current") === "true",
     sheet: document.getElementById("daySheet").open, menu: document.getElementById("todoMenu").open, sheetTitle: document.getElementById("sheetTitle").textContent,
     items, foot: document.querySelector("#cdPage > .group-foot")?.textContent || "", empty: document.querySelector("#cdPage > .empty")?.textContent || "",
+    page: document.getElementById("cdPage").textContent.trim(), said: document.body.innerText.includes("これからの予定はありません"),
     card: css(document.querySelector("#cdPage .card"), "backgroundColor"), wide: document.documentElement.scrollWidth > innerWidth };
 });
 const rgb = (p, name) => p.evaluate((name) => { const s = document.createElement("span"); s.style.color = `var(${name})`; document.body.append(s); const c = getComputedStyle(s).color; s.remove(); return c; }, name);
@@ -137,10 +139,12 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
   ok(v.foot === `カウントダウンにした予定はありません。いちばん近い予定です。${HOW}`, "8. under it, the words the list had", v.foot);
   await p.screenshot({ path: out + "/page-near.png" });
   await done(p);
-  // 9. no plan at all: the list's words
+  // 9. no plan at all: 「これからの予定はありません。予定の「カウントダウン」をオンにすると、ここに出ます。」 taken out (the
+  // user's call, 2026-12-07, the words alone): nothing on the page, still the countdowns' page
   p = await device(b, {});
   v = await toPage(p);
-  ok(!v.items.length && v.empty === `これからの予定はありません。${HOW}` && !v.foot, "9. no plan: the list's words", { n: v.items.length, empty: v.empty, foot: v.foot });
+  ok(v.tab === "countdown" && v.shown && v.title === "カウントダウン" && !v.items.length && !v.empty && !v.foot && !v.page && !v.said,
+    "9. no plan: nothing on the page (no 「これからの予定はありません。…ここに出ます。」)", { tab: v.tab, shown: v.shown, title: v.title, n: v.items.length, empty: v.empty, foot: v.foot, page: v.page, said: v.said });
   await done(p);
   // 10. 320 wide
   p = await device(b, DATA, "calendar", { viewport: { width: 320, height: 700 } });

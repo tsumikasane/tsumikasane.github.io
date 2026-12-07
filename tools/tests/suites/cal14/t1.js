@@ -33,14 +33,12 @@ let b;
   await p.locator("#calDayList .row-btn", { hasText: "夕食" }).first().click(); await p.waitForTimeout(700);
   const way = await p.evaluate(() => { const a = document.querySelector('.cal14-way [data-k="way"]'); return a && [a.getAttribute("href"), a.textContent]; });
   ok(way && way[0] === "https://www.google.com/maps/dir/?api=1&origin=%E9%A7%85%E5%89%8D%E3%82%AF%E3%83%AA%E3%83%8B%E3%83%83%E3%82%AF&destination=%E3%83%AC%E3%82%B9%E3%83%88%E3%83%A9%E3%83%B3&travelmode=transit" && way[1] === "前の「歯医者」（駅前クリニック）からの経路", "⑤ from 歯医者's place", way);
-  ok(await p.isVisible("#cal14LaterCard"), "⑨ offered for a plan that does not repeat");
+  // ⑨ 日にち未定に戻す（延期）: taken out at the user's call (2026-12-07, tools/REMOVED.md, calnoedcards): not offered
+  ok(!(await p.$("#cal14LaterCard, #cal14Later")) && !/日にち未定に戻す|延期/.test(await txt(p, "#daySheet")), "⑨ (taken out) not offered for a plan that does not repeat");
   await closeSheet(p);
-  // ⑨ 歯医者 put off (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await openPlan(p, "11月17日", "歯医者");
   ok(!(await p.isVisible(".cal14-way")), "⑤ none for the first with a place");
-  await p.click("#cal14Later"); await p.waitForTimeout(800);
-  ok(!(await ev(p, "e4")) && ((await setting(p, "calendar")).someday || []).some((x) => x.t === "歯医者"), "⑨ off the calendar, in 日にち未定");
-  ok(await noUndo(p), "⑨ said, with no 元に戻す");
+  ok(!(await p.$("#cal14LaterCard, #cal14Later")) && !!(await ev(p, "e4")) && !((await setting(p, "calendar"))?.someday || []).length, "⑨ (taken out) 歯医者 not put off: on the calendar still, nothing in 日にち未定");
   await closeSheet(p);
 
   // ① a new plan at night, no time
@@ -66,7 +64,7 @@ let b;
   ok(!(await ev(p, "e1")).cancel, "⑥ 中止 put back", (await ev(p, "e1")).cancel);
   await p.click('.cal14-gone [data-gone="2026-11-02"]'); await p.waitForTimeout(600);
   ok(JSON.stringify((await ev(p, "e1")).skip) === '["2026-10-26"]' && (await p.evaluate(() => window.__cal14.turns("2026-11-02"))).includes("線形代数"), "⑥ 削除 put back", (await ev(p, "e1")).skip);
-  ok(await p.isHidden("#cal14LaterCard"), "⑨ none for a repeat");
+  ok(!(await p.$("#cal14LaterCard, #cal14Later")), "⑨ (taken out) none for a repeat");
   await closeSheet(p);
 
   // ③ the timetable's 先生 and メモ

@@ -7,7 +7,9 @@
 // making a new plan without them; ToDo's 次に会う日 by a plan's name alone (鈴木さんと昼ごはん: あしたに会う; 田中さん's
 // ToDo, met only in 飲み会's いっしょの人: none). 待ち合わせの連絡 kept, for today's plan at a place (飲み会, at 居酒屋),
 // none for one with no place (電話で相談, 佐藤さん with it). The places put in before offered as before; the other plans
-// as they were; 320 wide, no sideways scroll; no errors; the real notification server never asked
+// as they were; 320 wide, no sideways scroll; no errors; the real notification server never asked.
+// (帰る時刻, 支度, 締め切り, 持ち物・準備 and the plan's own 複製 taken out too, at the user's call, 2026-12-07, calnofields,
+// calnoedcards: メモ right under 場所 now; 複製 from the long press)
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -37,16 +39,17 @@ const closeSheet = async (p) => {
     if (await p.evaluate(() => document.getElementById("discardAsk")?.open)) { await p.click("#discardYes"); await wait(p, 600); }
   }
 };
-// a form (plan / ed): the rows shown from 支度 down and the room above each; anything of いっしょの人 in it (its field, its
-// list of people, a label or a placeholder naming it, its words)
+// a form (plan / ed): the rows shown from 場所 down (from 支度 till that was taken out, 2026-12-07) and the room above each
+// (and above 場所); anything of いっしょの人 in it (its field, its list of people, a label or a placeholder naming it, its words)
 const form = (p, f) => p.evaluate((f) => {
   const place = document.getElementById(f + "Place")?.closest(".cal3-place"), box = place?.parentElement, sheet = document.getElementById("daySheet");
   const shown = (x) => x.getClientRects().length > 0, kids = box ? [...box.children].filter(shown) : [];
-  const what = (x) => (x.matches("label") ? "label:" + x.getAttribute("for") : x.id || [...x.querySelectorAll("input, select")].map((y) => y.id).join(","));
-  const i = kids.findIndex((x) => what(x) === "label:" + f + "Prep");
+  const what = (x) => (x.matches("label") ? "label:" + x.getAttribute("for") : x.id || [...x.querySelectorAll("input, select, textarea, button")].map((y) => y.id).filter(Boolean).join(","));
+  const i = kids.indexOf(place);
   const gapOf = (a, c) => Math.round(c.getBoundingClientRect().top - a.getBoundingClientRect().bottom);
   const fields = box ? [...box.querySelectorAll("input, select, textarea")] : [];
-  return { rows: i < 0 ? [] : kids.slice(i, i + 4).map((x, k, a) => ({ what: what(x), gap: k ? gapOf(a[k - 1], x) : null })),
+  return { rows: i < 0 ? [] : kids.slice(i, i + 2).map((x, k, a) => ({ what: what(x), gap: k ? gapOf(a[k - 1], x) : null })),
+    room: i > 0 ? gapOf(kids[i - 1], place) : null,
     with: !!document.getElementById(f + "With") || !!document.getElementById("cal4WithList") || fields.some((x) => /いっしょ/.test((x.placeholder || "") + (x.getAttribute("aria-label") || "")))
       || (box ? /いっしょ/.test(box.innerText) : false),
     wide: document.documentElement.scrollWidth > innerWidth || sheet.scrollWidth > sheet.clientWidth };
@@ -64,6 +67,12 @@ async function device(b, o = {}) {
 }
 const openDay = async (p, md) => { await p.click(`#calGrid .cal-day[aria-label^="${md}"]`); await wait(p, 800); };
 const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator("#calDayList .row-btn", { hasText: title }).first().click(); await wait(p, 800); };
+// the long press's menu on a plan in the day's list (the plan's own 複製 taken out, 2026-12-07)
+const hold = async (p, md, title, k) => {
+  await openDay(p, md);
+  await p.locator("#calDayList li[data-ev]", { hasText: title }).first().dispatchEvent("contextmenu"); await wait(p, 400);
+  await p.click(`#cal16Menu [data-k="m-${k}"]`); await wait(p, 800);
+};
 const catchShare = (p) => p.evaluate(() => { window.__shared = []; navigator.share = (d) => { window.__shared.push(d); return Promise.resolve(); }; });
 const shared = (p) => p.evaluate(() => (window.__shared || []).map((x) => x.text || ""));
 const { URL0 } = require("./lib");
@@ -73,25 +82,20 @@ const find = async (p, q) => { await p.fill("#findText", q); await wait(p, 500);
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1–3. 新しい予定: no いっしょの人 (nor the people put in before); 締め切り right under 支度 (費用 and 電話 till they were
-  // taken out, 2026-12-04); saved without one
+  // 1–3. 新しい予定: no いっしょの人 (nor the people put in before); メモ right under 場所 (締め切り under 支度 till they were
+  // taken out, 2026-12-07; 費用 and 電話 there till 2026-12-04); saved without one
   await p.click("#calAdd"); await wait(p, 800);
   let f = await form(p, "plan");
   ok(!f.with, "1. 新しい予定: no いっしょの人 (no field, no list of the people put in before, no words of it)", f);
-  ok(JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify(["label:planPrep", "planPrep", "planDueKind,planDueDay", "planChecks"]) && f.rows[2].gap > 0,
-    "2. 新しい予定: 締め切り right under 支度 (費用 and 電話 taken out)", f.rows);
-  const room = await p.evaluate(() => { // the room between the rows there: 支度's field under 帰る時刻's (field to field, as
-    // 締め切り's row has no label of its own, nor had 電話's till that was taken out; from 支度's label to 費用's till that
-    // was taken out, 2026-12-04)
-    const a = document.getElementById("planHome").closest(".ffield"), c = document.getElementById("planPrep").closest(".ffield");
-    return Math.round(c.getBoundingClientRect().top - a.getBoundingClientRect().bottom); });
-  ok(f.rows[2].gap === room && f.rows[3].gap === room, "2a. as far from 支度 as the rows are from each other there", { gap: f.rows[2].gap, next: f.rows[3].gap, room });
+  ok(JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify(["planPlace", "planMemoBtn"]), "2. 新しい予定: メモ right under 場所 (帰る時刻, 支度, 締め切り… taken out)", f.rows);
+  const room = f.room; // the room between the rows there: 場所 under the row over it
+  ok(f.rows[1].gap > 0 && f.rows[1].gap === room, "2a. as far from 場所 as 場所 from the row over it", { gap: f.rows[1].gap, room });
   await p.fill("#planTitle", "打ち上げ"); await setVal(p, "planDate", "2026-12-05"); await setVal(p, "planTime", "18:00"); await wait(p, 200);
   await p.focus("#planPlace"); await wait(p, 200);
   const places = await p.evaluate(() => [...document.querySelectorAll("#cal4PlaceList option")].map((o) => o.value));
   ok(places.includes("居酒屋") && places.includes("研究棟") && (await p.getAttribute("#planPlace", "list")) === "cal4PlaceList", "2b. the places put in before still offered", places);
   await p.fill("#planPlace", "カラオケ店"); await wait(p, 200); // (and its 費用 till that was taken out, 2026-12-04)
-  await p.evaluate(() => document.getElementById("planDueKind").scrollIntoView({ block: "center" })); await wait(p, 300);
+  await p.evaluate(() => document.getElementById("planPlace").scrollIntoView({ block: "center" })); await wait(p, 300);
   await p.screenshot({ path: out + "/calnowith.png" });
   await p.click("#planSave"); await wait(p, 900);
   const made = (await ls(p, "events")).find((e) => e.title === "打ち上げ");
@@ -103,12 +107,12 @@ const find = async (p, q) => { await p.fill("#findText", q); await wait(p, 500);
   const list = await txt(p, "#calDayList");
   ok(list.includes("飲み会") && list.includes("電話で相談") && !GONE.test(list), "4. the day's list: no 「いっしょ：…」 (their people) under 飲み会 nor 電話で相談", list);
 
-  // 5–7. 飲み会 opened: no いっしょの人, 締め切り right under 支度 (費用 and 電話 taken out); 待ち合わせの連絡 for it (at 居酒屋); saved, its people kept
+  // 5–7. 飲み会 opened: no いっしょの人, メモ right under 場所 (支度, 締め切り… taken out); 待ち合わせの連絡 for it (at 居酒屋); saved, its people kept
   await p.locator("#calDayList .row-btn", { hasText: "飲み会" }).first().click(); await wait(p, 800);
   f = await form(p, "ed");
   const sheet = await txt(p, "#daySheet");
-  ok(!f.with && JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify(["label:edPrep", "edPrep", "edDueKind,edDueDay", "edChecks"]) && f.rows[2].gap === room && !GONE.test(sheet),
-    "5. 飲み会 opened: no いっしょの人 (no field, no 田中さん); 締め切り right under 支度 (電話 taken out), as far as the rows are", { f, room, sheet: sheet.match(GONE)?.[0] });
+  ok(!f.with && JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify(["edPlace", "edMemoBtn"]) && f.rows[1].gap === f.room && f.rows[1].gap === room && !GONE.test(sheet),
+    "5. 飲み会 opened: no いっしょの人 (no field, no 田中さん); メモ right under 場所, as far as the rows are", { f, room, sheet: sheet.match(GONE)?.[0] });
   ok((await txt(p, ".cal12-meet .cal12-head")) === "待ち合わせの連絡（19:00から）", "6. 待ち合わせの連絡 kept: for 飲み会, at a place (from 3 hours before its start)", await txt(p, ".cal12-meet"));
   await catchShare(p);
   for (const w of ["いまから向かいます", "10分おくれます", "着きました"]) { await p.click(`.cal12-meet [data-msg="${w}"]`); await wait(p, 200); }
@@ -125,11 +129,10 @@ const find = async (p, q) => { await p.fill("#findText", q); await wait(p, 500);
   ok(!(await p.$(".cal12-meet")) && !GONE.test(await txt(p, "#daySheet")), "8. 電話で相談 (no place): no 待ち合わせの連絡, no 佐藤さん", await txt(p, ".cal12-meet"));
   await closeSheet(p);
 
-  // 9. 複製: 新しい予定 without いっしょの人, saved without it
-  await openPlan(p, "12月3日", "飲み会");
-  await p.click("#edCopy"); await wait(p, 800);
+  // 9. 複製 (the long press's; the plan's own taken out, 2026-12-07): 新しい予定 without いっしょの人, saved without it
+  await hold(p, "12月3日", "飲み会", "copy");
   f = await form(p, "plan");
-  ok((await p.inputValue("#planTitle")) === "飲み会" && !f.with, "9. 複製: 新しい予定 with its name, no いっしょの人", f);
+  ok((await p.inputValue("#planTitle")) === "飲み会" && !f.with, "9. 複製 (the long press): 新しい予定 with its name, no いっしょの人", f);
   await p.click("#planSave"); await wait(p, 900);
   const copy = (await ls(p, "events")).find((e) => e.title === "飲み会" && e.id !== "e1");
   ok(copy && copy.date === today && copy.place === "居酒屋 2階" && !("with" in copy), "9a. the copy saved: no いっしょの人", copy);
@@ -180,7 +183,7 @@ const find = async (p, q) => { await p.fill("#findText", q); await wait(p, 500);
   // 15. 320 wide: 新しい予定 and the plan opened, no sideways scroll
   const q = await device(b, { viewport: { width: 320, height: 700 } });
   await q.click("#calAdd"); await wait(q, 800);
-  await q.evaluate(() => document.getElementById("planDueKind").scrollIntoView({ block: "center" })); await wait(q, 200);
+  await q.evaluate(() => document.getElementById("planPlace").scrollIntoView({ block: "center" })); await wait(q, 200);
   const nf = await form(q, "plan");
   await closeSheet(q);
   await openPlan(q, "12月3日", "飲み会");

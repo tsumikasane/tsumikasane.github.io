@@ -91,10 +91,17 @@ let b;
   await openPlan(p, "11月16日", "面接");
   ok(!(await p.$(".cal15-resv, #edResv, #planResv, [data-k='resv-copy']")) && !nos(await txt(p, "#daySheet")).includes("予約番号"),
     "⑦ (taken out) 予約番号: not at the top of the plan opened, not in the form", await txt(p, "#daySheet"));
+  // (the plan's own この予定を文字で送る: taken out at the user's call, 2026-12-07, calnoedcards; 文字で送る from the long press's menu)
+  ok(!(await p.$("#edShare")), "⑦ the plan's own この予定を文字で送る: none (taken out, 2026-12-07)");
+  await closeSheet(p);
   await p.evaluate(() => { window.__shared = []; navigator.share = (d) => { window.__shared.push(d); return Promise.resolve(); }; });
-  await p.click("#edShare"); await p.waitForTimeout(300);
+  await openDayOf(p, "11月16日");
+  await p.locator("#calDayList li[data-ev]", { hasText: "面接" }).first().dispatchEvent("contextmenu"); await p.waitForTimeout(400);
+  await p.click('#cal16Menu [data-k="m-share"]'); await p.waitForTimeout(800);
   const said7 = (await p.evaluate(() => window.__shared))[0]?.text || "";
-  ok(said7.startsWith("面接\n") && said7.includes("\n場所：本社") && !said7.includes("予約番号") && !said7.includes("AB-1234"), "⑦ (taken out) 文字で送る: no 予約番号, the rest as before", said7);
+  ok(said7.startsWith("面接\n") && said7.includes("\n場所：本社") && !said7.includes("予約番号") && !said7.includes("AB-1234"), "⑦ (taken out) 文字で送る (the long press's): no 予約番号, the rest as before", said7);
+  await p.waitForTimeout(600); // (the click a long press ends in is let go for a moment)
+  await p.locator("#calDayList .row-btn", { hasText: "面接" }).first().click(); await p.waitForTimeout(700);
   await p.fill("#edPlace", "本社 3階"); await p.click("#sheetSave"); await p.waitForTimeout(800);
   const e2s = await ev(p, "e2");
   ok(e2s.place === "本社 3階" && e2s.resv === "AB-1234", "⑦ a change saved from the form: the plan's 予約番号 kept as it was", e2s);

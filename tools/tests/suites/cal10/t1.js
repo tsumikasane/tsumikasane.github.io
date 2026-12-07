@@ -63,18 +63,19 @@ let b;
   ok((await txt(p, "#sheetTitle")).includes("11月16日") && (await txt(p, "#calDayList")).includes("合宿"), "③ that day at a press", await txt(p, "#sheetTitle"));
   await closeSheet(p);
 
-  // ⑩ with time to get ready (⑨ by train: 移動手段 taken out at the user's call, 2026-12-03, tools/REMOVED.md; the plan's 電車 kept).
-  // Its 移動時間 (30 分) taken out at the user's call too (2026-12-03, tools/REMOVED.md): 支度 from its start, no 出発
-  ok(JSON.stringify(await p.evaluate(() => window.__cal10.free("2026-11-17"))) === "[[540,810],[900,1320]]", "⑩ free: up to the time to get ready (13:30, its 移動時間 not used)", await p.evaluate(() => window.__cal10.free("2026-11-17")));
+  // ⑩ 支度の時間: taken out at the user's call, 2026-12-07, tools/REMOVED.md (calnofields) — 面接's 支度 (30 分, kept as it was)
+  // not used: free up to its start (14:00), nothing of 支度 in the day's list nor in the form, no そろそろ支度. (⑨ by train:
+  // 移動手段 taken out at the user's call, 2026-12-03, tools/REMOVED.md; the plan's 電車 kept. Its 移動時間 (30 分) too, 2026-12-03)
+  ok(JSON.stringify(await p.evaluate(() => window.__cal10.free("2026-11-17"))) === "[[540,840],[900,1320]]", "⑩ (taken out) free: up to its start (14:00), its 支度 and 移動時間 not used", await p.evaluate(() => window.__cal10.free("2026-11-17")));
   await openDayOf(p, "11月17日");
   const row = nos(await txt(p, "#calDayList"));
-  ok(!row.includes("移動") && !row.includes("出発") && !row.includes("電車") && row.includes("支度30分・13:30から"), "⑩ in the day's list: 支度 from 13:30 (⑨ 電車で and 移動 30 分・13:30 出発: taken out, 2026-12-03)", row);
+  ok(row.includes("面接") && !/移動|出発|電車|支度/.test(row), "⑩ (taken out) in the day's list: no 支度 (⑨ 電車で and 移動 30 分・13:30 出発: taken out, 2026-12-03)", row);
   await p.locator("#calDayList .row-btn", { hasText: "面接" }).first().click(); await p.waitForTimeout(700);
-  ok(!(await p.$("#edBy")) && (await p.inputValue("#edPrep")) === "30" && (await txt(p, "#edPrepFoot")).startsWith("13:30 から支度") && !(await txt(p, "#edPrepFoot")).includes("出発"), "⑩ in the form: 13:30 から支度 (⑨ 移動手段 and 「（13:30 に出発）」: taken out 2026-12-03)", await txt(p, "#edPrepFoot"));
+  ok(!(await p.$("#edBy, #edPrep, #edPrepFoot")) && !(await txt(p, "#evEdit")).includes("支度"), "⑩ (taken out) in the form: no 支度の時間 (⑨ 移動手段: taken out 2026-12-03)", await txt(p, "#evEdit"));
   await closeSheet(p);
+  ok((await ev(p, "e6")).prep === 30 && (await ev(p, "e6")).by === "電車", "⑩ (taken out) its 支度 (30 分) kept as it was", await ev(p, "e6"));
   const al = await p.evaluate(() => window.__cal10.alarms(Date.now()));
-  const prep = al.find((a) => a.tag === "cal-prep:e6:2026-11-17");
-  ok(prep && prep.title === "そろそろ支度：面接" && new Date(prep.at).toISOString() === "2026-11-17T04:30:00.000Z" && prep.body.startsWith("14:00から") && !prep.body.includes("出発"), "⑩ そろそろ支度 at 13:30 (from its start: 移動時間 taken out, 2026-12-03)", prep);
+  ok(al.some((a) => a.tag === "e6:2026-11-17") && !al.some((a) => /^cal-prep:/.test(a.tag) || /支度/.test(a.title)), "⑩ (taken out) no そろそろ支度 (its 通知 as before)", al.map((a) => a.tag));
   // (⑨ 出発のお知らせ, which said 電車で: taken out at the user's call, 2026-11-30, tools/REMOVED.md; そろそろ支度 without it)
   ok(!al.some((a) => /^cal-(leave|soon):/.test(a.tag) || /そろそろ出発|まもなく出発/.test(a.title)), "⑨ no 出発のお知らせ (taken out)", al.map((a) => a.tag));
 
@@ -101,7 +102,7 @@ let b;
   // ⑤ the notifications to come, ⑦ one's own stamps, in the gear
   await p.click("#calSettings"); await p.waitForTimeout(800);
   const up = await txt(p, "#cal10Up");
-  ok(up.includes("これから届く予定のお知らせ") && up.includes("そろそろ支度：面接") && !up.includes("そろそろ出発"), "⑤ listed (そろそろ出発 taken out, 2026-11-30)", up && up.slice(0, 300));
+  ok(up.includes("これから届く予定のお知らせ") && up.includes("面接") && !up.includes("そろそろ支度") && !up.includes("そろそろ出発"), "⑤ listed (そろそろ出発 taken out, 2026-11-30; そろそろ支度, 2026-12-07)", up && up.slice(0, 300));
   await p.click('.cal10-palette [data-s="🎓"]'); await p.waitForTimeout(300);
   ok(!(await setting(p, "calendar")).stampSet, "⑦ not an eleventh");
   const pal = await p.evaluate(() => [...document.querySelectorAll(".cal10-palette [data-s]")].map((x) => { const h = x.querySelector("svg.lc use")?.getAttribute("href"); return { s: x.dataset.s, icon: !!(h && document.querySelector("symbol" + h)), label: x.getAttribute("aria-label") }; }));
