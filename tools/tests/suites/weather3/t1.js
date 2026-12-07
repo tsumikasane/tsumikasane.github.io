@@ -32,8 +32,8 @@ async function open(b, when, o = {}) {
   // ⑤ the glow, ④ the solstice
   ok((await txt(p, ".wx3-glow-pm")).startsWith("夕焼け：きれいに色づきそう日の入り16:35。15:35ごろから") && !(await p.$(".wx3-glow-am")), "⑤ today's evening glow (the dawn gone by)", await txt(p, ".wx3-glow-pm"));
   ok((await txt(p, ".wx3-sol")) === "冬至（12/22）まで、日は短くなっていきますあと38日", "④ to the solstice", await txt(p, ".wx3-sol"));
-  // ③ the week's best
-  ok(flat(await W(p, "best")) === "外に出やすいのは11/17（火）：晴れ21°、降水確率0%。洗濯日和はあした・11/17（火）・11/19（木）。" && (await txt(p, "#wx3Best")).startsWith("外に出やすいのは11/17（火）"), "③ the best days", await W(p, "best"));
+  // ③ the week's best (外に出やすい日・洗濯日和), under 1週間: taken out at the user's call (2026-12-07, tools/REMOVED.md; wxnobestseason)
+  ok(!(await p.$("#wx3Best")) && !/外に出やすいのは|洗濯日和は|晴れて乾きやすい日は|雨の日が多そうです/.test(await txt(p, "#daySheet")), "③ (taken out) no 外に出やすいのは・洗濯日和", await txt(p, "#wx3Best"));
   // ② the places kept
   ok(p.calls.some((u) => u.includes("latitude=35.68,34.69") && u.includes("longitude=139.77,135.5")), "② one request for the places kept", p.calls);
   const pl = await p.$$eval(".wx3-place", (l) => l.map((x) => [x.getAttribute("aria-pressed"), x.innerText.replace(/\s+/g, "")]));

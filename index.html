@@ -2166,8 +2166,7 @@ ul.wx5-long > li { display: grid; grid-template-columns: 6.6em 22px minmax(0, 1f
 /* 天気 その3 */
 .wx3-seg { margin: 0 0 6px; }
 .wx3-seg button { min-height: 32px; font-size: var(--t-sub); }
-.wx3-best { display: flex; align-items: flex-start; gap: 6px; margin: 8px 4px 0; font-size: var(--t-sub); line-height: 1.5; }
-.wx3-best .icon { flex: none; margin-top: 3px; color: #ff9f0a; }
+/* (.wx3-best: 1週間's 外に出やすい日 and 季節のめやす, taken out 2026-12-07) */
 ul.wx3-places > li { padding: 0; }
 .wx3-place { display: grid; grid-template-columns: minmax(0, 1fr) 22px 3em auto 3em; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 var(--space-2); border: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; font-variant-numeric: tabular-nums; }
 .wx3-place[aria-pressed="true"] { background: var(--fill); cursor: default; }
@@ -25004,7 +25003,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月7日 14:02"; // 78d86a8c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月7日 14:10"; // 818eff12 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -51583,7 +51582,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           el("span", { class: "wx-icon " + x.icon, "aria-hidden": "true" }, icon(x.icon, 20)),
           el("span", { class: "wx-w" }, x.word), el("span", { class: "wx-hl" }, `${x.hi}° / ${x.lo}°`), el("span", { class: "wx-p" }, `${x.rain}%`), wx2Bar(week, x), wxEight ? wx8Tag(x) : null)); // (天気 その2 ⑩; その8 ④'s name under the day, where the word's room cut it short)
       }))] : null,
-      wxThree && week.length ? wx3BestEl() : null, wxEight && week.length ? wx8Season(place) : null, wxEleven ? wx11KeepLong(place) : null, wxSeven ? wx7RainPlans() : null, wxNine ? wx9OutPlansEl() : null, // (天気 その7 ④; その5 ① 2週間 taken out 2026-11-25; その13 ⑩ 先の日の天気, 2026-12-02)
+      wxEleven ? wx11KeepLong(place) : null, wxSeven ? wx7RainPlans() : null, wxNine ? wx9OutPlansEl() : null, // (天気 その7 ④; その5 ① 2週間 taken out 2026-11-25; その13 ⑩ 先の日の天気, 2026-12-02; その3 ③ 外に出やすい日・洗濯日和 and その8 ⑧ 季節のめやす, 2026-12-07)
       wxThree ? wx3Places(place) : null, wxSix ? wx6Other(place) : null, wxFour ? wx4Month(place) : null, wxThirteen ? wx13Records(place) : null); // (その6 ⑧; その7 ⑧ 天気とラン taken out, 2026-11-30) // (天気 その3 ③②, その4 ⑧②)
     // (天気 その5 ⑩ きのうの答え合わせ, and the page's foot under it, 「天気と空気は Open-Meteo の予報です。…」: taken out at
     // the user's call, 2026-12-02, tools/REMOVED.md; Open-Meteo is still named under 場所 (in つみあげる's settings, the
@@ -51901,7 +51900,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ---------- 天気 その3 ①〜⑩ (the user's calls, 2026-11-14): a notification before rain or snow begins (①), the places
-  // kept with their weather (②), the week's best days to go out and to dry the washing (③), the day's length (④), the
+  // kept with their weather (②), (③ the week's best days to go out and to dry the washing: taken out, 2026-12-07), the day's length (④), the
   // morning's and the evening's glow (⑤), thunder (⑥), snow (⑦), the heat index WBGT (⑧), the hours' figures to pick
   // (⑨), and the place kept at where the phone is (⑩). The forecast as before (v4 asks for clouds by height, snowfall and
   // the sun's radiation); the choices on this device, as its place is. Function declarations and var ----------
@@ -51990,19 +51989,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }))];
   }
 
-  // ③ the week's best: the day best to go out (little rain, 体感 near 20°, little wind) and those to dry the washing on
-  function wx3Best() {
-    const days = Array.from({ length: WX_DAYS }, (_, i) => addDays(todayKey, i)).map((d) => ({ d, w: wxDay(d), m: wxDayMore(d) })).filter((x) => x.w);
-    if (days.length < 3) return null;
-    const score = (x) => x.w.rain * 2 + Math.abs((x.m && x.m.feelHi != null ? num(x.m.feelHi) : x.w.hi) - 20) * 3 + (x.m && x.m.wind != null ? Math.max(0, num(x.m.wind) - 5) * 4 : 0) + (x.w.wet ? 100 : 0);
-    const best = [...days].sort((a, b) => score(a) - score(b) || a.d.localeCompare(b.d))[0];
-    const dry = days.filter((x) => !x.w.wet && x.w.rain < 20 && x.w.icon === "sun").slice(0, 3);
-    const day = (d) => relLabel(d) || fmtShort(d);
-    return { best: best.w.wet ? null : best, dry, say: [best.w.wet ? "この1週間は、雨の日が多そうです" : `外に出やすいのは ${day(best.d)}：${best.w.word} ${best.w.hi}°、降水確率 ${best.w.rain}%`,
-      dry.length ? `洗濯日和は ${dry.map((x) => day(x.d)).join("・")}` : "晴れて乾きやすい日は、なさそうです"].join("。") + "。" };
-  }
-
-  function wx3BestEl() { const b = wx3Best(); return b ? el("p", { class: "wx3-best", id: "wx3Best" }, icon("sun", 16), b.say) : null; }
+  // (③ the week's best: the day best to go out (little rain, 体感 near 20°, little wind) and those to dry the washing on,
+  // under 1週間, 「外に出やすいのは …。洗濯日和は …（晴れて乾きやすい日は、なさそうです）。」: taken out with その8 ⑧ at the
+  // user's call, 2026-12-07, tools/REMOVED.md. Nothing was kept of it)
 
   // ④ the day's length (sunrise to sunset) against the day before, and the next solstice (by きょう その4's h4At)
   function wx3DayLen(day) {
@@ -52818,7 +52807,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ---------- 天気 その8 ①〜⑩ (the user's calls, 2026-11-15): (① what to take: taken out, 2026-11-25), the day as a picture to send (②), (③ the
   // weather between two hours out: taken out, 2026-11-24), the days' names: 夏日・真夏日・冬日 and the rest (④), ozone: photochemical smog
-  // (⑤), how long to sunburn (⑥), the bicycle and washing the car (⑦), the season's signs (⑧), the morning's notification
+  // (⑤), how long to sunburn (⑥), the bicycle and washing the car (⑦), (⑧ the season's signs: taken out, 2026-12-07), the morning's notification
   // at another time on 土日・祝日 (⑨), and (⑩ the weather's words explained: taken out, 2026-11-25). From the forecast and the air as before (the
   // air now with ozone). Function declarations and var ----------
   var wxEight = false;
@@ -52879,18 +52868,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function wx8Tag(w) { const n = w ? wx8Names(w) : []; return n.length ? el("span", { class: "wx8-tag" + (n.some((x) => x.includes("冬")) ? " cold" : "") }, n.join("・")) : null; }
 
-  // ⑧ the season's signs, from the week against the month gone by (その4's record of it): winter clothes, summer clothes,
-  // heating or cooling, a frozen morning
-  function wx8Season(place) {
-    const week = Array.from({ length: WX_DAYS }, (_, i) => wxDay(addDays(todayKey, i))).filter(Boolean);
-    if (week.length < 5) return null;
-    const hi = sum(week, (w) => w.hi) / week.length, lo = sum(week, (w) => w.lo) / week.length, past = wxFour ? wx4MonthDays(place) : null, pastHi = past && past.length >= 20 ? sum(past, (x) => x.hi) / past.length : null, out = [];
-    if (hi <= 15 && (pastHi == null || pastHi > 15)) out.push("最高気温が15°を下回る日が続きます。そろそろ冬物（コート）を出す時期です");
-    else if (hi >= 25 && (pastHi == null || pastHi < 25)) out.push("最高気温が25°をこえる日が続きます。夏物を出す時期です");
-    if (lo <= 5) out.push("朝晩の暖房が必要な時期です"); else if (hi >= 28) out.push("冷房が必要な時期です。熱中症に気をつけて");
-    if (week.some((w) => w.lo <= 0)) out.push("氷点下の朝があります。水道管や路面の凍結に気をつけて");
-    return out.length ? el("p", { class: "wx3-best wx8-season", id: "wx8Season" }, icon("calendar", 16), "季節のめやす：" + out.join("。") + "。") : null;
-  }
+  // (⑧ the season's signs, from the week against the month gone by (その4's record of it), under 1週間, 「季節のめやす：…」:
+  // winter clothes, summer clothes, heating or cooling, a frozen morning: taken out with その3 ③ at the user's call,
+  // 2026-12-07, tools/REMOVED.md. Nothing was kept of it; その4 ②'s month gone by stays, for この1か月 and その13 ⑧)
 
   // ⑨ the morning's notification on 土日・祝日 at a time of its own (with 朝の天気のお知らせ's settings, on this device)
   function wx8MornAt(m, d) { const wd = parseYmd(d).getDay(); return m.weAt && (wd === 0 || wd === 6 || !!holidayName(d)) ? m.weAt : m.at; }
@@ -53716,7 +53696,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (⑧ the week's rain in all against the normal's week, under 1週間: taken out at the user's call, 2026-11-30, tools/REMOVED.md)
 
   // (⑨ the turn of the season told once a season at 20:00, 季節の変わり目: taken out with ②, 2026-12-07; its switch and
-  // those told kept on this device (wxSeasonAlert, wxSeasonSent), read by nothing now. その8 ⑧'s 季節のめやす stays)
+  // those told kept on this device (wxSeasonAlert, wxSeasonSent), read by nothing now. (その8 ⑧'s 季節のめやす: taken out too, 2026-12-07))
 
   // (⑩ the 16 days' highest and lowest as a graph: taken out with その5 ① at the user's call, 2026-11-25, tools/REMOVED.md)
 

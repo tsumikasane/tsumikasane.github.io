@@ -35,8 +35,8 @@ async function open(b, when, more = {}, o = {}) {
   ok(!(await p.$("#wx8Take")) && !(await p.$$eval("#calPanelBody > h3.group-head", (l) => l.some((x) => x.textContent === "持ち物"))), "① 持ち物 gone from the page");
   // ⑤ the air asks for ozone, for 空気のお知らせ (⑤'s line in 体調と空気 and ⑥ to sunburn in 暮らしのひとこと: taken out 2026-11-18)
   ok(p.calls.some((u) => u.includes("air-quality-api") && u.includes("hourly=pm2_5,dust,ozone")), "⑤ the air asks for ozone");
-  // ⑧ the season
-  ok((await txt(p, "#wx8Season")) === flat("季節のめやす：最高気温が15°を下回る日が続きます。そろそろ冬物（コート）を出す時期です。朝晩の暖房が必要な時期です。氷点下の朝があります。水道管や路面の凍結に気をつけて。"), "⑧ winter clothes, heating, a frozen morning", await txt(p, "#wx8Season"));
+  // ⑧ the season's signs (季節のめやす), under 1週間: taken out at the user's call (2026-12-07, tools/REMOVED.md; wxnobestseason)
+  ok(!(await p.$("#wx8Season")) && !(await txt(p, "#daySheet")).includes("季節のめやす"), "⑧ (taken out) no 季節のめやす", await txt(p, "#wx8Season"));
   // ④ the days' names
   ok((await txt(p, ".wx-days li:nth-child(4) .wx8-tag")) === "冬日" && (await p.getAttribute(".wx-days li:nth-child(4) .wx8-tag", "class")).includes("cold"), "④ 11/19: 冬日 (blue)");
   ok(JSON.stringify(await Promise.all([W(p, "names", { hi: 36, lo: 26 }), W(p, "names", { hi: -2, lo: -8 }), W(p, "names", { hi: 26, lo: 10 }), W(p, "names", { hi: 31, lo: -1 })])) === JSON.stringify([["猛暑日", "熱帯夜"], ["真冬日"], ["夏日"], ["真夏日", "冬日"]]), "④ 気象庁's names");
