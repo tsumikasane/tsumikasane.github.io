@@ -1841,7 +1841,7 @@ ul.list > li.wo-edit-note { display: grid; grid-template-columns: minmax(0, 1fr)
 .tile ul.mv-tile li::before { content: none; }
 .mv-row .chip { min-width: 3.2em; text-align: center; }
 .mv-row .mv-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mv-row .mv-sub { flex: none; font-size: var(--t-foot); color: var(--muted); }
+/* (.mv-sub, each row's 回数・強度 on its right: taken out at the user's call, 2026-12-07, tools/REMOVED.md) */
 .mv-tile li.done .check circle { fill: var(--f-workout); stroke: var(--f-workout); }
 .mv-tile li.done .check path { fill: #ffffff; }
 .mv-tile li.done .mv-name { color: var(--muted); }
@@ -21929,20 +21929,22 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const left = nearest?.deadline ? daysUntil(nearest.deadline) : null;
     // (today's plans, evToday and evNow, read for きょうの予定's tile alone: gone with it, 2026-12-03)
     // ③ きょうの運動 (the user's call): the day's menu, its run and its moves, each checked once done and pressed to record
-    // it, the form filled from the menu (重さ to type in)
+    // it, the form filled from the menu (重さ to type in). (Each row's 回数・強度 on its right, the run's 走り方 and a move's
+    // 「○回 × ○セット」: taken out at the user's call, 2026-12-07, tools/REMOVED.md. The menu keeps them: the form is
+    // filled from them, a move is done at its セット, and 運動's メニュー shows them)
     const mm = woDays()[parseYmd(todayKey).getDay()], wt = woTally(todayKey), mKm = num(mm.km);
     const mvRows = [
-      mKm > 0 ? { key: "run", name: `ラン ${mKm} km`, sub: mm.run || "", done: wt.ran, go: (k) => openRecNew("workout", k, { type: "ランニング", km: mKm }, "reMin") } : null,
+      mKm > 0 ? { key: "run", name: `ラン ${mKm} km`, done: wt.ran, go: (k) => openRecNew("workout", k, { type: "ランニング", km: mKm }, "reMin") } : null,
       ...(mm.moves || []).map(([part, name, sets, reps], i) => {
         const base = menuMove(name, sets, reps);
-        return { key: "m" + i, part, name, sub: `${reps} × ${sets}セット`, done: wt.setsOf(name) >= sets, go: (k) => openRecNew("workout", k, base, base.per ? "reSets" : base.reps ? "reWeight" : "reReps") };
+        return { key: "m" + i, part, name, done: wt.setsOf(name) >= sets, go: (k) => openRecNew("workout", k, base, base.per ? "reSets" : base.reps ? "reWeight" : "reReps") };
       }),
     ].filter(Boolean);
     const mvList = mvRows.length ? el("ul", { class: "mv-tile" }, mvRows.map((r) => el("li", { class: r.done ? "done" : null },
       el("button", { type: "button", class: "rt-row mv-row", "data-mv": r.key, "aria-label": `${r.name}${r.done ? "（済み）" : ""}を記録`, onclick: (ev) => { homeReturn = `.mv-row[data-mv="${r.key}"]`; r.go(ev.detail === 0); } },
         el("span", { class: "check", "aria-hidden": "true" }, checkMark()),
         r.part ? el("span", { class: "chip", style: `--chip-c: ${r.part === "補助" ? "var(--muted)" : "var(--c-workout)"}` }, r.part) : null,
-        el("span", { class: "mv-name" }, r.name), r.sub ? el("span", { class: "mv-sub" }, r.sub) : null)))) : null;
+        el("span", { class: "mv-name" }, r.name))))) : null;
     // ② バイト (the user's call): this month's pay as it stands (each job's month by its 締め日), the next shift (today's
     // first) and how far there is to the year's 目安
     const jobs = jobList(), jobYm = jobs.length ? periodMonthOf(jobs[0], todayKey) : null;
@@ -25000,7 +25002,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月7日 11:28"; // 9ed5cf97 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月7日 11:39"; // cb01dc63 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }

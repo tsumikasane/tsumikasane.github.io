@@ -42,9 +42,10 @@ const tileText = (p, key) => p.evaluate((key) => { const t = document.querySelec
   // ② バイト
   const job = await tileText(p, "job");
   ok(job && job.includes("10,800円") && job.includes("11月分の見込み") && job.includes("きょう17:00〜22:00") && /1年の目安まであと1,019,200/.test(job), "② バイト: " + job);
-  // ③ きょうの運動
+  // ③ きょうの運動 (each row's 回数・強度 on its right, the run's 走り方 and a move's 「○回 × ○セット」, taken out at the
+  // user's call, 2026-12-07, tools/REMOVED.md: the rows a check, the 部位 and the name; the form still filled from the menu)
   let mv = await tileText(p, "move");
-  ok(mv && mv.includes("0/4") && mv.includes("ラン4km") && mv.includes("レッグプレス") && mv.includes("プランク1分×3セット"), "③ きょうの運動: " + mv);
+  ok(mv && mv.includes("0/4") && mv.includes("ラン4km") && mv.includes("脚レッグプレス") && mv.endsWith("体幹プランク") && !/ゆっくり|セット|\d+回|\d+分/.test(mv), "③ きょうの運動 (no 回数・強度): " + mv);
   await p.locator('.mv-row[data-mv="m0"]').click(); await p.waitForTimeout(500);
   let sh = await p.evaluate(() => ({ title: sheetTitle.textContent, save: recSave.textContent, del: recDelete.closest(".card").hidden, type: reType.value, ex: reExercise.value, reps: reReps.value, sets: reSets.value, focus: document.activeElement?.id }));
   ok(sh.title === "運動を記録" && sh.save === "追加" && sh.del && sh.type === "筋トレ" && sh.ex === "レッグプレス" && sh.reps === "20" && sh.sets === "3" && sh.focus === "reWeight", "③ レッグプレス pressed: the form filled, 重さ to type", sh);
