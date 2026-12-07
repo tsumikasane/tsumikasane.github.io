@@ -6625,6 +6625,10 @@ html.kb .toast, html.kb #status { bottom: calc(var(--kb) + 12px); }
 .backup-nudge, .import-ask { display: flex; flex-direction: column; gap: 4px; padding: 14px var(--space-2); }
 .backup-nudge strong, .import-ask strong { font-weight: 600; }
 .backup-nudge .nudge-text, .import-ask .nudge-text { font-size: var(--t-sub); line-height: 1.45; color: var(--muted); }
+/* 記録をまとめて削除 (the user's call, 2026-12-07): its row in red, as a step that deletes; the kinds one to a line */
+#wipeBtn { color: var(--warn); }
+.wipe-kinds .check-line { margin-top: 4px; }
+#wipeGo:disabled { opacity: .45; cursor: default; }
 /* iOS-style push and pop between a page and the one under it (きょう and a record page, 記録 and a record's entries);
    the script only starts it on phones without Reduce Motion */
 .menu { view-transition-name: tabbar; }
@@ -9223,6 +9227,21 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <li class="btn-row"><button type="button" class="row-btn" id="rec7Book"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-photo"/></svg>写真も入れて書き出す（ページ）</button></li>
         </ul>
         <p class="group-foot" id="journalBookFoot"></p>
+        <!-- 記録をまとめて削除 (the user's call, 2026-12-07): the records of the kinds ticked, to 最近削除した項目; the settings
+             and what the app runs on stay (wipeRecords) -->
+        <h3 class="group-head">記録の削除</h3>
+        <ul class="list card">
+          <li class="btn-row"><button type="button" class="row-btn" id="wipeBtn" aria-expanded="false" aria-controls="wipeAsk"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg>記録をまとめて削除</button></li>
+        </ul>
+        <div class="card import-ask" id="wipeAsk" hidden>
+          <strong id="wipeAskHead">記録を削除しますか？</strong>
+          <div class="wipe-kinds" id="wipeKinds" role="group" aria-labelledby="wipeAskHead"></div>
+          <span class="nudge-text" id="wipeAskText">設定と、ラベル・リスト・科目・ルーティーンの項目は残ります。削除した記録は「最近削除した項目」から戻せます。</span>
+          <div class="notice-actions">
+            <button type="button" class="btn sm danger-fill" id="wipeGo" aria-describedby="wipeAskText">削除する</button>
+            <button type="button" class="link-btn" id="wipeCancel">やめる</button>
+          </div>
+        </div>
         <p class="group-foot" id="storeNote"></p>
         <p class="group-foot usage-line" id="usageLine" hidden></p>
         <p class="group-foot" id="appVersion" hidden></p>
@@ -11111,9 +11130,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // records and aren't remembered
   const delKey = (st, id) => `${st.name}/${id}`;
   const remembers = (st) => st !== settings && st !== deleted;
-  function noteDeleted(st, records) {
+  // (at: one moment given for all of them, 記録をまとめて削除's, so they are one group in 最近削除した項目)
+  function noteDeleted(st, records, at = Date.now()) {
     if (!remembers(st) || !records.length) return;
-    const at = Date.now();
     for (const x of records) {
       const key = delKey(st, x.id), data = JSON.parse(JSON.stringify(x)), had = deleted.get(key);
       if (had?.data) apart(had); // one deleted from the same id before stays too (a day's 日記 deleted twice)
@@ -24453,6 +24472,65 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("importBtn").focus();
   });
   $("importCancel").addEventListener("click", () => { hideImportAsk(); $("importBtn").focus(); });
+
+  // ---------- 記録をまとめて削除 (the user's call, 2026-12-07: 「データ一斉削除機能を追加してほしい。あくまで記録した内容
+  // だけを削除する機能で、つみかさねアプリ側の仕組みを削除するようなものにはしないで」) ----------
+  // The records of the kinds ticked (each kind that has some, all ticked to begin with) go at one moment, as each would go
+  // alone (removeMany): to 最近削除した項目, one group there (まとめて戻す) for its 30 days; their ids remembered as deleted,
+  // so no file or copy brings them back, nor are 固定費 and 給料 put in again for them; sent to the account when signed in;
+  // a ToDo's and a goal's blocks kept in つみかさね. What the app runs on stays: the settings (固定費, 授業の時間割, お知らせ,
+  // 目標の数字…), the labels, the lists, the 科目 and ルーティーン's items, and the timetable's classes (plans it makes, and
+  // makes again only as it is changed: not records of their own)
+  const WIPE_STORES = [todos, journal, meals, workouts, weights, expenses, goals, events, study, routineDays, shifts, bodyDays];
+  const wipeOf = (st) => (st === events ? st.items.filter((e) => !e.cls) : st.items);
+  const wipeOff = new Set(); // the kinds unticked (by name), while it is asked
+  function wipeTotal() { return WIPE_STORES.filter((st) => !wipeOff.has(st.name)).reduce((n, st) => n + wipeOf(st).length, 0); }
+  function wipeSay() {
+    const n = wipeTotal();
+    $("wipeGo").disabled = !n;
+    $("wipeGo").textContent = n ? `${fmtN(n)} 件を削除` : "削除する";
+  }
+  function hideWipeAsk() { $("wipeAsk").hidden = true; $("wipeBtn").setAttribute("aria-expanded", "false"); }
+  $("wipeBtn").addEventListener("click", () => {
+    const kinds = WIPE_STORES.map((st) => [st, wipeOf(st).length]).filter(([, n]) => n);
+    wipeOff.clear();
+    if (!kinds.length) { hideWipeAsk(); flash("削除する記録はありません。"); return; }
+    setChildren($("wipeKinds"), kinds.map(([st, n]) => el("label", { class: "check-line" },
+      el("input", { type: "checkbox", "data-store": st.name, checked: true }), el("span", {}, `${STORE_NAMES[st.name]} ${fmtN(n)} 件`))));
+    wipeSay();
+    $("wipeAsk").hidden = false; $("wipeBtn").setAttribute("aria-expanded", "true");
+    $("wipeCancel").focus();
+  });
+  $("wipeKinds").addEventListener("change", (ev) => {
+    const box = ev.target.closest("input[data-store]");
+    if (!box) return;
+    if (box.checked) wipeOff.delete(box.dataset.store); else wipeOff.add(box.dataset.store);
+    wipeSay();
+  });
+  $("wipeCancel").addEventListener("click", () => { hideWipeAsk(); $("wipeBtn").focus(); });
+  sheetEl.addEventListener("close", hideWipeAsk); // (asked again, counted afresh, the next time)
+  $("wipeGo").addEventListener("click", () => {
+    const sts = WIPE_STORES.filter((st) => !wipeOff.has(st.name) && wipeOf(st).length);
+    hideWipeAsk();
+    if (!sts.length) return;
+    act(() => { const n = wipeRecords(sts); flash(`記録 ${fmtN(n)} 件を削除しました`); });
+    $("wipeBtn").focus();
+  });
+  // one moment for all (one group in 最近削除した項目) and one redraw; the blocks of the ToDos and goals kept before any record
+  // goes, so each keeps its place on the stairs. How many went
+  function wipeRecords(sts) {
+    const at = Date.now(), gone = sts.map((st) => [st, wipeOf(st)]);
+    for (const [st, xs] of gone) if (st === todos || st === goals) tsumiKeep(st.name, new Set(xs.map((x) => x.id)));
+    for (const [st, xs] of gone) {
+      const drop = new Set(xs.map((x) => x.id));
+      st.items = st.items.filter((x) => !drop.has(x.id));
+      noteDeleted(st, xs, at);
+      syncNote(st, xs.map((x) => x.id));
+      st.saveLocal();
+    }
+    renderAll();
+    return gone.reduce((n, [, xs]) => n + xs.length, 0);
+  }
   // a store's records in a set read in (a file, or a copy kept on this device): one to an id, the last if repeated
   const incomingOf = (data, s) => [...new Map((Array.isArray(data[s.name]) ? data[s.name] : []).filter((x) => x && typeof x.id === "string").map((x) => [x.id, x])).values()];
   // what a record read in needs for the pages to show it; one without it is left out, so a single odd record in a file
@@ -24922,7 +25000,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月7日 11:03"; // 67c9fb30 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月7日 11:28"; // 9ed5cf97 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
