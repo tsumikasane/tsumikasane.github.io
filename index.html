@@ -25008,7 +25008,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月7日 23:26"; // fdc3ea19 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月7日 23:36"; // fc229212 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -54316,7 +54316,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("div", { class: "h3-btns" }, el("button", { type: "submit", class: "chip-btn h4-memo-save" }, "保存"), el("button", { type: "button", class: "link-btn", onclick: () => { h4MemoEdit = false; renderHome(); } }, "やめる"))));
     }
     const edit = () => { h4MemoEdit = true; h4MemoDraft = h4MemoText(); h4Refocus = { id: "h4MemoIn", s: h4MemoDraft.length, e: h4MemoDraft.length }; renderHome(); };
-    if (!text) return tile("h4memo", null, null, "買うものや、わすれないことを書いておけます", el("div", { class: "h3-btns" }, el("button", { type: "button", class: "chip-btn h4-memo-write", onclick: edit }, "書く")));
+    // (with nothing written, 書く alone: 「買うものや、わすれないことを書いておけます」 over it taken out at the user's call,
+    // 2026-12-07, tools/REMOVED.md)
+    if (!text) return tile("h4memo", null, null, null, el("div", { class: "h3-btns" }, el("button", { type: "button", class: "chip-btn h4-memo-write", onclick: edit }, "書く")));
     return tile("h4memo", null, null, null, [el("p", { class: "h4-memo-text" }, text), el("div", { class: "h3-btns" },
       el("button", { type: "button", class: "chip-btn h4-memo-write", onclick: edit }, "なおす"),
       el("button", { type: "button", class: "link-btn h4-memo-clear", onclick: () => { h4MemoPut(""); flash("メモを消しました", () => h4MemoPut(text)); } }, "消す"))]);
