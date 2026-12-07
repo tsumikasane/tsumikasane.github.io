@@ -1914,6 +1914,7 @@ ul.wx-days > li { padding: 0; }
 .wx-days .wx-p { min-width: 3em; text-align: end; font-size: var(--t-sub); color: var(--sat); }
 #wxMoreBox form.add { margin: 0; }
 #wxMoreBox > ul.list, #wxMoreBox > form.add, #wxFoundBox > ul.list { margin-bottom: 12px; }
+#wxMoreBox > form.add:has(+ #wxMornNote[hidden]) { margin-bottom: 0; } /* (朝の天気のお知らせ off, nothing under it: the next heading 8px under, as under the cards after it; the words under it taken out, 2026-12-07) */
 .wx-places li { display: flex; align-items: center; gap: 8px; }
 .wx-places .wx-pname { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .wx-places .wx-pname small { display: block; font-size: var(--t-foot); color: var(--muted); }
@@ -25004,7 +25005,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月7日 16:08"; // 9bccfd1d (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月7日 16:41"; // fb3308e9 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -51722,8 +51723,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (box.hidden) return;
     $("wxMornOn").checked = m.on; $("wxMornAt").value = m.at; $("wxMornRain").checked = m.rainOnly;
     $("wxMornAt").disabled = $("wxMornRain").disabled = !m.on;
-    setChildren($("wxMornNote"), el("span", { class: "phrase" }, m.on ? `毎朝 ${Number(m.at.slice(0, 2))}:${m.at.slice(3)} に、その日の天気をお知らせします${m.rainOnly ? "（雨の日だけ）" : ""}。` : "毎朝決めた時刻に、その日の天気をお知らせします。"),
-      el("span", { class: "phrase" }, "雨の日は、雨の時間と「傘を持っていこう」が出ます。"),
+    // (off, nothing under it: 「毎朝決めた時刻に、その日の天気をお知らせします。」 and, on or off, 「雨の日は、雨の時間と「傘を持っ
+    // ていこう」が出ます。」 taken out at the user's call, the words alone, 2026-12-07, tools/REMOVED.md; the next heading 8px under
+    // the card then, the CSS's #wxMornNote[hidden]. On, 「毎朝 ○ に、その日の天気をお知らせします。」 as before (土日・祝日's after
+    // it, wx8MoreSync); 雨の日だけ and the morning's, 傘を持っていこう on a rainy day, as before (天気 その1 ⑩))
+    $("wxMornNote").hidden = !m.on;
+    setChildren($("wxMornNote"), m.on ? el("span", { class: "phrase" }, `毎朝 ${Number(m.at.slice(0, 2))}:${m.at.slice(3)} に、その日の天気をお知らせします${m.rainOnly ? "（雨の日だけ）" : ""}。`) : null,
       m.on && st !== "on" ? [el("br"), el("span", { class: "phrase" }, pushWords(st))] : null,
       m.on && st === "off" ? el("button", { type: "button", class: "link-btn", onclick: () => pushEnable().then(() => { wxShare(); pushSoon(); wxMoreSync(); }).catch(() => wxMoreSync()) }, "この端末で通知を受け取る") : null);
     // the places: the one in use first (kept or not), then the others kept
