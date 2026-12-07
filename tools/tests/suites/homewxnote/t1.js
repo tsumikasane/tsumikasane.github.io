@@ -2,9 +2,9 @@
 // にだけ置き、1kmほどの細かさにして送ります」の文言を削除して」, the words alone): the gear's sheet, 天気 and its buttons with
 // nothing under them (the words nowhere in the sheet, nor on the page). Kept, as before: 現在地で天気を出す asking for the
 // place, kept on this device to about 1 km (35.68, 139.77) and sent so (nothing finer, anywhere), the day's weather on the
-// tile; 天気の場所を消す; the weather page's 場所 naming Open-Meteo and the 1 km (「…場所（1km ほどの細かさ）は天気を調べるため
-// に Open-Meteo に…」「登録した場所は、この端末にだけ置きます。」). 320 wide: the same, no sideways scroll. No errors; the real
-// notification server never asked
+// tile; 天気の場所を消す; the weather page's 場所 (名前で探す, 現在地にする; the words under it, 「…場所（1km ほどの細かさ）は天気を
+// 調べるために Open-Meteo に…」「登録した場所は、この端末にだけ置きます。」, taken out too at the user's call, 2026-12-07,
+// wxnoplacenote: none of them). 320 wide: the same, no sideways scroll. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { toTile } = require("../homeparts/parts");
@@ -12,7 +12,8 @@ let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const wait = (p, ms) => p.waitForTimeout(ms);
 const GONE = ["天気は Open-Meteo から取ります", "場所はこの端末にだけ置き、", "1km ほどの細かさにして送ります"];
-const KEPT = ["場所（1km ほどの細かさ）は天気を調べるために Open-Meteo に", "登録した場所は、この端末にだけ置きます。"];
+// (the words under the weather page's 場所: taken out too, 2026-12-07, wxnoplacenote)
+const PLACE_WORDS = ["場所（1km ほどの細かさ）は天気を調べるために Open-Meteo に", "登録した場所は、この端末にだけ置きます。"];
 const json = (body) => ({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body) });
 // a forecast: today (11/9) rain, 18° / 9°, 降水確率 80%; tomorrow fine
 function forecast() {
@@ -83,12 +84,12 @@ const place = (p) => p.evaluate((P) => JSON.parse(localStorage.getItem(P + "wxPl
   ok(!gone && bare(s, ["現在地で天気を出す"]), "4. 天気の場所を消す: forgotten; 現在地で天気を出す alone, nothing under it", { gone, s });
   await p.locator("#sheetDone").click(); await wait(p, 600);
 
-  // 5. the weather page's 場所: Open-Meteo and the 1 km said there, as before
+  // 5. the weather page's 場所 there (名前で探す, 現在地にする); the words under it (taken out too, 2026-12-07): none of them
   await toTile(p, "weather");
   await p.click('#homeTiles > .tile[data-tile="weather"] .tile-head'); await wait(p, 1200);
-  const more = await p.evaluate(() => { const x = document.getElementById("wxMoreBox"); return x ? { shown: !x.hidden, text: x.textContent } : null; });
-  ok(!!more && more.shown && KEPT.every((w) => more.text.includes(w)), "5. 天気's page, 場所: 「…場所（1km ほどの細かさ）は天気を調べるために Open-Meteo に…」「登録した場所は、この端末にだけ置きます。」, as before",
-    more && { shown: more.shown, has: KEPT.map((w) => more.text.includes(w)) });
+  const more = await p.evaluate(() => { const x = document.getElementById("wxMoreBox"); return x ? { shown: !x.hidden, text: x.textContent, place: !!document.getElementById("wxFindIn") && !!document.getElementById("wxHere2") } : null; });
+  ok(!!more && more.shown && more.place && !PLACE_WORDS.some((w) => more.text.includes(w)), "5. 天気's page, 場所: 名前で探す, 現在地にする; none of 「…場所（1km ほどの細かさ）は天気を調べるために Open-Meteo に…」「登録した場所は、この端末にだけ置きます。」 (taken out too)",
+    more && { shown: more.shown, place: more.place, has: PLACE_WORDS.map((w) => more.text.includes(w)) });
 
   // 6. 320 wide: the sheet's 天気 the same, no sideways scroll
   const r = await device(b, { ...HERE, viewport: { width: 320, height: 700 } });

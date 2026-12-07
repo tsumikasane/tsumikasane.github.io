@@ -5,8 +5,8 @@
 // wxGuess): no card, no heading, no words of it, no chip at the top, no 答え合わせ among 表示する項目 or the order; the
 // foot gone; what it kept (wxGuess) as it was, nothing put in it afresh (on the page, nor by つみあげる's weather tile).
 // With 答え合わせ in the order kept (first) and among those hidden: the rest's order and hiding as before, the settings
-// kept as they were. Open-Meteo still named under the page (場所). No sideways scroll, no errors, nothing asked of the
-// notification server
+// kept as they were. (Open-Meteo named under the page's 場所: those words taken out too at the user's call, 2026-12-07,
+// wxnoplacenote; named nowhere under the page now.) No sideways scroll, no errors, nothing asked of the notification server
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const D = require("../weather5/data");
@@ -54,7 +54,7 @@ const kept = (p) => p.evaluate((P) => ({ guess: localStorage.getItem(P + "wxGues
     more: document.getElementById("wxMoreBox")?.textContent || "" }));
   ok(lists.show !== null && !lists.show.includes("答え合わせ") && lists.show.includes("1週間"), "4. 表示する項目: no 答え合わせ", lists.show);
   ok(lists.order === null || !lists.order.includes("答え合わせ"), "4. the order of the sections: no 答え合わせ", lists.order);
-  ok(lists.more.includes("Open-Meteo"), "5. Open-Meteo still named under the page (場所)");
+  ok(!!lists.more && !lists.more.includes("Open-Meteo"), "5. Open-Meteo named nowhere under the page (場所's words naming it taken out too, 2026-12-07)");
   // what it kept: as it was, nothing put in afresh (tomorrow's forecast, yesterday's what-came), the page and the tile seen
   const k = await kept(p);
   ok(k.guess === JSON.stringify(D.all().wxGuess), "6. wxGuess as it was (not written)", k.guess);
