@@ -25004,7 +25004,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月7日 16:03"; // 5e89e37d (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月7日 16:08"; // 9bccfd1d (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -52407,8 +52407,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const e = wx4Eve(), c = wx4Com(), st = pushState();
     $("wx4EveOn").checked = e.on; $("wx4EveAt").value = e.at; $("wx4EveChange").checked = e.change;
     $("wx4EveAt").disabled = $("wx4EveChange").disabled = !e.on;
-    setChildren($("wx4EveNote"), wx4Ph(e.on ? `毎晩 ${wx4HmWord(e.at)} に、あしたの天気をお知らせします${e.change ? "（変わる日だけ）" : ""}。` : "毎晩決めた時刻に、あしたの天気をお知らせします。"),
-      wx4Ph("「変わる日だけ」は、雨や雪の日、最高気温がきょうより4°以上ちがう日、朝が3°以下に冷えこむ日、30°以上の日です。"),
+    // (off, nothing under it: 「毎晩決めた時刻に、あしたの天気をお知らせします。」 and, on or off, 「「変わる日だけ」は、雨や雪の
+    // 日、最高気温がきょうより4°以上ちがう日、朝が3°以下に冷えこむ日、30°以上の日です。」 taken out at the user's call, the words
+    // alone, 2026-12-07, tools/REMOVED.md. On, 「毎晩 ○ に、あしたの天気をお知らせします。」 as before; 変わる日だけ and the
+    // evening's as before (その4 ④))
+    $("wx4EveNote").hidden = !e.on;
+    setChildren($("wx4EveNote"), e.on ? wx4Ph(`毎晩 ${wx4HmWord(e.at)} に、あしたの天気をお知らせします${e.change ? "（変わる日だけ）" : ""}。`) : null,
       e.on && st !== "on" ? [el("br"), wx4Ph(pushWords(st))] : null,
       e.on && st === "off" ? el("button", { type: "button", class: "link-btn", onclick: () => pushEnable().then(() => { wxShare(); pushSoon(); wxMoreSync(); }).catch(() => wxMoreSync()) }, "この端末で通知を受け取る") : null);
     $("wx4ComOn").checked = c.on; $("wx4ComGo").value = c.go; $("wx4ComBack").value = c.back; $("wx4ComWd").checked = c.weekdays;
