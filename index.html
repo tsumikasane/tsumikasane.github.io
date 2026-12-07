@@ -1991,6 +1991,11 @@ ul.wx-days > li { padding: 0; }
 .tile .h5-edit, .tile .h5-links { position: relative; z-index: 1; }
 .tile ul.h5-rows li { grid-template-columns: minmax(0, 7em) auto minmax(0, 1fr); }
 .tile .h5-edit ul.h5-rows li { grid-template-columns: minmax(0, 1fr) auto 40px; }
+/* リンク's 編集 rows (the user's call, 2026-12-07: the name and the address drawn over each other): the name and the address
+   side by side, each as long as it is while both fit, the room shared when not (the rest cut with …), the × at the end.
+   (A long address took the whole row till then, its name 0 wide and drawn over it.) あの日から's as they were */
+.tile .h5-edit ul.h5-link-rows li { grid-template-columns: minmax(0, auto) minmax(0, auto) minmax(40px, 1fr); }
+.h5-link-rows .h3-k, .h5-link-rows .h3-s { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .h5-rows li.now .h3-s { color: var(--accent); font-weight: 600; }
 .h5-del { justify-self: end; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
 .h5-add { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
@@ -24915,7 +24920,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月6日 20:37"; // 105df826 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月7日 10:17"; // 463427ce (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -54495,7 +54500,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         name.value = ""; url.value = "";
       };
       return tile("h5links", null, null, null, el("div", { class: "h5-edit" },
-        el("ul", { class: "h3-rows h5-rows" }, l.map((x) => el("li", {}, el("span", { class: "h3-k" }, x.name), el("span", { class: "h3-s" }, x.url.replace(/^https?:\/\//, "")),
+        el("ul", { class: "h3-rows h5-rows h5-link-rows" }, l.map((x) => el("li", {}, el("span", { class: "h3-k" }, x.name), el("span", { class: "h3-s" }, x.url.replace(/^https?:\/\//, "")),
           el("button", { type: "button", class: "wx-del h5-del", "aria-label": `「${x.name}」を消す`, onclick: () => { h5LinksPut(l.filter((y) => y.id !== x.id)); flash(`「${x.name}」を消しました`, () => h5LinksPut(l)); } }, icon("close", 16))))),
         el("form", { class: "h5-add", autocomplete: "off", novalidate: true, onsubmit: (ev) => { ev.preventDefault(); add(); } }, name, url, el("button", { type: "submit", class: "chip-btn h5-add-go h5-plus", "aria-label": "リンクを足す" }, icon("plus", 20))),
         // 「キャンセル」 (the user's call, 2026-12-06: 「つみあげるページのリンクタイルの「おわる」を「キャンセル」ボタンに変更して」,
