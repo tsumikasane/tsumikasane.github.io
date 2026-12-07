@@ -25,10 +25,11 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   // (3. its その他, つみあげるのページ: gone, its one item, 置き時計, moved to 勉強's page as a tile at the user's call,
   // 2026-12-05; its できること, つみあげるのページでできること: taken out at the user's call, 2026-11-30)
   ok(!(await p.$("#h6MoreBtn, #h6Menu")), "3. no その他 (置き時計 moved to 勉強's page)");
-  // 4. the tiles' settings: つみあげるのタイル, 「…つみあげるに出ます」
+  // 4. the tiles' settings: つみあげるのタイル, its list (the words under it, 「チェックを付けたタイルが、つみあげるに出ます。…」:
+  // taken out at the user's call, 2026-12-07, homelistnote)
   await p.click("#homeSettings"); await p.waitForTimeout(800);
-  const g = await p.evaluate(() => { const x = document.getElementById("tilesGroup"); return { shown: !!x && !x.hidden, head: x?.querySelector(".group-head")?.textContent, foot: x?.querySelector(".group-foot")?.textContent || "" }; });
-  ok(g.shown && g.head === "つみあげるのタイル" && g.foot.includes("チェックを付けたタイルが、つみあげるに出ます。"), "4. the tiles' settings: つみあげる", g);
+  const g = await p.evaluate(() => { const x = document.getElementById("tilesGroup"); return { shown: !!x && !x.hidden, head: x?.querySelector(".group-head")?.textContent, rows: x?.querySelectorAll("#tileList li").length || 0, words: (x?.textContent || "").includes("チェックを付けたタイルが") }; });
+  ok(g.shown && g.head === "つみあげるのタイル" && g.rows > 0 && !g.words, "4. the tiles' settings: つみあげる, its list of tiles", g);
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
   // 5. きょう for today, as it was (a tile's name); the tab pressed comes back here
   await p.click('#menu button[data-tab="calendar"]'); await p.waitForTimeout(500);

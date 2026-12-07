@@ -4,10 +4,10 @@
 // ルを長押しすると、その場で動かしたり、大きさを変えたり、隠したりできます。」の文言を削除して」, the words alone): the gear's
 // タイルの出し方, its card (済んだタイル, きょうの準備, 夜のタイル) with nothing under it, the words nowhere (in the sheet, nor on
 // the page); タイルの見本 as far under that card as 天気 is under 誕生日・記念日's (24px); the words under つみあげるのタイル
-// (「チェックを付けたタイルが、…」) kept. Kept, as before: 夜のタイル 21:00 kept; 済んだタイル そのまま, 日記 written today in
-// 完了 with no ✓; 印をつける again, ✓ by its name and its words grey; a tile opened today in 完了; a tile held down, 前へ or
-// 後ろへ, its size and このタイルを隠す, the tile hidden; the next day, every tile まだ again. 320 wide: the same, no sideways
-// scroll. No errors; the real notification server never asked
+// (「チェックを付けたタイルが、…」) taken out too (2026-12-07, homelistnote). Kept, as before: 夜のタイル 21:00 kept;
+// 済んだタイル そのまま, 日記 written today in 完了 with no ✓; 印をつける again, ✓ by its name and its words grey; a tile
+// opened today in 完了; a tile held down, 前へ or 後ろへ, its size and このタイルを隠す, the tile hidden; the next day, every
+// tile まだ again. 320 wide: the same, no sideways scroll. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { toTile, allTiles } = require("../homeparts/parts");
@@ -30,8 +30,8 @@ async function device(b, o = {}) {
   return p;
 }
 // the gear's タイルの出し方: what is in it, its heading and rows, the words anywhere (the page as it shows, and the sheet's words,
-// those hidden too), how far タイルの見本's heading is under its card, and 天気's under 誕生日・記念日's; the words under
-// つみあげるのタイル; sideways scroll
+// those hidden too), how far タイルの見本's heading is under its card, and 天気's under 誕生日・記念日's; anything under
+// つみあげるのタイル's list (nothing, 2026-12-07); sideways scroll
 async function look(p) {
   return p.evaluate((GONE) => {
     const s = document.getElementById("h2Set"), form = s?.querySelector(":scope > form"), sh = document.getElementById("daySheet");
@@ -48,7 +48,7 @@ async function look(p) {
   }, GONE);
 }
 const bare = (s) => !!s && J(s.kids) === J(["H3", "FORM"]) && s.head === "タイルの出し方" && J(s.rows) === J(["済んだタイル", "きょうの準備", "夜のタイル"]) && !s.words.length
-  && s.next === "タイルの見本" && s.gap >= 20 && s.gap <= 28 && s.wx === "天気" && Math.abs(s.gap - s.gapWx) <= 1 && s.listFoot.includes("チェックを付けたタイルが、つみあげるに出ます。");
+  && s.next === "タイルの見本" && s.gap >= 20 && s.gap <= 28 && s.wx === "天気" && Math.abs(s.gap - s.gapWx) <= 1 && !s.listFoot;
 const home = (p) => p.evaluate((P) => JSON.parse(localStorage.getItem(P + "settings") || "[]").find((x) => x.id === "home") || {}, P);
 const gear = async (p) => { await p.click("#homeSettings"); await wait(p, 700); await p.locator("#h2Set").scrollIntoViewIfNeeded(); await wait(p, 300); };
 const shut = async (p) => { await p.locator("#sheetDone").click(); await wait(p, 600); };
@@ -63,11 +63,11 @@ async function mark(p, k) {
   const b = await chromium.launch();
 
   // 1. 393 wide: the gear's タイルの出し方, its card, nothing under it; タイルの見本 24px under it, as 天気 under 誕生日・記念日's;
-  // 「チェックを付けたタイルが、…」 under つみあげるのタイル
+  // nothing under つみあげるのタイル's list either (「チェックを付けたタイルが、…」 taken out, 2026-12-07)
   const p = await device(b);
   await gear(p);
   let s = await look(p);
-  ok(bare(s), "1. タイルの出し方: 済んだタイル・きょうの準備・夜のタイル, nothing under them (no 「日記を書いた、…隠したりできます。」); タイルの見本 24px under, as 天気; 「チェックを付けたタイルが、…」 kept", s);
+  ok(bare(s), "1. タイルの出し方: 済んだタイル・きょうの準備・夜のタイル, nothing under them (no 「日記を書いた、…隠したりできます。」); タイルの見本 24px under, as 天気; nothing under つみあげるのタイル's list", s);
   ok(!!s && s.side <= 0, "1. no sideways scroll", s && s.side);
 
   // 2. 夜のタイル 21:00: kept, as before

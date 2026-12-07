@@ -9682,7 +9682,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       <div class="sheet-view" id="tilesGroup" hidden>
         <h3 class="group-head">つみあげるのタイル</h3>
         <ul class="list card" id="tileList"></ul>
-        <p class="group-foot"><span class="phrase">チェックを付けたタイルが、つみあげるに出ます。</span><span class="phrase">≡&nbsp;を上下にドラッグすると、順番を変えられます。</span><span class="phrase">隠したタイルのページは、つみかさねタブの記録の一覧からも開けます。</span></p>
+        <!-- (the words under the tiles' list, 「チェックを付けたタイルが、つみあげるに出ます。≡ を上下にドラッグすると、順番を変えられ
+             ます。隠したタイルのページは、つみかさねタブの記録の一覧からも開けます。」: taken out at the user's call, 2026-12-07,
+             tools/REMOVED.md. A tile checked still shows on つみあげる, ≡ dragged still puts them in order, and a hidden tile's
+             page still opens from つみかさね's list of records; タイルの出し方 (その2) comes right under the list) -->
         <!-- 天気's place (the user's call, 2026-11-09): where this device was when it was asked, kept on it alone -->
         <h3 class="group-head">天気</h3>
         <ul class="list card">
@@ -24999,7 +25002,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月7日 17:06"; // c8acf803 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月7日 18:44"; // 900d62cb (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -53740,13 +53743,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (key === "amTo" && m <= w.am) { const from = Math.max(0, m - len); if (from < m) saveHomePrefs({ amTo: v, amFrom: atMin(from) }); else { flash("きょうの準備の終わりは、0:01 からにしてください"); h2SetSync(true); } return; }
     saveHomePrefs({ [key]: v });
   }
-  // ③⑥ under the tiles' list in the gear's sheet: what a tile done does, and the hours (built once, kept)
+  // ③⑥ under the tiles' list in the gear's sheet: what a tile done does, and the hours (built once, kept). (After the
+  // list itself: the words under it, that this came after, taken out at the user's call, 2026-12-07)
   function h2SetBuild() {
     if ($("h2Set")) return;
     const time = (id, key, label) => el("input", { type: "time", id, "aria-label": label, onchange: (ev) => h2SetTime(key, ev.target.value) });
     const done = el("select", { id: "h2Done", onchange: (ev) => saveHomePrefs({ done: ev.target.value }) },
       [["mark", "印をつける"], ["last", "印をつけて後ろに回す"], ["off", "そのまま"]].map(([v, w]) => el("option", { value: v }, w)));
-    $("tileList").nextElementSibling.after(el("div", { id: "h2Set" },
+    $("tileList").after(el("div", { id: "h2Set" },
       el("h3", { class: "group-head" }, "タイルの出し方"),
       el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() },
         recRow("済んだタイル", done),
