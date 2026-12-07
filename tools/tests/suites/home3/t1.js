@@ -50,7 +50,9 @@ const lsOf = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(
   // ⑦ spend: what is left of the month's budget (the user's call, 2026-11-18): 60000 − 20000 − 800 today = 39200
   const sp = await H(p, "spend");
   ok(sp.budget === 60000 && sp.spent === 20800 && sp.left === 39200 && sp.next === null, "⑦ the month's rest", sp);
-  ok((await tileTxt(p, "h3spend")).startsWith("使えるお金39,200円今月あと使える"), "⑦ its tile", await tileTxt(p, "h3spend"));
+  // (its name 今月の予算, 使えるお金 till then, and the number alone, 「今月あと使える」 under it taken out: the user's call,
+  // 2026-12-07, homebudgetname)
+  ok((await tileTxt(p, "h3spend")).startsWith("今月の予算39,200円") && !(await tileTxt(p, "h3spend")).includes("今月あと使える"), "⑦ its tile", await tileTxt(p, "h3spend"));
   // ⑧ 次にすること: taken out at the user's call (2026-11-27, tools/REMOVED.md): no tile, nor its button, with a ToDo late
   // (請求書を送る) that it showed first; the ToDo itself on ToDo's tile still
   ok(!(await p.$('.tile[data-tile="h3now"]')) && !(await p.$(".h3-nowbtn")) && !(await p.textContent("#homeTiles")).includes("次にすること"), "⑧ gone (taken out)");

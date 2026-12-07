@@ -54071,7 +54071,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ⑧ 次にすること was taken out at the user's call (2026-11-27, tools/REMOVED.md): its key left in the saved order is passed over
   const H3_TILES = [
     { key: "h3line", label: "きょうのタイムライン", color: "var(--c-cal)", icon: "list", open: "calendar", wide: true },
-    { key: "h3spend", label: "使えるお金", color: "var(--c-money)", icon: "money", open: "money" }, // (その4: a name that fits half a row)
+    // (its name 今月の予算: the user's call, 2026-12-07, 使えるお金 till then)
+    { key: "h3spend", label: "今月の予算", color: "var(--c-money)", icon: "money", open: "money" }, // (その4: a name that fits half a row)
     // (① its name the year it is, 「2026年」: the user's call, 2026-12-07, 時間の進み till then; read each time it shows, so
     // in the gear's list, its menu and このタイルについて too)
     { key: "h3time", get label() { return `${new Date().getFullYear()}年`; }, color: "var(--muted)", icon: "timer", open: false },
@@ -54205,8 +54206,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // (with no budget, まだ alone: 「家計簿で毎月の予算を決めると、今月あといくら使えるかが出ます」 under it taken out at the
     // user's call, 2026-12-07, tools/REMOVED.md)
     if (!s) return tile("h3spend", "まだ", null, null);
-    const when = s.next ? `給料日（${fmtMD(s.next)}）まで` : "今月";
-    return tile("h3spend", s.left < 0 ? "−" + fmtN(-s.left) : fmtN(s.left), "円", s.left < 0 ? `${s.next ? "給料日までの" : "今月の"}予算をこえています` : `${when}あと使える`);
+    // (the number alone with a month's budget: 「今月あと使える」 under it taken out at the user's call, 2026-12-07,
+    // tools/REMOVED.md; 「給料日（○/○）まであと使える」 from a payday's budget, and over it 「…予算をこえています」, kept)
+    return tile("h3spend", s.left < 0 ? "−" + fmtN(-s.left) : fmtN(s.left), "円", s.left < 0 ? `${s.next ? "給料日までの" : "今月の"}予算をこえています` : s.next ? `給料日（${fmtMD(s.next)}）まであと使える` : null);
   }
 
   // ⑧ 次にすること (the one thing to do now: a plan going on or within the hour, else a ToDo late or due today, else what
