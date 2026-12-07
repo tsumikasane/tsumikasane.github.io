@@ -7632,8 +7632,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         </div>
         <!-- no records at all (a new phone, or all of them gone): the way back from a file written out before -->
         <div class="card backup-nudge" id="emptyHint" hidden>
-          <strong>記録を戻すには</strong>
-          <span class="nudge-text"><span id="emptySyncText" hidden>同期を使っていたなら、ログインすると記録がそろいます。</span>前に「記録を書き出す」で作ったファイルがあれば、読み込んで記録を戻せます。はじめて使うなら、このまま下から記録していけば大丈夫です。</span>
+          <!-- (its name 同期する・読み込む: the user's call, 2026-12-07, 記録を戻すには till then; the words under it, 「同期を使って
+               いたなら、ログインすると記録がそろいます。前に「記録を書き出す」で作ったファイルがあれば、…このまま下から記録して
+               いけば大丈夫です。」, taken out at the user's call, 2026-12-07, tools/REMOVED.md: its name and the buttons alone) -->
+          <strong>同期する・読み込む</strong>
           <div class="notice-actions">
             <!-- (the user's call: a new phone, or Safari's records gone, came back by signing in, which it didn't say) -->
             <button type="button" class="btn sm" id="emptySync" hidden>同期でログインする</button>
@@ -24929,7 +24931,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function renderEmptyHint() {
     const none = canStoreLocal && ALL_STORES.every((st) => !remembers(st) || !st.items.length);
     $("emptyHint").hidden = !(none && $("restoreNote").hidden);
-    $("emptySync").hidden = $("emptySyncText").hidden = !(syncReady() && !(syncUser && syncState.uid));
+    $("emptySync").hidden = !(syncReady() && !(syncUser && syncState.uid));
   }
   $("emptyImport").addEventListener("click", () => { showTab("tsumi"); openSettings(false, "records"); $("importFile").click(); });
   $("fullExport").addEventListener("click", () => exportRecords());
