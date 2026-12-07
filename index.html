@@ -9980,7 +9980,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- (からだ その2 ⑩ ほかのアプリから取り込む, its box, 記録のある日も上書きする, 取り込む and its words, and 「記録を押すと、
              その日をページで開いて直せます。」 under the list: taken out at the user's call, 2026-12-05, tools/REMOVED.md; the
              days put in kept) -->
-        <p class="group-foot">× を2回押すと、その日の記録を削除します。</p>
+        <!-- (「× を2回押すと、その日の記録を削除します。」 under the list: taken out at the user's call, 2026-12-07,
+             tools/REMOVED.md, the line with it; × pressed twice still deletes the day's) -->
       </div>
     </div>
     <!-- a new plan, from the ＋ beside the calendar's gear: キャンセル and 追加 on the bar, as for a new goal. Its day starts
@@ -24921,7 +24922,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月7日 10:55"; // 1ae980b4 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月7日 11:03"; // 67c9fb30 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -44046,8 +44047,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (document.activeElement !== f) f.value = r.at;
     f.disabled = !r.on;
     // (off, what it does: 「毎週月曜の朝に、先週の平均体重と、その前の週からの変化をお知らせします。」: taken out at the user's
-    // call, 2026-12-06, tools/REMOVED.md; the line hidden then)
-    const foot = !r.on ? "" : st === "on" ? `毎週月曜の ${r.at} に、この端末に届きます（先週に2日以上の記録があるとき）。` : pushWords(st).replace("通知アラーム", "お知らせ");
+    // call, 2026-12-06, tools/REMOVED.md; and on, this device getting them: 「毎週月曜の ○ に、この端末に届きます（先週に2日
+    // 以上の記録があるとき）。」, 2026-12-07, the same; the line hidden then. What to do when not set up here still said)
+    const foot = !r.on || st === "on" ? "" : pushWords(st).replace("通知アラーム", "お知らせ");
     $("bd2WeekFoot").textContent = foot;
     $("bd2WeekFoot").hidden = !foot;
   }

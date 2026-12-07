@@ -83,12 +83,13 @@ const base = () => ({ weights: D.weights(), bodyDays: D.bodyDays(), settings: D.
   const al = await W(q, "alarms", WHEN.getTime());
   ok(al[0]?.tag === "bd2-week:2026-11-16" && al[0].title.startsWith("先週の体重：平均") && al[0].body.includes("記録"), "⑨ next Monday's", al[0]);
   // ⑩ ほかのアプリから取り込む: taken out at the user's call, 2026-12-05 (tools/REMOVED.md): not in the gear, nor its box,
-  // 記録のある日も上書きする, 取り込む or its words; under からだの記録, 「× を2回押すと、その日の記録を削除します。」 alone
+  // 記録のある日も上書きする, 取り込む or its words; under からだの記録, nothing (「× を2回押すと、その日の記録を削除します。」
+  // taken out too, the user's call, 2026-12-07, tools/REMOVED.md)
   const imp = await q.evaluate(() => { const g = document.getElementById("bodyGroup"); return { own: document.querySelectorAll("#bd2ImportHead, #bd2ImportText, #bd2ImportNote, #bd2ImportOver, #bd2ImportGo").length,
-    heads: [...g.querySelectorAll(".group-head")].map((h) => h.textContent.trim()), text: g.textContent.replace(/\s+/g, ""), foot: document.getElementById("wtList").nextElementSibling?.textContent.trim() }; });
+    heads: [...g.querySelectorAll(".group-head")].map((h) => h.textContent.trim()), text: g.textContent.replace(/\s+/g, ""), foot: document.getElementById("wtList").nextElementSibling?.textContent.trim() ?? null }; });
   ok(imp.own === 0 && !imp.heads.includes("ほかのアプリから取り込む") && !["ほかのアプリから取り込む", "1日1行で貼り付け", "記録のある日も上書きする", "体組成計のアプリで書き出したCSV", "その日をページで開いて直せます"].some((x) => imp.text.includes(x)),
     "⑩ ほかのアプリから取り込む: none in the gear, nor its words", imp);
-  ok(imp.foot === "× を2回押すと、その日の記録を削除します。", "⑩ under からだの記録: 「× を2回押すと、その日の記録を削除します。」 alone", imp.foot);
+  ok(imp.foot === null && !imp.text.includes("×を2回押すと"), "⑩ under からだの記録: nothing (「× を2回押すと、…」 taken out, 2026-12-07)", imp.foot);
   ok(p.errs.length === 0 && q.errs.length === 0, "no errors on the page", [...p.errs, ...q.errs]);
   await b.close();
   console.log(fails ? `${fails} FAILED` : "ALL OK");

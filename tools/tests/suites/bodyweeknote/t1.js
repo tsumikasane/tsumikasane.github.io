@@ -1,8 +1,9 @@
 // からだ (the user's call, 2026-12-06, asked twice: 「ダイエットのからだページの設定の「毎週月曜の朝に、先週の平均体重と、
 // その前の週からの変化をお知らせします。」という文言を削除して」): under 設定's 週のまとめのお知らせ, off, the words gone: the line
-// hidden, 寝る時刻のお知らせ straight under the fields, as far as under another (no gap left), off again too. Kept: お知らせ
-// and 月曜の時刻 (kept as set), on's 「毎週月曜の ○ に、この端末に届きます（先週に2日以上の記録があるとき）。」, and on with the
-// notifications not set up here, what to do. No sideways scroll at 320 wide. The notification server here one of the
+// hidden, 寝る時刻のお知らせ straight under the fields, as far as under another (no gap left), off again too. On, this device
+// getting them, 「毎週月曜の ○ に、この端末に届きます（先週に2日以上の記録があるとき）。」 taken out too (the user's call,
+// 2026-12-07, the words only): the line hidden then as well, no gap. Kept: お知らせ and 月曜の時刻 (kept as set), and on with
+// the notifications not set up here, what to do. No sideways scroll at 320 wide. The notification server here one of the
 // test's own; no errors, the real one never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -10,7 +11,7 @@ let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const wait = (p, ms) => p.waitForTimeout(ms);
 const DAY = "2026-12-06", T = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
-const GONE = ["毎週月曜の朝に", "先週の平均体重と、その前の週からの変化をお知らせします"];
+const GONE = ["毎週月曜の朝に", "先週の平均体重と、その前の週からの変化をお知らせします", "この端末に届きます（先週に2日以上の記録があるとき）"];
 const ON = (hm) => `毎週月曜の ${hm} に、この端末に届きます（先週に2日以上の記録があるとき）。`;
 const setting = (p, id) => p.evaluate(({ P, id }) => (JSON.parse(localStorage.getItem(P + "settings") || "[]").find((x) => x.id === id) || null), { P, id });
 // 週のまとめのお知らせ: its head, the switch, 月曜の時刻, the line under it, what's next and how far, the sheet's words; and,
@@ -51,19 +52,20 @@ async function device(b, data, here, o = {}) {
   ok(s.foot.hidden && !s.foot.shown && s.foot.text === "" && !said(s).length, "1. no 「毎週月曜の朝に、先週の平均体重と、その前の週からの変化をお知らせします。」, the line hidden", { foot: s.foot, said: said(s) });
   ok(s.next === "H3:寝る時刻のお知らせ" && s.ref === "H3:メンテナンスカロリーの計算" && s.gap === s.refGap, "1. 寝る時刻のお知らせ straight under, no gap left", { next: s.next, gap: s.gap, ref: s.ref, refGap: s.refGap });
 
-  // 2. on (this device getting them): kept; 「毎週月曜の 08:00 に、この端末に届きます（先週に2日以上の記録があるとき）。」 under
-  // it, as before
+  // 2. on (this device getting them): kept; no 「毎週月曜の 08:00 に、この端末に届きます（先週に2日以上の記録があるとき）。」
+  // (taken out, 2026-12-07): the line hidden, 寝る時刻のお知らせ straight under, no gap
   await p.locator("#bd2WeekOn").click({ force: true }); await wait(p, 600);
   let set = await setting(p, "bd2Week");
   s = await look(p);
   ok(set?.on === true && (set.at ?? "08:00") === "08:00" && s.on && !s.off, "2. on: kept (08:00)", set);
-  ok(s.foot.shown && s.foot.text === ON("08:00") && !said(s).length, "2. 「毎週月曜の 08:00 に、この端末に届きます（先週に2日以上の記録があるとき）。」 as before", s.foot);
+  ok(s.foot.hidden && !s.foot.shown && s.foot.text === "" && !said(s).length && !s.sheet.includes(ON("08:00").replace(/\s+/g, "")), "2. on: no 「毎週月曜の 08:00 に、この端末に届きます（…）。」 (taken out, 2026-12-07), the line hidden", { foot: s.foot, said: said(s) });
+  ok(s.next === "H3:寝る時刻のお知らせ" && s.gap === s.refGap, "2. on: 寝る時刻のお知らせ straight under, no gap left", { next: s.next, gap: s.gap, refGap: s.refGap });
 
-  // 3. at 21:30: kept, its line with it
+  // 3. at 21:30: kept; still no words, the line hidden
   await p.fill("#bd2WeekAt", "21:30"); await p.dispatchEvent("#bd2WeekAt", "change"); await wait(p, 500);
   set = await setting(p, "bd2Week");
   s = await look(p);
-  ok(set?.on === true && set.at === "21:30" && s.foot.text === ON("21:30"), "3. 21:30: kept, 「毎週月曜の 21:30 に、この端末に届きます（先週に2日以上の記録があるとき）。」", { set, foot: s.foot });
+  ok(set?.on === true && set.at === "21:30" && s.at === "21:30" && s.foot.hidden && s.foot.text === "" && !said(s).length && !s.sheet.includes(ON("21:30").replace(/\s+/g, "")), "3. 21:30: kept; still no words, the line hidden", { set, foot: s.foot });
 
   // 4. off again: kept (21:30); still no words, the line hidden, no gap
   await p.locator("#bd2WeekOn").click({ force: true }); await wait(p, 600);
