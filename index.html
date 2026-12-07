@@ -9694,7 +9694,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <li class="btn-row"><button type="button" class="row-btn" id="wxHere">現在地で天気を出す</button></li>
           <li class="btn-row" id="wxForgetRow" hidden><button type="button" class="row-btn danger" id="wxForget">天気の場所を消す</button></li>
         </ul>
-        <p class="group-foot"><span class="phrase">天気は Open-Meteo から取ります。</span><span class="phrase">場所はこの端末にだけ置き、</span><span class="phrase">1km ほどの細かさにして送ります。</span></p>
+        <!-- (the words under 天気, 「天気は Open-Meteo から取ります。場所はこの端末にだけ置き、1km ほどの細かさにして送ります。」:
+             taken out at the user's call, 2026-12-07, tools/REMOVED.md. The place is still kept on this device alone and sent
+             to about 1 km; Open-Meteo is still named under 天気's page's 場所) -->
       </div>
       <div class="sheet-view" id="moneyGroup" hidden>
         <!-- (the notes under 予算, 費目ごとの予算, 費目, 毎月の固定費 and 貯金の目標: taken out at the user's call, 2026-11-25, tools/REMOVED.md) -->
@@ -25001,7 +25003,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月7日 13:21"; // 5dc67149 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月7日 13:37"; // 95fd8e6e (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -51583,7 +51585,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       wxThree && week.length ? wx3BestEl() : null, wxEight && week.length ? wx8Season(place) : null, wxEleven ? wx11KeepLong(place) : null, wxSeven ? wx7RainPlans() : null, wxNine ? wx9OutPlansEl() : null, // (天気 その7 ④; その5 ① 2週間 taken out 2026-11-25; その13 ⑩ 先の日の天気, 2026-12-02)
       wxThree ? wx3Places(place) : null, wxSix ? wx6Other(place) : null, wxFour ? wx4Month(place) : null, wxThirteen ? wx13Records(place) : null); // (その6 ⑧; その7 ⑧ 天気とラン taken out, 2026-11-30) // (天気 その3 ③②, その4 ⑧②)
     // (天気 その5 ⑩ きのうの答え合わせ, and the page's foot under it, 「天気と空気は Open-Meteo の予報です。…」: taken out at
-    // the user's call, 2026-12-02, tools/REMOVED.md; Open-Meteo is still named under 場所, and in the settings)
+    // the user's call, 2026-12-02, tools/REMOVED.md; Open-Meteo is still named under 場所 (in つみあげる's settings, the
+    // words under 天気 naming it: taken out at the user's call, 2026-12-07))
     if (wxSeven) wx7Arrange(body); // (天気 その7 ①② the sections: those hidden taken out, the rest's chips)
   }
 
@@ -54690,8 +54693,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("p", { class: "group-foot" }, el("span", { class: "phrase" }, "押すと、その見本のタイルだけを出します。"), el("span", { class: "phrase" }, "出したあとで、上の一覧から1つずつ選びなおせます。"),
         el("span", { class: "phrase" }, "タイルを長押しすると、名前と数字だけに「たたむ」こともできます。")),
       el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() },
-        recRow("誕生日・記念日", switchEl({ id: "h5AnnivOn", onchange: (ev) => saveHomePrefs({ noAnniv: !ev.target.checked }) }))),
-      el("p", { class: "group-foot" }, "カレンダーの毎年の予定（誕生日・記念日）を、日付の下に1週間前から出します。")));
+        recRow("誕生日・記念日", switchEl({ id: "h5AnnivOn", onchange: (ev) => saveHomePrefs({ noAnniv: !ev.target.checked }) })))));
+    // (the words under 誕生日・記念日, 「カレンダーの毎年の予定（誕生日・記念日）を、日付の下に1週間前から出します。」: taken out
+    // at the user's call, 2026-12-07, tools/REMOVED.md. The birthdays and anniversaries still show under the date, from a
+    // week before, while this is on)
   }
   function h5SetSync() { if ($("h5AnnivOn")) $("h5AnnivOn").checked = !homePrefs().noAnniv; }
   // (きのうのまとめ, a morning's, where きょうの準備 and きのうの書き忘れ are, up top; the others after the rest)
