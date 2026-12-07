@@ -25004,7 +25004,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月7日 14:40"; // 009459b5 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月7日 15:47"; // a92e2cdb (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -53154,8 +53154,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // (the words under ほかのお知らせ, 「水分補給は、暑さ指数が28以上になる日の10・12・14・16時に。夕焼け・星空は、…」 with 荒れた天気's,
     // 雪's, 休みの前の晩's and 空気's after them: taken out at the user's call, 2026-11-30, tools/REMOVED.md)
     $("wx6Box").after(el("div", { id: "wx10CalmBox" }, el("h3", { class: "group-head" }, "おやすみ時間"),
-      form(recRow("夜は鳴らさない", wx10Sw("wx10CalmOn", (on) => wx10CalmPut({ on }))), recRow("この時刻から", tm("wx10CalmFrom", (from) => wx10CalmPut({ from }))), recRow("この時刻まで", tm("wx10CalmTo", (to) => wx10CalmPut({ to })))),
-      el("p", { class: "group-foot" }, "この時間帯にあたる天気のお知らせは、届きません（ほかのページのお知らせは、そのままです）。")));
+      form(recRow("夜は鳴らさない", wx10Sw("wx10CalmOn", (on) => wx10CalmPut({ on }))), recRow("この時刻から", tm("wx10CalmFrom", (from) => wx10CalmPut({ from }))), recRow("この時刻まで", tm("wx10CalmTo", (to) => wx10CalmPut({ to }))))));
+    // (the words under おやすみ時間, 「この時間帯にあたる天気のお知らせは、届きません（ほかのページのお知らせは、そのままです）。」:
+    // taken out at the user's call, the words alone, 2026-12-07, tools/REMOVED.md. ⑩ the quiet hours as before)
     $("wx4ComOn").closest("form").append(...recRow("帰りが雨なら", wx10Sw("wx10BackOn", (on) => wx10FlagPut("wxBackRain", on))));
     $("wx7Box").after(el("div", { id: "wx10Box" }, el("h3", { class: "group-head" }, "ページの出し方"),
       form(recRow("かんたん表示", wx10Sw("wx10SimpleOn", (on) => wx10SimplePut(on))), recRow("夜はあしたを先に", wx10Sw("wx10EveOn", (on) => { lsJsonPut(LS_PREFIX + "wxEveFirstOff", on ? null : 1); wxMoreSync(); }))),

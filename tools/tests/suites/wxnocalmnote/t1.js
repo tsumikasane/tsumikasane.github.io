@@ -1,0 +1,107 @@
+// 天気 (the user's call, 2026-12-07: 「天気ページの設定の「この時間帯にあたる天気のお知らせは、届きません（ほかのページの
+// お知らせは、そのままです）。」の文言を削除して」, the words alone): under the weather page, おやすみ時間 (夜は鳴らさない,
+// この時刻から, この時刻まで) with nothing under it, the next heading (行きと帰りの天気) 8px under its card, as after the
+// cards there; the words nowhere (on the page, shown or hidden). Kept, as before (天気 その10 ⑩): 夜は鳴らさない on, 22:00
+// to 6:00: the weather's own in those hours not to come (the morning's at 5:30 not in これから届く天気のお知らせ); turned
+// off, they come; この時刻まで 5:00: those at 5:30 come again; the calendar's own (a plan at 23:30, told then) still to
+// come, in これから届く予定のお知らせ. 320 wide: the same, no sideways scroll. On weather7's forecast; no errors; the real
+// notification server never asked
+const { chromium } = require("playwright");
+const { P, phone, seed } = require("./lib");
+const D = require("../weather7/data");
+let fails = 0;
+const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
+const wait = (p, ms) => p.waitForTimeout(ms);
+const json = (body) => ({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body) });
+const GONE = ["この時間帯にあたる天気のお知らせは", "届きません（ほかのページのお知らせは", "ほかのページのお知らせは、そのままです"];
+// the morning's at 5:30, 夜は鳴らさない 22:00 to 6:00; a plan on 11/17 at 23:30, told then
+const MORE = { wxMorning: { on: true, at: "05:30" }, wxNightQuiet: { on: true, from: "22:00", to: "06:00" },
+  events: [{ id: "eq", date: "2026-11-17", time: "23:30", title: "夜の打ち合わせ", alarms: [0], createdAt: Date.parse("2026-11-10T09:00:00+09:00") }] };
+// the 16 days: 14〜18° / 5〜8°
+const long = () => { const time = Array.from({ length: 16 }, (_, i) => new Date(Date.UTC(2026, 10, 16 + i)).toISOString().slice(0, 10)); return { daily: { time, weather_code: time.map(() => 1), temperature_2m_max: time.map((d, i) => 14 + (i % 5)), temperature_2m_min: time.map((d, i) => 5 + (i % 4)), precipitation_probability_max: time.map(() => 10) } }; };
+async function open(b, o = {}, hash = "home") {
+  const p = await phone(b, new Date(`${D.DAY}T10:00:00+09:00`), { deviceScaleFactor: 1, ...o });
+  p.real = [];
+  await p.context().addInitScript(() => { window.__pushServer = "https://push.example.test"; });
+  await p.context().route("https://push.example.test/**", (r) => r.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
+  await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
+  await p.route("https://api.open-meteo.com/**", (r) => {
+    const u = r.request().url();
+    return r.fulfill(json(u.includes("latitude=43.06,38.27") ? [] : u.includes("latitude=35.68,34.69") ? D.places() : u.includes("latitude=34.69") || u.includes("latitude=35.01") ? D.osaka() : u.includes("past_days=31") ? D.month() : u.includes("forecast_days=16") ? long() : u.includes("models=") ? { daily: { time: [] } } : D.forecast()));
+  });
+  await p.route("https://archive-api.open-meteo.com/**", (r) => r.fulfill(json(D.archive(r.request().url()))));
+  await p.route("https://air-quality-api.open-meteo.com/**", (r) => r.fulfill(json({ hourly: { time: [], pm2_5: [], dust: [] } })));
+  await p.route("https://mreversegeocoder.gsi.go.jp/**", (r) => r.fulfill(json({ results: { muniCd: "13101" } })));
+  await seed(p, D.all(MORE), hash); await wait(p, 1200);
+  if (hash === "home") { await p.click('.tile[data-tile="weather"]'); await wait(p, 2200); }
+  return p;
+}
+// under the page: おやすみ時間's heading and card, what is under the card in its box, the next heading and how far under the
+// card; the words anywhere (the page as shown, and the sheet's words, those hidden too); sideways scroll
+async function look(p) {
+  return p.evaluate((GONE) => {
+    const box = document.getElementById("wx10CalmBox"), form = document.getElementById("wx10CalmOn")?.closest("form"), sh = document.getElementById("daySheet"), more = document.getElementById("wxMoreBox");
+    const heads = more ? [...more.querySelectorAll("h3.group-head")] : [], i = heads.findIndex((h) => h.textContent === "おやすみ時間"), next = i >= 0 ? heads[i + 1] || null : null;
+    const said = document.body.innerText + "\n" + (sh?.textContent || "") + "\n" + (more?.textContent || "");
+    return { head: box?.firstElementChild?.textContent ?? null, row: form ? form.textContent.replace(/\s+/g, "") : null, last: !!box && !!form && box.lastElementChild === form,
+      notes: box ? box.querySelectorAll("p").length : null, next: next ? next.textContent : null, gap: next && form ? Math.round(next.getBoundingClientRect().top - form.getBoundingClientRect().bottom) : null,
+      words: GONE.filter((w) => said.includes(w)), side: Math.max(document.documentElement.scrollWidth - innerWidth, sh ? sh.scrollWidth - sh.clientWidth : 0) };
+  }, GONE);
+}
+const bare = (s) => !!s && s.head === "おやすみ時間" && s.row === "夜は鳴らさないこの時刻からこの時刻まで" && s.last && s.notes === 0 && s.next === "行きと帰りの天気" && s.gap >= 6 && s.gap <= 10 && !s.words.length;
+// これから届く天気のお知らせ: the count in its summary, each one's time and words; 夜は鳴らさない as kept
+const told = (p) => p.evaluate((P) => ({ sum: document.getElementById("wx6NextSum")?.textContent || "", list: [...document.querySelectorAll("#wx6NextList li")].map((li) => ({ t: li.querySelector(".wx6-nt")?.textContent || "", n: li.querySelector(".wx6-nn")?.textContent || "" })),
+  calm: JSON.parse(localStorage.getItem(P + "wxNightQuiet") || "null"), on: document.getElementById("wx10CalmOn")?.checked ?? null }), P);
+const morn = (x) => x.list.filter((a) => a.n.startsWith("きょうの天気：") && a.t.endsWith(" 5:30"));
+const night = (x, from, to) => x.list.filter((a) => { const m = /(\d+):(\d+)$/.exec(a.t), v = m ? +m[1] * 60 + +m[2] : -1; return v >= 0 && (from > to ? v >= from || v < to : v >= from && v < to); });
+(async () => {
+  const b = await chromium.launch();
+
+  // 1. 393 wide: おやすみ時間 (夜は鳴らさない, この時刻から, この時刻まで), nothing under its card: 行きと帰りの天気 next, 8px under
+  // it; the words nowhere
+  const p = await open(b);
+  await p.locator("#wx10CalmOn").scrollIntoViewIfNeeded();
+  let s = await look(p);
+  ok(bare(s), "1. おやすみ時間: 夜は鳴らさない・この時刻から・この時刻まで, nothing under them (no 「この時間帯にあたる天気のお知らせは、届きません（…）。」); 行きと帰りの天気 8px under", s);
+  ok(!!s && s.side <= 0, "1. no sideways scroll", s && s.side);
+
+  // 2. 夜は鳴らさない on, 22:00 to 6:00: none of the weather's own in those hours to come, the morning's at 5:30 among them
+  let x = await told(p);
+  ok(x.on === true && !morn(x).length && !night(x, 22 * 60, 6 * 60).length && x.sum.startsWith("これから届く天気のお知らせ（"), "2. on (22:00〜6:00): no weather notification between 22:00 and 6:00 to come (the morning's at 5:30 not listed)", x);
+
+  // 3. turned off: the morning's at 5:30 come
+  await p.click("#wx10CalmOn"); await wait(p, 500);
+  x = await told(p);
+  const all = morn(x).length;
+  ok(x.on === false && x.calm && x.calm.on === false && all >= 3, "3. 夜は鳴らさない off: the morning's at 5:30 to come", x);
+
+  // 4. on again: gone again; この時刻まで 5:00: those at 5:30 come again, kept so
+  await p.click("#wx10CalmOn"); await wait(p, 500);
+  x = await told(p);
+  ok(x.on === true && !morn(x).length, "4. on again: the morning's at 5:30 not to come", x);
+  await p.fill("#wx10CalmTo", "05:00"); await wait(p, 500);
+  x = await told(p);
+  ok(morn(x).length === all && !night(x, 22 * 60, 5 * 60).length && x.calm && x.calm.on === true && x.calm.from === "22:00" && x.calm.to === "05:00", "4. この時刻まで 5:00: the morning's at 5:30 come again, none between 22:00 and 5:00", x);
+  s = await look(p);
+  ok(bare(s), "4. after: おやすみ時間 with nothing under it, the words nowhere", s);
+
+  // 5. the calendar's own still to come with 夜は鳴らさない on (22:00 to 6:00): the plan on 11/17, told at 23:30
+  const c = await open(b, {}, "calendar");
+  await c.click("#calSettings"); await wait(c, 800);
+  const up = await c.evaluate((P) => ({ up: document.getElementById("cal10Up")?.innerText || "", calm: JSON.parse(localStorage.getItem(P + "wxNightQuiet") || "null") }), P);
+  ok(up.calm && up.calm.on === true && /あした\s*23:30\s*夜の打ち合わせ/.test(up.up), "5. the calendar's own as before: 夜の打ち合わせ at 23:30 in これから届く予定のお知らせ", up);
+
+  // 6. 320 wide: the same, no sideways scroll
+  const t = await open(b, { viewport: { width: 320, height: 700 } });
+  await t.locator("#wx10CalmOn").scrollIntoViewIfNeeded();
+  s = await look(t);
+  ok(bare(s) && s.side <= 0, "6. 320 wide: おやすみ時間 with nothing under it, 行きと帰りの天気 8px under; no sideways scroll", s);
+
+  // 7. no errors; the real notification server never asked
+  const pages = [p, c, t];
+  ok(pages.every((y) => !y.errs.length && !y.real.length), "7. no page errors, the real notification server never asked", pages.map((y) => ({ errs: y.errs, real: y.real })));
+
+  await b.close();
+  console.log(fails ? `FAIL ${fails}` : "ALL OK");
+  process.exit(fails ? 1 : 0);
+})().catch((e) => { console.log("FAIL Error " + e.message); process.exit(1); });
