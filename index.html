@@ -25012,7 +25012,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月7日 23:47"; // 9ef125ab (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 0:20"; // e0ebb592 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -54937,7 +54937,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const add = el("input", { type: "text", class: "td-pick-in", id: "tpAdd", value: f0 ? f0.value : "", maxlength: 500, enterkeyhint: "done", placeholder: "あしたやること", "aria-label": "あしたやるToDoを追加",
       onkeydown: (ev) => { if (ev.key === "Enter" && !ev.isComposing && ev.keyCode !== 229) { ev.preventDefault(); td10TmrAdd(ev.target); } } });
     setChildren(body,
-      el("p", { class: "group-foot td-panel-lead" }, `${fmtDayLong(d)}の準備です。`),
+      // (「○月○日（○）の準備です。」 over it taken out at the user's call, 2026-12-07, tools/REMOVED.md: the sheet's name, あしたの
+      // 準備, and the day's parts alone)
       about.length ? [el("h3", { class: "group-head" }, "あしたのようす"), el("div", { class: "card tp-about" }, h2Rows(about))] : null,
       el("h3", { class: "group-head" }, turns.length ? `あしたの予定（${turns.length}件）` : "あしたの予定"),
       turns.length ? el("ul", { class: "list card tp-plans", id: "tpPlans" }, turns.map((t) => el("li", {},
