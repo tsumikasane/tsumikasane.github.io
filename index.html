@@ -6625,10 +6625,10 @@ html.kb .toast, html.kb #status { bottom: calc(var(--kb) + 12px); }
 .backup-nudge, .import-ask { display: flex; flex-direction: column; gap: 4px; padding: 14px var(--space-2); }
 .backup-nudge strong, .import-ask strong { font-weight: 600; }
 .backup-nudge .nudge-text, .import-ask .nudge-text { font-size: var(--t-sub); line-height: 1.45; color: var(--muted); }
-/* 記録をまとめて削除 (the user's call, 2026-12-07): its row in red, as a step that deletes; the kinds one to a line */
+/* すべてのデータを削除 (the user's call, 2026-12-07): its row in red, as a step that deletes; its buttons dimmed while it
+   deletes (the account's at the server first) */
 #wipeBtn { color: var(--warn); }
-.wipe-kinds .check-line { margin-top: 4px; }
-#wipeGo:disabled { opacity: .45; cursor: default; }
+#wipeGo:disabled, #wipeCancel:disabled { opacity: .45; cursor: default; }
 /* iOS-style push and pop between a page and the one under it (きょう and a record page, 記録 and a record's entries);
    the script only starts it on phones without Reduce Motion */
 .menu { view-transition-name: tabbar; }
@@ -9227,18 +9227,17 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <li class="btn-row"><button type="button" class="row-btn" id="rec7Book"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-photo"/></svg>写真も入れて書き出す（ページ）</button></li>
         </ul>
         <p class="group-foot" id="journalBookFoot"></p>
-        <!-- 記録をまとめて削除 (the user's call, 2026-12-07): the records of the kinds ticked, to 最近削除した項目; the settings
-             and what the app runs on stay (wipeRecords) -->
-        <h3 class="group-head">記録の削除</h3>
+        <!-- すべてのデータを削除 (the user's call, 2026-12-07): every record and setting, the photos and files, and the
+             account's when signed in; the app itself and the sign-in stay (wipeAway, syncWipe) -->
+        <h3 class="group-head">データの削除</h3>
         <ul class="list card">
-          <li class="btn-row"><button type="button" class="row-btn" id="wipeBtn" aria-expanded="false" aria-controls="wipeAsk"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg>記録をまとめて削除</button></li>
+          <li class="btn-row"><button type="button" class="row-btn" id="wipeBtn" aria-expanded="false" aria-controls="wipeAsk"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg>すべてのデータを削除</button></li>
         </ul>
         <div class="card import-ask" id="wipeAsk" hidden>
-          <strong id="wipeAskHead">記録を削除しますか？</strong>
-          <div class="wipe-kinds" id="wipeKinds" role="group" aria-labelledby="wipeAskHead"></div>
-          <span class="nudge-text" id="wipeAskText">設定と、ラベル・リスト・科目・ルーティーンの項目は残ります。削除した記録は「最近削除した項目」から戻せます。</span>
+          <strong id="wipeAskHead">すべてのデータを削除しますか？</strong>
+          <span class="nudge-text" id="wipeAskText"></span>
           <div class="notice-actions">
-            <button type="button" class="btn sm danger-fill" id="wipeGo" aria-describedby="wipeAskText">削除する</button>
+            <button type="button" class="btn sm danger-fill" id="wipeGo" aria-describedby="wipeAskText">すべて削除</button>
             <button type="button" class="link-btn" id="wipeCancel">やめる</button>
           </div>
         </div>
@@ -10901,22 +10900,24 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   })();
   // ---------- この端末の記録を消す (the user's call, 2026-11-20: a device handed to someone else, or another account) ----------
   // asked for from 同期 (ログアウトして、この端末の記録を消す; or another account signed in here, and この端末の記録を消して、
-  // 切りかえる): the page marks it and starts again, and it is done here, before anything is read in, so nothing saved on
-  // the way out comes back. Every record and setting kept under the app's name goes, with its databases (the bigger
-  // storage, the daily copies and those kept, the photos and files kept on this device alone). A sign-in stays: Firebase
-  // keeps its own
+  // 切りかえる), and from 記録's 設定 (すべてのデータを削除, the user's call, 2026-12-07): the page marks it and starts
+  // again, and it is done here, before anything is read in, so nothing saved on the way out comes back. Every record and
+  // setting kept under the app's name goes, with its databases (the bigger storage, the daily copies and those kept, the
+  // photos and files kept on this device alone). A sign-in stays: Firebase keeps its own
   const WIPE_KEY = LS_PREFIX + "wipe";
   const WIPE_DBS = ["tsumikasane-records", "tsumikasane-copies", "tsumikasane-kept", "tsumikasane-photos", "tsumikasane-plan-photos", "tsumikasane-files", "tsumikasane-baito-photos"];
-  let deviceWiped = false;
+  let deviceWiped = ""; // ("all": すべてのデータを削除; "1": 同期's)
   (() => {
-    try { if (!localStorage.getItem(WIPE_KEY)) return; } catch { return; }
+    let mark = "";
+    try { mark = localStorage.getItem(WIPE_KEY) || ""; } catch { return; }
+    if (!mark) return;
     for (const kept of [localStorage, sessionStorage]) try { for (const k of Object.keys(kept)) if (k.startsWith(LS_PREFIX)) kept.removeItem(k); } catch {}
     if (window.indexedDB) {
       for (const n of WIPE_DBS) try { indexedDB.deleteDatabase(n); } catch {}
       // (any other of the app's a later version may have made)
       try { indexedDB.databases?.().then((l) => { for (const d of l || []) if (d.name?.startsWith("tsumikasane-") && !WIPE_DBS.includes(d.name)) indexedDB.deleteDatabase(d.name); }, () => {}); } catch {}
     }
-    deviceWiped = true; // (said as the page is up)
+    deviceWiped = mark; // (said as the page is up)
   })();
   // つみかさね's last tally (tsumiBlocks, mode "tally"), kept till a record or a setting is saved next
   let tsumiTallied = null;
@@ -11130,9 +11131,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // records and aren't remembered
   const delKey = (st, id) => `${st.name}/${id}`;
   const remembers = (st) => st !== settings && st !== deleted;
-  // (at: one moment given for all of them, 記録をまとめて削除's, so they are one group in 最近削除した項目)
-  function noteDeleted(st, records, at = Date.now()) {
+  function noteDeleted(st, records) {
     if (!remembers(st) || !records.length) return;
+    const at = Date.now();
     for (const x of records) {
       const key = delKey(st, x.id), data = JSON.parse(JSON.stringify(x)), had = deleted.get(key);
       if (had?.data) apart(had); // one deleted from the same id before stays too (a day's 日記 deleted twice)
@@ -24475,63 +24476,59 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   });
   $("importCancel").addEventListener("click", () => { hideImportAsk(); $("importBtn").focus(); });
 
-  // ---------- 記録をまとめて削除 (the user's call, 2026-12-07: 「データ一斉削除機能を追加してほしい。あくまで記録した内容
-  // だけを削除する機能で、つみかさねアプリ側の仕組みを削除するようなものにはしないで」) ----------
-  // The records of the kinds ticked (each kind that has some, all ticked to begin with) go at one moment, as each would go
-  // alone (removeMany): to 最近削除した項目, one group there (まとめて戻す) for its 30 days; their ids remembered as deleted,
-  // so no file or copy brings them back, nor are 固定費 and 給料 put in again for them; sent to the account when signed in;
-  // a ToDo's and a goal's blocks kept in つみかさね. What the app runs on stays: the settings (固定費, 授業の時間割, お知らせ,
-  // 目標の数字…), the labels, the lists, the 科目 and ルーティーン's items, and the timetable's classes (plans it makes, and
-  // makes again only as it is changed: not records of their own)
-  const WIPE_STORES = [todos, journal, meals, workouts, weights, expenses, goals, events, study, routineDays, shifts, bodyDays];
-  const wipeOf = (st) => (st === events ? st.items.filter((e) => !e.cls) : st.items);
-  const wipeOff = new Set(); // the kinds unticked (by name), while it is asked
-  function wipeTotal() { return WIPE_STORES.filter((st) => !wipeOff.has(st.name)).reduce((n, st) => n + wipeOf(st).length, 0); }
-  function wipeSay() {
-    const n = wipeTotal();
-    $("wipeGo").disabled = !n;
-    $("wipeGo").textContent = n ? `${fmtN(n)} 件を削除` : "削除する";
-  }
+  // ---------- すべてのデータを削除 (the user's call, 2026-12-07: 「データ削除機能は本当にデータ全てを削除してほしい。あの日から
+  // とか体重設定とかも諸々含めて全部」; before, the records alone, the kinds ticked, to 最近削除した項目: tools/REMOVED.md) ----------
+  // Everything the app keeps goes, as before anything was written in it: every record and setting (あの日から, からだの設定
+  // and all), the labels, the lists, the 科目 and ルーティーン's items, 最近削除した項目, the photos and files kept on this
+  // device, the daily copies and those kept, and what this device keeps for itself, its notifications let go of at the
+  // server too (syncWipe; WIPE_KEY, done as the page starts again, so nothing saved on the way out comes back). Signed in
+  // to 同期, the account's at the server go first (wipeAway): none come down again, and its other devices let go of theirs
+  // as they sync; that failing (offline), nothing goes. The app itself stays, and the sign-in: the account, emptied, goes
+  // on syncing. Another account signed in, its records not taken in here yet: signed out of, so they don't come down after
   function hideWipeAsk() { $("wipeAsk").hidden = true; $("wipeBtn").setAttribute("aria-expanded", "false"); }
   $("wipeBtn").addEventListener("click", () => {
-    const kinds = WIPE_STORES.map((st) => [st, wipeOf(st).length]).filter(([, n]) => n);
-    wipeOff.clear();
-    if (!kinds.length) { hideWipeAsk(); flash("削除する記録はありません。"); return; }
-    setChildren($("wipeKinds"), kinds.map(([st, n]) => el("label", { class: "check-line" },
-      el("input", { type: "checkbox", "data-store": st.name, checked: true }), el("span", {}, `${STORE_NAMES[st.name]} ${fmtN(n)} 件`))));
-    wipeSay();
+    syncFresh();
+    $("wipeAskText").textContent = "記録・設定・写真をすべて削除します。" + (syncState.uid ? "同期しているアカウントのデータも削除します。" : "") + "元に戻せません。";
     $("wipeAsk").hidden = false; $("wipeBtn").setAttribute("aria-expanded", "true");
     $("wipeCancel").focus();
   });
-  $("wipeKinds").addEventListener("change", (ev) => {
-    const box = ev.target.closest("input[data-store]");
-    if (!box) return;
-    if (box.checked) wipeOff.delete(box.dataset.store); else wipeOff.add(box.dataset.store);
-    wipeSay();
-  });
   $("wipeCancel").addEventListener("click", () => { hideWipeAsk(); $("wipeBtn").focus(); });
-  sheetEl.addEventListener("close", hideWipeAsk); // (asked again, counted afresh, the next time)
-  $("wipeGo").addEventListener("click", () => {
-    const sts = WIPE_STORES.filter((st) => !wipeOff.has(st.name) && wipeOf(st).length);
-    hideWipeAsk();
-    if (!sts.length) return;
-    act(() => { const n = wipeRecords(sts); flash(`記録 ${fmtN(n)} 件を削除しました`); });
-    $("wipeBtn").focus();
-  });
-  // one moment for all (one group in 最近削除した項目) and one redraw; the blocks of the ToDos and goals kept before any record
-  // goes, so each keeps its place on the stairs. How many went
-  function wipeRecords(sts) {
-    const at = Date.now(), gone = sts.map((st) => [st, wipeOf(st)]);
-    for (const [st, xs] of gone) if (st === todos || st === goals) tsumiKeep(st.name, new Set(xs.map((x) => x.id)));
-    for (const [st, xs] of gone) {
-      const drop = new Set(xs.map((x) => x.id));
-      st.items = st.items.filter((x) => !drop.has(x.id));
-      noteDeleted(st, xs, at);
-      syncNote(st, xs.map((x) => x.id));
-      st.saveLocal();
+  sheetEl.addEventListener("close", hideWipeAsk);
+  let wiping = false;
+  $("wipeGo").addEventListener("click", async () => {
+    if (wiping) return;
+    syncFresh();
+    const inAccount = !!(syncUser && syncState.uid && syncState.uid === syncUser.uid);
+    wiping = true; syncHold = true; // (nothing goes up meanwhile)
+    $("wipeGo").disabled = $("wipeCancel").disabled = true; $("wipeGo").textContent = "削除しています…";
+    try {
+      if (!syncUser && (syncState.uid || syncState.ask)) throw new Error("not reached"); // (an account here, out of reach yet)
+      await syncBusy; // (a sync under way finishes first)
+      await wipeAway(inAccount);
+      if (syncUser && !inAccount) await remote.signOut();
+    } catch {
+      wiping = false; syncHold = false;
+      $("wipeGo").disabled = $("wipeCancel").disabled = false; $("wipeGo").textContent = "すべて削除";
+      flash("アカウントのデータを削除できなかったので、何も削除していません。インターネットにつないで、もう一度押してください。");
+      return;
     }
-    renderAll();
-    return gone.reduce((n, [, xs]) => n + xs.length, 0);
+    await syncWipe(pushLocal().id, "all");
+  });
+  // what the app keeps at the servers, let go of (the test version leaves the real ones alone: tools/make-test.py).
+  // Signed in, every record and setting of the account marked deleted at the server, as one deleted here is (so the
+  // account's other devices let go of theirs as they sync, and none comes down here again), then the alarms of its other
+  // devices emptied at the notification server (a deleted plan doesn't ring there before they sync); and ヘルスケアの歩数's
+  // days kept there. The account's failing throws before anything has gone
+  async function wipeAway(inAccount) {
+    const soon = (p) => Promise.race([p, new Promise((ok) => setTimeout(ok, 4000))]);
+    if (inAccount) {
+      const t = Date.now(), gone = (await remote.pull(0)).filter((d) => d.j != null).map((d) => ({ s: d.s, i: d.i, j: null, t, from: syncState.device }));
+      for (let k = 0; k < gone.length; k += 400) await remote.push(gone.slice(k, k + 400));
+      const mine = pushLocal().id, others = settings.items.filter((x) => typeof x.id === "string" && x.id.startsWith("push:") && x.id !== "push:" + mine).map((x) => x.id.slice(5));
+      await Promise.all(others.map((id) => soon(pushCall("PUT", "/d/" + id, { alarms: [] }).catch(() => {}))));
+    }
+    const l = stepLink();
+    if (l && PUSH_SERVER) await soon(pushCall("DELETE", "/s/" + l.key).catch(() => {}));
   }
   // a store's records in a set read in (a file, or a copy kept on this device): one to an id, the last if repeated
   const incomingOf = (data, s) => [...new Map((Array.isArray(data[s.name]) ? data[s.name] : []).filter((x) => x && typeof x.id === "string").map((x) => [x.id, x])).values()];
@@ -25002,7 +24999,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月7日 11:39"; // cb01dc63 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月7日 12:23"; // 7a6e9339 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -25737,12 +25734,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     flash("ログインをやめました。この端末の記録はそのままです。");
   });
   // this device let go of (WIPE_KEY, at the top, as the page starts again): its notifications first, at the server and here,
-  // so another's plans don't come to it (id: this device's at the server, when it was let go of in the account already)
-  async function syncWipe(id = pushLocal().id) {
+  // so another's plans don't come to it (id: this device's at the server, when it was let go of in the account already;
+  // mark: "all" from すべてのデータを削除, said so as the page starts again)
+  async function syncWipe(id = pushLocal().id, mark = "1") {
     const soon = (p) => Promise.race([p, new Promise((ok) => setTimeout(ok, 4000))]);
     if (id) await soon(pushCall("DELETE", "/d/" + id).catch(() => {}));
     if (pushSupported()) await soon((async () => { const sub = await (await swReady()).pushManager.getSubscription(); await sub?.unsubscribe(); })().catch(() => {}));
-    try { localStorage.setItem(WIPE_KEY, "1"); } catch {}
+    try { localStorage.setItem(WIPE_KEY, mark); } catch {}
     location.reload();
   }
   // drawn before the page slides in, so it arrives whole
@@ -66720,7 +66718,7 @@ ${parts.join("\n")}
     draw(wxShare); // (天気 その1 ⑩ this device's mornings, kept for the other devices, as the app opens)
     draw(focusTick); // the focus timer, carrying on (or over while the app was away)
     draw(() => restoreDraft(!initial || initial === "home"));
-    if (deviceWiped) flash("この端末の記録を消しました。"); // (同期: ログアウトして消す, or 消して切りかえる)
+    if (deviceWiped) flash(deviceWiped === "all" ? "すべてのデータを削除しました。" : "この端末の記録を消しました。"); // (記録's 設定: すべてのデータを削除; 同期: ログアウトして消す, or 消して切りかえる)
     syncBooted = true;
     startSync();
   }

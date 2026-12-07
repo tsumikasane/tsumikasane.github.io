@@ -9,6 +9,8 @@ https://tsumikasane-test.github.io/ (the orange icon), from the repo tsumikasane
 - sync one way only, 本番 → テスト (the user's call, 2026-11-08): signed in with the same account it gets the real
   records, but nothing is ever sent from it (its push does nothing and no write to Firestore is left in it), so whatever
   is tried in it never reaches the real records; 新しく登録する isn't offered there
+- its すべてのデータを削除 deletes what is on it alone: signed in with the real account, it signs out instead of deleting
+  the account's records, and what the notification server keeps for the real devices is left alone
 - its 通知アラーム (when the app has them) go to its own device only: the real devices' ids that come down with the real
   records are left alone, so its plans never ring on them
 - its name says so: テスト版 on its title and on the home screen, an orange mark at the top of every page, an orange icon
@@ -104,6 +106,20 @@ page = swap(page, '''      async leave(pw) {
         }
         await A.deleteUser(u);
       },''', '''      async leave() { throw Object.assign(new Error("テスト版"), { code: "test-version" }); }, // テスト版: 本番のアカウントと記録は、ここからは消さない''', "sync's leave")
+# すべてのデータを削除: the real account's records, the real devices' alarms and ヘルスケアの歩数's days at the notification
+# server are never deleted from it (it signs in with the real account): signed in, it signs out, and its own alone go
+page = swap(page, '''  async function wipeAway(inAccount) {
+    const soon = (p) => Promise.race([p, new Promise((ok) => setTimeout(ok, 4000))]);
+    if (inAccount) {
+      const t = Date.now(), gone = (await remote.pull(0)).filter((d) => d.j != null).map((d) => ({ s: d.s, i: d.i, j: null, t, from: syncState.device }));
+      for (let k = 0; k < gone.length; k += 400) await remote.push(gone.slice(k, k + 400));
+      const mine = pushLocal().id, others = settings.items.filter((x) => typeof x.id === "string" && x.id.startsWith("push:") && x.id !== "push:" + mine).map((x) => x.id.slice(5));
+      await Promise.all(others.map((id) => soon(pushCall("PUT", "/d/" + id, { alarms: [] }).catch(() => {}))));
+    }
+    const l = stepLink();
+    if (l && PUSH_SERVER) await soon(pushCall("DELETE", "/s/" + l.key).catch(() => {}));
+  }''', '''  async function wipeAway(inAccount) { if (inAccount) await remote.signOut(); } // テスト版: 本番のアカウントの記録も、通知サーバーにある本番のものも消さない（ログアウトして、この端末のものだけ消す）''', "すべてのデータを削除's servers")
+page = swap(page, '''"同期しているアカウントのデータも削除します。"''', '''"テスト版なので、本番のアカウントのデータは削除しません（ログアウトします）。"''', "すべてのデータを削除's words")
 # 通知アラーム: its alarms go to its own device only; the real devices' ids come down with the real records, and the
 # test version's plans (tried changes and all) must never reach them
 if "async function pushSend()" in page:
