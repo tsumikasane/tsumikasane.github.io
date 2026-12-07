@@ -22018,11 +22018,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       // this month's balance, 収入 less 支出, signed, and nothing under it (the user's call: the month's 支出 showed, with a line
       // of 支出・収入・きょう); まだ while the month has nothing in it (the user's call: not 0 円)
       tile("money", mon.items.length ? (bal > 0 ? "+" : bal < 0 ? "−" : "") + fmtN(Math.abs(bal)) : "まだ", mon.items.length ? "円" : null),
-      // 目標: no counts, as on its page (the user's call); the goal due soonest and the days left to it
+      // 目標: no counts, as on its page (the user's call); the goal due soonest and the days left to it. With no goal at all,
+      // まだ alone (the words under it, 「目標を立ててみましょう。」: taken out at the user's call, 2026-12-07, tools/REMOVED.md;
+      // 「新しい目標を立ててみましょう。」, with goals and none of them to come, kept)
       tile("goal",
         !nearest ? ((goalFour ? goals.items.some((g) => g.done) : goals.items.length) ? "すべて達成" : "まだ") : left === null ? "期限なし" : left < 0 ? "期限切れ" : left === 0 ? "きょう" : String(left),
         left > 0 ? "日" : null,
-        !nearest ? (goals.items.length ? "新しい目標を立ててみましょう。" : "目標を立ててみましょう。")
+        !nearest ? (goals.items.length ? "新しい目標を立ててみましょう。" : null)
           : `「${nearest.title}」` + (left > 0 ? "の期限まで" : left === 0 ? "の期限です" : ""), goalThree ? goalTileNext() : null), // (目標 その3 ⑥ 次の一歩)
       ...(homeThree ? h3Tiles() : []), // (きょう その3 ①⑥⑦)
       ...(homeFour ? h4Tiles() : []), // (きょう その4 ③④⑥⑦⑧⑩)
@@ -25002,7 +25004,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月7日 18:44"; // 900d62cb (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月7日 23:15"; // 7415106c (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
