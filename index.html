@@ -21911,6 +21911,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const undone = todos.items.filter((t) => !t.done && !tdLater(t) && !tdWaiting(t)); // (⑨ not those waiting for their 開始日, nor その2 ⑥ 返事待ち)
     const dueToday = undone.filter((t) => t.due === todayKey).length;
     const overdue = undone.filter((t) => t.due && t.due < todayKey).length;
+    const todoAll = todos.items.filter((t) => !t.done && !tdLater(t)).length; // (ToDo's ぜんぶ, 返事待ち among them: the tile's number)
     // the tile's three to do: one checked off a moment ago still holds its place there
     const held = todoHeldBack();
     const top = todos.items.filter((t) => !todoPlaced(t).done && !held.has(t.id) && !tdLater(t)).sort((a, b) => todoOrder(todoPlaced(a), todoPlaced(b))).slice(0, 3);
@@ -21989,10 +21990,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         nextShift ? el("li", {}, `${nextShift.date === todayKey ? "きょう" : fmtShort(nextShift.date)} ${nextShift.start}〜${nextShift.end}`) : null,
         wallLeft !== null ? el("li", { class: wallLeft < 0 ? "warn" : null }, wallLeft >= 0 ? `1年の目安まで あと ${fmtYen(wallLeft)}` : `1年の目安を ${fmtYen(-wallLeft)} こえています`) : null) : null)
         : tile("job", "まだ", null, "バイト先を決めると、給料の見込みが出ます"),
-      // its big number what is to do by today, as ToDo's tab counts (the user's call: it counted next year's too), the rest
-      // under it; the lines kept short enough for half a row
-      tile("todo", String(dueToday + overdue), "件 きょうまで",
-        undone.length ? todoTileSub(overdue, undone.length - dueToday - overdue) : (todos.items.length ? "すべて完了" : "まだありません"),
+      // its big number every ToDo to do, as ToDo's ぜんぶ counts them (the user's call, 2026-12-07: what was to do by today
+      // till then, 「件 きょうまで」; its きょうまで, and with no ToDo at all the 「まだありません」 under it, taken out,
+      // tools/REMOVED.md); 期限切れ under it, すべて完了 with none left; the lines kept short enough for half a row
+      tile("todo", String(todoAll), "件",
+        todoAll ? todoTileSub(overdue, undone.length - dueToday - overdue) : todos.items.length ? "すべて完了" : null,
         todoTileList(top)),
       // (きょうの予定: today's plans, their number (なし with none) and three of them, the ones to come first, the next
       // counting down (あと45分), one going on saying いま, the ones over faded: taken out at the user's call, 2026-12-03,
@@ -25004,7 +25006,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月7日 23:15"; // 7415106c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月7日 23:26"; // fdc3ea19 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -54715,7 +54717,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     missed: "いつも記録しているのに、きのうの分がないもの。押すと、きのうの日付で開く",
     h5yday: "朝だけ。きのうのToDo・勉強・運動・支出・体重", // (・テーマ: taken out with its row, 2026-12-05)
     weather: "いる場所の天気といまの気温。押すと、1時間ごとの予報や雨・1週間の天気のページ", // (服装のめやす: taken out, 2026-11-27)
-    todo: "きょうまでのToDoの数と、上から3つ。その場で完了にできる",
+    todo: "すべてのToDoの数と、上から3つ。その場で完了にできる", // (きょうまでのToDoの数 till 2026-12-07: the tile's number all of them since)
     // (calendar, きょうの予定's: gone with its tile, 2026-12-03)
     journal: "きょうの日記を書いたかどうか", study: "きょうの勉強の時間",
     diet: "からだ（体重）・食事・運動の、きょうの記録", move: "きょうの運動のメニュー。押して記録",

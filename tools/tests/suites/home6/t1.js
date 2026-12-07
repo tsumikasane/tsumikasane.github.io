@@ -98,7 +98,7 @@ async function open(b, when) {
   await toTile(p, "todo");
   await hold(p, "todo"); await p.waitForTimeout(300);
   await p.locator("#h2TileGroup button", { hasText: "このタイルについて" }).click(); await p.waitForTimeout(500);
-  ok(await p.evaluate(() => document.getElementById("h6Guide").open) && (await p.textContent("#h6GuideHead")) === "ToDo" && (await p.textContent("#h6GuideBody")).includes("きょうまでのToDoの数と、上から3つ") && !(await p.$("#h6GuideBody dl, #h6GuideBody h3")), "⑧ このタイルについて: that tile's own word alone", await p.textContent("#h6GuideBody"));
+  ok(await p.evaluate(() => document.getElementById("h6Guide").open) && (await p.textContent("#h6GuideHead")) === "ToDo" && (await p.textContent("#h6GuideBody")).includes("すべてのToDoの数と、上から3つ") && !(await p.$("#h6GuideBody dl, #h6GuideBody h3")), "⑧ このタイルについて: that tile's own word alone", await p.textContent("#h6GuideBody"));
   await p.keyboard.press("Escape"); await p.waitForTimeout(300);
   await part(p, "todo"); // (まだ again)
 
