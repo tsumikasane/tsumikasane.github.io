@@ -1,7 +1,7 @@
 // つみあげる's リンク tile (the user's call, 2026-12-06: 「つみあげるページのリンクタイルの「大学のページや時刻表など、よく開く
 // サイトを並べておけます」という文言を削除して」, asked twice): with no link, no words under its title (not on the page at
 // all), the ＋ alone; the ＋ as before (the form opened, a link put in and shown as before); all taken away, still no words.
-// このタイルについて kept (「よく開くサイトの一覧。押すと、そのサイトを開く」). At 320 wide the ＋ inside the tile, no words,
+// (このタイルについて: taken out at the user's call, 2026-12-07, homenoabout). At 320 wide the ＋ inside the tile, no words,
 // no sideways scroll. No errors; the real notification server never asked, no site opened
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -10,7 +10,6 @@ let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const today = "2026-12-06";
 const WORDS = ["大学のページや時刻表など", "よく開くサイトを並べておけます"];
-const ABOUT = "よく開くサイトの一覧。押すと、そのサイトを開く";
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
 const TILE = '#homeTiles > .tile[data-tile="h5links"]';
@@ -64,11 +63,10 @@ async function device(b, size) {
   t = await look(p);
   ok(noneOk(t) && JSON.stringify(await saved(p)) === "[]", "3. all taken away: the ＋ alone again, no words, none saved", t);
 
-  // 4. このタイルについて as before
+  // 4. its menu (its このタイルについて: taken out at the user's call, 2026-12-07, homenoabout)
   await p.evaluate((TILE) => document.querySelector(TILE).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), TILE); await wait(p, 400);
-  await p.locator("#h2TileGroup button", { hasText: "このタイルについて" }).click(); await wait(p, 400);
-  const about = await p.evaluate(() => { const d = document.getElementById("h6Guide"); return d ? { open: d.open, head: d.querySelector("h2")?.textContent, words: d.querySelector(".h6-about")?.textContent } : null; });
-  ok(about && about.open && about.head === "リンク" && about.words === ABOUT, "4. このタイルについて: 「よく開くサイトの一覧。押すと、そのサイトを開く」 kept", about);
+  const about = await p.evaluate(() => ({ menu: !!document.getElementById("h2TileMenu")?.open, items: [...document.querySelectorAll("#h2TileGroup button")].map((x) => x.textContent), guide: !!document.getElementById("h6Guide") }));
+  ok(about.menu && !about.items.includes("このタイルについて") && about.items.includes("タイルの設定") && !about.guide, "4. its menu: no このタイルについて (taken out at the user's call, 2026-12-07)", about);
   await p.keyboard.press("Escape"); await wait(p, 400);
   ok(!p.errs.length && !p.real.length && !p.sites.length, "4. no page errors, the real notification server never asked, no site opened", { errs: p.errs, real: p.real, sites: p.sites });
 

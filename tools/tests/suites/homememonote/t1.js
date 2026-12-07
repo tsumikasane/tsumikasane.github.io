@@ -1,7 +1,7 @@
 // つみあげる：メモのタイル (the user's call, 2026-12-07: 「つみあげるページのメモの「買うものや、忘れないことを書いておけます」の
 // 文言を削除して」, the words alone): with nothing written, the tile its name (メモ) and 書く alone, the words nowhere on the
 // page; 書く opens the field, and written and 保存, what was written shows with なおす and 消す, as before; 消す, its name
-// and 書く alone again. Its このタイルについて kept, 「買うものや、わすれないこと（ほかの端末にもそろう）」. 320 wide: the
+// and 書く alone again. Its このタイルについて taken out (the user's call, 2026-12-07, homenoabout). 320 wide: the
 // same, no sideways scroll. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -59,13 +59,11 @@ const kept = (p) => p.evaluate((P) => (JSON.parse(localStorage.getItem(P + "sett
   t = await memo(p);
   ok((await kept(p)) === null && bare(t), "3. 消す: メモ and 書く alone again (no 「…を書いておけます」)", t);
 
-  // 4. its menu's このタイルについて: 「買うものや、わすれないこと（ほかの端末にもそろう）」 kept
+  // 4. its menu (its このタイルについて: taken out at the user's call, 2026-12-07, homenoabout)
   await toTile(p, "h4memo");
   await p.evaluate((TILE) => document.querySelector(TILE).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), TILE); await wait(p, 400);
-  await p.locator("#h2TileGroup button", { hasText: "このタイルについて" }).click(); await wait(p, 500);
-  const about = await p.evaluate(() => ({ open: !!document.getElementById("h6Guide")?.open, head: document.getElementById("h6GuideHead")?.textContent ?? null,
-    words: document.querySelector("#h6Guide .h6-about")?.textContent ?? null }));
-  ok(about.open && about.head === "メモ" && about.words === "買うものや、わすれないこと（ほかの端末にもそろう）", "4. このタイルについて: 「買うものや、わすれないこと（ほかの端末にもそろう）」 kept", about);
+  const about = await p.evaluate(() => ({ menu: !!document.getElementById("h2TileMenu")?.open, items: [...document.querySelectorAll("#h2TileGroup button")].map((x) => x.textContent), guide: !!document.getElementById("h6Guide") }));
+  ok(about.menu && !about.items.includes("このタイルについて") && about.items.includes("タイルの設定") && !about.guide, "4. its menu: no このタイルについて (taken out at the user's call, 2026-12-07)", about);
   await p.keyboard.press("Escape"); await wait(p, 300);
 
   // 5. 320 wide: the same, no sideways scroll

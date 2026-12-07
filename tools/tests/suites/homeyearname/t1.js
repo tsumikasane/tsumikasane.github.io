@@ -1,7 +1,7 @@
 // つみあげる：時間の進みのタイルの名前 (the user's call, 2026-12-07: 「つみあげるページの時間の進みタイルの名前を「2026年」みたいに
 // その時の年を名前にしてほしい」): its name the year it is, 「2026年」, not 時間の進み; the year its ring is read out by, the
-// ring with its per cent alone in it as before. The gear's つみあげるのタイル, its menu (「2026年」のタイル) and its
-// このタイルについて by that name too. On 2027-01-01 at 0:00, 「2027年」. 時間の進み nowhere. 320 wide: its name whole, no
+// ring with its per cent alone in it as before. The gear's つみあげるのタイル and its menu (「2026年」のタイル) by
+// that name too (its このタイルについて taken out, 2026-12-07). On 2027-01-01 at 0:00, 「2027年」. 時間の進み nowhere. 320 wide: its name whole, no
 // sideways scroll. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
@@ -41,16 +41,16 @@ async function listed(p) {
   await p.locator("#sheetDone").click(); await wait(p, 600);
   return r;
 }
-// its menu (a long press): the words over it; its このタイルについて, the head and the words
+// its menu (a long press): the words over it and its buttons (its このタイルについて: taken out at the user's call,
+// 2026-12-07, homenoabout)
 async function menu(p) {
   await toTile(p, "h3time");
   await p.evaluate(() => document.querySelector('#homeTiles > .tile[data-tile="h3time"]').dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))); await wait(p, 400);
   const msg = await p.evaluate(() => document.getElementById("h2TileMsg")?.textContent ?? null);
-  await p.locator("#h2TileGroup button", { hasText: "このタイルについて" }).click(); await wait(p, 500);
-  const about = await p.evaluate(() => ({ open: !!document.getElementById("h6Guide")?.open, head: document.getElementById("h6GuideHead")?.textContent ?? null,
-    words: document.querySelector("#h6Guide .h6-about")?.textContent ?? null }));
+  const items = await p.evaluate(() => [...document.querySelectorAll("#h2TileGroup button")].map((x) => x.textContent));
+  const guide = await p.evaluate(() => !!document.getElementById("h6Guide"));
   await p.keyboard.press("Escape"); await wait(p, 300);
-  return { msg, about };
+  return { msg, items, guide };
 }
 
 (async () => {
@@ -66,10 +66,10 @@ async function menu(p) {
   const l = await listed(p);
   ok(l.name === "2026年" && !l.old, "2. the gear's つみあげるのタイル: 2026年 (no 時間の進み)", l);
 
-  // 3. its menu: 「2026年」のタイル; このタイルについて: 2026年, 「ことしが何%過ぎたか（リング）」 as before
+  // 3. its menu: 「2026年」のタイル (its このタイルについて: taken out at the user's call, 2026-12-07)
   const m = await menu(p);
-  ok(m.msg === "「2026年」のタイル" && m.about.open && m.about.head === "2026年" && m.about.words === "ことしが何%過ぎたか（リング）",
-    "3. its menu 「2026年」のタイル; このタイルについて by 2026年, its words as before", m);
+  ok(m.msg === "「2026年」のタイル" && !m.items.includes("このタイルについて") && m.items.includes("タイルの設定") && !m.guide,
+    "3. its menu 「2026年」のタイル, no このタイルについて (taken out)", m);
 
   // 4. 2027-01-01 0:00: 「2027年」, the ring read out by 2027年, 0%; in the gear's list too
   const q = await device(b, at("00:00", "2027-01-01"));

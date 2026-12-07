@@ -1,6 +1,6 @@
 // つみあげる：お金のタイル (the user's call, 2026-12-07: 「つみあげるページの使えるお金タイルの「今月あと使える」の文言を
 // 削除して」, the words alone, and 「つみあげるページのお金タイルのタイトル「使えるお金」を「今月の予算」というタイトルに変更して」):
-// its name 今月の予算, 使えるお金 nowhere (the tile's head, the gear's list of tiles, its menu, このタイルについて). With a
+// its name 今月の予算, 使えるお金 nowhere (the tile's head, the gear's list of tiles, its menu; このタイルについて taken out, 2026-12-07). With a
 // month's budget, the number alone, no 「今月あと使える」 under it; over it, 「今月の予算をこえています」, and from a payday,
 // 「給料日（12/25）まであと使える」, kept; with no budget, its name and まだ alone. Its name opens 家計簿. 320 wide: the same,
 // no sideways scroll. No errors; the real notification server never asked
@@ -12,7 +12,6 @@ const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undef
 const J = JSON.stringify;
 const wait = (p, ms) => p.waitForTimeout(ms);
 const NAME = "今月の予算", OLD = "使えるお金", GONE = "今月あと使える", TILE = '#homeTiles > .tile[data-tile="h3spend"]';
-const ABOUT = "家計簿の予算の残り。今月あといくら使えるか（給料日からの予算なら、次の給料日まで）";
 const T = (d) => Date.parse(`${d}T12:00:00+09:00`);
 const spent = (n) => [{ id: "x1", date: "2026-12-05", kind: "out", category: "食費", amount: n, createdAt: T("2026-12-05") }];
 const MONTH = (n) => ({ settings: [{ id: "budget", monthly: 60000 }], expenses: spent(n) });
@@ -52,16 +51,16 @@ async function listed(p) {
   await p.locator("#sheetDone").click(); await wait(p, 600);
   return r;
 }
-// its menu (a long press): the words over it; its このタイルについて, the head and the words
+// its menu (a long press): the words over it and its buttons (its このタイルについて: taken out at the user's call,
+// 2026-12-07, homenoabout)
 async function menu(p) {
   await toTile(p, "h3spend");
   await p.evaluate((TILE) => document.querySelector(TILE).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), TILE); await wait(p, 400);
   const msg = await p.evaluate(() => document.getElementById("h2TileMsg")?.textContent ?? null);
-  await p.locator("#h2TileGroup button", { hasText: "このタイルについて" }).click(); await wait(p, 500);
-  const about = await p.evaluate(() => ({ open: !!document.getElementById("h6Guide")?.open, head: document.getElementById("h6GuideHead")?.textContent ?? null,
-    words: document.querySelector("#h6Guide .h6-about")?.textContent ?? null }));
+  const items = await p.evaluate(() => [...document.querySelectorAll("#h2TileGroup button")].map((x) => x.textContent));
+  const guide = await p.evaluate(() => !!document.getElementById("h6Guide"));
   await p.keyboard.press("Escape"); await wait(p, 300);
-  return { msg, about };
+  return { msg, items, guide };
 }
 
 (async () => {
@@ -73,11 +72,11 @@ async function menu(p) {
   ok(named(t) && J(t.kids) === J(["tile-head", "big"]) && t.big === "40,000" && t.unit === "円" && t.sub === null,
     "1. 今月の予算: 40,000 円 alone, no 「今月あと使える」 (使えるお金 nowhere)", t);
 
-  // 2. the gear's list of tiles, its menu and このタイルについて: 今月の予算 (the words about it kept)
+  // 2. the gear's list of tiles and its menu: 今月の予算 (its このタイルについて: taken out at the user's call, 2026-12-07)
   const l = await listed(p);
   ok(l.name === NAME && !l.old, "2. the gear's list of tiles: 今月の予算 (no 使えるお金)", l);
   const m = await menu(p);
-  ok(m.msg === `「${NAME}」のタイル` && m.about.open && m.about.head === NAME && m.about.words === ABOUT, "2. its menu and このタイルについて: 今月の予算, the words about it kept", m);
+  ok(m.msg === `「${NAME}」のタイル` && !m.items.includes("このタイルについて") && m.items.includes("タイルの設定") && !m.guide, "2. its menu: 今月の予算, no このタイルについて (taken out)", m);
 
   // 3. its name: 家計簿, as before
   await toTile(p, "h3spend");

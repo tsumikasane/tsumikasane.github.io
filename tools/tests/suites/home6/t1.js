@@ -91,14 +91,14 @@ async function open(b, when) {
   await toPage(p, "home");
 
   // ⑧ このページでできること (the page's ways and every tile's word in one list): taken out at the user's call (2026-11-30,
-  // tools/REMOVED.md); a tile's own word kept, from its menu (このタイルについて), that tile's alone
+  // tools/REMOVED.md); a tile's own word, from its menu (このタイルについて), taken out too (the user's call, 2026-12-07, homenoabout)
   ok(!(await p.$("#h6MoreBtn, .h6-guide-btn")) && !(await homeText(p)).includes("このページでできること"), "⑧ no このページでできること (taken out), no その他");
   // (ToDo's, in 完了 with one done today: きょうの予定's, asked here before, taken out at the user's call, 2026-12-03,
   // tools/REMOVED.md)
   await toTile(p, "todo");
   await hold(p, "todo"); await p.waitForTimeout(300);
-  await p.locator("#h2TileGroup button", { hasText: "このタイルについて" }).click(); await p.waitForTimeout(500);
-  ok(await p.evaluate(() => document.getElementById("h6Guide").open) && (await p.textContent("#h6GuideHead")) === "ToDo" && (await p.textContent("#h6GuideBody")).includes("すべてのToDoの数と、上から3つ") && !(await p.$("#h6GuideBody dl, #h6GuideBody h3")), "⑧ このタイルについて: that tile's own word alone", await p.textContent("#h6GuideBody"));
+  const about = await p.evaluate(() => ({ menu: !!document.getElementById("h2TileMenu")?.open, items: [...document.querySelectorAll("#h2TileGroup button")].map((x) => x.textContent), guide: !!document.getElementById("h6Guide") }));
+  ok(about.menu && !about.items.includes("このタイルについて") && about.items.includes("タイルの設定") && !about.guide, "⑧ its menu: no このタイルについて (taken out at the user's call, 2026-12-07)", about);
   await p.keyboard.press("Escape"); await p.waitForTimeout(300);
   await part(p, "todo"); // (まだ again)
 

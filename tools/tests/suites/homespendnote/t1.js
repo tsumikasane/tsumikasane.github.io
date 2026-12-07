@@ -1,8 +1,8 @@
 // つみあげる：使えるお金のタイル (the user's call, 2026-12-07: 「つみあげるページの使えるお金タイルの「家計簿で毎月の予算を
 // 決めると、今月あといくら使えるかが出ます」の文言を削除して」, the words alone): with no budget, the tile its name
 // (使えるお金) and まだ alone, the words nowhere on the page; its name opens 家計簿, as before. With a budget, 「○円」 and
-// 「今月あと使える」; over it, 「−○円」 and 「今月の予算をこえています」, as before. Its このタイルについて kept, 「家計簿の予算の
-// 残り。今月あといくら使えるか（給料日からの予算なら、次の給料日まで）」. 320 wide: the same, no sideways scroll. No errors;
+// 「今月あと使える」; over it, 「−○円」 and 「今月の予算をこえています」, as before. Its このタイルについて taken out (the
+// user's call, 2026-12-07, homenoabout). 320 wide: the same, no sideways scroll. No errors;
 // the real notification server never asked. (Its name 今月の予算 since, 使えるお金 till then, and with a budget the number
 // alone, 「今月あと使える」 under it taken out: the user's call, 2026-12-07, homebudgetname)
 const { chromium } = require("playwright");
@@ -13,7 +13,6 @@ const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undef
 const J = JSON.stringify;
 const wait = (p, ms) => p.waitForTimeout(ms);
 const GONE = "使えるかが出ます", TILE = '#homeTiles > .tile[data-tile="h3spend"]';
-const ABOUT = "家計簿の予算の残り。今月あといくら使えるか（給料日からの予算なら、次の給料日まで）";
 const T = (d) => Date.parse(`${d}T12:00:00+09:00`);
 const BUDGET = [{ id: "budget", monthly: 60000 }];
 const spent = (n) => [{ id: "x1", date: "2026-12-05", kind: "out", category: "食費", amount: n, createdAt: T("2026-12-05") }];
@@ -66,14 +65,12 @@ const bare = (t) => !!t && J(t.kids) === J(["tile-head", "big"]) && t.name === "
   t = await spend(r);
   ok(!!t && t.big === "−10,000" && t.unit === "円" && t.sub === "今月の予算をこえています" && !t.said && t.side <= 0, "4. over it: −10,000 円, 今月の予算をこえています (as before)", t);
 
-  // 5. its menu's このタイルについて: 「家計簿の予算の残り。今月あといくら使えるか（…）」 kept
+  // 5. its menu (its このタイルについて: taken out at the user's call, 2026-12-07, homenoabout)
   await p.click('.menu button[data-tab="home"]'); await wait(p, 800);
   await toTile(p, "h3spend");
   await p.evaluate((TILE) => document.querySelector(TILE).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), TILE); await wait(p, 400);
-  await p.locator("#h2TileGroup button", { hasText: "このタイルについて" }).click(); await wait(p, 500);
-  const about = await p.evaluate(() => ({ open: !!document.getElementById("h6Guide")?.open, head: document.getElementById("h6GuideHead")?.textContent ?? null,
-    words: document.querySelector("#h6Guide .h6-about")?.textContent ?? null }));
-  ok(about.open && about.head === "今月の予算" && about.words === ABOUT, "5. このタイルについて: 「家計簿の予算の残り。今月あといくら使えるか（…）」 kept", about);
+  const about = await p.evaluate(() => ({ menu: !!document.getElementById("h2TileMenu")?.open, items: [...document.querySelectorAll("#h2TileGroup button")].map((x) => x.textContent), guide: !!document.getElementById("h6Guide") }));
+  ok(about.menu && !about.items.includes("このタイルについて") && about.items.includes("タイルの設定") && !about.guide, "5. its menu: no このタイルについて (taken out at the user's call, 2026-12-07)", about);
   await p.keyboard.press("Escape"); await wait(p, 300);
 
   // 6. 320 wide, no budget: the same, no sideways scroll

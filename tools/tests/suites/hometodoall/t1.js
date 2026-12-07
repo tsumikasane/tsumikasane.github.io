@@ -2,8 +2,8 @@
 // 0件と表示されている数字をきょうのToDoを表示するのではなく、全てのTodoの数を表示して」): its number every ToDo to do, as
 // ToDo's ぜんぶ counts them (those due later, with no 期限 and 返事待ち among them; not the done ones, nor one whose 開始日 is
 // to come), 「件」 with no きょうまで after it; 期限切れ under it and the first three, as before; one checked off on the tile,
-// one less. With no ToDo at all, 0 件 alone (no まだありません); all done, すべて完了, as before. このタイルについて: すべての
-// ToDoの数. 320 wide: the same, no sideways scroll. No errors; the real notification server never asked
+// one less. With no ToDo at all, 0 件 alone (no まだありません); all done, すべて完了, as before. このタイルについて taken out
+// (2026-12-07, homenoabout). 320 wide: the same, no sideways scroll. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { toTile } = require("../homeparts/parts");
@@ -77,13 +77,11 @@ const stored = (p, id) => p.evaluate(({ P, id }) => (JSON.parse(localStorage.get
   t = await todoTile(r);
   ok(!!t && t.big === "0" && t.unit === "件" && t.sub === "すべて完了" && !t.said.length, "5. all done: 0 件, すべて完了 kept", t);
 
-  // 6. its menu's このタイルについて: すべてのToDoの数
+  // 6. its menu (its このタイルについて: taken out at the user's call, 2026-12-07, homenoabout)
   await toTile(p, "todo");
   await p.evaluate(() => document.querySelector('#homeTiles > .tile[data-tile="todo"]').dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))); await wait(p, 400);
-  await p.locator("#h2TileGroup button", { hasText: "このタイルについて" }).click(); await wait(p, 500);
-  const about = await p.evaluate(() => ({ open: !!document.getElementById("h6Guide")?.open, head: document.getElementById("h6GuideHead")?.textContent, body: document.getElementById("h6GuideBody")?.textContent }));
-  ok(about.open && about.head === "ToDo" && about.body.includes("すべてのToDoの数と、上から3つ。その場で完了にできる") && !about.body.includes("きょうまで"),
-    "6. このタイルについて: すべてのToDoの数と、上から3つ… (no きょうまで)", about);
+  const about = await p.evaluate(() => ({ menu: !!document.getElementById("h2TileMenu")?.open, items: [...document.querySelectorAll("#h2TileGroup button")].map((x) => x.textContent), guide: !!document.getElementById("h6Guide") }));
+  ok(about.menu && !about.items.includes("このタイルについて") && about.items.includes("タイルの設定") && !about.guide, "6. its menu: no このタイルについて (taken out at the user's call, 2026-12-07)", about);
   await p.keyboard.press("Escape"); await wait(p, 300);
 
   // 7. 320 wide: the same, no sideways scroll

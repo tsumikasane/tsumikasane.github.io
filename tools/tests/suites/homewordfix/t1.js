@@ -2,8 +2,8 @@
 // the gear's タイルの見本, the words under them 「押すと、その見本のタイルだけを出します。」 with no 「（元に戻せます）」 (the
 // message's 元に戻す gone since 2026-12-02); the words under them all taken out at the user's call, 2026-12-07
 // (suites/homesetsnote): none now; a 見本 pressed: its tiles alone and the message with no 元に戻す. 14: the リンク tile's words with no ボタン (its links a list since 2026-12-03): with
-// none, 「大学のページや時刻表など、よく開くサイトを並べておけます」 (taken out at the user's call, 2026-12-06: no words now) and 足す; its このタイルについて, 「よく開くサイトの一覧。
-// 押すと、そのサイトを開く」; one put in, a list as before. No sideways scroll; no errors; the real notification server never asked
+// none, 「大学のページや時刻表など、よく開くサイトを並べておけます」 (taken out at the user's call, 2026-12-06: no words now) and 足す; its このタイルについて (taken out at the
+// user's call, 2026-12-07, homenoabout); one put in, a list as before. No sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { toTile } = require("../homeparts/parts");
@@ -11,7 +11,7 @@ const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const today = "2026-12-03";
-const NONE_WORDS = "大学のページや時刻表など、よく開くサイトを並べておけます", ABOUT = "よく開くサイトの一覧。押すと、そのサイトを開く";
+const NONE_WORDS = "大学のページや時刻表など、よく開くサイトを並べておけます";
 const SET_FOOT = [ // (taken out, 2026-12-07)
   "押すと、その見本のタイルだけを出します。", "出したあとで、上の一覧から1つずつ選びなおせます。", "タイルを長押しすると、名前と数字だけに「たたむ」こともできます。"];
 const wait = (p, ms) => p.waitForTimeout(ms);
@@ -42,11 +42,10 @@ async function device(b) {
   ok(t && t.sub === null && !t.text.includes(NONE_WORDS) && t.edit === "" && t.plus === "リンクを足す" && !t.text.includes("ボタン"), "1. none: no words (「大学のページや時刻表など、…」 taken out 2026-12-06) and 足す (＋), no ボタン", t);
   await p.locator('.tile[data-tile="h5links"]').scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/homewordfix-links.png" });
-  // 2. このタイルについて
+  // 2. its menu (its このタイルについて: taken out at the user's call, 2026-12-07, homenoabout)
   await p.evaluate(() => document.querySelector('.tile[data-tile="h5links"]').dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))); await wait(p, 400);
-  await p.locator("#h2TileGroup button", { hasText: "このタイルについて" }).click(); await wait(p, 400);
-  const about = await p.evaluate(() => { const d = document.getElementById("h6Guide"); return d ? { open: d.open, head: d.querySelector("h2")?.textContent, words: d.querySelector(".h6-about")?.textContent } : null; });
-  ok(about && about.open && about.head === "リンク" && about.words === ABOUT, "2. このタイルについて: 「よく開くサイトの一覧。押すと、そのサイトを開く」, no ボタン", about);
+  const about = await p.evaluate(() => ({ menu: !!document.getElementById("h2TileMenu")?.open, items: [...document.querySelectorAll("#h2TileGroup button")].map((x) => x.textContent), guide: !!document.getElementById("h6Guide") }));
+  ok(about.menu && !about.items.includes("このタイルについて") && about.items.includes("タイルの設定") && !about.guide, "2. its menu: no このタイルについて (taken out at the user's call, 2026-12-07)", about);
   await p.keyboard.press("Escape"); await wait(p, 400);
   // 3. one put in with 足す: the list as before, the words gone with it
   await p.click('.tile[data-tile="h5links"] .h5-edit-btn'); await wait(p, 300);

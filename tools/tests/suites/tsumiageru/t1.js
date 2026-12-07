@@ -12,12 +12,12 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   const b = await chromium.launch();
   const p = await phone(b, new Date("2026-11-30T15:40:00+09:00"), { deviceScaleFactor: 1 });
   await seed(p, {}, "home"); await p.waitForTimeout(1200);
-  // 1. the tab: つみあげる, layers stacked up; つみかさね's as it was
+  // 1. the tab: つみあげる, its icon 積み木 (layers stacked up till 2026-12-07: the user's call, homenoabout); つみかさね's as it was
   const tabs = await p.evaluate(() => [...document.querySelectorAll("#menu button[data-tab]")].map((x) => ({ key: x.dataset.tab, name: x.querySelector(".lbl")?.textContent, icon: x.querySelector("use")?.getAttribute("href") })));
   const home = tabs.find((t) => t.key === "home"), tsumi = tabs.find((t) => t.key === "tsumi");
-  ok(home?.name === "つみあげる" && home.icon === "#i-stackup", "1. the tab: つみあげる, its icon layers stacked up", home);
+  ok(home?.name === "つみあげる" && home.icon === "#i-stackup", "1. the tab: つみあげる, its icon 積み木", home);
   ok(tsumi?.name === "つみかさね" && tsumi.icon === "#i-stairs" && !tabs.some((t) => t.name === "きょう"), "1. つみかさね's tab as it was, no きょう tab", tabs);
-  ok(await p.evaluate(() => !!document.querySelector('symbol#i-stackup path') && !document.querySelector('use[href="#i-home"]')), "1. no house left");
+  ok(await p.evaluate(() => document.querySelectorAll('symbol#i-stackup rect').length === 4 && !document.querySelector('use[href="#i-home"]')), "1. no house left");
   // 2. the page's own mark
   const mark = await p.evaluate(() => { const m = document.querySelector("#homeDate .page-mark"); return { label: m?.getAttribute("aria-label"), icon: m?.querySelector("use")?.getAttribute("href") }; });
   ok(mark.label === "つみあげる" && mark.icon === "#i-stackup", "2. the page's mark: つみあげる, the same icon", mark);

@@ -3,7 +3,7 @@
 // the ring as far as the year has gone, the per cent in its middle, still read out by its year; the year's last day's
 // 「きょうが最後の日」 taken out too (the user's call, 2026-12-03: 「全部やって」 to the offers, one of them that one), the
 // last day 「99%」 alone with nothing under the ring; the year's first moment 「0%」 alone, no 「2027年」 nor 「あと364日」; its
-// このタイルについて without 「あと何日」; つみかさね's ことしのまとめ (「2026年の…」) kept; no sideways scroll; no errors; the
+// このタイルについて taken out (2026-12-07, homenoabout); つみかさね's ことしのまとめ (「2026年の…」) kept; no sideways scroll; no errors; the
 // real notification server never asked. Its name the year since 2026-12-07 (時間の進み till then, tools/tests/suites/homeyearname):
 // 「2026年」 its name alone, none in the ring nor under it
 const { chromium } = require("playwright");
@@ -56,11 +56,10 @@ async function device(b, when) {
   await p.locator('.tile[data-tile="h3time"]').scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/hometimenoyear.png" });
 
-  // 7. このタイルについて: 「ことしが何%過ぎたか（リング）」, no あと何日
+  // 7. its menu (its このタイルについて: taken out at the user's call, 2026-12-07, homenoabout)
   await p.evaluate(() => document.querySelector('.tile[data-tile="h3time"]').dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))); await wait(p, 400);
-  await p.locator("#h2TileGroup button", { hasText: "このタイルについて" }).click(); await wait(p, 400);
-  const about = await p.evaluate(() => { const d = document.getElementById("h6Guide"); return d ? { open: d.open, head: d.querySelector("h2")?.textContent, words: d.querySelector(".h6-about")?.textContent } : null; });
-  ok(about && about.open && about.head === "2026年" && about.words === "ことしが何%過ぎたか（リング）", "7. このタイルについて: 「ことしが何%過ぎたか（リング）」 alone", about);
+  const about = await p.evaluate(() => ({ menu: !!document.getElementById("h2TileMenu")?.open, items: [...document.querySelectorAll("#h2TileGroup button")].map((x) => x.textContent), guide: !!document.getElementById("h6Guide") }));
+  ok(about.menu && !about.items.includes("このタイルについて") && about.items.includes("タイルの設定") && !about.guide, "7. its menu: no このタイルについて (taken out at the user's call, 2026-12-07)", about);
   await p.keyboard.press("Escape"); await wait(p, 400);
 
   // 8. つみかさね's ことしのまとめ kept (with nothing yet, 「記録すると、2026年の合計がここに出ます」)

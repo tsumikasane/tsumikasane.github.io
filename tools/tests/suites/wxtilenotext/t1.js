@@ -2,8 +2,8 @@
 // words alone): the weather tile with no place yet, its head 天気 and 天気を出す just under it, nothing more (no .sub, the
 // words nowhere on the page). Kept, as before: 天気を出す asking for the place and showing the day's weather, the place kept;
 // the place forgotten (タイルの設定's 天気の場所を消す), the button alone again; the place not allowed, that said over the
-// button; the weather page's 「天気を出す場所を決めてください。…」 and the tile's このタイルについて 「いる場所の天気といまの
-// 気温。…」. 320 wide: the same, no sideways scroll. No errors; the real notification server never asked
+// button; the weather page's 「天気を出す場所を決めてください。…」 (the tile's このタイルについて: taken out at the
+// user's call, 2026-12-07, homenoabout). 320 wide: the same, no sideways scroll. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { toTile } = require("../homeparts/parts");
@@ -12,7 +12,6 @@ const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undef
 const wait = (p, ms) => p.waitForTimeout(ms);
 const GONE = "いる場所のきょうの天気を出せます";
 const LEAD = "天気を出す場所を決めてください。下の「場所」から、現在地か、名前で探して決められます。";
-const ABOUT = "いる場所の天気といまの気温。押すと、1時間ごとの予報や雨・1週間の天気のページ";
 const DENIED = /^天気 (位置情報の利用が許可されていません。端末の設定で許可すると出せます|現在地がわかりませんでした) 天気を出す$/;
 const json = (body) => ({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body) });
 // a forecast: today (11/9) rain, 18° / 9°, 降水確率 80%; tomorrow fine
@@ -58,11 +57,10 @@ const alone = (s) => !!s && s.text === "天気 天気を出す" && s.subs === 0 
   ok(alone(s), "1. no place yet: the tile 「天気」 and 天気を出す just under it, nothing more (no 「いる場所のきょうの天気を出せます」)", s);
   ok(s && s.side <= 0, "1. no sideways scroll", s && s.side);
 
-  // 2. このタイルについて: its own word, as before
+  // 2. its menu (its このタイルについて: taken out at the user's call, 2026-12-07, homenoabout)
   await p.evaluate(() => document.querySelector('#homeTiles > .tile[data-tile="weather"]').dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))); await wait(p, 400);
-  await p.locator("#h2TileGroup button", { hasText: "このタイルについて" }).click(); await wait(p, 400);
-  const about = await p.evaluate(() => { const d = document.getElementById("h6Guide"); return d ? { open: d.open, words: d.querySelector(".h6-about")?.textContent } : null; });
-  ok(!!about && about.open && about.words === ABOUT, "2. このタイルについて: 「いる場所の天気といまの気温。…」, as before", about);
+  const about = await p.evaluate(() => ({ menu: !!document.getElementById("h2TileMenu")?.open, items: [...document.querySelectorAll("#h2TileGroup button")].map((x) => x.textContent), guide: !!document.getElementById("h6Guide") }));
+  ok(about.menu && !about.items.includes("このタイルについて") && about.items.includes("タイルの設定") && !about.guide, "2. its menu: no このタイルについて (taken out at the user's call, 2026-12-07)", about);
   await p.keyboard.press("Escape"); await wait(p, 400);
 
   // 3. 天気を出す: the day's weather where the phone is, the place kept (to 1 km), as before

@@ -1,8 +1,8 @@
 // つみあげる's きのうのまとめ (the user's call, 2026-12-05, to the two things told of it: its 「テーマ」 row, shown only on a
 // day with a theme kept from before きょうのテーマ went (2026-11-20), and 「テーマ」 in its このタイルについて: 「これらを消して
 // 修正して」). In the morning, yesterday with its theme kept in 設定 (h3theme): no テーマ row, nor the theme's words; the
-// other rows as before (ToDo, 勉強, 運動, 支出, 体重); its このタイルについて 「朝だけ。きのうのToDo・勉強・運動・支出・体重」,
-// no テーマ; the themes kept in 設定 as they were; 記録's day showing its theme still (テーマ「…」できた); a yesterday with
+// other rows as before (ToDo, 勉強, 運動, 支出, 体重); its このタイルについて taken out
+// (2026-12-07, homenoabout); the themes kept in 設定 as they were; 記録's day showing its theme still (テーマ「…」できた); a yesterday with
 // the theme alone: 「…は、記録がありませんでした」, no rows; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { URL0, P, at, phone, seed } = require("./lib");
@@ -46,11 +46,10 @@ async function device(b, data) {
   ok(s && !s.text.includes("テーマ") && !s.text.includes("早く寝る"), "1. no テーマ row, nor yesterday's theme (「早く寝る」)", s && s.text);
   ok(s && s.sub === "11月19日（木）", "1. yesterday's date over the rows, as before", s && s.sub);
 
-  // 2. このタイルについて: 「朝だけ。きのうのToDo・勉強・運動・支出・体重」, no テーマ
+  // 2. its menu (its このタイルについて: taken out at the user's call, 2026-12-07, homenoabout)
   await p.evaluate(() => document.querySelector('.tile[data-tile="h5yday"]').dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))); await wait(p, 400);
-  await p.locator("#h2TileGroup button", { hasText: "このタイルについて" }).click(); await wait(p, 400);
-  const about = await p.evaluate(() => { const d = document.getElementById("h6Guide"); return d ? { open: d.open, head: d.querySelector("h2")?.textContent, words: d.querySelector(".h6-about")?.textContent } : null; });
-  ok(about && about.open && about.head === "きのうのまとめ" && about.words === "朝だけ。きのうのToDo・勉強・運動・支出・体重", "2. このタイルについて: 「朝だけ。きのうのToDo・勉強・運動・支出・体重」, no テーマ", about);
+  const about = await p.evaluate(() => ({ menu: !!document.getElementById("h2TileMenu")?.open, items: [...document.querySelectorAll("#h2TileGroup button")].map((x) => x.textContent), guide: !!document.getElementById("h6Guide") }));
+  ok(about.menu && !about.items.includes("このタイルについて") && about.items.includes("タイルの設定") && !about.guide, "2. its menu: no このタイルについて (taken out at the user's call, 2026-12-07)", about);
   await p.keyboard.press("Escape"); await wait(p, 400);
 
   // 3. the themes kept in 設定 as they were (yesterday's and the day before's)

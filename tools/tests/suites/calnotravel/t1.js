@@ -6,7 +6,7 @@
 // 帰りの移動時間 right under 場所, as far from it as the rows are from each other; a new plan saved without one. The plans
 // with one from before: nothing of it shown, 支度 from the start; a change saved from the form keeping it (the data as it
 // was); 複製 and 前と同じにする making new plans without it. 帰りの移動時間 and its band as before; the other plans as they
-// were; the words naming it (the gear's 前の晩のお知らせ, カレンダーでできること, つみあげる's gear and このタイルについて);
+// were; the words naming it (the gear's 前の晩のお知らせ, カレンダーでできること, つみあげる's gear; このタイルについて taken out, 2026-12-07);
 // 320 wide, no sideways scroll; no errors; the real notification server never asked.
 // 帰りの移動時間 taken out at the user's call too (2026-12-04, tools/REMOVED.md, calnoback): 帰る時刻 right under 場所 now; no
 // 帰り in a day's list, the free hours to 面接's end, no band after it in 週; its 帰りの移動時間 kept as its 移動時間 is (a change
@@ -14,7 +14,7 @@
 // 帰る時刻, 支度, 持ち物・準備 and the plan's own 複製 taken out at the user's call too (2026-12-07, tools/REMOVED.md,
 // calnofields, calnoedcards): メモ right under 場所 now; no 支度 in a day's list, the form nor the notices to come, the free
 // hours to 面接's start; 前と同じにする without 支度; 前の晩のお知らせ's words without 持ち物; きょうの準備 without 持ち物・準備
-// (and its このタイルについて without 持ち物のチェック); 複製 from the long press; 面接's 支度 and 持ち物 kept; カレンダーでできること:
+// (its このタイルについて taken out, 2026-12-07, homenoabout); 複製 from the long press; 面接's 支度 and 持ち物 kept; カレンダーでできること:
 // no 支度
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -31,7 +31,6 @@ const EVENTS = [
 ];
 const HELP_ROW = ["予定を入れる", "場所", "地図や経路を開く。"]; // (「帰りの移動時間・支度」 till 帰りの移動時間 was taken out, 2026-12-04; 「支度」 till 支度 was, 2026-12-07)
 const EVE_OFF = "前の晩に、あしたの予定とバイトを1つの通知でお知らせします。予定がない日は届きません。"; // (「バイト・持ち物」 till 持ち物・準備 was taken out, 2026-12-07)
-const PREP_ABOUT = "朝に。バイト、傘、服装"; // (「、持ち物のチェック」 till 持ち物・準備 was taken out, 2026-12-07)
 const SHIFT = [{ id: "h1", date: today, start: "17:00", end: "21:00", rest: 0, createdAt: 1 }];
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
@@ -192,14 +191,14 @@ const hold = async (p, md, title, k) => {
   ok(!p.errs.length && !p.real.length, "no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // 16–18. つみあげる at 9:00, a shift today: きょうの準備 in the morning's hours, its バイト, no 出発 in it, no 持ち物・準備
-  // (taken out, 2026-12-07; 「持ち物・準備 0 / 1」 for 面接 till then); このタイルについて and the gear without 移動時間
+  // (taken out, 2026-12-07; 「持ち物・準備 0 / 1」 for 面接 till then); its menu with no このタイルについて (taken out at the
+  // user's call, 2026-12-07, homenoabout) and the gear without 移動時間
   const m = await device(b, "09:00", "home", {}, { shifts: SHIFT });
   const pt = (await toTile(m, "prep")) !== null ? await txt(m, '#homeTiles > .tile[data-tile="prep"]') : null;
   ok(!!pt && !pt.includes("出発") && !pt.includes("持ち物") && nos(pt).includes("バイト17:00〜21:00"), "16. きょうの準備 at 9:00: バイト 17:00〜21:00; no 「13:30 に出発（14:00 面接）」, no 持ち物・準備", pt);
   await m.evaluate(() => document.querySelector('#homeTiles > .tile[data-tile="prep"]').dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))); await wait(m, 400);
-  await m.locator("#h2TileGroup button", { hasText: "このタイルについて" }).click(); await wait(m, 400);
-  const about = await m.evaluate(() => { const d = document.getElementById("h6Guide"); return d ? { open: d.open, words: d.querySelector(".h6-about")?.textContent } : null; });
-  ok(about && about.open && about.words === PREP_ABOUT, "17. このタイルについて: 「朝に。バイト、傘、服装」 (no 移動時間 nor 出発の時刻, no 持ち物のチェック)", about);
+  const about = await m.evaluate(() => ({ menu: !!document.getElementById("h2TileMenu")?.open, items: [...document.querySelectorAll("#h2TileGroup button")].map((x) => x.textContent), guide: !!document.getElementById("h6Guide") }));
+  ok(about.menu && !about.items.includes("このタイルについて") && about.items.includes("タイルの設定") && !about.guide, "17. its menu: no このタイルについて (taken out at the user's call, 2026-12-07)", about);
   await m.keyboard.press("Escape"); await wait(m, 400);
   await m.click("#homeSettings"); await wait(m, 700);
   const gear = await m.evaluate(() => document.getElementById("daySheet")?.innerText || document.body.innerText);
