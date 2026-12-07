@@ -3,8 +3,9 @@
 // (alike, so kept; つみかさね's tile taken out at the user's call, 2026-12-05); with items, 「1 / 2」 and the list as before, its head to ルーティーン's page. タイルの見本's シンプル
 // with きょうのタイムライン put in: its words 「天気・ToDo・タイムライン」, pressed, 天気, ToDo and きょうのタイムライン alone
 // (those always shown aside), the timeline with today's plan and いま, its head to カレンダー at today; the other 見本 as
-// before, ぜんぶ bringing all back. 時間の進み on 12/31: 「99%」 alone, nothing under the ring, 「きょうが最後の日」 nowhere on
-// the page. No sideways scroll (393 and 320 wide); no errors; the real notification server never asked
+// before, ぜんぶ bringing all back. 時間の進み (named 2026年 since 2026-12-07) on 12/31: 「99%」 alone, nothing under the
+// ring, 「きょうが最後の日」 nowhere on the page. No sideways scroll (393 and 320 wide); no errors; the real notification
+// server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { part, toTile, allTiles } = require("../homeparts/parts");
@@ -98,7 +99,7 @@ const shut = async (p) => { await p.click("#sheetCancel").catch(() => {}); await
   const e = await r.evaluate(() => { const t = document.querySelector('#homeTiles > .tile[data-tile="h3time"]');
     return t ? { text: t.innerText.replace(/[\s  ]+/g, ""), last: [...t.children].filter((x) => x.getClientRects().length > 0).pop()?.className ?? null, under: t.querySelectorAll(".h3-ring-left").length,
       any: document.body.innerText.includes("きょうが最後の日") } : null; });
-  ok(e && e.text === "時間の進み99%" && e.last === "h3-ring" && !e.under && !e.any, "11. the year's last day: 「99%」 alone, nothing under the ring, 「きょうが最後の日」 nowhere", e);
+  ok(e && e.text === "2026年99%" && e.last === "h3-ring" && !e.under && !e.any, "11. the year's last day: 「99%」 alone, nothing under the ring, 「きょうが最後の日」 nowhere", e);
   ok(!(await wide(r)) && !r.errs.length && !r.real.length, "no sideways scroll, no page errors there, the real notification server never asked", { errs: r.errs, real: r.real });
 
   // ---- 12. 320 wide: no sideways scroll on つみあげる nor in the gear
