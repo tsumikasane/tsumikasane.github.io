@@ -25004,7 +25004,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月7日 15:47"; // a92e2cdb (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月7日 16:03"; // 5e89e37d (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -51944,8 +51944,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const auto = switchEl({ id: "wx3AutoOn", onchange: (ev) => { wx3AutoPut(ev.target.checked); if (ev.target.checked) wx3AutoPlace(true); } });
     const end = switchEl({ id: "wx4RainEnd", onchange: (ev) => wx3RainPut({ end: ev.target.checked }) }); // (天気 その4 ⑩)
     $("wxMornNote").after(el("div", { id: "wx3RainBox" }, el("h3", { class: "group-head" }, "雨のお知らせ"),
-      el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() }, recRow("降り出す前", on), recRow("いつ", before), recRow("やむとき", end)),
-      el("p", { class: "group-foot" }, el("span", { class: "phrase" }, "きょうとあした、雨や雪が降り出す前と、やむ少し前（10分前）にお知らせします（6時〜22時）。"), el("span", { class: "phrase" }, "アプリを開いたときの予報から決めるので、ときどき開いてください。"))));
+      el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() }, recRow("降り出す前", on), recRow("いつ", before), recRow("やむとき", end))));
+    // (the words under 雨のお知らせ, 「きょうとあした、雨や雪が降り出す前と、やむ少し前（10分前）にお知らせします（6時〜22時）。
+    // アプリを開いたときの予報から決めるので、ときどき開いてください。」: taken out at the user's call, the words alone,
+    // 2026-12-07, tools/REMOVED.md. ① and その4 ⑩ as before)
     $("wxPlaceList").before(el("form", { class: "add wx3-auto", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() }, recRow("現在地に合わせる", auto)));
     // (the words under it, 「オンにすると、天気を開いたときに、いる場所が3km以上変わっていれば現在地に切りかえます（位置情報を
     // 許可しているとき）。」: taken out at the user's call, the words alone, 2026-12-07, tools/REMOVED.md. The switch and ⑩ as before)
@@ -53489,7 +53491,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("wx12WatchOn").checked = !!w.on;
     setChildren($("wx12WatchPlace"), el("option", { value: "" }, "えらぶ"), l.map((p, i) => el("option", { value: i, selected: !!w.place && p.lat === w.place.lat && p.lon === w.place.lon }, p.name)));
     const days = wx12WatchDays(), ok = wx12Watch();
-    setChildren($("wx12WatchNote"), !l.length ? wx4Ph("場所を登録すると、見守りの場所に選べます。")
+    // (with no place kept, nothing under it: 「場所を登録すると、見守りの場所に選べます。」 taken out at the user's call, the
+    // words alone, 2026-12-07, tools/REMOVED.md. ⑨ as before)
+    $("wx12WatchNote").hidden = !l.length;
+    setChildren($("wx12WatchNote"), !l.length ? []
       : !ok ? [wx4Ph("実家など、登録した場所を選ぶと、そこで雷・強い雨・強い風・大雪になりそうなとき、前の日の20時にお知らせします。")]
       : days.length ? days.map((x) => wx4Ph(`${wx6Day(x.d)}：${x.words.join("・")}${x.h != null ? `（${x.h}時ごろから）` : ""}　`))
       : wx4Ph(`${ok.place.name}は、きょうとあした、荒れた天気の予報はありません。`));
