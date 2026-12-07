@@ -23,9 +23,10 @@ const twice = async (p, sel) => { await p.click(sel); await wait(p, 150); await 
   await p.context().addInitScript(FAKE);
   await seed(p, {}, "todo");
   await openSync(p);
-  // プライバシーポリシー: said under 新しく登録する, and at the foot
+  // プライバシーポリシー: said under 新しく登録する (the words at the foot, 「記録は Firebase（Google のクラウド）にも保存され、…記録の
+  // 扱いはプライバシーポリシーに書いてあります。」, and its link, taken out at the user's call, 2026-12-07, syncfoot)
   ok((await p.getAttribute("#syncOut .sync-policy a", "href")) === "./privacy.html" && (await txt(p, "#syncOut .sync-policy")) === "「新しく登録する」を押すと、プライバシーポリシーに同意したことになります。"
-    && (await p.getAttribute("#sec-sync .group-foot a", "href")) === "./privacy.html", "プライバシーポリシー: linked from 同期");
+    && !(await p.$("#sec-sync .group-foot")) && !(await txt(p, "#sec-sync")).includes("Firebase（Google"), "プライバシーポリシー: linked from 同期 (under 新しく登録する; no words at the foot)");
   await auth(p, "up", "z@example.com");
   let sv = await server(p);
   ok(sv.users.u1?.mails === 1, "登録: a mail to confirm the address went", sv.users.u1);
