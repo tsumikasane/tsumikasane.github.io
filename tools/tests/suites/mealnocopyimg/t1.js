@@ -3,9 +3,9 @@
 // 区分 with kcal and PFC, to paste) and 「この日の食事を画像にする」 (the day as a picture, looked at, then 共有・保存・閉じる)
 // gone, both, the whole of them: on a day with 食事, another day picked on the wheels too, and 320 wide. The 食事 page's
 // other cards the same ones in the same order (those that came after the two, カロリーを入れ忘れた食事・塩分の目安・揚げ物・
-// 間食をよく食べる時間, straight under the day's total now). Those like them kept: 運動's 「この日の運動を文字でコピー」,
-// からだ's 週のまとめ's 「文字でコピー」 and 記録's 「この日の記録を文字で送る」「この日の記録を画像で送る」. The 食事 as they
-// were. No sideways scroll; no errors; the real notification server never asked
+// 間食をよく食べる時間, straight under the day's total now). Those like them kept: からだ's 週のまとめ's 「文字でコピー」 and
+// 記録's 「この日の記録を文字で送る」「この日の記録を画像で送る」 (運動's 「この日の運動を文字でコピー」, kept then, taken out
+// 2026-12-08 at the user's call: test wocopynote). The 食事 as they were. No sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { goDay } = require("../rtdaywheel/pick");
@@ -64,10 +64,10 @@ async function open(b, o = {}) {
   ok(/4 回/.test(await txt(p, "#mealTotal") || "") && !/kcal 未入力/.test(await txt(p, "#mealTotal") || ""), "2. 12/3 shown (its 4 食事, all with kcal)", await txt(p, "#mealTotal"));
   ok(none(t), "2. 12/3: still none", t);
 
-  // 3. those like them kept: 運動's 「この日の運動を文字でコピー」, からだ's 週のまとめ's 「文字でコピー」, 記録's 「この日の記録を
-  // 文字で送る」「この日の記録を画像で送る」
+  // 3. those like them kept: からだ's 週のまとめ's 「文字でコピー」, 記録's 「この日の記録を文字で送る」「この日の記録を画像で送る」
+  // (運動's 「この日の運動を文字でコピー」, kept then, taken out 2026-12-08 at the user's call: test wocopynote)
   await part(p, "workout");
-  ok(await p.isVisible("#dt7WoCopy button") && (await txt(p, "#dt7WoCopy")) === "この日の運動を文字でコピー", "3. 運動's 「この日の運動を文字でコピー」 kept", await txt(p, "#dt7WoCopy"));
+  ok(!(await p.$("#dt7WoCopy")) && !(await p.locator('button:has-text("この日の運動を文字でコピー")').count()), "3. 運動's 「この日の運動を文字でコピー」: taken out since (2026-12-08)", await txt(p, "#part-workout"));
   await part(p, "weight");
   ok(await p.locator('#dt8Week button:has-text("文字でコピー")').count() === 1, "3. からだ's 週のまとめ's 「文字でコピー」 kept", await txt(p, "#dt8Week"));
   ok(await p.evaluate(() => ["rec2DayShare", "rec9DayPic"].map((id) => document.getElementById(id)?.textContent.trim()).join("／")) === "この日の記録を文字で送る／この日の記録を画像で送る",

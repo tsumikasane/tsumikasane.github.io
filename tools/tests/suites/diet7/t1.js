@@ -71,10 +71,8 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   await p.fill("#woExercise", "レッグプレス"); await p.fill("#woWeight", ""); await p.waitForTimeout(150);
   r = await txt(p, "#dt7Lift");
   ok(/40 kg×8・60 kg×5・80 kg×3/.test(r) && /100 kg の前に/.test(r) && !/プレート/.test(r), "⑤ a machine's, from the last time", r);
-  // ⑦ the day's 運動 copied
-  await p.click("#dt7WoCopy button"); await p.waitForTimeout(300);
-  const clip = await p.evaluate(() => navigator.clipboard.readText()).catch(() => "");
-  ok(clip.startsWith("11月14日（土）の運動") && clip.includes("筋トレ ベンチプレス 60 kg × 5 回 × 3 セット") && clip.includes("ランニング 5 km・30 分・6:00/km") && /合計 .*消費 約/.test(clip), "⑦ the words", clip);
+  // ⑦ the day's 運動 as words to copy (「この日の運動を文字でコピー」): taken out at the user's call (2026-12-08, tools/REMOVED.md)
+  ok(!(await p.$("#dt7WoCopy")) && !(await p.evaluate(() => [...document.querySelectorAll("button")].some((x) => x.textContent.includes("この日の運動を文字でコピー")))), "⑦ the day's 運動 as words to copy: gone");
   // ⑧ お知らせ: on, Sunday taken off; today (with 運動) none; ⑥ バーベル (the bar's weight): gone from the settings
   await p.click("#wtSettings"); await p.waitForTimeout(500);
   await p.check("#dt7RemindOn"); await p.waitForTimeout(400);

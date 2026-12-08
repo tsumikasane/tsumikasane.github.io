@@ -2,7 +2,8 @@
 // ○ 日 / この日の消費 約 ○ kcal は、ごはん（茶わん1杯）○ 杯・おにぎり ○ 個ぶん。この7日の ○ kcal は、体脂肪 約 ○ kg ぶんです。」
 // の文言を削除して, tools/REMOVED.md; its numbers as ○ here): under the day's records none of it, whichever day (today, a run and
 // a 筋トレ with no kg; a day before with a run alone, once 「○/○〜○/○ ○ 分、○ 日」; a day with no records), and its line takes
-// no room (the copy link as far under the records as it is under the line on a day the line shows). A day with a weighted
+// no room (the next thing as far under the records as one thing is under another; 「この日の運動を文字でコピー」, which was
+// next, taken out 2026-12-08 at the user's call: test wocopynote). A day with a weighted
 // 筋トレ: 「総負荷量 ○ kg」 alone, straight under the records. Kept: each row's 「消費 約 ○ kcal（体重から計算）」, 「食事 ○ kcal
 // − 運動 約 ○ kcal = ○ kcal」, the records as they were. No sideways scroll at 320 wide; no errors, the real notification server
 // never asked. (The values here are made up)
@@ -27,15 +28,17 @@ const DATA = { settings: [], workouts: WO, weights: [{ id: "2026-12-01", date: "
 // the words, in any of their states (「筋トレ ○ セット」 as the line's: after 「この日」 or 「この日 ○ 分・」; 週のまとめ's own kept)
 const GONE = /この日 [\d筋]|kcal（\d+ 件）|この7日間 \d|\d+\/\d+〜\d+\/\d+ \d|この日の消費|ごはん（茶わん1杯）|個ぶん|この7日の [\d,]+ kcal|体脂肪 約 [\d.]+ kg/;
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
-// the line under the records (shown, its parts), what is straight after the records, the next thing shown after them and how far
-// under them it is, the rows, 食事 − 運動, the part's words, how far the page sticks out
+// the line under the records (shown, its parts), what is straight after the records, the next thing shown after them, how far
+// under them it is and how far it would be with nothing between, the rows, 食事 − 運動, the part's words, how far the page
+// sticks out
 const look = (p) => p.evaluate(() => {
   const t = (e) => e?.innerText.replace(/\s+/g, " ").trim() ?? null, r = (e) => e.getBoundingClientRect();
   const tot = document.getElementById("workoutTotal"), list = document.getElementById("workoutList");
   let nx = list.nextElementSibling; while (nx && getComputedStyle(nx).display === "none") nx = nx.nextElementSibling;
+  const want = nx ? (parseFloat(getComputedStyle(list.parentElement).rowGap) || 0) + parseFloat(getComputedStyle(list).marginBottom) + parseFloat(getComputedStyle(nx).marginTop) : null;
   return { shown: getComputedStyle(tot).display !== "none" && tot.offsetHeight > 0, text: tot.textContent.replace(/\s+/g, " ").trim(), parts: [...tot.querySelectorAll(".part")].map(t),
-    after: list.nextElementSibling?.id ?? null, next: nx?.id ?? null, gap: nx ? Math.round((r(nx).top - r(list).bottom) * 10) / 10 : null,
-    under: getComputedStyle(tot).display !== "none" && tot.nextElementSibling ? Math.round((r(document.getElementById("dt7WoCopy")).top - r(tot).bottom) * 10) / 10 : null,
+    after: list.nextElementSibling?.id ?? null, next: nx?.id ?? null, gap: nx ? Math.round((r(nx).top - r(list).bottom) * 10) / 10 : null, want,
+    snug: nx ? Math.abs(r(nx).top - r(list).bottom - want) < 0.6 : false,
     burn: !!document.getElementById("dt9Burn"), rows: [...list.querySelectorAll("li")].map(t), balance: t(document.getElementById("woBalance")),
     part: t(document.getElementById("part-workout")), side: document.documentElement.scrollWidth - innerWidth };
 });
@@ -51,10 +54,10 @@ const none = (s) => !s.shown && s.text === "" && !s.burn && !GONE.test(s.part);
   await p.evaluate((P) => localStorage.setItem(P + "dietPart", "workout"), P);
   await p.reload(); await p.waitForTimeout(1200);
 
-  // 1. today (a run and スクワット with no kg): under the records none of it, no line; the copy link straight under them
+  // 1. today (a run and スクワット with no kg): under the records none of it, no line; 食事 − 運動 straight under them
   const s1 = await look(p);
   ok(s1.rows.length === 2 && none(s1), "1. today: no 「この日 ○ 分・筋トレ ○ セット・消費 約 ○ kcal（○ 件）・この7日間 ○ 分、○ 日」 nor 「この日の消費 約 … ぶんです。」, no line", { shown: s1.shown, text: s1.text, burn: s1.burn, said: s1.part.match(GONE)?.[0] });
-  ok(s1.next === "dt7WoCopy", "1. the next thing under the records: 「この日の運動を文字でコピー」", s1.next);
+  ok(s1.next === "woBalance" && s1.snug, "1. the next thing under the records: 「食事 ○ kcal − 運動 約 ○ kcal = ○ kcal」, as far under them as one thing is under another", { next: s1.next, gap: s1.gap, want: s1.want });
   // 2. kept: each row's 消費 約 ○ kcal（体重から計算）, 食事 − 運動
   ok(s1.rows[0].includes("5 km・30 分") && s1.rows[0].includes("消費 約 300 kcal（体重から計算）") && s1.rows[1].includes("スクワット") && s1.rows[1].includes("消費 約 28 kcal（体重から計算）"), "2. the rows' 「消費 約 ○ kcal（体重から計算）」 as before", s1.rows);
   ok(s1.balance === "食事 1,200 kcal − 運動 約 328 kcal = 872 kcal", "2. 「食事 ○ kcal − 運動 約 ○ kcal = ○ kcal」 as before", s1.balance);
@@ -63,8 +66,8 @@ const none = (s) => !s.shown && s.text === "" && !s.burn && !GONE.test(s.part);
   await goDay(p, D5, "#sec-diet");
   const s3 = await look(p);
   ok(s3.rows.length === 1 && s3.shown && J(s3.parts) === J(["総負荷量 1,200 kg"]) && s3.after === "workoutTotal" && s3.next === "workoutTotal" && !s3.burn && !GONE.test(s3.part), "3. a weighted 筋トレ: 「総負荷量 1,200 kg」 alone, straight under the records", { parts: s3.parts, next: s3.next, said: s3.part.match(GONE)?.[0] });
-  // 4. no room left: today's copy link as far under the records as it is under the line here
-  ok(s3.under !== null && s1.gap === s3.under, "4. no room left: the copy link as far under the records as under the line on a day it shows", { today: s1.gap, under: s3.under });
+  // 4. no room left: the next thing as far under the records as one thing is under another, today and here
+  ok(s1.snug && s3.snug, "4. no room left: the next thing as far under the records as one thing is under another, today and on a day the line shows", { today: [s1.gap, s1.want], fifth: [s3.gap, s3.want] });
 
   // 5. the 3rd (a run alone; once 「○/○〜○/○ ○ 分、○ 日」), the 6th (no records): none of it, no line
   await goDay(p, D3, "#sec-diet");

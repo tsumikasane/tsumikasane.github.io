@@ -5657,7 +5657,7 @@ ul.list > li.btn-row { padding: 0; }
 #woChart { touch-action: pan-y; }
 /* ③ 自己ベスト */
 #woBestList .num { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-/* ダイエット その5 (2026-11-14): ① よく食べたもの, ② 区分ごとのカロリー, ③ コピー（2026-12-06 に消した。.dt5-copy は運動の「この日の運動を文字でコピー」に残る）, ④ 推定1RM, ⑤ 週の目標, ⑦ インターバル（2026-11-24 に消した）, ⑧ 血圧（2026-11-24 に消した）, ⑨ 曜日, ⑩ 前と比べる */
+/* ダイエット その5 (2026-11-14): ① よく食べたもの, ② 区分ごとのカロリー, ③ コピー（2026-12-06 に消した。運動の「この日の運動を文字でコピー」も 2026-12-08 に消した）, ④ 推定1RM, ⑤ 週の目標, ⑦ インターバル（2026-11-24 に消した）, ⑧ 血圧（2026-11-24 に消した）, ⑨ 曜日, ⑩ 前と比べる */
 .dt5-rank .card-head, .dt5-slots .card-head, .dt5-wd .card-head, .dt5-ago .card-head, .dt5-wo-goal .card-head { padding: 0; }
 .dt5-rank .sub, .dt5-slots .sub, .dt5-wd .sub, .dt5-ago > .sub, .dt5-wo-goal .sub { margin: 0; }
 .dt5-seg button { min-height: 32px; padding: 0 12px; white-space: nowrap; }
@@ -5679,9 +5679,7 @@ ul.list > li.btn-row { padding: 0; }
 .dt5-slot-rows li .num { justify-self: end; }
 .dt5-slot-rows li .sub { grid-column: 2 / -1; }
 .dt5-key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
-.dt5-copy { margin: -4px 0 0; }
-.dt5-copy[hidden], .dt5-rm-line[hidden] { display: none; }
-.dt5-copy .link-btn { min-height: 40px; }
+.dt5-rm-line[hidden] { display: none; }
 .dt5-rm-line { margin: -4px 0 0; font-size: var(--t-sub); color: var(--muted); }
 .dt5-card-foot { margin: 0; padding: 4px var(--space-2) 12px; }
 .dt5-rm .num { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -8330,7 +8328,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           </form>
           <ul class="list card" id="workoutList"></ul>
           <div class="muted small" id="workoutTotal"></div>
-          <!-- ⑩ the day's 食事 against what its 運動 burnt -->
+          <!-- ⑩ the day's 食事 against what its 運動 burnt (with no 食事 recorded, nothing: the user's call, 2026-12-08) -->
           <p class="muted small wo-balance" id="woBalance" hidden></p>
           <!-- ⑦ the 7 days' sets by 部位 against the menu's week, and when each was last done -->
           <div class="card" id="woPartsCard" hidden>
@@ -14085,11 +14083,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const ms = meals.items.filter((m) => m.date === viewDate && typeof m.kcal === "number"), wt = weights.get(viewDate);
     const intake = ms.length ? sum(ms, (m) => m.kcal) : typeof wt?.intake === "number" ? wt.intake : null;
     const box = $("woBalance");
-    box.hidden = !out;
-    if (!out) return;
+    // (with no 食事 recorded, the 運動's alone, 「運動で 約 ○ kcal 消費。」「食事を記録すると、差し引きが出ます。」: taken out
+    // with what it did at the user's call, 2026-12-08, tools/REMOVED.md; the line hidden then, no room left. It stays, as
+    // 歩数 (ダイエット その4) and その14's cards are put after it)
+    box.hidden = !out || intake === null;
+    if (box.hidden) { box.replaceChildren(); return; }
     const o = `${est ? "約 " : ""}${fmtN(out)} kcal`;
-    setChildren(box, intake === null ? [el("span", { class: "phrase" }, keepUnits(`運動で ${o} 消費。`)), el("span", { class: "phrase" }, "食事を記録すると、差し引きが出ます。")]
-      : [el("span", { class: "phrase" }, keepUnits(`食事 ${fmtN(intake)} kcal − 運動 ${o}`)), " ", el("span", { class: "phrase" }, keepUnits(`= ${fmtN(intake - out)} kcal`))]);
+    setChildren(box, el("span", { class: "phrase" }, keepUnits(`食事 ${fmtN(intake)} kcal − 運動 ${o}`)), " ", el("span", { class: "phrase" }, keepUnits(`= ${fmtN(intake - out)} kcal`)));
   }
 
   // ---------- バイト（家計簿） ----------
@@ -25110,7 +25110,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 16:24"; // 0047a94a (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 16:39"; // f8e45ff1 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -55784,7 +55784,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ---------- ダイエット その7 ①〜⑩ (the user's calls, 2026-11-14): 食事 as a month (①), the foods and the next
   // morning's weight (②), 食事の予定 (③; the card taken off at the user's call (2026-11-24, tools/REMOVED.md), its plans in 食事's きょうの記録 and each 区分's 記録画面) and 食事's photos side by side (④); ウォームアップ (⑤) and プレート (⑥) for the
-  // weight typed, the day's 運動 as words to copy (⑦) and 運動のお知らせ (⑧); what the weight lost was made of (⑨) and
+  // weight typed, the day's 運動 as words to copy (⑦, taken off 2026-12-08 at the user's call, tools/REMOVED.md) and 運動のお知らせ (⑧); what the weight lost was made of (⑨) and
   // the reason for the goal (⑩, taken off 2026-11-25). ⑥ プレート taken off 2026-11-22 (the user's call, tools/REMOVED.md). Function declarations and var, as the page may draw before this runs (dietSeven, set at
   // its end) ----------
   var dietSeven = false;
@@ -55992,22 +55992,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   for (const id of ["woExercise", "woType", "woWeight"]) for (const t of ["input", "change"]) $(id).addEventListener(t, () => { if (dietSeven) renderDt7Lift(); });
   $("workoutForm").addEventListener("submit", () => { if (dietSeven) setTimeout(renderDt7Lift, 0); }); // (after the form's own, its fields emptied)
 
-  // ⑦ the day's 運動 as words (each one, then the time, the sets and 消費カロリー), to paste into LINE and the like
-  function dt7WoText(d) {
-    const xs = workouts.items.filter((w) => w.date === d).sort((a, b) => num(a.createdAt) - num(b.createdAt));
-    if (!xs.length) return "";
-    const nb = (s) => String(s).replace(/ /g, " "), lines = [`${fmtMDW(d)}の運動`];
-    for (const w of xs) lines.push(nb(w.exercise ? "筋トレ " + workoutDetail(w).replace("・", " ") : [w.type || "運動", workoutDetail(w)].filter(Boolean).join(" ")) + (oneLine(w.note) ? `（${oneLine(w.note)}）` : ""));
-    const mins = sum(xs, (w) => w.minutes), sets = sum(xs.filter((w) => w.exercise), (w) => w.sets), kc = sum(xs.map(woKcalOf), (k) => k.v);
-    const tail = [mins ? nb(durText(mins)) : null, sets ? `筋トレ ${sets} セット` : null, kc ? `消費 約 ${fmtN(kc)} kcal` : null].filter(Boolean);
-    if (tail.length) lines.push("合計 " + tail.join("・"));
-    return lines.join("\n");
-  }
-  function renderDt7WoCopy() {
-    let p = $("dt7WoCopy");
-    if (!p) { p = el("p", { class: "dt5-copy", id: "dt7WoCopy", hidden: true }, el("button", { type: "button", class: "link-btn", onclick: () => { const t = dt7WoText(viewDate); if (t) dt7Copy(t, "この日の運動を文字でコピーしました。LINEなどに貼り付けられます"); } }, "この日の運動を文字でコピー")); $("workoutTotal").after(p); }
-    p.hidden = !workouts.items.some((w) => w.date === viewDate);
-  }
+  // ⑦ この日の運動を文字でコピー (under the day's records: the day's 運動 as words, each one, then 「合計 ○ 分・筋トレ ○ セット・
+  // 消費 約 ○ kcal」, put on the clipboard to paste into LINE and the like): taken out with what it did at the user's call,
+  // 2026-12-08, tools/REMOVED.md. The records it read are kept as they are; dt7Copy stays for 週のまとめ's
 
   // ⑧ 運動のお知らせ (settings woRemind, with the account): on the weekdays picked, at the time, the day's menu (its theme, ラン
   // and 筋トレ); not on a day with 運動 already. The next 7 days
@@ -56092,7 +56079,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // as each part is drawn
   function renderDt7Meal() { draw(renderDt7MealCal); draw(renderDt7Food); draw(renderDt7Gallery); }
-  function renderDt7Wo() { draw(renderDt7Lift); draw(renderDt7WoCopy); draw(renderDt7WoSet); }
+  function renderDt7Wo() { draw(renderDt7Lift); draw(renderDt7WoSet); } // (⑦ この日の運動を文字でコピー: taken out, 2026-12-08)
   function renderDt7Body() { draw(renderDt7Split); }
   dietSeven = true;
 
