@@ -2,8 +2,9 @@
 // 文言を削除して」, tools/REMOVED.md): under 歩数 the words are not said, and their line takes no room (from 1日の目標's field
 // to ヘルスケア's head as from 月の距離目標's field to 歩数's head, and from 週の目標's words to the next head). The heads,
 // 1日の目標 and its 9 choices as they were, the goal kept (10,000 歩) in it; 6,000 picked is the goal (運動's 歩数: 0 / 6,000
-// 歩). The day's 歩数 still put in on 運動's page (5,000 kept: 5,000 / 6,000 歩). The other parts' words (ヘルスケア, 週の目標)
-// kept. At 320px nothing out sideways; no errors; the real notification server never asked
+// 歩). The day's 歩数 still put in on 運動's page (5,000 kept: 5,000 / 6,000 歩). 週の目標's words kept, and ヘルスケア's
+// 連携をはじめる (its words taken out after, 2026-12-08). At 320px nothing out sideways; no errors; the real notification
+// server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -59,7 +60,7 @@ const close = async (p) => { await p.click("#sheetDone").catch(() => {}); await 
   // 3. no room left: ヘルスケア's head next after 1日の目標's field, as far under it as each head under the line before it
   ok(g.next === HEALTH, "3. next after 1日の目標: ヘルスケア's head", g.next);
   ok(even(g), "3. no room left where the words were", g.gaps);
-  ok(g.text.includes("ヘルスケアの歩数を、その日の歩数に自動で入れます") && g.daysFoot === "運動のページの「今週の運動」で、運動した日を数えます。", "3. the other parts' words kept (ヘルスケア, 週の目標)", g.daysFoot);
+  ok(g.text.includes("連携をはじめる") && g.daysFoot === "運動のページの「今週の運動」で、運動した日を数えます。", "3. the other parts kept: ヘルスケア's 連携をはじめる (its words taken out after), 週の目標's words", g.daysFoot);
 
   // 4. 6,000 picked: the goal 6,000 歩; 運動's 歩数 0 / 6,000 歩
   await p.selectOption("#dt4StepGoal", "6000"); await p.waitForTimeout(500);

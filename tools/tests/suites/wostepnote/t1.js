@@ -1,8 +1,8 @@
 // 運動's 歩数 card (the user's call, 2026-12-02): with no 歩数 in the 7 days, 「スマホのヘルスケアなどに出る歩数を、ここに
 // 入れておけます。」 is not said, and its line takes no room (the card's rows as close as anywhere else in it). The 歩数, the
 // 目標, the bar, the field and the 7 days are as they were; a number put in brings 「この7日の平均…」, one out of range
-// 「歩数は 0〜100,000 の範囲で入力してください」, and emptied the line is gone again. The settings' ヘルスケア words stay (歩数's
-// 「運動のページで、その日の歩数を入れられます。」 taken out after, 2026-12-08)
+// 「歩数は 0〜100,000 の範囲で入力してください」, and emptied the line is gone again. The settings' ヘルスケア part stays, its
+// head and 連携をはじめる (its words, and 歩数's 「運動のページで、その日の歩数を入れられます。」, taken out after, 2026-12-08)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -71,11 +71,12 @@ const rows = (p) => p.evaluate(() => {
   ok(r.noteText === "" && !r.noteShown && !GONE.test(card), "6. the line gone again, the words not said", { r, card });
   ok(/^歩数 0 \/ 8,000 歩/.test(card), "6. 歩数 0 / 8,000 歩", card);
 
-  // 7. the settings' words on 歩数: ヘルスケア's as they were; 「運動のページで、その日の歩数を入れられます。」 taken out (2026-12-08), 1日の目標 kept
+  // 7. the settings on 歩数: 「運動のページで、その日の歩数を入れられます。」 and ヘルスケア's words taken out (2026-12-08); 1日の目標,
+  // ヘルスケア's head and 連携をはじめる kept
   await p.click("#wtSettings"); await p.waitForTimeout(700);
   const set = await p.evaluate(() => document.body.innerText.replace(/\s+/g, " "));
   ok(!set.includes("運動のページで、その日の歩数を入れられます。") && set.includes("1日の目標"), "7. 運動のページで、その日の歩数を入れられます。: taken out (2026-12-08); 1日の目標 kept");
-  ok(set.includes("ヘルスケアの歩数を、その日の歩数に自動で入れます"), "7. ヘルスケアから自動で入れる: kept");
+  ok(!set.includes("ヘルスケアの歩数を、その日の歩数に自動で入れます") && set.includes("ヘルスケアから自動で入れる（iPhone）") && set.includes("連携をはじめる"), "7. ヘルスケアから自動で入れる: its head and 連携をはじめる kept (its words taken out, 2026-12-08)");
   ok(!GONE.test(set), "7. the words not in the settings either");
   await p.click("#sheetDone").catch(() => {}); await p.waitForTimeout(400);
 

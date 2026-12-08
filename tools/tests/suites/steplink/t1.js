@@ -33,7 +33,7 @@ const toast = (p) => p.evaluate(() => [...document.querySelectorAll(".toast")].m
 
   // the settings: 連携をはじめる
   await p.click("#wtSettings"); await p.waitForTimeout(700);
-  ok(await p.isVisible("#stepLinkOn") && (await txt(p, "#stepLink")).includes("ヘルスケアの歩数を、その日の歩数に自動で入れます"), "運動's settings: 連携をはじめる", await txt(p, "#stepLink"));
+  ok(await p.isVisible("#stepLinkOn") && (await txt(p, "#stepLink")) === "連携をはじめる", "運動's settings: 連携をはじめる (alone: its words taken out, 2026-12-08)", await txt(p, "#stepLink"));
   await p.click("#stepLinkOn"); await p.waitForTimeout(500);
   const set = (await ls(p, "settings")).find((x) => x.id === "stepLink");
   const key = set?.key || "";
