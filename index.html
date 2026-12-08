@@ -16196,13 +16196,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function intakePlan(fc) {
     if (!fc || !fc.by || fc.reached || !(fc.daysLeft > 0)) return null;
     const est = maintEstimate(), typed = weights.items.filter((r) => isDay(r.id) && maintTyped(r)).sort((a, b) => a.id.localeCompare(b.id)).pop()?.maint, bmr = bmrOf(fc.cur), pal = palNow(); // (typed: a day with its カロリー alone too)
-    const base = est.kcal ? { kcal: est.kcal, from: "推定メンテナンスカロリー" }
-      : bmr && pal ? { kcal: Math.round((bmr * pal[2]) / 10) * 10, from: `基礎代謝 × ${fmtPal(pal[2])}（活動レベル「${pal[1]}」）` }
-      : typed ? { kcal: typed, from: "記録したメンテナンスカロリー" }
-      : bmr ? { kcal: Math.round((bmr * 1.5) / 10) * 10, from: "基礎代謝 × 1.5（活動レベル「低い」のとき）" } : null;
+    // (which it came from, said in 「基礎代謝 × ○（活動レベル「○」） ○ kcal から、1日 ○ kcal 減らした量です。」, and the 注意
+    // when under 基礎代謝 (or 1,200 kcal): taken out at the user's call, 2026-12-08, tools/REMOVED.md; worked out as before)
+    const base = est.kcal ? est.kcal
+      : bmr && pal ? Math.round((bmr * pal[2]) / 10) * 10
+      : typed ? typed
+      : bmr ? Math.round((bmr * 1.5) / 10) * 10 : null;
     if (!base) return { noBase: true };
-    const perDay = (fc.left * KCAL_PER_KG) / fc.daysLeft, kcal = Math.round((base.kcal - perDay) / 10) * 10;
-    return { base, perDay: Math.round(perDay / 10) * 10, kcal, bmr, low: bmr ? kcal < bmr : kcal < 1200 };
+    const kcal = Math.round((base - (fc.left * KCAL_PER_KG) / fc.daysLeft) / 10) * 10;
+    return { kcal, low: bmr ? kcal < bmr : kcal < 1200 };
   }
   // ②⑦⑧ the card: the goal and when it comes, the 期限's pace, the メンテナンスカロリー, and the day's kcal for the goal
   // (made 食事's 目安 with a press, with 元に戻す)
@@ -16214,7 +16216,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const setLink = (text, field) => el("button", { type: "button", class: "link-btn", onclick: (ev) => openSettings(ev.detail === 0, "weight", $(field)) }, text);
     const row = (k, v, ...subs) => el("div", { class: "plan-row" }, el("span", { class: "k" }, k), el("span", { class: "num" }, v),
       ...subs.filter(Boolean).map((s) => (s instanceof Node && s.tagName !== "SPAN" ? s : el("p", { class: "sub" }, s))));
-    const warn = (s) => el("p", { class: "sub plan-warn" }, el("strong", {}, "注意："), s);
     if (!fc) rows.push(row("目標体重", "—", "目標体重を決めると、このペースでいつごろ届くかが出ます。", el("p", { class: "sub" }, setLink("目標体重を決める", "wtTarget"))));
     else {
       const p = fc.pace ? `今のペース（${fmtWtPace(fc.pace.perWeek)}）` : "";
@@ -16242,9 +16243,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       if (plan.noBase) rows.push(row("1日の摂取カロリー", "—", "メンテナンスカロリーを記録するか、身長・年齢・性別を入れると出ます。"));
       else {
         const set = num((settings.get("kcalGoal") || {}).target) === plan.kcal;
+        // (「基礎代謝 × ○（活動レベル「○」） ○ kcal から、1日 ○ kcal 減らした量です。」 (from 推定・記録したメンテナンスカロリー or
+        // 基礎代謝 × 1.5 too, or 増やした量) and 「注意：基礎代謝（○ kcal）を下回ります。期限をのばすのがおすすめです。」 (or
+        // 1,200 kcal): taken out at the user's call, 2026-12-08, tools/REMOVED.md; under it, no button as before, no line left)
         rows.push(row("1日の摂取カロリー", `${fmtN(plan.kcal)} kcal`,
-          `${plan.base.from} ${fmtN(plan.base.kcal)} kcal から、1日 ${fmtN(Math.abs(plan.perDay))} kcal ${plan.perDay >= 0 ? "減らした量" : "増やした量"}です。`,
-          plan.low ? warn(plan.bmr ? `基礎代謝（${fmtN(plan.bmr)} kcal）を下回ります。期限をのばすのがおすすめです。` : "1,200 kcal を下回ります。期限をのばすのがおすすめです。")
+          plan.low ? null
             : set ? "食事の目安になっています。"
             : el("p", { class: "sub" }, el("button", { type: "button", class: "btn ghost sm", onclick: () => setKcalGoal(plan.kcal) }, "食事の目安にする"))));
       }
@@ -25113,7 +25116,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 13:53"; // c8f7c6fc (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 16:11"; // 844c34eb (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }

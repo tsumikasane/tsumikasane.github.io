@@ -2,8 +2,8 @@
 // 「○」）」の文言を削除して」 (数字は○にしています), the words only): with a 活動レベル chosen and the メンテナンスカロリー worked out, nothing said
 // under it (ふつう and 高い, 320 wide too), the 摂取カロリー right under it, no gap. The working out kept: put in, following the
 // weight, saved marked so; one typed, 「基礎代謝 × … の … kcal にする」 under it, the press putting it back; none chosen,
-// 「活動レベルを選ぶと、自動で出ます」. 目標までの見通し's 基礎代謝 × … kept (設定's words on the 活動レベル chosen: taken out,
-// 2026-12-06; bodypalnowords has it).
+// 「活動レベルを選ぶと、自動で出ます」. 目標までの見通し's day's kcal from 基礎代謝 × … kept (its words on how: taken out,
+// 2026-12-08; 設定's words on the 活動レベル chosen: taken out, 2026-12-06; bodypalnowords has it).
 // No sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -18,6 +18,9 @@ const act = (level) => ({ id: "activity", level, updatedAt: T("2026-11-01", "09:
 const bmr = (kg) => Math.round((0.1238 + 0.0481 * kg + 0.0234 * 170 - 0.0138 * 30 - 0.5473) * 1000 / 4.186);
 const am = (kg, f) => Math.round(bmr(kg) * f);
 const n = (v) => v.toLocaleString("en-US");
+// 目標までの見通しの1日の摂取カロリー from a メンテナンスカロリー (58.0 kg by 3/1, 7,200 kcal a kg); how it came, 「基礎代謝 × …
+// （活動レベル「…」） … kcal から、1日 … kcal 減らした量です。」, taken out at the user's call, 2026-12-08 (bodyplankcalnote has it)
+const dayKcal = (base, kg) => Math.round((base - ((kg - 58) * 7200) / Math.round((Date.parse("2027-03-01") - Date.parse(DAY)) / 864e5)) / 10) * 10;
 const w = (s) => (s ?? "").replace(/\s+/g, "");
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const day = async (p, d) => (await ls(p, "weights")).find((r) => r.id === d) || null;
@@ -67,10 +70,11 @@ async function device(b, settings, o = {}) {
   s = await form(p);
   ok(s.maint === String(am(62, 1.75)) && none(s) && s.back === null && s.under === "wtIntake", "2. pressed: the worked-out one back, nothing said under it", s);
 
-  // 3. 目標までの見通し's 基礎代謝 × 1.75（活動レベル「ふつう」） kept; 設定, nothing under the 活動レベル chosen (its words: taken
+  // 3. 目標までの見通し's day's kcal from 基礎代謝 × 1.75 kept; 設定, nothing under the 活動レベル chosen (its words: taken
   // out, 2026-12-06; bodypalnowords has it)
   const plan = w(await p.evaluate(() => document.getElementById("wtPlan").innerText));
-  ok(plan.includes(`基礎代謝×1.75（活動レベル「ふつう」）${n(Math.round(bmr(62) * 1.75 / 10) * 10)}kcalから`), "3. 目標までの見通し: 基礎代謝 × 1.75（活動レベル「ふつう」） kept", plan);
+  const k3 = dayKcal(Math.round(bmr(62) * 1.75 / 10) * 10, 62);
+  ok(plan.includes(`1日の摂取カロリー${n(k3)}kcal`) && !plan.includes("kcalから"), `3. 目標までの見通し: the day's ${n(k3)} kcal from 基礎代謝 × 1.75`, plan);
   await p.click("#wtSettings"); await wait(p, 900);
   const foot = await p.evaluate(() => ((x) => (x.hidden || !x.getClientRects().length ? null : x.innerText.replace(/\s+/g, "")))(document.getElementById("bodyPalFoot")));
   ok(foot === null, "3. 設定: nothing under the 活動レベル chosen (its words taken out, 2026-12-06)", foot);

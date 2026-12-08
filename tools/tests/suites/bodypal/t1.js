@@ -19,6 +19,9 @@ const PROF = { id: "body", height: 170, age: 30, sex: "m", updatedAt: T("2026-11
 const bmr = (kg) => Math.round((0.1238 + 0.0481 * kg + 0.0234 * 170 - 0.0138 * 30 - 0.5473) * 1000 / 4.186);
 const am = (kg, f) => Math.round(bmr(kg) * f);
 const n = (v) => v.toLocaleString("en-US");
+// 目標までの見通しの1日の摂取カロリー from a メンテナンスカロリー (58.0 kg by 3/1, 7,200 kcal a kg); how it came, 「基礎代謝 × …
+// （活動レベル「…」） … kcal から、1日 … kcal 減らした量です。」, taken out at the user's call, 2026-12-08 (bodyplankcalnote has it)
+const dayKcal = (base, kg) => Math.round((base - ((kg - 58) * 7200) / Math.round((Date.parse("2027-03-01") - Date.parse(DAY)) / 864e5)) / 10) * 10;
 const w = (s) => (s ?? "").replace(/\s+/g, "");
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const day = async (p, d) => (await ls(p, "weights")).find((r) => r.id === d) || null;
@@ -123,7 +126,8 @@ async function device(b, data) {
   s = await form(p);
   ok((await setting(p, "activity"))?.level === "high" && s.maint === String(am(62, 2)) && s.note === null, `7. 高い: ${am(62, 2)} kcal`, { s, g });
   const plan = w(await p.evaluate(() => document.getElementById("wtPlan").innerText));
-  ok(plan.includes(`基礎代謝×2.00（活動レベル「高い」）${n(Math.round(bmr(62) * 2 / 10) * 10)}kcalから`) && !plan.includes("記録したメンテナンスカロリー"), "7. 目標までの見通し: from 基礎代謝 × 2.00", plan);
+  const k7 = dayKcal(Math.round(bmr(62) * 2 / 10) * 10, 62);
+  ok(plan.includes(`1日の摂取カロリー${n(k7)}kcal`) && !plan.includes("kcalから"), `7. 目標までの見通し: the day's ${n(k7)} kcal from 基礎代謝 × 2.00 (not yesterday's typed)`, plan);
 
   // 8. 記録's からだの記録を編集: the day's worked-out one follows its weight changed there; one typed there is the day's own
   await p.goto(URL0 + "#records"); await p.reload(); await wait(p, 1200);
@@ -144,7 +148,8 @@ async function device(b, data) {
   s = await form(p);
   const plan2 = w(await p.evaluate(() => document.getElementById("wtPlan").innerText));
   ok(!(await setting(p, "activity")) && g.value === "" && s.maint === "2800" && s.note === null && s.back === null, "9. 選ばない: none worked out, the day's 2,800 kept", { s, g });
-  ok(plan2.includes("記録したメンテナンスカロリー2,800kcalから"), "9. 目標までの見通し: the last typed, as before", plan2);
+  const k9 = dayKcal(2800, 61);
+  ok(plan2.includes(`1日の摂取カロリー${n(k9)}kcal`) && !plan2.includes("kcalから"), `9. 目標までの見通し: the day's ${n(k9)} kcal from the last typed, as before`, plan2);
   ok(JSON.stringify((await ls(p, "weights")).map((x) => [x.id, x.maint])) === JSON.stringify([[Y, 2400], [DAY, 2800]]), "9. the days' kept", await ls(p, "weights"));
   ok(!p.errs.length && !p.real.length, "9. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
