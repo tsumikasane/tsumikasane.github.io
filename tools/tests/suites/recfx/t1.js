@@ -22,6 +22,11 @@ const count = (l, k) => l.filter((x) => x === k).length;
 async function tap(p, sel, fx = .5) {
   const l = p.locator(sel).first();
   await l.scrollIntoViewIfNeeded(); await p.waitForTimeout(250);
+  // (a button under the bar at the foot, as 体重's 記録する is when the からだ page opens since 2026-12-07: brought to the middle
+  // first, as a finger would scroll to it)
+  if (await l.evaluate((e, fx) => { const r = e.getBoundingClientRect(); return !e.contains(document.elementFromPoint(r.left + r.width * fx, r.top + r.height / 2)); }, fx)) {
+    await l.evaluate((e) => e.scrollIntoView({ block: "center" })); await p.waitForTimeout(250);
+  }
   const r = await l.boundingBox();
   await p.touchscreen.tap(r.x + r.width * fx, r.y + r.height / 2);
 }
@@ -46,7 +51,7 @@ const pickQuick = async (p, name, n) => {
   const shake = await p.evaluate(() => document.getElementById("wtSubmit").getAnimations().filter((a) => JSON.stringify(a.effect.getKeyframes()).includes("translateX")).length);
   ok(shake === 1 && !(await fx(p)).some((x) => x.includes("rfx-done")) && (await ls(p, "weights")).length === 0, "nothing typed: 記録する shakes its head, nothing filled", { shake, fx: await fx(p) });
   await p.waitForTimeout(700);
-  await p.fill("#wtInput", "60.4"); await p.fill("#wtMaint", "2200"); // (メンテナンスカロリー wanted on the からだ page since 2026-12-05, the user's call: a value put in before each save)
+  await p.fill("#wtInput", "60.4"); // (体重's card records the weight alone since 2026-12-07, the user's call; メンテナンスカロリー in カロリー's own card)
   await tap(p, "#wtSubmit", .7); await p.waitForTimeout(40);
   ok((await fx(p)).includes("rfx-box rfx-press"), "pressed: a ripple from the finger", await fx(p));
   await p.waitForTimeout(140);
@@ -108,7 +113,7 @@ const pickQuick = async (p, name, n) => {
   // ---- with Reduce Motion, and in a test program's browser: none, the record kept as ever ----
   for (const [o, name] of [[{ reduce: true }, "Reduce Motion"], [{ plain: true }, "a test program's browser (no __moForce)"]]) {
     p = await open(b, "weight", o);
-    await p.fill("#wtInput", "61.0"); await p.fill("#wtMaint", "2200");
+    await p.fill("#wtInput", "61.0");
     await tap(p, "#wtSubmit"); await p.waitForTimeout(200);
     ok((await fx(p)).length === 0 && (await ls(p, "weights")).length === 1 && !p.errs.length, `${name}: nothing laid over, the weight kept`, await fx(p));
     await p.close();

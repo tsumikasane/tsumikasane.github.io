@@ -78,8 +78,8 @@ async function device(b, o = {}, data = { weights: D.weights(), bodyDays: D.body
   await setTime(p, "#bd2Wake", "06:30");
   s = await look(p);
   ok(s.lines[1].time === "06:30" && !s.lines[1].none && s.lines[1].color !== muted, "4a. put in again: 06:30, not grey", s.lines[1]);
-  // 5. from the keyboard: Tab from 記録する onto 寝た's field, the ring round its capsule
-  await p.focus("#wtSubmit"); await p.keyboard.press("Tab"); await wait(p, 200);
+  // 5. from the keyboard: Tab from 記録する (カロリー's, the last before 睡眠 since 2026-12-07) onto 寝た's field, the ring round its capsule
+  await p.focus("#wtKcalSubmit"); await p.keyboard.press("Tab"); await wait(p, 200);
   const ring = await p.evaluate(() => { const f = document.activeElement, pill = f?.closest(".bd2-sleep-pill"); return { id: f?.id, style: pill ? getComputedStyle(pill).outlineStyle : null, w: pill ? getComputedStyle(pill).outlineWidth : null }; });
   ok(ring.id === "bd2Bed" && ring.style === "solid" && parseFloat(ring.w) >= 2, "5. Tab from 記録する: 寝た's field, the ring round its capsule", ring);
   await p.evaluate(() => document.activeElement?.blur());

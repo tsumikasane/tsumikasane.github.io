@@ -8125,24 +8125,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
             <!-- the day's 体脂肪率 with its weight, when there is one (the user's call) -->
             <label class="flabel" for="wtFat">体脂肪率 <span class="opt">任意</span></label>
             <div class="ffield"><input type="number" id="wtFat" step="0.1" min="1" max="70" inputmode="decimal"><span class="unit">%</span></div>
-            <!-- the day's 基礎代謝, worked out from the weight above and the 身長・年齢・性別 under the gear (the user's call: not
-                 typed), and its メンテナンスカロリー and 摂取カロリー as typed (the user's call), with how the two stand; the
-                 メンテナンスカロリー wanted, as the weight is (the user's call, 2026-12-05: 任意 no more) -->
-            <span class="flabel" id="wtBmrLabel">基礎代謝</span>
-            <div class="ffield"><span class="calc" id="wtBmr" hidden></span><span class="unit" id="wtBmrUnit" hidden>kcal</span><span class="muted small" id="wtBmrNote" hidden>体重を入れると出ます</span><button type="button" class="link-btn" id="wtBmrSet" aria-haspopup="dialog"><span class="phrase">身長・年齢・性別を</span><span class="phrase">入れる</span></button></div>
-            <label class="flabel long" for="wtMaint"><span class="phrase">メンテナンス</span><span class="phrase">カロリー</span></label>
-            <div class="ffield"><input type="number" id="wtMaint" step="1" min="1" max="9999" inputmode="numeric" required><span class="unit">kcal</span></div>
-            <!-- (the user's call, 2026-12-05) a day's メンテナンスカロリー worked out as 基礎代謝 × the 活動レベル chosen under the gear,
-                 put in by itself till another is typed; once another is typed, a press puts it back; none chosen yet, where to
-                 choose one. (The words under it saying how it came, 基礎代謝 × … with the 活動レベル: taken out at the user's
-                 call, 2026-12-05, tools/REMOVED.md) -->
-            <p class="field-note" id="wtMaintAutoRow" hidden><button type="button" class="link-btn" id="wtMaintAuto"></button></p>
-            <p class="field-note" id="wtPalRow" hidden><button type="button" class="link-btn" id="wtPalSet" aria-haspopup="dialog"><span class="phrase">活動レベルを選ぶと、</span><span class="phrase">自動で出ます</span></button></p>
-            <p class="field-note" id="wtMaintFillRow" hidden><button type="button" class="link-btn" id="wtMaintFill"></button></p>
-            <label class="flabel" for="wtIntake"><span class="phrase">摂取</span><span class="phrase">カロリー</span> <span class="opt">任意</span></label>
-            <div class="ffield"><input type="number" id="wtIntake" step="1" min="0" max="9999" inputmode="numeric"><span class="unit">kcal</span></div>
-            <p class="field-note" id="wtIntakeFillRow" hidden><button type="button" class="link-btn" id="wtIntakeFill"></button></p>
-            <p class="field-note muted small" id="wtBalance"></p>
             <!-- ⑤ サイズ with the day's weight (the user's call, 2026-11-10): shown once asked for, or once the day has one -->
             <p class="field-note" id="wtSizeOpenRow"><button type="button" class="link-btn" id="wtSizeOpen">サイズ（ウエストなど）も記録する</button></p>
             <label class="flabel wt-size" for="wtSize-waist" hidden>ウエスト <span class="opt">任意</span></label>
@@ -8160,6 +8142,34 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
               <button type="button" class="link-btn danger" id="wtDelete" hidden>この日の記録を削除</button>
               <span class="muted small" id="wtState"></span>
               <button class="btn" type="submit" id="wtSubmit">記録する</button>
+            </div>
+          </form>
+          <!-- 基礎代謝・メンテナンスカロリー・摂取カロリー on their own, recorded apart from 体重 and 体脂肪率 (the user's call,
+               2026-12-07: 「体重＋体脂肪率と基礎代謝＋メンテナンスカロリー＋摂取カロリーをそれぞれ分けて記録できるようにして」):
+               each its own 記録する and 削除, the day's other part kept as it is -->
+          <form class="add" id="wtKcalForm" autocomplete="off">
+            <!-- the day's 基礎代謝, worked out from the weight above and the 身長・年齢・性別 under the gear (the user's call: not
+                 typed), and its メンテナンスカロリー and 摂取カロリー as typed (the user's call), with how the two stand; the
+                 メンテナンスカロリー wanted (the user's call, 2026-12-05: 任意 no more) -->
+            <span class="flabel" id="wtBmrLabel">基礎代謝</span>
+            <div class="ffield"><span class="calc" id="wtBmr" hidden></span><span class="unit" id="wtBmrUnit" hidden>kcal</span><span class="muted small" id="wtBmrNote" hidden>体重を入れると出ます</span><button type="button" class="link-btn" id="wtBmrSet" aria-haspopup="dialog"><span class="phrase">身長・年齢・性別を</span><span class="phrase">入れる</span></button></div>
+            <label class="flabel long" for="wtMaint"><span class="phrase">メンテナンス</span><span class="phrase">カロリー</span></label>
+            <div class="ffield"><input type="number" id="wtMaint" step="1" min="1" max="9999" inputmode="numeric" required><span class="unit">kcal</span></div>
+            <!-- (the user's call, 2026-12-05) a day's メンテナンスカロリー worked out as 基礎代謝 × the 活動レベル chosen under the gear,
+                 put in by itself till another is typed; once another is typed, a press puts it back; none chosen yet, where to
+                 choose one. (The words under it saying how it came, 基礎代謝 × … with the 活動レベル: taken out at the user's
+                 call, 2026-12-05, tools/REMOVED.md) -->
+            <p class="field-note" id="wtMaintAutoRow" hidden><button type="button" class="link-btn" id="wtMaintAuto"></button></p>
+            <p class="field-note" id="wtPalRow" hidden><button type="button" class="link-btn" id="wtPalSet" aria-haspopup="dialog"><span class="phrase">活動レベルを選ぶと、</span><span class="phrase">自動で出ます</span></button></p>
+            <p class="field-note" id="wtMaintFillRow" hidden><button type="button" class="link-btn" id="wtMaintFill"></button></p>
+            <label class="flabel" for="wtIntake"><span class="phrase">摂取</span><span class="phrase">カロリー</span> <span class="opt">任意</span></label>
+            <div class="ffield"><input type="number" id="wtIntake" step="1" min="0" max="9999" inputmode="numeric"><span class="unit">kcal</span></div>
+            <p class="field-note" id="wtIntakeFillRow" hidden><button type="button" class="link-btn" id="wtIntakeFill"></button></p>
+            <p class="field-note muted small" id="wtBalance"></p>
+            <div class="actions">
+              <button type="button" class="link-btn danger" id="wtKcalDelete" hidden>この日の記録を削除</button>
+              <span class="muted small" id="wtKcalState"></span>
+              <button class="btn" type="submit" id="wtKcalSubmit">記録する</button>
             </div>
           </form>
           <!-- (からだ その2 ⑧) the night before's 睡眠 (⑦ 水分 taken out 2026-11-20) -->
@@ -15442,44 +15452,108 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- 体重 ----------
   let wtRange = 30;
   const wtInput = $("wtInput"), wtFat = $("wtFat"), wtState = $("wtState"), wtTargetInput = $("wtTarget"), fatTargetInput = $("fatTarget");
-  const wtMaint = $("wtMaint"), wtIntake = $("wtIntake");
+  const wtMaint = $("wtMaint"), wtIntake = $("wtIntake"), wtKcalState = $("wtKcalState");
   const wtTarget = () => num((settings.get("weight") || {}).target);
   const fatTarget = () => num((settings.get("fat") || {}).target); // 目標体脂肪率 (the user's call), kept as 目標体重 is
   // and a day's 摂取カロリー to aim at, 2,500 kcal (the menu's メモ's) till another is set
   const kcalGoalInput = $("kcalGoal"), KCAL_GOAL = 2500;
   const kcalGoal = () => num((settings.get("kcalGoal") || {}).target) || KCAL_GOAL;
   const sortedWeights = () => weights.items.filter((r) => num(r.kg) > 0 && /^\d{4}-\d{2}-\d{2}$/.test(r.id)).sort((a, b) => a.id.localeCompare(b.id));
+  // a day's からだ in a few words: its weight; a day with its カロリー alone, those
+  function wtWords(x) {
+    if (num(x?.kg) > 0) return `${fmtKg(x.kg)} kg`;
+    return [num(x?.maint) > 0 ? `メンテナンスカロリー ${fmtN(x.maint)} kcal` : "", typeof x?.intake === "number" ? `摂取カロリー ${fmtN(x.intake)} kcal` : ""].filter(Boolean).join("・");
+  }
+  // the day's record in two parts, each recorded and deleted on its own (the user's call, 2026-12-07: 「体重＋体脂肪率と基礎代謝
+  // ＋メンテナンスカロリー＋摂取カロリーをそれぞれ分けて記録できるようにして」): 体重 (with 体脂肪率, サイズ and what else is
+  // kept with the weight) and カロリー (メンテナンスカロリー and 摂取カロリー; the 基礎代謝 beside them is worked out from the
+  // weight). Either one recorded keeps the other as the day has it, so a day may have either alone
+  const WT_KCAL = ["maint", "maintAuto", "intake"];
+  const wtHasKcal = (r) => num(r?.maint) > 0 || typeof r?.intake === "number";
+  // a day with its カロリー alone: its weight may stay empty (記録's からだの記録を編集 too)
+  function wtKgFree(r) { return !(num(r?.kg) > 0) && (num(r?.maint) > 0 || typeof r?.intake === "number"); }
+  const wtWithout = (r, keys) => (r ? Object.fromEntries(Object.entries(r).filter(([k]) => k !== "id" && !keys.includes(k))) : {});
+  // the weight's part: the weight, 体脂肪率, 基礎代謝, サイズ, and the 体組成 and 部位 kept with it
+  const wtBodyKeys = (r) => Object.keys(r || {}).filter((k) => ["kg", "fat", "bmr"].includes(k) || SIZES.some(([x]) => x === k) || bd3CompKinds().some(([x]) => x === k) || /^px_[a-z0-9]+$/.test(k));
+  // the day's カロリー as it was, kept as the weight is recorded: a メンテナンスカロリー worked out from the weight, worked out
+  // anew from this one (as before); one typed, as it was
+  function wtKeepKcal(was, bmr) {
+    const k = Object.fromEntries(WT_KCAL.filter((x) => was?.[x] != null).map((x) => [x, was[x]])), am = k.maintAuto ? autoMaintOf(bmr) : null;
+    return am ? { ...k, maint: am } : k;
+  }
+  // what a part's fields hold, typed and not yet recorded (on the day showing then): kept while the page is drawn again (the
+  // other part recorded); recorded, deleted, or another day shown, the day's own again
+  var wtTyped = { day: "", body: false, kcal: false };
+  const wtTypedIn = (part) => { if (wtTyped.day !== viewDate) wtTyped = { day: viewDate, body: false, kcal: false }; wtTyped[part] = true; };
+  $("wtForm").addEventListener("input", () => wtTypedIn("body"));
+  $("wtKcalForm").addEventListener("input", () => wtTypedIn("kcal"));
   $("wtForm").addEventListener("submit", (ev) => {
     ev.preventDefault();
     const v = Number(wtInput.value), rawFat = wtFat.value, f = Number(rawFat);
-    const rawMaint = wtMaint.value, m = Number(rawMaint), rawIntake = wtIntake.value, i = Number(rawIntake);
     if (!(v >= 20 && v <= 300)) { wtState.textContent = "20〜300 の範囲で入力してください"; return; }
     // 体脂肪率 may stay empty: then the day has none (emptied, the one it had goes)
     if (rawFat !== "" && !(f >= 1 && f <= 70)) { wtState.textContent = "体脂肪率は 1〜70 の範囲で入力してください"; return; }
-    // メンテナンスカロリー may not (the user's call, 2026-12-05: 任意 no more; required, so the browser asks for it first)
-    if (rawMaint === "") { wtState.textContent = "メンテナンスカロリーを入力してください"; wtMaint.focus(); return; }
-    if (!(m >= 1 && m <= 9999)) { wtState.textContent = "メンテナンスカロリーは 1〜9999 の範囲で入力してください"; return; }
-    // 摂取カロリー may (the user's call: the day's, typed once known)
-    if (rawIntake !== "" && !(i >= 0 && i <= 9999)) { wtState.textContent = "摂取カロリーは 0〜9999 の範囲で入力してください"; return; }
     const sz = readWtSizes(); // ⑤ (emptied, the day has none)
     if (sz.bad) { wtState.textContent = sz.say; return; }
     const date = viewDate, kg = Math.round(v * 10) / 10;
     wtState.textContent = "保存中…";
-    const auto = wtMaintAuto; // (worked out: as the weight saved has it, marked so)
+    wtTyped.body = false;
     act(async () => {
-      const was = weights.get(date); // first written when (つみかさね's order); one from before that, at its day's noon
-      const bmr = dayBmr(kg, was), am = auto ? autoMaintOf(bmr.bmr) : null;
-      await weights.write(date, { date, kg, ...(rawFat !== "" ? { fat: Math.round(f * 10) / 10 } : {}), ...bmr,
-        ...(am ? { maint: am, maintAuto: true } : rawMaint !== "" ? { maint: Math.round(m), ...(was?.maintAuto && Math.round(m) === was.maint ? { maintAuto: true } : {}) } : {}), ...(rawIntake !== "" ? { intake: Math.round(i) } : {}), ...sz.sizes, ...bd3KeepComp(was), ...bd3PartVals(was), ...(bodyTwo ? bd2KeepTags(was) : {}),
-        createdAt: was?.createdAt || (was ? noonOf(date) : Date.now()), updatedAt: Date.now() });
+      // first written when (つみかさね's order; a day with its カロリー alone till now, when its weight comes); one from before
+      // that, at its day's noon
+      const was = weights.get(date), had = num(was?.kg) > 0 ? was : null;
+      const bmr = dayBmr(kg, was);
+      await weights.write(date, { date, kg, ...(rawFat !== "" ? { fat: Math.round(f * 10) / 10 } : {}), ...bmr, ...wtKeepKcal(was, bmr.bmr),
+        ...sz.sizes, ...bd3KeepComp(was), ...bd3PartVals(was), ...(bodyTwo ? bd2KeepTags(was) : {}),
+        createdAt: had ? had.createdAt || noonOf(date) : Date.now(), updatedAt: Date.now() });
       if (date === viewDate) wtState.textContent = weights.unsaved ? "保存できませんでした" : "記録しました";
-      if (bodyTwo && !weights.unsaved) { const ms = bd2Milestone(date, kg, was); if (ms) flash(ms); } // (その2 ⑤)
+      if (bodyTwo && !weights.unsaved) { const ms = bd2Milestone(date, kg, had); if (ms) flash(ms); } // (その2 ⑤)
     });
   });
+  $("wtKcalForm").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const rawMaint = wtMaint.value, m = Number(rawMaint), rawIntake = wtIntake.value, i = Number(rawIntake);
+    // メンテナンスカロリー may not stay empty (the user's call, 2026-12-05: 任意 no more; required, so the browser asks for it first)
+    if (rawMaint === "") { wtKcalState.textContent = "メンテナンスカロリーを入力してください"; wtMaint.focus(); return; }
+    if (!(m >= 1 && m <= 9999)) { wtKcalState.textContent = "メンテナンスカロリーは 1〜9999 の範囲で入力してください"; return; }
+    // 摂取カロリー may (the user's call: the day's, typed once known)
+    if (rawIntake !== "" && !(i >= 0 && i <= 9999)) { wtKcalState.textContent = "摂取カロリーは 0〜9999 の範囲で入力してください"; return; }
+    const date = viewDate, typed = Math.round(m), auto = wtMaintAuto;
+    wtKcalState.textContent = "保存中…";
+    wtTyped.kcal = false;
+    act(async () => {
+      const was = weights.get(date), kg = num(was?.kg);
+      // worked out (as the field had it): from the day's weight recorded, and marked so (it follows the weight); a day
+      // without one, as the field had it
+      const am = auto && kg > 0 ? autoMaintOf(dayBmr(kg, was).bmr) : null;
+      await weights.write(date, { ...wtWithout(was, WT_KCAL), date,
+        ...(am ? { maint: am, maintAuto: true } : { maint: typed, ...(kg > 0 && was?.maintAuto && typed === was.maint ? { maintAuto: true } : {}) }),
+        ...(rawIntake !== "" ? { intake: Math.round(i) } : {}),
+        createdAt: was?.createdAt || (was ? noonOf(date) : Date.now()), updatedAt: Date.now() });
+      if (date === viewDate) wtKcalState.textContent = weights.unsaved ? "保存できませんでした" : "記録しました";
+    });
+  });
+  // この日の記録を削除, in either part: that part goes. With the other part there, the day keeps it, the whole day as it was
+  // going to 最近削除した項目 (so it can come back from there); alone, the day's record goes there, as before
+  function wtDropPart(date, part) {
+    const was = weights.get(date);
+    if (!was) return;
+    if (!(part === "body" ? wtHasKcal(was) : num(was.kg) > 0)) { removeWithUndo(weights, date); return; }
+    // (the weight gone, its メンテナンスカロリー stays as it is, with no weight to follow)
+    const keep = part === "body" ? wtWithout(was, [...wtBodyKeys(was), "maintAuto"]) : wtWithout(was, WT_KCAL);
+    keepInTrash(weights, [was]);
+    act(() => weights.write(date, { ...keep, updatedAt: Date.now() }));
+    flash(DELETED_WORDS.weights);
+  }
   armLink($("wtDelete"), "この日の記録を削除", "もう一度押すと削除します", () => {
-    wtInput.value = ""; wtFat.value = ""; wtMaint.value = ""; wtIntake.value = ""; wtState.textContent = "";
+    wtInput.value = ""; wtFat.value = ""; wtState.textContent = ""; wtTyped.body = false;
     syncWtCalc();
-    removeWithUndo(weights, viewDate);
+    wtDropPart(viewDate, "body");
+  });
+  armLink($("wtKcalDelete"), "この日の記録を削除", "もう一度押すと削除します", () => {
+    wtMaint.value = ""; wtIntake.value = ""; wtKcalState.textContent = ""; wtTyped.kcal = false;
+    syncWtCalc();
+    wtDropPart(viewDate, "kcal");
   });
   // 目標体重 and 目標体脂肪率 share one form (in the settings under the gear), so either 保存 (or the return key) saves
   // whichever was changed, as closing the sheet does; emptied, that goal goes
@@ -15568,7 +15642,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // what an empty 摂取カロリー or メンテナンスカロリー can take with a press: the day's 食事 kcal added up, the last day's
   function calFills() {
     const ks = meals.items.filter((x) => x.date === viewDate && typeof x.kcal === "number");
-    const maint = sortedWeights().filter((r) => r.id < viewDate && num(r.maint) > 0).pop()?.maint;
+    const maint = weights.items.filter((r) => isDay(r.id) && r.id < viewDate && num(r.maint) > 0).sort((a, b) => a.id.localeCompare(b.id)).pop()?.maint; // (a day with its カロリー alone too)
     return { intake: ks.length ? sum(ks, (x) => x.kcal) : null, maint: maint || null };
   }
   function syncWtCalc() {
@@ -15597,9 +15671,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   wtMaint.addEventListener("input", () => { wtMaintAuto = false; }); // (typed: its own, before it is drawn)
   for (const x of [wtInput, wtMaint, wtIntake]) x.addEventListener("input", syncWtCalc);
-  $("wtIntakeFill").addEventListener("click", () => { const f = calFills(); if (f.intake !== null) { wtIntake.value = f.intake; syncWtCalc(); } });
-  $("wtMaintFill").addEventListener("click", () => { const f = calFills(); if (f.maint) { wtMaintAuto = false; wtMaint.value = f.maint; syncWtCalc(); } });
-  $("wtMaintAuto").addEventListener("click", () => { wtMaintAuto = true; syncWtCalc(); });
+  $("wtIntakeFill").addEventListener("click", () => { const f = calFills(); if (f.intake !== null) { wtIntake.value = f.intake; wtTypedIn("kcal"); syncWtCalc(); } });
+  $("wtMaintFill").addEventListener("click", () => { const f = calFills(); if (f.maint) { wtMaintAuto = false; wtMaint.value = f.maint; wtTypedIn("kcal"); syncWtCalc(); } });
+  $("wtMaintAuto").addEventListener("click", () => { wtMaintAuto = true; wtTypedIn("kcal"); syncWtCalc(); });
   $("wtPalSet").addEventListener("click", (ev) => openSettings(ev.detail === 0, "weight", $("bodyPal")));
   // the 活動レベル chosen under the gear: kept at once; 選ばない, none (the days' kept as they are)
   $("bodyPal").append(...palLevels().map(([k, name, f]) => el("option", { value: k }, `${name}（×${fmtPal(f)}）`)));
@@ -15635,13 +15709,20 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   $("wtSettings").addEventListener("click", (ev) => openSettings(ev.detail === 0, dietPart === "workout" ? "workout" : dietPart === "meal" ? "meal" : "weight")); // (運動's and 食事's own while they show)
 
   function renderWeight() {
-    const entry = weights.get(viewDate);
+    const entry = weights.get(viewDate), hasKg = num(entry?.kg) > 0, hasKcal = wtHasKcal(entry);
+    if (wtTyped.day !== viewDate) wtTyped = { day: viewDate, body: false, kcal: false }; // (another day: its own)
     $("wtFormLabel").textContent = (relLabel(viewDate) || fmtShort(viewDate)) + "の体重";
-    if (document.activeElement !== wtInput) wtInput.value = entry ? fmtKg(entry.kg) : "";
-    if (document.activeElement !== wtFat) wtFat.value = num(entry?.fat) > 0 ? fmtFat(entry.fat) : "";
-    $("wtSubmit").textContent = entry ? "更新する" : "記録する";
-    $("wtDelete").hidden = !entry;
-    if (!entry && wtState.textContent === "記録しました") wtState.textContent = "";
+    // each part as the day has it, but for what is typed there and not yet recorded (the other part recorded meanwhile)
+    if (!wtTyped.body) {
+      if (document.activeElement !== wtInput) wtInput.value = hasKg ? fmtKg(entry.kg) : "";
+      if (document.activeElement !== wtFat) wtFat.value = num(entry?.fat) > 0 ? fmtFat(entry.fat) : "";
+    }
+    $("wtSubmit").textContent = hasKg ? "更新する" : "記録する";
+    $("wtDelete").hidden = !hasKg;
+    if (!hasKg && wtState.textContent === "記録しました") wtState.textContent = "";
+    $("wtKcalSubmit").textContent = hasKcal ? "更新する" : "記録する";
+    $("wtKcalDelete").hidden = !hasKcal;
+    if (!hasKcal && wtKcalState.textContent === "記録しました") wtKcalState.textContent = "";
     const target = wtTarget();
     if (document.activeElement !== wtTargetInput) wtTargetInput.value = target > 0 ? fmtKg(target) : "";
     const fatGoal = fatTarget();
@@ -15649,18 +15730,20 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const kcalSet = num((settings.get("kcalGoal") || {}).target);
     if (document.activeElement !== kcalGoalInput) kcalGoalInput.value = kcalSet > 0 ? String(Math.round(kcalSet)) : "";
     // the day's メンテナンスカロリー and 摂取カロリー, and the 身長・年齢・性別 its 基礎代謝 comes from
-    if (document.activeElement !== wtMaint) { // (a day without a typed one: worked out, by syncWtCalc, the user's call, 2026-12-05)
-      wtMaintAuto = !maintTyped(entry) && !!palNow() && profileReady();
-      wtMaint.value = num(entry?.maint) > 0 ? String(entry.maint) : "";
+    if (!wtTyped.kcal) {
+      if (document.activeElement !== wtMaint) { // (a day without a typed one: worked out, by syncWtCalc, the user's call, 2026-12-05)
+        wtMaintAuto = !maintTyped(entry) && !!palNow() && profileReady();
+        wtMaint.value = num(entry?.maint) > 0 ? String(entry.maint) : "";
+      }
+      if (document.activeElement !== wtIntake) wtIntake.value = typeof entry?.intake === "number" ? String(entry.intake) : "";
     }
-    if (document.activeElement !== wtIntake) wtIntake.value = typeof entry?.intake === "number" ? String(entry.intake) : "";
     const prof = bodyProfile();
     if (document.activeElement !== $("bodyHeight")) $("bodyHeight").value = num(prof.height) > 0 ? String(prof.height) : "";
     if (document.activeElement !== $("bodyAge")) $("bodyAge").value = num(prof.age) > 0 ? String(prof.age) : "";
     for (const r of document.getElementsByName("bodySex")) r.checked = r.value === prof.sex;
     renderPal(); // (活動レベル)
     syncWtCalc();
-    syncWtSizes(entry);
+    syncWtSizes(entry, wtTyped.body);
     if (document.activeElement !== $("wtBy")) $("wtBy").value = wtBy(); // (no min: one gone by would stop the form's 保存)
 
     // stats
@@ -16022,11 +16105,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const fmtCm = (n) => num(n).toFixed(1);
   const hasSizes = (r) => SIZES.some(([k]) => num(r?.[k]) > 0);
   let wtSizeOpen = false;
-  function syncWtSizes(entry) {
+  function syncWtSizes(entry, typed = false) {
     const open = wtSizeOpen || hasSizes(entry);
     for (const x of document.querySelectorAll("#wtForm .wt-size")) x.hidden = !open;
     $("wtSizeOpenRow").hidden = open;
-    for (const [k] of SIZES) { const f = $("wtSize-" + k); if (document.activeElement !== f) f.value = num(entry?.[k]) > 0 ? fmtCm(entry[k]) : ""; }
+    if (!typed) for (const [k] of SIZES) { const f = $("wtSize-" + k); if (document.activeElement !== f) f.value = num(entry?.[k]) > 0 ? fmtCm(entry[k]) : ""; } // (typed, not yet recorded: kept)
   }
   $("wtSizeOpen").addEventListener("click", () => { wtSizeOpen = true; syncWtSizes(weights.get(viewDate)); $("wtSize-waist").focus(); });
   // what the fields hold, or what is wrong with one
@@ -16067,7 +16150,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const from = addDays(todayKey, -28), to = addDays(todayKey, -1), byDay = new Map();
     for (const m of meals.items) if (isDay(m.date) && m.date >= from && m.date <= to && typeof m.kcal === "number") byDay.set(m.date, (byDay.get(m.date) || 0) + m.kcal);
     const ws = sortedWeights().filter((r) => r.id >= from && r.id <= todayKey);
-    for (const r of ws) if (r.id <= to && typeof r.intake === "number") byDay.set(r.id, r.intake);
+    for (const r of weights.items) if (isDay(r.id) && r.id >= from && r.id <= to && typeof r.intake === "number") byDay.set(r.id, r.intake); // (a day with its カロリー alone too)
     const days = [...byDay.values()].filter((k) => k >= 800);
     if (days.length < 10 || ws.length < 5 || daysBetween(ws[0].id, ws[ws.length - 1].id) < 14) return { need: true, days: days.length, ws: ws.length };
     const intake = sum(days, (k) => k) / days.length, { slope } = fitLine(ws.map((r) => [daysBetween(from, r.id), num(r.kg)]));
@@ -16079,7 +16162,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // to a day, more for a goal above
   function intakePlan(fc) {
     if (!fc || !fc.by || fc.reached || !(fc.daysLeft > 0)) return null;
-    const est = maintEstimate(), typed = sortedWeights().filter(maintTyped).pop()?.maint, bmr = bmrOf(fc.cur), pal = palNow();
+    const est = maintEstimate(), typed = weights.items.filter((r) => isDay(r.id) && maintTyped(r)).sort((a, b) => a.id.localeCompare(b.id)).pop()?.maint, bmr = bmrOf(fc.cur), pal = palNow(); // (typed: a day with its カロリー alone too)
     const base = est.kcal ? { kcal: est.kcal, from: "推定メンテナンスカロリー" }
       : bmr && pal ? { kcal: Math.round((bmr * pal[2]) / 10) * 10, from: `基礎代謝 × ${fmtPal(pal[2])}（活動レベル「${pal[1]}」）` }
       : typed ? { kcal: typed, from: "記録したメンテナンスカロリー" }
@@ -16233,11 +16316,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const w = weights.get(p.date), del = el("button", { type: "button", class: "link-btn danger photo-del" }, "削除");
     armLink(del, "削除", "もう一度押すと削除", () => removePhoto(p));
     return el("figure", {}, el("img", { src: photoUrl(p), alt: `${fmtShort(p.date)}の体型の写真` }),
-      el("figcaption", {}, el("span", {}, fmtShort(p.date)), w ? el("span", { class: "num" }, `${fmtKg(w.kg)} kg`) : null, del));
+      el("figcaption", {}, el("span", {}, fmtShort(p.date)), num(w?.kg) > 0 ? el("span", { class: "num" }, `${fmtKg(w.kg)} kg`) : null, del));
   }
   function photoDiff(a, b) {
     const wa = weights.get(a.date), wb = weights.get(b.date), days = daysBetween(a.date, b.date);
-    return el("p", { class: "sub photo-diff" }, phrases([days ? `${days} 日のあいだ` : "同じ日", wa && wb ? `体重 ${signed(num(wb.kg) - num(wa.kg))} kg` : null]));
+    return el("p", { class: "sub photo-diff" }, phrases([days ? `${days} 日のあいだ` : "同じ日", num(wa?.kg) > 0 && num(wb?.kg) > 0 ? `体重 ${signed(num(wb.kg) - num(wa.kg))} kg` : null]));
   }
   // a thumbnail pressed is compared (with the other one picked last); pressed again, it is let go while another stays
   function pickPhoto(id) {
@@ -20486,7 +20569,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     },
     weight: {
       store: weights, title: "からだの記録を編集", del: "この日の記録を削除",
-      fields: (w) => [recRow("体重", recNum("reKg", fmtKg(w.kg), { min: 20, max: 300, step: "any", inputmode: "decimal", required: true }), { unit: "kg" }),
+      // (a day with its カロリー alone, recorded on ダイエット's page apart from the weight, the user's call, 2026-12-07: its
+      // weight may stay empty here too)
+      fields: (w) => [recRow("体重", recNum("reKg", fmtKg(w.kg), { min: 20, max: 300, step: "any", inputmode: "decimal", required: !wtKgFree(w) }), { unit: "kg" }),
         recRow("体脂肪率", recNum("reFat", num(w.fat) > 0 ? fmtFat(w.fat) : "", { min: 1, max: 70, step: "any", inputmode: "decimal" }), { unit: "%", opt: true }),
         // the day's メンテナンスカロリー and 摂取カロリー, as on ダイエット's page (the user's call); 基礎代謝 is worked out
         recRow([el("span", { class: "phrase" }, "メンテナンス"), el("span", { class: "phrase" }, "カロリー")], recNum("reMaint", w.maint, { min: 1, max: 9999, step: 1, inputmode: "numeric" }), { unit: "kcal", opt: true, long: true }),
@@ -20497,9 +20582,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         recFixedDay(w.id)],
       // 体脂肪率, メンテナンスカロリー or 摂取カロリー emptied, the day has none; 基礎代謝 worked out again for the weight
       read: (w) => {
-        const v = Number($("reKg").value), raw = $("reFat").value, f = Number(raw);
+        const rawKg = $("reKg").value, v = Number(rawKg), raw = $("reFat").value, f = Number(raw);
         const rawM = $("reMaint").value, m = Number(rawM), rawI = $("reIntake").value, i = Number(rawI);
-        if (!(v >= 20 && v <= 300)) return recBad("reKg");
+        const noKg = rawKg === "" && wtKgFree(w); // (its カロリー alone, kept so)
+        if (!noKg && !(v >= 20 && v <= 300)) return recBad("reKg");
         if (raw !== "" && !(f >= 1 && f <= 70)) return recBad("reFat");
         if (rawM !== "" && !(m >= 1 && m <= 9999)) return recBad("reMaint");
         if (rawI !== "" && !(i >= 0 && i <= 9999)) return recBad("reIntake");
@@ -20507,12 +20593,16 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         if (sz.bad) return recBad("reSize-" + sz.bad);
         const cp = bd3ReadComp((k) => "reComp-" + k); // (からだ その3 ①)
         if (cp.bad) return recBad("reComp-" + cp.bad);
+        // without a weight: its メンテナンスカロリー wanted (as on ダイエット's page), and nothing that goes with a weight
+        if (noKg && rawM === "") return recBad("reMaint");
+        if (noKg && (raw !== "" || Object.keys(sz.sizes).length || Object.keys(cp.comp).length)) return recBad("reKg");
+        if (noKg) return { maint: Math.round(m), maintAuto: undefined, intake: rawI === "" ? undefined : Math.round(i), updatedAt: Date.now() };
         const kg = Math.round(v * 10) / 10, bmr = dayBmr(kg, w).bmr;
         // (the user's call, 2026-12-05) a メンテナンスカロリー worked out and left as it was follows the weight, as 基礎代謝
         // does; a new day's left empty is worked out, as ダイエット's page puts one in; one typed here is the day's own
         const typedM = rawM === "" ? undefined : Math.round(m), am = autoMaintOf(bmr), same = !!w.maintAuto && typedM === w.maint;
         const auto = !!am && (same || (typedM === undefined && !(num(w.kg) > 0)));
-        return { kg, fat: raw === "" ? undefined : Math.round(f * 10) / 10, bmr,
+        return { kg, fat: raw === "" ? undefined : Math.round(f * 10) / 10, bmr, ...(num(w.kg) > 0 ? {} : { createdAt: Date.now() }), // (a day with its カロリー alone till now: its weight first written now, つみかさね's order, as on ダイエット's page)
           maint: auto ? am : typedM, maintAuto: auto || same ? true : undefined, intake: rawI === "" ? undefined : Math.round(i),
           ...Object.fromEntries(SIZES.map(([k]) => [k, sz.sizes[k]])), ...Object.fromEntries(bd3CompKinds().map(([k]) => [k, cp.comp[k]])), updatedAt: Date.now() };
       },
@@ -23552,7 +23642,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // the day's ルーティーン done (none asked of it: done), a 家計簿 that isn't a 固定費 (or the day said to be きょうは使っていない)
   function recHas(k, d) {
     if (k === "journal") return !!(journal.get(d)?.text || "").trim();
-    if (k === "weight") return !!weights.get(d);
+    if (k === "weight") return num(weights.get(d)?.kg) > 0; // (a weight: a day with its カロリー alone, not)
     if (k === "meal") return meals.items.some((m) => m.date === d) || mealSkips(d).length > 0;
     if (k === "workout") return workouts.items.some((w) => w.date === d);
     if (k === "study") return study.items.some((s) => s.date === d);
@@ -24983,7 +25073,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 8:13"; // a7ffa37c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 9:03"; // 898d3b04 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -25068,7 +25158,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       case "journal": return day + (x.text || "");
       case "meals": return day + [x.slot, x.text].filter(Boolean).join(" ");
       case "workouts": return day + [x.type, x.exercise, x.note].filter(Boolean).join(" ");
-      case "weights": return day + fmtKg(x.kg) + " kg";
+      case "weights": return day + wtWords(x);
       case "expenses": return day + [expenseCat(x) || (x.kind === "in" ? "収入" : "支出"), x.memo, fmtYen(num(x.amount))].filter(Boolean).join(" ");
       case "study": return day + [subjectOf(x)?.name, num(x.minutes) ? `${num(x.minutes)} 分` : "", x.note].filter(Boolean).join(" ");
       case "events": return day + (x.title || "");
@@ -26518,7 +26608,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // the days each kind has a record on, up to today
   function recDaysOf(kind) {
     const ds = kind === "journal" ? journal.items.filter((j) => j.text?.trim()).map((j) => j.date || j.id)
-      : kind === "weight" ? weights.items.map((w) => w.date || w.id)
+      : kind === "weight" ? weights.items.filter((w) => num(w.kg) > 0).map((w) => w.date || w.id) // (a weight: a day with its カロリー alone, not)
       : kind === "routine" ? routineDays.items.filter((x) => x.done?.length).map((x) => x.date)
       : kind === "todo" ? todos.items.filter((t) => t.done && !t.cancelled).map(doneDay)
       : ({ meal: meals, workout: workouts, study, money: expenses }[kind]?.items || []).map((x) => x.date);
@@ -26659,7 +26749,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const w = weights.items.find((x) => (x.date || x.id) === d), rt = routineDays.items.find((x) => x.date === d && x.done?.length), td = todos.items.filter((t) => t.done && !t.cancelled && doneDay(t) === d).length;
     const ex = expenses.items.filter((x) => x.date === d && x.kind !== "in");
     const bits = [ms ? `食事 ${ms} 回` : "", wo.length ? `運動 ${wo.map((x) => x.type).filter(Boolean)[0] || ""}${wo.length > 1 ? ` ほか ${wo.length - 1}` : ""}` : "", st ? `勉強 ${durText(st)}` : "",
-      w ? `体重 ${fmtKg(w.kg)} kg` : "", rt ? `ルーティーン ${rt.done.length}` : "", td ? `ToDo ${td} 件完了` : "", ex.length ? `支出 ${fmtYen(sum(ex, (x) => x.amount))}` : ""].filter(Boolean);
+      num(w?.kg) > 0 ? `体重 ${fmtKg(w.kg)} kg` : "", rt ? `ルーティーン ${rt.done.length}` : "", td ? `ToDo ${td} 件完了` : "", ex.length ? `支出 ${fmtYen(sum(ex, (x) => x.amount))}` : ""].filter(Boolean);
     if (!j && !bits.length) return null;
     return { text: j ? clip(oneLine(j.text), 60) : bits.join("・"), more: j ? bits.slice(0, 3).join("・") : "" };
   }
@@ -56428,7 +56518,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // records (a day with none of the kind it asks for is not met; today not yet, till it is); 30 squares, the days met and on end.
   // The picks a 箇条書き, an item a line, never side by side though there is room (the user's call, 2026-11-30)
   const DT10_CH = [
-    ["weigh", "毎日体重を測る", (d) => !!weights.get(d)],
+    ["weigh", "毎日体重を測る", (d) => num(weights.get(d)?.kg) > 0],
     ["nosnack", "間食をしない", (d) => meals.items.some((m) => m.date === d) && !meals.items.some((m) => m.date === d && m.slot === "間食")],
     ["nolate", "21時以降に食べない", (d) => meals.items.some((m) => m.date === d) && !meals.items.some((m) => m.date === d && mealAt(m) && (mealAt(m) >= "21:00" || (mealAt(m) < "04:00" && (m.slot === "夕食" || m.slot === "間食"))))],
     ["kcal", "目安のカロリー以内", (d) => { const k = dt4DayIntake(d); return k !== null && k >= 800 && k <= kcalGoal(); }],
@@ -57900,7 +57990,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ⑨⑩ もくじ and かくす: each part's cards (those with their own id, the forms and lists left out) as a list folded at its
   // top: a card's name pressed scrolls to it; each hidden (settings dietHide: id and name, with the account) or shown
   // again; the hidden ones kept out of the part however they are drawn (a class, not hidden, which they set themselves)
-  const DT16_KEEP = ["wtForm", "mealForm", "mealSlots", "mealList", "workoutForm", "workoutList", "mealGoalCard", "dt16Toc-weight", "dt16Toc-meal", "dt16Toc-workout"];
+  const DT16_KEEP = ["wtForm", "wtKcalForm", "mealForm", "mealSlots", "mealList", "workoutForm", "workoutList", "mealGoalCard", "dt16Toc-weight", "dt16Toc-meal", "dt16Toc-workout"];
   const DT16_NAMES = { bd2Daily: "睡眠", bd3Steps: "続けて記録した日数", runLevelCard: "ランレベル", wtPhotos: "体型の写真" };
   function dt16Hidden() { const l = settings.get("dietHide")?.list; return Array.isArray(l) ? l.filter((x) => x && typeof x.id === "string") : []; }
   function dt16Name(e) {
@@ -58562,7 +58652,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const go = (part, id) => () => { setDietPart(part); window.scrollTo(0, 0); updateBar(); setTimeout(() => { const f = $(id); if (f) { f.scrollIntoView({ block: "center" }); f.focus(); } }, 60); };
     const set = (scope, id) => (ev) => openSettings(ev.detail === 0, scope, $(id));
     return [["身長・年齢・性別", profileReady(), set("weight", "bodyHeight"), "基礎代謝などの計算に使います"], ["目標体重", wtTarget() > 0, set("weight", "wtTarget"), null], ["目標の期限", !!wtBy(), set("weight", "wtBy"), null],
-      ["食事の目安（1日の kcal）", !!settings.get("kcalGoal"), set("meal", "kcalGoal"), null], ["体重をはじめて記録", weights.items.length > 0, go("weight", "wtInput"), null]];
+      ["食事の目安（1日の kcal）", !!settings.get("kcalGoal"), set("meal", "kcalGoal"), null], ["体重をはじめて記録", weights.items.some((r) => num(r.kg) > 0), go("weight", "wtInput"), null]];
   }
   function renderDt19Setup() {
     let box = $("dt19Setup");
@@ -66023,7 +66113,7 @@ ${parts.join("\n")}
   var RFX = { press: null };
   // (todoForm: ToDo's 追加 in its sheet, which stays for the next one, the user's call, 2026-11-27; a 予定 and the day's 日記
   // land with rfxSpot, below)
-  var RFX_FORMS = { mealForm: "meal", workoutForm: "workout", studyForm: "study", wtForm: "weight", exForm: "money", recForm: "", todoForm: "todo" };
+  var RFX_FORMS = { mealForm: "meal", workoutForm: "workout", studyForm: "study", wtForm: "weight", wtKcalForm: "weight", exForm: "money", recForm: "", todoForm: "todo" }; // (wtKcalForm: からだ's カロリー, recorded on its own, 2026-12-07)
   var RFX_CHIPS = [["#dt13Quick .dt13-quick-pick", "workout"], ["#mealOften .often, #mealYesterday .often, #dt4Sets .often:not(.dt4-set-make)", "meal"], ["#exOften .often", "money"]];
   var RFX_SEL = Object.keys(RFX_FORMS).map((id) => `#${id} [type="submit"], [form="${id}"][type="submit"]`).concat(RFX_CHIPS.map(([q]) => q)).join(", ");
   function rfxOn() { return typeof moOn === "function" && moOn(); }

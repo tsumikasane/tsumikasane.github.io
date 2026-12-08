@@ -90,6 +90,7 @@ async function device(b, data) {
   s = await form(p);
   ok(s.bal === `メンテナンスカロリーより${n(am(62, 1.75) - 2000)}kcal少ない`, "4. the balance with it", s.bal);
   await p.locator("#wtSubmit").click(); await wait(p, 700);
+  await p.locator("#wtKcalSubmit").click(); await wait(p, 700); // (体重 and カロリー each by its own 記録する since 2026-12-07, the user's call)
   let r = await day(p, DAY);
   ok(r && r.kg === 62 && r.bmr === bmr(62) && r.maint === am(62, 1.75) && r.maintAuto === true && r.intake === 2000, "4. saved: the worked-out one, marked so", r);
 
@@ -98,7 +99,7 @@ async function device(b, data) {
   await p.fill("#wtMaint", "2700"); await wait(p, 200);
   s = await form(p);
   ok(s.note === null && s.back === `基礎代謝×1.75の${n(am(62, 1.75))}kcalにする`, "5. typed: 「基礎代謝 × 1.75 の … kcal にする」 under it", s);
-  await p.locator("#wtSubmit").click(); await wait(p, 700);
+  await p.locator("#wtKcalSubmit").click(); await wait(p, 700);
   r = await day(p, DAY);
   ok(r && r.maint === 2700 && !("maintAuto" in r), "5. saved: 2,700, the day's own", r);
   await p.reload(); await wait(p, 1200);
@@ -107,7 +108,7 @@ async function device(b, data) {
   await p.click("#wtMaintAuto"); await wait(p, 200);
   s = await form(p);
   ok(s.maint === String(am(62, 1.75)) && s.note === null && s.back === null, "5. pressed: the worked-out one back", s);
-  await p.locator("#wtSubmit").click(); await wait(p, 700);
+  await p.locator("#wtKcalSubmit").click(); await wait(p, 700);
   r = await day(p, DAY);
   ok(r && r.maint === am(62, 1.75) && r.maintAuto === true, "5. saved: worked out again", r);
 

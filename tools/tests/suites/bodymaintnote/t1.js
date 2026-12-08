@@ -24,7 +24,7 @@ const day = async (p, d) => (await ls(p, "weights")).find((r) => r.id === d) || 
 // the からだ form: its メンテナンスカロリー, anything said of how it came, what comes right under it, and the rows kept
 const form = (p) => p.evaluate(() => {
   const v = (id) => document.getElementById(id), shown = (id) => !!v(id) && !v(id).hidden && !!v(id).offsetParent, t = (id) => v(id).innerText.replace(/\s+/g, "");
-  const f = v("wtForm").innerText.replace(/\s+/g, "");
+  const f = ["wtForm", "wtKcalForm"].map((id) => v(id).innerText).join("").replace(/\s+/g, ""); // (カロリー's own card since 2026-12-07)
   let x = v("wtMaint").closest(".ffield").nextElementSibling;
   while (x && !x.getClientRects().length) x = x.nextElementSibling;
   return { maint: v("wtMaint").value, note: !!v("wtMaintAutoNote"), said: ["自動：", "（活動レベル「"].filter((s) => f.includes(s)),
@@ -55,6 +55,7 @@ async function device(b, settings, o = {}) {
   ok(s.maint === String(am(60, 1.75)) && none(s), `1. 60.0 kg: ${am(60, 1.75)} kcal, as the weight is; nothing said`, s);
   await p.fill("#wtInput", "62.0"); await wait(p, 300);
   await p.locator("#wtSubmit").click(); await wait(p, 800);
+  await p.locator("#wtKcalSubmit").click(); await wait(p, 800); // (体重 and カロリー each by its own 記録する since 2026-12-07, the user's call)
   let r = await day(p, DAY);
   ok(r && r.kg === 62 && r.maint === am(62, 1.75) && r.maintAuto === true, "1. saved: the worked-out one, marked so", r);
 

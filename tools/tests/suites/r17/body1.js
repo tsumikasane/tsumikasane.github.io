@@ -118,6 +118,7 @@ const fmtN = (n) => n.toLocaleString("en-US");
   await p.locator("#wtSubmit").click(); await p.waitForTimeout(200); // (メンテナンスカロリー wanted on the からだ page since 2026-12-05, the user's call: a value put in before each save)
   ok(await p.evaluate(() => document.querySelector("#wtSize-thigh").validity.rangeUnderflow) && !(await ls(p, "weights")).some((r) => r.id === addDays("2026-11-10", -1) && r.thigh), "⑤ a size out of range: not taken");
   await p.fill("#wtSize-thigh", "55.5"); await p.locator("#wtSubmit").click(); await p.waitForTimeout(300);
+  await p.locator("#wtKcalSubmit").click(); await p.waitForTimeout(300); // (the 摂取カロリー by カロリー's own 記録する since 2026-12-07, the user's call)
   let w1 = (await ls(p, "weights")).find((r) => r.id === y1);
   ok(w1 && w1.kg === 64 && w1.fat === 19 && w1.intake === 2050 && w1.waist === 79.3 && w1.thigh === 55.5 && w1.arm === undefined, "⑤ kept with the day's weight", w1);
   ok(await txt(p, "#sizePick") === "ウエスト 二の腕 太もも", "⑤ 太もも in the plot's picker: " + await txt(p, "#sizePick"));
