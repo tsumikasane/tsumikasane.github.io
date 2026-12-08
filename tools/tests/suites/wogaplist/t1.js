@@ -1,8 +1,8 @@
 // 運動 (the user's call, 2026-12-04, asked twice: 「運動ページのすきま運動について、横に並べるのではなく縦に箇条書きに修正して」):
 // すきま運動's 8 moves as a 箇条書き, one a line, never side by side, though there is room. On a phone, at 320 wide and on a
 // wide screen: a list of the 8, in order, each with its 「・」, each below the one before and all starting at the same left,
-// tall enough to tap; no sideways scroll. One put in puts its set in (1 セット), the day's line says so, and the list stays
-// one; no errors; the real notification server never asked. (Its set figure, スクワット 20回 and so on, and the row pressed
+// tall enough to tap; no sideways scroll. One put in puts its set in (1 セット), and the list stays one, the card ending at it
+// (the day's line, saying so: taken out at the user's call, 2026-12-08); no errors; the real notification server never asked. (Its set figure, スクワット 20回 and so on, and the row pressed
 // to put that in: taken out at the user's call, 2026-12-05, tools/REMOVED.md; a 回数 typed in and 記録 instead, wogapcount;
 // the 回数 on a wheel since, the same day, wogapwheel: each row its capsule of 回数 and 記録 on one line, at the same right,
 // and its name on that line or just above it; its wheel closed)
@@ -80,19 +80,19 @@ async function device(b, o = {}) {
   await p.setViewportSize({ width: 393, height: 852 }); await wait(p, 600);
   await p.evaluate(() => document.getElementById("dt13Quick").scrollIntoView({ block: "start" })); await wait(p, 300);
 
-  // 4. スクワット put in (20 picked on its wheel, 記録): its set in, said; then ヒップリフト, said after it; the list still the
+  // 4. スクワット put in (20 picked on its wheel, 記録): its set in; then ヒップリフト; no day's line (2026-12-08); the list still the
   // 8, one a line (the two capsules saying 20回, the wheels closed)
   const quick = async (name, n) => { await pickQuick(p, name, n); await p.click(`#dt13Quick button[aria-label="${name}を記録する"]`); };
   await quick("スクワット", 20); await wait(p, 600);
   let ws = await ls(p, "workouts");
   ok(ws.length === 1 && ws[0].date === today && ws[0].type === "筋トレ" && ws[0].exercise === "スクワット" && ws[0].reps === 20 && ws[0].sets === 1, "4. スクワット put in: 20 回 × 1 セット in", ws);
-  ok(/きょうのすきま運動：スクワット 20回/.test((await txt(p, "#dt13Quick")) || ""), "4. the day's line says so", await txt(p, "#dt13Quick"));
+  ok(!/すきま運動：/.test((await txt(p, "#dt13Quick")) || ""), "4. no day's line (taken out 2026-12-08)", await txt(p, "#dt13Quick"));
   await quick("ヒップリフト", 20); await wait(p, 600);
   ws = await ls(p, "workouts");
-  ok(ws.length === 2 && ws.some((w) => w.exercise === "ヒップリフト" && w.reps === 20 && w.sets === 1) && /きょうのすきま運動：スクワット 20回・ヒップリフト 20回/.test((await txt(p, "#dt13Quick")) || ""), "4. ヒップリフト too, said after it", [ws, await txt(p, "#dt13Quick")]);
+  ok(ws.length === 2 && ws.some((w) => w.exercise === "ヒップリフト" && w.reps === 20 && w.sets === 1) && !/すきま運動：/.test((await txt(p, "#dt13Quick")) || ""), "4. ヒップリフト too; no day's line", [ws, await txt(p, "#dt13Quick")]);
   const c = await look(p);
   check(4, c, "after them", { スクワット: 20, ヒップリフト: 20 });
-  ok(await p.evaluate(() => document.getElementById("dt13Quick").lastElementChild.tagName === "P"), "4. the day's line under the list");
+  ok(await p.evaluate(() => document.getElementById("dt13Quick").lastElementChild.classList.contains("dt13-quick-list")), "4. the card ends at the list (no day's line under it)");
 
   // 5. no errors; the real notification server never asked
   ok(!p.errs.length && !p.real.length, "5. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });

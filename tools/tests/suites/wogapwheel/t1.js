@@ -25,7 +25,7 @@ const DATA = { workouts: OLD, weights: [{ id: "2026-12-01", date: "2026-12-01", 
 const MOVES = ["スクワット", "腕立て伏せ", "クランチ", "ランジ", "バックエクステンション", "レッグレイズ", "カーフレイズ", "ヒップリフト"];
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
-const line = (p) => p.evaluate(() => document.querySelector("#dt13Quick > p.sub")?.textContent ?? null);
+const line = (p) => p.evaluate(() => document.querySelector("#dt13Quick > p")?.textContent ?? null); // (none since 2026-12-08)
 const pill = (i) => `#dt13QuickPill${i}`;
 const press = (name) => `#dt13Quick button[aria-label="${name}を記録する"]`;
 // a row of the list as it shows: its capsule (words, name, open or not, the box it opens, grey, its reach), 記録, and its
@@ -109,7 +109,7 @@ const status = async (p) => ((await p.textContent("#status")) || "").trim();
   ok(r.open && r.on === 150 && r.inBand && r.rows.length === 150 && r.rows.at(-1) === 150 && r.text === "150回", "5. its name pressed: open, on 150, the wheel to 150", [r.open, r.on, r.rows?.length, r.text]);
 
   // 6. 記録 (スクワット, 3 picked): 3 × 1 セット in, said; the wheel put away (クランチ's, open, too); the count kept; 記録
-  // again, 3 more; the day's line
+  // again, 3 more; no day's line (taken out at the user's call, 2026-12-08)
   await p.click(press("スクワット")); await wait(p, 600);
   let ws = (await ls(p, "workouts")).filter((w) => !OLD.some((o) => o.id === w.id));
   ok(ws.length === 1 && ws[0].date === DAY && ws[0].type === "筋トレ" && ws[0].exercise === "スクワット" && ws[0].reps === 3 && ws[0].sets === 1, "6. スクワット 3 × 1 セット in", ws);
@@ -121,7 +121,7 @@ const status = async (p) => ((await p.textContent("#status")) || "").trim();
   await p.click(press("スクワット")); await wait(p, 600);
   ws = (await ls(p, "workouts")).filter((w) => !OLD.some((o) => o.id === w.id));
   ok(ws.length === 2 && ws.every((w) => w.exercise === "スクワット" && w.reps === 3 && w.sets === 1), "6. 記録 again: 3 more in", ws);
-  ok((await line(p)) === "きょうのすきま運動：スクワット 6回", "6. the day's line", await line(p));
+  ok((await line(p)) === null, "6. no day's line", await line(p));
   const all = await ls(p, "workouts");
   ok(OLD.every((o) => all.some((w) => w.id === o.id && w.date === o.date && w.exercise === o.exercise && w.reps === o.reps && w.sets === o.sets)), "6. what was put in before kept as it was", all);
 
@@ -133,7 +133,7 @@ const status = async (p) => ((await p.textContent("#status")) || "").trim();
   ok(r.open && r.expanded === "true" && r.on === 10 && r.inBand && r.text === "10回", "7. its wheel open, on 10, taken", [r.open, r.on, r.text]);
   await p.click(press("ランジ")); await wait(p, 600);
   ok((await ls(p, "workouts")).some((w) => w.exercise === "ランジ" && w.reps === 10 && w.sets === 1 && w.date === DAY), "7. then 記録: ランジ 10 in");
-  ok((await line(p)) === "きょうのすきま運動：スクワット 6回・ランジ 10回", "7. the day's line, in the moves' order", await line(p));
+  ok((await line(p)) === null, "7. no day's line", await line(p));
 
   // 8. 320 wide: a wheel open (ヒップリフト), under its row and in the card; capsule and 記録 on one line; no sideways scroll
   await p.setViewportSize({ width: 320, height: 700 }); await wait(p, 500);

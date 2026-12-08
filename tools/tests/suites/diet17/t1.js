@@ -36,14 +36,12 @@ const avg7 = (ws, d) => { const xs = ws.filter((w) => w.id <= d && w.id >= D.add
   r = await txt(p, "#dt17Fry");
   ok(/^揚げ物・甘い飲みもの この7日 揚げ物 4 回 1,400 kcal・前の7日は 1 回・週2回までにすると、カロリーと脂質をおさえられます 甘い飲みもの 3 回 525 kcal・前の7日は 1 回・お茶や無糖のものにかえると、それだけで減らせます 食べたものの名前から数えています。$/.test(r) && (await p.locator("#dt17Fry .num.over").count()) === 2, "③ the 7 days", r);
 
-  // ⑤ 自重トレのステップアップ
+  // ⑤ 自重トレのステップアップ: taken out at the user's call (2026-12-08, tools/REMOVED.md): no card, nor its words or
+  // step buttons, though 自重 moves were done these 8 weeks; the 筋トレ put in kept
   await part(p, "workout");
-  r = await txt(p, "#dt17Ladder");
-  ok(/^自重トレのステップアップ 腕立て伏せ いまは 膝つき腕立て伏せ（ベスト 20 回） 壁腕立て伏せ 膝つき腕立て伏せ 腕立て伏せ 足上げ腕立て伏せ 20 回できたので、次は「腕立て伏せ」へ進めます。 スクワット いまは スクワット（ベスト 20 回） 椅子スクワット スクワット ブルガリアンスクワット ピストルスクワット スクワットで 30 回できたら、次は「ブルガリアンスクワット」へ（あと 10 回）。 プランク いまは プランク（ベスト 30 秒） 膝つきプランク プランク 片足プランク プランクで 90 秒できたら、次は「片足プランク」へ（あと 60 秒）。 この8週の記録から。/.test(r), "⑤ the steps", r);
-  ok((await p.locator("#dt17Ladder li.now").count()) === 3 && (await p.locator("#dt17Ladder .dt17-lad-up").count()) === 1, "⑤ the steps marked");
-  await p.click('#dt17Ladder button[aria-label="腕立て伏せを記録に入れる"]'); await p.waitForTimeout(300);
-  ok((await p.inputValue("#woType")) === "筋トレ" && (await p.inputValue("#woExercise")) === "腕立て伏せ", "⑤ a step put in the form", [await p.inputValue("#woType"), await p.inputValue("#woExercise")]);
-  await p.fill("#woExercise", ""); await p.evaluate(() => document.activeElement?.blur());
+  r = await p.evaluate(() => document.body.innerText);
+  ok(!(await p.$("#dt17Ladder")) && !(await p.$(".dt17-lad-btn")) && !/自重トレのステップアップ|ステップを押すと|を記録に入れる/.test(r) && (await ls(p, "workouts")).length === D.workouts().length,
+    "⑤ 自重トレのステップアップ gone, the 筋トレ put in kept", (await ls(p, "workouts")).length);
   // ⑥ ランの強さの配分: 20 km ゆっくり (6:30), 10 ふつう (5:30), 5 速め (5:00)
   const z = await W(p, "zones");
   r = await txt(p, "#dt17Zones");
@@ -59,7 +57,7 @@ const avg7 = (ws, d) => { const xs = ws.filter((w) => w.id <= d && w.id >= D.add
   ok(!(await p.$("#dt17Today")), "④ gone with つかれ, a knee and 6 days in a row");
   await put(p, "workouts", [...(await ls(p, "workouts")), { id: "sq", date: D.DAY, type: "筋トレ", exercise: "スクワット", reps: 30, sets: 2, createdAt: D.T(D.DAY, 11) }]); await part(p, "workout");
   ok(!(await p.$("#dt17Today")) && JSON.stringify((await ls(p, "bodyDays")).find((x) => x.id === D.DAY)?.pain) === '["knee","tired"]', "④ gone with 運動 done, the pains kept");
-  ok(/スクワット いまは スクワット（ベスト 30 回） .* 30 回できたので、次は「ブルガリアンスクワット」へ進めます。/.test(await txt(p, "#dt17Ladder")), "⑤ the next step ready", await txt(p, "#dt17Ladder"));
+  ok(!(await p.$("#dt17Ladder")) && (await ls(p, "workouts")).some((w) => w.id === "sq"), "⑤ gone with スクワット 30 回 put in too, kept");
 
   // ⑦ 脈拍の変化: taken out at the user's call (2026-11-24, tools/REMOVED.md), as 脈拍 can't be put in any more: no card, nor
   // its もくじ's line; the 脈拍 put in kept
