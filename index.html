@@ -16185,7 +16185,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const ws = sortedWeights().filter((r) => r.id >= from && r.id <= todayKey);
     for (const r of weights.items) if (isDay(r.id) && r.id >= from && r.id <= to && typeof r.intake === "number") byDay.set(r.id, r.intake); // (a day with its カロリー alone too)
     const days = [...byDay.values()].filter((k) => k >= 800);
-    if (days.length < 10 || ws.length < 5 || daysBetween(ws[0].id, ws[ws.length - 1].id) < 14) return { need: true, days: days.length, ws: ws.length };
+    if (days.length < 10 || ws.length < 5 || daysBetween(ws[0].id, ws[ws.length - 1].id) < 14) return { need: true }; // (its counts, said in 「…（いまは ○ 日・○ 回）。」: taken out with it, 2026-12-08)
     const intake = sum(days, (k) => k) / days.length, { slope } = fitLine(ws.map((r) => [daysBetween(from, r.id), num(r.kg)]));
     const kcal = Math.round((intake - slope * KCAL_PER_KG) / 10) * 10;
     return kcal >= 1000 && kcal <= 6000 ? { kcal, intake: Math.round(intake), days: days.length, perWeek: slope * 7 } : { odd: true };
@@ -16232,11 +16232,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       }
     }
     if (dietFour) { const r = dt4FatGoalRow(row); if (r) rows.push(r); } // (ダイエット その4 ⑩)
-    // ⑦
+    // ⑦ (while it can't be made: 「食事のカロリーを10日以上、体重を2週間のあいだに5回以上記録すると、体重の変化から出ます（いまは
+    // ○ 日・○ 回）。」 taken out at the user's call, 2026-12-08, tools/REMOVED.md; its name and 「—」 alone, no line under them)
     rows.push(row("推定メンテナンスカロリー", est.kcal ? `${fmtN(est.kcal)} kcal` : "—",
       est.kcal ? `最近4週間で食事を記録した ${est.days} 日の平均 ${fmtN(est.intake)} kcal と、体重の変化（${fmtWtPace(est.perWeek)}）から出しています。記録もれの日があると低めに出ます。`
-        : est.odd ? "出した値がふつうの範囲を外れました。食事を記録しきれていない日があるかもしれません。"
-        : `食事のカロリーを10日以上、体重を2週間のあいだに5回以上記録すると、体重の変化から出ます（いまは ${est.days} 日・${est.ws} 回）。`));
+        : est.odd ? "出した値がふつうの範囲を外れました。食事を記録しきれていない日があるかもしれません。" : null));
     // ⑧
     if (fc && fc.by && plan) {
       if (plan.noBase) rows.push(row("1日の摂取カロリー", "—", "メンテナンスカロリーを記録するか、身長・年齢・性別を入れると出ます。"));
@@ -25113,7 +25113,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 13:33"; // a0c47c1b (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 13:53"; // c8f7c6fc (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -55454,23 +55454,16 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (v !== dt4Start()) act(() => settings.set("dietStart", { date: v, updatedAt: Date.now() }));
   });
 
-  // ⑩ the weight 目標体脂肪率 comes to while the 除脂肪体重 stays as it is (the latest record with a 体脂肪率), against 目標
-  // 体重; made 目標体重 at a press (with 元に戻す). A row of 目標までの見通し (row: its own maker)
+  // ⑩ the weight 目標体脂肪率 comes to while the 除脂肪体重 stays as it is (the latest record with a 体脂肪率). A row of 目標
+  // までの見通し (row: its own maker). (Its words 「いまの除脂肪体重 ○ kg（○の記録）のまま、体脂肪率が ○% になる体重です。」 and
+  // 「目標体重（○ kg）より ○ kg 重め（軽め）です。」 with the press 「目標体重にする」: taken out at the user's call, 2026-12-08,
+  // tools/REMOVED.md; 「目標体重と同じです。」 kept, else nothing under the row)
   function dt4FatGoalRow(row) {
     const goal = fatTarget(), last = sortedWeights().filter((r) => num(r.fat) > 0 && r.id <= todayKey).pop();
     if (!(goal > 0) || !last) return null;
-    const lean = leanKg(last), kg = Math.round((lean / (1 - goal / 100)) * 10) / 10, target = wtTarget(), diff = target > 0 ? Math.round((kg - target) * 10) / 10 : null;
+    const kg = Math.round((leanKg(last) / (1 - goal / 100)) * 10) / 10, target = wtTarget(), diff = target > 0 ? Math.round((kg - target) * 10) / 10 : null;
     if (!(kg >= 20 && kg <= 300)) return null;
-    return row(`体脂肪率 ${fmtFat(goal)}% の体重`, `${fmtKg(kg)} kg`,
-      `いまの除脂肪体重 ${fmtKg(lean)} kg（${relLabel(last.id) || fmtShort(last.id)}の記録）のまま、体脂肪率が ${fmtFat(goal)}% になる体重です。`,
-      diff !== null && Math.abs(diff) < 0.1 ? "目標体重と同じです。"
-        : el("p", { class: "sub" }, diff !== null ? `目標体重（${fmtKg(target)} kg）より ${fmtKg(Math.abs(diff))} kg ${diff > 0 ? "重め" : "軽め"}です。` : null,
-          el("button", { type: "button", class: "btn ghost sm", onclick: () => dt4SetTarget(kg) }, "目標体重にする")));
-  }
-  function dt4SetTarget(kg) {
-    const prev = settings.get("weight");
-    act(() => settings.set("weight", { ...(prev || {}), target: kg, updatedAt: Date.now() }));
-    flash(`目標体重を ${fmtKg(kg)} kg にしました`, () => act(async () => { await (prev ? settings.set("weight", { ...prev, updatedAt: Date.now() }) : settings.remove("weight")); flash("元に戻しました"); }));
+    return row(`体脂肪率 ${fmtFat(goal)}% の体重`, `${fmtKg(kg)} kg`, diff !== null && Math.abs(diff) < 0.1 ? "目標体重と同じです。" : null);
   }
 
   // as each part is drawn
