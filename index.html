@@ -6127,6 +6127,9 @@ form.add .dt12-alt { grid-column: 1 / -1; margin-top: -4px; } /* (in 筋トレ's
 .dt16-mix-keys span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-inline-end: 4px; border-radius: 2px; vertical-align: -1px; }
 .dt16-p-t td { font-size: 12px; }
 .dt16-p-t thead th { font-size: 10px; letter-spacing: -.02em; }
+/* 部位ごとのセット数の推移 with no line under the table (どの部位も、この2週間でやっています。, said there when every 部位 had some:
+   taken out at the user's call, 2026-12-08, tools/REMOVED.md): the room under the table as under the line */
+.dt16-parts .dt13-t-wrap:last-child { padding-bottom: 12px; }
 .dt16-toc > summary { padding: 12px var(--space-2); font-weight: 600; cursor: pointer; }
 .dt16-toc-in { display: grid; gap: 8px; padding: 0 var(--space-2) 12px; }
 .dt16-toc-in > .sub { margin: 0; }
@@ -25109,7 +25112,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 16:50"; // 4699e329 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 16:57"; // 483613ef (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -58016,7 +58019,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren(box, el("div", { class: "card-head row-between" }, el("span", {}, "部位ごとのセット数の推移"), el("span", { class: "muted small" }, "8週")),
       el("div", { class: "dt13-t-wrap" }, el("table", { class: "dt13-t dt16-p-t" }, el("thead", {}, el("tr", {}, el("th", { scope: "col" }, el("span", { class: "sr-only" }, "部位")), r.weeks.map((s, i) => el("th", { scope: "col", class: i === 7 ? "now" : "" }, i === 7 && s <= todayKey && todayKey <= addDays(s, 6) ? "今週" : fmtMD(s))))),
         el("tbody", {}, r.rows.map((x) => el("tr", {}, el("th", { scope: "row" }, x.p), x.sets.map((v, i) => el("td", { class: i === 7 ? "now" : "", style: v ? `background: color-mix(in srgb, var(--c-workout) ${Math.round((v / top) * 45)}%, transparent)` : null }, v ? String(v) : "")))))) ),
-      el("p", { class: "sub dt12-card-foot" }, r.none.length ? `${r.none.join("・")}は、この2週間やっていません。` : "どの部位も、この2週間でやっています。"));
+      // (a 部位 of none the last 2 weeks, said under the table; with none such, no line: どの部位も、この2週間でやっています。,
+      // said there then, taken out at the user's call, 2026-12-08, tools/REMOVED.md)
+      r.none.length ? el("p", { class: "sub dt12-card-foot" }, `${r.none.join("・")}は、この2週間やっていません。`) : null);
   }
 
   // ⑦ 水分と次の朝の体重 (the 90 days' next mornings, the days at the 水分's 目標 against the others; its card on からだ):
