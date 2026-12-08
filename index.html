@@ -21976,10 +21976,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const left = (x, cls) => { const n = daysBetween(todayKey, x.d);
       return el("span", { class: cls, "aria-hidden": "true" }, n > 0 ? [el("small", {}, "あと"), el("b", {}, String(n)), el("small", {}, "日")] : el("b", { class: "today" }, "きょう")); };
     const key = (x, i) => `${i}|${x.t.e.id}|${x.d}`;
-    // (no plan ahead: the page empty. Its words, 「これからの予定はありません。予定の「カウントダウン」をオンにすると、ここに
-    // 出ます。」, taken out at the user's call, 2026-12-07, tools/REMOVED.md; with none marked but a plan ahead, the words
-    // under it too, 2026-12-08)
-    if (!xs.length) { setChildren($("cdPage")); return; }
+    // no plan ahead: 「予定はまだありません」 (the user's call, 2026-12-08: カウントダウンで予定がない場合、「予定はまだありません」
+    // と表示して, tools/REMOVED.md), in the card the page had for it before (its words then, 「これからの予定はありません。予定の
+    // 「カウントダウン」をオンにすると、ここに出ます。」, taken out at the user's call, 2026-12-07, the page left empty till
+    // this; with none marked but a plan ahead, the words under it too, 2026-12-08)
+    if (!xs.length) { setChildren($("cdPage"), el("div", { class: "card empty" }, "予定はまだありません")); return; }
     const top = xs[0], s0 = say(top);
     setChildren($("cdPage"),
       el("div", { class: "card cd-hero-card" },
@@ -25106,7 +25107,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 19:01"; // 2eb435f0 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 19:13"; // 46bdfbe6 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }

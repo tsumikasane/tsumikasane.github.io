@@ -3,7 +3,8 @@
 // 予定の編集の「写真 / 写真を追加 / チケットやチラシ、地図など。写真はこの端末だけに保存されます（ほかの端末には送られません）」
 // 機能を削除して」; 「カレンダーの予定の編集の「この予定を文字で送る」「日にち未定に戻す（延期）」「カレンダーのファイル（.ics）
 // で送る」機能を全て削除して」; 「カレンダーのカウントダウンの「この予定を複製」機能を削除して」, tools/REMOVED.md).
-// カウントダウン with no plan: nothing on its page (none of the words), still the countdowns' page. A plan reached from it (its
+// カウントダウン with no plan: none of the words, 「予定はまだありません」 alone on its page (the user's call, 2026-12-08: test
+// calcdnoplan), still the countdowns' page. A plan reached from it (its
 // day over the page, the plan pressed) and from the calendar: no 写真 (写真を追加, its words), この予定を文字で送る, 日にち未定に
 // 戻す（延期）, カレンダーのファイル（.ics）で送る nor この予定を複製 — この予定を削除 alone under its form. Kept: 複製 and 文字で
 // 送る in the long press on a plan in the day's list; a photo put in before, on the device and in 予定's 写真のある予定 (no
@@ -61,11 +62,11 @@ async function device(b, data, o = {}) {
 (async () => {
   const b = await chromium.launch();
 
-  // 1. カウントダウン, no plan at all: nothing on its page (no 「これからの予定はありません。…ここに出ます。」)
+  // 1. カウントダウン, no plan at all: no 「これからの予定はありません。…ここに出ます。」; 「予定はまだありません」 alone (2026-12-08)
   const e = await device(b, {});
   await e.click("#calCd"); await wait(e, 900);
   const v = await cdPage(e);
-  ok(v.tab === "countdown" && v.shown && v.title === "カウントダウン" && !v.n && v.page === "" && !v.said, "1. カウントダウン, no plan: nothing on its page (none of the words)", v);
+  ok(v.tab === "countdown" && v.shown && v.title === "カウントダウン" && !v.n && v.page === "予定はまだありません" && !v.said, "1. カウントダウン, no plan: none of the words, 「予定はまだありません」 alone", v);
 
   // 2. from カウントダウン: ライブ pressed, its day over the page, ライブ pressed: none of 写真, この予定を文字で送る, 日にち未定に
   // 戻す（延期）, カレンダーのファイル（.ics）で送る, この予定を複製 (この予定を削除 alone under its form)

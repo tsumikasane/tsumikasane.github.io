@@ -6,9 +6,10 @@
 // over the page, back to the page as it closes (a keyboard back on what it pressed); 戻る to the calendar. The page follows
 // the plans as they change; #countdown opens it. One today: きょう; none marked: the nearest plan alone (the words the list
 // had under it, 「カウントダウンにした予定はありません。いちばん近い予定です。…ここに出ます。」, taken out at the user's call,
-// 2026-12-08, the words alone: test calcdnearnote); no plan: the list's words (those taken out at the user's call, 2026-12-07: 「カレンダーのカウントダウンの「これからの
-// 予定はありません。予定の「カウントダウン」をオンにすると、ここに出ます。」の文言を削除して」, the words alone — nothing on the
-// page then). 320 wide, no sideways scroll; in the dark, readable. No page errors; the real notification server never asked
+// 2026-12-08, the words alone: test calcdnearnote); no plan: 「予定はまだありません」 alone (the user's call, 2026-12-08: test
+// calcdnoplan; the list's words before, 「これからの予定はありません。予定の「カウントダウン」をオンにすると、ここに出ます。」, taken
+// out at the user's call, 2026-12-07, the words alone). 320 wide, no sideways scroll; in the dark, readable. No page errors;
+// the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -140,12 +141,12 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
   ok(!v.foot && !/カウントダウンにした予定はありません|いちばん近い予定です|をオンにすると、ここに出ます/.test(v.page), "8. nothing under it (no 「カウントダウンにした予定はありません。…ここに出ます。」)", { foot: v.foot, page: v.page });
   await p.screenshot({ path: out + "/page-near.png" });
   await done(p);
-  // 9. no plan at all: 「これからの予定はありません。予定の「カウントダウン」をオンにすると、ここに出ます。」 taken out (the
-  // user's call, 2026-12-07, the words alone): nothing on the page, still the countdowns' page
+  // 9. no plan at all: 「予定はまだありません」 alone (the user's call, 2026-12-08; 「これからの予定はありません。予定の
+  // 「カウントダウン」をオンにすると、ここに出ます。」 taken out at the user's call, 2026-12-07), still the countdowns' page
   p = await device(b, {});
   v = await toPage(p);
-  ok(v.tab === "countdown" && v.shown && v.title === "カウントダウン" && !v.items.length && !v.empty && !v.foot && !v.page && !v.said,
-    "9. no plan: nothing on the page (no 「これからの予定はありません。…ここに出ます。」)", { tab: v.tab, shown: v.shown, title: v.title, n: v.items.length, empty: v.empty, foot: v.foot, page: v.page, said: v.said });
+  ok(v.tab === "countdown" && v.shown && v.title === "カウントダウン" && !v.items.length && v.empty === "予定はまだありません" && v.page === "予定はまだありません" && !v.foot && !v.said,
+    "9. no plan: 「予定はまだありません」 alone (no 「これからの予定はありません。…ここに出ます。」)", { tab: v.tab, shown: v.shown, title: v.title, n: v.items.length, empty: v.empty, foot: v.foot, page: v.page, said: v.said });
   await done(p);
   // 10. 320 wide
   p = await device(b, DATA, "calendar", { viewport: { width: 320, height: 700 } });

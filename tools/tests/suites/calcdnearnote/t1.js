@@ -3,7 +3,8 @@
 // for カウントダウン and plans ahead, the words that were under the nearest plan said nowhere on the page: the nearest a day
 // ahead, the nearest today, 320 wide. No room left: the page ends at the nearest plan's card. Kept: that card (its name, its
 // day and time, the days left; pressed, its day over the page, back to the page as it closes), the button at 月・週's right,
-// the page with plans marked, nothing on the page with no plan; the plans as they were. No sideways scroll at 320 wide; no
+// the page with plans marked, 「予定はまだありません」 alone with no plan (the user's call, 2026-12-08: test calcdnoplan); the
+// plans as they were. No sideways scroll at 320 wide; no
 // errors, the real notification server never asked. (The plans here are made up)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -85,10 +86,10 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
   ok(v.hero?.name === "ゼミ発表" && v.hero.left === "あと7日" && none(v) && snug(v), "6. one marked: it large, none of the words (as before)", { hero: v.hero, said: v.said, kids: v.kids });
   await done(p);
 
-  // 7. kept: no plan: nothing on the page (as before)
+  // 7. no plan: 「予定はまだありません」 alone (the user's call, 2026-12-08), none of the words
   p = await device(b, []);
   v = await toPage(p);
-  ok(v.tab === "countdown" && v.shown && !v.kids.length && !v.page && !v.said, "7. no plan: nothing on the page (as before)", { tab: v.tab, kids: v.kids, page: v.page, said: v.said });
+  ok(v.tab === "countdown" && v.shown && J(v.kids) === J(["card empty"]) && v.page === "予定はまだありません" && !v.said, "7. no plan: 「予定はまだありません」 alone, none of the words", { tab: v.tab, kids: v.kids, page: v.page, said: v.said });
   await done(p);
 
   // 8. 320 wide (none marked): none of it, no room left, nothing out sideways
