@@ -5805,8 +5805,6 @@ ul.list > li.btn-row { padding: 0; }
 .dt9-trip-bar { flex: none; }
 .dt9-trip-bar i { background: var(--c-workout); }
 .dt9-trip-ends { display: flex; justify-content: space-between; font-size: var(--t-foot); color: var(--muted); }
-.dt9-burn { margin: -4px 0 0; }
-.dt9-burn[hidden] { display: none; }
 .dt9-badge-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .dt9-badge-grid li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border-radius: 12px; background: var(--fill); text-align: center; color: var(--muted); }
 .dt9-badge-grid li.ok { background: color-mix(in srgb, #ffcc00 22%, var(--surface)); color: var(--fg); }
@@ -13351,13 +13349,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       (w.type === "ランニング" || w.type === "ウォーキング") && paceOf(w) > 0 ? fmtPace(paceOf(w)) : null, // (④ the pace, the user's call)
       num(w.kcal) > 0 ? `${fmtN(w.kcal)} kcal` : null].filter(Boolean).join("・"));
   }
-  // the 7 days up to the day shown (the user's call: they were always today's, the day shown left out when it wasn't today)
-  const weekWord = (d) => (d === todayKey ? "この7日間" : `${fmtMD(addDays(d, -6))}〜${fmtMD(d)}`);
-  function weekMinutes(end = todayKey) {
-    const start = addDays(end, -6);
-    const inWeek = workouts.items.filter((w) => w.date >= start && w.date <= end);
-    return { minutes: sum(inWeek, (w) => w.minutes), days: new Set(inWeek.map((w) => w.date)).size };
-  }
+  // (the 7 days up to the day shown, said under the day's records as 「この7日間 ○ 分、○ 日」 (「○/○〜○/○ …」 for a day before
+  // today): taken out at the user's call, 2026-12-08, tools/REMOVED.md)
   // ---------- ランレベル: the distance run so far, as levels (the user's call: as a running app has them) ----------
   // every ランニング's 距離 added up, all of them so far; one without a 距離 doesn't count. The levels are famous distances
   // reached, as milestones (the user's call, 2026-11-27, in place of the gems of 2026-11-24, tools/REMOVED.md): the half
@@ -13693,12 +13686,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         delButton(() => removeWithUndo(workouts, w.id), "削除", `${w.type} ${workoutDetail(w)}`.trim())
       ));
     }
-    // the day's time, 筋トレ's sets (the user's call: a day of 筋トレ alone said 「この日 0 分」) and 消費カロリー, then the week
-    const total = sum(items, (w) => w.minutes), sets = sum(items.filter((w) => w.exercise), (w) => w.sets), kc = items.map(woKcalOf), burnt = sum(kc, (k) => k.v);
-    const day = [total ? durText(total) : null, sets ? `筋トレ ${sets} セット` : null, dietFour ? dt4VolWord(items) : null, burnt ? `消費 ${kc.some((k) => k.est && k.v > 0) ? "約 " : ""}${fmtN(burnt)} kcal` : null].filter(Boolean);
-    if (day.length) { day[0] = "この日 " + day[0]; day[day.length - 1] += `（${items.length} 件）`; }
-    const wk = weekMinutes(viewDate);
-    setChildren($("workoutTotal"), dotParts([...day, `${weekWord(viewDate)} ${durText(wk.minutes)}、${wk.days} 日`]));
+    // (under the day's records, its time, 筋トレ's sets and 消費カロリー with how many, 「この日 筋トレ ○ セット」「消費 約 ○ kcal
+    // （○ 件）」 (「この日 ○ 分」 too), and the 7 days', 「この7日間 ○ 分、○ 日」: taken out at the user's call, 2026-12-08,
+    // tools/REMOVED.md. What is left of the line, its 総負荷量 (ダイエット その4), kept; nothing left, the line hidden, no room
+    // left. It stays where 上に出す (ダイエット その19) puts things under)
+    const vol = dietFour ? dt4VolWord(items) : null;
+    setChildren($("workoutTotal"), vol ? dotParts([vol]) : null);
+    $("workoutTotal").hidden = !vol;
     renderWoMenu();
     // ①〜⑩ (the user's calls, 2026-11-10)
     draw(renderWoLast); draw(syncWoKcal); draw(() => renderWoBalance(items)); draw(renderRunMonth); draw(renderWoWeek); draw(renderWoParts); draw(renderWoBest); draw(renderWoChart);
@@ -25116,7 +25110,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 16:11"; // 844c34eb (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 16:24"; // 0047a94a (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -56432,16 +56426,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑥ 距離ごとのベスト: taken out at the user's call (2026-11-19, tools/REMOVED.md)
 
-  // ⑦ 消費カロリーを食べものに: the day's (as its line has it) as ごはん and おにぎり, and the 7 days' as 体脂肪 (7,200 kcal a kg)
-  function renderDt9Burn() {
-    let p = $("dt9Burn");
-    if (!p) { p = el("p", { class: "muted small dt9-burn", id: "dt9Burn", hidden: true }); $("workoutTotal").after(p); }
-    const day = sum(workouts.items.filter((w) => w.date === viewDate).map(woKcalOf), (k) => k.v), week = sum(workouts.items.filter((w) => isDay(w.date || "") && w.date > addDays(viewDate, -7) && w.date <= viewDate).map(woKcalOf), (k) => k.v);
-    p.hidden = !(day > 0 || week > 0);
-    if (p.hidden) return;
-    setChildren(p, day > 0 ? el("span", { class: "phrase" }, keepUnits(`この日の消費 約 ${fmtN(day)} kcal は、ごはん（茶わん1杯）${fmtNum(day / 234)} 杯・おにぎり ${fmtNum(day / 180)} 個ぶん。`)) : null,
-      week > 0 ? el("span", { class: "phrase" }, keepUnits(`この7日の ${fmtN(week)} kcal は、体脂肪 約 ${(week / 7200).toFixed(2)} kg ぶんです。`)) : null);
-  }
+  // ⑦ 消費カロリーを食べものに (under the day's records, 「この日の消費 約 ○ kcal は、ごはん（茶わん1杯）○ 杯・おにぎり ○ 個ぶん。」
+  // and 「この7日の ○ kcal は、体脂肪 約 ○ kg ぶんです。」): taken out at the user's call, 2026-12-08, tools/REMOVED.md, its words
+  // being all it had. The records it read are kept as they are
 
   // ⑧ 月のレポート (the month of the day shown, as a page for the browser's print or PDF: 体重 with its picture, 体脂肪率, 血圧,
   // 食事, 運動, 歩数・睡眠・水分 and the latest 健康診断; its link 「○月のレポートを印刷・PDFにする」 under からだ's cards): taken
@@ -56493,7 +56480,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // as each part is drawn
   function renderDt9Meal() { draw(renderDt9MealMonth); } // (② この日の食事を画像にする: taken out, 2026-12-06)
-  function renderDt9Wo() { draw(renderDt9Rel); draw(renderDt9Trip); draw(renderDt9Burn); }
+  function renderDt9Wo() { draw(renderDt9Rel); draw(renderDt9Trip); } // (⑦'s words: taken out, 2026-12-08)
   function renderDt9Body() { draw(renderDt9Badges); } // (⑧'s link: taken out, 2026-11-27)
   dietNine = true;
 

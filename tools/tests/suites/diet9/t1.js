@@ -85,9 +85,9 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   ok(/191 km/.test(r) && /いま 静岡と浜松のあいだ/.test(r) && /浜松まで あと 59 km/.test(r) && /通った町：横浜（10\/2）・小田原（10\/2）・静岡（11\/5）/.test(r), "⑤ where", r);
   // ⑥ 距離ごとのベスト: taken out at the user's call (2026-11-19, tools/REMOVED.md)
   ok(!(await p.$("#dt9Dist")), "⑥ gone");
-  // ⑦ 消費カロリーを食べものに
-  r = await txt(p, "#dt9Burn");
-  ok(/この日の消費 約 \d+ kcal は、ごはん（茶わん1杯）\d+(\.\d)? 杯・おにぎり \d+(\.\d)? 個ぶん/.test(r) && /この7日の [\d,]+ kcal は、体脂肪 約 0\.\d\d kg ぶんです/.test(r), "⑦ as foods", r);
+  // ⑦ 消費カロリーを食べものに: taken out at the user's call (2026-12-08, tools/REMOVED.md, its words being all it had): no
+  // 「この日の消費 約 ○ kcal は、ごはん（茶わん1杯）…」 nor 「この7日の ○ kcal は、体脂肪 約 ○ kg ぶんです。」
+  ok(!(await p.$("#dt9Burn")) && !/ごはん（茶わん1杯）|おにぎり [\d.]+ 個ぶん|体脂肪 約 [\d.]+ kg ぶん/.test(await txt(p, "#part-workout")), "⑦ gone");
   // ⑩ a new badge (1万歩), said once
   await p.fill("#dt4StepIn", "10500"); await p.press("#dt4StepIn", "Tab"); await p.waitForTimeout(500);
   await part(p, "weight"); await p.waitForTimeout(500);
