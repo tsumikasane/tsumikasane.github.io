@@ -6441,7 +6441,22 @@ dialog.meal-rec::backdrop { background: var(--bg); }
 .plan-row .sub .btn { margin-top: 4px; }
 .plan-warn { color: var(--warn); }
 .wt-review .ch-table { padding-top: 4px; }
-.wt-review th small { margin-inline-start: 4px; color: var(--muted); font-weight: 400; }
+/* (in the card's width, nothing to slide sideways: the user's call, 2026-12-08: each column's unit under its name, the
+   values alone, the 回 under the 週 or 月; as it gets narrow a name goes on two lines at its own place (平均・体重,
+   体脂肪・率), and on the narrowest phones the numbers are a little smaller and a 週 or 月 goes on two lines too
+   (11/29〜・12/5, 2025年・12月), never inside a number) */
+.wt-review th, .wt-review td { padding: 6px 3px; }
+.wt-review tr > :first-child { padding-inline-start: 0; }
+.wt-review tr > :last-child { padding-inline-end: 0; }
+.wt-review thead th { vertical-align: bottom; white-space: normal; font-size: var(--t-cap); line-height: 1.25; }
+.wt-review thead th:first-child::after { content: "\00a0"; display: block; }
+.wt-review th span { display: inline-block; white-space: nowrap; }
+.wt-review tr > :nth-child(5) { text-align: center; }
+.wt-review th small { display: block; color: var(--muted); font-size: var(--t-cap); font-weight: 400; line-height: 1.25; }
+@media (max-width: 374px) {
+  .wt-review table { font-size: var(--t-foot); }
+  .wt-review tbody th { white-space: normal; }
+}
 .photo-add { position: relative; }
 .photo-add:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
 .photo-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
@@ -16254,22 +16269,27 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       let s = addDays(todayKey, -((parseYmd(todayKey).getDay() - weekStart() + 7) % 7));
       for (let i = 0; i < 8; i++, s = addDays(s, -7)) {
         const e = addDays(s, 6);
-        ps.push({ from: s, to: e, label: i === 0 ? "今週" : `${fmtMD(s)}〜${monthOf(s) === monthOf(e) ? Number(e.slice(8)) : fmtMD(e)}` });
+        ps.push({ from: s, to: e, when: i === 0 ? ["今週"] : [`${fmtMD(s)}〜`, `${monthOf(s) === monthOf(e) ? Number(e.slice(8)) : fmtMD(e)}`] });
       }
     } else {
       let ym = monthOf(todayKey);
-      for (let i = 0; i < 6; i++, ym = addMonths(ym, -1)) ps.push({ from: ym + "-01", to: `${ym}-${pad(daysInMonth(ym))}`, label: i === 0 ? "今月" : ym.slice(0, 4) === todayKey.slice(0, 4) ? `${Number(ym.slice(5))}月` : `${ym.slice(0, 4)}年${Number(ym.slice(5))}月` });
+      for (let i = 0; i < 6; i++, ym = addMonths(ym, -1)) ps.push({ from: ym + "-01", to: `${ym}-${pad(daysInMonth(ym))}`, when: i === 0 ? ["今月"] : ym.slice(0, 4) === todayKey.slice(0, 4) ? [`${Number(ym.slice(5))}月`] : [`${ym.slice(0, 4)}年`, `${Number(ym.slice(5))}月`] });
     }
     for (const p of ps) {
       const rs = all.filter((r) => r.id >= p.from && r.id <= p.to), fs = rs.filter((r) => num(r.fat) > 0);
       p.n = rs.length; p.kg = rs.length ? sum(rs, (r) => r.kg) / rs.length : null; p.fat = fs.length ? sum(fs, (r) => r.fat) / fs.length : null;
       Object.assign(p, bd3PeriodMore(p.from, p.to)); // (からだ その3 ⑩ 運動 and 摂取)
     }
-    setChildren($("wtReviewTable"), el("thead", {}, el("tr", {}, el("th", { scope: "col" }, wtReviewBy === "week" ? "週" : "月"), el("th", { scope: "col" }, "平均体重"), el("th", { scope: "col" }, "前から"), el("th", { scope: "col" }, "体脂肪率"), el("th", { scope: "col" }, "運動"), el("th", { scope: "col" }, "摂取（kcal）"))),
+    // (in the card's width, nothing to slide sideways: the user's call, 2026-12-08: each column's unit under its name and
+    // the values alone, the 回 under the 週 or 月; narrower, a name, a 週 or a 月 goes on two lines, only at its own places
+    // (平均・体重, 体脂肪・率, 11/29〜・12/5, 2025年・12月), never inside a number)
+    const parts = (xs) => xs.map((x) => el("span", {}, x));
+    const col = (name, unit) => el("th", { scope: "col" }, parts(name), unit ? el("small", {}, unit) : null);
+    setChildren($("wtReviewTable"), el("thead", {}, el("tr", {}, col([wtReviewBy === "week" ? "週" : "月"]), col(["平均", "体重"], "kg"), col(["前から"], "kg"), col(["体脂肪", "率"], "%"), col(["運動"], "日"), col(["摂取"], "kcal"))),
       el("tbody", {}, ps.map((p, i) => {
         const before = ps[i + 1], d = p.kg !== null && before?.kg != null ? p.kg - before.kg : null;
-        return el("tr", { class: i === 0 ? "cur" : "" }, el("th", { scope: "row" }, p.label, p.n ? el("small", {}, ` ${p.n}回`) : null),
-          el("td", {}, p.kg === null ? "—" : `${fmtKg(p.kg)} kg`), el("td", {}, d === null ? "—" : `${signed(d)} kg`), el("td", {}, p.fat === null ? "—" : `${fmtFat(p.fat)}%`), el("td", {}, p.wo ? `${p.wo}日` : "—"), el("td", {}, p.kcal ? fmtN(Math.round(p.kcal)) : "—"));
+        return el("tr", { class: i === 0 ? "cur" : "" }, el("th", { scope: "row" }, parts(p.when), p.n ? el("small", {}, `${p.n}回`) : null),
+          el("td", {}, p.kg === null ? "—" : fmtKg(p.kg)), el("td", {}, d === null ? "—" : signed(d)), el("td", {}, p.fat === null ? "—" : fmtFat(p.fat)), el("td", {}, p.wo ? String(p.wo) : "—"), el("td", {}, p.kcal ? fmtN(Math.round(p.kcal)) : "—"));
       })));
   }
 
@@ -25088,7 +25108,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 11:11"; // 628f9bba (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 11:35"; // 29587c6c (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
