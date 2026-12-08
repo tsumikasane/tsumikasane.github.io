@@ -16163,10 +16163,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!have.some(([k]) => k === sizeKey)) sizeKey = [...all].reverse().map((r) => have.find(([k]) => num(r[k]) > 0)).find(Boolean)[0];
     setChildren($("sizePick"), have.map(([k, name]) => el("button", { type: "button", "aria-pressed": String(k === sizeKey), onclick: () => { sizeKey = k; renderSizePlot(); } }, name)));
     sizeChart.render();
-    const name = SIZES.find(([k]) => k === sizeKey)[1], recs = all.filter((r) => num(r[sizeKey]) > 0), last = recs[recs.length - 1];
+    const recs = all.filter((r) => num(r[sizeKey]) > 0), last = recs[recs.length - 1];
     const inRange = recs.filter((r) => r.id >= rangeStart() && r.id <= todayKey), first = inRange[0];
-    setChildren($("sizeNote"), phrases([`${name} ${fmtCm(last[sizeKey])} cm（${relLabel(last.id) || fmtShort(last.id)}）`,
-      inRange.length > 1 && inRange.includes(last) ? `${rangeLabel()}で ${signed(num(last[sizeKey]) - num(first[sizeKey]))} cm` : null, bodyTwo ? bd2SizeNote(sizeKey, last) : null])); // (その2 ⑥)
+    // (the latest and its day, 「ウエスト ○ cm（きょう）」, taken out at the user's call, 2026-12-08, tools/REMOVED.md: what
+    // is left of the line, the change over the period and its goal, kept; nothing left, the line hidden, no room left)
+    const note = [inRange.length > 1 && inRange.includes(last) ? `${rangeLabel()}で ${signed(num(last[sizeKey]) - num(first[sizeKey]))} cm` : null, bodyTwo ? bd2SizeNote(sizeKey, last) : null].filter(Boolean); // (その2 ⑥)
+    setChildren($("sizeNote"), phrases(note));
+    $("sizeNote").hidden = !note.length;
   }
 
   // (⑥ 測り忘れのお知らせ, settings weightRemind: in つみかさね's 毎日の記録のお知らせ since 2026-11-23, the user's call;
@@ -25108,7 +25111,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 11:35"; // 29587c6c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 12:01"; // fb2b1ad4 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }

@@ -64,8 +64,9 @@ const sizeLook = (p) => p.evaluate(() => {
   let s = await sizeLook(p);
   ok(J(s.fields) === J(FIVE) && s.own === 0 && !s.form.includes("ふくらはぎ"), "3. today's サイズ: the five, no ふくらはぎ", s);
 
-  // 4. the plot: ウエスト alone to pick (no ふくらはぎ), its last under it
-  ok(J(s.picks) === J(["ウエスト"]) && s.note && s.note.startsWith("ウエスト77.8cm"), "4. the plot: ウエスト alone, 77.8 cm (no ふくらはぎ)", { picks: s.picks, note: s.note });
+  // 4. the plot: ウエスト alone to pick (no ふくらはぎ), its change and its goal under it (「ウエスト ○ cm（きょう）」 there taken out
+  // at the user's call, 2026-12-08)
+  ok(J(s.picks) === J(["ウエスト"]) && s.note === "1か月で−0.2cm・目標76.0cmまで、あと1.8cm", "4. the plot: ウエスト alone (no ふくらはぎ), its change and goal under it", { picks: s.picks, note: s.note });
 
   // 5. a day with the part's cm (12/2): the five, its ウエスト; saved with its 体重 changed, the part's 36.5 kept
   await goDay(p, Y1, "#sec-diet");

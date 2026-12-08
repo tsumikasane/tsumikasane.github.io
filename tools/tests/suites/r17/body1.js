@@ -86,9 +86,11 @@ const fmtN = (n) => n.toLocaleString("en-US");
   const mrows = await p.evaluate(() => [...document.querySelectorAll("#wtReviewTable tbody tr")].map((tr) => tr.innerText.replace(/\s+/g, " ").trim()));
   ok(mrows.length === 6 && mrows[0].startsWith("今月") && mrows[1].startsWith("10月") && mrows[3].startsWith("8月") && mrows[3].endsWith("— — —"), "⑨ 6 months", mrows.slice(0, 4));
   // ⑤ the size plot
-  ok(await txt(p, "#sizePick") === "ウエスト 二の腕" && (await txt(p, "#sizeNote")).startsWith("ウエスト 78.0 cm（きょう）"), "⑤ the size plot: " + await txt(p, "#sizePick") + " | " + await txt(p, "#sizeNote"));
+  // (under it, 「ウエスト ○ cm（きょう）」 taken out at the user's call, 2026-12-08: the change over 1か月 kept)
+  const waists = weights.filter((r) => r.waist && r.id >= addDays(today, -29)), dW = waists[waists.length - 1].waist - waists[0].waist;
+  ok(await txt(p, "#sizePick") === "ウエスト 二の腕" && await txt(p, "#sizeNote") === `1か月で ${dW < 0 ? "−" : "+"}${Math.abs(dW).toFixed(1)} cm`, "⑤ the size plot: " + await txt(p, "#sizePick") + " | " + await txt(p, "#sizeNote"));
   await p.locator('#sizePick button:has-text("二の腕")').click(); await p.waitForTimeout(100);
-  ok((await txt(p, "#sizeNote")).startsWith("二の腕 30.5 cm") && (await p.getAttribute("#sizeChart", "aria-label")).startsWith("二の腕の推移グラフ"), "⑤ 二の腕 picked: " + await txt(p, "#sizeNote"));
+  ok(await txt(p, "#sizeNote") === "1か月で ±0.0 cm" && (await p.getAttribute("#sizeChart", "aria-label")).startsWith("二の腕の推移グラフ"), "⑤ 二の腕 picked: " + await txt(p, "#sizeNote"));
 
   // ②⑧ a 期限 set under the gear
   await p.locator("#wtSettings").click(); await p.waitForTimeout(500);
