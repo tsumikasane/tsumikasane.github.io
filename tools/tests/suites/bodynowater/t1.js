@@ -3,7 +3,8 @@
 // その日はもう届きません。」という文言と機能を削除して」): からだ その3 ⑤, gone from the gear (its head, the switch, はじまり,
 // おわり, 間隔 and the words under them, no gap left), and no 水分をとりましょう made nor sent to the notification server
 // (the test's own), even with it set on before. Kept: what was set (settings bd3Water) as it was, the day's 水分 and its
-// 目標, 寝る時刻のお知らせ (its fields and line, its alarms made and sent). No errors; the real server never asked
+// 目標, 寝る時刻のお知らせ (its fields, its alarms made and sent; the line under it, on, 「毎日 ○:○○ に、この端末に届きます。」,
+// taken out at the user's call, 2026-12-08, tools/REMOVED.md, the line hidden). No errors; the real server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -21,17 +22,18 @@ const DATA = {
 };
 const WORDS = ["水分のお知らせ", "決めた時間のあいだ、何時間かごとに水分をとるようお知らせします。", "その日の水分が目標に届くと、その日はもう届きません。", "時間ごと、この端末に届きます", "目標に届いた日は止まります"];
 const setting = (p, id) => p.evaluate(({ P, id }) => (JSON.parse(localStorage.getItem(P + "settings") || "[]").find((x) => x.id === id) || null), { P, id });
-// the gear: its heads, 水分のお知らせ's own, the sheet's words; 寝る時刻のお知らせ, what's under its line and how far; and, for
+// the gear: its heads, 水分のお知らせ's own, the sheet's words; 寝る時刻のお知らせ, what's under its last piece (its line, or its
+// fields while the line is hidden, as it is on since 2026-12-08) and how far; and, for
 // the gap, サイズと体型写真のお知らせ's last piece (its line, or its fields while the line is hidden, as it is off since
 // 2026-12-08) with 基礎代謝の計算 straight under it
 const look = (p) => p.evaluate(() => {
   const shown = (n) => !!n && !n.hidden && getComputedStyle(n).display !== "none";
   const vis = (n) => { while (n && !shown(n)) n = n.nextElementSibling; return n; };
   const gap = (a, b) => (a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null);
-  const sheet = document.getElementById("daySheet"), bf = document.getElementById("bd3BedFoot"), bn = vis(bf.nextElementSibling);
+  const sheet = document.getElementById("daySheet"), bf0 = document.getElementById("bd3BedFoot"), bf = shown(bf0) ? bf0 : document.getElementById("bd3BedForm"), bn = vis(bf.nextElementSibling);
   const sf0 = document.getElementById("dt11SizeFoot"), sf = shown(sf0) ? sf0 : document.getElementById("dt11SizeForm"), sn = vis(sf.nextElementSibling);
   return { heads: [...sheet.querySelectorAll("h3")].map((h) => h.textContent.trim()), own: ["bd3WaterForm", "bd3WaterOn", "bd3WaterFrom", "bd3WaterTo", "bd3WaterEvery", "bd3WaterFoot"].filter((id) => document.getElementById(id)),
-    text: sheet.innerText.replace(/\s+/g, ""), bed: { on: document.getElementById("bd3BedOn").checked, at: document.getElementById("bd3BedAt").value, foot: bf.textContent, shown: shown(bf) },
+    text: sheet.innerText.replace(/\s+/g, ""), bed: { on: document.getElementById("bd3BedOn").checked, at: document.getElementById("bd3BedAt").value, foot: bf0.textContent, shown: shown(bf0) },
     next: bn ? `${bn.tagName}:${bn.textContent.trim()}` : null, gap: gap(bf, bn), ref: sn ? `${sn.tagName}:${sn.textContent.trim()}` : null, refGap: gap(sf, sn) };
 });
 (async () => {
@@ -48,11 +50,11 @@ const look = (p) => p.evaluate(() => {
   await p.click("#wtSettings"); await wait(p, 900); await p.locator("#bd3BedForm").scrollIntoViewIfNeeded(); await wait(p, 300);
 
   // 1. the gear: no 水分のお知らせ (head, お知らせ, はじまり, おわり, 間隔, the words under them), set on before as it was; 寝る時刻の
-  // お知らせ as before, サイズと体型写真のお知らせ straight under its line, as far as 基礎代謝の計算 is under サイズと体型写真の
-  // お知らせ's last piece
+  // お知らせ as before (its line hidden: 「毎日 ○:○○ に、この端末に届きます。」 taken out, 2026-12-08), サイズと体型写真の
+  // お知らせ straight under its fields, as far as 基礎代謝の計算 is under サイズと体型写真のお知らせ's last piece
   let s = await look(p);
   ok(!s.heads.includes("水分のお知らせ") && !s.own.length && !WORDS.some((w) => s.text.includes(w)), "1. no 水分のお知らせ (お知らせ, はじまり, おわり, 間隔, 「決めた時間のあいだ、…もう届きません。」)", { heads: s.heads, own: s.own, words: WORDS.filter((w) => s.text.includes(w)) });
-  ok(s.heads.includes("寝る時刻のお知らせ") && s.bed.on && s.bed.at === "23:30" && s.bed.shown && s.bed.foot === "毎日 23:30 に、この端末に届きます。", "1. 寝る時刻のお知らせ as before (on, 23:30, its line)", s.bed);
+  ok(s.heads.includes("寝る時刻のお知らせ") && s.bed.on && s.bed.at === "23:30" && !s.bed.shown && s.bed.foot === "" && !s.text.includes("この端末に届きます"), "1. 寝る時刻のお知らせ as before (on, 23:30), no 「毎日 23:30 に、この端末に届きます。」", s.bed);
   ok(s.next === "H3:サイズと体型写真のお知らせ" && s.ref === "H3:基礎代謝の計算" && s.gap === s.refGap, "1. サイズと体型写真のお知らせ straight under 寝る時刻のお知らせ, no gap left", { next: s.next, gap: s.gap, ref: s.ref, refGap: s.refGap });
 
   // 2. sent to the notification server (寝る時刻 off and on: the alarms go): no 水分をとりましょう; 寝る時刻's 7 nights there

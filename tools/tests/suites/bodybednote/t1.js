@@ -1,8 +1,10 @@
 // からだ (the user's call, 2026-12-06, asked twice: 「ダイエットのからだページの設定の「決めた時刻に、そろそろ寝る時間だと
 // お知らせします（この7日の平均の睡眠時間つき）。」という文言を削除して」): under 設定's 寝る時刻のお知らせ, off, the words
 // gone: the line hidden, サイズと体型写真のお知らせ straight under the fields, as far as under another (no gap left), off again
-// too. Kept: お知らせ and 時刻 (kept as set), on's 「毎日 ○ に、この端末に届きます。」, and on with the notifications not set up
-// here, what to do. No sideways scroll at 320 wide. The notification server here one of the test's own; no errors, the
+// too. On, this device getting them, its 「毎日 ○:○○ に、この端末に届きます。」 gone as well (the user's call, 2026-12-08:
+// 「からだページの「毎日 ○:○○ に、この端末に届きます。」の文言を削除して」, 時刻は○にしています, asked twice): the line hidden
+// then too, no gap left, at another time as well. Kept: お知らせ and 時刻 (kept as set), and on with the notifications not set
+// up here, what to do. No sideways scroll at 320 wide. The notification server here one of the test's own; no errors, the
 // real one never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -25,7 +27,7 @@ const look = (p) => p.evaluate(() => {
     gap: gap(form, next), ref: refNext ? `${refNext.tagName}:${refNext.textContent.trim()}` : null, refGap: gap(ref, refNext), sheet: document.getElementById("daySheet").innerText.replace(/\s+/g, ""),
     side: document.documentElement.scrollWidth - innerWidth };
 });
-const said = (s) => GONE.filter((w) => s.sheet.includes(w));
+const said = (s) => [...GONE.filter((w) => s.sheet.includes(w)), ...(s.sheet.match(/毎日\d{1,2}:\d{2}に、この端末に届きます/g) || [])];
 async function device(b, data, here, o = {}) {
   const p = await phone(b, at("10:00", DAY), { deviceScaleFactor: 1, ...o });
   p.real = [];
@@ -50,18 +52,20 @@ async function device(b, data, here, o = {}) {
   ok(s.foot.hidden && !s.foot.shown && s.foot.text === "" && !said(s).length, "1. no 「決めた時刻に、そろそろ寝る時間だとお知らせします（この7日の平均の睡眠時間つき）。」, the line hidden", { foot: s.foot, said: said(s) });
   ok(s.next === "H3:サイズと体型写真のお知らせ" && s.ref === "H3:メンテナンスカロリーの計算" && s.gap === s.refGap, "1. サイズと体型写真のお知らせ straight under, no gap left", { next: s.next, gap: s.gap, ref: s.ref, refGap: s.refGap });
 
-  // 2. on (this device getting them): kept; 「毎日 23:00 に、この端末に届きます。」 under it, as before
+  // 2. on (this device getting them): kept; no 「毎日 23:00 に、この端末に届きます。」, the line hidden; サイズと体型写真のお知らせ
+  // straight under, no gap left
   await p.locator("#bd3BedOn").click({ force: true }); await wait(p, 600);
   let set = await setting(p, "bd3Bed");
   s = await look(p);
   ok(set?.on === true && (set.at ?? "23:00") === "23:00" && s.on && !s.off, "2. on: kept (23:00)", set);
-  ok(s.foot.shown && s.foot.text === "毎日 23:00 に、この端末に届きます。" && !said(s).length, "2. 「毎日 23:00 に、この端末に届きます。」 as before", s.foot);
+  ok(s.foot.hidden && !s.foot.shown && s.foot.text === "" && !said(s).length, "2. on: no 「毎日 23:00 に、この端末に届きます。」, the line hidden", { foot: s.foot, said: said(s) });
+  ok(s.next === "H3:サイズと体型写真のお知らせ" && s.gap === s.refGap, "2. on: サイズと体型写真のお知らせ straight under, no gap left", { next: s.next, gap: s.gap, refGap: s.refGap });
 
-  // 3. at 22:30: kept, its line with it
+  // 3. at 22:30: kept; still no words, the line hidden
   await p.fill("#bd3BedAt", "22:30"); await p.dispatchEvent("#bd3BedAt", "change"); await wait(p, 500);
   set = await setting(p, "bd3Bed");
   s = await look(p);
-  ok(set?.on === true && set.at === "22:30" && s.foot.text === "毎日 22:30 に、この端末に届きます。", "3. 22:30: kept, 「毎日 22:30 に、この端末に届きます。」", { set, foot: s.foot });
+  ok(set?.on === true && set.at === "22:30" && s.foot.hidden && s.foot.text === "" && !said(s).length && s.gap === s.refGap, "3. 22:30: kept; no 「毎日 22:30 に、この端末に届きます。」, no gap", { set, foot: s.foot, said: said(s) });
 
   // 4. off again: kept (22:30); still no words, the line hidden, no gap
   await p.locator("#bd3BedOn").click({ force: true }); await wait(p, 600);
