@@ -2,7 +2,7 @@
 // なります。」の文言を削除して」, tools/REMOVED.md): under 月の距離目標 the words are not said, and their line takes no room
 // (from the goal's field to 歩数's head as from any other part's words to the next head). The heads, ランの目標, its km and
 // 保存 as they were, the goal kept (50 km) in its field; 40 saved is the goal, emptied and saved there is none (月の目標を
-// 決める). 週の目標's words kept (歩数's taken out after, 2026-12-08: its 1日の目標 then straight before ヘルスケア's head, as
+// 決める). 歩数's and 週の目標's words taken out after (2026-12-08: their fields then straight before the next heads, as
 // far). At 320px nothing out sideways; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -18,19 +18,19 @@ const HEADS = ["月の距離目標", "歩数", "ヘルスケアから自動で�
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const goal = async (p) => (await ls(p, "settings")).find((x) => x.id === "runGoal") || null;
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
-// the gear's parts: its heads, its words, what follows the goal's field and 1日の目標's, and the room between a part's last
-// line and the next head (after the goal's field, after 1日の目標's field, after 週の目標's words)
+// the gear's parts: its heads, its words, what follows the goal's field, 1日の目標's and 週の目標's, and the room between a
+// part's last line and the next head (after the goal's field, after 1日の目標's field, after 週の目標's field)
 const gear = (p) => p.evaluate(() => {
   const v = document.getElementById("woSetGroup"), heads = [...v.querySelectorAll(".group-head")];
   const head = (t) => heads.find((h) => h.textContent.trim() === t), r = (e) => e.getBoundingClientRect();
-  const form = document.getElementById("runGoalForm"), stepForm = document.getElementById("dt4StepForm"), daysFoot = document.getElementById("dt5WoDaysForm").nextElementSibling;
+  const form = document.getElementById("runGoalForm"), stepForm = document.getElementById("dt4StepForm"), days = document.getElementById("dt5WoDaysForm");
   const save = form.querySelector('button[type="submit"]');
   return { shown: !v.hidden && r(v).height > 0, heads: heads.map((h) => h.textContent.trim()), text: v.textContent.replace(/\s+/g, " "),
     next: `${form.nextElementSibling?.tagName}:${form.nextElementSibling?.textContent.trim()}`,
     label: form.querySelector("label")?.textContent.trim(), unit: form.querySelector(".unit")?.textContent.trim(), ph: document.getElementById("runGoal").placeholder,
     save: save ? { text: save.textContent.trim(), shown: r(save).height > 0 } : null,
-    stepNext: `${stepForm.nextElementSibling?.tagName}:${stepForm.nextElementSibling?.textContent.trim()}`, daysFoot: daysFoot.textContent.trim(),
-    gaps: [r(head("歩数")).top - r(form).bottom, r(head("ヘルスケアから自動で入れる（iPhone）")).top - r(stepForm).bottom, r(head("運動のお知らせ")).top - r(daysFoot).bottom].map((x) => Math.round(x * 10) / 10) };
+    stepNext: `${stepForm.nextElementSibling?.tagName}:${stepForm.nextElementSibling?.textContent.trim()}`, daysNext: `${days.nextElementSibling?.tagName}:${days.nextElementSibling?.textContent.trim()}`,
+    gaps: [r(head("歩数")).top - r(form).bottom, r(head("ヘルスケアから自動で入れる（iPhone）")).top - r(stepForm).bottom, r(head("運動のお知らせ")).top - r(days).bottom].map((x) => Math.round(x * 10) / 10) };
 });
 const open = async (p) => { await p.click("#wtSettings"); await p.waitForTimeout(700); };
 const close = async (p) => { await p.click("#sheetDone").catch(() => {}); await p.waitForTimeout(500); };
@@ -57,7 +57,7 @@ const close = async (p) => { await p.click("#sheetDone").catch(() => {}); await 
   // 3. no room left: 歩数's head next after the field, as far under it as each head under the words before it
   ok(g.next === "H3:歩数", "3. next after the goal's field: 歩数's head", g.next);
   ok(g.gaps[0] > 0 && g.gaps.every((x) => Math.abs(x - g.gaps[0]) < 0.6), "3. no room left where the words were", g.gaps);
-  ok(g.stepNext === "H3:ヘルスケアから自動で入れる（iPhone）" && g.daysFoot === "運動のページの「今週の運動」で、運動した日を数えます。", "3. 週の目標's words kept (歩数's taken out after: ヘルスケア's head next)", [g.stepNext, g.daysFoot]);
+  ok(g.stepNext === "H3:ヘルスケアから自動で入れる（iPhone）" && g.daysNext === "H3:運動のお知らせ", "3. 歩数's and 週の目標's words taken out after: the next heads straight after their fields", [g.stepNext, g.daysNext]);
 
   // 4. 40 saved: the goal 40 km
   await p.fill("#runGoal", "40"); await p.click('#runGoalForm button[type="submit"]'); await p.waitForTimeout(500);
