@@ -1,4 +1,5 @@
-// からだ ①〜⑩: the edges (no records, few records, no 身長, a goal reached, a 期限 past, a goal above, a pace too fast)
+// からだ ①〜⑩: the edges (no records, few records, no 身長, a goal reached, a 期限 past, a goal above, a pace too fast (its
+// 注意 taken out, 2026-12-08))
 const { chromium } = require("playwright");
 const { URL0, P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -48,7 +49,9 @@ async function open(b, data) {
   // too fast, and under 基礎代謝
   p = await open(b, { weights: line(21, 80, -0.1), settings: [S("body", { height: 170, age: 30, sex: "m" }), S("weight", { target: 70 }), S("weightBy", { date: "2026-12-10" })] });
   plan = await txt(p, "#wtPlan");
-  ok(plan.includes("注意：1週間に体重の1%（0.8 kg）を超えるペースです。") && plan.includes("注意：基礎代謝（") && !plan.includes("食事の目安にする"), "too fast and under 基礎代謝: said, no button", plan);
+  // (too fast: its 注意 「1週間に体重の1%（○ kg）を超えるペースです。期限をのばすのがおすすめです。」 taken out at the user's
+  // call, 2026-12-08, tools/REMOVED.md; the 期限's 「今より速いペースが必要です」 kept)
+  ok(!plan.includes("体重の1%") && !plan.includes("を超えるペースです") && plan.includes("kg/週 今より速いペースが必要です") && plan.includes("注意：基礎代謝（") && !plan.includes("食事の目安にする"), "too fast (no 注意 for it now) and under 基礎代謝: said, no button", plan);
   // moving away from the goal
   p = await open(b, { weights: line(21, 60, 0.05), settings: [S("weight", { target: 55 })] });
   ok((await txt(p, "#wtPlan")).includes("では、目標に近づいていません。") && !(await txt(p, "#wtStats")).includes("ごろ"), "moving away: said, no day", await txt(p, "#wtPlan"));

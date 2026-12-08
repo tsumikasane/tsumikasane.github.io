@@ -102,7 +102,7 @@ const fmtN = (n) => n.toLocaleString("en-US");
   await p.locator("#sheetDone").click(); await p.waitForTimeout(500);
   plan = await txt(p, "#wtPlan");
   const daysLeft = between(today, "2027-01-31"), need = (-(last.kg - 62) / daysLeft) * 7;
-  ok(plan.includes(`期限 2027年1/31（日） ${need < 0 ? "−" : "+"}${Math.abs(need).toFixed(Math.abs(need) < 0.095 ? 2 : 1)} kg/週 あと ${daysLeft} 日で届くペース・今のペースで間に合います`), "② the 期限's pace", plan);
+  ok(plan.includes(`期限 2027年1/31（日） ${need < 0 ? "−" : "+"}${Math.abs(need).toFixed(Math.abs(need) < 0.095 ? 2 : 1)} kg/週 今のペースで間に合います`) && !plan.includes("で届くペース"), "② the 期限's pace (its 「あと ○ 日で届くペース」 taken out at the user's call, 2026-12-08)", plan);
   const kcal = Math.round((est - ((last.kg - 62) * 7200) / daysLeft) / 10) * 10;
   ok(plan.includes(`1日の摂取カロリー ${fmtN(kcal)} kcal 推定メンテナンスカロリー ${fmtN(est)} kcal から`), "⑧ a day's kcal " + kcal, plan);
   await p.locator('#wtPlan button:has-text("食事の目安にする")').click(); await p.waitForTimeout(300);

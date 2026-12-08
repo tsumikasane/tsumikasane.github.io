@@ -16101,7 +16101,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
     if (by) {
       out.daysLeft = daysBetween(todayKey, by);
-      if (out.daysLeft > 0 && !out.reached) { out.need = (-left / out.daysLeft) * 7; out.tooFast = Math.abs(out.need) > cur * 0.01; }
+      if (out.daysLeft > 0 && !out.reached) out.need = (-left / out.daysLeft) * 7; // (tooFast, over 1% of the weight a week: its 注意 taken out at the user's call, 2026-12-08)
     }
     return out;
   }
@@ -16225,9 +16225,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           : fc.reached ? null : fc.daysLeft <= 0 ? `期限（${fmtWhen(fc.by)}）を過ぎています。` : null));
       if (fc.by && !fc.reached && fc.daysLeft > 0) {
         const ok = fc.toward && Math.abs(fc.pace.perWeek) >= Math.abs(fc.need);
-        rows.push(row(`期限 ${fmtWhen(fc.by)}`, `${signed(fc.need, Math.abs(fc.need) < 0.095 ? 2 : 1)} kg/週`,
-          phrases([`あと ${fc.daysLeft} 日で届くペース`, ok ? "今のペースで間に合います" : fc.toward ? "今より速いペースが必要です" : null]),
-          fc.tooFast ? warn(`1週間に体重の1%（${fmtKg(fc.cur * 0.01)} kg）を超えるペースです。期限をのばすのがおすすめです。`) : null));
+        // (「あと ○ 日で届くペース」 and the 注意 「1週間に体重の1%（○ kg）を超えるペースです。期限をのばすのがおすすめです。」:
+        // taken out at the user's call, 2026-12-08, tools/REMOVED.md; nothing left to say, no line under the row)
+        const said = phrases([ok ? "今のペースで間に合います" : fc.toward ? "今より速いペースが必要です" : null]);
+        rows.push(row(`期限 ${fmtWhen(fc.by)}`, `${signed(fc.need, Math.abs(fc.need) < 0.095 ? 2 : 1)} kg/週`, said.length ? said : null));
       }
     }
     if (dietFour) { const r = dt4FatGoalRow(row); if (r) rows.push(r); } // (ダイエット その4 ⑩)
@@ -25112,7 +25113,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 13:05"; // 88076bc5 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 13:33"; // a0c47c1b (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
