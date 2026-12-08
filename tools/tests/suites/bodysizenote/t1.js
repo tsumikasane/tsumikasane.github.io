@@ -1,9 +1,10 @@
 // からだ (the user's call, 2026-12-05: 「ダイエットのからだページの設定の「毎月 ○ 日の ○:○○ に、この端末に届きます。」という
 // 文言を削除して」, the numbers as ○): under 設定's サイズと体型写真のお知らせ, on and this device getting them, 「毎月 ○ 日の ○:○○ に、この端末に
 // 届きます。」 gone: the line hidden, 基礎代謝の計算 straight under the fields, as far as under another (no gap left), the day
-// and time changed too. Kept: お知らせ, 日 and 時刻 (kept as set), off's 「毎月決めた日に、サイズ（ウエストなど）を測って体型の
-// 写真を撮るよう、お知らせします。」, and on with the notifications not set up here, what to do. The notification server here
-// one of the test's own; no errors, the real one never asked
+// and time changed too. Off, 「毎月決めた日に、サイズ（ウエストなど）を測って体型の写真を撮るよう、お知らせします。」 gone too
+// (the user's call, 2026-12-08: the words only): the line hidden then as well, no gap left. Kept: お知らせ, 日 and 時刻 (kept as
+// set), and on with the notifications not set up here, what to do. The notification server here one of the test's own; no
+// errors, the real one never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -40,9 +41,12 @@ async function device(b, data, here) {
   const b = await chromium.launch();
   const p = await device(b, { weights: [{ id: DAY, date: DAY, kg: 62.0, createdAt: T(DAY, "07:30") }] }, true);
 
-  // 1. off at first, as before: お知らせ off, 毎月 1 日, 08:00, 「毎月決めた日に、…お知らせします。」 under it
+  // 1. off at first: お知らせ off, 毎月 1 日, 08:00, as before; no 「毎月決めた日に、…お知らせします。」 (2026-12-08), the line
+  // hidden, 基礎代謝の計算 straight under (no gap left)
   let s = await look(p);
-  ok(s.head === "サイズと体型写真のお知らせ" && !s.on && s.day === "毎月 1 日" && s.at === "08:00" && s.foot.shown && s.foot.text === OFF, "1. off: お知らせ, 毎月 1 日, 08:00, 「毎月決めた日に、…お知らせします。」 as before", s);
+  ok(s.head === "サイズと体型写真のお知らせ" && !s.on && s.day === "毎月 1 日" && s.at === "08:00", "1. off: お知らせ, 毎月 1 日, 08:00, as before", s);
+  ok(s.foot.hidden && !s.foot.shown && s.foot.text === "" && !s.sheet.includes(OFF.replace(/\s+/g, "")), "1. off: no 「毎月決めた日に、…お知らせします。」, the line hidden", s.foot);
+  ok(s.next === "H3:基礎代謝の計算" && s.ref === "H3:メンテナンスカロリーの計算" && s.gap === s.refGap, "1. off: 基礎代謝の計算 straight under, no gap left", { next: s.next, gap: s.gap, ref: s.ref, refGap: s.refGap });
 
   // 2. on (this device getting them): kept; no 「毎月 1 日の 08:00 に、この端末に届きます。」, the line hidden; 基礎代謝の計算
   // straight under, as far as メンテナンスカロリーの計算 is under 基礎代謝の計算's fields
@@ -60,11 +64,12 @@ async function device(b, data, here) {
   s = await look(p);
   ok(set?.on === true && set.day === 15 && set.at === "21:00" && s.foot.hidden && s.foot.text === "" && !s.sheet.includes("毎月15日の21:00に"), "3. 毎月 15 日, 21:00: kept, still no words", { set, foot: s.foot });
 
-  // 4. off again: kept, 「毎月決めた日に、…お知らせします。」 back, as before
+  // 4. off again: kept; still no words (no 「毎月決めた日に、…お知らせします。」), the line hidden, no gap left
   await p.locator("#dt11SizeOn").click({ force: true }); await wait(p, 600);
   set = await setting(p, "sizeRemind");
   s = await look(p);
-  ok(set?.on === false && set.day === 15 && s.foot.shown && s.foot.text === OFF, "4. off again: kept, 「毎月決めた日に、…お知らせします。」 as before", { set, foot: s.foot });
+  ok(set?.on === false && set.day === 15 && s.foot.hidden && !s.foot.shown && s.foot.text === "" && !s.sheet.includes(OFF.replace(/\s+/g, "")) && s.next === "H3:基礎代謝の計算" && s.gap === s.refGap,
+    "4. off again: kept, still no words, the line hidden, no gap left", { set, foot: s.foot, gap: s.gap, refGap: s.refGap });
   ok(!p.errs.length && !p.real.length, "4. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // 5. on from before, the notifications not set up here: what to do still said, the reminder kept as it was

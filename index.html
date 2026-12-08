@@ -5610,6 +5610,14 @@ ul.list > li.btn-row { padding: 0; }
 .wo-pick .wheel { gap: 4px; }
 .wo-pick .wheel-col { width: 3.4em; }
 .wo-pick .wheel-col.digit { width: 2.6em; }
+/* ダイエットを始めた日 on wheels (the user's call, 2026-12-08), under its capsule: the year, the month and the day, as wide
+   as ルーティーン's day picker has them */
+#dt4StartPick .wheel { gap: 8px; }
+#dt4StartPick .wheel-col { width: 5.6em; }
+#dt4StartPick .wheel-col.months, #dt4StartPick .wheel-col.days { width: 4.2em; }
+/* its label level with the capsule (36px tall, not a field's 44px), はずす under them */
+#dt4StartForm > .flabel { padding-top: 6px; }
+@container (max-width: 19.5em) { #dt4StartForm > .flabel { padding-top: 0; } }
 .wo-wheel-unit { position: relative; padding: 0 4px; font-size: 17px; font-weight: 600; color: var(--accent); white-space: nowrap; }
 .wo-balance { margin: 4px var(--space-2) 0; }
 /* ⑧ the month's runs */
@@ -9899,8 +9907,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- (ダイエット その4 ⑨) the day the diet began, which はじめてから counts from -->
         <h3 class="group-head">はじめた日</h3>
         <form class="add" id="dt4StartForm" autocomplete="off" onsubmit="return false">
-          <label class="flabel" for="dt4Start">ダイエットを始めた日</label>
-          <div class="ffield"><input type="date" id="dt4Start"></div>
+          <label class="flabel" for="dt4StartPill">ダイエットを始めた日</label>
+          <!-- on wheels (the user's call, 2026-12-08: 「ダイエットを始めた日の日にち設定ボタンをドラムロール式にして」): a grey
+               capsule saying the day as the pages' day buttons do (2026/11/01), its year, month and day on wheels under it at
+               a press; はずす under it while they are open; the field hidden, still the setting's -->
+          <div class="ffield below"><input type="date" id="dt4Start" hidden><button type="button" class="when-pill" id="dt4StartPill" aria-expanded="false" aria-controls="dt4StartPick"></button><button type="button" class="link-btn" id="dt4StartClear" hidden>はずす</button></div>
+          <div class="wo-pick" id="dt4StartPick" hidden></div>
         </form>
         <p class="group-foot" id="dt4StartFoot"></p>
         <!-- (ダイエット その6 ⑩) ごほうび at weights of one's own: taken out at the user's call, 2026-11-24 (tools/REMOVED.md) -->
@@ -19098,6 +19110,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (scope === "routine") { renderRtOrder(); renderRtRemind(); renderRt2Settings(); renderRt3Settings(); renderRt4Settings(); renderRt5Settings(); renderRt6Settings(); } // ルーティーン's order (④), its お知らせ (⑥), (その2 ⑧) できた項目を下へ and (その3) ⑨ 週のまとめ, ② お休みの予定
     if (scope === "workout") renderWoSettings(); // 運動's month's goal (⑧) and rest (⑨)
     if (scope === "meal") renderMealSettings(); // 食事's 目安 and protein goal (⑤)
+    if (scope === "weight") { dt4StartOpen = false; syncDt4StartPill(); } // (はじめた日's wheels shut as the gear opens, 2026-12-08)
     if (scope === "goal") renderGoalSettings(); // 目標's ⑤ 見直しのお知らせ
     if (scope === "journal") { renderJnSettings(); renderJn3Settings(); renderJn6Settings(); } // (日記 ③, その3 ⑤, その6 ⑩; その3 ⑧ and その5 ⑧⑥ taken out 2026-11-24)
     if (scope === "todo") { renderTd9Settings(); renderTdMorning(); renderTdEvening(); renderTdBadge(); if (todoSix) renderTd6Quiet(); if (todoEight) renderTd8Settings(); } // (ToDo その2 ① 朝のまとめのお知らせ, その3 ③④)
@@ -25073,7 +25086,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 9:03"; // 898d3b04 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 9:29"; // 90423d1f (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -55329,18 +55342,79 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       row("運動した日", `${fmtN(new Set(wos.map((w) => w.date)).size)}日`, km > 0 ? `ラン 合計 ${fmtNum(km)} km` : null),
       row("食事を記録した日", `${fmtN(mealDays)}日`, null),
       el("p", { class: "sub" }, el("span", { class: "phrase" }, `${fmtDayLong(start)}から数えています。`), " ",
-        el("button", { type: "button", class: "link-btn", onclick: (ev) => openSettings(ev.detail === 0, "weight", $("dt4Start")) }, dt4Start() ? "始めた日を変える" : "始めた日を決める")));
+        el("button", { type: "button", class: "link-btn", onclick: (ev) => openSettings(ev.detail === 0, "weight", $("dt4StartPill")) }, dt4Start() ? "始めた日を変える" : "始めた日を決める")));
   }
   function renderDt4StartSet() {
     const f = $("dt4Start"), first = sortedWeights()[0]?.id;
     if (document.activeElement !== f) f.value = dt4Start();
     f.max = todayKey;
     // (with a day set, none: its words, 「からだの「はじめてから」は、この日から数えます。空にすると、最初に体重を記録した日から
-    // になります。」, taken out at the user's call, 2026-12-05, tools/REMOVED.md; the line hidden then)
-    const foot = dt4Start() ? "" : first ? `決めるまでは、最初に体重を記録した日（${fmtDayLong(first)}）から数えます。` : "からだの「はじめてから」を数えはじめる日です。";
+    // になります。」, taken out at the user's call, 2026-12-05, tools/REMOVED.md; the line hidden then. With none set, 「決める
+    // までは、最初に体重を記録した日（○月○日（○））から数えます。」: taken out at the user's call, 2026-12-08, tools/REMOVED.md;
+    // still counted from that day)
+    const foot = dt4Start() || first ? "" : "からだの「はじめてから」を数えはじめる日です。";
     $("dt4StartFoot").textContent = foot;
     $("dt4StartFoot").hidden = !foot;
+    syncDt4StartPill();
   }
+  // ダイエットを始めた日 on wheels (the user's call, 2026-12-08: 「ダイエットを始めた日の日にち設定ボタンをドラムロール式にして」):
+  // in place of its field, a grey capsule saying the day as the pages' day buttons do (2026/11/01; 未設定 till one is set),
+  // that opens the year, the month and the day on wheels under its row and closes them at another press. The wheels as ルーティーン's day picker has them: no day past
+  // today (one that comes to rest past it goes back to today, 2月30日 to the month's last, those days paler). A turn that
+  // comes to rest puts the day in the field (hidden, still the setting's: saved at its change, as before); with none set
+  // they start at the day it is counted from (the first weight's, else today), nothing set by opening them. はずす under
+  // the capsule while they are open takes the day away, as emptying the field did
+  let dt4StartOpen = false;
+  function syncDt4StartPill() {
+    const v = $("dt4Start").value, pill = $("dt4StartPill"), p = $("dt4StartPick"), words = v ? v.replaceAll("-", "/") : "未設定";
+    pill.textContent = words;
+    pill.setAttribute("aria-label", `ダイエットを始めた日、${words}`);
+    pill.setAttribute("aria-expanded", String(dt4StartOpen));
+    $("dt4StartClear").hidden = !(dt4StartOpen && v);
+    if (!dt4StartOpen) { if (!p.hidden) { p.hidden = true; p.replaceChildren(); delete p.dataset.v; } return; }
+    p.hidden = false;
+    if (p.dataset.v !== v) drawDt4StartWheels(p);
+  }
+  function drawDt4StartWheels(p) {
+    const f = $("dt4Start"), v = f.value || sortedWeights()[0]?.id || todayKey, [y0, m0, d0] = (v > todayKey ? todayKey : v).split("-").map(Number);
+    const now = Number(todayKey.slice(0, 4)), from = Math.min(now - 30, y0);
+    const years = Array.from({ length: now - from + 1 }, (_, i) => from + i), months = Array.from({ length: 12 }, (_, i) => i + 1), days = Array.from({ length: 31 }, (_, i) => i + 1);
+    const at = [y0, m0, d0];
+    // the months past this one, and the days past today or past the month's last, paler (as dpPale)
+    const pale = () => {
+      const [y, m] = at, [ty, tm, td] = todayKey.split("-").map(Number), last = daysInMonth(`${y}-${pad(m)}`);
+      [...cols[1].children].forEach((it, i) => it.classList.toggle("off", y === ty && (i % 12) + 1 > tm));
+      [...cols[2].children].forEach((it, i) => { const d = (i % 31) + 1; it.classList.toggle("off", d > last || (y === ty && (m > tm || (m === tm && d > td)))); });
+    };
+    // a wheel come to rest: the day it makes, put back to one it can be (turning back the wheels that moved), in the field
+    const settle = () => {
+      const [y, m, d] = at, day = dpDay(y, m, d), [y1, m1, d1] = day.split("-").map(Number);
+      at.splice(0, 3, y1, m1, d1);
+      if (y1 !== y) cols[0].turn(years.indexOf(y1));
+      if (m1 !== m) cols[1].turn(m1 - 1);
+      if (d1 !== d) cols[2].turn(d1 - 1);
+      pale();
+      p.dataset.v = day; // (its own turn: not drawn again for it)
+      if (f.value !== day) { f.value = day; f.dispatchEvent(new Event("change", { bubbles: true })); }
+    };
+    const cols = [wheelCol(years, years.indexOf(y0), { label: "年", idBase: "dt4StartY", show: (y) => `${y}年`, loop: false, onTake: (j) => { at[0] = years[j]; settle(); } }),
+      wheelCol(months, m0 - 1, { label: "月", idBase: "dt4StartM", show: (m) => `${m}月`, cls: "months", onTake: (j) => { at[1] = months[j]; settle(); } }),
+      wheelCol(days, d0 - 1, { label: "日", idBase: "dt4StartD", show: (d) => `${d}日`, cls: "days", onTake: (j) => { at[2] = days[j]; settle(); } })];
+    p.dataset.v = f.value;
+    p.replaceChildren(el("div", { class: "wheel", role: "group", "aria-label": "ダイエットを始めた日" }, el("div", { class: "wheel-band" }), cols));
+    pale();
+    for (const col of cols) col.place(); // laid out by now (the box is shown), so each stops on its row
+  }
+  $("dt4StartPill").addEventListener("click", () => {
+    dt4StartOpen = !dt4StartOpen; syncDt4StartPill();
+    if (dt4StartOpen) $("dt4StartPick").scrollIntoView({ block: "nearest", behavior: reduceMotion.matches ? "auto" : "smooth" });
+  });
+  $("dt4StartClear").addEventListener("click", () => {
+    const f = $("dt4Start");
+    dt4StartOpen = false;
+    f.value = ""; f.dispatchEvent(new Event("change", { bubbles: true }));
+    syncDt4StartPill(); $("dt4StartPill").focus();
+  });
   $("dt4Start").addEventListener("change", (ev) => {
     const v = ev.target.value;
     if (v === "") { if (settings.get("dietStart")) act(() => settings.remove("dietStart")); return; }
@@ -56686,8 +56760,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (document.activeElement !== $("dt11SizeAt")) $("dt11SizeAt").value = r.at;
     sel.disabled = $("dt11SizeAt").disabled = !r.on;
     // (on, this device getting them: 「毎月 ○ 日の ○:○○ に、この端末に届きます。」: taken out at the user's call, 2026-12-05,
-    // tools/REMOVED.md; the line hidden then)
-    const foot = !r.on ? "毎月決めた日に、サイズ（ウエストなど）を測って体型の写真を撮るよう、お知らせします。" : st === "on" ? "" : pushWords(st).replace("通知アラーム", "お知らせ");
+    // tools/REMOVED.md; the line hidden then. Off: 「毎月決めた日に、サイズ（ウエストなど）を測って体型の写真を撮るよう、
+    // お知らせします。」: taken out at the user's call, 2026-12-08, tools/REMOVED.md, the line hidden then too)
+    const foot = !r.on || st === "on" ? "" : pushWords(st).replace("通知アラーム", "お知らせ");
     $("dt11SizeFoot").textContent = foot;
     $("dt11SizeFoot").hidden = !foot;
   }
