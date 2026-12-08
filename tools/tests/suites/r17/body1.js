@@ -55,7 +55,7 @@ const fmtN = (n) => n.toLocaleString("en-US");
   // ①
   ok(await p.locator("#wtChart path.avg-line").count() === 1 && await p.locator("#wtChart path.line.raw").count() === 1 && await p.locator("#fatChart path.avg-line").count() === 1, "① 7日平均 lines on 体重 and 体脂肪率");
   ok((await txt(p, "#wtLegend")).startsWith("記録 7日平均"), "① the legend: " + await txt(p, "#wtLegend"));
-  ok(stats.includes(`最新 ${last.kg.toFixed(1)} kg きょうの記録・7日平均 ${avgLast.toFixed(1)} kg`), "① 最新 with its 7日平均 " + avgLast.toFixed(2), stats);
+  ok(stats.includes(`最新 ${last.kg.toFixed(1)} kg 7日平均 ${avgLast.toFixed(1)} kg`) && !/(きょう|きのう)の記録/.test(stats), "① 最新 with its 7日平均 " + avgLast.toFixed(2) + " (its 「きょうの記録」 taken out at the user's call, 2026-12-08)", stats);
   ok(stats.includes(`ペース ${fmtPace(paceDay * 7)} 最近4週間の記録から`), "① ペース " + fmtPace(paceDay * 7), stats);
   // the tip: a point's 7日平均
   await p.locator("#wtChart").hover({ position: { x: (await p.locator("#wtChart").boundingBox()).width - 48, y: 100 } }); await p.waitForTimeout(100);

@@ -25,7 +25,7 @@ async function open(b, data) {
   // two: no 7日平均 line, no pace
   p = await open(b, { weights: [W(3, 60), W(0, 59.5)], settings: [S("body", { height: 170, age: 30, sex: "m" })] });
   ok(await p.locator("#wtChart path.avg-line").count() === 0 && await p.isHidden("#wtLegend"), "two records: no 7日平均 line, no legend");
-  ok((await txt(p, "#wtStats")).includes("ペース — 1週間に4回ほど記録すると出ます"), "two records: the pace waits", await txt(p, "#wtStats"));
+  ok((await txt(p, "#wtStats")).includes("ペース —") && !(await txt(p, "#wtStats")).includes("4回ほど記録すると"), "two records: the pace waits, 「—」 alone (its 「1週間に4回ほど記録すると出ます」 taken out at the user's call, 2026-12-08)", await txt(p, "#wtStats"));
   ok((await txt(p, "#wtPlan")).includes("目標体重を決める") && (await txt(p, "#wtPlan")).includes("いまは 0 日・2 回"), "no goal: asks for one; ⑦ says what it needs", await txt(p, "#wtPlan"));
   // no 身長: no BMI; a goal and a 期限 but nothing to start a day's kcal from
   p = await open(b, { weights: line(20, 70, -0.1), settings: [S("weight", { target: 66 }), S("weightBy", { date: "2027-02-01" })] });

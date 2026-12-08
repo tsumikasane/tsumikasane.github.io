@@ -1,7 +1,7 @@
 // からだ (the user's call, 2026-11-30): the 見通し card's 「1週間以上のあいだに4回ほど記録すると、届く日の予想が出ます。」 taken
-// out. A goal and two records (no pace yet): the 目標 row there, without it; the ペース's own 「1週間に4回ほど記録すると出ます」
-// in the numbers above, 「期限を決める」 and 推定メンテナンスカロリー kept; with records enough, when it comes still said; the
-// weights as they were; no errors
+// out. A goal and two records (no pace yet): the 目標 row there, without it; the ペース in the numbers above 「—」 alone (its own
+// 「1週間に4回ほど記録すると出ます」 taken out as well, at the user's call, 2026-12-08); 「期限を決める」 and 推定メンテナンスカロリー
+// kept; with records enough, when it comes still said; the weights as they were; no errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -24,7 +24,9 @@ const S = (id, v) => ({ id, ...v, updatedAt: T("2026-11-01") });
   let r = await txt(p, "#wtPlan");
   ok(/目標 56\.0 kg/.test(r) && !/届く日の予想が出ます|4回ほど記録すると/.test(r), "1. a goal, two records: the 目標 row there, without 「1週間以上のあいだに4回ほど記録すると、届く日の予想が出ます。」", r);
   ok(/期限を決める/.test(r) && /推定メンテナンスカロリー/.test(r), "2. 「期限を決める」 and 推定メンテナンスカロリー kept", r);
-  ok((await txt(p, "#wtStats")).includes("ペース — 1週間に4回ほど記録すると出ます"), "3. the ペース's own 「1週間に4回ほど記録すると出ます」 kept", await txt(p, "#wtStats"));
+  const pace = await p.evaluate(() => { const c = [...document.querySelectorAll("#wtStats .stat")].find((x) => x.querySelector(".k")?.textContent.trim() === "ペース");
+    return c ? { v: c.querySelector(".v")?.textContent.trim(), d: c.querySelector(".d")?.textContent.trim() ?? null } : null; });
+  ok(pace && pace.v === "—" && pace.d === null, "3. the ペース: 「—」 alone (its own 「1週間に4回ほど記録すると出ます」 taken out at the user's call, 2026-12-08)", pace);
   await p.locator("#wtPlan").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/dietnoforecastwait.png" });
   ok(JSON.stringify(await ls(p, "weights")) === JSON.stringify(two), "4. the weights as they were");

@@ -15788,9 +15788,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       // 除脂肪体重 and 体脂肪量
       const n7 = all.filter((r) => r.id > addDays(last.id, -7) && r.id <= last.id).length, pace = wtPace(), fc = wtForecast();
       setChildren(stats,
-        stat("最新", `${fmtKg(last.kg)} kg`, phrases([relLabel(last.id) ? relLabel(last.id) + "の記録" : fmtShort(last.id), n7 > 1 ? `7日平均 ${fmtKg(avg7().get(last.id))} kg` : null])),
-        stat(`${rangeLabel()}の変化`, inRange.length > 1 ? `${signed(num(last.kg) - num(first.kg))} kg` : "—", inRange.length > 1 ? `${fmtMD(first.id)} から ${inRange.length} 回記録` : "この期間の記録が足りません"),
-        stat("ペース", pace ? fmtWtPace(pace.perWeek) : "—", pace ? "最近4週間の記録から" : "1週間に4回ほど記録すると出ます"),
+        // (under the values, the day of the record (「きょうの記録」, 「きのうの記録」, a date), 「この期間の記録が足りません」 and
+        // 「1週間に4回ほど記録すると出ます」: taken out at the user's call, 2026-12-08, tools/REMOVED.md. The rest kept; nothing
+        // left, no line under the value)
+        stat("最新", `${fmtKg(last.kg)} kg`, n7 > 1 ? phrases([`7日平均 ${fmtKg(avg7().get(last.id))} kg`]) : null),
+        stat(`${rangeLabel()}の変化`, inRange.length > 1 ? `${signed(num(last.kg) - num(first.kg))} kg` : "—", inRange.length > 1 ? `${fmtMD(first.id)} から ${inRange.length} 回記録` : null),
+        stat("ペース", pace ? fmtWtPace(pace.perWeek) : "—", pace ? "最近4週間の記録から" : null),
         target > 0 ? stat("目標まで", targetText(num(last.kg), target), phrases([`目標 ${fmtKg(target)} kg`, fc?.when ? `${fmtMD(fc.when)}ごろ` : null])) : null,
         bmiStat(last),
         fatStat(all, start),
@@ -15845,7 +15848,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!fats.length) return null;
     const last = fats[fats.length - 1], inRange = fats.filter((r) => r.id >= start && r.id <= todayKey), first = inRange[0];
     return stat("体脂肪率", `${fmtFat(last.fat)}%`, inRange.length > 1 && inRange.includes(last)
-      ? `${rangeLabel()}で ${signed(num(last.fat) - num(first.fat))}%` : `${relLabel(last.id) || fmtShort(last.id)}の記録`);
+      ? `${rangeLabel()}で ${signed(num(last.fat) - num(first.fat))}%` : null); // (the day of the record, 「きょうの記録」: taken out, 2026-12-08)
   }
   // 目標体脂肪率, once set and a 体脂肪率 recorded: how far the latest is from it, as 目標まで is for the weight. The card is
   // a button (the user's call, 2026-11-23: to be set from the page, not only under the gear): 変える; none set yet, with a
@@ -16125,7 +16128,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const fats = all.filter((r) => num(r.fat) > 0);
     if (!fats.length) return [];
     const last = fats[fats.length - 1], inRange = fats.filter((r) => r.id >= start && r.id <= todayKey), first = inRange[0];
-    const d = (f) => (inRange.length > 1 && inRange.includes(last) ? `${rangeLabel()}で ${signed(f(last) - f(first))} kg` : `${relLabel(last.id) || fmtShort(last.id)}の記録`);
+    const d = (f) => (inRange.length > 1 && inRange.includes(last) ? `${rangeLabel()}で ${signed(f(last) - f(first))} kg` : null); // (the day of the record, 「きょうの記録」: taken out, 2026-12-08)
     return [stat("除脂肪体重", `${fmtKg(leanKg(last))} kg`, d(leanKg)), stat("体脂肪量", `${fmtKg(fatKg(last))} kg`, d(fatKg))];
   }
 
@@ -25111,7 +25114,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 12:01"; // fb2b1ad4 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 12:14"; // 1e9a242f (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
