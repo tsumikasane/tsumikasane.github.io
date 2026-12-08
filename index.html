@@ -9554,7 +9554,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <span class="flabel full" id="dt7RemindDaysLabel">曜日</span>
           <div class="ffield full dt7-wds" role="group" aria-labelledby="dt7RemindDaysLabel" id="dt7RemindDays"></div>
         </form>
-        <p class="group-foot" id="dt7RemindFoot"></p>
+        <p class="group-foot" id="dt7RemindFoot" hidden></p>
       </div>
       <!-- 食事の設定 (the gear while 食事 shows, the user's calls, 2026-11-10): the 目安 (からだ's own), ⑤ the protein goal, ⑩ お知らせ -->
       <div class="sheet-view" id="mealSetGroup" hidden>
@@ -25088,7 +25088,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 10:58"; // 9692b216 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 11:05"; // fc9c369c (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -56029,8 +56029,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren(box, Array.from({ length: 7 }, (_, k) => { const i = (ws + k) % 7, on = r.days.includes(i);
       return el("button", { type: "button", class: "dt7-wd", "aria-pressed": String(on), disabled: !r.on, "aria-label": `${WD[i]}曜`, onclick: () => dt7SaveRemind({ days: on ? r.days.filter((x) => x !== i) : [...r.days, i] }) }, WD[i]); }));
     const words = r.days.length === 7 ? "毎日" : r.days.length ? Array.from({ length: 7 }, (_, k) => (ws + k) % 7).filter((i) => r.days.includes(i)).map((i) => WD[i]).join("・") + "曜" : "";
-    $("dt7RemindFoot").textContent = !r.on ? "決めた曜日と時刻に、その日のメニューをお知らせします。その日に運動を記録していれば届きません。"
-      : !r.days.length ? "曜日を1つ以上選んでください。" : st === "on" ? `${words}の ${r.at} に、この端末に届きます（運動を記録した日は届きません）。` : pushWords(st).replace("通知アラーム", "お知らせ");
+    // (off, what it does: 「決めた曜日と時刻に、その日のメニューをお知らせします。その日に運動を記録していれば届きません。」: taken
+    // out at the user's call, 2026-12-08, tools/REMOVED.md, the words only; the line hidden then)
+    const foot = !r.on ? "" : !r.days.length ? "曜日を1つ以上選んでください。" : st === "on" ? `${words}の ${r.at} に、この端末に届きます（運動を記録した日は届きません）。` : pushWords(st).replace("通知アラーム", "お知らせ");
+    $("dt7RemindFoot").textContent = foot;
+    $("dt7RemindFoot").hidden = !foot;
   }
   $("dt7RemindOn").addEventListener("change", (ev) => dt7SaveRemind({ on: ev.target.checked }));
   $("dt7RemindAt").addEventListener("change", (ev) => { if (isHm(ev.target.value)) dt7SaveRemind({ at: ev.target.value }); });
