@@ -9986,13 +9986,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <div class="ffield"><select id="bodyPal"><option value="">選ばない</option></select></div>
         </form>
         <p class="group-foot" id="bodyPalFoot"></p>
-        <h3 class="group-head">からだの記録</h3>
-        <ul class="list card" id="wtList"></ul>
-        <!-- (からだ その2 ⑩ ほかのアプリから取り込む, its box, 記録のある日も上書きする, 取り込む and its words, and 「記録を押すと、
-             その日をページで開いて直せます。」 under the list: taken out at the user's call, 2026-12-05, tools/REMOVED.md; the
-             days put in kept) -->
-        <!-- (「× を2回押すと、その日の記録を削除します。」 under the list: taken out at the user's call, 2026-12-07,
-             tools/REMOVED.md, the line with it; × pressed twice still deletes the day's) -->
+        <!-- (からだの記録, its head and the list of every record (the day, its kg, its 体脂肪率, the change from the one before,
+             ×; まだ記録がありません。 with none; ほか … 件（つみかさねタブで見られます）past 120): taken out at the user's call,
+             2026-12-08, tools/REMOVED.md, a row pressed opening its day and × deleting it going with it; the records kept,
+             記録's からだの記録を編集 still opening and deleting a day. Before it, under the list: ほかのアプリから取り込む and
+             「記録を押すと、その日をページで開いて直せます。」 (2026-12-05), 「× を2回押すと、その日の記録を削除します。」 (2026-12-07)) -->
       </div>
     </div>
     <!-- a new plan, from the ＋ beside the calendar's gear: キャンセル and 追加 on the bar, as for a new goal. Its day starts
@@ -15808,23 +15806,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (dietNineteen) draw(renderDt19Body); // (ダイエット その19)
     renderPhotos().catch(() => {});
 
-    // the list in the settings under the gear: every record, newest first, the period above not reaching it there; a row
-    // closes the sheet and opens its day on the page
-    const list = $("wtList");
-    list.replaceChildren();
-    const rows = all.slice().reverse();
-    if (!rows.length) { list.append(el("li", { class: "empty" }, "まだ記録がありません。")); return; }
-    const shown = rows.slice(0, 120);
-    for (const r of shown) {
-      const idx = all.indexOf(r); const p = idx > 0 ? all[idx - 1] : null;
-      list.append(el("li", { class: "clickable" + (r.id === viewDate ? " current" : ""), onclick: () => { closeSheet(); setDietPart("weight"); setViewDate(r.id); window.scrollTo(0, 0); } },
-        el("span", { class: "datecell" }, r.id === todayKey ? "きょう" : fmtShort(r.id)),
-        el("span", { class: "body" }, el("span", { class: "text" }, `${fmtKg(r.kg)} kg`), num(r.fat) > 0 ? el("span", { class: "sub" }, el("span", { class: "phrase" }, "体脂肪"), " ", el("span", { class: "phrase" }, `${fmtFat(r.fat)}%`)) : null),
-        p ? el("span", { class: "num" }, `${signed(num(r.kg) - num(p.kg))} kg`) : null,
-        delButton(() => removeWithUndo(weights, r.id), "削除", `${fmtShort(r.id)}の ${fmtKg(r.kg)} kg`)
-      ));
-    }
-    if (rows.length > shown.length) list.append(el("li", { class: "note" }, `ほか ${rows.length - shown.length} 件（つみかさねタブで見られます）`));
+    // (the list in the settings under the gear, every record newest first with its row opening its day and × deleting it:
+    // taken out at the user's call, 2026-12-08, tools/REMOVED.md; the records kept)
   }
   // 体脂肪率, once one has been recorded: the latest, and how it has gone over the period showing
   function fatStat(all, start) {
@@ -25115,7 +25098,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 23:48"; // f72ab59f (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月9日 0:03"; // ebbf3a70 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }

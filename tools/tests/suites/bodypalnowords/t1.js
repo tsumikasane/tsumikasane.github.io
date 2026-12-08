@@ -1,7 +1,8 @@
 // からだ (the user's call, 2026-12-06: 「からだページの設定のメンテナンスカロリーの計算の下にある「○：…。メンテナンスカロリー
 // は、基礎代謝 × ○ です。」の文言を削除して」 (活動レベルと数字は○にしています), the words only): 設定's メンテナンスカロリーの計算
 // with a 活動レベル chosen (低い, ふつう, 高い; there at the start or picked; after a reload; 320 wide too): nothing under it (no
-// words on the one chosen, no 「メンテナンスカロリーは、」, no 「基礎代謝 × … です。」), 「からだの記録」 next on show. Kept: its
+// words on the one chosen, no 「メンテナンスカロリーは、」, no 「基礎代謝 × … です。」), nothing next on show (からだの記録 after it
+// taken out at the user's call, 2026-12-08: the settings end there). Kept: its
 // choices, kept at once; the からだ page's メンテナンスカロリー worked out with it, following the weight; 目標までの見通し's
 // day's kcal from it (its words on how, taken out 2026-12-08); none chosen (選ばない picked too), 「選ぶと、からだのページのメンテナンスカロリーを、基礎代謝 ×
 // 活動レベルで自動で出します。」 under it as before. No sideways scroll; no errors; the real notification server never asked
@@ -41,7 +42,7 @@ const palGroup = (p) => p.evaluate((SAID) => {
     next: x ? (x.id || x.textContent.trim()) : null,
     said: SAID.filter((w) => all.includes(w)).concat(/基礎代謝×\d+\.\d+です/.test(all) ? ["基礎代謝×…です"] : []) };
 }, SAID);
-const quiet = (g) => g.foot === null && g.kids === 0 && g.next === "からだの記録" && !g.said.length;
+const quiet = (g) => g.foot === null && g.kids === 0 && g.next === null && !g.said.length;
 async function openSet(p) {
   await p.click("#wtSettings"); await wait(p, 900);
   await p.locator("#bodyPal").scrollIntoViewIfNeeded(); await wait(p, 200);
@@ -64,7 +65,7 @@ async function device(b, settings, o = {}) {
   await openSet(p);
   let g = await palGroup(p);
   ok(g.open && g.head === "メンテナンスカロリーの計算" && g.value === "mid" && JSON.stringify(g.opts) === JSON.stringify(OPTS), "1. メンテナンスカロリーの計算: 選ばない・低い・ふつう・高い, ふつう picked", g);
-  ok(quiet(g), "1. ふつう: nothing under it (no words on it, no 「メンテナンスカロリーは、基礎代謝 × 1.75 です。」), 「からだの記録」 next", g);
+  ok(quiet(g), "1. ふつう: nothing under it (no words on it, no 「メンテナンスカロリーは、基礎代謝 × 1.75 です。」), nothing next (からだの記録 taken out, 2026-12-08)", g);
 
   // 2. 低い and 高い picked: kept at once, nothing under either
   g = await choose(p, "low");
