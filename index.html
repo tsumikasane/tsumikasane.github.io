@@ -9919,7 +9919,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         </form>
         <p class="group-foot" id="dt4StartFoot"></p>
         <!-- (ダイエット その6 ⑩) ごほうび at weights of one's own: taken out at the user's call, 2026-11-24 (tools/REMOVED.md) -->
-        <!-- (からだ その2 ⑥) サイズの目標: a line on its plot, and how far the latest is -->
+        <!-- (からだ その2 ⑥) サイズの目標: a line on its plot, and how far the latest is. ウエスト alone (胸囲・ヒップ・二の腕・
+             太もも's fields and what they did taken out at the user's call, 2026-12-09, tools/REMOVED.md; what was set kept) -->
         <h3 class="group-head">サイズの目標</h3>
         <form class="add" id="bd2SizeGoalForm" autocomplete="off" onsubmit="return false"><div class="form-rows" id="bd2SizeGoalRows"></div></form>
         <!-- (サイズの目標's words, 「決めたサイズは、サイズのグラフに線で出て、あと何 cm かがわかります。」: taken out at the user's
@@ -16104,9 +16105,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const fmtCm = (n) => num(n).toFixed(1);
   const hasSizes = (r) => SIZES.some(([k]) => num(r?.[k]) > 0);
   // the page's form: ウエスト alone (胸囲・ヒップ・二の腕・太もも there taken out at the user's call, 2026-12-08,
-  // tools/REMOVED.md; still in 記録's からだの記録を編集, the plot and サイズの目標). The page's save writes the day afresh:
+  // tools/REMOVED.md; still in 記録's からだの記録を編集 and the plot). The page's save writes the day afresh:
   // the day's four kept, wtKeepSizes
   const WT_FORM_SIZES = SIZES.filter(([k]) => k === "waist");
+  // サイズの目標 (the gear's): ウエスト alone too (胸囲・ヒップ・二の腕・太もも's fields, their goals' line on the plot and
+  // their 「あと ○ cm」 taken out at the user's call, 2026-12-09, tools/REMOVED.md; what was set for them kept, bd2SetSizeGoal)
+  const SIZE_GOAL_KINDS = SIZES.filter(([k]) => k === "waist");
+  const sizeGoalShown = (k) => SIZE_GOAL_KINDS.some(([x]) => x === k);
   function wtKeepSizes(was) { return was ? Object.fromEntries(SIZES.filter(([k]) => !WT_FORM_SIZES.some(([x]) => x === k) && was[k] != null).map(([k]) => [k, was[k]])) : {}; }
   let wtSizeOpen = false;
   function syncWtSizes(entry, typed = false) {
@@ -16130,7 +16135,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // the plot of the one picked (the latest one recorded at first), and how it has gone over the period showing
   let sizeKey = "";
   const sizeChart = trendChart({ svg: $("sizeChart"), wrap: $("sizeChartWrap"), tip: $("sizeTip"), name: () => SIZES.find(([k]) => k === sizeKey)?.[1] || "サイズ",
-    say: (v) => `${fmtCm(v)} cm`, fmt: fmtCm, val: (r) => num(r[sizeKey]), H: 180, target: () => (bodyTwo ? bd2SizeGoal(sizeKey) : 0) }); // (その2 ⑥ its goal's line)
+    say: (v) => `${fmtCm(v)} cm`, fmt: fmtCm, val: (r) => num(r[sizeKey]), H: 180, target: () => (bodyTwo && sizeGoalShown(sizeKey) ? bd2SizeGoal(sizeKey) : 0) }); // (その2 ⑥ its goal's line)
   function renderSizePlot() {
     const all = sortedWeights(), have = SIZES.filter(([k]) => all.some((r) => num(r[k]) > 0));
     $("sizePlot").hidden = !have.length;
@@ -25098,7 +25103,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月9日 0:03"; // ebbf3a70 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月9日 0:22"; // fc19de8f (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -43812,7 +43817,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const bd2SizeGoals = () => settings.get("sizeGoals") || {};
   const bd2SizeGoal = (k) => num(bd2SizeGoals()[k]);
   function bd2SizeNote(k, last) {
-    const g = bd2SizeGoal(k);
+    const g = sizeGoalShown(k) ? bd2SizeGoal(k) : 0; // (ウエスト's alone, 2026-12-09)
     if (!(g > 0) || !last) return null;
     const left = num(last[k]) - g;
     return Math.abs(left) < 0.05 ? `目標の ${fmtCm(g)} cm に届いています` : `目標 ${fmtCm(g)} cm まで、あと ${fmtCm(Math.abs(left))} cm`;
@@ -43820,13 +43825,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function renderBd2SizeGoals() {
     const box = $("bd2SizeGoalRows"), goals = bd2SizeGoals();
     if (box.contains(document.activeElement)) return;
-    setChildren(box, SIZES.flatMap(([k, name]) => [el("label", { class: "flabel", for: "bd2SizeGoal-" + k }, name),
+    setChildren(box, SIZE_GOAL_KINDS.flatMap(([k, name]) => [el("label", { class: "flabel", for: "bd2SizeGoal-" + k }, name),
       el("div", { class: "ffield" }, el("input", { type: "number", id: "bd2SizeGoal-" + k, step: "0.1", min: 10, max: 300, inputmode: "decimal", placeholder: "未設定", value: num(goals[k]) > 0 ? fmtCm(goals[k]) : "",
         onchange: (ev) => { if (!bd2SetSizeGoal(k, ev.target.value)) ev.target.value = bd2SizeGoal(k) > 0 ? fmtCm(bd2SizeGoal(k)) : ""; } }), el("span", { class: "unit" }, "cm"))]));
   }
   // one size's goal set (10〜300 cm) or emptied; out of range, the field goes back to the one kept (false)
   function bd2SetSizeGoal(k, raw) {
-    // (a part of one's own's, from before ⑦ of その3 went, 2026-12-05: kept, bd3PartVals)
+    // (a part of one's own's, from before ⑦ of その3 went, 2026-12-05: kept, bd3PartVals; 胸囲・ヒップ・二の腕・太もも's,
+    // set before their fields went, 2026-12-09: kept too, SIZES)
     const v = Math.round(Number(raw) * 10) / 10, goals = { ...bd3PartVals(bd2SizeGoals()), ...Object.fromEntries(SIZES.map(([x]) => [x, bd2SizeGoal(x)]).filter(([, g]) => g > 0)) };
     if (raw === "") { if (!(k in goals)) return true; delete goals[k]; } else if (v >= 10 && v <= 300) goals[k] = v; else return false;
     act(() => (Object.keys(goals).length ? settings.set("sizeGoals", { ...goals, updatedAt: Date.now() }) : settings.remove("sizeGoals")));

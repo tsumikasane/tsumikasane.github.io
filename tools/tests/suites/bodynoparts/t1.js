@@ -2,8 +2,9 @@
 // 二の腕・太もものほかに、測りたいところを足せます。体重の記録の「サイズ」とサイズのグラフに出ます。」という文言と機能を削除
 // して」): with a part of one's own added before (ふくらはぎ, its cm on two days and a goal), the gear has no サイズの部位 (its
 // head, the list, 部位を足す, 追加, the words); the part is in none of the からだ page's サイズ, the plot, 記録's からだの記録を
-// 編集 and サイズの目標, the five there as before (the からだ page's サイズ ウエスト alone since 2026-12-08, the user's call). Kept: the part added (settings bd3Parts), its cm on the days (saved from the
-// からだ page, put right in 記録) and its goal (another goal set). No errors; the real notification server never asked
+// 編集 and サイズの目標 (記録's with the five as before; the からだ page's サイズ ウエスト alone since 2026-12-08, サイズの目標
+// since 2026-12-09, the user's calls). Kept: the part added (settings bd3Parts), its cm on the days (saved from the
+// からだ page, put right in 記録) and its goal (ウエスト's goal set). No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { URL0, P, at, phone, seed } = require("./lib");
 const { goDay } = require("../rtdaywheel/pick");
@@ -17,7 +18,7 @@ const DATA = { weights: [
   { id: Y1, date: Y1, kg: 62.4, waist: 78, px_calf01: 36.5, createdAt: T(Y1, "07:30") },
   { id: Y2, date: Y2, kg: 62.2, waist: 77.8, px_calf01: 36.2, createdAt: T(Y2, "07:30") },
 ], settings: [PART, GOALS] };
-const FIVE = ["ウエスト", "胸囲", "ヒップ", "二の腕", "太もも"];
+const GOAL_KINDS = ["ウエスト"]; // (サイズの目標: ウエスト alone since 2026-12-09, the user's call)
 const GONE = ["サイズの部位", "部位を足す", "測りたいところを足せます", "ふくらはぎ"];
 const J = JSON.stringify;
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
@@ -46,17 +47,17 @@ const sizeLook = (p) => p.evaluate(() => {
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
   await seed(p, DATA, "diet"); await p.evaluate((P) => localStorage.setItem(P + "dietPart", "weight"), P); await p.reload(); await wait(p, 1200);
 
-  // 1. the gear: no サイズの部位 (head, list, 部位を足す, 追加, its words), nor ふくらはぎ; サイズの目標 there with the five, as before
+  // 1. the gear: no サイズの部位 (head, list, 部位を足す, 追加, its words), nor ふくらはぎ; サイズの目標 there with ウエスト alone (since 2026-12-09)
   await p.click("#wtSettings"); await wait(p, 900);
   let g = await gearLook(p);
   ok(!g.heads.includes("サイズの部位") && g.own === 0 && !GONE.some((x) => g.text.includes(x)), "1. the gear: no サイズの部位, 部位を足す, 追加, its words, nor ふくらはぎ", g);
-  ok(g.heads.includes("サイズの目標") && J(g.goals) === J(FIVE) && g.waistGoal === "76.0", "1. サイズの目標: the five (ウエスト 76.0), as before", { goals: g.goals, waist: g.waistGoal });
+  ok(g.heads.includes("サイズの目標") && J(g.goals) === J(GOAL_KINDS) && g.waistGoal === "76.0", "1. サイズの目標: ウエスト alone (76.0)", { goals: g.goals, waist: g.waistGoal });
 
-  // 2. a goal set (ヒップ 90): kept, ウエスト's and the part's kept as they were
-  await p.locator("#bd2SizeGoal-hip").scrollIntoViewIfNeeded();
-  await p.fill("#bd2SizeGoal-hip", "90"); await p.dispatchEvent("#bd2SizeGoal-hip", "change"); await wait(p, 500);
+  // 2. a goal set (ウエスト 75): kept, the part's kept as it was
+  await p.locator("#bd2SizeGoal-waist").scrollIntoViewIfNeeded();
+  await p.fill("#bd2SizeGoal-waist", "75"); await p.dispatchEvent("#bd2SizeGoal-waist", "change"); await wait(p, 500);
   const sg = await setting(p, "sizeGoals");
-  ok(sg && sg.hip === 90 && sg.waist === 76 && sg.px_calf01 === 35, "2. ヒップ 90 set: ウエスト 76 and the part's 35 kept", sg);
+  ok(sg && sg.waist === 75 && sg.px_calf01 === 35, "2. ウエスト 75 set: kept, the part's 35 kept", sg);
   await p.click("#sheetDone"); await wait(p, 700);
 
   // 3. today (none yet): 「サイズ（ウエストなど）も記録する」, the five fields, no ふくらはぎ
@@ -66,7 +67,7 @@ const sizeLook = (p) => p.evaluate(() => {
 
   // 4. the plot: ウエスト alone to pick (no ふくらはぎ), its change and its goal under it (「ウエスト ○ cm（きょう）」 there taken out
   // at the user's call, 2026-12-08)
-  ok(J(s.picks) === J(["ウエスト"]) && s.note === "1か月で−0.2cm・目標76.0cmまで、あと1.8cm", "4. the plot: ウエスト alone (no ふくらはぎ), its change and goal under it", { picks: s.picks, note: s.note });
+  ok(J(s.picks) === J(["ウエスト"]) && s.note === "1か月で−0.2cm・目標75.0cmまで、あと2.8cm", "4. the plot: ウエスト alone (no ふくらはぎ), its change and goal under it", { picks: s.picks, note: s.note });
 
   // 5. a day with the part's cm (12/2): the five, its ウエスト; saved with its 体重 changed, the part's 36.5 kept
   await goDay(p, Y1, "#sec-diet");

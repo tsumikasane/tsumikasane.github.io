@@ -107,12 +107,13 @@ const base = () => ({ weights: D.weights(), bodyDays: D.bodyDays(), settings: D.
   await q.fill("#wtInput", "61.9"); await q.fill("#wtMaint", "2200"); await q.click("#wtSubmit"); await q.waitForTimeout(800);
   ok((await status(q)).includes("目標の 62.0 kg に届きました！") && (await W(q, "miles")).reached === true, "⑤ the goal reached", await status(q));
 
-  // ---- サイズの目標: 78 kept and 5 not; under the plot, its line; ヒップ has none; emptied: gone
+  // ---- サイズの目標 (ウエスト alone since 2026-12-09, the user's call): 78 kept and 5 not; under the plot, its line; ヒップ
+  // has none; emptied: gone
   await q.click("#wtSettings"); await q.waitForTimeout(800);
   await q.fill("#bd2SizeGoal-waist", "78"); await q.dispatchEvent("#bd2SizeGoal-waist", "change"); await q.waitForTimeout(300);
-  await q.fill("#bd2SizeGoal-hip", "5"); await q.dispatchEvent("#bd2SizeGoal-hip", "change"); await q.waitForTimeout(300);
+  await q.fill("#bd2SizeGoal-waist", "5"); await q.dispatchEvent("#bd2SizeGoal-waist", "change"); await q.waitForTimeout(300);
   const sg = (await ls(q, "settings")).find((x) => x.id === "sizeGoals");
-  ok(sg?.waist === 78 && !("hip" in sg) && (await q.inputValue("#bd2SizeGoal-hip")) === "", "⑥ 78 kept, 5 not (its field back to empty)", [sg, await q.inputValue("#bd2SizeGoal-hip")]);
+  ok(sg?.waist === 78 && (await q.inputValue("#bd2SizeGoal-waist")) === "78.0" && (await q.$$("#bd2SizeGoalRows input")).length === 1, "⑥ 78 kept, 5 not (its field back to 78.0); ウエスト's field alone", [sg, await q.inputValue("#bd2SizeGoal-waist")]);
   await q.click("#sheetDone"); await q.waitForTimeout(700);
   const line = () => q.$$eval("#sizeChart line.target", (x) => x.length);
   ok((await txt(q, "#sizeNote")).includes("目標 78.0 cm まで、あと 3.9 cm") && (await line()) === 1, "⑥ under the plot, and its line", [await txt(q, "#sizeNote"), await line()]);

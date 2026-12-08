@@ -3,7 +3,7 @@
 // names), 記録する right under ウエスト; a day with one of the four alone asks for サイズ as a day with none does. Kept: the
 // four recorded (a save from the page keeps the day's: with its weight and ウエスト changed, and a day with 二の腕 alone; none
 // made on a day without), 「サイズ（ウエストなど）も記録する」 and ウエスト, the plot's five, 記録's からだの記録を編集 with the
-// five (二の腕 put right there), the gear's サイズの目標 with the five. No sideways scroll at 320 wide; no errors, the real
+// five (二の腕 put right there); the gear's サイズの目標 ウエスト alone (since 2026-12-09, the user's call). No sideways scroll at 320 wide; no errors, the real
 // notification server never asked. (The values here are made up)
 const { chromium } = require("playwright");
 const { URL0, P, at, phone, seed } = require("./lib");
@@ -40,10 +40,10 @@ const save = async (p, kg, waist) => {
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
   await seed(p, DATA, "diet"); await p.evaluate((P) => localStorage.setItem(P + "dietPart", "weight"), P); await p.reload(); await wait(p, 1200);
 
-  // 1. the gear's サイズの目標: the five, as before
+  // 1. the gear's サイズの目標: ウエスト alone (胸囲, ヒップ, 二の腕 and 太もも taken out there, 2026-12-09)
   await p.click("#wtSettings"); await wait(p, 900);
   const goals = await p.evaluate(() => [...document.querySelectorAll("#bd2SizeGoalRows label")].map((l) => l.textContent.trim()));
-  ok(J(goals) === J(FIVE), "1. the gear's サイズの目標: the five, as before", goals);
+  ok(J(goals) === J(["ウエスト"]), "1. the gear's サイズの目標: ウエスト alone (since 2026-12-09)", goals);
   await p.click("#sheetDone"); await wait(p, 700);
 
   // 2. 12/4, 二の腕 alone: サイズ asked for (as a day with none), no field of the four; saved with its weight changed, its
