@@ -25088,7 +25088,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 11:05"; // fc9c369c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 11:11"; // 628f9bba (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -56028,10 +56028,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("dt7RemindAt").disabled = !r.on;
     setChildren(box, Array.from({ length: 7 }, (_, k) => { const i = (ws + k) % 7, on = r.days.includes(i);
       return el("button", { type: "button", class: "dt7-wd", "aria-pressed": String(on), disabled: !r.on, "aria-label": `${WD[i]}曜`, onclick: () => dt7SaveRemind({ days: on ? r.days.filter((x) => x !== i) : [...r.days, i] }) }, WD[i]); }));
-    const words = r.days.length === 7 ? "毎日" : r.days.length ? Array.from({ length: 7 }, (_, k) => (ws + k) % 7).filter((i) => r.days.includes(i)).map((i) => WD[i]).join("・") + "曜" : "";
     // (off, what it does: 「決めた曜日と時刻に、その日のメニューをお知らせします。その日に運動を記録していれば届きません。」: taken
-    // out at the user's call, 2026-12-08, tools/REMOVED.md, the words only; the line hidden then)
-    const foot = !r.on ? "" : !r.days.length ? "曜日を1つ以上選んでください。" : st === "on" ? `${words}の ${r.at} に、この端末に届きます（運動を記録した日は届きません）。` : pushWords(st).replace("通知アラーム", "お知らせ");
+    // out at the user's call, 2026-12-08, tools/REMOVED.md, the words only; and on, this device getting them: 「○曜の ○:○○ に、
+    // この端末に届きます（運動を記録した日は届きません）。」 (毎日の ○:○○ に… with every day), 2026-12-08, the same; the line hidden
+    // then. 曜日を1つ以上選んでください, and what to do when not set up here, still said)
+    const foot = !r.on ? "" : !r.days.length ? "曜日を1つ以上選んでください。" : st === "on" ? "" : pushWords(st).replace("通知アラーム", "お知らせ");
     $("dt7RemindFoot").textContent = foot;
     $("dt7RemindFoot").hidden = !foot;
   }

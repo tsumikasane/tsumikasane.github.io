@@ -1,9 +1,11 @@
 // 運動's gear, 運動のお知らせ (the user's call, 2026-12-08: 「運動ページの設定の「決めた曜日と時刻に、その日のメニューをお知らせ
 // します。その日に運動を記録していれば届きません」の文言を削除して」, tools/REMOVED.md): off, the words gone and their line hidden:
-// its fields the last of the gear, no room left under them; off again too. Kept: お知らせ, 時刻 and 曜日 (kept as set); on, this
-// device getting them, 「毎日の 18:00 に、この端末に届きます（運動を記録した日は届きません）。」 (another time said as set); on
-// with the notifications not set up here, what to do. No sideways scroll at 320 wide. The notification server here one of the
-// test's own; no errors, the real one never asked
+// its fields the last of the gear, no room left under them; off again too. On, this device getting them, 「○曜の ○:○○ に、
+// この端末に届きます（運動を記録した日は届きません）。」 gone as well (the user's call, 2026-12-08: 「運動ページの設定の「毎日の
+// ○:○○ に、この端末に届きます（運動を記録した日は届きません。)」の文言を削除して」, 時刻は○にしています): the line hidden then
+// too, no room left, at another time and with a day taken off. Kept: お知らせ, 時刻 and 曜日 (kept as set);
+// with no day, 「曜日を1つ以上選んでください。」; on with the notifications not set up here, what to do. No sideways scroll at
+// 320 wide. The notification server here one of the test's own; no errors, the real one never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -11,7 +13,9 @@ const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undef
 const wait = (p, ms) => p.waitForTimeout(ms);
 const today = "2026-12-08", NOW = new Date(`${today}T19:00:00+09:00`);
 const T = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
-const GONE = /決めた曜日と時刻に、その日のメニューをお知らせします|その日に運動を記録していれば届きません/;
+const GONE = /決めた曜日と時刻に、その日のメニューをお知らせします|その日に運動を記録していれば届きません|に、この端末に届きます|運動を記録した日は届きません/;
+const NO_DAY = "曜日を1つ以上選んでください。";
+const WD = ["日", "月", "火", "水", "木", "金", "土"];
 const setting = (p, id) => p.evaluate(({ P, id }) => (JSON.parse(localStorage.getItem(P + "settings") || "[]").find((x) => x.id === id) || null), { P, id });
 // 運動のお知らせ: its head, the switch, 時刻, 曜日, the line under it, what is shown after its fields, how far the gear goes on
 // under them (against its padding), the gear's words, how far the page sticks out
@@ -29,6 +33,7 @@ const look = (p) => p.evaluate(() => {
 });
 // nothing under the fields: the line hidden, no room left
 const bare = (s) => s.foot.hidden && !s.foot.shown && s.foot.text === "" && !GONE.test(s.text) && s.next === null && Math.abs(s.tail) < 0.6;
+const day = async (p, i) => { await p.click(`#dt7RemindDays button[aria-label="${WD[i]}曜"]`); await wait(p, 300); };
 async function device(b, data, here, o = {}) {
   const p = await phone(b, NOW, { deviceScaleFactor: 1, ...o });
   p.real = [];
@@ -36,7 +41,7 @@ async function device(b, data, here, o = {}) {
   await p.context().route("https://push.example.test/**", (r) => (here ? r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true,"sub":true,"alarms":0}' }) : r.fulfill({ status: 404, contentType: "application/json", body: "{}" })));
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
   await seed(p, data, "diet"); await p.evaluate((P) => localStorage.setItem(P + "dietPart", "workout"), P); await p.reload(); await wait(p, 1200);
-  // (this device's subscription put in once the page is up, as the app keeps it)
+  // (this device's subscription put in once the page is up, as the app keeps it: as the app opens it looks for the browser's own)
   if (here) await p.evaluate((P) => localStorage.setItem(P + "push", JSON.stringify({ id: "dev1", endpoint: "https://push.example.org/sub/dev1" })), P);
   await p.click("#wtSettings"); await wait(p, 900); await p.locator("#dt7RemindForm").scrollIntoViewIfNeeded(); await wait(p, 300);
   return p;
@@ -51,34 +56,52 @@ async function device(b, data, here, o = {}) {
   ok(bare(s), "1. no 「決めた曜日と時刻に、その日のメニューをお知らせします。その日に運動を記録していれば届きません。」, the line hidden, no room left", { foot: s.foot, next: s.next, tail: s.tail });
   ok(!GONE.test(await p.evaluate(() => document.body.innerText)), "1. not said anywhere");
 
-  // 2. on (this device getting them): kept; what it says then, kept
+  // 2. on (this device getting them): kept; no 「毎日の 18:00 に、この端末に届きます（運動を記録した日は届きません）。」, the line
+  // hidden, no room left
   await p.locator("#dt7RemindOn").click({ force: true }); await wait(p, 600);
   let set = await setting(p, "woRemind");
   s = await look(p);
-  ok(set?.on === true && s.on && !s.off && !s.daysOff, "2. on: kept, 時刻 and 曜日 to be changed", set);
-  ok(s.foot.shown && s.foot.text === "毎日の 18:00 に、この端末に届きます（運動を記録した日は届きません）。" && !GONE.test(s.text), "2. on: 「毎日の 18:00 に、この端末に届きます（運動を記録した日は届きません）。」 kept", s.foot);
+  ok(set?.on === true && s.on && !s.off && !s.daysOff && s.pressed === 7, "2. on: kept, 時刻 and 曜日 to be changed", set);
+  ok(bare(s), "2. on: no 「毎日の 18:00 に、この端末に届きます（運動を記録した日は届きません）。」, the line hidden, no room left", { foot: s.foot, next: s.next, tail: s.tail });
 
-  // 3. 19:30: kept, said so
+  // 3. 19:30: kept; still no words
   await p.fill("#dt7RemindAt", "19:30"); await p.dispatchEvent("#dt7RemindAt", "change"); await wait(p, 500);
   set = await setting(p, "woRemind");
   s = await look(p);
-  ok(set?.at === "19:30" && s.foot.text === "毎日の 19:30 に、この端末に届きます（運動を記録した日は届きません）。", "3. 19:30: kept, said so", { set, foot: s.foot });
+  ok(set?.at === "19:30" && s.at === "19:30" && bare(s), "3. 19:30: kept; no 「毎日の 19:30 に、…」, the line hidden", { set, foot: s.foot, tail: s.tail });
 
-  // 4. off again: kept (19:30); no words, the line hidden, no room left
+  // 4. Sunday taken off: kept; still no words (no 「月・火・水・木・金・土曜の 19:30 に、…」)
+  await day(p, 0);
+  set = await setting(p, "woRemind");
+  s = await look(p);
+  ok(JSON.stringify(set?.days) === "[1,2,3,4,5,6]" && s.pressed === 6 && bare(s), "4. Sunday off: kept; no words, the line hidden", { days: set?.days, foot: s.foot });
+
+  // 5. every day taken off: 「曜日を1つ以上選んでください。」 still said, its line shown; Monday again: hidden again
+  for (const i of [1, 2, 3, 4, 5, 6]) await day(p, i);
+  set = await setting(p, "woRemind");
+  s = await look(p);
+  ok(JSON.stringify(set?.days) === "[]" && s.foot.shown && s.foot.text === NO_DAY && !GONE.test(s.text), "5. no day: 「曜日を1つ以上選んでください。」 still said", { days: set?.days, foot: s.foot });
+  await day(p, 1);
+  set = await setting(p, "woRemind");
+  s = await look(p);
+  ok(JSON.stringify(set?.days) === "[1]" && bare(s), "5. Monday again: kept; no words, the line hidden", { days: set?.days, foot: s.foot });
+
+  // 6. off again: kept (19:30, Monday); no words, the line hidden, no room left
   await p.locator("#dt7RemindOn").click({ force: true }); await wait(p, 600);
   set = await setting(p, "woRemind");
   s = await look(p);
-  ok(set?.on === false && set.at === "19:30" && !s.on && s.at === "19:30" && s.off, "4. off again: kept (19:30)", set);
-  ok(bare(s), "4. off again: no words, the line hidden, no room left", { foot: s.foot, next: s.next, tail: s.tail });
-  ok(!p.errs.length && !p.real.length, "4. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
+  ok(set?.on === false && set.at === "19:30" && JSON.stringify(set.days) === "[1]" && !s.on && s.at === "19:30" && s.off, "6. off again: kept (19:30, Monday)", set);
+  ok(bare(s), "6. off again: no words, the line hidden, no room left", { foot: s.foot, next: s.next, tail: s.tail });
+  ok(!p.errs.length && !p.real.length, "6. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
-  // 5. on from before, the notifications not set up here (320 wide): what to do still said, kept as it was; no sideways scroll
-  const RM = { id: "woRemind", on: true, at: "07:00", days: [1, 3, 5], updatedAt: T("2026-11-20", "09:00") };
+  // 7. on from before (06:30, Monday, Wednesday, Friday), the notifications not set up here (320 wide): what to do still said,
+  // kept as it was; no sideways scroll
+  const RM = { id: "woRemind", on: true, at: "06:30", days: [1, 3, 5], updatedAt: T("2026-11-20", "09:00") };
   const q = await device(b, { settings: [RM] }, false, { viewport: { width: 320, height: 700 } });
   s = await look(q);
-  ok(s.on && s.at === "07:00" && s.foot.shown && s.foot.text.length > 0 && !s.foot.text.includes("この端末に届きます") && !GONE.test(s.text), "5. not set up here: what to do still said", s.foot);
-  ok(JSON.stringify(await setting(q, "woRemind")) === JSON.stringify(RM) && s.side <= 0, "5. kept as it was; no sideways scroll at 320 wide", { set: await setting(q, "woRemind"), side: s.side });
-  ok(!q.errs.length && !q.real.length, "5. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
+  ok(s.on && s.at === "06:30" && s.foot.shown && s.foot.text.length > 0 && !GONE.test(s.text), "7. not set up here: what to do still said", s.foot);
+  ok(JSON.stringify(await setting(q, "woRemind")) === JSON.stringify(RM) && s.side <= 0, "7. kept as it was; no sideways scroll at 320 wide", { set: await setting(q, "woRemind"), side: s.side });
+  ok(!q.errs.length && !q.real.length, "7. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");
