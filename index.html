@@ -279,7 +279,7 @@ html[data-tab="countdown"] .navtitle { opacity: 1; }
 .cd-left small { font-size: var(--t-foot); font-weight: 600; color: var(--muted); }
 .cd-left b { font-size: 22px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 .cd-left b.today { font-size: var(--t-body); color: var(--c-cal); }
-.cd-page > .group-foot { margin-top: calc(var(--space-1) - var(--space-3)); }
+/* (the words under the nearest plan, with none marked for カウントダウン: taken out at the user's call, 2026-12-08, tools/REMOVED.md) */
 html:is([data-tab="goal"], [data-tab="diet"], [data-tab="todo"], [data-tab="home"]) .wrap { padding-bottom: calc(var(--tabbar) + max(12px, env(safe-area-inset-bottom, 0px)) + var(--space-1) + var(--pagebar) + var(--space-4)); }
 html:is([data-tab="goal"], [data-tab="diet"], [data-tab="calendar"], [data-tab="todo"], [data-tab="home"]) #status { bottom: calc(var(--tabbar) + max(12px, env(safe-area-inset-bottom, 0px)) + var(--space-1) + var(--pagebar) + 12px); }
 /* (ToDo's) its ＋ (その23) over the bar */
@@ -21961,10 +21961,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   // pressed, a page of their own (the user's call, 2026-12-03: in place of the list rising from below, tdAsk): the nearest
   // large with the days left in big figures, the rest in a list under it, each with its label's colour, its day and time;
-  // a press opens its day's sheet over the page. With none marked, the nearest plan, under it the words the list had
+  // a press opens its day's sheet over the page. With none marked, the nearest plan alone (the words under it, the list's:
+  // taken out at the user's call, 2026-12-08, tools/REMOVED.md)
   let cdReturn = ""; // the one a day was opened from: a keyboard lands back on it as the sheet closes
   function renderCdPage() {
-    const { cds, near } = calCdNow(), how = "予定の「カウントダウン」をオンにすると、ここに出ます。";
+    const { cds, near } = calCdNow();
     const xs = cds.length ? cds.map((x) => ({ d: x.d, t: { e: x.e, start: x.d, day: 0, days: extraDays(x.e) + 1 } })) : near ? [{ d: near.d, t: near.t }] : [];
     const open = (x, key) => (ev) => { cdReturn = key; openDay(x.d, ev.detail === 0); if (sheetEl.open) sheetOpener = "cd"; };
     // (in the list, the day short, 11/29（日）, with its year when it isn't this year's; the day and the time each kept whole
@@ -21977,7 +21978,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const key = (x, i) => `${i}|${x.t.e.id}|${x.d}`;
     // (no plan ahead: the page empty. Its words, 「これからの予定はありません。予定の「カウントダウン」をオンにすると、ここに
     // 出ます。」, taken out at the user's call, 2026-12-07, tools/REMOVED.md; with none marked but a plan ahead, the words
-    // under it kept)
+    // under it too, 2026-12-08)
     if (!xs.length) { setChildren($("cdPage")); return; }
     const top = xs[0], s0 = say(top);
     setChildren($("cdPage"),
@@ -21988,8 +21989,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         return el("li", { class: "btn-row", style: labelStyle(labelOf(x.t.e)) },
           el("button", { type: "button", class: "row-btn nav", "data-cd": k, "aria-label": s.label, onclick: open(x, k) },
             el("span", { class: "cd-dot", "aria-hidden": "true" }), el("span", { class: "body" }, el("span", { class: "text" }, s.name), el("span", { class: "sub" }, s.sub)),
-            left(x, "cd-left"), el("span", { class: "chev" }, icon("next", 16)))); })) : null,
-      cds.length ? null : el("p", { class: "group-foot" }, `カウントダウンにした予定はありません。いちばん近い予定です。${how}`));
+            left(x, "cd-left"), el("span", { class: "chev" }, icon("next", 16)))); })) : null);
+    // (with none marked, the words under the nearest plan, カウントダウンにした予定はありません。いちばん近い予定です。予定の
+    // 「カウントダウン」をオンにすると、ここに出ます。: taken out at the user's call, 2026-12-08, tools/REMOVED.md, the page
+    // ending at the plan, no room left)
   }
   $("calCd").addEventListener("click", () => { renderCdPage(); showTab("countdown"); });
   // カウントダウン with no plan marked for it (the user's call, 2026-11-16: the nearest plan in place of the word on how to mark
@@ -25103,7 +25106,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 17:28"; // 8ab11b41 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 19:01"; // 2eb435f0 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }

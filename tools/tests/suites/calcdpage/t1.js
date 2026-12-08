@@ -4,8 +4,9 @@
 // list from below. The nearest large (its name, its day and time, the days left in big figures), the rest under it nearest
 // first (its label's colour, name, day and time, days left); one gone by or not marked, not there. A press opens its day
 // over the page, back to the page as it closes (a keyboard back on what it pressed); 戻る to the calendar. The page follows
-// the plans as they change; #countdown opens it. One today: きょう; none marked: the nearest plan with the words the list
-// had; no plan: the list's words (those taken out at the user's call, 2026-12-07: 「カレンダーのカウントダウンの「これからの
+// the plans as they change; #countdown opens it. One today: きょう; none marked: the nearest plan alone (the words the list
+// had under it, 「カウントダウンにした予定はありません。いちばん近い予定です。…ここに出ます。」, taken out at the user's call,
+// 2026-12-08, the words alone: test calcdnearnote); no plan: the list's words (those taken out at the user's call, 2026-12-07: 「カレンダーのカウントダウンの「これからの
 // 予定はありません。予定の「カウントダウン」をオンにすると、ここに出ます。」の文言を削除して」, the words alone — nothing on the
 // page then). 320 wide, no sideways scroll; in the dark, readable. No page errors; the real notification server never asked
 const { chromium } = require("playwright");
@@ -14,7 +15,6 @@ const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const wait = (p, ms) => p.waitForTimeout(ms);
-const HOW = "予定の「カウントダウン」をオンにすると、ここに出ます。";
 const DATA = {
   labels: [{ id: "l1", name: "ゼミ", color: "blue", createdAt: 1 }, { id: "l2", name: "遊び", color: "orange", createdAt: 2 }],
   events: [
@@ -132,11 +132,12 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
   ok(v.items[1]?.left === "あと20日", "7. and the next under it", v.items[1]);
   await p.screenshot({ path: out + "/page-today.png" });
   await done(p);
-  // 8. none marked: the nearest plan, with the words the list had
+  // 8. none marked: the nearest plan alone (the words the list had under it, 「カウントダウンにした予定はありません。いちばん
+  // 近い予定です。予定の「カウントダウン」をオンにすると、ここに出ます。」: taken out at the user's call, 2026-12-08)
   p = await device(b, { events: [DATA.events[5], { id: "n0", date: "2026-11-09", time: "08:00", endTime: "09:00", title: "朝会", createdAt: T0 }] });
   v = await toPage(p);
   ok(v.items.length === 1 && v.items[0].name === "面談" && v.items[0].when === "11月12日（木）・13:00" && v.items[0].left === "あと3日", "8. none marked: the nearest plan large (today's is over)", v.items);
-  ok(v.foot === `カウントダウンにした予定はありません。いちばん近い予定です。${HOW}`, "8. under it, the words the list had", v.foot);
+  ok(!v.foot && !/カウントダウンにした予定はありません|いちばん近い予定です|をオンにすると、ここに出ます/.test(v.page), "8. nothing under it (no 「カウントダウンにした予定はありません。…ここに出ます。」)", { foot: v.foot, page: v.page });
   await p.screenshot({ path: out + "/page-near.png" });
   await done(p);
   // 9. no plan at all: 「これからの予定はありません。予定の「カウントダウン」をオンにすると、ここに出ます。」 taken out (the
