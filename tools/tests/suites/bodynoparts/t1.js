@@ -2,7 +2,7 @@
 // 二の腕・太もものほかに、測りたいところを足せます。体重の記録の「サイズ」とサイズのグラフに出ます。」という文言と機能を削除
 // して」): with a part of one's own added before (ふくらはぎ, its cm on two days and a goal), the gear has no サイズの部位 (its
 // head, the list, 部位を足す, 追加, the words); the part is in none of the からだ page's サイズ, the plot, 記録's からだの記録を
-// 編集 and サイズの目標, the five there as before. Kept: the part added (settings bd3Parts), its cm on the days (saved from the
+// 編集 and サイズの目標, the five there as before (the からだ page's サイズ ウエスト alone since 2026-12-08, the user's call). Kept: the part added (settings bd3Parts), its cm on the days (saved from the
 // からだ page, put right in 記録) and its goal (another goal set). No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { URL0, P, at, phone, seed } = require("./lib");
@@ -62,7 +62,7 @@ const sizeLook = (p) => p.evaluate(() => {
   // 3. today (none yet): 「サイズ（ウエストなど）も記録する」, the five fields, no ふくらはぎ
   await p.click("#wtSizeOpen"); await wait(p, 300);
   let s = await sizeLook(p);
-  ok(J(s.fields) === J(FIVE) && s.own === 0 && !s.form.includes("ふくらはぎ"), "3. today's サイズ: the five, no ふくらはぎ", s);
+  ok(J(s.fields) === J(["ウエスト"]) && s.own === 0 && !s.form.includes("ふくらはぎ"), "3. today's サイズ: ウエスト (胸囲, ヒップ, 二の腕 and 太もも taken out of the page, 2026-12-08), no ふくらはぎ", s);
 
   // 4. the plot: ウエスト alone to pick (no ふくらはぎ), its change and its goal under it (「ウエスト ○ cm（きょう）」 there taken out
   // at the user's call, 2026-12-08)
@@ -71,7 +71,7 @@ const sizeLook = (p) => p.evaluate(() => {
   // 5. a day with the part's cm (12/2): the five, its ウエスト; saved with its 体重 changed, the part's 36.5 kept
   await goDay(p, Y1, "#sec-diet");
   s = await sizeLook(p);
-  ok(J(s.fields) === J(FIVE) && s.waist === "78.0" && s.own === 0 && !s.form.includes("ふくらはぎ"), "5. 12/2: the five (ウエスト 78.0), no ふくらはぎ", s);
+  ok(J(s.fields) === J(["ウエスト"]) && s.waist === "78.0" && s.own === 0 && !s.form.includes("ふくらはぎ"), "5. 12/2: ウエスト (78.0), no ふくらはぎ", s);
   await p.fill("#wtInput", "62.0"); await p.fill("#wtMaint", "2200"); await p.locator("#wtSubmit").click(); await wait(p, 700); // (メンテナンスカロリー wanted on the からだ page since 2026-12-05, the user's call: a value put in before each save)
   let r = await day(p, Y1);
   ok(r && r.kg === 62 && r.waist === 78 && r.px_calf01 === 36.5, "5. saved (62.0 kg): the part's 36.5 kept, ウエスト too", r);

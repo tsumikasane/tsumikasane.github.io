@@ -116,15 +116,15 @@ const fmtN = (n) => n.toLocaleString("en-US");
   await goDay(p, y1, "#sec-diet"); // (ダイエット's 前日 and 翌日: taken out at the user's call, 2026-12-04; the day on wheels)
   ok(await p.isVisible("#wtSizeOpen") && await p.isHidden("#wtSize-waist"), "⑤ the sizes asked for, not shown");
   await p.locator("#wtSizeOpen").click(); await p.waitForTimeout(100);
-  ok(await p.isVisible("#wtSize-thigh"), "⑤ shown once asked for");
-  await p.fill("#wtInput", "64.0"); await p.fill("#wtFat", "19.0"); await p.fill("#wtIntake", "2050"); await p.fill("#wtMaint", "2200"); await p.fill("#wtSize-waist", "79.3"); await p.fill("#wtSize-thigh", "5");
+  ok(await p.isVisible("#wtSize-waist") && !(await p.$("#wtSize-thigh")), "⑤ shown once asked for: ウエスト (胸囲, ヒップ, 二の腕 and 太もも taken out of the page at the user's call, 2026-12-08)");
+  await p.fill("#wtInput", "64.0"); await p.fill("#wtFat", "19.0"); await p.fill("#wtIntake", "2050"); await p.fill("#wtMaint", "2200"); await p.fill("#wtSize-waist", "5");
   await p.locator("#wtSubmit").click(); await p.waitForTimeout(200); // (メンテナンスカロリー wanted on the からだ page since 2026-12-05, the user's call: a value put in before each save)
-  ok(await p.evaluate(() => document.querySelector("#wtSize-thigh").validity.rangeUnderflow) && !(await ls(p, "weights")).some((r) => r.id === addDays("2026-11-10", -1) && r.thigh), "⑤ a size out of range: not taken");
-  await p.fill("#wtSize-thigh", "55.5"); await p.locator("#wtSubmit").click(); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => document.querySelector("#wtSize-waist").validity.rangeUnderflow) && !(await ls(p, "weights")).some((r) => r.id === addDays("2026-11-10", -1) && r.waist), "⑤ a size out of range: not taken");
+  await p.fill("#wtSize-waist", "79.3"); await p.locator("#wtSubmit").click(); await p.waitForTimeout(300);
   await p.locator("#wtKcalSubmit").click(); await p.waitForTimeout(300); // (the 摂取カロリー by カロリー's own 記録する since 2026-12-07, the user's call)
   let w1 = (await ls(p, "weights")).find((r) => r.id === y1);
-  ok(w1 && w1.kg === 64 && w1.fat === 19 && w1.intake === 2050 && w1.waist === 79.3 && w1.thigh === 55.5 && w1.arm === undefined, "⑤ kept with the day's weight", w1);
-  ok(await txt(p, "#sizePick") === "ウエスト 二の腕 太もも", "⑤ 太もも in the plot's picker: " + await txt(p, "#sizePick"));
+  ok(w1 && w1.kg === 64 && w1.fat === 19 && w1.intake === 2050 && w1.waist === 79.3 && w1.thigh === undefined && w1.arm === undefined, "⑤ kept with the day's weight", w1);
+  ok(await txt(p, "#sizePick") === "ウエスト 二の腕", "⑤ the plot's picker, as recorded: " + await txt(p, "#sizePick"));
   // today's in its sheet (きょう's 体重): the sizes there, one changed, one emptied, the rest kept
   await p.goto(URL0 + "#tsumi"); await p.reload(); await p.waitForTimeout(800); // (きょうの記録: つみかさね's page since 2026-11-26)
   await p.locator('.h3-rec[data-k="weight"]').click(); await p.waitForTimeout(500); // (きょうの記録's 体重: すぐに記録, taken out 2026-11-19, opened it before)

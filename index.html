@@ -8143,18 +8143,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
             <!-- the day's 体脂肪率 with its weight, when there is one (the user's call) -->
             <label class="flabel" for="wtFat">体脂肪率 <span class="opt">任意</span></label>
             <div class="ffield"><input type="number" id="wtFat" step="0.1" min="1" max="70" inputmode="decimal"><span class="unit">%</span></div>
-            <!-- ⑤ サイズ with the day's weight (the user's call, 2026-11-10): shown once asked for, or once the day has one -->
+            <!-- ⑤ サイズ with the day's weight (the user's call, 2026-11-10): shown once asked for, or once the day has a ウエスト -->
             <p class="field-note" id="wtSizeOpenRow"><button type="button" class="link-btn" id="wtSizeOpen">サイズ（ウエストなど）も記録する</button></p>
             <label class="flabel wt-size" for="wtSize-waist" hidden>ウエスト <span class="opt">任意</span></label>
             <div class="ffield wt-size" hidden><input type="number" id="wtSize-waist" step="0.1" min="10" max="300" inputmode="decimal"><span class="unit">cm</span></div>
-            <label class="flabel wt-size" for="wtSize-chest" hidden>胸囲 <span class="opt">任意</span></label>
-            <div class="ffield wt-size" hidden><input type="number" id="wtSize-chest" step="0.1" min="10" max="300" inputmode="decimal"><span class="unit">cm</span></div>
-            <label class="flabel wt-size" for="wtSize-hip" hidden>ヒップ <span class="opt">任意</span></label>
-            <div class="ffield wt-size" hidden><input type="number" id="wtSize-hip" step="0.1" min="10" max="300" inputmode="decimal"><span class="unit">cm</span></div>
-            <label class="flabel wt-size" for="wtSize-arm" hidden>二の腕 <span class="opt">任意</span></label>
-            <div class="ffield wt-size" hidden><input type="number" id="wtSize-arm" step="0.1" min="10" max="300" inputmode="decimal"><span class="unit">cm</span></div>
-            <label class="flabel wt-size" for="wtSize-thigh" hidden>太もも <span class="opt">任意</span></label>
-            <div class="ffield wt-size" hidden><input type="number" id="wtSize-thigh" step="0.1" min="10" max="300" inputmode="decimal"><span class="unit">cm</span></div>
+            <!-- (胸囲・ヒップ・二の腕・太もも, their fields here: taken out at the user's call, 2026-12-08, tools/REMOVED.md; a save keeps the day's, wtKeepSizes) -->
             <!-- (からだ その3 ① 体組成's 「体組成（筋肉量など）も記録する」 and its five fields: taken out at the user's call, 2026-12-05, tools/REMOVED.md; a save keeps the day's, bd3KeepComp) -->
             <div class="actions">
               <button type="button" class="link-btn danger" id="wtDelete" hidden>この日の記録を削除</button>
@@ -15533,7 +15526,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       const was = weights.get(date), had = num(was?.kg) > 0 ? was : null;
       const bmr = dayBmr(kg, was);
       await weights.write(date, { date, kg, ...(rawFat !== "" ? { fat: Math.round(f * 10) / 10 } : {}), ...bmr, ...wtKeepKcal(was, bmr.bmr),
-        ...sz.sizes, ...bd3KeepComp(was), ...bd3PartVals(was), ...(bodyTwo ? bd2KeepTags(was) : {}),
+        ...sz.sizes, ...wtKeepSizes(was), ...bd3KeepComp(was), ...bd3PartVals(was), ...(bodyTwo ? bd2KeepTags(was) : {}),
         createdAt: had ? had.createdAt || noonOf(date) : Date.now(), updatedAt: Date.now() });
       if (date === viewDate) wtState.textContent = weights.unsaved ? "保存できませんでした" : "記録しました";
       if (bodyTwo && !weights.unsaved) { const ms = bd2Milestone(date, kg, had); if (ms) flash(ms); } // (その2 ⑤)
@@ -16132,22 +16125,27 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return [stat("除脂肪体重", `${fmtKg(leanKg(last))} kg`, d(leanKg)), stat("体脂肪量", `${fmtKg(fatKg(last))} kg`, d(fatKg))];
   }
 
-  // ⑤ サイズ, kept with the day's weight (cm): the fields show once asked for, or once the day has one
+  // ⑤ サイズ, kept with the day's weight (cm): the page's fields show once asked for, or once the day has a ウエスト
   const SIZES = [["waist", "ウエスト"], ["chest", "胸囲"], ["hip", "ヒップ"], ["arm", "二の腕"], ["thigh", "太もも"]];
   const fmtCm = (n) => num(n).toFixed(1);
   const hasSizes = (r) => SIZES.some(([k]) => num(r?.[k]) > 0);
+  // the page's form: ウエスト alone (胸囲・ヒップ・二の腕・太もも there taken out at the user's call, 2026-12-08,
+  // tools/REMOVED.md; still in 記録's からだの記録を編集, the plot and サイズの目標). The page's save writes the day afresh:
+  // the day's four kept, wtKeepSizes
+  const WT_FORM_SIZES = SIZES.filter(([k]) => k === "waist");
+  function wtKeepSizes(was) { return was ? Object.fromEntries(SIZES.filter(([k]) => !WT_FORM_SIZES.some(([x]) => x === k) && was[k] != null).map(([k]) => [k, was[k]])) : {}; }
   let wtSizeOpen = false;
   function syncWtSizes(entry, typed = false) {
-    const open = wtSizeOpen || hasSizes(entry);
+    const open = wtSizeOpen || WT_FORM_SIZES.some(([k]) => num(entry?.[k]) > 0); // (a day with one of the four alone: asked for, as one without)
     for (const x of document.querySelectorAll("#wtForm .wt-size")) x.hidden = !open;
     $("wtSizeOpenRow").hidden = open;
-    if (!typed) for (const [k] of SIZES) { const f = $("wtSize-" + k); if (document.activeElement !== f) f.value = num(entry?.[k]) > 0 ? fmtCm(entry[k]) : ""; } // (typed, not yet recorded: kept)
+    if (!typed) for (const [k] of WT_FORM_SIZES) { const f = $("wtSize-" + k); if (document.activeElement !== f) f.value = num(entry?.[k]) > 0 ? fmtCm(entry[k]) : ""; } // (typed, not yet recorded: kept)
   }
   $("wtSizeOpen").addEventListener("click", () => { wtSizeOpen = true; syncWtSizes(weights.get(viewDate)); $("wtSize-waist").focus(); });
-  // what the fields hold, or what is wrong with one
-  function readWtSizes(id = (k) => "wtSize-" + k) {
+  // what the fields hold, or what is wrong with one (the page's form, or 記録's sheet with the five)
+  function readWtSizes(id = (k) => "wtSize-" + k, kinds = WT_FORM_SIZES) {
     const out = {};
-    for (const [k, name] of SIZES) {
+    for (const [k, name] of kinds) {
       const raw = $(id(k)).value, v = Number(raw);
       if (raw === "") continue;
       if (!(v >= 10 && v <= 300)) return { bad: k, say: `${name}は 10〜300 の範囲で入力してください` };
@@ -20630,7 +20628,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         if (raw !== "" && !(f >= 1 && f <= 70)) return recBad("reFat");
         if (rawM !== "" && !(m >= 1 && m <= 9999)) return recBad("reMaint");
         if (rawI !== "" && !(i >= 0 && i <= 9999)) return recBad("reIntake");
-        const sz = readWtSizes((k) => "reSize-" + k);
+        const sz = readWtSizes((k) => "reSize-" + k, SIZES);
         if (sz.bad) return recBad("reSize-" + sz.bad);
         const cp = bd3ReadComp((k) => "reComp-" + k); // (からだ その3 ①)
         if (cp.bad) return recBad("reComp-" + cp.bad);
@@ -25114,7 +25112,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 12:14"; // 1e9a242f (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 12:49"; // 9e6eba6b (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
