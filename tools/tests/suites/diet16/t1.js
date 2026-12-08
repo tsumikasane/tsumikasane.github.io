@@ -102,10 +102,11 @@ async function putBack(p, kept) {
   const pt = await W(p, "parts"); r = await txt(p, "#dt16Parts");
   ok(JSON.stringify(pt.none) === '["脚"]' && /脚は、この2週間やっていません。/.test(r) && pt.rows.find((x) => x.p === "胸").sets.join() === "6,6,6,6,6,6,6,3", "⑥ the weeks", [pt, r]);
 
-  // ⑦ 水分と次の朝の体重
+  // ⑦ 水分と次の朝の体重: taken out at the user's call (2026-12-08, tools/REMOVED.md), with all of 水分: no card, nor its
+  // line in からだ's もくじ, nor its words on the からだ part; the 30 days' ml put in kept as they were
   await part(p, "weight");
-  r = await txt(p, "#dt16Water");
-  ok(/2,000 ml 以上飲んだ日 −0\.20 kg 15 日の、次の朝の体重の変化 少なかった日 \+0\.10 kg 15 日 水分を目標まで飲んだ日のほうが、次の朝 0\.3 kg ほど軽くなっています。/.test(r), "⑦ the mornings", r);
+  const tocBd = await p.evaluate(() => document.getElementById("dt16Toc-weight")?.textContent || "");
+  ok(!(await p.$("#dt16Water")) && !(await p.$('#dt16Toc-weight .dt16-toc-go[data-id="dt16Water"]')) && tocBd.length > 0 && !/水分/.test(tocBd) && !/水分を目標まで飲んだ日|ml 以上飲んだ日/.test(await txt(p, "#part-weight")) && JSON.stringify((await ls(p, "bodyDays")).map((x) => [x.id, x.water]).sort()) === JSON.stringify(D.bodyDays().map((x) => [x.id, x.water]).sort()), "⑦ gone, the ml kept", tocBd);
   // ⑧ ウエスト・ヒップ比
   r = await txt(p, "#dt16Whr");
   ok(/ウエスト・ヒップ比 0\.89 11\/14（土）：ウエスト 85\.0 cm ÷ ヒップ 96\.0 cm 0\.90 未満で、内臓脂肪型ではありません。 9\/27（日）は 0\.94（−0\.05）/.test(r), "⑧ the ratio", r);

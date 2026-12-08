@@ -51,9 +51,16 @@ async function part(p, k) { await p.evaluate(({ P, k }) => localStorage.setItem(
   ok(JSON.stringify(await setting(p, "runShoes")) === JSON.stringify(D.settings().find((x) => x.id === "runShoes")), "⑦ the pairs kept as they were", await setting(p, "runShoes"));
 
   await part(p, "weight");
-  // ⑧ スコア: 睡眠 7.5h 20, 水分 20, 歩数 20, 食事 (1,200+ ≤ 2,000) 20, 運動 20
+  // ⑧ スコア: 睡眠 7.5h 25, 歩数 25, 食事 (1,200+ ≤ 2,000) 25, 運動 25 (水分 taken off at the user's call (2026-12-08,
+  // tools/REMOVED.md): the 4 left made 25 each, so a full day is still 100; today's 2,000 ml kept). The 7 days: a short
+  // night 0, a 7.5h one 25, with a run 50
   r = await txt(p, "#dt6Score");
   ok(/きょうのからだスコア 100 点/.test(r), "⑧ 100", r);
+  const scoreRows = await p.evaluate(() => [...document.querySelectorAll("#dt6Score .dt6-score-rows li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()));
+  ok(JSON.stringify(scoreRows) === JSON.stringify(["睡眠 7時間30分 25", "歩数 10,000 歩 25", "食事 1,200 kcal 25", "運動 した 25"]) && !/水分/.test(r), "⑧ 4 rows of 25, no 水分", scoreRows);
+  ok(r.endsWith("睡眠7時間・歩数の目標・食事の目安・運動で、25点ずつです（半分で13点）。") && (await day(p, D.DAY))?.water === 2000, "⑧ its words; today's 2,000 ml kept", r);
+  const week6 = (p) => p.evaluate(() => [...document.querySelectorAll("#dt6Score .bd3-week .bd3-day b")].map((x) => x.textContent));
+  ok(JSON.stringify(await week6(p)) === JSON.stringify(["0", "25", "50", "0", "50", "25", "100"]), "⑧ the 7 days", await week6(p));
   // ⑨ short nights' mornings up 0.4, the others down 0.2
   r = await txt(p, "#dt6Sleep");
   ok(/6時間未満の次の朝 \+0\.40 kg/.test(r) && /7時間以上の次の朝 −0\.(19|20|21) kg/.test(r), "⑨", r);
@@ -66,6 +73,13 @@ async function part(p, k) { await p.evaluate(({ P, k }) => localStorage.setItem(
   await p.click("#wtSettings"); await p.waitForTimeout(500);
   ok(!(await p.$("#dt6RewardForm")) && !(await p.$("#dt6RewardKg")), "⑩ nor in からだ's settings");
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
+
+  // ⑧ again: a day with 水分 alone (put in before 水分 was taken out) is a day with nothing for the score (—); 5,000 歩 of
+  // the 8,000 aim, half way: 13
+  await p.evaluate(({ P }) => { const k = P + "bodyDays", l = JSON.parse(localStorage.getItem(k) || "[]").map((x) => x.id === "2026-11-09" ? { id: x.id, date: x.date, water: 1800, createdAt: x.createdAt, updatedAt: x.updatedAt } : x.id === "2026-11-13" ? { ...x, steps: 5000 } : x); localStorage.setItem(k, JSON.stringify(l)); }, { P });
+  await part(p, "weight");
+  ok(JSON.stringify(await week6(p)) === JSON.stringify(["0", "—", "50", "0", "50", "38", "100"]), "⑧ 水分 alone: —; 歩数 half way: 25 + 13", await week6(p));
+  ok((await day(p, "2026-11-09"))?.water === 1800, "⑧ the 水分 alone kept", await day(p, "2026-11-09"));
 
   const wide = await p.evaluate(() => document.documentElement.scrollWidth);
   ok(wide <= 393, "no sideways scroll", wide);

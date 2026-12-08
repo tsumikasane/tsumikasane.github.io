@@ -79,13 +79,15 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   // ⑩ その日のタイムライン: taken out at the user's call (2026-12-05, tools/REMOVED.md): no card, nor its words, on the
   // からだ part
   ok(!(await p.$("#dt10Line")) && !(await p.evaluate(() => [...document.querySelectorAll("#part-weight .card")].some((c) => /のタイムライン|体重と運動は、記録した時刻です/.test(c.innerText)))), "⑩ gone");
-  // ⑧ 野菜を5皿: taken out at the user's call (2026-11-23, tools/REMOVED.md): not among the picks; one begun before not
-  // shown (the picks instead), kept in the settings
+  // ⑧ 野菜を5皿: taken out at the user's call (2026-11-23, tools/REMOVED.md), and 水分の目標 with 水分 (the user's call,
+  // 2026-12-08): not among the picks; one begun before not shown (the picks instead), kept in the settings
   const picks = await p.evaluate(() => [...document.querySelectorAll("#dt10Ch .dt10-ch-pick")].map((x) => x.textContent));
-  ok(picks.length === 7 && !picks.includes("野菜を5皿") && picks.includes("歩数の目標"), "⑧ 野菜を5皿 not among the picks", picks);
-  await p.evaluate(({ P, s }) => { const all = JSON.parse(localStorage.getItem(P + "settings")).filter((x) => x.id !== "dietChallenge"); all.push({ id: "dietChallenge", kind: "veg", start: s, updatedAt: 1 }); localStorage.setItem(P + "settings", JSON.stringify(all)); }, { P, s: D.addDays(D.DAY, -3) });
-  await p.reload(); await p.waitForTimeout(1000);
-  ok((await p.locator("#dt10Ch .dt10-ch-pick").count()) === 7 && !/野菜/.test(await txt(p, "#dt10Ch")) && (await setting(p, "dietChallenge"))?.kind === "veg", "⑧ a 野菜を5皿 begun before: not shown, kept", await txt(p, "#dt10Ch"));
+  ok(picks.length === 6 && !picks.includes("野菜を5皿") && !picks.includes("水分の目標") && picks.includes("歩数の目標"), "⑧ 野菜を5皿 and 水分の目標 not among the picks", picks);
+  for (const kind of ["veg", "water"]) {
+    await p.evaluate(({ P, s, kind }) => { const all = JSON.parse(localStorage.getItem(P + "settings")).filter((x) => x.id !== "dietChallenge"); all.push({ id: "dietChallenge", kind, start: s, updatedAt: 1 }); localStorage.setItem(P + "settings", JSON.stringify(all)); }, { P, s: D.addDays(D.DAY, -3), kind });
+    await p.reload(); await p.waitForTimeout(1000);
+    ok((await p.locator("#dt10Ch .dt10-ch-pick").count()) === 6 && !/野菜|水分/.test(await txt(p, "#dt10Ch")) && (await setting(p, "dietChallenge"))?.kind === kind, `⑧ a ${kind === "veg" ? "野菜を5皿" : "水分の目標"} begun before: not shown, kept`, await txt(p, "#dt10Ch"));
+  }
   // ⑧ 30日チャレンジ: 歩数の目標, from 9 days ago: the days at 8,000 met
   await p.click('#dt10Ch button:has-text("歩数の目標")'); await p.waitForTimeout(300);
   ok((await setting(p, "dietChallenge"))?.kind === "steps" && /1 日目/.test(await txt(p, "#dt10Ch")), "⑧ begun", await txt(p, "#dt10Ch"));

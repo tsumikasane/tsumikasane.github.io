@@ -6096,13 +6096,13 @@ form.add .dt12-alt { grid-column: 1 / -1; margin-top: -4px; } /* (in 筋トレ's
 .dt15-c-row { flex-wrap: wrap; }
 .dt15-c-row .body { min-width: 0; flex: 1 1 160px; }
 .dt15-c-btns { display: flex; align-items: center; gap: 10px; margin-inline-start: auto; }
-/* ダイエット その16 (2026-11-16): ① 区分ごとの目安, ② 間食の時間, ③ 夜に食べなかった日, ④ 1年の距離, ⑤ 運動の内訳, ⑥ 部位の推移, ⑦ 水分と体重, ⑧ ウエスト・ヒップ比, ⑨⑩ もくじ・かくす */
+/* ダイエット その16 (2026-11-16): ① 区分ごとの目安, ② 間食の時間, ③ 夜に食べなかった日, ④ 1年の距離, ⑤ 運動の内訳, ⑥ 部位の推移, ⑦ 水分と体重 (2026-12-08 に消した), ⑧ ウエスト・ヒップ比, ⑨⑩ もくじ・かくす */
 .dt16-off { display: none !important; }
 .diet-part > [id] { scroll-margin-top: 112px; }
-.dt16-snack .card-head, .dt16-year .card-head, .dt16-mix .card-head, .dt16-water .card-head, .dt16-whr .card-head { padding: 0; }
-.dt16-snack .sub, .dt16-year .sub, .dt16-mix .sub, .dt16-water .sub, .dt16-whr .sub { margin: 0; }
+.dt16-snack .card-head, .dt16-year .card-head, .dt16-mix .card-head, .dt16-whr .card-head { padding: 0; }
+.dt16-snack .sub, .dt16-year .sub, .dt16-mix .sub, .dt16-whr .sub { margin: 0; }
 .dt16-parts .card-head { padding: 12px var(--space-2) 4px; }
-.dt16-snack .num, .dt16-year .num, .dt16-mix .num, .dt16-water .num, .dt16-whr .num { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dt16-snack .num, .dt16-year .num, .dt16-mix .num, .dt16-whr .num { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dt16-whr .num.over { color: var(--warn); }
 .dt16-whr .num.ok { color: var(--accent); }
 .dt16-whr .sub.warn { color: var(--warn); }
@@ -6132,7 +6132,6 @@ form.add .dt12-alt { grid-column: 1 / -1; margin-top: -4px; } /* (in 筋トレ's
 .dt16-mix-keys span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-inline-end: 4px; border-radius: 2px; vertical-align: -1px; }
 .dt16-p-t td { font-size: 12px; }
 .dt16-p-t thead th { font-size: 10px; letter-spacing: -.02em; }
-.dt16-water-say { color: var(--fg); }
 .dt16-toc > summary { padding: 12px var(--space-2); font-weight: 600; cursor: pointer; }
 .dt16-toc-in { display: grid; gap: 8px; padding: 0 var(--space-2) 12px; }
 .dt16-toc-in > .sub { margin: 0; }
@@ -11109,11 +11108,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const routines = new Store("routines"); // the user's own things to do every day: {name, createdAt}
   const routineDays = new Store("routineDays"); // one entry a day, id = the date: {date, done: [routine ids]}
   const shifts = new Store("shifts"); // 家計簿's バイト: a shift worked, {date, start, end (HH:MM, the next day's when not later), rest (分), jobId}
-  const bodyDays = new Store("bodyDays"); // (からだ その2 ⑦⑧) a day's 水分 and the night before's 睡眠: {date, water (ml), bed, wake}
+  const bodyDays = new Store("bodyDays"); // (からだ その2 ⑦⑧) a day's 水分 and the night before's 睡眠: {date, water (ml), bed, wake} (水分 taken out 2026-11-20, what it read 2026-12-08: the ml kept)
   const deleted = new Store("deleted"); // the records deleted here: {id: "store/id", store, rid, at}
   const ALL_STORES = [todos, journal, meals, workouts, weights, expenses, goals, settings, events, labels, todoLabels, todoLists, study, subjects, routines, routineDays, shifts, bodyDays, deleted];
   // the names the notices use for each kind of record
-  const STORE_NAMES = { todos: "ToDo", journal: "日記", meals: "食事", workouts: "運動", weights: "からだ", expenses: "家計簿", goals: "目標", events: "予定", labels: "予定のラベル", todoLabels: "ToDoのラベル", todoLists: "ToDoのリスト", study: "勉強", subjects: "勉強の科目", routines: "ルーティーン", routineDays: "ルーティーンのチェック", shifts: "バイト", bodyDays: "水分・睡眠", tsumi: "つみかさねのブロック" };
+  const STORE_NAMES = { todos: "ToDo", journal: "日記", meals: "食事", workouts: "運動", weights: "からだ", expenses: "家計簿", goals: "目標", events: "予定", labels: "予定のラベル", todoLabels: "ToDoのラベル", todoLists: "ToDoのリスト", study: "勉強", subjects: "勉強の科目", routines: "ルーティーン", routineDays: "ルーティーンのチェック", shifts: "バイト", bodyDays: "睡眠", tsumi: "つみかさねのブロック" }; // (bodyDays' 「水分・」 taken off with 水分, the user's call 2026-12-08)
 
   // ---------- 消した記録 ----------
   // each record deleted here is remembered (its kind, id and when, and for 30 days what it held, for 最近削除した項目), so a
@@ -25086,7 +25085,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 9:29"; // 90423d1f (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 9:45"; // cbdc7ce2 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -25176,7 +25175,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       case "study": return day + [subjectOf(x)?.name, num(x.minutes) ? `${num(x.minutes)} 分` : "", x.note].filter(Boolean).join(" ");
       case "events": return day + (x.title || "");
       case "routineDays": return (isDay(x.date) ? fmtMDW(x.date) : "") + "のチェック";
-      case "bodyDays": return (isDay(x.date) ? fmtMDW(x.date) : "") + "の水分・睡眠"; // (からだ その2 ⑦⑧)
+      case "bodyDays": return (isDay(x.date) ? fmtMDW(x.date) : "") + "の睡眠"; // (からだ その2 ⑦⑧; 「水分・」 taken off with 水分, the user's call 2026-12-08)
       case "shifts": return day + `${x.start || ""}〜${x.end || ""}の勤務` + (jobList().length > 1 && jobOf(x.jobId)?.name ? `（${jobOf(x.jobId).name}）` : "");
       // a block taken off つみかさね's stairs: its day, kind and words
       case "tsumi": return (isDay(x.day) ? fmtMDW(x.day) + "　" : "") + (TSUMI_KINDS[x.kind]?.label || "") + (!x.text ? "" : x.text.startsWith("「") ? x.text : `「${x.text}」`) + "のブロック";
@@ -27619,8 +27618,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (avg) $("recListNote").append("・" + avg);
   }
 
-  // ⑥ the day's からだのこと as からだ's page keeps them (体調 and its word, 睡眠, 水分, 歩数, 体温, 血圧, 野菜; お酒 and
-  // コーヒー・お茶 taken off at the user's call (2026-11-24, tools/REMOVED.md)), in one row after its 体重; pressed, からだ's page on that day. As words too, for ② and ⑦ of before
+  // ⑥ the day's からだのこと as からだ's page keeps them (体調 and its word, 睡眠, 歩数, 体温, 血圧, 野菜; お酒 and
+  // コーヒー・お茶 taken off at the user's call (2026-11-24, tools/REMOVED.md); 水分 taken off at the user's call (2026-12-08,
+  // tools/REMOVED.md), the ml put in kept), in one row after its 体重; pressed, からだ's page on that day. As words too, for ② and ⑦ of before
   var REC5_COND = { good: "よい", ok: "ふつう", bad: "わるい" };
   function rec5SleepMins(x) { if (!isHm(x?.bed || "") || !isHm(x?.wake || "")) return 0; const m = (minOf(x.wake) - minOf(x.bed) + 1440) % 1440; return m >= 60 && m <= 18 * 60 ? m : 0; } // (as からだ その2 counts it)
   function rec5BodyBits(d) {
@@ -27628,7 +27628,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!x) return [];
     const sleep = rec5SleepMins(x), bp = num(x.sys) > 0 && num(x.dia) > 0;
     return [REC5_COND[x.cond] ? `体調 ${REC5_COND[x.cond]}${x.note ? `「${oneLine(x.note)}」` : ""}` : x.note ? `体調「${oneLine(x.note)}」` : null,
-      sleep ? `睡眠 ${durText(sleep)}` : null, num(x.water) > 0 ? `水分 ${fmtN(num(x.water))} ml` : null, num(x.steps) > 0 ? `歩数 ${fmtN(num(x.steps))} 歩` : null,
+      sleep ? `睡眠 ${durText(sleep)}` : null, num(x.steps) > 0 ? `歩数 ${fmtN(num(x.steps))} 歩` : null,
       num(x.temp) > 0 ? `体温 ${num(x.temp).toFixed(1)}℃` : null, bp ? `血圧 ${num(x.sys)}/${num(x.dia)}` + (num(x.pulse) > 0 ? `（脈拍 ${num(x.pulse)}）` : "") : null,
       num(x.veg) > 0 ? `野菜 ${fmtN(num(x.veg))} 皿` : null].filter(Boolean);
   }
@@ -28488,7 +28488,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ④ another day beside the day's page: each thing recorded on either, the two side by side and how far apart (この日
-  // less the other); the other kept while going from day to day, so many days can be set beside one
+  // less the other); the other kept while going from day to day, so many days can be set beside one. (水分: taken off at
+  // the user's call, 2026-12-08, tools/REMOVED.md; the ml put in kept)
   var rec8With = "", rec8WithOpen = false;
   function rec8Stats(d) {
     const ms = meals.items.filter((m) => m.date === d), ks = ms.filter((m) => typeof m.kcal === "number" && isFinite(m.kcal));
@@ -28502,7 +28503,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["運動", wo.length, (v) => `${n(v)} 回`], ["運動の時間", sum(wo, (x) => x.minutes), mins], ["消費", sum(wo, (x) => x.kcal), (v) => `${n(v)} kcal`],
       ["勉強", sum(study.items.filter((x) => x.date === d), (x) => x.minutes), mins],
       ["体重", w ? num(w.kg) : null, (v) => `${fmtKg(v)} kg`, "level"], ["体脂肪率", w && num(w.fat) > 0 ? num(w.fat) : null, (v) => `${fmtFat(v)}%`, "level"],
-      ["睡眠", rec5SleepMins(b) || null, mins, "level"], ["歩数", num(b.steps) > 0 ? num(b.steps) : null, (v) => `${n(v)} 歩`, "level"], ["水分", num(b.water) > 0 ? num(b.water) : null, (v) => `${n(v)} ml`, "level"],
+      ["睡眠", rec5SleepMins(b) || null, mins, "level"], ["歩数", num(b.steps) > 0 ? num(b.steps) : null, (v) => `${n(v)} 歩`, "level"],
       ["ルーティーン", rt?.done?.length || 0, (v) => `${n(v)} 回`], ["完了したToDo", todos.items.filter((t) => t.done && !t.cancelled && doneDay(t) === d).length, (v) => `${n(v)} 件`],
       ["支出", sum(ex.filter((x) => x.kind !== "in"), (x) => x.amount), fmtYen], ["収入", sum(ex.filter((x) => x.kind === "in"), (x) => x.amount), fmtYen],
       ["日記", j ? [...j.text.trim()].length : 0, (v) => `${n(v)} 字`], ["つみかさね", blocks, (v) => `${n(v)} こ`],
@@ -43821,10 +43822,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑦ 水分 and ⑧ 睡眠, a day's in a store of their own (bodyDays, id: the day). ⑦ 水分 (a cup or a bottle at a press,
   // against the day's aim) taken out at the user's call (2026-11-20, tools/REMOVED.md): the water put in and the aim
-  // (settings bd2Water) stay, as those kept read them (からだスコア, 30日チャレンジ, 目標の一覧, 水分と次の朝の体重; 水分のお知らせ
-  // till it was taken out, 2026-12-05). ⑧: the night before the day, bed and wake, how long, and the 7 nights' average
-  const BD2_WATER = [1000, 1500, 2000, 2500, 3000];
-  const bd2WaterGoal = () => { const v = num(settings.get("bd2Water")?.goal); return BD2_WATER.includes(v) ? v : 2000; };
+  // (settings bd2Water) stay. What read them went at the user's calls too (水分のお知らせ 2026-12-05; からだスコア's 水分,
+  // 30日チャレンジ's 水分の目標, 目標の一覧's 水分, 水分と次の朝の体重 and 記録's 水分 2026-12-08, tools/REMOVED.md): read by
+  // nothing now, kept as they are (a day with 水分 alone still a day kept, below). ⑧: the night before the day, bed and
+  // wake, how long, and the 7 nights' average
   const bd2Day = (d) => bodyDays.get(d) || null;
   function bd2PutDay(d, patch, undoWords) {
     const was = bd2Day(d), next = { ...(was || {}), date: d, ...patch, createdAt: was?.createdAt || Date.now(), updatedAt: Date.now() };
@@ -55698,28 +55699,31 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑦ シューズの距離: taken out at the user's call (2026-11-22, tools/REMOVED.md), with its setting (ランニングシューズ); settings runShoes stays
 
-  // ⑧ からだスコア: 20 points each for 睡眠 (7時間), 水分 (its 目標), 歩数 (its 目標), 食事 (recorded, within the 目安) and 運動;
-  // half for half way. The day shown, and its 7 days
+  // ⑧ からだスコア: 25 points each for 睡眠 (7時間), 歩数 (its 目標), 食事 (recorded, within the 目安) and 運動; 13 (half,
+  // rounded) for half way. The day shown, and its 7 days. (水分 (its 目標), the fifth of 20 points each, taken off at the
+  // user's call (2026-12-08, tools/REMOVED.md), the others made 25 so a full day is still 100; a day with 水分 alone kept
+  // from before, as one with nothing recorded)
+  var DT6_FULL = 25, DT6_HALF = 13;
   function dt6Score(d) {
-    const x = bd2Day(d), sl = bd2SleepMins(x), wa = num(x?.water), wg = bd2WaterGoal(), st = num(x?.steps), sg = typeof dt4StepGoal === "function" ? dt4StepGoal() : 8000;
+    const x = bd2Day(d), sl = bd2SleepMins(x), st = num(x?.steps), sg = typeof dt4StepGoal === "function" ? dt4StepGoal() : 8000;
     const ms = meals.items.filter((m) => m.date === d && typeof m.kcal === "number"), k = sum(ms, (m) => m.kcal), goal = kcalGoal();
     const parts = [
-      ["睡眠", sl >= 420 ? 20 : sl >= 360 ? 10 : 0, sl ? `${Math.floor(sl / 60)}時間${sl % 60 ? `${sl % 60}分` : ""}` : "未記録"],
-      ["水分", wa >= wg ? 20 : wa >= wg / 2 ? 10 : 0, wa ? `${fmtN(wa)} ml` : "未記録"],
-      ["歩数", st >= sg ? 20 : st >= sg / 2 ? 10 : 0, st ? `${fmtN(st)} 歩` : "未記録"],
-      ["食事", !ms.length ? 0 : k <= goal ? 20 : k <= goal * 1.1 ? 10 : 0, ms.length ? `${fmtN(k)} kcal` : "未記録"],
-      ["運動", workouts.items.some((w) => w.date === d) ? 20 : 0, workouts.items.some((w) => w.date === d) ? "した" : "なし"],
+      ["睡眠", sl >= 420 ? DT6_FULL : sl >= 360 ? DT6_HALF : 0, sl ? `${Math.floor(sl / 60)}時間${sl % 60 ? `${sl % 60}分` : ""}` : "未記録"],
+      ["歩数", st >= sg ? DT6_FULL : st >= sg / 2 ? DT6_HALF : 0, st ? `${fmtN(st)} 歩` : "未記録"],
+      ["食事", !ms.length ? 0 : k <= goal ? DT6_FULL : k <= goal * 1.1 ? DT6_HALF : 0, ms.length ? `${fmtN(k)} kcal` : "未記録"],
+      ["運動", workouts.items.some((w) => w.date === d) ? DT6_FULL : 0, workouts.items.some((w) => w.date === d) ? "した" : "なし"],
     ];
-    return { total: sum(parts, (p) => p[1]), parts, any: !!x || ms.length > 0 };
+    const kept = !!x && Object.keys(x).some((key) => !["id", "date", "water", "createdAt", "updatedAt"].includes(key));
+    return { total: sum(parts, (p) => p[1]), parts, any: kept || ms.length > 0 };
   }
   function renderDt6Score() {
     let box = $("dt6Score");
     if (!box) { box = el("div", { class: "card pad dt6-score", id: "dt6Score" }); $("bd2Daily").after(box); }
     const d = viewDate, s = dt6Score(d);
     setChildren(box, el("div", { class: "card-head row-between" }, el("span", {}, d === todayKey ? "きょうのからだスコア" : `${fmtMD(d)}のからだスコア`), el("span", { class: "dt6-score-v" }, el("strong", {}, String(s.total)), " 点")),
-      el("ul", { class: "dt6-score-rows" }, s.parts.map(([k, pt, w]) => el("li", { class: pt >= 20 ? "full" : pt ? "half" : "" }, el("span", {}, k), el("span", { class: "sub" }, w), el("span", { class: "num" }, `${pt}`)))),
+      el("ul", { class: "dt6-score-rows" }, s.parts.map(([k, pt, w]) => el("li", { class: pt >= DT6_FULL ? "full" : pt ? "half" : "" }, el("span", {}, k), el("span", { class: "sub" }, w), el("span", { class: "num" }, `${pt}`)))),
       dt6Week(d, (dd) => { const t = dt6Score(dd); return { t, v: t.any ? String(t.total) : "—", cls: t.total >= 80 ? "ok" : "" }; }, (r) => (r.t.any ? `${r.t.total}点` : "記録なし")),
-      el("p", { class: "sub" }, "睡眠7時間・水分と歩数の目標・食事の目安・運動で、20点ずつです（半分で10点）。"));
+      el("p", { class: "sub" }, "睡眠7時間・歩数の目標・食事の目安・運動で、25点ずつです（半分で13点）。"));
   }
 
   // ⑨ 睡眠と体重: over the 90 days, the next morning's weight against the day before's, after a night under 6 hours and after
@@ -56587,8 +56591,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("p", { class: "sub" }, "この90日の、前の日の体重からの変化です。"));
   }
 
-  // ⑧ 30日チャレンジ (settings dietChallenge, with the account): one of 7 (野菜を5皿 taken out at the user's call with 野菜の
-  // 皿数, 2026-11-23, tools/REMOVED.md: one begun before kept in the settings, not shown), from the day it began, each day judged from the
+  // ⑧ 30日チャレンジ (settings dietChallenge, with the account): one of 6 (野菜を5皿 taken out at the user's call with 野菜の
+  // 皿数, 2026-11-23, and 水分の目標 with 水分, 2026-12-08, tools/REMOVED.md: one begun before kept in the settings, not
+  // shown), from the day it began, each day judged from the
   // records (a day with none of the kind it asks for is not met; today not yet, till it is); 30 squares, the days met and on end.
   // The picks a 箇条書き, an item a line, never side by side though there is room (the user's call, 2026-11-30)
   const DT10_CH = [
@@ -56597,7 +56602,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     ["nolate", "21時以降に食べない", (d) => meals.items.some((m) => m.date === d) && !meals.items.some((m) => m.date === d && mealAt(m) && (mealAt(m) >= "21:00" || (mealAt(m) < "04:00" && (m.slot === "夕食" || m.slot === "間食"))))],
     ["kcal", "目安のカロリー以内", (d) => { const k = dt4DayIntake(d); return k !== null && k >= 800 && k <= kcalGoal(); }],
     ["steps", "歩数の目標", (d) => num(bd2Day(d)?.steps) >= (typeof dt4StepGoal === "function" ? dt4StepGoal() : 8000)],
-    ["water", "水分の目標", (d) => num(bd2Day(d)?.water) >= bd2WaterGoal()],
     ["move", "毎日運動する", (d) => workouts.items.some((w) => w.date === d)],
   ];
   function dt10Ch() { const v = settings.get("dietChallenge"); return v && DT10_CH.some(([k]) => k === v.kind) && isDay(v.start || "") ? v : null; }
@@ -56824,8 +56828,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     sc.scrollLeft = sc.scrollWidth;
   }
 
-  // ⑩ 目標の一覧: every goal of the page (体重 and its 期限, 体脂肪率, カロリー, たんぱく質, 歩数, 水分, 運動の日, ランの距離)
-  // with where it stands now; 変える (決める) opens where it is set. 間食 taken off at the user's call (2026-11-24, tools/REMOVED.md)
+  // ⑩ 目標の一覧: every goal of the page (体重 and its 期限, 体脂肪率, カロリー, たんぱく質, 歩数, 運動の日, ランの距離)
+  // with where it stands now; 変える (決める) opens where it is set. 間食 taken off at the user's call (2026-11-24, tools/REMOVED.md);
+  // 水分 too (2026-12-08, tools/REMOVED.md: its aim, settings bd2Water, kept)
   function renderDt11Goals() {
     let box = $("dt11Goals");
     if (!box) { box = el("div", { class: "card dt11-goals", id: "dt11Goals" }, el("div", { class: "card-head" }, "目標の一覧"), el("ul", { class: "list" })); $("wtPlan").after(box); } // (after 目標の理由 until it was taken out, 2026-11-25)
@@ -56841,7 +56846,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["摂取カロリーの目安", `${fmtN(kcalGoal())} kcal`, `きょう ${fmtN(kc)} kcal`, go("meal", "mealKcalGoal")],
       ["たんぱく質", proteinGoal() > 0 ? `${proteinGoal()} g` : "", `きょう ${fmtG(pr)}`, go("meal", "proteinGoal")],
       ["歩数", `${fmtN(dt4StepGoal())} 歩`, `きょう ${fmtN(num(x?.steps))} 歩`, go("workout", "dt4StepGoal")],
-      ["水分", `${fmtN(bd2WaterGoal())} ml`, `きょう ${fmtN(num(x?.water))} ml`, null], // (no 変える: where the aim was set, からだ's 水分, was taken out 2026-11-20)
       ["運動する日", dt5DaysGoal() ? `週 ${dt5DaysGoal()} 日` : "", `今週 ${woDays} 日`, go("workout", "dt5WoDays")],
       ["ランの距離", runGoal() > 0 ? `月 ${fmtNum(runGoal())} km` : "", `今月 ${fmtNum(runKm)} km`, go("workout", "runGoal")],
     ];
@@ -58015,31 +58019,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("p", { class: "sub dt12-card-foot" }, r.none.length ? `${r.none.join("・")}は、この2週間やっていません。` : "どの部位も、この2週間でやっています。"));
   }
 
-  // ⑦ 水分と次の朝の体重: the 90 days to the day before the day shown, the days with 水分 put in and the next day's weight
-  // too: the next morning's change on days at the 目標 against the others (3 days of each at least)
-  function dt16Water(d = viewDate) {
-    const goal = bd2WaterGoal(), yes = [], no = [];
-    for (let i = 1; i <= 90; i++) {
-      const x = addDays(d, -i), w = num(bd2Day(x)?.water), a = num(weights.get(x)?.kg), b = num(weights.get(addDays(x, 1))?.kg);
-      if (!(w > 0) || !(a > 0) || !(b > 0)) continue;
-      (w >= goal ? yes : no).push(b - a);
-    }
-    if (yes.length < 3 || no.length < 3) return null;
-    const mean = (xs) => Math.round((sum(xs, (v) => v) / xs.length) * 100) / 100;
-    return { goal, yes: yes.length, no: no.length, a: mean(yes), b: mean(no) };
-  }
-  function renderDt16Water() {
-    let box = $("dt16Water");
-    if (!box) { box = el("div", { class: "card pad dt16-water", id: "dt16Water", hidden: true }); ($("dt10MoveKg") || $("dt6Sleep") || $("wtStats")).after(box); }
-    const r = dt16Water();
-    if (!r) { box.hidden = true; box.replaceChildren(); return; }
-    box.hidden = false;
-    const better = r.a < r.b - 0.04;
-    setChildren(box, el("div", { class: "card-head" }, "水分と次の朝の体重"),
-      el("div", { class: "dt13-row" }, el("div", { class: "row-between" }, el("span", {}, keepUnits(`${fmtN(r.goal)} ml 以上飲んだ日`)), el("span", { class: "num" }, `${signed(r.a, 2)} kg`)), el("p", { class: "sub" }, `${r.yes} 日の、次の朝の体重の変化`)),
-      el("div", { class: "dt13-row" }, el("div", { class: "row-between" }, el("span", {}, "少なかった日"), el("span", { class: "num" }, `${signed(r.b, 2)} kg`)), el("p", { class: "sub" }, `${r.no} 日`)),
-      el("p", { class: "sub dt16-water-say" }, better ? `水分を目標まで飲んだ日のほうが、次の朝 ${fmtNum(Math.round((r.b - r.a) * 100) / 100)} kg ほど軽くなっています。` : "水分の量で、次の朝の体重はあまり変わっていません。"));
-  }
+  // ⑦ 水分と次の朝の体重 (the 90 days' next mornings, the days at the 水分's 目標 against the others; its card on からだ):
+  // taken out at the user's call (2026-12-08, tools/REMOVED.md). The 水分 put in and its 目標 kept as they are
 
   // ⑧ ウエスト・ヒップ比: the latest weight to the day shown with both, its ウエスト ÷ ヒップ against the line for 内臓脂肪
   // (WHO: 0.90 for a man, 0.85 for a woman), and the first's
@@ -58105,7 +58086,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // stays)
   function renderDt16Meal() { draw(renderDt16Snack); }
   function renderDt16Wo() { draw(renderDt16Year); draw(renderDt16Mix); draw(renderDt16Parts); }
-  function renderDt16Body() { draw(renderDt16Water); draw(renderDt16Whr); queueMicrotask(() => draw(() => renderDt16Toc("weight"))); }
+  function renderDt16Body() { draw(renderDt16Whr); queueMicrotask(() => draw(() => renderDt16Toc("weight"))); } // (⑦ 水分と次の朝の体重: taken out, 2026-12-08)
   dietSixteen = true;
 
   // ---------- ダイエット その17 ①〜⑩ (the user's calls, 2026-11-16): how full a 食事 left one (①), 主食・主菜・副菜 by the
