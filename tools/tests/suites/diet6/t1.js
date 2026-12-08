@@ -40,9 +40,10 @@ async function part(p, k) { await p.evaluate(({ P, k }) => localStorage.setItem(
   ok(/2026年/.test(r) && /6 日/.test(r) && /590 km/.test(r) && /3 セット/.test(r), "⑤ the year", r);
   await p.click('#dt6Year [aria-label="前の年"]').catch(() => {}); await p.waitForTimeout(200);
   ok(/2026年/.test(await txt(p, "#dt6Year")), "⑤ no year before the first");
-  // ⑥ 10,000 歩 × 76.5 cm = 7.7 km
-  r = await txt(p, "#dt6Walk");
-  ok(/約 7.7 km/.test(r) && /歩幅 77 cm/.test(r), "⑥ km", r);
+  // ⑥ 歩数 as km and kcal (「約 ○ km・約 ○ kcal・歩幅 ○ cm で計算」 under 歩数): its words taken out at the user's call
+  // (2026-12-08, tools/REMOVED.md), the line with them; the day's 10,000 歩 kept
+  r = await txt(p, "#dt4Steps");
+  ok(!(await p.$("#dt6Walk")) && !/歩幅 \d+ cm|約 [\d.]+ km・/.test(r) && (await day(p, D.DAY))?.steps === 10000, "⑥ 歩数 as km and kcal gone, the 10,000 歩 kept", r);
   // ⑦ シューズの距離: taken out at the user's call (2026-11-22, tools/REMOVED.md), with its setting (ランニングシューズ); settings runShoes stays
   ok(!(await p.$("#dt6Shoes")), "⑦ gone");
   await p.click("#wtSettings"); await p.waitForTimeout(500);

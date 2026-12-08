@@ -1,6 +1,7 @@
 // 運動's 歩数 card (the user's call, 2026-12-02): with no 歩数 in the 7 days, 「スマホのヘルスケアなどに出る歩数を、ここに
 // 入れておけます。」 is not said, and its line takes no room (the card's rows as close as anywhere else in it). The 歩数, the
-// 目標, the bar, the field and the 7 days are as they were; a number put in brings 「この7日の平均…」, one out of range
+// 目標, the bar, the field and the 7 days are as they were; a number put in brings no line (「この7日の平均 ○ 歩（記録した
+// ○ 日）・目標に届いた日 ○ 日」, said in it before, taken out 2026-12-08: test wostepavgnote), one out of range
 // 「歩数は 0〜100,000 の範囲で入力してください」, and emptied the line is gone again. The settings' ヘルスケア part stays, its
 // head and 連携をはじめる (its words, and 歩数's 「運動のページで、その日の歩数を入れられます。」, taken out after, 2026-12-08)
 const { chromium } = require("playwright");
@@ -53,12 +54,13 @@ const rows = (p) => p.evaluate(() => {
   const gap1 = r.field[0] - r.bar[1], gap2 = r.week[0] - r.field[1];
   ok(gap1 > 0 && gap2 === gap1 + r.weekMt, "3. no room left where the line was", { gap1, gap2, r });
 
-  // 4. a number put in: 「この7日の平均…」, in its line between the field and the 7 days
+  // 4. a number put in: no line (「この7日の平均…」, said in it before, taken out 2026-12-08), the 7 days as far under the
+  // field as with none
   await p.fill("#dt4StepIn", "6000"); await p.press("#dt4StepIn", "Tab"); await p.waitForTimeout(600);
   r = await rows(p);
   ok((await day(p, today))?.steps === 6000, "4. 6,000 kept for today", await day(p, today));
-  ok(r.noteText === "この7日の平均 6,000 歩（記録した 1 日）・目標に届いた日 0 日" && r.noteShown && !!r.note, "4. この7日の平均 6,000 歩", r);
-  ok(!!r.note && r.note[0] - r.field[1] === gap1 && r.week[0] - r.note[1] === gap2, "4. its line in its place (the 7 days as far under it as under the field without it)", { gap1, gap2, r });
+  ok(r.noteText === "" && !r.noteShown && r.note === null, "4. no 「この7日の平均…」 (taken out, 2026-12-08), no line", r);
+  ok(r.week[0] - r.field[1] === gap2, "4. the 7 days as far under the field as with none put in", { gap1, gap2, r });
   // 5. out of range: said in the same line, nothing kept
   await p.fill("#dt4StepIn", "200000"); await p.$eval("#dt4StepIn", (e) => e.dispatchEvent(new Event("change"))); await p.waitForTimeout(400);
   r = await rows(p);

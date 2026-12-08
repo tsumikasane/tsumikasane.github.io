@@ -5709,8 +5709,7 @@ ul.list > li.btn-row { padding: 0; }
 .dt6-month small { font-size: 10px; color: var(--muted); }
 .dt6-month-track { position: relative; width: 100%; max-width: 16px; height: 48px; border-radius: 3px; background: var(--fill); }
 .dt6-month-track i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 3px; background: var(--c-workout); }
-.dt6-walk { margin: 0; }
-.dt6-walk[hidden] { display: none; }
+/* (.dt6-walk: ⑥ 歩数 as km and kcal, under 歩数 in 運動: its words taken out at the user's call, 2026-12-08, tools/REMOVED.md) */
 .dt6-score-v strong { font-size: 24px; font-variant-numeric: tabular-nums; }
 .dt6-score-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .dt6-score-rows li { display: grid; grid-template-columns: 3em minmax(0, 1fr) auto; align-items: baseline; gap: 8px; }
@@ -25110,7 +25109,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 16:39"; // f8e45ff1 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 16:50"; // 4699e329 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -55240,11 +55239,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     bar.setAttribute("aria-label", `目標の ${pct}%`);
     bar.firstChild.style.width = pct + "%";
     bar.firstChild.classList.toggle("done", v >= goal);
-    const days = Array.from({ length: 7 }, (_, i) => addDays(d, i - 6)), had = days.map((dd) => num(bd2Day(dd)?.steps)).filter((s) => s > 0), note = box.querySelector(".dt4-step-note");
-    // (none in the 7 days: nothing said, the line not there. スマホのヘルスケアなどに出る歩数を、ここに入れておけます。 taken out
-    // at the user's call, 2026-12-02, tools/REMOVED.md)
-    if (!/範囲/.test(note.textContent) || document.activeElement !== $("dt4StepIn"))
-      note.textContent = had.length ? `この7日の平均 ${fmtN(Math.round(sum(had, (s) => s) / had.length))} 歩（記録した ${had.length} 日）・目標に届いた日 ${had.filter((s) => s >= goal).length} 日` : "";
+    const days = Array.from({ length: 7 }, (_, i) => addDays(d, i - 6)), note = box.querySelector(".dt4-step-note");
+    // (the line says 「歩数は 0〜100,000 の範囲で入力してください」 alone, while the field is in use, and is not there otherwise.
+    // 「この7日の平均 ○ 歩（記録した ○ 日）・目標に届いた日 ○ 日」, said there once the 7 days had 歩数: taken out at the user's
+    // call, 2026-12-08, tools/REMOVED.md; スマホのヘルスケアなどに出る歩数を、ここに入れておけます。, with none in them, before,
+    // 2026-12-02)
+    if (!/範囲/.test(note.textContent) || document.activeElement !== $("dt4StepIn")) note.textContent = "";
     setChildren(box.querySelector(".dt4-step-week"), days.map((dd) => { const s = num(bd2Day(dd)?.steps); return el("span", { class: "bd3-day" + (s >= goal ? " ok" : "") + (dd === d ? " today" : "") },
       el("small", { "aria-hidden": "true" }, WD[parseYmd(dd).getDay()]), el("b", { "aria-hidden": "true" }, s ? fmtN(s) : "—"), el("span", { class: "sr-only" }, `${fmtMDW(dd)} ${s ? fmtN(s) + "歩" : "記録なし"}`)); }));
   }
@@ -55659,7 +55659,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- ダイエット その6 ①〜⑩ (the user's calls, 2026-11-14): 野菜の皿数 (①), お酒 and カフェイン (②, taken off 2026-11-24) and what the
   // kcal left could still be (③); 心拍ゾーン (④), 運動's year (⑤), 歩数 as km and kcal (⑥) and the shoes' km (⑦); the
   // day's からだスコア (⑧), 睡眠 against the next morning's weight (⑨) and ごほうび at weights of one's own (⑩). Function
-  // declarations and var, as the page may draw before this runs (dietSix, set at its end) ④ 心拍ゾーン taken off 2026-11-19 (the user's call, tools/REMOVED.md). ⑦ シューズの距離 taken off 2026-11-22 (the user's call, tools/REMOVED.md). ① 野菜の皿数 taken off 2026-11-23 (the user's call, tools/REMOVED.md). ③ 食べられるもの taken off 2026-12-05 (the user's call, tools/REMOVED.md). ⑩ ごほうび taken off 2026-11-24 (the user's call, tools/REMOVED.md). ----------
+  // declarations and var, as the page may draw before this runs (dietSix, set at its end) ④ 心拍ゾーン taken off 2026-11-19 (the user's call, tools/REMOVED.md). ⑦ シューズの距離 taken off 2026-11-22 (the user's call, tools/REMOVED.md). ① 野菜の皿数 taken off 2026-11-23 (the user's call, tools/REMOVED.md). ③ 食べられるもの taken off 2026-12-05 (the user's call, tools/REMOVED.md). ⑩ ごほうび taken off 2026-11-24 (the user's call, tools/REMOVED.md). ⑥ 歩数 as km and kcal: its words taken off 2026-12-08 (the user's call, tools/REMOVED.md). ----------
   var dietSix = false;
   function dt6Week(d, f, word) {
     return el("div", { class: "bd3-week" }, Array.from({ length: 7 }, (_, i) => addDays(d, i - 6)).map((dd) => { const r = f(dd);
@@ -55704,19 +55704,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("p", { class: "sub" }, "棒は、月ごとの運動した日数です。"));
   }
 
-  // ⑥ 歩数 as km and kcal: 歩幅 身長 × 0.45, and 体重 × km × 0.5 (as ウォーキング's 消費カロリー); under 歩数 in 運動
-  function renderDt6Walk() {
-    const box = $("dt4Steps");
-    if (!box) return;
-    let p = $("dt6Walk");
-    if (!p) { p = el("p", { class: "sub dt6-walk", id: "dt6Walk" }); box.append(p); }
-    const steps = num(bd2Day(viewDate)?.steps), h = num(bodyProfile().height), kg = bodyKgOn(viewDate);
-    if (!steps) { p.hidden = true; return; }
-    p.hidden = false;
-    if (!(h >= 100 && h <= 250)) { p.textContent = "身長を入れると、歩いた距離とカロリーの目安が出ます。"; return; }
-    const km = Math.round(((steps * h * 0.45) / 100000) * 10) / 10;
-    p.textContent = keepUnits([`約 ${fmtNum(km)} km`, kg > 0 ? `約 ${fmtN(Math.round(kg * km * 0.5))} kcal` : null, `歩幅 ${Math.round(h * 0.45)} cm で計算`].filter(Boolean).join("・"));
-  }
+  // ⑥ 歩数 as km and kcal (under 歩数 in 運動, the day's: 「約 ○ km・約 ○ kcal・歩幅 ○ cm で計算」, 歩幅 身長 × 0.45 and 体重 ×
+  // km × 0.5; with no 身長, 「身長を入れると、歩いた距離とカロリーの目安が出ます。」 in its place): its words taken out at the
+  // user's call (2026-12-08, tools/REMOVED.md), and with them the line, as nothing else was said in it. 歩数, 身長 and 体重
+  // kept as they are
 
   // ⑦ シューズの距離: taken out at the user's call (2026-11-22, tools/REMOVED.md), with its setting (ランニングシューズ); settings runShoes stays
 
@@ -55778,7 +55769,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // as each part is drawn
   // (renderDt6Meal, drawing ③ 食べられるもの alone: gone with it, 2026-12-05)
-  function renderDt6Wo() { draw(renderDt6Year); draw(renderDt6Walk); }
+  function renderDt6Wo() { draw(renderDt6Year); } // (⑥ 歩数 as km and kcal: its words taken out, 2026-12-08)
   function renderDt6Body() { draw(renderDt6Score); draw(renderDt6Sleep); }
   dietSix = true;
 
