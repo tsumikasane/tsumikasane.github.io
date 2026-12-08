@@ -3,7 +3,7 @@
 // not linked, its card is 連携をはじめる alone, the words not said, and no room left where they were (the button's row as far
 // under the card's top as its padding, the card no taller than its padding and that row). Its head and the gear's heads as
 // they were. 連携をはじめる pressed links as before (the line of what came last, the URL to paste, the 4 steps, いま受け取る,
-// 連携をやめる, the words under it); 連携をやめる takes it back to 連携をはじめる alone, still without the words (forgotten at
+// 連携をやめる; the words under it taken out after, 2026-12-08, with their line); 連携をやめる takes it back to 連携をはじめる alone, still without the words (forgotten at
 // the notification server stood in for, and said so). At 320px nothing out sideways; no errors; the real notification server
 // never asked
 const { chromium } = require("playwright");
@@ -25,12 +25,12 @@ const card = (p) => p.evaluate(() => {
   const box = document.getElementById("stepLink"), r = (e) => e.getBoundingClientRect(), cs = getComputedStyle(box), first = box.firstElementChild, last = box.lastElementChild;
   return { shown: !box.hidden && r(box).height > 0, prev: `${box.previousElementSibling?.tagName}:${box.previousElementSibling?.textContent.trim()}`,
     kids: [...box.children].map((n) => n.tagName + (n.id ? "#" + n.id : "")), inner: first ? [...first.children].map((n) => n.tagName + (n.id ? "#" + n.id : "")) : [],
-    text: box.innerText.replace(/\s+/g, " ").trim(), foot: document.getElementById("stepLinkFoot").textContent.trim(),
+    text: box.innerText.replace(/\s+/g, " ").trim(), next: `${box.nextElementSibling?.tagName}:${box.nextElementSibling?.textContent.trim()}`,
     top: first ? Math.round((r(first).top - r(box).top - parseFloat(cs.paddingTop)) * 10) / 10 : null,
     bottom: last ? Math.round((r(box).bottom - r(last).bottom - parseFloat(cs.paddingBottom)) * 10) / 10 : null,
     heads: [...document.querySelectorAll("#woSetGroup .group-head")].map((h) => h.textContent.trim()), over: box.scrollWidth - box.clientWidth };
 });
-const alone = (c) => c.shown && J(c.kids) === J(["DIV"]) && J(c.inner) === J(["BUTTON#stepLinkOn"]) && c.text === "連携をはじめる" && !GONE.test(c.text) && c.foot === "";
+const alone = (c) => c.shown && J(c.kids) === J(["DIV"]) && J(c.inner) === J(["BUTTON#stepLinkOn"]) && c.text === "連携をはじめる" && !GONE.test(c.text) && c.next === "H3:週の目標";
 const snug = (c) => Math.abs(c.top) < 0.6 && Math.abs(c.bottom) < 0.6;
 (async () => {
   const b = await chromium.launch();
@@ -67,7 +67,7 @@ const snug = (c) => Math.abs(c.top) < 0.6 && Math.abs(c.bottom) < 0.6;
   const how = await p.$$eval("#stepLink .step-link-how li", (x) => x.map((li) => li.textContent));
   ok((await txt(p, "#stepLinkLast") || "").startsWith("まだ届いていません") && c.text.includes("ショートカットに貼る URL") && (await p.inputValue("#stepLinkUrl")) === "https://push.example.test/s/" + key && how.length === 4,
     "4. what came last, the URL to paste, the 4 steps", { text: c.text, how: how.length });
-  ok(await p.isVisible("#stepLinkPull") && await p.isVisible("#stepLinkOff") && c.foot.startsWith("手で入れた日の歩数は上書きしません") && !GONE.test(c.text), "4. いま受け取る, 連携をやめる, the words under it; still not the words taken out", c.foot);
+  ok(await p.isVisible("#stepLinkPull") && await p.isVisible("#stepLinkOff") && c.next === "H3:週の目標" && !/手で入れた日の歩数は上書きしません|パスワードのように/.test(c.text) && !GONE.test(c.text), "4. いま受け取る, 連携をやめる; nothing under it (its words taken out after), nor the words taken out", c.next);
 
   // 5. 連携をやめる: back to 連携をはじめる alone, forgotten at the server, said so
   await p.click("#stepLinkOff"); await p.waitForTimeout(600);

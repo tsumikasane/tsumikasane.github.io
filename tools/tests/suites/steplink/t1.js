@@ -41,7 +41,7 @@ const toast = (p) => p.evaluate(() => [...document.querySelectorAll(".toast")].m
   ok((await p.inputValue("#stepLinkUrl")) === "https://push.example.test/s/" + key, "the URL to paste", await p.inputValue("#stepLinkUrl"));
   const how = await p.$$eval(".step-link-how li", (l) => l.map((x) => x.textContent));
   ok(how.length === 4 && how[0].includes("オートメーション") && how[1].includes("ヘルスケアサンプルを検索") && how[2].includes("URLの内容を取得") && how[2].includes("steps") && how[3].includes("許可"), "the steps of the ショートカット", how);
-  ok((await txt(p, "#stepLinkLast")).startsWith("まだ届いていません") && (await txt(p, "#stepLinkFoot")).includes("手で入れた日の歩数は上書きしません"), "nothing yet; what is said under it");
+  ok((await txt(p, "#stepLinkLast")).startsWith("まだ届いていません") && !(await p.$("#stepLinkFoot")) && !/手で入れた日の歩数は上書きしません|パスワードのように/.test(await txt(p, "#woSetGroup")), "nothing yet; nothing said under it (its words and their line taken out, 2026-12-08)");
 
   // いま受け取る: today, yesterday and the day typed by hand (kept), 40 days ago and tomorrow (left out)
   srv.days = { [today]: { steps: 8421, at: T(today, 19) }, [addDays(today, -1)]: { steps: 6000, at: T(today, 8) }, [hand]: { steps: 7000, at: T(hand, 22) }, [addDays(today, -40)]: { steps: 100, at: 1 }, [addDays(today, 1)]: { steps: 50, at: 2 } };

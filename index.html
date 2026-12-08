@@ -9530,7 +9530,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
              server, and the app takes them in (stepLink, renderStepLink) -->
         <h3 class="group-head">ヘルスケアから自動で入れる（iPhone）</h3>
         <div class="card pad step-link" id="stepLink"></div>
-        <p class="group-foot" id="stepLinkFoot"></p>
+        <!-- its line under it (stepLinkFoot: once linked, 「手で入れた日の歩数は上書きしません（自動にしたい日は、その日の歩数を
+             空にしてください）。歩数（日付と数）は、つみかさねの通知サーバーを通ります。この URL は、パスワードのように人に見せない
+             でください。」; empty before): taken out at the user's call (2026-12-08, asked twice, tools/REMOVED.md), the words only,
+             and its line with them, so no room is left; a day typed by hand still not written over -->
         <!-- (ダイエット その5 ⑤) the days a week of 運動 -->
         <h3 class="group-head">週の目標</h3>
         <form class="add" id="dt5WoDaysForm" autocomplete="off" onsubmit="return false">
@@ -25083,7 +25086,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 10:44"; // 5a49c919 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 10:52"; // 6b1b06c9 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -55289,14 +55292,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     "はじめて動いたとき、ヘルスケアの読み取りを聞かれたら「許可」。それからは、そのアプリを開くたびに、きょうの歩数が送られます（iPhone がロック中だとヘルスケアを読めないので、アプリを開いたときに動かします）",
   ];
   function renderStepLink() {
-    const box = $("stepLink"), foot = $("stepLinkFoot");
+    const box = $("stepLink");
     if (!box) return;
     const l = stepLink();
     if (!l || !PUSH_SERVER) {
       // (not linked: 連携をはじめる alone. Its words, 「iPhone の「ショートカット」アプリから、ヘルスケアの歩数を、その日の歩数に
       // 自動で入れます。」: taken out at the user's call, 2026-12-08, asked twice, tools/REMOVED.md; the words only)
       setChildren(box, PUSH_SERVER ? el("div", {}, el("button", { type: "button", class: "btn sm", id: "stepLinkOn", onclick: stepOn }, "連携をはじめる")) : null);
-      foot.textContent = "";
       return;
     }
     const url = stepUrl(l), last = stepLast(), when = (t) => { const x = new Date(t); return `${x.getHours()}:${pad(x.getMinutes())}`; };
@@ -55317,7 +55319,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           flash(n === -1 ? "受け取れませんでした。インターネットにつないで、もう一度押してください" : n ? `${n} 日分の歩数を入れました` : "新しい歩数はありませんでした");
         } }, "いま受け取る"),
         el("button", { type: "button", class: "link-btn danger", id: "stepLinkOff", onclick: () => stepOff() }, "連携をやめる")));
-    foot.textContent = "手で入れた日の歩数は上書きしません（自動にしたい日は、その日の歩数を空にしてください）。歩数（日付と数）は、つみかさねの通知サーバーを通ります。この URL は、パスワードのように人に見せないでください。";
+    // (the words under it, 「手で入れた日の歩数は上書きしません（…）。歩数（日付と数）は、つみかさねの通知サーバーを通ります。この URL
+    // は、パスワードのように人に見せないでください。」: taken out at the user's call, 2026-12-08, with their line; privacy.html still
+    // says where the 歩数 go)
   }
 
   // ⑨ はじめてから: from the day the diet began (settings dietStart; the first weight's day till one is set), how many days,
