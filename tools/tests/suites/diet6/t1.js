@@ -58,7 +58,9 @@ async function part(p, k) { await p.evaluate(({ P, k }) => localStorage.setItem(
   ok(/きょうのからだスコア 100 点/.test(r), "⑧ 100", r);
   const scoreRows = await p.evaluate(() => [...document.querySelectorAll("#dt6Score .dt6-score-rows li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()));
   ok(JSON.stringify(scoreRows) === JSON.stringify(["睡眠 7時間30分 25", "歩数 10,000 歩 25", "食事 1,200 kcal 25", "運動 した 25"]) && !/水分/.test(r), "⑧ 4 rows of 25, no 水分", scoreRows);
-  ok(r.endsWith("睡眠7時間・歩数の目標・食事の目安・運動で、25点ずつです（半分で13点）。") && (await day(p, D.DAY))?.water === 2000, "⑧ its words; today's 2,000 ml kept", r);
+  // (its words under the 7 days, 「睡眠7時間・歩数の目標・食事の目安・運動で、25点ずつです（半分で13点）。」: taken out at the
+  // user's call, 2026-12-08, tools/REMOVED.md; the card ends with the 7 days)
+  ok(!/25点ずつ|半分で13点/.test(r) && (await p.evaluate(() => document.getElementById("dt6Score").lastElementChild?.className)) === "bd3-week" && (await day(p, D.DAY))?.water === 2000, "⑧ no words under the 7 days (taken out, 2026-12-08); today's 2,000 ml kept", r);
   const week6 = (p) => p.evaluate(() => [...document.querySelectorAll("#dt6Score .bd3-week .bd3-day b")].map((x) => x.textContent));
   ok(JSON.stringify(await week6(p)) === JSON.stringify(["0", "25", "50", "0", "50", "25", "100"]), "⑧ the 7 days", await week6(p));
   // ⑨ short nights' mornings up 0.4, the others down 0.2

@@ -25112,7 +25112,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 12:49"; // 9e6eba6b (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 13:05"; // 88076bc5 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -55750,10 +55750,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     let box = $("dt6Score");
     if (!box) { box = el("div", { class: "card pad dt6-score", id: "dt6Score" }); $("bd2Daily").after(box); }
     const d = viewDate, s = dt6Score(d);
+    // (its words under the 7 days, 「睡眠7時間・歩数の目標・食事の目安・運動で、25点ずつです（半分で13点）。」: taken out at the
+    // user's call, 2026-12-08, tools/REMOVED.md; the card ends with the 7 days)
     setChildren(box, el("div", { class: "card-head row-between" }, el("span", {}, d === todayKey ? "きょうのからだスコア" : `${fmtMD(d)}のからだスコア`), el("span", { class: "dt6-score-v" }, el("strong", {}, String(s.total)), " 点")),
       el("ul", { class: "dt6-score-rows" }, s.parts.map(([k, pt, w]) => el("li", { class: pt >= DT6_FULL ? "full" : pt ? "half" : "" }, el("span", {}, k), el("span", { class: "sub" }, w), el("span", { class: "num" }, `${pt}`)))),
-      dt6Week(d, (dd) => { const t = dt6Score(dd); return { t, v: t.any ? String(t.total) : "—", cls: t.total >= 80 ? "ok" : "" }; }, (r) => (r.t.any ? `${r.t.total}点` : "記録なし")),
-      el("p", { class: "sub" }, "睡眠7時間・歩数の目標・食事の目安・運動で、25点ずつです（半分で13点）。"));
+      dt6Week(d, (dd) => { const t = dt6Score(dd); return { t, v: t.any ? String(t.total) : "—", cls: t.total >= 80 ? "ok" : "" }; }, (r) => (r.t.any ? `${r.t.total}点` : "記録なし")));
   }
 
   // ⑨ 睡眠と体重: over the 90 days, the next morning's weight against the day before's, after a night under 6 hours and after
