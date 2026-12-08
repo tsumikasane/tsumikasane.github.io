@@ -25112,7 +25112,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 16:57"; // 483613ef (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 17:04"; // 315ced07 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -55177,8 +55177,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       note: `この週 ${fmtN(cur)} kg・その前の週 ${fmtN(prev)} kg。重さ × 回数の合計です（重さのないセットと秒の種目は入りません）。` };
   }
 
-  // ⑦ 運動 as a month: each day's runs (km) and 筋トレ (a mark), tinted when anything was done; a day pressed shows it; the
-  // month's days of 運動, its runs' km and its 筋トレ days. The month of the day shown, till ‹ › move it
+  // ⑦ 運動 as a month: each day's runs (km) and 筋トレ (a mark), tinted when anything was done; a day pressed shows it. The
+  // month of the day shown, till ‹ › move it. Under it, a month of none says so (この月の運動はまだありません); the month's days
+  // of 運動, its runs' km and its 筋トレ days (この月は ○ 日運動・ラン ○ km・筋トレ ○ 日), said there for a month of some: taken
+  // out at the user's call (2026-12-08, tools/REMOVED.md), the card ending at the key then
   var dt4CalMonth = null, dt4CalSeen = "";
   function renderDt4WoCal() {
     let box = $("dt4WoCal");
@@ -55190,11 +55192,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const w of workouts.items) if (isDay(w.date || "") && w.date.startsWith(ym)) { if (!by.has(w.date)) by.set(w.date, []); by.get(w.date).push(w); }
     const cells = [];
     for (let i = 0; i < lead; i++) cells.push(el("span", { class: "bd2-cal-day empty", "aria-hidden": "true" }));
-    let kmAll = 0, strDays = 0;
     for (let i = 1; i <= n; i++) {
       const d = `${ym}-${pad(i)}`, xs = by.get(d) || [], runs = xs.filter((w) => w.type === "ランニング"), km = Math.round(sum(runs, (w) => num(w.km)) * 10) / 10;
       const str = xs.some((w) => w.exercise || w.type === "筋トレ"), others = [...new Set(xs.filter((w) => !w.exercise && w.type !== "筋トレ" && w.type !== "ランニング").map((w) => w.type || "運動"))];
-      kmAll += km; if (str) strDays++;
       const said = [runs.length ? (km > 0 ? `ラン ${fmtNum(km)} km` : "ラン") : null, str ? "筋トレ" : null, ...others];
       cells.push(el("button", { type: "button", class: "bd2-cal-day dt4-cal-day" + (xs.length ? " did" : "") + (d === todayKey ? " today" : "") + (d === viewDate ? " sel" : "") + (d > todayKey ? " later" : ""),
         disabled: d > todayKey, "aria-label": `${fmtShort(d)}、${said.length ? said.join("・") : "運動なし"}`, onclick: () => setViewDate(d) },
@@ -55209,7 +55209,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("div", { class: "bd2-cal-wd", "aria-hidden": "true" }, Array.from({ length: 7 }, (_, i) => el("span", {}, WD[(ws + i) % 7]))),
       el("div", { class: "bd2-cal-grid" }, cells),
       el("p", { class: "sub dt4-cal-key", "aria-hidden": "true" }, el("span", { class: "phrase" }, "数字はランの km"), "・", el("span", { class: "phrase" }, el("i", { class: "dt4-key s" }), "筋トレ"), "・", el("span", { class: "phrase" }, el("i", { class: "dt4-key o" }), "そのほか")),
-      el("p", { class: "sub" }, did ? phrases([`この月は ${did} 日運動`, kmAll > 0 ? `ラン ${fmtNum(Math.round(kmAll * 10) / 10)} km` : null, strDays ? `筋トレ ${strDays} 日` : null]) : "この月の運動はまだありません"));
+      did ? null : el("p", { class: "sub" }, "この月の運動はまだありません"));
   }
 
   // ⑧ 歩数: the day's (bodyDays steps, with 水分 and 睡眠), against the 目標 (運動's gear; 8,000 at first), and the 7 days to
