@@ -81,12 +81,15 @@ const mmss = (s) => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 
   await part(p, "meal");
   const toc18 = await p.evaluate(() => document.getElementById("dt16Toc-meal")?.textContent || "");
   ok(!(await p.$("#dt18Resist")) && !(await p.$(".dt18-g-what")) && !/がまんできた/.test(toc18) && ((await setting(p, "resisted"))?.list || []).length === 1, "③ がまんできたもの gone, what was put in kept", toc18);
-  // ④ 食べる予定の前に: ランチ tomorrow and 忘年会 on Thursday (焼肉 called off, 歯医者 and 新年会 not)
-  const ps = await W(p, "parties");
-  r = await txt(p, "#dt18Party");
-  ok(ps.length === 2 && ps[0].title === "○○さんとランチ" && ps[1].title === "忘年会", "④ the plans found", ps);
-  ok(/^食べる予定の前に カレンダーから 11\/17（火） 12:00 ○○さんとランチ あした 外食は、ふだんより 約 400 kcal 多くなりがちです。きょうを 400 kcal 軽めにすると、ならせます。 定食なら/.test(r)
-    && r.includes("11/19（木） 19:00 忘年会 あと 3 日 飲み会は、ふだんより 約 1,000 kcal 多くなりがちです。きょうから 3 日を 340 kcal ずつ軽めにすると、ならせます。"), "④ what to do", r);
+  // ④ 食べる予定の前に (the calendar's plans of the 14 days named for eating out, each with its day and time, how far off, what
+  // it tends to add and how to make it even, a tip, and the words under them): taken out at the user's call (2026-12-08,
+  // tools/REMOVED.md): with ランチ tomorrow and 忘年会 on Thursday in the calendar, no card and none of its words on 食事;
+  // the calendar's plans as they were (it only read them)
+  const meal = await p.evaluate(() => document.getElementById("part-meal")?.innerText.replace(/\s+/g, " ") || "");
+  ok(await p.isVisible("#part-meal") && !(await p.$("#dt18Party, .dt18-party, .dt18-p-list, .dt18-p-name"))
+    && !/食べる予定の前に|多くなりがちです|ならせます|カレンダーの予定の名前から見つけています|次の朝に体重が増えても|ごはん少なめ・野菜の小鉢/.test(meal), "④ 食べる予定の前に gone, none of its words on 食事", meal.slice(0, 160));
+  const evs = (l) => l.map((e) => `${e.id} ${e.title} ${e.date} ${e.time}${e.cancel ? " ×" : ""}`).sort().join(" / ");
+  ok(evs(await ls(p, "events")) === evs(D.events()), "④ the calendar's plans as they were", evs(await ls(p, "events")));
 
   // ⑤ ピッチのメトロノーム: taken out at the user's call (2026-11-24, tools/REMOVED.md): no card, nor its もくじ's line; the
   // steps a minute chosen before (settings cadence) kept
@@ -132,11 +135,11 @@ const mmss = (s) => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 
   ok(wide <= 393, "no sideways scroll", wide);
   ok(!p.errs.length, "no errors", p.errs);
 
-  // a new account: only the tools (①②; ⑤ taken out) shown
+  // a new account: only the tools (①②; ④⑤ taken out) shown
   await seed(p, { settings: [] }, "diet");
   for (const k of ["meal", "workout", "weight"]) {
     await part(p, k);
-    const shown = await p.evaluate(() => ["dt18Party", "dt18Gym", "dt18Course", "dt18Rpe", "dt18Plan", "dt18Noise"].filter((id) => { const e = document.getElementById(id); return e && !e.hidden; }));
+    const shown = await p.evaluate(() => ["dt18Gym", "dt18Course", "dt18Rpe", "dt18Plan", "dt18Noise"].filter((id) => { const e = document.getElementById(id); return e && !e.hidden; }));
     ok(!shown.length, `nothing but the tools on a new account (${k})`, shown);
   }
   ok(!p.errs.length, "no errors on a new account", p.errs);
