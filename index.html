@@ -5813,7 +5813,7 @@ ul.list > li.btn-row { padding: 0; }
 .dt9-badge-ic { font-size: 22px; line-height: 1; color: var(--muted); }
 .dt9-badge-grid li.ok .dt9-badge-ic { color: #f5a400; }
 .dt9-badge-name { font-size: var(--t-sub); font-weight: 600; overflow-wrap: anywhere; }
-.dt9-badge-sub { font-size: 11px; }
+/* (.dt9-badge-sub, the words under each badge: taken out at the user's call, 2026-12-08, tools/REMOVED.md) */
 /* ダイエット その10 (2026-11-14): ① 量, ② 平日と週末, ③ 探す (taken out 2026-12-05), ④ 種目の目標, ⑥ ストレッチ (taken out 2026-12-04), ⑦ 運動と体重, ⑧ チャレンジ, ⑨ 体脂肪率, ⑩ タイムライン (taken out 2026-12-05) */
 .dt10-mul { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -4px 0 0; }
 .dt10-mul[hidden] { display: none; }
@@ -25082,7 +25082,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 9:56"; // db6b859d (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 10:06"; // ef056cfc (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -56416,7 +56416,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // out at the user's call (2026-11-24, tools/REMOVED.md), as 血圧 can't be put in any more (その5 ⑧, taken out the same day)
 
   // ⑩ バッジ: earned from the records as they are (nothing else kept but which were seen, settings dietBadgesSeen, so a new
-  // one is said once, with 紙ふぶき); those still to come in grey with how far
+  // one is said once, with 紙ふぶき); those still to come in grey. The words under each (もらった, あと ○ 日 and the like, and
+  // 目標達成's 「7日平均が目標体重に届く」) taken out at the user's call (2026-12-08, tools/REMOVED.md): a badge is its ★ or ☆
+  // and its name; a screen reader still hears, in its name, whether it is had and how far
   // (野菜たっぷり, 野菜5皿の日を7日, taken out at the user's call with 野菜の皿数, 2026-11-23, tools/REMOVED.md; its id in
   // dietBadgesSeen kept as it is)
   var dt9BadgeSaid = new Set();
@@ -56451,8 +56453,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (fresh.length && !dt9BadgeSaid.has(fresh.map((b) => b.id).join())) { dt9BadgeSaid.add(fresh.map((b) => b.id).join()); setTimeout(celebrate, 150); flash(`バッジ「${fresh.map((b) => b.name).join("」「")}」をもらいました`); }
     setChildren(box, el("div", { class: "card-head row-between" }, el("span", {}, "バッジ"), el("span", { class: "num" }, `${got.length} / ${list.length}`)),
       el("ul", { class: "dt9-badge-grid" }, list.map((b) => el("li", { class: b.ok ? "ok" : "", "aria-label": `${b.name}：${b.ok ? "もらった" : `${b.word}（あと ${b.unit === "kg" || b.unit === "km" ? fmtNum(b.left) : Math.ceil(b.left)} ${b.unit}）`}` },
-        el("span", { class: "dt9-badge-ic", "aria-hidden": "true" }, b.ok ? "★" : "☆"), el("span", { class: "dt9-badge-name" }, b.name),
-        el("span", { class: "dt9-badge-sub", "aria-hidden": "true" }, b.ok ? "もらった" : b.unit ? keepUnits(`あと ${b.unit === "kg" || b.unit === "km" ? fmtNum(b.left) : Math.ceil(b.left)} ${b.unit}`) : b.word)))));
+        el("span", { class: "dt9-badge-ic", "aria-hidden": "true" }, b.ok ? "★" : "☆"), el("span", { class: "dt9-badge-name" }, b.name)))));
   }
 
   // as each part is drawn
