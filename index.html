@@ -25112,7 +25112,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月8日 17:04"; // 315ced07 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月8日 17:14"; // c4524031 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -55684,7 +55684,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ④ 心拍ゾーン: taken out at the user's call (2026-11-19, tools/REMOVED.md)
 
-  // ⑤ 運動の1年: the year's days of 運動, ラン km, 筋トレ セット and time, with its months as bars of days; ‹ › for the years
+  // ⑤ 運動の1年: the year's days of 運動, ラン km, 筋トレ セット and time, with its months as bars of days; ‹ › for the years.
+  // The card ends at the bars: the line under them (棒は、月ごとの運動した日数です。) taken out at the user's call (2026-12-08,
+  // tools/REMOVED.md); the bars still say their months' days to a screen reader (their aria-label)
   var dt6Year = 0, dt6YearSeen = "";
   function renderDt6Year() {
     let box = $("dt6Year");
@@ -55703,8 +55705,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           el("button", { type: "button", class: "icon-btn", "aria-label": "次の年", disabled: ys >= todayKey.slice(0, 4), onclick: () => step(1) }, icon("next", 18)))),
       el("div", { class: "dt6-year-cells" }, cell("運動した日", `${fmtN(days.size)} 日`), cell("ラン", `${fmtNum(km)} km`), cell("筋トレ", `${fmtN(sets)} セット`), cell("時間", mins ? durText(mins) : "—")),
       el("div", { class: "dt6-months", role: "img", "aria-label": months.map((n, i) => `${i + 1}月 ${n}日`).join("、") }, months.map((n, i) => el("span", { class: "dt6-month" },
-        el("span", { class: "dt6-month-track" }, el("i", { style: `height:${Math.round((n / top) * 100)}%` })), el("small", {}, String(i + 1))))),
-      el("p", { class: "sub" }, "棒は、月ごとの運動した日数です。"));
+        el("span", { class: "dt6-month-track" }, el("i", { style: `height:${Math.round((n / top) * 100)}%` })), el("small", {}, String(i + 1))))));
   }
 
   // ⑥ 歩数 as km and kcal (under 歩数 in 運動, the day's: 「約 ○ km・約 ○ kcal・歩幅 ○ cm で計算」, 歩幅 身長 × 0.45 and 体重 ×

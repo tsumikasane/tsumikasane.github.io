@@ -35,9 +35,11 @@ async function part(p, k) { await p.evaluate(({ P, k }) => localStorage.setItem(
   await part(p, "workout");
   // ④ 心拍ゾーン: taken out at the user's call (2026-11-19, tools/REMOVED.md)
   ok(!(await p.$("#dt6Zone")), "④ gone");
-  // ⑤ the year: 2026's 運動 days 6, ラン 590 km
+  // ⑤ the year: 2026's 運動 days 6, ラン 590 km; the line under the bars (棒は、月ごとの運動した日数です。) taken out at
+  // the user's call (2026-12-08, tools/REMOVED.md): not said
   r = await txt(p, "#dt6Year");
   ok(/2026年/.test(r) && /6 日/.test(r) && /590 km/.test(r) && /3 セット/.test(r), "⑤ the year", r);
+  ok(!/月ごとの運動した日数/.test(r), "⑤ no 「棒は、月ごとの運動した日数です。」 under the bars", r);
   await p.click('#dt6Year [aria-label="前の年"]').catch(() => {}); await p.waitForTimeout(200);
   ok(/2026年/.test(await txt(p, "#dt6Year")), "⑤ no year before the first");
   // ⑥ 歩数 as km and kcal (「約 ○ km・約 ○ kcal・歩幅 ○ cm で計算」 under 歩数): its words taken out at the user's call
