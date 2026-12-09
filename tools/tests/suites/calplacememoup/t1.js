@@ -7,7 +7,9 @@
 // own page and back, its first lines in its row; a day picked in ほかの日にも入れる, 追加 puts the place and the memo on both
 // days. A clash's line under 終了, over 場所. 仮の予定 on: no ほかの日にも入れる, 繰り返し right under メモ. 予定の編集 as it was
 // (場所 and メモ at its foot); the other plans as they were; dark, 320 wide, no sideways scroll; no errors; the real
-// notification server never asked
+// notification server never asked. (2026-12-09, the user's call after it: ラベル up under メモ, over ほかの日にも入れる
+// (callabelup): 場所, メモ, ラベル, ほかの日にも入れる, 繰り返し, 通知, アイコン, 仮の予定, カウントダウン; Tab: 終了 → 場所 →
+// メモ → ラベル (ラベルを作る: no labels here) → ほかの日にも入れる; 仮の予定 on: 繰り返し right under メモ and ラベル)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -18,7 +20,7 @@ const EVENTS = [
   { id: "e2", title: "歯医者", date: "2026-12-11", time: "10:00", endTime: "11:00", createdAt: 2 },
 ];
 // 新しい予定, top to bottom: each row by its field (a label's row by the field beside it)
-const ORDER = ["planTitle", "planWhen", "planPlace", "planMemoBtn", "planMany", "planRepeat", "planAlarmBtn", "planLabels", "アイコン", "planTen", "planCount"];
+const ORDER = ["planTitle", "planWhen", "planPlace", "planMemoBtn", "planLabels", "planMany", "planRepeat", "planAlarmBtn", "アイコン", "planTen", "planCount"];
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
@@ -72,14 +74,14 @@ const focusId = (p) => p.evaluate(() => document.activeElement?.id || document.a
   // 1. 新しい予定: 場所 and メモ right under 終了, over ほかの日にも入れる, the rest under them as before; as far apart as the rows are
   await p.click("#calAdd"); await wait(p, 800);
   let x = await look(p, "planForm");
-  ok(same(x.order, ORDER) && evenly(x, ["planPlace", "planMemoBtn", "planMany", "planRepeat"]) && sidesOk(x) && !x.wide,
-    "1. 新しい予定: 開始・終了, 場所, メモ, ほかの日にも入れる, 繰り返し … アイコン, 仮の予定, カウントダウン; nothing between, as far apart; 場所 and メモ as wide as 開始・終了", x);
+  ok(same(x.order, ORDER) && evenly(x, ["planPlace", "planMemoBtn", "planLabels", "planMany", "planRepeat"]) && sidesOk(x) && !x.wide,
+    "1. 新しい予定: 開始・終了, 場所, メモ, ラベル (since 2026-12-09), ほかの日にも入れる, 繰り返し … アイコン, 仮の予定, カウントダウン; nothing between, as far apart; 場所 and メモ as wide as 開始・終了", x);
 
-  // 2. Tab: from 終了 to 場所, メモ, ほかの日にも入れる
+  // 2. Tab: from 終了 to 場所, メモ, ラベル (ラベルを作る: no labels here; ラベル there since 2026-12-09), ほかの日にも入れる
   await p.evaluate(() => [...document.querySelectorAll("#planWhen button, #planWhen input, #planWhen select")].filter((y) => y.getClientRects().length && !y.disabled).pop().focus());
   const tabs = [];
-  for (let i = 0; i < 3; i++) { await p.keyboard.press("Tab"); await wait(p, 150); tabs.push(await focusId(p)); }
-  ok(same(tabs, ["planPlace", "planMemoBtn", "planManyBtn"]), "2. Tab from 終了: 場所, メモ, ほかの日にも入れる", tabs);
+  for (let i = 0; i < 4; i++) { await p.keyboard.press("Tab"); await wait(p, 150); tabs.push(await p.evaluate(() => (document.activeElement?.closest("#planLabels") ? "ラベル:" + document.activeElement.textContent.trim() : null)) || await focusId(p)); }
+  ok(same(tabs, ["planPlace", "planMemoBtn", "ラベル:ラベルを作る", "planManyBtn"]), "2. Tab from 終了: 場所, メモ, ラベル (ラベルを作る), ほかの日にも入れる", tabs);
 
   // 3–4. a place, then メモ on its own page and back: its first lines in its row, still under 場所
   await p.fill("#planTitle", "勉強会"); await setVal(p, "planDate", "2026-12-18"); await setVal(p, "planTime", "18:00"); await setVal(p, "planEndTime", "19:00"); await wait(p, 300);
@@ -114,18 +116,18 @@ const focusId = (p) => p.evaluate(() => document.activeElement?.id || document.a
   await p.fill("#planTitle", "相談"); await setVal(p, "planDate", "2026-12-11"); await setVal(p, "planTime", "10:30"); await setVal(p, "planEndTime", "11:30"); await wait(p, 300);
   x = await look(p, "planForm");
   const clash = await p.evaluate(() => document.getElementById("planClash").textContent);
-  ok(clash.includes("歯医者") && same(x.order.slice(0, 6), ["planTitle", "planWhen", "planClash", "planPlace", "planMemoBtn", "planMany"]) && x.room.planClash > 0 && evenly(x, ["planPlace", "planMemoBtn", "planMany"]),
+  ok(clash.includes("歯医者") && same(x.order.slice(0, 7), ["planTitle", "planWhen", "planClash", "planPlace", "planMemoBtn", "planLabels", "planMany"]) && x.room.planClash > 0 && evenly(x, ["planPlace", "planMemoBtn", "planLabels", "planMany"]),
     "8. a time running into 歯医者: its line under 終了, over 場所 and メモ", { clash, x });
 
   // 9–10. 仮の予定 on: no ほかの日にも入れる, 繰り返し right under メモ; off: ほかの日にも入れる back
   await p.check("#planTen"); await wait(p, 900);
   x = await look(p, "planForm");
   let i = x.order.indexOf("planMemoBtn");
-  ok(i > 0 && x.order[i + 1] === "planRepeat" && !x.order.includes("planMany") && evenly(x, ["planMemoBtn", "planRepeat"]), "9. 仮の予定 on: no ほかの日にも入れる, 繰り返し right under メモ, no room left", x);
+  ok(i > 0 && x.order[i + 1] === "planLabels" && x.order[i + 2] === "planRepeat" && !x.order.includes("planMany") && evenly(x, ["planMemoBtn", "planLabels", "planRepeat"]), "9. 仮の予定 on: no ほかの日にも入れる, 繰り返し right under メモ and ラベル, no room left", x);
   await p.uncheck("#planTen"); await wait(p, 400);
   x = await look(p, "planForm");
   i = x.order.indexOf("planMemoBtn");
-  ok(x.order[i + 1] === "planMany" && x.order[i + 2] === "planRepeat", "10. 仮の予定 off: ほかの日にも入れる back under メモ", x.order);
+  ok(x.order[i + 1] === "planLabels" && x.order[i + 2] === "planMany" && x.order[i + 3] === "planRepeat", "10. 仮の予定 off: ほかの日にも入れる back under メモ and ラベル", x.order);
   await closeSheet(p);
   ok(!(await ls(p, "events")).some((e) => e.title === "相談"), "10a. left without 追加: nothing made");
 

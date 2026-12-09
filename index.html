@@ -9973,6 +9973,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- (カレンダー その2 ⑨ 持ち物・準備, its list here: taken out at the user's call, 2026-12-07, tools/REMOVED.md) -->
         <button type="button" class="full memo-btn" id="planMemoBtn" aria-label="メモ"><span class="memo-text none" id="planMemoText">メモ</span></button>
         <textarea id="planMemo" class="full memo-area" aria-label="メモ" maxlength="5000"></textarea>
+        <!-- ラベル under メモ, over ほかの日にも入れる (the user's call, 2026-12-09: 「…ラベル…を「メモ」と「ほかの日にも入れる」
+             の間に移して」; under 通知 till then. 予定の編集's stays where it was) -->
+        <span class="flabel" id="planLabelLabel">ラベル</span>
+        <div class="ffield" id="planLabels"></div>
         <!-- (仮の予定, with its 候補の日 under it, here under メモ till the user's call, 2026-12-09: moved down to the form's
              foot, over カウントダウン) -->
         <label class="flabel" for="planRepeat">繰り返し</label>
@@ -9985,8 +9989,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
              (通知アラーム till the user's call, 2026-12-07, as the plan opened's) -->
         <span class="flabel" id="planAlarmLabel">通知</span>
         <div class="ffield"><button type="button" class="pick-btn" id="planAlarmBtn" aria-labelledby="planAlarmLabel planAlarmText"><span id="planAlarmText" class="none">なし</span><svg class="icon" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-next"/></svg></button><input type="hidden" id="planAlarms"></div>
-        <span class="flabel" id="planLabelLabel">ラベル</span>
-        <div class="ffield" id="planLabels"></div>
+        <!-- (ラベル, here under 通知 till the user's call, 2026-12-09: moved up under メモ, over ほかの日にも入れる) -->
         <!-- (カウントダウン, here under ラベル with the アイコン under it till the user's call, 2026-12-09: moved down to the
              form's foot) -->
         <!-- (場所 and メモ, here under カウントダウン and the アイコン after it till the user's call, 2026-12-09: moved up
@@ -25137,7 +25140,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 2:49"; // 49672528 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 3:01"; // ecf07afd (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -32931,9 +32934,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // each of them too, as it is on its own day (a run as long, the same times, label, place, alarms and the rest; none of
   // them repeating), with one 元に戻す for them all. Not for one that repeats or a 仮 one, which have days of their own
   const cal3Many = new Set();
-  // (right under メモ, over 繰り返し: 場所 and メモ were put under 終了 at the user's call, 2026-12-09, and 仮の予定,
-  // which it went over till then, down to the form's foot the same day; right after the clash's line before that)
-  $("planMemo").after(el("div", { class: "full cal3-many", id: "planMany", hidden: true },
+  // (right under ラベル, over 繰り返し: ラベル was put under メモ at the user's call, 2026-12-09 (the line under it for
+  // バイト, cjHint, going in between, after this); right under メモ before that, as 場所 and メモ were put under 終了 and
+  // 仮の予定, which it went over till then, down to the form's foot the same day; right after the clash's line before that)
+  $("planLabels").after(el("div", { class: "full cal3-many", id: "planMany", hidden: true },
     el("button", { type: "button", class: "link-btn cal3-many-btn", id: "planManyBtn", "aria-expanded": "false", "aria-controls": "planManyPick", onclick: () => { cal3ManyOpen = !cal3ManyOpen; cal3ManyMonth = null; cal3DrawMany(); } },
       icon("plus", 18), el("span", { id: "planManyWords" }, "ほかの日にも入れる")),
     el("div", { class: "cal3-many-pick", id: "planManyPick", hidden: true }),
@@ -33916,8 +33920,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("button", { type: "button", class: "cal7-mark none", "data-mark": "", "aria-pressed": "true", "aria-label": "アイコンなし" }, "なし"),
       CAL7_MARKS.map((m) => el("button", { type: "button", class: "cal7-mark", "data-mark": m, "aria-pressed": "false", "aria-label": `アイコン ${cal7MarkName(m)}` }, cal7MarkIcon(m))));
     box.addEventListener("click", (ev) => { const b = ev.target.closest("button[data-mark]"); if (b) cal7SetMark(f, b.dataset.mark); });
-    // under カウントダウン (大事な予定 taken out); a new plan's over 仮の予定 instead, so under ラベル still, since 仮の予定
-    // and カウントダウン went down to its foot at the user's call, 2026-12-09
+    // under カウントダウン (大事な予定 taken out); a new plan's over 仮の予定 instead, since 仮の予定 and カウントダウン went
+    // down to its foot at the user's call, 2026-12-09: under 通知 (and its ひとこと), ラベル having gone up under メモ the same
+    // day (under ラベル till then)
     const row = el("div", { class: "full cal7-marks-row" }, el("span", { class: "cal7-marks-head", id: f + "MarkLabel" }, "アイコン"), box);
     if (f === "plan") $("planTenRow").before(row); else $(f + "Count").parentElement.after(row);
   }

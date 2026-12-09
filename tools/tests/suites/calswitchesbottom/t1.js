@@ -6,7 +6,8 @@
 // 追加 with 仮の予定 and カウントダウン on: a 仮 plan with its other day, counted down to. 繰り返し set: no 仮の予定, カウントダウン
 // right under the アイコン. Typing with 仮の予定 on, filled in again as the app starts again: the sheet at its top, not taken
 // down to the 候補の日. 予定の編集 as it was; the other plans as they were; dark, 320 wide, no sideways scroll; no errors; the
-// real notification server never asked
+// real notification server never asked. (2026-12-09, the user's call after it: ラベル up under メモ, over ほかの日にも入れる
+// (callabelup): 予定の内容, 開始 and 終了, 場所, メモ, ラベル, ほかの日にも入れる, 繰り返し, 通知, アイコン, 仮の予定, カウントダウン)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -17,7 +18,7 @@ const EVENTS = [
   { id: "e2", title: "歯医者", date: "2026-12-11", time: "10:00", endTime: "11:00", count: true, createdAt: 2 },
 ];
 // 新しい予定, top to bottom: each row by its field (a label's row by the field beside it)
-const ORDER = ["planTitle", "planWhen", "planPlace", "planMemoBtn", "planMany", "planRepeat", "planAlarmBtn", "planLabels", "アイコン", "planTen", "planCount"];
+const ORDER = ["planTitle", "planWhen", "planPlace", "planMemoBtn", "planLabels", "planMany", "planRepeat", "planAlarmBtn", "アイコン", "planTen", "planCount"];
 // 予定の編集, as it was
 const ED = ["edTitle", "edWhen", "edTen", "edRepeat", "edAlarmBtn", "edLabels", "edCount", "アイコン", "edPlace", "edMemoBtn"];
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -66,8 +67,8 @@ const focusId = (p) => p.evaluate(() => document.activeElement?.id || document.a
   // 1. 新しい予定: 仮の予定 and カウントダウン the last rows, under the アイコン; the rest as before; as far apart as the rows are
   await p.click("#calAdd"); await wait(p, 800);
   let x = await look(p, "planForm");
-  ok(same(x.order, ORDER) && evenly(x, ["planMany", "planRepeat", "planAlarmBtn", "planLabels", "アイコン", "planTen", "planCount"]) && !x.wide,
-    "1. 新しい予定: … ほかの日にも入れる, 繰り返し, 通知, ラベル, アイコン, 仮の予定, カウントダウン (the last); nothing between, as far apart", x);
+  ok(same(x.order, ORDER) && evenly(x, ["planLabels", "planMany", "planRepeat", "planAlarmBtn", "アイコン", "planTen", "planCount"]) && !x.wide,
+    "1. 新しい予定: … メモ, ラベル (since 2026-12-09), ほかの日にも入れる, 繰り返し, 通知, アイコン, 仮の予定, カウントダウン (the last); nothing between, as far apart", x);
 
   // 2. Tab: from the アイコン's last to 仮の予定, then カウントダウン
   await p.evaluate(() => [...document.querySelectorAll("#planMarks button")].pop().focus());
@@ -84,7 +85,7 @@ const focusId = (p) => p.evaluate(() => document.activeElement?.id || document.a
     const s = document.getElementById("daySheet").getBoundingClientRect(), c = document.getElementById("planCands").getBoundingClientRect(), add = document.querySelector("#planCands > .link-btn").getBoundingClientRect();
     return { sight: c.top >= s.top && add.bottom <= Math.min(s.bottom, innerHeight) + 1, rows: [...document.querySelectorAll("#planCandList li")].map((li) => [...li.querySelectorAll("input")].map((i) => i.value)) };
   });
-  ok(same(x.order, ["planTitle", "planWhen", "planPlace", "planMemoBtn", "planRepeat", "planAlarmBtn", "planLabels", "アイコン", "planTen", "planCands", "planCount"]) && evenly(x, ["planRepeat", "アイコン", "planTen", "planCands", "planCount"]) &&
+  ok(same(x.order, ["planTitle", "planWhen", "planPlace", "planMemoBtn", "planLabels", "planRepeat", "planAlarmBtn", "アイコン", "planTen", "planCands", "planCount"]) && evenly(x, ["planRepeat", "アイコン", "planTen", "planCands", "planCount"]) &&
     cands.sight && same(cands.rows, [["2026-12-20", "10:00", "11:00"]]), "3. 仮の予定 on: 候補の日 (12/20 to begin with) right under it, over カウントダウン, in sight; no ほかの日にも入れる, no room left", { x, cands });
 
   // 4. カウントダウン on, 追加: a 仮 plan with its other day, counted down to
