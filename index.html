@@ -12222,12 +12222,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const focused = listFocus(list); // keyboard focus in the list, put back once it is drawn again (refocus)
     rowOpen = null; rowSwipe = null; // its rows are new: none swiped open
     list.replaceChildren();
+    list.hidden = false; // (hidden with no ToDo at all, below)
     tdShownIds = [];
     // (その3 ① those put in きょうやる on a day before and still to do, offered again over the list: taken out at the user's
     // call, 2026-11-25; they are in the list as they were)
     if (!shown.length) {
       tdSortSync();
-      list.append(el("li", { class: "empty", tabindex: -1 }, todoPart === "done" ? (words.length ? `「${todoQuery.trim()}」に合うToDoはありません。` : "完了したToDoは、まだありません。") // (完了)
+      // (with no ToDo at all, 「まだ何もありません。」「右上の＋から追加できます。」: taken out at the user's call, 2026-12-09,
+      // tools/REMOVED.md; the list hidden then, no room left)
+      const say = todoPart === "done" ? (words.length ? `「${todoQuery.trim()}」に合うToDoはありません。` : "完了したToDoは、まだありません。") // (完了)
         : todayTwo && tdFocusOn() ? tdFocusEmpty() // (きょうやるだけ, none picked)
         : todayTwo && !words.length && tdTodayStats().n && !items.length ? "ほかのToDoはありません。" // (all of them in きょうやる)
         : todoFour && td4View().filter && !tdFocusOn() && items.length ? td4Empty() // (その4 ①)
@@ -12235,8 +12238,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         ? `「${todoQuery.trim()}」に合うToDoはありません。`
         : items.length || todos.items.some((t) => tdGoneToDone(t) && inTodoTab(t)) ? "すべて完了しました" // (the done ones in 完了)
         : todoTab ? [el("span", { class: "phrase" }, `「${todoLists.get(todoTab)?.name || ""}」のToDoは`), el("span", { class: "phrase" }, "まだありません。")]
-        : [el("span", { class: "phrase" }, "まだ何もありません。"), el("span", { class: "phrase" }, "右上の＋から追加できます。")]));
-      if (focused) list.lastChild.focus(); // the last one gone: what the list says now
+        : null;
+      list.hidden = !say;
+      if (say) list.append(el("li", { class: "empty", tabindex: -1 }, say));
+      if (focused && say) list.lastChild.focus(); // the last one gone: what the list says now
       lightWords(list, []);
       return;
     }
@@ -25132,7 +25137,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月9日 22:21"; // 823f349c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月9日 22:28"; // 54e2bc96 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
