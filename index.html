@@ -10678,8 +10678,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   <button type="button" class="ask-btn ask-keep" id="todoMenuNo">やめる</button>
 </dialog>
 <!-- ⑩ a ToDo's photo, large, with 削除 (the user's call, 2026-11-10) -->
-<!-- つみかさね ③ ＋: what to record from there -->
-<dialog class="ask" id="tsumiAddMenu" aria-labelledby="tsumiAddMsg">
+<!-- つみかさね ③ ＋: what to record from there; no words over the kinds (「なにを積みますか？」: taken out at the user's call,
+     2026-12-09, tools/REMOVED.md), the name kept for screen readers alone -->
+<dialog class="ask" id="tsumiAddMenu" aria-label="なにを積みますか？">
   <div class="ask-group" id="tsumiAddGroup"></div>
   <button type="button" class="ask-btn ask-keep" id="tsumiAddNo">やめる</button>
 </dialog>
@@ -25116,7 +25117,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月9日 15:38"; // 78279e57 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月9日 16:02"; // 2e57fa5c (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -29880,7 +29881,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   $("tsumiAdd").addEventListener("click", (ev) => {
     const menu = $("tsumiAddMenu"), byKey = ev.detail === 0;
     if (menu.open || sheetEl.open) return;
-    setChildren($("tsumiAddGroup"), el("p", { class: "ask-msg", id: "tsumiAddMsg" }, "なにを積みますか？"),
+    // the kinds alone, no words over them (「なにを積みますか？」: taken out at the user's call, 2026-12-09, tools/REMOVED.md;
+    // the sheet keeps it for screen readers alone, as its aria-label)
+    setChildren($("tsumiAddGroup"),
       TS_ADD.map(([kind, label, go]) => el("button", { type: "button", class: "ask-btn ts-add-btn", onclick: () => { menu.close(); go(byKey); } },
         el("span", { class: "dot blk", style: `--k: ${tsumiInk(kind)}` }), label)));
     menu.showModal();
