@@ -5024,7 +5024,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .td5-by-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--surface); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
 .td5-by-n { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
 .td5-by-when { flex: none; font-size: var(--t-foot); color: var(--muted); font-variant-numeric: tabular-nums; }
-.td5-by-none { margin: 4px 6px; font-size: var(--t-foot); color: var(--muted); }
+.td5-by-none { margin: 4px 6px; font-size: var(--t-foot); color: var(--muted); } /* (the ToDo's own form; off the new ToDo's, 2026-12-09, the user's call) */
 /* ②④ on its row: what its 期限 is for, and its place, a link to the map */
 .td-x.td5-by-chip { color: var(--muted); }
 a.td-x.td5-place { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 2px; color: var(--accent); text-decoration: none; }
@@ -25132,7 +25132,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月9日 22:13"; // 1ab73d43 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月9日 22:21"; // 823f349c (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -43638,8 +43638,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const td5ByWords = (b) => `${td5ByKind(b)}「${b.n}」` + (b.pre ? `の前日（${fmtDay(addDays(b.d, -1))}）まで` : `（${fmtDay(b.d)}${b.time ? " " + b.time : ""}）まで`);
   // the row in a form: 予定から選ぶ (授業・予定から選ぶ till the user's call of 2026-11-23; the classes still among the
   // choices, plans of the calendar too) opens the choices under it (list: across the form, the names whole); one picked,
-  // its words, with 前日にする and はずす. A 期限 changed by hand after that lets it go
-  function td5ByWidget(box, list, { due, time, place, cur = null, onSet = () => {} }) {
+  // its words, with 前日にする and はずす. A 期限 changed by hand after that lets it go. none: the words with nothing to
+  // pick (「30日先までに、授業や予定がありません。…」), in the ToDo's own form (off the new ToDo's form at the user's call,
+  // 2026-12-09, tools/REMOVED.md: the choices left shut there then, no room for them)
+  function td5ByWidget(box, list, { due, time, place, cur = null, onSet = () => {}, none = true }) {
     let by = cur, open = false;
     const set = (b) => {
       by = b; open = false;
@@ -43652,14 +43654,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const opt = (x) => el("button", { type: "button", class: "td5-by-opt", onclick: () => set({ ...x, pre: false }) },
       el("span", { class: "td5-by-n" }, x.n), el("span", { class: "td5-by-when" }, `${relLabel(x.d) || fmtDay(x.d)}${x.time ? " " + x.time : ""}`));
     function paint() {
+      const c = open ? td5ByChoices() : null, shown = !!c && (none || c.cls.length > 0 || c.evs.length > 0);
       setChildren(box, by ? el("span", { class: "td5-by-now" }, td5ByWords(by)) : null,
         el("span", { class: "td5-by-acts" },
-          el("button", { type: "button", class: "link-btn", "aria-expanded": String(open), "aria-controls": list.id || null, onclick: () => { open = !open; paint(); } }, by ? "選びなおす" : "予定から選ぶ"),
+          el("button", { type: "button", class: "link-btn", "aria-expanded": String(shown), "aria-controls": list.id || null, onclick: () => { open = !open; paint(); } }, by ? "選びなおす" : "予定から選ぶ"),
           by ? el("button", { type: "button", class: "link-btn", onclick: () => set({ ...by, pre: !by.pre }) }, by.pre ? "当日にする" : "前日にする") : null,
           by ? el("button", { type: "button", class: "link-btn", onclick: () => { by = null; open = false; paint(); } }, "はずす") : null));
-      list.hidden = !open;
-      if (!open) { list.replaceChildren(); return; }
-      const c = td5ByChoices();
+      list.hidden = !shown;
+      if (!shown) { list.replaceChildren(); return; }
       setChildren(list, ...(c.cls.length ? [el("p", { class: "td5-by-head" }, "授業（次の回）"), ...c.cls.map(opt)] : []),
         ...(c.evs.length ? [el("p", { class: "td5-by-head" }, "予定（30日先まで）"), ...c.evs.map(opt)] : []),
         !c.cls.length && !c.evs.length ? el("p", { class: "td5-by-none" }, "30日先までに、授業や予定がありません。カレンダーの「授業の時間割」や予定を入れると、ここから選べます。") : null);
@@ -43883,7 +43885,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // the new ToDo's form: ② its row, read and filled in (a copy) and cleared (③ 再通知, shown with お知らせ: taken off the
   // forms 2026-11-23, the user's call)
-  td5NewBy = td5ByWidget($("todoByBox"), $("todoByList"), { due: $("todoDue"), time: $("todoTime"), place: $("todoPlace") });
+  td5NewBy = td5ByWidget($("todoByBox"), $("todoByList"), { due: $("todoDue"), time: $("todoTime"), place: $("todoPlace"), none: false }); // (its words with nothing to pick: off this form at the user's call, 2026-12-09, tools/REMOVED.md)
   $("todoForm").addEventListener("reset", () => setTimeout(() => td5NewBy.reset(), 0));
   function td5NewRead() {
     const place = oneLine($("todoPlace").value).slice(0, 60), by = td5NewBy.read();

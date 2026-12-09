@@ -38,7 +38,9 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00");
   await e.click("#sheetDone"); await e.waitForTimeout(400);
   await e.click("#todoAdd"); await e.waitForTimeout(600);
   await e.locator("#todoByBox button", { hasText: "予定から選ぶ" }).click(); await e.waitForTimeout(300);
-  ok((await txt(e, "#todoByList")).startsWith("30日先までに、授業や予定がありません。"), "② nothing to pick: said so", await txt(e, "#todoByList"));
+  // (「30日先までに、授業や予定がありません。…」 said so here till the user's call of 2026-12-09, off the new ToDo's form;
+  // kept in the ToDo's own form: todobynowords)
+  ok(await e.isHidden("#todoByList") && !(await txt(e, "#todoForm")).includes("30日先までに"), "② nothing to pick: nothing opens, no words", await txt(e, "#todoByList"));
   await e.locator("#todoByBox button", { hasText: "予定から選ぶ" }).click(); await e.waitForTimeout(200);
   ok(await e.isHidden("#todoByList"), "② closed again");
   // ③ お知らせ and 再通知, off the forms since 2026-11-23 (the user's call): one added has neither
