@@ -115,9 +115,9 @@ let b;
   ok((await p.locator("#cal6FindLabels .cal6-find-chip").count()) === 3, "⑥ すべて and the two labels");
   await p.click('#cal6FindLabels [data-l="l2"]'); await p.waitForTimeout(400);
   let list = await txt(p, "#findList");
-  // (これからの予定, the plans to come by day it narrowed while nothing was typed: taken out at the user's call, 2026-12-02,
-  // tools/REMOVED.md) nothing typed, no plans listed; what is found, narrowed
-  ok(!/飲み会|英会話|ゼミ|映画|17:00〜22:00/.test(list), "⑥ nothing typed: no plans listed (これからの予定 taken out)", list.slice(0, 300));
+  // nothing typed: every plan of the label, as found (the user's call, 2026-12-09: 「ラベルを選択してそのラベルごとに検索」;
+  // nothing was listed from 2026-12-02, when これからの予定 was taken out, till then; calfindlabel); what is found, narrowed
+  ok(/^これから .*飲み会.*英会話.* 過ぎた予定 .*美容院/.test(list) && !/ゼミ|映画|17:00〜22:00/.test(list), "⑥ nothing typed: 遊び's plans alone, これから then 過ぎた予定 (no shift)", list.slice(0, 300));
   await p.fill("#findText", "会"); await p.waitForTimeout(400);
   // what is found (その8 ⑨'s まとめて card over it, with the labels to pick from, left out)
   list = await p.evaluate(() => [...document.querySelectorAll("#findList > :not(.cal8-bulk)")].map((x) => x.innerText).join(" ").replace(/\s+/g, " ").trim());

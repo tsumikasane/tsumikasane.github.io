@@ -10044,8 +10044,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       <ul class="list card" id="alarmList" role="group" aria-labelledby="alarmLead"></ul>
       <p class="group-foot" id="alarmAllDay" hidden>終日の予定は、その日の 9:00 を予定時間として通知します。</p>
     </div>
-    <!-- 予定, from the magnifier on the month bar: a field to look for plans by their name or memo; empty, the next
-         three months of plans by day. A plan opens its day (戻る comes back here) -->
+    <!-- 予定, from the magnifier on the month bar: a field to look for plans by their name or memo, and under it the labels to
+         pick one from (カレンダー その6 ⑥): its plans alone, all of them while nothing is typed (the user's call, 2026-12-09).
+         Nothing typed and no label picked, no plans listed (the next three months by day: taken out, 2026-12-02). A plan
+         opens its day (戻る comes back here) -->
     <div class="sheet-view" id="findView" hidden>
       <div class="rec-search">
         <svg class="icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
@@ -18951,8 +18953,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   dayView.addEventListener("pointerup", endDaySwipe);
   dayView.addEventListener("pointercancel", endDaySwipe);
   dayView.addEventListener("click", (ev) => { if (daySwiped) { ev.stopPropagation(); ev.preventDefault(); daySwiped = false; } }, true);
-  // 予定: the next three months, or the plans whose name or memo has the words (widths and kana folded as 記録's search
-  // does, foldText: ばいと finds バイト)
+  // 予定: the plans whose name or memo has the words (widths and kana folded as 記録's search does, foldText: ばいと finds
+  // バイト), or a label's picked under the field (その6 ⑥) (the next three months while nothing was typed: taken out, 2026-12-02)
   function openFind(byKey) {
     if (sheetEl.open) return;
     resetSheet();
@@ -18979,13 +18981,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // a day's rows: its plans, then its deadlines
     const dayGroup = (d, turns, dues) => [dayHead(d), el("ul", { class: "list card" },
       turns.map((t) => planRow(t, () => openDayFromFind(t.start), "の日を開く")), dues.map(dueRow))];
-    if (!q) {
+    if (!q && !cal6FindOn()) {
       // (これからの予定, what was coming by day — the plans (a run once, on its first day or today), the ToDo and goal
       // deadlines and the shifts, three months at a time with もっと見る, or これから3か月の予定はありません。 — taken out at
-      // the user's call, 2026-12-02, tools/REMOVED.md: nothing typed, no plans are listed)
+      // the user's call, 2026-12-02, tools/REMOVED.md: nothing typed and no label picked, no plans are listed. A label
+      // picked (その6 ⑥) lists its plans, as found, below: the user's call, 2026-12-09)
       // the ToDos past their 期限, each opening its day, as ToDo's page puts them (the user's call: 予定 showed only
       // what was ahead, so they went unseen)
-      const late = cal6FindOn() ? [] : todos.items.filter((t) => !t.done && t.due && t.due < todayKey).sort(todoOrder); // (その6 ⑥: none while a label is picked)
+      const late = todos.items.filter((t) => !t.done && t.due && t.due < todayKey).sort(todoOrder); // (その6 ⑥: none while a label is picked, its plans alone)
       const lateGroup = late.length ? [el("h3", { class: "group-head warn" }, "期限切れの ToDo"), el("ul", { class: "list card" },
         late.map((t) => dueRow({ date: t.due, text: t.text, chip: "ToDo", hue: "var(--c-todo)", sub: `${daysBetween(t.due, todayKey)} 日過ぎています・${fmtDay(t.due)}` })))] : [];
       // (⑧ 予定の時間, between them — this week's or this month's hours of the plans with a time by label (今週・今月, 合計),
@@ -18996,8 +18999,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
     // what was found: each plan once, at its next turn (or its last, if they are all past), and the deadlines; its name,
     // memo or label's name has the words (the user's call); the ones to come first (and a turn by its ふりかえり's words:
-    // taken out with the ふりかえり at the user's call, 2026-12-03, tools/REMOVED.md)
-    const found = events.items.filter((e) => cal6FindOk(e) && foldText(e.title + "\n" + (e.memo || "") + "\n" + (e.place || "") + "\n" + (labelOf(e)?.name || "")).includes(q)).map((e) => { // (その4 ⑥ いっしょの人: not looked in since it was taken out at the user's call, 2026-12-03, tools/REMOVED.md)
+    // taken out with the ふりかえり at the user's call, 2026-12-03, tools/REMOVED.md). Nothing typed with a label picked
+    // (その6 ⑥), every plan of that label (the user's call, 2026-12-09: 「ラベルを選択してそのラベルごとに検索」)
+    const found = events.items.filter((e) => cal6FindOk(e) && (q ? foldText(e.title + "\n" + (e.memo || "") + "\n" + (e.place || "") + "\n" + (labelOf(e)?.name || "")).includes(q) : typeof e.title === "string" && isDay(e.date || ""))).map((e) => { // (その4 ⑥ いっしょの人: not looked in since it was taken out at the user's call, 2026-12-03, tools/REMOVED.md)
       const next = turnStarts(e, todayKey, addDays(todayKey, 3660)).find((d) => d >= addDays(todayKey, -extraDays(e)));
       const start = next || turnStarts(e, e.date, todayKey).pop() || e.date;
       return { date: start, turn: { e, start, day: 0, days: extraDays(e) + 1 }, past: !next };
@@ -19009,7 +19013,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       for (const [d, xs] of groupBy(list, (x) => x.date)) groups.push(...dayGroup(d, xs.filter((x) => x.turn).map((x) => x.turn), xs.filter((x) => x.due).map((x) => x.due)));
     }
     const dayCard = cal11DateCard(); // (その11 ⑨ 日付で探す: a day, to open)
-    setChildren($("findList"), dayCard, cal8BulkCard(q), groups.length ? groups : dayCard ? null : el("div", { class: "card empty" }, "見つかりませんでした。")); // (その8 ⑨ まとめて)
+    setChildren($("findList"), dayCard, q ? cal8BulkCard(q) : null, groups.length ? groups : dayCard ? null : el("div", { class: "card empty" }, "見つかりませんでした。")); // (その8 ⑨ まとめて: words typed)
   }
   // a plan found opens its day in the same sheet, the month turned to it; 戻る comes back to what was found
   function openDayFromFind(d) {
@@ -25112,7 +25116,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月9日 19:48"; // f7eb1746 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月9日 20:07"; // 0c41d9a0 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -33658,8 +33662,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   $("planTitle").addEventListener("input", () => renderCal6Same());
 
-  // ⑥ 予定 narrowed to a label: its chips under the field (すべて, then each label), the plans there alone, coming or
-  // found (the ToDo's and goals' 期限 and the shifts left out while one is picked)
+  // ⑥ 予定 narrowed to a label: its chips under the field (すべて, then each label; none without a label), the plans there
+  // alone: those the words find, or, nothing typed, every one of them, as found (the user's call, 2026-12-09: 「ラベルを
+  // 選択してそのラベルごとに検索」; nothing was listed while nothing was typed after これからの予定 was taken out, 2026-12-02).
+  // The ToDo's and goals' 期限, 期限切れの ToDo and the cards over the list left out while one is picked
   const cal6FindChips = el("div", { class: "cal6-find-labels", id: "cal6FindLabels", role: "group", "aria-label": "ラベルで絞り込む", hidden: true });
   $("findView").querySelector(".rec-search").after(cal6FindChips);
   function cal6FindOk(e) { return !calSix || !cal6FindLabel || e?.labelId === cal6FindLabel; }
