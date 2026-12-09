@@ -72,14 +72,15 @@ const route = async (p) => {
   await closeSheet(p);
 
   // 6–7. the gear: no ラベルごとの1週間の目安 (taken out, 2026-12-03), nor words pointing to 予定の時間; the 目安 put in kept
-  // as they were, another of the calendar's settings changed there (ゼミ's 通知アラーム)
+  // as they were, another of the calendar's settings changed there (新しい予定の通知アラーム's 時刻のある予定: ゼミ's 通知アラーム
+  // till it was taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnolabelalarm)
   await p.click("#calSettings"); await wait(p, 800);
   const g = await p.evaluate(() => { const sheet = document.getElementById("daySheet");
     return { head: [...sheet.querySelectorAll("h3.group-head")].some((h) => h.textContent === "ラベルごとの1週間の目安"), form: !!document.getElementById("cal8GoalForm"),
       foot: !!document.getElementById("cal8GoalFoot"), input: !!document.querySelector('[id^="cal8Goal-"]'), words: /1週間の目安|1週間の時間の目安/.test(sheet.innerText), said: sheet.innerText.includes("予定の時間") }; });
   ok(!g.head && !g.form && !g.foot && !g.input && !g.words && !g.said, "6. the gear: no ラベルごとの1週間の目安 (heading, rows, words), no words pointing to 予定の時間", g);
-  await p.selectOption("#cal7LA-l1", "15"); await wait(p, 500);
-  ok(JSON.stringify(await goals(p)) === JSON.stringify({ l1: 5 }), "7. another setting changed there (ゼミ's 通知アラーム): the 目安 put in kept as they were", await goals(p));
+  await p.selectOption("#cal3AlarmTimed", "15"); await wait(p, 500);
+  ok(JSON.stringify(await goals(p)) === JSON.stringify({ l1: 5 }), "7. another setting changed there (新しい予定の通知アラーム's 時刻のある予定): the 目安 put in kept as they were", await goals(p));
   // 8. カレンダーでできること: no 予定の時間 (探す kept)
   ok(await p.evaluate(() => !document.getElementById("cal18Help") && !/できること/.test(document.getElementById("daySheet").innerText)), "8. カレンダーでできること: taken out (2026-12-09), none of it in the gear");
   await closeSheet(p);

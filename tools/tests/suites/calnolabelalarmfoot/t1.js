@@ -7,7 +7,12 @@
 // taken out too (2026-12-03, 「全部やって」 to the offers), and the line with them; then the heading, there alone with no
 // labels, taken out too (the user's call, 2026-12-03): with no labels, no ラベルごとの通知アラーム at all, 通知 right under
 // 新しい予定の通知アラーム's rows, as far as a heading after a card; a label made there, the heading and its row back; the
-// plan there as it was; no sideways scroll; no errors; the real notification server never asked
+// plan there as it was; no sideways scroll; no errors; the real notification server never asked. (ラベルごとの通知アラーム
+// itself — its heading, a row for each label, and a new plan with a time taking its label's — taken out at the user's call,
+// 2026-12-09, tools/REMOVED.md, calnolabelalarm, the whole of it. Now, with labels too: no heading, no rows, none of its
+// words; 通知 right under 新しい予定の通知アラーム's rows, as far as a heading after a card; the labels' chosen before not
+// shown, kept with the calendar's settings, as they were when another setting there is changed; a new plan's label picked
+// leaving its 通知アラーム as it was; a label made, still none of it)
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -61,30 +66,33 @@ async function open(b, data) {
   await p.click("#calSettings"); await wait(p, 900);
   let g = await look(p);
   ok(!GONE.test(await sheetText(p)), "1. the words under ラベルごとの通知アラーム: not in the gear", (await sheetText(p)).match(GONE)?.[0]);
-  ok(g.head === "ラベルごとの通知アラーム" && g.formShown && JSON.stringify(g.rows) === JSON.stringify(["ゼミ", "遊び"]) && !g.footShown && g.nextIsHead && g.next === "通知",
-    "2. no line under the labels' rows: the next heading (通知) right under them", g);
-  ok(Number.isFinite(g.gap) && Number.isFinite(g.ref) && Math.abs(g.gap - g.ref) <= 1, "3. the room above it as above a heading after a card there", { gap: g.gap, ref: g.ref });
-  ok(g.l1 === "30" && g.l2 === "", "4. the labels' alarms kept from before: ゼミ 30分前, 遊び いつもどおり", { l1: g.l1, l2: g.l2 });
+  ok(!g.formShown && !g.headShown && g.rows === null && !g.footShown && !(await sheetText(p)).includes("ラベルごとの通知アラーム") && g.under === "通知",
+    "2. ラベルごとの通知アラーム taken out (2026-12-09): no heading, no rows, no line; 通知 right under 新しい予定の通知アラーム's rows", g);
+  ok(Number.isFinite(g.underGap) && Number.isFinite(g.ref) && Math.abs(g.underGap - g.ref) <= 1, "3. the room above 通知 as above a heading after a card there", { gap: g.underGap, ref: g.ref });
+  ok(g.l1 === null && g.l2 === null && JSON.stringify((await cal(p)).labelAlarms) === JSON.stringify({ l1: 30 }), "4. the labels' alarms chosen before: not shown, kept with the calendar's settings (ゼミ 30分前)", { l1: g.l1, l2: g.l2, la: (await cal(p)).labelAlarms });
   ok(!g.wide, "5. no sideways scroll");
-  await p.locator("#cal7LabelAlarmForm").scrollIntoViewIfNeeded();
+  await p.locator("#cal3AlarmForm").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/calnolabelalarmfoot.png" });
 
-  // 6. 遊び changed there: kept, the words not back
-  await p.selectOption("#cal7LA-l2", "15"); await wait(p, 500);
-  const la = (await cal(p)).labelAlarms || {};
+  // 6. 新しい予定の通知アラーム's 時刻のある予定 changed there (遊び's own, changed here till it was taken out, 2026-12-09):
+  // kept, the labels' as they were, the words not back
+  await p.selectOption("#cal3AlarmTimed", "15"); await wait(p, 500);
+  const c6 = await cal(p), la = c6.labelAlarms || {};
   g = await look(p);
-  ok(la.l1 === 30 && la.l2 === 15 && !GONE.test(await sheetText(p)) && !g.footShown, "6. 遊び changed to 15分前: kept; still no words", { la, foot: g.foot });
+  ok(c6.alarmTimed === 15 && JSON.stringify(la) === JSON.stringify({ l1: 30 }) && !GONE.test(await sheetText(p)) && !g.footShown && !g.formShown, "6. 時刻のある予定 changed to 15分前: kept; the labels' as they were; still no words", { alarmTimed: c6.alarmTimed, la, foot: g.foot });
   await closeSheet(p);
 
-  // 7. a new plan with a time takes its label's when the label is picked
+  // 7. a new plan with a time: いつもの (15分前, changed in 6), its label picked leaving it so (a label's own taken out,
+  // 2026-12-09)
   await p.click("#calAdd"); await wait(p, 700);
   await p.fill("#planTitle", "ゼミの発表");
   await setVal(p, "planTime", "13:00"); await wait(p, 150);
+  const a0 = await txt(p, "#planAlarmText");
   await p.locator("#planLabels label", { hasText: "ゼミ" }).click(); await wait(p, 300);
   const a1 = await txt(p, "#planAlarmText");
   await p.locator("#planLabels label", { hasText: "遊び" }).click(); await wait(p, 300);
   const a2 = await txt(p, "#planAlarmText");
-  ok(a1 === "30分前" && a2 === "15分前", "7. a new plan: ゼミ picked, 30分前; 遊び picked, 15分前", { a1, a2 });
+  ok(a0 === "15分前" && a1 === "15分前" && a2 === "15分前", "7. a new plan: 15分前 (いつもの); ゼミ picked, then 遊び: still 15分前", { a0, a1, a2 });
   await closeSheet(p);
   const evs = await ls(p, "events");
   ok(evs.length === 1 && JSON.stringify(evs[0]) === JSON.stringify(EVENTS[0]), "8. the plan there kept as it was (the new one not added)", evs.map((e) => e.title));
@@ -101,11 +109,12 @@ async function open(b, data) {
   ok(!n.wide, "10d. no sideways scroll");
   await q.locator("#cal3AlarmForm").scrollIntoViewIfNeeded();
   await q.screenshot({ path: out + "/calnolabelalarmfoot-none.png" });
-  // 11. a label made there: the heading back, with its row, right above it
+  // 11. a label made there: still no ラベルごとの通知アラーム (its heading and row back till it was taken out, 2026-12-09)
   await q.locator("#labelAdd").scrollIntoViewIfNeeded(); await q.click("#labelAdd"); await wait(q, 800);
   await q.evaluate(() => document.activeElement?.blur()); await wait(q, 500);
   const m = await look(q);
-  ok((await ls(q, "labels")).length === 1 && m.headShown && m.headIsBefore && m.formShown && m.rows.length === 1, "11. a label made: ラベルごとの通知アラーム back, its row under it", { head: m.headShown, form: m.formShown, rows: m.rows });
+  ok((await ls(q, "labels")).length === 1 && !m.headShown && !m.formShown && m.rows === null && !(await sheetText(q)).includes("ラベルごとの通知アラーム") && m.under === "通知",
+    "11. a label made: still no ラベルごとの通知アラーム (taken out, 2026-12-09), 通知 right under", { head: m.headShown, form: m.formShown, rows: m.rows, under: m.under });
   ok(!q.errs.length && !q.real.length, "12. no page errors there either", { errs: q.errs, real: q.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

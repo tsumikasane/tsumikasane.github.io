@@ -21143,7 +21143,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function renderCalendar() {
     syncCalView();
     renderCalCd(); // (カウントダウン at the foot)
-    draw(renderCalShow); draw(renderCalMorning); draw(renderCalTwo); draw(renderCalThree); draw(renderCalFour); draw(renderCalFive); draw(renderCalSix); draw(renderCalSeven); draw(renderCalEight); draw(renderCalNine); draw(renderCalTen); draw(renderCalTwelve); draw(renderCalThirteen); draw(renderCalFourteen); draw(renderCalSixteen); draw(renderCalSeventeen); draw(renderCalEighteen); draw(renderCalJob); // (バイトを家計簿へ: the gear and the plans made shifts; その18 ①②⑥ and the gear; その17 ②③⑩ and the gear; その16 ④ 地図でつなぐ; その14 ⑨⑩ and the gear; その13 ①②⑤ the day's sheet, ①②⑨ the gear; その12 ②⑨ the gear; その10 ③⑤⑦; その9 ②⑤⑥⑦⑧⑩; その8 ①④⑤⑩; その7 ①③④⑥ the gear and the forms; その6 ①⑤⑧; その4 ④⑩, その5 ③ the day's sheet; その5 ⑥ ① ⑧; ⑤⑥⑦⑨ the settings; その2 ②③⑧ and the plan open; その3 ⑥⑦)
+    draw(renderCalShow); draw(renderCalMorning); draw(renderCalTwo); draw(renderCalThree); draw(renderCalFour); draw(renderCalFive); draw(renderCalSix); draw(renderCalEight); draw(renderCalNine); draw(renderCalTen); draw(renderCalTwelve); draw(renderCalThirteen); draw(renderCalFourteen); draw(renderCalSixteen); draw(renderCalSeventeen); draw(renderCalEighteen); draw(renderCalJob); // (バイトを家計簿へ: the gear and the plans made shifts; その18 ①②⑥ and the gear; その17 ②③⑩ and the gear; その16 ④ 地図でつなぐ; その14 ⑨⑩ and the gear; その13 ①②⑤ the day's sheet, ①②⑨ the gear; その12 ②⑨ the gear; その10 ③⑤⑦; その9 ②⑤⑥⑦⑧⑩; その8 ①④⑤⑩; その7 ①③④⑥ the gear and the forms; その6 ①⑤⑧; その4 ④⑩, その5 ③ the day's sheet; その5 ⑥ ① ⑧; ⑤⑥⑦⑨ the settings; その2 ②③⑧ and the plan open; その3 ⑥⑦)
     const title = calTitle();
     if ($("calMonthName").textContent !== title) $("calMonthName").textContent = title; // a live region: only a change is read out
     const todoBy = groupBy(todos.items, (t) => t.due);
@@ -25133,7 +25133,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 4:06"; // 663d308e (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 4:22"; // 15287bc2 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -32991,7 +32991,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // started with. Each plan's own can be changed as before
   const CAL3_TIMED = [null, 0, 5, 10, 15, 30, 60, 120, 1440], CAL3_ALLDAY = [null, 0, 1440, 2880, 10080];
   const cal3AllDayName = (m) => { const t = cal13AllDayText(); return m === 0 ? `当日（${t}）` : m === 1440 ? `前日（${t}）` : m === 10080 ? `1週間前（${t}）` : `${m / 1440}日前（${t}）`; }; // (その13 ⑨ the time set)
-  function cal3DefAlarm(timed) { const lab = timed ? cal7LabelAlarm() : null; if (lab) return lab; /* (その7 ③ the label's first) */ const v = calSet()[timed ? "alarmTimed" : "alarmAllDay"]; return Number.isFinite(v) && ALARM_MINS.includes(v) ? [v] : []; }
+  // (a label's own first, その7 ③ ラベルごとの通知アラーム, till it was taken out at the user's call, 2026-12-09)
+  function cal3DefAlarm(timed) { const v = calSet()[timed ? "alarmTimed" : "alarmAllDay"]; return Number.isFinite(v) && ALARM_MINS.includes(v) ? [v] : []; }
   function cal3AlarmFollow() {
     if (!cal3AlarmAuto || alarmFor) return;
     const want = cal3DefAlarm(!!$("planTime").value).join(","), cur = formAlarms("plan").join(",");
@@ -33767,7 +33768,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   calSix = true;
 
   // ---------- カレンダー その7 ①〜⑩ (the user's calls, 2026-11-14): days off of one's own (①, taken out 2026-11-30), the next time at the usual
-  // gap (②), a label's own 通知アラーム (③), the evening before a 大事な予定 (④), a day's plans read out (⑤, taken out 2026-11-24), sets of 持ち物
+  // gap (②), a label's own 通知アラーム (③, taken out 2026-12-09), the evening before a 大事な予定 (④), a day's plans read out (⑤, taken out 2026-11-24), sets of 持ち物
   // (⑥), the plans running into each other (⑦), ふりかえり in a list (⑧, taken off 2026-11-23), a month's plans as words
   // (⑨), and a plan's mark
   // (⑩) ----------
@@ -33784,41 +33785,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // usual gap between the times before, and 1週間後・2週間後・1か月後), a new plan as 複製 makes it on that day: taken out at
   // the user's call (2026-11-30, tools/REMOVED.md)
 
-  // ③ ラベルごとの通知アラーム (in the gear): a new plan with a time takes its label's, once the label is picked (one picked
-  // by hand stays, as with いつもの通知アラーム); いつもどおり leaves it to that
-  const cal7LabelAlarms = () => (calSeven && calSet().labelAlarms && typeof calSet().labelAlarms === "object" ? calSet().labelAlarms : {});
-  function cal7LabelAlarm() {
-    if (!calSeven || !planLabelChoice) return null;
-    const v = cal7LabelAlarms()[planLabelChoice];
-    return v === -1 ? [] : Number.isFinite(v) && ALARM_MINS.includes(v) ? [v] : null;
-  }
-  const cal7LAForm = el("form", { class: "add", id: "cal7LabelAlarmForm", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() });
-  // (the line under it, #cal7LabelAlarmFoot: its words with labels, 「時刻のある新しい予定でラベルを選ぶと、…」, and with none,
-  // 「ラベルを作ると、ラベルごとに新しい予定の通知アラームを決められます。」, taken out at the user's call, 2026-12-03,
-  // tools/REMOVED.md, and the line with them)
-  // its heading goes with its rows: with no labels, neither shows (the heading alone, left once its words with none were
-  // taken out, taken out too at the user's call, 2026-12-03, tools/REMOVED.md)
-  const cal7LAHead = el("h3", { class: "group-head", id: "cal7LabelAlarmHead" }, "ラベルごとの通知アラーム");
-  $("cal3AlarmForm").after(cal7LAHead, cal7LAForm); // (just under it)
-  $("planLabels").addEventListener("change", () => { if (calSeven) cal3AlarmFollow(); }); // (after the picker's own: the label is the plan's by then)
-  function renderCal7LabelAlarms() {
-    if (cal7LAForm.contains(document.activeElement)) return;
-    const ls = sortedLabels(), set = cal7LabelAlarms();
-    cal7LAHead.hidden = cal7LAForm.hidden = !ls.length;
-    setChildren(cal7LAForm, ls.flatMap((l) => {
-      const sel = el("select", { id: "cal7LA-" + l.id }, el("option", { value: "" }, "いつもどおり"), el("option", { value: "-1" }, "なし"), CAL3_TIMED.filter((m) => m !== null).map((m) => el("option", { value: String(m) }, alarmName(m))));
-      const v = set[l.id];
-      sel.value = v === -1 ? "-1" : Number.isFinite(v) ? String(v) : "";
-      sel.addEventListener("change", () => {
-        const all = { ...cal7LabelAlarms() };
-        if (sel.value === "") delete all[l.id]; else all[l.id] = Number(sel.value);
-        saveCalSet({ labelAlarms: all });
-        if (sel.value !== "" && sel.value !== "-1" && pushState() === "off") pushEnable().then(renderCalSeven);
-      });
-      return recRow(oneLine(l.name), sel);
-    }));
-    // (the words under the rows, with labels and with none: taken out at the user's call, 2026-12-03, tools/REMOVED.md)
-  }
+  // (③ ラベルごとの通知アラーム, in the gear under 新しい予定の通知アラーム: a row for each label (いつもどおり, なし, or a time
+  // before), and a new plan with a time taking its label's once the label was picked (one picked by hand staying): taken
+  // out at the user's call, 2026-12-09, tools/REMOVED.md, the whole of it. What was chosen for the labels stays with the
+  // calendar's settings (labelAlarms) as it was, not read; a new plan starts with いつもの (新しい予定の通知アラーム), as a
+  // plan with no label did)
 
   // (④ 大事な予定の前の日のお知らせ taken out: the user's call, 2026-11-22; what was kept for it (starEve) stays)
   // (cal7Push, what ①'s days made of the notifications: taken out at the user's call, 2026-11-30, tools/REMOVED.md)
@@ -33933,11 +33904,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // (the plan opened: ② 次回を入れる, taken out 2026-11-30)
 
-  // drawn with the calendar: the gear's ③ (① and ④ taken out; ⑥ the forms' sets, 2026-12-07)
-  function renderCalSeven() {
-    if (!calSeven) return;
-    renderCal7LabelAlarms();
-  }
+  // (drawn with the calendar: the gear's ③, till it was taken out, 2026-12-09 — nothing of その7 drawn with it since; ① and ④
+  // taken out before, ⑥ the forms' sets 2026-12-07)
   calSeven = true;
 
   // ---------- カレンダー その8 ①〜⑩ (the user's calls, 2026-11-14): a day's own note (①), a plan moved to the next free

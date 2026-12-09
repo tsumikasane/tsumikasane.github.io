@@ -37,9 +37,11 @@ let b;
   ok(!(await p.$(".cal7-offs")) && !(await p.$("#cal7OffName")) && !(await p.$("#cal7OffAdd")) && !(await txt(p, "#daySheet")).includes("自分の休みの日"), "① taken out: not in the gear");
   let offs = (await setting(p, "calendar")).offDays;
   ok(offs.length === 1 && offs[0].name === "創立記念日" && offs[0].from === "2026-11-18", "① the days kept from before as they were", offs);
-  // ③ the label's 通知アラーム in the gear; ④ the evening before taken out (the user's call, 2026-11-22): not in the gear,
-  // and none comes for the ★ plan, its setting kept on from before (data.js) as it was
-  ok((await p.inputValue("#cal7LA-l1")) === "30" && (await p.inputValue("#cal7LA-l2")) === "", "③ ゼミ 30分前, 遊び いつもどおり");
+  // ③ the label's 通知アラーム: taken out at the user's call (2026-12-09, tools/REMOVED.md, calnolabelalarm): not in the
+  // gear, what was chosen for ゼミ (data.js) kept with the calendar's settings as it was; ④ the evening before taken out (the
+  // user's call, 2026-11-22): not in the gear, and none comes for the ★ plan, its setting kept on from before (data.js) as it was
+  ok(!(await p.$('#cal7LabelAlarmForm, #cal7LabelAlarmHead, [id^="cal7LA-"]')) && !(await txt(p, "#daySheet")).includes("ラベルごとの通知アラーム") && JSON.stringify((await setting(p, "calendar")).labelAlarms) === JSON.stringify({ l1: 30 }),
+    "③ taken out: not in the gear, ゼミ's 30分前 kept in the settings", (await setting(p, "calendar")).labelAlarms);
   ok(!(await p.$("#cal7StarOn")) && !(await txt(p, "#daySheet")).includes("大事な予定の前の日のお知らせ"), "④ taken out: not in the gear");
   await closeSheet(p);
   al = await p.evaluate(() => window.__cal7.alarms(Date.now()));
@@ -65,15 +67,16 @@ let b;
   await closeSheet(p);
   await p.evaluate(() => document.getElementById("calNext").click()); await p.waitForTimeout(600);
 
-  // ③ a label picked: its 通知アラーム; ⑥ (taken out, 2026-12-07) no sets; ⑩ a mark picked
+  // ③ (taken out, 2026-12-09) a label picked: いつもの kept, not its 通知アラーム; ⑥ (taken out, 2026-12-07) no sets; ⑩ a mark
+  // picked
   await p.click("#calAdd"); await p.waitForTimeout(700);
   await p.fill("#planTitle", "ゼミ合宿");
   await setVal(p, "planTime", "13:00"); await p.waitForTimeout(150);
-  const before = await txt(p, "#planAlarmText");
+  const before = await txt(p, "#planAlarmText"), usual = await p.inputValue("#planAlarms");
   await p.locator("#planLabels label", { hasText: "ゼミ" }).click(); await p.waitForTimeout(300);
-  ok((await txt(p, "#planAlarmText")) === "30分前", "③ ゼミ picked: 30分前", [before, await txt(p, "#planAlarmText")]);
+  ok((await txt(p, "#planAlarmText")) === before && before !== "30分前", "③ (taken out) ゼミ picked: いつもの kept, not 30分前", [before, await txt(p, "#planAlarmText")]);
   await p.locator("#planLabels label", { hasText: "なし" }).click(); await p.waitForTimeout(300);
-  ok((await txt(p, "#planAlarmText")) === before, "③ back to いつも for no label", await txt(p, "#planAlarmText"));
+  ok((await txt(p, "#planAlarmText")) === before, "③ (taken out) いつもの for no label too", await txt(p, "#planAlarmText"));
   await p.locator("#planLabels label", { hasText: "ゼミ" }).click(); await p.waitForTimeout(300);
   // ⑥ 持ち物のセット: taken out with 持ち物・準備 at the user's call, 2026-12-07, tools/REMOVED.md (calnofields) — neither the
   // list nor its sets (旅行) in 新しい予定; the sets kept in the settings as they were
@@ -86,7 +89,7 @@ let b;
   await p.click('#planMarks [data-mark="🍻"]'); await p.waitForTimeout(150);
   await p.click("#planSave"); await p.waitForTimeout(700);
   const made = (await ls(p, "events")).find((e) => e.title === "ゼミ合宿");
-  ok(made && made.labelId === "l1" && JSON.stringify(made.alarms) === "[30]" && made.mark === "🍻" && !("checks" in made), "③⑩ saved with them (⑥ no 持ち物・準備)", made);
+  ok(made && made.labelId === "l1" && JSON.stringify(made.alarms || []) === JSON.stringify(usual.split(",").filter(Boolean).map(Number)) && made.mark === "🍻" && !("checks" in made), "③⑩ saved with ゼミ, いつもの (③ taken out) and 🍻 (⑥ no 持ち物・準備)", { made, usual });
   await closeSheet(p);
   // ⑩ taken off in the plan opened
   await openPlan(p, "11月16日", "ゼミ");
