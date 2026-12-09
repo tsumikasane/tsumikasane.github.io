@@ -4598,10 +4598,11 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .m-record-note { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--surface); white-space: pre-wrap; overflow-wrap: anywhere; }
 .m-record-acts { display: flex; }
 .m-record-acts .link-btn { min-height: 40px; }
-/* ToDo: きょうやるを朝に選んで集中する (2026-11-11). Over the list, a card of its own (picked: how many done, a bar, what is
-   left; none yet: the offer to pick them); under きょうやるだけ the same place is its head, the search, the tabs and the
-   tools put away so only today's are there */
-.td-focus-card { display: grid; gap: 8px; margin-bottom: var(--space-2); padding: 12px var(--space-2) 14px; background: color-mix(in srgb, var(--c-meal) 9%, var(--surface)); }
+/* ToDo: きょうやるを朝に選んで集中する (2026-11-11). A card of its own at the page's foot, under the list (the user's call,
+   2026-12-09; over the list, with this room under it, till then) (picked: how many done, a bar, what is left; none yet:
+   the offer to pick them); under きょうやるだけ the same card, under today's, the search, the tabs and the tools put away
+   so only today's are there */
+.td-focus-card { display: grid; gap: 8px; margin-top: var(--space-2); padding: 12px var(--space-2) 14px; background: color-mix(in srgb, var(--c-meal) 9%, var(--surface)); }
 .td-focus-card[hidden] { display: none; }
 .td-fc-head { display: flex; align-items: center; gap: 6px; min-height: 28px; }
 .td-fc-sun { display: grid; color: var(--c-meal); }
@@ -7649,8 +7650,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <div class="sec-head">
           <div class="title-row"><h2><span class="page-mark" role="img" aria-label="ToDo"><svg class="icon" width="40" height="40" aria-hidden="true" focusable="false"><use href="#i-todo"/></svg></span></h2><button type="button" class="icon-btn" id="todoAdd" aria-label="ToDoを追加" aria-haspopup="dialog"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></button></div>
         </div>
-        <!-- (きょうやるを朝に選ぶ, the user's call 2026-11-11) きょうやる's card over the list; under きょうやるだけ, its head -->
-        <div class="card td-focus-card" id="tdFocusCard" hidden></div>
+        <!-- (きょうやる's card, here over the search till the user's call, 2026-12-09: moved down to the page's foot, under
+             the list) -->
         <!-- the list narrowed to the words typed (the user's call), in a ToDo's name or memo, as 記録's lists have it -->
         <div class="rec-search" id="todoSearchBox">
           <svg class="icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
@@ -7697,6 +7698,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <ul class="list card" id="todoList"></ul>
         <!-- on a touch screen, until a row has been swiped: that they can be (the user's call: nothing said so) -->
         <p class="group-foot swipe-hint" id="todoSwipeHint" hidden><span class="phrase">行を左にスワイプすると、</span><span class="phrase">期限を「きょう」「あした」に移せます。</span></p>
+        <!-- (きょうやるを朝に選ぶ, the user's call 2026-11-11) きょうやる's card; under きょうやるだけ, the same, under today's.
+             At the page's foot, under the list and its swipe hint (the user's call, 2026-12-09: 「この今日やるのタイルを
+             ToDoページの一番下に移して」; over the search till then) -->
+        <div class="card td-focus-card" id="tdFocusCard" hidden></div>
       </section>
 
       <!-- 記録 › a record's entries, newest first by month, each opening in the sheet to put right: opened from its card on
@@ -25128,7 +25133,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月9日 20:52"; // 0f18dd8b (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月9日 21:09"; // 10598951 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -37379,7 +37384,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- ToDo: きょうやるを朝に選んで、それだけに集中する (the user's call, 2026-11-11: what is to be done today picked in
   // the morning, and those alone moved somewhere of their own to focus on). They are the ToDos in きょうやる (t.today, その3
   // ①), picked all at once from a sheet of everything still to do (きょうやるを選ぶ: the morning's notification opens it too).
-  // Picked, they leave the list for a card over it (how many are done, what is left); きょうやるだけ表示 then shows them
+  // Picked, they leave the list for a card of their own (how many are done, what is left; at the page's foot, under the
+  // list, since the user's call, 2026-12-09, over it till then); きょうやるだけ表示 then shows them
   // alone, the search, the tabs and the tools put away, until すべてのToDoに戻る (kept on this device for the day). The last
   // of them done: 紙ふぶき, once a day ----------
   // (what was there calls in here as it draws; before this part has run, as the page opens, these do nothing)
@@ -37396,7 +37402,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return { all, n: all.length, done, left: all.length - done, mins };
   }
   // which ToDos the list holds: under きょうやるだけ, today's alone (whatever the tab); otherwise the tab's, today's left out
-  // for the card over the list, but not while words are looked for or ToDos are put in order
+  // for their card (under the list), but not while words are looked for or ToDos are put in order
   function tdListKeep(t, looking) {
     if (tdFocusOn()) return t.today === todayKey;
     return inTodoTab(t) && (looking || tdSort || t.today !== todayKey);
@@ -37416,8 +37422,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (tdTodayStats().n) setTdFocus(true); else openTdPanel("pick", false);
   }
 
-  // over the list (#tdFocusCard): in the list, きょうやる's card (pick them, or how far they have got and きょうやるだけ表示);
-  // under きょうやるだけ, its head (the day, how far, 選び直す, きょうの時間割, すべてのToDoに戻る). (Those left from a day
+  // at the page's foot, under the list (#tdFocusCard; over it till the user's call, 2026-12-09): in the list, きょうやる's
+  // card (pick them, or how far they have got and きょうやるだけ表示); under きょうやるだけ, the same, under today's (the day,
+  // how far, 選び直す, きょうの時間割, すべてのToDoに戻る). (Those left from a day
   // before, offered again in it with その3 ①'s きょうも入れる・入れない: taken out at the user's call, 2026-11-25)
   function renderTdFocus(looking) {
     const box = $("tdFocusCard"), sec = $("sec-todo");

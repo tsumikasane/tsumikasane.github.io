@@ -38,7 +38,8 @@ const TODOS = [
   const p = await phone(b, new Date("2026-11-11T08:30:00+09:00"), { deviceScaleFactor: 1 });
   await seed(p, { todos: TODOS }, "todo"); await p.waitForTimeout(900);
 
-  // the morning: the card over the list offers to pick. The one left from yesterday is back in the list under its 期限, not
+  // the morning: the card (over the list till the user's call, 2026-12-09; under it since, todotodayfoot) offers to pick.
+  // The one left from yesterday is back in the list under its 期限, not
   // asked about (前の日の「…」が残っています with きょうも入れる・入れない: taken out at the user's call, 2026-11-25)
   let c = await card(p);
   ok(!!c && c.includes("おはようございます") && c.includes("きょうやるを選ぶ") && c.includes("きょうは選ばない") && !c.includes("残っています") && !c.includes("きょうも入れる") && !c.includes("入れない"), "the morning card: pick, not today; yesterday's not asked about", c);
