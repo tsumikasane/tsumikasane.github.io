@@ -3,7 +3,6 @@ const { chromium } = require("playwright");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const { execFileSync } = require("child_process");
 const { URL0, P, at, phone, seed } = require("./lib");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -146,41 +145,18 @@ const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwA
   await p.locator("#rec8TrashKinds .chip-btn", { hasText: "ぜんぶ" }).click(); await wait(p, 300);
   ok((await rows(p, "#trashList li[data-key]")).length === 2 && await p.isVisible("#trashFoot"), "③ ぜんぶ again");
 
-  // ① 写真とファイル: written out as a ZIP, then read back on a device without them
+  // ① 写真とファイル: taken out at the user's call (2026-12-09): no heading, buttons, count, ask nor ZIP to choose in the
+  // sheet; what this device keeps stays as it was
   await p.click("#backBtn"); await wait(p, 700);
   await p.click("#recSettings"); await wait(p, 900);
-  ok((await txt(p, "#rec8PhFoot")).startsWith("いまこの端末に 7 個（およそ 1 KB）。"), "① how many are kept here", await txt(p, "#rec8PhFoot"));
-  const [dl] = await Promise.all([p.waitForEvent("download"), p.click("#rec8PhOut")]);
-  const zipPath = path.join(os.tmpdir(), "rec8-photos.zip");
-  await dl.saveAs(zipPath);
-  const listed = JSON.parse(execFileSync("python3", ["-c", "import sys, zipfile, json; z = zipfile.ZipFile(sys.argv[1]); print(json.dumps({'bad': z.testzip(), 'names': z.namelist(), 'list': json.loads(z.read('tsumikasane-photos.json'))}))", zipPath]).toString());
-  ok(dl.suggestedFilename() === `tsumikasane-photos-${today}.zip` && listed.bad === null && listed.names.length === 8 && listed.names.includes(`日記の写真/${today}_jp1.png`) && listed.names.includes(`ToDoのファイル/${today}_メモ.pdf`)
-    && listed.names.includes("シフト表の写真/2026-11_sp1.png") && listed.list.items.length === 7 && listed.list.items.every((it) => !("blob" in it.rec) && it.blobs.blob), "① a ZIP any computer opens: each a file, and the list", listed.names);
-  ok((await toast(p)).includes("「tsumikasane-photos-2026-11-16.zip」（写真とファイル 7 個）を書き出しました"), "① said", await toast(p));
-  // (another device: none of them)
-  await p.evaluate(async () => {
-    for (const [name, store] of [["tsumikasane-photos", "photos"], ["tsumikasane-plan-photos", "photos"], ["tsumikasane-baito-photos", "photos"], ["tsumikasane-files", "files"]]) {
-      const db = await new Promise((res) => { const r = indexedDB.open(name); r.onsuccess = () => res(r.result); });
-      await new Promise((res) => { const tx = db.transaction(store, "readwrite"); tx.objectStore(store).clear(); tx.oncomplete = res; }); db.close();
-    }
+  const gone = await p.evaluate(() => ({ heads: [...document.querySelectorAll("#backupGroup > h3.group-head")].map((h) => h.textContent.trim()),
+    ids: ["rec8PhRow", "rec8PhOut", "rec8PhIn", "rec8PhAsk", "rec8PhFoot", "rec8PhFile"].filter((id) => document.getElementById(id)), zip: !!document.querySelector('input[type="file"][accept*="zip"]') }));
+  ok(!gone.heads.includes("写真とファイル") && !gone.ids.length && !gone.zip, "① 写真とファイル: gone (taken out, 2026-12-09)", gone);
+  const left = await p.evaluate(async () => {
+    const n = async (name, store) => { const db = await new Promise((res) => { const r = indexedDB.open(name); r.onsuccess = () => res(r.result); }); try { return await new Promise((res) => { const r = db.transaction(store).objectStore(store).count(); r.onsuccess = () => res(r.result); }); } finally { db.close(); } };
+    return [await n("tsumikasane-photos", "photos"), await n("tsumikasane-plan-photos", "photos"), await n("tsumikasane-baito-photos", "photos"), await n("tsumikasane-files", "files")];
   });
-  await p.setInputFiles("#rec8PhFile", zipPath); await wait(p, 800);
-  const ask = await txt(p, "#rec8PhAskText");
-  ok(await p.isVisible("#rec8PhAsk") && ask.startsWith("このファイルの 7 個のうち、この端末にない 6 個（") && ask.includes("日記の写真 1") && ask.includes("ToDoのファイル 1") && ask.includes("もとの記録（ToDo・食事・目標）がこの端末にない 1 個は戻しません"), "① read: asked first, the one without its ToDo left out", ask);
-  await p.click("#rec8PhGo"); await wait(p, 1200);
-  const back = await p.evaluate(async () => {
-    const all = async (name, store) => { const db = await new Promise((res) => { const r = indexedDB.open(name); r.onsuccess = () => res(r.result); }); const xs = await new Promise((res) => { const r = db.transaction(store).objectStore(store).getAll(); r.onsuccess = () => res(r.result); }); db.close(); return xs; };
-    const ph = await all("tsumikasane-photos", "photos"), f = (await all("tsumikasane-files", "files"))[0];
-    return { ph: ph.map((x) => `${x.id}:${x.blob.type}:${x.blob.size}`).sort(), plan: (await all("tsumikasane-plan-photos", "photos")).map((x) => x.planId), shift: (await all("tsumikasane-baito-photos", "photos")).map((x) => x.ym), file: f && `${f.name}:${f.todoId}:${f.blob.type}:${await f.blob.text()}` };
-  });
-  ok(JSON.stringify(back.ph) === JSON.stringify(["bp1:image/png:70", "jp1:image/png:70", "tp1:image/png:70"]) && back.plan[0] === "e1" && back.shift[0] === "2026-11" && back.file === "メモ.pdf:t1:application/pdf:%PDF-1.4\n", "① back as they were", back);
-  ok((await txt(p, "#rec8PhAskText")) === "写真とファイル 6 個を戻しました。アプリを開き直すと、それぞれのページに出ます。" && (await txt(p, "#rec8PhGo")) === "開き直す", "① said, with 開き直す", await txt(p, "#rec8PhAskText"));
-  await p.click("#rec8PhCancel"); await wait(p, 300);
-  const [fc] = await Promise.all([p.waitForEvent("filechooser"), p.click("#rec8PhIn")]);
-  await fc.setFiles(zipPath); await wait(p, 800);
-  ok(await p.isHidden("#rec8PhAsk") && (await toast(p)).includes("もとの記録（ToDo・食事・目標）がこの端末にない 1 個は戻しません"), "① again: nothing more but the one without its ToDo", await toast(p));
-  await p.setInputFiles("#rec8PhFile", { name: "x.zip", mimeType: "application/zip", buffer: Buffer.from("not a zip") }); await wait(p, 500);
-  ok((await toast(p)).includes("このファイルは読み込めません"), "① not one of these: said", await toast(p));
+  ok(JSON.stringify(left) === "[4,1,1,1]", "① what this device keeps: as it was", left);
 
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();

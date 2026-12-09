@@ -1,7 +1,7 @@
 // つみかさね：バックアップと記録の設定のカード (the user's call, 2026-12-09: 「つみかさねぺーじのバックアップと記録の設定の「チェッ
 // クを付けたカードが、つみかさねの階段の下に出ます。≡ を上下にドラッグすると、順番を変えられます。」の文言を削除して」, the words
-// alone): the sheet's カード, its list with nothing under it, バックアップ right under it (24px, as 写真とファイル under バックアップ's
-// list), the words nowhere (in the sheet, nor on the page). Kept, as before: a card's check taken off (日記), its card not under
+// alone): the sheet's カード, its list with nothing under it, バックアップ right under it (24px, as 表にして書き出す（CSV） under
+// バックアップ's list: 写真とファイル, there till 2026-12-09, taken out), the words nowhere (in the sheet, nor on the page). Kept, as before: a card's check taken off (日記), its card not under
 // つみかさね's stairs, checked again, back; ≡ dragged up past the rows above (勉強 above 日記), that order in the list, kept, and on
 // the page. Dark and 320 wide: the same, nothing out sideways. No errors; the real notification server never asked. The records
 // are made up
@@ -29,7 +29,7 @@ async function device(b, o = {}) {
   return p;
 }
 // the sheet's カード: its heading, its rows, what shows right after its list and how far under it, against what shows after
-// バックアップ's list (写真とファイル) and how far; the words anywhere (the page as it shows, and the group's words, those hidden
+// バックアップ's list (表にして書き出す（CSV）) and how far; the words anywhere (the page as it shows, and the group's words, those hidden
 // too); sideways scroll
 const look = (p) => p.evaluate((GONE) => {
   const g = document.getElementById("backupGroup"), list = document.getElementById("recCardList"), sh = g.closest("dialog");
@@ -43,7 +43,7 @@ const look = (p) => p.evaluate((GONE) => {
     next: name(next), bkNext: name(bkNext), words: GONE.filter((w) => said.includes(w)), gap: gap(list, next), bkGap: gap(bkList, bkNext),
     side: Math.max(document.documentElement.scrollWidth - innerWidth, sh ? sh.scrollWidth - sh.clientWidth : 0) };
 }, GONE);
-const bare = (s) => !!s && s.open && s.head === "カード" && s.rows === 13 && s.next === "H3:バックアップ" && s.bkNext === "H3:写真とファイル" && !s.words.length
+const bare = (s) => !!s && s.open && s.head === "カード" && s.rows === 13 && s.next === "H3:バックアップ" && s.bkNext === "H3:表にして書き出す（CSV）" && !s.words.length
   && s.gap >= 20 && s.gap <= 28 && Math.abs(s.gap - s.bkGap) <= 1 && s.side <= 0;
 const prefs = (p) => p.evaluate((P) => JSON.parse(localStorage.getItem(P + "settings") || "[]").find((x) => x.id === "recordCards") || {}, P);
 // the cards under つみかさね's stairs, in the order they show
@@ -60,13 +60,13 @@ const pick = async (p, k) => { await p.locator(`#recCardList li[data-key="${k}"]
 (async () => {
   const b = await chromium.launch();
 
-  // 1. light, 393 wide: カード, its list, nothing under it; バックアップ 24px under it, as 写真とファイル under バックアップ's list
+  // 1. light, 393 wide: カード, its list, nothing under it; バックアップ 24px under it, as 表にして書き出す（CSV） under バックアップ's list
   const p = await device(b);
   const before = await cards(p);
   await gear(p);
   let s = await look(p);
   ok(before.includes("journal") && before.includes("study") && before.indexOf("journal") < before.indexOf("study"), "1. 日記's and 勉強's cards on つみかさね, 日記 first", before);
-  ok(bare(s), "1. カード: its list, nothing under it (no 「チェックを付けたカードが、…」); バックアップ 24px under it, as 写真とファイル", s);
+  ok(bare(s), "1. カード: its list, nothing under it (no 「チェックを付けたカードが、…」); バックアップ 24px under it, as 表にして書き出す（CSV）", s);
 
   // 2. a card's check taken off (日記): unchecked, kept hidden, its card not on つみかさね; checked again, back
   await pick(p, "journal");

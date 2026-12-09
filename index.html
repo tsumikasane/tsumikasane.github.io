@@ -9138,8 +9138,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <ul class="list card" id="recCardList"></ul>
         <!-- (the words under the cards' list, 「チェックを付けたカードが、つみかさねの階段の下に出ます。≡ を上下にドラッグすると、
              順番を変えられます。」: taken out at the user's call, 2026-12-09, tools/REMOVED.md. A card checked still shows under
-             つみかさね's stairs, ≡ dragged still puts them in order; バックアップ comes right under the list, 24px, as 写真とファイル
-             under バックアップ's) -->
+             つみかさね's stairs, ≡ dragged still puts them in order; バックアップ comes right under the list, 24px, as 表にして書き出す
+             （CSV） under バックアップ's) -->
         <h3 class="group-head">バックアップ</h3>
         <ul class="list card">
           <li class="btn-row"><button type="button" class="row-btn" id="exportBtn"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-export"/></svg>記録を書き出す</button></li>
@@ -9172,26 +9172,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <ul class="list card" id="rec7FileList"></ul>
           <p class="group-foot" id="rec7FileFoot"></p>
         </div>
-        <!-- 記録 その8 ① what is kept on this device alone, as one ZIP, and read back (the user's call, 2026-11-16) -->
-        <h3 class="group-head">写真とファイル</h3>
-        <ul class="list card" id="rec8PhRow">
-          <li class="btn-row"><button type="button" class="row-btn" id="rec8PhOut"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-photo"/></svg><span id="rec8PhOutText">写真とファイルを書き出す</span></button></li>
-          <li class="btn-row"><button type="button" class="row-btn" id="rec8PhIn"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-import"/></svg>写真とファイルを読み込む</button></li>
-        </ul>
-        <div class="card import-ask" id="rec8PhAsk" hidden>
-          <strong id="rec8PhAskHead">写真とファイルを読み込みますか？</strong>
-          <span class="nudge-text" id="rec8PhAskText"></span>
-          <div class="notice-actions">
-            <button type="button" class="btn sm" id="rec8PhGo">読み込む</button>
-            <button type="button" class="link-btn" id="rec8PhCancel">やめる</button>
-          </div>
-        </div>
-        <!-- how many are here, 「いまこの端末に ○ 個（およそ ○ MB）。」, when there are any: rec8PhCount. (The words after it,
-             「日記の写真・絵・声や、…パソコンで開くと、写真を見ることもできます。」: taken out at the user's call, 2026-12-09,
-             tools/REMOVED.md. With none here, the line hidden, no room left: 表にして書き出す（CSV） right under the buttons, 24px,
-             as the other groups under their lists) -->
-        <p class="group-foot" id="rec8PhFoot" hidden></p>
-        <input type="file" id="rec8PhFile" accept=".zip,application/zip" hidden>
+        <!-- (記録 その8 ① 写真とファイル, its heading and 写真とファイルを書き出す・写真とファイルを読み込む, with the count under
+             them and the ask before reading one in, what was on this device alone as one ZIP: taken out at the user's call,
+             2026-12-09, tools/REMOVED.md. The photos and files themselves stay where their pages keep them; 表にして書き出す
+             （CSV） right under バックアップ's list, 24px, as the other groups under their lists) -->
         <!-- ⑧ a kind of record as a table, for Excel or Numbers; ⑩ 日記 as one book (the user's calls, 2026-11-10) -->
         <h3 class="group-head">表にして書き出す（CSV）</h3>
         <!-- 記録 その3 ⑩ a span of days for 表 and 日記の本 (the user's call, 2026-11-14) -->
@@ -26929,7 +26913,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // none written, or none in the span: nothing, the line hidden (its words taken out at the user's call, 2026-12-09)
     $("journalBookFoot").textContent = n ? `書いた ${fmtN(n)} 日分を、古い日から順に1つのテキストファイルにします。` : "";
     $("journalBookFoot").hidden = !n;
-    rec8PhCount(); // (その8 ① 写真とファイル)
+    // (その8 ① 写真とファイル's count: taken out with it, 2026-12-09)
   }
 
   // ---------- 記録 その2 ①〜⑩ (the user's calls, 2026-11-14): on a day's page the nearest days with records past those with
@@ -28208,8 +28192,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   });
   rec7Ready = true;
 
-  // ---------- 記録 その8 ①〜⑩ (the user's calls, 2026-11-16): what is kept on this device alone (photos, drawings,
-  // voices, files) written out as one ZIP and read back (①); in 最近削除した項目 one written over set beside what is there
+  // ---------- 記録 その8 ①〜⑩ (the user's calls, 2026-11-16): (what is kept on this device alone written out as one ZIP
+  // and read back, ①: taken out at the user's call, 2026-12-09); in 最近削除した項目 one written over set beside what is there
   // now, the changes marked (②), and its kinds to narrow it to (③); on a day's page another day beside it (④), the day's
   // records deleted, to put back (⑤), and what was recorded for the first time (⑧, marked in a kind's list too); in
   // 記録's search the first and the latest day found (⑥) and any of the words in place of all (⑩); the #タグ written in
@@ -28218,12 +28202,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // function declarations: the pages above may draw before this; rec8Ready, set at its end) ----------
   var rec8Ready = false;
 
-  // ① 写真とファイル: 日記's photos, drawings and voices, からだ・食事・ToDo・目標・予定・バイト's photos and ToDo's files,
-  // kept on this device alone (never synced nor in the records' file), written out as one ZIP: each a file of its own
-  // (to look at on a computer too) and a list of what each belonged to. Read back on another device, those not there are
-  // added; those whose record is not there (yet) are left out, as their pages would let them go a day on
-  var REC8_PH_DBS = [["tsumikasane-photos", "photos"], ["tsumikasane-plan-photos", "photos"], ["tsumikasane-baito-photos", "photos"], ["tsumikasane-files", "files"]];
-  var REC8_PH_LIST = "tsumikasane-photos.json", rec8PhPending = null, rec8PhSaid = { at: 0, n: 0, size: 0 };
+  // (① 写真とファイル, what was kept on this device alone (日記's photos, drawings and voices, からだ・食事・ToDo・目標・予定・
+  // バイト's photos and ToDo's files) written out as one ZIP and read back, with how many there were under its buttons:
+  // taken out at the user's call, 2026-12-09, tools/REMOVED.md. Those photos and files stay where their pages keep them.)
+  // A store of this device read whole, as it is (its own version, whatever it is now): ② the day's other photos and
+  // 端末の中のコピー read theirs with these
   function rec8PhOpen(name, store) {
     return new Promise((resolve, reject) => {
       const req = indexedDB.open(name); // (its own version, whatever it is now; new, as its page makes it)
@@ -28240,217 +28223,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       return await new Promise((resolve, reject) => { const os = db.transaction(store).objectStore(store), r = keys ? os.getAllKeys() : os.getAll(); r.onsuccess = () => resolve(r.result || []); r.onerror = () => reject(r.error); });
     } finally { db.close(); }
   }
-  // what one is, by what it belongs to: its folder in the ZIP and the page it is on
-  function rec8PhWhat(db, x) {
-    if (db === "tsumikasane-plan-photos") return "予定の写真";
-    if (db === "tsumikasane-baito-photos") return x.kind === "pay" ? "給料明細の写真" : "シフト表の写真"; // (バイト その14 ⑩ 給料明細は分けて)
-    if (db === "tsumikasane-files") return "ToDoのファイル";
-    return typeof x.jnVoiceDay === "string" ? "日記の声" : typeof x.jnDay === "string" ? "日記の写真" : typeof x.mealId === "string" ? "食事の写真"
-      : typeof x.todoId === "string" ? "ToDoの写真" : typeof x.goalId === "string" || typeof x.cellOf === "string" ? "目標の写真" : typeof x.date === "string" ? "からだの写真" : "そのほか";
-  }
-  function rec8PhDay(x) { const d = [x.jnDay, x.jnVoiceDay, x.date].find((v) => isDay(v || "")); return d || (/^\d{4}-\d{2}$/.test(x.ym || "") ? x.ym : num(x.createdAt) > 0 ? ymd(new Date(num(x.createdAt))) : ""); }
-  const rec8Safe = (s) => String(s).replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_").slice(0, 80);
-  function rec8Ext(type, name) {
-    const m = /\.([A-Za-z0-9]{1,8})$/.exec(name || "");
-    if (m) return m[1].toLowerCase();
-    return { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/heic": "heic", "audio/mp4": "m4a", "audio/aac": "aac", "audio/webm": "webm", "audio/mpeg": "mp3", "audio/ogg": "ogg", "audio/wav": "wav", "application/pdf": "pdf" }[String(type || "").split(";")[0].trim()] || "bin";
-  }
-  // every one kept, with its blobs (a record with none is not one)
-  async function rec8PhAll() {
-    const out = [];
-    for (const [db, store] of REC8_PH_DBS) {
-      let xs = [];
-      try { xs = await rec8PhRead(db, store); } catch {}
-      for (const x of xs) if (x && x.id != null && Object.values(x).some((v) => v instanceof Blob)) out.push({ db, store, x });
-    }
-    return out;
-  }
-  // a ZIP as any computer opens it: stored (photos are squeezed already), names in UTF-8, each one's bytes read once for
-  // its CRC and left where they are (the file is made of the blobs themselves)
-  var rec8CrcT = null;
-  function rec8Crc(u8) {
-    if (!rec8CrcT) { rec8CrcT = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; rec8CrcT[n] = c >>> 0; } }
-    let c = 0xffffffff;
-    for (let i = 0; i < u8.length; i++) c = rec8CrcT[(c ^ u8[i]) & 255] ^ (c >>> 8);
-    return (c ^ 0xffffffff) >>> 0;
-  }
-  async function rec8Zip(files) {
-    const enc = new TextEncoder(), parts = [], cd = [];
-    let off = 0;
-    for (const f of files) {
-      const data = new Uint8Array(await f.blob.arrayBuffer()), name = enc.encode(f.name), crc = rec8Crc(data), d = new Date(f.at || Date.now());
-      const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), date = (Math.max(0, d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
-      const h = new DataView(new ArrayBuffer(30)), c = new DataView(new ArrayBuffer(46));
-      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(10, time, true); h.setUint16(12, date, true);
-      h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
-      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(12, time, true); c.setUint16(14, date, true);
-      c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, off, true);
-      parts.push(h.buffer, name, f.blob); cd.push(c.buffer, name);
-      off += 30 + name.length + data.length;
-    }
-    const size = cd.reduce((n, p) => n + p.byteLength, 0), e = new DataView(new ArrayBuffer(22));
-    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
-    return new Blob([...parts, ...cd, e.buffer], { type: "application/zip" });
-  }
-  // a ZIP's names and where each is (null for what is not one); one of them, stored, as a blob of its own
-  async function rec8Unzip(file) {
-    const tailN = Math.min(file.size, 22 + 65535), tail = new DataView(await file.slice(file.size - tailN).arrayBuffer());
-    let at = -1;
-    for (let i = tailN - 22; i >= 0; i--) if (tail.getUint32(i, true) === 0x06054b50) { at = i; break; }
-    if (at < 0) return null;
-    const n = tail.getUint16(at + 10, true), size = tail.getUint32(at + 12, true), from = tail.getUint32(at + 16, true);
-    if (from + size > file.size) return null;
-    const cd = new DataView(await file.slice(from, from + size).arrayBuffer()), dec = new TextDecoder(), out = new Map();
-    for (let i = 0, p = 0; i < n && p + 46 <= cd.byteLength; i++) {
-      if (cd.getUint32(p, true) !== 0x02014b50) return null;
-      const nl = cd.getUint16(p + 28, true), xl = cd.getUint16(p + 30, true), cl = cd.getUint16(p + 32, true);
-      out.set(dec.decode(new Uint8Array(cd.buffer, cd.byteOffset + p + 46, nl)), { method: cd.getUint16(p + 10, true), len: cd.getUint32(p + 20, true), off: cd.getUint32(p + 42, true) });
-      p += 46 + nl + xl + cl;
-    }
-    return out;
-  }
-  async function rec8ZipPart(file, e, type = "") {
-    if (!e || e.method !== 0) return null;
-    const h = new DataView(await file.slice(e.off, e.off + 30).arrayBuffer());
-    if (h.getUint32(0, true) !== 0x04034b50) return null;
-    const start = e.off + 30 + h.getUint16(26, true) + h.getUint16(28, true);
-    return new Blob([await file.slice(start, start + e.len).arrayBuffer()], { type });
-  }
-  async function rec8PhOut() {
-    if (!window.indexedDB) { flash("この端末では、写真とファイルを書き出せません。"); return; }
-    const btn = $("rec8PhOut"), said = $("rec8PhOutText");
-    if (btn.disabled) return;
-    btn.disabled = true;
-    try {
-      const all = await rec8PhAll();
-      if (!all.length) { flash("書き出す写真やファイルはありません。"); return; }
-      said.textContent = `${fmtN(all.length)} 個をまとめています…`;
-      const files = [], items = [], used = new Set();
-      for (const { db, store, x } of all) {
-        const folder = rec8PhWhat(db, x), day = rec8PhDay(x), rec = {}, blobs = {};
-        for (const [k, v] of Object.entries(x)) {
-          if (!(v instanceof Blob)) { rec[k] = v; continue; }
-          const own = typeof x.name === "string" && x.name.trim() ? rec8Safe(x.name.trim().replace(/\.[^.]*$/, "")) : String(x.id).slice(-6);
-          const stem = `${folder}/${day ? day + "_" : ""}${own}${k === "blob" ? "" : "_" + rec8Safe(k)}`, ext = rec8Ext(v.type, x.name);
-          let name = `${stem}.${ext}`;
-          for (let i = 2; used.has(name); i++) name = `${stem}_${i}.${ext}`;
-          used.add(name); blobs[k] = [name, v.type || ""];
-          files.push({ name, blob: v, at: num(x.createdAt) || num(x.at) || Date.now() });
-        }
-        items.push({ db, store, rec, blobs });
-      }
-      const list = new Blob([JSON.stringify({ app: "tsumikasane", kind: "photos", version: 1, exportedAt: new Date().toISOString(), items })], { type: "application/json" });
-      let zip = null;
-      try { zip = await rec8Zip([{ name: REC8_PH_LIST, blob: list, at: Date.now() }, ...files]); } catch { flash("書き出せませんでした。もう一度お試しください。"); return; }
-      const name = `tsumikasane-photos-${todayKey}.zip`, how = await handOut(zip, name);
-      if (how) flash(how === "shared" ? `写真とファイル ${fmtN(all.length)} 個を書き出しました。` : `「${name}」（写真とファイル ${fmtN(all.length)} 個）を書き出しました。`);
-    } finally { btn.disabled = false; said.textContent = "写真とファイルを書き出す"; }
-  }
-  // its record kept here (or in 最近削除した項目): a ToDo's, a meal's and a goal's photos and a ToDo's files go a day
-  // after theirs has (their pages tidy them), so none is put back without it
-  function rec8PhOwner(db, x) {
-    const kept = (st, id) => typeof id === "string" && (!!st.get(id) || !!deleted.get(delKey(st, id))?.data);
-    if (db === "tsumikasane-files" || typeof x.todoId === "string") return kept(todos, x.todoId);
-    if (typeof x.mealId === "string") return kept(meals, x.mealId);
-    if (typeof x.goalId === "string") return kept(goals, x.goalId);
-    if (typeof x.cellOf === "string") return kept(goals, x.cellOf.split("|")[0]);
-    return true;
-  }
-  function rec8PhHide() { rec8PhPending = null; $("rec8PhAsk").hidden = true; }
-  async function rec8PhIn(file) {
-    rec8PhHide();
-    let zip = null, meta = null;
-    try { zip = await rec8Unzip(file); const b = zip ? await rec8ZipPart(file, zip.get(REC8_PH_LIST), "application/json") : null; meta = b ? JSON.parse(await b.text()) : null; } catch {}
-    if (!meta || meta.app !== "tsumikasane" || meta.kind !== "photos" || !Array.isArray(meta.items)) { flash("このファイルは読み込めません。「写真とファイルを書き出す」で作ったファイルを選んでください。"); return; }
-    if (num(meta.version) > 1) { flash("このアプリより新しい版で書き出したファイルです。アプリを開き直して新しくしてから、もう一度読み込んでください。"); return; }
-    const known = new Map(REC8_PH_DBS), here = new Map();
-    for (const [db, store] of REC8_PH_DBS) { try { here.set(db, new Set(await rec8PhRead(db, store, true))); } catch { here.set(db, new Set()); } }
-    const add = [], kinds = new Map();
-    let have = 0, alone = 0, total = 0;
-    for (const it of meta.items) {
-      if (!it || known.get(it.db) !== it.store || !it.rec || typeof it.rec !== "object" || it.rec.id == null || !it.blobs || typeof it.blobs !== "object") continue;
-      const bs = Object.values(it.blobs);
-      if (!bs.length || !bs.every((b) => Array.isArray(b) && zip.has(String(b[0])))) continue;
-      total++;
-      if (here.get(it.db).has(it.rec.id)) { have++; continue; }
-      if (!rec8PhOwner(it.db, it.rec)) { alone++; continue; }
-      add.push(it);
-      const w = rec8PhWhat(it.db, it.rec); kinds.set(w, (kinds.get(w) || 0) + 1);
-    }
-    const later = alone ? `もとの記録（ToDo・食事・目標）がこの端末にない ${fmtN(alone)} 個は戻しません。先に「記録を読み込む」で記録を戻してから、もう一度読み込んでください。` : "";
-    if (!add.length) { flash(total && have === total ? "このファイルの写真とファイルは、すべてこの端末にあります。" : later || "このファイルに、戻せる写真やファイルはありませんでした。", null, later ? 9000 : undefined); return; }
-    rec8PhPending = { file, zip, add };
-    $("rec8PhAskHead").textContent = "写真とファイルを読み込みますか？";
-    $("rec8PhAskText").textContent = `このファイルの ${fmtN(total)} 個のうち、この端末にない ${fmtN(add.length)} 個（${[...kinds].map(([w, n]) => `${w} ${fmtN(n)}`).join("・")}）を戻します。いまある写真やファイルは変わりません。${later}`;
-    $("rec8PhGo").textContent = "読み込む"; $("rec8PhGo").disabled = false; $("rec8PhCancel").textContent = "やめる"; $("rec8PhCancel").hidden = false;
-    $("rec8PhAsk").dataset.done = "";
-    $("rec8PhAsk").hidden = false;
-    $("rec8PhAsk").scrollIntoView({ block: "nearest" });
-    $("rec8PhGo").focus();
-  }
-  async function rec8PhGo() {
-    const p = rec8PhPending;
-    if (!p) { if ($("rec8PhAsk").dataset.done) location.reload(); else rec8PhHide(); return; } // (開き直す, or とじる)
-    $("rec8PhGo").disabled = true;
-    let n = 0, failed = 0;
-    for (const [db, store] of REC8_PH_DBS) {
-      const its = p.add.filter((it) => it.db === db);
-      if (!its.length) continue;
-      let conn = null;
-      try { conn = await rec8PhOpen(db, store); } catch { failed += its.length; continue; }
-      for (let i = 0; i < its.length; i += 10) {
-        const batch = [];
-        for (const it of its.slice(i, i + 10)) {
-          const x = { ...it.rec };
-          try { for (const [k, [name, type]] of Object.entries(it.blobs)) { const b = await rec8ZipPart(p.file, p.zip.get(String(name)), String(type || "")); if (!b) throw new Error("part"); x[k] = b; } batch.push(x); }
-          catch { failed++; }
-        }
-        try {
-          if (batch.length) await new Promise((resolve, reject) => { const tx = conn.transaction(store, "readwrite"), os = tx.objectStore(store); for (const x of batch) os.put(x); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); tx.onabort = () => reject(tx.error); });
-          n += batch.length;
-        } catch { failed += batch.length; }
-        $("rec8PhAskText").textContent = `戻しています… ${fmtN(n)} / ${fmtN(p.add.length)}`;
-      }
-      conn.close();
-    }
-    rec8PhPending = null;
-    rec8PhSaid.at = 0;
-    // the pages read their photos once, so they show them from the next start
-    $("rec8PhAsk").dataset.done = n ? "1" : "";
-    $("rec8PhAskHead").textContent = n ? "戻しました" : "戻せませんでした";
-    $("rec8PhAskText").textContent = n ? `写真とファイル ${fmtN(n)} 個を戻しました${failed ? `（${fmtN(failed)} 個は戻せませんでした）` : ""}。アプリを開き直すと、それぞれのページに出ます。` : "端末の空き容量が足りているか確かめて、もう一度お試しください。";
-    $("rec8PhGo").textContent = n ? "開き直す" : "とじる"; $("rec8PhGo").disabled = false;
-    $("rec8PhCancel").textContent = "あとで";
-    $("rec8PhCancel").hidden = !n;
-  }
-  // how many there are here, and how big, under the buttons: read while the sheet shows them (every redraw draws this,
-  // the sheet shut too), again at most every few seconds. (The words after it, 「日記の写真・絵・声や、からだ・食事・ToDo・
-  // 目標・予定・バイトの写真、ToDoのファイルは、この端末の中だけにあり、…パソコンで開くと、写真を見ることもできます。」: taken out
-  // at the user's call, 2026-12-09, tools/REMOVED.md; with none here, the line hidden, no room left)
-  var rec8PhLater = 0;
-  function rec8PhCount() {
-    if (!rec8Ready) return;
-    const foot = $("rec8PhFoot"), say = () => {
-      foot.textContent = rec8PhSaid.n ? `いまこの端末に ${fmtN(rec8PhSaid.n)} 個（およそ ${rec8PhSaid.size >= 1048576 ? `${(rec8PhSaid.size / 1048576).toFixed(rec8PhSaid.size >= 10485760 ? 0 : 1)} MB` : `${fmtN(Math.max(1, Math.round(rec8PhSaid.size / 1024)))} KB`}）。` : "";
-      foot.hidden = !rec8PhSaid.n;
-    };
-    $("rec8PhRow").hidden = !window.indexedDB;
-    say();
-    clearTimeout(rec8PhLater);
-    rec8PhLater = setTimeout(async () => {
-      // (whether the sheet shows them, by the buttons: the line under them is hidden while there are none)
-      if (!window.indexedDB || $("rec8PhRow").offsetParent === null || Date.now() - rec8PhSaid.at < 5000) return;
-      rec8PhSaid.at = Date.now();
-      const all = await rec8PhAll();
-      rec8PhSaid.n = all.length; rec8PhSaid.size = sum(all, ({ x }) => sum(Object.values(x).filter((v) => v instanceof Blob), (b) => b.size));
-      say();
-    }, 400);
-  }
-  $("rec8PhOut").addEventListener("click", () => rec8PhOut());
-  $("rec8PhIn").addEventListener("click", () => { $("rec8PhFile").value = ""; $("rec8PhFile").click(); });
-  $("rec8PhFile").addEventListener("change", (ev) => { const f = ev.target.files?.[0]; if (f) rec8PhIn(f); });
-  $("rec8PhGo").addEventListener("click", () => rec8PhGo());
-  $("rec8PhCancel").addEventListener("click", () => { $("rec8PhAsk").dataset.done = ""; rec8PhHide(); });
 
   // ② a deleted one whose record is here again (a 日記 written over, the two of a change made in two places at once, one
   // put back in place of another): beside what is there now, what changed marked on both sides, and 戻す from there
@@ -61713,8 +61485,8 @@ ${parts.join("\n")}
   // ② これまでのバイト: taken out at the user's call (2026-11-19, tools/REMOVED.md)
 
   // ⑤ the photos' store: on this device only (IndexedDB), never synced nor in the backup, made at most 2,048 px a side; その14
-  // ⑩ 給料明細の写真 keep theirs in it, and 記録's 写真とファイルを書き出す writes them out (its own card, シフト表の写真,
-  // taken off 2026-11-18, the user's call; those put in stay in the store)
+  // ⑩ 給料明細の写真 keep theirs in it (its own card, シフト表の写真, taken off 2026-11-18, the user's call; those put in
+  // stay in the store. 記録's 写真とファイルを書き出す, which wrote them out, taken out at the user's call, 2026-12-09)
   var BT7_DB = "tsumikasane-baito-photos", bt7DbP = null, bt7Photos = null, bt7Urls = new Map();
   function bt7Db() {
     if (!bt7DbP) bt7DbP = new Promise((resolve, reject) => {
@@ -64027,7 +63799,7 @@ ${parts.join("\n")}
       el("summary", { id: "bt14SlipHead" }, "給料明細の写真"),
       el("div", { class: "bt3-ask-body" }, el("div", { class: "bt7-photo-list", id: "bt14SlipList" }),
         el("div", { class: "bt3-ask-row" }, el("select", { id: "bt14SlipJob", "aria-label": "どのバイト先の明細か", hidden: true }), el("button", { type: "button", class: "btn sm", onclick: () => file.click() }, "写真を入れる"), file),
-        el("p", { class: "sub" }, "写真はこの端末だけに残ります（同期はしません。「写真とファイルを書き出す」で書き出せます）。"))));
+        el("p", { class: "sub" }, "写真はこの端末だけに残ります（同期はしません）。"))));
   }
   function renderBt14() {
     bt14Build();

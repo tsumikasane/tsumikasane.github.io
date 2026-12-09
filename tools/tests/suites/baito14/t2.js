@@ -52,7 +52,9 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR
   await p.click("#bt14SlipList .bt7-photo-open"); await p.waitForTimeout(300);
   ok(await p.evaluate(() => document.getElementById("bt7PhotoView").open && document.querySelector("#bt7PhotoView img")?.alt === "給料明細の写真"), "⑩ shown large");
   await p.click("#bt7PhotoView .bt7-photo-close"); await p.waitForTimeout(200);
-  ok(JSON.stringify(await p.evaluate(() => [window.__bt14.what("tsumikasane-baito-photos", { kind: "pay", ym: "2026-11" }), window.__bt14.what("tsumikasane-baito-photos", { ym: "2026-11" })])) === '["給料明細の写真","シフト表の写真"]', "⑩ apart in 記録's 写真とファイルを書き出す");
+  // (給料明細 kept apart from シフト表 in 記録's 写真とファイルを書き出す: that taken out at the user's call, 2026-12-09; the
+  // words under the photos no longer name it)
+  ok((await p.evaluate(() => document.querySelector("#bt14Slips p.sub")?.textContent)) === "写真はこの端末だけに残ります（同期はしません）。", "⑩ the words under the photos: no 「写真とファイルを書き出す」", await p.evaluate(() => document.querySelector("#bt14Slips p.sub")?.textContent));
   // ②④ the cap taken off; 年の目安 off
   await p.click("#moneySettings"); await p.waitForTimeout(500);
   await p.fill('#jobForms [data-job="j1"] [data-f="fareMax"]', ""); await p.waitForTimeout(900);
