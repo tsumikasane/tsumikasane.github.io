@@ -16,7 +16,7 @@ const wait = (p, ms) => p.waitForTimeout(ms);
 const J = (x) => JSON.stringify(x);
 const today = "2026-12-09", MON = "2026-12-14";
 const LABELS = [{ id: "l1", name: "ゼミ", color: "blue", createdAt: T0 }];
-const EVENTS = [{ id: "e1", title: "研究発表", date: "2026-12-15", time: "13:00", endTime: "14:30", labelId: "l1", createdAt: T0 }];
+const EVENTS = [{ id: "e1", title: "研究発表", date: "2026-12-15", time: "19:00", endTime: "20:00", labelId: "l1", createdAt: T0 }];
 // the words taken out, piece by piece
 const WORDS = ["授業を入れると", "学期のあいだ毎週の予定として", "カレンダーに並びます", "（ラベル「授業」）", "休講の日は", "その日の予定を開いて"];
 const ROWS = ["学期のはじまり", "学期のおわり", "土曜日も使う", "祝日は休み"];

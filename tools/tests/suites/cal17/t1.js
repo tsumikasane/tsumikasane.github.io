@@ -62,7 +62,8 @@ let b;
   ok(!(await p.$('#calDays [data-days="wd"]')) && (await p.$$eval("#calDays button", (l) => l.map((x) => x.textContent).join("・"))) === "7日・5日・3日・1日", "③ 平日: gone (1日 beside them since 2026-11-27)", await p.$$eval("#calDays button", (l) => l.map((x) => x.textContent).join("・")));
   ok((await p.evaluate(() => window.__cal17.days())).includes("2026-11-16"), "the week has 11/16", await p.evaluate(() => window.__cal17.days()));
   const bands = await p.evaluate(() => [...document.querySelectorAll('.tg-col[data-day="2026-11-16"] .cal17-band')].map((x) => x.textContent + "@" + x.style.top));
-  ok(bands.length === 6 && bands[0] === "1限@37.5%", "④ the 6 periods behind", bands);
+  // (6限: taken out at the user's call, 2026-12-09, tools/REMOVED.md: 1限〜5限 behind, no 6限 — no class is in 6限 here)
+  ok(bands.length === 5 && !bands.some((x) => x.startsWith("6限")) && bands[0] === "1限@37.5%", "④ the 5 periods behind (6限: taken out, 2026-12-09)", bands);
   await tap(p, '#calDays [data-days="5"]'); await p.waitForTimeout(500);
   const five = await p.evaluate(() => window.__cal17.days());
   ok(five.length === 5 && five[0] === (await p.evaluate(() => window.__cal17.day())) && (await p.getAttribute('#calDays [data-days="5"]', "aria-pressed")) === "true", "5日: five from the day", five);

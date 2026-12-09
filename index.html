@@ -25134,7 +25134,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 4:53"; // 873dacf1 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 5:14"; // 451af826 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -32511,6 +32511,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // time), its room as the place, and its 勉強の科目 when one is picked. A class's day off is that turn deleted (この回だけ)
   const TT_ID = "timetable";
   const TT_PERIODS = [["09:00", "10:30"], ["10:40", "12:10"], ["13:00", "14:30"], ["14:40", "16:10"], ["16:20", "17:50"], ["18:00", "19:30"]];
+  // (6限: taken out at the user's call, 2026-12-09, tools/REMOVED.md — the timetable shows 1限〜5限: its grid, 時限の時刻を
+  // 変える, the picture, the print, 週's bands and 補講's periods. A class put in 6限 before stays, with its plans and the
+  // period's time, and 6限 shows while one is there, so it can be opened and taken out)
+  const TT_SHOWN = 5;
+  const ttCount = (tt) => (tt.items.some((x) => x.p > TT_SHOWN && (x.wd !== 6 || tt.sat)) ? tt.periods.length : Math.min(TT_SHOWN, tt.periods.length));
+  const ttPeriods = (tt) => tt.periods.slice(0, ttCount(tt));
   function ttTerm(d = todayKey) {
     const y = Number(d.slice(0, 4)), m = Number(d.slice(5, 7));
     return m >= 4 && m <= 8 ? [`${y}-04-01`, `${y}-07-31`] : m >= 9 ? [`${y}-10-01`, `${y + 1}-01-31`] : [`${y - 1}-10-01`, `${y}-01-31`];
@@ -32585,9 +32591,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         x ? [el("span", { class: "tt-name" }, x.name), x.room ? el("span", { class: "tt-room" }, x.room) : null] : el("span", { class: "tt-plus", "aria-hidden": "true" }, "＋"));
     };
     const grid = el("div", { class: "tt-grid", style: `--tt-cols: ${wds.length}` }, el("span", { class: "tt-corner" }), wds.map((wd) => el("span", { class: "tt-wd" }, WD[wd])),
-      tt.periods.flatMap((p, i) => [el("span", { class: "tt-p" }, el("strong", {}, `${i + 1}`), el("small", {}, p.from)), ...wds.map((wd) => cell(wd, i + 1))]));
+      ttPeriods(tt).flatMap((p, i) => [el("span", { class: "tt-p" }, el("strong", {}, `${i + 1}`), el("small", {}, p.from)), ...wds.map((wd) => cell(wd, i + 1))]));
     const times = el("details", { class: "tt-times", open: ttTimesOpen }, el("summary", {}, "時限の時刻を変える"),
-      ttForm(...tt.periods.map((p, i) => {
+      ttForm(...ttPeriods(tt).map((p, i) => {
         const a = el("input", { type: "time", id: `ttP${i + 1}a`, value: p.from, "aria-label": `${i + 1}限の始まり` }), b = el("input", { type: "time", id: `ttP${i + 1}b`, value: p.to, "aria-label": `${i + 1}限の終わり` });
         const put = () => { if (!isHm(a.value) || !isHm(b.value) || b.value <= a.value) { flash("終わりは始まりより後にしてください"); renderTT(); return; } const cur = ttGet(); ttApply({ ...cur, periods: cur.periods.map((q, k) => (k === i ? { from: a.value, to: b.value } : q)) }, `${i + 1}限を ${a.value}〜${b.value} にしました`); };
         a.addEventListener("change", put); b.addEventListener("change", put);
@@ -35578,7 +35584,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return out;
   }
   function cal15TTCanvas(tt) {
-    const wds = tt.sat ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5], byCell = new Map(tt.items.map((x) => [x.wd + "-" + x.p, x])), n = tt.periods.length;
+    const wds = tt.sat ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5], byCell = new Map(tt.items.map((x) => [x.wd + "-" + x.p, x])), n = ttCount(tt);
     const P = 48, PW = 124, CW = Math.floor((1080 - 2 * P - PW) / wds.length), HH = 60, RH = 132, TH = 140;
     const W = 2 * P + PW + CW * wds.length, H = TH + HH + RH * n + P;
     const cv = document.createElement("canvas");
@@ -35722,7 +35728,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   let cal16MkFor = "";
   function cal16MakeupCard(e, d) {
     if (!calSixteen || !e?.cls || !isDay(d || "")) return null;
-    const tt = ttGet(), x = tt.items.find((i) => i.id === e.cls), ps = Array.isArray(tt.periods) ? tt.periods : [];
+    const tt = ttGet(), x = tt.items.find((i) => i.id === e.cls), ps = Array.isArray(tt.periods) ? ttPeriods(tt) : [];
     if (!ps.length) return null;
     const same = cal16MkFor === e.id + "|" + d, was = same ? { day: $("cal16MkDay")?.value, per: $("cal16MkPer")?.value, off: !!$("cal16MkOff")?.checked } : {};
     cal16MkFor = e.id + "|" + d;
@@ -35900,7 +35906,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!calSeventeen || !calSet().bands17 || !isDay(d || "")) return null;
     const tt = ttGet(), wd = parseYmd(d).getDay();
     if (!tt.items.length || wd === 0 || (wd === 6 && !tt.sat) || d < tt.from || d > tt.to) return null;
-    return tt.periods.map((p, i) => (isHm(p.from) && isHm(p.to) && p.to > p.from ? el("div", { class: "cal17-band", "aria-hidden": "true", style: `top: ${minOf(p.from) / 14.4}%; height: ${(minOf(p.to) - minOf(p.from)) / 14.4}%` }, el("span", {}, `${i + 1}限`)) : null));
+    return ttPeriods(tt).map((p, i) => (isHm(p.from) && isHm(p.to) && p.to > p.from ? el("div", { class: "cal17-band", "aria-hidden": "true", style: `top: ${minOf(p.from) / 14.4}%; height: ${(minOf(p.to) - minOf(p.from)) / 14.4}%` }, el("span", {}, `${i + 1}限`)) : null));
   }
 
   // ⑤ 月のマスに時刻 (the gear; off at first): the start time before a plan's name (and a shift's) in the month
@@ -36126,7 +36132,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const wds = tt.sat ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5], byCell = new Map(tt.items.map((x) => [x.wd + "-" + x.p, x]));
     return el("div", { id: "cal8Print", class: "cal18-tt" }, el("h1", {}, `時間割（${fmtDay(tt.from)}〜${fmtDay(tt.to)}）`),
       el("table", {}, el("thead", {}, el("tr", {}, el("th", {}), wds.map((wd) => el("th", { class: wd === 6 ? "sat" : "" }, WD[wd])))),
-        el("tbody", {}, tt.periods.map((p, i) => el("tr", {}, el("th", {}, el("div", {}, `${i + 1}限`), el("div", { class: "cal18-tt-t" }, `${p.from}〜${p.to}`)),
+        el("tbody", {}, ttPeriods(tt).map((p, i) => el("tr", {}, el("th", {}, el("div", {}, `${i + 1}限`), el("div", { class: "cal18-tt-t" }, `${p.from}〜${p.to}`)),
           wds.map((wd) => {
             const x = byCell.get(wd + "-" + (i + 1));
             return el("td", {}, x ? [el("div", { class: "cal18-tt-n" }, x.name), x.room ? el("div", { class: "cal18-tt-r" }, x.room) : null, x.teacher ? el("div", { class: "cal18-tt-r" }, x.teacher) : null] : null);
