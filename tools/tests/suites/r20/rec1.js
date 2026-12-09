@@ -111,9 +111,11 @@ const download = async (p, click) => { const [d] = await Promise.all([p.waitForE
   const lines = f.text.split("\n");
   ok(f.name === `tsumikasane-nikki-${today}.txt` && lines[0] === "つみかさね　日記" && lines[1] === "2025年11月10日（月）〜2026年11月10日（火）（35 日）" && f.text.indexOf("2025年11月10日（月）\n\n1年前の日記") > 0 && f.text.indexOf("2026年10月2日") < f.text.indexOf("2026年11月10日（火）\n\n日記 2026-11-10"), "⑩ oldest first, each under its date with its year", lines.slice(0, 8));
   await p.keyboard.press("Escape"); await p.waitForTimeout(600);
-  // nothing yet: the page says so, the search there
+  // nothing yet: the search there. (The words there then, 「まだ記録がありません。「つみあげる」から記録すると、ここに積み重なって
+  // いきます。」, and their card: taken out at the user's call, 2026-12-09, tsumicardsnowords: nothing there, no room)
   const q = await open(b, {});
-  ok((await txt(q, "#sumCards")).includes("まだ記録がありません") && await q.isVisible("#recAll"), "nothing yet: said, as before");
+  const none = await q.evaluate(() => { const s = document.querySelector("#sumCards"); return { kids: s.children.length, shown: !!s.getClientRects().length, words: document.body.innerText.includes("積み重なっていきます") }; });
+  ok(!none.kids && !none.shown && !none.words && await q.isVisible("#recAll"), "nothing yet: the search there; no words nor their card (taken out, 2026-12-09)", none);
   ok(!p.errs.length && !q.errs.length, "no errors: " + [...p.errs, ...q.errs].join(" | "));
   await p.screenshot({ path: __dirname + "/shots/r-records.png", fullPage: true });
   await b.close();

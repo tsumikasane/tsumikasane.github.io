@@ -6502,7 +6502,7 @@ dialog.meal-rec::backdrop { background: var(--bg); }
 .sum-list li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--lc, var(--sum-c)); }
 .sum-list .name { min-width: 0; overflow-wrap: anywhere; }
 .sum-list .amount { margin-inline-start: auto; flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
-.sum-empty { margin: 0; padding: 12px 0 4px; text-align: center; font-size: var(--t-foot); color: var(--muted); }
+#sumCards:empty { display: none; } /* (with no records, nothing there: no gap of its own, the words that were there taken out, 2026-12-09) */
 /* a card opens its record's entries on a page of their own that slides in from the right, as a record page does from
    きょう (the user's call: what was written, not only how many days, and no sheet from below); the whole card is the
    button, as the tiles on きょう are */
@@ -24325,10 +24325,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (tab !== "tsumi") return;
     renderRecFound(); // ② (what was found, while words are typed over the cards)
     const rec = [...recordedDays()].filter((d) => d && d <= todayKey).sort();
-    if (!rec.length) {
-      setChildren($("sumCards"), el("div", { class: "card sum-card wide" }, el("p", { class: "sum-empty" }, "まだ記録がありません。「つみあげる」から記録すると、ここに積み重なっていきます。")));
-      return;
-    }
+    // (with none, the words there, 「まだ記録がありません。「つみあげる」から記録すると、ここに積み重なっていきます。」, and the card
+    // holding them alone: taken out at the user's call, 2026-12-09, tools/REMOVED.md: nothing there then, no room left (#sumCards:empty))
+    if (!rec.length) { setChildren($("sumCards")); return; }
 
     const js = journal.items.filter((j) => (j.date || j.id) <= todayKey && j.text?.trim());
 
@@ -25105,7 +25104,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月9日 13:54"; // a140014a (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月9日 14:04"; // 0273de92 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
