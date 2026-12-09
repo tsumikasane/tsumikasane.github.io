@@ -69,21 +69,14 @@ let b;
   ok(iso(al.find((a) => a.tag === `cal-clock:${made?.id}:2026-11-16:0@11:00`)) === "2026-11-16T02:00:00.000Z", "① its notification at 11:00");
   await closeSheet(p);
 
-  // ① in the plan opened; ⑥ the plans before and after
+  // ① in the plan opened; ⑥ the plans before and after: taken out at the user's call (2026-12-09, tools/REMOVED.md,
+  // calnoprevnext): none under the form, この予定を削除 right after it
   await openPlan(p, "11月17日", "歯医者");
   ok((await txt(p, "#edAlarmText")) === "前の日 21:00、当日 07:30" && await p.isVisible("#edSayRow"), "① the row, and ひとこと offered", await txt(p, "#edAlarmText"));
-  const prev = nos(await txt(p, ".cal15-nav-prev")), next = nos(await txt(p, ".cal15-nav-next"));
-  ok(prev === "‹前の予定面接11/16（月）14:00〜15:00" && next === "次の予定›会議11/18（水）10:00〜11:00", "⑥ before and after", [prev, next]);
-  await p.click('[data-k="nav-next"]'); await p.waitForTimeout(700);
-  ok((await p.inputValue("#edTitle")) === "会議" && (await p.inputValue("#edDate")) === "2026-11-18" && (await p.evaluate(() => window.__cal15.day())) === "2026-11-18", "⑥ 会議 opened, on its day");
-  await p.fill("#edTitle", "会議2");
-  await p.click('[data-k="nav-prev"]'); await p.waitForTimeout(500);
-  ok(await p.evaluate(() => document.getElementById("discardAsk").open), "⑥ a change not saved: asked first");
-  await p.click("#discardNo"); await p.waitForTimeout(400);
-  ok((await p.inputValue("#edTitle")) === "会議2", "⑥ 編集を続ける: still there");
-  await p.fill("#edTitle", "会議");
-  await p.click('[data-k="nav-prev"]'); await p.waitForTimeout(700);
-  ok((await p.inputValue("#edTitle")) === "歯医者", "⑥ back to 歯医者");
+  const nav = await p.evaluate(() => ({ nav: document.querySelectorAll("#cal15Nav, .cal15-nav, [data-k='nav-prev'], [data-k='nav-next']").length,
+    words: ["前の予定", "次の予定"].filter((w) => document.getElementById("daySheet").innerText.includes(w)),
+    del: (() => { let n = document.getElementById("evEdit").nextElementSibling; while (n && !n.getClientRects().length) n = n.nextElementSibling; return !!n && n.contains(document.getElementById("edDelete")); })() }));
+  ok(nav.nav === 0 && !nav.words.length && nav.del, "⑥ (taken out, 2026-12-09) 前の予定・次の予定: none under the form, この予定を削除 right after it", nav);
   await closeSheet(p);
 
   // ⑦ 予約番号: taken out at the user's call (2026-12-03, tools/REMOVED.md): not at the top of the plan opened, not in the

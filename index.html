@@ -4381,8 +4381,9 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal14-gone-list .text { font-variant-numeric: tabular-nums; }
 .cal14-gone-list .link-btn { margin-inline-start: auto; min-height: 40px; }
 .cal-day.cal14-past:not(.sel) .n, .cal-day.cal14-past:not(.sel) .bars, .cal-day.cal14-past:not(.sel) .marks, .cal-day.cal14-past:not(.sel) .cal4-stamp { opacity: .45; }
-/* カレンダー その15: ① 時刻で決める, ③ 候補の重なり, ⑥ 前の予定・次の予定 (⑦ 予約番号: taken out at the user's call,
-   2026-12-03, tools/REMOVED.md; ⑧ 移動の時間, in 予定の時間: taken out with it, 2026-12-02) */
+/* カレンダー その15: ① 時刻で決める, ③ 候補の重なり (⑥ 前の予定・次の予定, under the plan's form: taken out at the user's
+   call, 2026-12-09, tools/REMOVED.md; ⑦ 予約番号: taken out at the user's call, 2026-12-03, tools/REMOVED.md; ⑧ 移動の
+   時間, in 予定の時間: taken out with it, 2026-12-02) */
 .cal15-clock { display: grid; gap: 8px; margin-top: 18px; }
 .cal15-clock[hidden] { display: none; }
 .cal15-clock .group-head, .cal15-clock .group-foot { margin: 0; }
@@ -4398,14 +4399,6 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal15-clock-row input[type="time"] { flex: 2 1 8em; }
 .cal-decide .cal15-cand { color: var(--muted); }
 .cal-decide .cal15-cand.clash { color: var(--warn); font-weight: 600; }
-.cal15-nav { display: grid; grid-template-columns: 1fr 1fr; }
-.cal15-nav[hidden] { display: none; }
-.cal15-nav .row-btn { align-items: stretch; min-width: 0; padding: 10px var(--space-2); border-radius: 0; }
-.cal15-nav .body { display: grid; gap: 2px; min-width: 0; }
-.cal15-nav .text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-.cal15-nav .sub { color: var(--muted); font-size: var(--t-sub); }
-.cal15-nav-next { grid-column: 2; justify-content: flex-end; text-align: end; }
-.cal15-nav-prev + .cal15-nav-next { border-inline-start: .5px solid var(--separator); }
 /* カレンダー その16: ① 長押し, ② 繰り返しの回, ③ 補講・振替, ⑥ 曜日と時間帯, ⑧ 単位 */
 #calDayList li[data-ev] .row-btn { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .cal16-next { margin: -2px 0 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.45; font-variant-numeric: tabular-nums; }
@@ -25135,7 +25128,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 5:39"; // 640bb03a (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 5:50"; // 96d2518d (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -32705,7 +32698,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!e) { box.replaceChildren(); return; }
     const d = e.repeat ? editingStart || e.date : e.date, act0 = document.activeElement, k = box.contains(act0) ? act0.dataset.k || act0.id : null;
     setChildren(box, cal12MeetCard(e, d), cal13LinkCard(e), cal14TopCards(e, d), calThree ? cal3EditCards(e, d) : null, cal4EditCards(e, d), cal5EditCards(e, d), cal10EditCards(e, d), cal11StudyCard(e, d), cal12EditCards(e, d), cal14EditCards(e), cal16EditCards(e, d), cal17EditCards(e, d), calDecideCard(e, editingStart)); // (その18 ① 締め切り's card and その2 ⑨ 持ち物・準備's list: taken out, 2026-12-07; カレンダー その3 ②⑧ first; その11 ⑦⑧ 参加する・電話 over all till they were taken out, 2026-11-23 and 2026-12-04; その2 ⑩ ふりかえり last, till it was taken out, 2026-12-03; その6 ⑩ 費用's card: taken out, 2026-12-04; その13 ⑧ 写真's, 2026-12-07)
-    cal15RenderNav(e, d); // (カレンダー その15 ⑥ 前の予定・次の予定, under the form)
+    // (カレンダー その15 ⑥ 前の予定・次の予定, under the form: taken out at the user's call, 2026-12-09, tools/REMOVED.md)
     if (k) { const n = box.querySelector(`[data-k="${k}"]`) || $(k); if (n) n.focus(); }
   }
 
@@ -35514,36 +35507,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     flash(`${fmtMDW(d)}の予定 ${turns.length}件を中止にしました`, () => act(async () => { for (const [id, c] of before) if (events.get(id)) await events.update(id, { cancel: c }); flash("元に戻しました"); }));
   }
 
-  // ⑥ 前の予定・次の予定 (the plan opened, under its form): the plans before and after this turn by day and time (within
-  // two months either way, those on the calendar), the one pressed opened in its place with its day behind it; a change
-  // not saved is asked about first
-  function cal15Around(e, d) {
-    const tb = turnsByDay(addDays(d, -62), addDays(d, 62)), hidden = calHidden(), list = [];
-    for (const day of [...tb.keys()].sort()) for (const t of tb.get(day)) if (t.day === 0 && !t.e.cand && typeof t.e.title === "string" && onCalendar(t.e, hidden)) list.push(t);
-    const i = list.findIndex((t) => t.e.id === e.id && t.start === d);
-    return i < 0 ? {} : { prev: list[i - 1] || null, next: list[i + 1] || null };
-  }
-  const cal15NavBox = el("div", { class: "card cal15-nav", id: "cal15Nav", hidden: true });
-  $("evEdit").after(cal15NavBox);
-  function cal15NavBtn(t, k, d) {
-    if (!t) return null;
-    const w = k === "prev" ? "前の予定" : "次の予定", day = t.start === d ? "同じ日" : fmtShort(t.start);
-    return el("button", { type: "button", class: "row-btn nav cal15-nav-" + k, "data-k": "nav-" + k, "aria-label": `${w}、${fmtMDW(t.start)} ${turnTimeText(t)}の「${oneLine(t.e.title)}」を開く`, onclick: () => cal15Open(t) },
-      el("span", { class: "body" }, el("span", { class: "sub" }, k === "prev" ? "‹ " + w : w + " ›"), el("span", { class: "text" }, cal4NameEl(t)), el("span", { class: "sub" }, el("span", { class: "phrase" }, day), " ", el("span", { class: "phrase" }, turnTimeText(t)))));
-  }
-  function cal15RenderNav(e, d) {
-    if (!calFifteen) return;
-    const { prev, next } = e && isDay(d || "") ? cal15Around(e, d) : {};
-    cal15NavBox.hidden = !prev && !next;
-    setChildren(cal15NavBox, cal15NavBtn(prev, "prev", d), cal15NavBtn(next, "next", d));
-  }
-  function cal15Open(t) {
-    leaveRec(() => {
-      if (!events.get(t.e.id)) return;
-      if (calDay !== t.start) { calDay = t.start; renderCalendar(); }
-      editEvent(t.e.id, t.start);
-    });
-  }
+  // (⑥ 前の予定・次の予定 (the plan opened, under its form: 「‹ 前の予定」 and 「次の予定 ›」, each with its name, day and
+  // time, the one pressed opened in its place, a change not saved asked about first): taken out at the user's call,
+  // 2026-12-09, tools/REMOVED.md. The plans themselves stay as they were)
 
   // (⑦ 予約番号: in the forms under the phone number, at the top of the plan opened with コピー, and in 文字で送る: taken
   // out at the user's call, 2026-12-03, tools/REMOVED.md. A plan's 予約番号 (resv) stays in it as it was: a plan saved
