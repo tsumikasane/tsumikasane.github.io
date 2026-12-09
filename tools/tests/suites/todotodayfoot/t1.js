@@ -37,7 +37,9 @@ const lum = (s) => { let m = s.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);
 
   // ① none picked: the offer, at the page's foot right under the list; the search first under the head
   let c = await card(p), g = await geo(p);
-  ok(!!c && c.startsWith("きょうやる") && c.includes("きょうやるToDoを選ぶと、それだけを表示して集中できます。") && c.includes("きょうやるを選ぶ") && c.includes("きょうは選ばない"), "① the offer to pick, as it was", c);
+  // (its words past the morning, 「きょうやるToDoを選ぶと、それだけを表示して集中できます。」: taken out at the user's call,
+  // 2026-12-09, todofocusnowords)
+  ok(!!c && c.startsWith("きょうやる") && !c.includes("きょうやるToDoを選ぶと、それだけを表示して集中できます。") && c.includes("きょうやるを選ぶ") && c.includes("きょうは選ばない"), "① the offer to pick (its words past the morning taken out)", c);
   ok(g.last === "tdFocusCard" && g.order[0] === "todoSearchBox" && g.order.slice(-2).join() === FOOT, "① at the page's foot, right under the list; the search first under the head", g.order);
   ok(!!g.card && !!g.list && g.card.top - g.list.bottom >= 28 && g.card.top - g.list.bottom <= 36, "① room over it (as it had under it, over the search)", g);
   ok(!!g.search && !!g.list && g.search.top < g.list.top && g.list.bottom <= g.card.top, "① the list over it", g);
