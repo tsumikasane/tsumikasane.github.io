@@ -9,6 +9,8 @@
 // (2026-12-07, the user's calls: 帰る時刻, 支度の時間, 締め切り and 持ち物・準備 taken out of the forms, and the plan's 写真 and
 // its 複製: メモ right under 場所, as far apart as the rows are; 複製 from the day's list held down (its menu); カレンダーで
 // できること's row 「場所」 「地図や経路を開く。」)
+// (2026-12-09, the user's call: 場所's 地図 and 経路 taken out, and 「場所」 「地図や経路を開く。」 with them: 予定を入れる
+// without 場所; nothing found by 「経路」)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -19,7 +21,8 @@ const EVENTS = [
   { id: "e2", title: "歯医者", date: today, time: "17:00", endTime: "17:30", place: "駅前クリニック", tel: "06-9999-0000", createdAt: 2 },
   { id: "e3", title: "ゼミ", date: today, time: "11:00", endTime: "12:00", createdAt: 3 },
 ];
-const ROW = ["予定を入れる", "場所", "地図や経路を開く。"];
+// (「場所」 「地図や経路を開く。」: taken out with 場所's 地図 and 経路 at the user's call, 2026-12-09; 予定を入れる there without it)
+const putOk = (rows) => rows.some((r) => r[0] === "予定を入れる") && !rows.some((r) => r[0] === "予定を入れる" && r[1] === "場所");
 const TEL = /電話|03-1234-5678|06-9999-0000/;
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const ev = async (p, id) => (await ls(p, "events")).find((e) => e.id === id);
@@ -35,7 +38,8 @@ const closeSheet = async (p) => {
 // a form (plan / ed): the rows shown from 場所 on, with the room above each, and the room over 場所 (the rows' room there);
 // anything of a phone number in it (its field, a tel field, a label, a placeholder or words naming it)
 const form = (p, f) => p.evaluate((f) => {
-  const place = document.getElementById(f + "Place")?.closest(".cal3-place"), box = place?.parentElement, sheet = document.getElementById("daySheet");
+  // (場所 itself: its row, with 地図 and 経路 beside it, taken out at the user's call, 2026-12-09)
+  const place = document.getElementById(f + "Place"), box = place?.parentElement, sheet = document.getElementById("daySheet");
   const shown = (x) => x.getClientRects().length > 0, kids = box ? [...box.children].filter(shown) : [];
   const what = (x) => (x.matches("label") ? "label:" + x.getAttribute("for") : x.id || [...x.querySelectorAll("input, select, textarea, button")].map((y) => y.id).filter(Boolean).join(","));
   const i = kids.indexOf(place);
@@ -118,18 +122,19 @@ const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator
   ok(again && again.date === "2026-12-18" && again.place === "駅前クリニック" && !("tel" in again), "8a. saved: no phone number", again);
   await closeSheet(p);
 
-  // 9–10. カレンダーでできること: 「場所」, no 電話 in it; nothing found by 「電話」, the row by 「場所」
+  // 9–10. カレンダーでできること: no 電話 in it (nor 場所: 2026-12-09); nothing found by 「電話」 nor 「経路」
   await p.click("#calSettings"); await wait(p, 900);
   await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
   await p.click("#cal18HelpOpen"); await wait(p, 400);
   const rows = await help(p);
-  ok(rows.some((r) => JSON.stringify(r) === JSON.stringify(ROW)) && !rows.some((r) => /電話/.test(r[1] + r[2])),
-    "9. カレンダーでできること: 「場所」 「地図や経路を開く。」, no 電話 in it", rows.filter((r) => /場所|電話/.test(r[1] + r[2])));
+  ok(putOk(rows) && !rows.some((r) => /電話/.test(r[1] + r[2])),
+    "9. カレンダーでできること: 予定を入れる without 「場所」 (taken out, 2026-12-09), no 電話 in it", rows.filter((r) => /場所|電話/.test(r[1] + r[2])));
   await p.fill("#cal18HelpFind", "電話"); await wait(p, 300);
   const none = await txt(p, "#cal18HelpList");
   await p.fill("#cal18HelpFind", "経路"); await wait(p, 300);
   const dues = (await help(p)).map((r) => r[1]);
-  ok(none.includes("に合うものはありません") && dues.includes(ROW[1]), "10. 「電話」: nothing found; 「経路」: 場所", { none, dues });
+  ok(none.includes("に合うものはありません") && !dues.length && (await txt(p, "#cal18HelpList")).includes("に合うものはありません"),
+    "10. 「電話」: nothing found; 「経路」: nothing (場所 till 2026-12-09)", { none, dues });
   await closeSheet(p);
 
   // 11. the other plans as they were (歯医者's phone number too)

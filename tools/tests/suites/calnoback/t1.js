@@ -22,7 +22,8 @@ const EVENTS = [
   { id: "e3", title: "ゼミ", date: "2026-12-07", time: "10:00", endTime: "11:30", place: "研究棟", travelBack: 40, createdAt: 3 },
   { id: "e4", title: "授業", date: today, time: "11:00", endTime: "12:00", createdAt: 4 },
 ];
-const HELP_ROW = ["予定を入れる", "場所", "地図や経路を開く。"];
+// (「場所」 「地図や経路を開く。」: taken out with 場所's 地図 and 経路 at the user's call, 2026-12-09; 予定を入れる there without it)
+const putOk = (rows) => rows.some((r) => r[0] === "予定を入れる") && !rows.some((r) => r[0] === "予定を入れる" && r[1] === "場所");
 const BACK = /帰り|ごろ着/;
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const ev = async (p, id) => (await ls(p, "events")).find((e) => e.id === id);
@@ -39,7 +40,8 @@ const closeSheet = async (p) => {
 // a form (plan / ed): the rows shown from 場所 on, with the room above each; anything of 帰りの移動時間 in it (its field, its
 // foot, a label naming it, 「…ごろ着きます」, 帰る時刻's 「（…ごろ着く）」)
 const form = (p, f) => p.evaluate((f) => {
-  const place = document.getElementById(f + "Place")?.closest(".cal3-place"), box = place?.parentElement, sheet = document.getElementById("daySheet");
+  // (場所 itself: its row, with 地図 and 経路 beside it, taken out at the user's call, 2026-12-09)
+  const place = document.getElementById(f + "Place"), box = place?.parentElement, sheet = document.getElementById("daySheet");
   const shown = (x) => x.getClientRects().length > 0, kids = box ? [...box.children].filter(shown) : [];
   const what = (x) => (x.matches("label") ? "label:" + x.getAttribute("for") : x.id || [...x.querySelectorAll("input, select, textarea, button")].map((y) => y.id).filter(Boolean).join(","));
   const i = kids.indexOf(place);
@@ -156,8 +158,8 @@ const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator
   await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
   await p.click("#cal18HelpOpen"); await wait(p, 400);
   const rows = await help(p);
-  ok(rows.some((r) => JSON.stringify(r) === JSON.stringify(HELP_ROW)) && !rows.some((r) => /帰りの移動|支度|帰る時刻/.test(r[1] + r[2])),
-    "12. カレンダーでできること: 「場所」「地図や経路を開く。」, no 帰りの移動時間", rows.filter((r) => /移動|支度|場所/.test(r[1] + r[2])));
+  ok(putOk(rows) && !rows.some((r) => /帰りの移動|支度|帰る時刻/.test(r[1] + r[2])),
+    "12. カレンダーでできること: no 帰りの移動時間 (nor 「場所」, 2026-12-09)", rows.filter((r) => /移動|支度|場所/.test(r[1] + r[2])));
   await p.fill("#cal18HelpFind", "帰りの移動"); await wait(p, 300);
   const none = await txt(p, "#cal18HelpList");
   ok(none.includes("に合うものはありません"), "13. 「帰りの移動」: nothing found", none);

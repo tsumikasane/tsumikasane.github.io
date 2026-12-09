@@ -30,7 +30,10 @@ const EVENTS = [
   { id: "e3", title: "ゼミ", date: "2026-12-04", time: "10:00", endTime: "11:30", place: "研究棟", createdAt: 3 },
 ];
 const GONE = /集合|ハチ公前|北口改札/;
-const ROW = ["予定を入れる", "場所", "地図や経路を開く。"]; // (「移動時間・出発」 till 移動時間 was taken out, 2026-12-03; 「帰りの移動時間・支度」 till 帰りの移動時間 was, 2026-12-04; 「支度」 till 支度 was, 2026-12-07)
+// (「場所」 「地図や経路を開く。」, 予定を入れる's last: taken out with 場所's 地図 and 経路 at the user's call, 2026-12-09. It was
+// 「移動時間・出発」 till 移動時間 was taken out, 2026-12-03; 「帰りの移動時間・支度」 till 帰りの移動時間 was, 2026-12-04; 「支度」 till 支度
+// was, 2026-12-07)
+const putOk = (rows) => rows.some((r) => r[0] === "予定を入れる") && !rows.some((r) => r[0] === "予定を入れる" && r[1] === "場所");
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
@@ -45,7 +48,8 @@ const closeSheet = async (p) => {
 // a form (plan / ed) from its 場所 down: the next rows shown and the room above each; anything of 集合 in it (its fields,
 // a label or a placeholder naming it, its words)
 const form = (p, f) => p.evaluate((f) => {
-  const place = document.getElementById(f + "Place")?.closest(".cal3-place"), box = place?.parentElement, sheet = document.getElementById("daySheet");
+  // (場所 itself: its row, with 地図 and 経路 beside it, taken out at the user's call, 2026-12-09)
+  const place = document.getElementById(f + "Place"), box = place?.parentElement, sheet = document.getElementById("daySheet");
   const shown = (x) => x.getClientRects().length > 0, kids = box ? [...box.children].filter(shown) : [], i = kids.indexOf(place);
   const gapOf = (a, c) => Math.round(c.getBoundingClientRect().top - a.getBoundingClientRect().bottom);
   const fields = box ? [...box.querySelectorAll("input, select, textarea")] : [];
@@ -144,7 +148,7 @@ const shared = (p) => p.evaluate(() => (window.__shared || []).map((x) => x.text
   await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
   await p.click("#cal18HelpOpen"); await wait(p, 400);
   const rows = await help(p);
-  ok(rows.some((r) => JSON.stringify(r) === JSON.stringify(ROW)) && !rows.some((r) => /集合|支度/.test(r[1] + r[2])), "13. カレンダーでできること: 場所 「地図や経路を開く。」, no 集合 nor 支度 in it", rows.filter((r) => r[0] === "予定を入れる"));
+  ok(putOk(rows) && !rows.some((r) => /集合|支度/.test(r[1] + r[2])), "13. カレンダーでできること: no 集合 nor 支度 in it (nor 場所, 2026-12-09)", rows.filter((r) => r[0] === "予定を入れる"));
   await p.fill("#cal18HelpFind", "集合"); await wait(p, 300);
   const none = await txt(p, "#cal18HelpList");
   ok(none.includes("に合うものはありません"), "14. 「集合」: nothing found", none);

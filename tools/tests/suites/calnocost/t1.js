@@ -38,7 +38,8 @@ const closeSheet = async (p) => {
 // a form (plan / ed): the rows shown from 場所 on, with the room above each, and the room over 場所 (the rows' room there);
 // anything of 費用 in it (its field, a label naming it, its 円)
 const form = (p, f) => p.evaluate((f) => {
-  const place = document.getElementById(f + "Place")?.closest(".cal3-place"), box = place?.parentElement, sheet = document.getElementById("daySheet");
+  // (場所 itself: its row, with 地図 and 経路 beside it, taken out at the user's call, 2026-12-09)
+  const place = document.getElementById(f + "Place"), box = place?.parentElement, sheet = document.getElementById("daySheet");
   const shown = (x) => x.getClientRects().length > 0, kids = box ? [...box.children].filter(shown) : [];
   const what = (x) => (x.matches("label") ? "label:" + x.getAttribute("for") : x.id || [...x.querySelectorAll("input, select, textarea, button")].map((y) => y.id).filter(Boolean).join(","));
   const i = kids.indexOf(place);

@@ -121,7 +121,8 @@ let b;
   await p.click("#cal18HelpOpen"); await p.waitForTimeout(400);
   await p.fill("#cal18HelpFind", "場所"); await p.waitForTimeout(300);
   const found = await p.evaluate(() => [...document.querySelectorAll("#cal18HelpList dt")].map((x) => x.textContent));
-  ok(found.includes("場所") && !found.some((x) => x.includes("締め切り")) && found.length >= 2, "⑥ looked for (場所・締め切り: 場所 since 締め切り was taken out, 2026-12-07)", found); // (URL out of it, taken out 2026-12-03; 電話 too, with the phone number, 2026-12-04)
+  // (場所 itself, 「地図や経路を開く。」: taken out with 地図 and 経路 at the user's call, 2026-12-09; the rows with the word left)
+  ok(!found.includes("場所") && found.includes("地図でつなぐ") && found.includes("探す") && !found.some((x) => x.includes("締め切り")), "⑥ looked for (場所・締め切り: 場所 since 締め切り was taken out, 2026-12-07; none since 2026-12-09)", found); // (URL out of it, taken out 2026-12-03; 電話 too, with the phone number, 2026-12-04)
   await p.fill("#cal18HelpFind", "締め切り"); await p.waitForTimeout(300);
   ok((await txt(p, "#cal18HelpList")).includes("に合うものはありません"), "⑥ 締め切り: none (taken out, 2026-12-07)", await txt(p, "#cal18HelpList"));
   await p.fill("#cal18HelpFind", "あいうえおかきくけこ"); await p.waitForTimeout(300);

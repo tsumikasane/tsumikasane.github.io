@@ -5,7 +5,8 @@
 // each other there; a new plan saved without one. A
 // plan with a URL from before: nothing of it shown (no 開く, no link to it), 文字で送る and the .ics without it, the rest
 // there (its name, place and memo); a change saved from the form keeping its URL (the data as it was); 複製 and よく使う
-// making new plans without it. Kept: 場所's 地図 and 経路 (as tall as the field, their words in the middle) and メモのリンク.
+// making new plans without it. Kept: メモのリンク (and 場所's 地図 and 経路 till they were taken out at the user's call,
+// 2026-12-09: none now).
 // カレンダーでできること: 「場所・締め切り」 (電話 out of it with the phone number, 2026-12-04), nothing found by 「URL」, 「写真・リンク」 by 「リンク」. The other plans as
 // they were; 320 wide, no sideways scroll; no errors; the real notification server never asked
 // (電話番号 taken out too, at the user's call, 2026-12-04, calnotel: 締め切り right under 支度の時間 now; a new plan saved
@@ -26,7 +27,9 @@ const EVENTS = [
   { id: "e3", title: "英会話", date: "2026-11-20", time: "18:00", endTime: "19:00", place: "駅前", url: URL3, createdAt: 3 },
   { id: "e4", title: "英会話", date: "2026-11-27", time: "18:00", endTime: "19:00", place: "駅前", url: URL3, createdAt: 4 },
 ];
-const ROW = ["予定を入れる", "場所", "地図や経路を開く。"]; // (電話, 電話をかける: taken out with the phone number, 2026-12-04; 締め切り, 2026-12-07)
+// (「場所」 「地図や経路を開く。」: taken out with 場所's 地図 and 経路 at the user's call, 2026-12-09. 電話, 電話をかける:
+// taken out with the phone number, 2026-12-04; 締め切り, 2026-12-07)
+const putOk = (rows) => rows.some((r) => r[0] === "予定を入れる") && !rows.some((r) => r[0] === "予定を入れる" && r[1] === "場所");
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
@@ -41,7 +44,8 @@ const closeSheet = async (p) => {
 // 2026-12-04): the row under it, what is in it and the room above it (and above 場所); a URL anywhere in it (a
 // field for one, 開く, a link to the plan's)
 const form = (p, f, href) => p.evaluate(({ f, href }) => {
-  const top = document.getElementById(f + "Place")?.closest(".cal3-place"), box = top?.parentElement, sheet = document.getElementById("daySheet");
+  // (場所 itself: its row, with 地図 and 経路 beside it, taken out at the user's call, 2026-12-09)
+  const top = document.getElementById(f + "Place"), box = top?.parentElement, sheet = document.getElementById("daySheet");
   const shown = (x) => x.getClientRects().length > 0, kids = box ? [...box.children].filter(shown) : [], i = kids.indexOf(top);
   const gapOf = (a, c) => Math.round(c.getBoundingClientRect().top - a.getBoundingClientRect().bottom);
   const fields = box ? [...box.querySelectorAll("input, select, textarea")] : [];
@@ -90,20 +94,18 @@ const hold = async (p, md, title, k) => {
   ok(made && made.date === "2026-12-15" && made.place === "ホール" && !("tel" in made) && !("url" in made), "3. saved: its place, no URL (nor a phone number: taken out)", made);
   await closeSheet(p);
 
-  // 4–6. 面接, with a URL from before: nothing of it shown; 地図 and 経路, メモのリンク kept
+  // 4–6. 面接, with a URL from before: nothing of it shown; メモのリンク kept (地図 and 経路: taken out, 2026-12-09)
   await openPlan(p, "12月8日", "面接");
   f = await form(p, "ed", URL1);
   const shown = await txt(p, "#daySheet");
   ok(!f.url && !shown.includes("example.com/info") && (await p.inputValue("#edPlace")) === "本社" && !(await p.$("#edTel")),
     "4. the plan opened: no URL (no field, no 開く, no link to it); its place there (no phone number: taken out)", { f, shown });
   ok(rowsOk(f, "ed"), "5. its form: メモ right under 場所 (支度 and 締め切り taken out)", f);
-  const kept = await p.evaluate(() => {
-    const look = (id) => { const a = document.getElementById(id), cs = getComputedStyle(a), r = a.getBoundingClientRect(), box = a.parentElement.querySelector("input").getBoundingClientRect();
-      return { shown: a.getClientRects().length > 0, href: a.getAttribute("href") || "", display: cs.display, align: cs.alignItems, h: Math.round(r.height), field: Math.round(box.height) }; };
-    return { map: look("edPlaceMap"), route: look("edPlaceRoute"), links: [...document.querySelectorAll(".cal13-links a")].map((a) => a.getAttribute("href")) };
-  });
-  ok(kept.map.shown && kept.route.shown && kept.map.href.includes("%E6%9C%AC%E7%A4%BE") && [kept.map, kept.route].every((x) => x.display === "flex" && x.align === "center" && x.h >= 44 && Math.abs(x.h - x.field) <= 1)
-    && JSON.stringify(kept.links) === JSON.stringify(["https://example.org/guide"]), "6. kept: 場所's 地図 and 経路 (as tall as the field, words in the middle), メモのリンク", kept);
+  const kept = await p.evaluate(() => ({ map: !!document.getElementById("edPlaceMap"), route: !!document.getElementById("edPlaceRoute"),
+    beside: [...document.getElementById("edPlace").parentElement.querySelectorAll("a")].filter((a) => /^(地図|経路)$/.test(a.textContent.trim())).length,
+    links: [...document.querySelectorAll(".cal13-links a")].map((a) => a.getAttribute("href")) }));
+  ok(!kept.map && !kept.route && !kept.beside && JSON.stringify(kept.links) === JSON.stringify(["https://example.org/guide"]),
+    "6. 場所's 地図 and 経路: none (taken out, 2026-12-09); メモのリンク kept", kept);
 
   // 7. no カレンダーのファイル（.ics）で送る (taken out, 2026-12-07; the .ics without the URL till then)
   ok(!(await p.$("#cal6Ics")) && !/カレンダーのファイル/.test(shown), "7. no カレンダーのファイル（.ics）で送る in the plan opened");
@@ -147,7 +149,7 @@ const hold = async (p, md, title, k) => {
   await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
   await p.click("#cal18HelpOpen"); await wait(p, 400);
   const rows = await help(p);
-  ok(rows.some((r) => JSON.stringify(r) === JSON.stringify(ROW)) && !rows.some((r) => /URL/i.test(r[1] + r[2])), "12. カレンダーでできること: 「場所」, no URL in it", rows.filter((r) => /場所|URL/i.test(r[1] + r[2])));
+  ok(putOk(rows) && !rows.some((r) => /URL/i.test(r[1] + r[2])), "12. カレンダーでできること: no URL in it (nor 「場所」, 2026-12-09)", rows.filter((r) => /場所|URL/i.test(r[1] + r[2])));
   await p.fill("#cal18HelpFind", "URL"); await wait(p, 300);
   const none = await txt(p, "#cal18HelpList");
   await p.fill("#cal18HelpFind", "リンク"); await wait(p, 300);

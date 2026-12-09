@@ -2750,9 +2750,8 @@ form.add .memo-area { display: none; }
 @media (hover: none), (pointer: coarse) {
   .day-steps:not(:focus-within) { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); }
 }
-/* 地図 and 経路 beside a plan's place (links, not buttons): as tall as the field, their words in the middle (開く beside
-   its URL: taken out with the URL at the user's call, 2026-12-03, tools/REMOVED.md) */
-.ffield > a.link-btn { display: inline-flex; align-items: center; min-height: 44px; }
+/* (地図 and 経路 beside a plan's place, as tall as the field and their words in the middle: taken out with them at the
+   user's call, 2026-12-09; 開く beside its URL, with the URL, 2026-12-03; tools/REMOVED.md) */
 /* a plan's place, under its title in the lists, after a pin */
 .ev-place { display: flex; align-items: center; gap: 3px; }
 .ev-place .icon { flex: none; }
@@ -4185,8 +4184,7 @@ ul.td-week > li.none { color: var(--muted); }
 .cal3-att-chip.a-out { background: color-mix(in srgb, var(--warn) 14%, var(--surface)); color: var(--warn); }
 /* ② which turn the plan opened is, over its cards */
 .cal3-nth { margin: 0 0 -4px; padding: 0 var(--space-2); color: var(--muted); font-size: var(--t-sub); font-variant-numeric: tabular-nums; }
-/* ⑩ 場所: 地図 and 経路 after it (as the URL had 開く till it was taken out, 2026-12-03) */
-.cal3-place .link-btn { flex: none; min-height: 44px; padding-inline: 6px; }
+/* (⑩ 場所's 地図 and 経路 after it: taken out at the user's call, 2026-12-09, tools/REMOVED.md) */
 /* カレンダー その4 ①〜⑩ (2026-11-14). ② a turn called off (中止): struck through and pale, wherever it shows */
 .cal-day .bar.cx, .cal-runs .run.cx, .tg-bar.cx, .tg-ev.cx { opacity: .5; text-decoration: line-through; }
 .tg-ev.cx .t { text-decoration: line-through; }
@@ -18337,7 +18335,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const o of $(f + "Repeat").options) o.textContent = repeatName(o.value, date, true);
     syncWhen(f);
     calSyncTen(f); // (カレンダー その2 ④: not for a repeat)
-    cal3SyncRows(f); // (カレンダー その3 ①②③④⑥⑩)
+    cal3SyncRows(f); // (カレンダー その3 ①②③④⑥; ⑩ taken out 2026-12-09)
   }
   for (const f of ["plan", "ed"]) for (const id of ["Date", "EndDate", "Time", "Repeat"]) for (const type of ["input", "change"]) $(f + id).addEventListener(type, () => syncPlanRows(f));
   const minOf = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
@@ -25117,7 +25115,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月9日 16:14"; // 304bbc9e (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月9日 16:46"; // 77a6cb02 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -32944,7 +32942,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // repeat's turns on a holiday left out (③), one plan on several days at once (④), the repeating plans in one list (⑤,
   // taken off 2026-11-23),
   // the 通知アラーム a new plan starts with (⑥), the hours 週 and 日 show (⑦), a class's attendance (⑧), the year's
-  // holidays and long weekends (⑨), and a plan's place on the map (⑩) ----------
+  // holidays and long weekends (⑨), and a plan's place on the map (⑩, taken out at the user's call, 2026-12-09) ----------
   // (what was there calls in here; before this part has run, as the page opens, the drawing parts do nothing. A plan's
   // turns (①③) are read from the start: turnStarts calls the first few, which need nothing set up)
   var calThree = false, cal3AlarmAuto = true, cal3AlarmSet = "", cal3ScopeWas = "one", cal3ManyOpen = false, cal3ManyMonth = null;
@@ -33080,7 +33078,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // (the plan opened: its number back for すべての回, none for a part of it, which keeps いつまで)
     if (f === "ed" && cal3ScopeWas !== editScope) { const n = editScope === "all" ? cal3CountOf(events.get(editingId)) : 0; $("edTimes3").value = n ? String(n) : ""; cal3CountLive.ed = false; cal3ScopeWas = editScope; }
     if (on && cal3CountLive[f] && $(f + "Times3").value) cal3CountUntil(f);
-    cal3SyncPlace(f); // (⑩ a form filled without a word typed: a plan made often, a ToDo's)
     if (f === "plan") { cal3AlarmFollow(); cal3SyncMany(); }
     cal4SyncRows(f); // (カレンダー その4 ③⑤)
   }
@@ -33123,7 +33120,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $(f + "Times3").value = n ? String(n) : ""; cal3CountLive[f] = false;
     if (f === "ed") cal3ScopeWas = editScope;
     if (f === "plan" && e) cal3AlarmAuto = false; // (a copy keeps the alarms it brought)
-    cal3SyncPlace(f);
   }
   // (told apart when changed: editFields. Not the number, which comes and goes with the part changed; it changes いつまで,
   // which is told apart there)
@@ -33348,27 +33344,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // a day off: 土日 or a 祝日 (その13 ④ moves a plan off one; ⑨ 祝日と連休 counted its long weekends with it until it was
   // taken off, 2026-11-18)
   const cal3Off = (d) => { const w = parseYmd(d).getDay(); return w === 0 || w === 6 || !!holidayName(d); };
-  // ⑩ 場所 on the map (the user's call): beside a plan's 場所, 地図 opens it in the map app (Apple's on iPhone, Google's
-  // elsewhere) and 経路 the way there by train, as URL has 開く
+  // (⑩ 場所 on the map, beside a plan's 場所 in 新しい予定 and the plan opened: 地図, the place in the map app, and 経路, the
+  // way there by train: taken out at the user's call, 2026-12-09, tools/REMOVED.md. 場所 stays as it was, a field of its own
+  // again, and what a plan has there with it)
+  // Apple's maps on an iPhone (or a Mac), Google's elsewhere: その14 ⑤ 前の予定からの経路's way there
   const cal3Apple = () => /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
-  const cal3MapUrl = (p) => (cal3Apple() ? "https://maps.apple.com/?q=" : "https://www.google.com/maps/search/?api=1&query=") + encodeURIComponent(p);
-  const cal3RouteUrl = (p) => (cal3Apple() ? `https://maps.apple.com/?daddr=${encodeURIComponent(p)}&dirflg=r` : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p)}&travelmode=transit`);
-  for (const f of ["plan", "ed"]) {
-    const inp = $(f + "Place"), box = el("div", { class: "full ffield cal3-place" });
-    inp.replaceWith(box);
-    inp.classList.remove("full");
-    box.append(inp, el("a", { class: "link-btn", id: f + "PlaceMap", target: "_blank", rel: "noopener noreferrer", hidden: true }, "地図"),
-      el("a", { class: "link-btn", id: f + "PlaceRoute", target: "_blank", rel: "noopener noreferrer", hidden: true }, "経路"));
-    for (const type of ["input", "change"]) inp.addEventListener(type, () => cal3SyncPlace(f));
-  }
   // (calPlaceRow, 場所's row for the rows put in under it: none left there since 支度の時間 and 帰る時刻 were taken out at the
   // user's call, 2026-12-07; 帰りの移動時間 and 費用, 2026-12-04)
-  function cal3SyncPlace(f) {
-    const p = $(f + "Place").value.trim(), map = $(f + "PlaceMap"), route = $(f + "PlaceRoute");
-    map.hidden = route.hidden = !p;
-    if (p) { map.href = cal3MapUrl(p); route.href = cal3RouteUrl(p); map.setAttribute("aria-label", `「${p}」を地図で開く`); route.setAttribute("aria-label", `「${p}」までの経路を調べる`); }
-    else { map.removeAttribute("href"); route.removeAttribute("href"); }
-  }
 
   // .ics: ① its weekdays (BYDAY), 月末 (BYMONTHDAY=-1) and 最終〇曜 (BYDAY=-1FR) out (in: taken out with ほかのカレンダー's
   // .ics の予定を読み込む at the user's call, 2026-12-03, tools/REMOVED.md); ③ the holidays left out as
@@ -36478,7 +36460,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["アイコン", "予定の名前の前に出すアイコン。"],
       // (予約番号, 「予約番号をコピー」: taken out with it at the user's call, 2026-12-03, tools/REMOVED.md)
       // (URL: taken out at the user's call, 2026-12-03, tools/REMOVED.md)
-      ["場所", "地図や経路を開く。"], // (場所・締め切り till 締め切り, 「、申込や支払いの締め切り」, was taken out at the user's call, 2026-12-07, tools/REMOVED.md; 電話, 「電話をかける」: taken out with the phone number at the user's call, 2026-12-04, tools/REMOVED.md)
+      // (場所, 「地図や経路を開く。」: taken out with 地図 and 経路 at the user's call, 2026-12-09, tools/REMOVED.md. It was 場所・締め切り
+      // till 締め切り, 「、申込や支払いの締め切り」, was taken out at the user's call, 2026-12-07; 電話, 「電話をかける」: taken out with the
+      // phone number at the user's call, 2026-12-04)
       // (ラベルの既定: its words, 「ラベルを選ぶと長さと場所が入ります。名前の言葉でラベルを自動で選べます。」, taken out at the
       // user's call, 2026-12-03, and its name, there alone after that, taken out too the same day; tools/REMOVED.md)
     ]],

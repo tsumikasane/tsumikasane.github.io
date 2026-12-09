@@ -41,7 +41,8 @@ const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator
 // a form (plan / ed): its 通知 row's name; 通知アラーム, the fields taken out and their words anywhere in the sheet; from its
 // 場所 down, the row under it, what is in it and the room above it (and above 場所); sideways scroll
 const form = (p, f) => p.evaluate(({ f, IDS, GONE }) => {
-  const top = document.getElementById(f + "Place")?.closest(".cal3-place"), box = top?.parentElement, sheet = document.getElementById("daySheet");
+  // (場所 itself: its row, with 地図 and 経路 beside it, taken out at the user's call, 2026-12-09)
+  const top = document.getElementById(f + "Place"), box = top?.parentElement, sheet = document.getElementById("daySheet");
   const shown = (x) => x.getClientRects().length > 0, kids = box ? [...box.children].filter(shown) : [], i = kids.indexOf(top);
   const gapOf = (a, c) => Math.round(c.getBoundingClientRect().top - a.getBoundingClientRect().bottom), text = sheet.innerText;
   return { label: document.getElementById(f + "AlarmLabel")?.textContent ?? null, old: text.includes("通知アラーム"),

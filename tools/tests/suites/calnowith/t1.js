@@ -42,7 +42,8 @@ const closeSheet = async (p) => {
 // a form (plan / ed): the rows shown from 場所 down (from 支度 till that was taken out, 2026-12-07) and the room above each
 // (and above 場所); anything of いっしょの人 in it (its field, its list of people, a label or a placeholder naming it, its words)
 const form = (p, f) => p.evaluate((f) => {
-  const place = document.getElementById(f + "Place")?.closest(".cal3-place"), box = place?.parentElement, sheet = document.getElementById("daySheet");
+  // (場所 itself: its row, with 地図 and 経路 beside it, taken out at the user's call, 2026-12-09)
+  const place = document.getElementById(f + "Place"), box = place?.parentElement, sheet = document.getElementById("daySheet");
   const shown = (x) => x.getClientRects().length > 0, kids = box ? [...box.children].filter(shown) : [];
   const what = (x) => (x.matches("label") ? "label:" + x.getAttribute("for") : x.id || [...x.querySelectorAll("input, select, textarea, button")].map((y) => y.id).filter(Boolean).join(","));
   const i = kids.indexOf(place);

@@ -29,7 +29,9 @@ const EVENTS = [
   { id: "e3", title: "ランチ", date: today, time: "11:30", endTime: "12:30", place: "駅前カフェ", travel: 15, createdAt: 3 },
   { id: "e4", title: "授業", date: today, time: "12:30", endTime: "13:45", createdAt: 4 },
 ];
-const HELP_ROW = ["予定を入れる", "場所", "地図や経路を開く。"]; // (「帰りの移動時間・支度」 till 帰りの移動時間 was taken out, 2026-12-04; 「支度」 till 支度 was, 2026-12-07)
+// (「場所」 「地図や経路を開く。」, 予定を入れる's last: taken out with 場所's 地図 and 経路 at the user's call, 2026-12-09. It was
+// 「帰りの移動時間・支度」 till 帰りの移動時間 was taken out, 2026-12-04; 「支度」 till 支度 was, 2026-12-07)
+const putOk = (rows) => rows.some((r) => r[0] === "予定を入れる") && !rows.some((r) => r[0] === "予定を入れる" && r[1] === "場所");
 const EVE_OFF = "前の晩に、あしたの予定とバイトを1つの通知でお知らせします。予定がない日は届きません。"; // (「バイト・持ち物」 till 持ち物・準備 was taken out, 2026-12-07)
 const SHIFT = [{ id: "h1", date: today, start: "17:00", end: "21:00", rest: 0, createdAt: 1 }];
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
@@ -46,7 +48,8 @@ const closeSheet = async (p) => {
 // a form (plan / ed): the rows shown from 場所 on, with the room above each; anything of 移動時間 in it (its field, its
 // foot, a label naming it alone, 「…に出発」, 「…までの移動時間を、前と同じ…」)
 const form = (p, f) => p.evaluate((f) => {
-  const place = document.getElementById(f + "Place")?.closest(".cal3-place"), box = place?.parentElement, sheet = document.getElementById("daySheet");
+  // (場所 itself: its row, with 地図 and 経路 beside it, taken out at the user's call, 2026-12-09)
+  const place = document.getElementById(f + "Place"), box = place?.parentElement, sheet = document.getElementById("daySheet");
   const shown = (x) => x.getClientRects().length > 0, kids = box ? [...box.children].filter(shown) : [];
   const what = (x) => (x.matches("label") ? "label:" + x.getAttribute("for") : x.id || [...x.querySelectorAll("input, select, textarea, button")].map((y) => y.id).filter(Boolean).join(","));
   const i = kids.indexOf(place);
@@ -175,8 +178,8 @@ const hold = async (p, md, title, k) => {
   await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
   await p.click("#cal18HelpOpen"); await wait(p, 400);
   const rows = await help(p);
-  ok(rows.some((r) => JSON.stringify(r) === JSON.stringify(HELP_ROW)) && !rows.some((r) => /出発|移動時間|支度/.test(r[1] + r[2])),
-    "13. カレンダーでできること: 「場所」「地図や経路を開く。」, no 移動時間・出発 (nor 帰りの移動時間), no 支度", rows.filter((r) => r[0] === "予定を入れる"));
+  ok(putOk(rows) && !rows.some((r) => /出発|移動時間|支度/.test(r[1] + r[2])),
+    "13. カレンダーでできること: no 移動時間・出発 (nor 帰りの移動時間), no 支度 (nor 「場所」, 2026-12-09)", rows.filter((r) => r[0] === "予定を入れる"));
   await closeSheet(p);
 
   // 14. 週: no way there (ランチ's, 面接's, 買い物's); no way back (面接's 15:00–15:20 till 帰りの移動時間 was taken out, 2026-12-04)

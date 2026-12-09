@@ -22,7 +22,9 @@ const EVENTS = [
   { id: "e1", title: "ゼミ", date: today, time: "10:00", endTime: "11:30", place: "研究棟", createdAt: 1 },
   { id: "e2", title: "面接", date: "2026-12-08", time: "14:00", endTime: "15:00", place: "本社", tel: "03-1234-5678", resv: "AB-1234", memo: "履歴書を持っていく", createdAt: 2 },
 ];
-const ROW = ["場所", "地図や経路を開く。"]; // (URL: taken out, 2026-12-03; 電話, 電話をかける: with the phone number, 2026-12-04; 締め切り: 2026-12-07)
+// (「場所」 「地図や経路を開く。」: taken out with 場所's 地図 and 経路 at the user's call, 2026-12-09. URL: taken out,
+// 2026-12-03; 電話, 電話をかける: with the phone number, 2026-12-04; 締め切り: 2026-12-07)
+const putOk = (rows) => rows.some((r) => r[0] === "予定を入れる") && !rows.some((r) => r[0] === "予定を入れる" && r[1] === "場所");
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
@@ -36,7 +38,8 @@ const closeSheet = async (p) => {
 // a form (plan / ed) from its 場所 down (from its 支度の時間 till that was taken out, 2026-12-07; from its 費用 till 2026-12-04;
 // from its URL till 2026-12-03): the row under it, what is in it and the room above it (and above 場所); 予約番号 anywhere in it
 const form = (p, f) => p.evaluate((f) => {
-  const top = document.getElementById(f + "Place")?.closest(".cal3-place"), box = top?.parentElement, sheet = document.getElementById("daySheet");
+  // (場所 itself: its row, with 地図 and 経路 beside it, taken out at the user's call, 2026-12-09)
+  const top = document.getElementById(f + "Place"), box = top?.parentElement, sheet = document.getElementById("daySheet");
   const shown = (x) => x.getClientRects().length > 0, kids = box ? [...box.children].filter(shown) : [], i = kids.indexOf(top);
   const gapOf = (a, c) => Math.round(c.getBoundingClientRect().top - a.getBoundingClientRect().bottom);
   const fields = box ? [...box.querySelectorAll("input, select, textarea")] : [];
@@ -123,8 +126,8 @@ const openPlan = async (p, md, title) => {
   await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
   await p.click("#cal18HelpOpen"); await wait(p, 400);
   const rows = await help(p);
-  ok(rows.some((r) => r[0] === "予定を入れる" && r[1] === ROW[0] && r[2] === ROW[1]) && !rows.some((r) => /予約番号/.test(r[1] + r[2])),
-    "10. カレンダーでできること: 「場所」, 予約番号 not in it", rows.filter((r) => /場所|予約/.test(r[1] + r[2])));
+  ok(putOk(rows) && !rows.some((r) => /予約番号/.test(r[1] + r[2])),
+    "10. カレンダーでできること: 予約番号 not in it (nor 「場所」, 2026-12-09)", rows.filter((r) => /場所|予約/.test(r[1] + r[2])));
   await p.fill("#cal18HelpFind", "予約番号"); await wait(p, 300);
   const none = await txt(p, "#cal18HelpList");
   await p.fill("#cal18HelpFind", "締め切り"); await wait(p, 300);
