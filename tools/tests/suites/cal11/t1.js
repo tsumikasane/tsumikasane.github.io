@@ -92,17 +92,19 @@ let b;
   ok(!(await p.isVisible(".cal11-study")), "③ none for a plan not of study, nor to come");
   await closeSheet(p);
 
-  // ④⑤⑥ a new plan
+  // ④⑥ a new plan (⑤ 夜中の時刻: taken out at the user's call, 2026-12-09, tools/REMOVED.md)
   await p.click("#calAdd"); await p.waitForTimeout(700);
   await p.fill("#planTitle", "歯医者");
   await setVal(p, "planDate", "2026-11-21"); await p.waitForTimeout(200);
   ok(await p.isVisible("#planDup") && (await txt(p, "#planDup")) === "11月21日（土）には、もう「歯医者」（10:00〜11:00）があります", "⑥ the same plan said", await txt(p, "#planDup"));
   await p.fill("#planTitle", "掃除"); await p.waitForTimeout(150);
   ok(await p.isHidden("#planDup"), "⑥ none for another name");
+  // ⑤ (taken out, 2026-12-09) at 2:00: nothing under the time (no 夜中の 2時の予定です。 nor 午後の 14:00 にする), the time as
+  // put in; 14:00 then put in by hand (saved with ② below)
   await setVal(p, "planTime", "02:00"); await p.waitForTimeout(200);
-  ok(await p.isVisible("#planNight") && (await txt(p, "#planNight")).startsWith("夜中の 2時の予定です。"), "⑤ the night asked about", await txt(p, "#planNight"));
-  await p.click('#planNight [data-k="night-pm"]'); await p.waitForTimeout(300);
-  ok((await p.inputValue("#planTime")) === "14:00" && (await p.inputValue("#planEndTime")) === "15:00" && await p.isHidden("#planNight"), "⑤ 午後の 14:00", [await p.inputValue("#planTime"), await p.inputValue("#planEndTime")]);
+  ok(!(await p.$('#planNight, .cal11-night, [data-k="night-pm"]')) && !/夜中の|午後の\s*\d/.test(await txt(p, "#daySheet")) && (await p.inputValue("#planTime")) === "02:00" && (await p.inputValue("#planEndTime")) === "03:00", "⑤ (taken out) nothing under 2:00, as put in", [await p.inputValue("#planTime"), await p.inputValue("#planEndTime")]);
+  await setVal(p, "planTime", "14:00"); await p.waitForTimeout(200);
+  ok((await p.inputValue("#planTime")) === "14:00" && (await p.inputValue("#planEndTime")) === "15:00", "14:00 put in, the end with it", [await p.inputValue("#planTime"), await p.inputValue("#planEndTime")]);
   ok(await p.isHidden("#planUntilQuick"), "④ none while it does not repeat");
   await p.selectOption("#planRepeat", "weekly"); await p.waitForTimeout(300);
   const chips = await p.evaluate(() => [...document.querySelectorAll("#planUntilQuick [data-until]")].map((x) => x.dataset.until).join(","));

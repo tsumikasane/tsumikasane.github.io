@@ -4324,7 +4324,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 /* ⑦ スタンプを選ぶ */
 .cal10-stamps { display: grid; gap: 8px; }
 .cal10-palette { display: flex; flex-wrap: wrap; gap: 4px; }
-/* カレンダー その11: ① 1週間のひな形 (under the day's), ③ 勉強の記録に, ⑨ 日付で探す (⑦ 参加する: taken out at the user's call, 2026-11-23; ⑧ 電話をかける, .cal11-quick, and the forms' phone number: 2026-12-04; ⑩ 集合: 2026-12-03; tools/REMOVED.md) */
+/* カレンダー その11: ① 1週間のひな形 (under the day's), ③ 勉強の記録に, ⑨ 日付で探す (⑦ 参加する: taken out at the user's call, 2026-11-23; ⑧ 電話をかける, .cal11-quick, and the forms' phone number: 2026-12-04; ⑩ 集合: 2026-12-03; ⑤ 夜中の時刻 and its 午後の ○ にする, .cal11-night: 2026-12-09; tools/REMOVED.md) */
 .cal11-week-head { margin: 6px 0 0; padding-top: 12px; border-top: 1px solid var(--line); font-weight: 600; }
 .cal11-study { display: grid; gap: 8px; margin-bottom: 12px; }
 .cal11-study p { margin: 0; }
@@ -4333,7 +4333,6 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal11-study-row .btn { flex: none; white-space: nowrap; }
 .cal11-study .link-btn { justify-self: start; min-height: 44px; padding-inline: 0; }
 .cal11-date { margin-bottom: 12px; }
-.cal11-night .link-btn { display: inline; min-height: 0; padding: 0; font: inherit; font-weight: 600; }
 /* カレンダー その12: (① 空き時間を送る: taken out, 2026-12-02) ④ いまの授業・次の授業, ⑤ 次の回までにやること, ⑥ この回はお知らせしない, ⑦ 移動が間に合わない, ⑨ お知らせする日, ⑩ 待ち合わせの連絡 (⑧ 声で入れる taken out, 2026-11-23) */
 .cal12-tt { display: grid; gap: 4px; margin-bottom: 12px; }
 .cal12-tt p { display: flex; gap: 8px; margin: 0; overflow-wrap: anywhere; }
@@ -25138,7 +25137,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 2:40"; // 1072582b (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 2:49"; // 49672528 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -33266,7 +33265,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     foot.textContent = foot.hidden ? "" : words ? `この日は「${words}」と出ます（誕生日なら生まれた年を入れてください）` : "誕生日なら生まれた年、記念日ならはじめの年を入れると、何歳・何周年かが出ます";
     cal9SyncRepeat(f); // (その9 ① 間隔を決める…)
     cal10SyncNths(f); // (その10 ① 第2・第4; ⑩ 支度: taken out, 2026-12-07)
-    cal11SyncRows(f); // (その11 ④ いつまで, ⑤ 夜中, ⑥ 同じ予定; ⑩ 集合: taken out, 2026-12-03)
+    cal11SyncRows(f); // (その11 ④ いつまで, ⑥ 同じ予定; ⑤ 夜中: taken out, 2026-12-09; ⑩ 集合: taken out, 2026-12-03)
     cal12SyncRows(f); // (その12 ⑦ 移動が間に合わない; ③ 帰る時刻: taken out, 2026-12-07)
     cal13SyncRows(f); // (その13 ④ 土日・祝日のとき)
     cal14SyncRows(f); // (その14 ① だいたいの時間)
@@ -34554,7 +34553,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ---------- カレンダー その11 ①〜⑩ (the user's calls, 2026-11-14): a week's plans kept as a ひな形 (①), a plan's own word
   // in its notification (②), a class that is over put in 勉強 (③), いつまで at a press (④), a time in the night asked about
-  // (⑤), the same plan put in twice said before it is (⑥), a plan online and joined at a press (⑦, taken out 2026-11-23), a phone number to call
+  // (⑤, taken out at the user's call, 2026-12-09), the same plan put in twice said before it is (⑥), a plan online and joined at a press (⑦, taken out 2026-11-23), a phone number to call
   // (⑧, taken out 2026-12-04) and a day found by its date (⑨) (when and where to meet before a plan, ⑩: taken out at the user's call,
   // 2026-12-03, tools/REMOVED.md) ----------
   // (what was there calls in here; before this part has run, as the page opens, these do nothing: those it calls are
@@ -34669,21 +34668,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       onclick: () => { const t = $(f + "Times3"); if (t) t.value = ""; cal3CountLive[f] = false; putWhen(f, "Until", v); syncPlanRows(f); } }, w)));
   }
 
-  // ⑤ 夜中の時刻: a start from 0:00 to 4:59 asked about under the time (午後の間違い?), the same time in the afternoon at a
-  // press (the end moving with it, as it does)
-  for (const f of ["plan", "ed"]) {
-    $(f + "Clash").after(el("p", { class: "full plan-clash cal11-night", id: f + "Night", role: "status", hidden: true }));
-    for (const type of ["input", "change"]) $(f + "Time").addEventListener(type, () => cal11SyncNight(f));
-  }
-  function cal11SyncNight(f) {
-    if (!calEleven) return;
-    const t = $(f + "Time").value, p = $(f + "Night"), m = isHm(t) ? minOf(t) : null, night = m !== null && m < 5 * 60 && !$(f + "AllDay")?.checked;
-    p.hidden = !night;
-    if (!night) { p.replaceChildren(); return; }
-    const pm = atMin(m + 720);
-    setChildren(p, el("span", {}, `夜中の ${Math.floor(m / 60)}時${m % 60 ? (m % 60) + "分" : ""}の予定です。`), " ",
-      el("button", { type: "button", class: "link-btn", "data-k": "night-pm", onclick: () => { putWhen(f, "Time", pm); cal11SyncNight(f); } }, `午後の ${pm} にする`));
-  }
+  // (⑤ 夜中の時刻: a start from 0:00 to 4:59 said under the time, 「夜中の ○時の予定です。」, with 午後の ○ にする, the same
+  // time in the afternoon at a press: taken out at the user's call, 2026-12-09, tools/REMOVED.md. A time in the night
+  // stays as it is put in)
 
   // ⑥ 同じ予定がもうあります: a new plan's name already a plan's on its day, said under the name (not for a copy: meant)
   $("planTitle").after(el("p", { class: "full plan-clash cal11-dup", id: "planDup", role: "status", hidden: true }));
@@ -34729,7 +34716,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function cal11SyncRows(f) {
     if (!calEleven) return;
-    cal11SyncUntil(f); cal11SyncNight(f); cal11SyncSay(f); // (⑩ 集合: taken out, 2026-12-03)
+    cal11SyncUntil(f); cal11SyncSay(f); // (⑤ 夜中の時刻: taken out, 2026-12-09; ⑩ 集合: taken out, 2026-12-03)
     if (f === "plan") cal11SyncDup();
   }
   for (const f of ["plan", "ed"]) {
