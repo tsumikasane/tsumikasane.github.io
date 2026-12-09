@@ -30,15 +30,6 @@ const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone
 const T = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
 // the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
 const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
-// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
-// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
-const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
-async function putBack(p, kept) {
-  const q = await p.context().newPage();
-  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
-  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
-  await q.close(); await p.waitForTimeout(600);
-}
 (async () => {
   const b = await chromium.launch();
   const p = await open(b, "2026-11-11T08:30:00+09:00");
@@ -100,23 +91,16 @@ async function putBack(p, kept) {
   await p.click("#sheetCancel"); await p.waitForTimeout(500);
   await p.evaluate(() => { if (document.getElementById("discardAsk")?.open) document.getElementById("discardYes").click(); }); await p.waitForTimeout(300);
 
-  // ---- ④ 混んでいる日をならす: three of 2 hours on 11/16, brought forward
+  // ---- ④ 混んでいる日をならす: taken out at the user's call (2026-12-09, tools/REMOVED.md): not in その他, even with three
+  // of 2 hours on 11/16, and they stay there; お知らせを止める and 残りの推移 kept
   for (const [i, n] of [["l1", "発表の練習"], ["l2", "論文を読む"], ["l3", "資料を作る"]]) await W(p, "add", { id: i, text: n, due: "2026-11-16", mins: 120, createdAt: T("2026-11-05", "09:00") });
   await p.waitForTimeout(300);
-  const plan = await W(p, "plan");
-  ok(plan.length >= 1 && plan.every((m) => m.from === "2026-11-16" && m.to < "2026-11-16" && m.to >= "2026-11-11"), "④ brought forward from 11/16", plan);
-  await menu(p, "混んでいる日をならす");
-  ok((await sheetTitle(p)) === "混んでいる日をならす" && (await p.evaluate(() => document.querySelectorAll(".td15-move").length)) === plan.length, "④ the plan shown");
-  if (plan.length > 1) { await p.locator(".td15-move input").last().uncheck(); await p.waitForTimeout(100); }
-  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the rest put back, for what follows)
-  const kept4 = await keep(p);
-  await p.locator("#tdPanelBody .td-plan-go button").click(); await p.waitForTimeout(500);
-  const movedTo = (await ls(p, "todos")).filter((t) => ["発表の練習", "論文を読む", "資料を作る"].includes(t.text) && t.due !== "2026-11-16").length;
-  ok(movedTo === Math.max(1, plan.length - 1) && (await status(p)).includes("前に動かして"), "④ the ticked ones moved", [movedTo, await status(p)]);
-  ok(await noUndo(p), "④ said, with no 元に戻す");
-  await putBack(p, kept4);
-  ok((await ls(p, "todos")).filter((t) => ["発表の練習", "論文を読む", "資料を作る"].includes(t.text)).every((t) => t.due === "2026-11-16"), "④ (put back as it was kept)");
-  await closeSheet(p);
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const more4 = await items(p);
+  ok(!more4.some((x) => /混んでいる日|ならす/.test(x)) && more4.some((x) => x.startsWith("ToDoのお知らせを止める")) && more4.some((x) => x.includes("残りの推移")),
+    "④ その他: no 混んでいる日をならす; お知らせを止める and 残りの推移 kept", more4);
+  await p.click("#todoMenuNo"); await p.waitForTimeout(300);
+  ok((await ls(p, "todos")).filter((t) => ["発表の練習", "論文を読む", "資料を作る"].includes(t.text)).every((t) => t.due === "2026-11-16"), "④ the three left on 11/16");
 
   // ---- ⑤ リストをまとめる (バイト into 大学)
   await p.locator("#todoTabs button", { hasText: "バイト" }).click(); await p.waitForTimeout(400);
@@ -183,7 +167,8 @@ async function putBack(p, kept) {
   ok(!(await items(p)).some((x) => x.startsWith("つづき")), "⑩ not for a name with no number");
   await p.click("#todoMenuNo"); await p.waitForTimeout(300);
 
-  ok((await W(p, "guide")).includes("祝日はとばす") && (await W(p, "guide")).includes("残りの推移"), "the guide says them");
+  ok((await W(p, "guide")).includes("祝日はとばす") && (await W(p, "guide")).includes("残りの推移") && (await W(p, "guide")).includes("見積もりのくせ"), "the guide says them");
+  ok(!(await W(p, "guide")).includes("混んでいる日をならす"), "④ not in the guide (taken out, 2026-12-09)");
   ok(!p.errs.length, "no errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");
