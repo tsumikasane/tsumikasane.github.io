@@ -3,9 +3,9 @@
 // page, the only place they were). Without them: the tile's name, and 毎日記録するものを選ぶ right under it, no room left
 // where they were; light, dark, 320 wide; nothing out sideways. Kept: 毎日記録するものを選ぶ (pressed, つみかさね's settings
 // at 毎日記録するもの); with records kept lately, the tile as before (the kinds, 毎日記録するものを選ぶ); the like words of the
-// tiles beside it (続けている記録's 「2日続けて記録すると、何日続いているかがここに出ます」, ことしのまとめ's 「記録すると、
-// 2026年の合計がここに出ます」). The records as they were. No errors; the real notification server never asked. The records
-// are made up
+// tile beside it (続けている記録's 「2日続けて記録すると、何日続いているかがここに出ます」; ことしのまとめ's 「記録すると、
+// 2026年の合計がここに出ます」 taken out too, at the user's call, 2026-12-09: its name alone there, tsumiyearnowords). The
+// records as they were. No errors; the real notification server never asked. The records are made up
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -42,7 +42,7 @@ const look = (p) => p.evaluate((W) => {
     below: btn ? Math.round(r.bottom - btn.getBoundingClientRect().bottom) : null,
     kinds: [...tile.querySelectorAll(".h3-rec")].map((x) => x.dataset.k + (x.classList.contains("done") ? "+" : "")).sort().join(),
     streak: tx("h3streak").includes("2日続けて記録すると、何日続いているかがここに出ます"),
-    year: tx("h5year").includes("記録すると、2026年の合計がここに出ます"),
+    year: tx("h5year") === "ことしのまとめ", // (its words, 「記録すると、2026年の合計がここに出ます」, taken out, 2026-12-09: its name alone)
     wide: document.documentElement.scrollWidth > innerWidth,
   };
 }, WORDS);
@@ -54,7 +54,7 @@ const empty = (s) => !!s && s.tab === "tsumi" && !s.words && !s.sub && !s.big &&
   let p = await device(b);
   await seed(p, {}, "tsumi"); await wait(p, 1200);
   let s = await look(p);
-  ok(empty(s), "1. light, nothing kept nor picked: no words nor their line; 毎日記録するものを選ぶ right under the name; the like words beside it kept", s);
+  ok(empty(s), "1. light, nothing kept nor picked: no words nor their line; 毎日記録するものを選ぶ right under the name; 続けている記録's like words kept, ことしのまとめ its name alone", s);
   // 2. 毎日記録するものを選ぶ pressed: つみかさね's settings at 毎日記録するもの
   await p.click('#tsTiles [data-tile="h3recs"] .h3-recs-set'); await wait(p, 900);
   const there = await p.evaluate(() => { const h = document.getElementById("recRemindKindsHead"), r = h?.getBoundingClientRect(); return !!h && r.top > 0 && r.top < 320; });

@@ -62,10 +62,11 @@ async function device(b, when) {
   ok(about.menu && !about.items.includes("このタイルについて") && about.items.includes("タイルの設定") && !about.guide, "7. its menu: no このタイルについて (taken out at the user's call, 2026-12-07)", about);
   await p.keyboard.press("Escape"); await wait(p, 400);
 
-  // 8. つみかさね's ことしのまとめ kept (with nothing yet, 「記録すると、2026年の合計がここに出ます」)
+  // 8. つみかさね's ことしのまとめ kept (with nothing yet, its name alone: its words, 「記録すると、2026年の合計がここに出ます」,
+  // taken out at the user's call, 2026-12-09, tools/REMOVED.md; tsumiyearnowords)
   await p.click('.menu button[data-tab="tsumi"]'); await wait(p, 800);
   const year = await p.evaluate(() => document.querySelector('#tsTiles .tile[data-tile="h5year"]')?.innerText.replace(/\s+/g, "") ?? null);
-  ok(!!year && year.includes("記録すると、2026年の合計がここに出ます"), "8. つみかさね's ことしのまとめ (with nothing yet, 「記録すると、2026年の合計がここに出ます」) kept", year);
+  ok(year === "ことしのまとめ", "8. つみかさね's ことしのまとめ kept (with nothing yet, its name alone: its words taken out, 2026-12-09)", year);
   ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // ---- 9. 2026-12-31 22:00, the year's last day: 「99%」 alone, nothing under the ring (its 「きょうが最後の日」 taken out,
