@@ -5,7 +5,8 @@
 // they were, the wheels whole on screen. A screen reader still names the sheet 月を選ぶ. 完了 goes to the month in the band,
 // キャンセル and Esc leave it as it was. The sheets opened after it keep their words on the bar (a day's plans, the
 // calendar's settings, ルーティーン's 日付を選ぶ). The plans as they were; 320 wide, no sideways scroll; no page errors;
-// the real notification server never asked
+// the real notification server never asked. (キャンセル, on the bar's left: taken out at the user's call too, 2026-12-09,
+// calnompcancel: 完了 alone on the bar since, the picker put away without it by a tap above it or Esc)
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -29,12 +30,12 @@ const bar = (p) => p.evaluate(() => {
   const mv = document.getElementById("monthView");
   return { open: sheet.open, month: !mv.hidden, words: shown.map((x) => x.textContent.trim()), title: t.textContent, label: t.getAttribute("aria-label"),
     said: /月を選ぶ/.test(sheet.innerText), head: Math.round(hr.height),
-    sides: !c.hidden && !d.hidden && r(c).left - hr.left < 40 && hr.right - r(d).right < 40 && Math.abs((r(c).top + r(c).bottom) - (r(d).top + r(d).bottom)) < 3,
+    sides: c.hidden && !d.hidden && hr.right - r(d).right < 40 && r(d).left > hr.left + hr.width / 2, // (完了 alone, on the right: キャンセル taken out, 2026-12-09)
     wheelsTop: Math.round(r(w).top - hr.bottom), whole: r(w).height > 100 && r(w).top >= sr.top - .5 && r(w).bottom <= Math.min(sr.bottom, innerHeight) + .5,
     wide: document.documentElement.scrollWidth > innerWidth || sheet.scrollWidth > sheet.clientWidth, focus: document.activeElement?.id || document.activeElement?.tagName };
 });
 const named = async (p, name) => p.getByRole("dialog", { name, exact: true }).count();
-const bare = (a) => a.open && a.month && JSON.stringify(a.words) === '["キャンセル","完了"]' && a.title === "" && !a.said && a.sides;
+const bare = (a) => a.open && a.month && JSON.stringify(a.words) === '["完了"]' && a.title === "" && !a.said && a.sides;
 const month = (p) => p.evaluate(() => document.getElementById("calMonthName")?.textContent || "");
 const sheetOpen = (p) => p.evaluate(() => document.getElementById("daySheet").open);
 const openPicker = async (p) => { await p.click("#calMonthBtn"); await wait(p, 800); return bar(p); };
@@ -50,9 +51,9 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
 (async () => {
   const b = await chromium.launch();
   let p = await device(b);
-  // 1. from 月: キャンセル and 完了 alone on the bar, nothing between them; the bar and the wheels where they were
+  // 1. from 月: 完了 alone on the bar, nothing beside it; the bar and the wheels where they were
   let a = await openPicker(p);
-  ok(bare(a), "1. 月: キャンセル and 完了 alone on the bar, nothing between them (no 「月を選ぶ」 on the sheet)", a);
+  ok(bare(a), "1. 月: 完了 alone on the bar, on the right, nothing beside it (no 「月を選ぶ」 on the sheet)", a);
   ok(a.head >= 52 && a.head <= 64 && a.wheelsTop >= 0 && a.wheelsTop <= 24 && a.whole && !a.wide, "1. the bar as high as before, the wheels under it and whole on screen, no sideways scroll", a);
   // 2. a screen reader still names it 月を選ぶ
   ok(a.label === "月を選ぶ" && (await named(p, "月を選ぶ")) === 1, "2. a screen reader still names the sheet 月を選ぶ", { label: a.label, named: await named(p, "月を選ぶ") });
@@ -60,30 +61,30 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
   // 3. turned to 2027年3月: still nothing between them; 完了 goes there
   await p.click("#mpY-2027"); await wait(p, 500); await p.click("#mpM-3"); await wait(p, 600);
   a = await bar(p);
-  ok(bare(a), "3. turned to 2027年3月: still nothing between キャンセル and 完了", a);
+  ok(bare(a), "3. turned to 2027年3月: still 完了 alone on the bar", a);
   await p.click("#sheetDone"); await wait(p, 800);
   ok((await month(p)).includes("2027年3月") && !(await sheetOpen(p)), "3. 完了: the calendar at 2027年3月", await month(p));
-  // 4. キャンセル leaves it as it was
+  // 4. a tap above it leaves it as it was (キャンセル, which did the same: taken out, 2026-12-09)
   a = await openPicker(p);
-  ok(bare(a), "4. opened again: nothing between キャンセル and 完了", a);
+  ok(bare(a), "4. opened again: 完了 alone on the bar", a);
   await p.click("#mpM-8"); await wait(p, 600);
-  await p.click("#sheetCancel"); await wait(p, 800);
-  ok((await month(p)).includes("2027年3月") && !(await sheetOpen(p)), "4. キャンセル: as it was (2027年3月)", await month(p));
+  await p.mouse.click(200, 40); await wait(p, 800);
+  ok((await month(p)).includes("2027年3月") && !(await sheetOpen(p)), "4. a tap above it: as it was (2027年3月)", await month(p));
   // 5. by keys: Enter on the month's name opens it, the title focused (no words, still named); Esc leaves it as it was
   await p.focus("#calMonthBtn"); await p.keyboard.press("Enter"); await wait(p, 800);
   a = await bar(p);
-  ok(bare(a) && a.focus === "sheetTitle" && (await named(p, "月を選ぶ")) === 1, "5. by keys: opened with nothing between キャンセル and 完了, the title focused, still named 月を選ぶ", a);
+  ok(bare(a) && a.focus === "sheetTitle" && (await named(p, "月を選ぶ")) === 1, "5. by keys: opened with 完了 alone on the bar, the title focused, still named 月を選ぶ", a);
   await p.keyboard.press("ArrowDown"); await wait(p, 300);
   await p.keyboard.press("Escape"); await wait(p, 800);
   ok((await month(p)).includes("2027年3月") && !(await sheetOpen(p)), "5. Esc: as it was (2027年3月)", await month(p));
-  // 6. back to this month by the wheels; from 週 too, nothing between them
+  // 6. back to this month by the wheels; from 週 too, 完了 alone
   await openPicker(p); await p.click("#mpY-2026"); await wait(p, 500); await p.click("#mpM-11"); await wait(p, 600);
   await p.click("#sheetDone"); await wait(p, 800);
   ok((await month(p)).includes("2026年11月"), "6. back to 2026年11月 by the wheels", await month(p));
   await p.click('#calViews button[data-view="week"]'); await wait(p, 600);
   a = await openPicker(p);
-  ok(bare(a) && a.label === "月を選ぶ" && a.whole, "6. 週: nothing between キャンセル and 完了, still named 月を選ぶ", a);
-  await p.click("#sheetCancel"); await wait(p, 800);
+  ok(bare(a) && a.label === "月を選ぶ" && a.whole, "6. 週: 完了 alone on the bar, still named 月を選ぶ", a);
+  await p.keyboard.press("Escape"); await wait(p, 800);
   await p.click('#calViews button[data-view="month"]'); await wait(p, 600);
   // 7. the sheets opened after it keep their words: a day's plans, the calendar's settings
   await p.click('#calGrid .cal-day[aria-label^="11月10日"]'); await wait(p, 800);
@@ -108,7 +109,7 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
   // 10. 320 wide
   p = await device(b, { viewport: { width: 320, height: 640 } });
   a = await openPicker(p);
-  ok(bare(a) && a.whole && !a.wide, "10. 320 wide: キャンセル and 完了 alone on the bar, the wheels whole, no sideways scroll", a);
+  ok(bare(a) && a.whole && !a.wide, "10. 320 wide: 完了 alone on the bar, the wheels whole, no sideways scroll", a);
   await p.screenshot({ path: out + "/picker-320.png" });
   await done(p);
   ok(!errs.length && !real.length, "11. no page errors, the real notification server never asked", { errs, real });

@@ -4,7 +4,9 @@
 // the month on their wheels and nothing under them (no button, no card, no words of 今月に戻る), the wheels whole on
 // screen; 完了 still goes to the month in the band (in 週, today when it is this month), キャンセル leaves it as it was, and
 // back to this month by the wheels; the calendar's tab pressed again still comes back to today (kept). The plans as they
-// were; 320 wide, no sideways scroll; no page errors; the real notification server never asked
+// were; 320 wide, no sideways scroll; no page errors; the real notification server never asked. (キャンセル, on the bar's
+// left: taken out at the user's call too, 2026-12-09, calnompcancel: 完了 alone on the bar since, the picker put away
+// without it by a tap above it)
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -49,7 +51,7 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
   let p = await device(b);
   // 1. from 月 (2026年11月): the bar as before, the two wheels at 2026年11月, nothing under them
   let a = await openPicker(p);
-  ok(a.open && a.title === "" && a.cancel === "キャンセル" && a.done === "完了" && a.cols === 2 && JSON.stringify(a.band) === '["2026年","11月"]', "1. the picker as before: キャンセル and 完了 (「月を選ぶ」 between them: taken out too, 2026-12-03), the wheels at 2026年11月", a);
+  ok(a.open && a.title === "" && a.cancel === null && a.done === "完了" && a.cols === 2 && JSON.stringify(a.band) === '["2026年","11月"]', "1. the picker: 完了 alone on its bar (キャンセル: taken out, 2026-12-09; 「月を選ぶ」: taken out too, 2026-12-03), the wheels at 2026年11月", a);
   ok(bare(a), "1. under the wheels: nothing (no 今月に戻る, no card, no words of it)", { order: a.order, btn: a.btn, said: a.said });
   ok(a.whole && !a.wide, "1. the wheels whole on screen, no sideways scroll", a);
   await p.screenshot({ path: out + "/picker-393.png" });
@@ -59,12 +61,12 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
   ok(bare(a) && JSON.stringify(a.band) === '["2027年","3月"]', "2. turned to 2027年3月: still nothing under the wheels", a);
   await p.click("#sheetDone"); await wait(p, 800);
   ok((await month(p)).includes("2027年3月") && !(await sheetOpen(p)), "2. 完了: the calendar at 2027年3月", await month(p));
-  // 3. キャンセル leaves it as it was
+  // 3. a tap above it leaves it as it was (キャンセル, which did the same: taken out, 2026-12-09)
   a = await openPicker(p);
   ok(bare(a) && JSON.stringify(a.band) === '["2027年","3月"]', "3. opened again at 2027年3月, nothing under the wheels", a);
   await p.click("#mpM-8"); await wait(p, 600);
-  await p.click("#sheetCancel"); await wait(p, 800);
-  ok((await month(p)).includes("2027年3月") && !(await sheetOpen(p)), "3. キャンセル: as it was (2027年3月)", await month(p));
+  await p.mouse.click(200, 40); await wait(p, 800);
+  ok((await month(p)).includes("2027年3月") && !(await sheetOpen(p)), "3. a tap above it: as it was (2027年3月)", await month(p));
   // 4. back to this month by the wheels
   await openPicker(p); await turn(p, 2026, 11);
   await p.click("#sheetDone"); await wait(p, 800);

@@ -10029,8 +10029,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       <div class="find-groups" id="findList"></div>
     </div>
     <!-- another month, from the month's name on the calendar: the year and the month on wheels (the user's call: as a
-         calendar app they showed), 完了 on the bar going there and キャンセル leaving it as it was (今月に戻る under them,
-         back to this month: taken out at the user's call, 2026-12-03, tools/REMOVED.md) -->
+         calendar app they showed), 完了 alone on the bar going there; the sheet put away (pulled down, a tap above it, Esc)
+         leaves it as it was (キャンセル on the bar's left, doing the same: taken out at the user's call, 2026-12-09; 今月に戻る
+         under them, back to this month: taken out at the user's call, 2026-12-03; tools/REMOVED.md) -->
     <div class="sheet-view" id="monthView" hidden>
       <div class="card mp-wheels" id="mpWheels"></div>
     </div>
@@ -18792,7 +18793,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const sheetMode = () => (calPanel ? "calpanel" : tdPanel ? "tdpanel" : tdReviewOpen ? "tdreview" : alarmFor ? "alarm" : findOpen ? "find" : monthPick ? "month" : dayPick ? "dayp" : goalNew ? "goal" : mandalaGoal ? "chart" : settingsFrom ? "settings" : planNew ? "plan" : todoNew ? "todo" : recEdit ? "rec" : editingId ? "edit" : "day");
   // the form under a plan's 通知アラーム: what is kept and asked about as for the form itself (drafts, changes not saved)
   const formMode = () => { const m = sheetMode(); return m === "alarm" ? (alarmFor === "ed" ? "edit" : "plan") : m; };
-  // the bar on top: 完了 over the day's list, the settings and a chart; キャンセル and 保存 over an event's or an entry's edit form, as iOS edit sheets have, and キャンセル and 追加 over a new goal or plan; 戻る over the settings when a day's
+  // the bar on top: 完了 over the day's list, the settings, a chart and the month picker (whose キャンセル was taken out at
+  // the user's call, 2026-12-09, tools/REMOVED.md); キャンセル and 保存 over an event's or an entry's edit form, as iOS edit sheets have, and キャンセル and 追加 over a new goal or plan; 戻る over the settings when a day's
   // sheet led to them, and over a chart's cell to go back out of it
   function syncSheetHead() {
     const mode = sheetMode(), adding = mode === "goal" || mode === "plan" || mode === "todo", changing = mode === "edit" || mode === "rec";
@@ -18802,8 +18804,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("sheetDone").hidden = changing || adding || mode === "alarm"; $("sheetSave").hidden = mode !== "edit"; $("recSave").hidden = mode !== "rec";
     $("recSave").textContent = mode === "rec" && recEdit.fresh ? "追加" : "保存"; // (a new one from きょう)
     $("goalSave").hidden = mode !== "goal"; $("planSave").hidden = mode !== "plan"; $("todoSave").hidden = mode !== "todo";
-    $("sheetCancel").hidden = !(changing || adding || mode === "month" || mode === "dayp" || mode === "alarm" || (mode === "chart" && (mPath.length || chartFromDay)) || (mode === "settings" && settingsFrom === "day") || (mode === "day" && dayFromFind));
-    $("sheetCancel").textContent = mode === "todo" && todoAdded ? "閉じる" : changing || adding || mode === "month" || mode === "dayp" ? "キャンセル" : "戻る";
+    $("sheetCancel").hidden = !(changing || adding || mode === "dayp" || mode === "alarm" || (mode === "chart" && (mPath.length || chartFromDay)) || (mode === "settings" && settingsFrom === "day") || (mode === "day" && dayFromFind));
+    $("sheetCancel").textContent = mode === "todo" && todoAdded ? "閉じる" : changing || adding || mode === "dayp" ? "キャンセル" : "戻る";
     const rel = mode === "day" ? relLabel(calDay) : "";
     $("sheetTitle").textContent = mode === "calpanel" ? (calPanel === "wx" ? "天気" : calPanel === "tp" ? "あしたの準備" : "授業の時間割") : mode === "tdpanel" ? (tdPanel === "guide9" ? "できることの一覧" : tdPanel === "tmr10" ? "あしたやるを選ぶ" : tdPanel === "rep10" ? "繰り返しのToDo" : tdPanel === "bell10" ? "これから届くお知らせ" : tdPanel === "week" ? (todoFive && td5Month() ? "期限カレンダー" : "週の見通し") : todoEight && tdPanel === "some8" ? "いつかやる" : todoSeven && tdPanel === "board" ? "ボード" : todoSeven && tdPanel === "close7" ? "きょうのしめくくり" : todoSix && tdPanel === "week6" ? "今週やる" : todoSix && tdPanel === "import" ? "ToDoを取り込む" : todoFive && tdPanel === "risk" ? "間に合うかチェック" : tdPanel === "plan" ? "きょうの時間割" : tdPanel === "pick" ? "きょうやるを選ぶ" : tdPanel === "view" ? "絞り込みと並べ方" : tdPanel === "gap" ? "すき間時間" : tdPanel === "split" ? "日に分ける" : tdPanel === "shop" ? "買い物を終える" : "手つかずのToDo") : mode === "tdreview" ? "完了のふりかえり" : mode === "alarm" ? "通知" : mode === "find" ? "予定" : mode === "month" ? "" : mode === "dayp" ? "日付を選ぶ" : mode === "goal" ? "新しい目標" : mode === "plan" ? (planCopy ? "予定を複製" : "新しい予定") : mode === "todo" ? "新しいToDo" : mode === "chart" ? chartTitle()
       : mode === "settings" ? (settingsScope === "woMenu" ? "運動のメニュー" : settingsScope === "job" ? "バイトの設定" : "設定") : mode === "rec" ? (recEdit.fresh ? REC_NEW[recEdit.kind].title : REC_EDIT[recEdit.kind].title) : mode === "edit" ? "予定を編集" : (rel ? rel + "・" : "") + fmtMDW(calDay) + (holidayName(calDay) ? "・" + holidayName(calDay) : "");
@@ -19085,9 +19087,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   $("dayAdd").addEventListener("click", openPlanFromDay);
   $("dayTodoAdd").addEventListener("click", openNewTodoFromDay);
   // the month picker: the year and the month on wheels (the user's call: as a calendar app they showed), starting at the
-  // month on show; 完了 goes there (in 週 and 日, to its 1st, or today in this month), キャンセル or the sheet put away
-  // leaves the calendar as it was (今月に戻る, back to today: taken out at the user's call, 2026-12-03, tools/REMOVED.md). The
-  // years run thirty either side of this one (and as far as the month on show, should it be further)
+  // month on show; 完了 goes there (in 週 and 日, to its 1st, or today in this month), the sheet put away (pulled down, a
+  // tap above it, Esc) leaves the calendar as it was (キャンセル on its bar, doing the same: taken out at the user's call,
+  // 2026-12-09; 今月に戻る, back to today: taken out at the user's call, 2026-12-03; tools/REMOVED.md). The years run thirty
+  // either side of this one (and as far as the month on show, should it be further)
   let pickYM = null; // [year, month] in the wheels' band
   function openMonthPicker(byKey) {
     if (sheetEl.open) return;
@@ -19327,7 +19330,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // out of a chart's cell, or from an edit form or settings back to the day's list (or to the new plan that led to them)
   $("sheetCancel").addEventListener("click", () => {
     const mode = sheetMode();
-    if (mode === "month" || mode === "dayp") { closeSheet(); return; } // the calendar (the page with the day) as it was
+    if (mode === "dayp") { closeSheet(); return; } // the page with the day as it was (the month picker's, the calendar as it was: taken out, 2026-12-09)
     if (mode === "alarm") { alarmBack(); return; }
     if (mode === "goal") { clearGoalForm(); closeSheet(); } else if (mode === "plan") { clearPlanForm(); if (planFromDay) backToDay(); else closeSheet(); }
     else if (mode === "todo") { if (!todoAdded) clearTodoForm(); if (todoFromDay) backFromTodo(); else closeSheet(); } // 閉じる keeps what was typed, as a pull down does
@@ -25140,7 +25143,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 3:01"; // ecf07afd (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 3:12"; // 53170e00 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
