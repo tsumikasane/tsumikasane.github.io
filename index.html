@@ -4103,7 +4103,7 @@ ul.td-week > li { flex-direction: column; align-items: stretch; gap: 6px; }
 ul.td-week > li.none { color: var(--muted); }
 .td-week-head { display: flex; align-items: baseline; gap: 8px; }
 .td-week-head strong { font-weight: 600; }
-.td-week-head .sub { font-size: var(--t-sub); color: var(--muted); }
+.td-week-head .sub { font-size: var(--t-sub); color: var(--muted); } /* (期限を動かす's; 見通し's days without it since 2026-12-09) */
 .td-week-n { margin-inline-start: auto; font-size: var(--t-sub); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .td-week .bar-track { flex: none; height: 6px; }
 .td-week .bar-track i { background: var(--c-todo); }
@@ -25137,7 +25137,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月9日 22:28"; // 54e2bc96 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月9日 22:48"; // f824bfd4 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -31953,7 +31953,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // many (「0 件」 on a day with none: 「なし」 till the user's call, 2026-12-06), how long they take, a bar by how many,
   // and their names to open; その先 ○ 件 under them. (The words over them 「これから1週間
   // の（「○」の）ToDoです。」 with その7 ⑨'s 「期限を動かす」, and 「期限なし ○ 件」 under them: taken out at the user's call,
-  // 2026-12-06, tools/REMOVED.md)
+  // 2026-12-06, tools/REMOVED.md) Each day by its date, the first two as the rest (「きょう」「あした」 there, their dates
+  // small and grey beside them: taken out at the user's call, 2026-12-09, tools/REMOVED.md)
   function renderTdWeek() {
     if (todoSeven && td7Move.on) { renderTd7Move(); return; } // (その7 ⑨ 期限を動かす: nothing starts it now, see there)
     const live = todos.items.filter((t) => !t.done && inTodoTab(t) && typeof t.text === "string");
@@ -31964,7 +31965,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const most = Math.max(1, ...rows.map((r) => r.xs.length)), end = rows[6].d, after = live.filter((t) => isDay(t.due || "") && t.due > end).length;
     setChildren($("tdPanelBody"), todoFive ? td5WeekSeg() : null,
       el("ul", { class: "list card td-week" }, rows.map((r) => el("li", { class: r.xs.length ? null : "none" },
-        el("div", { class: "td-week-head" }, el("strong", {}, relLabel(r.d) || fmtMDW(r.d)), relLabel(r.d) ? el("span", { class: "sub" }, fmtMDW(r.d)) : null,
+        el("div", { class: "td-week-head" }, el("strong", {}, fmtMDW(r.d)),
           el("span", { class: "td-week-n" }, keepUnits(`${r.xs.length} 件` + (r.mins ? `・${durText(r.mins)}` : "")))),
         r.xs.length ? el("span", { class: "bar-track", "aria-hidden": "true" }, el("i", { style: `width: ${Math.round((r.xs.length / most) * 100)}%` })) : null,
         r.late ? el("span", { class: "sub warn" }, `期限切れ ${r.late} 件をふくむ`) : null,
@@ -44711,7 +44712,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // there (a repeat keeps its days, one put later is counted as put off), with 元に戻す; those later than the week or with
   // no 期限 can be put on a day too. 終わる goes back to it as it was. (Its button, 「期限を動かす」 over 見通し's days, was
   // taken out with the words there at the user's call, 2026-12-06, tools/REMOVED.md: nothing starts it now. The rest kept
-  // till the user says)
+  // till the user says, its days' 「きょう」「あした」 too: 見通し's taken out, 2026-12-09)
   let td7Move = { on: false, id: null, at: null };
   function renderTd7Move() {
     const name = todoTab ? todoLists.get(todoTab)?.name : "", live = todos.items.filter((t) => !t.done && inTodoTab(t) && td7Plain(t)), end = addDays(todayKey, 6);

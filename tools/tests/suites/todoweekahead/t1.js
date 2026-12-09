@@ -64,8 +64,9 @@ const week = async (p) => { await p.click("#todoWeek"); await wait(p, 700); };
   ok(J(s.kids) === J(["seg td5-week-seg", "list card td-week", "group-foot"]) && s.gap === s.segMargin, "1. 1週間/1か月 then the days, nothing between (no gap)", { kids: s.kids, gap: s.gap, segMargin: s.segMargin });
   ok(s.foot === "その先 1 件", "1. 「その先 1 件」 under them as before", s.foot);
 
-  // 2. the days as before: きょう 2 (期限切れ 1 件をふくむ), 12/7 1, 12/8 1; a name pressed opens it
-  ok(s.days.length === 7 && /^きょう .* 2 件/.test(s.days[0]) && s.days[0].includes("期限切れ 1 件をふくむ") && s.days[0].includes("レポートを出す") && /^あした .* 1 件/.test(s.days[1]) && s.days[2].includes("プレゼン準備"), "2. the 7 days as before", s.days);
+  // 2. the days as before: 12/6 2 (期限切れ 1 件をふくむ), 12/7 1, 12/8 1; a name pressed opens it (each day by its date:
+  // 「きょう」「あした」 over the first two till the user's call, 2026-12-09, suites/todoweekdates)
+  ok(s.days.length === 7 && /^12月6日（日） 2 件/.test(s.days[0]) && s.days[0].includes("期限切れ 1 件をふくむ") && s.days[0].includes("レポートを出す") && /^12月7日（月） 1 件/.test(s.days[1]) && s.days[2].includes("プレゼン準備"), "2. the 7 days as before", s.days);
   await p.locator("#tdPanelBody .chip-btn", { hasText: "プレゼン準備" }).click(); await wait(p, 800);
   ok((await p.inputValue("#reText").catch(() => null)) === "プレゼン準備", "2. a name pressed: its own sheet");
   await sheetShut(p);
@@ -76,7 +77,7 @@ const week = async (p) => { await p.click("#todoWeek"); await wait(p, 700); };
   await week(p);
   s = await look(p);
   ok(!said(s).length && !s.text.includes("「買い物」の") && s.foot === null && s.weekLast && J(s.kids) === J(["seg td5-week-seg", "list card td-week"]), "3. a list: no words, nothing under the days", { said: said(s), kids: s.kids, foot: s.foot });
-  ok(/^あした .* 1 件/.test(s.days[1]) && s.days[1].includes("牛乳を買う"), "3. its own day as before", s.days[1]);
+  ok(/^12月7日（月） 1 件/.test(s.days[1]) && s.days[1].includes("牛乳を買う"), "3. its own day as before", s.days[1]);
   await sheetShut(p);
   await p.locator("#todoTabs button", { hasText: "ぜんぶ" }).click(); await wait(p, 400);
 
