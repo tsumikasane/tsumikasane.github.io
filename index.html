@@ -25117,7 +25117,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月9日 16:02"; // 2e57fa5c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月9日 16:14"; // 304bbc9e (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -59293,7 +59293,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function renderMo3Bud() {
     const budget = monthlyBudget(), box = $("mo3Bud");
     if (!(budget > 0)) {
-      setChildren(box, el("p", {}, "月の予算を決めると、予算内に収まった月が出ます。", " ", el("button", { type: "button", class: "link-btn", onclick: (ev) => openSettings(ev.detail === 0, "money", budgetInput) }, "月の予算を決める")));
+      // (with no budget, 月の予算を決める alone: 「月の予算を決めると、予算内に収まった月が出ます。」 before it taken out at the
+      // user's call, 2026-12-09, tools/REMOVED.md)
+      setChildren(box, el("p", {}, el("button", { type: "button", class: "link-btn", onclick: (ev) => openSettings(ev.detail === 0, "money", budgetInput) }, "月の予算を決める")));
       return;
     }
     const cur = monthOf(todayKey), rows = [];
