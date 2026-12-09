@@ -22155,7 +22155,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         t.classList.add("wide"); shown.push(t);
       } else { shown.push(t); waiting = !waiting; }
     }
-    $("homeTiles").replaceChildren(...(shown.length ? shown : [el("p", { class: "card tiles-none" }, anyTile ? hpNone() : "タイルをすべて隠しています。右上の歯車から、出すタイルを選べます。")]));
+    // none to show: said so in a card, but not in 完了 with none of today's there yet (hpNone): nothing then, and the grid
+    // hidden, so no room is left for it (nor the page's gap under what is above it)
+    const none = shown.length ? null : anyTile ? hpNone() : "タイルをすべて隠しています。右上の歯車から、出すタイルを選べます。";
+    $("homeTiles").replaceChildren(...(shown.length ? shown : none ? [el("p", { class: "card tiles-none" }, none)] : []));
+    $("homeTiles").hidden = !shown.length && !none;
     if (focusRow.rt) $("homeTiles").querySelector(`[data-rt="${focusRow.rt}"]`)?.focus();
     if (focusRow.td) $("homeTiles").querySelector(`[data-td="${focusRow.td}"]`)?.focus();
     if (homeFour) h4HeadSync(); // (きょう その4: the line under the date, and a field typed in on a tile given its focus back)
@@ -25112,7 +25116,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月9日 15:11"; // 12a2dc92 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月9日 15:38"; // 78279e57 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -54633,8 +54637,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const opened = hpOpened();
     return list.filter((t) => hpHeld(t.dataset.tile) || hpPartOf(t.dataset.tile, opened) === homePart);
   }
+  // まだ with every tile done: said so; 完了 with none yet: nothing (its words, 「きょう完了したタイルは、まだありません。タイルを
+  // 開いたり、記録を入れたりすると、ここに移ります。」: taken out at the user's call, 2026-12-09, tools/REMOVED.md)
   function hpNone() {
-    return homePart === "done" ? "きょう完了したタイルは、まだありません。タイルを開いたり、記録を入れたりすると、ここに移ります。" : "きょうのタイルは、すべて完了しました。";
+    return homePart === "done" ? null : "きょうのタイルは、すべて完了しました。";
   }
   // once no tile stays, those shown that are of the other part now go, faded out, and the part they went to is nudged; not
   // while a sheet, a tile's menu or a field is in use (a moment later then), nor away from きょう (drawn as it shows again)

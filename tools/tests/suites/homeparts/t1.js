@@ -44,7 +44,10 @@ async function open(b, when, d = data(), o = {}) {
   const all0 = await shown(p);
   ok(["journal", "study", "money", "h4sleep", "todo", "routine", "h3line", "weather", "h5links", "h4memo"].every((k) => all0.includes(k)), "まだ: every tile at first (yesterday's, a 固定費, last night's おやすみ: not today's put in)", all0);
   await part(p, "done");
-  ok((await shown(p)).length === 0 && (await none(p)) === "きょう完了したタイルは、まだありません。タイルを開いたり、記録を入れたりすると、ここに移ります。", "完了: none yet, and said so", await none(p));
+  // (完了 with none yet: nothing there, the grid hidden; its words, 「きょう完了したタイルは、まだありません。…」: taken out at the
+  // user's call, 2026-12-09)
+  const empty = await p.evaluate(() => { const g = document.getElementById("homeTiles"); return { hidden: g.hidden, kids: g.children.length, words: /きょう完了したタイルは/.test(document.body.innerText) }; });
+  ok((await shown(p)).length === 0 && (await none(p)) === null && empty.hidden && empty.kids === 0 && !empty.words, "完了: none yet, nothing there (its words taken out, 2026-12-09)", empty);
   await part(p, "todo");
   ok((await allTiles(p)).length === all0.length, "both parts: the same tiles");
 
