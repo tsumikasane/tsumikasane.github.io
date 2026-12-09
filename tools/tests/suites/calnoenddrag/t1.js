@@ -5,6 +5,8 @@
 // changed); held there, it is lifted and moved as before (④, kept: its length kept too). カレンダーでできること's 週の表示
 // without 「下の端で長さを変える」, the rest of its words kept. The plans as they were. No page errors; the real
 // notification server never asked
+// (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
+// it now finds none of it in the gear)
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -110,20 +112,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   // 8. カレンダーでできること: 週の表示 without 「下の端で長さを変える」, the rest kept
   p = await device(b, DATA);
   await p.click("#calSettings"); await wait(p, 900);
-  await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
-  await p.click("#cal18HelpOpen"); await wait(p, 400);
-  const rows = () => p.evaluate(() => [...document.querySelectorAll("#cal18HelpList section")].flatMap((s) => [...s.querySelectorAll("dt")].map((dt) => [s.querySelector("h4")?.textContent, dt.textContent, dt.nextElementSibling?.matches("dd") ? dt.nextElementSibling.textContent : null])));
-  const listText = () => p.evaluate(() => (document.getElementById("cal18HelpList")?.innerText || "").replace(/\s+/g, ""));
-  const allRows = await rows();
-  const week = allRows.find((r) => r[1] === "週の表示");
-  ok(week && week[0] === "月・週" && week[2] === "時間の流れで見ます。予定を長押しで動かす、空いているところを押して予定を入れる。", "8. 週の表示: 長押しで動かす and 空いているところを押して予定を入れる, no 下の端", week);
-  ok(!allRows.some((r) => /下の端|長さを変える/.test(r[2] || "")), "8. nothing in it about the foot or changing the length");
-  for (const q of ["下の端", "長さを変える"]) {
-    await p.fill("#cal18HelpFind", q); await wait(p, 300);
-    ok((await listText()).includes(`「${q}」に合うものはありません`), `8. 「${q}」: nothing found`, await listText());
-  }
-  await p.fill("#cal18HelpFind", "長押し"); await wait(p, 300);
-  ok((await rows()).some((r) => r[1] === "週の表示"), "8. 「長押し」 finds 週の表示 still", await rows());
+  ok(await p.evaluate(() => !document.getElementById("cal18Help") && !/できること/.test(document.getElementById("daySheet").innerText)), "8. カレンダーでできること: taken out (2026-12-09), none of it in the gear");
   await done(p);
   ok(!errs.length && !real.length, "9. no page errors, the real notification server never asked", { errs, real });
   await b.close();

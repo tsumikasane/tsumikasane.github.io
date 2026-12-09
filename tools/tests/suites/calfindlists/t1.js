@@ -4,6 +4,8 @@
 // ToDo there (予定の時間, over it: taken out too, 2026-12-02); what words typed find (これから, 過ぎた予定); the countdown at the calendar's foot (月・週's right)
 // and its list pressed, a plan's カウントダウン switch, カウントダウンのお知らせ in the gear; the day's 文字で送る's 空き時間（7日）;
 // カレンダーでできること's 一覧 without カウントダウン and 空き時間; the plans as they were; no errors
+// (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
+// it now finds none of it in the gear)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -78,13 +80,10 @@ const find = (p) => p.evaluate(() => {
   const sent = await p.evaluate(() => window.__shared.map((x) => x.text || ""));
   ok(sent.length === 1 && sent[0].length > 0, "6. 空き時間（7日） sent", sent);
   await closeSheet(p);
-  // 7. the gear: カウントダウンのお知らせ, kept; カレンダーでできること's 一覧 without カウントダウン and 空き時間
+  // 7. the gear: カウントダウンのお知らせ, kept; カレンダーでできること (its 一覧 without カウントダウン and 空き時間): taken out, 2026-12-09
   await p.click("#calSettings"); await wait(p, 800);
   ok((await p.evaluate(() => document.getElementById("daySheet").innerText)).includes("カウントダウンのお知らせ"), "7. カウントダウンのお知らせ in the gear, kept");
-  await p.click("#cal18HelpOpen"); await wait(p, 400);
-  const help = await p.evaluate(() => [...document.querySelectorAll("#cal18HelpList dt")].map((dt) => [dt.textContent, dt.nextElementSibling?.textContent || ""]));
-  const list = help.filter(([n]) => n === "一覧").map(([, h]) => h), cdHelp = (help.find(([n]) => n === "カウントダウン") || [])[1] || "";
-  ok(JSON.stringify(list) === '["日にち未定の予定、写真のある予定。"]' && cdHelp.includes("「月・週」の右"), "7. カレンダーでできること: 一覧 without カウントダウン and 空き時間; カウントダウン's own kept", { list, cdHelp });
+  ok(await p.evaluate(() => !document.getElementById("cal18Help") && !/できること/.test(document.getElementById("daySheet").innerText)), "7. カレンダーでできること: taken out (2026-12-09), none of it in the gear");
   // 8. the plans and the ToDos as they were
   ok(JSON.stringify(await ls(p, "events")) === JSON.stringify(EVENTS) && JSON.stringify(await ls(p, "todos")) === JSON.stringify(TODOS), "8. the plans and the ToDos as they were");
   ok(!p.errs.length, "no page errors", p.errs);

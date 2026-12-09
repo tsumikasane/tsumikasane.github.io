@@ -14,6 +14,8 @@
 // (支度, 締め切り, 持ち物・準備, 写真, カレンダーのファイル（.ics）で送る and the plan's own 文字で送る and 複製 taken out too, at the
 // user's call, 2026-12-07, calnofields, calnoedcards: メモ right under 場所 now; no .ics from the plan opened; 文字で送る and
 // 複製 from the long press; カレンダーでできること's rows 「場所」 and 「リンク」)
+// (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
+// it now finds none of it in the gear)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -29,7 +31,6 @@ const EVENTS = [
 ];
 // (「場所」 「地図や経路を開く。」: taken out with 場所's 地図 and 経路 at the user's call, 2026-12-09. 電話, 電話をかける:
 // taken out with the phone number, 2026-12-04; 締め切り, 2026-12-07)
-const putOk = (rows) => rows.some((r) => r[0] === "予定を入れる") && !rows.some((r) => r[0] === "予定を入れる" && r[1] === "場所");
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
@@ -55,8 +56,6 @@ const form = (p, f, href) => p.evaluate(({ f, href }) => {
       || (box ? [...box.querySelectorAll("a")].some((a) => a.textContent.trim() === "開く") : false) || (!!href && [...sheet.querySelectorAll("a[href]")].some((a) => a.getAttribute("href") === href)),
     wide: document.documentElement.scrollWidth > innerWidth || sheet.scrollWidth > sheet.clientWidth };
 }, { f, href: href || null });
-const help = (p) => p.evaluate(() => [...document.querySelectorAll("#cal18HelpList section")].filter((s) => s.getClientRects().length).flatMap((s) =>
-  [...s.querySelectorAll("dt")].filter((dt) => dt.getClientRects().length).map((dt) => [s.querySelector("h4")?.textContent, dt.textContent, dt.nextElementSibling?.matches("dd") ? dt.nextElementSibling.textContent : null])));
 async function device(b, o = {}) {
   const p = await phone(b, at("10:00", today), { deviceScaleFactor: 1, ...o });
   p.real = [];
@@ -144,15 +143,7 @@ const hold = async (p, md, title, k) => {
   // 12–13. カレンダーでできること: 「場所」 (電話: taken out, 2026-12-04; 締め切り, 2026-12-07); nothing found by 「URL」, リンク
   // by 「リンク」 (写真・リンク till 写真 was taken out, 2026-12-07)
   await p.click("#calSettings"); await wait(p, 900);
-  await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
-  await p.click("#cal18HelpOpen"); await wait(p, 400);
-  const rows = await help(p);
-  ok(putOk(rows) && !rows.some((r) => /URL/i.test(r[1] + r[2])), "12. カレンダーでできること: no URL in it (nor 「場所」, 2026-12-09)", rows.filter((r) => /場所|URL/i.test(r[1] + r[2])));
-  await p.fill("#cal18HelpFind", "URL"); await wait(p, 300);
-  const none = await txt(p, "#cal18HelpList");
-  await p.fill("#cal18HelpFind", "リンク"); await wait(p, 300);
-  const links = (await help(p)).map((r) => r[1]);
-  ok(none.includes("に合うものはありません") && links.includes("リンク") && !links.includes("写真・リンク"), "13. 「URL」: nothing found; 「リンク」: リンク", { none, links });
+  ok(await p.evaluate(() => !document.getElementById("cal18Help") && !/できること/.test(document.getElementById("daySheet").innerText)), "12–13. カレンダーでできること: taken out (2026-12-09), none of it in the gear");
   await closeSheet(p);
 
   // 14. the other plans as they were

@@ -3,6 +3,8 @@
 // 土曜日の12時台（3 時間）」, taken out. Neither under the search though plans have their people, places and hours;
 // the other lists there (予定の時間: taken out 2026-12-02); a place's or a person's plans found by its name typed; the plans (with their
 // people and places) as they were; カレンダーでできること without them; no errors
+// (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
+// it now finds none of it in the gear)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -40,15 +42,11 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   ok(!found.includes("ゼミ") && !found.includes("映画"), "3. 田中さん: not found by いっしょの人 (taken out 2026-12-03)", found.slice(0, 100));
   // 4. the plans as they were
   ok(JSON.stringify(await ls(p, "events")) === JSON.stringify(EVENTS), "4. the plans (with their people and places) as they were");
-  // 5. カレンダーでできること: without them
+  // 5. カレンダーでできること: taken out since (2026-12-09), so none of them there
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
   if (await p.evaluate(() => !!document.querySelector("dialog[open]"))) { await p.keyboard.press("Escape"); await p.waitForTimeout(500); }
   await p.click("#calSettings"); await p.waitForTimeout(800);
-  await p.click("#cal18HelpOpen"); await p.waitForTimeout(400);
-  const help = await p.evaluate(() => document.getElementById("cal18HelpList")?.innerText.replace(/\s+/g, " ") || "");
-  // (its row of 移動時間: 「支度の時間。」 since 移動時間 (2026-12-03) and 帰りの移動時間 (2026-12-04) were taken out at the user's call;
-  // that row too since 支度の時間 was, 2026-12-07)
-  ok(!/人と場所|予定の多い曜日と時間帯|予定の時間|移動の時間/.test(help) && !help.includes("支度の時間。") && !help.includes("移動時間") && help.includes("写真のある予定"), "5. カレンダーでできること: without them (予定の時間 too, 2026-12-02; 支度の時間, 2026-12-07)", help.slice(0, 60));
+  ok(await p.evaluate(() => !document.getElementById("cal18Help") && !/できること/.test(document.getElementById("daySheet").innerText)), "5. カレンダーでできること: taken out (2026-12-09), none of it in the gear");
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

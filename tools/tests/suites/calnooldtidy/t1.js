@@ -3,6 +3,8 @@
 // ago, a repeat ended and a class: none of it in the gear; 「最近削除した予定」 kept at the gear's foot (it came after
 // ほかのカレンダー's list, the words under it taken out, 2026-12-03, then the list itself the same day: after 家計簿のバイト
 // now, カレンダーでできること after it); the plans as they were; not named among what the calendar does; no errors
+// (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
+// it now finds none of it in the gear)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -29,15 +31,12 @@ const EVS = [
       prev: prev ? prev.id || prev.className : null, next: next ? next.textContent : null };
   });
   ok(!g.old && !/古い予定の整理|まとめて削除します|授業の時間割の予定は残します/.test(g.text), "1. no 「古い予定の整理」 in the gear (old plans there to tidy)", { old: g.old });
-  ok(g.trash && g.prev === "cjBox" && g.next === "カレンダーでできること", "2. 「最近削除した予定」 kept at the gear's foot: after 家計簿のバイト, カレンダーでできること after it", { prev: g.prev, next: g.next });
+  ok(g.trash && g.prev === "cjBox" && g.next === null, "2. 「最近削除した予定」 kept at the gear's foot: after 家計簿のバイト, the last (カレンダーでできること after it till that was taken out, 2026-12-09)", { prev: g.prev, next: g.next });
   await p.locator("#cal9Trash").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/calnooldtidy.png" });
   ok(JSON.stringify(await ls(p, "events")) === JSON.stringify(EVS), "3. the plans as they were");
   // (the row it was named in, ほかのカレンダー's 「.ics と表（CSV）の書き出し・読み込み。」: taken out with it, 2026-12-03)
-  await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await p.waitForTimeout(200);
-  await p.click("#cal18HelpOpen"); await p.waitForTimeout(400);
-  const list = await p.evaluate(() => (document.getElementById("cal18HelpList")?.innerText || "").replace(/\s+/g, ""));
-  ok(list.includes("キーボード") && !list.includes("古い予定の整理") && !list.includes("書き出し・読み込み"), "4. not named among what the calendar does", list.slice(0, 120));
+  ok(await p.evaluate(() => !document.getElementById("cal18Help") && !/できること/.test(document.getElementById("daySheet").innerText)), "4. not named among what the calendar does: カレンダーでできること itself taken out (2026-12-09)");
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

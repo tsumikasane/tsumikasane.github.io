@@ -9,6 +9,8 @@
 // to come: no そろそろ支度, そろそろ帰る時間, 締め切り (the plan's 通知 there); 前の晩's words without 持ち物. カレンダーで
 // できること: 「通知」, nothing found by 支度, 帰る, 締め切り, 持ち物. つみあげる: no きょうの準備 from a list alone; あしたの準備
 // without 持ち物. 320 wide, no sideways scroll; no errors; the real notification server never asked
+// (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
+// it now finds none of it in the gear)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { toTile } = require("../homeparts/parts");
@@ -24,7 +26,6 @@ const EVENTS = [
 const CAL = { id: "calendar", checkSets: [{ id: "s1", name: "旅行", items: ["充電器", "歯ブラシ"] }], updatedAt: 1 };
 const IDS = ["Prep", "PrepFoot", "Home", "HomeFoot", "DueKind", "DueDay", "Checks", "ChecksBox", "Sets", "SetName"];
 const GONE = ["帰る時刻", "支度", "締め切り", "持ち物", "このリストをセットにする", "名前をつけて保存", "同じ名前は上書き"];
-const NOTE = "〇分前・〇日前、時刻で決める（前の日の21:00 など）、ラベルごとの通知。";
 const EVE = "前の晩に、あしたの予定とバイトを1つの通知でお知らせします。予定がない日は届きません。";
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
@@ -54,8 +55,6 @@ const form = (p, f) => p.evaluate(({ f, IDS, GONE }) => {
 const bare = (f) => f.label === "通知" && !f.old && !f.els.length && !f.said.length;
 const rowsOk = (f, x) => JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify([x + "Place", x + "MemoBtn"]) && f.rows[1].gap > 0 && f.rows[1].gap === f.room;
 const head = (p) => p.evaluate(() => document.getElementById("sheetTitle").textContent);
-const help = (p) => p.evaluate(() => [...document.querySelectorAll("#cal18HelpList section")].filter((s) => s.getClientRects().length).flatMap((s) =>
-  [...s.querySelectorAll("dt")].filter((dt) => dt.getClientRects().length).map((dt) => [s.querySelector("h4")?.textContent, dt.textContent, dt.nextElementSibling?.matches("dd") ? dt.nextElementSibling.textContent : null])));
 async function device(b, hm = "10:00", hash = "calendar", o = {}) {
   const p = await phone(b, at(hm, today), { deviceScaleFactor: 1, ...o });
   p.real = [];
@@ -129,14 +128,7 @@ async function device(b, hm = "10:00", hash = "calendar", o = {}) {
   ok(JSON.stringify(sets) === JSON.stringify(CAL.checkSets), "10. 持ち物のセット kept in the settings (旅行)", sets);
 
   // 11. カレンダーでできること: 「通知」 (no 通知アラーム); nothing found by 支度, 帰る, 締め切り, 持ち物
-  await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
-  await p.click("#cal18HelpOpen"); await wait(p, 400);
-  const rows = await help(p);
-  ok(rows.some((r) => r[0] === "予定を入れる" && r[1] === "通知" && r[2] === NOTE) && !rows.some((r) => /通知アラーム/.test(r[1] + r[2])),
-    "11. カレンダーでできること: 「通知」 (no 通知アラーム)", rows.filter((r) => /通知/.test(r[1] + r[2])));
-  const none = {};
-  for (const w of ["支度", "帰る", "締め切り", "持ち物"]) { await p.fill("#cal18HelpFind", w); await wait(p, 250); none[w] = (await txt(p, "#cal18HelpList")).includes("に合うものはありません"); }
-  ok(Object.values(none).every(Boolean), "11. nothing found by 支度, 帰る, 締め切り, 持ち物", none);
+  ok(await p.evaluate(() => !document.getElementById("cal18Help") && !/できること/.test(document.getElementById("daySheet").innerText)), "11. カレンダーでできること: taken out (2026-12-09), none of it in the gear");
   await closeSheet(p);
 
   // 12. つみあげる at 9:00 (英会話's list today not checked off; no shift, no weather): no きょうの準備

@@ -6,6 +6,8 @@
 // under it works as before (目標のページに出すもの, turned off and on again, kept on this device). カレンダーでできること kept:
 // opened, looked for, in its own look (.help-list and .help-group, kept for it). Dark and 320 wide: no sideways scroll. The
 // goals as they were; no errors; the real notification server never asked
+// (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
+// it now finds none of it in the gear)
 const { chromium } = require("playwright");
 const { P, URL0, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -79,20 +81,10 @@ const go = async (p, hash) => { await p.goto(URL0 + "#" + hash); await p.reload(
   ok(jn.open && jn.first?.startsWith("h3.group-head｜") && jn.above === 0 && jn.from === g.from, "3. 目標's 設定 starts as high as 日記's", { goal: g.from, journal: jn });
   await closeSheet(p);
 
-  // 4. カレンダーでできること kept: opened, looked for, in its own look (.help-list and .help-group kept for it)
+  // 4. カレンダーでできること: kept then, taken out too at the user's call (2026-12-09, tools/REMOVED.md; calnohelp)
   await go(p, "calendar");
   await p.click("#calSettings"); await wait(p, 800);
-  await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
-  await p.click("#cal18HelpOpen"); await wait(p, 400);
-  const cal = await p.evaluate(() => {
-    const list = document.getElementById("cal18HelpList"), cs = (x) => x && getComputedStyle(x);
-    const dl = list?.querySelector(".help-group dl"), dt = list?.querySelector(".help-group dt");
-    return { list: cs(list)?.display, groups: list?.querySelectorAll(".help-group").length || 0, dl: cs(dl)?.display, dt: cs(dt)?.fontWeight, find: !!document.getElementById("cal18HelpFind") };
-  });
-  ok(cal.list === "grid" && cal.groups >= 4 && cal.dl === "grid" && cal.dt === "600" && cal.find, "4. カレンダーでできること kept, in its own look", cal);
-  await p.fill("#cal18HelpFind", "ラベル"); await wait(p, 300);
-  const found = await p.evaluate(() => [...document.querySelectorAll("#cal18HelpList dt")].map((x) => x.textContent));
-  ok(found.length > 0 && found.length < 40, "4. カレンダーでできること: looked for", found);
+  ok(await p.evaluate(() => !document.getElementById("cal18Help") && !/できること/.test(document.getElementById("daySheet").innerText)), "4. カレンダーでできること: taken out (2026-12-09), none of it in the gear");
   await closeSheet(p);
 
   // 5. the goals as they were; no errors; the real notification server never asked

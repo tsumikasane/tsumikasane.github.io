@@ -6,6 +6,8 @@
 // ラベルごとの既定。」, taken out at the user's call too (2026-12-03: 「全部やって」 to the offers), then its name, there
 // alone after that (the user's call, 2026-12-03): not in the list, by its name nor by its old words, the rest of 設定・ほか
 // there; no sideways scroll; no errors; the real notification server never asked
+// (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
+// it now finds none of it in the gear)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -66,22 +68,7 @@ const look = (p) => p.evaluate(() => {
 
   // 6. カレンダーでできること: ラベル not in it (its words taken out, 2026-12-03, then its name, the same day); the rest of
   // 設定・ほか there
-  await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
-  await p.click("#cal18HelpOpen"); await wait(p, 400);
-  await p.fill("#cal18HelpFind", "ラベル"); await wait(p, 300);
-  const help = await p.evaluate(() => ({ text: (document.getElementById("cal18HelpList")?.innerText || "").replace(/\s+/g, ""),
-    rows: [...document.querySelectorAll("#cal18HelpList section")].flatMap((s) => [...s.querySelectorAll("dt")].map((dt) => [s.querySelector("h4")?.textContent, dt.textContent, dt.nextElementSibling?.matches("dd") ? dt.nextElementSibling.textContent : null])) }));
-  ok(!help.rows.some((r) => r[1] === "ラベル") && !help.text.includes("色、表示・非表示、ラベルをまとめる"), "6. カレンダーでできること: 「ラベル」 searched for, no ラベル of its own (nor its words)", help.rows);
-  await p.fill("#cal18HelpFind", ""); await wait(p, 300);
-  const rest = await p.evaluate(() => [...document.querySelectorAll("#cal18HelpList section")].filter((s) => s.querySelector("h4")?.textContent === "設定・ほか").flatMap((s) => [...s.querySelectorAll("dt")].map((dt) => dt.textContent)));
-  // (家計簿のバイト: put at the end of 設定・ほか once the gear's 家計簿のバイト is ready, as before)
-  // (ほかのカレンダー: taken out at the user's call, 2026-12-03, tools/REMOVED.md)
-  ok(JSON.stringify(rest) === JSON.stringify(["表示", "キーボード", "家計簿のバイト"]), "6a. 設定・ほか: the rest there (表示, キーボード, 家計簿のバイト)", rest);
-  // the old words searched for: nothing found (they were in 検索's reach before, 2026-12-03)
-  await p.fill("#cal18HelpFind", "表示・非表示"); await wait(p, 300);
-  const found = await p.evaluate(() => [...document.querySelectorAll("#cal18HelpList section")].filter((s) => s.getClientRects().length).flatMap((s) => [...s.querySelectorAll("dt")].filter((x) => x.getClientRects().length).map((dt) => s.querySelector("h4")?.textContent + "/" + dt.textContent)));
-  ok(!found.includes("設定・ほか/ラベル"), "6b. 「表示・非表示」 searched for: ラベル not found by its old words", found);
-  await p.fill("#cal18HelpFind", ""); await wait(p, 300);
+  ok(await p.evaluate(() => !document.getElementById("cal18Help") && !/できること/.test(document.getElementById("daySheet").innerText)), "6. カレンダーでできること: taken out (2026-12-09), ラベル nowhere, none of it in the gear");
 
   // 7–9. ゼミ into 遊び: its two plans given 遊び, ゼミ taken away, 映画 as it was; the card gone with one label left
   await p.locator("#cal17Merge").scrollIntoViewIfNeeded();

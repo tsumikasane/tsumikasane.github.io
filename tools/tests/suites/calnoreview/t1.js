@@ -6,6 +6,8 @@
 // it as a heading is from what is over it elsewhere there. カレンダーでできること: 「この回のメモ」, 「ゴミの日・カウントダウン」,
 // nothing found by 「ふりかえり」. A plan's change saved, those written kept; a plan still found by its name. 320 wide, no
 // sideways scroll; no errors; the real notification server never asked
+// (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
+// it now finds none of it in the gear)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -39,8 +41,6 @@ const opened = (p) => p.evaluate(() => {
     moods: cards.querySelectorAll('[data-k^="mood-"], .cal-moods').length, text: sheet.innerText,
     wide: document.documentElement.scrollWidth > innerWidth || sheet.scrollWidth > sheet.clientWidth };
 });
-const help = (p) => p.evaluate(() => [...document.querySelectorAll("#cal18HelpList section")].filter((s) => s.getClientRects().length).flatMap((s) =>
-  [...s.querySelectorAll("dt")].filter((dt) => dt.getClientRects().length).map((dt) => [s.querySelector("h4")?.textContent, dt.textContent, dt.nextElementSibling?.matches("dd") ? dt.nextElementSibling.textContent : null])));
 async function device(b, { day = today, hm = "12:00", hash = "calendar", ...o } = {}) {
   const p = await phone(b, at(hm, day), { deviceScaleFactor: 1, ...o });
   p.real = [];
@@ -103,14 +103,7 @@ const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator
   ok(g.underTrash && Number.isFinite(g.gap) && g.room.length && g.gap >= Math.min(...g.room) - 2 && g.gap <= Math.max(...g.room) + 2, "7. 過ぎた日 right under ゴミの日, as far from it as a heading elsewhere there", { gap: g.gap, room: g.room });
 
   // 8. カレンダーでできること: 「この回のメモ」, 「ゴミの日・カウントダウン」; nothing found by 「ふりかえり」
-  await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
-  await p.click("#cal18HelpOpen"); await wait(p, 400);
-  const rows = await help(p);
-  const has = (r) => rows.some((x) => JSON.stringify(x) === JSON.stringify(r));
-  ok(has(["開いた予定", "この回のメモ", "繰り返しの予定の、この回だけのメモ。ほかの回のメモの一覧も。"]) && has(["お知らせ（設定）", "ゴミの日・カウントダウン", "ゴミの日、カウントダウンのお知らせ。"]) && !rows.some((r) => /ふりかえり/.test(r[1] + r[2])),
-    "8. カレンダーでできること: 「この回のメモ」, 「ゴミの日・カウントダウン」, no ふりかえり", rows.filter((r) => /メモ|ゴミ|ふりかえり/.test(r[1] + r[2])));
-  await p.fill("#cal18HelpFind", "ふりかえり"); await wait(p, 300);
-  ok((await txt(p, "#cal18HelpList")).includes("に合うものはありません"), "8a. 「ふりかえり」: nothing found", await txt(p, "#cal18HelpList"));
+  ok(await p.evaluate(() => !document.getElementById("cal18Help") && !/できること/.test(document.getElementById("daySheet").innerText)), "8. カレンダーでできること: taken out (2026-12-09), none of it in the gear");
   await closeSheet(p);
 
   // 9. a change saved (面接's place): its ふりかえり kept as it was

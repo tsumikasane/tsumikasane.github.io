@@ -3,6 +3,8 @@
 // taken out. Not under the search (the magnifier) though plans were put in these 7 days (空き時間を探す, これからの予定
 // and 予定の時間, there too: taken out 2026-12-02), and words looked for found; the plans as they were; カレンダーでできること's 一覧
 // without it; no errors
+// (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
+// it now finds none of it in the gear)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -42,9 +44,7 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
   if (await p.evaluate(() => !!document.querySelector("dialog[open]"))) { await p.keyboard.press("Escape"); await p.waitForTimeout(500); }
   await p.click("#calSettings"); await p.waitForTimeout(800);
-  await p.click("#cal18HelpOpen"); await p.waitForTimeout(400);
-  const help = await p.evaluate(() => document.getElementById("cal18HelpList")?.innerText.replace(/\s+/g, " ") || "");
-  ok(!help.includes("最近追加した予定") && help.includes("日にち未定の予定"), "5. カレンダーでできること: 一覧 without 最近追加した予定", help.slice(0, 80));
+  ok(await p.evaluate(() => !document.getElementById("cal18Help") && !/できること/.test(document.getElementById("daySheet").innerText)), "5. カレンダーでできること: taken out (2026-12-09), none of it in the gear");
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

@@ -11,6 +11,8 @@
 // (2026-12-07, the user's calls: 帰る時刻, 支度の時間, 締め切り and 持ち物・準備 taken out of the forms, and the plan's 写真 and
 // its 複製: メモ right under 場所, as far apart as the rows are; 複製 from the day's list held down (its menu); カレンダーで
 // できること's 開いた予定 with リンク its last, 写真・リンク till then)
+// (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
+// it now finds none of it in the gear)
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0, URL0 } = require("./lib");
 let fails = 0;
@@ -53,8 +55,6 @@ const form = (p, f) => p.evaluate((f) => {
 // the rows as they should be: 場所, then メモ right under it (支度の時間, 締め切り and 持ち物・準備 there till they were taken
 // out, 2026-12-07), as far apart as the rows are (as the row over 場所 and 場所)
 const rowsOk = (f, x) => JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify([x + "Place", x + "MemoBtn"]) && f.rows[1].gap > 0 && f.rows[1].gap === f.room;
-const help = (p) => p.evaluate(() => [...document.querySelectorAll("#cal18HelpList section")].filter((s) => s.getClientRects().length).flatMap((s) =>
-  [...s.querySelectorAll("dt")].filter((dt) => dt.getClientRects().length).map((dt) => [s.querySelector("h4")?.textContent, dt.textContent, dt.nextElementSibling?.matches("dd") ? dt.nextElementSibling.textContent : null])));
 async function device(b, o = {}) {
   const p = await phone(b, at("10:00", today), { deviceScaleFactor: 1, ...o });
   p.real = [];
@@ -146,14 +146,7 @@ const go = async (p, hash) => { await p.goto(URL0 + "#" + hash); await p.reload(
   // 11–12. カレンダーでできること: 開いた予定 without 費用 (リンク its last: 写真・リンク till 予定の写真 was taken out,
   // 2026-12-07); nothing found by 「費用」
   await p.click("#calSettings"); await wait(p, 900);
-  await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
-  await p.click("#cal18HelpOpen"); await wait(p, 400);
-  const rows = await help(p), opened = rows.filter((r) => r[0] === "開いた予定");
-  ok(opened.length > 0 && opened[opened.length - 1][1] === "リンク" && !rows.some((r) => /費用/.test(r[1] + r[2])),
-    "11. カレンダーでできること: 開いた予定 without 「費用」「予定の費用を家計簿に入れます。」 (リンク its last)", opened);
-  await p.fill("#cal18HelpFind", "費用"); await wait(p, 300);
-  const none = await txt(p, "#cal18HelpList");
-  ok(none.includes("に合うものはありません"), "12. 「費用」: nothing found", none);
+  ok(await p.evaluate(() => !document.getElementById("cal18Help") && !/できること/.test(document.getElementById("daySheet").innerText)), "11–12. カレンダーでできること: taken out (2026-12-09), none of it in the gear");
   await closeSheet(p);
 
   // 13. 家計簿: the record put in for ライブ before kept, in 明細 (6,000 円)

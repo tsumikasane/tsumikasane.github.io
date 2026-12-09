@@ -16,6 +16,8 @@
 // hours to 面接's start; 前と同じにする without 支度; 前の晩のお知らせ's words without 持ち物; きょうの準備 without 持ち物・準備
 // (its このタイルについて taken out, 2026-12-07, homenoabout); 複製 from the long press; 面接's 支度 and 持ち物 kept; カレンダーでできること:
 // no 支度
+// (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
+// it now finds none of it in the gear)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { toTile } = require("../homeparts/parts");
@@ -31,7 +33,6 @@ const EVENTS = [
 ];
 // (「場所」 「地図や経路を開く。」, 予定を入れる's last: taken out with 場所's 地図 and 経路 at the user's call, 2026-12-09. It was
 // 「帰りの移動時間・支度」 till 帰りの移動時間 was taken out, 2026-12-04; 「支度」 till 支度 was, 2026-12-07)
-const putOk = (rows) => rows.some((r) => r[0] === "予定を入れる") && !rows.some((r) => r[0] === "予定を入れる" && r[1] === "場所");
 const EVE_OFF = "前の晩に、あしたの予定とバイトを1つの通知でお知らせします。予定がない日は届きません。"; // (「バイト・持ち物」 till 持ち物・準備 was taken out, 2026-12-07)
 const SHIFT = [{ id: "h1", date: today, start: "17:00", end: "21:00", rest: 0, createdAt: 1 }];
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
@@ -64,8 +65,6 @@ const form = (p, f) => p.evaluate((f) => {
 // the rows as they should be: 場所, then メモ (帰りの移動時間 there till it was taken out, 2026-12-04; 帰る時刻 and the rest
 // till 2026-12-07), as far from it as 場所 is from the row over it
 const rowsOk = (f, x) => JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify([x + "Place", x + "MemoBtn"]) && f.rows[1].gap > 0 && f.rows[1].gap === f.room;
-const help = (p) => p.evaluate(() => [...document.querySelectorAll("#cal18HelpList section")].filter((s) => s.getClientRects().length).flatMap((s) =>
-  [...s.querySelectorAll("dt")].filter((dt) => dt.getClientRects().length).map((dt) => [s.querySelector("h4")?.textContent, dt.textContent, dt.nextElementSibling?.matches("dd") ? dt.nextElementSibling.textContent : null])));
 const catchShare = (p) => p.evaluate(() => { window.__shared = []; navigator.share = (d) => { window.__shared.push(d); return Promise.resolve(); }; });
 const shared = (p) => p.evaluate(() => (window.__shared || []).map((x) => x.text || ""));
 async function device(b, hm = "10:00", hash = "calendar", o = {}, more = {}) {
@@ -175,11 +174,7 @@ const hold = async (p, md, title, k) => {
   const up = await txt(p, "#cal10Up");
   ok(!/支度|出発/.test(up || ""), "11. coming: no そろそろ支度, no 出発", up);
   ok((await txt(p, "#calEveFoot")) === EVE_OFF, "12. 前の晩のお知らせ (off): 「あしたの予定とバイト」, no 出発の時刻 nor 持ち物", await txt(p, "#calEveFoot"));
-  await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
-  await p.click("#cal18HelpOpen"); await wait(p, 400);
-  const rows = await help(p);
-  ok(putOk(rows) && !rows.some((r) => /出発|移動時間|支度/.test(r[1] + r[2])),
-    "13. カレンダーでできること: no 移動時間・出発 (nor 帰りの移動時間), no 支度 (nor 「場所」, 2026-12-09)", rows.filter((r) => r[0] === "予定を入れる"));
+  ok(await p.evaluate(() => !document.getElementById("cal18Help") && !/できること/.test(document.getElementById("daySheet").innerText)), "13. カレンダーでできること: taken out (2026-12-09), none of it in the gear");
   await closeSheet(p);
 
   // 14. 週: no way there (ランチ's, 面接's, 買い物's); no way back (面接's 15:00–15:20 till 帰りの移動時間 was taken out, 2026-12-04)

@@ -8,6 +8,8 @@
 // cards are from each other, カレンダーでできること after it; 記録's own words under its 表にして書き出す（CSV）, kept then,
 // taken out too at the user's call, 2026-12-09 (recnocsvnote): not there, its list kept; the plans there kept as they were;
 // no sideways scroll; no errors; the real notification server never asked
+// (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
+// it now finds none of it in the gear)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -49,8 +51,8 @@ const wait = (p, ms) => p.waitForTimeout(ms);
   ok(!g.said, "1. none of the words under ほかのカレンダー in the gear", g.said);
   ok(!g.heads.includes("ほかのカレンダー") && !g.files && !g.ids.length && !BUTTONS.test(g.text),
     "2. no paragraph there: (ほかのカレンダー itself taken out too, 2026-12-03) no heading, none of its four buttons", { heads: g.heads, files: g.files, ids: g.ids });
-  ok(g.prev === "cjBox" && g.next === "カレンダーでできること" && Math.abs(g.gap - g.rowGap) <= 1,
-    "3. 最近削除した予定 at the gear's foot: after 家計簿のバイト, the room between them as between the cards; カレンダーでできること after it", { prev: g.prev, next: g.next, gap: g.gap, rowGap: g.rowGap });
+  ok(g.prev === "cjBox" && g.next === null && Math.abs(g.gap - g.rowGap) <= 1,
+    "3. 最近削除した予定 at the gear's foot: after 家計簿のバイト, the room between them as between the cards; nothing after it (カレンダーでできること, till it was taken out, 2026-12-09)", { prev: g.prev, next: g.next, gap: g.gap, rowGap: g.rowGap });
   ok(!g.wide, "4. no sideways scroll");
   await p.locator("#cal9Trash").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/calnoicsfoot.png" });

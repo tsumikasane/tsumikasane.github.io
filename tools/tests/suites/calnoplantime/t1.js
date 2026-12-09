@@ -7,6 +7,8 @@
 // with it, the 目安 put in kept with the calendar's settings as they were, another of them changed there;
 // カレンダーでできること without 予定の時間; the rows' look (a name, a bar, a number), which ToDo's ふりかえり uses, kept;
 // the plans, labels, shifts and ToDos as they were; no sideways scroll; no errors; the real notification server never asked
+// (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
+// it now finds none of it in the gear)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -79,10 +81,7 @@ const route = async (p) => {
   await p.selectOption("#cal7LA-l1", "15"); await wait(p, 500);
   ok(JSON.stringify(await goals(p)) === JSON.stringify({ l1: 5 }), "7. another setting changed there (ゼミ's 通知アラーム): the 目安 put in kept as they were", await goals(p));
   // 8. カレンダーでできること: no 予定の時間 (探す kept)
-  await p.click("#cal18HelpOpen"); await wait(p, 400);
-  const help = await p.evaluate(() => [...document.querySelectorAll("#cal18HelpList dt")].map((dt) => [dt.textContent, dt.nextElementSibling?.matches("dd") ? dt.nextElementSibling.textContent : ""])); // (a name alone, its words taken out: no dd)
-  ok(help.length > 5 && !help.some(([n, h]) => n.includes("予定の時間") || h.includes("予定の時間") || h.includes("移動の時間")) && help.some(([n]) => n === "探す"),
-    "8. カレンダーでできること: no 予定の時間 (探す there)", help.filter(([n]) => /予定|探す/.test(n)));
+  ok(await p.evaluate(() => !document.getElementById("cal18Help") && !/できること/.test(document.getElementById("daySheet").innerText)), "8. カレンダーでできること: taken out (2026-12-09), none of it in the gear");
   await closeSheet(p);
 
   // 9. the rows' look (a name, a bar, a number: ToDo's ふりかえり), kept

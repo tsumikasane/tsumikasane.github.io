@@ -5,6 +5,8 @@
 // rows are; Tab from 場所 to メモ. The place saved as typed, new or changed. カレンダーでできること: 予定を入れる without 「場所」,
 // nothing found by 「経路」, 地図でつなぐ by 「地図」. Kept, alike: 前の予定からの経路 (その14 ⑤) and the day's 地図でつなぐ (その16 ④).
 // The other plans as they were; dark; 320 wide, no sideways scroll; no errors; the real notification server never asked
+// (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
+// it now finds none of it in the gear)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -43,8 +45,6 @@ const look = (p, f) => p.evaluate((f) => {
 }, f);
 const formOk = (x, f) => x.gone === 0 && !x.beside.length && x.next === f + "MemoBtn" && x.gap > 0 && x.gap === x.room
   && JSON.stringify(x.sides) === JSON.stringify(x.memo) && !x.wide;
-const help = (p) => p.evaluate(() => [...document.querySelectorAll("#cal18HelpList section")].filter((s) => s.getClientRects().length).flatMap((s) =>
-  [...s.querySelectorAll("dt")].filter((dt) => dt.getClientRects().length).map((dt) => [s.querySelector("h4")?.textContent, dt.textContent, dt.nextElementSibling?.matches("dd") ? dt.nextElementSibling.textContent : null])));
 async function device(b, o = {}) {
   const p = await phone(b, at("10:00", today), { deviceScaleFactor: 1, ...o });
   p.real = [];
@@ -108,17 +108,7 @@ const atPlace = async (p, f) => { await p.evaluate((f) => document.getElementByI
 
   // 9–11. カレンダーでできること: 予定を入れる without 「場所」 「地図や経路を開く。」; 「経路」: nothing; 「地図」: 地図でつなぐ
   await p.click("#calSettings"); await wait(p, 900);
-  await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
-  await p.click("#cal18HelpOpen"); await wait(p, 400);
-  const rows = await help(p);
-  ok(rows.some((r) => r[0] === "予定を入れる") && !rows.some((r) => r[0] === "予定を入れる" && r[1] === "場所") && !rows.some((r) => /地図や経路/.test(r[1] + r[2])),
-    "9. カレンダーでできること: 予定を入れる without 「場所」 「地図や経路を開く。」", rows.filter((r) => r[0] === "予定を入れる"));
-  await p.fill("#cal18HelpFind", "経路"); await wait(p, 300);
-  const none = { rows: await help(p), text: await txt(p, "#cal18HelpList") };
-  ok(!none.rows.length && none.text === "「経路」に合うものはありません。", "10. 「経路」: nothing found", none);
-  await p.fill("#cal18HelpFind", "地図"); await wait(p, 300);
-  const maps = await help(p);
-  ok(maps.some((r) => r[0] === "日のリスト" && r[1] === "地図でつなぐ") && !maps.some((r) => r[1] === "場所" || /地図や経路/.test(r[2] || "")), "11. 「地図」: 地図でつなぐ (kept), no 場所", maps);
+  ok(await p.evaluate(() => !document.getElementById("cal18Help") && !/できること/.test(document.getElementById("daySheet").innerText)), "9–11. カレンダーでできること: taken out (2026-12-09), none of it in the gear");
   await closeSheet(p);
 
   // 12. the other plans as they were

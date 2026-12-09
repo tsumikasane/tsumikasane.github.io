@@ -9,6 +9,8 @@
 // they were; 320 wide, no sideways scroll; no errors; the real notification server never asked.
 // カレンダーのファイル（.ics）で送る taken out too at the user's call (2026-12-07, tools/REMOVED.md, calnoedcards): none of it
 // in the plan opened now; the plans as they were (the UID kept)
+// (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
+// it now finds none of it in the gear)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -22,7 +24,7 @@ const EVENTS = [
 ];
 const DELETED = [{ id: "events/x1", store: "events", rid: "x1", at: Date.parse("2026-12-02T12:00:00+09:00"), data: { id: "x1", title: "歯医者", date: "2026-12-10", time: "15:00", createdAt: 4 } }];
 const OLD = /ほかのカレンダー|\.ics の予定を読み込む|予定を \.ics で書き出す|予定を表（CSV）で書き出す|表（CSV）から予定を読み込む/;
-const FOOT = ["h3:家計簿のバイト", "cjBox", "card cal9-trash", "h3:カレンダーでできること", "cal18Help"];
+const FOOT = ["h3:家計簿のバイト", "cjBox", "card cal9-trash"]; // (カレンダーでできること after it till that was taken out, 2026-12-09)
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
@@ -38,7 +40,6 @@ const gear = (p) => p.evaluate(() => {
     headRef: i > 0 ? gapOf(kids[i - 1], kids[i]) : null, rowGap: parseFloat(getComputedStyle(group).rowGap),
     wide: document.documentElement.scrollWidth > innerWidth || sheet.scrollWidth > sheet.clientWidth };
 });
-const helpFind = async (p, w) => { await p.fill("#cal18HelpFind", w); await wait(p, 300); return txt(p, "#cal18HelpList"); };
 async function device(b, o = {}) {
   const p = await phone(b, at("10:00", today), { deviceScaleFactor: 1, ...o });
   p.real = [];
@@ -66,25 +67,15 @@ async function opened(p, md, title) {
   await p.click("#calSettings"); await wait(p, 900);
   let g = await gear(p);
   ok(!g.heads.includes("ほかのカレンダー") && !g.files && !g.ids.length && !OLD.test(g.text), "1. no ほかのカレンダー in the gear: no heading, none of its four, no file to choose", { heads: g.heads, files: g.files, ids: g.ids, said: (g.text.match(OLD) || [null])[0] });
-  ok(JSON.stringify(g.foot.map((x) => x.what)) === JSON.stringify(FOOT), "2. the gear's foot: 家計簿のバイト, 最近削除した予定, カレンダーでできること", g.foot);
-  const trash = g.foot.find((x) => x.what === "card cal9-trash"), help = g.foot.find((x) => x.what === "h3:カレンダーでできること");
-  ok(trash && Math.abs(trash.gap - g.rowGap) <= 1 && help && Math.abs(help.gap - g.headRef) <= 1, "3. the room above 最近削除した予定 as between the cards, above カレンダーでできること as above a heading after a card there",
-    { trash: trash?.gap, rowGap: g.rowGap, help: help?.gap, headRef: g.headRef });
+  ok(JSON.stringify(g.foot.map((x) => x.what)) === JSON.stringify(FOOT), "2. the gear's foot: 家計簿のバイト, 最近削除した予定", g.foot);
+  const trash = g.foot.find((x) => x.what === "card cal9-trash");
+  ok(trash && Math.abs(trash.gap - g.rowGap) <= 1, "3. the room above 最近削除した予定 as between the cards (カレンダーでできること under it: taken out, 2026-12-09)", { trash: trash?.gap, rowGap: g.rowGap });
   ok(!g.wide, "4. no sideways scroll");
   await p.locator("#cal9Trash").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/calnoothercal.png" });
 
-  // 5–7. カレンダーでできること
-  await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
-  const openWords = await txt(p, "#cal18HelpOpen");
-  await p.click("#cal18HelpOpen"); await wait(p, 400);
-  const rows = await p.evaluate(() => [...document.querySelectorAll("#cal18HelpList section")].flatMap((s) => [...s.querySelectorAll("dt")].map((dt) => s.querySelector("h4")?.textContent + "/" + dt.textContent)));
-  ok(rows.length > 0 && openWords === `一覧を開く（${rows.length}）` && !rows.some((r) => r.endsWith("/ほかのカレンダー")), "5. カレンダーでできること: no ほかのカレンダー; its count the rows there", { openWords, n: rows.length });
-  ok(JSON.stringify(rows.filter((r) => r.startsWith("設定・ほか/"))) === JSON.stringify(["設定・ほか/表示", "設定・ほか/キーボード", "設定・ほか/家計簿のバイト"]), "6. 設定・ほか: 表示, キーボード, 家計簿のバイト", rows.filter((r) => r.startsWith("設定・ほか/")));
-  const found = {};
-  for (const w of [".ics", "CSV", "読み込", "ほかのカレンダー"]) found[w] = await helpFind(p, w);
-  ok(Object.values(found).every((t) => t && t.includes("に合うものはありません")), "7. nothing found by 「.ics」「CSV」「読み込」「ほかのカレンダー」", found);
-  await helpFind(p, "");
+  // 5–7. カレンダーでできること: taken out at the user's call (2026-12-09, tools/REMOVED.md; calnohelp)
+  ok(await p.evaluate(() => !document.getElementById("cal18Help") && !/できること/.test(document.getElementById("daySheet").innerText)), "5–7. カレンダーでできること: taken out (2026-12-09), none of it in the gear");
   await closeSheet(p);
 
   // 8–9. the plan opened: no カレンダーのファイル（.ics）で送る (taken out, 2026-12-07; till then it went out as an .ics by

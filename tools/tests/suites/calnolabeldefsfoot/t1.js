@@ -7,6 +7,8 @@
 // offers), then its name, there alone after that (the user's call, 2026-12-03): not in the list, by its name nor by its
 // old words, the rest of 予定を入れる there; the plan there as it was; no sideways scroll; no errors; the real
 // notification server never asked
+// (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
+// it now finds none of it in the gear)
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -68,21 +70,7 @@ const look = (p) => p.evaluate(() => {
 
   // 7. カレンダーでできること: ラベルの既定 not in it (its words taken out, 2026-12-03, then its name, the same day); the rest
   // of 予定を入れる there
-  await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
-  await p.click("#cal18HelpOpen"); await wait(p, 400);
-  const all = await p.evaluate(() => [...document.querySelectorAll("#cal18HelpList section")].map((s) => [s.querySelector("h4")?.textContent, [...s.querySelectorAll("dt")].map((dt) => dt.textContent)]));
-  const put = (all.find(([h]) => h === "予定を入れる") || [])[1] || [];
-  ok(!all.some(([, xs]) => xs.includes("ラベルの既定")) && put.length === 6 && put[put.length - 1] === "アイコン" && !put.includes("場所") /* (場所 last till it was taken out with 地図 and 経路, 2026-12-09) */, "7. カレンダーでできること: no ラベルの既定; the rest of 予定を入れる there", put); // (場所・電話・締め切り till the phone number was taken out, 2026-12-04; 場所・締め切り, and 支度 and 持ち物・準備 there, till they were taken out, 2026-12-07)
-  await p.fill("#cal18HelpFind", "ラベルの既定"); await wait(p, 300);
-  // (the words for nothing found say what was searched for: 「「ラベルの既定」に合うものはありません。」; the rest, without them)
-  const help = await p.evaluate(() => { const l = document.getElementById("cal18HelpList"); return { text: (l?.innerText || "").replace(/\s+/g, ""), dts: [...(l?.querySelectorAll("dt") || [])].map((dt) => dt.textContent) }; });
-  const restA = help.text.replace("「ラベルの既定」に合うものはありません", "");
-  ok(!help.dts.length && help.text.includes("「ラベルの既定」に合うものはありません") && !restA.includes("ラベルの既定") && !help.text.includes("ラベルを選ぶと長さと場所が入ります") && !help.text.includes("名前の言葉でラベルを自動で選べます"), "7a. 「ラベルの既定」 searched for: nothing found", help);
-  // the old words searched for: nothing found (they were in 検索's reach before, 2026-12-03)
-  await p.fill("#cal18HelpFind", "自動で選べます"); await wait(p, 300);
-  const found = await p.evaluate(() => [...document.querySelectorAll("#cal18HelpList dt")].filter((x) => x.getClientRects().length).map((x) => x.textContent));
-  ok(!found.includes("ラベルの既定"), "7b. 「自動で選べます」 searched for: ラベルの既定 not found by its old words", found);
-  await p.fill("#cal18HelpFind", ""); await wait(p, 300);
+  ok(await p.evaluate(() => !document.getElementById("cal18Help") && !/できること/.test(document.getElementById("daySheet").innerText)), "7. カレンダーでできること: taken out (2026-12-09), ラベルの既定 nowhere, none of it in the gear");
   await closeSheet(p);
 
   // 8–9. a new plan: a label picked by the words in its name, its length and place put in

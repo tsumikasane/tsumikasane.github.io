@@ -12,6 +12,8 @@
 // calnofields, calnoedcards: メモ right under 場所 now; a new plan saved with neither 締め切り nor 予約番号; no 写真 at the
 // top of 面接; 文字で送る and 複製 from the long press; カレンダーでできること's row 「場所」, nothing found by 「締め切り」)
 // The other plan as it was; 320 wide, no sideways scroll; no errors; the real notification server never asked
+// (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
+// it now finds none of it in the gear)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -24,7 +26,6 @@ const EVENTS = [
 ];
 // (「場所」 「地図や経路を開く。」: taken out with 場所's 地図 and 経路 at the user's call, 2026-12-09. URL: taken out,
 // 2026-12-03; 電話, 電話をかける: with the phone number, 2026-12-04; 締め切り: 2026-12-07)
-const putOk = (rows) => rows.some((r) => r[0] === "予定を入れる") && !rows.some((r) => r[0] === "予定を入れる" && r[1] === "場所");
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
@@ -48,8 +49,6 @@ const form = (p, f) => p.evaluate((f) => {
     resv: !!document.getElementById(f + "Resv") || fields.some((x) => /予約/.test((x.placeholder || "") + (x.getAttribute("aria-label") || "") + x.id)) || /予約番号/.test(sheet.innerText),
     wide: document.documentElement.scrollWidth > innerWidth || sheet.scrollWidth > sheet.clientWidth };
 }, f);
-const help = (p) => p.evaluate(() => [...document.querySelectorAll("#cal18HelpList section")].filter((s) => s.getClientRects().length).flatMap((s) =>
-  [...s.querySelectorAll("dt")].filter((dt) => dt.getClientRects().length).map((dt) => [s.querySelector("h4")?.textContent, dt.textContent, dt.nextElementSibling?.matches("dd") ? dt.nextElementSibling.textContent : null])));
 async function device(b, o = {}) {
   const p = await phone(b, at("10:00", today), { deviceScaleFactor: 1, ...o });
   p.real = [];
@@ -123,16 +122,7 @@ const openPlan = async (p, md, title) => {
   // 10–11. カレンダーでできること: 「場所」 (URL: taken out, 2026-12-03; 電話, 2026-12-04; 締め切り, 2026-12-07); nothing found
   // by 「予約番号」 nor 「締め切り」
   await p.click("#calSettings"); await wait(p, 900);
-  await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
-  await p.click("#cal18HelpOpen"); await wait(p, 400);
-  const rows = await help(p);
-  ok(putOk(rows) && !rows.some((r) => /予約番号/.test(r[1] + r[2])),
-    "10. カレンダーでできること: 予約番号 not in it (nor 「場所」, 2026-12-09)", rows.filter((r) => /場所|予約/.test(r[1] + r[2])));
-  await p.fill("#cal18HelpFind", "予約番号"); await wait(p, 300);
-  const none = await txt(p, "#cal18HelpList");
-  await p.fill("#cal18HelpFind", "締め切り"); await wait(p, 300);
-  const dues = await txt(p, "#cal18HelpList");
-  ok(none.includes("に合うものはありません") && dues.includes("に合うものはありません"), "11. 「予約番号」, 「締め切り」: nothing found", { none, dues });
+  ok(await p.evaluate(() => !document.getElementById("cal18Help") && !/できること/.test(document.getElementById("daySheet").innerText)), "10–11. カレンダーでできること: taken out (2026-12-09), none of it in the gear");
   await closeSheet(p);
 
   // 12. the other plan as it was

@@ -10,6 +10,8 @@
 // as they were; 320 wide, no sideways scroll; no errors; the real notification server never asked.
 // (帰る時刻, 支度, 締め切り, 持ち物・準備 and the plan's own 複製 taken out too, at the user's call, 2026-12-07, calnofields,
 // calnoedcards: メモ right under 場所 now; 複製 from the long press)
+// (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
+// it now finds none of it in the gear)
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -27,7 +29,6 @@ const TODOS = [
   { id: "t2", text: "資料を渡す", due: today, with: "鈴木さん", createdAt: T0 + 1 },
 ];
 const GONE = /いっしょの人|いっしょ：|田中さん|佐藤さん|山田先生/;
-const FIND = ["予定（虫めがね）", "探す", "名前・メモ・場所・ラベルで探す。日付や日数でも。見つかった予定をまとめて変えられます。"];
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
@@ -55,8 +56,6 @@ const form = (p, f) => p.evaluate((f) => {
       || (box ? /いっしょ/.test(box.innerText) : false),
     wide: document.documentElement.scrollWidth > innerWidth || sheet.scrollWidth > sheet.clientWidth };
 }, f);
-const help = (p) => p.evaluate(() => [...document.querySelectorAll("#cal18HelpList section")].filter((s) => s.getClientRects().length).flatMap((s) =>
-  [...s.querySelectorAll("dt")].filter((dt) => dt.getClientRects().length).map((dt) => [s.querySelector("h4")?.textContent, dt.textContent, dt.nextElementSibling?.matches("dd") ? dt.nextElementSibling.textContent : null])));
 async function device(b, o = {}) {
   const p = await phone(b, at("16:30", today), { deviceScaleFactor: 1, ...o });
   p.real = [];
@@ -151,13 +150,7 @@ const find = async (p, q) => { await p.fill("#findText", q); await wait(p, 500);
 
   // 11. カレンダーでできること: 探す without 人; nothing found by 「いっしょ」
   await p.click("#calSettings"); await wait(p, 900);
-  await p.evaluate(() => document.getElementById("cal18Help").scrollIntoView()); await wait(p, 200);
-  await p.click("#cal18HelpOpen"); await wait(p, 400);
-  const rows = await help(p);
-  ok(rows.some((r) => JSON.stringify(r) === JSON.stringify(FIND)), "11. カレンダーでできること: 「名前・メモ・場所・ラベルで探す。…」 (no 人)", rows.filter((r) => r[1] === "探す"));
-  await p.fill("#cal18HelpFind", "いっしょ"); await wait(p, 300);
-  const none = await txt(p, "#cal18HelpList");
-  ok(none.includes("に合うものはありません"), "11a. 「いっしょ」: nothing found", none);
+  ok(await p.evaluate(() => !document.getElementById("cal18Help") && !/できること/.test(document.getElementById("daySheet").innerText)), "11. カレンダーでできること: taken out (2026-12-09), none of it in the gear");
   await closeSheet(p);
 
   // 12. 記録's search: not by the people (田中さん), by a place (居酒屋)
