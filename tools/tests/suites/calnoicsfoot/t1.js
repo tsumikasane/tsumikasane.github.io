@@ -5,8 +5,9 @@
 // its four buttons — .ics の予定を読み込む, 予定を .ics で書き出す, 予定を表（CSV）で書き出す, 表（CSV）から予定を読み込む —
 // taken out at the user's call the same day, tools/REMOVED.md: none of them there; calnoothercal looks at that.)
 // 最近削除した予定, which came just under the list, left at the gear's foot: after 家計簿のバイト, as far from it as the
-// cards are from each other, カレンダーでできること after it; 記録's own words under its 表にして書き出す（CSV） kept; the plans
-// there kept as they were; no sideways scroll; no errors; the real notification server never asked
+// cards are from each other, カレンダーでできること after it; 記録's own words under its 表にして書き出す（CSV）, kept then,
+// taken out too at the user's call, 2026-12-09 (recnocsvnote): not there, its list kept; the plans there kept as they were;
+// no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -55,9 +56,10 @@ const wait = (p, ms) => p.waitForTimeout(ms);
   await p.screenshot({ path: out + "/calnoicsfoot.png" });
   // (5–9: the four buttons, each written out or read in, and the words after that: taken out with them, 2026-12-03)
 
-  // 10. 記録's own words under its 表にして書き出す（CSV）, kept
-  const rec = await p.evaluate(() => [...document.querySelectorAll("p.group-foot")].some((x) => x.textContent.includes("Excel・Numbers・Googleスプレッドシートで開けます。")));
-  ok(rec, "10. 記録's 表にして書き出す（CSV）: its words kept");
+  // 10. 記録's own words under its 表にして書き出す（CSV）: taken out too at the user's call, 2026-12-09 (recnocsvnote); its list kept
+  const rec = await p.evaluate(() => ({ words: [...document.querySelectorAll("p.group-foot")].some((x) => x.textContent.includes("Excel・Numbers・Googleスプレッドシートで開けます。")),
+    list: !!document.getElementById("csvList") }));
+  ok(!rec.words && rec.list, "10. 記録's 表にして書き出す（CSV）: its words not there (taken out 2026-12-09), its list kept", rec);
   // 11. the plans there, as they were
   const evs = await ls(p, "events");
   ok(EVENTS.every((e) => JSON.stringify(evs.find((x) => x.id === e.id)) === JSON.stringify(e)) && evs.length === EVENTS.length, "11. the plans there kept as they were", evs.map((e) => e.title));
