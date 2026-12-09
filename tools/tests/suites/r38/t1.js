@@ -185,20 +185,20 @@ async function open(b, when, o = {}) {
   const bs = (await todo(p, "b")).steps.map((s) => s.text);
   ok(bs.length === 7 && bs[3] === "苦手なところを洗い出す" && (await todo(p, "b")).steps[0].done, "⑥ some of a set, after those there (their checks kept)", bs);
 
-  // ---- ⑦ 並べ替えと色, ⑧ しまう (ToDo's 編集)
+  // ---- ⑦ 並べ替えと色, ⑧ しまう (the lists in ToDo's 編集 — their ↑↓, colour, しまう and 戻す — taken out at the user's
+  // call, 2026-12-09, tools/REMOVED.md: 編集 without them; an order, a colour, a list put away or back, given elsewhere
+  // (here through the insides, as from another device; しまう as ぜんぶ終えました's リストをしまう does), still kept and shown)
   ok((await tabs(p)).join() === "ぜんぶ,大学,持ち物,バイト", "⑦⑧ the tabs (not 前期の授業)", await tabs(p));
   await p.click("#todoSettings"); await p.waitForTimeout(800);
-  ok(await p.evaluate(() => [...document.querySelectorAll("#todoListRows li.td8-list-row")].map((li) => li.querySelector("input").value).join()) === "大学,持ち物,バイト"
-    && (await txt(p, "#todoListRows .td8-shelf-head")) === "しまったリスト（1）", "⑦⑧ the lists in 編集");
-  await p.click('#todoListRows li[data-id="l-uni"] .td8-down'); await p.waitForTimeout(600);
-  ok((await W(p, "lists")).map((l) => l.name).join() === "持ち物,大学,バイト,前期の授業" && await p.evaluate(() => document.activeElement?.matches('#todoListRows li[data-id="l-uni"] .td8-down')), "⑦ ↓: moved, still on it", (await W(p, "lists")).map((l) => l.name));
-  await p.selectOption('#todoListRows li[data-id="l-uni"] .td8-list-color', "blue"); await p.waitForTimeout(500);
-  ok((await W(p, "lists")).find((l) => l.id === "l-uni").color === "blue", "⑦ its colour");
-  await p.click('#todoListRows li[data-id="l-job"] .td8-shelve'); await p.waitForTimeout(600);
-  ok((await W(p, "lists")).find((l) => l.id === "l-job").archived && (await txt(p, "#todoListRows .td8-shelf-head")) === "しまったリスト（2）" && (await status(p)).includes("リスト「バイト」をしまいました。まだのToDo1件も"), "⑧ しまう", await status(p));
-  await p.click('#todoListRows li[data-id="l-old"] .td8-unshelve'); await p.waitForTimeout(600);
-  ok(!(await W(p, "lists")).find((l) => l.id === "l-old").archived, "⑧ 戻す");
+  ok(await p.evaluate(() => !document.getElementById("todoListRows") && !document.getElementById("todoListAdd") && !document.querySelector(".td8-list-row, .td8-shelf-head, .td8-shelve, .td8-unshelve")
+    && document.querySelector("#todoLabelsGroup h3")?.textContent === "ラベル"), "⑦⑧ no lists in 編集 (taken out, 2026-12-09): ラベル first");
   await p.click("#sheetDone"); await p.waitForTimeout(500);
+  await W(p, "list", "l-pack", { order: 0 }); await W(p, "list", "l-uni", { order: 1, color: "blue" }); await W(p, "list", "l-job", { order: 2 }); await p.waitForTimeout(400);
+  ok((await W(p, "lists")).map((l) => l.name).join() === "持ち物,大学,バイト,前期の授業" && (await W(p, "lists")).find((l) => l.id === "l-uni").color === "blue", "⑦ an order and a colour given: kept", await W(p, "lists"));
+  await W(p, "shelve", "l-job", true); await p.waitForTimeout(600);
+  ok((await W(p, "lists")).find((l) => l.id === "l-job").archived && (await status(p)).includes("リスト「バイト」をしまいました。まだのToDo1件も"), "⑧ しまう", await status(p));
+  await W(p, "list", "l-old", { archived: undefined, archivedAt: undefined }); await p.waitForTimeout(600);
+  ok(!(await W(p, "lists")).find((l) => l.id === "l-old").archived, "⑧ back (given elsewhere)");
   ok((await tabs(p)).join() === "ぜんぶ,持ち物,大学,前期の授業", "⑦⑧ the tabs now", await tabs(p));
   ok(await p.evaluate(() => !!document.querySelector("#todoTabs .td-tab-name .td8-dot")), "⑦ a dot on 大学's tab");
   ok((await rowSub(p, "a")).includes("大学") && await p.evaluate(() => !!document.querySelector('#todoList [data-check="a"]').closest("li").querySelector(".td8-list .td8-dot")), "⑦ under すべて, its list on its row", await rowSub(p, "a"));

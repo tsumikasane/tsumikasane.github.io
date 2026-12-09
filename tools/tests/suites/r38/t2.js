@@ -64,17 +64,16 @@ async function open(b, when, data = D.all(), o = {}) {
 
   await p.context().clock.setFixedTime(new Date("2026-11-11T08:40:00+09:00")); // (⑤ 5分だけ taken out, 2026-11-21: the clock as it had it)
 
-  // ---- ⑦⑧ a list added goes last; the tab showing put away goes to すべて
-  await p.click("#todoSettings"); await p.waitForTimeout(800);
-  await p.click('#todoListRows li[data-id="l-pack"] .td8-up'); await p.waitForTimeout(500);
-  ok((await W(p, "lists")).map((l) => l.name).join() === "持ち物,大学,バイト,前期の授業" && await p.evaluate(() => document.querySelector('#todoListRows li[data-id="l-pack"] .td8-up').disabled), "⑦ ↑ to the top: its ↑ off");
-  await p.click("#todoListAdd"); await p.waitForTimeout(600);
-  ok((await W(p, "lists")).filter((l) => !l.archived).map((l) => l.name).pop() === "新しいリスト" && await p.evaluate(() => document.activeElement?.closest("li")?.querySelector("input") === document.activeElement), "⑦ a new one last, its name ready to type", (await W(p, "lists")).map((l) => l.name));
-  await p.click("#sheetDone"); await p.waitForTimeout(500);
+  // ---- ⑦⑧ a list added goes last (from the tabs' ＋, its name asked: the lists in ToDo's 編集 taken out at the user's
+  // call, 2026-12-09, tools/REMOVED.md); the tab showing put away goes to すべて
+  await W(p, "list", "l-pack", { order: 0 }); await W(p, "list", "l-uni", { order: 1 }); await W(p, "list", "l-job", { order: 2 }); await p.waitForTimeout(400);
+  ok((await W(p, "lists")).map((l) => l.name).join() === "持ち物,大学,バイト,前期の授業", "⑦ in the order given", (await W(p, "lists")).map((l) => l.name));
+  await p.click("#todoTabs .td-tab.add"); await p.waitForTimeout(400);
+  await p.fill("#tsTextInput", "新しいリスト"); await p.click("#tsTextSave"); await p.waitForTimeout(600);
+  const nl = (await W(p, "lists")).filter((l) => !l.archived).pop();
+  ok(nl?.name === "新しいリスト" && (await W(p, "tab")) === nl.id && await p.evaluate(() => document.querySelector('#todoTabs [aria-pressed="true"]')?.textContent.startsWith("新しいリスト")), "⑦ a new one last, its tab showing", (await W(p, "lists")).map((l) => l.name));
   await p.locator("#todoTabs button", { hasText: "バイト" }).click(); await p.waitForTimeout(400);
-  await p.click("#todoSettings"); await p.waitForTimeout(800);
-  await p.click('#todoListRows li[data-id="l-job"] .td8-shelve'); await p.waitForTimeout(500);
-  await p.click("#sheetDone"); await p.waitForTimeout(500);
+  await W(p, "shelve", "l-job", true); await p.waitForTimeout(500);
   ok((await W(p, "tab")) === "" && await p.evaluate(() => document.querySelector('#todoTabs [aria-pressed="true"]')?.textContent.startsWith("ぜんぶ")), "⑧ the tab showing put away: ぜんぶ");
   const al = await W(p, "alarms", at("2026-11-11", "08:40"));
   ok(!al.some((a) => /old2/.test(a.tag)) && (await W(p, "dueCount")) >= 0, "⑧ no お知らせ for one put away (前期の授業)");

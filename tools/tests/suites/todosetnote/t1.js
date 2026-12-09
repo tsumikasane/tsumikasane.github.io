@@ -1,7 +1,8 @@
 // ToDo: いつものセット taken out at the user's call, 2026-12-03 (「全部やって」 to the offers; its words under it in the gear,
 // 「「旅行の持ち物」のような決まった何件かを、…期限の日から逆算して置きます。」, taken out before, 2026-12-01). In the gear:
 // no いつものセット (its heading, the sets' rows, セットを追加), ページに出すもの right under the labels' card, as far as ラベル
-// under the lists' card; リスト, ラベル and ページに出すもの as before. In the new ToDo's sheet: no set's chips, with no 期限
+// under the lists' card (that card gone with the lists' section in the gear, taken out at the user's call, 2026-12-09: as
+// far as the head under ページに出すもの's list now); ラベル and ページに出すもの as before, リスト gone from the gear. In the new ToDo's sheet: no set's chips, with no 期限
 // nor with one. The sets made before kept with the account's settings as they were, a switch of the gear changed too. No
 // sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
@@ -28,14 +29,14 @@ const closeSheet = async (p) => {
   }
 };
 const look = (p) => p.evaluate(() => {
-  const g = document.getElementById("todoLabelsGroup"), labels = document.getElementById("todoLabelList")?.closest(".card"), lists = document.getElementById("todoListRows")?.closest(".card");
+  const g = document.getElementById("todoLabelsGroup"), labels = document.getElementById("todoLabelList")?.closest(".card"), shows = document.getElementById("td9ShowList"); // (the lists' card, measured against before, taken out 2026-12-09)
   const shown = (n) => n && !n.hidden && getComputedStyle(n).display !== "none";
   const vis = (n) => { while (n && !shown(n)) n = n.nextElementSibling; return n; };
   const gap = (a, b) => (a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null);
-  const next = vis(labels?.nextElementSibling), refHead = vis(lists?.nextElementSibling);
+  const next = vis(labels?.nextElementSibling), refHead = vis(shows?.nextElementSibling);
   return { shown: shown(g), text: g?.innerText || "", heads: [...(g?.querySelectorAll("h3.group-head") || [])].map((h) => h.textContent),
     rows: !!document.getElementById("tdSetRows"), add: !!document.getElementById("tdSetAdd"),
-    next: next ? `${next.tagName}:${next.textContent.trim().slice(0, 40)}` : null, gap: gap(labels, next), ref: { at: refHead ? `${refHead.tagName}:${refHead.textContent.trim()}` : null, gap: gap(lists, refHead) },
+    next: next ? `${next.tagName}:${next.textContent.trim().slice(0, 40)}` : null, gap: gap(labels, next), ref: { at: refHead ? `${refHead.tagName}:${refHead.textContent.trim()}` : null, gap: gap(shows, refHead) },
     wide: document.documentElement.scrollWidth > innerWidth };
 });
 const sheetLook = (p) => p.evaluate(() => {
@@ -57,8 +58,8 @@ async function device(b, width = 393) {
   let s = await look(p);
   ok(s.shown && !s.heads.includes("いつものセット") && !s.rows && !s.add && !s.text.includes("セットを追加"), "1a. no いつものセット: its heading, the sets' rows and セットを追加 gone", { heads: s.heads, rows: s.rows, add: s.add });
   ok(!s.text.includes("レポート提出") && !s.text.includes("旅行の準備") && !s.text.includes("「旅行の持ち物」のような決まった何件かを、"), "1b. the sets made before nowhere in the gear, nor its words");
-  ok(s.next === "H3:ページに出すもの" && s.ref.at === "H3:ラベル" && s.gap === s.ref.gap, "1c. ページに出すもの right under the labels' card, as far as ラベル under the lists' card", { next: s.next, gap: s.gap, ref: s.ref });
-  ok(["リスト", "ラベル", "ページに出すもの"].every((h) => s.heads.includes(h)) && !s.wide, "1d. リスト, ラベル and ページに出すもの as before; no sideways scroll", s.heads);
+  ok(s.next === "H3:ページに出すもの" && /^H3:/.test(s.ref.at || "") && s.gap === s.ref.gap, "1c. ページに出すもの right under the labels' card, as far as the head under ページに出すもの's list (the lists' card taken out, 2026-12-09)", { next: s.next, gap: s.gap, ref: s.ref });
+  ok(["ラベル", "ページに出すもの"].every((h) => s.heads.includes(h)) && !s.heads.includes("リスト") && !s.wide, "1d. ラベル and ページに出すもの as before (リスト gone from the gear, 2026-12-09); no sideways scroll", s.heads);
   await p.locator("#todoLabelList").scrollIntoViewIfNeeded(); await wait(p, 300);
   await p.screenshot({ path: out + "/todosetnote.png" });
   // 2. a switch of the gear changed (ページに出すもの): the sets kept as they were

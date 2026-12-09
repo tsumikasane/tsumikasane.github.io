@@ -5251,20 +5251,7 @@ ul.list.td8-some > li { display: grid; gap: 8px; padding: 12px var(--space-2); }
 .td-tab-name .td8-dot { margin-inline-end: 6px; vertical-align: 1px; }
 .td-x.td8-list { color: var(--muted); }
 .td-x.td8-list .td8-dot { margin-inline-end: 4px; vertical-align: 1px; }
-/* ⑦⑧ the lists in ToDo's 編集: the name and ×, and under them the colour, ↑↓ and しまう; then しまったリスト */
-#todoListRows > li.td8-list-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 8px; }
-.td8-list-tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.td8-list-tools .td8-dot { width: 12px; height: 12px; margin-inline-end: 2px; }
-.td8-list-tools .td8-dot.none { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); }
-.td8-list-tools select.td8-list-color { flex: 0 1 auto; width: auto; min-height: 36px; }
-.td8-list-tools .icon-btn { width: 36px; height: 36px; }
-.td8-list-tools .icon-btn:disabled { opacity: .35; }
-.td8-up .icon, .td8-down .icon { transform: rotate(90deg); }
-.td8-list-tools .td8-shelve { margin-inline-start: auto; min-height: 34px; background: var(--fill); box-shadow: none; }
-#todoListRows > li.td8-shelf-head { min-height: 0; padding-top: 16px; padding-bottom: 6px; color: var(--muted); font-size: var(--t-sub); font-weight: 600; }
-#todoListRows > li.td8-shelf-row .lname { flex: 1 1 auto; display: grid; gap: 2px; min-width: 0; color: var(--fg); overflow-wrap: anywhere; }
-.td8-shelf-n { color: var(--muted); font-size: var(--t-foot); }
-.td8-unshelve { flex: none; min-height: 34px; background: var(--fill); box-shadow: none; }
+/* (⑦⑧ the lists in ToDo's 編集 — each one's name and ×, its colour, ↑↓ and しまう; しまったリスト with 戻す: taken out at the user's call, 2026-12-09, tools/REMOVED.md) */
 /* ⑨ 自分の絞り込み: each with 変える; the form */
 .td8-view-row { display: flex; align-items: center; gap: 4px; padding-inline-end: var(--space-2); }
 .td8-view-row + .td8-view-row { border-top: .5px solid var(--separator); }
@@ -5303,7 +5290,6 @@ form.add.td8-view-form { margin-top: 8px; }
 .label-row select { flex: none; }
 .label-tools { padding: 0 var(--space-2) 6px; }
 #settingsView .label-tools, #dayView .label-tools { margin-inline-start: var(--space-2); padding-inline-start: 0; border-top: .5px solid var(--separator); }
-#todoListRows:empty + .label-tools { border-top: 0; } /* (no list: its line, with nothing over it since the words went, 2026-12-02) */
 #dayView .label-tools { display: flex; flex-wrap: wrap; column-gap: var(--space-3); }  /* 予定を追加 and ToDoを追加 */
 /* large text: the name keeps the first line to itself and the colour and × move under it, so the name stays readable */
 @container (max-width: 17.5em) {
@@ -9061,16 +9047,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
              the plans out as a table (CSV) and read in from one: taken out at the user's call, 2026-12-03, tools/REMOVED.md. The
              plans read in before stay as they are; a plan opened still goes out as .ics by itself, その6 ⑦) -->
       </div>
-      <!-- ToDo's lists, the tabs over its list (the user's call: apart from the labels), and its own labels (the user's call:
-           they were the calendar's), from ToDo's 編集 -->
+      <!-- ToDo's own labels (the user's call: they were the calendar's), from ToDo's 編集 -->
       <div class="sheet-view" id="todoLabelsGroup" hidden>
-        <h3 class="group-head">リスト</h3>
-        <div class="card">
-          <ul class="list" id="todoListRows"></ul>
-          <div class="label-tools"><button type="button" class="link-btn" id="todoListAdd"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>リストを追加</button></div>
-        </div>
-        <!-- (its words, 「ToDoページの上に並ぶタブです。ラベルとは別に作れます。リストを消すと、入っていたToDoは「ぜんぶ」にだけ
-             出ます。」: taken out at the user's call, 2026-11-28, tools/REMOVED.md) -->
+        <!-- (リスト — ToDo's lists, the tabs over its list: each one's name, colour, ↑↓ and しまう, しまったリスト with 戻す, and
+             リストを追加 — taken out at the user's call, 2026-12-09, tools/REMOVED.md. The lists stay, with their tabs and ToDos;
+             one is made from the tabs' ＋ or a ToDo's リストを作る, its name asked. Its words, 「ToDoページの上に並ぶタブです。
+             ラベルとは別に作れます。リストを消すと、入っていたToDoは「ぜんぶ」にだけ出ます。」: taken out before, 2026-11-28) -->
         <h3 class="group-head">ラベル</h3>
         <div class="card">
           <ul class="list" id="todoLabelList"></ul>
@@ -10699,7 +10681,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   <img id="tsumiPhotoImg" alt="">
   <div class="td-photo-bar"><button type="button" class="icon-btn" id="tsumiPhotoPrev" aria-label="前の写真"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-prev"/></svg></button><button type="button" class="icon-btn" id="tsumiPhotoNext" aria-label="次の写真"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-next"/></svg></button><span class="n" id="tsumiPhotoN"></span><button type="button" class="link-btn" id="tsumiPhotoClose">閉じる</button></div>
 </dialog>
-<!-- a line of words asked for: a block's ひとこと, a month's -->
+<!-- a line of words asked for: a block's ひとこと, a month's; a new ToDo list's name (the tabs' ＋, a ToDo's リストを作る) -->
 <dialog class="ask" id="tsTextAsk" aria-labelledby="tsTextTitle">
   <div class="ask-group">
     <p class="ask-msg" id="tsTextTitle"></p>
@@ -12140,7 +12122,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       "aria-label": `${name}、${n} 件`, onclick: () => { if (todoTab !== id) setTodoTab(id); } }, el("span", { class: "td-tab-name" }, todoFour && td4ShopOn(id) ? icon("cart", 15) : todoFive && td5CheckOn(id) ? icon("checklist", 15) : null, todoEight ? td8TabDot(id) : null, name), el("span", { class: "td-tab-n" }, String(n)));
     setChildren($("todoTabs"), tab("", "ぜんぶ", open.length), // (すべて's 種類: ぜんぶ, then each list)
       (todoEight ? td8Lists() : sortedTodoLists()).filter((l) => !tdNoTab(l)).map((l) => tab(l.id, l.name, open.filter((t) => t.listId === l.id).length)), // (その8 ⑧ not those put away)
-      el("button", { type: "button", class: "td-tab add", "aria-label": "リストを追加", "aria-haspopup": "dialog", onclick: (ev) => { openSettings(ev.detail === 0, "todo"); addTodoList(); } }, icon("plus", 20)));
+      el("button", { type: "button", class: "td-tab add", "aria-label": "リストを追加", "aria-haspopup": "dialog", onclick: (ev) => { // (its name asked: ToDo's 編集 had the lists till 2026-12-09)
+        const byKey = ev.detail === 0;
+        askTodoList((id) => { setTodoTab(id); if (byKey) $("todoTabs").querySelector('[aria-pressed="true"]')?.focus(); });
+      } }, icon("plus", 20)));
   }
   $("todoMore").addEventListener("click", () => {
     if (todoMenu.open || sheetEl.open) return;
@@ -17759,7 +17744,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   // a list's chips have no colour (they are tabs, not labels) and fill with ToDo's own when picked
   function todoListPicker(name, current, onPick, labelledBy) {
-    const p = tagPicker(sortedTodoLists(), makeFirstTodoList, "リストを作る", name, current, onPick, labelledBy, () => "--lf:var(--f-todo)");
+    const p = tagPicker(sortedTodoLists(), (ev) => makeFirstTodoList(name, onPick, ev.detail === 0), "リストを作る", name, current, onPick, labelledBy, () => "--lf:var(--f-todo)");
     p.classList.add("lists");
     return p;
   }
@@ -17776,13 +17761,31 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function makeFirstLabel() { openSettings(false); addLabel(); }
   // ToDo's are ToDo's settings (its gear), in the same sheet likewise
   function makeFirstTodoLabel() { openSettings(false, "todo"); addTodoLabel(); }
-  function makeFirstTodoList() { openSettings(false, "todo"); addTodoList(); }
+  // a list: its name asked over the form (the lists were in ToDo's settings till they were taken out of them at the user's
+  // call, 2026-12-09, tools/REMOVED.md), then picked there, its chip drawn at once
+  function makeFirstTodoList(name, onPick, byKey) {
+    askTodoList((id) => {
+      onPick(id);
+      if ($("todoListPick").contains(document.activeElement) || $("reLists")?.contains(document.activeElement)) document.activeElement.blur();
+      renderTodoLabels();
+      const r = document.querySelector(`input[type="radio"][name="${name}"][value="${CSS.escape(id)}"]`);
+      if (r) { r.checked = true; if (byKey) r.focus(); }
+    });
+  }
+  // a new list, its name asked (the tabs' ＋, a ToDo's リストを作る): last among them, with no colour
+  function askTodoList(done) {
+    askTsText("新しいリストの名前", "", 20, async (v) => {
+      let id = null;
+      await act(async () => { id = await todoLists.add({ name: v, createdAt: Date.now() }); });
+      if (id) done(id);
+    }, { go: "追加", need: true });
+  }
   function renderLabels() {
     renderPlanLabels();
     renderTodoLabels();
     renderLabelEditor();
     renderTodoLabelEditor();
-    if (todoEight) td8ListEditor(); else renderTagEditor(todoLists, $("todoListRows"), "リスト"); // (その8 ⑦ 並べ替えと色, ⑧ しまう)
+    // (ToDo's lists, with その8 ⑦ 並べ替えと色 and ⑧ しまう: taken out of ToDo's 編集 at the user's call, 2026-12-09)
   }
   // the same chips in a ToDo's forms (the user's call: ToDos couldn't be sorted as plans are), of ToDo's own labels (the
   // user's call: they were the calendar's): the new one's, and while one is open, its edit form's, keeping what is picked
@@ -17806,36 +17809,36 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function renderLabelEditor() { renderTagEditor(labels, $("labelList"), "ラベル"); }
   function renderTodoLabelEditor() { renderTagEditor(todoLabels, $("todoLabelList"), "ラベル"); }
-  // the editor for the user's own categories (calendar labels, study subjects, ToDo's labels and lists): a name and a
-  // colour per row and a two-press delete; ToDo's lists have no colour, being tabs. A field in use is never swapped out;
-  // the list catches up once focus leaves it
+  // the editor for the user's own categories (calendar labels, study subjects, ToDo's labels; ToDo's lists, with no colour,
+  // till they were taken out of ToDo's 編集, 2026-12-09): a name and a colour per row and a two-press delete. A field in use
+  // is never swapped out; the list catches up once focus leaves it
   function renderTagEditor(store, list, what) {
     const a = document.activeElement;
     if (list.contains(a) && a.matches("input, select")) { list.dataset.stale = "1"; return; }
     delete list.dataset.stale;
     const items = [...store.items].sort((x, y) => num(x.createdAt) - num(y.createdAt));
-    // (リスト's words with none: taken out at the user's call, 2026-12-02, tools/REMOVED.md; ラベル's and 科目's stay)
-    if (!items.length) { setChildren(list, store === todoLists ? null : el("li", { class: "empty" }, `${what}はまだありません。下の「${what}を追加」から作れます。`)); return; }
+    // (リスト's words with none: taken out at the user's call, 2026-12-02, its rows after them, 2026-12-09, tools/REMOVED.md;
+    // ラベル's and 科目's stay)
+    if (!items.length) { setChildren(list, el("li", { class: "empty" }, `${what}はまだありません。下の「${what}を追加」から作れます。`)); return; }
     // a label or subject in use says on how many records, before it goes and as it goes (the user's call: deleting one said
     // nothing of the plans that lost it); the calendar's label its plans, ToDo's its ToDos
     const usesOf = (l) => (store === labels ? [["予定", events.items.filter((e) => e.labelId === l.id).length]]
       : store === todoLabels ? [["ToDo", todos.items.filter((t) => t.labelId === l.id).length]]
-      : store === todoLists ? [["ToDo", todos.items.filter((t) => t.listId === l.id).length]]
       : [["勉強の記録", study.items.filter((x) => x.subjectId === l.id).length]]).filter(([, n]) => n);
     const usesText = (u) => u.map(([w, n]) => `${w} ${fmtN(n)} 件`).join("と"), usesWhat = (u) => u.map(([w]) => w).join("と");
     // the calendar's labels: a ring that shows or hides their plans in place of the dot, and ラベルなし first
-    const cal = store === labels, plain = store === todoLists, hidden = cal ? calHidden() : null, ringFocus = a?.dataset?.ring;
+    const cal = store === labels, hidden = cal ? calHidden() : null, ringFocus = a?.dataset?.ring;
     const ring = (key, name, l) => el("button", { type: "button", class: "check show", role: "checkbox", "aria-checked": String(!hidden.has(key)), "data-ring": key || "none",
       "aria-label": `「${name}」の予定をカレンダーに出す`, style: labelStyle(l), onclick: () => toggleCalLabel(key) }, checkMark());
     setChildren(list, cal ? el("li", { class: "label-row none-row", style: labelStyle(null) }, ring("", "ラベルなし", null), el("span", { class: "lname" }, "ラベルなし")) : null,
-      items.map((l) => el("li", { class: "label-row", "data-id": l.id, style: plain ? null : labelStyle(l) },
-      cal ? ring(l.id, l.name, l) : plain ? null : el("span", { class: "dot", "aria-hidden": "true" }),
+      items.map((l) => el("li", { class: "label-row", "data-id": l.id, style: labelStyle(l) },
+      cal ? ring(l.id, l.name, l) : el("span", { class: "dot", "aria-hidden": "true" }),
       el("input", { type: "text", value: l.name, maxlength: 20, "aria-label": `「${l.name}」の名前`, onchange: (ev) => {
         const v = ev.target.value.trim();
         if (!v) { ev.target.value = l.name; return; }
         if (v !== l.name) act(() => store.update(l.id, { name: v }));
       } }),
-      plain ? null : el("select", { "aria-label": `「${l.name}」の色`, onchange: (ev) => {
+      el("select", { "aria-label": `「${l.name}」の色`, onchange: (ev) => {
         ev.target.closest("li").style.cssText = labelStyle({ color: ev.target.value });
         act(() => store.update(l.id, { color: ev.target.value }));
       } }, LABEL_COLORS.map(([k, name]) => el("option", { value: k, selected: k === colorKey(l.color) }, name))),
@@ -17843,15 +17846,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         () => { const u = usesOf(l); if (u.length) flash(`「${l.name}」は${usesText(u)}で使っています。もう一度押すと削除し、その${usesWhat(u)}は${what}なしになります`); }))));
     if (ringFocus) list.querySelector(`[data-ring="${ringFocus}"]`)?.focus(); // pressed from the keyboard: still on it
   }
-  for (const [store, id, what] of [[labels, "labelList", "ラベル"], [todoLabels, "todoLabelList", "ラベル"], [todoLists, "todoListRows", "リスト"], [subjects, "subjectList", "科目"]]) {
+  for (const [store, id, what] of [[labels, "labelList", "ラベル"], [todoLabels, "todoLabelList", "ラベル"], [subjects, "subjectList", "科目"]]) {
     $(id).addEventListener("focusout", (ev) => {
       if ($(id).dataset.stale && !$(id).contains(ev.relatedTarget)) renderTagEditor(store, $(id), what);
     });
   }
-  // a new one gets the first colour not in use yet (a list none), and its name is ready to type over
+  // a new one gets the first colour not in use yet, and its name is ready to type over
   async function addTag(store, list, name) {
     const used = new Set(store.items.map((l) => l.color));
-    const color = store === todoLists ? null : (LABEL_COLORS.find(([k]) => !used.has(k)) || LABEL_COLORS[0])[0];
+    const color = (LABEL_COLORS.find(([k]) => !used.has(k)) || LABEL_COLORS[0])[0];
     let id = null;
     await act(async () => { id = await store.add({ name, ...(color ? { color } : {}), createdAt: Date.now() }); });
     const input = id && list.querySelector(`li[data-id="${id}"] input`);
@@ -17861,8 +17864,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   $("labelAdd").addEventListener("click", () => addLabel());
   function addTodoLabel() { return addTag(todoLabels, $("todoLabelList"), "新しいラベル"); }
   $("todoLabelAdd").addEventListener("click", () => addTodoLabel());
-  function addTodoList() { return addTag(todoLists, $("todoListRows"), "新しいリスト"); }
-  $("todoListAdd").addEventListener("click", () => addTodoList());
+  // (ToDo's リストを追加 went with the lists in its 編集, 2026-12-09: askTodoList)
   function setCalDay(d) { calDay = d; calMonth = monthOf(d); renderCalendar(); }
 
   // ---------- 通知アラーム（予定の通知） ----------
@@ -25193,7 +25195,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月9日 23:54"; // 80e33a6f (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 0:24"; // 2a58bff8 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -30134,17 +30136,23 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // 9 つみねこの名前: taken out at the user's call (2026-11-21, tools/REMOVED.md); the name (nekoName) is left with the
   // account, read by nothing
   // ---------- つみかさね, ten more again (the user's calls, 2026-11-10) ----------
-  // a line of words asked for (a month's ひとこと): its field, 残す, 消す when there are some, やめる
-  let tsTextDone = null;
-  function askTsText(title, value, max, done) {
-    tsTextDone = done;
+  // a line of words asked for (a month's ひとこと; a new ToDo list's name, its button 追加, kept open till some are typed):
+  // its field, 残す, 消す when there are some, やめる
+  let tsTextDone = null, tsTextNeed = false;
+  function askTsText(title, value, max, done, { go = "残す", need = false } = {}) {
+    tsTextDone = done; tsTextNeed = need;
     $("tsTextTitle").textContent = title;
+    $("tsTextSave").textContent = go;
     const f = $("tsTextInput");
     f.value = value || ""; f.maxLength = max;
     $("tsTextClear").hidden = !value;
     $("tsTextAsk").showModal(); f.focus();
   }
-  $("tsTextSave").addEventListener("click", () => { const v = oneLine($("tsTextInput").value); $("tsTextAsk").close(); tsTextDone?.(v); });
+  $("tsTextSave").addEventListener("click", () => {
+    const v = oneLine($("tsTextInput").value);
+    if (!v && tsTextNeed) { $("tsTextInput").focus(); return; }
+    $("tsTextAsk").close(); tsTextDone?.(v);
+  });
   $("tsTextInput").addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.isComposing && ev.keyCode !== 229) { ev.preventDefault(); $("tsTextSave").click(); } });
   $("tsTextClear").addEventListener("click", () => { $("tsTextAsk").close(); tsTextDone?.(""); });
   $("tsTextNo").addEventListener("click", () => $("tsTextAsk").close());
@@ -45330,63 +45338,20 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ⑦ リストの並べ替えと色: in ToDo's 編集 each list moves ↑↓ (its order kept with the account) and has a colour (色なし at
   // first); the tabs go in that order, a coloured one with its dot, and under すべて a row of a coloured list says its name
   // with the dot. ⑧ しまう: a list done with (a term over) put away, not deleted: its tab goes, and its ToDos from すべて,
-  // the counts and the お知らせ (found when looked for, under しまったリスト); 戻す brings it all back
+  // the counts and the お知らせ (found when looked for, under しまったリスト); 戻す brought it all back. (The lists in
+  // ToDo's 編集 — each one's name, colour, ↑↓ and しまう, しまったリスト with 戻す — taken out at the user's call,
+  // 2026-12-09, tools/REMOVED.md: the order and colours given before kept, the tabs still in that order with those dots;
+  // a list put away elsewhere, from 使っていないリスト・ラベル or ぜんぶ終えました's リストをしまう, stays put away)
   const td8Ord = (l) => (Number.isFinite(l.order) ? l.order : 1e9);
   const td8Lists = () => sortedTodoLists().filter((l) => !l.archived);
-  const td8Shelf = () => sortedTodoLists().filter((l) => l.archived);
   function td8TabDot(id) { const l = id && todoLists.get(id); return l?.color ? el("span", { class: "td8-dot", style: labelStyle(l), "aria-hidden": "true" }) : null; }
-  let td8ListFocus = null; // the row and button to be back on, the list drawn again
-  function td8MoveList(l, dir) {
-    const xs = td8Lists(), i = xs.findIndex((x) => x.id === l.id), j = i + dir;
-    if (i < 0 || j < 0 || j >= xs.length) return;
-    [xs[i], xs[j]] = [xs[j], xs[i]];
-    td8ListFocus = { id: l.id, which: dir < 0 ? "up" : "down" };
-    act(() => todoLists.updateMany([...xs, ...td8Shelf()].map((x, k) => [x.id, { order: k }])));
-  }
   function td8Shelve(l, on) {
     const n = todos.items.filter((t) => t.listId === l.id && !t.done).length;
     const set = (v) => act(() => todoLists.update(l.id, v ? { archived: true, archivedAt: Date.now() } : { archived: undefined, archivedAt: undefined }));
     set(on);
     if (on && todoTab === l.id) setTodoTab("");
-    td8ListFocus = on ? null : { id: l.id, which: "name" };
     flash(on ? `リスト「${clip(l.name, 20)}」をしまいました` + (n ? `。まだのToDo ${n} 件も、一覧とお知らせから外れます` : "") : `リスト「${clip(l.name, 20)}」を戻しました`, () => set(!on));
   }
-  function td8ListEditor() {
-    const list = $("todoListRows"), a = document.activeElement;
-    if (list.contains(a) && a.matches("input, select")) { list.dataset.td8Stale = "1"; return; }
-    delete list.dataset.td8Stale;
-    const on = td8Lists(), off = td8Shelf();
-    // with none, no row (its words 「リストはまだありません。下の「リストを追加」から作れます。」: taken out at the user's call,
-    // 2026-12-02, tools/REMOVED.md); リストを追加 under it as ever
-    if (!on.length && !off.length) { setChildren(list); return; }
-    const uses = (l) => todos.items.filter((t) => t.listId === l.id).length;
-    const del = (l) => delButton(() => { const n = uses(l); removeWithUndo(todoLists, l.id, n ? `リスト「${l.name}」を削除しました。ToDo ${fmtN(n)} 件はリストなしになりました` : undefined); }, "削除", l.name, undefined,
-      () => { const n = uses(l); if (n) flash(`「${l.name}」はToDo ${fmtN(n)} 件で使っています。もう一度押すと削除し、そのToDoはリストなしになります`); });
-    const row = (l, i) => el("li", { class: "label-row td8-list-row", "data-id": l.id, style: l.color ? labelStyle(l) : null },
-      el("input", { type: "text", value: l.name, maxlength: 20, "aria-label": `「${l.name}」の名前`, onchange: (ev) => {
-        const v = ev.target.value.trim();
-        if (!v) { ev.target.value = l.name; return; }
-        if (v !== l.name) act(() => todoLists.update(l.id, { name: v }));
-      } }), del(l),
-      el("div", { class: "td8-list-tools" },
-        el("span", { class: "td8-dot" + (l.color ? "" : " none"), "aria-hidden": "true" }),
-        el("select", { class: "td8-list-color", "aria-label": `「${l.name}」の色`, onchange: (ev) => act(() => todoLists.update(l.id, { color: ev.target.value || undefined })) },
-          [["", "色なし"], ...LABEL_COLORS].map(([k, name]) => el("option", { value: k, selected: k === (l.color ? colorKey(l.color) : "") }, name))),
-        el("button", { type: "button", class: "icon-btn td8-up", "data-move": "up", "aria-label": `「${l.name}」を上へ`, disabled: i === 0, onclick: () => td8MoveList(l, -1) }, icon("prev", 18)),
-        el("button", { type: "button", class: "icon-btn td8-down", "data-move": "down", "aria-label": `「${l.name}」を下へ`, disabled: i === on.length - 1, onclick: () => td8MoveList(l, 1) }, icon("next", 18)),
-        el("button", { type: "button", class: "chip-btn td8-shelve", "aria-label": `「${l.name}」をしまう`, onclick: () => td8Shelve(l, true) }, "しまう")));
-    setChildren(list, on.map(row), off.length ? el("li", { class: "td8-shelf-head", role: "heading", "aria-level": 4 }, `しまったリスト（${off.length}）`) : null,
-      off.map((l) => el("li", { class: "label-row td8-shelf-row", "data-id": l.id },
-        el("span", { class: "lname" }, l.name, el("span", { class: "td8-shelf-n" }, `ToDo ${fmtN(uses(l))} 件`)),
-        el("button", { type: "button", class: "chip-btn td8-unshelve", "aria-label": `「${l.name}」を戻す`, onclick: () => td8Shelve(l, false) }, "戻す"), del(l))));
-    if (td8ListFocus) {
-      const f = td8ListFocus, li = list.querySelector(`li[data-id="${f.id}"]`);
-      td8ListFocus = null;
-      const b = li && (f.which === "name" ? li.querySelector("input") : li.querySelector(`[data-move="${f.which}"]:not(:disabled)`) || li.querySelector("[data-move]:not(:disabled)"));
-      b?.focus();
-    }
-  }
-  $("todoListRows").addEventListener("focusout", (ev) => { const l = $("todoListRows"); if (todoEight && l.dataset.td8Stale && !l.contains(ev.relatedTarget)) td8ListEditor(); });
 
   // ⑨ 自分の絞り込み: a filter of one's own, its conditions together (a list, a label, a 期限, how long it takes; 重要だけ
   // taken off with 重要, 2026-11-23),
@@ -45624,7 +45589,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         ["今週やる", "「その他」の「今週やるを選ぶ」"], ["きょうの時間割・すき間時間", "「その他」。空き時間にToDoを並べます"], ["1日の目標", "「編集」"], ["あしたやる", "「その他」の「あしたやるを選ぶ」、または長押し。前の夜に選んでおけます"]]],
       ["取り組む", []], // (集中する once: 集中タイマー・5分だけ, 1件に集中する画面, 思いついたこと, 集中の音 taken out at the user's call, 2026-11-21)
       // (整理する's さっきの操作: taken out at the user's call, 2026-12-06)
-      ["整理する", [["リスト・ラベル", "「編集」。リストは色や順番を決めたり、しまったりできます"], ["絞り込みと並べ方", "探す欄の横のボタン。自分の絞り込みも作れます"],
+      // (リスト・ラベル's 「「編集」。リストは色や順番を決めたり、しまったりできます」: the lists taken out of 編集, 2026-12-09)
+      ["整理する", [["リスト・ラベル", "リストはタブの＋。ラベルは「編集」"], ["絞り込みと並べ方", "探す欄の横のボタン。自分の絞り込みも作れます"],
         ["並べ替え", "長押しして上下に動かす"], ["ボード", "「その他」"], ["あとで・いつかやる", "長押し"], ["返事待ち・人に頼む", "長押し"],
         ["順番", "長押しの「このあとにやるToDoを追加」、またはToDoの画面の「前のToDo」"], ["サブタスク", "ToDoの画面。サブタスクごとに期限も付けられます"],
         ["やめた", "長押しの「やめる」。削除しないで残します"], ["手つかずの見直し", "「その他」"], ["ページに出すもの", "「編集」。一覧の上のカードを出す・出さないを選べます"], ["区切りをたたむ", "一覧の見出し（きょう・これから・完了など）を押す"], ["サブタスクの並べ替え", "ToDoの画面のサブタスクの「並べ替える」"], ["右にスワイプで完了", "行を右にスワイプして離します。「編集」でオフにもできます"], ["まとめ方", "探す欄の横のボタン。リスト・ラベル・場所で分けます"], ["売り場ごと", "買い物リストで。長押しの「売り場を変える」で直せます"], ["繰り返しのToDo", "「その他」。間隔・次の回・連続をまとめて"]]],
@@ -50552,7 +50518,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const l = todoLists.get(id);
     if (!l) return;
     act(() => todoLists.update(id, { archived: true, archivedAt: Date.now() }));
-    flash(`「${clip(l.name, 16)}」をしまいました（リストの編集から戻せます）`, () => act(() => todoLists.update(id, { archived: undefined, archivedAt: undefined })));
+    flash(`「${clip(l.name, 16)}」をしまいました`, () => act(() => todoLists.update(id, { archived: undefined, archivedAt: undefined }))); // (（リストの編集から戻せます）: gone with them, 2026-12-09)
   }
   function renderTd24Idle() {
     const { lists, labels } = td24Idle(), body = $("tdPanelBody");
