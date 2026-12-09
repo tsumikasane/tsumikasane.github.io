@@ -80,7 +80,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await p.click("#goalSettings"); await p.waitForTimeout(700);
   const up = await p.$$eval("#goalUpcoming li", (xs) => xs.map((x) => x.innerText.replace(/\s+/g, " ").trim()));
   const ups = (await W(p, "alarms", await p.evaluate(() => Date.now()))).filter((a) => /^goal[:-]/.test(a.tag)).slice(0, 8);
-  ok(up.length === ups.length && up.length >= 2 && up.every((x, i) => x.includes(ups[i].title)) && up.some((x) => /20:00 目標の見直し/.test(x)), "④ the goals' notifications to come, in order", up.slice(0, 6));
+  ok(up.length === ups.length && up.length >= 2 && up.every((x, i) => x.includes(ups[i].title)) && !up.some((x) => /見直し/.test(x)) && !(await txt(p, "#goalUpcomingFoot")).includes("見直し"), "④ the goals' notifications to come, in order (no 見直し: 見直しのお知らせ taken out, 2026-12-09)", up.slice(0, 6));
   ok(!(await p.$("#goalWordsText")), "⑩ no words to write in 設定 (taken out)");
   await done(p);
 

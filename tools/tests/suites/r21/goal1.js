@@ -113,14 +113,13 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   const ng = (await ls(p, "goals")).find((g) => g.title === "TOEIC 900点をとる");
   ok(ng && ng.criterion === "TOEIC 900点" && !(ng.mandala || []).some(Boolean) && !ng.link, "⑩ added as typed: its chart empty, joined to nothing", ng);
   await close(p);
-  // ⑤ 見直しのお知らせ: off at first; on, Sunday 20:00 by default, once a week, the goals under way
+  // ⑤ 見直しのお知らせ: taken out at the user's call (2026-12-09, tools/REMOVED.md; goalreviewnote): not in 目標's 設定, no
+  // notification for it
   await p.click("#goalSettings"); await p.waitForTimeout(500);
-  ok(await p.isVisible("#goalReviewForm") && !(await p.isChecked("#goalReviewOn")) && await p.inputValue("#goalReviewWd") === "0" && await p.inputValue("#goalReviewAt") === "20:00", "⑤ in 目標's 設定, off at first");
-  await p.click("#goalReviewOn"); await p.waitForTimeout(300);
-  await p.selectOption("#goalReviewWd", "6"); await p.fill("#goalReviewAt", "09:30"); await p.dispatchEvent("#goalReviewAt", "change"); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => !document.querySelector("#goalReviewForm, #goalReviewOn, #goalReviewWd, #goalReviewAt, #goalReviewFoot") && !document.getElementById("goalSetGroup").innerText.includes("見直し")), "⑤ (taken out) not in 目標's 設定");
   await close(p);
-  const al = await p.evaluate(() => window.__alarmTimes(Date.now()).filter((a) => a.tag.startsWith("goal-review")));
-  ok(al.length >= 5 && al[0].at === Date.parse("2026-11-14T09:30:00+09:00") && al[0].title === "目標の見直し（進行中 3件）" && al[0].body.includes("TOEIC 800点 37%") && al[0].url === "./#goal", "⑤ each Saturday 9:30, the goals under way", al[0]);
+  const al = await p.evaluate(() => window.__alarmTimes(Date.now()).filter((a) => String(a.tag || "").startsWith("goal-review") || String(a.title || "").includes("見直し")));
+  ok(!al.length, "⑤ (taken out) no 見直し notification", al[0]);
   ok(!p.errs.length, "no errors: " + p.errs.join(" | "));
   await b.close();
   console.log(fails ? `${fails} FAILED` : "ALL OK");

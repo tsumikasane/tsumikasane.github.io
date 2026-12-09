@@ -62,7 +62,8 @@ async function putBack(p, kept) {
   ok(g8.deadline === "2026-11-12" && g3.deadline === "2026-12-31" && !g8.dlog && !g3.dlog, "① (put back as it was kept)", [g8.deadline, g3.deadline, g8.dlog]);
 
   // ⑤ お知らせを休む and ⑨ 時間を聞く: taken out (the user's call, 2026-11-20)
-  ok((await tags(p)).includes("goal-review:2026-11-15"), "⑤ tomorrow's 見直し");
+  // (目標 ⑤ 見直しのお知らせ: taken out at the user's call, 2026-12-09; its record, on in data.js, kept: no 見直し for it)
+  ok(!(await tags(p)).some((t) => String(t).startsWith("goal-review")), "⑤ no 見直し (taken out), its record on as it was");
   await p.click("#goalSettings"); await p.waitForTimeout(600);
   ok(!(await p.$("#goalQuiet")) && !(await p.$("#goalAskTime")), "⑤ ⑨ (taken out) not in 設定");
   await done(p);

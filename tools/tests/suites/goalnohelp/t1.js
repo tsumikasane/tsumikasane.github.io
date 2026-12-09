@@ -1,7 +1,8 @@
 // 目標 (the user's call, 2026-12-09: 「この目標ページの設定の目標でできること（88）でできることの一覧を表示できる機能を削除
 // して」): 目標's 設定 (its gear) without 「目標でできること（○）」, the list it opened (目標のページ・新しい目標・チャート・
 // マスの長押し・目標の下・目標の設定, with what each can do), its できることを探す and 閉じる; nothing of できること left in the
-// sheet. The sheet starts at 見直しのお知らせ, nothing above it, as high as 日記's 設定 starts at its first heading. What is
+// sheet. The sheet starts at its first heading, nothing above it, as high as 日記's 設定 starts at its first heading
+// (見直しのお知らせ then; マスの期限のお知らせ since, 見直しのお知らせ taken out too, 2026-12-09: goalreviewnote). What is
 // under it works as before (目標のページに出すもの, turned off and on again, kept on this device). カレンダーでできること kept:
 // opened, looked for, in its own look (.help-list and .help-group, kept for it). Dark and 320 wide: no sideways scroll. The
 // goals as they were; no errors; the real notification server never asked
@@ -54,16 +55,16 @@ const go = async (p, hash) => { await p.goto(URL0 + "#" + hash); await p.reload(
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. 目標's 設定: no 目標でできること（○）, no list, no できることを探す, nothing of できること; 見直しのお知らせ first, nothing above it
+  // 1. 目標's 設定: no 目標でできること（○）, no list, no できることを探す, nothing of できること; マスの期限のお知らせ first, nothing above it
   await p.click("#goalSettings"); await wait(p, 700);
   const g = await look(p, "goalSetGroup");
   ok(g.open && !g.els && !g.words.length, "1. 目標's 設定: no 目標でできること, its list nor できることを探す, nothing of できること", g);
-  ok(g.first === "h3.group-head｜見直しのお知らせ" && g.above === 0, "1. 見直しのお知らせ first, nothing above it", g);
+  ok(g.first === "h3.group-head｜マスの期限のお知らせ" && g.above === 0, "1. マスの期限のお知らせ first (見直しのお知らせ taken out too), nothing above it", g);
   ok(!(await p.evaluate(() => document.body.innerText.includes("目標でできること"))), "1. 目標でできること nowhere on the screen");
 
-  // 2. what is under it, as before: 目標のページに出すもの turned off and on again, kept on this device; 見直しのお知らせ's switch there
+  // 2. what is under it, as before: 目標のページに出すもの turned off and on again, kept on this device; マスの期限のお知らせ's switch there
   const sw = await p.evaluate(() => [...document.querySelectorAll("#goalShowList input")].map((x) => x.getAttribute("aria-label")));
-  ok(sw.length > 5 && sw[0] === "いまやるを目標のページに出す" && !!(await p.$("#goalReviewOn")), "2. 目標のページに出すもの and 見直しのお知らせ there", sw);
+  ok(sw.length > 5 && sw[0] === "いまやるを目標のページに出す" && !!(await p.$("#goalDueOn")) && !(await p.$("#goalReviewOn")), "2. 目標のページに出すもの and マスの期限のお知らせ there (見直しのお知らせ not)", sw);
   await p.click('#goalShowList input[aria-label="いまやるを目標のページに出す"]'); await wait(p, 300);
   const off1 = await p.evaluate((P) => JSON.parse(localStorage.getItem(P + "goalShow") || "{}").off, P);
   await p.click('#goalShowList input[aria-label="いまやるを目標のページに出す"]'); await wait(p, 300);
@@ -104,7 +105,7 @@ const go = async (p, hash) => { await p.goto(URL0 + "#" + hash); await p.reload(
   await q.click("#goalSettings"); await wait(q, 700);
   const d = await look(q, "goalSetGroup");
   const dark = await q.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches);
-  ok(dark && d.open && !d.els && !d.words.length && d.first === "h3.group-head｜見直しのお知らせ" && d.above === 0 && d.color[0] !== d.color[1], "6. dark, 320 wide: the same", d);
+  ok(dark && d.open && !d.els && !d.words.length && d.first === "h3.group-head｜マスの期限のお知らせ" && d.above === 0 && d.color[0] !== d.color[1], "6. dark, 320 wide: the same", d);
   ok((await side(q)) <= 0, "6. no sideways scroll", await side(q));
   ok(!q.errs.length && !q.real.length, "6. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 
