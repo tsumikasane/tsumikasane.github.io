@@ -5,7 +5,7 @@
 // each other there; a new plan saved without one. A
 // plan with a URL from before: nothing of it shown (no 開く, no link to it), 文字で送る and the .ics without it, the rest
 // there (its name, place and memo); a change saved from the form keeping its URL (the data as it was); 複製 and よく使う
-// making new plans without it. Kept: メモのリンク (and 場所's 地図 and 経路 till they were taken out at the user's call,
+// making new plans without it (よく使う: taken out at the user's call, 2026-12-09, calnooften). Kept: メモのリンク (and 場所's 地図 and 経路 till they were taken out at the user's call,
 // 2026-12-09: none now).
 // カレンダーでできること: 「場所・締め切り」 (電話 out of it with the phone number, 2026-12-04), nothing found by 「URL」, 「写真・リンク」 by 「リンク」. The other plans as
 // they were; 320 wide, no sideways scroll; no errors; the real notification server never asked
@@ -134,13 +134,11 @@ const hold = async (p, md, title, k) => {
   ok(copy && copy.date === "2026-12-08" && copy.place === "本社 3階" && !("url" in copy), "10a. the copy saved: no URL", copy);
   await closeSheet(p);
 
-  // 11. よく使う (英会話, twice before): one more on 12/10 at a press, without a URL
+  // 11. よく使う (英会話, twice before: one more on 12/10 at a press, without a URL, till the day's よく使う was taken out at
+  // the user's call, 2026-12-09, calnooften): none in 12/10's sheet, no 英会話 made there
   await openDay(p, "12月10日");
-  const chip = p.locator("#dayOften .chip-btn.often", { hasText: "英会話" });
-  ok(await chip.count() === 1, "11. よく使う: 英会話 there", await txt(p, "#dayOften"));
-  await chip.click(); await wait(p, 900);
-  const one = (await ls(p, "events")).find((e) => e.title === "英会話" && e.date === "2026-12-10");
-  ok(one && one.time === "18:00" && one.endTime === "19:00" && one.place === "駅前" && !("url" in one), "11a. よく使う: 英会話 on 12/10, no URL", one);
+  ok(!(await p.$("#dayOften")) && !(await txt(p, "#dayView")).includes("よく使う"), "11. よく使う: none in 12/10's sheet (taken out, 2026-12-09)", await txt(p, "#dayView"));
+  ok(!(await ls(p, "events")).some((e) => e.title === "英会話" && e.date === "2026-12-10"), "11a. no 英会話 on 12/10");
   await closeSheet(p);
 
   // 12–13. カレンダーでできること: 「場所」 (電話: taken out, 2026-12-04; 締め切り, 2026-12-07); nothing found by 「URL」, リンク

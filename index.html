@@ -2918,8 +2918,8 @@ form.add .memo-area { display: none; }
 .tg-ghost { position: absolute; z-index: 5; display: flex; flex-direction: column; min-height: 14px; padding: 1px 4px; overflow: hidden; border-radius: 6px; border-inline-start: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 24%, var(--surface)); box-shadow: 0 8px 20px rgba(0, 0, 0, .25); pointer-events: none; }
 .tg-ghost .t { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: calc(1rem - 5px); line-height: 1.25; font-weight: 600; }
 .tg-ghost .tm { font-size: calc(1rem - 5px); line-height: 1.25; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-/* ③ the plans made often (under a day's list), ② what the words say: in the form's card on its grey, as chips there are */
-.day-often { margin: var(--space-2) 0 0; }
+/* ② what the words say: in the form's card on its grey, as chips there are (③ the plans made often, under a day's list:
+   taken out at the user's call, 2026-12-09) */
 .plan-nl .chip-btn { background: var(--fill); box-shadow: none; }
 .nl-pick { min-height: 36px; padding-block: 4px; text-align: start; }
 /* a name, a bar in its colour, a number: the rows of ToDo's ふりかえり and its 時間帯 (made for ⑧ 予定の時間, the hours by
@@ -4296,8 +4296,6 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal9-every-row { display: flex; align-items: center; gap: 8px; }
 .cal9-every-row input { width: 5em; min-height: 40px; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
 .cal9-every-row select { min-height: 40px; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
-/* ⑧ よく使うに出さない予定, in the gear: with none, out of the column (its gap with it), as 新しい予定と表示 no longer has a foot over it (2026-11-30) */
-.cal9-often-back:empty { display: none; }
 .cal9-every-acts { display: flex; align-items: center; gap: 14px; }
 /* ② 文字でまとめて入れる, under the day's list */
 .cal9-bulk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 4px var(--space-2) 14px; }
@@ -8901,9 +8899,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <div class="label-tools"><button type="button" class="link-btn" id="dayAdd"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>予定を追加</button><button type="button" class="link-btn" id="dayTodoAdd"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>ToDoを追加</button><button type="button" class="link-btn" id="dayShiftAdd" hidden><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>シフトを追加</button><button type="button" class="link-btn" id="dayShare" aria-haspopup="true"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-export"/></svg>文字で送る</button></div>
         <div class="cal-share-pick" id="dayShareBox" role="group" aria-label="文字で送るもの" hidden></div>
       </div>
-      <!-- ③ the plans made often, one more on this day at a press (the user's call, 2026-11-10; ⑥ the day's free hours under
-           it taken out at the user's call, 2026-11-18) -->
-      <div class="ex-often day-often" id="dayOften" hidden></div>
+      <!-- (③ the plans made often, one more on this day at a press (the user's call, 2026-11-10): taken out at the user's
+           call, 2026-12-09, tools/REMOVED.md; ⑥ the day's free hours under it, 2026-11-18) -->
     </div>
     <div class="sheet-view" id="editView" hidden>
       <!-- (カレンダー その2) ④ a 仮 plan's days to pick from, ⑩ how it went (⑨ its 持ち物・準備 for this turn: taken out at the user's call, 2026-12-07) -->
@@ -21253,7 +21250,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const dayShifts = (shiftsByDay(calDay, calDay).get(calDay) || []).filter((p) => p.first); // ①
     const dayExams = examBy.get(calDay) || []; // (勉強の試験)
     syncSheetHead();
-    draw(() => renderDayExtras(calDay, evs)); // ③⑥
+    draw(() => renderDayExtras()); // ① (③ and ⑥: taken out)
     const list = $("calDayList");
     list.replaceChildren();
     // the plans of labels hidden from the calendar are counted, so nothing seems lost
@@ -21288,13 +21285,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
     if (keptNote) list.append(keptNote);
   }
-  // ③① under a day's list: the plans made often (one more there at a press), and シフトを追加 once a job is set (⑥, the
-  // free hours, taken out at the user's call, 2026-11-18)
-  function renderDayExtras(d, evs) {
-    const here = new Set(evs.map((t) => foldText(t.e.title) + "\u0001" + (t.e.time || "")));
-    const often = oftenPlans().filter((e) => !here.has(foldText(e.title) + "\u0001" + (e.time || "")));
-    $("dayOften").hidden = !often.length;
-    setChildren($("dayOften"), often.length ? [el("span", { class: "often-head" }, "よく使う"), ...often.map((e) => oftenChip(e, `${e.title}（${oftenWhen(e)}）を${fmtMDW(d)}に追加`, () => addOftenPlan(e, d)))] : null);
+  // ① under a day's list: シフトを追加 once a job is set (③, the plans made often, one more there at a press: taken out at
+  // the user's call, 2026-12-09, tools/REMOVED.md; ⑥, the free hours, 2026-11-18)
+  function renderDayExtras() {
     $("dayShiftAdd").hidden = !jobList().length;
   }
   // a plan's row in a list: its time, its title, and under it the label, the days a run covers (10/30〜11/2) and the
@@ -21456,32 +21449,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   $("planTitle").addEventListener("input", () => { renderPlanParse(); });
 
-  // ③ the plans made often: the same name, times and label two times or more in the last half year (a repeat, made
-  // once, not among them), the most made first. In a day's sheet a press adds one there (with 元に戻す) (in a new plan's
-  // form, where a press filled the form: taken out at the user's call, 2026-11-18, tools/REMOVED.md)
-  function oftenPlans() {
-    const since = addDays(todayKey, -183), by = new Map();
-    for (const e of events.items) {
-      if (!isDay(e.date) || e.date < since || e.repeat || extraDays(e) || !e.title) continue;
-      const k = [foldText(e.title), e.time || "", e.endTime || "", labelOf(e) ? e.labelId : ""].join("\u0001");
-      const x = by.get(k) || { e, n: 0, last: "" };
-      x.n++;
-      if (e.date >= x.last) { x.last = e.date; x.e = e; }
-      by.set(k, x);
-    }
-    return [...by.values()].filter((x) => x.n >= 2 && !cal9OftenHidden(x.e)).sort((a, b) => b.n - a.n || b.last.localeCompare(a.last)).slice(0, 6).map((x) => x.e); // (その9 ⑧ those left out)
-  }
-  const oftenWhen = (e) => (e.time ? `${e.time}${e.endTime ? "〜" + e.endTime : ""}` : "終日");
-  const oftenChip = (e, label, onclick) => el("button", { type: "button", class: "chip-btn often", "aria-label": label, onclick }, e.title, el("small", {}, ` ${oftenWhen(e)}`));
-  // what a new one takes from it: its name, times, label, place and 通知アラーム (not its memo, nor a repeat; its URL: taken
-  // out with the URL at the user's call, 2026-12-03, tools/REMOVED.md)
-  const planFrom = (e, date) => dropUndef({ date, title: e.title, time: e.time || undefined, endTime: e.time && e.endTime ? e.endTime : undefined,
-    labelId: labelOf(e) ? e.labelId : undefined, place: e.place || undefined, alarms: e.alarms?.length ? [...e.alarms] : undefined, createdAt: Date.now() });
-  function addOftenPlan(e, d) {
-    let id = null;
-    act(async () => { id = await events.add(planFrom(e, d)); });
-    flash(`「${e.title}」を${fmtMDW(d)}に追加しました`, () => { if (id) takeBack(events, [id]); flash("元に戻しました"); });
-  }
+  // (③ the plans made often (the same name, times and label two times or more in the last half year, the most made
+  // first), one more on a day at a press in its sheet: taken out at the user's call, 2026-12-09, tools/REMOVED.md; in a
+  // new plan's form, where a press filled the form: 2026-11-18)
   // a new plan's form filled from another one (前と同じにする, カレンダー その6 ⑤): its name, times, place, label and the rest
   function fillOften(e) {
     $("planTitle").value = e.title;
@@ -25168,7 +25138,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 1:02"; // 46d3c668 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 1:18"; // 0ad1d1ab (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -33718,7 +33688,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // 「「…」までの移動時間を、前と同じ 30分にしました」: taken out with 移動時間 at the user's call, 2026-12-03, tools/REMOVED.md)
 
   // ⑤ a new plan whose name is one put in before: 前と同じにする fills in that one's time, place, label and the rest (its day
-  // kept), as よく使う does. Shown while something there differs
+  // kept), as the day's よく使う did till it was taken out, 2026-12-09. Shown while something there differs
   const cal6Same = el("div", { class: "full cal6-same", id: "planSame", hidden: true });
   $("planParse").after(cal6Same);
   function cal6SameOf(title) {
@@ -34177,7 +34147,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // plans from lines of words at once (②), the people (③) and the places (④) of the plans (their 人と場所
   // in 予定: taken out at the user's call 2026-11-30, tools/REMOVED.md), a while without 予定's
   // notifications (⑤), a day's hours kept to a limit (⑥), the plans deleted lately (⑦), よく使う tidied (⑧; its 整理 in the new
-  // plan's form went with that よく使う, 2026-11-18), a week as a picture (⑨), and a day's own records in its sheet (⑩) ----------
+  // plan's form went with that よく使う, 2026-11-18, the rest with the day's よく使う, 2026-12-09), a week as a picture (⑨),
+  // and a day's own records in its sheet (⑩) ----------
   // (what was there calls in here; before this part has run, as the page opens, these do nothing: those it calls are
   // function declarations, there from the start)
   var calNine = false, cal9BulkOpen = false, cal9BulkFor = null;
@@ -34307,19 +34278,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   const cal9TrashN = () => trashItems().filter((t) => t.store === "events").length;
 
-  // ⑧ よく使う, tidied: those left out stay out of the day's よく使う, and come back from the gear (整理, in the new plan's
-  // よく使う, went with it at the user's call, 2026-11-18)
-  const cal9OftenKey = (e) => [foldText(e.title), e.time || "", e.endTime || "", labelOf(e) ? e.labelId : ""].join("\u0001");
-  const cal9Hidden = () => (calNine && Array.isArray(calSet().oftenHide) ? calSet().oftenHide.filter((x) => typeof x === "string") : []);
-  function cal9OftenHidden(e) { return calNine && cal9Hidden().includes(cal9OftenKey(e)); }
-  const cal9OftenBack = el("div", { class: "cal9-often-back", id: "cal9OftenBack" });
-  $("cal5WeekFoot").after(cal9OftenBack); // (in the place of 予定のお知らせを休む and 1日の予定の目安, taken out)
-  function renderCal9OftenBack() {
-    const hid = cal9Hidden();
-    setChildren(cal9OftenBack, hid.length ? [el("h3", { class: "group-head" }, "よく使うに出さない予定"), el("ul", { class: "list card" }, hid.map((k) => el("li", {},
-      el("span", { class: "body" }, el("span", { class: "text" }, k.split("\u0001")[0] || "（名前なし）"), el("span", { class: "sub" }, [k.split("\u0001")[1], k.split("\u0001")[2]].filter(Boolean).join("〜") || "終日")),
-      el("button", { type: "button", class: "link-btn", onclick: () => saveCalSet({ oftenHide: cal9Hidden().filter((x) => x !== k) }) }, "戻す"))))] : null);
-  }
+  // (⑧ よく使う, tidied: those left out stayed out of the day's よく使う, and came back from the gear (よく使うに出さない
+  // 予定, 戻す): taken out with the day's よく使う at the user's call, 2026-12-09, tools/REMOVED.md. Those left out stay in
+  // the calendar's settings as they were (oftenHide), unused. 整理, in the new plan's よく使う, went with it, 2026-11-18)
 
   // ⑨ この週を画像で (文字で送る): the week of the day open as a picture (each day its plans and shifts, in their labels'
   // colours), to send or keep
@@ -34370,7 +34331,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ⑩ この日の記録: in a day's sheet (today and before), the day's 日記, 食事, 運動, 体重, 勉強 and 支出 in a line each;
   // pressed, that page on that day
   const cal9RecBox = el("div", { class: "cal9-rec", id: "cal9Rec", hidden: true });
-  $("dayOften").after(cal9RecBox);
+  $("dayView").append(cal9RecBox); // (under the day's card, where ③'s よく使う was till it was taken out, 2026-12-09)
   function cal9RecRows(d) {
     const rows = [], j = journal.items.find((x) => (x.date || x.id) === d && String(x.text || "").trim());
     if (j) rows.push(["journal", "日記", clip(oneLine(j.text), 40), "--c-journal"]);
@@ -34394,14 +34355,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("span", { class: "chip", style: `--chip-c: var(${c})` }, name), el("span", { class: "body" }, el("span", { class: "text" }, what)), el("span", { class: "chev" }, icon("next", 16))))))] : null);
   }
 
-  // drawn with the calendar: ② ⑩ the day's sheet, the gear's ⑦⑧
+  // drawn with the calendar: ② ⑩ the day's sheet, the gear's ⑦ (⑧: taken out, 2026-12-09)
   function renderCalNine() {
     if (!calNine) return;
     renderCal9Bulk();
     renderCal9Rec();
     const n = cal9TrashN();
     $("cal9Trash").textContent = n ? `最近削除した予定（${n}件）` : "最近削除した予定";
-    renderCal9OftenBack();
   }
   calNine = true;
 
@@ -34504,7 +34464,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ⑤ これから届く予定のお知らせ (in the gear): the next ten of the calendar's own, when and what, as they will come (the
   // words under them, this device getting them, taken out 2026-12-02)
   const cal10Upcoming = el("div", { class: "cal10-up", id: "cal10Up" });
-  $("cal9OftenBack").after(cal10Upcoming);
+  $("cal5WeekFoot").after(cal10Upcoming); // (where その9 ⑧'s よく使うに出さない予定 was, taken out 2026-12-09)
   function renderCal10Upcoming() {
     const xs = alarmTimes(Date.now()).filter((a) => cal9IsCal(a)).slice(0, 10), st = pushState();
     setChildren(cal10Upcoming, el("h3", { class: "group-head" }, "これから届く予定のお知らせ"),

@@ -68,16 +68,11 @@ async function putBack(p, kept) {
   ok(await p.isVisible("#dayShiftAdd"), "① シフトを追加 there (a job is set)");
   // ⑥ the free hours: taken out at the user's call (2026-11-18, tools/REMOVED.md)
   ok(!(await p.$("#dayFree")), "⑥ no free hours in the day's sheet");
-  // ③ the plans made often: one more today (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back,
-  // for ⑧'s hours)
-  ok(await txt(p, "#dayOften") === "よく使う ジム 19:00〜20:00", "③ よく使う in the day's sheet", await txt(p, "#dayOften"));
-  const kept3 = await keep(p);
-  await p.locator("#dayOften button").click(); await p.waitForTimeout(400);
-  let evs = await ls(p, "events"), gym = evs.find((e) => e.title === "ジム" && e.date === today);
-  ok(gym && gym.time === "19:00" && gym.endTime === "20:00" && gym.place === "駅前ジム" && !gym.repeat, "③ added today with its times and place", gym);
-  ok(await noUndo(p), "③ said, with no 元に戻す");
-  await putBack(p, kept3);
-  ok(!(await ls(p, "events")).some((e) => e.title === "ジム" && e.date === today), "③ (put back as it was kept)");
+  // ③ the plans made often, one more today at a press: taken out at the user's call, 2026-12-09 (calnooften): no よく使う
+  // in the day's sheet (ジム, made twice, not offered), no plan added
+  ok(!(await p.$("#dayOften")) && !(await txt(p, "#dayView")).includes("よく使う"), "③ (taken out, 2026-12-09) no よく使う in the day's sheet", await txt(p, "#dayView"));
+  let evs = await ls(p, "events");
+  ok(!evs.some((e) => e.title === "ジム" && e.date === today), "③ no ジム today");
   // the shift's form in the sheet
   await p.locator('#calDayList button[aria-label^="コンビニの勤務"]').click(); await p.waitForTimeout(400);
   ok(await p.inputValue("#reStart") === "17:00" && await p.inputValue("#reEnd") === "22:00", "① the shift opens in the sheet");

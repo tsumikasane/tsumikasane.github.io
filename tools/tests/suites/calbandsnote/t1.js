@@ -18,9 +18,10 @@ const TT = { id: "timetable", from: "2026-10-01", to: "2027-02-10", items: [{ id
     head: [...document.querySelectorAll("h3.group-head")].some((h) => h.textContent === "新しい予定と表示") }));
   ok(!/時限の帯は、時間割の授業がある曜日に|学期のあいだ出ます/.test(g.text), "1. no 「時限の帯は、時間割の授業がある曜日に、学期のあいだ出ます。」");
   ok(g.head && g.kept === 3, "2. 新しい予定と表示 with 新しい予定の長さ・月のマスに時刻・週・日に時限の帯 kept", g.kept);
-  // (with no plan kept out of よく使う, its empty box under the section takes no room, so the next heading is as near as the others)
-  const gap = await p.evaluate(() => { const f = document.getElementById("cal17Form").getBoundingClientRect(), n = document.getElementById("cal10Up").getBoundingClientRect(); return { back: getComputedStyle(document.getElementById("cal9OftenBack")).display, gap: Math.round(n.top - f.bottom) }; });
-  ok(gap.back === "none" && gap.gap <= 20, "2b. no extra room under it (the empty よく使うに出さない予定 out of the column)", gap);
+  // (the next heading as near as the others: よく使うに出さない予定, the box under the section (with no plan kept out of
+  // よく使う, taking no room), taken out with the day's よく使う at the user's call, 2026-12-09, calnooften)
+  const gap = await p.evaluate(() => { const f = document.getElementById("cal17Form").getBoundingClientRect(), n = document.getElementById("cal10Up").getBoundingClientRect(); return { back: !!document.getElementById("cal9OftenBack"), gap: Math.round(n.top - f.bottom) }; });
+  ok(!gap.back && gap.gap <= 20, "2b. no extra room under it (よく使うに出さない予定: taken out, 2026-12-09)", gap);
   await p.locator("#cal17Form").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/calbandsnote.png" });
   await p.check("#cal17Bands"); await p.waitForTimeout(500);
