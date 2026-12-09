@@ -69,7 +69,7 @@ async function device(b, hm) {
 
   // 5. つみかさね's page kept: from the menu, its stairs; the records as they were
   await p.click('.menu button[data-tab="tsumi"]'); await wait(p, 1200);
-  const page = await p.evaluate(() => ({ tab: document.documentElement.dataset.tab, stairs: !!document.getElementById("tsumiCanvas")?.getBoundingClientRect().height, empty: !document.getElementById("tsumiSub").hidden }));
+  const page = await p.evaluate(() => ({ tab: document.documentElement.dataset.tab, stairs: !!document.getElementById("tsumiCanvas")?.getBoundingClientRect().height, empty: !!document.getElementById("tsumiSub") && !document.getElementById("tsumiSub").hidden })); // (the words there while there was no record, and their line, taken out 2026-12-09)
   ok(page.tab === "tsumi" && page.stairs && !page.empty, "5. つみかさね's page from the menu: its stairs, the blocks there", page);
   const meals = await ls(p, "meals"), journal = await ls(p, "journal");
   ok(meals.length === MEALS.length && MEALS.every((m) => meals.some((x) => x.id === m.id && x.text === m.text)) && journal.length === 1 && journal[0].text === "よく歩いた", "5. the records as they were", { meals: meals.length, journal: journal.length });

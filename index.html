@@ -5453,7 +5453,6 @@ ul.list > li.btn-row { padding: 0; }
 .tsumi-kind .dot { display: inline-block; width: 12px; height: 12px; margin-inline-end: 6px; border-radius: 3px; }
 .tsumi-big { font-family: var(--font-round); font-size: calc(1rem + 23px); line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
 .tsumi-unit { font-size: var(--t-sub); font-weight: 600; color: var(--muted); }
-.tsumi-sub { margin: 0; font-size: var(--t-sub); font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 .tsumi-views { margin-top: 6px; }
 /* the place 種類ごとの柱 are drawn in, in the stairs' (カレンダー, drawn there too, taken out at the user's call, 2026-11-21) */
 .tsumi-cal { padding: 10px 0 4px; }
@@ -5533,7 +5532,7 @@ ul.list > li.btn-row { padding: 0; }
 .tsumi-tip .dot { display: inline-block; width: .6em; height: .6em; margin-inline-end: .35em; border-radius: .18em; vertical-align: .06em; }
 /* （曜日）'s ） has half an em of nothing after it: what follows is drawn in over it, so the ・ sits as other ・ do (on the
    part itself, not inside it, so the date never breaks before its （曜日）) */
-.tsumi-tip .due-parts > .day, .tsumi-sub .due-parts > .close { margin-inline-end: -.4em; }
+.tsumi-tip .due-parts > .day { margin-inline-end: -.4em; }
 .tsumi-tip .when { display: block; overflow: hidden; color: var(--muted); }
 .tsumi-tip.none { min-height: 0; } /* no records yet: the way to record, not three empty lines */
 /* the block's record opened; on a wide page right under the words it opens (the user's call: on a PC it was at the card's
@@ -8757,7 +8756,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         </div>
         <div class="card tsumi-card">
           <p class="tsumi-total" id="tsumiTotal" hidden><span class="tsumi-kind" id="tsumiKind" hidden></span><span class="tsumi-big" id="tsumiCount">0</span><span class="tsumi-unit">こ</span><span class="tsumi-total-acts" id="tsumiTotalActs" hidden><button type="button" class="link-btn" id="tsumiUnkind">しぼりをはずす</button><button type="button" class="link-btn danger" id="tsumiDropAll" hidden>まとめて削除</button></span></p>
-          <p class="tsumi-sub due-line" id="tsumiSub"></p>
+          <!-- (the words while there is no block yet, 「記録すると、ここにブロックが積みあがります」, and their line: taken out at the
+               user's call, 2026-12-09, tools/REMOVED.md. The stairs right under the top) -->
           <!-- 大きく: blocks of one size round the summit; 全体: the whole staircase. Shown once it no longer fits big -->
           <div class="seg tsumi-views" role="group" aria-label="階段の見え方" id="tsumiViews" hidden>
             <button type="button" data-view="near" aria-pressed="true">大きく</button>
@@ -22790,7 +22790,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (v) setChildren($("tsumiKind"), tsumiOnly === "found" ? el("span", { class: "tsumi-fav" }, icon("search", 14)) : tsumiGoneOnly ? el("span", { class: "dot gone", style: `color: var(${v.c})` }) : el("span", { class: "dot blk", style: `--k: ${tsumiInk(tsumiOnly)}` }), onlyLabel());
     renderTsumiMonthPick();
     // no lines under the count (the user's call: いま N 段, つぎの段まで あと N こ, きょう ＋N こ, この7日で ＋N こ, N 日つづけて
-    // and the rest were taken out, as 「◯年◯月◯日から N 日の積み重ね」 was before), only what to do while there is nothing.
+    // and the rest were taken out, as 「◯年◯月◯日から N 日の積み重ね」 was before), nor what to do while there is nothing
+    // (「記録すると、ここにブロックが積みあがります」: taken out at the user's call too, 2026-12-09, tools/REMOVED.md).
     // The days on end, or what today would make them, are still said with the stairs for a screen reader
     const onToday = dayset.has(todayKey), most = (d) => (d >= longest ? "（いちばん長い）" : ""), nf = (d) => fmtN(d);
     const endText = !onToday && run >= 1 ? `${today ? "きょうの分を" : "きょう"}積むと ${nf(run + 1)} 日つづけて${most(run + 1)}` : run >= 2 ? `${nf(run)} 日つづけて${most(run)}` : "";
@@ -22799,8 +22800,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       const [lastDay, lastRun] = lastRunOf(dayset);
       if (lastRun >= 2) pastText = `${shortDay(lastDay)} まで ${nf(lastRun)} 日つづけていました${most(lastRun)}`;
     }
-    $("tsumiSub").hidden = !!n;
-    setChildren($("tsumiSub"), n ? null : el("span", { class: "phrase" }, "記録すると、ここにブロックが積みあがります"));
     // the stairs said for a screen reader with the count as it shows, the kind pressed and the days on end (the user's call:
     // the kind pressed wasn't said)
     $("tsumiCanvas").setAttribute("aria-label", n ? `これまでの記録 ${nf(n)} こが、${k} 段の階段に積みあがっています。${v ? `${onlyLabel()}のブロック ${nf(mine.length)} こだけに色を付けています。` : ""}つぎの段まであと ${left} こ。${!v && today ? `きょうは ${today} こ積みました。` : ""}${!v && (endText || pastText) ? (endText || pastText) + "。" : ""}前と次のボタンや左右の矢印キーで1つずつ、PageUp と PageDown で月ごとに見られます。Enter キーで、見ているブロックの記録が開きます。` : "まだブロックがありません。");
@@ -25103,7 +25102,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月9日 0:22"; // fc19de8f (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月9日 12:48"; // d6856b87 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
