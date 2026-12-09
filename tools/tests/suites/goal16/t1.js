@@ -1,4 +1,5 @@
 // 目標 その16 ①〜⑩, through the hook build at 8898 (the insides) and as a user would
+// (目標でできること, where this looked too, taken out at the user's call, 2026-12-09, tools/REMOVED.md: looked for as gone)
 process.env.URL0 = process.env.URL0 || "http://localhost:8898/";
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -63,10 +64,10 @@ async function putBack(p, kept) {
   // ④ ノルマのお知らせ: taken out (the user's call, 2026-11-20)
   await p.click("#goalSettings"); await p.waitForTimeout(600);
   ok(!(await p.$("#goalQaOn")) && !(await tags(p)).some((a) => a.tag.startsWith("goal-quota:")), "④ (taken out) no switch, no notification");
-  // ⑥ (taken out, 2026-11-26): not in 目標でできること either; its neighbours kept
-  await p.click("#goalHelpOpen"); await p.waitForTimeout(400);
-  const help = await p.evaluate(() => document.getElementById("goalHelpList")?.innerText || "");
-  ok(!help.includes("まだのマスを印刷") && help.includes("1マスずつ片づける") && help.includes("画像で保存・印刷する"), "⑥ not in できること (1マスずつ片づける, 画像で保存・印刷する kept)", help.length);
+  // ⑥ (taken out, 2026-11-26): not in 目標でできること either, which was itself taken out since (the user's call,
+  // 2026-12-09, tools/REMOVED.md): nothing of it in 設定
+  const helpLeft = await p.evaluate(() => ({ els: document.querySelectorAll("#goalHelp, #goalHelpOpen, #goalHelpFind, #goalHelpList").length, words: (document.getElementById("goalSetGroup")?.textContent || "").includes("できること") }));
+  ok(!helpLeft.els && !helpLeft.words, "⑥ 目標でできること, where it was looked for as gone: taken out too (2026-12-09)", helpLeft);
   await done(p);
 
   await open(p, "TOEIC 800点");

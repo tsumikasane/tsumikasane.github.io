@@ -5,6 +5,7 @@
 // user's call, 2026-12-05); ふりかえりを文字で送る kept. 目標でできること without 送る・書き出す (its 文字で送る, 表（CSV）,
 // ファイルで送る and 複製 all taken out).
 // The goals kept as they were. 320 wide, no sideways scroll; no errors; the real notification server never asked
+// (目標でできること, where this looked too, taken out at the user's call, 2026-12-09, tools/REMOVED.md: looked for as gone)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -75,15 +76,12 @@ async function device(b, o = {}) {
   await closeSheet(p);
   await p.click('#goalFilters [data-filter="active"]'); await wait(p, 400);
 
-  // 3. 目標でできること: no 送る・書き出す (its 文字で送る, 表（CSV）, ファイルで送る and 複製 all taken out, 2026-12-05;
+  // 3. 目標でできること: gone, nothing of it in 目標's 設定 (taken out at the user's call, 2026-12-09, tools/REMOVED.md).
+  // Before, here: no 送る・書き出す (its 文字で送る, 表（CSV）, ファイルで送る and 複製 all taken out, 2026-12-05;
   // ふりかえり's まとめて文字で送る kept)
   await p.click("#goalSettings"); await wait(p, 600);
-  await p.click("#goalHelpOpen"); await wait(p, 400);
-  const rows = await p.evaluate(() => [...document.querySelectorAll("#goalHelpList dt")].map((d) => [d.textContent.trim(), d.nextElementSibling?.textContent.trim() || ""]));
-  const send = rows.find(([t]) => t === "送る・書き出す");
-  ok(rows.length > 0 && !send, "3. できること: no 送る・書き出す (文字で送る, 表（CSV）, ファイルで送る and 複製 taken out, 2026-12-05)", send);
-  ok(J(rows.filter(([t, d]) => (t + d).includes("文字で送る")).map(([t]) => t)) === J(["ふりかえり・見直し"]), "3. できること: 文字で送る only in ふりかえり's", rows.filter(([t, d]) => (t + d).includes("文字で送る")));
-  await p.click("#goalHelpClose"); await wait(p, 200);
+  const helpLeft = await p.evaluate(() => ({ els: document.querySelectorAll("#goalHelp, #goalHelpOpen, #goalHelpFind, #goalHelpList").length, words: (document.getElementById("goalSetGroup")?.textContent || "").includes("できること") }));
+  ok(!helpLeft.els && !helpLeft.words, "3. 目標でできること: gone (taken out, 2026-12-09), nothing of it in 設定", helpLeft);
   await closeSheet(p);
 
   // 4. the goals: as they were

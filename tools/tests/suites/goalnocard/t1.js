@@ -5,6 +5,7 @@
 // between them, taken out too since, at the user's call, 2026-12-05; ロック too); the chart's own 画像で保存 kept. 目標でできること
 // without 宣言カード (nor 送る・書き出す since). The goals kept as they were. 320 wide, no sideways scroll; no errors; the real
 // notification server never asked
+// (目標でできること, where this looked too, taken out at the user's call, 2026-12-09, tools/REMOVED.md: looked for as gone)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -69,14 +70,12 @@ async function device(b, o = {}) {
   await closeSheet(p);
   await p.click('#goalFilters [data-filter="active"]'); await wait(p, 400);
 
-  // 3. 目標でできること: no 宣言カード anywhere in it; no 送る・書き出す (複製, all that was left in it, taken out too since,
+  // 3. 目標でできること: gone, nothing of it in 目標's 設定 (taken out at the user's call, 2026-12-09, tools/REMOVED.md).
+  // Before, here: no 宣言カード anywhere in it; no 送る・書き出す (複製, all that was left in it, taken out too since,
   // 2026-12-05)
   await p.click("#goalSettings"); await wait(p, 600);
-  await p.click("#goalHelpOpen"); await wait(p, 400);
-  const rows = await p.evaluate(() => [...document.querySelectorAll("#goalHelpList dt")].map((d) => [d.textContent.trim(), d.nextElementSibling?.textContent.trim() || ""]));
-  ok(rows.length > 0 && !rows.some(([t, d]) => (t + d).includes("宣言カード")), "3. できること: no 宣言カード", rows.filter(([t, d]) => (t + d).includes("宣言カード")));
-  ok(!rows.some(([t]) => t === "送る・書き出す"), "3. できること: no 送る・書き出す (複製 taken out too, 2026-12-05)", rows.find(([t]) => t === "送る・書き出す"));
-  await p.click("#goalHelpClose"); await wait(p, 200);
+  const helpLeft = await p.evaluate(() => ({ els: document.querySelectorAll("#goalHelp, #goalHelpOpen, #goalHelpFind, #goalHelpList").length, words: (document.getElementById("goalSetGroup")?.textContent || "").includes("できること") }));
+  ok(!helpLeft.els && !helpLeft.words, "3. 目標でできること: gone (taken out, 2026-12-09), nothing of it in 設定", helpLeft);
   await closeSheet(p);
 
   // 4. nothing downloaded; the goals as they were

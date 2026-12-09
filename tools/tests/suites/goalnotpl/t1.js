@@ -5,6 +5,7 @@
 // it was, its cells and its 記録 (運動の時間) kept. 目標でできること's 新しい目標 without ひな形から作る, the others kept (文字から作る and
 // ファイルから読み込む were taken out after it, 2026-12-04).
 // 320 wide, no sideways scroll; no errors; the real notification server never asked
+// (目標でできること, where this looked too, taken out at the user's call, 2026-12-09, tools/REMOVED.md: looked for as gone)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -94,14 +95,12 @@ async function device(b, o = {}) {
   ok(J(g1.mandala) === J(G1.mandala) && J(g1.link) === J(G1.link), "4. opened: its cells and 記録 kept", g1);
   await closeSheet(p); await wait(p, 300);
 
-  // 5. 目標でできること: 新しい目標 without ひな形から作る, the others kept (文字から作る and ファイルから読み込む taken out after
+  // 5. 目標でできること: gone, nothing of it in 目標's 設定 (taken out at the user's call, 2026-12-09, tools/REMOVED.md).
+  // Before, here: 新しい目標 without ひな形から作る, the others kept (文字から作る and ファイルから読み込む taken out after
   // it, 2026-12-04); 候補で埋める kept under チャート
   await p.click("#goalSettings"); await wait(p, 600);
-  await p.click("#goalHelpOpen"); await wait(p, 400);
-  const help = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#goalHelpList .help-group")].map((s) => [s.querySelector("h4").textContent.trim(), [...s.querySelectorAll("dt")].map((d) => d.textContent.trim())])));
-  ok(J(help["新しい目標"]) === J(["似た目標", "立て方チェック"]) && !Object.values(help).flat().some((x) => x.includes("ひな形")), "5. できること: 新しい目標 without ひな形から作る, 似た目標・立て方チェック kept", help["新しい目標"]);
-  ok((help["チャート"] || []).includes("×で埋める・候補で埋める"), "5. できること: 候補で埋める kept", help["チャート"]);
-  await p.click("#goalHelpClose"); await wait(p, 200);
+  const helpLeft = await p.evaluate(() => ({ els: document.querySelectorAll("#goalHelp, #goalHelpOpen, #goalHelpFind, #goalHelpList").length, words: (document.getElementById("goalSetGroup")?.textContent || "").includes("できること") }));
+  ok(!helpLeft.els && !helpLeft.words, "5. 目標でできること: gone (taken out, 2026-12-09), nothing of it in 設定", helpLeft);
   await closeSheet(p);
   ok(!p.errs.length && !p.real.length, "5. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 

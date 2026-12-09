@@ -1,4 +1,5 @@
 // 目標 その14 ①〜⑩, through the hook build at 8834 (the insides) and as a user would
+// (目標でできること, where this looked too, taken out at the user's call, 2026-12-09, tools/REMOVED.md: looked for as gone)
 process.env.URL0 = process.env.URL0 || "http://localhost:8834/";
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -33,16 +34,12 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok((await txt(p, "#goalStale")) === "しばらく進めていない目標 1 件 社会人になるまでに 最後に進めたのは 16日前（10/30）" && !(await p.$("#goalStale .g14-pause")), "④ the goal left standing still, no 保留 beside it", await txt(p, "#goalStale"));
   ok(!(await goal(p, "g2")).pausedAt && (await shown(p, "goalStale")), "④ (保留 taken out) under way as it was");
 
-  // ① できること, ⑤ 上限 in 目標's 設定 (③ 曜日のマスのお知らせ was taken out, the user's call, 2026-11-20)
+  // ① できること (taken out at the user's call, 2026-12-09), ⑤ 上限 (taken out, 2026-11-25) in 目標's 設定 (③ 曜日のマスのお知らせ was taken out, the user's call, 2026-11-20)
   await p.click("#goalSettings"); await p.waitForTimeout(600);
-  await p.click("#goalHelpOpen"); await p.waitForTimeout(300);
-  const n = Number((await txt(p, "#goalHelp .help-head strong")).match(/（(\d+)）/)?.[1]);
-  ok(n >= 60 && (await p.$$eval("#goalHelpList .help-group", (x) => x.length)) === 6 && (await p.evaluate(() => document.activeElement?.id)) === "goalHelpFind", "① what 目標 can do, by place", n);
-  await p.fill("#goalHelpFind", "経過"); await p.waitForTimeout(200);
-  const found = await txt(p, "#goalHelpList");
-  ok(found.startsWith("マスの長押し メモ・経過メモ") && !found.includes("目標のページ"), "① looked for", found);
-  await p.click("#goalHelpClose"); await p.waitForTimeout(200);
-  ok(!!(await p.$("#goalHelpOpen")), "① closed");
+  // ① 目標でできること: taken out at the user's call (2026-12-09, tools/REMOVED.md): no 「目標でできること（○）」, no list,
+  // no できることを探す, nothing of it in 設定
+  const helpLeft = await p.evaluate(() => ({ els: document.querySelectorAll("#goalHelp, #goalHelpOpen, #goalHelpFind, #goalHelpList").length, words: (document.getElementById("goalSetGroup")?.textContent || "").includes("できること") }));
+  ok(!helpLeft.els && !helpLeft.words, "① (taken out, 2026-12-09) 目標でできること: gone, nothing of it in 設定", helpLeft);
   ok(!(await p.$("#goalWdOn")) && !(await W(p, "alarms", await p.evaluate(() => Date.now()))).some((a) => a.tag.startsWith("goal-wd:")), "③ (taken out) no switch, no morning notification");
   // ⑤ 進行中の目標の上限: taken out at the user's call (2026-11-25, tools/REMOVED.md)
   ok(!(await p.$("#goalWipMax")), "⑤ (taken out) not in 設定");

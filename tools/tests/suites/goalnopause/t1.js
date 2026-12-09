@@ -7,6 +7,7 @@
 // まとめて選ぶ's bar, しばらく進めていない目標, a goal past its 期限's card, 目標でできること (its 期間を決めて保留 gone, the two
 // rows that said 保留 without it), つみあげる's 目標 tile. やめた (その4 ⑦, the same record) kept: やめる, under 達成's やめた,
 // 再開する. 320 wide, no sideways scroll; no errors; the real notification server never asked
+// (目標でできること, where this looked too, taken out at the user's call, 2026-12-09, tools/REMOVED.md: looked for as gone)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { toTile } = require("../homeparts/parts");
@@ -139,13 +140,11 @@ async function device(b, o = {}) {
   await closeSheet(p);
   await p.click('#goalFilters [data-filter="active"]'); await wait(p, 400);
 
-  // 9. 目標でできること: no 期間を決めて保留, nothing of 保留; the two rows that said 保留, without it
+  // 9. 目標でできること: gone, nothing of it in 目標's 設定 (taken out at the user's call, 2026-12-09, tools/REMOVED.md).
+  // Before, here: no 期間を決めて保留, nothing of 保留; the two rows that said 保留, without it
   await p.click("#goalSettings"); await wait(p, 600);
-  await p.click("#goalHelpOpen"); await wait(p, 400);
-  const rows = await p.evaluate(() => [...document.querySelectorAll("#goalHelpList dt")].map((d) => [d.textContent.trim(), d.nextElementSibling?.textContent.trim() || ""]));
-  ok(rows.length > 0 && !rows.some(([t, d]) => (t + d).includes("保留")), "9. できること: nothing of 保留 (期間を決めて保留 gone)", rows.filter(([t, d]) => (t + d).includes("保留")));
-  ok(J(rows.find(([t]) => t === "しばらく進めていない目標")) === J(["しばらく進めていない目標", "2週間以上進めていない目標を出します。"]) && J(rows.find(([t]) => t === "まとめて選ぶ")) === J(["まとめて選ぶ", "目標を選んで、しまう・分類・期限を延ばす・削除をまとめてできます。"]), "9. できること: しばらく進めていない目標 and まとめて選ぶ, without 保留", [rows.find(([t]) => t === "しばらく進めていない目標"), rows.find(([t]) => t === "まとめて選ぶ")]);
-  await p.click("#goalHelpClose"); await wait(p, 200);
+  const helpLeft = await p.evaluate(() => ({ els: document.querySelectorAll("#goalHelp, #goalHelpOpen, #goalHelpFind, #goalHelpList").length, words: (document.getElementById("goalSetGroup")?.textContent || "").includes("できること") }));
+  ok(!helpLeft.els && !helpLeft.words, "9. 目標でできること: gone (taken out, 2026-12-09), nothing of it in 設定", helpLeft);
   await closeSheet(p);
 
   // 10. やめた kept: やめる (with why), under 達成's やめた with the one given up before, 再開する

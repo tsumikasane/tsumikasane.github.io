@@ -4,6 +4,7 @@
 // この目標をやめる right under 分割の回数's words now (宣言カードを画像で保存, この目標を複製 and この目標を保留にする, between them, taken out
 // too since, at the user's call, 2026-12-05). 目標でできること without 送る・書き出す (its ファイルで送る and 複製 taken out).
 // The goals kept as they were. 320 wide, no sideways scroll; no errors; the real notification server never asked
+// (目標でできること, where this looked too, taken out at the user's call, 2026-12-09, tools/REMOVED.md: looked for as gone)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -67,14 +68,11 @@ async function device(b, o = {}) {
   await closeSheet(p);
   await p.click('#goalFilters [data-filter="active"]'); await wait(p, 400);
 
-  // 3. 目標でできること: no 送る・書き出す (its ファイルで送る and 複製 taken out, 2026-12-05); ファイルで送る not anywhere in it
+  // 3. 目標でできること: gone, nothing of it in 目標's 設定 (taken out at the user's call, 2026-12-09, tools/REMOVED.md).
+  // Before, here: no 送る・書き出す (its ファイルで送る and 複製 taken out, 2026-12-05); ファイルで送る not anywhere in it
   await p.click("#goalSettings"); await wait(p, 600);
-  await p.click("#goalHelpOpen"); await wait(p, 400);
-  const rows = await p.evaluate(() => [...document.querySelectorAll("#goalHelpList dt")].map((d) => [d.textContent.trim(), d.nextElementSibling?.textContent.trim() || ""]));
-  const send = rows.find(([t]) => t === "送る・書き出す");
-  ok(rows.length > 0 && !send, "3. できること: no 送る・書き出す (ファイルで送る and 複製 taken out, 2026-12-05)", send);
-  ok(!rows.some(([t, d]) => (t + d).includes("ファイルで送る")), "3. できること: no ファイルで送る anywhere", rows.filter(([t, d]) => (t + d).includes("ファイルで送る")));
-  await p.click("#goalHelpClose"); await wait(p, 200);
+  const helpLeft = await p.evaluate(() => ({ els: document.querySelectorAll("#goalHelp, #goalHelpOpen, #goalHelpFind, #goalHelpList").length, words: (document.getElementById("goalSetGroup")?.textContent || "").includes("できること") }));
+  ok(!helpLeft.els && !helpLeft.words, "3. 目標でできること: gone (taken out, 2026-12-09), nothing of it in 設定", helpLeft);
   await closeSheet(p);
 
   // 4. nothing downloaded; the goals as they were

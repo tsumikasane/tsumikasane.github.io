@@ -5,6 +5,7 @@
 // before kept in each goal's record, and やる気と進み (その19 ⑧), which reads it, shown as it was. 目標でできること without
 // やる気が出ないとき; やる気と進み kept. A cell's 長押し menu keeps 小さな一歩を決める, and 集中タイマーを始める under 時間・写真・重み.
 // 320 wide, no sideways scroll; no errors; the real notification server never asked
+// (目標でできること, where this looked too, taken out at the user's call, 2026-12-09, tools/REMOVED.md: looked for as gone)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -96,13 +97,11 @@ async function device(b, o = {}) {
   ok(s.link === LINK, "3. やる気と進み kept, from the やる気 put in before", s.link);
   await closeSheet(p);
 
-  // 4. 目標でできること: no やる気が出ないとき; やる気と進み kept
+  // 4. 目標でできること: gone, nothing of it in 目標's 設定 (taken out at the user's call, 2026-12-09, tools/REMOVED.md).
+  // Before, here: no やる気が出ないとき; やる気と進み kept
   await p.click("#goalSettings"); await wait(p, 600);
-  await p.click("#goalHelpOpen"); await wait(p, 400);
-  const rows = await p.evaluate(() => [...document.querySelectorAll("#goalHelpList dt")].map((d) => [d.textContent.trim(), d.nextElementSibling?.textContent.trim() || ""]));
-  ok(rows.length > 0 && !rows.some(([t, d]) => (t + d).includes("やる気が出ない")), "4. できること: no やる気が出ないとき", rows.filter(([t, d]) => (t + d).includes("やる気")));
-  ok(J(rows.find(([t]) => t === "やる気と進み")) === J(["やる気と進み", "やる気が高い日と低い日に、それぞれ何マス進めたかをくらべます。"]), "4. できること: やる気と進み kept", rows.find(([t]) => t === "やる気と進み"));
-  await p.click("#goalHelpClose"); await wait(p, 200);
+  const helpLeft = await p.evaluate(() => ({ els: document.querySelectorAll("#goalHelp, #goalHelpOpen, #goalHelpFind, #goalHelpList").length, words: (document.getElementById("goalSetGroup")?.textContent || "").includes("できること") }));
+  ok(!helpLeft.els && !helpLeft.words, "4. 目標でできること: gone (taken out, 2026-12-09), nothing of it in 設定", helpLeft);
   await closeSheet(p);
 
   // 5. the goals as they were, their やる気 put in before kept in their records

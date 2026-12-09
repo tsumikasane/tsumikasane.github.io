@@ -2,6 +2,7 @@
 // (使えるのは ○pt, the rewards with 交換 and 削除, ごほうびを足す, 最近の交換, ポイントの内訳) though cells are done, a goal
 // achieved and rewards kept; 目標のページに出すもの and 目標でできること without it; 期限の見通し and バッジ kept; what was kept
 // (its rewards, its exchanges) as it was; its switch turned off before, nothing amiss, another's off still off; no errors
+// (目標でできること, where this looked too, taken out at the user's call, 2026-12-09, tools/REMOVED.md: looked for as gone)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const { all } = require("../goal7/data");
@@ -31,10 +32,10 @@ const PTS = { id: "goalPoints", rewards: [{ id: "r1", name: "ケーキを食べ�
   await p.click("#goalSettings"); await p.waitForTimeout(700);
   const sw = await p.evaluate(() => [...document.querySelectorAll("#goalShowList input")].map((x) => x.getAttribute("aria-label") || ""));
   ok(sw.length > 5 && !sw.some((x) => x.includes("ごほうびポイント")) && sw.some((x) => x.startsWith("期限の見通し")) && sw.some((x) => x.startsWith("バッジ")), "3. 出すもの: no ごほうびポイント", sw);
-  // 4. 目標でできること: no ごほうびポイント
-  await p.click("#goalHelpOpen"); await p.waitForTimeout(400);
-  const help = await txt(p, "#goalHelpList");
-  ok(!help.includes("ごほうびポイント") && help.includes("期限の見通し") && help.includes("バッジ"), "4. できること: no ごほうびポイント", help.slice(0, 80));
+  // 4. 目標でできること: gone, nothing of it in 目標's 設定 (taken out at the user's call, 2026-12-09, tools/REMOVED.md).
+  // Before, here: no ごほうびポイント
+  const helpLeft = await p.evaluate(() => ({ els: document.querySelectorAll("#goalHelp, #goalHelpOpen, #goalHelpFind, #goalHelpList").length, words: (document.getElementById("goalSetGroup")?.textContent || "").includes("できること") }));
+  ok(!helpLeft.els && !helpLeft.words, "4. 目標でできること: gone (taken out, 2026-12-09), nothing of it in 設定", helpLeft);
   await p.click("#sheetDone"); await p.waitForTimeout(600);
 
   // 5. what was kept: its rewards and its exchange, as they were

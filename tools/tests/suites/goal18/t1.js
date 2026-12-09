@@ -1,4 +1,5 @@
 // 目標 その18 ①〜⑩, through the hook build at 8897 (the insides) and as a user would
+// (目標でできること, where this looked too, taken out at the user's call, 2026-12-09, tools/REMOVED.md: looked for as gone)
 process.env.URL0 = process.env.URL0 || "http://localhost:8897/";
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -109,7 +110,7 @@ async function putBack(p, kept) {
   ok((await txt(p, "#mG18Say")) === "「毎日15分」が済んだので、「シャドーイング」に進めます。 閉じる" && !(await tops(p))[1].includes("待ち"), "⑥ done: シャドーイング let go, said", await txt(p, "#mG18Say"));
   // ⑩ 要素が終わったら (「🎉「リスニング」のマスが、ぜんぶ終わりました。ふりかえりを書いておきませんか？」 with ふりかえりを書く
   // and あとで): taken out at the user's call (2026-11-28, tools/REMOVED.md): the element done, nothing said of it (⑥'s word,
-  // シャドーイング now done, gone as before); not in 目標でできること either (below)
+  // シャドーイング now done, gone as before); not in 目標でできること either (below; the list itself taken out since, 2026-12-09)
   await p.click('.m-cell[data-k="1"] [data-role="check"]'); await p.waitForTimeout(700);
   ok((await goal(p, "g1")).mandala[3].c.filter((c) => c?.t?.trim()).every((c) => c.d) && await p.isHidden("#mG18Say") && !(await p.$("#mG18Write"))
     && !/ぜんぶ終わりました|ふりかえりを書いておきませんか/.test(await p.evaluate(() => document.getElementById("mandalaView")?.innerText || "")), "⑩ the element done: nothing asked", await txt(p, "#mG18Say"));
@@ -124,7 +125,8 @@ async function putBack(p, kept) {
   ok(al.length === 0, "④ (taken out) none, moved on today or not", al);
 
   // ⑨ 目標の棚卸し: taken out at the user's call (2026-11-27, tools/REMOVED.md): no 「目標の棚卸し（進行中 ○）」 over the
-  // list, no card, not in 目標でできること; the row's 集中モード (and シンプル表示) kept, at the row's start as before
+  // list, no card, not in 目標でできること (the list itself taken out since, 2026-12-09); the row's 集中モード (and シンプル表示) kept,
+  // at the row's start as before
   const row = await txt(p, "#goalG18Row");
   ok(!(await p.locator("#goalTanaStart, #goalTana").count()) && !(await p.evaluate(() => document.getElementById("sec-goal").innerText.includes("棚卸し"))), "⑨ no 目標の棚卸し on the page", row);
   // (シンプル表示 right after 集中モード on its line, or at the start of the next when the two don't fit; on a wide screen
@@ -142,10 +144,9 @@ async function putBack(p, kept) {
   ok(okLay(l2) && (l2.simple === null || l2.same), "⑨ on a wide screen: side by side at the start", l2);
   await p.setViewportSize({ width: 393, height: 852 }); await p.waitForTimeout(300);
   await p.click("#goalSettings"); await p.waitForTimeout(600);
-  await p.click("#goalHelpOpen"); await p.waitForTimeout(400);
-  const help = await p.evaluate(() => document.getElementById("goalHelpList")?.innerText || "");
-  ok(!help.includes("要素が終わったら") && !help.includes("その要素のふりかえりを書くようにすすめます") && help.includes("となりの要素へ"), "⑩ not in できること (となりの要素へ kept)", help.slice(0, 80));
-  ok(!help.includes("目標の棚卸し") && help.includes("集中モード") && help.includes("まとめて選ぶ") && help.includes("期限を延ばす・期限の変更") && help.includes("しばらく進めていない目標"), "⑨ not in できること (集中モード, まとめて選ぶ, 期限を延ばす, しばらく進めていない目標 kept)", help.length);
+  // ⑨ ⑩ in 目標でできること: the list itself taken out since (the user's call, 2026-12-09, tools/REMOVED.md)
+  const helpLeft = await p.evaluate(() => ({ els: document.querySelectorAll("#goalHelp, #goalHelpOpen, #goalHelpFind, #goalHelpList").length, words: (document.getElementById("goalSetGroup")?.textContent || "").includes("できること") }));
+  ok(!helpLeft.els && !helpLeft.words, "⑨ ⑩ 目標でできること, where they were looked for as gone: taken out too (2026-12-09)", helpLeft);
   await done(p);
 
   ok(!p.errs.length, "no errors", p.errs);

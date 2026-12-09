@@ -5,6 +5,7 @@
 // no ロック中 on its block nor over its chart, its chart open to changes as any other (a check, writing, the 長押し menu).
 // 目標でできること without ロック; となりの要素へ, beside it, kept. The other goals kept as they were. 320 wide, no sideways
 // scroll; no errors; the real notification server never asked
+// (目標でできること, where this looked too, taken out at the user's call, 2026-12-09, tools/REMOVED.md: looked for as gone)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -88,13 +89,11 @@ async function device(b, o = {}) {
   ok(items.length > 0, "3. locked before: the 長押し menu opens", items);
   await closeSheet(p);
 
-  // 4. 目標でできること: no ロック; となりの要素へ, beside it, kept
+  // 4. 目標でできること: gone, nothing of it in 目標's 設定 (taken out at the user's call, 2026-12-09, tools/REMOVED.md).
+  // Before, here: no ロック; となりの要素へ, beside it, kept
   await p.click("#goalSettings"); await wait(p, 600);
-  await p.click("#goalHelpOpen"); await wait(p, 400);
-  const rows = await p.evaluate(() => [...document.querySelectorAll("#goalHelpList dt")].map((d) => [d.textContent.trim(), d.nextElementSibling?.textContent.trim() || ""]));
-  ok(rows.length > 0 && !rows.some(([t, d]) => /(?<!ブ)ロック|見るだけ/.test(t + d)), "4. できること: no ロック", rows.filter(([t, d]) => /(?<!ブ)ロック|見るだけ/.test(t + d)));
-  ok(J(rows.find(([t]) => t === "となりの要素へ")) === J(["となりの要素へ", "要素の中で ‹ › を押すか、チャートを左右にスワイプすると、となりの要素へ移ります。"]), "4. できること: となりの要素へ kept", rows.find(([t]) => t === "となりの要素へ"));
-  await p.click("#goalHelpClose"); await wait(p, 200);
+  const helpLeft = await p.evaluate(() => ({ els: document.querySelectorAll("#goalHelp, #goalHelpOpen, #goalHelpFind, #goalHelpList").length, words: (document.getElementById("goalSetGroup")?.textContent || "").includes("できること") }));
+  ok(!helpLeft.els && !helpLeft.words, "4. 目標でできること: gone (taken out, 2026-12-09), nothing of it in 設定", helpLeft);
   await closeSheet(p);
 
   // 5. the goals: the two others as they were; the one locked before keeps its lock in its record, with the check and the writing

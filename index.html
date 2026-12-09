@@ -7037,10 +7037,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 }
 /* 目標 その14 ①〜⑩ (2026-11-15) */
 #sec-goal.gs-off-stale #goalStale, #sec-goal.gs-off-week7 #goalWeek7 { display: none !important; }
-.goal-help { gap: 10px; }
-.goal-help > .link-btn { padding: 0; }
-.goal-help .help-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.goal-help input[type="search"] { width: 100%; }
+/* (.goal-help, 目標でできること's card in 目標's 設定: taken out with it at the user's call, 2026-12-09, tools/REMOVED.md;
+   .help-list and .help-group stay, カレンダーでできること's list uses them) */
 .help-list { display: grid; gap: 12px; }
 .help-group h4 { margin: 0 0 4px; font-size: var(--t-foot); font-weight: 700; color: var(--muted); }
 .help-group dl { display: grid; gap: 2px; margin: 0; }
@@ -9591,8 +9589,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       </div>
       <!-- 目標's 設定 (its gear): ⑤ 見直しのお知らせ, once a week (the user's call, 2026-11-10) -->
       <div class="sheet-view" id="goalSetGroup" hidden>
-        <!-- (目標 その14 ①) what 目標 can do, listed and looked for -->
-        <div class="card pad goal-help" id="goalHelp"></div>
+        <!-- (目標 その14 ① 目標でできること, what 目標 can do listed and looked for, opened from 「目標でできること（88）」:
+             taken out at the user's call, 2026-12-09, tools/REMOVED.md; the sheet starts at 見直しのお知らせ, as other
+             pages' 設定 start at their first heading) -->
         <h3 class="group-head">見直しのお知らせ</h3>
         <form class="add" id="goalReviewForm" autocomplete="off" onsubmit="return false">
           <label class="flabel" for="goalReviewOn">お知らせ</label>
@@ -25120,7 +25119,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月9日 19:11"; // 38233ae5 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月9日 19:35"; // 5795704a (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -29291,7 +29290,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (goalFive) renderFiveSettings(); // (目標 その5 ⑧ マスの期限のお知らせ, ⑩ マスを押したとき)
     if (goalNine) renderNineSettings(); // (目標 その9 ① 出すもの)
     if (goalEleven) renderElevenSettings(); // (目標 その11 ⑧ 期限のお知らせ)
-    if (goalFourteen) renderFourteenSettings(); // (目標 その14 ① できること, ⑤ 上限)
+    // (目標 その14's in 目標's 設定, ① 目標でできること and ⑤ 上限: taken out, 2026-12-09 and 2026-11-25)
     if (goalFifteen) renderFifteenSettings(); // (目標 その15 ④ これから届くお知らせ)
     if (goalEighteen) renderEighteenSettings(); // (目標 その18 ② 並び順; ④ 連続を守るお知らせ taken out, 2026-11-25)
     if (goalNineteen) renderNineteenSettings(); // (目標 その19 ② タブの数; ⑥ 達成の音 taken out, 2026-11-25)
@@ -41089,135 +41088,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // goals under way (⑤), a goal like one there already (⑥), the 期限 put at the day the pace gives (⑦), dated notes on a
   // cell (⑧), the days the 日記 spoke of it (⑨), and the goal read out (⑩) ----------
   // (③, the day's cells in a morning notification, was taken out: the user's call, 2026-11-20)
+  // (①, 目標でできること in 目標's 設定, was taken out: the user's call, 2026-12-09, tools/REMOVED.md)
   // (what was there calls in here as it draws; before this part has run, as the page opens, these do nothing)
   var goalFourteen = false;
 
-  // ① 目標でできること: what the page, the chart, a cell's 長押し, the goal's own page and 目標's 設定 can do, each with
-  // where it is, looked for by words (in 目標's 設定)
-  const G14_HELP = [
-    ["目標のページ", [
-      ["いまやる", "マスを長押しして「いまやる」に入れると、ページのいちばん上に出ます（5つまで）。"],
-      ["曜日のマス", "マスを長押しして「曜日」を決めると、その曜日にページの上に出ます。"],
-      ["1週間のマス", "曜日を決めたマスを、きょうから1週間の曜日ごとに並べます。"],
-      ["次の一歩", "いま進めるとよいマスを3つまで出します。押すとそのマスが開きます。"],
-      ["期限が近いマス", "期限が近いマスと、過ぎたマスを並べます。"],
-      ["あと少しの目標", "のこり3マス以下の目標と、のこりのマスを出します。"],
-      ["しばらく進めていない目標", "2週間以上進めていない目標を出します。"],
-      ["今週", "今週進めたマスを出します。"],
-      ["時間の配分", "今週どの目標に時間を使ったかを出します。"],
-      ["探す", "目標・マス・メモ・ふりかえりをまとめて探します。"],
-      ["分類・並べ方・表示", "分類でしぼる、期限や進み具合で並べる、1行ずつ（コンパクト）やミニチャートで見る、ができます。"],
-      ["まとめて選ぶ", "目標を選んで、しまう・分類・期限を延ばす・削除をまとめてできます。"],
-      ["並べ替え", "目標のブロックを長押しすると、動かして順番を変えられます。"],
-      ["期限の見通し", "目標を、始めた日から期限までの線で並べます。"],
-      ["バッジ", "「はじめの一歩」「3日つづけて」など12このバッジと、手に入れた日。"],
-      ["今年の目標", "今年の目標と、今年のテーマを出します。"],
-      ["最近のふりかえり・月ごとの進み", "すべての目標のふりかえりと、月ごとに進めたマスの数。"],
-      ["目標のつながり", "ほかの目標とつないだマスと、達成したら始める次の目標。"],
-      ["きょうのめやす", "すべての目標を期限までに終えるのに1日に何マスがよいかと、きょう進めたマス。"],
-      ["習慣になるまで", "数えるマスを記録した日の数を、66日とくらべて見られます。"],
-      ["この1年の進めた日", "すべての目標を進めた日を、1年ぶん草のような図で見られます。"],
-      ["まだのマス（すべて）", "すべての目標のまだのマスを、期限の順にまとめて見られます。"],
-      ["分類ごとのバランス", "分類ごとの目標の数と、この30日に進めたマス。"],
-      ["すきま時間にできるマス", "5分・15分・30分・1時間から選ぶと、その時間でできるマスを出します。"],
-      ["きょう進めたマス", "きょう進めたマスを出し、きょうの日記に書き足せます。"],
-      ["期限が重なっている日", "マスの期限が3つ以上重なる日を出し、前の空いている日にならせます。"],
-      ["カードをたたむ・並び順", "カードの見出しを押すと、たたんだり開いたりできます。順番は目標の設定の「カードの並び順」で変えられます。"],
-      ["集中モード", "重点目標があるとき、一覧の上のボタンで、重点目標だけを出せます。"],
-      // (目標の棚卸し: taken out at the user's call, 2026-11-27, tools/REMOVED.md)
-      ["タブの数", "目標のタブに、期限がきょうか過ぎたマスの数が出ます。目標の設定で消せます。"],
-      ["ことしのまとめ", "ことし達成した目標・進めたマス・時間などを、文字で送ったり画像で保存したりできます。"],
-      ["シンプル表示", "一覧の上の「シンプル表示」で、いまやる・次の一歩など大事なカードだけにできます。"],
-      ["習慣のチェック表", "曜日を決めたマスと数えるマスの、この2週間を ● ○ の表で見られます。"],
-      ["急ぎ × 大事", "まだのマスを、期限・やる日（急ぎ）と、重点目標・重み・いまやる（大事）で4つに分けます。"],
-      ["成績表・しまった目標", "「達成」のタブで、達成した目標の成績と、しまった目標を見られます。"]]],
-    ["新しい目標", [
-      ["似た目標", "名前を書くと、似た目標がもうあるときに知らせます。"],
-      ["立て方チェック", "具体的か、数字があるか、などを見ます。"]]],
-    ["チャート", [
-      ["8マス・全体・リスト", "チャートの上で、見え方を切りかえます。"],
-      ["マスを開く", "マスの ›  で、そのマスを8つに分けて書けます（分割の回数まで）。"],
-      ["まとめて書く", "1行に1マスずつ、空いているマスに入れます。"],
-      ["×で埋める・候補で埋める", "空いているマスを×で埋める、候補の言葉でまとめて埋める、ができます。"],
-      ["並べ直す", "いまの段の8マスを、まだのマスを前に・期限の順・名前の順に並べ直します。"],
-      ["全体を大きく", "全体の9×9 を横に広げて、動かして見られます。"],
-      ["画像で保存・印刷する", "チャートを画像にしたり、A4 で印刷したりできます。"],
-      ["1マスずつ片づける", "まだのマスを1つずつ出して、「できた」「とばす」で進めます。"],
-      ["まとめて空き時間に入れる", "まだのマスを選んで、この1週間の空き時間に順に予定として入れます。"],
-      ["となりの要素へ", "要素の中で ‹ › を押すか、チャートを左右にスワイプすると、となりの要素へ移ります。"]]], // (要素が終わったら: taken out, 2026-11-28; ロック, 2026-12-05)
-    ["マスの長押し", [
-      ["入れ替える・複製", "ほかのマスと入れ替える、中のマスごと複製する、ほかの目標へ複製する。"],
-      ["メモ・経過メモ", "マスのメモと、日付つきの経過メモを書けます。"],
-      ["期限・曜日", "マスの期限や、やる曜日を決めます。"],
-      ["ToDo・予定・ルーティーン", "マスを ToDo・カレンダーの予定・ルーティーンに入れます。"],
-      ["数える", "回数や量を数えるマスにします（連続日数と、この30日のグラフも出ます）。"],
-      ["空き時間に入れる・毎週の予定に", "カレンダーの空き時間に予定として入れる。曜日を決めたマスは、毎週の予定にも入れられます。"],
-      ["小さな一歩", "2分でできるくらいの、はじめにやることを決めておけます。いまやる・次の一歩などに出ます。"],
-      ["先にやるマス", "このマスの前にやるマスを決めると、それが済むまで「待ち」になり、次の一歩などに出ません。"],
-      ["やる日・やる場所", "やる日を決めると、その日に「きょうのマス」に出ます。やる場所（家・学校・外・電車）で、すきま時間のマスをしぼれます。"],
-      ["やる日をまとめて・マスをまとめて", "チャートの下から、やる日を1日に1〜3マスずつ振り分けたり、マスを選んで達成・いまやる・やる日・期限をまとめて変えたりできます。"],
-      ["量を入れる", "いまやる・きょうのマスの数えるマスは「＋量」で、+5・+10 などまとめて記録できます。"],
-      ["チェックリスト", "マスのメモに、小さなやることのチェックリストを作れます。チャートに「☑2/3」と出ます。"],
-      ["取り組んだ時間・見積もり時間", "かかった時間を記録したり、どれくらいかかりそうかを付けたりします。"],
-      ["写真・重み", "マスに写真を付ける、重み（大・小）を付ける。"], // (its 手ごたえ: taken out with it, the user's call, 2026-12-05)
-      ["いまやる・あとで・順番", "いまやるに入れる、あとでにする、やる順番を付ける。"],
-      ["移す・目標にする", "ほかの段へ移す、マスをひとつの目標にする。"],
-      ["ほかの目標とつなぐ", "マスを、ほかの目標の進み具合とつなぎます。"],
-      ["×で閉じる", "それより先に分けないマスにします。"]]],
-    ["目標の下", [
-      ["進み具合", "マス・記録・時間の経過と、30日前とのちがい、このペースならいつ達成するか。期限を予想の日にもできます。"],
-      // (期間を決めて保留: taken out with 保留 at the user's call, 2026-12-05)
-      ["アイデア", "マスにする前の思いつきを書いておき、あとでマスにできます。"],
-      ["数えるマスの見込み", "数えるマスが、このペースならいつ終わるかと、期限までに1日どれだけ要るか。"],
-      ["おくれ・すすみ", "進み具合が、期限までの予定より何日分おくれているか（先か）を出します。"],
-      ["週ごとの時間", "取り組んだ時間を、この8週の週ごとのグラフで見られます。"],
-      ["見積もりをまとめて・空き時間とくらべる", "見積もりのないマスにまとめて付ける。この1週間の空き時間と、見積もりの合計をくらべる。"],
-      ["要素ごとの見込み", "要素ごとに、このペースならいつ終わるか、期限に間に合うかを出します。"],
-      ["見積もりを実績で直す", "終わったマスが見積もりより長く（短く）かかっているとき、のこりの見積もりをまとめて直せます。"],
-      ["すごろく", "目標を、マスの数だけのすごろくで見られます。"],
-      ["やる気と進み", "やる気が高い日と低い日に、それぞれ何マス進めたかをくらべます。"],
-      // (やる気が出ないとき: taken out with the やる気 at the user's call, 2026-12-05)
-      ["期限を延ばす・期限の変更", "期限が近い・過ぎた目標を1週間〜3か月延ばせます。変えた記録と理由も残ります。"],
-      ["目標の内容", "名前・達成基準・期限・メモ。達成基準のチェックリストや「なぜこの目標？」も。"],
-      ["期限の候補", "期限の下のボタンで、1か月後・3か月後・半年後・1年後・年末・年度末を入れられます。"], // (新しい目標's taken out, 2026-12-04: told here, under a goal, where they still are)
-      ["中間目標・もし〜なら・やらないこと", "途中の目標や、つまずいたときの決め事、やらないことを書けます。"],
-      ["記録とつなぐ・お金・時間", "体重や勉強などの記録、目標に使ったお金、取り組んだ時間。"],
-      ["週のノルマ・お知らせ", "1週間に進めるマスの数（おすすめも出ます）、しばらく進めていないとき・取り組む時間のお知らせ。"],
-      ["マスの期限・ロードマップ", "マスの期限をならす、要素ごとの期限の線、期限をまとめて動かす。"],
-      ["この目標のToDo・予定", "マスから入れたToDoと予定。"],
-      ["ふりかえり・見直し", "日付つきのふりかえり（書きなおし・★・まとめて文字で送る）と、1週間の見直し。"],
-      ["日記でふれた日", "日記にこの目標の言葉が出てきた日。押すとその日の日記が開きます。"],
-      ["グラフと記録", "要素ごとの進み具合・進み具合の推移・進めた日・よく進める曜日・これまでを再生・これまでの歩み。"]]],
-    // (送る・書き出す: 文字で送る, 表（CSV）, ファイルで送る and 複製, all of it taken out at the user's call, 2026-12-05)
-    ["目標の設定", [
-      ["目標のページに出すもの", "目標のページのカードを、出す・出さないで選べます。"],
-      ["お知らせ", "見直し・マスの期限・期限（1か月前〜当日）。"],
-      ["これから届くお知らせ", "これから届く目標のお知らせを、日時と中身つきで見られます。"]]]];
-  let helpOpen = false, helpQuery = "";
-  const helpCount = () => G14_HELP.reduce((s, [, xs]) => s + xs.length, 0);
-  function renderHelp() {
-    const box = $("goalHelp");
-    if (!box) return;
-    if (!helpOpen) {
-      setChildren(box, el("button", { type: "button", class: "link-btn sheet-del", id: "goalHelpOpen", "aria-expanded": "false", onclick: () => { helpOpen = true; renderHelp(); $("goalHelpFind")?.focus(); } }, `目標でできること（${helpCount()}）`));
-      return;
-    }
-    if (box.contains(document.activeElement) && document.activeElement.id === "goalHelpFind") return; // (being typed in)
-    const find = el("input", { type: "search", id: "goalHelpFind", class: "m-cnt-in", placeholder: "できることを探す", "aria-label": "目標でできることを探す", enterkeyhint: "search" });
-    find.value = helpQuery;
-    find.addEventListener("input", () => { helpQuery = find.value; renderHelpList(); });
-    setChildren(box, el("div", { class: "help-head" }, el("strong", {}, `目標でできること（${helpCount()}）`),
-      el("button", { type: "button", class: "link-btn", id: "goalHelpClose", "aria-expanded": "true", onclick: () => { helpOpen = false; helpQuery = ""; renderHelp(); $("goalHelpOpen")?.focus(); } }, "閉じる")),
-      find, el("div", { class: "help-list", id: "goalHelpList", role: "status" }));
-    renderHelpList();
-  }
-  function renderHelpList() {
-    const words = foldText(helpQuery.trim()).split(/\s+/).filter(Boolean), has = (s) => { const t = foldText(s); return words.every((w) => t.includes(w)); };
-    const groups = G14_HELP.map(([place, xs]) => [place, xs.filter(([name, how]) => !words.length || has(`${place} ${name} ${how}`))]).filter(([, xs]) => xs.length);
-    setChildren($("goalHelpList"), groups.length ? groups.map(([place, xs]) => el("section", { class: "help-group" }, el("h4", {}, place),
-      el("dl", {}, xs.flatMap(([name, how]) => [el("dt", {}, name), el("dd", {}, how)]))))
-      : el("p", { class: "sub" }, `「${helpQuery.trim()}」に合うものはありません。`));
-  }
+  // ① 目標でできること (what 目標 can do, listed and looked for in 目標's 設定): taken out at the user's call (2026-12-09,
+  // tools/REMOVED.md)
 
   // ② 1週間のマス: the cells given days of the week (その8 ①) still to do, by the day from today for a week
   function weekCells() {
@@ -41392,11 +41268,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!goalFourteen) return;
     if (noteFor && !$("mNote").hidden) renderCellLog();
   }
-  // 目標's 設定: ① (⑤ 進行中の目標の上限: taken out, 2026-11-25)
-  function renderFourteenSettings() {
-    if (!goalFourteen) return;
-    renderHelp();
-  }
+  // (目標's 設定: ① 目標でできること, taken out 2026-12-09, and ⑤ 進行中の目標の上限, taken out 2026-11-25)
   // the goal's own level: ⑦⑨ (and その9's 目次 again)
   function renderGoalFourteen(g) {
     if (!goalFourteen) return;
@@ -41408,10 +41280,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!goalFourteen) return;
     draw(renderStale); draw(renderWeek7);
   }
-  sheetEl.addEventListener("close", () => {
-    if (sheetEl.open) return;
-    helpOpen = false; helpQuery = "";
-  });
   goalFourteen = true;
 
   // ---------- 目標 その15 ①〜⑩ (the user's calls, 2026-11-15): a cell put in a free time of the calendar (①), the cells

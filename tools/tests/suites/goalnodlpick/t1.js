@@ -3,6 +3,7 @@
 // 分割. The 期限 put in its field as ever, the goal added with it. A goal's own 目標の内容 keeps them: the six, a press putting
 // its day in and saving it. 目標でできること tells of them under 目標の下, no longer under 新しい目標. The goal from before as
 // it was. 320 wide, no sideways scroll; no errors; the real notification server never asked
+// (目標でできること, where this looked too, taken out at the user's call, 2026-12-09, tools/REMOVED.md: looked for as gone)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -65,14 +66,11 @@ async function device(b, o = {}) {
   ok(ng?.deadline === "2027-03-04" && (await p.inputValue("#mDeadline")) === "2027-03-04" && (await p.getAttribute('#mDeadlinePicks .chip-btn:has-text("3か月後")', "aria-pressed")) === "true", "3. 目標の内容: 3か月後 pressed, 2027-03-04 in and saved", ng?.deadline);
   await closeSheet(p); await wait(p, 300);
 
-  // 4. 目標でできること: 期限の候補 under 目標の下 (after 目標の内容), not under 新しい目標
+  // 4. 目標でできること: gone, nothing of it in 目標's 設定 (taken out at the user's call, 2026-12-09, tools/REMOVED.md).
+  // Before, here: 期限の候補 under 目標の下 (after 目標の内容), not under 新しい目標
   await p.click("#goalSettings"); await wait(p, 600);
-  await p.click("#goalHelpOpen"); await wait(p, 400);
-  const help = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#goalHelpList .help-group")].map((s) => [s.querySelector("h4").textContent.trim(), [...s.querySelectorAll("dt")].map((d) => [d.textContent.trim(), d.nextElementSibling?.textContent.trim()])])));
-  const names = (k) => (help[k] || []).map((x) => x[0]), under = names("目標の下");
-  ok(help["新しい目標"] && !names("新しい目標").includes("期限の候補"), "4. できること: 新しい目標 without 期限の候補", names("新しい目標"));
-  ok(under.indexOf("期限の候補") > 0 && under.indexOf("期限の候補") === under.indexOf("目標の内容") + 1 && help["目標の下"][under.indexOf("期限の候補")][1] === "期限の下のボタンで、1か月後・3か月後・半年後・1年後・年末・年度末を入れられます。", "4. できること: 期限の候補 under 目標の下, after 目標の内容", under);
-  await p.click("#goalHelpClose"); await wait(p, 200);
+  const helpLeft = await p.evaluate(() => ({ els: document.querySelectorAll("#goalHelp, #goalHelpOpen, #goalHelpFind, #goalHelpList").length, words: (document.getElementById("goalSetGroup")?.textContent || "").includes("できること") }));
+  ok(!helpLeft.els && !helpLeft.words, "4. 目標でできること: gone (taken out, 2026-12-09), nothing of it in 設定", helpLeft);
   await closeSheet(p);
 
   // 5. the goal from before as it was; no errors; the real notification server never asked
