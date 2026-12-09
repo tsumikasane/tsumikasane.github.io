@@ -16,7 +16,7 @@ const W = (p, f, ...a) => p.evaluate(({ f, a }) => window.__wx2[f](...a), { f, a
   const json = (body) => ({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body) });
   await p.route("https://api.open-meteo.com/**", (r) => { calls.push(r.request().url()); return r.fulfill(json(D.forecast())); });
   await p.route("https://air-quality-api.open-meteo.com/**", (r) => { calls.push(r.request().url()); return r.fulfill(json(D.air())); });
-  await seed(p, D.all(), "home"); await p.waitForTimeout(1200);
+  await seed(p, D.all(), "tsumi"); await p.waitForTimeout(1200); // (天気's tile on つみかさね's page since the user's call, 2026-12-09)
   ok(calls.some((u) => u.includes("pressure_msl") && u.includes("wind_gusts_10m_max") && u.includes("precipitation_sum") && u.includes("cloud_cover")), "the forecast asks for その2's more", calls[0]);
   await p.click('.tile[data-tile="weather"] .tile-head, .tile[data-tile="weather"]'); await p.waitForTimeout(1200);
   ok((await p.textContent("#sheetTitle")) === "天気", "天気's page open");

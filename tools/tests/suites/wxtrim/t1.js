@@ -19,7 +19,7 @@ const json = (body) => ({ status: 200, contentType: "application/json", headers:
   await p.route("https://air-quality-api.open-meteo.com/**", (r) => r.fulfill(json({ hourly: { time: [], pm2_5: [], dust: [] } })));
   await p.route("https://mreversegeocoder.gsi.go.jp/**", (r) => r.fulfill(json({ results: { muniCd: "13101" } })));
   const runs = [{ id: "w1", date: "2026-11-10", type: "ランニング", km: 5, minutes: 30, createdAt: Date.parse("2026-11-10T07:00:00+09:00") }];
-  await seed(p, { ...D.all(), workouts: runs }, "home"); await p.waitForTimeout(1200);
+  await seed(p, { ...D.all(), workouts: runs }, "tsumi"); await p.waitForTimeout(1200); // (天気's tile on つみかさね's page since the user's call, 2026-12-09)
   await p.click('.tile[data-tile="weather"]'); await p.waitForTimeout(1600);
   const pg = await p.evaluate(() => { const s = document.getElementById("daySheet"); return { text: s.innerText.replace(/\s+/g, " "), heads: [...s.querySelectorAll("h3.group-head")].map((x) => x.textContent), days: s.querySelectorAll(".wx-days li").length, chips: [...s.querySelectorAll("#wx7Jump button")].map((x) => x.textContent) }; });
   // 1. 1週間: its heading and its days, no words, no rain in all

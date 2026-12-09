@@ -39,7 +39,7 @@ async function open(b, o = {}) {
   await p.route("https://air-quality-api.open-meteo.com/**", (r) => r.fulfill(json({ hourly: { time: [], pm2_5: [], dust: [] } })));
   await p.route("https://mreversegeocoder.gsi.go.jp/**", (r) => r.fulfill(json({ results: { muniCd: "13101" } })));
   // the three on before, on this device; the morning's notification on
-  await seed(p, D.all({ wxSunAlert: SUN, wxWeekAlert: 1, wxSeasonAlert: 1, wxMorning: { on: true, at: "07:00" } }), "home"); await wait(p, 1200);
+  await seed(p, D.all({ wxSunAlert: SUN, wxWeekAlert: 1, wxSeasonAlert: 1, wxMorning: { on: true, at: "07:00" } }), "tsumi"); await wait(p, 1200); // (天気's tile on つみかさね's page since the user's call, 2026-12-09)
   await p.click('.tile[data-tile="weather"]'); await wait(p, 2200);
   return p;
 }

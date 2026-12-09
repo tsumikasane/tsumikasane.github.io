@@ -1,5 +1,6 @@
 // つみかさね's page: the year's ring, 「2026年」, moved there from つみあげる (the user's call, 2026-12-09: 「つみあげるページにある
-// 円状の2026年の進み具合を見ることができるタイルをつみかさねページに移して」). The last of つみかさね's tiles, under 続けている記録,
+// 円状の2026年の進み具合を見ることができるタイルをつみかさねページに移して」). Under 続けている記録 (the last of つみかさね's tiles
+// till 天気・きょうのタイムライン・メモ・リンク came after it, 2026-12-09, tsumimoved),
 // a whole row as they are; its name the year, its ring as far as the year has gone, the per cent alone in its middle,
 // nothing under it; pressed, nothing opens (as before). Not on つみあげる (まだ nor 完了), nor in the gear's つみあげるのタイル,
 // nor among the tiles ぜんぶ brings back; its key left in the saved order, hidden, size, fold or 完了 passed over, つみあげる
@@ -12,7 +13,7 @@ let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const wait = (p, ms) => p.waitForTimeout(ms);
 const DAY = "2026-12-09", T = (hm) => Date.parse(`${DAY}T${hm}:00+09:00`);
-const ORDER = "h3recs,h3week,h5month,h5year,h5since,h3streak,h3time";
+const ORDER = "h3recs,h3week,h5month,h5year,h5since,h3streak,h3time,weather,h3line,h4memo,h5links";
 // how far 2026 has gone at 14:15 on the 9th of December
 const F = (T("14:15") - Date.parse("2026-01-01T00:00:00+09:00")) / (365 * 86400000);
 async function device(b, data = {}, o = {}, hash = "tsumi") {
@@ -46,7 +47,7 @@ const look = (p) => p.evaluate(() => {
       centred: Math.abs((rr.left + rr.right) / 2 - (tr.left + tr.right) / 2), inside: rr.left >= tr.left && rr.right <= tr.right && rr.top >= tr.top && rr.bottom <= tr.bottom } : null,
     last: kids.length ? (kids[kids.length - 1].className || kids[kids.length - 1].tagName) : null, light: rgb ? (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255 : null };
 });
-// the ring's tile as it should show at 14:15 on the 9th: the last, under 続けている記録, a whole row as it is, the year its
+// the ring's tile as it should show at 14:15 on the 9th: under 続けている記録, a whole row as it is, the year its
 // name, 93% alone in the middle of the ring (as far as the year has gone), nothing under it
 const right = (g) => !!g && g.order === ORDER && g.text === "2026年93%" && g.name === "2026年" && g.plain && g.icon === "#i-timer" && g.wideCls
   && Math.abs(g.width[0] - g.width[1]) <= 1 && g.left[0] === g.left[1] && g.gaps[1] !== null && Math.abs(g.gaps[0] - g.gaps[1]) <= 1
@@ -72,7 +73,7 @@ const shut = async (p) => { await p.click("#sheetCancel").catch(() => {}); await
   // ---- 1–3. 393 wide: つみかさね's page
   const p = await device(b);
   let g = await look(p);
-  ok(g.tab === "tsumi" && g.order === ORDER, "1. つみかさね's tiles: the year's ring the last, under 続けている記録", g.order);
+  ok(g.tab === "tsumi" && g.order === ORDER, "1. つみかさね's tiles: the year's ring under 続けている記録 (天気・きょうのタイムライン・メモ・リンク after it)", g.order);
   ok(right(g), "2. 「2026年」: a whole row as the others, the year its name, 93% alone in the middle of the ring (as far as the year has gone), nothing under it", g);
   // (pressed: nothing opens, as on つみあげる: no page nor sheet, the page where it was)
   await p.click('#tsTiles > .tile[data-tile="h3time"] .h3-ring'); await wait(p, 700);
@@ -85,28 +86,29 @@ const shut = async (p) => { await p.click("#sheetCancel").catch(() => {}); await
   ok(all.length > 5 && !all.includes("h3time") && !h.ring, "4. つみあげる: no 2026年 tile (まだ nor 完了), no ring on the page", { all, ring: h.ring });
   ok(!!h.spend && !!h.sleep && h.spend[0] === h.sleep[0] && h.spend[1] < h.sleep[1] && h.spend[2] === h.sleep[2] && h.side <= 0, "5. 今月の予算 and 睡眠 side by side where the ring was", h);
   const l = await listed(p);
-  ok(l.keys.length > 5 && l.keys.includes("h3spend") && l.keys.includes("h3line") && !l.keys.includes("h3time") && !l.old, "6. the gear's つみあげるのタイル: no 2026年 row, the others there", l);
+  ok(l.keys.length > 5 && l.keys.includes("h3spend") && l.keys.includes("todo") && !l.keys.includes("h3time") && !l.old, "6. the gear's つみあげるのタイル: no 2026年 row, the others there", l);
   await p.click('#h5Set [data-set="all"]'); await wait(p, 500);
   await shut(p);
   const every = await allTiles(p);
-  ok(every.includes("weather") && every.includes("h3spend") && !every.includes("h3time"), "7. タイルの見本の「ぜんぶ」: every tile back, the ring not among them", every);
+  ok(every.includes("todo") && every.includes("h3spend") && !every.includes("h3time"), "7. タイルの見本の「ぜんぶ」: every tile back, the ring not among them", every);
   await tab(p, "tsumi");
   ok(right(await look(p)), "7. back on つみかさね: the ring as it was");
   ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // ---- 8–9. its key kept from before (the saved order, hidden, size, fold, 完了): passed over on つみあげる, the ring on
   // つみかさね's page still
-  const KEEP = [{ id: "home", order: ["h3time", "weather", "todo", "h3spend", "h4sleep"], hidden: ["h3time"], size: { h3time: "wide" }, fold: ["h3time"], updatedAt: T("09:00") },
-    { id: "homeDone", day: DAY, keys: ["h3time", "weather"], updatedAt: T("09:30") }];
+  // (ToDo, then 日記, where 天気, then ToDo, were: 天気 on つみかさね's page since 2026-12-09, tsumimoved)
+  const KEEP = [{ id: "home", order: ["h3time", "todo", "journal", "h3spend", "h4sleep"], hidden: ["h3time"], size: { h3time: "wide" }, fold: ["h3time"], updatedAt: T("09:00") },
+    { id: "homeDone", day: DAY, keys: ["h3time", "journal"], updatedAt: T("09:30") }];
   const q = await device(b, { settings: KEEP }, {}, "home");
   const qa = await allTiles(q), qh = await home(q);
   await q.click('#homeParts button[data-part="done"]'); await wait(q, 400);
   const done = (await home(q)).keys;
   await q.click('#homeParts button[data-part="todo"]'); await wait(q, 400);
-  // (allTiles: まだ's, then 完了's; 天気, first in the saved order, in 完了)
+  // (allTiles: まだ's, then 完了's; 日記, first in the saved order, in 完了)
   const ix = (k) => qa.indexOf(k);
-  ok(qa.length > 5 && qa[0] === "todo" && ix("todo") < ix("h3spend") && ix("h3spend") < ix("h4sleep") && !qa.includes("h3time") && !qh.ring && JSON.stringify(done) === '["weather"]' && qh.side <= 0,
-    "8. kept from before (its key first in the order, hidden, a size, folded, in 完了): passed over, つみあげる as before (the saved order kept: ToDo first in まだ, 天気 in 完了 alone)", { qa, done, ring: qh.ring });
+  ok(qa.length > 5 && qa[0] === "todo" && ix("todo") < ix("h3spend") && ix("h3spend") < ix("h4sleep") && !qa.includes("h3time") && !qh.ring && JSON.stringify(done) === '["journal"]' && qh.side <= 0,
+    "8. kept from before (its key first in the order, hidden, a size, folded, in 完了): passed over, つみあげる as before (the saved order kept: ToDo first in まだ, 日記 in 完了 alone)", { qa, done, ring: qh.ring });
   const ql = await listed(q);
   await shut(q);
   await tab(q, "tsumi");

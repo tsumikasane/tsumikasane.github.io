@@ -7,7 +7,12 @@
 // errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
-const { toTile } = require("../homeparts/parts");
+// (the tile on つみかさね's page since the user's call, 2026-12-09: 「つみあげるページのメモタイルとリンクタイルをつみかさねページの
+// ほうに移して」. Looked for there, つみかさね's page shown, in place of つみあげる's まだ・完了)
+const toTile = async (p, k) => {
+  if ((await p.evaluate(() => document.documentElement.dataset.tab)) !== "tsumi") { await p.click('.menu button[data-tab="tsumi"]'); await p.waitForTimeout(800); }
+  return (await p.$(`#tsTiles > .tile[data-tile="${k}"]`)) ? "tsumi" : null;
+};
 const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -24,7 +29,7 @@ const wait = (p, ms) => p.waitForTimeout(ms);
 // the tile: its list and each row (its link, the ・ before it, where it is, how tall its link is, whether its name is cut
 // short or out of the tile), the 編集 button, its words with none
 const look = (p) => p.evaluate(() => {
-  const t = document.querySelector('#homeTiles > .tile[data-tile="h5links"]');
+  const t = document.querySelector('#tsTiles > .tile[data-tile="h5links"]');
   if (!t) return null;
   const ul = t.querySelector(".h5-links"), tr = t.getBoundingClientRect(), R = Math.round;
   const rows = ul ? [...ul.children].map((li) => {
@@ -55,10 +60,10 @@ async function device(b, size) {
 (async () => {
   const b = await chromium.launch();
   const p = await device(b);
-  await seed(p, { settings: [{ id: "h5links", items: LINKS, updatedAt: Y }] }, "home"); await wait(p, 1200);
+  await seed(p, { settings: [{ id: "h5links", items: LINKS, updatedAt: Y }] }, "tsumi"); await wait(p, 1200);
 
   // 1–7. the tile
-  ok((await toTile(p, "h5links")) !== null, "the リンク tile on つみあげる");
+  ok((await toTile(p, "h5links")) !== null, "the リンク tile on つみかさね's page");
   let g = await look(p);
   ok(g && g.list === "ul" && !g.chips && g.rows.length === 3 && g.rows.every((r) => r.tag === "li" && r.target === "_blank" && r.rel === "noopener noreferrer")
     && JSON.stringify(names(g)) === JSON.stringify(LINKS.map((x) => x.name)) && JSON.stringify(g.rows.map((r) => r.href)) === JSON.stringify(LINKS.map((x) => x.url)),
@@ -76,7 +81,7 @@ async function device(b, size) {
   // 8. 時刻表 pressed: its site in a new tab
   const [np] = await Promise.all([p.context().waitForEvent("page", { timeout: 5000 }), p.click('.tile[data-tile="h5links"] a.h5-link >> text=時刻表')]);
   await np.waitForLoadState().catch(() => {});
-  ok(np.url() === LINKS[1].url && p.url().startsWith(require("./lib").URL0), "8. 時刻表 pressed: its site in a new tab, つみあげる still here", { tab: np.url(), here: p.url() });
+  ok(np.url() === LINKS[1].url && p.url().startsWith(require("./lib").URL0), "8. 時刻表 pressed: its site in a new tab, つみかさね still here", { tab: np.url(), here: p.url() });
   await np.close(); await wait(p, 2300);
 
   // 9–12. 編集: 足す, 消す, キャンセル (おわる till 2026-12-06) as before; a 箇条書き again
@@ -98,7 +103,7 @@ async function device(b, size) {
 
   // ---- 13–15. a narrow phone: one to a line, the long name whole inside the tile, no sideways scroll
   const q = await device(b, { width: 320, height: 640 });
-  await seed(q, { settings: [{ id: "h5links", items: LINKS, updatedAt: Y }] }, "home"); await wait(q, 1200);
+  await seed(q, { settings: [{ id: "h5links", items: LINKS, updatedAt: Y }] }, "tsumi"); await wait(q, 1200);
   await toTile(q, "h5links");
   const n = await look(q);
   ok(n && n.rows.length === 3 && stacked(n), "13. narrow: one to a line", n && n.rows.map((r) => [r.name, r.top, r.left]));
@@ -110,7 +115,7 @@ async function device(b, size) {
 
   // ---- 16. none: no words (taken out at the user's call, 2026-12-06), and 足す (a ＋ button since the user's call, 2026-12-06)
   const r = await device(b);
-  await seed(r, {}, "home"); await wait(r, 1200);
+  await seed(r, {}, "tsumi"); await wait(r, 1200);
   await toTile(r, "h5links");
   const z = await look(r);
   ok(z && !z.list && !z.rows.length && z.sub === null && z.edit && z.edit.text === "" && z.edit.label === "リンクを足す" && z.edit.plus, "16. none: no words (「大学のページや時刻表など、…」 taken out 2026-12-06), and 足す (＋)", z);

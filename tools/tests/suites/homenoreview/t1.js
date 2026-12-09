@@ -60,7 +60,7 @@ async function guard(p) {
   // 1. the tiles, まだ's and 完了's: no きょうのふりかえり, nor its words; あしたの準備 there
   const t = await tiles(p);
   ok(!t.keys.includes("review") && !t.bad.length, "1. no きょうのふりかえり tile (no blocks of the day, 日記を書く, 文字で送る), in まだ or 完了", t);
-  ok(t.keys.includes("tomorrow") && t.keys.includes("journal") && t.keys.includes("weather"), "1. あしたの準備, 日記, 天気 there", t.keys);
+  ok(t.keys.includes("tomorrow") && t.keys.includes("journal") && t.keys.includes("todo") && !t.keys.includes("weather"), "1. あしたの準備, 日記, ToDo there (天気, kept in the order, on つみかさね's page since 2026-12-09)", t.keys);
   await p.screenshot({ path: out + "/homenoreview-2100.png", fullPage: true });
 
   // 2. the gear's sheet: not among the tiles; 夜のタイル of あしたの準備 alone

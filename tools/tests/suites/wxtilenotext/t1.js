@@ -31,7 +31,7 @@ async function device(b, o = {}) {
   await p.context().route("https://archive-api.open-meteo.com/**", (r) => r.fulfill(json({ daily: { time: [] } })));
   await p.context().route("https://air-quality-api.open-meteo.com/**", (r) => r.fulfill(json({ hourly: { time: [], pm2_5: [], dust: [] } })));
   await p.context().route("https://mreversegeocoder.gsi.go.jp/**", (r) => r.fulfill(json({ results: { muniCd: "13101" } })));
-  await seed(p, {}, "home"); await wait(p, 1000);
+  await seed(p, {}, "tsumi"); await wait(p, 1000); // (天気's tile on つみかさね's page since the user's call, 2026-12-09)
   return p;
 }
 // the weather tile: its words, its .sub, its button (and whether it comes right after the head, how far under it), the
@@ -39,7 +39,7 @@ async function device(b, o = {}) {
 async function look(p) {
   await toTile(p, "weather");
   return p.evaluate((GONE) => {
-    const t = document.querySelector('#homeTiles > .tile[data-tile="weather"]');
+    const t = document.querySelector('#tsTiles > .tile[data-tile="weather"]');
     if (!t) return null;
     const head = t.querySelector(".tile-head"), btn = t.querySelector(".wx-ask");
     return { text: t.innerText.replace(/\s+/g, " ").trim(), subs: t.querySelectorAll(".sub").length, btn: btn ? btn.textContent : null,
@@ -57,20 +57,22 @@ const alone = (s) => !!s && s.text === "天気 天気を出す" && s.subs === 0 
   ok(alone(s), "1. no place yet: the tile 「天気」 and 天気を出す just under it, nothing more (no 「いる場所のきょうの天気を出せます」)", s);
   ok(s && s.side <= 0, "1. no sideways scroll", s && s.side);
 
-  // 2. its menu (its このタイルについて: taken out at the user's call, 2026-12-07, homenoabout)
-  await p.evaluate(() => document.querySelector('#homeTiles > .tile[data-tile="weather"]').dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))); await wait(p, 400);
+  // 2. its menu (its このタイルについて: taken out at the user's call, 2026-12-07, homenoabout); on つみかさね's page (since
+  // 2026-12-09) none, as its other tiles there
+  await p.evaluate(() => document.querySelector('#tsTiles > .tile[data-tile="weather"]').dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))); await wait(p, 400);
   const about = await p.evaluate(() => ({ menu: !!document.getElementById("h2TileMenu")?.open, items: [...document.querySelectorAll("#h2TileGroup button")].map((x) => x.textContent), guide: !!document.getElementById("h6Guide") }));
-  ok(about.menu && !about.items.includes("このタイルについて") && about.items.includes("タイルの設定") && !about.guide, "2. its menu: no このタイルについて (taken out at the user's call, 2026-12-07)", about);
+  ok(!about.menu && !about.guide, "2. no menu on つみかさね's page (as its other tiles there); no このタイルについて (taken out at the user's call, 2026-12-07)", about);
   await p.keyboard.press("Escape"); await wait(p, 400);
 
   // 3. 天気を出す: the day's weather where the phone is, the place kept (to 1 km), as before
-  await p.locator('#homeTiles > .tile[data-tile="weather"] .wx-ask').click(); await wait(p, 1500);
+  await p.locator('#tsTiles > .tile[data-tile="weather"] .wx-ask').click(); await wait(p, 1500);
   s = await look(p);
   const kept = await p.evaluate((P) => JSON.parse(localStorage.getItem(P + "wxPlace") || "null"), P);
   ok(!!s && s.text.startsWith("天気 雨 18° / 9° 降水確率 80%") && !s.page && p.asked.length >= 1, "3. 天気を出す: きょうの天気 (雨 18° / 9° 降水確率 80%)", { text: s && s.text, asked: p.asked.length });
   ok(!!kept && kept.lat === 35.68 && kept.lon === 139.77, "3. the place kept on this device", kept);
 
   // 4. タイルの設定's 天気の場所を消す: the button alone again
+  await p.click('.menu button[data-tab="home"]'); await wait(p, 700); // (the gear: つみあげる's; 天気's tile looked at on つみかさね's page above)
   await p.locator("#homeSettings").click(); await wait(p, 500);
   await p.locator("#wxForget").click(); await wait(p, 400);
   await p.locator("#sheetDone").click(); await wait(p, 600);
@@ -79,13 +81,13 @@ const alone = (s) => !!s && s.text === "天気 天気を出す" && s.subs === 0 
   ok(alone(s) && !gone, "4. the place forgotten: 天気 and 天気を出す alone again", { s, gone });
 
   // 5. the weather page with no place: 「天気を出す場所を決めてください。…」, as before
-  await p.click('#homeTiles > .tile[data-tile="weather"] .tile-head'); await wait(p, 1200);
+  await p.click('#tsTiles > .tile[data-tile="weather"] .tile-head'); await wait(p, 1200);
   const lead = await p.evaluate(() => document.querySelector(".td-panel-lead")?.textContent ?? null);
   ok(lead === LEAD, "5. 天気's page with no place: 「天気を出す場所を決めてください。…」, as before", lead);
 
   // 6. the place not allowed: said over 天気を出す, as before
   const q = await device(b);
-  await q.locator('#homeTiles > .tile[data-tile="weather"] .wx-ask').click(); await wait(q, 1500);
+  await q.locator('#tsTiles > .tile[data-tile="weather"] .wx-ask').click(); await wait(q, 1500);
   s = await look(q);
   ok(!!s && DENIED.test(s.text) && s.subs === 1 && !s.page, "6. not allowed: that said, 天気を出す under it", s && s.text);
 

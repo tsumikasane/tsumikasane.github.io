@@ -1,7 +1,7 @@
 // つみあげる：完了 with none of today's there yet (the user's call, 2026-12-09: 「つみあげるページの「きょう完了したタイルは、まだ
 // ありません。タイルを開いたり、記録を入れたりすると、ここに移ります。」の文言を削除して」, the words alone): nothing there, no
-// card, the tiles' grid hidden so no room is left for it (nothing under the page's head; with no records at all, 同期する・読み込む
-// the last thing on the page; ほかのページ under the head as far as under the tiles in まだ); the words nowhere. Kept, as before:
+// card, the tiles' grid hidden so no room is left for it (nothing under the page's head; with no records at all, the same:
+// 同期する・読み込む on つみかさね's page since 2026-12-09; ほかのページ under the head as far as under the tiles in まだ); the words nowhere. Kept, as before:
 // まだ's tiles; a tile opened, in 完了 (the grid back); まだ with every tile done, 「きょうのタイルは、すべて完了しました。」; every
 // tile hidden, 「タイルをすべて隠しています。右上の歯車から、出すタイルを選べます。」 in both parts. Dark and 320 wide: the same,
 // nothing out sideways. No errors; the real notification server never asked. The records are made up
@@ -66,25 +66,27 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no page erro
   const s1 = await look(p);
   ok(bare(s1, ["sec-head"]), "1. 完了 with none yet: no tile, no card (no 「きょう完了したタイルは、…」), the grid hidden, nothing under the page's head", s1);
 
-  // ---- 2. a tile opened (きょうのタイムライン's head, to カレンダー, and back): in 完了, the grid back, no card; not in まだ
+  // ---- 2. a tile opened (目標's head, to 目標, and back; きょうのタイムライン's, to カレンダー, till it went to つみかさね's page,
+  // 2026-12-09): in 完了, the grid back, no card; not in まだ
   await part(p, "todo");
-  await p.click('.tile[data-tile="h3line"] .tile-head'); await wait(p, 700);
+  await p.click('#homeTiles > .tile[data-tile="goal"] .tile-head'); await wait(p, 700);
   const cal = await p.evaluate(() => document.documentElement.dataset.tab);
   await p.click('.menu button[data-tab="home"]'); await wait(p, 2600);
   const t2 = await look(p);
   await part(p, "done");
   const d2 = await look(p);
-  ok(cal === "calendar" && !t2.tiles.includes("h3line") && t2.tiles.length === todo.tiles.length - 1 && J(d2.tiles) === '["h3line"]' && d2.shows && !d2.hidden && d2.card === null && !d2.words && d2.side <= 0,
+  ok(cal === "goal" && !t2.tiles.includes("goal") && t2.tiles.length === todo.tiles.length - 1 && J(d2.tiles) === '["goal"]' && d2.shows && !d2.hidden && d2.card === null && !d2.words && d2.side <= 0,
     "2. a tile opened: in 完了, the grid back, no card (as before)", { cal, todo: t2.tiles, done: d2 });
   await part(p, "todo");
   clean(p, "1–2");
   await p.close();
 
-  // ---- 3. no records at all: 同期する・読み込む, and nothing under it in 完了
+  // ---- 3. no records at all: 完了 with nothing under the page's head (同期する・読み込む on つみかさね's page since the
+  // user's call, 2026-12-09, tsumimoved)
   p = await device(b, {});
   await part(p, "done");
   const s3 = await look(p);
-  ok(bare(s3, ["sec-head", "emptyHint"]), "3. no records: 完了 with 同期する・読み込む the last thing, nothing under it", s3);
+  ok(bare(s3, ["sec-head"]), "3. no records: 完了 with nothing under the page's head (同期する・読み込む on つみかさね's page)", s3);
   clean(p, "3");
   await p.close();
 

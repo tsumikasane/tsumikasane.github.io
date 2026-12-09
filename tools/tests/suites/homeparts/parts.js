@@ -7,7 +7,14 @@ const part = async (p, w) => {
 };
 const partNow = (p) => p.evaluate(() => document.querySelector('#homeParts [aria-pressed="true"]')?.dataset.part || "todo");
 // the part with the tile k showing (the one showing first, then まだ, then 完了), or null
+// (天気・きょうのタイムライン・メモ・リンク: on つみかさね's page since the user's call, 2026-12-09: looked for there, つみかさね's
+// page shown, "tsumi" for the part)
+const MOVED = ["weather", "h3line", "h4memo", "h5links"];
 async function toTile(p, k) {
+  if (MOVED.includes(k)) {
+    if ((await p.evaluate(() => document.documentElement.dataset.tab)) !== "tsumi") { await p.click('.menu button[data-tab="tsumi"]'); await p.waitForTimeout(800); }
+    return (await p.$(`#tsTiles > .tile[data-tile="${k}"]`)) ? "tsumi" : null;
+  }
   const has = () => p.$(`#homeTiles > .tile[data-tile="${k}"]`);
   if (await has()) return partNow(p);
   for (const w of ["todo", "done"]) { await part(p, w); if (await has()) return w; }
@@ -21,4 +28,4 @@ async function allTiles(p) {
   await part(p, was);
   return [...a, ...d];
 }
-module.exports = { part, partNow, toTile, allTiles };
+module.exports = { part, partNow, toTile, allTiles, MOVED };

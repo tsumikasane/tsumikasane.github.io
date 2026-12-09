@@ -32,7 +32,7 @@ const gone = (l) => l.filter((a) => GONE_TAG.test(a.tag || "") || GONE_TITLE.tes
   await p.route("https://air-quality-api.open-meteo.com/**", (r) => r.fulfill(json({ hourly: { time: [], pm2_5: [], dust: [] } })));
   await p.route("https://mreversegeocoder.gsi.go.jp/**", (r) => r.fulfill(json({ results: { muniCd: "13101" } })));
   // both on before, on this device; the morning's notification with その日の注意, and 水分補給
-  await seed(p, D.all({ wxPressAlert: PRESS, wxHealthAlert: HEALTH, wxMorning: { on: true, at: "07:00", extra: true }, wxDrink: 1 }), "home");
+  await seed(p, D.all({ wxPressAlert: PRESS, wxHealthAlert: HEALTH, wxMorning: { on: true, at: "07:00", extra: true }, wxDrink: 1 }), "tsumi"); // (天気's tile on つみかさね's page since the user's call, 2026-12-09)
   await p.waitForTimeout(1200);
   await p.click('.tile[data-tile="weather"]'); await p.waitForTimeout(1500);
 

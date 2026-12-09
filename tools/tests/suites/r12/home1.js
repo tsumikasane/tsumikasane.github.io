@@ -1,5 +1,7 @@
 // きょう ①〜④: 予定のこれから, バイト, きょうの運動, すぐに記録 (① with きょうの予定's tile, taken out at the user's call,
 // 2026-12-03, tools/REMOVED.md: no tile, a saved order naming it read past; the plans in きょうのタイムライン)
+// (天気 and きょうのタイムライン on つみかさね's page since the user's call, 2026-12-09: 天気 not in つみあげる's order; the
+// timeline looked at there, drawn again there as the minute turns)
 const { chromium } = require("playwright");
 const { URL0, P, at, phone, seed, T0 } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -33,10 +35,14 @@ const tileText = (p, key) => p.evaluate((key) => { const t = document.querySelec
   // (カウントダウン, a half tile, at the calendar's foot since 2026-11-27: the rows packed without it)
   // (きょうの予定, a half tile, taken out at the user's call, 2026-12-03: the rows packed without it, ルーティーン up beside 勉強
   // before ダイエット and つみかさね beside 家計簿 before バイト, one left without a partner before a wide one taking the next;
-  // つみかさね's tile taken out at the user's call, 2026-12-05: 目標 up beside 家計簿 before バイト)
-  ok(order === "weather,todo,journal,study,routine,diet,move,money,goal,job", "order with a saved one (calendar in it, read past): " + order);
-  // ① 予定: きょうの予定's tile taken out (2026-12-03); the plans in きょうのタイムライン, the hour now among them
+  // つみかさね's tile taken out at the user's call, 2026-12-05: 目標 up beside 家計簿 before バイト; 天気 first till it went to
+  // つみかさね's page, 2026-12-09)
+  ok(order === "todo,journal,study,routine,diet,move,money,goal,job", "order with a saved one (calendar in it, read past): " + order);
+  // ① 予定: きょうの予定's tile taken out (2026-12-03); the plans in きょうのタイムライン (on つみかさね's page since
+  // 2026-12-09), the hour now among them
+  await p.click('.menu button[data-tab="tsumi"]'); await p.waitForTimeout(700);
   const tl = await tileText(p, "h3line");
+  await p.click('.menu button[data-tab="home"]'); await p.waitForTimeout(700);
   ok(!(await p.$('.tile[data-tile="calendar"]')) && !!tl && ["終日レポート締め切り予定", "09:00朝ゼミ予定", "14:00研究室予定", "14:15いま", "15:00面談予定", "17:00〜22:00カフェバイト", "18:30サークル予定"].every((w) => tl.includes(w)),
     "① no きょうの予定 (taken out); the plans in きょうのタイムライン: " + tl);
   // ② バイト
@@ -79,20 +85,22 @@ const tileText = (p, key) => p.evaluate((key) => { const t = document.querySelec
   // no jobs, no menu kept: バイト says how to begin; 16:40 the past ones fade
   p = await phone(b, at("16:40"));
   await seed(p, { events: DATA.events });
+  await p.click('.menu button[data-tab="tsumi"]'); await p.waitForTimeout(700); // (きょうのタイムライン on つみかさね's page since 2026-12-09)
   ok(!(await p.$('.tile[data-tile="calendar"]')) && (await tileText(p, "h3line")).includes("16:40いま"), "① 16:40: no きょうの予定 (taken out); the hour now in きょうのタイムライン");
+  await p.click('.menu button[data-tab="home"]'); await p.waitForTimeout(700);
   ok((await tileText(p, "job")).includes("バイト先を決めると"), "② no jobs: how to begin");
   const order2 = await p.evaluate(() => [...document.querySelectorAll("#homeTiles > .tile")].map((t) => t.dataset.tile).filter((k) => !/^h\d/.test(k)).join(",")); // (きょう その3's and その4's tiles: home3, home4)
-  ok(order2 === "weather,todo,journal,study,routine,diet,move,money,goal,job", "order with none saved (the rows packed, as above): " + order2);
+  ok(order2 === "todo,journal,study,routine,diet,move,money,goal,job", "order with none saved (the rows packed, as above): " + order2);
   await p.screenshot({ path: out + "/home-393-b.png", fullPage: true });
   ok(!p.errs.length, "no page errors", p.errs);
   await p.close();
   // the minute turning: drawn again (きょうの予定's あと45分 to あと44分 till its tile was taken out, 2026-12-03: きょうのタイムライン's
-  // いま now)
+  // いま now, on つみかさね's page since 2026-12-09, drawn again there while the page shows)
   p = await phone(b, at("14:15"));
-  await seed(p, { events: DATA.events });
+  await seed(p, { events: DATA.events }, "tsumi");
   await p.clock.setFixedTime(at("14:16"));
   await p.waitForTimeout(61000);
-  const ev3 = await p.evaluate(() => document.querySelector('.tile[data-tile="h3line"] .h3-nowline')?.innerText.replace(/\s+/g, " ").trim());
+  const ev3 = await p.evaluate(() => document.querySelector('#tsTiles > .tile[data-tile="h3line"] .h3-nowline')?.innerText.replace(/\s+/g, " ").trim());
   ok(ev3 === "14:16 いま", "① a minute on, drawn again: " + ev3);
   await p.close();
   // 320 and dark, for a look

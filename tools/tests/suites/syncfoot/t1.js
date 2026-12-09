@@ -5,6 +5,7 @@
 // with its link, kept; signed in (through the tests' own fake, sync1/fake.js), いま同期する, ログアウト and ログアウトして、この
 // 端末の記録を消す kept. The policy still linked at the foot of 記録's settings. 320 wide: the same, no sideways scroll. No
 // errors; neither Firebase nor the real notification server asked
+// (同期する・読み込む on つみかさね's page since the user's call, 2026-12-09: opened from there)
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
 const FAKE = require("../sync1/fake");
@@ -22,7 +23,7 @@ async function device(b, o = {}) {
   await p.context().route("https://push.example.test/**", (r) => r.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
   await p.context().route(/firebase|googleapis|gstatic/, (r) => { p.real.push(r.request().url()); return r.abort(); });
-  await seed(p, {}, "home"); await wait(p, 1000);
+  await seed(p, {}, "tsumi"); await wait(p, 1000); // (同期する・読み込む on つみかさね's page since 2026-12-09)
   return p;
 }
 // 同期's page: on it, the cards shown, the buttons showing, the policy's line and its link; the words anywhere on the page
@@ -39,7 +40,7 @@ const page = (p) => p.evaluate(({ GONE }) => {
 const has = (s, list) => list.every((x) => s.btns.includes(x));
 const out = (s) => s.tab === "sync" && s.out && !s.in && has(s, ["ログイン", "新しく登録する", "パスワードを忘れたとき"])
   && !!s.policy && s.policy.text === POLICY && s.policy.href === "./privacy.html" && s.policy.shown && !s.said.length && !s.foot && s.side <= 0;
-// つみあげる's 同期する・読み込む: 同期でログインする
+// 同期する・読み込む (つみあげる's till it went to つみかさね's page, 2026-12-09): 同期でログインする
 async function fromCard(p) { await p.click("#emptySync"); await wait(p, 900); }
 
 (async () => {

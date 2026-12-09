@@ -6,14 +6,19 @@
 // notification server never asked, no site opened
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
-const { toTile } = require("../homeparts/parts");
+// (the tile on つみかさね's page since the user's call, 2026-12-09: 「つみあげるページのメモタイルとリンクタイルをつみかさねページの
+// ほうに移して」. Looked for there, つみかさね's page shown, in place of つみあげる's まだ・完了)
+const toTile = async (p, k) => {
+  if ((await p.evaluate(() => document.documentElement.dataset.tab)) !== "tsumi") { await p.click('.menu button[data-tab="tsumi"]'); await p.waitForTimeout(800); }
+  return (await p.$(`#tsTiles > .tile[data-tile="${k}"]`)) ? "tsumi" : null;
+};
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const today = "2026-12-06";
 const NONE_WORDS = "大学のページや時刻表など、よく開くサイトを並べておけます";
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
-const TILE = '#homeTiles > .tile[data-tile="h5links"]';
+const TILE = '#tsTiles > .tile[data-tile="h5links"]';
 const look = (p) => p.evaluate((TILE) => {
   const t = document.querySelector(TILE);
   if (!t) return null;
@@ -39,7 +44,7 @@ async function device(b, size) {
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
   // the links' sites: a page of the test's own, never the real ones (none is to be opened here)
   await p.context().route((u) => /(^|\.)example\.(com|org|ac\.jp)$/.test(u.hostname), (r) => { p.sites.push(r.request().url()); return r.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><p>site</p>" }); });
-  await seed(p, {}, "home"); await wait(p, 1200);
+  await seed(p, {}, "tsumi"); await wait(p, 1200);
   return p;
 }
 (async () => {
@@ -47,7 +52,7 @@ async function device(b, size) {
   const p = await device(b);
 
   // 1. none: ＋ pressed, the form, and under it キャンセル (a button), no 「おわる」
-  ok((await toTile(p, "h5links")) !== null, "the リンク tile on つみあげる");
+  ok((await toTile(p, "h5links")) !== null, "the リンク tile on つみかさね's page");
   let t = await look(p);
   ok(t && !t.form && t.sub === null && !t.text.includes(NONE_WORDS) && t.plus && !t.cancel, "1. none: the ＋ (its words taken out, 2026-12-06), no form yet", t);
   await p.click(`${TILE} .h5-edit-btn`); await wait(p, 400);

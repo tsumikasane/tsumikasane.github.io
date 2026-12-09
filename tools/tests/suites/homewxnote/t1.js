@@ -73,10 +73,11 @@ const place = (p) => p.evaluate((P) => JSON.parse(localStorage.getItem(P + "wxPl
   // 3. the tile: the day's weather, as before
   await p.locator("#sheetDone").click(); await wait(p, 600);
   await toTile(p, "weather");
-  const tile = await p.evaluate(() => document.querySelector('#homeTiles > .tile[data-tile="weather"]')?.innerText.replace(/\s+/g, " ").trim() ?? null);
-  ok(!!tile && tile.startsWith("天気 雨 18° / 9° 降水確率 80%"), "3. the weather tile: きょうの天気 (雨 18° / 9° 降水確率 80%)", tile);
+  const tile = await p.evaluate(() => document.querySelector('#tsTiles > .tile[data-tile="weather"]')?.innerText.replace(/\s+/g, " ").trim() ?? null);
+  ok(!!tile && tile.startsWith("天気 雨 18° / 9° 降水確率 80%"), "3. the weather tile (on つみかさね's page since 2026-12-09): きょうの天気 (雨 18° / 9° 降水確率 80%)", tile);
 
   // 4. 天気の場所を消す: the place forgotten, 現在地で天気を出す alone again, nothing under it
+  await p.click('.menu button[data-tab="home"]'); await wait(p, 700); // (the gear: つみあげる's; 天気's tile looked at on つみかさね's page above)
   await p.locator("#homeSettings").click(); await wait(p, 600);
   await p.locator("#wxForget").click(); await wait(p, 400);
   s = await sheet(p);
@@ -86,7 +87,7 @@ const place = (p) => p.evaluate((P) => JSON.parse(localStorage.getItem(P + "wxPl
 
   // 5. the weather page's 場所 there (名前で探す, 現在地にする); the words under it (taken out too, 2026-12-07): none of them
   await toTile(p, "weather");
-  await p.click('#homeTiles > .tile[data-tile="weather"] .tile-head'); await wait(p, 1200);
+  await p.click('#tsTiles > .tile[data-tile="weather"] .tile-head'); await wait(p, 1200);
   const more = await p.evaluate(() => { const x = document.getElementById("wxMoreBox"); return x ? { shown: !x.hidden, text: x.textContent, place: !!document.getElementById("wxFindIn") && !!document.getElementById("wxHere2") } : null; });
   ok(!!more && more.shown && more.place && !PLACE_WORDS.some((w) => more.text.includes(w)), "5. 天気's page, 場所: 名前で探す, 現在地にする; none of 「…場所（1km ほどの細かさ）は天気を調べるために Open-Meteo に…」「登録した場所は、この端末にだけ置きます。」 (taken out too)",
     more && { shown: more.shown, place: more.place, has: PLACE_WORDS.map((w) => more.text.includes(w)) });

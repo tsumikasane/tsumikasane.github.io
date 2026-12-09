@@ -68,8 +68,9 @@ const icon = (p) => p.evaluate(() => {
   for (const k of keys) menus[k] = await menu(p, k);
   const bad = Object.entries(menus).filter(([, m]) => !plain(m));
   ok(keys.length >= 8 && !bad.length, `1. every tile's menu (${keys.length} tiles): no このタイルについて, このタイルを隠す・タイルの設定・やめる as before`, { keys, bad });
-  // (the year's ring, h3time, among them till it went to つみかさね's page, 2026-12-09: tsumiyearring)
-  ok(["weather", "todo", "h4memo", "h5links"].every((k) => keys.includes(k)) && !keys.includes("h3time"), "1. among them weather, ToDo, メモ and リンク (each had its own words)", keys);
+  // (the year's ring, h3time, among them till it went to つみかさね's page, 2026-12-09: tsumiyearring; 天気, メモ and リンク,
+  // each with its own words then, and きょうのタイムライン, too, 2026-12-09: tsumimoved. Its tiles there have no menu)
+  ok(keys.includes("todo") && !["weather", "h4memo", "h5links", "h3line", "h3time"].some((k) => keys.includes(k)), "1. among them ToDo (天気, メモ and リンク, each with its own words then, on つみかさね's page since 2026-12-09)", keys);
 
   // 2. このタイルについて nowhere on the page (the gear's sheet open too)
   ok(!(await said(p)), "2. このタイルについて nowhere on the page");

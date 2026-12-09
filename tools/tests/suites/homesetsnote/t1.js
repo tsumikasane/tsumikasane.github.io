@@ -5,6 +5,7 @@
 // pressed, its tiles alone; the list above choosing again one by one; ぜんぶ, all back; a tile held down, 「たたむ（名前と数字
 // だけにする）」, its name and number only, ひらく back. 320 wide: the same, no sideways scroll. No errors; the real
 // notification server never asked
+// (シンプル ToDo alone, 日記 chosen again, since 天気 and リンク, shown and not, went to つみかさね's page, 2026-12-09)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { toTile, allTiles } = require("../homeparts/parts");
@@ -52,16 +53,16 @@ const shut = async (p) => { await p.locator("#sheetDone").click(); await wait(p,
   // 2. シンプル pressed: its tiles alone, as before
   await p.click('#h5Set [data-set="simple"]'); await wait(p, 500);
   let h = await hidden(p);
-  ok(["weather", "todo", "h3line"].every((k) => !h.includes(k)) && h.includes("h5links") && (await picked(p, "h5links")) === "false" && (await picked(p, "weather")) === "true",
-    "2. シンプル: its tiles alone (天気 shown, リンク not)", h);
+  ok(!h.includes("todo") && h.includes("journal") && (await picked(p, "journal")) === "false" && (await picked(p, "todo")) === "true",
+    "2. シンプル: its tiles alone (ToDo shown, 日記 not)", h);
 
-  // 3. the list above: リンク chosen again, one by one, as before; on つみあげる, those chosen, not the others
-  await p.click('#tileList li[data-key="h5links"] .tile-pick'); await wait(p, 400);
+  // 3. the list above: 日記 chosen again, one by one, as before; on つみあげる, those chosen, not the others
+  await p.click('#tileList li[data-key="journal"] .tile-pick'); await wait(p, 400);
   h = await hidden(p);
-  ok(!h.includes("h5links") && (await picked(p, "h5links")) === "true", "3. the list above: リンク chosen again", h);
+  ok(!h.includes("journal") && (await picked(p, "journal")) === "true", "3. the list above: 日記 chosen again", h);
   await shut(p);
   const tiles = await allTiles(p);
-  ok(tiles.includes("h5links") && tiles.includes("weather") && h.length > 0 && h.every((k) => !tiles.includes(k)), "3. on つみあげる: リンク and シンプル's, not the others", { tiles, hidden: h });
+  ok(tiles.includes("journal") && tiles.includes("todo") && h.length > 0 && h.every((k) => !tiles.includes(k)), "3. on つみあげる: 日記 and シンプル's, not the others", { tiles, hidden: h });
 
   // 4. ぜんぶ: all back, as before
   await p.click("#homeSettings"); await wait(p, 700);

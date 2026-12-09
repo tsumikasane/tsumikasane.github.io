@@ -19,7 +19,7 @@ const MORE = { wxMorning: { on: true, at: "05:30" }, wxNightQuiet: { on: true, f
   events: [{ id: "eq", date: "2026-11-17", time: "23:30", title: "夜の打ち合わせ", alarms: [0], createdAt: Date.parse("2026-11-10T09:00:00+09:00") }] };
 // the 16 days: 14〜18° / 5〜8°
 const long = () => { const time = Array.from({ length: 16 }, (_, i) => new Date(Date.UTC(2026, 10, 16 + i)).toISOString().slice(0, 10)); return { daily: { time, weather_code: time.map(() => 1), temperature_2m_max: time.map((d, i) => 14 + (i % 5)), temperature_2m_min: time.map((d, i) => 5 + (i % 4)), precipitation_probability_max: time.map(() => 10) } }; };
-async function open(b, o = {}, hash = "home") {
+async function open(b, o = {}, hash = "tsumi") { // (天気's tile on つみかさね's page since the user's call, 2026-12-09)
   const p = await phone(b, new Date(`${D.DAY}T10:00:00+09:00`), { deviceScaleFactor: 1, ...o });
   p.real = [];
   await p.context().addInitScript(() => { window.__pushServer = "https://push.example.test"; });
@@ -33,7 +33,7 @@ async function open(b, o = {}, hash = "home") {
   await p.route("https://air-quality-api.open-meteo.com/**", (r) => r.fulfill(json({ hourly: { time: [], pm2_5: [], dust: [] } })));
   await p.route("https://mreversegeocoder.gsi.go.jp/**", (r) => r.fulfill(json({ results: { muniCd: "13101" } })));
   await seed(p, D.all(MORE), hash); await wait(p, 1200);
-  if (hash === "home") { await p.click('.tile[data-tile="weather"]'); await wait(p, 2200); }
+  if (hash === "tsumi") { await p.click('.tile[data-tile="weather"]'); await wait(p, 2200); }
   return p;
 }
 // under the page: おやすみ時間's heading and card, what is under the card in its box, the next heading and how far under the

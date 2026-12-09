@@ -1,4 +1,5 @@
-// きょう ⑤⑥⑦: 摂取カロリー, 体重の変化, 天気
+// きょう ⑤⑥⑦: 摂取カロリー, 体重の変化, 天気 (⑦ 天気's tile on つみかさね's page since the user's call, 2026-12-09: looked at
+// there, toTile; its place's settings in つみあげる's gear as before)
 const { chromium } = require("playwright");
 const { URL0, P, at, phone, seed, T0 } = require("./lib");
 const { toTile } = require("../homeparts/parts"); // (きょう まだ・完了, 2026-11-25: a tile with its record put in today, or opened, is in 完了)
@@ -74,7 +75,8 @@ function forecast() {
   await p.reload(); await p.waitForTimeout(800);
   wx = await tileText(p, "weather");
   ok(!wx.includes("エアロバイク"), "⑦ the run done: no note about it: " + wx);
-  // the settings: 現在地にしなおす, 天気の場所を消す
+  // the settings: 現在地にしなおす, 天気の場所を消す (in つみあげる's gear)
+  await p.click('.menu button[data-tab="home"]'); await p.waitForTimeout(600);
   await p.locator("#homeSettings").click(); await p.waitForTimeout(500);
   const st = await p.evaluate(() => ({ here: wxHere.textContent, forget: !wxForgetRow.hidden }));
   ok(st.here === "現在地にしなおす" && st.forget, "⑦ in the tiles' settings", st);
@@ -97,6 +99,7 @@ function forecast() {
   // ⑦ the location not allowed
   p = await phone(b, at("14:15"));
   await seed(p, {});
+  await toTile(p, "weather");
   await p.locator('.tile[data-tile="weather"] .wx-ask').click(); await p.waitForTimeout(1500);
   wx = await tileText(p, "weather");
   ok(wx.includes("許可されていません") || wx.includes("わかりませんでした"), "⑦ not allowed: " + wx);

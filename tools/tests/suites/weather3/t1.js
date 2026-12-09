@@ -16,7 +16,7 @@ async function open(b, when, o = {}) {
   p.calls = [];
   await p.route("https://api.open-meteo.com/**", (r) => { const u = r.request().url(); p.calls.push(u); return r.fulfill(json(u.includes("latitude=35.68,34.69") ? D.places() : D.forecast())); });
   await p.route("https://air-quality-api.open-meteo.com/**", (r) => r.fulfill(json({ hourly: { time: [], pm2_5: [], dust: [] } })));
-  await seed(p, D.all(), "home"); await p.waitForTimeout(1200);
+  await seed(p, D.all(), "tsumi"); await p.waitForTimeout(1200); // (天気's tile on つみかさね's page since the user's call, 2026-12-09)
   await p.click('.tile[data-tile="weather"]'); await p.waitForTimeout(1200);
   return p;
 }

@@ -19,7 +19,7 @@ async function open(b, when, more = {}, o = {}) {
   await p.route("https://archive-api.open-meteo.com/**", (r) => { const u = r.request().url(); p.calls.push(u); return r.fulfill(json(D.archive(u))); });
   await p.route("https://air-quality-api.open-meteo.com/**", (r) => r.fulfill(json({ hourly: { time: [], pm2_5: [], dust: [] } })));
   await p.route("https://mreversegeocoder.gsi.go.jp/**", (r) => { p.calls.push(r.request().url()); return r.fulfill(json({ results: { muniCd: "13101", lv01Nm: "丸の内一丁目" } })); });
-  await seed(p, D.all(more), "home"); await p.waitForTimeout(1200);
+  await seed(p, D.all(more), "tsumi"); await p.waitForTimeout(1200); // (天気's tile on つみかさね's page since the user's call, 2026-12-09)
   await p.click('.tile[data-tile="weather"]'); await p.waitForTimeout(1500);
   return p;
 }

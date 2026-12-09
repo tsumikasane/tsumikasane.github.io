@@ -16,11 +16,12 @@ const lsOf = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(
   let p = await phone(b, new Date("2026-11-14T13:30:00+09:00"), { deviceScaleFactor: 1 });
   await seed(p, D.all(), "home"); await p.waitForTimeout(1000);
   const keys = await p.$$eval("#homeTiles > .tile", (l) => l.map((t) => t.dataset.tile));
-  ok(["h3line", "h3spend"].every((k) => keys.includes(k)) && !keys.includes("h3theme") && !keys.includes("h3water") && !keys.includes("h3now"), "the new tiles on きょう (②, ③ and ⑧ taken out; ① on つみかさね's page)", keys)
+  ok(keys.includes("h3spend") && !keys.includes("h3line") && !keys.includes("h3theme") && !keys.includes("h3water") && !keys.includes("h3now"), "the new tiles on きょう (②, ③ and ⑧ taken out; ① and ⑥ on つみかさね's page)", keys)
   // ⑤ 今週のまとめ and ⑩ きょうの記録 (the user's call, 2026-11-26), ④ 続けている記録 (2026-11-27) and ① the year's ring,
-  // 2026年 (2026-12-09, tsumiyearring): on つみかさね's page, ④ then ① the last under the others, not on きょう
+  // 2026年 (2026-12-09, tsumiyearring): on つみかさね's page, ④ then ① under the others, not on きょう; ⑥ きょうのタイムライン
+  // after them there (with 天気, メモ and リンク: the user's call, 2026-12-09, tsumimoved)
   const onTs = await p.$$eval("#tsTiles > .tile", (l) => l.map((t) => t.dataset.tile));
-  ok(!keys.includes("h3recs") && !keys.includes("h3week") && !keys.includes("h3streak") && !keys.includes("h3time") && onTs.includes("h3recs") && onTs.includes("h3week") && onTs.slice(-2).join() === "h3streak,h3time", "⑤⑩④① on つみかさね's page, not on きょう", { keys, onTs });;
+  ok(!keys.includes("h3recs") && !keys.includes("h3week") && !keys.includes("h3streak") && !keys.includes("h3time") && onTs.includes("h3recs") && onTs.includes("h3week") && onTs.join().includes("h3streak,h3time,weather,h3line"), "⑤⑩④①⑥ on つみかさね's page, not on きょう", { keys, onTs });;
   // ① time: the year alone, as a ring (きょう・今週・今月 taken out at the user's call, 2026-11-23, tools/REMOVED.md); its tile
   // on つみかさね's page since 2026-12-09
   const pr = await H(p, "prog", "2026-11-14T12:00:00+09:00");

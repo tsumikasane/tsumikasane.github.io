@@ -5,6 +5,8 @@
 // 戻すには and the words nowhere; its two buttons kept, 同期でログインする opening 同期's page and ファイルから読み込む the
 // file picker (in 記録's settings), as before; with a record, no card, as before. 320 wide: the same, no sideways scroll.
 // 同期 the tests' own fake (sync1/fake.js), never Firebase; no errors; the real notification server never asked
+// (the card on つみかさね's page since the user's call, 2026-12-09: 「同期する・読み込むタイルをつみかさねページのほうに移して」;
+// looked at there)
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
 const FAKE = require("../sync1/fake");
@@ -15,14 +17,14 @@ const wait = (p, ms) => p.waitForTimeout(ms);
 const NAME = "同期する・読み込む", OLD = "記録を戻すには";
 const GONE = ["ログインすると記録がそろいます", "で作ったファイルがあれば", "読み込んで記録を戻せます", "はじめて使うなら", "記録していけば大丈夫です"];
 const T = (d) => Date.parse(`${d}T09:00:00+09:00`);
-async function device(b, data = {}, o = {}) {
+async function device(b, data = {}, o = {}, hash = "tsumi") {
   const p = await phone(b, at("10:00", "2026-12-07"), { deviceScaleFactor: 1, ...o });
   p.real = [];
   await p.context().addInitScript(FAKE);
   await p.context().route("https://push.example.test/**", (r) => r.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
   await p.context().route(/firebase|googleapis|gstatic/, (r) => { p.real.push(r.request().url()); return r.abort(); });
-  await seed(p, data, "home"); await wait(p, 1000);
+  await seed(p, data, hash); await wait(p, 1000); // (つみかさね's page, where the card is since 2026-12-09)
   return p;
 }
 // the card: shown, what is in it (its parts), its name, the buttons showing; the words and the old name anywhere on the

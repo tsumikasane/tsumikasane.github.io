@@ -74,11 +74,12 @@ const todoTiles = async (p) => { await part(p, "todo"); return p.$$eval("#homeTi
   tiles = await allTiles(p);
   ok(was === "true" && !(h.hidden || []).includes("todo") && tiles.includes("todo"), "2. checked again: ToDo on つみあげる", { was, hidden: h.hidden, tiles });
 
-  // 3. ≡ dragged down past the next row (天気 past ToDo): 天気 after ToDo in the list, kept, and on つみあげる
+  // 3. ≡ dragged down past the next row (ToDo past 日記; 天気 past ToDo till 天気 went to つみかさね's page, 2026-12-09):
+  // ToDo after 日記 in the list, kept, and on つみあげる
   const before = await todoTiles(p);
   await gear(p);
   let keys = await listKeys(p);
-  const g1 = await p.locator('#tileList li[data-key="weather"] .grip').boundingBox(), g2 = await p.locator('#tileList li[data-key="todo"] .grip').boundingBox();
+  const g1 = await p.locator('#tileList li[data-key="todo"] .grip').boundingBox(), g2 = await p.locator('#tileList li[data-key="journal"] .grip').boundingBox();
   await p.mouse.move(g1.x + g1.width / 2, g1.y + g1.height / 2); await p.mouse.down();
   for (let k = 1; k <= 10; k++) { await p.mouse.move(g1.x + g1.width / 2, g1.y + g1.height / 2 + ((g2.y - g1.y) * 1.3 * k) / 10); await wait(p, 30); }
   await p.mouse.up(); await wait(p, 500);
@@ -86,10 +87,10 @@ const todoTiles = async (p) => { await part(p, "todo"); return p.$$eval("#homeTi
   h = await home(p);
   await shut(p);
   const after = await todoTiles(p);
-  ok(keys.indexOf("weather") + 1 === keys.indexOf("todo") && keys2.indexOf("todo") + 1 === keys2.indexOf("weather") && J(keys2.filter((k) => k !== "weather" && k !== "todo")) === J(keys.filter((k) => k !== "weather" && k !== "todo")),
-    "3. ≡ dragged: 天気 after ToDo in the list, the rest as they were", { keys, keys2 });
-  ok((h.order || []).indexOf("todo") >= 0 && (h.order || []).indexOf("todo") < (h.order || []).indexOf("weather"), "3. the order kept: ToDo, then 天気", h.order);
-  ok(before.indexOf("weather") < before.indexOf("todo") && after.indexOf("todo") >= 0 && after.indexOf("todo") < after.indexOf("weather"), "3. on つみあげる: ToDo, then 天気", { before, after });
+  ok(keys.indexOf("todo") + 1 === keys.indexOf("journal") && keys2.indexOf("journal") + 1 === keys2.indexOf("todo") && J(keys2.filter((k) => k !== "todo" && k !== "journal")) === J(keys.filter((k) => k !== "todo" && k !== "journal")),
+    "3. ≡ dragged: ToDo after 日記 in the list, the rest as they were", { keys, keys2 });
+  ok((h.order || []).indexOf("journal") >= 0 && (h.order || []).indexOf("journal") < (h.order || []).indexOf("todo"), "3. the order kept: 日記, then ToDo", h.order);
+  ok(before.indexOf("todo") < before.indexOf("journal") && after.indexOf("journal") >= 0 && after.indexOf("journal") < after.indexOf("todo"), "3. on つみあげる: 日記, then ToDo", { before, after });
 
   // 4. a hidden tile's page from つみかさね's records: 勉強 hidden, its card on つみかさね, 勉強のページを開く, 勉強's page
   await gear(p);

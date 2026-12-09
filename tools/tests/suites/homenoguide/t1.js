@@ -27,7 +27,8 @@ const hold = (p, k) => p.evaluate((k) => document.querySelector(`.tile[data-tile
   await p.click("#h6CClose"); await p.waitForTimeout(400);
   await toPage(p, "home");
   // 3. a tile's menu (its このタイルについて: taken out at the user's call, 2026-12-07, homenoabout)
-  const k = await p.evaluate(() => ["weather", "calendar", "todo", "tsumi"].find((x) => document.querySelector(`.tile[data-tile="${x}"]`)));
+  // (天気, first here till it went to つみかさね's page, 2026-12-09: a tile on つみあげる)
+  const k = await p.evaluate(() => ["weather", "calendar", "todo", "tsumi"].find((x) => document.querySelector(`#homeTiles > .tile[data-tile="${x}"]`)));
   await hold(p, k); await p.waitForTimeout(400);
   const g = await p.evaluate(() => ({ menu: !!document.getElementById("h2TileMenu")?.open, items: [...document.querySelectorAll("#h2TileGroup button")].map((x) => x.textContent), guide: !!document.getElementById("h6Guide") }));
   ok(g.menu && !g.items.includes("このタイルについて") && g.items.includes("タイルの設定") && !g.guide, "3. its menu: no このタイルについて (taken out at the user's call, 2026-12-07)", g);

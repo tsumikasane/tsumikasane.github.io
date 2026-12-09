@@ -7,13 +7,18 @@
 // notification server never asked, no site opened
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
-const { toTile } = require("../homeparts/parts");
+// (the tile on つみかさね's page since the user's call, 2026-12-09: 「つみあげるページのメモタイルとリンクタイルをつみかさねページの
+// ほうに移して」. Looked for there, つみかさね's page shown, in place of つみあげる's まだ・完了)
+const toTile = async (p, k) => {
+  if ((await p.evaluate(() => document.documentElement.dataset.tab)) !== "tsumi") { await p.click('.menu button[data-tab="tsumi"]'); await p.waitForTimeout(800); }
+  return (await p.$(`#tsTiles > .tile[data-tile="${k}"]`)) ? "tsumi" : null;
+};
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const J = JSON.stringify;
 const today = "2026-12-07";
 const wait = (p, ms) => p.waitForTimeout(ms);
-const TILE = '#homeTiles > .tile[data-tile="h5links"]';
+const TILE = '#tsTiles > .tile[data-tile="h5links"]';
 const LONG = "https://example.com/word/%E3%81%82%E3%81%84%E3%81%86%E3%81%88%E3%81%8A%E3%81%8B%E3%81%8D-1234567";
 const LONGNAME = "とても長い名前のリンクをここに入れてみる"; // 20, the most a name takes
 const ITEMS = [
@@ -48,7 +53,7 @@ async function device(b, size) {
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
   // the links' sites: a page of the test's own, never the real ones (none is to be opened here)
   await p.context().route((u) => /(^|\.)example\.(com|org)$/.test(u.hostname), (r) => { p.sites.push(r.request().url()); return r.fulfill({ status: 200, contentType: "text/html", body: "<!doctype html><p>site</p>" }); });
-  await seed(p, { settings: [{ id: "h5links", items: ITEMS, updatedAt: T0 }, { id: "h5since", items: SINCE, updatedAt: T0 }] }, "home"); await wait(p, 1000);
+  await seed(p, { settings: [{ id: "h5links", items: ITEMS, updatedAt: T0 }, { id: "h5since", items: SINCE, updatedAt: T0 }] }, "tsumi"); await wait(p, 1000);
   return p;
 }
 // the four rows as they should be: a (short name, long address), b (both long), c (long name, short address), d (both short)
@@ -68,7 +73,7 @@ function four(l, wide, tag) {
   const p = await device(b);
 
   // 1. 393 wide: the links listed as before; 編集: the four rows, none drawn over another
-  ok((await toTile(p, "h5links")) !== null, "the リンク tile on つみあげる");
+  ok((await toTile(p, "h5links")) !== null, "the リンク tile on つみかさね's page");
   const listed = await p.$$eval(`${TILE} .h5-links > li a.h5-link`, (l) => l.map((a) => a.textContent));
   ok(J(listed) === J(ITEMS.map((x) => x.name)), "1. the links listed as before, a line each", listed);
   await p.click(`${TILE} .h5-edit-btn`); await wait(p, 400);

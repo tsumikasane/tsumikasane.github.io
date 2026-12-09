@@ -29,7 +29,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   const b = await chromium.launch();
   let p = await open(b, "2026-11-14T07:30:00+09:00");
   const keys = await p.$$eval("#homeTiles > .tile", (l) => l.map((t) => t.dataset.tile));
-  ok(["h4sleep", "h4memo"].every((k) => keys.includes(k)) && !["h4mood", "h4watch", "h4breath", "h4week"].some((k) => keys.includes(k)), "the tiles on きょう (気分・時間をはかる・ひと息 taken out, and これから1週間, 2026-11-27)", keys);
+  ok(keys.includes("h4sleep") && !["h4memo", "h4mood", "h4watch", "h4breath", "h4week"].some((k) => keys.includes(k)), "the tiles on きょう (気分・時間をはかる・ひと息 taken out, and これから1週間, 2026-11-27; メモ on つみかさね's page, 2026-12-09)", keys);
 
   // ①② すぐに記録 (its line and its buttons) was taken out (the user's call, 2026-11-19): no tile, nothing for it in the gear's sheet
   ok(!keys.includes("quick") && !(await p.$("#h4LineIn")), "①② no すぐに記録 (taken out)", keys);
@@ -43,7 +43,8 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   // ③ the mood was taken out (the user's call, 2026-11-19)
   ok(!(await p.$(".h4-face")), "③ no きょうの気分 (taken out)");
 
-  // ④ memo
+  // ④ memo (on つみかさね's page)
+  await p.click('.menu button[data-tab="tsumi"]'); await p.waitForTimeout(800); // (メモ・リンク on つみかさね's page since the user's call, 2026-12-09)
   await p.click(".h4-memo-write"); await p.waitForTimeout(300);
   ok(await p.evaluate(() => document.activeElement?.id) === "h4MemoIn", "④ the field ready to type in");
   await p.fill("#h4MemoIn", "牛乳\nたまご"); await p.click(".h4-memo-save"); await p.waitForTimeout(400);
@@ -51,6 +52,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await p.click(".h4-memo-clear"); await p.waitForTimeout(300);
   ok(!(await setOf(p, "h4memo")), "④ cleared");
   ok(await noUndo(p), "④ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
+  await p.click('.menu button[data-tab="home"]'); await p.waitForTimeout(800);
 
   // ⑤ the season was taken out (the user's call, 2026-11-16): nothing of it under the date
   ok(!(await p.$("#h4Koyomi")) && !(await p.evaluate(() => document.getElementById("sec-home").innerText.includes("二十四節気"))), "⑤ no 暦 under the date (taken out)");

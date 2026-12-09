@@ -38,7 +38,7 @@ async function open(b, when, more = {}) {
   await p.route("https://archive-api.open-meteo.com/**", (r) => { const u = r.request().url(), a = D.archive(u); p.calls.push(u); if (u.includes("start_date=2026-01-01")) a.daily.temperature_2m_max = a.daily.temperature_2m_max.map((v) => v + 1); return r.fulfill(json(a)); });
   await p.route("https://air-quality-api.open-meteo.com/**", (r) => r.fulfill(json({ hourly: { time: [], pm2_5: [], dust: [] } })));
   await p.route("https://mreversegeocoder.gsi.go.jp/**", (r) => r.fulfill(json({ results: { muniCd: "13101" } })));
-  await seed(p, D.all(more), "home"); await p.waitForTimeout(1200);
+  await seed(p, D.all(more), "tsumi"); await p.waitForTimeout(1200); // (天気's tile on つみかさね's page since the user's call, 2026-12-09)
   await p.click('.tile[data-tile="weather"]'); await p.waitForTimeout(2200);
   return p;
 }

@@ -66,7 +66,7 @@ const outPlain = (s) => base(s) && !s.signedIn && (s.note === LOCAL || s.note ==
   await p.context().route("https://push.example.test/**", (r) => r.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
   await p.context().route(/firebase|googleapis|gstatic/, (r) => { p.real.push(r.request().url()); return r.abort(); });
-  await seed(p, {}, "home"); await wait(p, 1000);
+  await seed(p, {}, "tsumi"); await wait(p, 1000); // (同期する・読み込む on つみかさね's page since 2026-12-09)
 
   // 1. signed up (the fake), 記録's 設定: nothing where 「記録はこの端末と、同期先の Firebase の両方にあります。」 was
   await p.click("#emptySync"); await wait(p, 900);

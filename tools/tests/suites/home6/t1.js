@@ -38,13 +38,14 @@ async function open(b, when) {
   // ⑦ the next days off was taken out (the user's call, 2026-11-16): nothing of it under the date
   ok(!(await p.$("#h6Rest")) && !(await p.evaluate(() => document.getElementById("sec-home").innerText.includes("次の休み"))), "⑦ no 次の休み (taken out)");
 
-  // ① when a tile shows: 天気, evenings only (from its menu)
-  await hold(p, "weather"); await p.waitForTimeout(300);
+  // ① when a tile shows: 日記, evenings only (from its menu; 天気 till it went to つみかさね's page, 2026-12-09, where the
+  // tiles have no menu)
+  await hold(p, "journal"); await p.waitForTimeout(300);
   await p.locator("#h2TileGroup button", { hasText: "出すとき" }).click(); await p.waitForTimeout(400);
   ok((await p.$$eval("#h2TileGroup [data-when]", (l) => l.map((x) => x.dataset.when))).join(",") === "always,am,day,pm,wd,we", "① the choices");
   await p.click('#h2TileGroup [data-when="pm"]'); await p.waitForTimeout(500);
-  ok((await H(p, "prefs")).when?.weather === "pm" && !(await shown(p)).includes("weather"), "① 夜だけ: kept, not shown at 10:00");
-  ok(flat(await p.textContent("#status")).includes("「天気」を夜だけ出します（いまは出ません）"), "① said", await p.textContent("#status"));
+  ok((await H(p, "prefs")).when?.journal === "pm" && !(await shown(p)).includes("journal"), "① 夜だけ: kept, not shown at 10:00");
+  ok(flat(await p.textContent("#status")).includes("「日記」を夜だけ出します（いまは出ません）"), "① said", await p.textContent("#status"));
   // ⑧ the guide and ② the settings. (① 出すときを決めたタイル, the tiles with a when and いつも出す on each, and ③ タイルの表示,
   // ふつう・コンパクト・大きい文字, with their words: taken out at the user's call, 2026-11-27, tools/REMOVED.md; ② よく使う順,
   // 2026-12-07; the tiles' list, its note of when, kept)
@@ -52,15 +53,15 @@ async function open(b, when) {
   const gear = flat(await p.evaluate(() => document.getElementById("daySheet").innerText));
   ok(!gear.includes("出すときを決めたタイル") && !gear.includes("朝だけ・夜だけ・平日だけなどにできます") && !(await p.$("#h6WhenList")), "① no 出すときを決めたタイル in the gear's sheet", gear.slice(0, 160));
   ok(!(await p.$("#h6Look")) && !gear.includes("タイルの表示") && !gear.includes("コンパクト") && !gear.includes("大きい文字") && !gear.includes("よく使う順") && !(await p.$("#h6Set, #h6SortUse, #h6UseNote")), "③ no タイルの表示 (② よく使う順: taken out too, 2026-12-07)");
-  ok(flat(await p.textContent('#tileList li[data-key="weather"]')).includes("夜だけ"), "① its note in the tiles' list");
+  ok(flat(await p.textContent('#tileList li[data-key="journal"]')).includes("夜だけ"), "① its note in the tiles' list");
   await closeSheet(p);
   const ws = await p.evaluate(() => { const v = JSON.parse(localStorage.getItem("tsumikasane:settings") || "[]"); return v.find((x) => x.id === "home")?.when || {}; });
-  ok(ws.weather === "pm", "① its when kept with the account", ws);
-  // ③ a look picked before (コンパクト, kept with the account) read by nothing: the tiles as they are. (天気 back to いつも, as
+  ok(ws.journal === "pm", "① its when kept with the account", ws);
+  // ③ a look picked before (コンパクト, kept with the account) read by nothing: the tiles as they are. (日記 back to いつも, as
   // its 長押し menu does once it shows in the evening)
-  await p.evaluate(() => { const k = "tsumikasane:settings", v = JSON.parse(localStorage.getItem(k) || "[]"), h = v.find((x) => x.id === "home"); if (h) { h.look = "compact"; delete h.when.weather; localStorage.setItem(k, JSON.stringify(v)); } });
+  await p.evaluate(() => { const k = "tsumikasane:settings", v = JSON.parse(localStorage.getItem(k) || "[]"), h = v.find((x) => x.id === "home"); if (h) { h.look = "compact"; delete h.when.journal; localStorage.setItem(k, JSON.stringify(v)); } });
   await p.reload(); await p.waitForTimeout(1000);
-  ok(!(await p.$eval("#homeTiles", (g) => g.classList.contains("h6-compact") || g.classList.contains("h6-large"))) && (await H(p, "prefs")).look === "compact" && (await shown(p)).includes("weather"), "③ コンパクト picked before: kept, the tiles as they are (① 天気 back)");
+  ok(!(await p.$eval("#homeTiles", (g) => g.classList.contains("h6-compact") || g.classList.contains("h6-large"))) && (await H(p, "prefs")).look === "compact" && (await shown(p)).includes("journal"), "③ コンパクト picked before: kept, the tiles as they are (① 日記 back)");
   const ar = await p.$eval('.tile[data-tile="journal"]', (t) => [getComputedStyle(t).aspectRatio, Math.round(t.getBoundingClientRect().height), Math.round(t.getBoundingClientRect().width)]);
   ok(ar[0] !== "auto", "③ half tiles square as ever", ar);
 
@@ -110,9 +111,11 @@ async function open(b, when) {
   // counted before (h6use) left as it is; nothing of it in the gear's sheet; the order as it was
   await p.evaluate((P) => localStorage.setItem(P + "h6use", JSON.stringify({ journal: 5 })), P);
   const order0 = JSON.stringify((await H(p, "prefs")).order ?? null);
+  await p.click('.menu button[data-tab="tsumi"]'); await p.waitForTimeout(800); // (メモ・リンク on つみかさね's page since the user's call, 2026-12-09)
   await p.click('.tile[data-tile="h4memo"] .h4-memo-write'); await p.waitForTimeout(300);
   await p.fill("#h4MemoIn", "牛乳"); await p.click('.tile[data-tile="h4memo"] .h4-memo-save'); await p.waitForTimeout(400);
   await p.click('.tile[data-tile="h4memo"] .h4-memo-clear'); await p.waitForTimeout(400);
+  await p.click('.menu button[data-tab="home"]'); await p.waitForTimeout(800);
   ok((await p.evaluate((P) => localStorage.getItem(P + "h6use"), P)) === JSON.stringify({ journal: 5 }), "② presses not counted; what was counted before left as it is", await p.evaluate((P) => localStorage.getItem(P + "h6use"), P));
   await p.click("#homeSettings"); await p.waitForTimeout(600);
   const gear2 = flat(await p.evaluate(() => document.getElementById("daySheet").innerText));
@@ -120,14 +123,15 @@ async function open(b, when) {
   ok(JSON.stringify((await H(p, "prefs")).order ?? null) === order0, "② the order as it was");
   await closeSheet(p);
 
-  // ⑨ the place on きょう kept: カレンダー and back
+  // ⑨ the place on きょう kept: カレンダー and back (きょう shorter since 天気・きょうのタイムライン・メモ・リンク went to
+  // つみかさね's page, 2026-12-09: scrolled as far as it goes)
   await p.evaluate(() => window.scrollTo(0, 1500)); await p.waitForTimeout(300);
   const y0 = await p.evaluate(() => window.scrollY);
   await p.click('.menu button[data-tab="calendar"]'); await p.waitForTimeout(700);
   ok((await H(p, "tab")) === "calendar", "⑨ カレンダー opened");
   await p.click('.menu button[data-tab="home"]'); await p.waitForTimeout(700);
   const y1 = await p.evaluate(() => window.scrollY);
-  ok(y0 > 1000 && Math.abs(y1 - y0) < 5, "⑨ back where it was", [y0, y1]);
+  ok(y0 > 300 && Math.abs(y1 - y0) < 5, "⑨ back where it was", [y0, y1]);
   ok(!p.errs.length, "no page errors", p.errs);
   await p.close();
 

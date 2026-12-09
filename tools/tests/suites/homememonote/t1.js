@@ -5,19 +5,24 @@
 // same, no sideways scroll. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
-const { toTile } = require("../homeparts/parts");
+// (the tile on つみかさね's page since the user's call, 2026-12-09: 「つみあげるページのメモタイルとリンクタイルをつみかさねページの
+// ほうに移して」. Looked for there, つみかさね's page shown, in place of つみあげる's まだ・完了)
+const toTile = async (p, k) => {
+  if ((await p.evaluate(() => document.documentElement.dataset.tab)) !== "tsumi") { await p.click('.menu button[data-tab="tsumi"]'); await p.waitForTimeout(800); }
+  return (await p.$(`#tsTiles > .tile[data-tile="${k}"]`)) ? "tsumi" : null;
+};
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const J = JSON.stringify;
 const wait = (p, ms) => p.waitForTimeout(ms);
-const GONE = "書いておけます", TILE = '#homeTiles > .tile[data-tile="h4memo"]';
+const GONE = "書いておけます", TILE = '#tsTiles > .tile[data-tile="h4memo"]';
 async function device(b, o = {}) {
   const p = await phone(b, at("10:00", "2026-12-07"), { deviceScaleFactor: 1, ...o });
   p.real = [];
   await p.context().addInitScript(() => { window.__pushServer = "https://push.example.test"; });
   await p.context().route("https://push.example.test/**", (r) => r.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
-  await seed(p, {}, "home"); await wait(p, 1000);
+  await seed(p, {}, "tsumi"); await wait(p, 1000);
   return p;
 }
 // the memo tile: what is in it (its parts), its name, the line under it, its buttons, what is written, the field; the
@@ -63,7 +68,7 @@ const kept = (p) => p.evaluate((P) => (JSON.parse(localStorage.getItem(P + "sett
   await toTile(p, "h4memo");
   await p.evaluate((TILE) => document.querySelector(TILE).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), TILE); await wait(p, 400);
   const about = await p.evaluate(() => ({ menu: !!document.getElementById("h2TileMenu")?.open, items: [...document.querySelectorAll("#h2TileGroup button")].map((x) => x.textContent), guide: !!document.getElementById("h6Guide") }));
-  ok(about.menu && !about.items.includes("このタイルについて") && about.items.includes("タイルの設定") && !about.guide, "4. its menu: no このタイルについて (taken out at the user's call, 2026-12-07)", about);
+  ok(!about.menu && !about.guide, "4. no menu on つみかさね\'s page (as its other tiles there); no このタイルについて (taken out at the user\'s call, 2026-12-07)", about);
   await p.keyboard.press("Escape"); await wait(p, 300);
 
   // 5. 320 wide: the same, no sideways scroll

@@ -2219,7 +2219,8 @@ ul.wx3-places > li { padding: 0; }
 #h2Set .ffield .unit { flex: none; }
 #h3Set:empty, #h4Set:empty { display: none; } /* (the places その3's and その4's settings had, kept empty: no gap of their own, so タイルの見本 comes as far under タイルの出し方's card as a heading after a card does, 24px; the words under that card taken out, 2026-12-07) */
 #tileList .h2-size { flex: none; min-height: 32px; margin-inline-start: 8px; padding: 0 10px; background: var(--fill); box-shadow: none; color: var(--fg); font-size: var(--t-foot); font-weight: 400; white-space: nowrap; }
-#homeTiles > .tile[data-tile="weather"]:not(.wide) .wx-week { display: none; }
+/* (#homeTiles > .tile[data-tile="weather"]:not(.wide) .wx-week, 天気's 1週間 hidden at half a row on つみあげる: gone with the
+   tile to つみかさね's page, the user's call, 2026-12-09, where every tile is a whole row) */
 .h2-miss { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
 .h2-miss .chip-btn { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; background: color-mix(in srgb, var(--chip-c) 12%, var(--surface)); box-shadow: none; color: var(--fg); }
 .h2-miss .chip-btn .icon { flex: none; color: var(--chip-c); }
@@ -7597,18 +7598,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
             <button type="button" class="btn sm" id="syncNudgeOpen">同期を開く</button>
           </div>
         </div>
-        <!-- no records at all (a new phone, or all of them gone): the way back from a file written out before -->
-        <div class="card backup-nudge" id="emptyHint" hidden>
-          <!-- (its name 同期する・読み込む: the user's call, 2026-12-07, 記録を戻すには till then; the words under it, 「同期を使って
-               いたなら、ログインすると記録がそろいます。前に「記録を書き出す」で作ったファイルがあれば、…このまま下から記録して
-               いけば大丈夫です。」, taken out at the user's call, 2026-12-07, tools/REMOVED.md: its name and the buttons alone) -->
-          <strong>同期する・読み込む</strong>
-          <div class="notice-actions">
-            <!-- (the user's call: a new phone, or Safari's records gone, came back by signing in, which it didn't say) -->
-            <button type="button" class="btn sm" id="emptySync" hidden>同期でログインする</button>
-            <button type="button" class="btn sm" id="emptyImport">ファイルから読み込む</button>
-          </div>
-        </div>
+        <!-- (同期する・読み込む, shown with no records at all: on つみかさね's page since the user's call, 2026-12-09, over its
+             tiles) -->
         <!-- the tiles end the page: no 「この7日間のつみかさね」 card under them (the user's call) -->
         <div class="grid" id="homeTiles"></div>
       </section>
@@ -8820,9 +8811,24 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <!-- ① round the turn of the year: the year looked back on -->
           <p class="tsumi-past" id="tsumiYearLine" hidden><button type="button" class="link-btn" id="tsumiYearBtn"></button></p>
         </div>
+        <!-- no records at all (a new phone, or all of them gone): the way back, by 同期 or from a file written out before.
+             Here over the tiles since the user's call (2026-12-09: 「同期する・読み込むタイルをつみかさねページのほうに移して」),
+             over つみあげる's till then; the same card, its name, its buttons and when it shows as they were -->
+        <div class="card backup-nudge" id="emptyHint" hidden>
+          <!-- (its name 同期する・読み込む: the user's call, 2026-12-07, 記録を戻すには till then; the words under it, 「同期を使って
+               いたなら、ログインすると記録がそろいます。前に「記録を書き出す」で作ったファイルがあれば、…このまま下から記録して
+               いけば大丈夫です。」, taken out at the user's call, 2026-12-07, tools/REMOVED.md: its name and the buttons alone) -->
+          <strong>同期する・読み込む</strong>
+          <div class="notice-actions">
+            <!-- (the user's call: a new phone, or Safari's records gone, came back by signing in, which it didn't say) -->
+            <button type="button" class="btn sm" id="emptySync" hidden>同期でログインする</button>
+            <button type="button" class="btn sm" id="emptyImport">ファイルから読み込む</button>
+          </div>
+        </div>
         <!-- きょうの記録・今週のまとめ・ことしのまとめ・あの日から, moved here from きょう's tiles (the user's call, 2026-11-26),
              and 続けている記録 (2026-11-27), 今月のまとめ (2026-12-09), the year's ring 「2026年」 (from つみあげる's tiles,
-             2026-12-09): drawn by tsTilesRender -->
+             2026-12-09), and 天気・きょうのタイムライン・メモ・リンク (from つみあげる's tiles, 2026-12-09): drawn by
+             tsTilesRender -->
         <div class="grid ts-tiles" id="tsTiles"></div>
         <!-- (no 画像で保存: taken out, the user's call) -->
         <!-- (つみあげた記録 is in the 設定 its gear opens: the user's call) -->
@@ -18237,7 +18243,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   // a notification pressed: the app at the plan's day (#calendar:2026-11-13), its plans in the sheet
   function openLink(url) {
-    if (/#weather$/.test(String(url || ""))) { if (sheetEl.open) closeSheet(true); setTab("home"); draw(() => wxOpenPage(false)); return true; } // (天気 その1 ⑩: its page)
+    // (天気 その1 ⑩: its page, over つみかさね's, where its tile is since the user's call, 2026-12-09; over きょう's till then)
+    if (/#weather$/.test(String(url || ""))) { if (sheetEl.open) closeSheet(true); setTab("tsumi"); draw(() => wxOpenPage(false)); return true; }
     const mp = /#(job|book)$/.exec(String(url || ""))?.[1]; // (バイト その2 ②⑨: バイト; 家計簿 その2 ⑥: 家計簿; drawn so, as setTab draws nothing)
     if (mp) { if (sheetEl.open) closeSheet(true); moneyPart = mp; lsPut(MONEY_PART_KEY, mp); setTab("money"); draw(renderMoney); return true; }
     // 毎日の記録のお知らせ for two or more: つみかさね's page at きょうの記録, to record (#home, as those sent before its move said)
@@ -21708,7 +21715,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // (きょう その2 ⑤ in the morning's hours and before leaving, ④ only while yesterday is missing something)
     { key: "prep", label: "きょうの準備", color: "var(--c-cal)", icon: "checklist", open: () => { setCalDay(todayKey); showTab("calendar"); }, wide: true, morning: true },
     { key: "missed", label: "きのうの書き忘れ", color: "var(--lc-orange)", icon: "bell", open: false, wide: true },
-    { key: "weather", label: "天気", color: "var(--sat)", icon: "sun", open: (ev) => wxOpenPage(ev?.detail === 0), wide: true }, // (天気 その1 ①: its page)
+    // (weather, 天気: on つみかさね's page now, the user's call, 2026-12-09: TS_TILES. Its key left in a saved order, hidden
+    // list or fold list is passed over)
     { key: "todo", label: "ToDo", color: "var(--c-todo)" },
     // (calendar, きょうの予定: today's plans, their number and three of them with あと… and いま, taken out at the user's
     // call, 2026-12-03, tools/REMOVED.md. The plans themselves are カレンダー's, kept; a saved order or hidden list naming it
@@ -21833,8 +21841,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   let wxBusy = false, wxError = "", wxFailedAt = 0; // (after a failure, not asked again for 5 minutes but by もう一度)
   const wxPlace = () => { const p = lsJson(WX_PLACE); return p && Number.isFinite(p.lat) && Number.isFinite(p.lon) ? p : null; };
   function wxAsk() {
-    if (!navigator.geolocation) { wxError = "この端末では現在地がわかりません"; renderHome(); return; }
-    wxBusy = true; wxError = ""; renderHome(); syncWxSettings();
+    // (its tile on つみかさね's page since 2026-12-09: drawn there, tsTilesRender)
+    if (!navigator.geolocation) { wxError = "この端末では現在地がわかりません"; tsTilesRender(); return; }
+    wxBusy = true; wxError = ""; tsTilesRender(); syncWxSettings();
     navigator.geolocation.getCurrentPosition((pos) => {
       const r = (v) => Math.round(v * 100) / 100;
       lsJsonPut(WX_PLACE, { lat: r(pos.coords.latitude), lon: r(pos.coords.longitude), at: Date.now() });
@@ -21842,7 +21851,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }, (err) => {
       wxBusy = false; syncWxSettings();
       wxError = err.code === 1 ? "位置情報の利用が許可されていません。端末の設定で許可すると出せます" : "現在地がわかりませんでした";
-      renderHome();
+      tsTilesRender();
     }, { timeout: 20000, maximumAge: 3600000 });
   }
   // the forecast for today and tomorrow (あしたの準備 too), kept for an hour, or got afresh (force)
@@ -21864,7 +21873,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       wxError = ""; wxFailedAt = 0;
     } catch { wxError = "天気を取得できませんでした"; wxFailedAt = Date.now(); }
     wxBusy = false;
-    if (tab === "home") renderHome();
+    if (tab === "home") renderHome(); // (あしたの準備's 天気)
+    draw(tsTilesRender); // (天気's tile, on つみかさね's page since 2026-12-09)
     wxPageSync(); wxShare(); // (天気 その1: the page, and ⑩ the mornings told to the other devices)
   }
   // a day's weather from the forecast kept: { word, icon, hi, lo, rain (%), wet, rainAt (the first hour from now with rain
@@ -21928,7 +21938,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     wxPageSync(); // (天気 その1: the page, should it be open)
   }
   $("wxHere").addEventListener("click", wxAsk);
-  $("wxForget").addEventListener("click", () => { lsJsonPut(WX_PLACE, null); lsJsonPut(WX_DATA, null); wxError = ""; syncWxSettings(); renderHome(); flash("天気の場所を消しました"); });
+  $("wxForget").addEventListener("click", () => { lsJsonPut(WX_PLACE, null); lsJsonPut(WX_DATA, null); wxError = ""; syncWxSettings(); renderHome(); tsTilesRender(); flash("天気の場所を消しました"); });
   // カウントダウン at the calendar's foot, at 週's right (the user's call, 2026-11-27: きょう's tile moved there): the plans
   // marked for it (カレンダー その10 ④: each by its next turn, 中止 left out, the nearest first; 予定を探す's list of them
   // taken out, 2026-12-02),
@@ -22076,7 +22086,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const tiles = [
       tile("tomorrow", null, null, fmtDayLong(tmr), tomorrowRows),
       homeTwo ? h2PrepTile() : null, homeTwo ? h2MissedTile() : null, // (きょう その2 ⑤④: none when there is nothing to say)
-      weatherTile(),
+      // (天気, weatherTile: on つみかさね's page since the user's call, 2026-12-09, tsTilesRender)
       tile("move", mvRows.length ? String(mvRows.filter((r) => r.done).length) : "休み", mvRows.length ? `/ ${mvRows.length}` : null, null, mvList),
       jobs.length ? tile("job", fmtN(jobPay), "円", `${Number(jobYm.slice(5))}月分の見込み`, nextShift || wallLeft !== null ? el("ul", {},
         nextShift ? el("li", {}, `${nextShift.date === todayKey ? "きょう" : fmtShort(nextShift.date)} ${nextShift.start}〜${nextShift.end}`) : null,
@@ -22153,7 +22163,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("homeTiles").hidden = !shown.length && !none;
     if (focusRow.rt) $("homeTiles").querySelector(`[data-rt="${focusRow.rt}"]`)?.focus();
     if (focusRow.td) $("homeTiles").querySelector(`[data-td="${focusRow.td}"]`)?.focus();
-    if (homeFour) h4HeadSync(); // (きょう その4: the line under the date, and a field typed in on a tile given its focus back)
+    if (homeFour) h4HeadSync(); // (きょう その4: the line under the date)
     if (homeFive) h5HeadSync(); // (きょう その5 ⑨; ③ タイルへ移動 taken out, 2026-12-02)
     // (きょう その6's その他 under the date, h6Sync: gone, its one item, 置き時計, moved to 勉強's page as a tile, 2026-12-05)
     if (homeTwo) { if (focusRow.pc) $("homeTiles").querySelector(`[data-pc="${focusRow.pc}"]`)?.focus(); h2Dock(hidden); } // (きょう その2 ⑤ a check pressed from the keyboard, ⑦)
@@ -25025,7 +25035,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       + "端末の空き容量が少ないときなどに記録が消えることがあるので、ときどき書き出しておくと安心です。";
   }
   $("nudgeExport").addEventListener("click", () => exportRecords());
-  // きょう with no records at all: the way back from a file written out before (the notice from this device's copies says
+  // つみかさね's page (きょう's till 2026-12-09) with no records at all: the way back from a file written out before (the notice from this device's copies says
   // so instead when they hold some). The file chosen is asked about in 記録's 設定, where reading in lives
   function renderEmptyHint() {
     const none = canStoreLocal && ALL_STORES.every((st) => !remembers(st) || !st.items.length);
@@ -25110,7 +25120,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月9日 18:05"; // c364dc03 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月9日 19:11"; // 38233ae5 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -51178,7 +51188,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     lsJsonPut(WX_DATA, null); wxError = ""; wxSel = null; wxFound = null; wxFindErr = "";
     const auto = wxThree && wx3Auto(); // (天気 その3 ⑩: a place picked by hand, no longer followed)
     if (auto) wx3AutoPut(false);
-    syncWxSettings(); renderHome(); wxFetch(true); renderWxPage();
+    syncWxSettings(); renderHome(); tsTilesRender(); wxFetch(true); renderWxPage();
     flash(`天気の場所を「${p.name}」にしました${auto ? "（現在地に合わせるのは、やめました）" : ""}`);
   }
   function wxKeep(p, name) {
@@ -51676,7 +51686,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       if (cur && wx3Km(cur, here) < 3) return;
       lsJsonPut(WX_PLACE, { ...here, at: Date.now(), name: "現在地" });
       lsJsonPut(WX_DATA, null); wxError = ""; wxSel = null;
-      syncWxSettings(); renderHome(); wxFetch(true); wxPageSync();
+      syncWxSettings(); renderHome(); tsTilesRender(); wxFetch(true); wxPageSync();
       flash(cur ? `天気の場所を、現在地（${Math.round(wx3Km(cur, here))} km 移動）に合わせました` : "天気の場所を、現在地にしました");
     }, () => { wx3AutoBusy = false; if (asked) flash("現在地がわかりませんでした"); }, { timeout: 20000, maximumAge: 600000 });
   }
@@ -53634,17 +53644,18 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   var homeThree = false;
   // the tiles (shown at first; hidden or moved as the others are). ⑩ きょうの記録 and ⑤ 今週のまとめ are on つみかさね's
   // page now (the user's call, 2026-11-26: TS_TILES, at つみかさねのページのタイル), and ④ 続けている記録 (2026-11-27), and
-  // ① the year's ring, 「2026年」 (2026-12-09: its key left in the saved order, hidden or 完了 passed over, as ④'s).
+  // ① the year's ring, 「2026年」 (2026-12-09: its key left in the saved order, hidden or 完了 passed over, as ④'s), and
+  // ⑥ きょうのタイムライン (2026-12-09, as ①).
   // ⑧ 次にすること was taken out at the user's call (2026-11-27, tools/REMOVED.md): its key left in the saved order is passed over
   const H3_TILES = [
-    { key: "h3line", label: "きょうのタイムライン", color: "var(--c-cal)", icon: "list", open: "calendar", wide: true },
+    // (⑥ h3line, きょうのタイムライン: on つみかさね's page now, the user's call, 2026-12-09: TS_TILES)
     // (its name 今月の予算: the user's call, 2026-12-07, 使えるお金 till then)
     { key: "h3spend", label: "今月の予算", color: "var(--c-money)", icon: "money", open: "money" }, // (その4: a name that fits half a row)
     // (① h3time, the year's ring, its name the year it is, 「2026年」: on つみかさね's page now, the user's call, 2026-12-09:
     // TS_TILES)
   ];
   // (in the settings' list the tiles made with a list keep a whole row, as ふりかえり's do)
-  const H3_FIXED = ["h3line"];
+  const H3_FIXED = []; // (⑥ きょうのタイムライン's: on つみかさね's page since 2026-12-09, where every tile is a whole row)
   // (h3Kept, a day's value kept in 設定, ③ きょうのテーマ's: gone with its last reader, きのうのまとめ's テーマ, 2026-12-05)
   const h3Rows = (cls, rows) => el("ul", { class: "h3-rows " + cls }, rows);
 
@@ -53735,6 +53746,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ⑥ the day's hours in one line: its plans, バイト and the ToDos with a time, the hour now among them; those over faded
+  // (on つみかさね's page since the user's call, 2026-12-09: 「きょうのタイムラインのタイルをつみかさねぺーじのほうに移して」)
   function h3Line() {
     const out = [];
     for (const t of turnsByDay(todayKey, todayKey).get(todayKey) || []) {
@@ -53838,9 +53850,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       "aria-label": `${x.name}${x.done ? "（済み）" : "を記録"}`, onclick: (ev) => h3RecGo(x.k, ev.detail === 0) }, x.done ? icon("check", 14) : icon("plus", 14), x.name))), h3RecsSetBtn("毎日記録するものを選ぶ")]);
   }
 
-  // the tiles on きょう (⑩, ⑤, ④ and ① on つみかさね's page: tsTilesRender; ⑧ taken out)
+  // the tiles on きょう (⑩, ⑤, ④, ① and ⑥ on つみかさね's page: tsTilesRender; ⑧ taken out)
   function h3Tiles() {
-    return [h3LineTile(), h3SpendTile()];
+    return [h3SpendTile()];
   }
 
   // in the gear's sheet, under その2's: その4's settings go after it (its word on the water tile went with ②, 2026-11-20)
@@ -53865,20 +53877,20 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // 2026-11-26). The mood, the note and
   // the breaths are kept in 設定 (synced), water and sleep in からだ's own record, the stopwatch on this device. Function
   // declarations and var, as the page may draw before this part has run ----------
-  var homeFour = false, h4MemoEdit = false, h4MemoDraft = "", h4Refocus = null;
+  var homeFour = false, h4MemoEdit = false, h4MemoDraft = "";
   const H4_TILES = [
     { key: "h4sleep", label: "睡眠", color: "var(--c-weight)", icon: "moon", open: ["diet", "weight"] },
-    { key: "h4memo", label: "メモ", color: "var(--c-journal)", icon: "clip", open: false, wide: true },
+    // (④ h4memo, メモ: on つみかさね's page now, the user's call, 2026-12-09: TS_TILES. Its key left in a saved order, hidden
+    // list or fold list is passed over)
   ];
-  const H4_FIXED = ["h4memo"]; // (⑧ これから1週間, fixed wide too: taken out, 2026-11-27; its key in a saved order or 出さないタイル is passed over)
+  const H4_FIXED = []; // (④ メモ's: on つみかさね's page since 2026-12-09, where every tile is a whole row) (⑧ これから1週間, fixed wide too: taken out, 2026-11-27; its key in a saved order or 出さないタイル is passed over)
 
-  // (a field typed in on a tile, kept through the tiles being drawn anew: focus and the caret put back)
-  function h4Grab() {
-    const a = document.activeElement;
-    if (!h4Refocus && a && a.id === "h4MemoIn") h4Refocus = { id: a.id, s: a.selectionStart, e: a.selectionEnd };
-  }
+  // (h4Grab, the memo's field typed in kept through きょう's tiles being drawn anew, its focus and caret put back by
+  // h4HeadSync: gone with the memo to つみかさね's page, 2026-12-09, where a tile with a field in use is left as it is)
 
-  // ④ a note (synced with the account): written and changed on the tile, cleared with 元に戻す
+  // ④ a note (synced with the account): written and changed on the tile, cleared with 元に戻す. On つみかさね's page since the
+  // user's call (2026-12-09: 「つみあげるページのメモタイルとリンクタイルをつみかさねページのほうに移して」): drawn again by itself
+  // there as it is written (tsTilesRender("h4memo")), the page leaving a tile with a field in use as it is
   function h4MemoText() { const v = settings.get("h4memo"); return v && typeof v.text === "string" ? v.text : ""; }
   function h4MemoPut(text) { const t = String(text || "").replace(/\s+$/, "").slice(0, 2000); act(() => (t ? settings.set("h4memo", { text: t, updatedAt: Date.now() }) : settings.remove("h4memo"))); }
   function h4MemoTile() {
@@ -53886,10 +53898,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (h4MemoEdit) {
       const ta = el("textarea", { class: "h4-memo-in", id: "h4MemoIn", rows: 4, maxlength: 2000, "aria-label": "メモ", placeholder: "メモ" }, h4MemoDraft);
       ta.addEventListener("input", () => { h4MemoDraft = ta.value; });
-      return tile("h4memo", null, null, null, el("form", { class: "h4-memo-form", onsubmit: (ev) => { ev.preventDefault(); h4MemoEdit = false; h4MemoPut(ta.value); renderHome(); } }, ta,
-        el("div", { class: "h3-btns" }, el("button", { type: "submit", class: "chip-btn h4-memo-save" }, "保存"), el("button", { type: "button", class: "link-btn", onclick: () => { h4MemoEdit = false; renderHome(); } }, "やめる"))));
+      return tile("h4memo", null, null, null, el("form", { class: "h4-memo-form", onsubmit: (ev) => { ev.preventDefault(); h4MemoEdit = false; h4MemoPut(ta.value); tsTilesRender("h4memo"); } }, ta,
+        el("div", { class: "h3-btns" }, el("button", { type: "submit", class: "chip-btn h4-memo-save" }, "保存"), el("button", { type: "button", class: "link-btn", onclick: () => { h4MemoEdit = false; tsTilesRender("h4memo"); } }, "やめる"))));
     }
-    const edit = () => { h4MemoEdit = true; h4MemoDraft = h4MemoText(); h4Refocus = { id: "h4MemoIn", s: h4MemoDraft.length, e: h4MemoDraft.length }; renderHome(); };
+    // (its field given the focus, the caret after what is written)
+    const edit = () => {
+      h4MemoEdit = true; h4MemoDraft = h4MemoText(); tsTilesRender("h4memo");
+      const f = $("h4MemoIn");
+      if (f) { f.focus({ preventScroll: true }); try { f.setSelectionRange(f.value.length, f.value.length); } catch {} }
+    };
     // (with nothing written, 書く alone: 「買うものや、わすれないことを書いておけます」 over it taken out at the user's call,
     // 2026-12-07, tools/REMOVED.md)
     if (!text) return tile("h4memo", null, null, null, el("div", { class: "h3-btns" }, el("button", { type: "button", class: "chip-btn h4-memo-write", onclick: edit }, "書く")));
@@ -53906,16 +53923,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // taken out at the user's call (2026-11-27, tools/REMOVED.md); the plans, ToDos and shifts stay as they were
 
   // the line under the date (その6's その他 went on it, till its one item, 置き時計, moved to 勉強's page, 2026-12-05; その5's
-  // タイルへ移動 did, till it was taken out 2026-12-02): nothing on it now, kept hidden; and the fields typed in on the tiles
-  // given their focus back
+  // タイルへ移動 did, till it was taken out 2026-12-02): nothing on it now, kept hidden (the memo's field given its focus back
+  // here too, till the memo went to つみかさね's page, 2026-12-09)
   function h4HeadSync() {
     let box = $("h4Head");
     if (!box) { box = el("div", { class: "h4-head", id: "h4Head" }); $("homeHoliday").after(box); }
     box.hidden = true;
     setChildren(box);
-    const r = h4Refocus;
-    h4Refocus = null;
-    if (r && $(r.id)) { const f = $(r.id); f.focus({ preventScroll: true }); try { f.setSelectionRange(r.s, r.e); } catch {} }
   }
 
   // ⑩ 睡眠 in からだ's record (その2 ⑧: a day's bed is the night before it, and its wake): last night's hours on the tile,
@@ -53928,8 +53942,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   function h4Tiles() {
-    h4Grab();
-    const ts = [h4SleepTile(), h4MemoTile()];
+    const ts = [h4SleepTile()]; // (④ メモ on つみかさね's page: tsTilesRender)
     if (homeTwo) { const x = bd2Day(todayKey); h2Mark(ts, { h4sleep: !!(x && isHm(x.bed || "") && isHm(x.wake || "")) }); }
     return ts;
   }
@@ -53956,7 +53969,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (④ あの日から and ⑩ ことしのまとめ are on つみかさね's page now: the user's call, 2026-11-26, TS_TILES)
   const H5_TILES = [
     { key: "h5yday", label: "きのうのまとめ", color: "var(--c-journal)", icon: "journal", open: false, wide: true, morning: true },
-    { key: "h5links", label: "リンク", color: "var(--accent)", icon: "export", open: false, wide: true },
+    // (⑤ h5links, リンク: on つみかさね's page now, the user's call, 2026-12-09: TS_TILES. Its key left in a saved order,
+    // hidden list or fold list is passed over)
   ];
 
   // ① a tile folded: its head and its number only, half a row, with ひらく; from its menu (held down), 「たたむ」
@@ -53988,10 +54002,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const H5_SETS = [
     // (calendar, きょうの予定, in シンプル, 予定とToDo and 記録をしっかり, and its name in their words: gone with its tile, 2026-12-03)
     // (h3now, 次にすること: taken out, 2026-11-27). きょうのタイムライン put in at the user's call (2026-12-03: 「全部やって」 to the
-    // offers, one of them to put it in シンプル, the day's plans there since きょうの予定's tile went)
-    ["simple", "シンプル", "天気・ToDo・タイムライン", ["weather", "todo", "h3line"]],
-    ["plan", "予定とToDo", "ToDo・タイムライン・バイトなど", ["weather", "todo", "job", "h3line"]], // (countdown: at the calendar's foot, 2026-11-27) // (h4week, これから1週間, and h3now, 次にすること: taken out, 2026-11-27)
-    ["rec", "記録をしっかり", "ダイエット・日記・勉強・ルーティーン・家計簿・睡眠など", ["weather", "todo", "diet", "move", "journal", "study", "routine", "money", "h4sleep"]], // (きょうの記録: on つみかさね's page, 2026-11-26, and 続けている記録, 2026-11-27; つみかさね's tile taken out, 2026-12-05)
+    // offers, one of them to put it in シンプル, the day's plans there since きょうの予定's tile went). (weather, 天気, and
+    // h3line, きょうのタイムライン, in シンプル, 予定とToDo and 記録をしっかり, and their names in their words: on つみかさね's
+    // page since the user's call, 2026-12-09)
+    ["simple", "シンプル", "ToDo", ["todo"]],
+    ["plan", "予定とToDo", "ToDo・バイト", ["todo", "job"]], // (countdown: at the calendar's foot, 2026-11-27) // (h4week, これから1週間, and h3now, 次にすること: taken out, 2026-11-27)
+    ["rec", "記録をしっかり", "ダイエット・日記・勉強・ルーティーン・家計簿・睡眠など", ["todo", "diet", "move", "journal", "study", "routine", "money", "h4sleep"]], // (きょうの記録: on つみかさね's page, 2026-11-26, and 続けている記録, 2026-11-27; つみかさね's tile taken out, 2026-12-05)
     ["all", "ぜんぶ", "すべてのタイルを出す", null],
   ];
   const H5_ALWAYS = ["tomorrow", "prep", "missed", "h5yday"];
@@ -54049,7 +54065,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     })), el("div", { class: "h3-btns" }, edit)]);
   }
 
-  // ⑤ links: sites opened often, as buttons (http and https alone), added and taken away on the tile
+  // ⑤ links: sites opened often, as buttons (http and https alone), added and taken away on the tile. On つみかさね's page
+  // since the user's call (2026-12-09: 「つみあげるページのメモタイルとリンクタイルをつみかさねページのほうに移して」): drawn
+  // again by itself there as they are put in (tsTilesRender("h5links")), the page leaving a tile with a field in use as it is
   function h5Links() { const v = settings.get("h5links"); return (v && Array.isArray(v.items) ? v.items : []).filter((x) => x && x.id && typeof x.name === "string" && /^https?:\/\/[^\s]+$/i.test(x.url || "")).slice(0, 12); }
   function h5LinksPut(items) { act(() => (items.length ? settings.set("h5links", { items, updatedAt: Date.now() }) : settings.remove("h5links"))); }
   function h5Url(s) {
@@ -54067,19 +54085,20 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         if (!u) { url.focus(); flash("https:// から始まるアドレスを入れてください"); return; }
         h5LinksPut([...l, { id: uid(), name: nm, url: u }].slice(-12));
         name.value = ""; url.value = "";
+        tsTilesRender("h5links");
       };
       return tile("h5links", null, null, null, el("div", { class: "h5-edit" },
         el("ul", { class: "h3-rows h5-rows h5-link-rows" }, l.map((x) => el("li", {}, el("span", { class: "h3-k" }, x.name), el("span", { class: "h3-s" }, x.url.replace(/^https?:\/\//, "")),
-          el("button", { type: "button", class: "wx-del h5-del", "aria-label": `「${x.name}」を消す`, onclick: () => { h5LinksPut(l.filter((y) => y.id !== x.id)); flash(`「${x.name}」を消しました`, () => h5LinksPut(l)); } }, icon("close", 16))))),
+          el("button", { type: "button", class: "wx-del h5-del", "aria-label": `「${x.name}」を消す`, onclick: () => { h5LinksPut(l.filter((y) => y.id !== x.id)); tsTilesRender("h5links"); flash(`「${x.name}」を消しました`, () => h5LinksPut(l)); } }, icon("close", 16))))),
         el("form", { class: "h5-add", autocomplete: "off", novalidate: true, onsubmit: (ev) => { ev.preventDefault(); add(); } }, name, url, el("button", { type: "submit", class: "chip-btn h5-add-go h5-plus", "aria-label": "リンクを足す" }, icon("plus", 20))),
         // 「キャンセル」 (the user's call, 2026-12-06: 「つみあげるページのリンクタイルの「おわる」を「キャンセル」ボタンに変更して」,
         // asked twice; 「おわる」 till then): the form shut as before, what is typed and not put in let go; those put in with ＋
         // or taken away with × stay. (あの日から's 「おわる」 as it was)
-        el("div", { class: "h3-btns" }, el("button", { type: "button", class: "chip-btn h5-done", onclick: () => { h5LinkEdit = false; renderHome(); } }, "キャンセル"))));
+        el("div", { class: "h3-btns" }, el("button", { type: "button", class: "chip-btn h5-done", onclick: () => { h5LinkEdit = false; tsTilesRender("h5links"); } }, "キャンセル"))));
     }
     // 足す, with none, a ＋ button as the form's (the user's call, 2026-12-06: 「つみあげるページのリンクタイルの「足す」を「＋」
     // ボタンに変更して」, asked twice; 「足す」 till then); 編集 as before
-    const open = () => { h5LinkEdit = true; renderHome(); $("h5LinkName")?.focus(); };
+    const open = () => { h5LinkEdit = true; tsTilesRender("h5links"); $("h5LinkName")?.focus(); };
     const edit = l.length ? el("button", { type: "button", class: "link-btn h5-edit-btn", onclick: open }, "編集")
       : el("button", { type: "button", class: "chip-btn h5-edit-btn h5-plus", "aria-label": "リンクを足す", onclick: open }, icon("plus", 20));
     // with none, the ＋ alone: its words under the title (「大学のページや時刻表など、よく開くサイトを並べておけます」; ボタン
@@ -54179,7 +54198,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return el("ul", { class: "h3-rows " + cls }, rows.map(([k, v, s]) => el("li", {}, el("span", { class: "h3-k" }, k), el("span", { class: "h3-v" }, v), el("span", { class: "h3-s" }, s || ""))));
   }
 
-  function h5Tiles() { return [h5YdayTile(), h5LinksTile()]; } // (④ and ⑩ on つみかさね's page: tsTilesRender)
+  function h5Tiles() { return [h5YdayTile()]; } // (④, ⑩ and ⑤ on つみかさね's page: tsTilesRender)
 
   // ②⑨ in the gear's sheet, under その4's: the sets, and the birthdays on or off
   function h5SetBuild() {
@@ -54198,9 +54217,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // week before, while this is on)
   }
   function h5SetSync() { if ($("h5AnnivOn")) $("h5AnnivOn").checked = !homePrefs().noAnniv; }
-  // (きのうのまとめ, a morning's, where きょうの準備 and きのうの書き忘れ are, up top; the others after the rest)
+  // (きのうのまとめ, a morning's, where きょうの準備 and きのうの書き忘れ are, up top; ⑤ リンク after the rest, till it went to
+  // つみかさね's page, 2026-12-09)
   HOME_TILES.splice(HOME_TILES.findIndex((t) => t.key === "missed") + 1, 0, H5_TILES[0]);
-  HOME_TILES.push(...H5_TILES.slice(1));
   H2_FIXED.push(...H5_TILES.map((t) => t.key));
   H2_NO_PAGE.push(...H5_TILES.map((t) => t.key)); // (none is a page of its own)
   homeFive = true;
@@ -65234,12 +65253,17 @@ ${parts.join("\n")}
   // ---------- つみかさねのページのタイル (the user's call, 2026-11-26: 「きょうページの『きょうの記録』『今週のまとめ』
   // 『今年のまとめ』『あの日から』タイルをつみかさねページの方に移動させてほしい」; and 2026-11-27: 「今日ページのタイルの
   // 続けている記録タイルをつみかさねページの方に移してほしい」; and 2026-12-09: 「つみあげるページにある円状の2026年の進み具合を
-  // 見ることができるタイルをつみかさねページに移して」) ----------
+  // 見ることができるタイルをつみかさねページに移して」; and 2026-12-09: 「つみあげるページのメモタイルとリンクタイルをつみかさね
+  // ページのほうに移して」「天気タイルをつみかさねぺーじのほうに移して」「きょうのタイムラインのタイルをつみかさねぺーじのほうに
+  // 移して」) ----------
   // Six of きょう's tiles, on つみかさね's page now, under the stairs, each a whole row as it was on きょう: きょうの記録
   // (きょう その3 ⑩: the day's records, a check each and 記録する), 今週のまとめ (その3 ⑤), ことしのまとめ (その5 ⑩),
   // あの日から (その5 ④, added to and taken from here), 続けている記録 (その3 ④: over 記録's 続けた日) and the year's ring,
   // 「2026年」 (その3 ①, the last: half a row on つみあげる, a whole one here, its ring in the middle as it was), with 今月のまとめ
-  // (made here, 2026-12-09). Drawn as they were (h3RecsTile and the rest), with the page's
+  // (made here, 2026-12-09). Under them four more of つみあげる's (2026-12-09), in the order they had there, each a whole
+  // row as it was: 天気 (its head opening its page, as before; the place still set in つみあげる's gear), きょうのタイムライン
+  // (its head opening the calendar at today), メモ and リンク (written on the tile, each drawn again by itself as it is: the
+  // page leaves a tile with a field in use as it is). Drawn as they were (h3RecsTile and the rest), with the page's
   // other parts (renderAll); no longer among きょう's tiles, nor in its settings' list, its sets or its guide. What was kept
   // (あの日から's days, in 設定; the 毎日記録するもの) stays as it was. 毎日の記録のお知らせ for two kinds or more opens here
   // (#tsumi:recs). Function declarations and var, as the page may draw before this part has run
@@ -65252,18 +65276,25 @@ ${parts.join("\n")}
     { key: "h3streak", label: "続けている記録", color: "var(--accent)", icon: "stairs", open: false, wide: true }, // (2026-11-27)
     // (its name the year it is, 「2026年」, read each time it shows: 2026-12-07, on つみあげる then; here 2026-12-09)
     { key: "h3time", get label() { return `${new Date().getFullYear()}年`; }, color: "var(--muted)", icon: "timer", open: false, wide: true },
+    // (from つみあげる's tiles, 2026-12-09, as they were there: 天気 その1 ① 天気's page; きょう その3 ⑥, その4 ④ and その5 ⑤)
+    { key: "weather", label: "天気", color: "var(--sat)", icon: "sun", open: (ev) => wxOpenPage(ev?.detail === 0), wide: true },
+    { key: "h3line", label: "きょうのタイムライン", color: "var(--c-cal)", icon: "list", open: "calendar", wide: true },
+    { key: "h4memo", label: "メモ", color: "var(--c-journal)", icon: "clip", open: false, wide: true },
+    { key: "h5links", label: "リンク", color: "var(--accent)", icon: "export", open: false, wide: true },
   ];
   function tsTile(key) { return typeof TS_TILES === "undefined" || !TS_TILES ? undefined : TS_TILES.find((t) => t.key === key); }
-  function tsTilesRender() {
+  // (redo, a tile's key: that one drawn anew even with a field on it in use, as its own 保存 or キャンセル is pressed)
+  function tsTilesRender(redo) {
     const box = $("tsTiles");
-    if (!box || typeof TS_TILES === "undefined" || !TS_TILES || !homeThree || !homeFive) return;
-    const made = { h3recs: h3RecsTile, h3week: h3WeekTile, h5month: h5MonthTile, h5year: h5YearTile, h5since: h5SinceTile, h3streak: h3StreakTile, h3time: h3TimeTile };
+    if (!box || typeof TS_TILES === "undefined" || !TS_TILES || !homeThree || !homeFour || !homeFive) return;
+    const made = { h3recs: h3RecsTile, h3week: h3WeekTile, h5month: h5MonthTile, h5year: h5YearTile, h5since: h5SinceTile, h3streak: h3StreakTile, h3time: h3TimeTile,
+      weather: weatherTile, h3line: h3LineTile, h4memo: h4MemoTile, h5links: h5LinksTile };
     const make = (k) => { const t = made[k](); t.classList.add("wide"); return t; };
     // (a field on one being typed in, あの日から's: that tile left as it is, its words and its caret with it)
     const a = document.activeElement, typing = a && box.contains(a) && a.matches("input, textarea, select") ? a.closest(".tile") : null;
     const now = [...box.children];
     if (now.length !== TS_TILES.length || now.some((c, i) => c.dataset.tile !== TS_TILES[i].key)) { box.replaceChildren(...TS_TILES.map((t) => make(t.key))); return; }
-    for (const c of now) if (c !== typing) c.replaceWith(make(c.dataset.tile));
+    for (const c of now) if (c !== typing || c.dataset.tile === redo) c.replaceWith(make(c.dataset.tile));
   }
   // 毎日の記録のお知らせ pressed (two kinds or more): つみかさね's page, at きょうの記録
   function tsTilesGo() {
@@ -65271,6 +65302,11 @@ ${parts.join("\n")}
     setTab("tsumi");
     draw(() => { tsTilesRender(); const t = $("tsTiles")?.querySelector('[data-tile="h3recs"]'); if (t) t.scrollIntoView({ block: "start" }); });
   }
+  // kept up to the minute while the page shows, as つみあげる kept them (きょうのタイムライン's いま, 天気's hour): drawn again
+  // as each minute turns and as the app is brought back, not while a sheet is open (a tile with a field in use left as it is)
+  function tsTick() { if (tab === "tsumi" && document.visibilityState === "visible" && !sheetEl.open) draw(tsTilesRender); }
+  (function tsEveryMinute() { setTimeout(() => { tsTick(); tsEveryMinute(); }, 60050 - (Date.now() % 60000)); })();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") tsTick(); });
 
   // ---------- 動き (the user's call, 2026-11-25: 「Apple の Human Interface Guidelines を参考に、サイト全体に UI・UX の
   // アニメーションをふんだんに。グラフはインフォグラフィックのように動かして」, asked twice: more of it the second time) ----------
@@ -66110,7 +66146,7 @@ ${parts.join("\n")}
     const linkTodo = /^todo:[\w-]+$/.test(initial) ? initial : null; // or ① a ToDo's お知らせ: that ToDo
     if (linkTodo) initial = "todo";
     const linkWx = initial === "weather"; // (天気 その1 ⑩ 朝の天気のお知らせ: the page)
-    if (linkWx) initial = "home";
+    if (linkWx) initial = "tsumi"; // (where 天気's tile is since 2026-12-09: きょう till then)
     const linkJob = initial === "job" || initial === "book" ? initial : null; // (バイト その2 ②⑨ their お知らせ: バイト; 家計簿 その2 ⑥: 家計簿)
     if (linkJob) initial = "money";
     const linkRecs = initial === "tsumi:recs"; // (毎日の記録のお知らせ for two kinds or more: つみかさね's page at きょうの記録)

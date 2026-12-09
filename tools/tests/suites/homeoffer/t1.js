@@ -6,6 +6,8 @@
 // before, ぜんぶ bringing all back. 時間の進み (named 2026年 since 2026-12-07; on つみかさね's page since 2026-12-09) on 12/31: 「99%」 alone, nothing under the
 // ring, 「きょうが最後の日」 nowhere on the page. No sideways scroll (393 and 320 wide); no errors; the real notification
 // server never asked
+// (天気 and きょうのタイムライン on つみかさね's page since the user's call, 2026-12-09: シンプル 「ToDo」, pressed, ToDo alone;
+// 予定とToDo 「ToDo・バイト」; the timeline looked at there, its head to カレンダー at today as before)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { part, toTile, allTiles } = require("../homeparts/parts");
@@ -21,7 +23,7 @@ const wide = (p) => p.evaluate(() => document.documentElement.scrollWidth > inne
 const ALWAYS = ["tomorrow", "prep", "missed", "h5yday"];
 // a tile: its words, what is in its big place, its list's rows
 const tileOf = (p, k) => p.evaluate((k) => {
-  const t = document.querySelector(`#homeTiles > .tile[data-tile="${k}"]`);
+  const t = document.querySelector(`#homeTiles > .tile[data-tile="${k}"], #tsTiles > .tile[data-tile="${k}"]`); // (つみかさね's, the ones moved there)
   return t ? { text: t.innerText.replace(/[\s  ]+/g, ""), big: t.querySelector(".big")?.innerText.replace(/[\s  ]+/g, "") ?? null,
     rows: [...t.querySelectorAll("li")].map((li) => li.innerText.replace(/[\s  ]+/g, "")), h: Math.round(t.getBoundingClientRect().height) } : null;
 }, k);
@@ -65,8 +67,8 @@ const shut = async (p) => { await p.click("#sheetCancel").catch(() => {}); await
   // ---- 6–10. the gear's タイルの見本
   await q.click("#homeSettings"); await wait(q, 700);
   const sets = await q.evaluate(() => [...document.querySelectorAll("#h5Set [data-set]")].map((x) => [x.dataset.set, x.querySelector(".h5-set-name")?.firstChild?.textContent ?? "", x.querySelector("small")?.textContent ?? ""]));
-  ok(JSON.stringify(sets) === JSON.stringify([["simple", "シンプル", "天気・ToDo・タイムライン"], ["plan", "予定とToDo", "ToDo・タイムライン・バイトなど"], ["rec", "記録をしっかり", "ダイエット・日記・勉強・ルーティーン・家計簿・睡眠など"], ["all", "ぜんぶ", "すべてのタイルを出す"]]),
-    "6. タイルの見本: シンプル 「天気・ToDo・タイムライン」, the others as before", sets);
+  ok(JSON.stringify(sets) === JSON.stringify([["simple", "シンプル", "ToDo"], ["plan", "予定とToDo", "ToDo・バイト"], ["rec", "記録をしっかり", "ダイエット・日記・勉強・ルーティーン・家計簿・睡眠など"], ["all", "ぜんぶ", "すべてのタイルを出す"]]),
+    "6. タイルの見本: シンプル 「ToDo」 and 予定とToDo 「ToDo・バイト」 (天気 and きょうのタイムライン on つみかさね's page since 2026-12-09), the others as before", sets);
   ok(!(await wide(q)), "6. the gear: no sideways scroll");
   await q.locator("#h5Set").scrollIntoViewIfNeeded();
   await q.screenshot({ path: out + "/homeoffer-sets.png" });
@@ -75,13 +77,13 @@ const shut = async (p) => { await p.click("#sheetCancel").catch(() => {}); await
   ok(said.includes("タイルを「シンプル」の見本にしました"), "7. シンプル pressed: said as before", said);
   await shut(q);
   const simple = (await allTiles(q)).filter((k) => !ALWAYS.includes(k)).sort();
-  ok(JSON.stringify(simple) === JSON.stringify(["h3line", "todo", "weather"]), "8. シンプル: 天気, ToDo and きょうのタイムライン alone", simple);
+  ok(JSON.stringify(simple) === JSON.stringify(["todo"]), "8. シンプル: ToDo alone", simple);
   await toTile(q, "h3line");
   const tl = await tileOf(q, "h3line");
-  ok(tl && tl.rows.some((r) => r.startsWith("10:00いま")) && tl.rows.some((r) => r.startsWith("15:00研究室")), "9. きょうのタイムライン: today's plan and いま", tl);
+  ok(tl && tl.rows.some((r) => r.startsWith("10:00いま")) && tl.rows.some((r) => r.startsWith("15:00研究室")), "9. きょうのタイムライン (on つみかさね's page): today's plan and いま", tl);
   ok(!(await wide(q)), "9. no sideways scroll");
   await q.screenshot({ path: out + "/homeoffer-simple.png" });
-  await q.click('#homeTiles > .tile[data-tile="h3line"] .tile-head'); await wait(q, 900);
+  await q.click('#tsTiles > .tile[data-tile="h3line"] .tile-head'); await wait(q, 900);
   const cal = await q.evaluate(() => ({ tab: document.documentElement.dataset.tab, rows: [...document.querySelectorAll("#calDayList .row-btn")].map((x) => x.innerText.replace(/\s+/g, " ").trim()) }));
   ok(cal.tab === "calendar" && cal.rows.some((r) => r.includes("研究室")), "10. きょうのタイムライン's head: カレンダー at today, the plan there", cal);
   await q.click('.menu button[data-tab="home"]'); await wait(q, 900);
@@ -89,7 +91,7 @@ const shut = async (p) => { await p.click("#sheetCancel").catch(() => {}); await
   await q.click('#h5Set [data-set="all"]'); await wait(q, 500);
   await shut(q);
   const every = await allTiles(q);
-  ok(["weather", "todo", "h3line", "journal", "study", "routine", "money", "goal"].every((k) => every.includes(k)) && !every.includes("h3time"), "10. ぜんぶ pressed: every tile back (the year's ring on つみかさね's page since 2026-12-09)", every);
+  ok(["todo", "journal", "study", "routine", "money", "goal"].every((k) => every.includes(k)) && !["h3time", "weather", "h3line"].some((k) => every.includes(k)), "10. ぜんぶ pressed: every tile back (the year's ring, 天気 and きょうのタイムライン on つみかさね's page since 2026-12-09)", every);
   ok(!q.errs.length && !q.real.length, "no page errors there, the real notification server never asked", { errs: q.errs, real: q.real });
 
   // ---- 11. 2026-12-31 22:00, the year's last day: 「99%」 alone, no 「きょうが最後の日」 (the tile on つみかさね's page since
