@@ -1,6 +1,7 @@
 // ToDo (the user's call, 2026-12-09: 「Todoの「まだ何もありません。右上の＋から追加できます。」の文言を削除して」): the words
 // in the list with no ToDo at all taken out; the list (its white band) hidden then, nothing under 見通し・編集・その他.
-// Kept: ＋ adding one shows the list again; the like words (none fitting a search, none done yet in 完了). No errors
+// Kept: ＋ adding one shows the list again; the like words (none fitting a search; none done yet in 完了 too, till
+// 2026-12-09: taken out then at the user's call, suites/tododonenowords, nothing there now). No errors
 process.env.URL0 = process.env.URL0 || "http://localhost:8765/";
 const { chromium } = require("playwright");
 const { phone, seed, P } = require("./lib");
@@ -39,14 +40,15 @@ const look = (p) => p.evaluate(() => {
   ok(s.shown && s.rows === 1 && s.words.includes("洗濯") && s.last !== "td-tools", "② one added with ＋: the list back with it", s);
   ok((await ls(p, "todos")).some((t) => t.text === "洗濯"), "② saved");
 
-  // ③ the like words kept: none fitting a search; none done yet in 完了
+  // ③ the like words kept: none fitting a search (none done yet in 完了: its words taken out at the user's call, 2026-12-09,
+  // suites/tododonenowords; nothing there now, the list hidden)
   await p.fill("#todoSearch", "zzz"); await p.waitForTimeout(500);
   s = await look(p);
   ok(s.shown && s.empties === 1 && s.words === "「zzz」に合うToDoはありません。", "③ a search none fit: said so, as it was", s);
   await p.fill("#todoSearch", ""); await p.waitForTimeout(400);
   await p.click('#todoParts [data-part="done"]'); await p.waitForTimeout(600);
   s = await look(p);
-  ok(s.shown && s.empties === 1 && s.words === "完了したToDoは、まだありません。", "③ 完了 with none done: said so, as it was", s);
+  ok(!s.shown && s.empties === 0 && !s.page.includes("完了したToDoは") && s.last === "td-tools", "③ 完了 with none done: nothing (its words taken out, 2026-12-09), the list hidden", s);
   await p.click('#todoParts [data-part="open"]'); await p.waitForTimeout(600);
   s = await look(p);
   ok(s.shown && s.rows === 1, "③ back to すべて: the one there", s);

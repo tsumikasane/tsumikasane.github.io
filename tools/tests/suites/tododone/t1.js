@@ -96,11 +96,13 @@ async function open(b, data) {
   ok(r.length === 1 && r[0].includes("すべて完了しました"), "仕事 all done: すべて完了しました", r);
   ok(!p.errs.length, "no page errors", p.errs);
   await p.close();
-  // none done yet: 完了 says so; きょうやるだけ puts the bar away with the tools
+  // none done yet: 完了 says nothing, the list hidden (its 「完了したToDoは、まだありません。」: taken out at the user's call,
+  // 2026-12-09, suites/tododonenowords); きょうやるだけ puts the bar away with the tools
   p = await open(b, { todos: [{ id: "n1", text: "本を返す", done: false, due: "", today: "2026-11-22", createdAt: T0 }, { id: "n2", text: "写真の整理", done: false, due: "", createdAt: T0 + 1 }], todoLists: [] });
   await part(p, "done");
   r = await rows(p);
-  ok(r.length === 1 && r[0].includes("完了したToDoは、まだありません。"), "完了 with none: said so", r);
+  const gone = await p.evaluate(() => ({ hidden: document.getElementById("todoList").hidden, page: document.getElementById("sec-todo").innerText }));
+  ok(r.length === 0 && gone.hidden && !gone.page.includes("完了したToDoは"), "完了 with none: says nothing, the list hidden (its words taken out, 2026-12-09)", { r, gone });
   await part(p, "open");
   const only = await p.evaluate(() => { const x = [...document.querySelectorAll("#tdFocusCard button")].find((y) => /だけ/.test(y.textContent)); if (x) x.click(); return !!x; });
   await p.waitForTimeout(500);
