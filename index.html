@@ -25135,7 +25135,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 5:27"; // 90b8b38c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 5:39"; // 640bb03a (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -32719,8 +32719,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // (on, this device getting them: 「あしたに予定がある日は、21:00 にこの端末に届きます。」: taken out at the user's call,
     // 2026-11-30, tools/REMOVED.md; the foot hidden then, kept as what comes after it is put by it)
     // (「出発の時刻」 in it: taken out with 移動時間, 2026-12-03; 「・持ち物」, with 持ち物・準備, 2026-12-07)
-    const eveWords = !r.on ? "前の晩に、あしたの予定とバイトを1つの通知でお知らせします。予定がない日は届きません。"
-      : st === "on" ? "" : pushWords(st).replace("通知アラーム", "お知らせ");
+    // (off: 「前の晩に、あしたの予定とバイトを1つの通知でお知らせします。予定がない日は届きません。」: taken out at the user's
+    // call, 2026-12-09, tools/REMOVED.md, the words alone; the foot hidden then too. On with this device not getting them,
+    // what to do still said)
+    const eveWords = r.on && st !== "on" ? pushWords(st).replace("通知アラーム", "お知らせ") : "";
     $("calEveFoot").textContent = eveWords; $("calEveFoot").hidden = !eveWords;
     const tt = ttGet(), n = tt.items.filter((x) => tt.sat || x.wd !== 6).length;
     setChildren($("calTTOpen"), el("span", { class: "body" }, el("span", { class: "text" }, "授業の時間割"),

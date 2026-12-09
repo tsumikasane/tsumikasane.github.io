@@ -13,7 +13,7 @@
 // saved from the form keeping them), 前と同じにする without it; カレンダーでできること: 「支度」「支度の時間。」
 // 帰る時刻, 支度, 持ち物・準備 and the plan's own 複製 taken out at the user's call too (2026-12-07, tools/REMOVED.md,
 // calnofields, calnoedcards): メモ right under 場所 now; no 支度 in a day's list, the form nor the notices to come, the free
-// hours to 面接's start; 前と同じにする without 支度; 前の晩のお知らせ's words without 持ち物; きょうの準備 without 持ち物・準備
+// hours to 面接's start; 前と同じにする without 支度; 前の晩のお知らせ without 持ち物 (its words taken out, 2026-12-09); きょうの準備 without 持ち物・準備
 // (its このタイルについて taken out, 2026-12-07, homenoabout); 複製 from the long press; 面接's 支度 and 持ち物 kept; カレンダーでできること:
 // no 支度
 // (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
@@ -33,7 +33,6 @@ const EVENTS = [
 ];
 // (「場所」 「地図や経路を開く。」, 予定を入れる's last: taken out with 場所's 地図 and 経路 at the user's call, 2026-12-09. It was
 // 「帰りの移動時間・支度」 till 帰りの移動時間 was taken out, 2026-12-04; 「支度」 till 支度 was, 2026-12-07)
-const EVE_OFF = "前の晩に、あしたの予定とバイトを1つの通知でお知らせします。予定がない日は届きません。"; // (「バイト・持ち物」 till 持ち物・準備 was taken out, 2026-12-07)
 const SHIFT = [{ id: "h1", date: today, start: "17:00", end: "21:00", rest: 0, createdAt: 1 }];
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
@@ -169,11 +168,11 @@ const hold = async (p, md, title, k) => {
   await closeSheet(p);
 
   // 11–13. the gear: no そろそろ支度 (taken out, 2026-12-07; for 面接 at 13:30 till then), no 出発; 前の晩のお知らせ's words
-  // without 出発の時刻 nor 持ち物; カレンダーでできること: 場所 last (「支度」 till 2026-12-07), no 移動時間・出発, no 支度
+  // taken out (2026-12-09), so neither 出発の時刻 nor 持ち物; カレンダーでできること: 場所 last (「支度」 till 2026-12-07), no 移動時間・出発, no 支度
   await p.click("#calSettings"); await wait(p, 900);
   const up = await txt(p, "#cal10Up");
   ok(!/支度|出発/.test(up || ""), "11. coming: no そろそろ支度, no 出発", up);
-  ok((await txt(p, "#calEveFoot")) === EVE_OFF, "12. 前の晩のお知らせ (off): 「あしたの予定とバイト」, no 出発の時刻 nor 持ち物", await txt(p, "#calEveFoot"));
+  ok((await txt(p, "#calEveFoot")) === "", "12. 前の晩のお知らせ (off): no words at all (taken out, 2026-12-09), so no 出発の時刻 nor 持ち物", await txt(p, "#calEveFoot"));
   ok(await p.evaluate(() => !document.getElementById("cal18Help") && !/できること/.test(document.getElementById("daySheet").innerText)), "13. カレンダーでできること: taken out (2026-12-09), none of it in the gear");
   await closeSheet(p);
 

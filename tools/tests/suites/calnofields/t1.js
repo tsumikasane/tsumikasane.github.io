@@ -6,7 +6,7 @@
 // words), メモ right under 場所; a new plan saved with none of them. A plan with them from before (支度 30 分, 帰る 16:30, 支払い
 // の締め切り, a list): none shown (at its top, in its form, in the day's list), a change saved from the form keeping them as
 // they were; a repeat's list for this turn gone, what was checked kept; 持ち物のセット kept in the settings. Among the notices
-// to come: no そろそろ支度, そろそろ帰る時間, 締め切り (the plan's 通知 there); 前の晩's words without 持ち物. カレンダーで
+// to come: no そろそろ支度, そろそろ帰る時間, 締め切り (the plan's 通知 there); 前の晩's words none (taken out, 2026-12-09). カレンダーで
 // できること: 「通知」, nothing found by 支度, 帰る, 締め切り, 持ち物. つみあげる: no きょうの準備 from a list alone; あしたの準備
 // without 持ち物. 320 wide, no sideways scroll; no errors; the real notification server never asked
 // (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
@@ -26,7 +26,6 @@ const EVENTS = [
 const CAL = { id: "calendar", checkSets: [{ id: "s1", name: "旅行", items: ["充電器", "歯ブラシ"] }], updatedAt: 1 };
 const IDS = ["Prep", "PrepFoot", "Home", "HomeFoot", "DueKind", "DueDay", "Checks", "ChecksBox", "Sets", "SetName"];
 const GONE = ["帰る時刻", "支度", "締め切り", "持ち物", "このリストをセットにする", "名前をつけて保存", "同じ名前は上書き"];
-const EVE = "前の晩に、あしたの予定とバイトを1つの通知でお知らせします。予定がない日は届きません。";
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
@@ -118,12 +117,12 @@ async function device(b, hm = "10:00", hash = "calendar", o = {}) {
   const e2 = (await ls(p, "events")).find((e) => e.id === "e2");
   ok(JSON.stringify(e2) === JSON.stringify(EVENTS[1]), "9. 英会話 as it was (its list and what was checked)", e2);
 
-  // 10. the gear: the notices to come (面接's 通知; no そろそろ支度, そろそろ帰る時間 nor 締め切り); 前の晩's words without 持ち物;
+  // 10. the gear: the notices to come (面接's 通知; no そろそろ支度, そろそろ帰る時間 nor 締め切り); 前の晩's words none (taken out, 2026-12-09);
   // 持ち物のセット (旅行) kept in the settings
   await p.click("#calSettings"); await wait(p, 900);
   const g = await p.evaluate(() => ({ up: document.getElementById("cal10Up")?.innerText || "", eve: document.getElementById("calEveFoot")?.textContent || "" }));
   ok(g.up.includes("面接") && !/支度|帰る|締め切り/.test(g.up), "10. これから届く予定のお知らせ: 面接's 通知; no そろそろ支度, そろそろ帰る時間 nor 締め切り", g.up);
-  ok(g.eve === EVE, "10. 前の晩's words: no 持ち物 (「…あしたの予定とバイトを1つの通知で…」)", g.eve);
+  ok(g.eve === "", "10. 前の晩's words: none (taken out, 2026-12-09), so no 持ち物 either", g.eve);
   const sets = (await ls(p, "settings")).find((x) => x.id === "calendar")?.checkSets;
   ok(JSON.stringify(sets) === JSON.stringify(CAL.checkSets), "10. 持ち物のセット kept in the settings (旅行)", sets);
 

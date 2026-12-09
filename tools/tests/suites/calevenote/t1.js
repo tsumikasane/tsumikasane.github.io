@@ -1,7 +1,8 @@
 // カレンダー (the user's call, 2026-11-30): under 前の晩のお知らせ in the gear, 「あしたに予定がある日は、21:00 にこの端末に届き
 // ます。」 (on, this device getting them) taken out. On so: not there, the foot hidden; the switch and 時刻 kept, and the
-// notification itself (あしたの予定 1件 among those to come); off: its own words kept; with the notifications not set up,
-// what to do kept; 来週の予定のお知らせ still after it. The notification server here one of the test's own; no errors
+// notification itself (あしたの予定 1件 among those to come); off: the foot hidden too (its own words taken out,
+// 2026-12-09); with the notifications not set up, what to do kept; 来週の予定のお知らせ still after it. The notification server
+// here one of the test's own; no errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -37,7 +38,9 @@ const foot = (p) => p.evaluate(() => { const f = document.getElementById("calEve
   await p.screenshot({ path: out + "/calevenote.png" });
   await p.click("#calEveOn"); await p.waitForTimeout(500);
   f = await foot(p);
-  ok(f && !f.hidden && f.text.startsWith("前の晩に、あしたの予定とバイト"), "5. off: its own words kept", f);
+  // (off, its own words 「前の晩に、あしたの予定とバイトを1つの通知でお知らせします。予定がない日は届きません。」: taken out at the
+  // user's call, 2026-12-09, tools/REMOVED.md, calnoevewords)
+  ok(f && f.hidden && f.text === "", "5. off: the foot hidden too (its own words taken out, 2026-12-09)", f);
   await p.click("#calEveOn"); await p.waitForTimeout(500);
   f = await foot(p);
   ok(f && f.hidden && f.text === "", "6. on again: hidden again", f);
