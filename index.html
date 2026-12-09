@@ -25102,7 +25102,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月9日 12:48"; // d6856b87 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月9日 12:56"; // 02aca2f9 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -54040,7 +54040,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const h3RecsSetBtn = (words) => el("button", { type: "button", class: "link-btn h3-recs-set", onclick: (ev) => tsGearAt(ev, "recRemindKindsHead") }, words);
   function h3RecsTile() {
     const l = h3Recs();
-    if (!l.length) return tile("h3recs", null, null, "記録をはじめると、きょうの分が済んだかどうかがここに出ます", h3RecsSetBtn("毎日記録するものを選ぶ"));
+    // (nothing kept lately nor picked: 毎日記録するものを選ぶ alone, right under the name; 「記録をはじめると、きょうの分が済んだ
+    // かどうかがここに出ます」 over it taken out at the user's call, 2026-12-09, tools/REMOVED.md)
+    if (!l.length) return tile("h3recs", null, null, null, h3RecsSetBtn("毎日記録するものを選ぶ"));
     const done = l.filter((x) => x.done).length, all = done === l.length ? "きょうの記録はぜんぶ済みました" : null;
     if (l[0].mine) return tile("h3recs", String(done), `/ ${l.length}`, all, [
       el("span", { class: "bar-track h3-checks-bar", role: "img", "aria-label": `${l.length} のうち ${done} 記録しました` }, el("i", { style: `width:${Math.round((done / l.length) * 100)}%` })),
