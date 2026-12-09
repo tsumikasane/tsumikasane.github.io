@@ -1,4 +1,5 @@
-// ToDo その4 ①②③⑥〜⑩ (④ 時間帯 and ⑤ 天気 taken off 2026-11-18, the user's call), through the hook build at 8776 (the insides) and as a user would
+// ToDo その4 ①②③⑥〜⑩ (④ 時間帯 and ⑤ 天気 taken off 2026-11-18, the user's call; ⑨ やったこととして記録 taken off
+// 2026-12-09, the user's call, suites/todonewnodone: checked absent now), through the hook build at 8776 (the insides) and as a user would
 process.env.URL0 = process.env.URL0 || "http://localhost:8776/";
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -91,13 +92,15 @@ async function putBack(p, kept) {
   ok((await todo(p, "a")).done === false, "③ a part taken back: the whole one back too");
   await p.evaluate(() => document.querySelector("#tdFocusCard .td-fc-back").click()); await p.waitForTimeout(400);
 
-  // ⑨ やったこととして記録
+  // ⑨ やったこととして記録 (put in as done at once, under the name: taken off at the user's call, 2026-12-09,
+  // tools/REMOVED.md, suites/todonewnodone): not there, a name typed or not; 追加 puts it in to do, as ever
   await p.click("#todoAdd"); await p.waitForTimeout(700);
-  ok(await p.evaluate(() => document.getElementById("todoDoneRow").hidden), "⑨ nothing typed: no やったこと");
-  await p.fill("#todoText", "部屋の掃除"); await p.waitForTimeout(200);
-  await p.click("#todoDoneNow"); await p.waitForTimeout(700);
-  let x = (await byText(p, "部屋の掃除"))[0];
-  ok(x?.done === true && x.doneAt > 0 && !x.repeat && (await status(p)).includes("「部屋の掃除」を、やったこととして記録しました"), "⑨ put in as done, said so", [x, await status(p)]);
+  ok(!(await p.$("#todoDoneRow")) && !(await p.$("#todoDoneNow")), "⑨ nothing typed: no やったこととして記録 (taken off)");
+  await p.fill("#todoText", "切符を買う"); await p.waitForTimeout(200);
+  ok(!(await p.$("#todoDoneNow")) && !(await p.evaluate(() => document.getElementById("todoForm").innerText.includes("やったこととして記録"))), "⑨ a name typed: none either");
+  await p.click("#todoSave"); await p.waitForTimeout(700);
+  let x = (await byText(p, "切符を買う"))[0];
+  ok(x?.done === false && !x.doneAt && (await status(p)).includes("「切符を買う」を追加しました"), "⑨ 追加: put in to do, said so", [x, await status(p)]);
   await p.click("#sheetCancel"); await p.waitForTimeout(500);
 
   // ⑦ 入力の候補: ゼミ → ゼミの発表スライド; 英単語 50語 (the same) carries 15分, 学校
