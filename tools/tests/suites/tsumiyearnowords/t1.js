@@ -1,9 +1,9 @@
 // つみかさね's ことしのまとめ with nothing yet this year (the user's call, 2026-12-09): 「つみかさねページの今年のまとめの
 // 「記録すると、2026年の合計がここに出ます」の文言を削除して」 (the tile's only words then, on つみかさね's page, the only place
 // they were). Without them: the tile's name alone, no room left where they were (the tile as tall as its name and its own
-// padding); light, dark, 320 wide; nothing out sideways. Kept: the tile, where it was (between 今週のまとめ and あの日から);
-// with records this year, its sums as before (記録した日, 日記) and the records as they were; the like words of the tiles
-// beside it (続けている記録's 「2日続けて記録すると、何日続いているかがここに出ます」, あの日から's 「「禁煙」「つきあって」など、
+// padding); light, dark, 320 wide; nothing out sideways. Kept: the tile, where it was (before あの日から; 今月のまとめ,
+// added 2026-12-09, before it: tsumimonth); with records this year, its sums as before (記録した日, 日記) and the records
+// as they were; the like words of the tiles beside it (続けている記録's 「2日続けて記録すると、何日続いているかがここに出ます」, あの日から's 「「禁煙」「つきあって」など、
 // ある日から何日たったかを数えられます」). No errors; the real notification server never asked. The records are made up
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -13,7 +13,7 @@ const today = "2026-12-09", T = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
 const WORDS = "記録すると、2026年の合計がここに出ます";
 const MEALS = [{ id: "m1", date: today, slot: "朝食", text: "パンとたまご", createdAt: T(today, "08:00") }];
 const JOURNAL = [{ id: "2026-12-07", date: "2026-12-07", text: "よく歩いた", createdAt: T("2026-12-07", "21:00") }];
-const ORDER = "h3recs,h3week,h5year,h5since,h3streak";
+const ORDER = "h3recs,h3week,h5month,h5year,h5since,h3streak"; // (h5month, 今月のまとめ: added 2026-12-09, tsumimonth)
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
 async function device(b, opts = {}) {

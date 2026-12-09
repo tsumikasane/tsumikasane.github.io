@@ -2017,7 +2017,7 @@ ul.wx-days > li { padding: 0; }
 .tile ul.h5-links li::before { flex: none; width: 1em; }
 .h5-link { flex: 1; min-width: 0; display: flex; align-items: center; min-height: 40px; color: var(--accent); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
 .h5-link:active { opacity: .5; transition: none; }
-.tile ul.h5-year li { grid-template-columns: 6.5em auto minmax(0, 1fr); }
+.tile ul.h5-year li, .tile ul.h5-month li { grid-template-columns: 6.5em auto minmax(0, 1fr); } /* (今月のまとめ's too, 2026-12-09) */
 .h5-set-name { display: grid; gap: 2px; text-align: start; }
 .h5-set-name small { font-size: var(--t-foot); color: var(--muted); font-weight: 400; }
 #h5Set > form.add { margin-top: 12px; } /* (誕生日・記念日 apart from the sets' list, the words between them taken out, 2026-12-07; 12px as #wxMoreBox's) */
@@ -8823,7 +8823,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <p class="tsumi-past" id="tsumiYearLine" hidden><button type="button" class="link-btn" id="tsumiYearBtn"></button></p>
         </div>
         <!-- きょうの記録・今週のまとめ・ことしのまとめ・あの日から, moved here from きょう's tiles (the user's call, 2026-11-26),
-             and 続けている記録 (2026-11-27): drawn by tsTilesRender -->
+             and 続けている記録 (2026-11-27), 今月のまとめ (2026-12-09): drawn by tsTilesRender -->
         <div class="grid ts-tiles" id="tsTiles"></div>
         <!-- (no 画像で保存: taken out, the user's call) -->
         <!-- (つみあげた記録 is in the 設定 its gear opens: the user's call) -->
@@ -25105,7 +25105,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月9日 13:17"; // 3dc101df (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月9日 13:33"; // f2f4ee29 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -54354,8 +54354,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ⑩ the year so far: the days recorded, 勉強, 運動 (and the run), 日記, ToDo done, the weight since its first of the year.
   // (The days recorded out of the year's so far, 「2026年の 337日のうち」, with the count of the year's days for it: taken
   // out at the user's call, 2026-12-03, tools/REMOVED.md)
-  function h5Year() {
-    const y0 = todayKey.slice(0, 4) + "-01-01", inY = (d) => typeof d === "string" && d >= y0 && d <= todayKey;
+  // 今月のまとめ (the user's call, 2026-12-09): the month so far by the same count (h5Sums from its first day), and its 支出
+  // as 家計簿's month has it
+  function h5Year() { return h5Sums(todayKey.slice(0, 4) + "-01-01"); }
+  function h5Month() { const ym = monthOf(todayKey); return { ...h5Sums(ym + "-01"), spend: num(monthSummary(ym).out) }; }
+  function h5Sums(y0) {
+    const inY = (d) => typeof d === "string" && d >= y0 && d <= todayKey;
     const days = new Set();
     for (const s of [journal, weights, meals, workouts, study, expenses]) for (const x of s.items) { const d = x.date || x.id; if (inY(d) && (s !== journal || x.text)) days.add(d); }
     const wo = workouts.items.filter((w) => inY(w.date)), ws = sortedWeights().filter((r) => inY(r.id) && num(r.kg) > 0);
@@ -54373,15 +54377,25 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // (with nothing yet this year, the words under its name, 「記録すると、2026年の合計がここに出ます」: taken out at the user's
     // call, 2026-12-09, tools/REMOVED.md: its name alone then, no line left where they were)
     if (!x.days && !x.done) return tile("h5year", null, null, null);
+    return tile("h5year", null, null, null, h5SumRows("h5-year", x));
+  }
+  // (nothing yet this month: its name alone, as ことしのまとめ's)
+  function h5MonthTile() {
+    const x = h5Month();
+    if (!x.days && !x.done && !x.spend) return tile("h5month", null, null, null);
+    return tile("h5month", null, null, null, h5SumRows("h5-month", x));
+  }
+  function h5SumRows(cls, x) {
     const rows = [
       ["記録した日", `${x.days}日`, null], // (「2026年の 337日のうち」 beside it: taken out, 2026-12-03, tools/REMOVED.md)
       x.study ? ["勉強", durText(x.study), null] : null,
       x.moveDays ? ["運動した日", `${x.moveDays}日`, x.km ? `ラン ${x.km} km` : null] : null,
       x.diary ? ["日記", `${x.diary}日`, null] : null,
       x.done ? ["ToDo", `${fmtN(x.done)}件 完了`, null] : null,
+      x.spend ? ["支出", fmtYen(x.spend), null] : null, // (今月のまとめ's alone)
       x.kg !== null ? ["体重", `${x.kg > 0 ? "+" : x.kg < 0 ? "−" : "±"}${Math.abs(x.kg).toFixed(1)} kg`, `${fmtShort(x.kgFrom)}から`] : null,
     ].filter(Boolean);
-    return tile("h5year", null, null, null, el("ul", { class: "h3-rows h5-year" }, rows.map(([k, v, s]) => el("li", {}, el("span", { class: "h3-k" }, k), el("span", { class: "h3-v" }, v), el("span", { class: "h3-s" }, s || "")))));
+    return el("ul", { class: "h3-rows " + cls }, rows.map(([k, v, s]) => el("li", {}, el("span", { class: "h3-k" }, k), el("span", { class: "h3-v" }, v), el("span", { class: "h3-s" }, s || ""))));
   }
 
   function h5Tiles() { return [h5YdayTile(), h5LinksTile()]; } // (④ and ⑩ on つみかさね's page: tsTilesRender)
@@ -65444,6 +65458,7 @@ ${parts.join("\n")}
   var TS_TILES = [
     { key: "h3recs", label: "きょうの記録", color: "var(--accent)", icon: "checklist", open: false, wide: true },
     { key: "h3week", label: "今週のまとめ", color: "var(--c-cal)", icon: "cal-week", open: false, wide: true },
+    { key: "h5month", label: "今月のまとめ", color: "var(--c-cal)", icon: "cal-month", open: false, wide: true }, // (2026-12-09)
     { key: "h5year", label: "ことしのまとめ", color: "var(--c-cal)", icon: "cal-year", open: false, wide: true },
     { key: "h5since", label: "あの日から", color: "var(--c-goal)", icon: "flag", open: false, wide: true },
     { key: "h3streak", label: "続けている記録", color: "var(--accent)", icon: "stairs", open: false, wide: true }, // (2026-11-27)
@@ -65452,7 +65467,7 @@ ${parts.join("\n")}
   function tsTilesRender() {
     const box = $("tsTiles");
     if (!box || typeof TS_TILES === "undefined" || !TS_TILES || !homeThree || !homeFive) return;
-    const made = { h3recs: h3RecsTile, h3week: h3WeekTile, h5year: h5YearTile, h5since: h5SinceTile, h3streak: h3StreakTile };
+    const made = { h3recs: h3RecsTile, h3week: h3WeekTile, h5month: h5MonthTile, h5year: h5YearTile, h5since: h5SinceTile, h3streak: h3StreakTile };
     const make = (k) => { const t = made[k](); t.classList.add("wide"); return t; };
     // (a field on one being typed in, あの日から's: that tile left as it is, its words and its caret with it)
     const a = document.activeElement, typing = a && box.contains(a) && a.matches("input, textarea, select") ? a.closest(".tile") : null;
