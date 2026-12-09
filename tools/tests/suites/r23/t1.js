@@ -97,26 +97,35 @@ let b;
   ok(!(await toast(p)).includes("ぜんぶ終えました"), "② once a day");
   await p.close();
 
-  // ③ 並べ替え: keys, then a drag; the order kept (rank), before 重要 and the 期限
+  // ③ 並べ替え: the order kept (rank), before 重要 and the 期限. (その他's 並べ替える, ≡ and its keys ↑↓: taken off at the
+  // user's call, 2026-12-09, tools/REMOVED.md; a row held down and moved up or down takes its place instead, as checked
+  // here, suites/todoholdsort)
   p = await open();
-  await more(p, "並べ替える");
-  ok(await p.evaluate(() => window.__td.sort()) && await p.isVisible("#tdSortHead") && !(await p.isVisible("#todoWeek")) && await p.locator(".td-grip").count() === 9 && await p.isDisabled('#todoList button.check[data-check="a"]') && await p.isDisabled("#todoSearch"), "③ 並べ替え: ≡ on each to do, the checks and 探す put by", await p.locator(".td-grip").count());
+  await p.click("#todoMore"); await p.waitForTimeout(250);
+  const items = await p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup .ask-btn")].map((x) => x.textContent.trim()));
+  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+  ok(items.length > 3 && !items.includes("並べ替える") && !(await p.evaluate(() => window.__td.sort())) && await p.locator(".td-grip").count() === 0, "③ その他: no 並べ替える (taken off, 2026-12-09), no ≡", items);
   let o = await order(p);
   ok(o.slice(0, 2).join() === "ESを書く,レポートを出す", "③ (as it was)", o);
-  await p.focus('[data-grip="h"]'); await p.keyboard.press("ArrowDown"); await p.waitForTimeout(300);
+  // a finger held down on a row, then moved to another's place (by px past its middle) and let go
+  const cdp = await p.context().newCDPSession(p), touch = (type, pts) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts });
+  const mid = (id) => p.locator(`#todoList [data-check="${id}"]`).evaluate((c) => { const r = c.closest("li").getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) }; });
+  const drag = async (id, to, px) => {
+    const a = await mid(id), z = await mid(to);
+    await touch("touchStart", [a]); await p.waitForTimeout(650);
+    for (let k = 1; k <= 8; k++) { await touch("touchMove", [{ x: a.x, y: a.y + ((z.y - a.y + px) * k) / 8 }]); await p.waitForTimeout(30); }
+    await touch("touchEnd", []); await p.waitForTimeout(500);
+  };
+  await drag("h", "c", 10);
   o = await order(p);
-  ok(o.slice(0, 2).join() === "レポートを出す,ESを書く" && (await todo(p, "c")).rank === 1 && (await todo(p, "h")).rank === 2 && (await toast(p)).includes("順番を変えました") && await p.evaluate(() => document.activeElement?.dataset?.grip) === "h", "③ ↓ on ESを書く: moved, ranks kept, focus kept", o);
-  // a drag within きょう: 電気代を払う above 数学の課題
-  const g = await p.locator('[data-grip="b"]').boundingBox(), g2 = await p.locator('[data-grip="a"]').boundingBox();
-  await p.mouse.move(g.x + g.width / 2, g.y + g.height / 2); await p.mouse.down();
-  for (let k = 1; k <= 8; k++) { await p.mouse.move(g.x + g.width / 2, g.y + g.height / 2 - ((g.y - g2.y) * k) / 8); await p.waitForTimeout(30); }
-  await p.mouse.up(); await p.waitForTimeout(400);
+  ok(o.slice(0, 2).join() === "レポートを出す,ESを書く" && (await todo(p, "c")).rank === 1 && (await todo(p, "h")).rank === 2 && (await toast(p)).includes("順番を変えました") && !(await p.evaluate(() => document.getElementById("todoMenu").open)), "③ ESを書く held down and moved below レポートを出す: moved, ranks kept, no menu", o);
+  // within きょう: 電気代を払う above 数学の課題
+  await drag("b", "a", -10);
   o = await order(p);
-  ok(o.indexOf("電気代を払う") < o.indexOf("数学の課題") && (await todo(p, "b")).rank === 1 && (await todo(p, "a")).rank === 2, "③ dragged: 電気代を払う first in きょう", o);
-  await p.click("#tdSortDone"); await p.waitForTimeout(300);
-  ok(!(await p.evaluate(() => window.__td.sort())) && await p.isVisible("#todoWeek") && await p.locator(".td-grip").count() === 0 && !(await p.isDisabled("#todoSearch")), "③ 終わる");
+  ok(o.indexOf("電気代を払う") < o.indexOf("数学の課題") && (await todo(p, "b")).rank === 1 && (await todo(p, "a")).rank === 2, "③ held and moved: 電気代を払う first in きょう", o);
+  await p.reload(); await p.waitForTimeout(900);
   o = await order(p);
-  ok(o.indexOf("電気代を払う") < o.indexOf("数学の課題") && o.indexOf("レポートを出す") < o.indexOf("ESを書く"), "③ the order stays", o);
+  ok(o.indexOf("電気代を払う") < o.indexOf("数学の課題") && o.indexOf("レポートを出す") < o.indexOf("ESを書く"), "③ the order stays (opened again)", o);
   // ⑨ 週の見通し
   await p.click("#todoWeek"); await p.waitForTimeout(600);
   const wk = await txt(p, "#tdPanelBody");

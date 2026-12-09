@@ -2,9 +2,10 @@
 // 「最近開いたToDo（…）」, though ToDos were opened before (this device's td12Recent, kept as it was) and are opened now, nor
 // with a list chosen; できることの一覧's ふりかえる no 最近開いたToDo row. A ToDo's sheet opened is noted no more (td12Recent
 // left as it was). A ToDo's sheet as before (its name, 数える and 関連), a change in it saved; その他's others kept (期限切れを
-// 1件ずつ片づける, ToDoの記録 and its panel, 完了のふりかえり, きょうのToDoを画像で送る, 最近削除したToDo, a list's メモ and
+// 1件ずつ片づける, ToDoの記録 and its panel, 完了のふりかえり, きょうのToDoを画像で送る, a list's メモ and
 // 複製); a ひみつ ToDo's name still hidden in the list; the ToDos and the list as they were. No sideways scroll at 320 wide;
 // no errors; the real notification server never asked
+// (その他's 最近削除したToDo, kept here till 2026-12-09: taken off then at the user's call, suites/todonotrash; checked absent now)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -57,7 +58,7 @@ async function device(b, width = 393) {
   let m = await menu(p);
   ok(m.msg === "ToDo" && noRecent(m), "1. ぜんぶ's その他: no 「最近開いたToDo」 (three opened before)", m);
   ok(["ToDoの記録", "完了のふりかえり", "きょうのToDoを画像で送る", "できることの一覧"].every((w) => m.items.includes(w))
-    && m.items.some((t) => t.startsWith("期限切れを1件ずつ片づける")) && m.items.some((t) => t.startsWith("最近削除したToDo")), "1. the others kept", m.items);
+    && m.items.some((t) => t.startsWith("期限切れを1件ずつ片づける")) && !m.items.some((t) => t.startsWith("最近削除したToDo")), "1. the others kept (no 最近削除したToDo: taken off, 2026-12-09)", m.items);
 
   // 2. ToDos opened: their sheets as before; noted no more (td12Recent as it was); その他 still without it
   const sa = await sheet(p, "a");

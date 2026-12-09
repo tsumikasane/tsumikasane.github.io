@@ -3559,7 +3559,8 @@ ul.list li.rec8-cmp::before { display: none; }
 }
 @keyframes ts-fall { to { transform: translateY(50%); } }
 @keyframes ts-rise { to { transform: translateY(-50%); } }
-/* ToDo その2 ①〜⑩ (2026-11-11). ③ 並べ替え: ≡ at a row's end, the check put by; the row lifted while it is dragged */
+/* ToDo その2 ①〜⑩ (2026-11-11). ③ 並べ替え: ≡ at a row's end, the check put by; the row lifted while it is dragged (and,
+   since 2026-12-09, while a row held down is up, todoLiftable: ≡'s way in taken off then) */
 #todoList.sorting .check { opacity: .35; }
 #todoList > li > .td-grip { position: relative; z-index: 1; margin-block: -10px; margin-inline-end: calc(-1 * var(--space-2)); touch-action: none; } /* (over the name's whole-row press) */
 #todoList > li { transition: transform .2s ease; }
@@ -7666,8 +7667,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
              user's call: each label made a tab): ぜんぶ, then each list with how many are still to do there, the one pressed
              showing only its own; ＋ makes a new list (renderTodoTabs). They are すべて's 種類 (the bar at the foot) -->
         <div class="td-tabs" role="group" aria-label="リストで分ける" id="todoTabs"></div>
-        <!-- 編集: the lists' and labels' settings (the gear that was by ＋); その他: 最近削除したToDo, and deleting the done ones
-             (集中, the focus timer with no ToDo, was taken out at the user's call, 2026-11-21) -->
+        <!-- 編集: the lists' and labels' settings (the gear that was by ＋); その他: deleting the done ones (its 最近削除したToDo:
+             taken off at the user's call, 2026-12-09, tools/REMOVED.md) (集中, the focus timer with no ToDo, was taken out at
+             the user's call, 2026-11-21) -->
         <div class="td-tools">
           <button type="button" class="td-tool" id="todoWeek" aria-haspopup="dialog" aria-label="これから1週間のToDoを見る"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-cal-week"/></svg>見通し</button><button type="button" class="td-tool" id="todoSettings" aria-haspopup="dialog" aria-label="リストとラベルを編集"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-list"/></svg>編集</button>
           <button type="button" class="td-tool" id="todoMore" aria-haspopup="dialog"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-more"/></svg>その他</button>
@@ -10891,7 +10893,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   let viewMonth = monthOf(todayKey);
   const todoFilter = "all"; // ToDo's list shows them all (the user's call: the bar that changed it was taken out)
   let todoQuery = ""; // the words ToDo's list is narrowed to, each of them in a ToDo's name or memo (none: all of it)
-  let trashOf = null; // 最近削除した項目 opened from ToDo's page shows its ToDos alone ("todos"), and goes back there; null: all, from 記録
+  // 最近削除した項目 opened from a deleted ToDo's block shows its ToDos alone ("todos"); null: all, from 記録. (From ToDo's
+  // その他 too, going back there, till its 最近削除したToDo was taken off at the user's call, 2026-12-09, tools/REMOVED.md:
+  // parentOf's "todo" for it left, nothing going there now)
+  let trashOf = null;
   let trashBack = null; // and the page it goes back to when not that one: つみかさね, opened from a deleted one's block
   let recListBack = null; // a record's entries opened from つみかさね's 設定: back there, not to 記録
   let trashMark = null, trashMarkScroll = false; // the deleted one opened from つみかさね's block: lit in the list, brought into sight once
@@ -12083,16 +12088,16 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   // ToDo's tab says how many are 期限切れ or due きょう (the user's call: from another page they went unseen), done ones
   // not counted; read out with the tab's name
-  // 最近削除したToDo (from その他): how many there are, and the page itself
-  const todoTrashN = () => deleted.items.filter((t) => t.data && t.store === "todos").length;
-  function openTodoTrash() { trashOf = "todos"; trashBack = null; renderTrash(); showTab("trash"); }
+  // (最近削除したToDo（○ 件）, その他's way to 最近削除した項目 with the ToDos alone: taken off at the user's call, 2026-12-09,
+  // tools/REMOVED.md, with what counted them and opened it. A ToDo deleted goes there as before: 記録's 最近削除した項目,
+  // and a deleted ToDo's block's 最近削除したToDoで見る (つみかさね), open it still)
   // ---------- ToDo's lists as tabs, 編集 and その他 (the user's call: as a ToDo app they showed) ----------
   // over the list: すべて, then each list in the settings' order, each with how many are still to do there; one pressed
   // shows only its ToDos (kept on this device: the same tab as the page opens again), ＋ makes a new list, and a list
   // deleted gives すべて back. The lists are ToDo's own, apart from its labels (the user's call: each label made a tab,
   // and each tab a label). 編集 is the lists' and labels' settings (todoSettings, the gear that was by ＋); その他 what
-  // acts on the list: 最近削除したToDo, and the done ones of the tab showing deleted (with 元に戻す, in place of a second
-  // press)
+  // acts on the list: the done ones of the tab showing deleted (with 元に戻す, in place of a second press; 最近削除したToDo
+  // there too till 2026-12-09)
   const TODO_TAB_KEY = LS_PREFIX + "todoTab";
   let todoTab = (() => { try { return localStorage.getItem(TODO_TAB_KEY) || ""; } catch { return ""; } })();
   // すべて・完了 (the user's call, 2026-11-22: as 目標's 進行中・達成, in the page's own bar at the foot): すべて has those
@@ -12141,7 +12146,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   $("todoMore").addEventListener("click", () => {
     if (todoMenu.open || sheetEl.open) return;
-    const done = todos.items.filter((t) => t.done && inTodoTab(t) && !tdGoneToDone(t) && !(todoFive && td5CheckList(t) && !t.ckOff)), gone = todoTrashN(), name = todoTab ? todoLists.get(todoTab)?.name : ""; // (すべて: the done ones are in 完了)
+    const done = todos.items.filter((t) => t.done && inTodoTab(t) && !tdGoneToDone(t) && !(todoFive && td5CheckList(t) && !t.ckOff)), name = todoTab ? todoLists.get(todoTab)?.name : ""; // (すべて: the done ones are in 完了)
     const item = (text, go, danger = false) => el("button", { type: "button", class: "ask-btn" + (danger ? " danger" : ""), onclick: (ev) => {
       if (!todoMenuDown && ev.detail !== 0) return;
       todoMenu.close(); go();
@@ -12150,7 +12155,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       todayTwo && todos.items.some((t) => !t.done) ? item("きょうやるを選ぶ", () => openTdPanel("pick", false)) : null, // (きょうやるを朝に選ぶ)
       todos.items.some((t) => !t.done) ? item("あしたやるを選ぶ", () => openTdPanel("tmr10", false)) : null, // (その10 ③)
       // (⑤ 選択して、まとめて変える: taken out at the user's call, 2026-12-06, tools/REMOVED.md)
-      todos.items.some((t) => !t.done) ? item("並べ替える", () => tdSortStart()) : null, // (その2 ③)
+      // (その2 ③ 並べ替える: taken off at the user's call, 2026-12-09, tools/REMOVED.md; a row held down and moved up or
+      // down takes its place instead, todoLiftable)
       item("きょうの時間割を作る", () => openTdPanel("plan", false)), // (その3 ⑧)
       todoFour ? td4MoreItems(item) : null, // (その4 ② すき間時間, ⑨ やったこと, ⑩ 日記, ⑥ 買い物リスト)
       todoFive ? td5MoreItems(item) : null, // (その5 ⑥ 間に合うか, ⑤ チェックリスト)
@@ -12177,7 +12183,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       todoTwelve ? td12MoreItems(item) : null, // (その12 ⑨ 期限切れを片づける, ⑤ 記録; ③ taken out 2026-11-24, ⑦ 印刷 and ⑥ 最近開いた 2026-12-06)
       (() => { const n = tdStaleList().length; return n ? item(`手つかずのToDoを見直す（${n} 件）`, () => openTdPanel("stale", false)) : null; })(), // (その2 ⑧)
       // (その2 ⑩ ToDoを文字で送る: taken out at the user's call, 2026-12-06, tools/REMOVED.md)
-      item(gone ? `最近削除したToDo（${gone} 件）` : "最近削除したToDo", openTodoTrash),
+      // (最近削除したToDo（○ 件）: taken off at the user's call, 2026-12-09, tools/REMOVED.md)
       done.length ? item(`完了した ${done.length} 件を削除`, () => removeWithUndo(todos, done.map((t) => t.id), `完了したToDoを ${done.length} 件削除しました`), true) : null);
     todoMenuDown = false;
     todoMenu.showModal();
@@ -12193,6 +12199,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     mi.parentElement.append(el("span", { class: "sr-only badge-sr" }, `、期限切れときょう ${n} 件`));
   }
   function renderTodos() {
+    // (a row held up or being moved: the list drawn again once it is let go, its rows being those it moves among)
+    if (tdDrag || todoHold?.lifted) { tdRedrawLater = true; return; }
+    tdRedrawLater = false;
     renderTodoBadge(); renderTodoTabs();
     td9Sync(); // (その9 ①⑧⑨)
     if (todoFour) draw(td4Paint); // (その4 ①⑤⑥⑧ over the list)
@@ -12492,28 +12501,76 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // on already left out, as in the swipe), 複製 and 削除 (この回を削除 too, for a repeat that goes on), each with 元に戻す;
   // a done one, 未完了に戻す, 複製 and 削除. The finger moving (a scroll, a swipe) opens nothing, nor a link in its memo,
   // which keeps its own. From a keyboard or VoiceOver, its sheet does the same
+  // A row still to do with another under its heading, held down (by a finger, or the mouse), is lifted instead (the
+  // user's call, 2026-12-09: その他's 並べ替える taken off, a row moved by holding it): moved up or down then, it takes its
+  // place among them, as ≡ did (tdDragFrom: its place kept as rank, before the 期限 in its heading); let go where it was,
+  // a finger's opens its menu as the hold did, the mouse's is its click. Not while words are looked for, nor in an order
+  // of another kind or in groups (その4 ① 並べ方, その11 まとめ方), where a place moved to wouldn't show: there, the menu at
+  // once as before
   const todoMenu = $("todoMenu");
-  let todoHold = null, todoMenuDown = false; // the hold going on; whether a press has begun on the menu since it opened
+  // the hold going on (lifted: the row up, to be moved); whether a press has begun on the menu since it opened; the list
+  // to be drawn again once the row is let go (renderTodos)
+  let todoHold = null, todoMenuDown = false, tdRedrawLater = false;
   const heldRow = (ev) => { const li = ev.target.closest("#todoList > li"); return li && !tdSort && todoRows.has(li) && !ev.target.closest("a[href], .td-steps, .td-thumbs, .td-steps-btn") ? li : null; }; // (②⑩ not on a step or a photo)
-  const dropHold = () => { clearTimeout(todoHold?.timer); todoHold = null; };
+  const todoLiftable = (li) => li.isConnected && !tdSort && !!li.querySelector(":scope > .swipe-acts") && !(todoQuery.trim() && !(todayTwo && tdFocusOn()))
+    && !(todoFour && !tdFocusOn() && td4View().sort) && !(todoEleven && td11Group()) && tdSectionRows(li).length > 1;
+  const tdRedraw = () => { if (tdRedrawLater && !tdDrag && !todoHold?.lifted) renderTodos(); };
+  function dropHold() {
+    const h = todoHold;
+    clearTimeout(h?.timer); todoHold = null;
+    if (h?.lifted && tdDrag?.li !== h.li) { h.li.classList.remove("lifted"); tdRedraw(); }
+  }
   todoListEl.addEventListener("pointerdown", (ev) => {
     dropHold();
-    const li = heldRow(ev);
-    if (!li || ev.pointerType === "mouse" || !ev.isPrimary || ev.target.closest(".swipe-acts")) return;
-    todoHold = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, timer: setTimeout(() => { todoHold = null; openTodoMenu(li); }, 500) };
+    if (ev.isPrimary && tdDrag && tdDrag.pid !== ev.pointerId) tdSortEnd({ type: "pointercancel" }); // (one whose letting go never came)
+    const li = heldRow(ev), mouse = ev.pointerType === "mouse";
+    if (!li || !ev.isPrimary || ev.target.closest(".swipe-acts") || (mouse && (ev.button !== 0 || !todoLiftable(li)))) return;
+    const h = todoHold = { id: ev.pointerId, li, mouse, x: ev.clientX, y: ev.clientY, lifted: false, timer: setTimeout(() => {
+      if (todoHold !== h) return;
+      if (!todoLiftable(li)) { // (nothing to move among, or the list drawn again under the finger: the menu at once, as before)
+        todoHold = null;
+        const id = todoRows.get(li)?.id, now = li.isConnected ? li : [...todoListEl.children].find((r) => todoRows.get(r)?.id === id);
+        if (!mouse && now) openTodoMenu(now);
+        return;
+      }
+      h.lifted = true;
+      closeRow(); rowSwipe = null; // a swipe the hold began goes no further
+      li.classList.add("lifted");
+      navigator.vibrate?.(15);
+    }, 500) };
   });
   todoListEl.addEventListener("pointermove", (ev) => {
-    if (todoHold && ev.pointerId === todoHold.id && Math.hypot(ev.clientX - todoHold.x, ev.clientY - todoHold.y) > 10) dropHold();
+    const h = todoHold;
+    if (!h || ev.pointerId !== h.id) return;
+    const far = Math.hypot(ev.clientX - h.x, ev.clientY - h.y);
+    if (!h.lifted) { if (far > 10) dropHold(); return; }
+    if (tdDrag || far < 6) return;
+    try { h.li.setPointerCapture(ev.pointerId); } catch {}
+    tdDragFrom(h.li, todoRows.get(h.li)?.id, ev.pointerId, h.y, ev.clientY);
   });
-  for (const type of ["pointerup", "pointercancel"]) todoListEl.addEventListener(type, dropHold);
+  // let go: moved, in its place (tdSortEnd, after this); where it was, a finger's menu. The click it ends with does nothing
+  todoListEl.addEventListener("pointerup", (ev) => {
+    const h = todoHold;
+    if (!h || ev.pointerId !== h.id) return;
+    if (!h.lifted) { dropHold(); return; }
+    clearTimeout(h.timer); todoHold = null;
+    if (tdDrag) { rowTapGone = ev.timeStamp; return; }
+    h.li.classList.remove("lifted");
+    if (!h.mouse) { rowTapGone = ev.timeStamp; openTodoMenu(h.li, true); }
+    tdRedraw();
+  });
+  todoListEl.addEventListener("pointercancel", (ev) => { if (todoHold && ev.pointerId === todoHold.id) dropHold(); });
+  // while a row is up, the page doesn't scroll under the finger
+  todoListEl.addEventListener("touchmove", (ev) => { if (todoHold?.lifted || tdDrag) ev.preventDefault(); }, { passive: false });
   todoListEl.addEventListener("contextmenu", (ev) => {
     const li = heldRow(ev);
     if (!li) return;
     ev.preventDefault(); // the menu in place of the browser's own
+    if (todoHold && !todoHold.mouse) return; // (a finger's long press, as Android has it: the hold above goes on)
     dropHold();
     openTodoMenu(li);
   });
-  function openTodoMenu(li) {
+  function openTodoMenu(li, lifted = false) {
     const r = todoRows.get(li), t = r && todos.get(r.id);
     if (!t || todoMenu.open || sheetEl.open) return;
     closeRow(); rowSwipe = null; // a swipe the hold began goes no further
@@ -12561,7 +12618,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     todoMenuDown = false;
     todoMenu.showModal();
     $("todoMenuNo").focus();
-    navigator.vibrate?.(15);
+    if (!lifted) navigator.vibrate?.(15); // (lifted, it was felt then)
   }
   todoMenu.addEventListener("pointerdown", () => { todoMenuDown = true; });
   $("todoMenuNo").addEventListener("click", (ev) => { if (todoMenuDown || ev.detail === 0) todoMenu.close(); });
@@ -25137,7 +25194,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月9日 22:57"; // 2cef2887 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月9日 23:35"; // 9acd9ef3 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -31688,7 +31745,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ③ an order of one's own (the user's call): from その他, each row still to do has ≡ at its end, dragged up or down in its
   // heading (or moved with ↑ ↓ on it); its place is kept as rank, which comes before the 期限 in its heading.
-  // Ones never moved come after, in the order they had. 終わる, or another page, ends it
+  // Ones never moved come after, in the order they had. 終わる, or another page, ends it. (Its way in, その他's 並べ替える:
+  // taken off at the user's call, 2026-12-09, tools/REMOVED.md; nothing turns it on now. A row held down and moved takes
+  // its place with the same drag, tdDragFrom)
   let tdSort = false, tdDrag = null;
   function tdSortStart() {
     tdSort = true; closeRow();
@@ -31706,12 +31765,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     else document.querySelector("#sec-todo .td-tools").hidden = false;
   }
   $("tdSortDone").addEventListener("click", () => { tdSort = false; renderTodos(); });
-  // the rows of the heading a row is under, those still to do
+  // the rows of the heading a row is under, those still to do (≡ on them, or the swipe's buttons behind them)
   function tdSectionRows(li) {
     let a = li;
     while (a.previousElementSibling && !a.previousElementSibling.classList.contains("dayhead")) a = a.previousElementSibling;
     const out = [];
-    for (let r = a; r && !r.classList.contains("dayhead"); r = r.nextElementSibling) if (r.querySelector(".td-grip")) out.push(r);
+    for (let r = a; r && !r.classList.contains("dayhead"); r = r.nextElementSibling) if (r.querySelector(":scope > .td-grip, :scope > .swipe-acts")) out.push(r);
     return out;
   }
   const tdRank = (t) => (Number.isFinite(t.rank) ? t.rank : Infinity);
@@ -31737,12 +31796,17 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function tdSortDrag(ev, id) {
     if (ev.button !== 0 || tdDrag) return;
     ev.preventDefault();
-    const li = ev.currentTarget.closest("li"), rows = tdSectionRows(li), box = (r) => r.getBoundingClientRect();
     try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch {}
-    tdDrag = { id, li, rows, from: rows.indexOf(li), to: rows.indexOf(li), pid: ev.pointerId, y: ev.clientY, py: ev.clientY, sy: scrollY,
+    tdDragFrom(ev.currentTarget.closest("li"), id, ev.pointerId, ev.clientY);
+  }
+  // a row taken up and moved under its heading, from where it was pressed (y; the finger now at py): by ≡, or held down
+  function tdDragFrom(li, id, pid, y, py = y) {
+    const rows = tdSectionRows(li), box = (r) => r.getBoundingClientRect();
+    tdDrag = { id, li, rows, from: rows.indexOf(li), to: rows.indexOf(li), pid, y, py, sy: scrollY,
       mids: rows.map((r) => box(r).top + scrollY + box(r).height / 2), top: box(li).top + scrollY, h: box(li).height,
       lo: box(rows[0]).top + scrollY, hi: box(rows[rows.length - 1]).bottom + scrollY };
     li.classList.add("lifted"); $("todoList").classList.add("dragging");
+    if (py !== y) tdSortPlace();
     tdDrag.raf = requestAnimationFrame(tdSortScroll);
   }
   function tdSortPlace() {
@@ -31771,9 +31835,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     cancelAnimationFrame(d.raf);
     tdDrag = null;
     $("todoList").classList.remove("dragging");
-    if (ev.type === "pointerup" && d.to !== d.from) { tdSortMove(d.rows.map((r) => todoRows.get(r).id), d.from, d.to); return; }
     d.li.classList.remove("lifted");
     for (const r of d.rows) r.style.transform = "";
+    if (ev.type === "pointerup" && d.to !== d.from) tdSortMove(d.rows.map((r) => todoRows.get(r).id), d.from, d.to); // (drawn again in the order it makes)
+    tdRedraw();
   }
   $("todoList").addEventListener("pointermove", (ev) => { if (tdDrag?.pid === ev.pointerId) { tdDrag.py = ev.clientY; tdSortPlace(); } });
   $("todoList").addEventListener("pointerup", tdSortEnd);
@@ -45570,7 +45635,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["取り組む", []], // (集中する once: 集中タイマー・5分だけ, 1件に集中する画面, 思いついたこと, 集中の音 taken out at the user's call, 2026-11-21)
       // (整理する's さっきの操作: taken out at the user's call, 2026-12-06)
       ["整理する", [["リスト・ラベル", "「編集」。リストは色や順番を決めたり、しまったりできます"], ["絞り込みと並べ方", "探す欄の横のボタン。自分の絞り込みも作れます"],
-        ["並べ替え", "「その他」"], ["ボード", "「その他」"], ["あとで・いつかやる", "長押し"], ["返事待ち・人に頼む", "長押し"],
+        ["並べ替え", "長押しして上下に動かす"], ["ボード", "「その他」"], ["あとで・いつかやる", "長押し"], ["返事待ち・人に頼む", "長押し"],
         ["順番", "長押しの「このあとにやるToDoを追加」、またはToDoの画面の「前のToDo」"], ["サブタスク", "ToDoの画面。サブタスクごとに期限も付けられます"],
         ["やめた", "長押しの「やめる」。削除しないで残します"], ["手つかずの見直し", "「その他」"], ["ページに出すもの", "「編集」。一覧の上のカードを出す・出さないを選べます"], ["区切りをたたむ", "一覧の見出し（きょう・これから・完了など）を押す"], ["サブタスクの並べ替え", "ToDoの画面のサブタスクの「並べ替える」"], ["右にスワイプで完了", "行を右にスワイプして離します。「編集」でオフにもできます"], ["まとめ方", "探す欄の横のボタン。リスト・ラベル・場所で分けます"], ["売り場ごと", "買い物リストで。長押しの「売り場を変える」で直せます"], ["繰り返しのToDo", "「その他」。間隔・次の回・連続をまとめて"]]],
       ["ふりかえる", [["完了のふりかえり", "「その他」。週・月の数、はかどる時間帯、この1年"], ["経過メモ", "ToDoの画面。日付つきで書き足せます"],

@@ -123,16 +123,16 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00");
   const after = (await W(p, "risk")).find((x) => x.d === "2026-11-12");
   ok(after && before && after.work === before.work + 600 && after.n === before.n + 1, "⑥ 返事待ち and a checklist's left out; one not begun yet counted (its 期限 needs the time too)", [before, after]);
 
-  // ---- ⑦ すっきり, but not while putting in order (nor while picking, till ToDo's ⑤ was taken out, 2026-12-06)
+  // ---- ⑦ すっきり (not while putting in order, till its way in, その他's 並べ替える, was taken off at the user's call,
+  // 2026-12-09, tools/REMOVED.md: a row held down and moved instead, suites/todoholdsort; nor while picking, till ToDo's ⑤
+  // was taken out, 2026-12-06)
   await p.click("#td4View"); await p.waitForTimeout(500);
   await p.locator(".td4-opt", { hasText: "すっきり" }).click(); await p.waitForTimeout(300);
   await p.click("#sheetDone"); await p.waitForTimeout(400);
   const compact = () => p.evaluate(() => document.getElementById("todoList").classList.contains("td5-compact"));
   ok(await compact(), "⑦ すっきり");
-  await menu(p, "並べ替える");
-  ok(await p.isVisible("#tdSortHead") && !(await compact()), "⑦ not while putting in order");
-  await p.click("#tdSortDone"); await p.waitForTimeout(400);
-  ok(await compact(), "⑦ すっきり again once done");
+  const items7 = await menuItems(p);
+  ok(items7.length > 3 && !items7.includes("並べ替える") && !(await p.isVisible("#tdSortHead")) && await compact(), "⑦ その他: no 並べ替える (taken off, 2026-12-09); すっきり as it was", items7);
 
   // ---- ⑧ the calendar's months: October's done ones, December, a day pressed twice
   await p.click("#todoWeek"); await p.waitForTimeout(600);

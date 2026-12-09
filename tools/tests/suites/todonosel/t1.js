@@ -1,8 +1,10 @@
 // ToDo (the user's call, 2026-12-06: 「Todoのその他の「選択して、まとめて変える」機能を削除して」, asked twice): no
 // 選択して、まとめて変える in その他 nor in a row's menu (長押し), no head (すべて選択・○件を選択・終わる) nor bar (期限・リスト・
-// 完了・削除・その他) for it, and できることの一覧's 整理する: 並べ替え, 「その他」. A row's ring still 完了にする and its name
-// opens it; its サブタスク (1/2), 期限切れ's きょうに移す and 並べ替える (≡, 終わる) as before; the ToDos and the list as they
-// were. No sideways scroll at 320 wide; no errors; the real notification server never asked
+// 完了・削除・その他) for it, and できることの一覧's 整理する: 並べ替え, 「長押しして上下に動かす」 (「その他」 till 2026-12-09). A
+// row's ring still 完了にする and its name opens it; its サブタスク (1/2) and 期限切れ's きょうに移す as before; the ToDos and
+// the list as they were. No sideways scroll at 320 wide; no errors; the real notification server never asked. (その他's
+// 並べ替える (≡, 終わる), checked here as kept till then: taken off at the user's call, 2026-12-09, a row held down and
+// moved instead, suites/todoholdsort; a row held down here, alone under its heading: its menu at once, without 選択して)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -55,10 +57,10 @@ async function device(b, width = 393) {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. その他: no 選択して、まとめて変える; 並べ替える and the others kept
+  // 1. その他: no 選択して、まとめて変える; the others kept (並べ替える: taken off, 2026-12-09)
   let m = await menu(p);
   ok(m.length > 10 && !gone(m), "1. その他: no 選択して、まとめて変える", m);
-  ok(["並べ替える", "完了のふりかえり", "できることの一覧"].every((w) => m.includes(w)), "1. 並べ替える and the others kept", m);
+  ok(["完了のふりかえり", "できることの一覧"].every((w) => m.includes(w)) && !m.includes("並べ替える"), "1. the others kept (並べ替える taken off, 2026-12-09)", m);
 
   // 2. a row's menu (長押し): none there either; 複製, 削除, あしたに移す, ほかのToDoのサブタスクにする kept
   m = await menu(p, "a");
@@ -78,13 +80,17 @@ async function device(b, width = 393) {
   ok(await p.evaluate(() => document.getElementById("daySheet").open), "3. a row's name opens it");
   await sheetShut(p);
 
-  // 4. 並べ替える: ≡ on the 4 to do, the tools put away; 終わる: the tools back
-  await p.click("#todoMore"); await wait(p, 400);
-  await p.locator("#todoMenuGroup button", { hasText: "並べ替える" }).first().click(); await wait(p, 500);
+  // 4. (並べ替える, ≡ and 終わる: taken off at the user's call, 2026-12-09) e, alone under 期限なし, held down by a finger:
+  // its menu at once (nothing to move among), without 選択して; nothing picked, the tools kept (no ≡ nor 終わる)
+  const cdp = await p.context().newCDPSession(p), touch = (type, pts) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts });
+  const pt = await rowOf("e").evaluate((li) => { const r = li.getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) }; });
+  await touch("touchStart", [pt]); await wait(p, 650);
+  m = await p.evaluate(() => (document.getElementById("todoMenu").open ? [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent.trim()) : []));
   s = await look(p);
-  ok(await p.isVisible("#tdSortHead") && (await p.locator("#todoList .td-grip").count()) === 4 && !s.tools, "4. 並べ替える: ≡ on the 4 to do, the tools put away", s);
-  await p.click("#tdSortDone"); await wait(p, 400);
-  ok(!(await p.isVisible("#tdSortHead")) && (await look(p)).tools, "4. 終わる: the tools back");
+  await touch("touchEnd", []); await wait(p, 400);
+  ok(m.length > 10 && !gone(m) && m.includes("削除"), "4. e held down (alone under 期限なし): its menu at once, without 選択して", m);
+  ok(!s.head && !s.bar && !s.selecting && !s.picked && s.tools && !(await p.isVisible("#tdSortHead")), "4. nothing picked, the tools kept (no ≡ nor 終わる)", s);
+  await p.keyboard.press("Escape"); await wait(p, 400);
 
   // 5. できることの一覧: 整理する's 並べ替え, 「その他」; no まとめて変える
   await p.click("#todoMore"); await wait(p, 400);
@@ -92,7 +98,7 @@ async function device(b, width = 393) {
   const guide = await p.evaluate(() => document.getElementById("tdPanelBody")?.innerText || "");
   const all = await p.evaluate(() => document.getElementById("tdPanelBody")?.textContent || ""); // hidden parts too
   const at = guide.indexOf("整理する");
-  ok(at >= 0 && !all.includes("まとめて変える") && /\n並べ替え\n「その他」\nボード\n/.test(guide), "5. できることの一覧: 並べ替え 「その他」, no まとめて変える", guide.slice(at, at + 160));
+  ok(at >= 0 && !all.includes("まとめて変える") && /\n並べ替え\n長押しして上下に動かす\nボード\n/.test(guide), "5. できることの一覧: 並べ替え 「長押しして上下に動かす」 (「その他」 till 2026-12-09), no まとめて変える", guide.slice(at, at + 160));
   await sheetShut(p);
 
   // 6. the ToDos and the list as they were; no errors, the real notification server never asked

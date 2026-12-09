@@ -1,9 +1,10 @@
 // ToDo (the user's call, 2026-12-06: 「Todoのその他の「Todoを印刷する」機能を削除して」, asked twice): その他 has no
 // 「ToDoを印刷する」, nor with a list chosen its 「「…」を印刷する」, and できることの一覧's ほかとつなぐ no 印刷 row
 // (「「その他」。一覧を紙やPDFにできます」); the browser's print never called, no page for paper made. その他's others kept
-// (ToDoの記録, 完了のふりかえり, きょうのToDoを画像で送る, 最近削除したToDo, a list's メモ and 複製), and a ひみつ ToDo's name
+// (ToDoの記録, 完了のふりかえり, きょうのToDoを画像で送る, a list's メモ and 複製), and a ひみつ ToDo's name
 // still hidden in the list; the ToDos and lists as they were. No sideways scroll at 320 wide; no errors; the real
 // notification server never asked
+// (その他's 最近削除したToDo, kept here till 2026-12-09: taken off then at the user's call, suites/todonotrash; checked absent now)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -46,7 +47,7 @@ async function device(b, width = 393) {
   // 1. ぜんぶ: no ToDoを印刷する; ToDoの記録, 完了のふりかえり, きょうのToDoを画像で送る and the others kept
   let m = await menu(p);
   ok(m.msg === "ToDo" && m.items.length > 0 && !m.items.some((t) => t.includes("印刷")), "1. ぜんぶ's その他: no ToDoを印刷する", m);
-  ok(["ToDoの記録", "完了のふりかえり", "きょうのToDoを画像で送る", "できることの一覧"].every((w) => m.items.includes(w)) && m.items.some((t) => t.startsWith("最近削除したToDo")), "1. the others kept", m.items);
+  ok(["ToDoの記録", "完了のふりかえり", "きょうのToDoを画像で送る", "できることの一覧"].every((w) => m.items.includes(w)) && !m.items.some((t) => t.startsWith("最近削除したToDo")), "1. the others kept (no 最近削除したToDo: taken off, 2026-12-09)", m.items);
   ok(!(await p.evaluate(() => document.getElementById("todoMenu").open)), "1. その他 closed again");
 
   // 2. a list chosen: no 「買い物」を印刷する; its メモ and 複製 kept, the words at the top its name

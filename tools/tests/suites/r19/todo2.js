@@ -70,10 +70,12 @@ async function putBack(p, kept) {
   await p.keyboard.press("Escape"); await p.waitForTimeout(600);
 
   // ⑤ several at once (選択して、まとめて変える: taken out at the user's call, 2026-12-06, tools/REMOVED.md): not in その他
-  // nor in a row's menu, no bar or head for it; a row's ring checks it off and its name opens it, as before; the ToDos kept
+  // nor in a row's menu, no bar or head for it; a row's ring checks it off and its name opens it, as before; the ToDos kept.
+  // (その他's 並べ替える, there till then: taken off at the user's call, 2026-12-09, a row held down and moved instead,
+  // suites/todoholdsort)
   await p.click("#todoMore"); await p.waitForTimeout(300);
   const more = await menu(p);
-  ok(!more.some((w) => w.includes("選択して") || w.includes("まとめて変える")) && more.includes("並べ替える") && more.includes("完了のふりかえり") && !more.some((w) => w.includes("集中タイマー")), "⑤ その他: no 選択して、まとめて変える (taken out, 2026-12-06); 並べ替える, ⑦ there (the timer taken out, 2026-11-21)", more);
+  ok(!more.some((w) => w.includes("選択して") || w.includes("まとめて変える")) && !more.includes("並べ替える") && more.includes("完了のふりかえり") && !more.some((w) => w.includes("集中タイマー")), "⑤ その他: no 選択して、まとめて変える (taken out, 2026-12-06) nor 並べ替える (taken off, 2026-12-09); ⑦ there (the timer taken out, 2026-11-21)", more);
   await p.keyboard.press("Escape"); await p.waitForTimeout(400);
   await p.evaluate(() => document.querySelector('#todoList [data-check="b"]').closest("li").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))); await p.waitForTimeout(300);
   const rowMenu = await menu(p);
