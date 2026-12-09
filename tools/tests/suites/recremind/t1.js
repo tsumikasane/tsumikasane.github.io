@@ -77,7 +77,8 @@ const OLD = [
   ok(JSON.stringify(st.times) === '["12:00","21:00"]' && st.add && await p.evaluate(() => document.activeElement?.classList.contains("rec-remind-add")), "× : that one gone, 時刻を追加 back, the focus on it", st.times);
   await p.evaluate(() => document.getElementById("recRemindOn").scrollIntoView({ block: "center" })); await p.locator("#recRemindOn").click({ force: true }); // (in the middle first: not under the sheet's head) await p.waitForTimeout(300);
   st = await state(p);
-  ok(!st.on && st.off && (await setting(p, "recRemind")).on === false && st.foot.startsWith("決めた時刻に、毎日記録するもののうち"), "off: saved, the times greyed, what it does said", st);
+  // (the words on what it does, while it is off, taken out at the user's call, 2026-12-09, tools/REMOVED.md: nothing there)
+  ok(!st.on && st.off && (await setting(p, "recRemind")).on === false && st.foot === "", "off: saved, the times greyed, no words on what it does", st);
   ok((await alarms(p)).length === 0, "off: none");
   await p.evaluate(() => document.getElementById("recRemindOn").scrollIntoView({ block: "center" })); await p.locator("#recRemindOn").click({ force: true }); // (in the middle first: not under the sheet's head) await p.waitForTimeout(300);
   // none picked: said
@@ -198,7 +199,8 @@ const OLD = [
     && !qg.includes("ぜんぶできるまで「まだ」") && !qg.includes("ホーム画面のアイコンに「1」"), "on: no words on what comes when, nor on the icon's 1", { foot: qs.foot });
   ok((await alarms(q)).some((a) => a.tag.startsWith("rec-remind:") || a.tag.startsWith("tsumi-remind:")), "on: the notifications made as before");
   await q.click("#recRemindOn"); await q.waitForTimeout(400);
-  ok((await state(q)).foot.startsWith("決めた時刻に、毎日記録するもののうち") && await q.isVisible("#recRemindFoot"), "off: what it does, said as before", (await state(q)).foot);
+  // (the words on what it does, while it is off, taken out at the user's call, 2026-12-09, tools/REMOVED.md: nothing there, the line hidden)
+  ok((await state(q)).foot === "" && await q.isHidden("#recRemindFoot"), "off: no words on what it does, the line hidden", (await state(q)).foot);
   ok(!q.errs.length, "no page errors (7)", q.errs);
   await b.close();
   console.log(fails ? `${fails} FAILED` : "ALL OK");
