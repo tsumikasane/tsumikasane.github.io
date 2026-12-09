@@ -25,7 +25,6 @@ async function open(b, when, o = {}) {
   await seed(p, D.all(), "todo"); await p.waitForTimeout(1200);
   return p;
 }
-const sheetTitle = (p) => p.evaluate(() => document.getElementById("sheetTitle").textContent);
 const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone", "sheetCancel"].map((id) => document.getElementById(id)).find((x) => x && !x.hidden); b?.click(); }); await p.waitForTimeout(700); await p.evaluate(() => { if (document.getElementById("discardAsk").open) document.getElementById("discardYes").click(); }); await p.waitForTimeout(300); };
 const T = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
 // the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
@@ -92,13 +91,13 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await p.evaluate(() => { if (document.getElementById("discardAsk")?.open) document.getElementById("discardYes").click(); }); await p.waitForTimeout(300);
 
   // ---- ④ 混んでいる日をならす: taken out at the user's call (2026-12-09, tools/REMOVED.md): not in その他, even with three
-  // of 2 hours on 11/16, and they stay there; お知らせを止める and 残りの推移 kept
+  // of 2 hours on 11/16, and they stay there; お知らせを止める kept (⑨ 残りの推移: taken out too, 2026-12-09)
   for (const [i, n] of [["l1", "発表の練習"], ["l2", "論文を読む"], ["l3", "資料を作る"]]) await W(p, "add", { id: i, text: n, due: "2026-11-16", mins: 120, createdAt: T("2026-11-05", "09:00") });
   await p.waitForTimeout(300);
   await p.click("#todoMore"); await p.waitForTimeout(300);
   const more4 = await items(p);
-  ok(!more4.some((x) => /混んでいる日|ならす/.test(x)) && more4.some((x) => x.startsWith("ToDoのお知らせを止める")) && more4.some((x) => x.includes("残りの推移")),
-    "④ その他: no 混んでいる日をならす; お知らせを止める and 残りの推移 kept", more4);
+  ok(!more4.some((x) => /混んでいる日|ならす/.test(x)) && more4.some((x) => x.startsWith("ToDoのお知らせを止める")),
+    "④ その他: no 混んでいる日をならす; お知らせを止める kept", more4);
   await p.click("#todoMenuNo"); await p.waitForTimeout(300);
   ok((await ls(p, "todos")).filter((t) => ["発表の練習", "論文を読む", "資料を作る"].includes(t.text)).every((t) => t.due === "2026-11-16"), "④ the three left on 11/16");
 
@@ -137,20 +136,20 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await p.click("#sheetCancel"); await p.waitForTimeout(500);
   await p.evaluate(() => { if (document.getElementById("discardAsk")?.open) document.getElementById("discardYes").click(); }); await p.waitForTimeout(300);
 
-  // ---- ⑨ 残りの推移
+  // ---- ⑨ 残りの推移: taken out at the user's call (2026-12-09, tools/REMOVED.md): not in その他, with 大学's tab showing
+  // nor with ぜんぶ; 「大学」をほかのリストにまとめる kept; the ToDos as they were
+  const before9 = JSON.stringify(await ls(p, "todos"));
   await p.locator("#todoTabs button", { hasText: "大学" }).click(); await p.waitForTimeout(400);
-  await menu(p, "「大学」の残りの推移");
-  const left = await W(p, "trend");
-  const uniLeft = (await ls(p, "todos")).filter((t) => t.listId === "l-uni" && !t.done && !t.cancelled).length;
-  ok((await sheetTitle(p)) === "残りの推移" && left.length === 30 && left[29] === uniLeft, "⑨ 30 days, today's as many as are left", [left.slice(-3), uniLeft]);
-  ok((await p.evaluate(() => document.querySelector(".td15-line")?.getAttribute("points").split(" ").length)) === 30 && !!(await p.$(".td15-ideal")), "⑨ its line, and the dashed one to the list's 期限");
-  ok((await txt(p, ".td15-trend-head")).startsWith(`いま${uniLeft}件`), "⑨ said", await txt(p, ".td15-trend-head"));
-  const box = await p.locator(".td15-chart").boundingBox();
-  await p.mouse.move(box.x + box.width * 0.2, box.y + box.height / 2); await p.waitForTimeout(150);
-  ok(await p.isVisible(".td15-tip") && /件$/.test(await txt(p, ".td15-tip")), "⑨ a day's number at the pointer", await txt(p, ".td15-tip"));
-  ok((await p.evaluate(() => document.querySelectorAll(".td15-table tbody tr").length)) === 30, "⑨ as a table too");
-  await closeSheet(p);
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const more9 = await items(p);
+  ok(!more9.some((x) => x.includes("推移")) && more9.some((x) => x.includes("「大学」をほかのリストにまとめる")), "⑨ 大学's その他: no 残りの推移; ほかのリストにまとめる kept", more9);
+  await p.click("#todoMenuNo"); await p.waitForTimeout(300);
   await p.locator("#todoTabs button", { hasText: "ぜんぶ" }).click(); await p.waitForTimeout(400);
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const all9 = await items(p);
+  ok(all9.length > 0 && !all9.some((x) => x.includes("推移")), "⑨ ぜんぶ's その他: no 残りの推移（グラフ）", all9);
+  await p.click("#todoMenuNo"); await p.waitForTimeout(300);
+  ok(JSON.stringify(await ls(p, "todos")) === before9 && !(await p.$(".td15-chart, .td15-trend")), "⑨ the ToDos as they were; no line drawn");
 
   // ---- ⑩ つづきを追加
   ok((await W(p, "nextName", "単語帳 1章")) === "単語帳 2章" && (await W(p, "nextName", "課題(2/5)")) === "課題(3/5)" && (await W(p, "nextName", "第９話を見る")) === "第１０話を見る"
@@ -167,7 +166,8 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(!(await items(p)).some((x) => x.startsWith("つづき")), "⑩ not for a name with no number");
   await p.click("#todoMenuNo"); await p.waitForTimeout(300);
 
-  ok((await W(p, "guide")).includes("祝日はとばす") && (await W(p, "guide")).includes("残りの推移") && (await W(p, "guide")).includes("見積もりのくせ"), "the guide says them");
+  ok((await W(p, "guide")).includes("祝日はとばす") && (await W(p, "guide")).includes("見積もりのくせ"), "the guide says them");
+  ok(!(await W(p, "guide")).includes("残りの推移"), "⑨ not in the guide (taken out, 2026-12-09)");
   ok(!(await W(p, "guide")).includes("混んでいる日をならす"), "④ not in the guide (taken out, 2026-12-09)");
   ok(!p.errs.length, "no errors", p.errs);
   await b.close();

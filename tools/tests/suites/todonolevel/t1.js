@@ -1,7 +1,8 @@
 // ToDo (the user's call, 2026-12-09: 「Todoの「混んでいる日をならす（これからの7日）」機能を削除して」): その他 has no 混んでいる日を
 // ならす（これからの7日）, with すべて showing or a list's tab; three ToDos of 2 hours on one day keep their 期限; できることの
-// 一覧's きょうの計画 has no row for it. Kept: その他's ToDoのお知らせを止める（休みの日など）, 残りの推移 and, on a list's tab,
-// 「…」をほかのリストにまとめる; the like 空いている日に入れる (a row held); the guide's 見積もりのくせ and 空いている日に入れる.
+// 一覧's きょうの計画 has no row for it. Kept: その他's ToDoのお知らせを止める（休みの日など） and, on a list's tab,
+// 「…」をほかのリストにまとめる; the like 空いている日に入れる (a row held); the guide's 見積もりのくせ and 空いている日に入れる
+// (残りの推移: taken out too, at the user's call of the same day).
 // No sideways scroll at 320 wide; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -55,15 +56,15 @@ const BUSY3 = `${BUSY} ${BUSY} ${BUSY}`;
   // 1. その他 with すべて showing: no 混んでいる日をならす; the rows round it kept
   let xs = await more(p);
   ok(xs.length > 0 && !xs.some((x) => GONE.test(x)), "1. その他 (すべて): no 混んでいる日をならす（これからの7日）", xs);
-  ok(xs.includes("ToDoのお知らせを止める（休みの日など）") && xs.includes("残りの推移（グラフ）"), "1. ToDoのお知らせを止める and 残りの推移（グラフ） kept", xs);
+  ok(xs.includes("ToDoのお知らせを止める（休みの日など）"), "1. ToDoのお知らせを止める kept", xs);
   await shut(p);
   ok((await dues(p)) === BUSY3, "1. the three of 2 hours on 12/12 left there", await dues(p));
 
-  // 2. 課題's tab: その他 the same; its 残りの推移 and ほかのリストにまとめる kept
+  // 2. 課題's tab: その他 the same; its ほかのリストにまとめる kept
   await p.click('#todoTabs .td-tab[data-list="l-hw"]'); await wait(p, 600);
   xs = await more(p);
   ok(xs.length > 0 && !xs.some((x) => GONE.test(x)), "2. その他 (課題's tab): no 混んでいる日をならす", xs);
-  ok(xs.includes("「課題」の残りの推移") && xs.includes("「課題」をほかのリストにまとめる"), "2. 「課題」の残りの推移 and 「課題」をほかのリストにまとめる kept", xs);
+  ok(xs.includes("「課題」をほかのリストにまとめる"), "2. 「課題」をほかのリストにまとめる kept", xs);
   await shut(p);
   await p.click('#todoTabs .td-tab:not([data-list]):not(.add)'); await wait(p, 600);
 
