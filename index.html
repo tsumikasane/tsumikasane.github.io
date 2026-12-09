@@ -25137,7 +25137,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月9日 22:48"; // f824bfd4 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月9日 22:57"; // 2cef2887 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -37397,7 +37397,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // of them done: 紙ふぶき, once a day ----------
   // (what was there calls in here as it draws; before this part has run, as the page opens, these do nothing)
   var todayTwo = false;
-  const TD_FOCUS_KEY = LS_PREFIX + "tdFocus", TD_SKIP_KEY = LS_PREFIX + "tdPickSkip", TD_TODAY_CHEER_KEY = LS_PREFIX + "tdTodayCheer";
+  // (tdPickSkip, きょうは選ばない's mark for the day: the button taken out with what it did at the user's call, 2026-12-09,
+  // tools/REMOVED.md; what a device has of it is left there, unread)
+  const TD_FOCUS_KEY = LS_PREFIX + "tdFocus", TD_TODAY_CHEER_KEY = LS_PREFIX + "tdTodayCheer";
   const lsIsToday = (k) => { try { return localStorage.getItem(k) === todayKey; } catch { return false; } };
   const lsSetToday = (k, on) => { try { if (on) localStorage.setItem(k, todayKey); else localStorage.removeItem(k); } catch {} };
   function tdFocusOn() { return todayTwo && lsIsToday(TD_FOCUS_KEY); }
@@ -37416,7 +37418,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function setTdFocus(on) {
     lsSetToday(TD_FOCUS_KEY, on);
-    if (on) lsSetToday(TD_SKIP_KEY, false);
     closeRow();
     tdSort = false; // (putting in order ends with the change)
     if (on) setTodoPart("open", false); // (today's are to do: in すべて)
@@ -37453,15 +37454,17 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       box.hidden = false;
       return;
     }
-    // in the list: none while words are looked for or ToDos put in order; none picked, the offer to pick (until きょうは選ばない)
-    if (looking || tdSort || (!st.n && (!open || lsIsToday(TD_SKIP_KEY)))) { box.hidden = true; box.replaceChildren(); return; }
+    // in the list: none while words are looked for or ToDos put in order; none picked, the offer to pick (while some are to
+    // do). (Its きょうは選ばない, the card away for the rest of the day: taken out at the user's call, 2026-12-09,
+    // tools/REMOVED.md)
+    if (looking || tdSort || (!st.n && !open)) { box.hidden = true; box.replaceChildren(); return; }
     if (!st.n) {
       // (the words under its head past the morning, 「きょうやるToDoを選ぶと、それだけを表示して集中できます。」: taken out
       // at the user's call, 2026-12-09, tools/REMOVED.md, their line with them; the morning's kept till they say)
       const morning = new Date().getHours() < 11;
       setChildren(box, head(),
         morning ? el("p", { class: "td-fc-text" }, "おはようございます。きょうやるToDoを選んで、1日を始めましょう。選んだものだけを表示して集中できます。") : null,
-        el("div", { class: "td-fc-acts" }, open ? pickBtn("きょうやるを選ぶ") : null, open ? el("button", { type: "button", class: "link-btn", onclick: () => { lsSetToday(TD_SKIP_KEY, true); renderTodos(); } }, "きょうは選ばない") : null));
+        el("div", { class: "td-fc-acts" }, open ? pickBtn("きょうやるを選ぶ") : null));
       box.hidden = false;
       return;
     }

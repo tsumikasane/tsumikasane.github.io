@@ -1,7 +1,8 @@
 // ToDo (the user's call, 2026-12-09: 「この文言を削除して」, on きょうやる's card): 「きょうやるToDoを選ぶと、それだけを
 // 表示して集中できます。」 taken out with its line: the card offering to pick, past the morning, is its head and right under
 // it its buttons, no room left; the words not anywhere in the page. Kept: the morning's words on the card (おはようござい
-// ます。…); きょうやるを選ぶ (the sheet, its words at the top as they were) and きょうは選ばない (the card away for the day);
+// ます。…); きょうやるを選ぶ (the sheet, its words at the top as they were; きょうは選ばない beside it, the card away for the
+// day, taken out with what it did at the user's call, 2026-12-09, todopicknoskip);
 // the card once some are picked. A narrow phone in the dark the same. No errors
 process.env.URL0 = process.env.URL0 || "http://localhost:8765/";
 const { chromium } = require("playwright");
@@ -48,7 +49,7 @@ const card = (p) => p.evaluate(() => {
   // ① none picked, past the morning: the head, and right under it the buttons; the words gone with their line
   let c = await card(p);
   ok(!!c && c.parts === "td-fc-head,td-fc-acts" && c.texts.length === 0, "① the card: its head, then its buttons, no line between", c);
-  ok(!!c && c.text.startsWith("きょうやる") && c.buttons.join() === "きょうやるを選ぶ,きょうは選ばない", "① its head and its two buttons, as they were", c);
+  ok(!!c && c.text.startsWith("きょうやる") && c.buttons.join() === "きょうやるを選ぶ", "① its head and its button (きょうは選ばない beside it till 2026-12-09)", c);
   ok(!!c && c.room >= 6 && c.room <= 10, "① no room left: from its head to its buttons, the card's gap alone", c);
   ok(!(await inPage(p, GONE)), "① 「きょうやるToDoを選ぶと、それだけを表示して集中できます。」 not anywhere in the page");
 
@@ -67,13 +68,13 @@ const card = (p) => p.evaluate(() => {
   await p.click('#tdPanelBody [data-pick="a"]'); await p.waitForTimeout(400);
   await closeSheet(p);
   c = await card(p);
-  ok(!(await todo(p, "a")).today && !!c && c.parts === "td-fc-head,td-fc-acts" && c.buttons.join() === "きょうやるを選ぶ,きょうは選ばない" && !(await inPage(p, GONE)), "③ none picked again: the offer, without the words", c);
+  ok(!(await todo(p, "a")).today && !!c && c.parts === "td-fc-head,td-fc-acts" && c.buttons.join() === "きょうやるを選ぶ" && !(await inPage(p, GONE)), "③ none picked again: the offer, without the words", c);
 
-  // ④ きょうは選ばない: the card away, and so for the day
-  await p.locator("#tdFocusCard button", { hasText: "きょうは選ばない" }).click(); await p.waitForTimeout(600);
-  ok((await card(p)) === null, "④ きょうは選ばない: the card away");
+  // ④ opened again: the card as it was, without the words (its きょうは選ばない, the card away for the day: taken out at the
+  // user's call, 2026-12-09, todopicknoskip)
   await p.reload(); await p.waitForTimeout(900);
-  ok((await card(p)) === null && !(await inPage(p, GONE)), "④ and so after the page is opened again");
+  c = await card(p);
+  ok(!!c && c.parts === "td-fc-head,td-fc-acts" && c.buttons.join() === "きょうやるを選ぶ" && !(await inPage(p, GONE)), "④ opened again: the card as it was, without the words", c);
   ok(p.errs.length === 0, "no errors on the page", p.errs);
 
   // ⑤ the morning: its words kept, under the head
@@ -81,7 +82,7 @@ const card = (p) => p.evaluate(() => {
   await seed(m, { todos: TODOS }, "todo"); await m.waitForTimeout(900);
   c = await card(m);
   ok(!!c && c.parts === "td-fc-head,td-fc-text,td-fc-acts" && c.texts.length === 1 && flat(c.texts[0]) === flat(MORNING), "⑤ the morning: 「おはようございます。…」 kept, under its head", c);
-  ok(!!c && c.buttons.join() === "きょうやるを選ぶ,きょうは選ばない" && !(await inPage(m, GONE)), "⑤ its buttons; the words taken out not there", c);
+  ok(!!c && c.buttons.join() === "きょうやるを選ぶ" && !(await inPage(m, GONE)), "⑤ its button; the words taken out not there", c);
   ok(m.errs.length === 0, "no errors on the page (the morning)", m.errs);
 
   // ⑥ a narrow phone in the dark, at night: the same, its buttons inside the card

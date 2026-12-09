@@ -39,7 +39,7 @@ const lum = (s) => { let m = s.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);
   let c = await card(p), g = await geo(p);
   // (its words past the morning, 「きょうやるToDoを選ぶと、それだけを表示して集中できます。」: taken out at the user's call,
   // 2026-12-09, todofocusnowords)
-  ok(!!c && c.startsWith("きょうやる") && !c.includes("きょうやるToDoを選ぶと、それだけを表示して集中できます。") && c.includes("きょうやるを選ぶ") && c.includes("きょうは選ばない"), "① the offer to pick (its words past the morning taken out)", c);
+  ok(!!c && c.startsWith("きょうやる") && !c.includes("きょうやるToDoを選ぶと、それだけを表示して集中できます。") && c.includes("きょうやるを選ぶ") && !c.includes("きょうは選ばない"), "① the offer to pick (its words past the morning taken out; きょうは選ばない beside it till 2026-12-09)", c);
   ok(g.last === "tdFocusCard" && g.order[0] === "todoSearchBox" && g.order.slice(-2).join() === FOOT, "① at the page's foot, right under the list; the search first under the head", g.order);
   ok(!!g.card && !!g.list && g.card.top - g.list.bottom >= 28 && g.card.top - g.list.bottom <= 36, "① room over it (as it had under it, over the search)", g);
   ok(!!g.search && !!g.list && g.search.top < g.list.top && g.list.bottom <= g.card.top, "① the list over it", g);
@@ -88,13 +88,12 @@ const lum = (s) => { let m = s.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);
   const ts = await ls(p, "todos");
   ok(ts.length === 4 && ts.filter((t) => t.today === "2026-12-09").map((t) => t.id).sort().join() === "b,c" && !ts.some((t) => t.done), "the two picked kept; nothing else changed", ts.map((t) => [t.id, t.today, t.done]));
 
-  // ⑦ none picked again: きょうは選ばない pressed at the foot, the card gone for the day, nothing left in its place
+  // ⑦ none picked again: the offer at the foot again (its きょうは選ばない, the card gone for the day, nothing left in its place:
+  // taken out at the user's call, 2026-12-09, todopicknoskip)
   await p.evaluate(({ P }) => { const ts = JSON.parse(localStorage.getItem(P + "todos")); for (const t of ts) delete t.today; localStorage.setItem(P + "todos", JSON.stringify(ts)); localStorage.removeItem(P + "tdFocus"); }, { P });
   await p.reload(); await p.waitForTimeout(900);
-  ok((await card(p))?.includes("きょうやるを選ぶ"), "⑦ none picked: the offer again");
-  await p.locator("#tdFocusCard button", { hasText: "きょうは選ばない" }).click(); await p.waitForTimeout(500);
-  g = await geo(p);
-  ok((await card(p)) === null && g.order[g.order.length - 1] === "todoList", "⑦ きょうは選ばない: gone; the list last", g.order);
+  c = await card(p); g = await geo(p);
+  ok(!!c && c.includes("きょうやるを選ぶ") && !c.includes("きょうは選ばない") && g.order.slice(-2).join() === FOOT, "⑦ none picked: the offer again at the foot, no きょうは選ばない", { c, o: g.order });
   ok(p.errs.length === 0, "no errors", p.errs);
   await p.context().close();
 

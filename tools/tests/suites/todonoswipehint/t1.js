@@ -60,10 +60,12 @@ const done = async (p, id) => (await ls(p, "todos")).find((t) => t.id === id)?.d
   ok(!w.found.length && !w.line, "① no 「行を左にスワイプすると、期限を「きょう」「あした」に移せます。」「右にスワイプすると、完了にできます。」, nor their line", w);
   ok(g.order.slice(-2).join() === "todoList,tdFocusCard" && !!g.card && !!g.list && g.card.top - g.list.bottom >= 28 && g.card.top - g.list.bottom <= 36, "① no room left: きょうやる's card right under the list (as far as on a computer)", g);
 
-  // ② きょうは選ばない: the card gone for the day; the list last, nothing under it
-  await p.locator("#tdFocusCard button", { hasText: "きょうは選ばない" }).click(); await p.waitForTimeout(600);
+  // ② no card, words looked for (it was きょうは選ばない, the card gone for the day, till that was taken out at the user's
+  // call, 2026-12-09, todopicknoskip): the list last, nothing under it
+  await p.fill("#todoSearch", "の"); await p.waitForTimeout(500);
   g = await geo(p);
-  ok(g.order[g.order.length - 1] === "todoList" && Math.abs(g.under) <= 1, "② no card: the list last, nothing under it", g);
+  ok(!g.card && g.order[g.order.length - 1] === "todoList" && Math.abs(g.under) <= 1, "② no card: the list last, nothing under it", g);
+  await p.fill("#todoSearch", ""); await p.waitForTimeout(500);
 
   // ③ a row swiped left: open on its buttons; きょう pressed, its 期限 moved, said; still no words
   ok((await swipe(p, "c", -200)) === "ok", "③ a row swiped left");
