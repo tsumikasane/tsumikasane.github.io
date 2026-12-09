@@ -38,11 +38,12 @@ const TODOS = [
   const p = await phone(b, new Date("2026-11-11T08:30:00+09:00"), { deviceScaleFactor: 1 });
   await seed(p, { todos: TODOS }, "todo"); await p.waitForTimeout(900);
 
-  // the morning: the card (over the list till the user's call, 2026-12-09; under it since, todotodayfoot) offers to pick.
+  // the morning: the card (over the list till the user's call, 2026-12-09; under it since, todotodayfoot) offers to pick
+  // (its words, 「おはようございます。…」: taken out at the user's call, 2026-12-09, todonomorning).
   // The one left from yesterday is back in the list under its 期限, not
   // asked about (前の日の「…」が残っています with きょうも入れる・入れない: taken out at the user's call, 2026-11-25)
   let c = await card(p);
-  ok(!!c && c.includes("おはようございます") && c.includes("きょうやるを選ぶ") && !c.includes("きょうは選ばない") && !c.includes("残っています") && !c.includes("きょうも入れる") && !c.includes("入れない"), "the morning card: pick (きょうは選ばない beside it till 2026-12-09); yesterday's not asked about", c);
+  ok(!!c && !c.includes("おはようございます") && c.includes("きょうやるを選ぶ") && !c.includes("きょうは選ばない") && !c.includes("残っています") && !c.includes("きょうも入れる") && !c.includes("入れない"), "the morning card: pick, without its words (taken out 2026-12-09; きょうは選ばない beside it till then); yesterday's not asked about", c);
   ok(!(await p.evaluate(() => !!document.querySelector("#todoList > li.td-carry, .td-fc-carry"))) && (await rows(p)).includes("h") && (await todo(p, "h")).today === "2026-11-10", "yesterday's in the list as it was (its day kept)", await rows(p));
   const hHead = await p.evaluate(() => { let x = document.querySelector('#todoList > li [data-check="h"]').closest("li").previousElementSibling; while (x && !x.classList.contains("dayhead")) x = x.previousElementSibling; return x ? x.textContent.replace(/\s+/g, "") : null; });
   ok(/^きょう\d/.test(hHead || ""), "under its 期限 (きょう), not きょうやる", hHead);

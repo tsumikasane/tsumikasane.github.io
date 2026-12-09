@@ -84,10 +84,11 @@ const device = async (b, when, o = {}, mark = null) => {
   ok(q.errs.length === 0, "④ no errors", q.errs);
   await q.context().close();
 
-  // ⑤ the morning: its words kept, きょうやるを選ぶ alone
+  // ⑤ the morning: きょうやるを選ぶ alone (its words, 「おはようございます。…」: taken out at the user's call, 2026-12-09,
+  // todonomorning)
   const m = await device(b, "2026-12-09T08:30:00+09:00");
   c = await card(m);
-  ok(!!c && c.text.includes("おはようございます。") && J(c.buttons) === J(["きょうやるを選ぶ"]) && !(await inPage(m)), "⑤ the morning: its words, きょうやるを選ぶ alone", c);
+  ok(!!c && !c.text.includes("おはようございます") && J(c.buttons) === J(["きょうやるを選ぶ"]) && !(await inPage(m)), "⑤ the morning: きょうやるを選ぶ alone (its words: taken out, 2026-12-09)", c);
   ok(m.errs.length === 0, "⑤ no errors", m.errs);
   await m.context().close();
 

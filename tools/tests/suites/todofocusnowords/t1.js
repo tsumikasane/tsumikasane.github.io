@@ -1,7 +1,7 @@
 // ToDo (the user's call, 2026-12-09: 「この文言を削除して」, on きょうやる's card): 「きょうやるToDoを選ぶと、それだけを
 // 表示して集中できます。」 taken out with its line: the card offering to pick, past the morning, is its head and right under
-// it its buttons, no room left; the words not anywhere in the page. Kept: the morning's words on the card (おはようござい
-// ます。…); きょうやるを選ぶ (the sheet, its words at the top as they were; きょうは選ばない beside it, the card away for the
+// it its buttons, no room left; the words not anywhere in the page. (The morning's words on the card, おはようございます。…,
+// kept here till they too were taken out at the user's call, 2026-12-09: todonomorning.) Kept: きょうやるを選ぶ (the sheet, its words at the top as they were; きょうは選ばない beside it, the card away for the
 // day, taken out with what it did at the user's call, 2026-12-09, todopicknoskip);
 // the card once some are picked. A narrow phone in the dark the same. No errors
 process.env.URL0 = process.env.URL0 || "http://localhost:8765/";
@@ -77,11 +77,12 @@ const card = (p) => p.evaluate(() => {
   ok(!!c && c.parts === "td-fc-head,td-fc-acts" && c.buttons.join() === "きょうやるを選ぶ" && !(await inPage(p, GONE)), "④ opened again: the card as it was, without the words", c);
   ok(p.errs.length === 0, "no errors on the page", p.errs);
 
-  // ⑤ the morning: its words kept, under the head
+  // ⑤ the morning: the same (its words, 「おはようございます。…」, kept under the head till they too were taken out at the
+  // user's call, 2026-12-09, todonomorning)
   const m = await phone(b, new Date("2026-12-09T08:30:00+09:00"), { deviceScaleFactor: 1 });
   await seed(m, { todos: TODOS }, "todo"); await m.waitForTimeout(900);
   c = await card(m);
-  ok(!!c && c.parts === "td-fc-head,td-fc-text,td-fc-acts" && c.texts.length === 1 && flat(c.texts[0]) === flat(MORNING), "⑤ the morning: 「おはようございます。…」 kept, under its head", c);
+  ok(!!c && c.parts === "td-fc-head,td-fc-acts" && c.texts.length === 0 && !(await inPage(m, MORNING)), "⑤ the morning: its head, then its buttons (「おはようございます。…」: taken out, 2026-12-09)", c);
   ok(!!c && c.buttons.join() === "きょうやるを選ぶ" && !(await inPage(m, GONE)), "⑤ its button; the words taken out not there", c);
   ok(m.errs.length === 0, "no errors on the page (the morning)", m.errs);
 

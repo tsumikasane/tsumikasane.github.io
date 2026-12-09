@@ -98,11 +98,11 @@ const lum = (s) => { let m = s.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);
   await p.context().close();
 
   // ⑧ a narrow phone in the dark, in the morning: at the foot, inside the page, its buttons inside it, its colour dark, in
-  // sight at the end
+  // sight at the end (its words, 「おはようございます。…」: taken out at the user's call, 2026-12-09, todonomorning)
   const q = await phone(b, new Date("2026-12-09T08:30:00+09:00"), { deviceScaleFactor: 1, viewport: { width: 320, height: 700 }, colorScheme: "dark" });
   await seed(q, { todos: TODOS }, "todo"); await q.waitForTimeout(900);
   c = await card(q); g = await geo(q);
-  ok(!!c && c.includes("おはようございます。") && g.last === "tdFocusCard" && g.order[0] === "todoSearchBox" && g.order.slice(-2).join() === FOOT, "⑧ 320, dark, the morning's words: at the foot", { c, o: g.order });
+  ok(!!c && c.includes("きょうやるを選ぶ") && !c.includes("おはようございます") && g.last === "tdFocusCard" && g.order[0] === "todoSearchBox" && g.order.slice(-2).join() === FOOT, "⑧ 320, dark, in the morning (its words: taken out, 2026-12-09): at the foot", { c, o: g.order });
   const fit = await q.evaluate(() => {
     const box = document.getElementById("tdFocusCard"), c = box.getBoundingClientRect();
     const inside = [...box.querySelectorAll("button")].every((x) => { const b = x.getBoundingClientRect(); return b.left >= c.left - 0.5 && b.right <= c.right + 0.5 && b.top >= c.top - 0.5 && b.bottom <= c.bottom + 0.5; });
