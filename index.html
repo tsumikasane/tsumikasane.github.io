@@ -9188,7 +9188,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
             <button type="button" class="link-btn" id="rec8PhCancel">やめる</button>
           </div>
         </div>
-        <p class="group-foot" id="rec8PhFoot"></p>
+        <!-- how many are here, 「いまこの端末に ○ 個（およそ ○ MB）。」, when there are any: rec8PhCount. (The words after it,
+             「日記の写真・絵・声や、…パソコンで開くと、写真を見ることもできます。」: taken out at the user's call, 2026-12-09,
+             tools/REMOVED.md. With none here, the line hidden, no room left: 表にして書き出す（CSV） right under the buttons, 24px,
+             as the other groups under their lists) -->
+        <p class="group-foot" id="rec8PhFoot" hidden></p>
         <input type="file" id="rec8PhFile" accept=".zip,application/zip" hidden>
         <!-- ⑧ a kind of record as a table, for Excel or Numbers; ⑩ 日記 as one book (the user's calls, 2026-11-10) -->
         <h3 class="group-head">表にして書き出す（CSV）</h3>
@@ -25108,7 +25112,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月9日 14:54"; // a70a7fbe (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月9日 15:11"; // 12a2dc92 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -28415,17 +28419,22 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("rec8PhCancel").hidden = !n;
   }
   // how many there are here, and how big, under the buttons: read while the sheet shows them (every redraw draws this,
-  // the sheet shut too), again at most every few seconds
+  // the sheet shut too), again at most every few seconds. (The words after it, 「日記の写真・絵・声や、からだ・食事・ToDo・
+  // 目標・予定・バイトの写真、ToDoのファイルは、この端末の中だけにあり、…パソコンで開くと、写真を見ることもできます。」: taken out
+  // at the user's call, 2026-12-09, tools/REMOVED.md; with none here, the line hidden, no room left)
   var rec8PhLater = 0;
   function rec8PhCount() {
     if (!rec8Ready) return;
-    const foot = $("rec8PhFoot"), say = () => { foot.textContent = (rec8PhSaid.n ? `いまこの端末に ${fmtN(rec8PhSaid.n)} 個（およそ ${rec8PhSaid.size >= 1048576 ? `${(rec8PhSaid.size / 1048576).toFixed(rec8PhSaid.size >= 10485760 ? 0 : 1)} MB` : `${fmtN(Math.max(1, Math.round(rec8PhSaid.size / 1024)))} KB`}）。` : "")
-      + "日記の写真・絵・声や、からだ・食事・ToDo・目標・予定・バイトの写真、ToDoのファイルは、この端末の中だけにあり、記録の書き出しや同期には入りません。1つのファイル（ZIP）にして、別の端末で読み込めます。パソコンで開くと、写真を見ることもできます。"; };
+    const foot = $("rec8PhFoot"), say = () => {
+      foot.textContent = rec8PhSaid.n ? `いまこの端末に ${fmtN(rec8PhSaid.n)} 個（およそ ${rec8PhSaid.size >= 1048576 ? `${(rec8PhSaid.size / 1048576).toFixed(rec8PhSaid.size >= 10485760 ? 0 : 1)} MB` : `${fmtN(Math.max(1, Math.round(rec8PhSaid.size / 1024)))} KB`}）。` : "";
+      foot.hidden = !rec8PhSaid.n;
+    };
     $("rec8PhRow").hidden = !window.indexedDB;
     say();
     clearTimeout(rec8PhLater);
     rec8PhLater = setTimeout(async () => {
-      if (!window.indexedDB || foot.offsetParent === null || Date.now() - rec8PhSaid.at < 5000) return;
+      // (whether the sheet shows them, by the buttons: the line under them is hidden while there are none)
+      if (!window.indexedDB || $("rec8PhRow").offsetParent === null || Date.now() - rec8PhSaid.at < 5000) return;
       rec8PhSaid.at = Date.now();
       const all = await rec8PhAll();
       rec8PhSaid.n = all.length; rec8PhSaid.size = sum(all, ({ x }) => sum(Object.values(x).filter((v) => v instanceof Blob), (b) => b.size));
