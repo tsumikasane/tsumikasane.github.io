@@ -3570,9 +3570,10 @@ ul.list li.rec8-cmp::before { display: none; }
 .td-x.td-subject { color: var(--c-study); }
 .td-x.td-money { font-variant-numeric: tabular-nums; }
 .td-x.td-wait { color: var(--accent); font-weight: 600; }
-/* ToDo その9 ①〜⑩ (2026-11-12). ① the cards turned off in ページに出すもの */
+/* ToDo その9 ①〜⑩ (2026-11-12). ① the cards turned off in ページに出すもの (スワイプの案内's line: taken out at the user's
+   call, 2026-12-09, tools/REMOVED.md; its switch kept till they say) */
 #sec-todo.h9-focus #tdFocusCard, #sec-todo.h9-week #td6WeekCard, #sec-todo.h9-close #td7CloseCard,
-#sec-todo.h9-risk #td5RiskCard, #sec-todo.h9-rep #td4RepCard, #sec-todo.h9-list #td7ListCard, #sec-todo.h9-some #td8SomeCard, #sec-todo.h9-hint #todoSwipeHint { display: none !important; }
+#sec-todo.h9-risk #td5RiskCard, #sec-todo.h9-rep #td4RepCard, #sec-todo.h9-list #td7ListCard, #sec-todo.h9-some #td8SomeCard { display: none !important; }
 /* ② the row menu: the rest under ほかの操作 */
 #todoMenuGroup .td9-more { color: var(--muted); }
 ul.list > li.td9-show-row { align-items: center; gap: 12px; }
@@ -4616,7 +4617,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .td-fc-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .td-fc-acts .link-btn { min-height: 36px; }
 .td-focus-card .chip-btn { background: var(--surface); }
-#sec-todo.td-focus #todoSearchBox, #sec-todo.td-focus #todoTabs, #sec-todo.td-focus .td-tools, #sec-todo.td-focus #todoSwipeHint { display: none !important; }
+#sec-todo.td-focus #todoSearchBox, #sec-todo.td-focus #todoTabs, #sec-todo.td-focus .td-tools { display: none !important; }
 #sec-todo.td-focus .td-focus-card { background: var(--surface); }
 #sec-todo.td-focus .td-focus-card .chip-btn { background: var(--fill); box-shadow: none; }
 #todoList > li.empty .td-fc-empty-acts { display: flex; justify-content: center; width: 100%; margin-top: 10px; }
@@ -7696,10 +7697,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <div class="card td4-card" id="td8GoalCard" hidden></div>
         <div class="card td4-card" id="td6WeekCard" hidden></div>
         <ul class="list card" id="todoList"></ul>
-        <!-- on a touch screen, until a row has been swiped: that they can be (the user's call: nothing said so) -->
-        <p class="group-foot swipe-hint" id="todoSwipeHint" hidden><span class="phrase">行を左にスワイプすると、</span><span class="phrase">期限を「きょう」「あした」に移せます。</span></p>
+        <!-- (the line under the list on a touch screen till a row had been swiped, 「行を左にスワイプすると、期限を「きょう」
+             「あした」に移せます。」 and, with 右にスワイプで完了 on, 「右にスワイプすると、完了にできます。」: taken out at the
+             user's call, 2026-12-09, tools/REMOVED.md; the swipes stay) -->
         <!-- (きょうやるを朝に選ぶ, the user's call 2026-11-11) きょうやる's card; under きょうやるだけ, the same, under today's.
-             At the page's foot, under the list and its swipe hint (the user's call, 2026-12-09: 「この今日やるのタイルを
+             At the page's foot, under the list (the user's call, 2026-12-09: 「この今日やるのタイルを
              ToDoページの一番下に移して」; over the search till then) -->
         <div class="card td-focus-card" id="tdFocusCard" hidden></div>
       </section>
@@ -12214,7 +12216,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       if (todoFive && !td5Pass(t)) return false; // (その5 ⑤ a checklist's checks taken off)
       return todoFilter === "all" || (todoFilter === "done" ? p.done : todoFilter === "today" ? (!p.done && !!p.due && p.due <= todayKey) || (p.done && doneDay(p) === todayKey) : !p.done);
     });
-    $("todoSwipeHint").hidden = !matchMedia("(pointer: coarse)").matches || swipedOnce() || !shown.some((t) => !todoPlaced(t).done);
+    // (the line under the list that rows can be swiped: taken out at the user's call, 2026-12-09, tools/REMOVED.md)
     const list = $("todoList");
     const focused = listFocus(list); // keyboard focus in the list, put back once it is drawn again (refocus)
     rowOpen = null; rowSwipe = null; // its rows are new: none swiped open
@@ -12393,9 +12395,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // One row is open at a time; a tap anywhere else or a scroll closes it, and the tap that closes it does nothing more.
   // By touch only: from a keyboard or VoiceOver, which can't swipe, its sheet does the same
   const SWIPE_ACT = 72; // a button's width, open
-  // the line under the list that rows can be swiped goes once one has been, kept on this device
-  const SWIPED_KEY = LS_PREFIX + "todoSwiped";
-  const swipedOnce = () => { try { return !!localStorage.getItem(SWIPED_KEY); } catch { return true; } };
+  // (the line under the list that rows can be swiped, gone once one had been: taken out at the user's call, 2026-12-09,
+  // tools/REMOVED.md; the mark on this device that one had been, todoSwiped, left as it is, nothing reading it now)
   const swipeW = (li) => li.querySelector(".swipe-acts").children.length * SWIPE_ACT;
   let rowSwipe = null, rowOpen = null, rowTapGone = -1; // the swipe going on, the row left open, when a gesture was used up
   const rowX = (li, x) => li.style.setProperty("--sx", `${x}px`);
@@ -12403,9 +12404,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     li.classList.add("swiping", "swipe-anim"); rowX(li, -swipeW(li));
     li.querySelector(".swipe-acts").inert = false;
     rowOpen = li;
-    // learnt: the line under the list goes as the list is next drawn, not now (the page getting shorter under an open row
-    // could scroll it, which closes the row)
-    if (!swipedOnce()) try { localStorage.setItem(SWIPED_KEY, "1"); } catch {}
   }
   function closeRow(li = rowOpen) {
     if (!li) return;
@@ -25133,7 +25131,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月9日 21:09"; // 10598951 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月9日 21:22"; // 5cc6d881 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -45483,7 +45481,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (⑧), and the year's done days (⑩); (⑨, つみねこ on the page, was taken out: the user's call, 2026-11-16; ⑧'s ask as one is
   // done, 2026-11-21). Their state is var or kept in settings, as the page may be drawn before this part has run ----------
   // ① ページに出すもの: each card over the list shown or not (settings td9Show { off: [keys] }); 1日の目標 by its own count
-  // (いまやるなら, by its own switch, taken out at the user's call, 2026-11-24, tools/REMOVED.md)
+  // (いまやるなら, by its own switch, taken out at the user's call, 2026-11-24, tools/REMOVED.md; スワイプの案内's line taken out
+  // at the user's call, 2026-12-09, its switch kept till they say, turning nothing on or off)
   function td9Cards() {
     return [["focus", "きょうやる"], ["week", "今週やる"], ["close", "きょうのしめくくり"],
       ["risk", "間に合うかチェック"], ["rep", "繰り返しの提案"], ["list", "リストの期限"], ["some", "いつかやるの見直し"], ["hint", "スワイプの案内"]];
@@ -46353,7 +46352,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // (スワイプ's foot, 「ToDoの行を右にスワイプして離すと、完了にします（元に戻せます）。」: taken out at the user's call, 2026-12-01,
     // tools/REMOVED.md; the foot kept, empty and hidden, as 左スワイプのボタン comes after it (期限切れ, 一覧の文字の大きさ, 長く手つかず
     // のToDo and 週のふりかえり, before it, taken out 2026-12-01))
-    $("todoSwipeHint")?.append(el("span", { class: "phrase td11-hint" }, "右にスワイプすると、完了にできます。"));
+    // (「右にスワイプすると、完了にできます。」 on the line under the list, with 右にスワイプで完了 on: taken out with it, 2026-12-09)
     renderTd11Settings();
   }
   function renderTd11Settings() {
@@ -46363,7 +46362,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const [k] of TD11_QUICK) keep($("td11Quick_" + k), s.quick.includes(k));
     keep($("td11Quick_d1"), !s.d1Off);
     keep($("td11SwipeOn"), !s.swipeOff);
-    for (const h of document.querySelectorAll(".td11-hint")) h.hidden = s.swipeOff;
   }
 
   td11InitForms();

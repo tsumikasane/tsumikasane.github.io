@@ -1,6 +1,7 @@
 // ToDo: きょうやる's card at the page's foot (the user's call, 2026-12-09: 「この今日やるのタイルをToDoページの一番下に移して」;
-// over the search till then), under the list and its swipe hint, in all it shows: the offer to pick, how far, and under
-// きょうやるだけ the same under today's. Driven by presses on a phone; a narrow one in the dark; a computer's window
+// over the search till then), right under the list (under its swipe hint till that was taken out, the user's call,
+// 2026-12-09: todonoswipehint), in all it shows: the offer to pick, how far, and under きょうやるだけ the same under
+// today's. Driven by presses on a phone; a narrow one in the dark; a computer's window
 process.env.URL0 = process.env.URL0 || "http://localhost:8765/";
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -22,9 +23,9 @@ const geo = (p) => p.evaluate(() => {
   const r = (id) => { const x = document.getElementById(id); if (!shown(x)) return null; const b = x.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom), left: Math.round(b.left), right: Math.round(b.right) }; };
   const sec = document.getElementById("sec-todo");
   const order = [...sec.children].filter((x) => shown(x) && !x.classList.contains("sec-head")).map((x) => x.id || x.className);
-  return { order, last: sec.lastElementChild.id, card: r("tdFocusCard"), list: r("todoList"), hint: r("todoSwipeHint"), search: r("todoSearchBox"), parts: r("todoParts"), fab: r("td23Fab"), ih: innerHeight, y: Math.round(scrollY) };
+  return { order, last: sec.lastElementChild.id, card: r("tdFocusCard"), list: r("todoList"), search: r("todoSearchBox"), parts: r("todoParts"), fab: r("td23Fab"), ih: innerHeight, y: Math.round(scrollY) };
 });
-const FOOT = "todoList,todoSwipeHint,tdFocusCard";
+const FOOT = "todoList,tdFocusCard";
 const toEnd = async (p) => { await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(500); };
 // wholly in sight, over the bar at the foot and the ＋ (those there)
 const clear = (g) => !!g.card && g.card.top >= 0 && g.card.bottom <= Math.min(g.ih, ...[g.parts, g.fab].filter(Boolean).map((x) => x.top));
@@ -34,12 +35,12 @@ const lum = (s) => { let m = s.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);
   const p = await phone(b, new Date("2026-12-09T18:30:00+09:00"), { deviceScaleFactor: 1 });
   await seed(p, { todos: TODOS }, "todo"); await p.waitForTimeout(900);
 
-  // ① none picked: the offer, at the page's foot under the list and its swipe hint; the search first under the head
+  // ① none picked: the offer, at the page's foot right under the list; the search first under the head
   let c = await card(p), g = await geo(p);
   ok(!!c && c.startsWith("きょうやる") && c.includes("きょうやるToDoを選ぶと、それだけを表示して集中できます。") && c.includes("きょうやるを選ぶ") && c.includes("きょうは選ばない"), "① the offer to pick, as it was", c);
-  ok(g.last === "tdFocusCard" && g.order[0] === "todoSearchBox" && g.order.slice(-3).join() === FOOT, "① at the page's foot, under the list and its swipe hint; the search first under the head", g.order);
-  ok(!!g.card && !!g.hint && g.card.top - g.hint.bottom >= 28 && g.card.top - g.hint.bottom <= 36, "① room over it (as it had under it, over the search)", g);
-  ok(!!g.search && !!g.list && g.search.top < g.list.top && g.list.bottom <= g.hint.top, "① the list over it", g);
+  ok(g.last === "tdFocusCard" && g.order[0] === "todoSearchBox" && g.order.slice(-2).join() === FOOT, "① at the page's foot, right under the list; the search first under the head", g.order);
+  ok(!!g.card && !!g.list && g.card.top - g.list.bottom >= 28 && g.card.top - g.list.bottom <= 36, "① room over it (as it had under it, over the search)", g);
+  ok(!!g.search && !!g.list && g.search.top < g.list.top && g.list.bottom <= g.card.top, "① the list over it", g);
   await toEnd(p); g = await geo(p);
   ok(clear(g) && !!g.parts && !!g.fab, "① at the end of the page: wholly in sight, over the bar at the foot and the ＋", g);
 
@@ -50,7 +51,7 @@ const lum = (s) => { let m = s.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);
   await p.evaluate(() => { const s = document.getElementById("daySheet"); if (s.open) s.close(); }); await p.waitForTimeout(600);
   c = await card(p); g = await geo(p);
   ok(!!c && c.startsWith("きょうやる 0/2") && c.includes("きょうやるだけ表示") && c.includes("選び直す"), "② picked: how far, its buttons", c);
-  ok(g.last === "tdFocusCard" && g.order[0] === "todoSearchBox" && g.order.slice(-3).join() === FOOT, "② still at the foot", g.order);
+  ok(g.last === "tdFocusCard" && g.order[0] === "todoSearchBox" && g.order.slice(-2).join() === FOOT, "② still at the foot", g.order);
   let r = await rows(p);
   ok(!r.includes("b") && !r.includes("c") && r.includes("a") && r.includes("d"), "② today's out of the list, as before", r);
   await toEnd(p); g = await geo(p);
@@ -67,21 +68,21 @@ const lum = (s) => { let m = s.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);
   // ④ すべてのToDoに戻る pressed there: the list as it was, the card at the foot again
   await p.locator("#tdFocusCard button", { hasText: "すべてのToDoに戻る" }).click(); await p.waitForTimeout(1000);
   c = await card(p); g = await geo(p);
-  ok(!!c && c.startsWith("きょうやる 0/2") && g.order[0] === "todoSearchBox" && g.last === "tdFocusCard" && g.order.slice(-3).join() === FOOT, "④ back: the card at the foot again", { c, o: g.order });
+  ok(!!c && c.startsWith("きょうやる 0/2") && g.order[0] === "todoSearchBox" && g.last === "tdFocusCard" && g.order.slice(-2).join() === FOOT, "④ back: the card at the foot again", { c, o: g.order });
 
   // ⑤ 完了 (the bar at the foot): no card, as before; すべて: there again
   await p.locator("#todoParts button", { hasText: "完了" }).click(); await p.waitForTimeout(700);
   ok((await card(p)) === null, "⑤ 完了: no card");
   await p.locator("#todoParts button", { hasText: "すべて" }).click(); await p.waitForTimeout(700);
   g = await geo(p);
-  ok((await card(p))?.startsWith("きょうやる 0/2") && g.order.slice(-3).join() === FOOT, "⑤ すべて: at the foot again", g.order);
+  ok((await card(p))?.startsWith("きょうやる 0/2") && g.order.slice(-2).join() === FOOT, "⑤ すべて: at the foot again", g.order);
 
   // ⑥ words looked for: no card, as before; cleared, there again
   await p.fill("#todoSearch", "母"); await p.waitForTimeout(500);
   ok((await card(p)) === null, "⑥ looking: no card");
   await p.fill("#todoSearch", ""); await p.waitForTimeout(500);
   g = await geo(p);
-  ok(g.order.slice(-3).join() === FOOT, "⑥ cleared: at the foot again", g.order);
+  ok(g.order.slice(-2).join() === FOOT, "⑥ cleared: at the foot again", g.order);
   const ts = await ls(p, "todos");
   ok(ts.length === 4 && ts.filter((t) => t.today === "2026-12-09").map((t) => t.id).sort().join() === "b,c" && !ts.some((t) => t.done), "the two picked kept; nothing else changed", ts.map((t) => [t.id, t.today, t.done]));
 
@@ -91,7 +92,7 @@ const lum = (s) => { let m = s.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);
   ok((await card(p))?.includes("きょうやるを選ぶ"), "⑦ none picked: the offer again");
   await p.locator("#tdFocusCard button", { hasText: "きょうは選ばない" }).click(); await p.waitForTimeout(500);
   g = await geo(p);
-  ok((await card(p)) === null && g.order.slice(-2).join() === "todoList,todoSwipeHint", "⑦ きょうは選ばない: gone; the list and its hint last", g.order);
+  ok((await card(p)) === null && g.order[g.order.length - 1] === "todoList", "⑦ きょうは選ばない: gone; the list last", g.order);
   ok(p.errs.length === 0, "no errors", p.errs);
   await p.context().close();
 
@@ -100,7 +101,7 @@ const lum = (s) => { let m = s.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);
   const q = await phone(b, new Date("2026-12-09T08:30:00+09:00"), { deviceScaleFactor: 1, viewport: { width: 320, height: 700 }, colorScheme: "dark" });
   await seed(q, { todos: TODOS }, "todo"); await q.waitForTimeout(900);
   c = await card(q); g = await geo(q);
-  ok(!!c && c.includes("おはようございます。") && g.last === "tdFocusCard" && g.order[0] === "todoSearchBox" && g.order.slice(-3).join() === FOOT, "⑧ 320, dark, the morning's words: at the foot", { c, o: g.order });
+  ok(!!c && c.includes("おはようございます。") && g.last === "tdFocusCard" && g.order[0] === "todoSearchBox" && g.order.slice(-2).join() === FOOT, "⑧ 320, dark, the morning's words: at the foot", { c, o: g.order });
   const fit = await q.evaluate(() => {
     const box = document.getElementById("tdFocusCard"), c = box.getBoundingClientRect();
     const inside = [...box.querySelectorAll("button")].every((x) => { const b = x.getBoundingClientRect(); return b.left >= c.left - 0.5 && b.right <= c.right + 0.5 && b.top >= c.top - 0.5 && b.bottom <= c.bottom + 0.5; });
@@ -113,11 +114,11 @@ const lum = (s) => { let m = s.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);
   ok(q.errs.length === 0, "⑧ no errors", q.errs);
   await q.context().close();
 
-  // ⑨ a computer's window (no swipe hint, no ＋ at the foot): right under the list, with the room over it
+  // ⑨ a computer's window (no ＋ at the foot): right under the list, with the room over it
   const w = await phone(b, new Date("2026-12-09T18:30:00+09:00"), { deviceScaleFactor: 1, viewport: { width: 1280, height: 800 }, hasTouch: false, isMobile: false });
   await seed(w, { todos: TODOS }, "todo"); await w.waitForTimeout(900);
   g = await geo(w);
-  ok(!!g.card && !g.hint && !g.fab && g.last === "tdFocusCard" && g.order[0] === "todoSearchBox" && g.order.slice(-2).join() === "todoList,tdFocusCard", "⑨ a computer: under the list", g.order);
+  ok(!!g.card && !g.fab && g.last === "tdFocusCard" && g.order[0] === "todoSearchBox" && g.order.slice(-2).join() === "todoList,tdFocusCard", "⑨ a computer: under the list", g.order);
   ok(!!g.card && !!g.list && g.card.top - g.list.bottom >= 28 && g.card.top - g.list.bottom <= 36, "⑨ with the room over it", g);
   ok(w.errs.length === 0, "⑨ no errors", w.errs);
   await w.context().close();
