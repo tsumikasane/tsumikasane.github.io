@@ -6581,8 +6581,8 @@ html.kb .toast, html.kb #status { bottom: calc(var(--kb) + 12px); }
 /* in red once a week has gone by since the last export (or there has been none), when きょう's reminder comes too */
 .backup-last { font-weight: 600; word-break: keep-all; }
 .backup-last.due { color: var(--warn); }
-.usage-line { word-break: keep-all; }
-.usage-line .paren { margin-inline-start: -.5em; }  /* (its 「（」's half em of nothing drawn over: renderUsage) */
+/* (a phrase broken only when it can't fit, so the near-full words don't run out sideways at 320 wide) */
+.usage-line { word-break: keep-all; overflow-wrap: anywhere; }
 .usage-line.due { color: var(--warn); font-weight: 600; }
 .backup-nudge, .import-ask { display: flex; flex-direction: column; gap: 4px; padding: 14px var(--space-2); }
 .backup-nudge strong, .import-ask strong { font-weight: 600; }
@@ -9228,9 +9228,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
             <button type="button" class="link-btn" id="wipeCancel">やめる</button>
           </div>
         </div>
+        <!-- at the foot, taken out at the user's call, 2026-12-09 (tools/REMOVED.md): signed in to 同期, 「記録はこの端末と、同期先の
+             Firebase の両方にあります。」 (the line hidden then: renderBackup); 「この端末で使っている量：○ MB（ブラウザの上限はおよそ
+             5 MB）」 (the line left only to say a kind was moved to the bigger storage, or that it is near full: renderUsage); and
+             「アプリの版：…」 (the line gone; APP_VERSION kept for tools/make-test.py) -->
         <p class="group-foot" id="storeNote"></p>
         <p class="group-foot usage-line" id="usageLine" hidden></p>
-        <p class="group-foot" id="appVersion" hidden></p>
         <p class="group-foot policy-link"><a href="./privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a></p>
         <input type="file" id="importFile" accept=".json,application/json" hidden>
       </div>
@@ -25021,13 +25024,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ? `最後に書き出した日：${fmtMDW(ymd(new Date(last)))}` + (days ? `（${days} 日前）` : "（きょう）") + (added ? `。そのあと記録が ${fmtN(added)} 件ふえています` : "")
       : "");
     $("backupLast").classList.toggle("due", due && enough);
-    // short (the user's call): where the records are, that they can go, and what a written-out file is for
-    $("storeNote").textContent = canStoreLocal && syncUser && syncState.uid
-      ? "記録はこの端末と、同期先の Firebase の両方にあります。" // (nothing after it: the user's call)
+    // short (the user's call): where the records are, that they can go, and what a written-out file is for. Signed in to
+    // 同期, nothing, the line hidden (「記録はこの端末と、同期先の Firebase の両方にあります。」 taken out at the user's call, 2026-12-09)
+    const where = canStoreLocal && syncUser && syncState.uid ? ""
       : canStoreLocal
       ? "記録はこの端末のブラウザにだけあります。書き出したファイルを iCloud Drive などに置いておけば、消えても読み込んで戻せて、別の端末へも移せます。"
         + (storageKept ? "ブラウザには、記録を消さないよう頼んであります。" : "")
       : "この画面では記録が保存されません。";
+    $("storeNote").textContent = where;
+    $("storeNote").hidden = !where;
     const snoozed = b.snoozeUntil && b.snoozeUntil > todayKey;
     $("backupNudge").hidden = !(canStoreLocal && due && !snoozed && enough);
     $("backupNudgeText").textContent = (!last ? "まだ一度も記録を書き出していません。"
@@ -25118,23 +25123,17 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   $("copiesBtn").addEventListener("click", async () => { if (sheetEl.open) closeSheet(true); copyPending = null; $("copyAsk").hidden = true; rec6CopyClose(); await renderCopies(); showTab("copies"); });
 
   // ---------- この画面の版 ----------
-  // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
-  // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月9日 8:31"; // 16992ad4 (tools/make-test.py: the content it was set for)
-  // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
-  (() => {
-    if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
-    const t = Date.parse(document.lastModified);
-    if (!Number.isFinite(t) || Math.abs(Date.now() - t) < 5000) return;
-    const d = new Date(t);
-    $("appVersion").textContent = `アプリの版：${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${d.getHours()}:${pad(d.getMinutes())} 公開`;
-    $("appVersion").hidden = false;
-  })();
+  // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
+  // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
+  // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
+  const APP_VERSION = "2026年12月9日 18:05"; // c364dc03 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
   // counted as two bytes a character, which errs on the full side). Once it is full, a kind of record that doesn't fit
-  // moves to the bigger storage (saveBig), and the line says so; without one (IndexedDB), past 60 % it turns red
+  // moves to the bigger storage (saveBig), and the line says so; past 60 %, that it is near full (without the bigger
+  // storage, IndexedDB, in red). The amount itself, 「この端末で使っている量：○ MB（ブラウザの上限はおよそ 5 MB）」, taken out
+  // at the user's call, 2026-12-09 (tools/REMOVED.md): with nothing to say, the line hidden
   const STORAGE_LIMIT = 5 * 1024 * 1024;
   function storageUsed() {
     let n = 0;
@@ -25148,16 +25147,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function renderUsage() {
     const line = $("usageLine");
-    line.hidden = !canStoreLocal;
-    if (!canStoreLocal) return;
-    const used = storageUsed(), mb = used / 1024 / 1024, near = used > STORAGE_LIMIT * 0.6;
-    const moved = ALL_STORES.filter((s) => s.big), roomy = !!window.indexedDB;
-    // (in two parts, the second drawn in over the half em of nothing its 「（」 starts with, so when it starts a line it
-    // doesn't stand off from the line above: the user's call)
-    const more = (moved.length ? `。入りきらない${moved.map((s) => STORE_NAMES[s.name] || { settings: "設定", deleted: "削除した記録" }[s.name]).join("・")}は、もっと大きい置き場所に移して保存しています。`
-        : near ? (roomy ? "。上限に近づいています。いっぱいになったら、記録はもっと大きい置き場所に移して保存します。" : "。上限に近づいています。いまのうちに記録を書き出しておいてください。") : "");
-    setChildren(line, el("span", { class: "phrase" }, `この端末で使っている量：${mb < 0.1 ? "0.1 MB 未満" : `約 ${mb.toFixed(1)} MB`}`),
-      el("span", { class: "phrase paren" }, "（ブラウザの上限はおよそ 5 MB）"), more ? el("span", {}, more) : null);
+    const near = canStoreLocal && storageUsed() > STORAGE_LIMIT * 0.6;
+    const moved = canStoreLocal ? ALL_STORES.filter((s) => s.big) : [], roomy = !!window.indexedDB;
+    const said = moved.length ? `入りきらない${moved.map((s) => STORE_NAMES[s.name] || { settings: "設定", deleted: "削除した記録" }[s.name]).join("・")}は、もっと大きい置き場所に移して保存しています。`
+      : near ? (roomy ? "上限に近づいています。いっぱいになったら、記録はもっと大きい置き場所に移して保存します。" : "上限に近づいています。いまのうちに記録を書き出しておいてください。") : "";
+    line.textContent = said;
+    line.hidden = !said;
     line.classList.toggle("due", near && !roomy && !moved.length);
   }
   // at start: a draft too old to put back goes (the text kept aside for a store that couldn't be read stays: asideNote)
