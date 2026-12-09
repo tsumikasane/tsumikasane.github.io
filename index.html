@@ -9210,7 +9210,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <!-- 記録 その7 ⑧ with its photos, as a page to keep or print (the user's call, 2026-11-15) -->
           <li class="btn-row"><button type="button" class="row-btn" id="rec7Book"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-photo"/></svg>写真も入れて書き出す（ページ）</button></li>
         </ul>
-        <p class="group-foot" id="journalBookFoot"></p>
+        <!-- how many days the book holds; with none, nothing (「日記を書くと、ここから1冊にまとめて書き出せます。」: taken out at
+             the user's call, 2026-12-09, tools/REMOVED.md): the line hidden, データの削除 right under the buttons, 24px, as the
+             other groups under their lists -->
+        <p class="group-foot" id="journalBookFoot" hidden></p>
         <!-- すべてのデータを削除 (the user's call, 2026-12-07): every record and setting, the photos and files, and the
              account's when signed in; the app itself and the sign-in stay (wipeAway, syncWipe) -->
         <h3 class="group-head">データの削除</h3>
@@ -25117,7 +25120,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月9日 8:19"; // 0baf7afb (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月9日 8:31"; // 16992ad4 (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -26928,7 +26931,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function renderRecSettings() {
     renderRecCardList(); renderCsvList();
     const n = journal.items.filter((j) => j.text?.trim() && (!rec3Ranged() || rec3InRange(j.date || j.id))).length; // (その3 ⑩)
-    $("journalBookFoot").textContent = n ? `書いた ${fmtN(n)} 日分を、古い日から順に1つのテキストファイルにします。` : "日記を書くと、ここから1冊にまとめて書き出せます。";
+    // none written, or none in the span: nothing, the line hidden (its words taken out at the user's call, 2026-12-09)
+    $("journalBookFoot").textContent = n ? `書いた ${fmtN(n)} 日分を、古い日から順に1つのテキストファイルにします。` : "";
+    $("journalBookFoot").hidden = !n;
     rec8PhCount(); // (その8 ① 写真とファイル)
   }
 
