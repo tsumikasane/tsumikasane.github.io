@@ -3639,7 +3639,8 @@ ul.td10-reps > li .body, ul.td10-bells > li { min-width: 0; }
 .td10-often-head { width: 100%; font-size: var(--t-foot); color: var(--muted); }
 .td10-often .chip-btn { min-height: 36px; background: var(--fill); box-shadow: none; }
 .td10-load { flex: 1 0 100%; margin: 0; font-size: var(--t-foot); line-height: 1.4; color: var(--muted); }
-/* ⑨ the steps put in order: ↑↓ in place of the day and × while 並べ替える is on */
+/* ⑨ the steps put in order: ↑↓ in place of the day and × while 並べ替える is on (the ToDo's own form; off the new ToDo's,
+   2026-12-09, the user's call) */
 .td10-steps-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .td10-steps-head .link-btn { min-height: 36px; font-size: var(--t-sub); }
 .td10-step-move { display: none; flex: none; gap: 4px; }
@@ -25131,7 +25132,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月9日 21:31"; // 3168241a (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月9日 22:13"; // 1ab73d43 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -26062,25 +26063,27 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
   }
   // the steps in a ToDo's forms: a row each (its check, its name, ×), サブタスクを追加 under them; 改行 in one makes the
-  // next, Backspace in an empty one takes it away. read() gives those with a name
-  function tdStepsEditor(id, steps = []) {
+  // next, Backspace in an empty one takes it away. read() gives those with a name. sort: その10 ⑨'s 並べ替える, in the
+  // ToDo's own form (off the new ToDo's form at the user's call, 2026-12-09, tools/REMOVED.md)
+  function tdStepsEditor(id, steps = [], sort = true) {
     const list = el("ul", {});
     const add = el("button", { type: "button", class: "link-btn" }, icon("plus", 18), "サブタスクを追加");
     const focusIn = (li) => (li?.querySelector(".td-step-name") || add).focus();
     const row = (s) => {
       const name = el("input", { type: "text", class: "td-step-name", value: s.text || "", maxlength: 200, placeholder: "サブタスク", "aria-label": "サブタスクの名前", enterkeyhint: "next" });
       const li = el("li", { "data-step": s.id || uid() }, el("input", { type: "checkbox", class: "td-step-check", checked: !!s.done, "aria-label": "完了" }), name, td9StepDueField(s), // (その9 ⑤)
-        el("button", { type: "button", class: "td-step-del", "aria-label": "このサブタスクを削除", onclick: () => { const to = li.nextElementSibling || li.previousElementSibling; li.remove(); focusIn(to); } }, icon("close", 16)), td10StepMoves()); // (その10 ⑨ ↑↓ while sorting)
+        el("button", { type: "button", class: "td-step-del", "aria-label": "このサブタスクを削除", onclick: () => { const to = li.nextElementSibling || li.previousElementSibling; li.remove(); focusIn(to); } }, icon("close", 16)), sort ? td10StepMoves() : null); // (その10 ⑨ ↑↓ while sorting)
       name.addEventListener("keydown", (ev) => {
         if (ev.isComposing || ev.keyCode === 229) return;
-        if (ev.altKey && (ev.key === "ArrowUp" || ev.key === "ArrowDown")) { ev.preventDefault(); td10StepMove(li, ev.key === "ArrowUp" ? -1 : 1, name); return; } // (その10 ⑨)
+        if (sort && ev.altKey && (ev.key === "ArrowUp" || ev.key === "ArrowDown")) { ev.preventDefault(); td10StepMove(li, ev.key === "ArrowUp" ? -1 : 1, name); return; } // (その10 ⑨)
         if (ev.key === "Enter") { ev.preventDefault(); const n = row({}); li.after(n); n.querySelector(".td-step-name").focus(); }
         else if (ev.key === "Backspace" && !name.value) { ev.preventDefault(); const to = li.previousElementSibling; li.remove(); focusIn(to); }
       });
       return li;
     };
     add.addEventListener("click", () => { const n = row({}); list.append(n); n.querySelector(".td-step-name").focus(); });
-    const box = el("div", { class: "full td-steps-edit", id, role: "group", "aria-label": "サブタスク" }, td10StepsHead(list), list, add); // (その10 ⑨ 並べ替える by the head)
+    const box = el("div", { class: "full td-steps-edit", id, role: "group", "aria-label": "サブタスク" }, // (その10 ⑨ 並べ替える by the head)
+      sort ? td10StepsHead(list) : el("div", { class: "td10-steps-head" }, el("span", { class: "td-edit-head" }, "サブタスク")), list, add);
     box.fill = (ss) => list.replaceChildren(...(ss || []).filter((s) => s && s.text).map(row));
     box.read = () => [...list.children].map((li) => { const due = li.querySelector(".td-step-due")?.value || ""; return { id: li.dataset.step, text: li.querySelector(".td-step-name").value.trim().slice(0, 200), done: li.querySelector(".td-step-check").checked, ...(isDay(due) ? { due } : {}) }; }).filter((s) => s.text);
     box.addOne = () => add.click();
@@ -26582,7 +26585,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // the new ToDo's form: its rows wired, its steps and photos drawn, and ③⑥ under its name as it is typed
   const tdSyncNew = tdWireMore({ due: $("todoDue"), time: $("todoTime"), timeClear: $("todoTimeClear") }); // (開始日: off the new ToDo's form, 2026-11-30)
   setChildren($("todoMins"), tdMinsOptions(0));
-  const tdNewSteps = tdStepsEditor("todoSteps");
+  const tdNewSteps = tdStepsEditor("todoSteps", [], false); // (その10 ⑨'s 並べ替える, ↑↓ and Alt+↑↓: off this form at the user's call, 2026-12-09, tools/REMOVED.md)
   $("todoSteps").replaceWith(tdNewSteps);
   const tdNewPhotosBox = tdPhotosEditor("todoPhotos"); // (not shown: 写真 taken out of the forms, the user's call, 2026-11-18)
   $("todoText").addEventListener("input", () => { renderTodoParse(); }); // (いつものセット's chips with it: taken out, 2026-12-03)
@@ -45908,7 +45911,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ⑧ 思いついたこと (under 1件に集中する画面, and the bar's ToDo name opening it): taken out at the user's call (2026-11-21, tools/REMOVED.md)
 
   // ⑨ the steps put in order (the user's call: one added last had to be first): 並べ替える by サブタスク's head (two and
-  // more) puts ↑↓ on each row in place of its day and ×; Alt+↑↓ in a name moves its row too. Saved with the form
+  // more) puts ↑↓ on each row in place of its day and ×; Alt+↑↓ in a name moves its row too. Saved with the form. In the
+  // ToDo's own form (off the new ToDo's form, all three, at the user's call, 2026-12-09, tools/REMOVED.md)
   function td10StepMoves() {
     const btn = (cls, by, ic) => el("button", { type: "button", class: cls, onclick: (ev) => td10StepMove(ev.currentTarget.closest("li"), by, ev.currentTarget) }, icon(ic, 16));
     return el("span", { class: "td10-step-move" }, btn("td10-step-up", -1, "prev"), btn("td10-step-down", 1, "next"));

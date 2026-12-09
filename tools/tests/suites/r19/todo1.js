@@ -68,7 +68,7 @@ const todoBy = async (p, text) => (await ls(p, "todos")).find((t) => t.text === 
   ok(await p.inputValue("#todoText") === "電話する" && await p.inputValue("#todoDue") === today && await p.inputValue("#todoTime") === "18:30", "① a time in the words: 期限 today, its time");
   ok(!(await p.$("#todoRemind")) && !(await p.$("#todoRemindNote")) && !(await p.$("#todoNag")) && !(await p.$("#todoPre")), "① no お知らせ, 再通知 nor 前もって in the new form (2026-11-23)");
   // ② steps: 改行 makes the next one
-  await p.locator("#todoSteps .link-btn", { hasText: "サブタスクを追加" }).click(); // (its first link-btn is その10's 並べ替える, hidden with no steps)
+  await p.locator("#todoSteps .link-btn", { hasText: "サブタスクを追加" }).click(); // (its first link-btn was その10's 並べ替える, hidden with no steps: off this form at the user's call, 2026-12-09, todonewnosort)
   await p.locator("#todoSteps .td-step-name").last().fill("番号を調べる");
   await p.locator("#todoSteps .td-step-name").last().press("Enter");
   await p.locator("#todoSteps .td-step-name").last().fill("かける");
