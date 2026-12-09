@@ -3,8 +3,9 @@
 // they were). Without them: the tile's name alone, no room left where they were (the tile as tall as its name and its own
 // padding); light, dark, 320 wide; nothing out sideways. Kept: the tile, where it was (before あの日から; 今月のまとめ,
 // added 2026-12-09, before it: tsumimonth); with records this year, its sums as before (記録した日, 日記) and the records
-// as they were; the like words of the tiles beside it (続けている記録's 「2日続けて記録すると、何日続いているかがここに出ます」, あの日から's 「「禁煙」「つきあって」など、
-// ある日から何日たったかを数えられます」). No errors; the real notification server never asked. The records are made up
+// as they were. The like words of the tiles beside it taken out too, at the user's call, 2026-12-09 (続けている記録's
+// 「2日続けて記録すると、何日続いているかがここに出ます」, あの日から's 「「禁煙」「つきあって」など、ある日から何日たったかを数えられます」: tsumitilesnowords): with
+// none, 続けている記録 its name alone, あの日から its name and 足す. No errors; the real notification server never asked. The records are made up
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -26,7 +27,7 @@ async function device(b, opts = {}) {
   return p;
 }
 // the tile as it shows: the words anywhere on the page, what it holds, how far its bottom is below its name, its rows; the
-// tiles' order; the like words of the tiles beside it
+// tiles' order; the tiles beside it with none
 const look = (p) => p.evaluate((W) => {
   const tile = document.querySelector('#tsTiles [data-tile="h5year"]');
   if (!tile) return null;
@@ -40,12 +41,13 @@ const look = (p) => p.evaluate((W) => {
     rows: [...tile.querySelectorAll(".h5-year li")].map((li) => li.innerText.replace(/\s+/g, "")),
     below: head ? Math.round(r.bottom - head.getBoundingClientRect().bottom) : null,
     order: [...document.querySelectorAll("#tsTiles > .tile")].map((t) => t.dataset.tile).join(),
-    streak: tx("h3streak").includes("2日続けて記録すると、何日続いているかがここに出ます"),
-    since: tx("h5since").includes("ある日から何日たったかを数えられます"),
+    // (their words, 「2日続けて記録すると、何日続いているかがここに出ます」 and 「「禁煙」「つきあって」など、ある日から何日たったかを数えられます」, taken out too, 2026-12-09)
+    streak: tx("h3streak") === "続けている記録", since: tx("h5since") === "あの日から足す",
     wide: document.documentElement.scrollWidth > innerWidth,
   };
 }, WORDS);
-// nothing this year: the name alone, nothing under it but the tile's own padding; where it was; the like words beside it kept
+// nothing this year: the name alone, nothing under it but the tile's own padding; where it was; the tiles beside it with
+// none (their like words taken out too)
 const empty = (s) => !!s && s.tab === "tsumi" && !s.words && s.text === "ことしのまとめ" && s.kids === 1 && !s.sub && !s.big && !s.rows.length
   && s.below >= 0 && s.below <= 20 && s.order === ORDER && s.streak && s.since && !s.wide;
 (async () => {
@@ -54,7 +56,7 @@ const empty = (s) => !!s && s.tab === "tsumi" && !s.words && s.text === "こと�
   let p = await device(b);
   await seed(p, {}, "tsumi"); await wait(p, 1200);
   let s = await look(p);
-  ok(empty(s), "1. light, nothing this year: no words nor their line; ことしのまとめ its name alone, where it was; the like words beside it kept", s);
+  ok(empty(s), "1. light, nothing this year: no words nor their line; ことしのまとめ its name alone, where it was; the tiles beside it with none, no words either", s);
   ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 

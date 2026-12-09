@@ -2,10 +2,10 @@
 // 「記録をはじめると、きょうの分が済んだかどうかがここに出ます」の文言を削除して」 (the tile's only words then, on つみかさね's
 // page, the only place they were). Without them: the tile's name, and 毎日記録するものを選ぶ right under it, no room left
 // where they were; light, dark, 320 wide; nothing out sideways. Kept: 毎日記録するものを選ぶ (pressed, つみかさね's settings
-// at 毎日記録するもの); with records kept lately, the tile as before (the kinds, 毎日記録するものを選ぶ); the like words of the
-// tile beside it (続けている記録's 「2日続けて記録すると、何日続いているかがここに出ます」; ことしのまとめ's 「記録すると、
-// 2026年の合計がここに出ます」 taken out too, at the user's call, 2026-12-09: its name alone there, tsumiyearnowords). The
-// records as they were. No errors; the real notification server never asked. The records are made up
+// at 毎日記録するもの); with records kept lately, the tile as before (the kinds, 毎日記録するものを選ぶ). The like words of
+// the tiles beside it taken out too, at the user's call, 2026-12-09: their names alone there (続けている記録's 「2日続けて記録
+// すると、何日続いているかがここに出ます」, tsumitilesnowords; ことしのまとめ's 「記録すると、2026年の合計がここに出ます」,
+// tsumiyearnowords). The records as they were. No errors; the real notification server never asked. The records are made up
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -26,7 +26,7 @@ async function device(b, opts = {}) {
   return p;
 }
 // the tile as it shows: the words anywhere on the page, what is under the name and how far below it, the way to pick, the
-// kinds kept lately; the like words of the tiles beside it
+// kinds kept lately; the tiles beside it, their names alone
 const look = (p) => p.evaluate((W) => {
   const tile = document.querySelector('#tsTiles [data-tile="h3recs"]');
   if (!tile) return null;
@@ -41,7 +41,7 @@ const look = (p) => p.evaluate((W) => {
     gap: head && btn ? Math.round(btn.getBoundingClientRect().top - head.getBoundingClientRect().bottom) : null,
     below: btn ? Math.round(r.bottom - btn.getBoundingClientRect().bottom) : null,
     kinds: [...tile.querySelectorAll(".h3-rec")].map((x) => x.dataset.k + (x.classList.contains("done") ? "+" : "")).sort().join(),
-    streak: tx("h3streak").includes("2日続けて記録すると、何日続いているかがここに出ます"),
+    streak: tx("h3streak") === "続けている記録", // (its words, 「2日続けて記録すると、何日続いているかがここに出ます」, taken out, 2026-12-09: its name alone)
     year: tx("h5year") === "ことしのまとめ", // (its words, 「記録すると、2026年の合計がここに出ます」, taken out, 2026-12-09: its name alone)
     wide: document.documentElement.scrollWidth > innerWidth,
   };
@@ -54,7 +54,7 @@ const empty = (s) => !!s && s.tab === "tsumi" && !s.words && !s.sub && !s.big &&
   let p = await device(b);
   await seed(p, {}, "tsumi"); await wait(p, 1200);
   let s = await look(p);
-  ok(empty(s), "1. light, nothing kept nor picked: no words nor their line; 毎日記録するものを選ぶ right under the name; 続けている記録's like words kept, ことしのまとめ its name alone", s);
+  ok(empty(s), "1. light, nothing kept nor picked: no words nor their line; 毎日記録するものを選ぶ right under the name; 続けている記録 and ことしのまとめ their names alone (their like words taken out too)", s);
   // 2. 毎日記録するものを選ぶ pressed: つみかさね's settings at 毎日記録するもの
   await p.click('#tsTiles [data-tile="h3recs"] .h3-recs-set'); await wait(p, 900);
   const there = await p.evaluate(() => { const h = document.getElementById("recRemindKindsHead"), r = h?.getBoundingClientRect(); return !!h && r.top > 0 && r.top < 320; });
