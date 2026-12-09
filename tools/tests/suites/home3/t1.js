@@ -16,19 +16,20 @@ const lsOf = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(
   let p = await phone(b, new Date("2026-11-14T13:30:00+09:00"), { deviceScaleFactor: 1 });
   await seed(p, D.all(), "home"); await p.waitForTimeout(1000);
   const keys = await p.$$eval("#homeTiles > .tile", (l) => l.map((t) => t.dataset.tile));
-  ok(["h3line", "h3spend", "h3time"].every((k) => keys.includes(k)) && !keys.includes("h3theme") && !keys.includes("h3water") && !keys.includes("h3now"), "the new tiles on きょう (②, ③ and ⑧ taken out)", keys)
-  // ⑤ 今週のまとめ and ⑩ きょうの記録 (the user's call, 2026-11-26), and ④ 続けている記録 (2026-11-27): on つみかさね's page,
-  // the last under the others, not on きょう
+  ok(["h3line", "h3spend"].every((k) => keys.includes(k)) && !keys.includes("h3theme") && !keys.includes("h3water") && !keys.includes("h3now"), "the new tiles on きょう (②, ③ and ⑧ taken out; ① on つみかさね's page)", keys)
+  // ⑤ 今週のまとめ and ⑩ きょうの記録 (the user's call, 2026-11-26), ④ 続けている記録 (2026-11-27) and ① the year's ring,
+  // 2026年 (2026-12-09, tsumiyearring): on つみかさね's page, ④ then ① the last under the others, not on きょう
   const onTs = await p.$$eval("#tsTiles > .tile", (l) => l.map((t) => t.dataset.tile));
-  ok(!keys.includes("h3recs") && !keys.includes("h3week") && !keys.includes("h3streak") && onTs.includes("h3recs") && onTs.includes("h3week") && onTs[onTs.length - 1] === "h3streak", "⑤⑩④ on つみかさね's page, not on きょう", { keys, onTs });;
-  // ① time: the year alone, as a ring (きょう・今週・今月 taken out at the user's call, 2026-11-23, tools/REMOVED.md)
+  ok(!keys.includes("h3recs") && !keys.includes("h3week") && !keys.includes("h3streak") && !keys.includes("h3time") && onTs.includes("h3recs") && onTs.includes("h3week") && onTs.slice(-2).join() === "h3streak,h3time", "⑤⑩④① on つみかさね's page, not on きょう", { keys, onTs });;
+  // ① time: the year alone, as a ring (きょう・今週・今月 taken out at the user's call, 2026-11-23, tools/REMOVED.md); its tile
+  // on つみかさね's page since 2026-12-09
   const pr = await H(p, "prog", "2026-11-14T12:00:00+09:00");
   ok(pr.y === 2026 && pr.year === 86 && !("yearLeft" in pr) && Math.abs(pr.f - 317.5 / 365) < 1e-9 && !("day" in pr) && !("week" in pr) && !("month" in pr), "① the year gone (no day, week or month; the days left in it gone with the last day's words, 2026-12-03)", pr);
   const tt = await tileTxt(p, "h3time");
   // (the year under the per cent and the days left under the ring: taken out at the user's call, 2026-12-03, tools/REMOVED.md;
   // the ring still read out by its year. Its name the year, 2026年, since 2026-12-07: 時間の進み till then)
   ok(tt === "2026年87%", "① its tile: named 2026年, the year's ring alone, its per cent alone in it (no 2026年 under it, no あと47日)", tt);
-  const rg = await p.$eval('.tile[data-tile="h3time"]', (t) => { const r = t.querySelector(".h3-ring"), d = (r?.querySelector(".arc")?.getAttribute("stroke-dasharray") || "0 1").split(" ").map(Number); return { v: r?.getAttribute("aria-valuenow"), l: r?.getAttribute("aria-label"), f: d[0] / d[1], rows: t.querySelectorAll("li, .h3-bar").length }; });
+  const rg = await p.$eval('#tsTiles > .tile[data-tile="h3time"]', (t) => { const r = t.querySelector(".h3-ring"), d = (r?.querySelector(".arc")?.getAttribute("stroke-dasharray") || "0 1").split(" ").map(Number); return { v: r?.getAttribute("aria-valuenow"), l: r?.getAttribute("aria-label"), f: d[0] / d[1], rows: t.querySelectorAll("li, .h3-bar").length }; });
   ok(rg.v === "87" && rg.l === "2026年" && Math.abs(rg.f - 317.5625 / 365) < 1e-4 && rg.rows === 0, "① the ring as far as the year has gone, no bars", rg);
   const ends = [await H(p, "timeTile", "2026-12-31T22:00:00+09:00"), await H(p, "timeTile", "2027-01-01T00:00:00+09:00")];
   ok(ends[0].t === "2026年99%" && ends[0].arc && ends[1].t === "2027年0%" && !ends[1].arc, "① the year's last day (no 「きょうが最後の日」, 2026-12-03), and its first moment (no arc; named 2027年, no あと364日)", ends);

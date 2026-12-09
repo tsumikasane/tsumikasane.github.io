@@ -42,7 +42,7 @@ async function open(b, when, d = data(), o = {}) {
   ok(bar.on === "flex" && bar.words === "まだ*|完了" && bar.label === "つみあげるのタイルの表示の切り替え" /* (the page called つみあげる since 2026-11-30, the user's call) */ && bar.barBottom <= bar.tabTop, "the bar: まだ・完了 over the tab bar, まだ at first", bar);
   // every tile まだ at first: nothing of today's yet (yesterday's 日記 and 勉強, a 固定費, last night's おやすみ don't count)
   const all0 = await shown(p);
-  ok(["journal", "study", "money", "h4sleep", "todo", "routine", "h3line", "weather", "h3time", "h4memo"].every((k) => all0.includes(k)), "まだ: every tile at first (yesterday's, a 固定費, last night's おやすみ: not today's put in)", all0);
+  ok(["journal", "study", "money", "h4sleep", "todo", "routine", "h3line", "weather", "h5links", "h4memo"].every((k) => all0.includes(k)), "まだ: every tile at first (yesterday's, a 固定費, last night's おやすみ: not today's put in)", all0);
   await part(p, "done");
   ok((await shown(p)).length === 0 && (await none(p)) === "きょう完了したタイルは、まだありません。タイルを開いたり、記録を入れたりすると、ここに移ります。", "完了: none yet, and said so", await none(p));
   await part(p, "todo");
@@ -70,10 +70,11 @@ async function open(b, when, d = data(), o = {}) {
   await p.click('.tile[data-tile="h4memo"] .h4-memo-write'); await p.waitForTimeout(300);
   await p.locator('.tile[data-tile="h4memo"] .link-btn', { hasText: "やめる" }).click(); await p.waitForTimeout(2600);
   ok((await shown(p)).includes("h4memo") && !(await setting(p, "homeDone")).keys.includes("h4memo"), "メモ: 書く then やめる, still まだ");
-  await p.click('.tile[data-tile="h3time"] .h3-ring'); await p.waitForTimeout(400);
-  ok((await shown(p)).includes("h3time"), "時間の進み looked at: still there a moment");
+  // (時間の進み's ring was the one looked at till it went to つみかさね's page, 2026-12-09, tsumiyearring: リンク's name now)
+  await p.click('#homeTiles > .tile[data-tile="h5links"] .tile-head'); await p.waitForTimeout(400);
+  ok((await shown(p)).includes("h5links"), "リンク's name looked at: still there a moment");
   await p.waitForTimeout(2300);
-  ok(!(await shown(p)).includes("h3time") && (await setting(p, "homeDone")).keys.includes("h3time"), "時間の進み (nothing on it to press): in 完了 after");
+  ok(!(await shown(p)).includes("h5links") && (await setting(p, "homeDone")).keys.includes("h5links"), "リンク (nothing on its name to press): in 完了 after");
 
   // a check on ルーティーン's tile: stays while in use and a moment after, then goes, 完了 nudged; not kept as opened
   await bumps(p);
@@ -111,7 +112,7 @@ async function open(b, when, d = data(), o = {}) {
   ok((await partNow(p)) === "todo" && !(await shown(p)).includes("journal"), "日記 written today: not in まだ (まだ, as the app opens)");
   await part(p, "done");
   const done1 = await shown(p);
-  ok(["h3line", "weather", "h3time", "todo", "h4memo", "journal"].every((k) => done1.includes(k)) && !done1.includes("routine"), "完了: the ones opened and the ones recorded", done1);
+  ok(["h3line", "weather", "h5links", "todo", "h4memo", "journal"].every((k) => done1.includes(k)) && !done1.includes("routine"), "完了: the ones opened and the ones recorded", done1);
   await p.screenshot({ path: out + "/hp-done.png" });
   await part(p, "todo");
   await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(400);
@@ -131,7 +132,7 @@ async function open(b, when, d = data(), o = {}) {
   await p.context().clock.setFixedTime(new Date("2026-11-26T08:00:00+09:00"));
   await p.reload(); await p.waitForTimeout(900);
   const next = await shown(p);
-  ok(["h3line", "weather", "h3time", "todo", "h4memo", "journal", "routine"].every((k) => next.includes(k)) && (await setting(p, "homeDone")).day === DAY, "the next day: every tile まだ again", next);
+  ok(["h3line", "weather", "h5links", "todo", "h4memo", "journal", "routine"].every((k) => next.includes(k)) && (await setting(p, "homeDone")).day === DAY, "the next day: every tile まだ again", next);
   await part(p, "done");
   ok((await shown(p)).length === 0, "the next day: 完了 empty");
   await p.close();

@@ -14,7 +14,7 @@ const today = "2026-12-09", T = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
 const WORDS = "記録すると、2026年の合計がここに出ます";
 const MEALS = [{ id: "m1", date: today, slot: "朝食", text: "パンとたまご", createdAt: T(today, "08:00") }];
 const JOURNAL = [{ id: "2026-12-07", date: "2026-12-07", text: "よく歩いた", createdAt: T("2026-12-07", "21:00") }];
-const ORDER = "h3recs,h3week,h5month,h5year,h5since,h3streak"; // (h5month, 今月のまとめ: added 2026-12-09, tsumimonth)
+const ORDER = "h3recs,h3week,h5month,h5year,h5since,h3streak,h3time"; // (h5month, 今月のまとめ: added 2026-12-09, tsumimonth; h3time, the year's ring: from つみあげる, the same day, tsumiyearring)
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
 async function device(b, opts = {}) {

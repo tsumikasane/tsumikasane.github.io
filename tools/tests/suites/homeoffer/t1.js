@@ -3,7 +3,7 @@
 // (alike, so kept; つみかさね's tile taken out at the user's call, 2026-12-05); with items, 「1 / 2」 and the list as before, its head to ルーティーン's page. タイルの見本's シンプル
 // with きょうのタイムライン put in: its words 「天気・ToDo・タイムライン」, pressed, 天気, ToDo and きょうのタイムライン alone
 // (those always shown aside), the timeline with today's plan and いま, its head to カレンダー at today; the other 見本 as
-// before, ぜんぶ bringing all back. 時間の進み (named 2026年 since 2026-12-07) on 12/31: 「99%」 alone, nothing under the
+// before, ぜんぶ bringing all back. 時間の進み (named 2026年 since 2026-12-07; on つみかさね's page since 2026-12-09) on 12/31: 「99%」 alone, nothing under the
 // ring, 「きょうが最後の日」 nowhere on the page. No sideways scroll (393 and 320 wide); no errors; the real notification
 // server never asked
 const { chromium } = require("playwright");
@@ -89,14 +89,14 @@ const shut = async (p) => { await p.click("#sheetCancel").catch(() => {}); await
   await q.click('#h5Set [data-set="all"]'); await wait(q, 500);
   await shut(q);
   const every = await allTiles(q);
-  ok(["weather", "todo", "h3line", "journal", "study", "routine", "money", "goal", "h3time"].every((k) => every.includes(k)), "10. ぜんぶ pressed: every tile back", every);
+  ok(["weather", "todo", "h3line", "journal", "study", "routine", "money", "goal"].every((k) => every.includes(k)) && !every.includes("h3time"), "10. ぜんぶ pressed: every tile back (the year's ring on つみかさね's page since 2026-12-09)", every);
   ok(!q.errs.length && !q.real.length, "no page errors there, the real notification server never asked", { errs: q.errs, real: q.real });
 
-  // ---- 11. 2026-12-31 22:00, the year's last day: 「99%」 alone, no 「きょうが最後の日」
+  // ---- 11. 2026-12-31 22:00, the year's last day: 「99%」 alone, no 「きょうが最後の日」 (the tile on つみかさね's page since
+  // 2026-12-09, tsumiyearring)
   const r = await device(b, at("22:00", "2026-12-31"));
-  await seed(r, {}, "home"); await wait(r, 1200);
-  await toTile(r, "h3time");
-  const e = await r.evaluate(() => { const t = document.querySelector('#homeTiles > .tile[data-tile="h3time"]');
+  await seed(r, {}, "tsumi"); await wait(r, 1200);
+  const e = await r.evaluate(() => { const t = document.querySelector('#tsTiles > .tile[data-tile="h3time"]');
     return t ? { text: t.innerText.replace(/[\s  ]+/g, ""), last: [...t.children].filter((x) => x.getClientRects().length > 0).pop()?.className ?? null, under: t.querySelectorAll(".h3-ring-left").length,
       any: document.body.innerText.includes("きょうが最後の日") } : null; });
   ok(e && e.text === "2026年99%" && e.last === "h3-ring" && !e.under && !e.any, "11. the year's last day: 「99%」 alone, nothing under the ring, 「きょうが最後の日」 nowhere", e);

@@ -11,7 +11,7 @@ let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const today = "2026-12-09", T = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
 const SINCE_W = "ある日から何日たったかを数えられます", STREAK_W = "何日続いているかがここに出ます";
-const ORDER = "h3recs,h3week,h5month,h5year,h5since,h3streak";
+const ORDER = "h3recs,h3week,h5month,h5year,h5since,h3streak,h3time"; // (h3time, the year's ring: from つみあげる, 2026-12-09, tsumiyearring)
 const JOURNAL = [{ id: "2026-12-08", date: "2026-12-08", text: "よく歩いた", createdAt: T("2026-12-08", "21:00") }, { id: today, date: today, text: "本を読んだ", createdAt: T(today, "08:00") }];
 const SINCE = [{ id: "a1", name: "テスト", date: "2026-08-06" }];
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });

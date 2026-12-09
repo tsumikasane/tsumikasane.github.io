@@ -8823,7 +8823,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <p class="tsumi-past" id="tsumiYearLine" hidden><button type="button" class="link-btn" id="tsumiYearBtn"></button></p>
         </div>
         <!-- きょうの記録・今週のまとめ・ことしのまとめ・あの日から, moved here from きょう's tiles (the user's call, 2026-11-26),
-             and 続けている記録 (2026-11-27), 今月のまとめ (2026-12-09): drawn by tsTilesRender -->
+             and 続けている記録 (2026-11-27), 今月のまとめ (2026-12-09), the year's ring 「2026年」 (from つみあげる's tiles,
+             2026-12-09): drawn by tsTilesRender -->
         <div class="grid ts-tiles" id="tsTiles"></div>
         <!-- (no 画像で保存: taken out, the user's call) -->
         <!-- (つみあげた記録 is in the 設定 its gear opens: the user's call) -->
@@ -25107,7 +25108,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- この画面の版 ----------
   // when the app's content last changed, so 本番 and テスト版 say the same of the same app (the user's call: each said the
   // time it was put out); tools/make-test.py sets it, and the content it was set for, whenever the content changes
-  const APP_VERSION = "2026年12月9日 14:18"; // 28b2bf7c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月9日 14:54"; // a70a7fbe (tools/make-test.py: the content it was set for)
   // (with none, when the page was put out; without the header, lastModified is the moment the page loaded)
   (() => {
     if (APP_VERSION) { $("appVersion").textContent = `アプリの版：${APP_VERSION}`; $("appVersion").hidden = false; return; }
@@ -53858,15 +53859,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // からだ's own (その2 ⑦). Function declarations and var, as the page may draw before this part has run ----------
   var homeThree = false;
   // the tiles (shown at first; hidden or moved as the others are). ⑩ きょうの記録 and ⑤ 今週のまとめ are on つみかさね's
-  // page now (the user's call, 2026-11-26: TS_TILES, at つみかさねのページのタイル), and ④ 続けている記録 (2026-11-27).
+  // page now (the user's call, 2026-11-26: TS_TILES, at つみかさねのページのタイル), and ④ 続けている記録 (2026-11-27), and
+  // ① the year's ring, 「2026年」 (2026-12-09: its key left in the saved order, hidden or 完了 passed over, as ④'s).
   // ⑧ 次にすること was taken out at the user's call (2026-11-27, tools/REMOVED.md): its key left in the saved order is passed over
   const H3_TILES = [
     { key: "h3line", label: "きょうのタイムライン", color: "var(--c-cal)", icon: "list", open: "calendar", wide: true },
     // (its name 今月の予算: the user's call, 2026-12-07, 使えるお金 till then)
     { key: "h3spend", label: "今月の予算", color: "var(--c-money)", icon: "money", open: "money" }, // (その4: a name that fits half a row)
-    // (① its name the year it is, 「2026年」: the user's call, 2026-12-07, 時間の進み till then; read each time it shows, so
-    // in the gear's list and its menu too)
-    { key: "h3time", get label() { return `${new Date().getFullYear()}年`; }, color: "var(--muted)", icon: "timer", open: false },
+    // (① h3time, the year's ring, its name the year it is, 「2026年」: on つみかさね's page now, the user's call, 2026-12-09:
+    // TS_TILES)
   ];
   // (in the settings' list the tiles made with a list keep a whole row, as ふりかえり's do)
   const H3_FIXED = ["h3line"];
@@ -54063,9 +54064,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       "aria-label": `${x.name}${x.done ? "（済み）" : "を記録"}`, onclick: (ev) => h3RecGo(x.k, ev.detail === 0) }, x.done ? icon("check", 14) : icon("plus", 14), x.name))), h3RecsSetBtn("毎日記録するものを選ぶ")]);
   }
 
-  // the tiles on きょう (⑩, ⑤ and ④ on つみかさね's page: tsTilesRender; ⑧ taken out)
+  // the tiles on きょう (⑩, ⑤, ④ and ① on つみかさね's page: tsTilesRender; ⑧ taken out)
   function h3Tiles() {
-    return [h3LineTile(), h3SpendTile(), h3TimeTile()];
+    return [h3LineTile(), h3SpendTile()];
   }
 
   // in the gear's sheet, under その2's: その4's settings go after it (its word on the water tile went with ②, 2026-11-20)
@@ -65454,10 +65455,13 @@ ${parts.join("\n")}
 
   // ---------- つみかさねのページのタイル (the user's call, 2026-11-26: 「きょうページの『きょうの記録』『今週のまとめ』
   // 『今年のまとめ』『あの日から』タイルをつみかさねページの方に移動させてほしい」; and 2026-11-27: 「今日ページのタイルの
-  // 続けている記録タイルをつみかさねページの方に移してほしい」) ----------
-  // Five of きょう's tiles, on つみかさね's page now, under the stairs, each a whole row as it was on きょう: きょうの記録
+  // 続けている記録タイルをつみかさねページの方に移してほしい」; and 2026-12-09: 「つみあげるページにある円状の2026年の進み具合を
+  // 見ることができるタイルをつみかさねページに移して」) ----------
+  // Six of きょう's tiles, on つみかさね's page now, under the stairs, each a whole row as it was on きょう: きょうの記録
   // (きょう その3 ⑩: the day's records, a check each and 記録する), 今週のまとめ (その3 ⑤), ことしのまとめ (その5 ⑩),
-  // あの日から (その5 ④, added to and taken from here) and 続けている記録 (その3 ④, the last: over 記録's 続けた日). Drawn as they were (h3RecsTile and the rest), with the page's
+  // あの日から (その5 ④, added to and taken from here), 続けている記録 (その3 ④: over 記録's 続けた日) and the year's ring,
+  // 「2026年」 (その3 ①, the last: half a row on つみあげる, a whole one here, its ring in the middle as it was), with 今月のまとめ
+  // (made here, 2026-12-09). Drawn as they were (h3RecsTile and the rest), with the page's
   // other parts (renderAll); no longer among きょう's tiles, nor in its settings' list, its sets or its guide. What was kept
   // (あの日から's days, in 設定; the 毎日記録するもの) stays as it was. 毎日の記録のお知らせ for two kinds or more opens here
   // (#tsumi:recs). Function declarations and var, as the page may draw before this part has run
@@ -65468,12 +65472,14 @@ ${parts.join("\n")}
     { key: "h5year", label: "ことしのまとめ", color: "var(--c-cal)", icon: "cal-year", open: false, wide: true },
     { key: "h5since", label: "あの日から", color: "var(--c-goal)", icon: "flag", open: false, wide: true },
     { key: "h3streak", label: "続けている記録", color: "var(--accent)", icon: "stairs", open: false, wide: true }, // (2026-11-27)
+    // (its name the year it is, 「2026年」, read each time it shows: 2026-12-07, on つみあげる then; here 2026-12-09)
+    { key: "h3time", get label() { return `${new Date().getFullYear()}年`; }, color: "var(--muted)", icon: "timer", open: false, wide: true },
   ];
   function tsTile(key) { return typeof TS_TILES === "undefined" || !TS_TILES ? undefined : TS_TILES.find((t) => t.key === key); }
   function tsTilesRender() {
     const box = $("tsTiles");
     if (!box || typeof TS_TILES === "undefined" || !TS_TILES || !homeThree || !homeFive) return;
-    const made = { h3recs: h3RecsTile, h3week: h3WeekTile, h5month: h5MonthTile, h5year: h5YearTile, h5since: h5SinceTile, h3streak: h3StreakTile };
+    const made = { h3recs: h3RecsTile, h3week: h3WeekTile, h5month: h5MonthTile, h5year: h5YearTile, h5since: h5SinceTile, h3streak: h3StreakTile, h3time: h3TimeTile };
     const make = (k) => { const t = made[k](); t.classList.add("wide"); return t; };
     // (a field on one being typed in, あの日から's: that tile left as it is, its words and its caret with it)
     const a = document.activeElement, typing = a && box.contains(a) && a.matches("input, textarea, select") ? a.closest(".tile") : null;

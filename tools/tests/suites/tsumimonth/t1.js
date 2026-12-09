@@ -10,7 +10,7 @@ const { P, at, phone, seed } = require("./lib");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const today = "2026-12-09", T = (d, hm = "09:00") => Date.parse(`${d}T${hm}:00+09:00`);
-const ORDER = "h3recs,h3week,h5month,h5year,h5since,h3streak";
+const ORDER = "h3recs,h3week,h5month,h5year,h5since,h3streak,h3time"; // (h3time, the year's ring: from つみあげる, 2026-12-09, tsumiyearring)
 // this month (to the 9th): 7 days with records; last month's: 90 分 of 勉強, 900 円 spent
 const THIS = {
   study: [{ id: "s1", date: "2026-12-02", minutes: 60, createdAt: T("2026-12-02") }, { id: "s2", date: "2026-12-08", minutes: 30, createdAt: T("2026-12-08") }],
