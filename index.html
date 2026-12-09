@@ -4128,6 +4128,7 @@ ul.td-week > li.none { color: var(--muted); }
 .tt-edit form.add { background: transparent; }
 .tt-edit-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 0 var(--space-2) 14px; }
 .tt-times { margin-top: 12px; }
+.tt-share { margin-top: 12px; } /* (送る・印刷, apart from the card over it: 出欠's words, once between them, taken out 2026-12-09) */
 .tt-times summary { padding: 10px var(--space-2); color: var(--accent); font-weight: 600; cursor: pointer; }
 .tt-time { display: flex; align-items: center; gap: 6px; }
 .tt-time input { flex: 1 1 0; min-width: 0; }
@@ -25133,7 +25134,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 4:35"; // e7269ceb (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 4:53"; // 873dacf1 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -33121,8 +33122,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       if (!t.in && !t.late && !t.out && !lim) continue;
       rows.push(el("li", {}, el("span", { class: "body" }, el("span", { class: "text" }, `${WD[it.wd]}${it.p} ${it.name}`), el("span", { class: "sub" }, cal3TallyWords(t, lim)))));
     }
-    return [el("h3", { class: "group-head cal3-tt-head" }, "出欠"), rows.length ? el("ul", { class: "list card" }, rows) : null,
-      el("p", { class: "group-foot" }, el("span", { class: "phrase" }, "授業の予定を開くと、その回の出席・遅刻・欠席をつけられます。"), el("span", { class: "phrase" }, "授業を選んで「休める回数」を入れると、あと何回休めるかが出ます。"))];
+    // (the words under it, 「授業の予定を開くと、その回の出席・遅刻・欠席をつけられます。授業を選んで「休める回数」を入れると、あと
+    // 何回休めるかが出ます。」, and 出欠 with no class's counts under it: taken out at the user's call, 2026-12-09, tools/
+    // REMOVED.md, the words alone — 出欠 kept over the classes' counts when there are any, and 出席・遅刻・欠席 in a class's
+    // plan and 休める回数 in its own fields as they were)
+    return rows.length ? [el("h3", { class: "group-head cal3-tt-head" }, "出欠"), el("ul", { class: "list card" }, rows)] : null;
   }
   function cal3LimitRow(x) {
     return recRow("休める回数", el("input", { type: "number", id: "ttLimit", min: 1, max: 99, step: 1, inputmode: "numeric", value: num(x?.limit) > 0 ? String(Math.round(num(x.limit))) : "" }), { opt: true, unit: "回" });
@@ -34025,7 +34029,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function cal8TTShare(tt) {
     if (!calEight || !tt.items.length) return null;
-    return el("div", { class: "card" }, el("button", { type: "button", class: "link-btn sheet-row", id: "cal8TTShare", onclick: () => calShare("時間割", cal8TTText(ttGet())) }, "時間割を文字で送る"));
+    return el("div", { class: "card tt-share" }, el("button", { type: "button", class: "link-btn sheet-row", id: "cal8TTShare", onclick: () => calShare("時間割", cal8TTText(ttGet())) }, "時間割を文字で送る"));
   }
 
   // ⑦ キーボード (a computer's). The calendar's page, nothing open over it and no field in use: N 新しい予定, / 探す, ← → 前・
