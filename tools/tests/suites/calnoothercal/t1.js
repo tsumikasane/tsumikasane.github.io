@@ -11,6 +11,8 @@
 // in the plan opened now; the plans as they were (the UID kept)
 // (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
 // it now finds none of it in the gear)
+// (最近削除した予定: taken out too at the user's call, 2026-12-09, tools/REMOVED.md, calnodeleted: the gear's foot now
+// 家計簿のバイト, nothing under it; the plan deleted still in 記録's 最近削除した項目)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -24,7 +26,7 @@ const EVENTS = [
 ];
 const DELETED = [{ id: "events/x1", store: "events", rid: "x1", at: Date.parse("2026-12-02T12:00:00+09:00"), data: { id: "x1", title: "歯医者", date: "2026-12-10", time: "15:00", createdAt: 4 } }];
 const OLD = /ほかのカレンダー|\.ics の予定を読み込む|予定を \.ics で書き出す|予定を表（CSV）で書き出す|表（CSV）から予定を読み込む/;
-const FOOT = ["h3:家計簿のバイト", "cjBox", "card cal9-trash"]; // (カレンダーでできること after it till that was taken out, 2026-12-09)
+const FOOT = ["h3:家計簿のバイト", "cjBox"]; // (最近削除した予定 after it, and カレンダーでできること after that, till they were taken out, 2026-12-09)
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
@@ -37,7 +39,8 @@ const gear = (p) => p.evaluate(() => {
   return { heads: [...group.querySelectorAll("h3.group-head")].map((h) => h.textContent), files: group.querySelectorAll('input[type="file"]').length,
     ids: ["icsFile", "icsExport", "cal15Csv", "cal16CsvIn", "cal16CsvFile"].filter((id) => document.getElementById(id)), text: group.innerText,
     foot: i < 0 ? [] : kids.slice(i).map((x, k, a) => ({ what: x.matches("h3") ? "h3:" + x.textContent : x.id || x.className, gap: k ? gapOf(a[k - 1], x) : null })),
-    headRef: i > 0 ? gapOf(kids[i - 1], kids[i]) : null, rowGap: parseFloat(getComputedStyle(group).rowGap),
+    headRef: i > 0 ? gapOf(kids[i - 1], kids[i]) : null, rowGap: parseFloat(getComputedStyle(group).rowGap), trash: !!document.querySelector("#cal9Trash, .cal9-trash"),
+    under: kids.length ? Math.round(group.getBoundingClientRect().bottom - kids[kids.length - 1].getBoundingClientRect().bottom) : null,
     wide: document.documentElement.scrollWidth > innerWidth || sheet.scrollWidth > sheet.clientWidth };
 });
 async function device(b, o = {}) {
@@ -67,11 +70,10 @@ async function opened(p, md, title) {
   await p.click("#calSettings"); await wait(p, 900);
   let g = await gear(p);
   ok(!g.heads.includes("ほかのカレンダー") && !g.files && !g.ids.length && !OLD.test(g.text), "1. no ほかのカレンダー in the gear: no heading, none of its four, no file to choose", { heads: g.heads, files: g.files, ids: g.ids, said: (g.text.match(OLD) || [null])[0] });
-  ok(JSON.stringify(g.foot.map((x) => x.what)) === JSON.stringify(FOOT), "2. the gear's foot: 家計簿のバイト, 最近削除した予定", g.foot);
-  const trash = g.foot.find((x) => x.what === "card cal9-trash");
-  ok(trash && Math.abs(trash.gap - g.rowGap) <= 1, "3. the room above 最近削除した予定 as between the cards (カレンダーでできること under it: taken out, 2026-12-09)", { trash: trash?.gap, rowGap: g.rowGap });
+  ok(JSON.stringify(g.foot.map((x) => x.what)) === JSON.stringify(FOOT), "2. the gear's foot: 家計簿のバイト, the last (最近削除した予定: taken out, 2026-12-09)", g.foot);
+  ok(!g.trash && g.under <= 1, "3. nothing under 家計簿のバイト, the gear's foot (最近削除した予定 under it, and カレンダーでできること under that: taken out, 2026-12-09)", { trash: g.trash, under: g.under });
   ok(!g.wide, "4. no sideways scroll");
-  await p.locator("#cal9Trash").scrollIntoViewIfNeeded();
+  await p.locator("#cjBox").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/calnoothercal.png" });
 
   // 5–7. カレンダーでできること: taken out at the user's call (2026-12-09, tools/REMOVED.md; calnohelp)
@@ -88,12 +90,11 @@ async function opened(p, md, title) {
   // 10. the plans as they were (旅行's UID too)
   ok(JSON.stringify(await ls(p, "events")) === JSON.stringify(EVENTS) && JSON.stringify(await ls(p, "deleted")) === JSON.stringify(DELETED), "10. the plans as they were (and the one deleted)", await ls(p, "events"));
 
-  // 11. 最近削除した予定: 記録's page with the plans deleted
-  await p.click("#calSettings"); await wait(p, 900);
-  const said = await txt(p, "#cal9Trash");
-  await p.click("#cal9Trash"); await wait(p, 1000);
+  // 11. 最近削除した予定: taken out at the user's call (2026-12-09, tools/REMOVED.md, calnodeleted): the plan deleted still
+  // in 記録's 最近削除した項目
+  await p.evaluate(() => document.getElementById("trashBtn").click()); await wait(p, 1000);
   const tab = await p.evaluate(() => document.documentElement.dataset.tab), list = await txt(p, "#trashList");
-  ok(said === "最近削除した予定（1件）" && tab === "trash" && (list || "").includes("歯医者"), "11. 最近削除した予定 (1件): 記録's page with 歯医者", { said, tab, list });
+  ok(tab === "trash" && (list || "").includes("歯医者"), "11. 歯医者 still in 記録's 最近削除した項目 (the gear's 最近削除した予定: taken out, 2026-12-09)", { tab, list });
   errs.push(...p.errs); real.push(...p.real);
   await p.context().close();
 
@@ -102,7 +103,7 @@ async function opened(p, md, title) {
   await p.click("#calSettings"); await wait(p, 900);
   g = await gear(p);
   ok(!g.wide && JSON.stringify(g.foot.map((x) => x.what)) === JSON.stringify(FOOT) && !OLD.test(g.text), "12. 320 wide: the same foot, no sideways scroll", { wide: g.wide, foot: g.foot.map((x) => x.what) });
-  await p.locator("#cal9Trash").scrollIntoViewIfNeeded();
+  await p.locator("#cjBox").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/calnoothercal-320.png" });
   errs.push(...p.errs); real.push(...p.real);
   await p.context().close();

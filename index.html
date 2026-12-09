@@ -10836,7 +10836,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   let todoQuery = ""; // the words ToDo's list is narrowed to, each of them in a ToDo's name or memo (none: all of it)
   // 最近削除した項目 opened from a deleted ToDo's block shows its ToDos alone ("todos"); null: all, from 記録. (From ToDo's
   // その他 too, going back there, till its 最近削除したToDo was taken off at the user's call, 2026-12-09, tools/REMOVED.md:
-  // parentOf's "todo" for it left, nothing going there now)
+  // parentOf's "todo" for it left, nothing going there now. And the plans alone ("events"), going back to the calendar,
+  // from the calendar's gear's 最近削除した予定, till that was taken out at the user's call the same day)
   let trashOf = null;
   let trashBack = null; // and the page it goes back to when not that one: つみかさね, opened from a deleted one's block
   let recListBack = null; // a record's entries opened from つみかさね's 設定: back there, not to 記録
@@ -25132,7 +25133,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 3:46"; // d10fcd5b (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 4:06"; // 663d308e (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -34142,7 +34143,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- カレンダー その9 ①〜⑩ (the user's calls, 2026-11-14): a repeat every few days, weeks, months or years (①),
   // plans from lines of words at once (②), the people (③) and the places (④) of the plans (their 人と場所
   // in 予定: taken out at the user's call 2026-11-30, tools/REMOVED.md), a while without 予定's
-  // notifications (⑤), a day's hours kept to a limit (⑥), the plans deleted lately (⑦), よく使う tidied (⑧; its 整理 in the new
+  // notifications (⑤), a day's hours kept to a limit (⑥), the plans deleted lately (⑦: taken out at the user's call,
+  // 2026-12-09, tools/REMOVED.md), よく使う tidied (⑧; its 整理 in the new
   // plan's form went with that よく使う, 2026-11-18, the rest with the day's よく使う, 2026-12-09), a week as a picture (⑨),
   // and a day's own records in its sheet (⑩) ----------
   // (what was there calls in here; before this part has run, as the page opens, these do nothing: those it calls are
@@ -34263,16 +34265,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (quiet9, busyMax) stays.) Whether a notification is one of the calendar's own (これから届く予定のお知らせ, その10 ⑤)
   function cal9IsCal(a) { const t = String(a?.tag || ""); return t.startsWith("cal-") || !!events.get(t.split(":")[0]); }
 
-  // ⑦ 最近削除した予定 (in the gear): 記録's 最近削除した項目 with the plans alone, and back to the calendar from there
-  {
-    const btn = el("button", { type: "button", class: "link-btn sheet-row", id: "cal9Trash" }, "最近削除した予定");
-    btn.addEventListener("click", () => { closeSheet(true); trashOf = "events"; trashBack = "calendar"; renderTrash(); showTab("trash"); });
-    // (where その6 ⑧ 古い予定の整理 was, before it was taken out, 2026-11-30: after ほかのカレンダー's list, the words under
-    // it taken out at the user's call, 2026-12-03; the list itself taken out too the same day, so at the gear's foot, where
-    // it was, above カレンダーでできること till that was taken out, 2026-12-09: the gear's last since)
-    $("labelsGroup").append(el("div", { class: "card cal9-trash" }, btn));
-  }
-  const cal9TrashN = () => trashItems().filter((t) => t.store === "events").length;
+  // (⑦ 最近削除した予定（○件）, at the gear's foot: 記録's 最近削除した項目 opened with the plans alone, and back to the
+  // calendar from there: taken out at the user's call, 2026-12-09, tools/REMOVED.md, with what counted them for it. A plan
+  // deleted goes to 記録's 最近削除した項目 as before, and comes back from there)
 
   // (⑧ よく使う, tidied: those left out stayed out of the day's よく使う, and came back from the gear (よく使うに出さない
   // 予定, 戻す): taken out with the day's よく使う at the user's call, 2026-12-09, tools/REMOVED.md. Those left out stay in
@@ -34351,13 +34346,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("span", { class: "chip", style: `--chip-c: var(${c})` }, name), el("span", { class: "body" }, el("span", { class: "text" }, what)), el("span", { class: "chev" }, icon("next", 16))))))] : null);
   }
 
-  // drawn with the calendar: ② ⑩ the day's sheet, the gear's ⑦ (⑧: taken out, 2026-12-09)
+  // drawn with the calendar: ② ⑩ the day's sheet (the gear's ⑦ and ⑧: taken out, 2026-12-09)
   function renderCalNine() {
     if (!calNine) return;
     renderCal9Bulk();
     renderCal9Rec();
-    const n = cal9TrashN();
-    $("cal9Trash").textContent = n ? `最近削除した予定（${n}件）` : "最近削除した予定";
   }
   calNine = true;
 
@@ -36383,13 +36376,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return v > 0 ? fmtYen(v) : null;
   }
 
-  // the gear: 家計簿のバイト, before 最近削除した予定 (where ほかのカレンダー was, till it was taken out, 2026-12-03)
+  // the gear: 家計簿のバイト, at its foot (where ほかのカレンダー was, till it was taken out, 2026-12-03; before 最近削除した
+  // 予定 till that was taken out, 2026-12-09)
   function cjBuild() {
     if (cjBox) return;
     cjBox = el("div", { class: "cj-box", id: "cjBox" });
     const parts = [el("h3", { class: "group-head" }, "家計簿のバイト"), cjBox, el("p", { class: "group-foot", id: "cjFoot", hidden: true })];
-    const at = $("labelsGroup").querySelector(".cal9-trash");
-    if (at) at.before(...parts); else $("labelsGroup").append(...parts);
+    $("labelsGroup").append(...parts);
   }
   function cjDraftLink() { return cjDraft ? (cjDraft.by.startsWith("label:") ? { by: "label", label: cjDraft.by.slice(6), job: cjDraft.job } : { by: "word", job: cjDraft.job }) : null; }
   function cjWordsSaid(j) { return ["バイト", ...(oneLine((j && j.name) || "").length >= 2 ? [oneLine(j.name)] : [])].map((w) => `「${w}」`).join("か"); }

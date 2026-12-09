@@ -86,10 +86,12 @@ let b;
   await p.click("#calSettings"); await p.waitForTimeout(700);
   const gear = await txt(p, "#daySheet");
   ok(!(await p.$("#cal9QuietFrom")) && !(await p.$("#cal9Max")) && !gear.includes("予定のお知らせを休む") && !gear.includes("1日の予定の目安"), "⑤⑥ taken out: not in the gear");
-  // ⑦ 最近削除した予定
-  ok((await txt(p, "#cal9Trash")) === "最近削除した予定（1件）", "⑦ how many", await txt(p, "#cal9Trash"));
-  await p.click("#cal9Trash"); await p.waitForTimeout(1000);
-  ok((await tabNow(p)) === "trash" && (await txt(p, "#trashList")).includes("削除した予定"), "⑦ 記録's page with the plans", [await tabNow(p), await txt(p, "#trashList")]);
+  // ⑦ 最近削除した予定: taken out at the user's call (2026-12-09, tools/REMOVED.md, calnodeleted): not in the gear; the plan
+  // deleted still in 記録's 最近削除した項目
+  ok(!(await p.$("#cal9Trash, .cal9-trash")) && !gear.includes("最近削除"), "⑦ taken out: not in the gear");
+  await closeSheet(p);
+  await p.evaluate(() => document.getElementById("trashBtn").click()); await p.waitForTimeout(1000);
+  ok((await tabNow(p)) === "trash" && (await txt(p, "#trashList")).includes("削除した予定"), "⑦ the plan deleted still in 記録's 最近削除した項目", [await tabNow(p), await txt(p, "#trashList")]);
   p = await open({ ...make(), settings: [{ id: "calendar", freeFrom: "09:00", freeTo: "22:00", busyMax: 8, quiet9: { from: "2026-11-16", to: "2026-11-17" }, updatedAt: 1 }] });
   al = await p.evaluate(() => window.__cal9.alarms(Date.now()));
   ok(al.some((a) => a.tag === "e2:2026-11-16"), "⑤ taken out: ゼミ's alarm comes in the while kept from before", al.map((a) => a.tag));

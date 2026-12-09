@@ -7,6 +7,8 @@
 // linked, the words under it then kept (「バイトの予定は、保存すると勤務になります。」「勤務は、日のリストから開いて直せます
 // （休憩や、実際に働いた時刻も）。」), and gone again once unlinked; the other plan as it was; no sideways scroll; no errors;
 // the real notification server never asked
+// (最近削除した予定: taken out too at the user's call, 2026-12-09, tools/REMOVED.md, calnodeleted: nothing under 家計簿のバイト
+// now, the gear's foot)
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -24,16 +26,15 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
 const setting = async (p, id) => (await ls(p, "settings")).find((x) => x.id === id) || {};
 const wait = (p, ms) => p.waitForTimeout(ms);
 const sheetText = (p) => p.evaluate(() => document.getElementById("daySheet").innerText);
-// the gear's 家計簿のバイト: its line under it, what shows right under its box, the room there, and the room between the
-// cards there (最近削除した予定 comes after; ほかのカレンダー, there before it: taken out, 2026-12-03)
+// the gear's 家計簿のバイト: its line under it, what shows right under its box, and the room under its box to the gear's foot
+// (最近削除した予定, which came after it: taken out, 2026-12-09; ほかのカレンダー, there before that: taken out, 2026-12-03)
 const look = (p) => p.evaluate(() => {
   const box = document.getElementById("cjBox"), foot = document.getElementById("cjFoot"), sheet = document.getElementById("daySheet");
   const shown = (x) => !!x && x.getClientRects().length > 0;
   let next = box?.nextElementSibling; while (next && !shown(next)) next = next.nextElementSibling;
-  const gapOf = (a, c) => Math.round(c.getBoundingClientRect().top - a.getBoundingClientRect().bottom);
   return { head: box?.previousElementSibling?.textContent || null, footShown: shown(foot), foot: foot ? foot.textContent : null,
-    next: next ? next.textContent : null, nextIsTrash: !!next && next.matches(".card") && !!next.querySelector("#cal9Trash"),
-    gap: box && next ? gapOf(box, next) : null, ref: parseFloat(getComputedStyle(document.getElementById("labelsGroup")).rowGap),
+    next: next ? next.textContent : null, trash: !!document.querySelector("#cal9Trash, .cal9-trash"),
+    under: box ? Math.round(document.getElementById("labelsGroup").getBoundingClientRect().bottom - box.getBoundingClientRect().bottom) : null,
     say: box ? box.innerText.replace(/\s+/g, " ").trim().slice(0, 120) : null,
     wide: document.documentElement.scrollWidth > innerWidth || sheet.scrollWidth > sheet.clientWidth };
 });
@@ -50,9 +51,9 @@ const look = (p) => p.evaluate(() => {
   await p.click("#calSettings"); await wait(p, 900);
   let g = await look(p);
   ok(!GONE.test(await sheetText(p)), "1. no バイト先 yet: none of the words in the gear", (await sheetText(p)).match(GONE)?.[0]);
-  ok(g.head === "家計簿のバイト" && !g.footShown && g.nextIsTrash && g.next === "最近削除した予定" && (await p.$("#cjNewMake")) && g.say.startsWith("家計簿に、バイト先がまだありません。"),
-    "2. no line under 家計簿のバイト: 最近削除した予定 right under it; making a バイト先 there kept", g);
-  ok(Number.isFinite(g.gap) && g.ref > 0 && Math.abs(g.gap - g.ref) <= 1, "3. the room above 最近削除した予定 as between the cards there", { gap: g.gap, ref: g.ref });
+  ok(g.head === "家計簿のバイト" && !g.footShown && g.next === null && !g.trash && (await p.$("#cjNewMake")) && g.say.startsWith("家計簿に、バイト先がまだありません。"),
+    "2. no line under 家計簿のバイト, nothing under it (最近削除した予定, right under it till it was taken out, 2026-12-09); making a バイト先 there kept", g);
+  ok(Number.isFinite(g.under) && g.under <= 1, "3. 家計簿のバイト the gear's foot: no room left under it", { under: g.under });
 
   // 4–6. a バイト先 made there, not yet linked
   await p.fill("#cjNewName", "カフェ"); await p.fill("#cjNewWage", "1100"); await p.click("#cjNewMake"); await wait(p, 700);
@@ -61,8 +62,8 @@ const look = (p) => p.evaluate(() => {
   const pre = await p.evaluate(() => document.getElementById("cjPreview")?.innerText.replace(/\s+/g, " ").trim() ?? null);
   ok(!!job && job.wage === 1100 && (await p.inputValue("#cjBy")) === "label:l1" && !!(await p.$("#cjOn")) && /^いまの予定から、1回分が勤務になります。/.test(pre || ""),
     "4. カフェ made; どの予定: the label バイト, 1回分 to be a shift, つなぐ there", { job, pre });
-  ok(!GONE.test(await sheetText(p)) && !g.footShown && g.nextIsTrash, "5. before つなぐ: none of the words, no line under it", g);
-  ok(Math.abs(g.gap - g.ref) <= 1 && !g.wide, "6. the same room above 最近削除した予定; no sideways scroll", { gap: g.gap, ref: g.ref, wide: g.wide });
+  ok(!GONE.test(await sheetText(p)) && !g.footShown && g.next === null, "5. before つなぐ: none of the words, no line under it", g);
+  ok(g.under <= 1 && !g.wide, "6. still the gear's foot; no sideways scroll", { under: g.under, wide: g.wide });
   await p.locator("#cjBox").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/calnojobfoot.png" });
 
@@ -79,7 +80,7 @@ const look = (p) => p.evaluate(() => {
   await p.click("#cjOff"); await wait(p, 900);
   link = (await setting(p, "calendar")).jobLink; shifts = await ls(p, "shifts");
   g = await look(p);
-  ok(!link && shifts.some((s) => s.id === "cj-e2-2026-12-04") && !g.footShown && !GONE.test(await sheetText(p)) && g.nextIsTrash && (await p.$("#cjBy")),
+  ok(!link && shifts.some((s) => s.id === "cj-e2-2026-12-04") && !g.footShown && !GONE.test(await sheetText(p)) && g.next === null && (await p.$("#cjBy")),
     "9. つなぐのをやめる: unlinked, the shift kept, no line under it again", { link, g });
 
   // 10. the other plan, as it was

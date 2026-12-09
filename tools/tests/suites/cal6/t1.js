@@ -129,10 +129,11 @@ let b;
   await closeSheet(p);
 
   // ⑧ 古い予定の整理: taken out at the user's call (2026-11-30, tools/REMOVED.md): not in the gear; the old plans and the
-  // class as they were; 最近削除した予定 still there, where it was
+  // class as they were (最近削除した予定, still there after it then: taken out too at the user's call, 2026-12-09,
+  // tools/REMOVED.md, calnodeleted: not in the gear either)
   await p.click("#calSettings"); await p.waitForTimeout(700);
-  const gear = await p.evaluate(() => ({ text: document.getElementById("daySheet").innerText, old: !!document.querySelector(".cal6-old, #cal6OldDel, #cal6OldYears"), trash: !!document.getElementById("cal9Trash") }));
-  ok(!gear.old && !/古い予定の整理|まとめて削除します/.test(gear.text) && gear.trash, "⑧ 古い予定の整理 not in the gear; 最近削除した予定 there", { old: gear.old, trash: gear.trash });
+  const gear = await p.evaluate(() => ({ text: document.getElementById("daySheet").innerText, old: !!document.querySelector(".cal6-old, #cal6OldDel, #cal6OldYears"), trash: !!document.querySelector("#cal9Trash, .cal9-trash") }));
+  ok(!gear.old && !/古い予定の整理|まとめて削除します/.test(gear.text) && !gear.trash && !/最近削除/.test(gear.text), "⑧ 古い予定の整理 not in the gear (nor 最近削除した予定: taken out, 2026-12-09)", { old: gear.old, trash: gear.trash });
   ok(!!(await ev(p, "e7")) && !!(await ev(p, "e8")) && !!(await ev(p, "e9")), "⑧ the old plans and the class as they were");
 
   ok(!p.errs.length, "no error on the way", p.errs);

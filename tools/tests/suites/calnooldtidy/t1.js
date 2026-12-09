@@ -5,6 +5,8 @@
 // now, カレンダーでできること after it); the plans as they were; not named among what the calendar does; no errors
 // (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
 // it now finds none of it in the gear)
+// (「最近削除した予定」: taken out too at the user's call, 2026-12-09, tools/REMOVED.md, calnodeleted: the gear's foot now
+// 家計簿のバイト)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -24,15 +26,13 @@ const EVS = [
   await seed(p, { events: EVS }, "calendar"); await p.waitForTimeout(800);
   await p.click("#calSettings"); await p.waitForTimeout(900);
   const g = await p.evaluate(() => {
-    const t = document.getElementById("cal9Trash"), card = t?.closest(".card"), shown = (x) => x.getClientRects().length > 0;
-    let prev = card?.previousElementSibling; while (prev && !shown(prev)) prev = prev.previousElementSibling;
-    let next = card?.nextElementSibling; while (next && !shown(next)) next = next.nextElementSibling;
-    return { text: document.body.innerText, old: !!document.querySelector(".cal6-old, #cal6OldDel, #cal6OldYears, #cal6OldN"), trash: !!t,
-      prev: prev ? prev.id || prev.className : null, next: next ? next.textContent : null };
+    const group = document.getElementById("labelsGroup"), shown = (x) => x.getClientRects().length > 0, kids = [...group.children].filter(shown);
+    return { text: document.body.innerText, old: !!document.querySelector(".cal6-old, #cal6OldDel, #cal6OldYears, #cal6OldN"), trash: !!document.querySelector("#cal9Trash, .cal9-trash"),
+      last: kids.length ? kids[kids.length - 1].id || kids[kids.length - 1].className : null };
   });
   ok(!g.old && !/古い予定の整理|まとめて削除します|授業の時間割の予定は残します/.test(g.text), "1. no 「古い予定の整理」 in the gear (old plans there to tidy)", { old: g.old });
-  ok(g.trash && g.prev === "cjBox" && g.next === null, "2. 「最近削除した予定」 kept at the gear's foot: after 家計簿のバイト, the last (カレンダーでできること after it till that was taken out, 2026-12-09)", { prev: g.prev, next: g.next });
-  await p.locator("#cal9Trash").scrollIntoViewIfNeeded();
+  ok(!g.trash && g.last === "cjBox", "2. the gear's foot: 家計簿のバイト, the last (「最近削除した予定」, kept there till then, and カレンダーでできること after it: taken out at the user's call, 2026-12-09)", { trash: g.trash, last: g.last });
+  await p.locator("#cjBox").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/calnooldtidy.png" });
   ok(JSON.stringify(await ls(p, "events")) === JSON.stringify(EVS), "3. the plans as they were");
   // (the row it was named in, ほかのカレンダー's 「.ics と表（CSV）の書き出し・読み込み。」: taken out with it, 2026-12-03)

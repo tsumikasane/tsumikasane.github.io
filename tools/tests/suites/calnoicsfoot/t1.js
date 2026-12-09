@@ -10,6 +10,8 @@
 // no sideways scroll; no errors; the real notification server never asked
 // (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
 // it now finds none of it in the gear)
+// (最近削除した予定: taken out too at the user's call, 2026-12-09, tools/REMOVED.md, calnodeleted: the gear's foot now
+// 家計簿のバイト, nothing after it)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -36,25 +38,22 @@ const wait = (p, ms) => p.waitForTimeout(ms);
   await p.click("#calSettings"); await wait(p, 900);
   const g = await p.evaluate(() => {
     const group = document.getElementById("labelsGroup"), sheet = document.getElementById("daySheet"), shown = (x) => x.getClientRects().length > 0;
-    const trash = document.getElementById("cal9Trash")?.closest(".card");
-    let prev = trash?.previousElementSibling; while (prev && !shown(prev)) prev = prev.previousElementSibling;
-    let next = trash?.nextElementSibling; while (next && !shown(next)) next = next.nextElementSibling;
-    const gapOf = (a, c) => Math.round(c.getBoundingClientRect().top - a.getBoundingClientRect().bottom);
+    const kids = [...group.children].filter(shown), last = kids[kids.length - 1];
     return { said: (sheet.innerText.match(/iPhoneやGoogleのカレンダー|ファイルから予定を取り込めます|ほかのカレンダーに取り込めます|Excelなどで開けます|表から読み込むときは|などの列で読み取ります/) || [null])[0],
       heads: [...group.querySelectorAll("h3.group-head")].map((h) => h.textContent), files: group.querySelectorAll('input[type="file"]').length,
       ids: ["icsFile", "icsExport", "cal15Csv", "cal16CsvIn", "cal16CsvFile"].filter((id) => document.getElementById(id)),
       text: group.innerText,
-      prev: prev ? prev.id || prev.className : null, next: next ? next.textContent : null,
-      gap: trash && prev ? gapOf(prev, trash) : null, rowGap: parseFloat(getComputedStyle(group).rowGap) || 0,
+      trash: !!document.querySelector("#cal9Trash, .cal9-trash"), last: last ? last.id || last.className : null,
+      under: last ? Math.round(group.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom) : null,
       wide: document.documentElement.scrollWidth > innerWidth || sheet.scrollWidth > sheet.clientWidth };
   });
   ok(!g.said, "1. none of the words under ほかのカレンダー in the gear", g.said);
   ok(!g.heads.includes("ほかのカレンダー") && !g.files && !g.ids.length && !BUTTONS.test(g.text),
     "2. no paragraph there: (ほかのカレンダー itself taken out too, 2026-12-03) no heading, none of its four buttons", { heads: g.heads, files: g.files, ids: g.ids });
-  ok(g.prev === "cjBox" && g.next === null && Math.abs(g.gap - g.rowGap) <= 1,
-    "3. 最近削除した予定 at the gear's foot: after 家計簿のバイト, the room between them as between the cards; nothing after it (カレンダーでできること, till it was taken out, 2026-12-09)", { prev: g.prev, next: g.next, gap: g.gap, rowGap: g.rowGap });
+  ok(!g.trash && g.last === "cjBox" && g.under <= 1,
+    "3. the gear's foot: 家計簿のバイト, nothing after it (最近削除した予定 and カレンダーでできること after it, till they were taken out, 2026-12-09)", { trash: g.trash, last: g.last, under: g.under });
   ok(!g.wide, "4. no sideways scroll");
-  await p.locator("#cal9Trash").scrollIntoViewIfNeeded();
+  await p.locator("#cjBox").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/calnoicsfoot.png" });
   // (5–9: the four buttons, each written out or read in, and the words after that: taken out with them, 2026-12-03)
 
