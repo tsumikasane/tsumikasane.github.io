@@ -37,9 +37,12 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   ok(mayo && mayo.kcal === 84 && mayo.slot === "昼食" && mayo.date === D.DAY, "② put in", mayo);
 
   await part(p, "workout");
-  // ⑤ ガイドライン: 840 分 (ラン counted twice) and 筋トレ 2 days
-  r = await txt(p, "#dt11Guide");
-  ok(/有酸素（中くらいの強さで） 840 \/ 150 分/.test(r) && /筋トレ 2 \/ 2 日/.test(r) && /今週はガイドラインに届いています（ランは1分を2分として数えています）/.test(r), "⑤ the week", r);
+  // ⑤ 運動のガイドライン: taken out at the user's call (2026-12-10, tools/REMOVED.md): no card on 運動 (a week of 840 分
+  // with ラン counted twice, and 筋トレ on 2 days, in the records), nor its words; the 運動 records kept as they were
+  const sig = (x) => [x.date, x.type, x.exercise || "", x.sets || 0, x.km || 0, x.minutes || 0].join();
+  r = await txt(p, "#part-workout");
+  ok(!(await p.$("#dt11Guide")) && !(await p.$(".dt11-guide")) && !/運動のガイドライン|有酸素（中くらいの強さで）|ガイドラインに届いています|WHO・厚生労働省/.test(r) && r.length > 0
+    && JSON.stringify((await ls(p, "workouts")).map(sig).sort()) === JSON.stringify(D.workouts().map(sig).sort()), "⑤ gone, the records kept", r);
   // ④ トレーニングの負荷: this week far over the 4 weeks' usual
   const ac = await W(p, "acwr");
   ok(ac.enough && ac.ratio > 1.5, "④ worked out", ac);

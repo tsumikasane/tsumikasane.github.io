@@ -1,8 +1,8 @@
 // 運動's 「運動の内訳」 (今週 and 4週平均 as bars, the kinds' shares, 「今週の割合です。時間の書いていない筋トレは、1セット
 // 2.5分で数えています。」): taken out at the user's call, 2026-12-10. With 運動 this week and the weeks before (a run with its
-// minutes, 筋トレ by sets): no card, none of its words; 運動のガイドライン still there, the card under it as near as the
-// cards above are to each other (no gap left); the records as they were. 320 wide and dark: the same. No errors; the real
-// notification server never asked
+// minutes, 筋トレ by sets): no card, none of its words; the cards all as near to each other as before (no gap left); the
+// records as they were. 320 wide and dark: the same. No errors; the real notification server never asked
+// (2026-12-10: 運動のガイドライン, the card it sat under, taken out too; the gaps now looked at over all the cards)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -16,16 +16,15 @@ const WOS = [
   { id: "w4", date: "2026-11-17", type: "ランニング", km: 3, minutes: 20, createdAt: T("2026-11-17", "07:00") },
 ];
 const look = (p) => p.evaluate(() => {
-  const part = document.getElementById("part-workout"), g = document.getElementById("dt11Guide");
-  const shown = (e) => e && !e.hidden && e.getClientRects().length > 0;
-  const kids = part ? [...part.children].filter(shown) : [], i = kids.indexOf(g);
-  const gap = (a, b) => Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom);
-  return { text: part ? part.innerText.replace(/\s+/g, " ") : "", mix: !!document.querySelector("#dt16Mix, .dt16-mix"), guide: shown(g),
-    after: i >= 0 && kids[i + 1] ? gap(g, kids[i + 1]) : null, before: i > 0 ? gap(kids[i - 1], g) : null, next: i >= 0 && kids[i + 1] ? kids[i + 1].id : null,
+  const part = document.getElementById("part-workout");
+  const shown = (e) => e && !e.hidden && e.getClientRects().length > 0 && !e.classList.contains("sr-only");
+  const kids = part ? [...part.children].filter(shown) : [];
+  const gaps = kids.slice(1).map((k, i) => Math.round(k.getBoundingClientRect().top - kids[i].getBoundingClientRect().bottom));
+  return { text: part ? part.innerText.replace(/\s+/g, " ") : "", mix: !!document.querySelector("#dt16Mix, .dt16-mix"), cards: kids.length, gaps,
     side: document.documentElement.scrollWidth - innerWidth };
 });
-const gone = (g) => !!g && !g.mix && !/運動の内訳|4週平均|今週の割合です|1セット2\.5分で数えています/.test(g.text) && g.guide && g.next !== "dt16Mix"
-  && g.after !== null && g.before !== null && Math.abs(g.after - g.before) <= 1 && g.side <= 0;
+const gone = (g) => !!g && !g.mix && !/運動の内訳|4週平均|今週の割合です|1セット2\.5分で数えています/.test(g.text) && g.cards > 5
+  && Math.max(...g.gaps) - Math.min(...g.gaps) <= 1 && g.side <= 0;
 async function device(b, o = {}) {
   const p = await phone(b, new Date("2026-12-10T10:00:00+09:00"), { deviceScaleFactor: 1, ...o });
   p.real = [];
@@ -40,10 +39,10 @@ async function device(b, o = {}) {
 (async () => {
   const b = await chromium.launch(), all = [];
 
-  // 1. 運動 this week and before: no 運動の内訳, no gap under the ガイドライン
+  // 1. 運動 this week and before: no 運動の内訳, no gap left
   const p = await device(b); all.push(p);
   let g = await look(p);
-  ok(gone(g), "1. no 運動の内訳 nor its words; 運動のガイドライン there, the card under it as near as the ones above", g);
+  ok(gone(g), "1. no 運動の内訳 nor its words; the cards as near to each other as before", g);
   // 2. the records as they were, after a reload too
   await p.reload(); await wait(p, 1300);
   const ws = await p.evaluate((P) => JSON.parse(localStorage.getItem(P + "workouts") || "[]").map((w) => w.id).sort().join(), P);

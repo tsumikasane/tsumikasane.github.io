@@ -5817,10 +5817,10 @@ ul.list > li.btn-row { padding: 0; }
 .dt10-ch-grid li.now { box-shadow: inset 0 0 0 2px var(--accent); color: var(--fg); }
 .dt10-ch-bar { display: flex; justify-content: flex-end; }
 .dt10-fat-say { margin: 0; font-weight: 600; }
-/* ダイエット その11 (2026-11-14): ① 間食, ② ちょい足し, ③ 運動を文で, ④ 負荷, ⑤ ガイドライン, (⑥ 物に: taken out 2026-11-30), ⑧ 睡眠, ⑨ 1年, ⑩ 目標の一覧 */
-.dt11-load .card-head, .dt11-guide .card-head, .dt11-sleep .card-head, .dt11-year .card-head { padding: 0; }
-.dt11-load .sub, .dt11-guide .sub, .dt11-year .sub { margin: 0; }
-.dt11-load .num, .dt11-guide .num, .dt11-sleep .num, .dt11-year .num { font-weight: 700; font-variant-numeric: tabular-nums; } /* (.dt11-things: ⑥ 物に, taken out 2026-11-30) */
+/* ダイエット その11 (2026-11-14): ① 間食, ② ちょい足し, ③ 運動を文で, ④ 負荷, (⑤ ガイドライン: taken out 2026-12-10), (⑥ 物に: taken out 2026-11-30), ⑧ 睡眠, ⑨ 1年, ⑩ 目標の一覧 */
+.dt11-load .card-head, .dt11-sleep .card-head, .dt11-year .card-head { padding: 0; }
+.dt11-load .sub, .dt11-year .sub { margin: 0; }
+.dt11-load .num, .dt11-sleep .num, .dt11-year .num { font-weight: 700; font-variant-numeric: tabular-nums; } /* (.dt11-things: ⑥ 物に, taken out 2026-11-30) */
 .dt11-goals select { min-height: 36px; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); font: inherit; font-size: 16px; }
 .dt11-add > summary { padding: 12px var(--space-2); font-weight: 600; cursor: pointer; }
 .dt11-add-in { display: grid; gap: 8px; padding: 0 var(--space-2) 12px; }
@@ -5844,11 +5844,7 @@ ul.list > li.btn-row { padding: 0; }
 .dt11-load-keys span:nth-child(4) { left: 75%; }
 .dt11-load-keys span:nth-child(5) { right: 0; left: auto; transform: none; }
 .dt11-load-say { margin: 0; font-weight: 600; }
-.dt11-guide-row { display: grid; gap: 3px; }
-.dt11-guide-row .bar-track { flex: none; }
-.dt11-guide-row .bar-track i { background: var(--c-workout); }
-.dt11-guide-row .bar-track i.done { background: var(--accent); }
-.dt11-guide .num.ok { color: var(--accent); }
+/* (.dt11-guide, .dt11-guide-row: ⑤ 運動のガイドライン, taken out 2026-12-10) */
 /* (.dt11-things-list: 減った体重を物にすると, taken out 2026-11-30) */
 .dt11-year { --dt11-cell: 13px; }
 .dt11-y-scroll { overflow-x: auto; padding-top: 16px; position: relative; -webkit-overflow-scrolling: touch; }
@@ -25156,7 +25152,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月11日 3:47"; // 1d232637 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月11日 4:03"; // 44c0cbf4 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -55977,21 +55973,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("p", { class: "sub" }, `この7日 ${durText(Math.round(r.acute))}・4週間の平均 1週間 ${durText(Math.round(r.chronic))}（時間の書いていない筋トレは、1セット2.5分）。`));
   }
 
-  // ⑤ 運動のガイドライン (WHO, 厚生労働省): 150 minutes a week of moderate 運動 (a minute of ラン counted as 2) and 筋トレ on 2
-  // days, the week of the day shown
-  function renderDt11Guide() {
-    let box = $("dt11Guide");
-    if (!box) { box = el("div", { class: "card pad dt11-guide", id: "dt11Guide", hidden: true }); ($("dt5WoGoal") || $("runMonthCard")).after(box); }
-    if (!workouts.items.some((w) => isDay(w.date || ""))) { box.hidden = true; box.replaceChildren(); return; }
-    box.hidden = false;
-    const start = dt11WeekStart(viewDate), end = addDays(start, 6), xs = workouts.items.filter((w) => isDay(w.date || "") && w.date >= start && w.date <= end && w.date <= todayKey);
-    const aero = sum(xs.filter((w) => !w.exercise && w.type !== "筋トレ"), (w) => num(w.minutes) * (w.type === "ランニング" ? 2 : 1)), str = new Set(xs.filter((w) => w.exercise || w.type === "筋トレ").map((w) => w.date)).size;
-    const a = Math.min(100, Math.round((aero / 150) * 100)), s = Math.min(100, Math.round((str / 2) * 100));
-    const bar = (k, pct, v, ok) => el("div", { class: "dt11-guide-row" }, el("div", { class: "row-between" }, el("span", {}, k), el("span", { class: "num" + (ok ? " ok" : "") }, v)), el("span", { class: "bar-track", role: "img", "aria-label": `${k} ${pct}%` }, el("i", { class: ok ? "done" : "", style: `width:${pct}%` })));
-    setChildren(box, el("div", { class: "card-head row-between" }, el("span", {}, "運動のガイドライン"), el("span", { class: "muted small" }, `${fmtMD(start)}〜${fmtMD(end)}`)),
-      bar("有酸素（中くらいの強さで）", a, `${fmtN(Math.round(aero))} / 150 分`, aero >= 150), bar("筋トレ", s, `${str} / 2 日`, str >= 2),
-      el("p", { class: "sub" }, aero >= 150 && str >= 2 ? `今週はガイドラインに届いています${xs.some((w) => w.type === "ランニング" && num(w.minutes) > 0) ? "（ランは1分を2分として数えています）" : ""}` : `1週間に有酸素150分（ランは1分を2分として）と、筋トレ2日が目安です（WHO・厚生労働省）。`));
-  }
+  // (⑤ 運動のガイドライン (WHO, 厚生労働省: 有酸素 150 分 and 筋トレ 2 日 a week, the bars and the words under them): taken
+  // out at the user's call, 2026-12-10, tools/REMOVED.md; the 運動 records as they were)
 
   // (⑥ 減った体重を物にすると, the 7日平均's loss from the day the diet began as 2L のペットボトル, バター (200g) and the
   // kcal of that much fat as ごはん: taken out at the user's call, 2026-11-30, tools/REMOVED.md. The weights and their 7日平均 stay)
@@ -56119,7 +56102,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // as each part is drawn
   function renderDt11Meal() { draw(renderDt11Add); }
-  function renderDt11Wo() { draw(renderDt11Guide); draw(renderDt11Load); }
+  function renderDt11Wo() { draw(renderDt11Load); } // (⑤ 運動のガイドライン: taken out, 2026-12-10)
   function renderDt11Body() { draw(renderDt11Goals); draw(renderDt11Sleep); draw(renderDt11Year); draw(renderDt11RemindSet); } // (⑥ 物に: taken out, 2026-11-30)
   dietEleven = true;
 
