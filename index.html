@@ -25152,7 +25152,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 12:15"; // 47fbc3cb (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 12:23"; // df6d63ab (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -36303,7 +36303,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function cjBuild() {
     if (cjBox) return;
     cjBox = el("div", { class: "cj-box", id: "cjBox" });
-    const parts = [el("h3", { class: "group-head" }, "家計簿のバイト"), cjBox, el("p", { class: "group-foot", id: "cjFoot", hidden: true })];
+    // (the line under it once linked, 「バイトの予定は、保存すると勤務になります。」「勤務は、日のリストから開いて直せます
+    // （休憩や、実際に働いた時刻も）。」: taken out at the user's call, 2026-12-10, tools/REMOVED.md; the words alone, what
+    // they told of as it was)
+    const parts = [el("h3", { class: "group-head" }, "家計簿のバイト"), cjBox];
     $("labelsGroup").append(...parts);
   }
   function cjDraftLink() { return cjDraft ? (cjDraft.by.startsWith("label:") ? { by: "label", label: cjDraft.by.slice(6), job: cjDraft.job } : { by: "word", job: cjDraft.job }) : null; }
@@ -36330,10 +36333,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const l = cjLink(), j = cjJob(l), jobs = jobList();
     setChildren(cjBox, j ? cjOnView(l, j) : jobs.length ? cjSetupView(jobs) : cjNewJobView());
     // (before つなぐ, 「つなぐと、その予定は家計簿のバイトの勤務になり、給料の見込みに入ります。」「くり返しの予定は、2か月先
-    // までの回が勤務になります（日がたつと、その先も）。」: taken out at the user's call, 2026-12-03, tools/REMOVED.md; the
-    // line hidden then. Those once linked kept)
-    $("cjFoot").hidden = !j;
-    $("cjFoot").replaceChildren(...(j ? ["バイトの予定は、保存すると勤務になります。", "勤務は、日のリストから開いて直せます（休憩や、実際に働いた時刻も）。"] : []).map((w) => el("span", { class: "phrase" }, w)));
+    // までの回が勤務になります（日がたつと、その先も）。」: taken out at the user's call, 2026-12-03, tools/REMOVED.md; those
+    // once linked too, 2026-12-10: no line under it at all now)
     if (keep && $(keep)) $(keep).focus();
   }
   function cjNewJobView() {
