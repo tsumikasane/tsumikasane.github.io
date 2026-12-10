@@ -48,10 +48,11 @@ const reload = async (p) => { await p.reload(); await p.waitForTimeout(800); };
   r = await rows(p);
   ok(r.every((x) => x.ok) && r.find((x) => x.k === "routine").note === "ぜんぶできました" && r.find((x) => x.k === "money").note === "使っていない日" && (await big(p)) === "7/7", "all in: ぜんぶできました, 使っていない日, 7 / 7", r);
   ok((await p.evaluate(() => document.querySelector('[data-tile="h3recs"] .sub')?.textContent)) === "きょうの記録はぜんぶ済みました", "all in: said");
-  // no ルーティーン asked of today: きょうはありません
+  // no ルーティーン asked of today: 「完了」 (「きょうはありません」 before, the user's call, 2026-12-10)
   await put(p, "routines", []); await put(p, "routineDays", []);
   await reload(p);
-  ok((await rows(p)).find((x) => x.k === "routine")?.note === "きょうはありません", "no ルーティーン today: きょうはありません");
+  r = await rows(p);
+  ok((({ ok, note, go, mark }) => ok && note === "完了" && !go && mark)(r.find((x) => x.k === "routine") || {}), "no ルーティーン today: checked, 「完了」, no button", r.find((x) => x.k === "routine"));
   ok(!p.errs.length, "no page errors (1)", p.errs);
 
   // 毎日記録するものを変える: つみかさね's settings at the kinds; one off, gone from the tile

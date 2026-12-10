@@ -25158,7 +25158,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 21:46"; // 80b212c9 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 21:55"; // e9264512 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -53287,7 +53287,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function h3Mine() {
     return recRemind().kinds.map((k) => {
       const done = recHas(k, todayKey), rts = k === "routine" ? rtItemsOn(todayKey) : null, td = k === "todo" ? tdTodayStats() : null, sl = k === "sleep" ? bodyDays.get(todayKey) : null;
-      const note = !done ? "" : td ? "ぜんぶ終えました" : k === "goal" ? "進めました" : rts ? (rts.length ? "ぜんぶできました" : "きょうはありません") : k === "money" && mo2ZeroDays().has(todayKey) && !expenses.items.some((e) => e.date === todayKey && !e.fixed) ? "使っていない日" : "記録しました";
+      // (ルーティーン with no items today: 「完了」, 「きょうはありません」 before, the user's call, 2026-12-10)
+      const note = !done ? "" : td ? "ぜんぶ終えました" : k === "goal" ? "進めました" : rts ? (rts.length ? "ぜんぶできました" : "完了") : k === "money" && mo2ZeroDays().has(todayKey) && !expenses.items.some((e) => e.date === todayKey && !e.fixed) ? "使っていない日" : "記録しました";
       // (きょうやるToDo: how far, and 選ぶ while none are picked, else 開く; 目標: 開く; 睡眠: which of the two is still to come)
       const sub = done ? "" : td ? (td.n ? `${td.n} 件中 ${td.done} 件` : "まだ選んでいません") : sl && recHm(sl.bed) ? "起きた時刻がまだです" : sl && recHm(sl.wake) ? "寝た時刻がまだです" : "";
       return { k, name: recKindName(k), done, note, sub, go: td ? (td.n ? "開く" : "選ぶ") : k === "goal" ? "開く" : "記録する", mine: true };
