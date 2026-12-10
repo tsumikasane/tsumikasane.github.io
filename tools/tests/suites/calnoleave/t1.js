@@ -12,6 +12,18 @@ const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
+// what this device sends the notification server (the test's own) with its notifications on: its alarms (listed in the
+// gear's これから届く予定のお知らせ till that was taken out at the user's call, 2026-12-10, calnoupcoming); its
+// notifications put on for it and off again after
+const upload = async (p) => {
+  const n = p.put.length;
+  await p.evaluate((P) => { localStorage.setItem(P + "push", JSON.stringify({ id: "dev1", endpoint: "https://web.push.apple.com/x" })); document.dispatchEvent(new Event("visibilitychange")); }, P);
+  for (let i = 0; i < 50 && !p.put.slice(n).some((x) => x.path === "/d/dev1"); i++) await p.waitForTimeout(200);
+  await p.waitForTimeout(300); await p.evaluate((P) => localStorage.removeItem(P + "push"), P);
+  const last = p.put.slice(n).filter((x) => x.path === "/d/dev1").pop();
+  return last ? JSON.parse(last.body).alarms || [] : null;
+};
+const said = (xs) => (xs || []).map((a) => `${a.title} ${a.body || ""}`).join(" / ");
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? "", sel);
 const nos = (s) => String(s || "").replace(/\s+/g, "");
@@ -35,13 +47,17 @@ const openDayOf = async (p, md) => { await p.evaluate((md) => [...document.query
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date(NOW), { deviceScaleFactor: 1 });
+  p.real = []; p.put = [];
+  await p.context().addInitScript(() => { window.__pushServer = "https://push.example.test"; });
+  await p.context().route("https://push.example.test/**", (r) => { const q = r.request(); if (q.method() === "PUT") p.put.push({ path: new URL(q.url()).pathname, body: q.postData() }); return r.fulfill({ status: 404, contentType: "application/json", body: "{}" }); });
+  await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
   await seed(p, { events: [E1], settings: [CAL], ...weather() }, "calendar"); await p.waitForTimeout(900);
   // 1. the gear: no 出発のお知らせ; 2. the notices to come: no 出発, no そろそろ支度 (支度 taken out, 2026-12-07; till then 13:40)
   await p.click("#calSettings"); await p.waitForTimeout(900);
   const g = await p.evaluate(() => ({ text: document.body.innerText, els: ["calLeaveOn", "calLeaveForm", "calLeaveFoot", "cal12Rain", "cal12RainFoot", "cal14Soon"].filter((id) => document.getElementById(id)) }));
   ok(!g.els.length && !/出発のお知らせ|雨の予報のとき|出発の前にも|始まる時刻から移動時間を引いた時刻|出発の時刻とお知らせを早め/.test(g.text), "1. the gear: no 出発のお知らせ (お知らせ・雨の予報のとき・出発の前にも, their words)", g.els);
-  const up = await txt(p, "#cal10Up");
-  ok(!/支度/.test(up) && !/出発/.test(up), "2. among the notices to come: no そろそろ出発 nor まもなく出発 (nor 出発 at all), no そろそろ支度", up.slice(0, 300));
+  const xs = await upload(p), up = said(xs);
+  ok(!!xs && !/支度/.test(up) && !/出発/.test(up), "2. sent to the notification server (これから届く予定のお知らせ, where it was listed, taken out 2026-12-10): no そろそろ出発 nor まもなく出発 (nor 出発 at all), no そろそろ支度", up.slice(0, 300));
   await p.locator("#calEveForm").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/calnoleave.png" });
   await p.click("#sheetDone").catch(() => {}); await p.waitForTimeout(700);
@@ -60,7 +76,7 @@ const openDayOf = async (p, md) => { await p.evaluate((md) => [...document.query
   // 6. the words that named it
   const src = await p.evaluate(async () => (await fetch(location.pathname)).text());
   ok(!src.includes("通知アラーム・出発・朝と前の晩") && !src.includes("出発、まもなく出発、") && !src.includes("集合の時刻と場所。出発のお知らせが届きます。"), "6. 出発 not named among the notices");
-  ok(!p.errs.length, "no page errors", p.errs);
+  ok(!p.errs.length && !p.real.length, "no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");
   process.exit(fails ? 1 : 0);

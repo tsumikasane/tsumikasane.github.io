@@ -1,7 +1,7 @@
 // カレンダー (the user's call, 2026-12-09: the day's sheet's 「よく使う」, the plans put in twice or more, one more on that
 // day at a press, taken out with all of it; tools/REMOVED.md): none in a day's sheet (歯医者, put in twice, not offered),
-// no plan added; the gear's よく使うに出さない予定 (戻す) gone with it, これから届く予定のお知らせ right under 新しい予定と
-// 表示 with no room between. What was left out before kept in the calendar's settings as it was (another setting changed
+// no plan added; the gear's よく使うに出さない予定 (戻す) gone with it, 日のスタンプ right under 新しい予定と
+// 表示 with no extra room (これから届く予定のお知らせ, there till then, taken out 2026-12-10). What was left out before kept in the calendar's settings as it was (another setting changed
 // too); the plans as they were. Kept: the day's 予定を追加 and きょうの記録 (right under the day's card), and the like ones:
 // the new plan's よく使う時刻 and 前と同じにする, 家計簿's よく使う. 320 wide, no sideways scroll; no errors; the real
 // notification server never asked
@@ -74,17 +74,20 @@ async function device(b, o = {}) {
   await closeSheet(p);
   ok(JSON.stringify(await ls(p, "events")) === JSON.stringify(EVENTS), "2a. the plans as they were (none added)");
 
-  // 3. the gear: no よく使うに出さない予定 (nor 戻す for 英会話); これから届く予定のお知らせ right under 新しい予定と表示
+  // 3. the gear: no よく使うに出さない予定 (nor 戻す for 英会話); 日のスタンプ right under 新しい予定と表示 (これから届く予定のお知らせ: taken out, 2026-12-10)
   await p.click("#calSettings"); await wait(p, 900);
   const g = await p.evaluate(() => {
-    const up = document.getElementById("cal10Up"), f = document.getElementById("cal17Form");
+    const f = document.getElementById("cal17Form"), up = [...document.querySelectorAll("#daySheet h3.group-head")].find((h) => h.textContent === "日のスタンプ");
     const heads = [...document.querySelectorAll("#daySheet h3.group-head")].filter((h) => h.getClientRects().length).map((h) => h.textContent);
+    const tt = [...document.querySelectorAll("#daySheet h3.group-head")].find((h) => h.textContent === "授業の時間割"); let c = tt?.previousElementSibling;
+    while (c && !c.getClientRects().length) c = c.previousElementSibling;
     return { box: !!document.getElementById("cal9OftenBack"), text: document.getElementById("daySheet").innerText.includes("よく使うに出さない予定"), heads,
-      next: up?.previousElementSibling?.id, gap: up && f ? Math.round(up.getBoundingClientRect().top - f.getBoundingClientRect().bottom) : null };
+      next: up?.previousElementSibling?.id, gap: up && f ? Math.round(up.getBoundingClientRect().top - f.getBoundingClientRect().bottom) : null,
+      ref: tt && c && c.matches(".card") ? Math.round(tt.getBoundingClientRect().top - c.getBoundingClientRect().bottom) : null };
   });
   ok(!g.box && !g.text && !g.heads.includes("よく使うに出さない予定"), "3. the gear: no よく使うに出さない予定", g);
-  ok(g.heads.indexOf("これから届く予定のお知らせ") === g.heads.indexOf("新しい予定と表示") + 1 && g.next === "cal17Form" && g.gap !== null && g.gap <= 20,
-    "3a. これから届く予定のお知らせ right under 新しい予定と表示, no room between", g);
+  ok(g.heads.indexOf("日のスタンプ") === g.heads.indexOf("新しい予定と表示") + 1 && g.next === "cal17Form" && Number.isFinite(g.gap) && Number.isFinite(g.ref) && Math.abs(g.gap - g.ref) <= 1,
+    "3a. 日のスタンプ right under 新しい予定と表示, no more room than before 授業の時間割 (after the card above it)", g);
 
   // 4. 英会話, left out before, kept in the calendar's settings as it was, another setting changed too (週・日に時限の帯)
   ok(JSON.stringify((await calSet(p)).oftenHide) === JSON.stringify(HIDE), "4. what was left out kept in the settings", await calSet(p));

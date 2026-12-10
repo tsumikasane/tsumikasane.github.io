@@ -17,6 +17,18 @@ const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
+// what this device sends the notification server (the test's own) with its notifications on: its alarms (listed in the
+// gear's これから届く予定のお知らせ till that was taken out at the user's call, 2026-12-10, calnoupcoming); its
+// notifications put on for it and off again after
+const upload = async (p) => {
+  const n = p.put.length;
+  await p.evaluate((P) => { localStorage.setItem(P + "push", JSON.stringify({ id: "dev1", endpoint: "https://web.push.apple.com/x" })); document.dispatchEvent(new Event("visibilitychange")); }, P);
+  for (let i = 0; i < 50 && !p.put.slice(n).some((x) => x.path === "/d/dev1"); i++) await p.waitForTimeout(200);
+  await p.waitForTimeout(300); await p.evaluate((P) => localStorage.removeItem(P + "push"), P);
+  const last = p.put.slice(n).filter((x) => x.path === "/d/dev1").pop();
+  return last ? JSON.parse(last.body).alarms || [] : null;
+};
+const said = (xs) => (xs || []).map((a) => `${a.title} ${a.body || ""}`).join(" / ");
 const today = "2026-12-04";
 const EVENTS = [
   { id: "e1", title: "面接", date: today, time: "14:00", endTime: "15:00", place: "〇〇ビル", prep: 30, travelBack: 20, createdAt: 1 },
@@ -63,7 +75,7 @@ async function device(b, hm = "10:00", o = {}) {
   const p = await phone(b, at(hm, today), { deviceScaleFactor: 1, ...o });
   p.real = [];
   await p.context().addInitScript(() => { window.__pushServer = "https://push.example.test"; });
-  await p.context().route("https://push.example.test/**", (r) => r.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
+  p.put = []; await p.context().route("https://push.example.test/**", (r) => { const q = r.request(); if (q.method() === "PUT") p.put.push({ path: new URL(q.url()).pathname, body: q.postData() }); return r.fulfill({ status: 404, contentType: "application/json", body: "{}" }); });
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
   await seed(p, { events: EVENTS }, "calendar"); await wait(p, 900);
   return p;
@@ -151,8 +163,8 @@ const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator
   // 11–13. the gear: no そろそろ帰る時間 (帰る時刻: taken out, 2026-12-07); カレンダーでできること: 「場所」, no 帰りの移動時間
   // (nor 支度); nothing found by 「帰りの移動」
   await p.click("#calSettings"); await wait(p, 900);
-  const up = await txt(p, "#cal10Up");
-  ok(up.includes("これから届く予定のお知らせ") && !/そろそろ帰る|に出る予定|ごろ着|帰りの移動|支度/.test(up), "11. coming: no そろそろ帰る時間 (帰る時刻 taken out), no 帰りの移動 30 分・00:00 ごろ着く", up);
+  const xs = await upload(p), up = said(xs);
+  ok(!!xs && !/そろそろ帰る|に出る予定|ごろ着|帰りの移動|支度/.test(up), "11. sent to the notification server (これから届く予定のお知らせ, where it was listed, taken out 2026-12-10): no そろそろ帰る時間 (帰る時刻 taken out), no 帰りの移動 30 分・00:00 ごろ着く", up);
   ok(await p.evaluate(() => !document.getElementById("cal18Help") && !/できること/.test(document.getElementById("daySheet").innerText)), "12–13. カレンダーでできること: taken out (2026-12-09), none of it in the gear");
   await closeSheet(p);
 

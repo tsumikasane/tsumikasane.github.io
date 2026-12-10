@@ -13,6 +13,18 @@ const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
+// what this device sends the notification server (the test's own) with its notifications on: its alarms (listed in the
+// gear's これから届く予定のお知らせ till that was taken out at the user's call, 2026-12-10, calnoupcoming); its
+// notifications put on for it and off again after
+const upload = async (p) => {
+  const n = p.put.length;
+  await p.evaluate((P) => { localStorage.setItem(P + "push", JSON.stringify({ id: "dev1", endpoint: "https://web.push.apple.com/x" })); document.dispatchEvent(new Event("visibilitychange")); }, P);
+  for (let i = 0; i < 50 && !p.put.slice(n).some((x) => x.path === "/d/dev1"); i++) await p.waitForTimeout(200);
+  await p.waitForTimeout(300); await p.evaluate((P) => localStorage.removeItem(P + "push"), P);
+  const last = p.put.slice(n).filter((x) => x.path === "/d/dev1").pop();
+  return last ? JSON.parse(last.body).alarms || [] : null;
+};
+const sentOf = (xs) => (xs || []).map((a) => `${a.title} ${a.body || ""}`).join(" / ");
 const today = "2026-12-03"; // (a Thursday)
 const T = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
 const EVENTS = [
@@ -45,7 +57,7 @@ async function device(b, { day = today, hm = "12:00", hash = "calendar", ...o } 
   const p = await phone(b, at(hm, day), { deviceScaleFactor: 1, ...o });
   p.real = [];
   await p.context().addInitScript(() => { window.__pushServer = "https://push.example.test"; });
-  await p.context().route("https://push.example.test/**", (r) => r.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
+  p.put = []; await p.context().route("https://push.example.test/**", (r) => { const q = r.request(); if (q.method() === "PUT") p.put.push({ path: new URL(q.url()).pathname, body: q.postData() }); return r.fulfill({ status: 404, contentType: "application/json", body: "{}" }); });
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
   await seed(p, { events: EVENTS, settings: SETTINGS }, hash); await wait(p, 900);
   return p;
@@ -95,10 +107,11 @@ const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator
     const room = hs.filter((h) => h !== past && shown(h)).filter((h) => { const x = prevShown(h); return x && (x.classList.contains("card") || (x.tagName === "FORM" && x.classList.contains("add"))); }).map(gapOf);
     return { head: hs.some((h) => h.textContent === "1日のふりかえりのお知らせ"), ids: ["cal14ReviewForm", "cal14ReviewOn", "cal14ReviewAt", "cal14ReviewFoot"].filter((id) => document.getElementById(id)),
       underTrash: past?.previousElementSibling?.id === "cal13TrashFoot", gap: past ? gapOf(past) : null, room,
-      up: document.getElementById("cal10Up")?.innerText || "", text: sheet.innerText };
+      text: sheet.innerText };
   });
   ok(!g.head && !g.ids.length && !/1日のふりかえり|きょうの予定のふりかえり/.test(g.text), "5. the gear: no 1日のふりかえりのお知らせ (its heading, switch, 時刻, foot)", g.ids);
-  ok(!/の予定のふりかえり/.test(g.up), "6. none to come (きょうの予定のふりかえり), though it was on", g.up.slice(0, 200));
+  const xs = await upload(p);
+  ok(!!xs && !/の予定のふりかえり/.test(sentOf(xs)), "6. none sent to the notification server (きょうの予定のふりかえり), though it was on (これから届く予定のお知らせ, where it was listed, taken out 2026-12-10)", sentOf(xs).slice(0, 200));
   ok(JSON.stringify((await ls(p, "settings")).find((x) => x.id === "calendar")?.review14) === '{"on":true,"at":"20:30"}', "6a. its setting kept as it was");
   ok(g.underTrash && Number.isFinite(g.gap) && g.room.length && g.gap >= Math.min(...g.room) - 2 && g.gap <= Math.max(...g.room) + 2, "7. 過ぎた日 right under ゴミの日, as far from it as a heading elsewhere there", { gap: g.gap, room: g.room });
 

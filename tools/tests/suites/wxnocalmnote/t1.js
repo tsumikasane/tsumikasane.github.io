@@ -4,13 +4,25 @@
 // cards there; the words nowhere (on the page, shown or hidden). Kept, as before (天気 その10 ⑩): 夜は鳴らさない on, 22:00
 // to 6:00: the weather's own in those hours not to come (the morning's at 5:30 not in これから届く天気のお知らせ); turned
 // off, they come; この時刻まで 5:00: those at 5:30 come again; the calendar's own (a plan at 23:30, told then) still to
-// come, in これから届く予定のお知らせ. 320 wide: the same, no sideways scroll. On weather7's forecast; no errors; the real
+// come, sent to the notification server (これから届く予定のお知らせ, where it was listed, taken out 2026-12-10). 320 wide: the same, no sideways scroll. On weather7's forecast; no errors; the real
 // notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const D = require("../weather7/data");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
+// what this device sends the notification server (the test's own) with its notifications on: its alarms (listed in the
+// gear's これから届く予定のお知らせ till that was taken out at the user's call, 2026-12-10, calnoupcoming); its
+// notifications put on for it and off again after
+const upload = async (p) => {
+  const n = p.put.length;
+  await p.evaluate((P) => { localStorage.setItem(P + "push", JSON.stringify({ id: "dev1", endpoint: "https://web.push.apple.com/x" })); document.dispatchEvent(new Event("visibilitychange")); }, P);
+  for (let i = 0; i < 50 && !p.put.slice(n).some((x) => x.path === "/d/dev1"); i++) await p.waitForTimeout(200);
+  await p.waitForTimeout(300); await p.evaluate((P) => localStorage.removeItem(P + "push"), P);
+  const last = p.put.slice(n).filter((x) => x.path === "/d/dev1").pop();
+  return last ? JSON.parse(last.body).alarms || [] : null;
+};
+const said = (xs) => (xs || []).map((a) => `${a.title} ${a.body || ""}`).join(" / ");
 const wait = (p, ms) => p.waitForTimeout(ms);
 const json = (body) => ({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body) });
 const GONE = ["この時間帯にあたる天気のお知らせは", "届きません（ほかのページのお知らせは", "ほかのページのお知らせは、そのままです"];
@@ -23,7 +35,7 @@ async function open(b, o = {}, hash = "tsumi") { // (天気's tile on つみか�
   const p = await phone(b, new Date(`${D.DAY}T10:00:00+09:00`), { deviceScaleFactor: 1, ...o });
   p.real = [];
   await p.context().addInitScript(() => { window.__pushServer = "https://push.example.test"; });
-  await p.context().route("https://push.example.test/**", (r) => r.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
+  p.put = []; await p.context().route("https://push.example.test/**", (r) => { const q = r.request(); if (q.method() === "PUT") p.put.push({ path: new URL(q.url()).pathname, body: q.postData() }); return r.fulfill({ status: 404, contentType: "application/json", body: "{}" }); });
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
   await p.route("https://api.open-meteo.com/**", (r) => {
     const u = r.request().url();
@@ -88,8 +100,8 @@ const night = (x, from, to) => x.list.filter((a) => { const m = /(\d+):(\d+)$/.e
   // 5. the calendar's own still to come with 夜は鳴らさない on (22:00 to 6:00): the plan on 11/17, told at 23:30
   const c = await open(b, {}, "calendar");
   await c.click("#calSettings"); await wait(c, 800);
-  const up = await c.evaluate((P) => ({ up: document.getElementById("cal10Up")?.innerText || "", calm: JSON.parse(localStorage.getItem(P + "wxNightQuiet") || "null") }), P);
-  ok(up.calm && up.calm.on === true && /あした\s*23:30\s*夜の打ち合わせ/.test(up.up), "5. the calendar's own as before: 夜の打ち合わせ at 23:30 in これから届く予定のお知らせ", up);
+  const xs = await upload(c), up = await c.evaluate((P) => ({ calm: JSON.parse(localStorage.getItem(P + "wxNightQuiet") || "null") }), P);
+  ok(up.calm && up.calm.on === true && !!xs && xs.some((a) => a.title === "夜の打ち合わせ" && a.at === Date.parse("2026-11-17T23:30:00+09:00")), "5. the calendar's own as before: 夜の打ち合わせ at 23:30 sent to the notification server (これから届く予定のお知らせ, where it was listed, taken out 2026-12-10)", { calm: up.calm, sent: said(xs).slice(0, 300) });
 
   // 6. 320 wide: the same, no sideways scroll
   const t = await open(b, { viewport: { width: 320, height: 700 } });

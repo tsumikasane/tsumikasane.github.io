@@ -20,8 +20,8 @@ const TT = { id: "timetable", from: "2026-10-01", to: "2027-02-10", items: [{ id
   ok(g.head && g.kept === 3, "2. 新しい予定と表示 with 新しい予定の長さ・月のマスに時刻・週・日に時限の帯 kept", g.kept);
   // (the next heading as near as the others: よく使うに出さない予定, the box under the section (with no plan kept out of
   // よく使う, taking no room), taken out with the day's よく使う at the user's call, 2026-12-09, calnooften)
-  const gap = await p.evaluate(() => { const f = document.getElementById("cal17Form").getBoundingClientRect(), n = document.getElementById("cal10Up").getBoundingClientRect(); return { back: !!document.getElementById("cal9OftenBack"), gap: Math.round(n.top - f.bottom) }; });
-  ok(!gap.back && gap.gap <= 20, "2b. no extra room under it (よく使うに出さない予定: taken out, 2026-12-09)", gap);
+  const gap = await p.evaluate(() => { const f = document.getElementById("cal17Form"); let n = f.nextElementSibling; while (n && !n.getClientRects().length) n = n.nextElementSibling; const tt = [...document.querySelectorAll("#daySheet h3.group-head")].find((h) => h.textContent.trim() === "授業の時間割"); let c = tt?.previousElementSibling; while (c && !c.getClientRects().length) c = c.previousElementSibling; return { back: !!document.getElementById("cal9OftenBack"), next: n ? n.textContent.trim() : null, gap: n ? Math.round(n.getBoundingClientRect().top - f.getBoundingClientRect().bottom) : null, ref: tt && c && c.matches(".card") ? Math.round(tt.getBoundingClientRect().top - c.getBoundingClientRect().bottom) : null }; });
+  ok(!gap.back && gap.next === "日のスタンプ" && Number.isFinite(gap.gap) && Number.isFinite(gap.ref) && Math.abs(gap.gap - gap.ref) <= 1, "2b. no extra room under it: 日のスタンプ next, as far as 授業の時間割 from the card above it (よく使うに出さない予定: taken out, 2026-12-09; これから届く予定のお知らせ, 2026-12-10)", gap);
   await p.locator("#cal17Form").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/calbandsnote.png" });
   await p.check("#cal17Bands"); await p.waitForTimeout(500);

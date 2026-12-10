@@ -99,10 +99,10 @@ let b;
   ok((await p.inputValue("#planTime")) === "10:00", "⑥ put in", await p.inputValue("#planTime"));
   await closeSheet(p);
 
-  // ⑤ the notifications to come, ⑦ one's own stamps, in the gear
+  // ⑤ the notifications to come (their list in the gear taken out, 2026-12-10), ⑦ one's own stamps, in the gear
   await p.click("#calSettings"); await p.waitForTimeout(800);
-  const up = await txt(p, "#cal10Up");
-  ok(up.includes("これから届く予定のお知らせ") && up.includes("面接") && !up.includes("そろそろ支度") && !up.includes("そろそろ出発"), "⑤ listed (そろそろ出発 taken out, 2026-11-30; そろそろ支度, 2026-12-07)", up && up.slice(0, 300));
+  const up = await p.evaluate(() => window.__cal10.alarms(Date.now()).map((a) => `${a.title} ${a.body || ""}`).join(" / ")), listed = await p.evaluate(() => !!document.getElementById("cal10Up") || /これから届く予定のお知らせ/.test(document.getElementById("daySheet").innerText));
+  ok(!listed && up.includes("面接") && !up.includes("そろそろ支度") && !up.includes("そろそろ出発"), "⑤ not listed in the gear (taken out, 2026-12-10), 面接's still made (そろそろ出発 taken out, 2026-11-30; そろそろ支度, 2026-12-07)", up && up.slice(0, 300));
   await p.click('.cal10-palette [data-s="🎓"]'); await p.waitForTimeout(300);
   ok(!(await setting(p, "calendar")).stampSet, "⑦ not an eleventh");
   const pal = await p.evaluate(() => [...document.querySelectorAll(".cal10-palette [data-s]")].map((x) => { const h = x.querySelector("svg.lc use")?.getAttribute("href"); return { s: x.dataset.s, icon: !!(h && document.querySelector("symbol" + h)), label: x.getAttribute("aria-label") }; }));

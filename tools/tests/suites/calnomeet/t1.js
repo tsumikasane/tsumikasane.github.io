@@ -25,6 +25,18 @@ const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
+// what this device sends the notification server (the test's own) with its notifications on: its alarms (listed in the
+// gear's これから届く予定のお知らせ till that was taken out at the user's call, 2026-12-10, calnoupcoming); its
+// notifications put on for it and off again after
+const upload = async (p) => {
+  const n = p.put.length;
+  await p.evaluate((P) => { localStorage.setItem(P + "push", JSON.stringify({ id: "dev1", endpoint: "https://web.push.apple.com/x" })); document.dispatchEvent(new Event("visibilitychange")); }, P);
+  for (let i = 0; i < 50 && !p.put.slice(n).some((x) => x.path === "/d/dev1"); i++) await p.waitForTimeout(200);
+  await p.waitForTimeout(300); await p.evaluate((P) => localStorage.removeItem(P + "push"), P);
+  const last = p.put.slice(n).filter((x) => x.path === "/d/dev1").pop();
+  return last ? JSON.parse(last.body).alarms || [] : null;
+};
+const sentOf = (xs) => (xs || []).map((a) => `${a.title} ${a.body || ""}`).join(" / ");
 const today = "2026-12-03";
 const EVENTS = [
   { id: "e1", title: "飲み会", date: today, time: "19:00", endTime: "21:00", place: "居酒屋", travel: 30, prep: 15, meet: "18:30", meetPlace: "ハチ公前", alarms: [60], createdAt: 1 },
@@ -67,7 +79,7 @@ async function device(b, o = {}) {
   const p = await phone(b, at("16:30", today), { deviceScaleFactor: 1, ...o });
   p.real = [];
   await p.context().addInitScript(() => { window.__pushServer = "https://push.example.test"; });
-  await p.context().route("https://push.example.test/**", (r) => r.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
+  p.put = []; await p.context().route("https://push.example.test/**", (r) => { const q = r.request(); if (q.method() === "PUT") p.put.push({ path: new URL(q.url()).pathname, body: q.postData() }); return r.fulfill({ status: 404, contentType: "application/json", body: "{}" }); });
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
   await seed(p, { events: EVENTS }, "calendar"); await wait(p, 900);
   return p;
@@ -137,11 +149,11 @@ const shared = (p) => p.evaluate(() => (window.__shared || []).map((x) => x.text
   ok(JSON.stringify(words) === JSON.stringify(["いまから向かいます。", "すみません、10分ほどおくれます（17:40ごろ着きます）。", "着きました（駅前店）。"]), "11. its words: from 17:30, at 駅前店 (not its place to meet)", words);
   await closeSheet(p);
 
-  // 12. これから届く予定のお知らせ (the gear): 飲み会's 通知 (1 hour before), no そろそろ支度 (taken out, 2026-12-07; at 18:45
+  // 12. what is sent to the notification server (これから届く予定のお知らせ, where it was listed, taken out 2026-12-10): 飲み会's 通知 (1 hour before), no そろそろ支度 (taken out, 2026-12-07; at 18:45
   // till then), no 出発 (移動時間 taken out), no 集合
   await p.click("#calSettings"); await wait(p, 900);
-  const up = await txt(p, "#cal10Up");
-  ok(/きょう 18:00 .*飲み会/.test(up) && !/支度|出発/.test(up) && !GONE.test(up), "12. coming: 飲み会's 通知 at 18:00; no そろそろ支度, no 出発, no 集合", up);
+  const xs = await upload(p), up = sentOf(xs);
+  ok(!!xs && xs.some((a) => /飲み会/.test(a.title) && a.at === Date.parse(`${today}T18:00:00+09:00`)) && !/支度|出発/.test(up) && !GONE.test(up), "12. sent: 飲み会's 通知 at 18:00; no そろそろ支度, no 出発, no 集合", up);
 
   // 13–14. カレンダーでできること: 場所 last of 予定を入れる (支度 there till 2026-12-07), no 集合 nor 支度; nothing found by 「集合」
   ok(await p.evaluate(() => !document.getElementById("cal18Help") && !/できること/.test(document.getElementById("daySheet").innerText)), "13–14. カレンダーでできること: taken out (2026-12-09), none of it in the gear");

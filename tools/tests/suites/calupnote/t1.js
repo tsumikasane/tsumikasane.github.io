@@ -1,9 +1,10 @@
 // カレンダー (the user's call, 2026-12-02): under これから届く予定のお知らせ in the gear, 「通知アラーム・朝と前の晩・来週・支度
-// のお知らせの、近いものから10件です。」 (this device getting them) taken out, the words only. Getting them: not there, no foot
-// under the list at all; the heading and the list kept (きょうの予定 1件), and with nothing to come, 「これから40日に届く予定の
-// お知らせはありません。」; the next heading no further off than a heading after a card is elsewhere. Not set up here: what to do
-// (「通知を受け取る設定をすると、これらが届きます（下の「通知」から）。」) kept. No sideways scroll; the notification server
-// one of the test's own, the real one never asked; no errors
+// のお知らせの、近いものから10件です。」 (this device getting them) taken out, the words only. Then the list itself, with its
+// heading, 「これから40日に届く予定のお知らせはありません。」 and, not set up here, 「通知を受け取る設定をすると、これらが届きます
+// （下の「通知」から）。」 (the user's call, 2026-12-10, tools/REMOVED.md, calnoupcoming): getting them (a plan tomorrow, 朝の
+// 予定のお知らせ on), with nothing to come, and not set up here: none of it in the gear, the words nowhere; 日のスタンプ
+// right under 新しい予定と表示, no further off than a heading after a card is elsewhere. No sideways scroll; the
+// notification server one of the test's own, the real one never asked; no errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -12,8 +13,7 @@ const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undef
 const DAY = "2026-11-30";
 const PLAN = { id: "e1", title: "面接", date: "2026-12-01", time: "14:00", endTime: "15:00", createdAt: 1 };
 const MORNING = { id: "calMorning", on: true, at: "07:00", updatedAt: 1 };
-const GONE = /近いものから10件|通知アラーム・朝と前の晩・来週・支度のお知らせ/;
-const KEPT = "通知を受け取る設定をすると、これらが届きます（下の「通知」から）。";
+const GONE = /近いものから10件|通知アラーム・朝と前の晩・来週・支度のお知らせ|これから届く予定のお知らせ|これから40日に届く|これらが届きます/;
 async function open(b, data, getting) {
   const p = await phone(b, new Date(`${DAY}T12:00:00+09:00`), { deviceScaleFactor: 1 });
   p.real = [];
@@ -26,26 +26,20 @@ async function open(b, data, getting) {
   await p.click("#calSettings"); await p.waitForTimeout(900);
   return p;
 }
-// the list's part: its heading, what is in it, any foot under it; and how far the next heading is from it
+// the gear: anything of the list (its box, its heading, its words); what shows right under 新しい予定と表示's card and how
+// far; and how far a heading sits under a card elsewhere in the gear (the usual room)
 const look = (p) => p.evaluate(() => {
-  const box = document.getElementById("cal10Up");
-  if (!box) return null;
-  const kids = [...box.children], last = kids[kids.length - 1];
-  let next = box.nextElementSibling;
+  const sheet = document.getElementById("daySheet"), f = document.getElementById("cal17Form");
+  let next = f.nextElementSibling;
   while (next && (next.hidden || !next.getBoundingClientRect().height)) next = next.nextElementSibling;
-  return { head: box.querySelector("h3.group-head")?.textContent || "", text: box.innerText.replace(/\s+/g, " ").trim(),
-    feet: [...box.querySelectorAll("p, .group-foot")].map((x) => x.textContent), kinds: kids.map((x) => x.tagName + "." + x.className),
-    gap: next && last ? Math.round(next.getBoundingClientRect().top - last.getBoundingClientRect().bottom) : null, next: next ? next.textContent.slice(0, 30) : null };
-});
-// how far a heading sits under a card elsewhere in the gear (the usual room)
-const usual = (p) => p.evaluate(() => {
-  const gaps = [];
-  for (const h of document.querySelectorAll("#daySheet h3.group-head")) {
+  const usual = [];
+  for (const h of sheet.querySelectorAll("h3.group-head")) {
     const prev = h.previousElementSibling;
-    if (h.closest("#cal10Up") || !prev || prev.hidden || !prev.classList.contains("card") || !h.getBoundingClientRect().height) continue;
-    gaps.push(Math.round(h.getBoundingClientRect().top - prev.getBoundingClientRect().bottom));
+    if (!prev || prev.hidden || !prev.classList.contains("card") || !h.getBoundingClientRect().height) continue;
+    usual.push(Math.round(h.getBoundingClientRect().top - prev.getBoundingClientRect().bottom));
   }
-  return gaps;
+  return { box: !!document.getElementById("cal10Up"), text: document.body.innerText, next: next ? next.textContent.trim().slice(0, 30) : null,
+    gap: next ? Math.round(next.getBoundingClientRect().top - f.getBoundingClientRect().bottom) : null, usual, wide: document.documentElement.scrollWidth > innerWidth };
 });
 (async () => {
   const b = await chromium.launch();
@@ -53,29 +47,26 @@ const usual = (p) => p.evaluate(() => {
   // A. this device getting them; a plan tomorrow, 朝の予定のお知らせ on (きょうの予定 1件 to come)
   let p = await open(b, { events: [PLAN], settings: [MORNING] }, true);
   let a = await look(p);
-  const body = await p.evaluate(() => document.body.innerText);
-  ok(a && !a.feet.length && !GONE.test(body), "1. getting them: no 「通知アラーム・朝と前の晩・来週・支度のお知らせの、近いものから10件です。」, no foot under the list", a && { feet: a.feet, kinds: a.kinds });
-  ok(a && a.head === "これから届く予定のお知らせ" && /きょうの予定 1件/.test(a.text), "2. the heading and the list kept (きょうの予定 1件)", a && a.text.slice(0, 200));
-  const room = await usual(p);
-  ok(a && a.gap !== null && room.length && a.gap <= Math.max(...room) + 2, "3. the next heading no further off than a heading after a card elsewhere", { gap: a && a.gap, next: a && a.next, usual: room });
-  await p.locator("#cal10Up").scrollIntoViewIfNeeded();
+  ok(!a.box && !GONE.test(a.text), "1. getting them: no list (taken out, 2026-12-10), the words nowhere (「…近いものから10件です。」 among them)", { box: a.box, said: (a.text.match(GONE) || [null])[0] });
+  ok(a.next === "日のスタンプ" && a.gap !== null && a.usual.length && a.gap <= Math.max(...a.usual) + 2, "2–3. 日のスタンプ right under 新しい予定と表示, no further off than a heading after a card elsewhere", { next: a.next, gap: a.gap, usual: a.usual });
+  await p.locator("#cal17Form").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/calupnote.png" });
-  ok(!(await p.evaluate(() => document.documentElement.scrollWidth > innerWidth)), "4. no sideways scroll");
+  ok(!a.wide, "4. no sideways scroll");
   ok(!p.errs.length && !p.real.length, "A: no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 
-  // B. getting them, nothing to come: the empty card kept, still no foot
+  // B. getting them, nothing to come: no 「これから40日に…ありません。」 either
   p = await open(b, { events: [] }, true);
   a = await look(p);
-  ok(a && /これから40日に届く予定のお知らせはありません。/.test(a.text) && !a.feet.length && !GONE.test(a.text), "5. nothing to come: 「これから40日に…ありません。」 kept, no foot", a);
+  ok(!a.box && !GONE.test(a.text) && a.next === "日のスタンプ", "5. nothing to come: none of it (no 「これから40日に…ありません。」)", { box: a.box, said: (a.text.match(GONE) || [null])[0], next: a.next });
   ok(!p.errs.length && !p.real.length, "B: no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 
-  // C. not set up here: what to do, kept
+  // C. not set up here: none of it (「通知を受け取る設定をすると、これらが届きます…」 gone with the list); 通知 kept
   p = await open(b, { events: [PLAN], settings: [MORNING] }, false);
   a = await look(p);
-  ok(a && a.feet.length === 1 && a.feet[0] === KEPT && !GONE.test(a.text), "6. not set up here: 「通知を受け取る設定をすると、これらが届きます（下の「通知」から）。」 kept", a && a.feet);
-  ok(a && a.head === "これから届く予定のお知らせ", "7. the heading kept (not set up)", a && a.head);
+  ok(!a.box && !GONE.test(a.text) && a.next === "日のスタンプ", "6–7. not set up here: none of it (its heading, 「通知を受け取る設定をすると、これらが届きます…」)", { box: a.box, said: (a.text.match(GONE) || [null])[0], next: a.next });
+  ok(await p.evaluate(() => [...document.querySelectorAll("#daySheet h3.group-head")].some((h) => h.textContent.trim() === "通知")), "7. 通知 kept (where to set them up)");
   ok(!p.errs.length && !p.real.length, "C: no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 

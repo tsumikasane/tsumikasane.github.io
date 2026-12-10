@@ -15,6 +15,18 @@ const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
+// what this device sends the notification server (the test's own) with its notifications on: its alarms (listed in the
+// gear's これから届く予定のお知らせ till that was taken out at the user's call, 2026-12-10, calnoupcoming); its
+// notifications put on for it and off again after
+const upload = async (p) => {
+  const n = p.put.length;
+  await p.evaluate((P) => { localStorage.setItem(P + "push", JSON.stringify({ id: "dev1", endpoint: "https://web.push.apple.com/x" })); document.dispatchEvent(new Event("visibilitychange")); }, P);
+  for (let i = 0; i < 50 && !p.put.slice(n).some((x) => x.path === "/d/dev1"); i++) await p.waitForTimeout(200);
+  await p.waitForTimeout(300); await p.evaluate((P) => localStorage.removeItem(P + "push"), P);
+  const last = p.put.slice(n).filter((x) => x.path === "/d/dev1").pop();
+  return last ? JSON.parse(last.body).alarms || [] : null;
+};
+const said = (xs) => (xs || []).map((a) => `${a.title} ${a.body || ""}`).join(" / ");
 const today = "2026-12-03";
 const EVENTS = [
   { id: "e1", title: "面接", date: today, time: "14:00", endTime: "15:00", place: "〇〇ビル", travel: 30, by: "電車", prep: 30, createdAt: 1 },
@@ -56,7 +68,7 @@ async function device(b, o = {}) {
   const p = await phone(b, at("10:00", today), { deviceScaleFactor: 1, ...o });
   p.real = [];
   await p.context().addInitScript(() => { window.__pushServer = "https://push.example.test"; });
-  await p.context().route("https://push.example.test/**", (r) => r.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
+  p.put = []; await p.context().route("https://push.example.test/**", (r) => { const q = r.request(); if (q.method() === "PUT") p.put.push({ path: new URL(q.url()).pathname, body: q.postData() }); return r.fulfill({ status: 404, contentType: "application/json", body: "{}" }); });
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
   await seed(p, { events: EVENTS }, "calendar"); await wait(p, 900);
   return p;
@@ -126,10 +138,10 @@ const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator
   ok(again && again.date === "2026-12-08" && !("travel" in again) && !("prep" in again) && !("by" in again), "8a. saved: no 移動手段 (nor 移動時間, nor 支度)", again);
   await closeSheet(p);
 
-  // 9. これから届く予定のお知らせ (the gear): no そろそろ支度 for 面接 (支度の時間 taken out, 2026-12-07), no 出発, no 電車
+  // 9. what is sent to the notification server (これから届く予定のお知らせ, where it was listed, taken out 2026-12-10): no そろそろ支度 for 面接 (支度の時間 taken out, 2026-12-07), no 出発, no 電車
   await p.click("#calSettings"); await wait(p, 900);
-  const up = await txt(p, "#cal10Up");
-  ok(up.includes("これから届く予定のお知らせ") && !/支度|出発/.test(up) && !GONE.test(up), "9. coming: no そろそろ支度 (taken out), no 出発, no 電車", up);
+  const xs = await upload(p), up = said(xs);
+  ok(!!xs && !/支度|出発/.test(up) && !GONE.test(up), "9. sent: no そろそろ支度 (taken out), no 出発, no 電車", up);
   await closeSheet(p);
 
   // 10. the other plans as they were (買い物's 移動手段 too)
