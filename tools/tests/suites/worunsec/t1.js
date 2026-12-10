@@ -2,7 +2,8 @@
 // the second. Its wheels 時間, 分 and 秒 (0〜59); turned, the capsule says 25分30秒, 30秒, 1時間5秒, all at 0 なし. Added,
 // the run keeps its time to the second (sec) and the nearest whole minute (at least 1, what adds them up reads), its row
 // 25 分 30 秒 or 45 秒, its pace from the seconds (5 km in 24 分 45 秒: 4:57/km, the fastest best by it too); whole minutes
-// as before, minutes alone. The 目安 of 消費カロリー from the seconds; 前回と同じ and a draft put back to the second. The edit
+// as before, minutes alone. The 目安 of 消費カロリー from the seconds; a draft put back to the second (前回と同じ: taken out
+// at the user's call, 2026-12-10, tools/REMOVED.md). The edit
 // form: 秒 beside 分 for ランニング (分 0 under a minute); its seconds changed and saved, 0 gives minutes alone, ウォーキング
 // takes 秒 away and keeps the minutes. The other kinds as before, in minutes (the seconds of the wheels not put in). Runs
 // from before (minutes alone) as they were; one whose minutes no longer agree with its seconds (changed where the
@@ -79,15 +80,16 @@ async function device(b, o = {}, part = "workout") {
 
   const p = await device(b);
 
-  // 2. the runs from before: 同じコースのラン to the second, ラン 最速 from the seconds, 前回 with its seconds; today's
+  // 2. the runs from before: 同じコースのラン to the second, ラン 最速 from the seconds (前回 under the form: taken out,
+  // 2026-12-10); today's
   // run whose minutes no longer agree with its seconds by its minutes; the walk as before
   const course = await txt(p, "#dt18Course");
   ok(course?.includes("河川敷（5 km）") && course.includes("ベスト 25:30（12/1）") && course.includes("前回 26:10（12/3）") && course.includes("ベストより +0:40"),
     "2. 同じコースのラン: best 25:30, last 26:10, +0:40", course);
   const best = await txt(p, "#woBestList");
   ok(best?.includes("ラン 最速") && best.includes("5:06/km"), "2. ラン 最速 5:06/km (25 分 30 秒 for 5 km)", best);
-  const last = await txt(p, "#woLast");
-  ok(last?.startsWith("前回 12/3（木）：5 km・26 分 10 秒・5:14/km"), "2. 前回: 5 km・26 分 10 秒・5:14/km", last);
+  const last = await p.evaluate(() => { const x = document.getElementById("woLast"), f = document.getElementById("workoutForm").innerText; return { hidden: x.hidden, text: x.innerText.trim(), words: /前回 \S+：|前回と同じ/.test(f) }; });
+  ok(last.hidden && !last.text && !last.words, "2. no 前回 under the form (taken out 2026-12-10)", last);
   let r = await rows(p);
   ok(r.some((x) => x.includes("4 km・40 分・10:00/km")) && r.some((x) => x.includes("3 km・40 分・13:20/km")), "2. today's: the run by its minutes (40 分), the walk as before", r);
 
@@ -157,11 +159,13 @@ async function device(b, o = {}, part = "workout") {
   ok(w?.minutes === 25 && !("sec" in w), "6. ウォーキング added: minutes 25, no seconds", w);
   await p.selectOption("#woType", "ランニング"); await wait(p, 300);
 
-  // 7. 前回と同じ (12/3's 26 分 10 秒), 時間's wheels open: 26 and 10, 26分10秒, the wheels turned to it
+  // 7. (前回と同じ, 12/3's 26 分 10 秒 put in: taken out at the user's call, 2026-12-10, tools/REMOVED.md) nothing under the
+  // form to press; 26 分 10 秒 turned on 時間's wheels instead, for 8
   await p.click("#woMinPill"); await wait(p, 400);
-  await p.click("#woLast .link-btn"); await wait(p, 500);
+  ok(!(await p.locator("#woLast .link-btn").count()) && !(await p.evaluate(() => { const x = document.getElementById("woLast"), f = document.getElementById("workoutForm").innerText; return { hidden: x.hidden, text: x.innerText.trim(), words: /前回 \S+：|前回と同じ/.test(f) }; })).words, "7. no 前回と同じ under the form");
+  await time(p, 0, 26, 10);
   s = await st(p);
-  ok(s.dist === "5" && s.min === "26" && s.sec === "10" && s.pill[0] === "26分10秒" && J(s.pick) === J([["時間", "0"], ["分", "26"], ["秒", "10"]]), "7. 前回と同じ: 26 分 10 秒, the wheels turned", s);
+  ok(s.min === "26" && s.sec === "10" && s.pill[0] === "26分10秒" && J(s.pick) === J([["時間", "0"], ["分", "26"], ["秒", "10"]]), "7. 26 分 10 秒 on the wheels", s);
 
   // 8. a draft: 秒 turned to 20, the app opened again: 26分20秒 put back
   await turn(p, "woMinPick", 2, 20);

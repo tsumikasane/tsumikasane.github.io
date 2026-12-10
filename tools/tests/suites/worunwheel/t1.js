@@ -4,8 +4,9 @@
 // its name pressed opens them too). 距離: km, 小数第1位, 小数第2位; 時間: 時間, 分 (and 秒, 2026-12-05: their own suite
 // worunsec). A turn puts the number in the field
 // (5.23 km; 1時間5分 as 65 分), and the 目安 of 消費カロリー follows; all at 0 is none. 追加 with no 時間: 「時間を選んでください。」
-// and 時間's wheels open, nothing added. 追加: the run as before, the capsules back to なし, closed. 前回と同じ, a menu's
-// ラン row (時間's wheels opened) and a draft put back show in the capsules and the wheels. The other kinds keep their
+// and 時間's wheels open, nothing added. 追加: the run as before, the capsules back to なし, closed. A menu's ラン row
+// (時間's wheels opened) and a draft put back show in the capsules and the wheels (前回と同じ: taken out at the user's call,
+// 2026-12-10, tools/REMOVED.md). The other kinds keep their
 // fields to type in. 320 wide, no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -138,16 +139,12 @@ async function device(b, o = {}) {
   ok(s.dist === "" && s.min === "" && J(s.pills) === J([["なし", "距離、なし", "false"], ["なし", "時間、なし", "false"]]) && J(s.picks) === J([null, null]) && s.focus === "woDistPill",
     "7. then: なし and なし, closed, the focus on 距離's capsule", s);
 
-  // 8. 前回と同じ (the run before today's: 6.4 km, 38 分; 時間's wheels open): the capsules and the wheels turned to it
-  await p.click("#woMinPill"); await wait(p, 400);
-  const last = await p.evaluate(() => document.getElementById("woLast").innerText.replace(/\s+/g, " ").trim());
-  await p.click("#woLast .link-btn"); await wait(p, 400);
+  // 8. (前回と同じ, the run before today's put in: taken out at the user's call, 2026-12-10, tools/REMOVED.md) nothing under
+  // the form; the capsules as they were (なし, closed)
+  const last = await p.evaluate(() => { const x = document.getElementById("woLast"), f = document.getElementById("workoutForm").innerText; return { hidden: x.hidden, text: x.innerText.trim(), words: /前回 \S+：|前回と同じ/.test(f) }; });
   s = await st(p);
-  ok(last.startsWith("前回 12/1（火）：6.4 km・38 分") && s.dist === "6.4" && s.min === "38" && J(s.pills.map((x) => x[0])) === J(["6.40 km", "38分"]) && J(s.picks[1]) === J(["時間", ["時間", "0"], ["分", "38"], ["秒", "0"]]),
-    "8. 前回と同じ: 6.40 km, 38分, the wheels turned", { last, s });
-  await p.click("#woDistPill"); await wait(p, 400);
-  ok(J((await st(p)).picks[0]) === J(["距離", ["km", "6"], ["小数第1位", "4"], ["小数第2位", "0"]]), "8. 距離's wheels at 6 . 4 0");
-  await p.click("#woDistPill"); await wait(p, 300);
+  ok(last.hidden && !last.text && !last.words && !(await p.locator("#woLast .link-btn").count()) && J(s.pills.map((x) => x[0])) === J(["なし", "なし"]) && J(s.picks) === J([null, null]),
+    "8. no 前回 nor 前回と同じ under the form", { last, s });
 
   // 9. the menu's ラン row: its km in 距離, 時間's wheels opened, the focus on its capsule
   await p.evaluate(() => { for (const id of ["woDist", "woMin"]) { const x = document.getElementById(id); x.value = ""; x.dispatchEvent(new Event("input", { bubbles: true })); } });

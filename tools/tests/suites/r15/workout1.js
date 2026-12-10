@@ -67,21 +67,19 @@ const DATA = {
   // ③ 自己ベスト
   let best = await p.evaluate(() => [...document.querySelectorAll("#woBestList li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()));
   ok(best[0] === "ラン 最長 11/5（木） 8 km" && best[1] === "ラン 最速 4 km・11/7（土） 5:30/km" && best.some((x) => x.startsWith("レッグプレス") && x.endsWith("40 kg × 20 回")) && best.some((x) => x.startsWith("プランク") && x.endsWith("60 秒")) && best.some((x) => x.startsWith("ラットプルダウン") && x.endsWith("30 kg × 20 回")), "③ " + best.join(" | "));
-  // ① the last time, 前回と同じ (筋トレ), with ② for one ready
+  // ① the last time with 前回と同じ: taken out at the user's call, 2026-12-10 (tools/REMOVED.md): neither under the form for
+  // レッグプレス (done the day before; ② ready, alone) nor for a run; ② for one ready, alone
+  const lastGone = () => p.evaluate(() => { const x = document.getElementById("woLast"), f = document.getElementById("workoutForm").innerText; return x.hidden && !x.innerText.trim() && !/前回 \S+：|前回と同じ/.test(f); });
   await p.selectOption("#woType", "筋トレ"); await p.fill("#woExercise", "レッグプレス"); await p.waitForTimeout(200);
-  let last = await txt(p, "#woLast");
-  ok(last.startsWith("前回 きのう：40 kg × 20 回 × 3 セット 前回と同じ"), "① レッグプレス: " + last);
-  await p.locator("#woLast .link-btn").click(); await p.waitForTimeout(150);
-  ok((await p.inputValue("#woWeight")) === "40" && (await p.inputValue("#woReps")) === "20" && (await p.inputValue("#woSets")) === "3", "① 前回と同じ fills the fields");
+  const upAlone = async (words) => (await txt(p, "#woLast")) === words && !(await p.locator("#woLast .link-btn").count()) && !(await p.evaluate(() => /前回 \S+：|前回と同じ/.test(document.getElementById("workoutForm").innerText)));
+  ok(await upAlone("前回は3セットとも20回できたので、1段階上げる目安です"), "① レッグプレス: no 前回 nor 前回と同じ under the form, ② alone: " + await txt(p, "#woLast"));
   await p.fill("#woExercise", "レッグカール"); await p.waitForTimeout(200);
-  ok((await txt(p, "#woLast")).includes("前回は3セットとも20回できたので、1段階上げる目安です"), "② in the form: " + await txt(p, "#woLast"));
+  ok(await upAlone("前回は3セットとも20回できたので、1段階上げる目安です"), "② in the form, alone: " + await txt(p, "#woLast"));
   await p.fill("#woExercise", "ラットプルダウン"); await p.waitForTimeout(150);
-  await p.locator("#woLast .link-btn").click(); await p.waitForTimeout(150);
-  ok(await p.isVisible("#woEachBox") && (await p.locator("#woEachBox .wo-set").count()) === 3, "① sets of their own come back as sets");
-  // ① ④ a run: its last, with the pace
+  ok(await lastGone(), "① ラットプルダウン: nothing under the form");
+  // ① a run: nothing under the form either (④ its pace on its row, below)
   await p.selectOption("#woType", "ランニング"); await p.waitForTimeout(200);
-  last = await txt(p, "#woLast");
-  ok(last.startsWith("前回 11/7（土）：4 km・22 分・5:30/km"), "①④ the last run, with its pace: " + last);
+  ok(await lastGone(), "① a run: no 前回 under the form");
   // ⑩ 目安 for a run typed in
   await runIn(p, 3, 20); await p.waitForTimeout(150);
   ok((await txt(p, "#woKcalHint")) === "目安 約 180 kcal を入れる", "⑩ the form's 目安: " + await txt(p, "#woKcalHint"));

@@ -5567,7 +5567,7 @@ ul.list > li.btn-row { padding: 0; }
 .wo-plus1 { flex: none; position: relative; min-width: 44px; height: 32px; padding: 0 10px; border: 0; border-radius: 16px; background: var(--fill); color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
 .wo-plus1::after { content: ""; position: absolute; inset: -6px 0; }
 .wo-plus1:active { background: var(--fill-press); }
-/* ① the last time under the form, 前回と同じ beside it; ⑩ the kcal worked out under 消費カロリー */
+/* ② under the form (① the last time with 前回と同じ: taken out 2026-12-10); ⑩ the kcal worked out under 消費カロリー */
 .wo-last { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; font-size: var(--t-sub); color: var(--muted); }
 .wo-last .wo-up { flex-basis: 100%; font-weight: 400; }
 .wo-kcal-hint { grid-column: 1 / -1; margin: -4px 0 0; font-size: var(--t-sub); color: var(--muted); }
@@ -8227,7 +8227,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
               <input type="hidden" id="woEach">
               <button type="button" class="link-btn wo-each-add" id="woEachAdd">重さ・回数が異なるセットを追加</button>
             </div>
-            <!-- ① the last time of the move (or kind), with 前回と同じ; ② and when to go up a step, as the menu's メモ has it -->
+            <!-- ② when to go up a step, as the menu's メモ has it (① the last time of the move or kind, with 前回と同じ: taken out at
+                 the user's call, 2026-12-10, tools/REMOVED.md) -->
             <p class="full field-note wo-last" id="woLast" hidden></p>
             <!-- (not for ランニング: taken out at the user's call, 2026-12-04, tools/REMOVED.md; syncWorkoutKind hides it) -->
             <label class="flabel" for="woNote">メモ <span class="opt">任意</span></label>
@@ -13153,7 +13154,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("woMinPill").focus({ preventScroll: true });
   }
   // the capsules (or the fields, for the other kinds) as the fields and the kind have them, the open one's wheels turned
-  // to its number when it was put in from elsewhere (前回と同じ, a menu's row, a draft)
+  // to its number when it was put in from elsewhere (a menu's row, a draft)
   function woWheelSync() {
     const on = woWheelsOn();
     if (!on) woWheelOpen = null;
@@ -13724,7 +13725,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const setsOfEntry = (w) => setListOf(w) || Array.from({ length: Math.max(0, Math.min(99, Math.round(num(w.sets)))) }, () => ({ kg: num(w.kg) > 0 ? num(w.kg) : 0, reps: num(w.reps) }));
   const woNewest = () => workouts.items.filter((w) => isDay(w.date)).sort((a, b) => b.date.localeCompare(a.date) || num(b.createdAt) - num(a.createdAt));
   const woDayWord = (d) => (d === todayKey ? "きょう" : d === addDays(todayKey, -1) ? "きのう" : fmtShort(d));
-  // ① the last one of a move (筋トレ) or of a kind (the others), up to the day shown
+  // ① the last one of a move (筋トレ) or of a kind (the others), up to the day shown (for ⑨'s weight; the line under the
+  // form, 前回 with 前回と同じ, taken out 2026-12-10)
   // (a day before the one shown first: one put in on it a moment ago is this time's, not the last; else the day's own)
   function woLastFor(type, exercise = "") {
     const k = woKey(exercise), mine = woNewest().filter((w) => w.date <= viewDate && (type === "筋トレ" ? !!w.exercise && woKey(w.exercise) === k : w.type === type && !w.exercise));
@@ -13748,34 +13750,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return past.filter((w) => w.date === last).flatMap(setsOfEntry).filter((x) => num(x.reps) >= target).length >= sets;
   }
   const woUpWords = (sets, reps) => `前回は${sets}セットとも${reps}できたので、1段階上げる目安です`;
-  // ① the line under the form: the last time, with 前回と同じ, and ② for a move of the menu
+  // ② under the form, for a move of the menu: when to go up a step. (① the last time, 「前回 きょう：…」 with 前回と同じ that
+  // put it in the fields: taken out at the user's call, 2026-12-10, tools/REMOVED.md; the records as they were)
   function renderWoLast() {
     const type = $("woType").value, ex = $("woExercise").value.trim(), box = $("woLast");
-    const w = type === "筋トレ" ? (ex ? woLastFor(type, ex) : null) : woLastFor(type);
-    const mv = w && type === "筋トレ" ? woMenuMove(ex) : null, up = mv && woUpReady(ex, mv.reps, mv.sets);
-    // (drawn again only when it says something else: the field let go of as 前回と同じ is pressed would take the press with it)
-    const key = w ? JSON.stringify([w.id, w.updatedAt || w.createdAt, !!up, viewDate]) : "";
-    if (box.dataset.key === key && box.childElementCount === (w ? (up ? 3 : 2) : 0)) return;
-    box.dataset.key = key;
-    if (!w) { box.hidden = true; box.replaceChildren(); return; }
-    box.hidden = false;
-    setChildren(box, el("span", { class: "wo-last-words" }, el("span", { class: "phrase" }, `前回 ${woDayWord(w.date)}：`), el("span", { class: "phrase" }, workoutDetail(w).replace(/^[^・]*・/, (s) => (w.exercise ? "" : s)))),
-      el("button", { type: "button", class: "link-btn", onclick: () => fillSame(w) }, "前回と同じ"),
-      up ? el("span", { class: "wo-up" }, woUpWords(mv.sets, mv.reps)) : null);
-  }
-  function fillSame(w) {
-    if (w.exercise) {
-      setRepsUnit(w.per === "sec" ? "sec" : "");
-      const list = setListOf(w);
-      if (list) woEach.open(list.map((x) => ({ kg: num(x.kg) > 0 ? x.kg : "", reps: x.reps })));
-      else { woEach.reset(); $("woWeight").value = num(w.kg) > 0 ? w.kg : ""; $("woReps").value = num(w.reps) || ""; $("woSets").value = num(w.sets) || ""; }
-    } else {
-      const t = Math.round(woSecOf(w)), run = woWheelsOn(); // (a run: its whole minutes and its seconds, on the wheels)
-      $("woDist").value = num(w.km) > 0 ? w.km : ""; $("woMin").value = (run ? Math.floor(t / 60) : num(w.minutes)) || ""; $("woSec").value = run && t % 60 ? t % 60 : ""; $("woKcal").value = num(w.kcal) > 0 ? w.kcal : "";
-    }
-    syncWoKcal();
-    woWheelSync(); // (ランニング's capsules, and the wheels open)
-    $("workoutForm").querySelector('button[type="submit"]').focus({ preventScroll: true });
+    const mv = type === "筋トレ" && ex ? woMenuMove(ex) : null, words = mv && woUpReady(ex, mv.reps, mv.sets) ? woUpWords(mv.sets, mv.reps) : "";
+    if (box.dataset.key === words) return;
+    box.dataset.key = words;
+    box.hidden = !words;
+    setChildren(box, words ? el("span", { class: "wo-up" }, words) : null);
   }
   for (const id of ["woExercise", "woType"]) for (const t of ["input", "change"]) $(id).addEventListener(t, renderWoLast);
   // ④ ランのペース: the time a km, from its 距離 and 時間
@@ -25142,7 +25125,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月11日 4:19"; // 5b391261 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月11日 4:39"; // cdecc039 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
