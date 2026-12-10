@@ -102,17 +102,16 @@ async function putBack(p, kept) {
   await p.selectOption("#woType", "ランニング"); await p.waitForTimeout(200);
   ok(await p.isHidden("#dt12Alt"), "⑤ only for 筋トレ");
 
-  // ⑥ ランの距離: 12, 14, 15, 16 km before, 10 km this week; at most 17.6
-  r = await txt(p, "#dt12Run");
-  ok(/ランの距離の増やし方 10 \/ 17\.6 km まで 10\/18〜 12 km 10\/25〜 14 km 11\/1〜 15 km 11\/8〜 16 km 今週 10 km 今週は 17\.6 km までが目安・あと 7\.6 km/.test(r), "⑥ the weeks", r);
+  // ⑥ ランの距離の増やし方 (12, 14, 15, 16 km before, 10 km this week): taken out at the user's call, 2026-12-10 (worundistgone)
+  ok((await txt(p, "#dt12Run")) === null && !/ランの距離の増やし方|km までが目安/.test(await txt(p, "#part-workout")), "⑥ ランの距離の増やし方: no card (taken out)");
   // ⑦ 休養日: 8 days in a row
   r = await txt(p, "#dt12Rest");
   ok(/休養日 8 日続けて運動 8 日続けて運動しています。週に1〜2日は休むと/.test(r) && (await p.locator("#dt12Rest .dt12-rest-days i.wo").count()) === 8 + 2, "⑦ said", r);
   ok(JSON.stringify(await W(p, "rest")).includes('"run":8'), "⑦ worked out");
-  // another run of 9 km today: over the 目安
+  // another run of 9 km today (what was over the 目安): kept, still no card
+  const wo0 = (await ls(p, "workouts")).length;
   await p.selectOption("#woType", "ランニング"); await runIn(p, 9, 54); await p.click('#workoutForm button[type="submit"]'); await p.waitForTimeout(500);
-  r = await txt(p, "#dt12Run");
-  ok(/19 \/ 17\.6 km まで/.test(r) && /目安の 17\.6 km を超えています/.test(r), "⑥ over it", r);
+  ok((await ls(p, "workouts")).length === wo0 + 1 && (await txt(p, "#dt12Run")) === null && !/目安の [\d.]+ km を超えています/.test(await txt(p, "#part-workout")), "⑥ another run kept; still no card");
 
   // ⑧ 目標体重のキープ: reached 10/20; ±1 kg; then ±0.5 kept
   await part(p, "weight");

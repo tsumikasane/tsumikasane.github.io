@@ -5872,25 +5872,16 @@ form.add .dt12-alt { grid-column: 1 / -1; margin-top: -4px; } /* (in 筋トレ's
 .dt12-swap-to { color: var(--muted); }
 .dt12-swap-save { font-weight: 700; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .dt12-card-foot { margin: 0; padding: 4px var(--space-2) 12px; }
-.dt12-prot .card-head, .dt12-run .card-head, .dt12-rest .card-head, .dt12-keep .card-head, .dt12-gain .card-head, .dt12-when .card-head { padding: 0; }
-.dt12-prot .sub, .dt12-run .sub, .dt12-rest .sub, .dt12-keep .sub, .dt12-gain .sub, .dt12-when .sub { margin: 0; }
-.dt12-prot .num, .dt12-run .num, .dt12-rest .num, .dt12-keep .num, .dt12-gain .num, .dt12-when .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+.dt12-prot .card-head, .dt12-rest .card-head, .dt12-keep .card-head, .dt12-gain .card-head, .dt12-when .card-head { padding: 0; }
+.dt12-prot .sub, .dt12-rest .sub, .dt12-keep .sub, .dt12-gain .sub, .dt12-when .sub { margin: 0; }
+.dt12-prot .num, .dt12-rest .num, .dt12-keep .num, .dt12-gain .num, .dt12-when .num { font-weight: 700; font-variant-numeric: tabular-nums; }
 .dt12-prot .num.ok { color: var(--accent); }
-.dt12-run .num.over, .dt12-rest .num.over, .dt12-gain .num.over { color: var(--warn); }
-.dt12-prot .sub.warn, .dt12-run .sub.warn, .dt12-rest .sub.warn, .dt12-keep .sub.warn, .dt12-when .sub.warn { color: var(--warn); }
+.dt12-rest .num.over, .dt12-gain .num.over { color: var(--warn); }
+.dt12-prot .sub.warn, .dt12-rest .sub.warn, .dt12-keep .sub.warn, .dt12-when .sub.warn { color: var(--warn); }
 .dt12-prot-row { display: grid; gap: 3px; }
 .dt12-prot-row .bar-track { flex: none; }
 .dt12-prot-row .bar-track i.done { background: var(--accent); }
-.dt12-run-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.dt12-run-list li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) 4.6em; align-items: center; gap: 8px; font-size: var(--t-sub); }
-.dt12-run-list li.now .dt12-run-wk { font-weight: 700; }
-.dt12-run-list .num { text-align: end; }
-.dt12-run-wk { color: var(--muted); white-space: nowrap; }
-.dt12-run-list li.now .dt12-run-wk { color: var(--fg); }
-.dt12-run-bar { position: relative; height: 10px; border-radius: 999px; background: var(--fill); }
-.dt12-run-bar i { display: block; height: 100%; border-radius: 999px; background: var(--c-workout); }
-.dt12-run-bar i.over { background: var(--warn); }
-.dt12-run-bar b { position: absolute; top: -3px; width: 2px; height: 16px; margin-left: -1px; border-radius: 1px; background: var(--fg); }
+/* (.dt12-run-list, .dt12-run-wk, .dt12-run-bar: ランの距離の増やし方's, taken out 2026-12-10) */
 .dt12-rest-days { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px; }
 .dt12-rest-days i { display: block; aspect-ratio: 1; border-radius: 4px; background: var(--fill); }
 .dt12-rest-days i.wo { background: var(--c-workout); }
@@ -25111,7 +25102,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月11日 5:19"; // 3028a81f (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月11日 5:38"; // 74918673 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -56188,31 +56179,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("span", { class: "meal-pick-name" }, x.name), x.last ? el("small", {}, dt12LastWord(x.last)) : null))));
   }
 
-  // ⑥ ランの距離の増やし方: the runs' km of the 4 weeks before the week of the day shown, and of that week so far; that week's
-  // at most 10% over the more of the week before and the 4 weeks' average (the 10% rule, a 目安 against injuries)
-  function dt12RunWeeks(d = viewDate) {
-    const start = dt12WeekStart(d), weeks = Array.from({ length: 5 }, (_, i) => addDays(start, (i - 4) * 7));
-    const km = weeks.map((s) => Math.round(sum(workouts.items.filter((w) => w.type === "ランニング" && isDay(w.date || "") && w.date >= s && w.date <= addDays(s, 6) && w.date <= todayKey), (w) => num(w.km)) * 10) / 10);
-    const base = Math.max(km[3], (km[0] + km[1] + km[2] + km[3]) / 4);
-    return { weeks, km, cap: base > 0 ? Math.round(base * 1.1 * 10) / 10 : null };
-  }
-  function renderDt12Run() {
-    let box = $("dt12Run");
-    if (!box) { box = el("div", { class: "card pad dt12-run", id: "dt12Run", hidden: true }); $("runMonthCard").after(box); }
-    const r = dt12RunWeeks(), now = r.km[4];
-    if (!r.km.some((v) => v > 0)) { box.hidden = true; box.replaceChildren(); return; }
-    box.hidden = false;
-    const top = Math.max(...r.km, r.cap || 0) || 1, over = r.cap !== null && now > r.cap, thisWeek = r.weeks[4] <= todayKey && todayKey <= addDays(r.weeks[4], 6);
-    setChildren(box, el("div", { class: "card-head row-between" }, el("span", {}, "ランの距離の増やし方"), el("span", { class: "num" + (over ? " over" : "") }, r.cap !== null ? `${fmtNum(now)} / ${fmtNum(r.cap)} km まで` : `${fmtNum(now)} km`)),
-      el("ul", { class: "dt12-run-list" }, r.weeks.map((s, i) => el("li", { class: i === 4 ? "now" : "" }, el("span", { class: "dt12-run-wk" }, i === 4 ? (thisWeek ? "今週" : `${fmtMD(s)}〜`) : `${fmtMD(s)}〜`),
-        el("span", { class: "dt12-run-bar", role: "img", "aria-label": `${i === 4 && thisWeek ? "今週" : fmtMD(s) + "からの週"} ${fmtNum(r.km[i])} km` }, el("i", { class: i === 4 && over ? "over" : "", style: `width:${Math.round((r.km[i] / top) * 100)}%` }),
-          i === 4 && r.cap !== null ? el("b", { style: `left:${Math.min(100, Math.round((r.cap / top) * 100))}%`, "aria-hidden": "true" }) : null),
-        el("span", { class: "num" }, `${fmtNum(r.km[i])} km`)))),
-      el("p", { class: "sub" + (over ? " warn" : "") }, r.cap === null ? "前の4週に走った記録がありません。はじめは短めの距離から、少しずつ増やしましょう。"
-        : over ? `目安の ${fmtNum(r.cap)} km を超えています。急に増やすと、ひざや足首を痛めやすくなります。`
-        : phrases([keepUnits(`${thisWeek ? "今週" : "この週"}は ${fmtNum(r.cap)} km までが目安`), now < r.cap ? keepUnits(`あと ${fmtNum(Math.round((r.cap - now) * 10) / 10)} km`) : null])),
-      el("p", { class: "sub muted small" }, "1週間の距離は、前の週（か4週の平均の多いほう）の1割増しまでにすると、けがをしにくいと言われています。"));
-  }
+  // (⑥ ランの距離の増やし方, the runs' km of the 4 weeks before and of that week, the 目安 of at most 1割 more and the words
+  // under it: taken out at the user's call, 2026-12-10, tools/REMOVED.md; the runs as they were)
 
   // ⑦ 休養日: the 14 days to the day shown, 運動 or not; the days in a row of 運動 (up to yesterday while today has none
   // yet) and the days of rest in the 7 days; 6 days or more in a row said
@@ -56343,7 +56311,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   function renderDt12Meal() { draw(renderDt12Est); draw(renderDt12NoKcal); draw(renderDt12Swap); draw(renderDt12Prot); }
-  function renderDt12Wo() { draw(renderDt12Alt); draw(renderDt12Run); draw(renderDt12Rest); }
+  function renderDt12Wo() { draw(renderDt12Alt); draw(renderDt12Rest); }
   function renderDt12Body() { draw(renderDt12Gain); draw(renderDt12Keep); draw(renderDt12When); }
   for (const id of ["woExercise", "woType"]) for (const t of ["input", "change"]) $(id).addEventListener(t, () => { if (dietTwelve) renderDt12Alt(); });
   document.querySelectorAll('input[name="mealSlot"]').forEach((r) => r.addEventListener("change", () => { if (dietTwelve) renderDt12Est(); }));
@@ -56968,7 +56936,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function renderDt15Long() {
     let box = $("dt15Long");
-    if (!box) { box = el("div", { class: "card pad dt15-long", id: "dt15Long", hidden: true }); ($("dt12Run") || $("runMonthCard")).after(box); }
+    if (!box) { box = el("div", { class: "card pad dt15-long", id: "dt15Long", hidden: true }); $("runMonthCard").after(box); } // (under ランの距離の増やし方 till it was taken out, 2026-12-10)
     const ws = dt15Longs();
     if (!ws.some((w) => w.km > 0)) { box.hidden = true; box.replaceChildren(); return; }
     box.hidden = false;
@@ -57227,7 +57195,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function renderDt17Zones() {
     let box = $("dt17Zones");
-    if (!box) { box = el("div", { class: "card pad dt17-zones", id: "dt17Zones", hidden: true }); ($("dt15Long") || $("dt12Run") || $("runMonthCard")).after(box); } // (where その14 ④'s card was, under その15's 長い距離, till it was taken out, 2026-11-27)
+    if (!box) { box = el("div", { class: "card pad dt17-zones", id: "dt17Zones", hidden: true }); ($("dt15Long") || $("runMonthCard")).after(box); } // (where その14 ④'s card was, under その15's 長い距離, till it was taken out, 2026-11-27)
     const r = dt17Zones();
     if (!r || r.n < 3) { box.hidden = true; box.replaceChildren(); return; }
     box.hidden = false;
@@ -57457,7 +57425,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function renderDt18Course() {
     let box = $("dt18Course");
-    if (!box) { box = el("div", { class: "card pad dt18-course", id: "dt18Course", hidden: true }); ($("dt17Zones") || $("dt15Long") || $("dt12Run") || $("runMonthCard")).after(box); }
+    if (!box) { box = el("div", { class: "card pad dt18-course", id: "dt18Course", hidden: true }); ($("dt17Zones") || $("dt15Long") || $("runMonthCard")).after(box); }
     const cs = dt18Courses();
     if (!cs.length) { box.hidden = true; box.replaceChildren(); return; }
     box.hidden = false;
