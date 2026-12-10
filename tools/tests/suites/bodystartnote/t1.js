@@ -3,7 +3,8 @@
 // gear's はじめた日 and their line hidden; the day held (on wheels since 2026-12-08, the capsule saying it), はじめてから
 // counting from it, as before. The day changed and taken away as before (a wheel turned, はずす): taken away, no words under
 // it either (「決めるまでは、最初に体重を記録した日（○月○日（○））から数えます。」 taken out at the user's call, 2026-12-08);
-// with no weight, 「からだの「はじめてから」を数えはじめる日です。」 still. The day kept in 設定 (dietStart) as it was. No errors;
+// with no weight, 「からだの「はじめてから」を数えはじめる日です。」 taken out at the user's call too (2026-12-10): no words under
+// it then either, the line hidden. The day kept in 設定 (dietStart) as it was. No errors;
 // the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -79,11 +80,12 @@ async function turn(p, id) {
   g = await group(q);
   ok(JSON.stringify(await setting(q, "dietStart")) === JSON.stringify(START) && g.foot === null, "5. the day kept in 設定 (dietStart) as it was, no words under it", await setting(q, "dietStart"));
 
-  // 6. no weight, no day: 「からだの「はじめてから」を数えはじめる日です。」, as before
+  // 6. no weight, no day: 「からだの「はじめてから」を数えはじめる日です。」 taken out at the user's call (2026-12-10,
+  // tools/REMOVED.md): nowhere, its line hidden; はじめた日 still there, 未設定
   const r = await device(b, {});
   await gear(r);
   g = await group(r);
-  ok(g.value === "" && g.foot === "からだの「はじめてから」を数えはじめる日です。", "6. no weight, no day: 「からだの「はじめてから」を数えはじめる日です。」 as before", g.foot);
+  ok(g.value === "" && g.foot === null && g.footText === "" && !g.sheet.includes("を数えはじめる日です") && g.head === "はじめた日" && g.pill === "未設定", "6. no weight, no day: no 「からだの「はじめてから」を数えはじめる日です。」, its line hidden", g.foot);
   ok(!q.errs.length && !q.real.length && !r.errs.length && !r.real.length, "6. no page errors, the real notification server never asked", { q: q.errs, r: r.errs });
 
   await b.close();

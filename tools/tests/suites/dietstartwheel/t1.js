@@ -8,7 +8,8 @@
 // weight's day. With none set the wheels start at the first weight's day, else today. はじめてから's 始めた日を決める: the
 // gear, the capsule focused. The same day's calls (the words only): 「決めるまでは、最初に体重を記録した日（○月○日（○））から
 // 数えます。」 and, サイズと体型写真のお知らせ off, 「毎月決めた日に、サイズ（ウエストなど）を測って体型の写真を撮るよう、お知らせ
-// します。」 nowhere, their lines hidden, no gap left; 「からだの「はじめてから」を数えはじめる日です。」 (no weight) kept. 320
+// します。」 nowhere, their lines hidden, no gap left; 「からだの「はじめてから」を数えはじめる日です。」 (no weight): taken out at
+// the user's call too, 2026-12-10: nowhere, its line hidden, no gap left. 320
 // wide: the wheels inside the form, no sideways scroll. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -155,12 +156,21 @@ const days = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => `${fr
   ok(s.wheels === null && s.pill.text === "未設定" && !(await setting(p, "dietStart")), "8. pressed again: shut, still none", s.pill);
   ok(!p.errs.length && !p.real.length, "8. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
-  // 9. no weight, no day: 未設定, 「からだの「はじめてから」を数えはじめる日です。」 as before; pressed, the wheels on today
-  // (2026年12月4日), nothing saved
+  // 9. no weight, no day: 未設定; 「からだの「はじめてから」を数えはじめる日です。」 (taken out at the user's call, 2026-12-10,
+  // tools/REMOVED.md) nowhere, its line hidden, サイズの目標 straight under はじめた日 (no gap left); pressed, the wheels on
+  // today (2026年12月4日), nothing saved
   const q = await device(b, {});
   await gear(q);
   s = await look(q);
-  ok(s.pill.text === "未設定" && s.foot === "からだの「はじめてから」を数えはじめる日です。", "9. no weight: 未設定, 「からだの「はじめてから」を数えはじめる日です。」 as before", { pill: s.pill.text, foot: s.foot });
+  ok(s.pill.text === "未設定" && s.foot === null && !s.sheet.includes("を数えはじめる日です") && !s.sheet.includes("「はじめてから」を数え"), "9. no weight: 未設定, no 「からだの「はじめてから」を数えはじめる日です。」, its line hidden", { pill: s.pill.text, foot: s.foot });
+  const g9 = await q.evaluate(() => {
+    const shown = (n) => !!n && !n.hidden && getComputedStyle(n).display !== "none";
+    const vis = (n) => { while (n && !shown(n)) n = n.nextElementSibling; return n; };
+    const gap = (a, b) => (a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null);
+    const form = document.getElementById("dt4StartForm"), next = vis(form.nextElementSibling), ref = document.getElementById("bodyForm"), refNext = vis(ref.nextElementSibling);
+    return { next: next ? `${next.tagName}:${next.textContent.trim()}` : null, gap: gap(form, next), ref: refNext ? `${refNext.tagName}:${refNext.textContent.trim()}` : null, refGap: gap(ref, refNext) };
+  });
+  ok(g9.next === "H3:サイズの目標" && g9.ref === "H3:メンテナンスカロリーの計算" && g9.gap === g9.refGap, "9. サイズの目標 straight under, no gap left", g9);
   await q.click("#dt4StartPill"); await wait(q, 600);
   s = await look(q);
   ok(J(s.wheels?.map((c) => c.on)) === J(["dt4StartY-2026", "dt4StartM-12", "dt4StartD-4"]) && s.wheels.every((c) => c.inBand) && !(await setting(q, "dietStart")), "9. pressed: the wheels on today (2026年12月4日), nothing saved", s.wheels);
