@@ -5552,11 +5552,9 @@ ul.list > li.btn-row { padding: 0; }
 #tsumiKinds.only .tsumi-kind-row:not(.on) > .row-btn { color: var(--muted); }
 #tsumiKinds.only .tsumi-kind-row:not(.on) .sw { opacity: .3; }
 /* 運動's menu for the day (the user's weekly sheet): the weekday and its theme, then a row a move, its name on a line of its
-   own and what to do under it; the sheet's notes fold away under メモ */
+   own and what to do under it (and nothing under the rows: the words, 1日の合計 and メモ taken out at the user's call, 2026-12-10) */
 .wo-menu .card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); }
 .wo-menu ul.list .chip { min-width: 4.6em; text-align: center; }  /* the names line up in a column */
-.wo-menu-sum { margin: 0; padding: 4px var(--space-2) 0; }
-.wo-menu-tip { margin: 0; padding: 2px var(--space-2) 0; }
 /* a ✓ on what the day has done of its menu, filled as a checked ToDo's */
 .wo-menu .wo-done { flex: none; display: grid; }
 .wo-menu .wo-done circle { fill: var(--f-workout); }
@@ -6409,14 +6407,6 @@ dialog.meal-rec::backdrop { background: var(--bg); }
 .photo-thumb[aria-pressed="true"] img { outline-color: var(--accent); }
 .photo-thumb[aria-pressed="true"] span { color: var(--fg); font-weight: 600; }
 .wt-photos > .sub { margin: 8px 0 0; }
-.wo-notes { padding: 0 var(--space-2) 4px; font-size: var(--t-sub); line-height: 1.5; }
-.wo-notes summary { display: flex; align-items: center; min-height: 44px; color: var(--accent); cursor: pointer; list-style: none; }
-.wo-notes summary::-webkit-details-marker { display: none; }
-.wo-notes:not([open]) .less, .wo-notes[open] .more { display: none; }
-.wo-notes dl { margin: 0; }
-.wo-notes dt { font-weight: 600; }
-.wo-notes dd { margin: 0 0 10px; color: var(--muted); }
-.wo-notes .week { margin: 0 0 10px; font-weight: 600; }
 /* a kind pressed keeps only its blocks in colour (the user's call: some colours are hard to tell apart) */
 #tsumiKinds .sw { flex: none; width: 14px; height: 14px; border-radius: 4px; }
 /* a kind's key, as its blocks are drawn (the user's calls: pastel, flat): its colour with white, a third of it the
@@ -14453,7 +14443,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!woBefore()) return n;
     return n.map(([k, parts]) => { const was = WO_NOTES_WAS.find(([w, words]) => w === k && words === [].concat(parts).join("")); return was ? WO_NOTES.find(([w]) => w === was[2]) : [k, parts]; });
   };
-  let woNotesOpen = false; // メモ stays open while the day or the records change under it
   // a row of the menu pressed: its kind and numbers in the form (回数 from 「12〜15回」 its first number, 秒 for 「30秒」
   // and 「1分」 in 秒; 「できる回数」 left to type), the form brought into view, and focus where something is still to type
   function fillWorkout(f) {
@@ -14476,9 +14465,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const n = parseInt(String(reps).match(/\d+/)?.[0] || "", 10), mins = /分/.test(reps);
     return { type: "筋トレ", exercise: name, sets, reps: n > 0 ? (mins ? n * 60 : n) : "", per: /秒|分/.test(reps) ? "sec" : undefined };
   }
-  // the day's menu: ラン, then 筋トレ's moves (their 部位, or メイン, in 運動's colour, 補助 in grey), the
-  // day's sets added up as the sheet does, and the sheet's notes behind メモ, with the week's totals; 変化走's way of
-  // running under its line
+  // the day's menu: ラン, then 筋トレ's moves (their 部位, or メイン, in 運動's colour, 補助 in grey); 変化走's way of
+  // running (from the sheet's notes) under its line
   function renderWoMenu() {
     const day = parseYmd(viewDate).getDay(), m = woDays()[day], t = woTally(viewDate), notes = woNotes(), how = notes.find(([k]) => k && k === m.run);
     const say = (parts) => parts.flatMap((p) => (p.startsWith(" ") ? [" ", el("span", { class: "phrase" }, p.slice(1))] : [el("span", { class: "phrase" }, p)]));
@@ -14496,13 +14484,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
             el("span", { class: "sub" }, `${reps} × ${sets}セット`, woUpReady(name, reps, sets) ? el("span", { class: "wo-up" }, "・1段階上げどき") : null), dietFour ? dt4MenuNote(name) : null), // (②, ダイエット その4 ⑤)
           // ⑨ one set at a press; how many so far in it (the rest counted after it: taken out with 休憩タイマー, 2026-12-04)
           el("button", { type: "button", class: "wo-plus1", "aria-label": `${name}を1セット記録する（いま ${t.setsOf(name)} / ${sets} セット）`, onclick: () => quickSet(name, reps, sets) }, "＋1"),
-          done(t.setsOf(name) >= sets)))),
-      el("p", { class: "wo-menu-tip muted small" }, el("span", { class: "phrase" }, "名前を押すと、下の欄に入ります。"), el("span", { class: "phrase" }, "＋1 で1セットずつ記録します。")),
-      (m.moves || []).length ? el("p", { class: "wo-menu-sum muted small" }, `1日の合計 ${sum(m.moves, (x) => x[2])} セット`) : null,
-      el("details", { class: "wo-notes", open: woNotesOpen, ontoggle: (ev) => { woNotesOpen = ev.currentTarget.open; } },
-        el("summary", {}, el("span", { class: "more" }, "メモを見る"), el("span", { class: "less" }, "メモをとじる")),
-        el("dl", {}, notes.flatMap(([k, parts]) => [el("dt", {}, k), el("dd", {}, say([].concat(parts)))])),
-        el("p", { class: "week" }, `週の合計：ラン ${sum(woDays(), (x) => num(x.km))} km・筋トレ ${sum(woDays(), (x) => sum(x.moves || [], (y) => y[2]))} セット`)));
+          done(t.setsOf(name) >= sets)))));
+    // under the rows, nothing: the words on pressing a name and ＋1, the day's sets added up (1日の合計), and the sheet's notes
+    // behind メモ with the week's totals (週の合計), taken out at the user's call, 2026-12-10, tools/REMOVED.md (the notes kept
+    // as made, in 運動のメニューを編集, and the run's 走り方 still under its line)
   }
   // 運動のメニューを編集 (the user's call): the day picked (月 first), its テーマ, its run (km and 走り方) and its moves
   // (区分, 種目, セット, 回数), moved up or down or taken out, then the メモ; each saved a moment after it is typed in (and
@@ -25172,7 +25157,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 16:39"; // 024d95c2 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 16:49"; // 8e833e5e (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;

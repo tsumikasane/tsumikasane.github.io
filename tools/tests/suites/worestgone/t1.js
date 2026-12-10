@@ -2,7 +2,7 @@
 // 押すと、この時間を数えます。終わると音と振動で知らせます（iPhoneは音だけで、マナーモードでは鳴りません）。」機能を削除して」,
 // tools/REMOVED.md): 運動's gear has no 休憩タイマー, nor 休憩の時間 and its 60秒・90秒・2分・3分, nor its words; its other parts
 // as they were. The menu's ＋1 puts in a set as before, and then nothing is counted: no bar, nothing said 3 minutes and more
-// after, no beep nor buzz; its tip and its names say no 休憩. The time picked before (settings woRest) kept as it was. Its sound
+// after, no beep nor buzz; its names say no 休憩 (its tip taken out at the user's call, 2026-12-10). The time picked before (settings woRest) kept as it was. Its sound
 // stays the focus timer's: made ready as it starts, a beep and a buzz as 集中 ends and as 休憩 ends, its bar where it was and not
 // moved by ＋1. No errors; the real notification server never asked. (On r19's hook build at 8768, for __focusStart)
 process.env.URL0 = process.env.URL0 || "http://localhost:8768/";
@@ -64,9 +64,9 @@ const tones = (a, b) => b.tones.slice(a.tones.length), buzz = (a, b) => b.buzz.s
   ok((await p.inputValue("#runGoal")) === "50", "1. 月の距離目標 as kept (50 km)");
   await p.click("#sheetDone"); await p.clock.runFor(800);
 
-  // 2. the menu: its tip and ＋1's names say no 休憩
+  // 2. the menu: ＋1's names say no 休憩 (its tip under the rows taken out at the user's call, 2026-12-10: none)
   const m = await p.evaluate(() => ({ tip: document.querySelector("#woMenu .wo-menu-tip")?.textContent.trim(), names: [...document.querySelectorAll("#woMenu .wo-plus1")].map((x) => x.getAttribute("aria-label")) }));
-  ok(m.tip === "名前を押すと、下の欄に入ります。＋1 で1セットずつ記録します。", "2. the menu's tip: ＋1 puts in a set (no 休憩)", m.tip);
+  ok(m.tip == null, "2. the menu's tip: none (its words taken out, 2026-12-10)", m.tip);
   ok(m.names.length === 3 && m.names.every((n) => /^.+を1セット記録する（いま \d+ \/ \d+ セット）$/.test(n)), "2. ＋1's names: no 休憩", m.names);
 
   // 3. ＋1 (チェストプレス): a set put in (its last, 30 kg × 20), and nothing counted after it: no bar, nothing said 3 minutes
