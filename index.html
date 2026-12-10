@@ -562,6 +562,10 @@ textarea.grow { padding: 10px 12px; line-height: 1.3; resize: none; overflow: hi
 .btn .icon { width: 20px; height: 20px; }
 .btn.ghost { background: var(--fill); color: var(--fg); font-weight: 400; }
 .btn.sm { min-height: 34px; padding: 0 14px; font-size: var(--t-sub); }
+/* a tinted capsule: plainly a button, quieter than the filled one (運動's 月の目標を決める, the user's call, 2026-12-10: 案B) */
+.btn.tint { position: relative; min-height: 40px; padding: 0 16px 0 12px; background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent); font-size: var(--t-sub); }
+.btn.tint .icon { width: 18px; height: 18px; }
+.btn.tint::after { content: ""; position: absolute; inset: -2px 0; }  /* a 44px reach */
 .link-btn { min-height: 44px; padding: 0 4px; background: transparent; border: 0; color: var(--accent); line-height: 1.2; text-align: left; cursor: pointer; }
 .link-btn.danger, .link-btn.armed { color: var(--warn); }
 .link-btn.armed { font-weight: 600; }
@@ -5596,6 +5600,7 @@ ul.list > li.btn-row { padding: 0; }
 .run-month .bar-track i { background: var(--c-workout); }
 .run-month .bar-track i.done { background: var(--accent); }
 .run-month .sub { margin: 0; }
+.run-month .run-goal-ask { margin-top: 10px; }
 /* ⑥ the week's menu, a day a row; the day shown tinted, those to come grey */
 #woWeekList > li { padding: 0; }
 .wo-week-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px var(--space-2); background: transparent; border: 0; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
@@ -13925,8 +13930,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren($("runMonthCard"),
       el("div", { class: "card-head row-between" }, el("span", {}, `${mo}のラン`), el("span", { class: "num" }, goal ? `${fmtNum(km)} / ${fmtNum(goal)} km` : `${fmtNum(km)} km`)),
       goal ? el("div", { class: "bar-track", role: "img", "aria-label": `${Math.min(100, Math.round((km / goal) * 100))}%` }, el("i", { class: km >= goal ? "done" : "", style: `width:${Math.min(100, Math.round((km / goal) * 100))}%` })) : null,
-      goal && km < goal ? null : el("p", { class: "sub" }, goal ? `目標の ${fmtNum(goal)} km に届きました`
-        : el("button", { type: "button", class: "link-btn", onclick: (ev) => openSettings(ev.detail === 0, "workout", $("runGoal")) }, "月の目標を決める")));
+      // (with no goal, 月の目標を決める as a tinted capsule with a ＋, not words in the tint alone: the user's call, 2026-12-10, 案B)
+      goal ? (km < goal ? null : el("p", { class: "sub" }, `目標の ${fmtNum(goal)} km に届きました`))
+        : el("div", { class: "run-goal-ask" }, el("button", { type: "button", class: "btn tint", onclick: (ev) => openSettings(ev.detail === 0, "workout", $("runGoal")) }, icon("plus", 18), "月の目標を決める")));
   }
   // ⑤ how it has gone: the runs' km a week (the last 12), their pace run by run, or a move's heaviest (else most 回・秒)
   // day by day; a point pointed at says its numbers, and a table has them all
@@ -25158,7 +25164,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 22:19"; // 6775a590 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 23:33"; // e82d23ab (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;

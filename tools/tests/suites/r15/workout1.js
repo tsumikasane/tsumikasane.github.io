@@ -39,7 +39,7 @@ const DATA = {
   // ⑧ the month: 17 km, no goal yet
   let rm = await txt(p, "#runMonthCard");
   ok(rm.startsWith("11月のラン 17 km") && rm.includes("月の目標を決める"), "⑧ no goal: " + rm);
-  await p.locator("#runMonthCard .link-btn").click(); await p.waitForTimeout(600);
+  await p.locator("#runMonthCard button").click(); await p.waitForTimeout(600); // (a tinted capsule since 2026-12-10, 案B)
   ok(await p.evaluate(() => document.activeElement.id) === "runGoal", "⑧ the button opens the gear at the goal");
   // (⑨ 休憩タイマー's 休憩の時間, beside it: none since 2026-12-04)
   ok(!(await p.$("#restSec")) && !(await txt(p, "#woSetGroup")).includes("休憩"), "⑨ no 休憩タイマー in the gear: " + await txt(p, "#woSetGroup"));
