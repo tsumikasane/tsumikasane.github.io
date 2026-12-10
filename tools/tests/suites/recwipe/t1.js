@@ -1,7 +1,7 @@
 // 全体：すべてのデータを削除 (the user's call, 2026-12-07: 「データ削除機能は本当にデータ全てを削除してほしい。あの日からとか
 // 体重設定とかも諸々含めて全部」; before, 記録をまとめて削除: the records alone, the kinds ticked). Signed out (no account):
-// at the end of 記録's settings, データの削除 and すべてのデータを削除 (in red); pressed, すべてのデータを削除しますか？, what
-// goes said (no account), すべて削除 and やめる; no kinds to tick. やめる: nothing goes. すべて削除: the page starts again with
+// at the end of 記録's settings, データの削除 and すべてのデータを削除 (in red); pressed, すべてのデータを削除しますか？ alone
+// (the words under it taken out at the user's call, 2026-12-10), すべて削除 and やめる; no kinds to tick. やめる: nothing goes. すべて削除: the page starts again with
 // nothing kept: every record and setting (あの日から, からだの設定, 目標体重, 固定費, 時間割 and all), the labels, the lists,
 // the 科目 and ルーティーン's items, 最近削除した項目, the photos, and what this device keeps for itself; said so; 固定費 not
 // put in again. At the notification server, this device and ヘルスケアの歩数's days let go of (the test version: this device
@@ -76,7 +76,7 @@ const look = (p) => p.evaluate(() => {
   const heads = [...document.querySelectorAll("#backupGroup > h3.group-head")].map((h) => h.textContent.trim());
   return { head: list.previousElementSibling?.textContent.trim() ?? null, row: b.textContent.trim(), red: getComputedStyle(b).color === getComputedStyle(document.getElementById("trashPurgeAll")).color,
     heads, card: shown(card), expanded: b.getAttribute("aria-expanded"), ask: document.getElementById("wipeAskHead").textContent.trim(),
-    says: document.getElementById("wipeAskText").textContent.trim(), go: document.getElementById("wipeGo").textContent.trim(), goOff: document.getElementById("wipeGo").disabled,
+    words: [...card.children].filter((x) => x.id !== "wipeAskHead" && !x.classList.contains("notice-actions")).map((x) => x.textContent.trim()), oldWords: !!document.getElementById("wipeAskText"), go: document.getElementById("wipeGo").textContent.trim(), goOff: document.getElementById("wipeGo").disabled,
     cancel: document.getElementById("wipeCancel").textContent.trim(), boxes: card.querySelectorAll("input").length + (document.getElementById("wipeKinds") ? 1 : 0),
     focus: document.activeElement?.id || "", side: document.documentElement.scrollWidth - innerWidth,
     within: (() => { const r = card.getBoundingClientRect(); return [...card.querySelectorAll("button, span, strong")].every((x) => { const q = x.getBoundingClientRect(); return q.left >= r.left - 0.5 && q.right <= r.right + 0.5; }); })() };
@@ -116,10 +116,10 @@ async function ask(p) { await p.click("#wipeBtn"); await wait(p, 300); await p.l
   ok(s.head === "データの削除" && s.row === "すべてのデータを削除" && s.red && s.heads.at(-1) === "データの削除" && s.heads.at(-2) === "日記を1冊に", "1. the sheet's last group: データの削除, すべてのデータを削除 in red (under 日記を1冊に)", { head: s.head, row: s.row, red: s.red, heads: s.heads.slice(-2) });
   ok(!s.card && s.expanded === "false", "1. nothing asked yet", { card: s.card, expanded: s.expanded });
 
-  // 2. pressed: asked, what goes said (no account here), すべて削除 and やめる (やめる in focus); nothing to tick
+  // 2. pressed: asked, the question alone (its words taken out, 2026-12-10), すべて削除 and やめる (やめる in focus); nothing to tick
   await ask(p);
   s = await look(p);
-  ok(s.card && s.expanded === "true" && s.ask === "すべてのデータを削除しますか？" && s.says === "記録・設定・写真をすべて削除します。元に戻せません。", "2. asked: すべてのデータを削除しますか？ / 記録・設定・写真をすべて削除します。元に戻せません。", { ask: s.ask, says: s.says });
+  ok(s.card && s.expanded === "true" && s.ask === "すべてのデータを削除しますか？" && s.words.length === 0 && !s.oldWords, "2. asked: すべてのデータを削除しますか？ alone (no words under it)", { ask: s.ask, words: s.words, oldWords: s.oldWords });
   ok(s.go === "すべて削除" && !s.goOff && s.cancel === "やめる" && s.focus === "wipeCancel" && s.boxes === 0, "2. すべて削除 and やめる (in focus); no kinds to tick", { go: s.go, cancel: s.cancel, focus: s.focus, boxes: s.boxes });
   ok(s.side <= 0 && s.within, "2. no sideways scroll; all in the card", { side: s.side, within: s.within });
 

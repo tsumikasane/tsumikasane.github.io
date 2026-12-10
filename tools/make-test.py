@@ -119,7 +119,9 @@ page = swap(page, '''  async function wipeAway(inAccount) {
     const l = stepLink();
     if (l && PUSH_SERVER) await soon(pushCall("DELETE", "/s/" + l.key).catch(() => {}));
   }''', '''  async function wipeAway(inAccount) { if (inAccount) await remote.signOut(); } // テスト版: 本番のアカウントの記録も、通知サーバーにある本番のものも消さない（ログアウトして、この端末のものだけ消す）''', "すべてのデータを削除's servers")
-page = swap(page, '''"同期しているアカウントのデータも削除します。"''', '''"テスト版なので、本番のアカウントのデータは削除しません（ログアウトします）。"''', "すべてのデータを削除's words")
+# (its words in the place of the account's, 「テスト版なので、本番のアカウントのデータは削除しません（ログアウトします）。」: gone
+# with the words under すべてのデータを削除しますか？, taken out at the user's call, 2026-12-10, tools/REMOVED.md. Signed in, it
+# still signs out, as above)
 # 通知アラーム: its alarms go to its own device only; the real devices' ids come down with the real records, and the
 # test version's plans (tried changes and all) must never reach them
 if "async function pushSend()" in page:

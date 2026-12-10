@@ -1,10 +1,10 @@
 // 全体：すべてのデータを削除, signed in to 同期 (through 同期's fake server in place of Firebase, sync1/fake.js, and a fake
-// notification server). 本番: what goes said (the account's too); the server out of reach: nothing deleted, here or there,
+// notification server). 本番: the question alone (its words, the account's too, taken out at the user's call, 2026-12-10); the server out of reach: nothing deleted, here or there,
 // said so; pressed again: every record and setting of the account at the server marked deleted first, then everything here
 // (as t1), still signed in, nothing coming back; the account's other device's alarms emptied at the notification server,
 // this device and ヘルスケアの歩数's days let go of there; the other device lets go of its records and settings as it
 // syncs (its records into its 最近削除した項目, as any deletion from another device). The test version (titled テスト版,
-// tools/make-test.py) leaves the real account as it is: said so, signed out, this device's alone go, nothing sent for the
+// tools/make-test.py) leaves the real account as it is (its words gone with the rest): signed out, this device's alone go, nothing sent for the
 // other devices nor for ヘルスケアの歩数. Either: another account signed in and waiting (この端末の記録をどうしますか？):
 // signed out of, this device's go, and that account's records don't come down; signed in but the server not reached at
 // all: nothing goes, said so. No errors; the real notification server never asked
@@ -45,7 +45,7 @@ const said = (p) => p.evaluate(() => [document.getElementById("status")?.textCon
 const ids = async (p, k) => ((await ls(p, k)) || []).map((x) => x.id).sort();
 async function kept(p) { const o = {}; for (const k of [...RECS, "settings"]) o[k] = await ids(p, k); return o; }
 const empty = (o) => RECS.every((k) => o[k].length === 0) && o.settings.every((id) => OWN.includes(id));
-const askCard = (p) => p.evaluate(() => ({ shown: !document.getElementById("wipeAsk").hidden, says: document.getElementById("wipeAskText").textContent.trim(), go: document.getElementById("wipeGo").textContent.trim(), off: document.getElementById("wipeGo").disabled || document.getElementById("wipeCancel").disabled }));
+const askCard = (p) => p.evaluate(() => ({ shown: !document.getElementById("wipeAsk").hidden, ask: document.getElementById("wipeAskHead").textContent.trim(), words: [...document.getElementById("wipeAsk").children].filter((x) => x.id !== "wipeAskHead" && !x.classList.contains("notice-actions")).map((x) => x.textContent.trim()).join("") + (document.getElementById("wipeAskText") ? "#wipeAskText" : ""), go: document.getElementById("wipeGo").textContent.trim(), off: document.getElementById("wipeGo").disabled || document.getElementById("wipeCancel").disabled }));
 async function device(b, extra) {
   const p = await phone(b, at("10:00", DAY), { deviceScaleFactor: 1 });
   p.real = []; p.calls = [];
@@ -94,11 +94,10 @@ async function until(f, ms = 8000) { const end = Date.now() + ms; while (Date.no
   else await wait(p, 2500);
   const stateA = await ls(p, "sync");
 
-  // ② asked: the account's words (the test version: that it leaves the real account alone)
+  // ② asked: the question alone, signed in too (its words, the account's and the test version's, taken out 2026-12-10)
   await gear(p);
   let c = await askCard(p);
-  const ACCOUNT = TEST ? "テスト版なので、本番のアカウントのデータは削除しません（ログアウトします）。" : "同期しているアカウントのデータも削除します。";
-  ok(c.shown && c.says === `記録・設定・写真をすべて削除します。${ACCOUNT}元に戻せません。` && c.go === "すべて削除", "② asked: 記録・設定・写真をすべて削除します。" + ACCOUNT + "元に戻せません。", c);
+  ok(c.shown && c.ask === "すべてのデータを削除しますか？" && c.words === "" && c.go === "すべて削除", "② asked: すべてのデータを削除しますか？ alone (no words under it, signed in too)", c);
 
   if (!TEST) {
     // ③ the server out of reach: nothing deleted, here or there, nothing let go of at the notification server; said so
@@ -155,7 +154,7 @@ async function until(f, ms = 8000) { const end = Date.now() + ms; while (Date.no
   ok((await ls(r, "sync"))?.ask?.uid === "u2", "⑥ u2 signed in, asked what becomes of the records here", await ls(r, "sync"));
   await gear(r);
   c = await askCard(r);
-  ok(c.says === "記録・設定・写真をすべて削除します。元に戻せません。", "⑥ asked: no account's words (none syncing)", c.says);
+  ok(c.ask === "すべてのデータを削除しますか？" && c.words === "", "⑥ asked: the question alone", c);
   await wipe(r);
   const sr = await server(r);
   ok(!(await signedIn(r)) && !(await ls(r, "sync"))?.ask && !(await ls(r, "sync"))?.uid, "⑥ signed out", { auth: await signedIn(r), sync: await ls(r, "sync") });
@@ -166,7 +165,7 @@ async function until(f, ms = 8000) { const end = Date.now() + ms; while (Date.no
   await open(d, { todos: [{ id: "td1", text: "Dのタスク", createdAt: T(Y1, "09:00") }], sync: { uid: "u1", owner: "u1", email: "a@example.com", device: "devD", pending: {} } }, { "__fake:server": SERVER });
   await gear(d);
   c = await askCard(d);
-  ok(c.says === `記録・設定・写真をすべて削除します。${ACCOUNT}元に戻せません。`, "⑦ asked: the account's words (signed in as far as it knows)", c.says);
+  ok(c.ask === "すべてのデータを削除しますか？" && c.words === "", "⑦ asked: the question alone (signed in as far as it knows)", c);
   const stayed = await wipeNot(d);
   ok(stayed && (await said(d)).includes(SORRY) && J(await ids(d, "todos")) === J(["td1"]) && (await ls(d, "sync"))?.uid === "u1", "⑦ not reached: nothing deleted, said so", { stayed, said: await said(d), todos: await ids(d, "todos") });
 
