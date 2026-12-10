@@ -70,21 +70,26 @@ const ah = (rh) => { let s = 0, n = 0; for (let h = 7; h <= 21; h++) { const t =
   // レインブーツ on a wet day) stay in the account's settings, shown nowhere (持ち物 itself taken out at the user's call, 2026-11-25)
   ok(!(await p.$("#wx8Take")) && !(await p.$(".wx11-mine, #wx11TakeAdd")) && !/レインブーツ|水筒/.test(await txt(p, "#calPanelBody")), "⑨ 水筒 nowhere on the page");
 
-  // ⑥ the order: 1週間 moved up past 空のイベント (past 朝焼け・夕焼け, till it was taken out at the user's call, 2026-12-07), then back
+  // ⑥ the order: 1週間 moved up past the section before it on the page (空のイベント till it was taken out with 夜の空 at
+  // the user's call, 2026-12-10; 朝焼け・夕焼け before, till 2026-12-07), then back
   await p.locator("#wx11Order summary").scrollIntoViewIfNeeded();
   await p.click("#wx11Order summary"); await p.waitForTimeout(200);
   let h = await heads(p);
-  ok(h.indexOf("空のイベント") >= 0 && h.indexOf("空のイベント") === h.indexOf("1週間") - 1 && !h.includes("朝焼け・夕焼け") && !(await p.isVisible("#wx11OrderReset")), "⑥ the page's own order at first (空のイベント, then 1週間)", h);
-  await p.click('#wx11OrderList [data-key="week"] [data-move="up"]'); await p.waitForTimeout(500);
+  const keys = () => p.$$eval("#calPanelBody h3.group-head", (l) => l.map((x) => x.id.replace(/^wx7-/, "")));
+  const before = h[h.indexOf("1週間") - 1], beforeKey = (await keys())[h.indexOf("1週間") - 1];
+  const list = await p.$$eval("#wx11OrderList li", (l) => l.map((x) => x.dataset.key));
+  ok(h.indexOf("1週間") > 0 && !!beforeKey && !h.some((x) => ["夜の空", "空のイベント", "朝焼け・夕焼け"].includes(x)) && !list.some((k) => ["night", "events", "glow"].includes(k)) && !(await p.isVisible("#wx11OrderReset")),
+    "⑥ the page's own order at first (no 夜の空, 空のイベント, 朝焼け・夕焼け)", { h, list });
+  for (let n = list.indexOf("week") - list.indexOf(beforeKey); n > 0; n--) { await p.click('#wx11OrderList [data-key="week"] [data-move="up"]'); await p.waitForTimeout(500); }
   h = await heads(p);
-  const chips = await p.$$eval("#wx7Jump button", (l) => l.map((x) => x.textContent));
+  const chips = await p.$$eval("#wx7Jump button", (l) => l.map((x) => x.dataset.key));
   const kept = await setting(p, "wxOrder");
-  ok(h.indexOf("1週間") < h.indexOf("空のイベント") && chips.indexOf("1週間") < chips.indexOf("空のイベント") && kept && kept.keys.indexOf("week") >= 0 && kept.keys.indexOf("week") < kept.keys.indexOf("events") && !kept.keys.includes("glow")
-    && (await p.evaluate(() => document.activeElement && document.activeElement.closest('[data-key="week"]') !== null)), "⑥ 1週間 up: the page, the chips, the account's settings (focus kept)", [h, chips]);
+  ok(h.indexOf("1週間") === h.indexOf(before) - 1 && chips.indexOf("week") < chips.indexOf(beforeKey) && kept && kept.keys.indexOf("week") >= 0 && kept.keys.indexOf("week") < kept.keys.indexOf(beforeKey) && !kept.keys.some((k) => ["night", "events", "glow"].includes(k))
+    && (await p.evaluate(() => document.activeElement && document.activeElement.closest('[data-key="week"]') !== null)), "⑥ 1週間 up past " + before + ": the page, the chips, the account's settings (focus kept)", [h, chips, kept]);
   await p.screenshot({ path: out + "/wx11-order.png" });
   await p.click("#wx11OrderReset"); await p.waitForTimeout(500);
   h = await heads(p);
-  ok(h.indexOf("空のイベント") === h.indexOf("1週間") - 1 && !(await setting(p, "wxOrder")), "⑥ はじめの順番にもどす", h);
+  ok(h.indexOf(before) === h.indexOf("1週間") - 1 && !(await setting(p, "wxOrder")), "⑥ はじめの順番にもどす", h);
 
   // ⑨ under the page: no box to add to or take from; the list kept as it was
   const things = await setting(p, "wxMyThings");

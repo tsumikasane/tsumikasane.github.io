@@ -31,14 +31,10 @@ async function open(b, when, more = {}, o = {}) {
   await p.click('.wx4-hb[data-t="2026-11-16T15:00"]'); await p.waitForTimeout(300);
   ok((await txt(p, "#wx4HourBox")).endsWith("きのうの同じ時刻19°"), "⑤ an hour pressed: the same hour yesterday", await txt(p, "#wx4HourBox"));
   await p.click('.wx4-hb[data-t="2026-11-16T15:00"]'); await p.waitForTimeout(200);
-  // ⑧ the moon (the reference: 11:45 and 22:11 in 東京), ⑨ the sky's events
-  ok((await txt(p, ".wx5-moon")) === "月の出11:45・月の入り22:11", "⑧ the moon's rise and set", await txt(p, ".wx5-moon"));
-  ok((await txt(p, "#wx5Events .wx-line")) === "あしたの夜しし座流星群1時間に数個ほど。夜おそくから明け方が見ごろ。雲が少なく、見えやすそう｜11/24（火）の夜満月｜12/9（水）新月月明かりがなく、星を見るのにいい夜です｜12/14（月）の夜ふたご座流星群多い年は1時間に数十個。夜おそくから明け方が見ごろ｜12/24（木）満月",
-    "⑨ the showers and the moons, with tomorrow night's clear sky", await txt(p, "#wx5Events .wx-line"));
-  const ph = (await W(p, "phases", Date.parse("2026-11-01T00:00:00Z"), 60)).map((x) => [x.name, new Date(x.at).toISOString()]);
-  const near = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) < 6 * 60000;
-  ok(ph.length === 4 && near(ph[0][1], "2026-11-09T07:02:42Z") && near(ph[1][1], "2026-11-24T14:54:04Z") && near(ph[2][1], "2026-12-09T00:52:31Z") && near(ph[3][1], "2026-12-24T01:28:45Z") && ph[1][0] === "満月",
-    "⑨ the phases within 6 minutes of the reference", ph);
+  // ⑧ the moon's rise and set (夜の空) and ⑨ the sky's events (空のイベント): taken out at the user's call (2026-12-10,
+  // tools/REMOVED.md): no lines, no headings
+  ok(!(await p.$(".wx5-moon, .wx5-ev, #wx5Events")) && !(await p.$$eval("#calPanelBody h3.group-head", (l) => l.some((x) => x.textContent === "夜の空" || x.textContent === "空のイベント"))),
+    "⑧⑨ gone: no 月の出・月の入り, no 空のイベント");
   // ① the days 8 to 16 ahead: taken out at the user's call (2026-11-25, tools/REMOVED.md). 休みの天気 (その11 ⑥), whose
   // 3連休 runs past the week to 11/23: taken out at the user's call (2026-11-30); the 16 days are asked for while 休みの前の
   // 晩 is on (below)
@@ -79,7 +75,7 @@ async function open(b, when, more = {}, o = {}) {
   // dark, and no sideways scroll
   p = await open(b, "2026-11-16T10:00:00+09:00");
   await p.emulateMedia({ colorScheme: "dark" }); await p.waitForTimeout(300);
-  await p.locator("#wx5Events").scrollIntoViewIfNeeded();
+  await p.locator(".wx-days").scrollIntoViewIfNeeded(); // (空のイベント, scrolled to before, taken out 2026-12-10)
   await p.screenshot({ path: out + "/wx5-dark.png" });
   ok(await p.evaluate(() => document.getElementById("daySheet").scrollWidth <= document.getElementById("daySheet").clientWidth + 1), "no sideways scroll");
   ok(!p.errs.length, "no page errors (dark)", p.errs);

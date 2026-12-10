@@ -34,9 +34,10 @@ const W = (p, f, ...a) => p.evaluate(({ f, a }) => window.__wx2[f](...a), { f, a
   // ⑥ the plans
   const plans = await p.$$eval(".wx2-plans li", (l) => l.map((x) => [x.className, x.textContent.replace(/\s+/g, "")]));
   ok(plans.length === 2 && plans[0][1].startsWith("11:00買い物") && !plans[0][0] && plans[1][1].includes("映画") && plans[1][1].endsWith("70%傘を") && plans[1][0] === "wet", "⑥ the plans with their hours' weather", plans);
-  // ⑤ the moon and the night
+  // ⑤ the moon (kept for 夕焼け・星空's notification); its line in 夜の空, the night's moon and clouds, taken out with that
+  // section at the user's call (2026-12-10, tools/REMOVED.md)
   ok((await W(p, "moon", "2026-11-24")).name === "満月" && (await W(p, "moon", "2026-11-09")).name === "新月" && (await W(p, "moon", "2026-11-17")).name === "上弦の月", "⑤ the moon's age", [await W(p, "moon", "2026-11-24"), await W(p, "moon", "2026-11-09")]);
-  ok((await txt(p, ".wx2-night")).startsWith("今夜の月：三日月（月齢") && (await txt(p, ".wx2-night")).includes("雲が少なく、月や星がよく見えそうです"), "⑤ tonight", await txt(p, ".wx2-night"));
+  ok(!(await p.$(".wx2-night")) && !(await p.$$eval("#calPanelBody h3.group-head", (l) => l.some((x) => x.textContent === "夜の空"))), "⑤ tonight's line and 夜の空 gone (taken out 2026-12-10)");
   // ⑩ the week's bars
   const bars = await p.$$eval(".wx-days .wx2-range > span", (l) => l.map((x) => x.getAttribute("style")));
   ok(bars.length === 7 && bars[0].replace(/\s/g, "").startsWith("left:21.4%;width:57.1%"), "⑩ a bar for each day, on the week's range", bars);
@@ -47,7 +48,7 @@ const W = (p, f, ...a) => p.evaluate(({ f, a }) => window.__wx2[f](...a), { f, a
     && (await p.evaluate(() => { const b = document.getElementById("wx8Pic").getBoundingClientRect(), n = document.querySelector(".wx-place-line .wx-pl").getBoundingClientRect(); return b.left - n.right > 60; })), "⑨ 文字で送る gone, 画像で送る kept (at the right)");
   // another day pressed: its own
   await p.locator(".wx-days li button").nth(1).click(); await p.waitForTimeout(500);
-  ok((await txt(p, ".wx-dl")).includes("風向き北の風") && !(await p.$(".wx2-plans")) && (await txt(p, ".wx2-night")).startsWith("その日の夜の月"), "another day: its wind, no plans, its night", await txt(p, ".wx-dl"));
+  ok((await txt(p, ".wx-dl")).includes("風向き北の風") && !(await p.$(".wx2-plans")) && !(await p.$(".wx2-night")), "another day: its wind, no plans, no 夜の空 (taken out 2026-12-10)", await txt(p, ".wx-dl"));
   for (const y of [0, 900, 1800]) { await p.evaluate((y) => document.getElementById("daySheet").scrollTo(0, y), y); await p.waitForTimeout(200); await p.screenshot({ path: `${out}/wx2-${y}.png` }); }
   // no width over the phone's
   ok(await p.evaluate(() => document.getElementById("daySheet").scrollWidth <= document.getElementById("daySheet").clientWidth + 1), "no sideways scroll");

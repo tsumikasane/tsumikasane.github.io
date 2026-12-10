@@ -2,7 +2,7 @@
 // 光がやわらかくなります／冬至（○/○）まで、日は短くなっていきます あと○日」機能を削除して」): 朝焼け・夕焼け on the weather page
 // (its heading; 朝焼け：… 日の出 ○, 夕焼け：… 日の入り ○。○ごろから、光がやわらかくなります; 冬至（○/○）まで、日は短くなっていきます
 // あと○日; 天気 その3 ⑤④) gone, today and on a day ahead; nor its chip at the top, nor in 表示する項目 and ページの出し方 under
-// the page (空のイベント, then 1週間). The account's settings from before (朝焼け・夕焼け hidden, put up in the order) kept as they
+// the page (the one before, then 1週間; 空のイベント till it was taken out, 2026-12-10). The account's settings from before (朝焼け・夕焼け hidden, put up in the order) kept as they
 // were, counted nowhere, the rest drawn in their order. Kept: the day card's 日の出・日の入り and 日の長さ; 夕焼け・星空's
 // notification (夕焼けがきれいに見えそうです, today at 16:04, in これから届く天気のお知らせ). 320 wide: the same, no sideways
 // scroll. On weather7's forecast; no errors; the real notification server never asked
@@ -42,17 +42,20 @@ async function open(b, o = {}, more = {}) {
 async function look(p) {
   return p.evaluate((words) => {
     const body = document.getElementById("calPanelBody"), sh = document.getElementById("daySheet"), said = sh.innerText + "\n" + sh.textContent, card = document.querySelector(".wx-daycard");
-    return { heads: [...body.querySelectorAll("h3.group-head")].map((h) => h.textContent.trim()), els: [...document.querySelectorAll(".wx3-glow-am, .wx3-glow-pm, .wx3-sol, #wx7-glow, #wx7s-glow")].map((x) => x.id || x.className),
+    return { heads: [...body.querySelectorAll("h3.group-head")].map((h) => h.textContent.trim()), keys: [...body.querySelectorAll("h3.group-head")].map((h) => h.id.replace(/^wx7-/, "")), els: [...document.querySelectorAll(".wx3-glow-am, .wx3-glow-pm, .wx3-sol, #wx7-glow, #wx7s-glow")].map((x) => x.id || x.className),
       words: (said.match(new RegExp(words)) || [null])[0], chips: [...document.querySelectorAll("#wx7Jump button")].map((x) => x.dataset.key + ":" + x.textContent),
       show: [...document.querySelectorAll("#wx7ShowList li")].map((x) => x.textContent.trim()), showSum: document.getElementById("wx7ShowSum")?.textContent ?? null,
       order: [...document.querySelectorAll("#wx11OrderList li")].map((x) => x.dataset.key + ":" + x.querySelector("span").textContent), reset: document.getElementById("wx11OrderReset")?.hidden ?? null,
       card: card ? card.innerText.replace(/\s+/g, " ") : "", side: Math.max(sh.scrollWidth - sh.clientWidth, document.documentElement.scrollWidth - innerWidth) };
   }, GONE.source);
 }
-// none of it: no heading, lines or words; not in the chips, 表示する項目, ページの出し方; 空のイベント then 1週間
+// none of it: no heading, lines or words; not in the chips, 表示する項目, ページの出し方
 const bare = (s) => !!s && !s.heads.includes("朝焼け・夕焼け") && !s.els.length && !s.words && !s.chips.some((c) => c.startsWith("glow:") || c.includes("朝焼け"))
   && s.show.length > 5 && !s.show.some((x) => x.includes("朝焼け")) && s.order.length > 5 && !s.order.some((x) => x.startsWith("glow:") || x.includes("朝焼け"));
-const next = (s, a, b) => !!s && s.heads.indexOf(a) >= 0 && s.heads.indexOf(b) === s.heads.indexOf(a) + 1;
+// no gap: 1週間 right after the one before it, on the page and in the chips; in ページの出し方, right after 予定の天気
+// (空のイベント, then 1週間, till 夜の空 and 空のイベント were taken out at the user's call, 2026-12-10)
+const closed = (s) => { if (!s) return false; const i = s.heads.indexOf("1週間"), k = s.keys[i - 1], c = (x) => s.chips.findIndex((y) => y.startsWith(x + ":"));
+  return i > 0 && !!k && c("week") >= 0 && c("week") === c(k) + 1 && s.order.indexOf("week:1週間") === s.order.indexOf("plans:予定の天気") + 1; };
 // the day card's 日の出 6:18・日の入り 16:34 and 日の長さ
 const kept = (s) => !!s && /日の出 6:18/.test(s.card) && /日の入り 16:34/.test(s.card) && /日の長さ \d+時間\d+分/.test(s.card);
 // これから届く天気のお知らせ: each one's time and title
@@ -62,11 +65,11 @@ const settingOf = (p, id) => p.evaluate(({ P, id }) => (JSON.parse(localStorage.
   const b = await chromium.launch();
 
   // 1. 393 wide, today: no 朝焼け・夕焼け (heading, 夕焼け：…・日の入り ○。○ごろから、光がやわらかくなります, 冬至まで あと○日);
-  // not in the chips, 表示する項目, ページの出し方; 空のイベント, then 1週間, on the page and in the order
+  // not in the chips, 表示する項目, ページの出し方; 1週間 right after the one before, on the page and in the order
   const p = await open(b);
   let s = await look(p);
   ok(bare(s), "1. no 朝焼け・夕焼け: no heading, lines or words; not in the chips, 表示する項目 or ページの出し方", s && { heads: s.heads, els: s.els, words: s.words, chips: s.chips, show: s.show, order: s.order });
-  ok(next(s, "空のイベント", "1週間") && s.order.indexOf("week:1週間") === s.order.indexOf("events:空のイベント") + 1 && s.chips.indexOf("week:1週間") === s.chips.indexOf("events:空のイベント") + 1, "1. 空のイベント, then 1週間 (the page, the chips, ページの出し方)", s && { heads: s.heads, order: s.order });
+  ok(closed(s), "1. 1週間 right after the one before (the page, the chips; after 予定の天気 in ページの出し方)", s && { heads: s.heads, order: s.order });
   ok(!!s && s.showSum === "天気のページに出す項目を選ぶ" && s.reset === true && s.side <= 0, "1. nothing hidden, the order the page's own; no sideways scroll", s && { sum: s.showSum, reset: s.reset, side: s.side });
 
   // 2. kept: the day card's 日の出・日の入り and 日の長さ
@@ -100,7 +103,7 @@ const settingOf = (p, id) => p.evaluate(({ P, id }) => (JSON.parse(localStorage.
   // 6. 320 wide: the same, no sideways scroll
   const r = await open(b, { viewport: { width: 320, height: 700 } });
   s = await look(r);
-  ok(bare(s) && next(s, "空のイベント", "1週間") && kept(s) && s.side <= 0, "6. 320 wide: no 朝焼け・夕焼け; 空のイベント then 1週間; the day card kept; no sideways scroll", s && { heads: s.heads, words: s.words, side: s.side });
+  ok(bare(s) && closed(s) && kept(s) && s.side <= 0, "6. 320 wide: no 朝焼け・夕焼け; 1週間 right after the one before; the day card kept; no sideways scroll", s && { heads: s.heads, words: s.words, side: s.side });
 
   // 7. no errors; the real notification server never asked
   const all = [p, q, r];

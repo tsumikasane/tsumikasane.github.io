@@ -64,14 +64,16 @@ const kept = (p) => p.evaluate((P) => ({ guess: localStorage.getItem(P + "wxGues
   ok(!p.asked.length && !p.errs.length, "A: no errors, nothing asked of the notification server", { asked: p.asked, errs: p.errs });
   await p.context().close();
 
-  // B. 答え合わせ first in the order kept, and among those hidden (空のイベント hidden too), from before
+  // B. 答え合わせ first in the order kept, and among those hidden (雨 hidden too; 空のイベント before it was taken out at the
+  // user's call, 2026-12-10), from before
   const order = { id: "wxOrder", keys: ["check", "week", "rain", "hours"], updatedAt: T("09:00", "2026-11-10") };
-  const hide = { id: "wxHide", keys: ["check", "events"], updatedAt: T("09:00", "2026-11-10") };
+  const hide = { id: "wxHide", keys: ["check", "rain"], updatedAt: T("09:00", "2026-11-10") };
   p = await open(b, { settings: [order, hide] });
   const bb = await look(p);
   const first = bb.chips.filter((c) => !/^(simple|more):/.test(c))[0];
   ok(!bb.heads.includes("きのうの答え合わせ") && !bb.els.length && !GONE.test(bb.text), "7. kept in the order and hidden: still none of it", { heads: bb.heads, els: bb.els });
-  ok(first === "week:1週間" && !bb.heads.includes("空のイベント") && !bb.chips.some((c) => c.startsWith("events:")), "8. the rest as kept: 1週間 first, 空のイベント hidden", { first, chips: bb.chips });
+  // (with 雨 hidden too, fewer than 3 sections are left, so no chips at the top: the headings tell the order)
+  ok(bb.heads[0] === "1週間" && !bb.heads.includes("雨") && !bb.chips.some((c) => c.startsWith("rain:")) && (!first || first === "week:1週間"), "8. the rest as kept: 1週間 first, 雨 hidden", { heads: bb.heads, chips: bb.chips });
   const kb = await kept(p);
   const was = (id) => JSON.stringify(kb.settings.find((x) => x.id === id) || null);
   ok(was("wxOrder") === JSON.stringify(order) && was("wxHide") === JSON.stringify(hide), "9. the settings kept as they were (答え合わせ in them still)", kb.settings);

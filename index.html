@@ -25158,7 +25158,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 21:55"; // e9264512 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 22:08"; // 5e8f9b24 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -50888,20 +50888,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!w) return null;
     return [w.dir ? dl(day === todayKey ? "風向き（いま）" : "風向き", `${w.dir}の風`) : null, w.gust != null ? dl("突風", `${w.gust} m/s`, w.gustWord) : null];
   }
-  // ⑤ the moon (its age at 21時 of the day, from a new moon known) and the night's clouds, 20時〜24時
+  // ⑤ the moon (its age at 21時 of the day, from a new moon known), for 夕焼け・星空's notification (その10). (Its line in
+  // 夜の空, the night's moon and clouds 20時〜24時 (wx2Night), taken out with that section at the user's call,
+  // 2026-12-10, tools/REMOVED.md)
   function wx2Moon(day) {
     const p = parseYmd(day), t = new Date(p.getFullYear(), p.getMonth(), p.getDate(), 21).getTime();
     const S = 29.530588853, age = ((((t - Date.UTC(2000, 0, 6, 18, 14)) / 86400000) % S) + S) % S;
     const name = age < 1.5 || age >= 28.5 ? "新月" : age < 5 ? "三日月" : age < 9 ? "上弦の月" : age < 13.5 ? "満ちていく月" : age < 16 ? "満月" : age < 21 ? "欠けていく月" : age < 24 ? "下弦の月" : "明け方の細い月";
     return { age: Math.round(age * 10) / 10, name };
-  }
-  function wx2Night(day) {
-    const cs = wx2DayH("cloud_cover", day).filter((x) => x.h >= 20), m = wx2Moon(day);
-    const c = cs.length ? cs.reduce((a, x) => a + x.v, 0) / cs.length : null;
-    const wet = wxRainSpans(day, 20).length > 0;
-    const sky = c == null ? "" : wet ? "夜は雨の予報で、空は見えにくそうです" : c < 30 ? "雲が少なく、月や星がよく見えそうです" : c < 70 ? "雲の間から、月や星が見えるかもしれません" : "雲が多く、月や星は見えにくそうです";
-    const night = day === todayKey ? "今夜" : "その日の夜";
-    return wx2Line("moon", m.name === "新月" ? `${night}は新月で、月は見えません（月齢 ${m.age}）` : `${night}の月：${m.name}（月齢 ${m.age}）`, sky ? sky + "。" : "", "wx2-night");
   }
   // ⑥ the day's plans with the weather at their hours (the calendar's own, as きょうの準備 has them; nothing changed there)
   function wx2Plans(day) {
@@ -50939,8 +50933,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function wx2More(day, place) {
     wx2AirFetch(place); // (the air for 空気のお知らせ, asked for as 体調と空気 did: that section taken out, 2026-11-18; 持ち物, 2026-11-25)
-    return [...(wx2Plans(day) || []),
-      el("h3", { class: "group-head" }, "夜の空"), el("div", { class: "card wx-lines" }, wx2Night(day), wxFive ? wx5MoonLine(day) : null), ...(wxFive ? wx5Events() : [])].filter(Boolean); // (天気 その5 ⑧⑨)
+    // (夜の空 after it (the night's moon and clouds, the moon's rise and set: その2 ⑤, その5 ⑧) and 空のイベント (full and
+    // new moons and the meteor showers, 40 days ahead, with the night's clouds: その5 ⑨): taken out at the user's call,
+    // 2026-12-10, tools/REMOVED.md)
+    return (wx2Plans(day) || []).filter(Boolean);
   }
   // (⑨ the day's weather as words to send: taken out at the user's call, 2026-11-25, tools/REMOVED.md)
   // ⑩ each day's lowest to highest as a bar on the week's whole range
@@ -51431,11 +51427,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ---------- 天気 その5 ①〜⑩ (the user's calls, 2026-11-15): (① the days 8 to 16 ahead: taken out, 2026-11-25), (a notification before
   // the air pressure falls (②) and one on a day of heat or of frozen roads (③): taken out, 2026-12-02), when the washing hung out would be dry (④), now
-  // against the same hour yesterday (⑤), the day read aloud (⑥, taken out 2026-11-24), heating or cooling, and airing the futon (⑦), the
-  // moon's rise and set (⑧), the sky's events: full and new moons and the meteor showers, with the night's clouds (⑨),
-  // and (yesterday's forecast against what came (⑩): taken out, 2026-12-02). Open-Meteo as before (one more request, for the 16 days); the moon
-  // reckoned here (Meeus's main terms: rise and set within a minute or so, its phases within 5). Function declarations
-  // and var ----------
+  // against the same hour yesterday (⑤), the day read aloud (⑥, taken out 2026-11-24), heating or cooling, and airing the futon (⑦),
+  // (the moon's rise and set (⑧) and the sky's events: full and new moons and the meteor showers, with the night's clouds (⑨):
+  // taken out, 2026-12-10), and (yesterday's forecast against what came (⑩): taken out, 2026-12-02). Open-Meteo as before
+  // (one more request, for the 16 days). Function declarations and var ----------
   var wxFive = false;
   const WX5_R = Math.PI / 180;
 
@@ -51480,81 +51475,18 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑥ the day read aloud: taken out at the user's call (2026-11-24, tools/REMOVED.md)
 
-  // ⑧ the moon's rise and set at the place, reckoned here: its place by Meeus's main terms, its altitude against the
-  // horizon (parallax, refraction and its half width), the day searched every half hour, each crossing halved down
+  // (⑧ the moon's rise and set at the place, reckoned here (wx5MoonPos, wx5MoonAlt, wx5MoonTimes and its line in 夜の空):
+  // taken out with that section at the user's call, 2026-12-10, tools/REMOVED.md. The days from J2000, the sun's
+  // longitude, the halving and the hour's words kept for the sun's reckonings in その7, その12 and その13)
   const wx5Jd = (ms) => ms / 86400000 + 2440587.5 - 2451545; // (days from J2000)
-  function wx5MoonPos(d) {
-    const R = WX5_R, D = R * (297.85 + 12.190749 * d), M = R * (357.529 + 0.98560028 * d), Mp = R * (134.963 + 13.064993 * d), F = R * (93.272 + 13.22935 * d), s = Math.sin;
-    const lon = 218.316 + 13.176396 * d + 6.289 * s(Mp) + 1.274 * s(2 * D - Mp) + 0.658 * s(2 * D) + 0.214 * s(2 * Mp) - 0.186 * s(M) - 0.114 * s(2 * F)
-      + 0.0588 * s(2 * D - 2 * Mp) + 0.0571 * s(2 * D - M - Mp) + 0.0533 * s(2 * D + Mp) + 0.0458 * s(2 * D - M) - 0.0409 * s(M - Mp) - 0.0347 * s(D) - 0.0304 * s(M + Mp)
-      + 0.0153 * s(2 * D - 2 * F) - 0.0125 * s(Mp + 2 * F) + 0.011 * s(Mp - 2 * F) + 0.0107 * s(4 * D - Mp) + 0.01 * s(3 * Mp);
-    const lat = 5.128 * s(F) + 0.281 * s(Mp + F) + 0.278 * s(Mp - F) + 0.173 * s(2 * D - F);
-    const km = 385000.56 - 20905.355 * Math.cos(Mp) - 3699.111 * Math.cos(2 * D - Mp) - 2955.968 * Math.cos(2 * D) - 569.925 * Math.cos(2 * Mp);
-    return { l: R * lon, b: R * lat, km };
-  }
   function wx5SunLon(d) { const M = WX5_R * (357.529 + 0.98560028 * d); return WX5_R * (280.459 + 0.98564736 * d + 1.915 * Math.sin(M) + 0.02 * Math.sin(2 * M)); }
-  function wx5MoonAlt(ms, lat, lon) {
-    const R = WX5_R, d = wx5Jd(ms), m = wx5MoonPos(d), e = R * 23.4397;
-    const ra = Math.atan2(Math.sin(m.l) * Math.cos(e) - Math.tan(m.b) * Math.sin(e), Math.cos(m.l)), dec = Math.asin(Math.sin(m.b) * Math.cos(e) + Math.cos(m.b) * Math.sin(e) * Math.sin(m.l));
-    const H = R * (280.46061837 + 360.98564736629 * d + lon) - ra, phi = R * lat;
-    return Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H)) - (0.7275 * Math.asin(6378.14 / m.km) - R * 0.5667);
-  }
   function wx5Halve(f, a, b) { let fa = f(a); for (let i = 0; i < 24; i++) { const c = (a + b) / 2, fc = f(c); if (fc >= 0 === fa >= 0) { a = c; fa = fc; } else b = c; } return (a + b) / 2; }
-  function wx5MoonTimes(day, lat, lon) {
-    const p = parseYmd(day), t0 = new Date(p.getFullYear(), p.getMonth(), p.getDate()).getTime(), f = (t) => wx5MoonAlt(t, lat, lon), out = { rise: null, set: null };
-    let a = t0, fa = f(a);
-    for (let k = 1; k <= 48; k++) {
-      const b = t0 + k * 1800000, fb = f(b);
-      if (fa < 0 && fb >= 0 && out.rise == null) out.rise = wx5Halve(f, a, b);
-      if (fa >= 0 && fb < 0 && out.set == null) out.set = wx5Halve(f, a, b);
-      a = b; fa = fb;
-    }
-    return out;
-  }
   const wx5Hm = (ms) => { const t = new Date(ms + 30000); return `${t.getHours()}:${pad(t.getMinutes())}`; };
-  function wx5MoonLine(day) {
-    const place = wxPlace();
-    if (!place) return null;
-    const a = wx5MoonTimes(day, place.lat, place.lon), b = wx5MoonTimes(addDays(day, 1), place.lat, place.lon);
-    if (a.rise == null) return wx3Line("moon", `この日は月の出がありません${a.set != null ? `（月の入り ${wx5Hm(a.set)}）` : ""}`, "", "wx5-moon");
-    const set = a.set != null && a.set > a.rise ? wx5Hm(a.set) : b.set != null ? `翌${wx5Hm(b.set)}` : "—";
-    return wx3Line("moon", `月の出 ${wx5Hm(a.rise)}・月の入り ${set}`, "", "wx5-moon");
-  }
 
-  // ⑨ the sky's events in the 40 days ahead: full and new moons (the moon's and the sun's longitudes apart 180° and 0°,
-  // found by the hour and halved down) and the meteor showers' nights; within the week, the night's clouds and the moon
+  // (⑨ the sky's events in the 40 days ahead, 空のイベント (full and new moons, the meteor showers' nights, with the night's
+  // clouds and the moon: wx5Phases, wx5NightOf, wx5SkyWords, wx5Events): taken out at the user's call, 2026-12-10,
+  // tools/REMOVED.md. The showers' nights kept for 夕焼け・星空's notification (その10))
   const WX5_SHOWERS = [["01-04", "しぶんぎ座流星群", 1], ["04-22", "こと座流星群", 0], ["05-06", "みずがめ座η流星群", 0], ["08-13", "ペルセウス座流星群", 1], ["10-21", "オリオン座流星群", 0], ["11-17", "しし座流星群", 0], ["12-14", "ふたご座流星群", 1]];
-  function wx5Phases(from, n) {
-    const elong = (t) => { const d = wx5Jd(t); return ((((wx5MoonPos(d).l - wx5SunLon(d)) / WX5_R) % 360) + 360) % 360; }, out = [];
-    for (let t = from; t < from + n * 86400000; t += 3600000) for (const [target, name] of [[0, "新月"], [180, "満月"]]) {
-      const g = (x) => ((elong(x) - target + 540) % 360) - 180, a = g(t), b = g(t + 3600000);
-      if (a < 0 && b >= 0 && b - a < 90) out.push({ at: wx5Halve(g, t, t + 3600000), name });
-    }
-    return out;
-  }
-  // (an instant in the night, 18時 to 6時, is the evening's day's night)
-  function wx5NightOf(ms) { const t = new Date(ms), h = t.getHours(), d = ymd(t); return h < 6 ? { d: addDays(d, -1), night: true } : { d, night: h >= 18 }; }
-  function wx5SkyWords(d) {
-    if (d > addDays(todayKey, WX_DAYS - 1)) return "";
-    const cs = wx2DayH("cloud_cover", d).filter((x) => x.h >= 20), c = cs.length ? sum(cs, (x) => x.v) / cs.length : null;
-    if (c == null) return "";
-    return wxRainSpans(d, 20).length ? "その夜は雨の予報です" : c < 30 ? "雲が少なく、見えやすそう" : c < 70 ? "雲の間から見えるかもしれません" : "雲が多く、見えにくそう";
-  }
-  function wx5Events() {
-    const from = parseYmd(todayKey).getTime(), out = wx5Phases(from, 40).map((x) => ({ ...wx5NightOf(x.at), name: x.name, moon: true }));
-    for (let i = 0; i < 40; i++) {
-      const d = addDays(todayKey, i), s = WX5_SHOWERS.find(([md]) => md === d.slice(5));
-      if (s) out.push({ d, night: true, name: s[1], big: !!s[2] });
-    }
-    const list = out.filter((x) => x.d >= todayKey).sort((a, b) => a.d.localeCompare(b.d) || (a.moon ? -1 : 1)).slice(0, 5);
-    if (!list.length) return [];
-    return [el("h3", { class: "group-head" }, "空のイベント"), el("div", { class: "card wx-lines", id: "wx5Events" }, list.map((x) => {
-      const sky = wx5SkyWords(x.d), age = wx2Moon(x.d).age, bright = !x.moon && age >= 9 && age <= 20;
-      const sub = x.moon ? (x.name === "新月" ? "月明かりがなく、星を見るのにいい夜です" : "") : `${x.big ? "多い年は1時間に数十個" : "1時間に数個ほど"}。夜おそくから明け方が見ごろ${bright ? "。月明かりで、見えにくめです" : ""}`;
-      return wx3Line("moon", `${relLabel(x.d) || fmtShort(x.d)}${x.night ? "の夜" : ""}　${x.name}`, [sub, sky].filter(Boolean).join("。"), "wx5-ev");
-    }))];
-  }
-
   // (⑩ きのうの答え合わせ, yesterday's forecast against what came: taken out at the user's call, 2026-12-02,
   // tools/REMOVED.md. The forecasts it kept on this device (wxGuess) left as they are, read and written no more)
 
@@ -51671,8 +51603,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const WX7_SECS = [
     ["hours", "1時間ごと", (t) => t.startsWith("1時間ごと")], ["rain", "雨", (t) => t === "雨"], ["out", "外の注意", (t) => t === "外に出るときの注意"],
     ["commute", "行きと帰り", (t) => t.endsWith("行きと帰り")], // (["wear", "服装"]: 服装のめやす, taken out at the user's call 2026-11-27)
-    ["plans", "予定の天気", (t) => t === "予定の時間の天気"], ["night", "夜の空", (t) => t === "夜の空"],
-    ["events", "空のイベント", (t) => t === "空のイベント"], ["week", "1週間", (t) => t === "1週間"], // (["glow", "朝焼け・夕焼け"]: taken out at the user's call 2026-12-07)
+    ["plans", "予定の天気", (t) => t === "予定の時間の天気"], // (["night", "夜の空"] and ["events", "空のイベント"]: taken out at the user's call 2026-12-10)
+    ["week", "1週間", (t) => t === "1週間"], // (["glow", "朝焼け・夕焼け"]: taken out at the user's call 2026-12-07)
     ["rainplans", "雨の日の予定", (t) => t.startsWith("雨の日の予定")], ["places", "登録した場所", (t) => t === "登録した場所のきょう"],
     ["other", "ほかの場所", (t) => t === "ほかの場所の1週間"]]; // (["month", "この1か月"]: taken out at the user's call 2026-12-07)
     // (["check", "答え合わせ"]: きのうの答え合わせ, taken out at the user's call 2026-12-02)
@@ -52251,8 +52183,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑥ the sections in the user's order (the account's settings), moved up and down under the page; none kept, the page's
   // own (as renderWxPage draws them); a section not in the order kept goes after the one before it in the page's
-  const WX11_PAGE = ["hours", "rain", "out", "commute", "plans", "night", "events", "week", "rainplans", "outplans",
-    "places", "other", "records"]; // (month and glow, 2026-12-07; check, 2026-12-02; ahead, 2026-12-02; rest and runs, 2026-11-30; bousai・outing・past taken out, 2026-11-24; take・long・words, 2026-11-25; wear, 2026-11-27)
+  const WX11_PAGE = ["hours", "rain", "out", "commute", "plans", "week", "rainplans", "outplans",
+    "places", "other", "records"]; // (night and events, 2026-12-10; month and glow, 2026-12-07; check, 2026-12-02; ahead, 2026-12-02; rest and runs, 2026-11-30; bousai・outing・past taken out, 2026-11-24; take・long・words, 2026-11-25; wear, 2026-11-27)
   const wx11Fill = (base, ref) => {
     const out = [...new Set(base.filter((k) => ref.includes(k)))];
     ref.forEach((k, i) => { if (out.includes(k)) return; let j = -1; for (let p = i - 1; p >= 0 && j < 0; p--) j = out.indexOf(ref[p]); out.splice(j + 1, 0, k); });
