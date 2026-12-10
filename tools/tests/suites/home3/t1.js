@@ -3,11 +3,21 @@ process.env.URL0 = process.env.URL0 || "http://localhost:8801/";
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const D = require("./data");
+const { part, partNow, toTile, allTiles } = require("../homeparts/parts");
 const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const flat = (s) => (s ?? "").replace(/[\s  ]+/g, "");
 const tileTxt = (p, k) => p.evaluate((k) => document.querySelector(`.tile[data-tile="${k}"]`)?.innerText ?? null, k).then(flat);
+// (⑦'s tile: お金's 今月の予算 since the user's call, 2026-12-10, homeokane: 家計簿's, 今月の予算's and バイト's in one, in 完了
+// with a 家計簿 record today: looked for in the part it is in, the part shown before shown again)
+async function budgetTxt(p) {
+  const was = await partNow(p);
+  await toTile(p, "okane");
+  const t = await p.evaluate(() => document.querySelector('.tile[data-tile="okane"] .dt-col[data-col="budget"]')?.innerText ?? null);
+  await part(p, was);
+  return flat(t);
+}
 const H = (p, f, ...a) => p.evaluate(({ f, a }) => window.__h3[f](...a), { f, a });
 const lsSet = (p) => p.evaluate((P) => JSON.parse(localStorage.getItem(P + "settings") || "[]"), P);
 const lsOf = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
@@ -16,7 +26,8 @@ const lsOf = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(
   let p = await phone(b, new Date("2026-11-14T13:30:00+09:00"), { deviceScaleFactor: 1 });
   await seed(p, D.all(), "home"); await p.waitForTimeout(1000);
   const keys = await p.$$eval("#homeTiles > .tile", (l) => l.map((t) => t.dataset.tile));
-  ok(keys.includes("h3spend") && !keys.includes("h3line") && !keys.includes("h3theme") && !keys.includes("h3water") && !keys.includes("h3now"), "the new tiles on きょう (②, ③ and ⑧ taken out; ① and ⑥ on つみかさね's page)", keys)
+  const every = await allTiles(p);
+  ok(every.includes("okane") && !every.includes("h3spend") && !keys.includes("h3line") && !keys.includes("h3theme") && !keys.includes("h3water") && !keys.includes("h3now"), "the new tiles on きょう (②, ③ and ⑧ taken out; ① and ⑥ on つみかさね's page; ⑦ in お金 since 2026-12-10)", { keys, every })
   // ⑤ 今週のまとめ and ⑩ きょうの記録 (the user's call, 2026-11-26), ④ 続けている記録 (2026-11-27) and ① the year's ring,
   // 2026年 (2026-12-09, tsumiyearring): on つみかさね's page, ④ then ① under the others, not on きょう; ⑥ きょうのタイムライン
   // after them there (with 天気, メモ and リンク: the user's call, 2026-12-09, tsumimoved)
@@ -55,7 +66,8 @@ const lsOf = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(
   ok(sp.budget === 60000 && sp.spent === 20800 && sp.left === 39200 && sp.next === null, "⑦ the month's rest", sp);
   // (its name 今月の予算, 使えるお金 till then, and the number alone, 「今月あと使える」 under it taken out: the user's call,
   // 2026-12-07, homebudgetname)
-  ok((await tileTxt(p, "h3spend")).startsWith("今月の予算39,200円") && !(await tileTxt(p, "h3spend")).includes("今月あと使える"), "⑦ its tile", await tileTxt(p, "h3spend"));
+  const bt = await budgetTxt(p);
+  ok(bt === "今月の予算39,200円", "⑦ its place on お金 (its 今月の予算: the number alone)", bt);
   // ⑧ 次にすること: taken out at the user's call (2026-11-27, tools/REMOVED.md): no tile, nor its button, with a ToDo late
   // (請求書を送る) that it showed first; the ToDo itself on ToDo's tile still
   ok(!(await p.$('.tile[data-tile="h3now"]')) && !(await p.$(".h3-nowbtn")) && !(await p.textContent("#homeTiles")).includes("次にすること"), "⑧ gone (taken out)");
@@ -89,7 +101,7 @@ const lsOf = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(
   await seed(p, { journal: D.all().journal, bodyDays: [{ id: D.DAY, date: D.DAY, water: 600, createdAt: D.T(D.DAY, 7) }], settings: [{ id: "bd2Water", goal: 1500 }] }, "home"); await p.waitForTimeout(800);
   ok(!(await p.$('.tile[data-tile="h3water"]')) && !(await p.$('.tile[data-tile="h3theme"]')), "②③ not back, with からだ's water and its aim put in before");
   ok(!(await p.$('.tile[data-tile="h3now"]')) && !(await p.textContent("#homeTiles")).includes("ひと休み"), "⑧ not back with nothing to do (no ひと休み)");
-  ok((await tileTxt(p, "h3line")).includes("なし") && (await tileTxt(p, "h3spend")).includes("まだ"), "⑥⑦ none");
+  ok((await tileTxt(p, "h3line")).includes("なし") && (await budgetTxt(p)) === "今月の予算まだ", "⑥⑦ none");
   await p.emulateMedia({ colorScheme: "dark" }); await p.waitForTimeout(200);
   await p.screenshot({ path: out + "/h3-dark.png", fullPage: true });
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "no sideways scroll");

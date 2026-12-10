@@ -4,6 +4,8 @@
 // (both taken out at the user's calls; the settings' words, 2026-12-07: none there now)
 // (天気・きょうのタイムライン・メモ・リンク, the ones opened and written here, on つみかさね's page since the user's call,
 // 2026-12-09: 目標's head and 睡眠's opened in their place; a plain tile's name looked at, きのうのまとめ's, the next morning)
+// (家計簿's, 予算の残り's and バイト's tiles in one, お金, since the user's call, 2026-12-10, homeokane: お金 in まだ at first;
+// another device's 家計簿 opened (saved before) puts お金 in 完了)
 const { chromium } = require("playwright");
 const { URL0, P, phone, seed } = require("./lib");
 const { part, partNow, toTile, allTiles } = require("./parts");
@@ -44,7 +46,7 @@ async function open(b, when, d = data(), o = {}) {
   ok(bar.on === "flex" && bar.words === "まだ*|完了" && bar.label === "つみあげるのタイルの表示の切り替え" /* (the page called つみあげる since 2026-11-30, the user's call) */ && bar.barBottom <= bar.tabTop, "the bar: まだ・完了 over the tab bar, まだ at first", bar);
   // every tile まだ at first: nothing of today's yet (yesterday's 日記 and 勉強, a 固定費, last night's おやすみ don't count)
   const all0 = await shown(p);
-  ok(["journal", "study", "money", "h4sleep", "todo", "routine", "goal", "h3spend"].every((k) => all0.includes(k)) && !["weather", "h3line", "h4memo", "h5links"].some((k) => all0.includes(k)),
+  ok(["journal", "study", "okane", "h4sleep", "todo", "routine", "goal"].every((k) => all0.includes(k)) && !["weather", "h3line", "h4memo", "h5links", "money", "h3spend", "job"].some((k) => all0.includes(k)),
     "まだ: every tile at first (yesterday's, a 固定費, last night's おやすみ: not today's put in; 天気・きょうのタイムライン・メモ・リンク on つみかさね's page)", all0);
   await part(p, "done");
   // (完了 with none yet: nothing there, the grid hidden; its words, 「きょう完了したタイルは、まだありません。…」: taken out at the
@@ -148,7 +150,7 @@ async function open(b, when, d = data(), o = {}) {
       ...["ヒップアブダクション", "ショルダープレス", "バックプランク"].map((exercise, i) => ({ id: "w" + (i + 2), date: DAY, type: "筋トレ", exercise, sets: 3, kg: 20, reps: 20, createdAt: T(DAY, "07:40") }))],
   };
   p = await open(b, `${DAY}T10:00:00+09:00`, { ...data(), ...diet3, settings: [{ id: "homeDone", day: DAY, keys: ["goal", "money"], updatedAt: T(DAY, "09:00") }] });
-  ok(!(await shown(p)).includes("goal") && !(await shown(p)).includes("money"), "opened on another device: not in まだ here");
+  ok(!(await shown(p)).includes("goal") && !(await shown(p)).includes("okane"), "opened on another device: not in まだ here (家計簿 opened there before お金: お金)");
   const every = await shown(p);
   await p.evaluate(({ P, every, DAY }) => { const l = JSON.parse(localStorage.getItem(P + "settings") || "[]"); l.push({ id: "homeDone", day: DAY, keys: every, updatedAt: Date.now() }); localStorage.setItem(P + "settings", JSON.stringify(l.filter((x, i, a) => x.id !== "homeDone" || i === a.length - 1))); }, { P, every: [...every, "goal", "money"], DAY });
   await p.reload(); await p.waitForTimeout(900);

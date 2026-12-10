@@ -6,6 +6,8 @@
 // nor among the tiles ぜんぶ brings back; its key left in the saved order, hidden, size, fold or 完了 passed over, つみあげる
 // drawn as before and the ring on つみかさね's page still; 今月の予算 and 睡眠 side by side on つみあげる. Dark and 320 wide:
 // the ring seen, no sideways scroll. No errors; the real notification server never asked
+// (家計簿's, 予算の残り's and バイト's tiles in one, お金, a whole row, since the user's call, 2026-12-10, homeokane: お金 a whole
+// row and 睡眠 on つみあげる; 予算の残り's key in the saved order, お金 in its place, seen in the gear's list)
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
 const { allTiles } = require("../homeparts/parts");
@@ -53,10 +55,10 @@ const right = (g) => !!g && g.order === ORDER && g.text === "2026年93%" && g.na
   && Math.abs(g.width[0] - g.width[1]) <= 1 && g.left[0] === g.left[1] && g.gaps[1] !== null && Math.abs(g.gaps[0] - g.gaps[1]) <= 1
   && !!g.ring && g.ring.role === "progressbar" && g.ring.label === "2026年" && g.ring.now === "93" && g.ring.arc && Math.abs(g.ring.f - F) < 1e-3 && g.ring.w === 104
   && JSON.stringify(g.ring.mid) === JSON.stringify(["b:93%"]) && g.ring.off[0] <= 1.5 && g.ring.off[1] <= 1.5 && g.ring.centred <= 1.5 && g.ring.inside && g.last === "h3-ring" && g.side <= 0;
-// つみあげる's tiles that show (まだ's), where 今月の予算 and 睡眠 are, any ring on the page
+// つみあげる's tiles that show (まだ's), where お金 (今月の予算's tile till 2026-12-10) and 睡眠 are, the grid's width, any ring on the page
 const home = (p) => p.evaluate(() => {
   const at = (k) => { const t = document.querySelector(`#homeTiles > .tile[data-tile="${k}"]`); if (!t) return null; const r = t.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.left), Math.round(r.width)]; };
-  return { keys: [...document.querySelectorAll("#homeTiles > .tile")].map((t) => t.dataset.tile), ring: !!document.querySelector("#homeTiles .h3-ring"), spend: at("h3spend"), sleep: at("h4sleep"),
+  return { keys: [...document.querySelectorAll("#homeTiles > .tile")].map((t) => t.dataset.tile), ring: !!document.querySelector("#homeTiles .h3-ring"), okane: at("okane"), sleep: at("h4sleep"), grid: Math.round(document.getElementById("homeTiles").clientWidth),
     none: document.querySelector("#homeTiles .tiles-none")?.textContent ?? null, side: document.documentElement.scrollWidth - innerWidth };
 });
 // the gear's つみあげるのタイル: the tiles' rows
@@ -80,17 +82,17 @@ const shut = async (p) => { await p.click("#sheetCancel").catch(() => {}); await
   const pr = await p.evaluate(() => ({ tab: document.documentElement.dataset.tab, sheet: !!document.getElementById("daySheet")?.open, dlg: document.querySelectorAll("dialog[open]").length }));
   ok(pr.tab === "tsumi" && !pr.sheet && !pr.dlg, "3. pressed: nothing opens (as before)", pr);
 
-  // ---- 4–7. つみあげる: not there, not in the gear's list, nor brought back by ぜんぶ; 今月の予算 and 睡眠 side by side
+  // ---- 4–7. つみあげる: not there, not in the gear's list, nor brought back by ぜんぶ; お金 a whole row, 睡眠 there
   await tab(p, "home");
   const all = await allTiles(p), h = await home(p);
   ok(all.length > 5 && !all.includes("h3time") && !h.ring, "4. つみあげる: no 2026年 tile (まだ nor 完了), no ring on the page", { all, ring: h.ring });
-  ok(!!h.spend && !!h.sleep && h.spend[0] === h.sleep[0] && h.spend[1] < h.sleep[1] && h.spend[2] === h.sleep[2] && h.side <= 0, "5. 今月の予算 and 睡眠 side by side where the ring was", h);
+  ok(!!h.okane && !!h.sleep && h.okane[2] > h.sleep[2] * 1.8 && h.okane[2] >= h.grid - 2 && h.side <= 0, "5. お金 a whole row and 睡眠 there, where the ring was (今月の予算 and 睡眠 side by side till お金, 2026-12-10)", h);
   const l = await listed(p);
-  ok(l.keys.length > 5 && l.keys.includes("h3spend") && l.keys.includes("todo") && !l.keys.includes("h3time") && !l.old, "6. the gear's つみあげるのタイル: no 2026年 row, the others there", l);
+  ok(l.keys.length > 5 && l.keys.includes("okane") && l.keys.includes("todo") && !l.keys.includes("h3time") && !l.old, "6. the gear's つみあげるのタイル: no 2026年 row, the others there", l);
   await p.click('#h5Set [data-set="all"]'); await wait(p, 500);
   await shut(p);
   const every = await allTiles(p);
-  ok(every.includes("todo") && every.includes("h3spend") && !every.includes("h3time"), "7. タイルの見本の「ぜんぶ」: every tile back, the ring not among them", every);
+  ok(every.includes("todo") && every.includes("okane") && !every.includes("h3time"), "7. タイルの見本の「ぜんぶ」: every tile back, the ring not among them", every);
   await tab(p, "tsumi");
   ok(right(await look(p)), "7. back on つみかさね: the ring as it was");
   ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
@@ -105,11 +107,11 @@ const shut = async (p) => { await p.click("#sheetCancel").catch(() => {}); await
   await q.click('#homeParts button[data-part="done"]'); await wait(q, 400);
   const done = (await home(q)).keys;
   await q.click('#homeParts button[data-part="todo"]'); await wait(q, 400);
-  // (allTiles: まだ's, then 完了's; 日記, first in the saved order, in 完了)
-  const ix = (k) => qa.indexOf(k);
-  ok(qa.length > 5 && qa[0] === "todo" && ix("todo") < ix("h3spend") && ix("h3spend") < ix("h4sleep") && !qa.includes("h3time") && !qh.ring && JSON.stringify(done) === '["journal"]' && qh.side <= 0,
-    "8. kept from before (its key first in the order, hidden, a size, folded, in 完了): passed over, つみあげる as before (the saved order kept: ToDo first in まだ, 日記 in 完了 alone)", { qa, done, ring: qh.ring });
-  const ql = await listed(q);
+  // (allTiles: まだ's, then 完了's; 日記, first in the saved order, in 完了; the saved order itself in the gear's list, お金 in
+  // 予算の残り's place, since 2026-12-10)
+  const ql = await listed(q), ix = (k) => ql.keys.indexOf(k);
+  ok(qa.length > 5 && qa[0] === "todo" && qa.includes("okane") && qa.includes("h4sleep") && ix("todo") < ix("okane") && ix("okane") < ix("h4sleep") && !qa.includes("h3time") && !qh.ring && JSON.stringify(done) === '["journal"]' && qh.side <= 0,
+    "8. kept from before (its key first in the order, hidden, a size, folded, in 完了): passed over, つみあげる as before (the saved order kept: ToDo first in まだ, 日記 in 完了 alone)", { qa, gear: ql.keys, done, ring: qh.ring });
   await shut(q);
   await tab(q, "tsumi");
   ok(!ql.keys.includes("h3time") && right(await look(q)), "9. not in the gear's list; the ring on つみかさね's page still", ql);

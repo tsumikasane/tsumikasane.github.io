@@ -11,7 +11,8 @@ const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const today = "2026-12-02", T = (h) => Date.parse(`${today}T${String(h).padStart(2, "0")}:00:00+09:00`);
-const SECRET = ["money", "job", "h3spend", "diet", "h5yday", "review"]; // (the tiles that were blurred)
+// (the tiles that were blurred; 家計簿's, 使えるお金's and バイト's in one, お金, since the user's call, 2026-12-10, homeokane)
+const SECRET = ["okane", "money", "job", "h3spend", "diet", "h5yday", "review"];
 const GONE = /数字をかくす|数字を出す|数字をかくしています|数字をかくしました/;
 // the tiles of the part showing: each one's key, the blur on any of its parts but its head, its parts under the head out
 // of a reader's way (as 数字をかくす put them), what its head says of it, and its words
@@ -59,14 +60,14 @@ const look = (p) => p.evaluate(() => [...document.querySelectorAll("#homeTiles >
   const tiles = [];
   for (const w of ["todo", "done"]) { await part(p, w); tiles.push(...(await look(p))); }
   const was = tiles.filter((t) => SECRET.includes(t.k));
-  ok(was.length >= 3, "4. the tiles that were hidden: there", tiles.map((t) => t.k));
+  ok(was.length >= 2 && was.some((t) => t.k === "okane"), "4. the tiles that were hidden: there (お金 among them)", tiles.map((t) => t.k));
   const bad = tiles.filter((t) => t.secret || t.blur || (SECRET.includes(t.k) && t.away) || t.said || GONE.test(t.text));
   ok(!bad.length, "4. none blurred, none out of a reader's way, none said to be hidden", bad);
   // 5. the money and the weight read
-  const money = tiles.find((t) => t.k === "money"), spend = tiles.find((t) => t.k === "h3spend"), diet = tiles.find((t) => t.k === "diet");
-  ok(!!money && /1,280/.test(money.text), "5. 家計簿: ¥1,280 read", money);
+  const money = tiles.find((t) => t.k === "okane"), diet = tiles.find((t) => t.k === "diet");
+  ok(!!money && /家計簿 −1,280円/.test(money.text), "5. お金's 家計簿: −1,280 円 read", money);
   ok(!!diet && /60\.2/.test(diet.text), "5. ダイエット: 60.2 kg read", diet);
-  ok(!!spend && /\d/.test(spend.text) && /円/.test(spend.text), "5. 使えるお金: what is left of the budget read", spend);
+  ok(!!money && /今月の予算 48,720円/.test(money.text), "5. お金's 今月の予算: what is left of the budget read", money);
   await part(p, "done");
   await p.screenshot({ path: out + "/homenohide-tiles.png", fullPage: true });
 

@@ -1823,6 +1823,17 @@ ul.list > li.wo-edit-note { display: grid; grid-template-columns: minmax(0, 1fr)
 .tile .dt-sub { width: 100%; font-size: var(--t-foot); line-height: 1.35; }
 /* too narrow for three side by side (large text, the narrowest screens): one under another */
 @container (max-width: 19.5em) { .dt-cols { grid-template-columns: minmax(0, 1fr); } }
+/* お金's tile (the user's call, 2026-12-10: 案A): 家計簿's, 今月の予算's and バイト's, side by side as ダイエット's three, the
+   amounts a step smaller, and smaller again by the longest of the three (--n, its length) for the column's width, so it
+   and its 円 fit a third of the row on one line, the three alike; under them a line a thing (次のバイト, the year's 目安),
+   one too long breaking between its parts, not cut short */
+.mo-cols > .dt-col { container-type: inline-size; }
+.mo-cols .dt-val { font-size: min(calc(var(--t-body) + 1px), calc(134cqi / var(--n, 6))); line-height: 1.25; }
+.mo-cols .dt-val.word { font-size: min(var(--t-body), calc(134cqi / var(--n, 6))); }
+.tile ul.mo-foot { margin-top: 6px; }
+.tile ul.mo-foot li { display: flex; align-items: baseline; overflow: visible; white-space: normal; }
+.tile ul.mo-foot li::before { flex: none; }
+.mo-foot .mo-k { margin-inline-end: 6px; color: var(--muted); font-size: var(--t-sub); }
 .tiles-none { grid-column: 1 / -1; margin: 0; padding: var(--space-2); color: var(--muted); }  /* every tile hidden */
 .tile .sub .line { display: flex; column-gap: 0.3em; white-space: nowrap; }  /* 運動's and 勉強's: one to a line */
 .tile .sub .line .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }  /* cut short before the amount is */
@@ -21758,8 +21769,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     { key: "diet", label: "ダイエット", color: "var(--c-weight)", wide: true },
     { key: "move", label: "きょうの運動", color: "var(--c-workout)", icon: "workout", open: ["diet", "workout"], wide: true },
     { key: "routine", label: "ルーティーン", color: "var(--c-routine)" },
-    { key: "money", label: "家計簿", color: "var(--c-money)" },
-    { key: "job", label: "バイト", color: "var(--c-money)", icon: "money", open: ["money", "job"], wide: true },
+    // 家計簿's, 今月の予算's and バイト's tiles in one, お金 (the user's call, 2026-12-10: 案A), the three side by side as
+    // ダイエット's; its name opens 家計簿 at the part last shown (money, job: their keys left in a saved order, hidden list
+    // or 完了 read as お金's, mergedTile)
+    { key: "okane", label: "お金", color: "var(--c-money)", icon: "money", open: "money", wide: true },
     // (tsumi, つみかさね: the steps stacked, with つみねこ in its corner, taken out at the user's call, 2026-12-05,
     // tools/REMOVED.md. つみかさね's page and its blocks kept, the page from the menu; a saved order, hidden list or fold list
     // naming it left as it was, read past)
@@ -21773,10 +21786,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // comes after in the app's own order (バイト after 家計簿), or first when that is first
   const homePrefs = () => settings.get("home") || {};
   // ダイエット's tile took over 食事's, 運動's and からだ's (the user's call): it comes where the first of them was, and is
-  // hidden only if all three were
-  const DIET_TILES = ["meal", "workout", "weight"];
+  // hidden only if all three were. お金's took over 家計簿's, 今月の予算's and バイト's so (the user's call, 2026-12-10),
+  // and is opened today if one of them was (hpOpened)
+  const DIET_TILES = ["meal", "workout", "weight"], MONEY_TILES = ["money", "h3spend", "job"];
+  const mergedTile = (k) => (DIET_TILES.includes(k) ? "diet" : MONEY_TILES.includes(k) ? "okane" : k);
   function homeTileOrder() {
-    const saved = [...new Set((homePrefs().order || []).map((k) => (DIET_TILES.includes(k) ? "diet" : k)))].filter((k) => homeTile(k));
+    const saved = [...new Set((homePrefs().order || []).map(mergedTile))].filter((k) => homeTile(k));
     if (!saved.length) return HOME_TILES.map((t) => t.key);
     HOME_TILES.forEach((t, i) => {
       if (saved.includes(t.key)) return;
@@ -21788,7 +21803,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function homeHidden() {
     const h = new Set(homePrefs().hidden || []);
     if (DIET_TILES.every((k) => h.has(k))) h.add("diet");
-    for (const k of DIET_TILES) h.delete(k);
+    if (MONEY_TILES.every((k) => h.has(k))) h.add("okane");
+    for (const k of [...DIET_TILES, ...MONEY_TILES]) h.delete(k);
     return h;
   }
   const saveHomePrefs = (patch) => act(() => settings.set("home", { ...homePrefs(), ...patch, updatedAt: Date.now() }));
@@ -21821,6 +21837,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return el("button", { type: "button", class: "dt-col", style: `--part-c:var(--c-${part})`, onclick: () => openFromHome("diet", part) },
       el("span", { class: "dt-lbl" }, icon(part, 16), DIET_PARTS.find((p) => p.key === part).label),
       el("span", { class: "dt-val" + (/^[\d.,]+$/.test(big) ? "" : " word") }, big, unit ? el("small", {}, unit) : null),
+      sub ? el("span", { class: "sub dt-sub" }, sub) : null);
+  }
+  // お金's tile (the user's call, 2026-12-10: 案A): one of its three, its name in 家計簿's colour over what it has, opening
+  // 家計簿 at its part (家計簿 and 今月の予算 at 家計簿's, バイト at バイト's), as ダイエット's do theirs
+  function moneyCol(col, ic, name, part, big, unit, sub) {
+    return el("button", { type: "button", class: "dt-col", "data-col": col, style: "--part-c:var(--c-money)", onclick: () => openFromHome("money", part) },
+      el("span", { class: "dt-lbl" }, icon(ic, 16), el("span", {}, name)),
+      el("span", { class: "dt-val" + (/^[+−]?[\d.,]+$/.test(big) ? "" : " word") }, big, unit ? el("small", {}, unit) : null),
       sub ? el("span", { class: "sub dt-sub" }, sub) : null);
   }
   // ダイエット's three done for the day, as its tile's columns say them: からだ's 体重 put in, 食事 recorded, 運動's menu all
@@ -22088,6 +22112,17 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const jobPay = sum(jobs, (j) => paySummary(j, periodMonthOf(j, todayKey)).amount);
     const nextShift = shifts.items.filter((x) => x.date >= todayKey).sort((a, b) => a.date.localeCompare(b.date) || String(a.start).localeCompare(String(b.start)))[0];
     const wall = num(jobSet().wall), wallLeft = jobs.length && wall > 0 ? wall - yearPay(Number(todayKey.slice(0, 4))) : null;
+    // (お金's tile, 2026-12-10: 今月の予算's (h3Spend), and under the three a line a thing, each breaking between its parts:
+    // the next shift and how far there is to the year's 目安, as バイト's tile had them, the shift's with 次のバイト (案A);
+    // with no バイト先, how to begin)
+    const spend = h3Spend(), ph1 = (x) => el("span", { class: "phrase" }, x), ph = (...l) => l.map(ph1);
+    const moBig = [mon.items.length ? (bal > 0 ? "+" : bal < 0 ? "−" : "") + fmtN(Math.abs(bal)) : "まだ",
+      !spend ? "まだ" : spend.left < 0 ? "−" + fmtN(-spend.left) : fmtN(spend.left), jobs.length ? fmtN(jobPay) : "まだ"];
+    const moFoot = [
+      nextShift ? el("li", {}, el("span", {}, el("span", { class: "mo-k" }, "次のバイト"), ph1(nextShift.date === todayKey ? "きょう" : fmtShort(nextShift.date)), " ", ph1(`${nextShift.start}〜${nextShift.end}`))) : null,
+      wallLeft !== null ? el("li", { class: wallLeft < 0 ? "warn" : null }, el("span", {}, wallLeft >= 0 ? [ph1("1年の目安まで"), " ", ph1(`あと ${fmtYen(wallLeft)}`)] : [ph1("1年の目安を"), " ", ph1(`${fmtYen(-wallLeft)} こえています`)])) : null,
+      jobs.length ? null : el("li", {}, el("span", {}, ph("バイト先を決めると、", "給料の見込みが出ます"))),
+    ].filter(Boolean);
     // (the steps done, read for つみかさね's tile alone: gone with it, 2026-12-05)
     // ⑨ あしたの準備 (the user's call), from 20:00: a line a kind, [what, words] (⑧ きょうのふりかえり with it: taken out at
     // the user's call, 2026-12-02)
@@ -22118,10 +22153,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       homeTwo ? h2PrepTile() : null, homeTwo ? h2MissedTile() : null, // (きょう その2 ⑤④: none when there is nothing to say)
       // (天気, weatherTile: on つみかさね's page since the user's call, 2026-12-09, tsTilesRender)
       tile("move", mvRows.length ? String(mvRows.filter((r) => r.done).length) : "休み", mvRows.length ? `/ ${mvRows.length}` : null, null, mvList),
-      jobs.length ? tile("job", fmtN(jobPay), "円", `${Number(jobYm.slice(5))}月分の見込み`, nextShift || wallLeft !== null ? el("ul", {},
-        nextShift ? el("li", {}, `${nextShift.date === todayKey ? "きょう" : fmtShort(nextShift.date)} ${nextShift.start}〜${nextShift.end}`) : null,
-        wallLeft !== null ? el("li", { class: wallLeft < 0 ? "warn" : null }, wallLeft >= 0 ? `1年の目安まで あと ${fmtYen(wallLeft)}` : `1年の目安を ${fmtYen(-wallLeft)} こえています`) : null) : null)
-        : tile("job", "まだ", null, "バイト先を決めると、給料の見込みが出ます"),
+      // (バイト: お金's right one since the user's call, 2026-12-10, below)
       // its big number every ToDo to do, as ToDo's ぜんぶ counts them (the user's call, 2026-12-07: what was to do by today
       // till then, 「件 きょうまで」; its きょうまで, and with no ToDo at all the 「まだありません」 under it, taken out,
       // tools/REMOVED.md); 期限切れ under it, すべて完了 with none left; the lines kept short enough for half a row
@@ -22149,9 +22181,17 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       // at the user's call, 2026-12-03, tools/REMOVED.md), the tile its head alone
       tile("routine", rts.length ? String(rts.length - rtLeft.length) : null, rts.length ? `/ ${rts.length}` : null,
         null, routineTileList(rts, rtDone)),
-      // this month's balance, 収入 less 支出, signed, and nothing under it (the user's call: the month's 支出 showed, with a line
-      // of 支出・収入・きょう); まだ while the month has nothing in it (the user's call: not 0 円)
-      tile("money", mon.items.length ? (bal > 0 ? "+" : bal < 0 ? "−" : "") + fmtN(Math.abs(bal)) : "まだ", mon.items.length ? "円" : null),
+      // お金 (the user's call, 2026-12-10: 案A): 家計簿's, 今月の予算's and バイト's tiles in one, side by side, each opening
+      // 家計簿 at its part. 家計簿: this month's balance, 収入 less 支出, signed, and nothing under it (the user's call: the
+      // month's 支出 showed, with a line of 支出・収入・きょう); まだ while the month has nothing in it (the user's call: not 0
+      // 円). 今月の予算: what can still be spent, as its tile had it; まだ with no budget. バイト: this month's pay as it
+      // stands, まだ with no バイト先 (the three: moBig, the longest's length --n, sizing them alike). Under them, moFoot
+      tile("okane", null, null, null, [el("div", { class: "dt-cols mo-cols", style: `--n:${Math.max(...moBig.map((x) => x.length))}` },
+        moneyCol("book", "money", "家計簿", "book", moBig[0], mon.items.length ? "円" : null),
+        moneyCol("budget", "cart", ph("今月の", "予算"), "book", moBig[1], spend ? "円" : null,
+          !spend ? null : spend.left < 0 ? (spend.next ? ph("給料日までの", "予算を", "こえています") : ph("今月の予算を", "こえています")) : spend.next ? ph("給料日", `（${fmtMD(spend.next)}）まで`, "あと使える") : null),
+        moneyCol("job", "ex-side", "バイト", "job", moBig[2], jobs.length ? "円" : null, jobs.length ? ph(`${Number(jobYm.slice(5))}月分の`, "見込み") : null)),
+        moFoot.length ? el("ul", { class: "mo-foot" }, moFoot) : null]),
       // 目標: no counts, as on its page (the user's call); the goal due soonest and the days left to it. With no goal at all,
       // まだ alone (the words under it, 「目標を立ててみましょう。」: taken out at the user's call, 2026-12-07, tools/REMOVED.md;
       // 「新しい目標を立ててみましょう。」, with goals and none of them to come, kept)
@@ -25150,7 +25190,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 13:18"; // 5c7a20c5 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 15:44"; // efb56b0c (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -52807,10 +52847,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     put("h2Done", h2DoneMode()); put("h2AmFrom", atMin(w.am)); put("h2AmTo", atMin(w.amTo)); put("h2PmFrom", atMin(w.pm));
   }
 
-  // ② each tile half a row or a whole one (the user's call); those made to take a row (ダイエット's three,
+  // ② each tile half a row or a whole one (the user's call); those made to take a row (ダイエット's three, お金's (2026-12-10),
   // the lists of あしたの準備, きょうの運動 and きょうの準備; ふりかえり's, till it was taken out, 2026-12-02) keep
   // theirs. ToDo, a whole row while it lists them (自動), unless set
-  const H2_FIXED = ["tomorrow", "diet", "move", "prep"];
+  const H2_FIXED = ["tomorrow", "diet", "move", "prep", "okane"];
   function h2CanSize(k) { return !!homeTile(k) && !H2_FIXED.includes(k); }
   function h2Size(k) { const v = (homePrefs().size || {})[k]; return v === "wide" || v === "half" ? v : null; }
   function h2Wide(k, dflt) { if (!h2CanSize(k)) return dflt; const v = h2Size(k); return v ? v === "wide" : dflt; }
@@ -53096,8 +53136,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ⑧ 次にすること was taken out at the user's call (2026-11-27, tools/REMOVED.md): its key left in the saved order is passed over
   const H3_TILES = [
     // (⑥ h3line, きょうのタイムライン: on つみかさね's page now, the user's call, 2026-12-09: TS_TILES)
-    // (its name 今月の予算: the user's call, 2026-12-07, 使えるお金 till then)
-    { key: "h3spend", label: "今月の予算", color: "var(--c-money)", icon: "money", open: "money" }, // (その4: a name that fits half a row)
+    // (⑦ h3spend, 今月の予算 (its name since the user's call, 2026-12-07, 使えるお金 till then): in お金's tile, its middle
+    // one, since the user's call, 2026-12-10 (案A). Its key left in a saved order, hidden list or 完了 read as お金's)
     // (① h3time, the year's ring, its name the year it is, 「2026年」: on つみかさね's page now, the user's call, 2026-12-09:
     // TS_TILES)
   ];
@@ -53252,7 +53292,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑦ what can still be spent: the budget less what was spent in its time, as 家計簿's 予算 bar has it (the month's, or
   // from the last 給料日 to the next when the budget is set so). Today's share of it before; the rest since the user's
-  // call (2026-11-18). 家計簿's monthlyBudget, paydays and monthSummary only called
+  // call (2026-11-18). 家計簿's monthlyBudget, paydays and monthSummary only called. (お金's tile's middle one since
+  // 2026-12-10; called from renderHome, so a function declaration)
   function h3Spend() {
     const budget = monthlyBudget();
     if (!(budget > 0)) return null;
@@ -53260,15 +53301,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const spent = byPay ? sum(expenses.items.filter((e) => e.kind !== "in" && e.date >= (pd.last || ym + "-01") && e.date < pd.next), (e) => num(e.amount)) : num(monthSummary(ym).out);
     return { budget, spent, left: budget - spent, next: byPay ? pd.next : null };
   }
-  function h3SpendTile() {
-    const s = h3Spend();
-    // (with no budget, まだ alone: 「家計簿で毎月の予算を決めると、今月あといくら使えるかが出ます」 under it taken out at the
-    // user's call, 2026-12-07, tools/REMOVED.md)
-    if (!s) return tile("h3spend", "まだ", null, null);
-    // (the number alone with a month's budget: 「今月あと使える」 under it taken out at the user's call, 2026-12-07,
-    // tools/REMOVED.md; 「給料日（○/○）まであと使える」 from a payday's budget, and over it 「…予算をこえています」, kept)
-    return tile("h3spend", s.left < 0 ? "−" + fmtN(-s.left) : fmtN(s.left), "円", s.left < 0 ? `${s.next ? "給料日までの" : "今月の"}予算をこえています` : s.next ? `給料日（${fmtMD(s.next)}）まであと使える` : null);
-  }
+  // (its tile, h3SpendTile: お金's middle one since the user's call, 2026-12-10, saying what it said: まだ with no budget
+  // (「家計簿で毎月の予算を決めると、今月あといくら使えるかが出ます」 under it taken out at the user's call, 2026-12-07,
+  // tools/REMOVED.md), the number alone with a month's budget (「今月あと使える」 under it taken out then), 「給料日（○/○）
+  // まであと使える」 from a payday's budget, and over it 「…予算をこえています」)
 
   // ⑧ 次にすること (the one thing to do now: a plan going on or within the hour, else a ToDo late or due today, else what
   // of ルーティーン is left, else ひと休み): taken out at the user's call (2026-11-27, tools/REMOVED.md). It read the records only
@@ -53329,9 +53365,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       "aria-label": `${x.name}${x.done ? "（済み）" : "を記録"}`, onclick: (ev) => h3RecGo(x.k, ev.detail === 0) }, x.done ? icon("check", 14) : icon("plus", 14), x.name))), h3RecsSetBtn("毎日記録するものを選ぶ")]);
   }
 
-  // the tiles on きょう (⑩, ⑤, ④, ① and ⑥ on つみかさね's page: tsTilesRender; ⑧ taken out)
+  // the tiles on きょう (⑩, ⑤, ④, ① and ⑥ on つみかさね's page: tsTilesRender; ⑧ taken out; ⑦ in お金's tile, 2026-12-10):
+  // none now
   function h3Tiles() {
-    return [h3SpendTile()];
+    return [];
   }
 
   // in the gear's sheet, under その2's: その4's settings go after it (its word on the water tile went with ②, 2026-11-20)
@@ -53485,8 +53522,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // h3line, きょうのタイムライン, in シンプル, 予定とToDo and 記録をしっかり, and their names in their words: on つみかさね's
     // page since the user's call, 2026-12-09)
     ["simple", "シンプル", "ToDo", ["todo"]],
-    ["plan", "予定とToDo", "ToDo・バイト", ["todo", "job"]], // (countdown: at the calendar's foot, 2026-11-27) // (h4week, これから1週間, and h3now, 次にすること: taken out, 2026-11-27)
-    ["rec", "記録をしっかり", "ダイエット・日記・勉強・ルーティーン・家計簿・睡眠など", ["todo", "diet", "move", "journal", "study", "routine", "money", "h4sleep"]], // (きょうの記録: on つみかさね's page, 2026-11-26, and 続けている記録, 2026-11-27; つみかさね's tile taken out, 2026-12-05)
+    ["plan", "予定とToDo", "ToDo・お金", ["todo", "okane"]], // (バイト's tile, 「ToDo・バイト」: in お金's since 2026-12-10) // (countdown: at the calendar's foot, 2026-11-27) // (h4week, これから1週間, and h3now, 次にすること: taken out, 2026-11-27)
+    ["rec", "記録をしっかり", "ダイエット・日記・勉強・ルーティーン・お金・睡眠など", ["todo", "diet", "move", "journal", "study", "routine", "okane", "h4sleep"]], // (家計簿's tile, 「…ルーティーン・家計簿・睡眠など」: in お金's since 2026-12-10) // (きょうの記録: on つみかさね's page, 2026-11-26, and 続けている記録, 2026-11-27; つみかさね's tile taken out, 2026-12-05)
     ["all", "ぜんぶ", "すべてのタイルを出す", null],
   ];
   const H5_ALWAYS = ["tomorrow", "prep", "missed", "h5yday"];
@@ -53847,7 +53884,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   var homeParted = false, homePart = "todo", hpStays = new Map(), hpTimer = 0;
   function hpOpened() {
     const v = settings.get("homeDone");
-    return new Set(v && v.day === todayKey && Array.isArray(v.keys) ? v.keys.filter((k) => typeof k === "string" && homeTile(k)) : []);
+    return new Set(v && v.day === todayKey && Array.isArray(v.keys) ? v.keys.filter((k) => typeof k === "string").map(mergedTile).filter((k) => homeTile(k)) : []); // (家計簿's, 今月の予算's or バイト's: お金's, 2026-12-10)
   }
   function hpOpen(k) {
     const s = hpOpened();
@@ -53864,10 +53901,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (k === "move") return workouts.items.some((w) => w.date === d);
     if (k === "diet") return dietDayDone(d); // (its three all done: the user's call, 2026-12-04)
     if (k === "routine") return routineDone(d).size > 0;
-    if (k === "money") return mo2ZeroDays().has(d) || expenses.items.some((x) => x.date === d && !x.fixed); // (a 固定費 put in by itself not one)
+    if (k === "okane") return mo2ZeroDays().has(d) || expenses.items.some((x) => x.date === d && !x.fixed) || shifts.items.some((x) => hpToday(x.createdAt)); // (家計簿's, a 固定費 put in by itself not one, or バイト's シフト: お金's three in one, 2026-12-10)
     if (k === "todo") return todos.items.some((t) => t.done && doneDay(t) === d);
     // (calendar, きょうの予定's, a plan put in today: gone with its tile, 2026-12-03)
-    if (k === "job") return shifts.items.some((x) => hpToday(x.createdAt));
     if (k === "goal") return goals.items.some((g) => hpToday(g.createdAt) || moveDays(g).has(d));
     // (prep, きょうの準備, by its 持ち物・準備 checked today: taken out with it, 2026-12-07)
     if (k === "h4sleep") { const x = bd2Day(d), n = bd2Day(addDays(d, 1)); return !!(x && isHm(x.wake || "")) || !!(n && isHm(n.bed || "")); } // (this morning's wake, or tonight's bed, the next day's, both put in in からだ since おはよう and おやすみ were taken out (2026-11-25, 2026-11-26): last night's, on today's, was put in yesterday)

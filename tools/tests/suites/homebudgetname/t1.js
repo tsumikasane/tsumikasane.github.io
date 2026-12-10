@@ -3,7 +3,9 @@
 // its name 今月の予算, 使えるお金 nowhere (the tile's head, the gear's list of tiles, its menu; このタイルについて taken out, 2026-12-07). With a
 // month's budget, the number alone, no 「今月あと使える」 under it; over it, 「今月の予算をこえています」, and from a payday,
 // 「給料日（12/25）まであと使える」, kept; with no budget, its name and まだ alone. Its name opens 家計簿. 320 wide: the same,
-// no sideways scroll. No errors; the real notification server never asked
+// no sideways scroll. No errors; the real notification server never asked. (Its tile: お金's 今月の予算 since the user's
+// call, 2026-12-10, homeokane: 家計簿's, 今月の予算's and バイト's in one, お金 in the gear's list and its menu; looked at
+// there, its name the column's, the column opening 家計簿)
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
 const { toTile } = require("../homeparts/parts");
@@ -11,7 +13,7 @@ let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const J = JSON.stringify;
 const wait = (p, ms) => p.waitForTimeout(ms);
-const NAME = "今月の予算", OLD = "使えるお金", GONE = "今月あと使える", TILE = '#homeTiles > .tile[data-tile="h3spend"]';
+const NAME = "今月の予算", OLD = "使えるお金", GONE = "今月あと使える", TILE = '#homeTiles > .tile[data-tile="okane"]', COL = `${TILE} .dt-col[data-col="budget"]`;
 const T = (d) => Date.parse(`${d}T12:00:00+09:00`);
 const spent = (n) => [{ id: "x1", date: "2026-12-05", kind: "out", category: "食費", amount: n, createdAt: T("2026-12-05") }];
 const MONTH = (n) => ({ settings: [{ id: "budget", monthly: 60000 }], expenses: spent(n) });
@@ -27,34 +29,34 @@ async function device(b, data = {}, o = {}) {
   await seed(p, data, "home"); await wait(p, 1000);
   return p;
 }
-// the tile: what is in it (its parts), its name and its head's label, its number and unit, the line under it; the words
-// gone and the old name anywhere on the page; sideways scroll
+// お金's 今月の予算: what is in it (its parts), its name, its number and unit, the line under it; the words gone and the
+// old name anywhere on the page; sideways scroll
 async function money(p) {
-  await toTile(p, "h3spend");
-  return p.evaluate(({ GONE, OLD, TILE }) => {
-    const x = document.querySelector(TILE);
-    if (!x) return null;
-    const big = x.querySelector(":scope > .big"), page = document.body.innerText;
-    return { kids: [...x.children].map((c) => c.classList[0]), name: x.querySelector(".tile-head .lbl")?.textContent ?? null,
-      label: x.querySelector(".tile-head")?.getAttribute("aria-label") ?? null,
+  await toTile(p, "okane");
+  return p.evaluate(({ GONE, OLD, TILE, COL }) => {
+    const x = document.querySelector(TILE), c = document.querySelector(COL);
+    if (!x || !c) return null;
+    const big = c.querySelector(".dt-val"), page = document.body.innerText;
+    return { kids: [...c.children].map((e) => e.classList[0]), name: c.querySelector(".dt-lbl")?.textContent ?? null,
       big: big ? [...big.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("") : null, unit: big?.querySelector("small")?.textContent ?? null,
-      sub: x.querySelector(":scope > .sub")?.textContent ?? null, said: page.includes(GONE) || x.textContent.includes(GONE),
+      sub: c.querySelector(".dt-sub")?.textContent ?? null, said: page.includes(GONE) || x.textContent.includes(GONE),
       old: page.includes(OLD) || x.textContent.includes(OLD), side: document.documentElement.scrollWidth - innerWidth };
-  }, { GONE, OLD, TILE });
+  }, { GONE, OLD, TILE, COL });
 }
-const named = (t) => !!t && t.name === NAME && t.label === NAME + "を開く" && !t.old && !t.said && t.side <= 0;
-// the gear's つみあげるのタイル: the tile's row, its name; 使えるお金 anywhere in the list
+const named = (t) => !!t && t.name === NAME && !t.old && !t.said && t.side <= 0;
+const BARE = ["dt-lbl", "dt-val"];
+// the gear's つみあげるのタイル: お金's row, its name; 今月の予算's row (none since 2026-12-10); 使えるお金 anywhere in the list
 async function listed(p) {
   await p.click("#homeSettings"); await wait(p, 700);
-  const r = await p.evaluate((OLD) => ({ name: document.querySelector('#tileList li[data-key="h3spend"] .tname')?.firstChild?.textContent ?? null,
-    old: (document.getElementById("tileList")?.textContent || "").includes(OLD) }), OLD);
+  const r = await p.evaluate((OLD) => ({ name: document.querySelector('#tileList li[data-key="okane"] .tname')?.firstChild?.textContent ?? null,
+    own: !!document.querySelector('#tileList li[data-key="h3spend"]'), old: (document.getElementById("tileList")?.textContent || "").includes(OLD) }), OLD);
   await p.locator("#sheetDone").click(); await wait(p, 600);
   return r;
 }
 // its menu (a long press): the words over it and its buttons (its このタイルについて: taken out at the user's call,
 // 2026-12-07, homenoabout)
 async function menu(p) {
-  await toTile(p, "h3spend");
+  await toTile(p, "okane");
   await p.evaluate((TILE) => document.querySelector(TILE).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), TILE); await wait(p, 400);
   const msg = await p.evaluate(() => document.getElementById("h2TileMsg")?.textContent ?? null);
   const items = await p.evaluate(() => [...document.querySelectorAll("#h2TileGroup button")].map((x) => x.textContent));
@@ -69,20 +71,20 @@ async function menu(p) {
   // 1. 393 wide, a month's budget of 60,000, 20,000 spent: 今月の予算, 40,000 円 alone (no 「今月あと使える」); 使えるお金 nowhere
   const p = await device(b, MONTH(20000));
   let t = await money(p);
-  ok(named(t) && J(t.kids) === J(["tile-head", "big"]) && t.big === "40,000" && t.unit === "円" && t.sub === null,
-    "1. 今月の予算: 40,000 円 alone, no 「今月あと使える」 (使えるお金 nowhere)", t);
+  ok(named(t) && J(t.kids) === J(BARE) && t.big === "40,000" && t.unit === "円" && t.sub === null,
+    "1. 今月の予算 (お金's): 40,000 円 alone, no 「今月あと使える」 (使えるお金 nowhere)", t);
 
   // 2. the gear's list of tiles and its menu: 今月の予算 (its このタイルについて: taken out at the user's call, 2026-12-07)
   const l = await listed(p);
-  ok(l.name === NAME && !l.old, "2. the gear's list of tiles: 今月の予算 (no 使えるお金)", l);
+  ok(l.name === "お金" && !l.own && !l.old, "2. the gear's list of tiles: お金 (今月の予算's own row gone with its tile; no 使えるお金)", l);
   const m = await menu(p);
-  ok(m.msg === `「${NAME}」のタイル` && !m.items.includes("このタイルについて") && m.items.includes("タイルの設定") && !m.guide, "2. its menu: 今月の予算, no このタイルについて (taken out)", m);
+  ok(m.msg === "「お金」のタイル" && !m.items.includes("このタイルについて") && m.items.includes("タイルの設定") && !m.guide, "2. its menu: お金's, no このタイルについて (taken out)", m);
 
-  // 3. its name: 家計簿, as before
-  await toTile(p, "h3spend");
-  await p.click(`${TILE} .tile-head`); await wait(p, 900);
-  const on = await p.evaluate(() => document.documentElement.dataset.tab);
-  ok(on === "money", "3. its name opens 家計簿", on);
+  // 3. 今月の予算: 家計簿, as before
+  await toTile(p, "okane");
+  await p.click(COL); await wait(p, 900);
+  const on = await p.evaluate(() => [document.documentElement.dataset.tab, document.querySelector('#moneyParts button[aria-pressed="true"]')?.dataset.part ?? null]);
+  ok(J(on) === J(["money", "book"]), "3. 今月の予算 opens 家計簿", on);
 
   // 4. 70,000 spent: −10,000 円, 「今月の予算をこえています」 kept
   const q = await device(b, MONTH(70000));
@@ -97,12 +99,12 @@ async function menu(p) {
   // 6. no budget: 今月の予算 and まだ alone
   const s = await device(b);
   t = await money(s);
-  ok(named(t) && J(t.kids) === J(["tile-head", "big"]) && t.big === "まだ" && t.unit === null && t.sub === null, "6. no budget: 今月の予算 and まだ alone", t);
+  ok(named(t) && J(t.kids) === J(BARE) && t.big === "まだ" && t.unit === null && t.sub === null, "6. no budget: 今月の予算 and まだ alone", t);
 
   // 7. 320 wide, a month's budget: as at 1, no sideways scroll
   const w = await device(b, MONTH(20000), { viewport: { width: 320, height: 700 } });
   t = await money(w);
-  ok(named(t) && J(t.kids) === J(["tile-head", "big"]) && t.big === "40,000" && t.unit === "円" && t.sub === null, "7. 320 wide: 今月の予算, 40,000 円 alone; no sideways scroll", t);
+  ok(named(t) && J(t.kids) === J(BARE) && t.big === "40,000" && t.unit === "円" && t.sub === null, "7. 320 wide: 今月の予算, 40,000 円 alone; no sideways scroll", t);
 
   // 8. no errors; the real notification server never asked
   const all = [p, q, r, s, w];

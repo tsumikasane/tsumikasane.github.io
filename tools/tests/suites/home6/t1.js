@@ -70,8 +70,10 @@ async function open(b, when) {
   // kept), money as it is
   ok(!(await p.$("#h6MoreBtn, .h6-hide-btn")) && !/数字をかくす|数字を出す/.test(await homeText(p)), "④ no 数字をかくす (taken out), no その他");
   await p.evaluate((P) => localStorage.setItem(P + "h6hide", "1"), P); await p.reload(); await p.waitForTimeout(1000);
-  await toTile(p, "money"); // (きょう まだ・完了, 2026-11-25: a tile with its record put in today, or opened, is in 完了)
-  const bl = await p.$eval('.tile[data-tile="money"] .big', (x) => [getComputedStyle(x).filter, x.getAttribute("aria-hidden")]);
+  // (きょう まだ・完了, 2026-11-25: a tile with its record put in today, or opened, is in 完了. 家計簿's tile: お金's 家計簿
+  // since the user's call, 2026-12-10, homeokane)
+  await toTile(p, "okane");
+  const bl = await p.$eval('.tile[data-tile="okane"] .dt-col[data-col="book"] .dt-val', (x) => [getComputedStyle(x).filter, x.getAttribute("aria-hidden")]);
   ok(!(await p.$eval("#homeTiles", (g) => g.classList.contains("h6-hide"))) && !(await p.$("#homeTiles > .tile.h6-secret")) && !bl[0].includes("blur") && bl[1] === null && !(await p.$("#h6ShowBtn")),
     "④ hidden before on this device: money as it is, out of no one's way, no 数字を出す", bl);
   ok((await p.evaluate((P) => localStorage.getItem(P + "h6hide"), P)) === "1", "④ what the device kept: left as it is");

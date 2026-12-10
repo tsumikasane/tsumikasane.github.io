@@ -7,7 +7,8 @@
 // ring, 「きょうが最後の日」 nowhere on the page. No sideways scroll (393 and 320 wide); no errors; the real notification
 // server never asked
 // (天気 and きょうのタイムライン on つみかさね's page since the user's call, 2026-12-09: シンプル 「ToDo」, pressed, ToDo alone;
-// 予定とToDo 「ToDo・バイト」; the timeline looked at there, its head to カレンダー at today as before)
+// 予定とToDo 「ToDo・バイト」; the timeline looked at there, its head to カレンダー at today as before. 家計簿's, 予算の残り's and
+// バイト's tiles in one, お金, since the user's call, 2026-12-10, homeokane: its three 「まだ」 kept; 予定とToDo 「ToDo・お金」)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { part, toTile, allTiles } = require("../homeparts/parts");
@@ -46,8 +47,10 @@ const shut = async (p) => { await p.click("#sheetCancel").catch(() => {}); await
   let t = await tileOf(p, "routine");
   ok(t && t.text === "ルーティーン" && t.big === null && !t.rows.length, "1. ルーティーン's tile with no item today: its head alone, no 「まだ」", t);
   const kept = {};
-  for (const k of ["journal", "study", "money"]) { await toTile(p, k); kept[k] = (await tileOf(p, k))?.big ?? null; }
-  ok(Object.values(kept).every((x) => x === "まだ"), "2. 日記's, 勉強's and 家計簿's 「まだ」 kept (つみかさね's tile taken out, 2026-12-05)", kept);
+  for (const k of ["journal", "study"]) { await toTile(p, k); kept[k] = (await tileOf(p, k))?.big ?? null; }
+  await toTile(p, "okane");
+  kept.okane = await p.$$eval('#homeTiles > .tile[data-tile="okane"] .dt-col .dt-val', (l) => l.map((x) => x.textContent.trim()).join(","));
+  ok(kept.journal === "まだ" && kept.study === "まだ" && kept.okane === "まだ,まだ,まだ", "2. 日記's, 勉強's and お金's (家計簿, 今月の予算, バイト) 「まだ」 kept (つみかさね's tile taken out, 2026-12-05; お金 since 2026-12-10)", kept);
   ok(!(await wide(p)), "3. no sideways scroll");
   await toTile(p, "routine");
   await p.locator('#homeTiles > .tile[data-tile="routine"]').scrollIntoViewIfNeeded();
@@ -67,8 +70,8 @@ const shut = async (p) => { await p.click("#sheetCancel").catch(() => {}); await
   // ---- 6–10. the gear's タイルの見本
   await q.click("#homeSettings"); await wait(q, 700);
   const sets = await q.evaluate(() => [...document.querySelectorAll("#h5Set [data-set]")].map((x) => [x.dataset.set, x.querySelector(".h5-set-name")?.firstChild?.textContent ?? "", x.querySelector("small")?.textContent ?? ""]));
-  ok(JSON.stringify(sets) === JSON.stringify([["simple", "シンプル", "ToDo"], ["plan", "予定とToDo", "ToDo・バイト"], ["rec", "記録をしっかり", "ダイエット・日記・勉強・ルーティーン・家計簿・睡眠など"], ["all", "ぜんぶ", "すべてのタイルを出す"]]),
-    "6. タイルの見本: シンプル 「ToDo」 and 予定とToDo 「ToDo・バイト」 (天気 and きょうのタイムライン on つみかさね's page since 2026-12-09), the others as before", sets);
+  ok(JSON.stringify(sets) === JSON.stringify([["simple", "シンプル", "ToDo"], ["plan", "予定とToDo", "ToDo・お金"], ["rec", "記録をしっかり", "ダイエット・日記・勉強・ルーティーン・お金・睡眠など"], ["all", "ぜんぶ", "すべてのタイルを出す"]]),
+    "6. タイルの見本: シンプル 「ToDo」 and 予定とToDo 「ToDo・お金」 (天気 and きょうのタイムライン on つみかさね's page since 2026-12-09; お金 since 2026-12-10), the others as before", sets);
   ok(!(await wide(q)), "6. the gear: no sideways scroll");
   await q.locator("#h5Set").scrollIntoViewIfNeeded();
   await q.screenshot({ path: out + "/homeoffer-sets.png" });
@@ -91,7 +94,7 @@ const shut = async (p) => { await p.click("#sheetCancel").catch(() => {}); await
   await q.click('#h5Set [data-set="all"]'); await wait(q, 500);
   await shut(q);
   const every = await allTiles(q);
-  ok(["todo", "journal", "study", "routine", "money", "goal"].every((k) => every.includes(k)) && !["h3time", "weather", "h3line"].some((k) => every.includes(k)), "10. ぜんぶ pressed: every tile back (the year's ring, 天気 and きょうのタイムライン on つみかさね's page since 2026-12-09)", every);
+  ok(["todo", "journal", "study", "routine", "okane", "goal"].every((k) => every.includes(k)) && !["h3time", "weather", "h3line"].some((k) => every.includes(k)), "10. ぜんぶ pressed: every tile back (the year's ring, 天気 and きょうのタイムライン on つみかさね's page since 2026-12-09)", every);
   ok(!q.errs.length && !q.real.length, "no page errors there, the real notification server never asked", { errs: q.errs, real: q.real });
 
   // ---- 11. 2026-12-31 22:00, the year's last day: 「99%」 alone, no 「きょうが最後の日」 (the tile on つみかさね's page since
