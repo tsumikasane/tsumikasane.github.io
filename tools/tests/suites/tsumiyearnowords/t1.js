@@ -14,7 +14,7 @@ const today = "2026-12-09", T = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
 const WORDS = "記録すると、2026年の合計がここに出ます";
 const MEALS = [{ id: "m1", date: today, slot: "朝食", text: "パンとたまご", createdAt: T(today, "08:00") }];
 const JOURNAL = [{ id: "2026-12-07", date: "2026-12-07", text: "よく歩いた", createdAt: T("2026-12-07", "21:00") }];
-const ORDER = "h3recs,h3week,h5month,h5year,h5since,h3streak,h3time"; // (h5month, 今月のまとめ: added 2026-12-09, tsumimonth; h3time, the year's ring: from つみあげる, the same day, tsumiyearring)
+const ORDER = "h3recs,tssum,h5since,h3streak,h3time,weather,h3line,h4memo,h5links"; // (h5month, 今月のまとめ: added 2026-12-09, tsumimonth; tssum, まとめ: 今週・今月・ことしのまとめ in one, 2026-12-10, tsumisum; h3time, the year's ring: from つみあげる, the same day, tsumiyearring; 天気・きょうのタイムライン・メモ・リンク: from つみあげる, 2026-12-09, tsumimoved)
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
 async function device(b, opts = {}) {
@@ -27,17 +27,19 @@ async function device(b, opts = {}) {
   return p;
 }
 // the tile as it shows: the words anywhere on the page, what it holds, how far its bottom is below its name, its rows; the
-// tiles' order; the tiles beside it with none
+// tiles' order; the tiles beside it with none. (まとめ's ことし since the user's call, 2026-12-10: 今週・今月・ことしのまとめ in
+// one, tsumisum: ことし pressed, what is under 今週・今月・ことし and how far the tile's bottom is below them)
 const look = (p) => p.evaluate((W) => {
-  const tile = document.querySelector('#tsTiles [data-tile="h5year"]');
+  const tile = document.querySelector('#tsTiles [data-tile="tssum"]');
   if (!tile) return null;
-  const r = tile.getBoundingClientRect(), head = tile.querySelector(".tile-head");
+  tile.querySelector('[data-sum="year"]')?.click();
+  const r = tile.getBoundingClientRect(), head = tile.querySelector(".ts-sum-seg");
   const tx = (k) => document.querySelector(`#tsTiles [data-tile="${k}"]`)?.innerText.replace(/\s+/g, "") || "";
   return {
     tab: document.documentElement.dataset.tab,
     words: document.body.innerText.includes(W) || document.body.innerText.includes("の合計がここに出ます"),
     text: tile.innerText.replace(/\s+/g, ""),
-    kids: tile.children.length, sub: !!tile.querySelector(".sub"), big: !!tile.querySelector(".big"),
+    kids: tile.querySelector(".ts-sum-body")?.children.length ?? -1, sub: !!tile.querySelector(".sub"), big: !!tile.querySelector(".big"),
     rows: [...tile.querySelectorAll(".h5-year li")].map((li) => li.innerText.replace(/\s+/g, "")),
     below: head ? Math.round(r.bottom - head.getBoundingClientRect().bottom) : null,
     order: [...document.querySelectorAll("#tsTiles > .tile")].map((t) => t.dataset.tile).join(),
@@ -48,7 +50,7 @@ const look = (p) => p.evaluate((W) => {
 }, WORDS);
 // nothing this year: the name alone, nothing under it but the tile's own padding; where it was; the tiles beside it with
 // none (their like words taken out too)
-const empty = (s) => !!s && s.tab === "tsumi" && !s.words && s.text === "ことしのまとめ" && s.kids === 1 && !s.sub && !s.big && !s.rows.length
+const empty = (s) => !!s && s.tab === "tsumi" && !s.words && s.text === "まとめ今週今月ことし" && s.kids === 0 && !s.sub && !s.big && !s.rows.length
   && s.below >= 0 && s.below <= 20 && s.order === ORDER && s.streak && s.since && !s.wide;
 (async () => {
   const b = await chromium.launch();
@@ -64,7 +66,7 @@ const empty = (s) => !!s && s.tab === "tsumi" && !s.words && s.text === "こと�
   p = await device(b);
   await seed(p, { meals: MEALS, journal: JOURNAL }, "tsumi"); await wait(p, 1200);
   s = await look(p);
-  ok(!!s && s.tab === "tsumi" && s.text.startsWith("ことしのまとめ") && s.rows.includes("記録した日2日") && s.rows.includes("日記1日") && !s.words && s.order === ORDER && !s.wide,
+  ok(!!s && s.tab === "tsumi" && s.text.startsWith("まとめ今週今月ことし") && s.rows.includes("記録した日2日") && s.rows.includes("日記1日") && !s.words && s.order === ORDER && !s.wide,
     "2. records this year: the sums as before (記録した日 2日, 日記 1日); no words", s);
   const meals = await ls(p, "meals"), journal = await ls(p, "journal");
   ok(meals.length === 1 && meals[0].text === "パンとたまご" && journal.length === 1 && journal[0].text === "よく歩いた", "2. the records as they were", { meals, journal });

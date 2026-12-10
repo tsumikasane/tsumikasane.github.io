@@ -32,7 +32,7 @@ const lsOf = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(
   // 2026年 (2026-12-09, tsumiyearring): on つみかさね's page, ④ then ① under the others, not on きょう; ⑥ きょうのタイムライン
   // after them there (with 天気, メモ and リンク: the user's call, 2026-12-09, tsumimoved)
   const onTs = await p.$$eval("#tsTiles > .tile", (l) => l.map((t) => t.dataset.tile));
-  ok(!keys.includes("h3recs") && !keys.includes("h3week") && !keys.includes("h3streak") && !keys.includes("h3time") && onTs.includes("h3recs") && onTs.includes("h3week") && onTs.join().includes("h3streak,h3time,weather,h3line"), "⑤⑩④①⑥ on つみかさね's page, not on きょう", { keys, onTs });;
+  ok(!keys.includes("h3recs") && !keys.includes("h3week") && !keys.includes("tssum") && !keys.includes("h3streak") && !keys.includes("h3time") && onTs.includes("h3recs") && onTs.includes("tssum") && !onTs.includes("h3week") && onTs.join().includes("h3streak,h3time,weather,h3line"), "⑤⑩④①⑥ on つみかさね's page, not on きょう", { keys, onTs });;
   // ① time: the year alone, as a ring (きょう・今週・今月 taken out at the user's call, 2026-11-23, tools/REMOVED.md); its tile
   // on つみかさね's page since 2026-12-09
   const pr = await H(p, "prog", "2026-11-14T12:00:00+09:00");
@@ -55,7 +55,8 @@ const lsOf = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(
   // ⑤ week (Sunday first, as the app starts): 11/08〜11/14 against 11/01〜11/07
   const wk = await H(p, "week");
   ok(wk.days === 7 && wk.now.study === 90 && wk.was.study === 45 && wk.now.move === 2 && wk.was.move === 1 && wk.now.spend === 800 && wk.was.spend === 20000 && wk.now.done === 1, "⑤ this week and last", wk);
-  ok((await tileTxt(p, "h3week")).includes("勉強1時間30分先週45分"), "⑤ its tile", await tileTxt(p, "h3week"));
+  // (its tile, まとめ's 今週 since the user's call, 2026-12-10: 今週・今月・ことしのまとめ in one, 今週 at first, tsumisum)
+  ok((await tileTxt(p, "tssum")).includes("勉強1時間30分先週45分"), "⑤ its tile, まとめ's 今週", await tileTxt(p, "tssum"));
   // ⑥ timeline
   const ln = await tileTxt(p, "h3line");
   // (案C since the user's call, 2026-12-10, tsumilinec: the next big, the minutes to it, the others to come under it)

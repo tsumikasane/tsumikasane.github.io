@@ -42,7 +42,9 @@ const look = (p) => p.evaluate((W) => {
     below: btn ? Math.round(r.bottom - btn.getBoundingClientRect().bottom) : null,
     kinds: [...tile.querySelectorAll(".h3-rec")].map((x) => x.dataset.k + (x.classList.contains("done") ? "+" : "")).sort().join(),
     streak: tx("h3streak") === "続けている記録", // (its words, 「2日続けて記録すると、何日続いているかがここに出ます」, taken out, 2026-12-09: its name alone)
-    year: tx("h5year") === "ことしのまとめ", // (its words, 「記録すると、2026年の合計がここに出ます」, taken out, 2026-12-09: its name alone)
+    // (ことしのまとめ's words, 「記録すると、2026年の合計がここに出ます」, taken out, 2026-12-09: its name alone; まとめ's ことし since
+    // 2026-12-10, 今週・今月・ことしのまとめ in one, tsumisum: the words nowhere)
+    year: !!tx("tssum") && !document.body.innerText.includes("合計がここに出ます"),
     wide: document.documentElement.scrollWidth > innerWidth,
   };
 }, WORDS);

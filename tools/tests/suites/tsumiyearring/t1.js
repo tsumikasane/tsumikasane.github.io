@@ -15,7 +15,7 @@ let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const wait = (p, ms) => p.waitForTimeout(ms);
 const DAY = "2026-12-09", T = (hm) => Date.parse(`${DAY}T${hm}:00+09:00`);
-const ORDER = "h3recs,h3week,h5month,h5year,h5since,h3streak,h3time,weather,h3line,h4memo,h5links";
+const ORDER = "h3recs,tssum,h5since,h3streak,h3time,weather,h3line,h4memo,h5links"; // (tssum, まとめ: 今週・今月・ことしのまとめ in one, 2026-12-10, tsumisum)
 // how far 2026 has gone at 14:15 on the 9th of December
 const F = (T("14:15") - Date.parse("2026-01-01T00:00:00+09:00")) / (365 * 86400000);
 async function device(b, data = {}, o = {}, hash = "tsumi") {

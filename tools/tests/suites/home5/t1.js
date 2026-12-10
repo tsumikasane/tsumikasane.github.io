@@ -27,7 +27,8 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(keys.includes("h5yday") && !keys.includes("h5links") && !keys.includes("h5mood"), "the new tiles on きょう (きのうのまとめ in the morning; 気分と睡眠 taken out; リンク on つみかさね's page, 2026-12-09)", keys);
   // ④ あの日から and ⑩ ことしのまとめ: on つみかさね's page (the user's call, 2026-11-26), not on きょう
   const onTs = await p.$$eval("#tsTiles > .tile", (l) => l.map((t) => t.dataset.tile));
-  ok(!keys.includes("h5since") && !keys.includes("h5year") && onTs.includes("h5since") && onTs.includes("h5year"), "④⑩ on つみかさね's page, not on きょう", { keys, onTs });
+  // (⑩ まとめ's ことし since the user's call, 2026-12-10: 今週・今月・ことしのまとめ in one, tsumisum)
+  ok(!keys.includes("h5since") && !keys.includes("h5year") && !keys.includes("tssum") && onTs.includes("h5since") && onTs.includes("tssum") && !onTs.includes("h5year"), "④⑩ on つみかさね's page, not on きょう", { keys, onTs });
 
   // ⑨ birthdays and anniversaries under the date
   const an = await p.$$eval("#h5Head .h5-anniv", (l) => l.map((x) => x.textContent.replace(/\s+/g, "")));
@@ -42,7 +43,9 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(!(await p.$(".h5-msd")), "⑦ no 気分と睡眠 (taken out)");
 
   // ⑩ the year
-  const yr = await tileTxt(p, "h5year"), x = await H(p, "year");
+  // (its tile, まとめ's ことし since 2026-12-10, tsumisum: ことし pressed)
+  await p.evaluate(() => document.querySelector('#tsTiles [data-tile="tssum"] [data-sum="year"]').click());
+  const yr = await tileTxt(p, "tssum"), x = await H(p, "year");
   ok(!("of" in x) && x.study === 165 && x.moveDays === 2 && x.km === 8 && x.diary === 2 && x.done === 2 && x.kg === -2, "⑩ the year's sums (the year's days so far, for 「2026年の 318日のうち」, gone with those words, 2026-12-03)", x);
   ok(yr.includes("勉強2時間45分") && yr.includes("運動した日2日ラン8km") && yr.includes("ToDo2件完了") && yr.includes("体重−2.0kg1/10（土）から") && yr.includes("記録した日") && !yr.includes("日のうち") && !yr.includes("2026年の"), "⑩ its tile (no 「2026年の 318日のうち」, taken out 2026-12-03)", yr);
 

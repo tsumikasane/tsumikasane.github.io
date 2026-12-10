@@ -10,7 +10,7 @@ const { P, at, phone, seed } = require("./lib");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const today = "2026-12-09", T = (d, hm = "09:00") => Date.parse(`${d}T${hm}:00+09:00`);
-const ORDER = "h3recs,h3week,h5month,h5year,h5since,h3streak,h3time"; // (h3time, the year's ring: from つみあげる, 2026-12-09, tsumiyearring)
+const ORDER = "h3recs,tssum,h5since,h3streak,h3time,weather,h3line,h4memo,h5links"; // (tssum, まとめ: 今週・今月・ことしのまとめ in one, 2026-12-10, tsumisum; h3time, the year's ring: from つみあげる, 2026-12-09, tsumiyearring; 天気・きょうのタイムライン・メモ・リンク: from つみあげる, 2026-12-09, tsumimoved)
 // this month (to the 9th): 7 days with records; last month's: 90 分 of 勉強, 900 円 spent
 const THIS = {
   study: [{ id: "s1", date: "2026-12-02", minutes: 60, createdAt: T("2026-12-02") }, { id: "s2", date: "2026-12-08", minutes: 30, createdAt: T("2026-12-08") }],
@@ -35,21 +35,26 @@ async function device(b, opts = {}) {
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
   return p;
 }
-// the tile as it shows: its name, icon and rows, how far its bottom is below its name; the tiles' order; ことしのまとめ's rows
+// the tile as it shows: its name, icon and rows, how far its bottom is below its name; the tiles' order; ことしのまとめ's rows.
+// (まとめ's 今月 and ことし since the user's call, 2026-12-10: 今週・今月・ことしのまとめ in one, tsumisum: ことし pressed for its
+// rows, then 今月; what is under 今週・今月・ことし and how far the tile's bottom is below them)
 const look = (p) => p.evaluate(() => {
-  const tile = document.querySelector('#tsTiles [data-tile="h5month"]');
+  const tile = document.querySelector('#tsTiles [data-tile="tssum"]');
   const rows = (t, c) => [...(t?.querySelectorAll(c + " li") || [])].map((li) => li.innerText.replace(/\s+/g, ""));
-  const year = document.querySelector('#tsTiles [data-tile="h5year"]');
+  const pick = (k) => tile?.querySelector(`[data-sum="${k}"]`)?.click();
+  pick("year");
+  const year = rows(tile, ".h5-year");
+  pick("month");
   const out = { tab: document.documentElement.dataset.tab, order: [...document.querySelectorAll("#tsTiles > .tile")].map((t) => t.dataset.tile).join(),
-    year: rows(year, ".h5-year"), wide: document.documentElement.scrollWidth > innerWidth };
+    year, wide: document.documentElement.scrollWidth > innerWidth };
   if (!tile) return out;
-  const r = tile.getBoundingClientRect(), head = tile.querySelector(".tile-head");
+  const r = tile.getBoundingClientRect(), head = tile.querySelector(".tile-head"), seg = tile.querySelector(".ts-sum-seg");
   const cut = [...tile.querySelectorAll("li .h3-k, li .h3-v")].filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent);
   return { ...out, tile: true, text: tile.innerText.replace(/\s+/g, ""), name: head?.innerText.trim(), icon: head?.querySelector("use")?.getAttribute("href"),
-    plain: !!head?.classList.contains("plain"), kids: tile.children.length, sub: !!tile.querySelector(".sub"), big: !!tile.querySelector(".big"),
-    rows: rows(tile, ".h5-month"), cut, below: head ? Math.round(r.bottom - head.getBoundingClientRect().bottom) : null, wideTile: tile.classList.contains("wide") };
+    plain: !!head?.classList.contains("plain"), kids: tile.querySelector(".ts-sum-body")?.children.length ?? -1, sub: !!tile.querySelector(".sub"), big: !!tile.querySelector(".big"),
+    rows: rows(tile, ".h5-month"), cut, below: seg ? Math.round(r.bottom - seg.getBoundingClientRect().bottom) : null, wideTile: tile.classList.contains("wide") };
 });
-const full = (s) => !!s && s.tab === "tsumi" && s.tile && s.order === ORDER && s.name === "今月のまとめ" && s.icon === "#i-cal-month" && s.plain && s.wideTile
+const full = (s) => !!s && s.tab === "tsumi" && s.tile && s.order === ORDER && s.name === "まとめ" && s.icon === "#i-cal-month" && s.plain && s.wideTile
   && !s.sub && !s.big && JSON.stringify(s.rows) === JSON.stringify(ROWS) && !s.cut.length && !s.wide;
 (async () => {
   const b = await chromium.launch();
@@ -57,7 +62,7 @@ const full = (s) => !!s && s.tab === "tsumi" && s.tile && s.order === ORDER && s
   let p = await device(b);
   await seed(p, both(), "tsumi"); await wait(p, 1200);
   let s = await look(p);
-  ok(full(s), "1. light: 今月のまとめ between 今週のまとめ and ことしのまとめ, this month's sums (支出 as 家計簿's month, money in not; last month's not)", s);
+  ok(full(s), "1. light: まとめ's 今月 (今月のまとめ till 2026-12-10), this month's sums (支出 as 家計簿's month, money in not; last month's not)", s);
   ok(JSON.stringify(s.year) === JSON.stringify(["記録した日9日", "勉強3時間", "運動した日2日ラン5km", "日記2日", "ToDo2件完了", "体重−0.6kg12/1（火）から"]),
     "1. ことしのまとめ as before: last month's in it, no 支出", s.year);
   const kept = { study: (await ls(p, "study")).length, expenses: (await ls(p, "expenses")).length, todos: (await ls(p, "todos")).length, weights: (await ls(p, "weights")).length };
@@ -69,7 +74,7 @@ const full = (s) => !!s && s.tab === "tsumi" && s.tile && s.order === ORDER && s
   p = await device(b);
   await seed(p, LAST, "tsumi"); await wait(p, 1200);
   s = await look(p);
-  ok(!!s && s.tile && s.order === ORDER && s.text === "今月のまとめ" && s.kids === 1 && !s.sub && !s.big && !s.rows.length && s.below >= 0 && s.below <= 20 && !s.wide,
+  ok(!!s && s.tile && s.order === ORDER && s.text === "まとめ今週今月ことし" && s.kids === 0 && !s.sub && !s.big && !s.rows.length && s.below >= 0 && s.below <= 20 && !s.wide,
     "2. nothing this month: its name alone, no words, no room under it", s);
   ok(JSON.stringify(s.year) === JSON.stringify(["記録した日2日", "勉強1時間30分"]), "2. ことしのまとめ with last month's", s.year);
   ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });

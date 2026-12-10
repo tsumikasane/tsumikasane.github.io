@@ -18,7 +18,7 @@ const flat = (s) => (s ?? "").replace(/[\s  ]+/g, "");
 // come after it (the plan over, on the band alone)
 const LINE = "きょうのタイムライン15:00テストのToDoあと45分612182418:30夜の予定〜20:00";
 const DAY = "2026-12-09", T = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
-const ORDER = "h3recs,h3week,h5month,h5year,h5since,h3streak,h3time,weather,h3line,h4memo,h5links";
+const ORDER = "h3recs,tssum,h5since,h3streak,h3time,weather,h3line,h4memo,h5links"; // (tssum, まとめ: 今週・今月・ことしのまとめ in one, 2026-12-10, tsumisum)
 const MOVED = [["weather", "天気"], ["h3line", "きょうのタイムライン"], ["h4memo", "メモ"], ["h5links", "リンク"]];
 // two plans today (one over), a ToDo at 15:00, a record (no つみかさね's empty card)
 const DATA = {

@@ -11,7 +11,7 @@ let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const today = "2026-12-09", T = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
 const SINCE_W = "ある日から何日たったかを数えられます", STREAK_W = "何日続いているかがここに出ます";
-const ORDER = "h3recs,h3week,h5month,h5year,h5since,h3streak,h3time,weather,h3line,h4memo,h5links"; // (h3time, the year's ring: from つみあげる, 2026-12-09, tsumiyearring; 天気・きょうのタイムライン・メモ・リンク
+const ORDER = "h3recs,tssum,h5since,h3streak,h3time,weather,h3line,h4memo,h5links"; // (tssum, まとめ: 今週・今月・ことしのまとめ in one, 2026-12-10, tsumisum; h3time, the year's ring: from つみあげる, 2026-12-09, tsumiyearring; 天気・きょうのタイムライン・メモ・リンク
 // after it: from つみあげる too, 2026-12-09, tsumimoved)
 const JOURNAL = [{ id: "2026-12-08", date: "2026-12-08", text: "よく歩いた", createdAt: T("2026-12-08", "21:00") }, { id: today, date: today, text: "本を読んだ", createdAt: T(today, "08:00") }];
 const SINCE = [{ id: "a1", name: "テスト", date: "2026-08-06" }];

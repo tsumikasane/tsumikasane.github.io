@@ -2048,6 +2048,7 @@ ul.wx-days > li { padding: 0; }
 .h5-link { flex: 1; min-width: 0; display: flex; align-items: center; min-height: 40px; color: var(--accent); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
 .h5-link:active { opacity: .5; transition: none; }
 .tile ul.h5-year li, .tile ul.h5-month li { grid-template-columns: 6.5em auto minmax(0, 1fr); } /* (今月のまとめ's too, 2026-12-09) */
+.ts-sum-body { display: contents; } /* まとめ's (2026-12-10): what is under 今週・今月・ことし, laid out as the tile's own */
 .h5-set-name { display: grid; gap: 2px; text-align: start; }
 .h5-set-name small { font-size: var(--t-foot); color: var(--muted); font-weight: 400; }
 #h5Set > form.add { margin-top: 12px; } /* (誕生日・記念日 apart from the sets' list, the words between them taken out, 2026-12-07; 12px as #wxMoreBox's) */
@@ -8762,8 +8763,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         </div>
         <!-- きょうの記録・今週のまとめ・ことしのまとめ・あの日から, moved here from きょう's tiles (the user's call, 2026-11-26),
              and 続けている記録 (2026-11-27), 今月のまとめ (2026-12-09), the year's ring 「2026年」 (from つみあげる's tiles,
-             2026-12-09), and 天気・きょうのタイムライン・メモ・リンク (from つみあげる's tiles, 2026-12-09): drawn by
-             tsTilesRender -->
+             2026-12-09), and 天気・きょうのタイムライン・メモ・リンク (from つみあげる's tiles, 2026-12-09); 今週・今月・
+             ことしのまとめ in one, まとめ (2026-12-10): drawn by tsTilesRender -->
         <div class="grid ts-tiles" id="tsTiles"></div>
         <!-- (no 画像で保存: taken out, the user's call) -->
         <!-- (つみあげた記録 is in the 設定 its gear opens: the user's call) -->
@@ -25154,7 +25155,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 17:11"; // 5bee0acd (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 19:25"; // 7f599867 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -53185,15 +53186,16 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     });
     return { now: of(a, todayKey), was: of(pa, pb), days: back + 1 };
   }
-  function h3WeekTile() {
+  // (its own tile, 今週のまとめ, until the user's call, 2026-12-10: まとめ's 今週 now, as it was under its name: tsSumTile)
+  function h3WeekBody() {
     const { now, was, days } = h3Week();
     const row = (k, v, w, words, up) => el("li", {}, el("span", { class: "h3-k" }, k), el("span", { class: "h3-v" }, words(v)),
       el("span", { class: "h3-s" + (v === w ? "" : (v > w) === up ? " good" : " less") }, v === w ? "先週と同じ" : `先週 ${words(w)}`));
-    return tile("h3week", null, null, days === 7 ? "今週（先週と比べて）" : `今週の${days}日間（先週の同じ日までと比べて）`, h3Rows("h3-week", [
+    return [el("div", { class: "sub" }, subParts(days === 7 ? "今週（先週と比べて）" : `今週の${days}日間（先週の同じ日までと比べて）`)), h3Rows("h3-week", [
       row("勉強", now.study, was.study, (m) => (m ? durText(m) : "0分"), true),
       row("運動", now.move, was.move, (n) => `${n}日`, true),
       row("ToDo", now.done, was.done, (n) => `${n}件 完了`, true),
-      row("支出", now.spend, was.spend, (n) => fmtYen(n), false)]));
+      row("支出", now.spend, was.spend, (n) => fmtYen(n), false)])];
   }
 
   // ⑥ the day's hours: its plans, バイト and the ToDos with a time (on つみかさね's page since the user's call, 2026-12-09:
@@ -53652,18 +53654,31 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       kg: ws.length >= 2 ? Math.round((num(ws[ws.length - 1].kg) - num(ws[0].kg)) * 10) / 10 : null, kgFrom: ws.length >= 2 ? ws[0].id : null,
     };
   }
-  function h5YearTile() {
-    const x = h5Year();
-    // (with nothing yet this year, the words under its name, 「記録すると、2026年の合計がここに出ます」: taken out at the user's
-    // call, 2026-12-09, tools/REMOVED.md: its name alone then, no line left where they were)
-    if (!x.days && !x.done) return tile("h5year", null, null, null);
-    return tile("h5year", null, null, null, h5SumRows("h5-year", x));
+  // まとめ (the user's call, 2026-12-10: 「「今週のまとめ 今月のまとめ ことしのまとめ 」を1つにタイルに統合したい」, 案A): the
+  // three tiles in one, 今週・今月・ことし picked at its top (a segmented control; this device's choice kept, 今週 at first),
+  // and under it what that one's tile had under its name: 今週's against last week (h3WeekBody), 今月's and ことし's sums
+  // (h5SumRows). Nothing yet this month or year: nothing under it, as its name alone was (the words once there, 「記録すると、
+  // 2026年の合計がここに出ます」: taken out, 2026-12-09, tools/REMOVED.md). Picked, the part under it drawn anew and the
+  // control left as it is, its thumb sliding (動き)
+  function tsSumBy() { try { const k = localStorage.getItem(LS_PREFIX + "tsSum"); return k === "month" || k === "year" ? k : "week"; } catch { return "week"; } }
+  function tsSumBody(by) {
+    if (by === "week") return h3WeekBody();
+    const x = by === "month" ? h5Month() : h5Year();
+    return x.days || x.done || x.spend ? [h5SumRows(by === "month" ? "h5-month" : "h5-year", x)] : [];
   }
-  // (nothing yet this month: its name alone, as ことしのまとめ's)
-  function h5MonthTile() {
-    const x = h5Month();
-    if (!x.days && !x.done && !x.spend) return tile("h5month", null, null, null);
-    return tile("h5month", null, null, null, h5SumRows("h5-month", x));
+  function tsSumTile() {
+    const by = tsSumBy();
+    return tile("tssum", null, null, null, [
+      el("div", { class: "seg ts-sum-seg", role: "group", "aria-label": "まとめる期間" }, [["week", "今週"], ["month", "今月"], ["year", "ことし"]].map(([k, w]) =>
+        el("button", { type: "button", "data-sum": k, "aria-pressed": String(by === k), onclick: () => tsSumPick(k) }, w))),
+      el("div", { class: "ts-sum-body" }, tsSumBody(by))]);
+  }
+  function tsSumPick(k) {
+    try { localStorage.setItem(LS_PREFIX + "tsSum", k); } catch {}
+    const t = $("tsTiles")?.querySelector('[data-tile="tssum"]');
+    if (!t) return;
+    for (const b of t.querySelectorAll("[data-sum]")) b.setAttribute("aria-pressed", String(b.dataset.sum === k));
+    setChildren(t.querySelector(".ts-sum-body"), tsSumBody(k));
   }
   function h5SumRows(cls, x) {
     const rows = [
@@ -64653,9 +64668,8 @@ ${parts.join("\n")}
   // (#tsumi:recs). Function declarations and var, as the page may draw before this part has run
   var TS_TILES = [
     { key: "h3recs", label: "きょうの記録", color: "var(--accent)", icon: "checklist", open: false, wide: true },
-    { key: "h3week", label: "今週のまとめ", color: "var(--c-cal)", icon: "cal-week", open: false, wide: true },
-    { key: "h5month", label: "今月のまとめ", color: "var(--c-cal)", icon: "cal-month", open: false, wide: true }, // (2026-12-09)
-    { key: "h5year", label: "ことしのまとめ", color: "var(--c-cal)", icon: "cal-year", open: false, wide: true },
+    // (今週のまとめ, 今月のまとめ (2026-12-09) and ことしのまとめ, each its own tile until the user's call, 2026-12-10: 案A, in one)
+    { key: "tssum", label: "まとめ", color: "var(--c-cal)", icon: "cal-month", open: false, wide: true },
     { key: "h5since", label: "あの日から", color: "var(--c-goal)", icon: "flag", open: false, wide: true },
     { key: "h3streak", label: "続けている記録", color: "var(--accent)", icon: "stairs", open: false, wide: true }, // (2026-11-27)
     // (its name the year it is, 「2026年」, read each time it shows: 2026-12-07, on つみあげる then; here 2026-12-09)
@@ -64671,7 +64685,7 @@ ${parts.join("\n")}
   function tsTilesRender(redo) {
     const box = $("tsTiles");
     if (!box || typeof TS_TILES === "undefined" || !TS_TILES || !homeThree || !homeFour || !homeFive) return;
-    const made = { h3recs: h3RecsTile, h3week: h3WeekTile, h5month: h5MonthTile, h5year: h5YearTile, h5since: h5SinceTile, h3streak: h3StreakTile, h3time: h3TimeTile,
+    const made = { h3recs: h3RecsTile, tssum: tsSumTile, h5since: h5SinceTile, h3streak: h3StreakTile, h3time: h3TimeTile,
       weather: weatherTile, h3line: h3LineTile, h4memo: h4MemoTile, h5links: h5LinksTile };
     const make = (k) => { const t = made[k](); t.classList.add("wide"); return t; };
     // (a field on one being typed in, あの日から's: that tile left as it is, its words and its caret with it)
