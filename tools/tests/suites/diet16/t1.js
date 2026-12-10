@@ -1,5 +1,5 @@
 // ダイエット その16 ①〜⑩, through the hook build at 8894 and as a user would (⑨⑩ もくじ・かくす: taken out on all three parts,
-// the last, からだ's, 2026-12-10; checked gone)
+// the last, からだ's, 2026-12-10; ⑤ 運動の内訳: taken out, 2026-12-10; checked gone)
 process.env.URL0 = process.env.URL0 || "http://localhost:8894/";
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -68,9 +68,12 @@ const off = (p, id) => p.evaluate((id) => document.getElementById(id)?.classList
   await p.selectOption("#dt16Year select", "500"); await p.waitForTimeout(400);
   y = await W(p, "year"); r = await txt(p, "#dt16Year");
   ok((await setting(p, "yearKm"))?.km === 500 && y.should === Math.round((500 * y.done) / y.days) && r.includes(`230 / 500 km`) && r.includes(`予定より ${String(Math.round((y.should - 230) * 10) / 10)} km おくれ`) && r.includes(`このペースなら年末に ${N.format(y.pace)} km`), "④ against 500", [y, r]);
-  // ⑤ 運動の内訳: 78 分 this week (ラン 30, 筋トレ 7.5, ウォーキング 40)
-  const mx = await W(p, "mix"); r = await txt(p, "#dt16Mix");
-  ok(mx.total === 78 && mx.now.join() === "30,8,40,0,0" && /今週 1 時間 18 分/.test(r) && /ラン 38% 筋トレ 10% ウォーキング 51%/.test(r), "⑤ this week", [mx, r]);
+  // ⑤ 運動の内訳: taken out at the user's call (2026-12-10, tools/REMOVED.md): no card on 運動 (a week of 78 分 in the
+  // records, ラン 30, 筋トレ 7.5, ウォーキング 40), nor its words; the 運動 records kept as they were
+  const sig = (x) => [x.date, x.type, x.exercise || "", x.sets || 0, x.km || 0, x.minutes || 0].join();
+  r = await txt(p, "#part-workout");
+  ok(!(await p.$("#dt16Mix")) && !(await p.$(".dt16-mix")) && !/運動の内訳|4週平均|1セット2\.5分で数えています/.test(r) && r.length > 0
+    && JSON.stringify((await ls(p, "workouts")).map(sig).sort()) === JSON.stringify(D.workouts().map(sig).sort()), "⑤ gone, the records kept", r);
   // ⑥ 部位ごとのセット数の推移: 脚 none these 2 weeks
   const pt = await W(p, "parts"); r = await txt(p, "#dt16Parts");
   ok(JSON.stringify(pt.none) === '["脚"]' && /脚は、この2週間やっていません。/.test(r) && pt.rows.find((x) => x.p === "胸").sets.join() === "6,6,6,6,6,6,6,3", "⑥ the weeks", [pt, r]);
