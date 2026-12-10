@@ -44,7 +44,7 @@ const look = (p) => p.evaluate((W) => {
     below: head ? Math.round(r.bottom - head.getBoundingClientRect().bottom) : null,
     order: [...document.querySelectorAll("#tsTiles > .tile")].map((t) => t.dataset.tile).join(),
     // (their words, 「2日続けて記録すると、何日続いているかがここに出ます」 and 「「禁煙」「つきあって」など、ある日から何日たったかを数えられます」, taken out too, 2026-12-09)
-    streak: tx("h3streak") === "続けている記録", since: tx("h5since") === "あの日から足す",
+    streak: tx("h3streak") === "続けている記録", since: tx("h5since") === "あの日から", // (its 足す a ＋ since 2026-12-10, suites/tsumisinceplus)
     wide: document.documentElement.scrollWidth > innerWidth,
   };
 }, WORDS);

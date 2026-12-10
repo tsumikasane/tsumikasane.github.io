@@ -2037,7 +2037,8 @@ ul.wx-days > li { padding: 0; }
 .h5-add { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .h5-add .h5-in { flex: 1 1 8em; min-width: 0; min-height: 44px; padding: 0 12px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 12px; -webkit-user-select: text; user-select: text; }
 .h5-add .h5-add-go { flex: none; min-height: 44px; }
-/* リンク's 足す a ＋ button, round and 44 across (the user's call, 2026-12-06): the form's, and with no link the one under the words */
+/* リンク's 足す a ＋ button, round and 44 across (the user's call, 2026-12-06): the form's, and with no link the one under the words;
+   あの日から's the same (2026-12-10) */
 .h5-plus { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0; }
 .h3-btns .chip-btn.h5-plus { min-height: 44px; padding: 0; justify-content: center; }
 /* the links: a 箇条書き, a link a line, never side by side though there is room (the user's call, 2026-12-03; as
@@ -25155,7 +25156,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 19:25"; // 7f599867 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 21:24"; // 05cc9411 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -53530,14 +53531,21 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         if (!isDay(d) || d > todayKey) { date.focus(); flash("きょうまでの日を選んでください"); return; }
         h5SincePut([...l, { id: uid(), name: nm, date: d }].slice(-8));
         name.value = "";
+        // drawn again at once, as リンク's (2026-12-10): put in with a return, the name still in use, the tile was left as it
+        // was till then, its list not yet showing the new one, and one more put in after it took the one before away
+        tsTilesRender("h5since");
       };
       return tile("h5since", null, null, null, el("div", { class: "h5-edit" },
         el("ul", { class: "h3-rows h5-rows" }, l.map((x) => el("li", {}, el("span", { class: "h3-k" }, x.name), el("span", { class: "h3-s" }, fmtShort(x.date)),
           el("button", { type: "button", class: "wx-del h5-del", "aria-label": `「${x.name}」を消す`, onclick: () => { h5SincePut(l.filter((y) => y.id !== x.id)); flash(`「${x.name}」を消しました`, () => h5SincePut(l)); } }, icon("close", 16))))),
-        el("form", { class: "h5-add", autocomplete: "off", novalidate: true, onsubmit: (ev) => { ev.preventDefault(); add(); } }, name, date, el("button", { type: "submit", class: "chip-btn h5-add-go" }, "足す")),
+        el("form", { class: "h5-add", autocomplete: "off", novalidate: true, onsubmit: (ev) => { ev.preventDefault(); add(); } }, name, date, el("button", { type: "submit", class: "chip-btn h5-add-go h5-plus", "aria-label": "日を足す" }, icon("plus", 20))),
         el("div", { class: "h3-btns" }, el("button", { type: "button", class: "chip-btn h5-done", onclick: () => { h5SinceEdit = false; tsTilesRender(); } }, "おわる")))); // (on つみかさね's page: tsTilesRender)
     }
-    const edit = el("button", { type: "button", class: "link-btn h5-edit-btn", onclick: () => { h5SinceEdit = true; tsTilesRender(); $("h5SinceName")?.focus(); } }, l.length ? "編集" : "足す");
+    // 足す, with none and the form's, a ＋ button as リンク's (the user's call, 2026-12-10: 「あの日からの「足す」の文言を「＋」に
+    // 変え、＋ボタンに変更して」; 「足す」 till then); 編集 as before
+    const open = () => { h5SinceEdit = true; tsTilesRender(); $("h5SinceName")?.focus(); };
+    const edit = l.length ? el("button", { type: "button", class: "link-btn h5-edit-btn", onclick: open }, "編集")
+      : el("button", { type: "button", class: "chip-btn h5-edit-btn h5-plus", "aria-label": "日を足す", onclick: open }, icon("plus", 20));
     // (with none, the words under its name, 「「禁煙」「つきあって」など、ある日から何日たったかを数えられます」: taken out at
     // the user's call, 2026-12-09, tools/REMOVED.md: its name and 足す alone then, no line left where they were)
     if (!l.length) return tile("h5since", null, null, null, el("div", { class: "h3-btns" }, edit));

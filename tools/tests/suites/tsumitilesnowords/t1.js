@@ -34,15 +34,15 @@ const look = (p) => p.evaluate(({ SW, TW }) => {
     if (!t) return null;
     const head = t.querySelector(".tile-head"), btn = t.querySelector(".h5-edit-btn"), last = t.lastElementChild, y = (e, s) => Math.round(e.getBoundingClientRect()[s]);
     return { text: t.innerText.replace(/\s+/g, ""), kids: t.children.length, sub: !!t.querySelector(".sub"), rows: t.querySelectorAll("li").length,
-      btn: btn ? btn.textContent : null, gap: btn ? y(btn, "top") - y(head, "bottom") : null, below: y(t, "bottom") - y(last, "bottom") };
+      btn: btn ? btn.textContent : null, plus: !!btn?.querySelector('use[href="#i-plus"]'), gap: btn ? y(btn, "top") - y(head, "bottom") : null, below: y(t, "bottom") - y(last, "bottom") };
   };
   return { tab: document.documentElement.dataset.tab, words: document.body.innerText.includes(SW) || document.body.innerText.includes(TW),
     since: one("h5since"), streak: one("h3streak"), order: [...document.querySelectorAll("#tsTiles > .tile")].map((t) => t.dataset.tile).join(),
     wide: document.documentElement.scrollWidth > innerWidth };
 }, { SW: SINCE_W, TW: STREAK_W });
-// with none: あの日から its name and 足す right under it, 続けている記録 its name alone; nothing under either but its padding
+// with none: あの日から its name and 足す (a ＋ since 2026-12-10, suites/tsumisinceplus) right under it, 続けている記録 its name alone; nothing under either but its padding
 const empty = (s) => !!s && s.tab === "tsumi" && !s.words && s.order === ORDER && !s.wide && !!s.since && !!s.streak
-  && s.since.text === "あの日から足す" && s.since.kids === 2 && !s.since.sub && s.since.btn === "足す" && s.since.gap >= 0 && s.since.gap <= 16 && s.since.below >= 0 && s.since.below <= 20
+  && s.since.text === "あの日から" && s.since.kids === 2 && !s.since.sub && s.since.btn === "" && s.since.plus && s.since.gap >= 0 && s.since.gap <= 16 && s.since.below >= 0 && s.since.below <= 20
   && s.streak.text === "続けている記録" && s.streak.kids === 1 && !s.streak.sub && s.streak.below >= 0 && s.streak.below <= 20;
 const clean = (p) => ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
 (async () => {
