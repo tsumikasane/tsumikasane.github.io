@@ -125,14 +125,14 @@ async function putBack(p, kept) {
   ok((await rowSub(p, "f")).includes("☔80%"), "⑧ ☔ on a rainy 期限 with a place", await rowSub(p, "f"));
   ok(!(await rowSub(p, "c")).includes("☔"), "⑧ not on one with no place");
 
-  // ---- ⑨ ひな形からリスト
-  await menu(p, "ひな形からリストを作る");
-  await press(p, "旅行の持ち物");
-  const tl = (await W(p, "lists")).find((l) => l.name === "旅行の持ち物");
-  const tt = (await ls(p, "todos")).filter((t) => tl && t.listId === tl.id);
-  ok(tl && tl.check === true && tt.length === 12 && tt.every((t) => !t.due && !t.done), "⑨ a checklist with its twelve", [tl, tt.length]);
-  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; ぜんぶ pressed instead, the tab it went back to)
-  ok(await noUndo(p), "⑨ said, with no 元に戻す");
+  // ---- ⑨ ひな形からリスト: taken out at the user's call (2026-12-10, tools/REMOVED.md; todonotemplate): not in その他, not in
+  // the guide, no list made
+  const lists9 = (await W(p, "lists")).length;
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const more9 = await items(p);
+  ok(more9.length > 0 && !more9.some((x) => x.includes("ひな形")), "⑨ taken out: no ひな形からリストを作る in その他", more9.filter((x) => x.includes("ひな形")));
+  await p.click("#todoMenuNo"); await p.waitForTimeout(300);
+  ok((await W(p, "lists")).length === lists9 && !(await W(p, "guide")).includes("ひな形"), "⑨ taken out: no list made, not in the guide");
   await p.locator("#todoTabs button", { hasText: "ぜんぶ" }).click(); await p.waitForTimeout(400);
 
   // ---- ⑩ 頼まれごと

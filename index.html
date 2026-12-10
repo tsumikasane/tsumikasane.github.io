@@ -12109,7 +12109,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       todoNineteen ? td19MoreItems(item) : null, // (その19 ② バー, ③ お金, ④ ひとこと, ⑨ まとめて休む, ⑤ 絵文字)
       todoEighteen ? td18MoreItems(item) : null, // (その18 ② 次のサブタスク, ⑧ 人ごと, ⑨ 完了カレンダー, ⑥ 写真, ④ コンパクト, ③ 毎朝リセット)
       todoSeventeen ? td17MoreItems(item) : null, // (その17 ① 授業ごと, ② 予定の準備, ⑨ 期限なし, ⑤ かかる時間, ⑦ いつかやる, ④ 1週間, ⑥ 成績, ③ 決まり)
-      todoSixteen ? td16MoreItems(item) : null, // (その16 ⑨ ひな形からリスト)
+      // (その16 ⑨ ひな形からリストを作る: taken out at the user's call, 2026-12-10, tools/REMOVED.md)
       todoFifteen ? td15MoreItems(item) : null, // (その15 ① お知らせを止める, ⑤ リストをまとめる; ④ ならす and ⑨ 残りの推移 taken out 2026-12-09)
       todoFourteen ? td14MoreItems(item) : null, // (その14 ⑨ 週のふりかえり, ⑧ きょうやったこと, ⑤ リストのメモ, ④ リストを複製)
       todoThirteen ? td13MoreItems(item) : null, // (その13 ⑥ リストなし, ⑦ 同じ名前)
@@ -25123,7 +25123,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 10:51"; // 1e81acac (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 10:58"; // bb9a7355 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -47333,7 +47333,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // once, or made of the memo's lines (②), the 期限 put before the next バイト (③), the left swipe's buttons picked (④), the
   // time focused, day by day (⑤), a 期限 written in words (⑥), a list all done celebrated (⑦), rain on the day of one
   // with a place (⑧), a list made from a ready one (⑨), and one asked of you, said done (⑩); ⑤ was taken out at the
-  // user's call, 2026-11-21. Function declarations and var, as the page may draw before this runs ----------
+  // user's call, 2026-11-21, ⑨ at the user's call, 2026-12-10 (tools/REMOVED.md). Function declarations and var, as the page may draw before this runs ----------
   var todoSixteen = false;
   // kept with the account (td16): ④ the left swipe's three buttons
   const TD16_ACTS = [["d0", "きょう"], ["d1", "あした"], ["wkend", "週末"], ["some", "いつかやる"], ["today", "きょうやる"], ["free", "空いている日"], ["del", "削除"]];
@@ -47500,35 +47500,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return w && num(w.rain) >= 50 ? [...out, el("span", { class: "phrase td-x td16-rain", title: `${fmtDay(t.due)}は${w.word}（降水確率 ${w.rain}%）` }, `☔ ${w.rain}%`)] : out;
   };
 
-  // ⑨ ひな形からリストを作る (その他): a few ready lists (旅行の持ち物 as a checklist, 引っ越し, テスト前, 大掃除, 就活), made
-  // as a new list with its ToDos (no 期限), its tab opened; 元に戻す takes it away
-  const TD16_SETS = [
-    ["旅行の持ち物", true, ["財布", "スマホ", "充電器", "モバイルバッテリー", "着替え", "下着", "洗面用具", "常備薬", "保険証", "チケット・予約の控え", "折りたたみ傘", "エコバッグ"]],
-    ["引っ越し", false, ["引っ越し業者を決める", "退去の連絡をする", "転出届を出す", "電気・ガス・水道の手続き", "インターネットの手続き", "郵便の転送届を出す", "荷造り", "粗大ごみを申し込む", "転入届を出す", "住所変更（銀行・カードなど）"]],
-    ["テスト前", false, ["テストの範囲を確かめる", "ノートを見直す", "問題集を1周する", "まちがえた問題をもう一度解く", "暗記カードを作る", "過去問を解く", "持ち物（筆記用具・学生証）を準備する"]],
-    ["大掃除", false, ["換気扇", "窓ふき", "冷蔵庫の中を整理する", "お風呂のカビ取り", "トイレ", "玄関", "いらないものを捨てる", "押し入れの整理"]],
-    ["就活", false, ["自己分析をする", "企業研究をする", "エントリーシートを書く", "証明写真を撮る", "説明会を予約する", "面接の練習をする", "スーツを準備する", "お礼のメールを送る"]],
-  ];
-  function td16SetAsk() {
-    tdAsk("どのひな形からリストを作りますか（あとで自由に変えられます）", TD16_SETS.map(([name, check, items]) => [`${name}（${items.length} 件）`, () => td16MakeList(name, check, items)]));
-  }
-  function td16MakeList(name, check, items) {
-    const have = new Set(todoLists.items.map((l) => l.name)), now = Date.now();
-    let n = name;
-    for (let i = 2; have.has(n); i++) n = `${name}（${i}）`;
-    const order = Math.max(-1, ...todoLists.items.map((x) => (Number.isFinite(x.order) ? x.order : -1))) + 1;
-    act(async () => {
-      const lid = await todoLists.add({ name: n, order, ...(check ? { check: true } : {}), createdAt: now });
-      const ids = await todos.addMany(items.map((text, i) => ({ text, done: false, due: "", listId: lid, createdAt: now + i })));
-      setTodoTab(lid);
-      flash(`ひな形から「${n}」を作りました（ToDo ${ids.length} 件）`, () => act(async () => {
-        const drop = new Set(ids);
-        await todos.restore(todos.items.filter((x) => !drop.has(x.id)));
-        await todoLists.restore(todoLists.items.filter((x) => x.id !== lid));
-        setTodoTab("");
-      }));
-    });
-  }
+  // (⑨ ひな形からリストを作る (その他): a few ready lists, each made as a new list with its ToDos, its tab opened: taken
+  // out at the user's call, 2026-12-10, tools/REMOVED.md. The lists made from them and their ToDos stay as they are)
 
   // ⑩ 頼まれごと (from): one asked of you, with who asked (a row's menu: the names given before offered); on its row
   // 〇〇から; done, 終わったと伝える sends a word to say so (as その13's 送る does)
@@ -47561,14 +47534,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       t.done ? null : item(t.from ? `頼んだ人を変える（${clip(t.from, 8)}）` : "頼まれごとにする（だれから）", () => td16FromAsk(t)),
       t.done && t.from ? item(`終わったと伝える（${clip(t.from, 8)}）`, () => td16Tell(t)) : null];
   }
-  function td16MoreItems(item) { return [item("ひな形からリストを作る", () => td16SetAsk())]; }
   const td16GuideBase = td9Guide;
   td9Guide = function () {
     const g = td16GuideBase();
     if (!todoSixteen) return g;
     const add = (head, rows) => { const x = g.find(([h]) => h === head); if (x) x[1].push(...rows); else g.push([head, rows]); };
     add("期限とお知らせ", [["期限の記録", "ToDoの画面の期限の下。いつ、どこへ動かしたか"], ["期限を文字で決める", "長押し。「金曜」「11/20」「あした15時」など"], ["次のバイトの前にする", "長押し"]]);
-    add("追加する", [["メモからサブタスク", "メモの下の「メモの行をサブタスクにする」"], ["ひな形からリスト", "「その他」。旅行の持ち物・引っ越し・テスト前など"]]);
+    add("追加する", [["メモからサブタスク", "メモの下の「メモの行をサブタスクにする」"]]); // (ひな形からリスト: taken out, 2026-12-10)
     add("整理する", [["左スワイプのボタン", "「編集」。きょう・あしたのかわりに、週末・いつかやる・削除なども"], ["頼まれごと", "長押し。だれからかを残して、終わったら伝えられます"]]);
     add("ふりかえる", [["リストをぜんぶ終えたら", "紙ふぶきと、リストをしまうボタン"]]);
     add("ほかとつなぐ", [["雨の日の外出", "場所のあるToDoの期限の日に雨が降りそうなら、一覧に☔"]]);
