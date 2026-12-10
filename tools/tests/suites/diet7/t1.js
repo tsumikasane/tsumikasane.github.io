@@ -59,18 +59,16 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   await p.click("#dt4PhotoClose"); await p.waitForTimeout(200);
 
   await part(p, "workout");
-  // ⑤ ベンチプレス 60 kg: warm-ups, the bar alone first; a machine's: from the last time. ⑥ プレート: taken out at the
-  // user's call (2026-11-22, tools/REMOVED.md), with its setting (バーベル); settings barKg stays, ⑤ reading it
+  // ⑤ ウォームアップ (under 種目: 「ウォームアップ ○ kg×8・… （○ kg の前に）」) and ⑥ プレート: taken out at the user's call
+  // (⑥ 2026-11-22, ⑤ 2026-12-10, tools/REMOVED.md); settings barKg kept as it was. ベンチプレス 60 kg and 20 kg, and a
+  // machine's with no weight typed (the last time's 100 kg): none shown
+  const noWarm = () => p.evaluate(() => !document.getElementById("dt7Lift") && !document.querySelector(".dt7-lift") && !/ウォームアップ|の前に）|プレート|片側/.test(document.getElementById("workoutForm").innerText));
   await p.selectOption("#woType", "筋トレ"); await p.fill("#woExercise", "ベンチプレス"); await p.fill("#woWeight", "60"); await p.waitForTimeout(200);
-  r = await txt(p, "#dt7Lift");
-  ok(/ウォームアップ 20 kg×10・25 kg×8・35 kg×5・47.5 kg×3/.test(r) && !/プレート|片側/.test(r), "⑤ 60 kg, ⑥ no plates", r);
-  await p.fill("#woWeight", "62.5"); await p.waitForTimeout(150);
-  ok(!/プレート|片側/.test(await txt(p, "#dt7Lift")), "⑥ 62.5 kg: no plates", await txt(p, "#dt7Lift"));
+  ok(await noWarm(), "⑤ 60 kg: no ウォームアップ, ⑥ no plates");
   await p.fill("#woWeight", "20"); await p.waitForTimeout(150);
-  ok(await p.isHidden("#dt7Lift"), "⑥ 20 kg, the bar alone (no warm-ups): nothing shown", await txt(p, "#dt7Lift"));
+  ok(await noWarm(), "⑤ 20 kg: none");
   await p.fill("#woExercise", "レッグプレス"); await p.fill("#woWeight", ""); await p.waitForTimeout(150);
-  r = await txt(p, "#dt7Lift");
-  ok(/40 kg×8・60 kg×5・80 kg×3/.test(r) && /100 kg の前に/.test(r) && !/プレート/.test(r), "⑤ a machine's, from the last time", r);
+  ok(await noWarm(), "⑤ a machine's, from the last time: none");
   // ⑦ the day's 運動 as words to copy (「この日の運動を文字でコピー」): taken out at the user's call (2026-12-08, tools/REMOVED.md)
   ok(!(await p.$("#dt7WoCopy")) && !(await p.evaluate(() => [...document.querySelectorAll("button")].some((x) => x.textContent.includes("この日の運動を文字でコピー")))), "⑦ the day's 運動 as words to copy: gone");
   // ⑧ お知らせ: on, Sunday taken off; today (with 運動) none; ⑥ バーベル (the bar's weight): gone from the settings
@@ -95,13 +93,12 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   ok(puT?.[0] === "woRemind" && JSON.stringify(puT[4]) === JSON.stringify(Array(7).fill([3, 1])), "⑧ nor in what they are made from", puT);
   ok((await setting(p, "woMenu"))?.days?.every((d) => d.theme === "例のテーマ" && d.run === "例の走り方"), "⑧ the テーマ and 走り方 kept in the menu");
   await setMenu(null);
-  // a bar of 15 kg set before (settings barKg): kept as it was, ⑤ starting from it
+  // a bar of 15 kg set before (settings barKg): kept as it was, no ウォームアップ from it (⑤ taken out, 2026-12-10)
   const bar = { id: "barKg", kg: 15, updatedAt: D.T("2026-10-01") };
   await p.evaluate(({ P, bar }) => localStorage.setItem(P + "settings", JSON.stringify([...JSON.parse(localStorage.getItem(P + "settings") || "[]"), bar])), { P, bar });
   await part(p, "workout");
   await p.selectOption("#woType", "筋トレ"); await p.fill("#woExercise", "ベンチプレス"); await p.fill("#woWeight", "60"); await p.waitForTimeout(150);
-  r = await txt(p, "#dt7Lift");
-  ok(/ウォームアップ 15 kg×10・25 kg×8・35 kg×5・47.5 kg×3/.test(r) && !/プレート|片側/.test(r), "⑤ from a bar of 15 kg kept", r);
+  ok(await p.evaluate(() => !document.getElementById("dt7Lift") && !/ウォームアップ/.test(document.getElementById("workoutForm").innerText)), "⑤ none from a bar of 15 kg");
   ok(JSON.stringify(await setting(p, "barKg")) === JSON.stringify(bar), "⑥ barKg kept as it was", await setting(p, "barKg"));
 
   await part(p, "weight");
