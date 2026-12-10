@@ -128,14 +128,14 @@ async function device(b, o = {}) {
   await turn(p, "woMinPick", 1, 5);
   ok((await st(p)).min === "65", "6. 1 時間 5 分 once more");
 
-  // 7. 追加 (the form in sight, 時間's wheels open; pressed where it is, the page not moved for it): the run (5.23 km, 65 分),
-  // its row; the capsules back to なし, closed, the focus on 距離's
+  // 7. 追加 (the form in sight, 時間's wheels open; pressed where it is, the page not moved for it): the run (5.23 km, 65 分)
+  // (its row in the day's list under the form: taken out at the user's call, 2026-12-10, wolistgone); the capsules back to
+  // なし, closed, the focus on 距離's
   await p.evaluate(() => document.getElementById("workoutForm").scrollIntoView({ block: "start" })); await wait(p, 300);
   await p.evaluate(() => document.querySelector('#workoutForm button[type="submit"]').click()); await wait(p, 900);
   const ws = await ls(p, "workouts"), w = ws.find((x) => x.date === today);
   s = await st(p);
-  const row = await p.evaluate(() => [...document.querySelectorAll("#workoutList li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()).join(" | "));
-  ok(ws.length === n0 + 1 && w?.type === "ランニング" && w.km === 5.23 && w.minutes === 65 && row.includes("5.23 km・65 分"), "7. added: ランニング 5.23 km 65 分", { w, row });
+  ok(ws.length === n0 + 1 && w?.type === "ランニング" && w.km === 5.23 && w.minutes === 65 && !(await p.$("#workoutList")), "7. added: ランニング 5.23 km 65 分", w);
   ok(s.dist === "" && s.min === "" && J(s.pills) === J([["なし", "距離、なし", "false"], ["なし", "時間、なし", "false"]]) && J(s.picks) === J([null, null]) && s.focus === "woDistPill",
     "7. then: なし and なし, closed, the focus on 距離's capsule", s);
 

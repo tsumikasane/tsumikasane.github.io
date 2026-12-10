@@ -2,7 +2,7 @@
 // add form, ランニング without its メモ (the name and the field; 距離・時間・消費カロリー・追加 in that order); the other kinds
 // (ウォーキング・エアロバイク・筋トレ・その他) with it as before. A run added without one; one typed for another kind let go as
 // it turns to ランニング, never in the run; ウォーキング's put in as before. A run's メモ from before kept: in its row and the
-// edit form, the data as it was. 同じコースのラン's このコースで記録: the run added has the course's name, as before, and
+// edit form (記録's 運動 since the day's list under the form was taken out, 2026-12-10, wolistgone), the data as it was. 同じコースのラン's このコースで記録: the run added has the course's name, as before, and
 // counts in the course. 320 wide, no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -29,6 +29,8 @@ const form = (p) => p.evaluate(() => {
 });
 // 距離 and 時間 put in as a turn of their wheels does (ランニング's, since 2026-12-04)
 const runIn = (p, km, min) => p.evaluate(([km, min]) => { for (const [id, v] of [["woDist", km], ["woMin", min]]) { const x = document.getElementById(id); x.value = v; for (const t of ["input", "change"]) x.dispatchEvent(new Event(t, { bubbles: true })); } }, [String(km), String(min)]);
+// a record opened from 記録's 運動 (つみかさね › 運動's card), and back to ダイエットの運動 (its button there)
+const openRec = async (p, id) => { await p.click('.menu button[data-tab="tsumi"]'); await wait(p, 900); await p.locator('#sumCards .sum-open[data-kind="workout"]').click(); await wait(p, 800); };
 const add = async (p) => { await p.evaluate(() => document.querySelector('#workoutForm button[type="submit"]').click()); await wait(p, 900); };
 async function device(b, o = {}) {
   const p = await phone(b, at("18:00", today), { deviceScaleFactor: 1, ...o });
@@ -82,16 +84,18 @@ async function device(b, o = {}) {
   ok(walk && walk.note === "公園" && walk.km === 3 && walk.minutes === 30, "5. ウォーキング: its メモ in", walk);
   await p.selectOption("#woType", "ランニング"); await wait(p, 200);
 
-  // 6. a run's メモ from before: in its row, and in its edit form
-  const row = await p.evaluate(() => document.querySelector('#workoutList button[data-edit="w3"]')?.closest("li")?.innerText.replace(/\s+/g, " ").trim());
-  ok(/川沿い/.test(row || ""), "6. the run from before: 川沿い in its row", row);
-  await p.click('#workoutList button[data-edit="w3"]'); await wait(p, 800);
+  // 6. a run's メモ from before: in its row in 記録's 運動, and in its edit form
+  await openRec(p);
+  const row = await p.evaluate(() => document.querySelector('#recList button[data-edit="w3"]')?.closest("li")?.innerText.replace(/\s+/g, " ").trim());
+  ok(/川沿い/.test(row || ""), "6. the run from before: 川沿い in its row (記録's 運動)", row);
+  await p.click('#recList button[data-edit="w3"]'); await wait(p, 800);
   const ed = await p.evaluate(() => ({ open: document.getElementById("daySheet").open, note: document.getElementById("reNote")?.value, shown: !!document.getElementById("reNote")?.getClientRects().length }));
   ok(ed.open && ed.shown && ed.note === "川沿い", "6. its edit form: メモ 川沿い", ed);
   for (let i = 0; i < 4 && (await p.evaluate(() => document.getElementById("daySheet").open)); i++) {
     await p.keyboard.press("Escape"); await wait(p, 700);
     if (await p.evaluate(() => document.getElementById("discardAsk")?.open)) { await p.click("#discardYes"); await wait(p, 600); }
   }
+  await p.click("#recListPage"); await wait(p, 900);
 
   // 7. 同じコースのラン: このコースで記録, 時間 turned, 追加: the run of the course (its name in), counted (3 → 4)
   let course = await txt(p, "#dt18Course");

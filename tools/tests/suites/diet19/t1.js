@@ -122,7 +122,7 @@ const avg7 = (d) => { const xs = ws.filter((w) => w.id <= d && w.id >= D.addDays
   const wasAt = await woAt();
   await p.evaluate((P) => { const s = JSON.parse(localStorage.getItem(P + "settings") || "[]"); s.push({ id: "dietPin", list: [{ id: "dt19Nights", name: "運動と睡眠", part: "workout" }], updatedAt: 1 }); localStorage.setItem(P + "settings", JSON.stringify(s)); }, P);
   await part(p, "workout");
-  ok(!(await p.$("#dt16Toc-workout")) && !(await p.$("#part-workout .dt19-pin")) && wasAt > 0 && (await woAt()) === wasAt && (await p.evaluate(() => document.getElementById("workoutTotal").nextElementSibling?.id)) !== "dt19Nights"
+  ok(!(await p.$("#dt16Toc-workout")) && !(await p.$("#part-workout .dt19-pin")) && wasAt > 0 && (await woAt()) === wasAt && (await p.evaluate(() => document.getElementById("workoutForm").nextElementSibling?.id)) !== "dt19Nights"
     && !(await p.evaluate(() => document.getElementById("dt19Nights").classList.contains("dt19-pinned"))) && (await pins(p)).some((x) => x.id === "dt19Nights"), "⑨ no もくじ on 運動: 運動と睡眠 put up before, in its own place (dietPin kept)", [wasAt, await woAt()]);
   await p.evaluate((P) => { const s = JSON.parse(localStorage.getItem(P + "settings") || "[]").filter((x) => x.id !== "dietPin"); localStorage.setItem(P + "settings", JSON.stringify(s)); }, P);
   // (からだ: no もくじ, nor 上に; 体重の記録の1年 put up before, in its own place, not under 睡眠, dietPin kept)

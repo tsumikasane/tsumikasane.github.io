@@ -8,7 +8,9 @@
 // takes 秒 away and keeps the minutes. The other kinds as before, in minutes (the seconds of the wheels not put in). Runs
 // from before (minutes alone) as they were; one whose minutes no longer agree with its seconds (changed where the
 // seconds aren't known) by its minutes. 同じコースのラン's best, last and gap, and これまでのあゆみ's best for a distance, to
-// the second. 320 wide, no sideways scroll; no errors; the real notification server never asked
+// the second. 320 wide, no sideways scroll; no errors; the real notification server never asked. (The day's records
+// listed under the form, opened from there: taken out at the user's call, 2026-12-10, wolistgone; a run's row read in, and
+// its edit form opened from, 記録's 運動 since, today's alone)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -32,7 +34,15 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
 const wait = (p, ms) => p.waitForTimeout(ms);
 const sp = (s) => (s ?? "").replace(/ /g, " ").replace(/\s+/g, " ").trim();
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText ?? null, sel).then((s) => (s === null ? null : sp(s)));
-const rows = (p) => p.evaluate(() => [...document.querySelectorAll("#workoutList li")].map((li) => li.innerText)).then((xs) => xs.map(sp));
+// 記録's 運動 (つみかさね › 運動's card), and back to ダイエットの運動 (its button there)
+const toRec = async (p) => {
+  if (await p.evaluate(() => !document.getElementById("recList")?.getClientRects().length)) { await p.click('.menu button[data-tab="tsumi"]'); await wait(p, 900); await p.locator('#sumCards .sum-open[data-kind="workout"]').click(); await wait(p, 800); }
+};
+const back = async (p) => { await p.click("#recListPage"); await wait(p, 900); };
+// today's rows there, as 「its kind what it was」
+const recRows = (p) => p.evaluate(({ P, today }) => { const ids = new Set(JSON.parse(localStorage.getItem(P + "workouts") || "[]").filter((w) => w.date === today).map((w) => w.id));
+  return [...document.querySelectorAll("#recList .rec-what[data-edit]")].filter((b) => ids.has(b.dataset.edit)).map((b) => [b.querySelector(".rec-tag")?.textContent || "", ...[...b.childNodes].filter((n) => !n.classList?.contains("rec-tag")).map((n) => n.textContent)].join(" ")); }, { P, today });
+const rows = async (p) => { await toRec(p); const xs = await recRows(p); await back(p); return xs.map(sp); };
 // the form as it shows: the fields' numbers (時間's minutes and seconds), the capsule's words and name, the open wheels'
 // names and the rows in their band, and the 目安
 const st = (p) => p.evaluate(() => {
@@ -52,7 +62,9 @@ const turn = async (p, pick, c, v) => {
 const time = async (p, h, m, s) => { await turn(p, "woMinPick", 0, h); await turn(p, "woMinPick", 1, m); await turn(p, "woMinPick", 2, s); };
 const add = async (p) => { await p.evaluate(() => document.querySelector('#workoutForm button[type="submit"]').click()); await wait(p, 900); };
 const edit = async (p, words) => {
-  await p.evaluate((words) => [...document.querySelectorAll("#workoutList li .row-link")].find((b) => b.textContent.replace(/ /g, " ").includes(words)).click(), words);
+  await toRec(p);
+  await p.evaluate(({ P, today, words }) => { const ids = new Set(JSON.parse(localStorage.getItem(P + "workouts") || "[]").filter((w) => w.date === today).map((w) => w.id));
+    [...document.querySelectorAll("#recList .rec-what[data-edit]")].find((b) => ids.has(b.dataset.edit) && b.textContent.replace(/ /g, " ").includes(words)).click(); }, { P, today, words });
   await wait(p, 700);
 };
 const sheet = (p) => p.evaluate(() => { const $ = (id) => document.getElementById(id), vis = (x) => !!x && x.getClientRects().length > 0; return { type: $("reType")?.value, min: $("reMin")?.value, sec: vis($("reSec")) ? $("reSec").value : null, minMin: $("reMin")?.min }; });

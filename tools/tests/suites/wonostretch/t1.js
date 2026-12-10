@@ -1,7 +1,8 @@
 // 運動 (the user's call, 2026-12-04, asked twice: 「運動ページの「ストレッチ 8種類・全部で 4:00 首・肩・…・ふくらはぎ 20秒ずつ
 // 30秒ずつ 45秒ずつ スタート 運動のあとや寝る前に。1つおわるごとに音と振動で知らせます。」機能を削除して」): ダイエット その10
 // ⑥'s ストレッチ gone from the 運動 page: no card, nor its name, its 8 parts, its 秒ずつ, its スタート or its words. What was
-// kept stays: its 秒 (settings stretchSec), a ストレッチ put in before (その他, ストレッチ 8種類, in the day's list), the
+// kept stays: its 秒 (settings stretchSec), a ストレッチ put in before (その他, ストレッチ 8種類; the day's list it showed in
+// taken out at the user's call, 2026-12-10, wolistgone), the
 // もくじ's 上に and かくす of it (dietPin, dietHide: nothing shown, not counted among かくしたカード). (休憩タイマー's setting
 // stayed then; taken out itself at the user's call, 2026-12-04, worestgone.) The page hidden and shown again: no errors. 320
 // wide, no sideways scroll; the real notification server never asked
@@ -58,9 +59,9 @@ async function device(b, o = {}) {
   ok(c.next !== "dt10Stretch", "1. the card after 今週の運動 another", c.next);
   ok(!c.toc || !/かくしたカード/.test(c.toc), "1. もくじ: the hidden ストレッチ not counted", c.toc);
 
-  // 2. what was kept, as it was: its 秒, the ストレッチ put in before (in the day's list), 上に and かくす
-  const row = await p.evaluate(() => document.getElementById("workoutList")?.innerText.replace(/\s+/g, " ") || "");
-  ok(/ストレッチ 8種類/.test(row), "2. the ストレッチ put in before: in the day's list", row);
+  // 2. what was kept, as it was: its 秒, the ストレッチ put in before (no day's list since 2026-12-10), 上に and かくす
+  const before = await ls(p, "workouts");
+  ok(before.some((w) => J(w) === J(ST)) && !(await p.$("#workoutList")), "2. the ストレッチ put in before: kept (no list under the form)", before);
   // (something put in, so the settings and records are saved again)
   // (its 回数 picked on its wheel, then 記録: the set figure and the row pressed taken out at the user's call, 2026-12-05)
   await pickQuick(p, "スクワット", 20); await p.click('#dt13Quick button[aria-label="スクワットを記録する"]'); await wait(p, 700);

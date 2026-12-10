@@ -1,7 +1,8 @@
 // 家計簿's 明細, the × at a row's end (the user's call, 2026-11-28: it showed 「削除する」 when pressed; taken out). No × on
 // any 明細 row: newest first, in order of amount, one 費目 pressed, words looked for. Each row's 費目, words and amount as
 // before, the amount at the row's end. A record still deleted from its own sheet (この記録を削除, twice), the others kept;
-// 運動's × kept (not this); no errors
+// 運動's × kept (not this; the day's list under 運動's form, its × with it, taken out at the user's call, 2026-12-10: its
+// record kept); no errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -51,11 +52,11 @@ const rows = (p) => p.evaluate(() => [...document.querySelectorAll("#exList > li
   const kept = await p.evaluate((P) => JSON.parse(localStorage.getItem(P + "expenses") || "[]").map((e) => e.id).sort().join(), P);
   r = await rows(p);
   ok(armed === "もう一度押すと削除します" && kept === "a1,a2,a3,b1,b2,c1" && !r.some((x) => x.id === "b3") && r.length === 6, "この記録を削除 twice: パン deleted, the others kept", [armed, kept, r.length]);
-  // 運動's × kept (not this)
+  // 運動's list, its × with it, taken out (2026-12-10, wolistgone): its record kept
   await p.evaluate((P) => localStorage.setItem(P + "dietPart", "workout"), P);
   await p.goto(p.url().replace(/#.*$/, "") + "#diet"); await p.reload(); await p.waitForTimeout(900);
-  const woDel = await p.locator("#workoutList > li .del").count();
-  ok(woDel === 1, "運動's rows: their × kept", woDel);
+  const woDel = await p.locator('#workoutList, #part-workout .del[aria-label*="エアロバイク"]').count(), wos = await p.evaluate((P) => JSON.parse(localStorage.getItem(P + "workouts") || "[]").map((w) => w.id).join(), P);
+  ok(woDel === 0 && wos === "w1", "運動: no list nor ×, its record kept", [woDel, wos]);
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

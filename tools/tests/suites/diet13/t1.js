@@ -119,9 +119,9 @@ async function putBack(p, kept) {
   }, { P, DAY });
   await part(p, "workout");
   const ws3 = await ls(p, "workouts");
-  r = await txt(p, "#workoutList");
-  ok(ws3.some((w) => w.id === "old-plank") && ws3.some((w) => w.id === "old-stairs") && /プランク/.test(r) && /階段/.test(r), "⑥ the records of the 4 kept, in the day's list", r);
-  ok(["old-gassho", "old-narrow", "old-front"].every((id) => ws3.some((w) => w.id === id)) && /合掌プレス・30 秒/.test(r) && /ナロー腕立て・10 回/.test(r) && /フロントレイズ・15 回/.test(r), "⑥ the records of the 3 (2026-12-02) kept, in the day's list (合掌プレス in 秒)", r);
+  // (the day's list under the form: taken out at the user's call, 2026-12-10, tools/REMOVED.md; the records kept)
+  ok(ws3.some((w) => w.id === "old-plank") && ws3.some((w) => w.id === "old-stairs") && !(await p.$("#workoutList")), "⑥ the records of the 4 kept (no list under the form)", ws3.map((w) => w.id));
+  ok(["old-gassho", "old-narrow", "old-front"].every((id) => ws3.some((w) => w.id === id)) && ws3.find((w) => w.id === "old-gassho").per === "sec", "⑥ the records of the 3 (2026-12-02) kept (合掌プレス in 秒)", ws3.map((w) => w.id));
   ok(await quickEnds(p), "⑥ with them: no line under the moves", await txt(p, "#dt13Quick"));
 
   // ⑧ もし1日 ○ kcal なら taken out at the user's call (2026-11-25, tools/REMOVED.md): no card; the 目安 as it was

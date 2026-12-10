@@ -8235,8 +8235,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
             <div class="ffield"><input type="text" id="woNote" maxlength="1000"></div>
             <div class="actions"><button class="btn" type="submit"><svg class="icon" width="24" height="24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>追加</button></div>
           </form>
-          <ul class="list card" id="workoutList"></ul>
-          <div class="muted small" id="workoutTotal"></div>
+          <!-- (the day's records under the form, each its kind, what it was and ×, and under them 「総負荷量 ○ kg」: taken out at the
+               user's call, 2026-12-10, tools/REMOVED.md; the records as they were, opened from 記録 to put right) -->
           <!-- ⑩ the day's 食事 against what its 運動 burnt (with no 食事 recorded, nothing: the user's call, 2026-12-08) -->
           <p class="muted small wo-balance" id="woBalance" hidden></p>
           <!-- ⑦ the 7 days' sets by 部位 against the menu's week, and when each was last done -->
@@ -13678,24 +13678,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function renderWorkouts() {
     fillHints("woExerciseHints", workouts.items, (w) => w.exercise);
     const items = workouts.items.filter((w) => w.date === viewDate).sort((a, b) => num(a.createdAt) - num(b.createdAt));
-    const list = $("workoutList");
-    list.replaceChildren();
-    if (!items.length) list.append(el("li", { class: "empty" }, "この日の運動はまだ記録していません。"));
-    for (const w of items) {
-      list.append(el("li", {},
-        el("span", { class: "chip", style: "--chip-c: var(--c-workout)", title: w.type }, w.type),
-        el("span", { class: "body" }, editLink("workout", w.id, workoutDetail(w) || w.type, `${w.type} ${workoutDetail(w)}`), w.note ? el("span", { class: "sub" }, w.note) : null,
-          !(num(w.kcal) > 0) && woKcalEst(w) > 0 ? el("span", { class: "sub" }, keepUnits(`消費 約 ${fmtN(woKcalEst(w))} kcal（体重から計算）`)) : null), // (⑩)
-        delButton(() => removeWithUndo(workouts, w.id), "削除", `${w.type} ${workoutDetail(w)}`.trim())
-      ));
-    }
-    // (under the day's records, its time, 筋トレ's sets and 消費カロリー with how many, 「この日 筋トレ ○ セット」「消費 約 ○ kcal
-    // （○ 件）」 (「この日 ○ 分」 too), and the 7 days', 「この7日間 ○ 分、○ 日」: taken out at the user's call, 2026-12-08,
-    // tools/REMOVED.md. What is left of the line, its 総負荷量 (ダイエット その4), kept; nothing left, the line hidden, no room
-    // left. It stays where 上に出す (ダイエット その19) puts things under)
-    const vol = dietFour ? dt4VolWord(items) : null;
-    setChildren($("workoutTotal"), vol ? dotParts([vol]) : null);
-    $("workoutTotal").hidden = !vol;
+    // (the day's records as a list under the form, a row each (its kind, what it was, its note, 消費 約 ○ kcal（体重から計算）)
+    // to open and put right or take away with ×, 「この日の運動はまだ記録していません。」 with none, and under them 総負荷量
+    // (ダイエット その4 ⑥): taken out at the user's call, 2026-12-10, tools/REMOVED.md. The records as they were; 記録's 運動
+    // opens them)
     renderWoMenu();
     // ①〜⑩ (the user's calls, 2026-11-10)
     draw(renderWoLast); draw(syncWoKcal); draw(() => renderWoBalance(items)); draw(renderRunMonth); draw(renderWoWeek); draw(renderWoParts); draw(renderWoBest); draw(renderWoChart);
@@ -25125,7 +25111,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月11日 4:54"; // 770fe516 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月11日 5:19"; // 3028a81f (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -54354,10 +54340,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // the form as it was typed (「この種目のメモを書く」, 保存) and under the move in the menu: taken out at the user's call,
   // 2026-12-10, tools/REMOVED.md; settings woMoveNotes kept as it was)
 
-  // ⑥ 総負荷量: a 筋トレ's weight × 回数, set by set (a set without a weight, or one of 秒, adds nothing); the day's under its
-  // list, and the weeks as a chart in 記録の推移
+  // ⑥ 総負荷量: a 筋トレ's weight × 回数, set by set (a set without a weight, or one of 秒, adds nothing); the weeks as a chart
+  // in 記録の推移 (the day's under its list: taken out, 2026-12-10)
   function dt4Vol(w) { return w.exercise && w.per !== "sec" ? sum(setsOfEntry(w), (s) => (num(s.kg) > 0 ? num(s.kg) * num(s.reps) : 0)) : 0; }
-  function dt4VolWord(items) { const v = Math.round(sum(items, dt4Vol)); return v > 0 ? `総負荷量 ${fmtN(v)} kg` : null; }
+  // (the day's 「総負荷量 ○ kg」 under its list: taken out with the list, 2026-12-10)
   function dt4VolChart() {
     const end = addDays(viewDate, 6 - ((parseYmd(viewDate).getDay() - weekStart() + 7) % 7)), out = [];
     for (let i = 11; i >= 0; i--) {

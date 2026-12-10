@@ -6,7 +6,9 @@
 // as one thing is under another). Kept: 「食事 ○ kcal − 運動 （約）○ kcal = ○ kcal」 on a day with 食事 or からだ's
 // 摂取カロリー, straight under the records; each row's 「消費 約 ○ kcal（体重から計算）」; からだ's 週のまとめ's 「文字でコピー」
 // (pressed, the week's words copied); the records as they were. No sideways scroll at 320 wide; no errors, the real
-// notification server never asked. (The values here are made up)
+// notification server never asked. (The values here are made up. The day's records listed under the form, each row's
+// 「消費 約 ○ kcal（体重から計算）」 with them, taken out at the user's call, 2026-12-10, wolistgone: "under the records" is
+// under the form since (under すきま運動, when it shows, straight after the form))
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const { goDay } = require("../rtdaywheel/pick");
@@ -34,7 +36,7 @@ async function part(p, k) { await p.evaluate(({ P, k }) => localStorage.setItem(
 // with nothing between, the rows, how far the page sticks out
 const look = (p) => p.evaluate((src) => {
   const t = (e) => e?.innerText.replace(/\s+/g, " ").trim() ?? null, r = (e) => e.getBoundingClientRect(), cs = (e) => getComputedStyle(e);
-  const list = document.getElementById("workoutList"), bal = document.getElementById("woBalance"), flat = [];
+  const list = ((q) => (q && q.offsetHeight ? q : document.getElementById("workoutForm")))(document.getElementById("dt13Quick")), bal = document.getElementById("woBalance"), flat = [];
   let nx = list.nextElementSibling;
   while (nx && (cs(nx).display === "none" || !nx.offsetHeight)) { if (cs(nx).display !== "none") flat.push(nx.id || nx.className); nx = nx.nextElementSibling; }
   const gap = nx ? r(nx).top - r(list).bottom : null, want = nx ? (parseFloat(cs(list.parentElement).rowGap) || 0) + parseFloat(cs(list).marginBottom) + parseFloat(cs(nx).marginTop) : null;
@@ -42,7 +44,7 @@ const look = (p) => p.evaluate((src) => {
     said: document.body.innerText.replace(/\s+/g, " ").match(new RegExp(src))?.[0] ?? null,
     bal: { shown: cs(bal).display !== "none" && bal.offsetHeight > 0, text: bal.textContent.replace(/\s+/g, " ").trim() },
     next: nx?.id ?? null, flat, gap: gap === null ? null : Math.round(gap * 10) / 10, want, snug: nx ? Math.abs(gap - want) < 0.6 : false,
-    rows: [...list.querySelectorAll("li")].map(t), side: document.documentElement.scrollWidth - innerWidth };
+    rows: !!document.getElementById("workoutList"), side: document.documentElement.scrollWidth - innerWidth };
 }, GONE.source);
 const none = (s) => !s.copy && !s.said && !s.bal.shown && s.bal.text === "";
 (async () => {
@@ -58,9 +60,8 @@ const none = (s) => !s.copy && !s.said && !s.bal.shown && s.bal.text === "";
   // 1. today, a run alone (no 食事 nor 摂取カロリー): no copy button, no 「運動で 約 ○ kcal 消費。」「食事を記録すると、…」;
   // nothing left in their place
   let s = await look(p);
-  ok(s.rows.length === 1 && none(s), "1. today: no 「この日の運動を文字でコピー」, no 「運動で 約 ○ kcal 消費。食事を記録すると、差し引きが出ます。」", { copy: s.copy, said: s.said, bal: s.bal });
+  ok(!s.rows && none(s), "1. today: no 「この日の運動を文字でコピー」, no 「運動で 約 ○ kcal 消費。食事を記録すると、差し引きが出ます。」", { copy: s.copy, said: s.said, bal: s.bal });
   ok(s.snug && !s.flat.length, "1. no room left: the next thing as far under the records as one thing is under another", { next: s.next, gap: s.gap, want: s.want, flat: s.flat });
-  ok(s.rows[0].includes("3 km・20 分") && s.rows[0].includes("消費 約 180 kcal（体重から計算）"), "1. the row's 「消費 約 ○ kcal（体重から計算）」 as before", s.rows);
 
   // 2. the 3rd (its 150 kcal put in, 夕食 700 kcal): 食事 − 運動 as before, straight under the records
   await goDay(p, D3, "#sec-diet");
@@ -77,13 +78,13 @@ const none = (s) => !s.copy && !s.said && !s.bal.shown && s.bal.text === "";
   // 4. the 6th (no records): none of it, no room left
   await goDay(p, D6, "#sec-diet");
   s = await look(p);
-  ok(J(s.rows) === J(["この日の運動はまだ記録していません。"]) && none(s) && s.snug && !s.flat.length, "4. the 6th, no records: none of it, no room left", { rows: s.rows, bal: s.bal, said: s.said, gap: s.gap, want: s.want, flat: s.flat });
+  ok(!s.rows && none(s) && s.snug && !s.flat.length, "4. the 6th, no records: none of it, no room left", { rows: s.rows, bal: s.bal, said: s.said, gap: s.gap, want: s.want, flat: s.flat });
 
   // 5. 320 wide (back on today): none of it, no room left, nothing out sideways
   await goDay(p, DAY, "#sec-diet");
   await p.setViewportSize({ width: 320, height: 700 }); await p.waitForTimeout(400);
   s = await look(p);
-  ok(s.rows.length === 1 && none(s) && s.snug && s.side <= 0, "5. 320 wide: none of it, nothing out sideways", { side: s.side, bal: s.bal, said: s.said, gap: s.gap, want: s.want });
+  ok(!s.rows && none(s) && s.snug && s.side <= 0, "5. 320 wide: none of it, nothing out sideways", { side: s.side, bal: s.bal, said: s.said, gap: s.gap, want: s.want });
   await p.setViewportSize({ width: 393, height: 852 }); await p.waitForTimeout(300);
 
   // 6. kept: からだ's 週のまとめ's 「文字でコピー」; pressed, the week's words copied, and said so
