@@ -2,7 +2,8 @@
 // （メモの見出しと中身）週の合計：ラン ○ km・筋トレ ○ セット」の文言を削除して, the words only; the numbers as ○): the day's
 // メニュー has nothing under its rows: no words on pressing a name and ＋1, no 1日の合計, no メモ (メモを見る・メモをとじる, its
 // headings and lines), no 週の合計; the card its head and its rows, the last row at its bottom (no gap), a rest day its head alone.
-// Kept: the rows (ラン with its 走り方 from the notes, each move with 「○回 × ○セット」 and ＋1), a name pressed filling 運動を記録,
+// Kept: the rows (ラン, each move with 「○回 × ○セット」 and ＋1; the run's 走り方 under ラン, from the notes, taken out with its
+// field at the user's call, 2026-12-10: its test is wonothemerun), a name pressed filling 運動を記録,
 // ＋1 putting in a set, the notes as made (settings' woMenu) and in 運動のメニューを編集. With no menu of one's own (the app's
 // own), the same. 320 wide and dark: no sideways scroll. No errors; the real notification server never asked
 const { chromium } = require("playwright");
@@ -50,7 +51,7 @@ async function device(b, day, o = {}, data = { settings: [MENU] }) {
   const p = await device(b, MON); all.push(p);
   let g = await look(p);
   ok(quiet(g), "1. the メニュー: its head and its rows alone (no words, no 1日の合計, no メモ, no 週の合計)", g);
-  ok(!!g && J(g.rows) === J(["ラン3kmジョグ：例の走り方", "脚スクワット15回×2セット＋1", "胸腕立て伏せ10回×2セット＋1"]), "1. its rows as before: ラン with its 走り方, each move with 「○回 × ○セット」 and ＋1", g?.rows);
+  ok(!!g && J(g.rows) === J(["ラン3km", "脚スクワット15回×2セット＋1", "胸腕立て伏せ10回×2セット＋1"]), "1. its rows: ラン (its 走り方 no more, 2026-12-10), each move with 「○回 × ○セット」 and ＋1", g?.rows);
   ok(!!g && Math.abs(g.gap) <= 1, "1. no gap: the last row at the card's bottom", g?.gap);
   ok(!!g && g.text.startsWith("月曜日のメニュー") && g.text.includes("編集"), "1. its head: 月曜日のメニュー and 編集", g?.text);
 

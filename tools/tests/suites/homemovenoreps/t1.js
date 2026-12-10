@@ -3,7 +3,8 @@
 // nothing on the right (no run's 走り方, no 「○回 × ○セット」, no .mv-sub), every row one line, a long name cut with …
 // (320 wide too). Kept: the count (0 / 5), a row pressed opening 運動を記録 filled from the menu (回数 and セット, 秒 for a
 // move in 秒, the run's km), a record moving the count on and checking its row; the menu as made (settings' woMenu)
-// unchanged; on 運動's page the day's メニュー with 「○回 × ○セット」 and the run's 走り方, as before. No sideways scroll;
+// unchanged; on 運動's page the day's メニュー with 「○回 × ○セット」, as before (the run's 走り方 under ラン: taken out with
+// its field at the user's call, 2026-12-10; its test is wonothemerun). No sideways scroll;
 // no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -81,11 +82,11 @@ async function press(p, key) { await p.locator(`.mv-row[data-mv="${key}"]`).scro
   // 4. the menu as made, unchanged (its 走り方, 回数 and セット kept)
   ok(J(await menuNow(p)) === J(MENU), "4. the menu (settings' woMenu) unchanged: its 走り方, 回数 and セット kept", await menuNow(p));
 
-  // 5. 運動's page: the day's メニュー with the run's 走り方 and each move's 「○回 × ○セット」, as before
+  // 5. 運動's page: the day's メニュー with each move's 「○回 × ○セット」, as before; the run's 走り方 no more (2026-12-10)
   await p.evaluate((P) => localStorage.setItem(P + "dietPart", "workout"), P);
   await p.goto(p.url().replace(/#.*$/, "") + "#diet"); await p.reload(); await wait(p, 1200);
   const wm = await p.evaluate(() => document.getElementById("woMenu")?.innerText.replace(/\s+/g, "") ?? null);
-  ok(!!wm && ["月曜日のメニュー", "3km", "ジョグ：おしゃべりできる速さで", "スクワット15回×2セット", "腕立て伏せ10回×2セット", "サイドプランク30秒×2セット", "12回×1セット"].every((x) => wm.includes(x)), "5. 運動's メニュー: the run's 走り方 and 「○回 × ○セット」, as before", wm);
+  ok(!!wm && ["月曜日のメニュー", "3km", "スクワット15回×2セット", "腕立て伏せ10回×2セット", "サイドプランク30秒×2セット", "12回×1セット"].every((x) => wm.includes(x)) && !/ジョグ|おしゃべり/.test(wm), "5. 運動's メニュー: 「○回 × ○セット」, as before; no 走り方 (2026-12-10)", wm);
 
   // 6. 320 wide: the same rows, nothing on the right; the long name cut with … on one line; no sideways scroll
   const q = await device(b, { viewport: { width: 320, height: 700 } });

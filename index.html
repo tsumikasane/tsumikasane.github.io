@@ -9808,7 +9808,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         </form>
         <p class="group-foot">決めた上限をこえる勤務を入れると、お知らせします（バイト先を合わせて数えます）。</p>
       </div>
-      <!-- 運動のメニューを編集 (the user's call): a day at a time, its テーマ, run and moves, then the メモ under the menu -->
+      <!-- 運動のメニューを編集 (the user's call): a day at a time, its run and moves, then the メモ under the menu (its テーマ and
+         the run's 走り方: taken out at the user's call, 2026-12-10, tools/REMOVED.md) -->
       <div class="sheet-view" id="woMenuGroup" hidden>
         <div class="seg wo-edit-days" role="group" aria-label="曜日" id="woEditDays"></div>
         <div id="woEditDay"></div>
@@ -13868,7 +13869,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("span", { class: "num" }, b.kg > 0 ? bestWords(b) : `${b.free} ${b.sec ? "秒" : "回"}`))));
   }
   // ⑥ the week's menu (from the week's first day, as the calendar has it, to its last): each day's done, partly or not, a
-  // day pressed shown (under it, the run's km and the sets as the menu has them and as done, and メニューをぜんぶできた日:
+  // day pressed shown; a day as its run's km and its moves (its テーマ, in its place: taken out with テーマ's field, 2026-12-10) (under it, the run's km and the sets as the menu has them and as done, and メニューをぜんぶできた日:
   // taken out at the user's call, 2026-12-10, tools/REMOVED.md; the list the card's last)
   function renderWoWeek() {
     const ws = weekStart(), start = addDays(viewDate, -((parseYmd(viewDate).getDay() - ws + 7) % 7)), days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
@@ -13879,9 +13880,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       const what = [num(m.km) > 0 ? `ラン ${m.km} km` : null, (m.moves || []).length ? `${m.moves.length}種目` : null].filter(Boolean).join("・") || "メニューなし";
       const state = !parts ? "" : future ? "" : all ? "できた" : got ? `${got} / ${parts}` : d === todayKey ? "まだ" : "できなかった";
       return el("li", { class: [all ? "done" : "", d === viewDate ? "cur" : "", future ? "future" : ""].filter(Boolean).join(" ") || null },
-        el("button", { type: "button", class: "wo-week-row", disabled: future, "aria-label": `${fmtMDW(d)}：${m.theme ? m.theme + "の日、" : ""}${what}。${state || (future ? "これから" : "")}`, onclick: () => setViewDate(d) },
+        el("button", { type: "button", class: "wo-week-row", disabled: future, "aria-label": `${fmtMDW(d)}：${what}。${state || (future ? "これから" : "")}`, onclick: () => setViewDate(d) },
           el("span", { class: "wo-week-day" }, el("span", { class: "wd" }, WD[parseYmd(d).getDay()]), el("span", { class: "dn" }, fmtMD(d))),
-          el("span", { class: "body" }, el("span", {}, m.theme || what), m.theme ? el("span", { class: "sub" }, what) : null),
+          el("span", { class: "body" }, el("span", {}, what)), // (a day's テーマ over it: taken out with its field, 2026-12-10)
           el("span", { class: "wo-week-state" }, all ? el("span", { class: "wo-done", role: "img", "aria-label": "できた" }, checkMark()) : state && state !== "できた" ? state : null)));
     });
     setChildren($("woWeekList"), rows);
@@ -14462,20 +14463,19 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const n = parseInt(String(reps).match(/\d+/)?.[0] || "", 10), mins = /分/.test(reps);
     return { type: "筋トレ", exercise: name, sets, reps: n > 0 ? (mins ? n * 60 : n) : "", per: /秒|分/.test(reps) ? "sec" : undefined };
   }
-  // the day's menu: ラン, then 筋トレ's moves (their 部位, or メイン, in 運動's colour, 補助 in grey); 変化走's way of
-  // running (from the sheet's notes) under its line
+  // the day's menu: ラン, then 筋トレ's moves (their 部位, or メイン, in 運動's colour, 補助 in grey). (The day's テーマ by
+  // its name, and the run's 走り方 under its line, with its words from the notes: taken out with their fields in 運動のメニューを
+  // 編集, at the user's call, 2026-12-10, tools/REMOVED.md; what was put in kept in the menu, shown nowhere)
   function renderWoMenu() {
-    const day = parseYmd(viewDate).getDay(), m = woDays()[day], t = woTally(viewDate), notes = woNotes(), how = notes.find(([k]) => k && k === m.run);
-    const say = (parts) => parts.flatMap((p) => (p.startsWith(" ") ? [" ", el("span", { class: "phrase" }, p.slice(1))] : [el("span", { class: "phrase" }, p)]));
+    const day = parseYmd(viewDate).getDay(), m = woDays()[day], t = woTally(viewDate);
     const done = (on) => (on ? el("span", { class: "wo-done", role: "img", "aria-label": "記録済み" }, checkMark()) : null);
     const chip = (word, c) => el("span", { class: "chip", style: `--chip-c: ${c}` }, word);
     setChildren($("woMenu"),
-      el("div", { class: "card-head" }, el("span", {}, `${WD[day]}曜日のメニュー`), m.theme ? chip(m.theme, "var(--c-workout)") : null,
+      el("div", { class: "card-head" }, el("span", {}, `${WD[day]}曜日のメニュー`),
         el("button", { type: "button", class: "link-btn wo-edit", "aria-label": "運動のメニューを編集", onclick: (ev) => { woEditDay = day; openSettings(ev.detail === 0, "woMenu"); } }, "編集")),
       el("ul", { class: "list" },
         num(m.km) > 0 ? el("li", { class: t.ran ? "done" : null }, chip("ラン", "var(--c-workout)"),
-          el("span", { class: "body" }, el("button", { type: "button", class: "text row-link", "aria-label": `ラン ${m.km} km を下の欄に入れる`, onclick: () => fillWorkout({ type: "ランニング", km: m.km }) }, `${m.km} km`),
-            m.run ? el("span", { class: "sub" }, how ? [`${m.run}：`, ...say(how[1])] : m.run) : null), done(t.ran)) : null,
+          el("span", { class: "body" }, el("button", { type: "button", class: "text row-link", "aria-label": `ラン ${m.km} km を下の欄に入れる`, onclick: () => fillWorkout({ type: "ランニング", km: m.km }) }, `${m.km} km`)), done(t.ran)) : null,
         (m.moves || []).map(([kind, name, sets, reps]) => el("li", { class: t.setsOf(name) >= sets ? "done" : null }, chip(kind, kind === "補助" ? "var(--muted)" : "var(--c-workout)"),
           el("span", { class: "body" }, el("button", { type: "button", class: "text row-link", "aria-label": `${name} ${reps} × ${sets}セットを下の欄に入れる`, onclick: () => fillWorkout({ type: "筋トレ", exercise: name, reps, sets }) }, name),
             el("span", { class: "sub" }, `${reps} × ${sets}セット`, woUpReady(name, reps, sets) ? el("span", { class: "wo-up" }, "・1段階上げどき") : null), dietFour ? dt4MenuNote(name) : null), // (②, ダイエット その4 ⑤)
@@ -14484,11 +14484,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           done(t.setsOf(name) >= sets)))));
     // under the rows, nothing: the words on pressing a name and ＋1, the day's sets added up (1日の合計), and the sheet's notes
     // behind メモ with the week's totals (週の合計), taken out at the user's call, 2026-12-10, tools/REMOVED.md (the notes kept
-    // as made, in 運動のメニューを編集, and the run's 走り方 still under its line)
+    // as made, in 運動のメニューを編集; the run's 走り方 under its line, taken out with its field, 2026-12-10)
   }
-  // 運動のメニューを編集 (the user's call): the day picked (月 first), its テーマ, its run (km and 走り方) and its moves
-  // (区分, 種目, セット, 回数), moved up or down or taken out, then the メモ; each saved a moment after it is typed in (and
-  // as the sheet closes), from a copy the sheet holds while it is open. はじめのメニューに戻す brings the sheet's back
+  // 運動のメニューを編集 (the user's call): the day picked (月 first), its run (km) and its moves (区分, 種目, セット, 回数),
+  // moved up or down or taken out, then the メモ; each saved a moment after it is typed in (and as the sheet closes), from a
+  // copy the sheet holds while it is open. はじめのメニューに戻す brings the sheet's back. (A day's テーマ and its run's 走り方:
+  // taken out at the user's call, 2026-12-10, tools/REMOVED.md; what was put in kept, carried through the copy as it was)
   let woEditDay = 1, woDraft = null, woSaveTimer = 0;
   const woCopy = () => ({
     days: woDays().map((d) => ({ theme: d.theme || "", km: num(d.km) > 0 ? num(d.km) : "", run: d.run || "", moves: (d.moves || []).map((x) => [...x]) })),
@@ -14532,9 +14533,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren($("woEditDay"),
       el("h3", { class: "group-head" }, `${WD[woEditDay]}曜日`),
       el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() },
-        recRow("テーマ", field({ type: "text", id: "woEdTheme", value: day.theme, maxlength: 20 }, (v) => { day.theme = v; }), { opt: true }),
-        recRow("ラン", field({ type: "number", id: "woEdKm", value: day.km, min: 0, max: 100, step: 0.5, inputmode: "decimal" }, (v) => { day.km = v; }), { opt: true, unit: "km" }),
-        recRow("走り方", field({ type: "text", id: "woEdRun", value: day.run, maxlength: 20 }, (v) => { day.run = v; }), { opt: true })),
+        recRow("ラン", field({ type: "number", id: "woEdKm", value: day.km, min: 0, max: 100, step: 0.5, inputmode: "decimal" }, (v) => { day.km = v; }), { opt: true, unit: "km" })),
       el("h3", { class: "group-head" }, "筋トレ"),
       el("div", { class: "card" }, el("ul", { class: "list" }, rows.length ? rows : el("li", { class: "empty" }, "この曜日の種目はありません。")),
         // (a move added: of a 部位 the day hasn't one of yet, as the menu has none twice in a day)
@@ -22056,7 +22055,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // ③ きょうの運動 (the user's call): the day's menu, its run and its moves, each checked once done and pressed to record
     // it, the form filled from the menu (重さ to type in). (Each row's 回数・強度 on its right, the run's 走り方 and a move's
     // 「○回 × ○セット」: taken out at the user's call, 2026-12-07, tools/REMOVED.md. The menu keeps them: the form is
-    // filled from them, a move is done at its セット, and 運動's メニュー shows them)
+    // filled from them, a move is done at its セット, and 運動's メニュー shows the 「○回 × ○セット」; the 走り方, put in no
+    // more, shown nowhere since 2026-12-10)
     const mm = woDays()[parseYmd(todayKey).getDay()], wt = woTally(todayKey), mKm = num(mm.km);
     const mvRows = [
       mKm > 0 ? { key: "run", name: `ラン ${mKm} km`, done: wt.ran, go: (k) => openRecNew("workout", k, { type: "ランニング", km: mKm }, "reMin") } : null,
@@ -25154,7 +25154,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 16:56"; // 2d87b65e (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 17:11"; // 5bee0acd (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -55284,15 +55284,16 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // 消費 約 ○ kcal」, put on the clipboard to paste into LINE and the like): taken out with what it did at the user's call,
   // 2026-12-08, tools/REMOVED.md. The records it read are kept as they are; dt7Copy stays for 週のまとめ's
 
-  // ⑧ 運動のお知らせ (settings woRemind, with the account): on the weekdays picked, at the time, the day's menu (its theme, ラン
-  // and 筋トレ); not on a day with 運動 already. The next 7 days
+  // ⑧ 運動のお知らせ (settings woRemind, with the account): on the weekdays picked, at the time, the day's menu (ラン and
+  // 筋トレ; 「きょうは○○の日です」 by its テーマ: taken out with テーマ's field, 2026-12-10); not on a day with 運動 already.
+  // The next 7 days
   function dt7Remind() {
     const v = settings.get("woRemind") || {}, days = Array.isArray(v.days) ? [...new Set(v.days.filter((x) => Number.isInteger(x) && x >= 0 && x <= 6))].sort() : [0, 1, 2, 3, 4, 5, 6];
     return { on: !!v.on, at: isHm(v.at || "") ? v.at : "18:00", days };
   }
   function dt7MenuWords(d) {
     const m = woDays()[parseYmd(d).getDay()] || {}, what = [num(m.km) > 0 ? `ラン ${m.km} km` : null, (m.moves || []).length ? `筋トレ ${m.moves.length}種目` : null].filter(Boolean).join("・");
-    return m.theme ? `きょうは${m.theme}の日です` + (what ? `（${what}）` : "") : what ? `きょうのメニュー：${what}` : "少しでも体を動かしましょう";
+    return what ? `きょうのメニュー：${what}` : "少しでも体を動かしましょう";
   }
   function dt7Alarms(now) {
     const r = dt7Remind(), out = [];
@@ -55305,7 +55306,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
     return out;
   }
-  function dt7Push() { const r = dt7Remind(); return r.on ? [["woRemind", r.at, r.days, workouts.items.some((w) => w.date === todayKey), woDays().map((m) => [m.theme || "", num(m.km), (m.moves || []).length])]] : []; }
+  function dt7Push() { const r = dt7Remind(); return r.on ? [["woRemind", r.at, r.days, workouts.items.some((w) => w.date === todayKey), woDays().map((m) => [num(m.km), (m.moves || []).length])]] : []; }
   function dt7SaveRemind(patch) {
     const cur = dt7Remind();
     act(() => settings.set("woRemind", { ...cur, ...patch, updatedAt: Date.now() }));

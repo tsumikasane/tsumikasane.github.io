@@ -84,6 +84,17 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   ok((await W(p, "push"))[0]?.[0] === "woRemind", "⑧ in what the alarms are made from");
   ok(!(await p.$("#dt7Bar")) && !/バーベル|バーの重さ/.test(await txt(p, "#woSetGroup")), "⑥ the bar's setting gone", await txt(p, "#woSetGroup"));
   await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  // ⑧ a day's テーマ (its field in 運動のメニューを編集 taken out at the user's call, 2026-12-10, tools/REMOVED.md): one put in
+  // before, kept in the menu, said in no お知らせ (「きょうのメニュー：…」, no 「きょうは…の日です」) nor in what they are made from
+  const DAYT = { theme: "例のテーマ", km: 3, run: "例の走り方", moves: [["脚", "スクワット", 2, "15回"]] };
+  const setMenu = (m) => p.evaluate(({ P, m }) => { const l = JSON.parse(localStorage.getItem(P + "settings") || "[]").filter((x) => x.id !== "woMenu"); if (m) l.push(m); localStorage.setItem(P + "settings", JSON.stringify(l)); }, { P, m });
+  await setMenu({ id: "woMenu", days: Array.from({ length: 7 }, () => DAYT), notes: [], updatedAt: D.T("2026-11-13") });
+  await p.reload(); await p.waitForTimeout(1000);
+  const alT = await W(p, "alarms", WHEN.getTime()), puT = (await W(p, "push"))[0];
+  ok(alT.length === 5 && alT.every((a) => a.body === "きょうのメニュー：ラン 3 km・筋トレ 1種目"), "⑧ a day's テーマ in no お知らせ", alT.map((a) => a.body));
+  ok(puT?.[0] === "woRemind" && JSON.stringify(puT[4]) === JSON.stringify(Array(7).fill([3, 1])), "⑧ nor in what they are made from", puT);
+  ok((await setting(p, "woMenu"))?.days?.every((d) => d.theme === "例のテーマ" && d.run === "例の走り方"), "⑧ the テーマ and 走り方 kept in the menu");
+  await setMenu(null);
   // a bar of 15 kg set before (settings barKg): kept as it was, ⑤ starting from it
   const bar = { id: "barKg", kg: 15, updatedAt: D.T("2026-10-01") };
   await p.evaluate(({ P, bar }) => localStorage.setItem(P + "settings", JSON.stringify([...JSON.parse(localStorage.getItem(P + "settings") || "[]"), bar])), { P, bar });
