@@ -2041,6 +2041,8 @@ ul.wx-days > li { padding: 0; }
    あの日から's the same (2026-12-10) */
 .h5-plus { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0; }
 .h3-btns .chip-btn.h5-plus { min-height: 44px; padding: 0; justify-content: center; }
+/* リンク's 完了 (the user's call, 2026-12-10): at the row's right, キャンセル at its left; filled, as the app's other buttons that finish */
+.h3-btns .btn.h5-finish { min-height: 36px; padding: 0 16px; margin-left: auto; font-size: var(--t-sub); }
 /* the links: a 箇条書き, a link a line, never side by side though there is room (the user's call, 2026-12-03; as
    30日チャレンジ's items): the tile's dot before each, the name whole (a long one wrapping), each a row to tap */
 .tile ul.h5-links { display: flex; flex-direction: column; margin: 2px 0 0; }
@@ -25156,7 +25158,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 21:24"; // 05cc9411 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 21:33"; // bbe630a8 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -53572,10 +53574,17 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       const url = el("input", { type: "url", class: "h5-in", id: "h5LinkUrl", maxlength: 500, placeholder: "https://…", inputmode: "url", "aria-label": "アドレス" });
       const add = () => {
         const u = h5Url(url.value), nm = oneLine(name.value).slice(0, 20) || (u ? new URL(u).hostname : "");
-        if (!u) { url.focus(); flash("https:// から始まるアドレスを入れてください"); return; }
+        if (!u) { url.focus(); flash("https:// から始まるアドレスを入れてください"); return false; }
         h5LinksPut([...l, { id: uid(), name: nm, url: u }].slice(-12));
         name.value = ""; url.value = "";
         tsTilesRender("h5links");
+        return true;
+      };
+      // 完了 (the user's call, 2026-12-10: 「このリンクのタイルの右下に「完了」ボタンを実装して」): the form shut, what is typed
+      // put in first as ＋ would (an address not https:// kept open with its message, as ＋'s); nothing typed, shut as it is
+      const finish = () => {
+        if ((name.value.trim() || url.value.trim()) && !add()) return;
+        h5LinkEdit = false; tsTilesRender("h5links");
       };
       return tile("h5links", null, null, null, el("div", { class: "h5-edit" },
         el("ul", { class: "h3-rows h5-rows h5-link-rows" }, l.map((x) => el("li", {}, el("span", { class: "h3-k" }, x.name), el("span", { class: "h3-s" }, x.url.replace(/^https?:\/\//, "")),
@@ -53584,7 +53593,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         // 「キャンセル」 (the user's call, 2026-12-06: 「つみあげるページのリンクタイルの「おわる」を「キャンセル」ボタンに変更して」,
         // asked twice; 「おわる」 till then): the form shut as before, what is typed and not put in let go; those put in with ＋
         // or taken away with × stay. (あの日から's 「おわる」 as it was)
-        el("div", { class: "h3-btns" }, el("button", { type: "button", class: "chip-btn h5-done", onclick: () => { h5LinkEdit = false; tsTilesRender("h5links"); } }, "キャンセル"))));
+        el("div", { class: "h3-btns" }, el("button", { type: "button", class: "chip-btn h5-done", onclick: () => { h5LinkEdit = false; tsTilesRender("h5links"); } }, "キャンセル"),
+          el("button", { type: "button", class: "btn h5-finish", onclick: finish }, "完了"))));
     }
     // 足す, with none, a ＋ button as the form's (the user's call, 2026-12-06: 「つみあげるページのリンクタイルの「足す」を「＋」
     // ボタンに変更して」, asked twice; 「足す」 till then); 編集 as before
