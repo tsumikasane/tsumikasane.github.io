@@ -37,12 +37,10 @@ let b;
   const cs = await setting(p, "calendar");
   ok(cs.barTime17 === true && cs.bands17 === true, "④⑤ on", cs);
   ok(!(await p.$("#cal17GapOn")) && !(await txt(p, "#daySheet")).includes("すきま時間のお知らせ"), "⑥ taken out: not in the gear");
-  // ② 研究 made one with ゼミ (the message's 元に戻す: taken out at the user's call, 2026-12-02)
-  ok(await p.isVisible("#cal17Merge"), "② under the labels");
-  await p.selectOption("#cal17From", "l2"); await p.selectOption("#cal17To", "l1");
-  await p.click("#cal17MergeGo"); await p.waitForTimeout(800);
-  ok((await ev(p, "e2")).labelId === "l1" && (await ev(p, "e3")).labelId === "l1" && !(await ls(p, "labels")).some((l) => l.id === "l2"), "② 研究's plans are ゼミ's, 研究 gone");
-  ok(await noUndo(p), "② said, with no 元に戻す");
+  // (② ラベルをまとめる: taken out at the user's call, 2026-12-10, tools/REMOVED.md, calnomerge): not under the labels; 研究
+  // and its plans as they were
+  ok(!(await p.$("#cal17Merge, #cal17From, #cal17To, #cal17MergeGo")) && !(await txt(p, "#daySheet")).includes("ラベルをまとめる"), "② taken out: not under the labels");
+  ok((await ev(p, "e2")).labelId === "l2" && (await ev(p, "e3")).labelId === "l2" && (await ls(p, "labels")).some((l) => l.id === "l2"), "② 研究 and its plans as they were");
   await closeSheet(p);
   await p.click("#calAdd"); await p.waitForTimeout(700);
   ok((await p.inputValue("#planTime")) === "11:00" && (await p.inputValue("#planEndTime")) === "11:30", "① a new plan of 30分", [await p.inputValue("#planTime"), await p.inputValue("#planEndTime")]);

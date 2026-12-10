@@ -4433,13 +4433,9 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal6-day #cal16ShiftBy { min-height: 40px; min-width: 0; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
 /* (⑥ 予定の多い曜日と時間帯's grid: taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
 .tt-card .cal16-credits { margin: 8px 0 0; padding: 0 var(--space-2) 10px; color: var(--muted); font-size: var(--t-sub); }
-/* カレンダー その17: ② ラベルをまとめる, ④ 時限の帯, ⑦ この週を印刷, ⑧ ほかの回, ⑨ 写真のある予定, ⑩ 月のメモ */
-.cal17-merge { display: grid; gap: 8px; }
-.cal17-merge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.cal17-merge-row select { flex: 1 1 7em; min-width: 0; min-height: 40px; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
-.cal17-merge-w { color: var(--muted); font-size: var(--t-sub); }
-.cal17-merge .btn { align-self: flex-start; }
-/* (.cal17-merge .sub, the words under まとめる: taken out at the user's call, 2026-12-03, tools/REMOVED.md) */
+/* カレンダー その17: (② ラベルをまとめる: taken out, 2026-12-10), ④ 時限の帯, ⑦ この週を印刷, ⑧ ほかの回, ⑨ 写真のある予定, ⑩ 月のメモ */
+/* (.cal17-merge, ② ラベルをまとめる's card (two labels to choose, を, に, まとめる): taken out with it at the user's call,
+   2026-12-10, tools/REMOVED.md) */
 .cal17-band { position: absolute; left: 0; right: 0; background: color-mix(in srgb, var(--c-cal) 6%, transparent); border-top: 1px dashed color-mix(in srgb, var(--c-cal) 30%, transparent); pointer-events: none; }
 .cal17-band span { position: absolute; top: 1px; right: 3px; color: var(--muted); font-size: 9px; line-height: 1; }
 .cal17-past .chip.soon { opacity: .7; }
@@ -25152,7 +25148,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 12:23"; // df6d63ab (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 12:30"; // fe7c3a70 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -35854,7 +35850,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // 時刻で決めた通知): taken out with 持ち物・準備 at the user's call, 2026-12-07, tools/REMOVED.md)
   calSixteen = true;
 
-  // ---------- カレンダー その17 ①〜⑩ (the user's calls, 2026-11-16): a new plan's length (①), two labels made one (②), (③ 平日
+  // ---------- カレンダー その17 ①〜⑩ (the user's calls, 2026-11-16): a new plan's length (①), (two labels made one (②): taken out, 2026-12-10), (③ 平日
   // in 週: taken out, 2026-11-24), the timetable's periods behind 週・日 (④), the start times in the month (⑤), a notification of the time
   // between plans (⑥), the week printed (⑦), a repeat's other turns' memos (⑧), the plans with photos (⑨), and a note
   // for the month (⑩) ----------
@@ -35866,33 +35862,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const CAL17_LENS = [[30, "30分"], [45, "45分"], [60, "1時間"], [90, "1時間30分"], [120, "2時間"], [180, "3時間"]];
   function cal17Len() { const v = calSeventeen ? num(calSet().len17) : 0; return CAL17_LENS.some(([m]) => m === v) ? v : 60; }
 
-  // ② ラベルをまとめる (ラベル, under the list): one label's plans given another, and the first taken away; 元に戻す puts
-  // both back
-  const cal17Merge = el("div", { class: "card pad cal17-merge", id: "cal17Merge" }), cal17MergeHead = el("h3", { class: "group-head" }, "ラベルをまとめる");
-  $("labelList").parentElement.after(cal17MergeHead, cal17Merge);
-  function renderCal17Merge() {
-    const ls = sortedLabels();
-    cal17Merge.hidden = cal17MergeHead.hidden = ls.length < 2;
-    if (ls.length < 2) { cal17Merge.replaceChildren(); return; }
-    if (cal17Merge.contains(document.activeElement) && document.activeElement.tagName === "SELECT") return;
-    const was = [$("cal17From")?.value, $("cal17To")?.value], n = (id) => events.items.filter((e) => e.labelId === id).length;
-    const from = el("select", { id: "cal17From", "aria-label": "まとめるラベル" }, ls.map((l) => el("option", { value: l.id }, `${l.name}（${n(l.id)}件）`)));
-    const to = el("select", { id: "cal17To", "aria-label": "まとめ先のラベル" }, ls.map((l) => el("option", { value: l.id }, l.name)));
-    from.value = ls.some((l) => l.id === was[0]) ? was[0] : ls[0].id;
-    to.value = ls.some((l) => l.id === was[1]) && was[1] !== from.value ? was[1] : (ls.find((l) => l.id !== from.value) || ls[0]).id;
-    setChildren(cal17Merge, el("div", { class: "cal17-merge-row" }, from, el("span", { class: "cal17-merge-w" }, "を"), to, el("span", { class: "cal17-merge-w" }, "に")),
-      el("button", { type: "button", class: "btn sm", id: "cal17MergeGo", onclick: () => cal17DoMerge(from.value, to.value) }, "まとめる"));
-    // (the words under まとめる, 「はじめのラベルの予定が、まとめ先のラベルになります。」「はじめのラベルは消えます。」: taken out at
-    // the user's call, 2026-12-03, tools/REMOVED.md; the merging kept, and what it does)
-  }
-  function cal17DoMerge(a, b) {
-    const la = labels.get(a), lb = labels.get(b);
-    if (!la || !lb || a === b) { flash("ちがうラベルを2つ選んでください"); return; }
-    const before = JSON.parse(JSON.stringify(la)), ids = events.items.filter((e) => e.labelId === a).map((e) => e.id);
-    act(async () => { if (ids.length) await events.updateMany(ids.map((id) => [id, { labelId: b }])); await labels.remove(a); });
-    flash(`「${clip(la.name, 12)}」の予定 ${ids.length}件を「${clip(lb.name, 12)}」にまとめました`,
-      () => act(async () => { await labels.set(before.id, before); if (ids.length) await events.updateMany(ids.map((id) => [id, { labelId: a }])); flash("元に戻しました"); }));
-  }
+  // (② ラベルをまとめる (ラベル, under the list): one label's plans given another and the first taken away, by two labels
+  // chosen (を, に) and まとめる: taken out at the user's call, 2026-12-10, tools/REMOVED.md. The labels and their plans
+  // stay as they are; 家計簿のバイト right under the labels now)
 
   // (③ 平日 in 週, beside 7日・5日・3日: taken out at the user's call, 2026-11-24, tools/REMOVED.md; the choice kept on this device (calWd)
   // read by nothing now: 5日 shows five days from the day picked)
@@ -36033,10 +36005,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     bands.addEventListener("change", () => saveCalSet({ bands17: bands.checked || undefined }));
   }
 
-  // drawn with the calendar: ②, ⑩'s line, the gear
+  // drawn with the calendar: ⑩'s line, the gear (② ラベルをまとめる: taken out, 2026-12-10)
   function renderCalSeventeen() {
     if (!calSeventeen) return;
-    renderCal17Merge();
     if (isDay(calDay || "")) $("cal17NoteBtnText").textContent = `${Number(calDay.slice(5, 7))}月のメモ`;
     const note = calView === "month" ? cal17Note(calMonth) : "";
     cal17MemoLine.hidden = !note;

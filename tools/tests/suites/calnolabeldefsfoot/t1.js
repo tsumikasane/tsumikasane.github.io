@@ -13,6 +13,8 @@
 // into it, it now finds no heading, no cards and none of its words in the gear, 家計簿のバイト right under ラベルをまとめる's
 // card, as far from it as a heading after a card there; ゼミ's length, place and words kept from before left as they were;
 // a new plan: no label picked by the words in its name, no length or place put in as ゼミ is picked by hand)
+// (ラベルをまとめる: taken out at the user's call, 2026-12-10, tools/REMOVED.md, calnomerge: where this found 家計簿のバイト
+// right under its card, it now finds 家計簿のバイト right under the labels' card, with no ラベルをまとめる there)
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -30,16 +32,16 @@ const sheetText = (p) => p.evaluate(() => document.getElementById("daySheet").in
 const closeSheet = async (p) => { for (let i = 0; i < 6 && (await p.evaluate(() => document.getElementById("daySheet").open)); i++) { if (await p.evaluate(() => document.getElementById("discardAsk")?.open)) await p.click("#discardYes"); else await p.keyboard.press("Escape"); await wait(p, 700); } };
 const checked = (p, v) => p.evaluate((v) => !!document.querySelector(`#planLabels input[value="${v}"]`)?.checked, v);
 // the gear's ラベルごとの既定: its cards, what shows right under them, the room there, and the room before a heading after a
-// the gear: anything of ラベルごとの既定 (its heading, cards, boxes, words), what shows right under ラベルをまとめる's card and
-// the room there, and the room before a heading after a card there (授業の時間割's card before 新しい予定の通知アラーム)
+// the gear: anything of ラベルごとの既定 (its heading, cards, boxes, words), what shows right under the labels' card (ラベルを
+// まとめる's, till it was taken out, 2026-12-10) and the room there, and the room before a heading after a card there (授業の時間割's card before 新しい予定の通知アラーム)
 const look = (p) => p.evaluate(() => {
-  const sheet = document.getElementById("daySheet"), card = document.getElementById("cal17Merge");
+  const sheet = document.getElementById("daySheet"), card = document.getElementById("labelList").parentElement;
   const shown = (x) => !!x && x.getClientRects().length > 0;
   let next = card?.nextElementSibling; while (next && !shown(next)) next = next.nextElementSibling;
   const gapOf = (a, c) => Math.round(c.getBoundingClientRect().top - a.getBoundingClientRect().bottom);
   const h = [...sheet.querySelectorAll("h3.group-head")].find((x) => x.textContent === "新しい予定の通知アラーム"), before = h?.previousElementSibling;
   return { there: [...sheet.querySelectorAll('#cal18Defs, .cal18-defs, .cal18-def, [id^="cal18Len-"], [id^="cal18Place-"], [id^="cal18Words-"]')].length,
-    said: /ラベルごとの既定/.test(sheet.innerText), merge: shown(card),
+    said: /ラベルごとの既定/.test(sheet.innerText), merge: !!document.querySelector("#cal17Merge, .cal17-merge") || /ラベルをまとめる/.test(sheet.innerText),
     next: next ? next.textContent.slice(0, 40) : null, nextIsHead: !!next && next.matches("h3.group-head"),
     gap: shown(card) && next ? gapOf(card, next) : null, ref: before && before.matches(".card") ? gapOf(before, h) : null,
     wide: document.documentElement.scrollWidth > innerWidth || sheet.scrollWidth > sheet.clientWidth };
@@ -58,12 +60,12 @@ const look = (p) => p.evaluate(() => {
   await p.click("#calSettings"); await wait(p, 900);
   const g = await look(p);
   ok(!GONE.test(await sheetText(p)), "1. the words once under ラベルごとの既定: not in the gear", (await sheetText(p)).match(GONE)?.[0]);
-  ok(!g.there && !g.said && g.merge && g.nextIsHead && g.next === "家計簿のバイト",
-    "2. no ラベルごとの既定 (no heading, no cards, no words): 家計簿のバイト right under ラベルをまとめる's card", g);
+  ok(!g.there && !g.said && !g.merge && g.nextIsHead && g.next === "家計簿のバイト",
+    "2. no ラベルごとの既定 (no heading, no cards, no words): 家計簿のバイト right under the labels' card (ラベルをまとめる: taken out, 2026-12-10)", g);
   ok(Number.isFinite(g.gap) && Number.isFinite(g.ref) && Math.abs(g.gap - g.ref) <= 1, "3. the room above 家計簿のバイト as above a heading after a card there", { gap: g.gap, ref: g.ref });
   ok(JSON.stringify((await cal(p)).labelDefs18) === JSON.stringify(DEFS), "4. ゼミ's 1時間30分, 研究棟 and words kept from before, as they were", (await cal(p)).labelDefs18);
   ok(!g.wide, "5. no sideways scroll");
-  await p.locator("#cal17Merge").scrollIntoViewIfNeeded();
+  await p.locator("#labelList").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/calnolabeldefsfoot.png" });
 
   // 6. カレンダーでできること: ラベルの既定 not in it (its words taken out, 2026-12-03, then its name, the same day); the rest
