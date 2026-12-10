@@ -22081,15 +22081,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const nextShift = shifts.items.filter((x) => x.date >= todayKey).sort((a, b) => a.date.localeCompare(b.date) || String(a.start).localeCompare(String(b.start)))[0];
     const wall = num(jobSet().wall), wallLeft = jobs.length && wall > 0 ? wall - yearPay(Number(todayKey.slice(0, 4))) : null;
     // (お金's tile, 2026-12-10: 今月の予算's (h3Spend), and under the three a line a thing, each breaking between its parts:
-    // the next shift and how far there is to the year's 目安, as バイト's tile had them, the shift's with 次のバイト (案A);
-    // with no バイト先, how to begin)
+    // the next shift and how far there is to the year's 目安, as バイト's tile had them, the shift's with 次のバイト (案A).
+    // With no バイト先, 「バイト先を決めると、給料の見込みが出ます」: taken out at the user's call, 2026-12-10,
+    // tools/REMOVED.md; バイト's まだ above stays)
     const spend = h3Spend(), ph1 = (x) => el("span", { class: "phrase" }, x), ph = (...l) => l.map(ph1);
     const moBig = [mon.items.length ? (bal > 0 ? "+" : bal < 0 ? "−" : "") + fmtN(Math.abs(bal)) : "まだ",
       !spend ? "まだ" : spend.left < 0 ? "−" + fmtN(-spend.left) : fmtN(spend.left), jobs.length ? fmtN(jobPay) : "まだ"];
     const moFoot = [
       nextShift ? el("li", {}, el("span", {}, el("span", { class: "mo-k" }, "次のバイト"), ph1(nextShift.date === todayKey ? "きょう" : fmtShort(nextShift.date)), " ", ph1(`${nextShift.start}〜${nextShift.end}`))) : null,
       wallLeft !== null ? el("li", { class: wallLeft < 0 ? "warn" : null }, el("span", {}, wallLeft >= 0 ? [ph1("1年の目安まで"), " ", ph1(`あと ${fmtYen(wallLeft)}`)] : [ph1("1年の目安を"), " ", ph1(`${fmtYen(-wallLeft)} こえています`)])) : null,
-      jobs.length ? null : el("li", {}, el("span", {}, ph("バイト先を決めると、", "給料の見込みが出ます"))),
     ].filter(Boolean);
     // (the steps done, read for つみかさね's tile alone: gone with it, 2026-12-05)
     // ⑨ あしたの準備 (the user's call), from 20:00: a line a kind, [what, words] (⑧ きょうのふりかえり with it: taken out at
@@ -25158,7 +25158,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 22:08"; // 5e8f9b24 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 22:19"; // 6775a590 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;

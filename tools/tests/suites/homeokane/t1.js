@@ -2,7 +2,8 @@
 // one, お金, a whole row, the three side by side: 家計簿 (this month's 収入 less 支出, signed), 今月の予算 (what can still
 // be spent), バイト (this month's pay as it stands, 「M月分の見込み」 under it); under them 「次のバイト」 with the day and
 // hours of the next shift. A column opens 家計簿 at its part (家計簿 and 今月の予算: 家計簿; バイト: バイト), its name at the
-// part last shown. With nothing, まだ in the three and 「バイト先を決めると、給料の見込みが出ます」. The three old tiles gone; a
+// part last shown. With nothing, まだ in the three and nothing under them (「バイト先を決めると、給料の見込みが出ます」 taken out
+// at the user's call, 2026-12-10: no gap left under the three). The three old tiles gone; a
 // saved order puts お金 where the first of them was; hidden only if all three were; one of them opened today, お金 in 完了;
 // a record in 家計簿 today, in 完了. Its size not to be changed. 375 wide and six figures: each amount and its 円 on one
 // line, the three the same size. 320 wide: one column, no sideways scroll. The amounts made up. No errors; the real
@@ -61,7 +62,10 @@ async function okane(p) {
         lines: Math.round(v.getBoundingClientRect().height / parseFloat(s.lineHeight)), left: Math.round(q.left), top: Math.round(q.top) };
     });
     const out = [...x.querySelectorAll("*")].filter((e) => { const q = e.getBoundingClientRect(); return q.width && (q.right > r.right + 0.5 || q.left < r.left - 0.5); }).length;
+    const mc = x.querySelector(".mo-cols"), pb = parseFloat(getComputedStyle(x).paddingBottom);
     return { name: x.querySelector(".tile-head .lbl")?.textContent ?? null, cols, foot: [...x.querySelectorAll(".mo-foot li")].map((li) => li.textContent),
+      footBox: !!x.querySelector(".mo-foot"), under: mc ? Math.round(r.bottom - mc.getBoundingClientRect().bottom - pb) : null,
+      said: /バイト先を決めると|給料の見込みが出ます/.test(x.textContent),
       whole: r.width >= row.width - 1, out, side: document.documentElement.scrollWidth - innerWidth };
   }, TILE);
   return t && { ...t, part };
@@ -142,11 +146,12 @@ async function press(p, sel) { await toTile(p, "okane"); await p.click(`${TILE} 
   t = await okane(u);
   ok(!!t && t.part === "done", "14. 今月の予算 opened today: お金 in 完了", t);
 
-  // 15. nothing: まだ in the three, 「バイト先を決めると、給料の見込みが出ます」
+  // 15. nothing: まだ in the three, and nothing under them (「バイト先を決めると、給料の見込みが出ます」 taken out at the
+  // user's call, 2026-12-10): no list under them, no gap (the three's foot the tile's, but for its padding)
   const v = await device(b);
   t = await okane(v);
   ok(!!t && J(of(t, "big")) === J(["まだ", "まだ", "まだ"]) && J(of(t, "unit")) === J([null, null, null]) && J(of(t, "sub")) === J([null, null, null])
-    && J(t.foot) === J(["バイト先を決めると、給料の見込みが出ます"]) && tidy(t), "15. nothing: まだ in the three, 「バイト先を決めると、給料の見込みが出ます」", t);
+    && J(t.foot) === J([]) && !t.footBox && !t.said && Math.abs(t.under) <= 1 && tidy(t), "15. nothing: まだ in the three, nothing under them (no 「バイト先を決めると、…」), no gap", t);
 
   // 16. 375 wide, six figures: each amount and its 円 on one line, the three the same size; over a budget to 給料日; the
   // year's 目安

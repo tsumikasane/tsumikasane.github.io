@@ -85,13 +85,13 @@ const tileText = (p, key) => p.evaluate((key) => { const t = document.querySelec
   await p.screenshot({ path: out + "/home-393.png", fullPage: true });
   ok(!p.errs.length, "no page errors", p.errs);
   await p.close();
-  // no jobs, no menu kept: バイト says how to begin; 16:40 the past ones fade
+  // no jobs, no menu kept: お金 says nothing of how to begin (2026-12-10); 16:40 the past ones fade
   p = await phone(b, at("16:40"));
   await seed(p, { events: DATA.events });
   await p.click('.menu button[data-tab="tsumi"]'); await p.waitForTimeout(700); // (きょうのタイムライン on つみかさね's page since 2026-12-09)
   ok(!(await p.$('.tile[data-tile="calendar"]')) && (await tileText(p, "h3line")).includes("18:30サークルあと1時間50分・20:00まで"), "① 16:40: no きょうの予定 (taken out); きょうのタイムライン's next, the minutes to it");
   await p.click('.menu button[data-tab="home"]'); await p.waitForTimeout(700);
-  ok((await tileText(p, "okane")).includes("バイト先を決めると"), "② no jobs: how to begin (in お金)");
+  ok(!(await tileText(p, "okane")).includes("バイト先を決めると"), "② no jobs: お金 says nothing of how to begin (taken out at the user's call, 2026-12-10)");
   const order2 = await p.evaluate(() => [...document.querySelectorAll("#homeTiles > .tile")].map((t) => t.dataset.tile).filter((k) => !/^h\d/.test(k)).join(",")); // (きょう その3's and その4's tiles: home3, home4)
   ok(order2 === "todo,journal,study,routine,diet,move,okane,goal", "order with none saved (the rows packed, as above): " + order2);
   await p.screenshot({ path: out + "/home-393-b.png", fullPage: true });
