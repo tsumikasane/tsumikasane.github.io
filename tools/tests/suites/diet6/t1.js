@@ -73,7 +73,8 @@ async function part(p, k) { await p.evaluate(({ P, k }) => localStorage.setItem(
   // からだ's settings; those set (settings dietRewards) kept
   await p.evaluate(({ P }) => { const k = P + "settings", l = JSON.parse(localStorage.getItem(k) || "[]").filter((x) => x.id !== "dietRewards"); l.push({ id: "dietRewards", list: [{ id: "r1", kg: 60, text: "服を買う" }], updatedAt: 1 }); localStorage.setItem(k, JSON.stringify(l)); }, { P });
   await part(p, "weight");
-  const toc10 = await p.evaluate(() => document.getElementById("dt16Toc-weight")?.textContent || "");
+  // (its name looked for on the からだ part: からだ's もくじ taken out at the user's call, 2026-12-10, tools/REMOVED.md)
+  const toc10 = await p.evaluate(() => document.getElementById("part-weight")?.innerText || "");
   ok(!(await p.$("#dt6Reward")) && !/ごほうび/.test(toc10) && toc10.length > 0 && ((await setting(p, "dietRewards"))?.list || []).length === 1, "⑩ ごほうび gone, those set kept", toc10);
   await p.click("#wtSettings"); await p.waitForTimeout(500);
   ok(!(await p.$("#dt6RewardForm")) && !(await p.$("#dt6RewardKg")), "⑩ nor in からだ's settings");

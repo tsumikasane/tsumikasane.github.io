@@ -59,7 +59,8 @@ async function part(p, k) { await p.evaluate(({ P, k }) => localStorage.setItem(
   await part(p, "weight");
   // ⑧ 血圧・脈拍: taken out at the user's call (2026-11-24, tools/REMOVED.md): no card, nor its もくじ's line; what was put in
   // (bodyDays' sys, dia, pulse: the 13th's) kept
-  const toc8 = await p.evaluate(() => document.getElementById("dt16Toc-weight")?.textContent || ""), bps = (await ls(p, "bodyDays")).filter((x) => x.sys > 0);
+  // (its name looked for on the からだ part: からだ's もくじ taken out at the user's call, 2026-12-10, tools/REMOVED.md)
+  const toc8 = await p.evaluate(() => document.getElementById("part-weight")?.innerText || ""), bps = (await ls(p, "bodyDays")).filter((x) => x.sys > 0);
   ok(!(await p.$("#dt5Vital")) && !(await p.$("#dt5Sys")) && !/血圧・脈拍/.test(toc8) && toc8.length > 0 && bps.length > 0, "⑧ 血圧・脈拍 gone, what was put in kept", [bps.length, toc8]);
   // ⑨ Mondays heavier
   r = await txt(p, "#dt5Wd");

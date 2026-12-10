@@ -32,7 +32,8 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   // nor its もくじ's line; the 10 days' 血圧 kept (shown on 記録's day; the month's page, ⑧, taken out too, 2026-11-27)
   // ⑩ からだ first: the badges there are, taken as seen (none said)
   await part(p, "weight");
-  const toc9 = await p.evaluate(() => document.getElementById("dt16Toc-weight")?.textContent || "");
+  // (its name looked for on the からだ part: からだ's もくじ taken out at the user's call, 2026-12-10, tools/REMOVED.md)
+  const toc9 = await p.evaluate(() => document.getElementById("part-weight")?.innerText || "");
   ok(!(await p.$("#dt9Bp")) && !/血圧のまとめ/.test(toc9) && toc9.length > 0 && (await ls(p, "bodyDays")).filter((x) => x.sys > 0).length === 10, "⑨ 血圧のまとめ gone, the 血圧 kept", toc9);
   let r;
   r = await txt(p, "#dt9Badges");

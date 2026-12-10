@@ -79,7 +79,8 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   // put in (settings healthChecks) kept, and its 判定値 still there for からだのレポート
   await p.evaluate(({ P }) => { const k = P + "settings", l = JSON.parse(localStorage.getItem(k) || "[]").filter((x) => x.id !== "healthChecks"); l.push({ id: "healthChecks", list: [{ id: "h1", date: "2026-11-01", waist: 84.5, tg: 160 }], updatedAt: 1 }); localStorage.setItem(k, JSON.stringify(l)); }, { P });
   await part(p, "weight");
-  const toc9 = await p.evaluate(() => document.getElementById("dt16Toc-weight")?.textContent || "");
+  // (its name looked for on the からだ part: からだ's もくじ taken out at the user's call, 2026-12-10, tools/REMOVED.md)
+  const toc9 = await p.evaluate(() => document.getElementById("part-weight")?.innerText || "");
   ok(!(await p.$("#dt8Hc")) && !(await p.$("#dt8HcDate")) && !/健康診断/.test(toc9) && toc9.length > 0 && ((await setting(p, "healthChecks"))?.list || []).length === 1, "⑨ 健康診断 gone, what was put in kept", toc9);
   ok((await W(p, "flag", "hdl", 38)) === "低め" && (await W(p, "flag", "ldl", 150)) === "高い", "⑨ 判定値 (kept for からだのレポート)");
   // ⑩ グラフを画像にする (30日・90日・1年・はじめから, a PNG of the weights): taken out at the user's call (2026-11-28,

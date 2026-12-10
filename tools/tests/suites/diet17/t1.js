@@ -62,7 +62,8 @@ const avg7 = (ws, d) => { const xs = ws.filter((w) => w.id <= d && w.id >= D.add
   // ⑦ 脈拍の変化: taken out at the user's call (2026-11-24, tools/REMOVED.md), as 脈拍 can't be put in any more: no card, nor
   // its もくじ's line; the 脈拍 put in kept
   await part(p, "weight");
-  const toc7 = await p.evaluate(() => document.getElementById("dt16Toc-weight")?.textContent || "");
+  // (its name looked for on the からだ part: からだ's もくじ taken out at the user's call, 2026-12-10, tools/REMOVED.md)
+  const toc7 = await p.evaluate(() => document.getElementById("part-weight")?.innerText || "");
   ok(!(await p.$("#dt17Pulse")) && !/脈拍の変化/.test(toc7) && toc7.length > 0 && (await ls(p, "bodyDays")).some((x) => x.pulse > 0), "⑦ 脈拍の変化 gone, the 脈拍 kept", toc7);
   // ⑧ 去年とくらべるグラフ
   const ws = D.weights(), diff = Math.round((avg7(ws, D.DAY) - avg7(ws, "2025-11-16")) * 10) / 10, ly = await W(p, "lastYear");
@@ -70,7 +71,8 @@ const avg7 = (ws, d) => { const xs = ws.filter((w) => w.id <= d && w.id >= D.add
   ok(ly.diff === diff && diff < 0 && r.startsWith(`去年とくらべるグラフ −${Math.abs(diff).toFixed(1)} kg`) && r.includes(`去年のいまごろより ${Math.abs(diff).toFixed(1)} kg 軽くなっています。`) && (await p.locator("#dt17LastYear polyline").count()) === 2, "⑧ the two lines", [ly.diff, diff, r]);
   // ⑨ 週のふりかえりメモ and ⑩ 体重以外の変化: taken out at the user's call (2026-11-24, tools/REMOVED.md): no cards, nor their
   // もくじ's lines; what was written (settings weekNotes, nsv: one each) kept
-  const toc9 = await p.evaluate(() => document.getElementById("dt16Toc-weight")?.textContent || "");
+  // (its name looked for on the からだ part: からだ's もくじ taken out at the user's call, 2026-12-10, tools/REMOVED.md)
+  const toc9 = await p.evaluate(() => document.getElementById("part-weight")?.innerText || "");
   ok(!(await p.$("#dt17Review")) && !(await p.$("#dt17Nsv")) && !/週のふりかえりメモ|体重以外の変化/.test(toc9) && toc9.length > 0 && ((await setting(p, "weekNotes"))?.list || []).length === 1 && ((await setting(p, "nsv"))?.list || []).length === 1, "⑨⑩ gone, what was written kept", toc9);
 
   const wide = await p.evaluate(() => document.documentElement.scrollWidth);

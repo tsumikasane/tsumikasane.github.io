@@ -60,7 +60,8 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(/見通しの変化 目標 66\.0 kg いま 2027年3\/14（日）ごろ 22 日遅く 11\/8（日）の時点 2027年2\/20（土）ごろ/.test(r) && /先週の予想より 22 日遅くなりました。/.test(r), "⑧ the moves", r);
   // ⑨ 睡眠の質: taken out at the user's call (2026-11-24, tools/REMOVED.md): no card, nor its もくじ's line; the nights put in
   // (bodyDays' sleepQ) kept
-  const toc9 = await p.evaluate(() => document.getElementById("dt16Toc-weight")?.textContent || ""), sq = (await ls(p, "bodyDays")).filter((x) => [1, 2, 3].includes(x.sleepQ)).length;
+  // (its name looked for on the からだ part: からだ's もくじ taken out at the user's call, 2026-12-10, tools/REMOVED.md)
+  const toc9 = await p.evaluate(() => document.getElementById("part-weight")?.innerText || ""), sq = (await ls(p, "bodyDays")).filter((x) => [1, 2, 3].includes(x.sleepQ)).length;
   ok(!(await p.$("#dt14Sq")) && !(await p.$(".dt14-sq-btn")) && !/睡眠の質/.test(toc9) && toc9.length > 0 && sq > 0 && sq === D.bodyDays().filter((x) => [1, 2, 3].includes(x.sleepQ)).length, "⑨ 睡眠の質 gone, the nights put in kept", [sq, toc9]);
   await part(p, "weight");
   // ⑩ 体脂肪率の判定: 24% for a man of 30, やや高い. The lines under the bar (「標準（21.9% まで）まで、あと 2.1 ポイントです。」
