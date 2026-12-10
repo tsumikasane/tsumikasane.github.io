@@ -2,8 +2,9 @@
 // 「つみあげるページのメモタイルとリンクタイルをつみかさねページのほうに移して」「天気タイルをつみかさねぺーじのほうに移して」
 // 「きょうのタイムラインのタイルをつみかさねぺーじのほうに移して」). Under the year's ring, in that order, each a whole row as
 // つみかさね's others are, and each as it was: 天気's 天気を出す (the place got, the day's weather and the week on the tile
-// there), its head opening 天気's page over つみかさね; きょうのタイムライン's rows in their hours, いま among them, its head
-// opening the calendar at today; メモ written, kept, put right (the caret after what is written), let be (やめる) and taken
+// there), its head opening 天気's page over つみかさね; きょうのタイムライン's next big with the minutes to it, the others to
+// come under it, the one over on the band alone (案C since the user's call, 2026-12-10: tsumilinec), its head opening the
+// calendar at today; メモ written, kept, put right (the caret after what is written), let be (やめる) and taken
 // away; リンク put in by ＋ and by Enter (the list there at once), taken away by ×, the form shut by キャンセル. Dark and 320
 // wide: as they are, no sideways scroll. No errors; the real notification server never asked (the records made up)
 const { chromium } = require("playwright");
@@ -13,6 +14,9 @@ let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const wait = (p, ms) => p.waitForTimeout(ms);
 const flat = (s) => (s ?? "").replace(/[\s  ]+/g, "");
+// きょうのタイムライン at 14:15, 案C (2026-12-10, tsumilinec): the next big and the minutes to it, the band's hours, the one to
+// come after it (the plan over, on the band alone)
+const LINE = "きょうのタイムライン15:00テストのToDoあと45分612182418:30夜の予定〜20:00";
 const DAY = "2026-12-09", T = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
 const ORDER = "h3recs,h3week,h5month,h5year,h5since,h3streak,h3time,weather,h3line,h4memo,h5links";
 const MOVED = [["weather", "天気"], ["h3line", "きょうのタイムライン"], ["h4memo", "メモ"], ["h5links", "リンク"]];
@@ -59,11 +63,11 @@ const placed = (g) => !!g && g.order === ORDER && g.tiles.every((t, i) => t && t
   ok(placed(g), "2. each a whole row as きょうの記録 is, its name as on つみあげる", g.tiles);
   ok(g.tiles[0]?.button && g.tiles[1]?.button && !g.tiles[2]?.button && !g.tiles[3]?.button, "3. 天気's and きょうのタイムライン's heads open their pages; メモ's and リンク's are names alone", g.tiles.map((t) => t && t.button));
 
-  // ---- 4–5. きょうのタイムライン: the plans and the ToDo in their hours, いま among them, the one over faded; its head opening
-  // the calendar at today
+  // ---- 4–5. きょうのタイムライン (案C since 2026-12-10, tsumilinec): the ToDo next, big, the minutes to it; the plan to come
+  // under it; the one over faded on the band alone; its head opening the calendar at today
   const ln = await tileTxt(p, "h3line");
-  ok(ln === "きょうのタイムライン3件10:00テストの予定予定14:15いま15:00テストのToDoToDo18:30夜の予定予定", "4. きょうのタイムライン: in their hours, いま among them", ln);
-  ok(await p.$eval('#tsTiles > .tile[data-tile="h3line"] li', (x) => x.className === "past"), "4. the one over faded");
+  ok(ln === LINE, "4. きょうのタイムライン: the next big, the minutes to it, the one to come under it", ln);
+  ok(await p.$$eval('#tsTiles > .tile[data-tile="h3line"] .h3-day-blk', (l) => l.map((x) => x.classList.contains("past")).join() === "true,false"), "4. the one over faded (on the band)");
   await p.click('#tsTiles > .tile[data-tile="h3line"] .tile-head'); await wait(p, 900);
   const cal = await p.evaluate(() => ({ tab: document.documentElement.dataset.tab, month: document.getElementById("calMonthName")?.textContent ?? null }));
   ok(cal.tab === "calendar" && /12月/.test(cal.month || ""), "5. its head: the calendar, at today's month", cal);
@@ -126,7 +130,7 @@ const placed = (g) => !!g && g.order === ORDER && g.tiles.every((t, i) => t && t
   // ---- 18. dark: as they are
   const d = await device(b, new Date(T(DAY, "14:15")), DATA, { colorScheme: "dark" });
   const dg = await look(d);
-  ok(placed(dg) && dg.tiles[1].text === "きょうのタイムライン3件10:00テストの予定予定14:15いま15:00テストのToDoToDo18:30夜の予定予定", "18. dark: as they are", dg);
+  ok(placed(dg) && dg.tiles[1].text === LINE, "18. dark: as they are", dg);
   ok(!d.errs.length && !d.real.length, "no page errors there, the real notification server never asked", { errs: d.errs, real: d.real });
 
   // ---- 19. 320 wide: within the page, no sideways scroll

@@ -1949,13 +1949,32 @@ ul.wx-days > li { padding: 0; }
 .h3-btns .link-btn { min-height: 36px; }
 .h3-streak li, .h3-week li { grid-template-columns: 4.6em auto minmax(0, 1fr); }
 .h3-streak li.wait .h3-s { color: var(--lc-orange, var(--warn)); }
-.h3-line li { grid-template-columns: 6.2em minmax(0, 1fr) auto; }
+/* ⑥ きょうのタイムライン, 案C (the user's call, 2026-12-10): the next big, the day as a band, the others to come under it */
+.h3-next { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
+.h3-next-big { display: flex; align-items: baseline; gap: 10px; min-width: 0; font-family: var(--font-round); font-size: var(--t-title2); font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.h3-next-t { flex: none; }
+.h3-next-n { min-width: 0; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.h3-next-sub { font-size: var(--t-sub); color: var(--muted); font-variant-numeric: tabular-nums; }
+.h3-next-sub b { color: var(--warn); font-weight: 700; }
+.h3-day { margin-top: 12px; }
+.h3-day-track { position: relative; }
+.h3-day-bar { position: relative; height: 14px; border-radius: 7px; background: var(--fill); overflow: hidden; }
+.h3-day-bar > span { position: absolute; top: 0; bottom: 0; }
+.h3-day-gone { left: 0; background: var(--fill); }
+.h3-day-blk { box-sizing: border-box; border-inline: 1px solid var(--surface); border-radius: 4px; background: var(--mk); }
+.h3-day-blk.past { opacity: .4; }
+.h3-day-now { width: 2px; margin-left: -1px; background: var(--warn); }
+.h3-day-todo { position: absolute; top: -7px; box-sizing: border-box; width: 9px; height: 9px; margin-left: -4.5px; border: 2px solid var(--c-todo); border-radius: 50%; background: var(--surface); }
+.h3-day-todo.past { opacity: .4; }
+.h3-day-hours { position: relative; height: 16px; margin-top: 3px; font-size: var(--t-cap); line-height: 16px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.h3-day-hours span { position: absolute; top: 0; }
+.tile ul.h3-line { gap: 0; margin-top: 8px; padding-top: 4px; border-top: 1px solid var(--separator); }
+.h3-line li { grid-template-columns: 3.2em 14px minmax(0, 1fr) auto; min-height: 32px; }
 .h3-line .h3-t { font-size: var(--t-sub); color: var(--muted); }
 .h3-line .h3-n { overflow: hidden; text-overflow: ellipsis; }
-.h3-line .h3-kind { font-size: var(--t-foot); color: var(--muted); }
-.h3-line li.past { opacity: .5; }
-.h3-line li.h3-nowline { color: var(--warn); font-weight: 600; border-top: 1.5px solid var(--warn); padding-top: 2px; }
-.h3-line li.h3-nowline .h3-t { color: var(--warn); }
+.h3-line .h3-mk { justify-self: center; width: 4px; height: 18px; border-radius: 2px; background: var(--mk); }
+.h3-line .h3-mk.ring { box-sizing: border-box; width: 12px; height: 12px; border: 2px solid var(--mk); border-radius: 50%; background: none; }
+.h3-line .h3-e { font-size: var(--t-foot); color: var(--muted); }
 .h3-recs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .h3-rec { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; border: 1px solid var(--separator); border-radius: 18px; background: transparent; color: inherit; font: inherit; font-size: var(--t-sub); cursor: pointer; }
 .h3-rec.done { border-color: transparent; background: var(--fill); color: var(--muted); }
@@ -25123,7 +25142,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 10:58"; // bb9a7355 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 11:44"; // 61fcec36 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -53199,30 +53218,62 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       row("支出", now.spend, was.spend, (n) => fmtYen(n), false)]));
   }
 
-  // ⑥ the day's hours in one line: its plans, バイト and the ToDos with a time, the hour now among them; those over faded
-  // (on つみかさね's page since the user's call, 2026-12-09: 「きょうのタイムラインのタイルをつみかさねぺーじのほうに移して」)
+  // ⑥ the day's hours: its plans, バイト and the ToDos with a time (on つみかさね's page since the user's call, 2026-12-09:
+  // 「きょうのタイムラインのタイルをつみかさねぺーじのほうに移して」). Each with its hue as the calendar draws it (a plan its
+  // label's, a shift its job's, a ToDo ToDo's) and the time it ends (till), when it has one
   function h3Line() {
     const out = [];
     for (const t of turnsByDay(todayKey, todayKey).get(todayKey) || []) {
       const sp = turnSpan(t);
-      out.push({ at: sp ? sp[0] : -1, end: sp ? sp[1] : 1440, what: oneLine(t.e.title || "予定"), kind: "予定", time: sp && t.day === 0 && t.e.time ? t.e.time : "終日" });
+      out.push({ at: sp ? sp[0] : -1, end: sp ? sp[1] : 1440, what: oneLine(t.e.title || "予定"), kind: "予定", time: sp && t.day === 0 && t.e.time ? t.e.time : "終日",
+        till: sp && t.days === 1 && isHm(t.e.endTime || "") ? t.e.endTime : "", hue: labelHue(labelOf(t.e)) });
     }
-    for (const x of shifts.items.filter((s) => s.date === todayKey && isHm(s.start || ""))) out.push({ at: minOf(x.start), end: isHm(x.end || "") ? minOf(x.end) : minOf(x.start) + 60, what: shiftName(x), kind: "バイト", time: `${x.start}〜${x.end || ""}` });
-    for (const t of todos.items.filter((t) => !t.done && t.due === todayKey && isHm(t.time || ""))) out.push({ at: minOf(t.time), end: minOf(t.time), what: oneLine(t.text), kind: "ToDo", time: t.time });
+    for (const x of shifts.items.filter((s) => s.date === todayKey && isHm(s.start || ""))) out.push({ at: minOf(x.start), end: isHm(x.end || "") ? minOf(x.end) : minOf(x.start) + 60, what: shiftName(x), kind: "バイト", time: x.start, till: isHm(x.end || "") ? x.end : "", hue: cjHue(x) });
+    for (const t of todos.items.filter((t) => !t.done && t.due === todayKey && isHm(t.time || ""))) out.push({ at: minOf(t.time), end: minOf(t.time), what: oneLine(t.text), kind: "ToDo", time: t.time, till: "", hue: "var(--c-todo)" });
     return out.sort((a, b) => a.at - b.at || a.what.localeCompare(b.what));
   }
+  // its tile, 案C (the user's call, 2026-12-10: 「C案で」, of the three put to them): the one going on, else the next to
+  // begin, else one all day, big, with the minutes to it (いま while it goes on) and when it ends; under it the day as a
+  // band from 6:00 (earlier when one begins earlier, or it is earlier now) to 24:00, each with a time a block in its hue
+  // (a ToDo a ring over it), those over faded, the part gone shaded and the minute now a line; under that the others to
+  // come, all day ones last, each a mark in its hue (a ToDo's a ring) for the word 予定・バイト・ToDo. Those over are on
+  // the band alone. The count 「○件」, いま's own row and each row's kind in words were the list's till then. None left
+  // to come: 「このあとはなし」
   function h3LineTile() {
     const l = h3Line(), now = nowMinutes();
     if (!l.length) return tile("h3line", "なし", null, "時刻の決まった予定・バイト・ToDoが、時間の順にここに並びます");
-    const rows = [];
-    let put = false;
-    for (const x of l) {
-      if (!put && x.at > now && x.at >= 0) { rows.push(el("li", { class: "h3-nowline", "aria-label": `いま ${atMin(now)}` }, el("span", { class: "h3-t" }, atMin(now)), el("span", { class: "h3-n" }, "いま"))); put = true; }
-      const past = x.at >= 0 && x.end <= now && !(x.kind === "ToDo" && x.at > now);
-      rows.push(el("li", { class: past ? "past" : null }, el("span", { class: "h3-t" }, x.time), el("span", { class: "h3-n" }, x.what), el("span", { class: "h3-kind" }, x.kind)));
-    }
-    if (!put) rows.push(el("li", { class: "h3-nowline" }, el("span", { class: "h3-t" }, atMin(now)), el("span", { class: "h3-n" }, "いま")));
-    return tile("h3line", String(l.length), "件", null, h3Rows("h3-line", rows));
+    const going = (x) => x.at >= 0 && x.kind !== "ToDo" && x.at <= now && now < x.end, soon = (x) => x.at > now, allDay = (x) => x.at < 0;
+    const next = l.find(going) || l.find(soon) || l.find(allDay) || null;
+    const head = next
+      ? el("div", { class: "h3-next" },
+        el("div", { class: "h3-next-big" }, el("span", { class: "h3-next-t" }, next.time), el("span", { class: "h3-next-n" }, next.what)),
+        allDay(next) ? null : el("div", { class: "h3-next-sub" }, el("b", {}, going(next) ? "いま" : leftWords(next.at - now)), next.till ? `・${next.till}まで` : null))
+      : el("div", { class: "h3-next" }, el("div", { class: "h3-next-big" }, "このあとはなし"));
+    const rest = [...l.filter((x) => x !== next && (going(x) || soon(x))), ...l.filter((x) => x !== next && allDay(x))];
+    return tile("h3line", null, null, null, [head, h3Day(l, now),
+      rest.length ? h3Rows("h3-line", rest.map((x) => el("li", {},
+        el("span", { class: "h3-t" }, x.time),
+        el("span", { class: "h3-mk" + (x.kind === "ToDo" ? " ring" : ""), style: `--mk:${x.hue}`, role: "img", "aria-label": x.kind }),
+        el("span", { class: "h3-n" }, x.what),
+        x.till ? el("span", { class: "h3-e" }, "〜" + x.till) : null))) : null]);
+  }
+  // the band under it: the hours from h0 (6, or the hour of one beginning earlier, or the hour now if earlier) to 24, its
+  // hours each 6 under it; none with no plan, shift or ToDo with a time (one all day alone)
+  function h3Day(l, now) {
+    const timed = l.filter((x) => x.at >= 0);
+    if (!timed.length) return null;
+    const h0 = Math.min(6, Math.floor(now / 60), ...timed.map((x) => Math.floor(x.at / 60))), lo = h0 * 60;
+    const pc = (m) => ((Math.max(lo, Math.min(1440, m)) - lo) / (1440 - lo)) * 100;
+    const hours = [];
+    for (let h = Math.ceil(h0 / 6) * 6; h <= 24; h += 6) hours.push(el("span", { style: `left:${pc(h * 60)}%;transform:translateX(${h === h0 ? 0 : h === 24 ? -100 : -50}%)` }, String(h)));
+    return el("div", { class: "h3-day", "aria-hidden": "true" },
+      el("div", { class: "h3-day-track" },
+        el("div", { class: "h3-day-bar" },
+          el("span", { class: "h3-day-gone", style: `width:${pc(now)}%` }),
+          timed.filter((x) => x.kind !== "ToDo").map((x) => el("span", { class: "h3-day-blk" + (x.end <= now ? " past" : ""), style: `left:${pc(x.at)}%;width:${Math.max(pc(x.end) - pc(x.at), 1.2)}%;--mk:${x.hue}` })),
+          el("span", { class: "h3-day-now", style: `left:${pc(now)}%` })),
+        timed.filter((x) => x.kind === "ToDo").map((x) => el("span", { class: "h3-day-todo" + (x.at <= now ? " past" : ""), style: `left:${pc(x.at)}%` }))),
+      el("div", { class: "h3-day-hours" }, hours));
   }
 
   // ⑦ what can still be spent: the budget less what was spent in its time, as 家計簿's 予算 bar has it (the month's, or
@@ -64732,7 +64783,7 @@ ${parts.join("\n")}
     { key: "h3time", get label() { return `${new Date().getFullYear()}年`; }, color: "var(--muted)", icon: "timer", open: false, wide: true },
     // (from つみあげる's tiles, 2026-12-09, as they were there: 天気 その1 ① 天気's page; きょう その3 ⑥, その4 ④ and その5 ⑤)
     { key: "weather", label: "天気", color: "var(--sat)", icon: "sun", open: (ev) => wxOpenPage(ev?.detail === 0), wide: true },
-    { key: "h3line", label: "きょうのタイムライン", color: "var(--c-cal)", icon: "list", open: "calendar", wide: true },
+    { key: "h3line", label: "きょうのタイムライン", color: "var(--c-cal)", icon: "clock", open: "calendar", wide: true }, // (its icon a clock with 案C, 2026-12-10)
     { key: "h4memo", label: "メモ", color: "var(--c-journal)", icon: "clip", open: false, wide: true },
     { key: "h5links", label: "リンク", color: "var(--accent)", icon: "export", open: false, wide: true },
   ];

@@ -61,13 +61,13 @@ async function device(b, hm) {
   ok(["todo+journal", "study+routine", "diet", "move", "money+h3spend", "job"].every((r) => rows.includes(r)), "2. two to a row, no gap: ToDo and 日記, 勉強 and ルーティーン, 家計簿 and 予算の残り (つみかさね's tile taken out, 2026-12-05; 目標 hidden)", rows);
   ok(!(await p.$("#homeTiles > .tile.h5-fold")), "3. a fold list naming it: none folded");
 
-  // 4. きょうのタイムライン kept: each of today's plans, いま among them, the one over faded (on つみかさね's page since the
-  // user's call, 2026-12-09)
+  // 4. きょうのタイムライン kept: each of today's plans, the one going on big, the others to come under it, the one over
+  // faded on the band alone (on つみかさね's page since the user's call, 2026-12-09; 案C since 2026-12-10, tsumilinec)
   await p.click('.menu button[data-tab="tsumi"]'); await wait(p, 800);
-  const tl = await p.evaluate(() => { const t = document.querySelector('#tsTiles > .tile[data-tile="h3line"]');
-    return t ? [...t.querySelectorAll("li")].map((li) => (li.classList.contains("past") ? "(past)" : "") + li.innerText.replace(/[\s  ]+/g, "")) : null; });
-  ok(JSON.stringify(tl) === JSON.stringify(["終日レポート締め切り予定", "(past)09:00朝ゼミ予定", "14:00研究室予定", "14:15いま", "15:00面談予定", "18:30サークル予定"]),
-    "4. きょうのタイムライン kept (on つみかさね's page): today's plans in time order, いま among them, the one over faded", tl);
+  const tl = await p.evaluate(() => { const t = document.querySelector('#tsTiles > .tile[data-tile="h3line"]'), f = (n) => (n ? n.innerText.replace(/[\s  ]+/g, "") : null);
+    return t ? { big: f(t.querySelector(".h3-next-big")), sub: f(t.querySelector(".h3-next-sub")), rows: [...t.querySelectorAll(".h3-line li")].map(f), over: [...t.querySelectorAll(".h3-day-blk")].map((x) => x.classList.contains("past")) } : null; });
+  ok(JSON.stringify(tl) === JSON.stringify({ big: "14:00研究室", sub: "いま・15:00まで", rows: ["15:00面談", "18:30サークル〜20:00", "終日レポート締め切り"], over: [true, false, false, false] }),
+    "4. きょうのタイムライン kept (on つみかさね's page): 研究室 going on, big; the others to come in time order under it; 朝ゼミ over, faded on the band", tl);
   await p.click('.menu button[data-tab="home"]'); await wait(p, 700);
   ok(!(await wide(p)), "no sideways scroll");
   await p.screenshot({ path: out + "/homenoplantile.png" });

@@ -47,8 +47,9 @@ const lsOf = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(
   ok((await tileTxt(p, "h3week")).includes("勉強1時間30分先週45分"), "⑤ its tile", await tileTxt(p, "h3week"));
   // ⑥ timeline
   const ln = await tileTxt(p, "h3line");
-  ok(ln.startsWith("きょうのタイムライン3件10:00歯医者予定13:30いま15:00洗濯ToDo18:30友だちとごはん予定"), "⑥ in order, いま among them", ln);
-  ok(await p.$eval('.tile[data-tile="h3line"] li', (x) => x.className === "past"), "⑥ the one over faded");
+  // (案C since the user's call, 2026-12-10, tsumilinec: the next big, the minutes to it, the others to come under it)
+  ok(ln.startsWith("きょうのタイムライン15:00洗濯あと1時間30分") && ln.endsWith("18:30友だちとごはん〜20:00") && !ln.includes("歯医者"), "⑥ the next big, the one to come under it", ln);
+  ok(await p.$$eval('.tile[data-tile="h3line"] .h3-day-blk', (l) => l.map((x) => x.classList.contains("past")).join() === "true,false"), "⑥ the one over faded (on the band alone)");
   // ⑦ spend: what is left of the month's budget (the user's call, 2026-11-18): 60000 − 20000 − 800 today = 39200
   const sp = await H(p, "spend");
   ok(sp.budget === 60000 && sp.spent === 20800 && sp.left === 39200 && sp.next === null, "⑦ the month's rest", sp);

@@ -1,7 +1,8 @@
 // きょう ①〜④: 予定のこれから, バイト, きょうの運動, すぐに記録 (① with きょうの予定's tile, taken out at the user's call,
 // 2026-12-03, tools/REMOVED.md: no tile, a saved order naming it read past; the plans in きょうのタイムライン)
 // (天気 and きょうのタイムライン on つみかさね's page since the user's call, 2026-12-09: 天気 not in つみあげる's order; the
-// timeline looked at there, drawn again there as the minute turns)
+// timeline looked at there, drawn again there as the minute turns; 案C since 2026-12-10, tsumilinec: the one going on or
+// next big, the minutes to it, the others to come under it, those over on the band alone)
 const { chromium } = require("playwright");
 const { URL0, P, at, phone, seed, T0 } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -43,8 +44,8 @@ const tileText = (p, key) => p.evaluate((key) => { const t = document.querySelec
   await p.click('.menu button[data-tab="tsumi"]'); await p.waitForTimeout(700);
   const tl = await tileText(p, "h3line");
   await p.click('.menu button[data-tab="home"]'); await p.waitForTimeout(700);
-  ok(!(await p.$('.tile[data-tile="calendar"]')) && !!tl && ["終日レポート締め切り予定", "09:00朝ゼミ予定", "14:00研究室予定", "14:15いま", "15:00面談予定", "17:00〜22:00カフェバイト", "18:30サークル予定"].every((w) => tl.includes(w)),
-    "① no きょうの予定 (taken out); the plans in きょうのタイムライン: " + tl);
+  ok(!(await p.$('.tile[data-tile="calendar"]')) && !!tl && ["14:00研究室いま・15:00まで", "15:00面談", "17:00カフェ〜22:00", "18:30サークル〜20:00", "終日レポート締め切り"].every((w) => tl.includes(w)) && !tl.includes("朝ゼミ"),
+    "① no きょうの予定 (taken out); the plans in きょうのタイムライン (研究室 going on, big; 朝ゼミ over, on the band alone): " + tl);
   // ② バイト
   const job = await tileText(p, "job");
   ok(job && job.includes("10,800円") && job.includes("11月分の見込み") && job.includes("きょう17:00〜22:00") && /1年の目安まであと1,019,200/.test(job), "② バイト: " + job);
@@ -86,7 +87,7 @@ const tileText = (p, key) => p.evaluate((key) => { const t = document.querySelec
   p = await phone(b, at("16:40"));
   await seed(p, { events: DATA.events });
   await p.click('.menu button[data-tab="tsumi"]'); await p.waitForTimeout(700); // (きょうのタイムライン on つみかさね's page since 2026-12-09)
-  ok(!(await p.$('.tile[data-tile="calendar"]')) && (await tileText(p, "h3line")).includes("16:40いま"), "① 16:40: no きょうの予定 (taken out); the hour now in きょうのタイムライン");
+  ok(!(await p.$('.tile[data-tile="calendar"]')) && (await tileText(p, "h3line")).includes("18:30サークルあと1時間50分・20:00まで"), "① 16:40: no きょうの予定 (taken out); きょうのタイムライン's next, the minutes to it");
   await p.click('.menu button[data-tab="home"]'); await p.waitForTimeout(700);
   ok((await tileText(p, "job")).includes("バイト先を決めると"), "② no jobs: how to begin");
   const order2 = await p.evaluate(() => [...document.querySelectorAll("#homeTiles > .tile")].map((t) => t.dataset.tile).filter((k) => !/^h\d/.test(k)).join(",")); // (きょう その3's and その4's tiles: home3, home4)
@@ -100,8 +101,8 @@ const tileText = (p, key) => p.evaluate((key) => { const t = document.querySelec
   await seed(p, { events: DATA.events }, "tsumi");
   await p.clock.setFixedTime(at("14:16"));
   await p.waitForTimeout(61000);
-  const ev3 = await p.evaluate(() => document.querySelector('#tsTiles > .tile[data-tile="h3line"] .h3-nowline')?.innerText.replace(/\s+/g, " ").trim());
-  ok(ev3 === "14:16 いま", "① a minute on, drawn again: " + ev3);
+  const ev3 = await p.evaluate(() => parseFloat(document.querySelector('#tsTiles > .tile[data-tile="h3line"] .h3-day-now')?.style.left));
+  ok(Math.abs(ev3 - (14 * 60 + 16 - 360) / 10.8) < 0.05, "① a minute on, drawn again: the line now at 14:16 on the band: " + ev3);
   await p.close();
   // 320 and dark, for a look
   for (const [name, o] of [["home-320", { viewport: { width: 320, height: 640 } }], ["home-393d", { colorScheme: "dark" }]]) {
