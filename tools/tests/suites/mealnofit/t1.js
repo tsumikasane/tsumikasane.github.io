@@ -3,7 +3,7 @@
 // twice, done once (the kcal left as ○)): ダイエット その6 ③, under きょうの食事's card on the day itself (the kcal left, and
 // the 4 common dishes that fit it, the most たんぱく質 first, one pressed going in under the 区分 picked), gone: today with
 // 食事 put in and plenty left, after one more put in from the 記録画面, and in the 記録画面 itself. Kept: the card's own
-// (きょうの食事, ○ / ○ kcal, its bar, あと ○ kcal), the 食事 as they were (one put in from it before too), ちょい足し (a like
+// (きょうの食事, ○ / ○ kcal, its bar; its あと ○ kcal taken out at the user's call too, 2026-12-10, mealnoleft has it), the 食事 as they were (one put in from it before too), ちょい足し (a like
 // one, kept till the user says). No sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -38,7 +38,7 @@ const recText = (p) => p.evaluate(() => (document.getElementById("mealRec").open
   // 1. today, 410 kcal in and plenty left: none of it; the card's own as before
   let s = await look(p);
   ok(s.own === 0 && !s.words && !s.dishes.length && !s.picks, "1. today, plenty left: no 「あと ○ kcal で食べられるもの（たんぱく質の多い順）」, nor its dishes", s);
-  ok(/きょうの食事/.test(s.card) && /410 \/ [\d,]+ kcal/.test(s.card) && /あと [\d,]+ kcal/.test(s.card) && s.bar, "1. the card's own: きょうの食事, 410 / ○ kcal, its bar, あと ○ kcal", s);
+  ok(/きょうの食事/.test(s.card) && /410 \/ [\d,]+ kcal/.test(s.card) && !/あと [\d,]+ kcal/.test(s.card) && s.bar, "1. the card's own: きょうの食事, 410 / ○ kcal, its bar (no あと ○ kcal, 2026-12-10)", s);
 
   // 2. 昼食's 記録画面: none of it there; おにぎり put in from it, still none
   await p.click('#mealSlots button[data-slot="昼食"]'); await wait(p, 500);

@@ -27,9 +27,9 @@ async function part(p, k) { await p.evaluate(({ P, k }) => localStorage.setItem(
   let r;
   // ③ 食べられるもの (「あと ○ kcal で食べられるもの（たんぱく質の多い順）」 and the dishes that fit, under きょうの食事's card):
   // taken out at the user's call (2026-12-05, tools/REMOVED.md): 2,000 − 1,200 = 800 left, none offered; the card's own
-  // 「あと 800 kcal」 kept, and the 食事 as they were
+  // 「あと 800 kcal」 taken out too (2026-12-10; suites/mealnoleft), its 1,200 / 2,000 kcal kept, and the 食事 as they were
   r = await txt(p, "#mealGoalCard");
-  ok(!(await p.$("#mealGoalCard .dt6-fit")) && !/で食べられるもの|たんぱく質の多い順/.test(r || "") && /あと 800 kcal/.test(r || ""), "③ 食べられるもの gone, the card's あと 800 kcal kept", r);
+  ok(!(await p.$("#mealGoalCard .dt6-fit")) && !/で食べられるもの|たんぱく質の多い順/.test(r || "") && /1,200 \/ 2,000 kcal/.test(r || "") && !/あと [\d,]+ kcal/.test(r || ""), "③ 食べられるもの gone, the card's 1,200 / 2,000 kcal kept (no あと 800 kcal, 2026-12-10)", r);
   ok((await ls(p, "meals")).length === D.meals().length, "③ the 食事 kept as they were", (await ls(p, "meals")).length);
 
   await part(p, "workout");

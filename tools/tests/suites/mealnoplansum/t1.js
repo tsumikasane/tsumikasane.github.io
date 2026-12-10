@@ -3,7 +3,8 @@
 // その7 ③), what they came to if all were eaten, 予定をぜんぶ食べると きょうは ○ kcal・目安まで あと ○ kcal (目安を ○ kcal
 // 超えます in red past the 目安), gone. Not said with plans under the 目安, nor past it, nor after one is eaten with 食べた.
 // Kept: the plans under each 区分 (予定・○ kcal, 食べた, 削除), ○○に食べる予定 on its 記録画面, the plans kept (settings
-// mealPlans), and 「きょうの食事」's ○ / ○ kcal and あと ○ kcal. No sideways scroll; no errors; the real notification server
+// mealPlans), and 「きょうの食事」's ○ / ○ kcal (its あと ○ kcal: taken out at the user's call too, 2026-12-10; mealnoleft has
+// it). No sideways scroll; no errors; the real notification server
 // never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -44,15 +45,15 @@ async function open(b, settings, o = {}) {
   let r = [await rows(p, "#mealSlots", "昼食"), await rows(p, "#mealSlots", "夕食")];
   ok(J(r) === J([["おにぎり|予定・180 kcal|食べた,「おにぎり」を削除"], ["サラダチキン|予定・120 kcal|食べた,「サラダチキン」を削除"]]), "1. the plans under 昼食 and 夕食, 食べた and 削除", r);
   ok(await sumGone(p), "1. under the 目安: 予定をぜんぶ食べると … 目安まで あと … not said, nothing under the list", await card(p));
-  // 「きょうの食事」: its ○ / ○ kcal and あと ○ kcal, kept
-  ok(/300 \/ 2,000 kcal/.test(await goalCard(p)) && /あと 1,700 kcal/.test(await goalCard(p)), "1. 「きょうの食事」: 300 / 2,000 kcal and あと 1,700 kcal kept", await goalCard(p));
+  // 「きょうの食事」: its ○ / ○ kcal kept (its あと ○ kcal: taken out, 2026-12-10)
+  ok(/300 \/ 2,000 kcal/.test(await goalCard(p)) && !/あと [\d,]+ kcal/.test(await goalCard(p)), "1. 「きょうの食事」: 300 / 2,000 kcal kept, no あと … kcal (taken out, 2026-12-10)", await goalCard(p));
 
   // 2. 食べた (昼食's おにぎり): put in, the plan off; still nothing said; the other plan kept as it was
   await p.click('#mealSlots .meal-plan-list[aria-label="昼食の予定"] .meal-plan-eat'); await p.waitForTimeout(700);
   ok((await meals(p)).some((m) => m.date === DAY && m.slot === "昼食" && m.text === "おにぎり" && m.kcal === 180), "2. 食べた: おにぎり put in 昼食", (await meals(p)).map((m) => [m.slot, m.text]));
   ok(J(await plans(p)) === J([PLANS[1]]), "2. the plan off, the other kept as it was", await plans(p));
   ok(await sumGone(p), "2. after 食べた: still nothing said", await card(p));
-  ok(/480 \/ 2,000 kcal/.test(await goalCard(p)) && /あと 1,520 kcal/.test(await goalCard(p)), "2. 「きょうの食事」: 480 / 2,000 kcal, あと 1,520 kcal", await goalCard(p));
+  ok(/480 \/ 2,000 kcal/.test(await goalCard(p)) && !/あと [\d,]+ kcal/.test(await goalCard(p)), "2. 「きょうの食事」: 480 / 2,000 kcal, no あと … kcal", await goalCard(p));
 
   // 3. 夕食's 記録画面: 夕食に食べる予定, its plan (食べた, 削除) as before; nothing of what they come to there either
   await p.click('#mealSlots button[data-slot="夕食"]'); await p.waitForTimeout(600);

@@ -38,9 +38,9 @@ const DATA = {
   await seed(p, DATA, "diet");
   await p.evaluate((P) => localStorage.setItem(P + "dietPart", "meal"), P); await p.reload(); await p.waitForTimeout(800);
   ok(await p.isVisible("#part-meal") && (await p.getAttribute("#wtSettings", "aria-label")) === "食事の設定", "食事 shows, the gear is 食事's");
-  // ④ the day against 2,500
+  // ④ the day against 2,500 (the kcal left under the bar, あと … kcal: taken out at the user's call, 2026-12-10; suites/mealnoleft)
   let g = await txt(p, "#mealGoalCard");
-  ok(g.startsWith("きょうの食事 8 / 2,500 kcal") && g.includes("あと 2,492 kcal"), "④ " + g);
+  ok(g.startsWith("きょうの食事 8 / 2,500 kcal") && !/あと\s*[\d,]+\s*kcal/.test(g), "④ " + g);
   // ⑧ the form's time is now
   ok((await p.inputValue("#mealAt")) === "12:00", "⑧ the time: " + await p.inputValue("#mealAt"));
   // (食事の記録画面, 2026-11-18) 昼食's screen, よく食べる open

@@ -6327,6 +6327,8 @@ dialog.meal-rec::backdrop { background: var(--bg); }
 .meal-goal .card-head { padding: 0; }
 .meal-goal .num { font-weight: 700; font-variant-numeric: tabular-nums; }
 .meal-goal .bar-track { flex: none; margin: 8px 0 6px; }
+/* (the bar the card's last, with あと ○ kcal under it taken out at the user's call, 2026-12-10: no gap left under it) */
+.meal-goal .bar-track:last-child { margin-bottom: 0; }
 .meal-goal .bar-track i { background: var(--c-meal); }
 .meal-goal .sub { margin: 0; }
 .meal-pfc { margin-top: 10px; padding-top: 8px; border-top: .5px solid var(--separator); }
@@ -13057,8 +13059,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren($("mealGoalCard"),
       el("div", { class: "card-head row-between" }, el("span", {}, viewDate === todayKey ? "きょうの食事" : `${fmtMDW(viewDate)}の食事`), el("span", { class: "num" }, `${fmtN(total)} / ${fmtN(goal)} kcal`)),
       el("div", { class: "bar-track", role: "img", "aria-label": `目安の ${pct}%` }, el("i", { class: left < 0 ? "over" : "", style: `width:${pct}%` })),
-      el("p", { class: "sub" }, el("span", { class: "phrase" }, left >= 0 ? `あと ${fmtN(left)} kcal` : `目安を ${fmtN(-left)} kcal 超えています`),
-        withK.length < items.length ? el("span", { class: "phrase" }, `（カロリー未入力 ${items.length - withK.length} 件）`) : null),
+      // under the bar: past the 目安, 目安を ○ kcal 超えています; 食事 with no kcal, （カロリー未入力 ○ 件）; neither, no line.
+      // Under it, あと ○ kcal: taken out at the user's call, 2026-12-10, tools/REMOVED.md (the day's ○ / ○ kcal and its bar kept)
+      left < 0 || withK.length < items.length ? el("p", { class: "sub" }, left < 0 ? el("span", { class: "phrase" }, `目安を ${fmtN(-left)} kcal 超えています`) : null,
+        withK.length < items.length ? el("span", { class: "phrase" }, `（カロリー未入力 ${items.length - withK.length} 件）`) : null) : null,
       anyPfc || pg ? el("div", { class: "meal-pfc" },
         el("div", { class: "meal-pfc-row" }, el("span", {}, "たんぱく質"), pg ? el("div", { class: "bar-track" }, el("i", { class: pf.p >= pg ? "done" : "", style: `width:${Math.min(100, Math.round((pf.p / pg) * 100))}%` })) : el("span"),
           el("span", { class: "num" }, pg ? `${fmtG(pf.p)} / ${pg} g` : fmtG(pf.p))),
@@ -25168,7 +25172,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 16:28"; // 42829add (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 16:39"; // 024d95c2 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
