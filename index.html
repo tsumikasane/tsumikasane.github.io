@@ -5598,13 +5598,15 @@ ul.list > li.btn-row { padding: 0; }
 .wo-week-row:disabled { cursor: default; color: var(--muted); }
 .wo-week-row:not(:disabled):active { background: var(--fill-press); }
 #woWeekList li.cur .wo-week-row { background: color-mix(in srgb, var(--c-workout) 12%, var(--surface)); }
+/* (the list the card's last, the line under it taken out at the user's call, 2026-12-10: the last day's row, marked or
+   pressed, keeps to the card's round corners) */
+#woWeekList > li:last-child .wo-week-row { border-radius: 0 0 var(--radius) var(--radius); }
 .wo-week-day { flex: none; width: 3.2em; display: flex; flex-direction: column; align-items: center; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .wo-week-day .wd { font-weight: 700; }
 .wo-week-day .dn { font-size: var(--t-foot); color: var(--muted); }
 .wo-week-state { flex: none; display: grid; place-items: center; min-width: 2.5em; font-size: var(--t-sub); color: var(--muted); font-variant-numeric: tabular-nums; }
 .wo-week-state .wo-done circle { fill: var(--f-workout); }
 .wo-week-state .wo-done path { fill: #ffffff; }
-.wo-week-sum { margin: 0; padding: 4px var(--space-2) 12px; }
 /* ⑦ sets by 部位: a bar each against the menu's week; none at all in grey */
 #woPartsList li.wo-part { flex-direction: column; align-items: stretch; gap: 4px; padding: 10px var(--space-2); }
 .wo-part-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
@@ -8189,13 +8191,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <!-- ⑧ the month's runs against its goal (the user's call, 2026-11-10; the goal under the gear while 運動 shows) -->
           <div class="card pad run-month" id="runMonthCard"></div>
           <!-- the day's menu, by its weekday, from the user's weekly training sheet (the user's call: 週間トレーニングメニュー,
-               as the sheet has it): ラン, then 筋トレ's moves, the day's sets added up, and the sheet's notes under メモ -->
+               as the sheet has it): ラン, then 筋トレ's moves (the words, 1日の合計 and メモ under them taken out, 2026-12-10) -->
           <div class="card wo-menu" id="woMenu"></div>
-          <!-- ⑥ the week's menu, day by day: done, partly or not, and the run's km and the sets against the menu's -->
+          <!-- ⑥ the week's menu, day by day: done, partly or not (under it, the run's km and the sets against the menu's and
+               メニューをぜんぶできた日: the words taken out at the user's call, 2026-12-10, tools/REMOVED.md) -->
           <div class="card" id="woWeekCard">
             <div class="card-head">今週のメニュー</div>
             <ul class="list" id="woWeekList"></ul>
-            <p class="sub wo-week-sum" id="woWeekSum"></p>
           </div>
           <!-- the kind picked from a menu, then the fields for that kind (the user's call: ランニング・ウォーキング take 距離・時間・
                消費カロリー, 筋トレ takes 種目・重さ・回数・セット数; no example text in the fields) -->
@@ -13866,18 +13868,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("span", { class: "num" }, b.kg > 0 ? bestWords(b) : `${b.free} ${b.sec ? "秒" : "回"}`))));
   }
   // ⑥ the week's menu (from the week's first day, as the calendar has it, to its last): each day's done, partly or not, a
-  // day pressed shown; the run's km and the sets, as the menu has them and as done
+  // day pressed shown (under it, the run's km and the sets as the menu has them and as done, and メニューをぜんぶできた日:
+  // taken out at the user's call, 2026-12-10, tools/REMOVED.md; the list the card's last)
   function renderWoWeek() {
     const ws = weekStart(), start = addDays(viewDate, -((parseYmd(viewDate).getDay() - ws + 7) % 7)), days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
-    let kmPlan = 0, kmDone = 0, setPlan = 0, setDone = 0, full = 0;
     const rows = days.map((d) => {
       const m = woDays()[parseYmd(d).getDay()], t = woTally(d), parts = (num(m.km) > 0 ? 1 : 0) + (m.moves || []).length;
       const got = (num(m.km) > 0 && t.ran ? 1 : 0) + (m.moves || []).filter(([, name, n]) => t.setsOf(name) >= n).length, future = d > todayKey;
-      kmPlan += num(m.km); setPlan += sum(m.moves || [], (x) => x[2]);
-      const ws2 = workouts.items.filter((w) => w.date === d);
-      kmDone += sum(ws2.filter((w) => w.type === "ランニング"), (w) => num(w.km)); setDone += sum(ws2.filter((w) => w.exercise), (w) => num(w.sets));
       const all = parts > 0 && got === parts;
-      if (all) full++;
       const what = [num(m.km) > 0 ? `ラン ${m.km} km` : null, (m.moves || []).length ? `${m.moves.length}種目` : null].filter(Boolean).join("・") || "メニューなし";
       const state = !parts ? "" : future ? "" : all ? "できた" : got ? `${got} / ${parts}` : d === todayKey ? "まだ" : "できなかった";
       return el("li", { class: [all ? "done" : "", d === viewDate ? "cur" : "", future ? "future" : ""].filter(Boolean).join(" ") || null },
@@ -13887,7 +13885,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           el("span", { class: "wo-week-state" }, all ? el("span", { class: "wo-done", role: "img", "aria-label": "できた" }, checkMark()) : state && state !== "できた" ? state : null)));
     });
     setChildren($("woWeekList"), rows);
-    setChildren($("woWeekSum"), [`ラン ${fmtNum(kmDone)} / ${fmtNum(kmPlan)} km`, `筋トレ ${setDone} / ${setPlan} セット`, `メニューをぜんぶできた日 ${full} 日`].map((w, i, a) => el("span", { class: "phrase" }, keepUnits(w + (i < a.length - 1 ? "・" : "")))));
   }
   // ⑦ the 7 days up to the day shown, sets by 部位 (a move's 部位 as the menu has it; one not in it, その他), against the
   // menu's week, and the day each 部位 was last done (one never done: nothing said, 2026-12-02)
@@ -25157,7 +25154,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 16:49"; // 8e833e5e (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 16:56"; // 2d87b65e (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;

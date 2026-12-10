@@ -1,5 +1,6 @@
 // 運動 ①〜⑩ (⑨'s rest after ＋1, 休憩タイマー: taken out at the user's call, 2026-12-04, tools/REMOVED.md; ＋1 still puts in
-// a set. Its test is worestgone)
+// a set. Its test is worestgone; ⑥'s line under the days, the week's km and sets and メニューをぜんぶできた日, taken out at the
+// user's call, 2026-12-10: its test is wonoweeksum)
 const { chromium } = require("playwright");
 const { URL0, P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -55,7 +56,7 @@ const DATA = {
   // ⑥ the week (日 11/8 〜 土 11/14)
   const wk = await p.evaluate(() => [...document.querySelectorAll("#woWeekList li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()));
   ok(wk.length === 7 && wk[0].startsWith("日 11/8") && wk[0].endsWith("1 / 4") && wk[1].endsWith("3 / 4") && wk[2].endsWith("まだ") && !/\d \/ \d$|まだ$/.test(wk[3]), "⑥ days: " + wk.join(" | "));
-  ok((await txt(p, "#woWeekSum")) === "ラン 0 / 30 km・筋トレ 9 / 63 セット・メニューをぜんぶできた日 0 日", "⑥ sums: " + await txt(p, "#woWeekSum"));
+  ok(!(await p.$("#woWeekSum")) && (await p.evaluate(() => document.getElementById("woWeekCard").lastElementChild.id)) === "woWeekList", "⑥ sums: none under the days (taken out at the user's call, 2026-12-10; its test is wonoweeksum)");
   ok(await p.isDisabled("#woWeekList li:nth-child(5) button") && (await p.getAttribute("#woWeekList li:nth-child(3)", "class")).includes("cur"), "⑥ days to come can't be pressed; today marked");
   // ⑦ sets by 部位 (11/4〜11/10)
   const parts = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#woPartsList li")].map((li) => [li.querySelector(".wo-part-name").textContent, li.innerText.replace(/\s+/g, " ").trim()])));
