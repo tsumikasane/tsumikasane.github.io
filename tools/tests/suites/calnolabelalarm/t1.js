@@ -8,6 +8,8 @@
 // The plans there as they were. After a reload, and dark at 320 wide: the same, nothing of 新しい予定の通知アラーム and 通知
 // going out sideways (ラベルごとの既定's cards, with labels at 320 wide, wider than the sheet as on the build before: not looked
 // at here). No page errors; the real notification server never asked. (The plans and labels here are made up)
+// (ラベルごとの既定: taken out at the user's call, 2026-12-10, tools/REMOVED.md, calnolabeldefs: where this looked for it
+// kept, it now finds it gone, ラベル kept)
 const { chromium } = require("playwright");
 const { P, URL0, at, phone, seed, T0 } = require("./lib");
 let fails = 0;
@@ -72,7 +74,7 @@ async function device(b, o = {}) {
   let g = await gear(p);
   ok(g.open && gone(g), "1. the gear (ゼミ's and 遊び's chosen before): no ラベルごとの通知アラーム (no heading, no rows, no words)", { there: g.there, said: g.said, usual: g.usual });
   ok(kept(g) && underOk(g), "2. 新しい予定の通知アラーム kept (10分前, 前日), 通知 right under its rows, as far as a heading after a card", { rows: g.rows, timed: g.timed, allDay: g.allDay, under: g.under, gap: g.gap, ref: g.ref });
-  ok(J(g.kept) === J(["ラベル", "ラベルごとの既定"]), "3. ラベル and ラベルごとの既定 kept", g.kept);
+  ok(J(g.kept) === J(["ラベル"]), "3. ラベル kept (ラベルごとの既定: taken out, 2026-12-10)", g.kept);
   await closeSheet(p);
 
   // 4. what was chosen for the labels: kept with the calendar's settings as it was

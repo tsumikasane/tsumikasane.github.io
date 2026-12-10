@@ -2,6 +2,8 @@
 process.env.URL0 = process.env.URL0 || "http://localhost:8964/";
 // (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
 // it now finds none of it in the gear)
+// (② ③ ラベルごとの既定: taken out at the user's call, 2026-12-10, tools/REMOVED.md, calnolabeldefs: where this looked
+// into them, it now finds them gone, what was kept for them left as it was)
 const { chromium } = require("playwright");
 const { phone, seed, at, P } = require("./lib");
 const { make, today } = require("./data");
@@ -85,13 +87,15 @@ let b;
   ok((await p.evaluate(() => window.__shared))[0]?.text === "「打ち合わせ」の候補日です。\n・11月19日（木） 15:00〜16:00\n・11月20日（金） 10:00〜11:00\n・11月21日（土） 終日\nご都合のよい日を教えてください。", "⑧ sent", await p.evaluate(() => window.__shared));
   await closeSheet(p);
 
-  // ③ ② a new plan: a label from the words in its name, then ゼミ's length and place as it is picked
+  // ③ ② (ラベルごとの既定: taken out at the user's call, 2026-12-10): a new plan: no label from the words in its name, and
+  // no length or place as one is picked (the data.js settings still hold ゼミ's)
   await p.click("#calAdd"); await p.waitForTimeout(700);
   ok((await p.inputValue("#planTime")) === "11:00" && (await p.inputValue("#planEndTime")) === "12:00", "② an hour at first");
+  const e0 = await p.inputValue("#planEndTime");
   await p.fill("#planTitle", "輪講の準備"); await p.waitForTimeout(300);
-  ok((await p.evaluate(() => document.querySelector('#planLabels input[value="l1"]').checked)) && (await p.inputValue("#planPlace")) === "研究棟" && (await p.inputValue("#planEndTime")) === "12:30", "③② picked from 輪講, its 90分 and place", [await p.inputValue("#planEndTime"), await p.inputValue("#planPlace")]);
+  ok((await p.evaluate(() => document.querySelector('#planLabels input[value=""]').checked)) && (await p.inputValue("#planPlace")) === "" && (await p.inputValue("#planEndTime")) === e0, "③② taken out: no label from 輪講, no length or place put in", [await p.inputValue("#planEndTime") === e0, await p.inputValue("#planPlace")]);
   await p.fill("#planTitle", "買い物"); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => document.querySelector('#planLabels input[value=""]').checked), "③ taken off as the words go");
+  ok(await p.evaluate(() => document.querySelector('#planLabels input[value=""]').checked), "③ taken out: none with other words either");
   await p.evaluate(() => document.querySelector('#planLabels input[value="l2"]').click()); await p.fill("#planTitle", "ゼミの発表"); await p.waitForTimeout(300);
   ok(await p.evaluate(() => document.querySelector('#planLabels input[value="l2"]').checked), "③ one picked by hand stays");
   // ① (taken out, 2026-12-07) and ⑩ not in the new plan's form
@@ -103,8 +107,9 @@ let b;
   await closeSheet(p);
 
   await p.click("#calAdd"); await p.waitForTimeout(700);
-  await p.fill("#planTitle", "読書会"); await p.evaluate(() => document.querySelector('#planLabels input[value="l1"]').click()); await p.waitForTimeout(300);
-  ok((await p.inputValue("#planEndTime")) === "12:30" && (await p.inputValue("#planPlace")) === "研究棟", "② ゼミ picked by hand: its 90分 and place", [await p.inputValue("#planEndTime"), await p.inputValue("#planPlace")]);
+  await p.fill("#planTitle", "読書会"); const e1 = await p.inputValue("#planEndTime");
+  await p.evaluate(() => document.querySelector('#planLabels input[value="l1"]').click()); await p.waitForTimeout(300);
+  ok((await p.evaluate(() => document.querySelector('#planLabels input[value="l1"]').checked)) && (await p.inputValue("#planEndTime")) === e1 && (await p.inputValue("#planPlace")) === "", "② taken out: ゼミ picked by hand, no length or place put in", [await p.inputValue("#planEndTime") === e1, await p.inputValue("#planPlace")]);
   await closeSheet(p);
 
   // ⑥ ⑦ ⑨ the gear
@@ -116,9 +121,9 @@ let b;
   ok(!(await p.$("#cal18Last")) && !(await txt(p, "#daySheet")).includes("最後の回のお知らせ"), "⑨ taken out: not in the gear");
   al = await alarms(p);
   ok(!al.some((a) => String(a.tag).startsWith("cal-last:")) && (await setting(p, "calendar")).last18 === true, "⑨ taken out: none the evening before a last turn, the setting kept", al.map((a) => a.tag));
-  ok(await p.isVisible("#cal18Defs") && (await p.inputValue("#cal18Len-l1")) === "90" && (await p.inputValue("#cal18Words-l1")) === "ゼミ、輪講", "②③ in the gear");
-  await p.fill("#cal18Place-l2", "1号館"); await p.press("#cal18Place-l2", "Tab"); await p.waitForTimeout(400);
-  ok((await setting(p, "calendar")).labelDefs18?.l2?.place === "1号館", "② another kept");
+  // ②③ ラベルごとの既定: taken out at the user's call (2026-12-10, tools/REMOVED.md; calnolabeldefs): nothing of it in the gear
+  ok(!(await p.$("#cal18Defs, [id^='cal18Len-'], [id^='cal18Place-'], [id^='cal18Words-']")) && !(await txt(p, "#daySheet")).includes("ラベルごとの既定"), "②③ taken out (2026-12-10): no ラベルごとの既定 in the gear");
+  ok(JSON.stringify((await setting(p, "calendar")).labelDefs18) === JSON.stringify(make().settings.find((x) => x.id === "calendar").labelDefs18), "②③ taken out: what was kept for them stays as it was", (await setting(p, "calendar")).labelDefs18);
   // ⑥ カレンダーでできること: taken out at the user's call (2026-12-09, tools/REMOVED.md; calnohelp): nothing of it in the gear
   ok(await p.evaluate(() => !document.getElementById("cal18Help") && !/できること/.test(document.getElementById("daySheet").innerText)), "⑥ taken out (2026-12-09): no カレンダーでできること in the gear");
   await closeSheet(p);

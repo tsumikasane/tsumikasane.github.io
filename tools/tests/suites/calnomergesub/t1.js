@@ -8,6 +8,8 @@
 // there; no sideways scroll; no errors; the real notification server never asked
 // (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
 // it now finds none of it in the gear)
+// (ラベルごとの既定: taken out at the user's call, 2026-12-10, tools/REMOVED.md, calnolabeldefs: where this found it right
+// under the card, it now finds 家計簿のバイト there)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -60,8 +62,8 @@ const look = (p) => p.evaluate(() => {
     && JSON.stringify(g.from) === JSON.stringify(["ゼミ（2件）", "遊び（1件）"]) && JSON.stringify(g.to) === JSON.stringify(["ゼミ", "遊び"]),
     "2. ラベルをまとめる: the two labels to choose and まとめる, nothing under it", g);
   ok(Number.isFinite(g.under) && Number.isFinite(g.pad) && Math.abs(g.under - g.pad) <= 1, "3. the room under まとめる: the card's padding alone", { under: g.under, pad: g.pad });
-  ok(g.nextIsHead && g.next === "ラベルごとの既定" && Number.isFinite(g.gap) && Number.isFinite(g.ref) && Math.abs(g.gap - g.ref) <= 1,
-    "4. ラベルごとの既定 right under the card, as far from it as a heading after a card there", { next: g.next, gap: g.gap, ref: g.ref });
+  ok(g.nextIsHead && g.next === "家計簿のバイト" && Number.isFinite(g.gap) && Number.isFinite(g.ref) && Math.abs(g.gap - g.ref) <= 1,
+    "4. 家計簿のバイト right under the card (ラベルごとの既定: taken out, 2026-12-10), as far from it as a heading after a card there", { next: g.next, gap: g.gap, ref: g.ref });
   ok(!g.wide, "5. no sideways scroll");
   await p.locator("#cal17Merge").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/calnomergesub.png" });
