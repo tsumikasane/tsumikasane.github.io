@@ -6,6 +6,9 @@
 // linked to a バイト (家計簿's): its line right under ラベル, over ほかの日にも入れる, gone again with なし. No labels yet:
 // ラベルを作る where they would be. 予定の編集 as it was; the other plans as they were; dark, 320 wide, no sideways scroll; no
 // errors; the real notification server never asked. (The labels, the job and the plans here are made up)
+// (2026-12-10, the user's call after it: 「カレンダーの予定の「ほかの日にも入れる」をカウントダウンの下に移して」, ほかの日に
+// も入れる the last row, under カウントダウン (calmanybottom): 予定の内容, 開始 and 終了, 場所, メモ, ラベル, 繰り返し, 通知,
+// アイコン, 仮の予定, カウントダウン, ほかの日にも入れる)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -20,7 +23,7 @@ const SETTINGS = [
   { id: "jobs", items: [{ id: "j1", name: "本屋", wage: 1000, cutoff: 0, payday: 25, color: "green" }], updatedAt: 1 },
 ];
 // 新しい予定, top to bottom: each row by its field (a label's row by the field beside it)
-const ORDER = ["planTitle", "planWhen", "planPlace", "planMemoBtn", "planLabels", "planMany", "planRepeat", "planAlarmBtn", "アイコン", "planTen", "planCount"];
+const ORDER = ["planTitle", "planWhen", "planPlace", "planMemoBtn", "planLabels", "planRepeat", "planAlarmBtn", "アイコン", "planTen", "planCount", "planMany"];
 // 予定の編集, as it was
 const ED = ["edTitle", "edWhen", "edTen", "edRepeat", "edAlarmBtn", "edLabels", "edCount", "アイコン", "edPlace", "edMemoBtn"];
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -81,14 +84,14 @@ async function device(b, o = {}, data = { events: EVENTS, labels: LABELS, settin
   let x = await look(p, "planForm");
   const row = await labelRow(p);
   ok(same(x.order, ORDER) && evenly(x, ORDER.slice(2)) && !x.wide,
-    "1. 新しい予定: 場所, メモ, ラベル, ほかの日にも入れる, 繰り返し, 通知, アイコン, 仮の予定, カウントダウン; nothing between, as far apart", x);
+    "1. 新しい予定: 場所, メモ, ラベル, 繰り返し, 通知, アイコン, 仮の予定, カウントダウン, ほかの日にも入れる (the last since 2026-12-10); nothing between, as far apart", x);
   ok(row.head === "ラベル" && same(row.chips, ["なし", "大学", "バイト"]) && row.add && row.under, "1a. its row: ラベル with なし, 大学, バイト and ＋, under メモ", row);
 
-  // 2. Tab: メモ → ラベル (なし, then ＋) → ほかの日にも入れる
+  // 2. Tab: メモ → ラベル (なし, then ＋) → 繰り返し (ほかの日にも入れる, over it till 2026-12-10, at the foot)
   await p.focus("#planMemoBtn");
   const tabs = [];
   for (let i = 0; i < 3; i++) { await p.keyboard.press("Tab"); await wait(p, 150); tabs.push(await focusAt(p)); }
-  ok(same(tabs, ["ラベル:", "ラベル:＋", "planManyBtn"]), "2. Tab from メモ: ラベル (なし, ＋), then ほかの日にも入れる", tabs);
+  ok(same(tabs, ["ラベル:", "ラベル:＋", "planRepeat"]), "2. Tab from メモ: ラベル (なし, ＋), then 繰り返し", tabs);
 
   // 3. 大学 picked there; another day by ほかの日にも入れる; 追加: both with 大学
   await p.fill("#planTitle", "研究発表"); await setVal(p, "planDate", "2026-12-14"); await setVal(p, "planTime", "13:00"); await setVal(p, "planEndTime", "14:00"); await wait(p, 300);
@@ -101,14 +104,14 @@ async function device(b, o = {}, data = { events: EVENTS, labels: LABELS, settin
     "3. 大学 picked under メモ, 12/17 by ほかの日にも入れる: 追加 puts both, each with 大学", made);
   await closeSheet(p);
 
-  // 4. バイト picked (linked to 本屋): its line right under ラベル, over ほかの日にも入れる; なし: gone, the rows as they were
+  // 4. バイト picked (linked to 本屋): its line right under ラベル, over 繰り返し; なし: gone, the rows as they were
   await p.click("#calAdd"); await wait(p, 800);
   await p.fill("#planTitle", "シフト"); await wait(p, 200);
   await p.locator("#planLabels label", { hasText: "バイト" }).click(); await wait(p, 400);
   x = await look(p, "planForm");
   const hint = await p.evaluate(() => document.getElementById("cjHint")?.textContent || null);
-  ok(same(x.order.slice(3, 7), ["planMemoBtn", "planLabels", "cjHint", "planMany"]) && /^保存すると、家計簿のバイト（本屋）の勤務になります/.test(hint || ""),
-    "4. バイト picked: 「保存すると、家計簿のバイト（本屋）の勤務になります」 right under ラベル, over ほかの日にも入れる", { order: x.order, hint });
+  ok(same(x.order.slice(3, 7), ["planMemoBtn", "planLabels", "cjHint", "planRepeat"]) && /^保存すると、家計簿のバイト（本屋）の勤務になります/.test(hint || ""),
+    "4. バイト picked: 「保存すると、家計簿のバイト（本屋）の勤務になります」 right under ラベル, over 繰り返し", { order: x.order, hint });
   await p.locator("#planLabels label", { hasText: "なし" }).click(); await wait(p, 400);
   x = await look(p, "planForm");
   ok(same(x.order, ORDER) && evenly(x, ORDER.slice(2)), "4a. なし again: the line gone, the rows as they were, as far apart", x);
@@ -127,12 +130,12 @@ async function device(b, o = {}, data = { events: EVENTS, labels: LABELS, settin
   ok(same(evs.find((e) => e.id === "e1"), EVENTS[0]), "6. 打ち合わせ as it was", evs.find((e) => e.id === "e1"));
   ok(!p.errs.length && !p.real.length, "no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
-  // 7. no labels yet: ラベルを作る where they would be, under メモ, over ほかの日にも入れる
+  // 7. no labels yet: ラベルを作る where they would be, under メモ, over 繰り返し
   const n = await device(b, {}, { events: EVENTS.map((e) => ({ ...e, labelId: undefined })) });
   await n.click("#calAdd"); await wait(n, 800);
   x = await look(n, "planForm");
   const none = await labelRow(n);
-  ok(same(x.order, ORDER) && evenly(x, ORDER.slice(2)) && none.make === "ラベルを作る" && !none.chips.length && none.under, "7. no labels: ラベルを作る under メモ, over ほかの日にも入れる, as far apart", { x, none });
+  ok(same(x.order, ORDER) && evenly(x, ORDER.slice(2)) && none.make === "ラベルを作る" && !none.chips.length && none.under, "7. no labels: ラベルを作る under メモ, over 繰り返し, as far apart", { x, none });
   ok(!n.errs.length && !n.real.length, "no labels: no page errors, the real notification server never asked", { errs: n.errs, real: n.real });
 
   // 8. dark, 320 wide: the same rows; no sideways scroll

@@ -8,6 +8,9 @@
 // down to the 候補の日. 予定の編集 as it was; the other plans as they were; dark, 320 wide, no sideways scroll; no errors; the
 // real notification server never asked. (2026-12-09, the user's call after it: ラベル up under メモ, over ほかの日にも入れる
 // (callabelup): 予定の内容, 開始 and 終了, 場所, メモ, ラベル, ほかの日にも入れる, 繰り返し, 通知, アイコン, 仮の予定, カウントダウン)
+// (2026-12-10, the user's call after it: 「カレンダーの予定の「ほかの日にも入れる」をカウントダウンの下に移して」, ほかの日に
+// も入れる the last row, under カウントダウン (calmanybottom): 予定の内容, 開始 and 終了, 場所, メモ, ラベル, 繰り返し, 通知,
+// アイコン, 仮の予定, カウントダウン, ほかの日にも入れる)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -18,7 +21,7 @@ const EVENTS = [
   { id: "e2", title: "歯医者", date: "2026-12-11", time: "10:00", endTime: "11:00", count: true, createdAt: 2 },
 ];
 // 新しい予定, top to bottom: each row by its field (a label's row by the field beside it)
-const ORDER = ["planTitle", "planWhen", "planPlace", "planMemoBtn", "planLabels", "planMany", "planRepeat", "planAlarmBtn", "アイコン", "planTen", "planCount"];
+const ORDER = ["planTitle", "planWhen", "planPlace", "planMemoBtn", "planLabels", "planRepeat", "planAlarmBtn", "アイコン", "planTen", "planCount", "planMany"];
 // 予定の編集, as it was
 const ED = ["edTitle", "edWhen", "edTen", "edRepeat", "edAlarmBtn", "edLabels", "edCount", "アイコン", "edPlace", "edMemoBtn"];
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -67,14 +70,14 @@ const focusId = (p) => p.evaluate(() => document.activeElement?.id || document.a
   // 1. 新しい予定: 仮の予定 and カウントダウン the last rows, under the アイコン; the rest as before; as far apart as the rows are
   await p.click("#calAdd"); await wait(p, 800);
   let x = await look(p, "planForm");
-  ok(same(x.order, ORDER) && evenly(x, ["planLabels", "planMany", "planRepeat", "planAlarmBtn", "アイコン", "planTen", "planCount"]) && !x.wide,
-    "1. 新しい予定: … メモ, ラベル (since 2026-12-09), ほかの日にも入れる, 繰り返し, 通知, アイコン, 仮の予定, カウントダウン (the last); nothing between, as far apart", x);
+  ok(same(x.order, ORDER) && evenly(x, ["planLabels", "planRepeat", "planAlarmBtn", "アイコン", "planTen", "planCount", "planMany"]) && !x.wide,
+    "1. 新しい予定: … メモ, ラベル (since 2026-12-09), 繰り返し, 通知, アイコン, 仮の予定, カウントダウン, ほかの日にも入れる (the last since 2026-12-10); nothing between, as far apart", x);
 
-  // 2. Tab: from the アイコン's last to 仮の予定, then カウントダウン
+  // 2. Tab: from the アイコン's last to 仮の予定, then カウントダウン, then ほかの日にも入れる (since 2026-12-10)
   await p.evaluate(() => [...document.querySelectorAll("#planMarks button")].pop().focus());
   const tabs = [];
-  for (let i = 0; i < 2; i++) { await p.keyboard.press("Tab"); await wait(p, 150); tabs.push(await focusId(p)); }
-  ok(same(tabs, ["planTen", "planCount"]), "2. Tab from the アイコン's last: 仮の予定, カウントダウン", tabs);
+  for (let i = 0; i < 3; i++) { await p.keyboard.press("Tab"); await wait(p, 150); tabs.push(await focusId(p)); }
+  ok(same(tabs, ["planTen", "planCount", "planManyBtn"]), "2. Tab from the アイコン's last: 仮の予定, カウントダウン, ほかの日にも入れる", tabs);
 
   // 3. 仮の予定 on, at the form's foot: its 候補の日 right under it, over カウントダウン, in sight; no ほかの日にも入れる
   await p.fill("#planTitle", "合宿の日程"); await setVal(p, "planDate", "2026-12-19"); await setVal(p, "planTime", "10:00"); await setVal(p, "planEndTime", "11:00"); await wait(p, 300);
@@ -143,7 +146,7 @@ const focusId = (p) => p.evaluate(() => document.activeElement?.id || document.a
   await q.click("#calAdd"); await wait(q, 800);
   x = await look(q, "planForm");
   const dark = await q.evaluate(() => { const s = getComputedStyle(document.getElementById("planCount").closest(".ffield").previousElementSibling); return [s.color, getComputedStyle(document.getElementById("daySheet")).backgroundColor]; });
-  ok(same(x.order, ORDER) && !x.wide && dark[0] !== dark[1], "10. dark, 320 wide: the same rows, カウントダウン the last; no sideways scroll", { x, dark });
+  ok(same(x.order, ORDER) && !x.wide && dark[0] !== dark[1], "10. dark, 320 wide: the same rows, ほかの日にも入れる the last; no sideways scroll", { x, dark });
   await toFoot(q); await wait(q, 400);
   await q.click("#planTen"); await wait(q, 1000);
   x = await look(q, "planForm");

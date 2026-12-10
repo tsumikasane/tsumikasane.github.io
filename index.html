@@ -10002,6 +10002,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
              きょう's tile till the user's call, 2026-11-27) -->
         <label class="flabel" for="planCount">カウントダウン</label>
         <div class="ffield"><input type="checkbox" id="planCount" class="switch" role="switch"></div>
+        <!-- ＋ほかの日にも入れる (cal3Many: its month and the days picked) goes in here, under カウントダウン, the form's last
+             (the user's call, 2026-12-10: 「カレンダーの予定の「ほかの日にも入れる」をカウントダウンの下に移して」; under ラベル,
+             over 繰り返し, till then) -->
       </form>
     </div>
     <!-- a plan's 通知アラーム, from its row in either plan form (the user's call: as the iPhone's カレンダー has them): up to three,
@@ -25142,7 +25145,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 11:44"; // 61fcec36 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 12:01"; // 5738d386 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -32945,11 +32948,16 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // each of them too, as it is on its own day (a run as long, the same times, label, place, alarms and the rest; none of
   // them repeating), with one 元に戻す for them all. Not for one that repeats or a 仮 one, which have days of their own
   const cal3Many = new Set();
-  // (right under ラベル, over 繰り返し: ラベル was put under メモ at the user's call, 2026-12-09 (the line under it for
-  // バイト, cjHint, going in between, after this); right under メモ before that, as 場所 and メモ were put under 終了 and
-  // 仮の予定, which it went over till then, down to the form's foot the same day; right after the clash's line before that)
-  $("planLabels").after(el("div", { class: "full cal3-many", id: "planMany", hidden: true },
-    el("button", { type: "button", class: "link-btn cal3-many-btn", id: "planManyBtn", "aria-expanded": "false", "aria-controls": "planManyPick", onclick: () => { cal3ManyOpen = !cal3ManyOpen; cal3ManyMonth = null; cal3DrawMany(); } },
+  // (under カウントダウン, the form's last, since the user's call, 2026-12-10: 「カレンダーの予定の「ほかの日にも入れる」を
+  // カウントダウンの下に移して」; its month, opened there at the sheet's foot, brought into sight as 仮の予定's 候補の日 are.
+  // Right under ラベル, over 繰り返し, till then: ラベル was put under メモ at the user's call, 2026-12-09 (the line under it
+  // for バイト, cjHint, going in between); right under メモ before that, as 場所 and メモ were put under 終了 and 仮の予定,
+  // which it went over till then, down to the form's foot the same day; right after the clash's line before that)
+  $("planCount").parentElement.after(el("div", { class: "full cal3-many", id: "planMany", hidden: true },
+    el("button", { type: "button", class: "link-btn cal3-many-btn", id: "planManyBtn", "aria-expanded": "false", "aria-controls": "planManyPick", onclick: () => {
+      cal3ManyOpen = !cal3ManyOpen; cal3ManyMonth = null; cal3DrawMany();
+      if (cal3ManyOpen) $("planMany").scrollIntoView({ block: "nearest", behavior: reduceMotion.matches ? "auto" : "smooth" });
+    } },
       icon("plus", 18), el("span", { id: "planManyWords" }, "ほかの日にも入れる")),
     el("div", { class: "cal3-many-pick", id: "planManyPick", hidden: true }),
     el("div", { class: "cal3-many-chips", id: "planManyChips", role: "group", "aria-label": "ほかに入れる日" })));
