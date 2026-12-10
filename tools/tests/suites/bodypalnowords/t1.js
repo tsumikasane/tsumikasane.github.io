@@ -4,8 +4,9 @@
 // words on the one chosen, no 「メンテナンスカロリーは、」, no 「基礎代謝 × … です。」), nothing next on show (からだの記録 after it
 // taken out at the user's call, 2026-12-08: the settings end there). Kept: its
 // choices, kept at once; the からだ page's メンテナンスカロリー worked out with it, following the weight; 目標までの見通し's
-// day's kcal from it (its words on how, taken out 2026-12-08); none chosen (選ばない picked too), 「選ぶと、からだのページのメンテナンスカロリーを、基礎代謝 ×
-// 活動レベルで自動で出します。」 under it as before. No sideways scroll; no errors; the real notification server never asked
+// day's kcal from it (its words on how, taken out 2026-12-08). None chosen (選ばない picked too): nothing under it either, its
+// words 「選ぶと、からだのページのメンテナンスカロリーを、基礎代謝 × 活動レベルで自動で出します。」 taken out at the user's call,
+// 2026-12-10 (the line hidden, no gap). No sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -31,7 +32,7 @@ const NONE_WORDS = "選ぶと、からだのページのメンテナンスカロ
 const SAID = ["メンテナンスカロリーは、", "座っていることが多い", "座り仕事が中心で", "立ち仕事や移動が多い"];
 // 設定's メンテナンスカロリーの計算: its head, the 活動レベル picked, its choices, the words under it (null when not on show) and
 // what it holds, what is next on show after the form, and what of those words the open sheet says
-const palGroup = (p) => p.evaluate((SAID) => {
+const palGroup = (p) => p.evaluate(({ SAID, NONE }) => {
   const f = document.getElementById("bodyPalForm"), s = document.getElementById("bodyPal"), foot = document.getElementById("bodyPalFoot");
   const shown = (x) => !!x && !x.hidden && x.getClientRects().length > 0;
   let x = f.nextElementSibling;
@@ -39,10 +40,11 @@ const palGroup = (p) => p.evaluate((SAID) => {
   const all = (document.getElementById("daySheet")?.innerText || "").replace(/\s+/g, "");
   return { open: !!document.getElementById("daySheet")?.open, head: f.previousElementSibling?.textContent.trim(), value: s.value,
     opts: [...s.options].map((o) => o.textContent), foot: shown(foot) ? foot.innerText.replace(/\s+/g, "") : null, kids: foot.childNodes.length,
-    next: x ? (x.id || x.textContent.trim()) : null,
+    next: x ? (x.id || x.textContent.trim()) : null, none: all.includes(NONE),
     said: SAID.filter((w) => all.includes(w)).concat(/基礎代謝×\d+\.\d+です/.test(all) ? ["基礎代謝×…です"] : []) };
-}, SAID);
-const quiet = (g) => g.foot === null && g.kids === 0 && g.next === null && !g.said.length;
+}, { SAID, NONE: NONE_WORDS });
+// nothing under it, nothing next, none of the words (「選ぶと、…自動で出します。」 too: taken out, 2026-12-10)
+const quiet = (g) => g.foot === null && g.kids === 0 && g.next === null && !g.said.length && !g.none;
 async function openSet(p) {
   await p.click("#wtSettings"); await wait(p, 900);
   await p.locator("#bodyPal").scrollIntoViewIfNeeded(); await wait(p, 200);
@@ -73,9 +75,10 @@ async function device(b, settings, o = {}) {
   g = await choose(p, "high");
   ok((await setting(p, "activity"))?.level === "high" && quiet(g), "2. 高い: kept at once, nothing under it", { g, set: await setting(p, "activity") });
 
-  // 3. 選ばない: the setting gone, 「選ぶと、…自動で出します。」 under it as before; ふつう again: nothing under it again
+  // 3. 選ばない: the setting gone, nothing under it either (「選ぶと、…自動で出します。」 taken out, 2026-12-10), nothing next;
+  // ふつう again: nothing under it again
   g = await choose(p, "");
-  ok((await setting(p, "activity")) === null && g.foot === NONE_WORDS && g.next === "bodyPalFoot" && !g.said.length, "3. 選ばない: 「選ぶと、…基礎代謝 × 活動レベルで自動で出します。」 as before", { g, set: await setting(p, "activity") });
+  ok((await setting(p, "activity")) === null && quiet(g), "3. 選ばない: no 「選ぶと、…基礎代謝 × 活動レベルで自動で出します。」 (taken out, 2026-12-10), nothing under it, nothing next", { g, set: await setting(p, "activity") });
   g = await choose(p, "mid");
   ok((await setting(p, "activity"))?.level === "mid" && quiet(g), "3. ふつう again: kept, nothing under it again", { g, set: await setting(p, "activity") });
   await p.click("#sheetDone"); await wait(p, 900);
@@ -100,11 +103,11 @@ async function device(b, settings, o = {}) {
   ok(g.value === "mid" && quiet(g), "5. reloaded: ふつう, nothing under it", g);
   ok(!p.errs.length && !p.real.length, "5. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
-  // 6. none there at the start: 「選ぶと、…自動で出します。」 under it as before
+  // 6. none there at the start: nothing under it either (「選ぶと、…自動で出します。」 taken out, 2026-12-10), nothing next
   const q = await device(b, [PROF]);
   await openSet(q);
   g = await palGroup(q);
-  ok(g.value === "" && g.foot === NONE_WORDS && g.next === "bodyPalFoot" && !g.said.length, "6. none chosen: 「選ぶと、…自動で出します。」 as before", g);
+  ok(g.value === "" && quiet(g), "6. none chosen: no 「選ぶと、…自動で出します。」 (taken out, 2026-12-10), nothing under it, nothing next", g);
   ok(!q.errs.length && !q.real.length, "6. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 
   // 7. 320 wide, 高い there at the start: nothing under it, no sideways scroll

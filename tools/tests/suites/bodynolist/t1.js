@@ -2,7 +2,7 @@
 // います, tools/REMOVED.md): the gear's からだの記録 taken out, its head and the list of every record (the day, its kg, its
 // 体脂肪率, the change from the one before, ×; 「まだ記録がありません。」 with none; 「ほか … 件（つみかさねタブで見られます）」
 // past 120): none of it with three records, with none, with 125; light, dark, 320 wide. The settings ending at 活動レベル
-// (none chosen, its words under it; one chosen, its field), no gap; nothing out sideways. Kept: the records as they were;
+// (its field, chosen or not: the words under it with none chosen taken out, 2026-12-10), no gap; nothing out sideways. Kept: the records as they were;
 // the からだ page showing the day's (its kg, its 体脂肪率) and its この日の記録を削除; 記録's からだの記録を編集 opening a day
 // (12/6) and この日の記録を削除 there, pressed twice, deleting it, the others kept. No errors; the real notification server
 // never asked. (The records here are made up)
@@ -36,7 +36,8 @@ const gear = (p) => p.evaluate((SAID) => {
     last: last?.id || null, end: last ? Math.round(g.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom) : null,
     side: document.documentElement.scrollWidth - innerWidth };
 }, SAID);
-// none of the list; the settings ending at 活動レベル (its words under it with none chosen, its field with one), no gap
+// none of the list; the settings ending at 活動レベル (its field, chosen or not: the words under it with none chosen taken out,
+// 2026-12-10), no gap
 const gone = (g, last) => g.open && !g.list && !g.rows && !g.said.length && !g.heads.includes("からだの記録") && g.heads[g.heads.length - 1] === "メンテナンスカロリーの計算"
   && g.last === last && g.end === 0 && g.side <= 0;
 const errs = [], real = [];
@@ -56,10 +57,10 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
   const b = await chromium.launch();
 
   // 1. three records, light: none of からだの記録 (its head, the list, a row, a day, a kg, 体脂肪, ×); the settings ending at
-  // 活動レベル's words (none chosen), no gap
+  // 活動レベル's field (none chosen; the words under it taken out, 2026-12-10), no gap
   let p = await device(b, { weights: THREE, settings: [PROF] });
   let g = await openGear(p);
-  ok(gone(g, "bodyPalFoot"), "1. three records: no からだの記録 (its head, the list, its rows, their words); the settings ending at 活動レベル's words, no gap", g);
+  ok(gone(g, "bodyPalForm"), "1. three records: no からだの記録 (its head, the list, its rows, their words); the settings ending at 活動レベル's field, no gap", g);
   await p.click("#sheetDone"); await wait(p, 900);
 
   // 2. kept: the records as they were; the からだ page showing the day's (63.6 kg, 21.8%), its この日の記録を削除 there
@@ -87,7 +88,7 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
   // 5. 125 records: no 「ほか … 件（つみかさねタブで見られます）」, nothing of the list; kept as they were
   p = await device(b, { weights: MANY, settings: [PROF] });
   g = await openGear(p);
-  ok(gone(g, "bodyPalFoot"), "5. 125 records: no 「ほか … 件（つみかさねタブで見られます）」, nothing of the list; the settings ending at 活動レベル's words, no gap", g);
+  ok(gone(g, "bodyPalForm"), "5. 125 records: no 「ほか … 件（つみかさねタブで見られます）」, nothing of the list; the settings ending at 活動レベル's field, no gap", g);
   ok(J(await ls(p, "weights")) === J(MANY), "5. the 125 kept as they were", (await ls(p, "weights")).length);
   await done(p);
 

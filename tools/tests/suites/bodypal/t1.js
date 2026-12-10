@@ -1,7 +1,8 @@
 // からだ (the user's call, 2026-12-05: 「ダイエットのからだページのメンテナンスカロリーについて、基礎代謝から自動的に計算できる
 // ようにしてほしい。その際、1日の活動レベルを知る必要があると思うが、設定の中に活動レベルを設定できる機能を実装してほしい」):
 // 設定's メンテナンスカロリーの計算 › 活動レベル (選ばない, 低い ×1.50, ふつう ×1.75, 高い ×2.00), kept at once (with one chosen,
-// nothing under it: its words taken out, 2026-12-06; bodypalnowords has it). The からだ page's
+// nothing under it: its words taken out, 2026-12-06; with none, nothing either: its words taken out, 2026-12-10;
+// bodypalnowords has both). The からだ page's
 // メンテナンスカロリー put in as 基礎代謝 × it, following the weight typed (the words under it saying how: taken out,
 // 2026-12-05; bodymaintnote has it), saved marked so; one typed is
 // the day's own (a press puts the worked-out one back); none chosen, a link to choose one. 記録's からだの記録を編集 and
@@ -73,7 +74,7 @@ async function device(b, data) {
   const focus = await p.evaluate(() => document.activeElement?.id);
   ok(await p.evaluate(() => document.getElementById("daySheet").open) && focus === "bodyPal", "2. 「活動レベルを選ぶと、自動で出ます」: 設定, at the 活動レベル", focus);
   ok(g.head === "メンテナンスカロリーの計算" && g.value === "" && JSON.stringify(g.opts) === JSON.stringify(["選ばない", "低い（×1.50）", "ふつう（×1.75）", "高い（×2.00）"])
-    && g.foot === "選ぶと、からだのページのメンテナンスカロリーを、基礎代謝×活動レベルで自動で出します。", "2. メンテナンスカロリーの計算: 選ばない・低い・ふつう・高い, none picked", g);
+    && g.foot === null, "2. メンテナンスカロリーの計算: 選ばない・低い・ふつう・高い, none picked, nothing under it (「選ぶと、…」 taken out, 2026-12-10)", g);
 
   // 3. ふつう picked: kept at once, nothing said under it (its words, 「…：…。メンテナンスカロリーは、基礎代謝 × … です。」:
   // taken out, 2026-12-06; bodypalnowords has it)

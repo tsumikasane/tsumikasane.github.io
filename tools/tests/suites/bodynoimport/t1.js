@@ -4,7 +4,7 @@
 // 文言を削除して」): the gear has no ほかのアプリから取り込む (its head, the box, 記録のある日も上書きする, 取り込む, the words);
 // no 「記録を押すと、…」, nor 「× を2回押すと、その日の記録を削除します。」 (taken out too, the user's call, 2026-12-07). からだの
 // 記録 itself, its head and the list, taken out at the user's call, 2026-12-08 (bodynolist has it): the settings ending at
-// 活動レベル, no gap. Kept: the days put in from another app before (with their 体脂肪率) as they were, every other record
+// 活動レベル's field (the words under it taken out, 2026-12-10), no gap. Kept: the days put in from another app before (with their 体脂肪率) as they were, every other record
 // too. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -46,9 +46,10 @@ async function gear(p) { await p.click("#wtSettings"); await wait(p, 900); await
   ok(!g.heads.includes("ほかのアプリから取り込む") && g.own === 0 && !GONE.some((x) => g.text.includes(x) || g.all.includes(x)), "1. the gear: no ほかのアプリから取り込む, its box, 記録のある日も上書きする, 取り込む, nor its words", g);
 
   // 2. no 「× を2回押すと、その日の記録を削除します。」 (2026-12-07), no 「記録を押すと、…」; からだの記録 itself, its head and the
-  // list, taken out (2026-12-08): the settings ending at 活動レベル (none chosen here, its words under it), no gap
+  // list, taken out (2026-12-08): the settings ending at 活動レベル's field (none chosen here; the words under it taken out,
+  // 2026-12-10), no gap
   ok(!g.text.includes(FOOT.replace(/\s+/g, "")) && !g.all.includes(FOOT.replace(/\s+/g, "")), "2. no 「× を2回押すと、その日の記録を削除します。」 (taken out, 2026-12-07), no 「記録を押すと、…」", { text: g.text });
-  ok(!g.list && !g.heads.includes("からだの記録") && g.last === "bodyPalFoot" && g.end === 0, "2. no からだの記録 (taken out, 2026-12-08): the settings ending at 活動レベル, no gap", { list: g.list, heads: g.heads, last: g.last, end: g.end });
+  ok(!g.list && !g.heads.includes("からだの記録") && g.last === "bodyPalForm" && g.end === 0, "2. no からだの記録 (taken out, 2026-12-08): the settings ending at 活動レベル's field, no gap", { list: g.list, heads: g.heads, last: g.last, end: g.end });
 
   // 3. the days put in from another app before kept as they were, every other record too; no errors; the real notification
   // server never asked

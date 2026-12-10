@@ -9914,9 +9914,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- (「基礎代謝は、その日の体重と身長・年齢・性別から、国立健康・栄養研究所の式で出します。身長は BMI にも使います。」
              under it: taken out at the user's call, 2026-12-05, tools/REMOVED.md; 身長・年齢・性別 and what they work out kept) -->
         <!-- (the user's call, 2026-12-05) the 活動レベル a day's メンテナンスカロリー is worked out with (基礎代謝 × it), its
-             three from 日本人の食事摂取基準 (palLevels); none chosen, none worked out. Under it, with one chosen, nothing (its
-             words 「…：…。メンテナンスカロリーは、基礎代謝 × … です。」 taken out at the user's call, 2026-12-06,
-             tools/REMOVED.md); none chosen, the words on choosing one -->
+             three from 日本人の食事摂取基準 (palLevels); none chosen, none worked out. Under it, nothing (with one chosen, its
+             words 「…：…。メンテナンスカロリーは、基礎代謝 × … です。」 taken out at the user's call, 2026-12-06; with none,
+             the words on choosing one, 2026-12-10; tools/REMOVED.md) -->
         <h3 class="group-head">メンテナンスカロリーの計算</h3>
         <form class="add" id="bodyPalForm" autocomplete="off" onsubmit="return false">
           <label class="flabel" for="bodyPal">活動レベル</label>
@@ -15719,11 +15719,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function renderPal() {
     const pal = palNow();
     if ($("bodyPal").value !== (pal?.[0] || "")) $("bodyPal").value = pal?.[0] || "";
-    // with one chosen, nothing under it: its words (「…：…。メンテナンスカロリーは、基礎代謝 × … です。」, the 活動レベル
-    // chosen, what it is and its ×) taken out at the user's call, 2026-12-06, tools/REMOVED.md; none chosen, the words on
-    // choosing one as before
-    $("bodyPalFoot").hidden = !!pal;
-    setChildren($("bodyPalFoot"), pal ? [] : [el("span", { class: "phrase" }, "選ぶと、"), el("span", { class: "phrase" }, "からだのページのメンテナンスカロリーを、"), el("span", { class: "phrase" }, "基礎代謝 × 活動レベルで"), el("span", { class: "phrase" }, "自動で出します。")]);
+    // nothing under it: with one chosen, its words (「…：…。メンテナンスカロリーは、基礎代謝 × … です。」, the 活動レベル
+    // chosen, what it is and its ×) taken out at the user's call, 2026-12-06, tools/REMOVED.md; with none, the words on
+    // choosing one taken out at the user's call too, 2026-12-10, tools/REMOVED.md (the line hidden always now)
+    $("bodyPalFoot").replaceChildren();
+    $("bodyPalFoot").hidden = true;
   }
   // without 身長・年齢・性別, a press opens the gear's settings at the first one missing
   $("wtBmrSet").addEventListener("click", (ev) => {
@@ -25168,7 +25168,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月10日 16:17"; // ea716319 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月10日 16:28"; // 42829add (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;

@@ -1,8 +1,8 @@
 // からだ (the user's call, 2026-12-05: 「ダイエットのからだページの設定の「基礎代謝は、その日の体重と身長・年齢・性別から、
 // 国立健康・栄養研究所の式で出します。身長は BMI にも使います。」という文言を削除して」): the words alone gone from under
 // 設定's 基礎代謝の計算, メンテナンスカロリーの計算 straight after its fields. Kept: 身長・年齢・性別 (their fields, 保存, kept at
-// once), the からだ page's 基礎代謝 and BMI worked out from them, the words under メンテナンスカロリーの計算, and 身長・年齢・
-// 性別 set before as they were. No errors; the real notification server never asked
+// once), the からだ page's 基礎代謝 and BMI worked out from them, and 身長・年齢・性別 set before as they were. (The words
+// under メンテナンスカロリーの計算, 「選ぶと、…自動で出します。」: taken out too, 2026-12-10; none there now) No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -66,8 +66,8 @@ async function gear(p) { await p.click("#wtSettings"); await wait(p, 900); await
   g = await group(p);
   ok(prof && prof.height === 170 && prof.age === 30 && prof.sex === "m" && g.height === "170" && g.age === "30" && g.sex === "m", "3. 身長 170・年齢 30・男性: kept, as before", { prof, g: [g.height, g.age, g.sex] });
 
-  // 4. the words under メンテナンスカロリーの計算, as before
-  ok(g.palFoot === "選ぶと、からだのページのメンテナンスカロリーを、基礎代謝×活動レベルで自動で出します。", "4. under メンテナンスカロリーの計算: 「選ぶと、…基礎代謝 × 活動レベルで自動で出します。」 as before", g.palFoot);
+  // 4. under メンテナンスカロリーの計算: nothing (「選ぶと、…自動で出します。」 taken out at the user's call, 2026-12-10)
+  ok(g.palFoot === "" && !g.sheet.includes("基礎代謝×活動レベルで自動で出します"), "4. under メンテナンスカロリーの計算: no 「選ぶと、…基礎代謝 × 活動レベルで自動で出します。」 (taken out, 2026-12-10)", { palFoot: g.palFoot });
 
   // 5. the からだ page: 基礎代謝 from the day's weight and them, BMI from 身長 (21.5, 普通体重, 標準体重 63.6 kg), as before
   await p.click("#sheetDone"); await wait(p, 900);
