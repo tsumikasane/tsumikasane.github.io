@@ -25125,7 +25125,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月11日 4:39"; // cdecc039 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月11日 4:54"; // 770fe516 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -56788,7 +56788,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ⑤ 体力チェック: taken out at the user's call (2026-11-19, tools/REMOVED.md); settings fitTests stays
 
   // ⑥ メニューの達成率: the 8 weeks to the day shown's (the calendar's), each its 筋トレ's sets of the menu's moves against
-  // the menu's sets, and its ラン's km against the menu's (each 100% at most)
+  // the menu's sets, and its ラン's km against the menu's (each 100% at most). (Its words under the weeks: taken out, 2026-12-10)
   function dt14MenuWeeks(d = viewDate) {
     const start = dt12WeekStart(d), plan = woDays(), names = new Set(plan.flatMap((x) => (x.moves || []).map(([, n]) => woKey(n)))), planSets = sum(plan, (x) => sum(x.moves || [], (m) => num(m[2]))), planKm = sum(plan, (x) => num(x.km));
     return Array.from({ length: 8 }, (_, i) => {
@@ -56804,13 +56804,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!ws.some((w) => w.sets || w.km)) { box.hidden = true; box.replaceChildren(); return; }
     box.hidden = false;
     const bar = (pct, cls, label) => el("span", { class: "dt14-m-bar " + cls, role: "img", "aria-label": label }, el("i", { style: `width:${pct || 0}%` }));
-    const done = ws.filter((w) => w !== ws[ws.length - 1]), avg = (f) => (done.length ? Math.round(sum(done, f) / done.length) : null);
     setChildren(box, el("div", { class: "card-head row-between" }, el("span", {}, "メニューの達成率"), el("span", { class: "muted small" }, "8週")),
       el("div", { class: "dt14-m-keys" }, el("span", { class: "k-set" }, "筋トレ（セット）"), el("span", { class: "k-km" }, "ラン（km）")),
       el("ul", { class: "dt14-m-list" }, ws.map((w, i) => el("li", { class: i === ws.length - 1 ? "now" : "" }, el("span", { class: "dt14-m-wk" }, i === ws.length - 1 && w.s <= todayKey && todayKey <= addDays(w.s, 6) ? "今週" : `${fmtMD(w.s)}〜`),
-        el("span", { class: "dt14-m-bars" }, bar(w.setPct, "set", `筋トレ ${w.setPct ?? 0}%`), bar(w.kmPct, "km", `ラン ${w.kmPct ?? 0}%`)), el("span", { class: "num dt14-m-nums" }, el("span", {}, `${w.setPct ?? 0}%`), el("span", {}, `${w.kmPct ?? 0}%`))))),
-      done.length ? el("p", { class: "sub" }, phrases([`今週の前の${done.length}週の平均`, `筋トレ ${avg((w) => w.setPct || 0)}%`, `ラン ${avg((w) => w.kmPct || 0)}%`])) : null,
-      el("p", { class: "sub muted small" }, "メニューにある種目のセット数と、ランの距離を、メニューの1週間ぶんとくらべています。"));
+        el("span", { class: "dt14-m-bars" }, bar(w.setPct, "set", `筋トレ ${w.setPct ?? 0}%`), bar(w.kmPct, "km", `ラン ${w.kmPct ?? 0}%`)), el("span", { class: "num dt14-m-nums" }, el("span", {}, `${w.setPct ?? 0}%`), el("span", {}, `${w.kmPct ?? 0}%`))))));
+    // (under the weeks, 「今週の前の○週の平均・筋トレ ○%・ラン ○%」 and 「メニューにある種目のセット数と、ランの距離を、メニューの
+    // 1週間ぶんとくらべています。」: taken out at the user's call, 2026-12-10, tools/REMOVED.md)
   }
 
   // ⑦ 歩数の目標の見直し: the 4 weeks to yesterday's average (14 days with 歩数 at least) against the goal (その4 ⑧'s): over it

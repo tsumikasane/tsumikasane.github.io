@@ -38,7 +38,9 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   const mw = await W(p, "menu");
   ok(mw.length === 8 && mw.slice(0, 7).every((w) => w.setPct === 29 && w.kmPct === 50) && mw[7].setPct === 0, "⑥ the weeks", mw);
   r = await txt(p, "#dt14Menu");
-  ok(/9\/27〜 29% 50%/.test(r) && /今週 0% 0%/.test(r) && /今週の前の7週の平均・筋トレ 29%・ラン 50%/.test(r), "⑥ said", r);
+  // (its words under the weeks, 今週の前の○週の平均 and メニューにある種目の…くらべています。: taken out at the user's call,
+  // 2026-12-10, tools/REMOVED.md)
+  ok(/9\/27〜 29% 50%/.test(r) && /今週 0% 0%/.test(r) && !/今週の前の|平均|メニューにある種目|くらべています/.test(r), "⑥ said, without its words under the weeks", r);
   // ⑦ 歩数の目標の見直し: up to 9,000, then 10,000 asked (taken back with the message's 元に戻す till it was taken out at the
   // user's call, 2026-12-02)
   r = await txt(p, "#dt14Steps");
