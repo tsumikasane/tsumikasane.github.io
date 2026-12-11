@@ -64,7 +64,7 @@ async function month(p) {
   // the seg's own margin); the month's line and the days' counts as before; no 「日を押すと、その日のToDoが出ます。」, the card the last
   await month(p);
   let s = await look(p);
-  ok(s.title === "期限カレンダー" && s.ym === "2026年12月", "1. 1か月: 期限カレンダー, 2026年12月", { title: s.title, ym: s.ym });
+  ok(s.title === "月" && s.ym === "2026年12月", "1. 1か月: 期限カレンダー, 2026年12月", { title: s.title, ym: s.ym });
   ok(!said(s).length && !s.lead, "1. no 「ToDoを、期限の日に並べました。」 over it, nor 「日を押すと、その日のToDoが出ます。」", { said: said(s), lead: s.lead });
   ok(s.kids.length === 2 && s.gap === s.segMargin && s.cardLast, "1. 1週間/1か月 then the card, nothing between nor under (no gap)", { kids: s.kids, gap: s.gap, segMargin: s.segMargin });
   ok(s.sum === "この月の期限 5 件（まだ 4 件・期限切れ 1 件）" && J(s.counts) === J([["4", "1", true], ["10", "2", false], ["15", "1", false]]), "1. the month's line and the days' counts (4th red) as before", { sum: s.sum, counts: s.counts });
@@ -93,14 +93,14 @@ async function month(p) {
   // 4. 1週間 as before
   await p.locator(".td5-week-seg button", { hasText: "1週間" }).click(); await wait(p, 400);
   s = await look(p);
-  ok(s.title === "週の見通し" && (await p.$(".td-week")) && !said(s).length, "4. 1週間: 週の見通し as before", { title: s.title });
+  ok(s.title === "週" && (await p.$(".td-week")) && !said(s).length, "4. 1週間: 週の見通し as before", { title: s.title });
   await p.click("#sheetDone"); await wait(p, 500);
 
   // 5. 買い物 picked: 1か月 with its own (12/15), no 「「買い物」のToDoを、期限の日に並べました。」
   await p.locator("#todoTabs button", { hasText: "買い物" }).click(); await wait(p, 500);
   await month(p);
   s = await look(p);
-  ok(s.title === "期限カレンダー" && s.sum === "この月の期限 1 件（まだ 1 件）" && J(s.counts) === J([["15", "1", false]]) && !said(s).length && !s.text.includes("「買い物」の") && s.kids.length === 2, "5. a list: its own, no 「「買い物」のToDoを、…」", { title: s.title, sum: s.sum, counts: s.counts, kids: s.kids });
+  ok(s.title === "月" && s.sum === "この月の期限 1 件（まだ 1 件）" && J(s.counts) === J([["15", "1", false]]) && !said(s).length && !s.text.includes("「買い物」の") && s.kids.length === 2, "5. a list: its own, no 「「買い物」のToDoを、…」", { title: s.title, sum: s.sum, counts: s.counts, kids: s.kids });
   await p.click("#sheetDone"); await wait(p, 500);
   await p.locator("#todoTabs button", { hasText: "ぜんぶ" }).click(); await wait(p, 400);
 
@@ -113,7 +113,7 @@ async function month(p) {
   const q = await device(b, 320);
   await month(q);
   s = await look(q);
-  ok(s.title === "期限カレンダー" && !said(s).length && s.kids.length === 2 && s.gap === s.segMargin && s.side <= 0, "7. 320 wide: none of the words, no gap, no sideways scroll", { said: said(s), kids: s.kids, gap: s.gap, side: s.side });
+  ok(s.title === "月" && !said(s).length && s.kids.length === 2 && s.gap === s.segMargin && s.side <= 0, "7. 320 wide: none of the words, no gap, no sideways scroll", { said: said(s), kids: s.kids, gap: s.gap, side: s.side });
   ok(!q.errs.length && !q.real.length, "7. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 
   await b.close();

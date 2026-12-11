@@ -53,7 +53,7 @@ const counts = (s) => s.days.map((d) => d.n);
   // 1. 週の見通し (ぜんぶ): 12/9 to 12/12 (12/9 with only one done) 「0 件」, as the others say theirs; 「なし」 nowhere
   await week(p);
   let s = await look(p);
-  ok(s.title === "週の見通し" && s.days.length === 7 && J(counts(s).slice(3)) === J(["0 件", "0 件", "0 件", "0 件"]), "1. the days without a ToDo: 「0 件」", counts(s));
+  ok(s.title === "週" && s.days.length === 7 && J(counts(s).slice(3)) === J(["0 件", "0 件", "0 件", "0 件"]), "1. the days without a ToDo: 「0 件」", counts(s));
   ok(!s.text.includes("なし") && s.days.every((d) => /^\d+ 件/.test(d.n)), "1. 「なし」 nowhere, every day ○ 件", { counts: counts(s) });
   ok(/^2 件・1\s?時間$/.test(s.days[0].n) && s.days[0].line.includes("期限切れ 1 件をふくむ") && s.days[0].names === 2 && s.days[1].n === "1 件" && s.days[1].line.includes("牛乳を買う") && s.days[2].n === "1 件" && s.days[2].line.includes("プレゼン準備"),
     "1. the other days as before (2 件・1時間 with 期限切れ 1 件, 1 件, 1 件)", s.days.slice(0, 3).map((d) => d.line));

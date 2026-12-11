@@ -59,7 +59,7 @@ const week = async (p) => { await p.click("#todoWeek"); await wait(p, 700); };
   // 1週間/1か月 then the days, nothing between (no gap); 「その先 1 件」 as before, the last
   await week(p);
   let s = await look(p);
-  ok(s.title === "週の見通し", "1. 週の見通し", s.title);
+  ok(s.title === "週", "1. 週の見通し", s.title);
   ok(!said(s).length && !s.lead && !s.btn, "1. no 「これから1週間のToDoです。」, 「期限を動かす」 nor 「期限なし ○ 件」", { said: said(s), lead: s.lead, btn: s.btn });
   ok(J(s.kids) === J(["seg td5-week-seg", "list card td-week", "group-foot"]) && s.gap === s.segMargin, "1. 1週間/1か月 then the days, nothing between (no gap)", { kids: s.kids, gap: s.gap, segMargin: s.segMargin });
   ok(s.foot === "その先 1 件", "1. 「その先 1 件」 under them as before", s.foot);
@@ -84,10 +84,10 @@ const week = async (p) => { await p.click("#todoWeek"); await wait(p, 700); };
   // 4. 1か月 and back: 期限カレンダー, then 週の見通し as before
   await week(p);
   await p.locator(".td5-week-seg button", { hasText: "1か月" }).click(); await wait(p, 400);
-  ok((await look(p)).title === "期限カレンダー" && !!(await p.$(".td5-cal")), "4. 1か月: 期限カレンダー");
+  ok((await look(p)).title === "月" && !!(await p.$(".td5-cal")), "4. 1か月: 期限カレンダー");
   await p.locator(".td5-week-seg button", { hasText: "1週間" }).click(); await wait(p, 400);
   s = await look(p);
-  ok(s.title === "週の見通し" && !said(s).length && s.foot === "その先 1 件", "4. back to 1週間: as above", { title: s.title, said: said(s), foot: s.foot });
+  ok(s.title === "週" && !said(s).length && s.foot === "その先 1 件", "4. back to 1週間: as above", { title: s.title, said: said(s), foot: s.foot });
   await sheetShut(p);
 
   // 5. the ToDos as they were; no errors; the real notification server never asked
@@ -99,7 +99,7 @@ const week = async (p) => { await p.click("#todoWeek"); await wait(p, 700); };
   const q = await device(b, 320);
   await week(q);
   s = await look(q);
-  ok(s.title === "週の見通し" && !said(s).length && !s.btn && s.gap === s.segMargin && s.foot === "その先 1 件" && s.side <= 0, "6. 320 wide: none of the words, no gap, no sideways scroll", { said: said(s), gap: s.gap, foot: s.foot, side: s.side });
+  ok(s.title === "週" && !said(s).length && !s.btn && s.gap === s.segMargin && s.foot === "その先 1 件" && s.side <= 0, "6. 320 wide: none of the words, no gap, no sideways scroll", { said: said(s), gap: s.gap, foot: s.foot, side: s.side });
   ok(!q.errs.length && !q.real.length, "6. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 
   await b.close();

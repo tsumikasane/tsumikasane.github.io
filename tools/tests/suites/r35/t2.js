@@ -147,7 +147,7 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00");
   await p.click('.td5-cal-day[aria-label^="12月1日"]'); await p.waitForTimeout(200);
   ok(!(await p.$(".td5-cal-list")) && !(await p.$("#tdPanelBody .card.empty")), "⑧ pressed again: closed");
   await p.locator(".td5-week-seg button", { hasText: "1週間" }).click(); await p.waitForTimeout(300);
-  ok((await title(p)) === "週の見通し" && !!(await p.$(".td-week")), "⑧ back to 1週間");
+  ok((await title(p)) === "週" && !!(await p.$(".td-week")), "⑧ back to 1週間");
   await p.click("#sheetDone"); await p.waitForTimeout(400);
 
   // ---- ④ Apple's map on an iPhone

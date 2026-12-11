@@ -103,10 +103,10 @@ async function putBack(p, kept) {
 
   // ⑧ 期限カレンダー: 見通し's 1か月; a day's ToDos; この日に追加
   await p.click("#todoWeek"); await p.waitForTimeout(700);
-  ok((await title(p)) === "週の見通し" && !!(await p.$(".td5-week-seg")), "⑧ 見通し with 1週間 / 1か月");
+  ok((await title(p)) === "週" && !!(await p.$(".td5-week-seg")), "⑧ 見通し with 1週間 / 1か月");
   await p.locator(".td5-week-seg button", { hasText: "1か月" }).click(); await p.waitForTimeout(500);
   const c12 = await p.evaluate(() => { const b = [...document.querySelectorAll(".td5-cal-day")].find((x) => x.querySelector(".td5-cal-n")?.textContent === "12"); return b ? [b.className, b.querySelector(".td5-cal-c")?.textContent, b.getAttribute("aria-label")] : null; });
-  ok((await title(p)) === "期限カレンダー" && c12 && c12[1] === "2" && /lv4/.test(c12[0]) && c12[2] === "11月12日（木）、まだ 2 件・6 時間 30 分", "⑧ the month: 11/12 with 2 and the most time", c12);
+  ok((await title(p)) === "月" && c12 && c12[1] === "2" && /lv4/.test(c12[0]) && c12[2] === "11月12日（木）、まだ 2 件・6 時間 30 分", "⑧ the month: 11/12 with 2 and the most time", c12);
   const c10 = await p.evaluate(() => [...document.querySelectorAll(".td5-cal-day")].find((x) => x.querySelector(".td5-cal-n")?.textContent === "10")?.className);
   ok(/late/.test(c10), "⑧ one gone by: red", c10);
   await p.click('.td5-cal-day[aria-label^="11月12日"]'); await p.waitForTimeout(400);
@@ -116,7 +116,7 @@ async function putBack(p, kept) {
   ok((await p.inputValue("#todoDue")) === "2026-11-12" && (await title(p)) === "新しいToDo", "⑧ この日に追加: a new one due then", await p.inputValue("#todoDue"));
   await p.click("#sheetCancel"); await p.waitForTimeout(600);
   await p.click("#todoWeek"); await p.waitForTimeout(700);
-  ok((await title(p)) === "期限カレンダー", "⑧ 1か月 kept");
+  ok((await title(p)) === "月", "⑧ 1か月 kept");
   await p.click("#sheetDone"); await p.waitForTimeout(500);
 
   // ⑨ はかどる時間帯: in 完了のふりかえり

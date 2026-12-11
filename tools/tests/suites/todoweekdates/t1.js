@@ -64,7 +64,7 @@ const shut = async (p) => { for (let i = 0; i < 3 && (await p.evaluate(() => doc
   // 1. 週の見通し (ぜんぶ): 12/9 to 12/15 each by its date alone, the first two as the rest
   await week(p);
   let s = await look(p);
-  ok(s.title === "週の見通し" && s.days.length === 7, "1. 週の見通し, 7 days", s.title);
+  ok(s.title === "週" && s.days.length === 7, "1. 週の見通し, 7 days", s.title);
   ok(!s.days.some((d) => /きょう|あした|きのう/.test(d.head)) && s.days.every((d) => !d.subs), "1. no 「きょう」「あした」 over the days, no small date beside them", s.days.map((d) => d.head));
   ok(alike(s), "1. each day by its date, 12/9 and 12/10 the same size, weight and colour as the others", shape(s));
   ok(parseFloat(s.days[0].size) > 13 && Number(s.days[0].weight) >= 600, "1. the dates as the others were (bold, not small)", [s.days[0].size, s.days[0].weight]);
@@ -88,7 +88,7 @@ const shut = async (p) => { for (let i = 0; i < 3 && (await p.evaluate(() => doc
   await p.locator(".td5-week-seg button", { hasText: "1か月" }).click(); await wait(p, 400);
   await p.locator(".td5-week-seg button", { hasText: "1週間" }).click(); await wait(p, 400);
   s = await look(p);
-  ok(s.title === "週の見通し" && alike(s) && s.days[1].n === "1 件", "4. back from 1か月: the same", shape(s));
+  ok(s.title === "週" && alike(s) && s.days[1].n === "1 件", "4. back from 1か月: the same", shape(s));
   await shut(p);
 
   // 5. the ToDos as they were; no errors
