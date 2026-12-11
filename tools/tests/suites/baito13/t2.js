@@ -22,15 +22,13 @@ const tags = (p) => p.evaluate(() => window.__bt13.alarms(Date.now()).filter((a)
   // ② 期間の目標 (a goal put in with 足す, taken off with × and back): taken out at the user's call (2026-11-30,
   // tools/REMOVED.md); nothing to press, the goal put in before kept
   ok(!(await p.$("#bt13GoalAdd, #bt13Goal, [data-goal]")) && (await setting(p, "bt13Goal")).items.length === 1, "② (taken out) 期間の目標's 足す and ×: gone, the goal kept");
-  // ⑥ 佐藤 taken off r2; 鈴木 covered 11/7
+  // ⑥ its 代わり in the shift's sheet (「だれの代わりに入ったか」) and 代わってくれた人 by 「代わってもらった」 (その5 ⑥): taken
+  // out at the user's call (2026-12-12, tools/REMOVED.md, baitonooff): none in r2's sheet; saved, r2 keeps 佐藤, still in
+  // 代わりの貸し借り (till then: 佐藤 taken off r2 there, and 鈴木 put in by 代わってもらった on 11/7)
   await openShift(p, "r2"); // (from 勤務カレンダー: the month's list was taken out, 2026-11-26)
-  ok((await p.inputValue("#reShiftCover")) === "佐藤", "⑥ in the sheet");
-  await p.fill("#reShiftCover", ""); await p.locator("#recSave").click(); await p.waitForTimeout(500);
-  ok(!("coverFor" in (await shift(p, "r2"))) && !(await txt(p, "#bt13Swap")).includes("佐藤"), "⑥ taken off");
-  await openShift(p, "p2026-11-07");
-  await p.fill("#bt13SwapBy", "鈴木さん"); await p.click('[data-off="swap"]'); await p.waitForTimeout(500);
-  const off = (await setting(p, "bt5Off")).items.find((o) => o.shift.id === "p2026-11-07");
-  ok(off && off.why === "swap" && off.by === "鈴木さん" && (await txt(p, "#bt13Swap")).includes("鈴木 代わりに入った 0 回・代わってもらった 1 回 してもらったほうが 1 回多い"), "⑥ 鈴木: " + JSON.stringify(off));
+  ok(!(await p.$("#recForm #reShiftCover, #recForm #bt13SwapBy, #recForm [data-off]")), "⑥ (taken out) nothing of it in the sheet");
+  await p.locator("#recSave").click(); await p.waitForTimeout(500);
+  ok((await shift(p, "r2")).coverFor === "佐藤" && (await txt(p, "#bt13Swap")).includes("佐藤"), "⑥ r2's 佐藤 kept, in 代わりの貸し借り");
   // ①④ the お知らせ held no more; ① off
   await p.click("#moneySettings"); await p.waitForTimeout(500);
   await p.click("#bt13MuteOff"); await p.waitForTimeout(300);

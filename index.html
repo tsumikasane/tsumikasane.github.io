@@ -2342,8 +2342,6 @@ details.bt3-ask > summary { min-height: 48px; display: flex; align-items: center
 .bt5-go.warn { color: var(--warn); font-weight: 600; }
 .bt5-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .bt5-links a { text-decoration: none; }
-.bt5-off { display: grid; gap: 6px; }
-.bt5-off-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .bt5-offs { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
 .bt5-off-item { display: inline-flex; align-items: center; gap: 4px; }
 .bt5-off-back { min-height: 32px; }
@@ -2438,7 +2436,6 @@ details.bt9-parts > summary { cursor: pointer; color: var(--accent); min-height:
 .bt13-swap-card p { margin: 0; line-height: 1.5; }
 .bt13-swaps { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .bt13-swaps li { display: grid; gap: 0; line-height: 1.45; }
-.bt13-swap-by { min-height: 40px; min-width: 0; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background-color: var(--surface); color: var(--fg); font: inherit; }
 /* バイト その14: ⑤ the people, ⑥ the days free, ⑦ もしも, ⑧ after leaving, ⑨ the list in two */
 .bt14-people-job { display: grid; gap: 6px; }
 .bt14-people-job + .bt14-people-job { padding-top: 8px; border-top: .5px solid var(--separator); }
@@ -20558,10 +20555,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           recRow("日給", recNum("reShiftDayPay", x.dayPay, { placeholder: "なし", min: 1, max: 1000000, step: 1, inputmode: "numeric" }), { opt: true, unit: "円（1回）" }), // (バイト その7 ③)
           bt8SwapRow(x), // (バイト その8 ⑨ 代わりのお願い)
           ...bt12EditRows(x), // (バイト その12 ⑧ この回の交通費と場所)
-          ...bt13EditRows(x), // (バイト その13 ⑥ 代わりに入った)
+          // (バイト その13 ⑥ 代わり, 「だれの代わりに入ったか」: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
           ...bt17EditRows(x), // (バイト その17 ② 担当)
           bt12ChangeRow(x), // (バイト その12 ⑥ 変更の記録)
-          bt5OffButtons(x), // (バイト その5 ⑥ 行かなかった)
+          // (バイト その5 ⑥ 「この勤務に行かなかったとき」 with 代わってくれた人 and 休んだ・代わってもらった・なくなった: taken out at
+          // the user's call, 2026-12-12, tools/REMOVED.md)
         ];
       },
       read: (x) => {
@@ -20571,7 +20569,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         if (!/^\d{2}:\d{2}$/.test(end) || end === start) return recBad("reEnd");
         const patch = { date, start, end, rest: Math.max(0, Math.round(num($("reRest").value))), memo: $("reShiftMemo").value.trim().replace(/\s+/g, " ").slice(0, 100) || undefined, wage: Math.round(num($("reShiftWage").value)) > 0 ? Math.min(100000, Math.round(num($("reShiftWage").value))) : undefined, tentative: $("reShiftTent").checked || undefined, dayPay: Math.round(num($("reShiftDayPay").value)) > 0 ? Math.min(1000000, Math.round(num($("reShiftDayPay").value))) : undefined, seeking: $("reShiftSeek")?.checked || undefined, with: bt10WithOf($("reShiftWith").value), units: Math.round(num($("reShiftUnits")?.value)) > 0 ? Math.min(9999, Math.round(num($("reShiftUnits").value))) : undefined }; // (バイト その4 ④ メモ, その5 ① 時給, その6 ⑧ 仮, その7 ③ 日給, その8 ⑨ 代わりを探す, その10 ② いっしょ, ⑦ 件数)
         if ($("reJob")) patch.jobId = $("reJob").value;
-        Object.assign(patch, bt12EditRead(), bt13EditRead(), bt17EditRead(), x ? bt12Changed(x, patch) : {}); // (バイト その12 ⑧ 交通費と場所, ⑥ 変更の記録)
+        Object.assign(patch, bt12EditRead(), bt17EditRead(), x ? bt12Changed(x, patch) : {}); // (バイト その12 ⑧ 交通費と場所, ⑥ 変更の記録; a shift's coverFor kept as it is, その13 ⑥ 代わり taken out, 2026-12-12)
         return patch;
       },
     },
@@ -25113,7 +25111,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 8:01"; // 9b6507af (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 8:12"; // 07983b60 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -59368,23 +59366,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ⑥ 行かなかった勤務: a shift 休んだ, 代わってもらった or なくなった, taken out of the pay and the hours and kept here with
-  // the account ([{ id, why, at, shift }]), to be put back
+  // the account ([{ id, why, at, shift }]), to be put back. Its making, in the shift's sheet (「この勤務に行かなかったとき」,
+  // 代わってくれた人's name, 休んだ・代わってもらった・なくなった): taken out at the user's call, 2026-12-12 (""" + Q + """,
+  // tools/REMOVED.md); the ones made before are kept, in the month's block with もどす
   var BT5_WHY = { absent: "休んだ", swap: "代わってもらった", cancel: "なくなった" };
   function bt5Offs() { const s = settings.get("bt5Off"); return s && Array.isArray(s.items) ? s.items.filter((x) => x && typeof x.id === "string" && x.shift && typeof x.shift.id === "string" && isDay(x.shift.date || "")) : []; }
-  function bt5OffButtons(x) {
-    if (!x || !x.id || !shifts.get(x.id)) return null;
-    return el("div", { class: "full bt5-off" }, el("span", { class: "sub" }, "この勤務に行かなかったとき"), bt13SwapInput(), // (その13 ⑥ 代わってくれた人)
-      el("div", { class: "bt5-off-btns" }, Object.entries(BT5_WHY).map(([k, w]) => el("button", { type: "button", class: "btn ghost sm", "data-off": k, onclick: () => bt5Off(x.id, k) }, w))));
-  }
-  function bt5Off(id, why) {
-    const x = shifts.get(id);
-    if (!x) return;
-    const keep = JSON.parse(JSON.stringify(x)), was = JSON.parse(JSON.stringify(bt5Offs())), off = dropUndef({ id: uid(), why, at: Date.now(), shift: keep, by: why === "swap" ? bt13SwapName() : undefined }); // (その13 ⑥)
-    if (sheetEl.open) closeSheet(true);
-    act(() => settings.set("bt5Off", { items: [...was, off], updatedAt: Date.now() }));
-    takeBack(shifts, [id]);
-    flash(`${fmtShort(keep.date)} ${keep.start}〜${keep.end}を「${BT5_WHY[why]}」にしました。給料の見込みからはずれます`, () => bt5OffBack(off.id), 8000);
-  }
   function bt5OffBack(offId) {
     const was = JSON.parse(JSON.stringify(bt5Offs())), o = was.find((y) => y.id === offId);
     if (!o) return;
@@ -62446,11 +62432,9 @@ ${parts.join("\n")}
 
   // ⑥ 代わりの貸し借り: a shift worked for someone (coverFor), and 代わってもらった (その5 ⑥) with who did (by); the last year's, by
   // person (さん and the like aside)
-  function bt13EditRows(x) { return recRow("代わり", el("input", { type: "text", id: "reShiftCover", value: x.coverFor || "", placeholder: "だれの代わりに入ったか", maxlength: 20 }), { opt: true }); }
-  function bt13EditRead() { const v = $("reShiftCover"); return v ? { coverFor: v.value.trim().replace(/\s+/g, " ").slice(0, 20) || undefined } : {}; }
+  // (its 代わり in the shift's sheet, 「だれの代わりに入ったか」, and 代わってくれた人's name by 「代わってもらった」: taken out at
+  // the user's call, 2026-12-12, tools/REMOVED.md; the names put in before are kept, read here as ever)
   function bt13CoverWord(x) { return x.coverFor ? `代わり：${x.coverFor}` : null; }
-  function bt13SwapInput() { return el("input", { type: "text", id: "bt13SwapBy", class: "bt13-swap-by", placeholder: "代わってくれた人の名前", "aria-label": "代わってもらったとき、代わってくれた人", maxlength: 20 }); }
-  function bt13SwapName() { return ($("bt13SwapBy")?.value || "").trim().replace(/\s+/g, " ").slice(0, 20) || undefined; }
   function bt13Who(n) { return String(n).normalize("NFKC").trim().replace(/(さん|くん|ちゃん|様|先輩)$/, "") || String(n); }
   function renderBt13Swap() {
     const box = $("bt13Swap"), from = addDays(todayKey, -365), by = new Map();

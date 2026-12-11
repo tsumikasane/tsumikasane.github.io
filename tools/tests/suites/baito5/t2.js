@@ -30,13 +30,20 @@ const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === 
   ok(!("wage" in (await ls(p, "shifts")).find((x) => x.id === "n1")), "① taken off");
   // ひとことでシフト: taken out (2026-11-18, the user's call); a shift's own 時給 is the form's, above
   ok(!(await p.$("#bt3QuickText")), "① (taken out) ひとことでシフト: gone");
-  // ⑥ 行かなかった: from its sheet, out of the pay; もどす puts it back
+  // ⑥ 行かなかった: its making in the shift's sheet (「この勤務に行かなかったとき」, 休んだ・代わってもらった・なくなった) taken
+  // out at the user's call (2026-12-12, tools/REMOVED.md, baitonooff): none in n3's sheet. One made before (n3 休んだ, kept
+  // as the sheet kept it): out of the pay, said in the month; もどす puts it back
   const before = await est();
   await openShift(p, "n3");
-  await p.click('#recForm [data-off="absent"]'); await p.waitForTimeout(600);
-  const off = (await setting(p, "bt5Off")).items[0];
-  ok(!(await ls(p, "shifts")).some((x) => x.id === "n3") && off.why === "absent" && off.shift.id === "n3" && off.shift.memo === "研修" && (await est()) === before - 5000, "⑥ out: " + JSON.stringify(off));
-  ok(!(await p.evaluate(() => document.querySelector("dialog[open]"))), "⑥ the sheet closed");
+  ok(!(await p.$("#recForm [data-off]")) && !(await txt(p, "#recForm")).includes("この勤務に行かなかったとき"), "⑥ (taken out) none in the sheet");
+  await p.keyboard.press("Escape"); await p.waitForTimeout(600);
+  await p.evaluate((P) => {
+    const sh = JSON.parse(localStorage.getItem(P + "shifts")), keep = sh.splice(sh.findIndex((x) => x.id === "n3"), 1)[0], st = JSON.parse(localStorage.getItem(P + "settings"));
+    localStorage.setItem(P + "shifts", JSON.stringify(sh));
+    st.push({ id: "bt5Off", items: [{ id: "f9", why: "absent", at: Date.now(), shift: keep }], updatedAt: Date.now() }); localStorage.setItem(P + "settings", JSON.stringify(st));
+  }, P);
+  await p.reload(); await p.waitForTimeout(900);
+  ok(!(await ls(p, "shifts")).some((x) => x.id === "n3") && (await est()) === before - 5000, "⑥ one made before: out of the pay");
   ok((await txt(p, "#jobSum")).includes("11/16 休んだ"), "⑥ said in the month");
   await p.click("#jobSum .bt5-off-back"); await p.waitForTimeout(600);
   ok((await ls(p, "shifts")).some((x) => x.id === "n3" && x.memo === "研修") && !(await setting(p, "bt5Off")).items.length && (await est()) === before, "⑥ もどす");
