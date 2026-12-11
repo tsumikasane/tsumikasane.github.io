@@ -6104,12 +6104,10 @@ form.add .dt12-alt { grid-column: 1 / -1; margin-top: -4px; } /* (in 筋トレ's
 .dt17-ly-keys span::before { content: ""; display: inline-block; width: 14px; height: 0; margin-inline-end: 4px; vertical-align: 3px; }
 .dt17-ly-keys .k-now::before { border-top: 2.5px solid var(--c-weight); }
 .dt17-ly-keys .k-was::before { border-top: 2px dashed var(--muted); }
-/* ダイエット その18 (2026-11-16): ① レシピ, ② 栄養成分表示, ③ がまんできたもの（2026-11-23 に消した）, ④ 食べる予定の前に（2026-12-08 に消した）, ⑤ メトロノーム（2026-11-24 に消した）, ⑥ ジムの会費（2026-11-27 に消した）, ⑦ 同じコース, ⑧ きつさ, ⑨ 予定の線, ⑩ ゆれの幅 */
-.dt18-recipe .card-head, .dt18-course .card-head, .dt18-plan .card-head, .dt18-noise .card-head { padding: 0; }
-.dt18-recipe .sub, .dt18-label .sub, .dt18-course .sub, .dt18-plan .sub, .dt18-noise .sub { margin: 0; }
-.dt18-plan .num, .dt18-noise .num { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.dt18-plan .num.ok { color: var(--accent); }
-.dt18-plan .num.over { color: var(--warn); }
+/* ダイエット その18 (2026-11-16): ① レシピ, ② 栄養成分表示, ③ がまんできたもの（2026-11-23 に消した）, ④ 食べる予定の前に（2026-12-08 に消した）, ⑤ メトロノーム（2026-11-24 に消した）, ⑥ ジムの会費（2026-11-27 に消した）, ⑦ 同じコース, ⑧ きつさ, ⑨ 予定の線（2026-12-11 に消した）, ⑩ ゆれの幅 */
+.dt18-recipe .card-head, .dt18-course .card-head, .dt18-noise .card-head { padding: 0; }
+.dt18-recipe .sub, .dt18-label .sub, .dt18-course .sub, .dt18-noise .sub { margin: 0; }
+.dt18-noise .num { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dt18-in { box-sizing: border-box; min-width: 0; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--fg); font: inherit; font-size: 16px; }
 textarea.dt18-in { width: 100%; padding: 8px 10px; line-height: 1.5; resize: vertical; }
 .dt18-r-saved { margin: 0 calc(-1 * var(--space-2)); }
@@ -6152,14 +6150,7 @@ textarea.dt18-in { width: 100%; padding: 8px 10px; line-height: 1.5; resize: ver
 .dt18-course .card-head + .dt18-c { padding-top: 0; border-top: 0; }
 .dt18-c-name { font-weight: 600; overflow-wrap: anywhere; }
 .dt18-c .link-btn { justify-self: start; }
-.dt18-plan-svg, .dt18-noise-svg { display: block; width: 100%; height: auto; overflow: visible; }
-.dt18-plan-svg line.plan { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
-.dt18-plan-svg line.now { stroke: var(--separator); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.dt18-plan-svg polyline.real { fill: none; stroke: var(--c-weight); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.dt18-plan-svg circle.goal { fill: var(--accent); }
-.dt18-k-plan::before, .dt18-k-real::before { content: ""; display: inline-block; width: 14px; height: 0; margin-inline-end: 4px; vertical-align: 3px; }
-.dt18-k-plan::before { border-top: 2px dashed var(--muted); }
-.dt18-k-real::before { border-top: 2.5px solid var(--c-weight); }
+.dt18-noise-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .dt18-noise-svg rect.band { fill: color-mix(in srgb, var(--accent) 14%, transparent); }
 .dt18-noise-svg line.zero { stroke: var(--separator); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .dt18-noise-svg circle { fill: color-mix(in srgb, var(--c-weight) 60%, var(--surface)); }
@@ -25122,7 +25113,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月11日 17:24"; // 60fea30f (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 7:48"; // c45235f5 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -57453,44 +57444,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑧ 運動のきつさ: taken out at the user's call (2026-11-19, tools/REMOVED.md); a 運動's rpe stays
 
-  // ⑨ 予定の線: a straight way from the day the diet began (その4 ⑨'s, else the first weight's) and its 7日平均, to the goal
-  // by its 期限; where it says the latest weight's day should be against the 7日平均 (kg, and the days that come to), both
-  // lines on a chart, what the week's end asks for, and behind, the kcal a day the 期限 now asks
-  function dt18Plan() {
-    const goal = wtTarget(), by = wtBy(), ws = sortedWeights(), a = avg7();
-    if (!(goal > 0) || !by || ws.length < 2) return null;
-    const start = dt4Start() || ws[0].id, s0 = ws.filter((r) => r.id <= start).pop() || ws[0], startKg = a.get(s0.id), last = ws.filter((r) => r.id <= todayKey).pop();
-    if (!last || !(by > start) || last.id < start || !(Math.abs(goal - startKg) >= 0.5)) return null;
-    const span = daysBetween(start, by), at = (d) => startKg + ((goal - startKg) * Math.min(span, Math.max(0, daysBetween(start, d)))) / span;
-    const cur = a.get(last.id), plan = at(last.id), down = goal < startKg, perDay = Math.abs(goal - startKg) / span, ahead = down ? plan - cur : cur - plan;
-    const weekEnd = addDays(dt12WeekStart(todayKey), 6), left = daysBetween(todayKey, by);
-    return { goal, by, start, startKg, last, cur, plan, ahead, days: Math.round(ahead / perDay), down, weekEnd, weekKg: at(weekEnd), left, need: left > 0 ? Math.round((((goal - cur) / left) * KCAL_PER_KG) / 10) * 10 : null,
-      pts: ws.filter((r) => r.id >= start && r.id <= todayKey).map((r) => [r.id, a.get(r.id)]) };
-  }
-  function renderDt18Plan() {
-    let box = $("dt18Plan");
-    if (!box) { box = el("div", { class: "card pad dt18-plan", id: "dt18Plan", hidden: true }); ($("wtPlan") || $("wtStats")).after(box); }
-    const r = dt18Plan();
-    if (!r) { box.hidden = true; box.replaceChildren(); return; }
-    box.hidden = false;
-    const end = r.by > todayKey ? r.by : todayKey, span = Math.max(1, daysBetween(r.start, end)), vs = [r.startKg, r.goal, ...r.pts.map(([, v]) => v)], lo = Math.floor(Math.min(...vs) - 0.3), hi = Math.ceil(Math.max(...vs) + 0.3);
-    const W = 320, H = 110, x = (d) => Math.round(((daysBetween(r.start, d) / span) * (W - 8) + 4) * 10) / 10, y = (v) => Math.round((H - 4 - ((v - lo) / (hi - lo)) * (H - 8)) * 10) / 10;
-    const svg = svgEl("svg", { class: "dt18-plan-svg", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `予定の線と7日平均。${fmtMD(r.start)}の ${fmtKg(r.startKg)} kg から、${fmtMD(r.by)}に ${fmtKg(r.goal)} kg` });
-    svg.append(svgEl("line", { x1: x(r.start), y1: y(r.startKg), x2: x(r.by), y2: y(r.goal), class: "plan" }), svgEl("line", { x1: x(todayKey), y1: 0, x2: x(todayKey), y2: H, class: "now" }));
-    if (r.pts.length > 1) svg.append(svgEl("polyline", { points: r.pts.map(([d, v]) => `${x(d)},${y(v)}`).join(" "), class: "real" }));
-    svg.append(svgEl("circle", { cx: x(r.by), cy: y(r.goal), r: 3.5, class: "goal" }));
-    const a = Math.round(r.ahead * 10) / 10, past = r.left < 0;
-    setChildren(box, el("div", { class: "card-head row-between" }, el("span", {}, "予定の線"), el("span", { class: "num" + (a >= 0.1 ? " ok" : a <= -0.1 ? " over" : "") }, a >= 0.1 ? `予定より ${fmtKg(a)} kg 先` : a <= -0.1 ? `予定より ${fmtKg(-a)} kg おくれ` : "予定どおり")),
-      el("div", { class: "dt15-t-wrap" }, el("span", { class: "dt15-t-top", "aria-hidden": "true" }, `${hi} kg`), svg, el("span", { class: "dt17-ly-lo", "aria-hidden": "true" }, `${lo} kg`)),
-      el("div", { class: "dt15-t-days", "aria-hidden": "true" }, el("span", {}, fmtMD(r.start)), el("span", {}, fmtMD(end))),
-      el("p", { class: "dt17-ly-keys sub" }, el("span", { class: "dt18-k-plan" }, "予定"), el("span", { class: "dt18-k-real" }, "7日平均")),
-      el("p", { class: "sub" }, `予定では ${fmtShort(r.last.id)}に ${fmtKg(r.plan)} kg、7日平均は ${fmtKg(r.cur)} kg です。`),
-      past ? el("p", { class: "sub warn" }, `期限の ${fmtMD(r.by)} を過ぎています。目標の期限を決めなおしましょう。`)
-        : a >= 0.1 ? el("p", { class: "sub" }, `${r.days >= 1 ? `${r.days} 日分、` : ""}予定より先を行っています。このままで大丈夫です。`)
-          : a <= -0.1 ? el("p", { class: "sub" }, keepUnits(`${-r.days >= 1 ? `${-r.days} 日分` : "少し"}おくれています。期限に間に合わせるには、1日 約 ${fmtN(Math.abs(r.need))} kcal ${r.need < 0 ? "へらす" : "ふやす"}ペースです。`))
-            : el("p", { class: "sub" }, "予定どおりに進んでいます。"),
-      !past && r.weekEnd <= r.by ? el("p", { class: "sub muted small" }, `今週の目安：${fmtShort(r.weekEnd)}までに 7日平均 ${fmtKg(r.weekKg)} kg`) : null);
-  }
+  // ⑨ 予定の線 (the straight way from the day the diet began to the goal by its 期限, against the 7日平均: 予定より ○ kg
+  // おくれ・先, the chart, what it said and 今週の目安): taken out at the user's call (2026-12-11: 「「予定の線 … 今週の目安：…」
+  // 機能を削除して」, tools/REMOVED.md); the goal, its 期限, the day the diet began and the weights stay
 
   // ⑩ 日々のゆれの幅: the 30 days to the day shown, each weight against the mean of the 7 days before it (3 weights at
   // least): the band 8 days in 10 stay in (0.1 at least), the latest one to the day shown inside it or not, on a chart
@@ -57523,7 +57479,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   function renderDt18Meal() { draw(renderDt18Recipe); draw(renderDt18Label); } // (④ 食べる予定の前に: taken out, 2026-12-08)
   function renderDt18Wo() { draw(renderDt18Course); } // (⑥ ジムの会費の元: taken out, 2026-11-27)
-  function renderDt18Body() { draw(renderDt18Plan); draw(renderDt18Noise); }
+  function renderDt18Body() { draw(renderDt18Noise); } // (⑨ 予定の線 taken out, 2026-12-11)
   dietEighteen = true;
 
   // ---------- ダイエット その19 ①〜⑩ (the user's calls, 2026-11-16): a dish made ahead and what is left of it (①) and the

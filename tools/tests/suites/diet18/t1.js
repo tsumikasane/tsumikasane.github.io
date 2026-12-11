@@ -114,14 +114,11 @@ const mmss = (s) => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 
   await p.evaluate(() => { for (const id of ["woDist", "woNote"]) document.getElementById(id).value = ""; document.activeElement?.blur(); });
   // ⑧ 運動のきつさ: taken out at the user's call (2026-11-19, tools/REMOVED.md); a 運動's rpe stays
   ok(!(await p.$("#dt18Rpe")), "⑧ gone");
-  // ⑨ 予定の線: 9/1's 7日平均 to 68 kg on 12/31, against today's
+  // ⑨ 予定の線: taken out at the user's call (2026-12-11, tools/REMOVED.md; dietplanlinegone): no card, none of its words,
+  // with a goal, its 期限 and the day the diet began set
   await part(p, "weight");
-  const startKg = avg7("2026-09-01"), span = days("2026-09-01", "2026-12-31"), cur = avg7(D.DAY), plan = startKg + ((68 - startKg) * days("2026-09-01", D.DAY)) / span, ahead = plan - cur, a1 = Math.round(ahead * 10) / 10;
-  const need = Math.round((((68 - cur) / days(D.DAY, "2026-12-31")) * 7200) / 10) * 10, pl = await W(p, "plan");
-  r = await txt(p, "#dt18Plan");
-  const head = a1 >= 0.1 ? `予定より ${a1.toFixed(1)} kg 先` : a1 <= -0.1 ? `予定より ${(-a1).toFixed(1)} kg おくれ` : "予定どおり";
-  ok(pl && Math.abs(pl.startKg - startKg) < 1e-9 && Math.abs(pl.cur - cur) < 1e-9 && Math.abs(pl.plan - plan) < 1e-9 && pl.need === need && r.startsWith(`予定の線 ${head}`) && r.includes(`予定では 11/16（月）に ${plan.toFixed(1)} kg、7日平均は ${cur.toFixed(1)} kg です。`) && (await p.locator("#dt18Plan line.plan").count()) === 1 && (await p.locator("#dt18Plan polyline.real").count()) === 1, "⑨ the plan", [pl, { startKg, cur, plan, need, head }, r]);
-  ok(a1 <= -0.1 ? r.includes(`期限に間に合わせるには、1日 約 ${N.format(Math.abs(need))} kcal へらすペースです。`) : a1 >= 0.1 ? r.includes("予定より先を行っています。") : r.includes("予定どおりに進んでいます。"), "⑨ what it says", r);
+  r = await p.evaluate(() => document.body.innerText);
+  ok(!(await p.$("#dt18Plan")) && !["予定の線", "今週の目安", "期限に間に合わせるには"].some((w) => r.includes(w)), "⑨ gone");
   // ⑩ 日々のゆれの幅: the band 8 days in 10 stay in, today 0.8 over
   const devs = [];
   for (const w of ws) { if (w.id < D.addDays(D.DAY, -29)) continue; const prev = Array.from({ length: 7 }, (_, i) => kgOn.get(D.addDays(w.id, -1 - i))).filter((v) => v > 0); if (prev.length >= 3) devs.push(Math.round((w.kg - prev.reduce((s, v) => s + v, 0) / prev.length) * 100) / 100); }
