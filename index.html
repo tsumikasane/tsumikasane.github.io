@@ -9757,19 +9757,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <div class="ffield"><input type="checkbox" id="bt14WallChk" class="switch" role="switch"></div>
         </form>
         <p class="group-foot" id="bt14WallFoot"></p>
-        <!-- (バイト その16 ②) 仮のシフトのたしかめ, ③ 定期券の期限のお知らせ, ① ページに出すカード (⑨ 最低賃金 taken out at the user's call, 2026-11-25, tools/REMOVED.md) -->
+        <!-- (バイト その16 ②) 仮のシフトのたしかめ, ① ページに出すカード (⑨ 最低賃金 taken out at the user's call, 2026-11-25; ③ 定期券の期限のお知らせ, 2026-12-12, tools/REMOVED.md) -->
         <h3 class="group-head">仮のシフトのたしかめ</h3>
         <form class="add" id="bt16TentForm" autocomplete="off" onsubmit="return false">
           <label class="flabel" for="bt16TentChk">お知らせ</label>
           <div class="ffield"><input type="checkbox" id="bt16TentChk" class="switch" role="switch"></div>
         </form>
         <p class="group-foot" id="bt16TentFoot"></p>
-        <h3 class="group-head">定期券の期限のお知らせ</h3>
-        <form class="add" id="bt16PassForm" autocomplete="off" onsubmit="return false">
-          <label class="flabel" for="bt16PassChk">お知らせ</label>
-          <div class="ffield"><input type="checkbox" id="bt16PassChk" class="switch" role="switch"></div>
-        </form>
-        <p class="group-foot" id="bt16PassFoot"></p>
         <h3 class="group-head">ページに出すカード</h3>
         <details class="card bt16-cards" id="bt16CardsBox">
           <summary id="bt16CardsHead">カードを選ぶ</summary>
@@ -18019,7 +18013,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     out.push(...bt12CutAlarms(now)); // (バイト その12 ① 締め日)
     out.push(...bt13Alarms(now)); // (バイト その13 ① 来週のシフト)
     out.push(...bt14Alarms(now)); // (バイト その14 ④ 年の目安; ③ 給料の入金 taken out 2026-11-25)
-    out.push(...bt16Alarms(now)); // (バイト その16 ② 仮のシフト, ③ 定期券)
+    out.push(...bt16Alarms(now)); // (バイト その16 ② 仮のシフト; ③ 定期券's taken out at the user's call, 2026-12-12)
     // (目標 ⑤ 見直しのお知らせ: taken out at the user's call, 2026-12-09, tools/REMOVED.md)
     // (つみかさね ⑩ 週のまとめのお知らせ: taken out at the user's call, 2026-11-28, tools/REMOVED.md)
     // (つみかさね 1日のまとめのお知らせ: taken out at the user's call, 2026-11-27, tools/REMOVED.md)
@@ -25116,7 +25110,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 8:40"; // 42fcb385 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 8:46"; // ae59993a (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -63211,8 +63205,8 @@ ${parts.join("\n")}
   // declarations and var, as the page may draw before this runs ----------
   function bt16Set() {
     const v = settings.get("bt16") || {};
-    return { hide: Array.isArray(v.hide) ? v.hide.filter((x) => typeof x === "string") : [], tentChk: !!v.tentChk, passChk: !!v.passChk,
-      asked: v.asked && typeof v.asked === "object" ? v.asked : {} }; // (⑨'s minWage stays saved: taken out 2026-11-25)
+    return { hide: Array.isArray(v.hide) ? v.hide.filter((x) => typeof x === "string") : [], tentChk: !!v.tentChk,
+      asked: v.asked && typeof v.asked === "object" ? v.asked : {} }; // (⑨'s minWage stays saved: taken out 2026-11-25; ③'s passChk too: its お知らせ taken out 2026-12-12)
   }
   function bt16Save(patch) { act(() => settings.set("bt16", { ...(settings.get("bt16") || {}), ...patch, updatedAt: Date.now() })); }
   function bt16Hm(m) { return `${Math.floor(m / 60)}:${pad(m % 60)}`; }
@@ -63282,8 +63276,8 @@ ${parts.join("\n")}
     return out;
   }
 
-  // ③ 定期券: a job's pass's last day (in its settings): within 14 days, or gone by up to 7, on a card; お知らせ 3 days before
-  // and on the day at 8:00 when asked for
+  // ③ 定期券: a job's pass's last day (in its settings): within 14 days, or gone by up to 7, on a card (its お知らせ, 3 days
+  // before and on the day at 8:00, taken out at the user's call, 2026-12-12: 「定期券の期限のお知らせ…機能を削除して」, tools/REMOVED.md)
   function bt16Passes() { return bt9Active(jobList()).filter((j) => isDay(j.pass || "") && j.pass >= addDays(todayKey, -7) && j.pass <= addDays(todayKey, 14)); }
   function renderBt16Pass() {
     const box = $("bt16Pass"), list = bt16Passes(), many = jobList().length > 1;
@@ -63295,17 +63289,6 @@ ${parts.join("\n")}
         return el("p", { class: left < 0 ? "warn" : null, "data-job": j.id }, bt4Ph(`${many ? `${j.name || "バイト先"}の` : ""}定期券は ${fmtMDW(j.pass)}${left < 0 ? "で切れました" : "まで"}`, left > 0 ? `（あと ${left} 日）` : left === 0 ? "（きょうまで）" : ""));
       }),
       el("p", { class: "sub" }, "買いかえたら、バイト先の設定で次の期限を入れます。"));
-  }
-  function bt16PassAlarms(now) {
-    const out = [], many = jobList().length > 1;
-    for (const j of bt9Active(jobList())) {
-      if (!isDay(j.pass || "")) continue;
-      for (const k of [3, 0]) {
-        const at = dayAt(addDays(j.pass, -k), "08:00");
-        if (at > now + 5000 && at <= now + PUSH_AHEAD * 864e5) out.push({ at, title: k ? "定期券があと3日で切れます" : "定期券はきょうまでです", body: `${many ? `${j.name || "バイト先"}の` : ""}定期券は ${fmtMDW(j.pass)}までです。買いかえたら、バイト先の設定で次の期限を入れましょう`, tag: `bt16-pass:${j.id}:${j.pass}:${k}`, url: "./#job" });
-      }
-    }
-    return out;
   }
 
   // ④ シフト希望を出した: the month a シフト希望 is for (its 締め切り in the month before, その2 ⑨) marked as given, which quiets
@@ -63378,29 +63361,26 @@ ${parts.join("\n")}
     return num(x.rest) > 0 && num(x.rest) * 2 >= s ? `休憩 ${num(x.rest)} 分は、勤務の半分以上です。たしかめてください` : "";
   }
 
-  // お知らせ (②③) and what they hang on (④ the marks, ⑤ the minutes early: その2's and その7's お知らせ change with them)
+  // お知らせ (②; ③'s taken out, 2026-12-12) and what they hang on (④ the marks, ⑤ the minutes early: その2's and その7's お知らせ change with them)
   function bt16Alarms(now) {
     const s = bt16Set(), out = [];
     if (!jobList().length) return out;
     if (s.tentChk) out.push(...bt16TentAlarms(now));
-    if (s.passChk) out.push(...bt16PassAlarms(now));
     return out;
   }
   function bt16Push() {
     const s = bt16Set();
-    return [["bt16", s.tentChk, s.passChk, s.tentChk ? bt16Tents().map((x) => [x.id, x.date, x.start, x.end, x.jobId || ""]) : 0, s.passChk ? jobList().map((j) => [j.id, j.name || "", j.pass || "", j.ended || ""]) : 0,
+    return [["bt16", s.tentChk, s.tentChk ? bt16Tents().map((x) => [x.id, x.date, x.start, x.end, x.jobId || ""]) : 0,
       Object.keys(s.asked).filter((k) => bt16AskDone(k)).sort(), jobList().map((j) => [j.id, bt16Early(j)])]];
   }
   function renderBt16Settings() {
     const s = bt16Set(), st = pushState(), say = (x) => pushWords(x).replaceAll("通知アラーム", "お知らせ");
-    $("bt16TentChk").checked = s.tentChk; $("bt16PassChk").checked = s.passChk;
+    $("bt16TentChk").checked = s.tentChk;
     $("bt16TentFoot").textContent = !s.tentChk ? "仮のシフトの2日前の夜に、まだ仮のままならお知らせします。" : st === "on" ? "仮のシフトの2日前の 20:00 に、この端末に届きます。" : say(st);
-    $("bt16PassFoot").textContent = !s.passChk ? "バイト先の設定に入れた定期券の期限の3日前と当日の朝に、お知らせします。" : st === "on" ? "定期券の期限の3日前と当日の 8:00 に、この端末に届きます。" : say(st);
     renderBt16Cards();
   }
-  function bt16SaveAlarm(patch) { bt16Save(patch); renderBt16Settings(); if ((patch.tentChk || patch.passChk) && pushState() === "off") pushEnable().then(renderBt16Settings); }
+  function bt16SaveAlarm(patch) { bt16Save(patch); renderBt16Settings(); if (patch.tentChk && pushState() === "off") pushEnable().then(renderBt16Settings); }
   $("bt16TentChk").addEventListener("change", (ev) => bt16SaveAlarm({ tentChk: ev.target.checked }));
-  $("bt16PassChk").addEventListener("change", (ev) => bt16SaveAlarm({ passChk: ev.target.checked }));
   $("bt16CardsBox").addEventListener("toggle", () => renderBt16Cards());
 
   // made once into バイト's part: ②③④ after 次のバイト (after やりくり until it was taken out, 2026-11-30), ⑦ after 何時間分？, and ① a way to the cards at the foot (⑧ バイトの日の

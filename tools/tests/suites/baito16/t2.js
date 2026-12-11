@@ -54,7 +54,7 @@ async function putBack(p, kept) {
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
   ok(!(await shown(p, "bt6Cal")) && (await shown(p, "bt10AlarmsCard")), "① on the page");
   ok((await txt(p, "#bt3Next")).includes("16:30 に出ると間に合います（通勤 30 分）"), "⑤ no minutes early: " + (await txt(p, "#bt3Next")));
-  ok((await p.isHidden("#bt16Pass")) && JSON.stringify((await tags(p)).filter((t) => t.startsWith("bt16-pass"))) === JSON.stringify(["bt16-pass:j1:2026-12-31:3"]), "③ 12/31: " + JSON.stringify(await tags(p)));
+  ok((await p.isHidden("#bt16Pass")) && !(await tags(p)).some((t) => t.startsWith("bt16-pass")), "③ 12/31, no お知らせ (taken out 2026-12-12): " + JSON.stringify(await tags(p)));
   ok(!(await p.$("#bt16Min")), "⑨ 最低賃金: gone");
   // ⑩ 9:00〜1:00 (16 時間): said as it goes in, from シフトを追加 (the form under the month taken out at the user's call, 2026-11-30, tools/REMOVED.md; on its row too, till the month's
   // list was taken out, 2026-11-26). 勤務カレンダー, put away above, back on the page for its day
