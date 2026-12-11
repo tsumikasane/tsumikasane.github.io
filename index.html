@@ -20547,7 +20547,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           recRow("終わり", el("input", { type: "time", id: "reEnd", value: x.end || "", required: true })),
           recRow("休憩", recNum("reRest", x.rest, { placeholder: "0", min: 0, max: 600, step: 1, inputmode: "numeric" }), { unit: "分" }),
           el("input", { type: "text", id: "reShiftMemo", class: "full", value: x.memo || "", placeholder: "メモ", "aria-label": "メモ", maxlength: 100 }), // (バイト その4 ④)
-          el("input", { type: "text", id: "reShiftWith", class: "full", value: (Array.isArray(x.with) ? x.with : []).join("、"), placeholder: "いっしょに入った人（、で区切る）", "aria-label": "いっしょに入った人", maxlength: 100 }), // (バイト その10 ②)
+          // (バイト その10 ② 「いっしょに入った人（、で区切る）」: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
           num(x.units) > 0 || jobList().some((j) => num(j.unitPrice) > 0) ? recRow("件数", recNum("reShiftUnits", x.units, { placeholder: "0", min: 0, max: 9999, step: 1, inputmode: "numeric" }), { opt: true, unit: "件（出来高）" }) : null, // (バイト その10 ⑦ 出来高のあるときだけ)
           recRow("時給", recNum("reShiftWage", x.wage, { placeholder: "いつもどおり", min: 1, max: 100000, step: 1, inputmode: "numeric" }), { opt: true, unit: "円" }), // (バイト その5 ① この回だけの時給)
           el("label", { class: "check-row full", for: "reShiftTent" }, el("input", { type: "checkbox", id: "reShiftTent", checked: !!x.tentative }), el("span", {}, "仮のシフト（まだ確定していない）")), // (バイト その6 ⑧)
@@ -20567,9 +20567,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         if (!date) return recBad("reDate");
         if (!/^\d{2}:\d{2}$/.test(start)) return recBad("reStart");
         if (!/^\d{2}:\d{2}$/.test(end) || end === start) return recBad("reEnd");
-        const patch = { date, start, end, rest: Math.max(0, Math.round(num($("reRest").value))), memo: $("reShiftMemo").value.trim().replace(/\s+/g, " ").slice(0, 100) || undefined, wage: Math.round(num($("reShiftWage").value)) > 0 ? Math.min(100000, Math.round(num($("reShiftWage").value))) : undefined, tentative: $("reShiftTent").checked || undefined, dayPay: Math.round(num($("reShiftDayPay").value)) > 0 ? Math.min(1000000, Math.round(num($("reShiftDayPay").value))) : undefined, with: bt10WithOf($("reShiftWith").value), units: Math.round(num($("reShiftUnits")?.value)) > 0 ? Math.min(9999, Math.round(num($("reShiftUnits").value))) : undefined }; // (バイト その4 ④ メモ, その5 ① 時給, その6 ⑧ 仮, その7 ③ 日給, その10 ② いっしょ, ⑦ 件数; a shift's seeking kept as it is, その8 ⑨ 代わりを探す taken out, 2026-12-12)
+        const patch = { date, start, end, rest: Math.max(0, Math.round(num($("reRest").value))), memo: $("reShiftMemo").value.trim().replace(/\s+/g, " ").slice(0, 100) || undefined, wage: Math.round(num($("reShiftWage").value)) > 0 ? Math.min(100000, Math.round(num($("reShiftWage").value))) : undefined, tentative: $("reShiftTent").checked || undefined, dayPay: Math.round(num($("reShiftDayPay").value)) > 0 ? Math.min(1000000, Math.round(num($("reShiftDayPay").value))) : undefined, units: Math.round(num($("reShiftUnits")?.value)) > 0 ? Math.min(9999, Math.round(num($("reShiftUnits").value))) : undefined }; // (バイト その4 ④ メモ, その5 ① 時給, その6 ⑧ 仮, その7 ③ 日給, その10 ② いっしょ, ⑦ 件数; a shift's seeking kept as it is, その8 ⑨ 代わりを探す taken out, 2026-12-12)
         if ($("reJob")) patch.jobId = $("reJob").value;
-        Object.assign(patch, bt12EditRead(), bt17EditRead(), x ? bt12Changed(x, patch) : {}); // (バイト その12 ⑧ 交通費と場所, ⑥ 変更の記録; a shift's coverFor kept as it is, その13 ⑥ 代わり taken out, 2026-12-12)
+        Object.assign(patch, bt12EditRead(), bt17EditRead(), x ? bt12Changed(x, patch) : {}); // (バイト その12 ⑧ 交通費と場所, ⑥ 変更の記録; a shift's coverFor kept as it is, その13 ⑥ 代わり taken out, 2026-12-12; its with too, その10 ② いっしょに入った人 taken out, 2026-12-12)
         return patch;
       },
     },
@@ -25111,7 +25111,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 8:19"; // 70aabd56 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 8:24"; // 9de0364b (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -61403,7 +61403,8 @@ ${parts.join("\n")}
 
   // ② いっしょに入った人: names on a shift; the last 3 months' most often (looked for at a press until 2026-11-18, when 勤務を探す
   // was taken off)
-  function bt10WithOf(v) { const a = [...new Set(String(v || "").normalize("NFKC").split(/[、,・/\s]+/).map((t) => t.trim().slice(0, 20)).filter(Boolean))].slice(0, 10); return a.length ? a : undefined; }
+  // (the names put in a shift's sheet: 「いっしょに入った人（、で区切る）」 taken out at the user's call, 2026-12-12 (「シフトの編集の
+  // 「いっしょに入った人（、で区切る）」を入力する場所を削除して」, tools/REMOVED.md). A shift's with is kept as it is, and read below)
   function bt10WithWord(x) { return Array.isArray(x.with) && x.with.length ? `いっしょ：${x.with.join("・")}` : null; }
   function renderBt10With() {
     const box = $("bt10With"), from = addDays(todayKey, -91), by = new Map();

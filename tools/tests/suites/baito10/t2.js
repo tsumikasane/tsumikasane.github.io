@@ -19,20 +19,22 @@ const shift = async (p, id) => (await ls(p, "shifts")).find((x) => x.id === id);
   ok(!(await p.$("#bt2Clock")) && !(await p.$(".bt10-checks")) && !(await p.$("#bt10Break")), "①⑩ (taken out) gone");
   const td = await shift(p, "td");
   ok(td.start === "12:00" && td.end === "17:00" && td.rest === 0 && !("clocked" in td), "①⑩ the shift of today as it was: " + JSON.stringify(td));
-  // ② いっしょ in the sheet
+  // ② いっしょ in the sheet (「いっしょに入った人（、で区切る）」): taken out at the user's call (2026-12-12, tools/REMOVED.md,
+  // baitonowith): not in c3's sheet; saved, its names kept as they were
   await openShift(p, "c3");
-  ok((await p.inputValue("#reShiftWith")) === "田中", "② in the sheet");
-  await p.fill("#reShiftWith", "田中、 鈴木・田中"); await p.locator("#recSave").click(); await p.waitForTimeout(600);
-  ok(JSON.stringify((await shift(p, "c3")).with) === JSON.stringify(["田中", "鈴木"]), "② kept: " + JSON.stringify((await shift(p, "c3")).with));
+  ok(!(await p.$("#recForm #reShiftWith")) && !(await txt(p, "#recForm")).includes("いっしょに入った人"), "② (taken out) not in the sheet");
+  await p.locator("#recSave").click(); await p.waitForTimeout(600);
+  ok(JSON.stringify((await shift(p, "c3")).with) === JSON.stringify(["田中"]), "② kept: " + JSON.stringify((await shift(p, "c3")).with));
   // ⑦ 件数 in the sheet
   await openShift(p, "d1");
   ok((await p.inputValue("#reShiftUnits")) === "12", "⑦ in the sheet");
   await p.fill("#reShiftUnits", "15"); await p.locator("#recSave").click(); await p.waitForTimeout(600);
   ok((await shift(p, "d1")).units === 15, "⑦ kept");
   ok(/出来高 23\s件・\+6,900\s円/.test(await p.evaluate(() => [...document.querySelectorAll("#jobSum .job-block")].find((b) => b.innerText.includes("配達"))?.innerText.replace(/\s+/g, " ") || "")), "⑦ the month again");
-  // ② the names, 鈴木 too (pressed to look for until 勤務を探す was taken off 2026-11-18)
+  // ② the names as they were (pressed to look for until 勤務を探す was taken off 2026-11-18; 鈴木, put in from the sheet till
+  // 2026-12-12, no more)
   const w = await txt(p, "#bt10With p.bt10-with");
-  ok(w.startsWith("田中 3 回・") && w.includes("鈴木 1 回") && w.split("・").length === 3 && !(await p.$("#bt10With button")), "② the names: " + w);
+  ok(w === "田中 3 回・佐藤 1 回" && !(await p.$("#bt10With button")), "② the names: " + w);
   // ⑦ ひとことで: taken out with ひとことでシフト (2026-11-18, the user's call); 件数 in the sheet is checked above
   ok(!(await p.$("#bt3QuickText")), "⑦ (taken out) ひとことでシフト: gone");
   // as カフェ is left: 借りているもの no more said (消した: 2026-11-18); not left
