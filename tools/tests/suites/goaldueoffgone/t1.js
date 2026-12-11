@@ -3,7 +3,8 @@
 // yet: the words not there, the line hidden, no room left (マスを押したとき as far under it as under another card). Kept: お知らせ
 // (on at first) and 時刻; off, its words; this device getting them, 「いま期限のついたマスは ○ あります。」 and the notification
 // itself (a cell with a 期限, sent to the notification server at the time set); not allowed, 「通知が許可されていません。…」 alone;
-// the same words under 「これから届くお知らせ」 (not asked: kept, said in the reply). 320 wide and dark: the same, no sideways scroll; no errors; the real notification server never asked. (The values here
+// (the same words under 「これから届くお知らせ」, kept then: taken out too since, the user's call 2026-12-11, goalupcominggone).
+// 320 wide and dark: the same, no sideways scroll; no errors; the real notification server never asked. (The values here
 // are made up)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -18,7 +19,7 @@ const G1 = { id: "g1", title: "例の目標", criterion: "例の基準 10回", d
 const wait = (p, ms) => p.waitForTimeout(ms);
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 // マスの期限のお知らせ as it shows in the 設定: its head, お知らせ, 時刻, the line (shown, hidden, its words), the words in it (the
-// form and its line), 「これから届くお知らせ」's line (kept), what is shown next and how far under the form, against another card with a head right under it
+// form and its line), 「これから届くお知らせ」's line, what is shown next and how far under the form, against another card with a head right under it
 const look = (p) => p.evaluate((src) => {
   const form = document.getElementById("goalDueForm"), head = form?.previousElementSibling, f = document.getElementById("goalDueFoot"), box = form?.closest("dialog") || document.body;
   const shown = (n) => !!n && !n.hidden && n.getClientRects().length > 0;
@@ -61,7 +62,7 @@ async function device(b, mode, o = {}) {
   ok(s.head === "マスの期限のお知らせ" && s.on && s.at === "09:00", "1. マスの期限のお知らせ, お知らせ (on) and 時刻 (09:00) still there", s);
   ok(!s.said && s.foot && s.foot.hidden && !s.foot.shown && s.foot.text === "", "1. off here: no 「お知らせを届けるには、この端末で通知を受け取れるようにしてください。」, the line hidden", s);
   ok(s.next === "H3:マスを押したとき" && s.ref !== null && s.gap === s.ref, "1. no room left: マスを押したとき under it, as far as under another card", s);
-  ok(GONE.test(s.up), "1. kept (not asked): the same words under 「これから届くお知らせ」", s.up);
+  ok(!GONE.test(s.up), "1. the same words under 「これから届くお知らせ」 not there either (taken out since, 2026-12-11, goalupcominggone)", s.up);
   // お知らせ off: its words kept
   await p.locator("#goalDueOn").click({ force: true }); await wait(p, 500);
   const set = (await ls(p, "settings")).find((x) => x.id === "goalCellDue");

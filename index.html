@@ -9549,7 +9549,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- (目標 その15 ④) the goals' notifications to come -->
         <h3 class="group-head">これから届くお知らせ</h3>
         <div class="card pad g15-up-card" id="goalUpcoming"></div>
-        <p class="group-foot" id="goalUpcomingFoot"></p>
+        <!-- (not getting them here yet, 「お知らせを届けるには、この端末で通知を受け取れるようにしてください。」 under it: taken out
+             at the user's call (2026-12-11, the words alone, tools/REMOVED.md); the line hidden then) -->
+        <p class="group-foot" id="goalUpcomingFoot" hidden></p>
         <!-- (目標 その11 ⑥ 達成を取り消すときは2回押す, その12 ⑩ 達成したマスをうすく: taken out at the user's call, 2026-11-21) -->
         <!-- (目標 その14 ⑤ 進行中の目標の上限: taken out at the user's call, 2026-11-25, tools/REMOVED.md) -->
       </div>
@@ -25106,7 +25108,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月11日 9:40"; // 7d0a00e9 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月11日 9:45"; // 8bb7dfa9 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -41142,8 +41144,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren(box, list.length ? el("ul", { class: "g15-up" }, list.map((a) => el("li", {}, el("span", { class: "g15-when" }, when(a.at)),
       el("span", { class: "g15-what" }, el("strong", {}, a.title), a.body ? el("span", { class: "sub" }, clip(oneLine(a.body), 60)) : null))))
       : el("p", { class: "sub" }, "これから40日のあいだに届く目標のお知らせはありません。"));
-    // (「見直し」 out of the words with ⑤ 見直しのお知らせ, 2026-12-09, tools/REMOVED.md)
-    $("goalUpcomingFoot").textContent = st === "on" ? "期限・マスの期限など、オンにしている目標のお知らせが、この順に届きます。" : pushWords(st).replace("通知アラーム", "お知らせ");
+    // (「見直し」 out of the words with ⑤ 見直しのお知らせ, 2026-12-09, tools/REMOVED.md. Not getting them here yet, 「お知らせを
+    // 届けるには、この端末で通知を受け取れるようにしてください。」: taken out at the user's call, 2026-12-11, the words alone; the
+    // line hidden then. Why they can't come here (通知が許可されていません、このブラウザでは…) kept)
+    const upWords = st === "on" ? "期限・マスの期限など、オンにしている目標のお知らせが、この順に届きます。" : st === "off" ? "" : pushWords(st).replace("通知アラーム", "お知らせ");
+    $("goalUpcomingFoot").textContent = upWords; $("goalUpcomingFoot").hidden = !upWords;
   }
 
   // ⑤ ★ (note.star): a ふりかえり marked as one to keep, first in its list
