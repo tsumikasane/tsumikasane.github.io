@@ -498,6 +498,9 @@ form.add > .full, form.add > .actions { grid-column: 1 / -1; }
 .ffield.below > input[type="date"] { flex: 0 0 10em; }
 .ffield.below > .link-btn { position: relative; flex-basis: 100%; min-height: 32px; text-align: left; }
 .ffield.below > .link-btn::after { content: ""; position: absolute; inset: -6px 0; }  /* a 44px reach, as the days above */
+/* a ToDo's 期限なしにする: a light green capsule on a line of its own, as 案B (the user's call, 2026-12-11: 「「期限なしにする」を
+   薄緑色のボタン形式に修正して」; a green text link till then) */
+.ffield.below > .td-due-clear { flex: none; }
 /* きょう・あした・来週 under a ToDo's 期限, a tap putting that day in (the user's call), on a line of their own */
 .quick-days { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; }
 .quick-days button { position: relative; min-height: 32px; padding: 0 12px; background: var(--fill); border: 0; border-radius: 999px; color: var(--fg); font-size: var(--t-sub); line-height: 1.2; cursor: pointer; }
@@ -10029,7 +10032,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- (その3 ⑦) the one it comes after, from a row's menu (the user's call, 2026-11-11): said here, with はずす -->
         <p class="full td-note td-after-note" id="todoAfterNote" hidden><span id="todoAfterText"></span><button type="button" class="link-btn" id="todoAfterClear">はずす</button></p>
         <label class="flabel" for="todoDue">期限 <span class="opt">任意</span></label>
-        <div class="ffield below"><input type="date" id="todoDue"><span class="quick-days" id="todoQuick" role="group" aria-label="期限をすぐ選ぶ"></span><button type="button" class="link-btn" id="todoDueClear" hidden>期限なしにする</button></div>
+        <div class="ffield below"><input type="date" id="todoDue"><span class="quick-days" id="todoQuick" role="group" aria-label="期限をすぐ選ぶ"></span><button type="button" class="btn tint td-due-clear" id="todoDueClear" hidden>期限なしにする</button></div>
         <!-- ① its time on the 期限 (the user's call, 2026-11-10). Since 2026-11-19 out of sight (the user's call: 時刻, かかる時間,
              数える, 勉強の科目, 金額, きょうやる and 場所 off the new ToDo's form, a ToDo's own sheet keeping them): kept, hidden, as
              what fills them still does (a time written in the name, 授業・予定, a copy, 前に使った, きょうやるだけ) -->
@@ -20310,7 +20313,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         // sheet has them (wireTodoDue)
         const due = el("input", { type: "date", id: "reDue", value: t.due || "" });
         const quick = el("span", { class: "quick-days", role: "group", "aria-label": "期限をすぐ選ぶ" });
-        const clear = el("button", { type: "button", class: "link-btn" }, "期限なしにする");
+        const clear = el("button", { type: "button", class: "btn tint td-due-clear" }, "期限なしにする");
         const repeat = el("select", { id: "reRepeat" }, todoRepeatOptions(t.repeat || ""));
         const days = dayPicker("reDays");
         for (const x of days.querySelectorAll("input")) x.checked = (t.repeatDays || []).includes(Number(x.value));
@@ -25112,7 +25115,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月11日 15:38"; // 83ee7b8b (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月11日 15:42"; // 230dad32 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
