@@ -40,7 +40,7 @@ const altKey = async (p, sel, i, key) => { await p.locator(`${sel} .td-step-name
   const h0 = s.headH;
   ok(!!s && s.head === "サブタスク" && s.names.length === 0 && !s.sort, "① none yet: the head サブタスク alone", s);
   await p.fill("#todoText", "旅行の準備");
-  await p.locator("#todoSteps .link-btn", { hasText: "サブタスクを追加" }).click();
+  await p.locator("#todoSteps button", { hasText: "サブタスクを追加" }).click(); // (a light green button since 2026-12-11, todoformtint)
   for (const [i, w] of STEPS.entries()) {
     await p.locator("#todoSteps .td-step-name").last().fill(w);
     if (i < STEPS.length - 1) await p.locator("#todoSteps .td-step-name").last().press("Enter");

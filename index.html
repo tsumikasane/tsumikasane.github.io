@@ -2992,6 +2992,9 @@ form.add .memo-area { display: none; }
 .td-step-name { flex: 1; min-width: 0; }
 .td-step-del { flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
 .td-steps-edit > .link-btn, .td-photos-edit .td-photo-add { justify-self: start; min-height: 44px; }
+/* a ToDo's サブタスクを追加 and 候補から選ぶ light green capsules (the user's call, 2026-12-11), a little apart */
+.td-steps-edit > .btn.tint { justify-self: start; }
+.td-steps-edit > .btn.tint + .btn.tint { margin-top: 4px; }
 .td-photos-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .td-photo-add { position: relative; display: inline-flex; align-items: center; gap: 6px; color: var(--accent); cursor: pointer; }
 .td-photo-add input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
@@ -17647,12 +17650,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function labelPicker(name, current, onPick, labelledBy) {
     return tagPicker(sortedLabels(), makeFirstLabel, "ラベルを作る", name, current, onPick, labelledBy);
   }
+  // a ToDo's ラベルを作る and リストを作る (with none yet) light green capsules, as 案B (the user's call, 2026-12-11: 「「予定から選ぶ リストを作る ラベルを作る サブタスクを追加 候補から選ぶ」の全てのボタンを薄緑色のボタンに変更して」; green text links till then)
+  function tdTint(b) { if (b.tagName === "BUTTON") b.className = "btn tint td-make"; return b; }
   function todoLabelPicker(name, current, onPick, labelledBy) {
-    return tagPicker(sortedTodoLabels(), makeFirstTodoLabel, "ラベルを作る", name, current, onPick, labelledBy);
+    return tdTint(tagPicker(sortedTodoLabels(), makeFirstTodoLabel, "ラベルを作る", name, current, onPick, labelledBy));
   }
   // a list's chips have no colour (they are tabs, not labels) and fill with ToDo's own when picked
   function todoListPicker(name, current, onPick, labelledBy) {
-    const p = tagPicker(sortedTodoLists(), (ev) => makeFirstTodoList(name, onPick, ev.detail === 0), "リストを作る", name, current, onPick, labelledBy, () => "--lf:var(--f-todo)");
+    const p = tdTint(tagPicker(sortedTodoLists(), (ev) => makeFirstTodoList(name, onPick, ev.detail === 0), "リストを作る", name, current, onPick, labelledBy, () => "--lf:var(--f-todo)"));
     p.classList.add("lists");
     return p;
   }
@@ -25117,7 +25122,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月11日 15:50"; // bcedfaf3 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月11日 17:24"; // 60fea30f (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -26052,7 +26057,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ToDo's own form (off the new ToDo's form at the user's call, 2026-12-09, tools/REMOVED.md)
   function tdStepsEditor(id, steps = [], sort = true) {
     const list = el("ul", {});
-    const add = el("button", { type: "button", class: "link-btn" }, icon("plus", 18), "サブタスクを追加");
+    const add = el("button", { type: "button", class: "btn tint td-step-add" }, icon("plus", 18), "サブタスクを追加"); // (a light green capsule, 2026-12-11)
     const focusIn = (li) => (li?.querySelector(".td-step-name") || add).focus();
     const row = (s) => {
       const name = el("input", { type: "text", class: "td-step-name", value: s.text || "", maxlength: 200, placeholder: "サブタスク", "aria-label": "サブタスクの名前", enterkeyhint: "next" });
@@ -43403,7 +43408,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       const c = open ? td5ByChoices() : null, shown = !!c && (none || c.cls.length > 0 || c.evs.length > 0);
       setChildren(box, by ? el("span", { class: "td5-by-now" }, td5ByWords(by)) : null,
         el("span", { class: "td5-by-acts" },
-          el("button", { type: "button", class: "link-btn", "aria-expanded": String(shown), "aria-controls": list.id || null, onclick: () => { open = !open; paint(); } }, by ? "選びなおす" : "予定から選ぶ"),
+          // 予定から選ぶ a light green capsule (the user's call, 2026-12-11: 「「予定から選ぶ リストを作る ラベルを作る サブタスクを追加 候補から選ぶ」の全てのボタンを薄緑色のボタンに変更して」; green text links till then); 選びなおす (one picked) a link as before
+          el("button", { type: "button", class: by ? "link-btn" : "btn tint td5-by-pick", "aria-expanded": String(shown), "aria-controls": list.id || null, onclick: () => { open = !open; paint(); } }, by ? "選びなおす" : "予定から選ぶ"),
           by ? el("button", { type: "button", class: "link-btn", onclick: () => set({ ...by, pre: !by.pre }) }, by.pre ? "当日にする" : "前日にする") : null,
           by ? el("button", { type: "button", class: "link-btn", onclick: () => { by = null; open = false; paint(); } }, "はずす") : null));
       list.hidden = !shown;
@@ -44861,7 +44867,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function td8Ideas(box, selfId = "") {
     if (!box || box.querySelector(".td8-ideas-btn")) return box;
     if (selfId) box.dataset.td8Self = selfId;
-    const btn = el("button", { type: "button", class: "link-btn td8-ideas-btn", "aria-expanded": "false" }, icon("list", 18), "候補から選ぶ");
+    const btn = el("button", { type: "button", class: "btn tint td8-ideas-btn", "aria-expanded": "false" }, icon("list", 18), "候補から選ぶ"); // (a light green capsule, 2026-12-11)
     btn.addEventListener("click", () => td8IdeasOpen(box, btn));
     box.append(btn);
     return box;
