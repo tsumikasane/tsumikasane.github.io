@@ -1,5 +1,6 @@
 // バイト (the user's call, 2026-12-12: 「「給料日が2026年にある月の分を足しています。給料日を決めていないバイト先は、締め日で
-// 数えています。」の文言を削除して」): 「○年に入る給料の見込み」 without the words under it, the words only (tools/REMOVED.md).
+// 数えています。」の文言を削除して」): 「○年に入る給料の見込み」 (named 「○年の給料」 since, the same day: baitoyearname) without
+// the words under it, the words only (tools/REMOVED.md).
 // Gone with a job with its 給料日 and one without, and with the year's mark set too; the year's sum as it was (each month's by
 // its 給料日, or its 締め日 when it has none), 「1年の目安を決める」 and the mark's bar with 「目安の ○ まで、あと ○」 kept; no room
 // left (nothing under the card's last line but its padding). 320 wide and dark, no sideways scroll; no errors; the real
@@ -40,9 +41,9 @@ const gone = (c) => !/足しています|締め日で数えています|給料�
   // 1. a job with its 給料日 and one without: the words gone, the rest kept
   const p = await device(b, 0);
   const c1 = await card(p);
-  ok(c1.shown && gone(c1), "1. the words under 「2026年に入る給料の見込み」: gone", c1.text);
+  ok(c1.shown && gone(c1), "1. the words under 「2026年の給料」: gone", c1.text);
   // 2. the sum as it was: 5 h × 1,000 (paid 12/25) + 5 h × 1,200 (by its 締め日 11/30) = 11,000
-  ok(c1.text.startsWith("2026年に入る給料の見込み") && c1.pay === "11,000円", "2. the year's sum as it was", c1);
+  ok(c1.text.startsWith("2026年の給料") && c1.pay === "11,000円", "2. the year's sum as it was", c1);
   // 3. 「1年の目安を決める」 kept, the card's last line; nothing under it but the padding
   ok(c1.last === "1年の目安を決める" && !c1.empty, "3. 「1年の目安を決める」 kept, the last line", c1);
   ok(Math.abs(c1.under - c1.over) <= 1, "3. no room left under it", { over: c1.over, under: c1.under });

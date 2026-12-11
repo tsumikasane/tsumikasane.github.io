@@ -14217,7 +14217,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // bt13CoverWord, bt17RoleWord, bt16OddWord, bt15TrainWord, bt15AroundWord, bt9Overlap) stay, read by nothing here)
     // the year's pay, by the day each month's is paid, against the mark
     const y = Number(viewMonth.slice(0, 4)), total = yearPay(y), wall = num(jobSet().wall);
-    const parts = [el("div", { class: "job-period" }, `${y}年に入る給料の見込み`), el("div", { class: "job-pay" }, fmtN(total), el("small", {}, "円"))];
+    // (its name 「○年に入る給料の見込み」 → 「○年の給料」 at the user's call, 2026-12-12: 「「2026年に入る給料の見込み」の名前を「2026年の給料」
+    // に修正して」)
+    const parts = [el("div", { class: "job-period" }, `${y}年の給料`), el("div", { class: "job-pay" }, fmtN(total), el("small", {}, "円"))];
     if (wall > 0) {
       const left = wall - total;
       parts.push(el("div", { class: "bar-track" }, el("i", { class: left < 0 ? "over" : "", style: `width:${Math.min(100, Math.round((total / wall) * 100))}%` })),
@@ -25111,7 +25113,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 8:31"; // 2edc01e2 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 8:35"; // 9de32c92 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -59767,7 +59769,7 @@ ${parts.join("\n")}
   }
   function bt6FromForm(f) { const v = f.querySelector('[data-f="fareMode"]'); return v ? { fareMode: v.value === "month" ? "month" : undefined } : {}; }
 
-  // ⑤ もう1つの目安: its bar in 「〜年に入る給料の見込み」, under the first
+  // ⑤ もう1つの目安: its bar in 「〜年の給料」 (「〜年に入る給料の見込み」 till 2026-12-12), under the first
   function bt6WallParts(total) {
     const w = num(jobSet().wall2);
     if (!(w > 0)) return [];
@@ -63219,7 +63221,7 @@ ${parts.join("\n")}
       ["bt3Aim2", "月の目標"], ["bt17Caps", "月の上限・週の日数"], ["bt15Reach", "目標に届く入れ方"], ["bt17Raise", "時給アップまで"]]], // (次の給料日までのやりくり and 期間の目標: taken out 2026-11-30)
     ["勤務を入れる", [["bt14Slips", "給料明細の写真"]]],
     ["勤務を見る", [["bt6Cal", "勤務カレンダー"], ["bt15Multi", "掛け持ちの日"], ["bt15Study", "バイトと勉強の時間"]]],
-    ["1年・これまで", [["jobYear", "年に入る給料の見込み"], ["bt2Year", "月ごとの給料"],
+    ["1年・これまで", [["jobYear", "年の給料"], ["bt2Year", "月ごとの給料"],
       ["bt17Roles", "担当ごとの時間"], ["bt10With", "いっしょに入った人"], ["bt13Swap", "代わりの貸し借り"], ["bt9Cmp", "バイト先をくらべる"]]],
     ["道具", [["bt10AlarmsCard", "これから届くお知らせ"]]], // (バイト先のメモ・バイト先の連絡先: in the settings since 2026-11-28; 有給を使った日 taken out then)
   ];
