@@ -30,7 +30,7 @@ async function putBack(p, kept) {
   // ② 11/23 確定 (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back as it was kept); then both at once
   const kept2 = await keep(p);
   await p.click('#bt16Tent li[data-shift="tz1"] .btn'); await p.waitForTimeout(400);
-  ok(!(await ls(p, "shifts")).find((x) => x.id === "tz1").tentative && (await txt(p, "#bt16Tent")).startsWith("まだ仮のシフト（1）") && !(await tags(p)).includes("bt16-tent:tz1:2026-11-23:17:00"), "② 確定: " + (await txt(p, "#bt16Tent")));
+  ok(!(await ls(p, "shifts")).find((x) => x.id === "tz1").tentative && (await txt(p, "#bt16Tent")).startsWith("まだ仮のシフト（1）") && !(await tags(p)).some((t) => t.startsWith("bt16-tent")), "② 確定 (no お知らせ: taken out 2026-12-12): " + (await txt(p, "#bt16Tent")));
   ok(await noUndo(p), "② said, with no 元に戻す");
   await putBack(p, kept2);
   ok((await ls(p, "shifts")).find((x) => x.id === "tz1").tentative === true && (await txt(p, "#bt16Tent")).startsWith("まだ仮のシフト（2）"), "② (put back as it was kept: 仮 again)", await txt(p, "#bt16Tent"));

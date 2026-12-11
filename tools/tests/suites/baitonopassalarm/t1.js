@@ -1,6 +1,7 @@
 // バイト (the user's call, 2026-12-12: 「バイトの編集の「定期券の期限のお知らせ お知らせ バイト先の設定に入れた定期券の期限の3日前と
 // 当日の朝に、お知らせします。」機能を削除して」): バイトの設定 has no 定期券の期限のお知らせ (its heading, お知らせ switch and words), and
-// no gap where it was: 仮のシフトのたしかめ's words, then ページに出すカード, spaced as the other groups. Kept: a job's 定期券の期限
+// no gap where it was: the group before's words (年の目安のお知らせ's, 仮のシフトのたしかめ's till it was taken out too, 2026-12-12),
+// then ページに出すカード, spaced as the other groups. Kept: a job's 定期券の期限
 // (in バイト先の設定) and the 定期券の期限 card on the page; passChk, saved on, stays saved when the settings are saved again.
 // 320 wide too; no errors; the real notification server never asked.
 const { chromium } = require("playwright");
@@ -26,8 +27,8 @@ async function device(b, o = {}) {
 // the settings around where it was
 const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), tf = document.getElementById("bt16TentFoot"), cards = h("ページに出すカード");
-  const wf = document.getElementById("bt14WallFoot"), tent = h("仮のシフトのたしかめ");
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), tf = document.getElementById("bt14WallFoot"), cards = h("ページに出すカード");
+  const wf = document.getElementById("bt13MuteFoot"), tent = h("年の目安のお知らせ");
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   return { open: !!dlg, ids: ["bt16PassChk", "bt16PassForm", "bt16PassFoot"].filter((id) => document.getElementById(id)),
     head: heads.some((x) => x.textContent.includes("定期券の期限のお知らせ")), words: !!dlg && /3日前と当日|定期券の期限のお知らせ/.test(dlg.innerText),
@@ -46,7 +47,7 @@ const look = (p) => p.evaluate(() => {
   await p.click("#moneySettings"); await wait(p, 600);
   const s2 = await look(p);
   ok(s2.open && !s2.ids.length && !s2.head && !s2.words, "2. no 定期券の期限のお知らせ (heading, switch, words)", s2);
-  ok(s2.next && s2.tentWords && s2.gap !== null && s2.other !== null && Math.abs(s2.gap - s2.other) <= 1, "2. 仮のシフトのたしかめ, then ページに出すカード: spaced as the others", s2);
+  ok(s2.next && s2.tentWords && s2.gap !== null && s2.other !== null && Math.abs(s2.gap - s2.other) <= 1, "2. 年の目安のお知らせ, then ページに出すカード: spaced as the others", s2);
   // 3. a job's 定期券の期限 kept in バイト先の設定
   const pass = await p.evaluate(() => document.querySelector('#jobForms [data-job="j1"] [data-f="pass"]')?.value);
   ok(pass === "2026-11-28", "3. 定期券の期限 kept in バイト先の設定", pass);
