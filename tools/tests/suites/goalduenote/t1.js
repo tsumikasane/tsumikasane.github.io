@@ -2,7 +2,9 @@
 // device getting them, 「マスの期限の日の 09:00 に、その日が期限のマスをまとめて、この端末にお知らせします。」 and, with no cell given
 // a 期限, 「マスの期限は、マスの長押しの「期限をつける」で付けられます。」 taken out: not there; with none, the foot hidden, no gap left.
 // Kept: お知らせ (on at first) and 時刻; with cells given a 期限, 「いま期限のついたマスは ○ あります。」; off, its words; the
-// notifications not set up here, what to do. The notification server here one of the test's own; no errors
+// notifications not allowed here (as the headless browser has them), why. (Not getting them here yet, 「お知らせを届けるには、
+// この端末で通知を受け取れるようにしてください。」: taken out since, the user's call 2026-12-11, goaldueoffgone.) The
+// notification server here one of the test's own; no errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const { all, settings, todos, events, journal } = require("../goal19/data"); // (cells with a 期限, on 11/15)
@@ -67,13 +69,14 @@ const redraw = (p) => p.evaluate(() => { const t = document.getElementById("goal
   s = await look(q);
   ok(s.foot && !s.foot.hidden && /^いま期限のついたマスは \d+ あります。$/.test(s.foot.text) && GONE.every((w) => !s.text.includes(w)), "3. cells with a 期限: 「いま期限のついたマスは ○ あります。」 only", s.foot);
   ok(!q.errs.length, "no page errors (with cells)", q.errs);
-  // ---- C. the notifications not set up here: what to do, kept
+  // ---- C. the notifications not set up here (not allowed, as the headless browser has them): why, kept; not 「お知らせを届けるに
+  // は、…」 (taken out, 2026-12-11, goaldueoffgone)
   const r = await phone(b, new Date("2026-11-15T12:00:00+09:00"), { deviceScaleFactor: 1 });
   await r.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (x) => x.abort());
   await seed(r, {}, "goal"); await r.waitForTimeout(800);
   await r.click("#goalSettings"); await r.waitForTimeout(800);
   s = await look(r);
-  ok(s.foot && !s.foot.hidden && s.foot.text.length > 0 && GONE.every((w) => !s.foot.text.includes(w)) && s.foot.text !== OFF, "4. not set up here: what to do still said", s.foot);
+  ok(s.foot && !s.foot.hidden && s.foot.text.length > 0 && GONE.every((w) => !s.foot.text.includes(w)) && s.foot.text !== OFF && !/お知らせを届けるには/.test(s.foot.text), "4. not set up here: why still said (not 「お知らせを届けるには、…」, taken out 2026-12-11)", s.foot);
   ok(!r.errs.length, "no page errors (not set up)", r.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

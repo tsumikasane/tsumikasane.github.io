@@ -25106,7 +25106,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月11日 9:30"; // 9e26ba8f (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月11日 9:40"; // 7d0a00e9 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -38619,9 +38619,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const n = cellDues().filter((x) => x.deadline >= todayKey).length;
     // (on, this device getting them: 「マスの期限の日の 09:00 に、その日が期限のマスをまとめて、この端末にお知らせします。」 (the time as
     // set) and, with no cell given a 期限, 「マスの期限は、マスの長押しの「期限をつける」で付けられます。」: taken out at the user's call,
-    // 2026-12-01, tools/REMOVED.md; with some, 「いま期限のついたマスは ○ あります。」 kept; with none, the foot hidden)
+    // 2026-12-01, tools/REMOVED.md; with some, 「いま期限のついたマスは ○ あります。」 kept; with none, the foot hidden. On and
+    // not getting them here yet, 「お知らせを届けるには、この端末で通知を受け取れるようにしてください。」: taken out at the user's
+    // call (2026-12-11, the words alone, tools/REMOVED.md); the foot hidden then. Why they can't come here (通知が許可されて
+    // いません、このブラウザでは…) kept)
     const dueWords = !s.on ? "オンにすると、マスに付けた期限の日の朝に、その日が期限のマスを1つの通知でお知らせします。"
-      : st === "on" ? (n ? `いま期限のついたマスは ${n} あります。` : "") : pushWords(st).replace("通知アラーム", "お知らせ");
+      : st === "on" ? (n ? `いま期限のついたマスは ${n} あります。` : "") : st === "off" ? "" : pushWords(st).replace("通知アラーム", "お知らせ");
     $("goalDueFoot").textContent = dueWords; $("goalDueFoot").hidden = !dueWords;
     const tap = fiveTapOn(); // ⑩
     for (const b of $("goalTap").querySelectorAll("button")) b.setAttribute("aria-pressed", String((b.dataset.tap === "check") === tap));
