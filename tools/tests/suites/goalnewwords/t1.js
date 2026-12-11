@@ -5,7 +5,8 @@
 // the form, 分割 and its − ＋ there as before; a 達成基準 without a number: 「達成基準に数字を入れると、…」 not said, 「「がんばる」
 // より、…」 and 「期限を決めましょう」 still (the number alone missing: nothing said); a goal added as typed. A goal's 目標の立て方
 // チェック under its chart still with 「達成基準に数字を入れると、…」. Not getting them here: 「期限の1週間前と前日の朝9時に、通知で
-// お知らせします。この端末に届けるには、…」 kept. 320 wide, no sideways scroll; no errors; the real notification server never asked
+// お知らせします。この端末に届けるには、…」 kept till it was taken out too (the user's call, 2026-12-11, goalalarmgone): the
+// line hidden then. 320 wide, no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -93,11 +94,12 @@ async function device(b, on, o = {}) {
   ok(JSON.stringify(gs.find((g) => g.id === "g1")) === JSON.stringify(G1), "4. the goal as it was", gs.find((g) => g.id === "g1"));
   ok(!p.errs.length && !p.real.length, "4. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
-  // 5. not getting them here: 「期限の1週間前と前日の朝9時に、通知でお知らせします。この端末に届けるには、…」 kept
+  // 5. not getting them here: 「期限の1週間前と前日の朝9時に、通知でお知らせします。この端末に届けるには、…」 taken out too
+  // (the user's call, 2026-12-11, goalalarmgone): the line hidden
   const q = await device(b, false);
   await q.click("#goalAdd"); await wait(q, 800);
   s = await sheet(q);
-  ok(s.foot && s.foot.shown && s.foot.text === OFF && !s.text.includes(ON), "5. off: 「期限の1週間前と前日の朝9時に、通知でお知らせします。この端末に届けるには、…」 kept", s.foot);
+  ok(s.foot && !s.foot.shown && s.foot.hidden && s.foot.text === "" && !s.text.includes(OFF) && !s.text.includes("期限の1週間前") && !s.text.includes(ON), "5. off: no 「期限の1週間前と前日の朝9時に、通知でお知らせします。この端末に届けるには、…」 (taken out), the line hidden", s.foot);
   ok(!q.errs.length && !q.real.length, "5. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 
   // 6. 320 wide, getting them: the ＋ sheet without the three, no sideways scroll

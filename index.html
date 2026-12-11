@@ -10162,7 +10162,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       <!-- (分割's words under the form, 「分割は、マンダラチャートのマスをさらに8つずつに分ける回数で、1〜9回にできます。2回で
            本家と同じ形（9×9マス）。あとから変えられます。」: taken out at the user's call (2026-12-04, asked twice,
            tools/REMOVED.md); 分割 itself, its − and ＋, stays, and so does 分割の回数 under a goal's chart) -->
-      <p class="group-foot" id="goalAlarmFoot">期限の1週間前と前日の朝9時に、通知でお知らせします。</p>
+      <!-- (期限の通知's words under the form, 「期限の1週間前と前日の朝9時に、通知でお知らせします。この端末に届けるには、カレンダーの
+           設定（歯車）で「この端末で通知を受け取る」を押してください。」: taken out at the user's call (2026-12-11, the words
+           alone, tools/REMOVED.md); the 期限の通知 themselves stay. The line only says why they can't come here (通知が許可されて
+           いません、このブラウザでは…), as before) -->
+      <p class="group-foot" id="goalAlarmFoot" hidden></p>
       <!-- (目標 その9 ⑧ a goal made from words, 「文字から目標を作る」 (one sent by 文字で送る, or a list): taken out at the user's
            call (2026-12-04, asked twice, tools/REMOVED.md); the goals made from it stay as they are (「文字で送る」 under a
            goal's chart was taken out too, 2026-12-05) -->
@@ -18199,16 +18203,16 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     renderRecRemind(); // (つみかさね's 毎日の記録のお知らせ says whether they come here)
     renderGoalAlarmFoot(); // (and 目標の期限の通知)
   }
-  // 目標の期限の通知, under the 新しい目標 sheet: when they come, and whether to this device (they need no switch of their
-  // own: the device's 通知, in the calendar's settings). (This device getting them, 「期限の1週間前と前日の朝9時に、この端末に
-  // 通知が届きます。」: taken out at the user's call (2026-12-04, asked twice, tools/REMOVED.md); the line hidden then. The
-  // words while they don't come here yet kept)
+  // 目標の期限の通知, under the 新しい目標 sheet: only why they can't come to this device (通知が許可されていません、このブラウザ
+  // では…), as before; otherwise the line hidden. (This device getting them, 「期限の1週間前と前日の朝9時に、この端末に通知が
+  // 届きます。」: taken out at the user's call (2026-12-04, asked twice); when they come and, not getting them here yet, how to,
+  // 「期限の1週間前と前日の朝9時に、通知でお知らせします。この端末に届けるには、カレンダーの設定（歯車）で「この端末で通知を受け
+  // 取る」を押してください。」: taken out at the user's call (2026-12-11, the words alone); tools/REMOVED.md. The 期限の通知
+  // themselves stay)
   function renderGoalAlarmFoot() {
-    const st = pushState(), when = "期限の1週間前と前日の朝9時に、", foot = $("goalAlarmFoot");
-    foot.hidden = st === "on";
-    foot.textContent = st === "on" ? ""
-      : when + "通知でお知らせします。" + (st === "off" ? "この端末に届けるには、カレンダーの設定（歯車）で「この端末で通知を受け取る」を押してください。"
-      : st === "unset" ? "" : pushWords(st));
+    const st = pushState(), foot = $("goalAlarmFoot"), say = st === "denied" || st === "unsupported" ? pushWords(st) : "";
+    foot.hidden = !say;
+    foot.textContent = say;
   }
   // a notification pressed: the app at the plan's day (#calendar:2026-11-13), its plans in the sheet
   function openLink(url) {
@@ -25102,7 +25106,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月11日 5:38"; // 74918673 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月11日 9:30"; // 9e26ba8f (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
