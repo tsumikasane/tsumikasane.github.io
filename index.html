@@ -25112,7 +25112,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月11日 15:31"; // db40637c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月11日 15:38"; // 83ee7b8b (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -45600,8 +45600,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       try { works = shiftsByDay(d, d).get(d) || []; } catch {}
       const parts = [xs.length ? `ToDo ${xs.length} 件${mins ? `（${keepUnits(durText(mins))}）` : ""}` : "", plans.length ? `予定 ${plans.length} 件` : "",
         ...works.map((w) => `バイト ${atMin(w.s)}〜${atMin(Math.min(w.end, 1440))}`)].filter(Boolean);
-      p.hidden = false;
-      p.textContent = parts.length ? `${relLabel(d) || fmtMDW(d)}は ${parts.join("・")}` : `${relLabel(d) || fmtMDW(d)}は、ほかのToDoも予定もありません`;
+      // nothing else that day: no line at all (the user's call, 2026-12-11: 「「あしたは、ほかのToDoも予定もありません」の文言を
+      // 削除して」; 「○○は、ほかのToDoも予定もありません」 till then, tools/REMOVED.md)
+      p.hidden = !parts.length;
+      p.textContent = parts.length ? `${relLabel(d) || fmtMDW(d)}は ${parts.join("・")}` : "";
     };
     for (const type of ["input", "change"]) due.addEventListener(type, draw);
     p.redraw = draw;
