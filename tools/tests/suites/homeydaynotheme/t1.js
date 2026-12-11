@@ -4,6 +4,8 @@
 // other rows as before (ToDo, 勉強, 運動, 支出, 体重); its このタイルについて taken out
 // (2026-12-07, homenoabout); the themes kept in 設定 as they were; 記録's day showing its theme still (テーマ「…」できた); a yesterday with
 // the theme alone: 「…は、記録がありませんでした」, no rows; no errors; the real notification server never asked
+// (2026-12-11: きのうのまとめ taken out at the user's call, tools/REMOVED.md: no tile in the morning now, nor its words or the
+// theme's; its このタイルについて with it; the themes kept in 設定 and 記録's day as before)
 const { chromium } = require("playwright");
 const { URL0, P, at, phone, seed } = require("./lib");
 const { toTile } = require("../homeparts/parts");
@@ -39,18 +41,12 @@ async function device(b, data) {
   const b = await chromium.launch();
   const p = await device(b, { ...RECS, settings: [THEME] });
 
-  // 1. the morning: きのうのまとめ there, its rows ToDo・勉強・運動・支出・体重 as before, no テーマ row nor yesterday's theme
-  ok((await toTile(p, "h5yday")) !== null, "1. きのうのまとめ on つみあげる in the morning");
-  let s = await look(p);
-  ok(s && JSON.stringify(s.rows) === JSON.stringify(["ToDo:1件完了", "勉強:45分", "運動:ラン3km", "支出:1,200円", "体重:60.0kg"]), "1. its rows: ToDo・勉強・運動・支出・体重, as before", s && s.rows);
-  ok(s && !s.text.includes("テーマ") && !s.text.includes("早く寝る"), "1. no テーマ row, nor yesterday's theme (「早く寝る」)", s && s.text);
-  ok(s && s.sub === "11月19日（木）", "1. yesterday's date over the rows, as before", s && s.sub);
+  // 1. the morning: きのうのまとめ there till it was taken out (2026-12-11): no tile now, nor its words, nor yesterday's theme
+  ok((await toTile(p, "h5yday")) === null && (await look(p)) === null, "1. no きのうのまとめ on つみあげる in the morning (taken out 2026-12-11)");
+  const home1 = (await p.$eval("#homeTiles", (e) => e.innerText)).replace(/\s+/g, "");
+  ok(!home1.includes("きのうのまとめ") && !home1.includes("早く寝る") && !home1.includes("11月19日（木）"), "1. none of its words, nor yesterday's theme (「早く寝る」)", home1.slice(0, 200));
 
-  // 2. its menu (its このタイルについて: taken out at the user's call, 2026-12-07, homenoabout)
-  await p.evaluate(() => document.querySelector('.tile[data-tile="h5yday"]').dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))); await wait(p, 400);
-  const about = await p.evaluate(() => ({ menu: !!document.getElementById("h2TileMenu")?.open, items: [...document.querySelectorAll("#h2TileGroup button")].map((x) => x.textContent), guide: !!document.getElementById("h6Guide") }));
-  ok(about.menu && !about.items.includes("このタイルについて") && about.items.includes("タイルの設定") && !about.guide, "2. its menu: no このタイルについて (taken out at the user's call, 2026-12-07)", about);
-  await p.keyboard.press("Escape"); await wait(p, 400);
+  // (2. its menu's このタイルについて: taken out at the user's call, 2026-12-07, homenoabout; the tile itself, 2026-12-11)
 
   // 3. the themes kept in 設定 as they were (yesterday's and the day before's)
   ok(JSON.stringify((await themes(p))?.days) === JSON.stringify(THEME.days), "3. the themes kept in 設定 (h3theme) as they were", await themes(p));
@@ -63,12 +59,11 @@ async function device(b, data) {
   ok(day.title === "11月19日（木）" && !!day.note && day.note.includes("テーマ「早く寝る」できた"), "4. 記録's day: its theme there still, テーマ「早く寝る」できた", day);
   ok(!p.errs.length && !p.real.length, "4. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
-  // 5. yesterday with its theme alone (a weight two days before, nothing yesterday): 「11月19日（木）は、記録がありませんでした」,
-  // no rows, no テーマ; the themes kept
+  // 5. yesterday with its theme alone (a weight two days before, nothing yesterday): no きのうのまとめ, nor its
+  // 「11月19日（木）は、記録がありませんでした」 (taken out 2026-12-11); the themes kept
   const q = await device(b, { weights: [{ id: "2026-11-18", date: "2026-11-18", kg: 60.4, createdAt: T("2026-11-18", "07:30") }], settings: [THEME] });
-  ok((await toTile(q, "h5yday")) !== null, "5. きのうのまとめ there, with yesterday's theme alone");
-  s = await look(q);
-  ok(s && s.sub === "11月19日（木）は、記録がありませんでした" && !s.rows.length && !s.text.includes("テーマ") && !s.text.includes("早く寝る"), "5. its theme alone: 「…は、記録がありませんでした」, no rows, no テーマ", s);
+  const home5 = (await q.$eval("#homeTiles", (e) => e.innerText)).replace(/\s+/g, "");
+  ok((await toTile(q, "h5yday")) === null && !home5.includes("記録がありませんでした") && !home5.includes("早く寝る"), "5. with yesterday's theme alone: no きのうのまとめ, nor 「…は、記録がありませんでした」", home5.slice(0, 200));
   ok(JSON.stringify((await themes(q))?.days) === JSON.stringify(THEME.days) && !q.errs.length && !q.real.length, "5. the themes kept; no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 
   await b.close();

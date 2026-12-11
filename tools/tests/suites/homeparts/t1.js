@@ -3,7 +3,8 @@
 // on a tile (it stays a moment, then goes), メモ written, the next day, another device's, the guide and the settings' words
 // (both taken out at the user's calls; the settings' words, 2026-12-07: none there now)
 // (天気・きょうのタイムライン・メモ・リンク, the ones opened and written here, on つみかさね's page since the user's call,
-// 2026-12-09: 目標's head and 睡眠's opened in their place; a plain tile's name looked at, きのうのまとめ's, the next morning)
+// 2026-12-09: 目標's head and 睡眠's opened in their place; a plain tile's name looked at, the next morning: きのうの書き忘れ's
+// since きのうのまとめ was taken out at the user's call, 2026-12-11, and no きのうのまとめ there)
 // (家計簿's, 予算の残り's and バイト's tiles in one, お金, since the user's call, 2026-12-10, homeokane: お金 in まだ at first;
 // another device's 家計簿 opened (saved before) puts お金 in 完了)
 const { chromium } = require("playwright");
@@ -22,7 +23,9 @@ const none = (p) => p.evaluate(() => document.querySelector("#homeTiles .tiles-n
 // 固定費 put in by itself and last night's おやすみ (on today's record, put in last night)
 const data = () => ({
   journal: [{ id: Y, date: Y, text: "きのうの日記", createdAt: T(Y, "21:00") }],
-  study: [{ id: "s0", date: Y, minutes: 30, createdAt: T(Y, "20:00") }],
+  // (勉強 on the 6 days to yesterday, none today: the next morning, 勉強 in きのうの書き忘れ, 2026-12-11)
+  study: [{ id: "s0", date: Y, minutes: 30, createdAt: T(Y, "20:00") },
+    ...["2026-11-19", "2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23"].map((d, i) => ({ id: "s" + (i + 1), date: d, minutes: 30, createdAt: T(d, "20:00") }))],
   routines: [{ id: "r1", name: "散歩", createdAt: 1 }, { id: "r2", name: "ストレッチ", createdAt: 2 }],
   todos: [{ id: "t1", text: "歯医者の予約", done: false, due: DAY, createdAt: T(Y, "09:00") }, { id: "t2", text: "部屋の掃除", done: false, due: "", createdAt: T(Y, "09:00") }],
   events: [{ id: "e1", date: DAY, title: "打ち合わせ", time: "15:00", endTime: "16:00", createdAt: T(Y, "10:00") }],
@@ -76,7 +79,7 @@ async function open(b, when, d = data(), o = {}) {
   ok(!(await shown(p)).includes("h4sleep") && JSON.stringify((await setting(p, "homeDone")).keys) === '["goal","h4sleep"]', "睡眠: in 完了", (await setting(p, "homeDone")).keys);
 
   // (a press that opens nothing, メモ's 書く then やめる, not counted, and a plain tile looked at, リンク's name, counted: here
-  // till メモ and リンク went to つみかさね's page, 2026-12-09; a plain tile's name, きのうのまとめ's, the next morning below)
+  // till メモ and リンク went to つみかさね's page, 2026-12-09; a plain tile's name, きのうの書き忘れ's, the next morning below)
 
   // a check on ルーティーン's tile: stays while in use and a moment after, then goes, 完了 nudged; not kept as opened
   await bumps(p);
@@ -131,13 +134,15 @@ async function open(b, when, d = data(), o = {}) {
   ok(["goal", "h4sleep", "todo", "journal", "routine"].every((k) => next.includes(k)) && (await setting(p, "homeDone")).day === DAY, "the next day: every tile まだ again", next);
   await part(p, "done");
   ok((await shown(p)).length === 0, "the next day: 完了 empty");
-  // a plain tile looked at counts: きのうのまとめ's name, the morning's (nothing on it to press; リンク's, till it went to
-  // つみかさね's page, 2026-12-09)
+  // a plain tile looked at counts: きのうの書き忘れ's name (nothing on it to press; きのうのまとめ's, till it was taken out at
+  // the user's call, 2026-12-11: not there in the morning now; リンク's, till it went to つみかさね's page, 2026-12-09)
   await part(p, "todo");
-  await p.click('#homeTiles > .tile[data-tile="h5yday"] .tile-head'); await p.waitForTimeout(400);
-  ok((await shown(p)).includes("h5yday"), "きのうのまとめ's name looked at: still there a moment");
+  ok(!next.includes("h5yday") && !(await p.$eval("#homeTiles", (e) => e.innerText)).includes("きのうのまとめ"), "the next morning: no きのうのまとめ (taken out 2026-12-11)", next);
+  ok(next.includes("missed") && (await p.$eval('#homeTiles > .tile[data-tile="missed"]', (e) => e.innerText)).includes("勉強"), "the next morning: きのうの書き忘れ, 勉強 in it", next);
+  await p.click('#homeTiles > .tile[data-tile="missed"] .tile-head'); await p.waitForTimeout(400);
+  ok((await shown(p)).includes("missed"), "きのうの書き忘れ's name looked at: still there a moment");
   await p.waitForTimeout(2300);
-  ok(!(await shown(p)).includes("h5yday") && JSON.stringify((await setting(p, "homeDone")).keys) === '["h5yday"]', "きのうのまとめ (nothing on its name to press): in 完了 after", (await setting(p, "homeDone")).keys);
+  ok(!(await shown(p)).includes("missed") && JSON.stringify((await setting(p, "homeDone")).keys) === '["missed"]', "きのうの書き忘れ (nothing on its name to press): in 完了 after", (await setting(p, "homeDone")).keys);
   await p.close();
 
   // another device's: the tiles it opened (synced as 設定), in 完了 here too; all in 完了: まだ says so. (ダイエット goes by its

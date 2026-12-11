@@ -24,7 +24,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   const b = await chromium.launch();
   let p = await open(b, "2026-11-14T07:30:00+09:00");
   const keys = await shown(p);
-  ok(keys.includes("h5yday") && !keys.includes("h5links") && !keys.includes("h5mood"), "the new tiles on きょう (きのうのまとめ in the morning; 気分と睡眠 taken out; リンク on つみかさね's page, 2026-12-09)", keys);
+  ok(!keys.includes("h5yday") && !keys.includes("h5links") && !keys.includes("h5mood"), "the new tiles on きょう (きのうのまとめ taken out, 2026-12-11; 気分と睡眠 taken out; リンク on つみかさね's page, 2026-12-09)", keys);
   // ④ あの日から and ⑩ ことしのまとめ: on つみかさね's page (the user's call, 2026-11-26), not on きょう
   const onTs = await p.$$eval("#tsTiles > .tile", (l) => l.map((t) => t.dataset.tile));
   // (⑩ まとめ's ことし since the user's call, 2026-12-10: 今週・今月・ことしのまとめ in one, tsumisum)
@@ -34,10 +34,9 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   const an = await p.$$eval("#h5Head .h5-anniv", (l) => l.map((x) => x.textContent.replace(/\s+/g, "")));
   ok(JSON.stringify(an) === JSON.stringify(["🎂きょうは「誕生日」（20歳）", "🎉あと4日（11/18）：「記念日」（6周年）"]), "⑨ today's birthday, an anniversary in 4 days", an);
 
-  // ⑥ yesterday
-  const yd = await tileTxt(p, "h5yday");
-  // (its テーマ, 「テーマ「早く寝る」できた」, the theme kept in 設定: taken out at the user's call, 2026-12-05, tools/REMOVED.md)
-  ok(["ToDo1件完了", "勉強45分", "運動ラン3km", "支出1,200円", "体重60.0kg"].every((w) => yd.includes(w)) && !yd.includes("気分") && !yd.includes("テーマ") && !yd.includes("早く寝る"), "⑥ yesterday's (no mood: taken out; no テーマ, its theme kept in 設定: taken out 2026-12-05)", yd);
+  // ⑥ yesterday, きのうのまとめ: taken out at the user's call (2026-12-11, tools/REMOVED.md), in the morning too
+  const yd = await tileTxt(p, "h5yday"), homeW = flat(await p.$eval("#homeTiles", (e) => e.innerText));
+  ok(yd === "" && !homeW.includes("きのうのまとめ") && !homeW.includes("運動ラン3km"), "⑥ no きのうのまとめ in the morning (taken out 2026-12-11)", { yd, homeW: homeW.slice(0, 200) });
 
   // ⑦ 気分と睡眠 went with きょうの気分 (taken out, the user's call 2026-11-19)
   ok(!(await p.$(".h5-msd")), "⑦ no 気分と睡眠 (taken out)");
@@ -100,7 +99,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok((await H(p, "prefs")).noAnniv === true, "⑨ off in the gear's sheet");
   await p.click("#sheetCancel").catch(() => {}); await p.keyboard.press("Escape"); await p.waitForTimeout(600);
   const simple = await shown(p);
-  ok(JSON.stringify(simple.filter((k) => !["review", "tomorrow", "prep", "missed"].includes(k)).sort()) === JSON.stringify(["h5yday", "todo"]), "② シンプル: those alone, ToDo (and きのうのまとめ in the morning; 次にすること taken out, 2026-11-27; きょうの予定, 2026-12-03; 天気 and きょうのタイムライン on つみかさね's page, 2026-12-09)", simple);
+  ok(JSON.stringify(simple.filter((k) => !["review", "tomorrow", "prep", "missed"].includes(k)).sort()) === JSON.stringify(["todo"]), "② シンプル: those alone, ToDo (きのうのまとめ taken out, 2026-12-11; 次にすること taken out, 2026-11-27; きょうの予定, 2026-12-03; 天気 and きょうのタイムライン on つみかさね's page, 2026-12-09)", simple);
   ok(!(await p.$("#h5Head .h5-anniv")), "⑨ none when off");
   await p.click("#homeSettings"); await p.waitForTimeout(700);
   await p.click('#h5Set [data-set="all"]'); await p.waitForTimeout(400);
@@ -111,7 +110,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(!p.errs.length, "no page errors", p.errs);
   await p.close();
 
-  // the afternoon: no きのうのまとめ
+  // the afternoon: no きのうのまとめ (nor in the morning, since 2026-12-11)
   p = await open(b, "2026-11-14T13:00:00+09:00");
   ok(!(await shown(p)).includes("h5yday"), "⑥ not after the morning");
   await p.emulateMedia({ colorScheme: "dark" }); await p.waitForTimeout(300);

@@ -3,7 +3,7 @@
 // tile in まだ or 完了, nor its words (the day's blocks, its list, 日記を書く, 文字で送る); あしたの準備 there; the gear's
 // list of tiles without it, and 夜のタイル's words of あしたの準備 alone; with it in the hidden list, nothing of it at the
 // foot either; the records and the settings kept from before as they were; 日記 opened from its own tile; at 21:00
-// with no settings, あしたの準備 on top; the next morning, きのうのまとめ there; no sideways scroll; no errors; nothing
+// with no settings, あしたの準備 on top; the next morning, no きのうのまとめ (taken out at the user's call, 2026-12-11); no sideways scroll; no errors; nothing
 // asked of the notification server
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -109,14 +109,16 @@ async function guard(p) {
   ok(!p.asked.length && !p.errs.length, "6. no errors, nothing asked of the notification server", { asked: p.asked, errs: p.errs });
   await p.close();
 
-  // 7. the next morning: きのうのまとめ (the day before's records) there, as before
+  // 7. the next morning: きのうのまとめ (the day before's records) there till it was taken out at the user's call
+  // (2026-12-11, tools/REMOVED.md): not there now, nor its words
   p = await phone(b, new Date(`${tmr}T07:30:00+09:00`), { deviceScaleFactor: 1 });
   await guard(p);
   await seed(p, RECORDS, "home");
   await p.waitForTimeout(1000);
   const t7 = await tiles(p);
   const yday = await p.evaluate(() => document.querySelector('.tile[data-tile="h5yday"]')?.textContent || "");
-  ok(t7.keys.includes("h5yday") && yday.includes("きのうのまとめ") && !t7.keys.includes("review") && !t7.bad.length, "7. the next morning: きのうのまとめ there", { keys: t7.keys, yday });
+  const words7 = await p.$eval("#homeTiles", (e) => e.innerText);
+  ok(!t7.keys.includes("h5yday") && !yday && !words7.includes("きのうのまとめ") && !t7.keys.includes("review") && !t7.bad.length, "7. the next morning: no きのうのまとめ (taken out 2026-12-11)", { keys: t7.keys, yday });
   ok(!p.asked.length && !p.errs.length, "7. no errors, nothing asked of the notification server", { asked: p.asked, errs: p.errs });
   await p.close();
 
