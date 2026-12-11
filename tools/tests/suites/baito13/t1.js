@@ -1,4 +1,4 @@
-// バイト その13 ①②④⑥⑦⑧⑨: what is shown (③ は使う人が消した: 2026-11-18; ② 期間の目標: 2026-11-30)
+// バイト その13 ①②④⑥⑦⑧⑨: what is shown (③ は使う人が消した: 2026-11-18; ② 期間の目標: 2026-11-30; ④ バイトのお知らせを休む: 2026-12-12)
 process.env.URL0 = process.env.URL0 || "http://localhost:8864/";
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -22,16 +22,18 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   // (⑥ 代わり：田中さん on its row: went with the month's list at the user's call, 2026-11-26, tools/REMOVED.md)
   // ⑦⑧ がんばりの記録 and ⑨ 1週間の勤務: taken out at the user's call (2026-11-19, tools/REMOVED.md)
   ok(!(await p.$("#bt13Miles")) && !(await p.$("#bt13Week")), "⑦⑧⑨ がんばりの記録・1週間の勤務: gone");
-  // ①④ お知らせ: 来週のぶん (金曜 20:00), 11/19〜11/21 は休む
+  // ①④ お知らせ: 来週のぶん (金曜 20:00); ④ バイトのお知らせを休む (11/19〜11/21 put in): taken out at the user's call
+  // (2026-12-12, tools/REMOVED.md), so nothing is held
   const al = await p.evaluate(() => window.__bt13.alarms(Date.now()).filter((a) => a.url === "./#job").map((a) => [a.tag, new Date(a.at).toISOString()]));
   const tags = al.map((a) => a[0]);
-  ok(!tags.includes("bt13-next:2026-11-22") && !tags.includes("bt7-eve:2026-11-20"), "④ held: " + JSON.stringify(al));
+  ok(tags.includes("bt13-next:2026-11-22") && tags.includes("bt7-eve:2026-11-20"), "④ (taken out) held no more: " + JSON.stringify(al));
   ok(JSON.stringify(al.find((a) => a[0] === "bt13-next:2026-12-06")) === JSON.stringify(["bt13-next:2026-12-06", "2026-12-04T11:00:00.000Z"]) && !tags.includes("bt13-next:2026-11-29"), "① the weeks without a shift: " + JSON.stringify(tags));
-  // ①④ the settings
+  // ① the settings; ④ (taken out): none of it there, the days put in kept
   await p.click("#moneySettings"); await p.waitForTimeout(500);
-  const f = await p.evaluate(() => ({ on: document.getElementById("bt13NextOn").checked, wd: document.getElementById("bt13NextWd").value, at: document.getElementById("bt13NextAt").value,
-    a: document.getElementById("bt13MuteFrom").value, b: document.getElementById("bt13MuteTo").value, off: !document.getElementById("bt13MuteOff").hidden, foot: document.getElementById("bt13MuteFoot").textContent }));
-  ok(f.on && f.wd === "5" && f.at === "20:00" && f.a === "2026-11-19" && f.b === "2026-11-21" && f.off && f.foot.startsWith("11/19〜11/21 は、バイトのお知らせ"), "①④ the settings: " + JSON.stringify(f));
+  const f = await p.evaluate((P) => ({ on: document.getElementById("bt13NextOn").checked, wd: document.getElementById("bt13NextWd").value, at: document.getElementById("bt13NextAt").value,
+    mute: ["bt13MuteFrom", "bt13MuteTo", "bt13MuteOff", "bt13MuteFoot"].filter((id) => document.getElementById(id)), words: /お知らせを休む|休むのをやめる/.test(document.querySelector("dialog[open]").innerText),
+    kept: (JSON.parse(localStorage.getItem(P + "settings") || "[]").find((s) => s.id === "bt13") || {}) }), P);
+  ok(f.on && f.wd === "5" && f.at === "20:00" && !f.mute.length && !f.words && f.kept.muteFrom === "2026-11-19" && f.kept.muteTo === "2026-11-21", "① the settings, ④ (taken out) gone, the days kept: " + JSON.stringify(f));
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

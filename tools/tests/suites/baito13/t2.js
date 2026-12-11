@@ -1,5 +1,5 @@
 // バイト その13 ①②④⑥: what is pressed and typed (⑨ 1週間の勤務: taken out 2026-11-19, the user's call; ⑤ 帰る連絡 and ⑩ 休憩の終わり
-// went with 出勤・退勤; ② 期間の目標: taken out at the user's call, 2026-11-30)
+// went with 出勤・退勤; ② 期間の目標: taken out at the user's call, 2026-11-30; ④ バイトのお知らせを休む: 2026-12-12)
 process.env.URL0 = process.env.URL0 || "http://localhost:8864/";
 const { chromium } = require("playwright");
 const { P, at, phone, seed, openShift } = require("./lib");
@@ -29,16 +29,13 @@ const tags = (p) => p.evaluate(() => window.__bt13.alarms(Date.now()).filter((a)
   ok(!(await p.$("#recForm #reShiftCover, #recForm #bt13SwapBy, #recForm [data-off]")), "⑥ (taken out) nothing of it in the sheet");
   await p.locator("#recSave").click(); await p.waitForTimeout(500);
   ok((await shift(p, "r2")).coverFor === "佐藤" && (await txt(p, "#bt13Swap")).includes("佐藤"), "⑥ r2's 佐藤 kept, in 代わりの貸し借り");
-  // ①④ the お知らせ held no more; ① off
+  // ① off; ④ バイトのお知らせを休む (its から・まで, 休むのをやめる): taken out at the user's call (2026-12-12, tools/REMOVED.md):
+  // nothing to press, the お知らせ held no more, the days put in before (11/19〜11/21) kept as ① is saved
   await p.click("#moneySettings"); await p.waitForTimeout(500);
-  await p.click("#bt13MuteOff"); await p.waitForTimeout(300);
-  const s = await setting(p, "bt13");
-  ok(!("muteFrom" in s) && !("muteTo" in s) && (await tags(p)).includes("bt13-next:2026-11-22") && (await tags(p)).includes("bt7-eve:2026-11-20"), "④ held no more: " + JSON.stringify(await tags(p)));
+  ok(!(await p.$("#bt13MuteFrom, #bt13MuteTo, #bt13MuteOff")) && (await tags(p)).includes("bt13-next:2026-11-22") && (await tags(p)).includes("bt7-eve:2026-11-20"), "④ (taken out) nothing to press, held no more: " + JSON.stringify(await tags(p)));
   await p.click("#bt13NextOn"); await p.waitForTimeout(300);
-  ok((await setting(p, "bt13")).nextOn === false && !(await tags(p)).some((t) => t.startsWith("bt13-next")), "① off");
-  await p.fill("#bt13MuteFrom", "2026-11-21"); await p.fill("#bt13MuteTo", "2026-11-19"); await p.dispatchEvent("#bt13MuteTo", "change"); await p.waitForTimeout(300);
-  const s2 = await setting(p, "bt13");
-  ok(s2.muteFrom === "2026-11-19" && s2.muteTo === "2026-11-21" && !(await tags(p)).includes("bt7-eve:2026-11-20"), "④ held again (the days put in order): " + JSON.stringify(s2));
+  const s = await setting(p, "bt13");
+  ok(s.nextOn === false && !(await tags(p)).some((t) => t.startsWith("bt13-next")) && s.muteFrom === "2026-11-19" && s.muteTo === "2026-11-21", "① off; ④'s days kept: " + JSON.stringify(s));
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
   // ⑤⑩ 帰る連絡 and 休憩の終わり: gone with 出勤・退勤 (2026-11-19)
   ok(!(await p.$("#bt2Clock")) && !(await p.$("#bt13BreakFor")) && !(await p.$("#bt13Home")) && !(await tags(p)).some((t) => t.startsWith("bt13-break")), "⑤⑩ gone");

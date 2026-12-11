@@ -29,7 +29,7 @@ async function device(b, o = {}) {
 const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
   const h = (t) => heads.find((x) => x.textContent.trim() === t), wf = document.getElementById("bt14WallFoot"), cards = h("ページに出すカード");
-  const mf = document.getElementById("bt13MuteFoot"), wall = h("年の目安のお知らせ");
+  const mf = document.getElementById("bt13NextFoot"), wall = h("年の目安のお知らせ");
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   return { open: !!dlg, ids: ["bt16TentChk", "bt16TentForm", "bt16TentFoot"].filter((id) => document.getElementById(id)),
     head: heads.some((x) => x.textContent.includes("仮のシフトのたしかめ")), words: !!dlg && /仮のシフトの2日前|まだ仮のままならお知らせ/.test(dlg.innerText),
