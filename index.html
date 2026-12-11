@@ -25110,7 +25110,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月11日 10:06"; // afc50457 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月11日 10:59"; // 6e138101 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -53221,7 +53221,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("span", { class: "h3-check-mark", "aria-hidden": "true" }, x.done ? icon("check", 14) : null),
         el("span", { class: "h3-check-w" }, x.name, x.sub ? el("small", {}, x.sub) : null, el("span", { class: "sr-only" }, x.done ? `（${x.note}）` : "（まだ）")),
         x.done ? el("span", { class: "h3-check-note", "aria-hidden": "true" }, x.note)
-          : el("button", { type: "button", class: "btn sm h3-check-go", "data-k": x.k, "aria-label": `${x.name}を${x.go}`, onclick: (ev) => h3RecGo(x.k, ev.detail === 0) }, x.go)))),
+          // (記録する・選ぶ・開く as a tinted capsule, as からだ's はじめにやること's 決める・記録する: the user's call, 2026-12-11;
+          // filled green till then)
+          : el("button", { type: "button", class: "btn tint h3-check-go", "data-k": x.k, "aria-label": `${x.name}を${x.go}`, onclick: (ev) => h3RecGo(x.k, ev.detail === 0) }, x.go)))),
       h3RecsSetBtn("毎日記録するものを変える")]);
     return tile("h3recs", String(done), `/ ${l.length}`, all, [el("div", { class: "h3-recs" }, l.map((x) => el("button", { type: "button", class: "h3-rec" + (x.done ? " done" : ""), "data-k": x.k,
       "aria-label": `${x.name}${x.done ? "（済み）" : "を記録"}`, onclick: (ev) => h3RecGo(x.k, ev.detail === 0) }, x.done ? icon("check", 14) : icon("plus", 14), x.name))), h3RecsSetBtn("毎日記録するものを選ぶ")]);
