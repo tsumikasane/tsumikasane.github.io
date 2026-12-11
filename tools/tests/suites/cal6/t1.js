@@ -44,10 +44,10 @@ let b;
   ok(!jump.els && !jump.said, "③ (taken out) 日数で探す: nothing of it in the month picker", jump);
   p = await open();
 
-  // ⑨ today's plans: 終わり, いま, あと何時間
+  // ⑨ today's plans: 終わり, いま (あと何時間 before one: taken out at the user's call, 2026-12-11, tools/REMOVED.md, calnoleft)
   await openDayOf(p, "11月14日");
   const rows = await p.evaluate(() => [...document.querySelectorAll("#calDayList li")].map((li) => li.innerText.replace(/\s+/g, "")));
-  ok(rows.some((r) => r.includes("歯医者") && r.includes("終わり")) && rows.some((r) => r.includes("買い物") && r.includes("いま")) && rows.some((r) => r.includes("映画") && r.includes("あと2時間30分")), "⑨ 終わり, いま and あと何分", rows);
+  ok(rows.some((r) => r.includes("歯医者") && r.includes("終わり")) && rows.some((r) => r.includes("買い物") && r.includes("いま")) && rows.some((r) => r.includes("映画") && !r.includes("あと")), "⑨ 終わり and いま; no あと何分 before one (taken out, 2026-12-11)", rows);
   await closeSheet(p);
 
   // ① a day's plans moved at once, said (the message's 元に戻す: taken out, 2026-12-02; put back, for ⑩ on 11/16)
