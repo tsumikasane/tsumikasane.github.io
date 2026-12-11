@@ -11680,7 +11680,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       // a 期限 moved past it lets it go, as an end before the first turn means nothing (and a day before its min would keep
       // the form from saving at all)
       if (until) { if (until.value && due.value && until.value < due.value) until.value = ""; until.closest(".form-rows").hidden = until.disabled = !repeat.value; until.min = due.value; }
-      for (const o of repeat.options) if (!(todoEight && o.value === TD8_PICK)) o.textContent = repeatName(o.value, from, true, true, o.value === "weekly" && from ? keptDays(picked, from) : null);
+      // 毎日〜毎年 bare, with no day in （） (the user's call, 2026-12-11: 「毎日-毎年までの()と()の中の文字を削除してほしい」;
+      // 平日（月〜金）, 毎週（土曜日）, 毎月（12日）, 毎年（12月12日）… till then, tools/REMOVED.md)
+      for (const o of repeat.options) if (!(todoEight && o.value === TD8_PICK)) o.textContent = REPEATS.some(([k]) => k && k === o.value) ? REPEATS.find(([k]) => k === o.value)[1] : repeatName(o.value, from, true, true, o.value === "weekly" && from ? keptDays(picked, from) : null);
       // the one of きょう・あした・来週 that is the 期限 shows it (the user's call: a tap changed only the date's digits)
       for (const b of quick.children) b.setAttribute("aria-pressed", String(due.value === b.dataset.day));
     };
@@ -25115,7 +25117,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月11日 15:42"; // 230dad32 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月11日 15:50"; // bcedfaf3 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
