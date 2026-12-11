@@ -13,18 +13,12 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   await p.addInitScript(() => { Object.defineProperty(navigator, "share", { value: undefined, configurable: true }); window.__copied = ""; Object.defineProperty(navigator, "clipboard", { value: { writeText: async (t) => { window.__copied = t; } }, configurable: true }); });
   await seed(p, DATA, "money");
   await p.evaluate((P) => localStorage.setItem(P + "moneyPart", "job"), P); await p.reload(); await p.waitForTimeout(900);
-  // ⑨ 代わりのお願い from the sheet
+  // ⑨ 代わりのお願い (「代わりの人を探している」 and 「代わりのお願いを文字で送る」 in the sheet): taken out at the user's
+  // call (2026-12-12, tools/REMOVED.md, baitonoseek): none in t27's sheet; saved, nothing copied, no mark put on
   await openShift(p, "t27");
-  await p.click("#bt8SwapSend"); await p.waitForTimeout(400);
-  ok((await p.evaluate(() => window.__copied)) === "11月27日（金） 17:00〜22:00のシフトに、入れなくなってしまいました。\n代わりに入っていただける方はいませんか？よろしくお願いします。", "⑨ the words: " + JSON.stringify(await p.evaluate(() => window.__copied)));
-  ok((await ls(p, "shifts")).find((x) => x.id === "t27").seeking === true && await p.isChecked("#reShiftSeek"), "⑨ marked");
-  await p.keyboard.press("Escape"); await p.waitForTimeout(500);
-  ok(!(await p.evaluate(() => document.querySelector("dialog[open]"))), "⑨ closed without a word");
-  // (「代わりを探し中」 on its row: the month's list was taken out at the user's call, 2026-11-26; the mark is kept, above)
-  await openShift(p, "t27");
-  await p.evaluate(() => { const c = document.getElementById("reShiftSeek"); c.checked = false; c.dispatchEvent(new Event("change")); }); await p.waitForTimeout(300);
+  ok(!(await p.$("#recForm #reShiftSeek, #recForm #bt8SwapSend, #recForm .bt8-swap")) && !/代わりの人を探している|代わりのお願い/.test(await txt(p, "#recForm")), "⑨ (taken out) none in the sheet");
   await p.locator("#recSave").click(); await p.waitForTimeout(500);
-  ok(!("seeking" in (await ls(p, "shifts")).find((x) => x.id === "t27")), "⑨ taken off");
+  ok(!(await p.evaluate(() => window.__copied)) && !("seeking" in (await ls(p, "shifts")).find((x) => x.id === "t27")), "⑨ saved: nothing copied, no mark");
   // ⑩ これから時給が変わる日: taken out at the user's call (2026-11-19, tools/REMOVED.md); wageNext stays on the job
   await p.click("#moneySettings"); await p.waitForTimeout(500);
   ok(!(await p.$('#jobForms [data-job="j1"] .bt8-next')) && !(await txt(p, "#jobForms")).includes("これから時給が変わる日"), "⑩ gone from the job's form");

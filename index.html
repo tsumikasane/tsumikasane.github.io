@@ -2388,7 +2388,6 @@ dialog.bt7-photo-view img { display: block; width: 100%; height: calc(100% - 60p
 .bt7-photo-close { display: block; margin: 8px auto 0; }
 /* バイト その8 */
 .bt8-off { margin: 4px 0 0; }
-.bt8-swap { display: grid; gap: 6px; justify-items: start; }
 /* バイト その9 */
 .bt9-end { margin-inline-end: auto; }
 .bt9-cmp-card { display: grid; gap: 8px; }
@@ -20553,7 +20552,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           recRow("時給", recNum("reShiftWage", x.wage, { placeholder: "いつもどおり", min: 1, max: 100000, step: 1, inputmode: "numeric" }), { opt: true, unit: "円" }), // (バイト その5 ① この回だけの時給)
           el("label", { class: "check-row full", for: "reShiftTent" }, el("input", { type: "checkbox", id: "reShiftTent", checked: !!x.tentative }), el("span", {}, "仮のシフト（まだ確定していない）")), // (バイト その6 ⑧)
           recRow("日給", recNum("reShiftDayPay", x.dayPay, { placeholder: "なし", min: 1, max: 1000000, step: 1, inputmode: "numeric" }), { opt: true, unit: "円（1回）" }), // (バイト その7 ③)
-          bt8SwapRow(x), // (バイト その8 ⑨ 代わりのお願い)
+          // (バイト その8 ⑨ 代わりのお願い, 「代わりの人を探している」 and 「代わりのお願いを文字で送る」: taken out at the user's
+          // call, 2026-12-12, tools/REMOVED.md)
           ...bt12EditRows(x), // (バイト その12 ⑧ この回の交通費と場所)
           // (バイト その13 ⑥ 代わり, 「だれの代わりに入ったか」: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
           ...bt17EditRows(x), // (バイト その17 ② 担当)
@@ -20567,7 +20567,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         if (!date) return recBad("reDate");
         if (!/^\d{2}:\d{2}$/.test(start)) return recBad("reStart");
         if (!/^\d{2}:\d{2}$/.test(end) || end === start) return recBad("reEnd");
-        const patch = { date, start, end, rest: Math.max(0, Math.round(num($("reRest").value))), memo: $("reShiftMemo").value.trim().replace(/\s+/g, " ").slice(0, 100) || undefined, wage: Math.round(num($("reShiftWage").value)) > 0 ? Math.min(100000, Math.round(num($("reShiftWage").value))) : undefined, tentative: $("reShiftTent").checked || undefined, dayPay: Math.round(num($("reShiftDayPay").value)) > 0 ? Math.min(1000000, Math.round(num($("reShiftDayPay").value))) : undefined, seeking: $("reShiftSeek")?.checked || undefined, with: bt10WithOf($("reShiftWith").value), units: Math.round(num($("reShiftUnits")?.value)) > 0 ? Math.min(9999, Math.round(num($("reShiftUnits").value))) : undefined }; // (バイト その4 ④ メモ, その5 ① 時給, その6 ⑧ 仮, その7 ③ 日給, その8 ⑨ 代わりを探す, その10 ② いっしょ, ⑦ 件数)
+        const patch = { date, start, end, rest: Math.max(0, Math.round(num($("reRest").value))), memo: $("reShiftMemo").value.trim().replace(/\s+/g, " ").slice(0, 100) || undefined, wage: Math.round(num($("reShiftWage").value)) > 0 ? Math.min(100000, Math.round(num($("reShiftWage").value))) : undefined, tentative: $("reShiftTent").checked || undefined, dayPay: Math.round(num($("reShiftDayPay").value)) > 0 ? Math.min(1000000, Math.round(num($("reShiftDayPay").value))) : undefined, with: bt10WithOf($("reShiftWith").value), units: Math.round(num($("reShiftUnits")?.value)) > 0 ? Math.min(9999, Math.round(num($("reShiftUnits").value))) : undefined }; // (バイト その4 ④ メモ, その5 ① 時給, その6 ⑧ 仮, その7 ③ 日給, その10 ② いっしょ, ⑦ 件数; a shift's seeking kept as it is, その8 ⑨ 代わりを探す taken out, 2026-12-12)
         if ($("reJob")) patch.jobId = $("reJob").value;
         Object.assign(patch, bt12EditRead(), bt17EditRead(), x ? bt12Changed(x, patch) : {}); // (バイト その12 ⑧ 交通費と場所, ⑥ 変更の記録; a shift's coverFor kept as it is, その13 ⑥ 代わり taken out, 2026-12-12)
         return patch;
@@ -25111,7 +25111,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 8:12"; // 07983b60 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 8:19"; // 70aabd56 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -60899,23 +60899,10 @@ ${parts.join("\n")}
 
   // ① 記録 (バイトの記録) and ②③ 働き方: taken out at the user's call (2026-11-19, tools/REMOVED.md)
 
-  // ⑨ 代わりのお願い: words to send, and the shift marked 代わりを探し中 till that is taken off
-  function bt8SwapRow(x) {
-    if (!x || !x.id || !shifts.get(x.id)) return null;
-    const box = el("input", { type: "checkbox", id: "reShiftSeek", checked: !!x.seeking, "data-nostate": "1", onchange: (ev) => act(() => shifts.update(x.id, { seeking: ev.currentTarget.checked || undefined })) });
-    return el("div", { class: "full bt8-swap" }, el("label", { class: "check-row", for: "reShiftSeek" }, box, el("span", {}, "代わりの人を探している")),
-      el("button", { type: "button", class: "btn ghost sm", id: "bt8SwapSend", onclick: () => bt8SwapSend(x.id) }, "代わりのお願いを文字で送る"));
-  }
-  function bt8SwapText(x) {
-    const j = jobList().length > 1 ? jobList().find((y) => y.id === bt2JobIdOf(x)) : null;
-    return `${fmtMDW(x.date)} ${x.start}〜${x.end}${j && j.name ? `（${j.name}）` : ""}のシフトに、入れなくなってしまいました。\n代わりに入っていただける方はいませんか？よろしくお願いします。`;
-  }
-  function bt8SwapSend(id) {
-    const x = shifts.get(id);
-    if (!x) return;
-    if (!x.seeking) { act(() => shifts.update(id, { seeking: true })); const b = $("reShiftSeek"); if (b) b.checked = true; }
-    bt3SendText(bt8SwapText(x), "代わりのお願い", "代わりのお願いをコピーしました。LINEなどに貼り付けられます");
-  }
+  // (⑨ 代わりのお願い: 「代わりの人を探している」 in a shift's sheet (the shift marked 代わりを探し中) and 「代わりのお願いを文字で
+  // 送る」 (「○月○日（○） ○:○○〜○:○○のシフトに、入れなくなってしまいました。…」 sent or copied): taken out at the user's call,
+  // 2026-12-12 (「「代わりの人を探している 代わりのお願いを文字で送る」シフトの編集のこの機能を削除して」, tools/REMOVED.md). A
+  // shift's seeking is kept as it is, read no more)
 
   // (① and ②③, made after これまでのバイト, went with it at the user's call, 2026-11-19: no cards of its own here now)
 

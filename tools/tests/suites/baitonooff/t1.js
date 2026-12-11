@@ -3,7 +3,8 @@
 // 「この勤務に行かなかったとき」 (代わってくれた人's name, 休んだ・代わってもらった・なくなった, その5 ⑥), the whole of it
 // (tools/REMOVED.md). Not in a shift opened nor in one being put in; no room left for them (the rows as far apart as
 // ever, nothing under the last). What was put in before is kept: a shift's 代わり name through a change saved, the
-// shifts not gone to (休んだ…) in the month's block with もどす, and 代わりの貸し借り; 代わりの人を探している kept. 320
+// shifts not gone to (休んだ…) in the month's block with もどす, and 代わりの貸し借り (代わりの人を探している:
+// taken out too, the same day, baitonoseek). 320
 // wide and dark, no sideways scroll; no errors; the real notification server never asked.
 const { chromium } = require("playwright");
 const { P, at, phone, seed, openShift } = require("./lib");
@@ -51,7 +52,8 @@ const closeSheet = async (p) => { for (let i = 0; i < 4 && (await p.evaluate(() 
   await openShift(p, "a1");
   const s1 = await sheet(p);
   ok(gone(s1), "1. a shift opened: no 代わり, no この勤務に行かなかったとき (休んだ・代わってもらった・なくなった)", s1);
-  ok(s1.seek && /代わりの人を探している/.test(s1.text), "1. 代わりの人を探している kept", s1.text);
+  // (代わりの人を探している, kept here till the user's call of 2026-12-12 took it out too: baitonoseek)
+  ok(!s1.seek && !/代わりの人を探している/.test(s1.text), "1. 代わりの人を探している: taken out too (2026-12-12)", s1.text);
   // 2. no room left: the rows as far apart as ever, nothing under the last
   ok(even(s1), "2. no room left: the rows evenly apart, nothing under the last", { gaps: s1.gaps, under: s1.under });
   // 3. a change saved: its 代わり name kept
