@@ -35,7 +35,8 @@ const look = (p) => p.evaluate(() => [...document.querySelectorAll("#tsumiBadges
   ok(JSON.stringify(won) === '["7日連続","早起き"]' && bs.filter((x) => x.on).every((x) => x.bg === "gold" && x.color === "rgb(58, 38, 0)" && x.stroke === x.color) && bs.filter((x) => !x.on).every((x) => x.bg !== "gold" && x.color !== "rgb(58, 38, 0)" && x.stroke === x.color),
     "1d. the won ones gold (the icon dark on it), the others grey", bs.map((x) => [x.name, x.on, x.bg, x.color]));
   const s7 = bs[0], s30 = bs[1];
-  ok(s7.sub === "12/1 にもらった" && s7.aria === "7日連続：もらいました" && s30.sub === "30日つづけて積む" && s30.aria === "30日連続：30日つづけて積む", "1e. the days, the ways and what VoiceOver reads as before", { s7: [s7.sub, s7.aria], s30: [s30.sub, s30.aria] });
+  // (the days and the ways under the names: taken out at the user's call, 2026-12-11)
+  ok(bs.every((x) => x.sub === undefined) && s7.aria === "7日連続：もらいました" && s30.aria === "30日連続：30日つづけて積む", "1e. no words under the names; what VoiceOver reads as before", { s7: [s7.sub, s7.aria], s30: [s30.sub, s30.aria] });
   await p.locator("#tsumiBadges").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.locator("#tsumiBadges").screenshot({ path: out + "/tsumibadgeicon.png" });
   ok(!p.errs.length, "no page errors", p.errs);
