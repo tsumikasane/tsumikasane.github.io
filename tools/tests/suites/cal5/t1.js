@@ -38,9 +38,9 @@ let b;
   let al = await p.evaluate(() => window.__cal5.alarms(Date.now()));
   ok(al.some((a) => a.tag === "e2:2026-11-18") && !al.some((a) => a.tag === "e2:2026-11-25"), "④ no 通知アラーム while it rests", al.map((a) => a.tag));
 
-  // ③ the day's hours, ② a run's day
+  // ③ the day's hours (「予定 ○件・合計 ○ 時間 ○ 分」: taken out at the user's call, 2026-12-12, tools/REMOVED.md), ② a run's day
   await openDayOf(p, "11月16日");
-  ok(nos(await txt(p, "#cal4Day .cal5-hours")) === "予定3件・合計2時間30分", "③ the day's plans and hours (two at once counted once)", await txt(p, "#cal4Day .cal5-hours"));
+  ok(!(await p.$("#cal4Day .cal5-hours")) && !/合計/.test((await txt(p, "#cal4Day")) || ""), "③ the day's plans and hours: gone", await txt(p, "#cal4Day"));
   await closeSheet(p);
   await openDayOf(p, "11月21日");
   ok((await txt(p, "#calDayList")).includes("2日目（全4日）"), "② which day of the run", await txt(p, "#calDayList"));

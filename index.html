@@ -4200,7 +4200,6 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal-day .cal4-stamp { position: absolute; top: 4px; left: 3px; display: flex; color: var(--c-cal); line-height: 1; pointer-events: none; }
 /* ⑩ how far the day is, and ④ the stamps to pick, over the day's list */
 .cal4-day { display: grid; gap: 6px; margin: 0 0 10px; }
-.cal5-hours { margin: 0; padding: 0 var(--space-2); color: var(--muted); font-size: var(--t-sub); font-variant-numeric: tabular-nums; }
 .cal4-stamps { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 var(--space-1); }
 .cal4-stamp-btn { display: inline-grid; place-items: center; min-width: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--fg); font-size: 20px; line-height: 1; cursor: pointer; opacity: .55; }
 .cal4-stamp-btn[aria-pressed="true"] { background: var(--fill); box-shadow: inset 0 0 0 2px var(--accent); opacity: 1; }
@@ -25070,7 +25069,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 20:14"; // 29bd3806 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 20:19"; // af3595f1 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -33371,15 +33370,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return el("span", { class: "sub cal5-run" }, `${t.day + 1}日目（全${t.days}日）`);
   }
 
-  // ③ over a day's list (beside その4 ⑩): how many plans it has and their hours, those with a time and not called off
-  function cal5DayHours(d) {
-    const turns = (turnsByDay(d, d).get(d) || []).filter((t) => onCalendar(t.e, calHidden()) && !cal4Cx(t.e, t.start));
-    let min = 0;
-    const spans = turns.map(turnSpan).filter(Boolean).sort((a, b) => a[0] - b[0]);
-    let at = -1;
-    for (const [s, e] of spans) { const a = Math.max(s, at); if (e > a) min += e - a; at = Math.max(at, e); } // (two at once counted once)
-    return { n: turns.length, min };
-  }
+  // (③ over a day's list, 「予定 ○件・合計 ○ 時間 ○ 分」 (how many plans the day has and their hours): taken out at the
+  // user's call, 2026-12-12, tools/REMOVED.md)
 
   // ④ a repeat resting for a while (夏休みの間は休む): its turns from … to left out, the plan kept. Set in the plan opened
   function cal5Paused(e, d) { return calFive && isDay(e?.pauseFrom || "") && isDay(e?.pauseTo || "") && d >= e.pauseFrom && d <= e.pauseTo; }
@@ -33547,10 +33539,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // drawn with the calendar: ③ in the day's sheet, ⑥'s settings, ① the forms, ⑧ a plan made from the list
   function renderCalFive() {
     if (!calFive) return;
-    const box = $("cal4Day");
-    box.querySelector(".cal5-hours")?.remove();
-    const h = cal5DayHours(calDay);
-    if (h.n) box.prepend(el("p", { class: "cal5-hours" }, `予定 ${h.n}件` + (h.min ? `・合計 ${durText(h.min)}` : "")));
+    // (③ the day's 「予定 ○件・合計 ○ 時間 ○ 分」 over its list: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
     const r = cal5Week(), st = pushState();
     $("cal5WeekOn").checked = r.on;
     if (document.activeElement !== $("cal5WeekWd")) $("cal5WeekWd").value = String(r.wd);
