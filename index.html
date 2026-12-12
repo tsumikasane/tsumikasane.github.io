@@ -9731,17 +9731,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <div class="ffield"><input type="time" id="bt12CutAt" value="21:00"></div>
         </form>
         <p class="group-foot" id="bt12CutFoot"></p>
-        <!-- (バイト その13 ①) 来週のシフトの入れ忘れ (④ バイトのお知らせを休む taken out at the user's call, 2026-12-12, tools/REMOVED.md) -->
-        <h3 class="group-head">来週のシフトの入れ忘れ</h3>
-        <form class="add" id="bt13NextForm" autocomplete="off" onsubmit="return false">
-          <label class="flabel" for="bt13NextOn">お知らせ</label>
-          <div class="ffield"><input type="checkbox" id="bt13NextOn" class="switch" role="switch"></div>
-          <label class="flabel" for="bt13NextWd">曜日</label>
-          <div class="ffield"><select id="bt13NextWd"></select></div>
-          <label class="flabel" for="bt13NextAt">時刻</label>
-          <div class="ffield"><input type="time" id="bt13NextAt" value="20:00"></div>
-        </form>
-        <p class="group-foot" id="bt13NextFoot"></p>
+        <!-- (バイト その13 ① 来週のシフトの入れ忘れ and ④ バイトのお知らせを休む: taken out at the user's call, 2026-12-12, tools/REMOVED.md) -->
         <!-- (バイト その14 ④) 年の目安のお知らせ (③ 給料の入金のたしかめ taken out at the user's call, 2026-11-25, tools/REMOVED.md) -->
         <h3 class="group-head">年の目安のお知らせ</h3>
         <form class="add" id="bt14WallForm" autocomplete="off" onsubmit="return false">
@@ -17997,7 +17987,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     out.push(...bt10Alarms(now)); // (バイト その10 ⑧ 契約の更新日)
     out.push(...bt11Alarms(now)); // (バイト その11 ④ 週のはじめ, ⑩ 有給)
     out.push(...bt12CutAlarms(now)); // (バイト その12 ① 締め日)
-    out.push(...bt13Alarms(now)); // (バイト その13 ① 来週のシフト)
+    // (バイト その13 ① 来週のシフトの入れ忘れ: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
     out.push(...bt14Alarms(now)); // (バイト その14 ④ 年の目安; ③ 給料の入金 taken out 2026-11-25)
     // (バイト その16 ② 仮のシフト and ③ 定期券: their お知らせ taken out at the user's call, 2026-12-12, tools/REMOVED.md)
     // (目標 ⑤ 見直しのお知らせ: taken out at the user's call, 2026-12-09, tools/REMOVED.md)
@@ -18067,7 +18057,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     parts.push(...bt10Push()); // (バイト その10 ⑧)
     parts.push(...bt11Push()); // (バイト その11 ④⑩)
     parts.push(...bt12Push()); // (バイト その12 ①)
-    parts.push(...bt13Push()); // (バイト その13 ①④)
+    // (バイト その13 ①④: taken out, 2026-12-12)
     parts.push(...bt14Push()); // (バイト その14 ④)
     parts.push(...bt16Push()); // (バイト その16 ④ シフト希望, ⑤ 早めに着く)
     // (目標 ⑤: taken out, 2026-12-09)
@@ -25096,7 +25086,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 8:56"; // dbd230c8 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 9:01"; // f529446f (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -62331,54 +62321,16 @@ ${parts.join("\n")}
   rt4Build();
   rt4Ready = true;
 
-  // ---------- バイト その13 ①〜⑩ (the user's calls, 2026-11-15): お知らせ when next week has no shift yet (①), a goal for
+  // ---------- バイト その13 ①〜⑩ (the user's calls, 2026-11-15): お知らせ when next week has no shift yet (①, taken out at the user's call 2026-12-12, tools/REMOVED.md), a goal for
   // a span of days (②, taken out at the user's call 2026-11-30, tools/REMOVED.md), what the シフト希望's ○ come to (③), the バイト's お知らせ held for some days (④, taken out at the user's call 2026-12-12, tools/REMOVED.md), words home after
   // 退勤 (⑤), 代わり given and taken with each person (⑥), shifts in a row without a day off (⑦), milestones (⑧), the
   // week's shifts by the hour (⑨), and お知らせ as a 休憩 ends (⑩); ⑤ and ⑩ went with 出勤・退勤 (2026-11-18). Function declarations and var, as the page may draw
   // before this runs ----------
-  function bt13Set() {
-    const v = settings.get("bt13") || {};
-    return { nextOn: !!v.nextOn, nextWd: Number.isInteger(v.nextWd) && v.nextWd >= 0 && v.nextWd <= 6 ? v.nextWd : 5, nextAt: isHm(v.nextAt || "") ? v.nextAt : "20:00" };
-  } // (④'s muteFrom and muteTo stay saved, read no more: バイトのお知らせを休む taken out at the user's call, 2026-12-12)
-  function bt13Save(patch) { act(() => settings.set("bt13", dropUndef({ ...(settings.get("bt13") || {}), ...patch, updatedAt: Date.now() }))); }
-
-  // ① 来週のシフトの入れ忘れ: on the 曜日 set, at the time set, when the week after has no shift at all
-  function bt13NextAlarms(now, s) {
-    const out = [], ws = weekStart();
-    if (!s.nextOn || !bt9Active(jobList()).length) return out;
-    for (let d = todayKey; d <= addDays(todayKey, PUSH_AHEAD); d = addDays(d, 1)) {
-      if (parseYmd(d).getDay() !== s.nextWd) continue;
-      const at = dayAt(d, s.nextAt);
-      if (at <= now + 5000 || at > now + PUSH_AHEAD * 864e5) continue;
-      let from = addDays(d, 1);
-      while (parseYmd(from).getDay() !== ws) from = addDays(from, 1);
-      const to = addDays(from, 6);
-      if (shifts.items.some((x) => isDay(x.date || "") && x.date >= from && x.date <= to)) continue;
-      out.push({ at, title: "来週のシフトがまだ入っていません", body: `${fmtMD(from)}〜${fmtMD(to)}のシフトが決まっていたら、入れておきましょう`, tag: `bt13-next:${from}`, url: "./#job" });
-    }
-    return out;
-  }
-  function bt13Alarms(now) { return jobList().length ? bt13NextAlarms(now, bt13Set()) : []; }
-  function bt13Push() {
-    const s = bt13Set();
-    return [["bt13", s.nextOn, s.nextWd, s.nextAt, s.nextOn ? [...new Set(shifts.items.filter((x) => isDay(x.date || "") && x.date >= todayKey && x.date <= addDays(todayKey, PUSH_AHEAD + 14)).map((x) => x.date))].sort() : 0]];
-  }
-  // (④ バイトのお知らせを休む: every バイト お知らせ (url ./#job) from the first day to the last, taken out; its から・まで,
-  // 休むのをやめる and 「テスト期間や旅行のあいだ、バイトのお知らせをまとめて止められます。」: taken out at the user's call,
-  // 2026-12-12, tools/REMOVED.md. The days put in stay saved, hold nothing)
-  function renderBt13Settings() {
-    const s = bt13Set(), st = pushState(), wd = $("bt13NextWd");
-    if (!wd.options.length) for (let i = 0; i < 7; i++) wd.append(el("option", { value: i }, `${WD[i]}曜日`));
-    $("bt13NextOn").checked = s.nextOn; wd.value = String(s.nextWd);
-    if (document.activeElement !== $("bt13NextAt")) $("bt13NextAt").value = s.nextAt;
-    wd.disabled = $("bt13NextAt").disabled = !s.nextOn;
-    $("bt13NextFoot").textContent = !s.nextOn ? "決めた曜日の夜に、来週のシフトがまだひとつも入っていなければお知らせします。"
-      : st === "on" ? `毎週${WD[s.nextWd]}曜日の ${s.nextAt} に、来週のシフトがないときだけ、この端末に届きます。` : pushWords(st).replaceAll("通知アラーム", "お知らせ");
-  }
-  function bt13SaveAlarm(patch) { bt13Save(patch); renderBt13Settings(); if (patch.nextOn && pushState() === "off") pushEnable().then(renderBt13Settings); }
-  $("bt13NextOn").addEventListener("change", (ev) => bt13SaveAlarm({ nextOn: ev.target.checked }));
-  $("bt13NextWd").addEventListener("change", (ev) => bt13SaveAlarm({ nextWd: Number(ev.target.value) }));
-  $("bt13NextAt").addEventListener("change", (ev) => { if (isHm(ev.target.value)) bt13SaveAlarm({ nextAt: ev.target.value }); });
+  // (① 来週のシフトの入れ忘れ: on the 曜日 set, at the time set, when the week after had no shift at all, お知らせ「来週のシフト
+  // がまだ入っていません」; its お知らせ・曜日・時刻 and 「決めた曜日の夜に、来週のシフトがまだひとつも入っていなければお知らせ
+  // します。」: taken out at the user's call, 2026-12-12, tools/REMOVED.md. ④ バイトのお知らせを休む: every バイト お知らせ held
+  // from the first day to the last, its から・まで, 休むのをやめる and words: taken out too, 2026-12-12. What was set (settings
+  // "bt13": nextOn, nextWd, nextAt, muteFrom, muteTo) stays saved, read no more)
 
   // (② 期間の目標, a goal for a span of days ({ id, name, from, to, amount }, settings "bt13Goal"): the pay of the shifts in
   // it, done and planned, against it with a bar and あと ○円（約 ○ 時間）, 足す and its form, × with 元に戻す, and its words
@@ -62415,7 +62367,6 @@ ${parts.join("\n")}
   }
   function renderBt13() {
     bt13Build();
-    renderBt13Settings();
     const has = jobList().length > 0;
     if (!has) { $("bt13Swap").hidden = true; return; }
     draw(renderBt13Swap);

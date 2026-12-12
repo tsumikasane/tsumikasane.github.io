@@ -1,8 +1,8 @@
 // バイト (the user's call, 2026-12-12: 「「バイトのお知らせを休む から まで テスト期間や旅行のあいだ、バイトのお知らせをまとめて止め
 // られます。」機能を削除して」): バイトの設定 has no バイトのお知らせを休む (its heading, から・まで, 休むのをやめる and words), and no
-// gap where it was: 来週のシフトの入れ忘れ's words, then 年の目安のお知らせ, spaced as the other groups. Kept: 来週のシフトの入れ忘れ
-// as it was; the days put in before (muteFrom, muteTo) stay saved when the settings are saved again. 320 wide too; no errors;
-// the real notification server never asked.
+// gap where it was. Kept: the days put in before (muteFrom, muteTo) stay saved. 320 wide too; no errors; the real notification
+// server never asked. (来週のシフトの入れ忘れ, just above it, taken out too at the user's call, 2026-12-12 (baitononext): so
+// 締め日のお知らせ's words, then 年の目安のお知らせ, spaced as the other groups; the days checked after a reload)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -27,13 +27,12 @@ async function device(b, o = {}) {
 // the settings around where it was
 const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), nf = document.getElementById("bt13NextFoot"), wall = h("年の目安のお知らせ");
-  const cf = document.getElementById("bt12CutFoot"), next = h("来週のシフトの入れ忘れ");
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), nf = document.getElementById("bt12CutFoot"), wall = h("年の目安のお知らせ");
+  const cf = document.getElementById("bt11WeekFoot"), next = h("締め日のお知らせ");
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   return { open: !!dlg, ids: ["bt13MuteForm", "bt13MuteFrom", "bt13MuteTo", "bt13MuteOff", "bt13MuteFoot"].filter((id) => document.getElementById(id)),
     head: heads.some((x) => x.textContent.includes("お知らせを休む")),
     words: !!dlg && /テスト期間や旅行|まとめて止められます|休むのをやめる|を送りません/.test(dlg.innerText),
-    nextKept: !!next && !!document.getElementById("bt13NextOn") && !!document.getElementById("bt13NextWd") && !!document.getElementById("bt13NextAt") && !!nf && nf.textContent.length > 0,
     after: nf && nf.nextElementSibling === wall, gap: gap(nf, wall), other: gap(cf, next),
     wide: document.documentElement.scrollWidth > innerWidth };
 });
@@ -42,18 +41,16 @@ const look = (p) => p.evaluate(() => {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. バイトの設定: no バイトのお知らせを休む; 来週のシフトの入れ忘れ kept
+  // 1. バイトの設定: no バイトのお知らせを休む
   await p.click("#moneySettings"); await wait(p, 600);
   const s1 = await look(p);
   ok(s1.open && !s1.ids.length && !s1.head && !s1.words, "1. no バイトのお知らせを休む (heading, から・まで, 休むのをやめる, words)", s1);
-  ok(s1.nextKept, "1. 来週のシフトの入れ忘れ kept", s1);
-  // 2. no gap: 来週のシフトの入れ忘れ's words, then 年の目安のお知らせ, spaced as the others
-  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 来週のシフトの入れ忘れ, then 年の目安のお知らせ: spaced as the others", s1);
-  // 3. settings saved again (来週のシフトの入れ忘れ's 時刻): the days put in stay saved
-  await p.evaluate(() => { const i = document.getElementById("bt13NextAt"); i.value = "21:00"; i.dispatchEvent(new Event("change", { bubbles: true })); });
-  await wait(p, 500);
+  // 2. no gap: 締め日のお知らせ's words, then 年の目安のお知らせ, spaced as the others
+  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 締め日のお知らせ, then 年の目安のお知らせ: spaced as the others", s1);
+  // 3. closed and the page opened again: the days put in stay saved
+  await p.keyboard.press("Escape"); await wait(p, 400); await p.reload(); await wait(p, 900);
   const s3 = await setting(p, "bt13");
-  ok(s3 && s3.nextAt === "21:00" && s3.nextOn === true && s3.muteFrom === "2026-11-27" && s3.muteTo === "2026-11-29", "3. 時刻 saved, the days put in stay saved", s3);
+  ok(s3 && s3.nextAt === "20:00" && s3.nextOn === true && s3.muteFrom === "2026-11-27" && s3.muteTo === "2026-11-29", "3. the days put in stay saved", s3);
   ok(!p.errs.length && !p.real.length, "3. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 
@@ -61,7 +58,7 @@ const look = (p) => p.evaluate(() => {
   const q = await device(b, { viewport: { width: 320, height: 640 }, colorScheme: "dark" });
   await q.click("#moneySettings"); await wait(q, 600);
   const s4 = await look(q);
-  ok(s4.open && !s4.ids.length && !s4.head && !s4.words && s4.nextKept && s4.after && Math.abs(s4.gap - s4.other) <= 1 && !s4.wide, "4. 320 wide, dark: none, no gap, no sideways scroll", s4);
+  ok(s4.open && !s4.ids.length && !s4.head && !s4.words && s4.after && Math.abs(s4.gap - s4.other) <= 1 && !s4.wide, "4. 320 wide, dark: none, no gap, no sideways scroll", s4);
   ok(!q.errs.length && !q.real.length, "4. no errors; the real notification server never asked", { errs: q.errs, real: q.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK"); process.exit(fails ? 1 : 0);

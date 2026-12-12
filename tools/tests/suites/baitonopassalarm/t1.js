@@ -28,7 +28,7 @@ async function device(b, o = {}) {
 const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
   const h = (t) => heads.find((x) => x.textContent.trim() === t), tf = document.getElementById("bt14WallFoot"), cards = h("ページに出すカード");
-  const wf = document.getElementById("bt13NextFoot"), tent = h("年の目安のお知らせ");
+  const wf = document.getElementById("bt12CutFoot"), tent = h("年の目安のお知らせ");
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   return { open: !!dlg, ids: ["bt16PassChk", "bt16PassForm", "bt16PassFoot"].filter((id) => document.getElementById(id)),
     head: heads.some((x) => x.textContent.includes("定期券の期限のお知らせ")), words: !!dlg && /3日前と当日|定期券の期限のお知らせ/.test(dlg.innerText),
