@@ -9667,7 +9667,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <label class="flabel" for="bt2AskAt">時刻</label>
           <div class="ffield"><input type="time" id="bt2AskAt" value="20:00"></div>
         </form>
-        <p class="group-foot" id="bt2AskFoot"></p>
+        <p class="group-foot" id="bt2AskFoot" hidden></p>
         <!-- (バイト その3 ④) 1週間に働く時間の上限, ⑤ 月の目標, ⑨ 給料日のお知らせ -->
         <h3 class="group-head">1週間の上限</h3>
         <form class="add" id="bt3WeekForm" autocomplete="off" onsubmit="return false">
@@ -25069,7 +25069,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 13:22"; // a229ed6a (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 13:27"; // 079723e7 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -57763,7 +57763,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!day.options.length) for (let i = 1; i <= 28; i++) day.append(el("option", { value: i }, `${i}日`));
     $("bt2AskOn").checked = a.on; day.value = String(a.day); if (document.activeElement !== $("bt2AskAt")) $("bt2AskAt").value = a.at;
     day.disabled = $("bt2AskAt").disabled = !a.on;
-    $("bt2AskFoot").textContent = !a.on ? "毎月決めた日に、シフト希望の締め切りをお知らせします。" : st === "on" ? `毎月 ${a.day}日の ${a.at} に、この端末に届きます。` : say(st);
+    // (its words while off, 「毎月決めた日に、シフト希望の締め切りをお知らせします。」: taken out at the user's call, 2026-12-12,
+    // tools/REMOVED.md; the foot is then hidden, so no gap is left under the switch)
+    $("bt2AskFoot").hidden = !a.on;
+    $("bt2AskFoot").textContent = !a.on ? "" : st === "on" ? `毎月 ${a.day}日の ${a.at} に、この端末に届きます。` : say(st);
   }
   function bt2SaveSet(id, patch, cur) { act(() => settings.set(id, { ...cur, ...patch, updatedAt: Date.now() })); renderBt2Settings(); if (patch.on && pushState() === "off") pushEnable().then(renderBt2Settings); }
   $("bt2BeforeOn").addEventListener("change", (ev) => bt2SaveSet("bt2Before", { on: ev.target.checked }, bt2Before()));
