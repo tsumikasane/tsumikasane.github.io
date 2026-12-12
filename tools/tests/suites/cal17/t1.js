@@ -105,21 +105,14 @@ let b;
   ok((await p.inputValue("#edDate")) === "2026-11-09" && (await p.evaluate(() => window.__cal17.day())) === "2026-11-09", "⑧ that turn opened");
   await closeSheet(p);
 
-  // ⑩ the month's note, from a day's list
+  // ⑩ 月のメモ: taken out at the user's call (2026-12-12, tools/REMOVED.md): no 〇月のメモ in the day's tools, no window,
+  // no line over the month; the words kept (seeded for 11月) stay in the calendar's settings
   await openDayOf(p, "11月16日");
-  ok((await txt(p, "#cal17NoteBtn")) === "11月のメモ", "⑩ in the day's tools", await txt(p, "#cal17NoteBtn"));
-  await p.click("#cal17NoteBtn"); await p.waitForTimeout(400);
-  ok(await p.evaluate(() => document.getElementById("cal17NoteAsk").open) && (await txt(p, "#cal17NoteTitle")) === "2026年11月のメモ", "⑩ its window");
-  await p.fill("#cal17MonthNote", "テスト期間・レポート3つ"); await p.click("#cal17NoteSave"); await p.waitForTimeout(500);
-  ok(JSON.stringify((await setting(p, "calendar")).monthNotes17) === '{"2026-11":"テスト期間・レポート3つ"}' && !(await p.evaluate(() => document.getElementById("cal17NoteAsk").open)), "⑩ kept");
+  ok(!(await p.$("#cal17NoteBtn")) && !(await p.evaluate(() => document.querySelector("#dayView .label-tools").innerText.includes("のメモ"))) && (await p.isVisible("#dayAdd")), "⑩ (taken out) no 11月のメモ in the day's tools; 予定を追加 still there");
+  ok(!(await p.$("#cal17NoteAsk")) && !(await p.$("#cal17MonthNote")), "⑩ (taken out) no its window");
   await closeSheet(p);
-  ok(await p.isVisible("#cal17Memo") && (await txt(p, "#cal17Memo")) === "メモ：テスト期間・レポート3つ", "⑩ over the month", await txt(p, "#cal17Memo"));
-  await p.click("#cal17Memo"); await p.waitForTimeout(400);
-  ok((await p.inputValue("#cal17MonthNote")) === "テスト期間・レポート3つ", "⑩ pressed: to change it");
-  await p.click("#cal17NoteNo"); await p.waitForTimeout(300);
-  await tap(p, "#calNext"); await p.waitForTimeout(500);
-  ok(await p.isHidden("#cal17Memo"), "⑩ none for December");
-  await tap(p, "#calPrev"); await p.waitForTimeout(500);
+  ok(!(await p.$("#cal17Memo")) && !(await p.evaluate(() => document.body.innerText.includes("メモ：テスト期間"))), "⑩ (taken out) no line over the month");
+  ok(JSON.stringify((await setting(p, "calendar")).monthNotes17) === '{"2026-11":"テスト期間・レポート3つ"}', "⑩ the words kept stay", (await setting(p, "calendar")).monthNotes17);
   ok(!p.errs.length, "no error on the way", p.errs);
 
   // ⑨ the plans with photos

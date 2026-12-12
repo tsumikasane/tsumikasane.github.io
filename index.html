@@ -4446,7 +4446,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal6-day #cal16ShiftBy { min-height: 40px; min-width: 0; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
 /* (⑥ 予定の多い曜日と時間帯's grid: taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
 .tt-card .cal16-credits { margin: 8px 0 0; padding: 0 var(--space-2) 10px; color: var(--muted); font-size: var(--t-sub); }
-/* カレンダー その17: (② ラベルをまとめる: taken out, 2026-12-10), ④ 時限の帯, ⑦ この週を印刷, ⑧ ほかの回, ⑨ 写真のある予定, ⑩ 月のメモ */
+/* カレンダー その17: (② ラベルをまとめる: taken out, 2026-12-10), ④ 時限の帯, ⑦ この週を印刷, ⑧ ほかの回, ⑨ 写真のある予定 (⑩ 月のメモ: taken out, 2026-12-12) */
 /* (.cal17-merge, ② ラベルをまとめる's card (two labels to choose, を, に, まとめる): taken out with it at the user's call,
    2026-12-10, tools/REMOVED.md) */
 .cal17-band { position: absolute; left: 0; right: 0; background: color-mix(in srgb, var(--c-cal) 6%, transparent); border-top: 1px dashed color-mix(in srgb, var(--c-cal) 30%, transparent); pointer-events: none; }
@@ -4460,9 +4460,8 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal17-album-n { position: absolute; top: 6px; right: 6px; min-width: 20px; padding: 0 6px; border-radius: 10px; background: rgba(0, 0, 0, .55); color: #ffffff; font-size: 11px; line-height: 20px; text-align: center; }
 .cal17-album-t { overflow: hidden; font-size: var(--t-sub); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .cal17-album-d { color: var(--muted); font-size: var(--t-foot); }
-.cal17-memo { display: block; width: 100%; margin: 0; padding: 2px var(--space-2) 8px; overflow: hidden; background: none; border: 0; color: var(--muted); font-size: var(--t-sub); text-align: start; text-overflow: ellipsis; white-space: nowrap; }
-.cal17-note-field { align-items: flex-end; }
-.cal17-note-field textarea { flex: 1; min-width: 0; min-height: 76px; padding: 8px 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); font: inherit; resize: vertical; }
+/* (.cal17-memo and .cal17-note-field, ⑩ 月のメモ's line over the month and its window: taken out with it at the user's call,
+   2026-12-12, tools/REMOVED.md) */
 /* カレンダー その18: ⑤ 時間割を印刷 (②③ ラベルごとの既定, .cal18-def*: taken out at the user's call, 2026-12-10; ① 締め切り,
    .cal18-due*: 2026-12-07; ⑥ できること, .cal18-help*: 2026-12-09; tools/REMOVED.md) */
 .cal-decide + .group-foot { margin-top: 8px; } /* (under the list, not into it) */
@@ -25082,7 +25081,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 7:48"; // 31d01146 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 7:57"; // ae87df58 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -35988,36 +35987,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     editEvent(id, d);
   }
 
-  // ⑩ 月のメモ (a day's list, 〇月のメモ; and over the month's days, pressed to change it): a few words for a month (テスト
-  // 期間, その月の目標) in a small window of its own (月を選ぶ has no room left), kept with the account
-  function cal17Note(ym) { const v = calSet().monthNotes17?.[ym]; return typeof v === "string" ? v : ""; }
-  function cal17SetNote(ym, text) {
-    const v = String(text || "").trim().slice(0, 300), all = { ...(calSet().monthNotes17 || {}) };
-    if (!/^\d{4}-\d{2}$/.test(ym || "") || v === cal17Note(ym)) return;
-    if (v) all[ym] = v; else delete all[ym];
-    saveCalSet({ monthNotes17: Object.keys(all).length ? all : undefined });
-    flash(v ? `${fmtMonth(ym)}のメモを保存しました` : `${fmtMonth(ym)}のメモを消しました`);
-  }
-  const cal17Ask = el("dialog", { class: "ask", id: "cal17NoteAsk", "aria-labelledby": "cal17NoteTitle" },
-    el("div", { class: "ask-group" }, el("p", { class: "ask-msg", id: "cal17NoteTitle" }),
-      el("div", { class: "ask-field cal17-note-field" }, el("textarea", { id: "cal17MonthNote", rows: 3, maxlength: 300, "aria-labelledby": "cal17NoteTitle" }),
-        el("button", { type: "button", class: "ask-go", id: "cal17NoteSave" }, "保存"))),
-    el("button", { type: "button", class: "ask-btn ask-keep", id: "cal17NoteNo", onclick: () => cal17Ask.close() }, "やめる"));
-  document.body.append(cal17Ask);
-  let cal17NoteFor = "";
-  function cal17OpenNote(ym) {
-    if (!calSeventeen || !/^\d{4}-\d{2}$/.test(ym || "") || cal17Ask.open) return;
-    cal17NoteFor = ym;
-    $("cal17NoteTitle").textContent = `${fmtMonth(ym)}のメモ`;
-    $("cal17MonthNote").value = cal17Note(ym);
-    cal17Ask.showModal();
-    $("cal17MonthNote").focus();
-  }
-  $("cal17NoteSave").addEventListener("click", () => { cal17SetNote(cal17NoteFor, $("cal17MonthNote").value); cal17Ask.close(); });
-  const cal17MemoLine = el("button", { type: "button", class: "cal17-memo", id: "cal17Memo", hidden: true, onclick: () => cal17OpenNote(calMonth) });
-  $("calDays").after(cal17MemoLine); // (over the month's card, under its bar: the card holds the weekdays and the days alone)
-  const cal17NoteBtn = el("button", { type: "button", class: "link-btn", id: "cal17NoteBtn", onclick: () => cal17OpenNote(monthOf(calDay)) }, icon("journal", 20), el("span", { id: "cal17NoteBtnText" }, "月のメモ"));
-  $("dayView").querySelector(".label-tools").append(cal17NoteBtn);
+  // (⑩ 月のメモ, a few words for a month: the day's list's 〇月のメモ, its window (保存・やめる) and the line over the month's
+  // days (メモ：…, pressed to change it): taken out at the user's call, 2026-12-12, tools/REMOVED.md. The words kept stay in
+  // the calendar's settings, monthNotes17, as they were)
 
   // the gear: ① 新しい予定の長さ, ⑤ 月のマスに時刻, ④ 時限の帯
   {
@@ -36037,13 +36009,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     bands.addEventListener("change", () => saveCalSet({ bands17: bands.checked || undefined }));
   }
 
-  // drawn with the calendar: ⑩'s line, the gear (② ラベルをまとめる: taken out, 2026-12-10)
+  // drawn with the calendar: the gear (② ラベルをまとめる: taken out, 2026-12-10; ⑩ 月のメモ's line: taken out, 2026-12-12)
   function renderCalSeventeen() {
     if (!calSeventeen) return;
-    if (isDay(calDay || "")) $("cal17NoteBtnText").textContent = `${Number(calDay.slice(5, 7))}月のメモ`;
-    const note = calView === "month" ? cal17Note(calMonth) : "";
-    cal17MemoLine.hidden = !note;
-    if (note) { cal17MemoLine.textContent = `メモ：${oneLine(note)}`; cal17MemoLine.setAttribute("aria-label", `${fmtMonth(calMonth)}のメモ：${oneLine(note)}（押すと変えられます）`); }
     const s = calSet();
     if (document.activeElement !== $("cal17Len")) $("cal17Len").value = String(cal17Len());
     $("cal17BarTime").checked = !!s.barTime17;
