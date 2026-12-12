@@ -1,6 +1,6 @@
 // ルーティーン (the user's call, 2026-12-12): 「「一覧を名前だけにして、たくさんの項目が一度に見えるようにします。」の文言を
 // 削除して」 — the words under コンパクト表示 in the gear. Gone, with nothing left in their place (the お知らせ heading
-// follows the switch at an ordinary distance, as after できた項目を下へ's words); コンパクト表示's switch kept, and it still
+// follows the switch at an ordinary distance; コンパクト表示 right after できた項目を下へ, whose words are gone too); the switch kept, and it still
 // turns the list compact and back, kept with the account. After a reload, 320 wide and dark the same; no errors; the real
 // notification server never asked
 const { chromium } = require("playwright");
@@ -29,17 +29,17 @@ const look = (p) => p.evaluate(() => {
   const shown = (e) => !!e && !e.closest("[hidden]") && e.getClientRects().length > 0;
   const nextOf = (e) => { let n = e?.nextElementSibling; while (n && !shown(n)) n = n.nextElementSibling; return n; };
   const next = nextOf(form), fb = form?.getBoundingClientRect(), nb = next?.getBoundingClientRect();
-  // the same heading after できた項目を下へ's words, for an ordinary distance to a heading
-  const down = document.getElementById("rt2DownOn")?.closest("form"), dfoot = nextOf(down);
+  // what comes right after できた項目を下へ (its words under it: taken out too, 2026-12-12)
+  const down = document.getElementById("rt2DownOn")?.closest("form"), dnext = nextOf(down);
   return { text: grp.innerText, switch: shown(sw), label: form?.querySelector("label")?.textContent.trim(),
     next: next ? { tag: next.tagName, text: next.textContent.trim().slice(0, 8), gap: Math.round(nb.top - fb.bottom) } : null,
-    downFoot: dfoot ? { tag: dfoot.tagName, cls: dfoot.className } : null,
+    downNext: dnext === form, downGap: dnext ? Math.round(dnext.getBoundingClientRect().top - down.getBoundingClientRect().bottom) : null,
     empty: [...grp.children].filter((k) => shown(k) && k.getBoundingClientRect().height > 0 && !k.textContent.trim() && !k.querySelector("input,select,button,svg,img,li")).map((k) => k.tagName + "#" + k.id + "." + k.className),
     wide: document.documentElement.scrollWidth > innerWidth };
 });
 // the words gone; コンパクト表示 kept; the お知らせ heading right after it, at an ordinary distance; nothing empty
 const good = (g) => !WORDS.test(g.text) && g.switch && g.label === "コンパクト表示" && g.next && g.next.tag === "H3" && g.next.text === "お知らせ"
-  && g.next.gap >= 0 && g.next.gap <= 48 && g.downFoot && g.downFoot.cls === "group-foot" && !g.empty.length && !g.wide;
+  && g.next.gap >= 0 && g.next.gap <= 48 && g.downNext && g.downGap >= 4 && g.downGap <= 40 && !g.empty.length && !g.wide;
 const gear = async (p) => { await p.click("#rtSettings"); await wait(p, 500); await p.locator("#rt4CompactOn").scrollIntoViewIfNeeded(); await wait(p, 200); return look(p); };
 const shut = async (p) => { await p.keyboard.press("Escape"); await wait(p, 400); };
 
@@ -49,7 +49,7 @@ const shut = async (p) => { await p.keyboard.press("Escape"); await wait(p, 400)
   const g1 = await gear(p);
   // 1. no 「一覧を名前だけにして、…」; the switch kept; お知らせ next, no gap
   ok(!WORDS.test(g1.text), "1. no 「一覧を名前だけにして、たくさんの項目が一度に見えるようにします。」 in the gear", g1);
-  ok(good(g1), "1. コンパクト表示's switch kept; the お知らせ heading right after it (no gap, nothing empty); できた項目を下へ's words kept", g1);
+  ok(good(g1), "1. コンパクト表示's switch kept; the お知らせ heading right after it (no gap, nothing empty); right after できた項目を下へ", g1);
   // 2. it still works: on makes the list compact, kept with the account; off brings it back
   await p.locator("#rt4CompactOn").click(); await wait(p, 500);
   const on2 = { kept: await compactOn(p), list: await listCompact(p), g: await look(p) };
