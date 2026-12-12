@@ -14217,7 +14217,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const ym = periodMonthOf(j, todayKey), mo = `${Number(ym.slice(5))}月分`, ph = (w) => el("span", { class: "phrase" }, w), pairs = jobPairs(j);
     return pairs.flatMap((x, i) => {
       const p = payPeriod(j, ym, pairs.length > 1 ? x.n : 0), w = pairs.length > 1 ? `${mo}・${i + 1}回目` : mo;
-      return p.payday ? [ph(`${w}（${fmtMD(p.start)}〜${fmtMD(p.end)}）は、`), ph(`${fmtMDW(p.payday)}に入ります。`)] : [ph(`${w}は、`), ph(`${fmtMD(p.start)}〜${fmtMD(p.end)}に働いた分です。`)];
+      // (with no 給料日, its words 「○月分は、○/○〜○/○に働いた分です。」: taken out at the user's call, 2026-12-12,
+      // tools/REMOVED.md; with nothing left to say, the line is hidden, so no gap is left under the form)
+      return p.payday ? [ph(`${w}（${fmtMD(p.start)}〜${fmtMD(p.end)}）は、`), ph(`${fmtMDW(p.payday)}に入ります。`)] : [];
     });
   }
   function renderJobForms() {
@@ -14255,7 +14257,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           recRow("給料日", pay),
           recRow("2回目の締め日", cut2, { opt: true }),
           recRow("2回目の給料日", pay2, { opt: true })),
-        el("p", { class: "group-foot job-when" }, jobWhen(j)),
+        el("p", { class: "group-foot job-when", hidden: !jobWhen(j).length }, jobWhen(j)),
         el("div", { class: "label-tools" }, bt9EndButton(j), el("button", { type: "button", class: "link-btn danger", onclick: () => dropJob(j.id) }, many ? `「${j.name || "バイト先"}」を削除` : "このバイト先を削除")));
     }));
     const wall = $("jobWall");
@@ -14272,7 +14274,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   $("jobGroup").addEventListener("input", (ev) => {
     const f = ev.target.closest(".job-edit"), j = f && jobList().find((x) => x.id === f.dataset.job);
-    if (j) setChildren(f.querySelector(".job-when"), jobWhen(jobFromForm(f, j)));
+    if (j) { const w = f.querySelector(".job-when"), say = jobWhen(jobFromForm(f, j)); setChildren(w, say); w.hidden = !say.length; }
     clearTimeout(jobSaveTimer); jobSaveTimer = setTimeout(saveJobs, 600);
   });
   $("jobGroup").addEventListener("change", () => { clearTimeout(jobSaveTimer); jobSaveTimer = setTimeout(saveJobs, 300); });
@@ -25069,7 +25071,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 13:31"; // 28fa8c97 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 13:35"; // 67516504 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
