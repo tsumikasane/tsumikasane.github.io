@@ -15236,13 +15236,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("button", { type: "button", class: "icon-btn", "aria-label": "次の月", disabled: ym >= cur, onclick: () => step(1) }, icon("next", 20)));
     const cells = [...Array.from({ length: 7 }, (_, i) => el("span", { class: "excal-wd", "aria-hidden": "true" }, WD[(ws + i) % 7])),
       ...Array.from({ length: lead }, () => el("span", { class: "excal-pad" }))];
-    let all = 0, rests = 0;
+    let rests = 0; // (ぜんぶできた日's count, its words under the key: taken out at the user's call, 2026-12-12)
     for (let i = 1; i <= n; i++) {
       const d = `${ym}-${pad(i)}`;
       if (d > todayKey || d < first) { cells.push(el("span", { class: "rtc-d bare" }, el("span", { class: "dn" }, String(i)))); continue; }
       const st = rtDayState(d, list), rest = rtRest(d), k = st.items.length, m = st.done.length;
       const lv = !k || !m ? 0 : st.all ? 4 : m / k > 2 / 3 ? 3 : m / k > 1 / 3 ? 2 : 1;
-      if (st.all) all++;
       if (rest) rests++;
       cells.push(el("button", { type: "button", class: `rtc-d lv${lv}` + (rest && !m ? " rest" : "") + (d === todayKey ? " today" : "") + (d === viewDate ? " on" : ""),
         "aria-label": `${fmtMDW(d)}${rest ? "（お休み）" : ""} ` + (k ? (st.all ? "ぜんぶできた" : `${m} / ${k} 項目`) : "項目なし"),
@@ -15252,7 +15251,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren($("rtCal"), cells);
     rt4CalPrint(); // (その4 ⑦ この月のチェック表を印刷)
     setChildren($("rtCalKey"), el("span", { class: "excal-steps" }, [["〜33%", 1], ["〜66%", 2], ["67%〜", 3], ["ぜんぶ", 4]].map(([w, lv]) => el("span", { class: "excal-step" }, el("i", { class: `rtc-sw lv${lv}` }), w))),
-      el("p", { class: "sub" }, el("span", { class: "phrase" }, keepUnits(`ぜんぶできた日 ${all} 日`)), rests ? el("span", { class: "phrase" }, keepUnits(`・お休み ${rests} 日`)) : null));
+      // (「ぜんぶできた日 ○ 日」 under it: taken out at the user's call, 2026-12-12, tools/REMOVED.md; お休み's days kept)
+      rests ? el("p", { class: "sub" }, el("span", { class: "phrase" }, keepUnits(`お休み ${rests} 日`))) : null);
   }
   // ③ each item's record: the last 30 days (not counting days it wasn't there, お休みの日, or today till it is done), the
   // days in a row now and at most, and every day it was done
@@ -25008,7 +25008,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 16:20"; // d7a1aad6 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 16:26"; // a65b2eba (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
