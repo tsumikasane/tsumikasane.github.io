@@ -2,7 +2,8 @@
 // 次の勤務までが、この時間より短いと、勤務の一覧に出ます（11時間がめやすです。空にすると出しません）。」機能を削除して」):
 // バイトの設定 has no 勤務と勤務のあいだ (its heading, これより短いと知らせる・時間 and words), and no gap where it was:
 // 休憩の目安, then 週のはじめのお知らせ, spaced as the other groups (休憩の目安 taken out too, 2026-12-12, baitonorest:
-// 家を出る時刻と、前の晩のお知らせ's words now). A shift put in soon after another: it goes in, and
+// 家を出る時刻と、前の晩のお知らせ's words now, or its switches
+// when its words are hidden, 2026-12-12). A shift put in soon after another: it goes in, and
 // 「前の勤務の終わりから ○ です。休む時間が ○ 時間より短くなります」 is not said. Kept: the hours saved (gap) stay when
 // another setting is changed. 320 wide and dark too; no errors; the real notification server never asked.
 const { chromium } = require("playwright");
@@ -30,13 +31,14 @@ async function device(b, o = {}) {
 // the settings around where it was
 const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), rest = document.getElementById("bt7AlarmFoot"), week = h("週のはじめのお知らせ"); // (bt4RestForm till 2026-12-12)
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), af = document.getElementById("bt7AlarmFoot"), week = h("週のはじめのお知らせ"); // (bt4RestForm till 2026-12-12)
+  const rest = af && af.hidden ? document.getElementById("bt7AlarmForm") : af; // (its words, while both are off, taken out 2026-12-12: the foot hidden)
   const wf = document.getElementById("bt11WeekFoot"), cut = h("締め日のお知らせ");
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   return { open: !!dlg, ids: ["bt11Gap", "bt11GapForm"].filter((id) => document.getElementById(id)),
     head: heads.some((x) => x.textContent.includes("勤務と勤務のあいだ")), words: !!dlg && /これより短いと|11時間がめやす|前の日の勤務の終わりから/.test(dlg.innerText),
     kept: !!rest && !!week && !!document.getElementById("bt11WeekOn") && !!document.getElementById("bt11WeekAt") && !!wf && wf.textContent.length > 0,
-    after: !!rest && rest.nextElementSibling === week, gap: gap(rest, week), other: gap(wf, cut),
+    after: !!af && af.nextElementSibling === week && (rest === af || rest.nextElementSibling === af), gap: gap(rest, week), other: gap(wf, cut),
     wide: document.documentElement.scrollWidth > innerWidth };
 });
 
