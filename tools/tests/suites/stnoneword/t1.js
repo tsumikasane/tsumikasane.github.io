@@ -4,6 +4,7 @@
 // alone; 320 dark, no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { URL0, P, phone, seed } = require("./lib");
+const { goDay } = require("../rtdaywheel/pick"); // (勉強's 前日: taken out at the user's call, 2026-12-12; its day picked on the wheels)
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const at = (s) => new Date(s + "+09:00");
@@ -43,7 +44,7 @@ const card = (p) => p.evaluate(() => {
   c = await card(p);
   ok(c.shown && c.n === 1 && c.none && c.text === "" && !c.words, "3. taken away: the empty card again, no words", c);
   // 4. the day with a record (12/10): its record alone
-  for (let i = 0; i < 2; i++) { await p.click('#sec-study .datenav button.navbtn:has-text("前日")'); await p.waitForTimeout(500); }
+  await goDay(p, "2026-12-10", "#sec-study");
   c = await card(p);
   ok(c.n === 1 && !c.none && /45 分/.test(c.text) && /単語/.test(c.text), "4. 12/10: its record in the card", c);
   ok(p.errs.length === 0 && p.real.length === 0, "4. no errors, the real server never asked", { errs: p.errs, real: p.real });

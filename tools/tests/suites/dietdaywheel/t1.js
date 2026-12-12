@@ -97,8 +97,8 @@ async function device(b, opts = {}) {
 
   // 7. 日記's and 勉強's rows as before, ルーティーン's the day alone
   const others = { journal: await row(p, "#sec-journal"), study: await row(p, "#sec-study"), routine: await row(p, "#sec-routine") };
-  ok(others.journal === "button:前日|button.dp-btn:2026/12/04|button:翌日|span:きょう" && others.study === others.journal && others.routine === "button.dp-btn:2026/12/04",
-    "7. 日記's and 勉強's rows: 前日, the day, 翌日, きょう as before; ルーティーン's the day alone", others);
+  ok(others.journal === "button:前日|button.dp-btn:2026/12/04|button:翌日|span:きょう" && others.study === "button.dp-btn:2026/12/04" && others.routine === "button.dp-btn:2026/12/04",
+    "7. 日記's row: 前日, the day, 翌日, きょう as before; 勉強's and ルーティーン's the day alone (勉強's 前日, 翌日 and きょう taken out 2026-12-12)", others);
   // 8. the records as they were
   ok((await kept(p)) === KEPT, "8. the weights, the runs and the meals as they were", await kept(p));
   ok(!p.errs.length && !p.real.length, "no page errors, the real notification server never asked", { errs: p.errs, real: p.real });

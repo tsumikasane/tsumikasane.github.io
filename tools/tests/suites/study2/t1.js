@@ -2,6 +2,7 @@
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const D = require("./data");
+const { goDay } = require("../rtdaywheel/pick"); // (勉強's 前日: taken out at the user's call, 2026-12-12; its day picked on the wheels)
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const flat = (s) => (s ?? "").replace(/[\s　 ]+/g, "");
@@ -50,8 +51,8 @@ async function pickSubject(p, name) {
   ok(!(await txt(p, "#studyList")).includes("復習"), "no 復習 on its row", await txt(p, "#studyList"));
 
   // ③ a day with nothing: the last day studied before it, copied
-  await p.locator("#sec-study .datenav button", { hasText: "前日" }).click(); await p.waitForTimeout(500); // 11/13 has r1
-  await p.locator("#sec-study .datenav button", { hasText: "前日" }).click(); await p.waitForTimeout(500); // 11/12: none
+  await goDay(p, "2026-11-13", "#sec-study"); // 11/13 has r1
+  await goDay(p, "2026-11-12", "#sec-study"); // 11/12: none
   ok(await shown(p, "#st2Copy") && (await txt(p, "#st2Copy")).includes("11月10日（火）と同じにする"), "③ offered", await txt(p, "#st2Copy"));
   const kept3 = await keep(p);
   await p.click("#st2Copy button"); await p.waitForTimeout(600);

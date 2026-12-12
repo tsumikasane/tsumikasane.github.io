@@ -6,7 +6,8 @@
 // it as it was; opened by the keyboard and shut with Esc, the keyboard back on that page's day. ルーティーン's day on wheels
 // as before. A narrow screen too: no sideways scroll; no errors; the real notification server never asked. (ダイエット's
 // 前日 and 翌日 (からだ・運動・食事): taken out at the user's call, 2026-12-04, tools/REMOVED.md (dietdaywheel): its row the
-// day alone, and きょうへ on another day; its 11月27日 picked on the wheels)
+// day alone, and きょうへ on another day; its 11月27日 picked on the wheels. 勉強's 前日, 翌日 and きょう: taken out at the
+// user's call too, 2026-12-12, tools/REMOVED.md (stnodaystep): its row the day alone as ダイエット's)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { goDay, dayOn } = require("../rtdaywheel/pick");
@@ -50,7 +51,7 @@ async function device(b, opts = {}) {
     ["diet", "#sec-diet", "からだ", false, "61.4", "61.9"],
     ["study", "#sec-study", "勉強", true, "関係代名詞", "不定詞"]]) {
     const p = await device(b);
-    const steps = tab !== "diet"; // (ダイエット's 前日 and 翌日: taken out 2026-12-04)
+    const steps = tab === "journal"; // (ダイエット's 前日 and 翌日: taken out 2026-12-04; 勉強's 前日, 翌日 and きょう: 2026-12-12)
     const rowToday = steps ? "button:前日|button.dp-btn:2026/12/03|button:翌日" + (rel ? "|span:きょう" : "") : "button.dp-btn:2026/12/03";
     await seed(p, DATA, tab); await wait(p, 1000);
     // 1. today: 前日, the day, 翌日, きょう; no date field in any date row
@@ -73,7 +74,7 @@ async function device(b, opts = {}) {
     let s = await said[sec](p);
     ok(r === (steps ? "button:前日|button.dp-btn:2026/11/28|button:翌日|button:きょうへ" : "button.dp-btn:2026/11/28|button:きょうへ") && s.includes(d28) && !s.includes(d27),
       `4. ${name}: turned to 11月28日 and 完了: that day's (${d28}); ${steps ? "前日, the day, 翌日" : "the day"}, きょうへ`, { r, s: s.slice(0, 120) });
-    // 5. 前日, 翌日 and きょうへ as before (ダイエット's 11月27日 on the wheels, its 前日 and 翌日 taken out 2026-12-04)
+    // 5. 前日, 翌日 and きょうへ as before (ダイエット's and 勉強's 11月27日 on the wheels, their 前日 and 翌日 taken out)
     if (steps) {
       await p.click(sec + ' .datenav button.navbtn:has-text("前日")'); await wait(p, 600);
       s = await said[sec](p);
@@ -106,7 +107,7 @@ async function device(b, opts = {}) {
   // ---- 8. a narrow screen (320): the rows and the wheels fit, no sideways scroll
   const n = await device(b, { viewport: { width: 320, height: 640 } });
   await seed(n, DATA, "study"); await wait(n, 900);
-  await n.click('#sec-study .datenav button.navbtn:has-text("前日")'); await wait(n, 600);
+  await goDay(n, "2026-12-02", "#sec-study"); // (勉強's 前日: taken out 2026-12-12)
   const nr = await n.evaluate(() => ({ wide: document.documentElement.scrollWidth > innerWidth, kids: [...document.querySelectorAll("#sec-study .datenav > *")].every((x) => { const r = x.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }) }));
   await n.click("#sec-study .datenav .dp-btn"); await wait(n, 700);
   const nw = await wheels(n);

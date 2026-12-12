@@ -134,12 +134,13 @@ async function device(b, hm = "10:00", opts = {}) {
   ok(g.head === "10月31日（土）のルーティーン" && g.text === "2026/10/31", "12. turned to 2026-10-31 and 完了: that day", g);
 
   // 13. the other pages' date rows: 前日, the day as here (on wheels since 2026-12-03, the user's call: the date field
-  // before), 翌日 and きょうへ; ダイエット's the day and きょうへ (its 前日 and 翌日 taken out at the user's call, 2026-12-04)
+  // before), 翌日 and きょうへ; ダイエット's the day and きょうへ (its 前日 and 翌日 taken out at the user's call, 2026-12-04), and
+  // 勉強's the same (its 前日, 翌日 and きょう taken out at the user's call, 2026-12-12)
   const others = await p.evaluate(() => ["#sec-journal", "#sec-diet", "#sec-study"].map((s) => { const n = document.querySelector(s + " .datenav");
     return n ? [...n.children].map((x) => x.tagName.toLowerCase() + (x.classList.contains("dp-btn") ? ".dp-btn" : "") + ":" + (x.type === "date" ? x.value : x.textContent.trim())).join("|") : null; }));
-  ok([others[0], others[2]].every((x) => x && x.startsWith("button:前日|button.dp-btn:2026/10/31|button:翌日")) && others.every((x) => x && x.endsWith("button:きょうへ"))
-    && others[1] === "button.dp-btn:2026/10/31|button:きょうへ",
-    "13. 日記・勉強's date rows: 前日, the day on wheels, 翌日 (and きょうへ); ダイエット's the day on wheels and きょうへ", others);
+  ok(others[0] && others[0].startsWith("button:前日|button.dp-btn:2026/10/31|button:翌日") && others[0].endsWith("button:きょうへ")
+    && others[1] === "button.dp-btn:2026/10/31|button:きょうへ" && others[2] === others[1],
+    "13. 日記's date row: 前日, the day on wheels, 翌日 (and きょうへ); ダイエット's and 勉強's the day on wheels and きょうへ", others);
   ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // ---- 14. a narrow screen (320): the field and the wheels fit, no sideways scroll; 日記's row: 前日, the day, 翌日, きょう

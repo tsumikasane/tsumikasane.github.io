@@ -390,8 +390,9 @@ section { display: flex; flex-direction: column; gap: var(--space-2); }
 /* ルーティーン's: its day alone (no 前日 and 翌日 before it, so the field lines up with the title), as the date field showed it
    (2026/12/03), pressed for it on wheels (the user's call, 2026-12-03); 日記・勉強's day too, between 前日 and 翌日 (the
    user's call, 2026-12-03: their date field before). ダイエット's (からだ・運動・食事) day alone too, its 前日 and 翌日 taken
-   out at the user's call (2026-12-04, tools/REMOVED.md; on wheels since 2026-12-03, between them) */
-#sec-routine .datenav, #sec-diet .datenav { margin-inline-start: 0; }
+   out at the user's call (2026-12-04, tools/REMOVED.md; on wheels since 2026-12-03, between them). 勉強's day alone too, its
+   前日, 翌日 and きょう taken out at the user's call (2026-12-12, tools/REMOVED.md) */
+#sec-routine .datenav, #sec-diet .datenav, #sec-study .datenav { margin-inline-start: 0; }
 .datenav .dp-btn { min-height: 44px; padding: 0 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--fg); font: inherit; line-height: 1.3; font-variant-numeric: tabular-nums; cursor: pointer; }
 .datenav .dp-btn:active { background: var(--fill-press); }
 .monthnav .cur { min-width: 6.5em; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -11503,6 +11504,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       // or きのう beside it, as からだ's had none: the user's call)
       if (nav.closest("#sec-diet")) {
         setChildren(nav, day(), toToday());
+        return;
+      }
+      // 勉強's (the user's call, 2026-12-12: 「「前日 翌日 きょう」を削除して」, tools/REMOVED.md): no 前日 and 翌日, nor きょう
+      // beside the day; the day alone, pressed for it on wheels as since 2026-12-03 (openDayPicker). きのう beside it on the
+      // day before, and きょうへ on another day, as before
+      if (nav.closest("#sec-study")) {
+        setChildren(nav, day(), rel && rel !== "きょう" ? el("span", { class: "rel" }, rel) : null, toToday());
         return;
       }
       setChildren(nav,
@@ -25062,7 +25070,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 20:01"; // 3c4bb637 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 20:14"; // 29bd3806 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;

@@ -3,6 +3,7 @@
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const D = require("./data");
+const { goDay, dayOn } = require("../rtdaywheel/pick"); // (勉強's 前日: taken out at the user's call, 2026-12-12; its day picked on the wheels)
 const out = process.argv[2] || __dirname;
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -96,7 +97,8 @@ async function pickSubject(p, name) {
   ok((await mode(p)) === "pause" && (await txt(p, "#stTmTime")) === "7:00", "② (7:00 again, paused)", await txt(p, "#stTimer"));
 
   // on another day shown too (what it measured goes in that day's 時間, as typed would)
-  await p.locator("#sec-study .datenav button", { hasText: "前日" }).click(); await p.waitForTimeout(500);
+  const shownDay = await dayOn(p, "#sec-study");
+  await goDay(p, new Date(Date.parse(shownDay + "T12:00:00Z") - 864e5).toISOString().slice(0, 10), "#sec-study");
   ok((await mode(p)) === "pause" && (await txt(p, "#stTmTime")) === "7:00", "② the day before shown: the timer as it is", await txt(p, "#stTimer"));
 
   // dark, and no width over the phone's
