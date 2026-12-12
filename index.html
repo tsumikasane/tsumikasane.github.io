@@ -24991,7 +24991,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 17:07"; // fd7b5d87 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 17:12"; // 79218f8d (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -61610,8 +61610,10 @@ ${parts.join("\n")}
     $("rt3WeekOn").checked = w.on;
     if (document.activeElement !== at) at.value = w.at;
     at.disabled = !w.on;
-    $("rt3WeekFoot").textContent = !w.on ? "週の終わりの日に、その週の達成率と、ぜんぶできた日の数をお知らせします。"
+    const foot = $("rt3WeekFoot");
+    foot.textContent = !w.on ? "" // (the words while off, 「週の終わりの日に、その週の達成率と、ぜんぶできた日の数をお知らせします。」: taken out, 2026-12-12)
       : st === "on" ? `毎週${WD[(weekStart() + 6) % 7]}曜日の ${w.at} に、この端末に届きます。` : pushWords(st).replace("通知アラーム", "お知らせ");
+    foot.hidden = !foot.textContent; // (nothing to say: no gap left)
     // (renderRt3Rests, ② お休みの予定's list: taken out, 2026-12-12)
   }
   function saveRt3Week(patch) { act(() => settings.set(RT3_WEEK, { ...rt3Week(), ...patch, updatedAt: Date.now() })); renderRt3Settings(); }

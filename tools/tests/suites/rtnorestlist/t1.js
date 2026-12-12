@@ -2,7 +2,7 @@
 // first 「「お休みの予定はありません。旅行やテスト期間などに。決めた日はお休みになり、連続は途切れません。ルーティーンの
 // お知らせも届きません。」機能を削除して」 (its list, each span with やめる, and the words under it), then 「「お休みの予定
 // はじめ おわり お休みにする」機能を削除して」 (its heading and form). None of it in the gear, nothing empty left where it
-// was (週のまとめ's words, before it, kept); the days set お休み before kept. After a reload, 320 wide and dark the same;
+// was (週のまとめ, before it, kept); the days set お休み before kept. After a reload, 320 wide and dark the same;
 // no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { at, phone, seed, P } = require("./lib");
@@ -25,23 +25,26 @@ async function device(b, o = {}) {
 }
 const rests = (p) => p.evaluate((P) => JSON.parse(localStorage.getItem(P + "routineDays") || "[]").filter((x) => x.rest).map((x) => x.date).sort().join(), P);
 const WORDS = /お休みの予定|お休みにする|旅行やテスト期間|お休みになり、連続は途切れません|ルーティーンのお知らせも届きません/;
-// the gear, open: none of お休みの予定; what follows 週のまとめ's words (where it was)
+// the gear, open: none of お休みの予定; what follows 週のまとめ (where it was; the words under 週のまとめ while off are gone
+// too, 2026-12-12, so the line under it is hidden then and passed over)
 const look = (p) => p.evaluate(() => {
-  const grp = document.getElementById("rtGroup"), foot = document.getElementById("rt3WeekFoot");
+  const grp = document.getElementById("rtGroup"), form = document.getElementById("rt3WeekForm");
   const shown = (e) => !!e && !e.closest("[hidden]") && e.getClientRects().length > 0;
-  const after = foot?.nextElementSibling, fb = foot?.getBoundingClientRect(), ab = after?.getBoundingClientRect();
+  let last = form; while (last?.nextElementSibling?.id === "rt3WeekFoot" && shown(last.nextElementSibling)) last = last.nextElementSibling;
+  let after = last?.nextElementSibling; while (after && !shown(after)) after = after.nextElementSibling;
+  const fb = last?.getBoundingClientRect(), ab = after?.getBoundingClientRect();
   return { text: grp.innerText, parts: ["rt3RestForm", "rt3RestFrom", "rt3RestTo", "rt3RestList"].filter((id) => document.getElementById(id)),
     heads: [...grp.querySelectorAll("h3.group-head")].map((h) => h.textContent.trim()),
     yame: [...grp.querySelectorAll("button")].filter((x) => /^(やめる|お休みにする)$/.test(x.textContent.trim()) && shown(x)).length,
-    foot: shown(foot) && !!foot.textContent.trim(),
+    form: shown(form),
     after: after ? { tag: after.tagName, cls: after.className, text: after.textContent.trim().slice(0, 16), gap: Math.round(ab.top - fb.bottom), h: Math.round(ab.height), shown: shown(after) } : null,
     empty: [...grp.children].filter((k) => shown(k) && k.getBoundingClientRect().height > 0 && !k.textContent.trim() && !k.querySelector("input,select,button,svg,img,li")).map((k) => k.tagName + "." + k.className),
     wide: document.documentElement.scrollWidth > innerWidth };
 });
-// none of it; after 週のまとめ's words, either nothing or something with words of its own at an ordinary distance
-const good = (g) => !WORDS.test(g.text) && !g.parts.length && !g.heads.includes("お休みの予定") && !g.yame && g.foot && !g.empty.length
+// none of it; after 週のまとめ, either nothing or something with words of its own at an ordinary distance
+const good = (g) => !WORDS.test(g.text) && !g.parts.length && !g.heads.includes("お休みの予定") && !g.yame && g.form && !g.empty.length
   && (!g.after || !g.after.shown || (g.after.h > 0 && g.after.text && g.after.gap >= 0 && g.after.gap <= 40)) && !g.wide;
-const gear = async (p) => { await p.click("#rtSettings"); await wait(p, 500); await p.locator("#rt3WeekFoot").scrollIntoViewIfNeeded(); await wait(p, 200); return look(p); };
+const gear = async (p) => { await p.click("#rtSettings"); await wait(p, 500); await p.locator("#rt3WeekForm").scrollIntoViewIfNeeded(); await wait(p, 200); return look(p); };
 const shut = async (p) => { await p.keyboard.press("Escape"); await wait(p, 400); };
 
 (async () => {
@@ -50,8 +53,8 @@ const shut = async (p) => { await p.keyboard.press("Escape"); await wait(p, 400)
   const g1 = await gear(p);
   // 1. no お休みの予定: no heading, no はじめ・おわり・お休みにする, no list (no 「お休みの予定はありません。」, no やめる), no words under it
   ok(!g1.parts.length && !g1.heads.includes("お休みの予定") && !g1.yame && !WORDS.test(g1.text), "1. no お休みの予定 in the gear (heading, はじめ・おわり・お休みにする, its list, the words under it)", g1);
-  // 2. nothing empty left where it was; 週のまとめ's words before it kept
-  ok(good(g1), "2. nothing empty where it was (週のまとめ's words kept, no gap)", g1);
+  // 2. nothing empty left where it was; 週のまとめ before it kept
+  ok(good(g1), "2. nothing empty where it was (週のまとめ kept, no gap)", g1);
   // 3. the days set before stay お休み
   ok((await rests(p)) === "2026-12-20,2026-12-21,2026-12-22", "3. the days set before (12/20〜12/22): still お休み", await rests(p));
   await shut(p);
