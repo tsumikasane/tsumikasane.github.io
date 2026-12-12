@@ -1,5 +1,6 @@
 // バイト (the user's call, 2026-12-12: 「「1か月に稼ぎたい額です。あといくら・あと何時間かが出ます。」の文言を削除して」):
-// バイトの設定's 月の目標 shows no such words, and no gap: its 目標, then 給料日のお知らせ, spaced as another group
+// バイトの設定's 月の目標 shows no such words, and no gap: its 目標, the last, nothing under it (給料日のお知らせ under it, spaced as another
+// group, till it was taken out at the user's call, 2026-12-12)
 // (1週間の上限's field, then 月の目標 (週のはじめのお知らせ's words, then 月の時間・週の日数の上限, till it was taken out, 2026-12-12; ページに出すカード before that), 締め日のお知らせ till it was taken out, 2026-12-12). Kept: the 目標 field and the amount set; the バイト page's 「○月分の
 // 目標 ○円・あと ○円（約 ○ 時間）」; a new amount is saved (after a reload too) and shown there. 320 wide and dark too; no
 // errors; the real notification server never asked.
@@ -26,12 +27,13 @@ async function device(b, o = {}) {
 }
 const look = (p) => p.evaluate((src) => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), aim = h("月の目標"), pay = h("給料日のお知らせ");
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), aim = h("月の目標");
   const form = document.getElementById("bt3AimForm"), wf = document.getElementById("bt11WeekFoot"), cut = h("月の目標"), oa = document.getElementById("bt3WeekForm") /* (1週間の上限's field, then 月の目標; 週のはじめのお知らせ's words, then 月の時間・週の日数の上限 (ページに出すカード till 2026-12-12), till it was taken out, 2026-12-12) */; // (締め日のお知らせ till 2026-12-12, tools/REMOVED.md)
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   return { open: !!dlg, words: !!dlg && new RegExp(src).test(dlg.innerText), kept: !!aim && !!form && !!document.getElementById("bt3Aim"),
     value: document.getElementById("bt3Aim") ? document.getElementById("bt3Aim").value : null,
-    after: !!form && form.nextElementSibling === pay, gap: gap(form, pay), other: gap(oa, cut),
+    after: !!form && [...form.parentElement.children].filter((e) => e.getClientRects().length).pop() === form, // (the last: 給料日のお知らせ under it till it was taken out, 2026-12-12)
+    gap: form ? Math.round(form.parentElement.getBoundingClientRect().bottom - form.getBoundingClientRect().bottom) : null, other: 0, between: gap(oa, cut),
     wide: document.documentElement.scrollWidth > innerWidth };
 }, WORDS.source);
 const page = (p) => p.evaluate(() => { const x = document.getElementById("bt3Aim2"); return x && !x.hidden ? x.textContent : ""; });
@@ -48,8 +50,8 @@ const page = (p) => p.evaluate(() => { const x = document.getElementById("bt3Aim
   const s2 = await look(p);
   ok(s2.open && !s2.words, "2. no 「1か月に稼ぎたい額です。あといくら・あと何時間かが出ます。」", s2);
   ok(s2.kept && s2.value === "30000", "2. 目標 kept, 30000", s2);
-  // 3. no gap: 目標, then 給料日のお知らせ, spaced as the others
-  ok(s2.after && s2.gap !== null && s2.other !== null && Math.abs(s2.gap - s2.other) <= 1, "3. 目標, then 給料日のお知らせ: spaced as the others", s2);
+  // 3. no gap: 目標, the last, nothing under it (給料日のお知らせ under it, spaced as the others, till it was taken out, 2026-12-12)
+  ok(s2.after && s2.gap !== null && s2.other !== null && Math.abs(s2.gap - s2.other) <= 1, "3. 目標, the last: nothing under it", s2);
   // 4. a new amount: saved (after a reload too) and shown on the バイト page
   await p.fill("#bt3Aim", "40000"); await p.press("#bt3Aim", "Tab"); await wait(p, 500);
   const v4 = await setting(p, "bt3");

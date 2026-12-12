@@ -5,6 +5,8 @@
 // setting is changed, after a reload too. 320 wide and dark too; no errors; the real notification server never asked. (What
 // it sent on the week's first day: none, in baito11.)
 // (2026-12-12: 家を出る時刻と、前の晩のお知らせ taken out too, at the user's call: 給料日のお知らせ the last in バイトの設定, nothing under it; the other setting changed is 給料日のお知らせ's お知らせ now.)
+// (2026-12-12: 給料日のお知らせ taken out too, at the user's call: 月の目標 the last, nothing under it; the other setting changed
+// is 出勤前のお知らせ's お知らせ now.)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -29,12 +31,12 @@ async function device(b, o = {}) {
 // the settings
 const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), g = document.getElementById("jobGroup"), heads = [...document.querySelectorAll("h3.group-head")];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), form = document.getElementById("bt3PayForm"), af = document.getElementById("bt3PayFoot"); // (bt7AlarmForm and bt7AlarmFoot, 家を出る時刻と、前の晩のお知らせ's, till it was taken out, 2026-12-12)
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), form = document.getElementById("bt3AimForm"); // (月の目標, the last now: 給料日のお知らせ's bt3PayForm and bt3PayFoot till it was taken out, 2026-12-12; bt7AlarmForm and bt7AlarmFoot before that)
   const shown = g ? [...g.children].filter((e) => e.getClientRects().length) : [], last = shown[shown.length - 1];
   return { open: !!dlg, ids: ["bt11WeekForm", "bt11WeekOn", "bt11WeekAt", "bt11WeekFoot"].filter((id) => document.getElementById(id)),
     head: heads.some((x) => x.textContent.includes("週のはじめのお知らせ")), words: !!dlg && /週のはじめ（|その週のシフトと時間|毎週.曜日の/.test(dlg.innerText),
-    kept: ["bt3PayOn", "bt3PayAt"].every((id) => document.getElementById(id)) && !!h("給料日のお知らせ"),
-    last: last === form && !!af && af.hidden, end: last ? Math.round(g.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom) : null,
+    kept: !!document.getElementById("bt3Aim") && !!h("月の目標") && !!h("出勤前のお知らせ"),
+    last: !!form && last === form, end: last ? Math.round(g.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom) : null,
     wide: document.documentElement.scrollWidth > innerWidth };
 });
 
@@ -42,17 +44,17 @@ const look = (p) => p.evaluate(() => {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. バイトの設定: no 週のはじめのお知らせ (heading, お知らせ, 時刻, words); 給料日のお知らせ kept (家を出る時刻と、前の晩のお知らせ too, till it was taken out, 2026-12-12)
+  // 1. バイトの設定: no 週のはじめのお知らせ (heading, お知らせ, 時刻, words); 月の目標 and 出勤前のお知らせ kept (給料日のお知らせ and 家を出る時刻と、前の晩のお知らせ too, till they were taken out, 2026-12-12)
   await p.click("#moneySettings"); await wait(p, 600);
   const s1 = await look(p);
   ok(s1.open && !s1.ids.length && !s1.head && !s1.words, "1. no 週のはじめのお知らせ (heading, お知らせ, 時刻, words)", s1);
-  ok(s1.kept, "1. 給料日のお知らせ kept", s1);
-  // 2. no gap: 給料日のお知らせ's switch and 時刻 the last, nothing under them (家を出る時刻と、前の晩のお知らせ's switches till it was taken out, 2026-12-12)
-  ok(s1.last && s1.end === 0, "2. 給料日のお知らせ, the last: nothing under it", s1);
-  // 3. another setting changed (給料日のお知らせ's お知らせ on; 前の晩 till it was taken out, 2026-12-12): bt11's weekOn and weekAt stay saved, after a reload too
-  await p.click("#bt3PayOn"); await wait(p, 500);
-  const e3 = await setting(p, "bt3"), w3 = await setting(p, "bt11");
-  ok(e3 && e3.payOn === true, "3. 給料日のお知らせ's お知らせ saved", e3);
+  ok(s1.kept, "1. 月の目標 and 出勤前のお知らせ kept", s1);
+  // 2. no gap: 月の目標 the last, nothing under it (給料日のお知らせ's switch and 時刻 till it was taken out, 2026-12-12; 家を出る時刻と、前の晩のお知らせ's switches before that)
+  ok(s1.last && s1.end === 0, "2. 月の目標, the last: nothing under it", s1);
+  // 3. another setting changed (出勤前のお知らせ's お知らせ on; 給料日のお知らせ's and 前の晩 till they were taken out, 2026-12-12): bt11's weekOn and weekAt stay saved, after a reload too
+  await p.click("#bt2BeforeOn"); await wait(p, 500);
+  const e3 = await setting(p, "bt2Before"), w3 = await setting(p, "bt11");
+  ok(e3 && e3.on === true, "3. 出勤前のお知らせ's お知らせ saved", e3);
   ok(w3 && w3.weekOn === true && w3.weekAt === "07:30" && w3.gap === 9, "3. 週のはじめのお知らせ's values (on, 07:30) stay saved", w3);
   await p.keyboard.press("Escape"); await wait(p, 400);
   await p.reload(); await wait(p, 900);

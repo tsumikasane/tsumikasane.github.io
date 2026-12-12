@@ -7,6 +7,7 @@
 // (2026-12-12: 月の時間・週の日数の上限 taken out too, at the user's call: 週のはじめのお知らせ's words the last in バイトの設定, nothing under them.)
 // (2026-12-12: 週のはじめのお知らせ taken out too, at the user's call: 家を出る時刻と、前の晩のお知らせ the last in バイトの設定, nothing under it; the other setting changed is 前の晩 now.)
 // (2026-12-12: 家を出る時刻と、前の晩のお知らせ taken out too, at the user's call: 給料日のお知らせ the last in バイトの設定, nothing under it; the other setting changed is 給料日のお知らせ's お知らせ now.)
+// (2026-12-12: 給料日のお知らせ taken out too, at the user's call: 月の目標 the last in バイトの設定, nothing under it; the other setting changed is 出勤前のお知らせ's お知らせ now.)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -30,10 +31,10 @@ async function device(b, o = {}) {
 // the settings around where it was
 const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), tf = (document.getElementById("bt3PayFoot")?.hidden === false ? document.getElementById("bt3PayFoot") : document.getElementById("bt3PayForm")) /* (給料日のお知らせ, the last now: bt7AlarmForm, 家を出る時刻と、前の晩のお知らせ's, till it was taken out, 2026-12-12) */ /* (bt11WeekFoot, 週のはじめのお知らせ's words, till 2026-12-12) */, cards = null /* (the last now: 月の時間・週の日数の上限 till it was taken out, 2026-12-12; ページに出すカード before that) */; // (bt14WallFoot, then bt12CutFoot, till 2026-12-12)
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), tf = document.getElementById("bt3AimForm") /* (月の目標, the last now: bt3PayForm, 給料日のお知らせ's, till it was taken out, 2026-12-12; bt7AlarmForm, 家を出る時刻と、前の晩のお知らせ's, before that) */ /* (bt11WeekFoot, 週のはじめのお知らせ's words, till 2026-12-12) */, cards = null /* (the last now: 月の時間・週の日数の上限 till it was taken out, 2026-12-12; ページに出すカード before that) */; // (bt14WallFoot, then bt12CutFoot, till 2026-12-12)
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   const end = (a) => a ? Math.round(a.parentElement.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom) : null; // (the space under the last)
-  const lastShown = (a) => !!a && [...a.parentElement.children].filter((e) => e.getClientRects().length).pop() === a; // (the last one shown: 給料日のお知らせ's switch and 時刻, its words hidden while off)
+  const lastShown = (a) => !!a && [...a.parentElement.children].filter((e) => e.getClientRects().length).pop() === a; // (the last one shown: 月の目標's form)
   return { open: !!dlg, ids: ["bt16PassChk", "bt16PassForm", "bt16PassFoot"].filter((id) => document.getElementById(id)),
     head: heads.some((x) => x.textContent.includes("定期券の期限のお知らせ")), words: !!dlg && /3日前と当日|定期券の期限のお知らせ/.test(dlg.innerText),
     next: lastShown(tf), tentWords: tf ? tf.textContent : null, gap: end(tf), other: 0 /* (nothing under it, as under 月の時間・週の日数の上限's words till it was taken out, 2026-12-12) */,
@@ -51,14 +52,14 @@ const look = (p) => p.evaluate(() => {
   await p.click("#moneySettings"); await wait(p, 600);
   const s2 = await look(p);
   ok(s2.open && !s2.ids.length && !s2.head && !s2.words, "2. no 定期券の期限のお知らせ (heading, switch, words)", s2);
-  ok(s2.next && s2.tentWords && s2.gap !== null && s2.other !== null && Math.abs(s2.gap - s2.other) <= 1, "2. 給料日のお知らせ, the last: nothing under it (週のはじめのお知らせ's words till it was taken out, 2026-12-12)", s2);
+  ok(s2.next && s2.tentWords && s2.gap !== null && s2.other !== null && Math.abs(s2.gap - s2.other) <= 1, "2. 月の目標, the last: nothing under it (週のはじめのお知らせ's words till it was taken out, 2026-12-12)", s2);
   // 3. a job's 定期券の期限 kept in バイト先の設定
   const pass = await p.evaluate(() => document.querySelector('#jobForms [data-job="j1"] [data-f="pass"]')?.value);
   ok(pass === "2026-11-28", "3. 定期券の期限 kept in バイト先の設定", pass);
-  // 4. settings saved again (給料日のお知らせ's お知らせ switched (家を出る時刻と、前の晩のお知らせ's 前の晩 till 2026-12-12; 週のはじめのお知らせ till it was taken out, 2026-12-12); a card put away, till カードを選ぶ was taken out, 2026-12-12): passChk stays saved on
-  const w0 = await setting(p, "bt3");
-  await p.click("#bt3PayOn"); await wait(p, 500);
-  const w4 = await setting(p, "bt3"), s4 = await setting(p, "bt16");
+  // 4. settings saved again (出勤前のお知らせ's お知らせ switched (家を出る時刻と、前の晩のお知らせ's 前の晩 till 2026-12-12; 週のはじめのお知らせ till it was taken out, 2026-12-12); a card put away, till カードを選ぶ was taken out, 2026-12-12): passChk stays saved on
+  const w0 = await setting(p, "bt2Before");
+  await p.click("#bt2BeforeOn"); await wait(p, 500);
+  const w4 = await setting(p, "bt2Before"), s4 = await setting(p, "bt16");
   ok(JSON.stringify(w4) !== JSON.stringify(w0) && s4 && s4.passChk === true && JSON.stringify(s4.hide) === "[]", "4. settings saved again: passChk stays saved", { w0, w4, s4 });
   ok(!p.errs.length && !p.real.length, "4. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();

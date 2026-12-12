@@ -7,6 +7,7 @@
 // too; no errors; the real notification server never asked.
 // (2026-12-12: 週のはじめのお知らせ taken out too, at the user's call: 家を出る時刻と、前の晩のお知らせ the last in バイトの設定, nothing under it; the other setting changed is 前の晩 now.)
 // (2026-12-12: 家を出る時刻と、前の晩のお知らせ taken out too, at the user's call: 給料日のお知らせ the last in バイトの設定, nothing under it; the other setting changed is 給料日のお知らせ's お知らせ now.)
+// (2026-12-12: 給料日のお知らせ taken out too, at the user's call: 月の目標 the last in バイトの設定, nothing under it; the other setting changed is 出勤前のお知らせ's お知らせ now.)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -37,11 +38,11 @@ const page = (p) => p.evaluate(() => {
 // the settings around where it was
 const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), wf = (document.getElementById("bt3PayFoot")?.hidden === false ? document.getElementById("bt3PayFoot") : document.getElementById("bt3PayForm")) /* (給料日のお知らせ, the last now: bt7AlarmForm, 家を出る時刻と、前の晩のお知らせ's, till it was taken out, 2026-12-12) */; // (the last one shown: 給料日のお知らせ's switch and 時刻, its words hidden while off; 週のはじめのお知らせ's words till it was taken out, 2026-12-12; then 月の時間・週の日数の上限 before that)
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), wf = document.getElementById("bt3AimForm") /* (月の目標, the last now: bt3PayForm, 給料日のお知らせ's, till it was taken out, 2026-12-12; bt7AlarmForm, 家を出る時刻と、前の晩のお知らせ's, before that) */; // (the last one shown: 月の目標's switch and 時刻, its words hidden while off; 週のはじめのお知らせ's words till it was taken out, 2026-12-12; then 月の時間・週の日数の上限 before that)
   const end = (a) => a ? Math.round(a.parentElement.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom) : null; // (the space under the last)
   return { open: !!dlg, ids: ["bt16CardsBox", "bt16Cards", "bt16CardsHead"].filter((id) => document.getElementById(id)),
     head: heads.some((x) => x.textContent.includes("ページに出すカード")), words: !!dlg && /カードを選ぶ|使わないカードをしまう|バイトのページが短く/.test(dlg.innerText),
-    kept: !!h("給料日のお知らせ") && !!document.getElementById("bt3PayOn"),
+    kept: !!h("月の目標") && !!document.getElementById("bt3Aim"),
     after: !!wf && [...wf.parentElement.children].filter((e) => e.getClientRects().length).pop() === wf, gap: end(wf), other: 0, // (as under 月の時間・週の日数の上限's words till it was taken out, 2026-12-12)
     wide: document.documentElement.scrollWidth > innerWidth };
 });
@@ -54,18 +55,18 @@ const look = (p) => p.evaluate(() => {
   const g1 = await page(p);
   ok(!g1.link && !g1.rule, "1. no 「ページに出すカードを選ぶ」, no rule to hide cards", g1);
   ok(g1.cal && g1.alarms, "1. 勤務カレンダー and これから届くお知らせ (put away before) show", g1);
-  // 2. バイトの設定: no ページに出すカード; 給料日のお知らせ kept (週のはじめのお知らせ and 月の時間・週の日数の上限 till they were taken out too, 2026-12-12)
+  // 2. バイトの設定: no ページに出すカード; 月の目標 kept (週のはじめのお知らせ and 月の時間・週の日数の上限 till they were taken out too, 2026-12-12)
   await p.click("#moneySettings"); await wait(p, 600);
   const s2 = await look(p);
   ok(s2.open && !s2.ids.length && !s2.head && !s2.words, "2. no ページに出すカード (heading, カードを選ぶ, words)", s2);
-  ok(s2.kept, "2. 給料日のお知らせ kept", s2);
-  // 3. no gap: 給料日のお知らせ, the last, nothing under it (週のはじめのお知らせ's words till it was taken out, 2026-12-12; then 月の時間・週の日数の上限 before that)
-  ok(s2.after && s2.gap !== null && Math.abs(s2.gap - s2.other) <= 1, "3. 給料日のお知らせ, the last: nothing under it", s2);
-  // 4. another setting changed (給料日のお知らせ's お知らせ on (家を出る時刻と、前の晩のお知らせ's 前の晩 till it was taken out, 2026-12-12); 週のはじめのお知らせ till it was taken out, 2026-12-12): what was put away stays saved, after a reload too
-  const c0 = await setting(p, "bt3");
-  await p.click("#bt3PayOn"); await wait(p, 500);
-  const c4 = await setting(p, "bt3");
-  ok(c4 && !!c4.payOn !== !!(c0 && c0.payOn), "4. 給料日のお知らせ's お知らせ changed", { c0, c4 });
+  ok(s2.kept, "2. 月の目標 kept", s2);
+  // 3. no gap: 月の目標, the last, nothing under it (週のはじめのお知らせ's words till it was taken out, 2026-12-12; then 月の時間・週の日数の上限 before that)
+  ok(s2.after && s2.gap !== null && Math.abs(s2.gap - s2.other) <= 1, "3. 月の目標, the last: nothing under it", s2);
+  // 4. another setting changed (出勤前のお知らせ's お知らせ on (家を出る時刻と、前の晩のお知らせ's 前の晩 till it was taken out, 2026-12-12); 週のはじめのお知らせ till it was taken out, 2026-12-12): what was put away stays saved, after a reload too
+  const c0 = await setting(p, "bt2Before");
+  await p.click("#bt2BeforeOn"); await wait(p, 500);
+  const c4 = await setting(p, "bt2Before");
+  ok(c4 && !!c4.on !== !!(c0 && c0.on), "4. 出勤前のお知らせ's お知らせ changed", { c0, c4 });
   await p.keyboard.press("Escape"); await wait(p, 500);
   await p.reload(); await wait(p, 900);
   const k4 = await setting(p, "bt16");

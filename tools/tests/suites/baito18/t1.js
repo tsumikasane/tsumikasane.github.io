@@ -43,11 +43,12 @@ async function open(b, data = DATA) {
   // tools/REMOVED.md; the months' bars stay)
   const yr2 = await p.evaluate(() => document.getElementById("bt2Year")?.innerText.replace(/\s+/g, " ") || "");
   ok(yr2.includes("2026年の月ごとの給料") && !yr2.includes("このペース") && !yr2.includes("年末までに") && !yr2.includes("見通し"), "the year's pay by the month, without このペース…年末までに", yr2);
-  // the お知らせ: each 給料日 (締め日のお知らせ: taken out at the user's call, 2026-12-12, tools/REMOVED.md: none, though bt12's
-  // cutOn stays saved on)
+  // the お知らせ (給料日のお知らせ, each 給料日 till then, and 締め日のお知らせ: taken out at the user's call, 2026-12-12,
+  // tools/REMOVED.md): none, though bt3's payOn and bt12's cutOn stay saved on (the 給料日 themselves: W("parts") above)
   const al = await W(p, "alarms", Date.parse("2026-11-20T12:00:00+09:00"));
-  const tags = al.map((a) => a.tag).filter((t) => /^bt(3-pay|12-cut):j1:/.test(t)).sort();
-  ok(JSON.stringify(tags) === JSON.stringify(["bt3-pay:j1:2026-11-25", "bt3-pay:j1:2026-12-10", "bt3-pay:j1:2026-12-25"]), "給料日のお知らせ: each; 締め日のお知らせ: none (taken out 2026-12-12)", tags);
+  const tags = al.filter((a) => /^bt(3-pay|12-cut):/.test(a.tag) || /給料日|締め日/.test(a.title || "")).map((a) => a.tag).sort();
+  const b3 = await setting(p, "bt3");
+  ok(!tags.length && b3 && b3.payOn === true, "給料日のお知らせ and 締め日のお知らせ: none (taken out 2026-12-12); bt3's payOn stays saved", { tags, b3 });
   // 収入に入れる: the first part's, under its own key; the second's still to go in
   await p.click('#jobSum .job-block[data-pay="j1|2026-11"] .job-act'); await p.waitForTimeout(500);
   ok((await p.inputValue("#exAmount")) === "8000" && (await p.inputValue("#exDate")) === "2026-11-25", "収入に入れる: 8,000円 on 11/25", [await p.inputValue("#exAmount"), await p.inputValue("#exDate")]);

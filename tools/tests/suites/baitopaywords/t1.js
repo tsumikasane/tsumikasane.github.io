@@ -4,6 +4,8 @@
 // Kept: the switch (お知らせ) and 時刻; turned on, it is saved (after a reload too) and the foot says how it is sent; turned
 // off again, the foot is hidden again. 320 wide and dark too; no errors; the real notification server never asked.
 // (2026-12-12: 家を出る時刻と、前の晩のお知らせ taken out too, at the user's call: 給料日のお知らせ the last in バイトの設定, nothing under it.)
+// (2026-12-12: 給料日のお知らせ itself taken out too, at the user's call (its switch, 時刻 and foot; baitonopayalarm): the words
+// stay gone, with all of it; 月の目標 the last, nothing under it. The on/off steps went with the switch.)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -26,16 +28,12 @@ async function device(b, o = {}) {
   return p;
 }
 const look = (p) => p.evaluate((src) => {
-  const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), pay = h("給料日のお知らせ"), week = null /* (the last now: 家を出る時刻と、前の晩のお知らせ came next till it was taken out, 2026-12-12) */;
-  const form = document.getElementById("bt3PayForm"), af = document.getElementById("bt3PayFoot");
-  const wf = document.getElementById("bt11WeekFoot"), cut = h("月の目標"), oa = document.getElementById("bt3WeekForm") /* (1週間の上限's field, then 月の目標; 週のはじめのお知らせ's words, then 月の時間・週の日数の上限 (ページに出すカード till 2026-12-12), till it was taken out, 2026-12-12) */; // (締め日のお知らせ till 2026-12-12, tools/REMOVED.md)
-  const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
-  const last = af && !af.hidden ? af : form;
-  const end = (a) => a ? Math.round(a.parentElement.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom) : null; // (the space under the last)
-  return { open: !!dlg, words: !!dlg && new RegExp(src).test(dlg.innerText), hidden: !!af && af.hidden, foot: af ? af.textContent : null,
-    kept: !!pay && !!form && ["bt3PayOn", "bt3PayAt"].every((id) => document.getElementById(id)),
-    after: !!af && af.nextElementSibling === week && form.nextElementSibling === af, gap: end(last), other: 0 /* (nothing under it; spaced as 1週間の上限's field, then 月の目標, while 家を出る時刻と、前の晩のお知らせ came next, till 2026-12-12) */,
+  const dlg = document.querySelector("dialog[open]"), g = document.getElementById("jobGroup"), heads = g ? [...g.querySelectorAll("h3.group-head")] : [];
+  const form = document.getElementById("bt3AimForm"); // (月の目標, the last now: 給料日のお知らせ's switch and 時刻, then its foot, till it was taken out, 2026-12-12)
+  const shown = g ? [...g.children].filter((e) => e.getClientRects().length) : [], last = shown[shown.length - 1];
+  return { open: !!dlg, words: !!dlg && new RegExp(src).test(dlg.innerText),
+    gone: !heads.some((x) => x.textContent.includes("給料日のお知らせ")) && !["bt3PayForm", "bt3PayOn", "bt3PayAt", "bt3PayFoot"].some((id) => document.getElementById(id)),
+    after: !!form && last === form, gap: last ? Math.round(g.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom) : null, other: 0,
     wide: document.documentElement.scrollWidth > innerWidth };
 }, WORDS.source);
 
@@ -43,27 +41,13 @@ const look = (p) => p.evaluate((src) => {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. both off (as at first): no words, the foot hidden; the switches and 時刻 kept
+  // 1. no 「給料日の朝などに、…（給料日を決めたバイト先）。」, and none of 給料日のお知らせ (taken out with it, 2026-12-12)
   await p.click("#moneySettings"); await wait(p, 600);
   const s1 = await look(p);
-  ok(s1.open && !s1.words && s1.hidden && s1.foot === "", "1. no 「給料日の朝などに、…（給料日を決めたバイト先）。」; the foot hidden", s1);
-  ok(s1.kept, "1. お知らせ・時刻 kept", s1);
-  // 2. no gap: its switch and 時刻, the last, nothing under them (家を出る時刻と、前の晩のお知らせ next, spaced as the others, till it was taken out, 2026-12-12)
-  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. its switch and 時刻, the last: nothing under them", s1);
-  // 3. on: saved (after a reload too); the foot says how it is sent, not the words taken out
-  await p.click("#bt3PayOn"); await wait(p, 800);
-  const s3 = await look(p), v3 = await setting(p, "bt3");
-  ok(v3 && v3.payOn === true, "3. お知らせ on: saved", v3);
-  ok(!s3.hidden && s3.foot.length > 0 && !s3.words, "3. the foot shown (how it is sent), not the words taken out", s3);
-  await p.keyboard.press("Escape"); await wait(p, 400); await p.reload(); await wait(p, 900);
-  const r3 = await setting(p, "bt3");
-  ok(r3 && r3.payOn === true, "3. お知らせ stays on after a reload", r3);
-  // 4. off again: the foot hidden again, no gap
-  await p.click("#moneySettings"); await wait(p, 600);
-  ok(await p.isChecked("#bt3PayOn"), "4. お知らせ shown on");
-  await p.click("#bt3PayOn"); await wait(p, 600);
-  const s4 = await look(p), v4 = await setting(p, "bt3");
-  ok(v4 && v4.payOn === false && s4.hidden && !s4.words && Math.abs(s4.gap - s4.other) <= 1, "4. off again: saved; the foot hidden, no gap", { v4, s4 });
+  ok(s1.open && !s1.words && s1.gone, "1. no 「給料日の朝などに、…（給料日を決めたバイト先）。」; 給料日のお知らせ gone too (2026-12-12)", s1);
+  // 2. no gap: 月の目標 the last, nothing under it (給料日のお知らせ's switch and 時刻 till it was taken out, 2026-12-12)
+  ok(s1.after && s1.gap !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 月の目標, the last: nothing under it", s1);
+  // (3., 4. お知らせ turned on and off again: taken out with the switch, 2026-12-12)
   ok(!p.errs.length && !p.real.length, "4. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 
@@ -71,7 +55,7 @@ const look = (p) => p.evaluate((src) => {
   const q = await device(b, { viewport: { width: 320, height: 640 }, colorScheme: "dark" });
   await q.click("#moneySettings"); await wait(q, 600);
   const s5 = await look(q);
-  ok(s5.open && !s5.words && s5.hidden && s5.kept && s5.after && Math.abs(s5.gap - s5.other) <= 1 && !s5.wide, "5. 320 wide, dark: no words, no gap, no sideways scroll", s5);
+  ok(s5.open && !s5.words && s5.gone && s5.after && Math.abs(s5.gap - s5.other) <= 1 && !s5.wide, "5. 320 wide, dark: none, no gap, no sideways scroll", s5);
   ok(!q.errs.length && !q.real.length, "5. no errors; the real notification server never asked", { errs: q.errs, real: q.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK"); process.exit(fails ? 1 : 0);

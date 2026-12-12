@@ -8,6 +8,8 @@
 // (2026-12-12: 家を出る時刻と、前の晩のお知らせ itself taken out too, at the user's call (its switches, 時刻 and foot; baitonogoalarm):
 // the words stay gone, with all of it; 給料日のお知らせ the last, nothing under it; what was set (bt7) stays saved when another
 // setting is changed (給料日のお知らせ's お知らせ), after a reload too.)
+// (2026-12-12: 給料日のお知らせ taken out too, at the user's call: 月の目標 the last, nothing under it; the other setting changed
+// is 出勤前のお知らせ's お知らせ now.)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -32,11 +34,11 @@ async function device(b, o = {}) {
 }
 const look = (p) => p.evaluate((src) => {
   const dlg = document.querySelector("dialog[open]"), g = document.getElementById("jobGroup"), heads = g ? [...g.querySelectorAll("h3.group-head")] : [];
-  const form = document.getElementById("bt3PayForm"), af = document.getElementById("bt3PayFoot"); // (給料日のお知らせ, the last now; bt7AlarmForm and bt7AlarmFoot till 2026-12-12)
+  const form = document.getElementById("bt3AimForm"); // (月の目標, the last now; bt3PayForm and bt3PayFoot, 給料日のお知らせ's, till 2026-12-12; bt7AlarmForm and bt7AlarmFoot before that)
   const shown = g ? [...g.children].filter((e) => e.getClientRects().length) : [], last = shown[shown.length - 1];
   return { open: !!dlg, words: !!dlg && new RegExp(src).test(dlg.innerText),
     gone: !heads.some((x) => x.textContent.includes("家を出る時刻")) && !["bt7AlarmForm", "bt7GoOn", "bt7EveOn", "bt7EveAt", "bt7AlarmFoot"].some((id) => document.getElementById(id)),
-    after: !!af && (af.hidden ? last === form : last === af), gap: last ? Math.round(g.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom) : null, other: 0,
+    after: !!form && last === form, gap: last ? Math.round(g.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom) : null, other: 0,
     wide: document.documentElement.scrollWidth > innerWidth };
 }, WORDS.source);
 
@@ -48,21 +50,21 @@ const look = (p) => p.evaluate((src) => {
   await p.click("#moneySettings"); await wait(p, 600);
   const s1 = await look(p);
   ok(s1.open && !s1.words && s1.gone, "1. no 「「家を出る時刻」は、…前の晩にお知らせします。」; 家を出る時刻と、前の晩のお知らせ gone too (2026-12-12)", s1);
-  // 2. no gap: 給料日のお知らせ the last, nothing under it (家を出る時刻と、前の晩のお知らせ's switches till 2026-12-12)
-  ok(s1.after && s1.gap !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 給料日のお知らせ, the last: nothing under it", s1);
-  // 3. another setting changed (給料日のお知らせ's お知らせ on; 前の晩 till it was taken out, 2026-12-12): bt7 stays saved, after a reload too
-  await p.click("#bt3PayOn"); await wait(p, 800);
-  const s3 = await look(p), v3 = await setting(p, "bt3"), g3 = await setting(p, "bt7");
-  ok(v3 && v3.payOn === true && g3 && g3.eveOn === true && g3.eveAt === "21:00", "3. 給料日のお知らせ's お知らせ saved; bt7 (前の晩 on, 21:00) stays saved", { v3, g3 });
-  ok(!s3.words && s3.gone && s3.after && Math.abs(s3.gap - s3.other) <= 1, "3. its words the last, nothing under them; still none of it", s3);
+  // 2. no gap: 月の目標 the last, nothing under it (給料日のお知らせ till 2026-12-12; 家を出る時刻と、前の晩のお知らせ's switches before that)
+  ok(s1.after && s1.gap !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 月の目標, the last: nothing under it", s1);
+  // 3. another setting changed (出勤前のお知らせ's お知らせ on; 給料日のお知らせ's and 前の晩 till they were taken out, 2026-12-12): bt7 stays saved, after a reload too
+  await p.click("#bt2BeforeOn"); await wait(p, 800);
+  const s3 = await look(p), v3 = await setting(p, "bt2Before"), g3 = await setting(p, "bt7");
+  ok(v3 && v3.on === true && g3 && g3.eveOn === true && g3.eveAt === "21:00", "3. 出勤前のお知らせ's お知らせ saved; bt7 (前の晩 on, 21:00) stays saved", { v3, g3 });
+  ok(!s3.words && s3.gone && s3.after && Math.abs(s3.gap - s3.other) <= 1, "3. 月の目標 still the last, nothing under it; still none of it", s3);
   await p.keyboard.press("Escape"); await wait(p, 400); await p.reload(); await wait(p, 900);
   const r3 = await setting(p, "bt7");
   ok(r3 && r3.eveOn === true && r3.eveAt === "21:00", "3. bt7 stays saved after a reload", r3);
   // 4. off again: no gap, still none
   await p.click("#moneySettings"); await wait(p, 600);
-  await p.click("#bt3PayOn"); await wait(p, 600);
-  const s4 = await look(p), v4 = await setting(p, "bt3");
-  ok(v4 && v4.payOn === false && !s4.words && s4.gone && s4.after && Math.abs(s4.gap - s4.other) <= 1, "4. off again: saved; no gap, still none", { v4, s4 });
+  await p.click("#bt2BeforeOn"); await wait(p, 600);
+  const s4 = await look(p), v4 = await setting(p, "bt2Before");
+  ok(v4 && v4.on === false && !s4.words && s4.gone && s4.after && Math.abs(s4.gap - s4.other) <= 1, "4. off again: saved; no gap, still none", { v4, s4 });
   ok(!p.errs.length && !p.real.length, "4. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 

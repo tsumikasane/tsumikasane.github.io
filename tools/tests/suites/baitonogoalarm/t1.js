@@ -4,6 +4,8 @@
 // on). What was set (settings bt7: goOn, eveOn, eveAt) stays saved when another setting is changed, after a reload too. Kept:
 // the job's 通勤 and 次のバイト's 「○:○○ に出ると間に合います（通勤 ○ 分）」. 320 wide and dark too; no errors; the real
 // notification server never asked. (What it sent, そろそろ家を出る時刻です and あしたは ○ からバイト: none, in baito7.)
+// (2026-12-12: 給料日のお知らせ taken out too, at the user's call: 月の目標 the last, nothing under it; the other setting changed
+// is 出勤前のお知らせ's お知らせ now.)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -30,13 +32,13 @@ async function device(b, o = {}) {
 // the settings
 const look = (p) => p.evaluate((src) => {
   const dlg = document.querySelector("dialog[open]"), g = document.getElementById("jobGroup"), heads = g ? [...g.querySelectorAll("h3.group-head")] : [];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), form = document.getElementById("bt3PayForm"), af = document.getElementById("bt3PayFoot");
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), form = document.getElementById("bt3AimForm"); // (月の目標, the last now: 給料日のお知らせ's bt3PayForm and bt3PayFoot till it was taken out, 2026-12-12)
   const shown = g ? [...g.children].filter((e) => e.getClientRects().length) : [], last = shown[shown.length - 1];
   return { open: !!dlg, ids: ["bt7AlarmForm", "bt7GoOn", "bt7EveOn", "bt7EveAt", "bt7AlarmFoot"].filter((id) => document.getElementById(id)),
     head: heads.some((x) => x.textContent.includes("家を出る時刻") || x.textContent.includes("前の晩")), words: !!g && new RegExp(src).test(g.innerText),
-    kept: !!h("給料日のお知らせ") && ["bt3PayOn", "bt3PayAt"].every((id) => document.getElementById(id)) && !!document.querySelector('#jobForms [data-job="j1"] [data-f="commute"]'),
+    kept: !!h("月の目標") && !!document.getElementById("bt3Aim") && !!h("出勤前のお知らせ") && !!document.getElementById("bt2BeforeOn") && !!document.querySelector('#jobForms [data-job="j1"] [data-f="commute"]'),
     commute: document.querySelector('#jobForms [data-job="j1"] [data-f="commute"]')?.value ?? null,
-    last: !!af && (af.hidden ? last === form : last === af), end: last ? Math.round(g.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom) : null,
+    last: !!form && last === form, end: last ? Math.round(g.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom) : null,
     wide: document.documentElement.scrollWidth > innerWidth };
 }, WORDS.source);
 
@@ -44,20 +46,20 @@ const look = (p) => p.evaluate((src) => {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. バイトの設定: no 家を出る時刻と、前の晩のお知らせ (heading, 家を出る時刻, 前の晩, 時刻, words); 給料日のお知らせ and 通勤 kept
+  // 1. バイトの設定: no 家を出る時刻と、前の晩のお知らせ (heading, 家を出る時刻, 前の晩, 時刻, words); 月の目標, 出勤前のお知らせ and 通勤 kept
   await p.click("#moneySettings"); await wait(p, 600);
   const s1 = await look(p);
   ok(s1.open && !s1.ids.length && !s1.head && !s1.words, "1. no 家を出る時刻と、前の晩のお知らせ (heading, 家を出る時刻, 前の晩, 時刻, words)", s1);
-  ok(s1.kept && s1.commute === "30", "1. 給料日のお知らせ and the job's 通勤 (30 分) kept", s1);
-  // 2. no gap: 給料日のお知らせ's switch and 時刻 the last, nothing under them
-  ok(s1.last && s1.end === 0, "2. 給料日のお知らせ, the last: nothing under it", s1);
-  // 3. another setting changed (給料日のお知らせ's お知らせ on): bt7's goOn, eveOn and eveAt stay saved, after a reload too; its
-  // words then the last, nothing under them
-  await p.click("#bt3PayOn"); await wait(p, 600);
-  const c3 = await setting(p, "bt3"), g3 = await setting(p, "bt7"), s3a = await look(p);
-  ok(c3 && c3.payOn === true, "3. 給料日のお知らせ's お知らせ saved", c3);
+  ok(s1.kept && s1.commute === "30", "1. 月の目標, 出勤前のお知らせ and the job's 通勤 (30 分) kept", s1);
+  // 2. no gap: 月の目標 the last, nothing under it (給料日のお知らせ's switch and 時刻 till it was taken out, 2026-12-12)
+  ok(s1.last && s1.end === 0, "2. 月の目標, the last: nothing under it", s1);
+  // 3. another setting changed (出勤前のお知らせ's お知らせ on; 給料日のお知らせ's till it was taken out, 2026-12-12): bt7's goOn,
+  // eveOn and eveAt stay saved, after a reload too; 月の目標 still the last, nothing under it
+  await p.click("#bt2BeforeOn"); await wait(p, 600);
+  const c3 = await setting(p, "bt2Before"), g3 = await setting(p, "bt7"), s3a = await look(p);
+  ok(c3 && c3.on === true, "3. 出勤前のお知らせ's お知らせ saved", c3);
   ok(g3 && g3.goOn === true && g3.eveOn === true && g3.eveAt === "20:30", "3. 家を出る時刻と、前の晩のお知らせ's values (on, on, 20:30) stay saved", g3);
-  ok(s3a.last && s3a.end === 0 && !s3a.ids.length && !s3a.words, "3. 給料日のお知らせ on: its words the last, nothing under them", s3a);
+  ok(s3a.last && s3a.end === 0 && !s3a.ids.length && !s3a.words, "3. 出勤前のお知らせ on: 月の目標 still the last, nothing under it", s3a);
   await p.keyboard.press("Escape"); await wait(p, 400);
   await p.reload(); await wait(p, 900);
   const r3 = await setting(p, "bt7");

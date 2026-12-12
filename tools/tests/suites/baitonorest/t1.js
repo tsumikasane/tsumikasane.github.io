@@ -6,6 +6,7 @@
 // notification server never asked.
 // (2026-12-12: 週のはじめのお知らせ taken out too, at the user's call: 家を出る時刻と、前の晩のお知らせ the last in バイトの設定, nothing under it; the other setting changed is 前の晩 now.)
 // (2026-12-12: 家を出る時刻と、前の晩のお知らせ taken out too, at the user's call: 給料日のお知らせ the last in バイトの設定, nothing under it; the other setting changed is 給料日のお知らせ's お知らせ now.)
+// (2026-12-12: 給料日のお知らせ taken out too, at the user's call: 月の目標 the last in バイトの設定, nothing under it; the other setting changed is 出勤前のお知らせ's お知らせ now.)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -29,15 +30,15 @@ async function device(b, o = {}) {
 // the settings around where it was
 const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), af = document.getElementById("bt3PayFoot") /* (bt7AlarmFoot, 家を出る時刻と、前の晩のお知らせ's, till it was taken out, 2026-12-12) */, week = null /* (the last now: 週のはじめのお知らせ till it was taken out, 2026-12-12) */;
-  const last = af && af.hidden ? document.getElementById("bt3PayForm") : af; // (給料日のお知らせ's words hidden while off)
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), af = null /* (bt3PayFoot, 給料日のお知らせ's, till it was taken out, 2026-12-12; bt7AlarmFoot, 家を出る時刻と、前の晩のお知らせ's, before that) */, week = null /* (the last now: 週のはじめのお知らせ till it was taken out, 2026-12-12) */;
+  const last = document.getElementById("bt3AimForm"); // (月の目標, the last now: 給料日のお知らせ's switch and 時刻, its words hidden while off, till it was taken out, 2026-12-12)
   const wf = document.getElementById("bt11WeekFoot"), cut = h("月の目標"), oa = document.getElementById("bt3WeekForm") /* (1週間の上限's field, then 月の目標; 週のはじめのお知らせ's words, then 月の時間・週の日数の上限 (ページに出すカード till 2026-12-12), till it was taken out, 2026-12-12) */; // (締め日のお知らせ till 2026-12-12, tools/REMOVED.md)
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   const end = (a) => a ? Math.round(a.parentElement.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom) : null; // (the space under the last)
   return { open: !!dlg, ids: ["bt4AutoRest", "bt4RestForm"].filter((id) => document.getElementById(id)),
     head: heads.some((x) => x.textContent.includes("休憩の目安")), words: !!dlg && /休憩の目安|休憩の欄が空なら/.test(dlg.innerText),
-    kept: !!last && !!h("給料日のお知らせ") && !!document.getElementById("bt3PayOn"),
-    after: !!af && af.nextElementSibling === week && (last === af || last.nextElementSibling === af), gap: end(last), other: 0 /* (nothing under it; spaced as 1週間の上限's field, then 月の目標, while 週のはじめのお知らせ came next, till 2026-12-12) */,
+    kept: !!last && !!h("月の目標") && !!document.getElementById("bt3Aim"),
+    after: !af && !!last && [...last.parentElement.children].filter((e) => e.getClientRects().length).pop() === last, gap: end(last), other: 0 /* (nothing under it; spaced as 1週間の上限's field, then 月の目標, while 週のはじめのお知らせ came next, till 2026-12-12) */,
     wide: document.documentElement.scrollWidth > innerWidth };
 });
 
@@ -49,14 +50,14 @@ const look = (p) => p.evaluate(() => {
   await p.click("#moneySettings"); await wait(p, 600);
   const s1 = await look(p);
   ok(s1.open && !s1.ids.length && !s1.head && !s1.words, "1. no 休憩の目安 (heading, 自動で入れる)", s1);
-  ok(s1.kept, "1. 給料日のお知らせ kept (週のはじめのお知らせ till it was taken out, 2026-12-12)", s1);
-  // 2. no gap: 給料日のお知らせ the last, nothing under it (then 週のはじめのお知らせ, spaced as the others, till 2026-12-12)
-  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 給料日のお知らせ, the last: nothing under it", s1);
-  // 3. another setting changed (給料日のお知らせ's お知らせ on (家を出る時刻と、前の晩のお知らせ's 前の晩 till it was taken out, 2026-12-12); 週のはじめのお知らせ till it was taken out, 2026-12-12): autoRest stays saved, after a reload too
-  const w0 = await setting(p, "bt3");
-  await p.click("#bt3PayOn"); await wait(p, 500);
-  const w3 = await setting(p, "bt3");
-  ok(w3 && !!w3.payOn !== !!(w0 && w0.payOn), "3. 給料日のお知らせ's お知らせ changed", { w0, w3 });
+  ok(s1.kept, "1. 月の目標 kept (週のはじめのお知らせ till it was taken out, 2026-12-12)", s1);
+  // 2. no gap: 月の目標 the last, nothing under it (then 週のはじめのお知らせ, spaced as the others, till 2026-12-12)
+  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 月の目標, the last: nothing under it", s1);
+  // 3. another setting changed (出勤前のお知らせ's お知らせ on (家を出る時刻と、前の晩のお知らせ's 前の晩 till it was taken out, 2026-12-12); 週のはじめのお知らせ till it was taken out, 2026-12-12): autoRest stays saved, after a reload too
+  const w0 = await setting(p, "bt2Before");
+  await p.click("#bt2BeforeOn"); await wait(p, 500);
+  const w3 = await setting(p, "bt2Before");
+  ok(w3 && !!w3.on !== !!(w0 && w0.on), "3. 出勤前のお知らせ's お知らせ changed", { w0, w3 });
   await p.keyboard.press("Escape"); await wait(p, 500);
   await p.reload(); await wait(p, 900);
   const r3 = await setting(p, "bt4");
