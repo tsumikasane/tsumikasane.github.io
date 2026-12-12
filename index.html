@@ -24991,7 +24991,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 17:01"; // 6c0a09e9 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 17:07"; // fd7b5d87 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -61395,7 +61395,7 @@ ${parts.join("\n")}
   function rt3Same(k, v) { if (!rt3Sigs) rt3Sigs = new Map(); const t = JSON.stringify(v); if (rt3Sigs.get(k) === t) return true; rt3Sigs.set(k, t); return false; }
   function rt3LsGet(k) { try { return localStorage.getItem(LS_PREFIX + k) || ""; } catch { return ""; } }
   function rt3LsSet(k, v) { try { localStorage.setItem(LS_PREFIX + k, v); } catch {} }
-  function rt3Days(from, to) { return from === to ? fmtMDW(from) : `${fmtMDW(from)}〜${fmtMDW(to)}`; }
+  // (rt3Days, a span of days in words: gone with ② お休みの予定, 2026-12-12)
 
   // ① パス: an item let off on a day (not asked of it then, its run of days kept, as on an お休みの日); done all the same, it
   // is done. Kept with the day (skip), chosen from the foot's 項目をパスする or in 1つずつ進める, taken back on its row
@@ -61431,32 +61431,16 @@ ${parts.join("\n")}
     dlg.showModal();
   }
 
-  // ② お休みの予定: days to come taken off at once (a trip, テスト期間), from and to (in the gear). As an お休みの日 (⑧ of the
-  // first ten): no run broken, and no ルーティーンのお知らせ then. (Their list in the gear, its spans each with やめる (or
-  // 「お休みの予定はありません。」), and the words under it, 「旅行やテスト期間などに。…ルーティーンのお知らせも届きません。」:
-  // taken out at the user's call, 2026-12-12, tools/REMOVED.md; the days set stay お休み)
+  // (② お休みの予定, days to come taken off at once (a trip, テスト期間), from and to, in the gear: taken out at the user's
+  // call, 2026-12-12, tools/REMOVED.md — first its list (each span with やめる, or 「お休みの予定はありません。」) and the words
+  // under it, then its heading and はじめ・おわり・お休みにする (rt3AddRest). The days set before stay お休み, as an お休みの日
+  // (⑧ of the first ten): no run broken, and no ルーティーンのお知らせ then.) rt3PutBack stays, for その3's other undoing
   function rt3PutBack(before) {
     const gone = before.filter((x) => x.none).map((x) => x.id), back = before.filter((x) => !x.none);
     undelete(routineDays, ...back.map((x) => x.id));
     act(async () => { if (gone.length) await routineDays.removeMany(gone); if (back.length) await routineDays.putMany(back); });
   }
-  function rt3AddRest(from, to) {
-    if (!isDay(from) || !isDay(to)) return "はじめとおわりの日を選んでください";
-    if (from < todayKey) return "きょう以降の日を選んでください";
-    if (to < from) return "おわりは、はじめと同じか後の日にしてください";
-    const n = daysBetween(from, to) + 1;
-    if (n > 92) return "一度に決められるのは92日までです";
-    const before = [], list = [];
-    for (let d = from; d <= to; d = addDays(d, 1)) {
-      const x = routineDays.get(d);
-      before.push(x ? { ...x } : { id: d, none: true });
-      list.push({ ...(x || { id: d, date: d, done: [], at: {} }), rest: true, updatedAt: Date.now() });
-    }
-    undelete(routineDays, ...list.map((x) => x.id));
-    act(() => routineDays.putMany(list));
-    flash(`${rt3Days(from, to)}をお休みにしました`, () => rt3PutBack(before));
-    return "";
-  }
+  // (rt3AddRest, お休みにする: taken out with ② お休みの予定, 2026-12-12)
   // (rt3Unrest, a span's やめる: taken out with the list, 2026-12-12)
 
   // ③ yesterday's still to do, asked on today's page (not when it was an お休みの日, nor once put away for that day): やった
@@ -61637,7 +61621,7 @@ ${parts.join("\n")}
     if (!rt3Ready) return;
     draw(renderRt3Yday);
   }
-  // made once: ③'s card over the day's list, ⑧'s after その2 ⑨'s, ⑨ and ② in the gear
+  // made once: ③'s card over the day's list, ⑧'s after その2 ⑨'s, ⑨ in the gear (② お休みの予定: taken out, 2026-12-12)
   function rt3Build() {
     if ($("rt3YdayCard")) return;
     $("rtList").closest(".card").before(el("div", { class: "card rt3-yday", id: "rt3YdayCard", hidden: true }));
@@ -61651,21 +61635,10 @@ ${parts.join("\n")}
           onchange: (ev) => { const on = ev.target.checked; saveRt3Week({ on }); if (on && pushState() === "off") pushEnable().then(renderRt3Settings); } })),
         el("label", { class: "flabel", for: "rt3WeekAt" }, "時刻"),
         el("div", { class: "ffield" }, el("input", { type: "time", id: "rt3WeekAt", value: "21:00", onchange: (ev) => { if (/^\d\d:\d\d$/.test(ev.target.value)) saveRt3Week({ at: ev.target.value }); } }))),
-      el("p", { class: "group-foot", id: "rt3WeekFoot" }),
-      el("h3", { class: "group-head" }, "お休みの予定"),
-      el("form", { class: "add", id: "rt3RestForm", autocomplete: "off",
-        onsubmit: (ev) => {
-          ev.preventDefault();
-          const err = rt3AddRest($("rt3RestFrom").value, $("rt3RestTo").value || $("rt3RestFrom").value);
-          if (err) { flash(err); return; }
-          $("rt3RestFrom").value = ""; $("rt3RestTo").value = "";
-        } },
-        el("label", { class: "flabel", for: "rt3RestFrom" }, "はじめ"), el("div", { class: "ffield" }, el("input", { type: "date", id: "rt3RestFrom" })),
-        el("label", { class: "flabel", for: "rt3RestTo" }, "おわり"), el("div", { class: "ffield" }, el("input", { type: "date", id: "rt3RestTo" })),
-        el("div", { class: "actions" }, el("button", { class: "btn", type: "submit" }, "お休みにする"))));
-    // (after the form: the list of お休みの予定 (each with やめる, or 「お休みの予定はありません。」) and the words under it,
-    // 「旅行やテスト期間などに。決めた日はお休みになり、連続は途切れません。ルーティーンのお知らせも届きません。」: taken out at the
-    // user's call, 2026-12-12, tools/REMOVED.md)
+      el("p", { class: "group-foot", id: "rt3WeekFoot" }));
+    // (② お休みの予定 after it (the heading, はじめ・おわり・お休みにする, the list of them each with やめる or 「お休みの予定は
+    // ありません。」, and 「旅行やテスト期間などに。決めた日はお休みになり、連続は途切れません。ルーティーンのお知らせも届きません。」):
+    // taken out at the user's call, 2026-12-12, tools/REMOVED.md)
   }
   rt3Build();
   rt3Ready = true;

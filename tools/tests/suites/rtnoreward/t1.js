@@ -1,7 +1,7 @@
 // ルーティーン (the user's call, 2026-12-12: 「「ごほうび ぜんぶできた日 始める ぜんぶできた日が決めた」機能を削除して」):
 // ごほうび in the gear (ごほうび・ぜんぶできた日・始める・やめる and the words under them), its card over the list and what was
 // said once the days all done reached it, taken out. One set before (ケーキ at 3 days, 2 done): none of it shown or said, what
-// was set kept as it was; the gear's お休みの予定 kept, nothing left after it. After a reload, 320 wide and dark the same;
+// was set kept as it was; nothing left in the gear where it was (お休みの予定 before it: taken out too, 2026-12-12). After a reload, 320 wide and dark the same;
 // no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { at, phone, seed, P } = require("./lib");
@@ -25,12 +25,12 @@ const WORDS = /ごほうび|ケーキ|ぜんぶできた日が決めた/;
 const page = (p) => p.evaluate(() => ({ card: !!document.getElementById("rt5RewardCard") || !!document.querySelector(".rt5-reward, .rt5-reward-card"), text: document.getElementById("sec-routine").innerText, wide: document.documentElement.scrollWidth > innerWidth }));
 const kept = (p, P) => p.evaluate((P) => JSON.parse(localStorage.getItem(P + "settings") || "[]").find((x) => x.id === "rtReward") || null, P);
 const same = (w) => !!w && w.name === "ケーキ" && w.n === 3 && w.from === "2026-12-10" && Array.isArray(w.got) && !w.got.length;
-// the gear: no ごほうび; お休みの予定 there with its words, nothing after them but what was there before (no empty heading, no gap)
+// the gear: no ごほうび (nor お休みの予定, before it: taken out too); no empty heading, no gap
 async function gear(p) {
   await p.click("#rtSettings"); await wait(p, 500);
   const g = await p.evaluate(() => {
-    // (お休みの予定's list and the words under it: taken out, 2026-12-12; its form the last of it now)
-    const grp = document.getElementById("rtGroup"), rest = document.getElementById("rt3RestForm"), after = rest?.nextElementSibling;
+    // (お休みの予定, after which ごほうび stood: taken out too, 2026-12-12; the gear there, 週のまとめ's switch in it)
+    const grp = document.getElementById("rtGroup"), rest = document.getElementById("rt3WeekOn"), after = null;
     return { text: grp.innerText, form: !!document.getElementById("rt5RewardForm") || !!document.getElementById("rt5RewardName") || !!document.getElementById("rt5RewardN") || !!document.getElementById("rt5RewardGo") || !!document.getElementById("rt5RewardFoot"),
       heads: [...grp.querySelectorAll("h3.group-head")].map((h) => h.textContent.trim()), rest: !!rest && !rest.closest("[hidden]"),
       after: after ? { tag: after.tagName, cls: after.className, text: after.textContent.trim().slice(0, 20), h: Math.round(after.getBoundingClientRect().height) } : null,
@@ -40,7 +40,7 @@ async function gear(p) {
   await p.keyboard.press("Escape"); await wait(p, 400);
   return g;
 }
-const gearGood = (g) => !WORDS.test(g.text) && !g.form && !g.heads.includes("ごほうび") && g.heads.includes("お休みの予定") && g.rest && !(g.after && g.after.tag === "H3" && /ごほうび/.test(g.after.text)) && !g.empty.length && !g.wide;
+const gearGood = (g) => !WORDS.test(g.text) && !g.form && !g.heads.includes("ごほうび") && !g.heads.includes("お休みの予定") && g.rest && !(g.after && g.after.tag === "H3" && /ごほうび/.test(g.after.text)) && !g.empty.length && !g.wide;
 
 (async () => {
   const b = await chromium.launch();
@@ -56,9 +56,9 @@ const gearGood = (g) => !WORDS.test(g.text) && !g.form && !g.heads.includes("ご
   ok(!/ごほうび|ケーキ/.test(said) && day.length === 2 && !(await page(p)).card, "2. the days all done reaching 3: nothing said of it (no card either), the day checked", { said, day });
   // 3. what was set: kept as it was
   ok(same(await kept(p, P)), "3. what was set (rtReward): kept as it was", await kept(p, P));
-  // 4. the gear: no ごほうび・ぜんぶできた日・始める nor the words under them; お休みの予定 kept, no empty place after it
+  // 4. the gear: no ごほうび・ぜんぶできた日・始める nor the words under them; no empty place where it was
   const g4 = await gear(p);
-  ok(gearGood(g4), "4. the gear: no ごほうび (nor ぜんぶできた日・始める, the words under them); お休みの予定 kept, no gap", g4);
+  ok(gearGood(g4), "4. the gear: no ごほうび (nor ぜんぶできた日・始める, the words under them); no gap", g4);
   // 5. after a reload: the same
   await p.reload(); await wait(p, 900);
   const a5 = await page(p), g5 = await gear(p);

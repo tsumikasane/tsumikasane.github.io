@@ -100,22 +100,17 @@ async function putBack(p, kept) {
   ok(!(await day(p)).skip && (await txt(p, "#rt2StepName")) === "ストレッチ", "① ひとつ戻す: the パス taken back", await day(p));
   await p.click("#rt2Step .ask-keep"); await p.waitForTimeout(300);
 
-  // ② お休みの予定 and ⑨ 週のまとめ, in the gear
+  // ② お休みの予定: taken out at the user's call (2026-12-12, tools/REMOVED.md): first its list (each with やめる, or
+  // 「お休みの予定はありません。」) and the words under it, then its heading and はじめ・おわり・お休みにする. None in the gear;
+  // ⑨ 週のまとめ there. Days set お休み before (11/20〜11/22, put in as another tab of the app would) stay so: no
+  // ルーティーンのお知らせ on them
   await p.click("#rtSettings"); await p.waitForTimeout(400);
-  // (② its list (each with やめる, or 「お休みの予定はありません。」) and the words under it: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
-  const restGone = () => p.evaluate(() => !document.getElementById("rt3RestList") && !/お休みの予定はありません|旅行やテスト期間|連続は途切れません/.test(document.getElementById("rtGroup").innerText));
-  ok(await shown(p, "#rt3RestForm") && await shown(p, "#rt3WeekOn") && await restGone(), "②⑨ in the gear (② its list and the words under it: none)");
-  await p.fill("#rt3RestFrom", "2026-11-10"); await p.fill("#rt3RestTo", "2026-11-12"); await p.click("#rt3RestForm button[type=submit]"); await p.waitForTimeout(300);
-  ok((await txt(p, "#sheetStatus")).includes("きょう以降の日を選んでください"), "② not days gone by", await txt(p, "#sheetStatus"));
-  await p.fill("#rt3RestFrom", "2026-11-20"); await p.fill("#rt3RestTo", "2026-11-22"); await p.click("#rt3RestForm button[type=submit]"); await p.waitForTimeout(400);
+  ok(!(await p.$("#rt3RestForm")) && !(await p.$("#rt3RestList")) && !(await p.$("#rt3RestFrom")) && await shown(p, "#rt3WeekOn") && !(await p.evaluate(() => /お休みの予定|お休みにする|旅行やテスト期間|連続は途切れません/.test(document.getElementById("rtGroup").innerText))), "② (taken out) none of it in the gear; ⑨ there");
+  const kept0 = JSON.parse(await keep(p));
+  await putBack(p, JSON.stringify(kept0.map(([k, v]) => (k === P + "routineDays" ? [k, JSON.stringify(JSON.parse(v).concat(["2026-11-20", "2026-11-21", "2026-11-22"].map((d) => ({ id: d, date: d, done: [], at: {}, rest: true, updatedAt: 1 }))))] : [k, v]))));
   let rs = (await ls(p, "routineDays")).filter((x) => x.rest && x.date >= D.DAY).map((x) => x.date);
-  ok(rs.join() === "2026-11-20,2026-11-21,2026-11-22" && (await txt(p, "#sheetStatus")).includes("お休みにしました") && await restGone(), "② 11/20〜11/22 お休み (no list shown)", { rs, t: await txt(p, "#sheetStatus") });
-  ok(await noUndo(p), "② said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   let al = await alarms(p, "^rt-remind:");
-  ok(!al.some((a) => /2026-11-2[012]$/.test(a.tag)) && al.some((a) => a.tag === "rt-remind:2026-11-19") && al.some((a) => a.tag === "rt-remind:2026-11-23"), "② no ルーティーンのお知らせ on those days", al.slice(0, 8).map((a) => a.tag));
-  // ② やめる, on the list: taken out with it (2026-12-12): nothing to press; the days set stay お休み
-  rs = (await ls(p, "routineDays")).filter((x) => x.date >= "2026-11-20" && x.rest).map((x) => x.date);
-  ok(rs.join() === "2026-11-20,2026-11-21,2026-11-22" && !(await p.locator("#rtGroup button", { hasText: "やめる" }).count()), "② (taken out) no やめる; the days set stay お休み", rs);
+  ok(rs.join() === "2026-11-20,2026-11-21,2026-11-22" && !al.some((a) => /2026-11-2[012]$/.test(a.tag)) && al.some((a) => a.tag === "rt-remind:2026-11-19") && al.some((a) => a.tag === "rt-remind:2026-11-23"), "② days set お休み before: kept, no ルーティーンのお知らせ on them", { rs, al: al.slice(0, 8).map((a) => a.tag) });
   // ⑨
   await p.locator("#rt3WeekOn").click(); await p.waitForTimeout(300);
   ok((await ls(p, "settings")).find((x) => x.id === "rtWeekSum")?.on === true, "⑨ kept with the account");

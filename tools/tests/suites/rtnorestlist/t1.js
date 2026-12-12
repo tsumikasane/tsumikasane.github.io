@@ -1,8 +1,9 @@
-// ルーティーン (the user's call, 2026-12-12: 「「お休みの予定はありません。旅行やテスト期間などに。決めた日はお休みになり、
-// 連続は途切れません。ルーティーンのお知らせも届きません。」機能を削除して」): in the gear, お休みの予定's list (its spans, each
-// with やめる, or 「お休みの予定はありません。」) and the words under it, taken out. Kept: the heading お休みの予定 and its form
-// (はじめ・おわり・お休みにする), still making days お休み; the days set before, kept. No gap left after the form.
-// After a reload, 320 wide and dark the same; no errors; the real notification server never asked
+// ルーティーン (the user's calls, 2026-12-12): in the gear, お休みの予定 taken out whole —
+// first 「「お休みの予定はありません。旅行やテスト期間などに。決めた日はお休みになり、連続は途切れません。ルーティーンの
+// お知らせも届きません。」機能を削除して」 (its list, each span with やめる, and the words under it), then 「「お休みの予定
+// はじめ おわり お休みにする」機能を削除して」 (its heading and form). None of it in the gear, nothing empty left where it
+// was (週のまとめ's words, before it, kept); the days set お休み before kept. After a reload, 320 wide and dark the same;
+// no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { at, phone, seed, P } = require("./lib");
 let fails = 0;
@@ -23,55 +24,51 @@ async function device(b, o = {}) {
   return p;
 }
 const rests = (p) => p.evaluate((P) => JSON.parse(localStorage.getItem(P + "routineDays") || "[]").filter((x) => x.rest).map((x) => x.date).sort().join(), P);
-const WORDS = /お休みの予定はありません|旅行やテスト期間|お休みになり、連続は途切れません|ルーティーンのお知らせも届きません/;
-// the gear, open: お休みの予定's heading, its form, what comes after it
+const WORDS = /お休みの予定|お休みにする|旅行やテスト期間|お休みになり、連続は途切れません|ルーティーンのお知らせも届きません/;
+// the gear, open: none of お休みの予定; what follows 週のまとめ's words (where it was)
 const look = (p) => p.evaluate(() => {
-  const grp = document.getElementById("rtGroup"), form = document.getElementById("rt3RestForm");
-  const head = [...grp.querySelectorAll("h3.group-head")].find((h) => h.textContent.trim() === "お休みの予定");
-  const after = form?.nextElementSibling, fb = form?.getBoundingClientRect(), ab = after?.getBoundingClientRect();
+  const grp = document.getElementById("rtGroup"), foot = document.getElementById("rt3WeekFoot");
   const shown = (e) => !!e && !e.closest("[hidden]") && e.getClientRects().length > 0;
-  return { text: grp.innerText, list: !!document.getElementById("rt3RestList"), yame: [...grp.querySelectorAll("button")].filter((x) => x.textContent.trim() === "やめる" && shown(x)).length,
-    head: shown(head), headNext: head?.nextElementSibling === form, form: shown(form),
-    fields: [...(form?.querySelectorAll("label.flabel") || [])].map((l) => l.textContent.trim()).join(), btn: form?.querySelector("button[type=submit]")?.textContent.trim(),
-    after: after ? { tag: after.tagName, cls: after.className, text: after.textContent.trim().slice(0, 16), gap: Math.round(ab.top - fb.bottom), h: Math.round(ab.height) } : null,
+  const after = foot?.nextElementSibling, fb = foot?.getBoundingClientRect(), ab = after?.getBoundingClientRect();
+  return { text: grp.innerText, parts: ["rt3RestForm", "rt3RestFrom", "rt3RestTo", "rt3RestList"].filter((id) => document.getElementById(id)),
+    heads: [...grp.querySelectorAll("h3.group-head")].map((h) => h.textContent.trim()),
+    yame: [...grp.querySelectorAll("button")].filter((x) => /^(やめる|お休みにする)$/.test(x.textContent.trim()) && shown(x)).length,
+    foot: shown(foot) && !!foot.textContent.trim(),
+    after: after ? { tag: after.tagName, cls: after.className, text: after.textContent.trim().slice(0, 16), gap: Math.round(ab.top - fb.bottom), h: Math.round(ab.height), shown: shown(after) } : null,
+    empty: [...grp.children].filter((k) => shown(k) && k.getBoundingClientRect().height > 0 && !k.textContent.trim() && !k.querySelector("input,select,button,svg,img,li")).map((k) => k.tagName + "." + k.className),
     wide: document.documentElement.scrollWidth > innerWidth };
 });
-// the form the last of it, or the next group's heading straight after it (no list, no words, no empty place between)
-const good = (g) => !WORDS.test(g.text) && !g.list && !g.yame && g.head && g.headNext && g.form && g.fields === "はじめ,おわり" && g.btn === "お休みにする"
-  && (!g.after || (g.after.tag === "H3" && /group-head/.test(g.after.cls) && g.after.h > 0 && g.after.gap >= 0 && g.after.gap <= 40)) && !g.wide;
-const gear = async (p) => { await p.click("#rtSettings"); await wait(p, 500); await p.locator("#rt3RestForm").scrollIntoViewIfNeeded(); await wait(p, 200); return look(p); };
+// none of it; after 週のまとめ's words, either nothing or something with words of its own at an ordinary distance
+const good = (g) => !WORDS.test(g.text) && !g.parts.length && !g.heads.includes("お休みの予定") && !g.yame && g.foot && !g.empty.length
+  && (!g.after || !g.after.shown || (g.after.h > 0 && g.after.text && g.after.gap >= 0 && g.after.gap <= 40)) && !g.wide;
+const gear = async (p) => { await p.click("#rtSettings"); await wait(p, 500); await p.locator("#rt3WeekFoot").scrollIntoViewIfNeeded(); await wait(p, 200); return look(p); };
 const shut = async (p) => { await p.keyboard.press("Escape"); await wait(p, 400); };
 
 (async () => {
   const b = await chromium.launch();
   const p = await device(b);
   const g1 = await gear(p);
-  // 1. no list (no 「お休みの予定はありません。」, no span, no やめる) and none of the words under it
-  ok(!g1.list && !g1.yame && !WORDS.test(g1.text), "1. no お休みの予定's list nor 「旅行やテスト期間などに。…届きません。」", g1);
-  // 2. kept: the heading and はじめ・おわり・お休みにする; nothing left after the form (no gap)
-  ok(good(g1), "2. kept: お休みの予定 with はじめ・おわり・お休みにする; no gap after it", g1);
+  // 1. no お休みの予定: no heading, no はじめ・おわり・お休みにする, no list (no 「お休みの予定はありません。」, no やめる), no words under it
+  ok(!g1.parts.length && !g1.heads.includes("お休みの予定") && !g1.yame && !WORDS.test(g1.text), "1. no お休みの予定 in the gear (heading, はじめ・おわり・お休みにする, its list, the words under it)", g1);
+  // 2. nothing empty left where it was; 週のまとめ's words before it kept
+  ok(good(g1), "2. nothing empty where it was (週のまとめ's words kept, no gap)", g1);
   // 3. the days set before stay お休み
   ok((await rests(p)) === "2026-12-20,2026-12-21,2026-12-22", "3. the days set before (12/20〜12/22): still お休み", await rests(p));
-  // 4. the form still makes days お休み (12/24〜12/25), said, the fields emptied, no list showing up
-  await p.fill("#rt3RestFrom", "2026-12-24"); await p.fill("#rt3RestTo", "2026-12-25"); await p.click("#rt3RestForm button[type=submit]"); await wait(p, 400);
-  const said = await p.evaluate(() => document.getElementById("sheetStatus")?.innerText || "");
-  const g4 = await look(p), f4 = await p.evaluate(() => [document.getElementById("rt3RestFrom").value, document.getElementById("rt3RestTo").value].join());
-  ok((await rests(p)) === "2026-12-20,2026-12-21,2026-12-22,2026-12-24,2026-12-25" && /お休みにしました/.test(said) && f4 === "," && good(g4), "4. お休みにする: 12/24〜12/25 お休み, said, the fields emptied; still no list", { r: await rests(p), said, f4, g4 });
   await shut(p);
-  // 5. after a reload: the same
+  // 4. after a reload: the same
   await p.reload(); await wait(p, 900);
-  const g5 = await gear(p);
-  ok(good(g5) && (await rests(p)) === "2026-12-20,2026-12-21,2026-12-22,2026-12-24,2026-12-25", "5. after a reload: the same", g5);
+  const g4 = await gear(p);
+  ok(good(g4) && (await rests(p)) === "2026-12-20,2026-12-21,2026-12-22", "4. after a reload: the same", g4);
   await shut(p);
-  ok(!p.errs.length && !p.real.length, "5. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
+  ok(!p.errs.length && !p.real.length, "4. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 
-  // 6. 320 wide, dark: the same, no sideways scroll
+  // 5. 320 wide, dark: the same, no sideways scroll
   const q = await device(b, { viewport: { width: 320, height: 640 }, colorScheme: "dark" });
-  const g6 = await gear(q);
-  ok(good(g6) && (await rests(q)) === "2026-12-20,2026-12-21,2026-12-22", "6. 320 wide, dark: the same, no sideways scroll", g6);
+  const g5 = await gear(q);
+  ok(good(g5) && (await rests(q)) === "2026-12-20,2026-12-21,2026-12-22", "5. 320 wide, dark: the same, no sideways scroll", g5);
   await shut(q);
-  ok(!q.errs.length && !q.real.length, "6. no errors; the real notification server never asked", { errs: q.errs, real: q.real });
+  ok(!q.errs.length && !q.real.length, "5. no errors; the real notification server never asked", { errs: q.errs, real: q.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK"); process.exit(fails ? 1 : 0);
 })().catch((e) => { console.log("FAIL Error " + e.message); process.exit(1); });
