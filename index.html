@@ -9710,15 +9710,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <div class="ffield"><input type="time" id="bt11WeekAt" value="08:00"></div>
         </form>
         <p class="group-foot" id="bt11WeekFoot"></p>
-        <!-- (バイト その12 ①) 締め日のお知らせ -->
-        <h3 class="group-head">締め日のお知らせ</h3>
-        <form class="add" id="bt12CutForm" autocomplete="off" onsubmit="return false">
-          <label class="flabel" for="bt12CutOn">お知らせ</label>
-          <div class="ffield"><input type="checkbox" id="bt12CutOn" class="switch" role="switch"></div>
-          <label class="flabel" for="bt12CutAt">時刻</label>
-          <div class="ffield"><input type="time" id="bt12CutAt" value="21:00"></div>
-        </form>
-        <p class="group-foot" id="bt12CutFoot"></p>
+        <!-- (バイト その12 ① 締め日のお知らせ (お知らせ・時刻 and its words): taken out at the user's call, 2026-12-12,
+             tools/REMOVED.md. What was set, settings bt12's cutOn and cutAt, stays saved) -->
         <!-- (バイト その13 ① 来週のシフトの入れ忘れ and ④ バイトのお知らせを休む: taken out at the user's call, 2026-12-12, tools/REMOVED.md) -->
         <!-- (バイト その14 ④ 年の目安のお知らせ: taken out at the user's call, 2026-12-12, tools/REMOVED.md; ③ 給料の入金のたしかめ, 2026-11-25) -->
         <!-- (バイト その16 ①) ページに出すカード (⑨ 最低賃金 taken out at the user's call, 2026-11-25; ③ 定期券の期限のお知らせ and ② 仮のシフトのたしかめ, 2026-12-12, tools/REMOVED.md) -->
@@ -14124,7 +14117,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     draw(renderBt9); // (バイト その9)
     draw(renderBt10); // (バイト その10)
     draw(renderBt11); // (バイト その11)
-    draw(renderBt12); // (バイト その12)
+    // (バイト その12: renderBt12 went with ① 締め日のお知らせ, 2026-12-12, tools/REMOVED.md; nothing else of その12 to draw here)
     draw(renderBt13); // (バイト その13)
     draw(renderBt14); // (バイト その14)
     draw(renderBt15); // (バイト その15)
@@ -17971,7 +17964,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     out.push(...bt7Alarms(now)); // (バイト その7 ① 家を出る時刻, ⑧ 前の晩)
     out.push(...bt10Alarms(now)); // (バイト その10 ⑧ 契約の更新日)
     out.push(...bt11Alarms(now)); // (バイト その11 ④ 週のはじめ, ⑩ 有給)
-    out.push(...bt12CutAlarms(now)); // (バイト その12 ① 締め日)
+    // (バイト その12 ① 締め日: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
     // (バイト その13 ① 来週のシフトの入れ忘れ: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
     // (バイト その14 ④ 年の目安: taken out at the user's call, 2026-12-12, tools/REMOVED.md; ③ 給料の入金, 2026-11-25)
     // (バイト その16 ② 仮のシフト and ③ 定期券: their お知らせ taken out at the user's call, 2026-12-12, tools/REMOVED.md)
@@ -18041,7 +18034,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     parts.push(...bt7Push()); // (バイト その7 ①⑧)
     parts.push(...bt10Push()); // (バイト その10 ⑧)
     parts.push(...bt11Push()); // (バイト その11 ④⑩)
-    parts.push(...bt12Push()); // (バイト その12 ①)
+    // (バイト その12 ①: taken out, 2026-12-12)
     // (バイト その13 ①④: taken out, 2026-12-12)
     // (バイト その14 ④: taken out, 2026-12-12)
     parts.push(...bt16Push()); // (バイト その16 ④ シフト希望, ⑤ 早めに着く)
@@ -25071,7 +25064,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 13:42"; // 0b355aac (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 14:28"; // db22034e (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -61932,41 +61925,11 @@ ${parts.join("\n")}
   // ---------- バイト その12 ①〜⑩ (the user's calls, 2026-11-15): お知らせ on a 締め日 (①), what a shift came to as it ends
   // (②), the ふりかえり's leanings (③), what the job cost (家計簿's #バイト) against its pay (④), words to say one is late or
   // can't come (⑤, taken out 2026-11-27), a shift's times as they were before a change (⑥), a job's 定休日 (⑦), a shift's own 交通費 and place
-  // (⑧), 退勤 at the planned end (⑨), and what to ask before starting (⑩); ② and ⑨ went with 出勤・退勤 (2026-11-18). Function declarations and var, as the page may
+  // (⑧), 退勤 at the planned end (⑨), and what to ask before starting (⑩); ② and ⑨ went with 出勤・退勤 (2026-11-18), ① 2026-12-12. Function declarations and var, as the page may
   // draw before this runs ----------
-  function bt12Set() { const v = settings.get("bt12") || {}; return { cutOn: !!v.cutOn, cutAt: isHm(v.cutAt || "") ? v.cutAt : "21:00" }; }
-  function bt12Save(patch) { act(() => settings.set("bt12", { ...(settings.get("bt12") || {}), ...patch, updatedAt: Date.now() })); }
-
-  // ① 締め日のお知らせ: on each job's 締め日 at the time set, its period so far, to look for one not put in
-  function bt12CutAlarms(now) {
-    const s = bt12Set(), out = [];
-    if (!s.cutOn) return out;
-    for (const j of bt9Active(jobList())) for (let i = 0; i <= 2; i++) for (const p of payParts(j, addMonths(periodMonthOf(j, todayKey), i))) { // (a month paid twice: each 締め日)
-      const ym = p.ym, at = dayAt(p.end, s.cutAt);
-      if (at <= now + 5000 || at > now + PUSH_AHEAD * 864e5) continue;
-      out.push({ at, title: `きょうは${j.name ? j.name + "の" : ""}締め日です`,
-        body: `${Number(ym.slice(5))}月分（${fmtMD(p.start)}〜${fmtMD(p.end)}）は ${p.list.length} 回・${durText(p.mins)}・見込み 約 ${fmtN(Math.round(p.amount))}円。入れ忘れた勤務はありませんか？`,
-        tag: `bt12-cut:${j.id}:${p.end}`, url: "./#job" });
-    }
-    return out;
-  }
-  function bt12Push() {
-    const s = bt12Set();
-    if (!s.cutOn) return [];
-    return [["bt12Cut", s.cutAt, bt9Active(jobList()).map((j) => [j.id, j.name || "", num(j.wage), num(j.cutoff), ...(twoPays(j) ? [num(j.cutoff2)] : [])]),
-      shifts.items.filter((x) => isDay(x.date || "") && x.date >= addDays(todayKey, -62) && x.date <= addDays(todayKey, PUSH_AHEAD)).map((x) => [x.id, x.date, x.start, x.end, x.jobId || "", num(x.rest), num(x.wage), num(x.dayPay), x.fare == null ? "" : num(x.fare)])]];
-  }
-  function renderBt12Settings() {
-    const s = bt12Set(), st = pushState();
-    $("bt12CutOn").checked = s.cutOn;
-    if (document.activeElement !== $("bt12CutAt")) $("bt12CutAt").value = s.cutAt;
-    $("bt12CutAt").disabled = !s.cutOn;
-    $("bt12CutFoot").textContent = !s.cutOn ? "締め日の夜に、その期間の回数・時間・見込みの額をお知らせします。入れ忘れた勤務がないか、たしかめられます。"
-      : st === "on" ? `締め日の ${s.cutAt} に、この端末に届きます。` : pushWords(st).replaceAll("通知アラーム", "お知らせ");
-  }
-  function bt12SaveAlarm(patch) { bt12Save(patch); renderBt12Settings(); if (patch.cutOn && pushState() === "off") pushEnable().then(renderBt12Settings); }
-  $("bt12CutOn").addEventListener("change", (ev) => bt12SaveAlarm({ cutOn: ev.target.checked }));
-  $("bt12CutAt").addEventListener("change", (ev) => { if (isHm(ev.target.value)) bt12SaveAlarm({ cutAt: ev.target.value }); });
+  // ① 締め日のお知らせ (on each job's 締め日 at the time set, its period so far: 「きょうは○○の締め日です」 with its 回数・時間・
+  // 見込みの額, to look for a shift not put in; its switch, 時刻 and words in バイトの設定): taken out at the user's call,
+  // 2026-12-12 (「締め日のお知らせ…機能を削除して」), tools/REMOVED.md. What was set (settings bt12: cutOn, cutAt) stays saved
 
   // ⑤ 遅れる・休む連絡 (on 次のバイト: words for it, sent by LINE… or copied): taken out at the user's call (2026-11-27,
   // tools/REMOVED.md)
@@ -62026,9 +61989,7 @@ ${parts.join("\n")}
 
   // (its cards, ③ ふりかえりの傾向 and ④ バイトのためにかかったお金, taken off 2026-11-18, the user's call, as ⑩ 働く前のチェック
   // was before; the ticks, j.terms, stay with the job)
-  function renderBt12() {
-    renderBt12Settings();
-  }
+  // (renderBt12, which drew ①'s settings: gone with ①, 2026-12-12)
 
   // ---------- ルーティーン その4 ①〜⑩ (the user's calls, 2026-11-15; still daily, no weekdays, no groups): the day or the
   // week in words to send (①), an item's 絵文字 (②), a day's ひとこと on an item (③), the time it is usually done (④), 定着度

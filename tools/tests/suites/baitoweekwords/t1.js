@@ -1,6 +1,6 @@
 // バイト (the user's call, 2026-12-12: 「「1週間に働く時間の上限です（留学生は28時間など）。バイトのページに今週の時間が
 // 出て、超えるシフトを入れると知らせます。」の文言を削除して」): バイトの設定's 1週間の上限 shows no such words, and no gap:
-// its 上限, then 月の目標, spaced as another group (週のはじめのお知らせ's words, then 締め日のお知らせ). Kept: the 上限 field
+// its 上限, then 月の目標, spaced as another group (週のはじめのお知らせ's words, then ページに出すカード, 締め日のお知らせ till it was taken out, 2026-12-12). Kept: the 上限 field
 // and the hours set; the バイト page's 「今週（○/○〜○/○）は ○時間・上限 ○ 時間まで あと ○」; new hours are saved (after a
 // reload too) and shown there. 320 wide and dark too; no errors; the real notification server never asked.
 const { chromium } = require("playwright");
@@ -27,7 +27,7 @@ async function device(b, o = {}) {
 const look = (p) => p.evaluate((src) => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
   const h = (t) => heads.find((x) => x.textContent.trim() === t), lim = h("1週間の上限"), pay = h("月の目標");
-  const form = document.getElementById("bt3WeekForm"), wf = document.getElementById("bt11WeekFoot"), cut = h("締め日のお知らせ");
+  const form = document.getElementById("bt3WeekForm"), wf = document.getElementById("bt11WeekFoot"), cut = h("ページに出すカード"); // (締め日のお知らせ till 2026-12-12, tools/REMOVED.md)
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   return { open: !!dlg, words: !!dlg && new RegExp(src).test(dlg.innerText), kept: !!lim && !!form && !!document.getElementById("bt3WeekMax"),
     value: document.getElementById("bt3WeekMax") ? document.getElementById("bt3WeekMax").value : null,

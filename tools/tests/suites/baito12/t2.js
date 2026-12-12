@@ -46,12 +46,12 @@ const shift = async (p, id) => (await ls(p, "shifts")).find((x) => x.id === id);
   await p.clock.setFixedTime(at("22:31", today));
   await addShift(p, "2026-12-02", { job: "j1", start: "17:00", end: "22:00", rest: 0 });
   ok((await txt(p, "#status")).includes("カフェの定休日（水曜）の勤務です。日付をたしかめてください"), "⑦ said: " + (await txt(p, "#status")));
-  // ⑦ the 定休日 changed in the job's form; ① off
+  // ⑦ the 定休日 changed in the job's form (① off: its switch taken out 2026-12-12)
   await p.click("#moneySettings"); await p.waitForTimeout(500);
   await p.uncheck('#jobForms [data-job="j1"] [data-f="closed"][value="3"]'); await p.check('#jobForms [data-job="j1"] [data-f="closed"][value="1"]'); await p.waitForTimeout(700);
   ok(JSON.stringify((await job(p, "j1")).closed) === "[1]", "⑦ 月曜 now: " + JSON.stringify((await job(p, "j1")).closed));
-  await p.click("#bt12CutOn"); await p.waitForTimeout(300);
-  ok((await setting(p, "bt12")).cutOn === false && !(await p.evaluate(() => window.__bt12.alarms(Date.now()).some((a) => a.tag.startsWith("bt12-cut")))), "① off");
+  // (① 締め日のお知らせ's switch: taken out at the user's call, 2026-12-12, tools/REMOVED.md; what was set stays saved)
+  ok((await setting(p, "bt12")).cutOn === true && !(await p.$("#bt12CutOn")) && !(await p.evaluate(() => window.__bt12.alarms(Date.now()).some((a) => a.tag.startsWith("bt12-cut")))), "① gone: no switch, no お知らせ; what was set stays saved");
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

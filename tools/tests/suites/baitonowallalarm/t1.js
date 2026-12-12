@@ -1,7 +1,7 @@
 // バイト (the user's call, 2026-12-12: 「「年の目安のお知らせ お知らせ 毎月1日の朝に、今年の見込みが年の目安の8割をこえていたら、
 // あといくらかをお知らせします。」機能を削除して」): バイトの設定 has no 年の目安のお知らせ (its heading, お知らせ switch and words),
-// and no gap where it was: 締め日のお知らせ's words, then ページに出すカード, spaced as another group (週のはじめのお知らせ's words,
-// then 締め日のお知らせ). Kept: 1年の目安 (目安・もう1つ・名前, and the mark put in); wallChk, saved on, stays saved when another
+// and no gap where it was: 週のはじめのお知らせ's words (締め日のお知らせ's, till it was taken out too, 2026-12-12), then ページに出すカード,
+// spaced as another group (ページに出すカード's words, then 月の時間・週の日数の上限). Kept: 1年の目安 (目安・もう1つ・名前, and the mark put in); wallChk, saved on, stays saved when another
 // setting is changed. 320 wide and dark too; no errors; the real notification server never asked.
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -19,15 +19,15 @@ async function device(b, o = {}) {
   await p.context().addInitScript(() => { window.__pushServer = "https://push.example.test"; });
   await p.context().route("https://push.example.test/**", (r) => r.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
-  await seed(p, { shifts: SHIFTS, settings: [{ id: "jobs", items: JOBS, wall: 90000, updatedAt: T0 }, { id: "bt14", wallChk: true, updatedAt: T0 }] }, "money");
+  await seed(p, { shifts: SHIFTS, settings: [{ id: "jobs", items: JOBS, wall: 90000, updatedAt: T0 }, { id: "bt14", wallChk: true, updatedAt: T0 }, { id: "bt11", weekOn: false, weekAt: "08:00", updatedAt: T0 }] }, "money");
   await p.evaluate((P) => localStorage.setItem(P + "moneyPart", "job"), P); await p.reload(); await wait(p, 900);
   return p;
 }
 // the settings around where it was
 const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), cf = document.getElementById("bt12CutFoot"), cards = h("ページに出すカード");
-  const wf = document.getElementById("bt11WeekFoot"), cut = h("締め日のお知らせ");
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), cf = document.getElementById("bt11WeekFoot") /* (bt12CutFoot, 締め日のお知らせ's, till 2026-12-12) */, cards = h("ページに出すカード");
+  const cap = h("月の時間・週の日数の上限"), wf = cap && cap.previousElementSibling, cut = cap; // (週のはじめのお知らせ's words, then 締め日のお知らせ, till 締め日のお知らせ was taken out, 2026-12-12)
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   return { open: !!dlg, ids: ["bt14WallChk", "bt14WallForm", "bt14WallFoot"].filter((id) => document.getElementById(id)),
     head: heads.some((x) => x.textContent.includes("年の目安のお知らせ")), words: !!dlg && /毎月1日の朝に|年の目安の8割|年の目安に近づいて|年の目安をこえる見込み/.test(dlg.innerText),
@@ -46,13 +46,13 @@ const look = (p) => p.evaluate(() => {
   const s1 = await look(p);
   ok(s1.open && !s1.ids.length && !s1.head && !s1.words, "1. no 年の目安のお知らせ (heading, switch, words)", s1);
   ok(s1.kept && Number(s1.mark) === 90000, "1. 1年の目安 kept, with the mark", s1);
-  // 2. no gap: 締め日のお知らせ's words, then ページに出すカード, spaced as the others
-  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 締め日のお知らせ, then ページに出すカード: spaced as the others", s1);
-  // 3. another setting changed (締め日のお知らせ on): wallChk stays saved, after a reload too
-  const c0 = await setting(p, "bt12");
-  await p.click("#bt12CutOn"); await wait(p, 500);
-  const c3 = await setting(p, "bt12");
-  ok(c3 && !!c3.cutOn !== !!(c0 && c0.cutOn), "3. 締め日のお知らせ changed", { c0, c3 });
+  // 2. no gap: 週のはじめのお知らせ's words, then ページに出すカード (締め日のお知らせ taken out 2026-12-12), spaced as the others
+  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 週のはじめのお知らせ, then ページに出すカード (締め日のお知らせ taken out 2026-12-12): spaced as the others", s1);
+  // 3. another setting changed (週のはじめのお知らせ on; 締め日のお知らせ's till 2026-12-12): wallChk stays saved, after a reload too
+  const c0 = await setting(p, "bt11");
+  await p.click("#bt11WeekOn"); await wait(p, 500);
+  const c3 = await setting(p, "bt11");
+  ok(c3 && !!c3.weekOn !== !!(c0 && c0.weekOn), "3. 週のはじめのお知らせ changed", { c0, c3 });
   await p.keyboard.press("Escape"); await wait(p, 500);
   await p.reload(); await wait(p, 900);
   const w3 = await setting(p, "bt14"), j3 = await setting(p, "jobs");

@@ -1,7 +1,7 @@
 // バイト (the user's call, 2026-12-12: 「バイトの設定の「仮のシフトのたしかめ お知らせ 仮のシフトの2日前の夜に、まだ仮のままなら
 // お知らせします。」機能を削除して」): バイトの設定 has no 仮のシフトのたしかめ (its heading, お知らせ switch and words), and no gap
 // where it was: 年の目安のお知らせ's words, then ページに出すカード, spaced as the other groups (年の目安のお知らせ taken out too,
-// 2026-12-12 (baitonowallalarm): 締め日のお知らせ's words now). Kept: the まだ仮のシフト card and its
+// 2026-12-12 (baitonowallalarm): 締め日のお知らせ's words, then 週のはじめのお知らせ's as 締め日のお知らせ was taken out too, 2026-12-12). Kept: the まだ仮のシフト card and its
 // 確定にする; tentChk, saved on, stays saved when the settings are saved again. 320 wide too; no errors; the real notification
 // server never asked.
 const { chromium } = require("playwright");
@@ -29,8 +29,8 @@ async function device(b, o = {}) {
 // the settings around where it was
 const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), wf = document.getElementById("bt12CutFoot"), cards = h("ページに出すカード"); // (bt14WallFoot till 2026-12-12)
-  const mf = document.getElementById("bt11WeekFoot"), wall = h("締め日のお知らせ");
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), wf = document.getElementById("bt11WeekFoot"), cards = h("ページに出すカード"); // (bt14WallFoot, then bt12CutFoot, till 2026-12-12)
+  const cap = h("月の時間・週の日数の上限"), mf = cap && cap.previousElementSibling, wall = cap; // (週のはじめのお知らせ's words, then 締め日のお知らせ, till 締め日のお知らせ was taken out, 2026-12-12)
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   return { open: !!dlg, ids: ["bt16TentChk", "bt16TentForm", "bt16TentFoot"].filter((id) => document.getElementById(id)),
     head: heads.some((x) => x.textContent.includes("仮のシフトのたしかめ")), words: !!dlg && /仮のシフトの2日前|まだ仮のままならお知らせ/.test(dlg.innerText),
@@ -48,7 +48,7 @@ const look = (p) => p.evaluate(() => {
   await p.click("#moneySettings"); await wait(p, 600);
   const s2 = await look(p);
   ok(s2.open && !s2.ids.length && !s2.head && !s2.words, "2. no 仮のシフトのたしかめ (heading, switch, words)", s2);
-  ok(s2.next && s2.wallWords && s2.gap !== null && s2.other !== null && Math.abs(s2.gap - s2.other) <= 1, "2. 締め日のお知らせ, then ページに出すカード: spaced as the others", s2);
+  ok(s2.next && s2.wallWords && s2.gap !== null && s2.other !== null && Math.abs(s2.gap - s2.other) <= 1, "2. 週のはじめのお知らせ, then ページに出すカード (締め日のお知らせ taken out 2026-12-12): spaced as the others", s2);
   // 3. settings saved again (a card put away): tentChk stays saved on
   await p.click("#bt16CardsBox summary"); await wait(p, 300);
   await p.click('#bt16Cards [data-card="bt6Cal"]'); await wait(p, 500);
