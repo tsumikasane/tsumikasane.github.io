@@ -1069,11 +1069,13 @@ span.rtc-d { background: transparent; color: var(--muted); cursor: default; }
 /* ⑩ バッジ */
 .rt7-badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; margin: 0; padding: 4px var(--space-2) 14px; list-style: none; }
 .rt7-badge { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 10px 4px; border-radius: 14px; background: var(--fill); text-align: center; overflow-wrap: anywhere; }
-.rt7-badge .e { font-size: 28px; line-height: 1.2; }
+.rt7-badge .e { display: grid; place-items: center; height: 34px; } /* Lucide's icon, each kind its colour (in place of the emoji, 2026-12-12) */
+.rt7-badge .e.k-best { color: var(--c-meal); } .rt7-badge .e.k-alls, .rt7-badge .e.k-months { color: var(--c-money); }
+.rt7-badge .e.k-total { color: var(--accent); } .rt7-badge .e.k-quit { color: var(--c-todo); }
 .rt7-badge .n { font-size: var(--t-sub); font-weight: 600; line-height: 1.3; }
 .rt7-badge .s { font-size: var(--t-foot); color: var(--muted); }
 .rt7-badge.off { opacity: .6; }
-.rt7-badge.off .e { filter: grayscale(1); opacity: .6; }
+.rt7-badge.off .e { color: var(--muted); opacity: .6; } /* (not got yet: grey, as the emoji were) */
 /* (⑦ the month's チェック表 on paper: taken out at the user's call, 2026-12-12, tools/REMOVED.md) */
 /* 勉強 ①〜⑩ (the user's calls, 2026-11-13) */
 /* ① an hour or more said in hours (+15分 +30分 +1時間 taken out 2026-11-19) */
@@ -7368,6 +7370,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   <symbol id="lc-square-check-big" viewBox="0 0 24 24"><path d="M21 10.656V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.344"/><path d="m9 11 3 3L22 4"/></symbol>
   <symbol id="lc-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z"/></symbol>
   <symbol id="lc-flame" viewBox="0 0 24 24"><path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/></symbol>
+  <symbol id="lc-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
   <symbol id="lc-sunrise" viewBox="0 0 24 24"><path d="M12 2v8"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m8 6 4-4 4 4"/><path d="M16 18a4 4 0 0 0-8 0"/></symbol>
   <symbol id="lc-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
   <symbol id="lc-crown" viewBox="0 0 24 24"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></symbol>
@@ -24994,7 +24997,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 16:38"; // b323536b (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 16:45"; // 2a91d3df (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -63703,15 +63706,21 @@ ${parts.join("\n")}
   // ⑩ バッジ: from what is there (the longest run of an item, the days all done, the checks, a やめる習慣's longest, a whole
   // month all done), those got kept with the account so a new one is cheered once, on any device; got before this came,
   // kept without a word. In a card: those got, and the next of each kind
+  // (each kind's mark: Lucide's flame, star, square-check-big, shield, trophy, in place of 🔥 ⭐ ✅ 🛡️ 🏆 at the user's call, 2026-12-12)
   var RT7_BADGE = [ // (| where a name may break)
-    ["s3", "🔥", "3日連続", "best", 3], ["s7", "🔥", "7日連続", "best", 7], ["s14", "🔥", "14日連続", "best", 14], ["s30", "🔥", "30日連続", "best", 30],
-    ["s66", "🔥", "66日連続", "best", 66], ["s100", "🔥", "100日連続", "best", 100], ["s365", "🔥", "365日連続", "best", 365],
-    ["a1", "⭐", "はじめての|ぜんぶ", "alls", 1], ["a10", "⭐", "ぜんぶ|10日", "alls", 10], ["a30", "⭐", "ぜんぶ|30日", "alls", 30], ["a100", "⭐", "ぜんぶ|100日", "alls", 100],
-    ["c10", "✅", "チェック|10回", "total", 10], ["c100", "✅", "チェック|100回", "total", 100], ["c500", "✅", "チェック|500回", "total", 500], ["c1000", "✅", "チェック|1000回", "total", 1000],
-    ["q7", "🛡️", "やめて|7日", "quit", 7], ["q30", "🛡️", "やめて|30日", "quit", 30], ["q100", "🛡️", "やめて|100日", "quit", 100],
-    ["m1", "🏆", "パーフェクトな|月", "months", 1],
+    ["s3", "flame", "3日連続", "best", 3], ["s7", "flame", "7日連続", "best", 7], ["s14", "flame", "14日連続", "best", 14], ["s30", "flame", "30日連続", "best", 30],
+    ["s66", "flame", "66日連続", "best", 66], ["s100", "flame", "100日連続", "best", 100], ["s365", "flame", "365日連続", "best", 365],
+    ["a1", "star", "はじめての|ぜんぶ", "alls", 1], ["a10", "star", "ぜんぶ|10日", "alls", 10], ["a30", "star", "ぜんぶ|30日", "alls", 30], ["a100", "star", "ぜんぶ|100日", "alls", 100],
+    ["c10", "square-check-big", "チェック|10回", "total", 10], ["c100", "square-check-big", "チェック|100回", "total", 100], ["c500", "square-check-big", "チェック|500回", "total", 500], ["c1000", "square-check-big", "チェック|1000回", "total", 1000],
+    ["q7", "shield", "やめて|7日", "quit", 7], ["q30", "shield", "やめて|30日", "quit", 30], ["q100", "shield", "やめて|100日", "quit", 100],
+    ["m1", "trophy", "パーフェクトな|月", "months", 1],
   ];
   function rt7BadgeName(b) { return b[2].replace(/\|/g, ""); }
+  function rt7BadgeIcon(name) { // (Lucide's, from the sprite, 2026-12-12)
+    const v = svgEl("svg", { class: "lc", width: 28, height: 28, viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" });
+    v.append(svgEl("use", { href: "#lc-" + name }));
+    return v;
+  }
   function rt7Facts() {
     const idx = rtIndex();
     if (rt7BadgeMemo && rt7BadgeMemo.idx === idx && rt7BadgeMemo.day === todayKey && rt7BadgeMemo.n === routines.items.length) return rt7BadgeMemo.v;
@@ -63759,7 +63768,7 @@ ${parts.join("\n")}
     const left = (b) => { const n = b[4] - f[b[3]]; return b[3] === "months" ? "ひと月ぜんぶ" : b[3] === "total" ? `あと ${fmtN(n)}回` : `あと ${fmtN(n)}日`; };
     $("rt7BadgesSum").textContent = `${RT7_BADGE.filter((b) => has(b[0])).length} / ${RT7_BADGE.length}`;
     setChildren($("rt7Badges"), shown.map((b) => { const on = has(b[0]), day = isDay(got[b[0]] || "") ? got[b[0]] : ""; return el("li", { class: "rt7-badge" + (on ? "" : " off"), "aria-label": `${rt7BadgeName(b)}：` + (on ? (day ? `${fmtMD(day)}にもらった` : "もらった") : `まだ（${left(b)}）`) },
-      el("span", { class: "e", "aria-hidden": "true" }, b[1]), el("span", { class: "n", "aria-hidden": "true" }, b[2].split("|").map((w) => el("span", { class: "phrase" }, w))),
+      el("span", { class: `e k-${b[3]}`, "aria-hidden": "true" }, rt7BadgeIcon(b[1])), el("span", { class: "n", "aria-hidden": "true" }, b[2].split("|").map((w) => el("span", { class: "phrase" }, w))),
       el("span", { class: "s", "aria-hidden": "true" }, on ? (day ? fmtMD(day) : "もらった") : keepUnits(left(b)))); }));
   }
 

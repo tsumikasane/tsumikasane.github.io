@@ -100,7 +100,9 @@ async function putBack(p, kept) {
   const got = (await ls(p, "settings")).find((x) => x.id === "rtBadges")?.got || {};
   ok(Object.keys(got).sort().join() === "a1,a10,c10,c100,q7,s14,s3,s30,s7" && Object.values(got).every((v) => v === "before"), "⑩ those got before: kept, no day", got);
   const bs = await p.evaluate(() => [...document.querySelectorAll("#rt7Badges li")].map((li) => (li.classList.contains("off") ? "-" : "+") + li.innerText.replace(/\s+/g, "")));
-  ok((await txt(p, "#rt7BadgesSum")) === "9/19" && bs.join("|") === "+🔥3日連続もらった|+🔥7日連続もらった|+🔥14日連続もらった|+🔥30日連続もらった|-🔥66日連続あと4日|+⭐はじめてのぜんぶもらった|+⭐ぜんぶ10日もらった|-⭐ぜんぶ30日あと9日|+✅チェック10回もらった|+✅チェック100回もらった|-✅チェック500回あと328回|+🛡️やめて7日もらった|-🛡️やめて30日あと11日|-🏆パーフェクトな月ひと月ぜんぶ", "⑩ the card", bs);
+  ok((await txt(p, "#rt7BadgesSum")) === "9/19" && bs.join("|") === "+3日連続もらった|+7日連続もらった|+14日連続もらった|+30日連続もらった|-66日連続あと4日|+はじめてのぜんぶもらった|+ぜんぶ10日もらった|-ぜんぶ30日あと9日|+チェック10回もらった|+チェック100回もらった|-チェック500回あと328回|+やめて7日もらった|-やめて30日あと11日|-パーフェクトな月ひと月ぜんぶ", "⑩ the card (its marks Lucide's icons, 2026-12-12)", bs);
+  const ics = await p.evaluate(() => [...document.querySelectorAll("#rt7Badges li .e use")].map((u) => u.getAttribute("href").slice(4)).join(","));
+  ok(ics === "flame,flame,flame,flame,flame,star,star,star,square-check-big,square-check-big,square-check-big,shield,shield,trophy", "⑩ each kind's Lucide icon (in place of the emoji, 2026-12-12)", ics);
 
   // ① できなかった理由: きのう's ストレッチ, from きのうのチェック忘れ
   const yd = () => p.evaluate(() => [...document.querySelectorAll("#rt3YdayCard li .body")].map((x) => x.textContent).join(","));
