@@ -2,7 +2,8 @@
 // られます。」機能を削除して」): バイトの設定 has no バイトのお知らせを休む (its heading, から・まで, 休むのをやめる and words), and no
 // gap where it was. Kept: the days put in before (muteFrom, muteTo) stay saved. 320 wide too; no errors; the real notification
 // server never asked. (来週のシフトの入れ忘れ, just above it, taken out too at the user's call, 2026-12-12 (baitononext): so
-// 締め日のお知らせ's words, then 年の目安のお知らせ, spaced as the other groups; the days checked after a reload)
+// 締め日のお知らせ's words, then 年の目安のお知らせ, spaced as the other groups; the days checked after a reload. 年の目安のお知らせ
+// taken out too, 2026-12-12 (baitonowallalarm): ページに出すカード now)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -27,7 +28,7 @@ async function device(b, o = {}) {
 // the settings around where it was
 const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), nf = document.getElementById("bt12CutFoot"), wall = h("年の目安のお知らせ");
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), nf = document.getElementById("bt12CutFoot"), wall = h("ページに出すカード"); // (年の目安のお知らせ till 2026-12-12)
   const cf = document.getElementById("bt11WeekFoot"), next = h("締め日のお知らせ");
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   return { open: !!dlg, ids: ["bt13MuteForm", "bt13MuteFrom", "bt13MuteTo", "bt13MuteOff", "bt13MuteFoot"].filter((id) => document.getElementById(id)),
@@ -45,8 +46,8 @@ const look = (p) => p.evaluate(() => {
   await p.click("#moneySettings"); await wait(p, 600);
   const s1 = await look(p);
   ok(s1.open && !s1.ids.length && !s1.head && !s1.words, "1. no バイトのお知らせを休む (heading, から・まで, 休むのをやめる, words)", s1);
-  // 2. no gap: 締め日のお知らせ's words, then 年の目安のお知らせ, spaced as the others
-  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 締め日のお知らせ, then 年の目安のお知らせ: spaced as the others", s1);
+  // 2. no gap: 締め日のお知らせ's words, then ページに出すカード (年の目安のお知らせ till 2026-12-12), spaced as the others
+  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 締め日のお知らせ, then ページに出すカード: spaced as the others", s1);
   // 3. closed and the page opened again: the days put in stay saved
   await p.keyboard.press("Escape"); await wait(p, 400); await p.reload(); await wait(p, 900);
   const s3 = await setting(p, "bt13");

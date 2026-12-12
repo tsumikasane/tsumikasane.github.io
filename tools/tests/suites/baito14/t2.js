@@ -1,4 +1,4 @@
-// バイト その14 ②③④⑤⑥⑦⑩: what is pressed and typed
+// バイト その14 ②③④⑤⑥⑦⑩: what is pressed and typed (④ 年の目安のお知らせ: taken out 2026-12-12, not there)
 process.env.URL0 = process.env.URL0 || "http://localhost:8865/";
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -55,12 +55,11 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR
   // (給料明細 kept apart from シフト表 in 記録's 写真とファイルを書き出す: that taken out at the user's call, 2026-12-09; the
   // words under the photos no longer name it)
   ok((await p.evaluate(() => document.querySelector("#bt14Slips p.sub")?.textContent)) === "写真はこの端末だけに残ります（同期はしません）。", "⑩ the words under the photos: no 「写真とファイルを書き出す」", await p.evaluate(() => document.querySelector("#bt14Slips p.sub")?.textContent));
-  // ②④ the cap taken off; 年の目安 off
+  // ② the cap taken off; ④ 年の目安のお知らせ: taken out at the user's call (2026-12-12, tools/REMOVED.md): no switch, what was set kept
   await p.click("#moneySettings"); await p.waitForTimeout(500);
   await p.fill('#jobForms [data-job="j1"] [data-f="fareMax"]', ""); await p.waitForTimeout(900);
   ok(!("fareMax" in (await job(p, "j1"))), "② no cap");
-  await p.click("#bt14WallChk"); await p.waitForTimeout(300);
-  ok((await setting(p, "bt14")).wallChk === false && !(await tags(p)).some((t) => t.startsWith("bt14-wall")), "④ off");
+  ok(!(await p.$("#bt14WallChk")) && (await setting(p, "bt14")).wallChk === true && !(await tags(p)).some((t) => t.startsWith("bt14-wall")), "④ no switch; wallChk kept; no お知らせ");
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
   ok(await p.evaluate(() => [...document.querySelectorAll("#jobSum .job-block")].find((x) => x.innerText.includes("カフェ")).querySelector(".job-pay").innerText.replace(/\s+/g, "") === "64,900円"), "② the month without the cap");
   ok(!p.errs.length, "no page errors", p.errs);
