@@ -102,18 +102,20 @@ async function putBack(p, kept) {
 
   // ② お休みの予定 and ⑨ 週のまとめ, in the gear
   await p.click("#rtSettings"); await p.waitForTimeout(400);
-  ok(await shown(p, "#rt3RestForm") && await shown(p, "#rt3WeekOn") && (await txt(p, "#rt3RestList")) === "お休みの予定はありません。", "②⑨ in the gear");
+  // (② its list (each with やめる, or 「お休みの予定はありません。」) and the words under it: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
+  const restGone = () => p.evaluate(() => !document.getElementById("rt3RestList") && !/お休みの予定はありません|旅行やテスト期間|連続は途切れません/.test(document.getElementById("rtGroup").innerText));
+  ok(await shown(p, "#rt3RestForm") && await shown(p, "#rt3WeekOn") && await restGone(), "②⑨ in the gear (② its list and the words under it: none)");
   await p.fill("#rt3RestFrom", "2026-11-10"); await p.fill("#rt3RestTo", "2026-11-12"); await p.click("#rt3RestForm button[type=submit]"); await p.waitForTimeout(300);
   ok((await txt(p, "#sheetStatus")).includes("きょう以降の日を選んでください"), "② not days gone by", await txt(p, "#sheetStatus"));
   await p.fill("#rt3RestFrom", "2026-11-20"); await p.fill("#rt3RestTo", "2026-11-22"); await p.click("#rt3RestForm button[type=submit]"); await p.waitForTimeout(400);
   let rs = (await ls(p, "routineDays")).filter((x) => x.rest && x.date >= D.DAY).map((x) => x.date);
-  ok(rs.join() === "2026-11-20,2026-11-21,2026-11-22" && (await txt(p, "#rt3RestList")).includes("11月20日（金）〜11月22日（日）3日"), "② 11/20〜11/22 お休み", { rs, l: await txt(p, "#rt3RestList") });
+  ok(rs.join() === "2026-11-20,2026-11-21,2026-11-22" && (await txt(p, "#sheetStatus")).includes("お休みにしました") && await restGone(), "② 11/20〜11/22 お休み (no list shown)", { rs, t: await txt(p, "#sheetStatus") });
+  ok(await noUndo(p), "② said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   let al = await alarms(p, "^rt-remind:");
   ok(!al.some((a) => /2026-11-2[012]$/.test(a.tag)) && al.some((a) => a.tag === "rt-remind:2026-11-19") && al.some((a) => a.tag === "rt-remind:2026-11-23"), "② no ルーティーンのお知らせ on those days", al.slice(0, 8).map((a) => a.tag));
-  await p.locator("#rt3RestList button", { hasText: "やめる" }).click(); await p.waitForTimeout(400);
-  rs = (await ls(p, "routineDays")).filter((x) => x.date >= "2026-11-20");
-  ok(!rs.length && (await txt(p, "#rt3RestList")) === "お休みの予定はありません。", "② やめる: the days gone", rs);
-  ok(await noUndo(p), "② said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
+  // ② やめる, on the list: taken out with it (2026-12-12): nothing to press; the days set stay お休み
+  rs = (await ls(p, "routineDays")).filter((x) => x.date >= "2026-11-20" && x.rest).map((x) => x.date);
+  ok(rs.join() === "2026-11-20,2026-11-21,2026-11-22" && !(await p.locator("#rtGroup button", { hasText: "やめる" }).count()), "② (taken out) no やめる; the days set stay お休み", rs);
   // ⑨
   await p.locator("#rt3WeekOn").click(); await p.waitForTimeout(300);
   ok((await ls(p, "settings")).find((x) => x.id === "rtWeekSum")?.on === true, "⑨ kept with the account");

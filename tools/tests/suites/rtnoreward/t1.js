@@ -29,9 +29,10 @@ const same = (w) => !!w && w.name === "ケーキ" && w.n === 3 && w.from === "20
 async function gear(p) {
   await p.click("#rtSettings"); await wait(p, 500);
   const g = await p.evaluate(() => {
-    const grp = document.getElementById("rtGroup"), rest = document.getElementById("rt3RestList"), foot = rest?.nextElementSibling, after = foot?.nextElementSibling;
+    // (お休みの予定's list and the words under it: taken out, 2026-12-12; its form the last of it now)
+    const grp = document.getElementById("rtGroup"), rest = document.getElementById("rt3RestForm"), after = rest?.nextElementSibling;
     return { text: grp.innerText, form: !!document.getElementById("rt5RewardForm") || !!document.getElementById("rt5RewardName") || !!document.getElementById("rt5RewardN") || !!document.getElementById("rt5RewardGo") || !!document.getElementById("rt5RewardFoot"),
-      heads: [...grp.querySelectorAll("h3.group-head")].map((h) => h.textContent.trim()), rest: !!rest && !rest.closest("[hidden]"), foot: foot?.className || "",
+      heads: [...grp.querySelectorAll("h3.group-head")].map((h) => h.textContent.trim()), rest: !!rest && !rest.closest("[hidden]"),
       after: after ? { tag: after.tagName, cls: after.className, text: after.textContent.trim().slice(0, 20), h: Math.round(after.getBoundingClientRect().height) } : null,
       empty: [...grp.children].filter((k) => !k.hidden && k.getClientRects().length && k.getBoundingClientRect().height > 0 && !k.textContent.trim() && !k.querySelector("input,select,button,svg,img,li")).map((k) => k.tagName + "." + k.className),
       wide: document.documentElement.scrollWidth > innerWidth };
@@ -39,7 +40,7 @@ async function gear(p) {
   await p.keyboard.press("Escape"); await wait(p, 400);
   return g;
 }
-const gearGood = (g) => !WORDS.test(g.text) && !g.form && !g.heads.includes("ごほうび") && g.heads.includes("お休みの予定") && g.rest && /group-foot/.test(g.foot) && !(g.after && g.after.tag === "H3" && /ごほうび/.test(g.after.text)) && !g.empty.length && !g.wide;
+const gearGood = (g) => !WORDS.test(g.text) && !g.form && !g.heads.includes("ごほうび") && g.heads.includes("お休みの予定") && g.rest && !(g.after && g.after.tag === "H3" && /ごほうび/.test(g.after.text)) && !g.empty.length && !g.wide;
 
 (async () => {
   const b = await chromium.launch();

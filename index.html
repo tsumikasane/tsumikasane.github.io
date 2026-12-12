@@ -24991,7 +24991,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 16:56"; // 93180a06 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 17:01"; // 6c0a09e9 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -61431,23 +61431,10 @@ ${parts.join("\n")}
     dlg.showModal();
   }
 
-  // ② お休みの予定: days to come taken off at once (a trip, テスト期間), from and to; listed in the gear by their spans, each
-  // with やめる. As an お休みの日 (⑧ of the first ten): no run broken, and no ルーティーンのお知らせ then
-  function rt3RestDays() { return routineDays.items.filter((x) => x.rest && isDay(x.date) && x.date > todayKey).map((x) => x.date).sort(); }
-  function rt3Spans(days) {
-    const out = [];
-    for (const d of days) { const last = out[out.length - 1]; if (last && addDays(last.to, 1) === d) last.to = d; else out.push({ from: d, to: d }); }
-    return out;
-  }
-  function renderRt3Rests() {
-    const ul = $("rt3RestList");
-    if (!ul) return;
-    const spans = rt3Spans(rt3RestDays());
-    setChildren(ul, spans.length ? spans.map((s) => el("li", {},
-      el("span", { class: "body" }, el("span", {}, rt3Days(s.from, s.to)), el("span", { class: "sub" }, `${daysBetween(s.from, s.to) + 1}日`)),
-      el("button", { type: "button", class: "btn ghost sm", "aria-label": `${rt3Days(s.from, s.to)}のお休みをやめる`, onclick: () => rt3Unrest(s) }, "やめる")))
-      : el("li", { class: "empty" }, "お休みの予定はありません。"));
-  }
+  // ② お休みの予定: days to come taken off at once (a trip, テスト期間), from and to (in the gear). As an お休みの日 (⑧ of the
+  // first ten): no run broken, and no ルーティーンのお知らせ then. (Their list in the gear, its spans each with やめる (or
+  // 「お休みの予定はありません。」), and the words under it, 「旅行やテスト期間などに。…ルーティーンのお知らせも届きません。」:
+  // taken out at the user's call, 2026-12-12, tools/REMOVED.md; the days set stay お休み)
   function rt3PutBack(before) {
     const gone = before.filter((x) => x.none).map((x) => x.id), back = before.filter((x) => !x.none);
     undelete(routineDays, ...back.map((x) => x.id));
@@ -61470,19 +61457,7 @@ ${parts.join("\n")}
     flash(`${rt3Days(from, to)}をお休みにしました`, () => rt3PutBack(before));
     return "";
   }
-  function rt3Unrest(s) {
-    const before = [], drop = [], keep = [];
-    for (let d = s.from; d <= s.to; d = addDays(d, 1)) {
-      const x = routineDays.get(d);
-      if (!x?.rest) continue;
-      before.push({ ...x });
-      const empty = !(x.done || []).length && !Object.values(x.counts || {}).some((n) => num(n) > 0) && !(Array.isArray(x.skip) && x.skip.length);
-      if (empty) drop.push(d); else keep.push([d, { rest: undefined, updatedAt: Date.now() }]);
-    }
-    if (!before.length) return;
-    act(async () => { if (drop.length) await routineDays.removeMany(drop); if (keep.length) await routineDays.updateMany(keep); });
-    flash(`${rt3Days(s.from, s.to)}のお休みをやめました`, () => { undelete(routineDays, ...before.map((x) => x.id)); act(() => routineDays.putMany(before)); });
-  }
+  // (rt3Unrest, a span's やめる: taken out with the list, 2026-12-12)
 
   // ③ yesterday's still to do, asked on today's page (not when it was an お休みの日, nor once put away for that day): やった
   // each, ぜんぶやった, or とじる
@@ -61653,15 +61628,14 @@ ${parts.join("\n")}
     at.disabled = !w.on;
     $("rt3WeekFoot").textContent = !w.on ? "週の終わりの日に、その週の達成率と、ぜんぶできた日の数をお知らせします。"
       : st === "on" ? `毎週${WD[(weekStart() + 6) % 7]}曜日の ${w.at} に、この端末に届きます。` : pushWords(st).replace("通知アラーム", "お知らせ");
-    renderRt3Rests();
+    // (renderRt3Rests, ② お休みの予定's list: taken out, 2026-12-12)
   }
   function saveRt3Week(patch) { act(() => settings.set(RT3_WEEK, { ...rt3Week(), ...patch, updatedAt: Date.now() })); renderRt3Settings(); }
 
-  // drawn with the page (renderRoutine): ③, and ② in the gear while it is open
+  // drawn with the page (renderRoutine): ③ (② お休みの予定's list in the gear: taken out, 2026-12-12)
   function rt3Render() {
     if (!rt3Ready) return;
     draw(renderRt3Yday);
-    if (sheetEl.open && settingsScope === "routine") draw(renderRt3Rests);
   }
   // made once: ③'s card over the day's list, ⑧'s after その2 ⑨'s, ⑨ and ② in the gear
   function rt3Build() {
@@ -61685,13 +61659,13 @@ ${parts.join("\n")}
           const err = rt3AddRest($("rt3RestFrom").value, $("rt3RestTo").value || $("rt3RestFrom").value);
           if (err) { flash(err); return; }
           $("rt3RestFrom").value = ""; $("rt3RestTo").value = "";
-          renderRt3Rests();
         } },
         el("label", { class: "flabel", for: "rt3RestFrom" }, "はじめ"), el("div", { class: "ffield" }, el("input", { type: "date", id: "rt3RestFrom" })),
         el("label", { class: "flabel", for: "rt3RestTo" }, "おわり"), el("div", { class: "ffield" }, el("input", { type: "date", id: "rt3RestTo" })),
-        el("div", { class: "actions" }, el("button", { class: "btn", type: "submit" }, "お休みにする"))),
-      el("ul", { class: "list card", id: "rt3RestList" }),
-      el("p", { class: "group-foot" }, el("span", { class: "phrase" }, "旅行やテスト期間などに。"), el("span", { class: "phrase" }, "決めた日はお休みになり、連続は途切れません。"), el("span", { class: "phrase" }, "ルーティーンのお知らせも届きません。")));
+        el("div", { class: "actions" }, el("button", { class: "btn", type: "submit" }, "お休みにする"))));
+    // (after the form: the list of お休みの予定 (each with やめる, or 「お休みの予定はありません。」) and the words under it,
+    // 「旅行やテスト期間などに。決めた日はお休みになり、連続は途切れません。ルーティーンのお知らせも届きません。」: taken out at the
+    // user's call, 2026-12-12, tools/REMOVED.md)
   }
   rt3Build();
   rt3Ready = true;
