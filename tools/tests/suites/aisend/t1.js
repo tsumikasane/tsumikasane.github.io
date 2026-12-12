@@ -86,7 +86,8 @@ const look = (p) => p.evaluate(() => {
 });
 const HEADS = J(["カード", "バックアップ", "表にして書き出す（CSV）", "日記を1冊に", "Claudeに送る", "データの削除"]);
 const OPTS = J(["7:この1週間", "14:この2週間", "30:この1か月", "90:この3か月"]);
-const KINDS = ["日記", "食事", "運動", "勉強", "からだ", "ルーティーン", "家計簿", "ToDo", "目標"];
+// (予定 last, added after: the user's call, 2026-12-12, 「足して」; its words in t2.js. These records have no plans)
+const KINDS = ["日記", "食事", "運動", "勉強", "からだ", "ルーティーン", "家計簿", "ToDo", "目標", "予定"];
 const COPIED = "記録をコピーしました。Claudeに貼り付けられます";
 
 (async () => {
@@ -97,7 +98,7 @@ const COPIED = "記録をコピーしました。Claudeに貼り付けられま�
   let s = await look(p);
   ok(s.open && J(s.heads) === HEADS && s.label === "期間" && s.span === "7" && J(s.opts) === OPTS && J(s.kinds) === J(KINDS.map((k) => "+" + k))
     && s.btn === "Claudeに送る" && s.count === "6 日分" && s.inside && s.side <= 0,
-    "1. Claudeに送る between 日記を1冊に and データの削除: 期間 この1週間 (4 choices), the 9 kinds all checked, the button with 6 日分", s);
+    "1. Claudeに送る between 日記を1冊に and データの削除: 期間 この1週間 (4 choices), the 10 kinds all checked, the button with 6 日分", s);
   // 2. pressed (a phone): the week's words to the share sheet, nothing said; the records as they were
   const before = await kept(p);
   await press(p);
@@ -127,7 +128,7 @@ const COPIED = "記録をコピーしました。Claudeに貼り付けられま�
   s = await look(p);
   ok(s.span === "30" && J(s.kinds) === J(KINDS.map((k) => (k === "日記" || k === "ToDo" ? "-" : "+") + k)) && s.count === "6 日分", "8. opened again: この1か月, 日記 and ToDo still unchecked", s);
   // 9. none checked: said, nothing sent, no count
-  for (const k of ["meal", "workout", "study", "weight", "routine", "money", "goal"]) await pick(p, k);
+  for (const k of ["meal", "workout", "study", "weight", "routine", "money", "goal", "event"]) await pick(p, k);
   s = await look(p);
   await press(p);
   x = await sent(p);

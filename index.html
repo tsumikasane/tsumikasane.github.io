@@ -25087,7 +25087,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 7:15"; // 3c775e36 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 7:41"; // 1ead7369 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -26899,8 +26899,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ask Claude about: what was recorded added up first, then each day under its date as 記録's day page sends one (その2
   // ②), the ToDos still to do last; only the kinds checked. To the phone's share sheet (the Claude app among them), or
   // copied on a computer (as handOut, a file, goes). Nothing leaves but by that. How long and which kinds: this device's
+  // own, not the account's. 予定 (the user's call, 2026-12-12: 「足して」): the plans and shifts too, each day's under its
+  // records, and the next 7 days' after the ToDos still to do
   var AI_KEY = LS_PREFIX + "aiSend", AI_SPANS = [7, 14, 30, 90], aiState = null;
-  var AI_KINDS = [["journal", "日記"], ["meal", "食事"], ["workout", "運動"], ["study", "勉強"], ["weight", "からだ"], ["routine", "ルーティーン"], ["money", "家計簿"], ["todo", "ToDo"], ["goal", "目標"]];
+  var AI_KINDS = [["journal", "日記"], ["meal", "食事"], ["workout", "運動"], ["study", "勉強"], ["weight", "からだ"], ["routine", "ルーティーン"], ["money", "家計簿"], ["todo", "ToDo"], ["goal", "目標"], ["event", "予定", "calendar"]];
   function aiPrefs() {
     if (!aiState) {
       let v = null;
@@ -26919,6 +26921,22 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const bits = [num(w.kg) > 0 ? `体重 ${fmtKg(w.kg)} kg` : "", num(w.fat) > 0 ? `体脂肪率 ${fmtFat(w.fat)}%` : "", typeof w.intake === "number" ? `摂取 ${fmtN(w.intake)} kcal` : ""].filter(Boolean);
     return bits.length ? "・" + bits.join("・") : "";
   }
+  // 予定: each day's plans and shifts from … to, as 記録's day page has them (その4 ⑦: those of labels hidden on the
+  // calendar left out; called off ones too, as the morning's has it), by time: 13:00〜15:00 名前（仮・ラベル・場所）
+  function aiPlans(from, to) {
+    const hidden = calHidden(), tb = turnsByDay(from, to), sb = shiftsByDay(from, to), out = new Map();
+    for (let d = from; d <= to; d = addDays(d, 1)) {
+      const rows = [...(tb.get(d) || []).filter((t) => onCalendar(t.e, hidden) && !cal4Cx(t.e, t.start)).map((t) => {
+        const l = labelOf(t.e), sub = [t.e.ten ? "仮" : "", l ? l.name : "", t.e.place || ""].filter(Boolean).map(oneLine).join("・");
+        return [turnTime(t), `${turnTimeText(t)} ${oneLine(cal18Name(t.e)) || "（名前なし）"}${sub ? `（${sub}）` : ""}`];
+      }), ...(sb.get(d) || []).filter((p) => p.first).map((p) => {
+        const nm = oneLine(shiftName(p.x));
+        return [p.x.start, `${p.x.start}〜${p.x.end} ${nm}${nm === "バイト" ? "" : "（バイト）"}`];
+      })].sort((a, b) => a[0].localeCompare(b[0])).map(([, x]) => x);
+      if (rows.length) out.set(d, rows);
+    }
+    return out;
+  }
   function aiBuild() {
     const { span, off } = aiPrefs(), on = (k) => !off.includes(k);
     const from = addDays(todayKey, -(span - 1)), inSpan = (d) => isDay(d || "") && d >= from && d <= todayKey;
@@ -26934,6 +26952,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       byDay[kind] = m;
     }
     const doneTodos = on("todo") ? todos.items.filter((t) => t.done && !t.cancelled && typeof t.text === "string" && inSpan(doneDay(t))) : [];
+    const plans = on("event") ? aiPlans(from, todayKey) : new Map(), ahead = on("event") ? aiPlans(addDays(todayKey, 1), addDays(todayKey, 7)) : new Map();
     let goals = 0;
     const days = [];
     for (let d = from; d <= todayKey; d = addDays(d, 1)) {
@@ -26951,11 +26970,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       const gs = on("goal") ? rec4GoalLines(d) : [];
       goals += gs.length;
       if (gs.length) lines.push(`【達成した目標】 ${gs.length} 件`, ...gs.map((g) => "・" + g));
+      const ps = plans.get(d) || [];
+      if (ps.length) lines.push(`【予定】 ${ps.length} 件`, ...ps.map((x) => "・" + x));
       if (lines.length) days.push(`■ ${fmtDayLong(d)}\n${lines.join("\n")}`);
     }
     const open = on("todo") ? todos.items.filter((t) => !t.done && typeof t.text === "string" && t.text.trim())
       .sort((a, b) => (isDay(a.due || "") ? a.due : "9999").localeCompare(isDay(b.due || "") ? b.due : "9999") || num(a.createdAt) - num(b.createdAt)) : [];
-    if (!days.length && !open.length) return null;
+    if (!days.length && !open.length && !ahead.size) return null;
     // what was recorded, added up: the days of each kind, with its total (からだ: the first 体重 and the last)
     const sums = [];
     for (const kind of REC_DAY_KINDS) {
@@ -26971,6 +26992,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
     if (doneTodos.length) sums.push(`・完了したToDo：${fmtN(doneTodos.length)} 件`);
     if (goals) sums.push(`・達成した目標：${fmtN(goals)} 件`);
+    if (plans.size) sums.push(`・予定：${fmtN(plans.size)} 日・${fmtN([...plans.values()].reduce((n, xs) => n + xs.length, 0))} 件`);
     const long = (d) => `${Number(d.slice(0, 4))}年${fmtMDW(d)}`;
     const parts = [`記録アプリ「つみかさね」の記録（${long(from)}〜${long(todayKey)}、${span}日間）`];
     if (sums.length) parts.push(`【まとめ】\n${sums.join("\n")}`);
@@ -26980,17 +27002,18 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       parts.push(`【まだのToDo】 ${fmtN(open.length)} 件\n` + shown.map((t) => `・${oneLine(t.text)}${isDay(t.due || "") ? `（期限 ${fmtDayLong(t.due)}${t.time ? " " + t.time : ""}）` : ""}`).join("\n")
         + (open.length > shown.length ? `\nほか ${fmtN(open.length - shown.length)} 件` : ""));
     }
+    if (ahead.size) parts.push(`【これからの予定】 ${fmtN([...ahead.values()].reduce((n, xs) => n + xs.length, 0))} 件\n` + [...ahead].map(([d, xs]) => xs.map((x) => `・${fmtDayLong(d)} ${x}`).join("\n")).join("\n"));
     return { text: parts.join("\n\n") + "\n", days: days.length };
   }
   function renderAiSend() {
     const { span, off } = aiPrefs(), list = $("aiKinds");
     $("aiSpan").value = String(span);
     const focusKey = list.contains(document.activeElement) ? document.activeElement.closest("li")?.dataset.key : null;
-    setChildren(list, AI_KINDS.map(([k, label]) => {
+    setChildren(list, AI_KINDS.map(([k, label, ic]) => {
       const on = !off.includes(k);
       return el("li", { class: on ? "on" : null, "data-key": k, style: "--tile-c: var(--accent)" },
         el("button", { type: "button", class: "tile-pick", role: "checkbox", "aria-checked": String(on), onclick: () => aiSave({ off: on ? [...off, k] : off.filter((x) => x !== k) }) },
-          el("span", { class: "check", "aria-hidden": "true" }, checkMark()), el("span", { class: "ticon" }, icon(k, 20)), el("span", { class: "tname" }, label)));
+          el("span", { class: "check", "aria-hidden": "true" }, checkMark()), el("span", { class: "ticon" }, icon(ic || k, 20)), el("span", { class: "tname" }, label)));
     }));
     if (focusKey) list.querySelector(`li[data-key="${focusKey}"] .tile-pick`)?.focus();
     const b = off.length < AI_KINDS.length ? aiBuild() : null;
