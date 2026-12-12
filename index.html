@@ -493,6 +493,8 @@ form.add > .full, form.add > .actions { grid-column: 1 / -1; }
 .ffield > .seg { max-width: 22em; }
 .ffield input[type="number"] { flex: 0 1 7em; text-align: right; font-variant-numeric: tabular-nums; }
 .ffield input[type="date"], .ffield input[type="time"] { flex: 0 1 10em; }
+/* a shift's 予定 and 実際: 始まり〜終わり on one line (2026-12-12) */
+.ffield.sh-times input[type="time"] { flex: 1 1 0; min-width: 0; max-width: 9em; }
 /* a date with its 期限なしにする under it, so the date keeps its width (the user's call: it was cut short beside it) */
 .ffield.below { flex-wrap: wrap; }
 .ffield.below > input[type="date"] { flex: 0 0 10em; }
@@ -2350,6 +2352,9 @@ details.bt3-ask > summary { min-height: 48px; display: flex; align-items: center
 .bt6-d.tent { outline: 1.5px dashed var(--c-money); outline-offset: -2px; background: var(--fill); color: var(--fg); }
 .bt6-d.today .dn { font-weight: 700; text-decoration: underline; }
 .bt6-d.on { box-shadow: inset 0 0 0 2px var(--accent); }
+/* a day with a shift worked other than planned (2026-12-12): a small dot in its corner, in its own ink */
+.bt6-d { position: relative; }
+.bt6-d.off::after { content: ""; position: absolute; top: 4px; right: 4px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .bt6-cal-card p { margin: 6px 0 0; }
 .bt6-cal-day { margin-top: 8px; padding-top: 8px; border-top: .5px solid var(--separator); }
 .bt6-cal-day ul.list > li { padding-inline: 0; }
@@ -20434,8 +20439,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         return [
           jobs.length > 1 ? recRow("バイト先", el("select", { id: "reJob" }, jobs.map((j) => el("option", { value: j.id, selected: j.id === cur }, j.name || "バイト先")))) : null,
           recRow("日付", recDate(x.date)),
-          recRow("始まり", el("input", { type: "time", id: "reStart", value: x.start || "", required: true })),
-          recRow("終わり", el("input", { type: "time", id: "reEnd", value: x.end || "", required: true })),
+          // (予定 and 実際, each 始まり〜終わり, in place of 始まり and 終わり: the user's call, 2026-12-12, 案A; 実際 left empty, as planned)
+          ...shiftTimeRows(x),
           recRow("休憩", recNum("reRest", x.rest, { placeholder: "0", min: 0, max: 600, step: 1, inputmode: "numeric" }), { unit: "分" }),
           el("input", { type: "text", id: "reShiftMemo", class: "full", value: x.memo || "", placeholder: "メモ", "aria-label": "メモ", maxlength: 100 }), // (バイト その4 ④)
           // (バイト その10 ② 「いっしょに入った人（、で区切る）」: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
@@ -20458,9 +20463,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         if (!date) return recBad("reDate");
         if (!/^\d{2}:\d{2}$/.test(start)) return recBad("reStart");
         if (!/^\d{2}:\d{2}$/.test(end) || end === start) return recBad("reEnd");
-        const patch = { date, start, end, rest: Math.max(0, Math.round(num($("reRest").value))), memo: $("reShiftMemo").value.trim().replace(/\s+/g, " ").slice(0, 100) || undefined, wage: Math.round(num($("reShiftWage").value)) > 0 ? Math.min(100000, Math.round(num($("reShiftWage").value))) : undefined, tentative: $("reShiftTent").checked || undefined, dayPay: Math.round(num($("reShiftDayPay").value)) > 0 ? Math.min(1000000, Math.round(num($("reShiftDayPay").value))) : undefined, units: Math.round(num($("reShiftUnits")?.value)) > 0 ? Math.min(9999, Math.round(num($("reShiftUnits").value))) : undefined }; // (バイト その4 ④ メモ, その5 ① 時給, その6 ⑧ 仮, その7 ③ 日給, その10 ② いっしょ, ⑦ 件数; a shift's seeking kept as it is, その8 ⑨ 代わりを探す taken out, 2026-12-12)
+        // the times worked: 実際's, a side left empty as planned; the plan kept beside them when they differ (2026-12-12)
+        const as = $("reActStart").value, ae = $("reActEnd").value, ws = as || start, we = ae || end;
+        if (we === ws) return recBad(ae ? "reActEnd" : "reActStart");
+        const patch = { date, start: ws, end: we, plan: ws !== start || we !== end ? { start, end } : undefined, rest: Math.max(0, Math.round(num($("reRest").value))), memo: $("reShiftMemo").value.trim().replace(/\s+/g, " ").slice(0, 100) || undefined, wage: Math.round(num($("reShiftWage").value)) > 0 ? Math.min(100000, Math.round(num($("reShiftWage").value))) : undefined, tentative: $("reShiftTent").checked || undefined, dayPay: Math.round(num($("reShiftDayPay").value)) > 0 ? Math.min(1000000, Math.round(num($("reShiftDayPay").value))) : undefined, units: Math.round(num($("reShiftUnits")?.value)) > 0 ? Math.min(9999, Math.round(num($("reShiftUnits").value))) : undefined }; // (バイト その4 ④ メモ, その5 ① 時給, その6 ⑧ 仮, その7 ③ 日給, その10 ② いっしょ, ⑦ 件数; a shift's seeking kept as it is, その8 ⑨ 代わりを探す taken out, 2026-12-12)
         if ($("reJob")) patch.jobId = $("reJob").value;
-        Object.assign(patch, bt12EditRead(), bt17EditRead(), x ? bt12Changed(x, patch) : {}); // (バイト その12 ⑧ 交通費と場所, ⑥ 変更の記録; a shift's coverFor kept as it is, その13 ⑥ 代わり taken out, 2026-12-12; its with too, その10 ② いっしょに入った人 taken out, 2026-12-12)
+        Object.assign(patch, bt12EditRead(), bt17EditRead(), x && !x.fresh ? bt12Changed(x, patch) : {}); // (a new one, no 変更 against what the sheet was filled with, 2026-12-12) (バイト その12 ⑧ 交通費と場所, ⑥ 変更の記録; a shift's coverFor kept as it is, その13 ⑥ 代わり taken out, 2026-12-12; its with too, その10 ② いっしょに入った人 taken out, 2026-12-12)
         return patch;
       },
     },
@@ -21142,6 +21150,30 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // goes on into the next day's hours. A shift opens its own form, and a day's sheet adds one (once a job is set)
   const shiftName = (x) => (jobOf(x.jobId)?.name || "").trim() || "バイト";
   const shiftText = (x) => `${x.start}〜${x.end}`;
+  // (バイト：予定と実際, the user's call, 2026-12-12: 「シフト予定時間と実働時間の違いを記録する機能を実装して」, 案A) a shift's
+  // planned times: its plan when it has one (its start and end are then the times worked, as 出勤・退勤 kept them), else its own
+  function shiftPlan(x) { return x && x.plan && isHm(x.plan.start || "") && isHm(x.plan.end || "") ? { start: x.plan.start, end: x.plan.end } : { start: x && x.start, end: x && x.end }; }
+  // worked longer (+) or shorter (−) than planned, in minutes (its 休憩 the same); null when it went as planned
+  function shiftOff(x) {
+    const p = shiftPlan(x);
+    return p.start === x.start && p.end === x.end ? null : shiftMinutes(x).all - shiftMinutes({ ...x, ...p }).all;
+  }
+  const offText = (d) => (d > 0 ? `＋${durText(d)}` : d < 0 ? `−${durText(-d)}` : "");
+  // its times in words: 予定 17:00〜22:00・実際 17:00〜22:30（＋30 分）, or 17:00〜22:00 as planned
+  function shiftTimeParts(x) {
+    const d = shiftOff(x), p = shiftPlan(x);
+    return d === null ? [shiftText(x)] : [`予定 ${p.start}〜${p.end}`, `実際 ${x.start}〜${x.end}${d ? `（${offText(d)}）` : ""}`];
+  }
+  // under the time worked: 予定 17:00〜22:00（＋30 分）, or nothing as planned
+  function shiftPlanWord(x) { const d = shiftOff(x), p = shiftPlan(x); return d === null ? null : `予定 ${p.start}〜${p.end}${d ? `（${offText(d)}）` : ""}`; }
+  // the sheet's rows: 予定 始まり〜終わり, and 実際 (任意: empty, as planned)
+  function shiftTimeRows(x) {
+    const p = shiftPlan(x), off = shiftOff(x) !== null;
+    const t = (id, value, label, required) => el("input", { type: "time", id, value: value || "", "aria-label": label, required });
+    const tilde = () => el("span", { class: "unit", "aria-hidden": "true" }, "〜");
+    return [el("label", { class: "flabel", for: "reStart" }, "予定"), el("div", { class: "ffield sh-times" }, t("reStart", p.start, "予定の始まり", true), tilde(), t("reEnd", p.end, "予定の終わり", true)),
+      el("label", { class: "flabel", for: "reActStart" }, "実際", " ", el("span", { class: "opt" }, "任意")), el("div", { class: "ffield sh-times" }, t("reActStart", off ? x.start : "", "実際の始まり"), tilde(), t("reActEnd", off ? x.end : "", "実際の終わり"))];
+  }
   function shiftParts(x) {
     const a = clockMin(x.start), b0 = clockMin(x.end);
     if (a === null || b0 === null || !isDay(x.date)) return [];
@@ -21163,7 +21195,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return by;
   }
   function shiftRow(x, onclick) {
-    const m = shiftMinutes(x), name = shiftName(x), sub = [shiftText(x), durText(m.all), num(x.rest) > 0 ? `休憩 ${num(x.rest)} 分` : null, cjPayText(x)].filter(Boolean); // (バイトを家計簿へ: its pay)
+    const m = shiftMinutes(x), name = shiftName(x), sub = [...shiftTimeParts(x), durText(m.all), num(x.rest) > 0 ? `休憩 ${num(x.rest)} 分` : null, cjPayText(x)].filter(Boolean); // (バイトを家計簿へ: its pay)
     return el("li", { class: "btn-row", style: `--lc: ${cjHue(x)}` },
       el("button", { type: "button", class: "row-btn nav", "aria-label": `${name}の勤務（${sub.join("・")}）を編集`, onclick },
         el("span", { class: "chip when", style: `--chip-c: ${cjHue(x)}` }, x.start),
@@ -24995,7 +25027,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 19:30"; // dd31050e (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 19:46"; // 15d302e7 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -36068,7 +36100,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const x of shifts.items) {
       if (!Array.isArray(x.cjFrom) || typeof x.cj !== "string" || x.date < todayKey || x.jobId !== j.id) continue;
       const [eid, d] = x.cj.split("|");
-      if (x.date !== d || x.start !== x.cjFrom[0] || x.end !== x.cjFrom[1]) continue;
+      if (x.plan || x.date !== d || x.start !== x.cjFrom[0] || x.end !== x.cjFrom[1]) continue; // (one with 実際 put in: as it is, 2026-12-12)
       const e = events.get(eid);
       if (!e) { if (deleted.get(delKey(events, eid))) drop.push(x.id); continue; } // (its plan deleted; not one still on its way from another device)
       const y = cjMatch(e, l, j) && e.repeat && !cal4Cx(e, d) && cjRawTurn(e, d) ? cjShiftOf(e, d, j) : null;
@@ -59536,8 +59568,9 @@ ${parts.join("\n")}
     const cells = [...Array.from({ length: 7 }, (_, i) => el("span", { class: "bt6-wd", "aria-hidden": "true" }, WD[(ws + i) % 7])), ...Array.from({ length: lead }, () => el("span", {}))];
     for (let d = 1; d <= n; d++) {
       const day = `${ym}-${pad(d)}`, list = by.get(day) || [], m = sum(list, (x) => shiftMinutes(x).all), lv = !m ? 0 : m <= 240 ? 1 : m <= 420 ? 2 : 3, tent = list.length && list.every((x) => x.tentative);
-      cells.push(el("button", { type: "button", class: `bt6-d lv${lv}` + (tent ? " tent" : "") + (day === todayKey ? " today" : "") + (bt6CalPick === day ? " on" : ""), "data-day": day, "aria-pressed": String(bt6CalPick === day),
-        "aria-label": `${fmtMDW(day)}${list.length ? ` 勤務 ${list.length} 回・${durText(m)}${tent ? "（仮）" : ""}` : " 勤務なし"}`,
+      const off = list.some((x) => shiftOff(x) !== null); // (a shift worked other than planned: a small mark, 2026-12-12)
+      cells.push(el("button", { type: "button", class: `bt6-d lv${lv}` + (tent ? " tent" : "") + (off ? " off" : "") + (day === todayKey ? " today" : "") + (bt6CalPick === day ? " on" : ""), "data-day": day, "aria-pressed": String(bt6CalPick === day),
+        "aria-label": `${fmtMDW(day)}${list.length ? ` 勤務 ${list.length} 回・${durText(m)}${tent ? "（仮）" : ""}${off ? "・予定とちがう勤務あり" : ""}` : " 勤務なし"}`,
         onclick: () => { bt6CalPick = bt6CalPick === day ? null : day; renderBt6Cal(); } },
         el("span", { class: "dn" }, String(d)), m ? el("span", { class: "dh" }, `${Math.round((m / 60) * 10) / 10}h`) : null, bt11CalDots(list))); // (その11 ⑨ 色)
     }
@@ -59549,7 +59582,7 @@ ${parts.join("\n")}
     if (bt6CalPick) {
       const list = (by.get(bt6CalPick) || []).sort((a, b) => String(a.start).localeCompare(String(b.start)));
       parts.push(el("div", { class: "bt6-cal-day" }, el("p", { class: "bt6-cal-dayhead" }, fmtMDW(bt6CalPick)),
-        list.length ? el("ul", { class: "list" }, list.map((x) => { const nm = `${x.start}〜${x.end}`; return el("li", {}, el("span", { class: "body" }, editLink("shift", x.id, nm, `${fmtShort(x.date)} ${nm}`), el("span", { class: "sub" }, dotParts([bt3JobName(x), durText(shiftMinutes(x).all), x.tentative ? "仮" : null, x.memo || null]))), el("span", { class: "amount" }, fmtYen(shiftPay(x, jobOf(x.jobId))))); })) : null,
+        list.length ? el("ul", { class: "list" }, list.map((x) => { const nm = `${x.start}〜${x.end}`; return el("li", {}, el("span", { class: "body" }, editLink("shift", x.id, nm, `${fmtShort(x.date)} ${nm}`), el("span", { class: "sub" }, dotParts([bt3JobName(x), shiftPlanWord(x), durText(shiftMinutes(x).all), x.tentative ? "仮" : null, x.memo || null]))), el("span", { class: "amount" }, fmtYen(shiftPay(x, jobOf(x.jobId))))); })) : null,
         el("button", { type: "button", class: "link-btn", onclick: (ev) => openRecNew("shift", ev.detail === 0, { date: bt6CalPick }) }, "この日に勤務を入れる"))); // (the form, filled with the day: taken out at the user's call, 2026-11-30; the sheet シフトを追加, as from the calendar's day)
     }
     setChildren(box, parts);
@@ -61664,9 +61697,9 @@ ${parts.join("\n")}
 
   // ⑥ 変更の記録: a shift's day and times before each change (the sheet, その11 ⑥), the last 5; said on its row for 2 weeks
   function bt12Changed(x, patch) {
-    const d = patch.date || x.date, s = patch.start || x.start, e = patch.end || x.end;
-    if (d === x.date && s === x.start && e === x.end) return {};
-    return { changes: [...(Array.isArray(x.changes) ? x.changes : []), { at: Date.now(), date: x.date, start: x.start, end: x.end }].slice(-5) };
+    const d = patch.date || x.date, was = shiftPlan(x), now = shiftPlan({ ...x, ...patch }); // (予定 against 予定: 実際 put in is no change, 2026-12-12)
+    if (d === x.date && now.start === was.start && now.end === was.end) return {};
+    return { changes: [...(Array.isArray(x.changes) ? x.changes : []), { at: Date.now(), date: x.date, start: was.start, end: was.end }].slice(-5) };
   }
   function bt12ChangeWord(x) {
     const l = Array.isArray(x.changes) ? x.changes : [], c = l[l.length - 1];
