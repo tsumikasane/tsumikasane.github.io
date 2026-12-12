@@ -2,7 +2,7 @@
 // 「日記を書くと、ここから1冊にまとめて書き出せます。」の文言を削除して」, the words alone): with no 日記 (or none in the span picked),
 // nothing under the two buttons (the line hidden, no room left), データの削除 right under them, 24px, as バックアップ under カード's
 // list; the words nowhere (in the sheet, nor on the page). Kept, as before: with a 日記, 「書いた ○ 日分を、古い日から順に1つの
-// テキストファイルにします。」 under the buttons (as far as the span's words under the span), データの削除 24px under it; the two
+// テキストファイルにします。」 under the buttons (as far as the span's words under the span), Claudeに送る 24px under it; the two
 // buttons (with none: 「書き出す日記がありません」; with one: the book written out, said); the span taken off, the words back.
 // Dark and 320 wide: the same, nothing out sideways. No errors; the real notification server never asked. The records are made up
 const { chromium } = require("playwright");
@@ -61,12 +61,13 @@ const look = (p) => p.evaluate((GONE) => {
 }, GONE);
 const BTNS = J(["日記を1冊にまとめて書き出す", "写真も入れて書き出す（ページ）"]);
 const BOOK = "書いた 1 日分を、古い日から順に1つのテキストファイルにします。";
-const WIPE = "H3:データの削除";
+// (Claudeに送る, put in between at the user's call, 2026-12-12: what follows the buttons now, データの削除 after it)
+const NEXT = "H3:Claudeに送る";
 const base = (s) => !!s && s.open && s.head === "日記を1冊に" && J(s.btns) === BTNS && s.ref >= 20 && s.ref <= 28 && s.inside && !s.words.length && s.side <= 0;
 // with none: no line, データの削除 right under the buttons, as far as バックアップ under カード's list
-const none = (s) => base(s) && !s.shown && s.foot === "" && s.next === WIPE && Math.abs(s.gap - s.ref) <= 1;
+const none = (s) => base(s) && !s.shown && s.foot === "" && s.next === NEXT && Math.abs(s.gap - s.ref) <= 1;
 // with some: the line as before, as far under the buttons as the span's words under the span; データの削除 under it as above
-const some = (s) => base(s) && s.shown && s.foot === BOOK && s.next === "P:" + BOOK && s.after === WIPE
+const some = (s) => base(s) && s.shown && s.foot === BOOK && s.next === "P:" + BOOK && s.after === NEXT
   && s.refFoot >= 4 && s.refFoot <= 12 && Math.abs(s.footGap - s.refFoot) <= 1 && Math.abs(s.afterGap - s.ref) <= 1;
 
 (async () => {
@@ -75,7 +76,7 @@ const some = (s) => base(s) && s.shown && s.foot === BOOK && s.next === "P:" + B
   // ---- 1–2. no 日記, light, 393 wide
   const p = await device(b, false);
   await gear(p);
-  ok(none(await look(p)), "1. no 日記: nothing under the buttons (no 「日記を書くと、…」), データの削除 24px under them, as バックアップ under カード's list; the heading and the two buttons kept", await look(p));
+  ok(none(await look(p)), "1. no 日記: nothing under the buttons (no 「日記を書くと、…」), Claudeに送る 24px under them, as バックアップ under カード's list; the heading and the two buttons kept", await look(p));
   await p.click("#journalBook"); await wait(p, 400);
   const t1 = await toast(p);
   await p.click("#rec7Book"); await wait(p, 600);
@@ -86,7 +87,7 @@ const some = (s) => base(s) && s.shown && s.foot === BOOK && s.next === "P:" + B
   // ---- 3–5. a 日記: the line as before; a span with none: no line; the span taken off: back
   const q = await device(b, true);
   await gear(q);
-  ok(some(await look(q)), "3. a 日記: 「書いた 1 日分を、…」 under the buttons as before (as far as the span's words under the span), データの削除 24px under it", await look(q));
+  ok(some(await look(q)), "3. a 日記: 「書いた 1 日分を、…」 under the buttons as before (as far as the span's words under the span), Claudeに送る 24px under it", await look(q));
   const f = await download(q, () => q.click("#journalBook"));
   await wait(q, 300);
   const said = await toast(q);
@@ -95,7 +96,7 @@ const some = (s) => base(s) && s.shown && s.foot === BOOK && s.next === "P:" + B
   await q.fill("#rec3From", "2026-12-01"); await q.fill("#rec3To", "2026-12-05"); await q.dispatchEvent("#rec3To", "change"); await wait(q, 500);
   await q.evaluate(() => document.getElementById("journalBook").scrollIntoView({ block: "center" })); await wait(q, 300);
   const r = await look(q);
-  ok(none(r) && r.span.includes("までを書き出します"), "4. a span with no 日記 in it: nothing under the buttons, データの削除 24px under them", r);
+  ok(none(r) && r.span.includes("までを書き出します"), "4. a span with no 日記 in it: nothing under the buttons, Claudeに送る 24px under them", r);
   await q.click("#journalBook"); await wait(q, 400);
   ok((await toast(q)).includes("書き出す日記がありません"), "4. the book in that span: 「書き出す日記がありません」, as before", await toast(q));
   await q.click("#rec3RangeClear"); await wait(q, 500);
@@ -106,13 +107,13 @@ const some = (s) => base(s) && s.shown && s.foot === BOOK && s.next === "P:" + B
   // ---- 6. dark, no 日記: the same
   const d = await device(b, false, { colorScheme: "dark" });
   await gear(d);
-  ok(none(await look(d)), "6. dark, no 日記: nothing under the buttons, データの削除 24px under them", await look(d));
+  ok(none(await look(d)), "6. dark, no 日記: nothing under the buttons, Claudeに送る 24px under them", await look(d));
   ok(!d.errs.length && !d.real.length, "dark: no page errors, the real notification server never asked", { errs: d.errs, real: d.real });
 
   // ---- 7. 320 wide, no 日記: the same, nothing out sideways
   const n = await device(b, false, { viewport: { width: 320, height: 700 } });
   await gear(n);
-  ok(none(await look(n)), "7. 320 wide, no 日記: nothing under the buttons, データの削除 24px under them, nothing out sideways", await look(n));
+  ok(none(await look(n)), "7. 320 wide, no 日記: nothing under the buttons, Claudeに送る 24px under them, nothing out sideways", await look(n));
   ok(!n.errs.length && !n.real.length, "320 wide: no page errors, the real notification server never asked", { errs: n.errs, real: n.real });
 
   await b.close();

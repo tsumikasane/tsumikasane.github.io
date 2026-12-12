@@ -3269,6 +3269,12 @@ ul.list li.rec8-cmp::before { display: none; }
 #recCardList > li.lifted { z-index: 2; transition: none; border-radius: 12px; background: var(--surface); box-shadow: 0 6px 20px rgba(0, 0, 0, .2); }
 #recCardList > li.lifted::before { display: none; }
 #recCardList.dragging { cursor: grabbing; -webkit-user-select: none; user-select: none; }
+/* Claudeに送る (2026-12-12): the kinds to send, a row each, as the cards above; a tap checks or unchecks one */
+#aiKinds > li { padding-block: 0; }
+#aiKinds > li:has(.tile-pick:active) { background: var(--fill-press); }
+#aiKinds li.on .check circle { fill: var(--accent-fill); stroke: var(--accent-fill); }
+#aiKinds li.on .check path { fill: var(--accent-ink); }
+#aiKinds li:not(.on) .tname { color: var(--muted); }
 #csvList .row-count { font-variant-numeric: tabular-nums; }
 /* 目標 ①〜⑩ (2026-11-10). ⑨ what was found, in place of the list: each goal, then its cells that hold the words */
 #goalFindBox { margin-bottom: calc(-1 * var(--space-1)); }
@@ -9113,6 +9119,18 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
              the user's call, 2026-12-09, tools/REMOVED.md): the line hidden, データの削除 right under the buttons, 24px, as the
              other groups under their lists -->
         <p class="group-foot" id="journalBookFoot" hidden></p>
+        <!-- Claudeに送る (the user's call, 2026-12-12): the records of the last days, the kinds checked, as words to the phone's
+             share sheet (the Claude app among them), or copied on a computer; nothing leaves but by that. How long and which
+             kinds: this device's -->
+        <h3 class="group-head">Claudeに送る</h3>
+        <form class="add" id="aiForm" autocomplete="off" onsubmit="return false">
+          <label class="flabel" for="aiSpan">期間</label>
+          <div class="ffield"><select id="aiSpan"><option value="7">この1週間</option><option value="14">この2週間</option><option value="30">この1か月</option><option value="90">この3か月</option></select></div>
+        </form>
+        <ul class="list card" id="aiKinds" aria-label="送るもの"></ul>
+        <ul class="list card">
+          <li class="btn-row"><button type="button" class="row-btn" id="aiSend"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-export"/></svg><span>Claudeに送る</span><span class="row-count" id="aiSendCount"></span></button></li>
+        </ul>
         <!-- すべてのデータを削除 (the user's call, 2026-12-07): every record and setting, the photos and files, and the
              account's when signed in; the app itself and the sign-in stay (wipeAway, syncWipe) -->
         <h3 class="group-head">データの削除</h3>
@@ -25069,7 +25087,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 20:19"; // af3595f1 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 7:15"; // 3c775e36 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -26869,13 +26887,125 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   });
   // 記録's 設定: ⑨ the cards, ⑧ the tables, ⑩ the book
   function renderRecSettings() {
-    renderRecCardList(); renderCsvList();
+    renderRecCardList(); renderCsvList(); renderAiSend(); // (Claudeに送る, 2026-12-12)
     const n = journal.items.filter((j) => j.text?.trim() && (!rec3Ranged() || rec3InRange(j.date || j.id))).length; // (その3 ⑩)
     // none written, or none in the span: nothing, the line hidden (its words taken out at the user's call, 2026-12-09)
     $("journalBookFoot").textContent = n ? `書いた ${fmtN(n)} 日分を、古い日から順に1つのテキストファイルにします。` : "";
     $("journalBookFoot").hidden = !n;
     // (その8 ① 写真とファイル's count: taken out with it, 2026-12-09)
   }
+
+  // Claudeに送る (the user's call, 2026-12-12): the records of the last days (1 week to 3 months) as words, for the user to
+  // ask Claude about: what was recorded added up first, then each day under its date as 記録's day page sends one (その2
+  // ②), the ToDos still to do last; only the kinds checked. To the phone's share sheet (the Claude app among them), or
+  // copied on a computer (as handOut, a file, goes). Nothing leaves but by that. How long and which kinds: this device's
+  var AI_KEY = LS_PREFIX + "aiSend", AI_SPANS = [7, 14, 30, 90], aiState = null;
+  var AI_KINDS = [["journal", "日記"], ["meal", "食事"], ["workout", "運動"], ["study", "勉強"], ["weight", "からだ"], ["routine", "ルーティーン"], ["money", "家計簿"], ["todo", "ToDo"], ["goal", "目標"]];
+  function aiPrefs() {
+    if (!aiState) {
+      let v = null;
+      try { v = JSON.parse(localStorage.getItem(AI_KEY) || "null"); } catch {}
+      aiState = { span: AI_SPANS.includes(v?.span) ? v.span : 7, off: Array.isArray(v?.off) ? v.off.filter((k) => AI_KINDS.some(([x]) => x === k)) : [] };
+    }
+    return aiState;
+  }
+  function aiSave(patch) {
+    aiState = { ...aiPrefs(), ...patch };
+    try { localStorage.setItem(AI_KEY, JSON.stringify(aiState)); } catch {}
+    renderAiSend();
+  }
+  // a からだ record: what it has of 体重・体脂肪率・摂取 (one with none of them, the day's 基礎代謝 and the like, is passed over)
+  function aiWeightLine(w) {
+    const bits = [num(w.kg) > 0 ? `体重 ${fmtKg(w.kg)} kg` : "", num(w.fat) > 0 ? `体脂肪率 ${fmtFat(w.fat)}%` : "", typeof w.intake === "number" ? `摂取 ${fmtN(w.intake)} kcal` : ""].filter(Boolean);
+    return bits.length ? "・" + bits.join("・") : "";
+  }
+  function aiBuild() {
+    const { span, off } = aiPrefs(), on = (k) => !off.includes(k);
+    const from = addDays(todayKey, -(span - 1)), inSpan = (d) => isDay(d || "") && d >= from && d <= todayKey;
+    const byDay = {}; // each kind's records of the span, by day
+    for (const kind of REC_DAY_KINDS) {
+      if (!on(kind)) continue;
+      const m = new Map();
+      for (const x of RECORD_LISTS[kind].items()) {
+        if (!inSpan(x.date) || (kind === "weight" && !aiWeightLine(x))) continue;
+        if (!m.has(x.date)) m.set(x.date, []);
+        m.get(x.date).push(x);
+      }
+      byDay[kind] = m;
+    }
+    const doneTodos = on("todo") ? todos.items.filter((t) => t.done && !t.cancelled && typeof t.text === "string" && inSpan(doneDay(t))) : [];
+    let goals = 0;
+    const days = [];
+    for (let d = from; d <= todayKey; d = addDays(d, 1)) {
+      const lines = [];
+      for (const kind of REC_DAY_KINDS) {
+        if (kind === "routine" && on("weight")) lines.push(...rec5BodyLines(d)); // (からだのこと, after 体重, as the day page has it)
+        const xs = byDay[kind]?.get(d);
+        if (!xs?.length) continue;
+        const spec = RECORD_LISTS[kind], total = kind === "weight" ? null : spec.total?.(xs);
+        const sorted = kind === "meal" ? [...xs].sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot) || num(a.createdAt) - num(b.createdAt)) : byCreated(xs);
+        lines.push(`【${spec.label}】${total ? " " + total : ""}`, ...sorted.map((x) => (kind === "weight" ? aiWeightLine(x) : rec2Line(kind, x))));
+      }
+      const done = doneTodos.filter((t) => doneDay(t) === d).sort((a, b) => num(a.doneAt) - num(b.doneAt));
+      if (done.length) lines.push(`【完了したToDo】 ${done.length} 件`, ...done.map((t) => `✓ ${oneLine(t.text)}`));
+      const gs = on("goal") ? rec4GoalLines(d) : [];
+      goals += gs.length;
+      if (gs.length) lines.push(`【達成した目標】 ${gs.length} 件`, ...gs.map((g) => "・" + g));
+      if (lines.length) days.push(`■ ${fmtDayLong(d)}\n${lines.join("\n")}`);
+    }
+    const open = on("todo") ? todos.items.filter((t) => !t.done && typeof t.text === "string" && t.text.trim())
+      .sort((a, b) => (isDay(a.due || "") ? a.due : "9999").localeCompare(isDay(b.due || "") ? b.due : "9999") || num(a.createdAt) - num(b.createdAt)) : [];
+    if (!days.length && !open.length) return null;
+    // what was recorded, added up: the days of each kind, with its total (からだ: the first 体重 and the last)
+    const sums = [];
+    for (const kind of REC_DAY_KINDS) {
+      const m = byDay[kind];
+      if (!m?.size) continue;
+      const all = [...m.values()].flat(), spec = RECORD_LISTS[kind];
+      let s = null;
+      if (kind === "weight") {
+        const ws = all.filter((w) => num(w.kg) > 0).sort((a, b) => a.date.localeCompare(b.date));
+        s = ws.length > 1 ? `体重 ${fmtKg(ws[0].kg)} kg → ${fmtKg(ws[ws.length - 1].kg)} kg` : ws.length ? `体重 ${fmtKg(ws[0].kg)} kg` : null;
+      } else s = spec.total?.(all) || null;
+      sums.push(`・${spec.label}：${fmtN(m.size)} 日${s ? "・" + s : ""}`);
+    }
+    if (doneTodos.length) sums.push(`・完了したToDo：${fmtN(doneTodos.length)} 件`);
+    if (goals) sums.push(`・達成した目標：${fmtN(goals)} 件`);
+    const long = (d) => `${Number(d.slice(0, 4))}年${fmtMDW(d)}`;
+    const parts = [`記録アプリ「つみかさね」の記録（${long(from)}〜${long(todayKey)}、${span}日間）`];
+    if (sums.length) parts.push(`【まとめ】\n${sums.join("\n")}`);
+    parts.push(...days);
+    if (open.length) {
+      const shown = open.slice(0, 50);
+      parts.push(`【まだのToDo】 ${fmtN(open.length)} 件\n` + shown.map((t) => `・${oneLine(t.text)}${isDay(t.due || "") ? `（期限 ${fmtDayLong(t.due)}${t.time ? " " + t.time : ""}）` : ""}`).join("\n")
+        + (open.length > shown.length ? `\nほか ${fmtN(open.length - shown.length)} 件` : ""));
+    }
+    return { text: parts.join("\n\n") + "\n", days: days.length };
+  }
+  function renderAiSend() {
+    const { span, off } = aiPrefs(), list = $("aiKinds");
+    $("aiSpan").value = String(span);
+    const focusKey = list.contains(document.activeElement) ? document.activeElement.closest("li")?.dataset.key : null;
+    setChildren(list, AI_KINDS.map(([k, label]) => {
+      const on = !off.includes(k);
+      return el("li", { class: on ? "on" : null, "data-key": k, style: "--tile-c: var(--accent)" },
+        el("button", { type: "button", class: "tile-pick", role: "checkbox", "aria-checked": String(on), onclick: () => aiSave({ off: on ? [...off, k] : off.filter((x) => x !== k) }) },
+          el("span", { class: "check", "aria-hidden": "true" }, checkMark()), el("span", { class: "ticon" }, icon(k, 20)), el("span", { class: "tname" }, label)));
+    }));
+    if (focusKey) list.querySelector(`li[data-key="${focusKey}"] .tile-pick`)?.focus();
+    const b = off.length < AI_KINDS.length ? aiBuild() : null;
+    $("aiSendCount").textContent = b?.days ? `${fmtN(b.days)} 日分` : "";
+  }
+  $("aiSpan").addEventListener("change", () => aiSave({ span: AI_SPANS.includes(Number($("aiSpan").value)) ? Number($("aiSpan").value) : 7 }));
+  $("aiSend").addEventListener("click", async () => {
+    if (aiPrefs().off.length >= AI_KINDS.length) { flash("送るものを選んでください"); return; }
+    const b = aiBuild();
+    if (!b) { flash("その期間に送る記録がありません"); return; }
+    if (matchMedia("(pointer: coarse)").matches && navigator.share) {
+      try { await navigator.share({ text: b.text }); return; } catch (e) { if (e?.name === "AbortError") return; }
+    }
+    flash((await copyText(b.text)) ? "記録をコピーしました。Claudeに貼り付けられます" : "コピーできませんでした");
+  });
 
   // ---------- 記録 その2 ①〜⑩ (the user's calls, 2026-11-14): on a day's page the nearest days with records past those with
   // none (①) and the day as words to send (②); in 記録's search the kinds of what was found (③), a date typed opening that
