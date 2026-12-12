@@ -27,6 +27,11 @@ async function putBack(p, kept) {
   await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
   await q.close(); await p.waitForTimeout(600);
 }
+// 科目 on a wheel since 2026-12-12 (the chips gone): its capsule opened if shut, then its row pressed
+async function pickSubject(p, name) {
+  if ((await p.getAttribute("#stSubjectPill", "aria-expanded")) !== "true") { await p.click("#stSubjectPill"); await p.waitForTimeout(400); }
+  await p.locator('#stSubjectPick [role="option"]', { hasText: name }).click(); await p.waitForTimeout(500);
+}
 (async () => {
   const b = await chromium.launch();
   const p = await open(b, "2026-11-14T21:00:00+09:00");
@@ -38,7 +43,7 @@ async function putBack(p, kept) {
   // ① 始めと終わりの時刻で入れる, ② 復習する, 勉強 ① +15分 +30分 +1時間: taken out at the user's call (2026-11-19, tools/REMOVED.md); 105 分 of 数学 put in from 時間
   ok(!(await p.$("#st2TimeOpen")) && !(await p.$("#st2TimeField")) && !(await p.$("#st2Rev")) && !(await p.$("#stQuick")), "①② and the +15分 buttons: gone");
   await p.fill("#stMin", "105"); await p.dispatchEvent("#stMin", "input");
-  await p.locator("#stSubjects label, #stSubjects button", { hasText: "数学" }).first().click();
+  await pickSubject(p, "数学");
   await p.click("#studyForm button[type=submit]"); await p.waitForTimeout(600);
   const nw = (await ls(p, "study")).find((x) => x.date === D.DAY);
   ok(nw && nw.minutes === 105 && !("from" in nw) && !("rev" in nw), "put in, no 時刻 and no 復習", nw);

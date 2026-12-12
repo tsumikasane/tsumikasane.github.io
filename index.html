@@ -5238,7 +5238,7 @@ form.add.td8-view-form { margin-top: 8px; }
 /* event labels: the user's own categories. Wherever a label is picked or listed its name sits next to the colour, so colour
    is never the only cue (HIG); the month grid writes each plan's title in it and has no legend (the user's call). In the
    forms they are one-tap chips; a chosen chip fills with its colour and white text. */
-#edLabelLabel, #planLabelLabel, #stSubjectLabel, #reSubjectLabel, #todoListLabel, #todoLabelLabel, #reListLabel, #reLabelLabel { align-self: start; margin-top: 4px; }  /* the chips can wrap, so the label stays with their first row (a ToDo's リスト and ラベル, one over the other, each by its own) */
+#edLabelLabel, #planLabelLabel, #reSubjectLabel, #todoListLabel, #todoLabelLabel, #reListLabel, #reLabelLabel { align-self: start; margin-top: 4px; }  /* the chips can wrap, so the label stays with their first row (a ToDo's リスト and ラベル, one over the other, each by its own) */
 .label-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .label-chips label { position: relative; display: grid; cursor: pointer; }
 .label-chips input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -5565,6 +5565,13 @@ ul.list > li.btn-row { padding: 0; }
 .wo-pick .wheel { gap: 4px; }
 .wo-pick .wheel-col { width: 3.4em; }
 .wo-pick .wheel-col.digit { width: 2.6em; }
+/* 勉強's 科目 on a wheel (the user's call, 2026-12-12): in its capsule the subject's colour as a dot and its name; on the
+   wheel a wide row each, a long name cut short */
+.st-sub-pill { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+.st-sub-pill > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.st-sub-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--lc); }
+.st-sub-pick .wheel-col { width: min(100%, 14em); }
+.st-sub-pick .wheel-item { display: block; padding: 0 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 20px; line-height: 40px; text-align: center; }
 /* ダイエットを始めた日 on wheels (the user's call, 2026-12-08), under its capsule: the year, the month and the day, as wide
    as ルーティーン's day picker has them */
 #dt4StartPick .wheel { gap: 8px; }
@@ -8275,8 +8282,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- ② what is recorded again and again, put in with one press (a line that scrolls sideways) -->
         <div class="st-often" id="stOften" hidden></div>
         <form class="add" id="studyForm" autocomplete="off">
-          <span class="flabel" id="stSubjectLabel">科目</span>
-          <div class="ffield" id="stSubjects"></div>
+          <!-- 科目 on a wheel (the user's call, 2026-12-12): a grey capsule, as ランニング's 距離 is, that opens it under its row;
+               its ＋ (科目を作る) taken out, so 科目 are made in the settings alone (tools/REMOVED.md) -->
+          <label class="flabel" id="stSubjectLabel" for="stSubjectPill">科目</label>
+          <div class="ffield" id="stSubjects"><button type="button" class="when-pill st-sub-pill" id="stSubjectPill" aria-expanded="false" aria-controls="stSubjectPick"></button></div>
+          <div class="wo-pick st-sub-pick" id="stSubjectPick" hidden></div>
           <label class="flabel" for="stMin">時間<span class="sr-only">（分）</span></label>
           <!-- ① a press adds its time to the field; an hour or more is said in hours -->
           <div class="ffield st-min"><input type="number" id="stMin" placeholder="30" min="1" max="1440" inputmode="numeric" required><span class="unit">分</span><span class="st-min-words" id="stMinWords"></span></div>
@@ -14424,12 +14434,37 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const stShort = (m) => (m < 60 ? `${Math.round(m)}分` : `${Math.round(m / 6) / 10}時間`);
   const stDur = (m) => (m < 60 ? `${m}分` : `${Math.floor(m / 60)}時間${m % 60 ? `${m % 60}分` : ""}`);
   let stSubjectChoice = ""; // the subject picked in the form; it stays picked for the next entry
-  function makeFirstSubject() { openSettings(false, "study"); addTag(subjects, $("subjectList"), "新しい科目"); }
+  // 科目 on a wheel (the user's call, 2026-12-12; they were chips, and a ＋ (科目を作る) beside them, taken out so 科目 are
+  // made in the settings alone, tools/REMOVED.md): a grey capsule with the one picked (なし for none) opens a wheel under
+  // its row, なし then the 科目 in use, as ランニング's 距離 does; a row it comes to rest on is the one picked. It stays
+  // open till the capsule is pressed again, drawn again only when the 科目 or the one picked change from elsewhere
+  let stSubOpen = false;
+  const stSubKey = () => [stSubjectChoice, ...stUsed().map((s) => `${s.id}:${s.name}:${s.color || ""}`)].join("|");
+  $("stSubjectPill").addEventListener("click", () => {
+    stSubOpen = !stSubOpen;
+    renderStChips();
+    if (stSubOpen) $("stSubjectPick").scrollIntoView({ block: "nearest", behavior: reduceMotion.matches ? "auto" : "smooth" });
+  });
   function renderStChips() {
-    setChildren($("stSubjects"), tagPicker(stUsed(), makeFirstSubject, "科目を作る", "stSubject", stSubjectChoice, stPickSubject, "stSubjectLabel", subjectStyle));
+    const subs = stUsed(), cur = subs.find((s) => s.id === stSubjectChoice), pill = $("stSubjectPill"), p = $("stSubjectPick"), name = cur ? cur.name : "なし";
+    pill.replaceChildren(...(cur ? [el("span", { class: "st-sub-dot", style: subjectStyle(cur), "aria-hidden": "true" })] : []), el("span", {}, name));
+    pill.setAttribute("aria-label", `科目、${name}`);
+    pill.setAttribute("aria-expanded", String(stSubOpen));
+    if (!stSubOpen) { if (!p.hidden) { p.hidden = true; p.replaceChildren(); delete p.dataset.v; } return; }
+    p.hidden = false;
+    if (p.dataset.v === stSubKey()) return;
+    const ids = ["", ...subs.map((s) => s.id)], names = ["なし", ...subs.map((s) => s.name)];
+    const col = wheelCol(ids.map((_, i) => i), Math.max(0, ids.indexOf(stSubjectChoice)), { label: "科目", idBase: "stSubW", show: (i) => names[i], loop: false,
+      onTake: (j) => stPickSubject(ids[j]) });
+    p.dataset.v = stSubKey();
+    p.replaceChildren(el("div", { class: "wheel", role: "group", "aria-label": "科目" }, el("div", { class: "wheel-band" }), col));
+    if (!col.clientHeight) { stSubOpen = false; renderStChips(); return; } // (the page not on show: shut, to be opened on it)
+    col.place(); // laid out by now (the box is shown), so it stops on its row
   }
   function stPickSubject(v) {
     stSubjectChoice = v;
+    if (stSubOpen) $("stSubjectPick").dataset.v = stSubKey(); // (its own turn: not drawn again for it)
+    renderStChips(); // (the capsule says it)
     const m = stMatOf($("stMat").value);
     if (m?.sub && v && m.sub !== v) { $("stMat").value = ""; $("stUpto").value = ""; } // (⑨ a 教材 of another subject let go)
     stFillMatSelect(); stFillHints();
@@ -25027,7 +25062,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 19:52"; // d5b8c42b (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 20:01"; // 3c4bb637 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;

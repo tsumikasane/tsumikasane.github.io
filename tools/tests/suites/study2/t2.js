@@ -16,6 +16,11 @@ const mode = (p) => p.getAttribute("#stTimer", "data-mode");
 const M = 60e3;
 // the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
 const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
+// 科目 on a wheel since 2026-12-12 (the chips gone): its capsule opened if shut, then its row pressed
+async function pickSubject(p, name) {
+  if ((await p.getAttribute("#stSubjectPill", "aria-expanded")) !== "true") { await p.click("#stSubjectPill"); await p.waitForTimeout(400); }
+  await p.locator('#stSubjectPick [role="option"]', { hasText: name }).click(); await p.waitForTimeout(500);
+}
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date(T0), { deviceScaleFactor: 1 });
@@ -55,7 +60,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
     "② 時間に入れる: 25 in 時間, the timer at 0", [await p.inputValue("#stMin"), await txt(p, "#status")]);
   ok(await noUndo(p), "② said, with no 元に戻す");
   // then 英語 and 追加 (the 25 left in 時間): a record of 25 分 as one put in by hand
-  await p.locator("#stSubjects label, #stSubjects button", { hasText: "英語" }).first().click();
+  await pickSubject(p, "英語");
   await p.click("#studyForm button[type=submit]"); await p.waitForTimeout(600);
   const day = (await ls(p, "study")).filter((x) => x.date === D.DAY);
   ok(day.length === 1 && day[0].minutes === 25 && day[0].subjectId === "en" && !("focus" in day[0]) && (await p.inputValue("#stMin")) === "", "② 追加: 英語 25 分 recorded", day);
