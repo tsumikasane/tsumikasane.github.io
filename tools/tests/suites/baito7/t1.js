@@ -1,4 +1,5 @@
-// バイト その7 ①②③⑥⑦⑧⑩: what is shown, and the お知らせ
+// バイト その7 ①②③⑥⑦⑧⑩: what is shown, and the お知らせ (①⑧, 家を出る時刻と、前の晩のお知らせ: taken out at the user's call,
+// 2026-12-12, tools/REMOVED.md: none sent, though settings bt7's goOn and eveOn stay on)
 process.env.URL0 = process.env.URL0 || "http://localhost:8867/";
 const { chromium } = require("playwright");
 const { P, at, phone, seed, shiftRow } = require("./lib");
@@ -6,7 +7,6 @@ const { DATA, today } = require("./data");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() || "", sel);
-const T = (s) => Date.parse(s + "+09:00");
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, at("12:00", today));
@@ -22,12 +22,16 @@ const T = (s) => Date.parse(s + "+09:00");
   ok(!/(?<!ふくめると )1時間あたり/.test(sum) && /移動もふくめると 1時間あたり/.test(sum) && !sum.includes("給料日 12月"), "⑥ (taken out) 1時間あたり and the 給料日 line: gone (移動もふくめると kept)", sum);
   // ② これまでのバイト: taken out at the user's call (2026-11-19, tools/REMOVED.md)
   ok(!(await p.$("#bt7Total")), "② これまでのバイト: gone");
-  // ①⑧ the お知らせ
-  const al = await p.evaluate(() => window.__bt7.alarms(Date.now()).filter((a) => /^bt7-/.test(a.tag)).map((a) => ({ at: a.at, title: a.title, body: a.body, tag: a.tag })));
-  const go = al.find((a) => a.tag === "bt7-go:n2:2026-11-27:17:00"), eve = al.find((a) => a.tag === "bt7-eve:2026-11-27");
-  ok(go && go.at === T("2026-11-27T16:30:00") && go.title === "そろそろ家を出る時刻です" && go.body === "17:00 からカフェ（通勤 30 分）・持ち物：エプロン", "① " + JSON.stringify(go));
-  ok(eve && eve.at === T("2026-11-26T21:00:00") && eve.title === "あしたは 17:00 からバイト" && eve.body === "17:00〜22:00　持ち物：エプロン", "⑧ " + JSON.stringify(eve));
-  ok(al.some((a) => a.tag === "bt7-eve:2026-11-30" && a.at === T("2026-11-29T21:00:00")) && !al.some((a) => a.tag.includes("2026-12-10")), "⑧ the 7 days");
+  // ①⑧ the お知らせ (そろそろ家を出る時刻です at 16:30 for 11/27's 17:00, and あしたは 17:00 からバイト at 21:00 the night before,
+  // till then): taken out at the user's call, 2026-12-12 (tools/REMOVED.md): none, on this device nor for the notification
+  // server, though settings bt7's goOn and eveOn stay on
+  const al = await p.evaluate(() => window.__bt7.alarms(Date.now()).filter((a) => /^bt7-/.test(a.tag) || /家を出る|からバイト/.test(a.title || "")).map((a) => ({ at: a.at, title: a.title, tag: a.tag })));
+  ok(!al.length, "①⑧ (taken out) none: no そろそろ家を出る時刻です, no あしたは ○ からバイト", al);
+  // (the notification server is sent these same alarmTimes; what made its share, bt7Alarms and bt7Push, is gone)
+  const gone = await p.evaluate(() => window.__bt7.gone());
+  ok(gone[0] === "undefined" && gone[1] === "undefined", "①⑧ (taken out) nothing of it for the notification server", gone);
+  const s7 = await p.evaluate((P) => JSON.parse(localStorage.getItem(P + "settings") || "[]").find((s) => s.id === "bt7"), P);
+  ok(s7 && s7.goOn === true && s7.eveOn === true && s7.eveAt === "21:00", "①⑧ what was set (bt7) stays saved", s7);
   // ⑦ October's pay: 11/28 (土) → 11/27 (金), the day 収入に入れる puts it on (the 給料日 under the amount: taken out,
   // 2026-11-30); then November's, 12/28 (月) as it is
   await p.click("#monthNav .navbtn"); await p.waitForTimeout(400);

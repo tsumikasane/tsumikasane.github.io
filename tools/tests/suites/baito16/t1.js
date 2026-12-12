@@ -37,8 +37,9 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   ok(!al.some((a) => a[0].startsWith("bt16-tent")), "② 仮のシフトのたしかめ: none (taken out 2026-12-12; tentChk stays saved on)", al);
   ok(!al.some((a) => a[0].startsWith("bt16-pass")), "③ 定期券の期限のお知らせ: none", al);
   ok(!!by("bt2-ask:2026-11-25"), "④ the 締め切り's お知らせ, not yet given");
-  const go = by("bt7-go:tz1:2026-11-23:17:00");
-  ok(go && go[1] === "2026-11-23T07:20:00.000Z" && go[3].startsWith("17:00 からカフェ（通勤 30 分・10 分前に着く）"), "⑤ " + JSON.stringify(go));
+  // (⑤ in その7's そろそろ家を出る時刻です, 16:20 with 10 分前に着く: went with 家を出る時刻と、前の晩のお知らせ at the user's call,
+  // 2026-12-12, tools/REMOVED.md; ⑤ on 次のバイト, above, stays)
+  ok(!al.some((a) => a[0].startsWith("bt7-go")), "⑤ (その7's お知らせ: taken out, 2026-12-12) none", al);
   // ①③⑤ the settings (⑨ gone)
   await p.click("#moneySettings"); await p.waitForTimeout(500);
   const f = await p.evaluate(() => { const g = (k) => document.querySelector(`#jobForms [data-job="j1"] [data-f="${k}"]`); const set = document.querySelector("dialog[open]"); return [g("early").value, g("pass").value, !!document.getElementById("bt16MinWage") || [...document.querySelectorAll("h3.group-head")].some((h) => h.textContent.includes("最低賃金")), !document.getElementById("bt16TentChk") && ![...document.querySelectorAll("h3.group-head")].some((h) => h.textContent.includes("仮のシフトのたしかめ")), !document.getElementById("bt16PassChk") && ![...document.querySelectorAll("h3.group-head")].some((h) => h.textContent.includes("定期券の期限のお知らせ")) && !document.getElementById("bt16Settings")?.innerText.includes("3日前と当日"), !!document.getElementById("bt16CardsBox") || !!document.getElementById("bt16Cards") || !!document.getElementById("bt16CardsHead"), [...document.querySelectorAll("h3.group-head")].some((h) => h.textContent.includes("ページに出すカード")), !!set && /カードを選ぶ|使わないカードをしまう/.test(set.innerText)]; });

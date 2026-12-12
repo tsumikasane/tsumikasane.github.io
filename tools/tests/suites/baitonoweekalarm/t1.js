@@ -4,6 +4,7 @@
 // words hidden while both are off). What was set (settings bt11: weekOn, weekAt; gap kept too) stays saved when another
 // setting is changed, after a reload too. 320 wide and dark too; no errors; the real notification server never asked. (What
 // it sent on the week's first day: none, in baito11.)
+// (2026-12-12: 家を出る時刻と、前の晩のお知らせ taken out too, at the user's call: 給料日のお知らせ the last in バイトの設定, nothing under it; the other setting changed is 給料日のお知らせ's お知らせ now.)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -28,11 +29,11 @@ async function device(b, o = {}) {
 // the settings
 const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), g = document.getElementById("jobGroup"), heads = [...document.querySelectorAll("h3.group-head")];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), form = document.getElementById("bt7AlarmForm"), af = document.getElementById("bt7AlarmFoot");
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), form = document.getElementById("bt3PayForm"), af = document.getElementById("bt3PayFoot"); // (bt7AlarmForm and bt7AlarmFoot, 家を出る時刻と、前の晩のお知らせ's, till it was taken out, 2026-12-12)
   const shown = g ? [...g.children].filter((e) => e.getClientRects().length) : [], last = shown[shown.length - 1];
   return { open: !!dlg, ids: ["bt11WeekForm", "bt11WeekOn", "bt11WeekAt", "bt11WeekFoot"].filter((id) => document.getElementById(id)),
     head: heads.some((x) => x.textContent.includes("週のはじめのお知らせ")), words: !!dlg && /週のはじめ（|その週のシフトと時間|毎週.曜日の/.test(dlg.innerText),
-    kept: !!h("家を出る時刻と、前の晩のお知らせ") && ["bt7GoOn", "bt7EveOn", "bt7EveAt"].every((id) => document.getElementById(id)) && !!h("給料日のお知らせ"),
+    kept: ["bt3PayOn", "bt3PayAt"].every((id) => document.getElementById(id)) && !!h("給料日のお知らせ"),
     last: last === form && !!af && af.hidden, end: last ? Math.round(g.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom) : null,
     wide: document.documentElement.scrollWidth > innerWidth };
 });
@@ -41,17 +42,17 @@ const look = (p) => p.evaluate(() => {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. バイトの設定: no 週のはじめのお知らせ (heading, お知らせ, 時刻, words); 家を出る時刻と、前の晩のお知らせ and 給料日のお知らせ kept
+  // 1. バイトの設定: no 週のはじめのお知らせ (heading, お知らせ, 時刻, words); 給料日のお知らせ kept (家を出る時刻と、前の晩のお知らせ too, till it was taken out, 2026-12-12)
   await p.click("#moneySettings"); await wait(p, 600);
   const s1 = await look(p);
   ok(s1.open && !s1.ids.length && !s1.head && !s1.words, "1. no 週のはじめのお知らせ (heading, お知らせ, 時刻, words)", s1);
-  ok(s1.kept, "1. 家を出る時刻と、前の晩のお知らせ and 給料日のお知らせ kept", s1);
-  // 2. no gap: 家を出る時刻と、前の晩のお知らせ's switches the last, nothing under them
-  ok(s1.last && s1.end === 0, "2. 家を出る時刻と、前の晩のお知らせ, the last: nothing under it", s1);
-  // 3. another setting changed (前の晩 on): bt11's weekOn and weekAt stay saved, after a reload too
-  await p.click("#bt7EveOn"); await wait(p, 500);
-  const e3 = await setting(p, "bt7"), w3 = await setting(p, "bt11");
-  ok(e3 && e3.eveOn === true, "3. 前の晩 saved", e3);
+  ok(s1.kept, "1. 給料日のお知らせ kept", s1);
+  // 2. no gap: 給料日のお知らせ's switch and 時刻 the last, nothing under them (家を出る時刻と、前の晩のお知らせ's switches till it was taken out, 2026-12-12)
+  ok(s1.last && s1.end === 0, "2. 給料日のお知らせ, the last: nothing under it", s1);
+  // 3. another setting changed (給料日のお知らせ's お知らせ on; 前の晩 till it was taken out, 2026-12-12): bt11's weekOn and weekAt stay saved, after a reload too
+  await p.click("#bt3PayOn"); await wait(p, 500);
+  const e3 = await setting(p, "bt3"), w3 = await setting(p, "bt11");
+  ok(e3 && e3.payOn === true, "3. 給料日のお知らせ's お知らせ saved", e3);
   ok(w3 && w3.weekOn === true && w3.weekAt === "07:30" && w3.gap === 9, "3. 週のはじめのお知らせ's values (on, 07:30) stay saved", w3);
   await p.keyboard.press("Escape"); await wait(p, 400);
   await p.reload(); await wait(p, 900);

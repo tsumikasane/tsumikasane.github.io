@@ -1,4 +1,5 @@
-// バイト その7 ③④⑥⑦⑧⑩: what is typed in (⑤ シフト表の写真 は使う人が消した: 2026-11-18; ⑨ ほかの日にもコピー: 2026-11-19)
+// バイト その7 ③④⑥⑦⑧⑩: what is typed in (⑤ シフト表の写真 は使う人が消した: 2026-11-18; ⑨ ほかの日にもコピー: 2026-11-19;
+// ①⑧ 家を出る時刻と、前の晩のお知らせ, its switches and 時刻 in the settings: 2026-12-12)
 process.env.URL0 = process.env.URL0 || "http://localhost:8867/";
 const { chromium } = require("playwright");
 const { P, at, phone, seed, openShift, addShift } = require("./lib");
@@ -42,16 +43,16 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR
   await p.click('#jobSum .bt7-extra .bt4-adv-x'); await p.waitForTimeout(400);
   ok((await setting(p, "bt7Extra")).items["j1|2026-11"].length === 1, "⑥ one taken off");
   ok(!(await p.$("#bt7Photos")) && !(await p.$("#bt7PhotoFile")), "⑤ シフト表の写真: gone");
-  // ⑦⑥ the job's form; ①⑧ the お知らせ
+  // ⑦⑥ the job's form; (①⑧ the お知らせ's switches and 時刻: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
   await p.click("#moneySettings"); await p.waitForTimeout(500);
   const f = '#jobForms [data-job="j1"]';
   ok((await p.inputValue(`${f} [data-f="payShift"]`)) === "before" && (await p.inputValue(`${f} [data-f="allow"]`)) === "3000" && (await p.inputValue(`${f} [data-f="allowName"]`)) === "皆勤手当", "⑥⑦ the job's form");
   await p.selectOption(`${f} [data-f="payShift"]`, "after"); await p.fill(`${f} [data-f="allow"]`, ""); await p.waitForTimeout(900);
   const j = (await setting(p, "jobs")).items[0];
   ok(j.payShift === "after" && !("allow" in j) && j.allowName === "皆勤手当", "⑥⑦ saved: " + JSON.stringify([j.payShift, j.allow, j.allowName]));
-  ok(await p.isChecked("#bt7GoOn") && await p.isChecked("#bt7EveOn") && (await p.inputValue("#bt7EveAt")) === "21:00", "①⑧ the settings");
-  await p.fill("#bt7EveAt", "20:30"); await p.dispatchEvent("#bt7EveAt", "change"); await p.waitForTimeout(300);
-  ok((await setting(p, "bt7")).eveAt === "20:30", "⑧ its time");
+  ok(!(await p.$("#bt7AlarmForm, #bt7GoOn, #bt7EveOn, #bt7EveAt, #bt7AlarmFoot")) && !(await p.evaluate(() => [...document.querySelectorAll("#jobGroup h3.group-head")].some((h) => h.textContent.includes("家を出る時刻")))), "①⑧ (taken out) the settings: none");
+  const s7 = await setting(p, "bt7");
+  ok(s7 && s7.goOn === true && s7.eveOn === true && s7.eveAt === "21:00", "①⑧ what was set (bt7) stays saved", s7);
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
   // ⑦ October's 11/28 (土) now the weekday after: 11/30 (月)
   await p.click("#monthNav .navbtn"); await p.waitForTimeout(400);

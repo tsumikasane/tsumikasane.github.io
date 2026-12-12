@@ -16,7 +16,7 @@ const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === 
   await p.evaluate((P) => localStorage.setItem(P + "moneyPart", "job"), P); await p.reload(); await p.waitForTimeout(900);
   // ② 次のバイト: there and back, 傘, home at 23:30
   // (the weather there and back, 行き … ・帰り …, and 傘を持っていきましょう on 次のバイト: taken out at the user's call,
-  // 2026-11-27, tools/REMOVED.md; when home is reached stays, and the 傘 in その7's お知らせ, below)
+  // 2026-11-27, tools/REMOVED.md; when home is reached stays; the 傘 in その7's お知らせ went with them, 2026-12-12, below)
   const wx = await txt(p, "#bt3Next .bt11-wx");
   ok(wx === "家に着くのは 23:30 ごろ" && !(await p.$("#bt3Next .bt11-wx p.warn")) && !(await txt(p, "#bt3Next")).includes("行き"), "② home at 23:30 alone: " + wx);
   // ① 前の勤務から 8 時間（短め） on a shift's row: went with the month's list at the user's call (2026-11-26,
@@ -35,14 +35,13 @@ const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === 
     dots: [...document.querySelectorAll('#bt6Cal .bt6-d[data-day="2026-11-17"] .bt11-dots i')].map((i) => i.getAttribute("style")) }));
   ok(/--jc:\s*var\(--lc-blue\)/.test(st.cafe) && /--lc-green/.test(st.juku) && st.blk === 2 && st.dots.length === 2 && /--lc-blue/.test(st.dots[0]) && /--lc-green/.test(st.dots[1]), "⑨ " + JSON.stringify(st));
   // ④ 週のはじめ (日曜 8:00, set on): taken out at the user's call, 2026-12-12 (tools/REMOVED.md): none, though weekOn stays saved;
-  // ⑩ 有給: went 2026-11-19; ② 傘 in その7's
+  // ⑩ 有給: went 2026-11-19; ② 傘 in その7's お知らせ: went with 家を出る時刻と、前の晩のお知らせ, 2026-12-12 (bt7 on, a rainy day: none)
   const al = await p.evaluate(() => window.__bt11.alarms(Date.now()).filter((a) => /^(bt11|bt7)/.test(a.tag)).map((a) => ({ tag: a.tag, at: new Date(a.at).toISOString(), title: a.title, body: a.body })));
   const by = (t) => al.find((a) => a.tag === t);
   ok(!al.some((a) => a.tag.startsWith("bt11-week")) && !al.some((a) => /今週のバイトは/.test(a.title || "")), "④ 週のはじめのお知らせ: none (taken out, 2026-12-12)", al.filter((a) => a.tag.startsWith("bt11")));
   // ⑩ 有給が使えなくなる前: went with その4 ⑧ 有給休暇のめやす (taken out at the user's call (2026-11-19, tools/REMOVED.md))
   ok(!al.some((a) => a.tag.startsWith("bt11-leave")), "⑩ none");
-  ok((by("bt7-eve:2026-11-16")?.body || "").endsWith("雨の予報です。傘を持っていきましょう") && (by("bt7-go:g1:2026-11-16:17:00")?.body || "").endsWith("雨の予報です。傘を持っていきましょう"), "② in その7's: " + JSON.stringify([by("bt7-eve:2026-11-16"), by("bt7-go:g1:2026-11-16:17:00")]));
-  ok(!(by("bt7-eve:2026-11-17")?.body || "").includes("傘"), "② not on a day without rain");
+  ok(!al.some((a) => a.tag.startsWith("bt7")) && !(await p.evaluate(() => window.__bt11.alarms(Date.now()).some((a) => /傘を持っていきましょう/.test(a.body || "")))), "② (その7's お知らせ, with its 傘: taken out, 2026-12-12) none", al.filter((a) => a.tag.startsWith("bt7")));
   // ⑨ the settings (① 勤務と勤務のあいだ and ④ 週のはじめのお知らせ: taken out at the user's call, 2026-12-12: not there; ⑩, 2026-11-19)
   await p.click("#moneySettings"); await p.waitForTimeout(500);
   const f = await p.evaluate(() => ({ gap: !!document.getElementById("bt11Gap") || [...document.querySelectorAll("dialog[open] h3")].some((h) => h.textContent.includes("勤務と勤務のあいだ")), week: ["bt11WeekForm", "bt11WeekOn", "bt11WeekAt", "bt11WeekFoot"].filter((id) => document.getElementById(id)).length + [...document.querySelectorAll("dialog[open] h3")].filter((h) => h.textContent.includes("週のはじめのお知らせ")).length,
