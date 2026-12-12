@@ -1,7 +1,8 @@
 // バイト (the user's call, 2026-12-12: 「バイトの設定の「勤務と勤務のあいだ これより短いと知らせる 時間 前の日の勤務の終わりから
 // 次の勤務までが、この時間より短いと、勤務の一覧に出ます（11時間がめやすです。空にすると出しません）。」機能を削除して」):
 // バイトの設定 has no 勤務と勤務のあいだ (its heading, これより短いと知らせる・時間 and words), and no gap where it was:
-// 休憩の目安, then 週のはじめのお知らせ, spaced as the other groups. A shift put in soon after another: it goes in, and
+// 休憩の目安, then 週のはじめのお知らせ, spaced as the other groups (休憩の目安 taken out too, 2026-12-12, baitonorest:
+// 家を出る時刻と、前の晩のお知らせ's words now). A shift put in soon after another: it goes in, and
 // 「前の勤務の終わりから ○ です。休む時間が ○ 時間より短くなります」 is not said. Kept: the hours saved (gap) stay when
 // another setting is changed. 320 wide and dark too; no errors; the real notification server never asked.
 const { chromium } = require("playwright");
@@ -29,7 +30,7 @@ async function device(b, o = {}) {
 // the settings around where it was
 const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), rest = document.getElementById("bt4RestForm"), week = h("週のはじめのお知らせ");
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), rest = document.getElementById("bt7AlarmFoot"), week = h("週のはじめのお知らせ"); // (bt4RestForm till 2026-12-12)
   const wf = document.getElementById("bt11WeekFoot"), cut = h("締め日のお知らせ");
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   return { open: !!dlg, ids: ["bt11Gap", "bt11GapForm"].filter((id) => document.getElementById(id)),
@@ -43,13 +44,13 @@ const look = (p) => p.evaluate(() => {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. バイトの設定: no 勤務と勤務のあいだ; 休憩の目安 and 週のはじめのお知らせ kept
+  // 1. バイトの設定: no 勤務と勤務のあいだ; 週のはじめのお知らせ kept (and 休憩の目安, till 2026-12-12)
   await p.click("#moneySettings"); await wait(p, 600);
   const s1 = await look(p);
   ok(s1.open && !s1.ids.length && !s1.head && !s1.words, "1. no 勤務と勤務のあいだ (heading, これより短いと知らせる・時間, words)", s1);
-  ok(s1.kept, "1. 休憩の目安 and 週のはじめのお知らせ kept", s1);
-  // 2. no gap: 休憩の目安, then 週のはじめのお知らせ, spaced as the others
-  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 休憩の目安, then 週のはじめのお知らせ: spaced as the others", s1);
+  ok(s1.kept, "1. 週のはじめのお知らせ kept", s1);
+  // 2. no gap: 家を出る時刻と、前の晩のお知らせ's words (休憩の目安 till 2026-12-12), then 週のはじめのお知らせ, spaced as the others
+  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 家を出る時刻と、前の晩のお知らせ, then 週のはじめのお知らせ: spaced as the others", s1);
   // 3. another setting changed (週のはじめのお知らせ's 時刻): the hours saved stay
   await p.evaluate(() => { const i = document.getElementById("bt11WeekAt"); i.value = "07:30"; i.dispatchEvent(new Event("change", { bubbles: true })); });
   await wait(p, 500);

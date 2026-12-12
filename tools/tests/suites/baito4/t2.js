@@ -28,11 +28,11 @@ const job = async (p, id) => (await setting(p, "jobs")).items.find((j) => j.id =
   await p.fill("#reShiftMemo", ""); await p.locator("#recSave").click(); await p.waitForTimeout(600);
   ok(!("memo" in (await ls(p, "shifts")).find((x) => x.id === sh.id)), "④ taken off");
   // ⑤ 休憩の目安: it filled the form's 休憩 by the length, till the form was taken out (2026-11-30, tools/REMOVED.md); the
-  // setting stays (a shift made from the calendar's バイト plans is given it)
+  // setting stays (a shift made from the calendar's バイト plans is given it). Its switch in 設定 taken out too, 2026-12-12
+  // (the user's call, tools/REMOVED.md, baitonorest): the calendar's 休憩を長さから turns it on and off
   ok(!(await p.$("#shiftRest")), "⑤ the form's 休憩: gone");
   await p.click("#moneySettings"); await p.waitForTimeout(500);
-  await p.evaluate(() => { const c = document.getElementById("bt4AutoRest"); c.checked = true; c.dispatchEvent(new Event("change")); }); await p.waitForTimeout(300);
-  ok((await setting(p, "bt4")).autoRest === true, "⑤ turned on");
+  ok(!(await p.$("#bt4AutoRest")), "⑤ 休憩の目安's switch in 設定: gone");
   // ①②③⑥ the job's rows, there and saved
   const f = '#jobForms [data-job="j1"]';
   ok(await p.isChecked(`${f} [data-f="ot"]`) && (await p.inputValue(`${f} [data-f="bandFrom"]`)) === "06:00" && (await p.inputValue(`${f} [data-f="bandPlus"]`)) === "100" && (await p.inputValue(`${f} [data-f="deduct"]`)) === "300" && !(await p.isChecked(`${f} [data-f="autoIn"]`)), "①②③⑥ the job's form");
@@ -46,8 +46,8 @@ const job = async (p, id) => (await setting(p, "jobs")).items.find((j) => j.id =
   // ① off: 11/2's 9 時間 is 9,000 (no 250), ③ none taken
   const n1 = await shiftRow(p, "n1");
   ok(n1.includes("9,000 円"), "① off: " + n1);
-  // ⑤ on, kept (the form's 休憩 it filled in: gone with the form, 2026-11-30)
-  ok((await setting(p, "bt4")).autoRest === true && !(await p.$("#shiftRest")), "⑤ the setting kept on");
+  // ⑤ (the form's 休憩 it filled in: gone with the form, 2026-11-30; its switch in 設定, 2026-12-12)
+  ok(!(await p.$("#bt4AutoRest")) && !(await p.$("#shiftRest")), "⑤ still no switch, no form's 休憩");
   // ⑤④ ひとことで: taken out with ひとことでシフト (2026-11-18, the user's call); 休憩 and メモ are checked above
   ok(!(await p.$("#bt3QuickText")), "⑤④ (taken out) ひとことでシフト: gone");
   // ⑦ 前払い: 5,000 from November's; what is left for 給料日; 収入に入れる puts in that; deleted with its 収入

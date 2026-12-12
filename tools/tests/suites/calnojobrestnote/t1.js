@@ -4,7 +4,7 @@
 // kept, turned on kept with 家計簿のバイト's setting, and つなぐ giving the shifts their rest by their length (45分 over 6
 // hours, 60分 over 8 hours 45, none under); つなぐのをやめる: still no words, the switch turned off kept; 家計簿のバイト's
 // own 休憩の目安 words taken out too (the user's call, 2026-12-03: 「全部やって」 to the offers), its heading and switch
-// kept; the other plan as it was; no sideways scroll; no errors; the real notification server never asked
+// kept (till they were taken out too, the user's call, 2026-12-12, baitonorest: 休憩を長さから still sets autoRest); the other plan as it was; no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -75,10 +75,10 @@ const look = (p) => p.evaluate(() => {
   await p.click("#cjRest"); await wait(p, 600);
   ok((await setting(p, "bt4")).autoRest === false && (await look(p)).on === false && !GONE.test(await sheetText(p)), "8. 休憩を長さから off: kept; still no words", await setting(p, "bt4"));
 
-  // 9. 家計簿のバイト's own 休憩の目安: its words taken out too (2026-12-03), its heading and switch kept
+  // 9. 家計簿のバイト's own 休憩の目安: its words taken out too (2026-12-03), then its heading and switch (2026-12-12)
   const bt = await p.evaluate((w) => ({ words: [...document.querySelectorAll("p.group-foot")].map((x) => x.textContent).filter((t) => t.includes("休憩の欄が空なら")),
     head: [...document.querySelectorAll("h3.group-head")].some((h) => h.textContent === "休憩の目安"), sw: !!document.getElementById("bt4AutoRest"), all: document.body.innerText.includes(w) }), BT_WORDS);
-  ok(!bt.words.length && !bt.all && bt.head && bt.sw, "9. 家計簿のバイトの設定's 休憩の目安: no words under it, its heading and switch kept", bt);
+  ok(!bt.words.length && !bt.all && !bt.head && !bt.sw, "9. 家計簿のバイトの設定's 休憩の目安: no words, no heading, no switch", bt);
 
   // 10. the other plan, as it was
   const evs = await ls(p, "events");

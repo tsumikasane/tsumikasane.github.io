@@ -3,7 +3,8 @@
 // 確定していない） 追加」の機能を削除して」, asked twice): taken out. None on the page (its fields, 日給で入れる, この勤務は
 // 約 ○円, 仮のシフト, メモ, 追加); 勤務カレンダー's day's この日に勤務を入れる opens シフトを追加 on that day, where a shift
 // goes in with its 時給, 日給, 仮 and メモ; what the form said as a shift went in (its week over the limit…) said there,
-// after 勤務を記録しました; the shifts of before as they were; 設定's 休憩の目安 kept; no errors
+// after 勤務を記録しました; the shifts of before as they were; 設定's 休憩の目安 kept (till it was taken out too, 2026-12-12,
+// baitonorest: now none); no errors
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -56,9 +57,9 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   // 5. the shifts of before as they were
   const all = await ls(p, "shifts");
   ok(SHIFTS.every((s) => JSON.stringify(all.find((x) => x.id === s.id)) === JSON.stringify(s)) && all.length === 4, "5. the shifts of before as they were", all.map((x) => x.id));
-  // 6. 設定's 休憩の目安 kept
+  // 6. 設定's 休憩の目安: kept, till it was taken out too (the user's call, 2026-12-12, baitonorest)
   await p.click("#moneySettings"); await p.waitForTimeout(500);
-  ok(!!(await p.$("#bt4AutoRest")) && (await txt(p, "#moneyGroup, #jobGroup, dialog[open]")).includes("休憩の目安"), "6. 休憩の目安 kept in the settings");
+  ok(!(await p.$("#bt4AutoRest")) && !(await txt(p, "#moneyGroup, #jobGroup, dialog[open]")).includes("休憩の目安"), "6. 休憩の目安: taken out too (2026-12-12)");
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

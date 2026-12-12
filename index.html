@@ -9700,13 +9700,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <div class="ffield"><input type="time" id="bt7EveAt" value="21:00"></div>
         </form>
         <p class="group-foot" id="bt7AlarmFoot"></p>
-        <!-- (バイト その4 ⑤) the rest filled in by the shift's length -->
-        <h3 class="group-head">休憩の目安</h3>
-        <form class="add" id="bt4RestForm" autocomplete="off" onsubmit="return false">
-          <label class="flabel" for="bt4AutoRest">自動で入れる</label>
-          <div class="ffield"><input type="checkbox" id="bt4AutoRest" class="switch" role="switch"></div>
-        </form>
-        <!-- (the words under it, 「勤務を入れるとき、休憩の欄が空なら、6時間をこえる勤務は45分、8時間45分をこえる勤務は60分を入れておきます（あとから変えられます）。」: taken out at the user's call, 2026-12-03, tools/REMOVED.md) -->
+        <!-- (バイト その4 ⑤ 休憩の目安 (its heading and 自動で入れる): taken out at the user's call, 2026-12-12, tools/REMOVED.md; its words, 2026-12-03. What was set, settings bt4's autoRest, stays saved: the calendar's 休憩を長さから sets and reads it) -->
         <!-- (バイト その11 ④) 週のはじめのお知らせ (① 勤務と勤務のあいだ taken out at the user's call, 2026-12-12, tools/REMOVED.md; ⑩ 有給が使えなくなる前, 2026-11-19) -->
         <h3 class="group-head">週のはじめのお知らせ</h3>
         <form class="add" id="bt11WeekForm" autocomplete="off" onsubmit="return false">
@@ -25075,7 +25069,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 12:59"; // 85fc655f (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 13:05"; // 5bf12d44 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -59122,7 +59116,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const span = (b0 <= a ? b0 + 1440 : b0) - a;
     return span > 525 ? 60 : span > 360 ? 45 : 0;
   }
-  $("bt4AutoRest").addEventListener("change", (ev) => { act(() => settings.set("bt4", { ...(settings.get("bt4") || {}), autoRest: ev.target.checked, updatedAt: Date.now() })); });
+  // (家計簿のバイトの設定's 休憩の目安 switch, 自動で入れる: taken out at the user's call, 2026-12-12, tools/REMOVED.md; the
+  // calendar's 休憩を長さから (cjRest) still turns autoRest on and off, and bt4RestFor still fills a shift made from a plan)
 
   // ⑥ 給料日に自動で収入に入れる: each month's pay whose 給料日 has come since it was turned on, less its 前払い, put in as
   // 給与 under an id of its own (the same on every device), not again once deleted. Signed in, only just after a sync, so
@@ -59243,7 +59238,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (made into バイト's part once: その5 ② 有給を使った日's card, after バイト先をくらべる; taken out 2026-11-28, the user's call)
   function renderBt4() {
     if (!jobList().length) return;
-    $("bt4AutoRest").checked = bt4Set().autoRest; // (the form's 休憩 filled in by it: taken out with the form, 2026-11-30)
+    // (休憩の目安's switch drawn here: taken out 2026-12-12, tools/REMOVED.md; the form's 休憩 filled in by it, with the form, 2026-11-30)
     if (!bt4AutoSoon) bt4AutoSoon = setTimeout(() => { bt4AutoSoon = 0; draw(bt4AutoPay); }, 0);
   }
 

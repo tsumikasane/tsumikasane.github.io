@@ -1,6 +1,7 @@
 // バイト (the user's call, 2026-12-12: 「「1月〜12月に入る給料の合計が、この金額まであといくらかを出します。扶養や税金の「壁」の
 // 金額を入れておくと便利です。」この文言を削除して」): バイトの設定's 1年の目安 has no words under it, and no gap where they
-// were: 1年の目安's 目安・もう1つ・名前, then 出勤前のお知らせ, spaced as another group (休憩の目安, then 週のはじめのお知らせ).
+// were: 1年の目安's 目安・もう1つ・名前, then 出勤前のお知らせ, spaced as another group (休憩の目安, then 週のはじめのお知らせ;
+// 週のはじめのお知らせ's words, then 締め日のお知らせ since 休憩の目安 was taken out too, 2026-12-12).
 // Kept: 目安・もう1つ・名前 as they were; a mark put in is saved, and 「○年の給料」 no longer asks for one. 320 wide and dark
 // too; no errors; the real notification server never asked.
 const { chromium } = require("playwright");
@@ -27,7 +28,7 @@ async function device(b, o = {}) {
 const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
   const h = (t) => heads.find((x) => x.textContent.trim() === t), f = document.getElementById("jobWallForm"), before = h("出勤前のお知らせ");
-  const rest = document.getElementById("bt4RestForm"), week = h("週のはじめのお知らせ");
+  const rest = document.getElementById("bt11WeekFoot"), week = h("締め日のお知らせ"); // (bt4RestForm, 週のはじめのお知らせ till 2026-12-12)
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   return { open: !!dlg, words: !!dlg && /1月〜12月に入る給料|この金額まであといくら|「壁」の金額/.test(dlg.innerText),
     kept: !!h("1年の目安") && ["jobWall", "bt6Wall2", "bt6Wall2Name"].every((id) => !!document.getElementById(id)),
