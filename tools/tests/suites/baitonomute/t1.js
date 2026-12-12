@@ -5,6 +5,7 @@
 // 締め日のお知らせ's words, then 年の目安のお知らせ, spaced as the other groups; the days checked after a reload. 年の目安のお知らせ
 // taken out too, 2026-12-12 (baitonowallalarm): ページに出すカード, then 月の時間・週の日数の上限 when it was taken out too, 2026-12-12; 締め日のお知らせ taken out too, 2026-12-12
 // (baitonocutalarm): 週のはじめのお知らせ's words, then 月の時間・週の日数の上限 (ページに出すカード till it was taken out, 2026-12-12))
+// (2026-12-12: 月の時間・週の日数の上限 taken out too, at the user's call: 週のはじめのお知らせ's words the last in バイトの設定, nothing under them.)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -29,13 +30,13 @@ async function device(b, o = {}) {
 // the settings around where it was
 const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), nf = document.getElementById("bt11WeekFoot"), wall = h("月の時間・週の日数の上限") /* (ページに出すカード till 2026-12-12) */; // (年の目安のお知らせ till 2026-12-12; bt12CutFoot, 締め日のお知らせ's, till 2026-12-12)
-  const aimH = h("月の目標"), cf = aimH && aimH.previousElementSibling, next = aimH; // (1週間の上限, then 月の目標: ページに出すカード's words, then 月の時間・週の日数の上限, till ページに出すカード was taken out, 2026-12-12)
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), nf = document.getElementById("bt11WeekFoot"), wall = null /* (the last now: 月の時間・週の日数の上限 till it was taken out, 2026-12-12; ページに出すカード before that) */; // (年の目安のお知らせ till 2026-12-12; bt12CutFoot, 締め日のお知らせ's, till 2026-12-12)
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
+  const end = (a) => a ? Math.round(a.parentElement.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom) : null; // (the space under the last)
   return { open: !!dlg, ids: ["bt13MuteForm", "bt13MuteFrom", "bt13MuteTo", "bt13MuteOff", "bt13MuteFoot"].filter((id) => document.getElementById(id)),
     head: heads.some((x) => x.textContent.includes("お知らせを休む")),
     words: !!dlg && /テスト期間や旅行|まとめて止められます|休むのをやめる|を送りません/.test(dlg.innerText),
-    after: nf && nf.nextElementSibling === wall, gap: gap(nf, wall), other: gap(cf, next),
+    after: nf && nf.nextElementSibling === wall, gap: end(nf), other: 0 /* (nothing under it, as under 月の時間・週の日数の上限's words till it was taken out, 2026-12-12) */,
     wide: document.documentElement.scrollWidth > innerWidth };
 });
 
@@ -47,8 +48,8 @@ const look = (p) => p.evaluate(() => {
   await p.click("#moneySettings"); await wait(p, 600);
   const s1 = await look(p);
   ok(s1.open && !s1.ids.length && !s1.head && !s1.words, "1. no バイトのお知らせを休む (heading, から・まで, 休むのをやめる, words)", s1);
-  // 2. no gap: 週のはじめのお知らせ's words, then 月の時間・週の日数の上限 (ページに出すカード till it was taken out, 2026-12-12) (年の目安のお知らせ and 締め日のお知らせ till 2026-12-12), spaced as the others
-  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 週のはじめのお知らせ, then 月の時間・週の日数の上限 (ページに出すカード till it was taken out, 2026-12-12) (締め日のお知らせ taken out 2026-12-12): spaced as the others", s1);
+  // 2. no gap: 週のはじめのお知らせ's words, the last: nothing under them (月の時間・週の日数の上限 till it was taken out, 2026-12-12)
+  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 週のはじめのお知らせ's words, the last: nothing under them (月の時間・週の日数の上限 till it was taken out, 2026-12-12)", s1);
   // 3. closed and the page opened again: the days put in stay saved
   await p.keyboard.press("Escape"); await wait(p, 400); await p.reload(); await wait(p, 900);
   const s3 = await setting(p, "bt13");

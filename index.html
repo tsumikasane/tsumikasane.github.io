@@ -2486,7 +2486,7 @@ details.bt9-parts > summary { cursor: pointer; color: var(--accent); min-height:
 .bt16-asked { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
 /* バイト その17: ② 担当, ③ 時給アップまで, ④ 上限, ⑥ 記念日, ⑩ 写真を見ながら (⑤ 使いみち taken out 2026-11-25) */
 .bt17-anniv-card, .bt17-raise-card, .bt17-roles-card { display: grid; gap: 6px; }
-:is(.bt17-anniv-card, .bt17-raise-card, .bt17-roles-card, .bt17-caps, .bt17-notes) p { margin: 0; }
+:is(.bt17-anniv-card, .bt17-raise-card, .bt17-roles-card, .bt17-notes) p { margin: 0; } /* (.bt17-caps: ④, taken out 2026-12-12) */
 .bt17-anniv, .bt17-raise, .bt17-roles { display: grid; gap: 4px; }
 :is(.bt17-anniv, .bt17-roles) + :is(.bt17-anniv, .bt17-roles) { padding-top: 8px; border-top: .5px solid var(--separator); }
 .bt17-raise + .bt17-raise { padding-top: 6px; }
@@ -9711,15 +9711,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- (バイト その16 ① ページに出すカード (カードを選ぶ and its words): taken out at the user's call, 2026-12-12, tools/REMOVED.md.
              The cards let go, settings bt16's hide, stay saved, no longer read: every card shows as it would. ⑨ 最低賃金 went 2026-11-25;
              ③ 定期券の期限のお知らせ and ② 仮のシフトのたしかめ, 2026-12-12) -->
-        <!-- (バイト その17 ④) 月の時間・週の日数の上限 (⑤ 給料の使いみち and ⑥ 勤続の記念日のお知らせ taken out at the user's call, 2026-11-25, tools/REMOVED.md) -->
-        <h3 class="group-head">月の時間・週の日数の上限</h3>
-        <form class="add" id="bt17CapForm" autocomplete="off" onsubmit="return false">
-          <label class="flabel" for="bt17MonthMax">1か月</label>
-          <div class="ffield"><input type="number" id="bt17MonthMax" min="0" max="400" step="1" inputmode="numeric" placeholder="なし"><span class="unit">時間まで</span></div>
-          <label class="flabel" for="bt17WeekDays">1週間</label>
-          <div class="ffield"><input type="number" id="bt17WeekDays" min="0" max="7" step="1" inputmode="numeric" placeholder="なし"><span class="unit">日まで</span></div>
-        </form>
-        <p class="group-foot">決めた上限をこえる勤務を入れると、お知らせします（バイト先を合わせて数えます）。</p>
+        <!-- (バイト その17 ④ 月の時間・週の日数の上限 (1か月・1週間 and its words), with its card on the バイト page and what was said
+             as a shift went in past it: taken out at the user's call, 2026-12-12, tools/REMOVED.md. What was set, settings bt17's
+             monthMax and weekDays, stays saved. ⑤ 給料の使いみち and ⑥ 勤続の記念日のお知らせ went 2026-11-25) -->
       </div>
       <!-- 運動のメニューを編集 (the user's call): a day at a time, its run and moves, then the メモ under the menu (its テーマ and
          the run's 走り方: taken out at the user's call, 2026-12-10, tools/REMOVED.md) -->
@@ -25054,7 +25048,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 14:37"; // 65cbc0fb (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 14:46"; // 83b69e17 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -58687,13 +58681,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   // what is said as a shift goes in — ④ its week over the limit, その4 ⑨ the calendar's plans in its way, その7 ⑩ a 試験
   // near, (その11 ① the gap after the last: taken out at the user's call, 2026-12-12,) その12 ⑦ a day the shop is closed, その15 ①⑨ the last train and the plans around
-  // it, その16 ⑩ times that look mistyped, その17 ④ over the month's cap: said as one went in from the バイト page's form,
+  // it, その16 ⑩ times that look mistyped (その17 ④ over the month's cap: taken out at the user's call, 2026-12-12): said as one went in from the バイト page's form,
   // and since the form was taken out at the user's call (2026-11-30, tools/REMOVED.md) as one goes in from シフトを追加
   // (saveRecNew), with 勤務を記録しました. The one just put in: the newest, of the last moment
   function bt3ShiftSaid() {
     const last = [...shifts.items].sort((a, b) => num(b.createdAt) - num(a.createdAt))[0], fresh = last && Date.now() - num(last.createdAt) < 3000 ? last : null;
     if (!fresh) return "";
-    return [isDay(fresh.date || "") ? bt3WeekWarn(fresh.date) : "", bt4Clash(fresh), bt7ExamWord(fresh.date), bt12ClosedWarn(fresh), bt15TrainWarn(fresh), bt15AroundWarn(fresh), bt16OddWarn(fresh), bt17CapWarn(fresh)].filter(Boolean).join("。"); // (その15 ① 終電, ⑨ 前後の予定, その16 ⑩ 時刻) // (その7 ⑩ 試験の近く; その11 ① 勤務のあいだ: taken out, 2026-12-12)
+    return [isDay(fresh.date || "") ? bt3WeekWarn(fresh.date) : "", bt4Clash(fresh), bt7ExamWord(fresh.date), bt12ClosedWarn(fresh), bt15TrainWarn(fresh), bt15AroundWarn(fresh), bt16OddWarn(fresh)].filter(Boolean).join("。"); // (その15 ① 終電, ⑨ 前後の予定, その16 ⑩ 時刻) // (その7 ⑩ 試験の近く; その11 ① 勤務のあいだ: taken out, 2026-12-12)
   }
 
   // ⑩ the month against the one before; ③ 6 days or more in a row. (⑥ 実際の給料 ○円（見込みどおり, or 見込みより ±○円）,
@@ -63522,15 +63516,12 @@ ${parts.join("\n")}
   rt6Ready = true;
 
   // ---------- バイト その17 ①〜⑩ (the user's calls, 2026-11-16): the shift app's page (①), what a shift was spent on, 担当
-  // (②), the hours to the next raise (③), the most a month and the days a week (④), each pay shared out (⑤), the days a
+  // (②), the hours to the next raise (③), (the most a month and the days a week (④): taken out 2026-12-12,) each pay shared out (⑤), the days a
   // job began (⑥), the year to date against the year before's (⑦), what a shift burns (⑧), 定期 or each time (⑨), and
   // the シフト表's photo kept in sight while shifts go in (⑩); ⑤ and ⑥'s お知らせ taken off 2026-11-25 (tools/REMOVED.md).
   // Function declarations and var, as the page may draw before this runs ----------
-  function bt17Set() { // (⑤'s split and ⑥'s annivChk stay saved: taken out 2026-11-25)
-    const v = settings.get("bt17") || {};
-    return { monthMax: clampTo(Math.round(num(v.monthMax)), 0, 400), weekDays: clampTo(Math.round(num(v.weekDays)), 0, 7) };
-  }
-  function bt17Save(patch) { act(() => settings.set("bt17", { ...(settings.get("bt17") || {}), ...patch, updatedAt: Date.now() })); }
+  // (bt17Set and bt17Save, ④'s, went with it, 2026-12-12: settings bt17 (④'s monthMax and weekDays, ⑤'s split and ⑥'s
+  // annivChk) stays saved, no longer read)
 
   // ① シフトのアプリ: a job's page or app for its shifts (https only), next to 電話 and 地図 on the next shift's card and in
   // the month's block
@@ -63588,31 +63579,10 @@ ${parts.join("\n")}
       el("p", { class: "sub" }, bt4Ph(`${r.from ? `${bt4Ymd(r.from)}から ` : ""}${bt4Hours(r.done)}・`, `${bt4Hours(r.goal)}で時給アップ`)))));
   }
 
-  // ④ 月の上限・週の日数: the most hours a calendar month (every job's) and the most days a week (as その3 ④'s weeks run),
-  // on a card and said as a shift goes in past them
-  function bt17MonthMins(ym) { return sum(shifts.items.filter((x) => isDay(x.date || "") && monthOf(x.date) === ym), (x) => shiftMinutes(x).all); }
-  function bt17WeekDays(d) { const w = bt3WeekMins(d); return new Set(shifts.items.filter((x) => isDay(x.date || "") && x.date >= w.from && x.date <= w.to).map((x) => x.date)).size; }
-  function renderBt17Caps() {
-    const box = $("bt17Caps"), s = bt17Set(), ym = viewMonth, parts = [];
-    if (jobList().length && s.monthMax > 0) {
-      const m = bt17MonthMins(ym), left = s.monthMax * 60 - m;
-      parts.push(el("div", { class: "bar-track" }, el("i", { class: left < 0 ? "over" : null, style: `width:${Math.min(100, Math.round((m / (s.monthMax * 60)) * 100))}%` })),
-        el("p", {}, bt4Ph(`${Number(ym.slice(5))}月は ${bt4Hours(m)}・`), el("span", { class: "phrase" + (left < 0 ? " warn" : "") }, keepUnits(left >= 0 ? `上限 ${s.monthMax} 時間まで あと ${bt4Hours(left)}` : `上限 ${s.monthMax} 時間を ${bt4Hours(-left)} こえています`))));
-    }
-    if (jobList().length && s.weekDays > 0) {
-      const w = bt3WeekMins(todayKey), n = bt17WeekDays(todayKey);
-      parts.push(el("p", { class: n > s.weekDays ? "warn" : null }, bt4Ph(`今週（${fmtMD(w.from)}〜${fmtMD(w.to)}）は ${n} 日・`, n > s.weekDays ? `上限 ${s.weekDays} 日を こえています` : `上限 ${s.weekDays} 日まで あと ${s.weekDays - n} 日`)));
-    }
-    box.hidden = !parts.length;
-    setChildren(box, parts);
-  }
-  function bt17CapWarn(x) {
-    const s = bt17Set(), out = [];
-    if (!isDay(x.date || "")) return "";
-    if (s.monthMax > 0) { const m = bt17MonthMins(monthOf(x.date)); if (m > s.monthMax * 60) out.push(`${Number(x.date.slice(5, 7))}月は ${bt4Hours(m)}になり、上限の ${s.monthMax} 時間をこえます`); }
-    if (s.weekDays > 0) { const n = bt17WeekDays(x.date); if (n > s.weekDays) out.push(`この週は ${n} 日になり、上限の ${s.weekDays} 日をこえます`); }
-    return out.join("。");
-  }
+  // ④ 月の上限・週の日数 (the most hours a calendar month, every job's, and the most days a week, on a card after 月の目標 and
+  // said as a shift went in past them; set in バイトの設定): taken out at the user's call (2026-12-12: 「「月の時間・週の日数の上限
+  // 1か月 時間まで 1週間 日まで 決めた上限をこえる勤務を入れると、お知らせします（バイト先を合わせて数えます）。」機能を削除して」,
+  // tools/REMOVED.md); what was set (bt17.monthMax, bt17.weekDays) stays saved
 
   // ⑤ 給料の使いみち (the next 給料日's pay shared out as the user set it, 貯金 30% …, on a card after 次の給料日): taken out
   // at the user's call (2026-11-25, tools/REMOVED.md); what was set (bt17.split) stays in 設定
@@ -63694,32 +63664,25 @@ ${parts.join("\n")}
     return { app: /^https:\/\//i.test(app) ? app.slice(0, 300) : undefined, roles: roles || undefined, raiseH: h > 0 ? Math.min(10000, h) : undefined, raisePlus: plus > 0 ? Math.min(10000, plus) : undefined, move: BT17_METS[mv] ? mv : undefined };
   }
 
-  // the settings (④; ⑤ 給料の使いみち and ⑥'s お知らせ taken out at the user's call, 2026-11-25, tools/REMOVED.md)
-  function renderBt17Settings() {
-    const s = bt17Set();
-    const put = (id, val) => { const e = $(id); if (e && document.activeElement !== e) e.value = val; };
-    put("bt17MonthMax", s.monthMax > 0 ? s.monthMax : ""); put("bt17WeekDays", s.weekDays > 0 ? s.weekDays : "");
-  }
-  $("bt17CapForm").addEventListener("change", () => bt17Save({ monthMax: clampTo(Math.round(num($("bt17MonthMax").value)), 0, 400) || undefined, weekDays: clampTo(Math.round(num($("bt17WeekDays").value)), 0, 7) || undefined }));
+  // (the settings: ④'s, taken out with it, 2026-12-12; ⑤ 給料の使いみち and ⑥'s お知らせ, 2026-11-25, tools/REMOVED.md)
 
   // made once into バイト's part: ⑥ before 次のバイト (⑤ 給料の使いみち, after 次の給料日, taken off 2026-11-25), ③ after 目標に届く入れ方 (after 期間の目標
-  // until it was taken out, 2026-11-30), ④ after 月の目標, ② after
+  // until it was taken out, 2026-11-30), (④ after 月の目標: taken out 2026-12-12,) ② after
   // 月ごとの給料 (after がんばりの記録 until it was taken off, 2026-11-19), and ② the 担当 picked as a shift went in from the form (taken out with it, 2026-11-30) (⑨ 定期と1回ごと and ⑩ 写真を見ながら入れる taken off 2026-11-18)
   function bt17Build() {
     if ($("bt17Anniv")) return;
     const card = (id, cls) => el("div", { class: `card pad ${cls}`, id, hidden: true });
     $("bt3Next").before(card("bt17Anniv", "bt17-anniv-card"));
     ($("bt15Reach") || $("bt3Aim2")).after(card("bt17Raise", "bt17-raise-card")); // (where 期間の目標 was, 2026-11-30)
-    $("bt3Aim2").after(card("bt17Caps", "bt3-aim bt17-caps"));
+    // (④ after 月の目標: taken out, 2026-12-12)
     $("bt2Year").after(card("bt17Roles", "bt17-roles-card")); // (after がんばりの記録 until it was taken off, 2026-11-19)
     // (② the 担当 picked in the form, after its 時給: taken out with the form, 2026-11-30)
   }
   function renderBt17() {
     bt17Build();
-    renderBt17Settings();
-    const has = jobList().length > 0;
-    if (!has) { for (const id of ["bt17Anniv", "bt17Raise", "bt17Caps", "bt17Roles"]) $(id).hidden = true; return; }
-    draw(renderBt17Anniv); draw(renderBt17Raise); draw(renderBt17Caps); draw(renderBt17Roles);
+    const has = jobList().length > 0; // (④'s settings and card: taken out 2026-12-12)
+    if (!has) { for (const id of ["bt17Anniv", "bt17Raise", "bt17Roles"]) $(id).hidden = true; return; }
+    draw(renderBt17Anniv); draw(renderBt17Raise); draw(renderBt17Roles);
   }
 
   // ---------- ルーティーン その7 ①〜⑩ (the user's calls, 2026-11-16; still daily, no weekdays, no groups): why one wasn't

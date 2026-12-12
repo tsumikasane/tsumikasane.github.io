@@ -1,7 +1,7 @@
 // バイト's 期間の目標 (the user's call, 2026-11-30: 「家計簿のバイトページの「期間の目標 足す 夏休み・春休みなど、期間を決めて、
 // 稼ぎたい額を入れられます。」を削除して」, asked twice): its card taken out (期間の目標, 足す and its form, each goal with its
 // bar and ×, the words when there is none). None on the page; the goal put in before and a card hidden before kept as
-// they were; 月の目標 kept; the cards round it in the order they had (月の目標, 月の上限・週の日数, 目標に届く入れ方,
+// they were; 月の目標 kept; the cards round it in the order they had (月の目標, 月の上限・週の日数 till it was taken out 2026-12-12, 目標に届く入れ方,
 // 時給アップまで); カードを選ぶ without it, the other 20 there (21 till 次の給料日までのやりくり was taken out, 2026-11-30; カードを選ぶ itself taken out 2026-12-12); no errors
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -36,8 +36,8 @@ const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === 
   const aim = await p.evaluate(() => { const a = document.getElementById("bt3Aim2"); return a && !a.hidden ? a.innerText.replace(/\s+/g, " ") : null; });
   ok(!!aim && aim.includes("11月分の目標 50,000 円"), "2. 月の目標 kept", aim);
   // 3. the cards round it in the order they had, 時給アップまで where 期間の目標 was
-  const order = await p.evaluate(() => { const ids = [...document.getElementById("bt3Aim2").parentElement.children].map((e) => e.id), i = ids.indexOf("bt3Aim2"); return ids.slice(i, i + 4); });
-  ok(JSON.stringify(order) === JSON.stringify(["bt3Aim2", "bt17Caps", "bt15Reach", "bt17Raise"]), "3. 月の目標, 月の上限・週の日数, 目標に届く入れ方, 時給アップまで (in a row)", order);
+  const order = await p.evaluate(() => { const ids = [...document.getElementById("bt3Aim2").parentElement.children].map((e) => e.id), i = ids.indexOf("bt3Aim2"); return ids.slice(i, i + 3); });
+  ok(JSON.stringify(order) === JSON.stringify(["bt3Aim2", "bt15Reach", "bt17Raise"]), "3. 月の目標, 目標に届く入れ方, 時給アップまで (in a row; 月の上限・週の日数 after 月の目標 till it was taken out, 2026-12-12)", order);
   await p.locator("#bt3Aim2").screenshot({ path: out + "/baitogoal-aim.png" }).catch(() => {});
   // 4. the goal put in, and the card hidden before: kept as they were
   const g = await setting(p, "bt13Goal"), h = await setting(p, "bt16");

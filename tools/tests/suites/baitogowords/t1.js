@@ -1,7 +1,7 @@
 // バイト (the user's call, 2026-12-12: 「「「家を出る時刻」は、バイト先の通勤時間を決めた勤務の、出る時刻にお知らせします。
 // 「前の晩」は、勤務のある日の前の晩にお知らせします。」の文言を削除して」): バイトの設定's 家を出る時刻と、前の晩のお知らせ
 // shows no such words while both are off, its foot hidden, and no gap: its switches, then 週のはじめのお知らせ, spaced as
-// another group (週のはじめのお知らせ's words, then 月の時間・週の日数の上限 (ページに出すカード till it was taken out, 2026-12-12), 締め日のお知らせ till it was taken out, 2026-12-12). Kept: the switches (家を出る時刻, 前の晩) and 時刻;
+// another group (1週間の上限's field, then 月の目標 (週のはじめのお知らせ's words, then 月の時間・週の日数の上限, till it was taken out, 2026-12-12; ページに出すカード before that), 締め日のお知らせ till it was taken out, 2026-12-12). Kept: the switches (家を出る時刻, 前の晩) and 時刻;
 // turned on, it is saved (after a reload too) and the foot says how it is sent; turned off again, the foot is hidden
 // again. 320 wide and dark too; no errors; the real notification server never asked.
 const { chromium } = require("playwright");
@@ -29,12 +29,12 @@ const look = (p) => p.evaluate((src) => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
   const h = (t) => heads.find((x) => x.textContent.trim() === t), go = h("家を出る時刻と、前の晩のお知らせ"), week = h("週のはじめのお知らせ");
   const form = document.getElementById("bt7AlarmForm"), af = document.getElementById("bt7AlarmFoot");
-  const wf = document.getElementById("bt11WeekFoot"), cut = h("月の時間・週の日数の上限") /* (ページに出すカード till 2026-12-12) */; // (締め日のお知らせ till 2026-12-12, tools/REMOVED.md)
+  const wf = document.getElementById("bt11WeekFoot"), cut = h("月の目標"), oa = document.getElementById("bt3WeekForm") /* (1週間の上限's field, then 月の目標; 週のはじめのお知らせ's words, then 月の時間・週の日数の上限 (ページに出すカード till 2026-12-12), till it was taken out, 2026-12-12) */; // (締め日のお知らせ till 2026-12-12, tools/REMOVED.md)
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   const last = af && !af.hidden ? af : form;
   return { open: !!dlg, words: !!dlg && new RegExp(src).test(dlg.innerText), hidden: !!af && af.hidden, foot: af ? af.textContent : null,
     kept: !!go && !!form && ["bt7GoOn", "bt7EveOn", "bt7EveAt"].every((id) => document.getElementById(id)),
-    after: !!af && af.nextElementSibling === week && form.nextElementSibling === af, gap: gap(last, week), other: gap(wf, cut),
+    after: !!af && af.nextElementSibling === week && form.nextElementSibling === af, gap: gap(last, week), other: gap(oa, cut),
     wide: document.documentElement.scrollWidth > innerWidth };
 }, WORDS.source);
 

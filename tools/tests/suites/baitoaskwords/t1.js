@@ -1,6 +1,6 @@
 // バイト (the user's call, 2026-12-12: 「「毎月決めた日に、シフト希望の締め切りをお知らせします。」の文言を削除して」):
 // バイトの設定's シフト希望の締め切り shows no such words while off, its foot hidden, and no gap: its switch, 毎月 and 時刻,
-// then 1週間の上限, spaced as another group (週のはじめのお知らせ's words, then 月の時間・週の日数の上限 (ページに出すカード till it was taken out, 2026-12-12), 締め日のお知らせ till it was taken out, 2026-12-12).
+// then 1週間の上限, spaced as another group (1週間の上限's field, then 月の目標 (週のはじめのお知らせ's words, then 月の時間・週の日数の上限, till it was taken out, 2026-12-12; ページに出すカード before that), 締め日のお知らせ till it was taken out, 2026-12-12).
 // Kept: the switch (お知らせ), 毎月 and 時刻; turned on, it is saved (after a reload too) and the foot says how it is sent;
 // turned off again, the foot is hidden again. 320 wide and dark too; no errors; the real notification server never asked.
 const { chromium } = require("playwright");
@@ -28,12 +28,12 @@ const look = (p) => p.evaluate((src) => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
   const h = (t) => heads.find((x) => x.textContent.trim() === t), pay = h("シフト希望の締め切り"), week = h("1週間の上限");
   const form = document.getElementById("bt2AskForm"), af = document.getElementById("bt2AskFoot");
-  const wf = document.getElementById("bt11WeekFoot"), cut = h("月の時間・週の日数の上限") /* (ページに出すカード till 2026-12-12) */; // (締め日のお知らせ till 2026-12-12, tools/REMOVED.md)
+  const wf = document.getElementById("bt11WeekFoot"), cut = h("月の目標"), oa = document.getElementById("bt3WeekForm") /* (1週間の上限's field, then 月の目標; 週のはじめのお知らせ's words, then 月の時間・週の日数の上限 (ページに出すカード till 2026-12-12), till it was taken out, 2026-12-12) */; // (締め日のお知らせ till 2026-12-12, tools/REMOVED.md)
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   const last = af && !af.hidden ? af : form;
   return { open: !!dlg, words: !!dlg && new RegExp(src).test(dlg.innerText), hidden: !!af && af.hidden, foot: af ? af.textContent : null,
     kept: !!pay && !!form && ["bt2AskOn", "bt2AskDay", "bt2AskAt"].every((id) => document.getElementById(id)),
-    after: !!af && af.nextElementSibling === week && form.nextElementSibling === af, gap: gap(last, week), other: gap(wf, cut),
+    after: !!af && af.nextElementSibling === week && form.nextElementSibling === af, gap: gap(last, week), other: gap(oa, cut),
     wide: document.documentElement.scrollWidth > innerWidth };
 }, WORDS.source);
 

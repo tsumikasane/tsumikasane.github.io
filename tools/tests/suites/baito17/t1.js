@@ -20,9 +20,8 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   ok((await txt(p, "#bt17Roles")) === "担当ごとの時間（この3か月） カフェ レジ 15 時間 キッチン 5 時間 担当なし 15 時間", "② " + (await txt(p, "#bt17Roles")));
   // ③ 100 時間 for +30 円: 70 時間 since the first shift
   ok((await txt(p, "#bt17Raise")) === "時給アップまで カフェ：あと 30 時間（いつもの勤務で約 6 回） で +30 円 2025/11/25から 70 時間・100 時間で時給アップ", "③ " + (await txt(p, "#bt17Raise")));
-  // ④ 11月 30 時間 (カフェ 20・塾 10; 上限 20), 今週 2 日 (上限 2); the bar there (その3 ⑤'s too had none)
-  ok(await p.evaluate(() => document.querySelector("#bt17Caps .bar-track").getBoundingClientRect().height === 8), "④ the bar");
-  ok((await txt(p, "#bt17Caps")) === "11月は 30 時間・上限 20 時間を 10 時間 こえています 今週（11/15〜11/21）は 2 日・上限 2 日まで あと 0 日", "④ " + (await txt(p, "#bt17Caps")));
+  // ④ 月の上限・週の日数 taken out at the user's call (2026-12-12, tools/REMOVED.md): no card, though 上限 20 時間・2 日 stay saved
+  ok(!(await p.$("#bt17Caps")) && !(await p.evaluate(() => [...document.querySelectorAll("#moneyJob .card")].some((c) => /上限 20 時間|上限 2 日/.test(c.innerText)))), "④ 月の上限・週の日数: gone");
   // ⑤ 給料の使いみち taken out at the user's call (2026-11-25, tools/REMOVED.md): no card, though 貯金 30%・自由 20% stay saved
   ok(!(await p.$("#bt17Split")) && !(await p.evaluate(() => [...document.querySelectorAll("#moneyJob .card")].some((c) => c.innerText.includes("使いみち")))), "⑤ 給料の使いみち: gone");
   // ⑥ カフェ 1 年 on 11/25: the card, kept; its お知らせ taken out at the user's call (2026-11-25, tools/REMOVED.md), its switch kept on
@@ -33,10 +32,10 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   ok((await txt(p, "#jobYear .bt17-year")) === "11/20までに入った給料：去年 15,000 円 → 今年 37,500 円（+22,500 円）", "⑦ " + (await txt(p, "#jobYear .bt17-year")));
   // ⑧ 立ち仕事 2.5 × 50 kg × 5 時間 × 1.05 × 3 回 (11/23 はまだ)
   ok((await p.evaluate(() => [...document.querySelectorAll("#jobSum .job-block")].find((x) => x.innerText.includes("カフェ")).querySelector(".bt17-notes p")?.innerText.replace(/\s+/g, " ").trim())) === "消費の目安：ここまで 約 1,970 kcal（1回 約 660 kcal）", "⑧");
-  // ①②③④⑧ the settings (⑤ and ⑥'s お知らせ gone)
+  // ①②③⑧ the settings (④, ⑤ and ⑥'s お知らせ gone)
   await p.click("#moneySettings"); await p.waitForTimeout(500);
-  const f = await p.evaluate(() => { const g = (k) => document.querySelector(`#jobForms [data-job="j1"] [data-f="${k}"]`); const v = (id) => document.getElementById(id); return [g("app").value, g("roles").value, g("raiseH").value, g("raisePlus").value, g("move").value, v("bt17MonthMax").value, v("bt17WeekDays").value, !!v("bt17S0n") || !!v("bt17SplitForm"), !!v("bt17AnnivChk"), [...document.querySelectorAll("h3.group-head")].filter((h) => /使いみち|勤続/.test(h.textContent)).length]; });
-  ok(JSON.stringify(f) === JSON.stringify(["https://shift.example.com/cafe", "レジ、キッチン", "100", "30", "stand", "20", "2", false, false, 0]), "the settings: " + JSON.stringify(f));
+  const f = await p.evaluate(() => { const g = (k) => document.querySelector(`#jobForms [data-job="j1"] [data-f="${k}"]`); const v = (id) => document.getElementById(id); return [g("app").value, g("roles").value, g("raiseH").value, g("raisePlus").value, g("move").value, !!v("bt17CapForm") || !!v("bt17MonthMax") || !!v("bt17WeekDays"), !!v("bt17S0n") || !!v("bt17SplitForm"), !!v("bt17AnnivChk"), [...document.querySelectorAll("h3.group-head")].filter((h) => /使いみち|勤続|月の時間・週の日数/.test(h.textContent)).length]; });
+  ok(JSON.stringify(f) === JSON.stringify(["https://shift.example.com/cafe", "レジ、キッチン", "100", "30", "stand", false, false, false, 0]), "the settings: " + JSON.stringify(f));
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

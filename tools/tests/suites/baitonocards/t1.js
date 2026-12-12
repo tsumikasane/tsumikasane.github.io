@@ -1,6 +1,7 @@
 // バイト (the user's call, 2026-12-12: 「「ページに出すカード カードを選ぶ 使わないカードをしまうと、バイトのページが短くなります。」
 // 機能を削除して」): バイトの設定 has no ページに出すカード (its heading, カードを選ぶ and its words), and no gap where it was:
-// 週のはじめのお知らせ's words, then 月の時間・週の日数の上限, spaced as another group (1週間の上限, then 月の目標). バイト's page has
+// 週のはじめのお知らせ's words, the last, nothing under them (月の時間・週の日数の上限 after them till it was taken out too,
+// 2026-12-12; spaced as 1週間の上限, then 月の目標, till then). バイト's page has
 // no 「ページに出すカードを選ぶ」 at its foot, and no rule to hide cards: those put away before (勤務カレンダー, これから届くお知らせ)
 // show as the others. What was put away (settings bt16: hide) stays saved when another setting is changed. 320 wide and dark
 // too; no errors; the real notification server never asked.
@@ -34,13 +35,12 @@ const page = (p) => p.evaluate(() => {
 // the settings around where it was
 const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), wf = document.getElementById("bt11WeekFoot"), cap = h("月の時間・週の日数の上限");
-  const aim = h("月の目標"), wk = aim && aim.previousElementSibling;
-  const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), wf = document.getElementById("bt11WeekFoot"); // (then 月の時間・週の日数の上限 till it was taken out, 2026-12-12: the last now)
+  const end = (a) => a ? Math.round(a.parentElement.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom) : null; // (the space under the last)
   return { open: !!dlg, ids: ["bt16CardsBox", "bt16Cards", "bt16CardsHead"].filter((id) => document.getElementById(id)),
     head: heads.some((x) => x.textContent.includes("ページに出すカード")), words: !!dlg && /カードを選ぶ|使わないカードをしまう|バイトのページが短く/.test(dlg.innerText),
-    kept: !!h("週のはじめのお知らせ") && !!wf && wf.textContent.length > 0 && !!cap && !!document.getElementById("bt17CapForm"),
-    after: !!wf && wf.nextElementSibling === cap, gap: gap(wf, cap), other: gap(wk, aim), wkIs: wk ? wk.id : null,
+    kept: !!h("週のはじめのお知らせ") && !!wf && wf.textContent.length > 0,
+    after: !!wf && wf.nextElementSibling === null, gap: end(wf), other: 0, // (as under 月の時間・週の日数の上限's words till it was taken out, 2026-12-12)
     wide: document.documentElement.scrollWidth > innerWidth };
 });
 
@@ -52,13 +52,13 @@ const look = (p) => p.evaluate(() => {
   const g1 = await page(p);
   ok(!g1.link && !g1.rule, "1. no 「ページに出すカードを選ぶ」, no rule to hide cards", g1);
   ok(g1.cal && g1.alarms, "1. 勤務カレンダー and これから届くお知らせ (put away before) show", g1);
-  // 2. バイトの設定: no ページに出すカード; 週のはじめのお知らせ and 月の時間・週の日数の上限 kept
+  // 2. バイトの設定: no ページに出すカード; 週のはじめのお知らせ kept (月の時間・週の日数の上限 till it was taken out too, 2026-12-12)
   await p.click("#moneySettings"); await wait(p, 600);
   const s2 = await look(p);
   ok(s2.open && !s2.ids.length && !s2.head && !s2.words, "2. no ページに出すカード (heading, カードを選ぶ, words)", s2);
-  ok(s2.kept, "2. 週のはじめのお知らせ and 月の時間・週の日数の上限 kept", s2);
-  // 3. no gap: 週のはじめのお知らせ's words, then 月の時間・週の日数の上限, spaced as the others
-  ok(s2.after && s2.wkIs === "bt3WeekForm" && s2.gap !== null && s2.other !== null && Math.abs(s2.gap - s2.other) <= 1, "3. 週のはじめのお知らせ, then 月の時間・週の日数の上限: spaced as the others", s2);
+  ok(s2.kept, "2. 週のはじめのお知らせ kept", s2);
+  // 3. no gap: 週のはじめのお知らせ's words, the last, nothing under them (then 月の時間・週の日数の上限 till it was taken out, 2026-12-12)
+  ok(s2.after && s2.gap !== null && Math.abs(s2.gap - s2.other) <= 1, "3. 週のはじめのお知らせ's words, the last: nothing under them", s2);
   // 4. another setting changed (週のはじめのお知らせ on): what was put away stays saved, after a reload too
   const c0 = await setting(p, "bt11");
   await p.click("#bt11WeekOn"); await wait(p, 500);

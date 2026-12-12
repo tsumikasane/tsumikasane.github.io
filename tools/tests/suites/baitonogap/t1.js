@@ -33,12 +33,12 @@ const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
   const h = (t) => heads.find((x) => x.textContent.trim() === t), af = document.getElementById("bt7AlarmFoot"), week = h("週のはじめのお知らせ"); // (bt4RestForm till 2026-12-12)
   const rest = af && af.hidden ? document.getElementById("bt7AlarmForm") : af; // (its words, while both are off, taken out 2026-12-12: the foot hidden)
-  const wf = document.getElementById("bt11WeekFoot"), cut = h("月の時間・週の日数の上限") /* (ページに出すカード till 2026-12-12) */; // (締め日のお知らせ till 2026-12-12, tools/REMOVED.md)
+  const wf = document.getElementById("bt11WeekFoot"), cut = h("月の目標"), oa = document.getElementById("bt3WeekForm") /* (1週間の上限's field, then 月の目標; 週のはじめのお知らせ's words, then 月の時間・週の日数の上限 (ページに出すカード till 2026-12-12), till it was taken out, 2026-12-12) */; // (締め日のお知らせ till 2026-12-12, tools/REMOVED.md)
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   return { open: !!dlg, ids: ["bt11Gap", "bt11GapForm"].filter((id) => document.getElementById(id)),
     head: heads.some((x) => x.textContent.includes("勤務と勤務のあいだ")), words: !!dlg && /これより短いと|11時間がめやす|前の日の勤務の終わりから/.test(dlg.innerText),
     kept: !!rest && !!week && !!document.getElementById("bt11WeekOn") && !!document.getElementById("bt11WeekAt") && !!wf && wf.textContent.length > 0,
-    after: !!af && af.nextElementSibling === week && (rest === af || rest.nextElementSibling === af), gap: gap(rest, week), other: gap(wf, cut),
+    after: !!af && af.nextElementSibling === week && (rest === af || rest.nextElementSibling === af), gap: gap(rest, week), other: gap(oa, cut),
     wide: document.documentElement.scrollWidth > innerWidth };
 });
 

@@ -1,7 +1,7 @@
 // バイト (the user's call, 2026-12-12: 「「休憩の目安 自動で入れる」機能を削除して」): バイトの設定 has no 休憩の目安 (its
 // heading and 自動で入れる switch), and no gap where it was: 家を出る時刻と、前の晩のお知らせ (its words, or its switches when
 // its words are hidden, 2026-12-12), then 週のはじめのお知らせ,
-// spaced as another group (週のはじめのお知らせ's words, then 月の時間・週の日数の上限 (ページに出すカード till it was taken out, 2026-12-12), 締め日のお知らせ till it was taken out, 2026-12-12). Kept: autoRest, saved on, stays saved when
+// spaced as another group (1週間の上限's field, then 月の目標 (週のはじめのお知らせ's words, then 月の時間・週の日数の上限, till it was taken out, 2026-12-12; ページに出すカード before that), 締め日のお知らせ till it was taken out, 2026-12-12). Kept: autoRest, saved on, stays saved when
 // another setting is changed (the calendar's 休憩を長さから sets and reads it). 320 wide and dark too; no errors; the real
 // notification server never asked.
 const { chromium } = require("playwright");
@@ -29,12 +29,12 @@ const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
   const h = (t) => heads.find((x) => x.textContent.trim() === t), af = document.getElementById("bt7AlarmFoot"), week = h("週のはじめのお知らせ");
   const last = af && af.hidden ? document.getElementById("bt7AlarmForm") : af; // (its words, while both are off, taken out 2026-12-12: the foot hidden)
-  const wf = document.getElementById("bt11WeekFoot"), cut = h("月の時間・週の日数の上限") /* (ページに出すカード till 2026-12-12) */; // (締め日のお知らせ till 2026-12-12, tools/REMOVED.md)
+  const wf = document.getElementById("bt11WeekFoot"), cut = h("月の目標"), oa = document.getElementById("bt3WeekForm") /* (1週間の上限's field, then 月の目標; 週のはじめのお知らせ's words, then 月の時間・週の日数の上限 (ページに出すカード till 2026-12-12), till it was taken out, 2026-12-12) */; // (締め日のお知らせ till 2026-12-12, tools/REMOVED.md)
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   return { open: !!dlg, ids: ["bt4AutoRest", "bt4RestForm"].filter((id) => document.getElementById(id)),
     head: heads.some((x) => x.textContent.includes("休憩の目安")), words: !!dlg && /休憩の目安|休憩の欄が空なら/.test(dlg.innerText),
     kept: !!last && !!week && !!document.getElementById("bt11WeekOn"),
-    after: !!af && af.nextElementSibling === week, gap: gap(last, week), other: gap(wf, cut),
+    after: !!af && af.nextElementSibling === week, gap: gap(last, week), other: gap(oa, cut),
     wide: document.documentElement.scrollWidth > innerWidth };
 });
 

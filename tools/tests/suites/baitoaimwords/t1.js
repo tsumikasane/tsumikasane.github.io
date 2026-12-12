@@ -1,6 +1,6 @@
 // バイト (the user's call, 2026-12-12: 「「1か月に稼ぎたい額です。あといくら・あと何時間かが出ます。」の文言を削除して」):
 // バイトの設定's 月の目標 shows no such words, and no gap: its 目標, then 給料日のお知らせ, spaced as another group
-// (週のはじめのお知らせ's words, then 月の時間・週の日数の上限 (ページに出すカード till it was taken out, 2026-12-12), 締め日のお知らせ till it was taken out, 2026-12-12). Kept: the 目標 field and the amount set; the バイト page's 「○月分の
+// (1週間の上限's field, then 月の目標 (週のはじめのお知らせ's words, then 月の時間・週の日数の上限, till it was taken out, 2026-12-12; ページに出すカード before that), 締め日のお知らせ till it was taken out, 2026-12-12). Kept: the 目標 field and the amount set; the バイト page's 「○月分の
 // 目標 ○円・あと ○円（約 ○ 時間）」; a new amount is saved (after a reload too) and shown there. 320 wide and dark too; no
 // errors; the real notification server never asked.
 const { chromium } = require("playwright");
@@ -27,11 +27,11 @@ async function device(b, o = {}) {
 const look = (p) => p.evaluate((src) => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
   const h = (t) => heads.find((x) => x.textContent.trim() === t), aim = h("月の目標"), pay = h("給料日のお知らせ");
-  const form = document.getElementById("bt3AimForm"), wf = document.getElementById("bt11WeekFoot"), cut = h("月の時間・週の日数の上限") /* (ページに出すカード till 2026-12-12) */; // (締め日のお知らせ till 2026-12-12, tools/REMOVED.md)
+  const form = document.getElementById("bt3AimForm"), wf = document.getElementById("bt11WeekFoot"), cut = h("月の目標"), oa = document.getElementById("bt3WeekForm") /* (1週間の上限's field, then 月の目標; 週のはじめのお知らせ's words, then 月の時間・週の日数の上限 (ページに出すカード till 2026-12-12), till it was taken out, 2026-12-12) */; // (締め日のお知らせ till 2026-12-12, tools/REMOVED.md)
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   return { open: !!dlg, words: !!dlg && new RegExp(src).test(dlg.innerText), kept: !!aim && !!form && !!document.getElementById("bt3Aim"),
     value: document.getElementById("bt3Aim") ? document.getElementById("bt3Aim").value : null,
-    after: !!form && form.nextElementSibling === pay, gap: gap(form, pay), other: gap(wf, cut),
+    after: !!form && form.nextElementSibling === pay, gap: gap(form, pay), other: gap(oa, cut),
     wide: document.documentElement.scrollWidth > innerWidth };
 }, WORDS.source);
 const page = (p) => p.evaluate(() => { const x = document.getElementById("bt3Aim2"); return x && !x.hidden ? x.textContent : ""; });
