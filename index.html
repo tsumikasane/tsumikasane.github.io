@@ -25081,7 +25081,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 7:57"; // ae87df58 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 8:20"; // decfd05c (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -53559,8 +53559,33 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // made 並べておけます in them, 2026-12-03) taken out at the user's call, 2026-12-06, tools/REMOVED.md
     if (!l.length) return tile("h5links", null, null, null, el("div", { class: "h3-btns" }, edit));
     // the links a 箇条書き, a link a line, never side by side (the user's call, 2026-12-03; chips side by side till then)
-    return tile("h5links", null, null, null, [el("ul", { class: "h5-links" }, l.map((x) => el("li", {}, el("a", { class: "h5-link", href: x.url, target: "_blank", rel: "noopener noreferrer" }, x.name)))),
+    return tile("h5links", null, null, null, [el("ul", { class: "h5-links" }, l.map((x) => el("li", {}, h5LinkA(x)))),
       el("div", { class: "h3-btns" }, edit)]);
+  }
+  // opened in Safari itself on an iPhone (or iPad) home-screen app (the user's call, 2026-12-12: a job site's マイページ
+  // logged in through Safari but not through the app): there a target=_blank link opens in a Safari view inside the app,
+  // whose cookies and saved sign-ins are its own, not Safari's, so a site that remembers or checks a login can refuse it.
+  // In the app the link is x-safari-https://… (iOS 17 and later hand that to Safari); if the app is still in front a
+  // moment later (no blur, not hidden: the scheme not taken), the link opens the old way. Other browsers as before
+  function h5InIosApp() {
+    const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    let app = navigator.standalone === true;
+    try { app = app || matchMedia("(display-mode: standalone)").matches; } catch {}
+    return apple && app;
+  }
+  function h5LinkA(x) {
+    if (!h5InIosApp()) return el("a", { class: "h5-link", href: x.url, target: "_blank", rel: "noopener noreferrer" }, x.name);
+    const go = () => {
+      let away = false;
+      const off = () => { away = true; };
+      const hid = () => { if (document.visibilityState === "hidden") away = true; };
+      window.addEventListener("blur", off); window.addEventListener("pagehide", off); document.addEventListener("visibilitychange", hid);
+      setTimeout(() => {
+        window.removeEventListener("blur", off); window.removeEventListener("pagehide", off); document.removeEventListener("visibilitychange", hid);
+        if (!away && document.visibilityState === "visible") window.open(x.url, "_blank", "noopener");
+      }, 900);
+    };
+    return el("a", { class: "h5-link", href: "x-safari-" + x.url, "data-url": x.url, onclick: go }, x.name);
   }
 
   // ⑨ birthdays and anniversaries (カレンダー's plans each year): today's and those within a week, with how old or how many
