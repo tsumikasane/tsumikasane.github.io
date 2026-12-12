@@ -9361,7 +9361,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       <div class="sheet-view" id="rtGroup" hidden>
         <h3 class="group-head">並べ替え</h3>
         <ul class="list card" id="rtOrderList"></ul>
-        <p class="group-foot"><span class="phrase">≡&nbsp;を上下にドラッグすると、順番を変えられます。</span><span class="phrase">つみあげるのページのタイルには、上の3つが出ます。</span></p>
+        <!-- (the words under 並べ替え, 「≡ を上下にドラッグすると、順番を変えられます。つみあげるのページのタイルには、上の3つが出ます。」:
+             taken out at the user's call, 2026-12-12, tools/REMOVED.md; the order and its ≡ as they were) -->
         <h3 class="group-head">お知らせ</h3>
         <form class="add" id="rtRemindForm" autocomplete="off" onsubmit="return false">
           <label class="flabel" for="rtRemindOn">お知らせ</label>
@@ -24993,7 +24994,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 17:25"; // 5a6913f5 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 17:34"; // 5dc9ab52 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -61150,7 +61151,7 @@ ${parts.join("\n")}
     if (!$("rt2WeeksCard")) $("rtCalCard").after(el("div", { class: "card", id: "rt2WeeksCard", hidden: true },
       el("div", { class: "card-head row-between" }, el("span", {}, "週ごとの達成率"), el("span", { class: "muted small", id: "rt2WeeksSum" })),
       el("div", { class: "st-week st2-weeks rt2-weeks", id: "rt2Weeks", role: "group", "aria-label": "週ごとの達成率" })));
-    if (!$("rt2DownOn")) $("rtOrderList").nextElementSibling.after(
+    if (!$("rt2DownOn")) $("rtOrderList").after( // (right under the list: the words under it are gone, 2026-12-12)
       el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() },
         el("label", { class: "flabel", for: "rt2DownOn" }, "できた項目を下へ"),
         el("div", { class: "ffield" }, switchEl({ id: "rt2DownOn",
@@ -63132,7 +63133,7 @@ ${parts.join("\n")}
       el("div", { class: "card-head row-between" }, el("span", {}, "チェックした時間帯"), el("span", { class: "muted small" }, "この30日")),
       el("ul", { class: "list", id: "rt6HourList" }),
       el("p", { class: "rt6-foot", id: "rt6HourFoot" })));
-    $("rtOrderList").nextElementSibling.after(el("div", { class: "rt6-bytime", id: "rt6ByTime", hidden: true },
+    $("rtOrderList").after(el("div", { class: "rt6-bytime", id: "rt6ByTime", hidden: true }, // (right under the list, before できた項目を下へ: the words under it are gone, 2026-12-12)
       el("div", { class: "label-tools" }, el("button", { type: "button", class: "btn ghost sm", id: "rt6ByTimeBtn", onclick: () => rt6SortByTime() }, "ふだんやる時刻の順に並べる")),
       el("p", { class: "group-foot", id: "rt6ByTimeFoot" })));
     if (typeof navigator.vibrate === "function") $("rtGroup").append( // (the sound beside it, and its words: taken out, 2026-11-25)

@@ -80,14 +80,14 @@ async function device(b, hm = "10:00") {
     "6. the day before the item was added: no 「この日は、まだ項目がありませんでした。」, nothing in the list", { head: g.head, rows: g.rows, room: g.room });
 
   // ---- 7. the gear's list to put them in order, with none: its 「まだ項目がありません。」 taken out too (2026-12-03): nothing
-  // there, no empty box; the words under it as before
+  // there, no empty box; the words under it (「≡ を上下に…」) taken out too (2026-12-12): できた項目を下へ right under it
   const s = await device(b);
   await seed(s, {}, "routine"); await wait(s, 800);
   await s.click("#rtSettings"); await wait(s, 700);
-  const order = await s.evaluate(() => { const u = document.getElementById("rtOrderList"), f = u?.nextElementSibling;
-    return { rows: [...u.children].map((li) => li.className + ":" + li.innerText.trim()), h: Math.round(u.getBoundingClientRect().height), gear: document.getElementById("rtGroup").innerText, foot: f?.classList.contains("group-foot") ? f.innerText.replace(/\s+/g, "") : null }; });
-  ok(JSON.stringify(order.rows) === "[]" && order.h === 0 && !order.gear.includes("まだ項目がありません") && order.gear.includes("並べ替え") && (order.foot || "").startsWith("≡を上下にドラッグすると、順番を変えられます。"),
-    "7. the gear's 並べ替え with none: no 「まだ項目がありません。」, no empty box; the words under it as before", order);
+  const order = await s.evaluate(() => { const u = document.getElementById("rtOrderList"); let f = u?.nextElementSibling; while (f && f.closest("[hidden]")) f = f.nextElementSibling;
+    return { rows: [...u.children].map((li) => li.className + ":" + li.innerText.trim()), h: Math.round(u.getBoundingClientRect().height), gear: document.getElementById("rtGroup").innerText, next: !!f?.querySelector("#rt2DownOn") }; });
+  ok(JSON.stringify(order.rows) === "[]" && order.h === 0 && !order.gear.includes("まだ項目がありません") && order.gear.includes("並べ替え") && !order.gear.includes("上下にドラッグすると") && order.next,
+    "7. the gear's 並べ替え with none: no 「まだ項目がありません。」, no empty box; no words under it (2026-12-12), できた項目を下へ right under it", order);
   await s.click("#sheetCancel").catch(() => {}); await s.keyboard.press("Escape"); await wait(s, 500);
 
   // 8. つみあげる's ルーティーン tile with none: no 「まだ」 (taken out, 2026-12-03), its head alone
