@@ -55,7 +55,8 @@ const opts = (p, sel) => p.evaluate((sel) => [...document.querySelector(sel).opt
   await box.locator('[data-f="name"]').fill("家賃"); await box.locator('[data-f="amount"]').fill("50000");
   await box.locator('[data-f="category"]').selectOption("雑費"); await box.locator('[data-f="day"]').selectOption("5"); await box.locator('[data-f="since"]').fill("2026-10-01");
   await p.waitForTimeout(900);
-  ok((await box.locator(".fixed-when").innerText()).includes("毎月5日に支出 50,000"), "① its line: " + await box.locator(".fixed-when").innerText());
+  // (its line 「毎月5日に支出 50,000 円（次は …）」: taken out 2026-12-12, the line then hidden)
+  ok((await box.locator(".fixed-when").isHidden()) && !/に支出|次は/.test(await box.locator(".fixed-when").textContent()), "① its line: hidden, no 「毎月5日に支出 50,000 円（次は …）」");
   await p.locator("#fixedAdd").click(); await p.waitForTimeout(300);
   box = p.locator(".fixed-edit").last();
   await box.locator('[data-f="name"]').fill("動画サブスク"); await box.locator('[data-f="amount"]').fill("980");

@@ -16593,10 +16593,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // its settings: a form each, saved a moment after a change; what goes in is put in as the sheet closes (not while an
   // amount is being typed)
   let fixedSaveTimer = 0;
+  // (with an amount, its words 「毎月○日に支出 ○ 円（次は ○月○日（○））」: taken out at the user's call, 2026-12-12,
+  // tools/REMOVED.md; with nothing left to say, the line is hidden, so no gap is left under the form)
   function fixedNote(f) {
-    if (!(num(f.amount) > 0)) return "金額を入れると、決めた日に明細に入ります。";
-    const next = fixedNext(f);
-    return `${fixedWhen(f)}に${f.kind === "in" ? "収入" : "支出"} ${fmtYen(f.amount)}` + (next ? `（次は ${fmtMDW(next)}）` : "");
+    return num(f.amount) > 0 ? "" : "金額を入れると、決めた日に明細に入ります。";
   }
   function renderFixedForms() {
     setChildren($("fixedForms"), fixedList().map((f) => {
@@ -16615,7 +16615,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           el("div", { class: "form-rows", hidden: kind === "in" }, recRow("支払い", method)),
           recRow("毎月", day),
           recRow("いつから", el("input", { type: "date", id: id("Since"), "data-f": "since", value: f.since || todayKey }))),
-        el("p", { class: "group-foot fixed-when" }, fixedNote(f)),
+        el("p", { class: "group-foot fixed-when", hidden: !fixedNote(f) }, fixedNote(f)),
         el("div", { class: "label-tools" }, el("button", { type: "button", class: "link-btn danger", onclick: () => dropFixed(f.id) }, `「${f.name || "この固定費"}」を削除`)));
     }));
   }
@@ -16646,7 +16646,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   });
   $("fixedForms").addEventListener("input", (ev) => {
     const box = ev.target.closest(".fixed-edit"), f = box && fixedList().find((x) => x.id === box.dataset.fixed);
-    if (f) setChildren(box.querySelector(".fixed-when"), fixedNote(fixedFromForm(box, f)));
+    if (f) { const w = box.querySelector(".fixed-when"), say = fixedNote(fixedFromForm(box, f)); w.textContent = say; w.hidden = !say; }
     clearTimeout(fixedSaveTimer); fixedSaveTimer = setTimeout(saveFixed, 600);
   });
   $("fixedForms").addEventListener("change", (ev) => {
@@ -25071,7 +25071,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 13:35"; // 67516504 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 13:42"; // 0b355aac (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
