@@ -9656,7 +9656,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <label class="flabel" for="bt2BeforeMins">いつ</label>
           <div class="ffield"><select id="bt2BeforeMins"><option value="15">15分前</option><option value="30">30分前</option><option value="60" selected>1時間前</option><option value="90">1時間半前</option><option value="120">2時間前</option></select></div>
         </form>
-        <p class="group-foot" id="bt2BeforeFoot"></p>
+        <p class="group-foot" id="bt2BeforeFoot" hidden></p>
         <!-- (バイト その2 ⑨) the day シフト希望 is due, each month -->
         <h3 class="group-head">シフト希望の締め切り</h3>
         <form class="add" id="bt2AskForm" autocomplete="off" onsubmit="return false">
@@ -25069,7 +25069,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 13:27"; // 079723e7 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 13:31"; // 28fa8c97 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -57758,7 +57758,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function renderBt2Settings() {
     const b = bt2Before(), a = bt2Ask(), st = pushState(), say = (s) => pushWords(s).replace("通知アラーム", "お知らせ");
     $("bt2BeforeOn").checked = b.on; $("bt2BeforeMins").value = String(b.mins); $("bt2BeforeMins").disabled = !b.on;
-    $("bt2BeforeFoot").textContent = !b.on ? "シフトの始まる前に、時刻とバイト先をお知らせします（この先7日のシフト）。" : st === "on" ? `シフトの始まる ${$("bt2BeforeMins").selectedOptions[0]?.textContent || ""}に、この端末に届きます。` : say(st);
+    // (its words while off, 「シフトの始まる前に、時刻とバイト先をお知らせします（この先7日のシフト）。」: taken out at the
+    // user's call, 2026-12-12, tools/REMOVED.md; the foot is then hidden, so no gap is left under the switch)
+    $("bt2BeforeFoot").hidden = !b.on;
+    $("bt2BeforeFoot").textContent = !b.on ? "" : st === "on" ? `シフトの始まる ${$("bt2BeforeMins").selectedOptions[0]?.textContent || ""}に、この端末に届きます。` : say(st);
     const day = $("bt2AskDay");
     if (!day.options.length) for (let i = 1; i <= 28; i++) day.append(el("option", { value: i }, `${i}日`));
     $("bt2AskOn").checked = a.on; day.value = String(a.day); if (document.activeElement !== $("bt2AskAt")) $("bt2AskAt").value = a.at;
