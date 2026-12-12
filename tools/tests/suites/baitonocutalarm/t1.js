@@ -1,7 +1,7 @@
 // バイト (the user's call, 2026-12-12: 「「締め日のお知らせ お知らせ 時刻 締め日の夜に、その期間の回数・時間・見込みの額を
 // お知らせします。入れ忘れた勤務がないか、たしかめられます。」機能を削除して」): バイトの設定 has no 締め日のお知らせ (its heading,
-// お知らせ switch, 時刻 and words), and no gap where it was: 週のはじめのお知らせ's words, then ページに出すカード, spaced as another
-// group (ページに出すカード's words, then 月の時間・週の日数の上限). Kept: what was set (settings bt12: cutOn, cutAt) stays saved when
+// お知らせ switch, 時刻 and words), and no gap where it was: 週のはじめのお知らせ's words, then 月の時間・週の日数の上限 (ページに出すカード till it was taken out, 2026-12-12), spaced as another
+// group (1週間の上限, then 月の目標; ページに出すカード's words, then 月の時間・週の日数の上限, till ページに出すカード was taken out, 2026-12-12). Kept: what was set (settings bt12: cutOn, cutAt) stays saved when
 // another setting is changed; 週のはじめのお知らせ as it was. 320 wide and dark too; no errors; the real notification server never asked.
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -27,13 +27,13 @@ async function device(b, o = {}, bt12 = BT12) {
 // the settings around where it was
 const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), wf = document.getElementById("bt11WeekFoot"), cards = h("ページに出すカード");
-  const cap = h("月の時間・週の日数の上限"), cf = cap && cap.previousElementSibling;
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), wf = document.getElementById("bt11WeekFoot"), cards = h("月の時間・週の日数の上限") /* (ページに出すカード till 2026-12-12) */;
+  const aimH = h("月の目標"), cf = aimH && aimH.previousElementSibling, cap = aimH; // (1週間の上限, then 月の目標: ページに出すカード's words, then 月の時間・週の日数の上限, till ページに出すカード was taken out, 2026-12-12)
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   return { open: !!dlg, ids: ["bt12CutForm", "bt12CutOn", "bt12CutAt", "bt12CutFoot"].filter((id) => document.getElementById(id)),
     head: heads.some((x) => x.textContent.includes("締め日のお知らせ")), words: !!dlg && /締め日の夜に|入れ忘れた勤務|見込みの額をお知らせ/.test(dlg.innerText),
     kept: !!h("週のはじめのお知らせ") && !!document.getElementById("bt11WeekOn") && !!document.getElementById("bt11WeekAt") && !!wf && wf.textContent.length > 0,
-    after: !!wf && wf.nextElementSibling === cards, gap: gap(wf, cards), other: gap(cf, cap),
+    after: !!wf && wf.nextElementSibling === cards, gap: gap(wf, cards), other: gap(cf, aimH),
     wide: document.documentElement.scrollWidth > innerWidth };
 });
 
@@ -46,8 +46,8 @@ const look = (p) => p.evaluate(() => {
   const s1 = await look(p);
   ok(s1.open && !s1.ids.length && !s1.head && !s1.words, "1. no 締め日のお知らせ (heading, switch, 時刻, words)", s1);
   ok(s1.kept, "1. 週のはじめのお知らせ kept", s1);
-  // 2. no gap: 週のはじめのお知らせ's words, then ページに出すカード, spaced as the others
-  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 週のはじめのお知らせ, then ページに出すカード: spaced as the others", s1);
+  // 2. no gap: 週のはじめのお知らせ's words, then 月の時間・週の日数の上限 (ページに出すカード till it was taken out, 2026-12-12), spaced as the others
+  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 週のはじめのお知らせ, then 月の時間・週の日数の上限 (ページに出すカード till it was taken out, 2026-12-12): spaced as the others", s1);
   // 3. another setting changed (週のはじめのお知らせ on): bt12's cutOn and cutAt stay saved, after a reload too
   const c0 = await setting(p, "bt11");
   await p.click("#bt11WeekOn"); await wait(p, 500);

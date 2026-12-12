@@ -1,0 +1,86 @@
+// バイト (the user's call, 2026-12-12: 「「ページに出すカード カードを選ぶ 使わないカードをしまうと、バイトのページが短くなります。」
+// 機能を削除して」): バイトの設定 has no ページに出すカード (its heading, カードを選ぶ and its words), and no gap where it was:
+// 週のはじめのお知らせ's words, then 月の時間・週の日数の上限, spaced as another group (1週間の上限, then 月の目標). バイト's page has
+// no 「ページに出すカードを選ぶ」 at its foot, and no rule to hide cards: those put away before (勤務カレンダー, これから届くお知らせ)
+// show as the others. What was put away (settings bt16: hide) stays saved when another setting is changed. 320 wide and dark
+// too; no errors; the real notification server never asked.
+const { chromium } = require("playwright");
+const { P, at, phone, seed } = require("./lib");
+let fails = 0;
+const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
+const today = "2026-11-26", T0 = Date.parse("2026-11-01T09:00:00+09:00");
+const JOBS = [{ id: "j1", name: "例のバイト先", wage: 1000, fare: 0, cutoff: 0, payday: 25 }];
+const SHIFTS = [{ id: "a1", jobId: "j1", date: "2026-11-20", start: "17:00", end: "22:00", rest: 0, createdAt: T0 }];
+const BT16 = { id: "bt16", hide: ["bt6Cal", "bt10AlarmsCard"], updatedAt: T0 }, BT11 = { id: "bt11", weekOn: false, weekAt: "08:00", updatedAt: T0 };
+const wait = (p, ms) => p.waitForTimeout(ms);
+const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
+const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === id);
+async function device(b, o = {}) {
+  const p = await phone(b, at("12:00", today), { deviceScaleFactor: 1, ...o });
+  p.real = [];
+  await p.context().addInitScript(() => { window.__pushServer = "https://push.example.test"; });
+  await p.context().route("https://push.example.test/**", (r) => r.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
+  await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
+  await seed(p, { shifts: SHIFTS, settings: [{ id: "jobs", items: JOBS, updatedAt: T0 }, BT16, BT11] }, "money");
+  await p.evaluate((P) => localStorage.setItem(P + "moneyPart", "job"), P); await p.reload(); await wait(p, 900);
+  return p;
+}
+// the page: no way to the cards at its foot, every card as its own drawing says
+const page = (p) => p.evaluate(() => {
+  const job = document.getElementById("moneyJob"), shows = (id) => { const x = document.getElementById(id); return !!x && !x.hidden && getComputedStyle(x).display !== "none"; };
+  return { link: !!document.getElementById("bt16CardsLink") || job.innerText.includes("ページに出すカード"), rule: !!document.getElementById("bt16HideCss"),
+    cal: shows("bt6Cal"), alarms: shows("bt10AlarmsCard"), wide: document.documentElement.scrollWidth > innerWidth };
+});
+// the settings around where it was
+const look = (p) => p.evaluate(() => {
+  const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), wf = document.getElementById("bt11WeekFoot"), cap = h("月の時間・週の日数の上限");
+  const aim = h("月の目標"), wk = aim && aim.previousElementSibling;
+  const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
+  return { open: !!dlg, ids: ["bt16CardsBox", "bt16Cards", "bt16CardsHead"].filter((id) => document.getElementById(id)),
+    head: heads.some((x) => x.textContent.includes("ページに出すカード")), words: !!dlg && /カードを選ぶ|使わないカードをしまう|バイトのページが短く/.test(dlg.innerText),
+    kept: !!h("週のはじめのお知らせ") && !!wf && wf.textContent.length > 0 && !!cap && !!document.getElementById("bt17CapForm"),
+    after: !!wf && wf.nextElementSibling === cap, gap: gap(wf, cap), other: gap(wk, aim), wkIs: wk ? wk.id : null,
+    wide: document.documentElement.scrollWidth > innerWidth };
+});
+
+(async () => {
+  const b = await chromium.launch();
+  const p = await device(b);
+
+  // 1. バイト's page: no 「ページに出すカードを選ぶ」; the cards put away before show
+  const g1 = await page(p);
+  ok(!g1.link && !g1.rule, "1. no 「ページに出すカードを選ぶ」, no rule to hide cards", g1);
+  ok(g1.cal && g1.alarms, "1. 勤務カレンダー and これから届くお知らせ (put away before) show", g1);
+  // 2. バイトの設定: no ページに出すカード; 週のはじめのお知らせ and 月の時間・週の日数の上限 kept
+  await p.click("#moneySettings"); await wait(p, 600);
+  const s2 = await look(p);
+  ok(s2.open && !s2.ids.length && !s2.head && !s2.words, "2. no ページに出すカード (heading, カードを選ぶ, words)", s2);
+  ok(s2.kept, "2. 週のはじめのお知らせ and 月の時間・週の日数の上限 kept", s2);
+  // 3. no gap: 週のはじめのお知らせ's words, then 月の時間・週の日数の上限, spaced as the others
+  ok(s2.after && s2.wkIs === "bt3WeekForm" && s2.gap !== null && s2.other !== null && Math.abs(s2.gap - s2.other) <= 1, "3. 週のはじめのお知らせ, then 月の時間・週の日数の上限: spaced as the others", s2);
+  // 4. another setting changed (週のはじめのお知らせ on): what was put away stays saved, after a reload too
+  const c0 = await setting(p, "bt11");
+  await p.click("#bt11WeekOn"); await wait(p, 500);
+  const c4 = await setting(p, "bt11");
+  ok(c4 && !!c4.weekOn !== !!(c0 && c0.weekOn), "4. 週のはじめのお知らせ changed", { c0, c4 });
+  await p.keyboard.press("Escape"); await wait(p, 500);
+  await p.reload(); await wait(p, 900);
+  const k4 = await setting(p, "bt16");
+  ok(k4 && JSON.stringify(k4.hide) === JSON.stringify(["bt6Cal", "bt10AlarmsCard"]), "4. what was put away (bt16's hide) stays saved", k4);
+  const g4 = await page(p);
+  ok(g4.cal && g4.alarms && !g4.link, "4. after a reload: the cards show, no link", g4);
+  ok(!p.errs.length && !p.real.length, "4. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
+  await p.context().close();
+
+  // 5. 320 wide, dark: the same, no sideways scroll
+  const q = await device(b, { viewport: { width: 320, height: 640 }, colorScheme: "dark" });
+  const g5 = await page(q);
+  await q.click("#moneySettings"); await wait(q, 600);
+  const s5 = await look(q);
+  ok(!g5.link && g5.cal && g5.alarms && !g5.wide, "5. 320 wide, dark: the page the same, no sideways scroll", g5);
+  ok(s5.open && !s5.ids.length && !s5.head && !s5.words && s5.kept && s5.after && Math.abs(s5.gap - s5.other) <= 1 && !s5.wide, "5. 320 wide, dark: none in the settings, no gap, no sideways scroll", s5);
+  ok(!q.errs.length && !q.real.length, "5. no errors; the real notification server never asked", { errs: q.errs, real: q.real });
+  await b.close();
+  console.log(fails ? `FAIL ${fails}` : "ALL OK"); process.exit(fails ? 1 : 0);
+})().catch((e) => { console.log("FAIL Error " + e.message); process.exit(1); });

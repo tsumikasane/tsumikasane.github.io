@@ -11,8 +11,10 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   const p = await phone(b, at("12:00", today));
   await seed(p, DATA, "money");
   await p.evaluate((P) => localStorage.setItem(P + "moneyPart", "job"), P); await p.reload(); await p.waitForTimeout(900);
-  // ① これから届くお知らせ put away (バイト先の連絡先 till it went into the settings, 2026-11-28; 何時間分？ taken out 2026-11-19)
-  ok(await p.evaluate(() => getComputedStyle(document.getElementById("bt10AlarmsCard")).display === "none" && getComputedStyle(document.getElementById("bt6Cal")).display !== "none"), "① これから届くお知らせ put away");
+  // ① ページに出すカード taken out at the user's call (2026-12-12, tools/REMOVED.md): これから届くお知らせ, put away before (saved as
+  // bt16's hide), shows again, as 勤務カレンダー; no 「ページに出すカードを選ぶ」 at the page's foot, no rule to hide cards
+  ok(await p.evaluate(() => getComputedStyle(document.getElementById("bt10AlarmsCard")).display !== "none" && getComputedStyle(document.getElementById("bt6Cal")).display !== "none" &&
+    !document.getElementById("bt16CardsLink") && !document.getElementById("bt16HideCss") && !document.getElementById("moneyJob").innerText.includes("ページに出すカード")), "① no カードを選ぶ: これから届くお知らせ shows again");
   // ② まだ仮のシフト
   ok((await txt(p, "#bt16Tent")) === "まだ仮のシフト（2） 11/23（月） 17:00〜22:00 カフェ 確定にする 11/27（金） 17:00〜22:00 カフェ 確定にする 2 件をまとめて確定", "② " + (await txt(p, "#bt16Tent")));
   // ③ 定期券, 3 日あと
@@ -39,9 +41,9 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   ok(go && go[1] === "2026-11-23T07:20:00.000Z" && go[3].startsWith("17:00 からカフェ（通勤 30 分・10 分前に着く）"), "⑤ " + JSON.stringify(go));
   // ①③⑤ the settings (⑨ gone)
   await p.click("#moneySettings"); await p.waitForTimeout(500);
-  await p.click("#bt16CardsBox summary"); await p.waitForTimeout(300);
-  const f = await p.evaluate(() => { const g = (k) => document.querySelector(`#jobForms [data-job="j1"] [data-f="${k}"]`); const c = (id) => document.querySelector(`#bt16Cards [data-card="${id}"]`); return [g("early").value, g("pass").value, !!document.getElementById("bt16MinWage") || [...document.querySelectorAll("h3.group-head")].some((h) => h.textContent.includes("最低賃金")), !document.getElementById("bt16TentChk") && ![...document.querySelectorAll("h3.group-head")].some((h) => h.textContent.includes("仮のシフトのたしかめ")), !document.getElementById("bt16PassChk") && ![...document.querySelectorAll("h3.group-head")].some((h) => h.textContent.includes("定期券の期限のお知らせ")) && !document.getElementById("bt16Settings")?.innerText.includes("3日前と当日"), c("bt10AlarmsCard").checked, c("bt6Cal").checked, document.getElementById("bt16CardsHead").textContent, document.querySelectorAll("#bt16Cards [data-card]").length, [...document.querySelectorAll("#bt16Cards [data-card]")].map((x) => x.dataset.card)]; });
-  ok(JSON.stringify(f.slice(0, 8)) === JSON.stringify(["10", "2026-11-23", false, true, true, false, true, "カードを選ぶ（1 こ しまっています）"]) && f[8] >= 20 && !f[9].includes("bt15Purse") && !f[9].includes("bt6Notes") && !f[9].includes("bt14People") && !f[9].includes("bt4Leave") && !f[9].includes("bt13Goal") && !["bt2Calc", "bt14Help", "bt15Tpl", "bt13Week", "bt5Year", "bt13Miles", "bt15Tax", "bt6Feel", "bt6Bulk", "bt7Photos", "bt5Find", "bt12Cost", "bt9GensenCard", "bt12Feel", "bt2Bulk", "bt5Weeks", "bt7Total", "bt8Records", "bt8Ways", "bt9Heat", "bt14What", "bt15Hunt", "bt16Spend", "bt16Min", "bt17Split", "bt10Next"].some((id) => f[9].includes(id)), "①③⑤ the settings (⑨ gone; ②③'s お知らせ gone, ③'s 期限 kept): " + JSON.stringify(f));
+  const f = await p.evaluate(() => { const g = (k) => document.querySelector(`#jobForms [data-job="j1"] [data-f="${k}"]`); const set = document.querySelector("dialog[open]"); return [g("early").value, g("pass").value, !!document.getElementById("bt16MinWage") || [...document.querySelectorAll("h3.group-head")].some((h) => h.textContent.includes("最低賃金")), !document.getElementById("bt16TentChk") && ![...document.querySelectorAll("h3.group-head")].some((h) => h.textContent.includes("仮のシフトのたしかめ")), !document.getElementById("bt16PassChk") && ![...document.querySelectorAll("h3.group-head")].some((h) => h.textContent.includes("定期券の期限のお知らせ")) && !document.getElementById("bt16Settings")?.innerText.includes("3日前と当日"), !!document.getElementById("bt16CardsBox") || !!document.getElementById("bt16Cards") || !!document.getElementById("bt16CardsHead"), [...document.querySelectorAll("h3.group-head")].some((h) => h.textContent.includes("ページに出すカード")), !!set && /カードを選ぶ|使わないカードをしまう/.test(set.innerText)]; });
+  ok(JSON.stringify(f) === JSON.stringify(["10", "2026-11-23", false, true, true, false, false, false]), "①③⑤ the settings (⑨ gone; ②③'s お知らせ gone, ③'s 期限 kept; ① ページに出すカード gone, 2026-12-12): " + JSON.stringify(f));
+  ok((await p.evaluate((P) => JSON.parse(localStorage.getItem(P + "settings")).find((x) => x.id === "bt16").hide, P)).join() === "bt10AlarmsCard", "① what was put away stays saved");
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

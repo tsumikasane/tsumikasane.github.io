@@ -1,6 +1,6 @@
 // バイト (the user's call, 2026-12-12: 「「シフトの始まる前に、時刻とバイト先をお知らせします（この先7日のシフト）。」の
 // 文言を削除して」): バイトの設定's 出勤前のお知らせ shows no such words while off, its foot hidden, and no gap: its switch
-// and いつ, then シフト希望の締め切り, spaced as another group (週のはじめのお知らせ's words, then ページに出すカード, 締め日のお知らせ till it was taken out, 2026-12-12).
+// and いつ, then シフト希望の締め切り, spaced as another group (週のはじめのお知らせ's words, then 月の時間・週の日数の上限 (ページに出すカード till it was taken out, 2026-12-12), 締め日のお知らせ till it was taken out, 2026-12-12).
 // Kept: the switch (お知らせ) and いつ; turned on, it is saved (after a reload too) and the foot says how it is sent;
 // turned off again, the foot is hidden again. 320 wide and dark too; no errors; the real notification server never asked.
 const { chromium } = require("playwright");
@@ -28,7 +28,7 @@ const look = (p) => p.evaluate((src) => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
   const h = (t) => heads.find((x) => x.textContent.trim() === t), pay = h("出勤前のお知らせ"), week = h("シフト希望の締め切り");
   const form = document.getElementById("bt2BeforeForm"), af = document.getElementById("bt2BeforeFoot");
-  const wf = document.getElementById("bt11WeekFoot"), cut = h("ページに出すカード"); // (締め日のお知らせ till 2026-12-12, tools/REMOVED.md)
+  const wf = document.getElementById("bt11WeekFoot"), cut = h("月の時間・週の日数の上限") /* (ページに出すカード till 2026-12-12) */; // (締め日のお知らせ till 2026-12-12, tools/REMOVED.md)
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   const last = af && !af.hidden ? af : form;
   return { open: !!dlg, words: !!dlg && new RegExp(src).test(dlg.innerText), hidden: !!af && af.hidden, foot: af ? af.textContent : null,

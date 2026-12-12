@@ -1,7 +1,7 @@
 // バイト (the user's call, 2026-12-12: 「バイトの編集の「定期券の期限のお知らせ お知らせ バイト先の設定に入れた定期券の期限の3日前と
 // 当日の朝に、お知らせします。」機能を削除して」): バイトの設定 has no 定期券の期限のお知らせ (its heading, お知らせ switch and words), and
 // no gap where it was: the group before's words (週のはじめのお知らせ's; 締め日のお知らせ's, 年の目安のお知らせ's and 仮のシフトのたしかめ's till they were taken out too, 2026-12-12),
-// then ページに出すカード, spaced as the other groups. Kept: a job's 定期券の期限
+// then 月の時間・週の日数の上限 (ページに出すカード till it was taken out, 2026-12-12), spaced as the other groups. Kept: a job's 定期券の期限
 // (in バイト先の設定) and the 定期券の期限 card on the page; passChk, saved on, stays saved when the settings are saved again.
 // 320 wide too; no errors; the real notification server never asked.
 const { chromium } = require("playwright");
@@ -27,8 +27,8 @@ async function device(b, o = {}) {
 // the settings around where it was
 const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), tf = document.getElementById("bt11WeekFoot"), cards = h("ページに出すカード"); // (bt14WallFoot, then bt12CutFoot, till 2026-12-12)
-  const cap = h("月の時間・週の日数の上限"), wf = cap && cap.previousElementSibling, tent = cap; // (週のはじめのお知らせ's words, then 締め日のお知らせ, till 締め日のお知らせ was taken out, 2026-12-12)
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), tf = document.getElementById("bt11WeekFoot"), cards = h("月の時間・週の日数の上限") /* (ページに出すカード till 2026-12-12) */; // (bt14WallFoot, then bt12CutFoot, till 2026-12-12)
+  const aimH = h("月の目標"), wf = aimH && aimH.previousElementSibling, tent = aimH; // (1週間の上限, then 月の目標: ページに出すカード's words, then 月の時間・週の日数の上限, till ページに出すカード was taken out, 2026-12-12)
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   return { open: !!dlg, ids: ["bt16PassChk", "bt16PassForm", "bt16PassFoot"].filter((id) => document.getElementById(id)),
     head: heads.some((x) => x.textContent.includes("定期券の期限のお知らせ")), words: !!dlg && /3日前と当日|定期券の期限のお知らせ/.test(dlg.innerText),
@@ -47,16 +47,15 @@ const look = (p) => p.evaluate(() => {
   await p.click("#moneySettings"); await wait(p, 600);
   const s2 = await look(p);
   ok(s2.open && !s2.ids.length && !s2.head && !s2.words, "2. no 定期券の期限のお知らせ (heading, switch, words)", s2);
-  ok(s2.next && s2.tentWords && s2.gap !== null && s2.other !== null && Math.abs(s2.gap - s2.other) <= 1, "2. 週のはじめのお知らせ, then ページに出すカード (締め日のお知らせ taken out 2026-12-12): spaced as the others", s2);
+  ok(s2.next && s2.tentWords && s2.gap !== null && s2.other !== null && Math.abs(s2.gap - s2.other) <= 1, "2. 週のはじめのお知らせ, then 月の時間・週の日数の上限 (ページに出すカード till it was taken out, 2026-12-12) (締め日のお知らせ taken out 2026-12-12): spaced as the others", s2);
   // 3. a job's 定期券の期限 kept in バイト先の設定
   const pass = await p.evaluate(() => document.querySelector('#jobForms [data-job="j1"] [data-f="pass"]')?.value);
   ok(pass === "2026-11-28", "3. 定期券の期限 kept in バイト先の設定", pass);
-  // 4. settings saved again (a card put away): passChk stays saved on
-  await p.click("#bt16CardsBox summary"); await wait(p, 300);
-  await p.click('#bt16Cards [data-card="bt6Cal"]'); await wait(p, 500);
-  const s4 = await setting(p, "bt16");
-  ok(s4 && s4.passChk === true && JSON.stringify(s4.hide) === JSON.stringify(["bt6Cal"]), "4. passChk stays saved", s4);
-  await p.click('#bt16Cards [data-card="bt6Cal"]'); await wait(p, 300);
+  // 4. settings saved again (週のはじめのお知らせ switched; a card put away, till カードを選ぶ was taken out, 2026-12-12): passChk stays saved on
+  const w0 = await setting(p, "bt11");
+  await p.click("#bt11WeekOn"); await wait(p, 500);
+  const w4 = await setting(p, "bt11"), s4 = await setting(p, "bt16");
+  ok(JSON.stringify(w4) !== JSON.stringify(w0) && s4 && s4.passChk === true && JSON.stringify(s4.hide) === "[]", "4. settings saved again: passChk stays saved", { w0, w4, s4 });
   ok(!p.errs.length && !p.real.length, "4. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 

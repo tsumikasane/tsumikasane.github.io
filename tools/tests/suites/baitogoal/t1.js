@@ -2,7 +2,7 @@
 // 稼ぎたい額を入れられます。」を削除して」, asked twice): its card taken out (期間の目標, 足す and its form, each goal with its
 // bar and ×, the words when there is none). None on the page; the goal put in before and a card hidden before kept as
 // they were; 月の目標 kept; the cards round it in the order they had (月の目標, 月の上限・週の日数, 目標に届く入れ方,
-// 時給アップまで); カードを選ぶ without it, the other 20 there (21 till 次の給料日までのやりくり was taken out, 2026-11-30); no errors
+// 時給アップまで); カードを選ぶ without it, the other 20 there (21 till 次の給料日までのやりくり was taken out, 2026-11-30; カードを選ぶ itself taken out 2026-12-12); no errors
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -42,11 +42,10 @@ const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === 
   // 4. the goal put in, and the card hidden before: kept as they were
   const g = await setting(p, "bt13Goal"), h = await setting(p, "bt16");
   ok(JSON.stringify(g) === JSON.stringify(GOAL) && JSON.stringify(h && h.hide) === JSON.stringify(["bt13Goal"]), "4. the goal (冬休み) and the hidden mark kept", [g, h]);
-  // 5. 設定's カードを選ぶ: not there, the other 21 are; the old hidden one not counted
+  // 5. 設定's カードを選ぶ (where it was not, the other 20 were, till ページに出すカード was taken out at the user's call, 2026-12-12): none
   await p.click("#moneySettings"); await p.waitForTimeout(500);
-  await p.click("#bt16CardsBox summary"); await p.waitForTimeout(300);
-  const cards = await p.evaluate(() => ({ ids: [...document.querySelectorAll("#bt16Cards [data-card]")].map((x) => x.dataset.card), names: document.getElementById("bt16Cards").innerText, head: document.getElementById("bt16CardsHead").textContent }));
-  ok(!cards.ids.includes("bt13Goal") && !cards.names.includes("期間の目標") && cards.ids.length === 20 && ["bt3Aim2", "bt17Caps", "bt15Reach", "bt17Raise"].every((id) => cards.ids.includes(id)) && cards.head === "カードを選ぶ", "5. カードを選ぶ: no 期間の目標, the other 20 (次の給料日までのやりくり taken out too, 2026-11-30)", cards);
+  const none = await p.evaluate(() => !document.getElementById("bt16CardsBox") && !document.getElementById("bt16Cards") && ![...document.querySelectorAll("h3.group-head")].some((h) => h.textContent.includes("ページに出すカード")) && !/カードを選ぶ/.test(document.querySelector("dialog[open]")?.innerText || "x"));
+  ok(none, "5. no カードを選ぶ (ページに出すカード taken out 2026-12-12)");
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

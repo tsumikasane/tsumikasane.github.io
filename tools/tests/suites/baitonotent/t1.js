@@ -1,6 +1,6 @@
 // バイト (the user's call, 2026-12-12: 「バイトの設定の「仮のシフトのたしかめ お知らせ 仮のシフトの2日前の夜に、まだ仮のままなら
 // お知らせします。」機能を削除して」): バイトの設定 has no 仮のシフトのたしかめ (its heading, お知らせ switch and words), and no gap
-// where it was: 年の目安のお知らせ's words, then ページに出すカード, spaced as the other groups (年の目安のお知らせ taken out too,
+// where it was: 年の目安のお知らせ's words, then 月の時間・週の日数の上限 (ページに出すカード till it was taken out, 2026-12-12), spaced as the other groups (年の目安のお知らせ taken out too,
 // 2026-12-12 (baitonowallalarm): 締め日のお知らせ's words, then 週のはじめのお知らせ's as 締め日のお知らせ was taken out too, 2026-12-12). Kept: the まだ仮のシフト card and its
 // 確定にする; tentChk, saved on, stays saved when the settings are saved again. 320 wide too; no errors; the real notification
 // server never asked.
@@ -29,8 +29,8 @@ async function device(b, o = {}) {
 // the settings around where it was
 const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), wf = document.getElementById("bt11WeekFoot"), cards = h("ページに出すカード"); // (bt14WallFoot, then bt12CutFoot, till 2026-12-12)
-  const cap = h("月の時間・週の日数の上限"), mf = cap && cap.previousElementSibling, wall = cap; // (週のはじめのお知らせ's words, then 締め日のお知らせ, till 締め日のお知らせ was taken out, 2026-12-12)
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), wf = document.getElementById("bt11WeekFoot"), cards = h("月の時間・週の日数の上限") /* (ページに出すカード till 2026-12-12) */; // (bt14WallFoot, then bt12CutFoot, till 2026-12-12)
+  const aimH = h("月の目標"), mf = aimH && aimH.previousElementSibling, wall = aimH; // (1週間の上限, then 月の目標: ページに出すカード's words, then 月の時間・週の日数の上限, till ページに出すカード was taken out, 2026-12-12)
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   return { open: !!dlg, ids: ["bt16TentChk", "bt16TentForm", "bt16TentFoot"].filter((id) => document.getElementById(id)),
     head: heads.some((x) => x.textContent.includes("仮のシフトのたしかめ")), words: !!dlg && /仮のシフトの2日前|まだ仮のままならお知らせ/.test(dlg.innerText),
@@ -48,13 +48,12 @@ const look = (p) => p.evaluate(() => {
   await p.click("#moneySettings"); await wait(p, 600);
   const s2 = await look(p);
   ok(s2.open && !s2.ids.length && !s2.head && !s2.words, "2. no 仮のシフトのたしかめ (heading, switch, words)", s2);
-  ok(s2.next && s2.wallWords && s2.gap !== null && s2.other !== null && Math.abs(s2.gap - s2.other) <= 1, "2. 週のはじめのお知らせ, then ページに出すカード (締め日のお知らせ taken out 2026-12-12): spaced as the others", s2);
-  // 3. settings saved again (a card put away): tentChk stays saved on
-  await p.click("#bt16CardsBox summary"); await wait(p, 300);
-  await p.click('#bt16Cards [data-card="bt6Cal"]'); await wait(p, 500);
-  const s3 = await setting(p, "bt16");
-  ok(s3 && s3.tentChk === true && JSON.stringify(s3.hide) === JSON.stringify(["bt6Cal"]), "3. tentChk stays saved", s3);
-  await p.click('#bt16Cards [data-card="bt6Cal"]'); await wait(p, 300);
+  ok(s2.next && s2.wallWords && s2.gap !== null && s2.other !== null && Math.abs(s2.gap - s2.other) <= 1, "2. 週のはじめのお知らせ, then 月の時間・週の日数の上限 (ページに出すカード till it was taken out, 2026-12-12) (締め日のお知らせ taken out 2026-12-12): spaced as the others", s2);
+  // 3. settings saved again (週のはじめのお知らせ switched; a card put away, till カードを選ぶ was taken out, 2026-12-12): tentChk stays saved on
+  const w0 = await setting(p, "bt11");
+  await p.click("#bt11WeekOn"); await wait(p, 500);
+  const w3 = await setting(p, "bt11"), s3 = await setting(p, "bt16");
+  ok(JSON.stringify(w3) !== JSON.stringify(w0) && s3 && s3.tentChk === true && JSON.stringify(s3.hide) === "[]", "3. settings saved again: tentChk stays saved", { w0, w3, s3 });
   await p.keyboard.press("Escape"); await wait(p, 500);
   // 4. 確定にする, as before
   await p.click('#bt16Tent li[data-shift="t1"] .btn'); await wait(p, 500);

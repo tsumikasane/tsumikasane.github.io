@@ -3,7 +3,7 @@
 // (1日あたり ○円 使えます, あと ○ 日 till the 給料日 and its 見込み, what came in and went out since the last one, のこり,
 // its words). None on the page; まだ仮のシフト and the two after it right after 次のバイト, in the order they had; the
 // month's 見込み (its 給料日) kept; 家計簿's records and its own 収入・支出 as they were; カードを選ぶ without it, the
-// other 20 there; no errors
+// other 20 there (カードを選ぶ itself taken out 2026-12-12); no errors
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -47,11 +47,10 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   const book = await p.evaluate(() => document.getElementById("moneySum").innerText.replace(/\s+/g, " "));
   ok(book.includes("収入 5,000 円") && book.includes("支出 1,200 円"), "4. 家計簿: 収入 5,000 円・支出 1,200 円 as before", book);
   await p.click('#moneyParts button[data-part="job"]'); await p.waitForTimeout(500);
-  // 5. 設定's カードを選ぶ: not there, the other 20 are
+  // 5. 設定's カードを選ぶ (where it was not, the other 20 were, till ページに出すカード was taken out at the user's call, 2026-12-12): none
   await p.click("#moneySettings"); await p.waitForTimeout(500);
-  await p.click("#bt16CardsBox summary"); await p.waitForTimeout(300);
-  const cards = await p.evaluate(() => ({ ids: [...document.querySelectorAll("#bt16Cards [data-card]")].map((x) => x.dataset.card), names: document.getElementById("bt16Cards").innerText }));
-  ok(!cards.ids.includes("bt15Purse") && !cards.names.includes("やりくり") && cards.ids.length === 20 && ["bt3Next", "bt16Tent", "bt16Pass", "bt16Asked"].every((id) => cards.ids.includes(id)), "5. カードを選ぶ: no やりくり, the other 20", cards);
+  const none = await p.evaluate(() => !document.getElementById("bt16CardsBox") && !document.getElementById("bt16Cards") && ![...document.querySelectorAll("h3.group-head")].some((h) => h.textContent.includes("ページに出すカード")) && !/カードを選ぶ/.test(document.querySelector("dialog[open]")?.innerText || "x"));
+  ok(none, "5. no カードを選ぶ (ページに出すカード taken out 2026-12-12)");
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

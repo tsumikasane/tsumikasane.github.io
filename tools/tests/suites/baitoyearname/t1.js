@@ -1,6 +1,6 @@
 // バイト (the user's call, 2026-12-12: 「「2026年に入る給料の見込み」の名前を「2026年の給料」に修正して」): the year's card named
 // 「○年の給料」, its name only. 2026's as 「2026年の給料」 with its sum as it was (each month's by its 給料日), 2027's as
-// 「2027年の給料」 when the months go there; in 設定's 「カードを選ぶ」 as 「年の給料」; 「〜年に入る給料の見込み」 nowhere. The
+// 「2027年の給料」 when the months go there; in 設定's 「カードを選ぶ」 as 「年の給料」 (till it was taken out, 2026-12-12); 「〜年に入る給料の見込み」 nowhere. The
 // card's other lines as they were (「1年の目安を決める」, the next card 「2026年の月ごとの給料」). 320 wide and dark: on one
 // line, no sideways scroll; no errors; the real notification server never asked.
 const { chromium } = require("playwright");
@@ -45,11 +45,10 @@ const old = /年に入る給料の見込み/;
   await p.click("#monthNav .navbtn:nth-of-type(2)"); await wait(p, 400);
   const c3 = await card(p);
   ok(c3.head === "2027年の給料" && c3.pay === "3,000円", "3. 2027's card: 「2027年の給料」, 3,000 円", c3);
-  // 4. 設定's 「カードを選ぶ」: 「年の給料」, the old name not there
+  // 4. 設定's 「カードを選ぶ」 (with 「年の給料」 there till ページに出すカード was taken out at the user's call, 2026-12-12): none, the old name nowhere
   await p.click("#moneySettings"); await wait(p, 500);
-  await p.click("#bt16CardsBox summary"); await wait(p, 300);
-  const l = await p.evaluate(() => ({ name: document.querySelector('#bt16Cards [data-card="jobYear"]')?.closest("label")?.innerText.trim() || "", all: document.getElementById("bt16Cards").innerText }));
-  ok(l.name === "年の給料" && !old.test(l.all) && l.all.includes("月ごとの給料"), "4. カードを選ぶ: 「年の給料」", l);
+  const none4 = await p.evaluate(() => !document.getElementById("bt16CardsBox") && !document.getElementById("bt16Cards") && ![...document.querySelectorAll("h3.group-head")].some((h) => h.textContent.includes("ページに出すカード")) && !/カードを選ぶ/.test(document.querySelector("dialog[open]")?.innerText || "x"));
+  ok(none4 && !old.test(await p.evaluate(() => document.querySelector("dialog[open]")?.innerText || "")), "4. no カードを選ぶ (ページに出すカード taken out 2026-12-12); the old name nowhere");
   ok(!p.errs.length && !p.real.length, "4. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 
