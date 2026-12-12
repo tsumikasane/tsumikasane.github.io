@@ -84,7 +84,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await require("../rtdaywheel/pick").goDay(p, today); // (back to today on the wheels: ルーティーン's きょうへ taken out at the user's call, 2026-12-03)
   // ③ each item's record
   const st = await p.evaluate(() => [...document.querySelectorAll("#rtStats li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()));
-  ok(st[0].startsWith("ストレッチ") && st[0].includes("いまの連続 7 日") && st[0].includes("これまで 7 日"), "③ ストレッチ: " + st[0]);
+  ok(st[0].startsWith("ストレッチ") && /\d+%/.test(st[0]) && !/最近30日|いまの連続|最長|これまで/.test(st[0]), "③ ストレッチ: its % (the words under the bar: taken out at the user's call, 2026-12-12): " + st[0]);
   ok(st.some((x) => x.startsWith("読書（休止中）")), "③ 読書 says paused: " + st.find((x) => x.startsWith("読書")));
   await p.locator("#rtStatsCard").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/rt-stats.png", fullPage: true });

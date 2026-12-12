@@ -895,6 +895,8 @@ span.rtc-d { background: transparent; color: var(--muted); cursor: default; }
 .rt2-medal { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 11px; background: color-mix(in srgb, #ffcc00 35%, var(--surface)); color: var(--fg); font-size: var(--t-foot); font-weight: 700; font-variant-numeric: tabular-nums; }
 /* ⑩ an item's 12 weeks: a column a week, a square a day */
 .rt2-stat-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; margin-block: -6px; }
+/* 12週の記録を見る stays at the right when nothing is beside it (「○日連続まで あと ○ 日」: taken out, 2026-12-12) */
+.rt2-stat-foot .rt2-grid-btn { margin-inline-start: auto; }
 .rt2-grid-btn { margin-inline-start: auto; font-size: var(--t-sub); }
 .rt2-grid-wrap { display: grid; gap: 6px; }
 .rt2-g-mos, .rt2-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; }
@@ -15258,7 +15260,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("div", { class: "rt-stat-top" }, el("span", { class: "rt-stat-name" }, rt4NameEl(r), rtPausedNow(r) ? el("small", {}, "（休止中）") : null),
           el("span", { class: "rt-stat-pct" }, pct === null ? "—" : `${pct}%`)),
         el("div", { class: "bar-track", role: "img", "aria-label": pct === null ? "まだ数える日がありません" : `最近30日で ${s.got} / ${s.of} 日` }, el("i", { style: `width:${pct || 0}%` })),
-        el("span", { class: "sub" }, [`最近30日 ${s.got} / ${s.of} 日・`, `いまの連続 ${routineStreak(r.id, todayKey)} 日・`, `最長 ${s.best} 日・`, `これまで ${s.total} 日`].map((w) => el("span", { class: "phrase" }, keepUnits(w)))),
+        // (the words under the bar, 「最近30日 ○ / ○ 日・いまの連続 ○ 日・最長 ○ 日・これまで ○ 日」: taken out at the user's call,
+        // 2026-12-12, tools/REMOVED.md (words alone; the bar and its % kept))
         rt2StatMore(r, s)); // (その2 ⑥ 連続の節目, ⑩ その項目の12週)
     }));
   }
@@ -24991,7 +24994,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 16:32"; // a5969b04 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 16:38"; // b323536b (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -61041,11 +61044,10 @@ ${parts.join("\n")}
   function rt2StatMore(r, s) {
     if (!rt2Ready) return [];
     if (!rt2Open) rt2Open = new Set();
-    const paused = rtPausedNow(r), cur = routineStreak(r.id, todayKey), next = RT2_MILES.find((m) => m > cur), got = RT2_MILES.filter((m) => s.best >= m), open = rt2Open.has(r.id);
-    const ahead = next && !paused && cur >= 1; // (the next once a run is going)
-    const miles = got.length || ahead ? el("div", { class: "rt2-miles" },
-      got.length ? el("span", { class: "rt2-medals" }, el("span", { class: "sr-only" }, "達成した節目："), got.map((m) => el("span", { class: "rt2-medal" }, `${m}日`))) : null,
-      ahead ? el("span", { class: "sub" }, keepUnits(`${next}日連続まで あと ${next - cur} 日`)) : null) : null;
+    const got = RT2_MILES.filter((m) => s.best >= m), open = rt2Open.has(r.id);
+    // (the next from the run now, 「○日連続まで あと ○ 日」: taken out at the user's call, 2026-12-12, tools/REMOVED.md, words alone)
+    const miles = got.length ? el("div", { class: "rt2-miles" },
+      el("span", { class: "rt2-medals" }, el("span", { class: "sr-only" }, "達成した節目："), got.map((m) => el("span", { class: "rt2-medal" }, `${m}日`)))) : null;
     const btn = el("button", { type: "button", class: "link-btn rt2-grid-btn", "data-id": r.id, "aria-expanded": open ? "true" : "false",
       onclick: () => {
         if (rt2Open.has(r.id)) rt2Open.delete(r.id); else rt2Open.add(r.id);
@@ -61840,13 +61842,12 @@ ${parts.join("\n")}
     }
     return Math.round(s * 100);
   }
-  // in 項目ごとの記録: ⑤ 定着度 and ④ ふだんの時刻 on a line (③ the last ひとこと under it: taken out, 2026-12-12)
+  // in 項目ごとの記録: ④ ふだんの時刻 on a line (⑤ 定着度's words, 「定着度 ○%（1週間前から ○）」: taken out at the user's call,
+  // 2026-12-12, tools/REMOVED.md, words alone; ③ the last ひとこと under it: taken out, 2026-12-12)
   function rt4StatLine(r) {
     if (!rt4Ready) return null;
-    const st = rt4Strength(r), diff = st - rt4Strength(r, addDays(todayKey, -7)), usual = rt4Usual(r);
-    return el("div", { class: "rt4-stat" },
-      el("span", { class: "sub" }, el("span", { class: "phrase" }, keepUnits(`定着度 ${st}%`)), el("span", { class: "phrase" }, `（1週間前から ${diff > 0 ? "+" : diff < 0 ? "−" : "±"}${Math.abs(diff)}）` + (usual ? "・" : "")),
-        usual ? el("span", { class: "phrase" }, `ふだん ${usual}`) : null));
+    const usual = rt4Usual(r);
+    return usual ? el("div", { class: "rt4-stat" }, el("span", { class: "sub" }, el("span", { class: "phrase" }, `ふだん ${usual}`))) : null;
   }
 
   // ⑥ 期間でまとめてチェック: an item checked on every day from and to (days gone by; お休みの日 too, as said; not before it was

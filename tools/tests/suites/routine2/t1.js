@@ -108,7 +108,7 @@ async function putBack(p, kept) {
   await p.goto(p.url().split("#")[0] + "#routine"); await p.reload(); await p.waitForTimeout(800);
   // ⑥ 節目 in each item's record, ⑩ its 12 weeks
   const st2 = p.locator("#rtStats li").nth(1);
-  ok(flat(await st2.innerText()).includes("7日30日30日連続まであと1日"), "⑥ 歯みがき's 節目 and the next", flat(await st2.innerText()));
+  ok(flat(await st2.innerText()).includes("7日30日") && !flat(await st2.innerText()).includes("連続まで"), "⑥ 歯みがき's 節目 (the next, 「○日連続まで あと ○ 日」: taken out at the user's call, 2026-12-12)", flat(await st2.innerText()));
   ok(!flat(await p.locator("#rtStats li").nth(4).innerText()).includes("連続まで"), "⑥ none said for one with no run", flat(await p.locator("#rtStats li").nth(4).innerText()));
   await st2.locator(".rt2-grid-btn").click(); await p.waitForTimeout(300);
   const g = await p.evaluate(() => { const li = document.querySelectorAll("#rtStats li")[1], cs = [...li.querySelectorAll(".rt2-grid .rt2-g")]; const n = (k) => cs.filter((c) => c.classList.contains(k)).length; return { all: cs.length, on: n("on"), miss: n("miss"), yet: n("yet"), rest: n("rest"), off: n("off"), now: n("now"), label: li.querySelector(".rt2-grid").getAttribute("aria-label"), mos: [...li.querySelectorAll(".rt2-g-mos span")].map((s) => s.textContent).filter(Boolean).join(","), btn: li.querySelector(".rt2-grid-btn").getAttribute("aria-expanded"), focus: document.activeElement === li.querySelector(".rt2-grid-btn") }; });

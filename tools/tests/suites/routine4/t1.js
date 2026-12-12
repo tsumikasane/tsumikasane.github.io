@@ -36,9 +36,9 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
     && (await ico(stat(p, 0).locator(".rt-stat-name"))) === "#lc-flower-2" && flat(await stat(p, 0).innerText()).startsWith("ストレッチ"), "② 🧘 (its icon) on the row, the week, the record");
   // ⑩ ToDo done today: checked by it
   ok((await row(p, "r3").getAttribute("class")).includes("auto") && (await rowText(p, "r3")).includes("ToDoを1つ終えたのでチェック"), "⑩ checked by a ToDo done today", await rowText(p, "r3"));
-  // ④ ふだんの時刻, ⑤ 定着度 (③ the last ひとこと under them: taken out at the user's call, 2026-12-12; the words kept)
+  // ④ ふだんの時刻 (⑤ 定着度's words and ③ the last ひとこと under them: taken out at the user's call, 2026-12-12; the words kept)
   const s0 = flat(await stat(p, 0).innerText()), s1 = flat(await stat(p, 1).innerText());
-  ok(/定着度\d+%（1週間前から[+−±]\d+）・ふだん7:10ごろ/.test(s0), "④⑤ 定着度 and ふだん 7:10ごろ", s0);
+  ok(!s0.includes("定着度") && !s0.includes("1週間前から") && s0.includes("ふだん7:10ごろ") && !s0.includes("・ふだん"), "④ ふだん 7:10ごろ alone (⑤ 定着度's words: taken out)", s0);
   ok(!s1.includes("p.120まで") && !s1.includes("p.100まで") && !(await p.$("#rtStats .rt4-notes")) && (await day(p, "2026-11-14")).notes?.r2 === "p.120まで", "③ no ひとこと in the record; the words kept", s1);
   // ⑨ 連続を守るお知らせ, in the gear: 読書 (5日連続) still to do
   await p.click("#rtSettings"); await p.waitForTimeout(400);
