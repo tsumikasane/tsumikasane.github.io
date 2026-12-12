@@ -61,12 +61,14 @@ async function open(b, data = DATA) {
   // the settings: the second 締め日 and 給料日 shown; なし makes it a month paid once again
   await p.click("#moneySettings"); await p.waitForTimeout(600);
   const f = '#jobForms [data-job="j1"]';
-  ok((await p.inputValue(`${f} [data-f="cutoff2"]`)) === "0" && (await p.inputValue(`${f} [data-f="payday2"]`)) === "10" && flat(await p.textContent(`${f} .job-when`)).includes("11月分・1回目（11/1〜11/15）は、11月25日（水）に入ります。")
-    && flat(await p.textContent(`${f} .job-when`)).includes("11月分・2回目（11/16〜11/30）は、12月10日（木）に入ります。"), "the settings: 2回目の締め日 末日, 2回目の給料日 10日", flat(await p.textContent(`${f} .job-when`)));
+  // (the line under the form, 「11月分・1回目（11/1〜11/15）は、11月25日（水）に入ります。11月分・2回目（…）は、…」: taken out
+  // at the user's call, 2026-12-12; the periods and paydays themselves are checked through W("parts") above)
+  const noWhen = async () => !(await p.$(`${f} .job-when`)) && !/に入ります/.test(await p.innerText(f));
+  ok((await p.inputValue(`${f} [data-f="cutoff2"]`)) === "0" && (await p.inputValue(`${f} [data-f="payday2"]`)) === "10" && await noWhen(), "the settings: 2回目の締め日 末日, 2回目の給料日 10日; no 「○月分・1回目（…）は、…に入ります。」 line");
   await p.selectOption(`${f} [data-f="cutoff2"]`, ""); await p.waitForTimeout(900);
   let j1 = await job(p, "j1");
   ok(!("cutoff2" in j1) && !("payday2" in j1) && j1.cutoff === 15 && j1.payday === 25, "なし: neither kept", j1);
-  ok(flat(await p.textContent(`${f} .job-when`)) === "12月分（11/16〜12/15）は、12月25日（金）に入ります。", "paid once: 15日締め・25日払い", flat(await p.textContent(`${f} .job-when`)));
+  ok((await p.inputValue(`${f} [data-f="cutoff"]`)) === "15" && (await p.inputValue(`${f} [data-f="payday"]`)) === "25" && await noWhen(), "paid once: 15日締め・25日払い; no 「○月分（…）は、…に入ります。」 line");
   // and back: 2回目 末日・翌月10日
   await p.selectOption(`${f} [data-f="cutoff2"]`, "0"); await p.selectOption(`${f} [data-f="payday2"]`, "10"); await p.waitForTimeout(900);
   j1 = await job(p, "j1");

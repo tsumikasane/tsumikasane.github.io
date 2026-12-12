@@ -14143,8 +14143,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("exAmount").focus({ preventScroll: true });
     flash("収入の欄に入れました。たしかめて「追加」を押してください");
   }
-  // バイトの設定: each job's form, saved a moment after a change and as the sheet closes, with a line saying which days its
-  // month's pay is for and when it comes; a job deleted asks first when it has shifts, which go with it to 最近削除した項目
+  // バイトの設定: each job's form, saved a moment after a change and as the sheet closes; a job deleted asks first when it
+  // has shifts, which go with it to 最近削除した項目. (The line under the form saying which days its month's pay is for and
+  // when it comes, 「○月分（○/○〜○/○）は、○月○日（○）に入ります。」 and, paid twice, 「○月分・1回目（…）は、…。○月分・2回目
+  // （…）は、…。」: taken out at the user's call, 2026-12-12, tools/REMOVED.md; 締め日・給料日 and their 2回目 kept)
   let jobSaveTimer = 0;
   const jobFromForm = (f, j) => {
     const v = (k) => f.querySelector(`[data-f="${k}"]`);
@@ -14153,15 +14155,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   };
   // the second 締め日 and 給料日 from the form: none (neither kept) unless a 締め日 is picked
   const jobPayTwo = (v) => { const c = v("cutoff2"), d = v("payday2"); return !c || c.value === "" ? { cutoff2: undefined, payday2: undefined } : { cutoff2: clampTo(Math.round(num(c.value)), 0, 28), payday2: d ? clampTo(Math.round(num(d.value)), 0, 31) : 0 }; };
-  function jobWhen(j) {
-    const ym = periodMonthOf(j, todayKey), mo = `${Number(ym.slice(5))}月分`, ph = (w) => el("span", { class: "phrase" }, w), pairs = jobPairs(j);
-    return pairs.flatMap((x, i) => {
-      const p = payPeriod(j, ym, pairs.length > 1 ? x.n : 0), w = pairs.length > 1 ? `${mo}・${i + 1}回目` : mo;
-      // (with no 給料日, its words 「○月分は、○/○〜○/○に働いた分です。」: taken out at the user's call, 2026-12-12,
-      // tools/REMOVED.md; with nothing left to say, the line is hidden, so no gap is left under the form)
-      return p.payday ? [ph(`${w}（${fmtMD(p.start)}〜${fmtMD(p.end)}）は、`), ph(`${fmtMDW(p.payday)}に入ります。`)] : [];
-    });
-  }
+  // (jobWhen, that line's words: taken out, 2026-12-12)
   function renderJobForms() {
     const jobs = jobList(), many = jobs.length > 1, days = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => el("option", { value: from + i }, `${from + i}日`));
     setChildren($("jobForms"), jobs.map((j) => {
@@ -14197,7 +14191,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           recRow("給料日", pay),
           recRow("2回目の締め日", cut2, { opt: true }),
           recRow("2回目の給料日", pay2, { opt: true })),
-        el("p", { class: "group-foot job-when", hidden: !jobWhen(j).length }, jobWhen(j)),
+        // (the line under it, 「○月分（…）は、○月○日（○）に入ります。」: taken out at the user's call, 2026-12-12)
         el("div", { class: "label-tools" }, bt9EndButton(j), el("button", { type: "button", class: "link-btn danger", onclick: () => dropJob(j.id) }, many ? `「${j.name || "バイト先"}」を削除` : "このバイト先を削除")));
     }));
     const wall = $("jobWall");
@@ -14214,7 +14208,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   $("jobGroup").addEventListener("input", (ev) => {
     const f = ev.target.closest(".job-edit"), j = f && jobList().find((x) => x.id === f.dataset.job);
-    if (j) { const w = f.querySelector(".job-when"), say = jobWhen(jobFromForm(f, j)); setChildren(w, say); w.hidden = !say.length; }
+    // (the line under the form, kept up as typed: taken out with it, 2026-12-12)
     clearTimeout(jobSaveTimer); jobSaveTimer = setTimeout(saveJobs, 600);
   });
   $("jobGroup").addEventListener("change", () => { clearTimeout(jobSaveTimer); jobSaveTimer = setTimeout(saveJobs, 300); });
@@ -25011,7 +25005,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 15:43"; // fd1615a6 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 15:50"; // 4ef5d334 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
