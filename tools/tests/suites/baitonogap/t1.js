@@ -9,6 +9,7 @@
 // (2026-12-12: 週のはじめのお知らせ taken out too, at the user's call: 家を出る時刻と、前の晩のお知らせ the last in バイトの設定, nothing under it; the other setting changed is 前の晩 now.)
 // (2026-12-12: 家を出る時刻と、前の晩のお知らせ taken out too, at the user's call: 給料日のお知らせ the last in バイトの設定, nothing under it; the other setting changed is 給料日のお知らせ's お知らせ now.)
 // (2026-12-12: 給料日のお知らせ taken out too, at the user's call: 月の目標 the last in バイトの設定, nothing under it; the other setting changed is 出勤前のお知らせ's お知らせ now.)
+// (2026-12-12: 出勤前のお知らせ taken out too, at the user's call: the other setting changed is 1週間の上限's 上限 (typed 25) now.)
 const { chromium } = require("playwright");
 const { P, at, phone, seed, addShift } = require("./lib");
 let fails = 0;
@@ -20,6 +21,7 @@ const BT11 = { id: "bt11", gap: 8, weekOn: false, weekAt: "08:00", updatedAt: T0
 const wait = (p, ms) => p.waitForTimeout(ms);
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === id);
+const setWeek = (p, v) => p.$eval("#bt3WeekMax", (e, v) => { e.value = String(v); e.dispatchEvent(new Event("change", { bubbles: true })); }, v);
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.textContent || "", sel);
 async function device(b, o = {}) {
   const p = await phone(b, at("12:00", today), { deviceScaleFactor: 1, ...o });
@@ -57,12 +59,12 @@ const look = (p) => p.evaluate(() => {
   ok(s1.kept, "1. 月の目標 kept", s1);
   // 2. no gap: 月の目標 the last, nothing under it (休憩の目安 till 2026-12-12; then 週のはじめのお知らせ, spaced as the others, till 2026-12-12)
   ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 月の目標, the last: nothing under it", s1);
-  // 3. another setting changed (出勤前のお知らせ's お知らせ on (家を出る時刻と、前の晩のお知らせ's 前の晩 till it was taken out, 2026-12-12); 週のはじめのお知らせ's 時刻 till it was taken out, 2026-12-12): the hours saved stay
-  await p.click("#bt2BeforeOn");
+  // 3. another setting changed (1週間の上限's 上限 typed (出勤前のお知らせ's お知らせ till it was taken out, 2026-12-12; 家を出る時刻と、前の晩のお知らせ's 前の晩 till it was taken out, 2026-12-12); 週のはじめのお知らせ's 時刻 till it was taken out, 2026-12-12): the hours saved stay
+  await setWeek(p, 25);
   await wait(p, 500);
   await p.keyboard.press("Escape"); await wait(p, 400); await p.reload(); await wait(p, 900);
-  const s3 = await setting(p, "bt11"), e3 = await setting(p, "bt2Before");
-  ok(e3 && e3.on === true && s3 && s3.gap === 8, "3. 出勤前のお知らせ's お知らせ saved; the hours saved (gap) kept", { s3, e3 });
+  const s3 = await setting(p, "bt11"), e3 = await setting(p, "bt3");
+  ok(e3 && e3.weekMax === 25 && s3 && s3.gap === 8, "3. 1週間の上限's 上限 saved; the hours saved (gap) kept", { s3, e3 });
   // 4. a shift put in 7 hours after another's end: it goes in; nothing said of the gap
   await addShift(p, "2026-11-28", { start: "06:00", end: "09:00", rest: 0 });
   const st = await txt(p, "#status"), nw = (await ls(p, "shifts")).find((x) => x.date === "2026-11-28");

@@ -32,7 +32,7 @@ const tags = (p) => p.evaluate(() => window.__bt13.alarms(Date.now()).filter((a)
   // ① 来週のシフトの入れ忘れ (its お知らせ・曜日・時刻) and ④ バイトのお知らせを休む (its から・まで, 休むのをやめる): taken out at the
   // user's call (2026-12-12, tools/REMOVED.md): nothing to press, no 来週のシフト お知らせ, nothing held, what was set kept
   await p.click("#moneySettings"); await p.waitForTimeout(500);
-  ok(!(await p.$("#bt13NextOn, #bt13NextWd, #bt13NextAt, #bt13MuteFrom, #bt13MuteTo, #bt13MuteOff")) && !(await tags(p)).some((t) => t.startsWith("bt13-")) && (await tags(p)).includes("bt2-before:w1:2026-11-20:22:00") /* (出勤前; 前の晩 till it was taken out, 2026-12-12) */, "①④ (taken out) nothing to press, none sent, none held: " + JSON.stringify(await tags(p)));
+  ok(!(await p.$("#bt13NextOn, #bt13NextWd, #bt13NextAt, #bt13MuteFrom, #bt13MuteTo, #bt13MuteOff")) && !(await tags(p)).some((t) => t.startsWith("bt13-")) && !(await tags(p)).some((t) => t.startsWith("bt2-before")) /* (出勤前, which showed nothing held: taken out too, 2026-12-12; 前の晩 before that) */, "①④ (taken out) nothing to press, none sent, none held: " + JSON.stringify(await tags(p)));
   const s = await setting(p, "bt13");
   ok(s.nextOn === true && s.nextWd === 5 && s.nextAt === "20:00" && s.muteFrom === "2026-11-19" && s.muteTo === "2026-11-21", "①④ what was set kept: " + JSON.stringify(s));
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);

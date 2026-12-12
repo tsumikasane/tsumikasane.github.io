@@ -1,7 +1,7 @@
 // バイト (the user's call, 2026-12-12: 「「毎月決めた日に、シフト希望の締め切りをお知らせします。」の文言を削除して」):
 // バイトの設定 shows no such words. (2026-12-12, later: シフト希望の締め切り itself taken out too, at the user's call: 「「シフト
 // 希望の締め切り お知らせ 毎月 時刻」機能を削除して」, tools/REMOVED.md (baitonoaskalarm). So now: no such heading, no お知らせ・
-// 毎月・時刻, and no gap: 出勤前のお知らせ's switch and いつ, then 1週間の上限, spaced as another group (1週間の上限's field, then
+// 毎月・時刻, and no gap: 出勤前のお知らせ's switch and いつ (1年の目安's 目安・もう1つ・名前 since that was taken out too, 2026-12-12), then 1週間の上限, spaced as another group (1週間の上限's field, then
 // 月の目標). Its on and off, 3. and 4., went with it.) 320 wide and dark too; no errors; the real notification server never asked.
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -25,13 +25,13 @@ async function device(b, o = {}) {
 const look = (p) => p.evaluate((src) => {
   const dlg = document.querySelector("dialog[open]"), g = document.getElementById("jobGroup"), heads = g ? [...g.querySelectorAll("h3.group-head")] : [];
   const h = (t) => heads.find((x) => x.textContent.trim() === t), week = h("1週間の上限");
-  const form = document.getElementById("bt2BeforeForm"), bf = document.getElementById("bt2BeforeFoot") /* (出勤前のお知らせ's, before 1週間の上限 now: シフト希望の締め切り's, till it was taken out, 2026-12-12) */;
+  const last = document.getElementById("jobWallForm") /* (1年の目安's, before 1週間の上限 now: 出勤前のお知らせ's bt2BeforeForm and bt2BeforeFoot, till it was taken out, 2026-12-12; シフト希望の締め切り's before that) */;
+  const shown = g ? [...g.children].filter((e) => e.getClientRects().length) : [];
   const cut = h("月の目標"), oa = document.getElementById("bt3WeekForm") /* (another group: 1週間の上限's field, then 月の目標) */;
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
-  const last = bf && !bf.hidden ? bf : form;
   return { open: !!dlg, words: !!dlg && new RegExp(src).test(dlg.innerText),
     gone: !heads.some((x) => x.textContent.includes("シフト希望の締め切り")) && !["bt2AskForm", "bt2AskOn", "bt2AskDay", "bt2AskAt", "bt2AskFoot"].some((id) => document.getElementById(id)),
-    after: !!bf && bf.hidden && bf.nextElementSibling === week && form.nextElementSibling === bf, gap: gap(last, week), other: gap(oa, cut),
+    after: !!last && !!week && shown[shown.indexOf(last) + 1] === week, gap: gap(last, week), other: gap(oa, cut),
     wide: document.documentElement.scrollWidth > innerWidth };
 }, WORDS.source);
 
@@ -44,8 +44,8 @@ const look = (p) => p.evaluate((src) => {
   const s1 = await look(p);
   ok(s1.open && !s1.words, "1. no 「毎月決めた日に、シフト希望の締め切りをお知らせします。」", s1);
   ok(s1.gone, "1. no シフト希望の締め切り (お知らせ・毎月・時刻: taken out, 2026-12-12)", s1);
-  // 2. no gap: 出勤前のお知らせ's switch and いつ, then 1週間の上限, spaced as the others
-  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 出勤前のお知らせ, then 1週間の上限: spaced as the others", s1);
+  // 2. no gap: 1年の目安, then 1週間の上限, spaced as the others (出勤前のお知らせ between, till it was taken out, 2026-12-12)
+  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 1年の目安, then 1週間の上限: spaced as the others", s1);
   // (3., 4. お知らせ turned on and off again: taken out with the switch, 2026-12-12)
   ok(!p.errs.length && !p.real.length, "2. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();

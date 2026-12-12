@@ -30,10 +30,12 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR
   await p.selectOption("#reShiftRole", "レジ"); await p.locator("#recSave").click(); await p.waitForTimeout(600);
   ok((await ls(p, "shifts")).find((x) => x.id === "n2").role === "レジ", "② changed");
   // ④ the settings: none (taken out at the user's call, 2026-12-12; ⑤ 給料の使いみち and ⑥'s お知らせ, 2026-11-25); another setting
-  // changed (出勤前のお知らせ's お知らせ; 給料日のお知らせ's, 前の晩 and 週のはじめのお知らせ till they were taken out too, 2026-12-12): what was set stays saved
+  // changed (1週間の上限's 上限 typed; 出勤前のお知らせ's お知らせ, 給料日のお知らせ's, 前の晩 and 週のはじめのお知らせ till they were taken out too,
+  // 2026-12-12): what was set stays saved
   await p.click("#moneySettings"); await p.waitForTimeout(500);
   ok(!(await p.$("#bt17CapForm")) && !(await p.$("#bt17MonthMax")) && !(await p.$("#bt17WeekDays")), "④ the settings: gone");
-  await p.click("#bt2BeforeOn"); await p.waitForTimeout(400);
+  await p.$eval("#bt3WeekMax", (e) => { e.value = "25"; e.dispatchEvent(new Event("change", { bubbles: true })); }); await p.waitForTimeout(400);
+  ok((await setting(p, "bt3")).weekMax === 25, "④ another setting changed (1週間の上限: 25)");
   const s = await setting(p, "bt17");
   ok(s.monthMax === 20 && s.weekDays === 2 && JSON.stringify(s.split) === JSON.stringify([{ name: "貯金", pct: 30 }, { name: "自由", pct: 20 }]) && s.annivChk === true, "④ kept (⑤⑥'s saved too): " + JSON.stringify(s));
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);

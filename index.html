@@ -9642,15 +9642,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <input type="text" id="bt6Wall2Name" class="full" maxlength="20" placeholder="名前" aria-label="もう1つの目安の名前">
         </form>
         <!-- (1年の目安's words under it: taken out at the user's call, 2026-12-12, tools/REMOVED.md; the marks kept) -->
-        <!-- (バイト その2 ②) お知らせ before each shift -->
-        <h3 class="group-head">出勤前のお知らせ</h3>
-        <form class="add" id="bt2BeforeForm" autocomplete="off" onsubmit="return false">
-          <label class="flabel" for="bt2BeforeOn">お知らせ</label>
-          <div class="ffield"><input type="checkbox" id="bt2BeforeOn" class="switch" role="switch"></div>
-          <label class="flabel" for="bt2BeforeMins">いつ</label>
-          <div class="ffield"><select id="bt2BeforeMins"><option value="15">15分前</option><option value="30">30分前</option><option value="60" selected>1時間前</option><option value="90">1時間半前</option><option value="120">2時間前</option></select></div>
-        </form>
-        <p class="group-foot" id="bt2BeforeFoot" hidden></p>
+        <!-- (バイト その2 ② 出勤前のお知らせ (お知らせ・いつ and its words): taken out at the user's call, 2026-12-12,
+             tools/REMOVED.md. What was set, settings bt2Before, stays saved) -->
         <!-- (バイト その2 ⑨ シフト希望の締め切り (お知らせ・毎月・時刻 and its words): taken out at the user's call, 2026-12-12,
              tools/REMOVED.md. What was set, settings bt2Ask, stays saved) -->
         <!-- (バイト その3 ④) 1週間に働く時間の上限, ⑤ 月の目標 (⑨ 給料日のお知らせ: taken out, 2026-12-12) -->
@@ -17913,7 +17906,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     out.push(...bd3Alarms(now)); // (からだ その3 ④ 寝る時刻; ⑤ 水分: taken out, 2026-12-05)
     if (dietSeven) out.push(...dt7Alarms(now)); // (ダイエット その7 ⑧ 運動のお知らせ)
     if (dietEleven) out.push(...dt11Alarms(now)); // (ダイエット その11 ⑦ サイズと体型写真のお知らせ)
-    out.push(...bt2Alarms(now)); // (バイト その2 ② 出勤前, ⑨ シフト希望)
+    // (バイト その2 ② 出勤前, ⑨ シフト希望: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
     // (バイト その3 ⑨ 給料日: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
     // (バイト その7 ① 家を出る時刻, ⑧ 前の晩: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
     out.push(...bt10Alarms(now)); // (バイト その10 ⑧ 契約の更新日)
@@ -17983,7 +17976,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     parts.push(...bd3Push()); // (からだ その3 ④; ⑤: taken out, 2026-12-05)
     if (dietSeven) parts.push(...dt7Push()); // (ダイエット その7 ⑧)
     if (dietEleven) parts.push(...dt11Push()); // (ダイエット その11 ⑦)
-    parts.push(...bt2Push()); // (バイト その2 ②⑨)
+    // (バイト その2 ②⑨: taken out, 2026-12-12)
     // (バイト その3 ⑨: taken out, 2026-12-12)
     // (バイト その7 ①⑧: taken out, 2026-12-12)
     parts.push(...bt10Push()); // (バイト その10 ⑧)
@@ -25018,7 +25011,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 15:33"; // d2f731cb (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 15:43"; // fd1615a6 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -36210,9 +36203,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       rows.length ? el("ul", { class: "cj-list" }, rows.slice(0, 4).map((r) => el("li", {}, r.w)), rows.length > 4 ? el("li", { class: "cj-more" }, `ほか ${rows.length - 4}件`) : null) : null,
       p.linked ? el("p", { class: "cj-note" }, `うち ${p.linked}回は、家計簿にもう同じ時間の勤務があるので、それとつなぎます。`) : null,
       p.timeless.length ? el("p", { class: "cj-note" }, `時刻のない ${p.timeless.length}件は、予定のまま残ります。`) : null,
-      // (a plan's 通知アラーム doesn't go with it: バイト has its own, その2 ②)
-      [...p.gone, ...p.marks.map(([id]) => events.get(id))].some((e) => e && Array.isArray(e.alarms) && e.alarms.length) && !(settings.get("bt2Before") || {}).on
-        ? el("p", { class: "cj-note" }, "予定の通知アラームは、勤務にはつきません。勤務のお知らせは、家計簿のバイトの設定の「出勤前のお知らせ」で決められます。") : null);
+      // (a plan's 通知アラーム doesn't go with it. Its second sentence, pointing to バイトの設定's 出勤前のお知らせ, and the check
+      // that it was off: taken out with that setting, 2026-12-12, tools/REMOVED.md)
+      [...p.gone, ...p.marks.map(([id]) => events.get(id))].some((e) => e && Array.isArray(e.alarms) && e.alarms.length)
+        ? el("p", { class: "cj-note" }, "予定の通知アラームは、勤務にはつきません。") : null);
   }
   function cjTurnOn() {
     const jobs = jobList(), j = jobs.find((x) => x.id === (cjDraft && cjDraft.job)) || jobs[0], l = cjDraftLink();
@@ -57631,7 +57625,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     bt2Build();
     const has = jobList().length > 0;
     $("bt2Year").hidden = !has;
-    renderBt2Year(); renderBt2Settings();
+    renderBt2Year(); // (renderBt2Settings, 出勤前のお知らせ's: taken out, 2026-12-12)
   }
 
   // ① the same shifts for weeks (and last week's, a week on): taken out at the user's call (2026-11-19, tools/REMOVED.md)
@@ -57679,41 +57673,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑩ 何時間分？: taken out at the user's call (2026-11-19, tools/REMOVED.md)
 
-  // ② 出勤前のお知らせ (the next 7 days' shifts, a set time before each), with the account; pressed, バイト. (⑨ シフト希望の
-  // 締め切り, its setting and お知らせ: taken out at the user's call, 2026-12-12: 「「シフト希望の締め切り お知らせ 毎月 時刻」
-  // 機能を削除して」, tools/REMOVED.md. What was set, settings bt2Ask, stays saved: still read by その16 ④'s card, as before)
-  function bt2Before() { const v = settings.get("bt2Before") || {}; return { on: !!v.on, mins: [15, 30, 60, 90, 120].includes(v.mins) ? v.mins : 60 }; }
+  // ② 出勤前のお知らせ (the next 7 days' shifts, a set time before each: its switch, いつ, foot and the お知らせ, here and
+  // with the account): taken out at the user's call, 2026-12-12: 「「出勤前のお知らせ お知らせ いつ」機能を削除して」,
+  // tools/REMOVED.md. What was set, settings bt2Before, stays saved. (⑨ シフト希望の締め切り, its setting and お知らせ: taken
+  // out at the user's call, 2026-12-12, tools/REMOVED.md. What was set, settings bt2Ask, stays saved: still read by その16 ④'s
+  // card, as before)
   function bt2Ask() { const v = settings.get("bt2Ask") || {}; return { on: !!v.on, day: num(v.day) >= 1 && num(v.day) <= 28 ? num(v.day) : 15, at: isHm(v.at || "") ? v.at : "20:00" }; }
-  function bt2Alarms(now) {
-    const out = [], b = bt2Before(), jobs = jobList();
-    if (b.on && jobs.length) for (const x of shifts.items) {
-      if (!isDay(x.date || "") || !isHm(x.start || "") || x.date < todayKey || x.date > addDays(todayKey, 7)) continue;
-      const at = dayAt(x.date, x.start) - b.mins * 60e3;
-      if (at <= now + 5000) continue;
-      const j = jobs.find((y) => y.id === bt2JobIdOf(x)), nm = j && j.name ? `（${j.name}）` : "";
-      out.push({ at, title: `${x.start} からバイト${nm}`, body: `${x.date === todayKey ? "きょう" : fmtMDW(x.date)} ${x.start}〜${x.end}${num(x.rest) > 0 ? `・休憩 ${num(x.rest)}分` : ""}`, tag: `bt2-before:${x.id}:${x.date}:${x.start}`, url: "./#job" });
-    }
-    // (⑨ シフト希望の締め切りです: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
-    return out;
-  }
-  function bt2Push() {
-    const b = bt2Before(), out = [];
-    if (b.on) out.push(["bt2Before", b.mins, shifts.items.filter((x) => isDay(x.date || "") && x.date >= todayKey && x.date <= addDays(todayKey, 8)).map((x) => [x.id, x.date, x.start, x.end, x.rest || 0, x.jobId || ""]), jobList().map((j) => [j.id, j.name || ""])]);
-    // (⑨: taken out, 2026-12-12)
-    return out;
-  }
-  function renderBt2Settings() {
-    const b = bt2Before(), st = pushState(), say = (s) => pushWords(s).replace("通知アラーム", "お知らせ");
-    $("bt2BeforeOn").checked = b.on; $("bt2BeforeMins").value = String(b.mins); $("bt2BeforeMins").disabled = !b.on;
-    // (its words while off, 「シフトの始まる前に、時刻とバイト先をお知らせします（この先7日のシフト）。」: taken out at the
-    // user's call, 2026-12-12, tools/REMOVED.md; the foot is then hidden, so no gap is left under the switch)
-    $("bt2BeforeFoot").hidden = !b.on;
-    $("bt2BeforeFoot").textContent = !b.on ? "" : st === "on" ? `シフトの始まる ${$("bt2BeforeMins").selectedOptions[0]?.textContent || ""}に、この端末に届きます。` : say(st);
-    // (⑨ シフト希望の締め切り's switch, 毎月, 時刻 and words: taken out, 2026-12-12)
-  }
-  function bt2SaveSet(id, patch, cur) { act(() => settings.set(id, { ...cur, ...patch, updatedAt: Date.now() })); renderBt2Settings(); if (patch.on && pushState() === "off") pushEnable().then(renderBt2Settings); }
-  $("bt2BeforeOn").addEventListener("change", (ev) => bt2SaveSet("bt2Before", { on: ev.target.checked }, bt2Before()));
-  $("bt2BeforeMins").addEventListener("change", (ev) => bt2SaveSet("bt2Before", { mins: Number(ev.target.value) }, bt2Before()));
 
   // ---------- 家計簿 その2 ①〜⑩ (the user's calls, 2026-11-13): a line of words put in as it is (①, taken out at the user's
   // call 2026-11-30, tools/REMOVED.md), a receipt split over

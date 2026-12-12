@@ -26,7 +26,9 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   // user's call (2026-12-12, tools/REMOVED.md), so no 来週のぶん and nothing held
   const al = await p.evaluate(() => window.__bt13.alarms(Date.now()).filter((a) => a.url === "./#job").map((a) => [a.tag, new Date(a.at).toISOString()]));
   const tags = al.map((a) => a[0]);
-  ok(tags.includes("bt2-before:w1:2026-11-20:22:00"), "④ (taken out) held no more (出勤前 for 11/20; 前の晩 till it was taken out, 2026-12-12): " + JSON.stringify(al));
+  // (出勤前 for 11/20, which showed nothing held: taken out too, at the user's call, 2026-12-12, tools/REMOVED.md: none, though
+  // bt2Before stays saved on; 前の晩 before that)
+  ok(!tags.some((t) => t.startsWith("bt2-before")), "④ (taken out) 出勤前のお知らせ: none (taken out 2026-12-12): " + JSON.stringify(al));
   ok(!tags.some((t) => t.startsWith("bt13-")), "① (taken out) no 来週のシフト お知らせ: " + JSON.stringify(tags));
   // ①④ (taken out): none of it in the settings, what was set kept
   await p.click("#moneySettings"); await p.waitForTimeout(500);

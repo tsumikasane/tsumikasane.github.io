@@ -7,6 +7,7 @@
 // (2026-12-12: 週のはじめのお知らせ taken out too, at the user's call: 家を出る時刻と、前の晩のお知らせ the last in バイトの設定, nothing under it; the other setting changed is 前の晩 now.)
 // (2026-12-12: 家を出る時刻と、前の晩のお知らせ taken out too, at the user's call: 給料日のお知らせ the last in バイトの設定, nothing under it; the other setting changed is 給料日のお知らせ's お知らせ now.)
 // (2026-12-12: 給料日のお知らせ taken out too, at the user's call: 月の目標 the last in バイトの設定, nothing under it; the other setting changed is 出勤前のお知らせ's お知らせ now.)
+// (2026-12-12: 出勤前のお知らせ taken out too, at the user's call: the other setting changed is 1週間の上限's 上限 (typed 25) now.)
 const { chromium } = require("playwright");
 const { P, at, phone, seed, addShift } = require("./lib");
 let fails = 0;
@@ -19,6 +20,7 @@ const BT17 = { id: "bt17", monthMax: 20, weekDays: 2, updatedAt: T0 };
 const wait = (p, ms) => p.waitForTimeout(ms);
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === id);
+const setWeek = (p, v) => p.$eval("#bt3WeekMax", (e, v) => { e.value = String(v); e.dispatchEvent(new Event("change", { bubbles: true })); }, v); // (1週間の上限 typed: the other setting changed, since 出勤前のお知らせ was taken out, 2026-12-12)
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() || "", sel);
 async function device(b, o = {}) {
   const p = await phone(b, at("12:00", today), { deviceScaleFactor: 1, ...o });
@@ -61,10 +63,10 @@ const look = (p) => p.evaluate(() => {
   ok(s2.kept, "2. 1週間の上限 and 月の目標 kept", s2);
   // 3. no gap: 月の目標 the last, nothing under it (週のはじめのお知らせ's words till it was taken out, 2026-12-12)
   ok(s2.last && s2.end === 0, "3. 月の目標, the last: nothing under it", s2);
-  // 4. another setting changed (出勤前のお知らせ's お知らせ on (家を出る時刻と、前の晩のお知らせ's 前の晩 till it was taken out, 2026-12-12); 週のはじめのお知らせ till it was taken out, 2026-12-12): 上限 stays saved, after a reload too
-  await p.click("#bt2BeforeOn"); await wait(p, 500);
-  const w4 = await setting(p, "bt2Before"), s4 = await setting(p, "bt17");
-  ok(w4 && w4.on === true && s4 && s4.monthMax === 20 && s4.weekDays === 2, "4. another setting changed: 上限 (20 時間・2 日) stays saved", { w4, s4 });
+  // 4. another setting changed (1週間の上限's 上限 typed (出勤前のお知らせ's お知らせ till it was taken out, 2026-12-12) (家を出る時刻と、前の晩のお知らせ's 前の晩 till it was taken out, 2026-12-12); 週のはじめのお知らせ till it was taken out, 2026-12-12): 上限 stays saved, after a reload too
+  await setWeek(p, 25); await wait(p, 500);
+  const w4 = await setting(p, "bt3"), s4 = await setting(p, "bt17");
+  ok(w4 && w4.weekMax === 25 && s4 && s4.monthMax === 20 && s4.weekDays === 2, "4. another setting changed: 上限 (20 時間・2 日) stays saved", { w4, s4 });
   await p.keyboard.press("Escape"); await wait(p, 400);
   await p.reload(); await wait(p, 900);
   const r4 = await setting(p, "bt17"), g4 = await page(p);

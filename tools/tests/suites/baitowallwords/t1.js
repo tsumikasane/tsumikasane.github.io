@@ -1,6 +1,6 @@
 // バイト (the user's call, 2026-12-12: 「「1月〜12月に入る給料の合計が、この金額まであといくらかを出します。扶養や税金の「壁」の
 // 金額を入れておくと便利です。」この文言を削除して」): バイトの設定's 1年の目安 has no words under it, and no gap where they
-// were: 1年の目安's 目安・もう1つ・名前, then 出勤前のお知らせ, spaced as another group (休憩の目安, then 週のはじめのお知らせ;
+// were: 1年の目安's 目安・もう1つ・名前, then 1週間の上限 (出勤前のお知らせ, till it was taken out, 2026-12-12), spaced as another group (休憩の目安, then 週のはじめのお知らせ;
 // 1週間の上限's field, then 月の目標 (週のはじめのお知らせ's words, then 月の時間・週の日数の上限, till it was taken out, 2026-12-12; ページに出すカード before that): 締め日のお知らせ from when 休憩の目安 was taken out till it was taken out too, 2026-12-12).
 // Kept: 目安・もう1つ・名前 as they were; a mark put in is saved, and 「○年の給料」 no longer asks for one. 320 wide and dark
 // too; no errors; the real notification server never asked.
@@ -27,7 +27,7 @@ async function device(b, o = {}) {
 // the settings around where they were
 const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), f = document.getElementById("jobWallForm"), before = h("出勤前のお知らせ");
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), f = document.getElementById("jobWallForm"), before = h("1週間の上限") /* (出勤前のお知らせ, till it was taken out, 2026-12-12) */;
   const rest = document.getElementById("bt11WeekFoot"), week = h("月の目標"), rest2 = document.getElementById("bt3WeekForm") /* (1週間の上限's field, then 月の目標; 週のはじめのお知らせ's words, then 月の時間・週の日数の上限, till it was taken out, 2026-12-12) */; // (bt4RestForm, 週のはじめのお知らせ till 2026-12-12; 締め日のお知らせ, then, till it was taken out too)
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   return { open: !!dlg, words: !!dlg && /1月〜12月に入る給料|この金額まであといくら|「壁」の金額/.test(dlg.innerText),
@@ -45,8 +45,8 @@ const look = (p) => p.evaluate(() => {
   const s1 = await look(p);
   ok(s1.open && !s1.words, "1. no words under 1年の目安", s1);
   ok(s1.kept, "1. 1年の目安's 目安・もう1つ・名前 kept", s1);
-  // 2. no gap: 1年の目安, then 出勤前のお知らせ, spaced as the others
-  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 1年の目安, then 出勤前のお知らせ: spaced as the others", s1);
+  // 2. no gap: 1年の目安, then 1週間の上限, spaced as the others (出勤前のお知らせ, till it was taken out, 2026-12-12)
+  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 1年の目安, then 1週間の上限: spaced as the others", s1);
   // 3. a mark put in: saved, and 「○年の給料」 no longer asks for one
   await p.fill("#jobWall", "500000"); await p.press("#jobWall", "Enter"); await wait(p, 500);
   const j3 = await setting(p, "jobs");
