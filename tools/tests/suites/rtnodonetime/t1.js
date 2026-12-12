@@ -1,7 +1,7 @@
 // ルーティーン (the user's call, 2026-12-05: 「ルーティーンページのルーティーンが完了した時間を表示する機能を削除して」): the
 // times shown taken out, 「7:14にやった」 under an item checked (pressed, it put the time right) and 「7:20に」 before
 // ぜんぶできました. The times kept as before, put right from a row's menu (a long press, or a right-click: やった時刻を
-// 直す); the line under an item still there for its ひとこと, none left empty; the like kept (きょうのタイムライン, かかった
+// 直す); no line under an item left empty (its ひとこと: taken out, 2026-12-12); the like kept (きょうのタイムライン, かかった
 // 時間). No errors, the real notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -24,11 +24,12 @@ const data = { routines: [{ id: "r1", name: "水orプロテインを飲む", cre
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
   await seed(p, data, "routine"); await p.waitForTimeout(900);
 
-  // 1. 水orプロテインを飲む checked at 7:14: no time under it, its ひとこと there; the time kept
+  // 1. 水orプロテインを飲む checked at 7:14: no time under it (nor ひとこと: taken out, 2026-12-12), no empty line; the time kept
   await row(p, "r1").locator(".check").click(); await p.waitForTimeout(400);
   let r1 = await rowText(p, "r1");
   ok(!TIME.test(r1) && !(await row(p, "r1").locator(".rt2-at").count()), "1. checked: no 「7:14にやった」 under it", r1);
-  ok(await row(p, "r1").locator(".rt-sub .rt4-note-add").count() === 1 && r1.includes("ひとこと"), "1. its ひとこと still on its line", r1);
+  const emptySub = (id) => p.evaluate((id) => [...document.querySelectorAll(`#rtList li[data-rt="${id}"] .rt-sub`)].some((s) => !s.innerText.trim()), id);
+  ok(!(await row(p, "r1").locator(".rt4-note-add").count()) && !r1.includes("ひとこと") && !(await emptySub("r1")), "1. no ひとこと, no empty line under it", r1);
   ok((await day(p)).at?.r1 === T("07:14"), "1. the time it was checked kept", (await day(p)).at);
 
   // 2. ストレッチ checked at 7:20, all done: 「ぜんぶできました」 without the time; the like kept: かかった時間, the timeline
@@ -52,12 +53,9 @@ const data = { routines: [{ id: "r1", name: "水orプロテインを飲む", cre
   ok(!(await isOpen(p, "rt2AtAsk")) && (await day(p)).at?.r1 === T("07:10") && !TIME.test(r1), "3. put right as 7:10, kept, not shown", { at: (await day(p)).at, r1 });
   ok((await p.evaluate(() => document.querySelector("#rtFoot .rt6-took")?.textContent || "")) === "かかった時間 7:10〜7:20・10分" && (await txt(p, "#rtFoot .rt-all")) === "ぜんぶできました", "3. かかった時間 by it, ぜんぶできました as it was", await txt(p, "#rtFoot"));
 
-  // 4. ひとこと from its line: asked, written; then nothing on the line: no empty line left
-  await row(p, "r2").locator(".rt4-note-add").click(); await p.waitForTimeout(300);
-  ok(await isOpen(p, "rt4NoteAsk") && (await txt(p, "#rt4NoteTitle")) === "「ストレッチ」のきょうのひとこと", "4. ひとこと pressed: asked", await txt(p, "#rt4NoteTitle"));
-  await p.fill("#rt4NoteInput", "肩が軽くなった"); await p.click("#rt4NoteSave"); await p.waitForTimeout(400);
+  // 4. ストレッチ done: no ひとこと on it (taken out, 2026-12-12), no box for it; no empty line, no time
   const r2 = await p.evaluate(() => { const li = document.querySelector('#rtList li[data-rt="r2"]'); return { subs: [...li.querySelectorAll(".rt-sub")].map((s) => s.innerText.trim()), text: li.innerText.replace(/\s+/g, "") }; });
-  ok(r2.text.includes("肩が軽くなった") && !r2.subs.some((s) => !s) && !TIME.test(r2.text), "4. written: under its name; no empty line, no time", r2);
+  ok(!r2.text.includes("ひとこと") && !(await p.$("#rt4NoteAsk")) && !r2.subs.some((s) => !s) && !TIME.test(r2.text), "4. no ひとこと; no empty line, no time", r2);
 
   // 5. reloaded: the same
   await p.reload(); await p.waitForTimeout(900);

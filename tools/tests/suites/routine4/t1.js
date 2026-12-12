@@ -36,10 +36,10 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
     && (await ico(stat(p, 0).locator(".rt-stat-name"))) === "#lc-flower-2" && flat(await stat(p, 0).innerText()).startsWith("ストレッチ"), "② 🧘 (its icon) on the row, the week, the record");
   // ⑩ ToDo done today: checked by it
   ok((await row(p, "r3").getAttribute("class")).includes("auto") && (await rowText(p, "r3")).includes("ToDoを1つ終えたのでチェック"), "⑩ checked by a ToDo done today", await rowText(p, "r3"));
-  // ④ ふだんの時刻, ⑤ 定着度, ③ the last ひとこと
+  // ④ ふだんの時刻, ⑤ 定着度 (③ the last ひとこと under them: taken out at the user's call, 2026-12-12; the words kept)
   const s0 = flat(await stat(p, 0).innerText()), s1 = flat(await stat(p, 1).innerText());
   ok(/定着度\d+%（1週間前から[+−±]\d+）・ふだん7:10ごろ/.test(s0), "④⑤ 定着度 and ふだん 7:10ごろ", s0);
-  ok(s1.includes("11/14p.120まで11/13p.100まで"), "③ the last ひとこと in the record", s1);
+  ok(!s1.includes("p.120まで") && !s1.includes("p.100まで") && !(await p.$("#rtStats .rt4-notes")) && (await day(p, "2026-11-14")).notes?.r2 === "p.120まで", "③ no ひとこと in the record; the words kept", s1);
   // ⑨ 連続を守るお知らせ, in the gear: 読書 (5日連続) still to do
   await p.click("#rtSettings"); await p.waitForTimeout(400);
   ok(await shown(p, "#rt4GuardOn") && await shown(p, "#rt4CompactOn"), "⑧⑨ in the gear");
@@ -52,21 +52,13 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
   ok(!(await shown(p, '#rtList li[data-rt="r2"] .rt-sub')), "⑧ no line under the names");
   await p.click("#rtSettings"); await p.waitForTimeout(400); await p.locator("#rt4CompactOn").click(); await p.waitForTimeout(300); await p.keyboard.press("Escape"); await p.waitForTimeout(500);
-  // ③ ひとこと on 読書, once done; kept as another is checked
+  // 読書 done (③ ひとこと on it: taken out at the user's call, 2026-12-12, tools/REMOVED.md: no button, no line, no box)
   await row(p, "r2").locator(".check").click(); await p.waitForTimeout(300);
   al = await alarms(p, "^rt4-guard:");
   ok(!al.some((a) => a.tag === `rt4-guard:${D.DAY}`), "⑨ today's gone once 読書 is done", al.slice(0, 1));
-  await row(p, "r2").locator(".rt4-note-add").click(); await p.waitForTimeout(300);
-  ok(await shown(p, "#rt4NoteAsk") && (await txt(p, "#rt4NoteTitle")) === "「読書」のきょうのひとこと", "③ asked", await txt(p, "#rt4NoteTitle"));
-  await p.fill("#rt4NoteInput", "p.140まで"); await p.click("#rt4NoteSave"); await p.waitForTimeout(300);
-  ok((await day(p)).notes?.r2 === "p.140まで" && (await row(p, "r2").locator(".rt4-note").textContent()) === "p.140まで", "③ kept, under the row", await day(p));
+  ok(!(await row(p, "r2").locator(".rt4-note-add, .rt4-note").count()) && !(await rowText(p, "r2")).includes("ひとこと") && !(await p.$("#rt4NoteAsk")), "③ no ひとこと on a row done", await rowText(p, "r2"));
   await row(p, "r1").locator(".check").click(); await p.waitForTimeout(300);
-  ok((await day(p)).notes?.r2 === "p.140まで", "③ kept as another is checked");
-  // ③ on one checked by the ToDo alone (no day kept before)
-  await row(p, "r3").locator(".rt4-note-add").click(); await p.waitForTimeout(300);
-  await p.fill("#rt4NoteInput", "レポート"); await p.click("#rt4NoteSave"); await p.waitForTimeout(300);
-  ok((await day(p)).notes?.r3 === "レポート", "③ on one another page's record checked", (await day(p)).notes);
-  ok(await noUndo(p), "③ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
+  ok((await day(p, "2026-11-14")).notes?.r2 === "p.120まで" && (await day(p, "2026-11-13")).notes?.r2 === "p.100まで", "③ the words written before kept as others are checked");
   // ① 文字で送る (きょうのルーティーンを文字で送る・この1週間を文字で送る), with その6 ⑨ 画像で送る and その7 ④ 日記に書き足す
   // beside them: taken out at the user's call (2026-11-28, tools/REMOVED.md): none of the row nor its words on the page
   const page1 = await p.evaluate(() => document.getElementById("sec-routine")?.innerText || "");

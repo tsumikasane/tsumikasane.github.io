@@ -948,12 +948,9 @@ span.rtc-d { background: transparent; color: var(--muted); cursor: default; }
 .rt4-emoji-pick { position: relative; min-width: 34px; min-height: 34px; padding: 0 5px; border: 0; border-radius: 9px; background: var(--fill); color: var(--fg); font-size: 18px; line-height: 1; cursor: pointer; }
 .rt4-emoji-pick .lc { display: block; margin: auto; }
 .rt4-emoji-pick.none { font-size: var(--t-sub); color: var(--muted); }
-/* ③ a day's ひとこと under an item's row, pressed to write again */
-.rt4-note { display: block; max-width: 100%; margin-top: 4px; padding: 4px 10px; border: 0; border-radius: 8px; background: var(--fill); color: var(--fg); font: inherit; font-size: var(--t-sub); line-height: 1.4; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
-/* ④⑤ in 項目ごとの記録, with the last ひとこと (③) */
+/* (③ a day's ひとこと under an item's row: taken out at the user's call, 2026-12-12, tools/REMOVED.md) */
+/* ④⑤ in 項目ごとの記録 (the last ひとこと (③) with them: taken out, 2026-12-12) */
 .rt4-stat { display: grid; gap: 4px; }
-.rt4-notes { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: var(--t-sub); line-height: 1.4; overflow-wrap: anywhere; }
-.rt4-notes-d { margin-inline-end: 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
 /* ⑥ the 12 weeks' squares pressed, and 期間でまとめてチェック under them */
 .rt2-grid button.rt2-g { width: 100%; padding: 0; border: 0; font: inherit; cursor: pointer; }
 .rt2-grid button.rt2-g:disabled { cursor: default; }
@@ -965,7 +962,7 @@ span.rtc-d { background: transparent; color: var(--muted); cursor: default; }
 /* ⑦ 印刷 under the month's key */
 .rt4-print-row { padding-top: 0; }
 /* ⑧ コンパクト表示: names alone, a time gone by still in red */
-#rtList.rt4-compact .rt2-memo, #rtList.rt4-compact .rt-sub, #rtList.rt4-compact .rt4-note { display: none; }
+#rtList.rt4-compact .rt2-memo, #rtList.rt4-compact .rt-sub { display: none; }
 #rtList.rt4-compact > li { min-height: 44px; padding-block: 4px; }
 #rtList.rt4-compact li.rt2-late-row .rt-name { color: var(--warn); }
 /* ルーティーン その5 (the user's calls, 2026-11-15): ⑥ 声でチェック by the day's count; ⑩ ミニ and ⑤ 参考 on a row */
@@ -15158,10 +15155,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function rtRow(r) {
     const d = viewDate, on = rtDoneOn(r, d), auto = on && !rtChecked(r, d), t = rtTarget(r), n = t ? rtCount(r, d) : 0, streak = routineStreak(r.id, d);
     const pass = rt3Skipped(r, d), sub = [pass ? el("span", { class: "rt3-pass" }, rt5Charmed(r, d) ? "おまもり" : "パス") : null, t ? rt7CountBtn(r, d, n, t) : null, ...rt2Sub(r, d, on), ...rt3Sub(r, d, on, pass), ...rt5Sub(r, d, on), ...rt7RowSub(r, d, on, pass), r.link ? (auto ? `${rtLinkWords(r, true)}のでチェック` : `${rtLinkWords(r, false)}自動でチェック`) : null, streak >= 2 ? `${streak}日連続` : null].filter(Boolean); // (その5 ③ おまもり, ⑩ ミニ, ④ まで)
-    // the line's buttons: − (one counted), パスをやめる (その3 ①), ひとこと (その4 ③), ミニでやった and 参考リンク (その5 ⑩ ⑤)
+    // the line's buttons: − (one counted), パスをやめる (その3 ①), ミニでやった and 参考リンク (その5 ⑩ ⑤). (ひとこと, その4 ③:
+    // taken out at the user's call, 2026-12-12, tools/REMOVED.md; the words written kept with the day)
     const tools = [t && n > 0 ? el("button", { type: "button", class: "rt-minus", "aria-label": `「${r.name}」を1つ減らす`, onclick: () => bumpRoutine(r.id, -1) }, icon("minus", 14)) : null,
       pass ? el("button", { type: "button", class: "link-btn rt3-unpass", "aria-label": `「${r.name}」のパスをやめる`, onclick: () => rt3Pass(r, d, false) }, "パスをやめる") : null,
-      on && !rt4Note(r, d) ? el("button", { type: "button", class: "link-btn rt3-unpass rt4-note-add", "aria-label": `「${r.name}」にひとことを書く`, onclick: () => openRt4Note(r, d) }, "ひとこと") : null,
       rt5Buttons(r, d, on, pass)].flat().filter(Boolean);
     return el("li", { class: (on ? "done" : "") + (auto ? " auto" : "") + (rt2Late(r, d) ? " rt2-late-row" : "") + (pass ? " rt3-skipped" : ""), "data-rt": r.id },
       el("button", { type: "button", class: "check" + (t ? " rt-count" : ""), disabled: auto, "aria-label": rtPressWords(r, d), onclick: () => (t ? bumpRoutine(r.id, 1) : toggleRoutine(r.id)) }, // (one counted: one more a tap, past its number too; − takes one off)
@@ -15173,10 +15170,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         rt2Memo(r) ? el("span", { class: "rt2-memo" }, rt2Memo(r)) : null, // (その2 ② 項目のメモ)
         // (その2 ③④ in the line: its time, its minutes. ① 「7:12にやった」, when it was done, pressed to put it right: taken
         // out at the user's call, 2026-12-05, tools/REMOVED.md; the time kept, put right from the row's long press (やった時刻
-        // を直す), and the line still there where the time had it, for ひとこと and the rest by it)
+        // を直す), and the line still there where the time had it, for the rest by it)
         sub.length || (on && rt2At(r, d) && tools.length) ? el("span", { class: "sub rt-sub" }, sub.length ? el("span", {}, rt2Join(sub)) : null, tools)
-          : rt5Buttons(r, d, on, pass, true), // (その5 ⑩ ミニでやった, ⑤ 参考リンク)
-        rt4NoteLine(r, d)),
+          : rt5Buttons(r, d, on, pass, true)), // (その5 ⑩ ミニでやった, ⑤ 参考リンク; その4 ③ the day's ひとこと under it: taken out, 2026-12-12)
       el("button", { type: "button", class: "icon-btn rt-opts", "aria-label": `「${r.name}」の設定`, "aria-haspopup": "dialog", onclick: (ev) => openRecEdit("rtItem", r.id, ev.detail === 0) }, icon("more", 22)),
       delButton(() => removeWithUndo(routines, r.id), "削除", r.name));
   }
@@ -25012,7 +25008,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 16:13"; // a1171a6b (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 16:20"; // d7a1aad6 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -61073,7 +61069,7 @@ ${parts.join("\n")}
         draw(() => renderRtStats(sortedRoutines()));
         [...$("rtStats").querySelectorAll(".rt2-grid-btn")].find((b) => b.dataset.id === r.id)?.focus();
       } }, open ? "12週の記録を閉じる" : "12週の記録を見る");
-    return [rt4StatLine(r), ...(rt5StatParts(r) || []), rt7StatWhy(r), rt3StatCh(r), el("div", { class: "rt2-stat-foot" }, miles, btn), open ? rt2Grid(r) : null]; // (その7 ① できなかった理由) // (その4 ⑤ 定着度, ④ ふだんの時刻, ③ ひとこと; その5 ⑧ 回数のグラフ, ⑩ ミニ, ③ おまもり; その3 ⑥ its チャレンジ)
+    return [rt4StatLine(r), ...(rt5StatParts(r) || []), rt7StatWhy(r), rt3StatCh(r), el("div", { class: "rt2-stat-foot" }, miles, btn), open ? rt2Grid(r) : null]; // (その7 ① できなかった理由) // (その4 ⑤ 定着度, ④ ふだんの時刻 (③ ひとこと: taken out, 2026-12-12); その5 ⑧ 回数のグラフ, ⑩ ミニ, ③ おまもり; その3 ⑥ its チャレンジ)
   }
   // ⑩ an item's 12 weeks, a week a column (its first day by the setting) and a day a square: done, not done, お休み, not
   // there (before it was added, or paused), today still to do
@@ -61788,11 +61784,11 @@ ${parts.join("\n")}
   // (renderBt12, which drew ①'s settings: gone with ①, 2026-12-12)
 
   // ---------- ルーティーン その4 ①〜⑩ (the user's calls, 2026-11-15; still daily, no weekdays, no groups): the day or the
-  // week in words to send (①), an item's 絵文字 (②), a day's ひとこと on an item (③), the time it is usually done (④), 定着度
+  // week in words to send (①), an item's 絵文字 (②), a day's ひとこと on an item (③, taken out 2026-12-12), the time it is usually done (④), 定着度
   // (⑤), days gone by checked again, a square or a span at a time (⑥), the month's チェック表 printed (⑦), コンパクト表示 (⑧),
   // a reminder for a run of days still to keep (⑨) and ToDo as another page's record that checks (⑩, in the first ten's
   // RT_LINK_IF). Function declarations and var, as the page may draw before this runs ----------
-  var rt4Ready = false, rt4NoteFor = null, rt4RangeFor = null;
+  var rt4Ready = false, rt4RangeFor = null;
   var RT4_COMPACT = "rtCompact", RT4_GUARD = "rtStreakGuard";
   var RT4_EMOJI = ["💧", "📖", "🧘", "🦷", "💊", "🚶", "🏃", "💪", "🧹", "📝", "✏️", "😴", "⏰", "🎵", "🍎", "🌱"];
   // each drawn with one of Lucide's icons (the user's call, 2026-12-12: lucide.dev, in the sprite as lc-…; those the goals'
@@ -61835,56 +61831,10 @@ ${parts.join("\n")}
     return row;
   }
 
-  // ③ ひとこと: a few words on an item done that day (p.120まで, 20回), kept with the day; under its row, pressed to write
-  // again; the last three in 項目ごとの記録, and in the day's words (①)
+  // ③ ひとこと (a few words on an item done that day, p.120まで, 20回, under its row, in its long press and the last three in
+  // 項目ごとの記録, and the box they were written in): taken out at the user's call, 2026-12-12, tools/REMOVED.md. The words
+  // written stay with the day (routineDays' notes), kept as the day is written again
   function rt4NotesOf(d) { const x = routineDays.get(d); return x?.notes && typeof x.notes === "object" ? x.notes : {}; }
-  function rt4Note(r, d) { const w = rtDay(d)?.notes?.[r.id]; return typeof w === "string" ? w.trim() : ""; }
-  function rt4NoteLine(r, d) {
-    const w = rt4Note(r, d);
-    return w ? el("button", { type: "button", class: "rt4-note", "aria-label": `「${r.name}」のひとこと：${w}。押すと書きかえられます`, onclick: () => openRt4Note(r, d) }, w) : null;
-  }
-  function rt4NoteAsk() {
-    let dlg = $("rt4NoteAsk");
-    if (dlg) return dlg;
-    dlg = el("dialog", { class: "ask", id: "rt4NoteAsk", "aria-labelledby": "rt4NoteTitle" },
-      el("div", { class: "ask-group" },
-        el("p", { class: "ask-msg", id: "rt4NoteTitle" }),
-        el("div", { class: "ask-field" },
-          el("input", { type: "text", id: "rt4NoteInput", maxlength: 60, enterkeyhint: "done", "aria-labelledby": "rt4NoteTitle",
-            onkeydown: (ev) => { if (ev.key === "Enter" && !ev.isComposing) { ev.preventDefault(); saveRt4Note(false); } } }),
-          el("button", { type: "button", class: "ask-go", id: "rt4NoteSave", onclick: () => saveRt4Note(false) }, "残す")),
-        el("button", { type: "button", class: "ask-btn danger", id: "rt4NoteClear", onclick: () => saveRt4Note(true) }, "ひとことを消す")),
-      el("button", { type: "button", class: "ask-btn ask-keep", onclick: () => dlg.close() }, "やめる"));
-    dlg.addEventListener("click", (ev) => { if (ev.target === dlg) dlg.close(); });
-    dlg.addEventListener("close", () => { rt4NoteFor = null; });
-    document.body.append(dlg);
-    return dlg;
-  }
-  function openRt4Note(r, d) {
-    const dlg = rt4NoteAsk(), w = rt4Note(r, d);
-    rt4NoteFor = { id: r.id, d };
-    $("rt4NoteTitle").textContent = `「${oneLine(r.name)}」の${rtDayName(d)}のひとこと`;
-    $("rt4NoteInput").value = w;
-    $("rt4NoteClear").hidden = !w;
-    dlg.showModal();
-    $("rt4NoteInput").focus();
-  }
-  function saveRt4Note(clear) {
-    const f = rt4NoteFor, r = f && routines.get(f.id);
-    if (!f || !r) { $("rt4NoteAsk").close(); return; }
-    const w = clear ? "" : $("rt4NoteInput").value.trim().slice(0, 60), was = { ...rt4NotesOf(f.d) }, next = { ...was };
-    if (w) next[f.id] = w; else delete next[f.id];
-    $("rt4NoteAsk").close();
-    if ((was[f.id] || "") === w) return;
-    // (written as the day is: one checked by another page's record alone has no day kept yet)
-    const put = (notes) => { const { day, done, at, counts } = rtDayEdit(f.d); putRtDay(f.d, done, at, counts, !!day?.rest, rt3SkipList(f.d), notes); };
-    put(next);
-    flash(w ? `「${oneLine(r.name)}」にひとことを残しました` : `「${oneLine(r.name)}」のひとことを消しました`, () => put(was));
-  }
-  function rt4RecentNotes(r) {
-    return routineDays.items.filter((x) => isDay(x.date || "") && typeof x.notes?.[r.id] === "string" && x.notes[r.id].trim())
-      .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3).map((x) => [x.date, x.notes[r.id].trim()]);
-  }
 
   // ④ ふだんの時刻: the middle of the times it was checked on its own day (その2 ①) over the last 30 days, three or more
   function rt4Usual(r) {
@@ -61907,14 +61857,13 @@ ${parts.join("\n")}
     }
     return Math.round(s * 100);
   }
-  // in 項目ごとの記録: ⑤ 定着度 and ④ ふだんの時刻 on a line, ③ the last ひとこと under it
+  // in 項目ごとの記録: ⑤ 定着度 and ④ ふだんの時刻 on a line (③ the last ひとこと under it: taken out, 2026-12-12)
   function rt4StatLine(r) {
     if (!rt4Ready) return null;
-    const st = rt4Strength(r), diff = st - rt4Strength(r, addDays(todayKey, -7)), usual = rt4Usual(r), notes = rt4RecentNotes(r);
+    const st = rt4Strength(r), diff = st - rt4Strength(r, addDays(todayKey, -7)), usual = rt4Usual(r);
     return el("div", { class: "rt4-stat" },
       el("span", { class: "sub" }, el("span", { class: "phrase" }, keepUnits(`定着度 ${st}%`)), el("span", { class: "phrase" }, `（1週間前から ${diff > 0 ? "+" : diff < 0 ? "−" : "±"}${Math.abs(diff)}）` + (usual ? "・" : "")),
-        usual ? el("span", { class: "phrase" }, `ふだん ${usual}`) : null),
-      notes.length ? el("ul", { class: "rt4-notes", "aria-label": "最近のひとこと" }, notes.map(([d, w]) => el("li", {}, el("span", { class: "rt4-notes-d" }, fmtMD(d)), w))) : null);
+        usual ? el("span", { class: "phrase" }, `ふだん ${usual}`) : null));
   }
 
   // ⑥ 期間でまとめてチェック: an item checked on every day from and to (days gone by; お休みの日 too, as said; not before it was
@@ -63115,7 +63064,7 @@ ${parts.join("\n")}
       t && rt7Ready ? item("数を入れる", () => openRt7Count(r, d)) : null, // (その7 ②)
       on ? null : item(pass ? "パスをやめる" : `${d === todayKey ? "きょう" : "この日"}はパス`, () => rt3Pass(r, d, !pass)),
       !on && !pass && rt7Ready ? item(rt7Why(r, d) ? "できなかった理由を変える" : "できなかった理由", () => openRt7Why(r, d)) : null, // (その7 ①)
-      on ? item(rt4Note(r, d) ? "ひとことを書きなおす" : "ひとことを書く", () => openRt4Note(r, d)) : null,
+      // (ひとことを書く・書きなおす, その4 ③: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
       on && rt2At(r, d) ? item("やった時刻を直す", () => openRt2At(r, d)) : null,
       url ? item("参考リンクを開く", () => window.open(url, "_blank", "noopener")) : null,
       item("期間でまとめてチェック", () => openRt4Range(r)),

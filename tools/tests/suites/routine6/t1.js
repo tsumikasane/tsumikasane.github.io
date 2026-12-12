@@ -158,10 +158,9 @@ async function putBack(p, kept) {
   await p.click("#rt6MenuGroup .ask-btn:has-text('1つ増やす')"); await p.waitForTimeout(300);
   ok((await day(p)).counts?.r4 === 4, "② 1つ増やす", (await day(p)).counts);
   await hold(p, "r2", ".rt-sub");
-  ok((await menu(p)) === "チェックを外す,ひとことを書く,やった時刻を直す,期間でまとめてチェック,休止する,設定,削除", "② a done one's", await menu(p));
-  await p.click("#rt6MenuGroup .ask-btn:has-text('ひとことを書く')"); await p.waitForTimeout(300);
-  ok(await isOpen(p, "rt4NoteAsk") && (await txt(p, "#rt4NoteTitle")) === "「ストレッチ」のきょうのひとこと", "② ひとことを書く opens its ask");
-  await p.click("#rt4NoteAsk .ask-keep"); await p.waitForTimeout(200);
+  // (ひとことを書く: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
+  ok((await menu(p)) === "チェックを外す,やった時刻を直す,期間でまとめてチェック,休止する,設定,削除", "② a done one's (no ひとことを書く)", await menu(p));
+  await p.click("#rt6MenuNo"); await p.waitForTimeout(300);
   await row(p, "r3").locator(".check").click({ button: "right" }); await p.waitForTimeout(300);
   ok(await isOpen(p, "rt6Menu") && (await txt(p, "#rt6MenuMsg")) === "歯みがき", "② right-click: the same");
   await p.click("#rt6MenuNo"); await p.waitForTimeout(300);
