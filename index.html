@@ -973,13 +973,7 @@ span.rtc-d { background: transparent; color: var(--muted); cursor: default; }
 .rt5-mic.on { color: var(--warn); }
 .rt5-mini-on { color: var(--accent); font-weight: 600; }
 .rt5-link { display: inline-flex; align-items: center; text-decoration: none; }
-/* ① ごほうび, ② 見なおし */
-.rt5-reward { display: grid; gap: 6px; padding: 0 var(--space-2) 14px; }
-.rt5-reward p { margin: 0; }
-.rt5-reward-name { font-weight: 700; overflow-wrap: anywhere; }
-.rt5-reward.won .rt5-reward-name { color: var(--accent); }
-.rt5-reward .bar-track i { background: var(--c-routine); }
-.rt5-reward .label-tools { padding: 4px 0 0; }
+/* ② 見なおし (① ごほうび's card, .rt5-reward: taken out with ごほうび at the user's call, 2026-12-12, tools/REMOVED.md) */
 .rt5-review .body { display: grid; gap: 4px; }
 .rt5-review-name { font-weight: 600; overflow-wrap: anywhere; }
 .rt5-review-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 4px; }
@@ -15014,7 +15008,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     cheerRt(date, was);
     rt2Mile(id, date, s0); // (その2 ⑥ 連続の節目)
     rt3After(id, date, p3); // (その3 ⑤ 次の項目, ⑥ チャレンジ, ⑦ 自己ベスト)
-    rt5After(date, was); // (その5 ① ごほうび)
+    // (rt5After, その5 ① ごほうび said when reached: taken out with it, 2026-12-12)
     rt6Feel(date, was); // (その6 ⑩ 音・ふるえ)
   }
   // ⑤ one more (or one less) on an item counted up to a number: checked as it gets there, unchecked as it goes under
@@ -15029,7 +15023,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     cheerRt(date, was);
     rt2Mile(id, date, s0); // (その2 ⑥)
     rt3After(id, date, p3); // (その3 ⑤⑥⑦)
-    rt5After(date, was); // (その5 ①)
+    // (rt5After, その5 ①: taken out with ごほうび, 2026-12-12)
     rt6Feel(date, was, n >= t ? "check" : by > 0 ? "tick" : ""); // (その6 ⑩)
   }
   const rtDayName = (d) => (d === todayKey ? "きょう" : d === addDays(todayKey, -1) ? "きのう" : fmtMDW(d));
@@ -24997,7 +24991,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 16:50"; // bca5ca91 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 16:56"; // 93180a06 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -61102,7 +61096,7 @@ ${parts.join("\n")}
     if (all) setTimeout(celebrate, 150);
     flash(`のこりの${left.length}項目をチェックしました` + (all ? `。${rtDayName(date)}のルーティーンをぜんぶできました` + (run >= 2 ? `（${run}日連続）` : "") : ""),
       () => putRtDay(date, back.done, back.at, back.counts, rest));
-    rt5After(date, false); // (その5 ① ごほうび)
+    // (rt5After, その5 ① ごほうび: taken out with it, 2026-12-12)
     rt6Feel(date, false); // (その6 ⑩)
   }
 
@@ -62039,7 +62033,7 @@ ${parts.join("\n")}
   // (⑥), reading out in 1つずつ進める (⑦, taken out 2026-11-24), a counted item's 30 days (⑧), きょうのタイムライン (⑨) and ミニマム (⑩). Function
   // declarations and var, as the page may draw before this runs ----------
   var rt5Ready = false, rt5Rec = null;
-  var RT5_REWARD = "rtReward", RT5_REVIEW = "rtReview", RT5_REWARD_N = [3, 5, 7, 10, 14, 20, 30];
+  var RT5_REVIEW = "rtReview"; // (RT5_REWARD and its 日数: gone with ① ごほうび, 2026-12-12; what was set, settings rtReward, stays saved)
   function rt5Phrases(ws) { return ws.filter(Boolean).map((w, i, a) => el("span", { class: "phrase" }, keepUnits(w) + (i < a.length - 1 ? "・" : ""))); }
 
   // ④ はじめの日・おわりの日 (in ⋯): an item there only between them; one to come or gone by listed with its days and ⋯
@@ -62070,7 +62064,7 @@ ${parts.join("\n")}
     done.add(r.id); at[r.id] = Date.now();
     if (t) counts[r.id] = Math.max(num(counts[r.id]), t);
     putRtDay(d, done, at, counts, !!day?.rest, rt3SkipList(d), rt4NotesOf(d), [...rt5MiniList(d), r.id]);
-    cheerRt(d, was); rt2Mile(r.id, d, s0); rt3After(r.id, d, p3); rt5After(d, was); rt6Feel(d, was); // (その6 ⑩)
+    cheerRt(d, was); rt2Mile(r.id, d, s0); rt3After(r.id, d, p3); rt6Feel(d, was); // (その6 ⑩; rt5After, ① ごほうび: taken out, 2026-12-12)
     if (flashed === f0 && !inStep) flash(`「${oneLine(r.name)}」をミニでやりました（${rt5Mini(r)}）。連続は続きます`, () => toggleRoutine(r.id, d));
   }
   // a row's line: ミニでやった (⑩), ◯◯まで (④, the last two weeks of it); and its buttons, ミニでやった and 参考 (⑤)
@@ -62092,54 +62086,10 @@ ${parts.join("\n")}
   // パス stay パス, their rows saying おまもり as before (rt5Charmed)
   function rt5Charmed(r, d) { const x = rtDay(d); return !!(x && Array.isArray(x.charm) && x.charm.includes(r.id)) && rt3Skipped(r, d); }
 
-  // ① ごほうび (in the gear): something to look forward to once the days all were done come to a number, counted from the
-  // day it was set; reached, cheered, and 受け取った begins the count again. A card over the list while one is set
-  function rt5Reward() { const v = settings.get(RT5_REWARD); return { name: typeof v?.name === "string" ? v.name.trim() : "", n: RT5_REWARD_N.includes(num(v?.n)) ? num(v.n) : 0, from: isDay(v?.from || "") ? v.from : "", got: Array.isArray(v?.got) ? v.got : [] }; }
-  function rt5RewardCount(w = rt5Reward()) {
-    if (!w.n || !w.from || !w.name) return 0;
-    const list = sortedRoutines();
-    let n = 0;
-    for (let d = w.from, i = 0; d <= todayKey && i < 2000; d = addDays(d, 1), i++) if (rtDayState(d, list).all) n++;
-    return n;
-  }
-  function rt5After(date, was) {
-    if (!rt5Ready || was || !rtDayState(date).all) return;
-    const w = rt5Reward();
-    if (!w.n || !w.name || date < w.from || rt5RewardCount(w) !== w.n) return;
-    const f = flashed ? String(flashed.msg) : "";
-    flash((f ? `${f}。` : "") + `ごほうびの「${w.name}」まで、ぜんぶできた日が ${w.n} 日たまりました`);
-  }
-  function renderRt5Reward() {
-    const card = $("rt5RewardCard");
-    if (!card) return;
-    const w = rt5Reward();
-    card.hidden = !w.n || !w.name;
-    if (card.hidden) return;
-    const c = Math.min(w.n, rt5RewardCount(w)), done = c >= w.n;
-    setChildren(card, el("div", { class: "card-head row-between" }, el("span", {}, "ごほうび"), el("span", { class: "muted small" }, keepUnits(`ぜんぶできた日 ${c} / ${w.n} 日`))),
-      el("div", { class: "rt5-reward" + (done ? " won" : "") },
-        el("p", { class: "rt5-reward-name" }, done ? `ごほうびの日です：${w.name}` : w.name),
-        done ? null : el("div", { class: "bar-track", role: "img", "aria-label": `ぜんぶできた日 ${c} / ${w.n} 日` }, el("i", { style: `width:${Math.round((c / w.n) * 100)}%` })),
-        el("p", { class: "sub" }, done ? "おめでとうございます。受け取ったら、また数えはじめます。" : keepUnits(`あと ${w.n - c} 日、ぜんぶできたら`)),
-        done ? el("div", { class: "label-tools" }, el("button", { type: "button", class: "btn sm", onclick: () => rt5RewardGot() }, "受け取った")) : null));
-  }
-  function rt5RewardGot() {
-    const w = rt5Reward(), was = settings.get(RT5_REWARD) ? { ...settings.get(RT5_REWARD) } : null;
-    act(() => settings.set(RT5_REWARD, { name: w.name, n: w.n, from: rtDayState(todayKey).all ? addDays(todayKey, 1) : todayKey, got: [{ name: w.name, n: w.n, on: todayKey }, ...w.got].slice(0, 20), updatedAt: Date.now() }));
-    setTimeout(celebrate, 150);
-    flash(`「${w.name}」を受け取りました。また数えはじめます`, () => { if (was) act(() => settings.set(RT5_REWARD, was)); });
-  }
-  function renderRt5RewardSet() {
-    const f = $("rt5RewardName");
-    if (!f) return;
-    const w = rt5Reward();
-    if (document.activeElement !== f) f.value = w.name;
-    $("rt5RewardN").value = String(w.n || 10);
-    $("rt5RewardStop").hidden = !w.n;
-    $("rt5RewardGo").textContent = w.n ? "変える" : "始める";
-    setChildren($("rt5RewardFoot"), w.n ? `いま：ぜんぶできた日が ${w.n} 日たまったら「${w.name}」（${fmtMD(w.from)}から数えて ${Math.min(w.n, rt5RewardCount(w))} 日）。` : "ぜんぶできた日が決めた日数たまったら、ごほうびの日として知らせます。",
-      w.got.length ? ` これまで：${w.got.slice(0, 3).map((g) => `${fmtMD(g.on)} ${g.name}`).join("、")}` : "");
-  }
+  // (① ごほうび (in the gear: a ごほうび and the days all done to reach it; a card over the list counting them, said when
+  // reached, 受け取った beginning the count again; ごほうび・ぜんぶできた日・始める and the words under them): taken out at the
+  // user's call, 2026-12-12, tools/REMOVED.md. What was set, settings rtReward (its name, days, from and those received),
+  // stays saved; nothing reads it now)
 
   // ② 見なおし: an item there three weeks or more that is seldom done lately (under 30% of the last 30 days, ③ of the first
   // ten), offered 休止 or its settings; one done every day for 30 days and more, said to be settled, offered 休止 as 卒業.
@@ -62193,8 +62143,7 @@ ${parts.join("\n")}
     if (all) setTimeout(celebrate, 150);
     flash(`${hit.map((r) => `「${oneLine(r.name)}」`).join("")}にチェックしました` + (all ? `。${rtDayName(d)}のルーティーンをぜんぶできました` + (run >= 2 ? `（${run}日連続）` : "") : ""),
       () => putRtDay(d, back.done, back.at, back.counts, !!day?.rest));
-    rt5After(d, was);
-    rt6Feel(d, was); // (その6 ⑩)
+    rt6Feel(d, was); // (その6 ⑩; rt5After, ① ごほうび: taken out, 2026-12-12)
   }
   function rt5MicSync() {
     const b = $("rt5Mic");
@@ -62295,43 +62244,27 @@ ${parts.join("\n")}
     return { mini: mini || undefined, url: url || undefined, start: start || undefined, until: until || undefined };
   }
 
-  // the gear: ① ごほうび (③ おまもり: taken out, 2026-11-25)
-  function renderRt5Settings() {
-    renderRt5RewardSet();
-  }
+  // the gear: nothing of その5's now (① ごほうび: taken out, 2026-12-12; ③ おまもり: taken out, 2026-11-25)
+  function renderRt5Settings() {}
 
   // drawn with the page (renderRoutine)
   function rt5Render(list) {
     if (!rt5Ready) return;
-    draw(renderRt5Reward); draw(() => renderRt5Review(list)); draw(() => renderRt5Line(list)); draw(() => renderRt5Span(list)); draw(rt5MicSync);
-    if (sheetEl.open && settingsScope === "routine") draw(renderRt5Settings);
+    draw(() => renderRt5Review(list)); draw(() => renderRt5Line(list)); draw(() => renderRt5Span(list)); draw(rt5MicSync); // (① ごほうび's card: taken out, 2026-12-12)
   }
-  // made once: ① ② ⑨ under the day's list, ④ after 休止中, ⑥ by the day's count, ① in the gear
+  // made once: ② ⑨ under the day's list, ④ after 休止中, ⑥ by the day's count (① ごほうび, its card and its place in the gear:
+  // taken out at the user's call, 2026-12-12, tools/REMOVED.md)
   function rt5Build() {
-    if ($("rt5RewardCard")) return;
+    if ($("rt5ReviewCard")) return;
     const main = $("rtList").closest(".card");
-    main.after(el("div", { class: "card rt5-reward-card", id: "rt5RewardCard", hidden: true }), el("div", { class: "card", id: "rt5ReviewCard", hidden: true }),
+    main.after(el("div", { class: "card", id: "rt5ReviewCard", hidden: true }),
       el("div", { class: "card", id: "rt5LineCard", hidden: true }, el("div", { class: "card-head", id: "rt5LineHead" }, "きょうのタイムライン"), el("ol", { class: "rt5-line", id: "rt5Line" })));
     $("rtPausedCard").after(el("div", { class: "card", id: "rt5SpanCard", hidden: true }, el("div", { class: "card-head" }, "期間の外の項目"), el("ul", { class: "list", id: "rt5SpanList" })));
     const count = $("rtCount"), tools = el("span", { class: "rt5-head-tools" });
     count.replaceWith(tools);
     tools.append(el("button", { type: "button", class: "icon-btn rt5-mic", id: "rt5Mic", hidden: true, "aria-pressed": "false", "aria-label": "声でチェック（項目の名前を言う）", onclick: () => rt5Listen() }, icon("mic", 20)), count);
-    $("rt3RestList").nextElementSibling.after(
-      el("h3", { class: "group-head" }, "ごほうび"),
-      el("form", { class: "add", id: "rt5RewardForm", autocomplete: "off",
-        onsubmit: (ev) => {
-          ev.preventDefault();
-          const name = $("rt5RewardName").value.trim(), n = Number($("rt5RewardN").value), w = rt5Reward();
-          if (!name) { $("rt5RewardName").focus(); return; }
-          act(() => settings.set(RT5_REWARD, { name, n, from: w.n && w.from ? w.from : todayKey, got: w.got, updatedAt: Date.now() }));
-          flash(`ぜんぶできた日が ${n} 日たまったら「${name}」にします`);
-          renderRt5RewardSet();
-        } },
-        el("label", { class: "flabel", for: "rt5RewardName" }, "ごほうび"), el("div", { class: "ffield" }, el("input", { type: "text", id: "rt5RewardName", maxlength: 30 })),
-        el("label", { class: "flabel", for: "rt5RewardN" }, "ぜんぶできた日"), el("div", { class: "ffield" }, el("select", { id: "rt5RewardN" }, RT5_REWARD_N.map((n) => el("option", { value: String(n) }, `${n}日`)))),
-        el("div", { class: "actions" }, el("button", { type: "button", class: "btn ghost", id: "rt5RewardStop", hidden: true, onclick: () => { const was = settings.get(RT5_REWARD) ? { ...settings.get(RT5_REWARD) } : null; act(() => settings.set(RT5_REWARD, { ...rt5Reward(), n: 0, updatedAt: Date.now() })); flash("ごほうびをやめました", () => { if (was) act(() => settings.set(RT5_REWARD, was)); }); renderRt5RewardSet(); } }, "やめる"),
-          el("button", { class: "btn", type: "submit", id: "rt5RewardGo" }, "始める"))),
-      el("p", { class: "group-foot", id: "rt5RewardFoot" })); // (③ おまもり, after it: taken out at the user's call, 2026-11-25)
+    // (① ごほうび in the gear, after お休みの予定 (ごほうび・ぜんぶできた日・やめる・始める and the words under them): taken out at
+    // the user's call, 2026-12-12, tools/REMOVED.md; ③ おまもり, after it: taken out, 2026-11-25)
   }
   rt5Build();
   rt5Ready = true;

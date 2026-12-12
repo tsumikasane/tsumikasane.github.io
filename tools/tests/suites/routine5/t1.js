@@ -101,7 +101,8 @@ async function putBack(p, kept) {
   ok(r2.until === "2026-11-25" && r2.mini === "5語だけ" && !r2.url && (await rowText(p, "r2")).includes("11/25まで"), "④⑩ saved from ⋯", { r2, t: await rowText(p, "r2") });
   // ③ おまもり in the gear: none (taken out)
   await p.click("#rtSettings"); await p.waitForTimeout(400);
-  ok(!(await p.$("#rt5CharmN")) && !(await p.evaluate(() => document.getElementById("rtGroup").textContent.includes("おまもり"))) && await shown(p, "#rt5RewardForm"), "① in the gear (③ おまもり taken out: not there)");
+  // (① ごほうび in the gear: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
+  ok(!(await p.$("#rt5CharmN")) && !(await p.evaluate(() => document.getElementById("rtGroup").textContent.includes("おまもり"))) && !(await p.$("#rt5RewardForm")) && !(await p.evaluate(() => /ごほうび|ぜんぶできた日が決めた/.test(document.getElementById("rtGroup").innerText))), "① ③ in the gear: neither there (ごほうび taken out 2026-12-12, おまもり 2026-11-25)");
   await p.keyboard.press("Escape"); await p.waitForTimeout(400);
   ok(!p.errs.length, "no errors (1)", p.errs);
   // ③ a day made パス by おまもり before it was taken out: パス as before, its row saying おまもり (what it set, kept)
@@ -115,20 +116,17 @@ async function putBack(p, kept) {
   }
   await p.close();
 
-  // ① ごほうび: two items done 11/13 and 11/14; today all done makes 3 → ごほうびの日
+  // ① ごほうび: taken out at the user's call (2026-12-12, tools/REMOVED.md). One set before (ケーキ at 3 days, 2 done): no card
+  // over the list, nothing said when the days all done reach it, nothing in the gear; what was set stays saved as it was
   p = await open(b, D.reward());
-  ok((await txt(p, "#rt5RewardCard")).includes("ぜんぶできた日2/3日") && (await txt(p, "#rt5RewardCard")).includes("ケーキ"), "① 2 / 3", await txt(p, "#rt5RewardCard"));
+  ok(!(await p.$("#rt5RewardCard")) && !(await p.evaluate(() => /ごほうび|ケーキ/.test(document.getElementById("sec-routine").innerText))), "① (taken out) no card over the list", await txt(p, "#sec-routine"));
   await row(p, "a1").locator(".check").click(); await p.waitForTimeout(200);
   await row(p, "a2").locator(".check").click(); await p.waitForTimeout(300);
-  ok((await toast(p)).includes("ごほうびの「ケーキ」まで、ぜんぶできた日が3日たまりました") && (await txt(p, "#rt5RewardCard")).includes("ごほうびの日です：ケーキ"), "① reached, cheered", await toast(p));
-  await p.locator("#rt5RewardCard button", { hasText: "受け取った" }).click(); await p.waitForTimeout(300);
+  ok(!(await toast(p)).includes("ごほうび") && (await day(p))?.done?.length === 2 && !(await p.$("#rt5RewardCard")), "① (taken out) the days all done reaching it: nothing said of it, the day checked as before", await toast(p));
   const w = (await ls(p, "settings")).find((x) => x.id === "rtReward");
-  ok(w.from === "2026-11-16" && w.got?.[0]?.on === D.DAY && (await txt(p, "#rt5RewardCard")).includes("ぜんぶできた日0/3日"), "① 受け取った: counted again from tomorrow", w);
-  // ① set from the gear
+  ok(w && w.name === "ケーキ" && w.n === 3 && w.from === "2026-11-13" && Array.isArray(w.got) && !w.got.length, "① (taken out) what was set: kept as it was", w);
   await p.click("#rtSettings"); await p.waitForTimeout(400);
-  await p.fill("#rt5RewardName", "映画"); await p.selectOption("#rt5RewardN", "5"); await p.click("#rt5RewardGo"); await p.waitForTimeout(300);
-  const w2 = (await ls(p, "settings")).find((x) => x.id === "rtReward");
-  ok(w2.name === "映画" && w2.n === 5 && w2.from === "2026-11-16" && w2.got.length === 1, "① changed in the gear", w2);
+  ok(!(await p.$("#rt5RewardForm")) && !(await p.$("#rt5RewardName")) && !(await p.evaluate(() => /ごほうび|ぜんぶできた日が決めた/.test(document.getElementById("rtGroup").innerText))), "① (taken out) nothing in the gear: ごほうび・ぜんぶできた日・始める and the words under them");
   ok(!p.errs.length, "no errors (2)", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");
