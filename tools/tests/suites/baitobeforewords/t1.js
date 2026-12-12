@@ -1,6 +1,6 @@
 // バイト (the user's call, 2026-12-12: 「「シフトの始まる前に、時刻とバイト先をお知らせします（この先7日のシフト）。」の
 // 文言を削除して」): バイトの設定's 出勤前のお知らせ shows no such words while off, its foot hidden, and no gap: its switch
-// and いつ, then シフト希望の締め切り, spaced as another group (1週間の上限's field, then 月の目標 (週のはじめのお知らせ's words, then 月の時間・週の日数の上限, till it was taken out, 2026-12-12; ページに出すカード before that), 締め日のお知らせ till it was taken out, 2026-12-12).
+// and いつ, then 1週間の上限 (シフト希望の締め切り till it was taken out, 2026-12-12), spaced as another group (1週間の上限's field, then 月の目標 (週のはじめのお知らせ's words, then 月の時間・週の日数の上限, till it was taken out, 2026-12-12; ページに出すカード before that), 締め日のお知らせ till it was taken out, 2026-12-12).
 // Kept: the switch (お知らせ) and いつ; turned on, it is saved (after a reload too) and the foot says how it is sent;
 // turned off again, the foot is hidden again. 320 wide and dark too; no errors; the real notification server never asked.
 const { chromium } = require("playwright");
@@ -26,7 +26,7 @@ async function device(b, o = {}) {
 }
 const look = (p) => p.evaluate((src) => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), pay = h("出勤前のお知らせ"), week = h("シフト希望の締め切り");
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), pay = h("出勤前のお知らせ"), week = h("1週間の上限") /* (シフト希望の締め切り, till it was taken out, 2026-12-12) */;
   const form = document.getElementById("bt2BeforeForm"), af = document.getElementById("bt2BeforeFoot");
   const wf = document.getElementById("bt11WeekFoot"), cut = h("月の目標"), oa = document.getElementById("bt3WeekForm") /* (1週間の上限's field, then 月の目標; 週のはじめのお知らせ's words, then 月の時間・週の日数の上限 (ページに出すカード till 2026-12-12), till it was taken out, 2026-12-12) */; // (締め日のお知らせ till 2026-12-12, tools/REMOVED.md)
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
@@ -46,8 +46,8 @@ const look = (p) => p.evaluate((src) => {
   const s1 = await look(p);
   ok(s1.open && !s1.words && s1.hidden && s1.foot === "", "1. no 「シフトの始まる前に、時刻とバイト先をお知らせします（この先7日のシフト）。」; the foot hidden", s1);
   ok(s1.kept, "1. お知らせ・いつ kept", s1);
-  // 2. no gap: its switch and いつ, then シフト希望の締め切り, spaced as the others
-  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. its switch, then シフト希望の締め切り: spaced as the others", s1);
+  // 2. no gap: its switch and いつ, then 1週間の上限 (シフト希望の締め切り: taken out, 2026-12-12), spaced as the others
+  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. its switch, then 1週間の上限: spaced as the others", s1);
   // 3. on: saved (after a reload too); the foot says how it is sent, not the words taken out
   await p.click("#bt2BeforeOn"); await wait(p, 800);
   const s3 = await look(p), v3 = await setting(p, "bt2Before");

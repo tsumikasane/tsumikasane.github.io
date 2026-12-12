@@ -36,11 +36,11 @@ async function putBack(p, kept) {
   ok((await ls(p, "shifts")).find((x) => x.id === "tz1").tentative === true && (await txt(p, "#bt16Tent")).startsWith("まだ仮のシフト（2）"), "② (put back as it was kept: 仮 again)", await txt(p, "#bt16Tent"));
   await p.click("#bt16FixAll"); await p.waitForTimeout(400);
   ok(!(await ls(p, "shifts")).some((x) => x.tentative) && (await p.isHidden("#bt16Tent")), "② all 確定");
-  // ④ 出した: the 締め切り's お知らせ quiet; 取り消す
+  // ④ 出した; 取り消す (the 締め切り's お知らせ, その2 ⑨: taken out at the user's call, 2026-12-12: none either way)
   await p.click("#bt16AskBtn"); await p.waitForTimeout(400);
   ok((await setting(p, "bt16")).asked["2026-12"] === "2026-11-20" && !(await tags(p)).includes("bt2-ask:2026-11-25") && (await txt(p, "#bt16Asked")) === "12月のシフト希望：出しました（11/20） 取り消す", "④ given: " + (await txt(p, "#bt16Asked")));
   await p.click("#bt16AskBtn"); await p.waitForTimeout(400);
-  ok(!("2026-12" in (await setting(p, "bt16")).asked) && (await tags(p)).includes("bt2-ask:2026-11-25"), "④ taken back");
+  ok(!("2026-12" in (await setting(p, "bt16")).asked) && !(await tags(p)).some((t) => t.startsWith("bt2-ask")) && (await txt(p, "#bt16Asked")) === "12月のシフト希望：まだ出していません（締め切り 11月25日（水）） 出した", "④ taken back (no お知らせ: taken out 2026-12-12): " + (await txt(p, "#bt16Asked")));
   // ① ページに出すカード taken out at the user's call (2026-12-12, tools/REMOVED.md): no way from the page's foot to the cards, none
   // in the settings; what was put away (これから届くお知らせ) stays saved
   ok(!(await p.$("#bt16CardsLink")) && !(await p.$("#bt16CardsBox")) && JSON.stringify((await setting(p, "bt16")).hide) === JSON.stringify(["bt10AlarmsCard"]), "① no カードを選ぶ; kept: " + JSON.stringify((await setting(p, "bt16")).hide));

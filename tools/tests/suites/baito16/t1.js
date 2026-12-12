@@ -36,7 +36,9 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   const by = (t) => al.find((a) => a[0] === t);
   ok(!al.some((a) => a[0].startsWith("bt16-tent")), "② 仮のシフトのたしかめ: none (taken out 2026-12-12; tentChk stays saved on)", al);
   ok(!al.some((a) => a[0].startsWith("bt16-pass")), "③ 定期券の期限のお知らせ: none", al);
-  ok(!!by("bt2-ask:2026-11-25"), "④ the 締め切り's お知らせ, not yet given");
+  // (④'s 締め切りのお知らせ, その2 ⑨: taken out with シフト希望の締め切り at the user's call, 2026-12-12, tools/REMOVED.md: none,
+  // though bt2Ask stays saved on; ④'s card, above, stays)
+  ok(!al.some((a) => a[0].startsWith("bt2-ask")), "④ (その2 ⑨'s お知らせ: taken out, 2026-12-12) none", al);
   // (⑤ in その7's そろそろ家を出る時刻です, 16:20 with 10 分前に着く: went with 家を出る時刻と、前の晩のお知らせ at the user's call,
   // 2026-12-12, tools/REMOVED.md; ⑤ on 次のバイト, above, stays)
   ok(!al.some((a) => a[0].startsWith("bt7-go")), "⑤ (その7's お知らせ: taken out, 2026-12-12) none", al);
