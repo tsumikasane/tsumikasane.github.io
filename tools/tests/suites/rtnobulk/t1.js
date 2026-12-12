@@ -27,7 +27,7 @@ const look = (p) => p.evaluate(() => {
     bulkDlg: !!document.getElementById("rt6BulkAsk") || !!document.getElementById("rt6BulkText"),
     tools: tools && tools.classList.contains("rt6-add-tools") ? [...tools.querySelectorAll("button")].map((b) => (vis(b) ? "" : "hidden:") + b.textContent.trim()) : null,
     form: vis(document.getElementById("rtName")) && vis(document.querySelector("#rtForm button[type=submit]")), placeholder: document.getElementById("rtName")?.placeholder ?? null,
-    rows: [...document.querySelectorAll("#rtList > li[data-rt]")].map((li) => (li.querySelector(".rt4-emoji")?.textContent.trim() || "") + (li.querySelector(".rt-name")?.value ?? "")),
+    rows: [...document.querySelectorAll("#rtList > li[data-rt]")].map((li) => ({ "#lc-droplet": "💧", "#lc-flower-2": "🧘" }[li.querySelector(".rt4-emoji svg.lc use")?.getAttribute("href")] || li.querySelector(".rt4-emoji")?.textContent.trim() || "") + (li.querySelector(".rt-name")?.value ?? "")),
     wide: document.documentElement.scrollWidth > innerWidth };
 });
 async function device(b, hm = "10:00") {

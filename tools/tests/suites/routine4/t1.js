@@ -30,8 +30,10 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   let p = await open(b);
   await p.screenshot({ path: "routine4-top.png" });
 
-  // ② 絵文字 beside the name, in the week's table and 項目ごとの記録
-  ok((await row(p, "r1").locator(".rt4-emoji").textContent()) === "🧘" && (await p.locator("#rtWeek tbody th").first().textContent()) === "🧘 ストレッチ" && flat(await stat(p, 0).innerText()).startsWith("🧘ストレッチ"), "② 🧘 on the row, the week, the record");
+  // ② 絵文字 beside the name, in the week's table and 項目ごとの記録 (drawn as its Lucide icon, 2026-12-12: 🧘 the flower)
+  const ico = (loc) => loc.locator("svg.lc use").first().getAttribute("href");
+  ok((await ico(row(p, "r1").locator(".rt4-emoji"))) === "#lc-flower-2" && (await ico(p.locator("#rtWeek tbody th").first())) === "#lc-flower-2" && (await p.locator("#rtWeek tbody th").first().textContent()) === "ストレッチ"
+    && (await ico(stat(p, 0).locator(".rt-stat-name"))) === "#lc-flower-2" && flat(await stat(p, 0).innerText()).startsWith("ストレッチ"), "② 🧘 (its icon) on the row, the week, the record");
   // ⑩ ToDo done today: checked by it
   ok((await row(p, "r3").getAttribute("class")).includes("auto") && (await rowText(p, "r3")).includes("ToDoを1つ終えたのでチェック"), "⑩ checked by a ToDo done today", await rowText(p, "r3"));
   // ④ ふだんの時刻, ⑤ 定着度, ③ the last ひとこと
@@ -71,8 +73,8 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(!(await p.$("#rt4Share")) && !(await p.$("#rt4SendDay")) && !(await p.$("#rt4SendWeek")) && !/きょうのルーティーンを文字で送る|この日のルーティーンを文字で送る|この1週間を文字で送る|きょうを画像で送る|この日を画像で送る|この月を画像で送る|きょうを日記に書き足す|この日を日記に書き足す/.test(page1) && page1.includes("項目ごとの記録"), "① 文字で送る and the row beside it: gone", page1.match(/きょうのルーティーンを文字で送る|この日のルーティーンを文字で送る|この1週間を文字で送る|きょうを画像で送る|この日を画像で送る|この月を画像で送る|きょうを日記に書き足す|この日を日記に書き足す/)?.[0]);
   // ② 絵文字 in ⋯
   await row(p, "r4").locator(".rt-opts").click(); await p.waitForTimeout(400);
-  await p.locator(".rt4-emoji-pick", { hasText: "💧" }).click(); await p.click("#recSave"); await p.waitForTimeout(500);
-  ok((await item(p, "r4")).emoji === "💧" && (await row(p, "r4").locator(".rt4-emoji").textContent()) === "💧", "② 💧 picked", await item(p, "r4"));
+  await p.locator('.rt4-emoji-pick[aria-label="絵文字 しずく"]').click(); await p.click("#recSave"); await p.waitForTimeout(500);
+  ok((await item(p, "r4")).emoji === "💧" && (await ico(row(p, "r4").locator(".rt4-emoji"))) === "#lc-droplet", "② 💧 picked (its icon on the row)", await item(p, "r4"));
   // ⑥ the 12 weeks' squares pressed; 期間でまとめてチェック
   await stat(p, 3).locator(".rt2-grid-btn").click(); await p.waitForTimeout(300);
   await p.locator('#rtStats .rt2-grid[data-id="r4"] [data-d="2026-11-12"]').click(); await p.waitForTimeout(300);
@@ -89,9 +91,9 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   // ⑦ この月のチェック表
   await p.click("#rt4PrintBtn"); await p.waitForTimeout(300);
   const pr = await p.evaluate(() => window.__printed);
-  ok(pr && pr.includes("2026年11月のルーティーン") && pr.includes("🧘 ストレッチ") && pr.includes("✓") && pr.includes("ぜんぶ"), "⑦ the month's チェック表", (pr || "").slice(0, 120));
-  const tb = await p.evaluate(() => ({ cols: document.querySelectorAll("#rt4Print thead th").length, rows: document.querySelectorAll("#rt4Print tbody tr").length, r2: [...document.querySelectorAll("#rt4Print tbody tr")][1]?.innerText.replace(/\s+/g, "") }));
-  ok(tb.cols === 32 && tb.rows === 4 && tb.r2.startsWith("📖読書") && tb.r2.endsWith("6"), "⑦ 30 days and 計, an item a row", tb);
+  ok(pr && pr.includes("2026年11月のルーティーン") && pr.includes("ストレッチ") && !pr.includes("🧘") && pr.includes("✓") && pr.includes("ぜんぶ"), "⑦ the month's チェック表", (pr || "").slice(0, 120));
+  const tb = await p.evaluate(() => ({ cols: document.querySelectorAll("#rt4Print thead th").length, rows: document.querySelectorAll("#rt4Print tbody tr").length, r2: [...document.querySelectorAll("#rt4Print tbody tr")][1]?.innerText.replace(/\s+/g, ""), r2ico: [...document.querySelectorAll("#rt4Print tbody tr")][1]?.querySelector("th svg.lc use")?.getAttribute("href") }));
+  ok(tb.cols === 32 && tb.rows === 4 && tb.r2.startsWith("読書") && tb.r2ico === "#lc-book-open" && tb.r2.endsWith("6"), "⑦ 30 days and 計, an item a row (📖 its icon)", tb);
   await p.evaluate(() => { document.querySelector("#rt4Print")?.remove(); });
   ok(!p.errs.length, "no errors", p.errs);
   await p.screenshot({ path: "routine4-after.png", fullPage: true });
