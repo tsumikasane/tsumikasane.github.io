@@ -1,0 +1,75 @@
+// バイト (the user's call, 2026-12-12: 「バイトの設定の「勤務と勤務のあいだ これより短いと知らせる 時間 前の日の勤務の終わりから
+// 次の勤務までが、この時間より短いと、勤務の一覧に出ます（11時間がめやすです。空にすると出しません）。」機能を削除して」):
+// バイトの設定 has no 勤務と勤務のあいだ (its heading, これより短いと知らせる・時間 and words), and no gap where it was:
+// 休憩の目安, then 週のはじめのお知らせ, spaced as the other groups. A shift put in soon after another: it goes in, and
+// 「前の勤務の終わりから ○ です。休む時間が ○ 時間より短くなります」 is not said. Kept: the hours saved (gap) stay when
+// another setting is changed. 320 wide and dark too; no errors; the real notification server never asked.
+const { chromium } = require("playwright");
+const { P, at, phone, seed, addShift } = require("./lib");
+let fails = 0;
+const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
+const today = "2026-11-26", T0 = Date.parse("2026-11-01T09:00:00+09:00");
+const JOBS = [{ id: "j1", name: "例のバイト先", wage: 1000, fare: 0, cutoff: 0, payday: 25 }];
+const SHIFTS = [{ id: "a1", jobId: "j1", date: "2026-11-27", start: "17:00", end: "23:00", rest: 0, createdAt: T0 }];
+const BT11 = { id: "bt11", gap: 8, weekOn: false, weekAt: "08:00", updatedAt: T0 };
+const wait = (p, ms) => p.waitForTimeout(ms);
+const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
+const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === id);
+const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.textContent || "", sel);
+async function device(b, o = {}) {
+  const p = await phone(b, at("12:00", today), { deviceScaleFactor: 1, ...o });
+  p.real = [];
+  await p.context().addInitScript(() => { window.__pushServer = "https://push.example.test"; });
+  await p.context().route("https://push.example.test/**", (r) => r.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
+  await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
+  await seed(p, { shifts: SHIFTS, settings: [{ id: "jobs", items: JOBS, updatedAt: T0 }, BT11] }, "money");
+  await p.evaluate((P) => localStorage.setItem(P + "moneyPart", "job"), P); await p.reload(); await wait(p, 900);
+  return p;
+}
+// the settings around where it was
+const look = (p) => p.evaluate(() => {
+  const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), rest = document.getElementById("bt4RestForm"), week = h("週のはじめのお知らせ");
+  const wf = document.getElementById("bt11WeekFoot"), cut = h("締め日のお知らせ");
+  const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
+  return { open: !!dlg, ids: ["bt11Gap", "bt11GapForm"].filter((id) => document.getElementById(id)),
+    head: heads.some((x) => x.textContent.includes("勤務と勤務のあいだ")), words: !!dlg && /これより短いと|11時間がめやす|前の日の勤務の終わりから/.test(dlg.innerText),
+    kept: !!rest && !!week && !!document.getElementById("bt11WeekOn") && !!document.getElementById("bt11WeekAt") && !!wf && wf.textContent.length > 0,
+    after: !!rest && rest.nextElementSibling === week, gap: gap(rest, week), other: gap(wf, cut),
+    wide: document.documentElement.scrollWidth > innerWidth };
+});
+
+(async () => {
+  const b = await chromium.launch();
+  const p = await device(b);
+
+  // 1. バイトの設定: no 勤務と勤務のあいだ; 休憩の目安 and 週のはじめのお知らせ kept
+  await p.click("#moneySettings"); await wait(p, 600);
+  const s1 = await look(p);
+  ok(s1.open && !s1.ids.length && !s1.head && !s1.words, "1. no 勤務と勤務のあいだ (heading, これより短いと知らせる・時間, words)", s1);
+  ok(s1.kept, "1. 休憩の目安 and 週のはじめのお知らせ kept", s1);
+  // 2. no gap: 休憩の目安, then 週のはじめのお知らせ, spaced as the others
+  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 休憩の目安, then 週のはじめのお知らせ: spaced as the others", s1);
+  // 3. another setting changed (週のはじめのお知らせ's 時刻): the hours saved stay
+  await p.evaluate(() => { const i = document.getElementById("bt11WeekAt"); i.value = "07:30"; i.dispatchEvent(new Event("change", { bubbles: true })); });
+  await wait(p, 500);
+  await p.keyboard.press("Escape"); await wait(p, 400); await p.reload(); await wait(p, 900);
+  const s3 = await setting(p, "bt11");
+  ok(s3 && s3.weekAt === "07:30" && s3.gap === 8, "3. 週のはじめ's 時刻 saved; the hours saved (gap) kept", s3);
+  // 4. a shift put in 7 hours after another's end: it goes in; nothing said of the gap
+  await addShift(p, "2026-11-28", { start: "06:00", end: "09:00", rest: 0 });
+  const st = await txt(p, "#status"), nw = (await ls(p, "shifts")).find((x) => x.date === "2026-11-28");
+  ok(!!nw && nw.start === "06:00", "4. the shift went in", nw);
+  ok(!/前の勤務の終わりから|休む時間が/.test(st), "4. nothing said of the gap: " + st);
+  ok(!p.errs.length && !p.real.length, "4. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
+  await p.context().close();
+
+  // 5. 320 wide, dark: the same, no sideways scroll
+  const q = await device(b, { viewport: { width: 320, height: 640 }, colorScheme: "dark" });
+  await q.click("#moneySettings"); await wait(q, 600);
+  const s5 = await look(q);
+  ok(s5.open && !s5.ids.length && !s5.head && !s5.words && s5.kept && s5.after && Math.abs(s5.gap - s5.other) <= 1 && !s5.wide, "5. 320 wide, dark: none, no gap, no sideways scroll", s5);
+  ok(!q.errs.length && !q.real.length, "5. no errors; the real notification server never asked", { errs: q.errs, real: q.real });
+  await b.close();
+  console.log(fails ? `FAIL ${fails}` : "ALL OK"); process.exit(fails ? 1 : 0);
+})().catch((e) => { console.log("FAIL Error " + e.message); process.exit(1); });

@@ -1,5 +1,5 @@
 // バイト その11 ①④⑦⑧⑨⑩: what is pressed and typed (⑥ 時刻を変える went with その9 ⑩ 選ぶ: 2026-11-19, the user's call;
-// ⑦ 勤務表を印刷 and ⑧ .ics with the month's list of shifts: 2026-11-26)
+// ⑦ 勤務表を印刷 and ⑧ .ics with the month's list of shifts: 2026-11-26; ① 勤務と勤務のあいだ: 2026-12-12, not there)
 process.env.URL0 = process.env.URL0 || "http://localhost:8862/";
 const { chromium } = require("playwright");
 const { P, at, phone, seed, addShift } = require("./lib");
@@ -21,16 +21,15 @@ const shift = async (p, id) => (await ls(p, "shifts")).find((x) => x.id === id);
   // ⑦ 勤務表を印刷, ⑧ カレンダーに入れる（.ics）: taken out with the month's list at the user's call (2026-11-26,
   // tools/REMOVED.md)
   ok(!(await p.$("#bt11PrintBtn")) && !(await p.$("#bt11Ics")) && !(await p.$("#bt11Print")), "⑦⑧ gone");
-  // ① a shift 10 時間 after 塾's: said as it goes in, from シフトを追加 (the form under the month taken out at the user's call, 2026-11-30, tools/REMOVED.md; on its row too, till the
-  // month's list was taken out, 2026-11-26)
+  // ① a shift 10 時間 after 塾's: was said as it goes in, from シフトを追加 (the form under the month taken out at the user's call, 2026-11-30, tools/REMOVED.md; on its row too, till the
+  // month's list was taken out, 2026-11-26); ① 勤務と勤務のあいだ taken out at the user's call, 2026-12-12: not said now, and it still goes in
   await p.clock.setFixedTime(at("12:01", today)); // (the one put in last, by its time)
   await addShift(p, "2026-11-18", { job: "j1", start: "07:00", end: "10:00", rest: 0 });
-  ok((await txt(p, "#status")).includes("前の勤務の終わりから 10 時間です。休む時間が 11 時間より短くなります"), "① said: " + (await txt(p, "#status")));
+  ok(!(await txt(p, "#status")).includes("前の勤務の終わりから") && !(await txt(p, "#status")).includes("休む時間が"), "① not said: " + (await txt(p, "#status")));
   const nw = (await ls(p, "shifts")).find((x) => x.date === "2026-11-18");
   ok(!!nw, "① it went in");
   await p.click("#moneySettings"); await p.waitForTimeout(500);
-  await p.fill("#bt11Gap", "9"); await p.dispatchEvent("#bt11Gap", "change"); await p.waitForTimeout(300);
-  ok((await setting(p, "bt11")).gap === 9, "① 9 時間 kept");
+  ok(!(await p.$("#bt11Gap")) && !(await p.$("#bt11GapForm")), "① the hours: no more to set");
   // ⑨ 塾 in ピンク
   await p.selectOption('#jobForms [data-job="j2"] [data-f="color"]', "pink"); await p.waitForTimeout(600);
   ok((await setting(p, "jobs")).items.find((j) => j.id === "j2").color === "pink" && /--lc-pink/.test(await p.getAttribute('#jobForms [data-job="j2"] .bt11-swatch', "style")), "⑨ pink");
@@ -39,7 +38,7 @@ const shift = async (p, id) => (await ls(p, "shifts")).find((x) => x.id === id);
   const s = await setting(p, "bt11");
   ok(s.weekOn === false && !(await p.evaluate(() => window.__bt11.alarms(Date.now()).some((a) => /^bt11-(week|leave)/.test(a.tag)))), "④⑩ off");
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
-  // (① at 9 時間 on the rows, ⑨ the rows in pink: went with the month's list, 2026-11-26)
+  // (① on the rows, ⑨ the rows in pink: went with the month's list, 2026-11-26)
   ok(/--lc-pink/.test(await p.evaluate(() => [...document.querySelectorAll("#jobSum .job-block")].find((x) => x.innerText.includes("塾"))?.getAttribute("style") || "")), "⑨ 塾's block in pink");
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();

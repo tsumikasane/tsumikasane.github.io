@@ -18,7 +18,8 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   const wx = await txt(p, "#bt3Next .bt11-wx");
   ok(wx === "家に着くのは 23:30 ごろ" && !(await p.$("#bt3Next .bt11-wx p.warn")) && !(await txt(p, "#bt3Next")).includes("行き"), "② home at 23:30 alone: " + wx);
   // ① 前の勤務から 8 時間（短め） on a shift's row: went with the month's list at the user's call (2026-11-26,
-  // tools/REMOVED.md); said as a shift goes in (t2)
+  // tools/REMOVED.md); ① 勤務と勤務のあいだ itself (the setting and the words as a shift goes in): taken out at the user's call,
+  // 2026-12-12 (t2, baitonogap)
   // ③ シフト希望とのちがい (11月のシフト希望とくらべると…, and シフト希望では × on a row): taken out with the month's list
   ok(!(await p.$("#bt11AskSum")) && !(await p.$("#shiftList")) && !(await p.$("#shiftCard")), "③ gone, with the month's list");
   // ⑤ 休業手当: 8〜10月 12 回 × 5,300 円 → 平均賃金 3,180 円（日数で割ると 691 円）→ 6割 1,908 円
@@ -41,11 +42,11 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   ok(!al.some((a) => a.tag.startsWith("bt11-leave")), "⑩ none");
   ok((by("bt7-eve:2026-11-16")?.body || "").endsWith("雨の予報です。傘を持っていきましょう") && (by("bt7-go:g1:2026-11-16:17:00")?.body || "").endsWith("雨の予報です。傘を持っていきましょう"), "② in その7's: " + JSON.stringify([by("bt7-eve:2026-11-16"), by("bt7-go:g1:2026-11-16:17:00")]));
   ok(!(by("bt7-eve:2026-11-17")?.body || "").includes("傘"), "② not on a day without rain");
-  // ①④⑨⑩ the settings
+  // ④⑨⑩ the settings (① 勤務と勤務のあいだ: taken out at the user's call, 2026-12-12: not there)
   await p.click("#moneySettings"); await p.waitForTimeout(500);
-  const f = await p.evaluate(() => ({ gap: document.getElementById("bt11Gap").value, week: document.getElementById("bt11WeekOn").checked, at: document.getElementById("bt11WeekAt").value,
+  const f = await p.evaluate(() => ({ gap: !!document.getElementById("bt11Gap") || [...document.querySelectorAll("dialog[open] h3")].some((h) => h.textContent.includes("勤務と勤務のあいだ")), week: document.getElementById("bt11WeekOn").checked, at: document.getElementById("bt11WeekAt").value,
     color: document.querySelector('#jobForms [data-job="j1"] [data-f="color"]').value, sw: document.querySelector('#jobForms [data-job="j1"] .bt11-swatch').getAttribute("style") }));
-  ok(f.gap === "11" && f.week && f.at === "08:00" && f.color === "blue" && /--lc-blue/.test(f.sw), "①④⑨⑩ the settings: " + JSON.stringify(f));
+  ok(f.gap === false && f.week && f.at === "08:00" && f.color === "blue" && /--lc-blue/.test(f.sw), "①(gone)④⑨⑩ the settings: " + JSON.stringify(f));
   ok((await txt(p, "#bt11WeekFoot")).length > 0 && !(await p.$("#bt11LeaveOn")) && !(await p.$("#bt11LeaveFoot")), "④ said, ⑩ gone");
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
