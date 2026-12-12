@@ -1,7 +1,7 @@
 // 運動's gear, 週の目標 (the user's call, 2026-12-08, asked twice: 「運動ページの設定の「運動のページの「今週の運動」で、運動した日
 // を数えます。」の文言を削除して」, tools/REMOVED.md): the words not said, and their line takes no room (運動のお知らせ's head next
 // after 運動する日's field, as far under it as 歩数's head under 月の距離目標's field). The heads, 運動する日 and its 8 choices as
-// they were. 「週に何日運動するか、目標を決める」 on 運動's page opens the gear; 週 3 日 picked is the goal, and 運動's 今週の運動
+// they were. 「週の目標を決める」 (「週に何日運動するか、目標を決める」 until 2026-12-12) on 運動's page opens the gear; 週 3 日 picked is the goal, and 運動's 今週の運動
 // counts the days as before (2 / 3 日, あと 1 日); kept as the gear opens again. At 320px nothing out sideways; no errors; the
 // real notification server never asked
 const { chromium } = require("playwright");
@@ -48,10 +48,10 @@ const close = async (p) => { await p.click("#sheetDone").catch(() => {}); await 
   await p.evaluate((P) => localStorage.setItem(P + "dietPart", "workout"), P);
   await p.reload(); await p.waitForTimeout(1200);
   const card0 = await txt(p, "#dt5WoGoal") || "";
-  ok(/^今週の運動 2 日/.test(card0) && card0.includes("週に何日運動するか、目標を決める"), "0. 運動's 今週の運動: 2 日, no goal yet", card0);
+  ok(/^今週の運動 2 日/.test(card0) && card0.includes("週の目標を決める"), "0. 運動's 今週の運動: 2 日, no goal yet", card0);
 
-  // 1. 「週に何日運動するか、目標を決める」: the gear, the words not said, anywhere
-  await p.click('#dt5WoGoal button:has-text("週に何日運動するか、目標を決める")'); await p.waitForTimeout(700);
+  // 1. 「週の目標を決める」: the gear, the words not said, anywhere
+  await p.click('#dt5WoGoal button:has-text("週の目標を決める")'); await p.waitForTimeout(700);
   let g = await gear(p);
   ok(g.shown && await p.isVisible("#dt5WoDays"), "1. 目標を決める: the gear, 運動する日 in it", g.shown);
   ok(!GONE.test(g.text) && !GONE.test(await p.evaluate(() => document.body.innerText)), "1. 「運動のページの「今週の運動」で、運動した日を数えます。」: not said", g.text.slice(-200));

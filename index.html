@@ -5637,6 +5637,7 @@ ul.list > li.btn-row { padding: 0; }
 .dt5-card-foot { margin: 0; padding: 4px var(--space-2) 12px; }
 .dt5-rm .num { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dt5-goal-bar { flex: none; }
+.dt5-goal-ask { margin-top: 10px; }  /* (週の目標を決める, a tinted capsule: as far from the week as 月の目標を決める from its head, 2026-12-12) */
 .dt5-goal-bar i.done { background: var(--accent); }
 .dt5-week b { color: var(--muted); }
 .dt5-week b.did { color: var(--c-workout); }
@@ -24994,7 +24995,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 17:34"; // 5dc9ab52 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 18:37"; // 4cb15076 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -54649,8 +54650,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       goal ? el("span", { class: "bar-track dt5-goal-bar", role: "img", "aria-label": `目標の ${pct}%` }, el("i", { class: n >= goal ? "done" : "", style: `width:${pct}%` })) : null,
       el("div", { class: "bd3-week dt5-week" }, Array.from({ length: 7 }, (_, i) => { const d = addDays(start, i), did = days.has(d); return el("span", { class: "bd3-day" + (did ? " ok" : "") + (d === viewDate ? " today" : "") },
         el("small", { "aria-hidden": "true" }, WD[parseYmd(d).getDay()]), el("b", { class: did ? "did" : null, "aria-hidden": "true" }, did ? "●" : d > todayKey ? "" : "—"), el("span", { class: "sr-only" }, `${fmtMDW(d)} ${did ? "運動した" : d > todayKey ? "これから" : "運動なし"}`)); })),
-      el("p", { class: "sub" }, goal ? phrases([n >= goal ? "今週の目標に届きました" : cur ? (need > left ? `あと ${need} 日（残り ${left} 日）` : `あと ${need} 日`) : "目標に届きませんでした", streak ? `${streak} 週続けて達成` : null])
-        : el("button", { type: "button", class: "link-btn", onclick: (ev) => openSettings(ev.detail === 0, "workout", $("dt5WoDays")) }, "週に何日運動するか、目標を決める")));
+      goal ? el("p", { class: "sub" }, phrases([n >= goal ? "今週の目標に届きました" : cur ? (need > left ? `あと ${need} 日（残り ${left} 日）` : `あと ${need} 日`) : "目標に届きませんでした", streak ? `${streak} 週続けて達成` : null])) : null,
+      // (with no goal, 週の目標を決める as 12月のラン's 月の目標を決める, a tinted capsule with a ＋, in place of the words 「週に何日運動するか、目標を決める」 in the tint: the user's call, 2026-12-12)
+      goal ? null : el("div", { class: "dt5-goal-ask" }, el("button", { type: "button", class: "btn tint", onclick: (ev) => openSettings(ev.detail === 0, "workout", $("dt5WoDays")) }, icon("plus", 18), "週の目標を決める")));
   }
   $("dt5WoDays").addEventListener("change", (ev) => { const v = Number(ev.target.value); act(() => (v ? settings.set("woDaysGoal", { days: v, updatedAt: Date.now() }) : settings.remove("woDaysGoal"))); });
 

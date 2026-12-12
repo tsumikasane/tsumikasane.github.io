@@ -2,7 +2,7 @@
 // tint at 13% behind it, its words in the tint and bold, a ＋ before them) in place of words in the tint alone: round at its
 // ends, 40 px tall at least, on one line, 10 px under the card's head (past the card's own gap), the card's padding under it (no gap). Pressed or
 // with Enter: 運動's settings at 月の目標 (runGoal). With a goal, no button (the bar and 3 / 50 km); the goal reached, 「目標の
-// 3 km に届きました」 as before. 今週の運動's 「週に何日運動するか、目標を決める」 as it was (words in the tint). 320 wide and
+// 3 km に届きました」 as before. 今週の運動's button: 「週の目標を決める」, the same capsule (2026-12-12; words in the tint before). 320 wide and
 // dark: the same, no sideways scroll. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -62,7 +62,7 @@ async function device(b, data, o = {}) {
   ok(!!g && g.text === "12月のラン 3 / 50 km" && g.bar && !g.cls, "2. a goal put in: no button, 3 / 50 km and the bar", g);
   // 今週の運動's words as they were
   const wk = await p.evaluate(() => [...document.querySelectorAll("#dt5WoGoal button")].map((x) => x.className + ":" + x.textContent.trim()));
-  ok(JSON.stringify(wk) === JSON.stringify(["link-btn:週に何日運動するか、目標を決める"]), "2. 今週の運動's 「週に何日運動するか、目標を決める」 as it was", wk);
+  ok(JSON.stringify(wk) === JSON.stringify(["btn tint:週の目標を決める"]), "2. 今週の運動's button: 「週の目標を決める」, the same tinted capsule (2026-12-12)", wk);
 
   // 3. the goal reached: its words, no button
   const q = await device(b, { workouts: [RUN], settings: [GOAL(3)] }); all.push(q);
