@@ -4,6 +4,7 @@
 // another group (1週間の上限's field, then 月の目標 (週のはじめのお知らせ's words, then 月の時間・週の日数の上限, till it was taken out, 2026-12-12; ページに出すカード before that), 締め日のお知らせ till it was taken out, 2026-12-12). Kept: the switches (家を出る時刻, 前の晩) and 時刻;
 // turned on, it is saved (after a reload too) and the foot says how it is sent; turned off again, the foot is hidden
 // again. 320 wide and dark too; no errors; the real notification server never asked.
+// (2026-12-12: 週のはじめのお知らせ taken out too, at the user's call: 家を出る時刻と、前の晩のお知らせ the last in バイトの設定, nothing under it.)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -27,14 +28,15 @@ async function device(b, o = {}) {
 }
 const look = (p) => p.evaluate((src) => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), go = h("家を出る時刻と、前の晩のお知らせ"), week = h("週のはじめのお知らせ");
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), go = h("家を出る時刻と、前の晩のお知らせ"), week = null /* (the last now: 週のはじめのお知らせ till it was taken out, 2026-12-12) */;
   const form = document.getElementById("bt7AlarmForm"), af = document.getElementById("bt7AlarmFoot");
   const wf = document.getElementById("bt11WeekFoot"), cut = h("月の目標"), oa = document.getElementById("bt3WeekForm") /* (1週間の上限's field, then 月の目標; 週のはじめのお知らせ's words, then 月の時間・週の日数の上限 (ページに出すカード till 2026-12-12), till it was taken out, 2026-12-12) */; // (締め日のお知らせ till 2026-12-12, tools/REMOVED.md)
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   const last = af && !af.hidden ? af : form;
+  const end = (a) => a ? Math.round(a.parentElement.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom) : null; // (the space under the last)
   return { open: !!dlg, words: !!dlg && new RegExp(src).test(dlg.innerText), hidden: !!af && af.hidden, foot: af ? af.textContent : null,
     kept: !!go && !!form && ["bt7GoOn", "bt7EveOn", "bt7EveAt"].every((id) => document.getElementById(id)),
-    after: !!af && af.nextElementSibling === week && form.nextElementSibling === af, gap: gap(last, week), other: gap(oa, cut),
+    after: !!af && af.nextElementSibling === week && form.nextElementSibling === af, gap: end(last), other: 0 /* (nothing under it; spaced as 1週間の上限's field, then 月の目標, while 週のはじめのお知らせ came next, till 2026-12-12) */,
     wide: document.documentElement.scrollWidth > innerWidth };
 }, WORDS.source);
 
@@ -47,8 +49,8 @@ const look = (p) => p.evaluate((src) => {
   const s1 = await look(p);
   ok(s1.open && !s1.words && s1.hidden && s1.foot === "", "1. no 「「家を出る時刻」は、…前の晩にお知らせします。」; the foot hidden", s1);
   ok(s1.kept, "1. 家を出る時刻・前の晩・時刻 kept", s1);
-  // 2. no gap: its switches, then 週のはじめのお知らせ, spaced as the others
-  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. its switches, then 週のはじめのお知らせ: spaced as the others", s1);
+  // 2. no gap: its switches, the last: nothing under them (週のはじめのお知らせ next, spaced as the others, till it was taken out, 2026-12-12)
+  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. its switches, the last: nothing under them", s1);
   // 3. 前の晩 on: saved (after a reload too); the foot says how it is sent, not the words taken out
   await p.click("#bt7EveOn"); await wait(p, 800);
   const s3 = await look(p), v3 = await setting(p, "bt7");

@@ -1,5 +1,5 @@
 // バイト その11 ①②③④⑤⑨⑩: what is shown (③ and the words on each shift's row: taken out with the month's list of shifts
-// at the user's call, 2026-11-26)
+// at the user's call, 2026-11-26; ④ 週のはじめのお知らせ, its settings and what it sent, 2026-12-12: none, weekOn stays saved)
 process.env.URL0 = process.env.URL0 || "http://localhost:8862/";
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -7,6 +7,8 @@ const { DATA, today } = require("./data");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() || "", sel);
+const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
+const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === id);
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, at("12:00", today));
@@ -32,22 +34,23 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
     juku: [...document.querySelectorAll("#jobSum .job-block")].find((x) => x.innerText.includes("塾"))?.getAttribute("style") || "",
     dots: [...document.querySelectorAll('#bt6Cal .bt6-d[data-day="2026-11-17"] .bt11-dots i')].map((i) => i.getAttribute("style")) }));
   ok(/--jc:\s*var\(--lc-blue\)/.test(st.cafe) && /--lc-green/.test(st.juku) && st.blk === 2 && st.dots.length === 2 && /--lc-blue/.test(st.dots[0]) && /--lc-green/.test(st.dots[1]), "⑨ " + JSON.stringify(st));
-  // ④ 週のはじめ (日曜 8:00): 11/22's week; ⑩ 有給 3 日 on 11/30, 7 days before; ② 傘 in その7's
+  // ④ 週のはじめ (日曜 8:00, set on): taken out at the user's call, 2026-12-12 (tools/REMOVED.md): none, though weekOn stays saved;
+  // ⑩ 有給: went 2026-11-19; ② 傘 in その7's
   const al = await p.evaluate(() => window.__bt11.alarms(Date.now()).filter((a) => /^(bt11|bt7)/.test(a.tag)).map((a) => ({ tag: a.tag, at: new Date(a.at).toISOString(), title: a.title, body: a.body })));
   const by = (t) => al.find((a) => a.tag === t);
-  const wk = by("bt11-week:2026-11-22");
-  ok(wk && wk.at === "2026-11-21T23:00:00.000Z" && wk.title === "今週のバイトは 2 回（8 時間）" && wk.body === "月 17:00〜22:00（カフェ）・水 18:00〜21:00（塾）　見込み 約 9,800円", "④ " + JSON.stringify(wk));
-  ok(al.filter((a) => a.tag.startsWith("bt11-week")).length === 1, "④ the weeks without shifts: none");
+  ok(!al.some((a) => a.tag.startsWith("bt11-week")) && !al.some((a) => /今週のバイトは/.test(a.title || "")), "④ 週のはじめのお知らせ: none (taken out, 2026-12-12)", al.filter((a) => a.tag.startsWith("bt11")));
   // ⑩ 有給が使えなくなる前: went with その4 ⑧ 有給休暇のめやす (taken out at the user's call (2026-11-19, tools/REMOVED.md))
   ok(!al.some((a) => a.tag.startsWith("bt11-leave")), "⑩ none");
   ok((by("bt7-eve:2026-11-16")?.body || "").endsWith("雨の予報です。傘を持っていきましょう") && (by("bt7-go:g1:2026-11-16:17:00")?.body || "").endsWith("雨の予報です。傘を持っていきましょう"), "② in その7's: " + JSON.stringify([by("bt7-eve:2026-11-16"), by("bt7-go:g1:2026-11-16:17:00")]));
   ok(!(by("bt7-eve:2026-11-17")?.body || "").includes("傘"), "② not on a day without rain");
-  // ④⑨⑩ the settings (① 勤務と勤務のあいだ: taken out at the user's call, 2026-12-12: not there)
+  // ⑨ the settings (① 勤務と勤務のあいだ and ④ 週のはじめのお知らせ: taken out at the user's call, 2026-12-12: not there; ⑩, 2026-11-19)
   await p.click("#moneySettings"); await p.waitForTimeout(500);
-  const f = await p.evaluate(() => ({ gap: !!document.getElementById("bt11Gap") || [...document.querySelectorAll("dialog[open] h3")].some((h) => h.textContent.includes("勤務と勤務のあいだ")), week: document.getElementById("bt11WeekOn").checked, at: document.getElementById("bt11WeekAt").value,
+  const f = await p.evaluate(() => ({ gap: !!document.getElementById("bt11Gap") || [...document.querySelectorAll("dialog[open] h3")].some((h) => h.textContent.includes("勤務と勤務のあいだ")), week: ["bt11WeekForm", "bt11WeekOn", "bt11WeekAt", "bt11WeekFoot"].filter((id) => document.getElementById(id)).length + [...document.querySelectorAll("dialog[open] h3")].filter((h) => h.textContent.includes("週のはじめのお知らせ")).length,
     color: document.querySelector('#jobForms [data-job="j1"] [data-f="color"]').value, sw: document.querySelector('#jobForms [data-job="j1"] .bt11-swatch').getAttribute("style") }));
-  ok(f.gap === false && f.week && f.at === "08:00" && f.color === "blue" && /--lc-blue/.test(f.sw), "①(gone)④⑨⑩ the settings: " + JSON.stringify(f));
-  ok((await txt(p, "#bt11WeekFoot")).length > 0 && !(await p.$("#bt11LeaveOn")) && !(await p.$("#bt11LeaveFoot")), "④ said, ⑩ gone");
+  ok(f.gap === false && f.week === 0 && f.color === "blue" && /--lc-blue/.test(f.sw), "①④(gone)⑨ the settings: " + JSON.stringify(f));
+  ok(!/週のはじめ（|その週のシフトと時間/.test(await txt(p, "dialog[open]")) && !(await p.$("#bt11LeaveOn")) && !(await p.$("#bt11LeaveFoot")), "④ its words gone, ⑩ gone");
+  const s11 = await setting(p, "bt11");
+  ok(s11 && s11.weekOn === true && s11.weekAt === "08:00", "④ what was set (weekOn, weekAt) stays saved", s11);
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

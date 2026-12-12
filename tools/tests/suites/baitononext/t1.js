@@ -4,6 +4,7 @@
 // groups (年の目安のお知らせ taken out too, 2026-12-12 (baitonowallalarm): ページに出すカード, then 月の時間・週の日数の上限 when it was taken out too, 2026-12-12). Kept: 週のはじめのお知らせ as it was (締め日のお知らせ till it was taken out too, 2026-12-12 (baitonocutalarm)); what was set (nextOn, nextWd, nextAt) stays saved when another setting is changed.
 // 320 wide too; no errors; the real notification server never asked. (No お知らせ for it: baito13, with its hook build.)
 // (2026-12-12: 月の時間・週の日数の上限 taken out too, at the user's call: 週のはじめのお知らせ's words the last in バイトの設定, nothing under them.)
+// (2026-12-12: 週のはじめのお知らせ taken out too, at the user's call: 家を出る時刻と、前の晩のお知らせ the last in バイトの設定, nothing under it; the other setting changed is 前の晩 now.)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -29,13 +30,14 @@ async function device(b, o = {}) {
 // the settings around where it was
 const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), cf = document.getElementById("bt11WeekFoot"), wall = null /* (the last now: 月の時間・週の日数の上限 till it was taken out, 2026-12-12; ページに出すカード before that) */; // (年の目安のお知らせ till 2026-12-12; bt12CutFoot, 締め日のお知らせ's, till 2026-12-12)
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), cf = document.getElementById("bt7AlarmForm") /* (bt11WeekFoot, 週のはじめのお知らせ's words, till 2026-12-12) */, wall = null /* (the last now: 月の時間・週の日数の上限 till it was taken out, 2026-12-12; ページに出すカード before that) */; // (年の目安のお知らせ till 2026-12-12; bt12CutFoot, 締め日のお知らせ's, till 2026-12-12)
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   const end = (a) => a ? Math.round(a.parentElement.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom) : null; // (the space under the last)
+  const lastShown = (a) => !!a && [...a.parentElement.children].filter((e) => e.getClientRects().length).pop() === a; // (the last one shown: 家を出る時刻と、前の晩のお知らせ's switches, their words hidden while both are off)
   return { open: !!dlg, ids: ["bt13NextForm", "bt13NextOn", "bt13NextWd", "bt13NextAt", "bt13NextFoot"].filter((id) => document.getElementById(id)),
     head: heads.some((x) => x.textContent.includes("来週のシフト")), words: !!dlg && /来週のシフト|決めた曜日の夜/.test(dlg.innerText),
-    weekKept: !!document.getElementById("bt11WeekOn") && !!document.getElementById("bt11WeekAt") && !!cf && cf.textContent.length > 0,
-    after: cf && cf.nextElementSibling === wall, gap: end(cf), other: 0 /* (nothing under it, as under 月の時間・週の日数の上限's words till it was taken out, 2026-12-12) */,
+    weekKept: !!h("家を出る時刻と、前の晩のお知らせ") && !!document.getElementById("bt7GoOn") && !!document.getElementById("bt7EveOn") /* (週のはじめのお知らせ's till it was taken out, 2026-12-12) */,
+    after: lastShown(cf), gap: end(cf), other: 0 /* (nothing under it, as under 月の時間・週の日数の上限's words till it was taken out, 2026-12-12) */,
     wide: document.documentElement.scrollWidth > innerWidth };
 });
 
@@ -43,19 +45,19 @@ const look = (p) => p.evaluate(() => {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. バイトの設定: no 来週のシフトの入れ忘れ; 週のはじめのお知らせ kept (締め日のお知らせ till 2026-12-12)
+  // 1. バイトの設定: no 来週のシフトの入れ忘れ; 家を出る時刻と、前の晩のお知らせ kept (週のはじめのお知らせ and 締め日のお知らせ till 2026-12-12)
   await p.click("#moneySettings"); await wait(p, 600);
   const s1 = await look(p);
   ok(s1.open && !s1.ids.length && !s1.head && !s1.words, "1. no 来週のシフトの入れ忘れ (heading, お知らせ・曜日・時刻, words)", s1);
-  ok(s1.weekKept, "1. 週のはじめのお知らせ kept", s1);
-  // 2. no gap: 週のはじめのお知らせ's words, the last: nothing under them (月の時間・週の日数の上限 till it was taken out, 2026-12-12)
-  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 週のはじめのお知らせ's words, the last: nothing under them (月の時間・週の日数の上限 till it was taken out, 2026-12-12)", s1);
-  // 3. another setting changed (週のはじめのお知らせ's 時刻; 締め日のお知らせ's till 2026-12-12): what was set for 来週のシフトの入れ忘れ stays saved
-  await p.evaluate(() => { const i = document.getElementById("bt11WeekAt"); i.value = "07:30"; i.dispatchEvent(new Event("change", { bubbles: true })); });
+  ok(s1.weekKept, "1. 家を出る時刻と、前の晩のお知らせ kept", s1);
+  // 2. no gap: 家を出る時刻と、前の晩のお知らせ, the last: nothing under it (週のはじめのお知らせ's words till it was taken out, 2026-12-12)
+  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 家を出る時刻と、前の晩のお知らせ, the last: nothing under it (週のはじめのお知らせ's words till it was taken out, 2026-12-12)", s1);
+  // 3. another setting changed (前の晩 on; 週のはじめのお知らせ's 時刻 and 締め日のお知らせ's till 2026-12-12): what was set for 来週のシフトの入れ忘れ stays saved
+  await p.click("#bt7EveOn"); await p.waitForTimeout(300);
   await wait(p, 500);
   await p.keyboard.press("Escape"); await wait(p, 400); await p.reload(); await wait(p, 900);
-  const s3 = await setting(p, "bt13"), c3 = await setting(p, "bt11");
-  ok(c3 && c3.weekAt === "07:30" && s3 && s3.nextOn === true && s3.nextWd === 4 && s3.nextAt === "19:30", "3. 週のはじめ's 時刻 saved; 来週のシフトの入れ忘れ's values kept", { c3, s3 });
+  const s3 = await setting(p, "bt13"), c3 = await setting(p, "bt7");
+  ok(c3 && c3.eveOn === true && s3 && s3.nextOn === true && s3.nextWd === 4 && s3.nextAt === "19:30", "3. 前の晩 saved; 来週のシフトの入れ忘れ's values kept", { c3, s3 });
   ok(!p.errs.length && !p.real.length, "3. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 

@@ -6,6 +6,7 @@
 // when its words are hidden, 2026-12-12). A shift put in soon after another: it goes in, and
 // 「前の勤務の終わりから ○ です。休む時間が ○ 時間より短くなります」 is not said. Kept: the hours saved (gap) stay when
 // another setting is changed. 320 wide and dark too; no errors; the real notification server never asked.
+// (2026-12-12: 週のはじめのお知らせ taken out too, at the user's call: 家を出る時刻と、前の晩のお知らせ the last in バイトの設定, nothing under it; the other setting changed is 前の晩 now.)
 const { chromium } = require("playwright");
 const { P, at, phone, seed, addShift } = require("./lib");
 let fails = 0;
@@ -31,14 +32,15 @@ async function device(b, o = {}) {
 // the settings around where it was
 const look = (p) => p.evaluate(() => {
   const dlg = document.querySelector("dialog[open]"), heads = [...document.querySelectorAll("h3.group-head")];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), af = document.getElementById("bt7AlarmFoot"), week = h("週のはじめのお知らせ"); // (bt4RestForm till 2026-12-12)
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), af = document.getElementById("bt7AlarmFoot"), week = null /* (the last now: 週のはじめのお知らせ till it was taken out, 2026-12-12) */; // (bt4RestForm till 2026-12-12)
   const rest = af && af.hidden ? document.getElementById("bt7AlarmForm") : af; // (its words, while both are off, taken out 2026-12-12: the foot hidden)
   const wf = document.getElementById("bt11WeekFoot"), cut = h("月の目標"), oa = document.getElementById("bt3WeekForm") /* (1週間の上限's field, then 月の目標; 週のはじめのお知らせ's words, then 月の時間・週の日数の上限 (ページに出すカード till 2026-12-12), till it was taken out, 2026-12-12) */; // (締め日のお知らせ till 2026-12-12, tools/REMOVED.md)
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
+  const end = (a) => a ? Math.round(a.parentElement.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom) : null; // (the space under the last)
   return { open: !!dlg, ids: ["bt11Gap", "bt11GapForm"].filter((id) => document.getElementById(id)),
     head: heads.some((x) => x.textContent.includes("勤務と勤務のあいだ")), words: !!dlg && /これより短いと|11時間がめやす|前の日の勤務の終わりから/.test(dlg.innerText),
-    kept: !!rest && !!week && !!document.getElementById("bt11WeekOn") && !!document.getElementById("bt11WeekAt") && !!wf && wf.textContent.length > 0,
-    after: !!af && af.nextElementSibling === week && (rest === af || rest.nextElementSibling === af), gap: gap(rest, week), other: gap(oa, cut),
+    kept: !!rest && !!h("家を出る時刻と、前の晩のお知らせ") && !!document.getElementById("bt7EveOn"),
+    after: !!af && af.nextElementSibling === week && (rest === af || rest.nextElementSibling === af), gap: end(rest), other: 0 /* (nothing under it; spaced as 1週間の上限's field, then 月の目標, while 週のはじめのお知らせ came next, till 2026-12-12) */,
     wide: document.documentElement.scrollWidth > innerWidth };
 });
 
@@ -46,19 +48,19 @@ const look = (p) => p.evaluate(() => {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. バイトの設定: no 勤務と勤務のあいだ; 週のはじめのお知らせ kept (and 休憩の目安, till 2026-12-12)
+  // 1. バイトの設定: no 勤務と勤務のあいだ; 家を出る時刻と、前の晩のお知らせ kept (週のはじめのお知らせ and 休憩の目安, till 2026-12-12)
   await p.click("#moneySettings"); await wait(p, 600);
   const s1 = await look(p);
   ok(s1.open && !s1.ids.length && !s1.head && !s1.words, "1. no 勤務と勤務のあいだ (heading, これより短いと知らせる・時間, words)", s1);
-  ok(s1.kept, "1. 週のはじめのお知らせ kept", s1);
-  // 2. no gap: 家を出る時刻と、前の晩のお知らせ's words (休憩の目安 till 2026-12-12), then 週のはじめのお知らせ, spaced as the others
-  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 家を出る時刻と、前の晩のお知らせ, then 週のはじめのお知らせ: spaced as the others", s1);
-  // 3. another setting changed (週のはじめのお知らせ's 時刻): the hours saved stay
-  await p.evaluate(() => { const i = document.getElementById("bt11WeekAt"); i.value = "07:30"; i.dispatchEvent(new Event("change", { bubbles: true })); });
+  ok(s1.kept, "1. 家を出る時刻と、前の晩のお知らせ kept", s1);
+  // 2. no gap: 家を出る時刻と、前の晩のお知らせ the last, nothing under it (休憩の目安 till 2026-12-12; then 週のはじめのお知らせ, spaced as the others, till 2026-12-12)
+  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 家を出る時刻と、前の晩のお知らせ, the last: nothing under it", s1);
+  // 3. another setting changed (前の晩 on; 週のはじめのお知らせ's 時刻 till it was taken out, 2026-12-12): the hours saved stay
+  await p.click("#bt7EveOn");
   await wait(p, 500);
   await p.keyboard.press("Escape"); await wait(p, 400); await p.reload(); await wait(p, 900);
-  const s3 = await setting(p, "bt11");
-  ok(s3 && s3.weekAt === "07:30" && s3.gap === 8, "3. 週のはじめ's 時刻 saved; the hours saved (gap) kept", s3);
+  const s3 = await setting(p, "bt11"), e3 = await setting(p, "bt7");
+  ok(e3 && e3.eveOn === true && s3 && s3.gap === 8, "3. 前の晩 saved; the hours saved (gap) kept", { s3, e3 });
   // 4. a shift put in 7 hours after another's end: it goes in; nothing said of the gap
   await addShift(p, "2026-11-28", { start: "06:00", end: "09:00", rest: 0 });
   const st = await txt(p, "#status"), nw = (await ls(p, "shifts")).find((x) => x.date === "2026-11-28");

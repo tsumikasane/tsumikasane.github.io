@@ -30,10 +30,10 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR
   await p.selectOption("#reShiftRole", "レジ"); await p.locator("#recSave").click(); await p.waitForTimeout(600);
   ok((await ls(p, "shifts")).find((x) => x.id === "n2").role === "レジ", "② changed");
   // ④ the settings: none (taken out at the user's call, 2026-12-12; ⑤ 給料の使いみち and ⑥'s お知らせ, 2026-11-25); another setting
-  // changed (週のはじめのお知らせ): what was set stays saved
+  // changed (前の晩; 週のはじめのお知らせ till it was taken out too, 2026-12-12): what was set stays saved
   await p.click("#moneySettings"); await p.waitForTimeout(500);
   ok(!(await p.$("#bt17CapForm")) && !(await p.$("#bt17MonthMax")) && !(await p.$("#bt17WeekDays")), "④ the settings: gone");
-  await p.click("#bt11WeekOn"); await p.waitForTimeout(400);
+  await p.click("#bt7EveOn"); await p.waitForTimeout(400);
   const s = await setting(p, "bt17");
   ok(s.monthMax === 20 && s.weekDays === 2 && JSON.stringify(s.split) === JSON.stringify([{ name: "貯金", pct: 30 }, { name: "自由", pct: 20 }]) && s.annivChk === true, "④ kept (⑤⑥'s saved too): " + JSON.stringify(s));
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
