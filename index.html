@@ -24995,7 +24995,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 18:37"; // 4cb15076 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 19:30"; // dd31050e (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -53584,26 +53584,26 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // (the weather, 晴れ 16° / 4°・降水確率 0%, and the plan, いま「…」 or 次は 15:00「…」（あと …）: taken out, 2026-11-30)
   }
   // 勉強's page's tile, 置き時計 (the user's call, 2026-12-05: 「つみあげるページのその他の「置き時計」について、勉強ページに
-  // タイルとして移してほしい」; in つみあげる's その他 till then): a whole row under the day's records, the time and the date
-  // with its day of the week as the clock has them, kept to the minute; pressed (anywhere on it), the clock above as it was.
+  // タイルとして移してほしい」; in つみあげる's その他 till then): a whole row under the day's records, the time as the clock has
+  // it, kept to the minute (the date with its day of the week under it, 12月12日（土）: taken out at the user's call, 2026-12-12,
+  // tools/REMOVED.md; the clock it opens keeps its own); pressed (anywhere on it), the clock above as it was.
   // Function declarations, as the page may draw before this part has run
   function stTile(key) { return key === "stclock" ? { key, label: "置き時計", color: "var(--c-study)", icon: "clock", open: h6ClockOpen } : undefined; }
   function stTilesRender() {
     const box = $("stTiles");
     if (!box) return;
-    const n = new Date(), time = `${n.getHours()}:${pad(n.getMinutes())}`, date = fmtMDW(ymd(n));
+    const n = new Date(), time = `${n.getHours()}:${pad(n.getMinutes())}`; // (the date under it: taken out, 2026-12-12)
     const t = box.querySelector('[data-tile="stclock"]');
     if (!t) {
-      const nt = tile("stclock", time, null, date);
+      const nt = tile("stclock", time, null, null);
       nt.classList.add("wide");
       nt.querySelector(".big").classList.remove("word"); // (a time of day, as large as a tile's figure)
       box.replaceChildren(nt);
       return;
     }
     // (the one there kept, its words alone written anew as the minute turns: nothing on the page moves for it)
-    const big = t.querySelector(".big"), sub = t.querySelector(".sub");
+    const big = t.querySelector(".big");
     if (big.textContent !== time) big.textContent = time;
-    if (sub.textContent !== date) setChildren(sub, subParts(date));
   }
   (function stClockEvery() { setTimeout(() => { draw(stTilesRender); stClockEvery(); }, 60050 - (Date.now() % 60000)); })();
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") draw(stTilesRender); });

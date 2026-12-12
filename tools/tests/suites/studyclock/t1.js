@@ -1,8 +1,8 @@
 // 勉強's 置き時計 (the user's call, 2026-12-05: 「つみあげるページのその他の「置き時計」について、勉強ページにタイルとして
 // 移してほしい」, sent twice, done once): a tile on 勉強's page, under the day's records and above the cards, a whole row: its
-// name with the clock's icon, the time and the date with its day of the week. Pressed (anywhere on it), the clock as it
+// name with the clock's icon, the time (the date with its day of the week under it: taken out, 2026-12-12). Pressed (anywhere on it), the clock as it
 // was (the time large, the date, the screen kept on; 閉じる lets it go). Kept to the minute as it turns (the tile there,
-// its words alone written anew), and to the day past midnight. つみあげる: no その他 under the date (its one item was
+// its words alone written anew), and the clock to the day past midnight. つみあげる: no その他 under the date (its one item was
 // 置き時計), that line not shown, no 置き時計 there. The 勉強 recorded as it was; no sideways scroll at 320; no errors; the
 // real notification server never asked
 const { chromium } = require("playwright");
@@ -45,9 +45,9 @@ const pressMiddle = async (p) => { const r = await p.$eval('#stTiles > .tile[dat
   // a phone at 14:15:59, 勉強's page
   let p = await open(b, at("2026-12-05T14:15:59"), "study");
   let a = await look(p);
-  // 1. the tile: one, a whole row, 置き時計 with the clock's icon, the time and the date
+  // 1. the tile: one, a whole row, 置き時計 with the clock's icon, the time (no date under it since 2026-12-12)
   ok(a.n === 1 && a.wide && a.name === "置き時計" && a.icon === "#i-clock" && a.label === "置き時計を開く", "1. 勉強's page: one tile, 置き時計 (the clock's icon), opening it", a);
-  ok(a.big === "14:15" && !a.word && a.sub === "12月5日（土）", "1. the time (as large as a tile's figure) and the date with its day of the week", a);
+  ok(a.big === "14:15" && !a.word && a.sub === undefined, "1. the time (as large as a tile's figure); no date under it (taken out, 2026-12-12)", a);
   ok(a.w === a.formW && a.w > 300, "1. a whole row, as wide as the form", [a.w, a.formW]);
   // 2. under the day's records, above the cards
   const i = a.parts.indexOf("stTiles");
@@ -55,7 +55,7 @@ const pressMiddle = async (p) => { const r = await p.$eval('#stTiles > .tile[dat
   // 3. the minute turns: the same tile, its time anew
   await p.clock.setFixedTime(at("2026-12-05T14:16:01")); await p.waitForTimeout(1600);
   let a2 = await look(p);
-  ok(a2.big === "14:16" && a2.sub === "12月5日（土）" && a2.mark === a.mark && a2.n === 1, "3. the minute turned: 14:16, the same tile (its words alone written anew)", a2);
+  ok(a2.big === "14:16" && a2.sub === undefined && a2.mark === a.mark && a2.n === 1, "3. the minute turned: 14:16, the same tile (its words alone written anew)", a2);
   // 4. pressed (in its middle): the clock, the screen kept on; 閉じる lets it go
   await pressMiddle(p);
   let c = await clock(p);
@@ -81,7 +81,7 @@ const pressMiddle = async (p) => { const r = await p.$eval('#stTiles > .tile[dat
   // afresh at midnight, waits while it shows): the new day's date on it, and on the tile under it (the same tile)
   p = await open(b, at("2026-12-05T23:59:59"), "study");
   a = await look(p);
-  ok(a.big === "23:59" && a.sub === "12月5日（土）", "7. 23:59, 12月5日（土）", a);
+  ok(a.big === "23:59" && a.sub === undefined, "7. 23:59 (no date on the tile)", a);
   await pressMiddle(p);
   c = await clock(p);
   ok(c.open && c.time === "23:59" && c.date === "12月5日（土）", "7. the clock opened at 23:59", c);
@@ -89,7 +89,7 @@ const pressMiddle = async (p) => { const r = await p.$eval('#stTiles > .tile[dat
   c = await clock(p);
   ok(c.open && c.time === "0:00" && c.date === "12月6日（日）", "7. midnight past, the clock still open: 0:00, the new day's date", c);
   a2 = await look(p);
-  ok(a2.big === "0:00" && a2.sub === "12月6日（日）" && a2.mark === a.mark, "7. the tile under it: 0:00, 12月6日（日）, the same tile", a2);
+  ok(a2.big === "0:00" && a2.sub === undefined && a2.mark === a.mark, "7. the tile under it: 0:00 (no date), the same tile", a2);
   await p.click("#h6CClose"); await p.waitForTimeout(300);
   ok(!p.errs.length && !p.real.length, "no page errors (midnight), the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
@@ -98,7 +98,7 @@ const pressMiddle = async (p) => { const r = await p.$eval('#stTiles > .tile[dat
   const loaded = p.waitForEvent("load", { timeout: 8000 }).catch(() => null);
   await p.clock.setFixedTime(at("2026-12-06T00:00:01")); await loaded; await p.waitForTimeout(1200);
   a2 = await look(p);
-  ok(a2.n === 1 && a2.big === "0:00" && a2.sub === "12月6日（日）", "7. midnight past, nothing open: 0:00, 12月6日（日）", a2);
+  ok(a2.n === 1 && a2.big === "0:00" && a2.sub === undefined, "7. midnight past, nothing open: 0:00 (no date)", a2);
   ok(!p.errs.length && !p.real.length, "no page errors (midnight, afresh), the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 
