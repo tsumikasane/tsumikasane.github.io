@@ -25005,7 +25005,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 15:50"; // 4ef5d334 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 15:54"; // 15c9ad61 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -58526,7 +58526,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ① 次のバイト: the shift under way or the next (the time to it, あと ○ 時間, and the two after it, そのあと：…, taken out at
-  // the user's call, 2026-11-27, tools/REMOVED.md; while one goes on, ○ まで（残り …）, back at the user's call the same day)
+  // the user's call, 2026-11-27, tools/REMOVED.md; while one goes on, ○ まで（残り …）, back at the user's call the same day,
+  // then taken out again with the shift's memo after it, 「○:○○ まで（残り ○ 時間 ○ 分）・○○」, at the user's call, 2026-12-12)
   function bt3Upcoming() {
     const now = Date.now();
     return shifts.items.filter((x) => isDay(x.date || "") && isHm(x.start || "") && isHm(x.end || "") && x.date >= addDays(todayKey, -1)).map((x) => {
@@ -58534,18 +58535,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       return { x, a, b };
     }).filter((s) => s.b > now).sort((p, q) => p.a - q.a);
   }
-  function bt3Until(ms) {
-    const min = Math.max(0, Math.round(ms / 60000));
-    if (min < 60) return `あと ${min} 分`;
-    if (min < 24 * 60) return `あと ${Math.floor(min / 60)} 時間${min % 60 ? ` ${min % 60} 分` : ""}`;
-    return `あと ${Math.ceil(min / 1440)} 日`;
-  }
+  // (bt3Until, the time left in words: taken out with ○ まで（残り …）, 2026-12-12)
   function renderBt3Next() {
     const box = $("bt3Next"), list = jobList().length ? bt3Upcoming() : [];
     box.hidden = !list.length;
     if (box.hidden) { box.replaceChildren(); return; }
     const [n] = list, now = Date.now(), nm = bt3JobName(n.x);
-    const notes = [n.a <= now ? `${n.x.end} まで（${bt3Until(n.b - now).replace("あと", "残り")}）` : "", num(n.x.rest) > 0 ? `休憩 ${num(n.x.rest)} 分` : "", n.x.memo || "", n.x.tentative ? "仮のシフト" : ""].filter(Boolean); // (その6 ⑧ 仮)
+    // (○:○○ まで（残り ○ 時間 ○ 分） while the shift goes on, and the shift's memo: taken out at the user's call, 2026-12-12,
+    // tools/REMOVED.md; the memo itself kept in the shift. With 休憩 and 仮のシフト not there either, no line, so no gap)
+    const notes = [num(n.x.rest) > 0 ? `休憩 ${num(n.x.rest)} 分` : "", n.x.tentative ? "仮のシフト" : ""].filter(Boolean); // (その6 ⑧ 仮)
     setChildren(box, el("strong", { class: "bt2-head" }, n.a <= now ? "いまはバイトの時間です" : "次のバイト"),
       el("p", { class: "bt3-next-main" }, bt3Ph(`${bt3DayWord(n.x.date) ? bt3DayWord(n.x.date) + " " : ""}${fmtShort(n.x.date)} ${n.x.start}〜${n.x.end}`, nm ? `（${nm}）` : "")),
       notes.length ? el("p", { class: "sub" }, bt3Ph(...notes.map((w, i) => (i ? "・" + w : w)))) : null,

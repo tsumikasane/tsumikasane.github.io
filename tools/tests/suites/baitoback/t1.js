@@ -3,6 +3,7 @@
 // 目安の … まで、約 … の余裕があります) and before a month was paid 給料の入った月がたまると、年末までの見通しが出ます (with a
 // mark), and ○ まで（残り …） while a shift goes on. What was asked to go stays gone: ○月の休み ○ 日, （この先の勤務はまだ
 // 入っていません）, このペース…年末までに約…, あと ○ 時間 to the next, そのあと：…
+// (2026-12-12: ○ まで（残り …） taken out again at the user's call, with the shift's memo after it: not there now, baitonoleftwords)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -26,7 +27,7 @@ async function open(b, hm, data) {
   // ---- 12:00, the shift under way; a mark of 30,000 to be passed in 12月 ----
   let p = await open(b, "12:00", { shifts: SH, settings: [jobs(30000)] });
   const nx = await txt(p, "#bt3Next");
-  ok(nx.startsWith("いまはバイトの時間です") && nx.includes("18:00 まで（残り 6 時間）") && !nx.includes("そのあと"), "while it goes on: 18:00 まで（残り 6 時間）", nx);
+  ok(nx.startsWith("いまはバイトの時間です") && !nx.includes("まで（残り") && !nx.includes("そのあと"), "while it goes on: no 18:00 まで（残り 6 時間） (taken out again, 2026-12-12)", nx);
   const cal = await txt(p, "#bt6Cal");
   ok((await txt(p, "#bt6Cal .bt8-off")) === "次の休みは あしたから 3 連休" && !cal.includes("の休み ") && !cal.includes("この先の勤務"), "次の休みは あしたから 3 連休 (the month's count not said)", cal);
   let yr = await txt(p, "#bt2Year");
