@@ -960,7 +960,7 @@ span.rtc-d { background: transparent; color: var(--muted); cursor: default; }
 .rt4-range input[type=date] { flex: 1 1 8em; }
 #rt4RangeAsk .rt4-range-go { border-top: .5px solid var(--separator); font-weight: 700; }
 /* ⑦ 印刷 under the month's key */
-.rt4-print-row { padding-top: 0; }
+/* (⑦ 印刷's row under the month's key: taken out at the user's call, 2026-12-12, tools/REMOVED.md) */
 /* ⑧ コンパクト表示: names alone, a time gone by still in red */
 #rtList.rt4-compact .rt2-memo, #rtList.rt4-compact .rt-sub { display: none; }
 #rtList.rt4-compact > li { min-height: 44px; padding-block: 4px; }
@@ -1072,24 +1072,7 @@ span.rtc-d { background: transparent; color: var(--muted); cursor: default; }
 .rt7-badge .s { font-size: var(--t-foot); color: var(--muted); }
 .rt7-badge.off { opacity: .6; }
 .rt7-badge.off .e { filter: grayscale(1); opacity: .6; }
-/* ⑦ the month's チェック表 on paper alone, sideways where it can be */
-#rt4Print { display: none; }
-@page rt4land { size: A4 landscape; margin: 10mm; }
-@media print {
-  body:has(#rt4Print) > :not(#rt4Print) { display: none !important; }
-  body:has(#rt4Print) { background: #ffffff !important; }
-  #rt4Print { display: block !important; page: rt4land; color: #000000; background: #ffffff; font-size: 8pt; line-height: 1.25; }
-  #rt4Print h1 { margin: 0 0 6pt; font-size: 14pt; }
-  #rt4Print table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  #rt4Print th, #rt4Print td { padding: 2pt 1pt; border: 1px solid #999999; text-align: center; vertical-align: middle; }
-  #rt4Print th { background: #f2f2f2; font-weight: 700; }
-  #rt4Print .name { width: 18%; padding-inline: 4pt; text-align: left; overflow-wrap: anywhere; }
-  #rt4Print td.n { font-variant-numeric: tabular-nums; font-weight: 700; }
-  #rt4Print td.yet { background: #ffffff; }
-  #rt4Print .sun { color: #c00000; }
-  #rt4Print .sat { color: #0050c0; }
-  #rt4Print .rt4-p-foot { margin: 6pt 0 0; color: #444444; font-size: 7.5pt; }
-}
+/* (⑦ the month's チェック表 on paper: taken out at the user's call, 2026-12-12, tools/REMOVED.md) */
 /* 勉強 ①〜⑩ (the user's calls, 2026-11-13) */
 /* ① an hour or more said in hours (+15分 +30分 +1時間 taken out 2026-11-19) */
 .ffield.st-min { flex-wrap: wrap; row-gap: 8px; }
@@ -15249,7 +15232,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("span", { class: "dn" }, String(i)), el("span", { class: "da" }, rest && !m ? "休" : k && m ? (st.all ? "ぜんぶ" : `${m}/${k}`) : "")));
     }
     setChildren($("rtCal"), cells);
-    rt4CalPrint(); // (その4 ⑦ この月のチェック表を印刷)
+    // (その4 ⑦ この月のチェック表を印刷 under it, and その7 ⑨'s CSV beside it: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
     setChildren($("rtCalKey"), el("span", { class: "excal-steps" }, [["〜33%", 1], ["〜66%", 2], ["67%〜", 3], ["ぜんぶ", 4]].map(([w, lv]) => el("span", { class: "excal-step" }, el("i", { class: `rtc-sw lv${lv}` }), w))),
       // (「ぜんぶできた日 ○ 日」 under it: taken out at the user's call, 2026-12-12, tools/REMOVED.md; お休み's days kept)
       rests ? el("p", { class: "sub" }, el("span", { class: "phrase" }, keepUnits(`お休み ${rests} 日`))) : null);
@@ -25008,7 +24991,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月12日 16:26"; // a65b2eba (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月12日 16:32"; // a5969b04 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -61785,7 +61768,7 @@ ${parts.join("\n")}
 
   // ---------- ルーティーン その4 ①〜⑩ (the user's calls, 2026-11-15; still daily, no weekdays, no groups): the day or the
   // week in words to send (①), an item's 絵文字 (②), a day's ひとこと on an item (③, taken out 2026-12-12), the time it is usually done (④), 定着度
-  // (⑤), days gone by checked again, a square or a span at a time (⑥), the month's チェック表 printed (⑦), コンパクト表示 (⑧),
+  // (⑤), days gone by checked again, a square or a span at a time (⑥), the month's チェック表 printed (⑦, taken out 2026-12-12), コンパクト表示 (⑧),
   // a reminder for a run of days still to keep (⑨) and ToDo as another page's record that checks (⑩, in the first ten's
   // RT_LINK_IF). Function declarations and var, as the page may draw before this runs ----------
   var rt4Ready = false, rt4RangeFor = null;
@@ -61917,31 +61900,8 @@ ${parts.join("\n")}
     return "";
   }
 
-  // ⑦ この月のチェック表を印刷: the month the calendar shows, an item a row and a day a column (✓ done, 休 お休み, パ パス, －
-  // not there; the days to come blank, to fill in by hand), each item's total and the days all were done, on paper alone
-  function rt4CalPrint() {
-    if (!rt4Ready || $("rt4PrintBtn")) return;
-    $("rtCalKey").after(el("div", { class: "label-tools rt4-print-row" }, el("button", { type: "button", class: "link-btn", id: "rt4PrintBtn", onclick: () => rt4Print(rtCalMonth || monthOf(viewDate)) }, "この月のチェック表を印刷")));
-  }
-  function rt4PrintBox(ym) {
-    const n = daysInMonth(ym), days = Array.from({ length: n }, (_, i) => `${ym}-${pad(i + 1)}`), all = sortedRoutines(), list = all.filter((r) => days.some((d) => rtActive(r, d)));
-    const mark = (r, d) => (!rtActive(r, d) ? "－" : d > todayKey ? "" : rtDoneOn(r, d) ? "✓" : rt3Skipped(r, d) ? "パ" : rtRest(d) ? "休" : "");
-    const wdc = (d) => { const w = parseYmd(d).getDay(); return w === 0 || holidayName(d) ? "sun" : w === 6 ? "sat" : ""; };
-    return el("div", { id: "rt4Print" }, el("h1", {}, `${fmtMonth(ym)}のルーティーン`),
-      el("table", {},
-        el("thead", {}, el("tr", {}, el("th", { class: "name" }, "項目"), days.map((d) => el("th", { class: wdc(d) }, String(Number(d.slice(8))), el("br"), WD[parseYmd(d).getDay()])), el("th", {}, "計"))),
-        el("tbody", {}, list.map((r) => el("tr", {}, el("th", { class: "name" }, rt4NameEl(r)), days.map((d) => el("td", { class: d > todayKey ? "yet" : "" }, mark(r, d))),
-          el("td", { class: "n" }, String(days.filter((d) => d <= todayKey && rtDoneOn(r, d)).length))))),
-        el("tfoot", {}, el("tr", {}, el("th", { class: "name" }, "ぜんぶ"), days.map((d) => el("td", {}, d <= todayKey && rtDayState(d, all).all ? "◎" : "")),
-          el("td", { class: "n" }, String(days.filter((d) => d <= todayKey && rtDayState(d, all).all).length))))),
-      el("p", { class: "rt4-p-foot" }, `✓ できた　休 お休み　パ パス　－ その日はなし　◎ ぜんぶできた日・つみかさね・${fmtDay(todayKey)}に作成`));
-  }
-  function rt4Print(ym) {
-    if (!sortedRoutines().some((r) => Array.from({ length: daysInMonth(ym) }, (_, i) => `${ym}-${pad(i + 1)}`).some((d) => rtActive(r, d)))) { flash("この月の項目がありません"); return; }
-    $("rt4Print")?.remove();
-    const box = rt4PrintBox(ym);
-    printBox(box);
-  }
+  // ⑦ この月のチェック表を印刷 (the month the calendar showed, an item a row and a day a column, on paper): taken out at
+  // the user's call, 2026-12-12, tools/REMOVED.md. The days kept as they are
 
   // ⑧ コンパクト表示 (in the gear, kept with the account): the day's list by name alone (no メモ nor line under it), shorter
   function rt4Compact() { return !!settings.get(RT4_COMPACT)?.on; }
@@ -63472,7 +63432,7 @@ ${parts.join("\n")}
   // ---------- ルーティーン その7 ①〜⑩ (the user's calls, 2026-11-16; still daily, no weekdays, no groups): why one wasn't
   // done (①), a count typed in (②), 勉強 linked by its subject (③), the day written into its 日記 (④), items done together
   // (⑤), the last 7 days against the 7 before (⑥), last month in short (⑦), the money a やめる習慣 saves (⑧), a table to
-  // write out (CSV, ⑨) and バッジ (⑩). Function declarations and var, as the page may draw before this runs ----------
+  // write out (CSV, ⑨, taken out 2026-12-12) and バッジ (⑩). Function declarations and var, as the page may draw before this runs ----------
   var rt7Ready = false, rt7CountFor = null, rt7YenFor = null, rt7BadgeMemo = null, rt7RecapOpen = false;
   var RT7_RECAP = "rt7RecapShut", RT7_BADGES = "rtBadges";
   var RT7_WHY = [["forgot", "忘れた"], ["busy", "忙しかった"], ["sick", "体調がわるかった"], ["mood", "気分がのらなかった"], ["away", "出かけていた"], ["other", "そのほか"]];
@@ -63736,36 +63696,8 @@ ${parts.join("\n")}
     flash(clear ? `「${oneLine(q.name)}」の金額を消しました` : `「${oneLine(q.name)}」は1日 ${fmtYen(n)}で数えます`, () => rt6QuitSet(q.id, { yen: was }));
   }
 
-  // ⑨ 表で書き出す (by the month's チェック表): the month 達成カレンダー shows, or all of it, a day a row and an item a column
-  // (✓ done, the count of one counted, パス, － not there), お休み and ぜんぶ; a file for Excel or Numbers (記録's has a day a line)
-  function rt7CsvRows(from, to) {
-    const list = sortedRoutines().filter((r) => { for (let d = from; d <= to; d = addDays(d, 1)) if (rtActive(r, d)) return true; return false; });
-    if (!list.length) return [];
-    const rows = [["日付", "曜日", "お休み", ...list.map((r) => oneLine(r.name)), "ぜんぶ"]];
-    for (let d = from; d <= to; d = addDays(d, 1)) {
-      const st = rtDayState(d), cell = (r) => {
-        if (!rtActive(r, d)) return "－";
-        const t = rtTarget(r), n = t ? rtCount(r, d) : 0;
-        if (rtDoneOn(r, d)) return t && n ? n : "✓";
-        return rt3Skipped(r, d) ? "パス" : n || "";
-      };
-      rows.push([d, WD[parseYmd(d).getDay()], rtRest(d) ? "休" : "", ...list.map(cell), st.all ? "✓" : ""]);
-    }
-    return rows;
-  }
-  async function rt7Csv(all) {
-    const first = rtFirstDay(), ym = rtCalFor === monthOf(viewDate) && rtCalMonth ? rtCalMonth : monthOf(viewDate);
-    const from = all || `${ym}-01` < first ? first : `${ym}-01`, end = all ? todayKey : `${ym}-${pad(daysInMonth(ym))}`, to = end > todayKey ? todayKey : end;
-    const rows = from <= to ? rt7CsvRows(from, to) : [];
-    if (rows.length < 2) { flash("書き出す記録がありません"); return; }
-    const name = `tsumikasane-routine-${all ? `${from}_${to}` : ym}.csv`, how = await handOut(new Blob([csvOf(rows)], { type: "text/csv" }), name);
-    if (how) flash(how === "shared" ? `ルーティーンの表（${rows.length - 1}日分）を書き出しました` : `「${name}」を書き出しました`);
-  }
-  function rt7CsvBtns() {
-    if ($("rt7CsvBtn") || !$("rt4PrintBtn")) return;
-    $("rt4PrintBtn").after(el("button", { type: "button", class: "link-btn", id: "rt7CsvBtn", onclick: () => rt7Csv(false) }, "この月を表（CSV）で書き出す"),
-      el("button", { type: "button", class: "link-btn", id: "rt7CsvAll", onclick: () => rt7Csv(true) }, "すべての期間を書き出す"));
-  }
+  // ⑨ 表で書き出す (この月を表（CSV）で書き出す・すべての期間を書き出す, under 達成カレンダー): taken out at the user's call,
+  // 2026-12-12, tools/REMOVED.md. The days kept as they are
 
   // ⑩ バッジ: from what is there (the longest run of an item, the days all done, the checks, a やめる習慣's longest, a whole
   // month all done), those got kept with the account so a new one is cheered once, on any device; got before this came,
@@ -63831,13 +63763,13 @@ ${parts.join("\n")}
   }
 
   // drawn with the page (renderRoutine): ⑦ (④'s words: taken out with it, 2026-11-28); ⑩'s new ones looked for once the press that made them is done;
-  // ⑥ ⑤ ⑩ ⑨ for the page alone
+  // ⑥ ⑤ ⑩ for the page alone (⑨: taken out, 2026-12-12)
   function rt7Render(list) {
     if (!rt7Ready) return;
     draw(renderRt7Recap);
     setTimeout(() => draw(rt7CheckBadges), 0);
     if (tab !== "routine") return;
-    draw(() => renderRt7Two(list)); draw(() => renderRt7Pairs(list)); draw(renderRt7Badges); draw(rt7CsvBtns);
+    draw(() => renderRt7Two(list)); draw(() => renderRt7Pairs(list)); draw(renderRt7Badges); // (⑨ CSV: taken out, 2026-12-12)
   }
   // made once: ⑦ under the やめる習慣, ⑥ after この1週間, ⑤ after チェックした時間帯, ⑩ after 項目ごとの記録 (④ beside 文字で
   // 送る: taken out, 2026-11-28), ⑦'s way back under 月ごとの達成率

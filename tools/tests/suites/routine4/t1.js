@@ -20,7 +20,7 @@ async function open(b, hm = "08:00") {
   const p = await phone(b, new Date(`${D.DAY}T${hm}:00+09:00`), { deviceScaleFactor: 1 });
   p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) p.errs.push("console: " + m.text().slice(0, 200)); });
   await seed(p, D.all(), "routine"); await p.waitForTimeout(800);
-  await p.evaluate(() => { window.__shared = []; navigator.share = async (x) => { window.__shared.push(x.text); }; window.print = () => { window.__printed = document.querySelector("#rt4Print")?.innerText || null; }; });
+  await p.evaluate(() => { window.__shared = []; navigator.share = async (x) => { window.__shared.push(x.text); }; window.__printed = 0; window.print = () => { window.__printed++; }; });
   return p;
 }
 // the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
@@ -80,13 +80,9 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   const wk = (await ls(p, "routineDays")).filter((x) => x.date >= "2026-11-01" && x.date <= "2026-11-07" && x.done.includes("r4"));
   ok(!(await shown(p, "#rt4RangeAsk")) && wk.length === 7 && (await toast(p)).includes("「水を飲む」を7日チェックしました"), "⑥ 11/1〜11/7 checked", { n: wk.length, t: await toast(p) });
   ok(await noUndo(p), "⑥ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
-  // ⑦ この月のチェック表
-  await p.click("#rt4PrintBtn"); await p.waitForTimeout(300);
-  const pr = await p.evaluate(() => window.__printed);
-  ok(pr && pr.includes("2026年11月のルーティーン") && pr.includes("ストレッチ") && !pr.includes("🧘") && pr.includes("✓") && pr.includes("ぜんぶ"), "⑦ the month's チェック表", (pr || "").slice(0, 120));
-  const tb = await p.evaluate(() => ({ cols: document.querySelectorAll("#rt4Print thead th").length, rows: document.querySelectorAll("#rt4Print tbody tr").length, r2: [...document.querySelectorAll("#rt4Print tbody tr")][1]?.innerText.replace(/\s+/g, ""), r2ico: [...document.querySelectorAll("#rt4Print tbody tr")][1]?.querySelector("th svg.lc use")?.getAttribute("href") }));
-  ok(tb.cols === 32 && tb.rows === 4 && tb.r2.startsWith("読書") && tb.r2ico === "#lc-book-open" && tb.r2.endsWith("6"), "⑦ 30 days and 計, an item a row (📖 its icon)", tb);
-  await p.evaluate(() => { document.querySelector("#rt4Print")?.remove(); });
+  // ⑦ この月のチェック表を印刷: taken out at the user's call (2026-12-12, tools/REMOVED.md): no button, no sheet, nothing printed
+  const pr = await p.evaluate(() => ({ btn: !!document.querySelector("#rt4PrintBtn"), sheet: !!document.querySelector("#rt4Print"), words: /チェック表を印刷/.test(document.body.innerText), printed: window.__printed }));
+  ok(!pr.btn && !pr.sheet && !pr.words && pr.printed === 0, "⑦ この月のチェック表を印刷: gone", pr);
   ok(!p.errs.length, "no errors", p.errs);
   await p.screenshot({ path: "routine4-after.png", fullPage: true });
   await b.close();

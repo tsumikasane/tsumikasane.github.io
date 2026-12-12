@@ -1,5 +1,5 @@
 // ルーティーン (the user's call, 2026-12-12: 「「ぜんぶできた日 1 日」この文言を削除して」): the words under 達成カレンダー's key,
-// 「ぜんぶできた日 ○ 日」, taken out (words alone): not under the key; no gap (この月のチェック表を印刷 right under the key).
+// 「ぜんぶできた日 ○ 日」, taken out (words alone): not under the key; no gap (the card ends with the key: その4 ⑦ 印刷 and その7 ⑨ CSV under it taken out, 2026-12-12).
 // Kept: the days marked ぜんぶ and the key's swatches; a month with お休みの日 says 「お休み ○ 日」 alone (no 「・」 before it).
 // The month before, after a reload, 320 wide and dark the same; no errors; the real notification server never asked
 const { chromium } = require("playwright");
@@ -20,18 +20,18 @@ async function device(b, o = {}) {
   await seed(p, { routines: ITEMS, routineDays: DAYS }, "routine"); await wait(p, 900);
   return p;
 }
-// the card: its month, the key's words, its swatches, the days marked ぜんぶ, and the space between the key and 印刷's row
+// the card: its month, the key's words, its swatches, the days marked ぜんぶ, and the space between the key and the card's end
 const look = (p) => p.evaluate(() => {
-  const key = document.getElementById("rtCalKey"), steps = key.querySelector(".excal-steps"), pr = document.getElementById("rt4PrintBtn")?.closest(".rt4-print-row");
+  const key = document.getElementById("rtCalKey"), steps = key.querySelector(".excal-steps"), card = document.getElementById("rtCalCard"), cs = getComputedStyle(card);
   const kb = key.getBoundingClientRect(), last = [...key.children].filter((e) => e.getBoundingClientRect().height > 0).pop().getBoundingClientRect();
   return { mo: document.querySelector("#rtCalNav .rt-cal-mo")?.textContent, key: key.innerText.replace(/\s+/g, " ").trim(), ps: key.querySelectorAll("p").length,
     steps: steps ? [...steps.querySelectorAll(".excal-step")].map((s) => s.textContent.trim()).join(",") : null,
     zenbu: [...document.querySelectorAll("#rtCal .rtc-d.lv4 .dn")].map((x) => x.textContent).join(","),
-    under: Math.round(kb.bottom - last.bottom - parseFloat(getComputedStyle(key).paddingBottom)), toPrint: pr ? Math.round(pr.getBoundingClientRect().top - kb.bottom) : null,
+    under: Math.round(kb.bottom - last.bottom - parseFloat(getComputedStyle(key).paddingBottom)), end: Math.round(card.getBoundingClientRect().bottom - kb.bottom - parseFloat(cs.paddingBottom) - parseFloat(cs.borderBottomWidth)), lastKey: card.lastElementChild === key,
     wide: document.documentElement.scrollWidth > innerWidth };
 });
 const STEPS = "〜33%,〜66%,67%〜,ぜんぶ";
-const decOk = (l) => l.mo === "2026年12月" && l.key === "〜33% 〜66% 67%〜 ぜんぶ" && !l.ps && l.steps === STEPS && l.zenbu === "12" && Math.abs(l.under) <= 1 && l.toPrint === 0;
+const decOk = (l) => l.mo === "2026年12月" && l.key === "〜33% 〜66% 67%〜 ぜんぶ" && !l.ps && l.steps === STEPS && l.zenbu === "12" && Math.abs(l.under) <= 1 && Math.abs(l.end) <= 1 && l.lastKey;
 
 (async () => {
   const b = await chromium.launch();
@@ -40,8 +40,8 @@ const decOk = (l) => l.mo === "2026年12月" && l.key === "〜33% 〜66% 67%〜 
   // 1. December: no 「ぜんぶできた日 ○ 日」; the key's swatches and the day marked ぜんぶ kept
   const l1 = await look(p);
   ok(l1.mo === "2026年12月" && !l1.key.includes("ぜんぶできた日") && !l1.ps && l1.steps === STEPS && l1.zenbu === "12", "1. 12月: no 「ぜんぶできた日 ○ 日」; the key and 12日's ぜんぶ kept", l1);
-  // 2. no gap: the key ends at its swatches, この月のチェック表を印刷 right under it
-  ok(Math.abs(l1.under) <= 1 && l1.toPrint === 0, "2. no gap: the key ends at its swatches, 印刷 right under it", l1);
+  // 2. no gap: the key ends at its swatches, and the card ends with the key
+  ok(Math.abs(l1.under) <= 1 && Math.abs(l1.end) <= 1 && l1.lastKey, "2. no gap: the key ends at its swatches, the card ends with it", l1);
   // 3. the month before (11月, an お休みの日 in it): 「お休み 1 日」 alone, no ぜんぶできた日, no 「・」
   await p.locator('#rtCalNav button[aria-label="前の月"]').click(); await wait(p, 400);
   const l3 = await look(p);

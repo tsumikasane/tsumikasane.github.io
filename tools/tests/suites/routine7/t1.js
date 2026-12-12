@@ -83,13 +83,9 @@ async function putBack(p, kept) {
   ok((await menu(p)).includes("数を入れる"), "② in its 長押し menu too", await menu(p));
   await p.click("#rt6MenuNo"); await p.waitForTimeout(300);
 
-  // ⑨ 表で書き出す: November, a day a row and an item a column
-  let [dl] = await Promise.all([p.waitForEvent("download", { timeout: 8000 }), p.click("#rt7CsvBtn")]);
-  let lines = fs.readFileSync(await dl.path(), "utf8").replace(/^﻿/, "").trim().split("\r\n");
-  ok(dl.suggestedFilename() === "tsumikasane-routine-2026-11.csv" && lines.join("|") === "日付,曜日,お休み,ストレッチ,日記を書く,英語,歩く,ぜんぶ|2026-11-01,日,,✓,✓,,8500,|2026-11-02,月,,,,✓,8500,|2026-11-03,火,,✓,,,5200,", "⑨ the month's table", { f: dl.suggestedFilename(), lines });
-  [dl] = await Promise.all([p.waitForEvent("download", { timeout: 8000 }), p.click("#rt7CsvAll")]);
-  lines = fs.readFileSync(await dl.path(), "utf8").replace(/^﻿/, "").trim().split("\r\n");
-  ok(dl.suggestedFilename() === "tsumikasane-routine-2026-09-01_2026-11-03.csv" && lines.length === 65 && lines.includes("2026-10-10,土,休,,,,,") && lines[1] === "2026-09-01,火,,✓,✓,✓,8500,✓", "⑨ all of it (お休み said)", { f: dl.suggestedFilename(), n: lines.length, l1: lines[1] });
+  // ⑨ 表で書き出す (この月を表（CSV）で書き出す・すべての期間を書き出す): taken out at the user's call (2026-12-12, tools/REMOVED.md)
+  const csv = await p.evaluate(() => ({ btn: !!document.querySelector("#rt7CsvBtn"), all: !!document.querySelector("#rt7CsvAll"), words: /表（CSV）で書き出す|すべての期間を書き出す/.test(document.body.innerText) }));
+  ok(!csv.btn && !csv.all && !csv.words, "⑨ 表で書き出す: gone", csv);
 
   // ⑥ この7日とその前の7日
   const two = await p.evaluate(() => [...document.querySelectorAll("#rt7Two li")].map((li) => li.innerText.replace(/\s+/g, "")));
