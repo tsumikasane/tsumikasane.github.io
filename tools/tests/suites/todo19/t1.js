@@ -171,7 +171,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok((await todo(p, "b")).cd === 3 && (await rowSub(p, "b")).includes("毎朝"), "⑩ kept and on its row", await rowSub(p, "b"));
   let cds = (await W(p, "alarms")).filter((a) => String(a.tag).startsWith("td-cd:b:"));
   ok(cds.length === 3 && cds[0].at === Date.parse("2026-11-17T09:00:00+09:00") && cds[0].body === "期限まで、あと3日です（11月20日（金））" && cds[2].body === "期限まで、あと1日です（11月20日（金））" && cds[0].url === "./#todo:b", "⑩ each morning from 3 days before", cds);
-  ok((await W(p, "bell", "td-cd:b:2026-11-17")) === "期限まで毎日", "⑩ its kind in これから届くお知らせ");
+  // (its kind in これから届くお知らせ: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   await hold(p, "b"); await press(p, "期限まで毎日知らせる（3日前から）"); await press(p, "1週間前から");
   cds = (await W(p, "alarms")).filter((a) => String(a.tag).startsWith("td-cd:b:"));
   ok(cds.length === 7, "⑩ or from a week before", cds.length);

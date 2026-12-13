@@ -157,12 +157,12 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok((await txt(p, "#tdPanelBody")).includes("（2/7）"), "⑨ ticked by hand");
   await closeSheet(p);
   // its お知らせ, from 編集: taken out at the user's call (2026-12-01, tools/REMOVED.md): not in 編集; with its record on (kept
-  // with the account, Saturday 21:30), no お知らせ, none in これから届くお知らせ
+  // with the account, Saturday 21:30), no お知らせ (これから届くお知らせ: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   await W(p, "setting", "td14", { review: { on: true, wd: 6, at: "21:30" }, updatedAt: Date.now() }); await p.waitForTimeout(300);
   await p.click("#todoSettings"); await p.waitForTimeout(800);
   ok(!(await p.$("#td14RevOn")) && !(await p.$("#td14RevForm")) && !(await p.evaluate(() => document.querySelector("dialog[open]")?.innerText || "")).includes("週のふりかえりのお知らせ"), "⑨ (お知らせ taken out) not in 編集");
   const al = await W(p, "alarms", Date.parse("2026-11-11T08:30:00+09:00"));
-  ok(al.length === 0 && JSON.stringify(await W(p, "bells", Date.parse("2026-11-11T08:30:00+09:00"))) === "[]" && (await W(p, "set")).review?.on === true, "⑨ (お知らせ taken out) its record on: no お知らせ, the record kept", al.slice(0, 2));
+  ok(al.length === 0 && (await W(p, "set")).review?.on === true, "⑨ (お知らせ taken out) its record on: no お知らせ, the record kept", al.slice(0, 2));
   await p.click("#sheetDone"); await p.waitForTimeout(700);
 
   // ---- ⑩ もう一度やる

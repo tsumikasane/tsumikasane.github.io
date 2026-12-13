@@ -145,7 +145,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await closeSheet(p);
   let al = await W(p, "alarms"), eve = al.find((x) => x.tag === "td-eve2:2026-11-11");
   ok(eve && eve.at === at("2026-11-11T21:00:00") && /^あしたが期限のToDo（\d+ 件）$/.test(eve.title) && eve.body.includes("レポートを書く") && eve.body.includes("プレゼン準備") && !eve.body.includes("前期のレポート"), "⑧ the evening before, the next day's", eve);
-  ok((await W(p, "bell", "td-eve2:2026-11-11")) === "前の晩のまとめ", "⑧ its kind");
+  // (⑧ its kind in これから届くお知らせ: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
 
   // ---- ⑩ 授業の前のお知らせ: taken out at the user's call (2026-11-24, tools/REMOVED.md): not in 編集; one turned on before tells nothing
   await p.click("#todoSettings"); await p.waitForTimeout(900);
@@ -153,7 +153,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await closeSheet(p);
   await W(p, "put", { cls: { on: true, min: 10 } }); await p.waitForTimeout(300);
   al = await W(p, "alarms");
-  ok(!al.some((x) => String(x.tag).startsWith("td-cls:")) && (await W(p, "bell", "td-cls:2026-11-12:ev-en")) === "", "⑩ none before a class (on before too), no kind of its own", al.filter((x) => String(x.tag).startsWith("td-cls:")));
+  ok(!al.some((x) => String(x.tag).startsWith("td-cls:")), "⑩ none before a class (on before too)", al.filter((x) => String(x.tag).startsWith("td-cls:")));
 
   // ---- ⑨ 授業・バイト・予定の最中 (taken out, 2026-11-21: one turned on before does nothing)
   const h0 = al.find((x) => x.url === "./#todo:h" && x.at === at("2026-11-11T20:00:00"));

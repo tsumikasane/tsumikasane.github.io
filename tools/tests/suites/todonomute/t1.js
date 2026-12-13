@@ -5,6 +5,7 @@
 // kept with the account and the ToDos as they were. No sideways scroll at 320 wide; no errors; the real notification server
 // never asked. The ToDos and list are made up
 // (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
+// (2026-12-13: これから届くお知らせ taken out at the user's call, tools/REMOVED.md: its check here is gone)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -28,7 +29,6 @@ async function menu(p) {
   return m;
 }
 const shut = async (p) => { for (let i = 0; i < 3 && (await p.evaluate(() => document.getElementById("daySheet").open)); i++) { await p.keyboard.press("Escape"); await wait(p, 700); } };
-const openItem = async (p, words) => { await p.click("#todoMore"); await wait(p, 400); await p.locator("#todoMenuGroup button", { hasText: words }).first().click(); await wait(p, 900); };
 const pageText = (p) => p.evaluate(() => document.getElementById("todo")?.innerText || document.body.innerText);
 const side = (p) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 const noMute = (m) => m.length > 0 && !m.some((t) => t.startsWith("ToDoのお知らせを"));
@@ -48,14 +48,10 @@ async function device(b, width = 393, o = {}) {
   // 1. ぜんぶ's その他: no ToDoのお知らせを止める / 再開する, even with a mute kept from before; no 「止めています」 over the list
   let m = await menu(p);
   ok(noMute(m), "1. その他 (ぜんぶ): no ToDoのお知らせを止める・再開する", m);
-  ok(m.includes("リストの成績") && m.includes("これから届くお知らせ"), "1. その他's others kept", m);
+  ok(m.includes("リストの成績"), "1. その他's others kept", m);
   ok(!(await p.locator("#td15MuteBar").count()) && !(await pageText(p)).includes("止めています"), "1. no 「…まで止めています」 over the list");
 
-  // 2. これから届くお知らせ: the ToDo's お知らせ there, no word of a mute
-  await openItem(p, "これから届くお知らせ");
-  const bell = await p.evaluate(() => ({ titles: [...document.querySelectorAll("#tdPanelBody .td10-bell-title")].map((x) => x.textContent), text: document.getElementById("tdPanelBody")?.textContent || "" }));
-  ok(bell.titles.includes("単語") && !bell.text.includes("止めています"), "2. これから届くお知らせ: 単語's お知らせ there, no mute", bell);
-  await shut(p);
+  // 2. (これから届くお知らせ: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
 
   // 3. a list's tab: no ToDoのお知らせを止める; the list's own お知らせを止める kept
   await p.click('#todoTabs .td-tab[data-list="l1"]'); await wait(p, 600);
