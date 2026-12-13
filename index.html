@@ -4403,7 +4403,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
    時間, in 予定の時間: taken out with it, 2026-12-02) */
 .cal15-clock { display: grid; gap: 8px; margin-top: 18px; }
 .cal15-clock[hidden] { display: none; }
-.cal15-clock .group-head, .cal15-clock .group-foot { margin: 0; }
+.cal15-clock .group-head { margin: 0; } /* (its foot's words: taken out, 2026-12-13) */
 .cal15-clock-card { display: grid; gap: 8px; }
 .cal15-clock-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .cal15-clock-list li { display: flex; align-items: center; gap: 10px; min-height: 44px; border-bottom: .5px solid var(--separator); }
@@ -25007,7 +25007,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 12:52"; // 60a6005e (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 13:01"; // 5829c28a (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -35344,8 +35344,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         list.length ? el("ul", { class: "cal15-clock-list", "aria-labelledby": "cal15ClockHead" }, list.map((c) => el("li", {},
           el("span", { class: "text" }, cal15ClockName(c)),
           el("button", { type: "button", class: "link-btn", "data-clock": c.k + "@" + c.at, "aria-label": `${cal15ClockName(c)}の通知を外す`, onclick: () => cal15DropClock(f, c) }, "外す")))) : null,
-        el("div", { class: "cal15-clock-row" }, day, at, add)),
-      el("p", { class: "group-foot" }, el("span", { class: "phrase" }, "前の日の夜や当日の朝など、決めた時刻に届きます。"), el("span", { class: "phrase" }, "予定の時刻を変えても、この時刻のままです（3つまで）。")));
+        el("div", { class: "cal15-clock-row" }, day, at, add)));
+    // (the words under it, 「前の日の夜や当日の朝など、決めた時刻に届きます。予定の時刻を変えても、この時刻のままです（3つ
+    // まで）。」: taken out at the user's call, 2026-12-13, tools/REMOVED.md; the times set and the 3 at most as they were)
   }
   function cal15AddClock(f, k, at) {
     if (!isHm(at)) { flash("時刻を選んでください"); return; }
