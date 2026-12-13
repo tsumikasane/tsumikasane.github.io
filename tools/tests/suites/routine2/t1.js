@@ -38,10 +38,10 @@ async function putBack(p, kept) {
   // ---- 7:30, before 薬's time
   let p = await open(b, "07:30");
   await p.screenshot({ path: "routine2-top.png" });
-  // ② メモ under the name, ④ the minutes, ③ the time still to come
-  ok((await rowText(p, "r1")).includes("肩回しと前屈を30秒ずつ") && (await rowText(p, "r1")).includes("約5分") && !(await rowText(p, "r1")).includes("日連続"), "② メモ and ④ 約5分 on ストレッチ (no 「6日連続」: taken out, 2026-12-13)", await rowText(p, "r1"));
+  // ② メモ under the name, ③ the time still to come (④ the minutes, 約5分: taken out with かかる時間, 2026-12-13)
+  ok((await rowText(p, "r1")).includes("肩回しと前屈を30秒ずつ") && !(await rowText(p, "r1")).includes("約5分") && !(await rowText(p, "r1")).includes("日連続"), "② メモ on ストレッチ, no ④ 約5分 (かかる時間 taken out), no 「6日連続」 (taken out, 2026-12-13)", await rowText(p, "r1"));
   ok((await rowText(p, "r3")).includes("目安8:00") && !(await row(p, "r3").getAttribute("class")).includes("rt2-late-row"), "③ 目安 8:00, not gone by yet", await rowText(p, "r3"));
-  ok((await txt(p, "#rtFoot")).startsWith("のこり6項目・時間を決めた3項目で約23分"), "④ the minutes left in the foot", await txt(p, "#rtFoot"));
+  ok(!/のこり\s*\d|約\s*\d+\s*分/.test(await txt(p, "#rtFoot")) && (await txt(p, "#rtFoot")).includes("1つずつ進める"), "④ no minutes left in the foot (かかる時間 taken out), the tools kept", await txt(p, "#rtFoot"));
   // ③ お知らせ: 薬's today at 8:00 and on the days to come
   let al = await p.evaluate(() => window.__rt2.alarms(Date.now()));
   const at8 = Date.parse(`${D.DAY}T08:00:00+09:00`);
@@ -66,7 +66,7 @@ async function putBack(p, kept) {
   await p.locator("#rtFoot button", { hasText: "1つずつ進める" }).click(); await p.waitForTimeout(300);
   const step = async () => ({ head: await txt(p, "#rt2StepHead"), name: await txt(p, "#rt2StepName"), sub: await txt(p, "#rt2StepSub"), memo: await shown(p, "#rt2StepMemo") ? await txt(p, "#rt2StepMemo") : "", cheer: await shown(p, "#rt2StepCheer") ? await txt(p, "#rt2StepCheer") : "" });
   let s = await step();
-  ok(await shown(p, "#rt2Step") && s.name === "歯みがき" && s.head === "のこり5項目・時間を決めた2項目で約18分" && s.sub.includes("約3分") && s.sub.includes("29日連続中"), "⑤ opens on the first still to do", s);
+  ok(await shown(p, "#rt2Step") && s.name === "歯みがき" && s.head === "のこり5項目" && !s.sub.includes("約") && s.sub.includes("29日連続中"), "⑤ opens on the first still to do", s);
   await p.click("#rt2StepDone"); await p.waitForTimeout(300);
   s = await step();
   ok(s.name === "薬を飲む" && s.cheer === "「歯みがき」が30日連続になりました" && s.memo === "朝ごはんのあと" && s.sub.includes("目安8:00"), "⑤ できた → the next, ⑥ 30日連続 said in it", s);
@@ -130,16 +130,16 @@ async function putBack(p, kept) {
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
   await row(p, "r2").locator(".check").click(); await p.waitForTimeout(300);
   ok((await names(p)) === "ストレッチ,薬を飲む,読書,水を飲む,日記を書く,歯みがき", "⑧ 歯みがき done goes below", await names(p));
-  // ②③④ in ⋯: 読書's メモ, 20 分, 21:00 with its お知らせ
+  // ②③ in ⋯: 読書's メモ, 21:00 with its お知らせ (④ かかる時間: taken out, 2026-12-13; its 15 分 kept as it was)
   await row(p, "r4").locator(".rt-opts").click(); await p.waitForTimeout(400);
-  ok(await shown(p, "#rtiMemo") && await shown(p, "#rtiMins") && await shown(p, "#rtiBy") && !(await shown(p, "#rtiByOn")), "②③④ the fields, お知らせ hidden till a time is set");
-  await p.fill("#rtiMemo", "10ページ"); await p.fill("#rtiMins", "20"); await p.fill("#rtiBy", "21:00"); await p.waitForTimeout(100);
+  ok(await shown(p, "#rtiMemo") && !(await p.locator("#rtiMins").count()) && await shown(p, "#rtiBy") && !(await shown(p, "#rtiByOn")), "②③ the fields (no かかる時間), お知らせ hidden till a time is set");
+  await p.fill("#rtiMemo", "10ページ"); await p.fill("#rtiBy", "21:00"); await p.waitForTimeout(100);
   ok(await shown(p, "#rtiByOn"), "③ お知らせ shows with a time");
   await p.locator("#rtiByOn").click();
   await p.click("#recSave"); await p.waitForTimeout(500);
   const r4 = await item(p, "r4");
-  ok(r4.memo === "10ページ" && r4.mins === 20 && r4.by === "21:00" && r4.byOn === true, "②③④ saved", r4);
-  ok((await rowText(p, "r4")).includes("10ページ") && (await rowText(p, "r4")).includes("目安21:00・約20分"), "②③④ on the row", await rowText(p, "r4"));
+  ok(r4.memo === "10ページ" && r4.mins === 15 && r4.by === "21:00" && r4.byOn === true, "②③ saved (its mins kept as they were)", r4);
+  ok((await rowText(p, "r4")).includes("10ページ") && (await rowText(p, "r4")).includes("目安21:00") && !(await rowText(p, "r4")).includes("約"), "②③ on the row (no 約○分)", await rowText(p, "r4"));
   al = await p.evaluate(() => window.__rt2.alarms(Date.now()));
   ok(al.some((a) => a.tag === `rt2-by:r4:${D.DAY}` && a.at === Date.parse(`${D.DAY}T21:00:00+09:00`) && a.body === "「読書」の時間です（10ページ）"), "③ 読書's reminder at 21:00", al.filter((a) => /r4/.test(a.tag)).slice(0, 1));
   ok(!al.some((a) => a.tag === `rt2-by:r3:${D.DAY}`), "③ none today for 薬 (its time gone by)");
@@ -150,9 +150,9 @@ async function putBack(p, kept) {
   ok(!al.some((a) => /:2026-11-16$/.test(a.tag)) && al.some((a) => /:2026-11-17$/.test(a.tag)), "③ none on an お休みの日");
   // emptied, they go
   await row(p, "r4").locator(".rt-opts").click(); await p.waitForTimeout(400);
-  await p.fill("#rtiMemo", ""); await p.fill("#rtiMins", ""); await p.fill("#rtiBy", ""); await p.click("#recSave"); await p.waitForTimeout(500);
+  await p.fill("#rtiMemo", ""); await p.fill("#rtiBy", ""); await p.click("#recSave"); await p.waitForTimeout(500);
   const r4b = await item(p, "r4");
-  ok(!("memo" in r4b) && !("mins" in r4b) && !("by" in r4b) && !("byOn" in r4b), "②③④ emptied: gone", r4b);
+  ok(!("memo" in r4b) && r4b.mins === 15 && !("by" in r4b) && !("byOn" in r4b), "②③ emptied: gone (its mins kept)", r4b);
   ok(!p.errs.length, "no errors (8:30)", p.errs);
   await p.screenshot({ path: "routine2-after.png", fullPage: true });
   await b.close();

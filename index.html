@@ -15204,14 +15204,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // user's call, 2026-11-26, tools/REMOVED.md; the run of such days still going today, 「ぜんぶできた日が ○日続いています。
   // あと ○ 項目です」: taken out at the user's call, 2026-11-27, tools/REMOVED.md)
   function renderRtFoot(st) {
-    const today = viewDate === todayKey, left = st.items.length - st.done.length;
-    // (その2 ④ the minutes left. ① the time they were all done, 「7:14に」 before ぜんぶできました: taken out at the user's
-    // call, 2026-12-05, tools/REMOVED.md)
-    const mins = today && !st.all ? rt2LeftWords(st, viewDate) : "";
-    const words = mins ? `のこり ${left} 項目・${mins}` : "";
+    const today = viewDate === todayKey;
+    // (その2 ④ the minutes left, 「のこり ○ 項目・約○分」 (or 「時間を決めた ○ 項目で約○分」), shown only with an item's かかる
+    // 時間: taken out with かかる時間 at the user's call, 2026-12-13, tools/REMOVED.md. ① the time they were all done, 「7:14に」
+    // before ぜんぶできました: taken out at the user's call, 2026-12-05, tools/REMOVED.md)
     const tools = st.items.length ? rt2FootButtons(st, today).filter(Boolean) : []; // (その2 ⑤ 1つずつ進める, ⑦ のこりをぜんぶチェック, その3 ① 項目をパスする)
-    setChildren($("rtFoot"), words ? el("p", { class: "rt-all" }, words) : null,
-      tools.length ? el("div", { class: "label-tools" }, tools) : null);
+    setChildren($("rtFoot"), tools.length ? el("div", { class: "label-tools" }, tools) : null);
     rt6FootMore(st); // (その6 ⑥ かかった時間)
   }
   // ⑩ the items paused, each with 再開
@@ -20579,7 +20577,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           recRow("単位", el("input", { type: "text", id: "rtiUnit", value: r.unit || "", maxlength: 6 }), { opt: true }));
         const minRow = el("div", { class: "form-rows", hidden: link.value !== "study" }, recRow("勉強の時間", recNum("rtiMin", num(r.linkMin) || 30, { min: 1, max: 600, step: 1, inputmode: "numeric" }), { unit: "分以上" }), rt7SubjectField(r)); // (その7 ③ 科目)
         link.addEventListener("change", () => { countRows.hidden = !!link.value; minRow.hidden = link.value !== "study"; });
-        // (ルーティーン その2 ② メモ, ③ 時刻の目安 and its お知らせ, ④ かかる時間)
+        // (ルーティーン その2 ② メモ, ③ 時刻の目安 and its お知らせ; ④ かかる時間: taken out, 2026-12-13)
         const by = el("input", { type: "time", id: "rtiBy", value: rt2By(r) }), byOnRows = el("div", { class: "form-rows", hidden: !rt2By(r) },
           recRow("その時刻にお知らせ", switchEl({ id: "rtiByOn", checked: !!r.byOn && !!rt2By(r) })));
         by.addEventListener("input", () => { byOnRows.hidden = !/^\d\d:\d\d$/.test(by.value); });
@@ -20588,7 +20586,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           rt4EmojiField(r), // (その4 ② 絵文字)
           recRow("メモ", el("textarea", { id: "rtiMemo", class: "grow", rows: 2, maxlength: RT2_MEMO }, rt2Memo(r)), { opt: true }),
           countRows,
-          recRow("かかる時間", recNum("rtiMins", rt2Mins(r), { min: 1, max: 600, step: 1, inputmode: "numeric", placeholder: "なし" }), { opt: true, unit: "分" }),
+          // (その2 ④ かかる時間, the minutes it takes: taken out at the user's call, 2026-12-13, tools/REMOVED.md; an item's mins
+          // kept as they are, a save here leaving them be)
           recRow("時刻の目安", by, { opt: true }), byOnRows,
           // (その3 ⑤ きっかけ and ⑥ チャレンジ (rt3Fields, rt3Read): taken out at the user's call, 2026-12-13, tools/REMOVED.md; an
           // item's after and ch, kept, stay as they were)
@@ -20609,14 +20608,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         if (link === "study" && !(min >= 1 && min <= 600)) return recBad("rtiMin");
         const r5 = rt5Read(r); // (その5: a bad date or link stops the save, as other fields do)
         if (!r5) return null;
-        const rawM = $("rtiMins").value, mins = Math.round(Number(rawM)); // (その2 ④)
-        if (rawM !== "" && !(mins >= 1 && mins <= 600)) return recBad("rtiMins");
         const by = /^\d\d:\d\d$/.test($("rtiBy").value) ? $("rtiBy").value : "", byOn = !!by && $("rtiByOn").checked, memo = $("rtiMemo").value.trim(); // (その2 ③ ②)
         if (byOn && !r.byOn && pushState() === "off") pushEnable(); // (turned on where they don't come yet: asked for in this press, as ⑥'s is)
         const counted = !link && rawT !== ""; // (its pauses: not read or written here since 一時停止 was taken out, 2026-12-13)
         return { name, target: counted ? t : undefined, unit: counted ? $("rtiUnit").value.trim() || undefined : undefined, link: link || undefined,
           linkMin: link === "study" ? min : undefined, linkSub: rt7ReadSubject(link), // (その7 ③)
-          memo: memo || undefined, mins: rawM !== "" ? mins : undefined, by: by || undefined, byOn: byOn || undefined, emoji: rt4Grapheme($("rtiEmoji").value) || undefined, ...r5, updatedAt: Date.now() };
+          memo: memo || undefined, by: by || undefined, byOn: byOn || undefined, emoji: rt4Grapheme($("rtiEmoji").value) || undefined, ...r5, updatedAt: Date.now() };
       },
     },
   };
@@ -25036,7 +25033,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 22:33"; // bba1ac64 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 22:45"; // ca14f76a (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -60441,20 +60438,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (next === undefined) return;
     rt2Timer = setTimeout(() => draw(renderRoutine), ((next - m) * 60 - n.getSeconds()) * 1000 + 300);
   }
-  // ④ the minutes an item takes, and about how long the day's still to do take ("" when none of them has minutes)
-  function rt2Mins(r) { const m = Math.round(num(r?.mins)); return m >= 1 && m <= 600 ? m : 0; }
-  function rt2LeftWords(st, d) {
-    const left = st.items.filter((r) => !rtDoneOn(r, d)), ms = left.map(rt2Mins).filter(Boolean);
-    if (!ms.length) return "";
-    const total = ms.reduce((a, b) => a + b, 0);
-    return ms.length === left.length ? `約${rt2Dur(total)}` : `時間を決めた ${ms.length} 項目で約${rt2Dur(total)}`;
-  }
-  // a row's line: ③ 目安 8:00 or 8:00を過ぎています (today and on), ④ 約5分 (still to do). (① 7:12にやった, when it was
-  // done, pressed to put it right: taken out at the user's call, 2026-12-05, tools/REMOVED.md)
+  // (④ かかる時間, the minutes an item takes (its mins), with 約5分 on its row and in 1つずつ進める and how long the day's still
+  // to do take, 「約18分」 or 「時間を決めた ○ 項目で約○分」: taken out at the user's call, 2026-12-13, tools/REMOVED.md; an
+  // item's mins kept, nothing reading them now)
+  // a row's line: ③ 目安 8:00 or 8:00を過ぎています (today and on). (① 7:12にやった, when it was done, pressed to put it
+  // right: taken out at the user's call, 2026-12-05, tools/REMOVED.md)
   function rt2Sub(r, d, on) {
-    const out = [], b = rt2By(r), m = rt2Mins(r), pass = !on && rt3Skipped(r, d); // (その3 ① パス: no time nor minutes)
+    const out = [], b = rt2By(r), pass = !on && rt3Skipped(r, d); // (その3 ① パス: no time)
     if (b && !on && !pass && d >= todayKey) out.push(rt2Late(r, d) ? el("span", { class: "rt2-late" }, `${rt2Clock(b)}を過ぎています`) : `目安 ${rt2Clock(b)}`);
-    if (m && !on && !pass) out.push(`約${rt2Dur(m)}`);
     return out;
   }
   // ③ the reminders: each item with its time and お知らせ on, each day at that time (today's not once it is done), none on
@@ -60534,12 +60525,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     let r = left.find((x) => x.id === run.cur) || left.find(free);
     if (!r) { run.skip = []; r = left[0]; }
     run.cur = r.id;
-    const t = rtTarget(r), n = t ? rtCount(r, run.d) : 0, streak = routineStreak(r.id, run.d), b = rt2By(r), m = rt2Mins(r), lw = rt2LeftWords(st, run.d), memo = rt2Memo(r);
-    setChildren($("rt2StepHead"), el("span", { class: "phrase" }, `のこり ${left.length} 項目`), lw ? ["・", el("span", { class: "phrase" }, lw)] : null); // (each whole: no 約18 / 分)
+    const t = rtTarget(r), n = t ? rtCount(r, run.d) : 0, streak = routineStreak(r.id, run.d), b = rt2By(r), memo = rt2Memo(r);
+    setChildren($("rt2StepHead"), el("span", { class: "phrase" }, `のこり ${left.length} 項目`)); // (・約18分 after it, with かかる時間: taken out, 2026-12-13)
     $("rt2StepCheer").textContent = run.cheer; $("rt2StepCheer").hidden = !run.cheer; run.cheer = "";
     setChildren($("rt2StepName"), rt4NameEl(r)); // (その4 ② 絵文字)
     $("rt2StepMemo").textContent = memo; $("rt2StepMemo").hidden = !memo;
-    const sub = [t ? `いま ${n} / ${t}${r.unit || ""}` : null, m ? `約${rt2Dur(m)}` : null, b ? (rt2Late(r, run.d) ? el("span", { class: "rt2-late" }, `${rt2Clock(b)}を過ぎています`) : `目安 ${rt2Clock(b)}`) : null,
+    const sub = [t ? `いま ${n} / ${t}${r.unit || ""}` : null, b ? (rt2Late(r, run.d) ? el("span", { class: "rt2-late" }, `${rt2Clock(b)}を過ぎています`) : `目安 ${rt2Clock(b)}`) : null,
       r.link ? `${rtLinkWords(r, false)}自動でチェック` : null, streak >= 1 ? `${streak}日連続中` : null].filter(Boolean);
     setChildren($("rt2StepSub"), rt2Join(sub)); $("rt2StepSub").hidden = !sub.length;
     $("rt2StepDone").textContent = t ? `できた（${t}${r.unit || ""}）` : "できた";

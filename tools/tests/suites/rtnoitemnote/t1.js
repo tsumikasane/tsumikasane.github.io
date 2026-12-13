@@ -32,7 +32,7 @@ const look = (p) => p.evaluate((src) => {
   return { title: document.getElementById("sheetTitle")?.textContent.trim(), words: new RegExp(src).test(f.innerText), note: !!f.querySelector(".rt-item-note"),
     lastIsLink: !!last.querySelector("#rtiLink") && !last.querySelector("#rtiPause"),
     foot: Math.round(r.bottom - last.getBoundingClientRect().bottom - parseFloat(cs.paddingBottom)),
-    fields: ["rtiName", "rtiMemo", "rtiTarget", "rtiUnit", "rtiMins", "rtiBy", "rtiLink"].every((id) => document.getElementById(id)),
+    fields: ["rtiName", "rtiMemo", "rtiTarget", "rtiUnit", "rtiBy", "rtiLink"].every((id) => document.getElementById(id)), // (rtiMins, かかる時間: taken out, 2026-12-13)
     wide: document.documentElement.scrollWidth > innerWidth };
 }, WORDS.source);
 const clean = (l) => l.title === "項目の設定" && !l.words && !l.note && l.fields && l.lastIsLink && Math.abs(l.foot) <= 2;

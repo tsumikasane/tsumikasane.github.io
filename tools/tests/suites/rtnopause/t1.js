@@ -34,7 +34,7 @@ const look = (p) => p.evaluate(() => {
   return { title: document.getElementById("sheetTitle")?.textContent.trim(), pause: !!document.getElementById("rtiPause") || f.textContent.includes("一時停止"),
     switches: f.querySelectorAll('input[type="checkbox"][role="switch"], .switch input').length,
     lastIsLink: !!last.querySelector("#rtiLink"), foot: Math.round(r.bottom - last.getBoundingClientRect().bottom - parseFloat(cs.paddingBottom)),
-    fields: ["rtiName", "rtiMemo", "rtiTarget", "rtiUnit", "rtiMins", "rtiBy", "rtiLink"].every((id) => document.getElementById(id)),
+    fields: ["rtiName", "rtiMemo", "rtiTarget", "rtiUnit", "rtiBy", "rtiLink"].every((id) => document.getElementById(id)), // (rtiMins, かかる時間: taken out, 2026-12-13)
     wide: document.documentElement.scrollWidth > innerWidth };
 });
 const clean = (l) => l.title === "項目の設定" && !l.pause && l.fields && l.lastIsLink && Math.abs(l.foot) <= 2;
@@ -57,9 +57,9 @@ const clean = (l) => l.title === "項目の設定" && !l.pause && l.fields && l.
   // 3. 単語, never paused: saved, no pauses added; still in the list
   await openItem(p, "r3");
   ok(!(await look(p)).pause, "3. 単語's settings: no 一時停止 either");
-  await p.fill("#rtiMins", "10"); await p.locator("#recSave").click(); await wait(p, 600);
+  await p.fill("#rtiMemo", "例のメモB"); await p.locator("#recSave").click(); await wait(p, 600); // (once its かかる時間; taken out, 2026-12-13)
   const r3 = await item(p, "r3");
-  ok(r3.mins === 10 && !("pauses" in r3), "3. 単語 saved (かかる時間 10), no pauses added", r3);
+  ok(r3.memo === "例のメモB" && !("pauses" in r3), "3. 単語 saved (メモ), no pauses added", r3);
   ok(JSON.stringify(await names(p)) === JSON.stringify(["ストレッチ", "単語"]), "3. the list: ストレッチ and 単語 still there", await names(p));
   // 4. kept: 休止中の項目 with 読書 and 再開; 再開 brings it back to the list
   const card = await p.evaluate(() => { const c = document.getElementById("rtPausedCard"); return { shown: !c.hidden, text: c.innerText.replace(/\s+/g, " ") }; });

@@ -1,8 +1,8 @@
 // ルーティーンの文字 (the user's call, 2026-11-27, asked twice): the words under the form (名前はタップすると… and the
 // 長押し one put after them) and, under the list, 「ぜんぶできた日が ○日続いています。あと ○ 項目です」 taken off. Neither
 // shows (on a day all done the two days before, too); what stays stays (a name renamed by a tap, ⋯, ×, the 長押し menu,
-// やめる習慣を追加 (まとめて追加 beside it taken out at the user's call, 2026-12-03), the tools under the list, 「のこり ○ 項目・約○分」 when an item has its minutes,
-// 「ぜんぶできました（○日連続）」 once all are done: taken out at the user's call, 2026-12-13); the records as they were; no errors
+// やめる習慣を追加 (まとめて追加 beside it taken out at the user's call, 2026-12-03), the tools under the list (「のこり ○ 項目・約○分」 when an item had its minutes: taken out with
+// かかる時間, 2026-12-13; 「ぜんぶできました（○日連続）」 once all are done: taken out at the user's call, 2026-12-13); the records as they were; no errors
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -54,15 +54,15 @@ const menu = (p) => p.evaluate(() => [...document.querySelectorAll("#rt6MenuGrou
   await p.keyboard.press("Escape"); await p.waitForTimeout(300);
   ok(!p.errs.length, "1. no errors", p.errs);
   await p.context().close();
-  // 2. one with its minutes: 「のこり ○ 項目・…約10分」 as on a day with no run, then all done: nothing (「ぜんぶできました（3日連続）」 taken out at the user's call, 2026-12-13)
+  // 2. one with its minutes (kept from before): no 「のこり ○ 項目・…約10分」 (taken out with かかる時間, 2026-12-13), then all done: nothing (「ぜんぶできました（3日連続）」 taken out at the user's call, 2026-12-13)
   p = await phone(b, at("12:00", today));
   await seed(p, DATA2, "routine");
   const foot2 = await txt(p, "#rtFoot .rt-all");
-  ok(foot2 === "のこり 2 項目・時間を決めた 1 項目で約10分", "2. the minutes left said (the run going today not)", foot2);
+  ok(foot2 === null && !/のこり\s*\d|約\s*\d+\s*分/.test(await txt(p, "#rtFoot") || ""), "2. no line of the minutes left (かかる時間 taken out)", await txt(p, "#rtFoot"));
   page = await txt(p, "#sec-routine");
   ok(!gone(page).length, "2. none of the words on the page", gone(page));
   await row(p, "r2").locator(".check").click(); await p.waitForTimeout(250);
-  ok((await txt(p, "#rtFoot .rt-all")) === "のこり 1 項目・約10分", "2. one left, its minutes", await txt(p, "#rtFoot .rt-all"));
+  ok((await txt(p, "#rtFoot .rt-all")) === null && !/のこり\s*\d|約\s*\d+\s*分/.test(await txt(p, "#rtFoot") || ""), "2. one left: still no line of the minutes", await txt(p, "#rtFoot"));
   await row(p, "r3").locator(".check").click(); await p.waitForTimeout(500);
   const all = await txt(p, "#rtFoot .rt-all");
   ok(all === null && !(await txt(p, "#rtFoot") || "").includes("ぜんぶできました"), "2. all done: no ぜんぶできました（3日連続） under the list", all);
