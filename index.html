@@ -1090,6 +1090,12 @@ form.add > .flabel#stTimerLabel { align-self: start; padding-top: 6px; } /* (bes
 .st-often-row::-webkit-scrollbar { display: none; }
 .st-often-row .chip-btn { flex: none; min-height: 36px; white-space: nowrap; }
 .st-often-dot { display: inline-block; width: 8px; height: 8px; margin-inline-end: 6px; border-radius: 50%; background: var(--lc); vertical-align: 1px; }
+/* 勉強's メモ: its lines kept in the day's list; ③ the memos of before under the field while it is typed in (in the field's
+   column, or under it when the form is one column), each on one line */
+#studyList .st-note { white-space: pre-wrap; overflow-wrap: anywhere; }
+.st-note-hints { grid-column: -2 / -1; display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; margin-top: -4px; }
+.st-note-hints[hidden] { display: none; }
+.st-note-hints .chip-btn { min-height: 36px; max-width: 100%; overflow: hidden; background: var(--fill); color: var(--fg); font-weight: 400; white-space: nowrap; text-overflow: ellipsis; box-shadow: none; }
 #stOften small { color: var(--muted); font-weight: 400; }
 /* ⑧ 試験まで: the days left large at the end of the row */
 #stExamList > li { gap: 12px; }
@@ -8259,8 +8265,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <!-- ⑨ how far the 教材 went (its 教材 put first, above 科目) -->
           <label class="flabel" for="stUpto" id="stUptoLabel" hidden>どこまで <span class="opt">任意</span></label>
           <div class="ffield st-upto" id="stUptoField" hidden><input type="number" id="stUpto" min="1" max="99999" inputmode="numeric"><span class="unit" id="stUptoUnit"></span><span class="st-upto-now" id="stUptoNow"></span></div>
+          <!-- メモ on as many lines as it needs, 改行 a new line in it (the user's call, 2026-12-13: 「「メモ」を改行できるようにして」);
+               ③ the memos of before, which its datalist gave while it was one line, as buttons under it while it is typed in -->
           <label class="flabel" for="stNote">メモ <span class="opt">任意</span></label>
-          <div class="ffield"><input type="text" id="stNote" maxlength="1000" list="stNoteHints"><datalist id="stNoteHints"></datalist></div>
+          <div class="ffield"><textarea id="stNote" class="grow keep-lines" rows="1" maxlength="1000"></textarea></div>
+          <div class="st-note-hints" id="stNoteHints" role="group" aria-label="前のメモ" hidden></div>
           <!-- (勉強の集中タイマー's 集中タイマーを始める, beside 追加: taken out at the user's call, 2026-11-25, tools/REMOVED.md) -->
           <div class="actions"><button class="btn" type="submit"><svg class="icon" width="24" height="24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>追加</button></div>
         </form>
@@ -14455,7 +14464,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (m) { item.mat = m.id; if (upto > 0) item.upto = total ? Math.min(upto, total) : upto; }
     act(() => study.add(item));
     if (m && total && !wasDone && item.upto === total) { flash(`「${m.name}」を最後までやりきりました`); $("stMat").value = ""; stFillMatSelect(); } // (off the menu now)
-    $("stMin").value = ""; $("stNote").value = ""; $("stUpto").value = ""; stSyncMinWords(); nextField($("stMin"));
+    $("stMin").value = ""; $("stNote").value = ""; $("stUpto").value = ""; stSyncMinWords(); growField($("stNote")); stShowHints(); nextField($("stMin"));
   });
   function renderStudy() {
     const cur = stSubjectChoice ? subjects.get(stSubjectChoice) : null;
@@ -14475,7 +14484,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("span", { class: "chip", style: "--chip-c: var(--lc)" }, `${num(x.minutes)} 分`),
         el("span", { class: "body" }, editLink("study", x.id, stName(sub), name),
           m ? el("span", { class: "sub" }, `${m.name}${num(x.upto) > 0 ? ` ${fmtN(num(x.upto))}${stMatUnit(m)}まで` : ""}`) : null, // (⑨)
-          x.note ? el("span", { class: "sub" }, x.note) : null),
+          x.note ? el("span", { class: "sub st-note" }, x.note) : null), // (its lines as they were written)
         delButton(() => removeWithUndo(study, x.id), "削除", name)
       ));
     }
@@ -14541,9 +14550,26 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       count.set(t, (count.get(t) || 0) + 1);
       latest.set(t, Math.max(latest.get(t) || 0, num(x.createdAt)));
     }
-    const top = [...count.keys()].sort((a, b) => count.get(b) - count.get(a) || latest.get(b) - latest.get(a)).slice(0, 30);
-    setChildren($("stNoteHints"), top.map((t) => el("option", { value: t })));
+    stHints = [...count.keys()].sort((a, b) => count.get(b) - count.get(a) || latest.get(b) - latest.get(a)).slice(0, 30);
+    stShowHints();
   }
+  // (since メモ takes more than one line, 2026-12-13, a textarea, which has no datalist: they are buttons under it, shown
+  // while it is typed in, as the datalist was: the 5 first of them with what is typed in them (all with nothing typed), not
+  // the one typed in full; one pressed is put in メモ, which stays to be typed on)
+  let stHints = [], stHintsOff = 0;
+  function stShowHints() {
+    const ta = $("stNote"), box = $("stNoteHints"), on = document.activeElement === ta || box.contains(document.activeElement);
+    const typed = ta.value.trim().toLowerCase();
+    const list = on ? stHints.filter((t) => t !== ta.value.trim() && (!typed || t.toLowerCase().includes(typed))).slice(0, 5) : [];
+    if (box.contains(document.activeElement) && list.length) return; // (one being moved through: kept as it is)
+    box.hidden = !list.length;
+    setChildren(box, list.map((t) => el("button", { type: "button", class: "chip-btn", "aria-label": `メモに「${t}」を入れる`,
+      onmousedown: (ev) => ev.preventDefault(), // (the field kept focused)
+      onclick: () => { ta.value = t; growField(ta); box.hidden = true; ta.focus(); } }, t.replace(/\s+/g, " "))));
+  }
+  $("stNote").addEventListener("input", stShowHints);
+  $("stNote").addEventListener("focus", () => { clearTimeout(stHintsOff); stShowHints(); });
+  for (const e of [$("stNote"), $("stNoteHints")]) e.addEventListener("focusout", () => { clearTimeout(stHintsOff); stHintsOff = setTimeout(stShowHints, 250); });
 
   // ④ この1週間: the 7 days up to the day shown, a bar a day in its subjects' colours (the week's most the full height, an
   // hour at least), the time over it; pressed, the page goes to that day (from its top, as ⑤). The week's subjects under it
@@ -20179,7 +20205,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   const recNum = (id, value, attrs) => el("input", { type: "number", id, value: num(value) > 0 ? value : "", ...attrs });
   const recDate = (value, max = null) => el("input", { type: "date", id: "reDate", value, max, required: true });
-  const recNote = (value) => el("input", { type: "text", id: "reNote", value: value || "", maxlength: 1000 });
+  // (勉強's メモ, here as on its page, on as many lines as it needs since 2026-12-13, the user's call: its lines kept)
+  const recNote = (value) => { const ta = el("textarea", { id: "reNote", class: "grow keep-lines", rows: 1, maxlength: 1000, oninput: () => growField(ta) }, value || ""); requestAnimationFrame(() => growField(ta)); return ta; };
   const recFixedDay = (day) => recRow("日付", el("output", { id: "reDay" }, fmtMDW(day))); // not to be changed (日記, 体重, ルーティーン)
   // a field that keeps the form from saving: focused, so it can be put right
   const recBad = (id) => { $(id).focus(); return null; };
@@ -25015,7 +25042,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 14:01"; // dbe09886 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 14:10"; // e47f6ff3 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
