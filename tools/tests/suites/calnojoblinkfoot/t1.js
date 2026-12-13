@@ -1,11 +1,12 @@
 // カレンダー (the user's call, 2026-12-10: 「「バイトの予定は、保存すると勤務になります。勤務は、日のリストから開いて直せ
 // ます（休憩や、実際に働いた時刻も）。」カレンダーの予定の編集のこの文言を削除して」): the line under the gear's 家計簿の
 // バイト once linked taken out, the words alone. Linked: the words nowhere in the gear, no line under its box, the box the
-// gear's foot; what the box says (ラベル「…」の予定は、…の勤務になります。, the pay to come, つなぐのをやめる, 家計簿のバイトを
+// gear's foot; what the box says (ラベル「…」の予定は、…の勤務になります。, つなぐのをやめる, 家計簿のバイトを
 // 開く) kept; the gear shut and opened again, the same. What they told of as it was: the plan of the label linked a shift;
 // a new plan of it: 保存すると、家計簿のバイト（…）の勤務になります under its labels, a shift once saved. つなぐのをやめる: the
 // shifts kept, no line still. Dark, 320 wide: the same, no sideways scroll. The other plan as it was; no errors; the real
-// notification server never asked. (The plans and the バイト先 here are made up; labels 遊び and ゼミ only)
+// notification server never asked. (The plans and the バイト先 here are made up; labels 遊び and ゼミ only. The pay to come
+// in the box, taken out at the user's call 2026-12-13, is looked for not there)
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
 let fails = 0;
@@ -72,7 +73,8 @@ async function link(p) {
   let g = await look(p);
   ok(g.head === "家計簿のバイト" && g.words === null && g.next === null && Number.isFinite(g.under) && g.under <= 1 && !g.wide,
     "2. linked: none of the words, no line under the box, the gear's foot", g);
-  ok(g.say === "ラベル「遊び」の予定は、カフェの勤務になります。" && g.pay && g.off && g.open, "3. the box as it was: what it says, the pay to come, つなぐのをやめる, 家計簿のバイトを開く", g);
+  // (its pay to come, 「○月分（○/○〜○/○）の見込み ○ 円 ○回・○ 時間」, taken out at the user's call, 2026-12-13)
+  ok(g.say === "ラベル「遊び」の予定は、カフェの勤務になります。" && !g.pay && g.off && g.open, "3. the box as it was: what it says, つなぐのをやめる, 家計簿のバイトを開く (no pay to come)", g);
 
   // 4. the gear shut and opened again: the same
   await closeSheet(p);

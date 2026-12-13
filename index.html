@@ -4462,7 +4462,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
   #cal8Print.cal17-wk td { height: 70pt; padding: 4pt; overflow: visible; font-size: 9.5pt; }
 }
 /* カレンダーのバイトを家計簿へ (2026-11-18): the gear's 家計簿のバイト (どの予定・バイト先・時給・休憩 and what つなぐ will do;
-   once linked, the month's pay so far) and the new plan's line under ラベル */
+   once linked, the month's pay so far, taken out 2026-12-13) and the new plan's line under ラベル */
 .cj-form .cj-say { margin: 0; line-height: 1.5; }
 .cj-form .cj-note, .cj-form .cj-warn, #planForm .cj-hint { margin: 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.45; }
 .cj-form .cj-warn { color: var(--warn); }
@@ -4470,8 +4470,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cj-list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: var(--t-sub); font-variant-numeric: tabular-nums; }
 .cj-list li { overflow-wrap: anywhere; }
 .cj-list .cj-more { color: var(--muted); }
-.cj-form .cj-pay { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; color: var(--muted); font-size: var(--t-sub); }
-.cj-pay b { color: var(--fg); font-size: var(--t-title3); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* (.cj-pay, the pay to come in カレンダー's 家計簿のバイト: taken out, 2026-12-13) */
 .cj-form .cj-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 0; }
 /* 目標 その2 ①〜⑩ (2026-11-11). ① a counted cell: its ring (a press counts one) and the count by it, the cell filling
    from its foot as the count goes up; ⑦ an element's own colour: its cell tinted, with a line of it along the top */
@@ -25005,7 +25004,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 10:46"; // 96e6a958 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 12:44"; // df37e3d7 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -36248,12 +36247,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("cjBy")?.focus();
   }
   function cjOnView(l, j) {
-    const lab = l.by === "label" ? labels.get(l.label) : null, ym = periodMonthOf(j, todayKey), s = paySummary(j, ym);
+    const lab = l.by === "label" ? labels.get(l.label) : null;
     const who = l.by === "word" ? `名前が${cjWordsSaid(j)}で始まる予定` : lab ? `ラベル「${oneLine(lab.name)}」の予定` : "つないだラベルの予定（ラベルがなくなりました）";
     const kept = events.items.filter((e) => e.jobNo && cjMatch({ ...e, jobNo: false }, l, j)), timeless = events.items.filter((e) => cjMatch(e, l, j) && !cjShiftOf(e, e.date, j));
     return el("form", { class: "add cj-form", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() },
       el("p", { class: "full cj-say" }, el("span", { class: "phrase" }, `${who}は、`), el("span", { class: "phrase" }, `${cjJobName(j)}の勤務になります。`)),
-      el("p", { class: "full cj-pay" }, el("span", {}, `${Number(ym.slice(5))}月分（${fmtMD(s.start)}〜${fmtMD(s.end)}）の見込み`), el("b", {}, fmtYen(s.amount)), el("span", {}, `${s.list.length}回・${durText(s.mins)}`)),
+      // (its pay to come under it, 「○月分（○/○〜○/○）の見込み ○ 円 ○回・○ 時間」: taken out at the user's call, 2026-12-13,
+      // tools/REMOVED.md. The pay itself is on 家計簿's バイト as before)
       ...(num(j.wage) > 0 ? [] : [el("p", { class: "full cj-warn" }, "時給が入っていないので、給料が 0 円になっています。"), ...cjWageRow(j, "cjWage")]),
       kept.length ? el("p", { class: "full cj-line" }, el("span", {}, `予定のまま残したバイト ${kept.length}件`),
         el("button", { type: "button", class: "link-btn", id: "cjRedo", onclick: () => act(() => events.updateMany(kept.map((e) => [e.id, { jobNo: undefined }]))) }, "勤務にする")) : null,
