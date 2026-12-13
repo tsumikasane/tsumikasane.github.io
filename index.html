@@ -939,14 +939,11 @@ span.rtc-d { background: transparent; color: var(--muted); cursor: default; }
 .rt4-emoji .lc { display: block; margin: auto; } /* (its Lucide icon, the text's colour, 2026-12-12) */
 .rt4-ico { margin-inline-end: 4px; } /* (an item's icon before its name, 2026-12-12) */
 .rt4-ico .lc { vertical-align: -0.14em; }
-.ffield > .rt4-emoji-box { position: relative; display: flex; flex: 1 1 auto; min-width: 0; }
-.rt4-emoji-field { flex: 0 0 5em; width: 5em; text-align: center; font-size: 20px; }
-.rt4-emoji-field.is-icon { color: transparent; caret-color: var(--fg); }
-.rt4-emoji-shown { position: absolute; inset: 0; display: grid; place-items: center; color: var(--fg); pointer-events: none; }
 .rt4-emoji-picks { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 6px; }
 .rt4-emoji-pick { position: relative; min-width: 34px; min-height: 34px; padding: 0 5px; border: 0; border-radius: 9px; background: var(--fill); color: var(--fg); font-size: 18px; line-height: 1; cursor: pointer; }
 .rt4-emoji-pick .lc { display: block; margin: auto; }
 .rt4-emoji-pick.none { font-size: var(--t-sub); color: var(--muted); }
+.rt4-emoji-pick[aria-pressed="true"] { background: var(--accent-fill); color: var(--accent-ink); font-weight: 600; } /* the one picked (the field it showed in: taken out, 2026-12-13) */
 /* (③ a day's ひとこと under an item's row: taken out at the user's call, 2026-12-12, tools/REMOVED.md) */
 /* ④⑤ in 項目ごとの記録 (the last ひとこと (③) with them: taken out, 2026-12-12) */
 .rt4-stat { display: grid; gap: 4px; }
@@ -25034,7 +25031,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 22:57"; // 403c0e8b (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 23:10"; // 596affd1 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -61232,15 +61229,17 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // none of these: as it is
   var RT4_ICONS = { "💧": ["droplet", "しずく"], "📖": ["book-open", "本"], "🧘": ["flower-2", "花"], "🦷": ["toothbrush", "歯ブラシ"], "💊": ["pill", "薬"], "🚶": ["footprints", "足あと"], "🏃": ["sport-shoe", "運動ぐつ"], "💪": ["biceps-flexed", "力こぶ"], "🧹": ["broom", "ほうき"], "📝": ["notebook-pen", "ノート"], "✏️": ["pencil", "えんぴつ"], "😴": ["bed", "ベッド"], "⏰": ["alarm-clock", "目覚まし時計"], "🎵": ["music", "音符"], "🍎": ["apple", "りんご"], "🌱": ["sprout", "芽"] };
 
-  // ② 絵文字: one, in ⋯ (typed, or picked from a few), beside the name on its row, in the week's table, 項目ごとの記録,
-  // 1つずつ進める and the words sent (①)
+  // ② 絵文字: one, in ⋯ (picked from a few, drawn as Lucide's icons), beside the name on its row, in the week's table,
+  // 項目ごとの記録 and 1つずつ進める. (One typed in a field, and one typed shown: taken out at the user's call, 2026-12-13,
+  // tools/REMOVED.md; one typed before kept with the item as it is, shown nowhere)
   function rt4Grapheme(s) {
     const t = String(s || "").trim();
     if (!t) return "";
     try { if (window.Intl?.Segmenter) { const it = new Intl.Segmenter("ja", { granularity: "grapheme" }).segment(t)[Symbol.iterator]().next(); return it.done ? "" : it.value.segment; } } catch {}
     return Array.from(t)[0] || "";
   }
-  function rt4Emoji(r) { return typeof r?.emoji === "string" ? rt4Grapheme(r.emoji) : ""; }
+  function rt4EmojiKept(r) { return typeof r?.emoji === "string" ? rt4Grapheme(r.emoji) : ""; }
+  function rt4Emoji(r) { const e = rt4EmojiKept(r); return rt4IconOf(e) ? e : ""; } // (one of the few alone)
   function rt4IconOf(e) { const k = String(e || "").replace(/\uFE0F/g, ""); return RT4_ICONS[k] || RT4_ICONS[k + "\uFE0F"] || null; }
   function rt4Icon(e, size = "1em") {
     const x = rt4IconOf(e);
@@ -61253,17 +61252,17 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // the month's チェック表; one piece, so a row's name in a column stays on one line)
   function rt4NameEl(r, name = r.name) { const e = rt4Emoji(r); return e ? el("span", { class: "rt4-nm" }, el("span", { class: "rt4-ico", "aria-hidden": "true" }, rt4Icon(e)), name) : name; }
   function rt4EmojiField(r) {
-    const f = el("input", { type: "text", id: "rtiEmoji", class: "rt4-emoji-field", value: rt4Emoji(r), maxlength: 8, placeholder: "なし", autocomplete: "off" });
-    // one of the few in the field: its icon over it, the mark under it unseen (one typed: as it is)
-    const shown = el("span", { class: "rt4-emoji-shown", "aria-hidden": "true" });
-    const show = () => { const x = rt4IconOf(rt4Grapheme(f.value)); f.classList.toggle("is-icon", !!x); shown.hidden = !x; setChildren(shown, x ? rt4Icon(rt4Grapheme(f.value), 22) : null); };
-    f.addEventListener("input", show);
+    // what's kept, in a field unseen: the one picked (one typed before: kept as it is, till another or なし is picked)
+    const f = el("input", { type: "hidden", id: "rtiEmoji", value: rt4EmojiKept(r) });
+    const k = (e) => String(e || "").replace(/\uFE0F/g, "");
+    const picks = [...RT4_EMOJI.map((e) => el("button", { type: "button", class: "rt4-emoji-pick", "data-e": e, "aria-label": `絵文字 ${RT4_ICONS[e][1]}` }, rt4Icon(e, 20))),
+      el("button", { type: "button", class: "rt4-emoji-pick none", "data-e": "" }, "なし")];
+    // the one picked, marked (なし while none of the few is)
+    const show = () => { const now = rt4IconOf(rt4Grapheme(f.value)) ? k(rt4Grapheme(f.value)) : ""; for (const b of picks) b.setAttribute("aria-pressed", String(k(b.dataset.e) === now)); };
+    for (const b of picks) b.addEventListener("click", () => { f.value = b.dataset.e; show(); });
     show();
-    const pick = (v) => { f.value = v; f.dispatchEvent(new Event("input", { bubbles: true })); };
-    const row = recRow("絵文字", el("span", { class: "rt4-emoji-box" }, f, shown), { opt: true, below: true, after: el("div", { class: "rt4-emoji-picks" },
-      RT4_EMOJI.map((e) => el("button", { type: "button", class: "rt4-emoji-pick", "aria-label": `絵文字 ${RT4_ICONS[e][1]}`, onclick: () => pick(e) }, rt4Icon(e, 20))),
-      el("button", { type: "button", class: "rt4-emoji-pick none", onclick: () => pick("") }, "なし")) });
-    row[0].htmlFor = "rtiEmoji";
+    const row = recRow("絵文字", el("div", { class: "rt4-emoji-picks", role: "group", "aria-labelledby": "rtiEmojiLabel" }, f, picks), { opt: true, below: true });
+    row[0].removeAttribute("for"); row[0].id = "rtiEmojiLabel";
     return row;
   }
 
