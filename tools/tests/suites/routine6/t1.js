@@ -157,7 +157,7 @@ async function putBack(p, kept) {
   ok((await menu(p)).startsWith("1つ増やす（3 → 4）,できた（8）"), "② a counted one's (no 杯: 単位 taken out, 2026-12-13)", await menu(p));
   await p.click("#rt6MenuGroup .ask-btn:has-text('1つ増やす')"); await p.waitForTimeout(300);
   ok((await day(p)).counts?.r4 === 4, "② 1つ増やす", (await day(p)).counts);
-  await hold(p, "r2", ".rt-sub");
+  await hold(p, "r2"); // (on its check: the line under it, empty since 「○日連続」 was taken out, 2026-12-13)
   // (ひとことを書く: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
   ok((await menu(p)) === "チェックを外す,やった時刻を直す,期間でまとめてチェック,休止する,設定,削除", "② a done one's (no ひとことを書く)", await menu(p));
   await p.click("#rt6MenuNo"); await p.waitForTimeout(300);
