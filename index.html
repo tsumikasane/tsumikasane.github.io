@@ -11488,13 +11488,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         setChildren(nav, day(), rel && rel !== "きょう" ? el("span", { class: "rel" }, rel) : null, toToday());
         return;
       }
+      // 日記's. (Its きょうへ on another day: taken out at the user's call, 2026-12-13: 「「きょうへ」ボタンを表示する機能を削除して」,
+      // tools/REMOVED.md; today is picked on the wheels as any day, or with 翌日. ダイエット's and 勉強's above keep theirs)
       setChildren(nav,
         // the two steps and the date first, so on a phone they share one row and the extras wrap below
         el("button", { type: "button", class: "navbtn", onclick: () => setViewDate(addDays(viewDate, -1)) }, icon("prev"), "前日"),
         day(), // (a date field till 2026-12-03, its max today: the wheels pale the days past today and go back from them)
         el("button", { type: "button", class: "navbtn", disabled: viewDate >= todayKey, onclick: () => setViewDate(addDays(viewDate, 1)) }, "翌日", icon("next")),
-        rel ? el("span", { class: "rel" }, rel) : null,
-        toToday()
+        rel ? el("span", { class: "rel" }, rel) : null
       );
     });
   }
@@ -25047,7 +25048,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 21:43"; // dc3d5112 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 21:50"; // 1c114964 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;

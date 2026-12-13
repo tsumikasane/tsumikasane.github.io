@@ -2,7 +2,7 @@
 const { chromium } = require("playwright");
 const { URL0, P, phone, seed } = require("./lib");
 const D = require("./data");
-const { dayOn } = require("../rtdaywheel/pick"); // (日記's day on wheels since 2026-12-03, the user's call: its date field before)
+const { goDay, dayOn } = require("../rtdaywheel/pick"); // (日記's day on wheels since 2026-12-03, the user's call: its date field before)
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const flat = (s) => (s ?? "").replace(/[\s　 ]+/g, "");
@@ -79,7 +79,8 @@ async function open(b, when) {
   ok((await dayOn(p, "#sec-journal")) === "2025-11-13" && (await p.inputValue("#journalText")).startsWith("1年前の日記"), "⑦ この日を開く: that day");
 
   // ⑧ 日記カレンダー: taken out at the user's call (2026-11-25, tools/REMOVED.md): no card (この1年, 日記 その5 ⑨, stays)
-  await p.locator("#sec-journal .datenav .chip-btn", { hasText: "きょうへ" }).click(); await p.waitForTimeout(800);
+  // (back to today on the wheels: 日記's きょうへ taken out at the user's call, 2026-12-13, tools/REMOVED.md)
+  await goDay(p, D.DAY, "#sec-journal"); await p.waitForTimeout(400);
   ok(!(await p.$("#jnCalCard")) && !(await p.$("#jnCal")) && !(await p.evaluate(() => document.getElementById("sec-journal").innerText.includes("日記カレンダー"))) && !!(await p.$("#jn5HeatCard")), "⑧ (taken out) no 日記カレンダー; この1年 there");
   await p.screenshot({ path: "journal1-cards.png", fullPage: true });
 

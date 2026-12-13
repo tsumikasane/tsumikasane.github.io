@@ -7,7 +7,8 @@
 // as before. A narrow screen too: no sideways scroll; no errors; the real notification server never asked. (ダイエット's
 // 前日 and 翌日 (からだ・運動・食事): taken out at the user's call, 2026-12-04, tools/REMOVED.md (dietdaywheel): its row the
 // day alone, and きょうへ on another day; its 11月27日 picked on the wheels. 勉強's 前日, 翌日 and きょう: taken out at the
-// user's call too, 2026-12-12, tools/REMOVED.md (stnodaystep): its row the day alone as ダイエット's)
+// user's call too, 2026-12-12, tools/REMOVED.md (stnodaystep): its row the day alone as ダイエット's. 日記's きょうへ: taken out at
+// the user's call, 2026-12-13, tools/REMOVED.md (jnnotoday): its row 前日, the day, 翌日 (and きのう), today on the wheels)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { goDay, dayOn } = require("../rtdaywheel/pick");
@@ -72,8 +73,9 @@ async function device(b, opts = {}) {
     await goDay(p, "2026-11-28", sec);
     r = await row(p, sec);
     let s = await said[sec](p);
-    ok(r === (steps ? "button:前日|button.dp-btn:2026/11/28|button:翌日|button:きょうへ" : "button.dp-btn:2026/11/28|button:きょうへ") && s.includes(d28) && !s.includes(d27),
-      `4. ${name}: turned to 11月28日 and 完了: that day's (${d28}); ${steps ? "前日, the day, 翌日" : "the day"}, きょうへ`, { r, s: s.slice(0, 120) });
+    // (日記's きょうへ: taken out at the user's call, 2026-12-13, tools/REMOVED.md (jnnotoday))
+    ok(r === (steps ? "button:前日|button.dp-btn:2026/11/28|button:翌日" : "button.dp-btn:2026/11/28|button:きょうへ") && s.includes(d28) && !s.includes(d27),
+      `4. ${name}: turned to 11月28日 and 完了: that day's (${d28}); ${steps ? "前日, the day, 翌日 (no きょうへ)" : "the day, きょうへ"}`, { r, s: s.slice(0, 120) });
     // 5. 前日, 翌日 and きょうへ as before (ダイエット's and 勉強's 11月27日 on the wheels, their 前日 and 翌日 taken out)
     if (steps) {
       await p.click(sec + ' .datenav button.navbtn:has-text("前日")'); await wait(p, 600);
@@ -86,8 +88,9 @@ async function device(b, opts = {}) {
       s = await said[sec](p);
       ok((await dayOn(p, sec)) === "2026-11-27" && s.includes(d27) && (await row(p, sec)) === "button.dp-btn:2026/11/27|button:きょうへ", `5. ${name}: 11月27日 on the wheels (${d27}), no 前日 nor 翌日`, { s: s.slice(0, 120), r: await row(p, sec) });
     }
-    await p.click(sec + " .datenav .chip-btn"); await wait(p, 600);
-    ok((await dayOn(p, sec)) === today && (await row(p, sec)) === rowToday, `5. ${name}: きょうへ: today`, await row(p, sec));
+    if (steps) await goDay(p, today, sec); // (日記's: today on the wheels, its きょうへ taken out 2026-12-13)
+    else { await p.click(sec + " .datenav .chip-btn"); await wait(p, 600); }
+    ok((await dayOn(p, sec)) === today && (await row(p, sec)) === rowToday, `5. ${name}: ${steps ? "today on the wheels" : "きょうへ: today"}`, await row(p, sec));
     // 6. the keyboard: Enter on the day opens it, Esc shuts it, the keyboard back on this page's day
     await p.focus(sec + " .datenav .dp-btn"); await p.keyboard.press("Enter"); await wait(p, 700);
     w = await wheels(p);

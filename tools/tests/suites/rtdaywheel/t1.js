@@ -7,7 +7,8 @@
 // was; the keyboard back on the day after. The day alone on any day: きのう beside the day before and きょうへ on another
 // day taken out too (the user's call, 2026-12-03: 「全部やって」 to the offers), today picked on the wheels as any day;
 // years thirty back to this one, none ahead. The other pages' date rows (日記・勉強): 前日, the day as here (on wheels
-// since 2026-12-03, the user's call: the date field before), 翌日, きょう; ダイエット's (からだ・運動・食事) the day and きょうへ,
+// since 2026-12-03, the user's call: the date field before), 翌日, きょう (日記's きょうへ on another day taken out at the
+// user's call, 2026-12-13, tools/REMOVED.md); ダイエット's (からだ・運動・食事) the day and きょうへ,
 // its 前日 and 翌日 taken out at the user's call (2026-12-04, tools/REMOVED.md). Narrow screens too: no sideways scroll;
 // no errors; the real notification server never asked
 const { chromium } = require("playwright");
@@ -134,13 +135,14 @@ async function device(b, hm = "10:00", opts = {}) {
   ok(g.head === "10月31日（土）のルーティーン" && g.text === "2026/10/31", "12. turned to 2026-10-31 and 完了: that day", g);
 
   // 13. the other pages' date rows: 前日, the day as here (on wheels since 2026-12-03, the user's call: the date field
-  // before), 翌日 and きょうへ; ダイエット's the day and きょうへ (its 前日 and 翌日 taken out at the user's call, 2026-12-04), and
+  // before) and 翌日, no きょうへ (taken out at the user's call, 2026-12-13: 「「きょうへ」ボタンを表示する機能を削除して」,
+  // tools/REMOVED.md); ダイエット's the day and きょうへ (its 前日 and 翌日 taken out at the user's call, 2026-12-04), and
   // 勉強's the same (its 前日, 翌日 and きょう taken out at the user's call, 2026-12-12)
   const others = await p.evaluate(() => ["#sec-journal", "#sec-diet", "#sec-study"].map((s) => { const n = document.querySelector(s + " .datenav");
     return n ? [...n.children].map((x) => x.tagName.toLowerCase() + (x.classList.contains("dp-btn") ? ".dp-btn" : "") + ":" + (x.type === "date" ? x.value : x.textContent.trim())).join("|") : null; }));
-  ok(others[0] && others[0].startsWith("button:前日|button.dp-btn:2026/10/31|button:翌日") && others[0].endsWith("button:きょうへ")
+  ok(others[0] === "button:前日|button.dp-btn:2026/10/31|button:翌日"
     && others[1] === "button.dp-btn:2026/10/31|button:きょうへ" && others[2] === others[1],
-    "13. 日記's date row: 前日, the day on wheels, 翌日 (and きょうへ); ダイエット's and 勉強's the day on wheels and きょうへ", others);
+    "13. 日記's date row: 前日, the day on wheels, 翌日 (no きょうへ); ダイエット's and 勉強's the day on wheels and きょうへ", others);
   ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // ---- 14. a narrow screen (320): the field and the wheels fit, no sideways scroll; 日記's row: 前日, the day, 翌日, きょう
