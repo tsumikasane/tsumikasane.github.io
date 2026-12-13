@@ -52,12 +52,11 @@ async function putBack(p, kept) {
 
   // ① 読書's run goes over yesterday's パス
   ok((await rowText(p, "r4")).includes("4日連続"), "① 読書 4日連続 over the パス", await rowText(p, "r4"));
-  // ⑤ ⑥ on ストレッチ's row
-  ok((await rowText(p, "r1")).includes("歯みがきのあとに") && (await rowText(p, "r1")).includes("7日チャレンジ6/7"), "⑤ 歯みがきのあとに, ⑥ 7日チャレンジ 6/7", await rowText(p, "r1"));
-  // ⑤ 歯みがき done: 次は ストレッチ
+  // ⑥ on ストレッチ's row (⑤ きっかけ, its 「歯みがきのあとに」 and 「次は「…」」: taken out at the user's call, 2026-12-13,
+  // tools/REMOVED.md; ストレッチ's after kept)
+  ok(!(await rowText(p, "r1")).includes("のあとに") && (await rowText(p, "r1")).includes("7日チャレンジ6/7"), "⑤ no 歯みがきのあとに (taken out), ⑥ 7日チャレンジ 6/7", await rowText(p, "r1"));
   await row(p, "r2").locator(".check").click(); await p.waitForTimeout(300);
-  ok((await toast(p)).includes("次は「ストレッチ」"), "⑤ 次は「ストレッチ」", await toast(p));
-  ok(!(await rowText(p, "r1")).includes("歯みがきのあとに") || true, "(⑤ still said while it is to do)");
+  ok(!(await toast(p)).includes("次は") && (await day(p)).done.includes("r2"), "⑤ 歯みがき done: no 次は「ストレッチ」 (taken out)", await toast(p));
   // ⑥ ストレッチ: 7日連続 (その2 ⑥) and the 7日チャレンジ 達成
   await row(p, "r1").locator(".check").click(); await p.waitForTimeout(300);
   let t = await toast(p);
@@ -88,16 +87,17 @@ async function putBack(p, kept) {
   ok(!p.errs.length, "no errors (1)", p.errs);
   await p.close();
 
-  // ---- again from the start: 1つずつ進める with ⑤ and ①, ② ⑨ in the gear, ⑧, ⑩, ⑥ in ⋯
+  // ---- again from the start: 1つずつ進める with ① (⑤ きっかけ's order: taken out, 2026-12-13; the list's order), ② ⑨ in
+  // the gear, ⑧, ⑩, ⑥ in ⋯
   p = await open(b);
   await p.locator("#rtFoot button", { hasText: "1つずつ進める" }).click(); await p.waitForTimeout(300);
-  ok((await txt(p, "#rt2StepName")) === "歯みがき", "⑤ 1つずつ: 歯みがき first (ストレッチ comes after it)", await txt(p, "#rt2StepName"));
+  ok((await txt(p, "#rt2StepName")) === "ストレッチ", "⑤ 1つずつ: ストレッチ first, as listed (no きっかけ order)", await txt(p, "#rt2StepName"));
   await p.click("#rt2StepDone"); await p.waitForTimeout(300);
-  ok((await txt(p, "#rt2StepName")) === "ストレッチ", "⑤ then ストレッチ", await txt(p, "#rt2StepName"));
+  ok((await txt(p, "#rt2StepName")) === "歯みがき", "then 歯みがき", await txt(p, "#rt2StepName"));
   await p.click("#rt2StepPass"); await p.waitForTimeout(300);
-  ok((await day(p)).skip?.join() === "r1" && (await txt(p, "#rt2StepName")) === "読書", "① きょうはパス in 1つずつ: then 読書", { n: await txt(p, "#rt2StepName"), d: await day(p) });
+  ok((await day(p)).skip?.join() === "r2" && (await txt(p, "#rt2StepName")) === "読書", "① きょうはパス in 1つずつ: then 読書", { n: await txt(p, "#rt2StepName"), d: await day(p) });
   await p.click("#rt2StepBack"); await p.waitForTimeout(300);
-  ok(!(await day(p)).skip && (await txt(p, "#rt2StepName")) === "ストレッチ", "① ひとつ戻す: the パス taken back", await day(p));
+  ok(!(await day(p)).skip && (await txt(p, "#rt2StepName")) === "歯みがき", "① ひとつ戻す: the パス taken back", await day(p));
   await p.click("#rt2Step .ask-keep"); await p.waitForTimeout(300);
 
   // ② お休みの予定: taken out at the user's call (2026-12-12, tools/REMOVED.md): first its list (each with やめる, or
@@ -131,16 +131,17 @@ async function putBack(p, kept) {
   ok(!(await p.$("#rt3Ideas")) && !(await p.evaluate(() => document.getElementById("sec-routine").innerText.includes("候補から選ぶ"))), "⑩ no 候補 (taken out)");
   ok(await p.evaluate(() => document.getElementById("rtForm").nextElementSibling?.classList.contains("rt6-add-tools")), "⑩ その6's tools (やめる習慣を追加) right after the form, as before");
 
-  // ⑤ ⑥ in ⋯: 歯みがき can't come after ストレッチ (which comes after it); 読書 on a 30日チャレンジ
-  await row(p, "r2").locator(".rt-opts").click(); await p.waitForTimeout(400);
-  const cues = await p.evaluate(() => [...document.querySelectorAll("#rtiAfter option")].map((o) => o.textContent));
-  ok(cues[0] === "なし" && !cues.some((c) => c.startsWith("ストレッチ")) && cues.includes("読書のあとに"), "⑤ きっかけ: no circle", cues);
-  await p.click("#sheetCancel").catch(() => {}); await p.keyboard.press("Escape"); await p.waitForTimeout(500);
+  // ⑥ in ⋯: 読書 on a 30日チャレンジ (⑤ きっかけ: taken out, 2026-12-13: none in ⋯; ストレッチ's after kept as it is saved)
+  await row(p, "r1").locator(".rt-opts").click(); await p.waitForTimeout(400);
+  const lab = await p.evaluate(() => document.getElementById("recForm")?.innerText || "");
+  ok(!(await p.$("#rtiAfter")) && !lab.includes("きっかけ") && lab.includes("チャレンジ"), "⑤ no きっかけ in ⋯, チャレンジ still", lab.slice(0, 200));
+  await p.click("#recSave"); await p.waitForTimeout(500);
+  ok((await item(p, "r1")).after === "r2", "⑤ ストレッチ's after kept, saved from ⋯", await item(p, "r1"));
   await row(p, "r4").locator(".rt-opts").click(); await p.waitForTimeout(400);
-  await p.selectOption("#rtiCh", "30"); await p.selectOption("#rtiAfter", "r3");
+  await p.selectOption("#rtiCh", "30");
   await p.click("#recSave"); await p.waitForTimeout(500);
   const r4 = await item(p, "r4");
-  ok(r4.ch?.from === D.DAY && r4.ch?.n === 30 && r4.after === "r3" && (await rowText(p, "r4")).includes("英単語のあとに") && (await rowText(p, "r4")).includes("30日チャレンジ0/30"), "⑤⑥ saved from ⋯", { r4, t: await rowText(p, "r4") });
+  ok(r4.ch?.from === D.DAY && r4.ch?.n === 30 && !r4.after && !(await rowText(p, "r4")).includes("のあとに") && (await rowText(p, "r4")).includes("30日チャレンジ0/30"), "⑥ saved from ⋯", { r4, t: await rowText(p, "r4") });
   ok(!p.errs.length, "no errors (2)", p.errs);
   await p.screenshot({ path: "routine3-after.png", fullPage: true });
   await b.close();
