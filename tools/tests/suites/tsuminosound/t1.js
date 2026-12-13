@@ -2,6 +2,7 @@
 // the blocks come since the last look drop in with no knock. In the gear: no 積んだときの音; its switch stays as 再生の音楽
 // (it turned 再生に音楽, その3 8, on too), on as the setting was; turned off and on, kept, with no sound at the press. Kept:
 // 再生に音楽: この1週間's replay rings its notes while 再生の音楽 is on, none while it is off. No errors
+// 2026-12-13: つみねこのほめことば taken out at the user's call (tools/tests/suites/tsuminopraise): not in 見え方と音 now
 const { chromium } = require("playwright");
 const { URL0, P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -43,7 +44,7 @@ const look = (p) => p.evaluate(() => {
   // 2. the gear: no 積んだときの音; its switch as 再生の音楽, on as the setting was
   await p.click("#tsumiSettings"); await wait(p, 800);
   let s = await look(p);
-  ok(s.head === "見え方と音" && JSON.stringify(s.labels) === '["模様","再生の音楽","高さで変わる景色","時間と季節の空","つみねこのほめことば"]' && s.label === "再生の音楽" && s.sound, "2. 見え方と音: 再生の音楽 in 積んだときの音's place, on as the setting was", { head: s.head, labels: s.labels, sound: s.sound });
+  ok(s.head === "見え方と音" && JSON.stringify(s.labels) === '["模様","再生の音楽","高さで変わる景色","時間と季節の空"]' && s.label === "再生の音楽" && s.sound, "2. 見え方と音: 再生の音楽 in 積んだときの音's place, on as the setting was", { head: s.head, labels: s.labels, sound: s.sound });
   ok(!s.text.includes("積んだときの音"), "2. no 積んだときの音 in the gear");
   await p.locator("#tsumiLookForm").scrollIntoViewIfNeeded(); await wait(p, 300);
   await p.screenshot({ path: out + "/tsuminosound.png" });

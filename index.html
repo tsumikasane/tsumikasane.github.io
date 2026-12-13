@@ -9298,18 +9298,17 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <div class="ffield"><input type="checkbox" id="tsumiSound" class="switch" role="switch"></div>
           <label class="flabel" for="tsumiScene">高さで変わる景色</label>
           <div class="ffield"><input type="checkbox" id="tsumiScene" class="switch" role="switch"></div>
-          <!-- その5 8 時間と季節で変わる空, 9 つみねこがほめてくれる (the user's calls, 2026-11-13) -->
+          <!-- その5 8 時間と季節で変わる空 (the user's call, 2026-11-13). (9 つみねこがほめてくれる, its switch つみねこのほめことば:
+               taken out at the user's call, 2026-12-13, tools/REMOVED.md) -->
           <label class="flabel" for="tsumiSkyOn">時間と季節の空</label>
           <div class="ffield"><input type="checkbox" id="tsumiSkyOn" class="switch" role="switch"></div>
-          <label class="flabel" for="tsumiPraiseOn">つみねこのほめことば</label>
-          <div class="ffield"><input type="checkbox" id="tsumiPraiseOn" class="switch" role="switch"></div>
         </form>
         <!-- (見え方と音's words under it: 「積んだ高さで、階段のうしろが「地面→空→雲の上→空のてっぺん→宇宙」と変わります。いまは「…」（… m）。」,
              「朝・昼・夕方・夜で空の色が、季節で舞うもの（春は桜、初夏の夜は蛍、秋は紅葉、冬は雪）が変わります。いまは「…」。」,
              「ほめことばは、きょう積んだブロックが落ちてきたときに、つみねこが言ってくれます。」 and 「模様をオンにすると、ブロックとつみあげた
              記録の色の見本に種類ごとの模様がつき、色の近い種類も見分けやすくなります。音はこの端末だけの設定です。」: taken out at the
              user's call, 2026-12-01, tools/REMOVED.md. 模様, 再生の音楽 (still this device's; 積んだときの音 taken out 2026-12-02),
-             高さで変わる景色, 時間と季節の空 and つみねこのほめことば, and what they do, stay) -->
+             高さで変わる景色 and 時間と季節の空, and what they do, stay; つみねこのほめことば taken out 2026-12-13) -->
         <!-- (お休みの日: きょうをお休みにする, a day picked, the ones to come with やめる, the same days as ルーティーン's お休み:
              taken out at the user's call, 2026-11-26, tools/REMOVED.md. The days taken off stay お休み) -->
         <!-- その10 6 お休みの日のふりかえり (the user's call, 2026-11-14) -->
@@ -22873,15 +22872,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const was = tsumiCol(from), now = tsumiCol(n);
     // (ones that came while the page was open: not 「前に見たときから」)
     const say = now > was ? () => { if (tab === "tsumi") { flash(live ? `${now - was > 1 ? `${now - was} 段上がって、` : ""}${now} 段になりました` : `前に見たときから ${now - was} 段上がって、${now} 段になりました`); startTsumiGlow(now - 1); } } : null;
-    const praise = tsPraiseFor(from, n); // (その5 9)
-    if (reduceMotion.matches) { tsumiFresh = from; say?.(); if (praise) setTimeout(praise, 400); return; }
+    // (その5 9 つみねこがほめてくれる, its word once the blocks are down: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
+    if (reduceMotion.matches) { tsumiFresh = from; say?.(); return; }
     from = Math.max(from, n - 24); // the last 24 at most; any before them are in place already
     const start = performance.now(), step = Math.min(140, 1100 / (n - from));
     const a = tsumiAnim = { from, start, step, end: start + (n - 1 - from) * step + 380 };
     requestAnimationFrame(tsumiFrame);
     tsumiAfterDrop(a, 800, () => { if (tsumiAnim === a) { tsumiAnim = null; if (tab === "tsumi") drawTsumi(); } }); // a hidden page draws no frames
     if (say) tsumiAfterDrop(a, 150, say);
-    if (praise) tsumiAfterDrop(a, 650, praise);
   }
   // f, ms after the blocks of a are down: later, when a busy moment held them back (tsumiFrame)
   function tsumiAfterDrop(a, ms, f) {
@@ -25005,7 +25003,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 10:25"; // 5436fd3b (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 10:35"; // ce79dd74 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -29995,7 +29993,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // 7 模様: each kind's own over its blocks, in a deeper shade of its colour, so kinds close in colour are told apart; the
   // keys in つみあげた記録 have the same (.blk.pat-*). Switched on in the gear, kept with the account
   const TS_LOOK_ID = "tsumiLook";
-  const tsLook = () => ({ pattern: !!settings.get(TS_LOOK_ID)?.pattern, scene: settings.get(TS_LOOK_ID)?.scene !== false, sky: settings.get(TS_LOOK_ID)?.sky !== false, praise: settings.get(TS_LOOK_ID)?.praise !== false }); // (景色, その5 空 and ほめことば: on unless turned off)
+  const tsLook = () => ({ pattern: !!settings.get(TS_LOOK_ID)?.pattern, scene: settings.get(TS_LOOK_ID)?.scene !== false, sky: settings.get(TS_LOOK_ID)?.sky !== false }); // (景色 and その5 空: on unless turned off. ほめことば's, taken out 2026-12-13: kept in the data, unread)
   function tsPattern(x, sq, px, py, s, rad, kind, ink) {
     x.save(); sq(px, py, s, rad); x.clip();
     x.strokeStyle = x.fillStyle = tsumiTint(ink, 0.75); x.lineWidth = Math.max(1, s * 0.07); x.globalAlpha = Math.min(1, x.globalAlpha) * 0.9;
@@ -30028,7 +30026,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("tsumiPattern").checked = tsLook().pattern;
     $("tsumiSound").checked = tsSoundOn(); // (再生の音楽)
     $("tsumiScene").checked = tsLook().scene; // (高さで変わる景色)
-    $("tsumiSkyOn").checked = tsLook().sky; $("tsumiPraiseOn").checked = tsLook().praise; // (その5 8, 9)
+    $("tsumiSkyOn").checked = tsLook().sky; // (その5 8; 9 ほめことば: taken out 2026-12-13)
     // (the words under it, 景色's 「積んだ高さで、階段のうしろが…いまは「…」（… m）。」 and 空's 「朝・昼・夕方・夜で空の色が、…いまは「…」。」
     // with the two others: taken out at the user's call, 2026-12-01, tools/REMOVED.md)
   }
@@ -30380,7 +30378,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   });
 
   // ---------- つみかさね その5 (the user's calls, 2026-11-13): 1 きょう積めるブロック, 2 種類ごとの週の目標, 3 これまでの
-  // いちばん, 4 設定の目次 (taken out, 2026-11-28), 5 きょうの思い出, 7 はじめてからの記念日, 8 時間と季節で変わる空, 9 つみねこがほめてくれる,
+  // いちばん, 4 設定の目次 (taken out, 2026-11-28), 5 きょうの思い出, 7 はじめてからの記念日, 8 時間と季節で変わる空, 9 つみねこがほめてくれる (taken out, 2026-12-13),
   // (10 これから届くお知らせ: its list taken out at the user's call, 2026-11-25, the notifications kept; 6 ひとことの印と一覧:
   // taken out with ブロックにひとこと, the user's call, 2026-11-18) ----------
   // 1 きょう積めるブロック: what today still has to be done, as faint blocks with a ＋ in the places at the top of the
@@ -30661,26 +30659,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (renderTsumiSkyFoot, the words under 時間と季節の空: taken out at the user's call, 2026-12-01, tools/REMOVED.md)
   const saveTsLook = (patch) => act(() => settings.set(TS_LOOK_ID, { ...(settings.get(TS_LOOK_ID) || {}), ...patch, updatedAt: Date.now() }));
   $("tsumiSkyOn").addEventListener("change", (ev) => saveTsLook({ sky: ev.target.checked }));
-  $("tsumiPraiseOn").addEventListener("change", (ev) => saveTsLook({ praise: ev.target.checked }));
 
-  // 9 つみねこがほめてくれる: blocks stacked today come in (since the last look, or just now from here): once they are down,
-  // a word from つみねこ in its bubble, for the newest one's kind, or how many when more came, and today's count. Not for
-  // ones of another day; switched off in 見え方と音
-  const NEKO_PRAISE = {
-    todo: ["ToDoをひとつ終えたね！", "完了、おつかれさま！"], journal: ["日記を書いたんだね", "きょうのこと、残せたね"],
-    meal: ["ごはんの記録、えらい！", "食べたもの、ちゃんと残したね"], workout: ["運動おつかれさま！", "体を動かしたね、えらい！"],
-    study: ["勉強えらい！", "コツコツ勉強、すごいね"], routine: ["ルーティーンできたね！", "いつものこと、きょうもできたね"],
-    weight: ["からだの記録、ありがとう", "はかるのも、えらいよ"], money: ["家計簿えらい！", "お金の記録、ばっちりだね"],
-    goal: ["目標のマス、達成！", "目標にまた近づいたね"],
-  };
-  function tsPraiseFor(from, n) {
-    if (!tsLook().praise || from >= n) return null;
-    const d0 = Date.parse(todayKey + "T00:00:00"), fresh = tsumiShown.slice(from, n).filter((b) => b.t >= d0 && !b.gone);
-    if (!fresh.length) return null;
-    const b = fresh[fresh.length - 1], pool = NEKO_PRAISE[b.kind] || ["えらい！"], today = tsumiShown.filter((x) => x.t >= d0).length;
-    const words = fresh.length > 1 ? `${fresh.length} こも積んだね！` + (today > fresh.length ? `きょうは ${today} こ目だよ` : "") : pool[n % pool.length] + (today >= 2 ? `きょう ${today} こ目だよ` : "");
-    return () => { if (tab === "tsumi" && document.visibilityState === "visible" && !sheetEl.open) showNekoSay(words); };
-  }
+  // (9 つみねこがほめてくれる: once blocks stacked today were down, a word from つみねこ in its bubble for the newest one's kind,
+  // or how many, and today's count; its switch つみねこのほめことば in 見え方と音: taken out at the user's call, 2026-12-13,
+  // tools/REMOVED.md. つみねこ's other words, the steps said and the blocks dropping in, stay)
 
   // (10 これから届くお知らせ: つみかさね's notifications in the next 7 days, listed in the gear: taken out at the user's call,
   // 2026-11-25, tools/REMOVED.md. 毎日の記録のお知らせ and the まとめ are sent as they were: alarmTimes makes them)
