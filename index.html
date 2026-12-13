@@ -25081,7 +25081,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 8:20"; // decfd05c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 9:20"; // 3945e213 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -45639,18 +45639,18 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   $("todoText").addEventListener("focus", td10NewSync);
 
   // ⑦ how full a 期限's day is (the user's call: a day was picked with no idea what was on it already): under the 期限 of
-  // a new ToDo and of one's sheet, that day's other ToDos (with how long they take), plans and バイト
+  // a new ToDo and of one's sheet, that day's other ToDos (with how long they take) and plans. Its バイト (「バイト ○:○○〜○:○○」,
+  // a shift each) taken out at the user's call (2026-12-13: 「「きょうは バイト ○:○○〜○:○○」の文言を削除して」, tools/REMOVED.md;
+  // the shifts kept as they are): a day with バイト alone shows nothing, as a day with nothing else
   function td10LoadLine(due, selfId) {
     const p = el("p", { class: "td10-load", hidden: true });
     const draw = () => {
       const d = due.value;
       if (!isDay(d)) { p.hidden = true; p.replaceChildren(); return; }
       const xs = todos.items.filter((t) => !t.done && t.id !== selfId && t.due === d && typeof t.text === "string"), mins = sum(xs, (t) => (num(t.mins) > 0 ? num(t.mins) : 0));
-      let plans = [], works = [];
+      let plans = [];
       try { plans = turnsByDay(d, d).get(d) || []; } catch {}
-      try { works = shiftsByDay(d, d).get(d) || []; } catch {}
-      const parts = [xs.length ? `ToDo ${xs.length} 件${mins ? `（${keepUnits(durText(mins))}）` : ""}` : "", plans.length ? `予定 ${plans.length} 件` : "",
-        ...works.map((w) => `バイト ${atMin(w.s)}〜${atMin(Math.min(w.end, 1440))}`)].filter(Boolean);
+      const parts = [xs.length ? `ToDo ${xs.length} 件${mins ? `（${keepUnits(durText(mins))}）` : ""}` : "", plans.length ? `予定 ${plans.length} 件` : ""].filter(Boolean);
       // nothing else that day: no line at all (the user's call, 2026-12-11: 「「あしたは、ほかのToDoも予定もありません」の文言を
       // 削除して」; 「○○は、ほかのToDoも予定もありません」 till then, tools/REMOVED.md)
       p.hidden = !parts.length;
