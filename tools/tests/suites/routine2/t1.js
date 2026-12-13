@@ -79,7 +79,7 @@ async function putBack(p, kept) {
   await p.click("#rt2StepBack"); await p.waitForTimeout(200);
   ok((await step()).name === "読書" && !(await day(p)).done.includes("r4"), "⑤ ひとつ戻す: 読書 back", await day(p));
   await p.click("#rt2StepDone"); await p.waitForTimeout(200);
-  ok(await shown(p, "#rt2StepOne") && (await txt(p, "#rt2StepOne")) === "1つ増やす（0→1）" && (await txt(p, "#rt2StepDone")) === "できた（8杯）", "⑤ 水 counted: 1つ増やす", await txt(p, "#rt2StepOne"));
+  ok(await shown(p, "#rt2StepOne") && (await txt(p, "#rt2StepOne")) === "1つ増やす（0→1）" && (await txt(p, "#rt2StepDone")) === "できた（8）", "⑤ 水 counted: 1つ増やす (no 杯: 単位 taken out, 2026-12-13)", await txt(p, "#rt2StepOne"));
   await p.click("#rt2StepOne"); await p.waitForTimeout(200);
   ok((await step()).name === "日記を書く" && (await day(p)).counts.r5 === 1, "⑤ +1, then the next", await day(p));
   await p.click("#rt2StepDone"); await p.waitForTimeout(200);

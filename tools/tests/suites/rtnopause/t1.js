@@ -34,7 +34,7 @@ const look = (p) => p.evaluate(() => {
   return { title: document.getElementById("sheetTitle")?.textContent.trim(), pause: !!document.getElementById("rtiPause") || f.textContent.includes("一時停止"),
     switches: f.querySelectorAll('input[type="checkbox"][role="switch"], .switch input').length,
     lastIsLink: !!last.querySelector("#rtiLink"), foot: Math.round(r.bottom - last.getBoundingClientRect().bottom - parseFloat(cs.paddingBottom)),
-    fields: ["rtiName", "rtiMemo", "rtiTarget", "rtiUnit", "rtiBy", "rtiLink"].every((id) => document.getElementById(id)), // (rtiMins, かかる時間: taken out, 2026-12-13)
+    fields: ["rtiName", "rtiMemo", "rtiTarget", "rtiBy", "rtiLink"].every((id) => document.getElementById(id)), // (rtiMins, かかる時間, and rtiUnit, 単位: taken out, 2026-12-13)
     wide: document.documentElement.scrollWidth > innerWidth };
 });
 const clean = (l) => l.title === "項目の設定" && !l.pause && l.fields && l.lastIsLink && Math.abs(l.foot) <= 2;
@@ -49,10 +49,10 @@ const clean = (l) => l.title === "項目の設定" && !l.pause && l.fields && l.
   ok(l1.title === "項目の設定" && !l1.pause && l1.fields, "1. 項目の設定: no 一時停止; the other fields kept", l1);
   ok(l1.lastIsLink && Math.abs(l1.foot) <= 2, "1. no gap: 連携 the last row, the card ending right under it", l1);
   // 2. saved with メモ and 回数: those kept; its pauses (12/1〜12/3) as they were
-  await p.fill("#rtiMemo", "例のメモ"); await p.fill("#rtiTarget", "3"); await p.fill("#rtiUnit", "回");
+  await p.fill("#rtiMemo", "例のメモ"); await p.fill("#rtiTarget", "3");
   await p.locator("#recSave").click(); await wait(p, 600);
   const r1 = await item(p, "r1");
-  ok(r1.memo === "例のメモ" && r1.target === 3 && r1.unit === "回", "2. メモ and 回数 saved", r1);
+  ok(r1.memo === "例のメモ" && r1.target === 3 && !("unit" in r1), "2. メモ and 回数 saved (no 単位 since 2026-12-13)", r1);
   ok(JSON.stringify(r1.pauses) === '[{"from":"2026-12-01","to":"2026-12-03"}]', "2. its pauses as they were", r1.pauses);
   // 3. 単語, never paused: saved, no pauses added; still in the list
   await openItem(p, "r3");

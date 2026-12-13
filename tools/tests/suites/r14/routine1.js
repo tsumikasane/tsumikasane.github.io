@@ -42,11 +42,12 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(!(await p.locator('#rtList li[data-rt="r1"]').innerText()).includes("日連続"), "⑧ no 「○日連続」 on the row: " + (await p.locator('#rtList li[data-rt="r1"]').innerText()).replace(/\s+/g, " "));
   // ⑤ the counted one
   const water = p.locator('#rtList li[data-rt="r2"]');
-  ok((await water.innerText()).includes("3 / 8杯") && (await water.locator(".rt-ring-n").textContent()) === "3", "⑤ 水 3 / 8杯: " + (await water.innerText()).replace(/\s+/g, " "));
+  // (単位, what it counts in: taken out at the user's call, 2026-12-13, tools/REMOVED.md: 「3 / 8」 with no 杯; its 杯 kept as it was)
+  ok((await water.innerText()).includes("3 / 8") && !(await water.innerText()).includes("杯") && (await water.locator(".rt-ring-n").textContent()) === "3", "⑤ 水 3 / 8 (no 杯): " + (await water.innerText()).replace(/\s+/g, " "));
   await water.locator(".check").click(); await p.waitForTimeout(200);
-  ok((await p.locator('#rtList li[data-rt="r2"]').innerText()).includes("4 / 8杯"), "⑤ +1 → 4");
+  ok((await p.locator('#rtList li[data-rt="r2"]').innerText()).includes("4 / 8"), "⑤ +1 → 4");
   await p.locator('#rtList li[data-rt="r2"] .rt-minus').click(); await p.waitForTimeout(200);
-  ok((await p.locator('#rtList li[data-rt="r2"]').innerText()).includes("3 / 8杯"), "⑤ −1 → 3");
+  ok((await p.locator('#rtList li[data-rt="r2"]').innerText()).includes("3 / 8"), "⑤ −1 → 3");
   // ⑩ the paused one's card
   ok((await txt(p, "#rtPausedCard")).includes("読書") && (await txt(p, "#rtPausedCard")).includes("から休止中"), "⑩ 休止中: " + await txt(p, "#rtPausedCard"));
   // ① the week
@@ -92,11 +93,12 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   // ⑤⑦ an item's settings: 勉強 to counting 5 ページ, unlinked
   await p.locator('#rtList li[data-rt="r4"] .rt-opts').click(); await p.waitForTimeout(500);
   ok((await txt(p, "#sheetTitle")) === "項目の設定" && (await p.inputValue("#rtiLink")) === "study" && (await p.inputValue("#rtiMin")) === "30", "⋯ opens its settings");
-  await p.selectOption("#rtiLink", ""); await p.fill("#rtiTarget", "5"); await p.fill("#rtiUnit", "ページ");
+  ok(!(await p.$("#rtiUnit")) && !(await txt(p, "#recForm")).includes("単位"), "⋯ no 単位 (taken out at the user's call, 2026-12-13)");
+  await p.selectOption("#rtiLink", ""); await p.fill("#rtiTarget", "5");
   await p.locator("#recSave").click(); await p.waitForTimeout(500);
   let r4 = (await ls(p, "routines")).find((r) => r.id === "r4");
-  ok(r4.target === 5 && r4.unit === "ページ" && !r4.link, "⑤ saved: " + JSON.stringify(r4));
-  ok((await p.locator('#rtList li[data-rt="r4"]').innerText()).includes("0 / 5ページ"), "⑤ its row: " + (await p.locator('#rtList li[data-rt="r4"]').innerText()).replace(/\s+/g, " "));
+  ok(r4.target === 5 && !("unit" in r4) && !r4.link, "⑤ saved: " + JSON.stringify(r4));
+  ok((await p.locator('#rtList li[data-rt="r4"]').innerText()).includes("0 / 5"), "⑤ its row: " + (await p.locator('#rtList li[data-rt="r4"]').innerText()).replace(/\s+/g, " "));
   // ⑩ 一時停止 in its settings: taken out at the user's call (2026-12-13, tools/REMOVED.md): no switch; a save leaves the
   // item in the list, with no pauses; 読書, paused before, still in 休止中の項目 with its pauses
   await p.locator('#rtList li[data-rt="r1"] .rt-opts').click(); await p.waitForTimeout(500);
@@ -130,7 +132,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   const tile = await p.evaluate(() => [...document.querySelectorAll('[data-tile="routine"] .rt-tile li')].map((li) => li.innerText.replace(/\s+/g, " ").trim()));
   ok(tile.length === 4 && tile[0].startsWith("水を飲む") && tile[0].includes("8/8") && tile[1].startsWith("日記を書く") && tile[2].startsWith("ストレッチ") && tile[3] === "ほか 1 項目", "きょう's tile: " + tile.join(" | "));
   await p.locator('[data-tile="routine"] button[data-rt="r2"]').click(); await p.waitForTimeout(300);
-  ok((await p.evaluate(() => document.querySelector('[data-tile="routine"] button[data-rt="r2"]').innerText)).includes("9/8") && (await p.evaluate(() => document.querySelector("#status").textContent)).includes("「水を飲む」9 / 8杯"), "the tile counts one up, past its number: " + await p.evaluate(() => document.querySelector("#status").textContent));
+  ok((await p.evaluate(() => document.querySelector('[data-tile="routine"] button[data-rt="r2"]').innerText)).includes("9/8") && (await p.evaluate(() => document.querySelector("#status").textContent)).includes("「水を飲む」9 / 8") && !(await p.evaluate(() => document.querySelector("#status").textContent)).includes("杯"), "the tile counts one up, past its number (no 杯): " + await p.evaluate(() => document.querySelector("#status").textContent));
   ok(await noUndo(p), "the tile's count said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   ok(!p.errs.length, "no page errors: " + p.errs.join(" | "));
   // dark, for the look

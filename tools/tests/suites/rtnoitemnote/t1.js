@@ -32,7 +32,7 @@ const look = (p) => p.evaluate((src) => {
   return { title: document.getElementById("sheetTitle")?.textContent.trim(), words: new RegExp(src).test(f.innerText), note: !!f.querySelector(".rt-item-note"),
     lastIsLink: !!last.querySelector("#rtiLink") && !last.querySelector("#rtiPause"),
     foot: Math.round(r.bottom - last.getBoundingClientRect().bottom - parseFloat(cs.paddingBottom)),
-    fields: ["rtiName", "rtiMemo", "rtiTarget", "rtiUnit", "rtiBy", "rtiLink"].every((id) => document.getElementById(id)), // (rtiMins, かかる時間: taken out, 2026-12-13)
+    fields: ["rtiName", "rtiMemo", "rtiTarget", "rtiBy", "rtiLink"].every((id) => document.getElementById(id)), // (rtiMins, かかる時間, and rtiUnit, 単位: taken out, 2026-12-13)
     wide: document.documentElement.scrollWidth > innerWidth };
 }, WORDS.source);
 const clean = (l) => l.title === "項目の設定" && !l.words && !l.note && l.fields && l.lastIsLink && Math.abs(l.foot) <= 2;
@@ -47,10 +47,10 @@ const clean = (l) => l.title === "項目の設定" && !l.words && !l.note && l.f
   // 2. no gap: 連携 the last row (一時停止 taken out, 2026-12-13), the card ending right under it
   ok(l1.lastIsLink && Math.abs(l1.foot) <= 2, "2. no gap: 連携 the last row, the card ending right under it", l1);
   // 3. the fields still work: 回数 5 saved; 読書 saved: still on the day's list
-  await p.fill("#rtiTarget", "5"); await p.fill("#rtiUnit", "回");
+  await p.fill("#rtiTarget", "5");
   await p.locator("#recSave").click(); await wait(p, 600);
   const r1 = (await ls(p, "routines")).find((r) => r.id === "r1");
-  ok(r1 && r1.target === 5 && r1.unit === "回", "3. 回数 5 回: saved", r1);
+  ok(r1 && r1.target === 5 && !("unit" in r1), "3. 回数 5: saved (no 単位 since 2026-12-13)", r1);
   await openItem(p, "r2");
   await p.locator("#recSave").click(); await wait(p, 600);
   ok((await names(p)).includes("読書"), "3. 読書 saved: still on the day's list", await names(p));

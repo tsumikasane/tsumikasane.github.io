@@ -154,7 +154,7 @@ async function putBack(p, kept) {
   ok(!(await isOpen(p, "rt6Menu")) && (await day(p)).skip?.join() === "r1" && (await toast(p)).includes("「日記を書く」をきょうはパスにしました"), "② きょうはパス from it", await toast(p));
   ok(await noUndo(p), "② said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await hold(p, "r4");
-  ok((await menu(p)).startsWith("1つ増やす（3→4杯）,できた（8杯）".replace("3→4", "3 → 4")), "② a counted one's", await menu(p));
+  ok((await menu(p)).startsWith("1つ増やす（3 → 4）,できた（8）"), "② a counted one's (no 杯: 単位 taken out, 2026-12-13)", await menu(p));
   await p.click("#rt6MenuGroup .ask-btn:has-text('1つ増やす')"); await p.waitForTimeout(300);
   ok((await day(p)).counts?.r4 === 4, "② 1つ増やす", (await day(p)).counts);
   await hold(p, "r2", ".rt-sub");

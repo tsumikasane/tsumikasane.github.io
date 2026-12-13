@@ -64,21 +64,21 @@ async function putBack(p, kept) {
   ok((await item(p, "q1")).yen === 500 && (await txt(p, "#rt6QuitList .rt-sub")).endsWith("浮いたお金16,500円") && (await toast(p)).includes("「夜ふかし」は1日500円で数えます"), "⑧ 500 円: 16,500 円", await txt(p, "#rt6QuitList .rt-sub"));
   ok(await noUndo(p), "⑧ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
-  // ② 数を入れる: 歩く 5,200 / 8,000 歩 (its ring says 5k)
-  ok((await rowText(p, "r4")).startsWith("5k5,200/8,000歩") && (await p.evaluate(() => document.querySelector('#rtList li[data-rt="r4"] .rt-ring-n').textContent)) === "5k", "② a big count, its ring short", await rowText(p, "r4"));
+  // ② 数を入れる: 歩く 5,200 / 8,000 (its ring says 5k; 単位 (歩) taken out at the user's call, 2026-12-13: not shown, kept as it was)
+  ok((await rowText(p, "r4")).startsWith("5k5,200/8,000") && !(await rowText(p, "r4")).includes("8,000歩") && (await p.evaluate(() => document.querySelector('#rtList li[data-rt="r4"] .rt-ring-n').textContent)) === "5k", "② a big count, its ring short", await rowText(p, "r4"));
   await row(p, "r4").locator(".rt7-count").click(); await p.waitForTimeout(300);
-  ok(await isOpen(p, "rt7CountAsk") && (await p.inputValue("#rt7CountIn")) === "5200" && (await txt(p, "#rt7CountTitle")) === "「歩く」のきょうの数（8,000歩でチェック）", "② its ask", await txt(p, "#rt7CountTitle"));
+  ok(await isOpen(p, "rt7CountAsk") && (await p.inputValue("#rt7CountIn")) === "5200" && (await txt(p, "#rt7CountTitle")) === "「歩く」のきょうの数（8,000でチェック）", "② its ask", await txt(p, "#rt7CountTitle"));
   await p.click("#rt7CountAsk .chip-btn:has-text('+100')"); await p.waitForTimeout(100);
   ok((await p.inputValue("#rt7CountIn")) === "5300", "② +100 on the field");
   const kept2 = await keep(p);
   await p.fill("#rt7CountIn", "8000"); await p.click("#rt7CountAsk .ask-go"); await p.waitForTimeout(400);
   let dd = await day(p);
-  ok(dd.counts.r4 === 8000 && dd.done.includes("r4") && (await toast(p)).startsWith("「歩く」を8,000歩にしました"), "② 8,000: checked", { c: dd.counts, t: await toast(p) });
+  ok(dd.counts.r4 === 8000 && dd.done.includes("r4") && (await toast(p)).startsWith("「歩く」を8,000にしました"), "② 8,000: checked", { c: dd.counts, t: await toast(p) });
   // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the day put back as it was kept, for ⑨ ⑥ below)
   ok(await noUndo(p), "② said, with no 元に戻す");
   await putBack(p, kept2);
   dd = await day(p);
-  ok(dd.counts.r4 === 5200 && !dd.done.includes("r4") && (await rowText(p, "r4")).startsWith("5k5,200/8,000歩"), "② (put back as it was kept: the page takes it up)", dd);
+  ok(dd.counts.r4 === 5200 && !dd.done.includes("r4") && (await rowText(p, "r4")).startsWith("5k5,200/8,000"), "② (put back as it was kept: the page takes it up)", dd);
   await hold(p, "r4");
   ok((await menu(p)).includes("数を入れる"), "② in its 長押し menu too", await menu(p));
   await p.click("#rt6MenuNo"); await p.waitForTimeout(300);

@@ -73,7 +73,7 @@ async function putBack(p, kept) {
   ok(!(await day(p)).mini && !(await day(p)).done.includes("r4"), "⑩ taken off: ミニ goes with the check", await day(p));
   // ⑧ 水's 30 days
   const ch = await p.evaluate(() => { const li = [...document.querySelectorAll("#rtStats li.rt-stat")].find((x) => x.innerText.includes("水を飲む")); return { bars: li?.querySelectorAll(".rt5-count-bar").length, full: li?.querySelectorAll(".rt5-count-bar.full").length, label: li?.querySelector(".rt5-count-bars")?.getAttribute("aria-label") }; });
-  ok(ch.bars === 30 && ch.full === 15 && ch.label === "最近30日の平均 5.6杯（8杯まで）", "⑧ a bar a day, the average", ch);
+  ok(ch.bars === 30 && ch.full === 15 && ch.label === "最近30日の平均 5.6回（8回まで）", "⑧ a bar a day, the average (in 回: 単位 taken out, 2026-12-13)", ch);
   // ③ おまもり left this month in the record: none (taken out)
   ok(!flat(await p.locator("#rtStats li.rt-stat", { hasText: "散歩" }).innerText()).includes("おまもり"), "③ (taken out) none said in the record for 散歩");
   // ⑥ 声でチェック: the names heard

@@ -24,7 +24,7 @@ const openItem = async (p, id) => { await row(p, id).locator(".rt-opts").click()
 const sheet = (p) => p.evaluate(() => {
   const f = document.getElementById("recForm");
   return { title: document.getElementById("sheetTitle")?.textContent.trim(), mins: !!document.getElementById("rtiMins") || f.textContent.includes("かかる時間"),
-    fields: ["rtiName", "rtiMemo", "rtiTarget", "rtiUnit", "rtiBy", "rtiLink"].every((id) => document.getElementById(id)),
+    fields: ["rtiName", "rtiMemo", "rtiTarget", "rtiBy", "rtiLink"].every((id) => document.getElementById(id)), // (rtiUnit, 単位: taken out, 2026-12-13)
     wide: document.documentElement.scrollWidth > innerWidth };
 });
 async function device(b, o = {}) {

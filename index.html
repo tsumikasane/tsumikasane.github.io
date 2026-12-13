@@ -15105,7 +15105,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function rtPressWords(r, d) {
     const on = rtDoneOn(r, d), t = rtTarget(r);
     if (on && !rtChecked(r, d)) return `「${r.name}」は${rtLinkWords(r, true)}のでチェック済み`;
-    if (t) return `「${r.name}」を1つ増やす（いま ${rtCount(r, d)} / ${t}${r.unit || ""}）`;
+    if (t) return `「${r.name}」を1つ増やす（いま ${rtCount(r, d)} / ${t}）`; // (its 単位 after it: taken out, 2026-12-13)
     return on ? `「${r.name}」のチェックを外す` : `「${r.name}」をやった`;
   }
   // ⑤ a counted item's check: a ring filling as the count goes up, the count in it, the tick once it is reached
@@ -15132,7 +15132,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
             onclick: () => {
               if (!t) { toggleRoutine(r.id, todayKey); return; }
               bumpRoutine(r.id, 1, todayKey);
-              if (!flashed || !/ルーティーンをぜんぶ/.test(flashed.msg)) flash(`「${r.name}」${n + 1} / ${t}${r.unit || ""}`, () => bumpRoutine(r.id, -1, todayKey));
+              if (!flashed || !/ルーティーンをぜんぶ/.test(flashed.msg)) flash(`「${r.name}」${n + 1} / ${t}`, () => bumpRoutine(r.id, -1, todayKey));
             } },
             el("span", { class: "check", "aria-hidden": "true" }, checkMark()), el("span", { class: "rt-label" }, r.name, t ? el("small", { class: "rt-n" }, ` ${n}/${t}`) : null)));
       }),
@@ -20563,8 +20563,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         return routineDays.update(x.id, { ...patch, at, counts: has ? counts : undefined, ...(first ? { first } : {}) });
       },
     },
-    // ⑤⑦ an item's own settings (⋯ on its row, the user's calls, 2026-11-10): its name; a number to count up to and what it
-    // counts in; another page's record that checks it. Deleted here, it goes as with its × (⑩ 一時停止, the switch to pause
+    // ⑤⑦ an item's own settings (⋯ on its row, the user's calls, 2026-11-10): its name; a number to count up to (what it
+    // counts in, 単位: taken out at the user's call, 2026-12-13, tools/REMOVED.md; an item's unit kept as it is, a save here
+    // leaving it be, and shown nowhere); another page's record that checks it. Deleted here, it goes as with its × (⑩ 一時停止, the switch to pause
     // it or take it up again: taken out at the user's call, 2026-12-13, tools/REMOVED.md; its pauses kept as they are, a save
     // here leaving them be; 休止する on the held row's menu and 休止中の項目 with 再開 stay)
     rtItem: {
@@ -20573,8 +20574,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         const link = el("select", { id: "rtiLink" }, el("option", { value: "" }, "つながない"), Object.entries(RT_LINK_IF).map(([k, w]) => el("option", { value: k }, `${w}チェック`)));
         link.value = RT_LINK_IF[r.link] ? r.link : "";
         const countRows = el("div", { class: "form-rows", hidden: !!link.value },
-          recRow("回数", recNum("rtiTarget", rtTarget(r), { min: 2, max: 99999, step: 1, inputmode: "numeric", placeholder: "なし" }), { opt: true }),
-          recRow("単位", el("input", { type: "text", id: "rtiUnit", value: r.unit || "", maxlength: 6 }), { opt: true }));
+          recRow("回数", recNum("rtiTarget", rtTarget(r), { min: 2, max: 99999, step: 1, inputmode: "numeric", placeholder: "なし" }), { opt: true }));
+          // (単位, what it counts in (杯, 歩): taken out at the user's call, 2026-12-13, tools/REMOVED.md)
         const minRow = el("div", { class: "form-rows", hidden: link.value !== "study" }, recRow("勉強の時間", recNum("rtiMin", num(r.linkMin) || 30, { min: 1, max: 600, step: 1, inputmode: "numeric" }), { unit: "分以上" }), rt7SubjectField(r)); // (その7 ③ 科目)
         link.addEventListener("change", () => { countRows.hidden = !!link.value; minRow.hidden = link.value !== "study"; });
         // (ルーティーン その2 ② メモ, ③ 時刻の目安 and its お知らせ; ④ かかる時間: taken out, 2026-12-13)
@@ -20611,7 +20612,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         const by = /^\d\d:\d\d$/.test($("rtiBy").value) ? $("rtiBy").value : "", byOn = !!by && $("rtiByOn").checked, memo = $("rtiMemo").value.trim(); // (その2 ③ ②)
         if (byOn && !r.byOn && pushState() === "off") pushEnable(); // (turned on where they don't come yet: asked for in this press, as ⑥'s is)
         const counted = !link && rawT !== ""; // (its pauses: not read or written here since 一時停止 was taken out, 2026-12-13)
-        return { name, target: counted ? t : undefined, unit: counted ? $("rtiUnit").value.trim() || undefined : undefined, link: link || undefined,
+        return { name, target: counted ? t : undefined, link: link || undefined, // (its unit: not read or written since 単位 was taken out, 2026-12-13)
           linkMin: link === "study" ? min : undefined, linkSub: rt7ReadSubject(link), // (その7 ③)
           memo: memo || undefined, by: by || undefined, byOn: byOn || undefined, emoji: rt4Grapheme($("rtiEmoji").value) || undefined, ...r5, updatedAt: Date.now() };
       },
@@ -25033,7 +25034,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 22:45"; // ca14f76a (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 22:57"; // 403c0e8b (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -60530,10 +60531,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("rt2StepCheer").textContent = run.cheer; $("rt2StepCheer").hidden = !run.cheer; run.cheer = "";
     setChildren($("rt2StepName"), rt4NameEl(r)); // (その4 ② 絵文字)
     $("rt2StepMemo").textContent = memo; $("rt2StepMemo").hidden = !memo;
-    const sub = [t ? `いま ${n} / ${t}${r.unit || ""}` : null, b ? (rt2Late(r, run.d) ? el("span", { class: "rt2-late" }, `${rt2Clock(b)}を過ぎています`) : `目安 ${rt2Clock(b)}`) : null,
+    const sub = [t ? `いま ${n} / ${t}` : null, b ? (rt2Late(r, run.d) ? el("span", { class: "rt2-late" }, `${rt2Clock(b)}を過ぎています`) : `目安 ${rt2Clock(b)}`) : null,
       r.link ? `${rtLinkWords(r, false)}自動でチェック` : null, streak >= 1 ? `${streak}日連続中` : null].filter(Boolean);
     setChildren($("rt2StepSub"), rt2Join(sub)); $("rt2StepSub").hidden = !sub.length;
-    $("rt2StepDone").textContent = t ? `できた（${t}${r.unit || ""}）` : "できた";
+    $("rt2StepDone").textContent = t ? `できた（${t}）` : "できた"; // (no 単位 in these since it was taken out, 2026-12-13)
     $("rt2StepOne").hidden = !t;
     if (t) $("rt2StepOne").textContent = `1つ増やす（${n} → ${n + 1}）`;
     $("rt2StepLater").hidden = left.length < 2;
@@ -61637,7 +61638,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const days = Array.from({ length: 30 }, (_, i) => addDays(todayKey, i - 29)), ns = days.map((d) => (rtActive(r, d) ? rtCount(r, d) : null));
     const vals = ns.filter((n, i) => n !== null && (days[i] !== todayKey || n > 0));
     if (!vals.some((n) => n > 0)) return null;
-    const top = Math.max(t, ...vals), avg = vals.reduce((a, b) => a + b, 0) / vals.length, unit = r.unit || "回";
+    const top = Math.max(t, ...vals), avg = vals.reduce((a, b) => a + b, 0) / vals.length, unit = "回"; // (an item's 単位 here till it was taken out, 2026-12-13)
     return el("div", { class: "rt5-count" },
       el("div", { class: "rt5-count-bars", role: "img", "aria-label": `最近30日の平均 ${avg.toFixed(1)}${unit}（${t}${unit}まで）` },
         el("i", { class: "rt5-count-line", style: `bottom:${Math.round((t / top) * 100)}%` }),
@@ -62408,7 +62409,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       dlg.close(); go(ev.detail === 0);
     } }, text);
     setChildren($("rt6MenuGroup"), el("p", { class: "ask-msg", id: "rt6MenuMsg" }, rt4NameEl(r), d === todayKey ? "" : `（${fmtMDW(d)}）`),
-      auto ? null : t && !on ? [item(`1つ増やす（${n} → ${n + 1}${r.unit || ""}）`, () => bumpRoutine(r.id, 1, d)), item(`できた（${t}${r.unit || ""}）`, () => toggleRoutine(r.id, d))]
+      auto ? null : t && !on ? [item(`1つ増やす（${n} → ${n + 1}）`, () => bumpRoutine(r.id, 1, d)), item(`できた（${t}）`, () => toggleRoutine(r.id, d))]
         : item(on ? "チェックを外す" : "やった", () => toggleRoutine(r.id, d)),
       !on && !pass && mini ? item(`ミニでやった（${mini}）`, () => rt5CheckMini(r, d)) : null,
       t && rt7Ready ? item("数を入れる", () => openRt7Count(r, d)) : null, // (その7 ②)
@@ -62877,7 +62878,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ② 回数を数字で入れる: a counted item's count for the day typed in (8000 歩), or +1 / +5 / +10 on what is in the field,
   // from its count under the name and its 長押し menu; checked as it reaches its number, as one more is. With 元に戻す
   function rt7CountBtn(r, d, n, t) {
-    const w = `${fmtN(n)} / ${fmtN(t)}${r.unit || ""}`;
+    const w = `${fmtN(n)} / ${fmtN(t)}`; // (its 単位 after it, 8000 / 8000歩: taken out, 2026-12-13)
     return rt7Ready ? el("button", { type: "button", class: "rt2-at rt7-count", "aria-label": `「${r.name}」の数を入れる（いま ${w}）`, onclick: () => openRt7Count(r, d) }, w) : w;
   }
   function openRt7Count(r, d) {
@@ -62900,7 +62901,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const t = rtTarget(r);
     if (!t) return;
     rt7CountFor = { id: r.id, d };
-    $("rt7CountTitle").textContent = `「${oneLine(r.name)}」の${rtDayName(d)}の数（${fmtN(t)}${r.unit || ""}でチェック）`;
+    $("rt7CountTitle").textContent = `「${oneLine(r.name)}」の${rtDayName(d)}の数（${fmtN(t)}でチェック）`;
     $("rt7CountIn").value = String(rtCount(r, d));
     dlg.showModal();
     $("rt7CountIn").focus(); $("rt7CountIn").select?.();
@@ -62914,7 +62915,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (n === was) return;
     bumpRoutine(r.id, n - was, d);
     const more = flashed && flashed !== f0 ? String(flashed.msg) : ""; // (the day's all done, or a 節目)
-    flash([`「${oneLine(r.name)}」を ${fmtN(n)}${r.unit || ""} にしました`, more].filter(Boolean).join("。"), () => putRtDay(d, back.done, back.at, back.counts, !!day?.rest));
+    flash([`「${oneLine(r.name)}」を ${fmtN(n)} にしました`, more].filter(Boolean).join("。"), () => putRtDay(d, back.done, back.at, back.counts, !!day?.rest));
   }
 
   // ③ 勉強の科目で連携 (in ⋯, under 勉強の時間): checked by that subject's 勉強 alone (英語を30分以上)
