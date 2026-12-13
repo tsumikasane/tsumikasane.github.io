@@ -14702,11 +14702,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const rows = list.map((m) => ({ m, st: stMatState(m) })).sort((a, b) => Number(a.st.done) - Number(b.st.done) || (b.st.last || "").localeCompare(a.st.last || ""));
     setChildren($("stMatList"), rows.map(({ m, st }) => {
       const s = m.sub ? subjects.get(m.sub) || null : null, u = stMatUnit(m);
+      // (a 教材 with no record had under its name 「<科目>・まだ記録がありません」: the words taken out at the user's call,
+      // 2026-12-13, tools/REMOVED.md; with none the line is not there, with some it is as it was, its 科目 first)
+      const has = !!(st.min || st.upto || st.last);
+      const parts = [has && s ? s.name : null, st.total ? `${fmtN(st.upto)} / ${fmtN(st.total)} ${u}` : st.upto ? `${fmtN(st.upto)} ${u}まで` : null,
+        st.min ? durText(st.min) : null, st.last ? `最後は ${fmtMD(st.last)}` : null];
       return el("li", { class: st.done ? "done" : null, style: `--lc:${stHue(s)}` },
         el("div", { class: "st-row-top" }, el("span", { class: "st-row-name" }, m.name), el("span", { class: "st-row-v" }, st.done ? "おわり" : st.total ? `${st.pct}%` : "")),
         st.total ? el("div", { class: "bar-track", role: "img", "aria-label": `${st.pct}% まで` }, el("i", { style: `width:${st.pct}%` })) : null,
-        el("span", { class: "sub" }, dotParts([s ? s.name : null, st.total ? `${fmtN(st.upto)} / ${fmtN(st.total)} ${u}` : st.upto ? `${fmtN(st.upto)} ${u}まで` : null,
-          st.min ? durText(st.min) : "まだ記録がありません", st.last ? `最後は ${fmtMD(st.last)}` : null])));
+        parts.some(Boolean) ? el("span", { class: "sub" }, dotParts(parts)) : null);
     }));
   }
   // the form's 教材: those not finished (and the one picked), of the subject picked or of none; どこまで shows with one, in
@@ -25002,7 +25006,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 13:35"; // bda4ba13 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 13:43"; // b2a47513 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
