@@ -1269,8 +1269,6 @@ ul.list.jn-back > li, ul.list.jn-tag-list > li { flex-direction: column; align-i
    tools/REMOVED.md) */
 .jn3-hour .bar-track i { background: var(--c-journal); }
 .jn3-date-link { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.jn3-out { display: flex; flex-wrap: wrap; gap: 8px; }
-.jn3-out .chip-btn { background: var(--fill); box-shadow: none; }
 /* 日記 その4: ⑩ the days written, ⑦ the season, ③ the voices kept, ⑥ 伏せ字, ⑧ the week, ② 見出しごと,
    ⑨ 書き足す, ④ the slideshow, ⑤ a photo's ひとこと */
 .jn4-hop { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
@@ -9395,14 +9393,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- (日記 その3 ⑧ 文字の大きさと書体 and その5 ⑧ 紙, this device's own: taken out at the user's call, 2026-11-24) -->
         <!-- (日記 その5 ③ 文字の飾り: taken out at the user's call, 2026-11-25) -->
         <!-- (日記 その5 ⑥ 日記を取り込む: taken out at the user's call, 2026-11-24) -->
-        <!-- (日記 その3 ⑤ 写真ごと書き出す) -->
-        <h3 class="group-head">写真ごと書き出す</h3>
-        <div class="card pad jn3-out">
-          <button type="button" class="chip-btn" data-jn3-out="month" id="jn3OutMonth">この月</button>
-          <button type="button" class="chip-btn" data-jn3-out="year" id="jn3OutYear">この年</button>
-          <button type="button" class="chip-btn" data-jn3-out="all">ぜんぶ</button>
-        </div>
-        <!-- (the words under it, on what it makes, taken out at the user's call, 2026-12-13: tools/REMOVED.md) -->
+        <!-- (日記 その3 ⑤ 写真ごと書き出す, この月・この年・ぜんぶ as one page with its photos: taken out at the user's call,
+             2026-12-13: 「「写真ごと書き出す この月（12月） この年（2026年） ぜんぶ」機能を削除して」, tools/REMOVED.md. The 日記
+             and its photos as they are) -->
       </div>
       <!-- 運動の設定 (the gear while 運動 shows): ⑧ the month's distance goal (the user's call, 2026-11-10; ⑨ the rest's time went
            with its timer, 2026-12-04) -->
@@ -19028,7 +19021,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (scope === "meal") renderMealSettings(); // 食事's 目安 and protein goal (⑤)
     if (scope === "weight") { dt4StartOpen = false; syncDt4StartPill(); } // (はじめた日's wheels shut as the gear opens, 2026-12-08)
     if (scope === "goal") renderGoalSettings(); // 目標's 設定 (⑤ 見直しのお知らせ: taken out, 2026-12-09)
-    if (scope === "journal") { renderJnSettings(); renderJn3Settings(); renderJn6Settings(); } // (日記 ③, その3 ⑤, その6 ⑩; その3 ⑧ and その5 ⑧⑥ taken out 2026-11-24)
+    if (scope === "journal") { renderJnSettings(); renderJn6Settings(); } // (日記 ③, その6 ⑩; その3 ⑧ and その5 ⑧⑥ taken out 2026-11-24, その3 ⑤ 2026-12-13)
     if (scope === "todo") { renderTd9Settings(); renderTdMorning(); renderTdEvening(); renderTdBadge(); if (todoSix) renderTd6Quiet(); if (todoEight) renderTd8Settings(); } // (ToDo その2 ① 朝のまとめのお知らせ, その3 ③④)
     // (バイト: one blank job to fill in when there is none yet, its 時給 ready to type)
     if (scope === "job") {
@@ -25045,7 +25038,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 21:58"; // 391960f4 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 22:05"; // 21e4cb20 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -58856,7 +58849,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   var jn3Ready = false, jn3Sigs = new Map();
   function jn3Same(k, v) { const t = JSON.stringify(v); if (jn3Sigs.get(k) === t) return true; jn3Sigs.set(k, t); return false; }
   function jn3Hm(ms) { const d = new Date(ms); return `${d.getHours()}:${pad(d.getMinutes())}`; }
-  function jn3Esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
 
   // ① 変更の履歴: the 日記 as it was before something was saved over it, on this device only (never synced): one kept as
   // a writing begins and then every 3 minutes of it at most (a pause is not a new version), 20 a day; all of them under
@@ -58971,49 +58963,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     await copySay(text, "この日の日記");
   });
 
-  // ⑤ 写真ごと書き出す: the month or the year of the day shown, or all of it, as one page (a self-contained HTML file):
-  // each day its date, weather, ★, words and photos (made smaller, 1,000 px a side at most), the first day first
-  async function jn3PhotoData(p) {
-    const url = URL.createObjectURL(p.blob);
-    try {
-      const img = await new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = url; });
-      const s = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.max(1, Math.round(img.naturalWidth * s)), h = Math.max(1, Math.round(img.naturalHeight * s));
-      const c = document.createElement("canvas"); c.width = w; c.height = h;
-      const x = c.getContext("2d"); x.fillStyle = "#ffffff"; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
-      return { src: c.toDataURL("image/jpeg", 0.82), w, h };
-    } finally { URL.revokeObjectURL(url); }
-  }
-  async function jn3Book(kind) {
-    await flushJournal(); await jn2LoadPhotos();
-    const ym = monthOf(viewDate), y = viewDate.slice(0, 4), inside = (d) => (kind === "month" ? monthOf(d) === ym : kind === "year" ? d.slice(0, 4) === y : true);
-    const days = jnDays(), set = new Set([...days.keys()].filter(inside));
-    for (const d of jn2Photos ? jn2Photos.keys() : []) if (inside(d) && d <= todayKey) set.add(d);
-    const list = [...set].sort();
-    if (!list.length) { flash(kind === "month" ? `${fmtMonth(ym)}の日記はありません` : kind === "year" ? `${y}年の日記はありません` : "日記はまだありません"); return; }
-    const title = kind === "month" ? `日記 ${fmtMonth(ym)}` : kind === "year" ? `日記 ${y}年` : "日記";
-    flash("書き出しています…", null, 4000);
-    const parts = [];
-    let n = 0, letters = 0;
-    for (const d of list) {
-      const e = jn2Entry(d) || {}, t = days.get(d) || "", imgs = [];
-      for (const p of jn2PhotosOf(d)) { try { const x = await jn3PhotoData(p); imgs.push(`<figure><img src="${x.src}" width="${x.w}" height="${x.h}" alt="${p.draw ? "絵" : "写真"}">${p.cap ? `<figcaption>${jn3Esc(p.cap)}</figcaption>` : ""}</figure>`); n++; } catch {} } // (その4 ⑤ its ひとこと)
-      letters += jnLen(t);
-      parts.push(`<article><h2>${jn3Esc(`${fmtMDW(d)}${kind === "year" || kind === "month" ? "" : `・${d.slice(0, 4)}年`}`)}${e.fav ? ' <span class="star">★</span>' : ""}</h2>`
-        + (t ? `<div class="text">${jn5Html(jn4Plain(t))}</div>` : "") + imgs.join("") + "</article>"); // (その4 ⑥ the words kept whole, its marks off)
-    }
-    const html = `<!doctype html>\n<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${jn3Esc(title)}</title><style>
-body{margin:0 auto;max-width:720px;padding:28px 18px 60px;font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;line-height:1.85;color:#222;background:#fff}
-h1{font-size:1.5em;margin:0 0 4px}.lead{color:#777;margin:0 0 24px}article{padding:18px 0;border-top:1px solid #e5e5e5;break-inside:avoid}
-h2{font-size:1.05em;margin:0 0 2px;color:#7a5638}.star{color:#956d51}.meta{color:#888;font-size:.9em;margin:0}p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
-img{display:block;max-width:100%;height:auto;margin:10px 0 0;border-radius:10px}figure{margin:0 0 10px}figcaption{color:#666;font-size:.9em;margin:4px 0 0}.text{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}.text h3{font-size:1.05em;margin:.6em 0 .2em}.text blockquote{margin:.2em 0;padding:0 0 0 .8em;border-left:3px solid #d8c8b4;color:#666}.text mark{background:#fff3a6}.text hr{border:0;border-top:1px solid #ddd;margin:.8em 0}.text a{color:#1e6ef4}@media print{body{padding:0}article{break-inside:avoid}}
-</style><\/head><body><h1>${jn3Esc(title)}</h1><p class="lead">${jn3Esc(`${list.length}日・${fmtN(letters)}字${n ? `・写真と絵 ${n}枚` : ""}・${fmtShort(todayKey)}に書き出し`)}</p>
-${parts.join("\n")}
-<\/body><\/html>`; // (written <\/ so that the page's own head and body end only once in it: make-test.py looks for them)
-    const name = kind === "month" ? `nikki-${ym}.html` : kind === "year" ? `nikki-${y}.html` : `nikki-${todayKey}.html`;
-    const how = await handOut(new Blob([html], { type: "text/html" }), name);
-    if (how) flash(how === "shared" ? `${title}を書き出しました` : `「${name}」を書き出しました`);
-  }
-  for (const b of document.querySelectorAll("[data-jn3-out]")) b.addEventListener("click", () => jn3Book(b.dataset.jn3Out).catch(() => flash("書き出せませんでした")));
+  // (⑤ 写真ごと書き出す, the month or the year of the day shown, or all of it, as one page with its photos: taken out at the
+  // user's call, 2026-12-13, tools/REMOVED.md; the 日記 and its photos as they are)
 
   // (⑥ 日記の1年, the year's days written, letters, the longest day, ★ and photos, a bar a month and its most used tags, ‹ ›
   // moving the year: taken out at the user's call, 2026-11-27, tools/REMOVED.md)
@@ -59058,10 +59009,6 @@ ${parts.join("\n")}
 
   // ⑧ 文字の大きさと書体 (ふつう・大きめ・特大, ゴシック or 明朝, this device's): taken out at the user's call (2026-11-24,
   // tools/REMOVED.md). What was chosen (localStorage's jnFont) kept, not used: the letters as they are
-  function renderJn3Settings() {
-    $("jn3OutMonth").textContent = `この月（${Number(monthOf(viewDate).slice(5))}月）`;
-    $("jn3OutYear").textContent = `この年（${viewDate.slice(0, 4)}年）`;
-  }
 
   // ⑨ 選んだところをToDoにする: words picked in the field, made a ToDo (no 期限, its memo saying which day's 日記), with 元に戻す
   function jn3Picked() { const ta = journalText; return document.activeElement === ta ? oneLine(ta.value.slice(ta.selectionStart, ta.selectionEnd)) : ""; }
@@ -59293,11 +59240,9 @@ ${parts.join("\n")}
   function jn4Same(k, v) { const t = JSON.stringify(v); if (jn4Sigs.get(k) === t) return true; jn4Sigs.set(k, t); return false; }
 
   // ⑥ 伏せ字: words between ｟ and ｠ (put there by 選んだところを伏せる) are ●●● on the 日記's page (a press shows them) and
-  // in what is sent and in the お知らせ; the tags, words, 見出し and dates in them are not counted. Written out (写真ごと書き
-  // 出す), they are kept whole, their marks taken off
+  // in what is sent and in the お知らせ; the tags, words, 見出し and dates in them are not counted
   function jn4Mask(t) { return String(t ?? "").replace(/｟[^｟｠]*｠/g, "●●●"); }
   function jn4Strip(t) { return String(t ?? "").replace(/｟[^｟｠]*｠/g, " "); }
-  function jn4Plain(t) { return String(t ?? "").replace(/[｟｠]/g, ""); }
   function jn4Rich(t, w, days) {
     t = String(t ?? "");
     const link = (s) => [].concat(typeof jn3Linkify === "function" ? jn3Linkify(s, w, days) : s);
@@ -59676,11 +59621,6 @@ ${parts.join("\n")}
       if (i < lines.length - 1) out.push("\n");
     });
     return out;
-  }
-  // (the page written out: the same, as HTML)
-  function jn5Html(t) {
-    const inl = (s) => { let o = "", at = 0; for (const m of s.matchAll(JN5_INLINE)) { o += jn3Esc(s.slice(at, m.index)) + `<mark>${jn3Esc(m[1])}</mark>`; at = m.index + m[0].length; } return o + jn3Esc(s.slice(at)); };
-    return String(t ?? "").split("\n").map((l) => { const q = l.match(/^[ \t\u3000]*[>＞][ \u3000]?(.*)$/); return q ? `<blockquote>${inl(q[1])}</blockquote>` : inl(l) + "\n"; }).join("").replace(/\n$/, ""); // (その6 ⑥ a quote)
   }
 
   // ① 縦書きで読む: the day's 日記 over the whole screen, written from top to bottom and right to left in 明朝, its weather,
