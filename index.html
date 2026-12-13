@@ -15173,10 +15173,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     draw(() => renderRtWeek(list)); draw(() => renderRtCal(list)); draw(() => renderRt2Weeks(list)); draw(() => renderRt3Year(list)); draw(() => renderRtStats(list));
   }
   // a row: its check (a ring for one counted), its name to change where it stands, a line under it (the count, what checks
-  // it, the days in a row), its settings (⋯) and ×
+  // it), its settings (⋯) and × (the days in a row, 「○日連続」, on the line: taken out at the user's call, 2026-12-13,
+  // tools/REMOVED.md; the days kept, counted as before for the rest)
   function rtRow(r) {
-    const d = viewDate, on = rtDoneOn(r, d), auto = on && !rtChecked(r, d), t = rtTarget(r), n = t ? rtCount(r, d) : 0, streak = routineStreak(r.id, d);
-    const pass = rt3Skipped(r, d), sub = [pass ? el("span", { class: "rt3-pass" }, rt5Charmed(r, d) ? "おまもり" : "パス") : null, t ? rt7CountBtn(r, d, n, t) : null, ...rt2Sub(r, d, on), ...rt5Sub(r, d, on), ...rt7RowSub(r, d, on, pass), r.link ? (auto ? `${rtLinkWords(r, true)}のでチェック` : `${rtLinkWords(r, false)}自動でチェック`) : null, streak >= 2 ? `${streak}日連続` : null].filter(Boolean); // (その5 ③ おまもり, ⑩ ミニ, ④ まで; その3 ⑥ 「◯日チャレンジ ○/○」: taken out, 2026-12-13)
+    const d = viewDate, on = rtDoneOn(r, d), auto = on && !rtChecked(r, d), t = rtTarget(r), n = t ? rtCount(r, d) : 0;
+    const pass = rt3Skipped(r, d), sub = [pass ? el("span", { class: "rt3-pass" }, rt5Charmed(r, d) ? "おまもり" : "パス") : null, t ? rt7CountBtn(r, d, n, t) : null, ...rt2Sub(r, d, on), ...rt5Sub(r, d, on), ...rt7RowSub(r, d, on, pass), r.link ? (auto ? `${rtLinkWords(r, true)}のでチェック` : `${rtLinkWords(r, false)}自動でチェック`) : null].filter(Boolean); // (その5 ③ おまもり, ⑩ ミニ, ④ まで; その3 ⑥ 「◯日チャレンジ ○/○」 and 「○日連続」: taken out, 2026-12-13)
     // the line's buttons: − (one counted), パスをやめる (その3 ①), ミニでやった and 参考リンク (その5 ⑩ ⑤). (ひとこと, その4 ③:
     // taken out at the user's call, 2026-12-12, tools/REMOVED.md; the words written kept with the day)
     const tools = [t && n > 0 ? el("button", { type: "button", class: "rt-minus", "aria-label": `「${r.name}」を1つ減らす`, onclick: () => bumpRoutine(r.id, -1) }, icon("minus", 14)) : null,
@@ -25035,7 +25036,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 22:20"; // fdbfbc5d (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 22:26"; // 155d0221 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;

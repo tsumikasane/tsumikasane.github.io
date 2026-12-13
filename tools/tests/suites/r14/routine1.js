@@ -38,8 +38,8 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok((await study.getAttribute("class")).includes("auto") && await study.locator(".check").isDisabled() && (await study.innerText()).includes("勉強を30分以上記録したのでチェック"), "⑦ 勉強 checked by the record: " + (await study.innerText()).replace(/\s+/g, " "));
   const diary = p.locator('#rtList li[data-rt="r3"]');
   ok((await diary.innerText()).includes("日記を書いたら自動でチェック") && !(await diary.locator(".check").isDisabled()), "⑦ 日記, not yet: " + (await diary.innerText()).replace(/\s+/g, " "));
-  // ⑧ ストレッチ's run: 11/3〜11/9 with 11/5 お休み = 6 days
-  ok((await p.locator('#rtList li[data-rt="r1"]').innerText()).includes("6日連続"), "⑧ the run goes over the お休み day: " + (await p.locator('#rtList li[data-rt="r1"]').innerText()).replace(/\s+/g, " "));
+  // ⑧ ストレッチ's run (11/3〜11/9 with 11/5 お休み = 6 days): no longer shown on its row (「○日連続」: taken out at the user's call, 2026-12-13)
+  ok(!(await p.locator('#rtList li[data-rt="r1"]').innerText()).includes("日連続"), "⑧ no 「○日連続」 on the row: " + (await p.locator('#rtList li[data-rt="r1"]').innerText()).replace(/\s+/g, " "));
   // ⑤ the counted one
   const water = p.locator('#rtList li[data-rt="r2"]');
   ok((await water.innerText()).includes("3 / 8杯") && (await water.locator(".rt-ring-n").textContent()) === "3", "⑤ 水 3 / 8杯: " + (await water.innerText()).replace(/\s+/g, " "));

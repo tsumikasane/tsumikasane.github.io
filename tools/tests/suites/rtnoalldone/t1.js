@@ -1,6 +1,6 @@
 // ルーティーン (the user's call, 2026-12-13: 「「ぜんぶできました（2日連続）」の文言を削除して」): under the list, on a day all
 // done, 「ぜんぶできました（○日連続）」 is no more, today or a day before, nor read by VoiceOver. What is like it stays: the
-// cheer at the bottom when the last is checked, each item's 「○日連続」, 「のこり ○ 項目・約○分」 when an item has its
+// cheer at the bottom when the last is checked (each item's 「○日連続」: taken out too, 2026-12-13), 「のこり ○ 項目・約○分」 when an item has its
 // minutes, the count. The records as they were. 320 wide and dark the same. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
@@ -35,7 +35,7 @@ async function device(b, o = {}) {
   await check(p, "r1"); await check(p, "r2");
   let f = await foot(p);
   ok(f.line === "のこり 1 項目・約10分", "1. one left: 「のこり 1 項目・約10分」 kept", f);
-  // 2. the last checked: all done, nothing said under the list (nor read by VoiceOver); the cheer at the bottom, the count and each item's 「○日連続」 kept
+  // 2. the last checked: all done, nothing said under the list (nor read by VoiceOver); the cheer at the bottom and the count kept (each item's 「○日連続」 taken out too)
   await check(p, "r3");
   f = await foot(p);
   const cnt = await p.evaluate(() => document.getElementById("rtCount")?.innerText.replace(/\s+/g, " ").trim());
@@ -43,7 +43,7 @@ async function device(b, o = {}) {
   const s = await said(p);
   ok(s.includes("きょうのルーティーンをぜんぶできました（3日連続）"), "2. the cheer at the bottom kept (a like thing, not asked)", s);
   const r1 = (await row(p, "r1").innerText()).replace(/\s+/g, "");
-  ok(cnt === "3 / 3" && r1.includes("3日連続"), "2. the count 3 / 3 and ストレッチ's 「3日連続」 kept", { cnt, r1 });
+  ok(cnt === "3 / 3" && !r1.includes("日連続"), "2. the count 3 / 3 kept; no 「3日連続」 on ストレッチ's row", { cnt, r1 });
   // 3. unchecked: the minutes left back; checked again: none
   await check(p, "r3");
   f = await foot(p);

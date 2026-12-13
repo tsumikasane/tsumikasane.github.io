@@ -39,7 +39,7 @@ async function putBack(p, kept) {
   let p = await open(b, "07:30");
   await p.screenshot({ path: "routine2-top.png" });
   // ② メモ under the name, ④ the minutes, ③ the time still to come
-  ok((await rowText(p, "r1")).includes("肩回しと前屈を30秒ずつ") && (await rowText(p, "r1")).includes("約5分・6日連続"), "② メモ and ④ 約5分 on ストレッチ", await rowText(p, "r1"));
+  ok((await rowText(p, "r1")).includes("肩回しと前屈を30秒ずつ") && (await rowText(p, "r1")).includes("約5分") && !(await rowText(p, "r1")).includes("日連続"), "② メモ and ④ 約5分 on ストレッチ (no 「6日連続」: taken out, 2026-12-13)", await rowText(p, "r1"));
   ok((await rowText(p, "r3")).includes("目安8:00") && !(await row(p, "r3").getAttribute("class")).includes("rt2-late-row"), "③ 目安 8:00, not gone by yet", await rowText(p, "r3"));
   ok((await txt(p, "#rtFoot")).startsWith("のこり6項目・時間を決めた3項目で約23分"), "④ the minutes left in the foot", await txt(p, "#rtFoot"));
   // ③ お知らせ: 薬's today at 8:00 and on the days to come

@@ -42,7 +42,7 @@ const look = (p) => p.evaluate(() => {
   const p = await device(b);
   // 1. ストレッチ's row: no 「7日チャレンジ 6/7」; nothing of it on the page (項目ごとの記録 too)
   const r1t = await rowText(p, "r1"), pg = await page(p);
-  ok(r1t.includes("6日連続") && !r1t.includes("チャレンジ"), "1. ストレッチ's row: no 「7日チャレンジ 6/7」 (6日連続 still)", r1t);
+  ok(!r1t.includes("日連続") && !r1t.includes("チャレンジ"), "1. ストレッチ's row: no 「7日チャレンジ 6/7」 (nor 「6日連続」: taken out, 2026-12-13)", r1t);
   ok(!pg.text.includes("チャレンジ") && !pg.bar, "1. no チャレンジ on the page, nor its bar in 項目ごとの記録", pg);
   // 2. ストレッチ checked, its 7th day: 7日連続 said, no 「…の7日チャレンジを達成しました」
   await p.locator('#rtList li[data-rt="r1"] .check').click(); await wait(p, 500);

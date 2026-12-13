@@ -50,8 +50,8 @@ async function putBack(p, kept) {
   await p.reload(); await p.waitForTimeout(800);
   ok(!(await shown(p, "#rt3YdayCard")), "③ put away for that day, after a reload too");
 
-  // ① 読書's run goes over yesterday's パス
-  ok((await rowText(p, "r4")).includes("4日連続"), "① 読書 4日連続 over the パス", await rowText(p, "r4"));
+  // ① 読書's run goes over yesterday's パス (its 「4日連続」 on the row: taken out at the user's call, 2026-12-13)
+  ok(!(await rowText(p, "r4")).includes("日連続"), "① 読書: no 「○日連続」 on the row", await rowText(p, "r4"));
   // ストレッチ's row (⑤ きっかけ, its 「歯みがきのあとに」 and 「次は「…」」, and ⑥ チャレンジ, its 「7日チャレンジ 6/7」: taken
   // out at the user's call, 2026-12-13, tools/REMOVED.md; ストレッチ's after and ch kept)
   ok(!(await rowText(p, "r1")).includes("のあとに") && !(await rowText(p, "r1")).includes("チャレンジ"), "⑤ no 歯みがきのあとに, ⑥ no 7日チャレンジ (taken out)", await rowText(p, "r1"));
@@ -79,7 +79,7 @@ async function putBack(p, kept) {
   ok(await shown(p, "#rt3PassAsk") && opts.join(",") === "読書,水を飲む,日記を書く", "① the ones still to do offered", opts);
   await p.locator("#rt3PassGroup .ask-btn", { hasText: "読書" }).click(); await p.waitForTimeout(300);
   ok((await day(p)).skip?.join() === "r4" && (await row(p, "r4").getAttribute("class")).includes("rt3-skipped") && (await txt(p, "#rtCount")) === "3/5・パス1", "① 読書 パス: 3 / 5・パス 1", { c: await txt(p, "#rtCount"), d: await day(p) });
-  ok((await rowText(p, "r4")).includes("パス") && (await rowText(p, "r4")).includes("4日連続"), "① its row says パス, its run kept", await rowText(p, "r4"));
+  ok((await rowText(p, "r4")).includes("パス") && !(await rowText(p, "r4")).includes("日連続"), "① its row says パス (no 「○日連続」)", await rowText(p, "r4"));
   await row(p, "r5").locator(".check").click(); await p.waitForTimeout(300);
   ok((await day(p)).skip?.join() === "r4" && (await day(p)).counts.r5 === 1, "① the パス kept as another is checked", await day(p));
   await row(p, "r4").locator(".rt3-unpass").click(); await p.waitForTimeout(300);

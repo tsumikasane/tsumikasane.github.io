@@ -67,7 +67,7 @@ async function putBack(p, kept) {
   ok((await row(p, "r4").locator("a.rt5-link").getAttribute("href")) === "https://example.com/reading", "⑤ 参考 on the row");
   await row(p, "r4").locator(".rt5-mini-btn").click(); await p.waitForTimeout(300);
   let dd = await day(p);
-  ok(dd.done.includes("r4") && dd.mini?.join() === "r4" && (await rowText(p, "r4")).includes("ミニでやった") && (await rowText(p, "r4")).includes("4日連続") && (await toast(p)).includes("「読書」をミニでやりました（1ページだけ）"), "⑩ ミニでやった: done, the run goes on", { dd, t: await rowText(p, "r4") });
+  ok(dd.done.includes("r4") && dd.mini?.join() === "r4" && (await rowText(p, "r4")).includes("ミニでやった") && !(await rowText(p, "r4")).includes("日連続") && (await toast(p)).includes("「読書」をミニでやりました（1ページだけ）"), "⑩ ミニでやった: done, the run goes on", { dd, t: await rowText(p, "r4") });
   ok(flat(await p.locator("#rtStats li.rt-stat", { hasText: "読書" }).innerText()).includes("最近30日のミニ1日"), "⑩ counted in the record");
   await row(p, "r4").locator(".check").click(); await p.waitForTimeout(300);
   ok(!(await day(p)).mini && !(await day(p)).done.includes("r4"), "⑩ taken off: ミニ goes with the check", await day(p));
