@@ -49,7 +49,7 @@ const look = (p) => p.evaluate(() => {
   await p.click("#todoMore"); await p.waitForTimeout(300);
   await p.locator("#todoMenuGroup button", { hasText: "できることの一覧" }).first().click(); await p.waitForTimeout(800);
   const guide = await p.evaluate(() => document.querySelector("dialog[open]")?.innerText || "");
-  ok(guide.includes("リストなし・同じ名前の整理") && !guide.includes("長く手つかずをいつかやるへ") && !guide.includes("決めた日数で自動で"), "3. できることの一覧: no 長く手つかずをいつかやるへ");
+  ok(guide.includes("リストなしの整理") && !guide.includes("同じ名前") && !guide.includes("長く手つかずをいつかやるへ") && !guide.includes("決めた日数で自動で"), "3. できることの一覧: no 長く手つかずをいつかやるへ");
   await closeSheet(p);
   ts = await ls(p, "todos");
   ok(!ts.find((x) => x.id === "old")?.someday, "4. still not moved after all that", ts.find((x) => x.id === "old"));

@@ -40,11 +40,11 @@ const look = (p) => p.evaluate(() => {
   await p.locator("#td11SwipeOn").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/todosizenote.png" });
   await closeSheet(p);
-  // 3. できることの一覧: no 文字の大きさ (リストなし・同じ名前の整理 and the rest there)
+  // 3. できることの一覧: no 文字の大きさ (リストなしの整理 and the rest there)
   await p.click("#todoMore"); await p.waitForTimeout(400);
   await p.locator("#todoMenuGroup button", { hasText: "できることの一覧" }).first().click(); await p.waitForTimeout(800);
   const guide = await p.evaluate(() => document.querySelector("dialog[open]")?.innerText || "");
-  ok(guide.includes("リストなし・同じ名前の整理") && !guide.includes("一覧の文字を大きく・小さく") && !/(^|\n)文字の大きさ/.test(guide), "3. できることの一覧: no 文字の大きさ (長く手つかずをいつかやるへ there)", guide.slice(0, 120));
+  ok(guide.includes("リストなしの整理") && !guide.includes("同じ名前") && !guide.includes("一覧の文字を大きく・小さく") && !/(^|\n)文字の大きさ/.test(guide), "3. できることの一覧: no 文字の大きさ (長く手つかずをいつかやるへ there)", guide.slice(0, 120));
   await closeSheet(p);
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();

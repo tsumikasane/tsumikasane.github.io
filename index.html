@@ -4016,16 +4016,13 @@ ul.list.td20-time > li { display: grid; grid-template-columns: minmax(0, 7em) mi
 .td14-rev > li.did .td14-rev-name { color: var(--muted); }
 .td14-rev-go { flex: none; min-height: 40px; }
 .td14-rev + .group-foot { margin-top: 8px; }
-/* ToDo その13 ①〜⑩ (2026-11-14): ③ ひみつ's name; ⑥ the lists to put one in; ⑦ the same names, これを残す by each; ④ the
-   size's choices. (⑧ the day's theme over the list: taken out 2026-11-26, tools/REMOVED.md) */
+/* ToDo その13 ①〜⑩ (2026-11-14): ③ ひみつ's name; ⑥ the lists to put one in (⑦ the same names: taken out 2026-12-13,
+   tools/REMOVED.md); ④ the size's choices. (⑧ the day's theme over the list: taken out 2026-11-26, tools/REMOVED.md) */
 .td13-masked { color: var(--muted) !important; font-style: normal; }
 .td13-masked .icon { vertical-align: -2px; margin-inline-end: 4px; }
 .td13-lists { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .td13-lists .chip-btn { min-height: 44px; }
-.td13-dups > li { align-items: center; gap: 8px; }
-.td13-dup-body { flex: 1; min-width: 0; }
-.td13-dup-open { min-height: 44px; padding: 0; text-align: start; overflow-wrap: anywhere; }
-.td13-keep { flex: none; min-height: 40px; }
+/* (.td13-dups, 同じ名前のToDoをまとめる's rows with これを残す: gone with ⑦, 2026-12-13) */
 /* (.td13-size, 一覧の文字の大きさ's buttons: gone with them, 2026-12-01) */
 /* ToDo その12 ①〜⑩ (2026-11-14): ① 固定's heading with its pin; ④ 数える on a row (3/8 回 and ＋1) and in the forms; ⑧
    関連 on a row and in a ToDo's sheet; ⑤ ToDoの記録; ⑨ 期限切れ one at a time; ② the rules in 編集 (⑦ the page printed:
@@ -12009,7 +12006,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       // (その16 ⑨ ひな形からリストを作る: taken out at the user's call, 2026-12-10, tools/REMOVED.md)
       todoFifteen ? td15MoreItems(item) : null, // (その15 ① お知らせを止める, ⑤ リストをまとめる; ④ ならす and ⑨ 残りの推移 taken out 2026-12-09)
       todoFourteen ? td14MoreItems(item) : null, // (その14 ⑨ 週のふりかえり, ⑧ きょうやったこと, ⑤ リストのメモ, ④ リストを複製)
-      todoThirteen ? td13MoreItems(item) : null, // (その13 ⑥ リストなし, ⑦ 同じ名前)
+      todoThirteen ? td13MoreItems(item) : null, // (その13 ⑥ リストなし; ⑦ 同じ名前: gone, 2026-12-13)
       todoTwelve ? td12MoreItems(item) : null, // (その12 ⑨ 期限切れを片づける, ⑤ 記録; ③ taken out 2026-11-24, ⑦ 印刷 and ⑥ 最近開いた 2026-12-06)
       (() => { const n = tdStaleList().length; return n ? item(`手つかずのToDoを見直す（${n} 件）`, () => openTdPanel("stale", false)) : null; })(), // (その2 ⑧)
       // (その2 ⑩ ToDoを文字で送る: taken out at the user's call, 2026-12-06, tools/REMOVED.md)
@@ -25039,7 +25036,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 9:39"; // 695c7447 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 9:46"; // b5c0f873 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -46320,7 +46317,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- ToDo その13 ①〜⑩ (the user's calls, 2026-11-14): お知らせ a while from now (①), one ToDo sent as words
   // (②), ひみつ (③), the list's letters bigger or smaller (④; taken out 2026-12-01, tools/REMOVED.md), 節目 of ToDos done
   // (⑤), those with no list put in one (⑥),
-  // the same ToDo twice made one (⑦), the day's theme (⑧; taken out 2026-11-26, tools/REMOVED.md), long untouched ones to
+  // the same ToDo twice made one (⑦; taken out 2026-12-13, tools/REMOVED.md), the day's theme (⑧; taken out 2026-11-26, tools/REMOVED.md), long untouched ones to
   // いつかやる by themselves (⑨; taken out 2026-12-01, tools/REMOVED.md), and a name
   // of several split into ToDos (⑩). Function declarations and var, as the page may draw before this runs ----------
   var todoThirteen = false;
@@ -46457,32 +46454,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("div", { class: "td12-late-skip" }, el("button", { type: "button", class: "link-btn", onclick: () => { td13NoListAt++; renderTdPanel(); } }, "このままにする（次へ）"))));
   }
 
-  // ⑦ 同じ名前のToDoをまとめる (その他, while there are any): those still to do with the same name (letters folded), each
-  // group with これを残す by each; the others go, with 元に戻す (and to 最近削除したToDo)
-  function td13Dups() {
-    const g = new Map();
-    for (const t of todos.items) {
-      if (t.done || typeof t.text !== "string" || !t.text.trim()) continue;
-      const k = foldText(oneLine(t.text));
-      if (!g.has(k)) g.set(k, []);
-      g.get(k).push(t);
-    }
-    return [...g.values()].filter((xs) => xs.length > 1).map((xs) => xs.sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999") || num(a.createdAt) - num(b.createdAt)));
-  }
-  function renderTd13Dups() {
-    const groups = td13Dups();
-    setChildren($("tdPanelBody"), el("p", { class: "group-foot td-panel-lead" }, groups.length ? "同じ名前のまだのToDoです。残す1件を選ぶと、ほかは削除します（元に戻せます）。" : "同じ名前のToDoはありません。"),
-      groups.flatMap((xs) => [el("h3", { class: "group-head" }, `${td13Name(xs[0])}（${xs.length} 件）`), el("ul", { class: "list card td13-dups" }, xs.map((t) => {
-        const lab = todoLabelOf(t), list = todoListOf(t);
-        const info = [isDay(t.due || "") ? `期限 ${fmtDay(t.due)}` : "期限なし", list ? list.name : "", lab ? lab.name : "", t.repeat ? "繰り返し" : "", num(t.createdAt) > 1.5e12 ? `${fmtDay(ymd(new Date(num(t.createdAt))))}に追加` : ""].filter(Boolean).join("・");
-        return el("li", {}, el("span", { class: "td13-dup-body" }, el("button", { type: "button", class: "link-btn td13-dup-open", "data-edit": t.id, onclick: () => tdPanelEdit(t.id) }, info)),
-          el("button", { type: "button", class: "chip-btn td13-keep", "aria-label": `${info} のものを残す`, onclick: () => {
-            const others = xs.filter((x) => x.id !== t.id).map((x) => x.id);
-            removeWithUndo(todos, others, `同じ名前のToDoを ${others.length} 件削除しました`);
-            renderTdPanel();
-          } }, "これを残す"));
-      }))]));
-  }
+  // (⑦ 同じ名前のToDoをまとめる, その他's item while two or more still to do had the same name, each group with これを残す
+  // by each and the others deleted with 元に戻す: taken out at the user's call, 2026-12-13, tools/REMOVED.md. The ToDos
+  // stay as they are)
 
   // ⑧ きょうのテーマ (a line over ToDo's list for the day, written in place): taken out at the user's call (2026-11-26,
   // tools/REMOVED.md). The theme kept with the account (td13's theme) stays, read by nothing now
@@ -46520,11 +46494,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       !t.done && td13Parts(t.text).length ? item(`名前を分ける（${td13Parts(t.text).length} 件に）`, () => td13Split(t)) : null];
   }
   function td13MoreItems(item) {
-    const nl = todoLists.items.length ? td13NoListNow().length : 0, dups = td13Dups().length;
-    return [nl ? item(`リストのないToDoを整理する（${nl} 件）`, () => td13NoListOpen(false)) : null,
-      dups ? item(`同じ名前のToDoをまとめる（${dups}）`, () => openTdPanel("dups13", false)) : null];
+    const nl = todoLists.items.length ? td13NoListNow().length : 0;
+    return [nl ? item(`リストのないToDoを整理する（${nl} 件）`, () => td13NoListOpen(false)) : null]; // (⑦ 同じ名前: gone, 2026-12-13)
   }
-  const TD13_PANELS = { nolist13: ["リストなしを整理する", () => renderTd13NoList()], dups13: ["同じ名前のToDo", () => renderTd13Dups()] };
+  const TD13_PANELS = { nolist13: ["リストなしを整理する", () => renderTd13NoList()] }; // (dups13: gone with ⑦, 2026-12-13)
   const td13PanelBase = renderTdPanel;
   renderTdPanel = function () {
     if (todoThirteen && sheetEl.open && TD13_PANELS[tdPanel]) { TD13_PANELS[tdPanel][1](); return; }
@@ -46538,7 +46511,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!todoThirteen) return g;
     const add = (head, rows) => { const x = g.find(([h]) => h === head); if (x) x[1].push(...rows); else g.push([head, rows]); };
     add("期限とお知らせ", [["時間をおいて知らせる", "長押し。30分後・1時間後・今夜・あしたの朝など"]]);
-    add("整理する", [["ひみつのToDo", "長押し。一覧では名前を隠します"], ["名前を分ける", "長押し。「牛乳、卵、パン」を3件に"], ["リストなし・同じ名前の整理", "「その他」"]]); // (文字の大きさ: gone with ④, and 長く手つかずをいつかやるへ with ⑨, 2026-12-01)
+    add("整理する", [["ひみつのToDo", "長押し。一覧では名前を隠します"], ["名前を分ける", "長押し。「牛乳、卵、パン」を3件に"], ["リストなしの整理", "「その他」"]]); // (同じ名前: gone with ⑦, 2026-12-13) // (文字の大きさ: gone with ④, and 長く手つかずをいつかやるへ with ⑨, 2026-12-01)
     add("ふりかえる", [["節目のお祝い", "10・50・100件目…の完了で紙ふぶき。「ToDoの記録」に次の節目"]]);
     add("ほかとつなぐ", [["このToDoを送る", "長押し。1件をLINEなどに"]]);
     return g;

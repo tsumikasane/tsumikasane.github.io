@@ -89,14 +89,13 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok((await todo(p, first)).listId === "l-job" && (await txt(p, "#tdPanelBody")).includes(`${nl.length}件のうち2件目`), "⑥ put in バイト, the next", await todo(p, first));
   await p.click("#sheetDone"); await p.waitForTimeout(600);
 
-  // ---- ⑦ 同じ名前
+  // ---- ⑦ 同じ名前のToDoをまとめる: taken out at the user's call (2026-12-13, tools/REMOVED.md). With a pair of the same
+  // name still to do, その他 has no such item, and both stay
   await W(p, "add", { text: "英単語を覚える", due: "2026-11-25", createdAt: Date.now() }); await p.waitForTimeout(300);
-  ok((await W(p, "dups")).length === 1, "⑦ a pair", await W(p, "dups"));
-  await menu(p, "同じ名前のToDoをまとめる（1）");
-  await p.locator(".td13-keep").first().click(); await p.waitForTimeout(500);
-  ok((await byText(p, "英単語を覚える")).filter((t) => !t.done).length === 1 && !!(await todo(p, "b")) && (await W(p, "dups")).length === 0, "⑦ one kept (the one due first)");
-  ok(await noUndo(p), "⑦ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
-  await p.click("#sheetDone").catch(() => {}); await p.waitForTimeout(600);
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const more7 = await p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent).join("|"));
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  ok(!more7.includes("同じ名前") && (await byText(p, "英単語を覚える")).filter((t) => !t.done).length === 2 && !!(await todo(p, "b")), "⑦ no 同じ名前のToDoをまとめる, both kept", more7);
 
   // ---- ⑧ きょうのテーマ: taken out at the user's call (2026-11-26, tools/REMOVED.md). A theme kept from before (td13's
   // theme) is not shown, and stays as the other settings of td13 change (⑨ below)
