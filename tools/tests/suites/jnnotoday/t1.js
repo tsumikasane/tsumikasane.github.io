@@ -1,8 +1,9 @@
 // 日記's きょうへ on another day: taken out (the user's call, 2026-12-13: 「「きょうへ」ボタンを表示する機能を削除して」,
-// tools/REMOVED.md). Today: 前日, the day, 翌日, きょう as before; 前日 to the day before: 前日, the day, 翌日, きのう, that day's
-// 日記, no きょうへ; another day on the wheels: 前日, the day, 翌日 alone, that day's 日記, no きょうへ anywhere in 日記's row;
-// 翌日 still a day on; back to today on the wheels: today's 日記, the row as today's. ダイエット's and 勉強's きょうへ kept
-// (another day: the day and きょうへ; きょうへ back to today). No errors; the real notification server never asked
+// tools/REMOVED.md). (Its 前日, 翌日 and きのう: taken out at the user's call too, 2026-12-13 (jnnosteps): its row the day
+// alone, きょう beside it today.) Today: the day, きょう; the day before on the wheels: that day's 日記, no きょうへ; another
+// day on the wheels: that day's 日記, no きょうへ anywhere in 日記's row; back to today on the wheels: today's 日記, the row
+// as today's. ダイエット's and 勉強's きょうへ kept (another day: the day and きょうへ; きょうへ back to today). No errors; the
+// real notification server never asked
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
 const { goDay, dayOn } = require("../rtdaywheel/pick");
@@ -35,26 +36,26 @@ async function device(b) {
   await seed(p, DATA, "journal"); await wait(p, 1000);
   // 1. today: as before
   let r = await row(p);
-  ok(r === "button:前日|button.dp-btn:2026/12/13|button:翌日|span:きょう" && (await p.inputValue("#journalText")) === "例の日記A", "1. today: 前日, the day, 翌日, きょう; today's 日記", r);
-  // 2. 前日: the day before, きのう, no きょうへ
-  await p.locator("#sec-journal .datenav button", { hasText: "前日" }).click(); await wait(p, 600);
+  ok(r === "button.dp-btn:2026/12/13|span:きょう" && (await p.inputValue("#journalText")) === "例の日記A", "1. today: the day, きょう; today's 日記", r);
+  // 2. the day before on the wheels: no きょうへ
+  await goDay(p, "2026-12-12", "#sec-journal"); await wait(p, 400);
   r = await row(p);
-  ok(r === "button:前日|button.dp-btn:2026/12/12|button:翌日|span:きのう" && (await noToday(p)) && (await p.inputValue("#journalText")) === "例の日記B",
-    "2. 前日: 12/12, きのう beside it, no きょうへ; that day's 日記", { r, t: await p.inputValue("#journalText") });
-  // 3. another day on the wheels: 前日, the day, 翌日 alone
+  ok(r === "button.dp-btn:2026/12/12" && (await noToday(p)) && (await p.inputValue("#journalText")) === "例の日記B",
+    "2. 12/12 on the wheels: the day, no きょうへ; that day's 日記", { r, t: await p.inputValue("#journalText") });
+  // 3. another day on the wheels: the day alone
   await goDay(p, "2026-11-28", "#sec-journal"); await wait(p, 400);
   r = await row(p);
-  ok(r === "button:前日|button.dp-btn:2026/11/28|button:翌日" && (await noToday(p)) && (await p.inputValue("#journalText")) === "例の日記C",
-    "3. 11/28 on the wheels: 前日, the day, 翌日 alone, no きょうへ; that day's 日記", { r, t: await p.inputValue("#journalText") });
-  // 4. 翌日: a day on, still no きょうへ
-  await p.locator("#sec-journal .datenav button", { hasText: "翌日" }).click(); await wait(p, 600);
+  ok(r === "button.dp-btn:2026/11/28" && (await noToday(p)) && (await p.inputValue("#journalText")) === "例の日記C",
+    "3. 11/28 on the wheels: the day alone, no きょうへ; that day's 日記", { r, t: await p.inputValue("#journalText") });
+  // 4. a day on, on the wheels: still no きょうへ
+  await goDay(p, "2026-11-29", "#sec-journal"); await wait(p, 400);
   r = await row(p);
-  ok(r === "button:前日|button.dp-btn:2026/11/29|button:翌日" && (await noToday(p)) && (await p.inputValue("#journalText")) === "例の日記D",
-    "4. 翌日: 11/29, no きょうへ; that day's 日記", { r, t: await p.inputValue("#journalText") });
+  ok(r === "button.dp-btn:2026/11/29" && (await noToday(p)) && (await p.inputValue("#journalText")) === "例の日記D",
+    "4. 11/29 on the wheels: no きょうへ; that day's 日記", { r, t: await p.inputValue("#journalText") });
   // 5. back to today on the wheels
   await goDay(p, today, "#sec-journal"); await wait(p, 400);
   r = await row(p);
-  ok((await dayOn(p, "#sec-journal")) === today && r === "button:前日|button.dp-btn:2026/12/13|button:翌日|span:きょう" && (await p.inputValue("#journalText")) === "例の日記A",
+  ok((await dayOn(p, "#sec-journal")) === today && r === "button.dp-btn:2026/12/13|span:きょう" && (await p.inputValue("#journalText")) === "例の日記A",
     "5. today on the wheels: today's row and 日記", r);
   ok(!p.errs.length && !p.real.length, "no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();

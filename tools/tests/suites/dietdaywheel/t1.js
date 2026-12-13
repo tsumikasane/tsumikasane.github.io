@@ -5,7 +5,7 @@
 // キャンセル leaves it; turned to 11月28日 and 完了, each page at that day (its weight, its run (食事 − 運動 since the day's list
 // was taken out, 2026-12-10), its meal), the row the day and
 // きょうへ; きょうへ back to today; opened by the keyboard and shut with Esc, the keyboard back on the day. 日記's and 勉強's
-// rows as before (前日, the day, 翌日, きょう), ルーティーン's the day alone. The weights, the runs and the meals as they were.
+// rows (日記's the day and きょう, its 前日 and 翌日 taken out at the user's call 2026-12-13, tools/REMOVED.md), ルーティーン's the day alone. The weights, the runs and the meals as they were.
 // A narrow screen: the row on one line inside the page, the wheels inside it, no sideways scroll; no errors; the real
 // notification server never asked
 const { chromium } = require("playwright");
@@ -97,8 +97,8 @@ async function device(b, opts = {}) {
 
   // 7. 日記's and 勉強's rows as before, ルーティーン's the day alone
   const others = { journal: await row(p, "#sec-journal"), study: await row(p, "#sec-study"), routine: await row(p, "#sec-routine") };
-  ok(others.journal === "button:前日|button.dp-btn:2026/12/04|button:翌日|span:きょう" && others.study === "button.dp-btn:2026/12/04" && others.routine === "button.dp-btn:2026/12/04",
-    "7. 日記's row: 前日, the day, 翌日, きょう as before; 勉強's and ルーティーン's the day alone (勉強's 前日, 翌日 and きょう taken out 2026-12-12)", others);
+  ok(others.journal === "button.dp-btn:2026/12/04|span:きょう" && others.study === "button.dp-btn:2026/12/04" && others.routine === "button.dp-btn:2026/12/04",
+    "7. 日記's row: the day, きょう (its 前日 and 翌日 taken out 2026-12-13); 勉強's and ルーティーン's the day alone (勉強's 前日, 翌日 and きょう taken out 2026-12-12)", others);
   // 8. the records as they were
   ok((await kept(p)) === KEPT, "8. the weights, the runs and the meals as they were", await kept(p));
   ok(!p.errs.length && !p.real.length, "no page errors, the real notification server never asked", { errs: p.errs, real: p.real });

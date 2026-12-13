@@ -8,7 +8,8 @@
 // 前日 and 翌日 (からだ・運動・食事): taken out at the user's call, 2026-12-04, tools/REMOVED.md (dietdaywheel): its row the
 // day alone, and きょうへ on another day; its 11月27日 picked on the wheels. 勉強's 前日, 翌日 and きょう: taken out at the
 // user's call too, 2026-12-12, tools/REMOVED.md (stnodaystep): its row the day alone as ダイエット's. 日記's きょうへ: taken out at
-// the user's call, 2026-12-13, tools/REMOVED.md (jnnotoday): its row 前日, the day, 翌日 (and きのう), today on the wheels)
+// the user's call, 2026-12-13, tools/REMOVED.md (jnnotoday), and its 前日, 翌日 and きのう too, 2026-12-13 (jnnosteps): its row
+// the day alone (きょう beside it today), its 11月27日 and today picked on the wheels)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { goDay, dayOn } = require("../rtdaywheel/pick");
@@ -52,14 +53,16 @@ async function device(b, opts = {}) {
     ["diet", "#sec-diet", "からだ", false, "61.4", "61.9"],
     ["study", "#sec-study", "勉強", true, "関係代名詞", "不定詞"]]) {
     const p = await device(b);
-    const steps = tab === "journal"; // (ダイエット's 前日 and 翌日: taken out 2026-12-04; 勉強's 前日, 翌日 and きょう: 2026-12-12)
-    const rowToday = steps ? "button:前日|button.dp-btn:2026/12/03|button:翌日" + (rel ? "|span:きょう" : "") : "button.dp-btn:2026/12/03";
+    // (no 前日 nor 翌日 on any: ダイエット's taken out 2026-12-04; 勉強's, with its きょう, 2026-12-12; 日記's, with its きのう and
+    // きょうへ, 2026-12-13 — its きょう kept)
+    const jn = tab === "journal";
+    const rowToday = "button.dp-btn:2026/12/03" + (jn ? "|span:きょう" : "");
     await seed(p, DATA, tab); await wait(p, 1000);
     // 1. today: 前日, the day, 翌日, きょう; no date field in any date row
     let r = await row(p, sec);
     const fields = await p.evaluate(() => document.querySelectorAll(".datenav input").length);
     ok(r === rowToday && fields === 0,
-      `1. ${name}: ${steps ? "前日, " : ""}the day (2026/12/03)${steps ? ", 翌日" : " alone"}${rel ? ", きょう" : ""}; no date field in any date row`, { r, fields });
+      `1. ${name}: the day (2026/12/03)${jn ? ", きょう" : " alone"}, no 前日 nor 翌日; no date field in any date row`, { r, fields });
     if (tab === "journal") await p.screenshot({ path: out + "/daywheel-journal.png", clip: { x: 0, y: 0, width: 390, height: 300 } });
     // 2. pressed: 日付を選ぶ, the wheels at today, the days past today paler
     await p.click(sec + " .datenav .dp-btn"); await wait(p, 700);
@@ -69,28 +72,20 @@ async function device(b, opts = {}) {
     // 3. キャンセル: as it was
     await p.click("#sheetCancel"); await wait(p, 800);
     ok((await dayOn(p, sec)) === today && !(await p.evaluate(() => document.getElementById("daySheet").open)), `3. ${name}: キャンセル, as it was`);
-    // 4. turned to 11/28 and 完了: that day, its things; the row 前日, the day, 翌日, (きのう…) きょうへ
+    // 4. turned to 11/28 and 完了: that day, its things; the row the day (and きょうへ but on 日記's)
     await goDay(p, "2026-11-28", sec);
     r = await row(p, sec);
     let s = await said[sec](p);
-    // (日記's きょうへ: taken out at the user's call, 2026-12-13, tools/REMOVED.md (jnnotoday))
-    ok(r === (steps ? "button:前日|button.dp-btn:2026/11/28|button:翌日" : "button.dp-btn:2026/11/28|button:きょうへ") && s.includes(d28) && !s.includes(d27),
-      `4. ${name}: turned to 11月28日 and 完了: that day's (${d28}); ${steps ? "前日, the day, 翌日 (no きょうへ)" : "the day, きょうへ"}`, { r, s: s.slice(0, 120) });
-    // 5. 前日, 翌日 and きょうへ as before (ダイエット's and 勉強's 11月27日 on the wheels, their 前日 and 翌日 taken out)
-    if (steps) {
-      await p.click(sec + ' .datenav button.navbtn:has-text("前日")'); await wait(p, 600);
-      s = await said[sec](p);
-      ok((await dayOn(p, sec)) === "2026-11-27" && s.includes(d27), `5. ${name}: 前日: 11月27日 (${d27})`, s.slice(0, 120));
-      await p.click(sec + ' .datenav button.navbtn:has-text("翌日")'); await wait(p, 600);
-      ok((await dayOn(p, sec)) === "2026-11-28", `5. ${name}: 翌日: 11月28日`, await dayOn(p, sec));
-    } else {
-      await goDay(p, "2026-11-27", sec);
-      s = await said[sec](p);
-      ok((await dayOn(p, sec)) === "2026-11-27" && s.includes(d27) && (await row(p, sec)) === "button.dp-btn:2026/11/27|button:きょうへ", `5. ${name}: 11月27日 on the wheels (${d27}), no 前日 nor 翌日`, { s: s.slice(0, 120), r: await row(p, sec) });
-    }
-    if (steps) await goDay(p, today, sec); // (日記's: today on the wheels, its きょうへ taken out 2026-12-13)
+    // (日記's きょうへ, 前日, 翌日 and きのう: taken out at the user's call, 2026-12-13, tools/REMOVED.md (jnnotoday, jnnosteps))
+    ok(r === (jn ? "button.dp-btn:2026/11/28" : "button.dp-btn:2026/11/28|button:きょうへ") && s.includes(d28) && !s.includes(d27),
+      `4. ${name}: turned to 11月28日 and 完了: that day's (${d28}); ${jn ? "the day alone" : "the day, きょうへ"}`, { r, s: s.slice(0, 120) });
+    // 5. 11月27日 on the wheels (no 前日 nor 翌日 on any), and back to today: 日記's on the wheels, ダイエット's and 勉強's with きょうへ
+    await goDay(p, "2026-11-27", sec);
+    s = await said[sec](p);
+    ok((await dayOn(p, sec)) === "2026-11-27" && s.includes(d27) && (await row(p, sec)) === "button.dp-btn:2026/11/27" + (jn ? "" : "|button:きょうへ"), `5. ${name}: 11月27日 on the wheels (${d27}), no 前日 nor 翌日`, { s: s.slice(0, 120), r: await row(p, sec) });
+    if (jn) await goDay(p, today, sec);
     else { await p.click(sec + " .datenav .chip-btn"); await wait(p, 600); }
-    ok((await dayOn(p, sec)) === today && (await row(p, sec)) === rowToday, `5. ${name}: ${steps ? "today on the wheels" : "きょうへ: today"}`, await row(p, sec));
+    ok((await dayOn(p, sec)) === today && (await row(p, sec)) === rowToday, `5. ${name}: ${jn ? "today on the wheels" : "きょうへ: today"}`, await row(p, sec));
     // 6. the keyboard: Enter on the day opens it, Esc shuts it, the keyboard back on this page's day
     await p.focus(sec + " .datenav .dp-btn"); await p.keyboard.press("Enter"); await wait(p, 700);
     w = await wheels(p);

@@ -6,9 +6,8 @@
 // the band (by a turn or a row pressed), that day's checks there; キャンセル, Esc and a tap above the sheet leave it as it
 // was; the keyboard back on the day after. The day alone on any day: きのう beside the day before and きょうへ on another
 // day taken out too (the user's call, 2026-12-03: 「全部やって」 to the offers), today picked on the wheels as any day;
-// years thirty back to this one, none ahead. The other pages' date rows (日記・勉強): 前日, the day as here (on wheels
-// since 2026-12-03, the user's call: the date field before), 翌日, きょう (日記's きょうへ on another day taken out at the
-// user's call, 2026-12-13, tools/REMOVED.md); ダイエット's (からだ・運動・食事) the day and きょうへ,
+// years thirty back to this one, none ahead. The other pages' date rows: 日記's the day as here and きょう today (its
+// きょうへ, 前日, 翌日 and きのう taken out at the user's call, 2026-12-13, tools/REMOVED.md); ダイエット's (からだ・運動・食事) the day and きょうへ,
 // its 前日 and 翌日 taken out at the user's call (2026-12-04, tools/REMOVED.md). Narrow screens too: no sideways scroll;
 // no errors; the real notification server never asked
 const { chromium } = require("playwright");
@@ -134,18 +133,18 @@ async function device(b, hm = "10:00", opts = {}) {
   g = await row(p);
   ok(g.head === "10月31日（土）のルーティーン" && g.text === "2026/10/31", "12. turned to 2026-10-31 and 完了: that day", g);
 
-  // 13. the other pages' date rows: 前日, the day as here (on wheels since 2026-12-03, the user's call: the date field
-  // before) and 翌日, no きょうへ (taken out at the user's call, 2026-12-13: 「「きょうへ」ボタンを表示する機能を削除して」,
-  // tools/REMOVED.md); ダイエット's the day and きょうへ (its 前日 and 翌日 taken out at the user's call, 2026-12-04), and
+  // 13. the other pages' date rows: 日記's the day as here (on wheels since 2026-12-03, the user's call: the date field
+  // before) alone, no きょうへ, 前日, 翌日 nor きのう (taken out at the user's call, 2026-12-13: 「「きょうへ」ボタンを表示する機能を
+  // 削除して」 and 「「前日 翌日 きのう」を表示する機能を削除して」, tools/REMOVED.md); ダイエット's the day and きょうへ (its 前日 and 翌日 taken out at the user's call, 2026-12-04), and
   // 勉強's the same (its 前日, 翌日 and きょう taken out at the user's call, 2026-12-12)
   const others = await p.evaluate(() => ["#sec-journal", "#sec-diet", "#sec-study"].map((s) => { const n = document.querySelector(s + " .datenav");
     return n ? [...n.children].map((x) => x.tagName.toLowerCase() + (x.classList.contains("dp-btn") ? ".dp-btn" : "") + ":" + (x.type === "date" ? x.value : x.textContent.trim())).join("|") : null; }));
-  ok(others[0] === "button:前日|button.dp-btn:2026/10/31|button:翌日"
+  ok(others[0] === "button.dp-btn:2026/10/31"
     && others[1] === "button.dp-btn:2026/10/31|button:きょうへ" && others[2] === others[1],
-    "13. 日記's date row: 前日, the day on wheels, 翌日 (no きょうへ); ダイエット's and 勉強's the day on wheels and きょうへ", others);
+    "13. 日記's date row: the day on wheels alone; ダイエット's and 勉強's the day on wheels and きょうへ", others);
   ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
 
-  // ---- 14. a narrow screen (320): the field and the wheels fit, no sideways scroll; 日記's row: 前日, the day, 翌日, きょう
+  // ---- 14. a narrow screen (320): the field and the wheels fit, no sideways scroll; 日記's row: the day, きょう
   const q = await device(b, "10:00", { viewport: { width: 320, height: 640 } });
   await seed(q, DATA, "routine"); await wait(q, 900);
   await q.click("#sec-routine .datenav .dp-btn"); await wait(q, 700);
@@ -155,7 +154,7 @@ async function device(b, hm = "10:00", opts = {}) {
   await q.screenshot({ path: out + "/rtdaywheel-narrow.png" });
   await q.click("#sheetCancel"); await wait(q, 700);
   const jn = await q.evaluate(() => [...document.querySelectorAll("#sec-journal .datenav > *")].map((x) => x.textContent.trim() || x.value).join("|"));
-  ok(jn === "前日|2026/12/03|翌日|きょう", "14. 日記's row: 前日, the day (on wheels), 翌日, きょう", jn);
+  ok(jn === "2026/12/03|きょう", "14. 日記's row: the day (on wheels), きょう (its 前日 and 翌日 taken out 2026-12-13)", jn);
   ok(!q.errs.length && !q.real.length, "no page errors there, the real notification server never asked", { errs: q.errs, real: q.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");
