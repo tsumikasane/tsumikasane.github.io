@@ -59,7 +59,7 @@ async function device(b, width = 393) {
   const guide = await p.evaluate(() => document.getElementById("tdPanelBody")?.innerText || "");
   const all = await p.evaluate(() => document.getElementById("tdPanelBody")?.textContent || ""); // hidden parts too
   ok(!all.includes("文字で送る") && !all.includes("LINEなどに送れます"), "3. できることの一覧: no 文字で送る");
-  ok(["ほかとつなぐ", "予定にする・空き時間に入れる", "場所と地図", "予定にしたToDo", "きょうやったことを送る", "きょうのToDoを画像で送る"].every((w) => guide.includes(w)), "3. ほかとつなぐ's others and those like it kept", guide.slice(-400));
+  ok(["ほかとつなぐ", "予定にする", "場所と地図", "予定にしたToDo", "きょうやったことを送る", "きょうのToDoを画像で送る"].every((w) => guide.includes(w)), "3. ほかとつなぐ's others and those like it kept", guide.slice(-400));
   for (let i = 0; i < 3 && (await p.evaluate(() => document.getElementById("daySheet").open)); i++) { await p.keyboard.press("Escape"); await wait(p, 700); }
 
   // 4. the ToDos and the list as they were; no errors, the real notification server never asked

@@ -1,4 +1,4 @@
-// ToDo ④⑤⑥⑦: a free time for it, (several at once: taken out, 2026-12-06), (いつものセット: taken out, 2026-12-03, its sets
+// ToDo ④⑤⑥⑦: (a free time for it: taken out, 2026-12-13), (several at once: taken out, 2026-12-06), (いつものセット: taken out, 2026-12-03, its sets
 // kept), the done ones looked back on
 process.env.URL0 = process.env.URL0 || "http://localhost:8768/";
 const { chromium } = require("playwright");
@@ -50,23 +50,13 @@ async function putBack(p, kept) {
 (async () => {
   const b = await chromium.launch();
   let p = await open(b, "11:00");
-  // ④ a free time: レポート (90 min, due in 2 days) — today 12:30〜13:00 too short, 15:00〜17:00 fits
+  // ④ a free time (空き時間に入れる in its sheet: taken out at the user's call, 2026-12-13, tools/REMOVED.md, with このToDoを
+  // 完了にする, このToDoをやめる and このToDoを複製; suites/todosheetfour): none of them in its sheet, この内容で予定を作る still
   await editRow(p, "レポート");
-  ok(await p.isVisible("#recSlot") && !(await p.$("#recFocus")), "④ in its sheet (the timer on it taken out, 2026-11-21)");
-  await p.click("#recSlot"); await p.waitForTimeout(300);
-  const slots = await p.evaluate(() => [...document.querySelectorAll("#recSlots .chip-btn")].map((x) => x.textContent));
-  ok(slots[0] === "きょう 15:00〜16:30" && slots[1] === "あした 08:00〜09:30" && !slots.some((x) => x.includes("12:30")), "④ the free times that hold 1 時間 30 分 (授業 till 12:30, 30 分 to ゼミ too short)", slots);
-  await p.locator("#recSlots .chip-btn").nth(0).click(); await p.waitForTimeout(600);
-  let ev = (await ls(p, "events")).find((e) => e.title === "レポート");
-  ok(ev && ev.date === today && ev.time === "15:00" && ev.endTime === "16:30" && ev.labelId === "tl1", "④ made a plan there, with its label", ev);
-  ok((await toast(p)).includes("きょう 15:00〜16:30に予定を入れました"), "④ said", await toast(p));
-  ok(await noUndo(p), "④ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
-  // ④ the calendar's free hours turned off: still offered here
-  await p.evaluate(({ P }) => { const s = JSON.parse(localStorage.getItem(P + "settings")); s.push({ id: "calendar", free: false, updatedAt: 1 }); localStorage.setItem(P + "settings", JSON.stringify(s)); }, { P });
-  await p.reload(); await p.waitForTimeout(700);
-  await editRow(p, "牛乳を買う");
-  await p.click("#recSlot"); await p.waitForTimeout(300);
-  ok((await txt(p, "#recSlots")).includes("かかる時間が決まっていないので、30 分で探しました") && await p.locator("#recSlots .chip-btn").count() > 0, "④ none set: 30 分, while the calendar hides them", await txt(p, "#recSlots"));
+  const four = await p.evaluate(() => ({ ids: ["recSlot", "recSlots", "recDone", "recCancel", "recCopy", "recFocus"].filter((id) => document.getElementById(id)),
+    words: ["空き時間に入れる", "このToDoを完了にする", "このToDoをやめる", "このToDoを複製"].filter((w) => document.getElementById("recView").innerText.includes(w)),
+    plan: !!document.getElementById("recPlan") && !document.getElementById("recPlan").closest("[hidden]") }));
+  ok(!four.ids.length && !four.words.length && four.plan, "④ not in its sheet (taken out, 2026-12-13), この内容で予定を作る still", four);
   await p.keyboard.press("Escape"); await p.waitForTimeout(600);
 
   // ⑤ several at once (選択して、まとめて変える: taken out at the user's call, 2026-12-06, tools/REMOVED.md): not in その他

@@ -3025,10 +3025,7 @@ form.add .memo-area { display: none; }
 .ask-field input { flex: 1; min-width: 0; min-height: 44px; }
 .ask-field .ask-go { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--accent-fill); color: var(--accent-ink); font: inherit; font-weight: 600; cursor: pointer; }
 /* ④ the free times offered for a ToDo, a press making it a plan there */
-.td-slots { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px var(--space-2) 12px; }
-.td-slots[hidden] { display: none; }
-.td-slots .chip-btn { min-height: 36px; background: var(--fill); box-shadow: none; }
-.td-slots .sub { width: 100%; margin: 0; }
+/* (.td-slots, a ToDo's sheet's 空き時間に入れる: taken out with it at the user's call, 2026-12-13) */
 /* ⑦ the done ones looked back on */
 .td-rev { display: grid; gap: var(--space-2); }
 .td-rev .card.pad { display: grid; gap: 8px; }
@@ -10020,20 +10017,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
          right): its add form's fields with its values (the script fills them), キャンセル and 保存 on the bar, as for a plan -->
     <div class="sheet-view" id="recView" hidden>
       <form class="add" id="recForm" autocomplete="off"></form>
-      <!-- a ToDo's own steps: 完了にする while it is still to do (the user's call: a done one's sheet had 未完了に戻す), a copy
-           (the new ToDo's form holding its name, 期限, label and memo, as plans had この予定を複製), and a plan made from
-           it, to give it a time (the user's call) -->
+      <!-- a ToDo's own steps: a plan made from it, to give it a time (the user's call). (このToDoを完了にする, このToDoをやめる
+           (その3 ⑤), 空き時間に入れる (④) and このToDoを複製, there till then: taken out at the user's call, 2026-12-13, tools/REMOVED.md;
+           a row's ring checks it off, and a row's menu still has やめる and 複製) -->
       <div class="card" id="recTodoCard" hidden>
-        <button type="button" class="link-btn sheet-row" id="recDone">このToDoを完了にする</button>
-        <!-- (その3 ⑤) not to be done after all: kept as やめた, not counted as done -->
-        <button type="button" class="link-btn sheet-row" id="recCancel">このToDoをやめる</button>
         <!-- (その10 ②) a done one's day put right, when it was done on another day than it was checked -->
         <button type="button" class="link-btn sheet-row" id="td10DoneBtn" aria-expanded="false" aria-controls="td10DoneBox" hidden>終えた日を変える</button>
         <div class="td10-done-box" id="td10DoneBox" hidden></div>
-        <!-- ④ a free time of the calendar's for it (the user's call, 2026-11-10; the focus timer on it was taken out, 2026-11-21) -->
-        <button type="button" class="link-btn sheet-row" id="recSlot" aria-expanded="false">空き時間に入れる</button>
-        <div class="td-slots" id="recSlots" hidden></div>
-        <button type="button" class="link-btn sheet-row" id="recCopy">このToDoを複製</button>
         <button type="button" class="link-btn sheet-row" id="recPlan">この内容で予定を作る</button>
       </div>
       <div class="card">
@@ -18775,33 +18765,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (todoSix) td6SyncNewLast(); // (その6 ⑨)
     syncTodoDue(); syncTodoSave(); tdSyncNew();
   }
-  // このToDoを複製: that form in the same sheet (the user's call: plans had この予定を複製); from a row's menu, it opens
-  // the sheet. Begun from a day's list, it comes back there. What was changed in the edit form is asked about first
-  // (leaveRec)
-  function copyTodo() {
-    const t = recEdit && todos.get(recEdit.id);
-    if (!t) return;
-    const fromDay = recFromDay;
-    fillTodoCopy(t);
-    recEdit = null; recFromDay = false; disarmRecDelete();
-    todoNew = true; todoFromDay = fromDay; todoAdded = false; tdNewToday = false; syncSheetHead(); renderTodoParse();
-    sheetEl.scrollTop = 0;
-    growField($("todoText")); growField($("todoMemo"));
-    $("todoText").focus();
-  }
-  $("recCopy").addEventListener("click", () => leaveRec(copyTodo));
-  // このToDoを完了にする: what was changed in the sheet is kept, then it is checked off as from its row, a repeat going on
-  // to its next turn (the user's call: a done one's sheet had 未完了に戻す, one still to do nothing like it)
-  $("recDone").addEventListener("click", () => {
-    const t = recEdit && todos.get(recEdit.id);
-    if (!t || t.done) return;
-    const patch = REC_EDIT.todo.read(t);
-    if (!patch) return;
-    act(() => todos.update(t.id, patch));
-    if (recFromDay) backFromRec(); else closeSheet();
-    const x = todos.get(t.id);
-    if (x && !x.done) toggleTodo(x);
-  });
+  // (このToDoを複製 and このToDoを完了にする in a ToDo's sheet: taken out at the user's call, 2026-12-13, tools/REMOVED.md.
+  // A row's menu still has 複製 (fillTodoCopy), and a row's ring checks it off)
   // この内容で予定を作る: the new plan's form in the same sheet holding the ToDo's name, its 期限 for the day (today for one
   // past it, with none or done), its label and memo, to give it a time (the user's call: a ToDo couldn't be made a plan).
   // The ToDo stays as it is. Begun from a day's list, 追加 and キャンセル come back there; from ToDo's page, 追加 says where
@@ -20767,12 +20732,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // a repeating ToDo still to do has its turn alone to delete too (the user's call: its × took the repeat with it)
     recSkip.textContent = "この回を削除（次の回は残す）";
     recSkip.hidden = !(recEdit?.kind === "todo" && x?.repeat && x.due && !x.done && nextDue(x)); // its last turn has no next to go on to
-    // a ToDo's own steps, 完了にする only while it is still to do
+    // a ToDo's own steps (完了にする, やめる, 空き時間に入れる and 複製 with them till the user's call, 2026-12-13)
     $("recTodoCard").hidden = recEdit?.kind !== "todo";
-    $("recDone").hidden = !(recEdit?.kind === "todo" && x && !x.done);
-    $("recSlot").hidden = $("recCancel").hidden = $("recDone").hidden; // (その3 ⑤ やめる with them)
     td10DoneSync(x); // (その10 ② 終えた日を変える, a done one's)
-    if ($("recSlots").dataset.for !== String(recEdit?.id)) { $("recSlots").hidden = true; $("recSlot").setAttribute("aria-expanded", "false"); } // ④ (folded for another)
   }
   recDelete.addEventListener("click", () => {
     if (!recDelete.classList.contains("armed")) {
@@ -25081,7 +25043,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 9:20"; // 3945e213 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 9:27"; // bf475efc (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -26108,41 +26070,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const tdMinsOptions = (cur) => [el("option", { value: "" }, "—"), ...[...new Set([...TD_MINS, ...(num(cur) > 0 ? [num(cur)] : [])])].sort((a, b) => a - b)
     .map((m) => el("option", { value: m, selected: m === num(cur) }, durText(m)))];
   const tdMinsOf = (sel) => (num(Number(sel.value)) > 0 ? Math.min(1440, Math.round(Number(sel.value))) : undefined);
-  // a free time of the calendar's for it: its free hours (8:00〜22:00 at first) from now to its 期限 (a week at most; a week
-  // from today for one with none or past it), the first that hold how long it takes (30 minutes when not set); a press
-  // makes it a plan there, with 元に戻す
-  function tdSlotsFor(t, max = 6) {
-    const need = num(t.mins) > 0 ? num(t.mins) : 30, week = addDays(todayKey, 6), out = [];
-    const end = t.due && t.due >= todayKey && t.due < week ? t.due : week, tb = turnsByDay(todayKey, end), sb = shiftsByDay(todayKey, end);
-    for (let d = todayKey; d <= end && out.length < max; d = addDays(d, 1))
-      for (const [a, b] of freeSlots(d, tb.get(d) || [], sb.get(d) || [], true)) if (b - a >= need && out.length < max) out.push({ d, a, b: a + need });
-    return { need, list: out, end };
-  }
-  function renderTdSlots(t) {
-    const { need, list } = tdSlotsFor(t);
-    setChildren($("recSlots"), list.map((s) => el("button", { type: "button", class: "chip-btn", onclick: () => leaveRec(() => tdPlanAt(t.id, s)) }, `${relLabel(s.d) || fmtShort(s.d)} ${atMin(s.a)}〜${atMin(Math.min(s.b, 1439))}`)),
-      el("p", { class: "sub" }, list.length ? (num(t.mins) > 0 ? `かかる時間（${durText(need)}）が入る、カレンダーの空き時間です。押すと予定になります。` : "かかる時間が決まっていないので、30 分で探しました。押すと予定になります。")
-        : `${num(t.mins) > 0 ? durText(need) : "30 分"}入る空き時間が、${t.due && t.due >= todayKey && t.due < addDays(todayKey, 6) ? "期限まで" : "この1週間"}に見つかりませんでした。`));
-  }
-  // in a ToDo's sheet: the free times open under 空き時間に入れる (from what its form says now), folded at a second press
-  $("recSlot").addEventListener("click", () => {
-    const t = recEdit?.kind === "todo" && todos.get(recEdit.id), box = $("recSlots");
-    if (!t) return;
-    const open = box.hidden;
-    box.hidden = !open; $("recSlot").setAttribute("aria-expanded", String(open));
-    if (open) { box.dataset.for = t.id; renderTdSlots({ ...t, mins: $("reMins") ? tdMinsOf($("reMins")) : t.mins, due: $("reDue") ? $("reDue").value : t.due }); }
-  });
-  function tdPlanAt(id, s) {
-    const t = todos.get(id);
-    if (!t) return;
-    const tl = todoLabelOf(t), pl = tl && (labels.get(tl.id) || labels.items.find((l) => l.name === tl.name));
-    const item = { date: s.d, title: oneLine(t.text).slice(0, 100), time: atMin(s.a), endTime: atMin(Math.min(s.b, 1439)), createdAt: Date.now(), todoId: t.id, ...(t.memo ? { memo: t.memo } : {}), ...(pl ? { labelId: pl.id } : {}) };
-    if (recFromDay) backFromRec(); else closeSheet();
-    act(async () => {
-      const eid = await events.add(item);
-      flash([`${relLabel(s.d) || fmtShort(s.d)} ${item.time}〜${item.endTime}に予定を入れました`, hiddenNote(item.labelId)].filter(Boolean).join("。"), () => takeBack(events, [eid]));
-    });
-  }
+  // (a free time of the calendar's for it, 空き時間に入れる in a ToDo's sheet: its free hours from now to its 期限 that held how
+  // long it takes, a press making it a plan there: taken out at the user's call, 2026-12-13, tools/REMOVED.md. The plans
+  // made with it stay as they are)
 
   // (⑤ several ToDos picked and changed at once, from その他 or a row's menu: each row's ring picked it, and the bar over
   // the tab bar moved their 期限 (その6 ⑦ 間隔はそのままでずらす too), put them in a list, checked them off or deleted them;
@@ -32159,17 +32089,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     s.append(svgEl("circle", { cx: 12, cy: 12, r: 10 }), svgEl("path", { d: "M8.7 8.7 15.3 15.3M15.3 8.7 8.7 15.3" }));
     return s;
   }
-  // from its sheet: what was changed there kept, then やめた as from its menu
-  $("recCancel").addEventListener("click", () => {
-    const t = recEdit && todos.get(recEdit.id);
-    if (!t || t.done) return;
-    const patch = REC_EDIT.todo.read(t);
-    if (!patch) return;
-    act(() => todos.update(t.id, patch));
-    if (recFromDay) backFromRec(); else closeSheet();
-    const x = todos.get(t.id);
-    if (x && !x.done) tdCancel(x);
-  });
+  // (from its sheet, このToDoをやめる: taken out at the user's call, 2026-12-13, tools/REMOVED.md; a row's menu keeps やめる)
 
   // ⑥ 経過メモ: a line at a time, each with the day it was written, newest first in its sheet; the last under its name on
   // its row. Looked for with the rest; a repeat's next turn and a copy begin without
@@ -45318,7 +45238,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ["ふりかえる", [["完了のふりかえり", "「その他」。週・月の数、はかどる時間帯、この1年"], ["経過メモ", "ToDoの画面。日付つきで書き足せます"],
         ["終えたときのひとこと", "長押しの「ひとことを書く」、またはToDoの画面"], ["繰り返しの連続", "ToDoの画面"], ["終えた日を変える", "長押し、または完了したToDoの画面"]]],
       // (ほかとつなぐ's 文字で送る: taken out with it at the user's call, 2026-12-06)
-      ["ほかとつなぐ", [["予定にする・空き時間に入れる", "ToDoの画面"], ["勉強・家計簿とつなぐ", "ToDoの画面"], ["場所と地図", "ToDoの画面"], ["予定にしたToDo", "予定にした時刻が行に出ます。予定の画面からToDoも開けます"]]],
+      ["ほかとつなぐ", [["予定にする", "ToDoの画面"], ["勉強・家計簿とつなぐ", "ToDoの画面"], ["場所と地図", "ToDoの画面"], ["予定にしたToDo", "予定にした時刻が行に出ます。予定の画面からToDoも開けます"]]],
     ];
   }
   function renderTd9Guide() {
@@ -45702,7 +45622,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return el("div", { class: "td10-steps-head" }, el("span", { class: "td-edit-head" }, "サブタスク"), btn);
   }
 
-  // ⑩ the plans made from a ToDo (この内容で予定を作る, 空き時間に入れる, きょうの時間割) keep its id (todoId): the ToDo's
+  // ⑩ the plans made from a ToDo (この内容で予定を作る, きょうの時間割; 空き時間に入れる till 2026-12-13) keep its id (todoId): the ToDo's
   // row says when the next of them is, its sheet lists them (pressed, the day in the calendar), and the plan's sheet
   // says which ToDo it came from, with ToDoを開く
   var td10PlanFor = null;
