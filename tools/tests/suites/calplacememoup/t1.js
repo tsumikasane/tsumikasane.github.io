@@ -5,7 +5,7 @@
 // カウントダウン down at the foot at the user's next call, the same day: calswitchesbottom; 仮の予定 under ほかの日にも入れる and
 // カウントダウン over the アイコン till then), nothing between and as far apart as the rows are; 場所 and メモ as wide as 開始 and 終了. Tab: 終了 → 場所 → メモ → ほかの日にも入れる. メモ's
 // own page and back, its first lines in its row; a day picked in ほかの日にも入れる, 追加 puts the place and the memo on both
-// days. A clash's line under 終了, over 場所. 仮の予定 on: no ほかの日にも入れる, 繰り返し right under メモ. 予定の編集 as it was
+// days. A clash: no line (taken out, 2026-12-13), 場所 still under 終了. 仮の予定 on: no ほかの日にも入れる, 繰り返し right under メモ. 予定の編集 as it was
 // (場所 and メモ at its foot); the other plans as they were; dark, 320 wide, no sideways scroll; no errors; the real
 // notification server never asked. (2026-12-09, the user's call after it: ラベル up under メモ, over ほかの日にも入れる
 // (callabelup): 場所, メモ, ラベル, ほかの日にも入れる, 繰り返し, 通知, アイコン, 仮の予定, カウントダウン; Tab: 終了 → 場所 →
@@ -111,16 +111,17 @@ const focusId = (p) => p.evaluate(() => document.activeElement?.id || document.a
     "6. 追加: on its day and the one picked, each with the place and the memo", made);
   await closeSheet(p);
 
-  // 7–8. 新しい予定 again: empty, the same rows; a time running into 歯医者: its line under 終了, over 場所
+  // 7–8. 新しい予定 again: empty, the same rows; a time running into 歯医者: no line any more (taken out at the user's call,
+  // 2026-12-13), the rows as they are
   await p.click("#calAdd"); await wait(p, 800);
   x = await look(p, "planForm");
   const fresh = await p.evaluate(() => ({ place: document.getElementById("planPlace").value, memo: document.getElementById("planMemo").value, text: document.getElementById("planMemoText").textContent, chips: document.getElementById("planManyChips").children.length }));
   ok(same(x.order, ORDER) && fresh.place === "" && fresh.memo === "" && fresh.text === "メモ" && fresh.chips === 0, "7. 新しい予定 again: empty, 場所 and メモ where they are now", { fresh, order: x.order });
   await p.fill("#planTitle", "相談"); await setVal(p, "planDate", "2026-12-11"); await setVal(p, "planTime", "10:30"); await setVal(p, "planEndTime", "11:30"); await wait(p, 300);
   x = await look(p, "planForm");
-  const clash = await p.evaluate(() => document.getElementById("planClash").textContent);
-  ok(clash.includes("歯医者") && same(x.order.slice(0, 7), ["planTitle", "planWhen", "planClash", "planPlace", "planMemoBtn", "planLabels", "planRepeat"]) && x.room.planClash > 0 && evenly(x, ["planPlace", "planMemoBtn", "planLabels", "planRepeat"]),
-    "8. a time running into 歯医者: its line under 終了, over 場所 and メモ", { clash, x });
+  const clash = await p.evaluate(() => { const c = document.getElementById("planClash"); return { hidden: c.hidden || !c.getClientRects().length, text: c.textContent, any: document.getElementById("planForm").textContent.includes("と重なっています") }; });
+  ok(clash.hidden && clash.text === "" && !clash.any && same(x.order, ORDER) && evenly(x, ["planPlace", "planMemoBtn", "planLabels", "planRepeat"]),
+    "8. a time running into 歯医者: no line; 場所 and メモ straight under 終了", { clash, x });
 
   // 9–10. 仮の予定 on: no ほかの日にも入れる, 繰り返し right under メモ; off: ほかの日にも入れる back at the foot
   await p.check("#planTen"); await wait(p, 900);

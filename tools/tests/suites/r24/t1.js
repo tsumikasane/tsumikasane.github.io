@@ -46,7 +46,8 @@ let b;
   await p.click("#dayAdd"); await p.waitForTimeout(700);
   await p.fill("#planTitle", "打ち合わせ");
   await setTime(p, "planTime", "14:30"); await p.waitForTimeout(200);
-  ok((await txt(p, "#planClash")) === "14:00〜15:00の「面接」ほか1件と重なっています", "① the form says what the time runs into", await txt(p, "#planClash"));
+  // the form's line 「…と重なっています」: taken out at the user's call (2026-12-13, tools/REMOVED.md): nothing said, the end as it moves
+  ok(await p.isHidden("#planClash") && (await txt(p, "#planClash")) === "" && (await p.inputValue("#planEndTime")) === "15:30", "① (taken out) the form says nothing of what the time runs into", await txt(p, "#planClash"));
   await setTime(p, "planTime", "16:00"); await p.waitForTimeout(200);
   ok(await p.isHidden("#planClash") && (await p.inputValue("#planEndTime")) === "17:00", "① 16:00〜17:00: nothing said (バイト from 17:00)");
   // ② 移動時間 (taken out at the user's call, 2026-12-03, tools/REMOVED.md: none in the form), ⑨ the list, ④ 仮 with one more day

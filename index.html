@@ -4100,7 +4100,8 @@ ul.td-week > li.none { color: var(--muted); }
 .td-week .sub.warn { font-size: var(--t-sub); color: var(--warn); }
 .td-week-items { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .td-week-items .sub { font-size: var(--t-sub); color: var(--muted); }
-/* カレンダー その2 ①〜⑩ (2026-11-11). ① in the forms, a time running into another; in 週 and 日, a dot on each that does */
+/* カレンダー その2 ①〜⑩ (2026-11-11). ① in the forms, a time running into another (its words taken out, 2026-12-13; the
+   class still the other lines' there); in 週 and 日, a dot on each that does */
 .plan-clash { margin: -2px 0 0; color: var(--warn); font-size: var(--t-sub); font-weight: 600; line-height: 1.4; }
 .tg-ev.clash::after { content: ""; position: absolute; top: 2px; inset-inline-end: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 1px var(--surface); }
 /* ② the feet under the forms' fields (the time to leave under 移動時間 till that was taken out, 2026-12-03). (In 週 and
@@ -8834,7 +8835,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- 終日予定, 開始 and 終了 as the iPhone's カレンダー has them (buildWhen), over the plan's own fields under them -->
         <div class="full when" id="edWhen"></div>
         <div hidden><input type="date" id="edDate" required><input type="date" id="edEndDate"><input type="time" id="edTime"><input type="time" id="edEndTime"></div>
-        <!-- (カレンダー その2) ① the time set running into another plan or a shift; ④ 仮の予定 and its other days -->
+        <!-- (カレンダー その2) ① the time set running into another plan or a shift (its words taken out, 2026-12-13: kept
+             hidden and empty, as what is put after it hangs on it); ④ 仮の予定 and its other days -->
         <p class="full plan-clash" id="edClash" role="status" hidden></p>
         <div class="form-rows" id="edTenRow">
           <label class="flabel" for="edTen">仮の予定</label>
@@ -9790,7 +9792,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
              「終日予定」を「終了」と「場所」の間に移動させて」; over 開始 till then. 予定の編集's stays on top) -->
         <div class="full when" id="planWhen"></div>
         <div hidden><input type="date" id="planDate" required><input type="date" id="planEndDate"><input type="time" id="planTime"><input type="time" id="planEndTime"></div>
-        <!-- (カレンダー その2) ① the time set running into another plan or a shift; ④ 仮の予定 and its other days -->
+        <!-- (カレンダー その2) ① the time set running into another plan or a shift (its words taken out, 2026-12-13: kept
+             hidden and empty, as what is put after it hangs on it); ④ 仮の予定 and its other days -->
         <p class="full plan-clash" id="planClash" role="status" hidden></p>
         <!-- 場所 over メモ, under 終了 (and the lines on its time) and over ほかの日にも入れる (the user's call, 2026-12-09:
              「新しい予定の追加の「場所」と「メモ」の位置を移動して欲しくて、「終了」と「他の日にも入れる」の間にこの2つを移動
@@ -25004,7 +25007,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 12:44"; // df37e3d7 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 12:52"; // 60a6005e (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -32242,15 +32245,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const calClashWords = (xs) => (xs.length ? `${slotText([xs[0].s, xs[0].end])}の「${clip(oneLine(xs[0].name), 24)}」${xs.length > 1 ? `ほか${xs.length - 1}件` : ""}と重なっています` : "");
   // (a plan moved or its end dragged: the message goes on with it)
   function calClashNote(d, s, end, evId = null, shiftId = null) { const w = calClashWords(calClashes(d, s, end, evId, shiftId)); return w ? "。" + w : ""; }
-  // the forms: under 開始 and 終了, while the time set runs into another
-  function calFormClash(f) {
-    const box = $(f + "Clash");
-    if (!calTwo || !box) return;
-    const d = $(f + "Date").value, s = calHm($(f + "Time").value), e0 = calHm($(f + "EndTime").value), multi = $(f + "EndDate").value > d;
-    const xs = s === null || multi || !isDay(d) ? [] : calClashes(d, s, e0 !== null && e0 > s ? e0 : s + 30, f === "ed" ? editingId : null);
-    box.hidden = !xs.length;
-    box.textContent = calClashWords(xs);
-  }
+  // (the forms, 予定を追加 and 予定の編集: under 開始 and 終了, while the time set ran into another plan or a shift,
+  // 「○:○○〜○:○○の「○」と重なっています」: taken out at the user's call, 2026-12-13, tools/REMOVED.md. Its line kept
+  // there hidden and empty, as what is put after it hangs on it. A plan moved, 仮の予定's days and 週's dot: as they were)
+  function calFormClash(f) { const box = $(f + "Clash"); if (box) { box.hidden = true; box.textContent = ""; } }
   // (the forms' 開始 and 終了 drawn again, the wheels having set them)
   function calWhenHook(f) { if (calTwo && (f === "plan" || f === "ed")) calFormClash(f); } // (② 移動時間's foot: taken out with it, 2026-12-03)
 

@@ -1,8 +1,8 @@
 // カレンダー (the user's call, 2026-12-10: 「カレンダーの予定の「終日予定」を「終了」と「場所」の間に移動させて」): in
 // 新しい予定, 終日予定 the last row of 開始 and 終了, under 終了 (and 終了's month or wheels when open), over 場所; over 開始
 // till then. The lines between the rows as before (none over 開始, the first now). Tab: 終了 → 終日予定 → 場所. On: no times
-// (the 開始 and 終了 rows each a day), still under 終了; off: the times back. A time running into another plan: its line
-// under 終日予定, over 場所. 追加 with it on: an all-day plan. 予定の編集 as it was (終日予定 over 開始 there); the other plans
+// (the 開始 and 終了 rows each a day), still under 終了; off: the times back. A time running into another plan: no line
+// (taken out, 2026-12-13); 場所 still under 終日予定. 追加 with it on: an all-day plan. 予定の編集 as it was (終日予定 over 開始 there); the other plans
 // as they were; dark, 320 wide, on one line, no sideways scroll; no errors; the real notification server never asked. (The
 // plans here are made up; no labels)
 const { chromium } = require("playwright");
@@ -122,13 +122,13 @@ async function device(b, o = {}) {
   ok(made.length === 1 && made[0].date === "2026-12-15" && !made[0].time && !made[0].endTime, "5. 追加 with 終日予定 on: 説明会 on 12/15, all day", made);
   await closeSheet(p);
 
-  // 6. a time running into 打ち合わせ: its line under 終日予定, over 場所
+  // 6. a time running into 打ち合わせ: no line any more (taken out at the user's call, 2026-12-13); 場所 straight under 終日予定
   await p.click("#calAdd"); await wait(p, 800);
   await p.fill("#planTitle", "相談"); await setVal(p, "planDate", "2026-12-16"); await setVal(p, "planTime", "14:30"); await setVal(p, "planEndTime", "15:30"); await wait(p, 400);
   w = await when(p, "plan"); x = await look(p, "planForm");
-  const clash = await p.evaluate(() => document.getElementById("planClash").textContent);
-  ok(clash.includes("打ち合わせ") && w.next === "planClash" && w.gap >= 0 && w.last && same(x.order.slice(0, 4), ["planTitle", "planWhen", "planClash", "planPlace"]),
-    "6. a time running into 打ち合わせ: its line under 終日予定, over 場所", { clash, w, order: x.order });
+  const clash = await p.evaluate(() => { const c = document.getElementById("planClash"); return { hidden: c.hidden || !c.getClientRects().length, text: c.textContent, any: document.getElementById("planForm").textContent.includes("と重なっています") }; });
+  ok(clash.hidden && clash.text === "" && !clash.any && w.next === "planPlace" && w.gap > 0 && w.last && same(x.order.slice(0, 3), ["planTitle", "planWhen", "planPlace"]),
+    "6. a time running into 打ち合わせ: no line; 場所 straight under 終日予定", { clash, w, order: x.order });
   await closeSheet(p);
   ok(!(await ls(p, "events")).some((e) => e.title === "相談"), "6a. left without 追加: nothing made");
 
