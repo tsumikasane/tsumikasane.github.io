@@ -574,6 +574,10 @@ textarea.grow { padding: 10px 12px; line-height: 1.3; resize: none; overflow: hi
 .btn.tint:has(> .icon) { padding-left: 12px; }
 .btn.tint .icon { width: 18px; height: 18px; }
 .btn.tint::after { content: ""; position: absolute; inset: -2px 0; }  /* a 44px reach */
+/* the same capsule in red, for 家計簿の設定's 固定費 「…」を削除 (the user's call, 2026-12-13: 案B), to the left under the card,
+   with no line over it */
+.btn.tint.danger { background: color-mix(in srgb, var(--warn) 12%, transparent); color: var(--warn); }
+#settingsView .fixed-edit > .label-tools.fx-drop { margin-inline-start: 0; padding: 10px 0 6px; border-top: 0; }
 .link-btn { min-height: 44px; padding: 0 4px; background: transparent; border: 0; color: var(--accent); line-height: 1.2; text-align: left; cursor: pointer; }
 .link-btn.danger, .link-btn.armed { color: var(--warn); }
 .link-btn.armed { font-weight: 600; }
@@ -16595,7 +16599,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           recRow("毎月", day),
           recRow("いつから", el("input", { type: "date", id: id("Since"), "data-f": "since", value: f.since || todayKey }))),
         el("p", { class: "group-foot fixed-when", hidden: !fixedNote(f) }, fixedNote(f)),
-        el("div", { class: "label-tools" }, el("button", { type: "button", class: "link-btn danger", onclick: () => dropFixed(f.id) }, `「${f.name || "この固定費"}」を削除`)));
+        el("div", { class: "label-tools fx-drop" }, el("button", { type: "button", class: "btn tint danger", onclick: () => dropFixed(f.id) }, icon("trash", 18), el("span", {}, `「${f.name || "この固定費"}」を削除`))));
     }));
   }
   const fixedFromForm = (box, f) => {
@@ -25043,7 +25047,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 14:39"; // ce12f4bb (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 21:34"; // bf948eda (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
