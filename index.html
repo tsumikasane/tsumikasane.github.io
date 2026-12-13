@@ -25043,7 +25043,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 14:14"; // 2d2afa92 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 14:22"; // 35a9ec06 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -52225,8 +52225,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ① a tile held down (or right-clicked): what can be done to it at once, in an action sheet under its name (the user's
-  // call: it took the gear and its list): 前へ, 後ろへ, いちばん前へ, its size (②), hidden (with 元に戻す), or the gear's
-  // settings. The finger moving (a scroll) opens nothing; from a keyboard or VoiceOver, the gear's list does the same
+  // call: it took the gear and its list): いちばん前へ, its size (②), hidden (with 元に戻す), or the gear's settings
+  // (前へ and 後ろへ taken out at the user's call, 2026-12-13: 「タイル全ての「前へ後ろへ」機能を削除して」; the order kept). The finger moving (a scroll) opens nothing; from a keyboard or VoiceOver, the gear's list does the same
   function h2MenuBuild() {
     let m = $("h2TileMenu");
     if (m) return m;
@@ -52250,14 +52250,16 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     t.classList.add("spot");
     setTimeout(() => t.classList.remove("spot"), 1500);
   }
-  function h2Move(k, how) {
-    const vis = h2Visible(), i = vis.indexOf(k), to = how === "first" ? vis[0] : vis[i + (how === "up" ? -1 : 1)];
+  // いちばん前へ: the tile put before the first one showing (前へ and 後ろへ, one place at a time, taken out at the user's
+  // call, 2026-12-13)
+  function h2Move(k) {
+    const vis = h2Visible(), i = vis.indexOf(k), to = vis[0];
     if (i < 0 || !to || to === k) return;
     const was = homePrefs().order, keys = homeTileOrder().filter((x) => x !== k);
-    keys.splice(keys.indexOf(to) + (how === "down" ? 1 : 0), 0, k);
+    keys.splice(keys.indexOf(to), 0, k);
     saveHomePrefs({ order: keys });
     h2Spot(k);
-    flash(`「${homeTile(k).label}」を${how === "first" ? "いちばん前に" : how === "up" ? "前に" : "後ろに"}動かしました`, () => saveHomePrefs({ order: was }));
+    flash(`「${homeTile(k).label}」をいちばん前に動かしました`, () => saveHomePrefs({ order: was }));
   }
   function h2Hide(k) {
     const was = homePrefs().hidden, h = homeHidden();
@@ -52272,9 +52274,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const vis = h2Visible(), i = vis.indexOf(k), wide = t.classList.contains("wide"), label = homeTile(k).label;
     const item = (text, go) => el("button", { type: "button", class: "ask-btn", onclick: (ev) => { if (!h2MenuDown && ev.detail !== 0) return; m.close(); go(ev.detail === 0); } }, text);
     setChildren($("h2TileGroup"), el("p", { class: "ask-msg", id: "h2TileMsg" }, `「${label}」のタイル`),
-      i > 0 ? item("前へ", () => h2Move(k, "up")) : null,
-      i >= 0 && i < vis.length - 1 ? item("後ろへ", () => h2Move(k, "down")) : null,
-      i > 1 ? item("いちばん前へ", () => h2Move(k, "first")) : null,
+      // (前へ and 後ろへ: taken out at the user's call, 2026-12-13, tools/REMOVED.md; いちばん前へ, shown from the third tile
+      //  while 前へ did it for the second, now for every tile but the first)
+      i > 0 ? item("いちばん前へ", () => h2Move(k)) : null,
       h2CanSize(k) ? item(wide ? "半分の大きさにする" : "横いっぱいにする", () => {
         const was = h2SetSize(k, wide ? "half" : "wide");
         h2Spot(k);

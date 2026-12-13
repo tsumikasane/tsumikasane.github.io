@@ -6,7 +6,8 @@
 // the page); タイルの見本 as far under that card as 天気 is under 誕生日・記念日's (24px); the words under つみあげるのタイル
 // (「チェックを付けたタイルが、…」) taken out too (2026-12-07, homelistnote). Kept, as before: 夜のタイル 21:00 kept;
 // 済んだタイル そのまま, 日記 written today in 完了 with no ✓; 印をつける again, ✓ by its name and its words grey; a tile
-// opened today in 完了; a tile held down, 前へ or 後ろへ, its size and このタイルを隠す, the tile hidden; the next day, every
+// opened today in 完了; a tile held down, its size and このタイルを隠す (前へ・後ろへ taken out at the user's call, 2026-12-13),
+// the tile hidden; the next day, every
 // tile まだ again. 320 wide: the same, no sideways scroll. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -97,11 +98,11 @@ async function mark(p, k) {
   await p.click('.menu button[data-tab="home"]'); await wait(p, 2600);
   ok(tab === "study" && (await toTile(p, "study")) === "done", "5. 勉強 opened today: in 完了", tab);
 
-  // 6. a tile held down (ToDo): 前へ or 後ろへ, its size, このタイルを隠す; hidden, not on つみあげる
+  // 6. a tile held down (ToDo): its size, このタイルを隠す (前へ・後ろへ: taken out at the user's call, 2026-12-13); hidden, not on つみあげる
   await toTile(p, "todo");
   await p.evaluate(() => document.querySelector('#homeTiles > .tile[data-tile="todo"]').dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))); await wait(p, 400);
   const items = await p.$$eval("#h2TileGroup button", (l) => l.map((x) => x.textContent));
-  ok(items.some((x) => x === "前へ" || x === "後ろへ") && items.some((x) => x === "横いっぱいにする" || x === "半分の大きさにする") && items.includes("このタイルを隠す"), "6. held down: 前へ・後ろへ, its size, このタイルを隠す", items);
+  ok(!items.some((x) => x === "前へ" || x === "後ろへ") && items.some((x) => x === "横いっぱいにする" || x === "半分の大きさにする") && items.includes("このタイルを隠す"), "6. held down: its size, このタイルを隠す (no 前へ・後ろへ)", items);
   await p.locator("#h2TileGroup button", { hasText: "このタイルを隠す" }).click(); await wait(p, 600);
   h = await home(p);
   const tiles = await allTiles(p);
