@@ -1823,15 +1823,15 @@ ul.list > li.wo-edit-note { display: grid; grid-template-columns: minmax(0, 1fr)
 @container (max-width: 19.5em) { .dt-cols { grid-template-columns: minmax(0, 1fr); } }
 /* お金's tile (the user's call, 2026-12-10: 案A): 家計簿's, 今月の予算's and バイト's, side by side as ダイエット's three, the
    amounts a step smaller, and smaller again by the longest of the three (--n, its length) for the column's width, so it
-   and its 円 fit a third of the row on one line, the three alike; under them a line a thing (次のバイト, the year's 目安),
-   one too long breaking between its parts, not cut short */
+   and its 円 fit a third of the row on one line, the three alike; under them a line a thing (the year's 目安), one too
+   long breaking between its parts, not cut short (次のバイト, the next shift's day and time, its line once, with .mo-k for
+   its word: taken out at the user's call, 2026-12-13, tools/REMOVED.md) */
 .mo-cols > .dt-col { container-type: inline-size; }
 .mo-cols .dt-val { font-size: min(calc(var(--t-body) + 1px), calc(134cqi / var(--n, 6))); line-height: 1.25; }
 .mo-cols .dt-val.word { font-size: min(var(--t-body), calc(134cqi / var(--n, 6))); }
 .tile ul.mo-foot { margin-top: 6px; }
 .tile ul.mo-foot li { display: flex; align-items: baseline; overflow: visible; white-space: normal; }
 .tile ul.mo-foot li::before { flex: none; }
-.mo-foot .mo-k { margin-inline-end: 6px; color: var(--muted); font-size: var(--t-sub); }
 .tiles-none { grid-column: 1 / -1; margin: 0; padding: var(--space-2); color: var(--muted); }  /* every tile hidden */
 .tile .sub .line { display: flex; column-gap: 0.3em; white-space: nowrap; }  /* 運動's and 勉強's: one to a line */
 .tile .sub .line .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }  /* cut short before the amount is */
@@ -21960,21 +21960,21 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("span", { class: "check", "aria-hidden": "true" }, checkMark()),
         r.part ? el("span", { class: "chip", style: `--chip-c: ${r.part === "補助" ? "var(--muted)" : "var(--c-workout)"}` }, r.part) : null,
         el("span", { class: "mv-name" }, r.name))))) : null;
-    // ② バイト (the user's call): this month's pay as it stands (each job's month by its 締め日), the next shift (today's
-    // first) and how far there is to the year's 目安
+    // ② バイト (the user's call): this month's pay as it stands (each job's month by its 締め日) and how far there is to the
+    // year's 目安 (the next shift, today's first, said under them as 次のバイト きょう ○:○○〜○:○○: taken out at the user's
+    // call, 2026-12-13, the words and their showing, tools/REMOVED.md; the shifts kept as they were, バイト's page's own
+    // 次のバイト kept)
     const jobs = jobList(), jobYm = jobs.length ? periodMonthOf(jobs[0], todayKey) : null;
     const jobPay = sum(jobs, (j) => paySummary(j, periodMonthOf(j, todayKey)).amount);
-    const nextShift = shifts.items.filter((x) => x.date >= todayKey).sort((a, b) => a.date.localeCompare(b.date) || String(a.start).localeCompare(String(b.start)))[0];
     const wall = num(jobSet().wall), wallLeft = jobs.length && wall > 0 ? wall - yearPay(Number(todayKey.slice(0, 4))) : null;
     // (お金's tile, 2026-12-10: 今月の予算's (h3Spend), and under the three a line a thing, each breaking between its parts:
-    // the next shift and how far there is to the year's 目安, as バイト's tile had them, the shift's with 次のバイト (案A).
+    // how far there is to the year's 目安, as バイト's tile had it (案A; the next shift's, with 次のバイト: taken out, 2026-12-13).
     // With no バイト先, 「バイト先を決めると、給料の見込みが出ます」: taken out at the user's call, 2026-12-10,
     // tools/REMOVED.md; バイト's まだ above stays)
     const spend = h3Spend(), ph1 = (x) => el("span", { class: "phrase" }, x), ph = (...l) => l.map(ph1);
     const moBig = [mon.items.length ? (bal > 0 ? "+" : bal < 0 ? "−" : "") + fmtN(Math.abs(bal)) : "まだ",
       !spend ? "まだ" : spend.left < 0 ? "−" + fmtN(-spend.left) : fmtN(spend.left), jobs.length ? fmtN(jobPay) : "まだ"];
     const moFoot = [
-      nextShift ? el("li", {}, el("span", {}, el("span", { class: "mo-k" }, "次のバイト"), ph1(nextShift.date === todayKey ? "きょう" : fmtShort(nextShift.date)), " ", ph1(`${nextShift.start}〜${nextShift.end}`))) : null,
       wallLeft !== null ? el("li", { class: wallLeft < 0 ? "warn" : null }, el("span", {}, wallLeft >= 0 ? [ph1("1年の目安まで"), " ", ph1(`あと ${fmtYen(wallLeft)}`)] : [ph1("1年の目安を"), " ", ph1(`${fmtYen(-wallLeft)} こえています`)])) : null,
     ].filter(Boolean);
     // (the steps done, read for つみかさね's tile alone: gone with it, 2026-12-05)
@@ -25043,7 +25043,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 14:33"; // c9d407b5 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 14:39"; // ce12f4bb (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
