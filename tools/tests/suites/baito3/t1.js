@@ -25,7 +25,8 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   // ⑦ 1時間あたり (1,267 円（交通費をのぞくと 1,200 円）) and the line under the amount (回・時間・給料日): taken out at the
   // user's call (2026-11-30, tools/REMOVED.md)
   ok(!/1時間あたり|交通費をのぞくと/.test(sum) && !sum.includes("給料日 12月25日"), "⑦ (taken out) 1時間あたり, and the 回・時間・給料日 line: gone", sum);
-  ok(/先月より \+7\s回・\+30.5\s時間・\+38,700\s円/.test(sum), "⑩ against October: " + sum);
+  // ⑩ against October (先月より ±○ 回・±○ 時間・±○ 円): taken out at the user's call (2026-12-13, tools/REMOVED.md)
+  ok(!sum.includes("先月より"), "⑩ (taken out) 先月より: gone", sum);
   ok(sum.includes("6 連勤があります（11/2〜11/7）"), "③ 6 in a row: " + sum);
   // (③ 休憩が足りないかも on a shift's row: went with the month's list at the user's call, 2026-11-26, tools/REMOVED.md)
   // ② ひとことでシフト: taken out at the user's call (2026-11-18, tools/REMOVED.md)
