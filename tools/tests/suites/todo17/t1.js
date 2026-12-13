@@ -1,4 +1,4 @@
-// ToDo その17 ①〜⑦⑨⑩ (⑧ なぜやる taken off 2026-11-18, the user's call), through the hook build at 8825 (the insides) and as a user would
+// ToDo その17 ①〜⑦⑨⑩ (⑧ なぜやる taken off 2026-11-18, ⑨ 期限なしを整理する 2026-12-13, the user's calls), through the hook build at 8825 (the insides) and as a user would
 process.env.URL0 = process.env.URL0 || "http://localhost:8825/";
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -111,13 +111,15 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   const pk = (await ls(p, "todos")).find((t) => t.text === pickedName);
   ok(pk && !pk.someday && pk.due === "2026-11-11" && pk.today === "2026-11-11", "⑦ back for today, in きょうやる", pk);
 
-  // ---- ⑨ 期限なしを整理する
+  // ---- ⑨ 期限なしを整理する (taken out at the user's call, 2026-12-13, tools/REMOVED.md; suites/todonodueask): not in
+  // その他 with a ToDo of no 期限, the ToDo kept as it is
   await W(p, "add", { id: "nd1", text: "本棚を買う", createdAt: Date.parse("2026-10-01T09:00:00+09:00") }); await p.waitForTimeout(300);
-  await menu(p, "期限なしを整理する");
-  const firstId = await p.evaluate(() => document.querySelector(".td12-late-name").dataset.edit);
-  await p.locator(".td12-late-acts button", { hasText: "あした" }).click(); await p.waitForTimeout(400);
-  ok((await todo(p, firstId)).due === "2026-11-12" && (await txt(p, "#tdPanelBody")).includes("整理し終わりました（1件）"), "⑨ あした, and done (the only one)", await todo(p, firstId));
-  await closeSheet(p);
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const more9 = await items(p);
+  ok(!more9.some((w) => w.includes("期限なしを整理")) && more9.some((w) => w.includes("リストの成績")), "⑨ not in その他 (taken out, 2026-12-13)", more9);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  const nd = (await ls(p, "todos")).find((t) => t.text === "本棚を買う");
+  ok(nd && !nd.due && !nd.done, "⑨ the ToDo of no 期限 kept as it is", nd);
 
   // ---- ⑩ 最近探した言葉
   await p.focus("#todoSearch"); await p.fill("#todoSearch", "英語"); await p.press("#todoSearch", "Enter"); await p.waitForTimeout(200);

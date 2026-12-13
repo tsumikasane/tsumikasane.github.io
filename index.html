@@ -25043,7 +25043,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 9:27"; // bf475efc (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 9:32"; // 1e62d61c (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -47539,7 +47539,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // one by one (⑨), and the words looked for lately (⑩). Function declarations and var, as the page may draw before
   // this runs ----------
   var todoSeventeen = false;
-  var td17NoDueIds = [], td17NoDueAt = 0, td17NoDueDid = 0, td17SomeSeen = new Set();
+  var td17SomeSeen = new Set(); // (⑨'s td17NoDueIds/At/Did: gone with it, 2026-12-13)
 
   // ① 授業ごとのToDo (その他, while the timetable has classes in the coming month): each class at its next turn, with the
   // ToDos still to do for it (its 期限 picked from it, or its name in theirs); 宿題を足す opens a new ToDo for that day
@@ -47720,30 +47720,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // (⑧ なぜやる was taken out: the user's call, 2026-11-18. What was written stays on the ToDo as why, unused)
 
-  // ⑨ 期限なしを整理する (その他): those to do with no 期限 (not いつかやる, あとで, a checklist's or 買い物's), one at a time,
-  // each given きょう, あした, 週末, 来週, 1か月後, or put in いつかやる, or left (元に戻す each)
-  const td17NoDueNow = () => todos.items.filter((t) => !t.done && typeof t.text === "string" && !t.due && !tdLater(t) && !tdWaiting(t) && !(todoEight && td8Some(t)) && !(todoFive && td5CheckList(t)) && !(todoFour && td4ShopList(t)));
-  function td17NoDueOpen(byKey) { td17NoDueIds = td17NoDueNow().sort((a, b) => num(a.createdAt) - num(b.createdAt)).map((t) => t.id); td17NoDueAt = 0; td17NoDueDid = 0; openTdPanel("nodue17", byKey); }
-  function renderTd17NoDue() {
-    let t = null;
-    while (td17NoDueAt < td17NoDueIds.length) { const x = todos.get(td17NoDueIds[td17NoDueAt]); if (x && !x.done && !x.due && !(todoEight && td8Some(x))) { t = x; break; } td17NoDueAt++; }
-    const body = $("tdPanelBody");
-    if (!t) {
-      setChildren(body, el("p", { class: "group-foot td-panel-lead" }, td17NoDueDid ? `整理し終わりました（${td17NoDueDid} 件）。` : "期限のないToDoはありません。"),
-        el("div", { class: "td-plan-go" }, el("button", { type: "button", class: "chip-btn", onclick: () => closeSheet() }, "閉じる")));
-      return;
-    }
-    const go = (fn) => () => { td17NoDueAt++; td17NoDueDid++; fn(); renderTdPanel(); };
-    const day = (name, d) => el("button", { type: "button", class: "chip-btn", onclick: go(() => { const x = todos.get(t.id); if (!x) return; const undo = tdUndoOf([x]); act(() => todos.update(x.id, tdDuePatch(x, d))); flash(`「${clip(td14Name(x), 24)}」の期限を${relLabel(d) || fmtDay(d)}にしました`, undo); }) }, name);
-    const age = num(t.createdAt) > 1.5e12 ? daysBetween(ymd(new Date(num(t.createdAt))), todayKey) : null;
-    setChildren(body, el("p", { class: "group-foot td-panel-lead" }, `期限のないToDo ${td17NoDueIds.length} 件のうち ${td17NoDueAt + 1} 件目`),
-      el("div", { class: "card pad td12-late" },
-        el("button", { type: "button", class: "link-btn td12-late-name", "data-edit": t.id, onclick: () => tdPanelEdit(t.id) }, td14Name(t)),
-        el("p", { class: "sub" }, [todoListOf(t) ? `リスト：${todoListOf(t).name}` : "", age !== null ? `${age} 日前に追加` : ""].filter(Boolean).join("・") || "期限なし"),
-        el("div", { class: "td12-late-acts" }, day("きょう", todayKey), day("あした", addDays(todayKey, 1)), day("週末", td11QuickDay("wkend")), day("来週", addDays(todayKey, 7)), day("1か月後", addMonthsDay(todayKey, 1)),
-          todoEight ? el("button", { type: "button", class: "chip-btn", onclick: go(() => td8SetSome(t, true)) }, "いつかやる") : null),
-        el("div", { class: "td12-late-skip" }, el("button", { type: "button", class: "link-btn", onclick: () => { td17NoDueAt++; renderTdPanel(); } }, "このままにする（次へ）"))));
-  }
+  // (⑨ 期限なしを整理する (その他, 「期限なしを整理する（○ 件）」): those to do with no 期限, one at a time, each given a day
+  // or put in いつかやる: taken out at the user's call, 2026-12-13, tools/REMOVED.md. The ToDos stay as they are; その12's
+  // 期限切れを片づける is another)
 
   // ⑩ 最近探した言葉: what was looked for in ToDo's list (once the field is left, or 検索 pressed), the last eight, on this
   // device; while the field is empty and in use, under it, each a press away (× takes one off)
@@ -47773,13 +47752,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // その他's items, the panels and their titles, the guide
   function td17MoreItems(item) {
-    const l = todoTab ? todoLists.get(todoTab) : null, nd = td17NoDueNow().length, nm = td17NoMins().length, week = todos.items.some((t) => t.done && !t.cancelled && doneDay(t) && doneDay(t) >= addDays(todayKey, -6));
+    const l = todoTab ? todoLists.get(todoTab) : null, nm = td17NoMins().length, week = todos.items.some((t) => t.done && !t.cancelled && doneDay(t) && doneDay(t) >= addDays(todayKey, -6));
     let cls = 0;
     try { cls = td5ByChoices().cls.length; } catch {}
     const some = todoEight ? todos.items.filter((t) => td8Some(t) && !t.done).length : 0;
     return [cls ? item("授業ごとのToDo", () => openTdPanel("cls17", false)) : null,
       item("予定の準備を足す", () => openTdPanel("plan17", false)),
-      nd ? item(`期限なしを整理する（${nd} 件）`, () => td17NoDueOpen(false)) : null,
       nm ? item(`かかる時間をまとめて入れる（${nm} 件）`, () => openTdPanel("mins17", false)) : null,
       some >= 3 ? item("いつかやるから1つ選んでもらう", () => td17SomeAsk()) : null,
       week ? item("この1週間にやったことを送る", () => td17SendWeek()) : null,
@@ -47787,7 +47765,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       l ? item(`「${clip(l.name, 12)}」の新しいToDoの決まり`, () => openTdPanel("def17", false)) : null];
   }
   const TD17_PANELS = { cls17: ["授業ごとのToDo", () => renderTd17Classes()], plan17: ["予定の準備", () => renderTd17Plans()], mins17: ["かかる時間をまとめて入れる", () => renderTd17Mins()],
-    stats17: ["リストの成績", () => renderTd17Stats()], def17: ["新しいToDoの決まり", () => renderTd17Def()], nodue17: ["期限なしを整理する", () => renderTd17NoDue()] };
+    stats17: ["リストの成績", () => renderTd17Stats()], def17: ["新しいToDoの決まり", () => renderTd17Def()] }; // (nodue17: ⑨, gone 2026-12-13)
   const td17PanelBase = renderTdPanel;
   renderTdPanel = function () {
     if (todoSeventeen && sheetEl.open && TD17_PANELS[tdPanel]) { TD17_PANELS[tdPanel][1](); return; }
@@ -47801,7 +47779,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!todoSeventeen) return g;
     const add = (head, rows) => { const x = g.find(([h]) => h === head); if (x) x[1].push(...rows); else g.push([head, rows]); };
     add("ほかとつなぐ", [["授業ごとのToDo・予定の準備", "「その他」。授業の次の回と宿題、予定の前の日までの準備"], ["この1週間にやったこと", "「その他」。日ごとに文字で送れます"]]);
-    add("整理する", [["期限なしを整理する", "「その他」。1件ずつ期限を付けます"], ["リストの決まり", "リストを開いて「その他」。新しいToDoに期限・ラベルを"], ["最近探した言葉", "探す欄を押すと、下に出ます"]]);
+    add("整理する", [["リストの決まり", "リストを開いて「その他」。新しいToDoに期限・ラベルを"], ["最近探した言葉", "探す欄を押すと、下に出ます"]]);
     add("きょうの計画", [["かかる時間をまとめて入れる", "「その他」"], ["いつかやるから1つ", "「その他」。おまかせで1つ出します"]]);
     add("ふりかえる", [["リストの成績", "「その他」。終えるまでの日数など"]]);
     return g;
