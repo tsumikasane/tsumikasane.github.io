@@ -14905,11 +14905,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     saveStMats([...stMats(), { id: stNewRow, name: "新しい教材", ...(stSubjectChoice ? { sub: stSubjectChoice } : {}), unit: "ページ", createdAt: Date.now() }]);
   });
   // ⑧ the 試験: the name and ×, then its day and subject; one gone by says so
+  //   (with none, 「試験はまだありません。」 only; 「下の「試験を追加」から入れられます。」 gone, the user's call, 2026-12-13)
   function stExamEditor() {
     const list = $("stExamRows");
     if (stBusy(list)) return;
     const exams = stExams().sort((a, b) => a.date.localeCompare(b.date));
-    if (!exams.length) { setChildren(list, el("li", { class: "empty" }, "試験はまだありません。下の「試験を追加」から入れられます。")); return; }
+    if (!exams.length) { setChildren(list, el("li", { class: "empty" }, "試験はまだありません。")); return; }
     const put = (id, patch) => saveStExams(stExams().map((e) => (e.id === id ? dropUndef({ ...e, ...patch }) : e)));
     setChildren(list, exams.map((e) => el("li", { class: "label-row st-ed-row" + (e.date < todayKey ? " past" : ""), "data-id": e.id, style: `--lc:${stHue(e.sub ? subjects.get(e.sub) : null)}` },
       el("span", { class: "dot", "aria-hidden": "true" }),
@@ -25042,7 +25043,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 14:10"; // e47f6ff3 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 14:14"; // 2d2afa92 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
