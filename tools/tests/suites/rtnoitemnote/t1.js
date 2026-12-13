@@ -3,6 +3,7 @@
 // sentences, taken out): none of them in the sheet; no gap (一時停止 the last row, the sheet's card ending right under it, at its
 // padding). Kept: the fields and what they do (回数 set and saved, 一時停止 on: off the list, in the paused card). After a
 // reload the same; 320 wide and dark too; no errors; the real notification server never asked.
+// (2026-12-13: 一時停止, the last row, taken out at the user's call: 連携 the last row now; 読書 saved stays in the list)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -29,12 +30,12 @@ const look = (p) => p.evaluate((src) => {
   const kids = [...f.children].filter((e) => !e.hidden && getComputedStyle(e).display !== "none" && e.getBoundingClientRect().height > 0);
   const last = kids[kids.length - 1];
   return { title: document.getElementById("sheetTitle")?.textContent.trim(), words: new RegExp(src).test(f.innerText), note: !!f.querySelector(".rt-item-note"),
-    lastIsPause: !!last.querySelector("#rtiPause"),
+    lastIsLink: !!last.querySelector("#rtiLink") && !last.querySelector("#rtiPause"),
     foot: Math.round(r.bottom - last.getBoundingClientRect().bottom - parseFloat(cs.paddingBottom)),
-    fields: ["rtiName", "rtiMemo", "rtiTarget", "rtiUnit", "rtiMins", "rtiBy", "rtiLink", "rtiPause"].every((id) => document.getElementById(id)),
+    fields: ["rtiName", "rtiMemo", "rtiTarget", "rtiUnit", "rtiMins", "rtiBy", "rtiLink"].every((id) => document.getElementById(id)),
     wide: document.documentElement.scrollWidth > innerWidth };
 }, WORDS.source);
-const clean = (l) => l.title === "項目の設定" && !l.words && !l.note && l.fields && l.lastIsPause && Math.abs(l.foot) <= 2;
+const clean = (l) => l.title === "項目の設定" && !l.words && !l.note && l.fields && l.lastIsLink && Math.abs(l.foot) <= 2;
 
 (async () => {
   const b = await chromium.launch();
@@ -43,16 +44,16 @@ const clean = (l) => l.title === "項目の設定" && !l.words && !l.note && l.f
   await openItem(p, "r1");
   const l1 = await look(p);
   ok(l1.title === "項目の設定" && !l1.words && !l1.note && l1.fields, "1. 項目の設定: no 「回数を決めると、…記録と連続は残ります。」; the fields kept", l1);
-  // 2. no gap: 一時停止 the last row, the card ending right under it
-  ok(l1.lastIsPause && Math.abs(l1.foot) <= 2, "2. no gap: 一時停止 the last row, the card ending right under it", l1);
-  // 3. the fields still work: 回数 5 saved; 一時停止 on: off the day's list
+  // 2. no gap: 連携 the last row (一時停止 taken out, 2026-12-13), the card ending right under it
+  ok(l1.lastIsLink && Math.abs(l1.foot) <= 2, "2. no gap: 連携 the last row, the card ending right under it", l1);
+  // 3. the fields still work: 回数 5 saved; 読書 saved: still on the day's list
   await p.fill("#rtiTarget", "5"); await p.fill("#rtiUnit", "回");
   await p.locator("#recSave").click(); await wait(p, 600);
   const r1 = (await ls(p, "routines")).find((r) => r.id === "r1");
   ok(r1 && r1.target === 5 && r1.unit === "回", "3. 回数 5 回: saved", r1);
   await openItem(p, "r2");
-  await p.locator("#rtiPause").check(); await p.locator("#recSave").click(); await wait(p, 600);
-  ok(!(await names(p)).includes("読書"), "3. 一時停止: 読書 off the day's list", await names(p));
+  await p.locator("#recSave").click(); await wait(p, 600);
+  ok((await names(p)).includes("読書"), "3. 読書 saved: still on the day's list", await names(p));
   // 4. after a reload: the same sheet, no words, no gap
   await p.reload(); await wait(p, 900);
   await openItem(p, "r1");

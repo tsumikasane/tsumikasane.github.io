@@ -20565,8 +20565,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         return routineDays.update(x.id, { ...patch, at, counts: has ? counts : undefined, ...(first ? { first } : {}) });
       },
     },
-    // ⑤⑦⑩ an item's own settings (⋯ on its row, the user's calls, 2026-11-10): its name; a number to count up to and what it
-    // counts in; another page's record that checks it; paused or not. Deleted here, it goes as with its ×
+    // ⑤⑦ an item's own settings (⋯ on its row, the user's calls, 2026-11-10): its name; a number to count up to and what it
+    // counts in; another page's record that checks it. Deleted here, it goes as with its × (⑩ 一時停止, the switch to pause
+    // it or take it up again: taken out at the user's call, 2026-12-13, tools/REMOVED.md; its pauses kept as they are, a save
+    // here leaving them be; 休止する on the held row's menu and 休止中の項目 with 再開 stay)
     rtItem: {
       store: routines, title: "項目の設定", del: "この項目を削除",
       fields: (r) => {
@@ -20592,10 +20594,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           // item's after and ch, kept, stay as they were)
           rt5Fields(r), // (その5 ⑩ ミニマム, ⑤ 参考リンク, ④ はじめの日・おわりの日)
           recRow("連携", link), minRow,
-          recRow("一時停止", switchEl({ id: "rtiPause", checked: rtPausedNow(r) })),
           // (under them, the words 「回数を決めると、押すたびに1つずつ増え、…一時停止すると、毎日の一覧とつみあげるのページのタイル
           // から外れます。記録と連続は残ります。」 (9 sentences, one for each field): taken out at the user's call, 2026-12-12,
-          // tools/REMOVED.md; the fields and what they do kept, 一時停止 the last row)
+          // tools/REMOVED.md; the fields and what they do kept. 一時停止, the last row: taken out, 2026-12-13, as above)
           // (その6 ④ この項目を複製: taken out at the user's call, 2026-12-03, tools/REMOVED.md)
         ];
       },
@@ -20612,10 +20613,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         if (rawM !== "" && !(mins >= 1 && mins <= 600)) return recBad("rtiMins");
         const by = /^\d\d:\d\d$/.test($("rtiBy").value) ? $("rtiBy").value : "", byOn = !!by && $("rtiByOn").checked, memo = $("rtiMemo").value.trim(); // (その2 ③ ②)
         if (byOn && !r.byOn && pushState() === "off") pushEnable(); // (turned on where they don't come yet: asked for in this press, as ⑥'s is)
-        const counted = !link && rawT !== "", pause = $("rtiPause").checked, was = rtPauses(r);
-        const pauses = pause === rtPausedNow(r) ? was : pause ? [...was, { from: todayKey }] : was.map((p) => (isDay(p.to) ? p : { ...p, to: todayKey })).filter((p) => !(isDay(p.to) && p.to <= p.from));
+        const counted = !link && rawT !== ""; // (its pauses: not read or written here since 一時停止 was taken out, 2026-12-13)
         return { name, target: counted ? t : undefined, unit: counted ? $("rtiUnit").value.trim() || undefined : undefined, link: link || undefined,
-          linkMin: link === "study" ? min : undefined, linkSub: rt7ReadSubject(link), pauses: pauses.length ? pauses : undefined, // (その7 ③)
+          linkMin: link === "study" ? min : undefined, linkSub: rt7ReadSubject(link), // (その7 ③)
           memo: memo || undefined, mins: rawM !== "" ? mins : undefined, by: by || undefined, byOn: byOn || undefined, emoji: rt4Grapheme($("rtiEmoji").value) || undefined, ...r5, updatedAt: Date.now() };
       },
     },
@@ -25036,7 +25036,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 22:26"; // 155d0221 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 22:33"; // bba1ac64 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;

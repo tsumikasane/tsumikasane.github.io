@@ -97,14 +97,14 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   let r4 = (await ls(p, "routines")).find((r) => r.id === "r4");
   ok(r4.target === 5 && r4.unit === "ページ" && !r4.link, "⑤ saved: " + JSON.stringify(r4));
   ok((await p.locator('#rtList li[data-rt="r4"]').innerText()).includes("0 / 5ページ"), "⑤ its row: " + (await p.locator('#rtList li[data-rt="r4"]').innerText()).replace(/\s+/g, " "));
-  // ⑩ paused from its settings, then 再開
+  // ⑩ 一時停止 in its settings: taken out at the user's call (2026-12-13, tools/REMOVED.md): no switch; a save leaves the
+  // item in the list, with no pauses; 読書, paused before, still in 休止中の項目 with its pauses
   await p.locator('#rtList li[data-rt="r1"] .rt-opts').click(); await p.waitForTimeout(500);
-  await p.locator("#rtiPause").check(); await p.locator("#recSave").click(); await p.waitForTimeout(500);
+  ok(!(await p.locator("#rtiPause").count()) && !(await txt(p, "#recForm")).includes("一時停止"), "⑩ no 一時停止 in its settings");
+  await p.locator("#recSave").click(); await p.waitForTimeout(500);
   names = await p.evaluate(() => [...document.querySelectorAll("#rtList .rt-name")].map((i) => i.value));
-  ok(!names.includes("ストレッチ") && (await txt(p, "#rtPausedCard")).includes("ストレッチ"), "⑩ paused: " + names.join(","));
-  await p.locator('#rtPausedList li:has-text("ストレッチ") button').click(); await p.waitForTimeout(400);
-  names = await p.evaluate(() => [...document.querySelectorAll("#rtList .rt-name")].map((i) => i.value));
-  ok(names.includes("ストレッチ") && !(await ls(p, "routines")).find((r) => r.id === "r1").pauses, "⑩ 再開 (a pause of no days dropped): " + JSON.stringify((await ls(p, "routines")).find((r) => r.id === "r1").pauses));
+  ok(names.includes("ストレッチ") && !(await ls(p, "routines")).find((r) => r.id === "r1").pauses, "⑩ saved: still in the list, no pauses: " + names.join(","));
+  ok((await txt(p, "#rtPausedCard")).includes("読書") && JSON.stringify((await ls(p, "routines")).find((r) => r.id === "r5").pauses) === '[{"from":"2026-11-05"}]', "⑩ 読書 still paused (休止中の項目 kept)");
   // ④ the order: 勉強 up by the keyboard, 水 down by a drag
   await p.locator("#rtSettings").click(); await p.waitForTimeout(600);
   ok(await p.isVisible("#rtOrderList") && await p.isVisible("#rtRemindOn"), "the settings: 並べ替え and お知らせ");
