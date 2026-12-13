@@ -6,6 +6,7 @@
 // 複製); a ひみつ ToDo's name still hidden in the list; the ToDos and the list as they were. No sideways scroll at 320 wide;
 // no errors; the real notification server never asked
 // (その他's 最近削除したToDo, kept here till 2026-12-09: taken off then at the user's call, suites/todonotrash; checked absent now)
+// (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -57,7 +58,7 @@ async function device(b, width = 393) {
   // 1. ぜんぶ: no 最近開いたToDo though three were opened before; the others kept
   let m = await menu(p);
   ok(m.msg === "ToDo" && noRecent(m), "1. ぜんぶ's その他: no 「最近開いたToDo」 (three opened before)", m);
-  ok(["ToDoの記録", "完了のふりかえり", "きょうのToDoを画像で送る", "できることの一覧"].every((w) => m.items.includes(w))
+  ok(["ToDoの記録", "完了のふりかえり", "きょうのToDoを画像で送る"].every((w) => m.items.includes(w))
     && m.items.some((t) => t.startsWith("期限切れを1件ずつ片づける")) && !m.items.some((t) => t.startsWith("最近削除したToDo")), "1. the others kept (no 最近削除したToDo: taken off, 2026-12-09)", m.items);
 
   // 2. ToDos opened: their sheets as before; noted no more (td12Recent as it was); その他 still without it
@@ -81,14 +82,8 @@ async function device(b, width = 393) {
   m = await menu(p);
   ok(m.msg === "ToDo（買い物）" && noRecent(m) && m.items.includes("「買い物」にメモを書く") && m.items.includes("「買い物」を複製する") && m.items.includes("ToDoの記録"), "4. 買い物's その他: no 「最近開いたToDo」, its メモ and 複製 kept", m);
 
-  // 5. できることの一覧: no 最近開いたToDo row; ふりかえる's ToDoの記録 kept
-  await p.click('#todoTabs [data-list=""], #todoTabs .td-tab:not([data-list]):not(.add)'); await wait(p, 600);
-  await p.click("#todoMore"); await wait(p, 400);
-  await p.locator("#todoMenuGroup button", { hasText: "できることの一覧" }).first().click(); await wait(p, 900);
-  const all = await p.evaluate(() => document.getElementById("tdPanelBody")?.textContent || ""); // hidden parts too
-  ok(all.length > 0 && !all.includes("最近開いた"), "5. できることの一覧: no 最近開いたToDo");
-  ok(all.includes("ふりかえる") && all.includes("ToDoの記録") && all.includes("自己ベストの日や週、続けて終えた日"), "5. ふりかえる's ToDoの記録 kept");
-  for (let i = 0; i < 3 && (await p.evaluate(() => document.getElementById("daySheet").open)); i++) { await p.keyboard.press("Escape"); await wait(p, 700); }
+  // 5. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
+  await p.click('#todoTabs [data-list=""], #todoTabs .td-tab:not([data-list]):not(.add)'); await wait(p, 600); // back to ぜんぶ
 
   // 6. ToDoの記録 still opens
   await p.click("#todoMore"); await wait(p, 400);

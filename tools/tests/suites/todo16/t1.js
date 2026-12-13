@@ -132,7 +132,7 @@ async function putBack(p, kept) {
   const more9 = await items(p);
   ok(more9.length > 0 && !more9.some((x) => x.includes("ひな形")), "⑨ taken out: no ひな形からリストを作る in その他", more9.filter((x) => x.includes("ひな形")));
   await p.click("#todoMenuNo"); await p.waitForTimeout(300);
-  ok((await W(p, "lists")).length === lists9 && !(await W(p, "guide")).includes("ひな形"), "⑨ taken out: no list made, not in the guide");
+  ok((await W(p, "lists")).length === lists9, "⑨ taken out: no list made (the guide: gone, 2026-12-13)");
   await p.locator("#todoTabs button", { hasText: "ぜんぶ" }).click(); await p.waitForTimeout(400);
 
   // ---- ⑩ 頼まれごと
@@ -149,7 +149,7 @@ async function putBack(p, kept) {
   ok((await items(p)).includes("店長"), "⑩ the name given before offered", await items(p));
   await p.click("#todoMenuNo"); await p.waitForTimeout(300);
 
-  ok((await W(p, "guide")).includes("期限の記録") && (await W(p, "guide")).includes("頼まれごと"), "the guide says them");
+  // (the guide: できることの一覧 taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   ok(!p.errs.length, "no errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

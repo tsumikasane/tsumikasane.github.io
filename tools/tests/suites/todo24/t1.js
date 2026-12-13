@@ -124,9 +124,7 @@ const saveSheet = async (p) => { await p.click("#recSave"); await p.waitForTimeo
   ok(!(await W(p, "labels")).some((l) => l.id === "lb-x") && (await W(p, "labels")).some((l) => l.id === "lb-y"), "⑦ 削除 (only the unused one)");
   await closeSheet(p);
 
-  // ---- the guide
-  const gd = await W(p, "guide");
-  ok(["かかる時間を名前から", "やりたい度", "ToDoの絵文字", "つながりで見る", "使っていないリスト・ラベル"].every((w) => gd.includes(w)) && !["休みの日にやる・平日にやる", "よく使う時刻", "サブタスクで集中", "きのうのつづき", "連続を守るお知らせ"].some((w) => gd.includes(w)), "the guide has them (not the ones taken out)");
+  // ---- (the guide: できることの一覧 taken out at the user's call, 2026-12-13, tools/REMOVED.md)
 
   ok(!p.errs.length, "no errors", p.errs);
   await b.close();

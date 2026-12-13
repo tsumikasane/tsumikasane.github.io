@@ -148,9 +148,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok((await txt(p, "#tdPanelBody")).includes("来週やるを選ぶ4件を選んでいます"), "⑧ a step of 週のふりかえり", await txt(p, "#tdPanelBody"));
   await closeSheet(p);
 
-  // ---- the guide, その23's row picker
-  const g = await W(p, "guide");
-  ok(["終えたら次を決める", "サブタスクのかかる時間", "来週やる", "完了基準"].every((w) => g.includes(w)) && !["声のメモ", "自動で続ける", "かかった時間を聞く", "休憩のすごし方", "集中をあと5分", "ToDoなしの集中をToDoに", "集中する"].some((w) => g.includes(w)), "the guide", g);
+  // ---- その23's row picker (the guide: できることの一覧 taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   const rowsOf = JSON.parse(await W(p, "rows"));
   ok(["そのつどの繰り返し", "来週やる", "声のメモ"].every((w) => rowsOf.some(([, x]) => x === w)), "その23 ① 行に出すもの", rowsOf);
 

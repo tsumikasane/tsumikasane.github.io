@@ -164,9 +164,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(!h1 && al.some((x) => x.tag === h0.tag && x.at === h0.at) && !al.some((x) => String(x.tag).startsWith("todo-busy:")), "⑨ (taken out, 2026-11-21; on before too): as it is", al.filter((x) => x.url === "./#todo:h"));
   ok(!al.some((x) => String(x.tag).startsWith("td-cls:")), "⑩'s none still");
 
-  // ---- the guide
-  const g = await W(p, "guide");
-  ok(!g.includes("最中") && !g.includes("授業の前のお知らせ") && ["前の晩のまとめ", "今月やる", "ほかのToDoのサブタスクにする", "名前の#タグ", "保存した探し方", "時間の使いかた", "次に会う日", "返事をうながす"].every((w) => g.includes(`"${w}"`)), "the guide has them");
+  // ---- (the guide: できることの一覧 taken out at the user's call, 2026-12-13, tools/REMOVED.md)
 
   ok(!p.errs.length, "no errors", p.errs);
   await b.close();

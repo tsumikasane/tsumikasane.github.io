@@ -4,6 +4,7 @@
 // 「…」をほかのリストにまとめる; the like 空いている日に入れる (a row held); the guide's 見積もりのくせ and 空いている日に入れる
 // (残りの推移: taken out too, at the user's call of the same day).
 // No sideways scroll at 320 wide; no errors; the real notification server never asked
+// (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -29,15 +30,6 @@ const shut = async (p) => {
   }
 };
 const hold = async (p, id) => { await p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`).closest("li").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), id); await wait(p, 400); };
-// できることの一覧 (その他): its sections' heads and rows
-const guide = async (p) => {
-  await more(p);
-  await p.locator("#todoMenuGroup button", { hasText: "できることの一覧" }).first().click(); await wait(p, 800);
-  const g = await p.evaluate(() => ({ heads: [...document.querySelectorAll("#daySheet h3.group-head")].map((h) => h.textContent.trim()),
-    rows: [...document.querySelectorAll(".td9-guide li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()) }));
-  await shut(p);
-  return g;
-};
 const side = (p) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 async function device(b, width = 393) {
   const p = await phone(b, new Date(`${DAY}T12:00:00+09:00`), { deviceScaleFactor: 1, viewport: { width, height: 852 } });
@@ -74,11 +66,7 @@ const BUSY3 = `${BUSY} ${BUSY} ${BUSY}`;
   ok(xs.includes("空いている日に入れる"), "3. レポートを出す held: 空いている日に入れる kept", xs);
   await shut(p);
 
-  // 4. できることの一覧: きょうの計画 has no 混んでいる日をならす; 見積もりのくせ and 空いている日に入れる kept
-  const g = await guide(p);
-  ok(g.heads.includes("きょうの計画") && !g.rows.some((r) => GONE.test(r)), "4. できることの一覧: no 混んでいる日をならす", g.rows.filter((r) => GONE.test(r)));
-  ok(g.rows.some((r) => r.startsWith("見積もりのくせ")) && g.rows.some((r) => r.startsWith("空いている日に入れる")), "4. 見積もりのくせ and 空いている日に入れる kept",
-    g.rows.filter((r) => /見積もり|空いている日/.test(r)));
+  // 4. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   ok((await dues(p)) === BUSY3 && !p.errs.length && !p.real.length, "4. the 期限 as they were; no page errors, the real notification server never asked", { dues: await dues(p), errs: p.errs, real: p.real });
 
   // 5. 320 wide: その他 the same; no sideways scroll

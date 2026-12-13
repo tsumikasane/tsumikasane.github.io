@@ -4,6 +4,7 @@
 // one as well; a line alone as before. 1行目を名前、残りをサブタスクにする kept (ほかのアプリから取り込む and
 // 何件もまとめて: gone at the user's call, 2026-12-13). できることの一覧 without いつものセット (the 9th). No sideways scroll
 // at 320 wide; no errors; the real notification server never asked
+// (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -17,7 +18,6 @@ const wait = (p, ms) => p.waitForTimeout(ms);
 const DAY = "2026-12-03", T0 = Date.parse(`${DAY}T09:00:00+09:00`);
 const DATA = { todos: [{ id: "c", text: "メールに返信", done: false, createdAt: T0 }] };
 const GONE = ["行を、それぞれ別のToDoとして追加します。", "1件にまとめる", "件を追加", "いつものセット"];
-const menu = async (p, words) => { await p.click("#todoMore"); await wait(p, 300); await p.locator("#todoMenuGroup button", { hasText: words }).first().click(); await wait(p, 700); };
 const closeSheet = async (p) => {
   for (let i = 0; i < 6 && (await p.evaluate(() => document.getElementById("daySheet")?.open || document.querySelectorAll("dialog[open]").length > 0)); i++) {
     if (await p.evaluate(() => document.getElementById("discardAsk")?.open)) await p.click("#discardYes");
@@ -91,12 +91,7 @@ async function device(b, width = 393) {
   const it5 = await p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent.trim()));
   ok(it5.length > 0 && !it5.some((x) => x.includes("取り込む")), "5. その他: no ほかのアプリから取り込む", it5);
   await p.keyboard.press("Escape"); await wait(p, 400);
-  // 6. できることの一覧: no いつものセット; no 何件もまとめて (gone with 取り込む, 2026-12-13)
-  await menu(p, "できることの一覧");
-  const guide = await p.evaluate(() => document.querySelector("dialog[open]")?.innerText || "");
-  ok(guide.includes("ToDoでできること") && !guide.includes("いつものセット"), "6a. できることの一覧: no いつものセット", guide.slice(0, 200));
-  ok(!flat(guide).includes("何件もまとめて") && !flat(guide).includes("取り込む") && !flat(guide).includes(flat("1行に1件で貼り付け")), "6b. no 何件もまとめて, nor ほかのアプリから取り込む", guide);
-  await closeSheet(p);
+  // 6. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   ok(!p.errs.length && !p.real.length, "no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   // 7. at 320 wide: the new ToDo's sheet with a list pasted, without sideways scroll
   const q = await device(b, 320);

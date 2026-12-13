@@ -4,7 +4,7 @@
 // 設定・ほか, with what each does), its できることを探す and 閉じる; nothing of できること left in the gear. The gear's foot:
 // 最近削除した予定 its last, after 家計簿のバイト as far as the cards are from each other, nothing after it; pressed, 記録's
 // page with the plan deleted. What it listed stays: a few of them tried (週's 7日・5日・3日・1日, the countdown at 月・週's
-// right, 予定を探す, 前後のゆとり in the gear). ToDo's できることの一覧 kept (from その他, looked for). Dark and 320 wide: the
+// right, 予定を探す, 前後のゆとり in the gear). (ToDo's できることの一覧: taken out at the user's call, 2026-12-13.) Dark and 320 wide: the
 // same foot, no sideways scroll. The plans as they were; no page errors; the real notification server never asked. (The
 // plans here are made up)
 // (最近削除した予定: taken out too at the user's call, 2026-12-09, tools/REMOVED.md, calnodeleted: the gear's foot now
@@ -92,15 +92,7 @@ async function device(b, o = {}) {
   ok(g.pad, "7. 前後のゆとり in the gear, kept");
   await closeSheet(p);
 
-  // 8. ToDo's できることの一覧 kept: from その他, looked for
-  await p.goto(URL0 + "#todo"); await p.reload(); await wait(p, 900);
-  await p.click("#todoMore"); await wait(p, 300);
-  await p.locator("#todoMenuGroup button", { hasText: "できることの一覧" }).first().click(); await wait(p, 700);
-  const tdAll = await p.locator(".td9-guide li:visible").count();
-  await p.fill("#td21GuideFind", "お知らせを止める"); await wait(p, 300);
-  const tdHit = await p.evaluate(() => [...document.querySelectorAll(".td9-guide li")].filter((li) => !li.hidden).map((li) => li.querySelector("strong")?.textContent));
-  ok(tdAll > 5 && tdHit.includes("リストのお知らせを止める") && tdHit.length < tdAll, "8. ToDo's できることの一覧: opened from その他, looked for", { tdAll, tdHit });
-  await closeSheet(p);
+  // 8. ToDo's (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
 
   // 9. the plans as they were (and the one deleted)
   ok(J(await ls(p, "events")) === J(EVENTS) && J(await ls(p, "deleted")) === J(DELETED), "9. the plans as they were (and the one deleted)", await ls(p, "events"));

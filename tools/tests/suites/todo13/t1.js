@@ -123,7 +123,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok((await todo(p, mk.id)).text === "牛乳" && eggs?.due === "2026-11-12" && eggs.listId === "l-job" && eggs.flag === true && (await byText(p, "パン")).length === 1, "⑩ three ToDos", eggs);
   ok(await noUndo(p), "⑩ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
-  ok((await W(p, "guide")).includes("時間をおいて知らせる") && !(await W(p, "guide")).includes("きょうのテーマ"), "the guide says them (not きょうのテーマ, taken out)");
+  // (the guide: できることの一覧 taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   ok(!p.errs.length, "no errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

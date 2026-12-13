@@ -5,6 +5,7 @@
 // Kept: その他's リストの成績 and ToDoの記録; on a list's tab 「…」にメモを書く and
 // 「…」を複製する; the guide's メモからサブタスク. No sideways scroll at 320 wide; no errors; the real notification server
 // never asked. (The lists and ToDos are made up)
+// (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -29,14 +30,6 @@ const shut = async (p) => {
     if (await p.evaluate(() => document.getElementById("discardAsk")?.open)) await p.click("#discardYes"); else await p.keyboard.press("Escape");
     await wait(p, 500);
   }
-};
-// できることの一覧 (その他): its rows
-const guide = async (p) => {
-  await more(p);
-  await p.locator("#todoMenuGroup button", { hasText: "できることの一覧" }).first().click(); await wait(p, 800);
-  const rows = await p.evaluate(() => [...document.querySelectorAll(".td9-guide li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()));
-  await shut(p);
-  return rows;
 };
 const side = (p) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 async function device(b, width = 393) {
@@ -74,10 +67,7 @@ const KEEP = ["リストの成績", "ToDoの記録"]; // (ToDoのお知らせを
   ok(!xs.some((x) => GONE.test(x)) && xs.includes("「大掃除」を複製する") && rows.includes("d") && rows.includes("e"), "3. 大掃除's tab: no ひな形からリストを作る; its two ToDos there", { gone: xs.filter((x) => GONE.test(x)), rows });
   await shut(p);
 
-  // 4. できることの一覧: no ひな形からリスト; メモからサブタスク kept
-  const g = await guide(p);
-  ok(g.length > 0 && !g.some((r) => GONE.test(r)), "4. できることの一覧: no ひな形からリスト", g.filter((r) => GONE.test(r)));
-  ok(g.some((r) => r.startsWith("メモからサブタスク")), "4. メモからサブタスク kept", g.slice(0, 12));
+  // 4. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
 
   // 5. the lists and ToDos as they were (none made, none taken away)
   ok((await raw(p, "todos")) === was.todos && (await raw(p, "todoLists")) === was.lists, "5. the lists and ToDos as they were");

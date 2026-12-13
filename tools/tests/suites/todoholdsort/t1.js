@@ -6,6 +6,7 @@
 // held and moved doesn't. The mouse: held and moved, the same; held still, its click (the sheet); the right button, the
 // menu. A quick tap opens the sheet as before; できることの一覧's 並べ替え 「長押しして上下に動かす」. No sideways scroll at
 // 320 wide; no errors; the real notification server never asked
+// (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -77,7 +78,7 @@ const clean = (p) => !p.errs.length && !p.real.length;
   // 1. その他: no 並べ替える; the others kept
   const m = await more(p);
   ok(m.length > 3 && !m.some((w) => w.includes("並べ替え")), "1. その他: no 並べ替える", m);
-  ok(["きょうの時間割を作る", "完了のふりかえり", "できることの一覧"].every((w) => m.includes(w)), "1. the others kept", m);
+  ok(["きょうの時間割を作る", "完了のふりかえり"].every((w) => m.includes(w)), "1. the others kept", m);
 
   // 2. b held down: lifted, no menu yet; no ≡ nor its head
   let f = await finger(p);
@@ -142,13 +143,7 @@ const clean = (p) => !p.errs.length && !p.real.length;
   ok(s.sheet && !s.menu && !s.lifted, "9. a quick tap on d: its sheet, as before", s);
   await sheetShut(p);
 
-  // 10. できることの一覧: 整理する's 並べ替え 「長押しして上下に動かす」
-  await p.click("#todoMore"); await wait(p, 400);
-  await p.locator("#todoMenuGroup button", { hasText: "できることの一覧" }).first().click(); await wait(p, 900);
-  const guide = await p.evaluate(() => document.getElementById("tdPanelBody")?.innerText || "");
-  const at = guide.indexOf("整理する");
-  ok(at >= 0 && /\n並べ替え\n長押しして上下に動かす\n/.test(guide) && !/並べ替え\n「その他」/.test(guide), "10. できることの一覧: 並べ替え 「長押しして上下に動かす」", guide.slice(at, at + 160));
-  await sheetShut(p);
+  // 10. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   ok(clean(p), "10. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // 11. a long list: a flick scrolls the page; a row held and moved doesn't, and takes its place

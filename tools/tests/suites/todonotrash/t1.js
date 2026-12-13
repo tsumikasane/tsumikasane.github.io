@@ -49,7 +49,7 @@ async function device(b, width = 393) {
   // 1. ぜんぶ: no 最近削除したToDo though two were deleted; the others kept
   let m = await menu(p);
   ok(m.msg === "ToDo" && noBin(m), "1. ぜんぶ's その他: no 最近削除したToDo (two deleted, in 最近削除した項目)", m);
-  ok(["完了のふりかえり", "できることの一覧", "きょうの時間割を作る"].every((w) => m.items.includes(w)), "1. the others kept", m.items);
+  ok(["完了のふりかえり", "きょうの時間割を作る"].every((w) => m.items.includes(w)), "1. the others kept", m.items);
 
   // 2. a list chosen: none there either; the list's own kept
   await p.click('#todoTabs [data-list="l1"]'); await wait(p, 600);

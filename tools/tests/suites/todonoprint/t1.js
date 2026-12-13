@@ -5,6 +5,7 @@
 // still hidden in the list; the ToDos and lists as they were. No sideways scroll at 320 wide; no errors; the real
 // notification server never asked
 // (その他's 最近削除したToDo, kept here till 2026-12-09: taken off then at the user's call, suites/todonotrash; checked absent now)
+// (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -47,7 +48,7 @@ async function device(b, width = 393) {
   // 1. ぜんぶ: no ToDoを印刷する; ToDoの記録, 完了のふりかえり, きょうのToDoを画像で送る and the others kept
   let m = await menu(p);
   ok(m.msg === "ToDo" && m.items.length > 0 && !m.items.some((t) => t.includes("印刷")), "1. ぜんぶ's その他: no ToDoを印刷する", m);
-  ok(["ToDoの記録", "完了のふりかえり", "きょうのToDoを画像で送る", "できることの一覧"].every((w) => m.items.includes(w)) && !m.items.some((t) => t.startsWith("最近削除したToDo")), "1. the others kept (no 最近削除したToDo: taken off, 2026-12-09)", m.items);
+  ok(["ToDoの記録", "完了のふりかえり", "きょうのToDoを画像で送る"].every((w) => m.items.includes(w)) && !m.items.some((t) => t.startsWith("最近削除したToDo")), "1. the others kept (no 最近削除したToDo: taken off, 2026-12-09)", m.items);
   ok(!(await p.evaluate(() => document.getElementById("todoMenu").open)), "1. その他 closed again");
 
   // 2. a list chosen: no 「買い物」を印刷する; its メモ and 複製 kept, the words at the top its name
@@ -56,16 +57,8 @@ async function device(b, width = 393) {
   ok(m.msg === "ToDo（買い物）" && m.items.length > 0 && !m.items.some((t) => t.includes("印刷")), "2. 買い物's その他: no 「買い物」を印刷する", m);
   ok(m.items.includes("「買い物」にメモを書く") && m.items.includes("「買い物」を複製する") && m.items.includes("ToDoの記録"), "2. the list's メモ and 複製, and ToDoの記録, kept", m.items);
 
-  // 3. できることの一覧: no 印刷 row; ほかとつなぐ's others and ふりかえる's ToDoの記録 there
-  await p.click('#todoTabs [data-list=""], #todoTabs .td-tab:not([data-list]):not(.add)'); await wait(p, 600);
-  await p.click("#todoMore"); await wait(p, 400);
-  await p.locator("#todoMenuGroup button", { hasText: "できることの一覧" }).first().click(); await wait(p, 900);
-  const guide = await p.evaluate(() => document.getElementById("tdPanelBody")?.innerText || "");
-  const all = await p.evaluate(() => document.getElementById("tdPanelBody")?.textContent || ""); // hidden parts too
-  ok(all.length > 0 && !all.includes("印刷") && !all.includes("紙やPDF"), "3. できることの一覧: no 印刷");
-  // (ふりかえる's 最近開いたToDo: taken out at the user's call, 2026-12-06, suites/todonorecent)
-  ok(["ほかとつなぐ", "予定にする", "場所と地図", "このToDoを送る", "きょうやったことを送る", "きょうのToDoを画像で送る", "ToDoの記録"].every((w) => guide.includes(w)), "3. ほかとつなぐ's others and ToDoの記録 kept", guide.slice(-500));
-  for (let i = 0; i < 3 && (await p.evaluate(() => document.getElementById("daySheet").open)); i++) { await p.keyboard.press("Escape"); await wait(p, 700); }
+  // 3. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
+  await p.click('#todoTabs [data-list=""], #todoTabs .td-tab:not([data-list]):not(.add)'); await wait(p, 600); // back to ぜんぶ
 
   // 4. the browser's print never called, no page for paper; ひみつ's name still hidden in the list
   const pr = await printed(p);

@@ -1,8 +1,9 @@
 // ToDo (the user's call, 2026-12-13: 「「ほかのアプリから取り込む」機能を削除して」): その他 has no 「ほかのアプリから取り込む」
 // (ぜんぶ showing or on a list's tab) and its sheet never opens; できることの一覧 has no 何件もまとめて row (it pointed to
-// it) and no 取り込む. Kept: その他's 今週やるを選ぶ and できることの一覧, the ToDos put in before (as they were), the new
+// it) and no 取り込む. Kept: その他's 今週やるを選ぶ (できることの一覧: gone, 2026-12-13), the ToDos put in before (as they were), the new
 // ToDo's 追加 as ever. No sideways scroll at 320 wide and dark; no errors; the real notification server never asked.
 // The ToDos and list are made up
+// (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -42,10 +43,10 @@ async function device(b, width = 393, o = {}) {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. ぜんぶ's その他: no ほかのアプリから取り込む; 今週やるを選ぶ and できることの一覧 kept
+  // 1. ぜんぶ's その他: no ほかのアプリから取り込む; 今週やるを選ぶ kept
   let m = await menu(p);
   ok(noImp(m), "1. その他 (ぜんぶ): no ほかのアプリから取り込む", m);
-  ok(m.includes("今週やるを選ぶ") && m.includes("できることの一覧"), "1. 今週やるを選ぶ・できることの一覧 kept", m);
+  ok(m.includes("今週やるを選ぶ"), "1. 今週やるを選ぶ kept", m);
   ok(await noSheet(p), "1. no import sheet");
 
   // 2. a list's tab: none there either
@@ -54,14 +55,7 @@ async function device(b, width = 393, o = {}) {
   ok(noImp(m), "2. ゼミ's その他: no ほかのアプリから取り込む", m);
   await p.click('#todoTabs .td-tab:not([data-list]):not(.add), #todoTabs [data-list=""]'); await wait(p, 600);
 
-  // 3. できることの一覧: no 何件もまとめて, no 取り込む; 新しいToDo kept
-  await p.click("#todoMore"); await wait(p, 400);
-  await p.locator("#todoMenuGroup button", { hasText: "できることの一覧" }).first().click(); await wait(p, 800);
-  const g = await p.evaluate(() => [...document.querySelectorAll(".td9-guide li")].map((x) => x.innerText.replace(/\s+/g, " ").trim()));
-  const gt = flat(g.join(""));
-  ok(g.length > 10 && !gt.includes("何件もまとめて") && !gt.includes("取り込む") && !gt.includes("1行に1件で貼り付け"), "3. できることの一覧: no 何件もまとめて, no 取り込む", g);
-  ok(g.some((x) => x.startsWith("新しいToDo")), "3. 新しいToDo kept", g);
-  await shut(p);
+  // 3. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
 
   // 4. a new ToDo: 追加 as ever
   await p.click("#todoAdd"); await wait(p, 800);

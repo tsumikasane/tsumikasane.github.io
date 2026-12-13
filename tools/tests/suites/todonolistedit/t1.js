@@ -6,6 +6,7 @@
 // ToDo's sheet, the ＋ among its list chips asks it and picks it there, the ToDo added in it; the ToDo's own form likewise;
 // with no list yet, リストを作る does so too. できることの一覧 says where lists are made. No sideways scroll at 320 wide;
 // no errors; the real notification server never asked
+// (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -132,12 +133,7 @@ async function device(b, data, width = 393) {
   ok((await ls(p, "todos")).find((x) => x.id === "a")?.listId === task[0]?.id, "5c. 保存: レポートを出す in 課題");
   await close(p);
 
-  // 6. できることの一覧: where lists are made now
-  await p.click("#todoMore"); await wait(p, 400);
-  await p.locator("#todoMenuGroup button", { hasText: "できることの一覧" }).first().click(); await wait(p, 800);
-  const row = await p.evaluate(() => [...document.querySelectorAll(".td9-guide li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()).find((x) => x.startsWith("リスト・ラベル")));
-  ok(row === "リスト・ラベル リストはタブの＋。ラベルは「編集」", "6. できることの一覧: リストはタブの＋、ラベルは「編集」", row);
-  await close(p);
+  // 6. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   ok(!p.errs.length && !p.real.length, "6. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // 7. 320 wide, no list yet: リストを作る asks the name over the new ToDo, picks it; no sideways scroll; its tab after

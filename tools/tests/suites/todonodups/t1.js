@@ -3,6 +3,7 @@
 // (リストのないToDoを整理する and the rest) are kept. できることの一覧 has no 同じ名前 (リストなしの整理 kept). The like
 // 「同じ名前のまだのToDoがあります」 under a new ToDo's name is kept. The ToDos as they were. No sideways scroll at 320
 // wide; no errors; the real notification server never asked. The ToDos and list are made up
+// (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -25,7 +26,6 @@ async function menu(p) {
   return m;
 }
 const shut = async (p) => { for (let i = 0; i < 3 && (await p.evaluate(() => document.getElementById("daySheet").open)); i++) { await p.keyboard.press("Escape"); await wait(p, 700); } };
-const openItem = async (p, words) => { await p.click("#todoMore"); await wait(p, 400); await p.locator("#todoMenuGroup button", { hasText: words }).first().click(); await wait(p, 900); };
 const side = (p) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 const noDups = (m) => m.length > 0 && !m.some((t) => t.includes("同じ名前"));
 async function device(b, width = 393, o = {}) {
@@ -44,7 +44,7 @@ async function device(b, width = 393, o = {}) {
   // 1. ぜんぶ's その他: no 同じ名前のToDoをまとめる with a pair there; the others kept
   let m = await menu(p);
   ok(noDups(m), "1. その他 (ぜんぶ): no 同じ名前のToDoをまとめる", m);
-  ok(m.some((t) => t.startsWith("リストのないToDoを整理する")) && m.includes("できることの一覧"), "1. その他's others kept (リストのないToDoを整理する)", m);
+  ok(m.some((t) => t.startsWith("リストのないToDoを整理する")), "1. その他's others kept (リストのないToDoを整理する)", m);
 
   // 2. a list's tab: none there either
   await p.click('#todoTabs .td-tab[data-list="l1"]'); await wait(p, 600);
@@ -52,12 +52,7 @@ async function device(b, width = 393, o = {}) {
   ok(noDups(m), "2. ゼミ's その他: no 同じ名前のToDoをまとめる", m);
   await p.click('#todoTabs .td-tab:not([data-list]):not(.add), #todoTabs [data-list=""]'); await wait(p, 600);
 
-  // 3. できることの一覧: no 同じ名前; リストなしの整理 there
-  await openItem(p, "できることの一覧");
-  const rows = await p.evaluate(() => [...document.querySelectorAll("#tdPanelBody .td9-guide li strong, #tdPanelBody li strong")].map((x) => x.textContent.trim()));
-  ok(rows.length > 0 && !rows.some((r) => r.includes("同じ名前")), "3. できることの一覧: no 同じ名前", rows.filter((r) => r.includes("名前")));
-  ok(rows.includes("リストなしの整理"), "3. リストなしの整理 kept", rows.filter((r) => r.includes("リスト")));
-  await shut(p);
+  // 3. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
 
   // 4. the like one kept: a new ToDo's name the same as one still to do says so under it
   await p.click("#todoAdd"); await wait(p, 700);

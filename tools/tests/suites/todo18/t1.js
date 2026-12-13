@@ -197,9 +197,7 @@ async function putBack(p, kept) {
   await W(p, "pickMany", ["ra10", "j1"]); await p.waitForTimeout(300);
   ok((await todo(p, "ra10")).today === "2026-11-11" && (await todo(p, "j1")).today === "2026-11-11", "⑩ several at once too (きょうやるを選ぶ)");
 
-  // ---- the guide
-  const g = await W(p, "guide");
-  ok(["はかる", "次にやるサブタスク", "探す条件", "チェックリストを毎朝リセット", "人ごとのToDo", "コンパクトに表示する", "完了カレンダー", "前回のこと"].every((w) => g.includes(`"${w}"`)) && !g.includes("写真のあるToDo") && !g.includes("きょうやるの上限"), "the guide has them (not きょうやるの上限, taken out)");
+  // ---- (the guide: できることの一覧 taken out at the user's call, 2026-12-13, tools/REMOVED.md)
 
   ok(!p.errs.length, "no errors", p.errs);
   await b.close();

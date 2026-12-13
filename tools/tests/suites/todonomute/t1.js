@@ -4,6 +4,7 @@
 // ToDo's お知らせ. できることの一覧 has no お知らせを止める row; the like リストのお知らせを止める (a list's その他) is kept. The mute
 // kept with the account and the ToDos as they were. No sideways scroll at 320 wide; no errors; the real notification server
 // never asked. The ToDos and list are made up
+// (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -47,7 +48,7 @@ async function device(b, width = 393, o = {}) {
   // 1. ぜんぶ's その他: no ToDoのお知らせを止める / 再開する, even with a mute kept from before; no 「止めています」 over the list
   let m = await menu(p);
   ok(noMute(m), "1. その他 (ぜんぶ): no ToDoのお知らせを止める・再開する", m);
-  ok(m.includes("リストの成績") && m.includes("これから届くお知らせ") && m.includes("できることの一覧"), "1. その他's others kept", m);
+  ok(m.includes("リストの成績") && m.includes("これから届くお知らせ"), "1. その他's others kept", m);
   ok(!(await p.locator("#td15MuteBar").count()) && !(await pageText(p)).includes("止めています"), "1. no 「…まで止めています」 over the list");
 
   // 2. これから届くお知らせ: the ToDo's お知らせ there, no word of a mute
@@ -62,13 +63,7 @@ async function device(b, width = 393, o = {}) {
   ok(noMute(m) && m.includes("「ゼミ」のお知らせを止める"), "3. ゼミ's その他: no ToDoのお知らせを止める; 「ゼミ」のお知らせを止める kept", m);
   await p.click('#todoTabs .td-tab:not([data-list]):not(.add), #todoTabs [data-list=""]'); await wait(p, 600);
 
-  // 4. できることの一覧: no お知らせを止める row; リストのお知らせを止める there
-  await openItem(p, "できることの一覧");
-  const rows = await p.evaluate(() => [...document.querySelectorAll("#tdPanelBody .td9-guide li strong, #tdPanelBody li strong")].map((x) => x.textContent.trim()));
-  const gtext = await p.evaluate(() => document.getElementById("tdPanelBody")?.textContent || "");
-  ok(rows.length > 0 && !rows.includes("お知らせを止める") && !gtext.includes("休みの日やテスト期間"), "4. できることの一覧: no お知らせを止める", rows.filter((r) => r.includes("止める")));
-  ok(rows.includes("リストのお知らせを止める"), "4. リストのお知らせを止める kept", rows.filter((r) => r.includes("お知らせ")));
-  await shut(p);
+  // 4. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
 
   // 5. kept: the mute from before and the ToDos; no errors, the real notification server never asked
   const st = (await ls(p, "settings")).find((x) => x.id === "td15"), todos = await ls(p, "todos");

@@ -4,6 +4,7 @@
 // open, nothing said; the record left as it was; no gap left (左スワイプのボタン right after スワイプ, as far under it as 前の晩の
 // まとめ under 左スワイプのボタン); できることの一覧 without 長く手つかずをいつかやるへ; 一覧の文字の大きさ gone too (2026-12-01:
 // todosizenote). No errors
+// (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -45,12 +46,7 @@ const look = (p) => p.evaluate(() => {
   await p.locator("#td11SwipeOn").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/todosomenote.png" });
   await closeSheet(p);
-  // 3. できることの一覧: no 長く手つかずをいつかやるへ
-  await p.click("#todoMore"); await p.waitForTimeout(300);
-  await p.locator("#todoMenuGroup button", { hasText: "できることの一覧" }).first().click(); await p.waitForTimeout(800);
-  const guide = await p.evaluate(() => document.querySelector("dialog[open]")?.innerText || "");
-  ok(guide.includes("リストなしの整理") && !guide.includes("同じ名前") && !guide.includes("長く手つかずをいつかやるへ") && !guide.includes("決めた日数で自動で"), "3. できることの一覧: no 長く手つかずをいつかやるへ");
-  await closeSheet(p);
+  // 3. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   ts = await ls(p, "todos");
   ok(!ts.find((x) => x.id === "old")?.someday, "4. still not moved after all that", ts.find((x) => x.id === "old"));
   ok(!p.errs.length, "no page errors", p.errs);

@@ -1,6 +1,7 @@
 // ToDo (the user's call, 2026-11-30): under 片手で追加 in the gear, 「スマホで、ToDoのページの右下にも＋を出します。この端末だけの
 // 設定です。」 taken out: not there. Kept: 下に＋を出す (this device's, on at first) and what it does, the ＋ at the page's foot on
 // a phone; できることの一覧's 片手で追加; 一覧の文字の大きさ (its own 「…この端末だけの設定です。」 taken out too, 2026-12-01). No errors
+// (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -45,12 +46,7 @@ const look = (p) => p.evaluate(() => {
   const k2 = await p.evaluate((P) => localStorage.getItem(P + "td23Fab"), P);
   await closeSheet(p);
   ok(k2 === null && await shown(p, "#td23Fab"), "2c. on again: ＋ back", k2);
-  // 3. できることの一覧's 片手で追加, kept
-  await p.click("#todoMore"); await p.waitForTimeout(300);
-  await p.locator("#todoMenuGroup button", { hasText: "できることの一覧" }).first().click(); await p.waitForTimeout(800);
-  const g = await p.evaluate(() => document.getElementById("tdPanelBody")?.innerText || "");
-  ok(g.includes("片手で追加") && g.includes("スマホでは右下の＋"), "3. できることの一覧: 片手で追加 still there", g.slice(0, 200));
-  await closeSheet(p);
+  // 3. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

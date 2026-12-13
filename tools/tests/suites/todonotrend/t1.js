@@ -3,6 +3,7 @@
 // they were. Kept: on a list's tab, 「…」をほかのリストにまとめる; the like
 // ones 完了のふりかえり, リストの成績 and ToDoの記録 (and their rows in the guide). No sideways scroll at 320 wide; no errors;
 // the real notification server never asked
+// (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -25,14 +26,6 @@ const shut = async (p) => {
     if (await p.evaluate(() => document.getElementById("discardAsk")?.open)) await p.click("#discardYes"); else await p.keyboard.press("Escape");
     await wait(p, 500);
   }
-};
-// できることの一覧 (その他): its rows
-const guide = async (p) => {
-  await more(p);
-  await p.locator("#todoMenuGroup button", { hasText: "できることの一覧" }).first().click(); await wait(p, 800);
-  const rows = await p.evaluate(() => [...document.querySelectorAll(".td9-guide li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()));
-  await shut(p);
-  return rows;
 };
 const side = (p) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 async function device(b, width = 393) {
@@ -63,10 +56,7 @@ const KEEP = ["完了のふりかえり", "リストの成績", "ToDoの記録"]
   ok(xs.includes("「課題」をほかのリストにまとめる") && KEEP.every((k) => xs.includes(k)), "2. 「課題」をほかのリストにまとめる and the like ones kept", xs);
   await shut(p);
 
-  // 3. できることの一覧: no row for 残りの推移; 完了のふりかえり, リストの成績, ToDoの記録 kept
-  const g = await guide(p);
-  ok(g.length > 0 && !g.some((r) => r.startsWith("残りの推移") || r.includes("まだのToDoの数")), "3. できることの一覧: no 残りの推移", g.filter((r) => GONE.test(r)));
-  ok(KEEP.every((k) => g.some((r) => r.startsWith(k))), "3. 完了のふりかえり, リストの成績, ToDoの記録 kept", g.filter((r) => KEEP.some((k) => r.startsWith(k))));
+  // 3. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
 
   // 4. the ToDos as they were; no line drawn anywhere
   ok((await raw(p, "todos")) === was && !(await p.$(".td15-chart, .td15-trend")), "4. the ToDos as they were; no line drawn");

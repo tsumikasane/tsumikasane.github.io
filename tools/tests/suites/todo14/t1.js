@@ -176,7 +176,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(again.length === 1 && again[0].due === "2026-11-11" && (await status(p)).includes("もう一度追加しました"), "⑩ to do today", again);
   ok(await noUndo(p), "⑩ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
-  ok((await W(p, "guide")).includes("繰り返しの記録") && (await W(p, "guide")).includes("週のふりかえり"), "the guide says them");
+  // (the guide: できることの一覧 taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   ok(!p.errs.length, "no errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

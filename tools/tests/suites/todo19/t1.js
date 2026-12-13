@@ -178,9 +178,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await hold(p, "b"); await press(p, "期限まで毎日知らせる"); await press(p, "毎日知らせるのをやめる");
   ok(!(await todo(p, "b")).cd && !(await W(p, "alarms")).some((a) => String(a.tag).startsWith("td-cd:")), "⑩ stopped");
 
-  // ---- the guide
-  const g = await W(p, "guide");
-  ok(["予定のあとに知らせる", "期限まで毎日知らせる", "1日あたりの目安", "期限までのバー", "繰り返しをまとめて休む", "探す条件のボタン", "リストの絵文字", "いっしょにやる人", "ひとことの一覧", "これからかかるお金"].every((w) => g.includes(`"${w}"`)), "the guide has them");
+  // ---- (the guide: できることの一覧 taken out at the user's call, 2026-12-13, tools/REMOVED.md)
 
   ok(!p.errs.length, "no errors", p.errs);
   await b.close();

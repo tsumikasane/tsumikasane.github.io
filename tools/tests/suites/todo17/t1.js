@@ -130,7 +130,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await p.locator("#td17FindHist .chip-btn", { hasText: "英語" }).click(); await p.waitForTimeout(300);
   ok((await p.inputValue("#todoSearch")) === "英語" && !(await p.isVisible("#td17FindHist")), "⑩ pressed: looked for again");
 
-  ok((await W(p, "guide")).includes("授業ごとのToDo") && (await W(p, "guide")).includes("最近探した言葉"), "the guide says them");
+  // (the guide: できることの一覧 taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   ok(!p.errs.length, "no errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

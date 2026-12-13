@@ -213,9 +213,7 @@ async function putBack(p, kept) {
   const kf = (await byText(p, "花粉の薬"))[0];
   ok(JSON.stringify(kf?.months) === "[2,3,4]" && kf.due === "2027-02-01" && kf.repeat === "daily", "⑨ added: its months, its first turn in February", kf);
 
-  // ---- the guide
-  const gd = await W(p, "guide");
-  ok(["くらべて並べる", "サブタスクを買い物リストに", "前回の値段", "寄るところを地図で", "サブタスクを終えた日", "繰り返す月"].every((w) => gd.includes(w)) && !["長い休憩", "集中のあとの経過メモ", "1日の集中の目標", "買い物中は画面を消さない"].some((w) => gd.includes(w)), "the guide has them (not ②③⑩, nor ①'s 編集)", gd);
+  // ---- (the guide: できることの一覧 taken out at the user's call, 2026-12-13, tools/REMOVED.md)
 
   ok(!p.errs.length, "no errors", p.errs);
   await b.close();

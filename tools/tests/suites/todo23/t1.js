@@ -167,9 +167,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await closeSheet(p);
   ok(await p.isHidden("#td23Fab"), "⑨ off: not there");
 
-  // ---- the guide
-  const gd = await W(p, "guide");
-  ok(["行に出すもの", "運動とつなぐ", "リストの見出し", "期間で見る", "@リスト名", "きょうのToDoを画像で送る", "サブタスクをぜんぶ終えたら完了", "片手で追加"].every((w) => gd.includes(w)) && !["集中した時間帯", "集中中に離れた回数"].some((w) => gd.includes(w)), "the guide has them (not ④⑩)", gd);
+  // ---- (the guide: できることの一覧 taken out at the user's call, 2026-12-13, tools/REMOVED.md)
 
   ok(!p.errs.length, "no errors", p.errs);
   await b.close();

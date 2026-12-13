@@ -1,6 +1,7 @@
 // ToDo (the user's call, 2026-11-30): under サブタスク in the gear, 「最後のサブタスクにチェックを付けたら、ToDoも完了にします。」
 // taken out: not there. Kept: ぜんぶ終えたら完了 (off at first) and what it does, the last サブタスク checked on the list then
 // finishing its ToDo too; できることの一覧's サブタスクをぜんぶ終えたら完了. No errors
+// (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -45,12 +46,7 @@ const look = (p) => p.evaluate(() => {
   const t = (await ls(p, "todos")).find((x) => x.id === "b");
   ok(t?.done === true && t.steps.every((x) => x.done) && (await status(p)).includes("サブタスクがぜんぶ終わったので、「英単語を覚える」も完了にしました"), "3. the last サブタスク checked: the ToDo done too, said", { done: t?.done, steps: t?.steps, st: await status(p) });
   await p.waitForTimeout(6500); // (the message gone)
-  // 4. できることの一覧's サブタスクをぜんぶ終えたら完了, kept
-  await p.click("#todoMore"); await p.waitForTimeout(300);
-  await p.locator("#todoMenuGroup button", { hasText: "できることの一覧" }).first().click(); await p.waitForTimeout(800);
-  const g = await p.evaluate(() => document.getElementById("tdPanelBody")?.innerText || "");
-  ok(g.includes("サブタスクをぜんぶ終えたら完了"), "4. できることの一覧: サブタスクをぜんぶ終えたら完了 still there", g.slice(0, 200));
-  await closeSheet(p);
+  // 4. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

@@ -2,7 +2,8 @@
 // 「さっきの操作（…）」 however many things were just done on ToDo's page (a sheet saved, one checked off, one deleted), nor
 // できることの一覧 its row under 整理する (売り場ごと and 繰り返しのToDo, either side of it, kept). What was done stays done,
 // its message showing as before (alone, no 元に戻す); the one deleted kept in 最近削除した項目. その他's others kept
-// (完了のふりかえり, できることの一覧). No sideways scroll at 320 wide; no errors; the real notification server never asked
+// (完了のふりかえり; できることの一覧: gone, 2026-12-13). No sideways scroll at 320 wide; no errors; the real notification server never asked
+// (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -54,20 +55,13 @@ async function device(b, width = 393) {
   const del = (await ls(p, "deleted")).find((x) => x.store === "todos" && x.rid === "c");
   ok(!!m && m.text.includes("削除しました") && !m.buttons && !(await todo(p, "c")) && !!del, "1. deleted: said, alone; gone, kept in 最近削除した項目", { m, del });
 
-  // 2. その他: no さっきの操作; 完了のふりかえり and できることの一覧 there
+  // 2. その他: no さっきの操作; 完了のふりかえり there
   let items = await menuItems(p);
   ok(items.length > 0 && !items.some((t) => t.includes("さっきの操作")), "2. その他: no さっきの操作", items);
-  ok(items.includes("完了のふりかえり") && items.includes("できることの一覧"), "2. 完了のふりかえり and できることの一覧 kept", items);
+  ok(items.includes("完了のふりかえり"), "2. 完了のふりかえり kept", items);
   ok(!(await p.evaluate(() => document.getElementById("todoMenu").open)), "2. その他 closed again");
 
-  // 3. できることの一覧: no さっきの操作 under 整理する; 売り場ごと and 繰り返しのToDo there
-  await p.click("#todoMore"); await wait(p, 400);
-  await p.locator("#todoMenuGroup button", { hasText: "できることの一覧" }).first().click(); await wait(p, 900);
-  const guide = await p.evaluate(() => document.getElementById("tdPanelBody")?.innerText || "");
-  const all = await p.evaluate(() => document.getElementById("tdPanelBody")?.textContent || ""); // hidden parts too
-  ok(guide.includes("整理する") && guide.includes("売り場ごと") && guide.includes("繰り返しのToDo"), "3. できることの一覧: 整理する's 売り場ごと and 繰り返しのToDo kept", guide.slice(0, 160));
-  ok(!all.includes("さっきの操作") && !all.includes("最近の操作を、あとからでも元に戻せます"), "3. できることの一覧: no さっきの操作");
-  for (let i = 0; i < 3 && (await p.evaluate(() => document.getElementById("daySheet").open)); i++) { await p.keyboard.press("Escape"); await wait(p, 700); }
+  // 3. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   ok(!p.errs.length && !p.real.length, "3. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // 4. 320 wide: done again (a sheet saved), その他 has no さっきの操作; no sideways scroll

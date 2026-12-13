@@ -4,6 +4,7 @@
 // スワイプ (長く手つかずのToDo, there before, taken out too, 2026-12-01: todosomenote), as far under it as 前の晩のまとめ under
 // 左スワイプのボタン). Kept: その他's 週のふりかえり (without 「決めた曜日
 // と時刻にお知らせすることもできます」), できることの一覧's 週のふりかえり (without 「「編集」でお知らせも」). No errors
+// (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -53,12 +54,7 @@ const look = (p) => p.evaluate(() => {
   const panel = await p.evaluate(() => ({ title: document.getElementById("sheetTitle")?.textContent, steps: document.querySelectorAll(".td14-rev > li").length, text: document.getElementById("tdPanelBody")?.innerText || "" }));
   ok(panel.title === "週のふりかえり" && panel.steps > 0 && !panel.text.includes("決めた曜日と時刻にお知らせ"), "3. その他's 週のふりかえり opens, without 「決めた曜日と時刻にお知らせすることもできます」", { title: panel.title, steps: panel.steps });
   await closeSheet(p);
-  // 4. できることの一覧's 週のふりかえり, without 「「編集」でお知らせも」
-  await p.click("#todoMore"); await p.waitForTimeout(300);
-  await p.locator("#todoMenuGroup button", { hasText: "できることの一覧" }).first().click(); await p.waitForTimeout(800);
-  const guide = await p.evaluate(() => document.querySelector("dialog[open]")?.innerText || "");
-  ok(guide.includes("1週間を順番に見直します") && !guide.includes("「編集」でお知らせも"), "4. できることの一覧: 週のふりかえり, without 「「編集」でお知らせも」");
-  await closeSheet(p);
+  // 4. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

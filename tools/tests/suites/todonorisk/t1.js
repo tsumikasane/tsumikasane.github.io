@@ -1,7 +1,7 @@
 // ToDo (the user's call, 2026-12-13: 「「間に合うかチェック」機能を削除して」): with ToDos due tomorrow that need more than
 // the free time till then, その他 has no 「間に合うかチェック」 (ぜんぶ showing or on a list's tab), there is no 「間に合わないかも」
 // card over the list, and the gear's ページに出すもの has no 間に合うかチェック switch (the other switches kept). Kept:
-// その他's other items (できることの一覧, 「…」をチェックリストにする), the week's 1か月 (its load by かかる時間), a switch
+// その他's other items (「…」をチェックリストにする; できることの一覧: gone, 2026-12-13), the week's 1か月 (its load by かかる時間), a switch
 // turned off before (td9Show's risk) and the ToDos as they were. No sideways scroll at 320 wide; no errors; the real
 // notification server never asked. The ToDos and list are made up
 const { chromium } = require("playwright");
@@ -55,7 +55,7 @@ async function device(b, width = 393, o = {}) {
   // 2. ぜんぶ's その他: no 間に合うかチェック; the others kept
   let m = await menu(p);
   ok(noRisk(m), "2. その他 (ぜんぶ): no 間に合うかチェック", m);
-  ok(m.includes("できることの一覧") && m.includes("きょうやるを選ぶ"), "2. その他's others kept", m);
+  ok(m.includes("きょうやるを選ぶ"), "2. その他's others kept", m);
 
   // 3. a list's tab: none there either; 「ゼミ」をチェックリストにする kept
   await p.click('#todoTabs .td-tab[data-list="l1"]'); await wait(p, 600);

@@ -99,7 +99,7 @@ async function putBack(p, kept) {
   ok((await W(p, "section", late[0])) === "固定", "⑩ pinned: under 固定");
 
   // ---- できることの一覧
-  ok((await W(p, "guide")).includes("いちばん上に固定") && (await W(p, "guide")).includes("ToDoの記録"), "the guide says them");
+  // (the guide: できることの一覧 taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   ok(!p.errs.length, "no errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

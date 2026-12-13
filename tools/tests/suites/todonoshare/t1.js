@@ -4,6 +4,7 @@
 // (完了のふりかえり, a list's メモ and 複製); the ToDos and lists as they were. No sideways scroll at 320
 // wide; no errors; the real notification server never asked
 // (その他's 最近削除したToDo, kept here till 2026-12-09: taken off then at the user's call, suites/todonotrash; checked absent now)
+// (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -43,7 +44,7 @@ async function device(b, width = 393) {
   // 1. ぜんぶ: no ToDoを文字で送る; きょうやったことを送る, きょうのToDoを画像で送る and the others kept
   let m = await menu(p);
   ok(m.msg === "ToDo" && m.items.length > 0 && !m.items.some((t) => t.includes("文字で送る")), "1. ぜんぶ's その他: no ToDoを文字で送る", m);
-  ok(["きょうやったことを送る", "きょうのToDoを画像で送る", "完了のふりかえり", "できることの一覧"].every((w) => m.items.includes(w)) && !m.items.some((t) => t.startsWith("最近削除したToDo")), "1. those like it and the others kept (no 最近削除したToDo: taken off, 2026-12-09)", m.items);
+  ok(["きょうやったことを送る", "きょうのToDoを画像で送る", "完了のふりかえり"].every((w) => m.items.includes(w)) && !m.items.some((t) => t.startsWith("最近削除したToDo")), "1. those like it and the others kept (no 最近削除したToDo: taken off, 2026-12-09)", m.items);
   ok(!(await p.evaluate(() => document.getElementById("todoMenu").open)), "1. その他 closed again");
 
   // 2. a list chosen: no 「買い物」を文字で送る; its メモ and 複製 kept, the words at the top its name
@@ -52,15 +53,8 @@ async function device(b, width = 393) {
   ok(m.msg === "ToDo（買い物）" && !m.items.some((t) => t.includes("文字で送る")), "2. 買い物's その他: no 「買い物」を文字で送る", m);
   ok(m.items.includes("「買い物」にメモを書く") && m.items.includes("「買い物」を複製する"), "2. the list's メモ and 複製 kept", m.items);
 
-  // 3. できることの一覧: ほかとつなぐ without 文字で送る; its others and those like it there
-  await p.click('#todoTabs [data-list=""], #todoTabs .td-tab:not([data-list]):not(.add)'); await wait(p, 600);
-  await p.click("#todoMore"); await wait(p, 400);
-  await p.locator("#todoMenuGroup button", { hasText: "できることの一覧" }).first().click(); await wait(p, 900);
-  const guide = await p.evaluate(() => document.getElementById("tdPanelBody")?.innerText || "");
-  const all = await p.evaluate(() => document.getElementById("tdPanelBody")?.textContent || ""); // hidden parts too
-  ok(!all.includes("文字で送る") && !all.includes("LINEなどに送れます"), "3. できることの一覧: no 文字で送る");
-  ok(["ほかとつなぐ", "予定にする", "場所と地図", "予定にしたToDo", "きょうやったことを送る", "きょうのToDoを画像で送る"].every((w) => guide.includes(w)), "3. ほかとつなぐ's others and those like it kept", guide.slice(-400));
-  for (let i = 0; i < 3 && (await p.evaluate(() => document.getElementById("daySheet").open)); i++) { await p.keyboard.press("Escape"); await wait(p, 700); }
+  // 3. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
+  await p.click('#todoTabs [data-list=""], #todoTabs .td-tab:not([data-list]):not(.add)'); await wait(p, 600); // back to ぜんぶ
 
   // 4. the ToDos and the list as they were; no errors, the real notification server never asked
   const todos = await ls(p, "todos"), lists = await ls(p, "todoLists");

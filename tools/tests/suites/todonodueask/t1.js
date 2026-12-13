@@ -2,6 +2,7 @@
 // even with ToDos that have no 期限, and できることの一覧 no 期限なしを整理する row. その他's others stay (かかる時間をまとめて入れる,
 // リストの成績), and so does 期限切れを片づける's like (not touched here). The ToDos with no 期限 are kept as they were (no 期限,
 // not done). No sideways scroll at 320 wide; no errors; the real notification server never asked. The ToDos are made up
+// (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -40,16 +41,10 @@ async function device(b, width = 393, o = {}) {
   // 1. その他: no 期限なしを整理する with two ToDos of no 期限; かかる時間をまとめて入れる and リストの成績 still
   let m = await menu(p);
   ok(m.length > 0 && !m.some((t) => t.includes("期限なしを整理")), "1. その他: no 期限なしを整理する", m);
-  ok(m.some((t) => t.startsWith("かかる時間をまとめて入れる")) && m.includes("リストの成績") && m.includes("できることの一覧"), "1. その他's others kept", m);
+  ok(m.some((t) => t.startsWith("かかる時間をまとめて入れる")) && m.includes("リストの成績"), "1. その他's others kept", m);
   ok(!(await p.evaluate(() => document.getElementById("todoMenu").open)), "1. その他 closed again");
 
-  // 2. できることの一覧: no 期限なしを整理する; 整理する's others there
-  await p.click("#todoMore"); await wait(p, 400);
-  await p.locator("#todoMenuGroup button", { hasText: "できることの一覧" }).first().click(); await wait(p, 900);
-  const guide = await p.evaluate(() => document.getElementById("tdPanelBody")?.textContent || ""); // hidden parts too
-  ok(guide.length > 0 && !guide.includes("期限なしを整理") && !guide.includes("1件ずつ期限を付けます"), "2. できることの一覧: no 期限なしを整理する");
-  ok(guide.includes("整理する") && guide.includes("かかる時間をまとめて入れる"), "2. its others kept", guide.slice(0, 300));
-  for (let i = 0; i < 3 && (await p.evaluate(() => document.getElementById("daySheet").open)); i++) { await p.keyboard.press("Escape"); await wait(p, 700); }
+  // 2. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
 
   // 3. the ToDos as they were (those with no 期限 still none, not done); no errors, the real notification server never asked
   const todos = await ls(p, "todos");

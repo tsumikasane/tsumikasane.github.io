@@ -3639,9 +3639,7 @@ ul.list > li.td9-show-row { align-items: center; gap: 12px; }
 .phrase.td9-note { color: var(--muted); }
 /* ⑨ つみねこ, with what it says in a bubble */
 /* ⑩ the year's done days, a week a column, scrolled to now */
-/* ③ what ToDo can do */
-ul.td9-guide > li { flex-direction: column; align-items: stretch; gap: 2px; }
-.td9-guide .sub { font-size: var(--t-foot); color: var(--muted); }
+/* (③ what ToDo can do: its list's look gone with できることの一覧, 2026-12-13, tools/REMOVED.md) */
 /* ToDo その10 ①〜⑩ (2026-11-13): ① a heading pressed folds what is under it, its chevron turned down while open */
 #todoList li.dayhead .td10-fold { position: relative; display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; text-align: start; cursor: pointer; }
 #todoList li.dayhead .td10-fold::after { content: ""; position: absolute; inset: -12px -8px; }
@@ -3821,9 +3819,8 @@ ul.list.td22-map > li { gap: 8px; }
 .td22-months { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 0; }
 .td22-month-say { margin-inline-end: 8px; }
 .td22-month-part { color: var(--muted); }
-/* ToDo その21 ①〜⑩ (2026-11-15): ② the guide's field; ③ the turns to come; ④ a list's お知らせ stopped; ⑥ the budget;
+/* ToDo その21 ①〜⑩ (2026-11-15): ② the guide's field (gone with it, 2026-12-13); ③ the turns to come; ④ a list's お知らせ stopped; ⑥ the budget;
    ⑧ a ToDo's story; ⑨ the faces; ⑩ the week's goal */
-.td21-guide-find { margin: 0 0 8px; }
 .td-note.td21-turns { grid-column: 1 / -1; color: var(--muted); } /* (in .form-rows, display: contents, where .full does nothing) */
 .td21-mute { margin-inline-start: 4px; font-size: .85em; }
 .td21-budget { margin: 2px 0 0; font-size: var(--t-sub); color: var(--muted); }
@@ -11969,7 +11966,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       todoSeven ? td7MoreItems(item) : null, // (その7 ① ボード, ② リストの期限)
       todoEight ? td8MoreItems(item) : null, // (その8 ② いつかやるの見直し, ⑩ キーボード)
       item("完了のふりかえり", () => openTdReview(false)), // ⑦
-      item("できることの一覧", () => openTdPanel("guide9", false)), // (その9 ③)
+      // (その9 ③ できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
       td10MoreItems(item), // (その10 ④ 繰り返しのToDo, ⑤ これから届くお知らせ)
       // (その11 ⑨ さっきの操作: taken out at the user's call, 2026-12-06, tools/REMOVED.md)
       todoTwentyFive ? td25MoreItems(item) : null, // (その25 ⑧ 来週やる)
@@ -18653,7 +18650,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // ToDo's 見通し: 週 for 1週間, 月 for 1か月 (the user's call, 2026-12-11: 「「期限カレンダー」を「月」、「週の見通し」を「週」に
     // 変更して」; 週の見通し and 期限カレンダー till then)
     const rel = mode === "day" ? relLabel(calDay) : "";
-    $("sheetTitle").textContent = mode === "calpanel" ? (calPanel === "wx" ? "天気" : calPanel === "tp" ? "あしたの準備" : "授業の時間割") : mode === "tdpanel" ? (tdPanel === "guide9" ? "できることの一覧" : tdPanel === "tmr10" ? "あしたやるを選ぶ" : tdPanel === "rep10" ? "繰り返しのToDo" : tdPanel === "bell10" ? "これから届くお知らせ" : tdPanel === "week" ? (todoFive && td5Month() ? "月" : "週") : todoEight && tdPanel === "some8" ? "いつかやる" : todoSeven && tdPanel === "board" ? "ボード" : todoSeven && tdPanel === "close7" ? "きょうのしめくくり" : todoSix && tdPanel === "week6" ? "今週やる" : tdPanel === "plan" ? "きょうの時間割" : tdPanel === "pick" ? "きょうやるを選ぶ" : tdPanel === "view" ? "絞り込みと並べ方" : tdPanel === "gap" ? "すき間時間" : tdPanel === "split" ? "日に分ける" : tdPanel === "shop" ? "買い物を終える" : "手つかずのToDo") : mode === "tdreview" ? "完了のふりかえり" : mode === "alarm" ? "通知" : mode === "find" ? "予定" : mode === "month" ? "" : mode === "dayp" ? "日付を選ぶ" : mode === "goal" ? "新しい目標" : mode === "plan" ? (planCopy ? "予定を複製" : "予定を追加") : mode === "todo" ? "新しいToDo" : mode === "chart" ? chartTitle()
+    $("sheetTitle").textContent = mode === "calpanel" ? (calPanel === "wx" ? "天気" : calPanel === "tp" ? "あしたの準備" : "授業の時間割") : mode === "tdpanel" ? (tdPanel === "tmr10" ? "あしたやるを選ぶ" : tdPanel === "rep10" ? "繰り返しのToDo" : tdPanel === "bell10" ? "これから届くお知らせ" : tdPanel === "week" ? (todoFive && td5Month() ? "月" : "週") : todoEight && tdPanel === "some8" ? "いつかやる" : todoSeven && tdPanel === "board" ? "ボード" : todoSeven && tdPanel === "close7" ? "きょうのしめくくり" : todoSix && tdPanel === "week6" ? "今週やる" : tdPanel === "plan" ? "きょうの時間割" : tdPanel === "pick" ? "きょうやるを選ぶ" : tdPanel === "view" ? "絞り込みと並べ方" : tdPanel === "gap" ? "すき間時間" : tdPanel === "split" ? "日に分ける" : tdPanel === "shop" ? "買い物を終える" : "手つかずのToDo") : mode === "tdreview" ? "完了のふりかえり" : mode === "alarm" ? "通知" : mode === "find" ? "予定" : mode === "month" ? "" : mode === "dayp" ? "日付を選ぶ" : mode === "goal" ? "新しい目標" : mode === "plan" ? (planCopy ? "予定を複製" : "予定を追加") : mode === "todo" ? "新しいToDo" : mode === "chart" ? chartTitle()
       : mode === "settings" ? (settingsScope === "woMenu" ? "運動のメニュー" : settingsScope === "job" ? "バイトの設定" : "設定") : mode === "rec" ? (recEdit.fresh ? REC_NEW[recEdit.kind].title : REC_EDIT[recEdit.kind].title) : mode === "edit" ? "予定を編集" : (rel ? rel + "・" : "") + fmtMDW(calDay) + (holidayName(calDay) ? "・" + holidayName(calDay) : "");
     // the month picker: no words in the middle of its bar (「月を選ぶ」: taken out at the user's call, 2026-12-03,
     // tools/REMOVED.md); the sheet keeps the name for screen readers alone, as the title it is labelled by
@@ -25014,7 +25011,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 10:04"; // ccf52587 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 10:19"; // 68ab3afb (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -31895,7 +31892,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     renderTdPanel();
   }
   // (その11 ⑨ さっきの操作's panel: taken out at the user's call, 2026-12-06)
-  function renderTdPanel() { if (!sheetEl.open || !tdPanel) return; if (tdPanel === "tmr10") renderTd10Tmr(); else if (tdPanel === "rep10") renderTd10Rep(); else if (tdPanel === "bell10") renderTd10Bell(); else if (tdPanel === "guide9") renderTd9Guide(); else if (tdPanel === "stale") renderTdStale(); else if (tdPanel === "plan") renderTdPlan(); else if (tdPanel === "pick") renderTdPick(); else if (todoFour && tdPanel === "view") renderTd4View(); else if (todoFour && tdPanel === "gap") renderTd4Gap(); else if (todoFour && tdPanel === "split") renderTd4Split(); else if (todoFour && tdPanel === "shop") renderTd4Shop(); else if (todoEight && tdPanel === "some8") renderTd8Some(); else if (todoSeven && tdPanel === "board") renderTd7Board(); else if (todoSeven && tdPanel === "close7") renderTd7Close(); else if (todoSix && tdPanel === "week6") renderTd6Week(); else if (todoFive && td5Month()) renderTd5Cal(); else renderTdWeek(); }
+  function renderTdPanel() { if (!sheetEl.open || !tdPanel) return; if (tdPanel === "tmr10") renderTd10Tmr(); else if (tdPanel === "rep10") renderTd10Rep(); else if (tdPanel === "bell10") renderTd10Bell(); else if (tdPanel === "stale") renderTdStale(); else if (tdPanel === "plan") renderTdPlan(); else if (tdPanel === "pick") renderTdPick(); else if (todoFour && tdPanel === "view") renderTd4View(); else if (todoFour && tdPanel === "gap") renderTd4Gap(); else if (todoFour && tdPanel === "split") renderTd4Split(); else if (todoFour && tdPanel === "shop") renderTd4Shop(); else if (todoEight && tdPanel === "some8") renderTd8Some(); else if (todoSeven && tdPanel === "board") renderTd7Board(); else if (todoSeven && tdPanel === "close7") renderTd7Close(); else if (todoSix && tdPanel === "week6") renderTd6Week(); else if (todoFive && td5Month()) renderTd5Cal(); else renderTdWeek(); }
   // a ToDo pressed there: its own sheet
   function tdPanelEdit(id) { closeSheet(true); openRecEdit("todo", id, false); }
   // ⑧ still to do and not looked at for a long while: past its 期限 two weeks and more, put off three times and more, or
@@ -44940,7 +44937,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   td8Ideas(tdNewSteps); // (⑥ in the new ToDo's form, made before this part ran)
 
   // ---------- ToDo その9 ①〜⑩ (the user's calls, 2026-11-12): what the page shows (①), the row menu by use (②), what ToDo
-  // can do (③), the same ToDo noticed (④), a step's 期限 (⑤), when it will all be done (⑥, taken out 2026-11-23), 元気 (⑦), ひとこと once done
+  // can do (③, taken out 2026-12-13), the same ToDo noticed (④), a step's 期限 (⑤), when it will all be done (⑥, taken out 2026-11-23), 元気 (⑦), ひとこと once done
   // (⑧), and the year's done days (⑩); (⑨, つみねこ on the page, was taken out: the user's call, 2026-11-16; ⑧'s ask as one is
   // done, 2026-11-21). Their state is var or kept in settings, as the page may be drawn before this part has run ----------
   // ① ページに出すもの: each card over the list shown or not (settings td9Show { off: [keys] }); 1日の目標 by its own count
@@ -45002,36 +44999,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }, true);
   todoMenu.addEventListener("close", () => { delete todoMenu.dataset.row; });
 
-  // ③ できることの一覧, from その他: what ToDo can do, and where it is
-  function td9Guide() {
-    return [
-      // (いつものセット, 「新しいToDoの画面。決まった何件かを一度に追加します」: taken out with it, 2026-12-03, tools/REMOVED.md.
-      // 何件もまとめて's 「1行に1件で貼り付け。」 for the new ToDo's name: gone with a ToDo a line, the same day; its row
-      // went with ほかのアプリから取り込む, 2026-12-13. やったこととして記録, 「新しいToDoの画面。予定になかったことも、終えたものとして残せます」: taken out with it,
-      // 2026-12-09)
-      ["追加する", [["新しいToDo", "右上の＋。「あした15時 レポート」のように書くと、期限や時刻も読み取ります"],
-["よく追加するToDo", "新しいToDoの画面。名前が空のとき、よく追加するものがボタンで出ます"], ["入力の欄を選ぶ", "「編集」。使わない欄を新しいToDoの画面から外せます"], ["期限のボタン", "「編集」。あさって・週末・月末なども選べるようにします"]]],
-      ["期限とお知らせ", [["期限・時刻・繰り返し", "ToDoの画面。繰り返しは間隔も自由に決められます"],
-        ["朝のまとめ・夜のお知らせ", "「編集」。その日のToDoを1つの通知で知らせます"], ["通知の静かな時間", "「編集」"], ["アイコンの数字", "「編集」。期限切れときょうの数をホーム画面のアイコンに"], ["これから届くお知らせ", "「その他」。この先7日のお知らせを時刻の順に"], ["その日の混み具合", "期限を選ぶと、その下に出ます"], ["回数で終わる繰り返し", "ToDoの画面の繰り返しの「回数」"], ["時刻までの残り時間", "きょうの時刻つきのToDoの行に出ます"]]],
-      ["きょうの計画", [["きょうやる", "長押し、または「その他」の「きょうやるを選ぶ」。終わる時刻の見込みも出ます"],
-        ["今週やる", "「その他」の「今週やるを選ぶ」"], ["きょうの時間割・すき間時間", "「その他」。空き時間にToDoを並べます"], ["1日の目標", "「編集」"], ["あしたやる", "「その他」の「あしたやるを選ぶ」、または長押し。前の夜に選んでおけます"]]],
-      ["取り組む", []], // (集中する once: 集中タイマー・5分だけ, 1件に集中する画面, 思いついたこと, 集中の音 taken out at the user's call, 2026-11-21)
-      // (整理する's さっきの操作: taken out at the user's call, 2026-12-06)
-      // (リスト・ラベル's 「「編集」。リストは色や順番を決めたり、しまったりできます」: the lists taken out of 編集, 2026-12-09)
-      ["整理する", [["リスト・ラベル", "リストはタブの＋。ラベルは「編集」"], ["絞り込みと並べ方", "探す欄の横のボタン。自分の絞り込みも作れます"],
-        ["並べ替え", "長押しして上下に動かす"], ["ボード", "「その他」"], ["あとで・いつかやる", "長押し"], ["返事待ち・人に頼む", "長押し"],
-        ["順番", "長押しの「このあとにやるToDoを追加」、またはToDoの画面の「前のToDo」"], ["サブタスク", "ToDoの画面。サブタスクごとに期限も付けられます"],
-        ["やめた", "長押しの「やめる」。削除しないで残します"], ["手つかずの見直し", "「その他」"], ["ページに出すもの", "「編集」。一覧の上のカードを出す・出さないを選べます"], ["区切りをたたむ", "一覧の見出し（きょう・これから・完了など）を押す"], ["サブタスクの並べ替え", "ToDoの画面のサブタスクの「並べ替える」"], ["右にスワイプで完了", "行を右にスワイプして離します。「編集」でオフにもできます"], ["まとめ方", "探す欄の横のボタン。リスト・ラベル・場所で分けます"], ["売り場ごと", "買い物リストで。長押しの「売り場を変える」で直せます"], ["繰り返しのToDo", "「その他」。間隔・次の回・連続をまとめて"]]],
-      ["ふりかえる", [["完了のふりかえり", "「その他」。週・月の数、はかどる時間帯、この1年"], ["経過メモ", "ToDoの画面。日付つきで書き足せます"],
-        ["終えたときのひとこと", "長押しの「ひとことを書く」、またはToDoの画面"], ["繰り返しの連続", "ToDoの画面"], ["終えた日を変える", "長押し、または完了したToDoの画面"]]],
-      // (ほかとつなぐ's 文字で送る: taken out with it at the user's call, 2026-12-06)
-      ["ほかとつなぐ", [["予定にする", "ToDoの画面"], ["勉強・家計簿とつなぐ", "ToDoの画面"], ["場所と地図", "ToDoの画面"], ["予定にしたToDo", "予定にした時刻が行に出ます。予定の画面からToDoも開けます"]]],
-    ];
-  }
-  function renderTd9Guide() {
-    setChildren($("tdPanelBody"), el("p", { class: "group-foot td-panel-lead" }, "ToDoでできることと、どこから使えるかです。"),
-      td9Guide().flatMap(([head, rows]) => [el("h3", { class: "group-head" }, head), el("ul", { class: "list card td9-guide" }, rows.map(([name, where]) => el("li", {}, el("strong", {}, name), el("span", { class: "sub" }, where))))]));
-  }
+  // (③ できることの一覧, from その他: what ToDo could do and where it was, with the rows each part after added to it:
+  // taken out at the user's call, 2026-12-13, tools/REMOVED.md. What it listed stays as it is)
 
   // ④ the new ToDo's name the same as one still to do (letters folded): said under it, with that one a press away
   function td9DupSync() {
@@ -46071,17 +46040,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   };
   const td12HeadBase = syncSheetHead;
   syncSheetHead = function () { td12HeadBase(); if (todoTwelve && TD12_PANELS[tdPanel] && sheetMode() === "tdpanel") $("sheetTitle").textContent = TD12_PANELS[tdPanel][0]; };
-  const td12GuideBase = td9Guide;
-  td9Guide = function () {
-    const g = td12GuideBase();
-    if (!todoTwelve) return g;
-    const add = (head, rows) => { const x = g.find(([h]) => h === head); if (x) x[1].push(...rows); else g.push([head, rows]); };
-    add("整理する", [["いちばん上に固定", "長押し。一覧のいちばん上の「固定」に出ます"], ["期限切れを片づける", "「その他」。1件ずつ、きょう・あした・期限なしなどに"] /* (「「編集」で、毎朝きょうに持ち越すことも」: gone with ⑩, 2026-12-01) */, ["関連するToDo", "ToDoの画面、または長押し"]]);
-    add("取り組む", [["数えるToDo", "ToDoの画面の「数える」。一覧の＋1で進めて、その回数で完了します"]]);
-    add("ふりかえる", [["ToDoの記録", "「その他」。自己ベストの日や週、続けて終えた日"]]); // (最近開いたToDo's row: gone with ⑥, 2026-12-06)
-    // (ほかとつなぐ's 印刷 (「「その他」。一覧を紙やPDFにできます」): taken out with ⑦ at the user's call, 2026-12-06)
-    return g;
-  };
+  // (its rows for できることの一覧: gone with it, 2026-12-13)
+
 
   // the forms: ④ 数える and ⑧ in a ToDo's sheet (④ was in the new ToDo's form too, till the user's call of 2026-11-19). (⑥,
   // the sheet noted as opened: taken out with it at the user's call, 2026-12-06)
@@ -46299,17 +46259,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   };
   const td13HeadBase = syncSheetHead;
   syncSheetHead = function () { td13HeadBase(); if (todoThirteen && TD13_PANELS[tdPanel] && sheetMode() === "tdpanel") $("sheetTitle").textContent = TD13_PANELS[tdPanel][0]; };
-  const td13GuideBase = td9Guide;
-  td9Guide = function () {
-    const g = td13GuideBase();
-    if (!todoThirteen) return g;
-    const add = (head, rows) => { const x = g.find(([h]) => h === head); if (x) x[1].push(...rows); else g.push([head, rows]); };
-    add("期限とお知らせ", [["時間をおいて知らせる", "長押し。30分後・1時間後・今夜・あしたの朝など"]]);
-    add("整理する", [["ひみつのToDo", "長押し。一覧では名前を隠します"], ["名前を分ける", "長押し。「牛乳、卵、パン」を3件に"], ["リストなしの整理", "「その他」"]]); // (同じ名前: gone with ⑦, 2026-12-13) // (文字の大きさ: gone with ④, and 長く手つかずをいつかやるへ with ⑨, 2026-12-01)
-    add("ふりかえる", [["節目のお祝い", "10・50・100件目…の完了で紙ふぶき。「ToDoの記録」に次の節目"]]);
-    add("ほかとつなぐ", [["このToDoを送る", "長押し。1件をLINEなどに"]]);
-    return g;
-  };
+  // (its rows for できることの一覧: gone with it, 2026-12-13)
+
   // (その12's 印刷, which said ひみつ as such: taken out with it at the user's call, 2026-12-06; its reading out went,
   // 2026-11-24)
   // after the list is drawn: ③ the secret ones hidden (⑧ the theme: taken out, 2026-11-26; ④ its size and ⑨ the check:
@@ -46685,18 +46636,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   };
   const td14HeadBase = syncSheetHead;
   syncSheetHead = function () { td14HeadBase(); if (todoFourteen && tdPanel === "rev14" && sheetMode() === "tdpanel") $("sheetTitle").textContent = "週のふりかえり"; };
-  const td14GuideBase = td9Guide;
-  td9Guide = function () {
-    const g = td14GuideBase();
-    if (!todoFourteen) return g;
-    const add = (head, rows) => { const x = g.find(([h]) => h === head); if (x) x[1].push(...rows); else g.push([head, rows]); };
-    add("追加する", [["字下げでサブタスク", "新しいToDoの画面。行の頭を空白で下げると、上の行のサブタスクに"], ["もう一度やる", "完了したToDoの長押し"]]);
-    add("きょうの計画", [["空いている日に入れる", "長押し。ToDoと予定が少ない日を3つ出します"], ["サブタスクに期限を割り振る", "ToDoの画面のサブタスクの下"]]);
-    add("整理する", [["リストのメモ・リストを複製", "リストを開いて「その他」"]]);
-    add("ふりかえる", [["繰り返しの記録", "繰り返しのToDoの画面。終えた日をカレンダーで"], ["やった時間を足す", "長押し。タイマーなしでやった時間を"], ["週のふりかえり", "「その他」。1週間を順番に見直します"] /* (「「編集」でお知らせも」: gone with it, 2026-12-01) */]);
-    add("ほかとつなぐ", [["きょうやったことを送る", "「その他」。終えたToDoとあしたのToDoを文字で"]]);
-    return g;
-  };
+  // (its rows for できることの一覧: gone with it, 2026-12-13)
+
   // after the list is drawn: ⑤ the list's memo over it
   const td14RenderBase = renderTodos;
   renderTodos = function () { td14RenderBase(); if (todoFourteen) draw(td14MemoSync); };
@@ -46934,17 +46875,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       l ? item(`「${clip(l.name, 12)}」をほかのリストにまとめる`, () => td15MergeAsk(todoLists.get(l.id))) : null];
   }
   // (the panels of ④ level15 and ⑨ trend15, and their titles over the sheet: taken out with them, 2026-12-09)
-  const td15GuideBase = td9Guide;
-  td9Guide = function () {
-    const g = td15GuideBase();
-    if (!todoFifteen) return g;
-    const add = (head, rows) => { const x = g.find(([h]) => h === head); if (x) x[1].push(...rows); else g.push([head, rows]); };
-    add("期限とお知らせ", [["祝日はとばす", "ToDoの画面の繰り返しの下"], ["予定と重なる", "時刻のあるToDoの画面と一覧に出ます"]]);
-    add("きょうの計画", [["見積もりのくせ", "かかる時間を選ぶと、これまでのくせから"]]);
-    add("整理する", [["おすすめ順", "探す欄の横のボタンの「並べ方」"], ["リストをまとめる", "リストを開いて「その他」"], ["つづきを追加", "「1章」「第3回」のように番号のあるToDoの長押し"]]);
-    // (ふりかえる's 残りの推移: taken out with ⑨, 2026-12-09)
-    return g;
-  };
+  // (its rows for できることの一覧: gone with it, 2026-12-13)
+
   // (after the list was drawn: ①'s line over it, gone with ①, 2026-12-13)
 
   // the forms: ② under 繰り返し, ③ under the time, ⑧ under かかる時間 (③⑧ in a ToDo's sheet alone since 2026-11-19: the new
@@ -47187,18 +47119,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       t.done ? null : item(t.from ? `頼んだ人を変える（${clip(t.from, 8)}）` : "頼まれごとにする（だれから）", () => td16FromAsk(t)),
       t.done && t.from ? item(`終わったと伝える（${clip(t.from, 8)}）`, () => td16Tell(t)) : null];
   }
-  const td16GuideBase = td9Guide;
-  td9Guide = function () {
-    const g = td16GuideBase();
-    if (!todoSixteen) return g;
-    const add = (head, rows) => { const x = g.find(([h]) => h === head); if (x) x[1].push(...rows); else g.push([head, rows]); };
-    add("期限とお知らせ", [["期限の記録", "ToDoの画面の期限の下。いつ、どこへ動かしたか"], ["期限を文字で決める", "長押し。「金曜」「11/20」「あした15時」など"], ["次のバイトの前にする", "長押し"]]);
-    add("追加する", [["メモからサブタスク", "メモの下の「メモの行をサブタスクにする」"]]); // (ひな形からリスト: taken out, 2026-12-10)
-    add("整理する", [["左スワイプのボタン", "「編集」。きょう・あしたのかわりに、週末・いつかやる・削除なども"], ["頼まれごと", "長押し。だれからかを残して、終わったら伝えられます"]]);
-    add("ふりかえる", [["リストをぜんぶ終えたら", "紙ふぶきと、リストをしまうボタン"]]);
-    add("ほかとつなぐ", [["雨の日の外出", "場所のあるToDoの期限の日に雨が降りそうなら、一覧に☔"]]);
-    return g;
-  };
+  // (its rows for できることの一覧: gone with it, 2026-12-13)
+
   // after the list is drawn: ④ the swipe's buttons
   const td16RenderBase = renderTodos;
   renderTodos = function () { td16RenderBase(); if (todoSixteen) draw(td16Swipes); };
@@ -47490,17 +47412,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   };
   const td17HeadBase = syncSheetHead;
   syncSheetHead = function () { td17HeadBase(); if (todoSeventeen && TD17_PANELS[tdPanel] && sheetMode() === "tdpanel") $("sheetTitle").textContent = TD17_PANELS[tdPanel][0]; };
-  const td17GuideBase = td9Guide;
-  td9Guide = function () {
-    const g = td17GuideBase();
-    if (!todoSeventeen) return g;
-    const add = (head, rows) => { const x = g.find(([h]) => h === head); if (x) x[1].push(...rows); else g.push([head, rows]); };
-    add("ほかとつなぐ", [["授業ごとのToDo・予定の準備", "「その他」。授業の次の回と宿題、予定の前の日までの準備"], ["この1週間にやったこと", "「その他」。日ごとに文字で送れます"]]);
-    add("整理する", [["リストの決まり", "リストを開いて「その他」。新しいToDoに期限・ラベルを"], ["最近探した言葉", "探す欄を押すと、下に出ます"]]);
-    add("きょうの計画", [["かかる時間をまとめて入れる", "「その他」"], ["いつかやるから1つ", "「その他」。おまかせで1つ出します"]]);
-    add("ふりかえる", [["リストの成績", "「その他」。終えるまでの日数など"]]);
-    return g;
-  };
+  // (its rows for できることの一覧: gone with it, 2026-12-13)
+
 
   // the forms: ③ the note under the new form's lists
   function td17InitForms() {
@@ -47741,16 +47654,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   };
   const td18HeadBase = syncSheetHead;
   syncSheetHead = function () { td18HeadBase(); if (todoEighteen && TD18_PANELS[tdPanel] && sheetMode() === "tdpanel") $("sheetTitle").textContent = TD18_PANELS[tdPanel][0]; };
-  const td18GuideBase = td9Guide;
-  td9Guide = function () {
-    const g = td18GuideBase();
-    if (!todoEighteen) return g;
-    const add = (head, rows) => { const x = g.find(([h]) => h === head); if (x) x[1].push(...rows); else g.push([head, rows]); };
-    add("取り組む", [["はかる", "長押しの「はかり始める」。終えたら、かかった時間を足します"], ["次にやるサブタスク", "「その他」"]]);
-    add("整理する", [["探す条件", "探す欄に「#ラベル」「@リスト」「期限:きょう」「時間:30」"], ["チェックリストを毎朝リセット", "チェックリストを開いて「その他」"], ["人ごとのToDo", "「その他」"], ["コンパクトに表示する", "「その他」"]]);
-    add("ふりかえる", [["完了カレンダー", "「その他」。日を押すと、その日に終えたToDo"], ["前回のこと", "繰り返しのToDoの画面。前回のひとことと経過メモ"]]);
-    return g;
-  };
+  // (its rows for できることの一覧: gone with it, 2026-12-13)
+
   // after the list is drawn: ④ its look, ⑦ the conditions' line, ③ the morning's reset
   const td18RenderBase = renderTodos;
   renderTodos = function () { td18RenderBase(); if (!todoEighteen) return; td18CompactSync(); draw(td18OpsLine); setTimeout(td18CkCheck, 600); };
@@ -48085,18 +47990,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   };
   const td19HeadBase = syncSheetHead;
   syncSheetHead = function () { td19HeadBase(); if (todoNineteen && TD19_PANELS[tdPanel] && sheetMode() === "tdpanel") $("sheetTitle").textContent = TD19_PANELS[tdPanel][0]; };
-  const td19GuideBase = td9Guide;
-  td9Guide = function () {
-    const g = td19GuideBase();
-    if (!todoNineteen) return g;
-    const add = (head, rows) => { const x = g.find(([h]) => h === head); if (x) x[1].push(...rows); else g.push([head, rows]); };
-    add("期限とお知らせ", [["予定のあとに知らせる", "長押し。きょう・あしたの授業・予定・バイトが終わる時刻に"], ["期限まで毎日知らせる", "長押し。3日前か1週間前から、毎朝"]]);
-    add("きょうの計画", [["1日あたりの目安", "かかる時間と期限から、1日にやる時間を行に"], ["期限までのバー", "「その他」。3週間の見通しをバーで"], ["繰り返しをまとめて休む", "「その他」。旅行やテストのあいだ"]]);
-    add("整理する", [["探す条件のボタン", "探す欄を押すと、条件のボタンが出ます"], ["リストの絵文字", "リストを開いて「その他」"], ["いっしょにやる人", "長押し。人ごとのToDoにも"]]);
-    add("ふりかえる", [["ひとことの一覧", "「その他」。終えたときのひとことを新しい順に"]]);
-    add("ほかとつなぐ", [["これからかかるお金", "「その他」。金額のあるToDoと買い物の値段"]]);
-    return g;
-  };
+  // (its rows for できることの一覧: gone with it, 2026-12-13)
+
   // ⑤ on the tabs as they are drawn
   const td19TabsBase = renderTodoTabs;
   renderTodoTabs = function () { td19TabsBase(); if (todoNineteen) td19TabEmos(); };
@@ -48391,18 +48286,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   };
   const td20HeadBase = syncSheetHead;
   syncSheetHead = function () { td20HeadBase(); if (todoTwenty && TD20_PANELS[tdPanel] && sheetMode() === "tdpanel") $("sheetTitle").textContent = TD20_PANELS[tdPanel][0]; };
-  const td20GuideBase = td9Guide;
-  td9Guide = function () {
-    const g = td20GuideBase();
-    if (!todoTwenty) return g;
-    const add = (head, rows) => { const x = g.find(([h]) => h === head); if (x) x[1].push(...rows); else g.push([head, rows]); };
-    add("期限とお知らせ", [["前の晩のまとめ", "「編集」。あした期限のToDoを前の晩に"]]);
-    add("きょうの計画", [["今月やる", "長押し。「その他」で今月の進み具合と、先月の残り"]]);
-    add("整理する", [["ほかのToDoのサブタスクにする", "長押し"], ["名前の#タグ", "名前やメモに「#課題」。探す欄・タグの一覧で"], ["保存した探し方", "探す欄を押して「＋ この探し方を保存」"]]);
-    add("ふりかえる", [["時間の使いかた", "「その他」。リスト・ラベルごとのやった時間"]]);
-    add("ほかとつなぐ", [["次に会う日", "人の名前のあるToDoに、その人と会う予定の日"], ["返事をうながす", "長押し。返事待ちのToDoで、送る文を作ります"]]);
-    return g;
-  };
+  // (its rows for できることの一覧: gone with it, 2026-12-13)
+
   // ① worked out afresh each time the list is drawn
   const td20RenderBase = renderTodos;
   renderTodos = function () { td20MeetCache = null; td20RenderBase(); };
@@ -48411,12 +48296,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   todoTwenty = true;
 
   // ---------- ToDo その21 ①〜⑩ (the user's calls, 2026-11-15): the screen kept on while focusing (①), the guide looked
-  // through (②), a repeat's turns to come (③), a list's お知らせ stopped (④), old done ones tidied away (⑤), a 買い物リスト's
+  // through (②, gone with できることの一覧, 2026-12-13), a repeat's turns to come (③), a list's お知らせ stopped (④), old done ones tidied away (⑤), a 買い物リスト's
   // budget (⑥), the steps of the last of a name (⑦), a ToDo's story (⑧), how it felt once done (⑨), and a week's goal
   // (⑩); ① was taken out at the user's call, 2026-11-21. Function declarations and var, as the page may draw before this
   // runs ----------
   var todoTwentyOne = false;
-  var td21GuideQ = "", td21GuideFocus = false, td21LogId = "";
+  var td21LogId = "";
   // kept with the account (td21): ⑩ how many to finish a week (0: none)
   const TD21_WEEK = [10, 15, 20, 30, 40];
   function td21Set() { const v = settings.get("td21") || {}; return { week: TD21_WEEK.includes(v.week) ? v.week : 0 }; }
@@ -48424,30 +48309,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ① 集中しているあいだは画面を消さない: taken out at the user's call (2026-11-21, tools/REMOVED.md). Its own on this device (td21Wake) stays, unused
 
-  // ② できることを探す: a field over できることの一覧; the words typed keep the rows holding them (the name or where it is),
-  // and the headings over them
-  function td21GuideFilter() {
-    const body = $("tdPanelBody"), words = foldText(td21GuideQ).split(/\s+/).filter(Boolean);
-    let n = 0;
-    for (const ul of body.querySelectorAll("ul.td9-guide")) {
-      let any = false;
-      for (const li of ul.children) { const hit = !words.length || words.every((w) => foldText(li.textContent).includes(w)); li.hidden = !hit; if (hit) { any = true; n++; } }
-      ul.hidden = !any;
-      if (ul.previousElementSibling?.matches("h3")) ul.previousElementSibling.hidden = !any;
-    }
-    const none = $("td21GuideNone");
-    if (none) none.hidden = !!n;
-  }
-  function td21GuideFind() {
-    const body = $("tdPanelBody");
-    if (!body || $("td21GuideFind")) return;
-    const input = el("input", { type: "search", id: "td21GuideFind", placeholder: "できることを探す", "aria-label": "できることを探す", autocomplete: "off", value: td21GuideQ,
-      oninput: (ev) => { td21GuideQ = ev.target.value; td21GuideFilter(); }, onfocus: () => { td21GuideFocus = true; }, onblur: () => { td21GuideFocus = false; } });
-    body.prepend(el("div", { class: "rec-search td21-guide-find" }, icon("search", 18), input));
-    body.append(el("p", { class: "group-foot", id: "td21GuideNone", hidden: true }, "見つかりません。ほかの言葉で探してください。"));
-    td21GuideFilter();
-    if (td21GuideFocus) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
-  }
+  // (② できることを探す, the field over できることの一覧: gone with it at the user's call, 2026-12-13, tools/REMOVED.md)
 
   // ③ これからの回: in a repeat's sheet (not one counted from the day it is done), under its repeat, its next five turns as
   // kept (祝日はとばす and いつまで too); its repeat or 期限 changed there, it says to save first
@@ -48636,12 +48498,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const td21SettingsBase = renderTd11Settings;
   renderTd11Settings = function () { td21SettingsBase(); if (todoTwentyOne) renderTd21Settings(); };
 
-  // the panels (②'s and ⑧'s), a row's menu, その他, the guide, ④ on the alarms and the tabs, ③ in the sheet
+  // the panel (⑧'s; ② gone with できることの一覧, 2026-12-13), a row's menu, その他, ④ on the alarms and the tabs, ③ in the sheet
   const td21PanelBase = renderTdPanel;
   renderTdPanel = function () {
     if (todoTwentyOne && sheetEl.open && tdPanel === "story21") { renderTd21Story(); return; }
     td21PanelBase();
-    if (todoTwentyOne && sheetEl.open && tdPanel === "guide9") td21GuideFind();
   };
   const td21HeadBase = syncSheetHead;
   syncSheetHead = function () { td21HeadBase(); if (todoTwentyOne && tdPanel === "story21" && sheetMode() === "tdpanel") $("sheetTitle").textContent = "このToDoの歩み"; };
@@ -48655,18 +48516,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       l && todoFour && td4ShopOn(l.id) ? item(num(l.budget) > 0 ? `「${clip(l.name, 12)}」の予算（${fmtYen(l.budget)}）` : `「${clip(l.name, 12)}」の予算を決める`, () => td21BudgetAsk(todoLists.get(l.id))) : null,
       old ? item(`古い完了を片づける（3か月より前 ${old} 件）`, () => td21TidyAsk()) : null];
   }
-  const td21GuideBase = td9Guide;
-  td9Guide = function () {
-    const g = td21GuideBase();
-    if (!todoTwentyOne) return g;
-    const add = (head, rows) => { const x = g.find(([h]) => h === head); if (x) x[1].push(...rows); else g.push([head, rows]); };
-    add("期限とお知らせ", [["リストのお知らせを止める", "リストを開いて「その他」"], ["繰り返しのこれからの回", "繰り返しのToDoの画面。次の5回"]]);
-    add("きょうの計画", [["1週間の目標", "「編集」。目標のカードに今週の数"]]);
-    add("整理する", [["古い完了を片づける", "「その他」。3か月・半年・1年より前"], ["前回のサブタスクも入れる", "新しいToDoの「前に使った」から選ぶと"], ["できることを探す", "この一覧の上の欄"]]);
-    add("ふりかえる", [["このToDoの歩み", "長押し。追加・期限の変更・経過メモ・完了を順に"], ["終えたときの気分", "完了したToDoの長押し"]]);
-    add("ほかとつなぐ", [["買い物リストの予算", "買い物リストを開いて「その他」"]]);
-    return g;
-  };
+  // (its rows for できることの一覧: gone with it, 2026-12-13)
+
   const td21AlarmBase = alarmTimes;
   alarmTimes = function (now = Date.now()) { const out = td21AlarmBase(now); return todoTwentyOne ? td21Unmuted(out) : out; };
   const td21TabsBase = renderTodoTabs;
@@ -49143,16 +48994,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return [td22CmpGroups().length ? item("2つずつくらべて並べる", () => { td22Cmp = null; openTdPanel("cmp22", false); }) : null,
       ps.length >= 2 ? item(`寄るところを地図で（${ps.length} か所）`, () => { td22MapPick = null; td22MapOrder = null; openTdPanel("map22", false); }) : null];
   }
-  const td22GuideBase = td9Guide;
-  td9Guide = function () {
-    const g = td22GuideBase();
-    if (!todoTwentyTwo) return g;
-    const add = (head, rows) => { const x = g.find(([h]) => h === head); if (x) x[1].push(...rows); else g.push([head, rows]); };
-    add("期限とお知らせ", [["繰り返す月", "繰り返しのToDoの画面。花粉の薬は2〜4月のように、季節だけ"]]);
-    add("整理する", [["くらべて並べる", "「その他」。2つずつ、どちらを先にやるかを選ぶと、その順に"], ["サブタスクを終えた日", "ToDoの画面と、長押しの「このToDoの歩み」"]]);
-    add("ほかとつなぐ", [["サブタスクを買い物リストに", "長押し。買うと、元のサブタスクにもチェック"], ["前回の値段", "買い物リストの行と、ToDoの画面の値段の下"], ["寄るところを地図で", "「その他」。場所のあるToDoを、順に回る経路で"]]);
-    return g;
-  };
+  // (its rows for できることの一覧: gone with it, 2026-12-13)
+
   const td22PartsBase = td12Parts;
   td12Parts = function (t) { const out = td22PartsBase(t); return todoTwentyTwo ? [...out, ...td22MonthParts(t)] : out; };
   const td22ShopPartsBase = td4RowParts;
@@ -49529,17 +49372,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       td23DayItems().length ? item("きょうのToDoを画像で送る", () => td23Picture()) : null,
       ss.length >= 2 ? item("見出しの順番を変える", () => openTdPanel("secs23", false)) : null];
   }
-  const td23GuideBase = td9Guide;
-  td9Guide = function () {
-    const g = td23GuideBase();
-    if (!todoTwentyThree) return g;
-    const add = (head, rows) => { const x = g.find(([h]) => h === head); if (x) x[1].push(...rows); else g.push([head, rows]); };
-    add("追加する", [["@リスト名", "新しいToDoの名前に「@大学」のように書くと、そのリストに"], ["片手で追加", "スマホでは右下の＋。「編集」で出さないようにも"]]);
-    add("整理する", [["行に出すもの", "「その他」。一覧の行に出す情報を選べます"], ["リストの見出し", "リストのToDoの長押し。見出しごとにまとまります"], ["サブタスクをぜんぶ終えたら完了", "「編集」"]]);
-    add("きょうの計画", [["期間で見る", "「その他」。開始日から期限までを、4週間の帯で"]]);
-    add("ほかとつなぐ", [["運動とつなぐ", "ToDoの画面の「運動に記録」。終えたら運動に"], ["きょうのToDoを画像で送る", "「その他」"]]);
-    return g;
-  };
+  // (its rows for できることの一覧: gone with it, 2026-12-13)
+
   const td23PartsBase = td12Parts;
   td12Parts = function (t) {
     const out = td23PartsBase(t), m = todoTwentyThree && !t.done ? td23MoveOf(t) : "";
@@ -49785,15 +49619,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return [td24Chains().length ? item("つながりで見る（順番のあるToDo）", () => openTdPanel("chain24", false)) : null,
       n ? item(`使っていないリスト・ラベル（${n}）`, () => openTdPanel("idle24", false)) : null];
   }
-  const td24GuideBase = td9Guide;
-  td9Guide = function () {
-    const g = td24GuideBase();
-    if (!todoTwentyFour) return g;
-    const add = (head, rows) => { const x = g.find(([h]) => h === head); if (x) x[1].push(...rows); else g.push([head, rows]); };
-    add("追加する", [["かかる時間を名前から", "新しいToDoの名前の最後に「30分」「1時間半」"]]); // (よく使う時刻 went with the new ToDo's 時刻, 2026-11-19)
-    add("整理する", [["やりたい度", "いつかやるの長押し。★の多い順に並びます"], ["ToDoの絵文字", "長押しの「絵文字を付ける」"], ["つながりで見る", "「その他」。順番のあるToDoを図で"], ["使っていないリスト・ラベル", "「その他」。しまう・削除する"]]);
-    return g;
-  };
+  // (its rows for できることの一覧: gone with it, 2026-12-13)
+
   const td24PartsBase = td12Parts;
   td12Parts = function (t) {
     const out = td24PartsBase(t);
@@ -50074,16 +49901,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return [item(td25Again(t) ? "次の期限を聞くのをやめる" : "終えたら次の期限を聞く（そのつど）", () => td25SetAgain(t, !td25Again(t)))];
   }
   function td25MoreItems(item) { return [todoSix ? item((() => { const n = todos.items.filter(td25InNext).length; return n ? `来週やるを選ぶ（${n} 件）` : "来週やるを選ぶ"; })(), () => openTdPanel("next25", false)) : null]; }
-  const td25GuideBase = td9Guide;
-  td9Guide = function () {
-    const g = td25GuideBase();
-    if (!todoTwentyFive) return g;
-    const add = (head, rows) => { const x = g.find(([h]) => h === head); if (x) x[1].push(...rows); else g.push([head, rows]); };
-    add("きょうの計画", [["来週やる", "長押し、または「その他」。来週になると今週やるに"]]);
-    add("期限とお知らせ", [["終えたら次を決める", "長押し。終えたときに次の期限を聞きます（そのつどの繰り返し）"]]);
-    add("整理する", [["サブタスクのかかる時間", "サブタスクの名前の最後に「30分」。のこりの時間が出ます"], ["完了基準", "ToDoの画面の名前の下"]]);
-    return g;
-  };
+  // (its rows for できることの一覧: gone with it, 2026-12-13)
+
   const td25PartsBase = td12Parts;
   td12Parts = function (t) {
     const out = td25PartsBase(t);

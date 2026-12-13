@@ -3,6 +3,7 @@
 // (kept: it opens the new ToDo). 追加 puts the ToDo in to do, as ever: said so, in すべて, not in 完了. Kept: the ToDos
 // done before (those it put in were done ToDos like these), in 完了. できることの一覧 has no やったこととして記録 row, the
 // rows beside it kept. No sideways scroll at 320 wide; no errors; the real notification server never asked
+// (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
 const { chromium } = require("playwright");
 const { URL0, P, phone, seed } = require("./lib");
 let fails = 0;
@@ -81,14 +82,7 @@ async function device(b, width = 393) {
   await p.fill("#todoText", ""); await wait(p, 200);
   await close(p);
 
-  // 6. できることの一覧: no やったこととして記録 row; those beside it kept
-  await items(p);
-  await p.locator("#todoMenuGroup button", { hasText: "できることの一覧" }).first().click(); await wait(p, 800);
-  const g = await p.evaluate(() => [...document.querySelectorAll(".td9-guide li strong")].map((x) => x.textContent.trim()));
-  const page = await p.evaluate(() => document.getElementById("tdPanelBody").innerText);
-  ok(g.length > 10 && !g.includes(GONE) && !page.includes(GONE) && ["新しいToDo", "よく追加するToDo"].every((w) => g.includes(w)),
-    "6. できることの一覧: no やったこととして記録; 新しいToDo・よく追加するToDo kept (何件もまとめて: gone with ほかのアプリから取り込む, 2026-12-13)", g);
-  await close(p);
+  // 6. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   ok(!p.errs.length && !p.real.length, "6. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // 7. 320 wide: a name typed in the new ToDo, none there, no sideways scroll

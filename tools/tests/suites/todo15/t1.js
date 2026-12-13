@@ -123,7 +123,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await hold(p, "c");
   ok(!(await items(p)).some((w) => w.includes("集中")), "⑦ not in a row's menu", await items(p));
   await p.keyboard.press("Escape"); await p.waitForTimeout(300);
-  ok(!(await W(p, "guide")).includes("時間を決めて集中する"), "⑦ nor in the guide");
+  // (the guide: できることの一覧 taken out at the user's call, 2026-12-13, tools/REMOVED.md)
 
   // ---- ⑧ 見積もりのくせ (three done taking 1.5 times as long)
   for (const [i, m, f] of [["x1", 30, 45], ["x2", 60, 90], ["x3", 20, 30]]) await W(p, "add", { id: i, text: `前の${i}`, done: true, doneAt: T("2026-11-09", "20:00"), mins: m, focus: f, createdAt: T("2026-11-08", "09:00") });
@@ -167,9 +167,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(!(await items(p)).some((x) => x.startsWith("つづき")), "⑩ not for a name with no number");
   await p.click("#todoMenuNo"); await p.waitForTimeout(300);
 
-  ok((await W(p, "guide")).includes("祝日はとばす") && (await W(p, "guide")).includes("見積もりのくせ"), "the guide says them");
-  ok(!(await W(p, "guide")).includes("残りの推移"), "⑨ not in the guide (taken out, 2026-12-09)");
-  ok(!(await W(p, "guide")).includes("混んでいる日をならす"), "④ not in the guide (taken out, 2026-12-09)");
+  // (the guide: できることの一覧 taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   ok(!p.errs.length, "no errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

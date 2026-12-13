@@ -54,16 +54,11 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(!(await p.$("#td21WakeOn")) && !(await p.$("#tdFmAwayOn")), "① not in ToDo's 編集, nor 離れたら記録する");
   await closeSheet(p);
 
-  // ---- ② できることを探す
-  await menu(p, "できることの一覧");
-  ok((await p.locator("#td21GuideFind").count()) === 1, "② a field over できることの一覧");
-  const all = await p.locator(".td9-guide li:visible").count();
-  await p.fill("#td21GuideFind", "お知らせを止める"); await p.waitForTimeout(300);
-  const hit = await p.evaluate(() => [...document.querySelectorAll(".td9-guide li")].filter((li) => !li.hidden).map((li) => li.querySelector("strong").textContent));
-  ok(!hit.includes("お知らせを止める") && hit.includes("リストのお知らせを止める") && hit.length < all && hit.length <= 4, "② narrowed to the rows with the words (その15 ①'s お知らせを止める: gone, 2026-12-13)", hit);
-  await p.fill("#td21GuideFind", "ぜったいにないことば"); await p.waitForTimeout(300);
-  ok(await p.isVisible("#td21GuideNone"), "② none: said so");
-  await closeSheet(p);
+  // ---- ② できることを探す: gone with できることの一覧 at the user's call, 2026-12-13 (tools/REMOVED.md): not in その他
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const it2 = await items(p);
+  ok(it2.length > 0 && !it2.some((x) => x.includes("できることの一覧")) && !(await p.$("#td21GuideFind")), "② no できることの一覧 in その他, nor its field", it2);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
 
   // ---- ③ 繰り返しのこれからの回
   await W(p, "edit", "r1"); await p.waitForTimeout(900);
@@ -145,9 +140,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(st.n === 10 && st.got >= 1, "⑩ kept, this week's counted", st);
   ok(await p.isVisible("#td21Week") && (await txt(p, "#td21Week")).startsWith(`今週の目標${st.got}/10`), "⑩ on the goal's card", await txt(p, "#td21Week"));
 
-  // ---- the guide
-  const g = await W(p, "guide");
-  ok(!g.includes("集中中は画面を消さない") && ["できることを探す", "繰り返しのこれからの回", "リストのお知らせを止める", "古い完了を片づける", "買い物リストの予算", "前回のサブタスクも入れる", "このToDoの歩み", "終えたときの気分", "1週間の目標"].every((w) => g.includes(`"${w}"`)), "the guide has them");
+  // ---- (the guide: できることの一覧 taken out at the user's call, 2026-12-13, tools/REMOVED.md)
 
   ok(!p.errs.length, "no errors", p.errs);
   await b.close();

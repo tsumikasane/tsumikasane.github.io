@@ -5,6 +5,7 @@
 // the list as they were. No sideways scroll at 320 wide; no errors; the real notification server never asked. (その他's
 // 並べ替える (≡, 終わる), checked here as kept till then: taken off at the user's call, 2026-12-09, a row held down and
 // moved instead, suites/todoholdsort; a row held down here, alone under its heading: its menu at once, without 選択して)
+// (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -60,7 +61,7 @@ async function device(b, width = 393) {
   // 1. その他: no 選択して、まとめて変える; the others kept (並べ替える: taken off, 2026-12-09)
   let m = await menu(p);
   ok(m.length > 10 && !gone(m), "1. その他: no 選択して、まとめて変える", m);
-  ok(["完了のふりかえり", "できることの一覧"].every((w) => m.includes(w)) && !m.includes("並べ替える"), "1. the others kept (並べ替える taken off, 2026-12-09)", m);
+  ok(["完了のふりかえり"].every((w) => m.includes(w)) && !m.includes("並べ替える"), "1. the others kept (並べ替える taken off, 2026-12-09)", m);
 
   // 2. a row's menu (長押し): none there either; 複製, 削除, あしたに移す, ほかのToDoのサブタスクにする kept
   m = await menu(p, "a");
@@ -92,14 +93,7 @@ async function device(b, width = 393) {
   ok(!s.head && !s.bar && !s.selecting && !s.picked && s.tools && !(await p.isVisible("#tdSortHead")), "4. nothing picked, the tools kept (no ≡ nor 終わる)", s);
   await p.keyboard.press("Escape"); await wait(p, 400);
 
-  // 5. できることの一覧: 整理する's 並べ替え, 「その他」; no まとめて変える
-  await p.click("#todoMore"); await wait(p, 400);
-  await p.locator("#todoMenuGroup button", { hasText: "できることの一覧" }).first().click(); await wait(p, 900);
-  const guide = await p.evaluate(() => document.getElementById("tdPanelBody")?.innerText || "");
-  const all = await p.evaluate(() => document.getElementById("tdPanelBody")?.textContent || ""); // hidden parts too
-  const at = guide.indexOf("整理する");
-  ok(at >= 0 && !all.includes("まとめて変える") && /\n並べ替え\n長押しして上下に動かす\nボード\n/.test(guide), "5. できることの一覧: 並べ替え 「長押しして上下に動かす」 (「その他」 till 2026-12-09), no まとめて変える", guide.slice(at, at + 160));
-  await sheetShut(p);
+  // 5. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
 
   // 6. the ToDos and the list as they were; no errors, the real notification server never asked
   const view = (xs) => xs.map((t) => [t.id, t.text, !!t.done, t.due || "", t.listId || "", (t.steps || []).map((x) => x.text + (x.done ? "✓" : "")).join("/")]).sort();
