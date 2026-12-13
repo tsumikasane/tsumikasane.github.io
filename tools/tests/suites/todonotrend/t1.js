@@ -1,6 +1,6 @@
 // ToDo (the user's call, 2026-12-09: 「Todoの「「…」の残りの推移」機能を削除して」; the list's name is 「…」 here): その他 has no
 // 「…」の残りの推移 on a list's tab, nor 残りの推移（グラフ） with すべて showing; できることの一覧 has no row for it; the ToDos as
-// they were. Kept: その他's ToDoのお知らせを止める（休みの日など） and, on a list's tab, 「…」をほかのリストにまとめる; the like
+// they were. Kept: on a list's tab, 「…」をほかのリストにまとめる; the like
 // ones 完了のふりかえり, リストの成績 and ToDoの記録 (and their rows in the guide). No sideways scroll at 320 wide; no errors;
 // the real notification server never asked
 const { chromium } = require("playwright");
@@ -53,14 +53,14 @@ const KEEP = ["完了のふりかえり", "リストの成績", "ToDoの記録"]
   // 1. その他 with すべて showing: no 残りの推移（グラフ）; the rows round it and the like ones kept
   let xs = await more(p);
   ok(xs.length > 0 && !xs.some((x) => GONE.test(x)), "1. その他 (すべて): no 残りの推移（グラフ）", xs.filter((x) => GONE.test(x)));
-  ok(xs.includes("ToDoのお知らせを止める（休みの日など）") && KEEP.every((k) => xs.includes(k)), "1. ToDoのお知らせを止める, 完了のふりかえり, リストの成績, ToDoの記録 kept", xs);
+  ok(KEEP.every((k) => xs.includes(k)), "1. 完了のふりかえり, リストの成績, ToDoの記録 kept", xs);
   await shut(p);
 
   // 2. 課題's tab: no 「課題」の残りの推移; 「課題」をほかのリストにまとめる and the like ones kept
   await p.click('#todoTabs .td-tab[data-list="l-hw"]'); await wait(p, 600);
   xs = await more(p);
   ok(xs.length > 0 && !xs.some((x) => GONE.test(x)), "2. その他 (課題's tab): no 「課題」の残りの推移", xs.filter((x) => GONE.test(x)));
-  ok(xs.includes("「課題」をほかのリストにまとめる") && xs.includes("ToDoのお知らせを止める（休みの日など）") && KEEP.every((k) => xs.includes(k)), "2. 「課題」をほかのリストにまとめる and the like ones kept", xs);
+  ok(xs.includes("「課題」をほかのリストにまとめる") && KEEP.every((k) => xs.includes(k)), "2. 「課題」をほかのリストにまとめる and the like ones kept", xs);
   await shut(p);
 
   // 3. できることの一覧: no row for 残りの推移; 完了のふりかえり, リストの成績, ToDoの記録 kept

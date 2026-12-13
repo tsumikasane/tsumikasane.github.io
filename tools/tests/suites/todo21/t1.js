@@ -60,7 +60,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   const all = await p.locator(".td9-guide li:visible").count();
   await p.fill("#td21GuideFind", "お知らせを止める"); await p.waitForTimeout(300);
   const hit = await p.evaluate(() => [...document.querySelectorAll(".td9-guide li")].filter((li) => !li.hidden).map((li) => li.querySelector("strong").textContent));
-  ok(hit.includes("お知らせを止める") && hit.includes("リストのお知らせを止める") && hit.length < all && hit.length <= 4, "② narrowed to the rows with the words", hit);
+  ok(!hit.includes("お知らせを止める") && hit.includes("リストのお知らせを止める") && hit.length < all && hit.length <= 4, "② narrowed to the rows with the words (その15 ①'s お知らせを止める: gone, 2026-12-13)", hit);
   await p.fill("#td21GuideFind", "ぜったいにないことば"); await p.waitForTimeout(300);
   ok(await p.isVisible("#td21GuideNone"), "② none: said so");
   await closeSheet(p);

@@ -34,17 +34,18 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   const p = await open(b, "2026-11-11T08:30:00+09:00");
   const NOW = T("2026-11-11", "08:30");
 
-  // ---- ① お知らせを止める
+  // ---- ① お知らせを止める: taken out at the user's call (2026-12-13, tools/REMOVED.md): not in その他, no line over the list;
+  // a mute kept with the account from before is left as it is and no longer holds ToDo's お知らせ back
   const before = await W(p, "alarms", NOW);
   ok(before.some(([tag]) => tag.startsWith("todo:h:")), "① 薬を飲む's お知らせ there at first", before.slice(0, 5));
-  await menu(p, "ToDoのお知らせを止める");
-  await press(p, "1週間");
-  ok((await W(p, "set")).mute.until === "2026-11-17", "① until 11/17", await W(p, "set"));
-  const muted = await W(p, "alarms", NOW);
-  ok(muted.every(([, at]) => at >= T("2026-11-18", "00:00")), "① none of ToDo's before 11/18", muted.slice(0, 3));
-  ok(await p.isVisible("#td15MuteBar") && (await txt(p, "#td15MuteBar")).includes("11/17（火）まで止めています"), "① said over the list", await txt(p, "#td15MuteBar"));
-  await p.click("#td15MuteBar .link-btn"); await p.waitForTimeout(400);
-  ok(!(await W(p, "set")).mute.until && !(await p.isVisible("#td15MuteBar")) && (await W(p, "alarms", NOW)).some(([tag]) => tag.startsWith("todo:h:")), "① 再開する: back");
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const more1 = await items(p);
+  ok(more1.length > 0 && !more1.some((x) => x.startsWith("ToDoのお知らせを")), "① その他: no ToDoのお知らせを止める", more1);
+  await p.click("#todoMenuNo"); await p.waitForTimeout(300);
+  await W(p, "setting", "td15", { mute: { until: "2026-11-17" }, updatedAt: NOW }); await p.waitForTimeout(400);
+  ok((await W(p, "set")).mute.until === "2026-11-17", "① a mute from before kept as it was", await W(p, "set"));
+  ok((await W(p, "alarms", NOW)).some(([tag, at]) => tag.startsWith("todo:h:") && at < T("2026-11-18", "00:00")), "① ToDo's お知らせ before 11/18 still there");
+  ok(!(await p.locator("#td15MuteBar").count()), "① no line over the list");
 
   // ---- ② 祝日はとばす (11/23 is 勤労感謝の日)
   await W(p, "add", { id: "mon", text: "月曜のゴミ", due: "2026-11-16", repeat: "weekly", createdAt: T("2026-11-01", "09:00") }); await p.waitForTimeout(300);
@@ -91,13 +92,13 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await p.evaluate(() => { if (document.getElementById("discardAsk")?.open) document.getElementById("discardYes").click(); }); await p.waitForTimeout(300);
 
   // ---- ④ 混んでいる日をならす: taken out at the user's call (2026-12-09, tools/REMOVED.md): not in その他, even with three
-  // of 2 hours on 11/16, and they stay there; お知らせを止める kept (⑨ 残りの推移: taken out too, 2026-12-09)
+  // of 2 hours on 11/16, and they stay there (⑨ 残りの推移: taken out too, 2026-12-09; ① お知らせを止める on 2026-12-13)
   for (const [i, n] of [["l1", "発表の練習"], ["l2", "論文を読む"], ["l3", "資料を作る"]]) await W(p, "add", { id: i, text: n, due: "2026-11-16", mins: 120, createdAt: T("2026-11-05", "09:00") });
   await p.waitForTimeout(300);
   await p.click("#todoMore"); await p.waitForTimeout(300);
   const more4 = await items(p);
-  ok(!more4.some((x) => /混んでいる日|ならす/.test(x)) && more4.some((x) => x.startsWith("ToDoのお知らせを止める")),
-    "④ その他: no 混んでいる日をならす; お知らせを止める kept", more4);
+  ok(more4.length > 0 && !more4.some((x) => /混んでいる日|ならす/.test(x)),
+    "④ その他: no 混んでいる日をならす", more4);
   await p.click("#todoMenuNo"); await p.waitForTimeout(300);
   ok((await ls(p, "todos")).filter((t) => ["発表の練習", "論文を読む", "資料を作る"].includes(t.text)).every((t) => t.due === "2026-11-16"), "④ the three left on 11/16");
 

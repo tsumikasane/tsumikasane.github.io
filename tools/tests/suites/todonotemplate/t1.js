@@ -2,7 +2,7 @@
 // named here): その他's ひな形からリストを作る (ToDo その16 ⑨: a few ready lists, one picked made as a new list with its
 // ToDos) taken out, the whole of it. その他 has no row for it, with すべて showing nor on a list's tab; できることの一覧 has no
 // ひな形からリスト. A list made from one before (大掃除 here) and its ToDos, and the other lists and ToDos, as they were.
-// Kept: その他's ToDoのお知らせを止める（休みの日など）, リストの成績 and ToDoの記録; on a list's tab 「…」にメモを書く and
+// Kept: その他's リストの成績 and ToDoの記録; on a list's tab 「…」にメモを書く and
 // 「…」を複製する; the guide's メモからサブタスク. No sideways scroll at 320 wide; no errors; the real notification server
 // never asked. (The lists and ToDos are made up)
 const { chromium } = require("playwright");
@@ -48,7 +48,7 @@ async function device(b, width = 393) {
   await seed(p, DATA(), "todo"); await wait(p, 900);
   return p;
 }
-const KEEP = ["ToDoのお知らせを止める（休みの日など）", "リストの成績", "ToDoの記録"];
+const KEEP = ["リストの成績", "ToDoの記録"]; // (ToDoのお知らせを止める: taken out too, 2026-12-13)
 (async () => {
   const b = await chromium.launch();
   const p = await device(b);
@@ -57,7 +57,7 @@ const KEEP = ["ToDoのお知らせを止める（休みの日など）", "リス
   // 1. その他 with すべて showing: no ひな形からリストを作る; the rows round it kept
   let xs = await more(p);
   ok(xs.length > 0 && !xs.some((x) => GONE.test(x)), "1. その他 (すべて): no ひな形からリストを作る", xs.filter((x) => GONE.test(x)));
-  ok(KEEP.every((k) => xs.includes(k)), "1. ToDoのお知らせを止める, リストの成績, ToDoの記録 kept", xs);
+  ok(KEEP.every((k) => xs.includes(k)), "1. リストの成績, ToDoの記録 kept", xs);
   await shut(p);
 
   // 2. 課題's tab: no ひな形からリストを作る; 「課題」にメモを書く and 「課題」を複製する kept

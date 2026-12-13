@@ -99,7 +99,7 @@ async function device(b, o = {}) {
   const tdAll = await p.locator(".td9-guide li:visible").count();
   await p.fill("#td21GuideFind", "お知らせを止める"); await wait(p, 300);
   const tdHit = await p.evaluate(() => [...document.querySelectorAll(".td9-guide li")].filter((li) => !li.hidden).map((li) => li.querySelector("strong")?.textContent));
-  ok(tdAll > 5 && tdHit.includes("お知らせを止める") && tdHit.length < tdAll, "8. ToDo's できることの一覧: opened from その他, looked for", { tdAll, tdHit });
+  ok(tdAll > 5 && tdHit.includes("リストのお知らせを止める") && tdHit.length < tdAll, "8. ToDo's できることの一覧: opened from その他, looked for", { tdAll, tdHit });
   await closeSheet(p);
 
   // 9. the plans as they were (and the one deleted)

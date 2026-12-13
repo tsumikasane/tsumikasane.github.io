@@ -3979,11 +3979,7 @@ ul.list.td20-time > li { display: grid; grid-template-columns: minmax(0, 7em) mi
 /* ToDo その15 ①〜⑩ (2026-11-14): ① the line over the list while ToDo's お知らせ rest; ③ a time over a plan, in the forms
    and on a row; ⑧ one's way with 見積もり (④'s plan to even the days out and ⑨ how many are left, as a line: taken out
    at the user's call, 2026-12-09, tools/REMOVED.md) */
-.td15-mute { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; padding: 6px 12px; border-radius: 12px; background: color-mix(in srgb, var(--c-meal) 12%, var(--surface)); font-size: var(--t-sub); }
-.td15-mute[hidden] { display: none; }
-.td15-mute .icon { flex: none; color: var(--c-meal); }
-.td15-mute-text { flex: 1; min-width: 0; }
-.td15-mute .link-btn { flex: none; min-height: 36px; }
+/* (.td15-mute: ToDo その15 ① お知らせを止める's line over the list, gone with it, 2026-12-13) */
 .td-note.td15-clash { color: var(--c-meal); }
 .td-x.td15-clash-part { color: var(--c-meal); }
 .td-note.td15-habit .link-btn { min-height: 32px; margin-inline-start: 4px; }
@@ -25043,7 +25039,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 9:32"; // 1e62d61c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 9:39"; // 695c7447 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -46971,55 +46967,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // turns kept off 祝日 (②), a time over a plan or バイト said (③), the coming week's busy days evened out (④), a list
   // put into another (⑤), おすすめ順 (⑥), the timer for as long as one likes (⑦), one's way with 見積もり as a hint (⑧),
   // how many are left, day by day, as a line (⑨), and the next of a numbered one (⑩); ⑦ was taken out at the user's call,
-  // 2026-11-21, ④ and ⑨ on 2026-12-09. Function declarations and var, as the page may draw before this runs ----------
+  // 2026-11-21, ④ and ⑨ on 2026-12-09, ① on 2026-12-13. Function declarations and var, as the page may draw before this runs ----------
   var todoFifteen = false;
   var td15Off = new Set();
-  // kept with the account (td15): ① the day ToDo's お知らせ rest until (to its end)
-  function td15Set() {
-    const v = settings.get("td15") || {}, m = v.mute || {};
-    return { mute: { until: isDay(m.until || "") ? m.until : "" } };
-  }
-  function td15Put(patch) { act(() => settings.set("td15", { ...td15Set(), ...patch, updatedAt: Date.now() })); }
-
-  // ① お知らせを止める (その他): ToDo's お知らせ (all those of the page: its own, 朝のまとめ, 前もって, 再通知, 返事待ち…)
-  // not sent until the end of the day picked (あしたの朝まで: to the end of today; 3日, 1週間, a day of one's own), for
-  // a holiday or a test week. A line over the list says so, with 再開する; 元に戻す either way
-  const td15Until = () => { const u = td15Set().mute.until; return u && u >= todayKey ? u : ""; };
-  const td15AlarmBase = alarmTimes;
-  alarmTimes = function (now = Date.now()) {
-    const out = td15AlarmBase(now), until = todoFifteen ? td15Until() : "";
-    if (!until) return out;
-    const end = dayAt(addDays(until, 1), "00:00");
-    return out.filter((a) => !(/^(todo|td-)/.test(String(a.tag || "")) && a.at < end));
-  };
-  function td15MuteTo(until) {
-    const was = td15Set().mute.until;
-    td15Put({ mute: { until } });
-    renderTodos();
-    flash(until ? `ToDoのお知らせを、${until === todayKey ? "きょうの終わり" : fmtDay(until)}まで止めます` : "ToDoのお知らせを再開しました", () => { td15Put({ mute: { until: was } }); renderTodos(); });
-  }
-  function td15MuteAsk() {
-    const day = el("input", { type: "date", value: addDays(todayKey, 7), min: todayKey, "aria-label": "お知らせを止める最後の日" });
-    const go = () => { if (!isDay(day.value) || day.value < todayKey) { day.focus(); return; } todoMenu.close(); td15MuteTo(day.value); };
-    tdAsk("ToDoのお知らせを止めます（いつまで）", [["あしたの朝まで（きょうの終わりまで）", () => td15MuteTo(todayKey)], ["3日（" + fmtDay(addDays(todayKey, 2)) + "まで）", () => td15MuteTo(addDays(todayKey, 2))],
-      ["1週間（" + fmtDay(addDays(todayKey, 6)) + "まで）", () => td15MuteTo(addDays(todayKey, 6))], el("div", { class: "ask-field" }, day, el("button", { type: "button", class: "ask-go", onclick: go }, "この日まで"))]);
-  }
-  function td15MuteBar() {
-    let bar = $("td15MuteBar");
-    if (!bar && $("todoList")) { bar = el("p", { class: "td15-mute", id: "td15MuteBar", hidden: true }); ($("td4ViewBar") || $("todoList")).before(bar); }
-    if (!bar) return;
-    const until = td15Until();
-    bar.hidden = !until;
-    if (!until) { bar.replaceChildren(); return; }
-    setChildren(bar, icon("bell", 15), el("span", { class: "td15-mute-text" }, `ToDoのお知らせを${until === todayKey ? "きょうの終わり" : ` ${fmtDay(until)} `}まで止めています`),
-      el("button", { type: "button", class: "link-btn", onclick: () => td15MuteTo("") }, "再開する"));
-  }
-  const td15BellBase = renderTd10Bell;
-  renderTd10Bell = function () {
-    td15BellBase();
-    const until = todoFifteen ? td15Until() : "";
-    if (until) $("tdPanelBody")?.prepend(el("p", { class: "group-foot td-panel-lead td15-mute-note" }, `ToDoのお知らせを${until === todayKey ? "きょうの終わり" : ` ${fmtDay(until)} `}まで止めています（「その他」から再開できます）。`));
-  };
+  // (① お知らせを止める (その他, 「ToDoのお知らせを止める（休みの日など）」): ToDo's お知らせ not sent until the end of a day
+  // picked, the line over the list and its 再開する: taken out at the user's call, 2026-12-13, tools/REMOVED.md. What was
+  // kept with the account (td15's mute) stays as it is, unused; a list's own お知らせを止める (その21 ④) is another)
 
   // ② 祝日はとばす: a repeat (by its 期限: daily, weekly, monthly…, not counted from the day it is done) whose next turn
   // would fall on a national holiday (祝日) goes on to the turn after it; set under 繰り返し in both forms (noHol), and
@@ -47207,8 +47160,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return [next ? item(`つづきを追加（「${clip(next, 16)}」）`, () => td15NextAsk(t)) : null];
   }
   function td15MoreItems(item) {
-    const l = todoTab ? todoLists.get(todoTab) : null, until = td15Until();
-    return [until ? item(`ToDoのお知らせを再開する（${fmtDay(until)}まで止めています）`, () => td15MuteTo("")) : item("ToDoのお知らせを止める（休みの日など）", () => td15MuteAsk()),
+    const l = todoTab ? todoLists.get(todoTab) : null;
+    return [// (ToDoのお知らせを止める（休みの日など）: ①, taken out at the user's call, 2026-12-13, tools/REMOVED.md)
       // (混んでいる日をならす（これからの7日）: taken out at the user's call, 2026-12-09, tools/REMOVED.md)
       // (「…」の残りの推移 and 残りの推移（グラフ）: taken out at the user's call, 2026-12-09, tools/REMOVED.md)
       l ? item(`「${clip(l.name, 12)}」をほかのリストにまとめる`, () => td15MergeAsk(todoLists.get(l.id))) : null];
@@ -47219,15 +47172,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const g = td15GuideBase();
     if (!todoFifteen) return g;
     const add = (head, rows) => { const x = g.find(([h]) => h === head); if (x) x[1].push(...rows); else g.push([head, rows]); };
-    add("期限とお知らせ", [["お知らせを止める", "「その他」。休みの日やテスト期間に、決めた日まで"], ["祝日はとばす", "ToDoの画面の繰り返しの下"], ["予定と重なる", "時刻のあるToDoの画面と一覧に出ます"]]);
+    add("期限とお知らせ", [["祝日はとばす", "ToDoの画面の繰り返しの下"], ["予定と重なる", "時刻のあるToDoの画面と一覧に出ます"]]);
     add("きょうの計画", [["見積もりのくせ", "かかる時間を選ぶと、これまでのくせから"]]);
     add("整理する", [["おすすめ順", "探す欄の横のボタンの「並べ方」"], ["リストをまとめる", "リストを開いて「その他」"], ["つづきを追加", "「1章」「第3回」のように番号のあるToDoの長押し"]]);
     // (ふりかえる's 残りの推移: taken out with ⑨, 2026-12-09)
     return g;
   };
-  // after the list is drawn: ① the line over it
-  const td15RenderBase = renderTodos;
-  renderTodos = function () { td15RenderBase(); if (todoFifteen) draw(td15MuteBar); };
+  // (after the list was drawn: ①'s line over it, gone with ①, 2026-12-13)
 
   // the forms: ② under 繰り返し, ③ under the time, ⑧ under かかる時間 (③⑧ in a ToDo's sheet alone since 2026-11-19: the new
   // ToDo's form shows no time nor かかる時間 now); read as the forms are saved
@@ -47263,7 +47214,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   td15InitForms();
   todoFifteen = true;
-  td15MuteBar();
 
   // ---------- ToDo その16 ①〜⑩ (the user's calls, 2026-11-14): where a ToDo's 期限 went, and when (①), steps written all at
   // once, or made of the memo's lines (②), the 期限 put before the next バイト (③), the left swipe's buttons picked (④), the
@@ -48326,12 +48276,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function td19CdPart(t) { return !t.done && (t.cd === 3 || t.cd === 7) && isDay(t.due || "") ? [el("span", { class: "phrase td-x td19-cd" }, el("span", { role: "img", "aria-label": "お知らせ" }, icon("bell", 13)), " 毎朝")] : []; }
   function td19Alarms(now) {
-    const out = [], last = now + PUSH_AHEAD * 864e5, am = tdRemindAt(), until = todoFifteen ? td15Until() : "", end = until ? dayAt(addDays(until, 1), "00:00") : 0;
+    const out = [], last = now + PUSH_AHEAD * 864e5, am = tdRemindAt(); // (その15 ①'s mute: gone, 2026-12-13)
     for (const t of todos.items) {
       if (t.done || !(t.cd === 3 || t.cd === 7) || !isDay(t.due || "") || typeof t.text !== "string" || tdWaiting(t) || (todoEight && td8Away(t))) continue;
       for (let k = t.cd; k >= 1; k--) {
         const d = addDays(t.due, -k), at = dayAt(d, am);
-        if (at <= now + 5000 || at > last || (end && at < end)) continue;
+        if (at <= now + 5000 || at > last) continue;
         out.push({ at, title: oneLine(t.text).slice(0, 100) || "ToDo", body: `期限まで、あと${k}日です（${fmtMDW(t.due)}）`, tag: `td-cd:${t.id}:${d}`, url: `./#todo:${t.id}` });
       }
     }
@@ -48600,17 +48550,17 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function td20NudgePart(t) { const n = tdWaiting(t) ? t.wait.nudge : ""; return isDay(n || "") ? [el("span", { class: "phrase td-x td20-nudge" }, relLabel(n) ? `${relLabel(n)}うながした` : `${fmtDay(n)}にうながした`)] : []; }
 
-  // ⑧ 前の晩のまとめ (編集; off at first, 21:00): the evening before, the ToDos due the next day still to do, as one. None
-  // while ToDo's お知らせ rest. (⑩ 授業の前のお知らせ, before each class with ToDos for it: taken out at the user's call, 2026-11-24, tools/REMOVED.md; what was
+  // ⑧ 前の晩のまとめ (編集; off at first, 21:00): the evening before, the ToDos due the next day still to do, as one. (None
+  // while ToDo's お知らせ rested: その15 ①, gone 2026-12-13.) (⑩ 授業の前のお知らせ, before each class with ToDos for it: taken out at the user's call, 2026-11-24, tools/REMOVED.md; what was
   // set (td20's cls) stays, read by nothing now.) (⑨, ToDo's お知らせ
   // in the middle of a class, a shift or a plan come as it ends: taken out at the user's call, 2026-11-21)
-  function td20Muted(at) { const u = todoFifteen ? td15Until() : ""; return !!u && at < dayAt(addDays(u, 1), "00:00"); }
+  // (td20Muted: その15 ①'s mute, gone with it, 2026-12-13)
   function td20EveAlarms(now) {
     const r = td20Set().eve, out = [];
     if (!r.on) return out;
     for (let i = 0; i <= PUSH_AHEAD; i++) {
       const d = addDays(todayKey, i), at = dayAt(d, r.at), tmr = addDays(d, 1);
-      if (at <= now + 5000 || at > now + PUSH_AHEAD * 864e5 || td20Muted(at)) continue;
+      if (at <= now + 5000 || at > now + PUSH_AHEAD * 864e5) continue;
       const list = todos.items.filter((t) => !t.done && typeof t.text === "string" && t.due === tmr && !tdWaiting(t) && !(todoEight && td8Away(t)));
       if (!list.length) continue;
       const names = list.map((t) => oneLine(t.text)).join("、");
