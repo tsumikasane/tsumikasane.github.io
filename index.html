@@ -25003,7 +25003,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 10:35"; // ce79dd74 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 10:41"; // 5000e71c (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -31300,7 +31300,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         const d = s.days[i];
         return el("span", { class: "ts9-stamp" + (d ? " on" : ""), role: "listitem", "aria-label": d ? `${i + 1} こ目、${fmtMDW(d)}` : `${i + 1} こ目、まだ` }, d ? icon("check", 14) : String(i + 1));
       })),
-      el("p", { class: "sub" }, s.on === 30 ? `このカードはいっぱいです。いっぱいにしたカード ${fmtN(s.done)} 枚` : `あと ${30 - s.on} 日でいっぱい・いっぱいにしたカード ${fmtN(s.done)} 枚`));
+      // (its words under the card on the days before it fills, 「あと ○ 日でいっぱい・いっぱいにしたカード ○ 枚」: taken out at the
+      // user's call, 2026-12-13, tools/REMOVED.md. The day it fills, its words as before)
+      s.on === 30 ? el("p", { class: "sub" }, `このカードはいっぱいです。いっぱいにしたカード ${fmtN(s.done)} 枚`) : null);
   }
   function renderTs9StampLine() {
     const s = ts9Stamps(), on = !!s?.filledToday;

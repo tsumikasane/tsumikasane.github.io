@@ -47,8 +47,9 @@ const count = (from, to) => blocks.filter((b) => b.d >= from && b.d <= to).lengt
   const b = await chromium.launch();
   let p = await open(b, DATA, "21:30");
   await p.click("#tsumiSettings"); await wait(p, 800);
-  // 1 スタンプカード: 63 days with blocks: the 3rd card, 3 stamps
-  ok((await txt(p, "#ts9Stamp")).startsWith("3 枚目 3 / 30") && (await txt(p, "#ts9Stamp .sub")) === "あと 27 日でいっぱい・いっぱいにしたカード 2 枚" && (await p.locator("#ts9Stamp .ts9-stamp.on").count()) === 3
+  // 1 スタンプカード: 63 days with blocks: the 3rd card, 3 stamps (its words under it, 「あと ○ 日でいっぱい・いっぱいにしたカード ○ 枚」:
+  // taken out at the user's call, 2026-12-13, tools/tests/suites/tsuminostampnote)
+  ok((await txt(p, "#ts9Stamp")).startsWith("3 枚目 3 / 30") && !(await p.$("#ts9Stamp .sub")) && !(await txt(p, "#ts9Stamp")).includes("いっぱい") && (await p.locator("#ts9Stamp .ts9-stamp.on").count()) === 3
     && (await p.getAttribute("#ts9Stamp .ts9-stamp:first-child", "aria-label")) === "1 こ目、11月12日（木）", "1 the card being filled", await txt(p, "#ts9Stamp"));
   // 2 ゾロ目・連番のブロック: taken out (the user's call, 2026-12-01, tools/REMOVED.md): not in the gear
   ok(!(await p.$("#ts9Special")) && !(await p.$("#ts9SpecialHead")) && !(await txt(p, "#tsumiGroup")).includes("ゾロ目"), "2 (taken out) no ゾロ目・連番のブロック");
