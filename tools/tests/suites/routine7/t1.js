@@ -94,15 +94,15 @@ async function putBack(p, kept) {
   // ⑤ いっしょにできている項目: ストレッチ and 日記 on the same days
   ok((await txt(p, "#rt7Pairs")) === "「ストレッチ」をした日は、「日記を書く」も100%しなかった日は0%+100" && JSON.stringify(await p.evaluate(() => window.__rt7.pairs())) === JSON.stringify([["ストレッチ", "日記を書く", 100, 0]]), "⑤ the pair, once", await txt(p, "#rt7Pairs"));
 
-  // ⑩ バッジ: those there kept without a word (no day), the next of each kind
+  // ⑩ バッジ: those there kept without a word (no day); all 19 in the card (the next of each kind alone before, 2026-12-13)
   const facts = await p.evaluate(() => window.__rt7.facts());
   ok(JSON.stringify(facts) === JSON.stringify({ best: 62, total: 172, alls: 21, months: 0, quit: 19 }), "⑩ what they come from", facts);
   const got = (await ls(p, "settings")).find((x) => x.id === "rtBadges")?.got || {};
   ok(Object.keys(got).sort().join() === "a1,a10,c10,c100,q7,s14,s3,s30,s7" && Object.values(got).every((v) => v === "before"), "⑩ those got before: kept, no day", got);
   const bs = await p.evaluate(() => [...document.querySelectorAll("#rt7Badges li")].map((li) => (li.classList.contains("off") ? "-" : "+") + li.innerText.replace(/\s+/g, "")));
-  ok((await txt(p, "#rt7BadgesSum")) === "9/19" && bs.join("|") === "+3日連続もらった|+7日連続もらった|+14日連続もらった|+30日連続もらった|-66日連続あと4日|+はじめてのぜんぶもらった|+ぜんぶ10日もらった|-ぜんぶ30日あと9日|+チェック10回もらった|+チェック100回もらった|-チェック500回あと328回|+やめて7日もらった|-やめて30日あと11日|-パーフェクトな月ひと月ぜんぶ", "⑩ the card (its marks Lucide's icons, 2026-12-12)", bs);
+  ok((await txt(p, "#rt7BadgesSum")) === "9/19" && bs.join("|") === "+3日連続もらった|+7日連続もらった|+14日連続もらった|+30日連続もらった|-66日連続あと4日|-100日連続あと38日|-365日連続あと303日|+はじめてのぜんぶもらった|+ぜんぶ10日もらった|-ぜんぶ30日あと9日|-ぜんぶ100日あと79日|+チェック10回もらった|+チェック100回もらった|-チェック500回あと328回|-チェック1000回あと828回|+やめて7日もらった|-やめて30日あと11日|-やめて100日あと81日|-パーフェクトな月ひと月ぜんぶ", "⑩ the card (its marks Lucide's icons, 2026-12-12)", bs);
   const ics = await p.evaluate(() => [...document.querySelectorAll("#rt7Badges li .e use")].map((u) => u.getAttribute("href").slice(4)).join(","));
-  ok(ics === "flame,flame,flame,flame,flame,star,star,star,square-check-big,square-check-big,square-check-big,shield,shield,trophy", "⑩ each kind's Lucide icon (in place of the emoji, 2026-12-12)", ics);
+  ok(ics === "flame,flame,flame,flame,flame,flame,flame,star,star,star,star,square-check-big,square-check-big,square-check-big,square-check-big,shield,shield,shield,trophy", "⑩ each kind's Lucide icon (in place of the emoji, 2026-12-12)", ics);
 
   // ① できなかった理由: きのう's ストレッチ, from きのうのチェック忘れ
   const yd = () => p.evaluate(() => [...document.querySelectorAll("#rt3YdayCard li .body")].map((x) => x.textContent).join(","));

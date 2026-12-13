@@ -25031,7 +25031,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 23:10"; // 596affd1 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 23:17"; // b3767077 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -63091,7 +63091,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑩ バッジ: from what is there (the longest run of an item, the days all done, the checks, a やめる習慣's longest, a whole
   // month all done), those got kept with the account so a new one is cheered once, on any device; got before this came,
-  // kept without a word. In a card: those got, and the next of each kind
+  // kept without a word. In a card: all of them, in their order, those got in colour (only those got and the next of each
+  // kind, やめて with a やめる習慣 alone, before; all at the user's call, 2026-12-13)
   // (each kind's mark: Lucide's flame, star, square-check-big, shield, trophy, in place of 🔥 ⭐ ✅ 🛡️ 🏆 at the user's call, 2026-12-12)
   var RT7_BADGE = [ // (| where a name may break)
     ["s3", "flame", "3日連続", "best", 3], ["s7", "flame", "7日連続", "best", 7], ["s14", "flame", "14日連続", "best", 14], ["s30", "flame", "30日連続", "best", 30],
@@ -63141,16 +63142,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function renderRt7Badges() {
     const card = $("rt7BadgesCard");
     if (!card) return;
-    const f = rt7Facts(), got = rt7Got() || {}, has = (id) => !!got[id] || rt7Earned(f).includes(id), kinds = ["best", "alls", "total", "quit", "months"].filter((k) => k !== "quit" || rt6QuitList().length);
+    const f = rt7Facts(), got = rt7Got() || {}, has = (id) => !!got[id] || rt7Earned(f).includes(id);
     card.hidden = !sortedRoutines().length;
     if (card.hidden) return;
-    const shown = [];
-    for (const k of kinds) {
-      const of = RT7_BADGE.filter((b) => b[3] === k);
-      shown.push(...of.filter((b) => has(b[0])));
-      const next = of.find((b) => !has(b[0]));
-      if (next) shown.push(next);
-    }
+    const shown = RT7_BADGE; // (all 19, 2026-12-13)
     const left = (b) => { const n = b[4] - f[b[3]]; return b[3] === "months" ? "ひと月ぜんぶ" : b[3] === "total" ? `あと ${fmtN(n)}回` : `あと ${fmtN(n)}日`; };
     $("rt7BadgesSum").textContent = `${RT7_BADGE.filter((b) => has(b[0])).length} / ${RT7_BADGE.length}`;
     setChildren($("rt7Badges"), shown.map((b) => { const on = has(b[0]), day = isDay(got[b[0]] || "") ? got[b[0]] : ""; return el("li", { class: "rt7-badge" + (on ? "" : " off"), "aria-label": `${rt7BadgeName(b)}：` + (on ? (day ? `${fmtMD(day)}にもらった` : "もらった") : `まだ（${left(b)}）`) },

@@ -23,8 +23,8 @@ async function device(b, o = {}) {
   return p;
 }
 const ICON = { best: "flame", alls: "star", total: "square-check-big", quit: "shield", months: "trophy" };
-const TEXT = "+3日連続もらった|+7日連続もらった|-14日連続あと1日|+はじめてのぜんぶもらった|+ぜんぶ10日もらった|-ぜんぶ30日あと17日|+チェック10回もらった|-チェック100回あと87回|+やめて7日もらった|-やめて30日あと18日|-パーフェクトな月ひと月ぜんぶ";
-const KINDS = "best,best,best,alls,alls,alls,total,total,quit,quit,months";
+const TEXT = "+3日連続もらった|+7日連続もらった|-14日連続あと1日|-30日連続あと17日|-66日連続あと53日|-100日連続あと87日|-365日連続あと352日|+はじめてのぜんぶもらった|+ぜんぶ10日もらった|-ぜんぶ30日あと17日|-ぜんぶ100日あと87日|+チェック10回もらった|-チェック100回あと87回|-チェック500回あと487回|-チェック1000回あと987回|+やめて7日もらった|-やめて30日あと18日|-やめて100日あと88日|-パーフェクトな月ひと月ぜんぶ"; // (all 19 since 2026-12-13)
+const KINDS = "best,best,best,best,best,best,best,alls,alls,alls,alls,total,total,total,total,quit,quit,quit,months";
 const look = (p) => p.evaluate(() => {
   const card = document.getElementById("rt7BadgesCard"), probe = document.createElement("span"); card.append(probe);
   const tok = (v) => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
