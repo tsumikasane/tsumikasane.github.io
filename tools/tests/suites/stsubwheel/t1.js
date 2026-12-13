@@ -65,9 +65,12 @@ const look = (p) => p.evaluate(() => {
   await p.keyboard.press("ArrowUp"); await p.waitForTimeout(500);
   a = await look(p);
   ok(a.pill === "なし" && !a.dot && JSON.stringify(a.sel) === '["なし"]', "5. ↑ again: なし", a);
+  // (a 教材 to be picked while there are any, the user's call, 2026-12-13: with なし, 単語帳 is there to pick, so 追加
+  // with none picked puts nothing in and says so)
   await p.fill("#stMin", "15"); await p.click('#studyForm button[type="submit"]'); await p.waitForTimeout(700);
   st = (await ls(p, "study")).filter((x) => x.date === "2026-12-12");
-  ok(st.length === 2 && st.some((x) => x.minutes === 15 && !x.subjectId), "5. 追加 with なし: no 科目 on it", st);
+  const said = await p.evaluate(() => document.getElementById("status")?.innerText || "");
+  ok(st.length === 1 && said.includes("教材を選んでください"), "5. 追加 with なし and no 教材 picked: nothing put in, 教材を選んでください。", [st, said]);
   // 6. pressed again: shut; 科目 (its name) opens it again on the one picked
   await p.click("#stSubjectPill"); await p.waitForTimeout(400);
   a = await look(p);

@@ -62,6 +62,8 @@ async function pickSubject(p, name) {
   ok(await noUndo(p), "② said, with no 元に戻す");
   // then 英語 and 追加 (the 25 left in 時間): a record of 25 分 as one put in by hand
   await pickSubject(p, "英語");
+  // (a 教材 to be picked while there are any, the user's call, 2026-12-13: 単語帳, 英語's)
+  await p.selectOption("#stMat", "bk"); await p.dispatchEvent("#stMat", "change"); await p.waitForTimeout(300);
   await p.click("#studyForm button[type=submit]"); await p.waitForTimeout(600);
   const day = (await ls(p, "study")).filter((x) => x.date === D.DAY);
   ok(day.length === 1 && day[0].minutes === 25 && day[0].subjectId === "en" && !("focus" in day[0]) && (await p.inputValue("#stMin")) === "", "② 追加: 英語 25 分 recorded", day);

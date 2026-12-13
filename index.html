@@ -8253,7 +8253,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <span class="flabel" id="stTimerLabel">タイマー</span>
           <div class="ffield st-timer" id="stTimer" role="group" aria-labelledby="stTimerLabel"></div>
           <!-- ⑨ the 教材 (put in under the gear) and how far it went -->
-          <label class="flabel" for="stMat" id="stMatLabel" hidden>教材 <span class="opt">任意</span></label>
+          <!-- (教材 no longer 任意, the user's call, 2026-12-13: with 教材 to pick, one must be picked before 追加) -->
+          <label class="flabel" for="stMat" id="stMatLabel" hidden>教材</label>
           <div class="ffield" id="stMatField" hidden><select id="stMat"><option value="">なし</option></select></div>
           <label class="flabel" for="stUpto" id="stUptoLabel" hidden>どこまで <span class="opt">任意</span></label>
           <div class="ffield st-upto" id="stUptoField" hidden><input type="number" id="stUpto" min="1" max="99999" inputmode="numeric"><span class="unit" id="stUptoUnit"></span><span class="st-upto-now" id="stUptoNow"></span></div>
@@ -14441,6 +14442,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     ev.preventDefault();
     const minutes = Math.round(Number($("stMin").value));
     if (!(minutes > 0)) return;
+    // ⑨ a 教材 must be picked while there are any to pick (the user's call, 2026-12-13); none to pick, put in without
+    const matSel = $("stMat");
+    if (!$("stMatField").hidden && !stMatOf(matSel.value) && [...matSel.options].some((o) => o.value)) { flash("教材を選んでください。"); matSel.focus(); return; }
     const item = { date: viewDate, minutes, createdAt: Date.now() };
     if (stSubjectChoice && subjects.get(stSubjectChoice)) item.subjectId = stSubjectChoice;
     const note = $("stNote").value.trim();
@@ -14722,7 +14726,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("stMatLabel").hidden = $("stMatField").hidden = !all.length;
     if (document.activeElement !== sel) {
       const list = all.filter((m) => m.id === keep || (!stMatState(m).done && (!sub || !m.sub || m.sub === sub)));
-      setChildren(sel, el("option", { value: "" }, "なし"), list.map((m) => el("option", { value: m.id }, m.name)));
+      // (one to be picked when there are any, 「選んでください」 first; none of them for the 科目, なし as before)
+      setChildren(sel, el("option", { value: "" }, list.length ? "選んでください" : "なし"), list.map((m) => el("option", { value: m.id }, m.name)));
+      sel.setAttribute("aria-required", String(!!list.length));
       sel.value = list.some((m) => m.id === keep) ? keep : "";
     }
     stSyncUpto();
@@ -25008,7 +25014,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 13:48"; // 5997bf30 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 13:54"; // ebf15ed2 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
