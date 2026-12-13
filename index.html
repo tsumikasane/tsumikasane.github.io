@@ -851,14 +851,10 @@ li.done .text { color: var(--muted); }  /* done: grey, as Reminders has it */
 .rtc-d .da { max-width: 100%; overflow: hidden; font-size: 11px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; }
 span.rtc-d { background: transparent; color: var(--muted); cursor: default; }
 .rtc-d.rest { background: transparent; box-shadow: inset 0 0 0 1px var(--separator); color: var(--muted); }
-.rtc-d.lv1, .rtc-sw.lv1 { background: var(--rheat1); }
-.rtc-d.lv2, .rtc-sw.lv2 { background: var(--rheat2); }
-.rtc-d.lv3, .rtc-sw.lv3 { background: var(--rheat3); }
+/* (a day 達成 when one item or more was done, the darkest step alone: the user's call, 2026-12-13; the lighter three now
+   on ⑧ この1年 only) */
 .rtc-d.lv4, .rtc-sw.lv4 { background: var(--rheat4); }
-.rtc-d.lv1, .rtc-d.lv2, .rtc-d.lv3 { color: var(--rheat-ink-lo); }
 .rtc-d.lv4 { color: var(--rheat-ink-hi); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rtc-d.lv3 { color: var(--rheat-ink-hi); } }
-:root[data-theme="dark"] .rtc-d.lv3 { color: var(--rheat-ink-hi); }
 .rtc-d.today { box-shadow: inset 0 0 0 2px var(--line); }
 .rtc-d.today .dn { font-weight: 700; }
 .rtc-d.on { box-shadow: inset 0 0 0 2px var(--fg); }
@@ -8365,7 +8361,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <div class="card-head">この1週間</div>
           <div class="rt-week-wrap"><table class="rt-week" id="rtWeek"></table></div>
         </div>
-        <!-- ② the month, each day by how much of it was done (the user's call) -->
+        <!-- ② the month, a day 達成 when one item or more was done (the user's call; by how much of it, before 2026-12-13) -->
         <div class="card" id="rtCalCard" hidden>
           <div class="card-head row-between"><span>達成カレンダー</span><span class="rt-cal-nav" id="rtCalNav"></span></div>
           <div class="excal" id="rtCal"></div>
@@ -15248,8 +15244,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
             onclick: () => toggleRoutine(r.id, d) }, pass ? el("span", { class: "rt-cell-pass", "aria-hidden": "true" }, "パス") : !on && n ? el("span", { class: "rt-cell-n" }, rt7Short(n)) : checkMark()));
         })))));
   }
-  // ② the month, each day by how much of it was done: four steps, all done the darkest with ぜんぶ in it; an お休みの日
-  // with nothing done says 休. Pressed, the page goes to that day. The month follows the day shown, ‹ › moving it
+  // ② the month, a day 達成 when one item or more was done (the user's call, 2026-12-13: 「達成率を表示するのではなく、少なく
+  // とも1個こなしたら達成ということにしてほしい」; its four steps by how much was done, 〜33%・〜66%・67%〜・ぜんぶ, before):
+  // that day the darkest with 達成 in it; an お休みの日 with nothing done says 休. Pressed, the page goes to that day. The
+  // month follows the day shown, ‹ › moving it
   let rtCalMonth = null, rtCalFor = null;
   function renderRtCal(list) {
     $("rtCalCard").hidden = !list.length;
@@ -15268,16 +15266,16 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       const d = `${ym}-${pad(i)}`;
       if (d > todayKey || d < first) { cells.push(el("span", { class: "rtc-d bare" }, el("span", { class: "dn" }, String(i)))); continue; }
       const st = rtDayState(d, list), rest = rtRest(d), k = st.items.length, m = st.done.length;
-      const lv = !k || !m ? 0 : st.all ? 4 : m / k > 2 / 3 ? 3 : m / k > 1 / 3 ? 2 : 1;
+      const lv = k && m ? 4 : 0;
       if (rest) rests++;
       cells.push(el("button", { type: "button", class: `rtc-d lv${lv}` + (rest && !m ? " rest" : "") + (d === todayKey ? " today" : "") + (d === viewDate ? " on" : ""),
-        "aria-label": `${fmtMDW(d)}${rest ? "（お休み）" : ""} ` + (k ? (st.all ? "ぜんぶできた" : `${m} / ${k} 項目`) : "項目なし"),
+        "aria-label": `${fmtMDW(d)}${rest ? "（お休み）" : ""} ` + (k ? (m ? "達成" : "未達成") : "項目なし"),
         onclick: () => { setViewDate(d); window.scrollTo({ top: 0, behavior: reduceMotion.matches ? "auto" : "smooth" }); } },
-        el("span", { class: "dn" }, String(i)), el("span", { class: "da" }, rest && !m ? "休" : k && m ? (st.all ? "ぜんぶ" : `${m}/${k}`) : "")));
+        el("span", { class: "dn" }, String(i)), el("span", { class: "da" }, rest && !m ? "休" : k && m ? "達成" : "")));
     }
     setChildren($("rtCal"), cells);
     // (その4 ⑦ この月のチェック表を印刷 under it, and その7 ⑨'s CSV beside it: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
-    setChildren($("rtCalKey"), el("span", { class: "excal-steps" }, [["〜33%", 1], ["〜66%", 2], ["67%〜", 3], ["ぜんぶ", 4]].map(([w, lv]) => el("span", { class: "excal-step" }, el("i", { class: `rtc-sw lv${lv}` }), w))),
+    setChildren($("rtCalKey"), el("span", { class: "excal-steps" }, el("span", { class: "excal-step" }, el("i", { class: "rtc-sw lv4" }), "達成")),
       // (「ぜんぶできた日 ○ 日」 under it: taken out at the user's call, 2026-12-12, tools/REMOVED.md; お休み's days kept)
       rests ? el("p", { class: "sub" }, el("span", { class: "phrase" }, keepUnits(`お休み ${rests} 日`))) : null);
   }
@@ -25038,7 +25036,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 22:05"; // 21e4cb20 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 22:10"; // d9a80071 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;

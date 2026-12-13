@@ -30,8 +30,8 @@ const look = (p) => p.evaluate(() => {
     under: Math.round(kb.bottom - last.bottom - parseFloat(getComputedStyle(key).paddingBottom)), end: Math.round(card.getBoundingClientRect().bottom - kb.bottom - parseFloat(cs.paddingBottom) - parseFloat(cs.borderBottomWidth)), lastKey: card.lastElementChild === key,
     wide: document.documentElement.scrollWidth > innerWidth };
 });
-const STEPS = "〜33%,〜66%,67%〜,ぜんぶ";
-const decOk = (l) => l.mo === "2026年12月" && l.key === "〜33% 〜66% 67%〜 ぜんぶ" && !l.ps && l.steps === STEPS && l.zenbu === "12" && Math.abs(l.under) <= 1 && Math.abs(l.end) <= 1 && l.lastKey;
+const STEPS = "達成"; // (one swatch: a day 達成 when one item or more was done, the user's call, 2026-12-13; 〜33%・〜66%・67%〜・ぜんぶ before)
+const decOk = (l) => l.mo === "2026年12月" && l.key === "達成" && !l.ps && l.steps === STEPS && l.zenbu === "10,12" && Math.abs(l.under) <= 1 && Math.abs(l.end) <= 1 && l.lastKey;
 
 (async () => {
   const b = await chromium.launch();
@@ -39,13 +39,13 @@ const decOk = (l) => l.mo === "2026年12月" && l.key === "〜33% 〜66% 67%〜 
   await p.locator("#rtCalCard").scrollIntoViewIfNeeded(); await wait(p, 300);
   // 1. December: no 「ぜんぶできた日 ○ 日」; the key's swatches and the day marked ぜんぶ kept
   const l1 = await look(p);
-  ok(l1.mo === "2026年12月" && !l1.key.includes("ぜんぶできた日") && !l1.ps && l1.steps === STEPS && l1.zenbu === "12", "1. 12月: no 「ぜんぶできた日 ○ 日」; the key and 12日's ぜんぶ kept", l1);
+  ok(l1.mo === "2026年12月" && !l1.key.includes("ぜんぶできた日") && !l1.ps && l1.steps === STEPS && l1.zenbu === "10,12", "1. 12月: no 「ぜんぶできた日 ○ 日」; the key and the days 達成 (10日 one of two, 12日 both) kept", l1);
   // 2. no gap: the key ends at its swatches, and the card ends with the key
   ok(Math.abs(l1.under) <= 1 && Math.abs(l1.end) <= 1 && l1.lastKey, "2. no gap: the key ends at its swatches, the card ends with it", l1);
   // 3. the month before (11月, an お休みの日 in it): 「お休み 1 日」 alone, no ぜんぶできた日, no 「・」
   await p.locator('#rtCalNav button[aria-label="前の月"]').click(); await wait(p, 400);
   const l3 = await look(p);
-  ok(l3.mo === "2026年11月" && l3.key === "〜33% 〜66% 67%〜 ぜんぶ お休み 1 日" && l3.ps === 1 && l3.zenbu === "20", "3. 11月: 「お休み 1 日」 alone (no ぜんぶできた日, no 「・」); 20日's ぜんぶ kept", l3);
+  ok(l3.mo === "2026年11月" && l3.key === "達成 お休み 1 日" && l3.ps === 1 && l3.zenbu === "20", "3. 11月: 「お休み 1 日」 alone (no ぜんぶできた日, no 「・」); 20日's ぜんぶ kept", l3);
   await p.locator('#rtCalNav button[aria-label="次の月"]').click(); await wait(p, 400);
   ok(decOk(await look(p)), "3. back to 12月: the same as before", await look(p));
   // 4. after a reload: the same
