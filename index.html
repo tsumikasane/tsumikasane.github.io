@@ -3495,6 +3495,8 @@ ul.list li.rec8-cmp::before { display: none; }
 .ts8-read { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 2px 0 0; min-height: 1.6em; font-size: var(--t-sub); color: var(--muted); }
 .ts8-read strong { color: var(--fg); font-size: var(--t-body); }
 .ts8-read .link-btn { min-height: 32px; padding: 0; }
+/* with no day pressed it is empty (its words taken out, 2026-12-13): no room kept, the card's foot its own padding */
+.ts8-read:empty { min-height: 0; margin-top: -4px; }
 /* 3 a name, big, and why */
 .ts8-type-name { font-size: calc(var(--t-body) + 2px); font-weight: 700; }
 .ts8-type-why { margin: 0; padding-inline-start: 1.1em; display: grid; gap: 4px; font-size: var(--t-sub); }
@@ -25003,7 +25005,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 10:41"; // 5000e71c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 10:46"; // 96e6a958 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -31187,15 +31189,17 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // 6 この30日の積み方: a column a day, the count's height (one series: no key; its name is the heading), on a hairline
-  // baseline with the top's number; pressed or pointed at, that day's count (the value first) and the way to it; every
+  // baseline with the top's number; pressed or pointed at, that day's count (the value first) and the way to it (with
+  // none pressed, nothing under it: its words were taken out, 2026-12-13); every
   // column a button named with its day and count, so each is reachable without the chart
   var ts8ChartAt = null;
   function ts8Month() { const per = ts7PerDay(), out = []; for (let i = 29; i >= 0; i--) { const d = addDays(todayKey, -i); out.push({ d, n: per.get(d) || 0 }); } return out; }
   function ts8ChartRead(days) {
     const x = days.find((y) => y.d === ts8ChartAt), box = $("ts8ChartRead");
     if (x) { setChildren(box, el("strong", {}, `${fmtN(x.n)} こ`), ` ${dayLabel(x.d)}`, x.n ? el("button", { type: "button", class: "link-btn", onclick: () => tsGoDay(x.d) }, "階段で見る") : null); return; }
-    const total = sum(days, (y) => y.n), best = days.reduce((a, b) => (b.n >= a.n ? b : a));
-    setChildren(box, `平均 ${(Math.round((total / 30) * 10) / 10).toFixed(1)} こ・積んだ日 ${days.filter((y) => y.n).length} 日・いちばん多い日 ${fmtShort(best.d)} ${fmtN(best.n)} こ`);
+    // (its words when no day is pressed, 「平均 ○ こ・積んだ日 ○ 日・いちばん多い日 ○/○（○） ○ こ」: taken out at the user's
+    // call, 2026-12-13, tools/REMOVED.md. The line stays, empty, so a pressed day is still read out)
+    setChildren(box);
   }
   function renderTs8Chart() {
     const days = ts8Month(), show = days.some((x) => x.n);

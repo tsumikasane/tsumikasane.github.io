@@ -46,9 +46,9 @@ const DATA = { meals, study, workouts, settings, tsumiPets: { day: today, n: 0, 
 
   await p.click("#tsumiSettings"); await wait(p, 800);
   // 6 この30日の積み方
-  const last30 = [...Array(30)].map((_, i) => addDays(today, -29 + i)).map((d) => per.get(d) || 0), avg = last30.reduce((a, b) => a + b, 0) / 30;
   ok((await p.locator("#ts8Chart .ts8-bar").count()) === 30 && (await txt(p, "#ts8Chart .ts8-top")) === "3 こ", "6 thirty columns, the top 3 (a day with 運動)", await txt(p, "#ts8Chart .ts8-top"));
-  ok((await txt(p, "#ts8ChartRead")) === `平均 ${(Math.round(avg * 10) / 10).toFixed(1)} こ・積んだ日 30 日・いちばん多い日 11/11（水） 3 こ`, "6 under it: the average, the days, the most", await txt(p, "#ts8ChartRead"));
+  // (its words under it with no day pressed, 「平均 ○ こ・積んだ日 ○ 日・いちばん多い日 ○/○（○） ○ こ」, taken out at the user's call, 2026-12-13)
+  ok((await txt(p, "#ts8ChartRead")) === "" && !(await txt(p, "#ts8Chart")).includes("平均"), "6 under it, with no day pressed: nothing", await txt(p, "#ts8ChartRead"));
   const hs = await p.evaluate(() => [...document.querySelectorAll("#ts8Chart .ts8-bar i")].map((i) => i.style.height));
   ok(hs[29] === "67%" && hs[28] === "67%" && (await p.getAttribute("#ts8Chart .ts8-bar:last-child", "aria-label")) === "11月14日（土）、2 こ", "6 the heights, and each named with its day and count", hs.slice(-3));
   await p.locator("#ts8Chart .ts8-bar").nth(28).click(); await wait(p);
