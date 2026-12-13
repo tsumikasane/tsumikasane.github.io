@@ -68,7 +68,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await p.waitForTimeout(300);
   const said = await p.evaluate(() => document.querySelector("#status")?.textContent || "");
   ok(said.includes("きょうのルーティーンをぜんぶできました"), "⑨ said: " + said);
-  ok((await txt(p, "#rtFoot")).startsWith("ぜんぶできました"), "⑨ under the list: " + await txt(p, "#rtFoot"));
+  ok(!(await p.locator("#rtFoot .rt-all").count()) && !(await txt(p, "#rtFoot") || "").includes("ぜんぶできました"), "⑨ under the list: 「ぜんぶできました」 no more (the user's call, 2026-12-13)", await txt(p, "#rtFoot"));
   ok((await txt(p, "#rtCount")) === "4 / 4", "4 / 4");
   await p.screenshot({ path: out + "/rt-top.png" });
   // ② the calendar

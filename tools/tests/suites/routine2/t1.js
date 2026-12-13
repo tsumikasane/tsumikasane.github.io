@@ -89,7 +89,7 @@ async function putBack(p, kept) {
   await p.click("#rt2StepDone"); await p.waitForTimeout(400);
   ok(!(await shown(p, "#rt2Step")) && (await toast(p)).includes("きょうのルーティーンをぜんぶできました") && (await day(p)).counts.r5 === 8, "⑤ all done: closed, cheered", await toast(p));
   // (① the time all were done before it, 「7:30に」: taken out at the user's call, 2026-12-05, tools/REMOVED.md)
-  ok((await txt(p, "#rtFoot")).startsWith("ぜんぶできました") && !/\d:\d\dにぜんぶ/.test(await txt(p, "#rtFoot")), "① all done said, without the time", await txt(p, "#rtFoot"));
+  ok(!(await txt(p, "#rtFoot")).includes("ぜんぶできました") && !/\d:\d\dにぜんぶ/.test(await txt(p, "#rtFoot")), "① all done: nothing said under the list (ぜんぶできました taken out at the user's call, 2026-12-13), no time", await txt(p, "#rtFoot"));
   // ③ today's reminder gone once 薬 is done
   al = await p.evaluate(() => window.__rt2.alarms(Date.now()));
   ok(al.length === 39 && al[0].tag === "rt2-by:r3:2026-11-15", "③ today's gone once done", al.slice(0, 1));

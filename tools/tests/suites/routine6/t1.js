@@ -70,7 +70,7 @@ async function putBack(p, kept) {
   ok(await p.evaluate(() => document.querySelector(".rt6-took")?.textContent) === "ふだんは 22:30ごろに、ぜんぶ終わっています", "⑥ today: the usual end", await p.evaluate(() => document.querySelector(".rt6-took")?.textContent));
   ok(JSON.stringify(await p.evaluate(() => { const x = window.__rt6.span("2026-11-15"), u = window.__rt6.usual("2026-11-15"); return [x.m, u.m, u.end]; })) === "[900,925,1350]", "⑥ the span and the usual");
   await goDay(p, "2026-11-15");
-  ok(await p.evaluate(() => document.querySelector(".rt6-took")?.textContent) === "かかった時間 7:00〜22:00・15時間（ふだんより25分短い）" && (await txt(p, ".rt-all")).startsWith("ぜんぶできました"), "⑥ 11/15: from the first to the last, against the usual", await p.evaluate(() => document.querySelector("#rtFoot")?.innerText));
+  ok(await p.evaluate(() => document.querySelector(".rt6-took")?.textContent) === "かかった時間 7:00〜22:00・15時間（ふだんより25分短い）" && !(await p.locator(".rt-all").count()), "⑥ 11/15: from the first to the last, against the usual", await p.evaluate(() => document.querySelector("#rtFoot")?.innerText));
   await goDay(p, "2026-11-10");
   ok(!(await p.evaluate(() => document.querySelector(".rt6-took"))), "⑥ none on a day not all done");
   await goDay(p, D.DAY);
@@ -205,7 +205,7 @@ async function putBack(p, kept) {
   ok((await p.evaluate(() => window.__tones.length)) === 0 && (await p.evaluate(() => window.__buzz.join())) === "8", "⑩ one more of a counted one: lighter", await p.evaluate(() => [window.__tones, window.__buzz]));
   await p.evaluate(() => { window.__tones = []; window.__buzz = []; });
   await hold(p, "r4"); await p.click("#rt6MenuGroup .ask-btn:has-text('できた')"); await p.waitForTimeout(400);
-  ok((await p.evaluate(() => window.__tones.length)) === 0 && (await p.evaluate(() => JSON.stringify(window.__buzz))) === "[15,[20,50,20,50,40]]" && (await txt(p, ".rt-all")).includes("ぜんぶできました"), "⑩ the last: all done's buzz, no sound", await p.evaluate(() => [window.__tones, window.__buzz]));
+  ok((await p.evaluate(() => window.__tones.length)) === 0 && (await p.evaluate(() => JSON.stringify(window.__buzz))) === "[15,[20,50,20,50,40]]" && !(await p.locator(".rt-all").count()) && (await txt(p, "#status")).includes("ぜんぶできました"), "⑩ the last: all done's buzz, no sound", await p.evaluate(() => [window.__tones, window.__buzz]));
   await p.evaluate(() => { window.__tones = []; window.__buzz = []; });
   await row(p, "r1").locator(".check").click(); await p.waitForTimeout(300);
   ok((await p.evaluate(() => window.__tones.length)) === 0 && (await p.evaluate(() => window.__buzz.length)) === 0, "⑩ none as a check is taken off");

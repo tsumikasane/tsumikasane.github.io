@@ -16,7 +16,7 @@ const row = (p, id) => p.locator(`#rtList li[data-rt="${id}"]`);
 const rowText = async (p, id) => flat(await row(p, id).innerText());
 const isOpen = (p, id) => p.evaluate((id) => !!document.getElementById(id)?.open, id);
 const TIME = /\d{1,2}:\d\d(にやった|にぜんぶ)/;
-const data = { routines: [{ id: "r1", name: "水orプロテインを飲む", createdAt: Date.parse("2026-12-01T09:00:00+09:00") }, { id: "r2", name: "ストレッチ", createdAt: Date.parse("2026-12-01T09:01:00+09:00") }] };
+const data = { routines: [{ id: "r1", name: "読書", createdAt: Date.parse("2026-12-01T09:00:00+09:00") }, { id: "r2", name: "ストレッチ", createdAt: Date.parse("2026-12-01T09:01:00+09:00") }] };
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date(`${DAY}T07:14:00+09:00`), { deviceScaleFactor: 1 });
@@ -24,7 +24,7 @@ const data = { routines: [{ id: "r1", name: "水orプロテインを飲む", cre
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
   await seed(p, data, "routine"); await p.waitForTimeout(900);
 
-  // 1. 水orプロテインを飲む checked at 7:14: no time under it (nor ひとこと: taken out, 2026-12-12), no empty line; the time kept
+  // 1. 読書 checked at 7:14: no time under it (nor ひとこと: taken out, 2026-12-12), no empty line; the time kept
   await row(p, "r1").locator(".check").click(); await p.waitForTimeout(400);
   let r1 = await rowText(p, "r1");
   ok(!TIME.test(r1) && !(await row(p, "r1").locator(".rt2-at").count()), "1. checked: no 「7:14にやった」 under it", r1);
@@ -32,16 +32,15 @@ const data = { routines: [{ id: "r1", name: "水orプロテインを飲む", cre
   ok(!(await row(p, "r1").locator(".rt4-note-add").count()) && !r1.includes("ひとこと") && !(await emptySub("r1")), "1. no ひとこと, no empty line under it", r1);
   ok((await day(p)).at?.r1 === T("07:14"), "1. the time it was checked kept", (await day(p)).at);
 
-  // 2. ストレッチ checked at 7:20, all done: 「ぜんぶできました」 without the time; the like kept: かかった時間, the timeline
+  // 2. ストレッチ checked at 7:20, all done: no time (「ぜんぶできました」 itself taken out at the user's call, 2026-12-13); the like kept: かかった時間, the timeline
   await p.context().clock.setFixedTime(new Date(`${DAY}T07:20:00+09:00`));
   await row(p, "r2").locator(".check").click(); await p.waitForTimeout(600);
-  const all = await txt(p, "#rtFoot .rt-all");
-  ok(all === "ぜんぶできました" && !TIME.test(await txt(p, "#rtFoot")), "2. all done: 「ぜんぶできました」, no time before it", await txt(p, "#rtFoot"));
+  ok(!(await p.locator("#rtFoot .rt-all").count()) && !(await txt(p, "#rtFoot")).includes("ぜんぶできました") && !TIME.test(await txt(p, "#rtFoot")), "2. all done: no 「ぜんぶできました」, no time", await txt(p, "#rtFoot"));
   ok(!TIME.test(await rowText(p, "r2")) && (await day(p)).at?.r2 === T("07:20"), "2. ストレッチ: no time under it, its time kept", { row: await rowText(p, "r2"), at: (await day(p)).at });
   const took = await p.evaluate(() => document.querySelector("#rtFoot .rt6-took")?.textContent || "");
   ok(took === "かかった時間 7:14〜7:20・6分", "2. かかった時間 kept", took);
   const line = await p.evaluate(() => { const c = document.getElementById("rt5LineCard"); return c && !c.hidden ? [...c.querySelectorAll("li")].map((li) => li.innerText.replace(/\s+/g, "")) : null; });
-  ok(!!line && line.some((x) => x.startsWith("7:14水orプロテインを飲むやった")) && line.some((x) => x.startsWith("7:20ストレッチやった")), "2. きょうのタイムライン kept", line);
+  ok(!!line && line.some((x) => x.startsWith("7:14読書やった")) && line.some((x) => x.startsWith("7:20ストレッチやった")), "2. きょうのタイムライン kept", line);
 
   // 3. the time put right from the row's menu: 7:10, kept; still no time under it, かかった時間 by it
   await row(p, "r1").locator(".check").click({ button: "right" }); await p.waitForTimeout(400);
@@ -51,7 +50,7 @@ const data = { routines: [{ id: "r1", name: "水orプロテインを飲む", cre
   await p.fill("#rt2AtInput", "07:10"); await p.click("#rt2AtSave"); await p.waitForTimeout(500);
   r1 = await rowText(p, "r1");
   ok(!(await isOpen(p, "rt2AtAsk")) && (await day(p)).at?.r1 === T("07:10") && !TIME.test(r1), "3. put right as 7:10, kept, not shown", { at: (await day(p)).at, r1 });
-  ok((await p.evaluate(() => document.querySelector("#rtFoot .rt6-took")?.textContent || "")) === "かかった時間 7:10〜7:20・10分" && (await txt(p, "#rtFoot .rt-all")) === "ぜんぶできました", "3. かかった時間 by it, ぜんぶできました as it was", await txt(p, "#rtFoot"));
+  ok((await p.evaluate(() => document.querySelector("#rtFoot .rt6-took")?.textContent || "")) === "かかった時間 7:10〜7:20・10分" && !(await p.locator("#rtFoot .rt-all").count()), "3. かかった時間 by it, ぜんぶできました still not there", await txt(p, "#rtFoot"));
 
   // 4. ストレッチ done: no ひとこと on it (taken out, 2026-12-12), no box for it; no empty line, no time
   const r2 = await p.evaluate(() => { const li = document.querySelector('#rtList li[data-rt="r2"]'); return { subs: [...li.querySelectorAll(".rt-sub")].map((s) => s.innerText.trim()), text: li.innerText.replace(/\s+/g, "") }; });
@@ -59,7 +58,7 @@ const data = { routines: [{ id: "r1", name: "水orプロテインを飲む", cre
 
   // 5. reloaded: the same
   await p.reload(); await p.waitForTimeout(900);
-  ok(!TIME.test(await txt(p, "#rtList")) && (await txt(p, "#rtFoot .rt-all")) === "ぜんぶできました" && (await day(p)).at?.r1 === T("07:10"), "5. reloaded: no times shown, kept", await txt(p, "#rtFoot"));
+  ok(!TIME.test(await txt(p, "#rtList")) && !(await p.locator("#rtFoot .rt-all").count()) && (await day(p)).at?.r1 === T("07:10"), "5. reloaded: no times shown, kept", await txt(p, "#rtFoot"));
   ok(!p.errs.length && !p.real.length, "5. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

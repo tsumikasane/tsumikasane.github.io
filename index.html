@@ -814,7 +814,6 @@ li.done .text { color: var(--muted); }  /* done: grey, as Reminders has it */
 /* ⑧ お休みの日, and ⑨ all done (or the days in a row so) under the list */
 .rt-rest-note { margin: 0; padding: 0 var(--space-2) 8px; font-size: var(--t-sub); color: var(--muted); }
 .rt-foot .rt-all { margin: 0; padding: 8px var(--space-2) 0; font-size: var(--t-sub); color: var(--muted); }
-.rt-foot .rt-all.on { color: var(--fg); font-weight: 700; }
 .rt-foot .label-tools { padding-top: 0; }
 /* no item on the day: nothing in the list (its words 「まだ項目がありません。下の欄から、毎日やることを追加してください。」, and with
    items but none on the day 「この日の項目はありません。…」「この日は、まだ項目がありませんでした。」, taken out at the user's call,
@@ -15199,18 +15198,18 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("button", { type: "button", class: "icon-btn rt-opts", "aria-label": `「${r.name}」の設定`, "aria-haspopup": "dialog", onclick: (ev) => openRecEdit("rtItem", r.id, ev.detail === 0) }, icon("more", 22)),
       delButton(() => removeWithUndo(routines, r.id), "削除", r.name));
   }
-  // under the list: ⑨ all done (and the days in a row so), or what is left today, and the tools for the day's still to do
-  // (⑧ きょうをお休みにする with them: taken out at the user's call, 2026-11-26, tools/REMOVED.md; the run of such days still
-  // going today, 「ぜんぶできた日が ○日続いています。あと ○ 項目です」: taken out at the user's call, 2026-11-27, tools/REMOVED.md)
+  // under the list: what is left today, and the tools for the day's still to do (⑨ 「ぜんぶできました（○日連続）」 when all
+  // were done: taken out at the user's call, 2026-12-13, tools/REMOVED.md. ⑧ きょうをお休みにする with them: taken out at the
+  // user's call, 2026-11-26, tools/REMOVED.md; the run of such days still going today, 「ぜんぶできた日が ○日続いています。
+  // あと ○ 項目です」: taken out at the user's call, 2026-11-27, tools/REMOVED.md)
   function renderRtFoot(st) {
-    const today = viewDate === todayKey, run = st.items.length ? rtAllRun(viewDate) : 0, left = st.items.length - st.done.length;
+    const today = viewDate === todayKey, left = st.items.length - st.done.length;
     // (その2 ④ the minutes left. ① the time they were all done, 「7:14に」 before ぜんぶできました: taken out at the user's
     // call, 2026-12-05, tools/REMOVED.md)
     const mins = today && !st.all ? rt2LeftWords(st, viewDate) : "";
-    const words = st.all ? "ぜんぶできました" + (run >= 2 ? `（${run}日連続）` : "")
-      : mins ? `のこり ${left} 項目・${mins}` : "";
+    const words = mins ? `のこり ${left} 項目・${mins}` : "";
     const tools = st.items.length ? rt2FootButtons(st, today).filter(Boolean) : []; // (その2 ⑤ 1つずつ進める, ⑦ のこりをぜんぶチェック, その3 ① 項目をパスする)
-    setChildren($("rtFoot"), words ? el("p", { class: "rt-all" + (st.all ? " on" : "") }, words) : null,
+    setChildren($("rtFoot"), words ? el("p", { class: "rt-all" }, words) : null,
       tools.length ? el("div", { class: "label-tools" }, tools) : null);
     rt6FootMore(st); // (その6 ⑥ かかった時間)
   }
@@ -25036,7 +25035,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 22:10"; // d9a80071 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 22:20"; // fdbfbc5d (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;

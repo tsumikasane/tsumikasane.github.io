@@ -2,7 +2,7 @@
 // 長押し one put after them) and, under the list, 「ぜんぶできた日が ○日続いています。あと ○ 項目です」 taken off. Neither
 // shows (on a day all done the two days before, too); what stays stays (a name renamed by a tap, ⋯, ×, the 長押し menu,
 // やめる習慣を追加 (まとめて追加 beside it taken out at the user's call, 2026-12-03), the tools under the list, 「のこり ○ 項目・約○分」 when an item has its minutes,
-// 「ぜんぶできました（○日連続）」 once all are done); the records as they were; no errors
+// 「ぜんぶできました（○日連続）」 once all are done: taken out at the user's call, 2026-12-13); the records as they were; no errors
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -54,7 +54,7 @@ const menu = (p) => p.evaluate(() => [...document.querySelectorAll("#rt6MenuGrou
   await p.keyboard.press("Escape"); await p.waitForTimeout(300);
   ok(!p.errs.length, "1. no errors", p.errs);
   await p.context().close();
-  // 2. one with its minutes: 「のこり ○ 項目・…約10分」 as on a day with no run, then all done: ぜんぶできました（3日連続）
+  // 2. one with its minutes: 「のこり ○ 項目・…約10分」 as on a day with no run, then all done: nothing (「ぜんぶできました（3日連続）」 taken out at the user's call, 2026-12-13)
   p = await phone(b, at("12:00", today));
   await seed(p, DATA2, "routine");
   const foot2 = await txt(p, "#rtFoot .rt-all");
@@ -65,7 +65,7 @@ const menu = (p) => p.evaluate(() => [...document.querySelectorAll("#rt6MenuGrou
   ok((await txt(p, "#rtFoot .rt-all")) === "のこり 1 項目・約10分", "2. one left, its minutes", await txt(p, "#rtFoot .rt-all"));
   await row(p, "r3").locator(".check").click(); await p.waitForTimeout(500);
   const all = await txt(p, "#rtFoot .rt-all");
-  ok(/^ぜんぶできました（3日連続）$/.test(all) && await p.evaluate(() => document.querySelector("#rtFoot .rt-all")?.classList.contains("on")), "2. all done: ぜんぶできました（3日連続） kept", all);
+  ok(all === null && !(await txt(p, "#rtFoot") || "").includes("ぜんぶできました"), "2. all done: no ぜんぶできました（3日連続） under the list", all);
   const days = await ls(p, "routineDays");
   ok(["2026-11-24", "2026-11-25", "2026-11-26"].every((d) => JSON.stringify(days.find((x) => x.id === d)?.done) === JSON.stringify(DAYS(["r1", "r2", "r3"]).find((x) => x.id === d).done))
     && JSON.stringify([...(days.find((x) => x.id === today)?.done || [])].sort()) === '["r1","r2","r3"]', "2. the records as they were (today's checks put in)", days.map((d) => d.id + ":" + d.done.join("+")));
