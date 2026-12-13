@@ -929,13 +929,7 @@ span.rtc-d { background: transparent; color: var(--muted); cursor: default; }
 .rt3-yday-sub { margin: 0; padding: 0 var(--space-2) 4px; font-size: var(--t-sub); line-height: 1.5; color: var(--muted); }
 .rt3-yday .list .btn { flex: none; }
 .rt3-yday-tools { display: flex; flex-wrap: wrap; column-gap: var(--space-3); }
-/* ⑥ チャレンジ in 項目ごとの記録: its days so far as a bar, or 達成 in gold */
-.rt3-ch { display: grid; gap: 6px; padding: 8px 10px; border-radius: 10px; background: var(--fill); }
-.rt3-ch-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: var(--t-sub); }
-.rt3-ch-n { font-weight: 700; font-variant-numeric: tabular-nums; }
-.rt3-ch .bar-track { background: var(--surface); }
-.rt3-ch .bar-track i { background: var(--c-routine); }
-.rt3-ch.won { background: color-mix(in srgb, #ffcc00 28%, var(--surface)); }
+/* (⑥ チャレンジ in 項目ごとの記録, its days so far as a bar or 達成 in gold (.rt3-ch): taken out with チャレンジ, 2026-12-13, tools/REMOVED.md) */
 /* ⑧ the year: a column a week, sideways (scrolled to this week) */
 .rt3-year-wrap { padding: 4px var(--space-2) 12px; container-type: inline-size; } /* (twelve small months, 2026-11-27: no scrolling across) */
 /* (.rt3-year-sum, 「ぜんぶできた日 ○ 日・チェックした日 ○ 日」 under the months: taken out at the user's call, 2026-12-12) */
@@ -15023,7 +15017,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (off) { rt3Unchecked(r, date, back, !!day?.rest); return; } // (その3 ④ 元に戻す)
     cheerRt(date, was);
     rt2Mile(id, date, s0); // (その2 ⑥ 連続の節目)
-    rt3After(id, date, p3); // (その3 ⑥ チャレンジ, ⑦ 自己ベスト; ⑤ 次の項目: taken out, 2026-12-13)
+    rt3After(id, date, p3); // (その3 ⑦ 自己ベスト; ⑤ 次の項目 and ⑥ チャレンジ: taken out, 2026-12-13)
     // (rt5After, その5 ① ごほうび said when reached: taken out with it, 2026-12-12)
     rt6Feel(date, was); // (その6 ⑩ 音・ふるえ)
   }
@@ -15038,7 +15032,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     putRtDay(date, done, at, counts, !!day?.rest);
     cheerRt(date, was);
     rt2Mile(id, date, s0); // (その2 ⑥)
-    rt3After(id, date, p3); // (その3 ⑥⑦)
+    rt3After(id, date, p3); // (その3 ⑦)
     // (rt5After, その5 ①: taken out with ごほうび, 2026-12-12)
     rt6Feel(date, was, n >= t ? "check" : by > 0 ? "tick" : ""); // (その6 ⑩)
   }
@@ -15152,7 +15146,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // it, the days in a row), its settings (⋯) and ×
   function rtRow(r) {
     const d = viewDate, on = rtDoneOn(r, d), auto = on && !rtChecked(r, d), t = rtTarget(r), n = t ? rtCount(r, d) : 0, streak = routineStreak(r.id, d);
-    const pass = rt3Skipped(r, d), sub = [pass ? el("span", { class: "rt3-pass" }, rt5Charmed(r, d) ? "おまもり" : "パス") : null, t ? rt7CountBtn(r, d, n, t) : null, ...rt2Sub(r, d, on), ...rt3Sub(r, d, on, pass), ...rt5Sub(r, d, on), ...rt7RowSub(r, d, on, pass), r.link ? (auto ? `${rtLinkWords(r, true)}のでチェック` : `${rtLinkWords(r, false)}自動でチェック`) : null, streak >= 2 ? `${streak}日連続` : null].filter(Boolean); // (その5 ③ おまもり, ⑩ ミニ, ④ まで)
+    const pass = rt3Skipped(r, d), sub = [pass ? el("span", { class: "rt3-pass" }, rt5Charmed(r, d) ? "おまもり" : "パス") : null, t ? rt7CountBtn(r, d, n, t) : null, ...rt2Sub(r, d, on), ...rt5Sub(r, d, on), ...rt7RowSub(r, d, on, pass), r.link ? (auto ? `${rtLinkWords(r, true)}のでチェック` : `${rtLinkWords(r, false)}自動でチェック`) : null, streak >= 2 ? `${streak}日連続` : null].filter(Boolean); // (その5 ③ おまもり, ⑩ ミニ, ④ まで; その3 ⑥ 「◯日チャレンジ ○/○」: taken out, 2026-12-13)
     // the line's buttons: − (one counted), パスをやめる (その3 ①), ミニでやった and 参考リンク (その5 ⑩ ⑤). (ひとこと, その4 ③:
     // taken out at the user's call, 2026-12-12, tools/REMOVED.md; the words written kept with the day)
     const tools = [t && n > 0 ? el("button", { type: "button", class: "rt-minus", "aria-label": `「${r.name}」を1つ減らす`, onclick: () => bumpRoutine(r.id, -1) }, icon("minus", 14)) : null,
@@ -20560,7 +20554,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           countRows,
           recRow("かかる時間", recNum("rtiMins", rt2Mins(r), { min: 1, max: 600, step: 1, inputmode: "numeric", placeholder: "なし" }), { opt: true, unit: "分" }),
           recRow("時刻の目安", by, { opt: true }), byOnRows,
-          rt3Fields(r), // (その3 ⑥ チャレンジ; ⑤ きっかけ: taken out, 2026-12-13)
+          // (その3 ⑤ きっかけ and ⑥ チャレンジ (rt3Fields, rt3Read): taken out at the user's call, 2026-12-13, tools/REMOVED.md; an
+          // item's after and ch, kept, stay as they were)
           rt5Fields(r), // (その5 ⑩ ミニマム, ⑤ 参考リンク, ④ はじめの日・おわりの日)
           recRow("連携", link), minRow,
           recRow("一時停止", switchEl({ id: "rtiPause", checked: rtPausedNow(r) })),
@@ -20587,7 +20582,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         const pauses = pause === rtPausedNow(r) ? was : pause ? [...was, { from: todayKey }] : was.map((p) => (isDay(p.to) ? p : { ...p, to: todayKey })).filter((p) => !(isDay(p.to) && p.to <= p.from));
         return { name, target: counted ? t : undefined, unit: counted ? $("rtiUnit").value.trim() || undefined : undefined, link: link || undefined,
           linkMin: link === "study" ? min : undefined, linkSub: rt7ReadSubject(link), pauses: pauses.length ? pauses : undefined, // (その7 ③)
-          memo: memo || undefined, mins: rawM !== "" ? mins : undefined, by: by || undefined, byOn: byOn || undefined, ...rt3Read(r), emoji: rt4Grapheme($("rtiEmoji").value) || undefined, ...r5, updatedAt: Date.now() };
+          memo: memo || undefined, mins: rawM !== "" ? mins : undefined, by: by || undefined, byOn: byOn || undefined, emoji: rt4Grapheme($("rtiEmoji").value) || undefined, ...r5, updatedAt: Date.now() };
       },
     },
   };
@@ -25007,7 +25002,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 13:07"; // 602ab0e4 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 13:35"; // bda4ba13 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -60632,7 +60627,7 @@ ${parts.join("\n")}
         draw(() => renderRtStats(sortedRoutines()));
         [...$("rtStats").querySelectorAll(".rt2-grid-btn")].find((b) => b.dataset.id === r.id)?.focus();
       } }, open ? "12週の記録を閉じる" : "12週の記録を見る");
-    return [rt4StatLine(r), ...(rt5StatParts(r) || []), rt7StatWhy(r), rt3StatCh(r), el("div", { class: "rt2-stat-foot" }, miles, btn), open ? rt2Grid(r) : null]; // (その7 ① できなかった理由) // (その4 ⑤ 定着度, ④ ふだんの時刻 (③ ひとこと: taken out, 2026-12-12); その5 ⑧ 回数のグラフ, ⑩ ミニ, ③ おまもり; その3 ⑥ its チャレンジ)
+    return [rt4StatLine(r), ...(rt5StatParts(r) || []), rt7StatWhy(r), el("div", { class: "rt2-stat-foot" }, miles, btn), open ? rt2Grid(r) : null]; // (その7 ① できなかった理由) // (その4 ⑤ 定着度, ④ ふだんの時刻 (③ ひとこと: taken out, 2026-12-12); その5 ⑧ 回数のグラフ, ⑩ ミニ, ③ おまもり; その3 ⑥ its チャレンジ: taken out, 2026-12-13)
   }
   // ⑩ an item's 12 weeks, a week a column (its first day by the setting) and a day a square: done, not done, お休み, not
   // there (before it was added, or paused), today still to do
@@ -60968,11 +60963,11 @@ ${parts.join("\n")}
 
   // ---------- ルーティーン その3 ①〜⑩ (the user's calls, 2026-11-15; still daily, no weekdays, no groups): an item パス for a
   // day (①), お休みの予定 over days to come (②), yesterday's checks forgotten (③), a check taken off with 元に戻す (④),
-  // きっかけ, 〇〇のあとに, and the next said (⑤), ◯日チャレンジ (⑥), 自己ベスト (⑦), the year's calendar (⑧), the week's
+  // きっかけ, 〇〇のあとに, and the next said (⑤, taken out 2026-12-13), ◯日チャレンジ (⑥, taken out 2026-12-13), 自己ベスト (⑦), the year's calendar (⑧), the week's
   // まとめ as a reminder (⑨). (⑩, items added from 候補, was taken out: the user's call, 2026-11-16.) Function declarations and var, as the page may draw before this
   // runs ----------
   var rt3Ready = false, rt3Sigs = null;
-  var RT3_WEEK = "rtWeekSum", RT3_YDAY = "rt3YdayShut", RT3_CH = [7, 21, 30, 66, 100];
+  var RT3_WEEK = "rtWeekSum", RT3_YDAY = "rt3YdayShut"; // (RT3_CH, ⑥ チャレンジ's days: taken out with it, 2026-12-13)
   function rt3Same(k, v) { if (!rt3Sigs) rt3Sigs = new Map(); const t = JSON.stringify(v); if (rt3Sigs.get(k) === t) return true; rt3Sigs.set(k, t); return false; }
   function rt3LsGet(k) { try { return localStorage.getItem(LS_PREFIX + k) || ""; } catch { return ""; } }
   function rt3LsSet(k, v) { try { localStorage.setItem(LS_PREFIX + k, v); } catch {} }
@@ -61057,41 +61052,10 @@ ${parts.join("\n")}
   // (⑤ きっかけ, an item done after another: the item's 項目の設定 きっかけ (〇〇のあとに), its row's 「〇〇のあとに」 while
   // still to do, the other's check saying 「次は「…」」, and 1つずつ進める taking it next (rt3Cue, rt3NextOf, rt3CueChoices):
   // taken out at the user's call, 2026-12-13, tools/REMOVED.md. An item's after, kept, is as it was)
-  // a row's line, more: ⑥ its チャレンジ under way
-  function rt3Sub(r, d, on, pass) {
-    const out = [], c = rt3Ch(r);
-    if (c && !c.doneOn) out.push(`${c.n}日チャレンジ ${c.got}/${c.n}`);
-    return out;
-  }
-
-  // ⑥ ◯日チャレンジ (7, 21, 30, 66 or 100): from the day it was begun, the days it was done; at that many, 達成 (the day it
-  // got there worked out from the days, so nothing more is kept)
-  function rt3Ch(r) {
-    const ch = r?.ch, n = num(ch?.n);
-    if (!ch || !isDay(ch.from) || !RT3_CH.includes(n)) return null;
-    let got = 0, doneOn = "";
-    for (let d = ch.from, i = 0; d <= todayKey && i < 4000; d = addDays(d, 1), i++) if (rtDoneOn(r, d) && ++got === n) { doneOn = d; break; }
-    return { from: ch.from, n, got, doneOn };
-  }
-  function rt3StatCh(r) {
-    const c = rt3Ch(r);
-    if (!c) return null;
-    return el("div", { class: "rt3-ch" + (c.doneOn ? " won" : "") },
-      el("div", { class: "rt3-ch-top" }, el("span", {}, `${c.n}日チャレンジ`), el("span", { class: "rt3-ch-n" }, c.doneOn ? `達成（${fmtMD(c.doneOn)}）` : keepUnits(`${c.got} / ${c.n} 日`))),
-      c.doneOn ? null : el("div", { class: "bar-track", role: "img", "aria-label": `${fmtMD(c.from)}から ${c.got} / ${c.n} 日` }, el("i", { style: `width:${Math.round((c.got / c.n) * 100)}%` })));
-  }
-  // in ⋯: チャレンジ (⑥) (⑤ きっかけ: taken out, 2026-12-13)
-  function rt3Fields(r) {
-    const c = rt3Ch(r), ch = el("select", { id: "rtiCh" }, el("option", { value: "" }, "なし"), RT3_CH.map((n) => el("option", { value: String(n) }, `${n}日`)));
-    ch.value = c && !c.doneOn ? String(c.n) : "";
-    return [recRow("チャレンジ", ch, { opt: true }),
-      c ? el("p", { class: "full field-note muted small" }, c.doneOn ? `${c.n}日チャレンジは ${fmtMD(c.doneOn)} に達成しました。選ぶと、きょうから新しく始めます。` : `いま ${c.got} / ${c.n} 日（${fmtMD(c.from)}から）。`) : null];
-  }
-  function rt3Read(r) {
-    const v = Number($("rtiCh")?.value || 0), c = rt3Ch(r);
-    const ch = RT3_CH.includes(v) ? (c && !c.doneOn ? { from: c.from, n: v } : { from: todayKey, n: v }) : c && c.doneOn ? r.ch : undefined; // (one reached stays shown till another begins)
-    return { ch }; // (no after: an item's きっかけ, kept, stays as it was)
-  }
+  // (⑥ ◯日チャレンジ (7, 21, 30, 66 or 100 days from the day begun; at that many, 達成): its 項目の設定 チャレンジ and the words
+  // under it, the row's 「◯日チャレンジ ○/○」, its bar or 達成 in 項目ごとの記録, and 「…の◯日チャレンジを達成しました」 (rt3Sub,
+  // rt3Ch, rt3StatCh, rt3Fields, rt3Read): taken out at the user's call, 2026-12-13, tools/REMOVED.md. An item's ch, kept, is
+  // as it was)
 
   // ⑦ 自己ベスト: the longest run before the one going now (counted as ③ of the first ten counts); passed by today's check,
   // cheered once
@@ -61103,20 +61067,19 @@ ${parts.join("\n")}
     }
     return best;
   }
-  // before and after a check on today's (toggleRoutine, bumpRoutine): ⑦ 自己ベスト, ⑥ チャレンジ reached (⑤ 次は: taken out with
-  // きっかけ, 2026-12-13); said with
+  // before and after a check on today's (toggleRoutine, bumpRoutine): ⑦ 自己ベスト (⑤ 次は: taken out with きっかけ, ⑥
+  // チャレンジ reached: with チャレンジ, 2026-12-13); said with
   // what the same press said already (⑨ ぜんぶ, その2 ⑥ 節目)
   function rt3Before(id, date) {
     const r = rt3Ready && date === todayKey ? routines.get(id) : null;
     if (!r || rtDoneOn(r, date)) return null;
-    return { flashed, best: rt3PrevBest(r), ch: rt3Ch(r) };
+    return { flashed, best: rt3PrevBest(r) };
   }
   function rt3After(id, date, pre) {
     const r = pre && routines.get(id);
     if (!r || !rtDoneOn(r, date)) return;
-    const cheer = [], n = routineStreak(id, date), c = rt3Ch(r);
+    const cheer = [], n = routineStreak(id, date);
     if (pre.best >= 3 && n === pre.best + 1) cheer.push(`「${oneLine(r.name)}」の連続が自己ベストを更新しました（${n}日）`);
-    if (pre.ch && !pre.ch.doneOn && c?.doneOn) cheer.push(`「${oneLine(r.name)}」の${c.n}日チャレンジを達成しました`);
     const words = cheer;
     if (!words.length) return;
     const was = flashed && flashed !== pre.flashed ? String(flashed.msg) : "";

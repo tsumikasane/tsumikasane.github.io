@@ -1,5 +1,5 @@
 // ルーティーン (the user's call, 2026-12-13: 項目の設定's きっかけ, taken out with what it did): no きっかけ row in ⋯ (チャレンジ
-// kept); no 「〇〇のあとに」 on a row; no 「次は「…」」 once the other is checked; 1つずつ進める in the list's order (not the
+// taken out too, after: rtnochal); no 「〇〇のあとに」 on a row; no 「次は「…」」 once the other is checked; 1つずつ進める in the list's order (not the
 // other first). An item's after kept as it was, saved from ⋯ too. 320 wide and dark too; no errors; the real notification
 // server never asked.
 const { chromium } = require("playwright");
@@ -29,7 +29,7 @@ const openItem = async (p, id) => { await p.locator(`#rtList li[data-rt="${id}"]
 const look = (p) => p.evaluate(() => {
   const f = document.getElementById("recForm");
   return { title: document.getElementById("sheetTitle")?.textContent.trim(), cue: /きっかけ|のあとに/.test(f.innerText), sel: !!document.getElementById("rtiAfter"),
-    ch: !!document.getElementById("rtiCh") && f.innerText.includes("チャレンジ"), wide: document.documentElement.scrollWidth > innerWidth };
+    ch: !!document.getElementById("rtiCh") || f.innerText.includes("チャレンジ"), wide: document.documentElement.scrollWidth > innerWidth };
 });
 
 (async () => {
@@ -47,21 +47,21 @@ const look = (p) => p.evaluate(() => {
   await p.locator('#rtList li[data-rt="r2"] .check').click(); await wait(p, 500);
   const day = (await ls(p, "routineDays")).find((x) => x.id === today);
   ok(day?.done?.includes("r2") && !(await toast(p)).includes("次は"), "3. 読書 checked: no 「次は「ストレッチ」」", { day, t: await toast(p) });
-  // 4. ⋯ of ストレッチ: no きっかけ, チャレンジ kept
+  // 4. ⋯ of ストレッチ: no きっかけ (nor チャレンジ, taken out after)
   await openItem(p, "r1");
   const l4 = await look(p);
-  ok(l4.title === "項目の設定" && !l4.cue && !l4.sel && l4.ch, "4. 項目の設定: no きっかけ; チャレンジ kept", l4);
-  // 5. saved from ⋯ (a チャレンジ set): ストレッチ's after kept as it was
-  await p.selectOption("#rtiCh", "7"); await p.locator("#recSave").click(); await wait(p, 600);
+  ok(l4.title === "項目の設定" && !l4.cue && !l4.sel && !l4.ch, "4. 項目の設定: no きっかけ, no チャレンジ", l4);
+  // 5. saved from ⋯: ストレッチ's after kept as it was
+  await p.locator("#recSave").click(); await wait(p, 600);
   const r1 = await item(p, "r1");
-  ok(r1?.after === "r2" && r1?.ch?.n === 7, "5. saved: チャレンジ 7日, the after kept as it was", r1);
+  ok(r1?.after === "r2", "5. saved: the after kept as it was", r1);
   // 6. after a reload: the same
   await p.reload(); await wait(p, 900);
   const r1r = await rowText(p, "r1");
-  ok(!r1r.includes("のあとに") && r1r.includes("7日チャレンジ"), "6. after a reload: no 「のあとに」, 7日チャレンジ on the row", r1r);
+  ok(!r1r.includes("のあとに") && !r1r.includes("チャレンジ"), "6. after a reload: no 「のあとに」 on the row", r1r);
   await openItem(p, "r1");
   const l6 = await look(p);
-  ok(!l6.cue && !l6.sel && l6.ch, "6. after a reload: no きっかけ in ⋯", l6);
+  ok(!l6.cue && !l6.sel && !l6.ch, "6. after a reload: no きっかけ in ⋯", l6);
   ok(!p.errs.length && !p.real.length, "6. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 
@@ -70,7 +70,7 @@ const look = (p) => p.evaluate(() => {
   ok(!(await rowText(q, "r1")).includes("のあとに"), "7. dark 320: no 「のあとに」 on the row", await rowText(q, "r1"));
   await openItem(q, "r1");
   const l7 = await look(q);
-  ok(!l7.cue && !l7.sel && l7.ch && !l7.wide, "7. dark 320: no きっかけ in ⋯, no sideways scroll", l7);
+  ok(!l7.cue && !l7.sel && !l7.ch && !l7.wide, "7. dark 320: no きっかけ in ⋯, no sideways scroll", l7);
   ok(!q.errs.length && !q.real.length, "7. no errors; the real notification server never asked", { errs: q.errs, real: q.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK"); process.exit(fails ? 1 : 0);
