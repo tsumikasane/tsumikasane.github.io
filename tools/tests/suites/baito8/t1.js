@@ -12,8 +12,9 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   await seed(p, DATA, "money");
   await p.evaluate((P) => localStorage.setItem(P + "moneyPart", "job"), P); await p.reload(); await p.waitForTimeout(900);
   const sum = await txt(p, "#jobSum");
-  // ⑤ 30 分 longer than planned; ⑧ 手取り at 97%; ⑩ これから時給が変わる日: no more said (taken out 2026-11-19)
-  ok(/予定より 長く 30\s分（1 回） 働きました/.test(sum), "⑤ " + sum);
+  // ⑤ 30 分 longer than planned (予定より 長く ○ 分（○ 回） 働きました): taken out at the user's call (2026-12-13, tools/REMOVED.md);
+  // ⑧ 手取り at 97%; ⑩ これから時給が変わる日: no more said (taken out 2026-11-19)
+  ok(!/予定より|働きました/.test(sum), "⑤ (taken out) 予定より … 働きました: not said", sum);
   ok(/手取りの見込み 約 [\d,]+\s円（明細の手取りの割合 97%）/.test(sum), "⑧");
   ok(!sum.includes("時給 1,100円になります"), "⑩ not said");
   // ⑦ 休みの日 under 勤務カレンダー: the month's ○月の休み ○ 日 (and 次の休みは ○ から（この先の勤務はまだ入っていません）) taken out

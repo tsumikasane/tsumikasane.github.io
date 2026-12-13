@@ -14085,7 +14085,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         bt16Notes(j, p, key), // (バイト その16 ⑥ 去年の同じ月)
         bt17Notes(j, p), // (バイト その17 ⑧ 消費の目安, ① シフトのアプリ)
         bt9Notes(j, p), // (バイト その9 ⑨ 給料の内訳)
-        bt8Notes(j, p, key, inBook), // (バイト その8 ⑤ 予定とのちがい, ⑧ 手取りの見込み)
+        bt8Notes(j, p, key, inBook), // (バイト その8 ⑧ 手取りの見込み; ⑤ 予定とのちがい taken out at the user's call)
         p.last ? bt7Notes(j, p, payKey(j, viewMonth)) : null, // (バイト その7 ⑥ 手当・ボーナス: the month's, in its last part)
         bt6Notes(j, p, key), // (バイト その6 ③ 交通費, ⑧ 仮)
         bt4Notes(j, p, key, inBook), // (バイト その4 ①②③ 内わけ, ⑥ 自動で収入, ⑦ 前払い)
@@ -25043,7 +25043,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 14:27"; // 7f96b2f3 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 14:33"; // c9d407b5 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -58676,7 +58676,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("button", { type: "button", class: "icon-btn bt4-adv-x", "aria-label": `${fmtMD(x.date)}の前払い ${fmtYen(x.amount)}を削除`, onclick: () => bt4AdvDrop(x.id) }, icon("close", 16))))));
       if (!inBook) out.push(el("p", {}, ph(p.payday ? `給料日（${fmtMD(p.payday)}）に入るのは` : "あとで入るのは", `約 ${fmtYen(Math.max(0, p.amount - adv))}`)));
     }
-    if (isDay(j.autoIn || "") && !inBook && p.payday && p.payday > todayKey) out.push(el("p", {}, ph(`${fmtMD(p.payday)} に、自動で収入に入ります`)));
+    // (⑥'s ○/○ に、自動で収入に入ります, said under a block to go in by itself: taken out at the user's call, 2026-12-13, the
+    // words and their showing, tools/REMOVED.md; the pay still goes in by itself on its 給料日, as 自動で収入に入れる says)
     if (!inBook && p.amount > 0 && p.last !== false) { // (前払い: a month's, from its last part)
       const open = bt4AdvOpen === key;
       out.push(el("button", { type: "button", class: "link-btn bt4-adv-open", "aria-expanded": String(open), onclick: () => { bt4AdvOpen = open ? "" : key; renderMoney(); if (!open) $("jobSum").querySelector(`[data-adv="${CSS.escape(key)}"] [data-a='amount']`)?.focus(); } }, "前払いを記録"));
@@ -60261,20 +60262,15 @@ ${parts.join("\n")}
   // 2026-11-27), 手取り
   // from the slips (⑧), asking for someone to take a shift (⑨), and a 時給 to come (⑩); ⑥ 出勤の押し忘れ went with
   // 出勤・退勤 (2026-11-18), and ①②③ and ⑩ were taken off 2026-11-19 (tools/REMOVED.md). Function declarations and var, as the page may draw before this runs ----------
-  const bt8Mins = (x) => shiftMinutes(x).all;
+  // (bt8Mins, a shift's minutes for ⑤: went with ⑤, 2026-12-13)
 
   // ⑩ これから時給が変わる日: taken out at the user's call (2026-11-19, tools/REMOVED.md); wageNext stays on the job, not read
 
-  // the month's block: ⑤ longer or shorter than planned (shifts with 出勤・退勤), ⑧ 手取り by the slips
+  // the month's block: ⑧ 手取り by the slips. (⑤ longer or shorter than planned, 予定より 長く・短く ○ 時間 ○ 分（○ 回）
+  // 働きました, from shifts with 予定 and 実際: taken out at the user's call, 2026-12-13, the words and their showing,
+  // tools/REMOVED.md; a shift's 予定 and 実際 kept as they were, and shown on the shift as before)
   function bt8Notes(j, p, key, inBook) {
     const out = [];
-    let longer = 0, ln = 0, shorter = 0, sn = 0;
-    for (const x of p.list) {
-      if (!x.plan || !isHm(x.plan.start || "") || !isHm(x.plan.end || "")) continue;
-      const d = bt8Mins(x) - bt8Mins({ ...x, start: x.plan.start, end: x.plan.end });
-      if (d > 0) { longer += d; ln++; } else if (d < 0) { shorter -= d; sn++; }
-    }
-    if (ln || sn) out.push(el("p", {}, bt4Ph("予定より", [ln ? `長く ${durText(longer)}（${ln} 回）` : "", sn ? `短く ${durText(shorter)}（${sn} 回）` : ""].filter(Boolean).join("・"), "働きました")));
     const slips = Object.entries(bt5Slips()).filter(([k, x]) => k.startsWith(j.id + "|") && x && num(x.gross) > 0);
     if (slips.length && !bt5Slip(key) && p.amount > 0) {
       const g = sum(slips, ([, x]) => x.gross), n = sum(slips, ([, x]) => x.gross - bt5Taken(x)), r = g > 0 ? n / g : 1;

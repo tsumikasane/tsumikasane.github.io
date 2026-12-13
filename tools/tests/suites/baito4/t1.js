@@ -28,7 +28,8 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   ok(r3.includes("研修"), "④ メモ (⑨ 予定とのかぶり was said on the month's list, taken out with it 2026-11-26): " + r3);
   const sum = await txt(p, "#jobSum");
   ok(/8時間をこえた分：1\s時間・\+250\s円/.test(sum) && /6:00〜9:00の時給アップ：3\s時間・\+300\s円/.test(sum) && /引かれる額：−900\s円（3\s回）/.test(sum), "①②③ the month: " + sum);
-  ok(sum.includes("12/25 に、自動で収入に入ります"), "⑥ said: " + sum);
+  // ⑥ ○/○ に、自動で収入に入ります: taken out at the user's call (2026-12-13, tools/REMOVED.md); the pay still goes in by itself
+  ok(!sum.includes("自動で収入に入ります"), "⑥ (taken out) 自動で収入に入ります: not said", sum);
   // ⑧ 有給休暇のめやす: taken out at the user's call (2026-11-19, tools/REMOVED.md); its card, kept for その5 ② 有給を使った日,
   // taken out with it (2026-11-28, the user's call)
   const page = await txt(p, "#moneyJob");
