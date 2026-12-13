@@ -3602,9 +3602,10 @@ ul.list li.rec8-cmp::before { display: none; }
 .td-x.td-money { font-variant-numeric: tabular-nums; }
 .td-x.td-wait { color: var(--accent); font-weight: 600; }
 /* ToDo その9 ①〜⑩ (2026-11-12). ① the cards turned off in ページに出すもの (スワイプの案内's line: taken out at the user's
-   call, 2026-12-09, tools/REMOVED.md; its switch kept till they say) */
+   call, 2026-12-09, tools/REMOVED.md; its switch kept till they say. 間に合うかチェック's card and switch: gone with その5 ⑥,
+   2026-12-13) */
 #sec-todo.h9-focus #tdFocusCard, #sec-todo.h9-week #td6WeekCard, #sec-todo.h9-close #td7CloseCard,
-#sec-todo.h9-risk #td5RiskCard, #sec-todo.h9-rep #td4RepCard, #sec-todo.h9-list #td7ListCard, #sec-todo.h9-some #td8SomeCard { display: none !important; }
+#sec-todo.h9-rep #td4RepCard, #sec-todo.h9-list #td7ListCard, #sec-todo.h9-some #td8SomeCard { display: none !important; }
 /* ② the row menu: the rest under ほかの操作 */
 #todoMenuGroup .td9-more { color: var(--muted); }
 ul.list > li.td9-show-row { align-items: center; gap: 12px; }
@@ -4990,25 +4991,12 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 a.td-x.td5-place { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 2px; color: var(--accent); text-decoration: none; }
 a.td-x.td5-place .icon { flex: none; }
 /* ⑤ チェックリスト: its card over the list */
-.td5-ck-mark, .td5-risk-mark { display: grid; color: var(--c-todo); }
+.td5-ck-mark { display: grid; color: var(--c-todo); }
 .td5-ck-bar { display: block; height: 6px; }
 .td5-ck-bar i { background: var(--c-todo); }
-/* ⑥ 間に合わないかも: its card, and the days in its sheet */
-.td5-risk-mark { color: var(--flag); }
+/* (⑥ 間に合うかチェック, .td5-risk*: its card 間に合わないかも and its sheet, gone with it at the user's call, 2026-12-13,
+   tools/REMOVED.md) .td5-x, the card's ×, is the other cards' too */
 .td5-x { margin-inline-start: auto; width: 32px; height: 32px; color: var(--muted); }
-ul.list.td5-risk > li { display: grid; align-items: stretch; gap: 6px; padding: 12px var(--space-2); }
-ul.list.td5-risk > li.short { background: color-mix(in srgb, var(--flag) 9%, var(--surface)); }
-.td5-risk-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.td5-risk-n { font-size: var(--t-foot); color: var(--muted); font-variant-numeric: tabular-nums; }
-.td5-risk-bar { display: grid; grid-template-columns: 5.5em minmax(0, 1fr) auto; align-items: center; gap: 8px; font-size: var(--t-foot); color: var(--muted); }
-.td5-risk-bar .bar-track { height: 6px; }
-.td5-risk-bar.work .bar-track i { background: var(--flag); }
-.td5-risk-bar.free .bar-track i { background: var(--c-todo); }
-.td5-risk-v { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
-ul.list.td5-risk > li .sub { margin: 0; }
-.td5-risk-todos > li { justify-content: space-between; }
-.td5-risk-todos .row-link { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.td5-risk-todos .td5-risk-v { font-size: var(--t-sub); font-weight: 500; color: var(--muted); }
 /* ⑦ すっきり: a line each, the name and its 期限 (with its label and time); the rest when it is opened */
 #todoList.td5-compact > li { min-height: 44px; padding-block: 7px; }
 #todoList.td5-compact .ev-memo, #todoList.td5-compact .td-log, #todoList.td5-compact .td-steps-btn, #todoList.td5-compact .td-steps, #todoList.td5-compact .td-thumbs,
@@ -7582,8 +7570,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- (ToDo その5 ⑤) a checklist: how many are checked, and すべてのチェックを外す -->
         <div class="card td4-card" id="td5CheckCard" hidden></div>
         <div class="card td4-card" id="td4RepCard" hidden></div>
-        <!-- (その5 ⑥) a 期限 the free time won't do for -->
-        <div class="card td4-card" id="td5RiskCard" hidden></div>
+        <!-- (その5 ⑥ 間に合わないかも, the card of 間に合うかチェック: taken out at the user's call, 2026-12-13, tools/REMOVED.md) -->
         <!-- (ToDo その6 ②) 今週やる: how many of the week's are done, and what is left (① いまやるなら: taken out, 2026-11-24) -->
         <!-- (ToDo その8 ②) いつかやるの見直し once a month (⑤ 5分だけ, taken out at the user's call, 2026-11-21) -->
         <div class="card td4-card" id="td8SomeCard" hidden></div>
@@ -11986,7 +11973,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       // down takes its place instead, todoLiftable)
       item("きょうの時間割を作る", () => openTdPanel("plan", false)), // (その3 ⑧)
       todoFour ? td4MoreItems(item) : null, // (その4 ② すき間時間, ⑨ やったこと, ⑩ 日記, ⑥ 買い物リスト)
-      todoFive ? td5MoreItems(item) : null, // (その5 ⑥ 間に合うか, ⑤ チェックリスト)
+      todoFive ? td5MoreItems(item) : null, // (その5 ⑤ チェックリスト; ⑥ 間に合うか: gone, 2026-12-13)
       todoSix ? td6MoreItems(item) : null, // (その6 ② 今週やる, ⑩ 取り込む)
       todoSeven ? td7MoreItems(item) : null, // (その7 ① ボード, ② リストの期限)
       todoEight ? td8MoreItems(item) : null, // (その8 ② いつかやるの見直し, ⑩ キーボード)
@@ -18675,7 +18662,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // ToDo's 見通し: 週 for 1週間, 月 for 1か月 (the user's call, 2026-12-11: 「「期限カレンダー」を「月」、「週の見通し」を「週」に
     // 変更して」; 週の見通し and 期限カレンダー till then)
     const rel = mode === "day" ? relLabel(calDay) : "";
-    $("sheetTitle").textContent = mode === "calpanel" ? (calPanel === "wx" ? "天気" : calPanel === "tp" ? "あしたの準備" : "授業の時間割") : mode === "tdpanel" ? (tdPanel === "guide9" ? "できることの一覧" : tdPanel === "tmr10" ? "あしたやるを選ぶ" : tdPanel === "rep10" ? "繰り返しのToDo" : tdPanel === "bell10" ? "これから届くお知らせ" : tdPanel === "week" ? (todoFive && td5Month() ? "月" : "週") : todoEight && tdPanel === "some8" ? "いつかやる" : todoSeven && tdPanel === "board" ? "ボード" : todoSeven && tdPanel === "close7" ? "きょうのしめくくり" : todoSix && tdPanel === "week6" ? "今週やる" : todoSix && tdPanel === "import" ? "ToDoを取り込む" : todoFive && tdPanel === "risk" ? "間に合うかチェック" : tdPanel === "plan" ? "きょうの時間割" : tdPanel === "pick" ? "きょうやるを選ぶ" : tdPanel === "view" ? "絞り込みと並べ方" : tdPanel === "gap" ? "すき間時間" : tdPanel === "split" ? "日に分ける" : tdPanel === "shop" ? "買い物を終える" : "手つかずのToDo") : mode === "tdreview" ? "完了のふりかえり" : mode === "alarm" ? "通知" : mode === "find" ? "予定" : mode === "month" ? "" : mode === "dayp" ? "日付を選ぶ" : mode === "goal" ? "新しい目標" : mode === "plan" ? (planCopy ? "予定を複製" : "予定を追加") : mode === "todo" ? "新しいToDo" : mode === "chart" ? chartTitle()
+    $("sheetTitle").textContent = mode === "calpanel" ? (calPanel === "wx" ? "天気" : calPanel === "tp" ? "あしたの準備" : "授業の時間割") : mode === "tdpanel" ? (tdPanel === "guide9" ? "できることの一覧" : tdPanel === "tmr10" ? "あしたやるを選ぶ" : tdPanel === "rep10" ? "繰り返しのToDo" : tdPanel === "bell10" ? "これから届くお知らせ" : tdPanel === "week" ? (todoFive && td5Month() ? "月" : "週") : todoEight && tdPanel === "some8" ? "いつかやる" : todoSeven && tdPanel === "board" ? "ボード" : todoSeven && tdPanel === "close7" ? "きょうのしめくくり" : todoSix && tdPanel === "week6" ? "今週やる" : todoSix && tdPanel === "import" ? "ToDoを取り込む" : tdPanel === "plan" ? "きょうの時間割" : tdPanel === "pick" ? "きょうやるを選ぶ" : tdPanel === "view" ? "絞り込みと並べ方" : tdPanel === "gap" ? "すき間時間" : tdPanel === "split" ? "日に分ける" : tdPanel === "shop" ? "買い物を終える" : "手つかずのToDo") : mode === "tdreview" ? "完了のふりかえり" : mode === "alarm" ? "通知" : mode === "find" ? "予定" : mode === "month" ? "" : mode === "dayp" ? "日付を選ぶ" : mode === "goal" ? "新しい目標" : mode === "plan" ? (planCopy ? "予定を複製" : "予定を追加") : mode === "todo" ? "新しいToDo" : mode === "chart" ? chartTitle()
       : mode === "settings" ? (settingsScope === "woMenu" ? "運動のメニュー" : settingsScope === "job" ? "バイトの設定" : "設定") : mode === "rec" ? (recEdit.fresh ? REC_NEW[recEdit.kind].title : REC_EDIT[recEdit.kind].title) : mode === "edit" ? "予定を編集" : (rel ? rel + "・" : "") + fmtMDW(calDay) + (holidayName(calDay) ? "・" + holidayName(calDay) : "");
     // the month picker: no words in the middle of its bar (「月を選ぶ」: taken out at the user's call, 2026-12-03,
     // tools/REMOVED.md); the sheet keeps the name for screen readers alone, as the title it is labelled by
@@ -25036,7 +25023,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 9:46"; // b5c0f873 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 9:54"; // 39ca4af9 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -31917,7 +31904,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     renderTdPanel();
   }
   // (その11 ⑨ さっきの操作's panel: taken out at the user's call, 2026-12-06)
-  function renderTdPanel() { if (!sheetEl.open || !tdPanel) return; if (tdPanel === "tmr10") renderTd10Tmr(); else if (tdPanel === "rep10") renderTd10Rep(); else if (tdPanel === "bell10") renderTd10Bell(); else if (tdPanel === "guide9") renderTd9Guide(); else if (tdPanel === "stale") renderTdStale(); else if (tdPanel === "plan") renderTdPlan(); else if (tdPanel === "pick") renderTdPick(); else if (todoFour && tdPanel === "view") renderTd4View(); else if (todoFour && tdPanel === "gap") renderTd4Gap(); else if (todoFour && tdPanel === "split") renderTd4Split(); else if (todoFour && tdPanel === "shop") renderTd4Shop(); else if (todoEight && tdPanel === "some8") renderTd8Some(); else if (todoSeven && tdPanel === "board") renderTd7Board(); else if (todoSeven && tdPanel === "close7") renderTd7Close(); else if (todoSix && tdPanel === "week6") renderTd6Week(); else if (todoSix && tdPanel === "import") renderTd6Import(); else if (todoFive && tdPanel === "risk") renderTd5Risk(); else if (todoFive && td5Month()) renderTd5Cal(); else renderTdWeek(); }
+  function renderTdPanel() { if (!sheetEl.open || !tdPanel) return; if (tdPanel === "tmr10") renderTd10Tmr(); else if (tdPanel === "rep10") renderTd10Rep(); else if (tdPanel === "bell10") renderTd10Bell(); else if (tdPanel === "guide9") renderTd9Guide(); else if (tdPanel === "stale") renderTdStale(); else if (tdPanel === "plan") renderTdPlan(); else if (tdPanel === "pick") renderTdPick(); else if (todoFour && tdPanel === "view") renderTd4View(); else if (todoFour && tdPanel === "gap") renderTd4Gap(); else if (todoFour && tdPanel === "split") renderTd4Split(); else if (todoFour && tdPanel === "shop") renderTd4Shop(); else if (todoEight && tdPanel === "some8") renderTd8Some(); else if (todoSeven && tdPanel === "board") renderTd7Board(); else if (todoSeven && tdPanel === "close7") renderTd7Close(); else if (todoSix && tdPanel === "week6") renderTd6Week(); else if (todoSix && tdPanel === "import") renderTd6Import(); else if (todoFive && td5Month()) renderTd5Cal(); else renderTdWeek(); }
   // a ToDo pressed there: its own sheet
   function tdPanelEdit(id) { closeSheet(true); openRecEdit("todo", id, false); }
   // ⑧ still to do and not looked at for a long while: past its 期限 two weeks and more, put off three times and more, or
@@ -43311,7 +43298,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- ToDo その5 ①〜⑩ (the user's calls, 2026-11-11): 重要と急ぎ as four boxes (①, taken off with 重要 at the
   // user's call, 2026-11-23), a 期限 from a class or a plan
   // (②), お知らせ again until it is done (③), a place opened on the map (④), a list kept as a checklist (⑤), whether the
-  // free time left is enough for what is due (⑥), the list a line each (⑦), the 期限 on a month's calendar (⑧), the hours
+  // free time left is enough for what is due (⑥; taken out 2026-12-13, tools/REMOVED.md), the list a line each (⑦), the 期限 on a month's calendar (⑧), the hours
   // the ToDos get done in (⑨), (and いつものセット's ToDos put by the days before a date (⑩): taken out with it, 2026-12-03) ----------
   // (what was there calls in here as it draws; before this part has run, as the page opens, these do nothing)
   var todoFive = false;
@@ -43450,55 +43437,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (xs.length >= 2 && xs.every((x) => x.done)) { setTimeout(celebrate, 300); tdSay(`「${clip(l.name, 20)}」をぜんぶチェックしました`); }
   }
 
-  // ⑥ 間に合うか: for each 期限 of the next two weeks, the time all those due by then take (かかる時間, 30 minutes where none
-  // is set; those past their 期限 counted in from today; those not begun yet too, their 期限 needing the time all the
-  // same, but not 返事待ち's) against the free time from now to that day's end (in the hours set for the calendar's 空き時間,
-  // 8:00〜22:00 at first, less the plans and バイト), every list together. The first day it falls short is said over the
-  // list (× puts that away for the day), all of them in its sheet
-  const TD5_RISK_KEY = LS_PREFIX + "td5RiskOff";
-  const td5Est = (t) => (todoSix ? td6Left(t) : num(t.mins) > 0 ? Math.round(num(t.mins)) : 30); // (その6 ⑤ what is left of it)
-  function td5Risk() {
-    const to = addDays(todayKey, 13);
-    const live = todos.items.filter((t) => !t.done && typeof t.text === "string" && !tdWaiting(t) && isDay(t.due || "") && t.due <= to && !(todoFour && (td4ShopList(t) || td4Parts(t).length)) && !td5CheckList(t));
-    if (!live.length) return [];
-    const tb = turnsByDay(todayKey, to), sb = shiftsByDay(todayKey, to), out = [];
-    let free = 0;
-    for (let d = todayKey; d <= to; d = addDays(d, 1)) {
-      free += sum(freeSlots(d, tb.get(d) || [], sb.get(d) || [], true), ([a, b]) => b - a);
-      if (!live.some((t) => t.due === d) && !(d === todayKey && live.some((t) => t.due < d))) continue;
-      const xs = live.filter((t) => t.due <= d), work = sum(xs, td5Est);
-      out.push({ d, n: xs.length, work, free, short: work > free, xs });
-    }
-    return out;
-  }
-  function td5RiskCard() {
-    const box = $("td5RiskCard");
-    const away = td4Looking() || td5CheckTab() || (todoFour && td4ShopTab());
-    const bad = away ? null : td5Risk().find((x) => x.short), off = lsJson(TD5_RISK_KEY);
-    if (!bad || (off && off.day === todayKey && off.d === bad.d)) { box.hidden = true; box.replaceChildren(); return; }
-    setChildren(box, el("div", { class: "td-fc-head" }, el("span", { class: "td5-risk-mark", "aria-hidden": "true" }, icon("timer", 20)), el("h3", { class: "td-fc-title" }, "間に合わないかも"),
-        el("button", { type: "button", class: "icon-btn td5-x", "aria-label": "きょうは出さない", onclick: () => { lsJsonPut(TD5_RISK_KEY, { day: todayKey, d: bad.d }); td5RiskCard(); } }, icon("close", 18))),
-      el("p", { class: "td-fc-text" }, el("span", { class: "phrase" }, `${relLabel(bad.d) || fmtDay(bad.d)}までのToDo ${bad.n} 件で、`), el("span", { class: "phrase" }, keepUnits(`${durText(bad.work)}ほどかかります。`)),
-        el("span", { class: "phrase" }, keepUnits(`それまでの空き時間は ${bad.free ? durText(bad.free) : "ありません"}${bad.free ? "です" : ""}`)), el("span", { class: "phrase" }, "（予定・バイトを除く）。")),
-      el("div", { class: "td-fc-acts" }, el("button", { type: "button", class: "btn sm", "aria-haspopup": "dialog", onclick: (ev) => openTdPanel("risk", ev.detail === 0) }, "くわしく")));
-    box.hidden = false;
-  }
-  function renderTd5Risk() {
-    const days = td5Risk(), bad = days.find((x) => x.short);
-    const bar = (cls, what, m, of) => el("div", { class: "td5-risk-bar " + cls }, el("span", {}, what),
-      el("span", { class: "bar-track", "aria-hidden": "true" }, el("i", { style: `width:${of ? Math.round((m / of) * 100) : 0}%` })), el("span", { class: "td5-risk-v" }, m ? keepUnits(durText(m)) : "0分"));
-    setChildren($("tdPanelBody"), el("p", { class: "group-foot td-panel-lead" }, el("span", { class: "phrase" }, "2週間先までの期限ごとに、それまでのToDoにかかる時間と、"), el("span", { class: "phrase" }, "いまからの空き時間（カレンダーの空き時間の時間帯から、予定とバイトを除いたもの）をくらべました。")),
-      days.length ? el("ul", { class: "list card td5-risk" }, days.map((x) => { const of = Math.max(x.work, x.free, 1); return el("li", { class: x.short ? "short" : null },
-        el("div", { class: "td5-risk-head" }, el("strong", {}, relLabel(x.d) ? `${relLabel(x.d)} ${fmtDay(x.d)}` : fmtDay(x.d)), el("span", { class: "td5-risk-n" }, `までに ${x.n} 件`)),
-        bar("work", "かかる時間", x.work, of), bar("free", "空き時間", x.free, of),
-        x.short ? el("p", { class: "sub warn" }, keepUnits(`${durText(x.work - x.free)}たりません`)) : el("p", { class: "sub" }, keepUnits(`${durText(x.free - x.work)}のゆとり`))); }))
-        : el("div", { class: "card empty" }, "2週間先までに期限のあるToDoはありません。"),
-      bad ? [el("h3", { class: "group-head" }, `${relLabel(bad.d) || fmtDay(bad.d)}までのToDo（かかる時間の長い順）`),
-        el("ul", { class: "list card td5-risk-todos" }, [...bad.xs].sort((a, b) => td5Est(b) - td5Est(a)).slice(0, 12).map((t) => el("li", {},
-          el("button", { type: "button", class: "text row-link", onclick: () => tdPanelEdit(t.id) }, oneLine(t.text)), el("span", { class: "td5-risk-v" }, keepUnits(durText(td5Est(t)) + (num(t.mins) > 0 ? "" : "（仮）")))))),
-        el("p", { class: "group-foot" }, el("span", { class: "phrase" }, "長くかかるものは「日に分ける」、動かせる期限は見直し、"), el("span", { class: "phrase" }, "空いている日に「きょうの時間割」で時間を取ると進めやすくなります。"),
-          el("span", { class: "phrase" }, "かかる時間がないものは30分で数えています。"))] : null);
-  }
+  // (⑥ 間に合うかチェック, for each 期限 of the next two weeks the time the ToDos due by then take against the free time
+  // till then: その他's item, its sheet, and 間に合わないかも over the list (with ×, くわしく and ページに出すもの's switch),
+  // taken out at the user's call, 2026-12-13, tools/REMOVED.md. The ToDos stay as they are; a × kept from before
+  // (this browser's td5RiskOff) and a switch turned off (td9Show's risk) are left, read by nothing)
+  // how long one takes, as ⑧'s month counts it: its かかる時間 (what is left of it, その6 ⑤), 30 minutes where none is set
+  const td5Est = (t) => (todoSix ? td6Left(t) : num(t.mins) > 0 ? Math.round(num(t.mins)) : 30);
 
   // ⑦ すっきり: the list a line each, its name and its 期限 (with its label and time): memo, steps, photos and the rest
   // under its name show when it is opened. From 絞り込みと並べ方, kept on this device
@@ -43623,20 +43567,19 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // its parts of ToDo's その他
-  function td5MoreItems(item) {
+  function td5MoreItems(item) { // (⑥ 間に合うかチェック: gone, 2026-12-13)
     const l = todoTab && todoLists.get(todoTab);
-    return [item("間に合うかチェック", () => openTdPanel("risk", false)),
-      l && !(todoFour && td4ShopOn(l.id)) ? item(td5CheckOn(l.id) ? "チェックリストをやめる" : `「${clip(l.name, 12)}」をチェックリストにする`, () => td5SetCheck(l.id, !td5CheckOn(l.id))) : null];
+    return [l && !(todoFour && td4ShopOn(l.id)) ? item(td5CheckOn(l.id) ? "チェックリストをやめる" : `「${clip(l.name, 12)}」をチェックリストにする`, () => td5SetCheck(l.id, !td5CheckOn(l.id))) : null];
   }
   // what ③'s notifications are made from (pushSig)
   function td5Push() {
     const xs = todos.items.filter((t) => !t.done && t.remind && td5NagOf(t));
     return xs.length ? [["td5Nag", tdRemindAt(), tdMorning().on ? tdMorning().at : "", xs.map((t) => [t.id, t.nag, t.due || "", t.time || "", t.text])]] : [];
   }
-  // as ToDo's list is drawn: ⑦ its look, the cards of ⑤⑥
+  // as ToDo's list is drawn: ⑦ its look, the card of ⑤ (⑥'s: gone, 2026-12-13)
   function td5Paint() {
     $("todoList").classList.toggle("td5-compact", td5Compact() && !tdSort);
-    td5CheckCard(); td5RiskCard();
+    td5CheckCard(); // (⑥'s card: gone, 2026-12-13)
   }
   todoFive = true;
   // ---------- ToDo その6 ①〜⑩ (the user's calls, 2026-11-11): the one to do now (①), the week's own (②), one put aside a
@@ -43650,7 +43593,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const td6Open = (t) => !t.done && typeof t.text === "string" && !tdLater(t) && !tdWaiting(t) && !(todoFour && (td4ShopList(t) || td4Parts(t).length)) && !(todoFive && td5CheckList(t));
 
   // ⑤ 進み具合: one with no steps (they say it themselves) is so far along, 10〜90%; on its row a thin bar, and what is
-  // left of its かかる時間 is what counts (今週やる, 間に合うかチェック; いまやるなら too, till it was taken out, 2026-11-24)
+  // left of its かかる時間 is what counts (今週やる; 間に合うかチェック and いまやるなら too, till they were taken out,
+  // 2026-12-13 and 2026-11-24)
   const TD6_PCTS = [10, 20, 30, 40, 50, 60, 70, 80, 90];
   const td6Pct = (t) => { const v = Math.round(num(t?.pct) / 10) * 10; return v >= 10 && v <= 90 && !tdStepCount(t) ? v : 0; };
   const td6Left = (t) => Math.max(5, Math.round(((num(t.mins) > 0 ? num(t.mins) : 30) * (100 - td6Pct(t))) / 100));
@@ -43704,7 +43648,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     act(() => todos.updateMany(xs.map((t) => [t.id, { week: on ? wk : undefined }])));
     flash(on ? `${xs.length} 件を今週やるに入れました` : `${xs.length} 件を今週やるから外しました`, () => act(() => todos.updateMany(was)));
   }
-  // this week's free time from now: the calendar's free hours, less the plans and the shifts (as 間に合うかチェック counts)
+  // this week's free time from now: the calendar's free hours, less the plans and the shifts (as 間に合うかチェック counted, till 2026-12-13)
   function td6WeekFree() {
     const end = addDays(td6WeekKey(), 6), tb = turnsByDay(todayKey, end), sb = shiftsByDay(todayKey, end);
     let free = 0;
@@ -45154,7 +45098,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // at the user's call, 2026-12-09, its switch kept till they say, turning nothing on or off)
   function td9Cards() {
     return [["focus", "きょうやる"], ["week", "今週やる"], ["close", "きょうのしめくくり"],
-      ["risk", "間に合うかチェック"], ["rep", "繰り返しの提案"], ["list", "リストの期限"], ["some", "いつかやるの見直し"], ["hint", "スワイプの案内"]];
+      ["rep", "繰り返しの提案"], ["list", "リストの期限"], ["some", "いつかやるの見直し"], ["hint", "スワイプの案内"]];
   }
   function td9Off() { return new Set(settings.get("td9Show")?.off || []); }
   function td9Sync() {
@@ -47588,7 +47532,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ⑤ かかる時間をまとめて入れる (その他): those still to do with no かかる時間 (not a checklist's or 買い物's), soonest 期限
-  // first, each with 15分〜2時間 a press away (元に戻す); 時間割, 間に合うか and ならす count by them (いまやるなら too, till 2026-11-24)
+  // first, each with 15分〜2時間 a press away (元に戻す); 時間割 counts by them (間に合うか, ならす and いまやるなら too, till they were taken out)
   const TD17_MINS = [15, 30, 60, 120];
   const td17NoMins = () => todos.items.filter((t) => !t.done && typeof t.text === "string" && !(num(t.mins) > 0) && !(todoFive && td5CheckList(t)) && !(todoFour && td4ShopList(t)) && !(todoEight && td8Some(t)))
     .sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999") || num(a.createdAt) - num(b.createdAt));

@@ -31,9 +31,9 @@ async function putBack(p, kept) {
   p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) p.errs.push("console: " + m.text().slice(0, 200)); });
   await seed(p, D.all(), "todo"); await p.waitForTimeout(1200);
 
-  // ① 重要と急ぎ (four boxes): taken off with 重要 (the user's call, 2026-11-23): not in その他, 間に合うかチェック there
+  // ① 重要と急ぎ (four boxes): taken off with 重要 (the user's call, 2026-11-23): not in その他 (間に合うかチェック: gone too, 2026-12-13)
   await p.click("#todoMore"); await p.waitForTimeout(300);
-  ok(!(await p.locator("#todoMenuGroup button", { hasText: "重要と急ぎ" }).count()) && (await p.locator("#todoMenuGroup button", { hasText: "間に合うかチェック" }).count()) === 1, "① no 重要と急ぎ in その他");
+  ok(!(await p.locator("#todoMenuGroup button", { hasText: "重要と急ぎ" }).count()) && !(await p.locator("#todoMenuGroup button", { hasText: "間に合う" }).count()), "① no 重要と急ぎ in その他 (nor 間に合うかチェック)");
   await p.keyboard.press("Escape"); await p.waitForTimeout(400);
   ok(!(await p.$(".td5-quad, .td5-flag")), "① no boxes, no flags");
 
@@ -82,16 +82,9 @@ async function putBack(p, kept) {
   const place = await p.evaluate(() => { const a = document.querySelector('#todoList [data-edit="f"]')?.closest("li").querySelector("a.td5-place"); return a ? [a.textContent, a.getAttribute("href"), a.getAttribute("target")] : null; });
   ok(place && place[0] === "駅前の銀行" && place[1] === "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("駅前の銀行") && place[2] === "_blank", "④ on its row, opening the map", place);
 
-  // ⑥ 間に合うか: the card, its sheet, put away for the day
-  // (5 to begin with; 2 added above for today, 30 minutes each, and 薬を飲む done: 6, 9時間45分)
-  ok((await txt(p, "#td5RiskCard")).replace(/\s/g, "").includes("あしたまでのToDo5件で、9時間15分ほどかかります。それまでの空き時間は8時間です（予定・バイトを除く）。"), "⑥ over the list (5: ③ adds none now, お知らせ off the form)", await txt(p, "#td5RiskCard"));
-  await p.locator("#td5RiskCard button", { hasText: "くわしく" }).click(); await p.waitForTimeout(700);
-  const rk = await p.evaluate(() => [...document.querySelectorAll(".td5-risk > li")].map((li) => li.innerText.replace(/\s+/g, "")));
-  ok((await title(p)) === "間に合うかチェック" && rk.length === 4 && rk[1].includes("たりません") && rk[1].startsWith("あした11/12（木）"), "⑥ its sheet, each 期限", rk);
-  ok((await txt(p, ".td5-risk-todos li:first-child")).startsWith("レポートを書く"), "⑥ the longest first");
-  await p.click("#sheetDone"); await p.waitForTimeout(500);
-  await p.click("#td5RiskCard .td5-x"); await p.waitForTimeout(300);
-  ok(await p.isHidden("#td5RiskCard"), "⑥ × : put away for today");
+  // ⑥ 間に合うかチェック: taken out at the user's call (2026-12-13, tools/REMOVED.md, suites/todonorisk). With ToDos due
+  // tomorrow that need more than the free time, no 間に合わないかも over the list (its card gone), none in その他
+  ok(!(await p.$("#td5RiskCard")) && !(await p.evaluate(() => document.getElementById("sec-todo").innerText)).includes("間に合わないかも") && !(await p.$(".td5-risk")), "⑥ no 間に合わないかも over the list");
 
   // ⑦ すっきり: from 絞り込みと並べ方; the memo goes
   ok(await p.evaluate(() => { const b = document.querySelector('#todoList [data-edit="a"]'); return !!b && b.closest("li").querySelector(".ev-memo")?.offsetHeight > 0; }), "⑦ before: a memo under its name");

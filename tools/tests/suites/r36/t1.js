@@ -152,7 +152,7 @@ async function putBack(p, kept) {
   ok(!(await items(p)).includes("繰り返しを休む"), "④ not for one that doesn't repeat");
   await p.click("#todoMenuNo"); await p.waitForTimeout(300);
 
-  // ---- ⑤ 進み具合: on a row, from the menu, in its sheet; what is left counts in 間に合うかチェック
+  // ---- ⑤ 進み具合: on a row, from the menu, in its sheet; what is left counts (in 月's load; 間に合うかチェック too, till 2026-12-13)
   ok((await txt(p, '#todoList li:has([data-check="e"]) .td6-pct')) === "進み具合40%" && (await p.evaluate(() => document.querySelector('#todoList li:has([data-check="e"]) .td6-pct-bar i').style.width)) === "40%", "⑤ on its row: a bar and 40%");
   await hold(p, "c"); await press(p, "進み具合を入れる");
   ok((await p.$$("#todoMenuGroup .td6-pct-opt")).length === 9, "⑤ 10〜90%");
@@ -162,7 +162,7 @@ async function putBack(p, kept) {
   ok((await items(p)).includes("進み具合を変える（30%）"), "⑤ the menu says how far", await items(p));
   await press(p, "進み具合を変える"); await press(p, "進み具合を消す");
   ok(!(await todo(p, "c")).pct, "⑤ 消す");
-  ok((await W(p, "est", "e")) === 72, "⑤ 間に合うかチェック counts what is left (72 of 120 minutes)");
+  ok((await W(p, "est", "e")) === 72, "⑤ what is left counts (72 of 120 minutes)");
   await p.click('#todoList [data-edit="e"]'); await p.waitForTimeout(700);
   ok((await p.inputValue("#reProg")) === "40", "⑤ in its sheet");
   await p.selectOption("#reProg", "60"); await p.click("#recSave"); await p.waitForTimeout(600);

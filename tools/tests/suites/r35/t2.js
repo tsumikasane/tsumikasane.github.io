@@ -1,7 +1,7 @@
 // ToDo その5: the edges — nothing yet (no boxes offered, no card, an empty month), no classes nor plans to pick, a 期限
 // picked and let go in its own sheet, no お知らせ nor 再通知 to pick (off the forms, 2026-11-23), one kept with no time, a repeat
 // taking 再通知 and 場所 on, Apple's
-// map, a checklist's checks not deleted with the done ones, a card put away yesterday, the ones 間に合うか leaves out,
+// map, a checklist's checks not deleted with the done ones, (⑥ 間に合うか: gone, 2026-12-13; a card put away kept as it was),
 // すっきり while putting in order, the calendar's other months, ⑨ under five, sets' words, and older data with none of these
 process.env.URL0 = process.env.URL0 || "http://localhost:8780/";
 const { chromium } = require("playwright");
@@ -23,15 +23,12 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00");
   const b = await chromium.launch();
   const mk = async (o = {}) => { const p = await phone(b, WHEN, { deviceScaleFactor: 1, ...o }); p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) p.errs.push("console: " + m.text().slice(0, 200)); }); return p; };
 
-  // ---- nothing yet: no boxes offered, no card; 間に合うか and the month empty; no classes nor plans to pick
+  // ---- nothing yet: no boxes offered, no card; the month empty (間に合うか: gone, 2026-12-13); no classes nor plans to pick
   const e = await mk();
   await seed(e, {}, "todo"); await e.waitForTimeout(1000);
   const items0 = await menuItems(e);
-  ok(!items0.some((x) => x.includes("重要と急ぎ")) && items0.includes("間に合うかチェック") && !items0.some((x) => x.includes("チェックリスト")), "nothing yet: no boxes offered; no list to make one", items0);
-  ok(await e.isHidden("#td5RiskCard") && await e.isHidden("#td5CheckCard"), "nothing yet: no cards");
-  await menu(e, "間に合うかチェック");
-  ok((await txt(e, "#tdPanelBody .card.empty")) === "2週間先までに期限のあるToDoはありません。", "⑥ none: said so");
-  await e.click("#sheetDone"); await e.waitForTimeout(400);
+  ok(!items0.some((x) => x.includes("重要と急ぎ")) && !items0.some((x) => x.includes("間に合う")) && !items0.some((x) => x.includes("チェックリスト")), "nothing yet: no boxes offered; no list to make one; no 間に合うかチェック", items0);
+  ok(!(await e.$("#td5RiskCard")) && await e.isHidden("#td5CheckCard"), "nothing yet: no cards");
   await e.click("#todoWeek"); await e.waitForTimeout(600);
   await e.locator(".td5-week-seg button", { hasText: "1か月" }).click(); await e.waitForTimeout(400);
   ok((await txt(e, ".td5-cal-sum")) === null && !(await txt(e, "#tdPanelBody")).includes("この月に期限のToDoはありません") && (await e.$$(".td5-cal-c")).length === 0, "⑧ an empty month: no line (「この月に期限のToDoはありません」 taken out, 2026-12-06)");
@@ -108,20 +105,12 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00");
   await q.click('#todoList [data-check="x1"]'); await q.waitForTimeout(1700);
   ok(!(await status(q)).includes("ぜんぶチェックしました") && (await txt(q, "#td5CheckCard .td-fc-n")) === "1 / 1", "⑤ a list of one: no words, 1 / 1", await status(q));
 
-  // ---- ⑥ put away yesterday: back today; leaves out a checklist's, a waiting one, one not begun
+  // ---- ⑥ 間に合うかチェック: taken out at the user's call (2026-12-13, tools/REMOVED.md). A × kept from before (this
+  // browser's td5RiskOff) is left as it was, and nothing shows over the list
   await p.evaluate((P) => localStorage.setItem(P.replace(/:$/, ":") + "td5RiskOff", JSON.stringify({ day: "2026-11-10", d: "2026-11-12" })), P);
   await p.reload(); await p.waitForTimeout(1200);
-  ok(await p.isVisible("#td5RiskCard"), "⑥ put away yesterday: back today");
-  const before = (await W(p, "risk")).find((x) => x.d === "2026-11-12");
-  await p.evaluate(() => {});
-  await p.evaluate(({ P }) => {
-    const k = P + "todos", xs = JSON.parse(localStorage.getItem(k));
-    xs.push({ id: "w1", text: "返事を待つ", due: "2026-11-12", mins: 600, wait: { since: "2026-11-10" }, createdAt: 1 }, { id: "w2", text: "あとで始める", due: "2026-11-12", start: "2026-11-12", mins: 600, createdAt: 2 }, { id: "w3", text: "充電器2", listId: "l-pack", due: "2026-11-12", mins: 600, createdAt: 3 });
-    localStorage.setItem(k, JSON.stringify(xs));
-  }, { P });
-  await p.reload(); await p.waitForTimeout(1200);
-  const after = (await W(p, "risk")).find((x) => x.d === "2026-11-12");
-  ok(after && before && after.work === before.work + 600 && after.n === before.n + 1, "⑥ 返事待ち and a checklist's left out; one not begun yet counted (its 期限 needs the time too)", [before, after]);
+  ok(!(await p.$("#td5RiskCard")) && !(await p.evaluate(() => document.getElementById("sec-todo").innerText)).includes("間に合わないかも")
+    && (await p.evaluate((P) => localStorage.getItem(P + "td5RiskOff"), P)) !== null, "⑥ none over the list; a × kept from before left as it was");
 
   // ---- ⑦ すっきり (not while putting in order, till its way in, その他's 並べ替える, was taken off at the user's call,
   // 2026-12-09, tools/REMOVED.md: a row held down and moved instead, suites/todoholdsort; nor while picking, till ToDo's ⑤
