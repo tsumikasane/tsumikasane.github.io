@@ -239,40 +239,12 @@ async function putBack(p, kept) {
   await p.click("#sheetCancel"); await p.waitForTimeout(500);
   if (await p.isVisible("#todoMenuGroup")) { await p.locator("#todoMenuGroup button", { hasText: "破棄" }).first().click().catch(() => {}); await p.waitForTimeout(400); }
 
-  // ---- ⑩ ほかのアプリから取り込む: lines, then a CSV with its heading, then Todoist's, a file (the message's 元に戻す: taken
-  // out at the user's call, 2026-12-02)
-  await menu(p, "ほかのアプリから取り込む");
-  ok((await title(p)) === "ToDoを取り込む" && await p.isVisible(".td6-imp-ta"), "⑩ its sheet");
-  await p.fill(".td6-imp-ta", "- [ ] 図書館に本を返す 11/20\n- [x] 済んだこと\n・牛乳を買う あした\n毎週月曜 燃えないゴミ\nメールに返信\n"); await p.waitForTimeout(300);
-  ok((await txt(p, ".td6-imp-out .td-pick-count")) === "3件を読みました（期限つき3件・繰り返し1件）" && (await txt(p, ".td6-imp-out .group-foot")) === "完了の1件、同じ名前のまだのToDo1件は入れません。", "⑩ lines: 3 (a checked one and one already there left out)", [await txt(p, ".td6-imp-out .td-pick-count"), await txt(p, ".td6-imp-out .group-foot")]);
-  const rows = await p.evaluate(() => [...document.querySelectorAll(".td6-imp-list li")].map((x) => x.innerText.replace(/\s+/g, " ").trim()));
-  ok(rows[0] === "図書館に本を返す 期限 11/20（金）" && rows[1] === "牛乳を買う 期限 11/12（木）" && rows[2].startsWith("燃えないゴミ 期限 11/16（月）・毎週"), "⑩ the first of them", rows);
-  await p.click("#td6ImpSame"); await p.waitForTimeout(200);
-  ok((await txt(p, ".td6-imp-out .td-pick-count")).startsWith("4件を読みました"), "⑩ 同じ名前は入れない off: 4");
-  await W(p, "render"); await p.waitForTimeout(300);
-  ok((await p.inputValue(".td6-imp-ta")).startsWith("- [ ] 図書館"), "⑩ what was pasted stays as the sheet is drawn again");
-  await p.selectOption("#td6ImpList", "l-uni");
-  await p.locator(".td6-imp-out button", { hasText: "4 件を追加" }).click(); await p.waitForTimeout(700);
-  const got = (await ls(p, "todos")).filter((t) => ["図書館に本を返す", "牛乳を買う", "燃えないゴミ"].includes(t.text) || (t.text === "メールに返信" && t.id !== "c"));
-  const g1 = got.find((t) => t.text === "燃えないゴミ");
-  ok(got.length === 4 && got.every((t) => t.listId === "l-uni" && !t.done) && g1.repeat === "weekly" && !g1.repeatDays && g1.due === "2026-11-16" && got.find((t) => t.text === "図書館に本を返す").due === "2026-11-20"
-    && (await status(p)).includes("ToDoを4件取り込みました（「大学」）") && !(await p.evaluate(() => document.getElementById("daySheet").open)), "⑩ 4 in 大学 (the repeat as one), said", got);
-  ok(await noUndo(p), "⑩ said, with no 元に戻す");
-  // a CSV with its heading: a comma and a line break inside quotes (a 重要 column read for nothing: 重要 taken off, 2026-11-23)
-  await menu(p, "ほかのアプリから取り込む");
-  await p.fill(".td6-imp-ta", 'タイトル,期限,メモ,重要\n"報告書, 第2版",2026/11/25,"1行目\n2行目",1\n発表練習,11/18,,\n'); await p.waitForTimeout(300);
-  ok((await txt(p, ".td6-imp-out .td-pick-count")) === "2件を読みました（期限つき2件）" && (await txt(p, ".td6-imp-out .group-foot")) === "CSVの表として読みました。", "⑩ a CSV with its heading", await txt(p, ".td6-imp-out .td-pick-count"));
-  await p.locator(".td6-imp-out button", { hasText: "2 件を追加" }).click(); await p.waitForTimeout(700);
-  const rep = (await byText(p, "報告書, 第2版"))[0];
-  ok(rep && rep.due === "2026-11-25" && rep.memo === "1行目\n2行目" && !rep.flag && (await byText(p, "発表練習"))[0]?.due === "2026-11-18" && !rep.listId, "⑩ its name, 期限 and memo (not 重要)", rep);
-  // Todoist's: TYPE, CONTENT, DESCRIPTION, PRIORITY, DATE; a section left out; from a file
-  await menu(p, "ほかのアプリから取り込む");
-  await p.setInputFiles(".td6-imp-box input[type=file]", { name: "todoist.csv", mimeType: "text/csv", buffer: Buffer.from("﻿TYPE,CONTENT,DESCRIPTION,PRIORITY,INDENT,AUTHOR,RESPONSIBLE,DATE,DATE_LANG,TIMEZONE\nsection,大学,,,,,,,,\ntask,課題を出す,第3章,1,1,,,2026-11-20,ja,Asia/Tokyo\ntask,洗剤を買う,,4,1,,,,ja,Asia/Tokyo\n", "utf-8") });
-  await p.waitForTimeout(600);
-  ok((await p.inputValue(".td6-imp-ta")).includes("課題を出す") && (await txt(p, ".td6-imp-out .td-pick-count")) === "2件を読みました（期限つき1件）" && (await txt(p, ".td6-imp-out .group-foot")) === "CSVの表として読みました。", "⑩ Todoist's, from a file", await txt(p, ".td6-imp-out .td-pick-count"));
-  await p.locator(".td6-imp-out button", { hasText: "2 件を追加" }).click(); await p.waitForTimeout(700);
-  const kd = (await byText(p, "課題を出す"))[0];
-  ok(kd && kd.due === "2026-11-20" && kd.memo === "第3章" && !kd.flag && !(await byText(p, "洗剤を買う"))[0]?.flag && !(await byText(p, "大学")).length, "⑩ its task rows (p1 as nothing now), not the section", kd);
+  // ---- ⑩ ほかのアプリから取り込む: taken out at the user's call, 2026-12-13 (tools/REMOVED.md): not in その他, nor its sheet
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const it10 = await items(p);
+  ok(it10.length > 0 && !it10.some((x) => x.includes("取り込む")) && it10.some((x) => x.includes("今週やるを選ぶ")), "⑩ その他: no ほかのアプリから取り込む (今週やるを選ぶ kept)", it10);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  ok(!(await p.$(".td6-imp-ta")) && !(await p.$(".td6-imp-box")), "⑩ no import sheet");
 
   // (① 始める: taken out with ToDo's 集中, 2026-11-21; いまやるなら itself, 2026-11-24)
 

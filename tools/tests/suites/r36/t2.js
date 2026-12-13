@@ -139,31 +139,8 @@ async function open(b, when, more = {}, hash = "todo") {
     await q.context().close();
   }
 
-  // ---- ⑩ odd input: nothing, only done ones, commas that aren't a table, a table by tabs, 500 at most
-  {
-    const p = await open(b, "2026-11-11T08:30:00+09:00");
-    const r1 = await W(p, "read", "");
-    ok(r1.items.length === 0, "⑩ nothing: nothing");
-    const r2 = await W(p, "read", "☑ 済んだこと\n- [x] これも\n✓ あれも");
-    ok(r2.items.length === 0 && r2.skipped === 3, "⑩ only done ones", r2);
-    const r3 = await W(p, "read", "牛乳, 卵, パン\nコーヒー豆");
-    ok(!r3.table && r3.items.length === 2 && r3.items[0].text === "牛乳, 卵, パン", "⑩ a comma that isn't a table: lines", r3);
-    const r4 = await W(p, "read", "名前\t期限\tメモ\n請求書を送る\t2026-11-19 15:00\t経理へ\n");
-    ok(r4.table && r4.items.length === 1 && r4.items[0].due === "2026-11-19" && r4.items[0].time === "15:00" && r4.items[0].memo === "経理へ", "⑩ by tabs, a time with its day", r4);
-    const r5 = await W(p, "read", "請求書を送る,2026/11/19\n資料を印刷,11/20,カラーで\n");
-    ok(r5.table && r5.items.length === 2 && r5.items[1].due === "2026-11-20" && r5.items[1].memo === "カラーで", "⑩ 名前,期限,メモ with no heading", r5);
-    const r6 = await W(p, "read", "1. 予約を取る\n2) 電話する 金曜\n* メモを書く !\n");
-    ok(r6.items.map((x) => x.text).join("|") === "予約を取る|電話する|メモを書く !" && r6.items[1].due === "2026-11-13" && !r6.items[2].flag, "⑩ numbers and marks taken off; 金曜 read (! a word now, 重要 taken off)", r6.items);
-    await menu(p, "ほかのアプリから取り込む");
-    await p.fill(".td6-imp-ta", Array.from({ length: 520 }, (_, i) => `たくさん${i + 1}`).join("\n")); await p.waitForTimeout(500);
-    ok((await txt(p, ".td6-imp-out .td-pick-count")) === "500件を読みました" && (await txt(p, ".td6-imp-out .group-foot")).includes("500件をこえる20件"), "⑩ 500 at most, said", [await txt(p, ".td6-imp-out .td-pick-count"), await txt(p, ".td6-imp-out .group-foot")]);
-    await p.fill(".td6-imp-ta", "- [x] 済\n"); await p.waitForTimeout(300);
-    ok((await txt(p, ".td6-imp-out .td-pick-count")) === "取り込めるToDoがありません" && !(await p.$(".td6-imp-out button")), "⑩ nothing to put in: said, no button");
-    await p.fill(".td6-imp-ta", ""); await p.waitForTimeout(300);
-    ok(await p.isHidden(".td6-imp-out"), "⑩ emptied: nothing under it");
-    errs.push(...p.errs);
-    await p.context().close();
-  }
+  // (⑩ ほかのアプリから取り込む and how it read what was pasted: taken out at the user's call, 2026-12-13, tools/REMOVED.md;
+  // its absence is checked in t1.js)
 
   // ---- ② the next week: last week's left over offered, the card gone; a week from Monday
   {

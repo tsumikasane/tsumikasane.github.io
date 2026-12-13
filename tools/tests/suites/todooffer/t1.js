@@ -1,8 +1,8 @@
 // ToDo: 「○ 件を追加」 taken out at the user's call, 2026-12-03 (「全部やって」 to the offers, the 8th; with it the words under
 // the name, 「○ 行を、それぞれ別のToDoとして追加します。」, and 1件にまとめる). A new ToDo's name pasted on several lines is one
 // ToDo, its lines run into one name (the marks they begin with taken off); 追加 says 追加, the message its name; with a 期限,
-// one as well; a line alone as before. 1行目を名前、残りをサブタスクにする and ほかのアプリから取り込む (a line a ToDo, its
-// 「○ 件を追加」) kept. できることの一覧 without いつものセット (the 9th), 何件もまとめて pointing to 取り込む. No sideways scroll
+// one as well; a line alone as before. 1行目を名前、残りをサブタスクにする kept (ほかのアプリから取り込む and
+// 何件もまとめて: gone at the user's call, 2026-12-13). できることの一覧 without いつものセット (the 9th). No sideways scroll
 // at 320 wide; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -86,19 +86,16 @@ async function device(b, width = 393) {
   await p.click("#todoSave"); await wait(p, 800);
   await closeSheet(p);
   ok((await byText(p, "・図書館に本を返す")).length === 1, "4b. a line alone: added as it was written", (await ls(p, "todos")).map((t) => t.text));
-  // 5. ほかのアプリから取り込む: a line a ToDo, its 「○ 件を追加」, kept
-  await menu(p, "ほかのアプリから取り込む");
-  await p.fill(".td6-imp-ta", "郵便を出す\n電球を替える\n"); await wait(p, 400);
-  const imp = p.locator(".td6-imp-out button", { hasText: "2 件を追加" });
-  ok((await imp.count()) === 1, "5a. ほかのアプリから取り込む: 「2 件を追加」 there");
-  await imp.click(); await wait(p, 800);
-  ok((await byText(p, "郵便を出す")).length === 1 && (await byText(p, "電球を替える")).length === 1 && (await status(p)).includes("ToDoを2件取り込みました"), "5b. a ToDo a line, as before", await status(p));
-  await closeSheet(p);
-  // 6. できることの一覧: no いつものセット; 何件もまとめて points to 取り込む
+  // 5. ほかのアプリから取り込む: taken out at the user's call, 2026-12-13 (tools/REMOVED.md): not in その他
+  await p.click("#todoMore"); await wait(p, 300);
+  const it5 = await p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent.trim()));
+  ok(it5.length > 0 && !it5.some((x) => x.includes("取り込む")), "5. その他: no ほかのアプリから取り込む", it5);
+  await p.keyboard.press("Escape"); await wait(p, 400);
+  // 6. できることの一覧: no いつものセット; no 何件もまとめて (gone with 取り込む, 2026-12-13)
   await menu(p, "できることの一覧");
   const guide = await p.evaluate(() => document.querySelector("dialog[open]")?.innerText || "");
   ok(guide.includes("ToDoでできること") && !guide.includes("いつものセット"), "6a. できることの一覧: no いつものセット", guide.slice(0, 200));
-  ok(flat(guide).includes("何件もまとめて") && flat(guide).includes(flat("「その他」の「ほかのアプリから取り込む」に、1行に1件で貼り付け")) && !flat(guide).includes(flat("1行に1件で貼り付け。ほかのアプリからは")), "6b. 何件もまとめて: to ほかのアプリから取り込む (no 「1行に1件で貼り付け。」 for the new ToDo's name)");
+  ok(!flat(guide).includes("何件もまとめて") && !flat(guide).includes("取り込む") && !flat(guide).includes(flat("1行に1件で貼り付け")), "6b. no 何件もまとめて, nor ほかのアプリから取り込む", guide);
   await closeSheet(p);
   ok(!p.errs.length && !p.real.length, "no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   // 7. at 320 wide: the new ToDo's sheet with a list pasted, without sideways scroll

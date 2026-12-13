@@ -86,8 +86,8 @@ async function device(b, width = 393) {
   await p.locator("#todoMenuGroup button", { hasText: "できることの一覧" }).first().click(); await wait(p, 800);
   const g = await p.evaluate(() => [...document.querySelectorAll(".td9-guide li strong")].map((x) => x.textContent.trim()));
   const page = await p.evaluate(() => document.getElementById("tdPanelBody").innerText);
-  ok(g.length > 10 && !g.includes(GONE) && !page.includes(GONE) && ["新しいToDo", "何件もまとめて", "よく追加するToDo"].every((w) => g.includes(w)),
-    "6. できることの一覧: no やったこととして記録; 新しいToDo・何件もまとめて・よく追加するToDo kept", g);
+  ok(g.length > 10 && !g.includes(GONE) && !page.includes(GONE) && ["新しいToDo", "よく追加するToDo"].every((w) => g.includes(w)),
+    "6. できることの一覧: no やったこととして記録; 新しいToDo・よく追加するToDo kept (何件もまとめて: gone with ほかのアプリから取り込む, 2026-12-13)", g);
   await close(p);
   ok(!p.errs.length && !p.real.length, "6. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 

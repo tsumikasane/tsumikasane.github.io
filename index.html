@@ -5055,16 +5055,7 @@ a.td-x.td5-place .icon { flex: none; }
 .td-note.td6-last { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
 .td-note.td6-last[hidden] { display: none; }
 .td-note.td6-last .link-btn { min-height: 36px; font-size: var(--t-sub); }
-/* ⑩ ほかのアプリから取り込む: the lines pasted, what was read, and the first of them */
-.td6-imp-box { display: grid; gap: 4px; padding: 10px var(--space-2) 6px; }
-.td6-imp-ta { width: 100%; min-height: 9.5em; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--fg); font: inherit; font-size: 16px; line-height: 1.5; resize: vertical; }
-.td6-imp-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
-.td6-imp-tools .link-btn { min-height: 40px; }
-.td6-imp-out { display: grid; gap: 8px; }
-.td6-imp-out:empty { display: none; }
-.td6-imp-out .group-foot { margin: 0; }
-.td6-imp-list .sub { margin: 0; }
-.td6-imp-list li.td6-imp-more { justify-content: center; min-height: 40px; color: var(--muted); font-size: var(--t-sub); }
+/* (⑩ ほかのアプリから取り込む, .td6-imp*: its sheet, gone with it at the user's call, 2026-12-13, tools/REMOVED.md) */
 /* ToDo その7 ①〜⑩ (2026-11-11). ① ボード: three columns side by side, scrolled across on a phone */
 .td7-board { display: grid; grid-auto-flow: column; grid-auto-columns: 84%; gap: 10px; margin: 0 calc(var(--space-2) * -1); padding: 2px var(--space-2) 8px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--space-2); overscroll-behavior-x: contain; }
 @container (min-width: 30em) { .td7-board { grid-auto-columns: 58%; } }
@@ -11974,7 +11965,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       item("きょうの時間割を作る", () => openTdPanel("plan", false)), // (その3 ⑧)
       todoFour ? td4MoreItems(item) : null, // (その4 ② すき間時間, ⑨ やったこと, ⑩ 日記, ⑥ 買い物リスト)
       todoFive ? td5MoreItems(item) : null, // (その5 ⑤ チェックリスト; ⑥ 間に合うか: gone, 2026-12-13)
-      todoSix ? td6MoreItems(item) : null, // (その6 ② 今週やる, ⑩ 取り込む)
+      todoSix ? td6MoreItems(item) : null, // (その6 ② 今週やる; ⑩ 取り込む: gone, 2026-12-13)
       todoSeven ? td7MoreItems(item) : null, // (その7 ① ボード, ② リストの期限)
       todoEight ? td8MoreItems(item) : null, // (その8 ② いつかやるの見直し, ⑩ キーボード)
       item("完了のふりかえり", () => openTdReview(false)), // ⑦
@@ -18662,7 +18653,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // ToDo's 見通し: 週 for 1週間, 月 for 1か月 (the user's call, 2026-12-11: 「「期限カレンダー」を「月」、「週の見通し」を「週」に
     // 変更して」; 週の見通し and 期限カレンダー till then)
     const rel = mode === "day" ? relLabel(calDay) : "";
-    $("sheetTitle").textContent = mode === "calpanel" ? (calPanel === "wx" ? "天気" : calPanel === "tp" ? "あしたの準備" : "授業の時間割") : mode === "tdpanel" ? (tdPanel === "guide9" ? "できることの一覧" : tdPanel === "tmr10" ? "あしたやるを選ぶ" : tdPanel === "rep10" ? "繰り返しのToDo" : tdPanel === "bell10" ? "これから届くお知らせ" : tdPanel === "week" ? (todoFive && td5Month() ? "月" : "週") : todoEight && tdPanel === "some8" ? "いつかやる" : todoSeven && tdPanel === "board" ? "ボード" : todoSeven && tdPanel === "close7" ? "きょうのしめくくり" : todoSix && tdPanel === "week6" ? "今週やる" : todoSix && tdPanel === "import" ? "ToDoを取り込む" : tdPanel === "plan" ? "きょうの時間割" : tdPanel === "pick" ? "きょうやるを選ぶ" : tdPanel === "view" ? "絞り込みと並べ方" : tdPanel === "gap" ? "すき間時間" : tdPanel === "split" ? "日に分ける" : tdPanel === "shop" ? "買い物を終える" : "手つかずのToDo") : mode === "tdreview" ? "完了のふりかえり" : mode === "alarm" ? "通知" : mode === "find" ? "予定" : mode === "month" ? "" : mode === "dayp" ? "日付を選ぶ" : mode === "goal" ? "新しい目標" : mode === "plan" ? (planCopy ? "予定を複製" : "予定を追加") : mode === "todo" ? "新しいToDo" : mode === "chart" ? chartTitle()
+    $("sheetTitle").textContent = mode === "calpanel" ? (calPanel === "wx" ? "天気" : calPanel === "tp" ? "あしたの準備" : "授業の時間割") : mode === "tdpanel" ? (tdPanel === "guide9" ? "できることの一覧" : tdPanel === "tmr10" ? "あしたやるを選ぶ" : tdPanel === "rep10" ? "繰り返しのToDo" : tdPanel === "bell10" ? "これから届くお知らせ" : tdPanel === "week" ? (todoFive && td5Month() ? "月" : "週") : todoEight && tdPanel === "some8" ? "いつかやる" : todoSeven && tdPanel === "board" ? "ボード" : todoSeven && tdPanel === "close7" ? "きょうのしめくくり" : todoSix && tdPanel === "week6" ? "今週やる" : tdPanel === "plan" ? "きょうの時間割" : tdPanel === "pick" ? "きょうやるを選ぶ" : tdPanel === "view" ? "絞り込みと並べ方" : tdPanel === "gap" ? "すき間時間" : tdPanel === "split" ? "日に分ける" : tdPanel === "shop" ? "買い物を終える" : "手つかずのToDo") : mode === "tdreview" ? "完了のふりかえり" : mode === "alarm" ? "通知" : mode === "find" ? "予定" : mode === "month" ? "" : mode === "dayp" ? "日付を選ぶ" : mode === "goal" ? "新しい目標" : mode === "plan" ? (planCopy ? "予定を複製" : "予定を追加") : mode === "todo" ? "新しいToDo" : mode === "chart" ? chartTitle()
       : mode === "settings" ? (settingsScope === "woMenu" ? "運動のメニュー" : settingsScope === "job" ? "バイトの設定" : "設定") : mode === "rec" ? (recEdit.fresh ? REC_NEW[recEdit.kind].title : REC_EDIT[recEdit.kind].title) : mode === "edit" ? "予定を編集" : (rel ? rel + "・" : "") + fmtMDW(calDay) + (holidayName(calDay) ? "・" + holidayName(calDay) : "");
     // the month picker: no words in the middle of its bar (「月を選ぶ」: taken out at the user's call, 2026-12-03,
     // tools/REMOVED.md); the sheet keeps the name for screen readers alone, as the title it is labelled by
@@ -25023,7 +25014,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 9:54"; // 39ca4af9 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月13日 10:04"; // ccf52587 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -31904,7 +31895,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     renderTdPanel();
   }
   // (その11 ⑨ さっきの操作's panel: taken out at the user's call, 2026-12-06)
-  function renderTdPanel() { if (!sheetEl.open || !tdPanel) return; if (tdPanel === "tmr10") renderTd10Tmr(); else if (tdPanel === "rep10") renderTd10Rep(); else if (tdPanel === "bell10") renderTd10Bell(); else if (tdPanel === "guide9") renderTd9Guide(); else if (tdPanel === "stale") renderTdStale(); else if (tdPanel === "plan") renderTdPlan(); else if (tdPanel === "pick") renderTdPick(); else if (todoFour && tdPanel === "view") renderTd4View(); else if (todoFour && tdPanel === "gap") renderTd4Gap(); else if (todoFour && tdPanel === "split") renderTd4Split(); else if (todoFour && tdPanel === "shop") renderTd4Shop(); else if (todoEight && tdPanel === "some8") renderTd8Some(); else if (todoSeven && tdPanel === "board") renderTd7Board(); else if (todoSeven && tdPanel === "close7") renderTd7Close(); else if (todoSix && tdPanel === "week6") renderTd6Week(); else if (todoSix && tdPanel === "import") renderTd6Import(); else if (todoFive && td5Month()) renderTd5Cal(); else renderTdWeek(); }
+  function renderTdPanel() { if (!sheetEl.open || !tdPanel) return; if (tdPanel === "tmr10") renderTd10Tmr(); else if (tdPanel === "rep10") renderTd10Rep(); else if (tdPanel === "bell10") renderTd10Bell(); else if (tdPanel === "guide9") renderTd9Guide(); else if (tdPanel === "stale") renderTdStale(); else if (tdPanel === "plan") renderTdPlan(); else if (tdPanel === "pick") renderTdPick(); else if (todoFour && tdPanel === "view") renderTd4View(); else if (todoFour && tdPanel === "gap") renderTd4Gap(); else if (todoFour && tdPanel === "split") renderTd4Split(); else if (todoFour && tdPanel === "shop") renderTd4Shop(); else if (todoEight && tdPanel === "some8") renderTd8Some(); else if (todoSeven && tdPanel === "board") renderTd7Board(); else if (todoSeven && tdPanel === "close7") renderTd7Close(); else if (todoSix && tdPanel === "week6") renderTd6Week(); else if (todoFive && td5Month()) renderTd5Cal(); else renderTdWeek(); }
   // a ToDo pressed there: its own sheet
   function tdPanelEdit(id) { closeSheet(true); openRecEdit("todo", id, false); }
   // ⑧ still to do and not looked at for a long while: past its 期限 two weeks and more, put off three times and more, or
@@ -43585,7 +43576,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- ToDo その6 ①〜⑩ (the user's calls, 2026-11-11): the one to do now (①), the week's own (②), one put aside a
   // while (③), a repeat let rest (④), how far along one is (⑤), one asked of someone (⑥), 期限 moved all together
   // keeping their spacing (⑦), quiet hours for ToDo's お知らせ (⑧), the time it really took the last time (⑨), and ToDos
-  // brought in from another app (⑩) ----------
+  // brought in from another app (⑩; taken out 2026-12-13, tools/REMOVED.md) ----------
   // (what was there calls in here as it draws; before this part has run, as the page opens, these do nothing)
   var todoSix = false;
   // those that can be done now: to do, not waiting (開始日, the one before it, ③ あとで, ④ 休み, 返事待ち), not a 買い物
@@ -43888,150 +43879,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   $("todoMins").addEventListener("change", td6SyncNewLast);
   $("todoForm").addEventListener("reset", () => setTimeout(td6SyncNewLast, 0));
 
-  // ⑩ ほかのアプリから取り込む: lines pasted (or a .csv / .txt file): a line each, read as ひとことで追加 reads one (レポート提出
-  // 11/20, 毎週月曜 ゴミ出し), its bullet or check box taken off and the checked ones left out; or a CSV (or tab) table,
-  // by its heading (名前・期限・メモ・完了, or title, due date, notes…; Todoist's TYPE too) or as 名前,期限,メモ.
-  // How many it read and the first of them, before they go in; into the list picked, those of a name still to do left out
-  // if asked, with 元に戻す
-  const TD6_HEADS = { text: ["名前", "タイトル", "todo", "タスク", "件名", "内容", "やること", "title", "name", "task", "content", "subject", "summary"],
-    due: ["期限", "締め切り", "締切", "期日", "日付", "due", "due date", "duedate", "date", "deadline"], memo: ["メモ", "説明", "備考", "ノート", "notes", "note", "description", "memo", "details"],
-    done: ["完了", "done", "completed", "complete", "status", "状態"], type: ["type"] };
-  const TD6_YES = /^(?:1|true|yes|y|はい|○|◯|●|★|!+|x|✓|✔|high|高|重要|important|flagged|starred|済|済み|完了|done|completed)$/i;
-  function td6Csv(text, sep) {
-    const rows = [];
-    let row = [], cell = "", q = false;
-    for (let i = 0; i < text.length; i++) {
-      const c = text[i];
-      if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; continue; }
-      if (c === '"' && !cell) q = true;
-      else if (c === sep) { row.push(cell); cell = ""; }
-      else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
-      else if (c !== "\r") cell += c;
-    }
-    if (cell || row.length) { row.push(cell); rows.push(row); }
-    return rows.filter((r) => r.some((x) => x.trim()));
-  }
-  function td6DayOf(v) {
-    const s = String(v || "").normalize("NFKC").trim();
-    if (!s) return { due: "" };
-    const m = s.match(/^(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})日?(?:[ T]+(\d{1,2}):(\d{2}))?/);
-    if (m) { const d = `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`; if (isDay(d)) return { due: d, time: m[4] && +m[4] < 24 ? `${pad(+m[4])}:${m[5]}` : "" }; }
-    const p = parseTodo("x " + s);
-    return p?.date ? { due: p.date, time: p.time || "" } : { due: "", bad: true };
-  }
-  const td6Bullet = /^\s*(?:[-*+・•●○◯□■☐▢]\s*)?(?:\[( |x|X|✓)?\]\s*)?(?:\d{1,3}[.)、]\s+)?/;
-  function td6ReadLines(text) {
-    const out = [];
-    let skipped = 0;
-    for (const raw of text.split("\n")) {
-      const line = raw.replace(/\r/g, "").trim();
-      if (!line) continue;
-      const m = line.match(td6Bullet), done = /^[☑✅✔✓]/.test(line) || (m && /[xX✓]/.test(m[1] || ""));
-      const s = line.slice(m ? m[0].length : 0).replace(/^[☑✅✔✓]\s*/, "").trim();
-      if (!s) continue;
-      if (done) { skipped++; continue; }
-      const p = parseTodo(s);
-      out.push(p ? { text: p.title, due: p.date || "", time: p.time || "", repeat: p.repeat || "", repeatDays: p.repeatDays } : { text: s, due: "" });
-    }
-    return { items: out, skipped };
-  }
-  function td6ReadTable(rows) {
-    const head = rows[0].map((x) => x.normalize("NFKC").trim().toLowerCase());
-    const col = (k) => head.findIndex((h) => TD6_HEADS[k].includes(h));
-    let c = { text: col("text"), due: col("due"), memo: col("memo"), done: col("done"), type: col("type") }, body = rows.slice(1);
-    if (c.text < 0) { c = { text: 0, due: 1, memo: 2, done: -1, type: -1 }; body = rows; } // (名前,期限,メモ with no heading)
-    const out = [];
-    let skipped = 0;
-    for (const r of body) {
-      const text = oneLine(r[c.text] || "").trim();
-      if (!text || (c.type >= 0 && r[c.type] && !/^task$/i.test(r[c.type].trim()))) continue;
-      if (c.done >= 0 && TD6_YES.test(String(r[c.done] || "").trim())) { skipped++; continue; }
-      const d = c.due >= 0 ? td6DayOf(r[c.due]) : { due: "" };
-      out.push({ text, due: d.due, time: d.time || "", memo: c.memo >= 0 ? String(r[c.memo] || "").trim() : "" });
-    }
-    return { items: out, skipped };
-  }
-  function td6ReadImport(text) {
-    const s = String(text || "").replace(/^﻿/, "");
-    const first = s.split("\n").find((l) => l.trim()) || "", sep = first.includes("\t") ? "\t" : first.includes(",") ? "," : "";
-    if (sep) {
-      const rows = td6Csv(s, sep), head = rows[0]?.map((x) => x.normalize("NFKC").trim().toLowerCase()) || [];
-      const headed = head.some((h) => TD6_HEADS.text.includes(h));
-      // with no heading, a table only when the second of each row is a day (else they are lines with a comma in them)
-      if (headed || (rows.length && rows.every((r) => r.length >= 2 && !td6DayOf(r[1]).bad && td6DayOf(r[1]).due))) return { ...td6ReadTable(rows), table: true };
-    }
-    return { ...td6ReadLines(s), table: false };
-  }
-  let td6Imp = null; // its fields while its sheet is open (kept as the sheet is drawn again, with what was typed)
-  function td6ImportOpen(byKey) { td6Imp = null; openTdPanel("import", byKey); }
-  function renderTd6Import() {
-    const body = $("tdPanelBody");
-    if (!td6Imp || !body.contains(td6Imp.ta)) {
-      const ta = el("textarea", { class: "td6-imp-ta", rows: 7, spellcheck: "false", placeholder: "1行に1件。CSV（名前,期限,メモ）も読めます", "aria-label": "取り込むToDo（1行に1件）" });
-      const sel = el("select", { id: "td6ImpList" }, el("option", { value: "" }, "リストなし"), sortedTodoLists().map((l) => el("option", { value: l.id }, l.name)));
-      sel.value = todoTab && todoLists.get(todoTab) ? todoTab : "";
-      const same = switchEl({ id: "td6ImpSame", checked: true });
-      const file = el("input", { type: "file", accept: ".csv,.tsv,.txt,text/csv,text/plain", hidden: true });
-      const out = el("div", { class: "td6-imp-out" });
-      file.addEventListener("change", async () => {
-        const f = file.files?.[0];
-        file.value = "";
-        if (!f) return;
-        if (f.size > 2e6) { flash("ファイルが大きすぎます（2MBまで）"); return; }
-        ta.value = (await f.text()).slice(0, 200000);
-        td6ImportPreview();
-      });
-      for (const x of [ta, sel, same]) x.addEventListener(x === ta ? "input" : "change", td6ImportPreview);
-      td6Imp = { ta, sel, same, out };
-      setChildren(body, el("p", { class: "group-foot td-panel-lead" }, el("span", { class: "phrase" }, "ほかのアプリのToDoを、"), el("span", { class: "phrase" }, "1行に1件で貼り付けてください。"),
-          el("span", { class: "phrase" }, "「レポート提出 11/20」のように書くと、"), el("span", { class: "phrase" }, "期限も入ります。"), el("span", { class: "phrase" }, "CSV（名前・期限・メモの列）も読めます。")),
-        el("div", { class: "card td6-imp-box" }, ta, el("div", { class: "td6-imp-tools" }, el("button", { type: "button", class: "link-btn", onclick: () => file.click() }, "ファイルから読む（.csv・.txt）"), file,
-          el("button", { type: "button", class: "link-btn", onclick: () => { ta.value = ""; td6ImportPreview(); ta.focus(); } }, "消す"))),
-        el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() }, el("label", { class: "flabel", for: "td6ImpList" }, "入れるリスト"), el("div", { class: "ffield" }, sel),
-          el("label", { class: "flabel", for: "td6ImpSame" }, "同じ名前は入れない"), el("div", { class: "ffield" }, same)),
-        out);
-    }
-    td6ImportPreview();
-  }
-  function td6ImportPlan() {
-    const r = td6ReadImport(td6Imp.ta.value), have = new Set(todos.items.filter((t) => !t.done && typeof t.text === "string").map((t) => foldText(oneLine(t.text)).trim())), seen = new Set();
-    const items = [];
-    let same = 0;
-    for (const x of r.items) {
-      const k = foldText(x.text).trim();
-      if (td6Imp.same.checked && (have.has(k) || seen.has(k))) { same++; continue; }
-      seen.add(k);
-      items.push(x);
-    }
-    return { ...r, items: items.slice(0, 500), same, cut: Math.max(0, items.length - 500) };
-  }
-  function td6ImportPreview() {
-    if (!td6Imp) return;
-    const p = td6ImportPlan(), n = p.items.length, dated = p.items.filter((x) => x.due).length, rep = p.items.filter((x) => x.due && x.repeat).length;
-    const say = (x) => [x.due ? `期限 ${fmtDay(x.due)}${x.time ? " " + x.time : ""}` : "期限なし", x.due && x.repeat ? repeatName(x.repeat, x.due, false, true, x.repeatDays) : "", x.memo ? "メモあり" : ""].filter(Boolean).join("・");
-    const notes = [p.skipped ? `完了の ${p.skipped} 件` : "", p.same ? `同じ名前のまだのToDo ${p.same} 件` : "", p.cut ? `500 件をこえる ${p.cut} 件` : ""].filter(Boolean);
-    setChildren(td6Imp.out, !td6Imp.ta.value.trim() ? null : [
-      el("p", { class: "td-pick-count", role: "status" }, n ? [el("span", { class: "phrase" }, `${n} 件を読みました`), dated ? el("span", { class: "phrase" }, `（期限つき ${dated} 件${rep ? `・繰り返し ${rep} 件` : ""}）`) : null] : "取り込めるToDoがありません"),
-      p.table || notes.length ? el("p", { class: "group-foot" }, p.table ? el("span", { class: "phrase" }, "CSVの表として読みました。") : null,
-        notes.map((x, i) => el("span", { class: "phrase" }, x + (i < notes.length - 1 ? "、" : "は入れません。")))) : null,
-      n ? el("ul", { class: "list card td6-imp-list" }, p.items.slice(0, 8).map((x) => el("li", {}, el("span", { class: "body" }, el("span", { class: "text" }, x.text), el("span", { class: "sub" }, say(x))))),
-        n > 8 ? el("li", { class: "td6-imp-more" }, `ほか ${n - 8} 件`) : null) : null,
-      n ? el("div", { class: "td-pick-go" }, el("button", { type: "button", class: "btn", onclick: td6ImportGo }, `${n} 件を追加`)) : null]);
-  }
-  function td6ImportGo() {
-    const p = td6ImportPlan(), listId = todoLists.get(td6Imp.sel.value) ? td6Imp.sel.value : "";
-    if (!p.items.length) return;
-    const now = Date.now();
-    const recs = p.items.map((x, i) => dropUndef({ text: x.text.slice(0, TODO_NAME), done: false, due: x.due || "", time: x.due && x.time ? x.time : undefined, remind: x.due && x.time ? true : undefined,
-      repeat: x.due && x.repeat ? x.repeat : undefined, repeatDays: x.due && x.repeat === "weekly" && x.repeatDays?.length ? x.repeatDays : undefined, memo: x.memo ? x.memo.slice(0, 2000) : undefined,
-      listId: listId || undefined, createdAt: now + i }));
-    closeSheet();
-    act(async () => {
-      const ids = await todos.addMany(recs);
-      todoNewIds.push(...ids);
-      flash(`ToDoを ${ids.length} 件取り込みました` + (listId ? `（「${clip(todoLists.get(listId)?.name || "", 20)}」）` : ""), () => takeBack(todos, ids));
-    });
-  }
+  // (⑩ ほかのアプリから取り込む, その他's sheet where the lines of another app's ToDos (or a .csv / .txt file, a table by
+  // its heading) were pasted and read, put in a list picked at a press, those of a name still to do left out if asked:
+  // taken out at the user's call, 2026-12-13, tools/REMOVED.md. The ToDos brought in before stay as they are)
 
   // its parts of a row's menu (held down): ② 今週やる, by きょうやる's; ③ あとで, ⑥ 人に頼む, ⑤ 進み具合 and ④ 休む, by
   // 返事待ち's
@@ -44047,7 +43897,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   // its parts of ToDo's その他
   function td6MoreItems(item) {
-    return [todos.items.some((t) => !t.done) ? item("今週やるを選ぶ", () => openTdPanel("week6", false)) : null, item("ほかのアプリから取り込む", () => td6ImportOpen(false))];
+    return [todos.items.some((t) => !t.done) ? item("今週やるを選ぶ", () => openTdPanel("week6", false)) : null]; // (⑩ 取り込む: gone, 2026-12-13)
   }
   // on its row: ③ when it is back, ④ its rest, ⑤ how far along, ② 今週
   function td6RowParts(t, x) {
@@ -45156,11 +45006,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function td9Guide() {
     return [
       // (いつものセット, 「新しいToDoの画面。決まった何件かを一度に追加します」: taken out with it, 2026-12-03, tools/REMOVED.md.
-      // 何件もまとめて's 「1行に1件で貼り付け。」 for the new ToDo's name: gone with a ToDo a line, the same day; ほかのアプリから
-      // 取り込む's kept. やったこととして記録, 「新しいToDoの画面。予定になかったことも、終えたものとして残せます」: taken out with it,
+      // 何件もまとめて's 「1行に1件で貼り付け。」 for the new ToDo's name: gone with a ToDo a line, the same day; its row
+      // went with ほかのアプリから取り込む, 2026-12-13. やったこととして記録, 「新しいToDoの画面。予定になかったことも、終えたものとして残せます」: taken out with it,
       // 2026-12-09)
       ["追加する", [["新しいToDo", "右上の＋。「あした15時 レポート」のように書くと、期限や時刻も読み取ります"],
-        ["何件もまとめて", "「その他」の「ほかのアプリから取り込む」に、1行に1件で貼り付け"], ["よく追加するToDo", "新しいToDoの画面。名前が空のとき、よく追加するものがボタンで出ます"], ["入力の欄を選ぶ", "「編集」。使わない欄を新しいToDoの画面から外せます"], ["期限のボタン", "「編集」。あさって・週末・月末なども選べるようにします"]]],
+["よく追加するToDo", "新しいToDoの画面。名前が空のとき、よく追加するものがボタンで出ます"], ["入力の欄を選ぶ", "「編集」。使わない欄を新しいToDoの画面から外せます"], ["期限のボタン", "「編集」。あさって・週末・月末なども選べるようにします"]]],
       ["期限とお知らせ", [["期限・時刻・繰り返し", "ToDoの画面。繰り返しは間隔も自由に決められます"],
         ["朝のまとめ・夜のお知らせ", "「編集」。その日のToDoを1つの通知で知らせます"], ["通知の静かな時間", "「編集」"], ["アイコンの数字", "「編集」。期限切れときょうの数をホーム画面のアイコンに"], ["これから届くお知らせ", "「その他」。この先7日のお知らせを時刻の順に"], ["その日の混み具合", "期限を選ぶと、その下に出ます"], ["回数で終わる繰り返し", "ToDoの画面の繰り返しの「回数」"], ["時刻までの残り時間", "きょうの時刻つきのToDoの行に出ます"]]],
       ["きょうの計画", [["きょうやる", "長押し、または「その他」の「きょうやるを選ぶ」。終わる時刻の見込みも出ます"],
