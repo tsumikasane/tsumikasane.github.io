@@ -394,8 +394,11 @@ section { display: flex; flex-direction: column; gap: var(--space-2); }
    前日, 翌日 and きょう taken out at the user's call (2026-12-12, tools/REMOVED.md). 日記's day alone too, its 前日 and 翌日
    taken out at the user's call (2026-12-13, tools/REMOVED.md) */
 #sec-routine .datenav, #sec-diet .datenav, #sec-study .datenav, #sec-journal .datenav { margin-inline-start: 0; }
-.datenav .dp-btn { min-height: 44px; padding: 0 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--fg); font: inherit; line-height: 1.3; font-variant-numeric: tabular-nums; cursor: pointer; }
-.datenav .dp-btn:active { background: var(--fill-press); }
+/* 家計簿's month (まとめ・バイト) alone too, on wheels, its 前月 and 翌月 taken out at the user's call (2026-12-14,
+   tools/REMOVED.md), the same button */
+#sec-money .monthnav { margin-inline-start: 0; }
+.datenav .dp-btn, .monthnav .dp-btn { min-height: 44px; padding: 0 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: var(--fg); font: inherit; line-height: 1.3; font-variant-numeric: tabular-nums; cursor: pointer; }
+.datenav .dp-btn:active, .monthnav .dp-btn:active { background: var(--fill-press); }
 .monthnav .cur { min-width: 6.5em; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
 .navbtn { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 8px; background: transparent; border: 0; color: var(--accent); cursor: pointer; line-height: 1.2; }
 .navbtn .icon { width: 18px; height: 18px; }
@@ -14029,7 +14032,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const b of $("moneyParts").querySelectorAll("button[data-part]")) b.setAttribute("aria-pressed", String(b.dataset.part === moneyPart));
     $("moneyBook").hidden = moneyPart !== "book"; $("moneyJob").hidden = moneyPart !== "job"; $("moneyStats").hidden = moneyPart !== "stats";
     // ‹ 前月・○年○月・翌月 › (and 今月へ) over 家計簿's own part: taken out at the user's call, 2026-11-30, tools/REMOVED.md.
-    // まとめ and バイト keep it; the month 家計簿 shows is still theirs, and the form's date's
+    // まとめ and バイト keep it (the month alone since 2026-12-14, on wheels); the month 家計簿 shows is still theirs, and the form's date's
     $("monthNav").hidden = moneyPart === "book";
     $("moneySettings").setAttribute("aria-label", moneyPart === "job" ? "バイトの設定" : "家計簿の設定");
   }
@@ -16907,10 +16910,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function renderMoney() {
     const nav = $("monthNav");
+    // the month alone, pressed for it on wheels, the calendar's month picker (the user's call, 2026-12-14: 「「前月 翌月」
+    // 家計簿まとめバイトページのこの文言を削除して。代わりに「2026年12月」だけ残し、ドラムロール式で月を選択できるようにして」;
+    // ‹ 前月 and 翌月 › either side of it till then: taken out, tools/REMOVED.md). 今月へ as before
     setChildren(nav,
-      el("button", { type: "button", class: "navbtn", onclick: () => setMoneyMonth(addMonths(viewMonth, -1)) }, icon("prev"), "前月"),
-      el("span", { class: "cur" }, fmtMonth(viewMonth)),
-      el("button", { type: "button", class: "navbtn", onclick: () => setMoneyMonth(addMonths(viewMonth, 1)) }, "翌月", icon("next")),
+      el("button", { type: "button", class: "dp-btn", id: "moneyMonthBtn", "aria-haspopup": "dialog", "aria-label": "月を選ぶ " + fmtMonth(viewMonth), onclick: (ev) => openMonthPicker(ev.detail === 0, "money") }, fmtMonth(viewMonth)),
       viewMonth !== monthOf(todayKey) ? el("button", { type: "button", class: "chip-btn", onclick: () => setMoneyMonth(monthOf(todayKey)) }, "今月へ") : null
     );
     syncMoneyPart();
@@ -18935,12 +18939,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // tap above it, Esc) leaves the calendar as it was (キャンセル on its bar, doing the same: taken out at the user's call,
   // 2026-12-09; 今月に戻る, back to today: taken out at the user's call, 2026-12-03; tools/REMOVED.md). The years run thirty
   // either side of this one (and as far as the month on show, should it be further)
-  let pickYM = null; // [year, month] in the wheels' band
-  function openMonthPicker(byKey) {
+  // 家計簿's month too, over まとめ and バイト (the user's call, 2026-12-14, its 前月 and 翌月 taken out): 完了 goes there
+  let pickYM = null, monthPickFor = "cal"; // [year, month] in the wheels' band; whose month it is ("cal" or "money")
+  function openMonthPicker(byKey, forWhat = "cal") {
     if (sheetEl.open) return;
     resetSheet();
-    monthPick = true;
-    const [y0, m0] = calMonth.split("-").map(Number), now = Number(todayKey.slice(0, 4));
+    monthPick = true; monthPickFor = forWhat;
+    const [y0, m0] = (forWhat === "money" ? viewMonth : calMonth).split("-").map(Number), now = Number(todayKey.slice(0, 4));
     const years = Array.from({ length: Math.max(now + 30, y0) - Math.min(now - 30, y0) + 1 }, (_, i) => Math.min(now - 30, y0) + i);
     const months = Array.from({ length: 12 }, (_, i) => i + 1);
     pickYM = [y0, m0];
@@ -18951,13 +18956,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       wheelCol(months, m0 - 1, { label: "月", idBase: "mpM", show: (m) => `${m}月`, cls: "months", onTake: (j) => { pickYM[1] = months[j]; } })];
     setChildren($("mpWheels"), el("div", { class: "wheel", role: "group", "aria-label": "年と月" }, el("div", { class: "wheel-band" }), cols));
     syncSheetHead();
-    presentSheet(byKey, "month");
+    presentSheet(byKey, forWhat === "money" ? "moneymonth" : "month");
     for (const col of cols) col.place(); // laid out by now (the sheet is open), so each stops on its row
   }
-  // 完了: the calendar at the month in the band
+  // 完了: the calendar (or 家計簿) at the month in the band
   function pickMonth() {
     if (!pickYM) return;
     const ym = `${pickYM[0]}-${pad(pickYM[1])}`;
+    if (monthPickFor === "money") { if (ym !== viewMonth) setMoneyMonth(ym); return; }
     if (calView === "month") { calMonth = ym; renderCalendar(); } else setCalDay(ym === monthOf(todayKey) ? todayKey : ym + "-01");
   }
   $("calMonthBtn").addEventListener("click", (ev) => openMonthPicker(ev.detail === 0));
@@ -19151,7 +19157,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     resetSheet();
     // keyboard users land back on what they opened it from: the day (the grid has been redrawn since), the gear, or an
     // entry's row on the page showing (記録's list and the record page can hold the same entry)
-    if (sheetByKey) ({ calpanel: $("calSettings"), tdreview: $("todoMore"), tdstale: $("todoMore"), tdweek: $("todoWeek"), goalgear: $("goalSettings"), find: $("calFind"), month: $("calMonthBtn"), dayp: [...document.querySelectorAll(".datenav .dp-btn")].find((x) => x.offsetParent), gear: $("calSettings"), plan: $("calAdd"), todo: $("todoAdd"), todogear: $("todoSettings"), records: $("recSettings"), tsumi: $("tsumiSettings"), tsumiadd: $("tsumiAdd"), todonav: navbar.classList.contains("scrolled") ? $("navAdd") : $("todoAdd"), rec: $("sec-" + tab).querySelector(`[data-edit="${recReturnId}"]`), study: $("studySettings"), home: $("homeSettings"), homerec: homeReturn && $("homeTiles").querySelector(homeReturn), grid: $("calTime").querySelector(`[data-ev="${CSS.escape(gridReturn)}"]`), weight: $("wtSettings"), money: $("moneySettings"), tiletodo: $("homeTiles").querySelector(".td-add button"), goal: $("goalAdd"), chart: $("goalList").querySelector(`[data-goal="${chartReturnId}"]`) || $("goalAdd"), cd: $("cdPage").querySelector(`[data-cd="${CSS.escape(cdReturn)}"]`) }[sheetOpener] || $("calGrid").querySelector(".cal-day.sel"))?.focus();
+    if (sheetByKey) ({ calpanel: $("calSettings"), tdreview: $("todoMore"), tdstale: $("todoMore"), tdweek: $("todoWeek"), goalgear: $("goalSettings"), find: $("calFind"), month: $("calMonthBtn"), moneymonth: $("moneyMonthBtn"), dayp: [...document.querySelectorAll(".datenav .dp-btn")].find((x) => x.offsetParent), gear: $("calSettings"), plan: $("calAdd"), todo: $("todoAdd"), todogear: $("todoSettings"), records: $("recSettings"), tsumi: $("tsumiSettings"), tsumiadd: $("tsumiAdd"), todonav: navbar.classList.contains("scrolled") ? $("navAdd") : $("todoAdd"), rec: $("sec-" + tab).querySelector(`[data-edit="${recReturnId}"]`), study: $("studySettings"), home: $("homeSettings"), homerec: homeReturn && $("homeTiles").querySelector(homeReturn), grid: $("calTime").querySelector(`[data-ev="${CSS.escape(gridReturn)}"]`), weight: $("wtSettings"), money: $("moneySettings"), tiletodo: $("homeTiles").querySelector(".td-add button"), goal: $("goalAdd"), chart: $("goalList").querySelector(`[data-goal="${chartReturnId}"]`) || $("goalAdd"), cd: $("cdPage").querySelector(`[data-cd="${CSS.escape(cdReturn)}"]`) }[sheetOpener] || $("calGrid").querySelector(".cal-day.sel"))?.focus();
   });
   // Esc: from an edit form (or settings or a chart reached from a day) back to the day's list, from a chart's cell back
   // out of it, otherwise out of the sheet
@@ -25038,7 +25044,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月14日 10:08"; // c579420c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月14日 10:24"; // 9ba26bd4 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;

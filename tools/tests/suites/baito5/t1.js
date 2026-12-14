@@ -1,6 +1,7 @@
 // バイト その5 ①②③⑤⑥⑦⑩ and ④⑤ in 次のバイト: what is shown (⑧ 勤務を探す と ⑨ は使う人が消した: 2026-11-18)
 const { chromium } = require("playwright");
 const { P, at, phone, seed, shiftRow } = require("./lib");
+const { stepMoneyMonth } = require("../r17/moneymonth");
 const { DATA, today } = require("./data");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -36,7 +37,7 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   // ⑩ 1年のまとめ: taken out at the user's call (2026-11-19, tools/REMOVED.md)
   ok(!(await p.$("#bt5Year")), "⑩ 1年のまとめ: gone");
   // ③ October's slip
-  await p.click("#monthNav .navbtn"); await p.waitForTimeout(400);
+  await stepMoneyMonth(p, -1);
   const oct = await txt(p, "#jobSum");
   ok(/給料明細：総支給 10,000\s円・引かれた額 60\s円（保険 60）・手取り 9,940\s円/.test(oct) && oct.includes("総支給は見込みどおりです"), "③ " + oct);
   await p.screenshot({ path: (process.argv[2] || __dirname) + "/baito5-oct.png", fullPage: true });

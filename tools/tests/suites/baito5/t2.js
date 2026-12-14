@@ -1,6 +1,7 @@
 // バイト その5 ①②③④⑤⑥: what is typed in
 const { chromium } = require("playwright");
 const { P, at, phone, seed, openShift, addShift } = require("./lib");
+const { stepMoneyMonth } = require("../r17/moneymonth");
 const { DATA, today, job } = require("./data");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -50,7 +51,7 @@ const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === 
   // ② 有給を使った日を記録: taken out with its card at the user's call (2026-11-28, tools/REMOVED.md): nowhere to put one in
   ok(!(await p.$("#bt4Leave")) && !(await p.$(".bt5-leave-open")) && !(await txt(p, "#moneyJob")).includes("有給を使った日を記録") && !(await setting(p, "bt5Leave")) && (await est()) === before, "② 有給を使った日を記録: gone");
   // ③ October's slip, its 給料日 (11/25) gone by
-  await p.click("#monthNav .navbtn"); await p.waitForTimeout(400);
+  await stepMoneyMonth(p, -1);
   await p.click("#jobSum .bt5-slip-open"); await p.waitForTimeout(300);
   await p.fill('#jobSum [data-s="gross"]', "10000"); await p.fill('#jobSum [data-s="tax"]', "200"); await p.fill('#jobSum [data-s="ins"]', "60");
   await p.click("#jobSum .bt5-slip-form .btn"); await p.waitForTimeout(500);

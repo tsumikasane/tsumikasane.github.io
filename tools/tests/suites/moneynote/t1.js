@@ -4,6 +4,7 @@
 // 大きな支出 and the 明細's メモ kept; no errors
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
+const { stepMoneyMonth } = require("../r17/moneymonth");
 const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -35,9 +36,9 @@ const stats = (p) => p.evaluate(() => {
     "2. ムダづかいチェック and 大きな支出 kept", s.ids);
   await p.locator("#moneyStats").screenshot({ path: out + "/moneynote-stats.png" }).catch(() => {});
   // 3. October: none either
-  await p.click("#monthNav .navbtn"); await p.waitForTimeout(400);
+  await stepMoneyMonth(p, -1);
   s = await stats(p);
-  ok(!s.note && !s.words && (await p.evaluate(() => document.querySelector("#monthNav .cur")?.textContent)) === "2026年10月", "3. 10月のまとめ: none either", s);
+  ok(!s.note && !s.words && (await p.evaluate(() => document.getElementById("moneyMonthBtn")?.textContent)) === "2026年10月", "3. 10月のまとめ: none either", s);
   // 4. the words written before kept, as they were
   const n = (await ls(p, "settings")).find((x) => x.id === "moNotes");
   ok(JSON.stringify(n) === JSON.stringify(NOTES), "4. the words written before (10月・11月) kept", n);

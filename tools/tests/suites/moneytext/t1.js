@@ -5,6 +5,7 @@
 // goal stands, 金額を入れると… for a goal with no amount); the records and settings as they were; no errors
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
+const { stepMoneyMonth } = require("../r17/moneymonth");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const today = "2026-11-27";
@@ -64,7 +65,7 @@ async function stats(b, data) {
   ok(await p.isVisible("#mo3UsualCard") && (await p.locator("#mo3Usual li").count()) >= 1 && !(await txt(p, "#mo3Usual")).includes("前の 2 か月の平均") && await p.isVisible("#mo3TagCard") && (await txt(p, "#mo3Tags")).includes("#推し活"), "2 months before and tags: both cards back", { u: await txt(p, "#mo3Usual"), t: await txt(p, "#mo3Tags") });
   all = await txt(p, "#moneyStats");
   ok(gone(all).length === 0, "none of the words, the cards back", gone(all));
-  await p.click("#monthNav .navbtn"); await p.waitForTimeout(500); // 10月: only 9月 before it
+  await stepMoneyMonth(p, -1); // 10月: only 9月 before it
   ok(await p.isHidden("#mo3UsualCard") && await p.isVisible("#mo3TagCard"), "10月 (1 month before it): いつもとくらべる away again, the tags there");
   ok(gone(await txt(p, "#moneyStats")).length === 0, "none of the words in 10月");
   ok((await ls(p, "expenses")).length === MORE.length && !p.errs.length, "the records as they were, no errors", p.errs);

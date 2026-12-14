@@ -1,6 +1,7 @@
 // バイト その4 ④⑤⑦ and the job's settings (①②③⑥): what is typed in
 const { chromium } = require("playwright");
 const { P, at, phone, seed, openShift, shiftRow, addShift } = require("./lib");
+const { stepMoneyMonth } = require("../r17/moneymonth");
 const { DATA, today } = require("./data");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -66,7 +67,7 @@ const job = async (p, id) => (await setting(p, "jobs")).items.find((j) => j.id =
   await p.locator('#exForm button[type="submit"]').click(); await p.waitForTimeout(500);
   ok((await ls(p, "expenses")).some((e) => e.pay === "j1|2026-11" && e.amount === est - 5000), "⑦ marked as the month's pay");
   await p.click('#moneyParts button[data-part="job"]'); await p.waitForTimeout(400);
-  await p.click("#monthNav .navbtn"); await p.waitForTimeout(400); // (収入に入れる went to 12月, the month of 給料日)
+  await stepMoneyMonth(p, -1); // (収入に入れる went to 12月, the month of 給料日)
   // (その3 ⑥ 実際の給料, against what was left after the 前払い: taken out at the user's call, 2026-11-30, tools/REMOVED.md)
   ok(!(await txt(p, blk)).includes("実際の給料") && (await txt(p, blk)).includes("収入に入れました"), "⑦ the pay in: 収入に入れました (その3 ⑥ 実際の給料 gone)", await txt(p, blk));
   await p.click(`${blk} .bt4-adv-x`); await p.waitForTimeout(500);

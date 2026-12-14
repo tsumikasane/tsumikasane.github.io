@@ -2,6 +2,7 @@
 process.env.URL0 = process.env.URL0 || "http://localhost:8866/";
 const { chromium } = require("playwright");
 const { P, at, phone, seed, shiftRow } = require("./lib");
+const { stepMoneyMonth } = require("../r17/moneymonth");
 const { DATA, today } = require("./data");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -37,10 +38,10 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   const yr = await txt(p, "#jobYear");
   ok(/130万の壁（1,300,000\s円）まで、あと 1,284,700\s円/.test(yr) && yr.includes("目安の 1,030,000 円"), "⑤ " + yr);
   // ④ 12/30: +200円 an hour
-  await p.click("#monthNav .navbtn:nth-of-type(2)"); await p.waitForTimeout(400);
+  await stepMoneyMonth(p, 1);
   const d1 = await shiftRow(p, "d1");
   ok(d1.includes("6,000 円"), "④ " + d1);
-  await p.click("#monthNav .navbtn"); await p.waitForTimeout(400);
+  await stepMoneyMonth(p, -1);
   // ⑩ the job's notes: in バイト's settings, under バイト先を追加 (a card on the page till 2026-11-28, moved at the user's call)
   const order = await p.evaluate(() => [...document.querySelectorAll("#moneyJob [id]")].map((x) => x.id).filter((id) => ["bt9Cmp", "bt10AlarmsCard", "bt16CardsLink"].includes(id)).join()); // (bt16CardsLink, 「ページに出すカードを選ぶ」, till 2026-12-12)
   ok(!(await p.$("#moneyJob #bt6Notes")) && !(await txt(p, "#moneyJob")).includes("バイト先のメモ") && order === "bt9Cmp,bt10AlarmsCard", "⑩ no card on the page (the cards around it in their order)", order);

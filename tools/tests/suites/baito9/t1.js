@@ -1,6 +1,7 @@
 // バイト その9 ①③⑤⑥⑦⑨: what is shown (④ went with 出勤・退勤; ⑧ taken out 2026-11-19)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
+const { stepMoneyMonth } = require("../r17/moneymonth");
 const { DATA, today } = require("./data");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -29,7 +30,7 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   // ⑧ 1年の勤務: taken out at the user's call (2026-11-19, tools/REMOVED.md)
   ok(!(await p.$("#bt9Heat")), "⑧ 1年の勤務: gone");
   // ⑦ December: 塾's block not shown
-  await p.click("#monthNav .navbtn:nth-of-type(2)"); await p.waitForTimeout(400);
+  await stepMoneyMonth(p, 1);
   ok(!(await txt(p, "#jobSum")).includes("塾"), "⑦ 塾 gone from December: " + (await txt(p, "#jobSum")));
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();

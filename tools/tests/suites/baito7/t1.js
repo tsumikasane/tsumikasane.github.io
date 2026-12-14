@@ -3,6 +3,7 @@
 process.env.URL0 = process.env.URL0 || "http://localhost:8867/";
 const { chromium } = require("playwright");
 const { P, at, phone, seed, shiftRow } = require("./lib");
+const { stepMoneyMonth } = require("../r17/moneymonth");
 const { DATA, today } = require("./data");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -34,7 +35,7 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   ok(s7 && s7.goOn === true && s7.eveOn === true && s7.eveAt === "21:00", "①⑧ what was set (bt7) stays saved", s7);
   // ⑦ October's pay: 11/28 (土) → 11/27 (金), the day 収入に入れる puts it on (the 給料日 under the amount: taken out,
   // 2026-11-30); then November's, 12/28 (月) as it is
-  await p.click("#monthNav .navbtn"); await p.waitForTimeout(400);
+  await stepMoneyMonth(p, -1);
   ok(!(await txt(p, "#jobSum")).includes("給料日 11月"), "⑦ October: no 給料日 line", await txt(p, "#jobSum"));
   await p.click("#jobSum .job-block .job-act"); await p.waitForTimeout(500);
   ok((await p.inputValue("#exDate")) === "2026-11-27", "⑦ the weekday before: 収入に入れる on 11/27", await p.inputValue("#exDate"));

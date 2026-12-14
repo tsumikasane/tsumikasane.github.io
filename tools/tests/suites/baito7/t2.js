@@ -3,6 +3,7 @@
 process.env.URL0 = process.env.URL0 || "http://localhost:8867/";
 const { chromium } = require("playwright");
 const { P, at, phone, seed, openShift, addShift } = require("./lib");
+const { stepMoneyMonth } = require("../r17/moneymonth");
 const { DATA, today } = require("./data");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -28,7 +29,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR
   await p.clock.setFixedTime(at("12:01", today)); // (the one put in last, by its time)
   await addShift(p, "2026-12-11", { start: "17:00", end: "22:00" });
   ok((await txt(p, "#status")).includes("試験「数学」の1日前です"), "⑩ said as it goes in", await txt(p, "#status"));
-  if ((await txt(p, "#monthNav")).includes("12月")) { await p.click("#monthNav .navbtn"); await p.waitForTimeout(300); } // (back to 11月)
+  if ((await txt(p, "#monthNav")).includes("12月")) { await stepMoneyMonth(p, -1); } // (back to 11月)
   // ⑨ この勤務をほかの日にもコピー: taken out at the user's call (2026-11-19, tools/REMOVED.md)
   await openShift(p, "n1");
   ok((await p.evaluate(() => document.querySelectorAll("dialog[open]").length)) === 1 && !(await p.$("#bt7CopyDay")) && !(await txt(p, "dialog[open]")).includes("ほかの日にもコピー"), "⑨ gone from the sheet");
@@ -55,7 +56,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR
   ok(s7 && s7.goOn === true && s7.eveOn === true && s7.eveAt === "21:00", "①⑧ what was set (bt7) stays saved", s7);
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
   // ⑦ October's 11/28 (土) now the weekday after: 11/30 (月)
-  await p.click("#monthNav .navbtn"); await p.waitForTimeout(400);
+  await stepMoneyMonth(p, -1);
   // (the 給料日 under the amount: taken out at the user's call, 2026-11-30; the day 収入に入れる puts it on)
   ok(!(await txt(p, "#jobSum")).includes("給料日 11月"), "⑦ no 給料日 line", await txt(p, "#jobSum"));
   await p.click("#jobSum .job-block .job-act"); await p.waitForTimeout(500);

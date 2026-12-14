@@ -1,6 +1,7 @@
 // 家計簿 その3 ①⑤⑦⑧⑨ in まとめ (⑥ 曜日ごとの支出: taken out, 2026-11-26; ⑨ ふりかえりメモ: 2026-11-30)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
+const { stepMoneyMonth } = require("../r17/moneymonth");
 const { DATA, today } = require("./data");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -38,7 +39,7 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   const notes = await p.evaluate((P) => JSON.parse(localStorage.getItem(P + "settings")).find((s) => s.id === "moNotes").notes, P);
   ok(JSON.stringify(notes) === JSON.stringify({ "2026-10": "旅行で使いすぎた" }), "⑨ the words written before kept", notes);
   await p.screenshot({ path: (process.argv[2] || __dirname) + "/money3-stats.png", fullPage: true });
-  await p.click("#monthNav .navbtn"); await p.waitForTimeout(400);
+  await stepMoneyMonth(p, -1);
   ok(await noteGone(), "⑨ (taken out) October: none either");
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();

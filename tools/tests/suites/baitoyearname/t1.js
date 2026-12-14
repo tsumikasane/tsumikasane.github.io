@@ -5,6 +5,7 @@
 // line, no sideways scroll; no errors; the real notification server never asked.
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
+const { stepMoneyMonth } = require("../r17/moneymonth");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const today = "2026-11-26", T0 = Date.parse("2026-11-01T09:00:00+09:00");
@@ -41,8 +42,7 @@ const old = /年に入る給料の見込み/;
   ok(c1.text === "2026年の給料 5,000円 1年の目安を決める" && c1.next === "2026年の月ごとの給料", "2. the card's lines and the next card as they were", c1);
   ok(!old.test(await p.evaluate(() => document.body.innerText)), "2. 「〜年に入る給料の見込み」 nowhere on the page");
   // 3. on to 2027 (12月 → 2027年1月): 「2027年の給料」, 12月分 3 h × 1,000 paid 1/25
-  await p.click("#monthNav .navbtn:nth-of-type(2)"); await wait(p, 400);
-  await p.click("#monthNav .navbtn:nth-of-type(2)"); await wait(p, 400);
+  await stepMoneyMonth(p, 2);
   const c3 = await card(p);
   ok(c3.head === "2027年の給料" && c3.pay === "3,000円", "3. 2027's card: 「2027年の給料」, 3,000 円", c3);
   // 4. 設定's 「カードを選ぶ」 (with 「年の給料」 there till ページに出すカード was taken out at the user's call, 2026-12-12): none, the old name nowhere

@@ -2,6 +2,7 @@
 process.env.URL0 = process.env.URL0 || "http://localhost:8865/";
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
+const { stepMoneyMonth } = require("../r17/moneymonth");
 const { DATA, today } = require("./data");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -23,7 +24,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR
   // ③ 給料の入金のたしかめ (the お知らせ the day after a 給料日) taken out at the user's call (2026-11-25, tools/REMOVED.md): none,
   // its switch kept on; the month's block still says a 給料日 gone by while its pay isn't in 家計簿 (カフェ 10月分, 11/25), until it is
   ok(!(await tags(p)).some((t) => t.startsWith("bt14-pay:")), "③ お知らせ: gone " + JSON.stringify(await tags(p)));
-  const past = async () => { await p.click("#monthNav .navbtn"); await p.waitForTimeout(400); // (前月)
+  const past = async () => { await stepMoneyMonth(p, -1); // (the month before, on the wheels)
     return p.evaluate(() => { const b = [...document.querySelectorAll("#jobSum .job-block")].find((x) => x.innerText.includes("カフェ")); return b ? b.querySelector(".bt14-notes .warn")?.innerText.replace(/\s+/g, " ").trim() || "" : "(no カフェ)"; }); };
   await p.clock.setFixedTime(at("12:00", "2026-11-26")); await p.reload(); await p.waitForTimeout(900);
   ok((await past()) === "給料日（11/25）をすぎています。入った額を「収入に入れる」で家計簿に入れましょう", "③ the month's note, kept: " + (await p.evaluate(() => document.querySelector("#jobSum")?.innerText.replace(/\s+/g, " ").slice(0, 300))));

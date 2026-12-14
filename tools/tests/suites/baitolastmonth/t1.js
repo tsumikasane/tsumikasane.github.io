@@ -5,6 +5,7 @@
 // notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
+const { stepMoneyMonth } = require("../r17/moneymonth");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const at = (s) => new Date(s + "+09:00");
@@ -45,7 +46,7 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   ok(k[0] && k[0].text.includes("6 連勤があります（12/1〜12/6）"), "2. 6 連勤があります kept", k[0] && k[0].text);
   ok(k.length === 2 && k.every((x) => /去年の12月分より/.test(x.text)), "2. 去年の12月分より kept", k.map((x) => x.text));
   // 3. the month before (against October): no 先月より either
-  await p.click("#monthNav .navbtn"); await p.waitForTimeout(500);
+  await stepMoneyMonth(p, -1);
   k = await blocks(p);
   ok(k.length === 2 && k[0].head.startsWith("11月分・1回目") && k.every((x) => !/先月より/.test(x.text)), "3. November: no 先月より", k.map((x) => x.text));
   // 4. the records as they were

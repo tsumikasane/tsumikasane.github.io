@@ -7,6 +7,7 @@
 // pay; the records as they were; no errors
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
+const { stepMoneyMonth } = require("../r17/moneymonth");
 const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -41,11 +42,11 @@ const block = (p) => p.evaluate(() => {
     "2. kept: 見込み, its amount, 給料の内訳, 移動もふくめると, 収入に入れる; 先月より gone", k);
   await p.locator("#jobSum .job-block").first().screenshot({ path: out + "/baitosub-nov.png" }).catch(() => {});
   // 3. October (its pay in 家計簿): no 実際の給料（見込みどおり）, 収入に入れました said
-  await p.click("#monthNav .navbtn"); await p.waitForTimeout(400);
+  await stepMoneyMonth(p, -1);
   k = await block(p);
   ok(!!k && k.head === "10月分（10/1〜10/31）の見込み" && !k.line && !/実際の給料|見込みどおり|見込みより|(?<!ふくめると )1時間あたり|給料日 \d/.test(k.text) && k.act === "収入に入れました", "3. October: no 実際の給料, 収入に入れました", k);
   // 4. the 給料日 still where 収入に入れる puts the pay (November's on 12/25)
-  await p.locator("#monthNav .navbtn", { hasText: "翌月" }).click(); await p.waitForTimeout(400);
+  await stepMoneyMonth(p, 1);
   await p.click("#jobSum .job-block .job-act"); await p.waitForTimeout(500);
   ok((await p.inputValue("#exDate")) === "2026-12-25", "4. 収入に入れる: on the 給料日, 12/25", await p.inputValue("#exDate"));
   // 5. the records as they were

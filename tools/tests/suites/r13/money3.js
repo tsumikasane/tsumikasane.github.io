@@ -1,6 +1,7 @@
 // 家計簿 ③⑦⑨: 月ごとの推移, 収入と支出のカレンダー, 貯金の目標 (まとめ)
 const { chromium } = require("playwright");
 const { URL0, P, at, phone, seed, T0 } = require("./lib");
+const { stepMoneyMonth } = require("../r17/moneymonth");
 const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -55,7 +56,7 @@ const DATA = {
   // ③ a month pressed: the page goes to it, the months stay put
   const box = await p.locator('#trendChart text:text-is("9月")').boundingBox();
   await p.mouse.click(box.x + box.width / 2, box.y - 40); await p.waitForTimeout(400);
-  ok((await txt(p, "#monthNav .cur")) === "2026年9月", "③ 9月 pressed: " + await txt(p, "#monthNav .cur"));
+  ok((await txt(p, "#moneyMonthBtn")) === "2026年9月", "③ 9月 pressed: " + await txt(p, "#moneyMonthBtn"));
   const labels2 = await p.evaluate(() => [...document.querySelectorAll("#trendChart text")].map((t) => t.textContent).filter((t) => /^\d+月$/.test(t)));
   ok(labels2.join(",") === labels.join(",") && await p.evaluate(() => document.querySelector("#trendChart text.cur")?.textContent) === "9月", "③ months stay put, 9月 in bold");
   notes = await txt(p, "#trendNotes");
@@ -73,11 +74,12 @@ const DATA = {
   await p.keyboard.press("ArrowLeft"); await p.waitForTimeout(100);
   ok((await txt(p, "#trendTip")).startsWith("2026年8月 記録なし"), "③ ArrowLeft: 8月 " + await txt(p, "#trendTip"));
   await p.keyboard.press("ArrowRight"); await p.keyboard.press("ArrowRight"); await p.keyboard.press("ArrowRight"); await p.keyboard.press("Enter"); await p.waitForTimeout(300);
-  ok((await txt(p, "#monthNav .cur")) === "2026年11月" && await p.isVisible("#trendTip"), "③ Enter goes to 11月, tip kept: " + await txt(p, "#monthNav .cur"));
-  // ③ an old month: the months move to end at it, and back
-  await p.evaluate(() => { for (let i = 0; i < 7; i++) document.querySelector("#monthNav .navbtn").click(); }); await p.waitForTimeout(300);
+  ok((await txt(p, "#moneyMonthBtn")) === "2026年11月" && await p.isVisible("#trendTip"), "③ Enter goes to 11月, tip kept: " + await txt(p, "#moneyMonthBtn"));
+  // ③ an old month: the months move to end at it, and back (gone to straight on the wheels since 2026-12-14: one month at a time
+  // with 前月 till then, the months moved at 5月 to end there and 4月 was among them)
+  await stepMoneyMonth(p, -7);
   const labels3 = await p.evaluate(() => [...document.querySelectorAll("#trendChart text")].map((t) => t.textContent).filter((t) => /^\d+月$/.test(t)));
-  ok(labels3.join(",") === "12月,1月,2月,3月,4月,5月" && (await txt(p, "#monthNav .cur")) === "2026年4月", "③ 4月 (7 back): " + labels3.join(","));
+  ok(labels3.join(",") === "11月,12月,1月,2月,3月,4月" && (await txt(p, "#moneyMonthBtn")) === "2026年4月", "③ 4月 (7 back): " + labels3.join(","));
   await p.locator("#monthNav .chip-btn").click(); await p.waitForTimeout(300);
   const labels4 = await p.evaluate(() => [...document.querySelectorAll("#trendChart text")].map((t) => t.textContent).filter((t) => /^\d+月$/.test(t)));
   ok(labels4.join(",") === "6月,7月,8月,9月,10月,11月", "③ 今月へ: " + labels4.join(","));

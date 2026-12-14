@@ -1,6 +1,7 @@
 // 家計簿 ④⑩①: 費目, 支払い方法, 固定費 (and まとめ)
 const { chromium } = require("playwright");
 const { URL0, P, at, phone, seed, T0 } = require("./lib");
+const { stepMoneyMonth } = require("../r17/moneymonth");
 const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -80,7 +81,7 @@ const opts = (p, sel) => p.evaluate((sel) => [...document.querySelector(sel).opt
   // call, 2026-11-30; 10月 is gone to from まとめ's, and back)
   ok(await p.isHidden("#monthNav"), "the month's ‹ 前月・翌月 › not over 家計簿's own part");
   await p.locator('#moneyParts button[data-part="stats"]').click(); await p.waitForTimeout(400);
-  await p.locator("#monthNav .navbtn").first().click(); await p.waitForTimeout(400);
+  await stepMoneyMonth(p, -1);
   await p.locator('#moneyParts button[data-part="book"]').click(); await p.waitForTimeout(400);
   ok((await p.evaluate(() => document.getElementById("exList").innerText)).includes("固定費"), "① 明細 says 固定費");
   await p.locator('#moneyParts button[data-part="stats"]').click(); await p.waitForTimeout(400);
