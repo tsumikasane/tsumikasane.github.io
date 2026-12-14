@@ -2,7 +2,7 @@
 // 新しい予定, 終日予定 the last row of 開始 and 終了, under 終了 (and 終了's month or wheels when open), over 場所; over 開始
 // till then. The lines between the rows as before (none over 開始, the first now). Tab: 終了 → 終日予定 → 場所. On: no times
 // (the 開始 and 終了 rows each a day), still under 終了; off: the times back. A time running into another plan: no line
-// (taken out, 2026-12-13); 場所 still under 終日予定. 追加 with it on: an all-day plan. 予定の編集 as it was (終日予定 over 開始 there); the other plans
+// (taken out, 2026-12-13); 場所 still under 終日予定. 追加 with it on: an all-day plan. 予定の編集's under 終了 too (2026-12-14); the other plans
 // as they were; dark, 320 wide, on one line, no sideways scroll; no errors; the real notification server never asked. (The
 // plans here are made up; no labels)
 const { chromium } = require("playwright");
@@ -132,11 +132,11 @@ async function device(b, o = {}) {
   await closeSheet(p);
   ok(!(await ls(p, "events")).some((e) => e.title === "相談"), "6a. left without 追加: nothing made");
 
-  // 7. 予定の編集 as it was: 終日予定 over 開始 there
+  // 7. 予定の編集: 終日予定 under 終了 there too (the user's call, 2026-12-14; over 開始 till then; caledalldaydown)
   await p.click('#calGrid .cal-day[aria-label^="12月16日"]'); await wait(p, 800);
   await p.locator("#calDayList .row-btn", { hasText: "打ち合わせ" }).first().click(); await wait(p, 800);
   w = await when(p, "ed"); x = await look(p, "evEdit");
-  ok(same(w.order, ["終日予定", "開始", "終了"]) && same(w.lines, [false, true, true]) && !w.on && same(x.order, ED) && !x.wide, "7. 予定の編集 as it was: 終日予定 over 開始", { w, x });
+  ok(same(w.order, ["開始", "終了", "終日予定"]) && same(w.lines, [false, true, true]) && w.last && !w.on && same(x.order, ED) && !x.wide, "7. 予定の編集: 終日予定 under 終了 too", { w, x });
   await closeSheet(p);
 
   // 8. the other plans as they were
