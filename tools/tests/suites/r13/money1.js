@@ -94,7 +94,7 @@ const opts = (p, sel) => p.evaluate((sel) => [...document.querySelector(sel).opt
   const stats = await p.evaluate(() => document.getElementById("moneyStats").innerText);
   ok(!(await p.$("#payList")) && !stats.includes("支払い方法ごと") && !stats.includes("引き落とされる"), "⑩ まとめ by method: gone");
   const fx = await p.evaluate(() => document.getElementById("fixedList").innerText.replace(/\s+/g, " "));
-  ok(fx.includes("家賃") && fx.includes("毎月5日") && fx.includes("動画サブスク") && fx.includes("毎月25日・カード") && /支出 50,980 ?円/.test(fx), "① まとめ's 固定費: " + fx);
+  ok(fx.includes("家賃") && fx.includes("毎月5日") && fx.includes("動画サブスク") && fx.includes("毎月25日・カード") && /1か月あたり 50,980 ?円/.test(fx) && !/支出/.test(fx), "① まとめ's 固定費 (1か月あたり with no 「支出」, 2026-12-14): " + fx);
   await p.screenshot({ path: out + "/stats-393.png", fullPage: true });
   ok(!p.errs.length, "no page errors", p.errs);
   await p.close();
