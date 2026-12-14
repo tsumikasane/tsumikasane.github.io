@@ -1,6 +1,6 @@
 // 家計簿の設定：「固定費を追加」(the user's call, 2026-12-14: 「薄緑色のボタンに」, as 案B): a light green capsule with its ＋,
 // to the left (the cards' left edge), smaller than the row, with no line over it; its words as before; a 44px reach. Pressed: a new
-// 固定費 to fill in, saved, its name box focused. With none yet: the same. Kept as it was: 貯金の目標を追加 (green words).
+// 固定費 to fill in, saved, its name box focused. With none yet: the same. 貯金の目標を追加: the same (since 2026-12-14).
 // Dark and 320 wide: the same in the dark green, nothing out sideways. Made-up names and amounts. No errors; the real
 // notification server never asked
 const { chromium } = require("playwright");
@@ -53,9 +53,9 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no page erro
   const a = await look(p);
   ok(capsule(a), "1. 固定費を追加: a light green capsule, ＋, to the left, no line over it", a);
 
-  // 2. kept: 貯金の目標を追加 as it was (green words, not a capsule)
+  // 2. 貯金の目標を追加: the same light green capsule since 2026-12-14 (the user's call; moneysaveadd looks at it closely)
   const s = await p.evaluate(() => { const x = [...document.querySelectorAll("#settingsView button")].find((e) => e.textContent.trim() === "貯金の目標を追加"); return x ? { cls: x.className } : null; });
-  ok(!!s && s.cls === "link-btn", "2. 貯金の目標を追加 kept as it was", s);
+  ok(!!s && s.cls === "btn tint", "2. 貯金の目標を追加: the same capsule", s);
 
   // 3. pressed: a new 固定費 to fill in (saved), its name box focused, the one there kept; the button still the capsule
   await p.click("#fixedAdd"); await wait(p, 500);
