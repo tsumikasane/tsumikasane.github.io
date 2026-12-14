@@ -1,7 +1,7 @@
 // つみかさね's 記録 page, its 「○○のページを開く」 (ダイエット's kinds: 「ダイエットの○○を開く」) a light green capsule (the
 // user's call, 2026-12-14: 「日記のページを開く」 and the other kinds' 「薄緑色に修正して」). On each kind (日記, 食事, 運動,
 // からだ, 勉強, ルーティーン, 家計簿): btn tint, the accent's colour on its tint, as long as its words, to the left, 40 tall with
-// a 44 reach, its words whole; pressed, that kind's page. The list's other tools (数でしぼる…選んで削除) as before (words).
+// a 44 reach, its words whole; pressed, that kind's page. The list's other tools (数でしぼる…選んで削除) light green too.
 // The same at 320 wide, dark. No sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
@@ -78,8 +78,9 @@ async function everyKind(p, tag) {
   // ② the list's other tools as before: green words, not capsules
   await pick(p, "日記");
   const g1 = await look(p);
-  ok(g1.tools.length >= 3 && g1.tools.every((t) => /\blink-btn\b/.test(t.cls) && !/\btint\b/.test(t.cls) && t.color === g1.accent && !/[ ,]0\.13\)$/.test(t.bg)),
-    "393: 「数でしぼる」などはこれまでどおり緑の文字", g1.tools);
+  // (2026-12-14: these too a light green capsule since the user's call; rectoolstint has the rest)
+  ok(g1.tools.length >= 3 && g1.tools.every((t) => /\btint\b/.test(t.cls) && !/\blink-btn\b/.test(t.cls) && t.color === g1.accent && /[ ,]0\.13\)$/.test(t.bg)),
+    "393: 「数でしぼる」なども薄緑のボタン", g1.tools);
   // ③ pressed: 日記 opens the 日記 page; からだ (a ダイエット kind) the ダイエット page
   await p.click("#recListPage"); await wait(p, 900);
   ok((await look(p)).tab === "journal", "393: 「日記のページを開く」を押すと日記のページが開く", (await look(p)).tab);
