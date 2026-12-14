@@ -54,14 +54,14 @@ let b;
   ok(await p.evaluate(() => !document.querySelector("#cal4Day .cal4-from")), "⑩ none for あした either");
   await closeSheet(p);
 
-  // ⑧ 前回・次回
+  // ⑧ 前回 (次回: taken out at the user's call, 2026-12-14)
   await openPlan(p, "11月21日", "美容院");
   let ln = await txt(p, ".cal4-lastnext");
   ok(ln && ln.includes("前回 10/3（土）・42日前") && !ln.includes("次回"), "⑧ the last time of the same plan", ln);
   await closeSheet(p);
   await openPlan(p, "11月25日", "英会話");
   ln = await txt(p, ".cal4-lastnext");
-  ok(ln && ln.includes("前回 11/11（水）") && ln.includes("次回 12/2（水）"), "⑧ a weekly one: its turns before and after (not the one called off)", ln);
+  ok(ln && ln.includes("前回 11/11（水）") && !ln.includes("次回"), "⑧ a weekly one: its turn before (次回 after it: taken out at the user's call, 2026-12-14, tools/REMOVED.md)", ln);
   ok(await p.evaluate(() => !document.querySelector(".cal4-move")), "⑨ ずらす: none (taken out 2026-11-30)");
   await closeSheet(p);
 

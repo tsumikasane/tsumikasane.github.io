@@ -33,10 +33,11 @@ let b;
   let p = await open();
   ok(!p.errs.length, "the page opens, no error", p.errs);
 
-  // ④ the turns resting, and their notifications
-  ok(!(await p.evaluate(() => window.__cal5.turns("2026-11-25"))).includes("英会話") && (await p.evaluate(() => window.__cal5.turns("2026-12-09"))).includes("英会話"), "④ no turn while it rests, back after");
+  // ④ お休みする期間: taken out at the user's call (2026-12-14, tools/REMOVED.md): a rest set before (英会話 11/23〜12/6) kept
+  // as it is, resting nothing — its turns and their 通知アラーム as any
+  ok((await p.evaluate(() => window.__cal5.turns("2026-11-25"))).includes("英会話") && (await p.evaluate(() => window.__cal5.turns("2026-12-09"))).includes("英会話"), "④ (taken out) a turn in the rest set before: shown");
   let al = await p.evaluate(() => window.__cal5.alarms(Date.now()));
-  ok(al.some((a) => a.tag === "e2:2026-11-18") && !al.some((a) => a.tag === "e2:2026-11-25"), "④ no 通知アラーム while it rests", al.map((a) => a.tag));
+  ok(al.some((a) => a.tag === "e2:2026-11-18") && al.some((a) => a.tag === "e2:2026-11-25"), "④ (taken out) its 通知アラーム as any", al.map((a) => a.tag));
 
   // ③ the day's hours (「予定 ○件・合計 ○ 時間 ○ 分」: taken out at the user's call, 2026-12-12, tools/REMOVED.md), ② a run's day
   await openDayOf(p, "11月16日");
@@ -49,17 +50,13 @@ let b;
   // ⑨ 今年 何回目
   await openPlan(p, "11月21日", "美容院");
   ok((await txt(p, ".cal5-nth")) === "同じ名前の予定は、今年 3回目です", "⑨ the turn this year", await txt(p, ".cal5-nth"));
-  ok(await p.evaluate(() => !document.querySelector(".cal5-pause")), "④ no お休み for a plan that doesn't repeat");
+  ok(await p.evaluate(() => !document.querySelector(".cal5-pause")), "④ no お休み (taken out 2026-12-14)");
   await closeSheet(p);
-  // ④ in the plan opened: said, taken off (the message's 元に戻す: taken out, 2026-12-02; the rest put back, for what follows)
+  // ④ in the plan opened (お休みする期間, お休みにする・お休みをやめる and its words): taken out at the user's call (2026-12-14,
+  // tools/REMOVED.md); the rest set before kept on the plan as it was
   await openPlan(p, "11月18日", "英会話");
-  ok((await txt(p, ".cal5-pause .sub")).includes("11/23（月）〜12/6（日）の回はお休みです"), "④ the rest said", await txt(p, ".cal5-pause .sub"));
-  const kept4 = await keep(p);
-  await p.click('.cal5-pause [data-k="pause-off"]'); await p.waitForTimeout(600);
-  ok(!(await ev(p, "e2")).pauseFrom, "④ お休みをやめる");
-  ok(await noUndo(p), "④ said, with no 元に戻す");
-  await putBack(p, kept4);
-  ok((await ev(p, "e2")).pauseFrom === "2026-11-23" && (await txt(p, ".cal5-pause .sub"))?.includes("お休みです"), "④ (put back as it was kept: the page takes it up)", await txt(p, ".cal5-pause .sub"));
+  ok(await p.evaluate(() => !document.querySelector(".cal5-pause, #cal5PauseFrom, [data-k^='pause-']") && !/お休みする期間|お休みにする|の回はお休みです/.test(document.getElementById("daySheet").innerText)), "④ (taken out) none of it in the plan opened");
+  ok((await ev(p, "e2")).pauseFrom === "2026-11-23" && (await ev(p, "e2")).pauseTo === "2026-12-06", "④ (taken out) the rest set before kept on the plan as it was");
   await closeSheet(p);
 
   // ⑤ the year's birthdays and anniversaries, under 年's months: taken out with 年 (その2 ⑦) at the user's call

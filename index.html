@@ -4172,8 +4172,7 @@ ul.td-week > li.none { color: var(--muted); }
 .cal3-att-chip.a-in { background: color-mix(in srgb, var(--lc-green) 18%, var(--surface)); color: var(--lc-green); }
 .cal3-att-chip.a-late { background: color-mix(in srgb, var(--lc-orange) 18%, var(--surface)); color: var(--lc-orange); }
 .cal3-att-chip.a-out { background: color-mix(in srgb, var(--warn) 14%, var(--surface)); color: var(--warn); }
-/* ② which turn the plan opened is, over its cards */
-.cal3-nth { margin: 0 0 -4px; padding: 0 var(--space-2); color: var(--muted); font-size: var(--t-sub); font-variant-numeric: tabular-nums; }
+/* (② which turn the plan opened is, over its cards, .cal3-nth: taken out at the user's call, 2026-12-14, tools/REMOVED.md) */
 /* (⑩ 場所's 地図 and 経路 after it: taken out at the user's call, 2026-12-09, tools/REMOVED.md) */
 /* カレンダー その4 ①〜⑩ (2026-11-14). ② a turn called off (中止): struck through and pale, wherever it shows */
 .cal-day .bar.cx, .cal-runs .run.cx, .tg-bar.cx, .tg-ev.cx { opacity: .5; text-decoration: line-through; }
@@ -4201,12 +4200,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal5-lens .chip-btn { min-height: 34px; padding: 0 12px; background: var(--fill); box-shadow: none; color: var(--fg); font-variant-numeric: tabular-nums; }
 .cal5-lens .chip-btn[aria-pressed="true"] { background: var(--accent); color: #fff; }
 .cal5-run { font-variant-numeric: tabular-nums; }
-/* ④ お休みする期間 */
-.cal5-pause { display: grid; gap: 10px; }
-.cal5-pause-row { display: flex; align-items: center; gap: 6px; }
-.cal5-pause-row input { flex: 1 1 0; min-width: 0; }
-.cal5-pause-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-.cal5-pause .sub { margin: 0; color: var(--muted); font-size: var(--t-sub); }
+/* (④ お休みする期間, .cal5-pause: taken out at the user's call, 2026-12-14, tools/REMOVED.md) */
 /* ⑧ 日にち未定の予定, ⑩ the same plan twice: in 予定 (⑦ 空き時間を探す, .cal5-free: taken out at the user's call, 2026-12-02,
    tools/REMOVED.md) */
 /* (⑧'s field and 追加, .cal5-some-add, and the words under them: taken out at the user's call, 2026-12-02, tools/REMOVED.md) */
@@ -17382,7 +17376,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!e.repeat) return e.date >= lo && e.date <= to ? [e.date] : [];
     const last = e.repeatUntil && e.repeatUntil < to ? e.repeatUntil : to, skip = new Set(e.skip || []), out = [];
     const noHol = !e.toEnd && !!e.noHol; // (カレンダー その3 ③ 祝日はお休み: a plan's turns on a holiday left out; on その7 ① 自分の休みの日 too till it was taken out, 2026-11-30)
-    const take = (d) => { if (d >= lo && d <= last && !skip.has(d) && !(noHol && holidayName(d)) && !cal5Paused(e, d) && !cjDoneDay(e, d)) out.push(d); }; // (バイトを家計簿へ: the turns made shifts left out) // (その7 ① 自分の休みの日 too) // (その5 ④ お休みの期間)
+    const take = (d) => { if (d >= lo && d <= last && !skip.has(d) && !(noHol && holidayName(d)) && !cjDoneDay(e, d)) out.push(d); }; // (バイトを家計簿へ: the turns made shifts left out) // (その7 ① 自分の休みの日 too) // (その5 ④ お休みの期間: taken out at the user's call, 2026-12-14, tools/REMOVED.md; a plan's pauseFrom・pauseTo kept as they are, resting nothing)
     const by8 = todoEight && e.toEnd ? td8Every(e.repeat) : !e.toEnd ? cal9Every(e.repeat) : null; // (カレンダー その9 ① N日・N週間・Nか月・N年ごと too) // (ToDo その8 ① 3日ごと, 3か月ごと: a ToDo's own)
     const days3 = !e.toEnd && e.repeat === "weekly" ? cal3Days(e) : null; // (カレンダー その3 ① 毎週 月・水・金)
     if (days3) { for (let d = lo > e.date ? lo : e.date; d <= last; d = addDays(d, 1)) if (days3.includes(parseYmd(d).getDay())) take(d); }
@@ -17981,7 +17975,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const g of goals.items) if (!g.done && !goalOff(g) && g.deadline) parts.push(["goal", g.id, g.title, g.deadline]); // (目標の期限の通知)
     for (const e of events.items) { const a = alarmsOf(e); if (a.length) parts.push([e.id, e.title, e.date, e.endDate, e.time, e.endTime, e.repeat, e.repeatUntil, e.skip, a, e.place, !!e.ten, e.repeatDays, !!e.noHol]); }
     parts.push(...cal4Push()); // (カレンダー その4 ② 中止; ⑤ 終わったらお知らせ taken out, 2026-11-30)
-    parts.push(...cal5Push()); // (カレンダー その5 ⑥ 来週の予定, ④ お休み)
+    parts.push(...cal5Push()); // (カレンダー その5 ⑥ 来週の予定; ④ お休み: taken out, 2026-12-14)
     // (カレンダー その7 ① 自分の休みの日's: taken out at the user's call, 2026-11-30, tools/REMOVED.md)
     // (カレンダー その10 ⑩ 支度: taken out with 支度の時間, 2026-12-07)
     parts.push(...cal11Push()); // (カレンダー その11 ② ひとこと; ⑩ 集合: taken out, 2026-12-03)
@@ -25031,7 +25025,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月13日 23:17"; // b3767077 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月14日 9:49"; // 2da4c073 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -32663,8 +32657,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const e = editingId && events.get(editingId);
     if (!e) { box.replaceChildren(); return; }
     const d = e.repeat ? editingStart || e.date : e.date, act0 = document.activeElement, k = box.contains(act0) ? act0.dataset.k || act0.id : null;
-    setChildren(box, cal12MeetCard(e, d), cal13LinkCard(e), cal14TopCards(e, d), calThree ? cal3EditCards(e, d) : null, cal4EditCards(e, d), cal5EditCards(e, d), cal10EditCards(e, d), cal11StudyCard(e, d), cal12EditCards(e, d), cal14EditCards(e), cal16EditCards(e, d), cal17EditCards(e, d), calDecideCard(e, editingStart)); // (その18 ① 締め切り's card and その2 ⑨ 持ち物・準備's list: taken out, 2026-12-07; カレンダー その3 ②⑧ first; その11 ⑦⑧ 参加する・電話 over all till they were taken out, 2026-11-23 and 2026-12-04; その2 ⑩ ふりかえり last, till it was taken out, 2026-12-03; その6 ⑩ 費用's card: taken out, 2026-12-04; その13 ⑧ 写真's, 2026-12-07)
+    setChildren(box, cal12MeetCard(e, d), cal13LinkCard(e), cal14TopCards(e, d), calThree ? cal3EditCards(e, d) : null, cal4EditCards(e, d), cal10EditCards(e, d), cal11StudyCard(e, d), cal12EditCards(e, d), cal14EditCards(e), cal16EditCards(e, d), cal17EditCards(e, d), calDecideCard(e, editingStart)); // (その18 ① 締め切り's card and その2 ⑨ 持ち物・準備's list: taken out, 2026-12-07; カレンダー その3 ②⑧ first; その11 ⑦⑧ 参加する・電話 over all till they were taken out, 2026-11-23 and 2026-12-04; その2 ⑩ ふりかえり last, till it was taken out, 2026-12-03; その6 ⑩ 費用's card: taken out, 2026-12-04; その13 ⑧ 写真's, 2026-12-07)
     // (カレンダー その15 ⑥ 前の予定・次の予定, under the form: taken out at the user's call, 2026-12-09, tools/REMOVED.md)
+    // (その5 ④ お休みする期間, after その4's card: taken out at the user's call, 2026-12-14, tools/REMOVED.md)
     if (k) { const n = box.querySelector(`[data-k="${k}"]`) || $(k); if (n) n.focus(); }
   }
 
@@ -33067,9 +33062,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (v) att[d] = v; else delete att[d];
     act(() => events.update(e.id, { att: Object.keys(att).length ? att : undefined }));
   }
-  // the plan opened: ② which turn it is, ⑧ this turn's attendance (today and before)
+  // the plan opened: ⑧ this turn's attendance (today and before). (② which turn it is over its cards, 「この回は ○回目（全
+  // ○回）」: taken out at the user's call, 2026-12-14, tools/REMOVED.md; a day's list keeps its 「・○回目（全○回）」)
   function cal3EditCards(e, d) {
-    const nth = cal3Nth(e, d), out = [nth ? el("p", { class: "cal3-nth" }, `この回は ${cal3NthWords(nth)}`) : null];
+    const out = [];
     if (cal3IsClass(e) && isDay(d) && d <= todayKey) {
       const v = cal3AttOf(e, d);
       out.push(el("h3", { class: "group-head" }, `出欠（${fmtMD(d)}）`), el("div", { class: "card pad cal3-att" },
@@ -33322,14 +33318,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const end = isHm(e.endTime) && e.endTime > e.time ? minOf(e.endTime) : minOf(e.time);
     return end + 60 < 1440;
   }
-  // the plan opened: over its cards, 前回・次回 (⑧). (⑨ ずらす there — 1時間後・次の日・1週間後, and その8 ② 次の空き時間 — and ②
+  // the plan opened: over its cards, 前回 (⑧; 次回 after it, 「次回 ○/○（○）・○日後」: taken out at the user's call,
+  // 2026-12-14, tools/REMOVED.md). (⑨ ずらす there — 1時間後・次の日・1週間後, and その8 ② 次の空き時間 — and ②
   // 中止 for this turn — この予定を中止にする, この回（○/○）を中止にする, 中止をやめる with its words: taken out at the user's call,
   // 2026-11-30, tools/REMOVED.md. A day's list keeps its own, in the menu a plan held down opens: 中止 and ずらす)
   function cal4EditCards(e, d) {
     if (!calFour || !isDay(d || "")) return null;
-    const { last, next } = cal4LastNext(e, d), parts = [];
+    const { last } = cal4LastNext(e, d), parts = [];
     if (last) parts.push(el("span", { class: "phrase" }, `前回 ${fmtDay(last)}・${cal4Far(last)}`));
-    if (next) parts.push(el("span", { class: "phrase" }, (last ? "　" : "") + `次回 ${fmtDay(next)}・${cal4Far(next)}`));
     const nth = cal5NthLine(e, d); // (その5 ⑨)
     if (!parts.length && !nth) return null;
     return el("div", { class: "card pad cal4-plan" }, parts.length ? el("p", { class: "sub cal4-lastnext" }, parts) : null, nth);
@@ -33396,13 +33392,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (③ over a day's list, 「予定 ○件・合計 ○ 時間 ○ 分」 (how many plans the day has and their hours): taken out at the
   // user's call, 2026-12-12, tools/REMOVED.md)
 
-  // ④ a repeat resting for a while (夏休みの間は休む): its turns from … to left out, the plan kept. Set in the plan opened
-  function cal5Paused(e, d) { return calFive && isDay(e?.pauseFrom || "") && isDay(e?.pauseTo || "") && d >= e.pauseFrom && d <= e.pauseTo; }
-  function cal5SetPause(e, from, to) {
-    const before = { pauseFrom: e.pauseFrom, pauseTo: e.pauseTo };
-    act(() => events.update(e.id, { pauseFrom: from || undefined, pauseTo: to || undefined }));
-    flash(from ? `${fmtMD(from)}〜${fmtMD(to)}はお休みにしました` : "お休みをやめました", () => act(() => events.update(e.id, before)));
-  }
+  // (④ a repeat resting for a while (夏休みの間は休む): its turns from … to left out, set in the plan opened — お休みする期間,
+  // its two days, お休みにする (変える), お休みをやめる and the words under them — and no 通知アラーム for them: taken out at the
+  // user's call, 2026-12-14, tools/REMOVED.md. A plan's pauseFrom・pauseTo kept as they are, resting nothing)
 
   // ⑨ the turn of the same plan (the same name) this year: 今年 5回目, those called off left out
   function cal5YearNth(e, d) {
@@ -33417,28 +33409,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function cal5NthLine(e, d) {
     const n = calFive && isDay(d || "") ? cal5YearNth(e, d) : 0;
     return n >= 2 ? el("p", { class: "sub cal5-nth" }, `同じ名前の予定は、今年 ${n}回目です`) : null;
-  }
-  // the plan opened: ④
-  function cal5EditCards(e, d) {
-    if (!calFive || !isDay(d || "")) return null;
-    const out = [];
-    if (e.repeat && !e.toEnd) {
-      const on = isDay(e.pauseFrom || "") && isDay(e.pauseTo || "");
-      const from = el("input", { type: "date", id: "cal5PauseFrom", value: e.pauseFrom || "", "aria-label": "お休みのはじまり" });
-      const to = el("input", { type: "date", id: "cal5PauseTo", value: e.pauseTo || "", "aria-label": "お休みのおわり" });
-      const save = () => {
-        const a = from.value, b = to.value;
-        if (!isDay(a) || !isDay(b)) { flash("はじまりとおわりの日を選んでください"); return; }
-        if (b < a) { flash("おわりは、はじまりより後にしてください"); return; }
-        cal5SetPause(e, a, b);
-      };
-      out.push(el("h3", { class: "group-head" }, "お休みする期間"), el("div", { class: "card pad cal5-pause" },
-        el("div", { class: "cal5-pause-row" }, from, el("span", { "aria-hidden": "true" }, "〜"), to),
-        el("div", { class: "cal5-pause-acts" }, el("button", { type: "button", class: "btn sm", "data-k": "pause-save", onclick: save }, on ? "変える" : "お休みにする"),
-          on ? el("button", { type: "button", class: "link-btn", "data-k": "pause-off", onclick: () => cal5SetPause(e, "", "") }, "お休みをやめる") : null),
-        el("p", { class: "sub" }, on ? `${fmtDay(e.pauseFrom)}〜${fmtDay(e.pauseTo)}の回はお休みです。` : "夏休みのあいだなど、この期間の回だけを休みにします。予定は残ります。")));
-    }
-    return out;
   }
 
   // (⑤ the year's birthdays and anniversaries, under 年's months: taken out with 年 (その2 ⑦) at the user's call,
@@ -33478,11 +33448,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function cal5Push() {
     const r = cal5Week();
     if (!calFive) return [];
-    const pauses = events.items.filter((e) => e.pauseFrom || e.pauseTo).map((e) => [e.id, e.pauseFrom, e.pauseTo]); // (④ the turns resting: no 通知アラーム)
-    if (!r.on) return pauses.length ? [["cal5Pause", pauses]] : [];
+    if (!r.on) return []; // (④ the turns resting, with no 通知アラーム: taken out with お休みする期間, 2026-12-14)
     const ds = [];
     for (let i = 0; i <= PUSH_AHEAD; i++) { const d = addDays(todayKey, i); if (parseYmd(d).getDay() === r.wd) ds.push(d + cal5WeekBody(d).body); }
-    return [["cal5Week", r.wd, r.at, ds], ["cal5Pause", pauses]];
+    return [["cal5Week", r.wd, r.at, ds]];
   }
   // the gear: after 前の晩のお知らせ
   $("calEveFoot").after(el("h3", { class: "group-head" }, "来週の予定のお知らせ"),
