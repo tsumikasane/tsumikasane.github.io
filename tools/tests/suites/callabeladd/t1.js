@@ -1,7 +1,7 @@
 // カレンダーの設定：「ラベルを追加」(the user's call, 2026-12-14: 「薄緑色のボタンに」, as 案B): a light green capsule with its ＋,
 // in the labels' card's last row, under its line, at the label rows' left (their ring), smaller than the row; its words as
 // before; a 44px reach; in its row with room over and under it. Pressed: a new label (新しいラベル) saved, its name box
-// focused; the button still the capsule. ToDo's ラベルを追加 as it was (a link). Dark and 320 wide: the same in the dark
+// focused; the button still the capsule. ToDo's ラベルを追加 the same capsule (2026-12-14). Dark and 320 wide: the same in the dark
 // green, nothing out sideways. Labels ゼミ and 遊び only. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -52,9 +52,9 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no page erro
   const a = await look(p);
   ok(capsule(a), "1. ラベルを追加: a light green capsule, ＋, in the card's last row, at the rows' left", a);
 
-  // 2. ToDo's ラベルを追加 as it was (a link): not asked for
+  // 2. ToDo's ラベルを追加 the same capsule now (the user's call, 2026-12-14, tools/tests/suites/addtint)
   const td = await p.evaluate(() => document.getElementById("todoLabelAdd")?.className || null);
-  ok(td === "link-btn", "2. ToDo's ラベルを追加 as it was", td);
+  ok(td === "btn tint", "2. ToDo's ラベルを追加: the same capsule", td);
 
   // 3. pressed: a new label saved, its name box focused; the button still the capsule
   await p.click("#labelAdd"); await wait(p, 800);
