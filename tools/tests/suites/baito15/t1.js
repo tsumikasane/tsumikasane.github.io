@@ -12,13 +12,13 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   const p = await phone(b, at("12:00", today));
   await seed(p, DATA, "money");
   await p.evaluate((P) => localStorage.setItem(P + "moneyPart", "job"), P); await p.reload(); await p.waitForTimeout(900);
-  // ② カフェ's November: 11/9 の 17:03〜22:07 を 15分ごとに 17:15〜22:00 (−19 分・−346 円); まかない 200 円 × 5 も内訳に
+  // ② カフェ's November: 11/9 の 17:03〜22:07 を 15分ごとに 17:15〜22:00 (−19 分・−346 円); まかない 200 円 × 5 no more taken off nor in 内訳 (③ 1回ごとに引かれる額 taken out 2026-12-14)
   const cafe = await p.evaluate(() => { const b = [...document.querySelectorAll("#jobSum .job-block")].find((x) => x.innerText.includes("カフェ")); const d = b.querySelector("details.bt9-parts"); d.open = true;
     return { pay: b.querySelector(".job-pay").innerText.replace(/\s+/g, ""), notes: b.querySelector(".bt15-notes")?.innerText.replace(/\s+/g, " ").trim(), parts: [...d.querySelectorAll("li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()) }; });
-  ok(cafe.pay === "24,625円", "② the month: " + cafe.pay);
+  ok(cafe.pay === "25,625円", "② the month: " + cafe.pay);
   ok(cafe.notes === "15分ごとに数えて：−19 分・−346 円（本当は1分ごとに払う決まりです）", "② notes: " + cafe.notes);
-  ok(cafe.parts.includes("端数の切り捨て（15分ごと） −346 円") && cafe.parts.includes("引かれる額 −1,000 円") && cafe.parts.includes("合計 24,625 円"), "② parts: " + JSON.stringify(cafe.parts));
-  ok((await shiftRow(p, "c2")).includes("4,550 円"), "② the shift: " + (await shiftRow(p, "c2")));
+  ok(cafe.parts.includes("端数の切り捨て（15分ごと） −346 円") && !cafe.parts.some((x) => x.startsWith("引かれる額")) && cafe.parts.includes("合計 25,625 円"), "② parts: " + JSON.stringify(cafe.parts));
+  ok((await shiftRow(p, "c2")).includes("4,750 円"), "② the shift: " + (await shiftRow(p, "c2")));
   // ① 終電 and ⑨ the plans before and after, on the rows to come: went with the month's list at the user's call (2026-11-26,
   // tools/REMOVED.md); still said as a shift goes in (t2)
   // ④ 掛け持ち: 11/14 は合わせて 10 時間
@@ -39,8 +39,8 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   // ⑧ お知らせ: none (面接の1時間前 went with バイト探し, 2026-11-19; ⑦ 12/1 の年末調整 no more, its taxChk though still in the data)
   const al = await p.evaluate(() => window.__bt15.alarms(Date.now()).filter((a) => /^bt15-/.test(a.tag)).map((a) => [a.tag, new Date(a.at).toISOString(), a.title, a.body]).sort((a, b) => a[1].localeCompare(b[1])));
   ok(JSON.stringify(al) === "[]", "⑧ no 面接 お知らせ: " + JSON.stringify(al));
-  // ⑩ 目標まで 10,375 円: いつもの 17:00〜22:00 (4,800 円) を、よく入る月曜から 3 日
-  ok((await txt(p, "#bt15Reach")) === "目標に届く入れ方 いつもの 17:00〜22:00（カフェ）で あと 3 回入れると届きます 11/23（月）・11/28（土）・11/30（月） この日を仮のシフトで入れる", "⑩ " + (await txt(p, "#bt15Reach")));
+  // ⑩ 目標まで 9,375 円: いつもの 17:00〜22:00 (5,000 円: まかない no more taken off, 2026-12-14) を、よく入る月曜から 2 日
+  ok((await txt(p, "#bt15Reach")) === "目標に届く入れ方 いつもの 17:00〜22:00（カフェ）で あと 2 回入れると届きます 11/23（月）・11/30（月） この日を仮のシフトで入れる", "⑩ " + (await txt(p, "#bt15Reach")));
   // ③ the card (⑧ バイト探し taken out at the user's call, 2026-11-19)
   ok(!(await p.$("#bt15Tpl")) && !(await p.$("#bt15Hunt")), "③⑧ gone");
   // ①②⑧ the settings (⑦'s rows no more)

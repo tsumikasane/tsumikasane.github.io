@@ -34,17 +34,16 @@ const job = async (p, id) => (await setting(p, "jobs")).items.find((j) => j.id =
   ok(!(await p.$("#shiftRest")), "⑤ the form's 休憩: gone");
   await p.click("#moneySettings"); await p.waitForTimeout(500);
   ok(!(await p.$("#bt4AutoRest")), "⑤ 休憩の目安's switch in 設定: gone");
-  // ①②③⑥ the job's rows, there and saved
+  // ①②⑥ the job's rows, there and saved (③ 1回ごとに引かれる額: its row taken out at the user's call, 2026-12-14; a deduct
+  // saved before stays as the form is saved)
   const f = '#jobForms [data-job="j1"]';
-  ok(await p.isChecked(`${f} [data-f="ot"]`) && (await p.inputValue(`${f} [data-f="bandFrom"]`)) === "06:00" && (await p.inputValue(`${f} [data-f="bandPlus"]`)) === "100" && (await p.inputValue(`${f} [data-f="deduct"]`)) === "300" && !(await p.isChecked(`${f} [data-f="autoIn"]`)), "①②③⑥ the job's form");
+  ok(await p.isChecked(`${f} [data-f="ot"]`) && (await p.inputValue(`${f} [data-f="bandFrom"]`)) === "06:00" && (await p.inputValue(`${f} [data-f="bandPlus"]`)) === "100" && !(await p.$(`${f} [data-f="deduct"]`)) && !(await p.isChecked(`${f} [data-f="autoIn"]`)), "①②⑥ the job's form, ③'s row gone");
   await p.locator(`${f} [data-f="ot"]`).uncheck({ force: true }); await p.locator(`${f} [data-f="autoIn"]`).check({ force: true }); await p.waitForTimeout(800);
   let j1 = await job(p, "j1");
-  ok(j1.ot === false && j1.autoIn === today && j1.band.plus === 100 && j1.deduct === 300, "① off, ⑥ on from today: " + JSON.stringify(j1));
-  await p.fill(`${f} [data-f="deduct"]`, ""); await p.waitForTimeout(900);
-  ok(!("deduct" in (await job(p, "j1"))), "③ emptied: none");
+  ok(j1.ot === false && j1.autoIn === today && j1.band.plus === 100 && j1.deduct === 300, "① off, ⑥ on from today, ③'s deduct kept: " + JSON.stringify(j1));
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
   if (await p.evaluate(() => !!document.querySelector("dialog[open]"))) { await p.click("#sheetClose").catch(() => {}); await p.waitForTimeout(400); }
-  // ① off: 11/2's 9 時間 is 9,000 (no 250), ③ none taken
+  // ① off: 11/2's 9 時間 is 9,000 (no 250), ③ none taken (the deduct still saved is no longer taken off, 2026-12-14)
   const n1 = await shiftRow(p, "n1");
   ok(n1.includes("9,000 円"), "① off: " + n1);
   // ⑤ (the form's 休憩 it filled in: gone with the form, 2026-11-30; its switch in 設定, 2026-12-12)

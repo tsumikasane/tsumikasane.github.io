@@ -1,4 +1,4 @@
-// バイト その4: カフェ (時給 1,000円・末日締め・翌月25日払い, 6:00〜9:00 は +100円, 1回 300円 引かれる, 給料日に自動で収入)
+// バイト その4: カフェ (時給 1,000円・末日締め・翌月25日払い, 6:00〜9:00 は +100円, 給料日に自動で収入; deduct 300 is a 1回ごとに引かれる額 saved before its field went, 2026-12-14: kept, no longer taken off)
 // and 塾 (時給 1,500円), worked every Tuesday and Saturday from 2025-11-04. Today 2026-11-26 (木) 12:00
 const T0 = Date.parse("2026-11-01T09:00:00+09:00");
 const S = (id, date, start, end, rest = 0, jobId = "j1", more = {}) => ({ id, date, start, end, rest, jobId, createdAt: T0, ...more });

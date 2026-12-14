@@ -13962,7 +13962,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!job) return 0;
     if (num(x.dayPay) > 0) return bt7DayPay(x, job); // (バイト その7 ③ 日給の勤務)
     const m = shiftMinutes(x), wage = bt5Wage(x, job); // (バイト その2 ④ its day's 時給, ⑤ 土日祝; その5 ① この回だけの時給)
-    return (wage * (m.all - m.night)) / 60 + (wage * (job.night === false ? 1 : 1.25) * m.night) / 60 + bt12Fare(x, job) + bt4PayAdj(x, job, m, wage); // (バイト その4 ① 残業, ② 時間帯, ③ 引かれる額; その6 ③ 交通費が1か月ごとなら月に1回)
+    return (wage * (m.all - m.night)) / 60 + (wage * (job.night === false ? 1 : 1.25) * m.night) / 60 + bt12Fare(x, job) + bt4PayAdj(x, job, m, wage); // (バイト その4 ① 残業, ② 時間帯; ③ 引かれる額 taken out 2026-12-14; その6 ③ 交通費が1か月ごとなら月に1回)
   }
   // a job's 締め日 and 給料日 as pairs, in the order of their 締め日 in the month: the first (cutoff, payday) alone, or with a
   // second (cutoff2, payday2) when the month is paid twice; each pair then a part of the month, n its number (1, 2)
@@ -25051,7 +25051,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月14日 11:06"; // 2c5bd5d5 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月14日 11:16"; // 717298bc (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -58485,7 +58485,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   jn2Ready = true;
 
   // ---------- バイト その4 ①〜⑩ (the user's calls, 2026-11-14): 25% more past 8 hours in a day (①), more an hour in the
-  // hours set, as 早朝 (②), what each shift takes back, as まかない (③), a shift's メモ (④), the rest filled in by a shift's
+  // hours set, as 早朝 (②), what each shift takes back, as まかない (③, taken out 2026-12-14), a shift's メモ (④), the rest filled in by a shift's
   // length (⑤), the month's pay put in as 収入 on its 給料日 (⑥), 前払い (⑦), 有給休暇 as the law gives it (⑧), the
   // calendar's plans in a shift's way (⑨), and the shifts as a table (⑩, taken out 2026-11-26). ⑧ 有給休暇のめやす (その5 ② 有給を使った日 kept in its card) taken off 2026-11-19 (the user's call, tools/REMOVED.md). Function declarations and var, as the page may
   // draw before this runs ----------
@@ -58538,7 +58538,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (job.ot !== false) add += (wage * 0.25 * (bt4OverMin(x, m) + bt14WeekOver(x, m))) / 60; // (その14 ① 週40時間をこえた分も)
     const b = bt4Band(job);
     if (b) add += (num(b.plus) * bt4BandMin(x, job, m)) / 60;
-    return add + bt10Units(x, job) - Math.max(0, num(job.deduct)) - bt15RoundCut(x, job); // (その10 ⑦ 出来高, その15 ② 端数の切り捨て)
+    return add + bt10Units(x, job) - bt15RoundCut(x, job); // (その10 ⑦ 出来高, その15 ② 端数の切り捨て; ③ 引かれる額 no longer taken off: see bt4JobRows)
   }
   // the job's form: its rows, and what they come to
   function bt4JobRows(j, id) {
@@ -58551,18 +58551,20 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           el("input", { type: "time", id: id("BandTo"), "data-f": "bandTo", value: isHm(b.to || "") ? b.to : "", "aria-label": "時給アップの終わり" }), el("span", {}, "＋"),
           el("input", { type: "number", id: id("BandPlus"), "data-f": "bandPlus", value: num(b.plus) > 0 ? b.plus : "", min: 0, max: 10000, step: 1, inputmode: "numeric", "aria-label": "1時間あたり何円アップ" }), el("span", {}, "円")),
         el("p", { class: "group-foot" }, "決めた時間帯に働いた分は、1時間あたりこの額を足して数えます。")),
-      ...recRow([el("span", { class: "phrase" }, "1回ごとに"), el("span", { class: "phrase" }, "引かれる額")], el("input", { type: "number", id: id("Deduct"), "data-f": "deduct", value: num(j.deduct) > 0 ? j.deduct : "", min: 0, max: 100000, step: 1, inputmode: "numeric" }), { opt: true, unit: "円", long: true }),
+      // (③ 1回ごとに引かれる額, its field and its taking the amount off each shift's pay (in 給料の見込み, its 内訳 and the month's
+      // block): taken out at the user's call, 2026-12-14 (「「1回ごとに引かれる額」を入力できる機能を削除して」), tools/REMOVED.md.
+      // A job's deduct stays saved, no longer read)
       el("label", { class: "check-row full", for: id("AutoIn") }, el("input", { type: "checkbox", id: id("AutoIn"), "data-f": "autoIn", checked: isDay(j.autoIn || "") }), el("span", {}, "給料日になったら、自動で家計簿の収入に入れる")),
     ];
   }
   function bt4FromForm(f, j) {
     const v = (k) => f.querySelector(`[data-f="${k}"]`);
     if (!v("ot")) return {};
-    const from = v("bandFrom").value, to = v("bandTo").value, plus = clampTo(Math.round(num(v("bandPlus").value)), 0, 10000), ded = Math.round(num(v("deduct").value));
+    const from = v("bandFrom").value, to = v("bandTo").value, plus = clampTo(Math.round(num(v("bandPlus").value)), 0, 10000);
     return {
       ot: v("ot").checked ? undefined : false,
       band: isHm(from) && isHm(to) ? { from, to, plus } : undefined,
-      deduct: ded > 0 ? Math.min(100000, ded) : undefined,
+      deduct: num(j.deduct) > 0 ? j.deduct : undefined, // (kept as it was: its field is gone)
       autoIn: v("autoIn").checked ? (isDay(j.autoIn || "") ? j.autoIn : todayKey) : undefined, // (from the day it was turned on)
     };
   }
@@ -58652,7 +58654,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const ph = bt4Ph, hm = (t) => t.replace(/^0(\d)/, "$1");
     if (ot > 0) out.push(el("p", {}, ph("8時間をこえた分：", `${bt4Hours(ot)}・+${fmtYen(otYen)}`)));
     if (band > 0) { const b = bt4Band(j); out.push(el("p", {}, ph(`${hm(b.from)}〜${hm(b.to)}の時給アップ：`, `${bt4Hours(band)}・+${fmtYen(bandYen)}`))); }
-    if (num(j.deduct) > 0 && list.length) out.push(el("p", {}, ph("引かれる額：", `−${fmtYen(num(j.deduct) * list.length)}（${list.length} 回）`)));
     const advs = payAdvOf(j, key) ? bt4Advs().filter((x) => x.jobId === j.id && x.ym === ym).sort((a, b) => String(a.date).localeCompare(String(b.date))) : [], adv = sum(advs, (x) => x.amount); // (a month paid twice: in its last part)
     if (advs.length) {
       out.push(el("div", { class: "bt4-advs" }, advs.map((x) => el("span", { class: "bt4-adv" }, keepUnits(`前払い ${fmtMD(x.date)} ${fmtYen(x.amount)}`),
@@ -59892,8 +59893,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (bt7Set and bt7Save went with ①⑧ 家を出る時刻と、前の晩のお知らせ, 2026-12-12, tools/REMOVED.md: settings bt7's goOn, eveOn
   // and eveAt stay saved, no longer read)
 
-  // ③ 日給: a shift paid by the day, its hours aside (交通費 each time and the amount taken each time still count)
-  function bt7DayPay(x, job) { return num(x.dayPay) + bt12Fare(x, job) + bt10Units(x, job) - Math.max(0, num(job.deduct)); } // (その10 ⑦ 出来高も)
+  // ③ 日給: a shift paid by the day, its hours aside (交通費 each time still counts; the amount taken each time went 2026-12-14)
+  function bt7DayPay(x, job) { return num(x.dayPay) + bt12Fare(x, job) + bt10Units(x, job); } // (その10 ⑦ 出来高も)
   // (the form's 日給で入れる, its 時給 field made the shift's 日給: taken out with the form, 2026-11-30; a shift's 日給 stays in
   // its sheet)
 
@@ -60306,9 +60307,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑨ 給料の内訳: the month's pay in its parts, as 給料の見込み adds them
   function bt9Parts(j, p) {
-    let base = 0, day = 0, plus = 0, night = 0, ot = 0, wot = 0, band = 0, fare = 0, ded = 0;
+    let base = 0, day = 0, plus = 0, night = 0, ot = 0, wot = 0, band = 0, fare = 0;
     for (const x of p.list) {
-      fare += bt12Fare(x, j); ded += Math.max(0, num(j.deduct)); // (その12 ⑧; その15 で 引かれる額 を戻す)
+      fare += bt12Fare(x, j); // (その12 ⑧; 引かれる額 taken out 2026-12-14)
       if (num(x.dayPay) > 0) { day += num(x.dayPay); continue; }
       const m = shiftMinutes(x), w = bt5Wage(x, j), b0 = num(x.wage) > 0 ? num(x.wage) : bt2WageOn(j, x.date), bd = bt4Band(j);
       base += (b0 * m.all) / 60; plus += ((w - b0) * m.all) / 60;
@@ -60319,7 +60320,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     fare += p.fareMonth || 0;
     return [["基本（時給 × 時間）", base], ["日給", day], ["土日祝・期間の時給アップ", plus], ["深夜の割増", night], ["8時間をこえた分の割増", ot], ["週40時間をこえた分の割増", wot], ["時間帯の時給アップ", band],
       ["出来高", sum(p.list, (x) => bt10Units(x, j))], // (その10 ⑦)
-      ["交通費", fare], ["交通費の上限", -num(p.fareCut)], ["有給", p.leave ? p.leave.pay : 0], ["手当・ボーナス", p.extra ? p.extra.sum : 0], ["引かれる額", -ded], ...bt15Parts(j, p)].filter(([, v]) => Math.round(v) !== 0); // (その15 ② 端数の切り捨て)
+      ["交通費", fare], ["交通費の上限", -num(p.fareCut)], ["有給", p.leave ? p.leave.pay : 0], ["手当・ボーナス", p.extra ? p.extra.sum : 0], ...bt15Parts(j, p)].filter(([, v]) => Math.round(v) !== 0); // (その15 ② 端数の切り捨て)
   }
   function bt9Notes(j, p) {
     if (!p.amount && !p.list.length) return null;
@@ -60874,14 +60875,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // weekOn, weekAt) stays saved. ⑩ 有給が使えなくなる前 (from その4 ⑧'s めやす) went 2026-11-19; leaveOn stays
 
   // ⑤ 休業手当: a shift なくなった (その5 ⑥) the shop called off comes with 6割 of 平均賃金 at least (労働基準法26条). 平均賃金:
-  // the 3 pay periods before its own, their pay (a month's own ボーナス aside, まかない代 back in) over their days, or, for pay
+  // the 3 pay periods before its own, their pay (a month's own ボーナス aside) over their days, or, for pay
   // by the hour, 6割 of it over the days worked, whichever is more (12条)
   function bt11AvgWage(j, day) {
     const ym = periodMonthOf(j, day), worked = new Set();
     let total = 0, days = 0;
     for (let i = 1; i <= 3; i++) {
       const p = paySummary(j, addMonths(ym, -i));
-      total += p.amount - (p.extra && Array.isArray(p.extra.mine) ? sum(p.extra.mine, (x) => num(x.amount)) : 0) + Math.max(0, num(j.deduct)) * p.list.length;
+      total += p.amount - (p.extra && Array.isArray(p.extra.mine) ? sum(p.extra.mine, (x) => num(x.amount)) : 0);
       days += daysBetween(p.start, p.end) + 1;
       for (const x of p.list) worked.add(x.date);
     }
