@@ -4,7 +4,9 @@
 // its words as before, a 44px reach, at its row's left, with room over and under it (under its line where it had one).
 // Pressed: one more of each (予定を追加 opens its sheet); the button still the capsule. The day sheet's ToDoを追加 and 文字で送る
 // stay links, in the same row (at 320 wide under it, as before). Dark and 320 wide: the same in the dark green, nothing out sideways. Made-up names only
-// (labels ゼミ and 遊び, job カフェ, 英語・数学・歴史, 例のメモ, 例の予定A). No errors; the real notification server never asked
+// (labels ゼミ and 遊び, job カフェ, 英語・数学・歴史, 例のメモ, 例の予定A). No errors; the real notification server never asked.
+// Then (the user's call, 2026-12-14: 「両方」) 運動のメニューの編集's 種目を追加 (pressed: one more move) and 家計簿's まとめ's
+// カレンダー's この日に追加 under a day pressed (pressed: 家計簿's input on that day, its amount to be typed) the same capsule
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -43,6 +45,14 @@ const PAGES = {
     open: async (p) => { await seed(p, { labels: [{ id: "l1", name: "ゼミ", color: "blue", createdAt: 1 }, { id: "l2", name: "遊び", color: "green", createdAt: 2 }],
       events: [{ id: "e1", title: "例の予定A", date: "2026-12-09", time: "13:00", endTime: "14:00", createdAt: 1 }] }, "calendar"); await wait(p, 900);
       await p.click('#calGrid .cal-day[aria-label^="12月9日"]'); await wait(p, 900); } },
+  woMoveAdd: { day: "2026-12-07", words: "種目を追加", line: true, card: true,
+    open: async (p) => { await seed(p, { settings: [{ id: "woMenu", updatedAt: T0, days: [REST, { theme: "", km: 0, run: "", moves: [["脚", "スクワット", 2, "15回"]] }, REST, REST, REST, REST, REST], notes: [["メモ", ["例のメモ"]]] }] }, "diet");
+      await p.evaluate((P) => localStorage.setItem(P + "dietPart", "workout"), P); await p.reload(); await wait(p, 1200); await p.click("#woMenu .wo-edit"); await wait(p, 900); },
+    count: (p) => p.evaluate(() => document.querySelectorAll("#woEditDay .wo-edit-move").length) },
+  exCalDayAdd: { day: "2026-12-09", words: "この日に追加", line: false, card: false, // (under the day's 明細, in the calendar's card)
+    open: async (p) => { const X = (id, category, amount, memo) => ({ id, date: "2026-12-09", kind: "out", category, amount, memo, createdAt: T0 });
+      await seed(p, { expenses: [X("e1", "食費", 800, "例のメモ"), X("e2", "交通費", 300, "例のメモB")] }, "money"); await wait(p, 900);
+      await p.click('#moneyParts [data-part="stats"]'); await wait(p, 800); await p.click('#exCal .excal-d[data-day="2026-12-09"]'); await wait(p, 800); } },
 };
 async function device(b, id, o = {}) {
   const p = await phone(b, new Date(`${PAGES[id].day}T12:00:00+09:00`), { deviceScaleFactor: 1, ...o });
@@ -95,6 +105,11 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no page erro
       await p.click("#dayAdd"); await wait(p, 800);
       const title = await p.evaluate(() => document.getElementById("sheetTitle").textContent);
       ok(title === "予定を追加", `${n}c. pressed: the 予定を追加 sheet`, title);
+    } else if (id === "exCalDayAdd") {
+      // pressed: 家計簿's input, on that day, its amount to be typed
+      await p.click("#exCalDayAdd"); await wait(p, 800);
+      const f = await p.evaluate(() => ({ part: document.querySelector("#moneyParts [aria-pressed=true]")?.dataset.part, date: document.getElementById("exDate").value, focus: document.activeElement?.id }));
+      ok(f.part === "book" && f.date === "2026-12-09" && f.focus === "exAmount", `${n}b. pressed: 家計簿's input on that day, its amount to be typed`, f);
     } else {
       // b. pressed: one more; the button still the capsule
       const before = await PAGES[id].count(p);

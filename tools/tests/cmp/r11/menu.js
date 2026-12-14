@@ -89,7 +89,7 @@ const OLD_NOTES = [["ペース", ["変化走以外は、話しながら走れる
   await p.locator("#woMenu .wo-edit").click(); await p.waitForTimeout(500);
   const ed = await p.evaluate(() => [...document.querySelectorAll("#woEditDay .wo-edit-move")].map((li) => ({ pick: li.querySelector("select").value, opts: [...li.querySelector("select").options].map((o) => o.value).join(","), name: li.querySelector(".wo-name").value, sets: li.querySelector(".wo-sets").value, reps: li.querySelector(".wo-reps").value })));
   ok(ed.length === 3 && ed.map((x) => x.pick).join() === "脚,胸,体幹" && ed.every((x) => x.opts === "脚,胸,背中,肩,腕,体幹"), "the editor: Monday's three, by 部位", ed);
-  await p.locator("#woEditDay .label-tools .link-btn").click(); await p.waitForTimeout(300);
+  await p.locator("#woMoveAdd").click(); await p.waitForTimeout(300);
   const added = await p.evaluate(() => { const li = [...document.querySelectorAll("#woEditDay .wo-edit-move")].pop(); return { pick: li.querySelector("select").value, sets: li.querySelector(".wo-sets").value }; });
   ok(added.pick === "背中" && added.sets === "3", "a move added: 背中 (the first the day hasn't), 3 sets", added);
   await p.locator("#woEditDay .wo-edit-move:last-child .wo-name").fill("テスト種目");

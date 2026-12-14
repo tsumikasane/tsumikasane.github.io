@@ -595,9 +595,10 @@ textarea.grow { padding: 10px 12px; line-height: 1.3; resize: none; overflow: hi
 /* and 固定費を追加 under them as a light green one (the user's call, 2026-12-14: 案B), to the left too, with no line over it;
    貯金の目標を追加 the same (the user's call, 2026-12-14) */
 #settingsView .label-tools.fx-add { margin-inline-start: 0; padding: 12px 0 6px; border-top: 0; }
-#settingsView .label-tools.lb-add, #dayView .label-tools.lb-add { padding-block: 10px; } /* (カレンダーの設定のラベルを追加, the same capsule in the card's last row, 2026-12-14) */
+#settingsView .label-tools.lb-add, #dayView .label-tools.lb-add, #exCalDay .label-tools.lb-add { padding-block: 10px; } /* (カレンダーの設定のラベルを追加, the same capsule in the card's last row, 2026-12-14) */
 /* ToDoの設定's ラベルを追加, バイトの設定's バイト先を追加, 勉強の設定's 科目・教材・試験を追加, 運動のメニューの編集's メモを追加 and
-   the day sheet's 予定を追加 the same light green capsule (the user's call, 2026-12-14); the day's row keeps its links beside it */
+   the day sheet's 予定を追加 the same light green capsule (the user's call, 2026-12-14); the day's row keeps its links beside it;
+   運動のメニューの編集's 種目を追加 and 家計簿's カレンダー's この日に追加 the same (the user's call, 2026-12-14) */
 #dayView .label-tools.lb-add { align-items: center; }
 .link-btn { min-height: 44px; padding: 0 4px; background: transparent; border: 0; color: var(--accent); line-height: 1.2; text-align: left; cursor: pointer; }
 .link-btn.danger, .link-btn.armed { color: var(--warn); }
@@ -14377,7 +14378,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("h3", { class: "group-head" }, "筋トレ"),
       el("div", { class: "card" }, el("ul", { class: "list" }, rows.length ? rows : el("li", { class: "empty" }, "この曜日の種目はありません。")),
         // (a move added: of a 部位 the day hasn't one of yet, as the menu has none twice in a day)
-        el("div", { class: "label-tools" }, el("button", { type: "button", class: "link-btn", onclick: () => { day.moves.push([WO_PARTS.find((p) => !day.moves.some((x) => x[0] === p)) || WO_PARTS[0], "", 3, ""]); renderWoEdit(".wo-edit-move:last-child .wo-name"); } }, icon("plus", 20), "種目を追加"))));
+        el("div", { class: "label-tools lb-add" }, el("button", { type: "button", class: "btn tint", id: "woMoveAdd", onclick: () => { day.moves.push([WO_PARTS.find((p) => !day.moves.some((x) => x[0] === p)) || WO_PARTS[0], "", 3, ""]); renderWoEdit(".wo-edit-move:last-child .wo-name"); } }, icon("plus", 18), "種目を追加"))));
     setChildren($("woEditNotes"), woDraft.notes.length ? woDraft.notes.map((nt, i) => el("li", { class: "wo-edit-note" },
       field({ type: "text", value: nt[0], "aria-label": "見出し", maxlength: 20, class: "wo-note-title" }, (v) => { nt[0] = v; }),
       delButton(() => { woDraft.notes.splice(i, 1); woLater(); renderWoEdit(); }, "削除", nt[0] || "このメモ"),
@@ -16789,7 +16790,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("span", { class: "body" }, editLink("money", e.id, e.memo || (isIn ? "収入" : "支出"), `${expenseCat(e) || (isIn ? "収入" : "支出")} ${fmtYen(e.amount)}`),
           e.fixed || payName(e.method) || e.feel === "bad" ? el("span", { class: "sub" }, [e.fixed ? "固定費" : null, payName(e.method), e.feel === "bad" ? "ムダだった" : null].filter(Boolean).join("・")) : null), // (家計簿 その2 ⑦)
         el("span", { class: "amount" + (isIn ? " in" : " out") }, (isIn ? "+" : "") + fmtYen(e.amount))); }) : el("li", { class: "empty" }, "この日の記録はありません。")),
-      el("div", { class: "label-tools" }, el("button", { type: "button", class: "link-btn", onclick: () => addOnDay(exCalPick) }, icon("plus", 20), "この日に追加")));
+      el("div", { class: "label-tools lb-add" }, el("button", { type: "button", class: "btn tint", id: "exCalDayAdd", onclick: () => addOnDay(exCalPick) }, icon("plus", 18), "この日に追加")));
   }
   // 家計簿 with the form on that day, its amount to be typed
   function addOnDay(day) {
@@ -25056,7 +25057,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月14日 14:38"; // 70a69166 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月14日 16:16"; // 41bbef89 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;

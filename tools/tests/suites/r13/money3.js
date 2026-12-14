@@ -107,7 +107,7 @@ const DATA = {
   await p.screenshot({ path: out + "/m3-cal.png", fullPage: true });
   await p.locator('#exCal [data-day="2026-11-04"]').click(); await p.waitForTimeout(300);
   ok((await txt(p, "#exCalDay")).includes("この日の記録はありません。"), "⑦ a day with none");
-  await p.locator("#exCalDay .link-btn").click(); await p.waitForTimeout(500);
+  await p.locator("#exCalDayAdd").click(); await p.waitForTimeout(500);
   const f = await p.evaluate(() => ({ part: document.querySelector("#moneyParts [aria-pressed=true]").dataset.part, date: exDate.value, focus: document.activeElement.id }));
   ok(f.part === "book" && f.date === "2026-11-04" && f.focus === "exAmount", "⑦ この日に追加: " + JSON.stringify(f));
   // ⑨ 貯金の目標: none yet
