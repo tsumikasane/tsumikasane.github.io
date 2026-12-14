@@ -36,7 +36,9 @@ const look = (p) => p.evaluate(() => {
     const a = li.querySelector("a.h5-link"), r = li.getBoundingClientRect(), ar = a ? a.getBoundingClientRect() : null;
     return { tag: li.tagName.toLowerCase(), name: a ? a.textContent : null, href: a ? a.getAttribute("href") : null, target: a ? a.target : null, rel: a ? a.rel : null,
       dot: li.tagName === "LI" ? getComputedStyle(li, "::before").content : null, top: R(r.top), bottom: R(r.bottom), left: R(r.left), w: R(r.width),
-      aH: ar ? R(ar.height) : null, aW: ar ? R(ar.width) : null, cut: a ? a.scrollWidth > a.clientWidth + 1 || a.scrollHeight > a.clientHeight + 1 : null,
+      aH: ar ? R(ar.height) : null, aW: ar ? R(ar.width) : null,
+      // (its name's own box inside the link's: a capsule's 44 reach around it, since 2026-12-14, not counted as more to scroll)
+      cut: a ? (() => { const g = document.createRange(); g.selectNodeContents(a); const q = g.getBoundingClientRect(); return q.left < ar.left - 0.5 || q.right > ar.right + 0.5 || q.top < ar.top - 0.5 || q.bottom > ar.bottom + 0.5; })() : null,
       inTile: r.left >= tr.left - 0.5 && r.right <= tr.right + 0.5 && (!ar || (ar.left >= tr.left - 0.5 && ar.right <= tr.right + 0.5)) };
   }) : [];
   const edit = t.querySelector(".h5-edit-btn");
@@ -70,7 +72,8 @@ async function device(b, size) {
     "1. a list of the three links, in the order put in (addresses, a new tab, noopener kept), no chips", g);
   ok(g && stacked(g), "2. one to a line: none beside another (大学 and 時刻表 not side by side), one left edge", g && g.rows.map((r) => [r.name, r.top, r.bottom, r.left]));
   ok(g && g.rows.every((r) => r.dot === '"・"'), "3. the tile's ・ before each", g && g.rows.map((r) => r.dot));
-  ok(g && g.rows.every((r) => r.aH >= 40 && r.aW >= r.w - 20), "4. each link a row to tap: 40 tall at least, across the row", g && g.rows.map((r) => [r.aH, r.aW, r.w]));
+  // (each a light green capsule as long as its name since the user's call, 2026-12-14, suites/linktint; across the row till then)
+  ok(g && g.rows.every((r) => r.aH >= 40 && r.aW <= r.w), "4. each link tall enough to tap: 40 at least, inside its row", g && g.rows.map((r) => [r.aH, r.aW, r.w]));
   const long = g && g.rows[2];
   ok(long && long.name === LINKS[2].name && !long.cut && long.inTile, "5. the long name whole, inside the tile", long);
   ok(g && g.edit && g.edit.text === "編集" && g.edit.top >= g.rows[2].bottom - 1, "6. 編集 under the links", g && g.edit);

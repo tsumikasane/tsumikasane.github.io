@@ -2059,10 +2059,12 @@ ul.wx-days > li { padding: 0; }
 .h3-btns .btn.h5-finish { min-height: 36px; padding: 0 16px; margin-left: auto; font-size: var(--t-sub); }
 /* the links: a 箇条書き, a link a line, never side by side though there is room (the user's call, 2026-12-03; as
    30日チャレンジ's items): the tile's dot before each, the name whole (a long one wrapping), each a row to tap */
-.tile ul.h5-links { display: flex; flex-direction: column; margin: 2px 0 0; }
-.tile ul.h5-links li { display: flex; align-items: baseline; overflow: visible; white-space: normal; line-height: 1.3; }  /* (the ・ by a long name's first line) */
+/* each a light green capsule since the user's call (2026-12-14: 案B; green words across the row till then), as long as its
+   name, to the left, the ・ by its middle; a long name wrapping inside it. 編集 under them the same capsule */
+.tile ul.h5-links { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 0; }
+.tile ul.h5-links li { display: flex; align-items: center; overflow: visible; white-space: normal; line-height: 1.3; }
 .tile ul.h5-links li::before { flex: none; width: 1em; }
-.h5-link { flex: 1; min-width: 0; display: flex; align-items: center; min-height: 40px; color: var(--accent); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.h5-links .btn.tint.h5-link { flex: 0 1 auto; min-width: 0; max-width: calc(100% - 1em); justify-content: flex-start; padding-block: 8px; line-height: 1.3; text-align: start; text-decoration: none; overflow-wrap: anywhere; }
 .h5-link:active { opacity: .5; transition: none; }
 .tile ul.h5-year li, .tile ul.h5-month li { grid-template-columns: 6.5em auto minmax(0, 1fr); } /* (今月のまとめ's too, 2026-12-09) */
 .ts-sum-body { display: contents; } /* まとめ's (2026-12-10): what is under 今週・今月・ことし, laid out as the tile's own */
@@ -25057,7 +25059,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月14日 16:23"; // 52d588f9 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月14日 16:36"; // 69b84b9e (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -52964,9 +52966,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           el("button", { type: "button", class: "btn h5-finish", onclick: finish }, "完了"))));
     }
     // 足す, with none, a ＋ button as the form's (the user's call, 2026-12-06: 「つみあげるページのリンクタイルの「足す」を「＋」
-    // ボタンに変更して」, asked twice; 「足す」 till then); 編集 as before
+    // ボタンに変更して」, asked twice; 「足す」 till then); 編集 a light green capsule as the links (the user's call, 2026-12-14:
+    // 案B; green words till then)
     const open = () => { h5LinkEdit = true; tsTilesRender("h5links"); $("h5LinkName")?.focus(); };
-    const edit = l.length ? el("button", { type: "button", class: "link-btn h5-edit-btn", onclick: open }, "編集")
+    const edit = l.length ? el("button", { type: "button", class: "btn tint h5-edit-btn", onclick: open }, "編集")
       : el("button", { type: "button", class: "chip-btn h5-edit-btn h5-plus", "aria-label": "リンクを足す", onclick: open }, icon("plus", 20));
     // with none, the ＋ alone: its words under the title (「大学のページや時刻表など、よく開くサイトを並べておけます」; ボタン
     // made 並べておけます in them, 2026-12-03) taken out at the user's call, 2026-12-06, tools/REMOVED.md
@@ -52987,7 +52990,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return apple && app;
   }
   function h5LinkA(x) {
-    if (!h5InIosApp()) return el("a", { class: "h5-link", href: x.url, target: "_blank", rel: "noopener noreferrer" }, x.name);
+    // (a light green capsule, 案B: the user's call, 2026-12-14)
+    if (!h5InIosApp()) return el("a", { class: "btn tint h5-link", href: x.url, target: "_blank", rel: "noopener noreferrer" }, x.name);
     const go = () => {
       let away = false;
       const off = () => { away = true; };
@@ -52998,7 +53002,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         if (!away && document.visibilityState === "visible") window.open(x.url, "_blank", "noopener");
       }, 900);
     };
-    return el("a", { class: "h5-link", href: "x-safari-" + x.url, "data-url": x.url, onclick: go }, x.name);
+    return el("a", { class: "btn tint h5-link", href: "x-safari-" + x.url, "data-url": x.url, onclick: go }, x.name);
   }
 
   // ⑨ birthdays and anniversaries (カレンダー's plans each year): today's and those within a week, with how old or how many
