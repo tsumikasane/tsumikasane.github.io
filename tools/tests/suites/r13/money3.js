@@ -145,7 +145,7 @@ const DATA = {
   ok(goal === "旅行 130,200 円 / 100,000 円" && await p.locator("#saveList .bar-track i.done").count() === 1, "⑨ 達成: " + goal);
   // ⑨ deleted (back with the message's 元に戻す till it was taken out at the user's call, 2026-12-02)
   await p.locator("#moneySettings").click(); await p.waitForTimeout(600);
-  await p.locator(`[data-save="${fid}"] .link-btn.danger`).click(); await p.waitForTimeout(400);
+  await p.locator(`[data-save="${fid}"] .label-tools button`).click(); await p.waitForTimeout(400);
   ok(!(await ls(p, "settings")).find((s) => s.id === "savings").items.length, "⑨ deleted");
   ok(await noUndo(p), "⑨ said, with no 元に戻す");
   await p.locator("#sheetDone").click(); await p.waitForTimeout(500);

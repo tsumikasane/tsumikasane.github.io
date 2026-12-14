@@ -1,7 +1,7 @@
 // 家計簿の設定：固定費の「「…」を削除」(the user's call, 2026-12-13: 案B of the five, 「薄赤色のやつだけど、Bでお願い。」): a light red
 // capsule with the trash icon, to the left under the card, smaller than the row, with no line over it; its words as before;
-// a 44px reach. Pressed: the 固定費 gone, said so, the 明細 already put in kept. Kept as they were: 貯金の目標's 「…」を削除 (red
-// words). Dark and 320 wide: the same in the dark red, nothing out sideways. Made-up names and amounts. No errors; the real
+// a 44px reach. Pressed: the 固定費 gone, said so, the 明細 already put in kept. 貯金の目標's 「…」を削除: the
+// same capsule (since 2026-12-14). Dark and 320 wide: the same in the dark red, nothing out sideways. Made-up names and amounts. No errors; the real
 // notification server never asked
 const { chromium } = require("playwright");
 const { phone, seed, P } = require("./lib");
@@ -53,9 +53,9 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no page erro
   ok(capsule(a) && a.text === "「例のサブスク」を削除", "1. 「例のサブスク」を削除: a light red capsule, trash icon, to the left, no line over it", a);
   ok(capsule(c) && c.text === "「例の固定費」を削除", "1. 「例の固定費」を削除: the same", c);
 
-  // 2. kept: 貯金の目標's 「…」を削除 as it was (red words, not a capsule)
-  const s = await p.evaluate(() => { const x = document.querySelector('.fixed-edit[data-save="s1"] .label-tools button'); return x ? { cls: x.className, text: x.textContent, svg: !!x.querySelector("svg") } : null; });
-  ok(!!s && s.cls === "link-btn danger" && s.text === "「例の貯金」を削除" && !s.svg, "2. 貯金の目標's 「例の貯金」を削除 kept as it was", s);
+  // 2. 貯金の目標's 「…」を削除: the same light red capsule since 2026-12-14 (the user's call; moneysavedrop looks at it closely)
+  const s = await p.evaluate(() => { const x = document.querySelector('.fixed-edit[data-save="s1"] .label-tools button'); return x ? { cls: x.className, text: x.textContent, svg: x.querySelector("svg.icon use")?.getAttribute("href") || null } : null; });
+  ok(!!s && s.cls === "btn tint danger" && s.text === "「例の貯金」を削除" && s.svg === "#i-trash", "2. 貯金の目標's 「例の貯金」を削除: the same capsule", s);
 
   // 3. pressed: 例のサブスク gone, said so; 例の固定費 and the 明細 already in (this month's 例のサブスク, put in by itself) kept
   const before = await p.evaluate((P) => (JSON.parse(localStorage.getItem(P + "expenses") || "[]")).map((e) => e.id), P);
