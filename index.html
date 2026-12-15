@@ -721,11 +721,7 @@ li.done .text { color: var(--muted); }  /* done: grey, as Reminders has it */
 #todoList > li.spot { animation: td-spot 2.4s ease-out; }
 @keyframes td-spot { 0%, 45% { background-color: color-mix(in srgb, var(--c-todo) 16%, transparent); } 100% { background-color: transparent; } }
 @media (prefers-reduced-motion: reduce) { #todoList > li.spot { animation: none; background-color: color-mix(in srgb, var(--c-todo) 16%, transparent); } }
-/* 最近削除した項目: the one opened from つみかさね's block, lit (in the card's round corners at its ends) */
-#trashList > li.marked { background: color-mix(in srgb, var(--accent) 12%, transparent); }
-#trashList > li.marked:first-child { border-radius: var(--radius) var(--radius) 0 0; }
-#trashList > li.marked:last-child { border-radius: 0 0 var(--radius) var(--radius); }
-#trashList > li.marked:only-child { border-radius: var(--radius); }
+/* (最近削除した項目: the one opened from つみかさね's block, lit: taken out with its button, the user's call, 2026-12-15, tools/REMOVED.md) */
 /* ToDo as the app the user showed (the user's call): the labels as tabs, rounded, side by side (sideways scrolling when
    they don't fit), each with how many are still to do in it; the one showing filled in its label's colour (すべて in
    ToDo's). 編集 and その他 under them at the right, quiet. The list from one edge of the screen to the other on iPhone,
@@ -7684,10 +7680,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- 記録 その3 ⑥ the same day a month and a year before (the user's call, 2026-11-14) -->
         <div class="rec3-ago" id="rec3Ago" hidden></div>
         <div class="rec-groups" id="recDayBody"></div>
-        <!-- 記録 その2 ② the day's records as words, for LINE and the like -->
-        <p class="rec-page rec2-share"><button type="button" class="link-btn" id="rec2DayShare"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-export"/></svg>この日の記録を文字で送る</button></p>
-        <!-- 記録 その9 ⑩ the day as a picture (the user's call, 2026-11-16) -->
-        <p class="rec-page rec2-share"><button type="button" class="link-btn" id="rec9DayPic"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-photo"/></svg>この日の記録を画像で送る</button></p>
+        <!-- (記録 その2 ② この日の記録を文字で送る and その9 ⑩ この日の記録を画像で送る: taken out at the user's call, 2026-12-15, tools/REMOVED.md) -->
         <!-- (記録 その11 ④ the day read aloud: taken out at the user's call (2026-11-24, tools/REMOVED.md)) -->
         <!-- 記録 その3 ⑦ (the user's call, 2026-11-14) -->
         <p class="rec-page rec2-share"><button type="button" class="link-btn" id="rec3DayJn"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-journal"/></svg>この日の記録を日記に書き足す</button></p>
@@ -10699,7 +10692,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // a page a level down, under a tab, outside the menu: a record's entries under 記録
   const SUBPAGES = [{ key: "reclist", parent: "tsumi" }, { key: "recday", parent: "tsumi" }, { key: "trash", parent: "tsumi" }, { key: "copies", parent: "tsumi" }, { key: "sync", parent: "tsumi" }, { key: "runlevel", parent: "diet" }, { key: "tsumiyear", parent: "tsumi" }, { key: "countdown", parent: "calendar" }];
   // the page a page sits under: きょう for the record pages, 記録 for a record's entries
-  const parentOf = (key) => (isRecord(key) ? "home" : key === "trash" && (trashBack || trashOf === "todos") ? trashBack || "todo" : (key === "reclist" && recListBack) || (key === "recday" && recDayBack === "reclist" && recListKind ? "reclist" : key === "recday" && recDayBack === "tsumi" ? "tsumi" : null) || SUBPAGES.find((p) => p.key === key)?.parent || null);
+  const parentOf = (key) => (isRecord(key) ? "home" : (key === "reclist" && recListBack) || (key === "recday" && recDayBack === "reclist" && recListKind ? "reclist" : key === "recday" && recDayBack === "tsumi" ? "tsumi" : null) || SUBPAGES.find((p) => p.key === key)?.parent || null);
   const SLOTS = ["朝食", "昼食", "夕食", "間食"];
   const slotTurn = (m) => { const i = SLOTS.indexOf(m?.slot); return i < 0 ? SLOTS.length : i; }; // (one with none, or another, after them)
 
@@ -10708,14 +10701,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   let viewMonth = monthOf(todayKey);
   const todoFilter = "all"; // ToDo's list shows them all (the user's call: the bar that changed it was taken out)
   let todoQuery = ""; // the words ToDo's list is narrowed to, each of them in a ToDo's name or memo (none: all of it)
-  // 最近削除した項目 opened from a deleted ToDo's block shows its ToDos alone ("todos"); null: all, from 記録. (From ToDo's
-  // その他 too, going back there, till its 最近削除したToDo was taken off at the user's call, 2026-12-09, tools/REMOVED.md:
-  // parentOf's "todo" for it left, nothing going there now. And the plans alone ("events"), going back to the calendar,
-  // from the calendar's gear's 最近削除した予定, till that was taken out at the user's call the same day)
-  let trashOf = null;
-  let trashBack = null; // and the page it goes back to when not that one: つみかさね, opened from a deleted one's block
+  // (最近削除した項目 with the ToDos alone, from a deleted ToDo's block, back to つみかさね, the one opened lit: taken out with
+  // its 最近削除したToDoで見る at the user's call, 2026-12-15, tools/REMOVED.md. From ToDo's その他 too, till its 最近削除したToDo was taken off at
+  // the user's call, 2026-12-09; and the plans alone, from the calendar's gear's 最近削除した予定, till that was taken out
+  // the same day)
   let recListBack = null; // a record's entries opened from つみかさね's 設定: back there, not to 記録
-  let trashMark = null, trashMarkScroll = false; // the deleted one opened from つみかさね's block: lit in the list, brought into sight once
   let calMonth = monthOf(todayKey), calDay = todayKey;
 
   // ---------- storage: this device's browser (localStorage) ----------
@@ -11627,7 +11617,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const from = tab;
     if (homeSix && from === "home" && key !== "home") h6KeepScroll(); // (きょう その6 ⑨ 見ていたところ)
     if (tab === "tsumi" && key !== "tsumi" && parentOf(key) === "tsumi") tsKeepBack(); // (記録's lists and the rest under つみかさね: back to the place on the page)
-    if (key !== "trash") trashMark = null;
     if (tab === "journal" && key !== "journal") flushJournal();
     if (key === "journal" && tab !== "journal") baseJournal(); // the day's 日記 as the page opens, for 書き直す前に戻す
     tab = key;
@@ -11660,7 +11649,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (key === "runlevel") draw(renderRunLevel);
     if (key === "countdown") draw(renderCdPage); // (カウントダウン's page, under the calendar)
     if (key === "routine") draw(renderRoutine); // (its week, month and records are drawn for the page alone)
-    // つみかさね opened: the newest, and what came since; back from 最近削除した項目 opened from a block there: as it was, the
+    // つみかさね opened: the newest, and what came since; back from a page opened from there (a day, the year, 記録's
+    // lists, 最近削除した項目): as it was, the
     // kind pressed, the block shown, 大きく's place and the page's (the user's call: they were all gone)
     if (key === "tsumi") {
       // otherwise as it was left, the kind pressed and the block shown with it (the user's call: they went whenever another
@@ -12194,8 +12184,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ToDo's tab says how many are 期限切れ or due きょう (the user's call: from another page they went unseen), done ones
   // not counted; read out with the tab's name
   // (最近削除したToDo（○ 件）, その他's way to 最近削除した項目 with the ToDos alone: taken off at the user's call, 2026-12-09,
-  // tools/REMOVED.md, with what counted them and opened it. A ToDo deleted goes there as before: 記録's 最近削除した項目,
-  // and a deleted ToDo's block's 最近削除したToDoで見る (つみかさね), open it still)
+  // tools/REMOVED.md, with what counted them and opened it. A ToDo deleted goes there as before: 記録's 最近削除した項目
+  // opens it. A deleted ToDo's block's 最近削除したToDoで見る (つみかさね): taken out too, 2026-12-15)
   // ---------- ToDo's lists as tabs, 編集 and その他 (the user's call: as a ToDo app they showed) ----------
   // over the list: すべて, then each list in the settings' order, each with how many are still to do there; one pressed
   // shows only its ToDos (kept on this device: the same tab as the page opens again), ＋ makes a new list, and a list
@@ -22911,7 +22901,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // block, and the fingers on them (two: a pinch, not a move)
   let tsumiPointer = "", tsumiClicked = false;
   const tsumiTouches = new Set(), tsumiFine = matchMedia("(hover: hover) and (pointer: fine)");
-  let tsumiBack = null; // the page as it was when 最近削除した項目 was opened from a block, to come back to
+  let tsumiBack = null; // the page as it was when a page under it was opened from there, to come back to
   let tsAddAt = 0; // ③ when ＋ opened a record's sheet: the block it makes is shown, dropping in, as it goes
   let tsumiMonths = []; // [block, "YYYY-MM"] where each month began
   // a month's name over the stairs, the year at January; and the names to write: the years first, then the months where
@@ -23864,12 +23854,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren(tip, el("span", { class: "what" }, b.gone ? el("span", { class: "dot gone", style: `color: var(${v.c})` }) : el("span", { class: "dot blk", style: `--k: ${tsumiInk(b.kind)}` }), el("strong", {}, v.label), " ", b.text || ""),
       el("span", { class: "when" }, el("span", { class: "due-parts" }, dayWd(b.day), made > b.day ? part(`${made.slice(0, 4) === todayKey.slice(0, 4) ? fmtMD(made) : `${Number(made.slice(0, 4))}/${fmtMD(made)}`} に積んだ`) : null,
         monthWords ? part(monthWords) : null, dayPart, nthPart, memo ? el("span", { class: "phrase ts-memo-word" }, el("span", { class: "star", "aria-hidden": "true" }, "★"), memo) : null, newest ? part(newest) : null, b.gone && !tsumiGoneOnly ? part(b.kind === "goal" ? "削除した目標" : "削除したToDo") : null)));
-    // a ToDo or goal deleted that can still be put back: 最近削除した項目 (the user's call: there was no way back to it from
-    // its block). (Its record opened, 「この記録を開く」, and a day's block's 「この日の記録を開く」: taken out at the user's call,
-    // 2026-11-25, tools/REMOVED.md)
-    delete open.dataset.trash; delete open.dataset.mark; delete open.dataset.edit;
-    const bin = `${b.kind === "goal" ? "goals" : "todos"}/${b.rid}`, binned = b.gone && b.rid && deleted.get(bin)?.data;
-    if (binned) { open.hidden = false; open.textContent = b.kind === "goal" ? "最近削除した項目で見る" : "最近削除したToDoで見る"; open.dataset.trash = b.kind === "goal" ? "all" : "todos"; open.dataset.mark = bin; }
+    // (a ToDo or goal deleted, 最近削除したToDoで見る / 最近削除した項目で見る, to 最近削除した項目 with it lit: taken out at
+    // the user's call, 2026-12-15, tools/REMOVED.md. Its record opened, 「この記録を開く」, and a day's block's 「この日の記録を開く」: taken out at the
+    // user's call, 2026-11-25, tools/REMOVED.md)
+    delete open.dataset.edit;
     // a block whose ToDo or goal is deleted (in 最近削除した項目 still, or for good): このブロックを削除 takes it off the
     // stairs, pressed twice; another block shown takes back the first press
     const drop = $("tsumiDrop");
@@ -24510,12 +24498,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   $("tsumiOpen").addEventListener("click", (ev) => {
     if (tsGhostIndex() >= 0) { openTsumiGhost(ev.detail === 0); return; } // (その5 1: its ToDo, or ルーティーン)
-    const d = ev.currentTarget.dataset;
-    if (d.trash) {
-      tsumiBack = { pick: tsumiShown[shownIndex()]?.key ?? null, only: tsumiOnly, goneOnly: tsumiGoneOnly, anchor: tsumiAnchor, y: scrollY };
-      trashOf = d.trash === "todos" ? "todos" : null; trashBack = "tsumi"; trashMark = d.mark || null; trashMarkScroll = true;
-      renderTrash(); showTab("trash"); return;
-    }
+    // (a deleted ToDo's or goal's block's 最近削除したToDoで見る / 最近削除した項目で見る: taken out at the user's call, 2026-12-15, tools/REMOVED.md)
     // (a block's own record opened here, 「この記録を開く」, and a day's block's page, 「この日の記録を開く」: taken out at the user's call,
     // 2026-11-25, tools/REMOVED.md)
   });
@@ -25384,7 +25367,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月16日 0:34"; // db43c7d7 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月16日 3:32"; // 73eb34b1 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -25470,21 +25453,17 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       default: return x.title || x.name || x.text || "";
     }
   }
-  const trashShown = () => trashItems().filter((t) => !trashOf || t.store === trashOf);
+  const trashShown = () => trashItems();
   const trashOpen = new Set(); // groups of 最近削除した項目 unfolded, by the moment they were deleted at
   function renderTrash() {
-    const all = trashShown(), items = rec2TrashFilter(all), what = trashOf === "todos" ? "最近削除したToDo" : "最近削除した項目"; // (その2 ⑩)
+    const all = trashShown(), items = rec2TrashFilter(all), what = "最近削除した項目"; // (その2 ⑩)
     $("sec-trash").querySelector(".page-mark").setAttribute("aria-label", what);
     $("trashNote").textContent = rec2TrashQ.trim() ? `${fmtN(all.length)} 件のうち ${fmtN(items.length)} 件` : items.length ? `${fmtN(items.length)} 件・新しい順` : "";
     $("rec2TrashBox").hidden = all.length < 4 && !rec2TrashQ; $("rec2TrashClear").hidden = !rec2TrashQ;
     const whenOf = (t) => { const ago = daysBetween(ymd(new Date(t.at)), todayKey); return [ago <= 0 ? "きょう" : ago === 1 ? "きのう" : `${ago} 日前に`, Math.max(1, TRASH_DAYS - ago)]; };
-    // the one opened from つみかさね's block: its group unfolded, its row lit and brought into sight (the user's call: which
-    // one it was didn't show, and one deleted with others could be folded away)
-    const marked = trashMark && items.find((t) => t.id === trashMark);
-    if (marked) trashOpen.add(marked.at);
     const itemRow = (t) => {
       const [when, left] = whenOf(t), text = trashText(t);
-      return el("li", { class: t === marked ? "marked" : null, "data-key": t.id }, // (data-key: 記録 その5 ⑩ picked)
+      return el("li", { "data-key": t.id }, // (data-key: 記録 その5 ⑩ picked)
         el("span", { class: "body" }, el("span", { class: "text clamp" }, text || "（中身なし）"),
           el("span", { class: "sub" }, keepUnits(`${t.store === "tsumi" ? "ブロック" : STORE_NAMES[t.store] || ""}・${when}削除・あと ${left} 日`))),
         el("button", { type: "button", class: "link-btn", "aria-label": `「${text}」を戻す`, onclick: () => restoreFromTrash(t.id) }, "戻す"),
@@ -25508,7 +25487,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
     setChildren($("trashList"), rows.length ? rows : el("li", { class: "empty" }, rec2TrashQ.trim() ? `「${rec2TrashQ.trim()}」に合う項目はありません。` : `${what}はありません。`));
     $("trashFoot").hidden = !items.length || !!rec2TrashQ.trim(); // (すべて完全に削除 is for all of them, so not while some are looked for)
-    if (trashMarkScroll && !$("sec-trash").hidden) { trashMarkScroll = false; $("trashList").querySelector("li.marked")?.scrollIntoView({ block: "center" }); }
     rec4Mark($("trashList"), rec2TrashQ, ".text"); // (記録 その4 ④ the words, marked)
     rec5TrashAfter(); // (記録 その5 ⑩ picked)
     rec6TrashSoon(); // (記録 その6 ⑧ what goes soon)
@@ -25601,7 +25579,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // their blocks in つみかさね, which stay unless ticked (the user's call: purged, they stayed nameless, unsaid, and went only
     // one by one)
     const bs = tsumiGoneOf(ts), cost = bs.length ? dropCost(bs, tsumiBlocks(false)).replace(/。$/, "") : "";
-    askFirst(`${trashOf === "todos" ? "最近削除したToDo" : "最近削除した項目"}の ${n} 件を${ts.length > 1 ? "、すべて" : ""}完全に削除しますか？端末の中のコピーからも消えるので、もう戻せません。`, `${n} 件を完全に削除`,
+    askFirst(`最近削除した項目の ${n} 件を${ts.length > 1 ? "、すべて" : ""}完全に削除しますか？端末の中のコピーからも消えるので、もう戻せません。`, `${n} 件を完全に削除`,
       (also) => purgeTrash(ts.map((t) => t.id), also), bs.length ? `つみかさねのブロック ${fmtN(bs.length)} こも、階段から消す${cost ? `（${cost}）` : ""}` : null);
   });
   // those records out of every copy, as records and as what deleted ones held (in turn after a copy being made)
@@ -25640,7 +25618,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }));
   }
   // drawn before the page slides in, so it arrives whole
-  $("trashBtn").addEventListener("click", () => { trashOf = null; trashBack = null; renderTrash(); showTab("trash"); });
+  $("trashBtn").addEventListener("click", () => { renderTrash(); showTab("trash"); });
 
   // ---------- 同期 ----------
   // each record is a document in Firebase (users/{uid}/records/{store~id}): its JSON (null once deleted), when it was
@@ -27321,10 +27299,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (bits.length) bits.splice(bits[0].classList.contains("prev") ? 1 : 0, 0, el("span", { class: "rec2-jump-say", "aria-hidden": "true" }, "記録のある日"));
     $("rec2Jump").hidden = !bits.length;
     setChildren($("rec2Jump"), bits);
-    $("rec2DayShare").closest("p").hidden = !rec2DayText(d);
   }
 
-  // ② the day's records as words: each kind under its name with its day's total, as the page has them, the ToDos done last
+  // ② a record as words (for Claudeに送る, 日記に書き足す and the rest; the day's records sent as words, この日の記録を文字で送る,
+  // and as a picture, この日の記録を画像で送る: taken out at the user's call, 2026-12-15, tools/REMOVED.md)
   function rec2Line(kind, x) {
     switch (kind) {
       case "journal": return x.text.trim();
@@ -27337,26 +27315,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       default: return "";
     }
   }
-  function rec2DayText(d) {
-    const lines = [];
-    for (const kind of REC_DAY_KINDS) {
-      if (kind === "routine" && rec5BodyLines(d).length) lines.push("", ...rec5BodyLines(d)); // (その5 ⑥)
-      const spec = RECORD_LISTS[kind], xs = spec.items().filter((x) => x.date === d);
-      if (!xs.length) continue;
-      const total = spec.total?.(xs), sorted = kind === "meal" ? [...xs].sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot) || num(a.createdAt) - num(b.createdAt)) : byCreated(xs);
-      lines.push("", `【${spec.label}】${total ? " " + total : ""}`, ...sorted.map((x) => rec2Line(kind, x)));
-    }
-    const done = todos.items.filter((t) => t.done && !t.cancelled && doneDay(t) === d && typeof t.text === "string").sort((a, b) => num(a.doneAt) - num(b.doneAt));
-    if (done.length) lines.push("", `【完了したToDo】 ${done.length} 件`, ...done.map((t) => `✓ ${oneLine(t.text)}`));
-    const gs = rec4GoalLines(d); // (その4 ⑧)
-    if (gs.length) lines.push("", `【目標】 ${gs.length} 件`, ...gs.map((g) => "・" + g));
-    return lines.length ? `${fmtDayLong(d)}の記録\n${lines.join("\n")}` : null;
-  }
-  $("rec2DayShare").addEventListener("click", async () => {
-    const d = recDayAt, text = rec2DayText(d);
-    if (!text) { flash("送る記録がありません"); return; }
-    await sendText(text, `${fmtDayLong(d)}の記録`, "この日の記録");
-  });
 
   // ③ the kinds of what was found, as chips with their counts: one pressed, only its records, more days of them (30)
   var rec2Kind = "";
@@ -28648,13 +28606,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // て完全に削除」 kept away meanwhile)
   var rec8TrashOf = "";
   const rec8TrashName = (s) => (s === "tsumi" ? "ブロック" : STORE_NAMES[s] || s);
-  function rec8TrashKindOf(items) { return rec8Ready && rec8TrashOf && !trashOf ? items.filter((t) => t.store === rec8TrashOf) : items; }
+  function rec8TrashKindOf(items) { return rec8Ready && rec8TrashOf ? items.filter((t) => t.store === rec8TrashOf) : items; }
   function rec8TrashAfter() {
     if (!rec8Ready) return;
     const box = $("rec8TrashKinds"), all = trashShown(), counts = new Map();
     for (const t of all) counts.set(t.store, (counts.get(t.store) || 0) + 1);
-    if (rec8TrashOf && (!counts.has(rec8TrashOf) || trashOf)) { rec8TrashOf = ""; renderTrash(); return; }
-    box.hidden = !!trashOf || counts.size < 2;
+    if (rec8TrashOf && !counts.has(rec8TrashOf)) { rec8TrashOf = ""; renderTrash(); return; }
+    box.hidden = counts.size < 2;
     if (box.hidden) box.replaceChildren();
     else {
       const chip = (s, label) => el("button", { type: "button", class: "chip-btn", "aria-pressed": String(rec8TrashOf === s), onclick: () => { rec8TrashOf = s; rec8Cmp.clear(); renderTrash(); } }, label);
@@ -29002,41 +28960,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
   }
 
-  // ⑩ the day as a picture (as 文字で送る has it: each kind's records, the ToDos done, the goals), to send or keep
-  async function rec9DayPicture(d) {
-    const text = rec2DayText(d);
-    if (!text) { flash("画像にする記録がありません"); return; }
-    const W = 1080, P = 80, font = '"Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif', c = document.createElement("canvas"), g = c.getContext("2d");
-    if (!g) { flash("画像にできませんでした。"); return; }
-    const [, ...rest] = text.split("\n"), lines = [], wrap = (s, size, weight) => {
-      g.font = `${weight} ${size}px ${font}`;
-      let cur = "";
-      for (const ch of [...s]) { if (g.measureText(cur + ch).width > W - P * 2 && cur) { lines.push({ s: cur, size, weight }); cur = ch; } else cur += ch; }
-      lines.push({ s: cur, size, weight });
-    };
-    for (const s of rest.slice(0, 120)) { if (!s) lines.push({ gap: true }); else if (s.startsWith("【")) wrap(s, 40, 700); else wrap(s, 36, 400); }
-    const H = Math.min(4000, 330 + lines.reduce((h, l) => h + (l.gap ? 20 : l.size * 1.55), 0) + 120);
-    c.width = W; c.height = H;
-    const bg = g.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#f2fbf3"); bg.addColorStop(1, "#eef3ff");
-    g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    g.fillStyle = "#1c1c1e"; g.font = `700 72px ${font}`; g.fillText(fmtMDW(d), P, 160);
-    g.fillStyle = "#6b6b70"; g.font = `500 38px ${font}`; g.fillText(`${d.slice(0, 4)}年・${relLabel(d) || `${daysBetween(d, todayKey)} 日前`}の記録`, P + 4, 228);
-    g.strokeStyle = "rgba(0,0,0,.08)"; g.lineWidth = 3; g.beginPath(); g.moveTo(P, 270); g.lineTo(W - P, 270); g.stroke();
-    let y = 330;
-    for (const l of lines) {
-      if (l.gap) { y += 20; continue; }
-      if (y > H - 120) break;
-      g.fillStyle = l.weight === 700 ? "#007d2e" : "#1c1c1e"; g.font = `${l.weight} ${l.size}px ${font}`; g.fillText(l.s, P, y);
-      y += l.size * 1.55;
-    }
-    g.fillStyle = "#8e8e93"; g.font = `500 30px ${font}`; g.fillText("つみかさね", P, H - 56);
-    const blob = await new Promise((r) => c.toBlob(r, "image/png"));
-    if (!blob) { flash("画像にできませんでした。"); return; }
-    const name = `tsumikasane-${d}.png`, how = await handOut(blob, name);
-    if (how) flash(how === "shared" ? `${fmtDayLong(d)}の記録を画像にしました。` : `「${name}」を保存しました。`);
-  }
-  $("rec9DayPic").addEventListener("click", () => rec9DayPicture(recDayAt));
+  // (⑩ the day as a picture, この日の記録を画像で送る: taken out at the user's call, 2026-12-15, tools/REMOVED.md)
 
   // ⑦ 連続: in a kind's list, each day with the day before it among those shown, marked with how many days on end it is
   // (of what is found, with words); not while by totals
@@ -29922,7 +29846,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       card("月ごと", maxM ? el("p", { class: "ty-line" }, `いちばん積んだのは ${months.indexOf(maxM) + 1}月（${fmtN(maxM)} こ）`) : null,
         el("div", { class: "ty-months" }, months.map((c, i) => {
           const mo = `${y}-${pad(i + 1)}`, later = mo > todayKey.slice(0, 7) || mo < first.slice(0, 7);
-          return el("button", { type: "button", class: "ty-m" + (c && c === maxM ? " top" : ""), disabled: later, "aria-label": `${i + 1}月 ${fmtN(c)} こ。階段で見る`, onclick: () => tsShowMonth(mo) },
+          // (read aloud after it, 「。階段で見る」: taken out at the user's call, 2026-12-15, tools/REMOVED.md)
+          return el("button", { type: "button", class: "ty-m" + (c && c === maxM ? " top" : ""), disabled: later, "aria-label": `${i + 1}月 ${fmtN(c)} こ`, onclick: () => tsShowMonth(mo) },
             el("span", { class: "v" }, c && c === maxM ? fmtN(c) : ""), el("span", { class: "bar" }, el("i", { style: `height: ${c ? Math.max(3, Math.round((c / maxM) * 100)) : 0}%` })), el("span", { class: "m" }, String(i + 1)));
         }))),
       tsMix(yb) ? card("種類ごと", tsMix(yb)) : null,
@@ -30303,7 +30228,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           const cx = (i % four) * sz, cy = h - (Math.floor(i / four) + 1) * sz;
           svg.append(svgEl("rect", { x: cx + 0.5, y: cy + 0.5, width: Math.max(0.5, sz - 1), height: Math.max(0.5, sz - 1), rx: Math.min(2, sz * 0.2), fill: tsumiTint(ink, PASTEL_FACE), stroke: tsumiTint(ink, PASTEL_EDGE), "stroke-width": 1 }));
         }
-        return el("button", { type: "button", class: "ts-pillar", style: `width: ${colW}px`, "aria-label": `${TSUMI_KINDS[k].label} ${fmtN(c)} こ。この種類だけ色をつけて、階段で見る`,
+        // (read aloud after it, 「。この種類だけ色をつけて、階段で見る」: taken out at the user's call, 2026-12-15, tools/REMOVED.md)
+        return el("button", { type: "button", class: "ts-pillar", style: `width: ${colW}px`, "aria-label": `${TSUMI_KINDS[k].label} ${fmtN(c)} こ`,
           onclick: () => { setTsumiCal(false, false); setTsumiOnly(k); } }, el("span", { class: "ts-pillar-top" }, el("span", { class: "n" }, fmtN(c)), svg), el("span", { class: "k" }, TSUMI_KINDS[k].label)); // (the count and blocks apart from the name: the pillars level however the names wrap, the user's call, 2026-11-27)
       })),
       unit > 1 ? el("p", { class: "ts-pillars-unit" }, `1マス ＝ ${fmtN(unit)} こ`) : null));
@@ -30827,7 +30753,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("span", { class: "when" }, el("span", { class: "due-parts" }, part(when), // (「完了すると／チェックすると、ここに積みあがります」: taken out at the user's call, 2026-12-15, tsumighostwords)
         all.length > 1 ? part(`きょう積めるのは あと ${fmtN(all.length)} こ`) : null)));
     $("tsumiGhostDo").hidden = gb.kind !== "todo";
-    open.hidden = false; delete open.dataset.trash; delete open.dataset.mark; delete open.dataset.edit;
+    open.hidden = false; delete open.dataset.edit;
     open.textContent = gb.kind === "routine" ? "ルーティーンを開く" : "ToDoを開く";
     if (gb.kind === "todo") open.dataset.edit = gb.id;
   }

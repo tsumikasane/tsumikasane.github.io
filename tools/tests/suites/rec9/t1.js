@@ -1,8 +1,5 @@
 // 記録 その9 ①〜⑩
 const { chromium } = require("playwright");
-const fs = require("fs");
-const os = require("os");
-const path = require("path");
 const { URL0, P, at, phone, seed } = require("./lib");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -113,12 +110,8 @@ const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwA
   await p.locator("#recDayBody .rec9-media .td-thumb").first().click(); await wait(p, 500);
   ok(await p.evaluate(() => [...document.querySelectorAll("dialog[open], .photo-view, .ts-photo")].some((x) => x.offsetParent !== null || x.open)) || (await p.locator("img[alt*='の写真']").count()) > 0, "② a photo pressed: large");
   await p.keyboard.press("Escape"); await wait(p, 500);
-  // ⑩ the day as a picture
-  const [dl] = await Promise.all([p.waitForEvent("download"), p.click("#rec9DayPic")]);
-  const png = path.join(os.tmpdir(), "rec9-day.png");
-  await dl.saveAs(png);
-  const buf = fs.readFileSync(png);
-  ok(dl.suggestedFilename() === `tsumikasane-${today}.png` && buf.slice(1, 4).toString() === "PNG" && buf.readUInt32BE(16) === 1080 && buf.readUInt32BE(20) > 600, "⑩ a picture 1080 wide", [dl.suggestedFilename(), buf.readUInt32BE(16), buf.readUInt32BE(20)]);
+  // ⑩ the day as a picture, この日の記録を画像で送る: taken out at the user's call, 2026-12-15 (tools/REMOVED.md)
+  ok(!(await p.$("#rec9DayPic")) && !(await txt(p, "#sec-recday")).includes("画像で送る"), "⑩ (taken out, 2026-12-15) no この日の記録を画像で送る");
   // ④ 11/14: its plan's ふりかえり, taken out with it at the user's call (2026-12-03, tools/REMOVED.md): the plan there, no
   // ふりかえり under it
   await p.click("#recDayPrev"); await wait(p, 400); await p.click("#recDayPrev"); await wait(p, 900);

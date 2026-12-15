@@ -65,14 +65,8 @@ const DATA = {
   jump = await txt(p, "#rec2Jump");
   ok((await txt(p, "#recDayTitle")) === "11月9日（月）" && jump === "11/5（木） 記録のある日" && !(await p.locator("#rec2Jump .chip-btn.next").count()), "① 11/9: 11/5 before, none after (11/10 is the next day)", jump);
 
-  // ② the day as words (copied, with no share sheet)
-  await p.click("#rec2DayShare"); await wait(p, 500);
-  const words = await p.evaluate(() => navigator.clipboard.readText());
-  ok(words.startsWith("11月9日（月）の記録\n\n【食事】 合計 800 kcal\n・夕食 カレー 800 kcal\n\n【運動】 合計 30 分\n・ランニング") && words.includes("【勉強】 合計 1 時間\n・科目なし 60 分 英語") && (await toast(p)).includes("文字でコピーしました"), "② the day as words", words);
-  await p.click("#recDayNext"); await wait(p);
-  await p.click("#rec2DayShare"); await wait(p, 500);
-  const w2 = await p.evaluate(() => navigator.clipboard.readText());
-  ok(w2.includes("【日記】\nきょうはラーメン") && w2.includes("【家計簿】 支出 980 円\n・食費 ラーメン 980 円") && w2.endsWith("【完了したToDo】 1 件\n✓ ラーメン屋を予約"), "② 日記 as written, 家計簿, the ToDos done", w2);
+  // ② the day as words, この日の記録を文字で送る: taken out at the user's call, 2026-12-15 (tools/REMOVED.md)
+  ok(!(await p.$("#rec2DayShare")) && !(await txt(p, "#sec-recday")).includes("文字で送る"), "② (taken out, 2026-12-15) no この日の記録を文字で送る");
   await p.click("#backBtn"); await wait(p, 700);
 
   // ③ the kinds of what was found

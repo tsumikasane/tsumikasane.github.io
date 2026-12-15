@@ -70,8 +70,8 @@ async function open(b, o = {}) {
   ok(!(await p.$("#dt7WoCopy")) && !(await p.locator('button:has-text("この日の運動を文字でコピー")').count()), "3. 運動's 「この日の運動を文字でコピー」: taken out since (2026-12-08)", await txt(p, "#part-workout"));
   await part(p, "weight");
   ok(await p.locator('#dt8Week button:has-text("文字でコピー")').count() === 1, "3. からだ's 週のまとめ's 「文字でコピー」 kept", await txt(p, "#dt8Week"));
-  ok(await p.evaluate(() => ["rec2DayShare", "rec9DayPic"].map((id) => document.getElementById(id)?.textContent.trim()).join("／")) === "この日の記録を文字で送る／この日の記録を画像で送る",
-    "3. 記録's 「この日の記録を文字で送る」「この日の記録を画像で送る」 kept");
+  ok(await p.evaluate(() => ["rec2DayShare", "rec9DayPic"].every((id) => !document.getElementById(id))),
+    "3. 記録's 「この日の記録を文字で送る」「この日の記録を画像で送る」: taken out since (2026-12-15)");
   ok(J(await ls(p, "meals")) === J(MEALS), "3. the 食事 as they were");
   ok(!p.errs.length && !p.real.length, "3. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 

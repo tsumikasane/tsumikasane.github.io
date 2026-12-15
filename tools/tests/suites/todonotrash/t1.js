@@ -1,8 +1,8 @@
 // ToDo (the user's call, 2026-12-09: 「Todoのその他の「最近削除したToDo」を削除して」): その他 has no 「最近削除したToDo
 // （…）」, though two ToDos were deleted (in 最近削除した項目), nor with a list chosen; its others kept. The deleted ones
 // kept: 記録's 最近削除した項目 has them (a meal deleted too), one put back (戻す) is in the list again, and a ToDo deleted
-// now goes there as well. 最近削除したToDo itself, as a deleted ToDo's block on つみかさね opens it: the ToDos alone. No
-// sideways scroll at 320 wide; no errors; the real notification server never asked
+// now goes there as well. (最近削除したToDo itself, the ToDos alone, from a deleted ToDo's block on つみかさね: taken out with
+// its 最近削除したToDoで見る, 2026-12-15; 最近削除した項目 has them all, none lit.) No sideways scroll at 320 wide; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { URL0, P, phone, seed } = require("./lib");
 let fails = 0;
@@ -79,10 +79,12 @@ async function device(b, width = 393) {
   m = await menu(p);
   ok(noBin(m), "5. still no 最近削除したToDo in その他", m.items);
 
-  // 6. 最近削除したToDo itself, as a deleted ToDo's block on つみかさね opens it (最近削除したToDoで見る): the ToDos alone
-  await p.evaluate(() => { const o = document.getElementById("tsumiOpen"); o.dataset.trash = "todos"; o.dataset.mark = "todos/x2"; o.click(); }); await wait(p, 800);
+  // 6. 最近削除したToDo (the ToDos alone), as a deleted ToDo's block opened it, taken out with its 最近削除したToDoで見る at the
+  // user's call, 2026-12-15 (tools/REMOVED.md): 記録's 最近削除した項目 has them all, the meal too, none lit
+  await p.evaluate(() => document.getElementById("trashBtn").click()); await wait(p, 800);
   t = await bin(p);
-  ok(t.shown && t.what === "最近削除したToDo" && ["宿を予約する", "英単語 50語"].every((w) => t.rows.some((r) => r.includes(w))) && !t.rows.some((r) => r.includes("カレー")), "6. 最近削除したToDo from a deleted ToDo's block: the ToDos alone", t);
+  ok(t.shown && t.what === "最近削除した項目" && ["宿を予約する", "英単語 50語", "カレー"].every((w) => t.rows.some((r) => r.includes(w))) && !(await p.$("#trashList li.marked")),
+    "6. 最近削除した項目: the ToDos and the meal, none lit (最近削除したToDo alone: taken out, 2026-12-15)", t);
   ok(!p.errs.length && !p.real.length, "6. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // 7. 320 wide: no 最近削除したToDo, no sideways scroll

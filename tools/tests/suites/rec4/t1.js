@@ -136,7 +136,7 @@ const DATA = {
   ok((await txt(p, "#recDayTitle")) === "11月13日（金）", "⑩ not a short one");
   // ⑧ a day with only a goal achieved: its records are that
   await p.click("#recDayPrev"); await wait(p, 400);
-  ok((await txt(p, "#recDayTitle")) === "11月12日（木）" && (await txt(p, "#recDayBody .rec4-goals")) === "「文法」を達成（「TOEIC 800点」のマス）" && (await p.locator("#recDayBody .card.empty").count()) === 0 && await p.isVisible("#rec2DayShare"), "⑧ a goal's day: not 記録はありません", await txt(p, "#recDayBody"));
+  ok((await txt(p, "#recDayTitle")) === "11月12日（木）" && (await txt(p, "#recDayBody .rec4-goals")) === "「文法」を達成（「TOEIC 800点」のマス）" && (await p.locator("#recDayBody .card.empty").count()) === 0, "⑧ a goal's day: not 記録はありません", await txt(p, "#recDayBody"));
   ok(await p.isHidden("#rec4DayStairs") === false && (await txt(p, "#rec4DayStairsText")) === "つみかさねの階段でこの日を見る（1 こ）", "⑨ its one block", await txt(p, "#rec4DayStairsText"));
   await p.click("#recDayPrev"); await wait(p, 400);
   ok((await txt(p, "#recDayTitle")) === "11月11日（水）", "the day before it", await txt(p, "#recDayTitle"));
