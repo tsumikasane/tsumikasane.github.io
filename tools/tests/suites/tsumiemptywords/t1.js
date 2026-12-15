@@ -1,10 +1,10 @@
 // つみかさね's words while there is no record (the user's call, 2026-12-09): 「つみあげるページの「記録すると、ここにブロックが
 // 積みあがります」の文言を削除して」 (つみかさね's page, the only place they were). With no record: the page without them, and
 // no room left where they were (the stairs at the card's top); light, dark, 320 wide; nothing out sideways. Kept: the
-// stairs, their 「まだブロックがありません。」 for a screen reader, 「つみあげるのページで記録する」 (pressed, つみあげる). With
-// records: the blocks stacked as before, the words not there either; the records as they were. The words a block not yet
-// done says (「完了すると、ここに積みあがります」「チェックすると、ここに積みあがります」) kept. No errors; the real notification
-// server never asked. The records are made up
+// stairs, their 「まだブロックがありません。」 for a screen reader. With records: the blocks stacked as before, the words not
+// there either; the records as they were. (「つみあげるのページで記録する」 and the words a block not yet done said were
+// taken out later, 2026-12-15: tsuminorecordlink, tsumighostwords.) No errors; the real notification server never asked.
+// The records are made up
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -45,21 +45,14 @@ const look = (p) => p.evaluate((W) => {
     wide: document.documentElement.scrollWidth > innerWidth,
   };
 }, WORDS);
-const empty = (s) => s.tab === "tsumi" && !s.words && !s.line && s.first === "tsumiBody" && Math.abs(s.gap) <= 1 && s.stairs > 40 && s.said === "まだブロックがありません。" && s.rec === 1 && !s.wide;
+const empty = (s) => s.tab === "tsumi" && !s.words && !s.line && s.first === "tsumiBody" && Math.abs(s.gap) <= 1 && s.stairs > 40 && s.said === "まだブロックがありません。" && s.rec === 0 && !s.wide;
 (async () => {
   const b = await chromium.launch();
   // ---- 1. light, no record at all
   let p = await device(b);
   await seed(p, {}, "tsumi"); await wait(p, 1200);
   let s = await look(p);
-  ok(empty(s), "1. light, no record: つみかさね without the words nor their line, the stairs at the card's top; the stairs, 「まだブロックがありません。」 and 「つみあげるのページで記録する」 kept", s);
-  // 2. 「つみあげるのページで記録する」 pressed: つみあげる
-  await p.click('#sec-tsumi button:has-text("つみあげるのページで記録する")'); await wait(p, 900);
-  const tab = await p.evaluate(() => document.documentElement.dataset.tab);
-  ok(tab === "home", "2. 「つみあげるのページで記録する」 pressed: つみあげる", tab);
-  // 4. the words a block not yet done says, kept
-  const page = await p.evaluate(() => fetch(location.pathname).then((r) => r.text()));
-  ok(page.includes("完了すると、ここに積みあがります") && page.includes("チェックすると、ここに積みあがります"), "4. a block not yet done: 「完了すると、ここに積みあがります」「チェックすると、ここに積みあがります」 kept");
+  ok(empty(s), "1. light, no record: つみかさね without the words nor their line, the stairs at the card's top; the stairs and 「まだブロックがありません。」 kept", s);
   ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 

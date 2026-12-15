@@ -5477,7 +5477,7 @@ ul.list > li.btn-row { padding: 0; }
    part itself, not inside it, so the date never breaks before its （曜日）) */
 .tsumi-tip .due-parts > .day { margin-inline-end: -.4em; }
 .tsumi-tip .when { display: block; overflow: hidden; color: var(--muted); }
-.tsumi-tip.none { min-height: 0; } /* no records yet: the way to record, not three empty lines */
+.tsumi-tip.none { min-height: 0; } /* no records yet: not three empty lines */
 /* the block's record opened; on a wide page right under the words it opens (the user's call: on a PC it was at the card's
    far end) */
 .tsumi-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: var(--space-3); }
@@ -23818,9 +23818,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // (▶ stops at the newest: it went on to the ★, taken out, the user's call)
     $("tsumiPrev").setAttribute("aria-disabled", String(!before)); $("tsumiNext").setAttribute("aria-disabled", String(!after));
     $("tsumiNext").setAttribute("aria-label", "次のブロック");
-    // none yet: the way to record, in place of a block's words (the user's call: a blank under the ★, with nowhere to go)
+    // none yet: nothing under the stairs, no room kept (its 「つみあげるのページで記録する」: taken out at the user's call,
+    // 2026-12-15, tsuminorecordlink)
     tip.classList.toggle("none", !n);
-    if (!n) { setChildren(tip, el("button", { type: "button", class: "link-btn", onclick: () => showTab("home") }, "つみあげるのページで記録する")); return; }
+    tip.closest(".tsumi-said").hidden = !n;
+    if (!n) { tip.replaceChildren(); return; }
     if (tsGhostKey && tsGhostIndex() < 0) tsGhostKey = null; // (its ToDo done, or gone)
     if (tsGhostKey) { sayTsumiGhost(); return; } // (その5 1)
     if (i < 0) { tip.replaceChildren(); return; }
@@ -24750,7 +24752,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       if (dayRows[0]) dayRows[0].dataset.day = d; // (その2 ⑧ a day to go to)
       ul.append(...dayRows);
     }
-    setChildren($("recList"), parts.length ? parts : el("div", { class: "card empty" }, narrowed ? `${rec3What(q)}に合う記録はありません。` : "まだ記録がありません。「つみあげる」から記録すると、ここに並びます。"));
+    // (none at all: nothing there, its words 「まだ記録がありません。「つみあげる」から記録すると、ここに並びます。」 taken out at
+    // the user's call, 2026-12-15, reclistnowords; none found: said so)
+    setChildren($("recList"), parts.length ? parts : narrowed ? el("div", { class: "card empty" }, `${rec3What(q)}に合う記録はありません。`) : null);
     rec3AfterList(); // (その3 ① ② ③ ④)
     rec4AfterList(); // (その4 ① ② ③ ④)
     rec5AfterList(); // (その5 ③ ④ ⑤)
@@ -25375,7 +25379,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月15日 22:35"; // 54d7993a (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月15日 23:14"; // a530226a (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -30815,7 +30819,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("tsumiPrev").setAttribute("aria-disabled", "false"); $("tsumiNext").setAttribute("aria-disabled", String(j >= shown.length - 1));
     const when = gb.kind === "routine" ? "きょうのルーティーン" : !gb.due ? "きょうやる" : gb.due < todayKey ? `期限 ${shortDay(gb.due)}（すぎています）` : "期限はきょう";
     setChildren(tip, el("span", { class: "what" }, el("span", { class: "dot blk ghost", style: `--k: ${tsumiInk(gb.kind)}` }), el("strong", {}, v.label), " ", gb.kind === "routine" ? `まだの ${gb.left} 項目：${gb.text}` : gb.text),
-      el("span", { class: "when" }, el("span", { class: "due-parts" }, part(when), part(gb.kind === "routine" ? "チェックすると、ここに積みあがります" : "完了すると、ここに積みあがります"),
+      el("span", { class: "when" }, el("span", { class: "due-parts" }, part(when), // (「完了すると／チェックすると、ここに積みあがります」: taken out at the user's call, 2026-12-15, tsumighostwords)
         all.length > 1 ? part(`きょう積めるのは あと ${fmtN(all.length)} こ`) : null)));
     $("tsumiGhostDo").hidden = gb.kind !== "todo";
     open.hidden = false; delete open.dataset.trash; delete open.dataset.mark; delete open.dataset.edit;
