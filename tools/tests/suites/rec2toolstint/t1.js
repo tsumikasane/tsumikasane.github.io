@@ -3,7 +3,7 @@
 // the right). On each kind: btn tint, the accent's colour on its tint, as long as its words (日付へ移る with its calendar), 40
 // tall with a 44 reach, its words whole, none on another, the row to the left with 「○○のページを開く」 and 数でしぼる's row.
 // Pressed, as before: 古い順 ⇄ 新しい順, 日付へ移る's date field under the whole capsule (a day picked, its row lit), the
-// kind's 多い順 ⇄ 日付の順にもどす (古い順にする put away meanwhile). A kind with one day of records: no row, as before. The
+// kind's 多い順 ⇄ 日付の順にもどす (古い順にする put away meanwhile, its place kept: the button pressed stays where it is). A kind with one day of records: no row, as before. The
 // same at 320 wide, dark. No sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
@@ -64,7 +64,9 @@ const look = async (p) => {
           && document.elementFromPoint(r.left + 3, r.top + r.height / 2) === want && document.elementFromPoint(r.right - 3, r.top + r.height / 2) === want };
     };
     const row = document.getElementById("rec2Tools");
-    const bs = [...row.querySelectorAll("label, button")].filter((x) => x.getClientRects().length).map(box);
+    // (one put away with its place kept, visibility: hidden, is not among them: kept, below)
+    const all = [...row.querySelectorAll("label, button")].filter((x) => x.getClientRects().length), away = all.filter((x) => getComputedStyle(x).visibility === "hidden");
+    const bs = all.filter((x) => !away.includes(x)).map(box);
     let overlap = 0, tight = 0;
     for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) {
       const a = bs[i], c = bs[j], sameLine = Math.abs(a.top - c.top) < 2;
@@ -78,6 +80,7 @@ const look = async (p) => {
       aligned: !!page && firstLeft !== null && Math.abs(firstLeft - page.left) <= 1 && low.length > 0 && Math.abs(firstLeft - Math.min(...low.map((r) => r.left))) <= 1,
       under: bs.length && low.length ? Math.min(...low.map((r) => r.top)) - Math.max(...bs.map((b) => b.bottom)) : null,
       wrapped: !!row.querySelector(".rec6-orders"),
+      kept: away.map((x) => { const r = x.getBoundingClientRect(); return { text: x.textContent.trim(), w: Math.round(r.width), hit: document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === x }; }),
       note: document.getElementById("recListNote")?.textContent.replace(/\s+/g, " ").trim(), days: [...document.querySelectorAll("#recList li[data-day]")].map((li) => li.dataset.day),
       wide: document.documentElement.scrollWidth > innerWidth };
   });
@@ -142,14 +145,19 @@ async function everyKind(p, tag, skip) {
   ok(lim.min === "2026-12-08" && lim.max === today, "393: 選べる日は、いちばん古い記録の日からきょうまで（前のとおり）", lim);
   await p.fill("#rec2Go", "2026-12-10"); await wait(p, 500);
   ok(await p.evaluate(() => document.querySelector('#recList li[data-day="2026-12-10"]')?.classList.contains("rec2-lit") && document.querySelectorAll("#recList li.rec2-lit").length === 1), "393: 日付を選ぶと、その日の記録へ移って色が付く（前のとおり）");
-  // the kind's 多い順 ⇄ 日付の順にもどす; 古い順にする put away meanwhile
+  // the kind's 多い順 ⇄ 日付の順にもどす; 古い順にする put away meanwhile, its place kept (since 2026-12-15: the button pressed
+  // jumped a place to the left under the finger as 古い順にする went)
+  const rank0 = g.bs[2];
+  ok(!g.kept.length, "393: 押す前は、隠れているボタンはない", g.kept);
   await p.click("#rec6RankBtn"); await wait(p, 500);
   g = await look(p);
   ok(same(texts(g), ["日付へ移る", "日付の順にもどす"]) && g.bs.every((x) => capsule(x, g)) && g.aligned && !g.overlap && !g.tight, "393: 「長い順にする」を押すと「日付の順にもどす」になり、「古い順にする」は引っこむ（薄緑のまま）", { bs: g.bs, aligned: g.aligned });
+  ok(g.kept.length === 1 && g.kept[0].text === "古い順にする" && !g.kept[0].hit && g.kept[0].w > 40 && Math.abs(g.bs[1].left - rank0.left) <= 1 && Math.abs(g.bs[1].top - rank0.top) <= 1,
+    "393: 「古い順にする」は場所を取ったまま見えず・押せず、押したボタンは同じところにある（指の下から動かない）", { kept: g.kept, was: [rank0.left, rank0.top], now: [g.bs[1]?.left, g.bs[1]?.top] });
   ok(g.days[0] === "2026-12-10", "393: 長い順に並ぶ（働きは前のとおり）", g.days);
   await p.click("#rec6RankBtn"); await wait(p, 500);
   g = await look(p);
-  ok(same(texts(g), ["日付へ移る", "古い順にする", "長い順にする"]) && g.days[0] === "2026-12-13", "393: 「日付の順にもどす」で元に戻る", { bs: texts(g), days: g.days });
+  ok(same(texts(g), ["日付へ移る", "古い順にする", "長い順にする"]) && g.days[0] === "2026-12-13" && !g.kept.length && Math.abs(g.bs[2].left - rank0.left) <= 1, "393: 「日付の順にもどす」で元に戻る", { bs: texts(g), days: g.days, kept: g.kept });
   // ③ every kind
   await everyKind(p, "393");
   ok(!p.errs.length, "393: エラーなし", p.errs);

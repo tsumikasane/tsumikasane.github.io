@@ -4,7 +4,8 @@
 // timeline looked at there, drawn again there as the minute turns; 案C since 2026-12-10, tsumilinec: the one going on or
 // next big, the minutes to it, the others to come under it, those over on the band alone)
 // (家計簿's, 予算の残り's and バイト's tiles in one, お金, a whole row, since the user's call, 2026-12-10, homeokane: ② in its
-// バイト column and under the three, 「次のバイト」; its バイト column to 家計簿's バイト; お金 where 家計簿 was)
+// バイト column; its バイト column to 家計簿's バイト; お金 where 家計簿 was. 「次のバイト」 under the three taken out at the
+// user's call, 2026-12-13: ② sees it is not there)
 const { chromium } = require("playwright");
 const { URL0, P, at, phone, seed, T0 } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -48,9 +49,10 @@ const tileText = (p, key) => p.evaluate((key) => { const t = document.querySelec
   await p.click('.menu button[data-tab="home"]'); await p.waitForTimeout(700);
   ok(!(await p.$('.tile[data-tile="calendar"]')) && !!tl && ["14:00研究室いま・15:00まで", "15:00面談", "17:00カフェ〜22:00", "18:30サークル〜20:00", "終日レポート締め切り"].every((w) => tl.includes(w)) && !tl.includes("朝ゼミ"),
     "① no きょうの予定 (taken out); the plans in きょうのタイムライン (研究室 going on, big; 朝ゼミ over, on the band alone): " + tl);
-  // ② バイト (お金's バイト column and 「次のバイト」 under the three, since 2026-12-10)
+  // ② バイト (お金's バイト column, since 2026-12-10; 「次のバイト」 under the three taken out at the user's call, 2026-12-13,
+  // tools/REMOVED.md, homeokanenoshift: not there)
   const job = await tileText(p, "okane");
-  ok(job && job.includes("バイト10,800円") && job.includes("11月分の見込み") && job.includes("次のバイトきょう17:00〜22:00") && /1年の目安まであと1,019,200/.test(job), "② バイト (in お金): " + job);
+  ok(job && job.includes("バイト10,800円") && job.includes("11月分の見込み") && !job.includes("次のバイト") && !job.includes("17:00〜22:00") && /1年の目安まであと1,019,200/.test(job), "② バイト (in お金; no 「次のバイト」): " + job);
   // ③ きょうの運動 (each row's 回数・強度 on its right, the run's 走り方 and a move's 「○回 × ○セット」, taken out at the
   // user's call, 2026-12-07, tools/REMOVED.md: the rows a check, the 部位 and the name; the form still filled from the menu)
   let mv = await tileText(p, "move");

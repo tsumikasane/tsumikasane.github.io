@@ -1,7 +1,8 @@
 // 記録を入れるとページの上に飛ぶ (the user's call, 2026-11-22), as a user would on an iPhone: Safari's own moves of the page
 // under a dialog played here (the page put at its top while it is open, and as it closes, the focus handed to the page's
 // first field and the page to the top), the place put back as it closes: a record through きょう's 記録 buttons (the
-// sheet), a 区分 of 食事 (its 記録画面); none put back when this app moved the page itself (つみかさね's ＋, 日記を書く); and
+// sheet), a 区分 of 食事 (its 記録画面), a 明細 of 家計簿 (its sheet, the focus handed to the form's 日付 as it goes); none put
+// back when this app moved the page itself (つみかさね's ＋, 日記を書く); and
 // 家計簿's form after a record, the cursor back in 金額 where it is in sight, the page left where it is where it isn't
 process.env.URL0 = process.env.URL0 || "http://localhost:8765/";
 const { chromium } = require("playwright");
@@ -41,6 +42,12 @@ const tap = async (p, sel) => {
 };
 // Safari's moves played: the page put at its top (the root scrolled, not through this app's own calls)
 const safariTop = (p) => p.evaluate(() => { document.scrollingElement.scrollTop = 0; return Math.round(scrollY); });
+// and as a dialog goes: the focus handed to the page's first field, where the page has one, and the page put at its top
+const safariClose = (p, dlg, sec) => p.evaluate(({ dlg, sec }) => document.getElementById(dlg).addEventListener("close", () => {
+  const f = [...document.querySelectorAll(`#${sec} input:not([type=radio]):not([type=checkbox]), #${sec} select, #${sec} textarea`)].find((x) => x.getClientRects().length) || null;
+  window.__first = f; if (f) window.__rawFocus.call(f); document.scrollingElement.scrollTop = 0;
+}, { once: true }), { dlg, sec });
+const closed = (p, dlg) => p.evaluate((dlg) => ({ open: document.getElementById(dlg).open, first: window.__first ? window.__first.id || window.__first.type : null, focused: !!window.__first && document.activeElement === window.__first, y: Math.round(scrollY) }), dlg);
 
 (async () => {
   const b = await chromium.launch();
@@ -66,8 +73,8 @@ const safariTop = (p) => p.evaluate(() => { document.scrollingElement.scrollTop 
   ok(!(await p.evaluate(() => document.getElementById("daySheet").open)) && (await ys(p)) > 300 && at1 !== null && Math.abs(at1 - at0) <= 40, "① the sheet gone, the page where it was (the button where it was on the screen)", [y0, await ys(p), at0, at1]);
 
   // ② 食事's 夕食, down the page: its 記録画面, one from the history put in, the page moved under it; as the screen goes, the
-  // focus handed to the page's first field (the date at the top) and the page to its top: the page where it was, the
-  // field let go
+  // page to its top (食事 has no field on its page since its date became a wheel's button: the focus is handed to
+  // none there; with a field, ②b): the page where it was
   await p.evaluate((P) => localStorage.setItem(P + "dietPart", "meal"), P);
   await p.goto(URL0 + "#diet"); await p.reload(); await p.waitForTimeout(1200);
   y0 = await mid(p, '#mealSlots button[data-slot="夕食"]'); await p.waitForTimeout(300);
@@ -78,16 +85,31 @@ const safariTop = (p) => p.evaluate(() => { document.scrollingElement.scrollTop 
   await p.click("#mealRecHistList .mr-h-add >> nth=0"); await p.waitForTimeout(500);
   ok((await ls(p, "meals")).some((m) => m.date === DAY && m.slot === "夕食"), "② one put in");
   await safariTop(p);
-  await p.evaluate(() => document.getElementById("mealRec").addEventListener("close", () => {
-    const f = [...document.querySelectorAll("#sec-diet input")].find((x) => x.getClientRects().length);
-    window.__first = f; window.__rawFocus.call(f); document.scrollingElement.scrollTop = 0;
-  }, { once: true }));
+  await safariClose(p, "mealRec", "sec-diet");
   await p.click("#mealRecFoot button >> nth=-1"); await p.waitForTimeout(1200);
-  const after = await p.evaluate(() => ({ open: document.getElementById("mealRec").open, first: window.__first?.type, focused: document.activeElement === window.__first, y: Math.round(scrollY) }));
+  let after = await closed(p, "mealRec");
   at1 = await onScreen(p, '#mealSlots button[data-slot="夕食"]');
   // (the card above, the day's kcal, grew with the one put in: 夕食 stays where it was on the screen, as the page goes down by as much)
-  ok(!after.open && after.first === "date" && after.y > 300 && at1 !== null && Math.abs(at1 - at0) <= 2, "② the screen gone, the page where it was (夕食 where it was on the screen)", [y0, after, at0, at1]);
-  ok(!after.focused, "② the field the focus was handed to let go of it", after);
+  ok(!after.open && after.y > 300 && at1 !== null && Math.abs(at1 - at0) <= 2, "② the screen gone, the page where it was (夕食 where it was on the screen)", [y0, after, at0, at1]);
+  ok(!after.focused, "② no field left holding the focus", after);
+
+  // ②b 家計簿の明細, far down the page: its sheet (明細を編集), the page moved to its top under it; closed with キャンセル, the
+  // focus handed to the page's first field (the form's 日付, at the top) and the page to its top: the page where it
+  // was, the field let go
+  await p.goto(URL0 + "#money"); await p.reload(); await p.waitForTimeout(1200);
+  const ROW = '#exList .row-link[data-edit="e6-0"]';
+  y0 = await mid(p, ROW); await p.waitForTimeout(300);
+  at0 = await onScreen(p, ROW);
+  ok(y0 > 300, "②b a 明細 down the page", y0);
+  await tap(p, ROW); await p.waitForTimeout(600);
+  ok(await p.evaluate(() => document.getElementById("daySheet").open && document.getElementById("sheetTitle").textContent.trim() === "明細を編集"), "②b its sheet");
+  ok((await safariTop(p)) === 0, "②b the page moved to its top under it");
+  await safariClose(p, "daySheet", "sec-money");
+  await tap(p, "#sheetCancel"); await p.waitForTimeout(1200);
+  after = await closed(p, "daySheet");
+  at1 = await onScreen(p, ROW);
+  ok(!after.open && after.first === "exDate" && after.y > 300 && at1 !== null && Math.abs(at1 - at0) <= 2, "②b the sheet gone, the page where it was (the 明細 where it was on the screen)", [y0, after, at0, at1]);
+  ok(!after.focused, "②b the field the focus was handed to let go of it", after);
 
   // ③ つみかさね's ＋, 日記を書く: the page this app opened is at its top, not put back to つみかさね's place
   await p.goto(URL0 + "#tsumi"); await p.reload(); await p.waitForTimeout(1500);

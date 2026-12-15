@@ -165,6 +165,12 @@ body {
    sideways pull doesn't stretch it */
 html, body { overflow-x: clip; overscroll-behavior-x: none; }
 @supports not (overflow: clip) { html { overflow-x: hidden; } }
+/* the page's place is kept by this app itself where the browser's own keeping of it (scroll anchoring) threw the page
+   about (Safari: the script puts own-place on the page there, and keeps the place as a button is pressed) */
+html.own-place, html.own-place * { overflow-anchor: none; }
+/* room at the foot of the page, or of a sheet, that a press or a letter typed made shorter than where it is scrolled
+   to: a mark put as far down as it is to reach (the script: rooms) */
+.foot-room { position: absolute; left: 0; top: 0; width: 1px; height: 1px; pointer-events: none; }
 input, select, textarea, button { font: inherit; color: inherit; letter-spacing: inherit; }
 button { touch-action: manipulation; transition: opacity .2s; }
 :focus-visible { outline: 3px solid var(--focus) !important; outline-offset: 2px !important; }
@@ -1429,7 +1435,7 @@ button.card.stat { width: 100%; border: 0; font: inherit; color: inherit; text-a
 /* ヘルスケアの歩数 (2026-11-27): the URL to paste with コピー beside it, and the steps of the ショートカット */
 .step-link .flabel { display: block; margin: 0; }
 .step-link-url { display: flex; gap: 8px; align-items: center; }
-.step-link-url input { flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--fill); color: var(--fg); font: inherit; font-size: var(--t-foot); }
+.step-link-url input { flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--fill); color: var(--fg); font: inherit; font-size: max(16px, var(--t-foot)); } /* (16px: smaller, an iPhone zooms the page in as the field is tapped, 2026-12-15) */
 .step-link-how { margin: 0; padding-inline-start: 1.3em; display: grid; gap: 6px; font-size: var(--t-sub); line-height: 1.45; }
 .step-link-last { margin: 0; font-weight: 600; } /* (five periods since 1週間 came, 2026-11-27: each on one line) */
 .chart .axis-wd { font-size: 12px; } /* (a week's: each day's weekday under its date) */
@@ -2338,7 +2344,7 @@ details.bt3-ask > summary { min-height: 48px; display: flex; align-items: center
 .bt4-adv-x { width: 32px; height: 32px; min-width: 32px; min-height: 32px; margin: -6px 0; color: var(--muted); }
 .bt4-adv-open { justify-self: start; min-height: 36px; }
 .bt4-adv-form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 2px; }
-.bt4-adv-form input { min-height: 40px; min-width: 0; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background-color: var(--surface); color: var(--fg); font: inherit; }
+.bt4-adv-form input { min-height: 40px; min-width: 0; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background-color: var(--surface); color: var(--fg); font: inherit; font-size: max(16px, 1em); }
 .bt4-adv-form input[type="number"] { flex: 0 1 7em; text-align: right; font-variant-numeric: tabular-nums; }
 .bt4-adv-form input[type="date"] { flex: 0 1 10em; }
 /* (その5 ② 有給を使った日's card, .bt4-leave: taken out at the user's call, 2026-11-28, tools/REMOVED.md) */
@@ -2606,7 +2612,7 @@ a.bt17-app { text-decoration: none; }
 .mo2-year-none { margin: 0; padding: 4px var(--space-2) 14px; }
 /* 家計簿 その3 (⑩ 今週の支出: taken out, 2026-11-26) */
 .mo3-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 0 var(--space-2) 8px; }
-.mo3-tools select, .mo3-sel-acts select { flex: 0 1 auto; min-width: 0; min-height: 40px; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); font-size: var(--t-sub); }
+.mo3-tools select, .mo3-sel-acts select { flex: 0 1 auto; min-width: 0; min-height: 40px; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); font-size: max(16px, var(--t-sub)); }
 .mo3-tools .link-btn { min-height: 36px; }
 .mo3-tools .link-btn[aria-pressed="true"] { font-weight: 600; }
 .mo3-sel { display: grid; gap: 8px; margin: 0 var(--space-2) 8px; padding: 10px 12px; border-radius: 12px; background-color: var(--fill); font-size: var(--t-sub); }
@@ -3117,7 +3123,7 @@ dialog.td-photo-view::backdrop { background: rgba(0, 0, 0, .6); }
 #rec2Tools { flex-wrap: wrap; justify-content: flex-start; margin: 4px 0 0; padding: 0; }
 #rec2Tools .btn.tint { white-space: nowrap; }
 .rec2-go.btn.tint::after { content: none; }
-.rec2-go input { position: absolute; inset: -2px 0; width: 100%; height: calc(100% + 4px); opacity: 0; cursor: pointer; }
+.rec2-go input { position: absolute; inset: -2px 0; width: 100%; height: calc(100% + 4px); opacity: 0; cursor: pointer; font-size: 16px; }
 ul.list li.rec2-lit { animation: rec2-lit 2.4s ease; }
 @keyframes rec2-lit { 0%, 60% { background: var(--accent-fill); } 100% { background: transparent; } }
 @media (prefers-reduced-motion: reduce) { ul.list li.rec2-lit { animation: none; outline: 2px solid var(--accent); outline-offset: -2px; } }
@@ -3135,7 +3141,8 @@ ul.list li.rec3-on { background: color-mix(in srgb, var(--accent) 16%, var(--sur
 .rec3-tools { flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin: 4px 0 8px; padding: 0; }
 .rec3-tools .btn.tint { white-space: nowrap; }
 .rec3-num { display: flex; align-items: center; gap: 6px; margin: -6px 0 2px; padding: 0 var(--space-2); font-size: var(--t-sub); }
-.rec3-num input { width: 6.5em; min-height: 40px; padding: 4px 8px; border: 1px solid var(--separator); border-radius: 10px; background: var(--surface); color: var(--fg); font: inherit; font-variant-numeric: tabular-nums; }
+/* (letters of 16px: under that an iPhone zooms the page in as the field is tapped; as wide as with the smaller ones) */
+.rec3-num input { width: calc(6.5 * var(--t-sub)); min-height: 40px; padding: 4px 8px; border: 1px solid var(--separator); border-radius: 10px; background: var(--surface); color: var(--fg); font: inherit; font-size: max(16px, 1em); font-variant-numeric: tabular-nums; }
 .rec3-sug { display: flex; gap: 6px; overflow-x: auto; margin-top: calc(-1 * var(--space-1)); padding: 2px var(--space-2); scrollbar-width: none; }
 .rec3-sug::-webkit-scrollbar { display: none; }
 .rec3-sug .chip-btn { flex: none; min-height: 34px; background: var(--fill); box-shadow: none; white-space: nowrap; }
@@ -3150,7 +3157,7 @@ ul.list li.rec3-none { min-height: 36px; font-size: var(--t-foot); color: var(--
 /* 記録 その4 (2026-11-14). ① the days' fields; ② the days between, over the list and at each day's end; ③ the table's
    button; ④ the words found, marked; ⑤ the day's photos; ⑥ its weather in the line under its date; ⑦ ⑧ its plans and
    goals as its other groups; ⑩ the day sliding in as it is swiped to */
-.rec4-span input { width: auto; min-width: 0; flex: 0 1 11em; }
+.rec4-span input { width: auto; min-width: 0; flex: 0 1 calc(11 * var(--t-sub)); }
 .rec4-gaps { margin-top: 2px; }
 ul.list.rec-list > li.dayhead .rec4-gap { font-weight: 400; color: var(--muted); }
 mark.rec4-hit { padding: 0 1px; border-radius: 3px; background: color-mix(in srgb, var(--accent) 24%, transparent); color: inherit; }
@@ -3794,7 +3801,7 @@ ul.list.td23-rows > li { justify-content: space-between; gap: 12px; }
 .td23-fab { position: fixed; z-index: 28; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(var(--tabbar) + max(12px, env(safe-area-inset-bottom, 0px)) + 16px); display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: var(--accent-fill); color: var(--accent-ink); box-shadow: var(--shadow); cursor: pointer; }
 .td23-fab[hidden] { display: none; }
 .td23-fab .icon { width: 28px; height: 28px; }
-body.td23-fab-on #sec-todo { padding-bottom: 72px; }
+body.td23-fab-pad #sec-todo { padding-bottom: 72px; } /* (its room stays while it is out of the way for a sheet, a message or the keyboard: the page got shorter by it, and moved, 2026-12-15) */
 /* (ToDo's 完了, from the bar at the foot) those done alone: no tabs, no cards over them */
 #sec-todo.td-done-part > :is(.card:not(#todoList), .td4-view-bar, #todoTabs) { display: none !important; }
 .td-x.td23-move { color: var(--c-workout, var(--accent)); }
@@ -4755,7 +4762,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .m-time-sum strong { font-size: 20px; font-variant-numeric: tabular-nums; }
 .m-time-top { margin: 0; }
 .m-time-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; font-size: var(--t-sub); }
-.m-time-row select { min-height: 36px; max-width: 60%; border: 0; border-radius: 8px; background: var(--fill); color: var(--fg); font: inherit; padding: 0 8px; }
+.m-time-row select { min-height: 36px; max-width: 60%; border: 0; border-radius: 8px; background: var(--fill); color: var(--fg); font: inherit; font-size: max(16px, 1em); padding: 0 8px; }
 /* ③ なぜ: two fields */
 .m-why-form textarea { width: 100%; }
 /* ⑤ the days of the week to be reminded on */
@@ -5373,6 +5380,8 @@ ul.list > li.btn-row { padding: 0; }
 .sum-since { margin: 0; font-size: var(--t-sub); font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 /* each half stays whole, so a narrow line breaks after から rather than inside a word */
 .sum-since span { display: inline-block; }
+/* (a list's note with nothing found: its line kept, the field under it typed in not moved up by a letter) */
+.rec-note-keep:empty::before { content: "\200b"; }
 /* ○○のページを開く, a light green capsule (the user's call, 2026-12-14: 案B, on every kind's list; green words till then) */
 .rec-page { margin: 8px 0 4px; }
 .sum-card { padding: 12px var(--space-2) var(--space-2); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -6575,7 +6584,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 .goal-six-bar[hidden] { display: none; }
 .goal-tag-row .chip-btn { background: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
 .goal-sort { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-size: var(--t-foot); color: var(--muted); }
-.goal-sort select { min-height: 32px; border: 0; border-radius: 8px; background: var(--surface); color: var(--fg); font: inherit; font-size: var(--t-sub); padding: 0 8px; }
+/* (letters of 16px at the least in a field, here and in the like: under it an iPhone zooms the page in as the field is tapped, and leaves it so, 2026-12-15) */
+.goal-sort select { min-height: 32px; border: 0; border-radius: 8px; background: var(--surface); color: var(--fg); font: inherit; font-size: max(16px, var(--t-sub)); padding: 0 8px; }
 .goal-sort-note { margin: 0; text-align: end; }
 .goal .goal-tag { align-self: flex-start; width: fit-content; padding: 1px 8px; border-radius: 999px; background: var(--fill); color: var(--muted); font-size: var(--t-foot); font-weight: 600; }
 .goal .goal-ms { font-size: var(--t-foot); color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -6717,7 +6727,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 #sec-goal.gs-off-notes #goalNotesAll { display: none !important; } /* (points: ごほうびポイント, taken out 2026-11-30) */
 .goal-show-list { gap: 0; padding-top: 4px; padding-bottom: 4px; }
 .m-toc { display: flex; justify-content: flex-end; margin: 0 0 var(--space-1); }
-.m-toc select { min-height: 36px; max-width: 100%; border: 0; border-radius: 10px; background: var(--surface); color: var(--accent); font: inherit; font-size: var(--t-sub); font-weight: 600; padding: 0 10px; }
+.m-toc select { min-height: 36px; max-width: 100%; border: 0; border-radius: 10px; background: var(--surface); color: var(--accent); font: inherit; font-size: max(16px, var(--t-sub)); font-weight: 600; padding: 0 10px; }
 #mRoot .group-head { scroll-margin-top: 72px; }
 .goal .goal-chain, .goal .goal-crit { font-size: var(--t-foot); color: var(--muted); }
 .goal .goal-crit.ok { color: var(--c-goal); font-weight: 600; }
@@ -6844,7 +6854,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 .gpk-acts .chip-btn { background: var(--fill); box-shadow: none; }
 .gpk-acts .chip-btn.danger:not(:disabled) { color: var(--warn); }
 .gpk-acts .chip-btn:disabled { opacity: .45; cursor: default; }
-.gpk-tag { min-height: 36px; padding: 0 10px; border: 0; border-radius: 18px; background: var(--fill); color: var(--fg); font: inherit; font-size: var(--t-sub); }
+.gpk-tag { min-height: 36px; padding: 0 10px; border: 0; border-radius: 18px; background: var(--fill); color: var(--fg); font: inherit; font-size: max(16px, var(--t-sub)); }
 .gpk-tag:disabled { opacity: .45; }
 .goal-list.picking .goal { opacity: .7; transition: opacity .15s; }
 .goal-list.picking .goal.picked { opacity: 1; box-shadow: inset 0 0 0 3px var(--accent); }
@@ -7031,7 +7041,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 .g16-ideas li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; padding: 6px 0; font-size: var(--t-sub); }
 .g16-ideas li + li { border-top: .5px solid var(--separator); }
 .g16-ideas .text { overflow-wrap: anywhere; }
-.g16-ideas .gpk-tag { min-height: 32px; font-size: var(--t-foot); }
+.g16-ideas .gpk-tag { min-height: 32px; font-size: max(16px, var(--t-foot)); }
 .g16-ideas .link-btn { min-height: 28px; font-size: var(--t-foot); }
 .m-note-cnt { display: grid; gap: 4px; }
 .m-note-cnt[hidden] { display: none; }
@@ -11106,6 +11116,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // このまま使う puts the note away in this browser
   const appleTouch = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const asApp = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  // Safari, there and on a Mac: the page's place is kept by this app itself in it (the page's place as a button is pressed, below)
+  const ownPlace = appleTouch || (/AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Android/.test(navigator.userAgent));
   function renderBrowserNote() {
     let ok = false;
     try { ok = !!localStorage.getItem(LS_PREFIX + "browserNoteOk"); } catch {}
@@ -11184,6 +11196,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
   }
 
+  // a press handed on from one button to another (the ＋ at the foot of ToDo to the ＋ at its top): as it came, by a
+  // finger or by a key. Handed on with click() it looked like a key's, so the sheet it opened gave the focus back to the
+  // button at the top as it closed, and the page went up to it (the user's call, 2026-12-15: a button pressed moved
+  // the page to its top)
+  function pressOn(to, ev) { to?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window, detail: ev?.detail ?? 0 })); }
+
   // ---------- the page's place under a dialog (iPhone, iPad) ----------
   // a record put in moved the page to its top or near it (the user's call, 2026-11-22): on an iPhone, Safari moves the page
   // under a dialog by itself, for the keyboard coming up for a field in it, or as the dialog goes, the focus handed to the
@@ -11193,7 +11211,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // field the focus was handed to that way lets go of it, and a dialog's own field lets go before the dialog closes, so
   // the keyboard goes down with it
   let pageMoves = 0, pagePlace = null, pageBackTimers = [];
+  let boxMoved = new WeakSet(); // (the sheets and other boxes that scroll by themselves which this app moved itself since a press: the page's place as a button is pressed, below)
+  let boxGlide = new WeakMap(), pageGlide = -1e9, setTop = null; // (when this app last set one of them, or the page, gliding; and a box's place put without being counted as this app's move)
   const pageScrollTo = window.scrollTo.bind(window);
+  // how far down the page the layout puts a thing, whatever moves it for a moment as it is drawn (a card coming in, a
+  // button pressed down): where it is drawn told the place a few px off while it moved
+  const layTop = (e) => { let y = 0; for (; e; e = e.offsetParent) y += e.offsetTop; return y; };
   function pageBackStop() { for (const t of pageBackTimers) clearTimeout(t); pageBackTimers = []; pagePlace = null; }
   // what is at the middle of the screen, by the nearest thing round it with an id (a list or card drawn anew keeps its
   // holder), and where it is on the screen: the page is put back with it there, the page under the dialog changed
@@ -11203,7 +11226,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       for (let e = document.elementFromPoint(innerWidth / 2, innerHeight * f); e && e !== document.body; e = e.parentElement) {
         const pos = getComputedStyle(e).position;
         if (pos === "fixed" || pos === "sticky" || e.matches("dialog")) break;
-        if (e.id) return { el: e, id: e.id, top: e.getBoundingClientRect().top };
+        if (e.id) return { el: e, id: e.id, top: layTop(e) - scrollY };
       }
     }
     return null;
@@ -11217,7 +11240,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       const f = document.activeElement;
       if (closed && f && f !== k.had && f.matches?.("input, select, textarea")) f.blur();
       const e = k.ref && (k.ref.el.isConnected ? k.ref.el : document.getElementById(k.ref.id));
-      const to = e && e.getClientRects().length ? Math.round(scrollY + e.getBoundingClientRect().top - k.ref.top) : k.y;
+      const to = e && e.getClientRects().length ? Math.round(layTop(e) - k.ref.top) : k.y;
       if (Math.abs(scrollY - to) > 1) pageScrollTo(0, to);
     };
     put();
@@ -11225,16 +11248,32 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const ms of [50, 150, 350, 700]) pageBackTimers.push(setTimeout(put, ms));
     pageBackTimers.push(setTimeout(pageBackStop, 1200));
   }
-  if (appleTouch) {
+  if (ownPlace) {
     // this app's own moves of the page, and its own focus on the page, counted: told apart from Safari's
     const counted = (o, name, moves) => {
       const f = o[name];
-      if (typeof f === "function") o[name] = function (...a) { const y = scrollY, r = f.apply(this, a); if (moves(this, a, y)) pageMoves++; return r; };
+      if (typeof f === "function") o[name] = function (...a) { const y = scrollY, was = document.activeElement, r = f.apply(this, a); if (moves(this, a, y, was)) pageMoves++; return r; };
     };
     const onPage = (e) => !(e instanceof Element) || !e.closest("dialog[open]");
-    for (const name of ["scrollTo", "scrollBy", "scroll"]) counted(window, name, () => true);
-    counted(Element.prototype, "scrollIntoView", (e, a, y) => onPage(e) && (scrollY !== y || a[0]?.behavior === "smooth"));
-    counted(HTMLElement.prototype, "focus", (e) => onPage(e));
+    const glides = (a) => a[0]?.behavior === "smooth";
+    const boxSet = (b, a) => { boxMoved.add(b); if (a && glides(a)) boxGlide.set(b, performance.now()); };
+    for (const name of ["scrollTo", "scrollBy", "scroll"]) counted(window, name, (o, a) => { if (glides(a)) pageGlide = performance.now(); return true; });
+    counted(Element.prototype, "scrollIntoView", (e, a, y) => {
+      for (let b = e.parentElement; b; b = b.parentElement) boxSet(b, a);
+      if (glides(a) && onPage(e)) pageGlide = performance.now();
+      return onPage(e) && (scrollY !== y || glides(a));
+    });
+    for (const name of ["scrollTo", "scrollBy", "scroll"]) counted(Element.prototype, name, (e, a) => { boxSet(e, a); return false; }); // (a sheet or a wheel, moved by this app)
+    // (the cursor left where it is: nothing moved. Put on another thing, the boxes round it may come along)
+    counted(HTMLElement.prototype, "focus", (e, a, y, was) => { if (was !== e && !a[0]?.preventScroll) for (let b = e.parentElement; b; b = b.parentElement) boxSet(b); return onPage(e) && was !== e; });
+    // a box's place set outright (a sheet to its top as its panel changes): this app's move too
+    const top = Object.getOwnPropertyDescriptor(Element.prototype, "scrollTop");
+    if (top?.set && top.configurable) {
+      setTop = top.set;
+      Object.defineProperty(Element.prototype, "scrollTop", { ...top, set(v) { boxMoved.add(this); setTop.call(this, v); } });
+    }
+  }
+  if (appleTouch) {
     const showModal = HTMLDialogElement.prototype.showModal, close = HTMLDialogElement.prototype.close;
     HTMLDialogElement.prototype.showModal = function (...a) {
       if (!document.querySelector("dialog[open]")) { pageBackStop(); pagePlace = { y: scrollY, ref: pageRef(), tab, moves: pageMoves, had: document.activeElement }; }
@@ -11246,6 +11285,259 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     };
     document.addEventListener("close", () => { if (!document.querySelector("dialog[open]")) pageBack(true); }, true);
     for (const t of ["touchstart", "pointerdown", "wheel", "keydown"]) document.addEventListener(t, () => { if (pageBackTimers.length && !document.querySelector("dialog[open]")) pageBackStop(); }, { capture: true, passive: true });
+  }
+
+  // ---------- the page's place as a button is pressed (Safari: iPhone, iPad, Mac) ----------
+  // a button pressed or a field tapped moved the page up or down, or back to its top, in many places (the user's call,
+  // 2026-12-15). Two things did. Safari began (27) to keep the page's place by itself as its content changes (scroll
+  // anchoring), and reckons that place from where things are drawn, moved or not: this app's cards moving in, as each
+  // press draws the whole page anew, threw it off, so it is turned off there (own-place, in the CSS). And with nothing
+  // keeping the place (so it was before 27 too), a press that changed what is above the thing pressed (a day picked in
+  // a calendar under that day's list) slid it away from under the finger. So the place is kept here: the thing pressed,
+  // or the nearest thing round it that is still there after the press with the same thing before it (a list or a card
+  // drawn anew keeps its holder), stays where it was on the screen, reckoned by where the layout puts it (layTop). In a
+  // sheet, or another box that scrolls by itself, the same: the thing stays where it was in the box (and the box where
+  // it was on the page). Not when this app moved the page or the box itself, or put the cursor in a field (pageMoves,
+  // boxMoved), another page showed or a dialog opened or closed (the place under a dialog, above), the cursor went into
+  // a field (the keyboard coming up), the page or the box moved by itself or by a finger meanwhile, or the thing pressed
+  // is in a bar that stays. And where what is above the thing got longer in sight, only as far as the place it grew
+  // stays in sight (grewAt): what a press opens above the thing pressed is not sent off the top. A page or a sheet
+  // near its foot that got shorter for a moment within the press (a chart taken out and drawn anew) was brought up by
+  // the browser and left there, longer again: it is put back too (cut). Chrome and Firefox keep the place well by
+  // themselves, and are left to
+  // A letter typed is kept the same way (typed), the field where it is: 目標の「目標やマスを探す」 took the cards above it
+  // away as it was searched, and the field went up from under the eyes. And where a press or a letter made the page
+  // or the sheet shorter than where it is scrolled to (家計簿の「明細を探す」: the list under it, shorter by a letter;
+  // 記録の「名前ごとに見る」, a list shorter by a press: the browser brought the page up to its new foot, and the thing
+  // down from under the finger, behind the keyboard), it is given room at its foot (rooms): the thing stays, and the
+  // room goes as the page is scrolled up or is longer again. Not for a field that got shorter itself (lines taken out
+  // of a メモ at a sheet's foot: the foot stays the foot), nor where the thing kept is out of sight (a page drawn
+  // anew, short: its foot is shown, not a screen of nothing)
+  let pressPlace = null, pressRaf = 0, pressUntil = 0;
+  const TYPED = "textarea, [contenteditable], input:not([type]), input[type=text], input[type=search], input[type=number], input[type=tel], input[type=url], input[type=email], input[type=password]";
+  // the room at the foot of a box (none: the page): the box reaches at least as far down as a mark put in it (to; 0:
+  // none). How much of a box is in sight, how long it is, and how far it can be scrolled
+  const rooms = new Map();
+  const viewOf = (box) => box ? box.clientHeight : innerHeight;
+  const longOf = (box) => box ? box.scrollHeight : document.documentElement.scrollHeight;
+  const farOf = (box) => Math.max(0, longOf(box) - viewOf(box));
+  function roomSet(box, to) {
+    let r = rooms.get(box);
+    if (to <= viewOf(box) + 0.5) to = 0; // (within what is in sight from its top: it is as long as that anyway)
+    if (r && (!r.el.isConnected || !to)) { r.el.remove(); rooms.delete(box); r = null; }
+    if (!to) return;
+    if (!r) { r = { el: el("div", { class: "foot-room", "aria-hidden": "true" }), to: 0 }; (box || document.body).append(r.el); rooms.set(box, r); }
+    r.to = to; r.el.style.top = (to - 1) + "px";
+  }
+  const roomOf = (box) => { const r = rooms.get(box); if (r && !r.el.isConnected) { rooms.delete(box); return 0; } return r ? r.to : 0; };
+  // no more of it than where the box is scrolled to needs: less as the box is scrolled up, none once it is as long
+  // by itself
+  function roomTrim(box) {
+    const to = roomOf(box);
+    if (!to) return;
+    if (longOf(box) > to + 0.5) { roomSet(box, 0); return; }
+    const need = Math.ceil((box ? box.scrollTop : scrollY) + viewOf(box));
+    if (need < to - 0.5) roomSet(box, need);
+  }
+  const isTextField = (e) => !!e?.matches?.("select, textarea, [contenteditable], input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]):not([type=file]):not([type=color])");
+  // a thing in a box that scrolls by itself (a sheet, a wheel; none: the page): how far down the box the layout puts
+  // it, and how far the box is scrolled
+  const boxTop = (e, box) => layTop(e) - (box ? layTop(box) : 0);
+  const boxY = (box) => box ? box.scrollTop : scrollY;
+  const hasRoom = (e) => e instanceof HTMLElement && e.getClientRects().length > 0;
+  const footOf = (e, box) => boxTop(e, box) + e.offsetHeight;
+  const before = (e) => { for (let s = e.previousElementSibling; s; s = s.previousElementSibling) if (hasRoom(s)) return s; return null; }; // (the nearest thing before one in its holder that takes room)
+  // those before a thing in its holder that take room, and the thing: how far down each is
+  const topsTo = (e, box) => { const t = []; for (let s = e.parentNode.firstElementChild; s && s !== e; s = s.nextElementSibling) if (hasRoom(s)) t.push(boxTop(s, box)); t.push(boxTop(e, box)); return t; };
+  // a thing and those round it, up to its box (none: the page)
+  const chainUp = (e, box) => { const c = []; for (; e && e !== box && e !== document.body && e !== document.documentElement; e = e.parentElement) if (e instanceof HTMLElement) c.push({ el: e, par: e.parentNode, prev: e.previousElementSibling }); return c; };
+  // the bar that stays at the top of the page, or of the sheet: how far down it reaches (what is under it is out of sight)
+  const barUnder = (box) => {
+    const bar = !box ? $("navbar") : box === sheetEl ? $("sheetHead") : null;
+    return bar && hasRoom(bar) ? Math.max(0, bar.getBoundingClientRect().bottom - (box ? box.getBoundingClientRect().top : 0)) : 0;
+  };
+  // what tells a thing from the others of its kind once a press has drawn it anew (most lists are, whole, at every
+  // press): its record's id on it (data-…), or a button's words. With those of its kind before it, in order (seqTo),
+  // the one in its place after the press is found (twinOf): the same thing after the same things, so not a row put
+  // elsewhere in its list, nor a day of a calendar turned to another month
+  function keyOf(e) {
+    const a = [...e.attributes].filter((x) => x.name.startsWith("data-") && x.value);
+    if (a.length) return { sel: e.localName + a.map((x) => `[${x.name}]`).join(""), id: a.map((x) => x.value).join("\n") };
+    const words = e.localName === "button" ? e.textContent.trim() : "";
+    return words ? { sel: "button" + [...e.classList].map((c) => "." + CSS.escape(c)).join(""), id: words } : null;
+  }
+  function seqTo(e, key, box) {
+    const out = [];
+    for (const m of (box || document).querySelectorAll(key.sel)) { if (m === e) return out.join("\n\n"); if (hasRoom(m)) out.push(keyOf(m)?.id ?? ""); }
+    return null;
+  }
+  function twinOf(x, box) {
+    if (!x.key || x.seq === null || (x.tries = (x.tries || 0) + 1) > 3) return null;
+    let tw = null;
+    for (const m of (box || document).querySelectorAll(x.key.sel)) if (hasRoom(m) && keyOf(m)?.id === x.key.id) { if (tw) return null; tw = m; }
+    return tw && seqTo(tw, x.key, box) === x.seq ? tw : null;
+  }
+  // where a box is, and the things of the press in it: how far down each is with those before it in its holder (told
+  // where the holder got longer by: grewAt), the foot of the one before it (wentDown), and what it is told by (keyOf)
+  function pressTops(lv) {
+    lv.y = boxY(lv.box);
+    for (const x of lv.chain) {
+      const pv = before(x.el);
+      x.tops = topsTo(x.el, lv.box);
+      x.top = x.tops[x.tops.length - 1];
+      x.foot = pv ? footOf(pv, lv.box) : null;
+      x.key = keyOf(x.el);
+      x.seq = x.key ? seqTo(x.el, x.key, lv.box) : null;
+      x.tries = 0;
+    }
+  }
+  function pressNote(t) {
+    pressPlace = null;
+    boxMoved = new WeakSet();
+    for (const b of [...rooms.keys()]) roomTrim(b);
+    if (!(t instanceof Element) || Math.abs((window.visualViewport?.scale || 1) - 1) > 0.01) return;
+    const levels = [], open = document.querySelectorAll("dialog[open]").length;
+    let chain = [], stays = false;
+    for (let e = t; e && e !== document.body && e !== document.documentElement; e = e.parentElement) {
+      if (!(e instanceof HTMLElement)) continue;
+      const cs = getComputedStyle(e);
+      if (chain.length && /auto|scroll/.test(cs.overflowY)) { levels.push({ box: e, chain }); chain = []; } // (a box that scrolls by itself: what is in it is kept in it, and the box in what is round it)
+      if (cs.position === "fixed" || cs.position === "sticky") { stays = true; break; } // (a bar that stays, a sheet: nothing round it to keep it in)
+      chain.push({ el: e, par: e.parentNode, prev: e.previousElementSibling });
+    }
+    if (!stays && !open && chain.length) levels.push({ box: null, chain }); // (the page: under a dialog, left to the place under a dialog, above)
+    for (const lv of levels) pressTops(lv);
+    if (levels.length) pressPlace = { levels, tab, moves: pageMoves, open, had: document.activeElement, at: performance.now() };
+  }
+  // how far down a thing of the press went by what is before it getting longer or shorter, in its holder and in those
+  // round it (els: they as they are now, from the one kept on): not by its own size or its place in its row changing
+  // (削除 pressed once gets smaller where it is, its top edge 6px lower: nothing to move the sheet for), which is when
+  // the foot of the one before it is where it was
+  function wentDown(lv, els, from) {
+    let d = 0;
+    for (let i = from; i < lv.chain.length; i++) {
+      const x = lv.chain[i], up = lv.chain[i + 1], holder = up ? boxTop(els[i + 1], lv.box) - up.top : 0;
+      const rel = boxTop(els[i], lv.box) - x.top - holder; // (within its holder)
+      if (Math.abs(rel) < 1) continue;
+      const q = before(els[i]);
+      if (!q === (x.foot === null) && (!q || Math.abs(footOf(q, lv.box) - x.foot - holder) < 1)) continue;
+      d += rel;
+    }
+    return d;
+  }
+  // where a box's content got longer above the thing kept: at the first thing before it, or before one of those round
+  // it (from the outermost in), that is not where the one in its place was: the one before that grew, or it came in
+  // there
+  function grewAt(lv, els, from) {
+    for (let i = lv.chain.length - 1; i >= from; i--) {
+      const was = lv.chain[i].tops, now = topsTo(els[i], lv.box);
+      for (let k = 0; k < now.length; k++) if (k >= was.length || Math.abs(now[k] - was[k]) >= 1) return k ? now[k - 1] : Math.min(now[0], was[0]);
+    }
+    return null;
+  }
+  // one box of the press (none: the page) kept: false once it is left alone
+  function keepIn(lv, k) {
+    const box = lv.box, y = boxY(box), now = performance.now();
+    if (box ? boxMoved.has(box) : pageMoves !== k.moves) return false; // (this app moved it itself)
+    let max = farOf(box);
+    // higher than it was, by nobody's move: it got shorter, and the browser brought it up to its new foot. So too
+    // when it is as long again by now (a chart taken out and drawn anew within the press): then it is put back. Not
+    // while a glide this app set off before the press may still be on its way, nor a box whose place this app could
+    // set without it being seen here; nor as a letter is typed (the browser brings the cursor into sight itself)
+    const cut = y < lv.y && (y >= max - 1 || (!k.typed && (box ? !!setTop && now - (boxGlide.get(box) ?? -1e9) > 1500 : now - pageGlide > 1500)));
+    if (y !== lv.y && !cut) return false; // (it moved by itself: left to it)
+    const n = lv.chain.find((x) => x.el.isConnected && x.el.parentNode === x.par && x.el.previousElementSibling === x.prev && x.el.getClientRects().length);
+    let els = lv.chain.map((x) => x.el), from = n ? lv.chain.indexOf(n) : lv.chain.length, next = null, d = null;
+    // a thing of the press gone, drawn anew: the one in its place, in the holder still there
+    for (let j = 0; j < from && !next; j++) {
+      const tw = twinOf(lv.chain[j], box);
+      if (!tw || (n && !n.el.contains(tw))) continue;
+      next = chainUp(tw, box);
+      if (next.length === lv.chain.length - j) { els = els.slice(0, j).concat(next.map((c) => c.el)); from = j; }
+      else d = boxTop(tw, box) - lv.chain[j].top; // (not drawn the way it was: by where it is alone)
+    }
+    if (d === null) {
+      if (from >= lv.chain.length) return false; // (nothing of it left)
+      d = wentDown(lv, els, from);
+    }
+    // shorter than where it is scrolled to: the browser brings it up to its new foot (at once, or with the next frame)
+    const room = roomOf(box), short = lv.y > max + 0.5;
+    if (Math.abs(d) >= 3 || cut || room || short) {
+      let by = Math.abs(d) >= 3 || cut ? d : 0;
+      if (d > 0 && !k.typed) {
+        // longer above the thing: the place it grew stays in sight, under the bar at the top (out of sight already,
+        // the thing stays where it was)
+        const grew = grewAt(lv, els, from), gap = grew === null ? 0 : grew - lv.y - barUnder(box);
+        if (gap > 0) by = Math.min(d, gap);
+      }
+      // as much room at its foot as the place needs, and no more (less, or none, once it is longer again by itself).
+      // None new but for the page or a sheet (not a wheel, nor a list in a card), nor where the thing kept is out of
+      // sight there, nor where the field typed in got shorter itself
+      const kept = next ? next[0].el : els[from], at = Math.max(0, lv.y + by), need = Math.ceil(at + viewOf(box));
+      const own = !room || max + viewOf(box) > room + 0.5; // (how long it is by itself is known: no room, or longer than its room)
+      if (own ? at > max + 0.5 : need > room + 0.5) {
+        const seen = !!kept && footOf(kept, box) - at > barUnder(box) && boxTop(kept, box) - at < viewOf(box);
+        if (seen && (!box || box.matches("dialog")) && (!k.typed || k.had.offsetHeight >= k.size)) { roomSet(box, need); max = farOf(box); }
+      } else if (room && (own || need < room - 0.5)) { roomSet(box, own ? 0 : need); max = farOf(box); }
+      const to = Math.max(0, Math.min(max, lv.y + by));
+      if (Math.abs(to - y) >= 1) { if (!box) pageScrollTo(0, to); else if (setTop) setTop.call(box, to); else box.scrollTop = to; }
+    } else if (!next) return true;
+    if (next) lv.chain = next;
+    pressTops(lv);
+    return true;
+  }
+  function pressKeep() {
+    const k = pressPlace, f = document.activeElement;
+    if (!k) return false;
+    if (tab !== k.tab || (f !== k.had && isTextField(f)) || document.querySelectorAll("dialog[open]").length !== k.open) { pressPlace = null; return false; }
+    k.levels = k.levels.filter((lv) => keepIn(lv, k));
+    if (!k.levels.length) pressPlace = null;
+    return !!pressPlace;
+  }
+  // watched for a moment from the press on (a card that grows over a few frames, a list drawn a moment later)
+  function pressWatch() {
+    if (!pressPlace) return;
+    pressUntil = performance.now() + 600;
+    if (pressRaf) return;
+    const step = () => {
+      pressRaf = 0;
+      if (!pressKeep()) return;
+      if (performance.now() < pressUntil) pressRaf = requestAnimationFrame(step); else pressPlace = null;
+    };
+    pressRaf = requestAnimationFrame(step);
+  }
+  if (ownPlace) {
+    document.documentElement.classList.add("own-place");
+    addEventListener("pointerdown", (ev) => pressNote(ev.target), { capture: true, passive: true });
+    addEventListener("pointerup", pressWatch, { capture: true, passive: true });
+    for (const type of ["pointercancel", "wheel", "keydown"]) addEventListener(type, () => { pressPlace = null; }, { capture: true, passive: true }); // (a finger moving the page, or a key)
+    // a pick in a wheel of the iPhone's own, 改行 on the keyboard: nothing on the page was pressed just before, so the
+    // place is noted as the pick comes. The cursor put in a field: left to the keyboard
+    for (const type of ["click", "change", "submit"]) addEventListener(type, (ev) => {
+      if (type === "click" && isTextField(ev.target)) { pressPlace = null; return; }
+      if (!pressPlace || performance.now() - pressPlace.at > 1500) pressNote(ev.target);
+      pressWatch();
+    }, true);
+    // a letter typed: noted as it comes, before what it changes is drawn
+    addEventListener("input", (ev) => {
+      const t = ev.target;
+      if (!(t instanceof HTMLElement) || t !== document.activeElement || !t.matches(TYPED)) return;
+      pressNote(t);
+      if (pressPlace) { pressPlace.typed = true; pressPlace.size = t.offsetHeight; }
+      pressWatch();
+    }, true);
+    // the room at a foot: less as the page or the sheet is scrolled up, none once its sheet is closed
+    addEventListener("scroll", (ev) => { if (rooms.size) roomTrim(ev.target === document ? null : ev.target); }, { capture: true, passive: true });
+    document.addEventListener("close", (ev) => { for (const b of [...rooms.keys()]) if (b && ev.target.contains?.(b)) roomSet(b, 0); }, true);
+  }
+  // an iPhone zooms the page in as a field whose letters are under 16px is tapped, and leaves it so, bigger and moved:
+  // such a field's letters are 16px from the moment it is touched (those found are 16px in the CSS already)
+  if (appleTouch) {
+    const big = (ev) => {
+      const t = ev.target instanceof Element ? ev.target : null, f = t && (t.closest("input, select, textarea, [contenteditable]") || t.closest("label")?.control);
+      if (f && isTextField(f) && parseFloat(getComputedStyle(f).fontSize) < 16) f.style.setProperty("font-size", "16px", "important");
+    };
+    for (const type of ["pointerdown", "focusin"]) document.addEventListener(type, big, { capture: true, passive: true });
   }
   // the field the next entry starts in, the cursor put back in it only where it is in sight (above the keyboard on a
   // phone), the page not moved for it (the user's call: a record put in moved the page to its top or near it)
@@ -11363,6 +11655,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("backBtn").hidden = !parent;
     if (parent) $("backBtn").setAttribute("aria-label", (PAGES.find((p) => p.key === parent)?.label || (parent === "reclist" ? `${RECORD_LISTS[recListKind]?.label || "記録"}の一覧` : "前のページ")) + "に戻る"); // (記録 ① a day: back to the list it came from)
     try { history.replaceState(null, "", "#" + key); } catch {}
+    if (rooms.size) roomSet(null, 0); // (the room given at the page's foot: not left under another page)
     window.scrollTo(0, 0);
     if (homeSix && key === "home" && from !== "home") h6BackScroll(); // (きょう その6 ⑨)
     watchTitle();
@@ -12199,14 +12492,18 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // row's controls, and how many rows are above it; refocus puts it back. A control whose row is still in its place keeps
   // it; otherwise it goes to the row now in that place (the next one), or the last row: to its check from a check (a
   // ToDo checked off gone down to 完了, or one taken back up from it: the page stays where it is, the user's call,
-  // 2026-11-22), else to its name
+  // 2026-11-22), else to its name. A control of a heading (a group folded or opened, あとで shown, きょうに移す) keeps
+  // it by which of its kind it is: it went to the list's first of the kind, or its first ToDo, and the page with it,
+  // up to the list's top (the user's call, 2026-12-15: a button pressed moved the page to its top)
   function listFocus(list) {
     const a = document.activeElement, li = a && a !== list && list.contains(a) ? a.closest("li") : null;
     if (!li) return null;
-    const lis = [...list.children];
+    const lis = [...list.children], fold = a.closest(".td10-fold");
+    const sel = a.matches(".check") ? ".check" : a.matches(".del") ? ".del" : a.closest(".ev-memo") ? ".ev-memo a" : fold ? `.td10-fold[data-sec="${CSS.escape(fold.dataset.sec || "")}"]` : a.matches(".dayhead-btn") ? (a.matches(".later") ? ".dayhead-btn.later" : ".dayhead-btn:not(.later)") : li.matches(".more-done") ? ".more-done button" : "[data-edit]";
     return {
       id: li.querySelector(".check")?.dataset.check,
-      sel: a.matches(".check") ? ".check" : a.matches(".del") ? ".del" : a.closest(".ev-memo") ? ".ev-memo a" : a.matches(".dayhead-btn") ? ".dayhead-btn" : li.matches(".more-done") ? ".more-done button" : "[data-edit]",
+      sel,
+      nth: Math.max(0, [...list.querySelectorAll(sel)].indexOf(fold || a)),
       at: lis.slice(0, lis.indexOf(li)).filter((x) => x.querySelector(".check")).length,
     };
   }
@@ -12215,7 +12512,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const same = f.id ? rows.find((x) => x.querySelector(".check").dataset.check === f.id) : null;
     let to = null;
     if (same && rows.indexOf(same) === f.at) to = same.querySelector(f.sel) || same.querySelector("[data-edit]");
-    else if (!f.id) to = list.querySelector(f.sel);
+    else if (!f.id && f.sel !== "[data-edit]") to = list.querySelectorAll(f.sel)[f.nth] || null;
     const there = rows[Math.min(f.at, rows.length - 1)];
     (to || (f.sel === ".check" && there?.querySelector(".check:not(:disabled)")) || there?.querySelector("[data-edit]"))?.focus();
   }
@@ -19551,9 +19848,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function growField(ta) {
     const key = `${ta.value}\n${ta.clientWidth}`;
     if (ta.dataset.fit === key) return; // as it was: measured again only when the name or the width changes
+    // (its room held under it while it is measured at one line: the page, or the sheet, got shorter for that moment,
+    // and near its foot it moved up as a letter was typed, 2026-12-15)
+    const was = ta.style.marginBottom;
+    ta.style.marginBottom = ta.offsetHeight + "px";
     ta.style.height = "";
-    if (!ta.scrollHeight) { requestAnimationFrame(() => { if (ta.scrollHeight) growField(ta); }); return; } // not on the screen yet: once it is
-    ta.style.height = ta.scrollHeight + 2 + "px"; // and its border, top and bottom
+    const h = ta.scrollHeight;
+    if (h) ta.style.height = h + 2 + "px"; // and its border, top and bottom
+    ta.style.marginBottom = was;
+    if (!h) { requestAnimationFrame(() => { if (ta.scrollHeight) growField(ta); }); return; } // not on the screen yet: once it is
     ta.dataset.fit = key;
   }
   $("mMemo").addEventListener("input", () => growField($("mMemo"))); // the memo grows too, but keeps its line breaks
@@ -19907,7 +20210,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   // the cell being written in grows to show all its text (the user's call: a long one showed only in part), back to a
   // square once it is left
-  function fitWriting(ta) { ta.style.minHeight = ""; ta.style.minHeight = ta.scrollHeight + "px"; }
+  function fitWriting(ta) {
+    const was = ta.style.marginBottom;
+    ta.style.marginBottom = ta.offsetHeight + "px"; // (its room held while it is measured, as in growField)
+    ta.style.minHeight = ""; ta.style.minHeight = ta.scrollHeight + "px";
+    ta.style.marginBottom = was;
+  }
   mGrid.addEventListener("focusin", (ev) => { if (ev.target.matches?.(".m-cell textarea")) fitWriting(ev.target); });
   mGrid.addEventListener("focusout", (ev) => { if (ev.target.matches?.(".m-cell textarea")) ev.target.style.minHeight = ""; });
   // 長押し (the user's call: cells couldn't be moved): a cell held down for half a second is picked up, and the next one
@@ -23983,8 +24291,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (a PC) a block double-clicked: the link under its words, as Enter (the user's call: it took the link, or Enter): now a
   // deleted one's 最近削除 or a faded one's ToDo alone (its record, 「この記録を開く」: taken out, 2026-11-25); not a month's
   // name, nor a finger's double tap
-  tsumiCanvas.addEventListener("dblclick", () => {
-    if (tsumiPointer === "mouse" && tsumiClicked && !$("tsumiOpen").hidden) $("tsumiOpen").click();
+  tsumiCanvas.addEventListener("dblclick", (ev) => {
+    if (tsumiPointer === "mouse" && tsumiClicked && !$("tsumiOpen").hidden) pressOn($("tsumiOpen"), ev);
   });
   // 大きく: the stairs moved round under the mouse, or under a finger held still for a moment first (the user's calls: the
   // view could only be moved from 全体; then the page didn't scroll from on the stairs). A finger moving at once scrolls up
@@ -24419,6 +24727,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren($("recListTitle"), el("span", { class: "page-mark", role: "img", "aria-label": spec.label, style: `--mark-c: var(--c-${recListKind})` }, icon(recListKind, 40)));
     $("recListPage").textContent = isDietPart(recListKind) ? `ダイエットの${spec.label}を開く` : `${spec.label}のページを開く`;
     const foundTotal = narrowed && found.length ? spec.total?.(found) : null; // (その2 ⑥ what was found, added up)
+    $("recListNote").classList.toggle("rec-note-keep", !byDay.size && all.length > 0); // (nothing found: the line stays, and the field under it where it is)
     $("recListNote").textContent = keepUnits(!byDay.size ? "" : narrowed ? `${rec3What(q)}の記録 ${found.length} 件・${byDay.size} 日分${foundTotal ? "・" + foundTotal : ""}` : `${byDay.size} 日分・${rec2Old() ? "古い順" : "新しい順"}`); // (a number keeps its unit: 記録 その4)
     rec2ListTools(days); // (その2 ⑦ ⑧)
     $("recSearchBox").hidden = !spec.text;
@@ -25064,7 +25373,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月15日 10:13"; // 58a71c33 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月15日 16:32"; // 37c24d97 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -27109,8 +27418,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   $("rec2Order").addEventListener("click", () => {
     try { if (rec2Old()) localStorage.removeItem(REC2_OLD); else localStorage.setItem(REC2_OLD, "1"); } catch {}
-    renderRecList();
-    window.scrollTo(0, 0);
+    renderRecList(); // (the page left where it is, the button under the finger: it went back to its top, the user's call, 2026-12-15)
   });
   function rec2GoTo(d) {
     if (!isDay(d || "")) return;
@@ -27837,7 +28145,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return days.filter((d) => byDay.has(d)).map((d) => [d, val(byDay.get(d))]).sort((a, b) => b[1] - a[1] || b[0].localeCompare(a[0])).map(([d]) => d);
   }
   function rec6RankTotal(xs) { const r = REC6_RANK[recListKind]; return r?.[2] ? r[2](r[1](xs)) : null; }
-  $("rec6RankBtn").addEventListener("click", () => { rec6Rank = rec6RankOn() ? null : recListKind; renderRecList(); window.scrollTo(0, 0); });
+  $("rec6RankBtn").addEventListener("click", () => { rec6Rank = rec6RankOn() ? null : recListKind; renderRecList(); }); // (the page left where it is, as 古い順にする)
 
   // ② the other kinds a press away, over a kind's list: each opens as from its card (whole), going back where this one goes
   var REC6_KINDS = ["journal", "meal", "workout", "weight", "study", "routine", "money"];
@@ -27856,7 +28164,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (rec6Rank && rec6Rank !== recListKind) rec6Rank = null;
     $("rec6RankBtn").hidden = !r;
     if (r) $("rec6RankBtn").textContent = rec6RankOn() ? "日付の順にもどす" : `${r[0]}にする`;
-    $("rec2Order").hidden = rec6RankOn();
+    $("rec2Order").style.visibility = rec6RankOn() ? "hidden" : ""; // (out of sight, its place kept: taken out, the button pressed went up a row from under the finger, 2026-12-15)
     rec6KindChips();
   }
 
@@ -31000,7 +31308,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("ts7PinchLine").hidden = !x;
     if (!x) return;
     $("ts7PinchBtn").textContent = `連続 ${fmtN(x.run)} 日がとぎれそうです。きょうはあと ${x.h ? `${x.h} 時間 ` : ""}${x.m} 分`;
-    $("ts7PinchBtn").onclick = () => $("tsumiAdd").click();
+    $("ts7PinchBtn").onclick = (ev) => pressOn($("tsumiAdd"), ev);
   }
 
   // 4 この時間によく積む記録: of the last 60 days (not today), the kind stacked on the most of them in this hour (10 days
@@ -47360,7 +47668,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function td17HistDraw() {
     let box = $("td17FindHist");
     const input = $("todoSearch");
-    if (!box && input) { box = el("div", { class: "td17-find", id: "td17FindHist", hidden: true }); $("todoSearchBox").after(box); }
+    if (!box && input) { box = el("div", { class: "td17-find", id: "td17FindHist", hidden: true }); ($("td19Chips") || $("todoSearchBox")).after(box); } // (under the conditions' buttons: see td19Chips)
     if (!box) return;
     const list = td17Hist(), on = todoSeventeen && document.activeElement === input && !input.value.trim() && list.length;
     box.hidden = !on;
@@ -47569,7 +47877,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function td18OpsLine() {
     let p = $("td18OpsLine");
-    if (!p && $("todoSearchBox")) { p = el("p", { class: "td18-ops", id: "td18OpsLine", hidden: true, "aria-live": "polite" }); $("todoSearchBox").after(p); }
+    if (!p && $("todoSearchBox")) { p = el("p", { class: "td18-ops", id: "td18OpsLine", hidden: true, "aria-live": "polite" }); ($("td19Chips") || $("todoSearchBox")).after(p); } // (under the conditions' buttons: see td19Chips)
     if (!p) return;
     const ops = todoEighteen && !(todayTwo && tdFocusOn()) ? td18Ops(todoQuery) : [];
     p.hidden = !ops.length;
@@ -47812,7 +48120,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function td19Chips() {
     let box = $("td19Chips");
-    const anchor = $("td18OpsLine") || $("todoSearchBox");
+    // (right under the field, over the words looked for lately and the conditions' line: those came and went over the
+    // buttons as one was pressed, and the buttons moved up or down a line under the finger, 2026-12-15)
+    const anchor = $("todoSearchBox");
     if (!box && anchor) {
       box = el("div", { class: "td19-chips", id: "td19Chips", role: "group", "aria-label": "探す条件", hidden: true, onmousedown: (ev) => { if (ev.target.closest("button")) ev.preventDefault(); }, // (the field keeps the focus)
         onfocusout: (ev) => { if (!ev.relatedTarget || (ev.relatedTarget !== $("todoSearch") && !box.contains(ev.relatedTarget))) td19ChipsShow(false); } });
@@ -49246,16 +49556,20 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const b = $("td23Fab");
     if (!b) return;
     const ae = document.activeElement, typing = !!ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName || "") && ae.type !== "checkbox";
-    const show = !!todoTwentyThree && td23FabOn() && tab === "todo" && matchMedia("(pointer: coarse)").matches && !sheetEl.open && !todoMenu.open && !$("status")?.classList.contains("show") && !typing && !tdSort;
+    // (its room at the page's foot stays while it is out of the way: the page got shorter by it as a sheet opened, a
+    // message came or a field was tapped, and moved, near its foot: the user's call, 2026-12-15)
+    const able = !!todoTwentyThree && td23FabOn() && matchMedia("(pointer: coarse)").matches;
+    const show = able && tab === "todo" && !sheetEl.open && !todoMenu.open && !$("status")?.classList.contains("show") && !typing && !tdSort;
     b.hidden = !show;
     document.body.classList.toggle("td23-fab-on", show);
+    document.body.classList.toggle("td23-fab-pad", able);
     if (!show) return;
     const bars = [$("focusBar")].filter((x) => x && !x.hidden).map((x) => x.getBoundingClientRect().top).filter((y) => y > 0);
     b.style.bottom = bars.length ? `${Math.round(innerHeight - Math.min(...bars) + 12)}px` : "";
   }
   function td23InitFab() {
     if ($("td23Fab")) return;
-    const b = el("button", { type: "button", class: "td23-fab", id: "td23Fab", "aria-label": "ToDoを追加", hidden: true, onclick: () => $("todoAdd")?.click() }, icon("plus", 28));
+    const b = el("button", { type: "button", class: "td23-fab", id: "td23Fab", "aria-label": "ToDoを追加", hidden: true, onclick: (ev) => pressOn($("todoAdd"), ev) }, icon("plus", 28));
     document.body.append(b);
     const mo = new MutationObserver(() => td23FabSync());
     for (const x of [$("status"), sheetEl, todoMenu, $("focusBar"), $("sec-todo"), document.documentElement]) if (x) mo.observe(x, { attributes: true, attributeFilter: ["class", "open", "hidden", "style", "data-tab"] });
@@ -63815,7 +64129,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const m of ms) {
       const tg = m.target, n0 = m.addedNodes[0] || m.removedNodes[0];
       // (a row that went, put back for its moment and taken away, or anything in it: not the page drawn)
-      if (m.addedNodes.length + m.removedNodes.length === 1 && n0.nodeType === 1 && n0.classList.contains("mo-ghost")) continue;
+      if (m.addedNodes.length + m.removedNodes.length === 1 && n0.nodeType === 1 && (n0.classList.contains("mo-ghost") || n0.classList.contains("foot-room"))) continue; // (nor the room at a foot)
       if (MO.ghosts && tg.nodeType === 1 && tg.closest(".mo-ghost")) continue;
       drawn = true;
       if (tg.nodeType === 1) {
@@ -63824,7 +64138,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         if (a && a.nodeType === 3) { const f = tg.closest(MO_FIG); if (f) roots.add(f); } // (a figure's words written anew)
       }
       for (const n of m.addedNodes) {
-        if (n.nodeType !== 1 || n.classList.contains("mo-ghost") || n.classList.contains("rfx")) continue; // (記録のボタン's too)
+        if (n.nodeType !== 1 || n.classList.contains("mo-ghost") || n.classList.contains("rfx") || n.classList.contains("foot-room")) continue; // (記録のボタン's too)
         let r = n;
         if (n.ownerSVGElement) { r = n.ownerSVGElement; while (r.ownerSVGElement) r = r.ownerSVGElement; }
         roots.add(r);
