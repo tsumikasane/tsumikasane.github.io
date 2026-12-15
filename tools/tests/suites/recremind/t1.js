@@ -81,9 +81,9 @@ const OLD = [
   ok(!st.on && st.off && (await setting(p, "recRemind")).on === false && st.foot === "", "off: saved, the times greyed, no words on what it does", st);
   ok((await alarms(p)).length === 0, "off: none");
   await p.evaluate(() => document.getElementById("recRemindOn").scrollIntoView({ block: "center" })); await p.locator("#recRemindOn").click({ force: true }); // (in the middle first: not under the sheet's head) await p.waitForTimeout(300);
-  // none picked: said
+  // none picked: none sent (its 「毎日記録するものを選んでください。」 taken out at the user's call, 2026-12-15: nothing there, the line hidden)
   for (const k of ["journal", "meal", "money"]) { await p.click(`label[for=recKind_${k}]`); await p.waitForTimeout(150); }
-  ok((await state(p)).foot === "毎日記録するものを選んでください。" && (await alarms(p)).length === 0, "none picked: asked for, none sent", (await state(p)).foot);
+  ok((await state(p)).foot === "" && await p.isHidden("#recRemindFoot") && (await alarms(p)).length === 0, "none picked: no words, the line hidden, none sent", (await state(p)).foot);
   for (const k of ["journal", "money"]) { await p.click(`label[for=recKind_${k}]`); await p.waitForTimeout(150); }
   const kept = await p.evaluate((P) => JSON.parse(localStorage.getItem(P + "settings")).filter((x) => ["tsumiRemind", "jnRemind", "mealRemind", "weightRemind"].includes(x.id)), P);
   ok(JSON.stringify(kept) === JSON.stringify(OLD), "the five's own settings stay as they were", kept);

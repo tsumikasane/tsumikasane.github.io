@@ -23829,8 +23829,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const b = tsumiShown[i], v = TSUMI_KINDS[b.kind], part = (s) => el("span", { class: "phrase" }, s), made = ymd(new Date(b.t));
     // its date, the next part drawn in over the half em its （曜日） ends with, so the ・ doesn't stand an em off (the user's call)
     const dayWd = (d) => el("span", { class: "phrase day" }, fmtDayLong(d));
-    // how many went on its day, and the step it finished when it is the top of its column (the user's calls)
-    const [lo, hi] = tsumiDayRun(i), col = tsumiCol(i), top = i - (col * (col + 1)) / 2 === col;
+    // how many went on its day (the user's call). (The step it finished when it is the top of its column, 「○ 段目を仕上げた」:
+    // taken out at the user's call, 2026-12-15, tools/REMOVED.md)
+    const [lo, hi] = tsumiDayRun(i);
     const newest = i === n - 1 ? "いちばん新しいブロック" : tsumiOnly && i === lastIn() ? `いちばん新しい${onlyLabel()}` : null;
     // its place among them all, or, with its kind pressed, among that kind's, as the count over the stairs is then
     const mine = tsumiOnly && tsumiIn(b), nthN = mine ? tsumiShown.slice(0, i + 1).filter(tsumiIn).length : i + 1;
@@ -23862,7 +23863,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
     setChildren(tip, el("span", { class: "what" }, b.gone ? el("span", { class: "dot gone", style: `color: var(${v.c})` }) : el("span", { class: "dot blk", style: `--k: ${tsumiInk(b.kind)}` }), el("strong", {}, v.label), " ", b.text || ""),
       el("span", { class: "when" }, el("span", { class: "due-parts" }, dayWd(b.day), made > b.day ? part(`${made.slice(0, 4) === todayKey.slice(0, 4) ? fmtMD(made) : `${Number(made.slice(0, 4))}/${fmtMD(made)}`} に積んだ`) : null,
-        monthWords ? part(monthWords) : null, dayPart, nthPart, memo ? el("span", { class: "phrase ts-memo-word" }, el("span", { class: "star", "aria-hidden": "true" }, "★"), memo) : null, top ? part(`${col + 1} 段目を仕上げた`) : null, newest ? part(newest) : null, b.gone && !tsumiGoneOnly ? part(b.kind === "goal" ? "削除した目標" : "削除したToDo") : null)));
+        monthWords ? part(monthWords) : null, dayPart, nthPart, memo ? el("span", { class: "phrase ts-memo-word" }, el("span", { class: "star", "aria-hidden": "true" }, "★"), memo) : null, newest ? part(newest) : null, b.gone && !tsumiGoneOnly ? part(b.kind === "goal" ? "削除した目標" : "削除したToDo") : null)));
     // a ToDo or goal deleted that can still be put back: 最近削除した項目 (the user's call: there was no way back to it from
     // its block). (Its record opened, 「この記録を開く」, and a day's block's 「この日の記録を開く」: taken out at the user's call,
     // 2026-11-25, tools/REMOVED.md)
@@ -24017,8 +24018,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // (while it is off, the words on what it does — 「決めた時刻に、毎日記録するもののうち、その日まだ記録していないものを
     // 1つの通知でお知らせします（「きょうは日記と食事の記録がまだです」のように）。お休みの日は届きません。」 — taken out at the
     // user's call, 2026-12-09, tools/REMOVED.md: nothing there then, the line hidden; the notifications are as before)
-    const foot = !r.on ? ""
-      : !r.kinds.length ? "毎日記録するものを選んでください。"
+    // (on with none picked, 「毎日記録するものを選んでください。」: taken out at the user's call, 2026-12-15, tools/REMOVED.md:
+    // nothing there then, the line hidden)
+    const foot = !r.on || !r.kinds.length ? ""
       : st === "on" ? ""
       : pushWords(st).replace("通知アラーム", "お知らせ");
     $("recRemindFoot").textContent = foot;
@@ -25382,7 +25384,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月15日 23:30"; // eae43028 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月16日 0:34"; // db43c7d7 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -31681,8 +31683,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         return el("span", { class: "ts9-stamp" + (d ? " on" : ""), role: "listitem", "aria-label": d ? `${i + 1} こ目、${fmtMDW(d)}` : `${i + 1} こ目、まだ` }, d ? icon("check", 14) : String(i + 1));
       })),
       // (its words under the card on the days before it fills, 「あと ○ 日でいっぱい・いっぱいにしたカード ○ 枚」: taken out at the
-      // user's call, 2026-12-13, tools/REMOVED.md. The day it fills, its words as before)
-      s.on === 30 ? el("p", { class: "sub" }, `このカードはいっぱいです。いっぱいにしたカード ${fmtN(s.done)} 枚`) : null);
+      // user's call, 2026-12-13; and once it fills, 「このカードはいっぱいです。いっぱいにしたカード ○ 枚」: the same, 2026-12-15,
+      // tools/REMOVED.md)
+    );
   }
   function renderTs9StampLine() {
     const s = ts9Stamps(), on = !!s?.filledToday;

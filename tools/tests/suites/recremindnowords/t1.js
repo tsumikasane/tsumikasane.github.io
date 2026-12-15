@@ -3,8 +3,8 @@
 // お休みの日は届きません。」の文言を削除して」 (the words under 毎日記録するもの while お知らせ is off, the only place they were).
 // Without them: nothing under 毎日記録するもの then, the line hidden, no room left (the list the last there); light, dark, 320
 // wide; nothing out sideways. Kept: お知らせ, 時刻 and 毎日記録するもの with its switches; turned off from on, the setting
-// saved off with its times and kinds as they were, no words either; on with none picked, 「毎日記録するものを選んでください。」
-// as before. No errors; the real notification server never asked. The settings are made up
+// saved off with its times and kinds as they were, no words either; on with none picked, no words either (its
+// 「毎日記録するものを選んでください。」 taken out at the user's call, 2026-12-15). No errors; the real notification server never asked. The settings are made up
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -39,7 +39,7 @@ const look = (p) => p.evaluate(() => {
   return {
     shown: !!g && !!g.getClientRects().length,
     words: text.includes("その日まだ記録していないものを1つの通知でお知らせします") || text.includes("お休みの日は届きません") || text.includes("きょうは日記と食事の記録がまだです"),
-    foot: foot.textContent, footShown: !!foot.getClientRects().length,
+    foot: foot.textContent, footShown: !!foot.getClientRects().length, pick: text.includes("選んでください"),
     after: next ? next.id || next.tagName : null,
     on: document.getElementById("recRemindOn").checked,
     times: times.map((x) => x.value), timesOff: times.every((x) => x.disabled),
@@ -74,11 +74,11 @@ const offOk = (s) => s.shown && !s.words && s.foot === "" && !s.footShown && (s.
   ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 
-  // ---- 3. on with none picked: 「毎日記録するものを選んでください。」 as before
+  // ---- 3. on with none picked: no words (its 「毎日記録するものを選んでください。」 taken out at the user's call, 2026-12-15)
   p = await device(b);
   await open(p, { settings: [{ id: "recRemind", on: true, times: ["21:00"], kinds: [], known: ALL, updatedAt: 1 }] });
   s = await look(p);
-  ok(s.on && !s.kinds.length && s.foot === "毎日記録するものを選んでください。" && s.footShown && !s.words, "3. on, none picked: 「毎日記録するものを選んでください。」 kept", s);
+  ok(s.on && !s.kinds.length && s.foot === "" && !s.footShown && !s.words && !s.pick && (s.after === null || s.after === "H3") && !s.wide, "3. on, none picked: no 「毎日記録するものを選んでください。」, the line hidden, no room left", s);
   ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 

@@ -1,7 +1,8 @@
 // つみかさね (the user's call, 2026-12-13): under スタンプカード in the gear, its words 「あと ○ 日でいっぱい・いっぱいにしたカード ○ 枚」
 // taken out. 1. A card being filled (3 days with blocks): 「1 枚目 3 / 30」 and the stamps (each named with its day for
 // VoiceOver) as before, no words under them, no gap left (as far from the card's foot as its head from its top).
-// 2. A card filled today: its words 「このカードはいっぱいです。いっぱいにしたカード 1 枚」 and the line at the card's foot kept.
+// 2. A card filled today: its words 「このカードはいっぱいです。いっぱいにしたカード 1 枚」 taken out too (the user's call,
+// 2026-12-15): none under the stamps, no gap left; the line at the card's foot kept.
 // 3. No errors, the real notification server never asked. 4. 320 wide and dark: no sideways scroll, no errors
 const { chromium } = require("playwright");
 const { phone, seed } = require("./lib");
@@ -46,10 +47,11 @@ const card = (p) => p.evaluate(() => {
   ok(c && c.last === "ts9-stamps" && Math.abs(c.foot - c.top) <= 2, "1. no gap left under the stamps (as far from the foot as from the top)", c && { top: c.top, foot: c.foot, last: c.last });
   ok(!p.errs.length && !p.real.length, "3. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
-  // 2. a card filled today: its words kept, and the line at the card's foot
+  // 2. a card filled today: no words under it either (the user's call, 2026-12-15), the line at the card's foot kept
   p = await open(b, 30);
   c = await card(p);
-  ok(c && c.text.startsWith("1 枚目 30 / 30") && c.sub === "このカードはいっぱいです。いっぱいにしたカード 1 枚", "2. filled today: 「このカードはいっぱいです。いっぱいにしたカード 1 枚」 kept", c?.sub);
+  ok(c && c.text.startsWith("1 枚目 30 / 30") && c.on === 30 && c.sub === null && !c.text.includes("いっぱい"), "2. filled today: 1 枚目 30 / 30, no 「このカードはいっぱいです。いっぱいにしたカード 1 枚」", c);
+  ok(c && c.last === "ts9-stamps" && Math.abs(c.foot - c.top) <= 2, "2. filled today: no gap left under the stamps", c && { top: c.top, foot: c.foot, last: c.last });
   await p.evaluate(() => { const x = ["sheetDone", "sheetCancel"].map((id) => document.getElementById(id)).find((y) => y && !y.hidden); x?.click(); }); await wait(p, 800);
   const line = await p.evaluate(() => ({ shown: !document.getElementById("ts9StampLine")?.hidden, text: document.getElementById("ts9StampBtn")?.textContent || "" }));
   ok(line.shown && line.text === "スタンプカード 1 枚目が、いっぱいになりました！", "2. the line at the card's foot kept", line);
