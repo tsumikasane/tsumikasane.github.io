@@ -66,8 +66,8 @@ function forecast() {
     return r.every(Boolean); };
   ok(await rvGone(), "⑧ gone: no きょうのふりかえり tile, in まだ or 完了");
   await part(p, "todo");
-  const tm = await tileText(p, "tomorrow");
-  ok(tm.includes("予定 09:00 ゼミ、13:00 面談") && tm.includes("ToDo レポート提出、本を返す") && tm.includes("バイト 17:00〜22:00") && tm.includes("運動 ラン 4 km・レッグカール・ラットプルダウン・アームカール") && tm.includes("天気 晴れ 20° / 11°・降水確率 10%"), "⑨ " + tm);
+  const tm = await tileText(p, "tomorrow"); // (its バイト 「○:○○〜○:○○」 taken out at the user's call, 2026-12-15: none)
+  ok(tm.includes("予定 09:00 ゼミ、13:00 面談") && tm.includes("ToDo レポート提出、本を返す") && !tm.includes("バイト") && !tm.includes("17:00〜22:00") && tm.includes("運動 ラン 4 km・レッグカール・ラットプルダウン・アームカール") && tm.includes("天気 晴れ 20° / 11°・降水確率 10%"), "⑨ " + tm);
   const cd = await cdBar(p), cdl = await cdList(p);
   ok(cd.text === "期末試験あと12日" && cd.label === "カウントダウン：「期末試験」まであと12日。押すと一覧" && JSON.stringify(cdl) === JSON.stringify(["期末試験　11/21（土）・あと12日", "面接　11/29（日）・あと20日", "誕生日　12/1（火）・あと22日"]),
     "⑩ at the calendar's foot, the list pressed (終わった試験 not among them)", { cd, cdl });

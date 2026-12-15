@@ -1,7 +1,7 @@
 // つみあげる (the user's call, 2026-12-13: 「タイル全ての「前へ後ろへ」機能を削除して」): a tile held down, its menu with no 前へ
-// nor 後ろへ, whichever tile it is; kept: いちばん前へ (none for the first tile, from the second on), このタイルを隠す,
-// タイルの設定 and やめる. An order made before kept, the tiles in it; いちばん前へ on the second tile: it first, the others'
-// order as it was, kept. 320 dark: the menu within the page. No errors; the real notification server never asked
+// nor 後ろへ, whichever tile it is; kept: このタイルを隠す, タイルの設定 and やめる (いちばん前へ: taken out too at the user's
+// call, 2026-12-15, homenofront: none for any tile). An order made before kept, the tiles in it, after a reload too.
+// 320 dark: the menu within the page. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { part } = require("../homeparts/parts");
@@ -36,14 +36,14 @@ const MOVES = (items) => items.filter((x) => x === "前へ" || x === "後ろへ"
 (async () => {
   const b = await chromium.launch();
 
-  // 1. every tile held down: no 前へ nor 後ろへ; いちばん前へ from the second on; このタイルを隠す, タイルの設定, やめる kept
+  // 1. every tile held down: no 前へ nor 後ろへ (いちばん前へ none either, since 2026-12-15); このタイルを隠す, タイルの設定, やめる kept
   const p = await device(b);
   const vis = await tiles(p);
   ok(vis.length >= 3, "1. つみあげる's tiles", vis);
-  for (const [i, k] of vis.entries()) {
+  for (const k of vis) {
     const m = await held(p, k);
     ok(m.open && MOVES(m.items).length === 0, `1. ${k} held down: no 前へ, no 後ろへ`, m.items);
-    ok(m.items.includes("いちばん前へ") === (i > 0), `1. ${k}: いちばん前へ ${i > 0 ? "there" : "none (the first)"}`, m.items);
+    ok(!m.items.includes("いちばん前へ"), `1. ${k}: no いちばん前へ (taken out, 2026-12-15)`, m.items);
     ok(m.items.includes("このタイルを隠す") && m.items.includes("タイルの設定") && m.no, `1. ${k}: このタイルを隠す, タイルの設定 and やめる kept`, m.items);
     await shut(p);
   }
@@ -54,17 +54,10 @@ const MOVES = (items) => items.filter((x) => x === "前へ" || x === "後ろへ"
   let now = await tiles(q);
   ok(J(now) === J(REV) && J(await order(q)) === J(REV), "2. an order made before: kept, the tiles in it", { now, order: await order(q) });
 
-  // 3. いちばん前へ on the second tile: it first, the others as they were; kept after a reload
-  const second = now[1];
-  let m = await held(q, second);
-  ok(m.open && MOVES(m.items).length === 0 && m.items.includes("いちばん前へ"), "3. the second tile held down: いちばん前へ, no 前へ・後ろへ", m.items);
-  await q.locator("#h2TileGroup button", { hasText: "いちばん前へ" }).click(); await wait(q, 600);
-  const want = [second, ...REV.filter((x) => x !== second)];
-  now = await tiles(q);
-  const said = await q.evaluate(() => document.body.innerText.includes("をいちばん前に動かしました"));
-  ok(J(now) === J(want) && said, "3. いちばん前へ: that tile first, the others as they were", { now, want, said });
+  // 3. kept after a reload (いちばん前へ, which moved the second tile first, taken out at the user's call, 2026-12-15)
   await q.reload(); await wait(q, 1000); await part(q, "todo");
-  ok(J(await tiles(q)) === J(want), "3. kept after a reload", await tiles(q));
+  ok(J(await tiles(q)) === J(REV) && J(await order(q)) === J(REV), "3. the order kept after a reload", await tiles(q));
+  let m;
 
   // 4. 320 dark: the menu within the page, no 前へ・後ろへ
   const r = await device(b, {}, { viewport: { width: 320, height: 640 }, colorScheme: "dark" });

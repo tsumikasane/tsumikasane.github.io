@@ -2,7 +2,8 @@
 // the feature itself): in the gear's sheet, no よく使う順, no タイルを、よく使う順に並べる, no 「この端末でよく押すタイル：…」
 // nor 「この端末でタイルを押した回数から並べます。…」 under it (タイルの見本 right before 天気); the presses on the tiles
 // counted no more; what a device counted before (h6use) and an order made before kept as they are. Kept, as before: the
-// tiles' list in that order, and a tile moved first from its 長押し menu (いちばん前へ). 320 wide: no sideways scroll. No
+// tiles' list in that order (its 長押し menu's いちばん前へ taken out at the user's call, 2026-12-15, homenofront: none, the
+// order as it was). 320 wide: no sideways scroll. No
 // errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -74,14 +75,17 @@ async function press(p, k) {
   k = await kept(q);
   ok(J(k.order) === J(REV) && k.uses === J(USES), "3. tiles pressed: the order and the counts as they were", k);
 
-  // 4. a tile moved first from its 長押し menu (いちばん前へ), as before
+  // 4. a tile's 長押し menu: no いちばん前へ (taken out at the user's call, 2026-12-15); the tiles as they were (after a reload
+  // first: 日記, opened at 3, goes to 完了 at the next draw, the menu's shutting one)
+  await q.reload(); await wait(q, 1000);
   await part(q, "todo");
   const vis = await q.$$eval("#homeTiles > .tile", (l) => l.map((t) => t.dataset.tile));
   const third = vis[2];
   await q.evaluate((k) => document.querySelector(`#homeTiles > .tile[data-tile="${k}"]`).dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), third); await wait(q, 400);
-  await q.locator("#h2TileGroup button", { hasText: "いちばん前へ" }).click(); await wait(q, 600);
+  const items = await q.$$eval("#h2TileGroup button", (l) => l.map((x) => x.textContent));
+  await q.click("#h2TileNo"); await wait(q, 400);
   const vis2 = await q.$$eval("#homeTiles > .tile", (l) => l.map((t) => t.dataset.tile));
-  ok(!!third && vis2[0] === third, "4. 長押し's いちばん前へ: that tile first, as before", { third, now: vis2.slice(0, 3) });
+  ok(!!third && items.length > 0 && !items.includes("いちばん前へ") && J(vis2) === J(vis), "4. 長押し: no いちばん前へ; the tiles as they were", { items, now: vis2.slice(0, 3) });
 
   // 5. 320 wide: the gear's sheet as at 1, no sideways scroll
   const r = await device(b, {}, { viewport: { width: 320, height: 700 } });
