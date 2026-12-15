@@ -2,8 +2,9 @@
 // ありません。タイルを開いたり、記録を入れたりすると、ここに移ります。」の文言を削除して」, the words alone): nothing there, no
 // card, the tiles' grid hidden so no room is left for it (nothing under the page's head; with no records at all, the same:
 // 同期する・読み込む on つみかさね's page since 2026-12-09; ほかのページ under the head as far as under the tiles in まだ); the words nowhere. Kept, as before:
-// まだ's tiles; a tile opened, in 完了 (the grid back); まだ with every tile done, 「きょうのタイルは、すべて完了しました。」; every
-// tile hidden, 「タイルをすべて隠しています。右上の歯車から、出すタイルを選べます。」 in both parts. Dark and 320 wide: the same,
+// まだ's tiles; a tile opened, in 完了 (the grid back); まだ with every tile done, 「きょうのタイルは、すべて完了しました。」. Every
+// tile hidden: nothing in either part, its words, 「タイルをすべて隠しています。…」, taken out at the user's call, 2026-12-15
+// (homenoallhid). Dark and 320 wide: the same,
 // nothing out sideways. No errors; the real notification server never asked. The records are made up
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -13,7 +14,8 @@ const J = JSON.stringify;
 const wait = (p, ms) => p.waitForTimeout(ms);
 const DAY = "2026-12-09", Y = "2026-12-08", T = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
 const GONE = "きょう完了したタイルは|タイルを開いたり、記録を入れたりすると|ここに移ります";
-const ALLDONE = "きょうのタイルは、すべて完了しました。", ALLHID = "タイルをすべて隠しています。右上の歯車から、出すタイルを選べます。";
+const ALLDONE = "きょうのタイルは、すべて完了しました。", ALLHID = "タイルをすべて隠しています";
+const saidHid = (p) => p.evaluate((w) => document.body.innerText.includes(w), ALLHID);
 // yesterday's 日記 and a ToDo due today: nothing of today's put in yet
 const data = (extra = {}) => ({
   journal: [{ id: Y, date: Y, text: "きのうの日記", createdAt: T(Y, "21:00") }],
@@ -116,18 +118,18 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no page erro
   ok(!t5.tiles.length && t5.card === ALLDONE && t5.shows && t5.room === 0 && d5.tiles.length === every.length && d5.card === null && d5.shows,
     "5. every tile done: まだ says 「きょうのタイルは、すべて完了しました。」, 完了 every tile (as before)", { todo: t5, done: d5.tiles.length });
 
-  // ---- 6. every tile hidden: said so in both parts, as before
+  // ---- 6. every tile hidden: nothing in either part (its words taken out, 2026-12-15)
   await p.evaluate(({ P, all }) => {
     const l = JSON.parse(localStorage.getItem(P + "settings") || "[]").filter((x) => x.id !== "home" && x.id !== "homeDone");
     l.push({ id: "home", hidden: all, updatedAt: Date.now() });
     localStorage.setItem(P + "settings", JSON.stringify(l));
   }, { P, all: todo.tiles });
   await p.reload(); await wait(p, 1000);
-  const t6 = await look(p);
+  const t6 = await look(p), t6w = await saidHid(p);
   await part(p, "done");
-  const d6 = await look(p);
-  ok(d6.part === "done" && t6.part === "todo" && [d6, t6].every((s) => !s.tiles.length && s.card === ALLHID && s.shows && !s.words),
-    "6. every tile hidden: 「タイルをすべて隠しています。…」 in both parts (as before)", { done: d6.card, todo: t6.card });
+  const d6 = await look(p), d6w = await saidHid(p);
+  ok(d6.part === "done" && t6.part === "todo" && [d6, t6].every((s) => !s.tiles.length && s.card === null && s.hidden && !s.shows && s.kids === 0 && !s.words) && !t6w && !d6w,
+    "6. every tile hidden: nothing in either part, 「タイルをすべて隠しています。…」 nowhere (taken out, 2026-12-15)", { done: d6, todo: t6, t6w, d6w });
   clean(p, "5–6");
   await p.close();
 

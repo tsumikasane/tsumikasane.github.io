@@ -52,7 +52,7 @@ const tileText = (p, key) => p.evaluate((key) => { const t = document.querySelec
   // ② バイト (お金's バイト column, since 2026-12-10; 「次のバイト」 under the three taken out at the user's call, 2026-12-13,
   // tools/REMOVED.md, homeokanenoshift: not there)
   const job = await tileText(p, "okane");
-  ok(job && job.includes("バイト10,800円") && job.includes("11月分の見込み") && !job.includes("次のバイト") && !job.includes("17:00〜22:00") && /1年の目安まであと1,019,200/.test(job), "② バイト (in お金; no 「次のバイト」): " + job);
+  ok(job && job.includes("バイト10,800円") && job.includes("11月分の見込み") && !job.includes("次のバイト") && !job.includes("17:00〜22:00") && !job.includes("1年の目安まで"), "② バイト (in お金; no 「次のバイト」): " + job);
   // ③ きょうの運動 (each row's 回数・強度 on its right, the run's 走り方 and a move's 「○回 × ○セット」, taken out at the
   // user's call, 2026-12-07, tools/REMOVED.md: the rows a check, the 部位 and the name; the form still filled from the menu)
   let mv = await tileText(p, "move");

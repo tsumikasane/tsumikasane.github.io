@@ -1,6 +1,7 @@
 // つみあげる：お金 (the user's call, 2026-12-13: 「「・次のバイト きょう ○:○○〜○:○○」の文言を表示する機能を削除して」): under
 // the three, no 次のバイト with the next shift's day and hours, the shift today, going on, or days ahead. With no year's
-// 目安, nothing under the three and no gap; with one, 「1年の目安まで あと ○ 円」 alone. The shifts kept as they were;
+// 目安, nothing under the three and no gap; with one, nothing either (「1年の目安まで あと ○ 円」 taken out at the user's
+// call, 2026-12-15, homenowallleft). The shifts kept as they were;
 // バイト's page's own 次のバイト kept. 320 wide and dark: no sideways scroll. Made-up amounts and hours. No errors; the
 // real notification server never asked
 const { chromium } = require("playwright");
@@ -60,15 +61,15 @@ const said = (t) => /次のバイト|17:00〜22:00|〜22:00/.test(t.text);
   t = await okane(q);
   ok(!!t && !said(t) && J(t.foot) === J([]) && !t.footBox, "3. the shift going on: no 次のバイト, nothing under the three", t);
 
-  // 4. the year's 目安, the next shift days ahead: 「1年の目安まで あと ○ 円」 alone
+  // 4. the year's 目安, the next shift days ahead: nothing under the three (「1年の目安まで あと ○ 円」 taken out, 2026-12-15)
   const r = await device(b, "10:00", data({ wall: 1030000 }, SHIFTS.filter((x) => x.id !== "b")));
   t = await okane(r);
-  ok(!!t && !said(t) && J(t.foot) === J(["1年の目安まで あと 1,030,000 円"]), "4. 目安: 「1年の目安まで あと 1,030,000 円」 alone, no 次のバイト 12/15", t);
+  ok(!!t && !said(t) && J(t.foot) === J([]) && !t.footBox, "4. 目安: nothing under the three, no 次のバイト 12/15", t);
 
   // 5. 320 wide, dark: no 次のバイト, no sideways scroll
   const s = await device(b, "10:00", data({ wall: 1030000 }), { viewport: { width: 320, height: 700 }, colorScheme: "dark" });
   t = await okane(s);
-  ok(!!t && !said(t) && J(t.foot) === J(["1年の目安まで あと 1,030,000 円"]) && t.side <= 0, "5. 320 dark: no 次のバイト, no sideways scroll", t);
+  ok(!!t && !said(t) && J(t.foot) === J([]) && t.side <= 0, "5. 320 dark: no 次のバイト, no sideways scroll", t);
 
   // 6. no errors; the real notification server never asked
   const errs = pages.flatMap((z) => z.errs), real = pages.flatMap((z) => z.real);

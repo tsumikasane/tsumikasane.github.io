@@ -159,8 +159,8 @@ async function press(p, sel) { await toTile(p, "okane"); await p.click(`${TILE} 
   t = await okane(x);
   ok(!!t && J(of(t, "big")) === J(["+127,600", "−12,400", "96,000"]) && J(of(t, "unit")) === J(["円", "円", "円"]) && tidy(t) && new Set(of(t, "top")).size === 1,
     "16. 375 wide: +127,600 円 / −12,400 円 / 96,000 円, each on one line, the same size", t);
-  ok(!!t && J(of(t, "sub")) === J([null, "給料日までの予算をこえています", "12月分の見込み"]) && J(t.foot) === J(["1年の目安まで あと 1,030,000 円"]),
-    "17. 「給料日までの予算をこえています」; under them 1年の目安まで あと 1,030,000 円 alone (no 次のバイト)", t);
+  ok(!!t && J(of(t, "sub")) === J([null, "給料日までの予算をこえています", "12月分の見込み"]) && J(t.foot) === J([]),
+    "17. 「給料日までの予算をこえています」; nothing under them (no 次のバイト; 1年の目安まで あと ○ 円 taken out, 2026-12-15)", t);
 
   // 18. 320 wide: one column, no sideways scroll, nothing sticking out
   const y = await device(b, BIG, { viewport: { width: 320, height: 700 } });
