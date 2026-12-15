@@ -3,7 +3,7 @@
 // 「全部そうして」 on seeing them so). On each kind: btn tint, the accent's colour on its tint, as long as its words, the row
 // to the left with 「○○のページを開く」, 40 tall with a 44 reach, its words whole, none on another. Pressed, as before
 // (数でしぼる's box, 記録のない日を出す・出さない, 選んで削除・選ぶのをやめる); ここまでの合計 on, a solid green capsule, still
-// round. 日付へ移る・古い順にする above as before. The same at 320 wide, dark. No sideways scroll; no errors; the real
+// round. 日付へ移る・古い順にする above light green capsules too (2026-12-15). The same at 320 wide, dark. No sideways scroll; no errors; the real
 // notification server never asked
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
@@ -97,7 +97,8 @@ async function everyKind(p, tag) {
   ok(JSON.stringify(g.bs.map((x) => x.text)) === JSON.stringify(FIVE), "393 日記: 並びは「数でしぼる」「期間・曜日でしぼる」「記録のない日も出す」「選んで削除」「時間帯でしぼる」", g.bs.map((x) => x.text));
   ok(g.bs.every((x) => capsule(x, g)), "393 日記: 5つとも薄緑のカプセル", { bs: g.bs, accent: g.accent });
   ok(g.aligned && !g.overlap && !g.tight && !g.wide, "393 日記: 左がそろい、重ならず、横にはみ出さない", { aligned: g.aligned, overlap: g.overlap, tight: g.tight });
-  ok(g.above.some((x) => x.text === "日付へ移る") && g.above.filter((x) => x.text.endsWith("にする")).every((x) => /\blink-btn\b/.test(x.cls)), "393 日記: 上の「日付へ移る」「古い順にする」などは前のとおり", g.above);
+  // (the row above: light green capsules too since 2026-12-15, the user's call; rec2toolstint looks at them closely)
+  ok(g.above.length === 3 && g.above[0].text === "日付へ移る" && g.above.every((x) => /\bbtn\b/.test(x.cls) && /\btint\b/.test(x.cls) && !/link-btn/.test(x.cls)), "393 日記: 上の「日付へ移る」「古い順にする」「長い順にする」も薄緑のボタン", g.above);
   // ② pressed, as before
   await press(p, "数でしぼる");
   g = await look(p);

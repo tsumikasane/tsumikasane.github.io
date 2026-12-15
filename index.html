@@ -3110,10 +3110,14 @@ dialog.td-photo-view::backdrop { background: rgba(0, 0, 0, .6); }
 .rec2-jump-say { flex: 1; text-align: center; font-size: var(--t-foot); color: var(--muted); }
 .rec2-jump .rec2-jump-say:first-child { text-align: start; }
 .rec2-jump .rec2-jump-say:last-child { text-align: end; }
-#rec2Order { font-size: var(--t-sub); font-weight: 600; }
 .rec2-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -8px 0 -6px; padding: 0 var(--space-2); }
-.rec2-go { position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; color: var(--accent); font-size: var(--t-sub); font-weight: 600; cursor: pointer; }
-.rec2-go input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+/* 日付へ移る, 古い順にする and the kind's 多い順 each a light green capsule too, to the left over 数でしぼる's row (the user's
+   call, 2026-12-15: 案B; green words till then, the orders to the right). 日付へ移る's date field takes the press itself,
+   over the whole capsule and its 44px reach */
+#rec2Tools { flex-wrap: wrap; justify-content: flex-start; margin: 4px 0 0; padding: 0; }
+#rec2Tools .btn.tint { white-space: nowrap; }
+.rec2-go.btn.tint::after { content: none; }
+.rec2-go input { position: absolute; inset: -2px 0; width: 100%; height: calc(100% + 4px); opacity: 0; cursor: pointer; }
 ul.list li.rec2-lit { animation: rec2-lit 2.4s ease; }
 @keyframes rec2-lit { 0%, 60% { background: var(--accent-fill); } 100% { background: transparent; } }
 @media (prefers-reduced-motion: reduce) { ul.list li.rec2-lit { animation: none; outline: 2px solid var(--accent); outline-offset: -2px; } }
@@ -3179,8 +3183,6 @@ mark.rec4-hit { padding: 0 1px; border-radius: 3px; background: color-mix(in srg
 .rec6-kinds::-webkit-scrollbar { display: none; }
 .rec6-kinds .chip-btn { flex: none; min-height: 34px; background: var(--fill); box-shadow: none; white-space: nowrap; }
 .rec6-kinds .chip-btn[aria-current="page"] { background: var(--accent-fill); color: var(--accent-ink); }
-.rec6-orders { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 16px; }
-.rec6-orders .link-btn { font-size: var(--t-sub); font-weight: 600; }
 .rec6-save[aria-pressed="true"] { color: var(--accent); }
 #recAllBox .rec6-save { inset-inline-end: 40px; }  /* beside ×, which shows with it */
 #recAllBox:has(.rec6-save:not([hidden])) input { padding-inline-end: 84px; }
@@ -7617,8 +7619,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- 記録 その11 ③ money out or in (the user's call, 2026-11-16) -->
         <div class="rec3-sug rec11-money" id="rec11Money" role="group" aria-label="支出・収入でしぼる" hidden></div>
         <div class="rec2-tools" id="rec2Tools">
-          <label class="rec2-go"><svg class="icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg><span>日付へ移る</span><input type="date" id="rec2Go" aria-label="日付へ移る"></label>
-          <span class="rec6-orders"><button type="button" class="link-btn" id="rec2Order"></button><!-- 記録 その6 ① 多い順 (the user's call, 2026-11-15) --><button type="button" class="link-btn" id="rec6RankBtn" hidden></button></span>
+          <label class="btn tint rec2-go"><svg class="icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg><span>日付へ移る</span><input type="date" id="rec2Go" aria-label="日付へ移る"></label>
+          <button type="button" class="btn tint" id="rec2Order"></button><!-- 記録 その6 ① 多い順 (the user's call, 2026-11-15) --><button type="button" class="btn tint" id="rec6RankBtn" hidden></button>
         </div>
         <!-- 記録 その3 ② 数でしぼる, ④ 記録のない日も出す, ① 選んで削除 (the user's calls, 2026-11-14) -->
         <div class="rec2-tools rec3-tools">
@@ -25062,7 +25064,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月15日 1:21"; // 2540d77a (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月15日 10:13"; // 58a71c33 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
