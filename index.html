@@ -2277,10 +2277,7 @@ ul.wx3-places > li { padding: 0; }
 #tileList .h2-size { flex: none; min-height: 32px; margin-inline-start: 8px; padding: 0 10px; background: var(--fill); box-shadow: none; color: var(--fg); font-size: var(--t-foot); font-weight: 400; white-space: nowrap; }
 /* (#homeTiles > .tile[data-tile="weather"]:not(.wide) .wx-week, 天気's 1週間 hidden at half a row on つみあげる: gone with the
    tile to つみかさね's page, the user's call, 2026-12-09, where every tile is a whole row) */
-.h2-miss { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
-.h2-miss .chip-btn { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; background: color-mix(in srgb, var(--chip-c) 12%, var(--surface)); box-shadow: none; color: var(--fg); }
-.h2-miss .chip-btn .icon { flex: none; color: var(--chip-c); }
-.h2-miss-off { position: relative; z-index: 1; min-height: 36px; font-size: var(--t-sub); }
+/* (④ きのうの書き忘れ's chips and きょうは出さない, .h2-miss*: taken out with its tile at the user's call, 2026-12-15, tools/REMOVED.md) */
 /* (きょうの準備's 持ち物・準備, .h2-checks*: taken out with it at the user's call, 2026-12-07, tools/REMOVED.md) */
 .h2-dock { margin-top: 20px; }
 .h2-dock[hidden] { display: none; }
@@ -21935,9 +21932,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const HOME_TILES = [
     // (review, きょうのふりかえり: taken out at the user's call, 2026-12-02, tools/REMOVED.md)
     { key: "tomorrow", label: "あしたの準備", color: "var(--c-cal)", icon: "calendar", open: (ev) => tpOpen(ev?.detail === 0), wide: true, evening: true }, // (its page, 2026-11-19)
-    // (きょう その2 ⑤ in the morning's hours and before leaving, ④ only while yesterday is missing something)
-    { key: "prep", label: "きょうの準備", color: "var(--c-cal)", icon: "checklist", open: () => { setCalDay(todayKey); showTab("calendar"); }, wide: true, morning: true },
-    { key: "missed", label: "きのうの書き忘れ", color: "var(--lc-orange)", icon: "bell", open: false, wide: true },
+    // (prep, きょうの準備 (きょう その2 ⑤: in the morning's hours, the day's バイト, 傘 and 服装), and missed, きのうの書き忘れ
+    // (④: a kind usually recorded missing yesterday, each pressed to record it, and 「きょうは出さない」): taken out at the
+    // user's call, 2026-12-15, tools/REMOVED.md, their tiles and all they showed. Their keys left in a saved order, hidden
+    // list, fold list or 完了 are passed over; the records they read, kept as they are)
     // (weather, 天気: on つみかさね's page now, the user's call, 2026-12-09: TS_TILES. Its key left in a saved order, hidden
     // list or fold list is passed over)
     { key: "todo", label: "ToDo", color: "var(--c-todo)" },
@@ -22335,7 +22333,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
     const tiles = [
       tile("tomorrow", null, null, fmtDayLong(tmr), tomorrowRows),
-      homeTwo ? h2PrepTile() : null, homeTwo ? h2MissedTile() : null, // (きょう その2 ⑤④: none when there is nothing to say)
+      // (きょう その2 ⑤④, きょうの準備 and きのうの書き忘れ: taken out at the user's call, 2026-12-15, tools/REMOVED.md)
       // (天気, weatherTile: on つみかさね's page since the user's call, 2026-12-09, tsTilesRender)
       tile("move", mvRows.length ? String(mvRows.filter((r) => r.done).length) : "休み", mvRows.length ? `/ ${mvRows.length}` : null, null, mvList),
       // (バイト: お金's right one since the user's call, 2026-12-10, below)
@@ -25376,7 +25374,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月15日 19:23"; // 72f79785 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月15日 21:44"; // 63d27647 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -50647,7 +50645,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const name = age < 1.5 || age >= 28.5 ? "新月" : age < 5 ? "三日月" : age < 9 ? "上弦の月" : age < 13.5 ? "満ちていく月" : age < 16 ? "満月" : age < 21 ? "欠けていく月" : age < 24 ? "下弦の月" : "明け方の細い月";
     return { age: Math.round(age * 10) / 10, name };
   }
-  // ⑥ the day's plans with the weather at their hours (the calendar's own, as きょうの準備 has them; nothing changed there)
+  // ⑥ the day's plans with the weather at their hours (the calendar's own, as きょうの準備 had them; nothing changed there)
   function wx2Plans(day) {
     let turns = [];
     try { turns = (turnsByDay(day, day).get(day) || []).filter((t) => t.day === 0 && !t.e.ten && isHm(t.e.time || "")); } catch { turns = []; }
@@ -52434,19 +52432,18 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ---------- きょう その2 ①〜⑩ (the user's calls, 2026-11-13): a tile held down opens what can be done to it there (①),
   // a tile half a row or a whole one (②), a tile whose day is done marked (③), what yesterday is missing of what is
-  // usually recorded (④), きょうの準備 in the morning and before leaving (⑤), the hours of the morning's and the evening's
+  // usually recorded (④), きょうの準備 in the morning and before leaving (⑤) (④⑤ taken out, 2026-12-15), the hours of the morning's and the evening's
   // tiles (⑥), the pages of the tiles hidden at the page's foot (⑦), 天気's tile as the day goes (⑧), (ふりかえり as words
   // to send (⑨): taken out with its tile, 2026-12-02), and the page pulled down to get everything afresh (⑩).
   // きょう's settings ("home", with the account) keep the choices. Function declarations and var, as the page may draw
   // before this part has run ----------
   var homeTwo = false, h2Hold = null, h2MenuDown = false, h2PullAt = null, h2Busy = false;
 
-  // ⑥ the morning's tile from amFrom to amTo (5:00〜10:00 at first), the evening's from pmFrom (20:00)
+  // ⑥ the evening's tile from pmFrom (20:00) (the morning's, きょうの準備, from amFrom to amTo: taken out with it, 2026-12-15;
+  // the hours it had kept in the settings as they are, unread)
   function h2Times() {
     const p = homePrefs(), hm = (v, d) => (isHm(v || "") ? minOf(v) : d);
-    let am = hm(p.amFrom, 300), amTo = hm(p.amTo, 600);
-    if (amTo <= am) { am = 300; amTo = 600; }
-    return { am, amTo, pm: hm(p.pmFrom, EVENING) };
+    return { pm: hm(p.pmFrom, EVENING) };
   }
   // 朝5時, 夜8時30分, 13時
   function h2Clock(m) {
@@ -52458,20 +52455,16 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (homeSix && h6WhenOf(k)) return h6WhenWord(k); // (きょう その6 ① 出すとき)
     const t = homeTile(k), w = h2Times();
     if (t.evening) return `${h2Clock(w.pm)}から`;
-    if (t.morning) return `${h2Clock(w.am)}〜${h2Clock(w.amTo).replace(/^朝/, "")}`;
-    if (k === "missed") return "書き忘れがあるときだけ";
-    return null;
+    return null; // (きょうの準備's 「朝5時〜10時」 and きのうの書き忘れ's 「書き忘れがあるときだけ」: gone with them, 2026-12-15)
   }
-  // (a start put past the end moves the end along, and an end put before the start the start, the hours as long as before)
+  // (きょうの準備's start put past its end moving the end along, and its end before its start the start: gone with it, 2026-12-15)
   function h2SetTime(key, v) {
     if (!isHm(v)) return;
-    const w = h2Times(), m = minOf(v), len = w.amTo - w.am;
-    if (key === "amFrom" && m >= w.amTo) { const to = Math.min(1439, m + len); if (to > m) saveHomePrefs({ amFrom: v, amTo: atMin(to) }); else { flash("きょうの準備の始まりは、23:58 までにしてください"); h2SetSync(true); } return; }
-    if (key === "amTo" && m <= w.am) { const from = Math.max(0, m - len); if (from < m) saveHomePrefs({ amTo: v, amFrom: atMin(from) }); else { flash("きょうの準備の終わりは、0:01 からにしてください"); h2SetSync(true); } return; }
     saveHomePrefs({ [key]: v });
   }
-  // ③⑥ under the tiles' list in the gear's sheet: what a tile done does, and the hours (built once, kept). (After the
-  // list itself: the words under it, that this came after, taken out at the user's call, 2026-12-07)
+  // ③⑥ under the tiles' list in the gear's sheet: what a tile done does, and 夜のタイル's hours (built once, kept). (After
+  // the list itself: the words under it, that this came after, taken out at the user's call, 2026-12-07. きょうの準備's hours,
+  // 〜から〜まで: taken out with its tile at the user's call, 2026-12-15, tools/REMOVED.md)
   function h2SetBuild() {
     if ($("h2Set")) return;
     const time = (id, key, label) => el("input", { type: "time", id, "aria-label": label, onchange: (ev) => h2SetTime(key, ev.target.value) });
@@ -52481,8 +52474,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("h3", { class: "group-head" }, "タイルの出し方"),
       el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() },
         recRow("済んだタイル", done),
-        recRow("きょうの準備", time("h2AmFrom", "amFrom", "きょうの準備を出しはじめる時刻"), { unit: "から" }),
-        el("span", { class: "flabel", "aria-hidden": "true" }), el("div", { class: "ffield" }, time("h2AmTo", "amTo", "きょうの準備を出しおわる時刻"), el("span", { class: "unit" }, "まで")),
         recRow("夜のタイル", time("h2PmFrom", "pmFrom", "あしたの準備を出しはじめる時刻"), { unit: "から" }))));
     // (the words under them, 「日記を書いた、ルーティーンがぜんぶできた、などできょうの分が済んだタイルは、名前の横に✓が付いて
     // 文字が薄くなります。下の「まだ」「完了」では、きょう開いたタイルと、きょう記録を入れたタイルが完了に移ります（次の日は、
@@ -52494,13 +52485,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function h2SetSync(force = false) {
     if (!$("h2Set")) return;
     const w = h2Times(), put = (id, v) => { const f = $(id); if (force || document.activeElement !== f) f.value = v; };
-    put("h2Done", h2DoneMode()); put("h2AmFrom", atMin(w.am)); put("h2AmTo", atMin(w.amTo)); put("h2PmFrom", atMin(w.pm));
+    put("h2Done", h2DoneMode()); put("h2PmFrom", atMin(w.pm));
   }
 
   // ② each tile half a row or a whole one (the user's call); those made to take a row (ダイエット's three, お金's (2026-12-10),
-  // the lists of あしたの準備, きょうの運動 and きょうの準備; ふりかえり's, till it was taken out, 2026-12-02) keep
-  // theirs. ToDo, a whole row while it lists them (自動), unless set
-  const H2_FIXED = ["tomorrow", "diet", "move", "prep", "okane"];
+  // the lists of あしたの準備 and きょうの運動; ふりかえり's, till it was taken out, 2026-12-02, and きょうの準備's, 2026-12-15)
+  // keep theirs. ToDo, a whole row while it lists them (自動), unless set
+  const H2_FIXED = ["tomorrow", "diet", "move", "okane"];
   function h2CanSize(k) { return !!homeTile(k) && !H2_FIXED.includes(k); }
   function h2Size(k) { const v = (homePrefs().size || {})[k]; return v === "wide" || v === "half" ? v : null; }
   function h2Wide(k, dflt) { if (!h2CanSize(k)) return dflt; const v = h2Size(k); return v ? v === "wide" : dflt; }
@@ -52625,70 +52616,19 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     h2OpenMenu(t);
   });
 
-  // ④ きのうの書き忘れ (the user's call): a kind recorded on 5 of the 7 days before yesterday but not yesterday (日記, 体重,
-  // 食事, 勉強, 家計簿; ルーティーン with items left on a day not お休み, on 5 of those days some done), each pressed to
-  // record it on yesterday; 「きょうは出さない」 leaves it out for the rest of today
-  const H2_MISS = [
-    { key: "journal", label: "日記", has: (d) => !!journal.get(d)?.text },
-    { key: "weight", label: "体重", page: "diet", part: "weight", has: (d) => num(weights.get(d)?.kg) > 0 },
-    { key: "meal", label: "食事", page: "diet", part: "meal", has: (d) => meals.items.some((x) => x.date === d) },
-    { key: "study", label: "勉強", has: (d) => study.items.some((x) => x.date === d && num(x.minutes) > 0) },
-    { key: "money", label: "家計簿", has: (d) => expenses.items.some((x) => x.date === d) },
-  ];
-  function h2Missing() {
-    if (homePrefs().missedOff === todayKey) return [];
-    const y = addDays(todayKey, -1), usual = (has) => { let n = 0; for (let i = 2; i <= 8; i++) if (has(addDays(todayKey, -i))) n++; return n >= 5; };
-    const out = H2_MISS.filter((x) => !x.has(y) && usual(x.has)).map((x) => ({ ...x, words: x.label }));
-    const rt = rtItemsOn(y);
-    if (rt.length && !rtRest(y)) {
-      const done = routineDone(y), left = rt.filter((r) => !done.has(r.id)).length;
-      if (left && usual((d) => routineDone(d).size > 0)) out.push({ key: "routine", label: "ルーティーン", words: `ルーティーン（まだ${left}つ）` });
-    }
-    return out;
-  }
-  function h2MissedTile() {
-    const miss = h2Missing(), y = addDays(todayKey, -1);
-    if (!miss.length) return null;
-    return tile("missed", null, null, `${fmtMDW(y)}の分`, el("div", { class: "h2-miss" },
-      miss.map((x) => el("button", { type: "button", class: "chip-btn", "data-miss": x.key, style: `--chip-c:var(--c-${x.key})`, "aria-label": `きのうの${x.label}を記録する${x.key === "routine" ? `（まだ${x.words.replace(/\D/g, "")}つ）` : ""}`, onclick: () => h2OpenDay(x, y) }, icon(x.key, 16), x.words)),
-      el("button", { type: "button", class: "link-btn h2-miss-off", onclick: () => { saveHomePrefs({ missedOff: todayKey }); flash("きのうの書き忘れを、きょうは出さないようにしました", () => saveHomePrefs({ missedOff: null })); } }, "きょうは出さない")));
-  }
-  // its page at yesterday (a tile opens it at today: openFromHome); 家計簿 its form's day and month
-  function h2OpenDay(x, d) {
-    if (x.part) setDietPart(x.part);
-    if (x.key === "money") { exDate.value = d; setMoneyMonth(monthOf(d)); }
-    setViewDate(d);
-    showTab(x.page || x.key);
-  }
+  // (④ きのうの書き忘れ, a kind usually recorded missing yesterday, each pressed to record it on yesterday, and
+  // 「きょうは出さない」; ⑤ きょうの準備, in the morning's hours, the day's バイト, 傘 and 服装: taken out at the user's call,
+  // 2026-12-15, tools/REMOVED.md, their tiles and all they showed. 「きょうは出さない」's day (homePrefs missedOff) kept, unread)
 
-  // ⑤ きょうの準備 (the user's call): in the morning's hours (⑥), what the day asks for before going out: the shifts, rain
-  // and an umbrella and what to wear (what to take and do for today's plans, カレンダー's 持ち物・準備, checked off here:
-  // taken out with it at the user's call, 2026-12-07, tools/REMOVED.md).
-  // Nothing to say, no tile (from two hours before leaving for a plan with a 移動時間, with when to leave: taken out with
-  // 移動時間 at the user's call, 2026-12-03)
+  // a list of 項目 and what is in each (あしたの準備's page; きょうの準備's tile had it, till it was taken out, 2026-12-15)
   function h2Rows(list) {
     return el("ul", { class: "rv-list" }, list.map(([k, v, sep = "・"]) => el("li", {}, el("span", { class: "rv-k" }, k),
       el("span", { class: "rv-v" }, Array.isArray(v) ? v.map((x, i) => el("span", { class: "phrase" }, x + (i < v.length - 1 ? sep : ""))) : v))));
   }
-  function h2PrepTile() {
-    const now = nowMinutes(), w = h2Times();
-    if (!(now >= w.am && now < w.amTo)) return null; // (before leaving for a plan with a 移動時間: taken out with 移動時間, 2026-12-03)
-    const wx = wxPlace() ? wxDay(todayKey) : null, wear = wx ? wxWear(todayKey) : null;
-    // (the umbrella while rain is still to come today: none once it is over; the day's word alone where no hours were kept)
-    const rainW = wx ? wxRainWords(todayKey) || (wx.wet && !wxHours(todayKey + "T00:00", 1).length ? (wx.icon === "snow" ? "雪の予報です" : "雨の予報です") : "") : "";
-    const sh = shifts.items.filter((x) => x.date === todayKey).sort((a, b) => String(a.start).localeCompare(String(b.start)));
-    const list = [
-      sh.length ? ["バイト", sh.map((x) => `${x.start}〜${x.end}` + (shiftName(x) !== "バイト" ? ` ${shiftName(x)}` : "")), "、"] : null,
-      rainW ? ["傘", [rainW, "傘を持っていこう"], "。"] : null,
-      wear ? ["服装", wear.main] : null,
-    ].filter(Boolean);
-    if (!list.length) return null; // (持ち物・準備, its lists: taken out, 2026-12-07)
-    return tile("prep", null, null, null, [h2Rows(list)]);
-  }
 
   // ⑦ the pages of the tiles hidden (the user's call: a hidden tile's page took つみかさね's list to reach), as icons at the
   // foot of きょう; nothing while every tile shows
-  const H2_NO_PAGE = ["prep", "missed"];
+  const H2_NO_PAGE = []; // (きょうの準備 and きのうの書き忘れ, till they were taken out, 2026-12-15)
   function h2Dock(hidden) {
     let box = $("h2Dock");
     if (!box) { box = el("nav", { class: "h2-dock", id: "h2Dock", "aria-labelledby": "h2DockHead" }); $("homeTiles").after(box); }
@@ -52871,14 +52811,16 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       spend: sum(expenses.items.filter((e) => e.kind !== "in" && inR(e.date, x, y)), (e) => num(e.amount)),
       done: todos.items.filter((t) => t.done && !t.cancelled && inR(doneDay(t), x, y)).length,
     });
-    return { now: of(a, todayKey), was: of(pa, pb), days: back + 1 };
+    return { now: of(a, todayKey), was: of(pa, pb) };
   }
-  // (its own tile, 今週のまとめ, until the user's call, 2026-12-10: まとめ's 今週 now, as it was under its name: tsSumTile)
+  // (its own tile, 今週のまとめ, until the user's call, 2026-12-10: まとめ's 今週 now, as it was under its name: tsSumTile).
+  // The rows alone, as 今月's and ことし's (the line over them, 「今週（先週と比べて）」, 「今週の○日間（先週の同じ日までと
+  // 比べて）」 before the week's 7th day: taken out at the user's call, 2026-12-15, tools/REMOVED.md, the words alone)
   function h3WeekBody() {
-    const { now, was, days } = h3Week();
+    const { now, was } = h3Week();
     const row = (k, v, w, words, up) => el("li", {}, el("span", { class: "h3-k" }, k), el("span", { class: "h3-v" }, words(v)),
       el("span", { class: "h3-s" + (v === w ? "" : (v > w) === up ? " good" : " less") }, v === w ? "先週と同じ" : `先週 ${words(w)}`));
-    return [el("div", { class: "sub" }, subParts(days === 7 ? "今週（先週と比べて）" : `今週の${days}日間（先週の同じ日までと比べて）`)), h3Rows("h3-week", [
+    return [h3Rows("h3-week", [
       row("勉強", now.study, was.study, (m) => (m ? durText(m) : "0分"), true),
       row("運動", now.move, was.move, (n) => `${n}日`, true),
       row("ToDo", now.done, was.done, (n) => `${n}件 完了`, true),
@@ -53186,7 +53128,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     ["rec", "記録をしっかり", "ダイエット・日記・勉強・ルーティーン・お金・睡眠など", ["todo", "diet", "move", "journal", "study", "routine", "okane", "h4sleep"]], // (家計簿's tile, 「…ルーティーン・家計簿・睡眠など」: in お金's since 2026-12-10) // (きょうの記録: on つみかさね's page, 2026-11-26, and 続けている記録, 2026-11-27; つみかさね's tile taken out, 2026-12-05)
     ["all", "ぜんぶ", "すべてのタイルを出す", null],
   ];
-  const H5_ALWAYS = ["tomorrow", "prep", "missed"]; // (h5yday, きのうのまとめ: taken out, 2026-12-11)
+  const H5_ALWAYS = ["tomorrow"]; // (h5yday, きのうのまとめ: taken out, 2026-12-11; prep and missed, 2026-12-15)
   function h5ApplySet(id) {
     const s = H5_SETS.find(([x]) => x === id);
     if (!s) return;
@@ -53428,7 +53370,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // week before, while this is on)
   }
   function h5SetSync() { if ($("h5AnnivOn")) $("h5AnnivOn").checked = !homePrefs().noAnniv; }
-  // (きのうのまとめ, a morning's, where きょうの準備 and きのうの書き忘れ are, up top, till it was taken out at the user's call,
+  // (きのうのまとめ, a morning's, where きょうの準備 and きのうの書き忘れ were, up top, till it was taken out at the user's call,
   // 2026-12-11, tools/REMOVED.md; ⑤ リンク after the rest, till it went to つみかさね's page, 2026-12-09)
   H2_FIXED.push(...H5_TILES.map((t) => t.key));
   H2_NO_PAGE.push(...H5_TILES.map((t) => t.key)); // (none is a page of its own)

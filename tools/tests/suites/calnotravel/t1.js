@@ -20,7 +20,7 @@
 // it now finds none of it in the gear)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
-const { toTile } = require("../homeparts/parts");
+const { toTile, part } = require("../homeparts/parts");
 const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -199,20 +199,21 @@ const hold = async (p, md, title, k) => {
   ok(["e2", "e3", "e4"].every((id, k) => JSON.stringify(evs.find((e) => e.id === id)) === JSON.stringify(EVENTS[k + 1])), "15. 買い物, ランチ and 授業 as they were (their 移動時間 too)", evs.filter((e) => ["e2", "e3", "e4"].includes(e.id)));
   ok(!p.errs.length && !p.real.length, "no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
-  // 16–18. つみあげる at 9:00, a shift today: きょうの準備 in the morning's hours, its バイト, no 出発 in it, no 持ち物・準備
-  // (taken out, 2026-12-07; 「持ち物・準備 0 / 1」 for 面接 till then); its menu with no このタイルについて (taken out at the
-  // user's call, 2026-12-07, homenoabout) and the gear without 移動時間
+  // 16–18. つみあげる at 9:00, a shift today: no 出発 on it; きょうの準備 (its バイト there till then, no 出発 nor 持ち物・準備 in
+  // it) taken out with its tile at the user's call, 2026-12-15 (homenoprepmissed); a tile's menu with no このタイルについて
+  // (taken out at the user's call, 2026-12-07, homenoabout) and the gear without 移動時間 (nor きょうの準備's hours now)
   const m = await device(b, "09:00", "home", {}, { shifts: SHIFT });
-  const pt = (await toTile(m, "prep")) !== null ? await txt(m, '#homeTiles > .tile[data-tile="prep"]') : null;
-  ok(!!pt && !pt.includes("出発") && !pt.includes("持ち物") && nos(pt).includes("バイト17:00〜21:00"), "16. きょうの準備 at 9:00: バイト 17:00〜21:00; no 「13:30 に出発（14:00 面接）」, no 持ち物・準備", pt);
-  await m.evaluate(() => document.querySelector('#homeTiles > .tile[data-tile="prep"]').dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))); await wait(m, 400);
+  const home9 = await txt(m, "#homeTiles");
+  ok((await toTile(m, "prep")) === null && !home9.includes("出発") && !home9.includes("きょうの準備"), "16. つみあげる at 9:00: no 「13:30 に出発（14:00 面接）」, no きょうの準備 (taken out 2026-12-15)", home9.slice(0, 200));
+  await part(m, "todo"); // (looked for in both parts, 完了 left showing: back to まだ, ToDo's)
+  await m.evaluate(() => document.querySelector('#homeTiles > .tile[data-tile="todo"]').dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))); await wait(m, 400);
   const about = await m.evaluate(() => ({ menu: !!document.getElementById("h2TileMenu")?.open, items: [...document.querySelectorAll("#h2TileGroup button")].map((x) => x.textContent), guide: !!document.getElementById("h6Guide") }));
-  ok(about.menu && !about.items.includes("このタイルについて") && about.items.includes("タイルの設定") && !about.guide, "17. its menu: no このタイルについて (taken out at the user's call, 2026-12-07)", about);
+  ok(about.menu && !about.items.includes("このタイルについて") && about.items.includes("タイルの設定") && !about.guide, "17. ToDo's menu: no このタイルについて (taken out at the user's call, 2026-12-07)", about);
   await m.keyboard.press("Escape"); await wait(m, 400);
   await m.click("#homeSettings"); await wait(m, 700);
   const gear = await m.evaluate(() => document.getElementById("daySheet")?.innerText || document.body.innerText);
   // (the words after it, 「夜のタイルは、あしたの準備です。…」: taken out at the user's call, 2026-12-07, homeshownote)
-  ok(!gear.includes("移動時間") && !gear.includes("出発") && gear.includes("きょうの準備") && gear.includes("夜のタイル"), "18. つみあげる's gear: no 「…移動時間のある予定の出発2時間前からも出ます。」, きょうの準備's and 夜のタイル's hours as before", gear.match(/.{0,30}(移動時間|出発).{0,30}/)?.[0]);
+  ok(!gear.includes("移動時間") && !gear.includes("出発") && !gear.includes("きょうの準備") && gear.includes("夜のタイル"), "18. つみあげる's gear: no 「…移動時間のある予定の出発2時間前からも出ます。」, 夜のタイル's hours as before (きょうの準備's taken out with its tile, 2026-12-15)", gear.match(/.{0,30}(移動時間|出発).{0,30}/)?.[0]);
   ok(!m.errs.length && !m.real.length, "つみあげる: no page errors, the real notification server never asked", { errs: m.errs, real: m.real });
 
   // 19. つみあげる at 12:00 (out of the morning's hours, 1 hour 30 before 面接's time to leave): no きょうの準備

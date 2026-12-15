@@ -2,7 +2,7 @@
 // できた、などできょうの分が済んだタイルは、名前の横に✓が付いて文字が薄くなります。下の「まだ」「完了」では、きょう開いたタ
 // イルと、きょう記録を入れたタイルが完了に移ります（次の日は、また全部まだに戻ります）。夜のタイルは、あしたの準備です。タイ
 // ルを長押しすると、その場で動かしたり、大きさを変えたり、隠したりできます。」の文言を削除して」, the words alone): the gear's
-// タイルの出し方, its card (済んだタイル, きょうの準備, 夜のタイル) with nothing under it, the words nowhere (in the sheet, nor on
+// タイルの出し方, its card (済んだタイル, 夜のタイル; きょうの準備's hours, till they were taken out with its tile, 2026-12-15) with nothing under it, the words nowhere (in the sheet, nor on
 // the page); タイルの見本 as far under that card as 天気 is under 誕生日・記念日's (24px); the words under つみあげるのタイル
 // (「チェックを付けたタイルが、…」) taken out too (2026-12-07, homelistnote). Kept, as before: 夜のタイル 21:00 kept;
 // 済んだタイル そのまま, 日記 written today in 完了 with no ✓; 印をつける again, ✓ by its name and its words grey; a tile
@@ -48,7 +48,7 @@ async function look(p) {
       side: Math.max(document.documentElement.scrollWidth - innerWidth, sh ? sh.scrollWidth - sh.clientWidth : 0) };
   }, GONE);
 }
-const bare = (s) => !!s && J(s.kids) === J(["H3", "FORM"]) && s.head === "タイルの出し方" && J(s.rows) === J(["済んだタイル", "きょうの準備", "夜のタイル"]) && !s.words.length
+const bare = (s) => !!s && J(s.kids) === J(["H3", "FORM"]) && s.head === "タイルの出し方" && J(s.rows) === J(["済んだタイル", "夜のタイル"]) && !s.words.length
   && s.next === "タイルの見本" && s.gap >= 20 && s.gap <= 28 && s.wx === "天気" && Math.abs(s.gap - s.gapWx) <= 1 && !s.listFoot;
 const home = (p) => p.evaluate((P) => JSON.parse(localStorage.getItem(P + "settings") || "[]").find((x) => x.id === "home") || {}, P);
 const gear = async (p) => { await p.click("#homeSettings"); await wait(p, 700); await p.locator("#h2Set").scrollIntoViewIfNeeded(); await wait(p, 300); };
@@ -68,7 +68,7 @@ async function mark(p, k) {
   const p = await device(b);
   await gear(p);
   let s = await look(p);
-  ok(bare(s), "1. タイルの出し方: 済んだタイル・きょうの準備・夜のタイル, nothing under them (no 「日記を書いた、…隠したりできます。」); タイルの見本 24px under, as 天気; nothing under つみあげるのタイル's list", s);
+  ok(bare(s), "1. タイルの出し方: 済んだタイル・夜のタイル (きょうの準備's hours taken out with its tile, 2026-12-15), nothing under them (no 「日記を書いた、…隠したりできます。」); タイルの見本 24px under, as 天気; nothing under つみあげるのタイル's list", s);
   ok(!!s && s.side <= 0, "1. no sideways scroll", s && s.side);
 
   // 2. 夜のタイル 21:00: kept, as before
