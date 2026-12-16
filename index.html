@@ -4213,11 +4213,10 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal4-stamps { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 var(--space-1); }
 .cal4-stamp-btn { display: inline-grid; place-items: center; min-width: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--fg); font-size: 20px; line-height: 1; cursor: pointer; opacity: .55; }
 .cal4-stamp-btn[aria-pressed="true"] { background: var(--fill); box-shadow: inset 0 0 0 2px var(--accent); opacity: 1; }
-/* ⑧ 前回・次回, over the plan's form (⑨ ずらす and ② 中止 there, .cal4-move and .cal4-cx-btn: taken out at the user's call,
-   2026-11-30, tools/REMOVED.md) */
+/* the card over the plan's form, with その5 ⑨'s line (⑧ 前回・次回 there, .cal4-lastnext: taken out at the user's call,
+   2026-12-14 and 2026-12-16; ⑨ ずらす and ② 中止, .cal4-move and .cal4-cx-btn: 2026-11-30, tools/REMOVED.md) */
 .cal4-plan { display: grid; gap: 10px; }
 .cal4-plan .sub { margin: 0; color: var(--muted); font-size: var(--t-sub); }
-.cal4-lastnext { font-variant-numeric: tabular-nums; }
 /* カレンダー その5 ①〜⑩ (2026-11-14). ① a plan's length at a press, under 開始 and 終了 (its row of chips kept for その8's 開始
    and その11's いつまで; ⑦'s lengths to look for: taken out, 2026-12-02) */
 .cal5-lens { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -21439,8 +21438,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const d = shiftOff(x), p = shiftPlan(x);
     return d === null ? [shiftText(x)] : [`予定 ${p.start}〜${p.end}`, `実際 ${x.start}〜${x.end}${d ? `（${offText(d)}）` : ""}`];
   }
-  // under the time worked: 予定 17:00〜22:00（＋30 分）, or nothing as planned
-  function shiftPlanWord(x) { const d = shiftOff(x), p = shiftPlan(x); return d === null ? null : `予定 ${p.start}〜${p.end}${d ? `（${offText(d)}）` : ""}`; }
+  // (under the time worked in 勤務カレンダー's list of a day, 「予定 17:00〜22:00（＋30 分）」, shiftPlanWord: taken out at the
+  // user's call, 2026-12-16, tools/REMOVED.md. The day's list in the calendar keeps 予定 …・実際 …, and 勤務カレンダー its mark)
   // the sheet's rows: 予定 始まり〜終わり, and 実際 (任意: empty, as planned)
   function shiftTimeRows(x) {
     const p = shiftPlan(x), off = shiftOff(x) !== null;
@@ -25309,7 +25308,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月16日 17:41"; // 925362a7 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月16日 23:21"; // 185e0b16 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -32849,28 +32848,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return o;
   }
 
-  // ② a repeat that ends (いつまで) says which of its turns a turn is: 3回目（全15回）. Counted from its first turn, those
-  // taken out left out; one carried on from another's turn (この回以降) counts on from that one's (nthBase), and the
-  // one it carries on from counts its turns too in 全
-  function cal3Nth(e, start) {
-    if (!e?.repeat || !isDay(e.repeatUntil || "") || !isDay(e.date || "") || !isDay(start || "")) return null;
-    const n = turnStarts(e, e.date, start).length, own = turnStarts(e, e.date, e.repeatUntil).length;
-    if (!n || !own || n > own) return null;
-    const base = Math.max(0, Math.round(num(e.nthBase)));
-    let all = base + own, cur = e;
-    for (let i = 0; i < 20; i++) {
-      const next = events.items.find((x) => x !== cur && x.repeat && Math.round(num(x.nthBase)) === all && x.title === cur.title && isDay(x.date || "") && isDay(x.repeatUntil || "") && x.date > cur.repeatUntil);
-      if (!next) break;
-      all = Math.round(num(next.nthBase)) + turnStarts(next, next.date, next.repeatUntil).length; cur = next;
-    }
-    return { n: base + n, all };
-  }
-  const cal3NthWords = (x) => (x ? `${x.n}回目（全${x.all}回）` : "");
-  // a plan's row (a day's list, 予定を探す): after its repeat, 祝日休み and which turn it is
+  // (② a repeat that ends (いつまで) saying which of its turns a turn is, 「・3回目（全15回）」 after its repeat in a plan's row
+  // (a day's list, 予定を探す), cal3Nth: taken out at the user's call, 2026-12-16, tools/REMOVED.md. nthBase, the turns before
+  // one carried on (この回以降), still saved with it, read by nothing)
+  // a plan's row (a day's list, 予定を探す): after its repeat, 祝日休み
   function cal3RowRep(t) {
     if (!calThree) return "";
-    const nth = cal3Nth(t.e, t.start);
-    return (t.e.noHol ? "・祝日休み" : "") + (nth ? "・" + cal3NthWords(nth) : "");
+    return t.e.noHol ? "・祝日休み" : "";
   }
   // the turns a form's repeat would have: from its first day (the first of its weekdays, ①), holidays left out as set (③)
   function cal3FormPlan(f) {
@@ -33178,7 +33162,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     act(() => events.update(e.id, { att: Object.keys(att).length ? att : undefined }));
   }
   // the plan opened: ⑧ this turn's attendance (today and before). (② which turn it is over its cards, 「この回は ○回目（全
-  // ○回）」: taken out at the user's call, 2026-12-14, tools/REMOVED.md; a day's list keeps its 「・○回目（全○回）」)
+  // ○回）」: taken out at the user's call, 2026-12-14, tools/REMOVED.md; a day's list's 「・○回目（全○回）」 went too, 2026-12-16)
   function cal3EditCards(e, d) {
     const out = [];
     if (cal3IsClass(e) && isDay(d) && d <= todayKey) {
@@ -33390,22 +33374,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return cal4Cx(t.e, t.start) ? el("span", { class: "sub cal4-row" }, el("span", { class: "cal4-cx-chip" }, "中止")) : null;
   }
 
-  // ⑧ the same plan (the same name) before and after this turn: 前回 and 次回, each with how far it is from today
-  function cal4LastNext(e, d) {
-    const k = foldText(oneLine(e.title)), lo = addDays(d, -1100), hi = addDays(d, 1100);
-    let last = null, next = null;
-    for (const x of events.items) {
-      if (foldText(oneLine(x.title)) !== k) continue;
-      for (const s of turnStarts(x, lo, hi)) {
-        if (s === d && x.id === e.id) continue;
-        if (cal4Cx(x, s)) continue;
-        if (s < d && (!last || s > last)) last = s;
-        if (s > d && (!next || s < next)) next = s;
-      }
-    }
-    return { last, next };
-  }
-  const cal4Far = (s) => { const n = daysBetween(todayKey, s); return n === 0 ? "きょう" : n > 0 ? `${n}日後` : `${-n}日前`; };
+  // (⑧ the same plan (the same name) before this turn, over the plan opened: 「前回 ○/○（○）・○日前」, cal4LastNext and
+  // cal4Far: taken out at the user's call, 2026-12-16, tools/REMOVED.md; 次回 after it went 2026-12-14)
   // ⑨ a plan of one day moved on at a press: an hour later (one with a time, still that day), to the next day, a week on;
   // not one that repeats or a 仮 one (which have days of their own). Back to the day it went to, with 元に戻す
   function cal4Move(e, by) {
@@ -33431,17 +33401,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const end = isHm(e.endTime) && e.endTime > e.time ? minOf(e.endTime) : minOf(e.time);
     return end + 60 < 1440;
   }
-  // the plan opened: over its cards, 前回 (⑧; 次回 after it, 「次回 ○/○（○）・○日後」: taken out at the user's call,
-  // 2026-12-14, tools/REMOVED.md). (⑨ ずらす there — 1時間後・次の日・1週間後, and その8 ② 次の空き時間 — and ②
+  // the plan opened: over its cards, その5 ⑨'s line (⑧ 前回 and 次回 there: taken out at the user's call, 2026-12-14 and
+  // 2026-12-16, tools/REMOVED.md). (⑨ ずらす there — 1時間後・次の日・1週間後, and その8 ② 次の空き時間 — and ②
   // 中止 for this turn — この予定を中止にする, この回（○/○）を中止にする, 中止をやめる with its words: taken out at the user's call,
   // 2026-11-30, tools/REMOVED.md. A day's list keeps its own, in the menu a plan held down opens: 中止 and ずらす)
   function cal4EditCards(e, d) {
     if (!calFour || !isDay(d || "")) return null;
-    const { last } = cal4LastNext(e, d), parts = [];
-    if (last) parts.push(el("span", { class: "phrase" }, `前回 ${fmtDay(last)}・${cal4Far(last)}`));
     const nth = cal5NthLine(e, d); // (その5 ⑨)
-    if (!parts.length && !nth) return null;
-    return el("div", { class: "card pad cal4-plan" }, parts.length ? el("p", { class: "sub cal4-lastnext" }, parts) : null, nth);
+    return nth ? el("div", { class: "card pad cal4-plan" }, nth) : null;
   }
 
   // ④ a stamp on a day: one of a few marks, picked in the day's sheet, in the corner of its square in the month. Kept
@@ -33518,7 +33485,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
     return set.size;
   }
-  // ⑨'s line, in その4's card with 前回・次回
+  // ⑨'s line, in その4's card over the plan opened
   function cal5NthLine(e, d) {
     const n = calFive && isDay(d || "") ? cal5YearNth(e, d) : 0;
     return n >= 2 ? el("p", { class: "sub cal5-nth" }, `同じ名前の予定は、今年 ${n}回目です`) : null;
@@ -58867,7 +58834,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (bt6CalPick) {
       const list = (by.get(bt6CalPick) || []).sort((a, b) => String(a.start).localeCompare(String(b.start)));
       parts.push(el("div", { class: "bt6-cal-day" }, el("p", { class: "bt6-cal-dayhead" }, fmtMDW(bt6CalPick)),
-        list.length ? el("ul", { class: "list" }, list.map((x) => { const nm = `${x.start}〜${x.end}`; return el("li", {}, el("span", { class: "body" }, editLink("shift", x.id, nm, `${fmtShort(x.date)} ${nm}`), el("span", { class: "sub" }, dotParts([bt3JobName(x), shiftPlanWord(x), durText(shiftMinutes(x).all), x.tentative ? "仮" : null, x.memo || null]))), el("span", { class: "amount" }, fmtYen(shiftPay(x, jobOf(x.jobId))))); })) : null,
+        list.length ? el("ul", { class: "list" }, list.map((x) => { const nm = `${x.start}〜${x.end}`; return el("li", {}, el("span", { class: "body" }, editLink("shift", x.id, nm, `${fmtShort(x.date)} ${nm}`), el("span", { class: "sub" }, dotParts([bt3JobName(x), durText(shiftMinutes(x).all), x.tentative ? "仮" : null, x.memo || null]))), el("span", { class: "amount" }, fmtYen(shiftPay(x, jobOf(x.jobId))))); })) : null,
         el("button", { type: "button", class: "link-btn", onclick: (ev) => openRecNew("shift", ev.detail === 0, { date: bt6CalPick }) }, "この日に勤務を入れる"))); // (the form, filled with the day: taken out at the user's call, 2026-11-30; the sheet シフトを追加, as from the calendar's day)
     }
     setChildren(box, parts);

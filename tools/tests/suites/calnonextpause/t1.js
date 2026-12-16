@@ -1,8 +1,8 @@
 // カレンダー (the user's call, 2026-12-14: 「「この回は 1回目（全2回）次回 12/21（月）・7日後 お休みする期間 〜 お休みにする
 // 夏休みのあいだなど、この期間の回だけを休みにします。予定は残ります。」を表示する機能を削除して」): a repeat opened (予定を
 // 編集) no longer says which turn it is (この回は ○回目（全○回）) nor its 次回 (○/○（○）・○日後), and お休みする期間 (its two
-// days, お休みにする and the words under them) is gone with what it did. Nothing left over them: no empty card, no gap. Kept:
-// 前回 (a later turn opened), and a day's list's 「○回目（全○回）」. A rest set before: its pauseFrom・pauseTo kept as they
+// days, お休みにする and the words under them) is gone with what it did. Nothing left over them: no empty card, no gap. (Kept
+// then, 前回 (a later turn opened) and a day's list's 「○回目（全○回）」 went too at the user's call, 2026-12-16: none.) A rest set before: its pauseFrom・pauseTo kept as they
 // are, its turns shown as any. After a reload the same; dark at 320 wide nothing in the sheet going out sideways. No page
 // errors; the real notification server never asked. (The plans and their times are made up)
 const { chromium } = require("playwright");
@@ -40,7 +40,7 @@ const look = (p, gone) => p.evaluate((gone) => {
   return { open: s.open, title: document.getElementById("sheetTitle")?.textContent.trim() ?? null,
     said: gone.map((g) => new RegExp(g)).filter((r) => r.test(text)).map(String),
     parts: [".cal3-nth", ".cal5-pause", "#cal5PauseFrom", "#cal5PauseTo", '[data-k="pause-save"]', '[data-k="pause-off"]'].filter((q) => document.querySelector(q)),
-    last: document.querySelector(".cal4-lastnext")?.innerText.replace(/\s+/g, " ").trim() ?? null,
+    last: document.querySelector(".cal4-lastnext")?.innerText.replace(/\s+/g, " ").trim() ?? null, text: (box?.innerText || "").replace(/\s+/g, " ").trim().slice(0, 200),
     empty: kids.filter((x) => x.matches(".card") && !x.innerText.trim() && !x.querySelector("input, button, select, textarea")).length,
     first: kids[0] ? (kids[0].tagName.toLowerCase() + ":" + kids[0].textContent.trim().slice(0, 12)) : null,
     form: !!document.getElementById("evEdit") && shown(document.getElementById("evEdit")),
@@ -59,16 +59,16 @@ const none = (l) => l.open && l.title === "予定を編集" && l.form && !l.said
   ok(!l1.wide, "1. nothing going out sideways");
   await closeSheet(p);
 
-  // 2. kept: a day's list's 「1回目（全2回）」
+  // 2. a day's list: 例の予定A, without 「1回目（全2回）」 (taken out at the user's call, 2026-12-16)
   await openDay(p, "12月14日");
   const d14 = await dayList(p);
-  ok(d14.some((x) => x.includes("例の予定A") && x.includes("1回目（全2回）")), "2. kept: the day's list says 1回目（全2回）", d14);
+  ok(d14.some((x) => x.includes("例の予定A")) && !d14.some((x) => /回目（全\d+回）/.test(x)), "2. the day's list: 例の予定A, no 1回目（全2回）", d14);
   await closeSheet(p);
 
-  // 3. 12/21's (the second) opened: 前回 kept, no 次回 nor ○回目
+  // 3. 12/21's (the second) opened: no 前回 (taken out 2026-12-16), no 次回 nor ○回目
   await openPlan(p, "12月21日", "例の予定A");
   const l3 = await look(p, GONE);
-  ok(none(l3) && l3.last === "前回 12/14（月）・きょう", "3. 例の予定A (2 of 2) opened: 前回 12/14（月）・きょう kept; no 次回, no ○回目, no お休みする期間", l3);
+  ok(none(l3) && l3.last === null && !/前回/.test(l3.text), "3. 例の予定A (2 of 2) opened: no 前回, no 次回, no ○回目, no お休みする期間", l3);
   await closeSheet(p);
 
   // 4. 例の予定B, resting 12/8〜12/15 before: its turns there shown as any (12/8, 12/15), its pauseFrom・pauseTo kept as they are
@@ -94,7 +94,7 @@ const none = (l) => l.open && l.title === "予定を編集" && l.form && !l.said
   const q = await device(b, { viewport: { width: 320, height: 640 }, colorScheme: "dark" });
   await openPlan(q, "12月21日", "例の予定A");
   const l6 = await look(q, GONE);
-  ok(none(l6) && l6.last === "前回 12/14（月）・きょう" && !l6.wide, "6. dark at 320 wide: the same (前回 alone), nothing going out sideways", l6);
+  ok(none(l6) && l6.last === null && !/前回/.test(l6.text) && !l6.wide, "6. dark at 320 wide: the same (no 前回), nothing going out sideways", l6);
   ok(!q.errs.length && !q.real.length, "6. no errors; the real notification server never asked", { errs: q.errs, real: q.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK"); process.exit(fails ? 1 : 0);

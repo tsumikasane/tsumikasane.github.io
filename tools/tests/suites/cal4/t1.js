@@ -38,7 +38,8 @@ let b;
   let al = await p.evaluate(() => window.__cal4.alarms(Date.now()));
   ok(!al.some((a) => a.tag === "e2:2026-11-18") && al.some((a) => a.tag === "e2:2026-11-25"), "② no 通知アラーム for the turn called off", al.map((a) => a.tag));
   ok(!al.some((a) => /^cal-end:/.test(a.tag) || /おつかれさま/.test(a.title)) && (await ev(p, "e6"))?.endNote === true, "⑤ taken out: no おつかれさま as 面接 ends, its endNote kept", al.map((a) => a.tag));
-  ok((await p.evaluate(() => window.__cal4.clashes("2026-11-18", 18 * 60 + 30, 19 * 60, null))).length === 0, "② a turn called off runs into nothing");
+  // (「a turn called off runs into nothing」: the clashes said (○:○○〜○:○○の「○」と重なっています) taken out at the user's call,
+  // 2026-12-13, tools/REMOVED.md, with calClashes: not looked at)
   ok(JSON.stringify(await p.evaluate(() => window.__cal4.agenda("2026-11-18"))) === "[]", "② not in the morning's list");
 
   // ⑩ and ④ the day's sheet
@@ -54,14 +55,13 @@ let b;
   ok(await p.evaluate(() => !document.querySelector("#cal4Day .cal4-from")), "⑩ none for あした either");
   await closeSheet(p);
 
-  // ⑧ 前回 (次回: taken out at the user's call, 2026-12-14)
+  // ⑧ 前回 and 次回: taken out at the user's call (次回 2026-12-14, 前回 2026-12-16, tools/REMOVED.md): neither
+  const noLast = () => p.evaluate(() => !document.querySelector(".cal4-lastnext") && !/前回|次回/.test(document.getElementById("edCards")?.innerText || ""));
   await openPlan(p, "11月21日", "美容院");
-  let ln = await txt(p, ".cal4-lastnext");
-  ok(ln && ln.includes("前回 10/3（土）・42日前") && !ln.includes("次回"), "⑧ the last time of the same plan", ln);
+  ok(await noLast(), "⑧ the same plan before (10/3): no 前回");
   await closeSheet(p);
   await openPlan(p, "11月25日", "英会話");
-  ln = await txt(p, ".cal4-lastnext");
-  ok(ln && ln.includes("前回 11/11（水）") && !ln.includes("次回"), "⑧ a weekly one: its turn before (次回 after it: taken out at the user's call, 2026-12-14, tools/REMOVED.md)", ln);
+  ok(await noLast(), "⑧ a weekly one: no 前回 nor 次回");
   ok(await p.evaluate(() => !document.querySelector(".cal4-move")), "⑨ ずらす: none (taken out 2026-11-30)");
   await closeSheet(p);
 

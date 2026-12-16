@@ -1,7 +1,7 @@
 // バイト: a shift's 予定 and 実際 (the user's call, 2026-12-12: 「バイトのシフトについて、シフト予定時間と実働時間の違いを記録する
 // 機能を実装して」, 案A). The sheet: 予定 始まり〜終わり, 実際 (任意; empty, as planned). 実際 put in: the pay by it, the plan kept
-// beside it, no 変更 said; 勤務カレンダー's day list and the calendar's day list say the plan and the difference, the day
-// marked; the month's 予定より 長く・短く not said (taken out at the user's call, 2026-12-13); emptied, back as planned; the plan changed, 変更の記録 with the plan before; one side
+// beside it, no 変更 said; the calendar's day list says the plan and the difference, 勤務カレンダー marks the day (its
+// day list's 「予定 ○:○○〜○:○○（＋○ 分）」: taken out at the user's call, 2026-12-16, tools/REMOVED.md: not said); the month's 予定より 長く・短く not said (taken out at the user's call, 2026-12-13); emptied, back as planned; the plan changed, 変更の記録 with the plan before; one side
 // alone; the same as planned, none kept; 始まり the same as 終わり, not saved; a new shift with 実際; 320 dark; no errors
 const { chromium } = require("playwright");
 const { URL0, P, phone, seed } = require("./lib");
@@ -60,7 +60,7 @@ const dayRow = (p, id) => p.evaluate((id) => document.querySelector(`#bt6Cal li:
   // 3. 勤務カレンダー: the day marked, its list with the plan and +30 分, the pay by the time worked (5,000 + 30 分 night 625)
   let c = await cell(p, "2026-12-12"), row = await dayRow(p, "a");
   ok(c.off && /予定とちがう勤務あり/.test(c.label) && c.dot === '""' && parseFloat(c.dotW) >= 4, "3. the day marked (a dot, and said)", c);
-  ok(row.startsWith("17:00〜22:30") && row.includes("予定 17:00〜22:00（＋30 分）") && row.includes("5 時間 30 分") && row.includes("5,625 円"), "3. its row: 17:00〜22:30, 予定 17:00〜22:00（＋30 分）, 5 時間 30 分, 5,625 円", row);
+  ok(row.startsWith("17:00〜22:30") && !row.includes("予定") && !row.includes("（＋") && row.includes("5 時間 30 分") && row.includes("5,625 円"), "3. its row: 17:00〜22:30, 5 時間 30 分, 5,625 円; no 予定 17:00〜22:00（＋30 分） (taken out 2026-12-16)", row);
   c = await cell(p, "2026-12-05");
   ok(!c.off && !/予定とちがう/.test(c.label) && c.dot === "none", "3. a day as planned: no mark", c);
   // 4. the month: 予定より 長く ○ 分（○ 回） 働きました, taken out at the user's call (2026-12-13, tools/REMOVED.md): not said
@@ -77,7 +77,7 @@ const dayRow = (p, id) => p.evaluate((id) => document.querySelector(`#bt6Cal li:
   // 7. 早上がり: 実際 〜21:30 alone, −30 分
   await openShift(p, "a", "2026-12-12"); await p.fill("#reActEnd", "21:30"); await save(p);
   a = (await shiftsOf(p)).find((x) => x.id === "a"); row = await dayRow(p, "a");
-  ok(a.start === "17:00" && a.end === "21:30" && a.plan?.end === "22:00" && row.includes("予定 17:00〜22:00（−30 分）") && row.includes("4,500 円"), "7. 実際 〜21:30 alone: 17:00〜21:30, −30 分, 4,500 円", { a, row });
+  ok(a.start === "17:00" && a.end === "21:30" && a.plan?.end === "22:00" && !row.includes("予定") && !row.includes("（−") && row.includes("4,500 円"), "7. 実際 〜21:30 alone: 17:00〜21:30, 4,500 円 (no 予定 …（−30 分） said)", { a, row });
   ok(!/予定より|働きました/.test(await txt(p, "#jobSum")), "7. the month: no 予定より … 働きました", await txt(p, "#jobSum"));
   // 8. the plan changed (18:00〜22:00) with 実際 17:30〜21:30: 変更の記録 with the plan before (17:00〜22:00)
   await openShift(p, "a", "2026-12-12"); await p.fill("#reStart", "18:00"); await p.fill("#reActStart", "17:30"); await save(p);
@@ -85,7 +85,7 @@ const dayRow = (p, id) => p.evaluate((id) => document.querySelector(`#bt6Cal li:
   const ch = (a.changes || [])[0] || {};
   ok(a.start === "17:30" && a.end === "21:30" && a.plan?.start === "18:00" && a.plan?.end === "22:00" && a.changes?.length === 1 && ch.start === "17:00" && ch.end === "22:00", "8. the plan changed: 変更の記録 with 17:00〜22:00 before; 実際 17:30〜21:30", a);
   row = await dayRow(p, "a");
-  ok(row.includes("予定 18:00〜22:00") && !row.includes("（＋") && !row.includes("（−"), "8. the same length (4 時間): 予定 said, no ± ", row);
+  ok(row.startsWith("17:30〜21:30") && !row.includes("予定") && !row.includes("（＋") && !row.includes("（−"), "8. the same length (4 時間): 17:30〜21:30, no 予定 nor ± said", row);
   // 9. 実際 the same as 予定: none kept
   await openShift(p, "a", "2026-12-12"); await p.fill("#reActStart", "18:00"); await p.fill("#reActEnd", "22:00"); await save(p);
   a = (await shiftsOf(p)).find((x) => x.id === "a");
