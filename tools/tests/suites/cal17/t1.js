@@ -27,11 +27,9 @@ let b;
   let p = await open();
   ok(!p.errs.length, "the page opens, no error", p.errs);
 
-  // ① a new plan's length, set in the gear
+  // ① a new plan's length, set in the gear: taken out at the user's call (2026-12-16, tools/REMOVED.md, calnolen): not there
   await gear(p);
-  ok((await p.inputValue("#cal17Len")) === "60", "① an hour at first");
-  await p.selectOption("#cal17Len", "30"); await p.waitForTimeout(400);
-  ok((await setting(p, "calendar")).len17 === 30, "① kept");
+  ok(!(await p.$("#cal17Len")) && !(await txt(p, "#daySheet")).includes("新しい予定の長さ"), "① taken out: not in the gear");
   // ⑤ ④ switched on there too; ⑥ すきま時間のお知らせ taken out (the user's call, 2026-11-22): not there
   await p.check("#cal17BarTime"); await p.check("#cal17Bands"); await p.waitForTimeout(400);
   const cs = await setting(p, "calendar");
@@ -43,7 +41,7 @@ let b;
   ok((await ev(p, "e2")).labelId === "l2" && (await ev(p, "e3")).labelId === "l2" && (await ls(p, "labels")).some((l) => l.id === "l2"), "② 研究 and its plans as they were");
   await closeSheet(p);
   await p.click("#calAdd"); await p.waitForTimeout(700);
-  ok((await p.inputValue("#planTime")) === "11:00" && (await p.inputValue("#planEndTime")) === "11:30", "① a new plan of 30分", [await p.inputValue("#planTime"), await p.inputValue("#planEndTime")]);
+  ok((await p.inputValue("#planTime")) === "11:00" && (await p.inputValue("#planEndTime")) === "12:00", "① a new plan of an hour, as always now", [await p.inputValue("#planTime"), await p.inputValue("#planEndTime")]);
   await closeSheet(p);
 
   // ⑤ the start times in the month

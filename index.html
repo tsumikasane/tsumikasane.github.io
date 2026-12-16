@@ -18562,7 +18562,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // a new plan starts at the next full hour, as the iPhone's does (9:37 → 10:00), and ends an hour after
   const nextHour = () => `${pad(Math.min(new Date().getHours() + 1, 23))}:00`;
   function freshPlanTimes() {
-    $("planTime").value = nextHour(); $("planEndTime").value = atMin(Math.min(minOf($("planTime").value) + cal17Len(), 23 * 60 + 59)); // (カレンダー その17 ① 長さ)
+    $("planTime").value = nextHour(); $("planEndTime").value = atMin(Math.min(minOf($("planTime").value) + 60, 23 * 60 + 59)); // (an hour: カレンダー その17 ① 新しい予定の長さ taken out, 2026-12-16)
   }
   // a field written by a picker, as typing would (the form counts as changed)
   function putWhen(f, key, v) {
@@ -21270,7 +21270,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     resetSheet();
     if (!$("planTitle").value.trim()) clearPlanForm(); // (what was typed before stays, on this day and hour)
     $("planDate").value = d; $("planEndDate").value = ""; whenKeep.plan = null;
-    $("planTime").value = hm; $("planEndTime").value = atMin(Math.min(minOf(hm) + cal17Len(), 23 * 60 + 59)); // (カレンダー その17 ①)
+    $("planTime").value = hm; $("planEndTime").value = atMin(Math.min(minOf(hm) + 60, 23 * 60 + 59)); // (an hour, as a new plan is)
     syncPlanRows("plan"); remember("plan");
     whenOpen.plan = null; syncWhen("plan");
     planNew = true; renderPlanLabels(); syncSheetHead(); syncPlanSave(); renderPlanParse();
@@ -21604,7 +21604,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("planEndDate").value = "";
     if (p.time) {
       $("planTime").value = p.time;
-      const end = p.end || atMin(Math.min(minOf(p.time) + cal17Len(), 23 * 60 + 59)); // (カレンダー その17 ①)
+      const end = p.end || atMin(Math.min(minOf(p.time) + 60, 23 * 60 + 59)); // (an hour, as a new plan is)
       $("planEndTime").value = end;
       if (end <= p.time) $("planEndDate").value = addDays($("planDate").value, 1); // (past midnight: the next day's)
     } else if (p.date) { $("planTime").value = ""; $("planEndTime").value = ""; }
@@ -25341,7 +25341,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月16日 15:54"; // 970b7dd1 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月16日 16:46"; // 3420b404 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -34146,7 +34146,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   $("planWhen").after(cal8Starts);
   function cal8SetStart(d, m) {
     if ($("planAllDay")?.checked) { $("planAllDay").checked = false; setAllDay("plan", false); }
-    const len = cal5Len("plan") > 0 ? cal5Len("plan") : cal17Len(); // (その17 ①)
+    const len = cal5Len("plan") > 0 ? cal5Len("plan") : 60; // (an hour, as a new plan is)
     putWhen("plan", "Date", d); putWhen("plan", "Time", atMin(m));
     const end = m + len;
     putWhen("plan", "EndDate", end >= 1440 ? addDays(d, Math.floor(end / 1440)) : d); putWhen("plan", "EndTime", atMin(end % 1440));
@@ -35828,9 +35828,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // function declarations, there from the start)
   var calSeventeen = false;
 
-  // ① 新しい予定の長さ (the gear): how long a new plan is at first (an hour, as before), wherever its end is put for it
-  const CAL17_LENS = [[30, "30分"], [45, "45分"], [60, "1時間"], [90, "1時間30分"], [120, "2時間"], [180, "3時間"]];
-  function cal17Len() { const v = calSeventeen ? num(calSet().len17) : 0; return CAL17_LENS.some(([m]) => m === v) ? v : 60; }
+  // (① 新しい予定の長さ (the gear): how long a new plan is at first, 30分 to 3時間: taken out at the user's call, 2026-12-16,
+  // tools/REMOVED.md — a new plan is an hour long at first, as before it was set; the length kept in the settings (len17)
+  // stays, unused)
 
   // (② ラベルをまとめる (ラベル, under the list): one label's plans given another and the first taken away, by two labels
   // chosen (を, に) and まとめる: taken out at the user's call, 2026-12-10, tools/REMOVED.md. The labels and their plans
@@ -35930,20 +35930,17 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // days (メモ：…, pressed to change it): taken out at the user's call, 2026-12-12, tools/REMOVED.md. The words kept stay in
   // the calendar's settings, monthNotes17, as they were)
 
-  // the gear: ① 新しい予定の長さ, ⑤ 月のマスに時刻, ④ 時限の帯
+  // the gear: ⑤ 月のマスに時刻, ④ 時限の帯 (① 新しい予定の長さ: taken out, 2026-12-16)
   {
-    const len = el("select", { id: "cal17Len" }, CAL17_LENS.map(([m, w]) => el("option", { value: String(m) }, w)));
     const bar = switchEl({ id: "cal17BarTime" });
     const bands = switchEl({ id: "cal17Bands" });
     $("cal14DimForm").after(
       el("h3", { class: "group-head" }, "新しい予定と表示"),
       el("form", { class: "add", id: "cal17Form", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() },
-        ...recRow("新しい予定の長さ", len),
         el("label", { class: "flabel", for: "cal17BarTime" }, "月のマスに時刻"), el("div", { class: "ffield" }, bar),
         el("label", { class: "flabel", for: "cal17Bands" }, "週・日に時限の帯"), el("div", { class: "ffield" }, bands)));
     // (its foot, 「時限の帯は、時間割の授業がある曜日に、学期のあいだ出ます。」: taken out at the user's call, 2026-11-30,
     // tools/REMOVED.md; the bands as they were)
-    len.addEventListener("change", () => saveCalSet({ len17: Number(len.value) === 60 ? undefined : Number(len.value) }));
     bar.addEventListener("change", () => saveCalSet({ barTime17: bar.checked || undefined }));
     bands.addEventListener("change", () => saveCalSet({ bands17: bands.checked || undefined }));
   }
@@ -35952,7 +35949,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function renderCalSeventeen() {
     if (!calSeventeen) return;
     const s = calSet();
-    if (document.activeElement !== $("cal17Len")) $("cal17Len").value = String(cal17Len());
     $("cal17BarTime").checked = !!s.barTime17;
     $("cal17Bands").checked = !!s.bands17;
   }

@@ -1,5 +1,6 @@
 // カレンダー (the user's call, 2026-11-30): under 新しい予定と表示 in the gear, 「時限の帯は、時間割の授業がある曜日に、学期の
-// あいだ出ます。」 taken out. Kept: 新しい予定の長さ, 月のマスに時刻 and 週・日に時限の帯, and the bands themselves: turned on,
+// あいだ出ます。」 taken out. Kept: 月のマスに時刻 and 週・日に時限の帯 (新しい予定の長さ: taken out at the user's call, 2026-12-16,
+// calnolen), and the bands themselves: turned on,
 // 週 has them on a weekday the timetable's classes run (in its term), none on a Sunday; no errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -14,10 +15,10 @@ const TT = { id: "timetable", from: "2026-10-01", to: "2027-02-10", items: [{ id
   const p = await phone(b, new Date(`${DAY}T09:00:00+09:00`), { deviceScaleFactor: 1 });
   await seed(p, { settings: [TT] }, "calendar"); await p.waitForTimeout(900);
   await p.click("#calSettings"); await p.waitForTimeout(900);
-  const g = await p.evaluate(() => ({ text: document.body.innerText, kept: ["cal17Len", "cal17BarTime", "cal17Bands"].filter((id) => document.getElementById(id)).length,
+  const g = await p.evaluate(() => ({ text: document.body.innerText, kept: ["cal17BarTime", "cal17Bands"].filter((id) => document.getElementById(id)).length, len: !!document.getElementById("cal17Len"),
     head: [...document.querySelectorAll("h3.group-head")].some((h) => h.textContent === "新しい予定と表示") }));
   ok(!/時限の帯は、時間割の授業がある曜日に|学期のあいだ出ます/.test(g.text), "1. no 「時限の帯は、時間割の授業がある曜日に、学期のあいだ出ます。」");
-  ok(g.head && g.kept === 3, "2. 新しい予定と表示 with 新しい予定の長さ・月のマスに時刻・週・日に時限の帯 kept", g.kept);
+  ok(g.head && g.kept === 2 && !g.len, "2. 新しい予定と表示 with 月のマスに時刻・週・日に時限の帯 kept (新しい予定の長さ: taken out)", [g.kept, g.len]);
   // (the next heading as near as the others: よく使うに出さない予定, the box under the section (with no plan kept out of
   // よく使う, taking no room), taken out with the day's よく使う at the user's call, 2026-12-09, calnooften)
   const gap = await p.evaluate(() => { const f = document.getElementById("cal17Form"); let n = f.nextElementSibling; while (n && !n.getClientRects().length) n = n.nextElementSibling; const tt = [...document.querySelectorAll("#daySheet h3.group-head")].find((h) => h.textContent.trim() === "授業の時間割"); let c = tt?.previousElementSibling; while (c && !c.getClientRects().length) c = c.previousElementSibling; return { back: !!document.getElementById("cal9OftenBack"), next: n ? n.textContent.trim() : null, gap: n ? Math.round(n.getBoundingClientRect().top - f.getBoundingClientRect().bottom) : null, ref: tt && c && c.matches(".card") ? Math.round(tt.getBoundingClientRect().top - c.getBoundingClientRect().bottom) : null }; });
