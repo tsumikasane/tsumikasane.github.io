@@ -445,7 +445,9 @@ section { display: flex; flex-direction: column; gap: var(--space-2); }
    (HIG layout: stack side-by-side items when the text grows). Fields keep UIKit's rounded edge, which reads 3:1. */
 section { container-type: inline-size; }
 form.add { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 12px; padding: 14px var(--space-2); background: var(--surface); border-radius: var(--radius); }
-form.add > .full, form.add > .actions { grid-column: 1 / -1; }
+form.add > .full, form.add > .actions, form.add .form-rows > .full { grid-column: 1 / -1; }
+/* (.full in .form-rows too, as its rows are the form's own (display: contents): 予定を編集's いつまでをボタンで, in the repeat's
+   rows, had taken one cell and pushed every row under it out of line, 2026-12-16) */
 /* the weekdays a weekly ToDo comes round on (dayPicker), under 繰り返し while it is 毎週: one or more, lit when picked */
 .week-days { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: -4px; }
 .week-days[hidden] { display: none; }
@@ -25341,7 +25343,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月16日 16:46"; // 3420b404 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月16日 16:55"; // 15e040b5 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
