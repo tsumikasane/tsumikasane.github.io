@@ -58,8 +58,8 @@ const look = (p) => p.evaluate(() => {
   ok(JSON.stringify(kept) === JSON.stringify(JOURNAL.map((e) => [e.date, e.text]).sort()), "4. the 日記 kept as it was", kept);
   ok(p.downloads === 0, "4. nothing written out", p.downloads);
 
-  // 5. kept: つみかさね's 日記を1冊に
-  ok(await p.evaluate(() => !!document.getElementById("journalBook")), "5. kept: つみかさね's 日記を1冊に");
+  // 5. (つみかさね's 日記を1冊に, kept here before: taken out at the user's call too, 2026-12-16, tools/tests/suites/tsuminoplaybook)
+  ok(await p.evaluate(() => !document.getElementById("journalBook") && !document.getElementById("rec7Book")), "5. (taken out, 2026-12-16) no つみかさね's 日記を1冊に either");
   ok(!p.errs.length && !p.real.length, "no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // 6. at 320px in dark: the gear's 日記 the same, inside the page

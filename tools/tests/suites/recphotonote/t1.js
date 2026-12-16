@@ -67,7 +67,7 @@ const look = (p) => p.evaluate(({ GONE, IDS }) => {
     words: GONE.filter((w) => said.includes(w)), side: Math.max(document.documentElement.scrollWidth - innerWidth, sh ? sh.scrollWidth - sh.clientWidth : 0) };
 }, { GONE, IDS });
 // (Claudeに送る: put in before データの削除 at the user's call, 2026-12-12)
-const HEADS = J(["カード", "バックアップ", "表にして書き出す（CSV）", "日記を1冊に", "Claudeに送る", "データの削除"]);
+const HEADS = J(["カード", "バックアップ", "表にして書き出す（CSV）", "Claudeに送る", "データの削除"]); // (日記を1冊に: taken out at the user's call, 2026-12-16)
 const bare = (s) => !!s && s.open && J(s.heads) === HEADS && !s.ids.length && !s.zip && s.btns.includes("記録を書き出す") && s.btns.includes("記録を読み込む")
   && s.next === "H3:表にして書き出す（CSV）" && s.ref >= 20 && s.ref <= 28 && Math.abs(s.gap - s.ref) <= 1 && s.inside && !s.words.length && s.side <= 0;
 const KEPT = J({ photos: ["jp1:image/png"], files: ["f1:メモ.pdf"] });

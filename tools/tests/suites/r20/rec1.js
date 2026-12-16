@@ -105,11 +105,8 @@ const download = async (p, click) => { const [d] = await Promise.all([p.waitForE
   ok(f.text.includes("日付,日記") && f.text.includes('2026-11-05,"日記 2026-11-05　きょうはラーメン, 餃子を食べた"') && f.text.trim().split("\r\n").length === 36, "⑧ 日記 as CSV (a comma inside kept whole)", f.text.split("\r\n").slice(0, 3));
   f = await download(p, () => p.click('#csvList [data-csv="weight"]'));
   ok(f.text.replace(/^﻿/, "").startsWith("日付,体重(kg),体脂肪率(%),摂取カロリー(kcal),ウエスト(cm)"), "⑧ からだ's columns, its sizes too");
-  // ⑩ 日記 as one book
-  ok((await txt(p, "#journalBookFoot")).includes("35 日分"), "⑩ how many it holds");
-  f = await download(p, () => p.click("#journalBook"));
-  const lines = f.text.split("\n");
-  ok(f.name === `tsumikasane-nikki-${today}.txt` && lines[0] === "つみかさね　日記" && lines[1] === "2025年11月10日（月）〜2026年11月10日（火）（35 日）" && f.text.indexOf("2025年11月10日（月）\n\n1年前の日記") > 0 && f.text.indexOf("2026年10月2日") < f.text.indexOf("2026年11月10日（火）\n\n日記 2026-11-10"), "⑩ oldest first, each under its date with its year", lines.slice(0, 8));
+  // (⑩ 日記 as one book, 日記を1冊に: taken out at the user's call, 2026-12-16, tools/tests/suites/tsuminoplaybook)
+  ok(!(await p.$("#journalBook")) && !(await p.$("#journalBookFoot")) && !(await txt(p, "#backupGroup")).includes("日記を1冊に"), "⑩ (taken out) no 日記を1冊に");
   await p.keyboard.press("Escape"); await p.waitForTimeout(600);
   // nothing yet: the search there. (The words there then, 「まだ記録がありません。「つみあげる」から記録すると、ここに積み重なって
   // いきます。」, and their card: taken out at the user's call, 2026-12-09, tsumicardsnowords: nothing there, no room)

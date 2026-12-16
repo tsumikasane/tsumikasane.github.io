@@ -1,7 +1,7 @@
 // つみかさね (the user's call, 2026-12-01): ゾロ目・連番のブロック taken out: the 111th stacked today, no line under the card
 // (「きょう 111 こ目（ゾロ目）を積みました！」) nor its words said; within 10 of it, no 「あと ○ こで ○ こ目（ゾロ目）です」; not in the
-// gear, no gap left (実績バッジ as far under この期間を再生 (記念のブロック there before, taken out 2026-12-16) as a head
-// under another card). No errors
+// gear, no gap left (実績バッジ as far under what is over it as a head under another of the same: 記念のブロック there
+// before, taken out 2026-12-16, and この期間を再生's chips, taken out the same day). No errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -21,20 +21,22 @@ const done = (n, todayToo) => {
   return out;
 };
 const look = (p) => p.evaluate(() => {
-  // (記念のブロック, the list over 実績バッジ before, taken out 2026-12-16: この期間を再生's chips over it now)
-  const list = document.querySelector("#tsumiGroup .ts9-play"), box = list?.closest("dialog") || document.body;
+  // (この期間を再生's chips, over 実績バッジ before, taken out 2026-12-16: the element right over it now, a card or the
+  // line under one, measured against another of the same with a head right under it)
+  const badge = document.getElementById("tsumiBadgeHead"), box = badge?.closest("dialog") || document.body;
   const shown = (n) => n && !n.hidden && getComputedStyle(n).display !== "none";
   const vis = (n) => { while (n && !shown(n)) n = n.nextElementSibling; return n; };
+  const before = (n) => { n = n?.previousElementSibling; while (n && !shown(n)) n = n.previousElementSibling; return n; };
   const gap = (a, b) => (a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null);
-  let ref = null; // (another card with a head right under it)
-  for (const x of list?.parentElement?.children || []) {
-    if (x === list || !shown(x) || !x.matches("ul.card, div.card")) continue;
+  const prev = before(badge), kind = prev?.matches("p.group-foot") ? "p.group-foot" : "ul.card, div.card";
+  let ref = null;
+  for (const x of badge?.parentElement?.children || []) {
+    if (x === prev || !shown(x) || !x.matches(kind)) continue;
     const n = vis(x.nextElementSibling);
-    if (n && n.matches("h3.group-head")) { ref = { at: x.id || x.className, gap: gap(x, n) + (parseFloat(getComputedStyle(list).marginBottom) - parseFloat(getComputedStyle(x).marginBottom)) }; break; } // (the chips' own margin under them)
+    if (n && n.matches("h3.group-head")) { ref = { at: x.id || x.className, gap: gap(x, n) }; break; }
   }
-  const next = vis(list?.nextElementSibling);
   return { els: ["ts9SpecialHead", "ts9Special", "ts9SpecialLine", "ts9SpecialBtn"].filter((id) => document.getElementById(id)), text: document.getElementById("tsumiGroup")?.innerText || "",
-    next: next ? `${next.tagName}:${next.id}` : null, gap: gap(list, next), ref };
+    prev: prev ? `${prev.tagName}:${prev.id || prev.className}` : null, gap: gap(prev, badge), ref };
 });
 const pageText = (p) => p.evaluate(() => document.getElementById("sec-tsumi")?.innerText || document.body.innerText);
 (async () => {
@@ -50,8 +52,8 @@ const pageText = (p) => p.evaluate(() => document.getElementById("sec-tsumi")?.i
   await p.click("#tsumiSettings"); await p.waitForTimeout(900);
   const s = await look(p);
   ok(!s.els.length && !s.text.includes("ゾロ目") && !s.text.includes("連番"), "2a. no ゾロ目・連番のブロック in the gear", { els: s.els });
-  ok(s.next === "H3:tsumiBadgeHead" && s.ref && s.gap === s.ref.gap, "2b. 実績バッジ right under この期間を再生 (記念のブロック taken out), as far as under another card (with the chips' own margin)", { next: s.next, gap: s.gap, ref: s.ref });
-  await p.locator("#tsumiGroup .ts9-play").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
+  ok(s.prev && s.ref && s.gap === s.ref.gap, "2b. 実績バッジ right under what is over it (記念のブロック and この期間を再生 taken out), as far as a head under another of the same", { prev: s.prev, gap: s.gap, ref: s.ref });
+  await p.locator("#tsumiBadgeHead").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/tsumispecialnote.png" });
   ok(!p.errs.length, "no page errors (1, 2)", p.errs);
   await p.context().close();

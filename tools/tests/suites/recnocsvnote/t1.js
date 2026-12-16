@@ -1,9 +1,9 @@
 // つみかさね：バックアップと記録の設定の表にして書き出す（CSV） (the user's call, 2026-12-09: 「つみかさねぺーじのバックアップと
 // 記録の設定の「Excel・Numbers・Googleスプレッドシートで開けます。読み込みには使えないので、バックアップには上の「記録を書き出す」を
-// 使ってください。」の文言を削除して」, the words alone): nothing under the list of kinds (the line not there at all), 日記を1冊に
-// right under it, 24px, as バックアップ under カード's list; the words nowhere (in the sheet, nor on the page). Kept, as before: the
+// 使ってください。」の文言を削除して」, the words alone): nothing under the list of kinds (the line not there at all), Claudeに送る
+// right under it (日記を1冊に, there before: taken out, 2026-12-16), 24px, as バックアップ under カード's list; the words nowhere (in the sheet, nor on the page). Kept, as before: the
 // heading, the span of days and its words, the eight kinds with how many, a kind written out as a table (日記: its CSV, said; a
-// kind with none: said so), 日記を1冊に with its words. Dark and 320 wide: the same, nothing out sideways. No errors; the real
+// kind with none: said so). Dark and 320 wide: the same, nothing out sideways. No errors; the real
 // notification server never asked. The records are made up
 const { chromium } = require("playwright");
 const fs = require("fs");
@@ -37,7 +37,7 @@ const gear = async (p) => {
 const toast = (p) => p.evaluate(() => [...document.querySelectorAll(".toast.show")].map((x) => x.innerText.replace(/\s+/g, " ")).join(" / "));
 const download = async (p, click) => { const [d] = await Promise.all([p.waitForEvent("download"), click()]); return { name: d.suggestedFilename(), text: fs.readFileSync(await d.path(), "utf8") }; };
 // the sheet's 表にして書き出す（CSV）: its heading, the span's words, the kinds; what comes right after the list (hidden too), what
-// shows after it and how far, against how far バックアップ is under カード's list; 日記を1冊に's words; the words anywhere (the page
+// shows after it and how far, against how far バックアップ is under カード's list; the words anywhere (the page
 // as it shows, and the group's words, those hidden too); the list within the sheet; sideways scroll
 const look = (p) => p.evaluate((GONE) => {
   const g = document.getElementById("backupGroup"), list = document.getElementById("csvList"), sh = g.closest("dialog");
@@ -52,15 +52,15 @@ const look = (p) => p.evaluate((GONE) => {
   return { open: !!sh?.open && !g.hidden, head: head?.textContent.trim() ?? null, span: document.getElementById("rec3RangeFoot").innerText.trim(),
     kinds: [...list.querySelectorAll("button")].map((x) => x.innerText.replace(/\s+/g, " ").trim()),
     raw: name(list.nextElementSibling), next: name(next), gap: gap(list, next), ref: gap(card, bk),
-    book: document.getElementById("journalBookFoot").innerText.trim(), inside: lr.left >= gr.left - 1 && lr.right <= gr.right + 1,
+    inside: lr.left >= gr.left - 1 && lr.right <= gr.right + 1,
     words: GONE.filter((w) => said.includes(w.replace(/\s+/g, ""))), side: Math.max(document.documentElement.scrollWidth - innerWidth, sh ? sh.scrollWidth - sh.clientWidth : 0) };
 }, GONE);
 const KINDS = J(["家計簿 0 件", "からだ 0 件", "勉強 0 件", "運動 0 件", "食事 0 件", "日記 1 件", "ルーティーン 0 件", "ToDo 1 件"]);
 const SPAN = "期間を選ぶと、その間の記録だけを書き出します。選ばなければ、ぜんぶです。";
-const BOOK = "書いた 1 日分を、古い日から順に1つのテキストファイルにします。";
-const BOOKHEAD = "H3:日記を1冊に";
+// (日記を1冊に, after the list before: taken out at the user's call, 2026-12-16; Claudeに送る after it now)
+const BOOKHEAD = "H3:Claudeに送る";
 const good = (s) => !!s && s.open && s.head === "表にして書き出す（CSV）" && s.span === SPAN && J(s.kinds) === KINDS && s.raw === BOOKHEAD && s.next === BOOKHEAD
-  && s.ref >= 20 && s.ref <= 28 && Math.abs(s.gap - s.ref) <= 1 && s.book === BOOK && s.inside && !s.words.length && s.side <= 0;
+  && s.ref >= 20 && s.ref <= 28 && Math.abs(s.gap - s.ref) <= 1 && s.inside && !s.words.length && s.side <= 0;
 
 (async () => {
   const b = await chromium.launch();
@@ -68,7 +68,7 @@ const good = (s) => !!s && s.open && s.head === "表にして書き出す（CSV�
   // ---- 1–3. light, 393 wide
   const p = await device(b);
   await gear(p);
-  ok(good(await look(p)), "1. nothing under the list of kinds (no 「Excel・Numbers・…」), 日記を1冊に 24px under it, as バックアップ under カード's list; the heading, the span's words, the kinds and 日記を1冊に's words kept", await look(p));
+  ok(good(await look(p)), "1. nothing under the list of kinds (no 「Excel・Numbers・…」), Claudeに送る 24px under it, as バックアップ under カード's list; the heading, the span's words and the kinds kept", await look(p));
   const f = await download(p, () => p.click('#csvList [data-csv="journal"]'));
   await wait(p, 300);
   const said = await toast(p);
@@ -82,13 +82,13 @@ const good = (s) => !!s && s.open && s.head === "表にして書き出す（CSV�
   // ---- 4. dark: the same
   const d = await device(b, { colorScheme: "dark" });
   await gear(d);
-  ok(good(await look(d)), "4. dark: nothing under the list, 日記を1冊に 24px under it", await look(d));
+  ok(good(await look(d)), "4. dark: nothing under the list, Claudeに送る 24px under it", await look(d));
   ok(!d.errs.length && !d.real.length, "dark: no page errors, the real notification server never asked", { errs: d.errs, real: d.real });
 
   // ---- 5. 320 wide: the same, nothing out sideways
   const n = await device(b, { viewport: { width: 320, height: 700 } });
   await gear(n);
-  ok(good(await look(n)), "5. 320 wide: nothing under the list, 日記を1冊に 24px under it, nothing out sideways", await look(n));
+  ok(good(await look(n)), "5. 320 wide: nothing under the list, Claudeに送る 24px under it, nothing out sideways", await look(n));
   ok(!n.errs.length && !n.real.length, "320 wide: no page errors, the real notification server never asked", { errs: n.errs, real: n.real });
 
   await b.close();

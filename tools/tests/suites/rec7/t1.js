@@ -106,11 +106,9 @@ const DATA = {
   await p.click("#backBtn"); await wait(p, 600); await p.click("#backBtn"); await wait(p, 800);
   ok((await txt(p, '#sumCards [data-card="marks"] .rec-row-btn')).startsWith("きょう・11月15日（日） きょうの日記 2行目"), "⑦ しおりの日", await txt(p, '#sumCards [data-card="marks"]'));
 
-  // ⑧ 日記を1冊に with its photos; ⑨ a file's records one by one
+  // ⑧ 日記を1冊に (with its photos) is taken out (2026-12-16, tools/REMOVED.md): no button; ⑨ a file's records one by one
   await p.click("#recSettings"); await wait(p, 700);
-  const [dl] = await Promise.all([p.waitForEvent("download"), p.click("#rec7Book")]);
-  const html = fs.readFileSync(await dl.path(), "utf8");
-  ok(dl.suggestedFilename() === "tsumikasane-nikki-2026-11-15.html" && (html.match(/<section>/g) || []).length === 5 && html.includes("きょうの日記<br>2行目") && html.includes('<img src="data:image/png;base64,') && html.includes("（5 日・写真 1 枚）") && !html.includes("晴れ 18°"), "⑧ a page: 5 days, the photo in it (no weather: taken out, 2026-11-19)", { name: dl.suggestedFilename(), len: html.length });
+  ok(await p.locator("#rec7Book").count() === 0 && await p.locator("#journalBook").count() === 0, "⑧ 日記を1冊に is gone (taken out, 2026-12-16)");
   const file = { app: "tsumikasane", version: 1, exportedAt: new Date(T("2026-11-01", "10:00")).toISOString(), data: { journal: [{ id: today, date: today, text: "ファイルの日記", createdAt: 1 }], meals: [{ id: "f1", date: "2026-11-01", slot: "夕食", text: "ファイルのごはん", kcal: 500, createdAt: 2 }] } };
   await p.setInputFiles("#importFile", { name: "old.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(file)) }); await wait(p, 800);
   ok(await p.isVisible("#importAsk") && await p.isVisible("#rec7File") && (await txt(p, "#rec7FileHead")) === "1件ずつ戻す（2 件）", "⑨ the file's records one by one", await txt(p, "#rec7FileHead"));

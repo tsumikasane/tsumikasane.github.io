@@ -1,4 +1,5 @@
 // つみかさね その9 ①〜⑩
+// 2026-12-16: 9 期間を再生 (この期間を再生・この1週間・今月) taken out at the user's call (tools/tests/suites/tsuminoplaybook): none in the gear
 const { chromium } = require("playwright");
 const { URL0, P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -71,13 +72,10 @@ const count = (from, to) => blocks.filter((b) => b.d >= from && b.d <= to).lengt
   let words;
   // 7 今月・ことしを文字で送る: taken out with 送る・書き出す (the user's call, 2026-12-01, tools/REMOVED.md)
   ok(!(await p.$("#ts9SendMonth")) && !(await p.$("#ts9SendYear")) && !(await txt(p, "#tsumiGroup")).includes("文字で送る"), "7 (taken out) no 今月・ことしを文字で送る");
-  // (期間をえらんで数える, its two days and count: taken out at the user's call, 2026-12-12, tools/REMOVED.md; 期間を再生's
-  // buttons under where it was stay)
+  // (期間をえらんで数える, its two days and count: taken out at the user's call, 2026-12-12, tools/REMOVED.md; 9 期間を再生's
+  // buttons under where it was, この期間を再生・この1週間・今月: taken out at the user's call too, 2026-12-16, tools/tests/suites/tsuminoplaybook)
   ok(!(await p.$("#tsumiSpanHead")) && !(await p.$("#tsumiSpanFrom")) && !(await p.$("#tsumiSpanTo")) && !(await p.$("#tsumiSpanOut")) && !(await txt(p, "#tsumiGroup")).includes("期間をえらんで数える")
-    && (await p.isVisible("#ts9PlaySpan")) && (await p.isVisible("#ts9PlayWeek")) && (await p.isVisible("#ts9PlayMonth")), "(taken out) no 期間をえらんで数える; この期間を再生・この1週間・今月 still there");
-  // 9 期間を再生: this week, from the gear
-  await p.click("#ts9PlayWeek"); await wait(p, 600);
-  ok(!(await p.evaluate(() => document.getElementById("daySheet").open)) && (await toast(p)).includes(`この1週間のブロック ${count(addDays(today, -6), today)} こを再生します`), "9 the gear shut, the week played", await toast(p));
+    && !(await p.$("#ts9PlaySpan")) && !(await p.$("#ts9PlayWeek")) && !(await p.$("#ts9PlayMonth")) && !(await txt(p, "#tsumiGroup")).includes("この期間を再生"), "(taken out) no 期間をえらんで数える; 9 (taken out) no この期間を再生・この1週間・今月");
   if (p.errs.length) errs.push(...p.errs);
   await p.close();
 
@@ -103,11 +101,7 @@ const count = (from, to) => blocks.filter((b) => b.d >= from && b.d <= to).lengt
   ok((await txt(p, "#ts9LongBtn")) === "いちばん長い連続（10 日）を超えるまで、あと 4 日です（いま 7 日）", "6 the days to passing the longest", await txt(p, "#ts9LongBtn"));
   await wait(p, 900);
   ok(!(await toast(p)).includes("こ目（ゾロ目）"), "2 (taken out) nothing said of it", await toast(p));
-  // 9 この期間を再生: the span to pick taken out with 期間をえらんで数える (2026-12-12), this month's first day to today, as it
-  // was at first (7 a day 1〜6 back and 9 today: 51); the gear shut
-  await p.click("#tsumiSettings"); await wait(p, 800);
-  await p.click("#ts9PlaySpan"); await wait(p, 600);
-  ok((await toast(p)).includes("11/1〜11/14のブロック 51 こを再生します") && !(await p.evaluate(() => document.getElementById("daySheet").open)), "9 この期間を再生: this month (11/1〜11/14), the gear shut", await toast(p));
+  // (9 この期間を再生, this month's first day to today: taken out at the user's call, 2026-12-16)
   if (p.errs.length) errs.push(...p.errs);
   ok(!errs.length, "no errors: " + errs.join(" | "));
   await b.close();
