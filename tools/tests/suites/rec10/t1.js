@@ -139,7 +139,7 @@ const DATA = {
   ok(await p.isVisible("#copyAsk") && await p.isVisible("#copyAskDeadRow") && await p.isHidden("#rec10KeepThis"), "④ the kept one opened as a copy (the one deleted here offered back; no 残す again)", await txt(p, "#copyAsk"));
   await p.click("#copyCancel"); await wait(p, 300);
   await p.click("#backBtn"); await wait(p, 800);
-  await p.click("#trashBtn"); await wait(p, 800);
+  await p.click("#recSettings"); await wait(p, 900); await p.click("#trashBtn"); // (最近削除した項目: in バックアップと記録の設定, 2026-12-16) await wait(p, 800);
   const del = p.locator('#trashList li[data-key="meals/m6"] .del');
   await del.click(); await wait(p, 200); await del.click(); await wait(p, 1500);
   ok(!(await kept())[0]?.data?.meals?.some((m) => m.id === "m6"), "④ 完全に削除: out of the kept one too");

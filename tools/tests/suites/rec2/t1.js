@@ -116,7 +116,7 @@ const DATA = {
   await p.click("#backBtn"); await wait(p, 700);
 
   // ⑩ 最近削除した項目 looked through
-  await p.click("#trashBtn"); await wait(p, 700);
+  await p.click("#recSettings"); await wait(p, 900); await p.click("#trashBtn"); // (最近削除した項目: in バックアップと記録の設定, 2026-12-16) await wait(p, 700);
   ok(await p.isVisible("#rec2TrashFind") && (await p.locator("#trashList > li").count()) === 5, "⑩ the field, with 5 there");
   // its words under the page (削除してから 30 日のあいだは、…名前を消して残ります。), taken out at the user's call
   // (2026-12-02, tools/REMOVED.md): none of them, nothing under すべて完全に削除; each row's 戻す・完全に削除 and あと ○ 日 kept

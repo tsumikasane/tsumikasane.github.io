@@ -51,7 +51,7 @@ async function diet(p) { await p.goto(URL0 + "#diet"); await p.evaluate((P) => l
 // 最近削除した項目: the からだ rows' words
 async function trashRows(p) {
   await p.goto(URL0 + "#records"); await p.reload(); await wait(p, 1200);
-  await p.click("#trashBtn"); await wait(p, 800);
+  await p.click("#recSettings"); await wait(p, 900); await p.click("#trashBtn"); // (最近削除した項目: in バックアップと記録の設定, 2026-12-16) await wait(p, 800);
   return p.evaluate(() => [...document.querySelectorAll('#trashList li[data-key^="weights/"]')].map((li) => ({ key: li.dataset.key, text: li.querySelector(".text").textContent.trim() })));
 }
 

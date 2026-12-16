@@ -3370,8 +3370,7 @@ ul.list li.rec8-cmp::before { display: none; }
 .tsumi-photo-btn img { width: 28px; height: 28px; border-radius: 6px; object-fit: cover; background: var(--fill); }
 .tsumi-photo-view .td-photo-bar { display: flex; align-items: center; gap: 4px; }
 .tsumi-photo-view .td-photo-bar .n { flex: 1; color: var(--muted); font-size: var(--t-sub); font-variant-numeric: tabular-nums; }
-/* ⑤ what makes a block one of 記念, under the stairs, after its star */
-.ts-memo-word .star { margin-inline-end: 2px; color: #d9a400; }
+/* (⑤ 記念's ★ words under the stairs: taken out with 記念のブロック, 2026-12-16) */
 .tsumi-hit.ts-memo .hit-text { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 /* (⑥ ごほうびの約束's list and form: taken out with it, 2026-12-01) */
 /* a row of a list in つみかさね's gear: its words, and a button at the end (お休みの日's, taken out 2026-11-26; 記念日's) */
@@ -8769,9 +8768,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         </ul></div>
         <div class="rec-groups" id="recFound" hidden></div>
         <div class="grid" id="sumCards"></div>
-        <!-- what was deleted in the last 30 days, each back with a tap (the user's call, as the iPhone's Photos keeps them) -->
+        <!-- (最近削除した項目, the row here: moved into バックアップと記録の設定, under データの削除, at the user's call, 2026-12-16) -->
         <ul class="list card">
-          <li class="btn-row"><button type="button" class="row-btn nav" id="trashBtn"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg><span>最近削除した項目</span><span class="row-count" id="trashCount"></span><span class="chev"><svg class="icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-next"/></svg></span></button></li>
           <li class="btn-row"><button type="button" class="row-btn" id="recSettings" aria-haspopup="dialog"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-gear"/></svg><span>バックアップと記録の設定</span></button></li>
         </ul>
       </section>
@@ -9120,6 +9118,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
              account's when signed in; the app itself and the sign-in stay (wipeAway, syncWipe) -->
         <h3 class="group-head">データの削除</h3>
         <ul class="list card">
+          <!-- 最近削除した項目: what was deleted in the last 30 days, each back with a tap (the user's call, as the iPhone's
+               Photos keeps them; here, out of the つみかさね page, at the user's call, 2026-12-16) -->
+          <li class="btn-row"><button type="button" class="row-btn nav" id="trashBtn"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg><span>最近削除した項目</span><span class="row-count" id="trashCount"></span><span class="chev"><svg class="icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-next"/></svg></span></button></li>
           <li class="btn-row"><button type="button" class="row-btn" id="wipeBtn" aria-expanded="false" aria-controls="wipeAsk"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg>すべてのデータを削除</button></li>
         </ul>
         <!-- its question alone, すべて削除 described by it (the words under it, 「記録・設定・写真をすべて削除します。」, while
@@ -9254,11 +9255,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <button type="button" class="chip-btn" id="ts9PlayWeek">この1週間</button>
           <button type="button" class="chip-btn" id="ts9PlayMonth">今月</button>
         </div>
-        <!-- ⑤ 記念のブロック: the first of each kind, goals achieved, 自己ベスト, ごほうび and 節目, newest first; pressed, on the stairs -->
-        <h3 class="group-head" id="tsumiMemoHead">記念のブロック</h3>
-        <ul class="list card" id="tsumiMemos"></ul>
-        <!-- (its words under it, 「記念のブロックには、階段の上で小さな星が付きます（節目は金色の点）。」: taken out at the user's call,
-             2026-12-01, tools/REMOVED.md, with the foot they were in; the list, and the stars and gold dots on the stairs, stay) -->
+        <!-- (⑤ 記念のブロック, the list here (with ごほうび's rows), its small stars on the stairs and its ★ words in a block's
+             tip: taken out at the user's call, 2026-12-16, tools/REMOVED.md; 節目's gold dot, この年の記念 and the data stay) -->
         <!-- (その9 2 ゾロ目・連番のブロック, the next one and those passed: taken out at the user's call, 2026-12-01, tools/REMOVED.md) -->
         <!-- 実績バッジ (the user's call): twelve to win -->
         <h3 class="group-head" id="tsumiBadgeHead">実績バッジ</h3>
@@ -23504,7 +23502,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const x = cv.getContext("2d");
     x.setTransform(dpr, 0, 0, dpr, 0, 0);
     x.clearRect(0, 0, W, H);
-    const css = getComputedStyle(document.documentElement), tone = (v, d) => css.getPropertyValue(v).trim() || d, colour = {}, own = tsumiColours(), memoKeys = tsMemoKeys(), pattern = tsLook().pattern;
+    const css = getComputedStyle(document.documentElement), tone = (v, d) => css.getPropertyValue(v).trim() || d, colour = {}, own = tsumiColours(), pattern = tsLook().pattern;
     for (const [key, v] of Object.entries(TSUMI_KINDS)) colour[key] = pinkNow(own[key]) || tone(v.c, "#8e8e93"); // (a colour chosen in the gear, else the kind's)
     const rad = size >= 8 ? Math.min(5, size * 0.16) : 0;
     const xOf = (c) => ox + (c - c0) * pitch + gap / 2, yOf = (row) => gridH - (row - r0 + 1) * pitch + gap / 2;
@@ -23540,8 +23538,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         // 節目 (the 100th, the 500th, every 1,000th): a small gold dot at its top right corner (the user's call)
         // (in from the corner past the 3px frame the shown block wears)
         if (tsumiMilestone(i + 1) && size >= 6) { const r = Math.max(1.6, size * 0.1), m = Math.max(3.5, size * 0.18); x.fillStyle = "#ffcc00"; x.beginPath(); x.arc(px + size - m - r, py + m + r, r, 0, 2 * Math.PI); x.fill(); }
-        // ⑤ 記念: a small star at its lower right
-        if (size >= 6 && memoKeys.has(b.key)) tsMemoMark(x, px, py, size);
+        // (⑤ 記念's small star at its lower right: taken out with 記念のブロック, 2026-12-16)
         x.globalAlpha = on ? 1 : light ? 0.3 : 0.16;
         // (the blocks touching now, the frame is just inside the face)
         if (size >= 8 && (i >= tsumiFresh || (i >= dayLo && i <= dayHi && i !== si0))) { x.strokeStyle = colour[b.kind]; frame(px, py); }
@@ -23826,8 +23823,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // its place among them all, or, with its kind pressed, among that kind's, as the count over the stairs is then
     const mine = tsumiOnly && tsumiIn(b), nthN = mine ? tsumiShown.slice(0, i + 1).filter(tsumiIn).length : i + 1;
     const nth = mine ? `${tsumiGoneOnly ? "" : onlyLabel() + "の "}${fmtN(nthN)} こ目` : `${fmtN(nthN)} こ目${tsumiMilestone(i + 1) ? "の節目" : ""}`;
-    // ⑤ what makes it a block of 記念 (「N こ目」 a press for how high they would stand, till 高さくらべ was taken out, 2026-11-21)
-    const nthPart = part(nth), memo = tsMemoWords(b);
+    // (「N こ目」 a press for how high they would stand, till 高さくらべ was taken out, 2026-11-21; ⑤ 記念's ★ words after it:
+    // taken out with 記念のブロック, 2026-12-16)
+    const nthPart = part(nth);
     // its day's first block (of the kind pressed) a press away, when this isn't it (the user's call: 「きょう ＋N こ」 could be
     // pressed, this couldn't)
     let dayFirst = lo;
@@ -23853,7 +23851,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
     setChildren(tip, el("span", { class: "what" }, b.gone ? el("span", { class: "dot gone", style: `color: var(${v.c})` }) : el("span", { class: "dot blk", style: `--k: ${tsumiInk(b.kind)}` }), el("strong", {}, v.label), " ", b.text || ""),
       el("span", { class: "when" }, el("span", { class: "due-parts" }, dayWd(b.day), made > b.day ? part(`${made.slice(0, 4) === todayKey.slice(0, 4) ? fmtMD(made) : `${Number(made.slice(0, 4))}/${fmtMD(made)}`} に積んだ`) : null,
-        monthWords ? part(monthWords) : null, dayPart, nthPart, memo ? el("span", { class: "phrase ts-memo-word" }, el("span", { class: "star", "aria-hidden": "true" }, "★"), memo) : null, newest ? part(newest) : null, b.gone && !tsumiGoneOnly ? part(b.kind === "goal" ? "削除した目標" : "削除したToDo") : null)));
+        monthWords ? part(monthWords) : null, dayPart, nthPart, newest ? part(newest) : null, b.gone && !tsumiGoneOnly ? part(b.kind === "goal" ? "削除した目標" : "削除したToDo") : null)));
     // (a ToDo or goal deleted, 最近削除したToDoで見る / 最近削除した項目で見る, to 最近削除した項目 with it lit: taken out at
     // the user's call, 2026-12-15, tools/REMOVED.md. Its record opened, 「この記録を開く」, and a day's block's 「この日の記録を開く」: taken out at the
     // user's call, 2026-11-25, tools/REMOVED.md)
@@ -25367,7 +25365,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月16日 3:32"; // 73eb34b1 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月16日 14:01"; // a882975b (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -25618,7 +25616,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }));
   }
   // drawn before the page slides in, so it arrives whole
-  $("trashBtn").addEventListener("click", () => { renderTrash(); showTab("trash"); });
+  $("trashBtn").addEventListener("click", () => { if (sheetEl.open) closeSheet(true); renderTrash(); showTab("trash"); }); // (in バックアップと記録の設定, 2026-12-16)
 
   // ---------- 同期 ----------
   // each record is a document in Firebase (users/{uid}/records/{store~id}): its JSON (null once deleted), when it was
@@ -29980,9 +29978,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     ph.onclick = () => tsShowPhoto(list, 0);
   }
 
-  // ⑤ 記念のブロック (the user's call): the first of each kind, a goal achieved, a 自己ベスト beaten (as 運動's own message
-  // has one: heavier, more 回 at the same weight, more 回 with none, the longest run or the fastest), a ごほうび reached
-  // and the 節目. Each { key, type, words, day, t }; marked on the stairs with a small star (the 節目 have their gold dot)
+  // ⑤ 記念 (the user's call): the first of each kind, a goal achieved, a 自己ベスト beaten (as 運動's own message
+  // has one: heavier, more 回 at the same weight, more 回 with none, the longest run or the fastest) and the 節目. Each
+  // { key, type, words, day, t }; read for この年の記念 and きょうの思い出 (記念のブロック's list in the gear, its stars on
+  // the stairs and its ★ words, and ごほうび's rows: taken out at the user's call, 2026-12-16)
   const TS_FIRST = { todo: "はじめてToDoを完了", journal: "はじめての日記", meal: "はじめての食事の記録", workout: "はじめての運動", study: "はじめての勉強",
     routine: "はじめてのルーティーン", weight: "はじめてのからだの記録", money: "はじめての家計簿", goal: "はじめて目標のマスを達成" };
   let tsMemoCache = null;
@@ -29997,7 +29996,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       if (tsumiMilestone(i + 1)) put(b, "milestone", `${fmtN(i + 1)} こ目の節目${i + 1 === 100 ? "（つみねこにマフラー）" : i + 1 === 500 ? "（つみねこにニット帽）" : i + 1 === 1000 ? "（つみねこに王冠）" : ""}`);
     });
     for (const c of tsChalDone()) { const b = all.filter((x) => x.day === c.end).pop(); if (b) put(b, "challenge", `${c.days}日チャレンジをやりとげた`); } // (30日チャレンジ)
-    for (const r of tsRewards()) if (r.got && num(r.n) <= all.length) put(all[num(r.n) - 1], "reward", `ごほうび：${r.text}（${fmtN(num(r.n))} こ）`);
+    // (ごほうび's rows, those given: taken out with 記念のブロック, 2026-12-16; the promises stay with the account)
     tsMemoCache = { gen: tsumiGen, list, keys: new Set(list.filter((m) => m.type !== "milestone").map((m) => m.key)) };
     return list;
   }
@@ -30034,21 +30033,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
     return out;
   }
-  // the words a block of 記念 adds under the stairs (the 節目 say theirs with the count)
-  function tsMemoWords(b) {
-    if (!b || !tsMemoKeys().has(b.key)) return null;
-    return tsMemos().filter((m) => m.key === b.key && m.type !== "milestone").map((m) => m.words).join("・");
-  }
-  // a small star at a block's lower right (a gold dot when it is small)
-  function tsMemoMark(x, px, py, size) {
-    x.fillStyle = "#ffcc00";
-    if (size < 10) { const r = Math.max(1.2, size * 0.16); x.beginPath(); x.arc(px + size - r - 1, py + size - r - 1, r, 0, 2 * Math.PI); x.fill(); return; }
-    const r = Math.max(3, size * 0.2), m = Math.max(3.5, size * 0.15), cx = px + size - m - r, cy = py + size - m - r, q = r * 0.3;
-    x.beginPath(); x.moveTo(cx, cy - r);
-    x.quadraticCurveTo(cx + q, cy - q, cx + r, cy); x.quadraticCurveTo(cx + q, cy + q, cx, cy + r);
-    x.quadraticCurveTo(cx - q, cy + q, cx - r, cy); x.quadraticCurveTo(cx - q, cy - q, cx, cy - r);
-    x.fill(); x.strokeStyle = "#b8860b"; x.lineWidth = 0.75; x.stroke();
-  }
+  // (tsMemoWords, the ★ words in a block's tip, and tsMemoMark, the small star on the stairs: taken out with 記念のブロック, 2026-12-16)
   function tsMemoRow(m) {
     const v = TSUMI_KINDS[m.kind];
     return el("li", { class: "btn-row" }, el("button", { type: "button", class: "row-btn tsumi-hit ts-memo", onclick: () => tsGoBlock(m.key) },
@@ -30056,22 +30041,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("span", { class: "hit-body" }, el("span", { class: "hit-head" }, el("strong", {}, v.label), " ", fmtDayLong(m.day)), el("span", { class: "hit-text ts-memo-text" }, m.words)),
       icon("next", 16)));
   }
-  let tsMemoAll = false;
-  function renderTsumiMemos() {
-    const list = [...tsMemos()].sort((a, b) => b.t - a.t || (a.type === "milestone") - (b.type === "milestone")), box = $("tsumiMemos");
-    $("tsumiMemoHead").hidden = box.hidden = !list.length; // (tsumiMemoFoot, the words under it: taken out, 2026-12-01)
-    const shown = tsMemoAll ? list : list.slice(0, 6);
-    setChildren(box, shown.map(tsMemoRow),
-      list.length > 6 ? el("li", { class: "btn-row" }, el("button", { type: "button", class: "row-btn", "data-more": "1", onclick: () => { tsMemoAll = !tsMemoAll; renderTsumiMemos(); box.querySelector("[data-more]")?.focus(); } },
-        tsMemoAll ? "少なく表示" : `ほか ${fmtN(list.length - 6)} 件を見る`)) : null);
-  }
+  // (renderTsumiMemos, 記念のブロック's list in the gear: taken out at the user's call, 2026-12-16)
 
-  // (⑥ ごほうびの約束, a count and what to give oneself at it (kept with the account), reached with 紙ふぶき and its words:
-  // taken out at the user's call, 2026-12-01, tools/REMOVED.md. The promises stay with the account; those given (got) are
-  // still read for 記念のブロック)
-  const REWARD_ID = "tsumiRewards";
-  const tsRewards = () => { const v = settings.get(REWARD_ID)?.items; return Array.isArray(v) ? v.filter((r) => r && num(r.n) > 0 && typeof r.text === "string" && r.id) : []; };
-  const TS_ROUNDS = [100, 200, 300, 500, 1000, 1500, 2000, 3000, 5000, 7500, 10000, 15000, 20000, 30000, 50000, 100000];
+  // (⑥ ごほうびの約束, a count and what to give oneself at it (kept with the account, "tsumiRewards"), reached with 紙ふぶき
+  // and its words: taken out at the user's call, 2026-12-01, tools/REMOVED.md; those given, read for 記念のブロック: taken
+  // out with it, 2026-12-16)
   // (renderTsumiRewards and 約束する's form: taken out with ごほうびの約束, 2026-12-01)
 
   // ⑦ 高さくらべ: taken out at the user's call (2026-11-21, tools/REMOVED.md). A block as 10 cm, and a height so said,
@@ -30180,7 +30154,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // the gear's new parts, drawn while it is open (and as it opens)
   function renderTsumiGear(force = false) {
     if (!force && !(sheetEl.open && settingsFrom && settingsScope === "tsumi")) return;
-    renderTsumiYears(); renderTsumiMemos(); // (renderTsumiRewards: taken out with ごほうびの約束, 2026-12-01; 週のまとめのお知らせ after them: taken out, 2026-11-28)
+    renderTsumiYears(); // (renderTsumiMemos: taken out with 記念のブロック, 2026-12-16; renderTsumiRewards: taken out with ごほうびの約束, 2026-12-01; 週のまとめのお知らせ after them: taken out, 2026-11-28)
     renderTsumiLook(); // (the user's call, 2026-11-10; お休みの日 beside it taken out, 2026-11-26)
     // (renderTsumiSpan, 期間をえらんで数える: taken out with it, 2026-12-12; the ten after it, 1日のまとめのお知らせ among them
     // taken out, 2026-11-27)

@@ -1,6 +1,7 @@
 // つみかさね (the user's call, 2026-12-01): ゾロ目・連番のブロック taken out: the 111th stacked today, no line under the card
 // (「きょう 111 こ目（ゾロ目）を積みました！」) nor its words said; within 10 of it, no 「あと ○ こで ○ こ目（ゾロ目）です」; not in the
-// gear, no gap left (実績バッジ as far under 記念のブロック as a head under another card). No errors
+// gear, no gap left (実績バッジ as far under この期間を再生 (記念のブロック there before, taken out 2026-12-16) as a head
+// under another card). No errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -20,7 +21,8 @@ const done = (n, todayToo) => {
   return out;
 };
 const look = (p) => p.evaluate(() => {
-  const list = document.getElementById("tsumiMemos"), box = list?.closest("dialog") || document.body;
+  // (記念のブロック, the list over 実績バッジ before, taken out 2026-12-16: この期間を再生's chips over it now)
+  const list = document.querySelector("#tsumiGroup .ts9-play"), box = list?.closest("dialog") || document.body;
   const shown = (n) => n && !n.hidden && getComputedStyle(n).display !== "none";
   const vis = (n) => { while (n && !shown(n)) n = n.nextElementSibling; return n; };
   const gap = (a, b) => (a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null);
@@ -28,7 +30,7 @@ const look = (p) => p.evaluate(() => {
   for (const x of list?.parentElement?.children || []) {
     if (x === list || !shown(x) || !x.matches("ul.card, div.card")) continue;
     const n = vis(x.nextElementSibling);
-    if (n && n.matches("h3.group-head")) { ref = { at: x.id || x.className, gap: gap(x, n) }; break; }
+    if (n && n.matches("h3.group-head")) { ref = { at: x.id || x.className, gap: gap(x, n) + (parseFloat(getComputedStyle(list).marginBottom) - parseFloat(getComputedStyle(x).marginBottom)) }; break; } // (the chips' own margin under them)
   }
   const next = vis(list?.nextElementSibling);
   return { els: ["ts9SpecialHead", "ts9Special", "ts9SpecialLine", "ts9SpecialBtn"].filter((id) => document.getElementById(id)), text: document.getElementById("tsumiGroup")?.innerText || "",
@@ -48,8 +50,8 @@ const pageText = (p) => p.evaluate(() => document.getElementById("sec-tsumi")?.i
   await p.click("#tsumiSettings"); await p.waitForTimeout(900);
   const s = await look(p);
   ok(!s.els.length && !s.text.includes("ゾロ目") && !s.text.includes("連番"), "2a. no ゾロ目・連番のブロック in the gear", { els: s.els });
-  ok(s.next === "H3:tsumiBadgeHead" && s.ref && s.gap === s.ref.gap, "2b. 実績バッジ right under 記念のブロック, as far as under another card", { next: s.next, gap: s.gap, ref: s.ref });
-  await p.locator("#tsumiMemos").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
+  ok(s.next === "H3:tsumiBadgeHead" && s.ref && s.gap === s.ref.gap, "2b. 実績バッジ right under この期間を再生 (記念のブロック taken out), as far as under another card (with the chips' own margin)", { next: s.next, gap: s.gap, ref: s.ref });
+  await p.locator("#tsumiGroup .ts9-play").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/tsumispecialnote.png" });
   ok(!p.errs.length, "no page errors (1, 2)", p.errs);
   await p.context().close();

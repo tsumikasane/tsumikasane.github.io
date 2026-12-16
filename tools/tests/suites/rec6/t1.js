@@ -106,7 +106,7 @@ const DATA = {
 
   // ⑧ 最近削除した項目: what goes within three days
   await p.click("#backBtn"); await wait(p, 600); await p.click("#backBtn"); await wait(p, 800);
-  await p.click("#trashBtn"); await wait(p, 800);
+  await p.click("#recSettings"); await wait(p, 900); await p.click("#trashBtn"); // (最近削除した項目: in バックアップと記録の設定, 2026-12-16) await wait(p, 800);
   ok((await txt(p, "#trashNote")) === "2 件・新しい順・3日以内に消える 1 件" && (await p.locator("#trashList li.rec6-soon").count()) === 1 && (await txt(p, "#trashList li.rec6-soon")).includes("そば"), "⑧ the one going soon", await txt(p, "#trashNote"));
 
   // ⑨ 同期: what waits to go up

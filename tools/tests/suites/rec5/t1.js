@@ -107,7 +107,7 @@ const DATA = {
   // ⑩ 最近削除した項目 picked: two put back, one deleted for good, those found all at once
   await p.click("#backBtn"); await wait(p, 600);
   await p.click("#backBtn"); await wait(p, 800);
-  await p.click("#trashBtn"); await wait(p, 800);
+  await p.click("#recSettings"); await wait(p, 900); await p.click("#trashBtn"); // (最近削除した項目: in バックアップと記録の設定, 2026-12-16) await wait(p, 800);
   ok((await txt(p, "#rec5TrashPick")) === "選んで戻す・削除" && await p.isHidden("#rec5TrashBar"), "⑩ the button");
   // those found by words, all of them at once
   await p.fill("#rec2TrashFind", "そば"); await wait(p, 300);

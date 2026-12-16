@@ -100,7 +100,7 @@ const DATA = {
 
   // ⑧ 最近削除した項目: a long one read whole; one put back, its day a press away
   await p.goto(URL0 + "#records"); await p.reload(); await wait(p, 1200);
-  await p.click("#trashBtn"); await wait(p, 800);
+  await p.click("#recSettings"); await wait(p, 900); await p.click("#trashBtn"); // (最近削除した項目: in バックアップと記録の設定, 2026-12-16) await wait(p, 800);
   const long = p.locator('#trashList li[data-key="journal/2026-10-20"]');
   ok((await long.locator(".rec11-whole-btn").innerText()) === "全文" && (await p.locator('#trashList li[data-key="meals/m9"] .rec11-whole-btn').count()) === 0, "⑧ 全文 on the long one alone");
   await long.locator(".rec11-whole-btn").click(); await wait(p, 300);

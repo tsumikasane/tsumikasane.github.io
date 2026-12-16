@@ -146,7 +146,7 @@ const DATA = {
   ok(await tab(p) === "tsumi", "⑨ pressed: the stairs");
 
   // ④ marked in 最近削除した項目 too
-  await p.click("#trashBtn"); await wait(p, 800);
+  await p.click("#recSettings"); await wait(p, 900); await p.click("#trashBtn"); // (最近削除した項目: in バックアップと記録の設定, 2026-12-16) await wait(p, 800);
   await p.fill("#rec2TrashFind", "ラーメン"); await wait(p, 300);
   ok(JSON.stringify(await rows(p, "#trashList mark.rec4-hit")) === JSON.stringify(["ラーメン"]), "④ 最近削除した項目", await rows(p, "#trashList mark.rec4-hit"));
   ok(!p.errs.length, "no errors: " + p.errs.join(" | "));

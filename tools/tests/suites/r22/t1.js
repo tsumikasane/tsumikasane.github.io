@@ -59,18 +59,16 @@ async function addMeal(p, text = "おにぎり") {
   ok(!left.length, "the gear: none of the ten", left);
   // (its contents at the top, 探す・記録・ふりかえり・記念・写真・送る・クイズ・目標・見え方・お知らせ, each a press away: taken
   // out at the user's call, 2026-11-28, tools/REMOVED.md): none; the groups themselves and their headings kept
-  const heads = await p.evaluate(() => ["tsumiFindHead", "tsumiKindsHead", "tsumiMemoHead", "tsumiAlbumHead", /* (ts6SendHead: 送る・書き出す, taken out 2026-12-01) */ "ts7QuizHead", "ts8AimHead", "tsumiLookHead", "recRemindHead"].filter((id) => !document.getElementById(id)));
+  const heads = await p.evaluate(() => ["tsumiFindHead", "tsumiKindsHead", /* (tsumiMemoHead: 記念のブロック, taken out 2026-12-16) */ "tsumiAlbumHead", /* (ts6SendHead: 送る・書き出す, taken out 2026-12-01) */ "ts7QuizHead", "ts8AimHead", "tsumiLookHead", "recRemindHead"].filter((id) => !document.getElementById(id)));
   ok(!(await p.$("#tsumiToc")) && !(await p.$("#tsumiGroup nav")) && !heads.length, "the gear: no contents at its top (its groups kept)", heads);
-  // ⑤ 記念
-  const memo = await txt(p, "#tsumiMemos");
-  ok(memo.includes("目標を達成：TOEIC 800点") && memo.includes("2,000 こ目の節目") && memo.includes("ごほうび：新しいイヤホン（1,000 こ）") && /ほか \d+ 件を見る/.test(memo), "⑤ 記念のブロック, newest first, six then ほか", memo.slice(0, 300));
-  await p.locator("#tsumiMemos button", { hasText: "ほか" }).click(); await p.waitForTimeout(250);
-  const memoAll = await txt(p, "#tsumiMemos");
-  ok(memoAll.includes("はじめての日記") && memoAll.includes("はじめての運動") && memoAll.includes("自己ベスト更新：ラン 最長") && memoAll.includes("少なく表示"), "⑤ all of them", memoAll.slice(-400));
+  // ⑤ 記念のブロック: taken out at the user's call (2026-12-16, tools/REMOVED.md): not in the gear, no ごほうび's rows; what
+  // この年の記念 reads (the firsts, a goal achieved, the 節目, a 自己ベスト) kept
+  ok(!(await p.$("#tsumiMemos")) && !(await p.$("#tsumiMemoHead")) && !(await txt(p, "#tsumiGroup")).includes("記念のブロック"), "⑤ (taken out) no 記念のブロック in the gear");
   const memos = await p.evaluate(() => window.__ts.memos().map((m) => m.type + ":" + m.words));
+  ok(!memos.some((m) => m.startsWith("reward:")) && memos.some((m) => m.startsWith("goal:目標を達成：TOEIC 800点")) && memos.some((m) => m.startsWith("milestone:2,000 こ目の節目")), "⑤ no ごほうび's rows; the goal and the 節目 kept", memos.filter((m) => !m.startsWith("first")).slice(0, 12));
   ok(memos.filter((m) => m.startsWith("first:")).length === 9 && memos.some((m) => m.startsWith("best:自己ベスト更新：ラン 最長 3 km")), "⑤ one first of each kind; the second run's longer one a best", memos.filter((m) => m.startsWith("first") || m.startsWith("best")).slice(0, 12));
   // ⑥ ごほうびの約束: taken out at the user's call (2026-12-01, tools/REMOVED.md): not in the gear; the promises kept with the
-  // account, the one given still in 記念のブロック (above)
+  // account (the one given read by nothing, with 記念のブロック taken out, 2026-12-16)
   ok(!(await p.$("#tsumiRewards")) && !(await p.$("#tsumiRewardForm")) && !(await txt(p, "#tsumiGroup")).includes("ごほうびの約束"), "⑥ (taken out) no ごほうびの約束 in the gear");
   let rw = (await setting(p, "tsumiRewards")).items;
   ok(rw.length === 3 && rw.some((r) => r.n === 2232 && !r.got), "⑥ (taken out) the promises kept", rw);
@@ -209,7 +207,7 @@ async function addMeal(p, text = "おにぎり") {
   ok(await p.evaluate(() => window.__ts.shown().length) === 150 && !(await toast(p)).includes("積んだ高さ"), "⑦ a height passed: not said", await toast(p));
   await p.click("#tsumiSettings"); await p.waitForTimeout(600);
   ok(!(await p.$("#nekoCloset")) && !(await p.$("#tsumiHeight")), "⑦ ⑨ the gear: no 高さくらべ, no 着せかえ");
-  ok(!(await txt(p, "#tsumiMemos")).includes("自己ベスト"), "⑤ no 運動, no 自己ベスト");
+  ok(!(await p.evaluate(() => window.__ts.memos().some((m) => m.type === "best"))), "⑤ no 運動, no 自己ベスト");
   ok(!p.errs.length, "no error", p.errs);
   await p.close();
 

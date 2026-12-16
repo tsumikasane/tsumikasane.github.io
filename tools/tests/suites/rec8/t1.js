@@ -132,7 +132,7 @@ const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwA
 
   // ② ③ 最近削除した項目
   await p.click("#backBtn"); await wait(p, 600); await p.click("#backBtn"); await wait(p, 800);
-  await p.click("#trashBtn"); await wait(p, 800);
+  await p.click("#recSettings"); await wait(p, 900); await p.click("#trashBtn"); // (最近削除した項目: in バックアップと記録の設定, 2026-12-16) await wait(p, 800);
   ok(JSON.stringify(await rows(p, "#rec8TrashKinds .chip-btn")) === JSON.stringify(["ぜんぶ 2", "日記 1", "家計簿 1"]), "③ the kinds", await rows(p, "#rec8TrashKinds .chip-btn"));
   await p.locator("#rec8TrashKinds .chip-btn", { hasText: "日記" }).click(); await wait(p, 400);
   ok((await rows(p, "#trashList li[data-key]")).length === 1 && (await txt(p, "#trashNote")).startsWith("日記・1 件") && await p.isHidden("#trashFoot"), "③ 日記 alone, すべて完全に削除 away", await txt(p, "#trashNote"));

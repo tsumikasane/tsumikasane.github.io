@@ -2,7 +2,7 @@
 // not there, no gap left (the next head as far under 写真のアルバム (送る・書き出す, there before, taken out 2026-12-01) as a head
 // under another card); the promises kept with the
 // account; a promise's count reached by a new block: no 「ごほうびの時間です」, no 紙ふぶき, not marked given; the one given
-// before still in 記念のブロック. No errors
+// before shown nowhere in the gear (記念のブロック, which listed it, taken out 2026-12-16). No errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -36,12 +36,12 @@ const look = (p) => p.evaluate(() => {
   const p = await phone(b, new Date(`${DAY}T12:00:00+09:00`), { deviceScaleFactor: 1 });
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (x) => x.abort());
   await seed(p, { meals: [{ id: "m0", date: YDAY, slot: "朝食", text: "パン", createdAt: T(YDAY, 8) }], settings: [REWARDS] }, "tsumi"); await p.waitForTimeout(1500);
-  // 1. the gear: no ごほうびの約束; the next head right under 写真のアルバム; the one given before in 記念のブロック
+  // 1. the gear: no ごほうびの約束; the next head right under 写真のアルバム; the one given before nowhere (記念のブロック taken out)
   await p.click("#tsumiSettings"); await p.waitForTimeout(900);
   const s = await look(p);
   ok(!s.els.length && !s.heads.includes("ごほうびの約束") && GONE.every((w) => !s.text.includes(w)), "1a. no ごほうびの約束 (its promises, ブロックの数, ごほうび, 約束する) in the gear", { els: s.els, found: GONE.filter((w) => s.text.includes(w)) });
   ok(/^H3:/.test(s.next || "") && s.ref && s.gap === s.ref.gap, "1b. the next head right under 写真のアルバム, as far as under another card", { next: s.next, gap: s.gap, ref: s.ref });
-  ok(s.memos.includes("ごほうび：新しいイヤホン（1 こ）"), "1c. the one given before still in 記念のブロック", s.memos.slice(0, 160));
+  ok(!s.memos && !s.text.includes("新しいイヤホン") && !s.text.includes("記念のブロック"), "1c. the one given before shown nowhere (記念のブロック taken out, 2026-12-16)", { memos: s.memos, text: s.text.slice(0, 160) });
   await p.locator("#tsumiAlbumCard").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/tsumirewardnote.png" });
   await closeSheet(p);
