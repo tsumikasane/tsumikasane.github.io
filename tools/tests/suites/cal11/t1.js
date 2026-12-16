@@ -25,23 +25,10 @@ let b;
   let p = await open();
   ok(!p.errs.length, "the page opens, no error", p.errs);
 
-  // ① a week as a ひな形 (and その8's panel with no "null" in it)
+  // ① 1週間のひな形: taken out with その8 ④ 1日のひな形 at the user's call (2026-12-16, tools/REMOVED.md; calnotpl): none
+  // in the day's sheet
   await openDayOf(p, "11月16日");
-  await p.click("#cal8TplBtn"); await p.waitForTimeout(300);
-  const box = await txt(p, "#cal8TplBox");
-  ok(!box.includes("null") && (await txt(p, ".cal11-week-head")) === "1週間のひな形（11/15〜11/21の週）", "① under the day's, the week's", box.slice(0, 200));
-  await p.fill("#cal11WeekName", "いつもの週");
-  await p.click('[data-k="wtpl-save"]'); await p.waitForTimeout(500);
-  const wt = (await setting(p, "calendar")).weekTpls;
-  ok(wt && wt.length === 1 && wt[0].name === "いつもの週" && wt[0].plans.map((x) => x.at + x.title).join(",") === "1ゼミ準備,3ジム,4オンライン面談,5飲み会,6歯医者", "① saved, not the repeating ones", wt);
-  ok(wt[0].plans.find((x) => x.title === "飲み会")?.meet === "17:30" && wt[0].plans.find((x) => x.title === "歯医者")?.say === "保険証を持っていく", "① with its meet (kept as it was, though ⑩ 集合 is taken out, 2026-12-03) and ② ひとこと kept");
-  await closeSheet(p);
-  await openDayOf(p, "11月25日");
-  await p.click("#cal8TplBtn"); await p.waitForTimeout(300);
-  ok((await txt(p, "#cal8TplBox")).includes("予定 5件・月・水・木・金・土"), "① its weekdays", await txt(p, "#cal8TplBox"));
-  await p.click("[data-wtpl]"); await p.waitForTimeout(700);
-  ok((await turns(p, "2026-11-23")).includes("ゼミ準備") && (await turns(p, "2026-11-25")).includes("ジム") && (await turns(p, "2026-11-27")).includes("飲み会") && (await turns(p, "2026-11-28")).includes("歯医者"), "① put on the week of 11/22");
-  ok(await noUndo(p), "① said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
+  ok(!(await p.$("#cal8TplBtn")) && !(await p.$(".cal11-week-head")) && !(await p.$("#cal11WeekName")) && !(await txt(p, "#dayView")).includes("ひな形"), "① (taken out) no 1週間のひな形 in the day's sheet", await txt(p, "#dayView"));
   await closeSheet(p);
 
   // ② a word in the alarm (the leave's: 出発のお知らせ taken out at the user's call, 2026-11-30; ⑩ the meeting in it: taken

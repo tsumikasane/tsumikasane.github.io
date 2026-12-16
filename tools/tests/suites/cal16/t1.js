@@ -111,22 +111,21 @@ let b;
   ok((await ev(p, "e11")).time === "12:00" && !(await ev(p, "e5")).skip && (await ls(p, "events")).filter((e) => e.title === "会議").length === 1, "⑤ (put back as it was kept)");
   await closeSheet(p);
 
-  // ② a repeat's first turns, under it in the forms
+  // ② 繰り返しの回 (次の回・はじめの回): taken out at the user's call (2026-12-16, tools/REMOVED.md; calnotpl): none in the
+  // forms, with a repeat or its end, or for all its turns
   await p.click("#calAdd"); await p.waitForTimeout(700);
   await p.fill("#planTitle", "ヨガ");
-  ok(await p.isHidden("#planRepNext"), "② none without a repeat");
   await p.selectOption("#planRepeat", "weekly"); await p.waitForTimeout(300);
-  const d0 = await p.inputValue("#planDate");
-  ok(d0 === "2026-11-18" && nos(await txt(p, "#planRepNext")) === "はじめの回11/18（水）・11/25（水）・12/2（水）・12/9（水）…", "② 4 of them", await txt(p, "#planRepNext"));
   await p.fill("#planUntil", "2026-11-30"); await p.waitForTimeout(300);
-  ok(nos(await txt(p, "#planRepNext")) === "はじめの回11/18（水）・11/25（水）（ぜんぶで2回）", "② with its end", await txt(p, "#planRepNext"));
+  const form2 = nos(await txt(p, "#planForm"));
+  ok(!(await p.$("#planRepNext")) && !(await p.$(".cal16-next")) && !/はじめの回|次の回|ぜんぶで\d+回/.test(form2), "② (taken out) none in 予定を追加, with a repeat and its end", form2);
   await p.click("#sheetCancel"); await p.waitForTimeout(500);
   if (await p.evaluate(() => document.getElementById("discardAsk").open)) { await p.click("#discardYes"); await p.waitForTimeout(500); }
   await closeSheet(p);
   await openPlan(p, "11月18日", "会議");
-  ok(await p.isHidden("#edRepNext"), "② none for one turn");
   await p.evaluate(() => document.querySelector('#edScope button[data-scope="all"]').click()); await p.waitForTimeout(300);
-  ok(nos(await txt(p, "#edRepNext")) === "次の回11/18（水）・11/25（水）・12/2（水）・12/9（水）…", "② from today, for one begun before", await txt(p, "#edRepNext"));
+  const ed2 = nos(await txt(p, "#evEdit"));
+  ok(!(await p.$("#edRepNext")) && !/はじめの回|次の回|あと\d+回/.test(ed2), "② (taken out) none in 予定を編集, for all its turns", ed2);
   await closeSheet(p);
 
   // ③ 補講・振替 for the class (the message's 元に戻す: taken out at the user's call, 2026-12-02)

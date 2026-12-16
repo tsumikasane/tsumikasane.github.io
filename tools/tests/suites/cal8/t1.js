@@ -54,20 +54,12 @@ let b;
   ok(e3.time === "10:00" && e3.endTime === "11:00", "② the plan where it was", e3);
   await closeSheet(p);
 
-  // ④ a ひな形 put on a day (the message's 元に戻す: taken out at the user's call, 2026-12-02), and one kept from a day
-  await openDayOf(p, "11月19日");
-  await p.click("#cal8TplBtn"); await p.waitForTimeout(300);
-  await p.click('#cal8TplBox [data-tpl="t1"]'); await p.waitForTimeout(700);
-  let all = await ls(p, "events");
-  const run = all.find((e) => e.title === "朝ラン" && e.date === "2026-11-19"), eng = all.find((e) => e.title === "英語" && e.date === "2026-11-19");
-  ok(run && run.time === "06:30" && eng && eng.labelId === "l2" && eng.checks?.[0]?.text === "単語帳", "④ 平日's plans on 11/19", [run, eng]);
-  ok(await noUndo(p), "④ said, with no 元に戻す");
-  await closeSheet(p);
+  // ④ 1日のひな形: taken out at the user's call (2026-12-16, tools/REMOVED.md; calnotpl): no ひな形 in a day's sheet;
+  // the one kept (平日) stays in the calendar's settings as it was
   await openDayOf(p, "11月17日");
-  await p.click("#cal8TplBtn"); await p.waitForTimeout(300);
-  await p.fill("#cal8TplName", "研究日"); await p.click('#cal8TplBox [data-k="tpl-save"]'); await p.waitForTimeout(500);
+  ok(!(await p.$("#cal8TplBtn")) && !(await p.$("#cal8TplBox")) && !(await txt(p, "#dayView")).includes("ひな形"), "④ (taken out) no ひな形 in the day's sheet", await txt(p, "#dayView"));
   const tpls = (await setting(p, "calendar")).dayTpls;
-  ok(tpls.length === 2 && tpls[1].name === "研究日" && tpls[1].plans.map((x) => x.title).join() === "打ち合わせ,授業", "④ 11/17 kept as 研究日", tpls);
+  ok(tpls?.length === 1 && tpls[0].name === "平日" && tpls[0].plans.map((x) => x.title).join() === "朝ラン,英語", "④ the ひな形 kept stays as it was", tpls);
   await closeSheet(p);
 
   // ⑤ the label's hours against its 目安 (今週), in 予定's 予定の時間: taken out with it at the user's call (2026-12-02,
