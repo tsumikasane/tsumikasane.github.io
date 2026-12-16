@@ -4,10 +4,11 @@
 // kept, turned on kept with 家計簿のバイト's setting, and つなぐ giving the shifts their rest by their length (45分 over 6
 // hours, 60分 over 8 hours 45, none under); つなぐのをやめる: still no words, the switch turned off kept; 家計簿のバイト's
 // own 休憩の目安 words taken out too (the user's call, 2026-12-03: 「全部やって」 to the offers), its heading and switch
-// kept (till they were taken out too, the user's call, 2026-12-12, baitonorest: 休憩を長さから still sets autoRest); the other plan as it was; no sideways scroll; no errors; the real notification server never asked
+// kept (till they were taken out too, the user's call, 2026-12-12, baitonorest); the other plan as it was; no sideways scroll; no errors; the real notification server never asked.
+// 2026-12-16 (the user's call, offer 40): 休憩を長さから itself taken out with what it did — no switch, what つなぐ will do
+// right under どの予定, つなぐ gives shifts no rest, a saved autoRest kept and read by nothing
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
-const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const today = "2026-12-03";
@@ -24,17 +25,17 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
 const setting = async (p, id) => (await ls(p, "settings")).find((x) => x.id === id) || {};
 const wait = (p, ms) => p.waitForTimeout(ms);
 const sheetText = (p) => p.evaluate(() => document.getElementById("daySheet").innerText);
-// the gear's 家計簿のバイト before つなぐ: 休憩を長さから and what comes right after it, the room under its row, and the
-// room between the form's rows (どの予定 and 休憩を長さから)
+// the gear's 家計簿のバイト before つなぐ: what comes right after どの予定 (休憩を長さから taken out, 2026-12-16), the room
+// between them, and the form's row gap
 const look = (p) => p.evaluate(() => {
-  const sheet = document.getElementById("daySheet"), sw = document.getElementById("cjRest"), f = sw?.closest("form");
-  const lab = f?.querySelector('label[for="cjRest"]'), cell = sw?.closest(".ffield"), by = f?.querySelector('label[for="cjBy"]'), byCell = document.getElementById("cjBy")?.closest(".ffield");
+  const sheet = document.getElementById("daySheet"), sel = document.getElementById("cjBy"), f = sel?.closest("form");
+  const by = f?.querySelector('label[for="cjBy"]'), byCell = sel?.closest(".ffield");
   const bottom = (...xs) => Math.max(...xs.map((x) => x.getBoundingClientRect().bottom)), top = (...xs) => Math.min(...xs.map((x) => x.getBoundingClientRect().top));
-  const after = cell?.nextElementSibling;
-  return { label: lab ? lab.textContent : null, on: sw ? sw.checked : null, after: after ? (after.id || after.tagName.toLowerCase() + "." + after.className) : null,
+  const after = byCell?.nextElementSibling;
+  return { rest: !!document.getElementById("cjRest") || /休憩を長さから/.test(sheet.innerText),
+    after: after ? (after.id || after.tagName.toLowerCase() + "." + after.className) : null,
     afterText: after ? after.innerText.replace(/\s+/g, " ").trim().slice(0, 60) : null,
-    room: lab && cell && after ? Math.round(top(after) - bottom(lab, cell)) : null,
-    ref: by && byCell && lab && cell ? Math.round(top(lab, cell) - bottom(by, byCell)) : null, gap: f ? Math.round(parseFloat(getComputedStyle(f).rowGap)) : null,
+    room: by && byCell && after ? Math.round(top(after) - bottom(by, byCell)) : null, gap: f ? Math.round(parseFloat(getComputedStyle(f).rowGap)) : null,
     wide: document.documentElement.scrollWidth > innerWidth || sheet.scrollWidth > sheet.clientWidth };
 });
 (async () => {
@@ -44,7 +45,7 @@ const look = (p) => p.evaluate(() => {
   await p.context().addInitScript(() => { window.__pushServer = "https://push.example.test"; });
   await p.context().route("https://push.example.test/**", (r) => r.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
-  await seed(p, { events: EVENTS, labels: LABELS, settings: [{ id: "calendar", updatedAt: T0 }] }, "calendar"); await wait(p, 900);
+  await seed(p, { events: EVENTS, labels: LABELS, settings: [{ id: "calendar", updatedAt: T0 }, { id: "bt4", autoRest: true, updatedAt: T0 }] }, "calendar"); await wait(p, 900);
 
   // 1–4. a バイト先 made in the gear, not yet linked
   await p.click("#calSettings"); await wait(p, 900);
@@ -52,28 +53,23 @@ const look = (p) => p.evaluate(() => {
   const job = ((await setting(p, "jobs")).items || []).find((j) => j.name === "カフェ");
   let g = await look(p);
   ok(!!job && !GONE.test(await sheetText(p)), "1. before つなぐ: the words under 休憩を長さから not in the gear", (await sheetText(p)).match(GONE)?.[0]);
-  ok(g.label === "休憩を長さから" && g.on === false && g.after === "cjPreview" && /^いまの予定から、3回分が勤務になります。/.test(g.afterText || ""),
-    "2. 休憩を長さから kept (off); what つなぐ will do right under it", g);
-  ok(Number.isFinite(g.room) && Number.isFinite(g.ref) && Math.abs(g.room - g.gap) <= 1 && Math.abs(g.ref - g.gap) <= 1,
-    "3. the room under 休憩を長さから as between the form's rows", { room: g.room, ref: g.ref, gap: g.gap });
+  ok(!g.rest && g.after === "cjPreview" && /^いまの予定から、3回分が勤務になります。/.test(g.afterText || ""),
+    "2. no 休憩を長さから (taken out, 2026-12-16); what つなぐ will do right under どの予定", g);
+  ok(Number.isFinite(g.room) && Math.abs(g.room - g.gap) <= 1, "3. the room under どの予定 as between the form's rows", { room: g.room, gap: g.gap });
   ok(!g.wide, "4. no sideways scroll");
-  await p.locator("#cjBox").scrollIntoViewIfNeeded();
-  await p.screenshot({ path: out + "/calnojobrestnote.png" });
 
-  // 5–6. turned on: kept with 家計簿のバイト's setting; つなぐ: the shifts' rest by their length
-  await p.click("#cjRest"); await wait(p, 600);
-  ok((await setting(p, "bt4")).autoRest === true && (await look(p)).on === true && !GONE.test(await sheetText(p)), "5. 休憩を長さから on: kept; still no words", await setting(p, "bt4"));
+  // 5–6. autoRest set before (seeded; 2026-12-16: the switch taken out): kept, read by nothing; つなぐ: the shifts get no rest
+  ok((await setting(p, "bt4")).autoRest === true && !(await look(p)).rest && !GONE.test(await sheetText(p)), "5. autoRest set: still no switch, no words", await setting(p, "bt4"));
   await p.click("#cjOn"); await wait(p, 900);
   const sh = Object.fromEntries((await ls(p, "shifts")).filter((s) => s.id.startsWith("cj-")).map((s) => [s.id, [s.start, s.end, s.rest]]));
-  ok(JSON.stringify(sh["cj-e2-2026-12-04"]) === JSON.stringify(["10:00", "17:00", 45]) && JSON.stringify(sh["cj-e3-2026-12-05"]) === JSON.stringify(["10:00", "19:00", 60])
-    && JSON.stringify(sh["cj-e4-2026-12-06"]) === JSON.stringify(["16:00", "21:00", 0]), "6. つなぐ: 7時間 45分, 9時間 60分, 5時間 none", sh);
+  ok(JSON.stringify(sh["cj-e2-2026-12-04"]) === JSON.stringify(["10:00", "17:00", 0]) && JSON.stringify(sh["cj-e3-2026-12-05"]) === JSON.stringify(["10:00", "19:00", 0])
+    && JSON.stringify(sh["cj-e4-2026-12-06"]) === JSON.stringify(["16:00", "21:00", 0]) && (await setting(p, "bt4")).autoRest === true, "6. つなぐ: no rest by length (7時間, 9時間, 5時間 all 0); autoRest kept", sh);
 
-  // 7–8. つなぐのをやめる: still no words; the switch turned off kept
+  // 7–8. つなぐのをやめる: still no switch, no words
   await p.click("#cjOff"); await wait(p, 900);
   g = await look(p);
-  ok(!(await setting(p, "calendar")).jobLink && g.label === "休憩を長さから" && g.on === true && g.after === "cjPreview" && !GONE.test(await sheetText(p)), "7. つなぐのをやめる: 休憩を長さから on, no words", g);
-  await p.click("#cjRest"); await wait(p, 600);
-  ok((await setting(p, "bt4")).autoRest === false && (await look(p)).on === false && !GONE.test(await sheetText(p)), "8. 休憩を長さから off: kept; still no words", await setting(p, "bt4"));
+  ok(!(await setting(p, "calendar")).jobLink && !g.rest && g.after === "cjPreview" && !GONE.test(await sheetText(p)), "7. つなぐのをやめる: no 休憩を長さから, no words", g);
+  ok((await setting(p, "bt4")).autoRest === true && !g.wide, "8. autoRest kept as it was; no sideways scroll", await setting(p, "bt4"));
 
   // 9. 家計簿のバイト's own 休憩の目安: its words taken out too (2026-12-03), then its heading and switch (2026-12-12)
   const bt = await p.evaluate((w) => ({ words: [...document.querySelectorAll("p.group-foot")].map((x) => x.textContent).filter((t) => t.includes("休憩の欄が空なら")),

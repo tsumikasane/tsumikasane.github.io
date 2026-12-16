@@ -2,7 +2,7 @@
 // heading and 自動で入れる switch), and no gap where it was: 家を出る時刻と、前の晩のお知らせ (its words, or its switches when
 // its words are hidden, 2026-12-12), then 週のはじめのお知らせ,
 // spaced as another group (1週間の上限's field, then 月の目標 (週のはじめのお知らせ's words, then 月の時間・週の日数の上限, till it was taken out, 2026-12-12; ページに出すカード before that), 締め日のお知らせ till it was taken out, 2026-12-12). Kept: autoRest, saved on, stays saved when
-// another setting is changed (the calendar's 休憩を長さから sets and reads it). 320 wide and dark too; no errors; the real
+// another setting is changed (the calendar's 休憩を長さから set and read it, till it was taken out too, 2026-12-16; now read by nothing). 320 wide and dark too; no errors; the real
 // notification server never asked.
 // (2026-12-12: 週のはじめのお知らせ taken out too, at the user's call: 家を出る時刻と、前の晩のお知らせ the last in バイトの設定, nothing under it; the other setting changed is 前の晩 now.)
 // (2026-12-12: 家を出る時刻と、前の晩のお知らせ taken out too, at the user's call: 給料日のお知らせ the last in バイトの設定, nothing under it; the other setting changed is 給料日のお知らせ's お知らせ now.)

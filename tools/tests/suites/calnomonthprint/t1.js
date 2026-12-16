@@ -2,9 +2,8 @@
 // table on paper: each day its plans, holidays, shifts and note) taken out, the whole of it. In the month picker: no such
 // button, no words of it, and nothing printed with the wheels turned; nothing under the wheels (日数で探す, under it:
 // taken out too, 2026-12-02; 今月に戻る, 2026-12-03); 完了 still goes to the month on the wheels, and back to this month the same way. この週を
-// 印刷 (a day's 文字で送る), which prints on the same paper, kept: the week of the day open as a table (its plans and a
-// shift), and in print that table alone (the page under it hidden, the table's lines there); the plans and shifts kept as
-// they were; no sideways scroll; no errors; the real notification server never asked
+// 印刷 (a day's 文字で送る), which printed on the same paper, was kept till it was taken out too (the user's call,
+// 2026-12-16): not there, nothing printed; the plans and shifts kept as they were; no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -68,22 +67,14 @@ const sheetOpen = (p) => p.evaluate(() => document.getElementById("daySheet").op
   await p.click("#sheetDone"); await p.waitForTimeout(800);
   ok((await month(p) || "").includes("2026年12月") && !(await sheetOpen(p)), "7. back to 2026年12月 by the wheels (12月, 完了)", await month(p));
 
-  // 8. この週を印刷 (kept): the week of the day open, as a table
+  // 8–9. この週を印刷 (kept till it was taken out too, the user's call, 2026-12-16, tools/REMOVED.md; calnorestprint): not
+  // among a day's 文字で送る, the other chips kept; nothing printed, and no paper (#cal8Print) left in the page
   await p.evaluate(() => [...document.querySelectorAll(".cal-day")].find((x) => (x.getAttribute("aria-label") || "").startsWith("12月2日")).click()); await p.waitForTimeout(700);
   await p.evaluate(() => document.getElementById("dayShare").click()); await p.waitForTimeout(300);
-  await p.click('#dayShareBox [data-share="week-print"]'); await p.waitForTimeout(400);
-  const prints = await p.evaluate(() => window.__prints), week = nos(prints[prints.length - 1]);
-  ok(prints.length === 1 && week.startsWith("11/29〜12/5の予定") && week.includes("ゼミ発表（研究棟）") && week.includes("映画") && week.includes("17:00") && !week.includes("買い物"),
-    "8. この週を印刷 (kept): the week of 12/2 as a table, its plans and the shift", prints);
-  // 9. in print, that table alone, its lines there
-  await p.emulateMedia({ media: "print" });
-  const paper = await p.evaluate(() => {
-    const box = document.getElementById("cal8Print"), td = box?.querySelector("td");
-    return { box: box ? getComputedStyle(box).display : null, rest: [...document.body.children].filter((x) => x !== box).every((x) => getComputedStyle(x).display === "none"),
-      line: td ? getComputedStyle(td).borderTopStyle : null };
-  });
-  await p.emulateMedia({ media: "screen" });
-  ok(paper.box === "block" && paper.rest && paper.line === "solid", "9. in print: the week's table alone, with its lines", paper);
+  const chips = await p.evaluate(() => [...document.querySelectorAll("#dayShareBox [data-share]")].map((b) => b.dataset.share));
+  ok(!chips.includes("week-print") && !/この週を印刷/.test(await p.evaluate(() => document.getElementById("dayShareBox").innerText)) && chips.includes("week") && chips.includes("week-image"),
+    "8. この週を印刷: taken out too (2026-12-16); この週の予定・この週を画像で kept", chips);
+  ok(!(await p.evaluate(() => window.__prints.length || !!document.getElementById("cal8Print"))), "9. nothing printed, no paper in the page", await p.evaluate(() => window.__prints));
 
   // 10. the plans and shifts, kept as they were
   ok(JSON.stringify(await kept(p)) === JSON.stringify(kept0), "10. the plans and shifts kept as they were", await kept(p));

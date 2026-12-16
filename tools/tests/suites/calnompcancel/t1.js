@@ -3,8 +3,8 @@
 // wheels, from the month's name). The picker, from 月 and from 週, as it opens, with the wheels turned and opened by keys:
 // 完了 alone on its bar, on the right as before, no キャンセル anywhere on the sheet; the bar as high as before, the wheels
 // where they were and whole on screen; a screen reader still names it 月を選ぶ. Put away without 完了 (pulled down by its
-// bar, a tap above it, Esc): the calendar as it was; 完了: the month in the band, as before. ルーティーン's 日付を選ぶ (a like
-// sheet) and a new plan keep their キャンセル. The plans as they were; dark, 320 wide, no sideways scroll; no page errors;
+// bar, a tap above it, Esc): the calendar as it was; 完了: the month in the band, as before. A new plan keeps its キャンセル (ルーティーン's 日付を選ぶ, a like
+// sheet, kept its too, till it was taken out at the user's call, 2026-12-16). The plans as they were; dark, 320 wide, no sideways scroll; no page errors;
 // the real notification server never asked. (The plans here are made up)
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
@@ -117,14 +117,15 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
     // 8. the plans as they were
     ok(JSON.stringify(await evs(p)) === JSON.stringify(DATA.events), "8. the plans as they were", await evs(p));
     await done(p);
-    // 9. ルーティーン's 日付を選ぶ (a like sheet) keeps its キャンセル
+    // 9. ルーティーン's 日付を選ぶ (a like sheet): its キャンセル taken out too (the user's call, 2026-12-16, tools/REMOVED.md;
+    // dpnocancel): 日付を選ぶ and 完了 on its bar; a tap above it puts it away
     p = await device(b);
     await seed(p, DATA, "routine"); await wait(p, 900);
     await p.click("#sec-routine .datenav .dp-btn"); await wait(p, 800);
     a = await bar(p);
-    ok(a.open && !a.month && JSON.stringify(a.words) === '["キャンセル","日付を選ぶ","完了"]', "9. ルーティーン's 日付を選ぶ: キャンセル, 日付を選ぶ and 完了 on its bar, as before", a.words);
-    await p.click("#sheetCancel"); await wait(p, 900);
-    ok(!(await sheetOpen(p)), "9. its キャンセル: put away, as before");
+    ok(a.open && !a.month && JSON.stringify(a.words) === '["日付を選ぶ","完了"]', "9. ルーティーン's 日付を選ぶ: 日付を選ぶ and 完了 on its bar (キャンセル taken out too, 2026-12-16)", a.words);
+    await p.mouse.click(200, 40); await wait(p, 900);
+    ok(!(await sheetOpen(p)), "9. a tap above it: put away");
     await done(p);
     // 10. dark, 320 wide: the same; no sideways scroll
     p = await device(b, { viewport: { width: 320, height: 640 }, colorScheme: "dark" });

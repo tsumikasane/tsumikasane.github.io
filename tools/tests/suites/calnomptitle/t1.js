@@ -103,8 +103,8 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
   await seed(p, DATA, "routine"); await wait(p, 900);
   await p.click("#sec-routine .datenav .dp-btn"); await wait(p, 700);
   a = await bar(p);
-  ok(a.open && a.title === "日付を選ぶ" && JSON.stringify(a.words) === '["キャンセル","日付を選ぶ","完了"]' && a.label === null, "9. ルーティーン's 日付を選ぶ: its words on the bar, as before", a);
-  await p.click("#sheetCancel"); await wait(p, 700);
+  ok(a.open && a.title === "日付を選ぶ" && JSON.stringify(a.words) === '["日付を選ぶ","完了"]' && a.label === null, "9. ルーティーン's 日付を選ぶ: its words on the bar (its キャンセル taken out, 2026-12-16)", a);
+  await p.mouse.click(200, 40); await wait(p, 700);
   await done(p);
   // 10. 320 wide
   p = await device(b, { viewport: { width: 320, height: 640 } });

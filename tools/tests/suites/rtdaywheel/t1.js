@@ -1,9 +1,9 @@
 // ルーティーン's day on wheels (the user's call, 2026-12-03): 「ルーティーンページの「前日翌日きょう」を削除して。2026/12/03は
 // ドラムロール式にしてほしい」. On ルーティーン's page: no 前日 and 翌日, no きょう beside the day; the day alone as the date
-// field showed it (2026/12/03), lined up with the title. Pressed: the sheet 「日付を選ぶ」 with キャンセル and 完了, the year,
+// field showed it (2026/12/03), lined up with the title. Pressed: the sheet 「日付を選ぶ」 with 完了 (キャンセル taken out, 2026-12-16), the year,
 // the month and the day on wheels with the day on show in the band; the days past today paler, and a wheel come to rest
 // past today goes back to today; on a day its month hasn't (11月31日) back to the month's last; 完了 goes to the day in
-// the band (by a turn or a row pressed), that day's checks there; キャンセル, Esc and a tap above the sheet leave it as it
+// the band (by a turn or a row pressed), that day's checks there; Esc and a tap above the sheet leave it as it
 // was; the keyboard back on the day after. The day alone on any day: きのう beside the day before and きょうへ on another
 // day taken out too (the user's call, 2026-12-03: 「全部やって」 to the offers), today picked on the wheels as any day;
 // years thirty back to this one, none ahead. The other pages' date rows: 日記's the day as here and きょう today (its
@@ -65,8 +65,8 @@ async function device(b, hm = "10:00", opts = {}) {
   // 3–4. pressed: 日付を選ぶ, the wheels at today, the days past today paler; no sideways scroll
   await p.click("#sec-routine .datenav .dp-btn"); await wait(p, 700);
   let w = await wheels(p);
-  ok(w.open && w.title === "日付を選ぶ" && JSON.stringify(w.bar) === '["キャンセル","完了"]' && JSON.stringify(w.labels) === '["年","月","日"]' && JSON.stringify(w.band) === '["2026年","12月","3日"]',
-    "3. pressed: 日付を選ぶ (キャンセル, 完了), the year, the month and the day on wheels, 2026年 12月 3日 in the band", w);
+  ok(w.open && w.title === "日付を選ぶ" && JSON.stringify(w.bar) === '["完了"]' && JSON.stringify(w.labels) === '["年","月","日"]' && JSON.stringify(w.band) === '["2026年","12月","3日"]',
+    "3. pressed: 日付を選ぶ (完了 alone: its キャンセル taken out, 2026-12-16), the year, the month and the day on wheels, 2026年 12月 3日 in the band", w);
   ok(JSON.stringify(w.paleDays) === JSON.stringify(Array.from({ length: 28 }, (_, i) => i + 4)) && JSON.stringify(w.paleMonths) === "[]"
     && w.years[0] === 1996 && w.years[w.years.length - 1] === 2026 && w.years.length === 31 && !w.wide,
     "4. the days past today paler (4日〜31日), no month; the years 1996〜2026 (none ahead); no sideways scroll", { pale: w.paleDays, months: w.paleMonths, years: [w.years[0], w.years.at(-1), w.years.length], wide: w.wide });
@@ -103,8 +103,8 @@ async function device(b, hm = "10:00", opts = {}) {
   ok(g.head === "12月2日（水）のルーティーン" && JSON.stringify(g.kids) === JSON.stringify(["button.dp-btn:2026/12/02"]) && g.text === "2026/12/02" && JSON.stringify(g.checked.sort()) === '["r1","r2"]',
     "8. 完了: 12月2日, the day alone (no きのう nor きょうへ), both checked as recorded", g);
 
-  // 9. キャンセル, Esc and a tap above the sheet: as it was
-  for (const [how, go] of [["キャンセル", () => p.click("#sheetCancel")], ["Esc", () => p.keyboard.press("Escape")], ["a tap above the sheet", () => p.mouse.click(200, 40)]]) {
+  // 9. Esc and a tap above the sheet: as it was (キャンセル, which did the same: taken out, 2026-12-16)
+  for (const [how, go] of [["Esc", () => p.keyboard.press("Escape")], ["a tap above the sheet", () => p.mouse.click(200, 40)]]) {
     await p.click("#sec-routine .datenav .dp-btn"); await wait(p, 700);
     await turn(p, "dpY-2025"); await wait(p, 500); await turn(p, "dpM-1"); await wait(p, 600);
     await go(); await wait(p, 800);
@@ -152,7 +152,7 @@ async function device(b, hm = "10:00", opts = {}) {
   const fit = await q.evaluate(() => { const c = document.querySelector("#dpWheels .card, #dpWheels").getBoundingClientRect(); return [...document.querySelectorAll("#dpWheels .wheel-col")].every((x) => { const r = x.getBoundingClientRect(); return r.left >= c.left - 1 && r.right <= c.right + 1; }); });
   ok(JSON.stringify(w.band) === '["2026年","12月","3日"]' && fit && !w.wide, "14. a narrow screen: the three wheels inside the card, no sideways scroll", { band: w.band, fit, wide: w.wide });
   await q.screenshot({ path: out + "/rtdaywheel-narrow.png" });
-  await q.click("#sheetCancel"); await wait(q, 700);
+  await q.keyboard.press("Escape"); await wait(q, 700);
   const jn = await q.evaluate(() => [...document.querySelectorAll("#sec-journal .datenav > *")].map((x) => x.textContent.trim() || x.value).join("|"));
   ok(jn === "2026/12/03|きょう", "14. 日記's row: the day (on wheels), きょう (its 前日 and 翌日 taken out 2026-12-13)", jn);
   ok(!q.errs.length && !q.real.length, "no page errors there, the real notification server never asked", { errs: q.errs, real: q.real });

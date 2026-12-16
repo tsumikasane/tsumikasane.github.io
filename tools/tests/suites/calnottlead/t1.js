@@ -94,7 +94,7 @@ const putIn = async (p) => { await p.click("#tt-1-1"); await wait(p, 300); await
   ok(cls.length === 1 && cls[0].title === "統計学" && cls[0].date === firstMonday(term.from) && cls[0].time === term.p1 && cls[0].repeat === "weekly" && cls[0].repeatUntil === term.to && labs.some((l) => l.id === cls[0].labelId),
     "5. a plan each week, from the term's first Monday to its end, at 1限's time, with its label", { cls, first: firstMonday(term.from) });
   t = await sheet(p);
-  ok(gone(t) && top(t, ref) && kept(t) && J(t.more) === J(["cal8TTShare", "cal15TTImg", "cal18TTPrint"]), "6. with a class: the same (時間割を文字で送る・画像で送る・印刷 there too)", { said: t.said, first: t.first, gap: t.gap, more: t.more });
+  ok(gone(t) && top(t, ref) && kept(t) && J(t.more) === J(["cal8TTShare", "cal15TTImg"]), "6. with a class: the same (時間割を文字で送る・画像で送る there too; 印刷 taken out, 2026-12-16)", { said: t.said, first: t.first, gap: t.gap, more: t.more });
   await closeSheet(p);
   await p.evaluate((d) => [...document.querySelectorAll(".cal-day")].find((x) => (x.getAttribute("aria-label") || "").startsWith(d)).click(), "12月14日"); await wait(p, 800);
   const day = await p.evaluate(() => [...document.querySelectorAll("#calDayList .row-btn")].map((x) => x.innerText.replace(/\s+/g, " ").trim()));

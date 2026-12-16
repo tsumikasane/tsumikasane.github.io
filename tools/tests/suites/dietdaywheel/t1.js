@@ -2,7 +2,7 @@
 // 2026/12/04の日付変更のボタンをドラムロール式に修正して」, tools/REMOVED.md). ダイエット's date row, one for its three pages:
 // no 前日 and 翌日, the day alone (2026/12/04) lined up with the title, on からだ, 運動 and 食事 alike; pressed, 日付を選ぶ
 // with the year, the month and the day on wheels at the day on show (as since 2026-12-03), the days past today paler;
-// キャンセル leaves it; turned to 11月28日 and 完了, each page at that day (its weight, its run (食事 − 運動 since the day's list
+// a tap above the sheet leaves it (キャンセル: taken out, 2026-12-16); turned to 11月28日 and 完了, each page at that day (its weight, its run (食事 − 運動 since the day's list
 // was taken out, 2026-12-10), its meal), the row the day and
 // きょうへ; きょうへ back to today; opened by the keyboard and shut with Esc, the keyboard back on the day. 日記's and 勉強's
 // rows (日記's the day and きょう, its 前日 and 翌日 taken out at the user's call 2026-12-13, tools/REMOVED.md), ルーティーン's the day alone. The weights, the runs and the meals as they were.
@@ -73,9 +73,10 @@ async function device(b, opts = {}) {
   ok(w.open && w.title === "日付を選ぶ" && JSON.stringify(w.labels) === '["年","月","日"]' && JSON.stringify(w.band) === '["2026年","12月","4日"]'
     && JSON.stringify(w.paleDays) === JSON.stringify(Array.from({ length: 27 }, (_, i) => i + 5)) && !w.wide,
     "2. the day pressed: 日付を選ぶ, the year, the month and the day on wheels at 2026年12月4日, 5日〜31日 paler, no sideways scroll", w);
-  // 3. キャンセル: as it was
-  await p.click("#sheetCancel"); await wait(p, 800);
-  ok((await dayOn(p, "#sec-diet")) === today && !(await p.evaluate(() => document.getElementById("daySheet").open)) && (await row(p)) === "button.dp-btn:2026/12/04", "3. キャンセル: as it was");
+  // 3. no キャンセル (taken out at the user's call, 2026-12-16, tools/REMOVED.md; dpnocancel); a tap above the sheet: as it was
+  const noCancel = (await p.evaluate(() => document.getElementById("sheetCancel").hidden && ![...document.querySelectorAll("#daySheet button")].some((x) => x.offsetParent && /キャンセル/.test(x.textContent))));
+  await p.mouse.click(200, 40); await wait(p, 800);
+  ok(noCancel && (await dayOn(p, "#sec-diet")) === today && !(await p.evaluate(() => document.getElementById("daySheet").open)) && (await row(p)) === "button.dp-btn:2026/12/04", "3. no キャンセル; a tap above the sheet: as it was");
 
   // 4. turned to 11月28日 and 完了: that day on 運動, からだ and 食事; the row the day and きょうへ
   await goDay(p, "2026-11-28", "#sec-diet");

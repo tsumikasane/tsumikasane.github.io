@@ -84,13 +84,15 @@ let b;
   ok((await p.evaluate(() => window.__cal17.days())).length === 7 && (await p.getAttribute('#calDays [data-days="7"]', "aria-pressed")) === "true", "7日: the week again");
   await p.click('#calViews [data-view="month"]'); await p.waitForTimeout(500);
 
-  // ⑦ this week printed
+  // ⑦ この週を印刷: taken out at the user's call (2026-12-16, tools/REMOVED.md; calnorestprint): not among 文字で送る's
+  // chips, the others kept, and nothing printed
   await openDayOf(p, "11月16日");
-  await p.evaluate(() => { window.__printed = null; window.print = () => { window.__printed = document.getElementById("cal8Print")?.innerText || ""; }; });
+  await p.evaluate(() => { window.__printed = null; window.print = () => { window.__printed = "printed"; }; });
   await tap(p, "#dayShare"); await p.waitForTimeout(300);
-  await p.click('#dayShareBox [data-share="week-print"]'); await p.waitForTimeout(400);
-  const printed = nos(await p.evaluate(() => window.__printed));
-  ok(printed.startsWith("11/15〜11/21の予定") && printed.includes("11/16（月）09:00〜10:30線形代数（A101）10:00〜12:00ゼミ（研究棟）14:00〜15:00面接（本社）19:00〜20:00夕食") && printed.includes("11/21（土）18:00〜20:00映画"), "⑦ a line a day", printed);
+  const chips = await p.evaluate(() => [...document.querySelectorAll("#dayShareBox [data-share]")].map((b) => b.dataset.share));
+  ok(!chips.includes("week-print") && !/この週を印刷/.test(await txt(p, "#dayShareBox")) && ["day", "week", "free", "month", "week-image"].every((k) => chips.includes(k)) && (await p.evaluate(() => window.__printed)) === null,
+    "⑦ taken out (2026-12-16): no この週を印刷; the other chips kept", chips);
+  await tap(p, "#dayShare"); await p.waitForTimeout(300);
 
   // ⑧ the class's other turns: those with a 回のメモ (a turn's ふりかえり, 11/2's, there too till the plan's ふりかえり was
   // taken out at the user's call, 2026-12-03, tools/REMOVED.md: not now, kept in the plan as it was)

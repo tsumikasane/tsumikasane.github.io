@@ -20,7 +20,7 @@ const LABELS = [{ id: "l1", name: "ゼミ", color: "blue", createdAt: T0 }];
 const EVENTS = [{ id: "e1", title: "研究発表", date: "2026-12-15", time: "19:00", endTime: "20:00", labelId: "l1", createdAt: T0 }];
 // the words taken out, piece by piece
 const WORDS = ["授業の予定を開くと", "その回の出席・遅刻・欠席をつけられます", "授業を選んで", "「休める回数」を入れると", "あと何回休めるかが出ます"];
-const MORE = ["cal8TTShare", "cal15TTImg", "cal18TTPrint"];
+const MORE = ["cal8TTShare", "cal15TTImg"]; // (時間割を印刷, cal18TTPrint: taken out at the user's call, 2026-12-16, tools/REMOVED.md)
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const toast = (p) => p.evaluate(() => [...document.querySelectorAll(".toast.show")].map((x) => x.innerText.replace(/\s+/g, " ")).join(" / "));
 const closeSheet = async (p) => { for (let i = 0; i < 4 && (await p.evaluate(() => document.getElementById("daySheet").open)); i++) { await p.keyboard.press("Escape"); await wait(p, 700); } };

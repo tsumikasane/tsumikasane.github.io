@@ -128,12 +128,11 @@ let b;
   ok(await p.evaluate(() => !document.getElementById("cal18Help") && !/できること/.test(document.getElementById("daySheet").innerText)), "⑥ taken out (2026-12-09): no カレンダーでできること in the gear");
   await closeSheet(p);
 
-  // ⑤ the timetable printed
+  // ⑤ 時間割を印刷: taken out at the user's call (2026-12-16, tools/REMOVED.md; calnorestprint): no button under the
+  // timetable, 時間割を文字で送る and 時間割を画像で送る kept
   await p.evaluate(() => window.__cal18.tt()); await p.waitForTimeout(800);
-  await p.evaluate(() => { window.__printed = null; window.print = () => { window.__printed = document.getElementById("cal8Print")?.innerText || ""; }; });
-  await p.click("#cal18TTPrint"); await p.waitForTimeout(400);
-  const printed = nos(await p.evaluate(() => window.__printed));
-  ok(printed.startsWith("時間割（10/1（木）〜2027/2/10（水））") && printed.includes("1限09:00〜10:30線形代数A101田中先生") && printed.includes("英語B202"), "⑤ a table on paper", printed);
+  ok(await p.evaluate(() => !document.getElementById("cal18TTPrint") && !/時間割を印刷/.test(document.getElementById("daySheet").innerText) && !!document.getElementById("cal8TTShare") && !!document.getElementById("cal15TTImg")),
+    "⑤ taken out (2026-12-16): no 時間割を印刷; 文字で送る and 画像で送る kept");
   await closeSheet(p);
 
   ok(!p.errs.length, "no error", p.errs);

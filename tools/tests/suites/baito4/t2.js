@@ -30,7 +30,7 @@ const job = async (p, id) => (await setting(p, "jobs")).items.find((j) => j.id =
   ok(!("memo" in (await ls(p, "shifts")).find((x) => x.id === sh.id)), "④ taken off");
   // ⑤ 休憩の目安: it filled the form's 休憩 by the length, till the form was taken out (2026-11-30, tools/REMOVED.md); the
   // setting stays (a shift made from the calendar's バイト plans is given it). Its switch in 設定 taken out too, 2026-12-12
-  // (the user's call, tools/REMOVED.md, baitonorest): the calendar's 休憩を長さから turns it on and off
+  // (the user's call, tools/REMOVED.md, baitonorest): the calendar's 休憩を長さから turned it on and off, till it was taken out too (2026-12-16); it stays saved, read by nothing
   ok(!(await p.$("#shiftRest")), "⑤ the form's 休憩: gone");
   await p.click("#moneySettings"); await p.waitForTimeout(500);
   ok(!(await p.$("#bt4AutoRest")), "⑤ 休憩の目安's switch in 設定: gone");

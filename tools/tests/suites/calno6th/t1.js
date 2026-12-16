@@ -1,6 +1,6 @@
 // カレンダー (the user's call, 2026-12-09: 「授業の時間割の「6限」を削除して」): 授業の時間割 (the sheet opened from the
 // calendar's gear) runs 1限〜5限: its grid five rows (no 6限 row, none of its cells), 時限の時刻を変える five periods (no 6限
-// and its two times); and so does what is made from it: 時間割を画像で送る (no 6限 drawn), 時間割を印刷 (five rows), 週's 時限の
+// and its two times); and so does what is made from it: 時間割を画像で送る (no 6限 drawn), 時間割を印刷 (five rows; taken out itself, 2026-12-16), 週's 時限の
 // 帯 (five on a day of the term) and a class's 補講・振替 (five periods to pick). A class put in 6限 before stays, with its
 // plans (made at 6限's time, read off the sheet), and 6限 shows while it is there (its own 補講 at 6限); この授業を消す: 6限
 // gone. One in Saturday's 6限 with 土曜日も使う off doesn't bring it back (kept), 土曜日も使う on shows it. After a reload, and
@@ -40,19 +40,6 @@ const sixOn = (t, cols) => t.open && J(t.nums) === J(NUMS(6)) && t.cells === 6 *
 const putIn = async (p, wd, per, name) => { await p.click(`#tt-${wd}-${per}`); await wait(p, 300); await p.fill("#ttName", name); await p.click("#ttSave"); await wait(p, 900); };
 // 時間割を画像で送る: the words drawn on the picture (kept as it is made into a file)
 const picture = async (p) => { await p.evaluate(() => { window.__pic = undefined; }); await p.click("#cal15TTImg"); await wait(p, 900); return p.evaluate(() => window.__pic ?? null); };
-// 時間割を印刷: the rows' periods on paper, 6限 or not, the class in it
-const print = async (p) => {
-  await p.evaluate(() => {
-    window.__printed = null;
-    window.print = () => {
-      const box = document.getElementById("cal8Print");
-      window.__printed = box ? { rows: [...box.querySelectorAll("tbody tr > th")].map((x) => x.firstElementChild?.textContent ?? ""), six: box.textContent.includes("6限"), cls: box.textContent.includes("統計学") } : null;
-      window.dispatchEvent(new Event("afterprint"));
-    };
-  });
-  await p.click("#cal18TTPrint"); await wait(p, 600);
-  return p.evaluate(() => window.__printed);
-};
 // a class's turn opened from the month (its day, then the class in the day's list): 補講・振替's periods and the one picked
 const makeup = async (p, md, name) => {
   await p.evaluate((d) => [...document.querySelectorAll(".cal-day")].find((x) => (x.getAttribute("aria-label") || "").startsWith(d)).click(), md); await wait(p, 800);
@@ -102,9 +89,8 @@ async function device(b, data = {}, o = {}) {
   ok(Array.isArray(pic) && FIVE.every((x) => pic.includes(x)) && !pic.includes("6限") && pic.some((x) => x.startsWith("統計学")), "3. 時間割を画像で送る: 1限〜5限 drawn with 統計学, no 6限",
     pic && pic.filter((x) => /限$|統計学/.test(x)));
 
-  // 4. 時間割を印刷: five rows, 1限〜5限, 統計学 in
-  const pr = await print(p);
-  ok(pr && J(pr.rows) === J(FIVE) && !pr.six && pr.cls, "4. 時間割を印刷: five rows, 1限〜5限 (no 6限), 統計学 in", pr);
+  // 4. 時間割を印刷: taken out at the user's call (2026-12-16, tools/REMOVED.md; calnorestprint): not under the timetable
+  ok(await p.evaluate(() => !document.getElementById("cal18TTPrint") && !/時間割を印刷/.test(document.getElementById("daySheet").innerText)), "4. 時間割を印刷: taken out (2026-12-16)");
   await closeSheet(p);
 
   // 5. 統計学's turn (12月14日（月）) opened: 補講・振替's periods 1限〜5限, its own (1限) picked at first

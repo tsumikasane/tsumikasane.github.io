@@ -40,13 +40,14 @@ const fits = (p) => p.evaluate(() => ({ wide: document.documentElement.scrollWid
   let r = await row(p), h = await head(p);
   ok(r === "button.dp-btn:2026/12/12" && h.steps === 0 && !/前日|翌日|きょう/.test(h.words) && h.shown && Math.abs(h.left) <= 1,
     "1. today: the day alone (2026/12/12), no 前日, 翌日 nor きょう, lined up with the title", { r, h });
-  // 2. the day pressed: 日付を選ぶ, on wheels at today; キャンセル: as it was
+  // 2. the day pressed: 日付を選ぶ, on wheels at today; no キャンセル (2026-12-16, dpnocancel); a tap above the sheet: as it was
   await p.click("#sec-study .datenav .dp-btn"); await p.waitForTimeout(700);
   const w = await p.evaluate(() => ({ open: !!document.getElementById("daySheet")?.open && !document.getElementById("dayPickView").hidden, title: document.getElementById("sheetTitle").textContent,
     band: [...document.querySelectorAll("#dpWheels .wheel-col")].map((c) => c.querySelector(".wheel-item.on")?.textContent ?? null) }));
   ok(w.open && w.title === "日付を選ぶ" && JSON.stringify(w.band) === '["2026年","12月","12日"]', "2. the day pressed: 日付を選ぶ, the wheels at 2026年12月12日", w);
-  await p.click("#sheetCancel"); await p.waitForTimeout(800);
-  ok((await row(p)) === "button.dp-btn:2026/12/12", "2. キャンセル: as it was", await row(p));
+  const noCancel = (await p.evaluate(() => document.getElementById("sheetCancel").hidden && ![...document.querySelectorAll("#daySheet button")].some((x) => x.offsetParent && /キャンセル/.test(x.textContent))));
+  await p.mouse.click(200, 40); await p.waitForTimeout(800);
+  ok(noCancel && (await row(p)) === "button.dp-btn:2026/12/12", "2. no キャンセル (taken out, 2026-12-16); a tap above the sheet: as it was", await row(p));
   // 3. the day before, picked on the wheels: きのう and きょうへ beside it, its record
   await goDay(p, "2026-12-11", "#sec-study");
   r = await row(p); let l = await list(p);
