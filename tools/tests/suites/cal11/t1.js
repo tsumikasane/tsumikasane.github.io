@@ -96,9 +96,9 @@ let b;
   await p.click("#calAdd"); await p.waitForTimeout(700);
   await p.fill("#planTitle", "歯医者");
   await setVal(p, "planDate", "2026-11-21"); await p.waitForTimeout(200);
-  ok(await p.isVisible("#planDup") && (await txt(p, "#planDup")) === "11月21日（土）には、もう「歯医者」（10:00〜11:00）があります", "⑥ the same plan said", await txt(p, "#planDup"));
+  // (⑥ the same plan said under the name, 「…には、もう「…」（…）があります」: taken out at the user's call, 2026-12-16)
+  ok(!(await p.$("#planDup")) && !/には、もう「歯医者」/.test(await txt(p, "#planForm")), "⑥ (taken out) nothing said for the same plan", await txt(p, "#planForm"));
   await p.fill("#planTitle", "掃除"); await p.waitForTimeout(150);
-  ok(await p.isHidden("#planDup"), "⑥ none for another name");
   // ⑤ (taken out, 2026-12-09) at 2:00: nothing under the time (no 夜中の 2時の予定です。 nor 午後の 14:00 にする), the time as
   // put in; 14:00 then put in by hand (saved with ② below)
   await setVal(p, "planTime", "02:00"); await p.waitForTimeout(200);

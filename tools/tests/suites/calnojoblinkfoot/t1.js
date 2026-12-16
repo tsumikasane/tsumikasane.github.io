@@ -3,7 +3,7 @@
 // バイト once linked taken out, the words alone. Linked: the words nowhere in the gear, no line under its box, the box the
 // gear's foot; what the box says (ラベル「…」の予定は、…の勤務になります。, つなぐのをやめる, 家計簿のバイトを
 // 開く) kept; the gear shut and opened again, the same. What they told of as it was: the plan of the label linked a shift;
-// a new plan of it: 保存すると、家計簿のバイト（…）の勤務になります under its labels, a shift once saved. つなぐのをやめる: the
+// a new plan of it: (its line 保存すると、家計簿のバイト（…）の勤務になります under its labels: taken out, 2026-12-16) a shift once saved. つなぐのをやめる: the
 // shifts kept, no line still. Dark, 320 wide: the same, no sideways scroll. The other plan as it was; no errors; the real
 // notification server never asked. (The plans and the バイト先 here are made up; labels 遊び and ゼミ only. The pay to come
 // in the box, taken out at the user's call 2026-12-13, is looked for not there)
@@ -83,12 +83,13 @@ async function link(p) {
   ok(g.words === null && g.next === null && g.under <= 1 && g.off, "4. the gear opened again: still none of the words, nothing under the box", g);
   await closeSheet(p);
 
-  // 5. a new plan of 遊び: 保存すると、家計簿のバイト（カフェ）の勤務になります under its labels; saved, a shift
+  // 5. a new plan of 遊び: no 保存すると、家計簿のバイト（カフェ）の勤務になります under its labels (taken out at the user's
+  // call, 2026-12-16); saved, a shift as before
   await p.click("#calAdd"); await wait(p, 800);
   await p.fill("#planTitle", "カフェ"); await setVal(p, "planDate", "2026-12-12"); await setVal(p, "planTime", "17:00"); await setVal(p, "planEndTime", "21:00"); await wait(p, 300);
   await p.locator("#planLabels label", { hasText: "遊び" }).click(); await wait(p, 400);
-  const hint = await p.evaluate(() => { const h = document.getElementById("cjHint"); return h && h.getClientRects().length ? h.textContent : null; });
-  ok(hint === "保存すると、家計簿のバイト（カフェ）の勤務になります", "5. a new plan of 遊び: its line under the labels, as before", hint);
+  const hint = await p.evaluate(() => ({ el: !!document.getElementById("cjHint"), said: /家計簿のバイト（カフェ）の勤務になります|始まりと終わりの時刻を入れると/.test(document.getElementById("planForm").innerText) }));
+  ok(!hint.el && !hint.said, "5. a new plan of 遊び: no line under the labels (taken out, 2026-12-16)", hint);
   await p.click("#planSave"); await wait(p, 1000);
   shifts = await ls(p, "shifts");
   ok(shifts.some((s) => s.date === "2026-12-12" && s.start === "17:00" && s.end === "21:00" && s.jobId === job.id), "5a. 追加: a shift of カフェ on 12/12, 17:00–21:00", shifts);

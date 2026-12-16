@@ -4257,11 +4257,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal6-find-chip[aria-pressed="true"] { background: var(--accent); color: #fff; }
 /* (⑧ 古い予定の整理: taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
 /* ⑨ いま・あと何分, in a plan's row (⑩ 費用 there: taken out at the user's call, 2026-12-04, tools/REMOVED.md) */
-.cal6-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.cal6-now:empty, .cal6-row:has(> .cal6-now:empty:only-child) { display: none; } /* (no あと ○分 before a plan, 2026-12-11: no room left for it) */
-.cal6-now { display: inline-block; padding: 0 7px; border-radius: 999px; background: var(--fill); color: var(--accent); font-size: 11px; font-weight: 700; line-height: 1.6; font-variant-numeric: tabular-nums; }
-.cal6-now.on { background: var(--accent); color: #fff; }
-.cal6-now.over { color: var(--muted); }
+/* (.cal6-row, .cal6-now: the いま・終わり by today's plans, taken out at the user's call, 2026-12-16) */
 /* (⑩ 費用 in 家計簿, in the plan opened, .cal6-money: taken out at the user's call, 2026-12-04, tools/REMOVED.md) */
 /* the day to move to, in its card, as the forms' fields (⑩'s 費目 too, till that was taken out, 2026-12-04) */
 .cal6-day input[type="date"] { min-height: 40px; min-width: 0; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
@@ -4479,7 +4475,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 /* カレンダーのバイトを家計簿へ (2026-11-18): the gear's 家計簿のバイト (どの予定・バイト先・時給・休憩 and what つなぐ will do;
    once linked, the month's pay so far, taken out 2026-12-13) and the new plan's line under ラベル */
 .cj-form .cj-say { margin: 0; line-height: 1.5; }
-.cj-form .cj-note, .cj-form .cj-warn, #planForm .cj-hint { margin: 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.45; }
+.cj-form .cj-note, .cj-form .cj-warn { margin: 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.45; }
 .cj-form .cj-warn { color: var(--warn); }
 .cj-preview { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; background: var(--bg); border-radius: 10px; }
 .cj-list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: var(--t-sub); font-variant-numeric: tabular-nums; }
@@ -21452,7 +21448,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("span", { class: "body" }, el("span", { class: "text" }, cal4NameEl(t)), sub ? el("span", { class: "sub" + (l ? " ev-label" : "") }, sub) : null,
           // its place on a line of its own with a pin (the user's call: a plan's 場所 as the iPhone's カレンダー has it)
           e.place ? el("span", { class: "sub ev-place" }, icon("place", 14), el("span", {}, e.place)) : null,
-          e.memo ? el("span", { class: "sub ev-memo clamp" }, e.memo) : null, calRowMore(t), calThree ? cal3RowMore(t) : null, cal4RowMore(t), cal5RowMore(t), cal6RowMore(t), cal10RowMore(t), cal12RowMore(t), cal13RowMore(t), cal14RowMore(t)), // (その14 ③④, その13 ④⑧, その12 ③⑥⑦, その11 ⑦ (⑩ 集合: taken out, 2026-12-03), その10 ②⑩, カレンダー その3 ⑧, その4 ②⑥, その5 ②, その6 ⑨⑩, その8 ③)
+          e.memo ? el("span", { class: "sub ev-memo clamp" }, e.memo) : null, calRowMore(t), calThree ? cal3RowMore(t) : null, cal4RowMore(t), cal5RowMore(t), cal10RowMore(t), cal12RowMore(t), cal13RowMore(t), cal14RowMore(t)), // (その14 ③④, その13 ④⑧, その12 ③⑥⑦, その11 ⑦ (⑩ 集合: taken out, 2026-12-03), その10 ②⑩, カレンダー その3 ⑧, その4 ②⑥, その5 ②, その6 (⑨⑩: taken out), その8 ③)
         el("span", { class: "chev" }, icon("next", 16))));
   }
 
@@ -25351,7 +25347,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月16日 14:20"; // 5a21b3d4 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月16日 15:10"; // 4a305844 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -32971,7 +32967,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // off only after the rows are drawn)
   const cal3Whole = (f) => f !== "ed" || !events.get(editingId)?.repeat || editScope !== "one";
   function cal3SyncRows(f) {
-    cjHintSync(f); // (バイトを家計簿へ)
+    // (バイトを家計簿へ's line under ラベル: taken out, 2026-12-16)
     if (!calThree) return;
     const sel = $(f + "Repeat"), date = $(f + "Date").value;
     for (const [k, ok, kin] of [["monthlyEnd", cal3EndOk(date), "monthly"], ["monthlyLast", cal3LastOk(date), "monthlyNth"]]) {
@@ -33064,7 +33060,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (under カウントダウン, the form's last, since the user's call, 2026-12-10: 「カレンダーの予定の「ほかの日にも入れる」を
   // カウントダウンの下に移して」; its month, opened there at the sheet's foot, brought into sight as 仮の予定's 候補の日 are.
   // Right under ラベル, over 繰り返し, till then: ラベル was put under メモ at the user's call, 2026-12-09 (the line under it
-  // for バイト, cjHint, going in between); right under メモ before that, as 場所 and メモ were put under 終了 and 仮の予定,
+  // for バイト, cjHint (taken out, 2026-12-16), going in between); right under メモ before that, as 場所 and メモ were put under 終了 and 仮の予定,
   // which it went over till then, down to the form's foot the same day; right after the clash's line before that)
   $("planCount").parentElement.after(el("div", { class: "full cal3-many", id: "planMany", hidden: true },
     el("button", { type: "button", class: "link-btn cal3-many-btn", id: "planManyBtn", "aria-expanded": "false", "aria-controls": "planManyPick", onclick: () => {
@@ -33839,27 +33835,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (⑧ 古い予定の整理, in the gear under ほかのカレンダー: the plans over before 1, 2 or 3 years ago deleted at once: taken
   // out at the user's call, 2026-11-30, tools/REMOVED.md. The plans themselves as they are)
 
-  // ⑨ today's plans in a day's list (and 予定): いま while one goes on, 終わり after; kept up to the minute while the list
-  // shows. Nothing before one begins (あと45分・あと1時間20分, twelve hours ahead at most, till the user's call of 2026-12-11:
-  // 「「あと1時間13分」予定までに時間表示機能を削除して」, tools/REMOVED.md; the empty one kept to turn いま, no room taken).
-  // (⑩ its 費用 there, 「費用 ○円（家計簿に記録済み）」: taken out at the user's call, 2026-12-04, tools/REMOVED.md)
-  function cal6NowWords(s, e, at = nowMinutes()) { return at >= e ? "終わり" : at >= s ? "いま" : ""; }
-  function cal6RowMore(t) {
-    if (!calSix) return null;
-    const parts = [], day = addDays(t.start, t.day), sp = day === todayKey && !cal4Cx(t.e, t.start) ? turnSpan(t) : null;
-    if (sp) {
-      const w = cal6NowWords(sp[0], sp[1]);
-      parts.push(el("span", { class: "cal6-now" + (w === "いま" ? " on" : w === "終わり" ? " over" : ""), "data-s": sp[0], "data-e": sp[1] }, w));
-    }
-    return parts.length ? el("span", { class: "sub cal6-row" }, parts) : null;
-  }
-  setInterval(() => {
-    if (!calSix) return;
-    for (const c of document.querySelectorAll(".cal6-now[data-s]")) {
-      const w = cal6NowWords(Number(c.dataset.s), Number(c.dataset.e));
-      if (c.textContent !== w) { c.textContent = w; c.classList.toggle("on", w === "いま"); c.classList.toggle("over", w === "終わり"); }
-    }
-  }, 30000);
+  // (⑨ today's plans in a day's list (and 予定): いま while one goes on, 終わり after, kept up to the minute while the list
+  // showed: taken out at the user's call, 2026-12-16, tools/REMOVED.md (its あと45分・あと1時間20分 before one began: taken out,
+  // 2026-12-11). ⑩ its 費用 there, 「費用 ○円（家計簿に記録済み）」: taken out at the user's call, 2026-12-04, tools/REMOVED.md)
 
   // (⑩ a plan's 費用 (円): in the forms, under 支度の時間, and the plan opened putting it in 家計簿 as spending on its day
   // under the 費目 picked (「家計簿に入れる」, with 取り消す): taken out at the user's call, 2026-12-04, tools/REMOVED.md. The
@@ -34721,16 +34699,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // time in the afternoon at a press: taken out at the user's call, 2026-12-09, tools/REMOVED.md. A time in the night
   // stays as it is put in)
 
-  // ⑥ 同じ予定がもうあります: a new plan's name already a plan's on its day, said under the name (not for a copy: meant)
-  $("planTitle").after(el("p", { class: "full plan-clash cal11-dup", id: "planDup", role: "status", hidden: true }));
-  $("planTitle").addEventListener("input", () => cal11SyncDup());
-  function cal11SyncDup() {
-    if (!calEleven) return;
-    const p = $("planDup"), title = foldText(oneLine($("planTitle").value)), d = $("planDate").value;
-    const twin = planNew && !planCopy && title && isDay(d) ? (turnsByDay(d, d).get(d) || []).find((t) => !t.e.cand && typeof t.e.title === "string" && foldText(oneLine(t.e.title)) === title) : null;
-    p.hidden = !twin;
-    setChildren(p, twin ? [el("span", { class: "phrase" }, `${fmtMDW(d)}には、`), el("span", { class: "phrase" }, `もう「${oneLine(twin.e.title)}」`), el("span", { class: "phrase" }, `（${turnTimeText(twin)}）があります`)] : []);
-  }
+  // (⑥ 同じ予定がもうあります, a new plan's name already a plan's on its day said under the name, 「○月○日（○）には、もう
+  // 「○○」（○○）があります」: taken out at the user's call, 2026-12-16, tools/REMOVED.md. Such a plan is saved as before)
 
   // (⑧ 電話: a phone number in the forms, over 持ち物・準備 (under the URL till it was taken out, 2026-12-03), and the
   // plan opened offering 電話をかける（…） at the top: taken out at the user's call, 2026-12-04, tools/REMOVED.md. A plan's
@@ -34765,8 +34735,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function cal11SyncRows(f) {
     if (!calEleven) return;
-    cal11SyncUntil(f); cal11SyncSay(f); // (⑤ 夜中の時刻: taken out, 2026-12-09; ⑩ 集合: taken out, 2026-12-03)
-    if (f === "plan") cal11SyncDup();
+    cal11SyncUntil(f); cal11SyncSay(f); // (⑤ 夜中の時刻: taken out, 2026-12-09; ⑩ 集合: taken out, 2026-12-03; ⑥ 同じ予定: taken out, 2026-12-16)
   }
   for (const f of ["plan", "ed"]) {
     const say = el("input", { type: "text", id: f + "Say", maxlength: 100, autocomplete: "off", placeholder: "お知らせのひとこと", "aria-label": "お知らせのひとこと" });
@@ -36151,7 +36120,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // as it was made (cjFrom) an edit of the plan carries on to it, a little after the last change (so 元に戻す comes first).
   // A shift made so has the id cj-<plan>-<day>, the same on every device, so two devices never make it twice. Function
   // declarations and var, as the page may draw before this runs ----------
-  var cjReady = false, cjQueued = false, cjSettle = null, cjDraft = null, cjBox = null, cjHintEl = null;
+  var cjReady = false, cjQueued = false, cjSettle = null, cjDraft = null, cjBox = null;
   var CJ_AHEAD = 62; // the days ahead a repeating plan's turns are shifts
   function cjLink() { const v = calSet().jobLink; return v && typeof v === "object" && (v.by === "label" || v.by === "word") && typeof v.job === "string" ? v : null; }
   function cjJob(l = cjLink()) { return l ? jobList().find((j) => j.id === l.job) || null : null; }
@@ -36248,8 +36217,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!j || !events.loaded || !shifts.loaded) return;
     const p = cjPlan(l, j);
     if (!p.put.length && !p.gone.length && !p.marks.length) return;
-    const r = cjApply(p);
-    if (p.first) flash(`${cjJobName(j)}の勤務にしました（${p.put.length + p.linked}回分）。家計簿の給料の見込みに入ります`, () => { cjUndo(r, true); flash("予定のまま残しました"); });
+    cjApply(p); // (its words, 「○○の勤務にしました（○回分）。家計簿の給料の見込みに入ります」: taken out at the user's call, 2026-12-16)
   }
   // a turn of a repeating plan, as if none of its turns were shifts
   function cjRawTurn(e, d) { const { jobDays, ...bare } = e; return turnStarts(bare, d, d).includes(d); }
@@ -36394,9 +36362,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const lab = l.by === "label" ? labels.get(l.label) : null, hue = lab && !bt11Key(j) && colorKey(lab.color) !== "gray" ? colorKey(lab.color) : "";
     if (hue) cjSetJob(j.id, { color: hue });
     saveCalSet({ jobLink: { ...l, at: Date.now() } });
-    const p = cjPlan(l, j), r = cjApply(p), n = p.put.length + p.linked;
-    flash(n ? `${cjJobName(j)}の勤務にしました（${n}回分）。家計簿の給料の見込みに入ります` : "つなぎました。これから入れるバイトの予定は、保存すると勤務になります",
-      () => { saveCalSet({ jobLink: undefined }); cjUndo(r, false); if (hue) cjSetJob(j.id, { color: undefined }); flash("元に戻しました"); });
+    cjApply(cjPlan(l, j)); // (its words, 「○○の勤務にしました（○回分）。…」 or 「つなぎました。これから入れるバイトの予定は、保存すると
+    // 勤務になります」: taken out at the user's call, 2026-12-16, tools/REMOVED.md)
     renderCjBox(true);
     $("cjOpenJob")?.focus();
   }
@@ -36422,22 +36389,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("div", { class: "actions" }, el("button", { type: "button", class: "link-btn danger", id: "cjOff", onclick: cjTurnOff }, "つなぐのをやめる"),
         el("button", { type: "button", class: "btn sm", id: "cjOpenJob", onclick: () => openLink("./#job") }, "家計簿のバイトを開く")));
   }
-  // the new plan's form: a line under ラベル while what is typed is one of the link's
-  function cjHintSync(f) {
-    if (!cjReady || f !== "plan") return;
-    if (!cjHintEl) { cjHintEl = el("p", { class: "full cj-hint", id: "cjHint", hidden: true }); $("planLabels").after(cjHintEl); }
-    const l = cjLink(), j = cjJob(l), date = $("planDate").value, endDate = $("planEndDate").value;
-    const e = { date: isDay(date) ? date : todayKey, title: $("planTitle").value, labelId: planLabelChoice || undefined, time: $("planTime").value, endTime: $("planEndTime").value, endDate: endDate > date ? endDate : undefined, repeat: $("planRepeat").value || undefined };
-    const on = !!j && cjMatch(e, l, j);
-    cjHintEl.hidden = !on;
-    if (on) cjHintEl.textContent = cjShiftOf(e, e.date, j) ? `保存すると、家計簿のバイト（${cjJobName(j)}）の勤務になります${e.repeat ? "（2か月先までの回）" : ""}` : "始まりと終わりの時刻を入れると、家計簿のバイトの勤務になります";
-  }
-  $("planLabels").addEventListener("click", () => setTimeout(() => cjHintSync("plan"), 0));
-  for (const id of ["planTitle", "planEndTime"]) for (const type of ["input", "change"]) $(id).addEventListener(type, () => cjHintSync("plan"));
+  // (the new plan's form: a line under ラベル while what was typed was one of the link's, 「保存すると、家計簿のバイト（○○）の
+  // 勤務になります」 or 「始まりと終わりの時刻を入れると、家計簿のバイトの勤務になります」: taken out at the user's call, 2026-12-16,
+  // tools/REMOVED.md. Such a plan is made a shift as before)
   function renderCalJob() {
     if (!cjReady) return;
     renderCjBox();
-    cjHintSync("plan");
     cjSoon();
   }
   // (its row in カレンダーでできること, 設定・ほか's 家計簿のバイト: taken out with the list, 2026-12-09)

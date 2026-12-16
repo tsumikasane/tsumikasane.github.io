@@ -3,7 +3,7 @@
 // said, and the same time in the afternoon at a press; tools/REMOVED.md). 新しい予定 at 2:00, 4:59 and 0:30: nothing
 // under the time (no 夜中の…, no 午後の … にする), the time as it was put in and the end moving with it as it did; saved at
 // 2:00. A night plan from before (1:30) opened: nothing either; changed to 1:15 and saved. ⑥'s 「…には、もう「…」（…）が
-// あります」 shown as it was; the overlap's 「…と重なっています」 gone (taken out, 2026-12-13). The other plans as they were; 320 wide, no sideways
+// あります」 gone too (taken out, 2026-12-16); the overlap's 「…と重なっています」 gone (taken out, 2026-12-13). The other plans as they were; 320 wide, no sideways
 // scroll; no errors; the real notification server never asked.
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -73,14 +73,14 @@ const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator
   ok(made && made.date === "2026-12-14" && made.time === "02:00" && made.endTime === "03:00", "3. saved at 2:00〜3:00 (not in the afternoon)", made);
   await closeSheet(p);
 
-  // 4. 新しい予定 named as 天体観測 on its day: ⑥ 「…には、もう「天体観測」（…）があります」 as it was; at 3:00 the overlap's
+  // 4. 新しい予定 named as 天体観測 on its day: ⑥ 「…には、もう「天体観測」（…）があります」 not shown (taken out, 2026-12-16); at 3:00 the overlap's
   // 「…の「天体観測」と重なっています」 not shown (taken out at the user's call, 2026-12-13); no night note with them
   await p.click("#calAdd"); await wait(p, 800);
   await p.fill("#planTitle", "天体観測"); await setVal(p, "planDate", "2026-12-15"); await wait(p, 300);
-  const dup = await txt(p, "#planDup");
+  const dup = await txt(p, "#planForm");
   await setVal(p, "planTime", "03:00"); await wait(p, 300);
   n = await night(p, "plan");
-  ok(await p.isVisible("#planDup") && /^12月15日（火）には、もう「天体観測」（.+）があります$/.test(dup || ""), "4. ⑥ the same plan said as it was", dup);
+  ok(!(await p.$("#planDup")) && !/には、もう「天体観測」/.test(dup || ""), "4. ⑥ (taken out, 2026-12-16) nothing said for the same plan", dup);
   ok(!(await p.isVisible("#planClash")) && (await txt(p, "#planClash")) === "" && none(n) && n.time === "03:00", "4a. at 3:00: no 「…と重なっています」 (taken out); no night note", { clash: await txt(p, "#planClash"), n });
   await closeSheet(p);
   ok(!(await ls(p, "events")).some((e) => e.title === "天体観測" && e.id !== "e2"), "4b. closed without saving: no new 天体観測");

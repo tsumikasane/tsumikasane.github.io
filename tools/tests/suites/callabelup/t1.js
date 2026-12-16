@@ -3,7 +3,7 @@
 // 入れる; under 通知 till then (tools/REMOVED.md). The form top to bottom: 予定の内容, 開始 and 終了, 場所, メモ, ラベル, ほかの日
 // にも入れる, 繰り返し, 通知, アイコン, 仮の予定, カウントダウン, nothing between and as far apart as the rows are. Tab: メモ →
 // ラベル (なし, then ＋) → ほかの日にも入れる. A label picked there: 追加 with it, on the day ほかの日にも入れる adds too. The label
-// linked to a バイト (家計簿's): its line right under ラベル, over ほかの日にも入れる, gone again with なし. No labels yet:
+// linked to a バイト (家計簿's): no line under ラベル (taken out, 2026-12-16). No labels yet:
 // ラベルを作る where they would be. 予定の編集 as it was; the other plans as they were; dark, 320 wide, no sideways scroll; no
 // errors; the real notification server never asked. (The labels, the job and the plans here are made up)
 // (2026-12-10, the user's call after it: 「カレンダーの予定の「ほかの日にも入れる」をカウントダウンの下に移して」, ほかの日に
@@ -104,17 +104,18 @@ async function device(b, o = {}, data = { events: EVENTS, labels: LABELS, settin
     "3. 大学 picked under メモ, 12/17 by ほかの日にも入れる: 追加 puts both, each with 大学", made);
   await closeSheet(p);
 
-  // 4. バイト picked (linked to 本屋): its line right under ラベル, over 繰り返し; なし: gone, the rows as they were
+  // 4. バイト picked (linked to 本屋): no line under ラベル (「保存すると、家計簿のバイト（…）の勤務になります」: taken out at the
+  // user's call, 2026-12-16), the rows as they were; なし: the same
   await p.click("#calAdd"); await wait(p, 800);
   await p.fill("#planTitle", "シフト"); await wait(p, 200);
   await p.locator("#planLabels label", { hasText: "バイト" }).click(); await wait(p, 400);
   x = await look(p, "planForm");
-  const hint = await p.evaluate(() => document.getElementById("cjHint")?.textContent || null);
-  ok(same(x.order.slice(3, 7), ["planMemoBtn", "planLabels", "cjHint", "planRepeat"]) && /^保存すると、家計簿のバイト（本屋）の勤務になります/.test(hint || ""),
-    "4. バイト picked: 「保存すると、家計簿のバイト（本屋）の勤務になります」 right under ラベル, over 繰り返し", { order: x.order, hint });
+  const hint = await p.evaluate(() => ({ el: !!document.getElementById("cjHint"), said: /家計簿のバイト（本屋）の勤務になります|始まりと終わりの時刻を入れると/.test(document.getElementById("planForm").innerText) }));
+  ok(same(x.order, ORDER) && evenly(x, ORDER.slice(2)) && !hint.el && !hint.said,
+    "4. バイト picked: no 「保存すると、家計簿のバイト（本屋）の勤務になります」 (taken out, 2026-12-16), the rows as they were", { order: x.order, hint });
   await p.locator("#planLabels label", { hasText: "なし" }).click(); await wait(p, 400);
   x = await look(p, "planForm");
-  ok(same(x.order, ORDER) && evenly(x, ORDER.slice(2)), "4a. なし again: the line gone, the rows as they were, as far apart", x);
+  ok(same(x.order, ORDER) && evenly(x, ORDER.slice(2)), "4a. なし again: the rows as they were, as far apart", x);
   await closeSheet(p);
   ok(!(await ls(p, "events")).some((e) => e.title === "シフト"), "4b. left without 追加: nothing made");
 
