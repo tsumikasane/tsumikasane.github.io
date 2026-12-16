@@ -29,15 +29,13 @@ let b;
   await openDayOf(p, "11月17日");
   const rows = await p.evaluate(() => [...document.querySelectorAll("#calDayList .row-btn")].map((b) => b.querySelector(".chip.when")?.textContent + " " + b.querySelector(".text")?.textContent));
   ok(JSON.stringify(rows) === '["終日 掃除","10:00〜11:00 歯医者","午後 買い物","19:00〜21:00 夕食"]', "① 午後, after the morning's", rows);
-  // ⑤ the way from the plan before
+  // ⑤ the way from the plan before: taken out at the user's call (2026-12-16, tools/REMOVED.md, calnowaymap): none
   await p.locator("#calDayList .row-btn", { hasText: "夕食" }).first().click(); await p.waitForTimeout(700);
-  const way = await p.evaluate(() => { const a = document.querySelector('.cal14-way [data-k="way"]'); return a && [a.getAttribute("href"), a.textContent]; });
-  ok(way && way[0] === "https://www.google.com/maps/dir/?api=1&origin=%E9%A7%85%E5%89%8D%E3%82%AF%E3%83%AA%E3%83%8B%E3%83%83%E3%82%AF&destination=%E3%83%AC%E3%82%B9%E3%83%88%E3%83%A9%E3%83%B3&travelmode=transit" && way[1] === "前の「歯医者」（駅前クリニック）からの経路", "⑤ from 歯医者's place", way);
+  ok(!(await p.$(".cal14-way")) && !/からの経路/.test(await txt(p, "#daySheet")), "⑤ (taken out) no way from 歯医者 to 夕食");
   // ⑨ 日にち未定に戻す（延期）: taken out at the user's call (2026-12-07, tools/REMOVED.md, calnoedcards): not offered
   ok(!(await p.$("#cal14LaterCard, #cal14Later")) && !/日にち未定に戻す|延期/.test(await txt(p, "#daySheet")), "⑨ (taken out) not offered for a plan that does not repeat");
   await closeSheet(p);
   await openPlan(p, "11月17日", "歯医者");
-  ok(!(await p.isVisible(".cal14-way")), "⑤ none for the first with a place");
   ok(!(await p.$("#cal14LaterCard, #cal14Later")) && !!(await ev(p, "e4")) && !((await setting(p, "calendar"))?.someday || []).length, "⑨ (taken out) 歯医者 not put off: on the calendar still, nothing in 日にち未定");
   await closeSheet(p);
 

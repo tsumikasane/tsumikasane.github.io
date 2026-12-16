@@ -4395,8 +4395,6 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal14-class, .cal14-trip, .cal14-gone { display: grid; gap: 6px; margin-bottom: 12px; }
 .cal14-class p { margin: 0; overflow-wrap: anywhere; }
 .cal14-class .sub, .cal14-gone .sub { color: var(--muted); font-size: var(--t-sub); }
-.cal14-way { margin-bottom: 12px; }
-.cal14-way .link-btn { min-height: 40px; padding-inline: 0; text-align: start; overflow-wrap: anywhere; }
 .cal14-trip-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .cal14-trip-day { flex: none; display: grid; width: 4.4em; font-weight: 600; line-height: 1.2; }
 .cal14-trip-day small { color: var(--muted); font-size: var(--t-foot); font-weight: 400; }
@@ -4435,7 +4433,6 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal16-mk-off input { width: 20px; height: 20px; accent-color: var(--accent); }
 .cal16-makeup .btn { align-self: flex-start; }
 .cal16-mk-row select { flex-basis: 11em; }
-#cal16Route { text-decoration: none; }
 .cal6-day #cal16ShiftBy { min-height: 40px; min-width: 0; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
 /* (⑥ 予定の多い曜日と時間帯's grid: taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
 .tt-card .cal16-credits { margin: 8px 0 0; padding: 0 var(--space-2) 10px; color: var(--muted); font-size: var(--t-sub); }
@@ -21292,7 +21289,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function renderCalendar() {
     syncCalView();
     renderCalCd(); // (カウントダウン at the foot)
-    draw(renderCalShow); draw(renderCalMorning); draw(renderCalTwo); draw(renderCalThree); draw(renderCalFour); draw(renderCalFive); draw(renderCalSix); draw(renderCalEight); draw(renderCalNine); draw(renderCalTen); draw(renderCalTwelve); draw(renderCalThirteen); draw(renderCalFourteen); draw(renderCalSixteen); draw(renderCalSeventeen); draw(renderCalEighteen); draw(renderCalJob); // (バイトを家計簿へ: the gear and the plans made shifts; その18 ①②⑥ and the gear; その17 ②③⑩ and the gear; その16 ④ 地図でつなぐ; その14 ⑨⑩ and the gear; その13 ①②⑤ the day's sheet, ①②⑨ the gear; その12 ②⑨ the gear; その10 ③⑤⑦; その9 ②⑤⑥⑦⑧⑩; その8 ①④⑤⑩; その7 ①③④⑥ the gear and the forms; その6 ①⑤⑧; その4 ④⑩, その5 ③ the day's sheet; その5 ⑥ ① ⑧; ⑤⑥⑦⑨ the settings; その2 ②③⑧ and the plan open; その3 ⑥⑦)
+    draw(renderCalShow); draw(renderCalMorning); draw(renderCalTwo); draw(renderCalThree); draw(renderCalFour); draw(renderCalFive); draw(renderCalSix); draw(renderCalEight); draw(renderCalNine); draw(renderCalTen); draw(renderCalTwelve); draw(renderCalThirteen); draw(renderCalFourteen); draw(renderCalSeventeen); draw(renderCalEighteen); draw(renderCalJob); // (バイトを家計簿へ: the gear and the plans made shifts; その18 ①②⑥ and the gear; その17 ②③⑩ and the gear; その16 ④ 地図でつなぐ; その14 ⑨⑩ and the gear; その13 ①②⑤ the day's sheet, ①②⑨ the gear; その12 ②⑨ the gear; その10 ③⑤⑦; その9 ②⑤⑥⑦⑧⑩; その8 ①④⑤⑩; その7 ①③④⑥ the gear and the forms; その6 ①⑤⑧; その4 ④⑩, その5 ③ the day's sheet; その5 ⑥ ① ⑧; ⑤⑥⑦⑨ the settings; その2 ②③⑧ and the plan open; その3 ⑥⑦)
     const title = calTitle();
     if ($("calMonthName").textContent !== title) $("calMonthName").textContent = title; // a live region: only a change is read out
     const todoBy = groupBy(todos.items, (t) => t.due);
@@ -25344,7 +25341,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月16日 15:26"; // ce54bc6b (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月16日 15:54"; // 970b7dd1 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -32807,7 +32804,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const e = editingId && events.get(editingId);
     if (!e) { box.replaceChildren(); return; }
     const d = e.repeat ? editingStart || e.date : e.date, act0 = document.activeElement, k = box.contains(act0) ? act0.dataset.k || act0.id : null;
-    setChildren(box, cal12MeetCard(e, d), cal13LinkCard(e), cal14TopCards(e, d), calThree ? cal3EditCards(e, d) : null, cal4EditCards(e, d), cal10EditCards(e, d), cal11StudyCard(e, d), cal12EditCards(e, d), cal14EditCards(e), cal16EditCards(e, d), cal17EditCards(e, d), calDecideCard(e, editingStart)); // (その18 ① 締め切り's card and その2 ⑨ 持ち物・準備's list: taken out, 2026-12-07; カレンダー その3 ②⑧ first; その11 ⑦⑧ 参加する・電話 over all till they were taken out, 2026-11-23 and 2026-12-04; その2 ⑩ ふりかえり last, till it was taken out, 2026-12-03; その6 ⑩ 費用's card: taken out, 2026-12-04; その13 ⑧ 写真's, 2026-12-07)
+    setChildren(box, cal12MeetCard(e, d), cal13LinkCard(e), calThree ? cal3EditCards(e, d) : null, cal4EditCards(e, d), cal10EditCards(e, d), cal11StudyCard(e, d), cal12EditCards(e, d), cal14EditCards(e), cal16EditCards(e, d), cal17EditCards(e, d), calDecideCard(e, editingStart)); // (その18 ① 締め切り's card and その2 ⑨ 持ち物・準備's list: taken out, 2026-12-07; カレンダー その3 ②⑧ first; その11 ⑦⑧ 参加する・電話 over all till they were taken out, 2026-11-23 and 2026-12-04; その2 ⑩ ふりかえり last, till it was taken out, 2026-12-03; その6 ⑩ 費用's card: taken out, 2026-12-04; その13 ⑧ 写真's, 2026-12-07)
     // (カレンダー その15 ⑥ 前の予定・次の予定, under the form: taken out at the user's call, 2026-12-09, tools/REMOVED.md)
     // (その5 ④ お休みする期間, after その4's card: taken out at the user's call, 2026-12-14, tools/REMOVED.md)
     if (k) { const n = box.querySelector(`[data-k="${k}"]`) || $(k); if (n) n.focus(); }
@@ -33263,8 +33260,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (⑩ 場所 on the map, beside a plan's 場所 in 新しい予定 and the plan opened: 地図, the place in the map app, and 経路, the
   // way there by train: taken out at the user's call, 2026-12-09, tools/REMOVED.md. 場所 stays as it was, a field of its own
   // again, and what a plan has there with it)
-  // Apple's maps on an iPhone (or a Mac), Google's elsewhere: その14 ⑤ 前の予定からの経路's way there
-  const cal3Apple = () => /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent);
   // (calPlaceRow, 場所's row for the rows put in under it: none left there since 支度の時間 and 帰る時刻 were taken out at the
   // user's call, 2026-12-07; 帰りの移動時間 and 費用, 2026-12-04)
 
@@ -35263,26 +35258,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("button", { type: "button", class: "link-btn", "data-k": "trip-share", onclick: () => calShare(oneLine(e.title), cal14TripText(events.get(e.id) || e)) }, "しおりを文字で送る"));
   }
 
-  // ⑤ 前の予定からの経路: a plan with a place, the plan before it that day with another place: the way between them (Apple's
-  // maps on an iPhone, Google's elsewhere; by train and the like)
-  function cal14PrevPlace(e, d) {
-    if (!calFourteen || !isDay(d || "") || !isHm(e.time) || typeof e.place !== "string" || !e.place.trim()) return null;
-    const s0 = minOf(e.time), here = foldText(oneLine(e.place));
-    let best = null;
-    for (const u of turnsByDay(d, d).get(d) || []) {
-      if (u.e.id === e.id || u.e.ten || cal4Cx(u.e, u.start) || typeof u.e.place !== "string" || !u.e.place.trim() || foldText(oneLine(u.e.place)) === here) continue;
-      const sp = turnSpan(u);
-      if (sp && sp[0] < s0 && (!best || sp[0] > best.s)) best = { s: sp[0], e: u.e };
-    }
-    return best?.e || null;
-  }
-  const cal14WayUrl = (a, b) => (cal3Apple() ? `https://maps.apple.com/?saddr=${encodeURIComponent(a)}&daddr=${encodeURIComponent(b)}&dirflg=r` : `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(a)}&destination=${encodeURIComponent(b)}&travelmode=transit`);
-  function cal14WayCard(e, d) {
-    const p = cal14PrevPlace(e, d);
-    if (!p) return null;
-    return el("div", { class: "card pad cal14-way" }, el("a", { class: "link-btn", href: cal14WayUrl(oneLine(p.place), oneLine(e.place)), target: "_blank", rel: "noopener noreferrer", "data-k": "way" },
-      `前の「${clip(oneLine(p.title), 16)}」（${clip(oneLine(p.place), 16)}）からの経路`));
-  }
+  // (⑤ 前の予定からの経路: the plan opened, with a place, the plan before it that day at another place: 「前の「○○」（○○）
+  // からの経路」, the way between them in the map app: taken out at the user's call, 2026-12-16, tools/REMOVED.md. 場所
+  // stays as it was)
 
   // ⑥ 中止・削除した回 (a repeat opened): the turns called off and those deleted (この回を削除), each put back at a press; a
   // turn changed by itself (この回だけ, a plan of its own now) said so, not put back
@@ -35365,8 +35343,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (trip) parts.push(`${t.day + 1}日目：${trip}`);
     return parts.length ? el("span", { class: "sub cal-more" }, phrasesOf(parts)) : null;
   }
-  // the plan opened: ⑤ near the top; ③④⑥ after the others
-  function cal14TopCards(e, d) { return calFourteen && isDay(d || "") ? cal14WayCard(e, d) : null; }
+  // the plan opened: ③④⑥ after the others (⑤, near the top: taken out, 2026-12-16)
   function cal14EditCards(e) {
     if (!calFourteen) return null;
     return [cal14ClassCard(e), cal14TripCard(e), cal14GoneCard(e)];
@@ -35765,27 +35742,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function cal16EditCards(e, d) { return calSixteen ? cal16MakeupCard(e, d) : null; }
 
-  // ④ 地図でつなぐ (a day's list): the day's places in the order of their plans (not those called off or online, the same
-  // place one after another once), as a way through them on Google マップ; there with two places or more
-  const cal16Route = el("a", { class: "link-btn", id: "cal16Route", target: "_blank", rel: "noopener noreferrer", hidden: true }, icon("place", 20), "地図でつなぐ");
-  $("dayView").querySelector(".label-tools").append(cal16Route);
-  function cal16Places(d) {
-    const out = [];
-    for (const t of turnsByDay(d, d).get(d) || []) {
-      if (t.day !== 0 || t.e.cand || cal4Cx(t.e, t.start) || typeof t.e.place !== "string" || !t.e.place.trim()) continue;
-      const p = oneLine(t.e.place);
-      if (out[out.length - 1] !== p) out.push(p);
-    }
-    return out;
-  }
-  function renderCalSixteen() {
-    if (!calSixteen) return;
-    const ps = isDay(calDay || "") ? cal16Places(calDay).slice(0, 10) : [];
-    cal16Route.hidden = ps.length < 2;
-    if (ps.length < 2) { cal16Route.removeAttribute("href"); return; }
-    cal16Route.href = "https://www.google.com/maps/dir/" + ps.map((p) => encodeURIComponent(p)).join("/");
-    cal16Route.setAttribute("aria-label", `この日の場所 ${ps.length}か所（${ps.join("→")}）を地図でつなぐ`);
-  }
+  // (④ 地図でつなぐ, in a day's list with two places or more: the day's places in the order of their plans, as a way through
+  // them on Google マップ: taken out at the user's call, 2026-12-16, tools/REMOVED.md. 場所 stays as it was)
 
   // ⑤ 時間をずらす (この日の予定を、まとめて): the day's plans with a time, later or earlier by 15分 to 2時間 at once (a
   // repeat's this turn alone, as a plan of its own); one that would leave the day stays, and is said

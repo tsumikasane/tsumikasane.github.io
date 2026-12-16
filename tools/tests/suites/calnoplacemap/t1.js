@@ -3,7 +3,8 @@
 // 「地図や経路を開く。」 in カレンダーでできること (tools/REMOVED.md). 場所 itself kept, and what a plan has there. Neither form
 // with them, a place typed or one from before: no ids, no links; 場所 as wide as メモ, メモ right under it, as far apart as the
 // rows are; Tab from 場所 to メモ. The place saved as typed, new or changed. カレンダーでできること: 予定を入れる without 「場所」,
-// nothing found by 「経路」, 地図でつなぐ by 「地図」. Kept, alike: 前の予定からの経路 (その14 ⑤) and the day's 地図でつなぐ (その16 ④).
+// nothing found by 「経路」, 地図でつなぐ by 「地図」. (Kept, alike, until 2026-12-16: 前の予定からの経路 (その14 ⑤) and the
+// day's 地図でつなぐ (その16 ④); taken out then at the user's call, tools/REMOVED.md, calnowaymap: none of either.)
 // The other plans as they were; dark; 320 wide, no sideways scroll; no errors; the real notification server never asked
 // (カレンダーでできること: taken out at the user's call, 2026-12-09, tools/REMOVED.md, calnohelp: where this looked into it,
 // it now finds none of it in the gear)
@@ -91,19 +92,16 @@ const atPlace = async (p, f) => { await p.evaluate((f) => document.getElementByI
   ok(e1 && e1.place === "市役所" && e1.memo === "書類を持っていく" && e1.time === "14:00" && e1.date === "2026-12-15", "6. saved from the form: the place changed, the rest as it was", e1);
   await closeSheet(p);
 
-  // 7. kept, alike: 前の予定からの経路 (夕食, after 歯医者 the same day at another place)
+  // 7. 前の予定からの経路 (夕食, after 歯医者 the same day at another place): taken out (2026-12-16): none
   await openPlan(p, "12月11日", "夕食");
-  const way = await p.evaluate(() => { const a = document.querySelector('.cal14-way [data-k="way"]'); return a && a.getClientRects().length ? [a.getAttribute("href"), a.textContent.trim()] : null; });
-  ok(way && way[0].startsWith("https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent("駅前クリニック") + "&destination=" + encodeURIComponent("レストラン"))
-    && way[1].includes("歯医者") && way[1].endsWith("からの経路"), "7. kept: 前の「歯医者」（駅前クリニック）からの経路", way);
+  ok(await p.evaluate(() => !document.querySelector(".cal14-way") && !/からの経路/.test(document.getElementById("daySheet").innerText)), "7. (taken out 2026-12-16) no 前の「歯医者」（駅前クリニック）からの経路");
   x = await look(p, "ed");
   ok(formOk(x, "ed") && x.value === "レストラン", "7a. 夕食's form: no 地図 nor 経路 beside its 場所", x);
   await closeSheet(p);
 
-  // 8. kept, alike: the day's 地図でつなぐ (12月11日: 駅前クリニック → レストラン)
+  // 8. the day's 地図でつなぐ (12月11日: 駅前クリニック → レストラン): taken out (2026-12-16): none
   await openDay(p, "12月11日");
-  const route = await p.evaluate(() => { const a = document.getElementById("cal16Route"); return a ? { shown: a.getClientRects().length > 0, href: a.getAttribute("href"), text: a.textContent.trim() } : null; });
-  ok(route && route.shown && route.text === "地図でつなぐ" && route.href === "https://www.google.com/maps/dir/" + ["駅前クリニック", "レストラン"].map(encodeURIComponent).join("/"), "8. kept: 地図でつなぐ for the day", route);
+  ok(await p.evaluate(() => !document.getElementById("cal16Route") && !/地図でつなぐ/.test(document.getElementById("daySheet").innerText)), "8. (taken out 2026-12-16) no 地図でつなぐ for the day");
   await closeSheet(p);
 
   // 9–11. カレンダーでできること: 予定を入れる without 「場所」 「地図や経路を開く。」; 「経路」: nothing; 「地図」: 地図でつなぐ

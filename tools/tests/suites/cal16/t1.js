@@ -43,12 +43,13 @@ let b;
   ok(hour?.body === "きょう 14:00〜15:00\n本社", "⑩ 通知 (no 持ち物・準備 in it: taken out)", hour);
   ok(!al.some((a) => /^cal-leave:/.test(a.tag)), "⑩ no 出発のお知らせ (taken out)", al.map((a) => a.tag));
 
-  // ④ the day's places joined on the map
+  // ④ the day's places joined on the map (地図でつなぐ): taken out at the user's call (2026-12-16, tools/REMOVED.md,
+  // calnowaymap): not there on a day with 4 places, nor the next with 3
   await openDayOf(p, "11月16日");
-  const want = "https://www.google.com/maps/dir/" + ["A101", "研究棟", "本社", "レストラン"].map(encodeURIComponent).join("/");
-  ok(await p.isVisible("#cal16Route") && (await p.getAttribute("#cal16Route", "href")) === want && (await p.getAttribute("#cal16Route", "target")) === "_blank", "④ 4 places in their order", await p.getAttribute("#cal16Route", "href"));
+  const noRoute = () => p.evaluate(() => !document.getElementById("cal16Route") && !/地図でつなぐ/.test(document.getElementById("daySheet").innerText));
+  ok(await noRoute(), "④ (taken out) no 地図でつなぐ on a day with 4 places");
   await p.evaluate(() => document.getElementById("dayNext").click()); await p.waitForTimeout(500);
-  ok((await p.getAttribute("#cal16Route", "href")) === "https://www.google.com/maps/dir/" + ["駅前クリニック", "ジム", "駅前教室"].map(encodeURIComponent).join("/"), "④ the next day's three", await p.getAttribute("#cal16Route", "href"));
+  ok(await noRoute(), "④ (taken out) nor the next day's three");
   // ① held down: its menu (歯医者, tomorrow). The message's 元に戻す: taken out at the user's call (2026-12-02): 中止 and
   // 次の日にずらす put back, for the presses after; 1時間後 and 削除 left as they are; the repeat's put back, for ⑤
   const box = await p.locator("#calDayList .row-btn", { hasText: "歯医者" }).first().boundingBox();
@@ -96,7 +97,6 @@ let b;
   ok(await noUndo(p), "① a repeat: said, with no 元に戻す");
   await putBack(p, kept1r);
   ok(!(await ev(p, "e5")).skip, "① a repeat (put back as it was kept)");
-  ok(await p.isHidden("#cal16Route"), "④ none for a day without places");
 
   // ⑤ 11/18's plans 30 minutes later (会議 repeats: this turn alone); the message's 元に戻す: taken out at the user's call
   // (2026-12-02): put back, for ② (会議 on 11/18 as the repeat)
