@@ -105,11 +105,11 @@ let b;
   ok(e2s.place === "本社 3階" && e2s.resv === "AB-1234", "⑦ a change saved from the form: the plan's 予約番号 kept as it was", e2s);
   await closeSheet(p);
 
-  // ③ 仮の予定's days: what each runs into
+  // ③ 仮の予定's days: under a day with a time, nothing (its 「…と重なっています」「ほかの予定と重なりません」: taken out at the
+  // user's call, 2026-12-16); under the all-day one, the day's plans as before
   await openPlan(p, "11月19日", "打ち合わせ");
   const cands = await txts(p, ".cal-decide .cal15-cand");
-  ok(JSON.stringify(cands) === '["15:30〜16:30の「買い物」と重なっています","ほかの予定と重なりません","この日の予定：映画"]', "③ under each day", cands);
-  ok(await p.evaluate(() => [...document.querySelectorAll(".cal-decide .cal15-cand")].map((x) => x.classList.contains("clash")).join()) === "true,false,false", "③ those running into one stand out");
+  ok(JSON.stringify(cands) === '["この日の予定：映画"]' && !/重な/.test(await txt(p, ".cal-decide")) && (await p.locator(".cal-decide li").count()) === 3, "③ (taken out) under the days with a time nothing; the all-day one's plans as before; the 3 days there", cands);
   await closeSheet(p);
 
   // ⑤ 11/18's plans called off at once (the message's 元に戻す: taken out at the user's call, 2026-12-02)

@@ -548,7 +548,6 @@ form.add input.switch:checked::before, .cat-edit input.switch:checked::before, #
 .pick-btn:active { background: var(--fill-press); }
 .pick-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
 /* its page: a row for each, the chosen ones with a check at the end; once three are chosen, the others greyed */
-.alarm-lead { margin: 0; }
 #alarmList .row-btn { color: var(--fg); }
 #alarmList .row-btn > .icon { margin-inline-start: auto; color: var(--accent); visibility: hidden; }
 #alarmList .row-btn[aria-pressed="true"] > .icon { visibility: visible; }
@@ -4425,7 +4424,6 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal15-clock-row select { flex: 1 1 6em; }
 .cal15-clock-row input[type="time"] { flex: 2 1 8em; }
 .cal-decide .cal15-cand { color: var(--muted); }
-.cal-decide .cal15-cand.clash { color: var(--warn); font-weight: 600; }
 /* カレンダー その16: ① 長押し, ② 繰り返しの回, ③ 補講・振替, ⑥ 曜日と時間帯, ⑧ 単位 */
 #calDayList li[data-ev] .row-btn { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .cal16-next { margin: -2px 0 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.45; font-variant-numeric: tabular-nums; }
@@ -4475,8 +4473,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 /* カレンダーのバイトを家計簿へ (2026-11-18): the gear's 家計簿のバイト (どの予定・バイト先・時給・休憩 and what つなぐ will do;
    once linked, the month's pay so far, taken out 2026-12-13) and the new plan's line under ラベル */
 .cj-form .cj-say { margin: 0; line-height: 1.5; }
-.cj-form .cj-note, .cj-form .cj-warn { margin: 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.45; }
-.cj-form .cj-warn { color: var(--warn); }
+.cj-form .cj-note { margin: 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.45; }
 .cj-preview { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; background: var(--bg); border-radius: 10px; }
 .cj-list { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: var(--t-sub); font-variant-numeric: tabular-nums; }
 .cj-list li { overflow-wrap: anywhere; }
@@ -9850,10 +9847,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     <!-- a plan's 通知アラーム, from its row in either plan form (the user's call: as the iPhone's カレンダー has them): up to three,
          each pressed on or off; 戻る goes back to the form. Over them, what this device needs for them to come (alarmState) -->
     <div class="sheet-view" id="alarmView" hidden>
-      <p class="group-foot alarm-lead" id="alarmLead">通知は最大3つまで設定可能です。</p>
+      <!-- (over them, 「通知は最大3つまで設定可能です。」, and under them for an all-day plan, 「終日の予定は、その日の ○:○○ を予定
+           時間として通知します。」: taken out at the user's call, 2026-12-16, tools/REMOVED.md. Three at most, and an all-day
+           plan's time of day, as before) -->
       <div class="card alarm-state" id="alarmState" hidden></div>
-      <ul class="list card" id="alarmList" role="group" aria-labelledby="alarmLead"></ul>
-      <p class="group-foot" id="alarmAllDay" hidden>終日の予定は、その日の 9:00 を予定時間として通知します。</p>
+      <ul class="list card" id="alarmList" role="group" aria-label="通知"></ul>
     </div>
     <!-- 予定, from the magnifier on the month bar: a field to look for plans by their name or memo, and under it the labels to
          pick one from (カレンダー その6 ⑥): its plans alone, all of them while nothing is typed (the user's call, 2026-12-09).
@@ -18028,7 +18026,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren($("alarmList"), [...new Set([...ALARM_MINS, ...formAlarms(f)])].sort((a, b) => a - b).map((m) => el("li", { class: "btn-row" },
       el("button", { type: "button", class: "row-btn", "data-min": m, "aria-pressed": "false" }, el("span", {}, alarmName(m)), icon("check", 20)))));
     syncAlarmList();
-    $("alarmAllDay").hidden = !!$(f + "Time").value;
     cal15RenderClock(); // (カレンダー その15 ① 時刻で決める)
     renderPushStates(); pushWarm();
     syncSheetHead();
@@ -21801,7 +21798,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       if (patch.date === x.date && patch.start === x.start) return;
       const before = JSON.parse(JSON.stringify(x));
       act(() => shifts.update(x.id, patch));
-      flash(`${shiftName(x)}の勤務を${fmtMDW(to.day)} ${patch.start}〜${patch.end}に移しました` + calClashNote(to.day, to.s, to.s + len, null, x.id), () => act(async () => { await shifts.set(before.id, before); flash("元に戻しました"); }));
+      flash(`${shiftName(x)}の勤務を${fmtMDW(to.day)} ${patch.start}〜${patch.end}に移しました`, () => act(async () => { await shifts.set(before.id, before); flash("元に戻しました"); }));
       return;
     }
     const [id, start] = g.b.dataset.ev.split("|"), e = events.get(id);
@@ -21810,7 +21807,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (to.day === from && time === e.time) return;
     const fields = { date: to.day, time, endTime: len === null ? undefined : atMin(Math.min(to.s + len, 23 * 60 + 59)) };
     const before = JSON.parse(JSON.stringify(e)), made = [];
-    const said = `「${e.title}」を${fmtMDW(to.day)} ${time}に移しました` + calClashNote(to.day, to.s, to.s + (len === null ? 30 : len), e.id); // (カレンダー その2 ①)
+    const said = `「${e.title}」を${fmtMDW(to.day)} ${time}に移しました`; // (カレンダー その2 ①: what it runs into there, taken out, 2026-12-16)
     if (e.repeat) {
       // a repeat's turn: taken out of it, and kept as a plan of its own where it was put (as この回だけ)
       const { id: _id, repeat, repeatUntil, skip, createdAt, updatedAt, cls: _cls, checked: _ck, notes: _nt, repeatDays: _rd, noHol: _nh, repeatCount: _rc, nthBase: _nb, att: _at, ...rest } = e; // (カレンダー その3: not the repeat's own)
@@ -25347,7 +25344,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月16日 15:10"; // 4a305844 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月16日 15:26"; // ce54bc6b (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -32413,24 +32410,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   var calTwo = false;
   const calHm = (s) => (isHm(s) ? minOf(s) : null);
 
-  // ① what a time on a day runs into: the other plans with a time there (a 仮 one's days too) and the shifts
-  function calClashes(d, s, end, evId = null, shiftId = null) {
-    if (!calTwo || !isDay(d) || !(end > s)) return [];
-    const out = [];
-    for (const t of turnsByDay(d, d).get(d) || []) {
-      if (t.e.id === evId || cal4Cx(t.e, t.start)) continue; // (その4 ② 中止 runs into nothing)
-      const sp = turnSpan(t);
-      if (sp && sp[0] < end && s < sp[1]) out.push({ name: t.e.title + (t.e.ten ? "（仮）" : ""), s: sp[0], end: sp[1] });
-    }
-    for (const p of shiftsByDay(d, d).get(d) || []) if (p.x.id !== shiftId && p.s < end && s < p.end) out.push({ name: shiftName(p.x), s: p.s, end: p.end });
-    return out.sort((a, b) => a.s - b.s);
-  }
-  const calClashWords = (xs) => (xs.length ? `${slotText([xs[0].s, xs[0].end])}の「${clip(oneLine(xs[0].name), 24)}」${xs.length > 1 ? `ほか${xs.length - 1}件` : ""}と重なっています` : "");
-  // (a plan moved or its end dragged: the message goes on with it)
-  function calClashNote(d, s, end, evId = null, shiftId = null) { const w = calClashWords(calClashes(d, s, end, evId, shiftId)); return w ? "。" + w : ""; }
+  // (① what a time on a day runs into, said as 「○:○○〜○:○○の「○○」（ほか○件）と重なっています」 after a plan or a shift moved
+  // (「…に移しました。…」) and under 仮の予定's days, with 「ほかの予定と重なりません」 where it ran into nothing: taken out at the
+  // user's call, 2026-12-16, tools/REMOVED.md. The move and the days themselves as before)
   // (the forms, 予定を追加 and 予定の編集: under 開始 and 終了, while the time set ran into another plan or a shift,
   // 「○:○○〜○:○○の「○」と重なっています」: taken out at the user's call, 2026-12-13, tools/REMOVED.md. Its line kept
-  // there hidden and empty, as what is put after it hangs on it. A plan moved, 仮の予定's days and 週's dot: as they were)
+  // there hidden and empty, as what is put after it hangs on it. A plan moved and 仮の予定's days: theirs too taken out, 2026-12-16)
   function calFormClash(f) { const box = $(f + "Clash"); if (box) { box.hidden = true; box.textContent = ""; } }
   // (the forms' 開始 and 終了 drawn again, the wheels having set them)
   function calWhenHook(f) { if (calTwo && (f === "plan" || f === "ed")) calFormClash(f); } // (② 移動時間's foot: taken out with it, 2026-12-03)
@@ -35205,7 +35190,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const t = cal13AllDayAt();
     if (document.activeElement !== $("cal13AllDayAt")) $("cal13AllDayAt").value = t;
     for (const o of $("cal3AlarmAllDay").options) if (o.value !== "") o.textContent = cal3AllDayName(Number(o.value));
-    $("alarmAllDay").textContent = `終日の予定は、その日の ${cal13AllDayText()} を予定時間として通知します。`;
+    // (the alarm page's 「終日の予定は、その日の ○:○○ を予定時間として通知します。」: taken out, 2026-12-16, tools/REMOVED.md)
   }
   calThirteen = true;
 
@@ -35458,7 +35443,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // 21:00 at first, then the last one added)
   let cal15Pick = { k: 1, at: "21:00" };
   const cal15ClockBox = el("div", { class: "cal15-clock", id: "cal15ClockBox", hidden: true });
-  $("alarmAllDay").after(cal15ClockBox);
+  $("alarmList").after(cal15ClockBox);
   function cal15RenderClock() {
     if (!calFifteen) return;
     const f = alarmFor;
@@ -35524,15 +35509,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (② 予定を表（CSV）で書き出す, under ほかのカレンダー: the plans a line each, for Excel, Numbers or Google's: taken out
   // with it at the user's call, 2026-12-03, tools/REMOVED.md)
 
-  // ③ 仮の予定の候補 (候補から決める): under each day, what it runs into there (the plans with a time and the shifts, as the
-  // forms say it), or for one all day, the day's other plans; else that it is free
+  // ③ 仮の予定の候補 (候補から決める): under a day for all day, the day's other plans, else that it is free
   function cal15CandNote(e, c) {
     if (!calFifteen || !isDay(c?.date || "")) return null;
-    const s = calHm(c.time || ""), end = calHm(c.endTime || "");
-    if (s !== null) {
-      const w = calClashWords(calClashes(c.date, s, end !== null && end > s ? end : s + 30, e.id));
-      return el("span", { class: "sub cal15-cand" + (w ? " clash" : "") }, w || "ほかの予定と重なりません");
-    }
+    // (a day with a time: what it runs into, 「○:○○〜○:○○の「○○」と重なっています」, or 「ほかの予定と重なりません」: taken out
+    // at the user's call, 2026-12-16, tools/REMOVED.md. An all-day one's 「この日の予定：…」 as before)
+    if (calHm(c.time || "") !== null) return null;
     const names = [...(turnsByDay(c.date, c.date).get(c.date) || []).filter((t) => t.e.id !== e.id && !cal4Cx(t.e, t.start) && typeof t.e.title === "string").map((t) => oneLine(t.e.title) + (t.e.ten ? "（仮）" : "")),
       ...(shiftsByDay(c.date, c.date).get(c.date) || []).filter((p) => p.first).map((p) => shiftName(p.x))];
     return el("span", { class: "sub cal15-cand" }, names.length ? `この日の予定：${clip(names.join("・"), 40)}` : "この日は、ほかの予定がありません");
@@ -36377,15 +36359,17 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function cjOnView(l, j) {
     const lab = l.by === "label" ? labels.get(l.label) : null;
     const who = l.by === "word" ? `名前が${cjWordsSaid(j)}で始まる予定` : lab ? `ラベル「${oneLine(lab.name)}」の予定` : "つないだラベルの予定（ラベルがなくなりました）";
-    const kept = events.items.filter((e) => e.jobNo && cjMatch({ ...e, jobNo: false }, l, j)), timeless = events.items.filter((e) => cjMatch(e, l, j) && !cjShiftOf(e, e.date, j));
+    const kept = events.items.filter((e) => e.jobNo && cjMatch({ ...e, jobNo: false }, l, j));
     return el("form", { class: "add cj-form", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() },
       el("p", { class: "full cj-say" }, el("span", { class: "phrase" }, `${who}は、`), el("span", { class: "phrase" }, `${cjJobName(j)}の勤務になります。`)),
       // (its pay to come under it, 「○月分（○/○〜○/○）の見込み ○ 円 ○回・○ 時間」: taken out at the user's call, 2026-12-13,
       // tools/REMOVED.md. The pay itself is on 家計簿's バイト as before)
-      ...(num(j.wage) > 0 ? [] : [el("p", { class: "full cj-warn" }, "時給が入っていないので、給料が 0 円になっています。"), ...cjWageRow(j, "cjWage")]),
+      // (with no wage, 「時給が入っていないので、給料が 0 円になっています。」 over its 時給 row, and under, 「時刻のないバイトの
+      // 予定 ○件は、勤務になっていません。開いて始まりと終わりの時刻を入れると、勤務になります。」: taken out at the user's call,
+      // 2026-12-16, tools/REMOVED.md. The 時給 row is there as before)
+      ...(num(j.wage) > 0 ? [] : cjWageRow(j, "cjWage")),
       kept.length ? el("p", { class: "full cj-line" }, el("span", {}, `予定のまま残したバイト ${kept.length}件`),
         el("button", { type: "button", class: "link-btn", id: "cjRedo", onclick: () => act(() => events.updateMany(kept.map((e) => [e.id, { jobNo: undefined }]))) }, "勤務にする")) : null,
-      timeless.length ? el("p", { class: "full cj-note" }, `時刻のないバイトの予定 ${timeless.length}件は、勤務になっていません。開いて始まりと終わりの時刻を入れると、勤務になります。`) : null,
       el("div", { class: "actions" }, el("button", { type: "button", class: "link-btn danger", id: "cjOff", onclick: cjTurnOff }, "つなぐのをやめる"),
         el("button", { type: "button", class: "btn sm", id: "cjOpenJob", onclick: () => openLink("./#job") }, "家計簿のバイトを開く")));
   }
