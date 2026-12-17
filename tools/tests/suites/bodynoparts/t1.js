@@ -81,9 +81,9 @@ const sizeLook = (p) => p.evaluate(() => {
   await p.goto(URL0 + "#records"); await p.reload(); await wait(p, 1200);
   await p.locator('#sumCards .sum-open[data-kind="weight"]').click(); await wait(p, 800);
   await p.locator(`#recList [data-edit="${Y2}"]`).first().click(); await wait(p, 900);
-  const sheet = await p.evaluate(() => ({ title: document.getElementById("sheetTitle")?.textContent.trim(), sizes: [...document.querySelectorAll('#recForm [id^="reSize-"]')].map((x) => x.id),
+  const sheet = await p.evaluate(() => ({ title: document.getElementById("sheetTitle")?.textContent.trim(), name: document.getElementById("sheetTitle")?.getAttribute("aria-label"), sizes: [...document.querySelectorAll('#recForm [id^="reSize-"]')].map((x) => x.id),
     text: document.getElementById("recForm").innerText.replace(/\s+/g, "") }));
-  ok(sheet.title === "からだの記録を編集" && J(sheet.sizes) === J(["reSize-waist", "reSize-chest", "reSize-hip", "reSize-arm", "reSize-thigh"]) && !sheet.text.includes("ふくらはぎ"), "6. 記録's からだの記録を編集: the five, no ふくらはぎ", sheet);
+  ok(sheet.title === "" && sheet.name === "からだの記録を編集" && J(sheet.sizes) === J(["reSize-waist", "reSize-chest", "reSize-hip", "reSize-arm", "reSize-thigh"]) && !sheet.text.includes("ふくらはぎ"), "6. 記録's からだの記録を編集: the five, no ふくらはぎ", sheet);
   await p.fill("#reSize-waist", "77.6"); await p.locator("#recSave").click(); await wait(p, 900);
   r = await day(p, Y2);
   ok(r && r.waist === 77.6 && r.px_calf01 === 36.2 && r.kg === 62.2, "6. ウエスト put right there (77.6): the part's 36.2 kept", r);

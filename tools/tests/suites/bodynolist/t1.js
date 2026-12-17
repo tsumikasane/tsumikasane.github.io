@@ -72,8 +72,8 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
   await p.goto(URL0 + "#records"); await p.reload(); await wait(p, 1200);
   await p.locator('#sumCards .sum-open[data-kind="weight"]').click(); await wait(p, 800);
   await p.locator('#recList [data-edit="2026-12-06"]').first().click(); await wait(p, 900);
-  const sh = await p.evaluate(() => ({ title: document.getElementById("sheetTitle")?.textContent.trim(), kg: document.getElementById("reKg")?.value, fat: document.getElementById("reFat")?.value, del: document.getElementById("recDelete")?.textContent.trim() }));
-  ok(sh.title === "からだの記録を編集" && sh.kg === "64.0" && sh.fat === "22.0" && sh.del === "この日の記録を削除", "3. 記録's からだの記録を編集: 12/6 open (64.0 kg, 22.0%), この日の記録を削除 there", sh);
+  const sh = await p.evaluate(() => ({ title: document.getElementById("sheetTitle")?.textContent.trim(), name: document.getElementById("sheetTitle")?.getAttribute("aria-label"), kg: document.getElementById("reKg")?.value, fat: document.getElementById("reFat")?.value, del: document.getElementById("recDelete")?.textContent.trim() }));
+  ok(sh.title === "" && sh.name === "からだの記録を編集" && sh.kg === "64.0" && sh.fat === "22.0" && sh.del === "この日の記録を削除", "3. 記録's からだの記録を編集: 12/6 open (64.0 kg, 22.0%), この日の記録を削除 there", sh);
   await p.locator("#recDelete").click(); await wait(p, 300); await p.locator("#recDelete").click(); await wait(p, 900);
   const left = await ls(p, "weights"), said = await toast(p);
   ok(J(left) === J(THREE.slice(1)) && said.includes("からだの記録を削除しました"), "3. pressed twice: 12/6 deleted (said), 12/7 and today kept as they were", { left, said });

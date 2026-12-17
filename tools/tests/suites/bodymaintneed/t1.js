@@ -103,9 +103,9 @@ async function device(b, data, o = {}) {
   await p.goto(URL0 + "#records"); await p.reload(); await wait(p, 1200);
   await p.locator('#sumCards .sum-open[data-kind="weight"]').click(); await wait(p, 800);
   await p.locator(`#recList [data-edit="${Y1}"]`).first().click(); await wait(p, 900);
-  const sheet = await p.evaluate(() => ({ title: document.getElementById("sheetTitle")?.textContent.trim(), label: document.querySelector('label[for="reMaint"]')?.innerText.replace(/\s+/g, ""),
+  const sheet = await p.evaluate(() => ({ title: document.getElementById("sheetTitle")?.textContent.trim(), name: document.getElementById("sheetTitle")?.getAttribute("aria-label"), label: document.querySelector('label[for="reMaint"]')?.innerText.replace(/\s+/g, ""),
     need: document.getElementById("reMaint")?.required, maint: document.getElementById("reMaint")?.value }));
-  ok(sheet.title === "からだの記録を編集" && sheet.label === "メンテナンスカロリー任意" && sheet.need === false && sheet.maint === "2300", "6. 記録's からだの記録を編集: メンテナンスカロリー 任意, as before", sheet);
+  ok(sheet.title === "" && sheet.name === "からだの記録を編集" && sheet.label === "メンテナンスカロリー任意" && sheet.need === false && sheet.maint === "2300", "6. 記録's からだの記録を編集: メンテナンスカロリー 任意, as before", sheet);
   await p.fill("#reMaint", ""); await p.locator("#recSave").click(); await wait(p, 900);
   r = await day(p, Y1);
   ok(r && r.kg === 62.4 && !("maint" in r), "6. emptied there: saved without it, as before", r);

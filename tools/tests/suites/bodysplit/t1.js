@@ -141,11 +141,11 @@ async function trashRows(p) {
   s = await cards(q);
   ok(s.w.kg === "" && s.w.btn === "記録する" && s.k.maint === "2300" && s.k.intake === "1900" && s.k.btn === "更新する" && !(await zero(q)), "8. the page: 体重 empty, the カロリー shown, no 0.0 kg", { w: s.w, k: s.k });
   const open = async () => { await q.goto(URL0 + "#tsumi"); await q.reload(); await wait(q, 1200); await q.locator('.h3-rec[data-k="weight"]').click(); await wait(q, 800); };
-  const sheet = () => q.evaluate(() => ({ open: !!document.getElementById("daySheet")?.open, title: document.getElementById("sheetTitle")?.textContent.trim(), kg: document.getElementById("reKg")?.value,
+  const sheet = () => q.evaluate(() => ({ open: !!document.getElementById("daySheet")?.open, title: document.getElementById("sheetTitle")?.textContent.trim(), name: document.getElementById("sheetTitle")?.getAttribute("aria-label"), kg: document.getElementById("reKg")?.value,
     need: document.getElementById("reKg")?.required, maint: document.getElementById("reMaint")?.value, intake: document.getElementById("reIntake")?.value }));
   await open();
   let sh = await sheet();
-  ok(sh.title === "からだの記録を編集" && sh.kg === "" && sh.need === false && sh.maint === "2300" && sh.intake === "1900", "8. からだの記録を編集: 体重 empty and not wanted, the カロリー there", sh);
+  ok(sh.title === "" && sh.name === "からだの記録を編集" && sh.kg === "" && sh.need === false && sh.maint === "2300" && sh.intake === "1900", "8. からだの記録を編集: 体重 empty and not wanted, the カロリー there", sh);
   await q.locator("#recSave").click(); await wait(q, 900);
   r = await day(q, DAY);
   ok(r && !("kg" in r) && r.maint === 2300 && r.intake === 1900, "8. saved as it is: the カロリー alone, kept", r);

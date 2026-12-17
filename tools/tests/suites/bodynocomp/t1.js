@@ -82,9 +82,9 @@ async function save(p, kg) {
   await p.goto(URL0 + "#records"); await p.reload(); await wait(p, 1200);
   await p.locator('#sumCards .sum-open[data-kind="weight"]').click(); await wait(p, 800);
   await p.locator(`#recList [data-edit="${Y1}"]`).first().click(); await wait(p, 900);
-  const sheet = await p.evaluate((keys) => ({ title: document.getElementById("sheetTitle")?.textContent.trim(), vals: keys.map((k) => document.getElementById("reComp-" + k)?.value ?? null),
+  const sheet = await p.evaluate((keys) => ({ title: document.getElementById("sheetTitle")?.textContent.trim(), name: document.getElementById("sheetTitle")?.getAttribute("aria-label"), vals: keys.map((k) => document.getElementById("reComp-" + k)?.value ?? null),
     names: ["筋肉量", "内臓脂肪", "体水分率", "骨量", "体内年齢"].every((w) => document.getElementById("recForm").innerText.includes(w)) }), KEYS);
-  ok(sheet.title === "からだの記録を編集" && sheet.names && JSON.stringify(sheet.vals) === JSON.stringify(["45.2", "8.5", "55.1", "2.6", "30"]), "6. 記録's からだの記録を編集: its 体組成 fields (筋肉量・内臓脂肪・体水分率・骨量・体内年齢), the day's in them", sheet);
+  ok(sheet.title === "" && sheet.name === "からだの記録を編集" && sheet.names && JSON.stringify(sheet.vals) === JSON.stringify(["45.2", "8.5", "55.1", "2.6", "30"]), "6. 記録's からだの記録を編集: its 体組成 fields (筋肉量・内臓脂肪・体水分率・骨量・体内年齢), the day's in them", sheet);
   await p.fill("#reComp-muscle", "45.6"); await p.locator("#recSave").click(); await wait(p, 900);
   r = await day(p, Y1);
   ok(r && r.muscle === 45.6 && r.visceral === 8.5 && r.bodyWater === 55.1 && r.bone === 2.6 && r.bodyAge === 30 && r.kg === 62, "6. 筋肉量 put right there (45.6), the others kept", r);

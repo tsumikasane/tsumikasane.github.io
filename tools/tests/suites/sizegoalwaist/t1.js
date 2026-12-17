@@ -117,8 +117,8 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
   await p.goto(URL0 + "#records"); await p.reload(); await wait(p, 1200);
   await p.locator('#sumCards .sum-open[data-kind="weight"]').click(); await wait(p, 800);
   await p.locator(`#recList [data-edit="${DAY}"]`).first().click(); await wait(p, 900);
-  const sheet = await p.evaluate(() => ({ title: document.getElementById("sheetTitle")?.textContent.trim(), sizes: [...document.querySelectorAll('#recForm [id^="reSize-"]')].map((x) => [x.id, x.value]) }));
-  ok(sheet.title === "からだの記録を編集" && J(sheet.sizes) === J([["reSize-waist", "78.8"], ["reSize-chest", "87.4"], ["reSize-hip", "93.0"], ["reSize-arm", "26.6"], ["reSize-thigh", "50.2"]]),
+  const sheet = await p.evaluate(() => ({ title: document.getElementById("sheetTitle")?.textContent.trim(), name: document.getElementById("sheetTitle")?.getAttribute("aria-label"), sizes: [...document.querySelectorAll('#recForm [id^="reSize-"]')].map((x) => [x.id, x.value]) }));
+  ok(sheet.title === "" && sheet.name === "からだの記録を編集" && J(sheet.sizes) === J([["reSize-waist", "78.8"], ["reSize-chest", "87.4"], ["reSize-hip", "93.0"], ["reSize-arm", "26.6"], ["reSize-thigh", "50.2"]]),
     "6. 記録's からだの記録を編集: the five, as recorded (kept)", sheet);
 
   // 7. kept: the records as they were; the goals (ウエスト 75, the four's and the part's as they were)

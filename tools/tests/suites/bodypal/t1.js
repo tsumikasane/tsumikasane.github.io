@@ -5,7 +5,8 @@
 // bodypalnowords has both). The からだ page's
 // メンテナンスカロリー put in as 基礎代謝 × it, following the weight typed (the words under it saying how: taken out,
 // 2026-12-05; bodymaintnote has it), saved marked so; one typed is
-// the day's own (a press puts the worked-out one back); none chosen, a link to choose one. 記録's からだの記録を編集 and
+// the day's own (a press puts the worked-out one back); none chosen, nothing under it (「活動レベルを選ぶと、自動で出ます」,
+// a link to the gear: taken out, 2026-12-17; the gear's 活動レベル kept). 記録's からだの記録を編集 and
 // つみかさね's ＋ からだを記録 the same way; 目標までの見通し's day's kcal from it; 選ばない: none worked out, the days' kept.
 // No errors; the real notification server never asked
 const { chromium } = require("playwright");
@@ -60,19 +61,22 @@ async function device(b, data) {
   const p = await device(b, { weights: [{ id: Y, date: Y, kg: 62.4, maint: 2400, createdAt: T(Y, "07:30") }],
     settings: [PROF, { id: "weight", target: 58, updatedAt: T("2026-11-01", "09:00") }, { id: "weightBy", date: "2027-03-01", updatedAt: T("2026-11-01", "09:00") }] });
 
-  // 1. none chosen: the field empty, 「活動レベルを選ぶと、自動で出ます」 under it, 前の 2,400 kcal を入れる as before; a weight
+  // 1. none chosen: the field empty, 前の 2,400 kcal を入れる as before (「活動レベルを選ぶと、自動で出ます」: taken out,
+  // 2026-12-17); a weight
   // typed, its 基礎代謝, the field still empty
   let s = await form(p);
-  ok(s.maint === "" && s.pal === "活動レベルを選ぶと、自動で出ます" && s.prev === "前の2,400kcalを入れる" && s.note === null && s.back === null, "1. none chosen: empty, 「活動レベルを選ぶと、自動で出ます」, 前の 2,400 kcal を入れる as before", s);
+  const gone = await p.evaluate(() => !document.getElementById("wtPalRow") && !document.getElementById("wtPalSet") && !document.body.innerText.includes("活動レベルを選ぶと"));
+  ok(s.maint === "" && s.pal === null && gone && s.prev === "前の2,400kcalを入れる" && s.note === null && s.back === null, "1. none chosen: empty, no 「活動レベルを選ぶと、自動で出ます」, 前の 2,400 kcal を入れる as before", { s, gone });
   await p.fill("#wtInput", "62.0"); await wait(p, 200);
   s = await form(p);
   ok(s.bmr === n(bmr(62)) && s.maint === "", `1. a weight typed: 基礎代謝 ${n(bmr(62))}, メンテナンスカロリー still empty`, s);
 
-  // 2. the link: 設定 at the 活動レベル; メンテナンスカロリーの計算 under 基礎代謝の計算, its choices, none picked
-  await p.click("#wtPalSet"); await wait(p, 900);
+  // 2. the gear: 設定's 活動レベル (kept); メンテナンスカロリーの計算 under 基礎代謝の計算, its choices, none picked
+  await p.click("#wtSettings"); await wait(p, 900);
+  await p.locator("#bodyPal").scrollIntoViewIfNeeded(); await wait(p, 300);
   let g = await palGroup(p);
-  const focus = await p.evaluate(() => document.activeElement?.id);
-  ok(await p.evaluate(() => document.getElementById("daySheet").open) && focus === "bodyPal", "2. 「活動レベルを選ぶと、自動で出ます」: 設定, at the 活動レベル", focus);
+  const vis = await p.evaluate(() => !!document.getElementById("bodyPal")?.getClientRects().length);
+  ok(await p.evaluate(() => document.getElementById("daySheet").open) && vis, "2. the gear: 設定, its 活動レベル there (kept)", vis);
   ok(g.head === "メンテナンスカロリーの計算" && g.value === "" && JSON.stringify(g.opts) === JSON.stringify(["選ばない", "低い（×1.50）", "ふつう（×1.75）", "高い（×2.00）"])
     && g.foot === null, "2. メンテナンスカロリーの計算: 選ばない・低い・ふつう・高い, none picked, nothing under it (「選ぶと、…」 taken out, 2026-12-10)", g);
 

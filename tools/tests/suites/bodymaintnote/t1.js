@@ -2,7 +2,7 @@
 // 「○」）」の文言を削除して」 (数字は○にしています), the words only): with a 活動レベル chosen and the メンテナンスカロリー worked out, nothing said
 // under it (ふつう and 高い, 320 wide too), the 摂取カロリー right under it, no gap. The working out kept: put in, following the
 // weight, saved marked so; one typed, 「基礎代謝 × … の … kcal にする」 under it, the press putting it back; none chosen,
-// 「活動レベルを選ぶと、自動で出ます」. 目標までの見通し's day's kcal from 基礎代謝 × … kept (its words on how: taken out,
+// nothing under it either (「活動レベルを選ぶと、自動で出ます」: taken out, 2026-12-17). 目標までの見通し's day's kcal from 基礎代謝 × … kept (its words on how: taken out,
 // 2026-12-08; 設定's words on the 活動レベル chosen: taken out, 2026-12-06; bodypalnowords has it).
 // No sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
@@ -86,11 +86,12 @@ async function device(b, settings, o = {}) {
   ok(s.maint === String(am(62, 2)) && none(s) && s.under === "wtIntake", `4. 高い: ${am(62, 2)} kcal, nothing said under it`, s);
   ok(!p.errs.length && !p.real.length, "4. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
-  // 5. none chosen: 「活動レベルを選ぶと、自動で出ます」 kept, nothing worked out, nothing said
+  // 5. none chosen: nothing worked out, nothing said, nothing under it (「活動レベルを選ぶと、自動で出ます」: taken out, 2026-12-17)
   const q = await device(b, [PROF]);
   await q.fill("#wtInput", "62.0"); await wait(q, 300);
   s = await form(q);
-  ok(s.maint === "" && none(s) && s.pal === "活動レベルを選ぶと、自動で出ます", "5. none chosen: 「活動レベルを選ぶと、自動で出ます」 kept", s);
+  const gone = await q.evaluate(() => !document.getElementById("wtPalRow") && !document.getElementById("wtPalSet") && !document.body.innerText.includes("活動レベルを選ぶと"));
+  ok(s.maint === "" && none(s) && s.pal === null && s.under === "wtIntake" && gone, "5. none chosen: nothing under it (「活動レベルを選ぶと、自動で出ます」 gone)", { s, gone });
   ok(!q.errs.length && !q.real.length, "5. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 
   // 6. 320 wide, ふつう: put in, nothing said, no sideways scroll

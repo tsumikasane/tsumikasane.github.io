@@ -7884,11 +7884,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
             <label class="flabel long" for="wtMaint"><span class="phrase">メンテナンス</span><span class="phrase">カロリー</span></label>
             <div class="ffield"><input type="number" id="wtMaint" step="1" min="1" max="9999" inputmode="numeric" required><span class="unit">kcal</span></div>
             <!-- (the user's call, 2026-12-05) a day's メンテナンスカロリー worked out as 基礎代謝 × the 活動レベル chosen under the gear,
-                 put in by itself till another is typed; once another is typed, a press puts it back; none chosen yet, where to
-                 choose one. (The words under it saying how it came, 基礎代謝 × … with the 活動レベル: taken out at the user's
-                 call, 2026-12-05, tools/REMOVED.md) -->
+                 put in by itself till another is typed; once another is typed, a press puts it back. (The words under it saying
+                 how it came, 基礎代謝 × … with the 活動レベル: taken out at the user's call, 2026-12-05, tools/REMOVED.md. None
+                 chosen yet, 「活動レベルを選ぶと、自動で出ます」 under it, a link to the gear's 活動レベル: taken out at the user's
+                 call, 2026-12-17, tools/REMOVED.md; the 活動レベル is chosen under the gear as before) -->
             <p class="field-note" id="wtMaintAutoRow" hidden><button type="button" class="link-btn" id="wtMaintAuto"></button></p>
-            <p class="field-note" id="wtPalRow" hidden><button type="button" class="link-btn" id="wtPalSet" aria-haspopup="dialog"><span class="phrase">活動レベルを選ぶと、</span><span class="phrase">自動で出ます</span></button></p>
             <p class="field-note" id="wtMaintFillRow" hidden><button type="button" class="link-btn" id="wtMaintFill"></button></p>
             <label class="flabel" for="wtIntake"><span class="phrase">摂取</span><span class="phrase">カロリー</span> <span class="opt">任意</span></label>
             <div class="ffield"><input type="number" id="wtIntake" step="1" min="0" max="9999" inputmode="numeric"><span class="unit">kcal</span></div>
@@ -15659,13 +15659,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("wtIntakeFillRow").hidden = !(wtIntake.value === "" && fills.intake !== null);
     setChildren($("wtIntakeFill"), el("span", { class: "phrase" }, "食事の合計"), " ", el("span", { class: "phrase" }, keepUnits(`${fmtN(fills.intake ?? 0)} kcal を入れる`)));
     // メンテナンスカロリー worked out (the user's call, 2026-12-05): 基礎代謝 × 活動レベル while it is the form's (the words
-    // under it saying how it came: taken out at the user's call, 2026-12-05); another typed, a press puts it back; no
-    // 活動レベル yet (身長・年齢・性別 there), where to choose one
+    // under it saying how it came: taken out at the user's call, 2026-12-05); another typed, a press puts it back (no
+    // 活動レベル yet, 「活動レベルを選ぶと、自動で出ます」 there: taken out at the user's call, 2026-12-17, tools/REMOVED.md)
     const pal = palNow(), auto = autoMaintOf(bmr, pal);
     if (wtMaintAuto) wtMaint.value = auto ? String(auto) : "";
     $("wtMaintAutoRow").hidden = !(!wtMaintAuto && auto && wtMaint.value !== String(auto));
     setChildren($("wtMaintAuto"), el("span", { class: "phrase" }, `基礎代謝 × ${fmtPal(pal?.[2] ?? 0)} の`), " ", el("span", { class: "phrase" }, keepUnits(`${fmtN(auto || 0)} kcal にする`)));
-    $("wtPalRow").hidden = !(ready && !pal && wtMaint.value === "");
     $("wtMaintFillRow").hidden = !(!wtMaintAuto && wtMaint.value === "" && fills.maint);
     setChildren($("wtMaintFill"), el("span", { class: "phrase" }, "前の"), " ", el("span", { class: "phrase" }, keepUnits(`${fmtN(fills.maint || 0)} kcal を入れる`)));
     $("wtBmr").textContent = bmr ? fmtN(bmr) : "";
@@ -15682,7 +15681,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   $("wtIntakeFill").addEventListener("click", () => { const f = calFills(); if (f.intake !== null) { wtIntake.value = f.intake; wtTypedIn("kcal"); syncWtCalc(); } });
   $("wtMaintFill").addEventListener("click", () => { const f = calFills(); if (f.maint) { wtMaintAuto = false; wtMaint.value = f.maint; wtTypedIn("kcal"); syncWtCalc(); } });
   $("wtMaintAuto").addEventListener("click", () => { wtMaintAuto = true; wtTypedIn("kcal"); syncWtCalc(); });
-  $("wtPalSet").addEventListener("click", (ev) => openSettings(ev.detail === 0, "weight", $("bodyPal")));
+  // (「活動レベルを選ぶと、自動で出ます」's press, to the gear's 活動レベル: taken out with it, 2026-12-17)
   // the 活動レベル chosen under the gear: kept at once; 選ばない, none (the days' kept as they are)
   $("bodyPal").append(...palLevels().map(([k, name, f]) => el("option", { value: k }, `${name}（×${fmtPal(f)}）`)));
   $("bodyPal").addEventListener("change", (ev) => {
@@ -18764,7 +18763,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       : mode === "settings" ? (settingsScope === "woMenu" ? "運動のメニュー" : settingsScope === "job" ? "バイトの設定" : "設定") : mode === "rec" ? (recEdit.fresh ? REC_NEW[recEdit.kind].title : REC_EDIT[recEdit.kind].title) : mode === "edit" ? "予定を編集" : (rel ? rel + "・" : "") + fmtMDW(calDay) + (holidayName(calDay) ? "・" + holidayName(calDay) : "");
     // the month picker: no words in the middle of its bar (「月を選ぶ」: taken out at the user's call, 2026-12-03,
     // tools/REMOVED.md); the sheet keeps the name for screen readers alone, as the title it is labelled by
-    if (mode === "month") $("sheetTitle").setAttribute("aria-label", "月を選ぶ"); else $("sheetTitle").removeAttribute("aria-label");
+    // a からだ day opened (記録, つみかさね's きょうの記録): no words there either (「からだの記録を編集」: taken out at the user's
+    // call, 2026-12-17, tools/REMOVED.md), its name kept for screen readers alike
+    const quietRec = mode === "rec" && !recEdit.fresh && REC_EDIT[recEdit.kind]?.quiet ? REC_EDIT[recEdit.kind].title : "";
+    if (quietRec) $("sheetTitle").textContent = "";
+    if (mode === "month") $("sheetTitle").setAttribute("aria-label", "月を選ぶ"); else if (quietRec) $("sheetTitle").setAttribute("aria-label", quietRec); else $("sheetTitle").removeAttribute("aria-label");
     // a plan's メモ on its own page: 完了 alone on the bar, back to the form
     $("memoDone").hidden = !memoFor;
     if (memoFor) { for (const id of ["sheetCancel", "sheetDone", "sheetSave", "planSave"]) $(id).hidden = true; $("sheetTitle").textContent = "メモ"; }
@@ -20576,7 +20579,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       },
     },
     weight: {
-      store: weights, title: "からだの記録を編集", del: "この日の記録を削除",
+      store: weights, title: "からだの記録を編集", quiet: true, del: "この日の記録を削除",
       // (a day with its カロリー alone, recorded on ダイエット's page apart from the weight, the user's call, 2026-12-07: its
       // weight may stay empty here too)
       fields: (w) => [recRow("体重", recNum("reKg", fmtKg(w.kg), { min: 20, max: 300, step: "any", inputmode: "decimal", required: !wtKgFree(w) }), { unit: "kg" }),
@@ -25126,7 +25129,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月17日 21:19"; // d0b6e7b3 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月17日 21:31"; // deecb928 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
