@@ -54,9 +54,10 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   ok((await W(p, "prs")).length === 5, "⑤ five");
   // ⑥ よくやった種目: taken out at the user's call (2026-11-19, tools/REMOVED.md)
   ok(!(await p.$("#dt8Moves")), "⑥ gone");
-  // ⑦ 先月とくらべる: 7 days against 2
-  r = await txt(p, "#dt8Month");
-  ok(/11月1〜14日と、10月1〜14日/.test(r) && /運動した日 7 日 \+5 日 10月 2 日/.test(r), "⑦ the days", r);
+  // ⑦ 先月とくらべる: taken out at the user's call (2026-12-17, tools/REMOVED.md): no card, nor its words on 運動's page;
+  // the records kept (⑤ above reads them)
+  r = await p.evaluate(() => document.getElementById("part-workout")?.innerText || "");
+  ok(!(await p.$("#dt8Month, #part-workout .dt8-month")) && !/先月とくらべる|11月1〜14日と、10月1〜14日/.test(r) && r.length > 0, "⑦ gone (nor anywhere on 運動)", r.slice(0, 120));
   // ④ ストップウォッチ: taken out at the user's call (2026-11-24, tools/REMOVED.md): no card, nor its もくじ's line; what it
   // was at on this device kept
   await p.evaluate((P) => localStorage.setItem(P + "dt8Watch", JSON.stringify({ start: 0, acc: 125000 })), P);

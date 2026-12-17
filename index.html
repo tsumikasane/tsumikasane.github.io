@@ -5822,8 +5822,8 @@ form.add .dt12-alt { grid-column: 1 / -1; margin-top: -4px; } /* (in 筋トレ's
 .dt13-flip-track { flex: none; }
 .dt13-flip-ctl { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 /* ダイエット その14 (2026-11-15): ① 食べすぎやすい日, ② リセットプラン, ③ 塩分, ④ ペース, ⑤ 体力チェック, ⑥ メニューの達成率, ⑦ 歩数の目標, ⑧ 見通しの変化, ⑨ 睡眠の質, ⑩ 体脂肪率の判定 */
-.dt14-salt .card-head, .dt14-menu .card-head, .dt14-steps .card-head, .dt14-fat .card-head { padding: 0; }
-.dt14-salt .sub, .dt14-menu .sub, .dt14-steps .sub, .dt14-fat .sub { margin: 0; }
+.dt14-salt .card-head, .dt14-menu .card-head, .dt14-fat .card-head { padding: 0; }
+.dt14-salt .sub, .dt14-menu .sub, .dt14-fat .sub { margin: 0; }
 .dt14-fc .card-head { padding: 12px var(--space-2) 4px; }
 .dt14-fc .num, .dt14-salt .num, .dt14-menu .num, .dt14-fat .num { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dt14-fc .num.over, .dt14-salt .num.over { color: var(--warn); }
@@ -5848,7 +5848,6 @@ form.add .dt12-alt { grid-column: 1 / -1; margin-top: -4px; } /* (in 筋トレ's
 .dt14-m-bar i { display: block; height: 100%; border-radius: 999px; }
 .dt14-m-bar.set i { background: var(--c-workout); }
 .dt14-m-bar.km i { background: color-mix(in srgb, var(--accent) 70%, var(--surface)); }
-.dt14-steps-say { color: var(--fg); font-weight: 600; }
 .dt14-fat-scale { position: relative; display: flex; height: 12px; border-radius: 6px; }
 .dt14-fat-scale i { display: block; height: 100%; }
 .dt14-fat-scale i.low { background: color-mix(in srgb, #0a84ff 45%, var(--surface)); border-radius: 6px 0 0 6px; }
@@ -25069,7 +25068,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月18日 3:56"; // 2688636e (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月18日 4:37"; // 362a2c78 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -53336,28 +53335,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑥ よくやった種目: taken out at the user's call (2026-11-19, tools/REMOVED.md)
 
-  // ⑦ 先月とくらべる: the month of the day shown, to its day (this month: to today), against the month before to the same
-  // day: the days of 運動, ラン km, 筋トレ sets, time and 消費カロリー
-  function dt8Month(ym, upto) {
-    const xs = workouts.items.filter((w) => isDay(w.date || "") && w.date.startsWith(ym) && Number(w.date.slice(8)) <= upto && w.date <= todayKey);
-    return { days: new Set(xs.map((w) => w.date)).size, km: Math.round(sum(xs.filter((w) => w.type === "ランニング"), (w) => num(w.km)) * 10) / 10, sets: sum(xs.filter((w) => w.exercise), (w) => w.sets), mins: sum(xs, (w) => w.minutes), kcal: sum(xs.map(woKcalOf), (k) => k.v) };
-  }
-  function renderDt8Month() {
-    let box = $("dt8Month");
-    if (!box) { box = el("div", { class: "card pad dt8-month", id: "dt8Month", hidden: true }); ($("dt5WoGoal") || $("runMonthCard")).after(box); }
-    const ym = viewDate.slice(0, 7), pm = addMonths(ym, -1), upto = ym === todayKey.slice(0, 7) ? Number(todayKey.slice(8)) : daysInMonth(ym), pupto = Math.min(upto, daysInMonth(pm));
-    const a = dt8Month(ym, upto), b = dt8Month(pm, pupto);
-    if (!a.days && !b.days) { box.hidden = true; box.replaceChildren(); return; }
-    box.hidden = false;
-    const mo = (x) => `${Number(x.slice(5))}月`, row = (k, now, was, word, dec = 0) => {
-      const d = Math.round((now - was) * 10 ** dec) / 10 ** dec;
-      return el("div", { class: "dt8-month-row" }, el("span", { class: "k" }, k), el("span", { class: "num" }, word(now)), el("span", { class: "dt8-delta" + (d > 0 ? " up" : d < 0 ? " down" : "") }, d ? `${d > 0 ? "+" : "−"}${word(Math.abs(d))}` : "±0"), el("span", { class: "sub" }, `${mo(pm)} ${word(was)}`));
-    };
-    setChildren(box, el("div", { class: "card-head" }, "先月とくらべる"),
-      el("p", { class: "sub" }, `${mo(ym)}1〜${upto}日と、${mo(pm)}1〜${pupto}日`),
-      row("運動した日", a.days, b.days, (v) => `${v} 日`), row("ラン", a.km, b.km, (v) => `${fmtNum(v)} km`, 1), row("筋トレ", a.sets, b.sets, (v) => `${fmtN(v)} セット`),
-      row("時間", a.mins, b.mins, (v) => (v ? durText(v) : "0 分")), row("消費カロリー", a.kcal, b.kcal, (v) => `${fmtN(v)} kcal`));
-  }
+  // ⑦ 先月とくらべる (the month of the day shown, to its day, against the month before to the same day: the days of 運動,
+  // ラン km, 筋トレ sets, time and 消費カロリー): taken out at the user's call, 2026-12-17, tools/REMOVED.md, with its card. The
+  // records kept as they are; 食事の先月とくらべる (その9 ③) and つみかさね's 種類ごとに先月とくらべる kept
 
   // ⑧ 週のまとめ: the week (as the calendar starts it) of the day shown, ‹ › for the others: 体重 (its mean, against the week
   // before), 体脂肪率, 食事 (the days and the kcal a day: a day under 800 left out), 運動, 歩数 and 睡眠, as words (to copy
@@ -53431,7 +53411,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // as each part is drawn
   function renderDt8Meal() { draw(renderDt8Bulk); draw(renderDt8Pfc); }
-  function renderDt8Wo() { draw(renderDt8Prs); draw(renderDt8Month); }
+  function renderDt8Wo() { draw(renderDt8Prs); } // (⑦ 先月とくらべる: taken out, 2026-12-17)
   function renderDt8Body() { draw(dt8WeekFollow); draw(renderDt8Week); } // (⑩ グラフを画像にする: taken out, 2026-11-28)
   dietEight = true;
 
@@ -53830,7 +53810,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function renderDt11Load() {
     let box = $("dt11Load");
-    if (!box) { box = el("div", { class: "card pad dt11-load", id: "dt11Load", hidden: true }); ($("dt8Month") || $("dt5WoGoal") || $("runMonthCard")).after(box); }
+    if (!box) { box = el("div", { class: "card pad dt11-load", id: "dt11Load", hidden: true }); ($("dt5WoGoal") || $("runMonthCard")).after(box); } // (where 先月とくらべる stood before it, till 2026-12-17)
     const r = dt11Acwr();
     if (!r.enough) { box.hidden = true; box.replaceChildren(); return; }
     box.hidden = false;
@@ -54686,28 +54666,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // 1週間ぶんとくらべています。」: taken out at the user's call, 2026-12-10, tools/REMOVED.md)
   }
 
-  // ⑦ 歩数の目標の見直し: the 4 weeks to yesterday's average (14 days with 歩数 at least) against the goal (その4 ⑧'s): over it
-  // on 8 days in 10 and more, the next goal over the average; under 70% of it, the one under the average; made the goal at a
-  // press (元に戻す)
-  function dt14StepPlan() {
-    const goal = dt4StepGoal(), xs = Array.from({ length: 28 }, (_, i) => num(bd2Day(addDays(todayKey, -1 - i))?.steps)).filter((s) => s > 0);
-    if (xs.length < 14) return null;
-    const avg = Math.round(sum(xs, (s) => s) / xs.length), hit = xs.filter((s) => s >= goal).length / xs.length;
-    const up = hit >= 0.8 ? DT4_STEP_GOALS.find((g) => g > goal && g > avg - 500) : null, down = !up && avg < goal * 0.7 ? [...DT4_STEP_GOALS].reverse().find((g) => g <= Math.max(DT4_STEP_GOALS[0], avg)) : null;
-    return { goal, avg, days: xs.length, hit: Math.round(hit * 100), next: up || (down && down < goal ? down : null), dir: up ? "up" : down && down < goal ? "down" : "" };
-  }
-  function renderDt14Steps() {
-    let box = $("dt14Steps");
-    if (!box) { box = el("div", { class: "card pad dt14-steps", id: "dt14Steps", hidden: true }); ($("dt4Steps") || $("woBalance")).after(box); }
-    const r = dt14StepPlan();
-    if (!r) { box.hidden = true; box.replaceChildren(); return; }
-    box.hidden = false;
-    const set = (v) => { const was = settings.get("stepGoal"); act(() => settings.set("stepGoal", { steps: v, updatedAt: Date.now() })); flash(`歩数の目標を ${fmtN(v)} 歩にしました`, () => act(() => (was ? settings.set("stepGoal", { ...was, updatedAt: Date.now() }) : settings.remove("stepGoal")))); };
-    setChildren(box, el("div", { class: "card-head row-between" }, el("span", {}, "歩数の目標の見直し"), el("span", { class: "muted small" }, `この4週 ${r.days} 日`)),
-      el("p", { class: "sub" }, phrases([keepUnits(`平均 ${fmtN(r.avg)} 歩`), keepUnits(`目標（${fmtN(r.goal)} 歩）に届いた日 ${r.hit}%`)])),
-      el("p", { class: "sub dt14-steps-say" }, r.dir === "up" ? keepUnits(`よく届いています。目標を ${fmtN(r.next)} 歩に上げてみませんか。`) : r.dir === "down" ? keepUnits(`届かない日が多めです。まずは ${fmtN(r.next)} 歩にして、届く日をふやしましょう。`) : "いまの目標が、ちょうどいいくらいです。"),
-      r.next ? el("p", { class: "sub" }, el("button", { type: "button", class: "btn ghost sm", onclick: () => set(r.next) }, `${fmtN(r.next)} 歩にする`)) : null);
-  }
+  // ⑦ 歩数の目標の見直し (the 4 weeks to yesterday's 歩数 against the goal, and the goal made one up or down at a press):
+  // taken out at the user's call, 2026-12-17, tools/REMOVED.md, with its card. 歩数, and the goal (その4 ⑧'s, in 設定), kept as
+  // they are
 
   // ⑧ 見通しの変化: at the end of each of the 6 weeks to the day shown, the day the goal was seen to come then (the 4 weeks'
   // line up to then, as ① of からだ ①〜⑩ has it), and how far each moved from the week before
@@ -54774,7 +54735,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   function renderDt14Meal() { draw(renderDt14Salt); } // (① 食べすぎやすい日 and ② リセットプラン: taken out, 2026-12-17)
-  function renderDt14Wo() { draw(renderDt14Menu); draw(renderDt14Steps); } // (④'s card: taken out, 2026-11-27)
+  function renderDt14Wo() { draw(renderDt14Menu); } // (④'s card: taken out, 2026-11-27; ⑦'s, 2026-12-17)
   function renderDt14Body() { draw(renderDt14Fc); draw(renderDt14Fat); }
   dietFourteen = true;
 

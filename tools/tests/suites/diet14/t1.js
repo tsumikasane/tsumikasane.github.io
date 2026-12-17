@@ -40,13 +40,11 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   // (its words under the weeks, 今週の前の○週の平均 and メニューにある種目の…くらべています。: taken out at the user's call,
   // 2026-12-10, tools/REMOVED.md)
   ok(/9\/27〜 29% 50%/.test(r) && /今週 0% 0%/.test(r) && !/今週の前の|平均|メニューにある種目|くらべています/.test(r), "⑥ said, without its words under the weeks", r);
-  // ⑦ 歩数の目標の見直し: up to 9,000, then 10,000 asked (taken back with the message's 元に戻す till it was taken out at the
-  // user's call, 2026-12-02)
-  r = await txt(p, "#dt14Steps");
-  ok(/平均 9,321 歩・目標（8,000 歩）に届いた日 93% よく届いています。目標を 9,000 歩に上げてみませんか。/.test(r), "⑦ up", r);
-  await p.click('#dt14Steps button:has-text("9,000 歩にする")'); await p.waitForTimeout(400);
-  ok((await setting(p, "stepGoal"))?.steps === 9000 && /目標を 10,000 歩に上げてみませんか/.test(await txt(p, "#dt14Steps")), "⑦ made the goal, the next asked", await txt(p, "#dt14Steps"));
-  ok(await noUndo(p), "⑦ said, with no 元に戻す");
+  // ⑦ 歩数の目標の見直し: taken out at the user's call (2026-12-17, tools/REMOVED.md): no card, nor its words on 運動's page;
+  // 歩数 and the goal (8,000 歩, in 設定) kept as they were
+  r = await p.evaluate(() => document.getElementById("part-workout")?.innerText || "");
+  ok(!(await p.$("#dt14Steps, .dt14-steps")) && !/歩数の目標の見直し|上げてみませんか|歩にする|よく届いています/.test(r) && r.length > 0, "⑦ gone (nor anywhere on 運動)", r.slice(0, 120));
+  ok((await setting(p, "stepGoal"))?.steps === 8000, "⑦ the goal kept", await setting(p, "stepGoal"));
   // ④ 練習のペースの目安: taken out at the user's call (2026-11-27, tools/REMOVED.md): no card on 運動's page, nor its
   // もくじ's line; the 5 km pace it was made from kept (25:00 for 5 km), as その17 ⑥ ランの強さの配分 reads it
   // (運動's もくじ: taken out itself at the user's call, 2026-12-05, tools/REMOVED.md; the page's words looked at)
