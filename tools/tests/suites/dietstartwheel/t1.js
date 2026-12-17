@@ -4,8 +4,10 @@
 // day on wheels under it (each on the day, in the band),
 // nothing saved by opening; pressed again, shut; shut too as the gear opens. A wheel come to rest saves the day (はじめてから
 // counted from it), the wheels not drawn again; a day past today goes back to today, 2月30日 to 2月28日, the days it can't be
-// paler; the keys turn a wheel too. はずす (under the capsule while open, with a day set) takes the day away: 未設定, はじめてから from the first
-// weight's day. With none set the wheels start at the first weight's day, else today. はじめてから's 始めた日を決める: the
+// paler; the keys turn a wheel too. はずす (under the capsule while open, with a day set, taking the day away): taken out at
+// the user's call, 2026-12-17, tools/REMOVED.md: none, open or shut, the wheels straight under the capsule, a day set kept as
+// the wheels leave it. With none set (未設定, はじめてから from the first
+// weight's day) the wheels start at the first weight's day, else today. はじめてから's 始めた日を決める: the
 // gear, the capsule focused. The same day's calls (the words only): 「決めるまでは、最初に体重を記録した日（○月○日（○））から
 // 数えます。」 and, サイズと体型写真のお知らせ off, 「毎月決めた日に、サイズ（ウエストなど）を測って体型の写真を撮るよう、お知らせ
 // します。」 nowhere, their lines hidden, no gap left; 「からだの「はじめてから」を数えはじめる日です。」 (no weight): taken out at
@@ -45,7 +47,7 @@ const look = (p) => p.evaluate(() => {
   const lv = (l, b) => { const g = document.createRange(); g.selectNodeContents(l); const a = g.getBoundingClientRect(), r = b.getBoundingClientRect(); return Math.round(((a.top + a.bottom) - (r.top + r.bottom)) / 2); };
   return { head: form.previousElementSibling?.textContent.trim(), label: label?.textContent.trim(), labelFor: label?.htmlFor, dates: [...form.querySelectorAll("input")].filter(shown).length, value: document.getElementById("dt4Start").value,
     pill: { text: pill.textContent, aria: pill.getAttribute("aria-label"), open: pill.getAttribute("aria-expanded"), controls: pill.getAttribute("aria-controls"), cls: pill.className, shown: shown(pill) },
-    clear: shown(clear) ? clear.textContent : null, wheels: shown(pick) ? cols : null, empty: !pick.children.length, foot: shown(foot) ? foot.textContent : null,
+    clear: shown(clear) ? clear.textContent : null, gone: !clear && ![...form.querySelectorAll("button")].some((x) => x.textContent.trim() === "はずす") && !form.innerText.includes("はずす"), wheels: shown(pick) ? cols : null, empty: !pick.children.length, foot: shown(foot) ? foot.textContent : null,
     at: { form: rr(form), pill: rr(pill), clear: shown(clear) ? rr(clear) : null, wheel: rr(pick.querySelector(".wheel")) }, level: label ? lv(label, pill) : null,
     sheet: sheet.innerText.replace(/\s+/g, ""), focus: document.activeElement?.id ?? null, side: document.documentElement.scrollWidth - innerWidth, sheetSide: sheet.scrollWidth - sheet.clientWidth };
 });
@@ -74,16 +76,16 @@ const days = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => `${fr
   ok(s.head === "はじめた日" && s.label === "ダイエットを始めた日" && s.labelFor === "dt4StartPill" && s.dates === 0 && s.value === "2026-11-01", "1. はじめた日: ダイエットを始めた日 naming the capsule, no date field seen", s);
   ok(s.pill.shown && s.pill.cls === "when-pill" && s.pill.text === "2026/11/01" && s.pill.aria === "ダイエットを始めた日、2026/11/01" && s.pill.open === "false" && s.pill.controls === "dt4StartPick", "1. the capsule: 2026/11/01, shut", s.pill);
   ok(Math.abs(s.level) <= 2, "1. the label level with the capsule", s.level);
-  ok(s.wheels === null && s.empty && s.clear === null && s.foot === null, "1. no wheels, no はずす, no words under it", { wheels: s.wheels, clear: s.clear, foot: s.foot });
+  ok(s.wheels === null && s.empty && s.clear === null && s.gone && s.foot === null, "1. no wheels, no はずす, no words under it", { wheels: s.wheels, clear: s.clear, gone: s.gone, foot: s.foot });
 
-  // 2. pressed: 年・月・日 on wheels under it, each on 2026年 11月 1日, in the band; はずす under the capsule; nothing saved by
-  // opening
+  // 2. pressed: 年・月・日 on wheels under it, each on 2026年 11月 1日, in the band; no はずす (taken out 2026-12-17), the
+  // wheels straight under the capsule; nothing saved by opening
   await p.click("#dt4StartPill"); await wait(p, 600);
   s = await look(p);
   ok(s.pill.open === "true" && s.wheels?.length === 3 && J(s.wheels.map((c) => c.label)) === J(["年", "月", "日"]) && s.wheels.every((c) => c.role === "listbox"), "2. pressed: 年・月・日 on wheels", s.wheels);
   ok(J(s.wheels?.map((c) => c.on)) === J(["dt4StartY-2026", "dt4StartM-11", "dt4StartD-1"]) && s.wheels.every((c) => c.inBand), "2. each on 2026年 11月 1日, in the band", s.wheels);
-  ok(s.clear === "はずす" && s.at.clear.t >= s.at.pill.b && s.at.clear.l >= s.at.form.l && s.at.wheel?.t >= s.at.clear.b && s.at.wheel.l >= s.at.form.l && s.at.wheel.r <= s.at.form.r && Math.abs(s.level) <= 2 && s.side <= 0,
-    "2. はずす under the capsule, the wheels under them inside the form; the label level with the capsule", { at: s.at, level: s.level });
+  ok(s.clear === null && s.gone && s.at.wheel?.t >= s.at.pill.b && s.at.wheel.t - s.at.pill.b <= 16 && s.at.wheel.l >= s.at.form.l && s.at.wheel.r <= s.at.form.r && Math.abs(s.level) <= 2 && s.side <= 0,
+    "2. no はずす; the wheels straight under the capsule, inside the form; the label level with the capsule", { at: s.at, gone: s.gone, level: s.level });
   ok(J(await setting(p, "dietStart")) === J(START) && s.pill.text === "2026/11/01", "2. nothing saved by opening", await setting(p, "dietStart"));
 
   // 3. the day turned to 10日: 2026-11-10 kept, the capsule says 2026/11/10, the wheels as turned (not drawn again); no
@@ -129,32 +131,38 @@ const days = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => `${fr
   ok((await setting(p, "dietStart"))?.date === "2025-02-28" && s.pill.text === "2025/02/28" && s.wheels?.[0].on === "dt4StartY-2025" && s.wheels[0].inBand && J(s.wheels[2].off) === J(days(29, 31)),
     "6. the year's ↑: 2025/02/28", { set: await setting(p, "dietStart"), pill: s.pill.text, wheels: s.wheels });
 
-  // 7. はずす: the day taken away (none kept), 未設定, shut, the capsule focused; no 「決めるまでは、最初に体重を記録した日（…）
-  // から数えます。」, its line hidden. 完了: はじめてから from the first weight's day, 10月20日（火）, 46日目
-  await p.click("#dt4StartClear"); await wait(p, 500);
-  s = await look(p);
-  ok(!(await setting(p, "dietStart")) && s.value === "" && s.pill.text === "未設定" && s.pill.aria === "ダイエットを始めた日、未設定" && s.pill.open === "false" && s.wheels === null && s.empty && s.clear === null && s.focus === "dt4StartPill",
-    "7. はずす: none kept, 未設定, shut, the capsule focused", { set: await setting(p, "dietStart"), pill: s.pill, focus: s.focus });
-  ok(s.foot === null && !GONE.some((x) => s.sheet.includes(x)), "7. no 「決めるまでは、最初に体重を記録した日（…）から数えます。」, its line hidden", { foot: s.foot, gone: GONE.filter((x) => s.sheet.includes(x)) });
-  await p.click("#sheetDone"); await wait(p, 700);
-  c = await since(p);
-  ok(c && c.startsWith("はじめてから46日目") && c.includes("10月20日（火）から数えています。") && c.includes("始めた日を決める"), "7. はじめてから: from the first weight's day, 10月20日（火）, 46日目", c);
-
-  // 8. はじめてから's 始めた日を決める: the gear, the capsule (未設定) focused. Pressed: the wheels on the first weight's day,
-  // 2026年10月20日; no はずす (none set); nothing saved. Pressed again: shut, still none
-  await p.evaluate(() => [...document.querySelectorAll("#dt4Since button")].find((x) => x.textContent === "始めた日を決める")?.scrollIntoView({ block: "center" }));
-  await wait(p, 300);
-  await p.locator("#dt4Since button", { hasText: "始めた日を決める" }).click(); await wait(p, 900);
-  s = await look(p);
-  ok(s.focus === "dt4StartPill" && s.pill.text === "未設定" && s.pill.open === "false", "8. 始めた日を決める: the gear, the capsule focused", { focus: s.focus, pill: s.pill });
-  await p.click("#dt4StartPill"); await wait(p, 600);
-  s = await look(p);
-  ok(J(s.wheels?.map((c) => c.on)) === J(["dt4StartY-2026", "dt4StartM-10", "dt4StartD-20"]) && s.wheels.every((c) => c.inBand) && s.clear === null && s.pill.text === "未設定" && !(await setting(p, "dietStart")),
-    "8. pressed: on the first weight's day (2026年10月20日), no はずす, nothing saved", { wheels: s.wheels, clear: s.clear });
+  // 7. open with a day set: no はずす (taken out 2026-12-17); pressed again: shut, the day kept as the wheels left it
+  // (2025-02-28). 完了: はじめてから from 2025年2月28日（金）, 645日目
+  ok(s.wheels && s.clear === null && s.gone, "7. open with a day set: no はずす", { clear: s.clear, gone: s.gone });
   await p.click("#dt4StartPill"); await wait(p, 400);
   s = await look(p);
-  ok(s.wheels === null && s.pill.text === "未設定" && !(await setting(p, "dietStart")), "8. pressed again: shut, still none", s.pill);
-  ok(!p.errs.length && !p.real.length, "8. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
+  ok((await setting(p, "dietStart"))?.date === "2025-02-28" && s.value === "2025-02-28" && s.pill.text === "2025/02/28" && s.pill.open === "false" && s.wheels === null && s.clear === null && s.gone && s.foot === null,
+    "7. pressed again: shut, 2025-02-28 kept, still no はずす", { set: await setting(p, "dietStart"), pill: s.pill, gone: s.gone });
+  await p.click("#sheetDone"); await wait(p, 700);
+  c = await since(p);
+  ok(c && c.startsWith("はじめてから645日目") && c.includes("2025年2月28日（金）から数えています。") && c.includes("始めた日を変える"), "7. はじめてから: from 2025年2月28日（金）, 645日目", c);
+
+  // 8. none set (weights only): はじめてから from the first weight's day, 10月20日（火）, 46日目; its 始めた日を決める: the gear,
+  // the capsule (未設定, its words for a reader too) focused; no 「決めるまでは、最初に体重を記録した日（…）から数えます。」, its
+  // line hidden. Pressed: the wheels on the first weight's day, 2026年10月20日; no はずす; nothing saved. Pressed again: shut,
+  // still none
+  const n = await device(b, { weights: WEIGHTS });
+  c = await since(n);
+  ok(c && c.startsWith("はじめてから46日目") && c.includes("10月20日（火）から数えています。") && c.includes("始めた日を決める"), "8. none set: はじめてから from the first weight's day, 10月20日（火）, 46日目", c);
+  await n.evaluate(() => [...document.querySelectorAll("#dt4Since button")].find((x) => x.textContent === "始めた日を決める")?.scrollIntoView({ block: "center" }));
+  await wait(n, 300);
+  await n.locator("#dt4Since button", { hasText: "始めた日を決める" }).click(); await wait(n, 900);
+  s = await look(n);
+  ok(s.focus === "dt4StartPill" && s.pill.text === "未設定" && s.pill.aria === "ダイエットを始めた日、未設定" && s.pill.open === "false", "8. 始めた日を決める: the gear, the capsule focused", { focus: s.focus, pill: s.pill });
+  ok(s.foot === null && !GONE.some((x) => s.sheet.includes(x)), "8. no 「決めるまでは、最初に体重を記録した日（…）から数えます。」, its line hidden", { foot: s.foot, gone: GONE.filter((x) => s.sheet.includes(x)) });
+  await n.click("#dt4StartPill"); await wait(n, 600);
+  s = await look(n);
+  ok(J(s.wheels?.map((c) => c.on)) === J(["dt4StartY-2026", "dt4StartM-10", "dt4StartD-20"]) && s.wheels.every((c) => c.inBand) && s.clear === null && s.gone && s.pill.text === "未設定" && !(await setting(n, "dietStart")),
+    "8. pressed: on the first weight's day (2026年10月20日), no はずす, nothing saved", { wheels: s.wheels, clear: s.clear });
+  await n.click("#dt4StartPill"); await wait(n, 400);
+  s = await look(n);
+  ok(s.wheels === null && s.pill.text === "未設定" && !(await setting(n, "dietStart")), "8. pressed again: shut, still none", s.pill);
+  ok(![p, n].some((x) => x.errs.length || x.real.length), "8. no page errors, the real notification server never asked", [p, n].map((x) => ({ errs: x.errs, real: x.real })));
 
   // 9. no weight, no day: 未設定; 「からだの「はじめてから」を数えはじめる日です。」 (taken out at the user's call, 2026-12-10,
   // tools/REMOVED.md) nowhere, its line hidden, サイズの目標 straight under はじめた日 (no gap left); pressed, the wheels on
@@ -188,15 +196,15 @@ const days = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => `${fr
   ok(z.head === "サイズと体型写真のお知らせ" && !z.on && !z.foot.shown && z.foot.text === "", "10. サイズと体型写真のお知らせ off: no 「毎月決めた日に、…お知らせします。」, its line hidden", z);
   ok(z.next === "H3:基礎代謝の計算" && z.ref === "H3:メンテナンスカロリーの計算" && z.gap === z.refGap, "10. 基礎代謝の計算 straight under, no gap left", z);
 
-  // 11. 320 wide: open, はずす under the capsule, the wheels under them inside the form, each on 2026年 11月 1日; no sideways
-  // scroll
+  // 11. 320 wide: open, no はずす, the wheels straight under the capsule inside the form, each on 2026年 11月 1日; no
+  // sideways scroll
   const r = await device(b, { weights: WEIGHTS, settings: [START] }, { viewport: { width: 320, height: 700 } });
   await gear(r);
   await r.click("#dt4StartPill"); await wait(r, 600);
   s = await look(r);
   ok(J(s.wheels?.map((c) => c.on)) === J(["dt4StartY-2026", "dt4StartM-11", "dt4StartD-1"]) && s.wheels.every((c) => c.inBand), "11. 320 wide: each on 2026年 11月 1日, in the band", s.wheels);
-  ok(s.clear === "はずす" && s.at.clear.t >= s.at.pill.b && s.at.clear.l >= s.at.form.l && s.at.clear.r <= s.at.form.r && s.at.wheel?.t >= s.at.clear.b && s.at.wheel.l >= s.at.form.l && s.at.wheel.r <= s.at.form.r && s.at.pill.r <= s.at.form.r && s.side <= 0 && s.sheetSide <= 0,
-    "11. 320 wide: はずす under the capsule, the wheels under them inside the form; no sideways scroll", { at: s.at, side: s.side, sheetSide: s.sheetSide });
+  ok(s.clear === null && s.gone && s.at.wheel?.t >= s.at.pill.b && s.at.wheel.t - s.at.pill.b <= 16 && s.at.wheel.l >= s.at.form.l && s.at.wheel.r <= s.at.form.r && s.at.pill.r <= s.at.form.r && s.side <= 0 && s.sheetSide <= 0,
+    "11. 320 wide: no はずす, the wheels straight under the capsule inside the form; no sideways scroll", { at: s.at, side: s.side, sheetSide: s.sheetSide });
 
   // 12. no errors; the real notification server never asked
   ok([q, r].every((x) => !x.errs.length && !x.real.length), "12. no page errors, the real notification server never asked", [q, r].map((x) => ({ errs: x.errs, real: x.real })));

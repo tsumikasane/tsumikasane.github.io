@@ -2,8 +2,8 @@
 // ようなものを全部削除して」, 数字は○にしています, tools/REMOVED.md): each of the 16 is its ★ or ☆ and its name, nothing under it (no もらった, no
 // あと ○ 日・kg・km・回, nor 目標達成's 「7日平均が目標体重に届く」), and no room left where the words were. One had is yellow
 // with its ★ as before, and the count (1 / 16) kept; a new one is said (「バッジ「7日続けて」をもらいました」) and turns yellow
-// with its ★. A screen reader still hears whether it is had and how far, in its name. At 320px nothing out sideways; no
-// errors; the real notification server never asked
+// with its ★. A screen reader hears each by its name alone (「：もらった」「：○○（あと ○ 日）」 after it taken out at the
+// user's call, 2026-12-17, tools/REMOVED.md). At 320px nothing out sideways; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -61,9 +61,9 @@ async function open(p, data) {
   ok(c.head === "バッジ 1 / 16", "2. the count: 1 / 16", c.head);
   // 3. no room left where the words were
   ok(snug(c.items), "3. no room left under the names", c.items.map((x) => [x.name, Math.round(x.h), Math.round(x.inner), x.row]));
-  // 4. a screen reader still hears whether it is had and how far
-  ok(first.aria === "はじめの一歩：もらった" && c.items[1].aria === "7日続けて：体重を7日続けて記録（あと 4 日）" && c.items[2].aria === "30日続けて：体重を30日続けて記録（あと 27 日）",
-    "4. their names for a screen reader as they were", c.items.slice(0, 3).map((x) => x.aria));
+  // 4. a screen reader hears each by its name alone (no もらった, no あと ○ after it)
+  ok(c.items.every((x) => x.aria === x.name) && !c.items.some((x) => GONE.test(x.aria || "") || /：/.test(x.aria || "")),
+    "4. each read out by its name alone", c.items.slice(0, 3).map((x) => x.aria));
 
   // 5. a new one (7 days in a row, はじめの一歩 seen before): said, yellow with its ★, still nothing under it. (Put in and the
   // app opened once: it is said as the app starts, and kept as seen there)

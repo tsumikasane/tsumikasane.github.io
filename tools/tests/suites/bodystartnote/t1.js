@@ -1,8 +1,9 @@
 // からだ (the user's call, 2026-12-05: 「ダイエットのからだページの設定の「からだの「はじめてから」は、この日から数えます。空に
 // すると、最初に体重を記録した日からになります。」という文言を削除して」): with はじめた日 set, its words gone from the
 // gear's はじめた日 and their line hidden; the day held (on wheels since 2026-12-08, the capsule saying it), はじめてから
-// counting from it, as before. The day changed and taken away as before (a wheel turned, はずす): taken away, no words under
-// it either (「決めるまでは、最初に体重を記録した日（○月○日（○））から数えます。」 taken out at the user's call, 2026-12-08);
+// counting from it, as before. The day changed as before (a wheel turned). (はずす, which took it away: taken out at the
+// user's call, 2026-12-17, tools/REMOVED.md.) With none set, no words under it either (「決めるまでは、最初に体重を記録した日
+// （○月○日（○））から数えます。」 taken out at the user's call, 2026-12-08);
 // with no weight, 「からだの「はじめてから」を数えはじめる日です。」 taken out at the user's call too (2026-12-10): no words under
 // it then either, the line hidden. The day kept in 設定 (dietStart) as it was. No errors;
 // the real notification server never asked
@@ -63,16 +64,16 @@ async function turn(p, id) {
   s = await since(p);
   ok(s && s.startsWith("はじめてから25日目") && s.includes("11月10日（火）から数えています。"), "3. はじめてから: from 11月10日（火）, 25日目", s);
 
-  // 4. taken away (はずす): none kept; no words under it either (「決めるまでは、最初に体重を記録した日（10月20日（火））から
-  // 数えます。」 taken out 2026-12-08), the line hidden
-  await gear(p);
-  await p.click("#dt4StartPill"); await wait(p, 600); await p.click("#dt4StartClear"); await wait(p, 500);
-  g = await group(p);
-  ok(!(await setting(p, "dietStart")) && g.value === "" && g.pill === "未設定" && g.foot === null && g.footText === "" && !GONE.some((x) => g.sheet.includes(x)), "4. taken away: none kept, 未設定, no 「決めるまでは、最初に体重を記録した日（…）から数えます。」, its line hidden", { g, set: await setting(p, "dietStart") });
-  await p.click("#sheetDone"); await wait(p, 700);
-  s = await since(p);
+  // 4. none set (はずす, which took it away, taken out 2026-12-17): 未設定; no words under it either (「決めるまでは、最初に
+  // 体重を記録した日（10月20日（火））から数えます。」 taken out 2026-12-08), the line hidden
+  const n = await device(b, { weights: WEIGHTS });
+  await gear(n);
+  g = await group(n);
+  ok(!(await setting(n, "dietStart")) && g.value === "" && g.pill === "未設定" && g.foot === null && g.footText === "" && !GONE.some((x) => g.sheet.includes(x)), "4. none set: 未設定, no 「決めるまでは、最初に体重を記録した日（…）から数えます。」, its line hidden", { g, set: await setting(n, "dietStart") });
+  await n.click("#sheetDone"); await wait(n, 700);
+  s = await since(n);
   ok(s && s.startsWith("はじめてから46日目") && s.includes("10月20日（火）から数えています。") && s.includes("始めた日を決める"), "4. はじめてから: from the first weight's day (10月20日（火）)", s);
-  ok(!p.errs.length && !p.real.length, "4. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
+  ok(![p, n].some((x) => x.errs.length || x.real.length), "4. no page errors, the real notification server never asked", [p, n].map((x) => ({ errs: x.errs, real: x.real })));
 
   // 5. はじめた日 set and only opened: kept as it was
   const q = await device(b, { weights: WEIGHTS, settings: [START] });

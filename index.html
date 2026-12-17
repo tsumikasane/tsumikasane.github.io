@@ -9540,8 +9540,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <label class="flabel" for="dt4StartPill">ダイエットを始めた日</label>
           <!-- on wheels (the user's call, 2026-12-08: 「ダイエットを始めた日の日にち設定ボタンをドラムロール式にして」): a grey
                capsule saying the day as the pages' day buttons do (2026/11/01), its year, month and day on wheels under it at
-               a press; はずす under it while they are open; the field hidden, still the setting's -->
-          <div class="ffield below"><input type="date" id="dt4Start" hidden><button type="button" class="when-pill" id="dt4StartPill" aria-expanded="false" aria-controls="dt4StartPick"></button><button type="button" class="link-btn" id="dt4StartClear" hidden>はずす</button></div>
+               a press; the field hidden, still the setting's. (はずす under it while they were open, taking the day away: taken
+               out at the user's call, 2026-12-17, tools/REMOVED.md; the day still changed on the wheels, a day set kept) -->
+          <div class="ffield below"><input type="date" id="dt4Start" hidden><button type="button" class="when-pill" id="dt4StartPill" aria-expanded="false" aria-controls="dt4StartPick"></button></div>
           <div class="wo-pick" id="dt4StartPick" hidden></div>
         </form>
         <p class="group-foot" id="dt4StartFoot"></p>
@@ -25129,7 +25130,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月17日 21:31"; // deecb928 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月17日 21:43"; // 6de36b1e (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -52609,15 +52610,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // that opens the year, the month and the day on wheels under its row and closes them at another press. The wheels as ルーティーン's day picker has them: no day past
   // today (one that comes to rest past it goes back to today, 2月30日 to the month's last, those days paler). A turn that
   // comes to rest puts the day in the field (hidden, still the setting's: saved at its change, as before); with none set
-  // they start at the day it is counted from (the first weight's, else today), nothing set by opening them. はずす under
-  // the capsule while they are open takes the day away, as emptying the field did
+  // they start at the day it is counted from (the first weight's, else today), nothing set by opening them. (はずす under
+  // the capsule while they were open, taking the day away: taken out at the user's call, 2026-12-17, tools/REMOVED.md)
   let dt4StartOpen = false;
   function syncDt4StartPill() {
     const v = $("dt4Start").value, pill = $("dt4StartPill"), p = $("dt4StartPick"), words = v ? v.replaceAll("-", "/") : "未設定";
     pill.textContent = words;
     pill.setAttribute("aria-label", `ダイエットを始めた日、${words}`);
     pill.setAttribute("aria-expanded", String(dt4StartOpen));
-    $("dt4StartClear").hidden = !(dt4StartOpen && v);
     if (!dt4StartOpen) { if (!p.hidden) { p.hidden = true; p.replaceChildren(); delete p.dataset.v; } return; }
     p.hidden = false;
     if (p.dataset.v !== v) drawDt4StartWheels(p);
@@ -52656,12 +52656,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     dt4StartOpen = !dt4StartOpen; syncDt4StartPill();
     if (dt4StartOpen) $("dt4StartPick").scrollIntoView({ block: "nearest", behavior: reduceMotion.matches ? "auto" : "smooth" });
   });
-  $("dt4StartClear").addEventListener("click", () => {
-    const f = $("dt4Start");
-    dt4StartOpen = false;
-    f.value = ""; f.dispatchEvent(new Event("change", { bubbles: true }));
-    syncDt4StartPill(); $("dt4StartPill").focus();
-  });
+  // (はずす's press, the day taken away and the capsule focused: taken out with it, 2026-12-17)
   $("dt4Start").addEventListener("change", (ev) => {
     const v = ev.target.value;
     if (v === "") { if (settings.get("dietStart")) act(() => settings.remove("dietStart")); return; }
@@ -53648,8 +53643,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const any = weights.items.length || meals.items.length || workouts.items.length || bodyDays.items.length;
     if ((!seenSet && any) || fresh.length) setTimeout(() => act(() => settings.set("dietBadgesSeen", { ids: [...new Set([...seen, ...got.map((b) => b.id)])], updatedAt: Date.now() })), 0);
     if (fresh.length && !dt9BadgeSaid.has(fresh.map((b) => b.id).join())) { dt9BadgeSaid.add(fresh.map((b) => b.id).join()); setTimeout(celebrate, 150); flash(`バッジ「${fresh.map((b) => b.name).join("」「")}」をもらいました`); }
+    // (each read out by its name alone: 「：もらった」 and 「：○○（あと ○ 日）」 after it taken out at the user's call, 2026-12-17,
+    // tools/REMOVED.md, 数字は○にしています)
     setChildren(box, el("div", { class: "card-head row-between" }, el("span", {}, "バッジ"), el("span", { class: "num" }, `${got.length} / ${list.length}`)),
-      el("ul", { class: "dt9-badge-grid" }, list.map((b) => el("li", { class: b.ok ? "ok" : "", "aria-label": `${b.name}：${b.ok ? "もらった" : `${b.word}（あと ${b.unit === "kg" || b.unit === "km" ? fmtNum(b.left) : Math.ceil(b.left)} ${b.unit}）`}` },
+      el("ul", { class: "dt9-badge-grid" }, list.map((b) => el("li", { class: b.ok ? "ok" : "", "aria-label": b.name },
         el("span", { class: "dt9-badge-ic", "aria-hidden": "true" }, b.ok ? "★" : "☆"), el("span", { class: "dt9-badge-name" }, b.name)))));
   }
 
