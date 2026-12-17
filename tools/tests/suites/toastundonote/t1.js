@@ -3,7 +3,8 @@
 // every case. A ToDo's sheet saved (保存しました, as on the user's screen), a ToDo deleted, one checked off and unchecked in
 // 完了, a plan deleted in the day sheet (there, then on the page once the sheet closes): the message shows, alone, and what
 // was done stays done.
-// A message's other buttons stay (リストをしまう, a list all done: shown, and it works); ToDo's その他 has no さっきの操作
+// A list all done: its message stays, with no button (its リストをしまう taken out at the user's call, 2026-12-17: the list
+// stays out); ToDo's その他 has no さっきの操作
 // (taken out at the user's call, 2026-12-06: 「Todoのその他の「さっきの操作（○）」機能を削除して」, 数字は○にしています); no errors
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
@@ -71,13 +72,12 @@ const data = () => ({
   await p.evaluate(() => document.querySelector('#todoParts button[data-part="open"]').click()); await p.waitForTimeout(500);
   await p.waitForTimeout(6500);
 
-  // 5. the last of a list done: 「ぜんぶ終えました」 with its リストをしまう still there, and it works
+  // 5. the last of a list done: 「ぜんぶ終えました」, alone (its リストをしまう taken out, 2026-12-17); the list stays out
   await p.click('#todoList [data-check="l1c"]'); await p.waitForTimeout(1500);
   m = await msg(p);
-  ok(!!m && m.text.includes("「旅行の準備」のToDoを、ぜんぶ終えました") && m.buttons.length === 1 && m.buttons[0] === "リストをしまう" && !m.text.includes("元に戻す"), "5a. a list all done: リストをしまう still there (no 元に戻す)", m);
-  await p.locator("#status button", { hasText: "リストをしまう" }).click(); await p.waitForTimeout(700);
+  ok(!!m && m.text.includes("「旅行の準備」のToDoを、ぜんぶ終えました") && m.buttons.length === 0 && !m.text.includes("元に戻す") && !m.text.includes("リストをしまう"), "5a. a list all done: said, with no button", m);
   const l1 = (await ls(p, "todoLists")).find((l) => l.id === "l1");
-  ok(!!l1?.archived, "5b. リストをしまう: the list put away", l1);
+  ok(!!l1 && !l1.archived, "5b. the list not put away", l1);
   await p.waitForTimeout(6500);
 
   // 6. a plan deleted in the day sheet: said there, alone; on the page as the sheet closes, still alone; gone

@@ -1,6 +1,6 @@
 // ToDo (the user's call, 2026-12-09: 「Todoの「やったこととして記録」機能を削除して」): the new ToDo's sheet has no
-// 「やったこととして記録」 under the name, before a name is typed or after, opened by ＋ or by その他's 「やったことを記録」
-// (kept: it opens the new ToDo). 追加 puts the ToDo in to do, as ever: said so, in すべて, not in 完了. Kept: the ToDos
+// 「やったこととして記録」 under the name, before a name is typed or after, opened by ＋ (その他's 「やったことを記録」: taken
+// out at the user's call, 2026-12-17: none there). 追加 puts the ToDo in to do, as ever: said so, in すべて, not in 完了. Kept: the ToDos
 // done before (those it put in were done ToDos like these), in 完了. できることの一覧 has no やったこととして記録 row, the
 // rows beside it kept. No sideways scroll at 320 wide; no errors; the real notification server never asked
 // (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
@@ -70,17 +70,10 @@ async function device(b, width = 393) {
   ok((await ids(p)) === "d" && (await ls(p, "todos")).find((t) => t.id === "d")?.done === true, "4. 完了: 母に電話 (done before) kept there; 切符を買う not", await ids(p));
   await part(p, "open");
 
-  // 5. その他's 「やったことを記録」 kept: it opens the new ToDo, none there before or after a name is typed
+  // 5. その他's 「やったことを記録」: taken out too, at the user's call (2026-12-17, tools/REMOVED.md); ＋ opens the new ToDo, as above
   const m = await items(p);
-  ok(m.includes("やったことを記録") && !m.some((t) => t.includes(GONE)), "5. その他: 「やったことを記録」 kept", m);
-  await p.locator("#todoMenuGroup button", { hasText: "やったことを記録" }).first().click(); await wait(p, 800);
-  s = await sheet(p);
-  ok(s.up && s.name === "" && !s.row && !s.said, "5. it opens the new ToDo: no やったこととして記録 there", s);
-  await p.fill("#todoText", "保険証を用意する"); await wait(p, 300);
-  s = await sheet(p);
-  ok(s.up && !s.row && !s.said && s.save === "追加", "5. a name typed there: none either", s);
-  await p.fill("#todoText", ""); await wait(p, 200);
-  await close(p);
+  ok(m.length > 0 && !m.includes("やったことを記録") && !m.some((t) => t.includes(GONE)), "5. その他: no 「やったことを記録」", m);
+  await p.click("#todoMenuNo"); await wait(p, 400);
 
   // 6. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   ok(!p.errs.length && !p.real.length, "6. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });

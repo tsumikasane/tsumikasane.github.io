@@ -187,7 +187,7 @@ async function open(b, when, o = {}) {
 
   // ---- ⑦ 並べ替えと色, ⑧ しまう (the lists in ToDo's 編集 — their ↑↓, colour, しまう and 戻す — taken out at the user's
   // call, 2026-12-09, tools/REMOVED.md: 編集 without them; an order, a colour, a list put away or back, given elsewhere
-  // (here through the insides, as from another device; しまう as ぜんぶ終えました's リストをしまう does), still kept and shown)
+  // (here through the insides, as from another device), still kept and shown)
   ok((await tabs(p)).join() === "ぜんぶ,大学,持ち物,バイト", "⑦⑧ the tabs (not 前期の授業)", await tabs(p));
   await p.click("#todoSettings"); await p.waitForTimeout(800);
   ok(await p.evaluate(() => !document.getElementById("todoListRows") && !document.getElementById("todoListAdd") && !document.querySelector(".td8-list-row, .td8-shelf-head, .td8-shelve, .td8-unshelve")
@@ -195,8 +195,9 @@ async function open(b, when, o = {}) {
   await p.click("#sheetDone"); await p.waitForTimeout(500);
   await W(p, "list", "l-pack", { order: 0 }); await W(p, "list", "l-uni", { order: 1, color: "blue" }); await W(p, "list", "l-job", { order: 2 }); await p.waitForTimeout(400);
   ok((await W(p, "lists")).map((l) => l.name).join() === "持ち物,大学,バイト,前期の授業" && (await W(p, "lists")).find((l) => l.id === "l-uni").color === "blue", "⑦ an order and a colour given: kept", await W(p, "lists"));
-  await W(p, "shelve", "l-job", true); await p.waitForTimeout(600);
-  ok((await W(p, "lists")).find((l) => l.id === "l-job").archived && (await status(p)).includes("リスト「バイト」をしまいました。まだのToDo1件も"), "⑧ しまう", await status(p));
+  // (しまう itself, and ぜんぶ終えました's リストをしまう, taken out at the user's call, 2026-12-17: a list put away before stays put away)
+  await W(p, "list", "l-job", { archived: true, archivedAt: Date.parse("2026-11-11T09:00:00+09:00") }); await p.waitForTimeout(600);
+  ok((await W(p, "lists")).find((l) => l.id === "l-job").archived, "⑧ put away (given elsewhere)");
   await W(p, "list", "l-old", { archived: undefined, archivedAt: undefined }); await p.waitForTimeout(600);
   ok(!(await W(p, "lists")).find((l) => l.id === "l-old").archived, "⑧ back (given elsewhere)");
   ok((await tabs(p)).join() === "ぜんぶ,持ち物,大学,前期の授業", "⑦⑧ the tabs now", await tabs(p));

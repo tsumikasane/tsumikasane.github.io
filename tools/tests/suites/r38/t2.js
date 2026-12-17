@@ -73,7 +73,8 @@ async function open(b, when, data = D.all(), o = {}) {
   const nl = (await W(p, "lists")).filter((l) => !l.archived).pop();
   ok(nl?.name === "新しいリスト" && (await W(p, "tab")) === nl.id && await p.evaluate(() => document.querySelector('#todoTabs [aria-pressed="true"]')?.textContent.startsWith("新しいリスト")), "⑦ a new one last, its tab showing", (await W(p, "lists")).map((l) => l.name));
   await p.locator("#todoTabs button", { hasText: "バイト" }).click(); await p.waitForTimeout(400);
-  await W(p, "shelve", "l-job", true); await p.waitForTimeout(500);
+  // (put away as from another device: しまう itself taken out at the user's call, 2026-12-17, tools/REMOVED.md)
+  await W(p, "list", "l-job", { archived: true, archivedAt: Date.now() }); await p.waitForTimeout(500);
   ok((await W(p, "tab")) === "" && await p.evaluate(() => document.querySelector('#todoTabs [aria-pressed="true"]')?.textContent.startsWith("ぜんぶ")), "⑧ the tab showing put away: ぜんぶ");
   const al = await W(p, "alarms", at("2026-11-11", "08:40"));
   ok(!al.some((a) => /old2/.test(a.tag)) && (await W(p, "dueCount")) >= 0, "⑧ no お知らせ for one put away (前期の授業)");

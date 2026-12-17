@@ -3966,7 +3966,6 @@ ul.list.td20-time > li { display: grid; grid-template-columns: minmax(0, 7em) mi
 .swipe-act.td16-act-d7, .swipe-act.td16-act-wkend { background: var(--f-weight); }
 .swipe-act.td16-act-some { background: var(--muted); }
 .swipe-act.td16-act-today { background: var(--c-meal); }
-.swipe-act.td16-act-free { background: var(--f-todo); }
 .swipe-act.td16-act-del { background: var(--warn); }
 .ask-field.td16-words { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
 .td16-words-say { grid-column: 1 / -1; margin: 0; font-size: var(--t-sub); color: var(--muted); }
@@ -12616,7 +12615,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       todoEleven ? td11HoldItems(t, item) : null, // (その11 ⑦ 売り場を変える)
       todoTwelve ? td12HoldItems(t, item) : null, // (その12 ① 固定, ⑧ 関連)
       todoThirteen ? td13HoldItems(t, item) : null, // (その13 ① 時間をおいて知らせる, ② 送る, ③ ひみつ, ⑩ 名前を分ける)
-      todoFourteen ? td14HoldItems(t, item) : null, // (その14 ⑥ やった時間を足す, ⑦ 空いている日, ⑩ もう一度やる)
+      todoFourteen ? td14HoldItems(t, item) : null, // (その14 ⑥ やった時間を足す, ⑩ もう一度やる; ⑦ 空いている日: gone, 2026-12-17)
       todoFifteen ? td15HoldItems(t, item) : null, // (その15 ⑩ つづきを追加)
       todoSixteen ? td16HoldItems(t, item) : null, // (その16 ⑥ 期限を文字で, ③ バイトの前, ⑩ 頼まれごと)
       todoEighteen ? td18HoldItems(t, item) : null, // (その18 ① はかる)
@@ -25282,7 +25281,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月17日 16:34"; // b17ada39 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月17日 16:59"; // 77f801d6 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -42751,7 +42750,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // (⑨ やったこととして記録: from the new ToDo's sheet, what was done put in as done at once. Taken out at the user's call,
-  // 2026-12-09, tools/REMOVED.md; the ToDos so put in kept, done. その他's やったことを記録 kept: it opens the new ToDo)
+  // 2026-12-09, tools/REMOVED.md; the ToDos so put in kept, done. その他's やったことを記録, which opened the new ToDo, taken
+  // out too, at the user's call, 2026-12-17, tools/REMOVED.md)
   // ④⑤⑥ read from the new ToDo's form
   function td4NewRead() {
     const shop = td4ShopOn(todoListChoice);
@@ -42812,7 +42812,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function td4MoreItems(item) {
     const n = td4DoneOn(todayKey).length, l = todoTab && todoLists.get(todoTab);
     return [item("すき間時間でできるToDo", () => { td4GapMins = null; openTdPanel("gap", false); }),
-      item("やったことを記録", () => { openNewTodo(false); }),
       n ? item(`きょう終えたToDoを日記に書き足す（${n} 件）`, () => td4JnToday()) : null,
       l && !(todoFive && td5CheckOn(l.id)) ? item(td4ShopOn(l.id) ? "買い物リストをやめる" : `「${clip(l.name, 12)}」を買い物リストにする`, () => td4SetShop(l.id, !td4ShopOn(l.id))) : null];
   }
@@ -44522,17 +44521,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // the counts and the お知らせ (found when looked for, under しまったリスト); 戻す brought it all back. (The lists in
   // ToDo's 編集 — each one's name, colour, ↑↓ and しまう, しまったリスト with 戻す — taken out at the user's call,
   // 2026-12-09, tools/REMOVED.md: the order and colours given before kept, the tabs still in that order with those dots;
-  // a list put away elsewhere, from 使っていないリスト・ラベル or ぜんぶ終えました's リストをしまう, stays put away)
+  // a list put away before, from 使っていないリスト・ラベル's しまう or ぜんぶ終えました's リストをしまう, stays put away. Those
+  // two, the last ways in, taken out at the user's call, 2026-12-17, tools/REMOVED.md, td8Shelve with them)
   const td8Ord = (l) => (Number.isFinite(l.order) ? l.order : 1e9);
   const td8Lists = () => sortedTodoLists().filter((l) => !l.archived);
   function td8TabDot(id) { const l = id && todoLists.get(id); return l?.color ? el("span", { class: "td8-dot", style: labelStyle(l), "aria-hidden": "true" }) : null; }
-  function td8Shelve(l, on) {
-    const n = todos.items.filter((t) => t.listId === l.id && !t.done).length;
-    const set = (v) => act(() => todoLists.update(l.id, v ? { archived: true, archivedAt: Date.now() } : { archived: undefined, archivedAt: undefined }));
-    set(on);
-    if (on && todoTab === l.id) setTodoTab("");
-    flash(on ? `リスト「${clip(l.name, 20)}」をしまいました` + (n ? `。まだのToDo ${n} 件も、一覧とお知らせから外れます` : "") : `リスト「${clip(l.name, 20)}」を戻しました`, () => set(!on));
-  }
 
   // ⑨ 自分の絞り込み: a filter of one's own, its conditions together (a list, a label, a 期限, how long it takes; 重要だけ
   // taken off with 重要, 2026-11-23),
@@ -46162,42 +46155,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     flash(`「${clip(td14Name(x), 24)}」にやった時間を ${durText(m)}足しました（合わせて ${durText(total)}）`, () => act(() => todos.update(x.id, { focus: was })));
   }
 
-  // ⑦ 空いている日に入れる (a row's menu): the three days with the least on them, from today (tomorrow after 18時, or its
-  // 開始日) to its 締め切り, its 期限 when that is a few days off, or two weeks on: the other ToDos due then (30 minutes
-  // for one that doesn't say how long), plans (an all-day one as 4 hours) and バイト; the one picked is its 期限 (with
-  // 元に戻す). Not the day it is due on already
-  const td14Min = (hm) => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3));
-  function td14Load(d, selfId) {
-    const xs = todos.items.filter((x) => !x.done && x.id !== selfId && x.due === d && typeof x.text === "string");
-    let plans = [], works = [];
-    try { plans = turnsByDay(d, d).get(d) || []; } catch {}
-    try { works = shiftsByDay(d, d).get(d) || []; } catch {}
-    const planMin = (p) => { const e = p.e; if (!isHm(e.time) || p.days > 1) return 240; const s = td14Min(e.time), end = isHm(e.endTime) ? td14Min(e.endTime) : s + 60; return Math.max(30, end - s); };
-    const mins = sum(xs, (x) => (num(x.mins) > 0 ? num(x.mins) : 30)) + sum(plans, planMin) + sum(works, (w) => Math.max(0, Math.min(w.end, 1440) - w.s));
-    return { d, mins, n: xs.length, plans: plans.length, works: works.length };
-  }
-  function td14FreeDays(t) {
-    const first = new Date().getHours() >= 18 ? addDays(todayKey, 1) : todayKey, from = isDay(t.start || "") && t.start > first ? t.start : first;
-    const to = isDay(t.due || "") && t.due > addDays(from, 2) ? t.due : addDays(from, 13);
-    const out = [];
-    for (let d = from; d <= to && out.length < 62; d = addDays(d, 1)) if (d !== t.due) out.push(td14Load(d, t.id));
-    return out.sort((a, b) => a.mins - b.mins || a.d.localeCompare(b.d)).slice(0, 3);
-  }
-  function td14FreeWords(x) {
-    return [x.n ? `ToDo ${x.n} 件` : "", x.plans ? `予定 ${x.plans} 件` : "", x.works ? "バイト" : ""].filter(Boolean).join("・") || "ToDoも予定もなし";
-  }
-  function td14FreeAsk(t) {
-    const days = td14FreeDays(t);
-    if (!days.length) { flash("入れられる日がありません"); return; }
-    tdAsk(`「${clip(td14Name(t), 24)}」を入れる日（ToDoと予定が少ない順）`, days.map((x) => [`${relLabel(x.d) ? relLabel(x.d) + " " : ""}${fmtDay(x.d)}：${td14FreeWords(x)}`, () => td14PutDay(t, x.d)]));
-  }
-  function td14PutDay(t, d) {
-    const x = todos.get(t.id);
-    if (!x || x.done) return;
-    const undo = tdUndoOf([x]);
-    act(() => todos.update(x.id, tdDuePatch(x, d)));
-    flash(`「${clip(td14Name(x), 30)}」の期限を${relLabel(d) || fmtDay(d)}にしました`, undo);
-  }
+  // (⑦ 空いている日に入れる (a row's menu, and a left swipe's button): the three days with the least on them, its 期限 the
+  // one picked. Taken out at the user's call, 2026-12-17, tools/REMOVED.md; a 空いている日 picked for a swipe's button
+  // stays in the account, read as none)
 
   // ⑧ きょうやったことを送る (その他, once one is done today): the day's done ones in the order they were done (with the
   // time spent on each, as far as it is known) and those for tomorrow, as words for another app; ひみつ ones as such
@@ -46267,7 +46227,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // a row's menu, その他, the panel and its title, the guide
   function td14HoldItems(t, item) {
     return [item("やった時間を足す", () => td14TimeAsk(t)),
-      t.done ? null : item("空いている日に入れる", () => td14FreeAsk(t)),
       t.done && !t.next ? item("もう一度やる", () => td14AgainAsk(t)) : null];
   }
   function td14MoreItems(item) {
@@ -46536,10 +46495,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // user's call, 2026-11-21, ⑨ at the user's call, 2026-12-10 (tools/REMOVED.md). Function declarations and var, as the page may draw before this runs ----------
   var todoSixteen = false;
   // kept with the account (td16): ④ the left swipe's three buttons
-  const TD16_ACTS = [["d0", "きょう"], ["d1", "あした"], ["wkend", "週末"], ["some", "いつかやる"], ["today", "きょうやる"], ["free", "空いている日"], ["del", "削除"]];
+  const TD16_ACTS = [["d0", "きょう"], ["d1", "あした"], ["wkend", "週末"], ["some", "いつかやる"], ["today", "きょうやる"], ["del", "削除"]]; // (空いている日 taken out: the user's call, 2026-12-17)
   const TD16_SWIPE0 = ["d0", "d1", ""]; // (来週 taken out: the user's call, 2026-11-18)
   function td16Set() {
-    const v = settings.get("td16") || {}, ok = (k) => TD16_ACTS.some(([x]) => x === k), was = Array.isArray(v.swipe) ? v.swipe.map((k) => (k === "d7" || k === "flag" ? "" : k)) : null; // (a 来週 or 重要 picked before: none)
+    const v = settings.get("td16") || {}, ok = (k) => TD16_ACTS.some(([x]) => x === k), was = Array.isArray(v.swipe) ? v.swipe.map((k) => (k === "d7" || k === "flag" || k === "free" ? "" : k)) : null; // (a 来週, 重要 or 空いている日 picked before: none)
     const sw = was && was.length === 3 && was.every((k) => k === "" || ok(k)) ? was : TD16_SWIPE0;
     return { swipe: sw };
   }
@@ -46626,7 +46585,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ④ 左スワイプのボタン (編集): the three buttons behind a row swiped left, each one of きょう・あした・週末・いつかやる・
-  // きょうやる・空いている日・削除 (or none); きょう・あした at first (来週 taken out: the user's call, 2026-11-18). One that means nothing
+  // きょうやる・削除 (or none); きょう・あした at first (来週 taken out: the user's call, 2026-11-18; 空いている日, 2026-12-17). One that means nothing
   // for the row is left out
   function td16Act(k, t) {
     const name = oneLine(t.text), sk = (n, w) => el("button", { type: "button", class: `swipe-act td16-act-${k}`, "aria-label": `「${name}」${w}` }, n);
@@ -46636,7 +46595,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (k === "wkend") { const d = td11QuickDay("wkend"); return t.due === d ? null : Object.assign(sk("週末", "を週末に移す"), { onclick: () => putOff(t, daysBetween(todayKey, d)) }); }
     if (k === "some") return todoEight && !t.repeat ? Object.assign(sk("いつか", "をいつかやるに移す"), { onclick: () => td8SetSome(t, true) }) : null;
     if (k === "today") return Object.assign(sk(tdToday(t) ? "外す" : "きょうやる", tdToday(t) ? "をきょうやるから外す" : "をきょうやるに入れる"), { onclick: () => tdSetToday(t, !tdToday(t)) });
-    if (k === "free") return todoFourteen ? Object.assign(sk("空いている日", "を空いている日に入れる"), { onclick: () => { closeRow(); td14FreeAsk(t); } }) : null;
     if (k === "del") return Object.assign(sk("削除", "を削除"), { onclick: () => { closeRow(); removeWithUndo(todos, t.id); } });
     return null;
   }
@@ -46675,7 +46633,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ⑦ リストをぜんぶ終えたら: the last ToDo still to do in a list of three or more done (not a checklist or a 買い物リスト,
-  // which begin again): 紙ふぶき, and しまう a press away; once for a list for the day (this device)
+  // which begin again): 紙ふぶき and its words; once for a list for the day (this device). (Its リストをしまう, the list
+  // put away a press away: taken out at the user's call, 2026-12-17, tools/REMOVED.md)
   const TD16_DONE = LS_PREFIX + "td16Done";
   function td16ListCheck(id) {
     const x = todos.get(id), l = x && todoListOf(x);
@@ -46686,7 +46645,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (seen[l.id] === todayKey) return;
     lsJsonPut(TD16_DONE, { ...seen, [l.id]: todayKey });
     celebrate();
-    flash(`「${clip(l.name, 20)}」のToDoを、ぜんぶ終えました！`, todoEight ? () => td8Shelve(todoLists.get(l.id) || l, true) : null, 8000, "リストをしまう");
+    flash(`「${clip(l.name, 20)}」のToDoを、ぜんぶ終えました！`, null, 8000);
   }
   const td16ToggleBase = toggleTodo;
   toggleTodo = function (t) { const r = td16ToggleBase(t); if (todoSixteen && t && !t.done) setTimeout(() => td16ListCheck(t.id), 900); return r; };
@@ -49073,7 +49032,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ⑦ 使っていないリスト・ラベル (その他, while there are some): lists with nothing to do and nothing added or done for 30
-  // days (not 買い物リスト nor checklists), to put away; labels no ToDo has, to delete; each with 元に戻す
+  // days (not 買い物リスト nor checklists), shown; labels no ToDo has, to delete. (The lists' しまう: taken out at the
+  // user's call, 2026-12-17, tools/REMOVED.md; a list put away before stays put away)
   function td24Idle() {
     const cut = Date.now() - 30 * 864e5, lists = [], labels = [];
     for (const l of todoLists.items) {
@@ -49086,20 +49046,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const b of todoLabels.items) if (b && typeof b.name === "string" && !todos.items.some((t) => t.labelId === b.id)) labels.push(b);
     return { lists, labels };
   }
-  function td24PutAway(id) {
-    const l = todoLists.get(id);
-    if (!l) return;
-    act(() => todoLists.update(id, { archived: true, archivedAt: Date.now() }));
-    flash(`「${clip(l.name, 16)}」をしまいました`, () => act(() => todoLists.update(id, { archived: undefined, archivedAt: undefined }))); // (（リストの編集から戻せます）: gone with them, 2026-12-09)
-  }
   function renderTd24Idle() {
     const { lists, labels } = td24Idle(), body = $("tdPanelBody");
     if (!lists.length && !labels.length) { setChildren(body, el("div", { class: "card empty" }, "使っていないリスト・ラベルはありません。")); return; }
     const ago = (x) => { const at = Math.max(num(x.l.createdAt), ...todos.items.filter((t) => t.listId === x.l.id).map((t) => Math.max(num(t.createdAt), num(t.doneAt)))); return at > 0 ? `${daysBetween(ymd(new Date(at)), todayKey)} 日前から動きなし` : "動きなし"; };
     setChildren(body, el("p", { class: "group-foot td-panel-lead" }, "しばらく使っていないリストと、どのToDoにも付いていないラベルです。"),
       lists.length ? [el("h3", { class: "group-head" }, "リスト（30日まだのToDoがない）"), el("ul", { class: "list card td24-idle" }, lists.map((x) => el("li", {},
-        el("span", { class: "body" }, el("span", { class: "text" }, x.l.name), el("span", { class: "sub" }, keepUnits(`${x.n ? `完了 ${x.n} 件・` : "ToDoなし・"}${ago(x)}`))),
-        el("button", { type: "button", class: "chip-btn", onclick: () => td24PutAway(x.l.id) }, "しまう"))))] : null,
+        el("span", { class: "body" }, el("span", { class: "text" }, x.l.name), el("span", { class: "sub" }, keepUnits(`${x.n ? `完了 ${x.n} 件・` : "ToDoなし・"}${ago(x)}`))))))] : null,
       labels.length ? [el("h3", { class: "group-head" }, "ラベル（どのToDoにもない）"), el("ul", { class: "list card td24-idle" }, labels.map((b) => el("li", {},
         el("span", { class: "body" }, el("span", { class: "text" }, b.name)),
         el("button", { type: "button", class: "chip-btn", onclick: () => removeWithUndo(todoLabels, b.id, `ラベル「${clip(b.name, 16)}」を削除しました`) }, "削除"))))] : null);

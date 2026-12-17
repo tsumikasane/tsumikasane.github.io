@@ -124,18 +124,11 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok((await todo(p, "c")).focus === 90, "⑥ and an hour more", await todo(p, "c"));
   ok(await noUndo(p), "⑥ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
-  // ---- ⑦ 空いている日に入れる
-  const fr = await W(p, "free", "f");
-  const loads = [];
-  for (let i = 0; i < 14; i++) { const d = new Date(Date.parse("2026-11-11T12:00:00+09:00") + i * 864e5).toISOString().slice(0, 10); if (d !== "2026-11-13") loads.push([d, await W(p, "load", d, "f")]); }
-  const least = Math.min(...loads.map((x) => x[1]));
-  ok(fr.length === 3 && fr[0].mins === least && !fr.some((x) => x.d === "2026-11-13") && fr[0].mins <= fr[1].mins, "⑦ the three lightest days", fr);
-  await hold(p, "f"); await press(p, "空いている日に入れる");
+  // ---- ⑦ 空いている日に入れる: taken out at the user's call (2026-12-17, tools/REMOVED.md): a row held has none (やった時間を足す kept)
+  await hold(p, "f");
   const opts = await items(p);
-  ok(opts.filter((x) => /：/.test(x)).length === 3, "⑦ three offered", opts);
-  await p.locator("#todoMenuGroup button", { hasText: "：" }).first().click(); await p.waitForTimeout(500);
-  ok((await todo(p, "f")).due === fr[0].d && (await status(p)).includes("の期限を"), "⑦ its 期限 the first", await todo(p, "f"));
-  ok(await noUndo(p), "⑦ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
+  ok(!opts.some((x) => x.includes("空いている日")) && opts.some((x) => x.includes("やった時間を足す")), "⑦ a row held: no 空いている日に入れる; やった時間を足す kept", opts);
+  await p.click("#todoMenuNo"); await p.waitForTimeout(400);
 
   // ---- ⑧ きょうやったことを送る
   const dt = await W(p, "dayText");

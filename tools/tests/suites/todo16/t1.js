@@ -115,9 +115,10 @@ async function putBack(p, kept) {
   await p.waitForTimeout(300);
   await p.locator("#todoTabs button", { hasText: "バイト" }).click(); await p.waitForTimeout(400);
   await p.click('#todoList [data-check="j1"]'); await p.waitForTimeout(1400);
-  ok((await status(p)).includes("「バイト」のToDoを、ぜんぶ終えました！") && (await status(p)).includes("リストをしまう"), "⑦ said, with しまう", await status(p));
-  await p.locator("#status button:visible, #sheetStatus button:visible").first().click(); await p.waitForTimeout(500);
-  ok((await W(p, "lists")).find((l) => l.id === "l-job").archived === true, "⑦ put away");
+  // (its 「リストをしまう」 taken out at the user's call, 2026-12-17: the message stays, with no button; the list stays out)
+  ok((await status(p)).includes("「バイト」のToDoを、ぜんぶ終えました！") && !(await status(p)).includes("リストをしまう"), "⑦ said, with no しまう", await status(p));
+  ok((await p.locator("#status button:visible, #sheetStatus button:visible").count()) === 0, "⑦ no button on the message");
+  ok(!(await W(p, "lists")).find((l) => l.id === "l-job").archived, "⑦ not put away");
   await p.locator("#todoTabs button", { hasText: "ぜんぶ" }).click(); await p.waitForTimeout(400);
 
   // ---- ⑧ 雨の日 (銀行 on 11/20 now; back to 11/13 with 80%)

@@ -1,7 +1,8 @@
 // ToDo (the user's call, 2026-12-09: 「Todoの「混んでいる日をならす（これからの7日）」機能を削除して」): その他 has no 混んでいる日を
 // ならす（これからの7日）, with すべて showing or a list's tab; three ToDos of 2 hours on one day keep their 期限; できることの
 // 一覧's きょうの計画 has no row for it. Kept: その他's リストの成績 and, on a list's tab,
-// 「…」をほかのリストにまとめる; the like 空いている日に入れる (a row held); the guide's 見積もりのくせ and 空いている日に入れる
+// 「…」をほかのリストにまとめる; the guide's 見積もりのくせ and 空いている日に入れる (the like 空いている日に入れる of a row held:
+// taken out at the user's call, 2026-12-17)
 // (残りの推移: taken out too, at the user's call of the same day).
 // No sideways scroll at 320 wide; no errors; the real notification server never asked
 // (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
@@ -60,10 +61,10 @@ const BUSY3 = `${BUSY} ${BUSY} ${BUSY}`;
   await shut(p);
   await p.click('#todoTabs .td-tab:not([data-list]):not(.add)'); await wait(p, 600);
 
-  // 3. a row held: 空いている日に入れる kept (the like one, for one ToDo)
+  // 3. a row held: 空いている日に入れる taken out too (the user's call, 2026-12-17, tools/REMOVED.md); やった時間を足す kept
   await hold(p, "a");
   xs = await items(p);
-  ok(xs.includes("空いている日に入れる"), "3. レポートを出す held: 空いている日に入れる kept", xs);
+  ok(!xs.includes("空いている日に入れる") && xs.includes("やった時間を足す"), "3. レポートを出す held: no 空いている日に入れる; やった時間を足す kept", xs);
   await shut(p);
 
   // 4. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
