@@ -1,5 +1,5 @@
 // バイト 勤務を編集 (the user's call, 2026-12-18: 「勤務を編集ページの「メモ」を「場所」の下に移して」): メモ right under 場所
-// (the last in the sheet's card), no longer under 休憩 (時給 there now); the same width as 場所, a small gap between.
+// (仮のシフト under it, the last in the sheet's card, since the user's call the same day), no longer under 休憩 (時給 there now); the same width as 場所, a small gap between.
 // Kept: what is in メモ and 場所 as before, saved as before. この日に勤務を入れる (シフトを追加) the same order, its メモ saved.
 // 320 wide and dark: nothing out sideways. No errors; the real notification server never asked. The shifts, the job, the
 // memo, the place and the times are made up
@@ -50,16 +50,16 @@ const look = (p) => p.evaluate(() => {
 });
 // (the fields alone, by their ids: at 320 a label sits over its field, a line of its own)
 const under = (s) => { const f = s.order.filter((n) => n.startsWith("re")), i = f.indexOf("reShiftMemo"), j = f.indexOf("reShiftPlace"), r = f.indexOf("reRest");
-  return s.memo && i > 0 && j > 0 && i === j + 1 && i === f.length - 1 && s.order[s.order.length - 1] === "reShiftMemo" && f[r + 1] !== "reShiftMemo" && f[r + 1] === "reShiftWage" &&
-    f.indexOf("reShiftFare") < j && s.gap >= 0 && s.gap <= 24 && s.sameW && s.placeholder === "メモ" && s.room >= 0 && s.room <= 24 && s.out === 0 && s.side <= 0; };
+  return s.memo && i > 0 && j > 0 && i === j + 1 && f[i + 1] === "reShiftTent" && i === f.length - 2 && s.order[s.order.length - 1] === "reShiftTent" && f[r + 1] !== "reShiftMemo" && f[r + 1] === "reShiftWage" &&
+    f.indexOf("reShiftFare") < j && s.gap >= 0 && s.gap <= 24 && s.sameW && s.placeholder === "メモ" && s.out === 0 && s.side <= 0; };
 (async () => {
   const b = await chromium.launch();
   const all = [];
-  // 1. 勤務を編集: メモ right under 場所 (the last), 時給 under 休憩 now; what was in メモ and 場所 shown as before
+  // 1. 勤務を編集: メモ right under 場所 (仮のシフト under it, the last), 時給 under 休憩 now; what was in メモ and 場所 shown as before
   let p = await open(b); all.push(p);
   await openShift(p);
   let s = await look(p);
-  ok(under(s) && s.memoV === "例のメモ" && s.placeV === "例の場所A", "1. 勤務を編集: メモ under 場所 (the last), not under 休憩; メモ・場所 kept", s);
+  ok(under(s) && s.memoV === "例のメモ" && s.placeV === "例の場所A", "1. 勤務を編集: メモ under 場所 (仮のシフト under it), not under 休憩; メモ・場所 kept", s);
   // 2. メモ changed and saved: kept on the shift, 場所 as it was
   await p.fill("#reShiftMemo", "例のメモ2"); await p.click("#recSave"); await p.waitForTimeout(700);
   let a = (await shiftsOf(p)).find((x) => x.id === "a");
