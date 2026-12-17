@@ -8030,8 +8030,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
               <input type="hidden" id="woEach">
               <button type="button" class="link-btn wo-each-add" id="woEachAdd">重さ・回数が異なるセットを追加</button>
             </div>
-            <!-- ② when to go up a step, as the menu's メモ has it (① the last time of the move or kind, with 前回と同じ: taken out at
-                 the user's call, 2026-12-10, tools/REMOVED.md) -->
+            <!-- (② when to go up a step, 前回は○セットとも○回できたので、1段階上げる目安です: taken out at the user's call, 2026-12-17,
+                 tools/REMOVED.md, the menu's ・1段階上げどき kept; ① the last time of the move or kind, with 前回と同じ, 2026-12-10.
+                 Nothing shows here now) -->
             <p class="full field-note wo-last" id="woLast" hidden></p>
             <!-- (not for ランニング: taken out at the user's call, 2026-12-04, tools/REMOVED.md; syncWorkoutKind hides it) -->
             <label class="flabel" for="woNote">メモ <span class="opt">任意</span></label>
@@ -13649,7 +13650,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // opens them)
     renderWoMenu();
     // ①〜⑩ (the user's calls, 2026-11-10)
-    draw(renderWoLast); draw(syncWoKcal); draw(renderWoBalance); draw(renderRunMonth); draw(renderWoWeek); draw(renderWoParts); draw(renderWoBest); draw(renderWoChart);
+    draw(syncWoKcal); draw(renderWoBalance); draw(renderRunMonth); draw(renderWoWeek); draw(renderWoParts); draw(renderWoBest); draw(renderWoChart);
     if (dietFour) draw(renderDt4Wo); // (ダイエット その4, 2026-11-13)
     if (dietFive) draw(renderDt5Wo); // (ダイエット その5, 2026-11-14)
     if (dietSix) draw(renderDt6Wo); // (ダイエット その6)
@@ -13683,12 +13684,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const k = woKey(exercise), mine = woNewest().filter((w) => w.date <= viewDate && (type === "筋トレ" ? !!w.exercise && woKey(w.exercise) === k : w.type === type && !w.exercise));
     return mine.find((w) => w.date < viewDate) || mine[0] || null;
   }
-  // the menu's sets and 回数 for a move, on whichever day it is (null: not in the menu)
-  function woMenuMove(name) {
-    const k = woKey(name);
-    for (const d of woDays()) for (const mv of d.moves || []) if (woKey(mv[1]) === k) return { part: mv[0], sets: num(mv[2]) || 1, reps: mv[3] };
-    return null;
-  }
+  // (the menu's sets and 回数 for a move typed in, for ② under the form: gone with it, 2026-12-17)
   // ② the menu's rule (メモの「重さ」: 3セットとも楽に20回できたら1段階上げる): on the last day it was done before the day
   // shown, as many sets as the menu's at its 回数 or more. Only 回 (not 秒・分, nor できる回数); for 「12〜15回」 its top
   function woUpReady(name, reps, sets, before = viewDate) {
@@ -13700,18 +13696,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const last = past.reduce((a, w) => (w.date > a ? w.date : a), "");
     return past.filter((w) => w.date === last).flatMap(setsOfEntry).filter((x) => num(x.reps) >= target).length >= sets;
   }
-  const woUpWords = (sets, reps) => `前回は${sets}セットとも${reps}できたので、1段階上げる目安です`;
-  // ② under the form, for a move of the menu: when to go up a step. (① the last time, 「前回 きょう：…」 with 前回と同じ that
-  // put it in the fields: taken out at the user's call, 2026-12-10, tools/REMOVED.md; the records as they were)
-  function renderWoLast() {
-    const type = $("woType").value, ex = $("woExercise").value.trim(), box = $("woLast");
-    const mv = type === "筋トレ" && ex ? woMenuMove(ex) : null, words = mv && woUpReady(ex, mv.reps, mv.sets) ? woUpWords(mv.sets, mv.reps) : "";
-    if (box.dataset.key === words) return;
-    box.dataset.key = words;
-    box.hidden = !words;
-    setChildren(box, words ? el("span", { class: "wo-up" }, words) : null);
-  }
-  for (const id of ["woExercise", "woType"]) for (const t of ["input", "change"]) $(id).addEventListener(t, renderWoLast);
+  // (② under the form, for a move of the menu, 前回は○セットとも○回できたので、1段階上げる目安です: taken out at the user's
+  // call, 2026-12-17, tools/REMOVED.md; the menu's ・1段階上げどき, by woUpReady, still said. ① the last time, 「前回 きょう：…」
+  // with 前回と同じ, before it, 2026-12-10. The records as they were)
   // ④ ランのペース: the time a km, from its 距離 and 時間
   const paceOf = (w) => (num(w.km) > 0 && num(w.minutes) > 0 ? woSecOf(w) / num(w.km) : 0); // (to the second, 2026-12-05)
   const fmtPace = (s) => { const t = Math.round(s); return `${Math.floor(t / 60)}:${pad(t % 60)}/km`; };
@@ -25081,7 +25068,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月18日 3:10"; // 3e23e627 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月18日 3:23"; // 27267c4f (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -54995,7 +54982,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ③ 夜に食べなかった日 (the days without eating from 21:00 on, in a row): taken out at the user's call (2026-11-24, tools/REMOVED.md)
 
   // ④ 1年の距離の目標 (settings yearKm): the day shown's year's runs against it: the km so far, where the year's days say it
-  // should be, and the year's end at this pace; none set, the year's km and its choice
+  // should be (a mark on the bar), and the year's end at this pace; none set, the year's km and its choice. (In words, 予定より
+  // ○ km 先・おくれ: taken out at the user's call, 2026-12-17, tools/REMOVED.md)
   const DT16_YEAR = [300, 500, 800, 1000, 1500, 2000, 3000];
   function dt16Year(d = viewDate) {
     const y = d.slice(0, 4), end = d > todayKey ? todayKey : d, days = Math.round((Date.UTC(Number(y) + 1, 0, 1) - Date.UTC(Number(y), 0, 1)) / 864e5), done = daysBetween(`${y}-01-01`, end) + 1;
@@ -55012,10 +55000,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const sel = el("select", { "aria-label": "1年の目標（km）" }, el("option", { value: "0" }, "目標なし"), DT16_YEAR.map((v) => el("option", { value: v }, `${fmtN(v)} km`)));
     sel.value = String(r.goal);
     sel.addEventListener("change", () => { const v = Number(sel.value); sel.blur(); act(() => (v ? settings.set("yearKm", { km: v, updatedAt: Date.now() }) : settings.remove("yearKm"))); });
-    const pct = r.goal ? Math.min(100, Math.round((r.km / r.goal) * 100)) : 0, mark = r.goal ? Math.min(100, Math.round((r.should / r.goal) * 100)) : 0, ahead = r.km - r.should, left = Math.max(0, r.goal - r.km), months = Math.max(1, 12 - Number(viewDate.slice(5, 7)) + 1);
+    const pct = r.goal ? Math.min(100, Math.round((r.km / r.goal) * 100)) : 0, mark = r.goal ? Math.min(100, Math.round((r.should / r.goal) * 100)) : 0, left = Math.max(0, r.goal - r.km), months = Math.max(1, 12 - Number(viewDate.slice(5, 7)) + 1);
     setChildren(box, el("div", { class: "card-head row-between" }, el("span", {}, `${Number(r.y)}年のラン`), el("span", { class: "num" }, r.goal ? `${fmtNum(r.km)} / ${fmtN(r.goal)} km` : `${fmtNum(r.km)} km`)),
       r.goal ? el("span", { class: "dt16-y-bar", role: "img", "aria-label": `目標の ${pct}%` }, el("i", { class: r.km >= r.goal ? "done" : "", style: `width:${pct}%` }), el("b", { style: `left:${mark}%`, "aria-hidden": "true" })) : null,
-      r.goal ? el("p", { class: "sub" }, r.km >= r.goal ? `目標の ${fmtN(r.goal)} km に届きました。` : phrases([ahead >= 0 ? keepUnits(`予定より ${fmtNum(Math.round(ahead * 10) / 10)} km 先`) : keepUnits(`予定より ${fmtNum(Math.round(-ahead * 10) / 10)} km おくれ`), keepUnits(`このペースなら年末に ${fmtN(r.pace)} km`), keepUnits(`あと 1か月 ${fmtNum(Math.round((left / months) * 10) / 10)} km`)]))
+      r.goal ? el("p", { class: "sub" }, r.km >= r.goal ? `目標の ${fmtN(r.goal)} km に届きました。` : phrases([keepUnits(`このペースなら年末に ${fmtN(r.pace)} km`), keepUnits(`あと 1か月 ${fmtNum(Math.round((left / months) * 10) / 10)} km`)]))
         : el("p", { class: "sub" }, keepUnits(`このペースなら年末に ${fmtN(r.pace)} km。目標を決めると、予定とくらべられます。`)),
       el("div", { class: "dt16-y-set" }, el("span", { class: "sub" }, "1年の目標"), sel));
   }

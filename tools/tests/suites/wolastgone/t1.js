@@ -1,8 +1,8 @@
 // 運動's form: under it, 「前回 きょう：…」 (the last time of the move or kind) with 「前回と同じ」 (putting it in the fields):
 // taken out at the user's call, 2026-12-10. With a 筋トレ, a run and a walk done before: neither the line nor the button, for a
 // move done before, a run or a walk; メモ (a run's 追加) where it is with nothing done before (no gap left); the menu's
-// 「1段階上げる目安です」
-// still there, alone; the records as they were, a 筋トレ recorded as before; after a reload too. 320 wide and dark: the same.
+// move ready to go up: nothing under the form either (「1段階上げる目安です」 there: taken out at the user's call, 2026-12-17,
+// tools/REMOVED.md), its 「1段階上げどき」 in the menu kept; the records as they were, a 筋トレ recorded as before; after a reload too. 320 wide and dark: the same.
 // No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -17,7 +17,6 @@ const WOS = [
   { id: "w4", date: "2026-12-06", type: "ウォーキング", km: 2, minutes: 25, createdAt: T("2026-12-06", "18:00") },
 ];
 const MENU = { id: "woMenu", days: Array.from({ length: 7 }, () => ({ km: 0, moves: [["脚", "スクワット", 3, "10回"]] })), notes: [], updatedAt: T("2026-12-01", "10:00") };
-const UP = "前回は3セットとも10回できたので、1段階上げる目安です";
 const look = (p) => p.evaluate(() => {
   const f = document.getElementById("workoutForm"), box = document.getElementById("woLast");
   // the lowest bottom of what shows in the form before the line, and the top of the first after it (メモ; a run's, 追加)
@@ -58,7 +57,8 @@ async function round(p, tag, runBase) {
   const bench = await kind(p, "筋トレ", "ベンチプレス");
   ok(none(bench) && Math.abs(bench.gap - empty.gap) <= 1, `${tag}: ベンチプレス done before: no 前回 nor 前回と同じ, メモ where it was`, { bench, was: empty.gap });
   const squat = await kind(p, "筋トレ", "スクワット");
-  ok(squat.line === UP && !squat.btn && !/前回 \S+：|前回と同じ/.test(squat.line), `${tag}: the menu's スクワット: 1段階上げる目安 alone`, squat);
+  const row = await p.evaluate(() => [...document.querySelectorAll("#woMenu li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()).find((x) => x.includes("スクワット")) || "");
+  ok(none(squat) && Math.abs(squat.gap - empty.gap) <= 1 && row.includes("1段階上げどき"), `${tag}: the menu's スクワット, ready: no 1段階上げる目安 under the form (taken out), メモ where it was; 1段階上げどき in the menu`, { squat, was: empty.gap, row });
   const bike = await kind(p, "エアロバイク");
   const run = await kind(p, "ランニング");
   ok(none(bike) && none(run) && Math.abs(run.gap - runBase) <= 1, `${tag}: a run done before: nothing under the form, 追加 where it is with no run done`, { run, was: runBase });
@@ -73,7 +73,7 @@ async function round(p, tag, runBase) {
   const p = await device(b); all.push(p);
   const was = sig(await recs(p));
 
-  // 1. 筋トレ, a run, a walk: nothing under the form; the menu's 1段階上げる目安 still there
+  // 1. 筋トレ, a run, a walk: nothing under the form (the menu's 1段階上げる目安 neither, taken out); 1段階上げどき in the menu
   await round(p, "1", runBase);
   // 2. a 筋トレ recorded as before; the records from before as they were
   await kind(p, "筋トレ", "例の種目"); await p.fill("#woWeight", "20"); await p.fill("#woReps", "10"); await p.fill("#woSets", "3");

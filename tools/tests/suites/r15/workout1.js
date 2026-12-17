@@ -71,13 +71,13 @@ const DATA = {
   let best = await p.evaluate(() => [...document.querySelectorAll("#woBestList li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()));
   ok(best[0] === "ラン 最長 11/5（木） 8 km" && best[1] === "ラン 最速 4 km・11/7（土） 5:30/km" && best.some((x) => x.startsWith("レッグプレス") && x.endsWith("40 kg × 20 回")) && best.some((x) => x.startsWith("プランク") && x.endsWith("60 秒")) && best.some((x) => x.startsWith("ラットプルダウン") && x.endsWith("30 kg × 20 回")), "③ " + best.join(" | "));
   // ① the last time with 前回と同じ: taken out at the user's call, 2026-12-10 (tools/REMOVED.md): neither under the form for
-  // レッグプレス (done the day before; ② ready, alone) nor for a run; ② for one ready, alone
-  const lastGone = () => p.evaluate(() => { const x = document.getElementById("woLast"), f = document.getElementById("workoutForm").innerText; return x.hidden && !x.innerText.trim() && !/前回 \S+：|前回と同じ/.test(f); });
+  // レッグプレス (done the day before) nor for a run. ② 1段階上げる目安です under it, for one ready: taken out at the user's
+  // call too, 2026-12-17, tools/REMOVED.md (wonoupword); the menu's 1段階上げどき (above) kept
+  const lastGone = () => p.evaluate(() => { const x = document.getElementById("woLast"), f = document.getElementById("workoutForm").innerText; return x.hidden && !x.innerText.trim() && !/前回 \S+：|前回と同じ|1段階上げる目安/.test(f); });
   await p.selectOption("#woType", "筋トレ"); await p.fill("#woExercise", "レッグプレス"); await p.waitForTimeout(200);
-  const upAlone = async (words) => (await txt(p, "#woLast")) === words && !(await p.locator("#woLast .link-btn").count()) && !(await p.evaluate(() => /前回 \S+：|前回と同じ/.test(document.getElementById("workoutForm").innerText)));
-  ok(await upAlone("前回は3セットとも20回できたので、1段階上げる目安です"), "① レッグプレス: no 前回 nor 前回と同じ under the form, ② alone: " + await txt(p, "#woLast"));
+  ok(await lastGone() && !(await p.locator("#woLast .link-btn").count()), "① レッグプレス: no 前回 nor 前回と同じ under the form, ② nor 1段階上げる目安: " + await txt(p, "#woLast"));
   await p.fill("#woExercise", "レッグカール"); await p.waitForTimeout(200);
-  ok(await upAlone("前回は3セットとも20回できたので、1段階上げる目安です"), "② in the form, alone: " + await txt(p, "#woLast"));
+  ok(await lastGone(), "② レッグカール, ready: no 1段階上げる目安 under the form (taken out): " + await txt(p, "#woLast"));
   await p.fill("#woExercise", "ラットプルダウン"); await p.waitForTimeout(150);
   ok(await lastGone(), "① ラットプルダウン: nothing under the form");
   // ① a run: nothing under the form either
