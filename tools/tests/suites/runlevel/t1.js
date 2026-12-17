@@ -59,7 +59,7 @@ const words = (p) => p.evaluate(() => document.getElementById("sec-diet").innerT
       maps: rows.map((r) => !!r.querySelector(".rl-map")) };
   });
   ok(pg.shown && pg.said === "いまのランレベルはハーフマラソン（21.0975 km）" && pg.heroMedal === "half" && pg.heroSize === "120", "the page: its ハーフマラソン, large", pg);
-  ok(pg.next === "full" && pg.line === "あと 12.20 km でフルマラソン（42.195 km）" && pg.total === "走った距離 30.00 km", "the next, フルマラソン, at the bar's end; what is left said; the distance so far", pg);
+  ok(pg.next === "full" && pg.line === undefined && pg.total === undefined, "the next, フルマラソン, at the bar's end (what is left and the distance so far under it: taken out at the user's call, 2026-12-17; rlnosaid)", pg);
   ok(JSON.stringify(pg.names) === JSON.stringify(NAMES), "the milestones: " + pg.names.join("・"), pg.names);
   ok(JSON.stringify(pg.dists) === JSON.stringify(DISTS), "their distances and what they are", pg.dists);
   ok(JSON.stringify(pg.keys) === JSON.stringify(KEYS) && pg.straps.every((n, j) => n === (KEYS[j] === "hakone" ? 0 : 2)) && JSON.stringify(pg.maps) === JSON.stringify(KEYS.map((k) => k === "hakone")),

@@ -6,7 +6,7 @@
 // at the upper left (none at the goal); the dot at the relay points as they are reached; not faded before it is reached.
 // Reached: the map in place of the large medal at the page's top (all blue, the dot at 大手町), the course small on
 // 運動's card; at ウルトラマラソン the course small at the bar's end. A run past 217.1 km said so, the day it was reached.
-// The map's source under the page. Drawn in once in view, still with 動きを減らす; dark colours of its own; 320 wide with
+// (The map's source under the page: taken out at the user's call, 2026-12-17; rlnosaid.) Drawn in once in view, still with 動きを減らす; dark colours of its own; 320 wide with
 // no sideways scroll. Nothing fetched for the map; the runs as they were; no errors; the real notification server never
 // asked
 const { chromium } = require("playwright");
@@ -66,7 +66,7 @@ const side = (p) => p.evaluate(() => document.documentElement.scrollWidth - inne
       medals: document.querySelectorAll("#runLevelList .rl-medal").length, credit: document.querySelector("#sec-runlevel .rl-credit")?.textContent }; }, ROW);
   ok(row.ahead && m.opacity === "1" && row.name === "箱根駅伝" && row.dist === "217.1 km・往路と復路", "1. not reached: its name faded as the others', the map not", { row, opacity: m.opacity });
   ok(Math.abs(row.left[0] - row.left[1]) <= 1 && row.medals === 9, "1. its name in line with the others'; the other nine their medals", row);
-  ok(row.credit === "地図：地球地図日本（国土地理院）を加工して作成", "1. under the page: 地図：地球地図日本（国土地理院）を加工して作成", row.credit);
+  ok(row.credit === undefined, "1. under the page: no 地図：…を加工して作成 (taken out, 2026-12-17)", row.credit);
   ok(m.colors.land === "rgb(232, 232, 230)" && m.colors.rest === "rgb(211, 87, 81)", "1. its colours: the land light grey, the rest red", m.colors);
   ok(!p.away.length && !p.errs.length && !p.real.length, "1. nothing fetched for it, no errors, the real notification server never asked", { away: p.away, errs: p.errs, real: p.real });
   await p.close();

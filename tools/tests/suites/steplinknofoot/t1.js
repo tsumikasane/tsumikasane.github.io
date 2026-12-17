@@ -15,7 +15,8 @@ const addDays = (d, n) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x
 const T = (d, h = 12) => Date.parse(`${d}T${String(h).padStart(2, "0")}:00:00+09:00`);
 const GONE = /手で入れた日の歩数は上書きしません|自動にしたい日は|通知サーバーを通ります|パスワードのように/;
 const HEADS = ["月の距離目標", "歩数", "ヘルスケアから自動で入れる（iPhone）", "週の目標", "運動のお知らせ"];
-const LINKED = ["P#stepLinkLast", "LABEL", "DIV", "OL", "DIV"];
+const LINKED = ["LABEL", "DIV", "DIV"]; // (none come yet: 「まだ届いていません。…」 and the 4 steps taken out, 2026-12-17; steplinknohow)
+const LINKED_LAST = ["P#stepLinkLast", "LABEL", "DIV", "DIV"];
 const hand = addDays(today, -2);
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const link = async (p) => (await ls(p, "settings")).find((x) => x.id === "stepLink") || null;
@@ -67,10 +68,10 @@ const bare = (c) => c.shown && !c.foot && c.next === "H3:週の目標" && !GONE.
   await p.click("#stepLinkOn"); await p.waitForTimeout(600);
   const l = await link(p), key = l?.key || "";
   c = await card(p);
-  const how = await p.$$eval("#stepLink .step-link-how li", (x) => x.map((li) => li.textContent));
+  const how = await p.$$eval("#stepLink ol, #stepLink li", (x) => x.length);
   ok(l?.on === true && /^[\w-]{32}$/.test(key), "2. 連携をはじめる: a key in the settings", l);
-  ok(J(c.kids) === J(LINKED) && (await txt(p, "#stepLinkLast") || "").startsWith("まだ届いていません") && c.text.includes("ショートカットに貼る URL") && (await p.inputValue("#stepLinkUrl")) === "https://push.example.test/s/" + key && how.length === 4,
-    "2. what came last, the URL to paste, the 4 steps", { kids: c.kids, text: c.text, how: how.length });
+  ok(J(c.kids) === J(LINKED) && (await txt(p, "#stepLinkLast")) === null && !/まだ届いていません/.test(c.text) && c.text.includes("ショートカットに貼る URL") && (await p.inputValue("#stepLinkUrl")) === "https://push.example.test/s/" + key && how === 0,
+    "2. the URL to paste (none come yet nor the 4 steps: taken out, 2026-12-17)", { kids: c.kids, text: c.text, how });
   ok(await p.isVisible("#stepLinkCopy") && await p.isVisible("#stepLinkPull") && await p.isVisible("#stepLinkOff"), "2. コピー, いま受け取る, 連携をやめる");
   ok(bare(c) && !GONE.test(await said(p)), "2. nothing under it, the words not said: 週の目標's head next, no room left", { foot: c.foot, next: c.next, gaps: c.gaps, text: c.text });
 
@@ -82,7 +83,7 @@ const bare = (c) => c.shown && !c.foot && c.next === "H3:週の目標" && !GONE.
   ok(h?.steps === 5000 && !h.stepsBy, "3. the day typed by hand not written over: 5,000 歩", h);
   ok((await toast(p)).includes("1 日分の歩数を入れました"), "3. said: 1 日分の歩数を入れました", await toast(p));
   c = await card(p);
-  ok(/^最後に届いたのは .*6,000 歩/.test(await txt(p, "#stepLinkLast") || "") && J(c.kids) === J(LINKED) && bare(c), "3. what came last said; still nothing under it", { last: await txt(p, "#stepLinkLast"), gaps: c.gaps });
+  ok(/^最後に届いたのは .*6,000 歩/.test(await txt(p, "#stepLinkLast") || "") && J(c.kids) === J(LINKED_LAST) && bare(c), "3. what came last said; still nothing under it", { last: await txt(p, "#stepLinkLast"), gaps: c.gaps });
 
   // 4. at 320px, linked: nothing out sideways, nothing under it
   await p.setViewportSize({ width: 320, height: 700 }); await p.waitForTimeout(400);

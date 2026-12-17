@@ -1429,7 +1429,6 @@ button.card.stat { width: 100%; border: 0; font: inherit; color: inherit; text-a
 .step-link .flabel { display: block; margin: 0; }
 .step-link-url { display: flex; gap: 8px; align-items: center; }
 .step-link-url input { flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--fill); color: var(--fg); font: inherit; font-size: max(16px, var(--t-foot)); } /* (16px: smaller, an iPhone zooms the page in as the field is tapped, 2026-12-15) */
-.step-link-how { margin: 0; padding-inline-start: 1.3em; display: grid; gap: 6px; font-size: var(--t-sub); line-height: 1.45; }
 .step-link-last { margin: 0; font-weight: 600; } /* (five periods since 1週間 came, 2026-11-27: each on one line) */
 .chart .axis-wd { font-size: 12px; } /* (a week's: each day's weekday under its date) */
 /* the names over the plots, once 体脂肪率 has one under 体重's; level with where the plots start */
@@ -2841,8 +2840,6 @@ form.add .memo-area { display: none; }
 .rl-goal { position: relative; width: min(100%, 340px); padding-top: 22px; }
 .rl-goal .rl-track { height: 8px; border-radius: 4px; }
 .rl-goal .rl-next { position: absolute; top: 0; right: -4px; }
-.rl-said { font-size: var(--t-body); }
-.rl-total { margin-top: -8px; font-size: var(--t-foot); color: var(--muted); }
 .rl-levels li { gap: 18px; padding-block: 12px; }
 .rl-levels .body { display: flex; flex-direction: column; gap: 2px; }
 .rl-name { font-size: var(--t-body); }
@@ -8068,9 +8065,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         </div>
       </section>
 
-      <!-- ランレベル, from its card on 運動: the milestone reached, how far to the next and every milestone (the day each
-           was reached), the ones ahead faded; 箱根駅伝's course on a map in place of its medal, the map's source under the
-           page. Its name is in the top bar, as the medal under it is its picture -->
+      <!-- ランレベル, from its card on 運動: the milestone reached, the bar to the next and every milestone (the day each
+           was reached), the ones ahead faded; 箱根駅伝's course on a map in place of its medal. (How far to the next, the
+           distance so far and the map's source under the page: taken out at the user's call, 2026-12-17.) Its name is in
+           the top bar, as the medal under it is its picture -->
       <section id="sec-runlevel" style="--sec-c: var(--c-workout)" hidden>
         <div class="sec-head"><h2 class="sr-only">ランレベル</h2></div>
         <div class="card rl-hero" id="runLevelHero"></div>
@@ -8078,7 +8076,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- (the words under the list, 「ランニングの記録の距離を、これまでの分すべて足したものです。距離を入れていない記録は
              数えません。」: taken out at the user's call, 2026-12-11, the words alone, tools/REMOVED.md; the distance still
              counted so, the map's source under the list) -->
-        <p class="group-foot rl-credit"><span class="phrase">地図：地球地図日本（国土地理院）を</span><span class="phrase">加工して作成</span></p>
+        <!-- (the map's source under the list, 「地図：地球地図日本（国土地理院）を加工して作成」: taken out at the user's call,
+             2026-12-17, tools/REMOVED.md) -->
       </section>
 
       <!-- カウントダウン, from its button at the calendar's 月・週's right (the user's call, 2026-12-03: a page of its own, in
@@ -13417,7 +13416,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // 217.1 km and on, the whole way. The leg run now blue up to a dot where the distance reaches, the rest of it red (as
   // the user's own drawings had them).
   // The land, its coast and the prefectures' borders: traced from the user's drawing made from 地球地図日本 (国土地理院), as
-  // processed; said under the page (地図：地球地図日本（国土地理院）を加工して作成). The course: nagix/hakone-ekiden
+  // processed (said under the page, 地図：地球地図日本（国土地理院）を加工して作成, till the user's call, 2026-12-17). The course: nagix/hakone-ekiden
   // (https://github.com/nagix/hakone-ekiden)'s 2022 往路 data, simplified, its distances fitted to the official ones at each
   // relay point; under its licence:
   //   The MIT License (MIT)
@@ -13607,7 +13606,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (as it is shown: in two phrases, the line breaking between them, each km kept with its number)
   const runToGoEl = (i, km) => (RUN_LEVELS[i + 1] ? [el("span", { class: "phrase" }, keepUnits(`あと ${kmText(RUN_LEVELS[i + 1].from - km)} で`)), el("span", { class: "phrase" }, keepUnits(rlNamed(RUN_LEVELS[i + 1])))] : runToGo(i, km));
   // the card on 運動, and the page when it shows: the medal, the bar with the next one's medal at its end, what is left to
-  // run, the distance so far, and every milestone (its distance, what it is, and the day it was reached), the one reached
+  // run (the card alone: on the page, it and the distance so far taken out, 2026-12-17), and every milestone (its distance, what it is, and the day it was reached), the one reached
   // last with いまのレベル, those ahead faded. None reached yet: on the card the first one's medal faded and no name, on
   // the page no large medal. Each drawn again only as the level or the distance changes, so the shine runs on; the page's
   // medal comes in afresh as the page opens
@@ -13628,9 +13627,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     else $("runLevelHero").style.removeProperty("--rl-c");
     setChildren($("runLevelHero"),
       l ? (l.key === "hakone" ? el("div", { class: "rl-route-stage" + (fresh ? " rl-in" : "") }, rlHakoneMap(km, `いまのランレベルは${rlNamed(l)}`, fresh)) : rlStage(i, fresh)) : null,
-      el("div", { class: "rl-goal" }, next ? el("span", { class: "rl-next" }, runBadge(i + 1, 18)) : null, runTrack(i, km)),
-      el("p", { class: "rl-said" }, runToGoEl(i, km)),
-      el("p", { class: "rl-total" }, `走った距離 ${kmText(km)}`));
+      el("div", { class: "rl-goal" }, next ? el("span", { class: "rl-next" }, runBadge(i + 1, 18)) : null, runTrack(i, km)));
+    // (under the bar, 「あと ○ km で…」 and 「走った距離 ○ km」: taken out at the user's call, 2026-12-17, tools/REMOVED.md; the
+    // card on 運動 still says あと ○ km で…)
     setChildren($("runLevelList"), RUN_LEVELS.map((x, j) => {
       const body = el("span", { class: "body" }, el("span", { class: "rl-name" }, x.name, j === i ? el("span", { class: "rl-now" }, "いまのレベル") : null),
         el("span", { class: "rl-dist" }, keepUnits([x.dist, x.about].filter(Boolean).join("・"))),
@@ -13787,7 +13786,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       const got = (num(m.km) > 0 && t.ran ? 1 : 0) + (m.moves || []).filter(([, name, n]) => t.setsOf(name) >= n).length, future = d > todayKey;
       const all = parts > 0 && got === parts;
       const what = [num(m.km) > 0 ? `ラン ${m.km} km` : null, (m.moves || []).length ? `${m.moves.length}種目` : null].filter(Boolean).join("・") || "メニューなし";
-      const state = !parts ? "" : future ? "" : all ? "できた" : got ? `${got} / ${parts}` : d === todayKey ? "まだ" : "できなかった";
+      // (a day partly done, its 「○ / ○」 (the menu's parts done of all): taken out at the user's call, 2026-12-17, the words
+      // alone, tools/REMOVED.md; such a day says nothing, nor is it read out)
+      const state = !parts ? "" : future ? "" : all ? "できた" : got ? "" : d === todayKey ? "まだ" : "できなかった";
       return el("li", { class: [all ? "done" : "", d === viewDate ? "cur" : "", future ? "future" : ""].filter(Boolean).join(" ") || null },
         el("button", { type: "button", class: "wo-week-row", disabled: future, "aria-label": `${fmtMDW(d)}：${what}。${state || (future ? "これから" : "")}`, onclick: () => setViewDate(d) },
           el("span", { class: "wo-week-day" }, el("span", { class: "wd" }, WD[parseYmd(d).getDay()]), el("span", { class: "dn" }, fmtMD(d))),
@@ -25068,7 +25069,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月18日 3:23"; // 27267c4f (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月18日 3:41"; // 6fbc9152 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -52465,12 +52466,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     flash("ヘルスケアの歩数の連携をやめました。入っている歩数はそのままです");
     renderStepLink();
   }
-  var STEP_HOW = [
-    "「ショートカット」アプリの「オートメーション」で「＋」を押し、「App」を選びます。よく使うアプリ（LINE など）を選び、「開いている」にチェック、「すぐに実行」にして「次へ」",
-    "「新規空白オートメーション」で、アクション「ヘルスケアサンプルを検索」を足し、種類を「歩数」、開始日を「今日」にします（「グループ化」があれば「日」に）",
-    "アクション「URLの内容を取得」を足し、URL に上の URL を貼ります。「方法」を「POST」、「本文を要求」を「JSON」にして、フィールドを足します：キーは「steps」、種類は「数字」、値は「ヘルスケアサンプル」",
-    "はじめて動いたとき、ヘルスケアの読み取りを聞かれたら「許可」。それからは、そのアプリを開くたびに、きょうの歩数が送られます（iPhone がロック中だとヘルスケアを読めないので、アプリを開いたときに動かします）",
-  ];
+  // (STEP_HOW, the ショートカット's four steps: gone with them, 2026-12-17; their words in tools/REMOVED.md)
   function renderStepLink() {
     const box = $("stepLink");
     if (!box) return;
@@ -52485,14 +52481,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (box.dataset.key === l.key && box.contains(document.activeElement) && document.activeElement.id === "stepLinkUrl") return; // (being selected)
     box.dataset.key = l.key;
     setChildren(box,
-      el("p", { class: "step-link-last", id: "stepLinkLast" }, last ? `最後に届いたのは ${relLabel(last.d) || fmtShort(last.d)}の ${fmtN(last.s)} 歩（${when(last.at)}）` : "まだ届いていません。下のとおりにショートカットを作ってください。"),
+      // (none come yet, 「まだ届いていません。下のとおりにショートカットを作ってください。」, and the ショートカット's steps under
+      // コピー: taken out at the user's call, 2026-12-17, tools/REMOVED.md; what came last still said)
+      last ? el("p", { class: "step-link-last", id: "stepLinkLast" }, `最後に届いたのは ${relLabel(last.d) || fmtShort(last.d)}の ${fmtN(last.s)} 歩（${when(last.at)}）`) : null,
       el("label", { class: "flabel", for: "stepLinkUrl" }, "ショートカットに貼る URL"),
       el("div", { class: "step-link-url" }, el("input", { type: "text", id: "stepLinkUrl", readonly: true, value: url, onfocus: (ev) => ev.target.select() }),
         el("button", { type: "button", class: "btn sm", id: "stepLinkCopy", onclick: async () => {
           try { await navigator.clipboard.writeText(url); flash("URL をコピーしました。ショートカットに貼ってください"); }
           catch { $("stepLinkUrl").focus(); $("stepLinkUrl").select(); flash("URL を選びました。コピーしてください"); }
         } }, "コピー")),
-      el("ol", { class: "step-link-how" }, STEP_HOW.map((w) => el("li", {}, w))),
       el("div", { class: "label-tools" },
         el("button", { type: "button", class: "link-btn", id: "stepLinkPull", onclick: async () => {
           const n = await stepPull(true);

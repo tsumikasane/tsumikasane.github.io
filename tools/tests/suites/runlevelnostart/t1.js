@@ -62,8 +62,8 @@ async function addRun(p, km, min) {
   // its page: no large medal; the bar, what is left, the distance so far; the ten, all faded, none reached
   await p.click("#runLevelCard"); await p.waitForTimeout(800);
   let pg = await page(p);
-  ok(pg.shown && pg.stage === null && pg.next === "half" && pg.said === "あと 21.10 km でハーフマラソン（21.0975 km）" && pg.total === "走った距離 0.00 km" && pg.width === "0%",
-    "1. the page: no large medal; the bar to the half, what is left, 0.00 km", pg);
+  ok(pg.shown && pg.stage === null && pg.next === "half" && pg.said === undefined && pg.total === undefined && pg.width === "0%",
+    "1. the page: no large medal; the bar to the half (what is left and the distance so far: taken out, 2026-12-17)", pg);
   ok(J(pg.names) === J(NAMES) && !pg.keys.some((k) => ["start", "5k", "10k"].includes(k)), "1. the page: the ten, ハーフマラソン to 地球一周", pg.names);
   ok(pg.ahead.every(Boolean) && !pg.now.some(Boolean) && pg.whens.every((w) => w === null) && !pg.lit.some(Boolean), "1. the page: all faded, none いまのレベル nor reached", pg);
   ok(!GONE.some((w) => pg.text.includes(w)), "1. the page: no スタート・5km・10km・ここから走りはじめ", pg.text);
@@ -86,7 +86,7 @@ async function addRun(p, km, min) {
   ok(c.name === "ハーフマラソン" && c.medal === "half" && !c.ahead && c.lit && c.color === "rgb(242, 144, 63)" && c.sub.includes("でフルマラソン（42.195 km）"), "2. the card: ハーフマラソン, its medal lit, on to フルマラソン", c);
   await p.click("#runLevelCard"); await p.waitForTimeout(800);
   pg = await page(p);
-  ok(pg.stage === "いまのランレベルはハーフマラソン（21.0975 km）" && pg.next === "full" && pg.total === "走った距離 22.00 km", "2. the page: ハーフマラソン large, フルマラソン next", pg);
+  ok(pg.stage === "いまのランレベルはハーフマラソン（21.0975 km）" && pg.next === "full" && pg.total === undefined, "2. the page: ハーフマラソン large, フルマラソン next", pg);
   ok(J(pg.now) === J([true, ...Array(9).fill(false)]) && pg.whens[0] === "12月4日（金）に到達" && pg.whens.slice(1).every((w) => w === null) && J(pg.ahead) === J([false, ...Array(9).fill(true)]) && pg.lit[0],
     "2. the page: ハーフマラソン いまのレベル, reached 12月4日（金）, the nine ahead faded", pg);
   const ws = await p.evaluate((P) => JSON.parse(localStorage.getItem(P + "workouts") || "[]"), P);

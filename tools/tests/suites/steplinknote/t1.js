@@ -64,9 +64,9 @@ const snug = (c) => Math.abs(c.top) < 0.6 && Math.abs(c.bottom) < 0.6;
   const l = await link(p), key = l?.key || "";
   c = await card(p);
   ok(l?.on === true && /^[\w-]{32}$/.test(key), "4. 連携をはじめる: a key in the settings", l);
-  const how = await p.$$eval("#stepLink .step-link-how li", (x) => x.map((li) => li.textContent));
-  ok((await txt(p, "#stepLinkLast") || "").startsWith("まだ届いていません") && c.text.includes("ショートカットに貼る URL") && (await p.inputValue("#stepLinkUrl")) === "https://push.example.test/s/" + key && how.length === 4,
-    "4. what came last, the URL to paste, the 4 steps", { text: c.text, how: how.length });
+  const how = await p.$$eval("#stepLink ol, #stepLink li", (x) => x.length);
+  ok((await txt(p, "#stepLinkLast")) === null && !/まだ届いていません/.test(c.text) && c.text.includes("ショートカットに貼る URL") && (await p.inputValue("#stepLinkUrl")) === "https://push.example.test/s/" + key && how === 0,
+    "4. the URL to paste (none come yet nor the 4 steps: taken out, 2026-12-17)", { text: c.text, how });
   ok(await p.isVisible("#stepLinkPull") && await p.isVisible("#stepLinkOff") && c.next === "H3:週の目標" && !/手で入れた日の歩数は上書きしません|パスワードのように/.test(c.text) && !GONE.test(c.text), "4. いま受け取る, 連携をやめる; nothing under it (its words taken out after), nor the words taken out", c.next);
 
   // 5. 連携をやめる: back to 連携をはじめる alone, forgotten at the server, said so

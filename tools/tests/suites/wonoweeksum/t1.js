@@ -50,8 +50,8 @@ async function device(b, day, o = {}) {
   const p = await device(b, "2026-12-09"); all.push(p);
   let g = await look(p);
   ok(quiet(g), "1. 今週のメニュー: its head and its days alone (no ラン ○ / ○ km, no 筋トレ ○ / ○ セット, no メニューをぜんぶできた日)", g);
-  ok(!!g && J(g.rows) === J(["日 12/6 メニューなし", "月 12/7 ラン 3 km・2種目", "火 12/8 メニューなし", "水 12/9 ラン 3 km・2種目 1 / 3", "木 12/10 メニューなし", "金 12/11 ラン 3 km・2種目", "土 12/12 ラン 3 km・2種目"]),
-    "1. its days as before (月 done with its ✓, 水 1 / 3, the days to come)", g?.rows);
+  ok(!!g && J(g.rows) === J(["日 12/6 メニューなし", "月 12/7 ラン 3 km・2種目", "火 12/8 メニューなし", "水 12/9 ラン 3 km・2種目", "木 12/10 メニューなし", "金 12/11 ラン 3 km・2種目", "土 12/12 ラン 3 km・2種目"]),
+    "1. its days as before (月 done with its ✓, 水 partly done: nothing said, its 「1 / 3」 taken out 2026-12-17, the days to come)", g?.rows);
   ok(!!g && J(g.done) === J([false, true, false, false, false, false, false]) && g.cur === 3, "1. 月 marked done, 水 the day shown", g && { done: g.done, cur: g.cur });
   ok(!!g && g.gap === 0, "1. no gap: the last row at the card's bottom", g?.gap);
 
