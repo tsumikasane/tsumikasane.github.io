@@ -71,9 +71,10 @@ async function putBack(p, kept) {
   // ⑤ 伸び悩みの種目: ベンチプレス, not スクワット
   r = await txt(p, "#dt13Stall");
   ok(/伸び悩みの種目 1 \/ 2 ベンチプレス 推定1RM 66\.5 → 66\.5 kg・ここ4週 3 回/.test(r) && !/スクワット/.test(r), "⑤ the one that stopped", r);
-  // ⑦ 曜日のくせ: runs on 火・木; 歩数 least on 日
+  // ⑦ 曜日のくせ: runs on 火・木; 歩数 least on 日 (歩数がいちばん少ないのは○曜（平均 ○ 歩） and the words under the card:
+  // taken out at the user's call, 2026-12-17, tools/REMOVED.md (wowdnolow): the card ends at the 運動's line)
   r = await txt(p, "#dt13Wd");
-  ok(/日 0\/8 3,000 歩 月 0\/8 8,000 歩 火 8\/8 8,000 歩 水 0\/8 8,000 歩 木 8\/8 8,000 歩 金 5\/8 8,000 歩 土 0\/8 6,000 歩/.test(r) && /運動しやすいのは火・木曜・少ないのは日・月・水・土曜・歩数がいちばん少ないのは日曜（平均 3,000 歩）/.test(r), "⑦ the weekdays", r);
+  ok(/日 0\/8 3,000 歩 月 0\/8 8,000 歩 火 8\/8 8,000 歩 水 0\/8 8,000 歩 木 8\/8 8,000 歩 金 5\/8 8,000 歩 土 0\/8 6,000 歩/.test(r) && /運動しやすいのは火・木曜・少ないのは日・月・水・土曜$/.test(r) && !/歩数がいちばん少ない|棒は、その曜日/.test(r), "⑦ the weekdays", r);
   // the card of すきま運動 ends at its moves: no words under them (the day's line, 「きょうのすきま運動：…」, taken out at the
   // user's call, 2026-12-08, tools/REMOVED.md)
   const quickEnds = (p) => p.evaluate(() => { const c = document.getElementById("dt13Quick"); return !c.querySelector(":scope > p") && c.lastElementChild.classList.contains("dt13-quick-list") && !/すきま運動：/.test(c.innerText); });

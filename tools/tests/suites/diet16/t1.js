@@ -74,9 +74,11 @@ const off = (p, id) => p.evaluate((id) => document.getElementById(id)?.classList
   r = await txt(p, "#part-workout");
   ok(!(await p.$("#dt16Mix")) && !(await p.$(".dt16-mix")) && !/運動の内訳|4週平均|1セット2\.5分で数えています/.test(r) && r.length > 0
     && JSON.stringify((await ls(p, "workouts")).map(sig).sort()) === JSON.stringify(D.workouts().map(sig).sort()), "⑤ gone, the records kept", r);
-  // ⑥ 部位ごとのセット数の推移: 脚 none these 2 weeks
+  // ⑥ 部位ごとのセット数の推移: 脚 none these 2 weeks (said under the table, 脚は、この2週間やっていません。, till it was
+  // taken out at the user's call, 2026-12-17, tools/REMOVED.md (wopartstrendnote): nowhere now)
   const pt = await W(p, "parts"); r = await txt(p, "#dt16Parts");
-  ok(JSON.stringify(pt.none) === '["脚"]' && /脚は、この2週間やっていません。/.test(r) && pt.rows.find((x) => x.p === "胸").sets.join() === "6,6,6,6,6,6,6,3", "⑥ the weeks", [pt, r]);
+  ok(pt.none === undefined && !/この2週間やっていません/.test(r) && pt.rows.find((x) => x.p === "脚").sets.slice(-2).join() === "0,0" && pt.rows.find((x) => x.p === "脚").sets.some((v) => v)
+    && pt.rows.find((x) => x.p === "胸").sets.join() === "6,6,6,6,6,6,6,3", "⑥ the weeks; no 「脚は、この2週間やっていません。」", [pt, r]);
 
   // ⑦ 水分と次の朝の体重: taken out at the user's call (2026-12-08, tools/REMOVED.md), with all of 水分: no card, nor its
   // words on the からだ part; the 30 days' ml put in kept as they were (its line in からだ's もくじ: the もくじ gone, 2026-12-10)

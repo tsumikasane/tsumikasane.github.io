@@ -25082,7 +25082,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月18日 2:42"; // 4b145154 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月18日 2:54"; // 44ed66ef (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -54177,7 +54177,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // under it: taken out at the user's call, 2026-12-10, tools/REMOVED.md; the runs as they were)
 
   // ⑦ 休養日: the 14 days to the day shown, 運動 or not; the days in a row of 運動 (up to yesterday while today has none
-  // yet) and the days of rest in the 7 days; 6 days or more in a row said
+  // yet) and the days of rest in the 7 days; 6 days or more in a row said. (The words under it, 色のついた日が運動した日です
+  // （この14日）。: taken out at the user's call, 2026-12-17, tools/REMOVED.md)
   function dt12Rest(d = viewDate) {
     const has = new Set(workouts.items.filter((w) => isDay(w.date || "")).map((w) => w.date)), end = d === todayKey && !has.has(d) ? addDays(d, -1) : d;
     let run = 0;
@@ -54197,8 +54198,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren(box, el("div", { class: "card-head row-between" }, el("span", {}, "休養日"), el("span", { class: "num" + (many ? " over" : "") }, r.run ? `${r.run} 日続けて運動` : "休んでいます")),
       el("div", { class: "dt12-rest-days", role: "img", "aria-label": `この14日 運動した日 ${days.filter((x) => r.has.has(x)).length} 日` }, days.map((x) => el("i", { class: (r.has.has(x) ? "wo" : x > todayKey ? "later" : "") + (x === d ? " today" : ""), title: `${fmtShort(x)} ${r.has.has(x) ? "運動" : "休み"}` }))),
       el("p", { class: "sub" + (many ? " warn" : "") }, many ? `${r.run} 日続けて運動しています。週に1〜2日は休むと、疲れがとれて、筋肉も育ちやすくなります。`
-        : phrases([`この7日の休み ${r.rest7} 日`, r.run && ago !== null ? (ago <= 1 ? "前の休みは、きのう" : `前の休みは ${ago} 日前`) : null, r.rest7 >= 5 ? "軽い運動から始めてみましょう" : null])),
-      el("p", { class: "sub muted small" }, "色のついた日が運動した日です（この14日）。"));
+        : phrases([`この7日の休み ${r.rest7} 日`, r.run && ago !== null ? (ago <= 1 ? "前の休みは、きのう" : `前の休みは ${ago} 日前`) : null, r.rest7 >= 5 ? "軽い運動から始めてみましょう" : null])));
   }
 
   // ⑧ 目標に届いたあと: once the 7日平均 has come to the 目標体重 (from above, or from below for a goal over the first
@@ -54530,7 +54530,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ⑦ 曜日のくせ: the 8 weeks to the day shown (to today), each weekday's days of 運動 against its days, and the average of
-  // its 歩数 (the days with them), the calendar's first weekday first; the most and the least said
+  // its 歩数 (the days with them), the calendar's first weekday first; the most and the least 運動 said, nothing said when
+  // they are the same. (The weekday of the fewest 歩数, 歩数がいちばん少ないのは○曜（平均 ○ 歩）, and the words under the card,
+  // 棒は、その曜日に運動した日の割合です。少ない曜日に、軽い運動の予定を入れてみましょう。: taken out at the user's call, 2026-12-17,
+  // tools/REMOVED.md; each weekday's 歩数 kept)
   function dt13Wd(upTo = viewDate) {
     const end = upTo > todayKey ? todayKey : upTo, has = new Set(workouts.items.filter((w) => isDay(w.date || "")).map((w) => w.date)), rows = Array.from({ length: 7 }, (_, i) => ({ wd: i, days: 0, wo: 0, steps: [] }));
     for (let i = 0; i < 56; i++) { const d = addDays(end, -i), r = rows[parseYmd(d).getDay()]; r.days++; if (has.has(d)) r.wo++; const s = num(bd2Day(d)?.steps); if (s > 0) r.steps.push(s); }
@@ -54543,16 +54546,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (wo < 4 && stepDays < 7) { box.hidden = true; box.replaceChildren(); return; }
     box.hidden = false;
     const order = Array.from({ length: 7 }, (_, i) => rows[(i + weekStart()) % 7]), hasSteps = stepDays >= 7;
-    const most = wo ? Math.max(...rows.map((r) => r.wo)) : 0, least = Math.min(...rows.map((r) => r.wo)), st = rows.filter((r) => r.steps !== null);
-    const lowSteps = hasSteps && st.length ? st.reduce((a, b) => (b.steps < a.steps ? b : a)) : null;
+    const most = wo ? Math.max(...rows.map((r) => r.wo)) : 0, least = Math.min(...rows.map((r) => r.wo));
     setChildren(box, el("div", { class: "card-head row-between" }, el("span", {}, "曜日のくせ"), el("span", { class: "muted small" }, "この8週")),
       el("ul", { class: "dt13-wd-list" }, order.map((r) => el("li", {}, el("span", { class: "dt13-wd-k" }, WD[r.wd]),
         el("span", { class: "dt13-wd-bar", role: "img", "aria-label": `${WD[r.wd]}曜 運動 ${r.wo} / ${r.days} 日` }, el("i", { style: `width:${Math.round(r.rate * 100)}%` })),
         el("span", { class: "num" }, `${r.wo}/${r.days}`), hasSteps ? el("span", { class: "dt13-wd-steps" }, r.steps !== null ? `${fmtN(r.steps)} 歩` : "—") : null))),
-      el("p", { class: "sub" }, phrases([wo && most > least ? `運動しやすいのは${rows.filter((r) => r.wo === most).map((r) => WD[r.wd]).join("・")}曜` : null,
-        wo && most > least ? `少ないのは${rows.filter((r) => r.wo === least).map((r) => WD[r.wd]).join("・")}曜` : null,
-        lowSteps ? keepUnits(`歩数がいちばん少ないのは${WD[lowSteps.wd]}曜（平均 ${fmtN(lowSteps.steps)} 歩）`) : null])),
-      el("p", { class: "sub muted small" }, "棒は、その曜日に運動した日の割合です。少ない曜日に、軽い運動の予定を入れてみましょう。"));
+      wo && most > least ? el("p", { class: "sub" }, phrases([`運動しやすいのは${rows.filter((r) => r.wo === most).map((r) => WD[r.wd]).join("・")}曜`,
+        `少ないのは${rows.filter((r) => r.wo === least).map((r) => WD[r.wd]).join("・")}曜`])) : null);
   }
 
   // ⑧ もし1日 ○ kcal なら (a day's intake picked: a week's change and the weeks to the goal, made 食事's 目安 at a press):
@@ -55023,11 +55023,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // tools/REMOVED.md; the 運動 records as they were
 
   // ⑥ 部位ごとのセット数の推移: the 8 weeks to the day shown's, each 部位's sets (a move's 部位 as その12 ⑤ finds it), a
-  // cell's colour as much as it is of the most; a 部位 of none the last 2 weeks said
+  // cell's colour as much as it is of the most. (Under the table, a 部位 of none the last 2 weeks, ○は、この2週間やっていません。:
+  // taken out at the user's call, 2026-12-17, tools/REMOVED.md; どの部位も、この2週間でやっています。 with none such, before,
+  // 2026-12-08. The card ends at the table)
   function dt16Parts(d = viewDate) {
     const start = dt12WeekStart(d), weeks = Array.from({ length: 8 }, (_, i) => addDays(start, (i - 7) * 7)), cache = new Map(), partOf = (n) => { const k = woKey(n); if (!cache.has(k)) cache.set(k, dt12PartOf(n) || ""); return cache.get(k); };
     const rows = WO_PARTS.map((p) => ({ p, sets: weeks.map((s) => sum(workouts.items.filter((w) => w.exercise && isDay(w.date || "") && w.date >= s && w.date <= addDays(s, 6) && w.date <= todayKey && partOf(w.exercise) === p), (w) => num(w.sets))) }));
-    return { weeks, rows, none: rows.filter((r) => r.sets.slice(-2).every((v) => !v) && r.sets.some((v) => v)).map((r) => r.p) };
+    return { weeks, rows };
   }
   function renderDt16Parts() {
     let box = $("dt16Parts");
@@ -55038,10 +55040,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const top = Math.max(1, ...r.rows.flatMap((x) => x.sets));
     setChildren(box, el("div", { class: "card-head row-between" }, el("span", {}, "部位ごとのセット数の推移"), el("span", { class: "muted small" }, "8週")),
       el("div", { class: "dt13-t-wrap" }, el("table", { class: "dt13-t dt16-p-t" }, el("thead", {}, el("tr", {}, el("th", { scope: "col" }, el("span", { class: "sr-only" }, "部位")), r.weeks.map((s, i) => el("th", { scope: "col", class: i === 7 ? "now" : "" }, i === 7 && s <= todayKey && todayKey <= addDays(s, 6) ? "今週" : fmtMD(s))))),
-        el("tbody", {}, r.rows.map((x) => el("tr", {}, el("th", { scope: "row" }, x.p), x.sets.map((v, i) => el("td", { class: i === 7 ? "now" : "", style: v ? `background: color-mix(in srgb, var(--c-workout) ${Math.round((v / top) * 45)}%, transparent)` : null }, v ? String(v) : "")))))) ),
-      // (a 部位 of none the last 2 weeks, said under the table; with none such, no line: どの部位も、この2週間でやっています。,
-      // said there then, taken out at the user's call, 2026-12-08, tools/REMOVED.md)
-      r.none.length ? el("p", { class: "sub dt12-card-foot" }, `${r.none.join("・")}は、この2週間やっていません。`) : null);
+        el("tbody", {}, r.rows.map((x) => el("tr", {}, el("th", { scope: "row" }, x.p), x.sets.map((v, i) => el("td", { class: i === 7 ? "now" : "", style: v ? `background: color-mix(in srgb, var(--c-workout) ${Math.round((v / top) * 45)}%, transparent)` : null }, v ? String(v) : "")))))) ));
   }
 
   // ⑦ 水分と次の朝の体重 (the 90 days' next mornings, the days at the 水分's 目標 against the others; its card on からだ):

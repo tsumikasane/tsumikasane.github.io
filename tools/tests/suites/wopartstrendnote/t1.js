@@ -1,10 +1,11 @@
 // 運動's 「部位ごとのセット数の推移」 (the user's call, 2026-12-08, asked twice: 部位ごとのセット数の推移の「どの部位も、この2週間で
 // やっています。」の文言を削除して, tools/REMOVED.md): with every 部位 done these 2 weeks, 「どの部位も、この2週間でやっています。」 is
 // said nowhere on the page and its line is not there: today, a day picked on the wheels, 320 wide. No room left: the card
-// ends at the table, the room under the table as under the line (12px). Kept: the table (each 部位's sets by week), and,
-// with a 部位 not done these 2 weeks, 「○は、この2週間やっていません。」 straight under the table, the card ending at it; the
-// records as they were. No sideways scroll at 320 wide; no errors, the real notification server never asked. (The values
-// here are made up)
+// ends at the table, the room under the table as under the line (12px). Kept: the table (each 部位's sets by week); the
+// records as they were. With a 部位 not done these 2 weeks, 「○は、この2週間やっていません。」 said under the table till it was
+// taken out too (the user's call, 2026-12-17, 保留中の修正案の108, tools/REMOVED.md): nowhere on the page now, no line, the
+// card ending at the table the same, 393 and 320 wide. No sideways scroll at 320 wide; no errors, the real notification
+// server never asked. (The values here are made up)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const { goDay } = require("../rtdaywheel/pick");
@@ -19,7 +20,7 @@ const ALL = [L("w1", DAY, "ベンチプレス", 3), L("w2", "2026-12-03", "ス�
   L("w4", "2026-11-24", "ベンチプレス", 3), L("w5", "2026-11-10", "スクワット", 2)];
 // 脚 not done these 2 weeks (the 10th of November alone)
 const SOME = [L("w1", DAY, "ベンチプレス", 3), L("w5", "2026-11-10", "スクワット", 2)];
-const GONE = /どの部位も、この2週間でやっています/;
+const GONE = /どの部位も、この2週間でやっています|この2週間やっていません/;
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 async function open(p, data) {
   await seed(p, data, "diet");
@@ -78,12 +79,16 @@ const ROWS = [["脚", "", "", "", "2", "", "", "4", ""], ["胸", "", "", "", "",
   // 6. the records kept as they were
   ok(J(await ls(p, "workouts")) === J(ALL), "6. the records kept as they were", await ls(p, "workouts"));
 
-  // 7. kept: 脚 not done these 2 weeks: 「脚は、この2週間やっていません。」 straight under the table, the card ending at it,
-  // the room under its words as under the table before
+  // 7. 脚 not done these 2 weeks: 「脚は、この2週間やっていません。」 taken out too (2026-12-17): nowhere, no line, the card
+  // ending at the table, 12px under it; the table as before (脚 the 10th of November's week, 胸 this week)
   await open(p, { workouts: SOME, settings: [] });
   s = await look(p);
-  ok(s?.shown && s.foot === "脚は、この2週間やっていません。" && !s.said && J(s.after) === J(["sub dt12-card-foot"]) && Math.abs(s.room - 12) < 0.6 && Math.abs(s.end) < 0.6,
-    "7. a 部位 not done: 「脚は、この2週間やっていません。」 as before, straight under the table, the card ending at it", s && { foot: s.foot, said: s.said, after: s.after, room: s.room, end: s.end });
+  ok(none(s) && snug(s), "7. a 部位 not done: no 「脚は、この2週間やっていません。」, no line, the card ending at the table", s && { said: s.said, foot: s.foot, after: s.after, room: s.room, end: s.end });
+  ok(s?.rows.find((r) => r[0] === "脚")?.includes("2") && s.rows.find((r) => r[0] === "胸")?.[8] === "3" && s.rows.length === 6, "7. the table as before", s?.rows);
+  await p.setViewportSize({ width: 320, height: 700 }); await p.waitForTimeout(400);
+  s = await look(p);
+  ok(none(s) && snug(s) && s.side <= 0, "7. 320 wide: none of it, the card ending at the table, nothing out sideways", s && { side: s.side, said: s.said, after: s.after, room: s.room, end: s.end });
+  ok(J(await ls(p, "workouts")) === J(SOME), "7. the records kept as they were", await ls(p, "workouts"));
 
   // 8. no errors; the real notification server never asked
   ok(!p.errs.length && !p.real.length, "8. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
