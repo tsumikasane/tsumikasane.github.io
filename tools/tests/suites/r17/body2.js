@@ -38,7 +38,9 @@ async function open(b, data) {
   // no 身長: no BMI; a goal and a 期限 but nothing to start a day's kcal from
   p = await open(b, { weights: line(20, 70, -0.1), settings: [S("weight", { target: 66 }), S("weightBy", { date: "2027-02-01" })] });
   ok(!(await txt(p, "#wtStats")).includes("BMI") && await p.locator("#wtChart rect.band").count() === 0, "no 身長: no BMI, no band");
-  ok((await txt(p, "#wtPlan")).includes("1日の摂取カロリー — メンテナンスカロリーを記録するか、身長・年齢・性別を入れると出ます。"), "no 身長 and no メンテナンスカロリー: what it needs", await txt(p, "#wtPlan"));
+  // (what it needs, 「メンテナンスカロリーを記録するか、身長・年齢・性別を入れると出ます。」: taken out at the user's call,
+  // 2026-12-17, tools/REMOVED.md; its 「—」 alone)
+  ok((await txt(p, "#wtPlan")).includes("1日の摂取カロリー —") && !(await txt(p, "#wtPlan")).includes("入れると出ます"), "no 身長 and no メンテナンスカロリー: its 「—」 alone", await txt(p, "#wtPlan"));
   // the typed メンテナンスカロリー used then
   const typed = line(20, 70, -0.1); typed[18].maint = 2400;
   p = await open(b, { weights: typed, settings: [S("weight", { target: 66 }), S("weightBy", { date: "2027-02-01" })] });

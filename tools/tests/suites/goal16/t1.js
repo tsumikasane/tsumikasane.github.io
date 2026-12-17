@@ -71,9 +71,10 @@ async function putBack(p, kept) {
   await done(p);
 
   await open(p, "TOEIC 800点");
-  // ⑥ まだのマスを印刷: taken out at the user's call (2026-11-26, tools/REMOVED.md); その13 ④'s 印刷する（A4） stays
+  // ⑥ まだのマスを印刷: taken out at the user's call (2026-11-26, tools/REMOVED.md); その13 ④'s 印刷する（A4） taken out
+  // too (2026-12-17)
   const pr = await p.evaluate(() => ({ btn: !!document.getElementById("mPrintTodo") || !!document.getElementById("mPrintTodoCard"), words: document.getElementById("sec-goal").innerText.includes("まだのマスを印刷"), a4: !!document.getElementById("mPrint") }));
-  ok(!pr.btn && !pr.words && pr.a4, "⑥ まだのマスを印刷: gone (印刷する（A4） kept)", pr);
+  ok(!pr.btn && !pr.words && !pr.a4, "⑥ まだのマスを印刷: gone (印刷する（A4） too)", pr);
   // ⑦ アイデア: one around the goal, one inside リスニング
   await p.fill("#mIdeaText", "過去問を時間をはかって解く"); await p.press("#mIdeaText", "Enter"); await p.waitForTimeout(400);
   ok((await goal(p, "g1")).ideas?.[0]?.t === "過去問を時間をはかって解く" && (await p.inputValue("#mIdeaText")) === "" && (await p.evaluate(() => document.activeElement?.id)) === "mIdeaText", "⑦ kept, the field ready for the next");

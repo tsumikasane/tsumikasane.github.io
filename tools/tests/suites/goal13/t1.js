@@ -104,22 +104,19 @@ async function putBack(p, kept) {
   ok((await goal(p, "g8")).done === true && !(await p.$("#mAskTime")), "⑨ (taken out) checked, nothing asked");
   // ⑧ achieved: no letter come (taken out)
   ok(!(await p.$("#mLetterRow")), "⑧ (taken out) none come once achieved");
-  // ④ 印刷: the eight
-  await p.evaluate(() => { window.print = () => { const x = document.getElementById("goalPrint"); window.__printed = [x?.querySelectorAll(".gp13-c").length, x?.innerText.replace(/\s+/g, " ").trim()]; }; });
-  await p.click("#mPrint"); await p.waitForTimeout(300);
-  let pr = await p.evaluate(() => window.__printed);
-  ok(pr?.[0] === 9 && pr[1].startsWith("朝ランを習慣に達成基準：5回走る 期限：11月21日（土） 進み具合 100%") && pr[1].includes("✓5回目") && pr[1].endsWith("つみかさね 11月14日（土）に印刷"), "④ the eight on paper", pr);
+  // ④ 印刷する（A4）: taken out at the user's call (2026-12-17, tools/REMOVED.md): not for the eight
+  let pr = await p.evaluate(() => ({ els: document.querySelectorAll("#mPrint, #mPrintCard, #goalPrint").length, words: document.getElementById("sec-goal").innerText.includes("印刷する（A4）") }));
+  ok(!pr.els && !pr.words, "④ (taken out) the eight: no 印刷する（A4）", pr);
   await done(p);
   // ⑧ on its block, under 達成: none (taken out)
   await p.click('#goalFilters button[data-filter="done"]'); await p.waitForTimeout(500);
   ok((await p.locator(".goal .g13-letter").count()) === 0, "⑧ (taken out) none on its block");
   await p.click('#goalFilters button[data-filter="active"]'); await p.waitForTimeout(500);
 
-  // ④ 印刷: 全体 of TOEIC
+  // ④ 印刷する（A4）: taken out (2026-12-17): not for 全体 of TOEIC either
   await open(p, "TOEIC");
-  await p.click("#mPrint"); await p.waitForTimeout(300);
-  pr = await p.evaluate(() => window.__printed);
-  ok(pr?.[0] === 81 && pr[1].startsWith("TOEIC 800点達成基準：TOEIC 800点 期限：2027年1月31日（日） 進み具合 46%") && pr[1].includes("単語帳2周"), "④ 全体 on paper", pr && [pr[0], pr[1].slice(0, 80)]);
+  pr = await p.evaluate(() => ({ els: document.querySelectorAll("#mPrint, #mPrintCard, #goalPrint").length, words: document.getElementById("sec-goal").innerText.includes("印刷する（A4）") }));
+  ok(!pr.els && !pr.words, "④ (taken out) 全体: no 印刷する（A4）", pr);
   ok(!(await shown(p, "mExtend")) && !(await shown(p, "mDlog")), "① ② none for one far from its 期限, never moved");
   await done(p);
 

@@ -6772,27 +6772,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 .g13-name { font-size: var(--t-sub); font-weight: 600; line-height: 1.25; }
 .g13-badge:not(.got) .g13-name { color: var(--muted); }
 /* (.g13-when, the words under each name: gone with them, 2026-12-17) */
-#mPrintCard[hidden] { display: none; }
-#goalPrint { display: none; }
-@media print {
-  body:has(#goalPrint) > :not(#goalPrint) { display: none !important; }
-  body:has(#goalPrint) { background: #ffffff !important; }
-  #goalPrint { display: block !important; color: #000000; background: #ffffff; font-size: 9pt; line-height: 1.3; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  #goalPrint h1 { margin: 0 0 3pt; font-size: 16pt; }
-  #goalPrint .gp13-sub { margin: 0 0 8pt; font-size: 10pt; color: #333333; }
-  #goalPrint .gp13-grid.whole { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5mm; width: 100%; max-width: 180mm; }
-  #goalPrint .gp13-grid.eight { width: 100%; max-width: 150mm; }
-  #goalPrint .gp13-block { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: .6mm solid #000000; break-inside: avoid; }
-  #goalPrint .gp13-c { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1; padding: 1mm; border: .2mm solid #999999; text-align: center; overflow: hidden; overflow-wrap: anywhere; font-size: 7pt; line-height: 1.25; }
-  #goalPrint .gp13-grid.eight .gp13-c { padding: 3mm; font-size: 13pt; }
-  #goalPrint .gp13-c.mid { font-weight: 700; background: #eeeeee; }
-  #goalPrint .gp13-c.top { background: #dddddd; font-size: 8pt; }
-  #goalPrint .gp13-grid.eight .gp13-c.top { font-size: 15pt; }
-  #goalPrint .gp13-c.done { color: #555555; background: #f3f3f3; }
-  #goalPrint .gp13-c.x { color: #999999; }
-  #goalPrint .gp13-ok { position: absolute; top: .4mm; right: .8mm; font-size: 7pt; }
-  #goalPrint .gp13-foot { margin: 6pt 0 0; font-size: 8pt; color: #555555; }
-}
+/* (目標 その13 ④ 印刷する（A4）'s paper (#goalPrint and its print styles): taken out with it at the user's call, 2026-12-17,
+   tools/REMOVED.md) */
 /* 目標 その14 ①〜⑩ (2026-11-15) */
 #sec-goal.gs-off-stale #goalStale, #sec-goal.gs-off-week7 #goalWeek7 { display: none !important; }
 /* (.goal-help, 目標でできること's card in 目標's 設定: taken out with it at the user's call, 2026-12-09, tools/REMOVED.md;
@@ -9955,8 +9936,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       <!-- (目標 その11 ⑩) 全体, larger -->
       <div class="m-zoom-row" id="mZoomRow" hidden><button type="button" class="link-btn" id="mZoom"></button></div>
       <div class="card" id="mImageCard" hidden><button type="button" class="link-btn sheet-del" id="mImage">画像で保存</button></div>
-      <!-- (目標 その13 ④) the chart on paper -->
-      <div class="card" id="mPrintCard" hidden><button type="button" class="link-btn sheet-del" id="mPrint">印刷する（A4）</button></div>
+      <!-- (目標 その13 ④ 印刷する（A4）, the chart on paper: taken out at the user's call, 2026-12-17, tools/REMOVED.md) -->
       <!-- (目標 その16 ⑥ まだのマスを印刷（チェックリスト）: taken out at the user's call, 2026-11-26, tools/REMOVED.md) -->
       <div class="m-menu" id="mMenu" role="menu" hidden></div>
       <!-- ⑦ a cell's memo, under the chart while it is open (the user's call, 2026-11-10) -->
@@ -10419,15 +10399,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   // replaceChildren() would print "null" for a skipped child, so drop those first
   function setChildren(parent, ...kids) { parent.replaceChildren(...kids.flat().filter((k) => k != null && k !== false)); }
-  // ---------- 印刷・スイッチ (shared, 2026-11-17) ----------
-  // 印刷: a box made for the printer (its CSS shows it alone) put on the page, then taken away once printed or on failing
-  function printBox(box, giveUpMs) {
-    document.body.append(box);
-    const gone = () => { box.remove(); window.removeEventListener("afterprint", gone); };
-    window.addEventListener("afterprint", gone);
-    if (giveUpMs) setTimeout(gone, giveUpMs); // (a browser that never says the print is over: gone all the same, before another page prints)
-    setTimeout(() => { try { window.print(); } catch { gone(); flash("この端末では印刷できません"); } }, 60);
-  }
+  // ---------- スイッチ (shared, 2026-11-17) ----------
+  // (印刷's printBox: taken out with the last page that printed, 目標's 印刷する（A4）, at the user's call, 2026-12-17,
+  // tools/REMOVED.md)
   // an on/off of the settings and forms: a checkbox drawn as a switch and read out as one
   function switchEl(attrs = {}) { return el("input", { type: "checkbox", class: "switch", role: "switch", ...attrs }); }
   // ---------- 画像・ファイルを渡す (shared, 2026-11-17) ----------
@@ -13926,7 +13900,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const padL = 8, padR = 52, padT = 14, padB = 26, pw = W - padL - padR, ph = H - padT - padB, base = padT + ph;
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", W); svg.setAttribute("height", H);
     svg.replaceChildren(); tip.hidden = true; svg._pts = [];
-    if (!pts.length) { svg.append(svgEl("text", { x: W / 2, y: H / 2, "text-anchor": "middle", class: "axis-text" }, "まだ記録がありません")); setChildren($("woChartTable"), null); return; }
+    // (none to draw: its 「まだ記録がありません」 in the middle taken out at the user's call, 2026-12-17, tools/REMOVED.md; the
+    // chart left empty, and no label left over from the one drawn before)
+    if (!pts.length) { svg.removeAttribute("aria-label"); setChildren($("woChartTable"), null); return; }
     const vs = pts.map((p) => p.v), hi = Math.max(...vs), lo = data.kind === "bar" ? 0 : Math.min(...vs);
     const span = Math.max(hi - lo, data.kind === "bar" ? 1 : hi * 0.1 || 1), step = yenStep(span / 4) || 1;
     const yLo = data.kind === "bar" ? 0 : Math.floor((lo - span * 0.15) / step) * step, yHi = Math.max(yLo + step, Math.ceil((hi + span * 0.15) / step) * step);
@@ -16239,7 +16215,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         : est.odd ? "出した値がふつうの範囲を外れました。食事を記録しきれていない日があるかもしれません。" : null));
     // ⑧
     if (fc && fc.by && plan) {
-      if (plan.noBase) rows.push(row("1日の摂取カロリー", "—", "メンテナンスカロリーを記録するか、身長・年齢・性別を入れると出ます。"));
+      // (nothing to start from: under its 「—」, 「メンテナンスカロリーを記録するか、身長・年齢・性別を入れると出ます。」 taken out
+      // at the user's call, 2026-12-17, tools/REMOVED.md; its name and 「—」 alone)
+      if (plan.noBase) rows.push(row("1日の摂取カロリー", "—", null));
       else {
         const set = num((settings.get("kcalGoal") || {}).target) === plan.kcal;
         // (「基礎代謝 × ○（活動レベル「○」） ○ kcal から、1日 ○ kcal 減らした量です。」 (from 推定・記録したメンテナンスカロリー or
@@ -19425,7 +19403,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // (目標 その9 ⑥ ロック's paint: taken out with the lock at the user's call, 2026-12-05)
     if (goalEleven) elevenPaint(g); // (目標 その11 ⑦ 候補で埋める, ⑩ 大きく)
     if (goalTwelve) twelvePaint(g); // (目標 その12 ⑤ 並べ直す)
-    if (goalThirteen) thirteenPaint(g); // (目標 その13 ④ 印刷)
+    // (目標 その13 ④ 印刷's paint: taken out with it at the user's call, 2026-12-17)
     if (goalFourteen) fourteenPaint(); // (目標 その14 ⑧ 経過メモ)
     if (goalFifteen) fifteenPaint(g); // (目標 その15 ② 1マスずつ)
     if (goalSixteen) sixteenPaint(g); // (目標 その16 ⑨ 数えるマスの30日; ⑥ まだのマスを印刷 taken out, 2026-11-26)
@@ -25148,7 +25126,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月17日 21:03"; // 9d53914f (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月17日 21:19"; // d0b6e7b3 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -37166,7 +37144,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const on = switchEl({ id: "mStudyOn", checked: !!st.on, onchange: (ev) => setGoalStudy(g.id, { on: ev.target.checked }) });
     const sub = subs.length ? el("select", { id: "mStudySub", disabled: !st.on, "aria-label": "勉強の科目", onchange: (ev) => setGoalStudy(g.id, { sub: ev.target.value || undefined }) },
       el("option", { value: "" }, "科目なし"), subs.map((x) => el("option", { value: x.id, selected: st.sub === x.id }, x.name))) : null;
-    setChildren(box, el("p", { class: "m-time-sum" }, t.all ? [el("strong", {}, keepUnits(durText(t.all))), `（この7日 ${keepUnits(durText(t.week))}）`] : "まだ記録がありません"),
+    // (with no time yet, its 「まだ記録がありません」: taken out at the user's call, 2026-12-17, tools/REMOVED.md; no line there)
+    setChildren(box, t.all ? el("p", { class: "m-time-sum" }, el("strong", {}, keepUnits(durText(t.all))), `（この7日 ${keepUnits(durText(t.week))}）`) : null,
       top.length ? el("p", { class: "sub m-time-top" }, top.join("・")) : null,
       el("label", { class: "m-time-row" }, el("span", {}, "勉強の記録にも入れる"), on),
       sub ? el("label", { class: "m-time-row" }, el("span", {}, "科目"), sub) : null);
@@ -39918,34 +39897,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     } }, w)));
   }
 
-  // ④ 印刷する: the chart showing (全体 where two levels lie below, else the eight) on paper, with its name, 達成基準,
-  // 期限 and how far it has got; the browser's print (or PDF) on its own
-  function goalPrintBox(g) {
-    const node = nodeAt(g, mPath), left = goalDepth(g) - mPath.length, whole = left >= 2;
-    const midDone = mPath.length ? cellDone(node, left) : !!g.done;
-    const box1 = (c, l, cls, done) => {
-      const t = oneLine(c?.t), x = !t && !!c?.x, d = done ?? (!!t && cellDone(c, l));
-      return el("div", { class: "gp13-c" + cls + (d ? " done" : "") + (x ? " x" : "") }, d ? el("span", { class: "gp13-ok" }, "✓") : null, el("span", {}, x ? "×" : t));
-    };
-    const block = (mid, l, centre) => el("div", { class: "gp13-block" + (centre ? " centre" : "") }, GRID_ORDER.map((j) => (j < 0 ? box1(mid, l, centre ? " mid top" : " mid", centre ? midDone : undefined)
-      : box1(oneLine(mid?.t) && !mid?.x ? mid?.c?.[j] || null : null, l - 1, ""))));
-    const grid = whole ? el("div", { class: "gp13-grid whole" }, GRID_ORDER.map((k) => (k < 0 ? block(node, left, true) : block(node.c?.[k] || null, left - 1, false))))
-      : el("div", { class: "gp13-grid eight" }, block(node, left, true));
-    const trail = [oneLine(g.title), ...mPath.map((_, i) => oneLine(nodeAt(g, mPath.slice(0, i + 1))?.t))].join(" › ");
-    const crit = criterionText(g), pct = midDone ? 100 : Math.floor(cellProgress(node, left) * 100);
-    return el("div", { id: "goalPrint" }, el("h1", {}, trail),
-      el("p", { class: "gp13-sub" }, [crit ? `達成基準：${crit}` : "", isDay(g.deadline || "") ? `期限：${fmtDayLong(g.deadline)}` : "", `進み具合 ${pct}%`].filter(Boolean).join("　")),
-      grid, el("p", { class: "gp13-foot" }, `つみかさね　${fmtDayLong(todayKey)}に印刷`));
-  }
-  function goalPrint() {
-    commitChartText();
-    const g = goals.get(mandalaGoal);
-    if (!g) return;
-    $("goalPrint")?.remove();
-    const box = goalPrintBox(g);
-    printBox(box, 60000);
-  }
-  $("mPrint").addEventListener("click", goalPrint);
+  // ④ 印刷する（A4） (the chart showing, 全体 or the eight, on paper with its name, 達成基準, 期限 and how far it had got):
+  // taken out at the user's call (2026-12-17, tools/REMOVED.md). Nothing was kept for it
 
   // ⑥ バッジ: twelve, earned from what has been done (the day each was earned, when the records say), the newest marked;
   // each drawn with one of Lucide's icons (the user's call, 2026-11-22: lucide.dev, in the sprite as lc-…, with its license)
@@ -40026,12 +39979,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑩ 今週の報告を送る: taken out at the user's call (2026-11-21, tools/REMOVED.md)
 
-  // the chart's own: ④ 印刷 (⑧ the letter come: taken out, 2026-11-25)
-  function thirteenPaint(g) {
-    if (!goalThirteen) return;
-    const node = nodeAt(g, mPath);
-    $("mPrintCard").hidden = mList || !(node?.c || []).some((c) => c?.t?.trim());
-  }
+  // (the chart's own: ④ 印刷 (taken out, 2026-12-17) and ⑧ the letter come (taken out, 2026-11-25); nothing left to paint)
   // the goal's own level: ①②③⑧ (and その9's 目次 again)
   function renderGoalThirteen(g) {
     if (!goalThirteen) return;
@@ -40559,7 +40507,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ⑥ まだのマスを印刷 (the goal's cells still to do as a list to tick on paper): taken out at the user's call (2026-11-26,
-  // tools/REMOVED.md). その13 ④'s 印刷する（A4） stays
+  // tools/REMOVED.md). その13 ④'s 印刷する（A4）: taken out too, 2026-12-17
 
   // ⑦ アイデア (g.ideas: [{ id, t, at }]): words kept for the goal before they have a place, each put in as a cell (in
   // the first empty place around the goal, or inside an element) or let go
@@ -44899,8 +44847,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑦ 印刷する (その他's 「ToDoを印刷する」, a list's 「「…」を印刷する」: the tab's ToDos still to do by their headings, each
   // with a box to tick, its 期限 and time, label, memo's first line and steps still to do, on paper or as a PDF): taken out
-  // at the user's call (2026-12-06, tools/REMOVED.md). Nothing was kept for it; printBox (印刷・スイッチ) stays, for the
-  // others that print
+  // at the user's call (2026-12-06, tools/REMOVED.md). Nothing was kept for it (printBox went too, 2026-12-17, with the
+  // last page that printed)
 
   // ⑧ 関連するToDo (rel: ids): in a ToDo's sheet, those joined to it, each opened at a press (what was changed in the
   // sheet asked about first) or let go of (はずす); つなぐ picks another, still to do or done lately. Joined both ways at
