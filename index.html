@@ -1841,10 +1841,8 @@ ul.list > li.wo-edit-move { display: grid; grid-template-columns: auto minmax(0,
 .mo-cols > .dt-col { container-type: inline-size; }
 .mo-cols .dt-val { font-size: min(calc(var(--t-body) + 1px), calc(134cqi / var(--n, 6))); line-height: 1.25; }
 .mo-cols .dt-val.word { font-size: min(var(--t-body), calc(134cqi / var(--n, 6))); }
-.tile ul.mo-foot { margin-top: 6px; }
-.tile ul.mo-foot li { display: flex; align-items: baseline; overflow: visible; white-space: normal; }
-.tile ul.mo-foot li::before { flex: none; }
-.tiles-none { grid-column: 1 / -1; margin: 0; padding: var(--space-2); color: var(--muted); }  /* まだ with every tile done */
+/* (お金's line under the three, past the year's 目安, and まだ's card with every tile done: taken out with their words at the
+   user's call, 2026-12-18, tools/REMOVED.md) */
 .tile .sub .line { display: flex; column-gap: 0.3em; white-space: nowrap; }  /* 運動's and 勉強's: one to a line */
 .tile .sub .line .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }  /* cut short before the amount is */
 /* a part of a line breaks only at a space inside it, so 予算の残り and 63,800 円 stay whole */
@@ -21993,25 +21991,20 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("span", { class: "check", "aria-hidden": "true" }, checkMark()),
         r.part ? el("span", { class: "chip", style: `--chip-c: ${r.part === "補助" ? "var(--muted)" : "var(--c-workout)"}` }, r.part) : null,
         el("span", { class: "mv-name" }, r.name))))) : null;
-    // ② バイト (the user's call): this month's pay as it stands (each job's month by its 締め日) and, past the year's 目安,
-    // by how much (how far there was to it: taken out, 2026-12-15; the next shift, today's first, said under them as 次のバイト きょう ○:○○〜○:○○: taken out at the user's
+    // ② バイト (the user's call): this month's pay as it stands (each job's month by its 締め日) (past the year's 目安, by how
+    // much, 「1年の目安を ○ 円 こえています」: taken out at the user's call, 2026-12-18, tools/REMOVED.md, the words alone, the 目安
+    // kept for バイト's page's 「○年の給料」; how far there was to it: taken out, 2026-12-15; the next shift, today's first, said under them as 次のバイト きょう ○:○○〜○:○○: taken out at the user's
     // call, 2026-12-13, the words and their showing, tools/REMOVED.md; the shifts kept as they were, バイト's page's own
     // 次のバイト kept)
     const jobs = jobList(), jobYm = jobs.length ? periodMonthOf(jobs[0], todayKey) : null;
     const jobPay = sum(jobs, (j) => paySummary(j, periodMonthOf(j, todayKey)).amount);
-    const wall = num(jobSet().wall), wallLeft = jobs.length && wall > 0 ? wall - yearPay(Number(todayKey.slice(0, 4))) : null;
-    // (お金's tile, 2026-12-10: 今月の予算's (h3Spend), and under the three a line a thing, each breaking between its parts:
-    // past the year's 目安, by how much, as バイト's tile had it (案A; how far there was to it: taken out, 2026-12-15; the next shift's, with 次のバイト: taken out, 2026-12-13).
-    // With no バイト先, 「バイト先を決めると、給料の見込みが出ます」: taken out at the user's call, 2026-12-10,
+    // (お金's tile, 2026-12-10: 今月の予算's (h3Spend), and nothing under the three (案A's line a thing under them: past the
+    // year's 目安, taken out at the user's call, 2026-12-18; how far there was to it, 2026-12-15; the next shift's, with
+    // 次のバイト, 2026-12-13, tools/REMOVED.md). With no バイト先, 「バイト先を決めると、給料の見込みが出ます」: taken out at the user's call, 2026-12-10,
     // tools/REMOVED.md; バイト's まだ above stays)
     const spend = h3Spend(), ph1 = (x) => el("span", { class: "phrase" }, x), ph = (...l) => l.map(ph1);
     const moBig = [mon.items.length ? (bal > 0 ? "+" : bal < 0 ? "−" : "") + fmtN(Math.abs(bal)) : "まだ",
       !spend ? "まだ" : spend.left < 0 ? "−" + fmtN(-spend.left) : fmtN(spend.left), jobs.length ? fmtN(jobPay) : "まだ"];
-    // (how far there is to the year's 目安, 「1年の目安まで あと ○ 円」: taken out at the user's call, 2026-12-15,
-    // tools/REMOVED.md, the words alone; past it, 「1年の目安を ○ 円 こえています」, kept)
-    const moFoot = [
-      wallLeft !== null && wallLeft < 0 ? el("li", { class: "warn" }, el("span", {}, [ph1("1年の目安を"), " ", ph1(`${fmtYen(-wallLeft)} こえています`)])) : null,
-    ].filter(Boolean);
     // (the steps done, read for つみかさね's tile alone: gone with it, 2026-12-05)
     // ⑨ あしたの準備 (the user's call), from 20:00: a line a kind, [what, words] (⑧ きょうのふりかえり with it: taken out at
     // the user's call, 2026-12-02)
@@ -22075,13 +22068,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       // 家計簿 at its part. 家計簿: this month's balance, 収入 less 支出, signed, and nothing under it (the user's call: the
       // month's 支出 showed, with a line of 支出・収入・きょう); まだ while the month has nothing in it (the user's call: not 0
       // 円). 今月の予算: what can still be spent, as its tile had it; まだ with no budget. バイト: this month's pay as it
-      // stands, まだ with no バイト先 (the three: moBig, the longest's length --n, sizing them alike). Under them, moFoot
+      // stands, まだ with no バイト先 (the three: moBig, the longest's length --n, sizing them alike). Nothing under them
       tile("okane", null, null, null, [el("div", { class: "dt-cols mo-cols", style: `--n:${Math.max(...moBig.map((x) => x.length))}` },
         moneyCol("book", "money", "家計簿", "book", moBig[0], mon.items.length ? "円" : null),
         moneyCol("budget", "cart", ph("今月の", "予算"), "book", moBig[1], spend ? "円" : null,
           !spend ? null : spend.left < 0 ? (spend.next ? ph("給料日までの", "予算を", "こえています") : ph("今月の予算を", "こえています")) : spend.next ? ph("給料日", `（${fmtMD(spend.next)}）まで`, "あと使える") : null),
         moneyCol("job", "ex-side", "バイト", "job", moBig[2], jobs.length ? "円" : null, jobs.length ? ph(`${Number(jobYm.slice(5))}月分の`, "見込み") : null)),
-        moFoot.length ? el("ul", { class: "mo-foot" }, moFoot) : null]),
+      ]),
       // 目標: no counts, as on its page (the user's call); the goal due soonest and the days left to it. With no goal at all,
       // まだ alone (the words under it, 「目標を立ててみましょう。」: taken out at the user's call, 2026-12-07, tools/REMOVED.md;
       // 「新しい目標を立ててみましょう。」, with goals and none of them to come, kept)
@@ -22105,7 +22098,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const hidden = homeHidden(), wide = (t) => { const k = t.dataset.tile, d = !!(homeTile(k).wide || (k === "todo" && top.length)); if (homeFive && h5Folded(k)) return false; return homeTwo ? h2Wide(k, d) : d; };
     let rest = homeTileOrder().filter((k) => !hidden.has(k) && (!homeTile(k).evening || evening) && !(homeSix && h6Off(k))).map((k) => built.find((t) => t.dataset.tile === k)).filter(Boolean); // (きょう その6 ① 出すとき)
     if (homeTwo) rest = h2Order(rest);
-    const anyTile = rest.length > 0;
     if (homeParted) rest = hpSplit(rest); // (きょう まだ・完了: those of the part chosen at the foot)
     const shown = [];
     let waiting = false;
@@ -22116,12 +22108,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         t.classList.add("wide"); shown.push(t);
       } else { shown.push(t); waiting = !waiting; }
     }
-    // none to show: said so in a card in まだ with every tile done (hpNone); in 完了 with none of today's there yet, and with
-    // every tile hidden (its words, 「タイルをすべて隠しています。右上の歯車から、出すタイルを選べます。」: taken out at the user's
-    // call, 2026-12-15, tools/REMOVED.md), nothing: the grid hidden, so no room is left for it (nor the page's gap under what is above it)
-    const none = shown.length || !anyTile ? null : hpNone();
-    $("homeTiles").replaceChildren(...(shown.length ? shown : none ? [el("p", { class: "card tiles-none" }, none)] : []));
-    $("homeTiles").hidden = !shown.length && !none;
+    // none to show, in まだ with every tile done, in 完了 with none of today's there yet, and with every tile hidden: nothing,
+    // the grid hidden, so no room is left for it (nor the page's gap under what is above it). (Their words, 「きょうのタイルは、
+    // すべて完了しました。」: taken out at the user's call, 2026-12-18; 「タイルをすべて隠しています。右上の歯車から、出すタイルを
+    // 選べます。」: 2026-12-15, tools/REMOVED.md)
+    $("homeTiles").replaceChildren(...shown);
+    $("homeTiles").hidden = !shown.length;
     if (focusRow.rt) $("homeTiles").querySelector(`[data-rt="${focusRow.rt}"]`)?.focus();
     if (focusRow.td) $("homeTiles").querySelector(`[data-td="${focusRow.td}"]`)?.focus();
     if (homeFour) h4HeadSync(); // (きょう その4: the line under the date)
@@ -25083,7 +25075,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月18日 8:38"; // 110ac983 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月18日 8:58"; // fb41dedd (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -51808,11 +51800,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const opened = hpOpened();
     return list.filter((t) => hpHeld(t.dataset.tile) || hpPartOf(t.dataset.tile, opened) === homePart);
   }
-  // まだ with every tile done: said so; 完了 with none yet: nothing (its words, 「きょう完了したタイルは、まだありません。タイルを
-  // 開いたり、記録を入れたりすると、ここに移ります。」: taken out at the user's call, 2026-12-09, tools/REMOVED.md)
-  function hpNone() {
-    return homePart === "done" ? null : "きょうのタイルは、すべて完了しました。";
-  }
+  // (まだ with every tile done, said so, 「きょうのタイルは、すべて完了しました。」: taken out at the user's call, 2026-12-18; 完了
+  // with none yet, 「きょう完了したタイルは、まだありません。…」: 2026-12-09, tools/REMOVED.md: nothing in either, renderHome)
   // once no tile stays, those shown that are of the other part now go, faded out, and the part they went to is nudged; not
   // while a sheet, a tile's menu or a field is in use (a moment later then), nor away from きょう (drawn as it shows again)
   function hpSettle() {

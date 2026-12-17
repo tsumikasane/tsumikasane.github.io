@@ -2,7 +2,8 @@
 // ありません。タイルを開いたり、記録を入れたりすると、ここに移ります。」の文言を削除して」, the words alone): nothing there, no
 // card, the tiles' grid hidden so no room is left for it (nothing under the page's head; with no records at all, the same:
 // 同期する・読み込む on つみかさね's page since 2026-12-09; ほかのページ under the head as far as under the tiles in まだ); the words nowhere. Kept, as before:
-// まだ's tiles; a tile opened, in 完了 (the grid back); まだ with every tile done, 「きょうのタイルは、すべて完了しました。」. Every
+// まだ's tiles; a tile opened, in 完了 (the grid back). まだ with every tile done: nothing too, its words, 「きょうのタイルは、
+// すべて完了しました。」, taken out at the user's call, 2026-12-18 (homenoallhid); 完了 every tile, as before. Every
 // tile hidden: nothing in either part, its words, 「タイルをすべて隠しています。…」, taken out at the user's call, 2026-12-15
 // (homenoallhid). Dark and 320 wide: the same,
 // nothing out sideways. No errors; the real notification server never asked. The records are made up
@@ -45,7 +46,7 @@ const look = (p) => p.evaluate((gone) => {
     tiles: [...g.querySelectorAll(":scope > .tile")].map((t) => t.dataset.tile),
     hidden: g.hidden, shows: g.offsetParent !== null, kids: g.children.length,
     card: g.querySelector(".tiles-none")?.textContent ?? null,
-    words: new RegExp(gone).test(document.body.innerText),
+    words: new RegExp(gone).test(document.body.innerText), said: document.body.innerText.includes("きょうのタイルは、すべて完了しました。"),
     seen: vis.map(name),
     room: vis.length ? Math.round(sec.getBoundingClientRect().bottom - vis[vis.length - 1].getBoundingClientRect().bottom) : null,
     dockGap: dk && prev ? Math.round(dk.getBoundingClientRect().top - prev.getBoundingClientRect().bottom) : null,
@@ -115,8 +116,8 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no page erro
   const t5 = await look(p);
   await part(p, "done");
   const d5 = await look(p);
-  ok(!t5.tiles.length && t5.card === ALLDONE && t5.shows && t5.room === 0 && d5.tiles.length === every.length && d5.card === null && d5.shows,
-    "5. every tile done: まだ says 「きょうのタイルは、すべて完了しました。」, 完了 every tile (as before)", { todo: t5, done: d5.tiles.length });
+  ok(!t5.tiles.length && t5.card === null && t5.hidden && !t5.shows && t5.kids === 0 && !t5.said && t5.room === 0 && d5.tiles.length === every.length && d5.card === null && d5.shows,
+    "5. every tile done: まだ nothing (no 「きょうのタイルは、すべて完了しました。」, the grid hidden, no room), 完了 every tile (as before)", { todo: t5, done: d5.tiles.length });
 
   // ---- 6. every tile hidden: nothing in either part (its words taken out, 2026-12-15)
   await p.evaluate(({ P, all }) => {

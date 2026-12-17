@@ -1,8 +1,9 @@
 // つみあげる：every tile hidden (the user's call, 2026-12-15, the pending proposals' 2: 「やって」, the words alone): its words,
 // 「タイルをすべて隠しています。右上の歯車から、出すタイルを選べます。」, nowhere; in まだ and in 完了 no tile, no card, the tiles'
 // grid hidden so no room is left for it (ほかのページ right under the page's head, as far as under the tiles when some show).
-// Kept, as before: the gear's list of tiles, a tile checked there back on つみあげる; the hidden setting as it was; まだ with every
-// tile done, 「きょうのタイルは、すべて完了しました。」. Dark and 320 wide: the same, nothing out sideways. No errors; the real
+// Kept, as before: the gear's list of tiles, a tile checked there back on つみあげる; the hidden setting as it was. まだ with every
+// tile done: nothing either, its words, 「きょうのタイルは、すべて完了しました。」, taken out at the user's call, 2026-12-18 (the
+// pending proposals' 1: 「1、2をお願い」). Dark and 320 wide: the same, nothing out sideways. No errors; the real
 // notification server never asked. The records are made up
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -98,13 +99,14 @@ const shut = async (p) => { await p.locator("#sheetDone").click(); await wait(p,
   ok(J(t5.tiles) === J(["todo"]) && !t5.hidden && t5.shows && t5.card === null && !t5.words, "5. ToDo checked: on つみあげる again, the grid back", t5);
   await p.close();
 
-  // ---- 6. kept: まだ with every tile done says so, as before
+  // ---- 6. まだ with every tile done: nothing, as with every tile hidden (its words taken out, 2026-12-18)
   p = await device(b);
   const done = every.filter((k) => k !== "diet");
   await setHome(p, [{ id: "home", hidden: ["diet"] }, { id: "homeDone", day: DAY, keys: done }]);
   await p.reload(); await wait(p, 1000);
   const t6 = await look(p);
-  ok(!t6.tiles.length && t6.card === ALLDONE && t6.shows && !t6.words, "6. every tile done: まだ says 「きょうのタイルは、すべて完了しました。」 (kept)", t6);
+  const said6 = await p.evaluate((w) => document.body.innerText.includes(w), ALLDONE);
+  ok(bare(t6, "todo") && !said6, "6. every tile done: まだ no tile, no card, no 「きょうのタイルは、すべて完了しました。」, the grid hidden, ほかのページ under the head", { t6, said6 });
   await p.close();
 
   // ---- 7. dark, and 8. 320 wide: every tile hidden, nothing, nothing out sideways

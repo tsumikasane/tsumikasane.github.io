@@ -156,7 +156,8 @@ async function open(b, when, d = data(), o = {}) {
   const every = await shown(p);
   await p.evaluate(({ P, every, DAY }) => { const l = JSON.parse(localStorage.getItem(P + "settings") || "[]"); l.push({ id: "homeDone", day: DAY, keys: every, updatedAt: Date.now() }); localStorage.setItem(P + "settings", JSON.stringify(l.filter((x, i, a) => x.id !== "homeDone" || i === a.length - 1))); }, { P, every: [...every, "goal", "money"], DAY });
   await p.reload(); await p.waitForTimeout(900);
-  ok((await shown(p)).length === 0 && (await none(p)) === "きょうのタイルは、すべて完了しました。", "every tile done: まだ says so", await none(p));
+  const bare = await p.evaluate(() => ({ hidden: document.getElementById("homeTiles").hidden, said: document.body.innerText.includes("きょうのタイルは、すべて完了しました。") }));
+  ok((await shown(p)).length === 0 && (await none(p)) === null && bare.hidden && !bare.said, "every tile done: まだ nothing (its words, 「きょうのタイルは、すべて完了しました。」, taken out at the user's call, 2026-12-18), the grid hidden", { none: await none(p), ...bare });
   await p.close();
 
   // a wide screen: the bar at the foot of the column, beside the sidebar

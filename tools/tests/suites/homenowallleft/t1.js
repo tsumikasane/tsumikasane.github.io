@@ -1,8 +1,8 @@
 // つみあげる：お金 (the user's call, 2026-12-15, the pending proposals' 3: 「やって」, the words alone): under the three, no
 // 「1年の目安まで あと ○ 円」 with the year's 目安 set and not yet reached; nothing under the three then, and no gap. Kept, as
-// before: the three (家計簿・今月の予算・バイト's 見込み); past the 目安, 「1年の目安を ○ 円 こえています」 in red; the 目安 set as it
-// was; バイト's page's 「○年の給料」 with its 目安. 320 wide and dark: no sideways scroll. Made-up amounts and hours. No errors;
-// the real notification server never asked
+// before: the three (家計簿・今月の予算・バイト's 見込み); the 目安 set as it was; バイト's page's 「○年の給料」 with its 目安. 320 wide and dark: no sideways scroll. Made-up amounts and hours. No errors;
+// the real notification server never asked. Past the 目安, 「1年の目安を ○ 円 こえています」: taken out too, at the user's call,
+// 2026-12-18 (the pending proposals' 2: 「1、2をお願い」, the words alone): nothing under the three then either, no gap
 const { chromium } = require("playwright");
 const { at, phone, seed, P } = require("./lib");
 const { toTile } = require("../homeparts/parts");
@@ -61,20 +61,20 @@ const wallOf = (p) => p.evaluate((P) => (JSON.parse(localStorage.getItem(P + "se
   const yr = await p.evaluate(() => { const e = document.getElementById("jobYear"); return e && e.offsetParent !== null ? e.textContent.replace(/\s+/g, " ") : null; });
   ok(!!yr && yr.includes("2026年の給料") && yr.includes("目安"), "3b. バイト's page: 「2026年の給料」 and its 目安 kept", yr);
 
-  // 4. past the 目安 (10,000 of 5,000): 「1年の目安を 5,000 円 こえています」 in red, as before
+  // 4. past the 目安 (10,000 of 5,000): no 「1年の目安を 5,000 円 こえています」 (taken out, 2026-12-18), nothing under the three, no gap
   const q = await device(b, data(5000));
   t = await okane(q);
-  ok(!!t && !said(t) && J(t.foot) === J(["1年の目安を 5,000 円 こえています"]) && J(t.warn) === J([true]), "4. past the 目安: 「1年の目安を 5,000 円 こえています」 in red (kept)", t);
+  ok(!!t && !said(t) && !/こえています/.test(t.text) && J(t.foot) === J([]) && !t.footBox && Math.abs(t.under) <= 1 && t.job === "10,000円", "4. past the 目安: no 「1年の目安を 5,000 円 こえています」, nothing under the three, no gap; バイト's 見込み as before", t);
 
   // 5. 320 wide, dark: under the 目安, nothing under the three, no sideways scroll
   const s = await device(b, data(1030000), { viewport: { width: 320, height: 700 }, colorScheme: "dark" });
   t = await okane(s);
   ok(!!t && !said(t) && J(t.foot) === J([]) && Math.abs(t.under) <= 1 && t.side <= 0, "5. 320 dark: nothing under the three, no sideways scroll", t);
 
-  // 6. 320 wide, past the 目安: its line kept, nothing out sideways
+  // 6. 320 wide, past the 目安: nothing under the three, nothing out sideways
   const u = await device(b, data(5000), { viewport: { width: 320, height: 700 } });
   t = await okane(u);
-  ok(!!t && J(t.foot) === J(["1年の目安を 5,000 円 こえています"]) && t.side <= 0, "6. 320 wide, past the 目安: its line kept, no sideways scroll", t);
+  ok(!!t && !/こえています/.test(t.text) && J(t.foot) === J([]) && !t.footBox && t.side <= 0, "6. 320 wide, past the 目安: no line under the three, no sideways scroll", t);
 
   // 7. no errors; the real notification server never asked
   const errs = pages.flatMap((z) => z.errs), real = pages.flatMap((z) => z.real);
