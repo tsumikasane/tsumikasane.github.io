@@ -1,3 +1,5 @@
+// (2026-12-17, the user's call: on with this device getting them, 「毎晩 ○:○○ に、あした期限のToDoがあれば、…」 taken out
+// too: the foot hidden then; what to do when not set up still said)
 // ToDo (the user's call, 2026-11-30): under 前の晩のまとめ in the gear, 「前の晩に、あした期限のToDoをまとめてお知らせします。」
 // (off) taken out: not there, the foot hidden (no gap left: 1週間の目標 as far under it as サブタスク is under 1週間の目標). Kept:
 // お知らせ and 時刻, put on; on, this device getting them, 「毎晩 21:00 に、あした期限のToDoがあれば、この端末に届きます。」; on,
@@ -41,7 +43,7 @@ const look = (p) => p.evaluate(() => {
   await p.locator("#td20EveOn").check(); await p.waitForTimeout(500);
   const set = (await ls(p, "settings")).find((x) => x.id === "td20");
   s = await look(p);
-  ok(set?.eve?.on === true && s.checked && s.foot && !s.foot.hidden && s.foot.text === "毎晩 21:00 に、あした期限のToDoがあれば、この端末に届きます。", "2. on: kept, 「毎晩 21:00 に、あした期限のToDoがあれば、この端末に届きます。」 still said", { set, foot: s.foot });
+  ok(set?.eve?.on === true && s.checked && s.foot && s.foot.hidden && s.foot.text === "" && !s.text.includes("あした期限のToDoがあれば"), "2. on: kept; 「毎晩 21:00 に、あした期限のToDoがあれば、この端末に届きます。」 taken out (2026-12-17), the foot hidden", { set, foot: s.foot });
   // 3. off again: no words again
   await p.locator("#td20EveOn").uncheck(); await p.waitForTimeout(500);
   s = await look(p);

@@ -73,12 +73,11 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   const wk = (await byText(p, "週の振り返り"))[0];
   ok(wk && wk.noHol === true && (await W(p, "next", wk.id)) === "2026-11-30", "② from the new form", wk);
 
-  // ---- ③ 予定と重なる (薬を飲む 20:00 in バイト 13:00〜21:50)
-  ok((await rowSub(p, "h")).includes("予定と重なる（バイト）"), "③ on its row", await rowSub(p, "h"));
+  // ---- ③ 予定と重なる: taken out at the user's call (2026-12-17, tools/REMOVED.md): 薬を飲む 20:00 in バイト 13:00〜21:50
+  // says nothing on its row or under its time; the ToDo as it was
+  ok(!(await rowSub(p, "h")).includes("予定と重なる"), "③ (taken out) nothing on its row", await rowSub(p, "h"));
   await p.click('#todoList [data-edit="h"]'); await p.waitForTimeout(800);
-  ok((await txt(p, "#reClash15")).includes("「バイト」（13:00〜21:50）と重なっています"), "③ under its time", await txt(p, "#reClash15"));
-  await p.fill("#reTime", "22:30"); await p.dispatchEvent("#reTime", "change"); await p.waitForTimeout(200);
-  ok(!(await p.isVisible("#reClash15")), "③ a time clear of it: nothing said");
+  ok(!(await p.$("#reClash15")) && !(await p.evaluate(() => document.body.innerText.includes("と重なっています"))) && (await p.inputValue("#reTime")) === "20:00", "③ (taken out) nothing under its time, the time kept");
   await closeSheet(p);
   // (the new form has no 時刻 since the user's call of 2026-11-19: no note there; a class's, in a sheet)
   await p.click("#todoAdd"); await p.waitForTimeout(700);
@@ -87,7 +86,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await p.click('#todoList [data-edit="h"]'); await p.waitForTimeout(800);
   await p.fill("#reDue", "2026-11-12"); await p.dispatchEvent("#reDue", "change");
   await p.fill("#reTime", "11:00"); await p.dispatchEvent("#reTime", "change"); await p.waitForTimeout(200);
-  ok((await txt(p, "#reClash15")).includes("「英語」（10:40〜12:10）"), "③ a class: 英語 on Thursday", await txt(p, "#reClash15"));
+  ok(!(await p.$("#reClash15")) && !(await p.evaluate(() => document.body.innerText.includes("と重なっています"))), "③ (taken out) a class's time (英語 on Thursday): nothing said");
   await p.click("#sheetCancel"); await p.waitForTimeout(500);
   await p.evaluate(() => { if (document.getElementById("discardAsk")?.open) document.getElementById("discardYes").click(); }); await p.waitForTimeout(300);
 

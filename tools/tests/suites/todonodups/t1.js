@@ -3,6 +3,8 @@
 // (リストのないToDoを整理する and the rest) are kept. できることの一覧 has no 同じ名前 (リストなしの整理 kept). The like
 // 「同じ名前のまだのToDoがあります」 under a new ToDo's name is kept. The ToDos as they were. No sideways scroll at 320
 // wide; no errors; the real notification server never asked. The ToDos and list are made up
+// (2026-12-17: 「同じ名前のまだのToDoがあります（…）」 and そのToDoを開く under a new ToDo's name taken out at the user's call
+// too: nothing said there now)
 // (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -54,11 +56,11 @@ async function device(b, width = 393, o = {}) {
 
   // 3. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
 
-  // 4. the like one kept: a new ToDo's name the same as one still to do says so under it
+  // 4. (taken out, 2026-12-17) a new ToDo's name the same as one still to do: nothing said under it
   await p.click("#todoAdd"); await wait(p, 700);
   await p.fill("#todoText", "例のレポート"); await p.dispatchEvent("#todoText", "input"); await wait(p, 300);
   const dup = await p.evaluate(() => { const x = document.getElementById("todoDup"); return x && !x.hidden ? x.textContent : ""; });
-  ok(dup.includes("同じ名前のまだのToDoがあります"), "4. 新しいToDo: 同じ名前のまだのToDoがあります kept", dup);
+  ok(dup === "" && !(await p.evaluate(() => document.body.innerText.includes("同じ名前のまだのToDo"))), "4. 新しいToDo: 同じ名前のまだのToDoがあります taken out (2026-12-17)", dup);
   await p.fill("#todoText", ""); await shut(p);
 
   // 5. kept: the ToDos as they were; no errors, the real notification server never asked

@@ -3995,8 +3995,6 @@ ul.list.td20-time > li { display: grid; grid-template-columns: minmax(0, 7em) mi
    and on a row; ⑧ one's way with 見積もり (④'s plan to even the days out and ⑨ how many are left, as a line: taken out
    at the user's call, 2026-12-09, tools/REMOVED.md) */
 /* (.td15-mute: ToDo その15 ① お知らせを止める's line over the list, gone with it, 2026-12-13) */
-.td-note.td15-clash { color: var(--c-meal); }
-.td-x.td15-clash-part { color: var(--c-meal); }
 .td-note.td15-habit .link-btn { min-height: 32px; margin-inline-start: 4px; }
 /* ToDo その14 ①〜⑩ (2026-11-14): ① a repeat's month of days done; ② 割り振る under the steps; ⑤ a list's memo over its
    ToDos, and its field in the question; ⑨ the week's steps, each ticked */
@@ -25305,7 +25303,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月17日 12:16"; // 1d624934 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月17日 12:28"; // 51b67dbe (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -31763,8 +31761,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (document.activeElement !== f) f.value = r.at;
     f.disabled = !r.on;
     // (off: 「毎朝、その日までの期限のToDo（期限切れもふくむ）を、1つの通知でお知らせします。」: taken out at the user's call,
-    // 2026-11-30, tools/REMOVED.md; the foot hidden then)
-    const mornWords = !r.on ? "" : st === "on" ? `毎朝 ${r.at} に、この端末に届きます。お知らせを付けた時刻のないToDoも、この通知にまとまります。` : pushWords(st).replace("通知アラーム", "お知らせ");
+    // 2026-11-30, tools/REMOVED.md; and on, this device getting them: 「毎朝 ○:○○ に、この端末に届きます。お知らせを付けた時刻の
+    // ないToDoも、この通知にまとまります。」, 2026-12-17, the same; the foot hidden then. What to do when not set up here still said)
+    const mornWords = !r.on || st === "on" ? "" : pushWords(st).replace("通知アラーム", "お知らせ");
     $("tdMorningFoot").textContent = mornWords; $("tdMorningFoot").hidden = !mornWords;
   }
   function saveTdMorning(patch) { act(() => settings.set(TD_MORNING_ID, { ...tdMorning(), ...patch, updatedAt: Date.now() })); renderTdMorning(); }
@@ -32142,8 +32141,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (document.activeElement !== f) f.value = r.at;
     f.disabled = !r.on;
     // (off: 「毎晩、その日までのToDo（きょうやるもふくむ）がまだ残っていたら、何件残っているかをお知らせします。」: taken out at the
-    // user's call, 2026-11-30, tools/REMOVED.md; the foot hidden then)
-    const eveWords = !r.on ? "" : st === "on" ? `毎晩 ${r.at} に、まだ残っているToDoがあれば、この端末に届きます。ぜんぶ終わっていれば届きません。` : pushWords(st).replace("通知アラーム", "お知らせ");
+    // user's call, 2026-11-30, tools/REMOVED.md; and on, this device getting them: 「毎晩 ○:○○ に、まだ残っているToDoがあれば、
+    // この端末に届きます。ぜんぶ終わっていれば届きません。」, 2026-12-17, the same; the foot hidden then. What to do when not set up
+    // here still said)
+    const eveWords = !r.on || st === "on" ? "" : pushWords(st).replace("通知アラーム", "お知らせ");
     $("tdEveningFoot").textContent = eveWords; $("tdEveningFoot").hidden = !eveWords;
   }
   function saveTdEvening(patch) { act(() => settings.set("tdEvening", { ...tdEvening(), ...patch, updatedAt: Date.now() })); renderTdEvening(); }
@@ -44785,17 +44786,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (③ できることの一覧, from その他: what ToDo could do and where it was, with the rows each part after added to it:
   // taken out at the user's call, 2026-12-13, tools/REMOVED.md. What it listed stays as it is)
 
-  // ④ the new ToDo's name the same as one still to do (letters folded): said under it, with that one a press away
-  function td9DupSync() {
-    const box = $("todoDup");
-    if (!box) return;
-    const lines = todoLines(), name = lines.length === 1 ? foldText(oneLine(lines[0])) : "";
-    const same = name ? todos.items.find((t) => !t.done && typeof t.text === "string" && foldText(oneLine(t.text)) === name) : null;
-    box.hidden = !same;
-    if (!same) { box.replaceChildren(); return; }
-    setChildren(box, el("span", {}, `同じ名前のまだのToDoがあります（${isDay(same.due || "") ? td9DayWords(same.due) : "期限なし"}）`),
-      el("button", { type: "button", class: "link-btn", onclick: () => { closeSheet(true); openRecEdit("todo", same.id, false); } }, "そのToDoを開く"));
-  }
+  // (④ the new ToDo's name the same as one still to do: 「同じ名前のまだのToDoがあります（…）」 and its そのToDoを開く, under the
+  // name: taken out at the user's call, 2026-12-17, tools/REMOVED.md; the box kept, empty and hidden, as notes come after it)
+  function td9DupSync() { const box = $("todoDup"); if (box) { box.hidden = true; box.replaceChildren(); } }
   $("todoText").addEventListener("input", td9DupSync);
 
   // ⑤ a step's 期限 (steps[].due): a date in its row of the forms (a calendar mark until it has one); on the ToDo's row,
@@ -46470,42 +46463,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return row;
   }
 
-  // ③ 予定と重なる: a ToDo with a 期限 and a time, its かかる時間 (30 minutes when it doesn't say) over a plan with times
-  // (not one called off) or バイト that day: under its time in both forms, and on its row while it is to do within the
-  // week (予定と重なる, the plan in its words)
-  function td15Clash(d, time, mins) {
-    if (!isDay(d || "") || !isHm(time || "")) return [];
-    const s = td14Min(time), e = s + (num(mins) > 0 ? num(mins) : 30), out = [];
-    let plans = [], works = [];
-    try { plans = turnsByDay(d, d).get(d) || []; } catch {}
-    try { works = shiftsByDay(d, d).get(d) || []; } catch {}
-    for (const p of plans) {
-      const ev = p.e;
-      if (p.days > 1 || !isHm(ev.time) || (typeof cal4Cx === "function" && cal4Cx(ev, p.start))) continue;
-      const ps = td14Min(ev.time), pe0 = isHm(ev.endTime) ? td14Min(ev.endTime) : ps + 60, pe = pe0 > ps ? pe0 : 1440;
-      if (s < pe && ps < e) out.push({ name: oneLine(ev.title || "予定"), s: ps, e: pe });
-    }
-    for (const w of works) { const we = Math.min(w.end, 1440); if (s < we && w.s < e) out.push({ name: "バイト", s: w.s, e: we }); }
-    return out;
-  }
-  const td15Hm = (m) => `${Math.floor(m / 60)}:${pad(m % 60)}`;
-  function td15ClashWords(xs) { return xs.length ? `「${clip(xs[0].name, 20)}」（${td15Hm(xs[0].s)}〜${td15Hm(Math.min(xs[0].e, 1440))}）${xs.length > 1 ? `ほか ${xs.length - 1} 件` : ""}と重なっています` : ""; }
-  function td15ClashNote(id, due, time, mins) {
-    const p = el("p", { class: "full td-note td15-clash", id, hidden: true, role: "status" });
-    const sync = () => { const w = td15ClashWords(td15Clash(due.value, time.value, tdMinsOf(mins))); p.hidden = !w; p.textContent = w ? `この時間は、${w}` : ""; };
-    for (const f of [due, time, mins]) for (const type of ["input", "change"]) f.addEventListener(type, sync);
-    due.closest("form")?.addEventListener("reset", () => setTimeout(sync, 0));
-    p.sync = sync;
-    requestAnimationFrame(sync);
-    return p;
-  }
-  const td15PartsBase = td12Parts;
-  td12Parts = function (t) {
-    const out = td15PartsBase(t);
-    if (!todoFifteen || t.done || !isDay(t.due || "") || t.due < todayKey || t.due > addDays(todayKey, 6) || !isHm(t.time)) return out;
-    const xs = td15Clash(t.due, t.time, t.mins);
-    return xs.length ? [...out, el("span", { class: "phrase td-x td15-clash-part", title: td15ClashWords(xs) }, `予定と重なる（${clip(xs[0].name, 10)}）`)] : out;
-  };
+  // (③ 予定と重なる: a ToDo with a 期限 and a time over a plan with times or バイト that day, said under its time in the ToDo's
+  // form (「この時間は、「…」（…〜…）と重なっています」) and on its row within the week (「予定と重なる（…）」): taken out at the
+  // user's call, 2026-12-17, tools/REMOVED.md. The ToDos and plans are as they were)
 
   // (④ 混んでいる日をならす (その他: the coming 7 days' ToDos brought forward from the busiest day to the lightest, a plan to
   // tick and この案で動かす): taken out at the user's call, 2026-12-09, tools/REMOVED.md; the ToDos left where they are)
@@ -46659,7 +46619,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       const t = todos.get(recEdit.id);
       if (!t) return;
       if (!t.done && $("reRepeat")) ($("reCount11Row") || $("reUntil")?.closest(".form-rows") || $("reRepeat").closest(".ffield"))?.after(td15HolRow("reHol15", t.noHol, $("reRepeat")));
-      if (!t.done && $("reTime") && $("reDue")) $("reTime").closest(".ffield")?.after(td15ClashNote("reClash15", $("reDue"), $("reTime"), $("reMins") || el("select")));
+      // (the time over a plan's, under the time: taken out at the user's call, 2026-12-17, tools/REMOVED.md)
       if ($("reMins")) ($("reLastFocus") || $("reMins").closest(".ffield"))?.after(td15HabitNote("reHabit15", $("reMins")));
       if (recShown !== null && sheetMode() === "rec") recShown = formState($("recForm"));
     }).observe($("recForm"), { childList: true });
@@ -48007,13 +47967,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     renderTd20Settings();
   }
   function renderTd20Settings() {
-    const s = td20Set(), st = pushState(), push = (w) => (st === "on" ? w : pushWords(st).replace("通知アラーム", "お知らせ")), set = (id, v, key = "checked") => { const x = $(id); if (x && document.activeElement !== x) x[key] = v; };
+    const s = td20Set(), st = pushState(), set = (id, v, key = "checked") => { const x = $(id); if (x && document.activeElement !== x) x[key] = v; };
     if (!$("td20EveOn")) return;
     set("td20EveOn", s.eve.on); set("td20EveAt", s.eve.at, "value");
     $("td20EveAt").disabled = !s.eve.on;
     // (off: 「前の晩に、あした期限のToDoをまとめてお知らせします。」: taken out at the user's call, 2026-11-30, tools/REMOVED.md; the
-    // foot hidden then, kept as 1週間の目標 comes after it)
-    const eveWords = !s.eve.on ? "" : push(`毎晩 ${s.eve.at} に、あした期限のToDoがあれば、この端末に届きます。`);
+    // foot hidden then, kept as 1週間の目標 comes after it; and on, this device getting them: 「毎晩 ○:○○ に、あした期限のToDoが
+    // あれば、この端末に届きます。」, 2026-12-17, the same. What to do when not set up here still said)
+    const eveWords = !s.eve.on || st === "on" ? "" : pushWords(st).replace("通知アラーム", "お知らせ");
     $("td20EveFoot").textContent = eveWords; $("td20EveFoot").hidden = !eveWords;
   }
   const td20SettingsBase = renderTd11Settings;
@@ -48778,7 +48739,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const TD23_ROW = [["label", "ラベル", ".td-label"], ["memo", "メモ", ".ev-memo"], ["log", "経過メモ", ".td-log"], ["steps", "サブタスク", ".td-steps-btn, .td-steps, .td9-step-next"],
     ["mins", "かかる時間", ".td-mins"], ["focus", "やった時間", ".td-focus"], ["moved", "先送りの回数", ".td-moved"],
     ["place", "場所・雨", ".td5-place, .td16-rain"], ["shop", "数量・値段", ".td4-qty, .td4-price, .td22-last"], ["pct", "進み具合・やっている", ".td6-pct, .td7-doing, .td19-cd, .td19-per"],
-    ["run", "連続", ".td-run, .td18-run"], ["who", "いっしょにやる人・会う日", ".td19-with, .td20-meet"], ["plan", "予定とのつながり", ".td15-clash-part, .td5-by-chip, .td10-plan, .td19-aft"],
+    ["run", "連続", ".td-run, .td18-run"], ["who", "いっしょにやる人・会う日", ".td19-with, .td20-meet"], ["plan", "予定とのつながり", ".td5-by-chip, .td10-plan, .td19-aft"],
     ["start", "開始日", ".td-start"], ["link", "勉強・お金・運動", ".td-subject, .td-money, .td23-move"]];
   function td23RowOff() { const v = lsJson(TD23_ROW_KEY); return new Set(Array.isArray(v?.off) ? v.off.filter((k) => TD23_ROW.some(([x]) => x === k)) : []); }
   function td23RowStyle() {

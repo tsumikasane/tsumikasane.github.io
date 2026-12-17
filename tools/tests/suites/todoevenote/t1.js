@@ -1,3 +1,5 @@
+// (2026-12-17, the user's call: on with this device getting them, 「毎晩 ○:○○ に、まだ残っているToDoがあれば、…」 taken out
+// too: the foot hidden then; what to do when not set up still said)
 // ToDo (the user's call, 2026-11-30): under 夜のお知らせ in the gear, off, 「毎晩、その日までのToDo（きょうやるもふくむ）がまだ残って
 // いたら、何件残っているかをお知らせします。」 taken out: off, not there, the foot hidden. Kept: お知らせ and 時刻 (turned on,
 // kept); on with the notifications not set up, what to do; on with this device getting them, 「毎晩 21:00 に、まだ残っている
@@ -39,7 +41,7 @@ const foot = (p) => p.evaluate(() => { const f = document.getElementById("tdEven
   await r.click("#todoSettings"); await r.waitForTimeout(900);
   await r.evaluate(() => { const t = document.getElementById("tdEveningAt"); t.value = "21:00"; t.dispatchEvent(new Event("change", { bubbles: true })); }); await r.waitForTimeout(500);
   f = await foot(r);
-  ok(f && !f.hidden && f.text === "毎晩 21:00 に、まだ残っているToDoがあれば、この端末に届きます。ぜんぶ終わっていれば届きません。", "4. on, this device getting them: its own words kept", f);
+  ok(f && f.hidden && f.text === "" && !(await r.evaluate(() => document.body.innerText.includes("この端末に届きます"))) && (await r.isChecked("#tdEveningOn")), "4. on, this device getting them: 「毎晩 21:00 に、まだ残っているToDoがあれば、…」 taken out (2026-12-17), the foot hidden; お知らせ (on) kept", f);
   ok(!r.errs.length, "no page errors (on)", r.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");
