@@ -2,7 +2,7 @@
 // picked and let go in its own sheet, no お知らせ nor 再通知 to pick (off the forms, 2026-11-23), one kept with no time, a repeat
 // taking 再通知 and 場所 on, (Apple's map: the place's map taken out, 2026-12-17; on an iPhone too, no link)
 // a checklist's checks not deleted with the done ones, (⑥ 間に合うか: gone, 2026-12-13; a card put away kept as it was),
-// すっきり while putting in order, the calendar's other months, ⑨ under five, sets' words, and older data with none of these
+// すっきり while putting in order, the calendar's other months, (⑨: taken out, 2026-12-17), sets' words, and older data with none of these
 process.env.URL0 = process.env.URL0 || "http://localhost:8780/";
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -47,10 +47,11 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00");
   const g0 = (await byText(e, "ゴミを出す"))[0];
   ok(g0 && !("nag" in g0) && !g0.remind, "③ added with neither", g0);
   await e.click("#sheetCancel"); await e.waitForTimeout(500);
-  // ⑨ under five
-  await menu(e, "完了のふりかえり");
-  ok((await e.evaluate(() => [...document.querySelectorAll("#tdRevBody .group-foot")].map((x) => x.textContent).join("|"))).includes("この4週間に終えたToDoが5件以上になると、終えた時間帯と曜日が出ます（いま 0 件）。"), "⑨ under five: said so");
-  await e.click("#sheetDone"); await e.waitForTimeout(400);
+  // ⑨ under five (はかどる時間帯, in 完了のふりかえり: taken out with it at the user's call, 2026-12-17)
+  await e.click("#todoMore"); await e.waitForTimeout(300);
+  const more9 = await e.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent));
+  ok(more9.length > 0 && !more9.includes("完了のふりかえり") && !(await e.$("#tdRevBody")), "⑨ under five: (taken out with 完了のふりかえり, 2026-12-17) none", more9);
+  await e.keyboard.press("Escape"); await e.waitForTimeout(400);
 
   // ---- the example: a 期限 picked in its own sheet, and let go
   const p = await mk();

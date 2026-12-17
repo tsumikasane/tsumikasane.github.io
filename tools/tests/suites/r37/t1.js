@@ -108,15 +108,12 @@ async function open(b, when) {
   // ---- ⑥ 集中 (1件に集中する画面): taken out with ToDo's 集中, 2026-11-21
   ok(!(await p.$("#td6NowCard")), "⑥ いまやるなら: none either (taken out at the user's call, 2026-11-24)");
 
-  // ---- ⑦ 追加と完了 in 完了のふりかえり
-  await menu(p, "完了のふりかえり");
-  const flow = await W(p, "flow");
-  const add = flow.reduce((s, x) => s + x.add, 0), done = flow.reduce((s, x) => s + x.done, 0);
-  ok(!!(await p.$(".td7-flow")) && (await txt(p, ".td7-legend")) === "追加完了" && (await p.$$(".td7-flow .td7-bar.add")).length === flow.filter((x) => x.add).length && (await p.$$(".td7-flow .td7-bar.done")).length === flow.filter((x) => x.done).length, "⑦ the chart: a legend, a bar for each week's", flow);
-  ok((await txt(p, ".td7-flow-say")).startsWith(`この8週で、追加${add}件・完了${done}件。まだのToDoは`), "⑦ said in words", await txt(p, ".td7-flow-say"));
-  await p.focus(".td7-flow svg"); await p.keyboard.press("ArrowRight"); await p.waitForTimeout(200);
-  ok((await txt(p, ".td7-flow .tip")).startsWith(`${Number(flow[0].w.slice(5, 7))}/${Number(flow[0].w.slice(8))}〜`) && (await txt(p, ".td7-flow .tip")).includes(`追加${flow[0].add}件・完了${flow[0].done}件`), "⑦ a week's numbers (keys)", await txt(p, ".td7-flow .tip"));
-  await p.click("#sheetDone"); await p.waitForTimeout(500);
+  // ---- ⑦ (追加と完了, in 完了のふりかえり: taken out with it at the user's call, 2026-12-17, tools/REMOVED.md)
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const more7 = await p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent));
+  ok(more7.length > 0 && !more7.includes("完了のふりかえり") && !(await p.$("#tdRevBody")), "⑦ 追加と完了: (taken out with 完了のふりかえり, 2026-12-17) none", more7);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  ok(!(await p.$(".td7-flow")), "⑦ no 追加と完了 anywhere");
 
   // ---- ⑧ 完了したときの音 (taken out, 2026-11-21: none, one picked before too; counted by the tones made)
   await p.evaluate(({ P }) => { localStorage.setItem(P + "td7Sound", JSON.stringify("chime")); window.__osc = 0; const A = window.AudioContext || window.webkitAudioContext, o = A.prototype.createOscillator; A.prototype.createOscillator = function () { window.__osc++; return o.call(this); }; }, { P });

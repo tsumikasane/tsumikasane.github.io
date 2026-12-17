@@ -1,6 +1,6 @@
 // ToDo (the user's call, 2026-12-13: 「「できることの一覧」機能を削除して」): その他 has no 「できることの一覧」 (ぜんぶ
 // showing or on a list's tab), and neither its page nor its 「できることを探す」 field comes up. Kept: その他's others
-// (今週やるを選ぶ, 完了のふりかえり, ToDoの記録, which still opens), the ToDos and list as they were. No sideways scroll at
+// (今週やるを選ぶ, 週のふりかえり, which still opens; 完了のふりかえり and ToDoの記録 taken out, 2026-12-17), the ToDos and list as they were. No sideways scroll at
 // 320 wide and dark; no errors; the real notification server never asked. The ToDos and list are made up
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -43,7 +43,7 @@ async function device(b, width = 393, o = {}) {
   // 1. ぜんぶ's その他: no できることの一覧; the others kept
   let m = await menu(p);
   ok(noGuide(m), "1. その他 (ぜんぶ): no できることの一覧", m);
-  ok(["今週やるを選ぶ", "完了のふりかえり", "ToDoの記録"].every((w) => m.includes(w)), "1. 今週やるを選ぶ・完了のふりかえり・ToDoの記録 kept", m);
+  ok(["今週やるを選ぶ", "週のふりかえり"].every((w) => m.includes(w)) && !m.includes("完了のふりかえり") && !m.includes("ToDoの記録"), "1. 今週やるを選ぶ・週のふりかえり kept (完了のふりかえり, ToDoの記録: taken out, 2026-12-17)", m);
   ok(await noPage(p), "1. no list of what ToDo can do, no できることを探す field");
 
   // 2. a list's tab: none there either
@@ -52,10 +52,10 @@ async function device(b, width = 393, o = {}) {
   ok(noGuide(m), "2. ゼミ's その他: no できることの一覧", m);
   await p.click('#todoTabs .td-tab:not([data-list]):not(.add), #todoTabs [data-list=""]'); await wait(p, 600);
 
-  // 3. ToDoの記録 still opens from その他
+  // 3. 週のふりかえり still opens from その他 (ToDoの記録, here before: taken out at the user's call, 2026-12-17)
   await p.click("#todoMore"); await wait(p, 400);
-  await p.locator("#todoMenuGroup button", { hasText: "ToDoの記録" }).first().click(); await wait(p, 900);
-  ok((await p.evaluate(() => document.getElementById("sheetTitle").textContent)) === "ToDoの記録" && await noPage(p), "3. ToDoの記録 opens as before; no guide in it",
+  await p.locator("#todoMenuGroup button", { hasText: "週のふりかえり" }).first().click(); await wait(p, 900);
+  ok((await p.evaluate(() => document.getElementById("sheetTitle").textContent)) === "週のふりかえり" && await noPage(p), "3. 週のふりかえり opens as before; no guide in it",
     await p.evaluate(() => document.getElementById("sheetTitle").textContent));
   await shut(p);
 

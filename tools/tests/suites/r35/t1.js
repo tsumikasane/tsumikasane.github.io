@@ -113,11 +113,12 @@ async function putBack(p, kept) {
   ok((await title(p)) === "月", "⑧ 1か月 kept");
   await p.click("#sheetDone"); await p.waitForTimeout(500);
 
-  // ⑨ はかどる時間帯: in 完了のふりかえり
-  await menu(p, "完了のふりかえり");
-  const hs = await txt(p, ".td5-hours-say");
-  ok(hs && hs.replace(/\s/g, "").startsWith("午前（9〜12時）に、いちばん多く終えています（") && hs.includes("曜日では火曜日がいちばん多めです"), "⑨ the hours said", hs);
-  await p.click("#sheetDone"); await p.waitForTimeout(500);
+  // ⑨ (はかどる時間帯, in 完了のふりかえり: taken out with it at the user's call, 2026-12-17, tools/REMOVED.md)
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const more9 = await p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent));
+  ok(more9.length > 0 && !more9.includes("完了のふりかえり") && !(await p.$("#tdRevBody")), "⑨ はかどる時間帯: (taken out with 完了のふりかえり, 2026-12-17) none", more9);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  ok(!(await p.$(".td5-hours")), "⑨ no はかどる時間帯 anywhere");
 
   // ⑤ チェックリスト: 持ち物 — 2 of 4, yesterday's in its place, the old one out; all taken off (and put back as kept: the
   // message's 元に戻す taken out, 2026-12-02); all checked

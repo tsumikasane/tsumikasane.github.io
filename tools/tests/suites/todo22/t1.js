@@ -96,9 +96,10 @@ async function putBack(p, kept) {
   await W(p, "put", { kind: "work", todoId: "c", len: 25, end: NOW - 1000, left: null, at: NOW - 26 * MIN }); await p.waitForTimeout(800);
   ok((await status(p)).includes("25分の集中、おつかれさまでした。5分休憩しましょう") && !(await status(p)).includes("目標"), "③ not said with the set's message", await status(p));
   await W(p, "stop"); await p.waitForTimeout(300);
-  await menu(p, "ToDoの記録");
-  ok(!(await p.$(".td16-chart")) && !(await p.$(".td23-hours")) && !(await p.$("#td10JotBox")), "ToDoの記録: no 集中した時間 (14日), no 集中した時間帯; no 思いついたこと");
-  await closeSheet(p);
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const moreR = await items(p);
+  ok(moreR.length > 0 && !moreR.includes("ToDoの記録") && !(await p.$(".td16-chart")) && !(await p.$(".td23-hours")) && !(await p.$("#td10JotBox")), "ToDoの記録 (集中した時間 (14日), 集中した時間帯, 思いついたこと): (ToDoの記録 itself taken out at the user's call, 2026-12-17) none in その他", moreR);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
 
   // ---- ④ くらべて並べる
   ok((await moreItems(p)).includes("2つずつくらべて並べる"), "④ in その他");

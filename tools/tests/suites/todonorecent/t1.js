@@ -2,8 +2,8 @@
 // 「最近開いたToDo（…）」, though ToDos were opened before (this device's td12Recent, kept as it was) and are opened now, nor
 // with a list chosen; できることの一覧's ふりかえる no 最近開いたToDo row. A ToDo's sheet opened is noted no more (td12Recent
 // left as it was). A ToDo's sheet as before (its name, 数える and 関連), a change in it saved; その他's others kept (期限切れを
-// 1件ずつ片づける, ToDoの記録 and its panel, 完了のふりかえり, きょうのToDoを画像で送る, a list's メモ and
-// 複製); a ひみつ ToDo's name still hidden in the list; the ToDos and the list as they were. No sideways scroll at 320 wide;
+// 1件ずつ片づける, 週のふりかえり and its panel, きょうのToDoを画像で送る, a list's メモ; ToDoの記録, 完了のふりかえり and a
+// list's 複製 taken out, 2026-12-17); a ひみつ ToDo's name still hidden in the list; the ToDos and the list as they were. No sideways scroll at 320 wide;
 // no errors; the real notification server never asked
 // (その他's 最近削除したToDo, kept here till 2026-12-09: taken off then at the user's call, suites/todonotrash; checked absent now)
 // (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
@@ -58,7 +58,7 @@ async function device(b, width = 393) {
   // 1. ぜんぶ: no 最近開いたToDo though three were opened before; the others kept
   let m = await menu(p);
   ok(m.msg === "ToDo" && noRecent(m), "1. ぜんぶ's その他: no 「最近開いたToDo」 (three opened before)", m);
-  ok(["ToDoの記録", "完了のふりかえり", "きょうのToDoを画像で送る"].every((w) => m.items.includes(w))
+  ok(["週のふりかえり", "きょうのToDoを画像で送る"].every((w) => m.items.includes(w)) && !["ToDoの記録", "完了のふりかえり"].some((w) => m.items.includes(w))
     && m.items.some((t) => t.startsWith("期限切れを1件ずつ片づける")) && !m.items.some((t) => t.startsWith("最近削除したToDo")), "1. the others kept (no 最近削除したToDo: taken off, 2026-12-09)", m.items);
 
   // 2. ToDos opened: their sheets as before; noted no more (td12Recent as it was); その他 still without it
@@ -80,15 +80,15 @@ async function device(b, width = 393) {
   // 4. a list chosen: no 最近開いたToDo; its メモ and 複製 kept
   await p.click('#todoTabs [data-list="l1"]'); await wait(p, 600);
   m = await menu(p);
-  ok(m.msg === "ToDo（買い物）" && noRecent(m) && m.items.includes("「買い物」にメモを書く") && m.items.includes("「買い物」を複製する") && m.items.includes("ToDoの記録"), "4. 買い物's その他: no 「最近開いたToDo」, its メモ and 複製 kept", m);
+  ok(m.msg === "ToDo（買い物）" && noRecent(m) && m.items.includes("「買い物」にメモを書く") && !m.items.some((t) => t.includes("複製")) && !m.items.includes("ToDoの記録"), "4. 買い物's その他: no 「最近開いたToDo」, its メモ kept (複製, ToDoの記録: taken out, 2026-12-17)", m);
 
   // 5. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   await p.click('#todoTabs [data-list=""], #todoTabs .td-tab:not([data-list]):not(.add)'); await wait(p, 600); // back to ぜんぶ
 
-  // 6. ToDoの記録 still opens
+  // 6. 週のふりかえり still opens (ToDoの記録, here before: taken out at the user's call, 2026-12-17, tools/REMOVED.md)
   await p.click("#todoMore"); await wait(p, 400);
-  await p.locator("#todoMenuGroup button", { hasText: "ToDoの記録" }).first().click(); await wait(p, 900);
-  ok((await p.evaluate(() => document.getElementById("sheetTitle").textContent)) === "ToDoの記録" && (await p.evaluate(() => document.getElementById("tdPanelBody")?.innerText || "")).includes("これまでに終えたToDo"), "6. ToDoの記録 as before");
+  await p.locator("#todoMenuGroup button", { hasText: "週のふりかえり" }).first().click(); await wait(p, 900);
+  ok((await p.evaluate(() => document.getElementById("sheetTitle").textContent)) === "週のふりかえり" && (await p.evaluate(() => document.getElementById("tdPanelBody")?.innerText || "")).includes("順番に見直します"), "6. 週のふりかえり as before");
   for (let i = 0; i < 3 && (await p.evaluate(() => document.getElementById("daySheet").open)); i++) { await p.keyboard.press("Escape"); await wait(p, 700); }
 
   // 7. ひみつ's name still hidden; the ToDos and the list as they were; td12Recent as it was; no errors

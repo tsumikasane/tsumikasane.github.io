@@ -78,7 +78,7 @@ const clean = (p) => !p.errs.length && !p.real.length;
   // 1. その他: no 並べ替える; the others kept
   const m = await more(p);
   ok(m.length > 3 && !m.some((w) => w.includes("並べ替え")), "1. その他: no 並べ替える", m);
-  ok(["きょうの時間割を作る", "完了のふりかえり"].every((w) => m.includes(w)), "1. the others kept", m);
+  ok(["きょうの時間割を作る", "週のふりかえり"].every((w) => m.includes(w)) && !m.includes("完了のふりかえり"), "1. the others kept (完了のふりかえり: taken out, 2026-12-17)", m);
 
   // 2. b held down: lifted, no menu yet; no ≡ nor its head
   let f = await finger(p);

@@ -49,12 +49,12 @@ async function device(b, width = 393) {
   // 1. ぜんぶ: no 最近削除したToDo though two were deleted; the others kept
   let m = await menu(p);
   ok(m.msg === "ToDo" && noBin(m), "1. ぜんぶ's その他: no 最近削除したToDo (two deleted, in 最近削除した項目)", m);
-  ok(["完了のふりかえり", "きょうの時間割を作る"].every((w) => m.items.includes(w)), "1. the others kept", m.items);
+  ok(["週のふりかえり", "きょうの時間割を作る"].every((w) => m.items.includes(w)) && !m.items.includes("完了のふりかえり"), "1. the others kept (完了のふりかえり: taken out, 2026-12-17)", m.items);
 
   // 2. a list chosen: none there either; the list's own kept
   await p.click('#todoTabs [data-list="l1"]'); await wait(p, 600);
   m = await menu(p);
-  ok(m.msg === "ToDo（買い物）" && noBin(m) && m.items.includes("完了のふりかえり"), "2. 買い物's その他: no 最近削除したToDo; the others kept", m);
+  ok(m.msg === "ToDo（買い物）" && noBin(m) && m.items.includes("週のふりかえり"), "2. 買い物's その他: no 最近削除したToDo; the others kept", m);
   await p.click('#todoTabs [data-list=""], #todoTabs .td-tab:not([data-list]):not(.add)'); await wait(p, 600);
 
   // 3. the deleted ones kept: 記録's 最近削除した項目 has them, and the meal

@@ -94,12 +94,14 @@ async function open(b, when, more = {}, hash = "todo") {
     await p.context().close();
   }
 
-  // ---- ⑦ fewer to do than 8 weeks ago: 減りました
+  // ---- ⑦ fewer to do than 8 weeks ago (追加と完了, in 完了のふりかえり: taken out with it at the user's call, 2026-12-17)
   {
     const old = Array.from({ length: 6 }, (_, i) => ({ id: "o" + i, text: `昔のToDo${i}`, createdAt: T("2026-09-01"), done: true, doneAt: T("2026-11-0" + (2 + i), 10) }));
     const p = await open(b, "2026-11-11T08:30:00+09:00", { replace: true, todos: old });
-    await menu(p, "完了のふりかえり");
-    ok((await txt(p, ".td7-flow-say")) === "この8週で、追加0件・完了6件。まだのToDoは6件から0件に減りました（-6）。いいペースです！", "⑦ fewer: 減りました", await txt(p, ".td7-flow-say"));
+    await p.click("#todoMore"); await p.waitForTimeout(300);
+    const more7 = await p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent));
+    ok(more7.length > 0 && !more7.includes("完了のふりかえり") && !(await p.$("#tdRevBody")), "⑦ fewer: (taken out with 完了のふりかえり, 2026-12-17) none", more7);
+    await p.keyboard.press("Escape"); await p.waitForTimeout(400);
     errs.push(...p.errs);
     await p.context().close();
   }

@@ -1,4 +1,4 @@
-// ToDo その17 ①〜⑦⑨⑩ (⑧ なぜやる taken off 2026-11-18, ⑨ 期限なしを整理する 2026-12-13, the user's calls), through the hook build at 8825 (the insides) and as a user would
+// ToDo その17 ①〜⑦⑨⑩ (⑧ なぜやる taken off 2026-11-18, ⑨ 期限なしを整理する 2026-12-13, ⑥ リストの成績 2026-12-17, the user's calls), through the hook build at 8825 (the insides) and as a user would
 process.env.URL0 = process.env.URL0 || "http://localhost:8825/";
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -91,15 +91,12 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(await noUndo(p), "⑤ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await closeSheet(p);
 
-  // ---- ⑥ リストの成績
-  const st = await W(p, "stats");
-  const uni = st.find((r) => r.name === "大学");
-  ok(uni && uni.open >= 4 && st.some((r) => r.name === "リストなし"), "⑥ each list's", st);
-  await menu(p, "リストの成績");
-  ok((await txt(p, "#tdPanelBody")).includes(`大学まだ${uni.open}件`), "⑥ shown", await txt(p, "#tdPanelBody"));
-  await p.locator(".td17-stat-name", { hasText: "大学" }).click(); await p.waitForTimeout(600);
-  ok((await p.evaluate(() => document.querySelector('#todoTabs [aria-pressed="true"]')?.textContent || "")).includes("大学"), "⑥ pressed: its tab");
-  await p.locator("#todoTabs button", { hasText: "ぜんぶ" }).click(); await p.waitForTimeout(400);
+  // ---- ⑥ リストの成績: taken out at the user's call (2026-12-17, tools/REMOVED.md), so none in その他; the lists kept
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const more6 = await items(p);
+  ok(more6.length > 0 && !more6.includes("リストの成績") && more6.includes("予定の準備を足す"), "⑥ (taken out) no リストの成績 in その他", more6);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  ok(!(await p.$(".td17-stat-name")) && (await W(p, "lists")).some((l) => l.name === "大学"), "⑥ none of it left; the lists kept");
 
   // ---- ⑦ いつかやるから1つ
   await W(p, "add", { id: "sd3", text: "陶芸をやってみる", someday: true, someAt: 5, createdAt: 5 }); await p.waitForTimeout(300);
@@ -116,7 +113,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await W(p, "add", { id: "nd1", text: "本棚を買う", createdAt: Date.parse("2026-10-01T09:00:00+09:00") }); await p.waitForTimeout(300);
   await p.click("#todoMore"); await p.waitForTimeout(300);
   const more9 = await items(p);
-  ok(!more9.some((w) => w.includes("期限なしを整理")) && more9.some((w) => w.includes("リストの成績")), "⑨ not in その他 (taken out, 2026-12-13)", more9);
+  ok(!more9.some((w) => w.includes("期限なしを整理")) && more9.some((w) => w.includes("予定の準備を足す")), "⑨ not in その他 (taken out, 2026-12-13)", more9);
   await p.keyboard.press("Escape"); await p.waitForTimeout(400);
   const nd = (await ls(p, "todos")).find((t) => t.text === "本棚を買う");
   ok(nd && !nd.due && !nd.done, "⑨ the ToDo of no 期限 kept as it is", nd);

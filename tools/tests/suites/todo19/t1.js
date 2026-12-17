@@ -143,17 +143,19 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok((await W(p, "per", "a")) === 75, "⑦ less its 進み具合");
   await W(p, "update", "a", { pct: undefined }); await p.waitForTimeout(300);
 
-  // ---- ⑧ いっしょにやる人
-  await hold(p, "g"); await press(p, "いっしょにやる人");
-  await p.fill("#todoMenuGroup .ask-field input", "山田さん"); await p.locator("#todoMenuGroup .ask-go").click(); await p.waitForTimeout(500);
-  ok((await todo(p, "g")).with === "山田さん" && (await rowSub(p, "g")).includes("山田さんと"), "⑧ kept and on its row", await rowSub(p, "g"));
-  ok(JSON.stringify(await W(p, "people")) === JSON.stringify([{ who: "山田さん", from: [], wait: [], with: ["g"] }]), "⑧ in 人ごとのToDo", await W(p, "people"));
-  await menu(p, "人ごとのToDo");
-  ok((await txt(p, "#tdPanelBody")).includes("山田さん（1件）プレゼン準備いっしょにやる・期限11/12（木）"), "⑧ its row there", await txt(p, "#tdPanelBody"));
-  await closeSheet(p);
+  // ---- ⑧ いっしょにやる人: its item in a row's menu and the 「…と」 on the row taken out at the user's call (2026-12-17,
+  // tools/REMOVED.md); one set before (with) kept, and still in 人ごとのToDo
   await hold(p, "g");
-  ok((await items(p)).includes("いっしょにやる人を変える（山田さん）"), "⑧ and changed");
-  await press(p, "いっしょにやる人を変える"); await press(p, "いっしょにやる人をはずす");
+  const m8 = await items(p);
+  ok(m8.length > 0 && !m8.some((w) => w.includes("いっしょにやる人")), "⑧ (taken out) not in a row's menu", m8);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  await W(p, "update", "g", { with: "山田さん" }); await p.waitForTimeout(400);
+  ok((await todo(p, "g")).with === "山田さん" && !(await rowSub(p, "g")).includes("山田さんと") && !(await p.$("#todoList .td19-with")), "⑧ one set before: kept, not on its row", await rowSub(p, "g"));
+  ok(JSON.stringify(await W(p, "people")) === JSON.stringify([{ who: "山田さん", from: [], wait: [], with: ["g"] }]), "⑧ still in 人ごとのToDo (kept)", await W(p, "people"));
+  await menu(p, "人ごとのToDo");
+  ok((await txt(p, "#tdPanelBody")).includes("山田さん（1件）プレゼン準備いっしょにやる・期限11/12（木）"), "⑧ its row there (kept)", await txt(p, "#tdPanelBody"));
+  await closeSheet(p);
+  await W(p, "update", "g", { with: undefined }); await p.waitForTimeout(300);
   ok(!(await todo(p, "g")).with, "⑧ taken off");
 
   // ---- ⑨ 繰り返しをまとめて休む

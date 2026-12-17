@@ -61,7 +61,7 @@ async function device(b, width = 393) {
   // 1. その他: no 選択して、まとめて変える; the others kept (並べ替える: taken off, 2026-12-09)
   let m = await menu(p);
   ok(m.length > 10 && !gone(m), "1. その他: no 選択して、まとめて変える", m);
-  ok(["完了のふりかえり"].every((w) => m.includes(w)) && !m.includes("並べ替える"), "1. the others kept (並べ替える taken off, 2026-12-09)", m);
+  ok(["週のふりかえり"].every((w) => m.includes(w)) && !m.includes("並べ替える") && !m.includes("完了のふりかえり"), "1. the others kept (並べ替える taken off, 2026-12-09; 完了のふりかえり, 2026-12-17)", m);
 
   // 2. a row's menu (長押し): none there either; 複製, 削除, あしたに移す, ほかのToDoのサブタスクにする kept
   m = await menu(p, "a");

@@ -96,9 +96,10 @@ async function putBack(p, kept) {
   await W(p, "setting", "td16", { swipe: ["d0", "d1", ""], updatedAt: Date.now() }); await p.waitForTimeout(300); // (the first ones again: 来週 taken out, the user's call of 2026-11-18)
 
   // ---- ⑤ 集中した時間（14日） (taken out with ToDo's 集中, 2026-11-21: the timer's log kept, not drawn here)
-  await menu(p, "ToDoの記録");
-  ok(!(await p.$(".td16-chart")) && !(await p.$(".td16-focus")) && !(await txt(p, "#tdPanelBody")).includes("集中した時間"), "⑤ not in ToDoの記録");
-  await closeSheet(p);
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const moreR = await items(p);
+  ok(moreR.length > 0 && !moreR.includes("ToDoの記録") && !(await p.$(".td16-chart")) && !(await p.$(".td16-focus")), "⑤ 集中した時間: (ToDoの記録 itself taken out at the user's call, 2026-12-17) none in その他", moreR);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
 
   // ---- ⑥ 期限を文字で決める
   ok(JSON.stringify(await W(p, "words", "金曜")) === '{"due":"2026-11-13","time":""}' && JSON.stringify(await W(p, "words", "あした15時")) === '{"due":"2026-11-12","time":"15:00"}' && (await W(p, "words", "なにか")) === null, "⑥ the words read");

@@ -1,8 +1,8 @@
 // ToDo (the user's call, 2026-12-17: 「49、50、51をお願い」, the pending proposals 49–51): the words in the list taken out,
 // the list (its white band) hidden then: a search none fit (すべて and 完了), 「「…」に合うToDoはありません。」; none left to do,
 // 「すべて完了しました」; all of them in きょうやる, 「ほかのToDoはありません。」; きょうやるだけ with none picked, 「きょうやるToDo
-// は、まだありません。」 (its button 「きょうやるを選ぶ」 kept, and it opens the sheet). 完了のふりかえり's この1年: its words
-// 「終えた日 ○ 日・いまの連続 ○ 日・いちばん長い ○ 日」 gone; its heading, its twelve months and what VoiceOver reads kept.
+// は、まだありません。」 (its button 「きょうやるを選ぶ」 kept, and it opens the sheet). (完了のふりかえり's この1年, its words
+// 「終えた日 ○ 日・…」 gone here first: taken out with 完了のふりかえり, 2026-12-17; now only checked that it is gone.)
 // Kept: the ToDos show again once the search is cleared; the done ones in 完了. Dark and 320 wide the same, nothing out
 // sideways. No errors; the real notification server never asked
 const { chromium } = require("playwright");
@@ -56,18 +56,13 @@ const clean = (p) => !p.errs.length && !p.real.length;
   s = await look(p);
   ok(s.shown && s.rows === "d1 d2 d3", "2. the search cleared: 完了's three done (kept)", s);
 
-  // 3. 完了のふりかえり's この1年: no 「終えた日 ○ 日・いまの連続 ○ 日・いちばん長い ○ 日」; the months and the read-out kept
+  // 3. (完了のふりかえり's この1年: taken out with 完了のふりかえり at the user's call, 2026-12-17, tools/REMOVED.md): not in
+  // その他
   await part(p, "open");
   await p.click("#todoMore"); await wait(p, 400);
-  await p.locator("#todoMenuGroup button", { hasText: "完了のふりかえり" }).first().click(); await wait(p, 1000);
-  const y = await p.evaluate(() => {
-    const g = document.querySelector("#tdRevBody .td9-y12"), card = g?.closest(".card"), body = document.getElementById("tdRevBody");
-    return { grid: !!g, label: g?.getAttribute("aria-label"), role: g?.getAttribute("role"), mons: g ? g.querySelectorAll(".yr12-mon-head").length : 0,
-      subs: card ? card.querySelectorAll("p.sub").length : -1, first: card?.firstElementChild?.className, card: (card?.innerText || "").replace(/\s+/g, ""),
-      head: [...body.querySelectorAll("h3.group-head")].map((h) => h.textContent).includes("この1年"), body: body.innerText.replace(/\s+/g, "") };
-  });
-  ok(y.grid && y.subs === 0 && y.first === "yr12-wrap" && !/終えた日\d|いまの連続\d|いちばん長い\d/.test(y.card), "3. この1年: no 「終えた日 ○ 日・いまの連続 ○ 日・いちばん長い ○ 日」, the months first in the card", y);
-  ok(y.head && y.mons === 12 && y.role === "img" && y.label === "この1年でToDoを終えた日 3 日。いまの連続 3 日、いちばん長い連続 3 日", "3. kept: its heading, the twelve months, what VoiceOver reads", y);
+  const mi3 = await p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent));
+  ok(mi3.length > 0 && !mi3.includes("完了のふりかえり") && !(await p.$("#tdRevBody")), "3. (taken out) no 完了のふりかえり in その他", mi3);
+  await p.click("#todoMenuNo"); await wait(p, 500);
   ok(clean(p), "1–3. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 

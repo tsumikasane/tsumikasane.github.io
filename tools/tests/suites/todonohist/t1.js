@@ -58,7 +58,7 @@ async function device(b, width = 393) {
   // 2. その他: no さっきの操作; 完了のふりかえり there
   let items = await menuItems(p);
   ok(items.length > 0 && !items.some((t) => t.includes("さっきの操作")), "2. その他: no さっきの操作", items);
-  ok(items.includes("完了のふりかえり"), "2. 完了のふりかえり kept", items);
+  ok(items.includes("週のふりかえり") && !items.includes("完了のふりかえり"), "2. 週のふりかえり kept (完了のふりかえり: taken out, 2026-12-17)", items);
   ok(!(await p.evaluate(() => document.getElementById("todoMenu").open)), "2. その他 closed again");
 
   // 3. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)

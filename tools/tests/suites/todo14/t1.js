@@ -95,16 +95,15 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   const one = await byText(p, "旅行の準備2 宿を予約 お土産を買う");
   ok(one.length === 1 && !(one[0].steps || []).length && !(await byText(p, "お土産を買う")).length && !(await byText(p, "旅行の準備2")).length, "③ two not indented: one ToDo, its lines run into one name", one);
 
-  // ---- ④ リストを複製
+  // ---- ④ リストを複製: taken out at the user's call (2026-12-17, tools/REMOVED.md): a list's その他 has no
+  // 「…」を複製する (its メモ kept); the lists as they were
   await p.locator("#todoTabs button", { hasText: "持ち物" }).click(); await p.waitForTimeout(400);
-  await menu(p, "「持ち物」を複製する");
-  ok((await items(p)).some((x) => x.startsWith("完了したものも未完了にして")), "④ asked how", await items(p));
-  await press(p, "完了したものも未完了にして");
-  const cp = (await W(p, "lists")).find((l) => l.name === "持ち物（コピー）");
-  const cps = (await ls(p, "todos")).filter((t) => cp && t.listId === cp.id);
-  ok(cp && cp.check === true && cps.length === 5 && cps.every((t) => !t.done && !t.due), "④ a checklist, its five to do again", [cp, cps.length]);
-  ok((await p.evaluate(() => document.querySelector('#todoTabs [aria-pressed="true"]')?.textContent || "")).includes("持ち物（コピー）"), "④ its tab open");
-  ok(await noUndo(p), "④ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
+  const nLists = (await W(p, "lists")).length;
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const mi4 = await items(p);
+  ok(!mi4.some((x) => x.includes("複製")) && mi4.some((x) => x.includes("「持ち物」") && x.includes("メモ")), "④ (taken out) no 「持ち物」を複製する; its メモ kept", mi4);
+  await p.click("#todoMenuNo"); await p.waitForTimeout(400);
+  ok((await W(p, "lists")).length === nLists && !(await W(p, "lists")).some((l) => l.name.includes("（コピー")), "④ (taken out) the lists as they were");
 
   // ---- ⑤ リストのメモ
   await p.locator("#todoTabs button", { hasText: "大学" }).click(); await p.waitForTimeout(400);
@@ -139,15 +138,15 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
 
   // ---- ⑨ 週のふりかえり
   await menu(p, "週のふりかえり");
-  ok((await sheetTitle(p)) === "週のふりかえり" && (await p.evaluate(() => document.querySelectorAll(".td14-rev > li").length)) === 7, "⑨ its six steps (and その25 ⑧ 来週やるを選ぶ)");
+  ok((await sheetTitle(p)) === "週のふりかえり" && (await p.evaluate(() => document.querySelectorAll(".td14-rev > li").length)) === 6 && !(await txt(p, "#tdPanelBody")).includes("今週終えた"), "⑨ its five steps (and その25 ⑧ 来週やるを選ぶ; 今週終えたToDoを見る taken out with 完了のふりかえり, 2026-12-17)", await txt(p, "#tdPanelBody"));
   ok((await txt(p, "#tdPanelBody")).includes("11/8（日）〜11/14（土）の1週間"), "⑨ this week", await txt(p, "#tdPanelBody"));
   await p.locator(".td14-rev > li", { hasText: "手つかず" }).locator(".td14-rev-go").click(); await p.waitForTimeout(800);
   ok((await sheetTitle(p)) !== "週のふりかえり" && (await p.evaluate(() => document.getElementById("sheet")?.open ?? document.querySelector("dialog[open]") !== null)), "⑨ 開く: that one", await sheetTitle(p));
   await closeSheet(p);
   await menu(p, "週のふりかえり");
-  ok((await p.locator(".td14-rev > li", { hasText: "手つかず" }).getAttribute("class")) === "did" && (await txt(p, "#tdPanelBody")).includes("（1/7）"), "⑨ ticked");
-  await p.locator(".td14-rev > li", { hasText: "今週終えた" }).locator(".td14-rev-check").click(); await p.waitForTimeout(300);
-  ok((await txt(p, "#tdPanelBody")).includes("（2/7）"), "⑨ ticked by hand");
+  ok((await p.locator(".td14-rev > li", { hasText: "手つかず" }).getAttribute("class")) === "did" && (await txt(p, "#tdPanelBody")).includes("（1/6）"), "⑨ ticked");
+  await p.locator(".td14-rev > li", { hasText: "これからの1週間" }).locator(".td14-rev-check").click(); await p.waitForTimeout(300);
+  ok((await txt(p, "#tdPanelBody")).includes("（2/6）"), "⑨ ticked by hand");
   await closeSheet(p);
   // its お知らせ, from 編集: taken out at the user's call (2026-12-01, tools/REMOVED.md): not in 編集; with its record on (kept
   // with the account, Saturday 21:30), no お知らせ (これから届くお知らせ: taken out at the user's call, 2026-12-13, tools/REMOVED.md)

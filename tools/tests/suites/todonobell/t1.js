@@ -43,7 +43,7 @@ async function device(b, width = 393, o = {}) {
   // 1. ぜんぶ's その他: no これから届くお知らせ; the others kept
   let m = await menu(p);
   ok(noBell(m), "1. その他 (ぜんぶ): no これから届くお知らせ", m);
-  ok(m.some((t) => t.startsWith("繰り返しのToDo")) && ["今週やるを選ぶ", "完了のふりかえり"].every((w) => m.includes(w)), "1. 繰り返しのToDo・今週やるを選ぶ・完了のふりかえり kept", m);
+  ok(m.some((t) => t.startsWith("繰り返しのToDo")) && ["今週やるを選ぶ", "週のふりかえり"].every((w) => m.includes(w)) && !m.includes("完了のふりかえり"), "1. 繰り返しのToDo・今週やるを選ぶ・週のふりかえり kept (完了のふりかえり: taken out, 2026-12-17)", m);
   ok(await noList(p), "1. no list of the お知らせ to come");
 
   // 2. a list's tab: none there either

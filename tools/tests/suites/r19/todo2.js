@@ -1,5 +1,5 @@
 // ToDo ④⑤⑥⑦: (a free time for it: taken out, 2026-12-13), (several at once: taken out, 2026-12-06), (いつものセット: taken out, 2026-12-03, its sets
-// kept), the done ones looked back on
+// kept), (the done ones looked back on, 完了のふりかえり: taken out, 2026-12-17, tools/REMOVED.md)
 process.env.URL0 = process.env.URL0 || "http://localhost:8768/";
 const { chromium } = require("playwright");
 const { URL0, P, at, phone, seed } = require("./lib");
@@ -65,7 +65,7 @@ async function putBack(p, kept) {
   // suites/todoholdsort)
   await p.click("#todoMore"); await p.waitForTimeout(300);
   const more = await menu(p);
-  ok(!more.some((w) => w.includes("選択して") || w.includes("まとめて変える")) && !more.includes("並べ替える") && more.includes("完了のふりかえり") && !more.some((w) => w.includes("集中タイマー")), "⑤ その他: no 選択して、まとめて変える (taken out, 2026-12-06) nor 並べ替える (taken off, 2026-12-09); ⑦ there (the timer taken out, 2026-11-21)", more);
+  ok(!more.some((w) => w.includes("選択して") || w.includes("まとめて変える")) && !more.includes("並べ替える") && !more.includes("完了のふりかえり") && more.includes("週のふりかえり") && !more.some((w) => w.includes("集中タイマー")), "⑤ その他: no 選択して、まとめて変える (taken out, 2026-12-06) nor 並べ替える (taken off, 2026-12-09) nor ⑦ (taken out, 2026-12-17); 週のふりかえり there (the timer taken out, 2026-11-21)", more);
   await p.keyboard.press("Escape"); await p.waitForTimeout(400);
   await p.evaluate(() => document.querySelector('#todoList [data-check="b"]').closest("li").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))); await p.waitForTimeout(300);
   const rowMenu = await menu(p);
@@ -96,24 +96,16 @@ async function putBack(p, kept) {
   ok(await p.isVisible("#tdRemindAt") && !(await p.$("#focusWork")) && !(await p.$("#focusRest")), "① in 編集 (the timer's lengths taken out, 2026-11-21)");
   await p.keyboard.press("Escape"); await p.waitForTimeout(600);
 
-  // ⑦ looked back on: this week (Sun 11/8 – Sat 11/14), the week before, this month
-  const done = (id, d, due, labelId, listId) => ({ id, text: id, done: true, doneAt: T(d, 12), due, labelId, listId, createdAt: 1 });
-  await p.evaluate(({ P, list }) => { const td = JSON.parse(localStorage.getItem(P + "todos")); td.push(...list); localStorage.setItem(P + "todos", JSON.stringify(td)); }, { P, list: [
-    done("x1", "2026-11-09", "2026-11-09", "tl1", "L2"), done("x2", "2026-11-09", "2026-11-08", "tl1"), done("x3", today, undefined, undefined, "L1"),
-    done("x4", "2026-11-03", "2026-11-05"), done("x5", "2026-11-02"),
-  ] });
-  await p.evaluate(({ P }) => { const s = JSON.parse(localStorage.getItem(P + "settings")); s.push({ id: "focusLog", days: { "2026-11-09": 50, "2026-11-10": 25, "2026-11-01": 30 }, updatedAt: 1 }); localStorage.setItem(P + "settings", JSON.stringify(s)); }, { P });
+  // ⑦ (looked back on, 完了のふりかえり: taken out at the user's call, 2026-12-17, tools/REMOVED.md): not in その他; the
+  // done ones kept
+  const done = (id, d) => ({ id, text: id, done: true, doneAt: T(d, 12), createdAt: 1 });
+  await p.evaluate(({ P, list }) => { const td = JSON.parse(localStorage.getItem(P + "todos")); td.push(...list); localStorage.setItem(P + "todos", JSON.stringify(td)); }, { P, list: [done("x1", "2026-11-09"), done("x3", today)] });
   await p.reload(); await p.waitForTimeout(700);
-  await p.click("#todoMore"); await p.waitForTimeout(300); await pressMenu(p, "完了のふりかえり"); await p.waitForTimeout(400);
-  let rev = await txt(p, "#tdRevBody");
-  ok(rev.includes("11/8〜11/14") && /3 件 完了 （先週は 2 件・\+1）/.test(rev) && rev.includes("期限までに完了 1/2 件（50%）") && !rev.includes("集中した時間"), "⑦ this week: 3, the week before 2, by the 期限 1 of 2 (not the time focused, 2026-11-21)", rev);
-  ok(rev.includes("リストごと") && /大学 1 件/.test(rev) && /リストなし 1 件/.test(rev) && /ラベルごと/.test(rev) && /大学 2 件/.test(rev), "⑦ by list and by label", rev);
-  ok(await p.locator("#tdRevBody path.td-bar").count() === 2, "⑦ a bar a day with any");
-  await p.locator("#tdRevBody .seg button", { hasText: "今月" }).click(); await p.waitForTimeout(300);
-  rev = await txt(p, "#tdRevBody");
-  ok(rev.includes("11/1〜11/30") && /5 件 完了/.test(rev) && !rev.includes("集中した時間"), "⑦ this month", rev);
-  ok(await p.evaluate(() => document.getElementById("sheetTitle").textContent) === "完了のふりかえり", "⑦ in the sheet, titled");
-  await p.screenshot({ path: __dirname + "/shots/t-review.png" });
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const more7 = await menu(p);
+  ok(more7.length > 0 && !more7.includes("完了のふりかえり") && !(await p.$("#tdRevBody")), "⑦ (taken out, 2026-12-17) no 完了のふりかえり", more7);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  ok((await ls(p, "todos")).filter((t) => t.id === "x1" || t.id === "x3").length === 2, "⑦ the done ones kept");
   ok(!p.errs.length, "no errors: " + p.errs.join(" | "));
   await b.close();
   console.log(fails ? `${fails} FAILED` : "ALL OK");

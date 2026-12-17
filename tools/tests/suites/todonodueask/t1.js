@@ -1,6 +1,6 @@
 // ToDo (the user's call, 2026-12-13: 「「期限なしを整理する（2 件）」機能を削除して」): その他 has no 「期限なしを整理する（○ 件）」
 // even with ToDos that have no 期限, and できることの一覧 no 期限なしを整理する row. その他's others stay (かかる時間をまとめて入れる,
-// リストの成績), and so does 期限切れを片づける's like (not touched here). The ToDos with no 期限 are kept as they were (no 期限,
+// 予定の準備を足す; リストの成績 taken out too, 2026-12-17), and so does 期限切れを片づける's like (not touched here). The ToDos with no 期限 are kept as they were (no 期限,
 // not done). No sideways scroll at 320 wide; no errors; the real notification server never asked. The ToDos are made up
 // (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
 const { chromium } = require("playwright");
@@ -38,10 +38,10 @@ async function device(b, width = 393, o = {}) {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. その他: no 期限なしを整理する with two ToDos of no 期限; かかる時間をまとめて入れる and リストの成績 still
+  // 1. その他: no 期限なしを整理する with two ToDos of no 期限; かかる時間をまとめて入れる and 予定の準備を足す still
   let m = await menu(p);
   ok(m.length > 0 && !m.some((t) => t.includes("期限なしを整理")), "1. その他: no 期限なしを整理する", m);
-  ok(m.some((t) => t.startsWith("かかる時間をまとめて入れる")) && m.includes("リストの成績"), "1. その他's others kept", m);
+  ok(m.some((t) => t.startsWith("かかる時間をまとめて入れる")) && m.includes("予定の準備を足す") && !m.includes("リストの成績"), "1. その他's others kept (リストの成績: taken out, 2026-12-17)", m);
   ok(!(await p.evaluate(() => document.getElementById("todoMenu").open)), "1. その他 closed again");
 
   // 2. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)

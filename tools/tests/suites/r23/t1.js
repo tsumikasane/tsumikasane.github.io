@@ -144,12 +144,13 @@ let b;
   await p.locator("#tdPanelBody li", { hasText: "ジムに行く" }).locator(".chip-btn", { hasText: "削除" }).click(); await p.waitForTimeout(300);
   ok(!(await todo(p, "i")) && (await txt(p, "#tdPanelBody")).includes("見直すToDoはありません"), "⑧ 削除: none left");
   await closeSheet(p);
-  // ⑦ 完了のふりかえり: the time thought against the time taken
+  // ⑦ (完了のふりかえり's 見積もりと実際: taken out with 完了のふりかえり at the user's call, 2026-12-17, tools/REMOVED.md)
   await p.evaluate(() => window.__td.credit("a", 45)); await p.waitForTimeout(200);
   await check(p, "a"); await p.waitForTimeout(300);
-  await more(p, "完了のふりかえり");
-  ok((await txt(p, "#tdRevBody")).includes("見積もりと実際 見積もりの 1.5 倍（多くかかりがち）・1 件"), "⑦ in 完了のふりかえり", await txt(p, "#tdRevBody"));
-  await closeSheet(p);
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const more7 = await p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent));
+  ok(more7.length > 0 && !more7.includes("完了のふりかえり") && !(await p.$("#tdRevBody")), "⑦ (taken out with 完了のふりかえり, 2026-12-17) none", more7);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
   // ⑩ the list as words: その他's 「ToDoを文字で送る」 taken out at the user's call (2026-12-06: 「Todoのその他の「Todoを文字で送る」
   // 機能を削除して」), so none in その他
   await p.click("#todoMore"); await p.waitForTimeout(250);

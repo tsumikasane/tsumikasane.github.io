@@ -44,14 +44,12 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   const b = await chromium.launch();
   const p = await open(b, "2026-11-11T08:30:00+09:00");
 
-  // ---- ① 次に会う日
+  // ---- ① 次に会う日: on a ToDo's row, taken out at the user's call (2026-12-17, tools/REMOVED.md); 人ごとのToDo's 「次に会う」
+  // heading kept
   await W(p, "update", "g", { with: "山田さん" }); await W(p, "update", "a", { from: "田中先生" }); await p.waitForTimeout(400);
-  ok((await rowSub(p, "g")).includes("あしたに会う"), "① the day one meets them next, on its row", await rowSub(p, "g"));
-  ok((await rowSub(p, "a")).includes("11/13（金）に会う"), "① a shift with them too (田中先生 as 田中)", await rowSub(p, "a"));
+  ok(!(await rowSub(p, "g")).includes("会う") && !(await p.$("#todoList .td20-meet")), "① (taken out) not on its row", await rowSub(p, "g"));
+  ok(!(await rowSub(p, "a")).includes("会う"), "① (taken out) a shift with them: not either", await rowSub(p, "a"));
   ok(!(await rowSub(p, "c")).includes("会う"), "① none with no one");
-  await W(p, "update", "c", { with: "鈴木さん" }); await p.waitForTimeout(400);
-  ok(!(await rowSub(p, "c")).includes("会う"), "① none by a plan's いっしょの人 (鈴木さん, at the lunch: taken out 2026-12-03)", await rowSub(p, "c"));
-  await W(p, "update", "c", { with: undefined }); await p.waitForTimeout(400);
   await menu(p, "人ごとのToDo");
   let body = await txt(p, "#tdPanelBody");
   ok(body.includes("山田さん（1件）次に会うあした・山田さん・佐藤さんと昼食12:00"), "① by each name in 人ごとのToDo", body);
@@ -135,7 +133,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   const shared = await p.evaluate(() => window.__shared);
   ok(shared && shared.title === "佐藤さんへ" && shared.text.startsWith("先日お願いした「本を返す」の件、その後いかがでしょうか？") && shared.text.includes("11月14日（土）までに"), "⑦ a polite word, to LINE and the like", shared);
   ok((await todo(p, "lw")).wait.nudge === "2026-11-11" && (await rowSub(p, "lw")).includes("きょううながした"), "⑦ the day kept, on its row", await rowSub(p, "lw"));
-  ok((await rowSub(p, "lw")).includes("あしたに会う"), "① 佐藤さん, whom one meets at lunch tomorrow", await rowSub(p, "lw"));
+  ok(!(await rowSub(p, "lw")).includes("に会う"), "① (taken out, 2026-12-17) 佐藤さん, whom one meets at lunch tomorrow: not on its row", await rowSub(p, "lw"));
 
   // ---- ⑧ 前の晩のまとめ
   await p.click("#todoSettings"); await p.waitForTimeout(900);

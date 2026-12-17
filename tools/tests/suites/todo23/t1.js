@@ -143,9 +143,10 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await W(p, "put", { ...(await W(p, "now")), end: NOW - 1000 }); await p.waitForTimeout(700);
   ok((await status(p)).includes("25分の集中、おつかれさまでした") && !(await status(p)).includes("離れた"), "⑩ nothing said as the set is over", await status(p));
   await W(p, "stop"); await p.waitForTimeout(300);
-  await menu(p, "ToDoの記録");
-  ok(!(await p.$(".td23-focus")) && !(await txt(p, "#tdPanelBody")).includes("集中した時間帯"), "④ not in ToDoの記録");
-  await closeSheet(p);
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const moreR = await items(p);
+  ok(moreR.length > 0 && !moreR.includes("ToDoの記録") && !(await p.$(".td23-focus")), "④ 集中した時間帯: (ToDoの記録 itself taken out at the user's call, 2026-12-17) none in その他", moreR);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
 
   // ---- ⑦ きょうのToDoを画像で送る
   ok((await moreItems(p)).includes("きょうのToDoを画像で送る"), "⑦ in その他");

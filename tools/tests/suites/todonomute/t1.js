@@ -48,7 +48,7 @@ async function device(b, width = 393, o = {}) {
   // 1. ぜんぶ's その他: no ToDoのお知らせを止める / 再開する, even with a mute kept from before; no 「止めています」 over the list
   let m = await menu(p);
   ok(noMute(m), "1. その他 (ぜんぶ): no ToDoのお知らせを止める・再開する", m);
-  ok(m.includes("リストの成績"), "1. その他's others kept", m);
+  ok(m.includes("予定の準備を足す") && !m.includes("リストの成績"), "1. その他's others kept (リストの成績: taken out, 2026-12-17)", m);
   ok(!(await p.locator("#td15MuteBar").count()) && !(await pageText(p)).includes("止めています"), "1. no 「…まで止めています」 over the list");
 
   // 2. (これから届くお知らせ: taken out at the user's call, 2026-12-13, tools/REMOVED.md)

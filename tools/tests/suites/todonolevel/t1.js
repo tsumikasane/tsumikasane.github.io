@@ -1,6 +1,6 @@
 // ToDo (the user's call, 2026-12-09: 「Todoの「混んでいる日をならす（これからの7日）」機能を削除して」): その他 has no 混んでいる日を
 // ならす（これからの7日）, with すべて showing or a list's tab; three ToDos of 2 hours on one day keep their 期限; できることの
-// 一覧's きょうの計画 has no row for it. Kept: その他's リストの成績 and, on a list's tab,
+// 一覧's きょうの計画 has no row for it. Kept: その他's 予定の準備を足す (リストの成績: taken out, 2026-12-17) and, on a list's tab,
 // 「…」をほかのリストにまとめる; the guide's 見積もりのくせ and 空いている日に入れる (the like 空いている日に入れる of a row held:
 // taken out at the user's call, 2026-12-17)
 // (残りの推移: taken out too, at the user's call of the same day).
@@ -49,7 +49,7 @@ const BUSY3 = `${BUSY} ${BUSY} ${BUSY}`;
   // 1. その他 with すべて showing: no 混んでいる日をならす; the rows round it kept
   let xs = await more(p);
   ok(xs.length > 0 && !xs.some((x) => GONE.test(x)), "1. その他 (すべて): no 混んでいる日をならす（これからの7日）", xs);
-  ok(xs.includes("リストの成績"), "1. リストの成績 kept (ToDoのお知らせを止める: taken out too, 2026-12-13)", xs);
+  ok(xs.includes("予定の準備を足す") && !xs.includes("リストの成績"), "1. 予定の準備を足す kept (ToDoのお知らせを止める: taken out too, 2026-12-13; リストの成績, 2026-12-17)", xs);
   await shut(p);
   ok((await dues(p)) === BUSY3, "1. the three of 2 hours on 12/12 left there", await dues(p));
 

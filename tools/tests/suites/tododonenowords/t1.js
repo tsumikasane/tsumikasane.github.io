@@ -79,11 +79,12 @@ const none = (s) => !s.shown && s.empties === 0 && s.rows === "" && !s.page.incl
   s = await look(p);
   ok(none(s), "5. after a reload: the same", s);
 
-  // 6. 完了のふりかえり (その他): its 「今週完了したToDoは、まだありません。」 as it was
+  // 6. (完了のふりかえり (その他), its 「今週完了したToDoは、まだありません。」 with it: taken out at the user's call,
+  // 2026-12-17, tools/REMOVED.md): not in その他
   await p.click("#todoMore"); await wait(p, 400);
-  await p.locator("#todoMenuGroup button", { hasText: "完了のふりかえり" }).click(); await wait(p, 800);
-  const rev = await p.evaluate(() => document.getElementById("tdRevBody")?.innerText || "");
-  ok(rev.includes("今週完了したToDoは、まだありません。"), "6. 完了のふりかえり: 「今週完了したToDoは、まだありません。」 as it was", rev.slice(0, 200));
+  const mi6 = await p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent));
+  ok(mi6.length > 0 && !mi6.includes("完了のふりかえり") && !(await p.$("#tdRevBody")), "6. (taken out) no 完了のふりかえり in その他", mi6);
+  await p.click("#todoMenuNo"); await wait(p, 500);
   ok(!p.errs.length && !p.real.length, "6. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // 7. 320 wide: 完了 with none, nothing there; no sideways scroll

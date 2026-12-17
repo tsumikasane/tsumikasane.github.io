@@ -1,4 +1,4 @@
-// ToDo その12 ⑤⑥⑦⑨⑩, through the hook build at 8820 (the insides) and as a user would
+// ToDo その12 ⑤⑥⑦⑨⑩ (⑤ ToDoの記録: taken out, 2026-12-17), through the hook build at 8820 (the insides) and as a user would
 process.env.URL0 = process.env.URL0 || "http://localhost:8820/";
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -40,14 +40,12 @@ async function putBack(p, kept) {
   const b = await chromium.launch();
   let p = await open(b, "2026-11-11T08:30:00+09:00");
 
-  // ---- ⑤ ToDoの記録
-  const st = await W(p, "stats");
-  ok(st.total > 10 && st.best && st.bestWeek && st.longest >= st.cur && st.today === 1, "⑤ the numbers", st);
-  await menu(p, "ToDoの記録");
-  ok((await p.evaluate(() => document.getElementById("sheetTitle").textContent)) === "ToDoの記録", "⑤ its panel");
-  const rec = await txt(p, "#tdPanelBody");
-  ok(rec.includes(`これまでに終えたToDo${st.total}件`) && rec.includes("いちばん多く終えた日") && rec.includes("続けて終えた日") && rec.includes("自己ベスト"), "⑤ shown", rec);
-  await p.click("#sheetDone").catch(() => p.click("#sheetCancel")); await p.waitForTimeout(600);
+  // ---- ⑤ ToDoの記録: taken out at the user's call (2026-12-17, tools/REMOVED.md), so none in その他; the done ones kept
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const more5 = await items(p);
+  ok(more5.length > 0 && !more5.includes("ToDoの記録"), "⑤ (taken out) no ToDoの記録 in その他", more5);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  ok((await W(p, "all")).filter((t) => t.done).length > 10, "⑤ the done ones kept");
 
   // ---- ⑥ 最近開いたToDo: taken out at the user's call (2026-12-06: 「Todoのその他の「最近開いたToDo（○）」機能を削除
   // して」), so a sheet opened is noted no more, and その他 has none (suites/todonorecent too)
@@ -55,14 +53,14 @@ async function putBack(p, kept) {
   ok((await p.evaluate((P) => localStorage.getItem(P + "td12Recent"), P)) === null, "⑥ (taken out) a sheet opened noted no more");
   await p.click("#todoMore"); await p.waitForTimeout(300);
   const more6 = await items(p);
-  ok(more6.length > 0 && !more6.some((t) => t.includes("最近開いた")) && more6.includes("ToDoの記録"), "⑥ (taken out) no 「最近開いたToDo」 in その他", more6);
+  ok(more6.length > 0 && !more6.some((t) => t.includes("最近開いた")) && more6.includes("週のふりかえり"), "⑥ (taken out) no 「最近開いたToDo」 in その他", more6);
   await p.keyboard.press("Escape"); await p.waitForTimeout(400);
 
   // ---- ⑦ 印刷: その他's 「ToDoを印刷する」 taken out at the user's call (2026-12-06: 「Todoのその他の「Todoを印刷する」機能を
   // 削除して」), so none in その他, and no page for paper
   await p.click("#todoMore"); await p.waitForTimeout(300);
   const more7 = await items(p);
-  ok(more7.length > 0 && !more7.some((t) => t.includes("印刷")) && more7.includes("ToDoの記録"), "⑦ (taken out) no 「ToDoを印刷する」 in その他", more7);
+  ok(more7.length > 0 && !more7.some((t) => t.includes("印刷")) && more7.includes("週のふりかえり"), "⑦ (taken out) no 「ToDoを印刷する」 in その他", more7);
   await p.keyboard.press("Escape"); await p.waitForTimeout(400);
   ok(!(await p.$("#td12Print")), "⑦ (taken out) no page for paper");
 

@@ -1,10 +1,10 @@
 // カレンダー (the user's call, 2026-12-03, asked twice): いっしょの人 taken out, the whole of it — in 新しい予定 and the
 // plan opened, its field under 支度 and the people put in before offered; 「いっしょ：…」 under a plan in a day's list and
-// in 予定を探す; a plan found by it there, in 見つかった予定をまとめて and in 記録's search; ToDo's 次に会う日 by it; the 人
+// in 予定を探す; a plan found by it there, in 見つかった予定をまとめて and in 記録's search; ToDo's 次に会う日 by it (on the rows: taken out, 2026-12-17; 人ごとのToDo's kept); the 人
 // of カレンダーでできること's 探す (tools/REMOVED.md). None of it in the forms: 費用 right under 支度 (電話 since 費用 was
 // taken out, 2026-12-04; 締め切り since 電話 was, the same day), as far from it as the rows are from each other there; a new plan saved without one. A plan with people with it from before (飲み会 with
 // 田中さん): their names nowhere, not found by them, a change saved from the form keeping them (the data as it was), 複製
-// making a new plan without them; ToDo's 次に会う日 by a plan's name alone (鈴木さんと昼ごはん: あしたに会う; 田中さん's
+// making a new plan without them; 人ごとのToDo's 次に会う by a plan's name alone (鈴木さんと昼ごはん: あした; 田中さん's
 // ToDo, met only in 飲み会's いっしょの人: none). 待ち合わせの連絡 kept, for today's plan at a place (飲み会, at 居酒屋),
 // none for one with no place (電話で相談, 佐藤さん with it). The places put in before offered as before; the other plans
 // as they were; 320 wide, no sideways scroll; no errors; the real notification server never asked.
@@ -162,11 +162,17 @@ const find = async (p, q) => { await p.fill("#findText", q); await wait(p, 500);
   ok(!r1.includes("飲み会") && r2.includes("飲み会"), "12. 記録's search: 飲み会 not found by 田中さん, found by 居酒屋", { r1, r2 });
   await p.click("#recAllClear"); await wait(p, 300);
 
-  // 13. ToDo's 次に会う日: by a plan's name (鈴木さん: あしたに会う), not by いっしょの人 (田中さん: none)
+  // 13. ToDo's 次に会う日: on the rows, taken out at the user's call (2026-12-17, tools/REMOVED.md); 人ごとのToDo's 「次に会う」
+  // heading kept: by a plan's name (鈴木さん: あした), not by いっしょの人 (田中さん: none)
   await go(p, "todo");
   const row = (id) => p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`)?.closest("li")?.innerText.replace(/\s+/g, " ") ?? null, id);
   const t1 = await row("t1"), t2 = await row("t2");
-  ok(t2 && t2.includes("あしたに会う") && t1 && !t1.includes("会う"), "13. ToDo: 次に会う日 by a plan's name (鈴木さん: あしたに会う), none by いっしょの人 (田中さん)", { t1, t2 });
+  ok(t2 && !t2.includes("会う") && t1 && !t1.includes("会う"), "13. ToDo: (taken out, 2026-12-17) no 「…に会う」 on the rows", { t1, t2 });
+  await p.click("#todoMore"); await wait(p, 300);
+  await p.locator("#todoMenuGroup button", { hasText: "人ごとのToDo" }).first().click(); await wait(p, 700);
+  const pb = (await txt(p, "#tdPanelBody")).replace(/\s+/g, "");
+  ok(/鈴木さん（\d+件）次に会うあした/.test(pb) && !/田中さん（\d+件）次に会う/.test(pb), "13. 人ごとのToDo's 「次に会う」 (kept): by a plan's name (鈴木さん: あした), none by いっしょの人 (田中さん)", pb);
+  await p.evaluate(() => document.getElementById("sheetDone")?.click()); await wait(p, 600);
   await go(p, "calendar");
 
   // 14. the other plans as they were (their いっしょの人 too)

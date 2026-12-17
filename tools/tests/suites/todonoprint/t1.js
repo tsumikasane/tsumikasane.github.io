@@ -1,7 +1,7 @@
 // ToDo (the user's call, 2026-12-06: 「Todoのその他の「Todoを印刷する」機能を削除して」, asked twice): その他 has no
 // 「ToDoを印刷する」, nor with a list chosen its 「「…」を印刷する」, and できることの一覧's ほかとつなぐ no 印刷 row
 // (「「その他」。一覧を紙やPDFにできます」); the browser's print never called, no page for paper made. その他's others kept
-// (ToDoの記録, 完了のふりかえり, きょうのToDoを画像で送る, a list's メモ and 複製), and a ひみつ ToDo's name
+// (週のふりかえり, きょうのToDoを画像で送る, a list's メモ; ToDoの記録, 完了のふりかえり and a list's 複製: taken out, 2026-12-17), and a ひみつ ToDo's name
 // still hidden in the list; the ToDos and lists as they were. No sideways scroll at 320 wide; no errors; the real
 // notification server never asked
 // (その他's 最近削除したToDo, kept here till 2026-12-09: taken off then at the user's call, suites/todonotrash; checked absent now)
@@ -48,14 +48,14 @@ async function device(b, width = 393) {
   // 1. ぜんぶ: no ToDoを印刷する; ToDoの記録, 完了のふりかえり, きょうのToDoを画像で送る and the others kept
   let m = await menu(p);
   ok(m.msg === "ToDo" && m.items.length > 0 && !m.items.some((t) => t.includes("印刷")), "1. ぜんぶ's その他: no ToDoを印刷する", m);
-  ok(["ToDoの記録", "完了のふりかえり", "きょうのToDoを画像で送る"].every((w) => m.items.includes(w)) && !m.items.some((t) => t.startsWith("最近削除したToDo")), "1. the others kept (no 最近削除したToDo: taken off, 2026-12-09)", m.items);
+  ok(["週のふりかえり", "きょうのToDoを画像で送る"].every((w) => m.items.includes(w)) && !["ToDoの記録", "完了のふりかえり"].some((w) => m.items.includes(w)) && !m.items.some((t) => t.startsWith("最近削除したToDo")), "1. the others kept (no 最近削除したToDo: taken off, 2026-12-09; ToDoの記録 and 完了のふりかえり, 2026-12-17)", m.items);
   ok(!(await p.evaluate(() => document.getElementById("todoMenu").open)), "1. その他 closed again");
 
   // 2. a list chosen: no 「買い物」を印刷する; its メモ and 複製 kept, the words at the top its name
   await p.click('#todoTabs [data-list="l1"]'); await wait(p, 600);
   m = await menu(p);
   ok(m.msg === "ToDo（買い物）" && m.items.length > 0 && !m.items.some((t) => t.includes("印刷")), "2. 買い物's その他: no 「買い物」を印刷する", m);
-  ok(m.items.includes("「買い物」にメモを書く") && m.items.includes("「買い物」を複製する") && m.items.includes("ToDoの記録"), "2. the list's メモ and 複製, and ToDoの記録, kept", m.items);
+  ok(m.items.includes("「買い物」にメモを書く") && !m.items.some((t) => t.includes("複製")) && !m.items.includes("ToDoの記録"), "2. the list's メモ kept (複製 and ToDoの記録: taken out, 2026-12-17)", m.items);
 
   // 3. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   await p.click('#todoTabs [data-list=""], #todoTabs .td-tab:not([data-list]):not(.add)'); await wait(p, 600); // back to ぜんぶ

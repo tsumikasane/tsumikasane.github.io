@@ -76,9 +76,11 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok((await W(p, "doneN")) === 49, "⑤ 49 done", await W(p, "doneN"));
   await p.click('#todoList [data-check="k8"]'); await p.waitForTimeout(1200);
   ok((await status(p)).includes("50件になりました") && (await W(p, "set")).miles.includes(50), "⑤ the 50th: said, kept", await status(p));
-  await menu(p, "ToDoの記録");
-  ok((await txt(p, "#tdPanelBody")).includes("節目50件次は100件（あと50件）"), "⑤ in ToDoの記録", await txt(p, "#tdPanelBody"));
-  await p.click("#sheetDone"); await p.waitForTimeout(600);
+  // (its row in ToDoの記録: taken out with ToDoの記録 at the user's call, 2026-12-17; the 紙ふぶき and the words above kept)
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const more5 = await items(p);
+  ok(more5.length > 0 && !more5.includes("ToDoの記録"), "⑤ (taken out) no ToDoの記録 in その他", more5);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
 
   // ---- ⑥ リストなしを整理する
   const nl = await W(p, "noList");
