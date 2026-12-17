@@ -4215,8 +4215,6 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal4-stamp-btn[aria-pressed="true"] { background: var(--fill); box-shadow: inset 0 0 0 2px var(--accent); opacity: 1; }
 /* the card over the plan's form, with その5 ⑨'s line (⑧ 前回・次回 there, .cal4-lastnext: taken out at the user's call,
    2026-12-14 and 2026-12-16; ⑨ ずらす and ② 中止, .cal4-move and .cal4-cx-btn: 2026-11-30, tools/REMOVED.md) */
-.cal4-plan { display: grid; gap: 10px; }
-.cal4-plan .sub { margin: 0; color: var(--muted); font-size: var(--t-sub); }
 /* カレンダー その5 ①〜⑩ (2026-11-14). ① a plan's length at a press, under 開始 and 終了 (its row of chips kept for その8's 開始
    and その11's いつまで; ⑦'s lengths to look for: taken out, 2026-12-02) */
 .cal5-lens { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -4948,7 +4946,6 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .td5-by-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: var(--surface); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
 .td5-by-n { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
 .td5-by-when { flex: none; font-size: var(--t-foot); color: var(--muted); font-variant-numeric: tabular-nums; }
-.td5-by-none { margin: 4px 6px; font-size: var(--t-foot); color: var(--muted); } /* (the ToDo's own form; off the new ToDo's, 2026-12-09, the user's call) */
 /* ②④ on its row: what its 期限 is for, and its place, a link to the map */
 .td-x.td5-by-chip { color: var(--muted); }
 a.td-x.td5-place { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 2px; color: var(--accent); text-decoration: none; }
@@ -25308,7 +25305,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月16日 23:21"; // 185e0b16 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月17日 11:54"; // 892d6196 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -32771,7 +32768,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const e = editingId && events.get(editingId);
     if (!e) { box.replaceChildren(); return; }
     const d = e.repeat ? editingStart || e.date : e.date, act0 = document.activeElement, k = box.contains(act0) ? act0.dataset.k || act0.id : null;
-    setChildren(box, cal12MeetCard(e, d), cal13LinkCard(e), calThree ? cal3EditCards(e, d) : null, cal4EditCards(e, d), cal10EditCards(e, d), cal11StudyCard(e, d), cal12EditCards(e, d), cal14EditCards(e), cal16EditCards(e, d), cal17EditCards(e, d), calDecideCard(e, editingStart)); // (その18 ① 締め切り's card and その2 ⑨ 持ち物・準備's list: taken out, 2026-12-07; カレンダー その3 ②⑧ first; その11 ⑦⑧ 参加する・電話 over all till they were taken out, 2026-11-23 and 2026-12-04; その2 ⑩ ふりかえり last, till it was taken out, 2026-12-03; その6 ⑩ 費用's card: taken out, 2026-12-04; その13 ⑧ 写真's, 2026-12-07)
+    setChildren(box, cal12MeetCard(e, d), cal13LinkCard(e), calThree ? cal3EditCards(e, d) : null, cal10EditCards(e, d), cal11StudyCard(e, d), cal12EditCards(e, d), cal14EditCards(e), cal16EditCards(e, d), cal17EditCards(e, d), calDecideCard(e, editingStart)); // (カレンダー その4's card — その5 ⑨ 今年 ○回目 — taken out, 2026-12-17; その18 ① 締め切り's card and その2 ⑨ 持ち物・準備's list: taken out, 2026-12-07; カレンダー その3 ②⑧ first; その11 ⑦⑧ 参加する・電話 over all till they were taken out, 2026-11-23 and 2026-12-04; その2 ⑩ ふりかえり last, till it was taken out, 2026-12-03; その6 ⑩ 費用's card: taken out, 2026-12-04; その13 ⑧ 写真's, 2026-12-07)
     // (カレンダー その15 ⑥ 前の予定・次の予定, under the form: taken out at the user's call, 2026-12-09, tools/REMOVED.md)
     // (その5 ④ お休みする期間, after その4's card: taken out at the user's call, 2026-12-14, tools/REMOVED.md)
     if (k) { const n = box.querySelector(`[data-k="${k}"]`) || $(k); if (n) n.focus(); }
@@ -33401,15 +33398,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const end = isHm(e.endTime) && e.endTime > e.time ? minOf(e.endTime) : minOf(e.time);
     return end + 60 < 1440;
   }
-  // the plan opened: over its cards, その5 ⑨'s line (⑧ 前回 and 次回 there: taken out at the user's call, 2026-12-14 and
-  // 2026-12-16, tools/REMOVED.md). (⑨ ずらす there — 1時間後・次の日・1週間後, and その8 ② 次の空き時間 — and ②
-  // 中止 for this turn — この予定を中止にする, この回（○/○）を中止にする, 中止をやめる with its words: taken out at the user's call,
-  // 2026-11-30, tools/REMOVED.md. A day's list keeps its own, in the menu a plan held down opens: 中止 and ずらす)
-  function cal4EditCards(e, d) {
-    if (!calFour || !isDay(d || "")) return null;
-    const nth = cal5NthLine(e, d); // (その5 ⑨)
-    return nth ? el("div", { class: "card pad cal4-plan" }, nth) : null;
-  }
+  // (the plan opened: its card over the form — その5 ⑨ 「同じ名前の予定は、今年 ○回目です」, ⑧ 前回 and 次回 — taken out at the
+  // user's call, 2026-12-14, 2026-12-16 and 2026-12-17, tools/REMOVED.md; the card with them. ⑨ ずらす there — 1時間後・次の日・
+  // 1週間後, and その8 ② 次の空き時間 — and ② 中止 for this turn — この予定を中止にする, この回（○/○）を中止にする, 中止をやめる
+  // with its words: taken out at the user's call, 2026-11-30, tools/REMOVED.md. A day's list keeps its own, in the menu a
+  // plan held down opens: 中止 and ずらす)
 
   // ④ a stamp on a day: one of a few marks, picked in the day's sheet, in the corner of its square in the month. Kept
   // with the calendar's settings, so it goes to the other devices
@@ -33477,19 +33470,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // user's call, 2026-12-14, tools/REMOVED.md. A plan's pauseFrom・pauseTo kept as they are, resting nothing)
 
   // ⑨ the turn of the same plan (the same name) this year: 今年 5回目, those called off left out
-  function cal5YearNth(e, d) {
-    const k = foldText(oneLine(e.title)), y = d.slice(0, 4), set = new Set();
-    for (const x of events.items) {
-      if (foldText(oneLine(x.title)) !== k) continue;
-      for (const s of turnStarts(x, `${y}-01-01`, d)) if (!cal4Cx(x, s) && s.slice(0, 4) === y) set.add(s + "|" + x.id);
-    }
-    return set.size;
-  }
-  // ⑨'s line, in その4's card over the plan opened
-  function cal5NthLine(e, d) {
-    const n = calFive && isDay(d || "") ? cal5YearNth(e, d) : 0;
-    return n >= 2 ? el("p", { class: "sub cal5-nth" }, `同じ名前の予定は、今年 ${n}回目です`) : null;
-  }
+  // (⑨ 今年 何回目 — 「同じ名前の予定は、今年 ○回目です」 over the plan opened: taken out at the user's call, 2026-12-17,
+  // tools/REMOVED.md)
 
   // (⑤ the year's birthdays and anniversaries, under 年's months: taken out with 年 (その2 ⑦) at the user's call,
   // 2026-11-24, tools/REMOVED.md; the plans each year as they are, in the month and the day)
@@ -37000,8 +36982,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     };
     const add = el("input", { type: "text", class: "td-pick-in", maxlength: 500, enterkeyhint: "done", placeholder: "きょうやることを書いて追加", "aria-label": "きょうやるToDoを追加",
       onkeydown: (ev) => { if (ev.key === "Enter" && !ev.isComposing && ev.keyCode !== 229) { ev.preventDefault(); tdPickAdd(ev.target); } } });
-    setChildren(body,
-      el("p", { class: "group-foot td-panel-lead" }, el("span", { class: "phrase" }, "きょうやるToDoを選んでください。"), el("span", { class: "phrase" }, "選んだものは一覧から「きょうやる」に移り、それだけを表示して集中できます。")),
+    setChildren(body, // (its words at the top — 「きょうやるToDoを選んでください。選んだものは一覧から「きょうやる」に移り、…」: taken out at the user's call, 2026-12-17, tools/REMOVED.md)
       byToday.length || carry.length || picked.length || (todoSix && list.some((t) => !tdToday(t) && td6InWeek(t))) ? el("div", { class: "td-pick-quick" },
         todoSix ? td6PickChip(list) : null, // (その6 ②)
         byToday.length ? el("button", { type: "button", class: "chip-btn", onclick: () => tdPickMany(byToday.map((t) => t.id), true) }, `期限がきょうまでの ${byToday.length} 件を選ぶ`) : null,
@@ -43120,10 +43101,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const td5ByWords = (b) => `${td5ByKind(b)}「${b.n}」` + (b.pre ? `の前日（${fmtDay(addDays(b.d, -1))}）まで` : `（${fmtDay(b.d)}${b.time ? " " + b.time : ""}）まで`);
   // the row in a form: 予定から選ぶ (授業・予定から選ぶ till the user's call of 2026-11-23; the classes still among the
   // choices, plans of the calendar too) opens the choices under it (list: across the form, the names whole); one picked,
-  // its words, with 前日にする and はずす. A 期限 changed by hand after that lets it go. none: the words with nothing to
-  // pick (「30日先までに、授業や予定がありません。…」), in the ToDo's own form (off the new ToDo's form at the user's call,
-  // 2026-12-09, tools/REMOVED.md: the choices left shut there then, no room for them)
-  function td5ByWidget(box, list, { due, time, place, cur = null, onSet = () => {}, none = true }) {
+  // its words, with 前日にする and はずす. A 期限 changed by hand after that lets it go. With nothing to pick, the choices
+  // left shut, no room for them (the words there — 「30日先までに、授業や予定がありません。…」: off the new ToDo's form at
+  // the user's call, 2026-12-09, and off the ToDo's own form, 2026-12-17, tools/REMOVED.md)
+  function td5ByWidget(box, list, { due, time, place, cur = null, onSet = () => {} }) {
     let by = cur, open = false;
     const set = (b) => {
       by = b; open = false;
@@ -43136,7 +43117,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const opt = (x) => el("button", { type: "button", class: "td5-by-opt", onclick: () => set({ ...x, pre: false }) },
       el("span", { class: "td5-by-n" }, x.n), el("span", { class: "td5-by-when" }, `${relLabel(x.d) || fmtDay(x.d)}${x.time ? " " + x.time : ""}`));
     function paint() {
-      const c = open ? td5ByChoices() : null, shown = !!c && (none || c.cls.length > 0 || c.evs.length > 0);
+      const c = open ? td5ByChoices() : null, shown = !!c && (c.cls.length > 0 || c.evs.length > 0);
       setChildren(box, by ? el("span", { class: "td5-by-now" }, td5ByWords(by)) : null,
         el("span", { class: "td5-by-acts" },
           // 予定から選ぶ a light green capsule (the user's call, 2026-12-11: 「「予定から選ぶ リストを作る ラベルを作る サブタスクを追加 候補から選ぶ」の全てのボタンを薄緑色のボタンに変更して」; green text links till then); 選びなおす (one picked) a link as before
@@ -43146,8 +43127,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       list.hidden = !shown;
       if (!shown) { list.replaceChildren(); return; }
       setChildren(list, ...(c.cls.length ? [el("p", { class: "td5-by-head" }, "授業（次の回）"), ...c.cls.map(opt)] : []),
-        ...(c.evs.length ? [el("p", { class: "td5-by-head" }, "予定（30日先まで）"), ...c.evs.map(opt)] : []),
-        !c.cls.length && !c.evs.length ? el("p", { class: "td5-by-none" }, "30日先までに、授業や予定がありません。カレンダーの「授業の時間割」や予定を入れると、ここから選べます。") : null);
+        ...(c.evs.length ? [el("p", { class: "td5-by-head" }, "予定（30日先まで）"), ...c.evs.map(opt)] : []));
     }
     for (const type of ["input", "change"]) due.addEventListener(type, () => { if (by && due.value !== td5ByDue(by)) { by = null; paint(); } });
     paint();
@@ -43325,7 +43305,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // the new ToDo's form: ② its row, read and filled in (a copy) and cleared (③ 再通知, shown with お知らせ: taken off the
   // forms 2026-11-23, the user's call)
-  td5NewBy = td5ByWidget($("todoByBox"), $("todoByList"), { due: $("todoDue"), time: $("todoTime"), place: $("todoPlace"), none: false }); // (its words with nothing to pick: off this form at the user's call, 2026-12-09, tools/REMOVED.md)
+  td5NewBy = td5ByWidget($("todoByBox"), $("todoByList"), { due: $("todoDue"), time: $("todoTime"), place: $("todoPlace") }); // (its words with nothing to pick: off this form at the user's call, 2026-12-09, and off the ToDo's own, 2026-12-17, tools/REMOVED.md)
   $("todoForm").addEventListener("reset", () => setTimeout(() => td5NewBy.reset(), 0));
   function td5NewRead() {
     const place = oneLine($("todoPlace").value).slice(0, 60), by = td5NewBy.read();

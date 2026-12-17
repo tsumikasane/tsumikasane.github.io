@@ -48,13 +48,13 @@ const page = (p) => p.evaluate(() => document.body.innerText.replace(/\s+/g, "")
   ok(!s.shown && s.room === s0.room && !(await page(p)).includes(GONE), "① pressed again: still nothing", s);
   ok(p.errs.length === 0, "① no errors on the page", p.errs);
 
-  // ② the ToDo's own form keeps the words
+  // ② the ToDo's own form: the words taken out there too at the user's call (2026-12-17, todopickbynowords); nothing opens
   const q = await phone(b, when, { deviceScaleFactor: 1 });
   await seed(q, { todos: TODOS }, "todo"); await q.waitForTimeout(900);
   await q.click('#todoList [data-edit="a"]'); await q.waitForTimeout(700);
   await press(q, "reByBox");
   s = await picker(q, "reByBox", "reByList");
-  ok(s.shown && s.words.startsWith(GONE) && s.expanded === "true", "② the ToDo's own form: the words kept there", s);
+  ok(!s.shown && s.kids === 0 && s.words === "" && s.expanded === "false" && !(await page(q)).includes(GONE.replace(/\s+/g, "")), "② the ToDo's own form: nothing opens, no words (2026-12-17)", s);
   await press(q, "reByBox");
   s = await picker(q, "reByBox", "reByList");
   ok(!s.shown && s.expanded === "false", "② shut again", s);

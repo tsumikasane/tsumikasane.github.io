@@ -47,9 +47,9 @@ let b;
   ok((await txt(p, "#calDayList")).includes("2日目（全4日）"), "② which day of the run", await txt(p, "#calDayList"));
   await closeSheet(p);
 
-  // ⑨ 今年 何回目
+  // ⑨ 今年 何回目 (「同じ名前の予定は、今年 ○回目です」 over the plan opened: taken out at the user's call, 2026-12-17, calnoyearnth)
   await openPlan(p, "11月21日", "美容院");
-  ok((await txt(p, ".cal5-nth")) === "同じ名前の予定は、今年 3回目です", "⑨ the turn this year", await txt(p, ".cal5-nth"));
+  ok(await p.evaluate(() => !document.querySelector(".cal5-nth") && !document.querySelector(".cal4-plan") && !/今年 \d+回目/.test(document.body.innerText)), "⑨ the turn this year: gone (2026-12-17)");
   ok(await p.evaluate(() => !document.querySelector(".cal5-pause")), "④ no お休み (taken out 2026-12-14)");
   await closeSheet(p);
   // ④ in the plan opened (お休みする期間, お休みにする・お休みをやめる and its words): taken out at the user's call (2026-12-14,

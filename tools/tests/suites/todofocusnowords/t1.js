@@ -53,10 +53,11 @@ const card = (p) => p.evaluate(() => {
   ok(!!c && c.room >= 6 && c.room <= 10, "① no room left: from its head to its buttons, the card's gap alone", c);
   ok(!(await inPage(p, GONE)), "① 「きょうやるToDoを選ぶと、それだけを表示して集中できます。」 not anywhere in the page");
 
-  // ② きょうやるを選ぶ: the sheet, its words at the top kept; one picked there, the card shows how far (as it did)
+  // ② きょうやるを選ぶ: the sheet (its words at the top — 「きょうやるToDoを選んでください。…」 — taken out at the user's call,
+  // 2026-12-17: todopickbynowords); one picked there, the card shows how far (as it did)
   await p.locator("#tdFocusCard button", { hasText: "きょうやるを選ぶ" }).click(); await p.waitForTimeout(700);
   const sheet = await p.evaluate(() => ({ title: document.getElementById("sheetTitle")?.textContent || "", body: (document.getElementById("tdPanelBody")?.innerText || "").replace(/\s+/g, "") }));
-  ok(sheet.title === "きょうやるを選ぶ" && sheet.body.includes(flat(LEAD)), "② きょうやるを選ぶ: the sheet, its words at the top kept", sheet);
+  ok(sheet.title === "きょうやるを選ぶ" && !sheet.body.includes(flat(LEAD)), "② きょうやるを選ぶ: the sheet, its words at the top gone (2026-12-17)", sheet);
   await p.click('#tdPanelBody [data-pick="a"]'); await p.waitForTimeout(400);
   await closeSheet(p);
   c = await card(p);

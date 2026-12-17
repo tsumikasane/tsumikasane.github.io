@@ -1,6 +1,6 @@
 // カレンダー (the user's call, 2026-12-16, 保留中の修正案の44・45): a plan opened no longer says 前回 (「前回 ○/○（○）・○日前」,
 // the last plan of the same name), and a repeat with an end no longer says its turn (「・○回目（全○回）」) in a day's list nor in
-// 予定を探す. Kept: 「同じ名前の予定は、今年 ○回目です」, the repeat's name (毎週), 「・祝日休み」, and the data (nthBase).
+// 予定を探す. Kept: 「同じ名前の予定は、今年 ○回目です」 (till the user's call of 2026-12-17: calnoyearnth), the repeat's name (毎週), 「・祝日休み」, and the data (nthBase).
 // A plan alone of its name: no card over the form at all. Dark at 320 wide, nothing going out sideways. No page errors; the
 // real notification server never asked. (The plans and labels are made up)
 const { chromium } = require("playwright");
@@ -63,11 +63,12 @@ const look = (p) => p.evaluate(() => {
   ok(f1.includes("英語") && f2.includes("例の予定B") && !/回目（全\d+回）/.test(f1 + f2), "2. 予定を探す: 英語, 例の予定B found, no ○回目（全○回）", { f1, f2 });
   await closeSheet(p);
 
-  // 3. 12/16's 例の予定A (the second of the name) opened: no 前回; 「同じ名前の予定は、今年 2回目です」 kept
+  // 3. 12/16's 例の予定A (the second of the name) opened: no 前回 (「同じ名前の予定は、今年 2回目です」 kept here till the
+  // user's call of 2026-12-17 took it out with its card: calnoyearnth)
   await openPlan(p, "12月16日", "例の予定A");
   const l3 = await look(p);
   ok(l3.open && l3.title === "予定を編集" && !l3.last && !l3.said && !l3.empty, "3. 例の予定A (12/16) opened: no 前回 ○/○・○日前", l3);
-  ok(l3.nth === "同じ名前の予定は、今年 2回目です", "3. 同じ名前の予定は、今年 2回目です kept", l3);
+  ok(l3.nth === null && !l3.card, "3. 同じ名前の予定は、今年 ○回目です and its card gone (2026-12-17)", l3);
   await closeSheet(p);
 
   // 4. 12/9's (the first of the name): no card over the form at all
@@ -95,7 +96,7 @@ const look = (p) => p.evaluate(() => {
   await closeSheet(q);
   await openPlan(q, "12月16日", "例の予定A");
   const l7 = await look(q);
-  ok(!d7.some((x) => /回目（全/.test(x)) && !l7.last && !l7.said && l7.nth === "同じ名前の予定は、今年 2回目です" && !l7.wide, "7. dark at 320 wide: the same, nothing going out sideways", { d7, l7 });
+  ok(!d7.some((x) => /回目（全/.test(x)) && !l7.last && !l7.said && l7.nth === null && !l7.card && !l7.wide, "7. dark at 320 wide: the same, nothing going out sideways", { d7, l7 });
   ok(!q.errs.length && !q.real.length, "7. no errors; the real notification server never asked", { errs: q.errs, real: q.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK"); process.exit(fails ? 1 : 0);
