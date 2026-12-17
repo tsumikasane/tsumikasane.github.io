@@ -2,7 +2,8 @@
 // tools/REMOVED.md). (Its 前日, 翌日 and きのう: taken out at the user's call too, 2026-12-13 (jnnosteps): its row the day
 // alone, きょう beside it today.) Today: the day, きょう; the day before on the wheels: that day's 日記, no きょうへ; another
 // day on the wheels: that day's 日記, no きょうへ anywhere in 日記's row; back to today on the wheels: today's 日記, the row
-// as today's. ダイエット's and 勉強's きょうへ kept (another day: the day and きょうへ; きょうへ back to today). No errors; the
+// as today's. 勉強's きょうへ kept (another day: the day and きょうへ; きょうへ back to today); ダイエット's taken out at the
+// user's call too, 2026-12-17, tools/REMOVED.md (dietnotoday): another day the day alone. No errors; the
 // real notification server never asked
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
@@ -59,15 +60,16 @@ async function device(b) {
     "5. today on the wheels: today's row and 日記", r);
   ok(!p.errs.length && !p.real.length, "no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
-  // 6. ダイエット's and 勉強's きょうへ kept
+  // 6. 勉強's きょうへ kept; ダイエット's taken out (2026-12-17): the day alone, today on the wheels
   for (const [tab, sec, name] of [["diet", "#sec-diet", "ダイエット"], ["study", "#sec-study", "勉強"]]) {
     const q = await device(b);
     await seed(q, DATA, tab); await wait(q, 1000);
     await goDay(q, "2026-11-28", sec); await wait(q, 400);
     const r1 = await row(q, sec);
-    await q.click(sec + " .datenav .chip-btn"); await wait(q, 600);
+    if (tab === "diet") await goDay(q, "2026-12-13", sec); else { await q.click(sec + " .datenav .chip-btn"); await wait(q, 600); }
     const r2 = await row(q, sec);
-    ok(r1 === "button.dp-btn:2026/11/28|button:きょうへ" && r2 === "button.dp-btn:2026/12/13", `6. ${name}: another day the day and きょうへ; きょうへ back to today, kept`, { r1, r2 });
+    ok(r1 === "button.dp-btn:2026/11/28" + (tab === "diet" ? "" : "|button:きょうへ") && r2 === "button.dp-btn:2026/12/13",
+      tab === "diet" ? `6. ${name}: another day the day alone (きょうへ taken out); today on the wheels` : `6. ${name}: another day the day and きょうへ; きょうへ back to today, kept`, { r1, r2 });
     ok(!q.errs.length && !q.real.length, `no page errors on ${name}, the real notification server never asked`, { errs: q.errs, real: q.real });
     await q.context().close();
   }

@@ -1,8 +1,8 @@
 // 食事 (the user's call, 2026-12-10: 「食事の「あと ○ kcal」の文言を削除して」, the figure written ○ here): under 「きょうの食事」's
 // bar, あと ○ kcal (the kcal left to the 目安) gone, the words only: today with nothing in, with 食事 under the 目安, with one
 // with no kcal, with たんぱく質; 320 wide and dark too. With nothing under the bar, the card ends at it, no gap left under it
-// (the same as above its head). Kept: きょうの食事, ○ / ○ kcal, its bar; past the 目安, 「目安を ○ kcal 超えています」 (the bar
-// red); 「（カロリー未入力 ○ 件）」; たんぱく質 and 脂質・炭水化物 (and what follows them) under it. Nothing out sideways; no errors; the real
+// (the same as above its head). Kept: きょうの食事, ○ / ○ kcal, its bar; past the 目安, the bar red (「目安を ○ kcal 超えています」
+// under it: taken out at the user's call too, 2026-12-17, tools/REMOVED.md (mealnoover)); 「（カロリー未入力 ○ 件）」; たんぱく質 and 脂質・炭水化物 (and what follows them) under it. Nothing out sideways; no errors; the real
 // notification server never asked. (The 食事 and the 目安 here are made up)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -59,10 +59,11 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
   ok(g.text === "きょうの食事 750 / 1,800 kcal （カロリー未入力 1 件）" && !g.left && g.kids[g.kids.length - 1] === "sub", "3. one with no kcal: 「（カロリー未入力 1 件）」 kept; no あと", g);
   await done(p);
 
-  // 4. past the 目安 (2,000 in): 「目安を 200 kcal 超えています」, the bar full and red, as before
+  // 4. past the 目安 (2,000 in): the bar full and red, as before; no words under it (「目安を 200 kcal 超えています」: taken out
+  // at the user's call, 2026-12-17)
   p = await device(b, [...UNDER, meal("m4", "夕食", "カレーライス", 1250, "19:00")]);
   g = await look(p);
-  ok(g.text === "きょうの食事 2,000 / 1,800 kcal 目安を 200 kcal 超えています" && g.over && g.pct === "100%" && !g.left, "4. past the 目安: 「目安を 200 kcal 超えています」, the bar red, as before", g);
+  ok(g.text === "きょうの食事 2,000 / 1,800 kcal" && g.over && g.pct === "100%" && !g.left && g.bottom === g.top, "4. past the 目安: the bar red, as before; no 「目安を 200 kcal 超えています」 (2026-12-17), the card ending at the bar", g);
   await done(p);
 
   // 5. たんぱく質 in, a protein goal: たんぱく質 ○ / ○ g and 脂質・炭水化物 under the bar, as before; no あと

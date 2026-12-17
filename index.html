@@ -11569,10 +11569,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       const toToday = () => viewDate !== todayKey ? el("button", { type: "button", class: "chip-btn", onclick: () => setViewDate(todayKey) }, "きょうへ") : null;
       // ダイエット's, one date for からだ・運動・食事 (the user's call, 2026-12-04: 「からだページ、運動ページ、食事ページの「<前日
       // 翌日>」を削除し、2026/12/04の日付変更のボタンをドラムロール式に修正して」, tools/REMOVED.md): no 前日 and 翌日; the day
-      // alone, pressed for it on wheels as since 2026-12-03 (openDayPicker), and きょうへ on another day as before. (No きょう
-      // or きのう beside it, as からだ's had none: the user's call)
+      // alone, pressed for it on wheels as since 2026-12-03 (openDayPicker). (No きょう or きのう beside it, as からだ's had none:
+      // the user's call. Its きょうへ on another day: taken out at the user's call, 2026-12-17, tools/REMOVED.md; today is
+      // picked on the wheels as any day. 勉強's きょうへ kept)
       if (nav.closest("#sec-diet")) {
-        setChildren(nav, day(), toToday());
+        setChildren(nav, day());
         return;
       }
       // 勉強's (the user's call, 2026-12-12: 「「前日 翌日 きょう」を削除して」, tools/REMOVED.md): no 前日 and 翌日, nor きょう
@@ -13016,10 +13017,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren($("mealGoalCard"),
       el("div", { class: "card-head row-between" }, el("span", {}, viewDate === todayKey ? "きょうの食事" : `${fmtMDW(viewDate)}の食事`), el("span", { class: "num" }, `${fmtN(total)} / ${fmtN(goal)} kcal`)),
       el("div", { class: "bar-track", role: "img", "aria-label": `目安の ${pct}%` }, el("i", { class: left < 0 ? "over" : "", style: `width:${pct}%` })),
-      // under the bar: past the 目安, 目安を ○ kcal 超えています; 食事 with no kcal, （カロリー未入力 ○ 件）; neither, no line.
-      // Under it, あと ○ kcal: taken out at the user's call, 2026-12-10, tools/REMOVED.md (the day's ○ / ○ kcal and its bar kept)
-      left < 0 || withK.length < items.length ? el("p", { class: "sub" }, left < 0 ? el("span", { class: "phrase" }, `目安を ${fmtN(-left)} kcal 超えています`) : null,
-        withK.length < items.length ? el("span", { class: "phrase" }, `（カロリー未入力 ${items.length - withK.length} 件）`) : null) : null,
+      // under the bar: 食事 with no kcal, （カロリー未入力 ○ 件）; else no line. Under it, あと ○ kcal: taken out at the user's
+      // call, 2026-12-10, tools/REMOVED.md (the day's ○ / ○ kcal and its bar kept). Past the 目安, 目安を ○ kcal 超えています:
+      // taken out at the user's call too, 2026-12-17, tools/REMOVED.md (the words only; the bar red past it as before)
+      withK.length < items.length ? el("p", { class: "sub" }, el("span", { class: "phrase" }, `（カロリー未入力 ${items.length - withK.length} 件）`)) : null,
       anyPfc || pg ? el("div", { class: "meal-pfc" },
         el("div", { class: "meal-pfc-row" }, el("span", {}, "たんぱく質"), pg ? el("div", { class: "bar-track" }, el("i", { class: pf.p >= pg ? "done" : "", style: `width:${Math.min(100, Math.round((pf.p / pg) * 100))}%` })) : el("span"),
           el("span", { class: "num" }, pg ? `${fmtG(pf.p)} / ${pg} g` : fmtG(pf.p))),
@@ -25103,7 +25104,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月18日 1:48"; // c883c74b (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月18日 2:13"; // 3f0298d5 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;

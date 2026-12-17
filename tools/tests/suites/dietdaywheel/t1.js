@@ -3,8 +3,8 @@
 // no 前日 and 翌日, the day alone (2026/12/04) lined up with the title, on からだ, 運動 and 食事 alike; pressed, 日付を選ぶ
 // with the year, the month and the day on wheels at the day on show (as since 2026-12-03), the days past today paler;
 // a tap above the sheet leaves it (キャンセル: taken out, 2026-12-16); turned to 11月28日 and 完了, each page at that day (its weight, its run (食事 − 運動 since the day's list
-// was taken out, 2026-12-10), its meal), the row the day and
-// きょうへ; きょうへ back to today; opened by the keyboard and shut with Esc, the keyboard back on the day. 日記's and 勉強's
+// was taken out, 2026-12-10), its meal), the row the day alone (its きょうへ on another day: taken out at the user's call,
+// 2026-12-17, tools/REMOVED.md (dietnotoday)); today again on the wheels; opened by the keyboard and shut with Esc, the keyboard back on the day. 日記's and 勉強's
 // rows (日記's the day and きょう, its 前日 and 翌日 taken out at the user's call 2026-12-13, tools/REMOVED.md), ルーティーン's the day alone. The weights, the runs and the meals as they were.
 // A narrow screen: the row on one line inside the page, the wheels inside it, no sideways scroll; no errors; the real
 // notification server never asked
@@ -78,17 +78,17 @@ async function device(b, opts = {}) {
   await p.mouse.click(200, 40); await wait(p, 800);
   ok(noCancel && (await dayOn(p, "#sec-diet")) === today && !(await p.evaluate(() => document.getElementById("daySheet").open)) && (await row(p)) === "button.dp-btn:2026/12/04", "3. no キャンセル; a tap above the sheet: as it was");
 
-  // 4. turned to 11月28日 and 完了: that day on 運動, からだ and 食事; the row the day and きょうへ
+  // 4. turned to 11月28日 and 完了: that day on 運動, からだ and 食事; the row the day alone (its きょうへ: taken out, 2026-12-17)
   await goDay(p, "2026-11-28", "#sec-diet");
   const thatDay = { weight: (s) => s === "61.4", workout: (s) => /^食事 700 kcal − 運動 約? ?[\d,]+ kcal = /.test(s), meal: (s) => s.includes("カレー") && !s.includes("トースト") };
   for (const [k, name] of [PARTS[1], PARTS[0], PARTS[2]]) {
     await part(p, k);
     const r = await row(p), s = await said[k](p);
-    ok(r === "button.dp-btn:2026/11/28|button:きょうへ" && thatDay[k](s), `4. 11月28日 picked on the wheels: ${name} at that day; the day and きょうへ`, { r, s: String(s).slice(0, 120) });
+    ok(r === "button.dp-btn:2026/11/28" && thatDay[k](s), `4. 11月28日 picked on the wheels: ${name} at that day; the day alone, no きょうへ`, { r, s: String(s).slice(0, 120) });
   }
-  // 5. きょうへ: today (食事 today's)
-  await p.click("#sec-diet .datenav .chip-btn"); await wait(p, 700);
-  ok((await row(p)) === "button.dp-btn:2026/12/04" && todays.meal(await said.meal(p)), "5. きょうへ: today, the day alone again", await row(p));
+  // 5. today again on the wheels (食事 today's)
+  await goDay(p, today, "#sec-diet");
+  ok((await dayOn(p, "#sec-diet")) === today && (await row(p)) === "button.dp-btn:2026/12/04" && todays.meal(await said.meal(p)), "5. today on the wheels: today, the day alone", await row(p));
   // 6. the keyboard: Enter on the day opens it, Esc shuts it, the keyboard back on the day
   await p.focus("#sec-diet .datenav .dp-btn"); await p.keyboard.press("Enter"); await wait(p, 700);
   w = await wheels(p);
@@ -116,8 +116,8 @@ async function device(b, opts = {}) {
   const nw = await wheels(n);
   const fit = await n.evaluate(() => { const c = document.getElementById("dpWheels").getBoundingClientRect();
     return [...document.querySelectorAll("#dpWheels .wheel-col")].every((x) => { const r = x.getBoundingClientRect(); return r.left >= c.left - 1 && r.right <= c.right + 1; }); });
-  ok(!nr.wide && nr.n === 2 && nr.inside && nr.line && JSON.stringify(nw.band) === '["2026年","11月","28日"]' && fit && !nw.wide,
-    "9. a narrow screen: the day and きょうへ on one line inside the page, the wheels inside it, no sideways scroll", { nr, band: nw.band, fit, wide: nw.wide });
+  ok(!nr.wide && nr.n === 1 && nr.inside && nr.line && JSON.stringify(nw.band) === '["2026年","11月","28日"]' && fit && !nw.wide,
+    "9. a narrow screen: the day alone inside the page, the wheels inside it, no sideways scroll", { nr, band: nw.band, fit, wide: nw.wide });
   ok(!n.errs.length && !n.real.length, "no page errors there, the real notification server never asked", { errs: n.errs, real: n.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");
