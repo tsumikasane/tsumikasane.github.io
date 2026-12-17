@@ -1,7 +1,7 @@
 // ToDo (the user's call, 2026-12-13: 「この4つの機能を削除して」): a ToDo's sheet (ToDoを編集) has no このToDoを完了にする,
 // このToDoをやめる, 空き時間に入れる (nor its free times) nor このToDoを複製, for one still to do and for a done one;
-// この内容で予定を作る and its delete stay. A row's menu keeps 複製 and やめる（削除しないで残す）, and a row's ring checks it
-// off as before. A ToDo given up (やめた) and a plan made from a free time stay as they are. No errors; the real
+// この内容で予定を作る and its delete stay. A row's menu kept 複製 and やめる（削除しないで残す） then (both taken out too,
+// 2026-12-17: now checked absent), and a row's ring checks it off as before. A ToDo given up (やめた) and a plan made from a free time stay as they are. No errors; the real
 // notification server never asked. The ToDos and plans are made up
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -58,10 +58,10 @@ async function device(b, o = {}) {
   } else ok(false, "2. the done ToDo's row found");
   await p.click('#todoParts button[data-part="open"]'); await wait(p, 600);
 
-  // 3. a row's menu still has 複製 and やめる
+  // 3. a row's menu: no 複製 nor やめる（削除しないで残す） (taken out at the user's call, 2026-12-17, tools/REMOVED.md); 削除 kept
   await p.evaluate(() => document.querySelector('#todoList [data-check="b"]').closest("li").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))); await wait(p, 400);
   const m = await menu(p);
-  ok(m.includes("複製") && m.some((w) => w.startsWith("やめる")), "3. a row's menu: 複製 and やめる as before", m);
+  ok(m.length > 0 && !m.includes("複製") && !m.some((w) => w.startsWith("やめる")) && m.includes("削除"), "3. a row's menu: no 複製 nor やめる; 削除 there", m);
   await p.keyboard.press("Escape"); await wait(p, 500);
 
   // 4. a row's ring checks it off as before

@@ -177,9 +177,10 @@ let b;
   ok(nt && nt.subject === "sb2" && nt.amount === 1800 && nt.cat === "教育費", "④⑤ kept from its sheet", nt);
   await closeSheet(p);
   await p.locator("#todoList > li", { hasText: "参考書を買う" }).dispatchEvent("contextmenu"); await p.waitForTimeout(250);
-  await p.locator("#todoMenuGroup .ask-btn", { hasText: "複製" }).click(); await p.waitForTimeout(700);
-  ok(await p.inputValue("#todoSubject") === "sb2" && await p.inputValue("#todoAmount") === "1800" && await p.inputValue("#todoCat") === "教育費", "④⑤ a copy keeps them");
-  await closeSheet(p);
+  // (a row's 複製: taken out at the user's call, 2026-12-17, tools/REMOVED.md: not in its menu; 削除 kept)
+  const rm = await p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup .ask-btn")].map((x) => x.textContent.trim()));
+  ok(rm.length > 0 && !rm.includes("複製") && rm.includes("削除"), "④⑤ (複製 taken out) a row's menu: no 複製, 削除 there", rm);
+  await p.click("#todoMenuNo").catch(() => p.keyboard.press("Escape")); await p.waitForTimeout(400);
   // a repeat's next turn takes them (and its place)
   const R = make(); R.todos.push({ id: "r", text: "家賃を払う", done: false, due: today, repeat: "monthly", amount: 60000, cat: "雑費", subject: "", rank: 3, createdAt: T("2026-10-01") });
   await p.close(); p = await open(R);

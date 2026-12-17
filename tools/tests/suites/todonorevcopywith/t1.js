@@ -1,8 +1,8 @@
 // ToDo (the user's call, 2026-12-17: 「64、65、66をお願い」, the pending proposals 64–66, tools/REMOVED.md): taken out, the
 // whole of each — その他's 完了のふりかえり (its この1年, はかどる時間帯, 追加と完了 and 見積もりと実際 with it, and 週のふりかえり's
 // step 「今週終えたToDoを見る」), リストの成績 and ToDoの記録; a list tab's 「「…」を複製する」; a row's いっしょにやる人 (in its
-// menu, and 「…と」 on the row) and 次に会う日 (「…に会う」 on the row). Kept: 週のふりかえり (its six steps), 人ごとのToDo
-// with its 「次に会う」 heading, a done one's もう一度やる, 期限切れを1件ずつ片づける, a list's メモ, the いっしょにやる人 set
+// menu, and 「…と」 on the row) and 次に会う日 (「…に会う」 on the row). Kept: 週のふりかえり (its six steps; five since 期限切れを片づける went, 2026-12-17), 人ごとのToDo
+// with its 「次に会う」 heading, a done one's もう一度やる, a list's メモ, the いっしょにやる人 set
 // before (the data). Nothing out sideways at 320 wide; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -42,17 +42,17 @@ async function device(b, width = 393) {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. その他 (すべて): none of the three; 週のふりかえり, 人ごとのToDo and 期限切れを1件ずつ片づける kept
+  // 1. その他 (すべて): none of the three; 週のふりかえり and 人ごとのToDo kept (期限切れを1件ずつ片づける: taken out too, 2026-12-17)
   await p.click("#todoMore"); await wait(p, 400);
   let m = await items(p);
   ok(m.length > 0 && !GONE.some((g) => m.includes(g)), "1. その他: no 完了のふりかえり, リストの成績 nor ToDoの記録", m);
-  ok(["週のふりかえり", "人ごとのToDo"].every((w) => m.includes(w)) && m.some((w) => w.startsWith("期限切れを1件ずつ片づける")), "1. 週のふりかえり, 人ごとのToDo, 期限切れを1件ずつ片づける kept", m);
+  ok(["週のふりかえり", "人ごとのToDo"].every((w) => m.includes(w)) && !m.some((w) => w.startsWith("期限切れを")), "1. 週のふりかえり, 人ごとのToDo kept (no 期限切れを1件ずつ片づける)", m);
   ok(!(await p.$("#tdReviewView")) && !(await p.$("#tdRevBody")), "1. nothing of 完了のふりかえり left in the page");
 
-  // 2. 週のふりかえり: six steps, none 「今週終えたToDoを見る」
+  // 2. 週のふりかえり: five steps, none 「今週終えたToDoを見る」 nor 「期限切れを片づける」
   await p.locator("#todoMenuGroup button", { hasText: "週のふりかえり" }).first().click(); await wait(p, 900);
   let t = await body(p);
-  ok((await title(p)) === "週のふりかえり" && /（\d\/6）/.test(t) && (t.match(/開く/g) || []).length === 6 && !t.includes("今週終えた"), "2. 週のふりかえり: six steps, no 今週終えたToDoを見る", t.slice(0, 300));
+  ok((await title(p)) === "週のふりかえり" && /（\d\/5）/.test(t) && (t.match(/開く/g) || []).length === 5 && !t.includes("今週終えた") && !t.includes("期限切れを片づける"), "2. 週のふりかえり: five steps, no 今週終えたToDoを見る nor 期限切れを片づける", t.slice(0, 300));
   await sheetShut(p);
 
   // 3. a list's tab: its その他 has no 「「例のリスト」を複製する」; its メモ kept

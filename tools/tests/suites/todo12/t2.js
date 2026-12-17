@@ -64,26 +64,17 @@ async function putBack(p, kept) {
   await p.keyboard.press("Escape"); await p.waitForTimeout(400);
   ok(!(await p.$("#td12Print")), "⑦ (taken out) no page for paper");
 
-  // ---- ⑨ 期限切れを1件ずつ片づける
+  // ---- ⑨ 期限切れを1件ずつ片づける: taken out at the user's call (2026-12-17, tools/REMOVED.md): three 期限切れ, and その他 has
+  // no 期限切れを1件ずつ片づける; they stay under 期限切れ as they were. One is moved to あした by hand, for what follows (as before)
   await W(p, "update", "c", { due: "2026-11-08" }); await W(p, "update", "f", { due: "2026-11-09" }); await p.waitForTimeout(300);
   ok(JSON.stringify((await W(p, "late")).sort()) === '["c","e","f"]', "⑨ three 期限切れ", await W(p, "late"));
-  await menu(p, "期限切れを1件ずつ片づける（3 件）");
-  ok((await p.evaluate(() => document.getElementById("sheetTitle").textContent)) === "期限切れを片づける" && (await txt(p, "#tdPanelBody")).includes("3件のうち1件目"), "⑨ its panel", await txt(p, "#tdPanelBody"));
-  const first = await p.evaluate(() => document.querySelector(".td12-late-name").dataset.edit);
-  await p.locator(".td12-late-acts button", { hasText: "あした" }).click(); await p.waitForTimeout(500);
-  ok((await todo(p, first)).due === "2026-11-12" && (await txt(p, "#tdPanelBody")).includes("3件のうち2件目"), "⑨ あした, then the next", await todo(p, first));
-  const second = await p.evaluate(() => document.querySelector(".td12-late-name").dataset.edit);
-  await p.locator(".td12-late-skip button").click(); await p.waitForTimeout(400);
-  ok((await todo(p, second)).due < "2026-11-11", "⑨ あとで決める: left as it was");
-  const third = await p.evaluate(() => document.querySelector(".td12-late-name").dataset.edit);
-  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the rest put back, for what follows)
-  const kept9 = await keep(p);
-  await p.locator(".td12-late-acts button", { hasText: "完了" }).click(); await p.waitForTimeout(500);
-  ok((await todo(p, third)).done === true && (await txt(p, "#tdPanelBody")).includes("片づけ終わりました（2件）"), "⑨ 完了, the end", await txt(p, "#tdPanelBody"));
-  ok(await noUndo(p), "⑨ said, with no 元に戻す");
-  await putBack(p, kept9);
-  ok(!(await todo(p, third)).done, "⑨ (put back as it was kept)", await todo(p, third));
-  await p.click("#sheetDone").catch(() => p.click("#sheetCancel")); await p.waitForTimeout(600);
+  await p.click("#todoMore"); await p.waitForTimeout(400);
+  const more9 = await p.evaluate(() => document.getElementById("todoMenuGroup")?.innerText || "");
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  ok(more9.length > 0 && !more9.includes("期限切れを") && !(await p.$(".td12-late-acts")), "⑨ (taken out) その他: no 期限切れを1件ずつ片づける", more9.slice(0, 300));
+  const secs9 = []; for (const id of ["c", "e", "f"]) secs9.push(await W(p, "section", id));
+  ok(secs9.every((x) => x === "期限切れ"), "⑨ (taken out) all three still under 期限切れ", secs9);
+  await W(p, "update", "c", { due: "2026-11-12" }); await p.waitForTimeout(300);
 
   // ---- ⑩ 期限切れをきょうに持ち越す: taken out at the user's call (2026-12-01, tools/REMOVED.md): its record on, still none
   // carried (the record kept as it was)

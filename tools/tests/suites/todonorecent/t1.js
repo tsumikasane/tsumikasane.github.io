@@ -1,9 +1,9 @@
 // ToDo (the user's call, 2026-12-06: 「Todoのその他の「最近開いたToDo（○）」機能を削除して」, asked twice): その他 has no
 // 「最近開いたToDo（…）」, though ToDos were opened before (this device's td12Recent, kept as it was) and are opened now, nor
 // with a list chosen; できることの一覧's ふりかえる no 最近開いたToDo row. A ToDo's sheet opened is noted no more (td12Recent
-// left as it was). A ToDo's sheet as before (its name, 数える and 関連), a change in it saved; その他's others kept (期限切れを
-// 1件ずつ片づける, 週のふりかえり and its panel, きょうのToDoを画像で送る, a list's メモ; ToDoの記録, 完了のふりかえり and a
-// list's 複製 taken out, 2026-12-17); a ひみつ ToDo's name still hidden in the list; the ToDos and the list as they were. No sideways scroll at 320 wide;
+// left as it was). A ToDo's sheet as before (its name, 数える and 関連), a change in it saved; その他's others kept (週のふりかえり
+// and its panel, きょうのToDoを画像で送る, a list's メモ; ToDoの記録, 完了のふりかえり and a
+// list's 複製 taken out, 2026-12-17, and 期限切れを1件ずつ片づける too); a ひみつ ToDo's name still hidden in the list; the ToDos and the list as they were. No sideways scroll at 320 wide;
 // no errors; the real notification server never asked
 // (その他's 最近削除したToDo, kept here till 2026-12-09: taken off then at the user's call, suites/todonotrash; checked absent now)
 // (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
@@ -59,7 +59,7 @@ async function device(b, width = 393) {
   let m = await menu(p);
   ok(m.msg === "ToDo" && noRecent(m), "1. ぜんぶ's その他: no 「最近開いたToDo」 (three opened before)", m);
   ok(["週のふりかえり", "きょうのToDoを画像で送る"].every((w) => m.items.includes(w)) && !["ToDoの記録", "完了のふりかえり"].some((w) => m.items.includes(w))
-    && m.items.some((t) => t.startsWith("期限切れを1件ずつ片づける")) && !m.items.some((t) => t.startsWith("最近削除したToDo")), "1. the others kept (no 最近削除したToDo: taken off, 2026-12-09)", m.items);
+    && !m.items.some((t) => t.startsWith("期限切れを")) && !m.items.some((t) => t.startsWith("最近削除したToDo")), "1. the others kept (no 最近削除したToDo: taken off, 2026-12-09; no 期限切れを1件ずつ片づける, 2026-12-17)", m.items);
 
   // 2. ToDos opened: their sheets as before; noted no more (td12Recent as it was); その他 still without it
   const sa = await sheet(p, "a");

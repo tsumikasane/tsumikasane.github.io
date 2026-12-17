@@ -47,12 +47,12 @@ const look = (p) => p.evaluate(() => {
   await p.locator("#td11SwipeOn").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/todocarrynote.png" });
   await closeSheet(p);
-  // 3. その他's 期限切れを1件ずつ片づける as before; the page drawn again, still none carried
+  // 3. その他: no 期限切れを1件ずつ片づける (taken out at the user's call, 2026-12-17, tools/REMOVED.md); the page drawn again, still none carried
   await p.click("#todoMore"); await p.waitForTimeout(400);
   const more = await p.evaluate(() => document.getElementById("todoMenuGroup")?.innerText || "");
   await p.keyboard.press("Escape"); await p.waitForTimeout(400);
   ts = await ls(p, "todos");
-  ok(more.includes("期限切れを1件ずつ片づける（1 件）") && ts.find((x) => x.id === "late")?.due === "2026-11-30", "3. その他: 期限切れを1件ずつ片づける（1 件） as before; still not carried", { more: more.slice(0, 200) });
+  ok(more.length > 0 && !more.includes("期限切れを") && ts.find((x) => x.id === "late")?.due === "2026-11-30", "3. その他: no 期限切れを1件ずつ片づける; still not carried", { more: more.slice(0, 200) });
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

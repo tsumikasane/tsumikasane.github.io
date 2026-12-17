@@ -1,7 +1,7 @@
 // ToDo (the user's call, 2026-12-13: 「「ToDoのお知らせを止める（休みの日など）」機能を削除して」): その他 has no
 // 「ToDoのお知らせを止める（休みの日など）」 nor 「ToDoのお知らせを再開する」, with ぜんぶ showing or on a list's tab. A mute kept
 // from before (td15) no longer holds anything back: no 「…まで止めています」 over the list, and これから届くお知らせ lists the
-// ToDo's お知らせ. できることの一覧 has no お知らせを止める row; the like リストのお知らせを止める (a list's その他) is kept. The mute
+// ToDo's お知らせ. できることの一覧 has no お知らせを止める row; the like リストのお知らせを止める (a list's その他), kept then, was taken out too (2026-12-17), so it is checked absent. The mute
 // kept with the account and the ToDos as they were. No sideways scroll at 320 wide; no errors; the real notification server
 // never asked. The ToDos and list are made up
 // (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
@@ -53,10 +53,10 @@ async function device(b, width = 393, o = {}) {
 
   // 2. (これから届くお知らせ: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
 
-  // 3. a list's tab: no ToDoのお知らせを止める; the list's own お知らせを止める kept
+  // 3. a list's tab: no ToDoのお知らせを止める, nor the list's own お知らせを止める (taken out at the user's call, 2026-12-17)
   await p.click('#todoTabs .td-tab[data-list="l1"]'); await wait(p, 600);
   m = await menu(p);
-  ok(noMute(m) && m.includes("「ゼミ」のお知らせを止める"), "3. ゼミ's その他: no ToDoのお知らせを止める; 「ゼミ」のお知らせを止める kept", m);
+  ok(m.length > 0 && noMute(m) && !m.some((x) => x.includes("お知らせを止める") || x.includes("お知らせを再開")), "3. ゼミ's その他: no ToDoのお知らせを止める, no 「ゼミ」のお知らせを止める", m);
   await p.click('#todoTabs .td-tab:not([data-list]):not(.add), #todoTabs [data-list=""]'); await wait(p, 600);
 
   // 4. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)

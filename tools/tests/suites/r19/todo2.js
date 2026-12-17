@@ -69,7 +69,7 @@ async function putBack(p, kept) {
   await p.keyboard.press("Escape"); await p.waitForTimeout(400);
   await p.evaluate(() => document.querySelector('#todoList [data-check="b"]').closest("li").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }))); await p.waitForTimeout(300);
   const rowMenu = await menu(p);
-  ok(rowMenu.length > 3 && !rowMenu.some((w) => w.includes("選択して") || w.includes("まとめて変える")) && rowMenu.includes("複製") && rowMenu.includes("削除"), "⑤ a row's menu: no 選択して、まとめて変える; 複製 and 削除 there", rowMenu);
+  ok(rowMenu.length > 3 && !rowMenu.some((w) => w.includes("選択して") || w.includes("まとめて変える")) && !rowMenu.includes("複製") && !rowMenu.some((w) => w.startsWith("やめる")) && rowMenu.includes("削除"), "⑤ a row's menu: no 選択して、まとめて変える; 削除 there (複製 and やめる: taken out, 2026-12-17)", rowMenu);
   await p.keyboard.press("Escape"); await p.waitForTimeout(400);
   ok(!(await p.$("#tdSelBar")) && !(await p.$("#tdSelHead")) && !(await p.$("#todoList li.picked, #todoList .check.pick")) && await p.isVisible("#sec-todo .td-tools") && !(await p.evaluate(() => document.documentElement.classList.contains("td-selecting"))), "⑤ no bar or head for picking; the tools as they were");
   const kept5 = await keep(p);

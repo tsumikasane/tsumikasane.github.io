@@ -138,15 +138,15 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
 
   // ---- ⑨ 週のふりかえり
   await menu(p, "週のふりかえり");
-  ok((await sheetTitle(p)) === "週のふりかえり" && (await p.evaluate(() => document.querySelectorAll(".td14-rev > li").length)) === 6 && !(await txt(p, "#tdPanelBody")).includes("今週終えた"), "⑨ its five steps (and その25 ⑧ 来週やるを選ぶ; 今週終えたToDoを見る taken out with 完了のふりかえり, 2026-12-17)", await txt(p, "#tdPanelBody"));
+  ok((await sheetTitle(p)) === "週のふりかえり" && (await p.evaluate(() => document.querySelectorAll(".td14-rev > li").length)) === 5 && !(await txt(p, "#tdPanelBody")).includes("今週終えた") && !(await txt(p, "#tdPanelBody")).includes("期限切れを片づける"), "⑨ its four steps (and その25 ⑧ 来週やるを選ぶ; 今週終えたToDoを見る taken out with 完了のふりかえり, and その12 期限切れを片づける, 2026-12-17)", await txt(p, "#tdPanelBody"));
   ok((await txt(p, "#tdPanelBody")).includes("11/8（日）〜11/14（土）の1週間"), "⑨ this week", await txt(p, "#tdPanelBody"));
   await p.locator(".td14-rev > li", { hasText: "手つかず" }).locator(".td14-rev-go").click(); await p.waitForTimeout(800);
   ok((await sheetTitle(p)) !== "週のふりかえり" && (await p.evaluate(() => document.getElementById("sheet")?.open ?? document.querySelector("dialog[open]") !== null)), "⑨ 開く: that one", await sheetTitle(p));
   await closeSheet(p);
   await menu(p, "週のふりかえり");
-  ok((await p.locator(".td14-rev > li", { hasText: "手つかず" }).getAttribute("class")) === "did" && (await txt(p, "#tdPanelBody")).includes("（1/6）"), "⑨ ticked");
+  ok((await p.locator(".td14-rev > li", { hasText: "手つかず" }).getAttribute("class")) === "did" && (await txt(p, "#tdPanelBody")).includes("（1/5）"), "⑨ ticked");
   await p.locator(".td14-rev > li", { hasText: "これからの1週間" }).locator(".td14-rev-check").click(); await p.waitForTimeout(300);
-  ok((await txt(p, "#tdPanelBody")).includes("（2/6）"), "⑨ ticked by hand");
+  ok((await txt(p, "#tdPanelBody")).includes("（2/5）"), "⑨ ticked by hand");
   await closeSheet(p);
   // its お知らせ, from 編集: taken out at the user's call (2026-12-01, tools/REMOVED.md): not in 編集; with its record on (kept
   // with the account, Saturday 21:30), no お知らせ (これから届くお知らせ: taken out at the user's call, 2026-12-13, tools/REMOVED.md)

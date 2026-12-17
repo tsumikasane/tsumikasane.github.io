@@ -70,16 +70,20 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok((await p.$("#reTurns21")) === null, "③ not for one counted from the day it is done");
   await closeSheet(p);
 
-  // ---- ④ リストのお知らせを止める
+  // ---- ④ リストのお知らせを止める: taken out at the user's call (2026-12-17, tools/REMOVED.md): its tab's その他 has no
+  // お知らせを止める nor 再開する; a list with mute kept from before (the data, kept as it is) gets its ToDos' お知らせ, no 🔕
   await W(p, "update", "j1", { time: "10:00", remind: true }); await p.waitForTimeout(300);
   const j1At = (al) => al.some((a) => a.url === "./#todo:j1");
   ok(j1At(await W(p, "alarms")), "④ told at first");
   await tab(p, "バイト");
-  await menu(p, "「バイト」のお知らせを止める");
-  ok((await W(p, "lists")).find((l) => l.id === "l-job").mute === true && !j1At(await W(p, "alarms")), "④ stopped: its ToDos' お知らせ not sent");
-  ok((await txt(p, '#todoTabs [data-list="l-job"]')).includes("🔕"), "④ a mark on its tab", await txt(p, '#todoTabs [data-list="l-job"]'));
-  await menu(p, "「バイト」のお知らせを再開する");
-  ok(j1At(await W(p, "alarms")) && !(await txt(p, '#todoTabs [data-list="l-job"]')).includes("🔕"), "④ and again");
+  const m4 = await moreItems(p);
+  ok(m4.length > 0 && !m4.some((x) => x.includes("お知らせを止める") || x.includes("お知らせを再開")), "④ (taken out) its その他: no お知らせを止める・再開する", m4);
+  await W(p, "list", "l-job", { mute: true }); await p.waitForTimeout(400);
+  ok((await W(p, "lists")).find((l) => l.id === "l-job").mute === true && j1At(await W(p, "alarms")) && !(await txt(p, '#todoTabs [data-list="l-job"]')).includes("🔕"),
+    "④ (taken out) mute kept in the data: still told, no mark on its tab", await txt(p, '#todoTabs [data-list="l-job"]'));
+  const m4b = await moreItems(p);
+  ok(!m4b.some((x) => x.includes("お知らせを再開")), "④ (taken out) and no 再開する either", m4b);
+  await W(p, "list", "l-job", { mute: false }); await p.waitForTimeout(300);
 
   // ---- ⑥ 買い物リストの予算
   await tab(p, "買い物");

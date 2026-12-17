@@ -63,9 +63,9 @@ async function device(b, width = 393) {
   ok(m.length > 10 && !gone(m), "1. その他: no 選択して、まとめて変える", m);
   ok(["週のふりかえり"].every((w) => m.includes(w)) && !m.includes("並べ替える") && !m.includes("完了のふりかえり"), "1. the others kept (並べ替える taken off, 2026-12-09; 完了のふりかえり, 2026-12-17)", m);
 
-  // 2. a row's menu (長押し): none there either; 複製, 削除, あしたに移す, ほかのToDoのサブタスクにする kept
+  // 2. a row's menu (長押し): none there either; 削除, あしたに移す, ほかのToDoのサブタスクにする kept (複製: taken out, 2026-12-17)
   m = await menu(p, "a");
-  ok(m.length > 10 && !gone(m) && ["複製", "削除", "あしたに移す", "ほかのToDoのサブタスクにする"].every((w) => m.includes(w)), "2. a row's menu: no 選択して、まとめて変える; 複製, 削除 and the rest kept", m);
+  ok(m.length > 8 && !gone(m) && ["削除", "あしたに移す", "ほかのToDoのサブタスクにする"].every((w) => m.includes(w)) && !m.includes("複製"), "2. a row's menu: no 選択して、まとめて変える; 削除 and the rest kept (no 複製)", m);
 
   // 3. no head nor bar for picking; the tools and すべて・完了 there; a's ring 完了にする (nothing to pick), its サブタスク 1/2,
   // 期限切れ's きょうに移す
