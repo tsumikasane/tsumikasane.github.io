@@ -5,7 +5,8 @@
 // alone; other days picked on the wheels; a day with no records), and no room left (the next thing as far under the records
 // as one thing is under another). Kept: 「食事 ○ kcal − 運動 （約）○ kcal = ○ kcal」 on a day with 食事 or からだ's
 // 摂取カロリー, straight under the records; each row's 「消費 約 ○ kcal（体重から計算）」; からだ's 週のまとめ's 「文字でコピー」
-// (pressed, the week's words copied); the records as they were. No sideways scroll at 320 wide; no errors, the real
+// (pressed, the week's words copied: taken out itself at the user's call, 2026-12-17, bodynoweekcopy: the card and its
+// words kept, the button gone); the records as they were. No sideways scroll at 320 wide; no errors, the real
 // notification server never asked. (The values here are made up. The day's records listed under the form, each row's
 // 「消費 約 ○ kcal（体重から計算）」 with them, taken out at the user's call, 2026-12-10, wolistgone: "under the records" is
 // under the form since (under すきま運動, when it shows, straight after the form))
@@ -87,13 +88,11 @@ const none = (s) => !s.copy && !s.said && !s.bal.shown && s.bal.text === "";
   ok(!s.rows && none(s) && s.snug && s.side <= 0, "5. 320 wide: none of it, nothing out sideways", { side: s.side, bal: s.bal, said: s.said, gap: s.gap, want: s.want });
   await p.setViewportSize({ width: 393, height: 852 }); await p.waitForTimeout(300);
 
-  // 6. kept: からだ's 週のまとめ's 「文字でコピー」; pressed, the week's words copied, and said so
+  // 6. からだ's 週のまとめ: its words kept (運動 with them); its 「文字でコピー」 taken out at the user's call (2026-12-17,
+  // tools/REMOVED.md: no button)
   await part(p, "weight");
-  const wk = p.locator('#dt8Week button:has-text("文字でコピー")');
-  ok(await wk.count() === 1 && await wk.isEnabled(), "6. からだ's 週のまとめ's 「文字でコピー」 kept", await txt(p, "#dt8Week"));
-  await wk.click(); await p.waitForTimeout(400);
-  const clip = await p.evaluate(() => navigator.clipboard.readText()).catch(() => ""), told = await txt(p, "#status");
-  ok(/のダイエット\n/.test(clip) && /\n運動 \d 日/.test(clip) && told?.includes("週のまとめを文字でコピーしました"), "6. pressed: the week's words copied, and said so", { clip, told });
+  const wk = await txt(p, "#dt8Week");
+  ok(await p.locator('#dt8Week button:has-text("文字でコピー")').count() === 0 && /のダイエット/.test(wk) && /運動 \d 日/.test(wk), "6. からだ's 週のまとめ: its words kept, 「文字でコピー」 gone (2026-12-17)", wk);
 
   // 7. the records kept as they were; no errors, the real notification server never asked
   const kept = { workouts: await ls(p, "workouts"), meals: await ls(p, "meals"), weights: await ls(p, "weights") };

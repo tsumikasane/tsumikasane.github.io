@@ -64,12 +64,13 @@ async function open(b, o = {}) {
   ok(/4 回/.test(await txt(p, "#mealTotal") || "") && !/kcal 未入力/.test(await txt(p, "#mealTotal") || ""), "2. 12/3 shown (its 4 食事, all with kcal)", await txt(p, "#mealTotal"));
   ok(none(t), "2. 12/3: still none", t);
 
-  // 3. those like them kept: からだ's 週のまとめ's 「文字でコピー」, 記録's 「この日の記録を文字で送る」「この日の記録を画像で送る」
+  // 3. those like them kept: からだ's 週のまとめ's 「文字でコピー」 (kept then, taken out 2026-12-17 at the user's call: test
+  // bodynoweekcopy), 記録's 「この日の記録を文字で送る」「この日の記録を画像で送る」
   // (運動's 「この日の運動を文字でコピー」, kept then, taken out 2026-12-08 at the user's call: test wocopynote)
   await part(p, "workout");
   ok(!(await p.$("#dt7WoCopy")) && !(await p.locator('button:has-text("この日の運動を文字でコピー")').count()), "3. 運動's 「この日の運動を文字でコピー」: taken out since (2026-12-08)", await txt(p, "#part-workout"));
   await part(p, "weight");
-  ok(await p.locator('#dt8Week button:has-text("文字でコピー")').count() === 1, "3. からだ's 週のまとめ's 「文字でコピー」 kept", await txt(p, "#dt8Week"));
+  ok(await p.locator('#dt8Week button:has-text("文字でコピー")').count() === 0 && /のダイエット/.test(await txt(p, "#dt8Week")), "3. からだ's 週のまとめ's 「文字でコピー」: taken out since (2026-12-17); the card kept", await txt(p, "#dt8Week"));
   ok(await p.evaluate(() => ["rec2DayShare", "rec9DayPic"].every((id) => !document.getElementById(id))),
     "3. 記録's 「この日の記録を文字で送る」「この日の記録を画像で送る」: taken out since (2026-12-15)");
   ok(J(await ls(p, "meals")) === J(MEALS), "3. the 食事 as they were");

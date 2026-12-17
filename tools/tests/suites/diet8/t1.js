@@ -66,12 +66,12 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   ok(!(await p.$("#dt8Watch")) && !(await p.$("#dt8WTime")) && !/ストップウォッチ/.test(wo4) && wo4.length > 0 && JSON.parse(await p.evaluate((P) => localStorage.getItem(P + "dt8Watch"), P) || "{}").acc === 125000, "④ ストップウォッチ gone, what it was at kept", wo4.slice(0, 120));
 
   await part(p, "weight");
-  // ⑧ 週のまとめ: the week's words, copied; ‹ the week before
+  // ⑧ 週のまとめ: the week's words; ‹ the week before (its 「文字でコピー」, the words put on the clipboard: taken out at the
+  // user's call, 2026-12-17, tools/REMOVED.md: no button but ‹ ›, no 「文字でコピー」)
   r = await txt(p, "#dt8Week");
   ok(/のダイエット/.test(r) && /体重 平均 \d+\.\d kg（前の週より −0\.\d kg）/.test(r) && /食事 記録 \d 日・1日 平均/.test(r) && /運動 \d 日/.test(r) && /歩数 1日 平均 8,000 歩/.test(r) && /睡眠 平均 7/.test(r), "⑧ the words", r);
-  await p.click('#dt8Week button:has-text("文字でコピー")'); await p.waitForTimeout(300);
-  const clip = await p.evaluate(() => navigator.clipboard.readText()).catch(() => "");
-  ok(/のダイエット\n体重 平均/.test(clip), "⑧ copied", clip);
+  const wkb = await p.evaluate(() => [...document.querySelectorAll("#dt8Week button")].map((b) => b.getAttribute("aria-label") || b.textContent.trim()));
+  ok(JSON.stringify(wkb) === JSON.stringify(["前の週", "次の週"]) && !(await p.$("#dt8Week .dt8-week-bar")) && !/文字でコピー/.test(await txt(p, "#part-weight")), "⑧ 「文字でコピー」 gone (2026-12-17)", wkb);
   const head0 = await txt(p, "#dt8Week .dt8-week-ym");
   await p.click('#dt8Week [aria-label="前の週"]'); await p.waitForTimeout(200);
   ok((await txt(p, "#dt8Week .dt8-week-ym")) !== head0, "⑧ the week before", await txt(p, "#dt8Week .dt8-week-ym"));

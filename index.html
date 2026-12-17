@@ -5618,7 +5618,7 @@ ul.list > li.btn-row { padding: 0; }
 .dt8-week-text { padding: 10px 12px; border-radius: 10px; background: var(--fill); font-size: var(--t-sub); }
 .dt8-week-text p { margin: 0; overflow-wrap: anywhere; }
 .dt8-week-text p:first-child { font-weight: 600; margin-bottom: 2px; }
-.dt8-week-bar { display: flex; justify-content: flex-end; }
+/* (.dt8-week-bar, 週のまとめ's 「文字でコピー」's row: taken out with it, 2026-12-17) */
 /* (⑩ グラフを画像にする's row: taken out, 2026-11-28; the picture's view, picShow's, with その9 ② この日の食事を画像にする, 2026-12-06) */
 /* ダイエット その9 (2026-11-14): ① 食べた理由（2026-12-05 に消した）, ② 画像（2026-12-06 に消した）, ③ 先月, ④ 強さ, ⑤ 旅, ⑦ 消費, ⑧ 印刷, ⑨ 血圧（2026-11-24 に消した）, ⑩ バッジ */
 .dt9-trip .card-head, .dt9-badges .card-head { padding: 0; }
@@ -25103,7 +25103,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月17日 22:55"; // 7db3195e (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月18日 1:48"; // c883c74b (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -52967,11 +52967,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // the reason for the goal (⑩, taken off 2026-11-25). ⑥ プレート taken off 2026-11-22 (the user's call, tools/REMOVED.md). Function declarations and var, as the page may draw before this runs (dietSeven, set at
   // its end) ----------
   var dietSeven = false;
-  // words put on the clipboard (or, failing that, through a hidden field), and said
-  async function dt7Copy(text, words) {
-    let ok = await copyText(text);
-    flash(ok ? words : "コピーできませんでした");
-  }
+  // (dt7Copy, words put on the clipboard and said: taken out with 週のまとめ's 「文字でコピー」, its last use, 2026-12-17)
 
   // ① 食事カレンダー: each day's kcal, tinted within the 目安 or over it (a day under 800 kcal taken as not all recorded, as
   // the カロリー貯金 has it); a day pressed shows it. Under it, the month's days recorded, within the 目安 and the average
@@ -53149,7 +53145,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑦ この日の運動を文字でコピー (under the day's records: the day's 運動 as words, each one, then 「合計 ○ 分・筋トレ ○ セット・
   // 消費 約 ○ kcal」, put on the clipboard to paste into LINE and the like): taken out with what it did at the user's call,
-  // 2026-12-08, tools/REMOVED.md. The records it read are kept as they are; dt7Copy stays for 週のまとめ's
+  // 2026-12-08, tools/REMOVED.md. The records it read are kept as they are (dt7Copy, kept for 週のまとめ's 「文字でコピー」 then,
+  // went with it, 2026-12-17)
 
   // ⑧ 運動のお知らせ (settings woRemind, with the account): on the weekdays picked, at the time, the day's menu (ラン and
   // 筋トレ; 「きょうは○○の日です」 by its テーマ: taken out with テーマ's field, 2026-12-10); not on a day with 運動 already.
@@ -53401,7 +53398,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ⑧ 週のまとめ: the week (as the calendar starts it) of the day shown, ‹ › for the others: 体重 (its mean, against the week
-  // before), 体脂肪率, 食事 (the days and the kcal a day: a day under 800 left out), 運動, 歩数 and 睡眠, as words to copy
+  // before), 体脂肪率, 食事 (the days and the kcal a day: a day under 800 left out), 運動, 歩数 and 睡眠, as words (to copy
+  // till 「文字でコピー」 was taken out at the user's call, 2026-12-17, tools/REMOVED.md)
   var dt8WeekAt = "";
   function dt8WeekStart(d) { return addDays(d, -((parseYmd(d).getDay() - weekStart() + 7) % 7)); }
   function dt8WeekLines(start) {
@@ -53419,7 +53417,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     lines.push(wos.length ? [`運動 ${new Set(wos.map((w) => w.date)).size} 日`, km > 0 ? `ラン ${fmtNum(km)} km` : null, sets ? `筋トレ ${sets} セット` : null].filter(Boolean).join("・") : "運動 なし");
     if (steps.length) lines.push(`歩数 1日 平均 ${fmtN(Math.round(avg(steps)))} 歩`);
     if (sleeps.length) lines.push(`睡眠 平均 ${durText(Math.round(avg(sleeps)))}`);
-    return { lines, any: ws.length + mdays + wos.length > 0 };
+    return { lines };  // (any, for 「文字でコピー」 off with nothing in the week: gone with it, 2026-12-17)
   }
   function renderDt8Week() {
     let box = $("dt8Week");
@@ -53433,8 +53431,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("span", { class: "bd2-cal-nav" }, el("button", { type: "button", class: "icon-btn", "aria-label": "前の週", onclick: () => step(-1) }, icon("prev", 18)),
           el("span", { class: "bd2-cal-ym dt8-week-ym" }, `${fmtMD(start)}〜`),
           el("button", { type: "button", class: "icon-btn", "aria-label": "次の週", disabled: next > todayKey, onclick: () => step(1) }, icon("next", 18)))),
-      el("div", { class: "dt8-week-text" }, r.lines.map((t) => el("p", {}, t))),
-      el("div", { class: "dt8-week-bar" }, el("button", { type: "button", class: "btn ghost sm", disabled: !r.any, onclick: () => dt7Copy(r.lines.join("\n"), "週のまとめを文字でコピーしました。LINEなどに貼り付けられます") }, "文字でコピー")));
+      el("div", { class: "dt8-week-text" }, r.lines.map((t) => el("p", {}, t))));
+    // (「文字でコピー」 under it, the week's words put on the clipboard (「週のまとめを文字でコピーしました。…」): taken out at the
+    // user's call, 2026-12-17, tools/REMOVED.md; the card and its words kept)
   }
   var dt8WeekSeen = "";
   function dt8WeekFollow() { if (dt8WeekSeen !== viewDate) { dt8WeekSeen = viewDate; dt8WeekAt = dt8WeekStart(viewDate); } }
