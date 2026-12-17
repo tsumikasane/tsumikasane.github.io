@@ -60,15 +60,10 @@ async function putBack(p, kept) {
   await p.locator("#todoTabs button", { hasText: "ぜんぶ" }).click(); await p.waitForTimeout(300);
   await p.locator("#td4ViewBar button").click(); await p.waitForTimeout(300);
 
-  // ② すき間時間: till 英語の授業 at 9:00, 30 minutes; what fits (its 始める went with ToDo's 集中, 2026-11-21)
-  await menu(p, "すき間時間でできるToDo");
-  ok((await txt(p, ".td-panel-lead")) === "次の予定「英語の授業」（09:00）まで、あと 30 分です。", "② till the next plan", await txt(p, ".td-panel-lead"));
-  let gap = await p.evaluate(() => [...document.querySelectorAll(".td4-gap .row-link")].map((x) => x.textContent));
-  ok(gap.join(",") === "図書館の本を返す,英単語 50語,母に電話", "② what takes 30 minutes or less, the 期限 soonest first", gap);
-  await p.locator(".td4-gap-chips button", { hasText: /^5\s?分$/ }).click(); await p.waitForTimeout(300);
-  gap = await p.evaluate(() => [...document.querySelectorAll(".td4-gap .row-link")].map((x) => x.textContent));
-  ok(gap.join(",") === "図書館の本を返す", "② 5 minutes: one", gap);
-  ok(!(await p.$(".td4-go")) && !(await txt(p, ".td4-gap")).includes("始める"), "② no 始める (the timer on it, taken out with ToDo's 集中, 2026-11-21)");
+  // ② すき間時間でできるToDo: taken out at the user's call (2026-12-17, tools/REMOVED.md): not in その他
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const more2 = await p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent));
+  ok(more2.length > 0 && !more2.some((x) => x.includes("すき間時間")) && !more2.includes("きょうの時間割を作る"), "② (taken out) no すき間時間でできるToDo nor きょうの時間割を作る in その他", more2);
   await p.keyboard.press("Escape"); await p.waitForTimeout(600);
 
   // ③ 日に分ける: レポート 4時間 by 11/16, 1時間 a day → 4 days; 2時間 → 2; made, each in its day's きょうやる

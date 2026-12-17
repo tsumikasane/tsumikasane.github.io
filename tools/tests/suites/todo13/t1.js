@@ -114,16 +114,15 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await W(p, "setting", "td13", { ...(await W(p, "set")), someDays: 0, updatedAt: Date.now() });
   ok((await W(p, "set")).theme?.text === "レポートを終わらせる", "⑧ the theme kept from before stays", await W(p, "set"));
 
-  // ---- ⑩ 名前を分ける
-  ok(JSON.stringify(await W(p, "parts", "牛乳、卵・パン")) === '["牛乳","卵","パン"]' && (await W(p, "parts", "レポートを書く")).length === 0, "⑩ the parts");
+  // ---- ⑩ 名前を分ける: taken out at the user's call (2026-12-17, tools/REMOVED.md). A ToDo whose name lists several
+  // has no 名前を分ける in its menu, and stays one ToDo
   await W(p, "add", { text: "牛乳、卵、パン", due: "2026-11-12", listId: "l-job", flag: true, createdAt: Date.now() }); await p.waitForTimeout(300);
   const mk = (await byText(p, "牛乳、卵、パン"))[0];
   await hold(p, mk.id);
-  ok((await items(p)).includes("名前を分ける（3 件に）"), "⑩ in its menu", await items(p));
-  await press(p, "名前を分ける");
-  const eggs = (await byText(p, "卵"))[0];
-  ok((await todo(p, mk.id)).text === "牛乳" && eggs?.due === "2026-11-12" && eggs.listId === "l-job" && eggs.flag === true && (await byText(p, "パン")).length === 1, "⑩ three ToDos", eggs);
-  ok(await noUndo(p), "⑩ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
+  const m10 = await items(p);
+  ok(m10.length > 0 && !m10.some((x) => x.includes("名前を分ける")) && m10.includes("このToDoを送る"), "⑩ (taken out) no 名前を分ける in its menu; the others kept", m10);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  ok((await todo(p, mk.id)).text === "牛乳、卵、パン" && (await byText(p, "卵")).length === 0, "⑩ (taken out) it stays one ToDo");
 
   // (the guide: できることの一覧 taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   ok(!p.errs.length, "no errors", p.errs);
