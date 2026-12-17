@@ -43,11 +43,10 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   r = await txt(p, "#part-workout");
   ok(!(await p.$("#dt11Guide")) && !(await p.$(".dt11-guide")) && !/運動のガイドライン|有酸素（中くらいの強さで）|ガイドラインに届いています|WHO・厚生労働省/.test(r) && r.length > 0
     && JSON.stringify((await ls(p, "workouts")).map(sig).sort()) === JSON.stringify(D.workouts().map(sig).sort()), "⑤ gone, the records kept", r);
-  // ④ トレーニングの負荷: this week far over the 4 weeks' usual
-  const ac = await W(p, "acwr");
-  ok(ac.enough && ac.ratio > 1.5, "④ worked out", ac);
-  r = await txt(p, "#dt11Load");
-  ok(/トレーニングの負荷 \d\.\d\d 倍/.test(r) && /急に増えています/.test(r), "④ said", r);
+  // ④ トレーニングの負荷: taken out at the user's call (2026-12-17, tools/REMOVED.md): this week far over the 4 weeks'
+  // usual (it would have said 急に増えています), no card on 運動, nor its words; the records kept (⑤ above)
+  r = await txt(p, "#part-workout");
+  ok(!(await p.$("#dt11Load, .dt11-load")) && !/トレーニングの負荷|急に増えています|いつもの \d\.\d\d 倍/.test(r) && r.length > 0, "④ gone (nor anywhere on 運動)", r.slice(0, 120));
   // ③ 運動を文でまとめて入れる: taken out at the user's call (2026-11-19, tools/REMOVED.md); 食事's (その8 ①) stays
   ok(!(await p.$("#dt11Bulk")), "③ gone");
 

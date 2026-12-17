@@ -68,9 +68,10 @@ async function putBack(p, kept) {
   const pains = (xs) => xs.filter((x) => x.pain).map((x) => `${x.id}:${x.pain.join("+")}`).sort().join();
   ok(pains(await ls(p, "bodyDays")) === pains(D.bodyDays()), "④ the pains kept as they were", pains(await ls(p, "bodyDays")));
 
-  // ⑤ 伸び悩みの種目: ベンチプレス, not スクワット
-  r = await txt(p, "#dt13Stall");
-  ok(/伸び悩みの種目 1 \/ 2 ベンチプレス 推定1RM 66\.5 → 66\.5 kg・ここ4週 3 回/.test(r) && !/スクワット/.test(r), "⑤ the one that stopped", r);
+  // ⑤ 伸び悩みの種目: taken out at the user's call (2026-12-17, tools/REMOVED.md): ベンチプレス stopped (it would have been
+  // there), no card on 運動, nor its words
+  r = await txt(p, "#part-workout");
+  ok(!(await p.$("#dt13Stall, .dt13-stall")) && !/伸び悩みの種目|ここ4週の推定1RMが|推定1RM 66\.5 → 66\.5 kg/.test(r) && r.length > 0, "⑤ gone (nor anywhere on 運動)", r.slice(0, 120));
   // ⑦ 曜日のくせ: runs on 火・木; 歩数 least on 日 (歩数がいちばん少ないのは○曜（平均 ○ 歩） and the words under the card:
   // taken out at the user's call, 2026-12-17, tools/REMOVED.md (wowdnolow): the card ends at the 運動's line)
   r = await txt(p, "#dt13Wd");

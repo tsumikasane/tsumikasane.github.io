@@ -1,7 +1,7 @@
 // 運動's page (the user's call, 2026-12-17, 保留中の修正案の121, tools/REMOVED.md): 「先月とくらべる」 (the month of the day
 // shown against the month before to the same day: 運動した日, ラン, 筋トレ, 時間 and 消費カロリー, each with its +/−) taken out,
-// card and all. Here runs and 筋トレ in November and December, the day 12/17: no card, nor its words, on 運動; トレーニングの負荷
-// where it came before (after the card above the one taken out); 運動の1年 kept. A すきま運動 recorded (スクワット 10): in, still
+// card and all. Here runs and 筋トレ in November and December, the day 12/17: no card, nor its words, on 運動; the card after
+// it (トレーニングの負荷, itself taken out 2026-12-17: メニュー now) where it came before; 運動の1年 kept. A すきま運動 recorded (スクワット 10): in, still
 // no card. Kept: the records as they were; 食事's 食事の先月とくらべる (食事 in both months) as it was. After a reload the same.
 // 393 light and 320 dark: no sideways scroll; no errors; the real notification server never asked. (All here made up)
 const { chromium } = require("playwright");
@@ -39,12 +39,13 @@ async function device(b, o = {}) {
 const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.close(); };
 const part = async (p, k) => { await p.evaluate((k) => document.querySelector(`[data-diet-part="${k}"], #dietPart-${k}`)?.click(), k); await wait(p, 300);
   if (!(await p.evaluate((k) => { const e = document.getElementById("part-" + k); return !!e && !e.hidden && e.getClientRects().length > 0; }, k))) { await p.evaluate(({ P, k }) => localStorage.setItem(P + "dietPart", k), { P, k }); await p.reload(); await wait(p, 1500); } };
-// 運動's page: its words, the card (by id or class), トレーニングの負荷 and what comes before it, 運動の1年, how far it sticks out
+// 運動's page: its words, the card (by id or class), what comes after 曜日のくせ (the card above the one taken out), 運動の1年, how far it sticks out
 const look = (p) => p.evaluate(() => {
-  const part = document.getElementById("part-workout"), load = document.getElementById("dt11Load"), year = document.getElementById("dt6Year");
+  const part = document.getElementById("part-workout"), wd = document.getElementById("dt13Wd"), year = document.getElementById("dt6Year");
   const shown = (e) => !!e && !e.hidden && e.getClientRects().length > 0;
+  let next = wd?.nextElementSibling; while (next && !shown(next)) next = next.nextElementSibling;
   return { shown: shown(part), text: part ? part.innerText.replace(/\s+/g, " ") : "", card: !!document.querySelector("#dt8Month, #part-workout .dt8-month, #part-workout .dt8-month-row"),
-    load: shown(load), loadAfter: load?.previousElementSibling?.id || null, year: shown(year) ? year.innerText.replace(/\s+/g, " ") : null,
+    wd: shown(wd), next: next?.id || null, year: shown(year) ? year.innerText.replace(/\s+/g, " ") : null,
     side: document.documentElement.scrollWidth - innerWidth };
 });
 const gone = (s) => s.shown && !s.card && !GONE.test(s.text) && s.text.length > 0 && s.side <= 0;
@@ -52,7 +53,7 @@ const gone = (s) => s.shown && !s.card && !GONE.test(s.text) && s.text.length > 
 async function check(p, tag) {
   const s = await look(p);
   ok(gone(s), `${tag}: no 先月とくらべる on 運動, nor its words`, { card: s.card, m: (s.text.match(GONE) || [])[0], side: s.side });
-  ok(s.load && s.loadAfter === "dt13Wd", `${tag}: トレーニングの負荷 where it came, after the card that was above the one taken out (曜日のくせ)`, { load: s.load, after: s.loadAfter });
+  ok(s.wd && s.next === "woMenu", `${tag}: nothing left between 曜日のくせ and メニュー (トレーニングの負荷, after it, taken out too, 2026-12-17)`, { wd: s.wd, next: s.next });
   ok(/運動の1年/.test(s.year || "") && /運動した日/.test(s.year || ""), `${tag}: 運動の1年 kept`, s.year);
   return s;
 }
