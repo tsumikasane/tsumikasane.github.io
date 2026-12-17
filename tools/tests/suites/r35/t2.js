@@ -1,7 +1,7 @@
 // ToDo その5: the edges — nothing yet (no boxes offered, no card, an empty month), no classes nor plans to pick, a 期限
 // picked and let go in its own sheet, no お知らせ nor 再通知 to pick (off the forms, 2026-11-23), one kept with no time, a repeat
-// taking 再通知 and 場所 on, Apple's
-// map, a checklist's checks not deleted with the done ones, (⑥ 間に合うか: gone, 2026-12-13; a card put away kept as it was),
+// taking 再通知 and 場所 on, (Apple's map: the place's map taken out, 2026-12-17; on an iPhone too, no link)
+// a checklist's checks not deleted with the done ones, (⑥ 間に合うか: gone, 2026-12-13; a card put away kept as it was),
 // すっきり while putting in order, the calendar's other months, ⑨ under five, sets' words, and older data with none of these
 process.env.URL0 = process.env.URL0 || "http://localhost:8780/";
 const { chromium } = require("playwright");
@@ -139,11 +139,12 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00");
   ok((await title(p)) === "週" && !!(await p.$(".td-week")), "⑧ back to 1週間");
   await p.click("#sheetDone"); await p.waitForTimeout(400);
 
-  // ---- ④ Apple's map on an iPhone
+  // ---- ④ on an iPhone: the place as words, no map (Apple's map before; the place's map taken out at the user's call,
+  // 2026-12-17, tools/REMOVED.md)
   const r = await mk({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" });
   await seed(r, D.all(), "todo"); await r.waitForTimeout(1000);
-  const href = await r.evaluate(() => document.querySelector('#todoList [data-edit="f"]')?.closest("li").querySelector("a.td5-place")?.getAttribute("href"));
-  ok(href === "https://maps.apple.com/?q=" + encodeURIComponent("駅前の銀行"), "④ Apple's map on an iPhone", href);
+  const href = await r.evaluate(() => { const x = document.querySelector('#todoList [data-edit="f"]')?.closest("li").querySelector(".td5-place"); return x ? [x.textContent, x.tagName, x.getAttribute("href"), !!x.closest("a")] : null; });
+  ok(href && href[0] === "駅前の銀行" && href[1] === "SPAN" && href[2] === null && !href[3], "④ on an iPhone: the place as words, no map (2026-12-17)", href);
 
   // ---- (⑩ sets — the words read, made with one 期限, a set with none: taken out with いつものセット at the user's call,
   // 2026-12-03, tools/REMOVED.md) no set's chip for a 期限 put in

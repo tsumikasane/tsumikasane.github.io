@@ -78,9 +78,10 @@ async function putBack(p, kept) {
   await p.click('#todoList [data-check="h"]'); await p.waitForTimeout(1800);
   ok(!(await W(p, "nag", WHEN.getTime())).some((a) => a.tag.startsWith("todo-nag:h:")), "③ done: they stop");
 
-  // ④ 場所: 📍 on its row, the map
-  const place = await p.evaluate(() => { const a = document.querySelector('#todoList [data-edit="f"]')?.closest("li").querySelector("a.td5-place"); return a ? [a.textContent, a.getAttribute("href"), a.getAttribute("target")] : null; });
-  ok(place && place[0] === "駅前の銀行" && place[1] === "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("駅前の銀行") && place[2] === "_blank", "④ on its row, opening the map", place);
+  // ④ 場所: 📍 on its row (opening the map from it taken out at the user's call, 2026-12-17, tools/REMOVED.md,
+  // suites/todonoloadleftmap: the place as words, no link)
+  const place = await p.evaluate(() => { const a = document.querySelector('#todoList [data-edit="f"]')?.closest("li").querySelector(".td5-place"); return a ? [a.textContent, a.tagName, a.getAttribute("href")] : null; });
+  ok(place && place[0] === "駅前の銀行" && place[1] === "SPAN" && place[2] === null, "④ on its row, as words (no map, 2026-12-17)", place);
 
   // ⑥ 間に合うかチェック: taken out at the user's call (2026-12-13, tools/REMOVED.md, suites/todonorisk). With ToDos due
   // tomorrow that need more than the free time, no 間に合わないかも over the list (its card gone), none in その他

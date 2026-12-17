@@ -14,9 +14,9 @@ let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const wait = (p, ms) => p.waitForTimeout(ms);
 const flat = (s) => (s ?? "").replace(/[\s  ]+/g, "");
-// きょうのタイムライン at 14:15, 案C (2026-12-10, tsumilinec): the next big and the minutes to it, the band's hours, the one to
-// come after it (the plan over, on the band alone)
-const LINE = "きょうのタイムライン15:00テストのToDoあと45分612182418:30夜の予定〜20:00";
+// きょうのタイムライン at 14:15, 案C (2026-12-10, tsumilinec): the next big, the band's hours, the one to come after it (the
+// plan over, on the band alone). (The minutes to it, 「あと45分」, taken out at the user's call, 2026-12-17, tools/REMOVED.md)
+const LINE = "きょうのタイムライン15:00テストのToDo612182418:30夜の予定〜20:00";
 const DAY = "2026-12-09", T = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
 const ORDER = "h3recs,tssum,h5since,h3streak,h3time,weather,h3line,h4memo,h5links"; // (tssum, まとめ: 今週・今月・ことしのまとめ in one, 2026-12-10, tsumisum)
 const MOVED = [["weather", "天気"], ["h3line", "きょうのタイムライン"], ["h4memo", "メモ"], ["h5links", "リンク"]];
@@ -66,7 +66,7 @@ const placed = (g) => !!g && g.order === ORDER && g.tiles.every((t, i) => t && t
   // ---- 4–5. きょうのタイムライン (案C since 2026-12-10, tsumilinec): the ToDo next, big, the minutes to it; the plan to come
   // under it; the one over faded on the band alone; its head opening the calendar at today
   const ln = await tileTxt(p, "h3line");
-  ok(ln === LINE, "4. きょうのタイムライン: the next big, the minutes to it, the one to come under it", ln);
+  ok(ln === LINE, "4. きょうのタイムライン: the next big (no minutes to it, 2026-12-17), the one to come under it", ln);
   ok(await p.$$eval('#tsTiles > .tile[data-tile="h3line"] .h3-day-blk', (l) => l.map((x) => x.classList.contains("past")).join() === "true,false"), "4. the one over faded (on the band)");
   await p.click('#tsTiles > .tile[data-tile="h3line"] .tile-head'); await wait(p, 900);
   const cal = await p.evaluate(() => ({ tab: document.documentElement.dataset.tab, month: document.getElementById("calMonthName")?.textContent ?? null }));

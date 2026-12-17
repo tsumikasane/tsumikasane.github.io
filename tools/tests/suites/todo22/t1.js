@@ -160,20 +160,10 @@ async function putBack(p, kept) {
   await closeSheet(p);
   await tab(p, "ぜんぶ");
 
-  // ---- ⑦ 寄るところを地図で
-  ok((await moreItems(p)).includes("寄るところを地図で（3か所）"), "⑦ in その他, with how many places", await moreItems(p));
-  await menu(p, "寄るところを地図で");
-  const enc = encodeURIComponent, G = "https://www.google.com/maps/dir/?api=1&destination=";
-  const href = () => p.getAttribute("#td22MapGo", "href");
-  ok((await sheetTitle(p)) === "寄るところを地図で" && (await p.locator(".td22-map li").count()) === 3, "⑦ the places", await txt(p, "#tdPanelBody"));
-  ok((await href()) === `${G}${enc("駅前クリーニング")}&waypoints=${enc("中央郵便局")}`, "⑦ today's ticked, in order: through 中央郵便局 to 駅前クリーニング", await href());
-  await p.selectOption("#td22MapMode", "walking"); await p.waitForTimeout(200);
-  ok((await href()).endsWith("&travelmode=walking"), "⑦ 歩き", await href());
-  await p.locator('.td22-map-move[aria-label="「駅前クリーニング」を上へ"]').click(); await p.waitForTimeout(300);
-  ok((await href()) === `${G}${enc("中央郵便局")}&waypoints=${enc("駅前クリーニング")}&travelmode=walking`, "⑦ moved up: that order", await href());
-  await p.locator(".td22-map li", { hasText: "駅前の銀行" }).locator(".td22-map-check").check(); await p.waitForTimeout(200);
-  ok((await href()) === `${G}${enc("駅前の銀行")}&waypoints=${enc("駅前クリーニング")}%7C${enc("中央郵便局")}&travelmode=walking` && (await txt(p, "#td22MapSay")).startsWith("3か所を、上から順に回ります"), "⑦ one more ticked: to it last", await href());
-  await closeSheet(p);
+  // ---- ⑦ 寄るところを地図で: taken out at the user's call, 2026-12-17 (tools/REMOVED.md, suites/todonoloadleftmap). With
+  // three places on the ToDos still to do, none in その他; the places kept on the ToDos
+  ok(!(await moreItems(p)).some((x) => x.includes("寄るところ")), "⑦ none in その他 (taken out, 2026-12-17)", await moreItems(p));
+  ok((await ls(p, "todos")).filter((t) => t.place).length >= 3, "⑦ the places kept on the ToDos", (await ls(p, "todos")).map((t) => t.place || ""));
 
   // ---- ⑧ サブタスクを終えた日
   await W(p, "step", "b", "s2"); await p.waitForTimeout(400);

@@ -8,6 +8,8 @@
 // No band with nothing with a time; 「このあとはなし」 with nothing left to come. Its head a clock, opening the calendar.
 // A day with nothing: 「なし」 as before. No sideways scroll at 320 wide (a long name in two lines at most), the same in
 // the dark, no errors, the real notification server never asked. (The plans are made up)
+// (2026-12-17, the user's call: 「あと○分」 taken out, tools/REMOVED.md, suites/todonoloadleftmap. 「いま」 and 「○:○○まで」
+// kept; a ToDo next with no end: nothing under it)
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
 let fails = 0;
@@ -63,7 +65,7 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no page erro
   let p = await device(b, "13:10", FULL());
   let g = await look(p);
   ok(g && g.icon === "#i-clock" && !g.count && !g.old, "1. its head a clock; no 「○件」; no いま row nor kind words' spans", g && { icon: g.icon, count: g.count, old: g.old });
-  ok(g.big === "14:00打ち合わせ" && g.sub === "あと50分・15:00まで", "1. the next big: 14:00 打ち合わせ, あと50分・15:00まで", { big: g.big, sub: g.sub });
+  ok(g.big === "14:00打ち合わせ" && g.sub === "15:00まで", "1. the next big: 14:00 打ち合わせ, 15:00まで (no あと○分, 2026-12-17)", { big: g.big, sub: g.sub });
   ok(JSON.stringify(g.rows) === JSON.stringify(["17:00カフェ〜21:00", "20:00レポートを出す", "終日説明会"]), "2. under the band the others to come, all day last; 英会話 (over), the ToDo done and tomorrow's not there", g.rows);
   ok(JSON.stringify(g.marks) === JSON.stringify([["img", "バイト", false, "var(--c-money)"], ["img", "ToDo", true, "var(--c-todo)"], ["img", "予定", false, "var(--lc-gray)"]]),
     "2. each a mark for its kind, in its hue (a ToDo's a ring), named for a screen reader", g.marks);
@@ -112,14 +114,14 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no page erro
   // ---- 9. a ToDo next: its time and the minutes, no end; hours past 3 as hours alone
   p = await device(b, "13:10", { todos: [{ id: "t1", text: "レポートを出す", due: DAY, time: "20:00", done: false, createdAt: T0 }] });
   g = await look(p);
-  ok(g.big === "20:00レポートを出す" && g.sub === "あと6時間" && g.blocks.length === 0 && g.rings.length === 1, "9. a ToDo next: 「あと6時間」, no 「まで」; on the band a ring", g);
+  ok(g.big === "20:00レポートを出す" && g.sub === null && g.blocks.length === 0 && g.rings.length === 1, "9. a ToDo next: nothing under it (no あと6時間, 2026-12-17), no 「まで」; on the band a ring", g);
   clean(p, "9");
   await p.context().close();
 
   // ---- 10. early: 4:30, one at 5:00: the band from 4:00
   p = await device(b, "04:30", { events: [ev("e5", "ジョギング", { time: "05:00", endTime: "06:00" }), ev("e2", "打ち合わせ", { time: "14:00", endTime: "15:00" })] });
   g = await look(p);
-  ok(g.big === "05:00ジョギング" && g.sub === "あと30分・06:00まで" && near(g.now, 2.5) && near(g.blocks[0][0], 5) && JSON.stringify(g.hours.map((h) => h[0])) === JSON.stringify(["6", "12", "18", "24"]) && near(g.hours[0][1], 10),
+  ok(g.big === "05:00ジョギング" && g.sub === "06:00まで" && near(g.now, 2.5) && near(g.blocks[0][0], 5) && JSON.stringify(g.hours.map((h) => h[0])) === JSON.stringify(["6", "12", "18", "24"]) && near(g.hours[0][1], 10),
     "10. 4:30: the band from 4:00 (the minute now at 2.5%, 5:00 at 5%), the hours from 6", g);
   clean(p, "10");
   await p.context().close();
@@ -143,7 +145,7 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no page erro
   // ---- 13. dark: the same
   p = await device(b, "13:10", FULL(), { colorScheme: "dark" });
   g = await look(p);
-  ok(g.big === "14:00打ち合わせ" && g.sub === "あと50分・15:00まで" && g.rows.length === 3 && g.blocks.length === 3, "13. dark: the same", g);
+  ok(g.big === "14:00打ち合わせ" && g.sub === "15:00まで" && g.rows.length === 3 && g.blocks.length === 3, "13. dark: the same", g);
   clean(p, "13");
   await p.context().close();
 

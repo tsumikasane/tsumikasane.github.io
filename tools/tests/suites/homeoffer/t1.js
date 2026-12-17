@@ -83,7 +83,7 @@ const shut = async (p) => { await p.click("#sheetCancel").catch(() => {}); await
   ok(JSON.stringify(simple) === JSON.stringify(["todo"]), "8. シンプル: ToDo alone", simple);
   await toTile(q, "h3line");
   const tl = await tileOf(q, "h3line");
-  ok(tl && tl.text.includes("15:00研究室あと5時間・16:00まで"), "9. きょうのタイムライン (on つみかさね's page; 案C since 2026-12-10, tsumilinec): today's plan big, the minutes to it", tl);
+  ok(tl && tl.text.includes("15:00研究室16:00まで") && !tl.text.includes("あと5時間"), "9. きょうのタイムライン (on つみかさね's page; 案C since 2026-12-10, tsumilinec): today's plan big, till when (the minutes to it taken out, 2026-12-17)", tl);
   ok(!(await wide(q)), "9. no sideways scroll");
   await q.screenshot({ path: out + "/homeoffer-simple.png" });
   await q.click('#tsTiles > .tile[data-tile="h3line"] .tile-head'); await wait(q, 900);

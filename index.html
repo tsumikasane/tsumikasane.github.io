@@ -3685,7 +3685,6 @@ ul.td10-reps > li .body { min-width: 0; }
 .td10-often { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .td10-often-head { width: 100%; font-size: var(--t-foot); color: var(--muted); }
 .td10-often .chip-btn { min-height: 36px; background: var(--fill); box-shadow: none; }
-.td10-load { flex: 1 0 100%; margin: 0; font-size: var(--t-foot); line-height: 1.4; color: var(--muted); }
 /* ⑨ the steps put in order: ↑↓ in place of the day and × while 並べ替える is on (the ToDo's own form; off the new ToDo's,
    2026-12-09, the user's call) */
 .td10-steps-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -3703,8 +3702,6 @@ ul.td10-reps > li .body { min-width: 0; }
 .td10-plan-from { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .td10-plans { display: flex; flex-wrap: wrap; gap: 2px 14px; }
 /* ToDo その11 ①〜⑩ (2026-11-13): ① the time left to a time today, red once gone by; ④ あと何回 */
-.td-x.td11-left { color: var(--muted); }
-.td-x.td11-left.past { color: var(--warn); }
 .td-x.td11-count { color: var(--accent); }
 .td-x.td11-count.last { color: var(--c-meal); font-weight: 600; }
 /* ② a row swiped right: 完了 behind it from its start, deeper once let go there will do it */
@@ -3816,18 +3813,9 @@ ul.list.td22-cmp-order > li { gap: 12px; }
 .td22-last.up { color: var(--warn); }
 .td22-last.down { color: var(--accent); }
 .td-note.td22-last-note { color: var(--muted); }
-ul.list.td22-map > li { gap: 8px; }
-.td22-map-pick { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; min-height: 52px; cursor: pointer; }
-.td22-map-pick .body { display: grid; min-width: 0; }
-.td22-map-pick .text { overflow-wrap: anywhere; }
-.td22-map-check { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--accent-fill); }
 .td22-map-acts { flex: none; display: flex; align-items: center; gap: 4px; }
 .td22-map-move { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: var(--fill); color: var(--fg); font: inherit; cursor: pointer; }
 .td22-map-move:disabled { opacity: .35; cursor: default; }
-.td22-map-one { min-height: 36px; padding: 0 6px; }
-.td22-map-go { display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
-.td22-map-go[aria-disabled="true"] { opacity: .45; pointer-events: none; }
-.group-foot.td22-map-say { margin-top: 10px; }
 .td22-round { font-size: var(--t-foot); opacity: .8; font-variant-numeric: tabular-nums; }
 .td22-round:empty { display: none; }
 .td22-step-at { flex: none; font-size: var(--t-foot); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -4946,8 +4934,8 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .td5-by-when { flex: none; font-size: var(--t-foot); color: var(--muted); font-variant-numeric: tabular-nums; }
 /* ②④ on its row: what its 期限 is for, and its place, a link to the map */
 .td-x.td5-by-chip { color: var(--muted); }
-a.td-x.td5-place { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 2px; color: var(--accent); text-decoration: none; }
-a.td-x.td5-place .icon { flex: none; }
+.td-x.td5-place { display: inline-flex; align-items: center; gap: 2px; }
+.td-x.td5-place .icon { flex: none; }
 /* ⑤ チェックリスト: its card over the list */
 .td5-ck-mark { display: grid; color: var(--c-todo); }
 .td5-ck-bar { display: block; height: 6px; }
@@ -11959,10 +11947,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function dueText(t, section = null) {
     if (t.done) return doneDay(t) ? el("span", { class: "sub" }, `${fmtDay(doneDay(t))}に完了`) : t.due ? el("span", { class: "sub" }, `期限 ${fmtDay(t.due)}`) : null;
     const rep = repMark(t), tag = labelPart(t), { time, rest } = tdDueExtras(t), more = [...(todoEleven ? td11Parts(t) : []), ...(todoTwelve ? td12Parts(t) : []), ...rest, ...(todoTwelve ? td12RelPart(t) : [])].filter(Boolean); // ①④⑧⑨ and the timer's (その11 ④⑤ あと何回, 締め切り)
-    const left = todoEleven ? td11Left(t) : null; // (その11 ① the time left to its time today)
-    if ((section === "きょう" && t.due === todayKey) || (section === "あした" && t.due === TODO_TOMORROW)) return rep || tag || time || more.length ? el("span", { class: "sub due" }, el("span", { class: "due-parts" }, tag, time, left, rep, more)) : null;
+    // (その11 ① the time left to its time today: taken out, 2026-12-17)
+    if ((section === "きょう" && t.due === todayKey) || (section === "あした" && t.due === TODO_TOMORROW)) return rep || tag || time || more.length ? el("span", { class: "sub due" }, el("span", { class: "due-parts" }, tag, time, rep, more)) : null;
     const age = t.due ? null : agePart(t);
-    return t.due ? untilText(t.due, [time, left, rep, ...more], tag) : tag || age || more.length ? el("span", { class: "sub due" }, el("span", { class: "due-parts" }, tag, age, more)) : null;
+    return t.due ? untilText(t.due, [time, rep, ...more], tag) : tag || age || more.length ? el("span", { class: "sub due" }, el("span", { class: "due-parts" }, tag, age, more)) : null;
   }
   // the order to do them in, on this page and on きょう's tile (the user's call: the page as the tile has it): by section
   // (期限切れ, きょう, あした, これから, 期限なし), each by the 期限 soonest (its 重要 ones first, till 重要 was taken
@@ -12204,7 +12192,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       todoTwentyFive ? td25MoreItems(item) : null, // (その25 ⑧ 来週やる)
       todoTwentyFour ? td24MoreItems(item) : null, // (その24 ⑥ つながりで見る, ⑦ 使っていないリスト・ラベル)
       todoTwentyThree ? td23MoreItems(item) : null, // (その23 ① 行に出すもの, ⑤ 期間で見る, ⑦ 画像で送る, ③ 見出しの順番)
-      todoTwentyTwo ? td22MoreItems(item) : null, // (その22 ④ くらべて並べる, ⑦ 寄るところを地図で)
+      todoTwentyTwo ? td22MoreItems(item) : null, // (その22 ④ くらべて並べる; ⑦ 寄るところを地図で taken out, 2026-12-17)
       todoTwentyOne ? td21MoreItems(item) : null, // (その21 ④ お知らせを止める, ⑥ 予算, ⑤ 古い完了)
       todoTwenty ? td20MoreItems(item) : null, // (その20 ⑤ 今月やる, ③ 時間の使いかた, ⑥ タグ, ② 探し方)
       todoNineteen ? td19MoreItems(item) : null, // (その19 ② バー, ③ お金, ④ ひとこと, ⑨ まとめて休む, ⑤ 絵文字)
@@ -17719,8 +17707,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const x of out) x.left = x === next ? x.start - at : null;
     return out;
   }
-  // minutes to go in words: あと45分, あと1時間20分, from 3 hours on the hours alone
-  const leftWords = (m) => (m < 60 ? `あと${m}分` : m < 180 && m % 60 ? `あと${Math.floor(m / 60)}時間${m % 60}分` : `あと${Math.floor(m / 60)}時間`);
   function groupBy(items, key) {
     const m = new Map();
     for (const x of items) {
@@ -19315,7 +19301,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     todoNew = true; renderTodoLabels(); syncSheetHead(); syncTodoSave(); syncTodoDue(); tdSyncNew(); renderTodoParse(); tdFillNewMore();
     if (todoFour) { td4SyncShopRows(); td4RenderSug(); } // (その4 ⑥⑦)
     if (todoSix) td6SyncNewLast(); // (その6 ⑨)
-    td10NewSync(); // (その10 ⑥⑦)
+    td10NewSync(); // (その10 ⑥)
     presentSheet(byKey, opener, $("todoText"));
     growField($("todoText")); growField($("todoMemo")); // what was kept from before, at its height now it shows
   }
@@ -20522,7 +20508,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         // ① its time, ⑨ 開始日, ④ かかる時間, ② its steps, ⑩ its photos, the time focused on it, and ⑧ what to do
         // with one put off again and again (the user's calls, 2026-11-10)
         const mo = tdEditRows(t, due);
-        return [text, mo.moved, recRow("期限", due, { opt: true, after: [quick, clear, td10LoadLine(due, t.id)], below: true }), mo.time, mo.by, repeatRow, untilRow, todoEleven ? td11EditCount(t, untilRow) : null, mo.start, mo.after, mo.mins, mo.last, mo.prog, mo.more, turnsRow, mo.run, mo.plan10, mo.today, mo.place, labelRow, mo.shop, todoEleven ? td11EditAisle(t) : null, mo.steps, mo.focus, madeRow, memo, mo.log]; // (その3 ②⑦⑨①⑩⑥, その4 ④⑤⑥)
+        return [text, mo.moved, recRow("期限", due, { opt: true, after: [quick, clear], below: true }), mo.time, mo.by, repeatRow, untilRow, todoEleven ? td11EditCount(t, untilRow) : null, mo.start, mo.after, mo.mins, mo.last, mo.prog, mo.more, turnsRow, mo.run, mo.plan10, mo.today, mo.place, labelRow, mo.shop, todoEleven ? td11EditAisle(t) : null, mo.steps, mo.focus, madeRow, memo, mo.log]; // (その3 ②⑦⑨①⑩⑥, その4 ④⑤⑥)
       },
       // a 期限 changed here is the repeat's new day; left as it was, the day its turns count from stays too. A done one's
       // sheet has no repeat or 重要 to read: they stay as they were. A label or list deleted since stays on it, so its
@@ -25303,7 +25289,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月17日 12:28"; // 51b67dbe (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月17日 16:09"; // ac1bb6ad (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -26742,7 +26728,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren($("todoMins"), tdMinsOptions(0));
     tdFillNewMore(); // (その2 ④⑤)
     tdSyncNew(); renderTodoParse();
-    td10NewSync(); // (その10 ⑥⑦ the form emptied)
+    td10NewSync(); // (その10 ⑥ the form emptied)
   }
   // its photos as it is added (taken out of the form first, which is then cleared), to the first ToDo it made
   function tdTakeNewPhotos() { const l = tdNewPhotos; tdNewPhotos = []; return l; }
@@ -43163,7 +43149,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ④ where it is done (place): 📍 on its row opens the map (Apple's on an iPhone, iPad or Mac, Google's elsewhere)
   const td5PlaceOf = (t) => (typeof t?.place === "string" ? oneLine(t.place).slice(0, 60) : "");
-  const td5MapUrl = (p) => (/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "https://maps.apple.com/?q=" : "https://www.google.com/maps/search/?api=1&query=") + encodeURIComponent(p);
 
   // ⑤ チェックリスト: a list made one from その他 (its tab with a mark of checks). What is checked stays where it is, checked,
   // till すべてのチェックを外す: those keep being done (each a record, つみかさね's blocks with them), out of the list (ckOff),
@@ -43330,12 +43315,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if ($("reByBox") && td5EditBy) out.by = td5EditBy.read() || undefined;
     return out;
   }
-  // ②④ on its row: what its 期限 is for, and its place (opening the map)
+  // ②④ on its row: what its 期限 is for, and its place (its words alone: opening the map taken out at the user's call,
+  // 2026-12-17, tools/REMOVED.md)
   function td5RowParts(t, x) {
     if (t.done) return [];
     const b = td5ByOf(t), p = td5PlaceOf(t);
     return [b ? x("td5-by-chip", `${td5ByKind(b)}「${clip(b.n, 12)}」${b.pre ? "の前日" : ""}まで`) : null,
-      p ? el("a", { class: "phrase td-x td5-place", href: td5MapUrl(p), target: "_blank", rel: "noopener noreferrer", "aria-label": `「${p}」を地図で開く` }, icon("place", 13), clip(p, 14)) : null];
+      p ? el("span", { class: "phrase td-x td5-place" }, icon("place", 13), clip(p, 14)) : null];
   }
 
   // its parts of ToDo's その他
@@ -45061,36 +45047,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     else { $("todoText").value = oneLine(t.text); syncTodoSave(); renderTodoParse(); growField($("todoText")); $("todoText").focus(); }
     td10OftenSync(); td9DupSync();
   }
-  // (the new form opened or emptied: ⑥ and ⑦ drawn again)
-  var td10NewLoad = null;
-  function td10NewSync() { td10OftenSync(); td10NewLoad?.redraw(); }
+  // (the new form opened or emptied: ⑥ drawn again; ⑦ taken out, 2026-12-17)
+  function td10NewSync() { td10OftenSync(); }
   $("todoText").addEventListener("input", td10OftenSync);
   $("todoText").addEventListener("focus", td10NewSync);
 
-  // ⑦ how full a 期限's day is (the user's call: a day was picked with no idea what was on it already): under the 期限 of
-  // a new ToDo and of one's sheet, that day's other ToDos (with how long they take) and plans. Its バイト (「バイト ○:○○〜○:○○」,
-  // a shift each) taken out at the user's call (2026-12-13: 「「きょうは バイト ○:○○〜○:○○」の文言を削除して」, tools/REMOVED.md;
-  // the shifts kept as they are): a day with バイト alone shows nothing, as a day with nothing else
-  function td10LoadLine(due, selfId) {
-    const p = el("p", { class: "td10-load", hidden: true });
-    const draw = () => {
-      const d = due.value;
-      if (!isDay(d)) { p.hidden = true; p.replaceChildren(); return; }
-      const xs = todos.items.filter((t) => !t.done && t.id !== selfId && t.due === d && typeof t.text === "string"), mins = sum(xs, (t) => (num(t.mins) > 0 ? num(t.mins) : 0));
-      let plans = [];
-      try { plans = turnsByDay(d, d).get(d) || []; } catch {}
-      const parts = [xs.length ? `ToDo ${xs.length} 件${mins ? `（${keepUnits(durText(mins))}）` : ""}` : "", plans.length ? `予定 ${plans.length} 件` : ""].filter(Boolean);
-      // nothing else that day: no line at all (the user's call, 2026-12-11: 「「あしたは、ほかのToDoも予定もありません」の文言を
-      // 削除して」; 「○○は、ほかのToDoも予定もありません」 till then, tools/REMOVED.md)
-      p.hidden = !parts.length;
-      p.textContent = parts.length ? `${relLabel(d) || fmtMDW(d)}は ${parts.join("・")}` : "";
-    };
-    for (const type of ["input", "change"]) due.addEventListener(type, draw);
-    p.redraw = draw;
-    requestAnimationFrame(draw);
-    return p;
-  }
-  { const f = $("todoDue")?.closest(".ffield"); if (f) { td10NewLoad = td10LoadLine($("todoDue"), null); f.append(td10NewLoad); } }
+  // (⑦ how full a 期限's day is: under the 期限 of a new ToDo and of one's sheet, 「あしたは ToDo ○ 件（○分）・予定 ○ 件」:
+  // taken out at the user's call, 2026-12-17, tools/REMOVED.md. The ToDos and plans are as they were)
 
   // ⑧ 思いついたこと (under 1件に集中する画面, and the bar's ToDo name opening it): taken out at the user's call (2026-11-21, tools/REMOVED.md)
 
@@ -45174,29 +45137,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function td11Put(patch) { act(() => settings.set("td11", { ...td11Set(), ...patch, updatedAt: Date.now() })); }
 
-  // ① a time today: how long until it (あと 40 分, まもなく) and, gone by, how long since (15 分過ぎ, red as its time is), next
-  // to its time on the row. Kept up to the minute by itself, the list not drawn again for it
-  function td11LeftWords(at) {
-    const ms = at - Date.now();
-    if (ms > 0) { const m = Math.ceil(ms / 60e3); return m <= 1 ? "まもなく" : `あと ${keepUnits(durText(m))}`; }
-    const m = Math.floor(-ms / 60e3);
-    return m < 1 ? "いま" : `${keepUnits(durText(m))}過ぎ`;
-  }
-  function td11Left(t) {
-    if (t.done || t.due !== todayKey || !isHm(t.time)) return null;
-    const at = dayAt(todayKey, t.time);
-    return el("span", { class: "phrase td-x td11-left" + (at <= Date.now() ? " past" : ""), "data-at": String(at) }, td11LeftWords(at));
-  }
-  function td11TickLeft() {
-    for (const s of document.querySelectorAll(".td11-left[data-at]")) {
-      const at = Number(s.dataset.at), past = at <= Date.now(), w = td11LeftWords(at);
-      if (s.textContent !== w) s.textContent = w;
-      s.classList.toggle("past", past);
-      const time = s.previousElementSibling;
-      if (time?.classList.contains("td-time")) time.classList.toggle("past", past);
-    }
-  }
-  setInterval(td11TickLeft, 15e3);
+  // (① a time today: how long until it (あと 40 分, まもなく) and, gone by, how long since (15 分過ぎ), next to its time on the
+  // row: taken out at the user's call, 2026-12-17, tools/REMOVED.md. Its time is red when gone by, as before)
 
   // ② a row still to do swiped right from where it lies (not one open on its buttons): 完了 shows behind it from its start,
   // full once past a third of the row (120px at most); let go there, it is done, with 元に戻す, and short of it, it goes
@@ -48269,7 +48211,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // at the user's call, 2026-11-21, and ①'s 編集 with ToDo's 集中タイマー. Function declarations and var, as the page may
   // draw before this runs ----------
   var todoTwentyTwo = false;
-  var td22Cmp = null, td22MapPick = null, td22MapOrder = null;
+  var td22Cmp = null;
   // kept with the account (td22): ① the long 休憩's minutes (0: none) and after how many sets, ③ the minutes to focus a day
   // (③'s, unused; none of it changed here since 2026-11-21: 編集's 集中タイマー went)
   const TD22_LONG = [10, 15, 20, 25, 30], TD22_EVERY = [2, 3, 4, 5, 6], TD22_GOAL = [30, 60, 90, 120, 180, 240, 300];
@@ -48487,68 +48429,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return r;
   };
 
-  // ⑦ 寄るところを地図で (その他, with two places and more): the places of the ToDos still to do, those by today (and
-  // きょうやる) first and ticked; moved up and down, この順で経路を開く opens Google マップ from where you are, through
-  // them in that order (歩き・自転車・車), and each its own 地図
-  const TD22_MODES = [["", "おまかせ"], ["walking", "歩き"], ["bicycling", "自転車"], ["driving", "車"]], TD22_MAP_MAX = 10, TD22_MODE_KEY = LS_PREFIX + "td22MapMode";
-  function td22Places() {
-    const out = [], by = new Map();
-    const xs = todos.items.filter((t) => !t.done && typeof t.text === "string" && td5PlaceOf(t) && !tdLater(t) && !tdWaiting(t) && !(todoEight && (td8Some(t) || td8InShelf(t)))).sort(todoOrder);
-    for (const t of xs) {
-      const p = td5PlaceOf(t), k = foldText(p);
-      if (by.has(k)) { by.get(k).ts.push(t); continue; }
-      const x = { k, p, ts: [t] };
-      by.set(k, x); out.push(x);
-    }
-    for (const x of out) x.today = x.ts.some((t) => t.today === todayKey || (isDay(t.due || "") && t.due <= todayKey));
-    return [...out.filter((x) => x.today), ...out.filter((x) => !x.today)];
-  }
-  function td22RouteUrl(ps, mode) {
-    const enc = encodeURIComponent, mid = ps.slice(0, -1);
-    return `https://www.google.com/maps/dir/?api=1&destination=${enc(ps[ps.length - 1])}` + (mid.length ? `&waypoints=${mid.map(enc).join("%7C")}` : "") + (mode ? `&travelmode=${mode}` : "");
-  }
-  function td22MapMove(k, by) {
-    const i = td22MapOrder.indexOf(k), j = i + by;
-    if (i < 0 || j < 0 || j >= td22MapOrder.length) return;
-    [td22MapOrder[i], td22MapOrder[j]] = [td22MapOrder[j], td22MapOrder[i]];
-    renderTdPanel();
-    requestAnimationFrame(() => { const b = $("tdPanelBody")?.querySelector(`[data-map="${CSS.escape(k)}"][data-by="${by}"]`); (b && !b.disabled ? b : $("tdPanelBody")?.querySelector(`[data-map="${CSS.escape(k)}"]`))?.focus(); });
-  }
-  function renderTd22Map() {
-    const body = $("tdPanelBody"), all = td22Places(), by = new Map(all.map((x) => [x.k, x]));
-    if (!all.length) { setChildren(body, el("div", { class: "card empty" }, "場所のあるまだのToDoはありません。ToDoの画面の「場所」に入れると、ここに出ます。")); return; }
-    if (!td22MapPick) td22MapPick = new Set(all.filter((x) => x.today).map((x) => x.k));
-    td22MapOrder = [...(td22MapOrder || []).filter((k) => by.has(k)), ...all.map((x) => x.k).filter((k) => !(td22MapOrder || []).includes(k))];
-    const xs = td22MapOrder.map((k) => by.get(k));
-    const mode = el("select", { id: "td22MapMode" }, TD22_MODES.map(([v, w]) => el("option", { value: v }, w)));
-    const saved = lsJson(TD22_MODE_KEY);
-    mode.value = TD22_MODES.some(([v]) => v && v === saved) ? saved : "";
-    const go = el("a", { class: "btn td22-map-go", id: "td22MapGo", target: "_blank", rel: "noopener noreferrer" }, icon("place", 18), "この順で経路を開く");
-    const say = el("p", { class: "group-foot td22-map-say", id: "td22MapSay" });
-    const sync = () => {
-      const ps = td22MapOrder.filter((k) => td22MapPick.has(k) && by.has(k)).map((k) => by.get(k).p), use = ps.slice(0, TD22_MAP_MAX);
-      if (use.length) { go.href = td22RouteUrl(use, mode.value); go.removeAttribute("aria-disabled"); } else { go.removeAttribute("href"); go.setAttribute("aria-disabled", "true"); }
-      say.textContent = !use.length ? "寄るところにチェックを付けてください。"
-        : `${use.length} か所を、上から順に回ります（いまいる所から）。` + (ps.length > TD22_MAP_MAX ? `${TD22_MAP_MAX} か所までです。` : "") + (use.length > 4 ? "スマホのブラウザでは、途中に寄れるのが3か所までのことがあります。" : "");
-    };
-    mode.addEventListener("change", () => { lsJsonPut(TD22_MODE_KEY, mode.value || null); sync(); });
-    const row = (x, i) => {
-      const box = el("input", { type: "checkbox", class: "td22-map-check", checked: td22MapPick.has(x.k), "aria-label": `「${x.p}」に寄る` });
-      box.addEventListener("change", () => { if (box.checked) td22MapPick.add(x.k); else td22MapPick.delete(x.k); sync(); });
-      const names = x.ts.map((t) => clip(td14Name(t), 24));
-      return el("li", {}, el("label", { class: "td22-map-pick" }, box, el("span", { class: "body" }, el("span", { class: "text" }, x.p),
-          el("span", { class: "sub" }, (x.today ? "きょうまで・" : "") + (names.length > 2 ? `${names.slice(0, 2).join("、")} ほか ${names.length - 2} 件` : names.join("、"))))),
-        el("span", { class: "td22-map-acts" },
-          el("button", { type: "button", class: "td22-map-move", "data-map": x.k, "data-by": "-1", disabled: i === 0, "aria-label": `「${x.p}」を上へ`, onclick: () => td22MapMove(x.k, -1) }, "↑"),
-          el("button", { type: "button", class: "td22-map-move", "data-map": x.k, "data-by": "1", disabled: i === xs.length - 1, "aria-label": `「${x.p}」を下へ`, onclick: () => td22MapMove(x.k, 1) }, "↓"),
-          el("a", { class: "link-btn td22-map-one", href: td5MapUrl(x.p), target: "_blank", rel: "noopener noreferrer", "aria-label": `「${x.p}」を地図で開く` }, "地図")));
-    };
-    setChildren(body, el("p", { class: "group-foot td-panel-lead" }, el("span", { class: "phrase" }, "場所のあるまだのToDoです。"), el("span", { class: "phrase" }, "チェックを付けたところを、上から順に回る経路をGoogleマップで開きます。")),
-      el("ul", { class: "list card td22-map" }, xs.map(row)),
-      el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() }, el("label", { class: "flabel", for: "td22MapMode" }, "移動"), el("div", { class: "ffield" }, mode)),
-      el("div", { class: "td-pick-go td22-map-end" }, go), say);
-    sync();
-  }
+  // (⑦ 寄るところを地図で (その他, with two places and more: the places of the ToDos still to do, この順で経路を開く and each
+  // its own 地図): taken out at the user's call, 2026-12-17, tools/REMOVED.md. The ToDos' places are kept, as words on
+  // their rows. Its 移動 on this device (td22MapMode) stays, unused)
 
   // ⑧ サブタスクを終えた日 (steps[].at): kept as one is checked (on its row, in 1件に集中する画面, in its sheet as it is
   // saved, or bought in ⑤'s list); said on its row's open steps, by its check in the sheet, and in このToDoの歩み
@@ -48690,17 +48573,16 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ⑩ 買い物中は画面を消さない: taken out at the user's call (2026-11-21, tools/REMOVED.md). Its own on this device (td22ShopWake) stays, unused. (ToDo's
   // 編集: ⑩'s, and ①③'s in 集中タイマー, went with them)
 
-  // the panels (④'s and ⑦'s), a row's menu, その他, the guide, ⑥⑨ on a row
+  // the panel (④'s; ⑦'s taken out, 2026-12-17), a row's menu, その他, the guide, ⑥⑨ on a row
   const td22PanelBase = renderTdPanel;
   renderTdPanel = function () {
     if (todoTwentyTwo && sheetEl.open && tdPanel === "cmp22") { renderTd22Cmp(); return; }
-    if (todoTwentyTwo && sheetEl.open && tdPanel === "map22") { renderTd22Map(); return; }
     td22PanelBase();
   };
   const td22HeadBase = syncSheetHead;
   syncSheetHead = function () {
     td22HeadBase();
-    if (todoTwentyTwo && sheetMode() === "tdpanel" && (tdPanel === "cmp22" || tdPanel === "map22")) $("sheetTitle").textContent = tdPanel === "cmp22" ? "くらべて並べる" : "寄るところを地図で";
+    if (todoTwentyTwo && sheetMode() === "tdpanel" && tdPanel === "cmp22") $("sheetTitle").textContent = "くらべて並べる";
   };
   function td22HoldItems(t, item) {
     if (t.done || !todoFour || td4ShopList(t) || !td22ShopLists().length) return null;
@@ -48708,9 +48590,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return ns.length ? [item(ns[0].sid ? `サブタスクを買い物リストに入れる（${ns.length} 件）` : "買い物リストに入れる", () => td22ShopAsk(t))] : null;
   }
   function td22MoreItems(item) {
-    const ps = todoFive ? td22Places() : [];
-    return [td22CmpGroups().length ? item("2つずつくらべて並べる", () => { td22Cmp = null; openTdPanel("cmp22", false); }) : null,
-      ps.length >= 2 ? item(`寄るところを地図で（${ps.length} か所）`, () => { td22MapPick = null; td22MapOrder = null; openTdPanel("map22", false); }) : null];
+    return [td22CmpGroups().length ? item("2つずつくらべて並べる", () => { td22Cmp = null; openTdPanel("cmp22", false); }) : null]; // (⑦ 寄るところを地図で: taken out, 2026-12-17)
   }
   // (its rows for できることの一覧: gone with it, 2026-12-13)
 
@@ -52252,8 +52132,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return out.sort((a, b) => a.at - b.at || a.what.localeCompare(b.what));
   }
   // its tile, 案C (the user's call, 2026-12-10: 「C案で」, of the three put to them): the one going on, else the next to
-  // begin, else one all day, big, with the minutes to it (いま while it goes on) and when it ends; under it the day as a
-  // band from 6:00 (earlier when one begins earlier, or it is earlier now) to 24:00, each with a time a block in its hue
+  // begin, else one all day, big, with いま while it goes on and when it ends (the minutes to it, 「あと ○ 分」, taken out
+  // at the user's call, 2026-12-17, tools/REMOVED.md); under it the day as a band from 6:00 (earlier when one begins earlier, or it is earlier now) to 24:00, each with a time a block in its hue
   // (a ToDo a ring over it), those over faded, the part gone shaded and the minute now a line; under that the others to
   // come, all day ones last, each a mark in its hue (a ToDo's a ring) for the word 予定・バイト・ToDo. Those over are on
   // the band alone. The count 「○件」, いま's own row and each row's kind in words were the list's till then. None left
@@ -52268,7 +52148,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const head = next
       ? el("div", { class: "h3-next" },
         el("div", { class: "h3-next-big" }, el("span", { class: "h3-next-t" }, next.time), el("span", { class: "h3-next-n" }, next.what)),
-        allDay(next) ? null : el("div", { class: "h3-next-sub" }, el("b", {}, going(next) ? "いま" : leftWords(next.at - now)), next.till ? `・${next.till}まで` : null))
+        allDay(next) || !(going(next) || next.till) ? null : el("div", { class: "h3-next-sub" }, going(next) ? el("b", {}, "いま") : null, next.till ? `${going(next) ? "・" : ""}${next.till}まで` : null))
       : el("div", { class: "h3-next" }, el("div", { class: "h3-next-big" }, "このあとはなし"));
     const rest = [...l.filter((x) => x !== next && (going(x) || soon(x))), ...l.filter((x) => x !== next && allDay(x))];
     return tile("h3line", null, null, null, [head, h3Day(l, now),

@@ -2,6 +2,8 @@
 // and of a ToDo's sheet, a day with no other ToDo nor plan shows nothing (「○○は、ほかのToDoも予定もありません」 before) and
 // leaves no gap; a day with other ToDos still shows them (「きょうは ToDo 1 件（30 分）」) as before. 320 wide and dark: the
 // same, no sideways scroll. The ToDos kept; no errors; the real notification server never asked
+// (2026-12-17, the user's call: the whole line under 期限 (「○○は ToDo ○ 件（○分）・予定 ○ 件」) taken out, tools/REMOVED.md.
+// So a day with other ToDos shows nothing there now either; checked so)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -17,13 +19,14 @@ const DATA = () => ({ todos: [
 // against the row's height without it (no gap when they match)
 const look = (p, sel) => p.evaluate((sel) => {
   const due = document.querySelector(sel), f = due?.closest(".ffield"), line = f?.querySelector(".td10-load");
-  if (!line) return { none: true };
+  const words = (document.getElementById("daySheet")?.innerText || "").includes("予定もありません"), side = document.documentElement.scrollWidth - innerWidth;
+  if (!line) return { none: true, due: due?.value, words, side, count: /ToDo\s*\d+\s*件/.test(f?.innerText || "") };
   const h1 = f.getBoundingClientRect().height, next = line.nextSibling, par = line.parentNode;
   line.remove(); const h2 = f.getBoundingClientRect().height; par.insertBefore(line, next);
   return { due: due.value, shown: !line.hidden && getComputedStyle(line).display !== "none", text: line.textContent, gap: h1 - h2,
     words: (document.getElementById("daySheet")?.innerText || "").includes("予定もありません"), side: document.documentElement.scrollWidth - innerWidth };
 }, sel);
-const blank = (s) => !s.none && !s.shown && s.text === "" && s.gap === 0 && !s.words && s.side <= 0;
+const blank = (s) => (s.none ? !s.count : !s.shown && s.text === "" && s.gap === 0) && !s.words && s.side <= 0;
 async function device(b, o = {}) {
   const p = await phone(b, new Date(`${DAY}T12:00:00+09:00`), { deviceScaleFactor: 1, ...o });
   p.real = [];
@@ -47,7 +50,7 @@ const shut = async (p) => { for (let i = 0; i < 3 && (await p.evaluate(() => doc
   // 2. きょう (a ToDo of 30 minutes that day): shown as before
   await quick(p, "#todoQuick", "きょう");
   s = await look(p, "#todoDue");
-  ok(s.due === DAY && s.shown && /^きょうは ToDo 1 件（30\s分）$/.test(s.text) && !s.words, "2. きょう with a ToDo that day: 「きょうは ToDo 1 件（30 分）」 as before", s);
+  ok(s.due === DAY && s.none && blank(s), "2. きょう with a ToDo that day: nothing under 期限 now either (the line taken out, 2026-12-17)", s);
   // 3. あした again: gone again
   await quick(p, "#todoQuick", "あした");
   s = await look(p, "#todoDue");
@@ -57,7 +60,7 @@ const shut = async (p) => { for (let i = 0; i < 3 && (await p.evaluate(() => doc
   // 4. a ToDo's sheet: its day with another ToDo shows it; あした (nothing else) shows nothing, no gap
   await p.click('#todoList [data-edit="b"]'); await wait(p, 800);
   s = await look(p, "#recForm input[type=date]");
-  ok(s.due === "2026-12-15" && s.shown && /^.+は ToDo 1 件$/.test(s.text) && !s.words, "4. a ToDo's sheet: another ToDo that day, shown as before", s);
+  ok(s.due === "2026-12-15" && s.none && blank(s), "4. a ToDo's sheet: another ToDo that day, nothing under 期限 now (taken out, 2026-12-17)", s);
   await quick(p, "#recForm .quick-days", "あした");
   s = await look(p, "#recForm input[type=date]");
   ok(s.due === "2026-12-12" && blank(s), "4. its あした with nothing else: no words, no gap", s);
@@ -72,7 +75,7 @@ const shut = async (p) => { for (let i = 0; i < 3 && (await p.evaluate(() => doc
   ok(s.due === "2026-12-12" && blank(s), "5. 320 wide and dark, あした: nothing, no gap, no sideways scroll", s);
   await quick(q, "#todoQuick", "きょう");
   s = await look(q, "#todoDue");
-  ok(s.shown && /^きょうは ToDo 1 件（30\s分）$/.test(s.text) && s.side <= 0, "5. きょう: shown as before, no sideways scroll", s);
+  ok(s.due === DAY && s.none && blank(s), "5. きょう: nothing now either (taken out, 2026-12-17), no sideways scroll", s);
   await shut(q);
 
   for (const x of all) {
