@@ -3,7 +3,8 @@
 // their line: not there on a phone where no row has been swiped yet, nor anywhere in the page; no room left (きょうやる's card
 // right under the list, as far as on a computer; with no card, the list last). Kept: a row swiped left opens on its buttons,
 // one pressed moving its 期限; a row swiped right and let go, done; 右にスワイプで完了 (off: not done) and ページに出すもの's
-// スワイプの案内 in the gear; the mark on this device that a row had been swiped, as it was. No errors
+// スワイプの案内 in the gear; the mark on this device that a row had been swiped, as it was. No errors. (2026-12-17:
+// ページに出すもの's スワイプの案内 switch taken out too at the user's call, tools/REMOVED.md: ⑤ now finds it gone)
 process.env.URL0 = process.env.URL0 || "http://localhost:8765/";
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -91,14 +92,14 @@ const done = async (p, id) => (await ls(p, "todos")).find((t) => t.id === id)?.d
   ok((await done(p, "a")) && st.includes("「レポートを出す」を完了にしました"), "④ swiped right: done, said", st);
   await p.waitForTimeout(6500);
 
-  // ⑤ the gear: 右にスワイプで完了 (on) and ページに出すもの's スワイプの案内 kept; 右にスワイプで完了 off: still no words, a row
+  // ⑤ the gear: 右にスワイプで完了 (on) kept, ページに出すもの's スワイプの案内 gone (2026-12-17); 右にスワイプで完了 off: still no words, a row
   // swiped right not done
   await p.click("#todoSettings"); await p.waitForTimeout(900);
   const gear = await p.evaluate(() => {
     const on = document.getElementById("td11SwipeOn"), hint = document.getElementById("td9Show_hint");
-    return { on: !!on, onChecked: !!on?.checked, onName: on?.closest("li")?.innerText.trim() || "", hint: !!hint, hintChecked: !!hint?.checked, hintName: hint?.closest("li")?.innerText.trim() || "" };
+    return { on: !!on, onChecked: !!on?.checked, onName: on?.closest("li")?.innerText.trim() || "", hint: !!hint, hintWords: [...document.querySelectorAll("#td9ShowList li")].some((li) => li.innerText.includes("スワイプの案内")) };
   });
-  ok(gear.on && gear.onChecked && gear.onName === "右にスワイプで完了" && gear.hint && gear.hintChecked && gear.hintName === "スワイプの案内", "⑤ 右にスワイプで完了 (on) and スワイプの案内 still in the gear", gear);
+  ok(gear.on && gear.onChecked && gear.onName === "右にスワイプで完了" && !gear.hint && !gear.hintWords, "⑤ 右にスワイプで完了 (on) still in the gear; スワイプの案内's switch not", gear);
   await p.locator("#td11SwipeOn").click({ force: true }); await p.waitForTimeout(400);
   const set = (await ls(p, "settings")).find((x) => x.id === "td11");
   await closeSheet(p);

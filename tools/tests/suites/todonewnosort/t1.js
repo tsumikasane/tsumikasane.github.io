@@ -3,7 +3,8 @@
 // 並べ替えを終える), the ↑↓ on each row while it was on, and Alt+↑↓ in a name; サブタスク's head as with none (no room left
 // for the button). Kept: the rows (check, name, day, ×), サブタスクを追加, Enter for the next, saved in the order written;
 // in the ToDo's own form, 並べ替える as it was (↑↓ in place of the day and ×, 並べ替えを終える, Alt+↑↓, saved in the new
-// order). No errors
+// order). No errors. (2026-12-17: 並べ替える taken out of the ToDo's own form too at the user's call, tools/REMOVED.md: ④ now
+// finds no 並べ替える there, no ↑↓, Alt+↑↓ moving nothing, the rows as with the new ToDo's form, saved in the order they were)
 process.env.URL0 = process.env.URL0 || "http://localhost:8765/";
 const { chromium } = require("playwright");
 const { phone, seed, P } = require("./lib");
@@ -65,25 +66,18 @@ const altKey = async (p, sel, i, key) => { await p.locator(`${sel} .td-step-name
   ok(!!t && (t.steps || []).map((x) => x.text).join() === STEPS.join() && t.steps.every((x) => !x.done), "③ saved with its steps, in the order written", t);
   await p.click("#sheetCancel"); await p.waitForTimeout(600);
 
-  // ④ the ToDo's own form: 並べ替える kept, as it was
+  // ④ the ToDo's own form: no 並べ替える either (2026-12-17), the rows as they were
   await p.click(`#todoList [data-edit="${t.id}"]`); await p.waitForTimeout(800);
   s = await steps(p, "#reSteps");
-  ok(!!s && s.names.join() === STEPS.join() && s.sortShown && s.sortText === "並べ替える" && !s.sorting && s.movesShown === 0 && s.dels === 3, "④ the ToDo's own form: 並べ替える by the head, kept", s);
-  await p.locator("#reSteps .td10-steps-sort").click(); await p.waitForTimeout(300);
-  s = await steps(p, "#reSteps");
-  ok(s.sorting && s.sortText === "並べ替えを終える" && s.movesShown === 3 && s.dels === 0 && s.cals === 0, "④ pressed: ↑↓ on each row in place of its day and ×", s);
-  await p.locator("#reSteps .td10-step-down").first().click(); await p.waitForTimeout(300);
-  s = await steps(p, "#reSteps");
-  ok(s.names.join() === "切符を買う,宿を予約する,荷物をまとめる", "④ ↓ on the first: it goes second", s.names);
-  await p.locator("#reSteps .td10-steps-sort").click(); await p.waitForTimeout(300);
-  s = await steps(p, "#reSteps");
-  ok(!s.sorting && s.sortText === "並べ替える" && s.movesShown === 0 && s.dels === 3, "④ 並べ替えを終える: the rows as ever", s);
+  ok(!!s && s.names.join() === STEPS.join() && s.head === "サブタスク" && !s.sort && !s.sortShown && s.moves === 0 && !s.sorting && s.checks === 3 && s.dels === 3 && s.cals === 3, "④ the ToDo's own form: no 並べ替える by the head, no ↑↓; each row's check, day and × kept", s);
+  ok(!s.words.includes("並べ替え"), "④ 並べ替える, 並べ替えを終える not anywhere in the form", s.words);
   await altKey(p, "#reSteps", 2, "ArrowUp");
+  await altKey(p, "#reSteps", 0, "ArrowDown");
   s = await steps(p, "#reSteps");
-  ok(s.names.join() === "切符を買う,荷物をまとめる,宿を予約する", "④ Alt+↑ in the last name: it goes up one", s.names);
+  ok(s.names.join() === STEPS.join() && s.moves === 0, "④ Alt+↑ and Alt+↓ in a name: the steps stay as they were", s.names);
   await p.click("#recSave"); await p.waitForTimeout(700);
   const t2 = (await ls(p, "todos")).find((x) => x.id === t.id);
-  ok((t2?.steps || []).map((x) => x.text).join() === "切符を買う,荷物をまとめる,宿を予約する", "④ saved in the new order", t2?.steps);
+  ok((t2?.steps || []).map((x) => x.text).join() === STEPS.join(), "④ saved in the order they were", t2?.steps);
   ok(p.errs.length === 0, "no errors on the page", p.errs);
 
   await b.close();

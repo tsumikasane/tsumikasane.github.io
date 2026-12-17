@@ -3685,16 +3685,9 @@ ul.td10-reps > li .body { min-width: 0; }
 .td10-often { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .td10-often-head { width: 100%; font-size: var(--t-foot); color: var(--muted); }
 .td10-often .chip-btn { min-height: 36px; background: var(--fill); box-shadow: none; }
-/* ⑨ the steps put in order: ↑↓ in place of the day and × while 並べ替える is on (the ToDo's own form; off the new ToDo's,
-   2026-12-09, the user's call) */
+/* サブタスク's head (⑨'s 並べ替える by it, and the ↑↓ on the rows: taken out at the user's call, 2026-12-09 and 2026-12-17,
+   tools/REMOVED.md) */
 .td10-steps-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.td10-steps-head .link-btn { min-height: 36px; font-size: var(--t-sub); }
-.td10-step-move { display: none; flex: none; gap: 4px; }
-.td10-sorting .td10-step-move { display: inline-flex; }
-.td10-sorting li .td-step-due, .td10-sorting li .td9-step-cal, .td10-sorting li .td-step-del { display: none; }
-.td10-step-move button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px; background: var(--fill); color: var(--accent); cursor: pointer; }
-.td10-step-move button:disabled { opacity: .35; cursor: default; }
-.td10-step-move .icon { transform: rotate(90deg); }
 /* (the rows kept inside the sheet on a phone: a name's own width had made them wider than it, × past its edge) */
 .td-steps-edit, .td-steps-edit ul { grid-template-columns: minmax(0, 1fr); }
 /* ⑩ the ToDo a plan was made from, in the plan's sheet; the plans made from a ToDo, in its sheet */
@@ -25289,7 +25282,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月17日 16:09"; // ac1bb6ad (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月17日 16:34"; // b17ada39 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -26215,27 +26208,26 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
   }
   // the steps in a ToDo's forms: a row each (its check, its name, ×), サブタスクを追加 under them; 改行 in one makes the
-  // next, Backspace in an empty one takes it away. read() gives those with a name. sort: その10 ⑨'s 並べ替える, in the
-  // ToDo's own form (off the new ToDo's form at the user's call, 2026-12-09, tools/REMOVED.md)
-  function tdStepsEditor(id, steps = [], sort = true) {
+  // next, Backspace in an empty one takes it away. read() gives those with a name. (その10 ⑨'s 並べ替える: off the new
+  // ToDo's form at the user's call, 2026-12-09, and off the ToDo's own form, 2026-12-17, tools/REMOVED.md)
+  function tdStepsEditor(id, steps = []) {
     const list = el("ul", {});
     const add = el("button", { type: "button", class: "btn tint td-step-add" }, icon("plus", 18), "サブタスクを追加"); // (a light green capsule, 2026-12-11)
     const focusIn = (li) => (li?.querySelector(".td-step-name") || add).focus();
     const row = (s) => {
       const name = el("input", { type: "text", class: "td-step-name", value: s.text || "", maxlength: 200, placeholder: "サブタスク", "aria-label": "サブタスクの名前", enterkeyhint: "next" });
       const li = el("li", { "data-step": s.id || uid() }, el("input", { type: "checkbox", class: "td-step-check", checked: !!s.done, "aria-label": "完了" }), name, td9StepDueField(s), // (その9 ⑤)
-        el("button", { type: "button", class: "td-step-del", "aria-label": "このサブタスクを削除", onclick: () => { const to = li.nextElementSibling || li.previousElementSibling; li.remove(); focusIn(to); } }, icon("close", 16)), sort ? td10StepMoves() : null); // (その10 ⑨ ↑↓ while sorting)
+        el("button", { type: "button", class: "td-step-del", "aria-label": "このサブタスクを削除", onclick: () => { const to = li.nextElementSibling || li.previousElementSibling; li.remove(); focusIn(to); } }, icon("close", 16)));
       name.addEventListener("keydown", (ev) => {
         if (ev.isComposing || ev.keyCode === 229) return;
-        if (sort && ev.altKey && (ev.key === "ArrowUp" || ev.key === "ArrowDown")) { ev.preventDefault(); td10StepMove(li, ev.key === "ArrowUp" ? -1 : 1, name); return; } // (その10 ⑨)
         if (ev.key === "Enter") { ev.preventDefault(); const n = row({}); li.after(n); n.querySelector(".td-step-name").focus(); }
         else if (ev.key === "Backspace" && !name.value) { ev.preventDefault(); const to = li.previousElementSibling; li.remove(); focusIn(to); }
       });
       return li;
     };
     add.addEventListener("click", () => { const n = row({}); list.append(n); n.querySelector(".td-step-name").focus(); });
-    const box = el("div", { class: "full td-steps-edit", id, role: "group", "aria-label": "サブタスク" }, // (その10 ⑨ 並べ替える by the head)
-      sort ? td10StepsHead(list) : el("div", { class: "td10-steps-head" }, el("span", { class: "td-edit-head" }, "サブタスク")), list, add);
+    const box = el("div", { class: "full td-steps-edit", id, role: "group", "aria-label": "サブタスク" },
+      el("div", { class: "td10-steps-head" }, el("span", { class: "td-edit-head" }, "サブタスク")), list, add);
     box.fill = (ss) => list.replaceChildren(...(ss || []).filter((s) => s && s.text).map(row));
     box.read = () => [...list.children].map((li) => { const due = li.querySelector(".td-step-due")?.value || ""; return { id: li.dataset.step, text: li.querySelector(".td-step-name").value.trim().slice(0, 200), done: li.querySelector(".td-step-check").checked, ...(isDay(due) ? { due } : {}) }; }).filter((s) => s.text);
     box.addOne = () => add.click();
@@ -26705,7 +26697,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // the new ToDo's form: its rows wired, its steps and photos drawn, and ③⑥ under its name as it is typed
   const tdSyncNew = tdWireMore({ due: $("todoDue"), time: $("todoTime"), timeClear: $("todoTimeClear") }); // (開始日: off the new ToDo's form, 2026-11-30)
   setChildren($("todoMins"), tdMinsOptions(0));
-  const tdNewSteps = tdStepsEditor("todoSteps", [], false); // (その10 ⑨'s 並べ替える, ↑↓ and Alt+↑↓: off this form at the user's call, 2026-12-09, tools/REMOVED.md)
+  const tdNewSteps = tdStepsEditor("todoSteps", []); // (その10 ⑨'s 並べ替える, ↑↓ and Alt+↑↓: off this form at the user's call, 2026-12-09, tools/REMOVED.md)
   $("todoSteps").replaceWith(tdNewSteps);
   const tdNewPhotosBox = tdPhotosEditor("todoPhotos"); // (not shown: 写真 taken out of the forms, the user's call, 2026-11-18)
   $("todoText").addEventListener("input", () => { renderTodoParse(); }); // (いつものセット's chips with it: taken out, 2026-12-03)
@@ -43824,27 +43816,21 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ③ きょうのしめくくり: from the evening (19:00, or 夜のお知らせ's time when it is on), while some of today's are left (due
   // by today, or in きょうやる): how many were done today and what is left; the rest moved to tomorrow at a press (a 期限 to
   // tomorrow, counted as put off; きょうやる to tomorrow's), or looked at one by one (あした・週末・期限なし or この回をとばす・
-  // やめる). Under すべて only; × lets it be till tomorrow
-  const TD7_CLOSE_KEY = LS_PREFIX + "td7Close";
+  // やめる). Under すべて only. (Its ×, 「きょうは出さない」 till tomorrow: taken out at the user's call, 2026-12-17,
+  // tools/REMOVED.md; the day it was last pressed, kept on this device under td7Close, unread)
   const td7CloseFrom = () => (tdEvening().on ? tdEvening().at : "19:00");
   function td7Left() { return todos.items.filter((t) => !t.done && td7Plain(t) && ((isDay(t.due || "") && t.due <= todayKey) || t.today === todayKey) && !tdLater(t) && !tdWaiting(t)).sort(todoOrder); }
   const td7DoneToday = () => todos.items.filter((t) => t.done && !t.cancelled && td7Plain(t) && doneDay(t) === todayKey).length; // (not a checklist's checks)
   function td7CloseCard() {
-    const box = $("td7CloseCard"), left = todoTab || td4Looking() || nowHm() < td7CloseFrom() || lsJson(TD7_CLOSE_KEY)?.day === todayKey ? [] : td7Left();
+    const box = $("td7CloseCard"), left = todoTab || td4Looking() || nowHm() < td7CloseFrom() ? [] : td7Left();
     if (!left.length) { box.hidden = true; box.replaceChildren(); return; }
     const done = td7DoneToday();
-    setChildren(box, el("div", { class: "td-fc-head" }, el("span", { class: "td7-close-mark", "aria-hidden": "true" }, icon("check", 18)), el("h3", { class: "td-fc-title" }, "きょうのしめくくり"),
-        el("button", { type: "button", class: "icon-btn td5-x", "aria-label": "きょうは出さない", onclick: td7CloseAway }, icon("close", 18))),
+    setChildren(box, el("div", { class: "td-fc-head" }, el("span", { class: "td7-close-mark", "aria-hidden": "true" }, icon("check", 18)), el("h3", { class: "td-fc-title" }, "きょうのしめくくり")),
       el("p", { class: "td-fc-text" }, el("span", { class: "phrase" }, done ? `きょうは ${done} 件終えました。` : "きょう終えたものは、まだありません。"), el("span", { class: "phrase" }, `残り ${left.length} 件：`),
         ...left.slice(0, 3).map((t) => el("span", { class: "phrase" }, `「${clip(oneLine(t.text), 14)}」`)), left.length > 3 ? el("span", { class: "phrase" }, `ほか ${left.length - 3} 件`) : null),
       el("div", { class: "td-fc-acts" }, el("button", { type: "button", class: "btn sm", onclick: () => td7ToTomorrow(td7Left()) }, "残りをあしたに回す"),
         el("button", { type: "button", class: "link-btn", "aria-haspopup": "dialog", onclick: (ev) => openTdPanel("close7", ev.detail === 0) }, "1件ずつ見直す")));
     box.hidden = false;
-  }
-  function td7CloseAway() {
-    lsJsonPut(TD7_CLOSE_KEY, { day: todayKey });
-    td7CloseCard();
-    flash("「きょうのしめくくり」は、きょうは出しません", () => { lsJsonPut(TD7_CLOSE_KEY, {}); td7CloseCard(); });
   }
   function td7ToTomorrow(list) {
     const go = list.map((t) => todos.get(t.id)).filter((x) => x && !x.done);
@@ -44712,10 +44698,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // done, 2026-11-21). Their state is var or kept in settings, as the page may be drawn before this part has run ----------
   // ① ページに出すもの: each card over the list shown or not (settings td9Show { off: [keys] }); 1日の目標 by its own count
   // (いまやるなら, by its own switch, taken out at the user's call, 2026-11-24, tools/REMOVED.md; スワイプの案内's line taken out
-  // at the user's call, 2026-12-09, its switch kept till they say, turning nothing on or off)
+  // at the user's call, 2026-12-09, and its switch too, 2026-12-17, tools/REMOVED.md; a saved "hint" in off kept, unread)
   function td9Cards() {
     return [["focus", "きょうやる"], ["week", "今週やる"], ["close", "きょうのしめくくり"],
-      ["rep", "繰り返しの提案"], ["list", "リストの期限"], ["some", "いつかやるの見直し"], ["hint", "スワイプの案内"]];
+      ["rep", "繰り返しの提案"], ["list", "リストの期限"], ["some", "いつかやるの見直し"]];
   }
   function td9Off() { return new Set(settings.get("td9Show")?.off || []); }
   function td9Sync() {
@@ -45057,42 +45043,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑧ 思いついたこと (under 1件に集中する画面, and the bar's ToDo name opening it): taken out at the user's call (2026-11-21, tools/REMOVED.md)
 
-  // ⑨ the steps put in order (the user's call: one added last had to be first): 並べ替える by サブタスク's head (two and
-  // more) puts ↑↓ on each row in place of its day and ×; Alt+↑↓ in a name moves its row too. Saved with the form. In the
-  // ToDo's own form (off the new ToDo's form, all three, at the user's call, 2026-12-09, tools/REMOVED.md)
-  function td10StepMoves() {
-    const btn = (cls, by, ic) => el("button", { type: "button", class: cls, onclick: (ev) => td10StepMove(ev.currentTarget.closest("li"), by, ev.currentTarget) }, icon(ic, 16));
-    return el("span", { class: "td10-step-move" }, btn("td10-step-up", -1, "prev"), btn("td10-step-down", 1, "next"));
-  }
-  function td10StepMove(li, by, keep) {
-    const to = by < 0 ? li?.previousElementSibling : li?.nextElementSibling;
-    if (!li || !to) return;
-    if (by < 0) to.before(li); else to.after(li);
-    keep?.focus();
-    td10StepsSync(li.parentElement);
-  }
-  function td10StepsSync(list) {
-    const box = list?.closest(".td-steps-edit");
-    if (!box) return;
-    const rows = [...list.children], btn = box.querySelector(".td10-steps-sort");
-    rows.forEach((li, i) => {
-      const n = li.querySelector(".td-step-name")?.value.trim() || "サブタスク", up = li.querySelector(".td10-step-up"), dn = li.querySelector(".td10-step-down");
-      if (up) { up.disabled = i === 0; up.setAttribute("aria-label", `「${n}」を上へ`); }
-      if (dn) { dn.disabled = i === rows.length - 1; dn.setAttribute("aria-label", `「${n}」を下へ`); }
-    });
-    if (rows.length < 2) box.classList.remove("td10-sorting");
-    if (btn) { const on = box.classList.contains("td10-sorting"); btn.hidden = rows.length < 2; btn.textContent = on ? "並べ替えを終える" : "並べ替える"; btn.setAttribute("aria-pressed", String(on)); }
-  }
-  function td10StepsHead(list) {
-    const btn = el("button", { type: "button", class: "link-btn td10-steps-sort", "aria-pressed": "false", hidden: true, onclick: () => {
-      const box = list.closest(".td-steps-edit");
-      if (!box) return;
-      box.classList.toggle("td10-sorting");
-      td10StepsSync(list);
-    } }, "並べ替える");
-    new MutationObserver(() => td10StepsSync(list)).observe(list, { childList: true });
-    return el("div", { class: "td10-steps-head" }, el("span", { class: "td-edit-head" }, "サブタスク"), btn);
-  }
+  // (⑨ the steps put in order: 並べ替える by サブタスク's head, ↑↓ on each row while it was on, and Alt+↑↓ in a name: off
+  // the new ToDo's form at the user's call, 2026-12-09, and off the ToDo's own form, 2026-12-17, tools/REMOVED.md. The
+  // steps keep the order they were saved in)
 
   // ⑩ the plans made from a ToDo (この内容で予定を作る, きょうの時間割; 空き時間に入れる till 2026-12-13) keep its id (todoId): the ToDo's
   // row says when the next of them is, its sheet lists them (pressed, the day in the calendar), and the plan's sheet

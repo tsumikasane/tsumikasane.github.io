@@ -151,7 +151,7 @@ async function open(b, when) {
   const errs = [...p.errs];
   await p.context().close();
 
-  // ---- ③ きょうのしめくくり (21:30): the card, あしたに回す, one by one, ×
+  // ---- ③ きょうのしめくくり (21:30): the card, あしたに回す, one by one, no × (2026-12-17)
   const e = await open(b, "2026-11-11T21:30:00+09:00");
   ok(await e.isVisible("#td7CloseCard") && (await txt(e, "#td7CloseCard .td-fc-text")) === "きょう終えたものは、まだありません。残り3件：「資料を読む」「薬を飲む」「メールに返信」", "③ the evening's card (a checklist's checks not counted)", await txt(e, "#td7CloseCard .td-fc-text"));
   const kept3 = await keep(e);
@@ -170,8 +170,8 @@ async function open(b, when) {
   await e.locator('.td7-close-row button[aria-label="「薬を飲む」をやめる"]').click(); await e.waitForTimeout(600);
   ok((await todo(e, "h")).cancelled === true && (await e.$$("#tdPanelBody .td7-close-row")).length === 1, "③ やめる");
   await e.click("#sheetDone"); await e.waitForTimeout(500);
-  await e.click('#td7CloseCard button[aria-label="きょうは出さない"]'); await e.waitForTimeout(400);
-  ok(await e.isHidden("#td7CloseCard") && (await status(e)).includes("「きょうのしめくくり」は、きょうは出しません"), "③ ×: not for today");
+  // (its ×, 「きょうは出さない」: taken out at the user's call, 2026-12-17, tools/REMOVED.md: no × on the card, the card kept)
+  ok(await e.isVisible("#td7CloseCard") && (await e.$$('#td7CloseCard button[aria-label="きょうは出さない"], #td7CloseCard .td5-x')).length === 0, "③ no × (きょうは出さない) on the card; the card kept");
   errs.push(...e.errs);
 
   ok(!errs.length, "no errors", errs);

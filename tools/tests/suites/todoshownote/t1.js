@@ -1,7 +1,8 @@
 // ToDo (the user's call, 2026-12-01): under ページに出すもの in the gear, 「オフにしたものは、ToDoのページに出ません。1日の目標は
 // 「1日の目標」で決めます。」 taken out: not there, its foot hidden (no gap left: ToDoの画面に出す欄 as far under it as under
-// another card). Kept: a switch for each card (all on at first); スワイプの案内 off, kept, its card not on the page; on, back;
-// 1日の目標 in the gear. No errors
+// another card). Kept: a switch for each card (all on at first); いつかやるの見直し off, kept, its card not on the page; on, back;
+// 1日の目標 in the gear. No errors. (2026-12-17: スワイプの案内's switch taken out at the user's call, tools/REMOVED.md, so
+// not among them; いつかやるの見直し's switched in its place)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -35,19 +36,19 @@ const look = (p) => p.evaluate(() => {
   await p.click("#todoSettings"); await p.waitForTimeout(900);
   let s = await look(p);
   const names = s.rows.map((r) => r[0]);
-  ok(s.head === "ページに出すもの" && ["きょうやる", "今週やる", "スワイプの案内"].every((w) => names.includes(w)) && s.rows.every((r) => r[1]), "1a. ページに出すもの, a switch for each card (all on at first) still there", { head: s.head, rows: s.rows });
+  ok(s.head === "ページに出すもの" && ["きょうやる", "今週やる", "いつかやるの見直し"].every((w) => names.includes(w)) && !names.includes("スワイプの案内") && s.rows.every((r) => r[1]), "1a. ページに出すもの, a switch for each card (all on at first) still there", { head: s.head, rows: s.rows });
   ok(GONE.every((w) => !s.text.includes(w)) && s.foot && s.foot.hidden && !s.foot.shown && s.foot.text === "", "1b. no 「オフにしたものは、ToDoのページに出ません。1日の目標は「1日の目標」で決めます。」, its foot hidden", { foot: s.foot, found: GONE.filter((w) => s.text.includes(w)) });
   ok(s.next === "H3:ToDoの画面に出す欄" && s.ref && s.gap === s.ref.gap, "1c. ToDoの画面に出す欄 under it, as far as under another card", { next: s.next, gap: s.gap, ref: s.ref });
   ok(s.heads.includes("1日の目標"), "1d. 1日の目標 still in the gear", s.heads);
   await p.locator("#td9ShowList").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/todoshownote.png" });
-  // 2. スワイプの案内 off: kept, not on the page; on, back
-  await p.locator("#td9Show_hint").click({ force: true }); await p.waitForTimeout(400);
-  const set = (await ls(p, "settings")).find((x) => x.id === "td9Show"), offHint = await p.evaluate(() => document.getElementById("sec-todo").classList.contains("h9-hint"));
-  await p.locator("#td9Show_hint").click({ force: true }); await p.waitForTimeout(400);
-  const onHint = await p.evaluate(() => !document.getElementById("sec-todo").classList.contains("h9-hint"));
+  // 2. いつかやるの見直し off: kept, not on the page; on, back
+  await p.locator("#td9Show_some").click({ force: true }); await p.waitForTimeout(400);
+  const set = (await ls(p, "settings")).find((x) => x.id === "td9Show"), offHint = await p.evaluate(() => document.getElementById("sec-todo").classList.contains("h9-some"));
+  await p.locator("#td9Show_some").click({ force: true }); await p.waitForTimeout(400);
+  const onHint = await p.evaluate(() => !document.getElementById("sec-todo").classList.contains("h9-some"));
   s = await look(p);
-  ok((set?.off || []).includes("hint") && offHint && onHint && GONE.every((w) => !s.text.includes(w)), "2. スワイプの案内 off: kept, not on the page; on: back; still no words", { off: set?.off, offHint, onHint });
+  ok((set?.off || []).includes("some") && offHint && onHint && GONE.every((w) => !s.text.includes(w)), "2. いつかやるの見直し off: kept, not on the page; on: back; still no words", { off: set?.off, offHint, onHint });
   await closeSheet(p);
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
