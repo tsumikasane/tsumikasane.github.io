@@ -25082,7 +25082,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月18日 8:21"; // 367af5fa (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月18日 8:28"; // bde1ee91 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -59463,7 +59463,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ⑧ この回の交通費と場所: a shift's own fare (empty: the job's; 0: none), and where it is (ほかの店舗・会場)
   function bt12Fare(x, job) { return job.fareMode === "month" ? 0 : x && x.fare != null && x.fare !== "" && Number.isFinite(Number(x.fare)) ? Math.max(0, Number(x.fare)) : num(job.fare); }
   function bt12EditRows(x) {
-    return [...recRow("交通費", bt12NumZero("reShiftFare", x.fare), { opt: true, unit: "円（この回）" }),
+    // (its 「（この回）」 after 円 taken out at the user's call, 2026-12-18, tools/REMOVED.md)
+    return [...recRow("交通費", bt12NumZero("reShiftFare", x.fare), { opt: true, unit: "円" }),
       el("input", { type: "text", id: "reShiftPlace", class: "full", value: x.place || "", placeholder: "場所", "aria-label": "この回の場所", maxlength: 60 })];
   }
   function bt12NumZero(id, v) { return el("input", { type: "number", id, value: v != null && v !== "" && Number.isFinite(Number(v)) ? String(v) : "", min: 0, max: 100000, step: 1, inputmode: "numeric", placeholder: "いつも" }); }

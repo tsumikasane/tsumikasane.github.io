@@ -1,5 +1,5 @@
 // バイト 勤務を編集 (the user's call, 2026-12-18: 「勤務の編集の「（1回）」の文言を削除して」): 日給's unit is 「円」 now, without
-// 「（1回）」 (the words only). Kept: 日給 itself (put in, saved, shown again), 時給's 「円」, 交通費's 「円（この回）」, the unit on the
+// 「（1回）」 (the words only). Kept: 日給 itself (put in, saved, shown again), 時給's 「円」, 交通費 (its unit 「円」 since its 「（この回）」 went too, 2026-12-18), the unit on the
 // 日給 row's line right of its box. この日に勤務を入れる (シフトを追加) the same. 320 wide and dark: nothing out sideways. No errors;
 // the real notification server never asked. The shifts, the job and the amounts are made up
 const { chromium } = require("playwright");
@@ -38,15 +38,15 @@ const look = (p) => p.evaluate(() => {
     out: [...f.querySelectorAll("*")].filter((x) => { const r = x.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1); }).length,
     side: document.documentElement.scrollWidth - document.documentElement.clientWidth };
 });
-const plain = (s) => s.day === "円" && !s.once && s.wage === "円" && s.fare === "円（この回）" && s.line && s.out === 0 && s.side <= 0;
+const plain = (s) => s.day === "円" && !s.once && s.wage === "円" && s.fare === "円" && s.line && s.out === 0 && s.side <= 0;
 (async () => {
   const b = await chromium.launch();
   const all = [];
-  // 1. 勤務を編集: 日給's unit 「円」, no 「（1回）」; 時給's 「円」 and 交通費's 「円（この回）」 kept
+  // 1. 勤務を編集: 日給's unit 「円」, no 「（1回）」; 時給's 「円」 and 交通費's 「円」 kept
   let p = await open(b); all.push(p);
   await openShift(p);
   let s = await look(p);
-  ok(plain(s) && s.value === "", "1. 勤務を編集: 日給 reads 「円」 (no 「（1回）」), 時給 「円」 and 交通費 「円（この回）」 kept", s);
+  ok(plain(s) && s.value === "", "1. 勤務を編集: 日給 reads 「円」 (no 「（1回）」), 時給 「円」 and 交通費 「円」 kept", s);
   // 2. 日給 put in and saved, shown again when opened
   await p.fill("#reShiftDayPay", "8000"); await p.click("#recSave"); await p.waitForTimeout(700);
   const a = (await shiftsOf(p)).find((x) => x.id === "a");
