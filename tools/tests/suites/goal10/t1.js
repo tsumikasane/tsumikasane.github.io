@@ -63,20 +63,8 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(await noUndo(p), "⑦ said, with no 元に戻す");
   // ⑩ 表（CSV）で書き出す: taken out at the user's call (2026-12-05, tools/REMOVED.md): no button, nor the words under it
   ok(await p.evaluate(() => !document.getElementById("mCsv") && !document.getElementById("daySheet").innerText.includes("表（CSV）で書き出す") && !document.getElementById("daySheet").innerText.includes("表計算のアプリで開ける形")), "⑩ 表（CSV）で書き出す: taken out (2026-12-05)");
-  // ① 見直し
-  await p.click("#mReviewOpen"); await p.waitForTimeout(500);
-  t = await txt(p, "#mReview");
-  ok(t.replace(/\s/g, "").startsWith("この1週間進めたマス5達成したマス2取り組んだ時間1時間35分"), "① the week's figures", t);
-  await p.fill("#mReviewText", "よかったこと：毎日続いた\n課題：\n次にやること：模試"); await p.waitForTimeout(100);
-  const picks = p.locator("#mReview .rv-picks .chip-btn");
-  const n1 = (await picks.nth(0).textContent()).trim(), n2 = (await picks.nth(1).textContent()).trim();
-  await picks.nth(0).click(); await picks.nth(1).click(); await p.waitForTimeout(200);
-  await p.click("#mReviewDone"); await p.waitForTimeout(600);
-  g = await goal(p, "g1");
-  const nowNames = []; (function walk(cs) { for (const c of cs || []) { if (!c) continue; if (c.now) nowNames.push(c.t); walk(c.c); } })(g.mandala);
-  ok(num(g.reviewedAt) > 0 && g.notes.some((n) => n.text === "よかったこと：毎日続いた\n課題：\n次にやること：模試") && nowNames.includes(n1) && nowNames.includes(n2), "① kept: when, the ふりかえり, next week's cells in いまやる", { nowNames, n1, n2 });
-  ok((await status(p)).includes("見直しをしました（ふりかえりに書きました）。2マスをいまやるに入れました"), "① said", await status(p));
-  ok(await noUndo(p), "① said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
+  // ① 見直しをする（この1週間）: taken out at the user's call (2026-12-17, tools/REMOVED.md): no card, nor its chip; the goal's data kept
+  ok(await p.evaluate(() => !document.getElementById("mReviewCard") && !document.getElementById("mReviewOpen") && !document.getElementById("mReview") && !/見直しをする|前回の見直し|見直しから/.test(document.getElementById("daySheet").innerText)), "① 見直し: taken out (2026-12-17)");
   await done(p);
 
   ok(!p.errs.length, "no errors", p.errs);

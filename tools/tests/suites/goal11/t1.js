@@ -27,13 +27,10 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(t.startsWith("目標のつながり 2 件") && t.includes("社会人になるまでに") && t.includes("↳ マス「英語」 📚 TOEIC 800点".replace("📚 ", "")) && t.includes("→ 達成したら次に ハーフマラソンを走る 12/1から"), "⑨ the goals joined", t);
   // ④ 進行中の目標を画像で保存: taken out at the user's call (2026-11-21, tools/REMOVED.md)
   ok(!(await p.$("#goalImgSave")) && !(await p.$("#goalImgRow")), "④ (taken out) no 進行中の目標を画像で保存");
-  // ⑧ 期限のお知らせを増やす: 1か月前 and 当日
+  // ⑧ 期限のお知らせを増やす: taken out at the user's call (2026-12-17, tools/REMOVED.md), with the deadline's notifications
   await p.click("#goalSettings"); await p.waitForTimeout(600);
-  await p.locator("#goalDueMore .chip-btn", { hasText: "1か月前" }).click(); await p.waitForTimeout(300);
-  await p.locator("#goalDueMore .chip-btn", { hasText: "当日" }).click(); await p.waitForTimeout(300);
-  ok(JSON.stringify((await ls(p, "settings")).find((x) => x.id === "goalDueMore")?.days) === "[30,0]", "⑧ kept");
-  const al = (await W(p, "alarms", await nows(p))).find((a) => a.tag === "goal:g3:30");
-  ok(al && new Date(al.at).toISOString() === "2026-12-01T00:00:00.000Z" && al.body === "目標の期限まで、あと30日です（12/31・いま 33%）", "⑧ a month before, 9:00", al);
+  ok(!(await p.$("#goalDueMore")) && !(await txt(p, "#goalSetGroup")).includes("期限のお知らせを増やす"), "⑧ (taken out) no 期限のお知らせを増やす in 設定");
+  ok(!(await W(p, "alarms", await nows(p))).some((a) => /^goal:/.test(a.tag)), "⑧ (taken out) no notifications for the deadline");
   // ⑥ 2回押す: taken out at the user's call (2026-11-21): no switch; one turned on before, on this device, read by nothing
   ok(!(await p.$("#goalUn2")) && !(await txt(p, "#goalSetGroup")).includes("2回押す"), "⑥ (taken out) no switch in 設定");
   await p.evaluate(() => localStorage.setItem("tsumikasane:goalUncheck2", "on"));

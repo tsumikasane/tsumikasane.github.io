@@ -39,7 +39,7 @@ const look = (p) => p.evaluate(() => {
   ok(s.showHead === "目標のページに出すもの" && ["いまやる", "きょうのマス", "次の一歩", "期限が近いマス"].every((w) => names.includes(w)) && s.shows.every((x) => x[1]), "1a. 目標のページに出すもの and its switches (all on) still there", { head: s.showHead, shows: s.shows });
   ok(s.tabHead === "タブの数" && s.tabOn && b0 === "2", "1b. タブの数 and 目標のタブに数を出す (on) still there, the number over 目標's icon (2)", { head: s.tabHead, on: s.tabOn, badge: b0 });
   ok(GONE.every((w) => !s.text.includes(w)), "1c. neither 「オフにしたものは、目標のページに出しません。…」 nor 「期限がきょうか過ぎたマスの数です。…」", GONE.filter((w) => s.text.includes(w)));
-  ok(s.afterShow === "H3:カードの並び順" && s.afterTab === "H3:期限のお知らせを増やす" && s.ref && s.gapShow === s.ref.gap && s.gapTab === s.ref.gap, "1d. カードの並び順 and 期限のお知らせを増やす under them, each as far as under another card", { afterShow: s.afterShow, gapShow: s.gapShow, afterTab: s.afterTab, gapTab: s.gapTab, ref: s.ref });
+  ok(s.afterShow === "H3:カードの並び順" && s.afterTab === null && s.ref && s.gapShow === s.ref.gap, "1d. カードの並び順 under it, as far as under another card; nothing under タブの数 (期限のお知らせを増やす taken out, 2026-12-17)", { afterShow: s.afterShow, gapShow: s.gapShow, afterTab: s.afterTab, gapTab: s.gapTab, ref: s.ref });
   await p.locator("#goalShowList").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/goalsetnote.png" });
   // 2. いまやる off: its card gone from the page; on again

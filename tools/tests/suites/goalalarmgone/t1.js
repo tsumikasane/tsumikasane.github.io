@@ -6,6 +6,9 @@
 // come here; why they can't come here (通知が許可されていません。…) still said alone, without the words; the calendar's
 // 「この端末で通知を受け取る」 still there; the goal added as typed, 分割 and its − ＋. 320 wide and dark: the same, no
 // sideways scroll; no errors; the real notification server never asked. (The values here are made up)
+// 2026-12-17 (the user's call, 「79、80、81をお願い」, tools/REMOVED.md): the notifications themselves taken out since, a goal's
+// 期限の通知 (7日前・前日) with them, and the line with them (why they can't come here): no line, whether this device gets the
+// notifications or not, or they are not allowed; none of 期限の通知 sent. The goal's 期限 kept
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -21,7 +24,7 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
 const sheet = (p) => p.evaluate((src) => {
   const v = document.getElementById("goalView"), vis = (x) => !!x && x.getClientRects().length > 0, foot = document.getElementById("goalAlarmFoot"), form = document.getElementById("goalForm");
   const after = []; for (let n = form.nextElementSibling; n; n = n.nextElementSibling) if (vis(n)) after.push(n.id || n.className);
-  return { said: v.innerText.match(new RegExp(src))?.[0] ?? null, foot: { shown: vis(foot), hidden: foot.hidden, text: foot.textContent }, after,
+  return { said: v.innerText.match(new RegExp(src))?.[0] ?? null, foot: foot ? { shown: vis(foot), hidden: foot.hidden, text: foot.textContent } : null, after,
     split: ["goalSplitLabel", "goalSplitMinus", "goalSplitPlus"].every((id) => vis(document.getElementById(id))) ? document.getElementById("goalSplitValue").textContent : null,
     form: vis(document.getElementById("goalTitle")) && vis(document.getElementById("goalSave")) };
 }, GONE.source);
@@ -55,13 +58,13 @@ async function device(b, mode, o = {}) {
   const p = await device(b, "off");
   await p.click("#goalAdd"); await wait(p, 800);
   let s = await sheet(p);
-  ok(!s.said && s.foot.hidden && !s.foot.shown && s.foot.text === "", "1. off: no 「期限の1週間前と前日の朝9時に、通知でお知らせします。この端末に届けるには、…」, the line hidden", s);
+  ok(!s.said && s.foot === null, "1. off: no 「期限の1週間前と前日の朝9時に、通知でお知らせします。この端末に届けるには、…」, no line (taken out, 2026-12-17)", s);
   ok(!s.after.length && s.split === "2回" && s.form, "1. no room left (nothing shown after the form); 分割 2回 and its − ＋, the name's field and 追加 there", s);
   // 追加 with a 期限: added as typed
   await p.fill("#goalTitle", "例の新しい目標"); await p.fill("#goalCriterion", "例の基準 5回");
   await p.fill("#goalDeadline", "2026-12-25"); await p.dispatchEvent("#goalDeadline", "change"); await wait(p, 300);
   s = await sheet(p);
-  ok(!s.said && !s.foot.shown, "1. typed in: still none of it", s);
+  ok(!s.said && s.foot === null, "1. typed in: still none of it", s);
   await p.click("#goalSave"); await wait(p, 1200);
   let gs = await ls(p, "goals");
   const ng = gs.find((g) => g.title === "例の新しい目標");
@@ -73,34 +76,35 @@ async function device(b, mode, o = {}) {
   ok(btn, "1. the calendar's 「この端末で通知を受け取る」 still there");
   ok(!p.errs.length && !p.real.length, "1. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
-  // 2. this device getting them: the line hidden as before; a goal with a 期限 put in, its 期限の通知 sent as before
+  // 2. this device getting them: no line; a goal with a 期限 put in, its 期限 kept, no 期限の通知 sent (taken out, 2026-12-17)
   const q = await device(b, "on");
   await q.click("#goalAdd"); await wait(q, 800);
   s = await sheet(q);
-  ok(!s.said && s.foot.hidden && !s.foot.shown && !s.after.length, "2. on: none of it, the line hidden as before", s);
+  ok(!s.said && s.foot === null && !s.after.length, "2. on: none of it, no line", s);
   await q.fill("#goalTitle", "例の新しい目標"); await q.fill("#goalCriterion", "例の基準 5回");
   await q.fill("#goalDeadline", "2026-12-25"); await q.dispatchEvent("#goalDeadline", "change"); await wait(q, 300);
+  await q.click("#goalSave"); await wait(q, 1500);
+  // (as the app is open again: all its alarms sent afresh)
   q.sent.length = 0;
-  await q.click("#goalSave"); await wait(q, 3500);
-  const id = (await ls(q, "goals")).find((g) => g.title === "例の新しい目標")?.id;
-  const alarms = q.sent.filter((x) => x.method === "PUT").flatMap((x) => { try { return JSON.parse(x.body).alarms || []; } catch { return []; } });
-  const a7 = alarms.find((a) => a.tag === `goal:${id}:7`), a1 = alarms.find((a) => a.tag === `goal:${id}:1`);
-  ok(!!id && a7 && a7.at === T("2026-12-18", 9) && a7.body === "目標の期限まで、あと7日です（12/25）" && a1 && a1.at === T("2026-12-24", 9) && a1.body === "目標の期限は、あしたです（12/25）",
-    "2. its 期限の通知 sent as before: 12/18 9:00 「目標の期限まで、あと7日です（12/25）」, 12/24 9:00 「目標の期限は、あしたです（12/25）」", { id, a7, a1, n: alarms.length });
+  await q.evaluate((P) => localStorage.setItem(P + "push", JSON.stringify({ id: "dev1", endpoint: "https://web.push.apple.com/x" })), P);
+  await q.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); await wait(q, 3500);
+  const ng2 = (await ls(q, "goals")).find((g) => g.title === "例の新しい目標");
+  const puts = q.sent.filter((x) => x.method === "PUT"), alarms = puts.flatMap((x) => { try { return JSON.parse(x.body).alarms || []; } catch { return []; } });
+  ok(ng2?.deadline === "2026-12-25" && puts.length > 0 && !alarms.some((a) => /^goal:/.test(a.tag)), "2. the goal's 期限 kept; sent, with none of 期限の通知 (「目標の期限まで、あと7日です」「目標の期限は、あしたです」: taken out, 2026-12-17)", { ng2, puts: puts.length, tags: alarms.map((a) => a.tag) });
   ok(!q.errs.length && !q.real.length, "2. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 
-  // 3. not allowed: why still said alone (通知が許可されていません。…), without the words
+  // 3. not allowed: no line either (taken out with the notifications, 2026-12-17)
   const r = await device(b, "denied");
   await r.click("#goalAdd"); await wait(r, 800);
   s = await sheet(r);
-  ok(!s.said && s.foot.shown && /^通知が許可されていません。/.test(s.foot.text) && !GONE.test(s.foot.text), "3. denied: 「通知が許可されていません。…」 alone, none of the words", s);
+  ok(!s.said && s.foot === null && !s.after.length, "3. denied: no line (「通知が許可されていません。…」 taken out with the notifications, 2026-12-17), none of the words", s);
   ok(!r.errs.length && !r.real.length, "3. no page errors, the real notification server never asked", { errs: r.errs, real: r.real });
 
   // 4. 320 wide and dark, not getting them yet: the same, no sideways scroll
   const w = await device(b, "off", { viewport: { width: 320, height: 700 }, colorScheme: "dark" });
   await w.click("#goalAdd"); await wait(w, 800);
   s = await sheet(w);
-  ok(!s.said && !s.foot.shown && !s.after.length && s.split === "2回" && (await side(w)) <= 0, "4. 320 wide, dark: none of it, no room left, no sideways scroll", { s, side: await side(w) });
+  ok(!s.said && s.foot === null && !s.after.length && s.split === "2回" && (await side(w)) <= 0, "4. 320 wide, dark: none of it, no room left, no sideways scroll", { s, side: await side(w) });
   ok(!w.errs.length && !w.real.length, "4. no page errors, the real notification server never asked", { errs: w.errs, real: w.real });
 
   await b.close();

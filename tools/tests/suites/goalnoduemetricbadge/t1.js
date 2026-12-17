@@ -4,7 +4,8 @@
 // it came and 「・NEW」, 「手に入れました」, and for one not yet, how to get it. No room left where they were. Kept: the switch and
 // 時刻, the 数値's name, 「目標 ○」 and where to record, 「いま ○」 once recorded, each badge's icon, name, the count and the
 // colour of those got, and what VoiceOver reads. Nothing out sideways at 320 wide; no errors; the real notification server
-// never asked. The goals are made up
+// never asked. The goals are made up. 2026-12-17 (the user's call, 「79、80、81をお願い」): マスの期限のお知らせ taken out since,
+// the whole of it (the switch and 時刻 too)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -29,7 +30,7 @@ async function device(b, data, width = 393) {
   await seed(p, data, "goal"); await wait(p, 1000);
   return p;
 }
-const due = (p) => p.evaluate(() => { const f = document.getElementById("goalDueFoot"); return { hidden: f.hidden, shown: !!f.offsetParent, text: f.textContent, on: document.getElementById("goalDueOn").checked, at: !!document.getElementById("goalDueAt"), head: document.getElementById("goalDueForm").previousElementSibling?.textContent }; });
+// (マスの期限のお知らせ: taken out since, 2026-12-17)
 const metric = (p) => p.evaluate(() => { const b = document.getElementById("mMetric"); return { text: b.innerText.replace(/\s+/g, " ").trim(), read: b.querySelector(".m-metric-read")?.textContent ?? null, input: !!b.querySelector(".m-metric-add input.m-cnt-in"), head: b.querySelector(".m-metric-head")?.innerText.replace(/\s+/g, " ").trim() }; });
 const badges = (p) => p.evaluate(() => [...document.querySelectorAll("#goalBadges .g13-badge")].map((li) => {
   const name = li.querySelector(".g13-name"), seen = [...li.children].filter((c) => !c.classList.contains("sr-only")).map((c) => c.textContent).join("");
@@ -37,17 +38,13 @@ const badges = (p) => p.evaluate(() => [...document.querySelectorAll("#goalBadge
 }));
 (async () => {
   const b = await chromium.launch();
-  // 1. 設定, マスの期限のお知らせ off: no words, the line hidden; the switch and 時刻 kept, saved as before
+  // 1. 設定: マスの期限のお知らせ taken out since, the whole of it (the user's call 2026-12-17, tools/REMOVED.md): no heading, no
+  // switch, no 時刻, none of its words; マスを押したとき first
   let p = await device(b, { goals: [GOAL({ name: "例の数値", unit: "点", target: 80, log: [] }), DONE] });
   await p.click("#goalSettings"); await wait(p, 800);
-  if ((await due(p)).on) { await p.locator("#goalDueOn").click({ force: true }); await wait(p, 600); }
-  let d = await due(p);
-  let set = (await ls(p, "settings")).find((x) => x.id === "goalCellDue");
-  ok(!d.on && set?.on === false && d.hidden && !d.shown && d.text === "" && !(await page(p)).includes(OFF), "1. お知らせ off: no 「オンにすると、…」, the line hidden", { d, set });
-  ok(d.head === "マスの期限のお知らせ" && d.at && (await p.isVisible("#goalDueOn")) && (await p.isVisible("#goalTapHead")), "1. its heading, お知らせ and 時刻 kept; マスを押したとき still under it", d);
-  await p.locator("#goalDueOn").click({ force: true }); await wait(p, 600);
-  d = await due(p); set = (await ls(p, "settings")).find((x) => x.id === "goalCellDue");
-  ok(d.on && set?.on === true && !d.text.includes(OFF), "1. on again: saved, and the off words still not said", { d, set });
+  const heads = await p.evaluate(() => [...document.querySelectorAll("#goalSetGroup h3.group-head")].filter((h) => h.getClientRects().length).map((h) => h.textContent.trim()));
+  ok(!(await p.$("#goalDueForm")) && !(await p.$("#goalDueOn")) && !(await p.$("#goalDueAt")) && !(await p.$("#goalDueFoot")) && !(await page(p)).includes(OFF) && !heads.includes("マスの期限のお知らせ"), "1. マスの期限のお知らせ: taken out (2026-12-17), none of its words", heads);
+  ok(heads[0] === "マスを押したとき" && (await p.isVisible("#goalTapHead")), "1. マスを押したとき first", heads);
   await p.keyboard.press("Escape"); await wait(p, 700);
 
   // 2. バッジ: names alone, no words under them, no room left; the count, the colour of those got and what VoiceOver reads kept

@@ -76,11 +76,9 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(!(await shown(p, "mOne")), "② おわる");
   await done(p);
 
-  // ④ これから届くお知らせ, ⑩ words of the user's own
+  // ④ これから届くお知らせ: taken out at the user's call (2026-12-17, tools/REMOVED.md); ⑩ words of the user's own
   await p.click("#goalSettings"); await p.waitForTimeout(700);
-  const up = await p.$$eval("#goalUpcoming li", (xs) => xs.map((x) => x.innerText.replace(/\s+/g, " ").trim()));
-  const ups = (await W(p, "alarms", await p.evaluate(() => Date.now()))).filter((a) => /^goal[:-]/.test(a.tag)).slice(0, 8);
-  ok(up.length === ups.length && up.length >= 2 && up.every((x, i) => x.includes(ups[i].title)) && !up.some((x) => /見直し/.test(x)) && !(await txt(p, "#goalUpcomingFoot")).includes("見直し"), "④ the goals' notifications to come, in order (no 見直し: 見直しのお知らせ taken out, 2026-12-09)", up.slice(0, 6));
+  ok(!(await p.$("#goalUpcoming")) && !(await p.$("#goalUpcomingFoot")) && !(await txt(p, "#goalSetGroup")).includes("これから届くお知らせ"), "④ (taken out) no これから届くお知らせ in 設定");
   ok(!(await p.$("#goalWordsText")), "⑩ no words to write in 設定 (taken out)");
   await done(p);
 

@@ -7,6 +7,9 @@
 // nothing above it, as high as 日記's 設定 starts at its first heading. Kept, working as before: マスの期限のお知らせ (turned
 // off and on again, kept), 期限のお知らせを増やす (3日前 picked and taken off again, kept), 目標の期限のお知らせ in the list
 // sent. Dark and 320 wide: the same, no sideways scroll. The goal as it was; no errors; the real notification server never asked
+// 2026-12-17 (the user's call, 「79、80、81をお願い」, tools/REMOVED.md): マスの期限のお知らせ, 期限のお知らせを増やす and これから届く
+// お知らせ taken out since, and 目標の期限のお知らせ with them: none of them in the gear, none of 期限の通知 in the list sent; the
+// sheet starts at マスを押したとき now, nothing above it
 const { chromium } = require("playwright");
 const { P, URL0, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -64,37 +67,18 @@ const go = async (p, hash) => { await p.goto(URL0 + "#" + hash); await p.reload(
   await p.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   for (let i = 0; i < 32 && !p.sent.length; i++) await wait(p, 250);
   const all = p.sent.flat().filter(Boolean), rev = all.filter((a) => String(a.tag || "").startsWith("goal-review") || String(a.title || "").includes("見直し"));
-  ok(p.sent.length > 0 && !rev.length && all.some((a) => /^goal:g1:/.test(String(a.tag || ""))), "1. its record on (水曜日 21:00): the list sent has no 見直し; 目標の期限のお知らせ in it", { sends: p.sent.length, tags: all.map((a) => a.tag).slice(0, 8), rev });
+  ok(p.sent.length > 0 && !rev.length && !all.some((a) => /^goal:/.test(String(a.tag || ""))), "1. its record on (水曜日 21:00): the list sent has no 見直し; nor 目標の期限のお知らせ (taken out, 2026-12-17)", { sends: p.sent.length, tags: all.map((a) => a.tag).slice(0, 8), rev });
 
-  // 2. 目標's 設定: no 見直しのお知らせ, nor its お知らせ, 曜日, 時刻 and words; マスの期限のお知らせ first, nothing above it
+  // 2. 目標's 設定: no 見直しのお知らせ, nor its お知らせ, 曜日, 時刻 and words; マスを押したとき first (2026-12-17), nothing above it
   await p.click("#goalSettings"); await wait(p, 800);
   const g = await look(p, "goalSetGroup", GONE);
   ok(g.open && !g.els && !g.heads.includes("見直しのお知らせ") && !g.words.length, "2a. 目標's 設定: no 見直しのお知らせ (お知らせ, 曜日, 時刻), nothing of 見直し", g);
-  ok(g.first === "h3.group-head｜マスの期限のお知らせ" && g.above === 0 && g.heads[0] === "マスの期限のお知らせ", "2b. マスの期限のお知らせ first, nothing above it", g);
+  ok(g.first === "h3.group-head｜マスを押したとき" && g.above === 0 && g.heads[0] === "マスを押したとき", "2b. マスを押したとき first (マスの期限のお知らせ taken out, 2026-12-17), nothing above it", g);
   const kept = await setting(p, "goalReview");
   ok(kept?.on === true && kept.wd === 3 && kept.at === "21:00" && kept.updatedAt === REVIEW.updatedAt, "2c. its record left as it was", kept);
 
-  // 3. これから届くお知らせ: no 見直し in it, nor in its words
-  const up = await p.evaluate(() => ({ items: [...document.querySelectorAll("#goalUpcoming li")].map((x) => x.innerText.replace(/\s+/g, " ").trim()), foot: document.getElementById("goalUpcomingFoot").textContent }));
-  ok(up.items.length >= 1 && up.items.every((x) => !x.includes("見直し")) && up.foot === "期限・マスの期限など、オンにしている目標のお知らせが、この順に届きます。", "3. これから届くお知らせ: no 見直し, its words without it", up);
-
-  // 4. マスの期限のお知らせ, as before: off, then on again, kept
-  await p.locator("#goalDueForm").scrollIntoViewIfNeeded(); await wait(p, 200);
-  await p.locator("#goalDueOn").click({ force: true }); await wait(p, 400);
-  const d1 = await setting(p, "goalCellDue");
-  await p.locator("#goalDueOn").click({ force: true }); await wait(p, 400);
-  const d2 = await setting(p, "goalCellDue");
-  ok(d1?.on === false && d2?.on === true && (await p.isChecked("#goalDueOn")), "4. マスの期限のお知らせ: off, then on again, kept", { d1, d2 });
-
-  // 5. 期限のお知らせを増やす, as before: 3日前 picked, then taken off again, kept
-  const three = p.locator("#goalDueMore button", { hasText: "3日前" });
-  await three.scrollIntoViewIfNeeded(); await wait(p, 200);
-  const foot = () => p.evaluate(() => { const f = document.getElementById("goalDueMoreFoot"); return { hidden: f.hidden, text: f.textContent }; });
-  await three.click(); await wait(p, 400);
-  const m1 = await setting(p, "goalDueMore"), f1 = await foot();
-  await three.click(); await wait(p, 400);
-  const m2 = await setting(p, "goalDueMore"), f2 = await foot();
-  ok(J(m1?.days) === J([3]) && !f1.hidden && f1.text === "いま：3日前" && J(m2?.days) === J([]) && f2.hidden, "5. 期限のお知らせを増やす: 3日前 picked, then taken off again, kept", { m1, f1, m2, f2 });
+  // 3.〜5. これから届くお知らせ, マスの期限のお知らせ, 期限のお知らせを増やす: taken out at the user's call (2026-12-17, tools/REMOVED.md)
+  ok(!g.heads.some((h) => /これから届くお知らせ|マスの期限のお知らせ|期限のお知らせを増やす/.test(h)) && !(await p.$("#goalUpcoming")) && !(await p.$("#goalDueForm")) && !(await p.$("#goalDueOn")) && !(await p.$("#goalDueMore")), "3.〜5. これから届くお知らせ, マスの期限のお知らせ, 期限のお知らせを増やす: taken out (2026-12-17)", g.heads);
   await closeSheet(p);
 
   // 6. as high as 日記's 設定, which starts at its first heading too
@@ -114,7 +98,7 @@ const go = async (p, hash) => { await p.goto(URL0 + "#" + hash); await p.reload(
   await q.click("#goalSettings"); await wait(q, 800);
   const d = await look(q, "goalSetGroup", GONE);
   const dark = await q.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches);
-  ok(dark && d.open && !d.els && !d.words.length && d.first === "h3.group-head｜マスの期限のお知らせ" && d.above === 0 && d.color[0] !== d.color[1], "8. dark, 320 wide: the same", d);
+  ok(dark && d.open && !d.els && !d.words.length && d.first === "h3.group-head｜マスを押したとき" && d.above === 0 && d.color[0] !== d.color[1], "8. dark, 320 wide: the same", d);
   ok((await side(q)) <= 0, "8. no sideways scroll", await side(q));
   ok(!q.errs.length && !q.real.length, "8. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 

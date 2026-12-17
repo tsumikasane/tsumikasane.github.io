@@ -1,85 +1,70 @@
-// 目標 (the user's call, 2026-12-01, asked as 天気's; the words are in 目標's gear only): under マスの期限のお知らせ, on and this
-// device getting them, 「マスの期限の日の 09:00 に、その日が期限のマスをまとめて、この端末にお知らせします。」 and, with no cell given
-// a 期限, 「マスの期限は、マスの長押しの「期限をつける」で付けられます。」 taken out: not there; with none, the foot hidden, no gap left.
-// Kept: お知らせ (on at first) and 時刻; with cells given a 期限, 「いま期限のついたマスは ○ あります。」; off, its words; the
-// notifications not allowed here (as the headless browser has them), why. (Not getting them here yet, 「お知らせを届けるには、
-// この端末で通知を受け取れるようにしてください。」: taken out since, the user's call 2026-12-11, goaldueoffgone.) The
-// notification server here one of the test's own; no errors
+// 目標 (the user's call, 2026-12-17: 「79、80、81をお願い」, tools/REMOVED.md): 目標's 設定's お知らせ taken out, the features with
+// them: マスの期限のお知らせ, 期限のお知らせを増やす and これから届くお知らせ (and each goal's 期限の通知). Before: under マスの期限のお知らせ, 「マスの期限の日の 09:00 に、…付けられます。」
+// taken out first (the words alone, 2026-12-01); now the whole of it.
+// Now 目標's 設定 starts at マスを押したとき, none of them there, whether this device gets the notifications or not, or they are
+// not allowed; none of their notifications sent. Kept: the data (a cell's 期限, the settings as they were), マスを押したとき and
+// タブの数, 始める日's notification. 320 wide and dark: no sideways scroll; no errors; the real notification server never
+// asked. (The values here are made up)
 const { chromium } = require("playwright");
-const { P, phone, seed } = require("./lib");
-const { all, settings, todos, events, journal } = require("../goal19/data"); // (cells with a 期限, on 11/15)
-const out = process.argv[2] || __dirname + "/shots";
+const { P, at, phone, seed } = require("./lib");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
+const today = "2026-12-11";
+const T = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
+const GONE = /マスの期限のお知らせ|期限のお知らせを増やす|これから届くお知らせ|その日が期限のマスをまとめて|マスの長押しの「期限をつける」|いま期限のついたマス/;
+const IDS = ["goalDueForm", "goalDueOn", "goalDueAt", "goalDueFoot", "goalDueMore", "goalDueMoreFoot", "goalUpcoming", "goalUpcomingFoot"];
+const G1 = { id: "g1", title: "例の目標", criterion: "例の基準 10回", deadline: "2026-12-25", depth: 2, done: false, createdAt: T("2026-11-20", "09:00"),
+  mandala: [{ t: "例の要素", due: "2026-12-15", c: [] }] };
+const G2 = { id: "g2", title: "例の目標2", criterion: "例の基準 5回", deadline: "2027-03-31", startOn: "2026-12-20", depth: 2, done: false, createdAt: T("2026-12-01", "09:00"), mandala: [] };
+const SET = [{ id: "goalCellDue", on: true, at: "09:30" }, { id: "goalDueMore", days: [30, 0] }];
+const wait = (p, ms) => p.waitForTimeout(ms);
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
-const GONE = ["その日が期限のマスをまとめて", "マスの長押しの「期限をつける」で付けられます"];
-const OFF = "オンにすると、マスに付けた期限の日の朝に、その日が期限のマスを1つの通知でお知らせします。";
-const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone", "sheetCancel"].map((id) => document.getElementById(id)).find((x) => x && !x.hidden); b?.click(); }); await p.waitForTimeout(700); };
-const look = (p) => p.evaluate(() => {
-  const form = document.getElementById("goalDueForm"), head = form?.previousElementSibling, f = document.getElementById("goalDueFoot"), box = form?.closest("dialog") || document.body;
-  const shown = (n) => n && !n.hidden && getComputedStyle(n).display !== "none";
-  const vis = (n) => { while (n && !shown(n)) n = n.nextElementSibling; return n; };
-  const gap = (a, b) => (a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null);
-  let ref = null; // (another card with a head right under it)
-  for (const x of form?.parentElement?.children || []) {
-    if (x === form || !shown(x) || !x.matches("form.add, ul.card, div.card")) continue;
-    const n = vis(x.nextElementSibling);
-    if (n && n.matches("h3.group-head")) { ref = { at: x.id || x.className, gap: gap(x, n) }; break; }
+// 目標's 設定 as it shows: its heads, what is left of the three, their words, the sideways scroll
+const look = (p) => p.evaluate(({ src, ids }) => {
+  const g = document.getElementById("goalSetGroup"), box = g.closest("dialog") || document.body;
+  const shown = (n) => !!n && !n.hidden && n.getClientRects().length > 0;
+  return { open: shown(g), heads: [...g.querySelectorAll("h3.group-head")].filter(shown).map((h) => h.textContent.trim()), left: ids.filter((id) => document.getElementById(id)),
+    said: g.innerText.match(new RegExp(src))?.[0] ?? null, side: Math.max(document.documentElement.scrollWidth - innerWidth, box.scrollWidth - box.clientWidth) };
+}, { src: GONE.source, ids: IDS });
+// a phone; mode: "on" (this device getting the notifications, the test's own server), "off" (not yet), "denied" (not
+// allowed). 目標's 設定 opened. What reaches the test's server kept
+async function device(b, mode, o = {}) {
+  const p = await phone(b, at("18:00", today), { deviceScaleFactor: 1, ...o });
+  p.real = []; p.sent = [];
+  await p.context().addInitScript((perm) => { window.__pushServer = "https://push.example.test"; try { Object.defineProperty(Notification, "permission", { get: () => perm }); } catch {} }, mode === "denied" ? "denied" : "granted");
+  await p.context().route("https://push.example.test/**", (r) => { p.sent.push({ method: r.request().method(), body: r.request().postData() || "" }); return r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true,"sub":true,"alarms":0}' }); });
+  await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
+  await seed(p, { goals: [G1, G2], settings: SET }, "goal"); await wait(p, 900);
+  if (mode === "on") { // (as the app is open again: its alarms sent)
+    await p.evaluate((P) => localStorage.setItem(P + "push", JSON.stringify({ id: "dev1", endpoint: "https://web.push.apple.com/x" })), P);
+    await p.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); await wait(p, 3500);
   }
-  const next = vis(form?.nextElementSibling);
-  return { head: head?.textContent || "", on: !!document.getElementById("goalDueOn")?.checked, at: document.getElementById("goalDueAt")?.value,
-    foot: f ? { hidden: f.hidden, shown: shown(f), text: f.textContent } : null, text: box.innerText, next: next ? `${next.tagName}:${next.textContent.trim()}` : null, gap: gap(form, next), ref };
-});
-// this device's notifications on (the server one of the test's own), as todoremindnote does
-async function pushOn(p) {
-  await p.context().addInitScript(() => { window.__pushServer = "https://push.example.test"; try { Object.defineProperty(Notification, "permission", { get: () => "granted" }); } catch {} });
-  await p.context().route("https://push.example.test/**", (x) => x.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true,"sub":true,"alarms":0}' }));
+  await p.click("#goalSettings"); await wait(p, 900);
+  return p;
 }
-const redraw = (p) => p.evaluate(() => { const t = document.getElementById("goalDueAt"); t.dispatchEvent(new Event("change", { bubbles: true })); });
+const sentAlarms = (p) => p.sent.filter((x) => x.method === "PUT").flatMap((x) => { try { return JSON.parse(x.body).alarms || []; } catch { return []; } });
+const kept = async (p) => {
+  const gs = await ls(p, "goals"), st = await ls(p, "settings");
+  return JSON.stringify(gs.find((g) => g.id === "g1")?.mandala) === JSON.stringify(G1.mandala) && gs.find((g) => g.id === "g2")?.startOn === "2026-12-20" &&
+    st.find((x) => x.id === "goalCellDue")?.at === "09:30" && JSON.stringify(st.find((x) => x.id === "goalDueMore")?.days) === "[30,0]";
+};
 (async () => {
   const b = await chromium.launch();
-  // ---- A. this device getting them, no cell given a 期限
-  const p = await phone(b, new Date("2026-11-15T12:00:00+09:00"), { deviceScaleFactor: 1 });
-  await pushOn(p);
-  await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (x) => x.abort());
-  await seed(p, {}, "goal"); await p.waitForTimeout(800);
-  await p.evaluate((P) => localStorage.setItem(P + "push", JSON.stringify({ id: "dev1", endpoint: "https://web.push.apple.com/x" })), P);
-  await p.click("#goalSettings"); await p.waitForTimeout(800);
-  await redraw(p); await p.waitForTimeout(400);
-  let s = await look(p);
-  ok(s.head === "マスの期限のお知らせ" && s.on && s.at === "09:00", "1a. マスの期限のお知らせ, お知らせ (on at first) and 時刻 (09:00) still there", { head: s.head, on: s.on, at: s.at });
-  ok(GONE.every((w) => !s.text.includes(w)) && s.foot && s.foot.hidden && !s.foot.shown && s.foot.text === "", "1b. this device getting them, no cell with a 期限: no 「マスの期限の日の 09:00 に、…付けられます。」, the foot hidden", s.foot);
-  ok(s.next === "H3:マスを押したとき" && s.ref && s.gap === s.ref.gap, "1c. マスを押したとき under it, as far as under another card", { next: s.next, gap: s.gap, ref: s.ref });
-  await p.locator("#goalDueForm").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
-  await p.screenshot({ path: out + "/goalduenote.png" });
-  // 2. off: its words kept
-  await p.locator("#goalDueOn").click({ force: true }); await p.waitForTimeout(400);
-  const set = (await ls(p, "settings")).find((x) => x.id === "goalCellDue");
-  s = await look(p);
-  // (off, 「オンにすると、マスに付けた期限の日の朝に、…お知らせします。」: taken out since, the user's call 2026-12-17, goalnoduemetricbadge)
-  ok(set?.on === false && s.foot && s.foot.hidden && s.foot.text === "" && !(await p.evaluate(() => document.body.innerText)).includes(OFF), "2. off: saved, the line hidden, 「オンにすると、…」 not said (taken out since, 2026-12-17)", { set, foot: s.foot });
-  ok(!p.errs.length, "no page errors", p.errs);
-  // ---- B. this device getting them, cells given a 期限
-  const q = await phone(b, new Date("2026-11-15T12:00:00+09:00"), { deviceScaleFactor: 1 });
-  await pushOn(q);
-  await q.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (x) => x.abort());
-  await seed(q, { goals: all(), settings, todos, events, journal }, "goal"); await q.waitForTimeout(1200);
-  await q.evaluate((P) => localStorage.setItem(P + "push", JSON.stringify({ id: "dev1", endpoint: "https://web.push.apple.com/x" })), P);
-  await q.click("#goalSettings"); await q.waitForTimeout(800);
-  await redraw(q); await q.waitForTimeout(400);
-  s = await look(q);
-  ok(s.foot && !s.foot.hidden && /^いま期限のついたマスは \d+ あります。$/.test(s.foot.text) && GONE.every((w) => !s.text.includes(w)), "3. cells with a 期限: 「いま期限のついたマスは ○ あります。」 only", s.foot);
-  ok(!q.errs.length, "no page errors (with cells)", q.errs);
-  // ---- C. the notifications not set up here (not allowed, as the headless browser has them): why, kept; not 「お知らせを届けるに
-  // は、…」 (taken out, 2026-12-11, goaldueoffgone)
-  const r = await phone(b, new Date("2026-11-15T12:00:00+09:00"), { deviceScaleFactor: 1 });
-  await r.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (x) => x.abort());
-  await seed(r, {}, "goal"); await r.waitForTimeout(800);
-  await r.click("#goalSettings"); await r.waitForTimeout(800);
-  s = await look(r);
-  ok(s.foot && !s.foot.hidden && s.foot.text.length > 0 && GONE.every((w) => !s.foot.text.includes(w)) && s.foot.text !== OFF && !/お知らせを届けるには/.test(s.foot.text), "4. not set up here: why still said (not 「お知らせを届けるには、…」, taken out 2026-12-11)", s.foot);
-  ok(!r.errs.length, "no page errors (not set up)", r.errs);
+  const runs = [["off", {}], ["on", {}], ["denied", {}], ["off", { viewport: { width: 320, height: 700 }, colorScheme: "dark" }]];
+  for (const [i, [mode, o]] of runs.entries()) {
+    const n = i + 1, p = await device(b, mode, o), s = await look(p);
+    ok(s.open && s.heads[0] === "マスを押したとき" && s.heads.includes("タブの数") && !s.heads.some((h) => GONE.test(h)), `${n}. ${mode}${n === 4 ? " (320 wide, dark)" : ""}: 設定 starts at マスを押したとき; マスの期限のお知らせ not there`, s.heads);
+    ok(!s.left.length && !s.said, `${n}. none of the three, nor their words`, s);
+    ok(await kept(p), `${n}. the data kept: the cell's 期限, 始める日, the settings as they were`, { goals: await ls(p, "goals"), settings: await ls(p, "settings") });
+    if (mode === "on") {
+      const al = sentAlarms(p);
+      ok(al.some((a) => a.tag === "goal-start:g2:2026-12-20") && !al.some((a) => /^goal:|^goal-(celldue|time|nudge)/.test(a.tag)), `${n}. sent: 始める日's notification as before; none for the 期限, nor the cell's 期限`, al.map((a) => a.tag));
+    }
+    if (n === 4) ok(s.side <= 0, "4. no sideways scroll", s.side);
+    ok(!p.errs.length && !p.real.length, `${n}. no page errors, the real notification server never asked`, { errs: p.errs, real: p.real });
+    await p.context().close();
+  }
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");
   process.exit(fails ? 1 : 0);
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => { console.log("FAIL Error " + e.message); process.exit(1); });

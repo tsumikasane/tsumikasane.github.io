@@ -6,7 +6,8 @@
 // より、…」 and 「期限を決めましょう」 still (the number alone missing: nothing said); a goal added as typed. A goal's 目標の立て方
 // チェック under its chart still with 「達成基準に数字を入れると、…」. Not getting them here: 「期限の1週間前と前日の朝9時に、通知で
 // お知らせします。この端末に届けるには、…」 kept till it was taken out too (the user's call, 2026-12-11, goalalarmgone): the
-// line hidden then. 320 wide, no sideways scroll; no errors; the real notification server never asked
+// line hidden then. 320 wide, no sideways scroll; no errors; the real notification server never asked. 2026-12-17 (the user's
+// call, 「79、80、81をお願い」, tools/REMOVED.md): 期限の通知 taken out, and the line with it: no line now
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -60,7 +61,7 @@ async function device(b, on, o = {}) {
   // gone, 分割 2回 and its − ＋ there
   await p.click("#goalAdd"); await wait(p, 800);
   let s = await sheet(p);
-  ok(!s.text.includes(ON) && !s.text.includes("期限の1週間前") && s.foot && s.foot.hidden && !s.foot.shown && s.foot.text === "", "1. on: no 「期限の1週間前と前日の朝9時に、この端末に通知が届きます。」, the line hidden", s.foot);
+  ok(!s.text.includes(ON) && !s.text.includes("期限の1週間前") && s.foot === null, "1. on: no 「期限の1週間前と前日の朝9時に、この端末に通知が届きます。」, no line (taken out, 2026-12-17)", s.foot);
   ok(SPLIT.every((w) => !s.text.includes(w)) && s.split === "2回" && s.form, "1. no 「分割は、…あとから変えられます。」; 分割 2回 and its − ＋, the name's field and 追加 there", { split: s.split, form: s.form, text: s.text });
 
   // 2. a 達成基準 without a number: 「達成基準に数字を入れると、…」 not said; 「「がんばる」より、…」 still. Then put right, 期限を
@@ -99,7 +100,7 @@ async function device(b, on, o = {}) {
   const q = await device(b, false);
   await q.click("#goalAdd"); await wait(q, 800);
   s = await sheet(q);
-  ok(s.foot && !s.foot.shown && s.foot.hidden && s.foot.text === "" && !s.text.includes(OFF) && !s.text.includes("期限の1週間前") && !s.text.includes(ON), "5. off: no 「期限の1週間前と前日の朝9時に、通知でお知らせします。この端末に届けるには、…」 (taken out), the line hidden", s.foot);
+  ok(s.foot === null && !s.text.includes(OFF) && !s.text.includes("期限の1週間前") && !s.text.includes(ON), "5. off: no 「期限の1週間前と前日の朝9時に、通知でお知らせします。この端末に届けるには、…」 (taken out), no line (taken out, 2026-12-17)", s.foot);
   ok(!q.errs.length && !q.real.length, "5. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 
   // 6. 320 wide, getting them: the ＋ sheet without the three, no sideways scroll

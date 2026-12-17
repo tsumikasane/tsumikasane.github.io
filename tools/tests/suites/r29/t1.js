@@ -146,11 +146,8 @@ const G3 = { id: "g3", title: "簿記3級に合格する", criterion: "合格", 
   ok(/今週.*\/3マス/.test(qrow) && qrow.includes("今週のノルマまで、あと"), "② this week's in the progress", qrow);
   ok((await p.evaluate(() => document.getElementById("mQuotaFoot").textContent)).includes("1週間で 3 マス"), "② its foot");
 
-  // ⑩ しばらく進めていないお知らせ: 7 days
-  await p.selectOption("#mNudge", "7"); await p.waitForTimeout(500);
-  ok((await goal(p)).nudge === 7, "⑩ saved");
-  const foot = await p.evaluate(() => document.getElementById("mNudgeFoot").textContent);
-  ok(foot.includes("最後に進めたのは") && foot.includes("9:00 にお知らせします"), "⑩ its foot says when", foot);
+  // ⑩ しばらく進めていないお知らせ: taken out at the user's call (2026-12-17, tools/REMOVED.md); the goal's nudge kept
+  ok(await p.evaluate(() => !document.getElementById("mNudge") && !document.getElementById("mNudgeFoot") && !document.getElementById("daySheet").innerText.includes("しばらく進めていないお知らせ")), "⑩ (taken out) no しばらく進めていないお知らせ");
 
   // ④ 進めた日: grass and bars
   const mv = await p.evaluate(() => ({ days: document.querySelectorAll("#mMoves .mv-grass .mv-d").length, lit: document.querySelectorAll("#mMoves .mv-grass .mv-d:not(.l0)").length,
