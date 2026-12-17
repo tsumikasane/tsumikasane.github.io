@@ -4,7 +4,8 @@
 // この端末に届きます（運動を記録した日は届きません）。」 gone as well (the user's call, 2026-12-08: 「運動ページの設定の「毎日の
 // ○:○○ に、この端末に届きます（運動を記録した日は届きません。)」の文言を削除して」, 時刻は○にしています): the line hidden then
 // too, no room left, at another time and with a day taken off. Kept: お知らせ, 時刻 and 曜日 (kept as set);
-// with no day, 「曜日を1つ以上選んでください。」; on with the notifications not set up here, what to do. No sideways scroll at
+// on with the notifications not set up here, what to do. (With no day, 「曜日を1つ以上選んでください。」: taken out at the
+// user's call, 2026-12-17, 保留中の修正案の118; nothing said then either: woremindnoday.) No sideways scroll at
 // 320 wide. The notification server here one of the test's own; no errors, the real one never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -76,11 +77,12 @@ async function device(b, data, here, o = {}) {
   s = await look(p);
   ok(JSON.stringify(set?.days) === "[1,2,3,4,5,6]" && s.pressed === 6 && bare(s), "4. Sunday off: kept; no words, the line hidden", { days: set?.days, foot: s.foot });
 
-  // 5. every day taken off: 「曜日を1つ以上選んでください。」 still said, its line shown; Monday again: hidden again
+  // 5. every day taken off: 「曜日を1つ以上選んでください。」 gone too (the user's call, 2026-12-17): no words, the line hidden,
+  // no room left; Monday again: kept, still none
   for (const i of [1, 2, 3, 4, 5, 6]) await day(p, i);
   set = await setting(p, "woRemind");
   s = await look(p);
-  ok(JSON.stringify(set?.days) === "[]" && s.foot.shown && s.foot.text === NO_DAY && !GONE.test(s.text), "5. no day: 「曜日を1つ以上選んでください。」 still said", { days: set?.days, foot: s.foot });
+  ok(JSON.stringify(set?.days) === "[]" && bare(s) && !s.text.includes(NO_DAY), "5. no day: no 「曜日を1つ以上選んでください。」 (taken out 2026-12-17), the line hidden, no room left", { days: set?.days, foot: s.foot, tail: s.tail });
   await day(p, 1);
   set = await setting(p, "woRemind");
   s = await look(p);

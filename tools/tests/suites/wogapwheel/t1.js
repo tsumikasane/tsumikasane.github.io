@@ -108,12 +108,12 @@ const status = async (p) => ((await p.textContent("#status")) || "").trim();
   r = await row(p, 2);
   ok(r.open && r.on === 150 && r.inBand && r.rows.length === 150 && r.rows.at(-1) === 150 && r.text === "150回", "5. its name pressed: open, on 150, the wheel to 150", [r.open, r.on, r.rows?.length, r.text]);
 
-  // 6. 記録 (スクワット, 3 picked): 3 × 1 セット in, said; the wheel put away (クランチ's, open, too); the count kept; 記録
+  // 6. 記録 (スクワット, 3 picked): 3 × 1 セット in, not said (since 2026-12-17); the wheel put away (クランチ's, open, too); the count kept; 記録
   // again, 3 more; no day's line (taken out at the user's call, 2026-12-08)
   await p.click(press("スクワット")); await wait(p, 600);
   let ws = (await ls(p, "workouts")).filter((w) => !OLD.some((o) => o.id === w.id));
   ok(ws.length === 1 && ws[0].date === DAY && ws[0].type === "筋トレ" && ws[0].exercise === "スクワット" && ws[0].reps === 3 && ws[0].sets === 1, "6. スクワット 3 × 1 セット in", ws);
-  ok(/スクワット 3回を記録しました/.test(await status(p)), "6. said so", await status(p));
+  ok(!/を記録しました/.test(await status(p)), "6. not said (「スクワット 3回を記録しました」 taken out at the user's call, 2026-12-17)", await status(p));
   r = await row(p, 2);
   ok(!r.open && r.expanded === "false", "6. the open wheel put away", [r.open, r.expanded]);
   r = await row(p, 0);

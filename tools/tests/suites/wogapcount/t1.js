@@ -3,7 +3,7 @@
 // 回数 put in by each move and 記録 instead; typed in at first, on a wheel since the same day (the user's call, 「すきま運動の
 // 運動回数入力はドラムロール式に修正して」, asked twice; the wheel itself: wogapwheel). No figure shown, each its capsule
 // of 回数, none picked, and 記録. What was put in before kept. A count picked and 記録 pressed: the day's 筋トレ, that many
-// × 1 セット, said, the count kept in the capsule (the day's line under the moves, counting them: taken out at the user's
+// × 1 セット (said till 2026-12-17: 「○○ ○回を記録しました」 taken out since), the count kept in the capsule (the day's line under the moves, counting them: taken out at the user's
 // call, 2026-12-08, none). None picked: nothing
 // put in, said, its wheel opened (in a test program's browser, no shake: 動き off); the wheel holds whole numbers from 1 to
 // 100 only (none of 0, past it, 2.5 or under 0 to pick), 100 put in. A count picked stays while another move is put in.
@@ -66,7 +66,7 @@ const state = (p, name) => p.evaluate(({ name, b }) => {
   ok(J(ws.find((x) => x.id === "q0")) === J(OLD), "2. what was put in before: kept as it was", ws.find((x) => x.id === "q0"));
   let s = await state(p, "スクワット");
   ok(s.text === "12回" && s.label === "スクワットの回数、12回" && !s.open, "2. 12回 kept in the capsule, the wheel put away", s);
-  ok(/スクワット 12回を記録しました/.test((await p.textContent("#status")) || ""), "2. said so", await p.textContent("#status"));
+  ok(!/を記録しました/.test((await p.textContent("#status")) || ""), "2. not said (「スクワット 12回を記録しました」 taken out at the user's call, 2026-12-17)", await p.textContent("#status"));
   ok((await line(p)) === null, "2. no day's line", await line(p));
 
   // 3. another (腕立て伏せ 8): in; no day's line

@@ -25069,7 +25069,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月18日 3:41"; // 6fbc9152 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月18日 3:56"; // 2688636e (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -53148,8 +53148,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // (off, what it does: 「決めた曜日と時刻に、その日のメニューをお知らせします。その日に運動を記録していれば届きません。」: taken
     // out at the user's call, 2026-12-08, tools/REMOVED.md, the words only; and on, this device getting them: 「○曜の ○:○○ に、
     // この端末に届きます（運動を記録した日は届きません）。」 (毎日の ○:○○ に… with every day), 2026-12-08, the same; the line hidden
-    // then. 曜日を1つ以上選んでください, and what to do when not set up here, still said)
-    const foot = !r.on ? "" : !r.days.length ? "曜日を1つ以上選んでください。" : st === "on" ? "" : pushWords(st).replace("通知アラーム", "お知らせ");
+    // then. On with no day picked, 「曜日を1つ以上選んでください。」: taken out at the user's call, 2026-12-17, tools/REMOVED.md, the
+    // words only, the line hidden then too (the days as they were). What to do when not set up here, still said)
+    const foot = !r.on || !r.days.length || st === "on" ? "" : pushWords(st).replace("通知アラーム", "お知らせ");
     $("dt7RemindFoot").textContent = foot;
     $("dt7RemindFoot").hidden = !foot;
   }
@@ -54110,8 +54111,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ⑤ 代わりの種目: the other moves of the 部位 of the 筋トレ move typed (the menu's 部位, else that of a list of the common
-  // ones): those done before first (their last 重さ × 回数), then the menu's, then the list's, 8 at most; one pressed is put
-  // in its place, as if typed
+  // ones): those done before first, then the menu's, then the list's, 8 at most; one pressed is put in its place, as if
+  // typed. (Under each done before, its last 重さ × 回数, 前回 ○kg×○ (前回 ○回, 前回あり), and in what it reads out: taken out
+  // at the user's call, 2026-12-17, tools/REMOVED.md; the order as it was)
   const DT12_MOVES = { 胸: ["ベンチプレス", "ダンベルプレス", "インクラインベンチプレス", "チェストプレス", "ダンベルフライ", "ペックフライ", "ケーブルクロスオーバー", "ディップス", "腕立て伏せ"],
     背中: ["ラットプルダウン", "懸垂", "シーテッドロー", "ベントオーバーロー", "ワンハンドロー", "デッドリフト", "バックエクステンション"],
     脚: ["スクワット", "レッグプレス", "ブルガリアンスクワット", "ランジ", "レッグエクステンション", "レッグカール", "ヒップスラスト", "カーフレイズ"],
@@ -54138,10 +54140,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const n of DT12_MOVES[part]) add(n);
     return { part, list: out.slice(0, 8).map((n) => ({ name: n, last: last.get(woKey(n)) || null })) };
   }
-  function dt12LastWord(w) {
-    const ss = setsOfEntry(w), top = ss.reduce((b, s) => (num(s.kg) > num(b?.kg) || !b ? s : b), null);
-    return top && num(top.kg) > 0 ? `前回 ${fmtNum(num(top.kg))}kg×${num(top.reps)}` : top && num(top.reps) > 0 ? `前回 ${num(top.reps)}${w.per === "sec" ? "秒" : "回"}` : "前回あり";
-  }
   function renderDt12Alt() {
     let box = $("dt12Alt");
     if (!box) { box = el("div", { class: "full dt12-alt", id: "dt12Alt", hidden: true }); ($("dt5RmLine") || $("woExercise").parentNode).after(box); }
@@ -54149,13 +54147,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!r || !r.list.length) { box.hidden = true; box.replaceChildren(); box.dataset.sig = ""; return; }
     box.hidden = false;
     // (the same again, as the field is left for a chip: kept, so the chip pressed is still there to be clicked)
-    const sig = JSON.stringify([r.part, r.list.map((x) => [x.name, x.last ? dt12LastWord(x.last) : ""])]);
+    const sig = JSON.stringify([r.part, r.list.map((x) => x.name)]);
     if (box.dataset.sig === sig) return;
     box.dataset.sig = sig;
     setChildren(box, el("span", { class: "sub" }, `同じ部位（${r.part}）のほかの種目`),
-      el("div", { class: "dt12-alt-row" }, r.list.map((x) => el("button", { type: "button", class: "chip-btn meal-pick dt12-alt-btn", "aria-label": `${x.name}にかえる${x.last ? `（${dt12LastWord(x.last)}）` : ""}`,
+      el("div", { class: "dt12-alt-row" }, r.list.map((x) => el("button", { type: "button", class: "chip-btn meal-pick dt12-alt-btn", "aria-label": `${x.name}にかえる`,
         onclick: () => { const f = $("woExercise"); f.value = x.name; f.dispatchEvent(new Event("input", { bubbles: true })); f.dispatchEvent(new Event("change", { bubbles: true })); } },
-        el("span", { class: "meal-pick-name" }, x.name), x.last ? el("small", {}, dt12LastWord(x.last)) : null))));
+        el("span", { class: "meal-pick-name" }, x.name)))));
   }
 
   // (⑥ ランの距離の増やし方, the runs' km of the 4 weeks before and of that week, the 目安 of at most 1割 more and the words
@@ -54481,13 +54479,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     col.place(); // laid out by now (the box is shown), so it stops on its row
   }
   // 記録: the count picked on the move's wheel put in, the wheel put away (the count kept, for the next set); none picked,
-  // nothing put in: asked for, its wheel opened, and the button shaking its head
+  // nothing put in: asked for, its wheel opened, and the button shaking its head. (Put in, 「○○ ○回を記録しました」 said at the
+  // foot: taken out at the user's call, 2026-12-17, tools/REMOVED.md; the record, and the button's fill, as they were)
   function dt13QuickAdd(i, b) {
     const [name, per] = DT13_QUICK[i], n = dt13QuickPicked.get(name);
     if (!n) { flash(`${dt13QuickWord(per)}を選んでください。`); dt13QuickOpenAt(i); if (rfxOn()) rfxNo(b); return; } // (the shake: with 動き only, as the other buttons)
     if (dt13QuickOpen !== null) dt13QuickOpenAt(null);
     const item = per === "min" ? { date: viewDate, type: "その他", minutes: n, note: name, createdAt: Date.now() } : { date: viewDate, type: "筋トレ", exercise: name, reps: n, sets: 1, ...(per === "sec" ? { per: "sec" } : {}), createdAt: Date.now() };
-    act(async () => { const id = await workouts.add(item); flash(`${name} ${n}${dt13QuickUnit(per)}を記録しました`, () => act(() => workouts.remove(id))); });
+    act(() => workouts.add(item));
   }
   function renderDt13Quick() {
     let box = $("dt13Quick");

@@ -91,11 +91,11 @@ async function putBack(p, kept) {
   await part(p, "workout");
   await p.selectOption("#woType", "筋トレ"); await p.fill("#woExercise", "ベンチプレス"); await p.waitForTimeout(300);
   r = await txt(p, "#dt12Alt");
-  ok(/^同じ部位（胸）のほかの種目 ダンベルフライ 前回 12kg×12 /.test(r) && !/ベンチプレス 前回/.test(r), "⑤ the others of 胸", r);
+  ok(/^同じ部位（胸）のほかの種目 ダンベルフライ /.test(r) && !/(^| )ベンチプレス( |$)/.test(r) && !/前回/.test(r), "⑤ the others of 胸 (no 「前回 12kg×12」: taken out at the user's call, 2026-12-17)", r);
   await p.click('#dt12Alt button[aria-label^="ダンベルフライにかえる"]'); await p.waitForTimeout(300);
   ok(await p.inputValue("#woExercise") === "ダンベルフライ", "⑤ put in its place");
   r = await txt(p, "#dt12Alt");
-  ok(/ベンチプレス 前回 50kg×10/.test(r) && !/ダンベルフライ/.test(r), "⑤ the list made again", r);
+  ok(/(^| )ベンチプレス( |$)/.test(r) && !/ダンベルフライ/.test(r) && !/前回/.test(r), "⑤ the list made again (no 「前回 50kg×10」)", r);
   const al = await W(p, "alts", "ワイドスクワット");
   ok(al?.part === "脚" && al.list.length >= 1 && al.list[0].name === "スクワット", "⑤ a name with more to it: the list's within it", al);
   ok((await W(p, "alts", "なにか")) === null, "⑤ unknown: none");

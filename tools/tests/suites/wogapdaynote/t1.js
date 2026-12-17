@@ -2,7 +2,7 @@
 // tools/REMOVED.md; its numbers as ○ here): with すきま運動 put in that day, the line under the moves, 「きょうのすきま運動：○ ○回
 // ・…」 (「この日のすきま運動：…」 for a day before), said nowhere on the page: today, after a move put in, a day before picked on
 // the wheels, 320 wide. No room left: the card ends at the moves. Kept: its head, 「すきま運動 きょう」 (the day for a day
-// before), the 8 moves, each its capsule of 回数 and 記録, 「○○ ○回を記録しました」 when one is put in; the records as they
+// before), the 8 moves, each its capsule of 回数 and 記録 (「○○ ○回を記録しました」 when one is put in: taken out, 2026-12-17); the records as they
 // were. No sideways scroll at 320 wide; no errors, the real notification server never asked. (The values here are made up)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -73,7 +73,7 @@ const MOVE_ROWS = MOVES.map((n) => [n, `${n}の回数`, "記録", `${n}を記録
   await pickQuick(p, "ランジ", 6); await p.click('#dt13Quick button[aria-label="ランジを記録する"]'); await p.waitForTimeout(600);
   const ws = await ls(p, "workouts"), w = ws.find((x) => !OLD.some((o) => o.id === x.id));
   ok(ws.length === 4 && w && w.date === DAY && w.type === "筋トレ" && w.exercise === "ランジ" && w.reps === 6 && w.sets === 1, "3. ランジ 6 picked: the day's 筋トレ, ランジ 6 回 × 1 セット", ws);
-  ok(/ランジ 6回を記録しました/.test((await p.textContent("#status")) || ""), "3. 「ランジ 6回を記録しました」 as before", await p.textContent("#status"));
+  ok(!/を記録しました/.test((await p.textContent("#status")) || ""), "3. no 「ランジ 6回を記録しました」 (taken out at the user's call, 2026-12-17)", await p.textContent("#status"));
   s = await look(p);
   ok(none(s) && snug(s), "3. put in: still no 「きょうのすきま運動：…」, no room left", s && { line: s.line, said: s.said, after: s.after, tail: s.tail });
 

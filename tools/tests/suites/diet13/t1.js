@@ -88,7 +88,7 @@ async function putBack(p, kept) {
   const kept6 = await keep(p);
   await quick(p, "スクワット", 20); await p.waitForTimeout(300);
   ok((await ls(p, "workouts")).filter((w) => w.date === DAY && w.exercise === "スクワット" && w.reps === 20 && w.sets === 1).length === 2 && await quickEnds(p), "⑥ both in (2 × 20); no line under the moves (taken out 2026-12-08)", await txt(p, "#dt13Quick"));
-  ok(await noUndo(p), "⑥ said, with no 元に戻す");
+  ok(!(await p.evaluate(() => /を記録しました/.test(document.querySelector("#status.show, #sheetStatus.show")?.textContent || ""))), "⑥ not said (「スクワット 20回を記録しました」 taken out at the user's call, 2026-12-17), so no 元に戻す either");
   await putBack(p, kept6);
   ok((await ls(p, "workouts")).filter((w) => w.date === DAY && w.exercise === "スクワット" && w.reps === 20 && w.sets === 1).length === 1 && await quickEnds(p), "⑥ (put back as it was kept: one)", await txt(p, "#dt13Quick"));
   // ⑥ the moves: プランク 30秒, 膝つき腕立て 15回, 階段 3分 and もも上げ 1分 taken off at the user's call (2026-11-27,
