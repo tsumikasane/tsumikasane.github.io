@@ -10908,7 +10908,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const lenOf = (f) => (f instanceof HTMLInputElement || f instanceof HTMLTextAreaElement) && f.maxLength > 0 ? f.maxLength : 0;
   document.addEventListener("paste", (ev) => {
     const f = ev.target, max = lenOf(f);
-    if (!max) return;
+    if (!max || ev.defaultPrevented) return;
     const text = ev.clipboardData?.getData("text") || "", room = max - f.value.length + Math.abs((f.selectionEnd ?? 0) - (f.selectionStart ?? 0));
     if (text.length > room) flash(`ここは ${fmtN(max)} 字までなので、あとの ${fmtN((text.length - room))} 字は入りませんでした`);
   }, true);
@@ -12761,6 +12761,52 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   $("mealText").addEventListener("input", onMealText);
   for (const [, id] of MEAL_NUMS) $(id).addEventListener("input", () => { mealFilled = null; $("mealFillNote").hidden = true; });
+  // a product's figures pasted as JSON into the 食事の記録画面 (the user's call, 2026-12-17): {"name", "serving": {"label",
+  // "grams"}, "per100g", "perServing": {"kcal", "protein", "fat", "carbs", …}}. Its name, kcal and PFC go in the form, a
+  // serving's (else 100 g's), and 成分表示から takes its 100 g figures and the grams, for another amount. Sugar, fiber, salt,
+  // brand and source are not kept. Anything else pasted goes in as it was
+  function mealJsonRead(s) {
+    const t = String(s || "").replace(/[“”]/g, '"'), a = t.indexOf("{"), b = t.lastIndexOf("}");
+    if (a < 0 || b <= a) return null;
+    let x;
+    try { x = JSON.parse(t.slice(a, b + 1)); } catch { return null; }
+    if (!x || typeof x !== "object" || Array.isArray(x)) return null;
+    const jn = (v) => { const n = typeof v === "number" ? v : typeof v === "string" && v.trim() ? Number(dt18Plain(v).replace(/[,\s]|kcal|g$/gi, "")) : NaN; return Number.isFinite(n) && n >= 0 ? n : null; };
+    const figs = (o) => { if (!o || typeof o !== "object") return null; const g = (...ks) => { for (const k of ks) { const v = jn(o[k]); if (v !== null) return v; } return null; };
+      const r = { kcal: g("kcal", "energy", "calories"), p: g("protein", "p"), f: g("fat", "f"), c: g("carbs", "carbohydrate", "carbohydrates", "c") }; return r.kcal === null ? null : r; };
+    const by = (o, k) => { const r = (v) => (v === null ? null : Math.round(v * k * 10) / 10); return { kcal: r(o.kcal), p: r(o.p), f: r(o.f), c: r(o.c) }; };
+    const name = typeof x.name === "string" ? x.name.replace(/\s+/g, " ").trim().slice(0, 200) : "";
+    const sv = x.serving && typeof x.serving === "object" ? x.serving : {}, grams = jn(sv.grams ?? sv.g) || null, per100 = figs(x.per100g), each = figs(x.perServing);
+    if (!name || (!per100 && !each)) return null;
+    const label = typeof sv.label === "string" ? sv.label.trim().slice(0, 20) : "";
+    if (each) return { name, label, grams, use: each, per100: per100 || (grams ? by(each, 100 / grams) : null), each };
+    return grams ? { name, label, grams, use: by(per100, grams / 100), per100 } : { name, label: "", grams: 100, use: per100, per100 };
+  }
+  function mealJsonPut(r) {
+    const u = r.use;
+    $("mealText").value = r.name;
+    for (const [k, id] of MEAL_NUMS) $(id).value = typeof u[k] === "number" ? String(k === "kcal" ? Math.min(9999, Math.round(u[k])) : Math.min(999, Math.round(u[k] * 10) / 10)) : "";
+    mealFilled = null; $("mealSuggest").hidden = true;
+    const g = r.grams ? `${fmtNum(r.grams)} g` : "";
+    setChildren($("mealFillNote"), keepUnits(`${r.label && g ? `${r.label}（${g}）の ` : r.label || g ? `${r.label || g} の ` : ""}${fmtN(Math.round(u.kcal))} kcal を入れました`));
+    $("mealFillNote").hidden = false;
+    if (dietEighteen) { // (ダイエット その18 ② 成分表示から)
+      const v = (x) => (typeof x === "number" ? String(x) : ""), f = r.per100 || r.each;
+      dt18Lab = { per: r.per100 ? "g" : "pc", kcal: v(f.kcal), p: v(f.p), f: v(f.f), c: v(f.c), amt: r.per100 ? v(r.grams || 100) : "1" };
+      const box = $("dt18Label");
+      if (box) { if (box.contains(document.activeElement)) document.activeElement.blur(); renderDt18Label(); }
+    }
+    if (mealRecPanel) { mealRecPanelSet(""); $("mealForm").scrollIntoView({ block: "center", behavior: reduceMotion.matches ? "auto" : "smooth" }); }
+    mealRecTyping();
+  }
+  window.addEventListener("paste", (ev) => {
+    const f = ev.target;
+    if (!(f instanceof HTMLInputElement || f instanceof HTMLTextAreaElement) || !f.closest("#mealRec")) return;
+    const r = mealJsonRead(ev.clipboardData?.getData("text") || "");
+    if (!r) return;
+    ev.preventDefault();
+    mealJsonPut(r);
+  }, true);
   // ⑥ under the name, as it is typed: what was eaten before and the common dishes with those words, with their kcal; one
   // pressed puts its name, kcal and PFC in
   function renderMealSuggest() {
@@ -25043,7 +25089,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月18日 5:25"; // d923930f (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月18日 7:08"; // bdb875a2 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
