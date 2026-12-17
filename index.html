@@ -6783,8 +6783,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 .g13-badge.got .g13-icon .lc { opacity: 1; }
 .g13-name { font-size: var(--t-sub); font-weight: 600; line-height: 1.25; }
 .g13-badge:not(.got) .g13-name { color: var(--muted); }
-.g13-when { font-size: 10px; line-height: 1.3; color: var(--muted); font-variant-numeric: tabular-nums; }
-.g13-badge.new .g13-when { color: var(--c-goal); font-weight: 700; }
+/* (.g13-when, the words under each name: gone with them, 2026-12-17) */
 #mPrintCard[hidden] { display: none; }
 #goalPrint { display: none; }
 @media print {
@@ -25215,7 +25214,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月17日 20:06"; // 23daf752 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月17日 20:21"; // 79fa23e0 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -37457,7 +37456,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const fmtV = (v) => (Number.isInteger(v) ? fmtN(v) : String(Math.round(v * 100) / 100));
   function metricWords(m) {
     const last = m.log[m.log.length - 1], prev = m.log[m.log.length - 2];
-    if (!last) return m.target !== null ? `目標 ${fmtV(m.target)}${m.unit}。まだ記録がありません` : "まだ記録がありません";
+    // (with no record yet, 「目標 ○○。まだ記録がありません」 / 「まだ記録がありません」: taken out at the user's call (2026-12-17, the
+    // words alone, tools/REMOVED.md); the line left out then. 目標 ○○ beside the name kept)
+    if (!last) return "";
     const reached = m.target !== null && (m.up ? last.v >= m.target : last.v <= m.target), d = prev ? last.v - prev.v : null;
     return `いま ${fmtV(last.v)}${m.unit}` + (m.target === null ? "" : reached ? `（目標 ${fmtV(m.target)}${m.unit}に届きました）` : `（目標 ${fmtV(m.target)}${m.unit}まで、あと ${fmtV(Math.abs(m.target - last.v))}${m.unit}）`)
       + (d === null ? "" : `・前回より ${d > 0 ? "+" : d < 0 ? "−" : "±"}${fmtV(Math.abs(d))}${m.unit}`);
@@ -37511,7 +37512,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     } }, el("span", { class: "m-metric-in" }, val, m.unit ? el("span", { class: "unit" }, m.unit) : null), el("button", { type: "submit", class: "btn sm" }, "記録する"),
       el("label", { class: "m-metric-day" }, el("span", {}, "日付"), day));
     const read = el("p", { class: "sub m-metric-read", "aria-live": "polite" }, metricWords(m));
-    const parts = [el("p", { class: "m-metric-head" }, el("strong", {}, m.name), m.target !== null ? el("span", { class: "sub" }, `目標 ${fmtV(m.target)}${m.unit}`) : null), read, add];
+    const parts = [el("p", { class: "m-metric-head" }, el("strong", {}, m.name), m.target !== null ? el("span", { class: "sub" }, `目標 ${fmtV(m.target)}${m.unit}`) : null), m.log.length ? read : null, add];
     if (m.log.length) {
       const vs = [...m.log.map((x) => x.v), ...(m.target !== null ? [m.target] : [])], lo0 = Math.min(...vs), hi0 = Math.max(...vs), pad = (hi0 - lo0) * 0.12 || Math.max(1, Math.abs(hi0) * 0.1);
       const lo = lo0 - pad, hi = hi0 + pad, d0 = m.log[0].day, d1 = m.log[m.log.length - 1].day, span = Math.max(1, daysBetween(d0, d1));
@@ -38140,7 +38141,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // not getting them here yet, 「お知らせを届けるには、この端末で通知を受け取れるようにしてください。」: taken out at the user's
     // call (2026-12-11, the words alone, tools/REMOVED.md); the foot hidden then. Why they can't come here (通知が許可されて
     // いません、このブラウザでは…) kept)
-    const dueWords = !s.on ? "オンにすると、マスに付けた期限の日の朝に、その日が期限のマスを1つの通知でお知らせします。"
+    // (off, 「オンにすると、マスに付けた期限の日の朝に、その日が期限のマスを1つの通知でお知らせします。」: taken out at the user's call
+    // (2026-12-17, the words alone, tools/REMOVED.md); the foot hidden then)
+    const dueWords = !s.on ? ""
       : st === "on" ? (n ? `いま期限のついたマスは ${n} あります。` : "") : st === "off" ? "" : pushWords(st).replace("通知アラーム", "お知らせ");
     $("goalDueFoot").textContent = dueWords; $("goalDueFoot").hidden = !dueWords;
     const tap = fiveTapOn(); // ⑩
@@ -40288,8 +40291,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         const d = got[k];
         return el("li", { class: "g13-badge" + (d ? " got" : "") + (fresh(d) ? " new" : ""), "data-badge": k, title: how },
           el("span", { class: "g13-icon", "aria-hidden": "true" }, g13Icon(ic)), el("span", { class: "g13-name" }, name),
-          el("span", { class: "g13-when" }, d ? (typeof d === "string" ? g13Day(d) + (fresh(d) ? "・NEW" : "") : "手に入れました") : how),
-          el("span", { class: "sr-only" }, d ? "（手に入れました）" : "（まだです）"));
+          // (the words under the name, the day it came and 「・NEW」, 「手に入れました」, and for one not yet, how to get it: taken out at
+          // the user's call (2026-12-17, the words alone, tools/REMOVED.md). What VoiceOver reads kept as it was)
+          el("span", { class: "sr-only" }, (d ? (typeof d === "string" ? g13Day(d) + (fresh(d) ? "・NEW" : "") : "手に入れました") : how) + (d ? "（手に入れました）" : "（まだです）")));
       })));
   }
 

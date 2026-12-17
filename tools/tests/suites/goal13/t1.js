@@ -39,9 +39,12 @@ async function putBack(p, kept) {
   // ⑥ バッジ
   const badge = (k) => txt(p, `#goalBadges [data-badge="${k}"]`);
   ok((await txt(p, "#goalBadges .goal-head")) === "バッジ 7 / 12", "⑥ seven of twelve", await txt(p, "#goalBadges .goal-head"));
-  ok((await badge("run3")).includes("3日つづけて 11/13・NEW") && (await badge("early")).includes("朝のうちに 11/11・NEW") && (await badge("c10")).includes("10マス 10/30") && (await badge("first")).includes("はじめの一歩 2025/7/5") && (await badge("ahead")).includes("余裕をもって 6/20"),
-    "⑥ each on the day it was earned, the newest marked", [await badge("run3"), await badge("early"), await badge("c10"), await badge("first"), await badge("ahead")]);
-  ok((await badge("c50")).includes("50マス マスを50こ達成する") && (await p.$$eval("#goalBadges .g13-badge.got", (x) => x.length)) === 7, "⑥ one still to earn says how", await badge("c50"));
+  // (the words under each name, the day and 「・NEW」, 「手に入れました」, how to get one not yet: taken out, the user's call 2026-12-17,
+  // goalnoduemetricbadge; what VoiceOver reads kept, so the days are checked there)
+  const sr = (k) => p.$eval(`#goalBadges [data-badge="${k}"] .sr-only`, (x) => x.textContent);
+  ok((await sr("run3")) === "11/13・NEW（手に入れました）" && (await sr("early")) === "11/11・NEW（手に入れました）" && (await sr("c10")) === "10/30（手に入れました）" && (await sr("first")) === "2025/7/5（手に入れました）" && (await sr("ahead")) === "6/20（手に入れました）" && !(await p.$("#goalBadges .g13-when")),
+    "⑥ each read on the day it was earned, the newest marked; no words under the names", [await sr("run3"), await sr("early"), await sr("c10"), await sr("first"), await sr("ahead")]);
+  ok((await sr("c50")) === "マスを50こ達成する（まだです）" && (await badge("c50")).startsWith("50マス") && (await p.$$eval("#goalBadges .g13-badge.got", (x) => x.length)) === 7, "⑥ one still to earn read with how", await sr("c50"));
   const bi = await p.$$eval("#goalBadges .g13-badge", (xs) => xs.map((x) => { const h = x.querySelector(".g13-icon svg.lc use")?.getAttribute("href"); return { k: x.dataset.badge, icon: !!(h && document.querySelector("symbol" + h)), got: x.classList.contains("got"), color: getComputedStyle(x.querySelector(".g13-icon")).color }; }));
   const gotC = new Set(bi.filter((x) => x.got).map((x) => x.color)), notC = new Set(bi.filter((x) => !x.got).map((x) => x.color));
   ok(bi.length === 12 && bi.every((x) => x.icon) && gotC.size === 1 && notC.size === 1 && ![...gotC].some((c) => notC.has(c)) && !/\p{Extended_Pictographic}/u.test(await txt(p, "#goalBadges")), "⑥ each a Lucide icon from the sprite (lucide.dev, 2026-11-22), those earned in the goal's colour, no emoji", bi);

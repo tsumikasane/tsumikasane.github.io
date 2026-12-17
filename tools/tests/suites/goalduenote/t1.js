@@ -56,7 +56,8 @@ const redraw = (p) => p.evaluate(() => { const t = document.getElementById("goal
   await p.locator("#goalDueOn").click({ force: true }); await p.waitForTimeout(400);
   const set = (await ls(p, "settings")).find((x) => x.id === "goalCellDue");
   s = await look(p);
-  ok(set?.on === false && s.foot && !s.foot.hidden && s.foot.text === OFF, "2. off: kept, 「オンにすると、マスに付けた期限の日の朝に、…お知らせします。」 still said", { set, foot: s.foot });
+  // (off, 「オンにすると、マスに付けた期限の日の朝に、…お知らせします。」: taken out since, the user's call 2026-12-17, goalnoduemetricbadge)
+  ok(set?.on === false && s.foot && s.foot.hidden && s.foot.text === "" && !(await p.evaluate(() => document.body.innerText)).includes(OFF), "2. off: saved, the line hidden, 「オンにすると、…」 not said (taken out since, 2026-12-17)", { set, foot: s.foot });
   ok(!p.errs.length, "no page errors", p.errs);
   // ---- B. this device getting them, cells given a 期限
   const q = await phone(b, new Date("2026-11-15T12:00:00+09:00"), { deviceScaleFactor: 1 });

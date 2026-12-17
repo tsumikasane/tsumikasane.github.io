@@ -67,7 +67,8 @@ async function device(b, mode, o = {}) {
   await p.locator("#goalDueOn").click({ force: true }); await wait(p, 500);
   const set = (await ls(p, "settings")).find((x) => x.id === "goalCellDue");
   s = await look(p);
-  ok(set?.on === false && s.foot?.shown && s.foot.text === OFF && !s.said, "1. お知らせ off: 「オンにすると、マスに付けた期限の日の朝に、…」 still said", { set, foot: s.foot });
+  // (off, 「オンにすると、マスに付けた期限の日の朝に、…」: taken out since, the user's call 2026-12-17, goalnoduemetricbadge)
+  ok(set?.on === false && s.foot && !s.foot.shown && s.foot.text === "" && s.foot.text !== OFF && !s.said, "1. お知らせ off: saved, the line hidden, 「オンにすると、…」 not said (taken out since, 2026-12-17)", { set, foot: s.foot });
   ok(!p.errs.length && !p.real.length, "1. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // 2. this device getting them: 「いま期限のついたマスは 1 あります。」; the notification sent at the time set, as before
