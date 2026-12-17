@@ -3,7 +3,8 @@
 // 体脂肪率, the change from the one before, ×; 「まだ記録がありません。」 with none; 「ほか … 件（つみかさねタブで見られます）」
 // past 120): none of it with three records, with none, with 125; light, dark, 320 wide. The settings ending at 活動レベル
 // (its field, chosen or not: the words under it with none chosen taken out, 2026-12-10), no gap; nothing out sideways. Kept: the records as they were;
-// the からだ page showing the day's (its kg, its 体脂肪率) and its この日の記録を削除; 記録's からだの記録を編集 opening a day
+// the からだ page showing the day's (its kg, its 体脂肪率; its この日の記録を削除 there: taken out at the user's call, 2026-12-17,
+// tools/REMOVED.md); 記録's からだの記録を編集 opening a day
 // (12/6) and この日の記録を削除 there, pressed twice, deleting it, the others kept. No errors; the real notification server
 // never asked. (The records here are made up)
 const { chromium } = require("playwright");
@@ -63,10 +64,11 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
   ok(gone(g, "bodyPalForm"), "1. three records: no からだの記録 (its head, the list, its rows, their words); the settings ending at 活動レベル's field, no gap", g);
   await p.click("#sheetDone"); await wait(p, 900);
 
-  // 2. kept: the records as they were; the からだ page showing the day's (63.6 kg, 21.8%), its この日の記録を削除 there
+  // 2. kept: the records as they were; the からだ page showing the day's (63.6 kg, 21.8%); no この日の記録を削除 there (taken
+  // out, 2026-12-17)
   ok(J(await ls(p, "weights")) === J(THREE), "2. the records kept as they were", await ls(p, "weights"));
-  const page = await p.evaluate(() => ({ kg: document.getElementById("wtInput").value, fat: document.getElementById("wtFat").value, del: !document.getElementById("wtDelete").hidden && document.getElementById("wtDelete").getClientRects().length > 0 }));
-  ok(page.kg === "63.6" && page.fat === "21.8" && page.del, "2. the からだ page: the day's 63.6 kg, 21.8%, its この日の記録を削除 there (as before)", page);
+  const page = await p.evaluate(() => ({ kg: document.getElementById("wtInput").value, fat: document.getElementById("wtFat").value, del: !!document.getElementById("wtDelete") || !!document.getElementById("wtKcalDelete") || ["wtForm", "wtKcalForm"].some((id) => document.getElementById(id).innerText.includes("この日の記録を削除")) }));
+  ok(page.kg === "63.6" && page.fat === "21.8" && !page.del, "2. the からだ page: the day's 63.6 kg, 21.8%, no この日の記録を削除 there", page);
 
   // 3. kept: 記録's からだの記録を編集: 12/6 opened (64.0 kg, 22.0%); この日の記録を削除 pressed twice: deleted, the others kept
   await p.goto(URL0 + "#records"); await p.reload(); await wait(p, 1200);

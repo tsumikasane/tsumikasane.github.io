@@ -2,8 +2,9 @@
 // です。 注意：基礎代謝（○ kcal）を下回ります。期限をのばすのがおすすめです。」の文言を削除して, tools/REMOVED.md; its numbers and
 // 活動レベル ○ here): the 1日の摂取カロリー row says neither, nowhere on the page, whichever way it came (基礎代謝 × the
 // 活動レベル, or the メンテナンスカロリー recorded; 減らした量, or 増やした量 for a goal above; under 基礎代謝, or under 1,200 kcal
-// without 身長): its name and its kcal, worked out as before, and under it the button 「食事の目安にする」 alone (pressed,
-// 「食事の目安になっています。」 alone), or, under 基礎代謝 (1,200 kcal), nothing (no button, as before; no line left).
+// without 身長): its name and its kcal, worked out as before, and nothing under it (the button 「食事の目安にする」 and, once
+// made 食事's 目安, 「食事の目安になっています。」: taken out at the user's call, 2026-12-17, tools/REMOVED.md; the 食事の目安
+// set under the gear kept as it is).
 // No sideways scroll at 320 wide; no errors, the real notification server never asked. (The values here are made up)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -30,9 +31,8 @@ const look = (p) => p.evaluate(() => {
   const t = (e) => e?.innerText.replace(/\s+/g, " ").trim() ?? null;
   const r = [...document.querySelectorAll("#wtPlan .plan-row")].find((x) => t(x.querySelector(".k")) === "1日の摂取カロリー");
   return { row: r ? { v: t(r.querySelector(".num")), subs: [...r.querySelectorAll(":scope > p")].map(t), btns: [...r.querySelectorAll("button")].map(t), warn: r.querySelectorAll(".plan-warn").length, kids: r.children.length } : null,
-    words: /kcal から|減らした量|増やした量|を下回ります|期限をのばすのがおすすめ/.test(document.body.innerText), card: t(document.getElementById("wtPlan")), side: document.documentElement.scrollWidth - innerWidth };
+    words: /kcal から|減らした量|増やした量|を下回ります|期限をのばすのがおすすめ|食事の目安にする|食事の目安になっています/.test(document.body.innerText), card: t(document.getElementById("wtPlan")), side: document.documentElement.scrollWidth - innerWidth };
 });
-const button = (s) => !!s.row && J(s.row.subs) === J(["食事の目安にする"]) && J(s.row.btns) === J(["食事の目安にする"]) && s.row.warn === 0 && s.row.kids === 3;
 const bare = (s) => !!s.row && J(s.row.subs) === "[]" && !s.row.btns.length && s.row.warn === 0 && s.row.kids === 2;
 async function open(p, data) {
   await seed(p, data, "diet"); await p.evaluate((P) => localStorage.setItem(P + "dietPart", "weight"), P); await p.reload(); await wait(p, 1200);
@@ -45,23 +45,23 @@ async function open(p, data) {
   await p.context().route("https://push.example.test/**", (r) => r.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
 
-  // 1. 基礎代謝 × 1.75 (ふつう), 69.0 kg going to 66.0 by 3/1: its kcal as before, the button alone under it; the words nowhere
+  // 1. 基礎代謝 × 1.75 (ふつう), 69.0 kg going to 66.0 by 3/1: its kcal as before, nothing under it; the words nowhere
   await open(p, { weights: line(21, 70, -0.05), settings: [BODY, MID, S("weight", { target: 66 }), S("weightBy", { date: "2027-03-01" })] });
   let s = await look(p);
   const k1 = dayKcal(r10(bmr(69) * 1.75), 69, 66, "2027-03-01");
   ok(s.row && s.row.v === `${n(k1)} kcal`, `1. 基礎代謝 × 1.75: the day's ${n(k1)} kcal, as before`, s.row);
-  ok(button(s) && !s.words, "1. under it, 「食事の目安にする」 alone; 「… kcal から、1日 … kcal 減らした量です。」 nowhere", { row: s.row, card: s.card });
+  ok(bare(s) && !s.words, "1. nothing under it (「食事の目安にする」 gone); 「… kcal から、1日 … kcal 減らした量です。」 nowhere", { row: s.row, card: s.card });
 
-  // 2. pressed: made 食事's 目安, 「食事の目安になっています。」 alone under it
-  await p.locator('#wtPlan button:has-text("食事の目安にする")').click(); await wait(p, 500);
+  // 2. 食事's 目安 already the day's kcal (set under the gear): no 「食事の目安になっています。」, nothing under it; the 目安 kept
+  await open(p, { weights: line(21, 70, -0.05), settings: [BODY, MID, S("weight", { target: 66 }), S("weightBy", { date: "2027-03-01" }), S("kcalGoal", { target: k1 })] });
   s = await look(p);
   const goal = (await ls(p, "settings")).find((x) => x.id === "kcalGoal");
-  ok(goal && goal.target === k1 && s.row && J(s.row.subs) === J(["食事の目安になっています。"]) && !s.row.btns.length && s.row.kids === 3 && !s.words, "2. pressed: 食事's 目安 made, 「食事の目安になっています。」 alone", { goal, row: s.row });
+  ok(goal && goal.target === k1 && s.row && s.row.v === `${n(k1)} kcal` && bare(s) && !s.words, "2. 目安 already the day's kcal: nothing under it (「食事の目安になっています。」 gone), the 目安 kept", { goal, row: s.row });
 
   // 3. 320 wide: the same, no sideways scroll
   await p.setViewportSize({ width: 320, height: 700 }); await wait(p, 500);
   s = await look(p);
-  ok(s.row && J(s.row.subs) === J(["食事の目安になっています。"]) && !s.words && s.side <= 0, "3. 320 wide: the same, no sideways scroll", { row: s.row, side: s.side });
+  ok(bare(s) && !s.words && s.side <= 0, "3. 320 wide: the same, no sideways scroll", { row: s.row, side: s.side });
   await p.setViewportSize({ width: 393, height: 852 }); await wait(p, 300);
 
   // 4. under 基礎代謝 (78.0 kg going to 70.0 in 30 days): its kcal as before, nothing under it (no 注意, no button)
@@ -77,11 +77,11 @@ async function open(p, data) {
   const k5 = dayKcal(2000, 78, 70, addDays(DAY, 60));
   ok(k5 < 1200 && s.row && s.row.v === `${n(k5)} kcal` && bare(s) && !s.words, `5. from 2,000 kcal recorded, under 1,200: ${n(k5)} kcal, nothing under it`, { k5, row: s.row, card: s.card });
 
-  // 6. a goal above (59.0 kg going to 61.0 by 3/1): more kcal, as before; the button alone under it, no 「増やした量」
+  // 6. a goal above (59.0 kg going to 61.0 by 3/1): more kcal, as before; nothing under it, no 「増やした量」
   await open(p, { weights: line(21, 58, 0.05), settings: [BODY, MID, S("weight", { target: 61 }), S("weightBy", { date: "2027-03-01" })] });
   s = await look(p);
   const base6 = r10(bmr(59) * 1.75), k6 = dayKcal(base6, 59, 61, "2027-03-01");
-  ok(k6 > base6 && s.row && s.row.v === `${n(k6)} kcal` && button(s) && !s.words, `6. a goal above: ${n(k6)} kcal (more than ${n(base6)}), the button alone under it`, { row: s.row, card: s.card });
+  ok(k6 > base6 && s.row && s.row.v === `${n(k6)} kcal` && bare(s) && !s.words, `6. a goal above: ${n(k6)} kcal (more than ${n(base6)}), nothing under it`, { row: s.row, card: s.card });
 
   // 7. no errors; the real notification server never asked
   ok(!p.errs.length && !p.real.length, "7. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });

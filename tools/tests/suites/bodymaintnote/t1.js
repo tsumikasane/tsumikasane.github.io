@@ -1,7 +1,7 @@
 // からだ (the user's call, 2026-12-05: 「からだページのメンテナンスカロリーを入力した際の「自動：基礎代謝 × ○（活動レベル
 // 「○」）」の文言を削除して」 (数字は○にしています), the words only): with a 活動レベル chosen and the メンテナンスカロリー worked out, nothing said
 // under it (ふつう and 高い, 320 wide too), the 摂取カロリー right under it, no gap. The working out kept: put in, following the
-// weight, saved marked so; one typed, 「基礎代謝 × … の … kcal にする」 under it, the press putting it back; none chosen,
+// weight, saved marked so; one typed, kept as typed, nothing under it (「基礎代謝 × … の … kcal にする」: taken out, 2026-12-17); none chosen,
 // nothing under it either (「活動レベルを選ぶと、自動で出ます」: taken out, 2026-12-17). 目標までの見通し's day's kcal from 基礎代謝 × … kept (its words on how: taken out,
 // 2026-12-08; 設定's words on the 活動レベル chosen: taken out, 2026-12-06; bodypalnowords has it).
 // No sideways scroll; no errors; the real notification server never asked
@@ -32,7 +32,7 @@ const form = (p) => p.evaluate(() => {
   while (x && !x.getClientRects().length) x = x.nextElementSibling;
   return { maint: v("wtMaint").value, note: !!v("wtMaintAutoNote"), said: ["自動：", "（活動レベル「"].filter((s) => f.includes(s)),
     under: x ? (x.getAttribute("for") || x.id || x.className) : null,
-    back: shown("wtMaintAutoRow") ? t("wtMaintAuto") : null, pal: shown("wtPalRow") ? t("wtPalSet") : null };
+    back: !!v("wtMaintAutoRow") || !!v("wtMaintAuto") || /kcalにする/.test(f), pal: shown("wtPalRow") ? t("wtPalSet") : null };
 });
 const none = (s) => !s.note && !s.said.length;
 const side = (p) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -52,7 +52,7 @@ async function device(b, settings, o = {}) {
   const p = await device(b, [PROF, act("mid"), ...GOAL]);
   await p.fill("#wtInput", "62.0"); await wait(p, 300);
   let s = await form(p);
-  ok(s.maint === String(am(62, 1.75)) && none(s) && s.under === "wtIntake" && s.back === null && s.pal === null, `1. ふつう, 62.0 kg: ${am(62, 1.75)} kcal put in, nothing said under it, 摂取カロリー right under it`, s);
+  ok(s.maint === String(am(62, 1.75)) && none(s) && s.under === "wtIntake" && s.back === false && s.pal === null, `1. ふつう, 62.0 kg: ${am(62, 1.75)} kcal put in, nothing said under it, 摂取カロリー right under it`, s);
   await p.fill("#wtInput", "60.0"); await wait(p, 300);
   s = await form(p);
   ok(s.maint === String(am(60, 1.75)) && none(s), `1. 60.0 kg: ${am(60, 1.75)} kcal, as the weight is; nothing said`, s);
@@ -62,13 +62,14 @@ async function device(b, settings, o = {}) {
   let r = await day(p, DAY);
   ok(r && r.kg === 62 && r.maint === am(62, 1.75) && r.maintAuto === true, "1. saved: the worked-out one, marked so", r);
 
-  // 2. one typed: 「基礎代謝 × 1.75 の … kcal にする」 under it, kept; pressed, the worked-out one back, nothing said
+  // 2. one typed: kept as typed, nothing said, nothing under it (「基礎代謝 × 1.75 の … kcal にする」 and its press: taken out,
+  // 2026-12-17, the user's call)
   await p.fill("#wtMaint", "2700"); await wait(p, 300);
   s = await form(p);
-  ok(s.maint === "2700" && none(s) && s.back === `基礎代謝×1.75の${n(am(62, 1.75))}kcalにする`, "2. typed: 「基礎代謝 × 1.75 の … kcal にする」 kept", s);
-  await p.click("#wtMaintAuto"); await wait(p, 300);
+  ok(s.maint === "2700" && none(s) && s.back === false && s.under === "wtIntake", "2. typed: kept, nothing under it (「基礎代謝 × 1.75 の … kcal にする」 gone)", s);
+  await p.reload(); await wait(p, 1200); // (the typed one left unrecorded: the day's worked-out one again)
   s = await form(p);
-  ok(s.maint === String(am(62, 1.75)) && none(s) && s.back === null && s.under === "wtIntake", "2. pressed: the worked-out one back, nothing said under it", s);
+  ok(s.maint === String(am(62, 1.75)) && none(s) && s.back === false, "2. unrecorded, reloaded: the day's worked-out one, nothing under it", s);
 
   // 3. 目標までの見通し's day's kcal from 基礎代謝 × 1.75 kept; 設定, nothing under the 活動レベル chosen (its words: taken
   // out, 2026-12-06; bodypalnowords has it)
@@ -83,7 +84,7 @@ async function device(b, settings, o = {}) {
   await p.locator("#bodyPal").scrollIntoViewIfNeeded(); await p.selectOption("#bodyPal", "high"); await wait(p, 500);
   await p.click("#sheetDone"); await wait(p, 900);
   s = await form(p);
-  ok(s.maint === String(am(62, 2)) && none(s) && s.under === "wtIntake", `4. 高い: ${am(62, 2)} kcal, nothing said under it`, s);
+  ok(s.maint === String(am(62, 2)) && none(s) && s.under === "wtIntake" && s.back === false, `4. 高い: ${am(62, 2)} kcal, nothing said under it`, s);
   ok(!p.errs.length && !p.real.length, "4. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // 5. none chosen: nothing worked out, nothing said, nothing under it (「活動レベルを選ぶと、自動で出ます」: taken out, 2026-12-17)

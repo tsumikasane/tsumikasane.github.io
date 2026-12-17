@@ -47,7 +47,7 @@ async function open(b, data) {
   // (how it came, 「記録したメンテナンスカロリー 2,400 kcal から、1日 ○ kcal 減らした量です。」: taken out at the user's call,
   // 2026-12-08, tools/REMOVED.md; the day's kcal from it as before)
   const k2400 = dayKcal(2400, typed[typed.length - 1].kg, 66, "2027-02-01");
-  ok((await txt(p, "#wtPlan")).includes(`1日の摂取カロリー ${fmtN(k2400)} kcal 食事の目安にする`) && !(await txt(p, "#wtPlan")).includes("kcal から"), "a typed メンテナンスカロリー used: " + k2400, await txt(p, "#wtPlan"));
+  ok((await txt(p, "#wtPlan")).includes(`1日の摂取カロリー ${fmtN(k2400)} kcal`) && !/kcal から|食事の目安/.test(await txt(p, "#wtPlan")), "a typed メンテナンスカロリー used: " + k2400, await txt(p, "#wtPlan"));
   // reached
   p = await open(b, { weights: line(10, 66.3, -0.03), settings: [S("weight", { target: 66 }), S("weightBy", { date: "2027-02-01" })] });
   ok((await txt(p, "#wtPlan")).includes("目標 66.0 kg 達成 目標を達成しています。") && !(await txt(p, "#wtPlan")).includes("1日の摂取カロリー"), "reached: said, no plan", await txt(p, "#wtPlan"));
@@ -59,7 +59,7 @@ async function open(b, data) {
   let plan = await txt(p, "#wtPlan");
   // (「… kcal から、1日 ○ kcal 増やした量です。」: taken out, 2026-12-08; the day's kcal, more than 基礎代謝 × 1.5, as before)
   const base15 = Math.round((bmr(59, 25) * 1.5) / 10) * 10, kUp = dayKcal(base15, 59, 60, "2027-03-01");
-  ok(/今のペース（\+0\.\d kg\/週）なら .+ごろに届きます。/.test(plan) && kUp > base15 && plan.includes(`1日の摂取カロリー ${fmtN(kUp)} kcal 食事の目安にする`) && !plan.includes("増やした量") && plan.includes("+0."), "a goal above: when, and more kcal (" + kUp + ")", plan);
+  ok(/今のペース（\+0\.\d kg\/週）なら .+ごろに届きます。/.test(plan) && kUp > base15 && plan.includes(`1日の摂取カロリー ${fmtN(kUp)} kcal`) && !/増やした量|食事の目安/.test(plan) && plan.includes("+0."), "a goal above: when, and more kcal (" + kUp + ")", plan);
   // too fast, and under 基礎代謝
   p = await open(b, { weights: line(21, 80, -0.1), settings: [S("body", { height: 170, age: 30, sex: "m" }), S("weight", { target: 70 }), S("weightBy", { date: "2026-12-10" })] });
   plan = await txt(p, "#wtPlan");

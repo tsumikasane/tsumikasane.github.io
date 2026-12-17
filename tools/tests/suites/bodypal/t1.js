@@ -5,7 +5,7 @@
 // bodypalnowords has both). The からだ page's
 // メンテナンスカロリー put in as 基礎代謝 × it, following the weight typed (the words under it saying how: taken out,
 // 2026-12-05; bodymaintnote has it), saved marked so; one typed is
-// the day's own (a press puts the worked-out one back); none chosen, nothing under it (「活動レベルを選ぶと、自動で出ます」,
+// the day's own (「基礎代謝 × … の … kcal にする」, a press putting the worked-out one back: taken out, 2026-12-17); none chosen, nothing under it (「活動レベルを選ぶと、自動で出ます」,
 // a link to the gear: taken out, 2026-12-17; the gear's 活動レベル kept). 記録's からだの記録を編集 and
 // つみかさね's ＋ からだを記録 the same way; 目標までの見通し's day's kcal from it; 選ばない: none worked out, the days' kept.
 // No errors; the real notification server never asked
@@ -32,7 +32,7 @@ const setting = async (p, id) => (await ls(p, "settings")).find((x) => x.id === 
 const form = (p) => p.evaluate(() => {
   const v = (id) => document.getElementById(id), shown = (id) => !!v(id) && !v(id).hidden && !!v(id).offsetParent, t = (id) => v(id).innerText.replace(/\s+/g, "");
   return { kg: v("wtInput").value, bmr: v("wtBmr").textContent, maint: v("wtMaint").value, note: shown("wtMaintAutoNote") ? t("wtMaintAutoNote") : null,
-    back: shown("wtMaintAutoRow") ? t("wtMaintAuto") : null, pal: shown("wtPalRow") ? t("wtPalSet") : null, prev: shown("wtMaintFillRow") ? t("wtMaintFill") : null, bal: t("wtBalance") };
+    back: !!v("wtMaintAutoRow") || !!v("wtMaintAuto") || /kcalにする/.test(["wtForm", "wtKcalForm"].map((id) => v(id).innerText).join("").replace(/\s+/g, "")), pal: shown("wtPalRow") ? t("wtPalSet") : null, prev: shown("wtMaintFillRow") ? t("wtMaintFill") : null, bal: t("wtBalance") };
 });
 // 設定's メンテナンスカロリーの計算: its head, the 活動レベル picked, its choices, the words under it (null when not on show)
 const palGroup = (p) => p.evaluate(() => {
@@ -66,7 +66,7 @@ async function device(b, data) {
   // typed, its 基礎代謝, the field still empty
   let s = await form(p);
   const gone = await p.evaluate(() => !document.getElementById("wtPalRow") && !document.getElementById("wtPalSet") && !document.body.innerText.includes("活動レベルを選ぶと"));
-  ok(s.maint === "" && s.pal === null && gone && s.prev === "前の2,400kcalを入れる" && s.note === null && s.back === null, "1. none chosen: empty, no 「活動レベルを選ぶと、自動で出ます」, 前の 2,400 kcal を入れる as before", { s, gone });
+  ok(s.maint === "" && s.pal === null && gone && s.prev === "前の2,400kcalを入れる" && s.note === null && s.back === false, "1. none chosen: empty, no 「活動レベルを選ぶと、自動で出ます」, 前の 2,400 kcal を入れる as before", { s, gone });
   await p.fill("#wtInput", "62.0"); await wait(p, 200);
   s = await form(p);
   ok(s.bmr === n(bmr(62)) && s.maint === "", `1. a weight typed: 基礎代謝 ${n(bmr(62))}, メンテナンスカロリー still empty`, s);
@@ -90,7 +90,7 @@ async function device(b, data) {
   // 4. the からだ page: 基礎代謝 × 1.75 put in, following the weight typed (nothing said under it: taken out, 2026-12-05); the balance with it; saved marked so
   await p.fill("#wtInput", "62.0"); await wait(p, 200);
   s = await form(p);
-  ok(s.maint === String(am(62, 1.75)) && s.note === null && s.back === null && s.pal === null && s.prev === null, `4. 62.0 kg: ${am(62, 1.75)} kcal put in (nothing said under it, 2026-12-05)`, s);
+  ok(s.maint === String(am(62, 1.75)) && s.note === null && s.back === false && s.pal === null && s.prev === null, `4. 62.0 kg: ${am(62, 1.75)} kcal put in (nothing said under it, 2026-12-05)`, s);
   await p.fill("#wtInput", "60.0"); await wait(p, 200);
   s = await form(p);
   ok(s.maint === String(am(60, 1.75)), `4. 60.0 kg: ${am(60, 1.75)} kcal, as the weight is`, s);
@@ -102,28 +102,29 @@ async function device(b, data) {
   let r = await day(p, DAY);
   ok(r && r.kg === 62 && r.bmr === bmr(62) && r.maint === am(62, 1.75) && r.maintAuto === true && r.intake === 2000, "4. saved: the worked-out one, marked so", r);
 
-  // 5. one typed (2,700): the day's own, 「基礎代謝 × 1.75 の … kcal にする」 under it; kept after a reload; the press puts the
-  // worked-out one back, saved so
+  // 5. one typed (2,700): the day's own, nothing under it (「基礎代謝 × 1.75 の … kcal にする」 and its press: taken out at the
+  // user's call, 2026-12-17); kept after a reload
+  const r4 = r;
   await p.fill("#wtMaint", "2700"); await wait(p, 200);
   s = await form(p);
-  ok(s.note === null && s.back === `基礎代謝×1.75の${n(am(62, 1.75))}kcalにする`, "5. typed: 「基礎代謝 × 1.75 の … kcal にする」 under it", s);
+  ok(s.note === null && s.back === false, "5. typed: nothing under it (「基礎代謝 × 1.75 の … kcal にする」 gone)", s);
   await p.locator("#wtKcalSubmit").click(); await wait(p, 700);
   r = await day(p, DAY);
   ok(r && r.maint === 2700 && !("maintAuto" in r), "5. saved: 2,700, the day's own", r);
   await p.reload(); await wait(p, 1200);
   s = await form(p);
-  ok(s.maint === "2700" && s.back === `基礎代謝×1.75の${n(am(62, 1.75))}kcalにする` && s.note === null, "5. after a reload: 2,700 kept", s);
-  await p.click("#wtMaintAuto"); await wait(p, 200);
+  ok(s.maint === "2700" && s.back === false && s.note === null, "5. after a reload: 2,700 kept, nothing under it", s);
+  // (no press puts the worked-out one back now: the day as 4 saved it, put back by hand, for what follows)
+  await p.evaluate(({ P, r4 }) => { const ws = JSON.parse(localStorage.getItem(P + "weights")); localStorage.setItem(P + "weights", JSON.stringify(ws.map((x) => (x.id === r4.id ? r4 : x)))); }, { P, r4 });
+  await p.reload(); await wait(p, 1200);
   s = await form(p);
-  ok(s.maint === String(am(62, 1.75)) && s.note === null && s.back === null, "5. pressed: the worked-out one back", s);
-  await p.locator("#wtKcalSubmit").click(); await wait(p, 700);
   r = await day(p, DAY);
-  ok(r && r.maint === am(62, 1.75) && r.maintAuto === true, "5. saved: worked out again", r);
+  ok(s.maint === String(am(62, 1.75)) && s.back === false && r && r.maintAuto === true, "5. the day worked out again (put back by hand): nothing under it", { s, r });
 
   // 6. yesterday's typed 2,400 as it was
   await goDay(p, Y, "#sec-diet");
   s = await form(p);
-  ok(s.maint === "2400" && s.back === `基礎代謝×1.75の${n(am(62.4, 1.75))}kcalにする` && s.note === null, "6. yesterday: its typed 2,400 as it was", s);
+  ok(s.maint === "2400" && s.back === false && s.note === null, "6. yesterday: its typed 2,400 as it was, nothing under it", s);
   await goDay(p, DAY, "#sec-diet");
 
   // 7. 高い: the day's put in afresh (× 2.00); 目標までの見通し's day's kcal from 基礎代謝 × 2.00, not yesterday's typed
@@ -152,7 +153,7 @@ async function device(b, data) {
   g = await pick(p, "");
   s = await form(p);
   const plan2 = w(await p.evaluate(() => document.getElementById("wtPlan").innerText));
-  ok(!(await setting(p, "activity")) && g.value === "" && s.maint === "2800" && s.note === null && s.back === null, "9. 選ばない: none worked out, the day's 2,800 kept", { s, g });
+  ok(!(await setting(p, "activity")) && g.value === "" && s.maint === "2800" && s.note === null && s.back === false, "9. 選ばない: none worked out, the day's 2,800 kept", { s, g });
   const k9 = dayKcal(2800, 61);
   ok(plan2.includes(`1日の摂取カロリー${n(k9)}kcal`) && !plan2.includes("kcalから"), `9. 目標までの見通し: the day's ${n(k9)} kcal from the last typed, as before`, plan2);
   ok(JSON.stringify((await ls(p, "weights")).map((x) => [x.id, x.maint])) === JSON.stringify([[Y, 2400], [DAY, 2800]]), "9. the days' kept", await ls(p, "weights"));
