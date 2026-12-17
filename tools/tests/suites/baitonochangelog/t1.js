@@ -1,6 +1,6 @@
 // バイト 勤務を編集 (the user's call, 2026-12-18: 「変更の記録 ○/○ に変更：前は ○/○（○） ○:○○〜○:○○」を表示する機能を削除して):
-// a shift changed before opens with no 変更の記録 under its rows, 場所 the last in the sheet's card with no room left under
-// it. Kept: a change of 予定 still kept on the shift (changes), shown nowhere, the sheet as before otherwise (予定・実際・
+// a shift changed before opens with no 変更の記録 under its rows, メモ the last in the sheet's card with no room left under
+// it (メモ moved under 場所 at the user's call, 2026-12-18; 場所 the last till then). Kept: a change of 予定 still kept on the shift (changes), shown nowhere, the sheet as before otherwise (予定・実際・
 // 休憩・メモ・時給・交通費・場所). 320 wide and dark: nothing out sideways. No errors; the real notification server never
 // asked. The shifts, the job and the times are made up
 const { chromium } = require("playwright");
@@ -42,7 +42,7 @@ const look = (p) => p.evaluate(() => {
     out: [...f.querySelectorAll("*")].filter((x) => { const r = x.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1); }).length,
     side: document.documentElement.scrollWidth - document.documentElement.clientWidth };
 });
-const plain = (s) => s.shown && !s.changes && s.words.length === 0 && s.last === "reShiftPlace" && s.room >= 0 && s.room <= 24 && s.out === 0 && s.side <= 0 &&
+const plain = (s) => s.shown && !s.changes && s.words.length === 0 && s.last === "reShiftMemo" && s.room >= 0 && s.room <= 24 && s.out === 0 && s.side <= 0 &&
   ["日付", "予定", "実際 任意", "休憩", "時給 任意", "日給 任意", "交通費 任意"].every((l) => s.labels.includes(l));
 (async () => {
   const b = await chromium.launch();
@@ -51,7 +51,7 @@ const plain = (s) => s.shown && !s.changes && s.words.length === 0 && s.last ===
   let p = await open(b); all.push(p);
   await openShift(p);
   let s = await look(p);
-  ok(plain(s), "1. 勤務を編集: no 変更の記録 (its words nowhere), the rows as before, 場所 the last", s);
+  ok(plain(s), "1. 勤務を編集: no 変更の記録 (its words nowhere), the rows as before, メモ the last (under 場所)", s);
   // 2. its 予定 changed: saved, the change still kept on the shift, the one before kept too
   await p.fill("#reStart", "18:00"); await p.click("#recSave"); await p.waitForTimeout(700);
   const a = (await shiftsOf(p)).find((x) => x.id === "a");

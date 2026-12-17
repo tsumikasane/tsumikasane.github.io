@@ -20489,7 +20489,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           // (予定 and 実際, each 始まり〜終わり, in place of 始まり and 終わり: the user's call, 2026-12-12, 案A; 実際 left empty, as planned)
           ...shiftTimeRows(x),
           recRow("休憩", recNum("reRest", x.rest, { placeholder: "0", min: 0, max: 600, step: 1, inputmode: "numeric" }), { unit: "分" }),
-          el("input", { type: "text", id: "reShiftMemo", class: "full", value: x.memo || "", placeholder: "メモ", "aria-label": "メモ", maxlength: 100 }), // (バイト その4 ④)
+          // (メモ, under 休憩 till 2026-12-18: moved under 場所 at the user's call, 「勤務を編集ページの「メモ」を「場所」の下に移して」)
           // (バイト その10 ② 「いっしょに入った人（、で区切る）」: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
           num(x.units) > 0 || jobList().some((j) => num(j.unitPrice) > 0) ? recRow("件数", recNum("reShiftUnits", x.units, { placeholder: "0", min: 0, max: 9999, step: 1, inputmode: "numeric" }), { opt: true, unit: "件（出来高）" }) : null, // (バイト その10 ⑦ 出来高のあるときだけ)
           recRow("時給", recNum("reShiftWage", x.wage, { placeholder: "いつもどおり", min: 1, max: 100000, step: 1, inputmode: "numeric" }), { opt: true, unit: "円" }), // (バイト その5 ① この回だけの時給)
@@ -20498,6 +20498,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           // (バイト その8 ⑨ 代わりのお願い, 「代わりの人を探している」 and 「代わりのお願いを文字で送る」: taken out at the user's
           // call, 2026-12-12, tools/REMOVED.md)
           ...bt12EditRows(x), // (バイト その12 ⑧ この回の交通費と場所)
+          el("input", { type: "text", id: "reShiftMemo", class: "full", value: x.memo || "", placeholder: "メモ", "aria-label": "メモ", maxlength: 100 }), // (バイト その4 ④; under 場所, 2026-12-18)
           // (バイト その13 ⑥ 代わり, 「だれの代わりに入ったか」: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
           ...bt17EditRows(x), // (バイト その17 ② 担当)
           // (バイト その12 ⑥ 変更の記録, 「○/○ に変更：前は ○/○（○） ○:○○〜○:○○」 under the rest: taken out at the user's
@@ -25080,7 +25081,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月18日 7:54"; // cae5446d (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月18日 8:05"; // 32e15ad3 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
