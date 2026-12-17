@@ -104,14 +104,13 @@ const mmss = (s) => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 
   const wo6 = await txt(p, "#part-workout");
   ok(!(await p.$("#dt18Gym")) && !(await p.$(".dt18-gym-set")) && !/ジムの会費|月の会費|数える日|1回あたりの金額|日行くと、1回/.test(wo6) && wo6.length > 0
     && JSON.stringify(await setting(p, "gymFee")) === JSON.stringify(D.settings().find((x) => x.id === "gymFee")), "⑥ ジムの会費の元 gone, the fee kept", [wo6.match(/ジムの会費|月の会費|数える日|1回あたりの金額|日行くと、1回/)?.[0], await setting(p, "gymFee")]);
-  // ⑦ 同じコースのラン: 川沿い (best 27:30, last 28:20) and 公園 (the last the best)
-  const cs = await W(p, "courses");
-  r = await txt(p, "#dt18Course");
-  ok(cs.length === 2 && cs[0].name === "川沿い" && cs[0].n === 4 && cs[1].name === "公園"
-    && /^同じコースのラン 川沿い（5 km） 4 回 ベスト 27:30（10\/3）・前回 28:20（11\/14）・ベストより \+0:50 このコースで記録 公園（3 km） 2 回 ベスト 17:30（11\/12）・前回がベストです このコースで記録/.test(r), "⑦ the courses", [cs, r]);
-  await p.click('#dt18Course button[aria-label="「川沿い」のランを記録に入れる"]'); await p.waitForTimeout(300);
-  ok((await p.inputValue("#woType")) === "ランニング" && (await p.inputValue("#woDist")) === "5" && (await p.inputValue("#woNote")) === "川沿い", "⑦ put in the form");
-  await p.evaluate(() => { for (const id of ["woDist", "woNote"]) document.getElementById(id).value = ""; document.activeElement?.blur(); });
+  // ⑦ 同じコースのラン (a course's runs, best, last, このコースで記録): taken out at the user's call (2026-12-17,
+  // tools/REMOVED.md): no card, none of its words, anywhere on 運動; the 川沿い and 公園 runs (their メモ too) kept
+  const wo7 = await txt(p, "#part-workout"), ws7 = await ls(p, "workouts");
+  const runsOf = (ws, n) => JSON.stringify(ws.filter((w) => w.note === n).map(({ date, type, km, minutes, note, rpe }) => ({ date, type, km, minutes, note, rpe })).sort((x, y) => (x.date < y.date ? -1 : 1))); // (data.js numbers its ids on, call by call: by what they hold)
+  ok(!(await p.$("#dt18Course")) && !(await p.$(".dt18-course, .dt18-c")) && !/同じコースのラン|このコースで記録|ベストより \+|前回がベストです/.test(wo7) && wo7.length > 0
+    && runsOf(ws7, "川沿い") === runsOf(D.workouts(), "川沿い") && runsOf(ws7, "公園") === runsOf(D.workouts(), "公園") && ws7.filter((w) => w.note === "川沿い").length === 4,
+    "⑦ 同じコースのラン gone, the runs kept", wo7.match(/同じコースのラン|このコースで記録|ベストより \+|前回がベストです/)?.[0]);
   // ⑧ 運動のきつさ: taken out at the user's call (2026-11-19, tools/REMOVED.md); a 運動's rpe stays
   ok(!(await p.$("#dt18Rpe")), "⑧ gone");
   // ⑨ 予定の線: taken out at the user's call (2026-12-11, tools/REMOVED.md; dietplanlinegone): no card, none of its words,

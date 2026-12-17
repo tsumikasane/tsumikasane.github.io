@@ -39,12 +39,13 @@ async function part(p, k) { await p.evaluate(({ P, k }) => localStorage.setItem(
   await p.reload(); await p.waitForTimeout(900);
   r = await txt(p, "#dt5WoGoal");
   ok(/3 \/ 3 日/.test(r) && /今週の目標に届きました/.test(r) && /2 週続けて達成/.test(r), "⑤ 3 / 3, two weeks before too", r);
-  // ④ 推定1RM: 60 kg × 5 → 70 kg; under 種目 as it is typed
+  // ④ 推定1RM: 60 kg × 5 → 70 kg in the card; its line under 種目 as it was typed (推定1RM ○ kg・目安 …): taken out at the
+  // user's call (2026-12-17, tools/REMOVED.md)
   r = await txt(p, "#dt5RmCard");
   ok(/ベンチプレス/.test(r) && /70 kg/.test(r) && !/プランク/.test(r), "④ the card", r);
   await p.selectOption("#woType", "筋トレ"); await p.fill("#woExercise", "ベンチプレス"); await p.waitForTimeout(200);
-  r = await txt(p, "#dt5RmLine");
-  ok(/推定1RM 70 kg/.test(r) && /10回 52.5 kg/.test(r), "④ under 種目", r);
+  r = await p.evaluate(() => ({ line: !!document.querySelector("#dt5RmLine, .dt5-rm-line"), words: /推定1RM|目安 5回|10回 [\d.]+ kg/.test(document.getElementById("workoutForm").innerText) }));
+  ok(!r.line && !r.words, "④ nothing under 種目 (taken out 2026-12-17)", r);
   // ⑥ ランのタイム予想: taken out at the user's call (2026-11-19, tools/REMOVED.md)
   ok(!(await p.$("#dt5Race")), "⑥ gone");
   // ⑦ インターバルタイマー: taken out at the user's call (2026-11-24, tools/REMOVED.md): no card, nor its もくじ's line; the

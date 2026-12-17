@@ -5503,8 +5503,7 @@ ul.list > li.btn-row { padding: 0; }
 .dt5-slot-rows li .num { justify-self: end; }
 .dt5-slot-rows li .sub { grid-column: 2 / -1; }
 .dt5-key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
-.dt5-rm-line[hidden] { display: none; }
-.dt5-rm-line { margin: -4px 0 0; font-size: var(--t-sub); color: var(--muted); }
+/* (.dt5-rm-line: その5 ④'s line under 種目, 推定1RM ○ kg・目安…, taken out 2026-12-17) */
 .dt5-card-foot { margin: 0; padding: 4px var(--space-2) 12px; }
 .dt5-rm .num { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dt5-goal-bar { flex: none; }
@@ -5929,9 +5928,9 @@ form.add .dt12-alt { grid-column: 1 / -1; margin-top: -4px; } /* (in 筋トレ's
 .dt17-ly-keys span::before { content: ""; display: inline-block; width: 14px; height: 0; margin-inline-end: 4px; vertical-align: 3px; }
 .dt17-ly-keys .k-now::before { border-top: 2.5px solid var(--c-weight); }
 .dt17-ly-keys .k-was::before { border-top: 2px dashed var(--muted); }
-/* ダイエット その18 (2026-11-16): ① レシピ, ② 栄養成分表示, ③ がまんできたもの（2026-11-23 に消した）, ④ 食べる予定の前に（2026-12-08 に消した）, ⑤ メトロノーム（2026-11-24 に消した）, ⑥ ジムの会費（2026-11-27 に消した）, ⑦ 同じコース, ⑧ きつさ, ⑨ 予定の線（2026-12-11 に消した）, ⑩ ゆれの幅 */
-.dt18-recipe .card-head, .dt18-course .card-head, .dt18-noise .card-head { padding: 0; }
-.dt18-recipe .sub, .dt18-label .sub, .dt18-course .sub, .dt18-noise .sub { margin: 0; }
+/* ダイエット その18 (2026-11-16): ① レシピ, ② 栄養成分表示, ③ がまんできたもの（2026-11-23 に消した）, ④ 食べる予定の前に（2026-12-08 に消した）, ⑤ メトロノーム（2026-11-24 に消した）, ⑥ ジムの会費（2026-11-27 に消した）, ⑦ 同じコース（2026-12-17 に消した）, ⑧ きつさ, ⑨ 予定の線（2026-12-11 に消した）, ⑩ ゆれの幅 */
+.dt18-recipe .card-head, .dt18-noise .card-head { padding: 0; }
+.dt18-recipe .sub, .dt18-label .sub, .dt18-noise .sub { margin: 0; }
 .dt18-noise .num { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dt18-in { box-sizing: border-box; min-width: 0; min-height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--fg); font: inherit; font-size: 16px; }
 textarea.dt18-in { width: 100%; padding: 8px 10px; line-height: 1.5; resize: vertical; }
@@ -5971,10 +5970,7 @@ textarea.dt18-in { width: 100%; padding: 8px 10px; line-height: 1.5; resize: ver
 .dt18-chip.on { background: color-mix(in srgb, var(--c-workout) 22%, var(--surface)); box-shadow: inset 0 0 0 1.5px var(--c-workout); font-weight: 700; }
 /* (④ 食べる予定の前に: taken out at the user's call, 2026-12-08, tools/REMOVED.md) */
 /* (⑥ ジムの会費の元: taken out at the user's call, 2026-11-27, tools/REMOVED.md) */
-.dt18-c { display: grid; gap: 2px; padding-top: 8px; border-top: .5px solid var(--separator); }
-.dt18-course .card-head + .dt18-c { padding-top: 0; border-top: 0; }
-.dt18-c-name { font-weight: 600; overflow-wrap: anywhere; }
-.dt18-c .link-btn { justify-self: start; }
+/* (.dt18-course, .dt18-c…: ⑦ 同じコースのラン, taken out at the user's call, 2026-12-17, tools/REMOVED.md) */
 .dt18-noise-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .dt18-noise-svg rect.band { fill: color-mix(in srgb, var(--accent) 14%, transparent); }
 .dt18-noise-svg line.zero { stroke: var(--separator); stroke-width: 1; vector-effect: non-scaling-stroke; }
@@ -13046,8 +13042,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("woMin").required = !woWheelsOn(); // (on wheels, a run with no 時間 is asked for at 追加: a hidden field can't say so)
     // ランニング: no メモ (the user's call, 2026-12-04: 「運動ページのランニングについて、メモの欄を削除して」, asked twice,
     // tools/REMOVED.md): its name and field hidden, and one typed for another kind let go as it turns to ランニング, so none
-    // goes in unseen. A run's メモ kept as it was (its row, the edit form's メモ); 同じコースのラン's このコースで記録 puts its
-    // course's name in after this, as before, for the run added to be of that course
+    // goes in unseen. A run's メモ kept as it was (its row, the edit form's メモ). (同じコースのラン's このコースで記録, which put
+    // its course's name in after this: taken out with its card, 2026-12-17)
     const note = $("woNote"), noteField = note.closest(".ffield"), run = woWheelsOn();
     noteField.hidden = noteField.previousElementSibling.hidden = run;
     if (run) note.value = "";
@@ -13647,7 +13643,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (dietFifteen) draw(renderDt15Wo); // (ダイエット その15)
     if (dietSixteen) draw(renderDt16Wo); // (ダイエット その16)
     if (dietSeventeen) draw(renderDt17Wo); // (ダイエット その17)
-    if (dietEighteen) draw(renderDt18Wo); // (ダイエット その18)
+    // (ダイエット その18's: ⑦ 同じコースのラン alone, taken out at the user's call, 2026-12-17)
     if (dietNineteen) draw(renderDt19Wo); // (ダイエット その19)
   }
 
@@ -25052,7 +25048,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月18日 4:48"; // 319a6359 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月18日 5:09"; // 5d7b2812 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -52663,8 +52659,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ③ the day's 食事 as words to copy (「この日の食事を文字でコピー」 under the day's total, 区分 by 区分 with kcal and the day's
   // PFC): taken out at the user's call (2026-12-06, tools/REMOVED.md). The 食事 stay as they were
 
-  // ④ 推定1RM (Epley: 重さ × (1 + 回数 / 30)), from sets of 1〜12 回 with a weight (秒 not); the best of a move, said under 種目
-  // as it is typed with the weights for 5・8・10 回, and the moves' in a card under 自己ベスト
+  // ④ 推定1RM (Epley: 重さ × (1 + 回数 / 30)), from sets of 1〜12 回 with a weight (秒 not); the best of a move, the moves'
+  // in a card under 自己ベスト. (Its line under 種目 as it was typed, 推定1RM ○ kg・目安 5回 ○ kg・8回・10回: taken out at the
+  // user's call, 2026-12-17, tools/REMOVED.md; the card kept)
   const dt5Rm = (kg, reps) => (kg > 0 && reps >= 1 && reps <= 12 ? (reps === 1 ? kg : kg * (1 + reps / 30)) : 0);
   const dt5Half = (v) => Math.round(v * 2) / 2;
   function dt5Rms(upTo = todayKey) {
@@ -52679,15 +52676,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       }
     }
     return by;
-  }
-  function renderDt5RmLine() {
-    let p = $("dt5RmLine");
-    if (!p) { p = el("p", { class: "full field-note dt5-rm-line", id: "dt5RmLine", hidden: true }); $("woExercise").parentNode.after(p); }
-    const name = $("woType").value === "筋トレ" ? $("woExercise").value.trim() : "", b = name ? dt5Rms().get(woKey(name)) : null;
-    if (!b) { p.hidden = true; p.replaceChildren(); return; }
-    p.hidden = false;
-    setChildren(p, el("span", { class: "phrase" }, keepUnits(`推定1RM ${fmtNum(dt5Half(b.rm))} kg`)), "・",
-      el("span", { class: "phrase" }, keepUnits("目安 " + [5, 8, 10].map((r) => `${r}回 ${fmtNum(dt5Half(b.rm / (1 + r / 30)))} kg`).join("・"))));
   }
   function renderDt5RmCard() {
     let box = $("dt5RmCard");
@@ -52781,10 +52769,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // as each part is drawn
   function renderDt5Meal() { draw(renderDt5Rank); draw(renderDt5Slots); } // (③ この日の食事を文字でコピー: taken out, 2026-12-06)
-  function renderDt5Wo() { draw(renderDt5WoGoal); draw(renderDt5RmLine); draw(renderDt5RmCard); draw(renderDt5WoSettings); }
+  function renderDt5Wo() { draw(renderDt5WoGoal); draw(renderDt5RmCard); draw(renderDt5WoSettings); } // (④'s line under 種目: taken out, 2026-12-17)
   function renderDt5Body() { draw(renderDt5Wd); draw(renderDt5Ago); }
   function renderDt5WoSettings() { const sel = $("dt5WoDays"); if (document.activeElement !== sel) sel.value = String(dt5DaysGoal()); }
-  for (const id of ["woExercise", "woType"]) for (const t of ["input", "change"]) $(id).addEventListener(t, () => { if (dietFive) renderDt5RmLine(); });
+  // (④'s line under 種目, drawn again as 種目 or the kind was changed: taken out with it, 2026-12-17)
   dietFive = true;
 
   // ---------- ダイエット その6 ①〜⑩ (the user's calls, 2026-11-14): 野菜の皿数 (①), お酒 and カフェイン (②, taken off 2026-11-24) and what the
@@ -54086,7 +54074,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function renderDt12Alt() {
     let box = $("dt12Alt");
-    if (!box) { box = el("div", { class: "full dt12-alt", id: "dt12Alt", hidden: true }); ($("dt5RmLine") || $("woExercise").parentNode).after(box); }
+    if (!box) { box = el("div", { class: "full dt12-alt", id: "dt12Alt", hidden: true }); $("woExercise").parentNode.after(box); } // (under 種目; その5's 推定1RM line, before it, taken out 2026-12-17)
     const name = $("woType").value === "筋トレ" ? $("woExercise").value.trim() : "", r = name ? dt12Alts(name) : null;
     if (!r || !r.list.length) { box.hidden = true; box.replaceChildren(); box.dataset.sig = ""; return; }
     box.hidden = false;
@@ -55226,38 +55214,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // and 「会費を入れると、行った日数から1回あたりの金額がわかります。」): taken out at the user's call (2026-11-27,
   // tools/REMOVED.md). The fee and the days to count put in before (settings gymFee) kept as they are, not read
 
-  // ⑦ 同じコースのラン: the runs of the year to today with the same メモ (the course's name) and about the same km (to 0.5),
-  // twice and more: the best time, the last and how far it is from the best, the latest 4 courses; a course pressed put in
-  // the form (ランニング, its km and メモ: the メモ unseen since ランニング has none in the form, 2026-12-04, still the run's
-  // course's name)
+  // ⑦ 同じコースのラン (the runs of the year with the same メモ, the course's name, and about the same km, twice and more: the
+  // best time, the last and how far from the best, and このコースで記録 putting the course in the form): taken out at the
+  // user's call, 2026-12-17, tools/REMOVED.md, with its card. The runs and their メモ kept as they are
+  // h:mm:ss or m:ss from minutes (once ⑦'s; その19's これまでのあゆみ still uses it)
   function dt18Clock(min) { const s = Math.round(num(min) * 60); return s >= 3600 ? `${Math.floor(s / 3600)}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}` : `${Math.floor(s / 60)}:${pad(s % 60)}`; }
-  function dt18Courses() {
-    const from = addDays(todayKey, -364), by = new Map();
-    for (const w of workouts.items) {
-      if (w.type !== "ランニング" || !isDay(w.date || "") || w.date < from || w.date > todayKey || !(num(w.km) > 0) || !(num(w.minutes) > 0)) continue;
-      const name = oneLine(w.note || "").slice(0, 30);
-      if (!name) continue;
-      const km = Math.round(num(w.km) * 2) / 2, k = dt5Key(name) + "|" + km, c = by.get(k) || { name, km, runs: [] };
-      c.runs.push(w); by.set(k, c);
-    }
-    return [...by.values()].filter((c) => c.runs.length >= 2).map((c) => {
-      const rs = c.runs.sort((a, b) => a.date.localeCompare(b.date) || num(a.createdAt) - num(b.createdAt)), best = rs.reduce((a, b) => (woSecOf(b) < woSecOf(a) ? b : a)), last = rs[rs.length - 1];
-      return { name: c.name, km: c.km, n: rs.length, best, last, gap: (woSecOf(last) - woSecOf(best)) / 60 }; // (to the second, 2026-12-05)
-    }).sort((a, b) => b.last.date.localeCompare(a.last.date)).slice(0, 4);
-  }
-  function renderDt18Course() {
-    let box = $("dt18Course");
-    if (!box) { box = el("div", { class: "card pad dt18-course", id: "dt18Course", hidden: true }); ($("dt17Zones") || $("dt15Long") || $("runMonthCard")).after(box); }
-    const cs = dt18Courses();
-    if (!cs.length) { box.hidden = true; box.replaceChildren(); return; }
-    box.hidden = false;
-    const put = (c) => { const t = $("woType"); t.value = "ランニング"; t.dispatchEvent(new Event("change", { bubbles: true })); const k = $("woDist"); k.value = String(c.km); k.dispatchEvent(new Event("input", { bubbles: true })); $("woNote").value = c.name; woAskTime(); }; // (時間 on wheels, 2026-12-04)
-    setChildren(box, el("div", { class: "card-head" }, "同じコースのラン"),
-      cs.map((c) => el("div", { class: "dt18-c" }, el("div", { class: "row-between" }, el("span", { class: "dt18-c-name" }, `${c.name}（${fmtNum(c.km)} km）`), el("span", { class: "muted small" }, `${c.n} 回`)),
-        el("p", { class: "sub" }, phrases([`ベスト ${dt18Clock(woSecOf(c.best) / 60)}（${fmtMD(c.best.date)}）`, c.last === c.best ? "前回がベストです" : `前回 ${dt18Clock(woSecOf(c.last) / 60)}（${fmtMD(c.last.date)}）`, c.last === c.best ? null : `ベストより +${dt18Clock(c.gap)}`])),
-        el("button", { type: "button", class: "link-btn", "aria-label": `「${c.name}」のランを記録に入れる`, onclick: () => put(c) }, "このコースで記録"))),
-      el("p", { class: "sub muted small" }, "メモが同じランを、同じコースとしてまとめています。"));
-  }
 
   // ⑧ 運動のきつさ: taken out at the user's call (2026-11-19, tools/REMOVED.md); a 運動's rpe stays
 
@@ -55295,7 +55256,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   function renderDt18Meal() { draw(renderDt18Recipe); draw(renderDt18Label); } // (④ 食べる予定の前に: taken out, 2026-12-08)
-  function renderDt18Wo() { draw(renderDt18Course); } // (⑥ ジムの会費の元: taken out, 2026-11-27)
+  // (renderDt18Wo: ⑦ 同じコースのラン alone was left, taken out at the user's call, 2026-12-17; ⑥ ジムの会費の元, 2026-11-27)
   function renderDt18Body() { draw(renderDt18Noise); } // (⑨ 予定の線 taken out, 2026-12-11)
   dietEighteen = true;
 
@@ -55396,7 +55357,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function renderDt19Walk() {
     let box = $("dt19Walk");
-    if (!box) { box = el("div", { class: "card pad dt19-walk", id: "dt19Walk", hidden: true }); ($("dt18Course") || $("dt17Zones") || $("runMonthCard")).after(box); }
+    if (!box) { box = el("div", { class: "card pad dt19-walk", id: "dt19Walk", hidden: true }); ($("dt17Zones") || $("runMonthCard")).after(box); } // (⑦ 同じコースのラン, before it: taken out 2026-12-17)
     const r = dt19Walks();
     if (!r) { box.hidden = true; box.replaceChildren(); return; }
     box.hidden = false;

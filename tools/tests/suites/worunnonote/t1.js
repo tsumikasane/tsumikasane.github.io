@@ -2,8 +2,8 @@
 // add form, ランニング without its メモ (the name and the field; 距離・時間・消費カロリー・追加 in that order); the other kinds
 // (ウォーキング・エアロバイク・筋トレ・その他) with it as before. A run added without one; one typed for another kind let go as
 // it turns to ランニング, never in the run; ウォーキング's put in as before. A run's メモ from before kept: in its row and the
-// edit form (記録's 運動 since the day's list under the form was taken out, 2026-12-10, wolistgone), the data as it was. 同じコースのラン's このコースで記録: the run added has the course's name, as before, and
-// counts in the course. 320 wide, no sideways scroll; no errors; the real notification server never asked
+// edit form (記録's 運動 since the day's list under the form was taken out, 2026-12-10, wolistgone), the data as it was. 同じコースのラン (このコースで記録 with it): taken out at the user's call,
+// 2026-12-17, tools/REMOVED.md: neither there. 320 wide, no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -97,20 +97,10 @@ async function device(b, o = {}) {
   }
   await p.click("#recListPage"); await wait(p, 900);
 
-  // 7. 同じコースのラン: このコースで記録, 時間 turned, 追加: the run of the course (its name in), counted (3 → 4)
-  let course = await txt(p, "#dt18Course");
-  ok(/川沿い（5 km） 3 回/.test(course || ""), "7. 同じコースのラン: 川沿い（5 km） 3 回", course);
-  await p.click('#dt18Course button[aria-label="「川沿い」のランを記録に入れる"]'); await wait(p, 900);
-  f = await form(p);
-  ok(f.type === "ランニング" && !f.field && f.note === "川沿い" && (await p.inputValue("#woDist")) === "5", "7. put in: ランニング 5 km, its course's name kept unseen", f);
-  await p.evaluate(() => { const col = document.querySelectorAll("#woMinPick .wheel-col")[1]; col.scrollTop = (2 * 60 + 28) * 40; }); await wait(p, 500);
-  ok((await p.inputValue("#woMin")) === "28", "7. 時間 turned to 28 分");
-  await add(p);
-  ws = await ls(p, "workouts");
-  const ran = ws.find((w) => w.type === "ランニング" && w.minutes === 28);
-  course = await txt(p, "#dt18Course");
-  f = await form(p);
-  ok(ran && ran.note === "川沿い" && ran.km === 5 && /川沿い（5 km） 4 回/.test(course || "") && f.note === "" && !f.label && !f.field, "7. added: 川沿い in it, 4 回 now, the form's メモ empty again (and still not shown)", { ran, course, f });
+  // 7. 同じコースのラン (このコースで記録 with it): taken out at the user's call (2026-12-17, tools/REMOVED.md): neither there
+  const wo7 = await txt(p, "#part-workout");
+  ok(!(await p.$("#dt18Course")) && !(await p.$(".dt18-course, .dt18-c")) && !/同じコースのラン|このコースで記録/.test(wo7 || "") && (wo7 || "").length > 0,
+    "7. 同じコースのラン and このコースで記録 gone (2026-12-17)", wo7?.match(/同じコースのラン|このコースで記録/)?.[0]);
 
   // 8. the runs from before as they were; no errors; the real notification server never asked
   ws = await ls(p, "workouts");

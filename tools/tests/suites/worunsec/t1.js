@@ -7,8 +7,8 @@
 // form: 秒 beside 分 for ランニング (分 0 under a minute); its seconds changed and saved, 0 gives minutes alone, ウォーキング
 // takes 秒 away and keeps the minutes. The other kinds as before, in minutes (the seconds of the wheels not put in). Runs
 // from before (minutes alone) as they were; one whose minutes no longer agree with its seconds (changed where the
-// seconds aren't known) by its minutes. 同じコースのラン's best, last and gap, and これまでのあゆみ's best for a distance, to
-// the second. 320 wide, no sideways scroll; no errors; the real notification server never asked. (The day's records
+// seconds aren't known) by its minutes. これまでのあゆみ's best for a distance, to the second (同じコースのラン: taken
+// out at the user's call, 2026-12-17, tools/REMOVED.md). 320 wide, no sideways scroll; no errors; the real notification server never asked. (The day's records
 // listed under the form, opened from there: taken out at the user's call, 2026-12-10, wolistgone; a run's row read in, and
 // its edit form opened from, 記録's 運動 since, today's alone)
 const { chromium } = require("playwright");
@@ -92,12 +92,12 @@ async function device(b, o = {}, part = "workout") {
 
   const p = await device(b);
 
-  // 2. the runs from before: 同じコースのラン to the second, ラン 最速 from the seconds (前回 under the form: taken out,
+  // 2. the runs from before: 同じコースのラン gone (taken out 2026-12-17), ラン 最速 from the seconds (前回 under the form: taken out,
   // 2026-12-10); today's
   // run whose minutes no longer agree with its seconds by its minutes; the walk as before
-  const course = await txt(p, "#dt18Course");
-  ok(course?.includes("河川敷（5 km）") && course.includes("ベスト 25:30（12/1）") && course.includes("前回 26:10（12/3）") && course.includes("ベストより +0:40"),
-    "2. 同じコースのラン: best 25:30, last 26:10, +0:40", course);
+  const course = await txt(p, "#part-workout");
+  ok(!(await p.$("#dt18Course")) && !/同じコースのラン|このコースで記録|ベストより \+/.test(course || "") && (course || "").length > 0,
+    "2. 同じコースのラン gone (2026-12-17)", course?.match(/同じコースのラン|このコースで記録|ベストより \+/)?.[0]);
   const best = await txt(p, "#woBestList");
   ok(best?.includes("ラン 最速") && best.includes("5:06/km"), "2. ラン 最速 5:06/km (25 分 30 秒 for 5 km)", best);
   const last = await p.evaluate(() => { const x = document.getElementById("woLast"), f = document.getElementById("workoutForm").innerText; return { hidden: x.hidden, text: x.innerText.trim(), words: /前回 \S+：|前回と同じ/.test(f) }; });
@@ -127,7 +127,7 @@ async function device(b, o = {}, part = "workout") {
   s = await st(p);
   ok(s.min === "" && s.sec === "" && s.pill[0] === "なし", "3. all at 0: なし", s);
 
-  // 4. 追加 (5.00 km, 24 分 45 秒): sec 1485 and minutes 25; its row 24 分 45 秒・4:57/km; 自己ベスト 最速 4:57/km; the fields
+  // 4. 追加 (5.00 km, 24 分 45 秒): sec 1485 and minutes 25; its row 24 分 45 秒・4:57/km; 自己ベスト 最速 4:57/km (in 自己ベスト); the fields
   // emptied (its seconds too)
   await p.click("#woDistPill"); await wait(p, 400);
   await turn(p, "woDistPick", 0, 5);
@@ -140,7 +140,8 @@ async function device(b, o = {}, part = "workout") {
   r = await rows(p); s = await st(p);
   ok(ws.length === n0 + 1 && w?.type === "ランニング" && w.km === 5 && w.minutes === 25 && w.sec === 1485 && r.some((x) => x.includes("5 km・24 分 45 秒・4:57/km")),
     "4. added: 5 km, sec 1485, minutes 25; its row 24 分 45 秒・4:57/km", { w, r });
-  ok(said.includes("最速 4:57/km"), "4. 自己ベスト: 最速 4:57/km", said);
+  const best4 = await txt(p, "#woBestList"); // (自己ベスト更新：… in the note: taken out at the user's call, 2026-12-17, tools/REMOVED.md)
+  ok(!/自己ベスト更新/.test(said) && best4?.includes("4:57/km"), "4. 自己ベスト: 最速 4:57/km (in 自己ベスト; not in the note)", { said, best4 });
   ok(s.min === "" && s.sec === "" && s.pill[0] === "なし", "4. then: the fields emptied, なし", s);
   const id24 = w.id;
 

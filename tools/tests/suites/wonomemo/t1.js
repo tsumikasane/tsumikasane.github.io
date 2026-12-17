@@ -2,7 +2,7 @@
 // the move in the menu) and 「ウォームアップ ○ kg×8・○ kg×5・○ kg×3（○ kg の前に）」: taken out at the user's call, 2026-12-10.
 // With memos written before (settings woMoveNotes), a bar's weight set before (settings barKg) and a ベンチプレス done before:
 // neither in the menu nor under 種目, a move typed with its weight or with none (the last time's); 重さ・回数 just under 種目 as
-// with no move typed (no gap left); 推定1RM still there; a 筋トレ recorded as before; the memos and the bar as they were, after a
+// with no move typed (no gap left); 推定1RM's line under 種目 gone too (taken out 2026-12-17); a 筋トレ recorded as before; the memos and the bar as they were, after a
 // reload too. 320 wide and dark: the same. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -56,9 +56,9 @@ const kept = (p) => p.evaluate((P) => { const s = JSON.parse(localStorage.getIte
   // 2. a move with a memo written before, 40 kg typed: no memo, no 書く, no ウォームアップ; 重さ just under 種目 as when empty
   let g = await typed(p, "例の種目", "40");
   ok(none(g) && Math.abs(g.sameTop - empty.sameTop) <= 1, "2. a move with its memo, 40 kg: none of it, no gap", { g, was: empty.sameTop });
-  // 3. ベンチプレス with no weight (the last time's 60 kg, the bar of 15 kg set): none; 推定1RM still there
+  // 3. ベンチプレス with no weight (the last time's 60 kg, the bar of 15 kg set): none; 推定1RM's line gone too (2026-12-17)
   g = await typed(p, "ベンチプレス", "");
-  ok(none(g) && /推定1RM/.test(g.rm), "3. ベンチプレス from the last time: none of it; 推定1RM there", g);
+  ok(none(g) && !g.rm && !/推定1RM/.test(g.form), "3. ベンチプレス from the last time: none of it; 推定1RM's line gone (2026-12-17)", g);
   // 4. a 筋トレ recorded as before
   await typed(p, "例の種目", "40"); await p.fill("#woReps", "10"); await p.fill("#woSets", "3");
   await p.evaluate(() => document.getElementById("workoutForm").requestSubmit()); await wait(p, 600);
