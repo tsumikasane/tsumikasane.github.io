@@ -40,7 +40,7 @@ const editor = (p) => p.evaluate(() => {
   return { shown: !document.getElementById("woMenuGroup")?.hidden, day: d?.querySelector("h3")?.textContent ?? null, rows: f ? f.querySelectorAll(".flabel").length : null, kids: f ? f.children.length : null,
     text: f?.innerText.replace(/\s+/g, " ").trim() ?? null, theme: !!document.getElementById("woEdTheme"), run: !!document.getElementById("woEdRun"), km: document.getElementById("woEdKm")?.value ?? null,
     pad: fr && first && last ? [Math.round(first.top - fr.top), Math.round(fr.bottom - last.bottom)] : null, heads: [...d.querySelectorAll("h3")].map((h) => h.textContent),
-    notes: [...document.querySelectorAll("#woEditNotes .wo-edit-note")].map((li) => [li.querySelector(".wo-note-title")?.value, li.querySelector("textarea")?.value]),
+    notes: document.getElementById("woEditNotes") ? "shown" : null, // (its メモ taken out at the user's call, 2026-12-17)
     side: document.documentElement.scrollWidth - innerWidth };
 });
 const menuNow = (p) => p.evaluate((P) => JSON.parse(localStorage.getItem(P + "settings") || "[]").find((x) => x.id === "woMenu") || null, P);
@@ -77,7 +77,7 @@ async function device(b, day, o = {}) {
   ok(e.shown && e.day === "月曜日" && !e.theme && !e.run && e.rows === 1 && e.kids === 2 && e.km === "3", "3. 月: ラン (3 km) alone, no テーマ, no 走り方", e);
   ok(!!e.text && e.text.startsWith("ラン") && !/テーマ|走り方/.test(e.text) && J(e.heads) === J(["月曜日", "筋トレ"]), "3. no テーマ or 走り方 in its words; 筋トレ next", { text: e.text, heads: e.heads });
   ok(!!e.pad && e.pad[0] === e.pad[1], "3. no gap: as much room under ラン as over it", e.pad);
-  ok(J(e.notes) === J([["ジョグ", "例の走り方"], ["メモ", "例のメモ"]]), "3. its メモ as made", e.notes);
+  ok(e.notes === null, "3. no メモ in it (taken out 2026-12-17); the notes kept in settings (4.)", e.notes);
   // 金 (a テーマ put in before): the same
   await p.click('#woEditDays button[aria-label="金曜日"]'); await wait(p, 400);
   e = await editor(p);

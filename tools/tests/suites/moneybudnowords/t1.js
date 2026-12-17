@@ -3,7 +3,7 @@
 // 家計簿 page's own 月の予算を決める stands (its side room, 4px), no room left where the words were; the words nowhere on the
 // screen. Kept, as before: 月の予算を決める opening 家計簿's settings at the budget, ready to type in, from a press and from
 // the keyboard; a budget put in there kept, and the card then showing the months against it (no button, no words); with a
-// budget and no month recorded, 「記録のある月が出ます。」. Dark and 320 wide: the same, nothing out sideways. No errors; the
+// budget and no month recorded, the card its name alone (「記録のある月が出ます。」 taken out at the user's call, 2026-12-17). Dark and 320 wide: the same, nothing out sideways. No errors; the
 // real notification server never asked. The records and the amounts are made up
 const { chromium } = require("playwright");
 const { P, phone, seed, T0 } = require("./lib");
@@ -76,10 +76,11 @@ const budget = (p) => p.evaluate((P) => (JSON.parse(localStorage.getItem(P + "se
   ok(await sheetOpen(p) && (await p.evaluate(() => document.activeElement?.id)) === "budgetInput", "4. from the keyboard: the settings open, the budget field focused");
   clean(p, "4");
   await p.context().close();
-  // 5. a budget and no month recorded: 「記録のある月が出ます。」 as before (kept), no button
+  // 5. a budget and no month recorded: the card its name alone, no button (「記録のある月が出ます。」 taken out, 2026-12-17)
   p = await device(b, { expenses: [], settings: [{ id: "budget", monthly: 20000, updatedAt: T0 }] });
   s = await look(p);
-  ok(s.text === "記録のある月が出ます。" && s.btn === null && !s.words, "5. a budget, no month recorded: 記録のある月が出ます。 kept", s);
+  const gone = await p.evaluate(() => document.body.innerText.includes("記録のある月が出ます"));
+  ok(s.text === "" && s.boxKids === 0 && s.btn === null && !s.words && !gone, "5. a budget, no month recorded: nothing under the card's name (記録のある月が出ます。 gone)", { s, gone });
   clean(p, "5");
   await p.context().close();
   // 6. dark: the same

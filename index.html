@@ -603,7 +603,7 @@ textarea.grow { padding: 10px 12px; line-height: 1.3; resize: none; overflow: hi
    貯金の目標を追加 the same (the user's call, 2026-12-14) */
 #settingsView .label-tools.fx-add { margin-inline-start: 0; padding: 12px 0 6px; border-top: 0; }
 #settingsView .label-tools.lb-add, #dayView .label-tools.lb-add, #exCalDay .label-tools.lb-add { padding-block: 10px; } /* (カレンダーの設定のラベルを追加, the same capsule in the card's last row, 2026-12-14) */
-/* ToDoの設定's ラベルを追加, バイトの設定's バイト先を追加, 勉強の設定's 科目・教材・試験を追加, 運動のメニューの編集's メモを追加 and
+/* ToDoの設定's ラベルを追加, バイトの設定's バイト先を追加, 勉強の設定's 科目・教材・試験を追加 (運動のメニューの編集's メモを追加 went 2026-12-17) and
    the day sheet's 予定を追加 the same light green capsule (the user's call, 2026-12-14); the day's row keeps its links beside it;
    運動のメニューの編集's 種目を追加 and 家計簿's カレンダー's この日に追加 the same (the user's call, 2026-12-14) */
 #dayView .label-tools.lb-add { align-items: center; }
@@ -1782,15 +1782,13 @@ button.cat-row:active { background: var(--fill-press); }
 .wo-edit-days button { flex: 1 1 0; min-width: 0; }
 ul.list > li.wo-edit-move { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 8px; align-items: center; padding: 8px var(--space-2); }
 .wo-edit-move .wo-line2 { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; }
-.wo-edit-move input, .wo-edit-move select, .wo-edit-note input { min-height: 44px; min-width: 0; padding: 0 12px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 12px; line-height: 1.3; }
+.wo-edit-move input, .wo-edit-move select { min-height: 44px; min-width: 0; padding: 0 12px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 12px; line-height: 1.3; }
 .wo-edit-move .wo-sets { flex: none; width: 4.2em; }
 .wo-edit-move .wo-reps { flex: 1 1 5em; }
 .wo-edit-move .unit { flex: none; color: var(--muted); }
 .wo-move-btns { flex: none; display: flex; align-items: center; }
 .wo-move-btns .up .icon, .wo-move-btns .down .icon { transform: rotate(90deg); }
 .wo-move-btns .icon-btn:disabled { opacity: .3; }
-ul.list > li.wo-edit-note { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; align-items: center; padding: 8px var(--space-2); }
-.wo-edit-note textarea { grid-column: 1 / -1; }
 .wo-menu .card-head .wo-edit { margin-inline-start: auto; min-height: 44px; padding: 0; }
 /* the goal's own part, under its chart */
 .m-split { padding: 0 var(--space-2); }
@@ -2612,6 +2610,7 @@ a.bt17-app { text-decoration: none; }
 #exList li.mo3-pick.on { background-color: color-mix(in srgb, var(--c-money) 12%, transparent); }
 .mo3-box-in { position: relative; z-index: 1; flex: none; width: 22px; height: 22px; margin: 0 4px 0 0; accent-color: var(--c-money); }
 .mo3-box { padding: 0 0 10px; }
+#mo3Bud:empty { padding: 0; } /* (予算を守れた月 with no month recorded: its heading alone, no room under it) */
 .mo3-box > p { margin: 0; padding: 4px var(--space-2) 6px; font-size: var(--t-sub); line-height: 1.5; color: var(--muted); }
 .mo3-box .warn { color: var(--warn); }
 .mo3-box .good { color: var(--accent); }
@@ -9468,16 +9467,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
              as a shift went in past it: taken out at the user's call, 2026-12-12, tools/REMOVED.md. What was set, settings bt17's
              monthMax and weekDays, stays saved. ⑤ 給料の使いみち and ⑥ 勤続の記念日のお知らせ went 2026-11-25) -->
       </div>
-      <!-- 運動のメニューを編集 (the user's call): a day at a time, its run and moves, then the メモ under the menu (its テーマ and
-         the run's 走り方: taken out at the user's call, 2026-12-10, tools/REMOVED.md) -->
+      <!-- 運動のメニューを編集 (the user's call): a day at a time, its run and moves (its テーマ and the run's 走り方: taken out at
+         the user's call, 2026-12-10, tools/REMOVED.md; the メモ under the menu, its heading, its notes and メモを追加, 2026-12-17:
+         what was written kept in settings' woMenu, shown nowhere) -->
       <div class="sheet-view" id="woMenuGroup" hidden>
         <div class="seg wo-edit-days" role="group" aria-label="曜日" id="woEditDays"></div>
         <div id="woEditDay"></div>
-        <h3 class="group-head">メモ</h3>
-        <div class="card">
-          <ul class="list" id="woEditNotes"></ul>
-          <div class="label-tools lb-add"><button type="button" class="btn tint" id="woNoteAdd"><svg class="icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>メモを追加</button></div>
-        </div>
         <ul class="list card"><li class="btn-row"><button type="button" class="row-btn danger" id="woMenuReset">はじめのメニューに戻す</button></li></ul>
         <p class="group-foot"><span class="phrase">変えたところは、すぐに保存されます。</span><span class="phrase">回数は「10回」「30秒」のように書くと、</span><span class="phrase">押したときに下の欄に入ります。</span></p>
       </div>
@@ -14405,11 +14400,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           done(t.setsOf(name) >= sets)))));
     // under the rows, nothing: the words on pressing a name and ＋1, the day's sets added up (1日の合計), and the sheet's notes
     // behind メモ with the week's totals (週の合計), taken out at the user's call, 2026-12-10, tools/REMOVED.md (the notes kept
-    // as made, in 運動のメニューを編集; the run's 走り方 under its line, taken out with its field, 2026-12-10)
+    // as made, in settings' woMenu: shown in 運動のメニューを編集 till 2026-12-17; the run's 走り方 under its line, taken out
+    // with its field, 2026-12-10)
   }
   // 運動のメニューを編集 (the user's call): the day picked (月 first), its run (km) and its moves (区分, 種目, セット, 回数),
-  // moved up or down or taken out, then the メモ; each saved a moment after it is typed in (and as the sheet closes), from a
-  // copy the sheet holds while it is open. はじめのメニューに戻す brings the sheet's back. (A day's テーマ and its run's 走り方:
+  // moved up or down or taken out; each saved a moment after it is typed in (and as the sheet closes), from a copy the sheet
+  // holds while it is open (the メモ under them, its notes and メモを追加: taken out at the user's call, 2026-12-17,
+  // tools/REMOVED.md; the notes carried through the copy as they were, kept in settings' woMenu). はじめのメニューに戻す brings the sheet's back. (A day's テーマ and its run's 走り方:
   // taken out at the user's call, 2026-12-10, tools/REMOVED.md; what was put in kept, carried through the copy as it was)
   let woEditDay = 1, woDraft = null, woSaveTimer = 0;
   const woCopy = () => ({
@@ -14433,9 +14430,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren($("woEditDays"), [1, 2, 3, 4, 5, 6, 0].map((d) => el("button", { type: "button", "aria-pressed": String(d === woEditDay), "aria-label": `${WD[d]}曜日`,
       onclick: () => { woEditDay = d; renderWoEdit(); } }, WD[d])));
     const field = (attrs, set) => {
-      const f = el(attrs.rows ? "textarea" : "input", attrs, attrs.rows ? attrs.value : null);
-      f.addEventListener("input", () => { set(f.value); woLater(); if (attrs.rows) growField(f); });
-      if (attrs.rows) requestAnimationFrame(() => growField(f)); // all of a メモ's words in sight
+      const f = el("input", attrs);
+      f.addEventListener("input", () => { set(f.value); woLater(); });
       return f;
     };
     const move = (i, to) => { day.moves.splice(to, 0, day.moves.splice(i, 1)[0]); woLater(); renderWoEdit(`[data-move="${to}"] .${to < i ? "up" : "down"}`); };
@@ -14459,13 +14455,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("div", { class: "card" }, el("ul", { class: "list" }, rows.length ? rows : el("li", { class: "empty" }, "この曜日の種目はありません。")),
         // (a move added: of a 部位 the day hasn't one of yet, as the menu has none twice in a day)
         el("div", { class: "label-tools lb-add" }, el("button", { type: "button", class: "btn tint", id: "woMoveAdd", onclick: () => { day.moves.push([WO_PARTS.find((p) => !day.moves.some((x) => x[0] === p)) || WO_PARTS[0], "", 3, ""]); renderWoEdit(".wo-edit-move:last-child .wo-name"); } }, icon("plus", 18), "種目を追加"))));
-    setChildren($("woEditNotes"), woDraft.notes.length ? woDraft.notes.map((nt, i) => el("li", { class: "wo-edit-note" },
-      field({ type: "text", value: nt[0], "aria-label": "見出し", maxlength: 20, class: "wo-note-title" }, (v) => { nt[0] = v; }),
-      delButton(() => { woDraft.notes.splice(i, 1); woLater(); renderWoEdit(); }, "削除", nt[0] || "このメモ"),
-      field({ rows: 2, value: nt[1], "aria-label": `${nt[0] || "メモ"}の中身`, maxlength: 300, class: "grow" }, (v) => { nt[1] = v; }))) : el("li", { class: "empty" }, "メモはありません。"));
     if (focus) $("woMenuGroup").querySelector(focus)?.focus();
   }
-  $("woNoteAdd").addEventListener("click", () => { woDraft.notes.push(["", ""]); renderWoEdit(".wo-edit-note:last-child .wo-note-title"); });
   $("woMenuReset").addEventListener("click", () => {
     askFirst("運動のメニューを、はじめのメニューに戻しますか？アプリで変えたところは消えます。", "はじめに戻す", () => {
       clearTimeout(woSaveTimer);
@@ -25089,7 +25080,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月18日 7:08"; // bdb875a2 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月18日 7:18"; // 9718a4c5 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -55964,7 +55955,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       if (!items.length) continue;
       rows.push({ ym, out: sum(items.filter((e) => e.kind !== "in"), (e) => e.amount), now: ym === cur });
     }
-    if (!rows.length) { setChildren(box, el("p", {}, "記録のある月が出ます。")); return; }
+    // (with no month recorded, the card its heading alone: 「記録のある月が出ます。」 taken out at the user's call, 2026-12-17,
+    // tools/REMOVED.md)
+    if (!rows.length) { setChildren(box); return; }
     const done = rows.filter((r) => !r.now), kept = done.filter((r) => r.out <= budget).length, top = Math.max(budget, ...rows.map((r) => r.out));
     setChildren(box,
       // (「月の予算 ○ 円 でくらべています。」 taken off at the user's call, 2026-11-27, tools/REMOVED.md)

@@ -4,7 +4,7 @@
 // headings and lines), no 週の合計; the card its head and its rows, the last row at its bottom (no gap), a rest day its head alone.
 // Kept: the rows (ラン, each move with 「○回 × ○セット」 and ＋1; the run's 走り方 under ラン, from the notes, taken out with its
 // field at the user's call, 2026-12-10: its test is wonothemerun), a name pressed filling 運動を記録,
-// ＋1 putting in a set, the notes as made (settings' woMenu) and in 運動のメニューを編集. With no menu of one's own (the app's
+// ＋1 putting in a set, the notes as made (settings' woMenu; in 運動のメニューを編集 till its メモ was taken out, 2026-12-17). With no menu of one's own (the app's
 // own), the same. 320 wide and dark: no sideways scroll. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -68,9 +68,10 @@ async function device(b, day, o = {}, data = { settings: [MENU] }) {
   // 3. the notes as made: settings' woMenu unchanged, and in 運動のメニューを編集 as they were
   ok(J(await menuNow(p)) === J(MENU), "3. the menu (settings' woMenu) unchanged, its notes kept", await menuNow(p));
   await p.click("#woMenu .wo-edit"); await wait(p, 900);
-  const ed = await p.evaluate(() => ({ shown: !document.getElementById("woMenuGroup")?.hidden,
-    notes: [...document.querySelectorAll("#woEditNotes .wo-edit-note")].map((li) => [li.querySelector(".wo-note-title")?.value, li.querySelector("textarea")?.value]) }));
-  ok(ed.shown && J(ed.notes) === J([["ジョグ", "例の走り方"], ["メモ", "例のメモ"]]), "3. 運動のメニューを編集: its メモ as made", ed);
+  // (運動のメニューを編集's メモ taken out at the user's call, 2026-12-17: the notes kept in settings, above, shown nowhere)
+  const ed = await p.evaluate(() => ({ shown: !document.getElementById("woMenuGroup")?.hidden, notes: !!document.getElementById("woEditNotes"),
+    words: document.getElementById("woMenuGroup")?.innerText.includes("例のメモ") }));
+  ok(ed.shown && !ed.notes && !ed.words, "3. 運動のメニューを編集: no メモ in it (taken out 2026-12-17), the notes kept in settings", ed);
 
   // 4. a 火曜 to rest: the card its head alone, no gap under it
   const q = await device(b, TUE); all.push(q);

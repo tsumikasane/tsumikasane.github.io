@@ -1,5 +1,5 @@
 // 7つの「○○を追加」 (the user's call, 2026-12-14: 「全部やって」, after seeing them as light green): ToDoの設定's ラベルを追加,
-// バイトの設定's バイト先を追加, 勉強の設定's 科目を追加・教材を追加・試験を追加, 運動のメニューの編集's メモを追加 and the
+// バイトの設定's バイト先を追加, 勉強の設定's 科目を追加・教材を追加・試験を追加, 運動のメニューの編集's メモを追加 (taken out with its メモ, 2026-12-17) and the
 // calendar day sheet's 予定を追加, each a light green capsule with its ＋ (as 案B, カレンダーの設定's ラベルを追加 the same),
 // its words as before, a 44px reach, at its row's left, with room over and under it (under its line where it had one).
 // Pressed: one more of each (予定を追加 opens its sheet); the button still the capsule. The day sheet's ToDoを追加 and 文字で送る
@@ -37,10 +37,7 @@ const PAGES = {
   stExamAdd: { day: "2026-12-09", words: "試験を追加", line: true, card: true,
     open: async (p) => { await seed(p, STUDY, "study"); await wait(p, 900); await p.click("#studySettings"); await wait(p, 900); },
     count: async (p) => ((await setting(p, "studyExams")).list || []).length },
-  woNoteAdd: { day: "2026-12-07", words: "メモを追加", line: true, card: true,
-    open: async (p) => { await seed(p, { settings: [{ id: "woMenu", updatedAt: T0, days: [REST, { theme: "", km: 0, run: "", moves: [["脚", "スクワット", 2, "15回"]] }, REST, REST, REST, REST, REST], notes: [["メモ", ["例のメモ"]]] }] }, "diet");
-      await p.evaluate((P) => localStorage.setItem(P + "dietPart", "workout"), P); await p.reload(); await wait(p, 1200); await p.click("#woMenu .wo-edit"); await wait(p, 900); },
-    count: (p) => p.evaluate(() => document.querySelectorAll("#woEditNotes > li").length) },
+  // (運動のメニューの編集's メモを追加: taken out with its メモ at the user's call, 2026-12-17; its test is wonomenunotes)
   dayAdd: { day: "2026-12-09", words: "予定を追加", line: true, card: false, row: true, // (its row in the day's list, not a card's last)
     open: async (p) => { await seed(p, { labels: [{ id: "l1", name: "ゼミ", color: "blue", createdAt: 1 }, { id: "l2", name: "遊び", color: "green", createdAt: 2 }],
       events: [{ id: "e1", title: "例の予定A", date: "2026-12-09", time: "13:00", endTime: "14:00", createdAt: 1 }] }, "calendar"); await wait(p, 900);
