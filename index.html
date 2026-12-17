@@ -2425,9 +2425,8 @@ details.bt9-parts > summary { cursor: pointer; color: var(--accent); min-height:
 .bt11-swatch { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--jc, transparent); box-shadow: inset 0 0 0 1px var(--line); }
 .bt11-dots { display: flex; justify-content: center; gap: 2px; height: 6px; }
 .bt11-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--jc); }
-/* バイト その12: ⑤ the words to send, ⑥ the changes, ⑦ 定休日 (③ ふりかえり, ④ what it cost: taken off 2026-11-18; ② the shift just ended went with 出勤・退勤) */
-.bt12-changes { display: grid; gap: 2px; }
-.bt12-changes ul { margin: 0; padding: 0; list-style: none; font-size: var(--t-sub); color: var(--muted); }
+/* バイト その12: ⑤ the words to send, ⑦ 定休日 (③ ふりかえり, ④ what it cost: taken off 2026-11-18; ② the shift just ended went with 出勤・退勤;
+   ⑥ the changes in 勤務を編集, 2026-12-18) */
 .bt12-closed { display: grid; gap: 4px; }
 .bt12-wds { display: flex; flex-wrap: wrap; gap: 6px; }
 .bt12-wd { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 10px; border-radius: 10px; background: var(--fill); cursor: pointer; }
@@ -20501,7 +20500,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           ...bt12EditRows(x), // (バイト その12 ⑧ この回の交通費と場所)
           // (バイト その13 ⑥ 代わり, 「だれの代わりに入ったか」: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
           ...bt17EditRows(x), // (バイト その17 ② 担当)
-          bt12ChangeRow(x), // (バイト その12 ⑥ 変更の記録)
+          // (バイト その12 ⑥ 変更の記録, 「○/○ に変更：前は ○/○（○） ○:○○〜○:○○」 under the rest: taken out at the user's
+          // call, 2026-12-18 (「…を表示する機能を削除して」), tools/REMOVED.md. A change is still kept on the shift (changes), shown nowhere)
           // (バイト その5 ⑥ 「この勤務に行かなかったとき」 with 代わってくれた人 and 休んだ・代わってもらった・なくなった: taken out at
           // the user's call, 2026-12-12, tools/REMOVED.md)
         ];
@@ -25080,7 +25080,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月18日 7:18"; // 9718a4c5 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月18日 7:54"; // cae5446d (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -59428,7 +59428,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ⑤ 遅れる・休む連絡 (on 次のバイト: words for it, sent by LINE… or copied): taken out at the user's call (2026-11-27,
   // tools/REMOVED.md)
 
-  // ⑥ 変更の記録: a shift's day and times before each change (the sheet, その11 ⑥), the last 5; said on its row for 2 weeks
+  // ⑥ 変更の記録: a shift's day and times before each change (the sheet, その11 ⑥), the last 5, kept on the shift. (Said on its
+  // row for 2 weeks till the month's list went, 2026-11-26; under 勤務を編集 till the user's call, 2026-12-18, tools/REMOVED.md:
+  // shown nowhere now)
   function bt12Changed(x, patch) {
     const d = patch.date || x.date, was = shiftPlan(x), now = shiftPlan({ ...x, ...patch }); // (予定 against 予定: 実際 put in is no change, 2026-12-12)
     if (d === x.date && now.start === was.start && now.end === was.end) return {};
@@ -59437,13 +59439,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function bt12ChangeWord(x) {
     const l = Array.isArray(x.changes) ? x.changes : [], c = l[l.length - 1];
     return c && Date.now() - num(c.at) < 14 * 864e5 && isDay(c.date || "") ? `変更あり（前は ${c.date === x.date ? "" : fmtMD(c.date) + " "}${c.start}〜${c.end}）` : null;
-  }
-  function bt12ChangeRow(x) {
-    const l = Array.isArray(x.changes) ? x.changes.filter((c) => c && isDay(c.date || "")) : [];
-    if (!l.length) return null;
-    const on = (ms) => { const d = new Date(num(ms)); return `${d.getMonth() + 1}/${d.getDate()}`; };
-    return el("div", { class: "full bt12-changes" }, el("span", { class: "sub" }, "変更の記録"),
-      el("ul", {}, [...l].reverse().map((c) => el("li", {}, keepUnits(`${on(c.at)} に変更：前は ${fmtShort(c.date)} ${c.start}〜${c.end}`)))));
   }
 
   // ⑦ 定休日: a job's 曜日 closed (and 祝日 too); a shift on one said; the シフト希望's days so marked ×

@@ -1,4 +1,4 @@
-// バイト その12 ①⑤⑥⑦⑧: what is pressed and typed (⑩ と ⑦ のシフト希望、③ ふりかえり は使う人が消した: 2026-11-18; ② 退勤のまとめ と
+// バイト その12 ①⑤⑥⑦⑧: what is pressed and typed (⑥ 変更の記録 under 勤務を編集 taken out 2026-12-18: not shown, still kept) (⑩ と ⑦ のシフト希望、③ ふりかえり は使う人が消した: 2026-11-18; ② 退勤のまとめ と
 // ⑨ 予定の終わりで退勤 は出勤・退勤といっしょに; ⑧ の .ics と ⑥⑦⑧ の勤務の行は、勤務の一覧といっしょに: 2026-11-26)
 process.env.URL0 = process.env.URL0 || "http://localhost:8863/";
 const { chromium } = require("playwright");
@@ -31,7 +31,8 @@ const shift = async (p, id) => (await ls(p, "shifts")).find((x) => x.id === id);
   ok(f6.feel === "good" && f6.memo === "片づけ", "③ its ふりかえり kept: " + JSON.stringify(f6));
   // ⑥ c1 changed again in the sheet: both kept
   await openShift(p, "c1");
-  ok((await txt(p, ".bt12-changes")) === "変更の記録 11/20 に変更：前は 11/21（土） 18:00〜22:00", "⑥ in the sheet: " + (await txt(p, ".bt12-changes")));
+  // (⑥ 変更の記録 under 勤務を編集: taken out at the user's call, 2026-12-18, tools/REMOVED.md; the changes still kept on the shift)
+  ok(!(await p.$(".bt12-changes")) && !(await txt(p, "#recForm")).includes("変更の記録"), "⑥ not in the sheet (taken out 2026-12-18)");
   await p.fill("#reStart", "18:30"); await p.locator("#recSave").click(); await p.waitForTimeout(600);
   const c1 = await shift(p, "c1");
   ok(c1.start === "18:30" && c1.changes.length === 2 && c1.changes[1].start === "17:00" && c1.changes[1].date === "2026-11-21", "⑥ kept: " + JSON.stringify(c1.changes));
