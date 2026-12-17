@@ -93,7 +93,7 @@ async function open(b, data) {
   await tab(p, "仕事");
   await check(p, "請求書を送る"); await p.waitForTimeout(2200);
   r = await rows(p);
-  ok(r.length === 1 && r[0].includes("すべて完了しました"), "仕事 all done: すべて完了しました", r);
+  ok(r.length === 0, "仕事 all done: nothing said, the list empty (its 「すべて完了しました」: taken out at the user's call, 2026-12-17, suites/todonofitwords)", r);
   ok(!p.errs.length, "no page errors", p.errs);
   await p.close();
   // none done yet: 完了 says nothing, the list hidden (its 「完了したToDoは、まだありません。」: taken out at the user's call,

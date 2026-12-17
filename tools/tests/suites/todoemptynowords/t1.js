@@ -1,6 +1,6 @@
 // ToDo (the user's call, 2026-12-09: 「Todoの「まだ何もありません。右上の＋から追加できます。」の文言を削除して」): the words
 // in the list with no ToDo at all taken out; the list (its white band) hidden then, nothing under 見通し・編集・その他.
-// Kept: ＋ adding one shows the list again; the like words (none fitting a search; none done yet in 完了 too, till
+// Kept: ＋ adding one shows the list again; the like words (none fitting a search, till 2026-12-17: nothing said now; none done yet in 完了 too, till
 // 2026-12-09: taken out then at the user's call, suites/tododonenowords, nothing there now). No errors
 process.env.URL0 = process.env.URL0 || "http://localhost:8765/";
 const { chromium } = require("playwright");
@@ -44,7 +44,7 @@ const look = (p) => p.evaluate(() => {
   // suites/tododonenowords; nothing there now, the list hidden)
   await p.fill("#todoSearch", "zzz"); await p.waitForTimeout(500);
   s = await look(p);
-  ok(s.shown && s.empties === 1 && s.words === "「zzz」に合うToDoはありません。", "③ a search none fit: said so, as it was", s);
+  ok(!s.shown && s.empties === 0 && !s.page.includes("に合うToDoはありません"), "③ a search none fit: nothing said now, the list hidden (its words taken out at the user's call, 2026-12-17, suites/todonofitwords)", s);
   await p.fill("#todoSearch", ""); await p.waitForTimeout(400);
   await p.click('#todoParts [data-part="done"]'); await p.waitForTimeout(600);
   s = await look(p);

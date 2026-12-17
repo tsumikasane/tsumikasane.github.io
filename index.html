@@ -4553,7 +4553,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 #sec-todo.td-focus #todoSearchBox, #sec-todo.td-focus #todoTabs, #sec-todo.td-focus .td-tools { display: none !important; }
 #sec-todo.td-focus .td-focus-card { background: var(--surface); }
 #sec-todo.td-focus .td-focus-card .chip-btn { background: var(--fill); box-shadow: none; }
-#todoList > li.empty .td-fc-empty-acts { display: flex; justify-content: center; width: 100%; margin-top: 10px; }
+#todoList > li.empty .td-fc-empty-acts { display: flex; justify-content: center; width: 100%; } /* (its words over it gone, 2026-12-17: no room above) */
 /* きょうやるを選ぶ: each still to do with its ring, filled once picked; the button to show them alone at the foot */
 .td-pick-quick { display: flex; flex-wrap: wrap; gap: 8px; }
 .td-pick-count { margin: 0; padding: 0 var(--space-2); font-size: var(--t-sub); font-weight: 600; }
@@ -12275,14 +12275,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       tdSortSync();
       // (with no ToDo at all, 「まだ何もありません。」「右上の＋から追加できます。」: taken out at the user's call, 2026-12-09,
       // tools/REMOVED.md; the list hidden then, no room left)
-      const say = todoPart === "done" ? (words.length ? `「${todoQuery.trim()}」に合うToDoはありません。` : null) // (完了; with none done yet,
-        // 「完了したToDoは、まだありません。」: taken out at the user's call, 2026-12-09, tools/REMOVED.md; the list hidden then)
+      // (完了 looked through with no ToDo for the words, 「「…」に合うToDoはありません。」; with none done yet, 「完了したToDoは、まだ
+      // ありません。」: taken out at the user's calls, 2026-12-09 and 2026-12-17, tools/REMOVED.md; the list hidden then)
+      const say = todoPart === "done" ? null
         : todayTwo && tdFocusOn() ? tdFocusEmpty() // (きょうやるだけ, none picked)
-        : todayTwo && !words.length && tdTodayStats().n && !items.length ? "ほかのToDoはありません。" // (all of them in きょうやる)
+        // (all of them in きょうやる, 「ほかのToDoはありません。」: taken out at the user's call, 2026-12-17, tools/REMOVED.md)
         : todoFour && td4View().filter && !tdFocusOn() && items.length ? td4Empty() // (その4 ①)
-        : words.length
-        ? `「${todoQuery.trim()}」に合うToDoはありません。`
-        : items.length || todos.items.some((t) => tdGoneToDone(t) && inTodoTab(t)) ? "すべて完了しました" // (the done ones in 完了)
+        // (looked for with no ToDo for the words, 「「…」に合うToDoはありません。」, and with none left to do, 「すべて完了しました」:
+        // taken out at the user's call, 2026-12-17, tools/REMOVED.md; the list hidden then, as with no ToDo at all)
         // (a list's tab with no ToDo in it, 「「…」のToDoは まだありません。」: taken out at the user's call, 2026-12-09,
         // tools/REMOVED.md; the list hidden then, as with no ToDo at all)
         : null;
@@ -25305,7 +25305,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月17日 11:54"; // 892d6196 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月17日 12:16"; // 1d624934 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -36936,8 +36936,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   // under きょうやるだけ, with none picked
   function tdFocusEmpty() {
-    return [el("span", { class: "phrase" }, "きょうやるToDoは、まだありません。"),
-      el("span", { class: "td-fc-empty-acts" }, el("button", { type: "button", class: "btn sm", "aria-haspopup": "dialog", onclick: (ev) => openTdPanel("pick", ev.detail === 0) }, "きょうやるを選ぶ"))];
+    // (its words, 「きょうやるToDoは、まだありません。」: taken out at the user's call, 2026-12-17, tools/REMOVED.md; its button kept)
+    return [el("span", { class: "td-fc-empty-acts" }, el("button", { type: "button", class: "btn sm", "aria-haspopup": "dialog", onclick: (ev) => openTdPanel("pick", ev.detail === 0) }, "きょうやるを選ぶ"))];
   }
 
   // きょうやるを選ぶ: everything still to do (not 待ち nor あとで), under its 期限 as in the list, each pressed in or out of
@@ -44848,7 +44848,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const first = yr12First(), days = [...per.keys()].filter((d) => d >= first && d <= todayKey).length;
     const grid = yr12((d) => { const n = per.get(d) || 0; return { cls: !n ? "" : n < 2 ? "l1" : n < 4 ? "l2" : n < 6 ? "l3" : "l4", title: `${fmtMD(d)} ${n} 件` }; });
     grid.classList.add("td9-y12"); grid.setAttribute("role", "img"); grid.setAttribute("aria-label", `この1年でToDoを終えた日 ${days} 日。いまの連続 ${cur} 日、いちばん長い連続 ${best} 日`);
-    body.append(el("h3", { class: "group-head" }, "この1年"), el("div", { class: "card pad" }, el("p", { class: "sub" }, keepUnits(`終えた日 ${days} 日・いまの連続 ${cur} 日・いちばん長い ${best} 日`)), el("div", { class: "yr12-wrap" }, grid)));
+    body.append(el("h3", { class: "group-head" }, "この1年"), el("div", { class: "card pad" }, el("div", { class: "yr12-wrap" }, grid)));
+    // (the words over it, 「終えた日 ○ 日・いまの連続 ○ 日・いちばん長い ○ 日」: taken out at the user's call, 2026-12-17,
+    // tools/REMOVED.md, words alone; what VoiceOver reads on the months kept)
   }
 
   // ---------- ToDo その10 ①〜⑩ (the user's calls, 2026-11-13): the list's headings fold (①), the day a done one was

@@ -2,8 +2,9 @@
 // list's name put as 「…」 here): a list's tab with no ToDo in it says nothing: no 「「（その名前）」のToDoは まだありません。」,
 // and the list (its white band) hidden, きょうやる right under 見通し・編集・その他; so too for a list just made with the tabs'
 // ＋, after a reload, and at 320 wide. Kept: a list's tab with ToDos shows them; one whose ToDos are all done says 「すべて
-// 完了しました」; a search none fit there says 「「…」に合うToDoはありません。」; a ToDo added there goes in that list and
-// shows; with one picked for きょうやる, that tab says 「ほかのToDoはありません。」 as before. No sideways scroll at 320 wide; no
+// 完了しました」 (till 2026-12-17: nothing said now, the list hidden); a search none fit there says 「「…」に合うToDoはありません。」
+// (till 2026-12-17, the same); a ToDo added there goes in that list and shows; with one picked for きょうやる, that tab says
+// 「ほかのToDoはありません。」 (till 2026-12-17, the same). No sideways scroll at 320 wide; no
 // errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { URL0, P, phone, seed } = require("./lib");
@@ -64,16 +65,16 @@ async function device(b, width = 393, data = DATA()) {
   s = await look(p);
   ok(s.tab === "旅行" && s.shown && s.rows === "b" && s.empties === 0, "2. 旅行's tab: 切符を買う, as it was", s);
 
-  // 3. 課題's tab, its one ToDo done: 「すべて完了しました」, as it was
+  // 3. 課題's tab, its one ToDo done: nothing said (its 「すべて完了しました」 taken out, 2026-12-17)
   await tab(p, "l-hw");
   s = await look(p);
-  ok(s.tab === "課題" && s.shown && s.empties === 1 && s.words === "すべて完了しました", "3. 課題's tab (all done): 「すべて完了しました」, as it was", s);
+  ok(s.tab === "課題" && !s.shown && s.empties === 0 && !s.page.includes("すべて完了しました"), "3. 課題's tab (all done): nothing said, the list hidden (its 「すべて完了しました」: taken out at the user's call, 2026-12-17, suites/todonofitwords)", s);
 
-  // 4. 買い物's tab, a search none fit: said so, as it was; cleared, nothing again
+  // 4. 買い物's tab, a search none fit: nothing said now (2026-12-17); cleared, nothing again
   await tab(p, "l-shop");
   await p.fill("#todoSearch", "zzz"); await wait(p, 500);
   s = await look(p);
-  ok(s.shown && s.empties === 1 && s.words === "「zzz」に合うToDoはありません。", "4. 買い物's tab, a search none fit: said so, as it was", s);
+  ok(!s.shown && s.empties === 0 && !s.page.includes("に合うToDoはありません"), "4. 買い物's tab, a search none fit: nothing said, the list hidden (2026-12-17)", s);
   await p.fill("#todoSearch", ""); await wait(p, 500);
   s = await look(p);
   ok(s.tab === "買い物" && none(s), "4. the search cleared: nothing again", s);
@@ -108,11 +109,11 @@ async function device(b, width = 393, data = DATA()) {
   ok(s.tab === "買い物" && none(s) && (await side(z)) <= 0, "8. 320 wide: 買い物's tab, no words, no white band, no sideways scroll", { s, side: await side(z) });
   ok(!z.errs.length && !z.real.length, "8. no page errors, the real notification server never asked", { errs: z.errs, real: z.real });
 
-  // 9. one picked for きょうやる (洗濯): 買い物's tab says 「ほかのToDoはありません。」, as it was
+  // 9. one picked for きょうやる (洗濯): 買い物's tab says nothing (its 「ほかのToDoはありません。」 taken out, 2026-12-17)
   const k = await device(b, 393, { ...DATA(), todos: DATA().todos.map((x) => (x.id === "a" ? { ...x, today: DAY } : x)) });
   await tab(k, "l-shop");
   s = await look(k);
-  ok(s.tab === "買い物" && s.shown && s.empties === 1 && s.words === "ほかのToDoはありません。" && !GONE.test(s.page), "9. one picked for きょうやる: 買い物's tab says 「ほかのToDoはありません。」, as it was", s);
+  ok(s.tab === "買い物" && !s.shown && s.empties === 0 && !s.page.includes("ほかのToDoはありません") && !GONE.test(s.page), "9. one picked for きょうやる: 買い物's tab says nothing, the list hidden (its 「ほかのToDoはありません。」: taken out at the user's call, 2026-12-17)", s);
   ok(!k.errs.length && !k.real.length, "9. no page errors, the real notification server never asked", { errs: k.errs, real: k.real });
 
   await b.close();

@@ -1,7 +1,7 @@
 // ToDo (the user's call, 2026-12-09: 「Todoの「完了したToDoは、まだありません。」の文言を削除して」): 完了 (the bar at the
 // foot) with none done yet says nothing: no 「完了したToDoは、まだありません。」, and the list (its white band) hidden, nothing
 // under 見通し・編集・その他; again so once the one done is put back to do, and after a reload. Kept: one done shows in 完了
-// as before; the like words (a search none fit there, きょうのしめくくり's 「きょう終えたものは、まだありません。」, 完了の
+// as before; the like words (a search none fit there: till 2026-12-17, nothing said now; きょうのしめくくり's 「きょう終えたものは、まだありません。」, 完了の
 // ふりかえり's 「今週完了したToDoは、まだありません。」). No sideways scroll at 320 wide; no errors; the real notification
 // server never asked
 const { chromium } = require("playwright");
@@ -48,10 +48,11 @@ const none = (s) => !s.shown && s.empties === 0 && s.rows === "" && !s.page.incl
   let s = await look(p);
   ok(none(s), "1. 完了 with none done: no 「完了したToDoは、まだありません。」, the list hidden (no white band), 見通し・編集・その他 last", s);
 
-  // 2. a search none fit there: said so, as it was; cleared, nothing again
+  // 2. a search none fit there: nothing said now (its 「「…」に合うToDoはありません。」: taken out at the user's call, 2026-12-17,
+  // suites/todonofitwords), the list hidden; cleared, nothing again
   await p.fill("#todoSearch", "zzz"); await wait(p, 500);
   s = await look(p);
-  ok(s.shown && s.empties === 1 && s.words === "「zzz」に合うToDoはありません。", "2. 完了, a search none fit: said so, as it was", s);
+  ok(!s.shown && s.empties === 0 && !s.page.includes("に合うToDoはありません"), "2. 完了, a search none fit: nothing said, the list hidden (2026-12-17)", s);
   await p.fill("#todoSearch", ""); await wait(p, 500);
   s = await look(p);
   ok(none(s), "2. the search cleared: nothing again", s);

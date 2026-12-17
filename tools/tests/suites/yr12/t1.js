@@ -22,14 +22,14 @@ const todos = [D("a", "2025-11-30"), D("b", "2026-06-10"), D("c", "2026-11-20", 
     const lv = (c) => (c.className.match(/\bl(\d)\b/) || [0, 0])[1];
     return { mons: [...g.querySelectorAll(".yr12-mon-head")].map((x) => x.textContent), n: cs.length, on: cs.filter((c) => /\bl\d\b/.test(c.className)).map((c) => `${c.title}:${lv(c)}`),
       today: cs.filter((c) => c.classList.contains("today")).map((c) => c.title), none: cs.filter((c) => c.classList.contains("none")).length,
-      label: g.getAttribute("aria-label"), role: g.getAttribute("role"), sub: g.closest(".card").querySelector(".sub").textContent.replace(/\s+/g, " "),
+      label: g.getAttribute("aria-label"), role: g.getAttribute("role"), sub: (g.closest(".card").querySelector(".sub")?.textContent || "").replace(/\s+/g, " "),
       wide: body.scrollWidth <= body.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1 };
   });
   ok(y.mons.length === 12 && y.mons[0] === "2025年12月" && y.mons[1] === "1月" && y.mons[11] === "11月", "twelve months: 2025年12月 to 11月", y.mons);
   ok(y.n === 365 && y.none === 3, "a square a day: 365, the 3 days to come blank", [y.n, y.none]);
   ok(JSON.stringify(y.on) === JSON.stringify(["6/10 1 件:1", "11/20 2 件:2", "11/27 1 件:1"]), "the days done, deeper with more (やめた not, 11/30 of last year not shown)", y.on);
   ok(JSON.stringify(y.today) === JSON.stringify(["11/27 1 件"]), "today marked", y.today);
-  ok(y.role === "img" && y.label === "この1年でToDoを終えた日 3 日。いまの連続 1 日、いちばん長い連続 1 日" && y.sub === "終えた日 3 日・いまの連続 1 日・いちばん長い 1 日", "the words and the read-out: 3 days (the one before the months not counted)", [y.label, y.sub]);
+  ok(y.role === "img" && y.label === "この1年でToDoを終えた日 3 日。いまの連続 1 日、いちばん長い連続 1 日" && y.sub === "", "the read-out: 3 days (the one before the months not counted); the words over it, 「終えた日 ○ 日・…」, gone (2026-12-17, the user's call)", [y.label, y.sub]);
   ok(y.wide, "nothing to scroll across");
   ok(!p.errs.length, "no errors", p.errs);
   await b.close();
