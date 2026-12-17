@@ -4,7 +4,7 @@
 // nor its ×; no 「この日の運動はまだ記録していません。」 on a day with none) and no 「総負荷量 ○ kg」, on a day with a run and a
 // weighted 筋トレ and on a day with no records; no room left (the next thing as far under the form as one thing is under
 // another). Kept: the records as they were; 追加 as before (one more kept, still no list); a record opened from 記録's 運動
-// to put right, as before; 食事 − 運動. Opened again, the same. 320 wide and dark: the same, no sideways scroll; no errors,
+// to put right, as before (食事 − 運動: taken out itself at the user's call, 2026-12-17, wonobalance). Opened again, the same. 320 wide and dark: the same, no sideways scroll; no errors,
 // the real notification server never asked. (The values here are made up)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -59,11 +59,11 @@ async function device(b, opts = {}) {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. today (a run with its メモ, a weighted 筋トレ): no list under the form, no 総負荷量; 食事 − 運動 straight under the form
+  // 1. today (a run with its メモ, a weighted 筋トレ): no list under the form, no 総負荷量; no 食事 − 運動 (2026-12-17)
   let s = await look(p);
   ok(gone(s), "1. today: no list under the form (no row, its メモ, its 消費, its ×), no 「総負荷量 ○ kg」", s);
-  ok(s.next === "woBalance" && s.snug && !s.flat.length && /^食事 1,000 kcal − 運動 約 [\d,]+ kcal = /.test(s.bal || ""),
-    "1. no room left: 「食事 ○ kcal − 運動 約 ○ kcal = ○ kcal」 as far under the form as one thing is under another", { next: s.next, gap: s.gap, want: s.want, flat: s.flat, bal: s.bal });
+  ok(s.next && s.next !== "woBalance" && s.snug && !s.flat.length && s.bal === null,
+    "1. no room left: the next thing as far under the form as one thing is under another, no 「食事 ○ kcal − 運動 約 ○ kcal = ○ kcal」", { next: s.next, gap: s.gap, want: s.want, flat: s.flat, bal: s.bal });
 
   // 2. the 8th (a walk alone, no 食事) and the 6th (no records): none of it, no 「この日の運動はまだ記録していません。」, no room left
   for (const [d, name] of [[D8, "the 8th, a walk alone"], [D6, "the 6th, no records"]]) {
@@ -103,7 +103,7 @@ async function device(b, opts = {}) {
   await p.reload(); await wait(p, 1200);
   s = await look(p);
   ws = await ls(p, "workouts");
-  ok(gone(s) && s.next === "woBalance" && s.snug, "5. opened again: no list nor 総負荷量, no room left", s);
+  ok(gone(s) && s.next !== "woBalance" && s.bal === null && s.snug, "5. opened again: no list nor 総負荷量 (nor 食事 − 運動), no room left", s);
   ok(WO.every((w) => J(ws.find((x) => x.id === w.id)) === J(w)) && J(await ls(p, "meals")) === J(MEALS) && J(await ls(p, "weights")) === J(WT), "5. the records kept as they were", ws);
   ok(!p.errs.length && !p.real.length, "5. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();

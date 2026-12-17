@@ -4,8 +4,8 @@
 // a 筋トレ with no kg; a day before with a run alone, once 「○/○〜○/○ ○ 分、○ 日」; a day with no records), and its line takes
 // no room (the next thing as far under the records as one thing is under another; 「この日の運動を文字でコピー」, which was
 // next, taken out 2026-12-08 at the user's call: test wocopynote). A day with a weighted
-// 筋トレ: 「総負荷量 ○ kg」 alone, straight under the records. Kept: each row's 「消費 約 ○ kcal（体重から計算）」, 「食事 ○ kcal
-// − 運動 約 ○ kcal = ○ kcal」, the records as they were. No sideways scroll at 320 wide; no errors, the real notification server
+// 筋トレ: 「総負荷量 ○ kg」 alone, straight under the records. Kept: each row's 「消費 約 ○ kcal（体重から計算）」, the
+// records as they were (「食事 ○ kcal − 運動 約 ○ kcal = ○ kcal」: taken out itself at the user's call, 2026-12-17, wonobalance). No sideways scroll at 320 wide; no errors, the real notification server
 // never asked. (The values here are made up. The day's records listed under the form, each row's 「消費 約 ○ kcal（体重から
 // 計算）」 and 「総負荷量 ○ kg」 with them, taken out at the user's call, 2026-12-10, wolistgone: "under the records" is under
 // the form since (under すきま運動, when it shows, straight after the form), and no 総負荷量 there on any day)
@@ -59,9 +59,9 @@ const none = (s) => !s.shown && s.text === "" && !s.burn && !GONE.test(s.part);
   // 1. today (a run and スクワット with no kg): under the records none of it, no line; 食事 − 運動 straight under them
   const s1 = await look(p);
   ok(!s1.rows && none(s1), "1. today: no 「この日 ○ 分・筋トレ ○ セット・消費 約 ○ kcal（○ 件）・この7日間 ○ 分、○ 日」 nor 「この日の消費 約 … ぶんです。」, no line", { shown: s1.shown, text: s1.text, burn: s1.burn, said: s1.part.match(GONE)?.[0] });
-  ok(s1.next === "woBalance" && s1.snug, "1. the next thing under the records: 「食事 ○ kcal − 運動 約 ○ kcal = ○ kcal」, as far under them as one thing is under another", { next: s1.next, gap: s1.gap, want: s1.want });
-  // 2. kept: 食事 − 運動 (the rows, their 消費 約 ○ kcal（体重から計算） with them: taken out, 2026-12-10)
-  ok(s1.balance === "食事 1,200 kcal − 運動 約 328 kcal = 872 kcal", "2. 「食事 ○ kcal − 運動 約 ○ kcal = ○ kcal」 as before", s1.balance);
+  ok(s1.next && s1.next !== "woBalance" && s1.snug, "1. the next thing under the records as far under them as one thing is under another", { next: s1.next, gap: s1.gap, want: s1.want });
+  // 2. 食事 − 運動: taken out at the user's call, 2026-12-17 (the rows, their 消費 約 ○ kcal（体重から計算） with them: 2026-12-10)
+  ok(s1.balance === "" && !/kcal − 運動/.test(s1.part), "2. no 「食事 ○ kcal − 運動 約 ○ kcal = ○ kcal」 (2026-12-17)", s1.balance);
 
   // 3. the 5th (ベンチプレス 40 kg × 10 回 × 3 セット): no 「総負荷量 1,200 kg」 since 2026-12-10, nothing under the form
   await goDay(p, D5, "#sec-diet");

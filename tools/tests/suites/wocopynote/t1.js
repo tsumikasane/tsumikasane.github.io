@@ -3,8 +3,8 @@
 // 「この日の運動を文字でコピー」 (nor what it did, the day's 運動 put on the clipboard as words) and, on a day with no 食事 nor
 // からだ's 摂取カロリー, no 「運動で 約 ○ kcal 消費。」「食事を記録すると、差し引きが出ます。」: whichever day (today, a run
 // alone; other days picked on the wheels; a day with no records), and no room left (the next thing as far under the records
-// as one thing is under another). Kept: 「食事 ○ kcal − 運動 （約）○ kcal = ○ kcal」 on a day with 食事 or からだ's
-// 摂取カロリー, straight under the records; each row's 「消費 約 ○ kcal（体重から計算）」; からだ's 週のまとめ's 「文字でコピー」
+// as one thing is under another). 「食事 ○ kcal − 運動 （約）○ kcal = ○ kcal」 on a day with 食事 or からだ's 摂取カロリー:
+// taken out itself at the user's call, 2026-12-17, wonobalance (none there either). Kept: each row's 「消費 約 ○ kcal（体重から計算）」; からだ's 週のまとめ's 「文字でコピー」
 // (pressed, the week's words copied: taken out itself at the user's call, 2026-12-17, bodynoweekcopy: the card and its
 // words kept, the button gone); the records as they were. No sideways scroll at 320 wide; no errors, the real
 // notification server never asked. (The values here are made up. The day's records listed under the form, each row's
@@ -64,17 +64,17 @@ const none = (s) => !s.copy && !s.said && !s.bal.shown && s.bal.text === "";
   ok(!s.rows && none(s), "1. today: no 「この日の運動を文字でコピー」, no 「運動で 約 ○ kcal 消費。食事を記録すると、差し引きが出ます。」", { copy: s.copy, said: s.said, bal: s.bal });
   ok(s.snug && !s.flat.length, "1. no room left: the next thing as far under the records as one thing is under another", { next: s.next, gap: s.gap, want: s.want, flat: s.flat });
 
-  // 2. the 3rd (its 150 kcal put in, 夕食 700 kcal): 食事 − 運動 as before, straight under the records
+  // 2. the 3rd (its 150 kcal put in, 夕食 700 kcal): no 食事 − 運動 since 2026-12-17, no room left
   await goDay(p, D3, "#sec-diet");
   s = await look(p);
-  ok(s.bal.shown && s.bal.text === "食事 700 kcal − 運動 150 kcal = 550 kcal" && s.next === "woBalance" && s.snug && !s.copy && !s.said,
-    "2. the 3rd, with 食事: 「食事 700 kcal − 運動 150 kcal = 550 kcal」 as before, straight under the records", { bal: s.bal, next: s.next, gap: s.gap, want: s.want, copy: s.copy, said: s.said });
+  ok(none(s) && s.next !== "woBalance" && s.snug && !s.flat.length,
+    "2. the 3rd, with 食事: no 「食事 700 kcal − 運動 150 kcal = 550 kcal」 (2026-12-17), no room left", { bal: s.bal, next: s.next, gap: s.gap, want: s.want, copy: s.copy, said: s.said });
 
-  // 3. the 5th (からだ's 摂取カロリー 1,500 kcal, no 食事): 食事 − 運動 as before
+  // 3. the 5th (からだ's 摂取カロリー 1,500 kcal, no 食事): no 食事 − 運動 either
   await goDay(p, D5, "#sec-diet");
   s = await look(p);
-  ok(s.bal.shown && s.bal.text === "食事 1,500 kcal − 運動 約 300 kcal = 1,200 kcal" && s.next === "woBalance" && s.snug && !s.copy && !s.said,
-    "3. the 5th, with からだ's 摂取カロリー: 「食事 1,500 kcal − 運動 約 300 kcal = 1,200 kcal」 as before", { bal: s.bal, next: s.next, copy: s.copy, said: s.said });
+  ok(none(s) && s.next !== "woBalance" && s.snug && !s.flat.length,
+    "3. the 5th, with からだ's 摂取カロリー: no 「食事 1,500 kcal − 運動 約 300 kcal = 1,200 kcal」 (2026-12-17)", { bal: s.bal, next: s.next, copy: s.copy, said: s.said });
 
   // 4. the 6th (no records): none of it, no room left
   await goDay(p, D6, "#sec-diet");

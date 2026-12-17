@@ -32,7 +32,9 @@ const head = (p) => p.evaluate(() => { const b = document.querySelector("#sec-di
     words: document.querySelector("#sec-diet .sec-head")?.innerText.replace(/\s+/g, " ").trim() ?? "", shown: !!b && b.getClientRects().length > 0 }; });
 const part = async (p, k) => { await p.evaluate((k) => document.querySelector(`#dietParts button[data-part="${k}"]`)?.click(), k); await wait(p, 600); };
 // each page's own things for the day on show
-const said = { weight: (p) => p.inputValue("#wtInput"), workout: (p) => txt(p, "#woBalance"), meal: (p) => txt(p, "#mealList") };
+// (運動's: 「食事 ○ kcal − 運動 約 ○ kcal = ○ kcal」 till it was taken out at the user's call, 2026-12-17, tools/REMOVED.md;
+// the day picked on 運動カレンダー since)
+const said = { weight: (p) => p.inputValue("#wtInput"), workout: (p) => p.evaluate(() => document.querySelector("#dt4WoCal .dt4-cal-day.sel")?.getAttribute("aria-label") ?? null), meal: (p) => txt(p, "#mealList") };
 const wheels = (p) => p.evaluate(() => { const cols = [...document.querySelectorAll("#dpWheels .wheel-col")], s = document.getElementById("daySheet");
   return { open: !!s?.open && !document.getElementById("dayPickView").hidden, title: document.getElementById("sheetTitle").textContent,
     labels: cols.map((c) => c.getAttribute("aria-label")), band: cols.map((c) => c.querySelector(".wheel-item.on")?.textContent ?? null),
@@ -58,7 +60,7 @@ async function device(b, opts = {}) {
   await seed(p, DATA, "diet"); await wait(p, 1000);
 
   // 1. today, on からだ, 運動 and 食事: the day alone, no 前日 and 翌日, lined up with the title; each page today's
-  const todays = { weight: (s) => s === "60.6", workout: (s) => s === "", meal: (s) => s.includes("トースト") && !s.includes("カレー") };
+  const todays = { weight: (s) => s === "60.6", workout: (s) => /^12\/4（.）、運動なし$/.test(s || ""), meal: (s) => s.includes("トースト") && !s.includes("カレー") };
   for (const [k, name] of PARTS) {
     await part(p, k);
     const r = await row(p), h = await head(p), s = await said[k](p);
@@ -80,7 +82,7 @@ async function device(b, opts = {}) {
 
   // 4. turned to 11月28日 and 完了: that day on 運動, からだ and 食事; the row the day alone (its きょうへ: taken out, 2026-12-17)
   await goDay(p, "2026-11-28", "#sec-diet");
-  const thatDay = { weight: (s) => s === "61.4", workout: (s) => /^食事 700 kcal − 運動 約? ?[\d,]+ kcal = /.test(s), meal: (s) => s.includes("カレー") && !s.includes("トースト") };
+  const thatDay = { weight: (s) => s === "61.4", workout: (s) => /^11\/28（.）、ラン 5 km$/.test(s || ""), meal: (s) => s.includes("カレー") && !s.includes("トースト") };
   for (const [k, name] of [PARTS[1], PARTS[0], PARTS[2]]) {
     await part(p, k);
     const r = await row(p), s = await said[k](p);

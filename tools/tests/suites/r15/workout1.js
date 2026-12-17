@@ -86,10 +86,11 @@ const DATA = {
   ok((await txt(p, "#woKcalHint")) === "目安 約 180 kcal を入れる", "⑩ the form's 目安: " + await txt(p, "#woKcalHint"));
   await p.locator("#workoutForm button[type=submit]").click(); await p.waitForTimeout(400);
   // (④ its row in the day's list under the form, its pace and 消費 約 ○ kcal（体重から計算）, and the line under the list: taken
-  // out at the user's call, 2026-12-08 and 2026-12-10, tools/REMOVED.md. The run kept as put in; 食事 − 運動 as before)
+  // out at the user's call, 2026-12-08 and 2026-12-10, tools/REMOVED.md. The run kept as put in. ⑩ 食事 − 運動: taken out at
+  // the user's call too, 2026-12-17, tools/REMOVED.md (wonobalance): nowhere on the page)
   const ran = (await ls(p, "workouts")).filter((w) => w.date === today && w.type === "ランニング");
   ok(ran.length === 1 && ran[0].km === 3 && ran[0].minutes === 20 && !(await p.$("#workoutList")) && !(await p.$("#workoutTotal")), "④ the run kept (3 km, 20 分), no list under the form", ran);
-  ok((await txt(p, "#woBalance")) === "食事 1,400 kcal − 運動 約 180 kcal = 1,220 kcal", "⑩ the day: 食事 − 運動 as before: " + await txt(p, "#woBalance"));
+  ok(await p.evaluate(() => { const b = document.getElementById("woBalance"); return b.hidden && b.textContent === "" && !/kcal − 運動/.test(document.body.innerText); }), "⑩ the day: no 「食事 ○ kcal − 運動 約 ○ kcal = ○ kcal」");
   // ③ a longer run: 自己ベスト更新
   await runIn(p, 10, 60); await p.locator("#workoutForm button[type=submit]").click(); await p.waitForTimeout(400);
   let said = await p.evaluate(() => document.querySelector("#status").textContent);
