@@ -36,10 +36,12 @@ async function part(p, k) { await p.evaluate(({ P, k }) => localStorage.setItem(
   ok(!(await p.$("#dt15Skip")), "⑦ gone");
   const skips = (xs) => xs.filter((x) => x.skip).map((x) => `${x.id}:${x.skip}`).sort().join();
   ok(skips(await ls(p, "bodyDays")) === skips(D.bodyDays()), "⑦ the reasons kept as they were", skips(await ls(p, "bodyDays")));
-  // ⑤ ロング走の推移
-  r = await txt(p, "#dt15Long");
-  ok(/いちばん長いのは 14 km（11\/14）・この4週は 14 km まで/.test(r) && /つくばマラソン（ハーフマラソン）に向けて、ロング走は 15〜18 km まで/.test(r) && (await p.locator("#dt15Long .dt15-l-col").count()) === 12, "⑤ the weeks", r);
-  // ④ 大会の予定: taken out at the user's call (2026-11-22, tools/REMOVED.md); settings races stays (⑤ above reads it)
+  // ⑤ ロング走の推移: taken out at the user's call (2026-12-17, tools/REMOVED.md), the feature with it: no card, none of its
+  // words on 運動 (shown or not), the race ahead's line neither; the runs and settings races kept (below)
+  r = await txt(p, "#part-workout");
+  ok(!(await p.$("#dt15Long, .dt15-long, .dt15-l-cols, .dt15-l-col")) && !/ロング走|週でいちばん長いラン|いちばん長いのは|週に1割|に向けて、/.test(r || "x"), "⑤ gone (no card, none of its words)", (r || "").match(/ロング走|いちばん長いのは|週に1割/));
+  ok(JSON.stringify((await ls(p, "workouts")).map((w) => w.km ?? null)) === JSON.stringify(D.workouts().map((w) => w.km ?? null)), "⑤ the runs kept as they were");
+  // ④ 大会の予定: taken out at the user's call (2026-11-22, tools/REMOVED.md); settings races stays
   ok(!(await p.$("#dt15Race")), "④ gone");
   ok(JSON.stringify(await setting(p, "races")) === JSON.stringify(D.settings().find((x) => x.id === "races")), "④ the races kept as they were", await setting(p, "races"));
   // ⑥ 運動を探す: taken out at the user's call (2026-11-19, tools/REMOVED.md)
