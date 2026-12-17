@@ -20513,9 +20513,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         if (!date) return recBad("reDate");
         if (!/^\d{2}:\d{2}$/.test(start)) return recBad("reStart");
         if (!/^\d{2}:\d{2}$/.test(end) || end === start) return recBad("reEnd");
-        // the times worked: 実際's, a side left empty as planned; the plan kept beside them when they differ (2026-12-12)
-        const as = $("reActStart").value, ae = $("reActEnd").value, ws = as || start, we = ae || end;
-        if (we === ws) return recBad(ae ? "reActEnd" : "reActStart");
+        // the times worked: as planned; or, on one with 実際 put in before (its row taken out at the user's call, 2026-12-18),
+        // those as they were, the plan (as now in 予定) kept beside them while they differ (2026-12-12)
+        const off = !!x && !x.fresh && shiftOff(x) !== null, ws = off ? x.start : start, we = off ? x.end : end;
         const patch = { date, start: ws, end: we, plan: ws !== start || we !== end ? { start, end } : undefined, rest: Math.max(0, Math.round(num($("reRest").value))), memo: $("reShiftMemo").value.trim().replace(/\s+/g, " ").slice(0, 100) || undefined, wage: Math.round(num($("reShiftWage").value)) > 0 ? Math.min(100000, Math.round(num($("reShiftWage").value))) : undefined, tentative: $("reShiftTent").checked || undefined, dayPay: Math.round(num($("reShiftDayPay").value)) > 0 ? Math.min(1000000, Math.round(num($("reShiftDayPay").value))) : undefined, units: Math.round(num($("reShiftUnits")?.value)) > 0 ? Math.min(9999, Math.round(num($("reShiftUnits").value))) : undefined }; // (バイト その4 ④ メモ, その5 ① 時給, その6 ⑧ 仮, その7 ③ 日給, その10 ② いっしょ, ⑦ 件数; a shift's seeking kept as it is, その8 ⑨ 代わりを探す taken out, 2026-12-12)
         if ($("reJob")) patch.jobId = $("reJob").value;
         Object.assign(patch, bt12EditRead(), bt17EditRead(), x && !x.fresh ? bt12Changed(x, patch) : {}); // (a new one, no 変更 against what the sheet was filled with, 2026-12-12) (バイト その12 ⑧ 交通費と場所, ⑥ 変更の記録; a shift's coverFor kept as it is, その13 ⑥ 代わり taken out, 2026-12-12; its with too, その10 ② いっしょに入った人 taken out, 2026-12-12)
@@ -21214,13 +21214,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   // (under the time worked in 勤務カレンダー's list of a day, 「予定 17:00〜22:00（＋30 分）」, shiftPlanWord: taken out at the
   // user's call, 2026-12-16, tools/REMOVED.md. The day's list in the calendar keeps 予定 …・実際 …, and 勤務カレンダー its mark)
-  // the sheet's rows: 予定 始まり〜終わり, and 実際 (任意: empty, as planned)
+  // the sheet's row: 予定 始まり〜終わり. (Its 実際 row under it, 「実際 任意」 with 実際の始まり〜実際の終わり (empty, as planned):
+  // taken out at the user's call, 2026-12-18 (「勤務を編集の「実際 任意」の項目を削除して」), tools/REMOVED.md. 実際 put in
+  // before stays on the shift as it was (its start and end, the plan beside them), still what its pay is counted by)
   function shiftTimeRows(x) {
-    const p = shiftPlan(x), off = shiftOff(x) !== null;
+    const p = shiftPlan(x);
     const t = (id, value, label, required) => el("input", { type: "time", id, value: value || "", "aria-label": label, required });
     const tilde = () => el("span", { class: "unit", "aria-hidden": "true" }, "〜");
-    return [el("label", { class: "flabel", for: "reStart" }, "予定"), el("div", { class: "ffield sh-times" }, t("reStart", p.start, "予定の始まり", true), tilde(), t("reEnd", p.end, "予定の終わり", true)),
-      el("label", { class: "flabel", for: "reActStart" }, "実際", " ", el("span", { class: "opt" }, "任意")), el("div", { class: "ffield sh-times" }, t("reActStart", off ? x.start : "", "実際の始まり"), tilde(), t("reActEnd", off ? x.end : "", "実際の終わり"))];
+    return [el("label", { class: "flabel", for: "reStart" }, "予定"), el("div", { class: "ffield sh-times" }, t("reStart", p.start, "予定の始まり", true), tilde(), t("reEnd", p.end, "予定の終わり", true))];
   }
   function shiftParts(x) {
     const a = clockMin(x.start), b0 = clockMin(x.end);
@@ -25082,7 +25083,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月18日 8:28"; // bde1ee91 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月18日 8:38"; // 110ac983 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;

@@ -1,6 +1,6 @@
 // バイト (the user's call, 2026-12-16, 保留中の修正案の43: 勤務カレンダーの日の一覧の「予定 17:00〜22:00（＋30 分）」を機能ごと
 // 削除): a day pressed in 勤務カレンダー lists its shifts without the plan nor the difference (longer: （＋○ 分）, shorter:
-// （−○ 分）); the time worked and the pay kept. Kept too: the day's mark (予定とちがう勤務あり), the shift opened (予定 and 実際),
+// （−○ 分）); the time worked and the pay kept. Kept too: the day's mark (予定とちがう勤務あり), the shift opened (予定; its 実際 row taken out 2026-12-18),
 // the calendar's own day list (予定 ○・実際 ○（＋○ 分）), and each shift's plan as it was. Dark at 320 wide, nothing going out
 // sideways. No page errors; the real notification server never asked. (The job and its times are made up)
 const { chromium } = require("playwright");
@@ -51,11 +51,11 @@ const noPlan = (row) => !row.includes("予定") && !row.includes("（＋") && !r
   await pickDay(p, "2026-12-11");
   row = await dayRow(p, "s2"); c = await cell(p, "2026-12-11");
   ok(row.startsWith("17:00〜22:00") && noPlan(row) && row.includes("5,000 円") && !c.off, "3. 12/11 as planned: 17:00〜22:00・5,000 円, no mark", { row, c });
-  // 4. 12/14's shift opened: 予定 17:00〜22:00 and 実際 17:00〜22:30 kept
+  // 4. 12/14's shift opened: 予定 17:00〜22:00 (its 実際 row, 「実際 任意」: taken out at the user's call, 2026-12-18, tools/REMOVED.md: none)
   await pickDay(p, "2026-12-14");
   await p.click('#bt6Cal [data-edit="s1"]'); await p.waitForTimeout(500);
   const v = await p.evaluate(() => ["reStart", "reEnd", "reActStart", "reActEnd"].map((id) => document.getElementById(id)?.value ?? null));
-  ok(JSON.stringify(v) === JSON.stringify(["17:00", "22:00", "17:00", "22:30"]), "4. opened: 予定 17:00〜22:00, 実際 17:00〜22:30", v);
+  ok(JSON.stringify(v) === JSON.stringify(["17:00", "22:00", null, null]), "4. opened: 予定 17:00〜22:00, no 実際 row (taken out 2026-12-18)", v);
   await p.reload(); await p.waitForTimeout(900);
   // 5. kept as they were: each shift's plan
   const s = await shiftsOf(p), s1 = s.find((x) => x.id === "s1"), s4 = s.find((x) => x.id === "s4");
