@@ -61,10 +61,12 @@ const DATA = {
   ok(await p.isDisabled("#woWeekList li:nth-child(5) button") && (await p.getAttribute("#woWeekList li:nth-child(3)", "class")).includes("cur"), "⑥ days to come can't be pressed; today marked");
   // ⑦ sets by 部位 (11/4〜11/10)
   const parts = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#woPartsList li")].map((li) => [li.querySelector(".wo-part-name").textContent, li.innerText.replace(/\s+/g, " ").trim()])));
-  ok(parts["脚"].includes("6 / 18 セット") && parts["胸"].includes("3 / 6 セット") && parts["体幹"].includes("3 / 15 セット") && parts["背中"].includes("0 / 12 セット") && parts["背中"].includes("最後は7日前・しばらくやっていません") && /^肩 0( \/ \d+)? セット$/.test(parts["肩"]), "⑦ " + JSON.stringify(parts));
+  ok(parts["脚"].includes("6 / 18 セット") && parts["胸"].includes("3 / 6 セット") && parts["体幹"].includes("3 / 15 セット") && /^背中 0 \/ 12 セット$/.test(parts["背中"]) && /^肩 0( \/ \d+)? セット$/.test(parts["肩"]), "⑦ " + JSON.stringify(parts));
   // ⑦ 肩, never done: nothing under its bar (its words, まだやっていません, taken out at the user's call, 2026-12-02,
-  // tools/REMOVED.md); 背中's 最後は… as it was
+  // tools/REMOVED.md); nor under 背中's, nor any (最後は…・しばらくやっていません: taken out at the user's call too, 2026-12-17,
+  // tools/REMOVED.md (wopartsnolast))
   ok(await p.evaluate(() => { const li = [...document.querySelectorAll("#woPartsList li")].find((x) => x.querySelector(".wo-part-name").textContent === "肩"); return !!li && !li.querySelector(".sub") && li.lastElementChild.classList.contains("bar-track") && !document.getElementById("woPartsList").innerText.includes("まだやっていません"); }), "⑦ 肩, never done: no words under its bar (まだやっていません taken out)");
+  ok(await p.evaluate(() => [...document.querySelectorAll("#woPartsList li")].every((li) => !li.querySelector(".sub") && li.lastElementChild.classList.contains("bar-track")) && !/最後は|しばらくやっていません/.test(document.getElementById("woPartsList").innerText)), "⑦ no 最後は… under any bar (taken out)");
   // ③ 自己ベスト
   let best = await p.evaluate(() => [...document.querySelectorAll("#woBestList li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()));
   ok(best[0] === "ラン 最長 11/5（木） 8 km" && best[1] === "ラン 最速 4 km・11/7（土） 5:30/km" && best.some((x) => x.startsWith("レッグプレス") && x.endsWith("40 kg × 20 回")) && best.some((x) => x.startsWith("プランク") && x.endsWith("60 秒")) && best.some((x) => x.startsWith("ラットプルダウン") && x.endsWith("30 kg × 20 回")), "③ " + best.join(" | "));
@@ -91,23 +93,26 @@ const DATA = {
   const ran = (await ls(p, "workouts")).filter((w) => w.date === today && w.type === "ランニング");
   ok(ran.length === 1 && ran[0].km === 3 && ran[0].minutes === 20 && !(await p.$("#workoutList")) && !(await p.$("#workoutTotal")), "④ the run kept (3 km, 20 分), no list under the form", ran);
   ok(await p.evaluate(() => { const b = document.getElementById("woBalance"); return b.hidden && b.textContent === "" && !/kcal − 運動/.test(document.body.innerText); }), "⑩ the day: no 「食事 ○ kcal − 運動 約 ○ kcal = ○ kcal」");
-  // ③ a longer run: 自己ベスト更新
+  // ③ a longer run: a 自己ベスト (its words, 自己ベスト更新：…, taken out at the user's call, 2026-12-17, tools/REMOVED.md
+  // (wobestnoword): not said; the list has it)
   await runIn(p, 10, 60); await p.locator("#workoutForm button[type=submit]").click(); await p.waitForTimeout(400);
   let said = await p.evaluate(() => document.querySelector("#status").textContent);
-  ok(said.includes("自己ベスト更新：ラン 最長 10 km"), "③ said: " + said);
+  best = await p.evaluate(() => [...document.querySelectorAll("#woBestList li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()));
+  ok(!said.includes("自己ベスト更新") && /^ラン 最長 .* 10 km$/.test(best[0]), "③ not said: " + said + " / " + best[0]);
   ok(await p.locator("canvas.confetti").count() >= 0, "③ (confetti drawn unless less motion)");
   // ③ a heavier レッグプレス
   await p.selectOption("#woType", "筋トレ"); await p.fill("#woExercise", "レッグプレス"); await p.fill("#woWeight", "45"); await p.fill("#woReps", "10"); await p.fill("#woSets", "3");
   await p.locator("#workoutForm button[type=submit]").click(); await p.waitForTimeout(400);
   said = await p.evaluate(() => document.querySelector("#status").textContent);
-  ok(said.includes("自己ベスト更新：レッグプレス 45 kg × 10 回"), "③ said: " + said);
+  best = await p.evaluate(() => [...document.querySelectorAll("#woBestList li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()));
+  ok(!said.includes("自己ベスト更新") && best.some((x) => x.startsWith("レッグプレス") && x.endsWith("45 kg × 10 回")), "③ not said: " + said + " / " + best.join(" | "));
   // ⑨ ＋1 on レッグカール: one set, 25 kg (its last); no rest counted after it (休憩タイマー: taken out, 2026-12-04)
   await p.locator('#woMenu li:has-text("レッグカール") .wo-plus1').click(); await p.waitForTimeout(400);
   let w = (await ls(p, "workouts")).filter((x) => x.exercise === "レッグカール" && x.date === today);
   ok(w.length === 1 && w[0].kg === 25 && w[0].reps === 20 && w[0].sets === 1 && w[0].live === true, "⑨ a set: " + JSON.stringify(w));
   ok(!(await p.$("#restBar")) && !(await p.$('[role="timer"]:not([hidden])')), "⑨ no rest counted after it");
   said = await p.evaluate(() => document.querySelector("#status").textContent);
-  ok(said.startsWith("レッグカール 1セット目を記録"), "⑨ said: " + said);
+  ok(said.startsWith("レッグカール 1セット目を記録") && !said.includes("自己ベスト更新"), "⑨ said: " + said);
   await p.locator('#woMenu li:has-text("レッグカール") .wo-plus1').click(); await p.waitForTimeout(400);
   w = (await ls(p, "workouts")).filter((x) => x.exercise === "レッグカール" && x.date === today);
   ok(w.length === 1 && w[0].sets === 2, "⑨ the second on the same entry: " + JSON.stringify(w));

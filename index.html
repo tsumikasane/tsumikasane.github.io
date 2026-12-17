@@ -13287,10 +13287,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const lv = runLevelOf(runKm()), before = woBests();
     act(() => workouts.add(item));
     // a run that takes the distance to the next ランレベル says so (the user's call: the levels, as a running app has them),
-    // and ③ a 自己ベスト beaten, with 紙ふぶき
+    // and ③ a 自己ベスト beaten, with 紙ふぶき (its words in the note, 自己ベスト更新：…, taken out at the user's call,
+    // 2026-12-17, tools/REMOVED.md)
     const up = runLevelOf(runKm()) > lv, beat = woBestBeaten(before, woBests(), item);
     if (beat) setTimeout(celebrate, 150);
-    if (up || beat) flash([up ? `走った距離が${rlNamed(RUN_LEVELS[runLevelOf(runKm())])}に届きました` : null, beat ? `自己ベスト更新：${beat}` : null].filter(Boolean).join("。"));
+    if (up) flash(`走った距離が${rlNamed(RUN_LEVELS[runLevelOf(runKm())])}に届きました`);
     for (const id of WO_FIELDS) $(id).value = "";
     woEach.reset();
     setRepsUnit(""); // 回 again for the next move
@@ -13809,28 +13810,26 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren($("woWeekList"), rows);
   }
   // ⑦ the 7 days up to the day shown, sets by 部位 (a move's 部位 as the menu has it; one not in it, その他), against the
-  // menu's week, and the day each 部位 was last done (one never done: nothing said, 2026-12-02)
+  // menu's week. (Under each bar, the day it was last done, 最後はこの日・最後は○日前・しばらくやっていません: taken out
+  // at the user's call, 2026-12-17, tools/REMOVED.md; one never done, まだやっていません, before it, 2026-12-02)
   function renderWoParts() {
     const partOf = new Map(), plan = new Map();
     for (const d of woDays()) for (const [part, name, sets] of d.moves || []) { if (WO_PARTS.includes(part)) { partOf.set(woKey(name), part); plan.set(part, (plan.get(part) || 0) + num(sets)); } }
-    const from = addDays(viewDate, -6), done = new Map(), last = new Map();
+    const from = addDays(viewDate, -6), done = new Map();
     for (const w of workouts.items) {
       if (!w.exercise || !isDay(w.date) || w.date > viewDate) continue;
       const part = partOf.get(woKey(w.exercise)) || "その他";
       if (w.date >= from) done.set(part, (done.get(part) || 0) + num(w.sets));
-      if (!last.has(part) || w.date > last.get(part)) last.set(part, w.date);
     }
     const parts = [...WO_PARTS, ...(done.has("その他") ? ["その他"] : [])];
     if (!workouts.items.some((w) => w.exercise) && !plan.size) { $("woPartsCard").hidden = true; return; }
     $("woPartsCard").hidden = false;
     setChildren($("woPartsList"), parts.map((p) => {
-      const n = done.get(p) || 0, goal = plan.get(p) || 0, l = last.get(p), ago = l ? daysBetween(l, viewDate) : null;
+      const n = done.get(p) || 0, goal = plan.get(p) || 0;
       return el("li", { class: "wo-part" + (goal && !n ? " none" : "") },
         el("div", { class: "wo-part-top" }, el("span", { class: "wo-part-name" }, p), el("span", { class: "num" }, goal ? `${n} / ${goal} セット` : `${n} セット`)),
-        el("div", { class: "bar-track", role: "img", "aria-label": goal ? `${p} ${n} / ${goal} セット` : `${p} ${n} セット` }, el("i", { style: `width:${goal ? Math.min(100, Math.round((n / goal) * 100)) : n ? 100 : 0}%` })),
-        // (one never done: nothing under its bar; its words, まだやっていません, taken out at the user's call, 2026-12-02:
-        // tools/REMOVED.md)
-        l ? el("span", { class: "sub" }, (ago === 0 ? "最後はこの日" : `最後は${ago}日前`) + (ago >= 7 ? "・しばらくやっていません" : "")) : null);
+        el("div", { class: "bar-track", role: "img", "aria-label": goal ? `${p} ${n} / ${goal} セット` : `${p} ${n} セット` }, el("i", { style: `width:${goal ? Math.min(100, Math.round((n / goal) * 100)) : n ? 100 : 0}%` })));
+        // (nothing under its bar: 最後は… taken out, 2026-12-17; まだやっていません, 2026-12-02: tools/REMOVED.md)
     }));
   }
   // ⑧ the month's runs against its goal (the settings', 運動's gear). What was left under it (あと ○ km, and this month
@@ -13980,7 +13979,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       }
       const beat = before ? woBestBeaten(before, woBests(), { exercise: name }) : "";
       if (beat) setTimeout(celebrate, 150);
-      flash(`${name} ${n}セット目を記録` + (beat ? `。自己ベスト更新：${beat}` : ""), undo);
+      flash(`${name} ${n}セット目を記録`, undo); // (。自己ベスト更新：… after it: taken out at the user's call, 2026-12-17, tools/REMOVED.md)
     });
   }
   // (⑨ 休憩タイマー, the rest counted down after ＋1 with ＋30秒 and おわり, a beep and a buzz at its end: taken out at the
@@ -25082,7 +25081,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月18日 2:54"; // 44ed66ef (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月18日 3:10"; // 3e23e627 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -53696,7 +53695,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       pts.push({ x: fmtMD(from), v: kc ? sum(xs.map(woKcalOf), (k) => k.v) : sum(xs, (w) => num(w.minutes) || (w.exercise ? num(w.sets) * 2.5 : 0)), say: `${fmtMD(from)}〜${fmtMD(to)}` });
     }
     return kc ? { kind: "bar", pts, fmt: (v) => `${fmtN(Math.round(v))} kcal`, axis: (v) => fmtN(Math.round(v)), note: "時間の書いていない筋トレは、1セット2.5分として数えています。" }
-      : { kind: "bar", pts, fmt: (v) => durText(Math.round(v)), axis: (v) => String(Math.round(v)), note: "時間の書いていない筋トレは、1セット2.5分として数えています。" };
+      : { kind: "bar", pts, fmt: (v) => durText(Math.round(v)), axis: (v) => String(Math.round(v)) };
+    // (運動の時間's note under it, 時間の書いていない筋トレは、1セット2.5分として数えています。: taken out at the user's call,
+    // 2026-12-17, tools/REMOVED.md; 消費カロリー's is still said)
   }
 
   // ⑥ ストレッチのタイマー (8 stretches, 首 … ふくらはぎ, 20・30・45 秒 each, one after another with a beep and a buzz, 次へ
