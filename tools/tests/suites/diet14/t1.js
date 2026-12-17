@@ -23,15 +23,14 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await seed(p, base(), "diet");
   await part(p, "meal");
 
-  // ② 食べすぎのリセットプラン: 11/14 was 800 over; 3 days of 1,730
-  let r = await txt(p, "#dt14Reset");
-  ok(/食べすぎのリセットプラン 1日 1,730 kcal 11\/14（土）は目安より 800 kcal 多めでした。次の 3 日、1日 270 kcal 少なめにすると戻せます。 11\/15（日） 300 \/ 1,730 11\/16（月） — \/ 1,730 11\/17（火） — \/ 1,730/.test(r), "② the plan", r);
+  // ② 食べすぎのリセットプラン (11/14 was 800 over) and ① 食べすぎやすい日 (寝不足 first): both taken out at the user's call,
+  // 2026-12-17, tools/REMOVED.md; nowhere on the page though the days that brought them up are kept
+  const page = await txt(p, "#part-meal");
+  ok(!(await p.$("#dt14Reset")) && !(await p.$("#dt14Over")) && !/食べすぎのリセットプラン|食べすぎやすい日|少なめにすると戻せます|ほかの日より 1日/.test(page) && (await p.evaluate(() => Object.keys(window.__dt14)).then((k) => !k.includes("over") && !k.includes("reset"))), "② and ① gone", page);
+  let r;
   // ③ 塩分の目安
   r = await txt(p, "#dt14Salt");
   ok(/塩分の目安（この7日） 1日 6\.8 g 目安の 7\.5 g 未満に入っています。 多かったのは 定食（4 g × 6）・ラーメン（6 g × 2）・トースト（0\.8 g × 6）/.test(r) && /目安のわかった食事 14 \/ 21 件/.test(r), "③ the salt", r);
-  // ① 食べすぎやすい日: 寝不足 first (お酒を飲んだ次の日 taken off at the user's call (2026-11-24, tools/REMOVED.md))
-  r = await txt(p, "#dt14Over");
-  ok(/寝不足の日（6時間未満） 8 日・平均 2,400 kcal（ほかの日 1,846 kcal） \+554 kcal 運動しなかった日/.test(r) && !/お酒/.test(r) && /寝不足の日は、ほかの日より 1日 554 kcal 多く食べています。/.test(r), "① the days", r);
 
   // ⑥ メニューの達成率: 29% of the sets and 50% of the km each week before this one
   await part(p, "workout");

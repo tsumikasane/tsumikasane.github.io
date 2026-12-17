@@ -64,11 +64,10 @@ const avg7 = (d) => { const xs = ws.filter((w) => w.id <= d && w.id >= D.addDays
   st = (await setting(p, "mealStock"))?.list || [];
   ok(st.length === 2 && st[1].left === 4 && st[1].made === D.DAY && st[1].rid === "r1" && /^作りおきの残り 6 人分/.test(await txt(p, "#dt19Stock")), "① another made", st);
   await unrec(p);
-  // ② 食べすぎたあとの戻り: 11/2, 11/8 and 11/13
-  const bk = await W(p, "back");
-  r = await txt(p, "#dt19Back");
-  ok(bk && bk.n === 3 && bk.mid === 2 && bk.in3 === 2 && bk.up === 0.8 && bk.xs.map((x) => [x.d, x.back, x.peak].join()).join("|") === "2026-11-13,,1|2026-11-08,2,0.5|2026-11-02,3,0.8", "② the days", bk);
-  ok(/^食べすぎたあとの戻り ふだん 2 日 次の3日でふえた分（平均） \+0\.8 kg 3日以内に戻った 2 \/ 3 回 この120日、目安より 600 kcal 以上多かった日は 3 日。体重は、ふつう 2 日で、その朝の体重に戻っています。/.test(r) && r.endsWith("11/13（金）（3,200 kcal）：3 日たって、いま +0.2 kg です。"), "② what it says", r);
+  // ② 食べすぎたあとの戻り (11/2, 11/8 and 11/13 eaten over, the weights after them kept): taken out at the user's call,
+  // 2026-12-17, tools/REMOVED.md, 「ふえた分の多くは…」 with it
+  r = await txt(p, "#part-meal");
+  ok(!(await p.$("#dt19Back")) && !/食べすぎたあとの戻り|ふえた分の多くは|3日以内に戻った|その朝の体重に戻っています/.test(r) && (await p.evaluate(() => Object.keys(window.__dt19)).then((k) => !k.includes("back") && !k.includes("backs"))) && (await ls(p, "weights")).length === D.weights().length, "② gone, the weights kept", r);
 
   // ③ 汗の量: taken out at the user's call (2026-11-19, tools/REMOVED.md); what was put in stays
   await part(p, "workout");
