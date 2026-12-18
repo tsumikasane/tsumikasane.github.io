@@ -17817,7 +17817,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!b || !f) return;
     const m = Number(b.dataset.min), list = formAlarms(f);
     if (list.includes(m)) setFormAlarms(f, list.filter((x) => x !== m));
-    else if (list.length >= MAX_ALARMS) { flash("通知は最大3つまでです。ほかの通知を外してから選んでください。"); return; }
+    // (a 4th is not taken: the message it gave, 「通知は最大3つまでです。…」, was taken away at the user's word, 2026-12-18)
+    else if (list.length >= MAX_ALARMS) return;
     else { setFormAlarms(f, [...list, m]); if (pushState() === "off") pushEnable(); }
     $(f === "plan" ? "planForm" : "evEdit").dataset.typed = "1";
     syncAlarmList();
@@ -25071,7 +25072,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月18日 13:04"; // 09232c9a (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月18日 13:18"; // adffadfb (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;

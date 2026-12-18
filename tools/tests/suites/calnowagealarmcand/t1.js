@@ -2,7 +2,7 @@
 // ㉘ the gear's 家計簿のバイト, linked to a job with no wage: no 「時給が入っていないので、給料が 0 円になっています。」 and no
 // 「時刻のないバイトの予定 ○件は、勤務になっていません。…」; its 時給 row there as before (a wage put in, saved). ㉙ a plan's 通知:
 // no 「通知は最大3つまで設定可能です。」 over them, no 「終日の予定は、その日の ○:○○ を予定時間として通知します。」 under them
-// (for an all-day plan too); three at most as before, 時刻で決める right under the list. ㉚ 仮の予定's days: under a day with a time,
+// (for an all-day plan too); three at most as before (a fourth: no 「通知は最大3つまでです。…」 either, 2026-12-18), 時刻で決める right under the list. ㉚ 仮の予定's days: under a day with a time,
 // no 「○:○○〜○:○○の「○○」と重なっています」 nor 「ほかの予定と重なりません」 (an all-day one's 「この日の予定：…」 too, 2026-12-18);
 // a plan moved in 7日 onto another: 「…に移しました」 with nothing after it. The other plans as they were; dark, 320 wide, no
 // sideways scroll; no errors; the real notification server never asked. (The labels, the job and the plans here are made up)
@@ -93,7 +93,7 @@ async function device(b, settings, o = {}) {
   ok(a.next === "cal15ClockBox", "㉙ 8. 時刻で決める right under the list, as before", a.next);
   for (const n of ["1時間前", "1日前", "3日前", "17時間前"]) { await p.evaluate((n) => [...document.querySelectorAll("#alarmList button")].find((x) => x.textContent === n).click(), n); await wait(p, 150); }
   a = await alarmView(p);
-  ok(JSON.stringify(a.on) === JSON.stringify(["1時間前", "1日前", "3日前"]) && (await said(p)).some((w) => w.includes("通知は最大3つまでです")), "㉙ 9. three at most as before (a fourth not taken, said so)", { on: a.on, said: await said(p) });
+  ok(JSON.stringify(a.on) === JSON.stringify(["1時間前", "1日前", "3日前"]) && !(await said(p)).some((w) => w.includes("通知は最大3つまでです")), "㉙ 9. three at most as before (a fourth not taken; nothing said since 2026-12-18)", { on: a.on, said: await said(p) });
   await p.click("#sheetCancel"); await wait(p, 500);
   ok(nos(await p.evaluate(() => document.getElementById("planAlarmText").textContent)) === "1時間前、1日前、3日前", "㉙ 10. the form says them");
   // an all-day plan: nothing under the list either

@@ -7,6 +7,7 @@ const ok = (c, m, x) => { if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') +
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   const errors = []; p.on('pageerror', (e) => errors.push(String(e)));
+  await p.route('https://tsumikasane-push.tsumikasane-app.workers.dev/**', (r) => r.abort()); // (never the real notification server, 2026-12-18)
   await p.goto(base); await p.evaluate(() => localStorage.clear());
   const day = await p.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 3); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
   await p.evaluate(([pre, day]) => localStorage.setItem(pre + 'events', JSON.stringify([{ id: 'e1', title: '前からの予定', date: day, time: '10:00', endTime: '11:00', alarms: [60, 10080, 20160], createdAt: 1 }])), [pre, day]);
