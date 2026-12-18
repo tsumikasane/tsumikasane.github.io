@@ -1974,7 +1974,7 @@ ul.wx-days > li { padding: 0; }
 .h3-next-t { flex: none; }
 .h3-next-n { min-width: 0; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .h3-next-sub { font-size: var(--t-sub); color: var(--muted); font-variant-numeric: tabular-nums; }
-.h3-next-sub b { color: var(--warn); font-weight: 700; }
+/* (.h3-next-sub b, its 「いま」: taken out with it at the user's call, 2026-12-18, tools/REMOVED.md) */
 .h3-day { margin-top: 12px; }
 .h3-day-track { position: relative; }
 .h3-day-bar { position: relative; height: 14px; border-radius: 7px; background: var(--fill); overflow: hidden; }
@@ -8505,9 +8505,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <!-- その8 1 おかえりなさい, 2 きょうのめあて (the user's calls, 2026-11-14) -->
           <p class="tsumi-past" id="ts8BackLine" hidden><button type="button" class="link-btn" id="ts8BackBtn"></button></p>
           <p class="tsumi-past" id="ts8AimLine" hidden><button type="button" class="link-btn" id="ts8AimBtn"></button></p>
-          <!-- その9 1 スタンプカード, 6 いちばん長い連続まで (the user's calls, 2026-11-14; 2 ゾロ目・連番's line: taken out at the
-               user's call, 2026-12-01, tools/REMOVED.md) -->
-          <p class="tsumi-past" id="ts9StampLine" hidden><button type="button" class="link-btn" id="ts9StampBtn"></button></p>
+          <!-- その9 6 いちばん長い連続まで (the user's calls, 2026-11-14; 2 ゾロ目・連番's line: taken out at the user's call,
+               2026-12-01, and 1 スタンプカード's, 「スタンプカード ○ 枚目が、いっぱいになりました！」 on the day it fills: taken out
+               with its words at the user's call, 2026-12-18, tools/REMOVED.md) -->
           <p class="tsumi-past" id="ts9LongLine" hidden><button type="button" class="link-btn" id="ts9LongBtn"></button></p>
           <!-- その10 1 きょうのペース (the user's call, 2026-11-14) -->
           <p class="tsumi-past" id="ts10PaceLine" hidden><button type="button" class="link-btn" id="ts10PaceBtn"></button></p>
@@ -25075,7 +25075,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月18日 8:58"; // fb41dedd (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月18日 9:13"; // 03101647 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -30568,13 +30568,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // 2 1日のタイムライン: the day's blocks by their time (one made with no time kept, at the end); ◀ ▶ a day; pressed, on
   // the stairs
+  // (read aloud after each row, 「。階段で見る」: taken out at the user's call, 2026-12-18, tools/REMOVED.md; pressed, still there)
   var ts6Day = null;
   function renderTs6Day() {
     if (!ts6Day || ts6Day > todayKey) ts6Day = todayKey;
     const d = ts6Day, bs = tsumiList().filter((b) => b.day === d).sort((a, b) => (realT(b) - realT(a)) || a.t - b.t);
     $("ts6DayTitle").textContent = `${dayLabel(d)}　${fmtN(bs.length)} こ`;
     $("ts6DayNext").disabled = d >= todayKey;
-    setChildren($("ts6DayList"), bs.length ? bs.map((b) => el("li", { class: "btn-row" }, el("button", { type: "button", class: "row-btn tsumi-hit", "aria-label": `${ts6TimeOf(b) || "時刻なし"}、${TSUMI_KINDS[b.kind].label}${b.text ? "、" + b.text : ""}。階段で見る`, onclick: () => tsGoBlock(b.key) },
+    setChildren($("ts6DayList"), bs.length ? bs.map((b) => el("li", { class: "btn-row" }, el("button", { type: "button", class: "row-btn tsumi-hit", "aria-label": `${ts6TimeOf(b) || "時刻なし"}、${TSUMI_KINDS[b.kind].label}${b.text ? "、" + b.text : ""}`, onclick: () => tsGoBlock(b.key) },
       el("span", { class: "ts6-time" }, ts6TimeOf(b) || "—"),
       b.gone ? el("span", { class: "dot gone", style: `color: var(${TSUMI_KINDS[b.kind].c})` }) : el("span", { class: "dot blk", style: `--k: ${tsumiInk(b.kind)}` }),
       el("span", { class: "hit-body" }, el("span", { class: "hit-head" }, el("strong", {}, TSUMI_KINDS[b.kind].label)), b.text ? el("span", { class: "hit-text" }, b.text) : null),
@@ -31163,11 +31164,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       // tools/REMOVED.md)
     );
   }
-  function renderTs9StampLine() {
-    const s = ts9Stamps(), on = !!s?.filledToday;
-    $("ts9StampLine").hidden = !on;
-    if (on) { $("ts9StampBtn").textContent = `スタンプカード ${fmtN(s.card)} 枚目が、いっぱいになりました！`; $("ts9StampBtn").onclick = (ev) => tsGearAt(ev, "ts9StampHead"); }
-  }
+  // (the line under the stairs on the day the card fills, 「スタンプカード ○ 枚目が、いっぱいになりました！」, pressed, the
+  // card in the gear: taken out with its words at the user's call, 2026-12-18, tools/REMOVED.md)
 
   // (2 ゾロ目・連番のブロック, the 111th, 222nd… and the 123rd, 1,234th…: the next and those passed in the gear, a line at the
   // card's foot within 10 of it or on the day, 紙ふぶき once: taken out at the user's call, 2026-12-01, tools/REMOVED.md)
@@ -31248,12 +31246,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // 10 お気に入りの一覧: taken out with お気に入り (the user's call, 2026-11-18)
 
   function renderTsumiGear9() { renderTs9LastYear(); renderTs9Body(); renderTs9Stamp(); } // (renderTs9Best and renderTs9Special: taken out, 2026-12-01)
-  function renderTsumiFoot9() { renderTs9StampLine(); renderTs9LongLine(); } // (renderTs9SpecialLine: taken out, 2026-12-01)
-  // once a day (tsDailyChecks): 1 a card filled (2 a ゾロ目 or 連番 stacked, with 紙ふぶき: taken out, 2026-12-01; the day it
-  // was said, this device's tsumiSpecialSeen, is left as it was, read by nothing)
+  function renderTsumiFoot9() { renderTs9LongLine(); } // (renderTs9SpecialLine: taken out, 2026-12-01; renderTs9StampLine, 2026-12-18)
+  // once a day (tsDailyChecks): 1 a card filled, its 紙ふぶき (its words, 「スタンプカード ○ 枚目が、いっぱいになりました！」:
+  // taken out at the user's call, 2026-12-18, tools/REMOVED.md) (2 a ゾロ目 or 連番 stacked, with 紙ふぶき: taken out,
+  // 2026-12-01; the day it was said, this device's tsumiSpecialSeen, is left as it was, read by nothing)
   function tsDailyChecks9(said, mark) {
     const s = ts9Stamps();
-    if (s?.filledToday && mark(LS_PREFIX + "tsumiStampSeen")) { celebrate(); said.push(`スタンプカード ${fmtN(s.card)} 枚目が、いっぱいになりました！`); }
+    if (s?.filledToday && mark(LS_PREFIX + "tsumiStampSeen")) celebrate();
   }
 
   // ---------- つみかさね その10 (the user's calls, 2026-11-14): 1 きょうのペース, 2 時間ごとの積み方 (taken out, 2026-12-01), 3 予定とつみかさね,
@@ -51074,8 +51073,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return out.sort((a, b) => a.at - b.at || a.what.localeCompare(b.what));
   }
   // its tile, 案C (the user's call, 2026-12-10: 「C案で」, of the three put to them): the one going on, else the next to
-  // begin, else one all day, big, with いま while it goes on and when it ends (the minutes to it, 「あと ○ 分」, taken out
-  // at the user's call, 2026-12-17, tools/REMOVED.md); under it the day as a band from 6:00 (earlier when one begins earlier, or it is earlier now) to 24:00, each with a time a block in its hue
+  // begin, else one all day, big, with when it ends (the minutes to it, 「あと ○ 分」, taken out at the user's call,
+  // 2026-12-17, and 「いま」 while it goes on, 2026-12-18, tools/REMOVED.md); under it the day as a band from 6:00 (earlier when one begins earlier, or it is earlier now) to 24:00, each with a time a block in its hue
   // (a ToDo a ring over it), those over faded, the part gone shaded and the minute now a line; under that the others to
   // come, all day ones last, each a mark in its hue (a ToDo's a ring) for the word 予定・バイト・ToDo. Those over are on
   // the band alone. The count 「○件」, いま's own row and each row's kind in words were the list's till then. None left
@@ -51090,7 +51089,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const head = next
       ? el("div", { class: "h3-next" },
         el("div", { class: "h3-next-big" }, el("span", { class: "h3-next-t" }, next.time), el("span", { class: "h3-next-n" }, next.what)),
-        allDay(next) || !(going(next) || next.till) ? null : el("div", { class: "h3-next-sub" }, going(next) ? el("b", {}, "いま") : null, next.till ? `${going(next) ? "・" : ""}${next.till}まで` : null))
+        allDay(next) || !next.till ? null : el("div", { class: "h3-next-sub" }, `${next.till}まで`))
       : el("div", { class: "h3-next" }, el("div", { class: "h3-next-big" }, "このあとはなし"));
     const rest = [...l.filter((x) => x !== next && (going(x) || soon(x))), ...l.filter((x) => x !== next && allDay(x))];
     return tile("h3line", null, null, null, [head, h3Day(l, now),

@@ -47,14 +47,14 @@ const card = (p) => p.evaluate(() => {
   ok(c && c.last === "ts9-stamps" && Math.abs(c.foot - c.top) <= 2, "1. no gap left under the stamps (as far from the foot as from the top)", c && { top: c.top, foot: c.foot, last: c.last });
   ok(!p.errs.length && !p.real.length, "3. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
-  // 2. a card filled today: no words under it either (the user's call, 2026-12-15), the line at the card's foot kept
+  // 2. a card filled today: no words under it either (the user's call, 2026-12-15), nor the line at the card's foot (2026-12-18)
   p = await open(b, 30);
   c = await card(p);
   ok(c && c.text.startsWith("1 枚目 30 / 30") && c.on === 30 && c.sub === null && !c.text.includes("いっぱい"), "2. filled today: 1 枚目 30 / 30, no 「このカードはいっぱいです。いっぱいにしたカード 1 枚」", c);
   ok(c && c.last === "ts9-stamps" && Math.abs(c.foot - c.top) <= 2, "2. filled today: no gap left under the stamps", c && { top: c.top, foot: c.foot, last: c.last });
   await p.evaluate(() => { const x = ["sheetDone", "sheetCancel"].map((id) => document.getElementById(id)).find((y) => y && !y.hidden); x?.click(); }); await wait(p, 800);
-  const line = await p.evaluate(() => ({ shown: !document.getElementById("ts9StampLine")?.hidden, text: document.getElementById("ts9StampBtn")?.textContent || "" }));
-  ok(line.shown && line.text === "スタンプカード 1 枚目が、いっぱいになりました！", "2. the line at the card's foot kept", line);
+  const line = await p.evaluate(() => ({ line: !!document.getElementById("ts9StampLine"), btn: !!document.getElementById("ts9StampBtn"), said: document.body.innerText.includes("いっぱいになりました") }));
+  ok(!line.line && !line.btn && !line.said, "2. (taken out, 2026-12-18) no 「スタンプカード ○ 枚目が、いっぱいになりました！」 at the card's foot either", line);
   ok(!p.errs.length && !p.real.length, "3. no page errors, the real notification server never asked (filled)", { errs: p.errs, real: p.real });
   await p.context().close();
   // 4. 320 wide and dark

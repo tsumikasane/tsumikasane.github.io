@@ -83,9 +83,18 @@ const count = (from, to) => blocks.filter((b) => b.d >= from && b.d <= to).lengt
   const m2 = [];
   for (let i = 0; i < 30; i++) m2.push({ id: "c" + i, date: addDays(today, -i), slot: "朝食", text: "パン", createdAt: T(addDays(today, -i), "08:00") });
   p = await open(b, { meals: m2 }, "21:00");
-  ok((await txt(p, "#ts9StampBtn")) === "スタンプカード 1 枚目が、いっぱいになりました！" && await p.isHidden("#ts9SpecialLine") && await p.isHidden("#ts9LongLine"), "1 the line on the day it fills (2 6: none here)", await txt(p, "#ts9StampBtn"));
+  // its line under the stairs and its words in the flash, 「スタンプカード 1 枚目が、いっぱいになりました！」: taken out at the
+  // user's call (2026-12-18, tools/REMOVED.md); its 紙ふぶき kept, once a day
+  ok(!(await p.$("#ts9StampLine")) && !(await p.$("#ts9StampBtn")) && await p.isHidden("#ts9SpecialLine") && await p.isHidden("#ts9LongLine")
+    && !(await p.evaluate(() => document.body.innerText.includes("いっぱいになりました"))), "1 (taken out) no line on the day it fills (2 6: none here)");
   await wait(p, 900);
-  ok((await toast(p)).includes("スタンプカード 1 枚目が、いっぱいになりました！"), "1 said once", await toast(p));
+  ok(!(await toast(p)).includes("いっぱいになりました") && (await p.evaluate((P) => localStorage.getItem(P + "tsumiStampSeen"), P)) === today, "1 its words not said; the day's check done", await toast(p));
+  // once more, the day's mark cleared and the gear closed (つみかさね's checks run again): 紙ふぶき, no words
+  await p.click("#tsumiSettings"); await wait(p, 700);
+  await p.evaluate((P) => { localStorage.removeItem(P + "tsumiStampSeen"); window.__cf = 0; new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.classList?.contains("confetti")) window.__cf++; }).observe(document.body, { childList: true, subtree: true }); }, P);
+  await p.evaluate(() => { const x = ["sheetDone", "sheetCancel"].map((id) => document.getElementById(id)).find((y) => y && !y.hidden); x?.click(); }); await wait(p, 1500);
+  const cf = await p.evaluate(() => window.__cf);
+  ok(cf >= 1 && !(await toast(p)).includes("いっぱいになりました"), "1 its 紙ふぶき kept (no words)", { cf, toast: await toast(p) });
   if (p.errs.length) errs.push(...p.errs);
   await p.close();
 

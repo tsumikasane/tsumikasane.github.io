@@ -92,10 +92,10 @@ const kept = async (p) => J((await ls(p, "todos")).map((t) => [t.id, t.text, t.d
   await p.goto(p.url().replace(/#.*$/, "#tsumi")); await p.reload(); await wait(p, 1000);
   let g = await line(p);
   ok(g && g.big === "14:40例の予定A" && g.sub === "15:30まで" && !LEFT.test(g.text), "6. the timeline: the next big, 「15:30まで」, no 「あと20分」", g);
-  // 7. at 14:50, while it goes on: 「いま・15:30まで」 kept
+  // 7. at 14:50, while it goes on: 「15:30まで」 alone (its 「いま」: taken out at the user's call, 2026-12-18)
   const q = await device(b, "14:50", {}, "tsumi"); all.push(q);
   g = await line(q);
-  ok(g && g.big === "14:40例の予定A" && g.sub === "いま・15:30まで" && !LEFT.test(g.text), "7. going on: 「いま・15:30まで」 as before", g);
+  ok(g && g.big === "14:40例の予定A" && g.sub === "15:30まで" && !LEFT.test(g.text) && !g.text.includes("いま"), "7. going on: 「15:30まで」 alone, no 「いま」", g);
   // 8. at 14:45 with no plans, a ToDo next (no end): nothing under it, no あと ○ 分
   const s = await device(b, "14:45", {}, "tsumi"); all.push(s);
   await s.evaluate(({ P }) => { localStorage.setItem(P + "events", "[]"); }, { P }); await s.reload(); await wait(s, 1000);

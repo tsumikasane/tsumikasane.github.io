@@ -2,7 +2,8 @@
 // 種類's pillars said 「日記 6 こ」, not 「…。この種類だけ色をつけて、階段で見る」; the year's month bars 「12月 9 こ」, not
 // 「…。階段で見る」. Nothing seen changes: a pillar pressed still lights its kind on the stairs, a month bar pressed still
 // goes there. Six days of 日記 and three of 食事 (made up). Light, dark, 320 wide; nothing out sideways. No errors; the
-// real notification server never asked
+// real notification server never asked. 2026-12-18 (the user's call, 「4、5、6をお願い」, 5): the gear's 1日のタイムライン, its
+// rows read aloud as 「12:10、食事、昼食・カレー」, not 「…。階段で見る」; a row pressed still goes to its block on the stairs
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
 let fails = 0;
@@ -12,6 +13,7 @@ const add = (d, n) => { const x = new Date(`${d}T12:00:00+09:00`); x.setDate(x.g
 const JOURNAL = [...Array(6)].map((_, i) => { const d = add(today, i - 5); return { id: d, date: d, text: "例の日記", createdAt: T(d, "22:00") }; });
 const MEALS = [...Array(3)].map((_, i) => { const d = add(today, -i); return { id: "m" + i, date: d, slot: "夕食", text: ["カレー", "うどん", "ラーメン"][i], createdAt: T(d, "19:00") }; });
 const wait = (p, ms) => p.waitForTimeout(ms);
+const ROWS = ["19:00、食事、夕食・カレー", "22:00、日記"]; // today's, the latest first (日記 with no words of its own)
 async function device(b, opts = {}) {
   const p = await phone(b, at("14:15", today), { deviceScaleFactor: 1, ...opts });
   p.real = [];
@@ -35,6 +37,13 @@ async function run(b, name, opts) {
   await p.locator("#tsumiCal .ts-pillar", { hasText: "日記" }).click(); await wait(p, 900);
   const tip = await p.evaluate(() => document.getElementById("tsumiTip").innerText.replace(/\s+/g, " ").trim());
   ok(await shown(p, "#tsumiCanvas") && !(await shown(p, "#tsumiCal .ts-pillars")) && tip.startsWith("日記") && tip.includes("その日の日記 1 こ"), `${name}: a pillar pressed still lights its kind on the stairs`, tip);
+  // the gear's 1日のタイムライン: its rows read aloud without 「。階段で見る」; pressed, still its block on the stairs
+  await p.click("#tsumiSettings"); await wait(p, 600);
+  const rows = await p.evaluate(() => [...document.querySelectorAll("#ts6DayList button.row-btn")].map((x) => x.getAttribute("aria-label")));
+  ok(JSON.stringify(rows) === JSON.stringify(ROWS), `${name}: 1日のタイムライン's rows said as they are, no 「。階段で見る」`, rows);
+  await p.locator("#ts6DayList button.row-btn").first().click(); await wait(p, 1200);
+  const tip2 = await p.evaluate(() => document.getElementById("tsumiTip").innerText.replace(/\s+/g, " ").trim());
+  ok(!(await p.evaluate(() => !!document.querySelector("dialog[open]"))) && await shown(p, "#tsumiCanvas") && tip2.startsWith(ROWS[0].split("、")[1]), `${name}: a row pressed still goes to its block on the stairs`, tip2);
   // the year: its month bars
   await p.click("#tsumiSettings"); await wait(p, 600);
   await p.locator("#tsumiYears button", { hasText: "2026年" }).click(); await wait(p, 900);

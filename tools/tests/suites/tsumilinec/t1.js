@@ -82,11 +82,11 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no page erro
   clean(p, "1–4");
   await p.context().close();
 
-  // ---- 5. 17:30, カフェ going on: いま・21:00まで; 打ち合わせ over, on the band alone
+  // ---- 5. 17:30, カフェ going on: 21:00まで (its 「いま」: taken out at the user's call, 2026-12-18); 打ち合わせ over, on the band alone
   p = await device(b, "17:30", FULL());
   g = await look(p);
-  ok(g.big === "17:00カフェ" && g.sub === "いま・21:00まで" && JSON.stringify(g.rows) === JSON.stringify(["20:00レポートを出す", "終日説明会"])
-    && JSON.stringify(g.blocks.map((x) => x[1])) === JSON.stringify([true, true, false]), "5. 17:30: カフェ going on, big, 「いま・21:00まで」; 打ち合わせ over (the band alone)", g);
+  ok(g.big === "17:00カフェ" && g.sub === "21:00まで" && JSON.stringify(g.rows) === JSON.stringify(["20:00レポートを出す", "終日説明会"])
+    && JSON.stringify(g.blocks.map((x) => x[1])) === JSON.stringify([true, true, false]), "5. 17:30: カフェ going on, big, 「21:00まで」 alone (no 「いま」); 打ち合わせ over (the band alone)", g);
   clean(p, "5");
   await p.context().close();
 
