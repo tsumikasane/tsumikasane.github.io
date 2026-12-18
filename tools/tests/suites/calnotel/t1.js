@@ -100,12 +100,10 @@ const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator
   // 7. 複製 (面接, from the day's list held down: its menu): 新しい予定 with its name and place, no phone number; saved without it
   await openDay(p, "12月8日");
   await p.locator("#calDayList li[data-ev]", { hasText: "面接" }).first().dispatchEvent("contextmenu"); await wait(p, 400);
-  await p.click('#cal16Menu [data-k="m-copy"]'); await wait(p, 800);
-  f = await form(p, "plan");
-  ok((await p.inputValue("#planTitle")) === "面接" && (await p.inputValue("#planPlace")) === "本社 3階" && !f.tel, "7. 複製: 新しい予定 with its name and place, no phone number", f);
-  await p.click("#planSave"); await wait(p, 900);
-  const copy = (await ls(p, "events")).find((e) => e.title === "面接" && e.id !== "e1");
-  ok(copy && copy.place === "本社 3階" && !("tel" in copy), "7a. the copy saved: no phone number", copy);
+  // (複製 in the long press: taken out at the user's call, 2026-12-18, tools/REMOVED.md; the menu has none now, test calnoplancopy)
+  const menu7 = await p.evaluate(() => ({ ks: [...document.querySelectorAll("#cal16MenuGroup [data-k]")].map((b) => b.dataset.k), words: document.getElementById("cal16Menu").innerText }));
+  ok(menu7.ks.includes("m-share") && !menu7.ks.includes("m-copy") && !menu7.words.includes("複製"), "7. the long press: no 複製 (taken out, 2026-12-18)", menu7);
+  await p.click("#cal16MenuNo"); await wait(p, 400);
   await closeSheet(p);
 
   // 8. 前と同じにする (歯医者): 新しい予定 filled from it (its time and place), saved without its phone number

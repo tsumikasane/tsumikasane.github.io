@@ -79,10 +79,10 @@ async function open(b, when, data = D.all(), o = {}) {
   const al = await W(p, "alarms", at("2026-11-11", "08:40"));
   ok(!al.some((a) => /old2/.test(a.tag)) && (await W(p, "dueCount")) >= 0, "⑧ no お知らせ for one put away (前期の授業)");
 
-  // ---- ⑨ a list gone: none fit, said
+  // ---- ⑨ a list gone: none fit, nothing said and the list hidden (its 「…に合うToDoはありません。」 taken out at the user's call, 2026-12-18)
   await W(p, "setting", "td8Views", { list: [{ id: "v1", name: "消えたリスト", listId: "l-gone" }, { id: "v2", name: "すぐ終わる", mins: 15 }], updatedAt: Date.now() });
   await W(p, "view", { filter: "c:v1" }); await p.waitForTimeout(400);
-  ok((await txt(p, "#todoList .empty")) === "「消えたリスト」に合うToDoはありません。", "⑨ none fit: said", await txt(p, "#todoList"));
+  ok(!(await p.$("#todoList .empty")) && await p.evaluate(() => document.getElementById("todoList").hidden && !document.body.innerText.includes("に合うToDoはありません")), "⑨ none fit: nothing said, the list hidden (2026-12-18)", await txt(p, "#todoList"));
   await W(p, "view", { filter: "c:v2" }); await p.waitForTimeout(400);
   const ids = await p.evaluate(() => [...document.querySelectorAll("#todoList [data-check]")].map((x) => x.dataset.check));
   ok(ids.join() === "c", "⑨ 15分以内: メールに返信 alone", ids);

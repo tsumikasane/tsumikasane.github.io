@@ -6,8 +6,8 @@
 // カウントダウン with no plan: none of the words, 「予定はまだありません」 alone on its page (the user's call, 2026-12-08: test
 // calcdnoplan), still the countdowns' page. A plan reached from it (its
 // day over the page, the plan pressed) and from the calendar: no 写真 (写真を追加, its words), この予定を文字で送る, 日にち未定に
-// 戻す（延期）, カレンダーのファイル（.ics）で送る nor この予定を複製 — この予定を削除 alone under its form. Kept: 複製 and 文字で
-// 送る in the long press on a plan in the day's list; a photo put in before, on the device and in 予定's 写真のある予定 (no
+// 戻す（延期）, カレンダーのファイル（.ics）で送る nor この予定を複製 — この予定を削除 alone under its form. Kept: 文字で
+// 送る in the long press (its 複製 taken out, 2026-12-18) on a plan in the day's list; a photo put in before, on the device and in 予定's 写真のある予定 (no
 // 「写真 ○枚」 in the day's list); a plan put off before, in 予定's 日にち未定の予定. 320 wide, no sideways scroll; no errors;
 // the real notification server never asked
 const { chromium } = require("playwright");
@@ -86,21 +86,14 @@ async function device(b, data, o = {}) {
   ok(bare(o), "3. ライブ from the calendar: the same", o);
   await closeSheet(p);
 
-  // 4. kept: the long press on ライブ in the day's list, 文字で送る and 複製
+  // 4. kept: the long press on ライブ in the day's list, 文字で送る (its 複製: taken out at the user's call, 2026-12-18)
   await p.evaluate(() => { window.__shared = []; navigator.share = (d) => { window.__shared.push(d); return Promise.resolve(); }; });
   await openDay(p, "12月20日");
   await p.locator("#calDayList li[data-ev]", { hasText: "ライブ" }).first().dispatchEvent("contextmenu"); await wait(p, 400);
   const menu = await p.evaluate(() => [...document.querySelectorAll("#cal16Menu [data-k]")].filter((x) => x.getClientRects().length).map((x) => x.dataset.k));
   await p.click('#cal16Menu [data-k="m-share"]'); await wait(p, 800);
   const said = (await p.evaluate(() => window.__shared))[0]?.text || "";
-  ok(menu.includes("m-copy") && menu.includes("m-share") && said.startsWith("ライブ\n") && said.includes("場所：ホール"), "4. the long press: 複製 and 文字で送る kept; 文字で送る sends ライブ", { menu, said });
-  await wait(p, 600); // (the click a long press ends in is let go for a moment)
-  await p.locator("#calDayList li[data-ev]", { hasText: "ライブ" }).first().dispatchEvent("contextmenu"); await wait(p, 400);
-  await p.click('#cal16Menu [data-k="m-copy"]'); await wait(p, 800);
-  const copy = await p.evaluate(() => ({ title: document.getElementById("planTitle")?.value ?? null, shown: document.getElementById("planTitle")?.getClientRects().length > 0 }));
-  ok(copy.shown && copy.title === "ライブ", "4. 複製 (the long press): 新しい予定 with ライブ in it", copy);
-  await closeSheet(p);
-  ok((await ls(p, "events")).length === 2, "4. nothing added by 複製 alone (not saved)", (await ls(p, "events")).map((x) => x.title));
+  ok(!menu.includes("m-copy") && menu.includes("m-share") && said.startsWith("ライブ\n") && said.includes("場所：ホール"), "4. the long press: 文字で送る kept, sending ライブ (its 複製 taken out, 2026-12-18)", { menu, said });
 
   // 5–7. a photo put in before (ライブ's): none of 写真 in ライブ opened, no 「写真 1枚」 in the day's list; on the device still,
   // and in 予定's 写真のある予定; 歯医者 (put off before) in 予定's 日にち未定の予定

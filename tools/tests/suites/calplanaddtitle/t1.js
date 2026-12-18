@@ -78,10 +78,10 @@ async function device(b, o = {}) {
   await closeSheet(p);
   await p.click('#calGrid .cal-day[aria-label^="12月16日"]'); await wait(p, 800);
   await p.locator("#calDayList li[data-ev]", { hasText: "打ち合わせ" }).first().dispatchEvent("contextmenu"); await wait(p, 400);
-  await p.click('#cal16Menu [data-k="m-copy"]'); await wait(p, 800);
-  h = await head(p);
-  const copyTitle = await p.inputValue("#planTitle");
-  ok(h.title === "予定を複製" && copyTitle === "打ち合わせ", "4a. 複製 (the long press): 予定を複製, as before", { h, copyTitle });
+  // (複製 in the long press: taken out at the user's call, 2026-12-18, tools/REMOVED.md; the menu has none now, test calnoplancopy)
+  const menu4 = await p.evaluate(() => ({ ks: [...document.querySelectorAll("#cal16MenuGroup [data-k]")].map((b) => b.dataset.k), words: document.getElementById("cal16Menu").innerText }));
+  ok(menu4.ks.includes("m-share") && !menu4.ks.includes("m-copy") && !menu4.words.includes("複製"), "4. the long press: no 複製 (taken out, 2026-12-18)", menu4);
+  await p.click("#cal16MenuNo"); await wait(p, 400);
   await closeSheet(p);
 
   // 5. the other plans as they were

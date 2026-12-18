@@ -1,7 +1,7 @@
 // ToDo (the user's call, 2026-12-09: 「Todoの「完了したToDoは、まだありません。」の文言を削除して」): 完了 (the bar at the
 // foot) with none done yet says nothing: no 「完了したToDoは、まだありません。」, and the list (its white band) hidden, nothing
 // under 見通し・編集・その他; again so once the one done is put back to do, and after a reload. Kept: one done shows in 完了
-// as before; the like words (a search none fit there: till 2026-12-17, nothing said now; きょうのしめくくり's 「きょう終えたものは、まだありません。」, 完了の
+// as before; the like words (a search none fit there: till 2026-12-17, nothing said now; きょうのしめくくり's 「きょう終えたものは、まだありません。」: till 2026-12-18, gone now; 完了の
 // ふりかえり's 「今週完了したToDoは、まだありません。」). No sideways scroll at 320 wide; no errors; the real notification
 // server never asked
 const { chromium } = require("playwright");
@@ -57,10 +57,10 @@ const none = (s) => !s.shown && s.empties === 0 && s.rows === "" && !s.page.incl
   s = await look(p);
   ok(none(s), "2. the search cleared: nothing again", s);
 
-  // 3. すべて as it was: its rows, and きょうのしめくくり's 「きょう終えたものは、まだありません。」
+  // 3. すべて as it was: its rows; きょうのしめくくり's 「きょう終えたものは、まだありません。」 taken out at the user's call, 2026-12-18
   await part(p, "open");
   s = await look(p);
-  ok(s.shown && s.rows === "a b c" && s.page.includes("きょう終えたものは、まだありません。"), "3. すべて: the three, and きょうのしめくくり's words as they were", s);
+  ok(s.shown && s.rows === "a b c" && !s.page.includes("きょう終えたもの"), "3. すべて: the three; no 「きょう終えたものは、まだありません。」 (2026-12-18)", s);
 
   // 4. one done: in 完了 as before, no words
   await p.click('#todoList [data-check="a"]'); await wait(p, 2500);

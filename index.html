@@ -8698,7 +8698,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       </form>
       <!-- (この予定を複製 and この予定を文字で送る over 削除, each a card, and after them 日にち未定に戻す（延期）
            (カレンダー その14 ⑨) and カレンダーのファイル（.ics）で送る (その6 ⑦): taken out at the user's call, 2026-12-07,
-           tools/REMOVED.md. A day's list's 長押し keeps 複製 and 文字で送る) -->
+           tools/REMOVED.md. A day's list's 長押し keeps 文字で送る; its 複製 taken out too, 2026-12-18) -->
       <div class="card"><button type="button" class="link-btn danger sheet-del" id="edDelete">この予定を削除</button></div>
     </div>
     <!-- the calendar's settings, opened from the gear on the month bar (or from a day when there are no labels yet) -->
@@ -12095,7 +12095,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       const say = todoPart === "done" ? null
         : todayTwo && tdFocusOn() ? tdFocusEmpty() // (きょうやるだけ, none picked)
         // (all of them in きょうやる, 「ほかのToDoはありません。」: taken out at the user's call, 2026-12-17, tools/REMOVED.md)
-        : todoFour && td4View().filter && !tdFocusOn() && items.length ? td4Empty() // (その4 ①)
+        // (絞り込み with none fitting, 「「…」に合うToDoはありません。」 (その4 ①): taken out at the user's call, 2026-12-18,
+        // tools/REMOVED.md; the list hidden then, as with no ToDo at all)
         // (looked for with no ToDo for the words, 「「…」に合うToDoはありません。」, and with none left to do, 「すべて完了しました」:
         // taken out at the user's call, 2026-12-17, tools/REMOVED.md; the list hidden then, as with no ToDo at all)
         // (a list's tab with no ToDo in it, 「「…」のToDoは まだありません。」: taken out at the user's call, 2026-12-09,
@@ -18491,7 +18492,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   $("calAdd").addEventListener("click", (ev) => openNewPlan(ev.detail === 0));
   $("planForm").addEventListener("submit", (ev) => {
     ev.preventDefault();
-    const title = $("planTitle").value.trim(), date = $("planDate").value, time = $("planTime").value, copied = planCopy, fromTodo = planFromTodo && !planFromDay;
+    const title = $("planTitle").value.trim(), date = $("planDate").value, time = $("planTime").value, fromTodo = planFromTodo && !planFromDay;
     if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(date) || whenBad("plan")) return;
     const item = { date, title, createdAt: Date.now(), ...planExtras("plan", date, time) };
     if (time) item.time = time;
@@ -18508,7 +18509,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // begun from a day's list: back to the list of the plan's day, the month left as it was
     if (planFromDay) {
       calDay = day; renderCalendar(); backToDay();
-      if (copied) flash(`${fmtMDW(day)}に複製しました`);
       noteHidden(item.labelId);
       return;
     }
@@ -18654,7 +18654,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   let goalNew = false; // the sheet holds a new goal's form, opened from 目標's ＋
   let planNew = false; // the sheet holds a new plan's form, opened from the ＋ beside the calendar's gear
   let planFromDay = false; // that form was opened from a day's list (予定を追加), which キャンセル and 追加 go back to
-  let planCopy = false; // that form holds a copy of a plan (この予定を複製)
+  // (planCopy, the form holding a copy of a plan: gone with 複製, 2026-12-18)
   let planFromTodo = false; // that form was filled from a ToDo's sheet (この内容で予定を作る)
   let findOpen = false, dayFromFind = false; // the sheet holds 予定 (the magnifier); a day was opened from it, which 戻る goes back to
   // (findPages, how many three months これからの予定 showed (もっと見る adding three more): taken out with it at the user's
@@ -18705,7 +18705,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // ToDo's 見通し: 週 for 1週間, 月 for 1か月 (the user's call, 2026-12-11: 「「期限カレンダー」を「月」、「週の見通し」を「週」に
     // 変更して」; 週の見通し and 期限カレンダー till then)
     const rel = mode === "day" ? relLabel(calDay) : "";
-    $("sheetTitle").textContent = mode === "calpanel" ? (calPanel === "wx" ? "天気" : calPanel === "tp" ? "あしたの準備" : "授業の時間割") : mode === "tdpanel" ? (tdPanel === "tmr10" ? "あしたやるを選ぶ" : tdPanel === "rep10" ? "繰り返しのToDo" : tdPanel === "week" ? (todoFive && td5Month() ? "月" : "週") : todoEight && tdPanel === "some8" ? "いつかやる" : todoSeven && tdPanel === "board" ? "ボード" : todoSeven && tdPanel === "close7" ? "きょうのしめくくり" : todoSix && tdPanel === "week6" ? "今週やる" : tdPanel === "plan" ? "きょうの時間割" : tdPanel === "pick" ? "きょうやるを選ぶ" : tdPanel === "view" ? "絞り込みと並べ方" : tdPanel === "split" ? "日に分ける" : tdPanel === "shop" ? "買い物を終える" : "手つかずのToDo") : mode === "alarm" ? "通知" : mode === "find" ? "予定" : mode === "month" ? "" : mode === "dayp" ? "日付を選ぶ" : mode === "goal" ? "新しい目標" : mode === "plan" ? (planCopy ? "予定を複製" : "予定を追加") : mode === "todo" ? "新しいToDo" : mode === "chart" ? chartTitle()
+    $("sheetTitle").textContent = mode === "calpanel" ? (calPanel === "wx" ? "天気" : calPanel === "tp" ? "あしたの準備" : "授業の時間割") : mode === "tdpanel" ? (tdPanel === "tmr10" ? "あしたやるを選ぶ" : tdPanel === "rep10" ? "繰り返しのToDo" : tdPanel === "week" ? (todoFive && td5Month() ? "月" : "週") : todoEight && tdPanel === "some8" ? "いつかやる" : todoSeven && tdPanel === "board" ? "ボード" : todoSeven && tdPanel === "close7" ? "きょうのしめくくり" : todoSix && tdPanel === "week6" ? "今週やる" : tdPanel === "plan" ? "きょうの時間割" : tdPanel === "pick" ? "きょうやるを選ぶ" : tdPanel === "view" ? "絞り込みと並べ方" : tdPanel === "split" ? "日に分ける" : tdPanel === "shop" ? "買い物を終える" : "手つかずのToDo") : mode === "alarm" ? "通知" : mode === "find" ? "予定" : mode === "month" ? "" : mode === "dayp" ? "日付を選ぶ" : mode === "goal" ? "新しい目標" : mode === "plan" ? "予定を追加" : mode === "todo" ? "新しいToDo" : mode === "chart" ? chartTitle()
       : mode === "settings" ? (settingsScope === "woMenu" ? "運動のメニュー" : settingsScope === "job" ? "バイトの設定" : "設定") : mode === "rec" ? (recEdit.fresh ? REC_NEW[recEdit.kind].title : REC_EDIT[recEdit.kind].title) : mode === "edit" ? "予定を編集" : (rel ? rel + "・" : "") + fmtMDW(calDay) + (holidayName(calDay) ? "・" + holidayName(calDay) : "");
     // the month picker: no words in the middle of its bar (「月を選ぶ」: taken out at the user's call, 2026-12-03,
     // tools/REMOVED.md); the sheet keeps the name for screen readers alone, as the title it is labelled by
@@ -18728,7 +18728,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     sheetEl.style.transform = "";
     commitChartText(); // a cell's unsaved text goes in before the chart lets go
     dropKeptDue();
-    alarmFor = null; tdPanel = null; calPanel = null; $("dayShareBox").hidden = true; noteFor = null; stepsAll = false; $("mNote").hidden = true; gridEdit = false; memoFor = null; $("planView").classList.remove("memo-open"); $("editView").classList.remove("memo-open"); editingId = null; settingsFrom = null; goalNew = false; planNew = false; planFromDay = false; planCopy = false; planFromTodo = false; monthPick = false; dayPick = false; dpCols = null; findOpen = false; dayFromFind = false; todoNew = false; todoAdded = false; todoNewIds = []; todoFromDay = false; recEdit = null; recShown = null; recFromDay = false; mandalaGoal = null; mPath = []; mEditGoal = null; chartFromDay = false; mOverview = false; mWholeFrom = []; mSwap = null; menuFor = null; $("mMenu").hidden = true;
+    alarmFor = null; tdPanel = null; calPanel = null; $("dayShareBox").hidden = true; noteFor = null; stepsAll = false; $("mNote").hidden = true; gridEdit = false; memoFor = null; $("planView").classList.remove("memo-open"); $("editView").classList.remove("memo-open"); editingId = null; settingsFrom = null; goalNew = false; planNew = false; planFromDay = false; planFromTodo = false; monthPick = false; dayPick = false; dpCols = null; findOpen = false; dayFromFind = false; todoNew = false; todoAdded = false; todoNewIds = []; todoFromDay = false; recEdit = null; recShown = null; recFromDay = false; mandalaGoal = null; mPath = []; mEditGoal = null; chartFromDay = false; mOverview = false; mWholeFrom = []; mSwap = null; menuFor = null; $("mMenu").hidden = true;
     disarmDelete(); disarmGoalDelete(); disarmRecDelete(); syncSheetHead();
   }
   // a grey day of the month before or after opens its sheet too, without turning the month (the user's call)
@@ -18746,7 +18746,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     sheetEl.scrollTop = 0;
     $("planTitle").focus();
   }
-  function backToDay() { planNew = false; planFromDay = false; planCopy = false; planFromTodo = false; showDayView(); }
+  function backToDay() { planNew = false; planFromDay = false; planFromTodo = false; showDayView(); }
   // a day's ToDo opens its edit form in the same sheet (the user's call: it could only be checked there), and ToDoを追加
   // under the list opens a new one's with that day as its 期限, kept for the next one; both come back to the list
   function openTodoFromDay(id) {
@@ -18794,32 +18794,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     planLabelChoice = pl ? pl.id : "";
     td10PlanFor = t.id; // (その10 ⑩ the plan made remembers the ToDo)
     recEdit = null; recFromDay = false; disarmRecDelete();
-    planNew = true; planFromDay = fromDay; planFromTodo = true; planCopy = false;
+    planNew = true; planFromDay = fromDay; planFromTodo = true;
     renderPlanLabels(); syncPlanRows("plan"); remember("plan"); syncPlanSave(); syncSheetHead();
     sheetEl.scrollTop = 0;
     $("sheetTitle").focus();
   }
   $("recPlan").addEventListener("click", () => leaveRec(todoToPlan));
-  // 複製 (a day's list's 長押し): the new plan's form in the same sheet holding this plan's name, days, times, label and memo,
-  // on this turn's day, to set on another day (the user's call); a copy doesn't repeat. 追加 and キャンセル come back to the
-  // list. (この予定を複製, the plan opened's button for it: taken out at the user's call, 2026-12-07, tools/REMOVED.md)
-  function copyPlan() {
-    const e = events.get(editingId);
-    if (!e) return;
-    const start = editingStart || e.date, extra = extraDays(e);
-    clearPlanForm();
-    $("planTitle").value = e.title; $("planDate").value = start; $("planEndDate").value = extra ? addDays(start, extra) : "";
-    $("planTime").value = e.time || ""; $("planEndTime").value = e.time ? e.endTime || e.time : ""; $("planMemo").value = e.memo || "";
-    $("planPlace").value = e.place || ""; syncMemoRow("plan"); setFormAlarms("plan", alarmsOf(e)); // (its URL: taken out, 2026-12-03)
-    $("planCount").checked = !!e.count;
-    calFillForm("plan", e, true); // (カレンダー その2 ②⑨)
-    cal3FillForm("plan", e, true); // (カレンダー その3 ⑥⑩: its alarms kept, its place on the map)
-    planLabelChoice = labelOf(e) ? e.labelId : "";
-    editingId = null; planNew = true; planFromDay = true; planCopy = true;
-    disarmDelete(); renderPlanLabels(); syncPlanRows("plan"); remember("plan"); syncPlanSave(); syncSheetHead();
-    sheetEl.scrollTop = 0;
-    $("sheetTitle").focus();
-  }
+  // (複製 (a day's list's 長押し): the new plan's form holding this plan's name, days, times, label and memo, to set on
+  // another day: taken out at the user's call, 2026-12-18, tools/REMOVED.md. この予定を複製, the plan opened's button for
+  // it: taken out 2026-12-07)
   // the day before or after, from a sideways swipe on the sheet, its ‹ ›, or the arrow keys; the month behind stays
   function stepDay(n) {
     calDay = addDays(calDay, n);
@@ -25072,7 +25055,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月18日 14:29"; // 83b78aa7 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月18日 14:57"; // f1593ef1 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -33332,7 +33315,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return best;
   }
   function renderCal6Same() {
-    const e = calSix && planNew && !planCopy ? cal6SameOf($("planTitle").value) : null;
+    const e = calSix && planNew ? cal6SameOf($("planTitle").value) : null;
     const same = e && (e.time || "") === $("planTime").value && (e.time && e.endTime ? e.endTime : "") === (e.time ? $("planEndTime").value : "") && (e.place || "") === $("planPlace").value.trim() && (labelOf(e) ? e.labelId : "") === (planLabelChoice || "");
     cal6Same.hidden = !e || same;
     if (cal6Same.hidden) { cal6Same.replaceChildren(); return; }
@@ -34918,7 +34901,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   var calSixteen = false;
 
   // ① 長押しでメニュー (a day's list): a plan held down for half a second (or right-clicked) offers 中止 (or putting it
-  // back), ずらす (1時間後・次の日, for a plan that doesn't repeat), 複製, 文字で送る and 削除 (a repeat's this turn), each
+  // back), ずらす (1時間後・次の日, for a plan that doesn't repeat), 文字で送る and 削除 (a repeat's this turn), each
   // change with 元に戻す. The finger that held it, let go over the menu, presses nothing there (as ToDo's menu has it)
   const cal16Menu = el("dialog", { class: "ask", id: "cal16Menu", "aria-labelledby": "cal16MenuMsg" },
     el("div", { class: "ask-group", id: "cal16MenuGroup" }),
@@ -34946,7 +34929,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       movable && cal4CanHour(e) ? item("1時間後にずらす", "hour", () => cal4Move(now(), "hour")) : null,
       movable ? item("次の日にずらす", "day", () => cal4Move(now(), "day")) : null,
       cal18MenuItem(e, start, item),
-      item("複製", "copy", () => { if (!events.get(e.id)) return; editingId = e.id; editingStart = start; copyPlan(); }),
+      // (複製: taken out at the user's call, 2026-12-18, tools/REMOVED.md)
       item("文字で送る", "share", () => calShare(e.title, calPlanText(now(), start))),
       item(e.repeat ? "この回を削除" : "削除", "del", () => cal16Delete(e.id, start), true));
     cal16Menu.showModal();
@@ -41660,7 +41643,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const chip = (words, off, what) => el("button", { type: "button", class: "chip-btn td4-chip", "aria-label": `${words}をやめる`, onclick: () => td4SetView(off) }, el("span", {}, `${what}：${words}`), icon("close", 14));
     setChildren(bar, v.filter ? chip(td4Word(TD4_FILTERS, v.filter), { filter: "" }, "絞り込み") : null, v.sort ? chip(td4Word(TD4_SORTS, v.sort), { sort: "" }, "並べ方") : null, todoEleven ? td11Chip() : null);
   }
-  const td4Empty = () => `「${td4Word(TD4_FILTERS, td4View().filter)}」に合うToDoはありません。`;
   // the sheet: the two, each pressed taking effect at once on the list under it
   function renderTd4View() {
     const v = td4View();
@@ -43006,7 +42988,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!left.length) { box.hidden = true; box.replaceChildren(); return; }
     const done = td7DoneToday();
     setChildren(box, el("div", { class: "td-fc-head" }, el("span", { class: "td7-close-mark", "aria-hidden": "true" }, icon("check", 18)), el("h3", { class: "td-fc-title" }, "きょうのしめくくり")),
-      el("p", { class: "td-fc-text" }, el("span", { class: "phrase" }, done ? `きょうは ${done} 件終えました。` : "きょう終えたものは、まだありません。"), el("span", { class: "phrase" }, `残り ${left.length} 件：`),
+      el("p", { class: "td-fc-text" }, done ? el("span", { class: "phrase" }, `きょうは ${done} 件終えました。`) : null, // (none done yet, 「きょう終えたものは、まだありません。」: taken out at the user's call, 2026-12-18)
+        el("span", { class: "phrase" }, `残り ${left.length} 件：`),
         ...left.slice(0, 3).map((t) => el("span", { class: "phrase" }, `「${clip(oneLine(t.text), 14)}」`)), left.length > 3 ? el("span", { class: "phrase" }, `ほか ${left.length - 3} 件`) : null),
       el("div", { class: "td-fc-acts" }, el("button", { type: "button", class: "btn sm", onclick: () => td7ToTomorrow(td7Left()) }, "残りをあしたに回す"),
         el("button", { type: "button", class: "link-btn", "aria-haspopup": "dialog", onclick: (ev) => openTdPanel("close7", ev.detail === 0) }, "1件ずつ見直す")));
@@ -43038,7 +43021,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           rep ? b("この回をとばす", () => { const x = todos.get(t.id); if (x) skipTurn(x); }) : b("期限なし", () => td7MoveTo(t, "")),
           b("やめる", () => tdCancel(t), "danger")));
     };
-    setChildren($("tdPanelBody"), el("p", { class: "group-foot td-panel-lead" }, el("span", { class: "phrase" }, done ? `きょうは ${done} 件終えました。` : "きょう終えたものは、まだありません。"),
+    setChildren($("tdPanelBody"), el("p", { class: "group-foot td-panel-lead" }, done ? el("span", { class: "phrase" }, `きょうは ${done} 件終えました。`) : null, // (「きょう終えたものは、まだありません。」: taken out, 2026-12-18)
+       
         el("span", { class: "phrase" }, left.length ? `残りの ${left.length} 件を、どうするか決めましょう。` : "")),
       left.length ? el("ul", { class: "list card td7-close" }, left.map(row)) : el("div", { class: "card empty" }, "きょうの残りはありません。おつかれさまでした！"),
       left.length > 1 ? el("div", { class: "td-plan-go" }, el("button", { type: "button", class: "btn", onclick: () => td7ToTomorrow(td7Left()) }, `残り ${left.length} 件をぜんぶあしたに回す`)) : null);

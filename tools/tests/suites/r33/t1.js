@@ -56,7 +56,7 @@ async function putBack(p, kept) {
   ok((await rows(p)).join(",") === "i", "① 返事待ちだけ", await rows(p));
   await done(p);
   await p.locator("#todoTabs button", { hasText: "学校" }).click(); await p.waitForTimeout(300);
-  ok((await txt(p, "#todoList")) === "「返事待ちだけ」に合うToDoはありません。", "① none in 学校: said so", await txt(p, "#todoList"));
+  ok(await p.evaluate(() => { const l = document.getElementById("todoList"); return l.hidden && !l.textContent.includes("に合うToDo"); }), "① none in 学校: nothing said, the list hidden (「…に合うToDoはありません。」 taken out at the user's call, 2026-12-18)", await txt(p, "#todoList"));
   await p.locator("#todoTabs button", { hasText: "ぜんぶ" }).click(); await p.waitForTimeout(300);
   await p.locator("#td4ViewBar button").click(); await p.waitForTimeout(300);
 
