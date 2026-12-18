@@ -110,7 +110,7 @@ async function device(b, o = {}) {
     "㉖ 7. つなぐ: linked to 遊び, 例の予定D a shift of カフェ, as before", { l, shifts });
   ok(!s1.some((w) => GONE.test(w)), "㉖ 8. つないだとき: no 「カフェの勤務にしました（1回分）。…」 said (taken out)", s1);
   const box = await p.evaluate(() => document.getElementById("cjBox")?.innerText.replace(/\s+/g, "") || "");
-  ok(/ラベル「遊び」の予定は、カフェの勤務になります。/.test(box) && !!(await p.$("#cjOff")), "㉖ 9. the box as it was: ラベル「遊び」の予定は、カフェの勤務になります。, つなぐのをやめる (kept)", box);
+  ok(!/の勤務になります/.test(box) && !!(await p.$("#cjOff")), "㉖ 9. the box: no 「ラベル「遊び」の予定は、カフェの勤務になります。」 (taken out 2026-12-18); つなぐのをやめる kept", box);
   await closeSheet(p);
 
   // ㉖ 10. 新しい予定 of 遊び: no line under ラベル, with times or without; 追加 makes a shift, nothing said of it

@@ -4336,7 +4336,6 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal15-clock-row .btn { flex: none; min-height: 44px; }
 .cal15-clock-row select { flex: 1 1 6em; }
 .cal15-clock-row input[type="time"] { flex: 2 1 8em; }
-.cal-decide .cal15-cand { color: var(--muted); }
 /* カレンダー その16: ① 長押し, ③ 補講・振替, ⑥ 曜日と時間帯, ⑧ 単位 (② 繰り返しの回: taken out at the user's call, 2026-12-16) */
 #calDayList li[data-ev] .row-btn { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .cal16-makeup { display: grid; gap: 8px; margin-bottom: 12px; }
@@ -25072,7 +25071,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月18日 12:39"; // 67f82785 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月18日 13:04"; // 09232c9a (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -32152,7 +32151,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       .filter((c) => isDay(c.date)).sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
     return [el("h3", { class: "group-head" }, "仮の予定：候補から決める"), el("ul", { class: "list card cal-decide" }, opts.map((c) => el("li", { class: "btn-row" + (c.date === here ? " here" : "") },
       el("button", { type: "button", class: "row-btn nav", "data-k": "decide-" + c.k, "aria-label": `${fmtMDW(c.date)}${c.time ? " " + c.time : ""}に決める`, onclick: () => calDecide(e.id, c) },
-        el("span", { class: "body" }, el("span", { class: "text" }, fmtMDW(c.date) + (c.time ? ` ${c.time}${c.endTime ? "〜" + c.endTime : ""}` : " 終日")), c.date === here ? el("span", { class: "sub" }, "開いている日") : null, cal15CandNote(e, c)),
+        el("span", { class: "body" }, el("span", { class: "text" }, fmtMDW(c.date) + (c.time ? ` ${c.time}${c.endTime ? "〜" + c.endTime : ""}` : " 終日")), c.date === here ? el("span", { class: "sub" }, "開いている日") : null),
         el("span", { class: "num cal-decide-go" }, "この日に決める"))))),
       el("p", { class: "group-foot" }, "決めると、ほかの候補の日は消えます。"), cal18CandShare(e)];
   }
@@ -34929,16 +34928,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (② 予定を表（CSV）で書き出す, under ほかのカレンダー: the plans a line each, for Excel, Numbers or Google's: taken out
   // with it at the user's call, 2026-12-03, tools/REMOVED.md)
 
-  // ③ 仮の予定の候補 (候補から決める): under a day for all day, the day's other plans, else that it is free
-  function cal15CandNote(e, c) {
-    if (!calFifteen || !isDay(c?.date || "")) return null;
-    // (a day with a time: what it runs into, 「○:○○〜○:○○の「○○」と重なっています」, or 「ほかの予定と重なりません」: taken out
-    // at the user's call, 2026-12-16, tools/REMOVED.md. An all-day one's 「この日の予定：…」 as before)
-    if (calHm(c.time || "") !== null) return null;
-    const names = [...(turnsByDay(c.date, c.date).get(c.date) || []).filter((t) => t.e.id !== e.id && !cal4Cx(t.e, t.start) && typeof t.e.title === "string").map((t) => oneLine(t.e.title) + (t.e.ten ? "（仮）" : "")),
-      ...(shiftsByDay(c.date, c.date).get(c.date) || []).filter((p) => p.first).map((p) => shiftName(p.x))];
-    return el("span", { class: "sub cal15-cand" }, names.length ? `この日の予定：${clip(names.join("・"), 40)}` : "この日は、ほかの予定がありません");
-  }
+  // (③ 仮の予定の候補 (候補から決める): under a day for all day, the day's other plans, 「この日の予定：○○」, else 「この日は、
+  // ほかの予定がありません」 (cal15CandNote): taken out at the user's call, 2026-12-18, tools/REMOVED.md; a day with a time's
+  // words gone before it, 2026-12-16. The days, 開いている日 and この日に決める as before)
 
   // (④ 開始をボタンで: 次の空き taken out: the user's call, 2026-11-23, tools/REMOVED.md)
 
@@ -35687,19 +35679,18 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     renderCjBox(true);
     $("cjOpenJob")?.focus();
   }
+  // つなぐのをやめる: the link gone, the shifts it made kept on 家計簿 (its message, 「つなぐのをやめました。勤務になった分は、
+  // 家計簿にそのまま残ります」: taken out at the user's call, 2026-12-18, tools/REMOVED.md)
   function cjTurnOff() {
-    const was = calSet().jobLink;
     saveCalSet({ jobLink: undefined });
-    flash("つなぐのをやめました。勤務になった分は、家計簿にそのまま残ります", () => { saveCalSet({ jobLink: was }); flash("元に戻しました"); });
     renderCjBox(true);
     $("cjBy")?.focus();
   }
+  // once linked: (its line at the top, 「ラベル「○○」の予定は、○○の勤務になります。」 (or 「名前が…で始まる予定は、…」):
+  // taken out at the user's call, 2026-12-18, tools/REMOVED.md. つなぐのをやめる and 家計簿のバイトを開く as before)
   function cjOnView(l, j) {
-    const lab = l.by === "label" ? labels.get(l.label) : null;
-    const who = l.by === "word" ? `名前が${cjWordsSaid(j)}で始まる予定` : lab ? `ラベル「${oneLine(lab.name)}」の予定` : "つないだラベルの予定（ラベルがなくなりました）";
     const kept = events.items.filter((e) => e.jobNo && cjMatch({ ...e, jobNo: false }, l, j));
     return el("form", { class: "add cj-form", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() },
-      el("p", { class: "full cj-say" }, el("span", { class: "phrase" }, `${who}は、`), el("span", { class: "phrase" }, `${cjJobName(j)}の勤務になります。`)),
       // (its pay to come under it, 「○月分（○/○〜○/○）の見込み ○ 円 ○回・○ 時間」: taken out at the user's call, 2026-12-13,
       // tools/REMOVED.md. The pay itself is on 家計簿's バイト as before)
       // (with no wage, 「時給が入っていないので、給料が 0 円になっています。」 over its 時給 row, and under, 「時刻のないバイトの

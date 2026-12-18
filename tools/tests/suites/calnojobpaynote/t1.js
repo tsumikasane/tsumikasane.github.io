@@ -1,7 +1,7 @@
 // カレンダー (the user's call, 2026-12-13): in the gear's 家計簿のバイト once linked, its pay to come,
 // 「○月分（○/○〜○/○）の見込み ○ 円 ○回・○ 時間」, taken out, the words alone. 1. Linked: none of it in the box, the box
-// its say and its buttons alone (no gap where it was); ラベル「…」の予定は、…の勤務になります。, つなぐのをやめる, 家計簿のバイトを
-// 開く kept. 2. The gear shut and opened again: the same. 3. 家計簿のバイトを開く: the pay to come there as before.
+// its buttons alone (no gap where it was); つなぐのをやめる, 家計簿のバイトを開く kept (its say, ラベル「…」の予定は、…の勤務に
+// なります。: taken out 2026-12-18, looked for not there). 2. The gear shut and opened again: the same. 3. 家計簿のバイトを開く: the pay to come there as before.
 // 4. No errors, the real notification server never asked. 5. Dark, 320 wide: the same, no sideways scroll.
 // (The plans and the バイト先 here are made up; labels 遊び and ゼミ only)
 const { chromium } = require("playwright");
@@ -48,14 +48,14 @@ async function link(p) {
   await p.click("#cjOn"); await wait(p, 900);
   await p.locator("#cjBox").scrollIntoViewIfNeeded(); await wait(p, 300);
 }
-const boxOk = (g) => g.gone === null && !g.pay && g.say === "ラベル「遊び」の予定は、カフェの勤務になります。" && JSON.stringify(g.kids) === JSON.stringify(["cj-say", "actions"]) && g.off && g.open;
+const boxOk = (g) => g.gone === null && !g.pay && g.say === null && JSON.stringify(g.kids) === JSON.stringify(["actions"]) && g.off && g.open;
 (async () => {
   const b = await chromium.launch();
   const p = await device(b);
   // 1. linked
   await link(p);
   let g = await look(p);
-  ok(boxOk(g) && !g.wide, "1. linked: no 「○月分（○/○〜○/○）の見込み ○ 円 ○回・○ 時間」, the box its say and buttons alone", g);
+  ok(boxOk(g) && !g.wide, "1. linked: no 「○月分（○/○〜○/○）の見込み ○ 円 ○回・○ 時間」, no 「ラベル「遊び」の予定は、…」 (2026-12-18), the box its buttons alone", g);
   // 2. the gear shut and opened again
   await closeSheet(p);
   await p.click("#calSettings"); await wait(p, 900);

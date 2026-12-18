@@ -3,7 +3,7 @@
 // 「時刻のないバイトの予定 ○件は、勤務になっていません。…」; its 時給 row there as before (a wage put in, saved). ㉙ a plan's 通知:
 // no 「通知は最大3つまで設定可能です。」 over them, no 「終日の予定は、その日の ○:○○ を予定時間として通知します。」 under them
 // (for an all-day plan too); three at most as before, 時刻で決める right under the list. ㉚ 仮の予定's days: under a day with a time,
-// no 「○:○○〜○:○○の「○○」と重なっています」 nor 「ほかの予定と重なりません」 (an all-day one's 「この日の予定：…」 as before);
+// no 「○:○○〜○:○○の「○○」と重なっています」 nor 「ほかの予定と重なりません」 (an all-day one's 「この日の予定：…」 too, 2026-12-18);
 // a plan moved in 7日 onto another: 「…に移しました」 with nothing after it. The other plans as they were; dark, 320 wide, no
 // sideways scroll; no errors; the real notification server never asked. (The labels, the job and the plans here are made up)
 const { chromium } = require("playwright");
@@ -72,7 +72,7 @@ async function device(b, settings, o = {}) {
   let p = await device(b, [JOBS, LINK]);
   await p.click("#calSettings"); await wait(p, 1000);
   let box = await p.evaluate(() => document.getElementById("cjBox")?.innerText || "");
-  ok(/ラベル「遊び」の予定は、/.test(box) && /カフェの勤務になります。/.test(box), "㉘ 1. the box as before: ラベル「遊び」の予定は、カフェの勤務になります。", nos(box).slice(0, 160));
+  ok(!/ラベル「遊び」の予定は、/.test(box) && !/の勤務になります。/.test(box) && !!(await p.$("#cjOff")), "㉘ 1. the box: no 「ラベル「遊び」の予定は、カフェの勤務になります。」 (taken out 2026-12-18); つなぐのをやめる kept", nos(box).slice(0, 160));
   ok(!GONE.test(box) && !(await p.$("#cjBox .cj-warn")), "㉘ 2. no 「時給が入っていないので、給料が 0 円になっています。」, no 「時刻のないバイトの予定 ○件は、…」 (taken out)", nos(box).slice(0, 240));
   ok(!!(await p.$("#cjWage")) && /時給/.test(box), "㉘ 3. its 時給 row there as before");
   await p.locator("#cjWage").scrollIntoViewIfNeeded(); await p.fill("#cjWage", "1000"); await p.locator("#cjWage").dispatchEvent("change"); await wait(p, 700);
@@ -108,7 +108,7 @@ async function device(b, settings, o = {}) {
   await openDay(p, "12月17日");
   await p.locator("#calDayList .row-btn", { hasText: "例の予定E" }).first().click(); await wait(p, 900);
   const dec = await p.evaluate(() => ({ n: document.querySelectorAll(".cal-decide li").length, notes: [...document.querySelectorAll(".cal-decide .cal15-cand")].map((x) => x.innerText.trim()), text: document.querySelector(".cal-decide")?.innerText || "" }));
-  ok(dec.n === 4 && JSON.stringify(dec.notes) === '["この日の予定：例の予定C"]' && !GONE.test(dec.text), "㉚ 12. 仮の予定's 4 days: nothing under those with a time (taken out); the all-day one's 「この日の予定：例の予定C」 as before", { ...dec, text: nos(dec.text) });
+  ok(dec.n === 4 && JSON.stringify(dec.notes) === "[]" && !/この日の予定|ほかの予定がありません/.test(dec.text) && !GONE.test(dec.text), "㉚ 12. 仮の予定's 4 days: nothing under any (taken out; the all-day one's 「この日の予定：例の予定C」 too, 2026-12-18)", { ...dec, text: nos(dec.text) });
   await closeSheet(p);
 
   // ㉚ 7日: 例の予定D held and moved up two hours onto 例の予定E (仮, 13:00〜14:00)

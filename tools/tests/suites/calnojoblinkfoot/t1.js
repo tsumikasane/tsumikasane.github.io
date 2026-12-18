@@ -1,8 +1,8 @@
 // カレンダー (the user's call, 2026-12-10: 「「バイトの予定は、保存すると勤務になります。勤務は、日のリストから開いて直せ
 // ます（休憩や、実際に働いた時刻も）。」カレンダーの予定の編集のこの文言を削除して」): the line under the gear's 家計簿の
 // バイト once linked taken out, the words alone. Linked: the words nowhere in the gear, no line under its box, the box the
-// gear's foot; what the box says (ラベル「…」の予定は、…の勤務になります。, つなぐのをやめる, 家計簿のバイトを
-// 開く) kept; the gear shut and opened again, the same. What they told of as it was: the plan of the label linked a shift;
+// gear's foot; its buttons (つなぐのをやめる, 家計簿のバイトを
+// 開く) kept (what it said, ラベル「…」の予定は、…の勤務になります。: taken out 2026-12-18, looked for not there); the gear shut and opened again, the same. What they told of as it was: the plan of the label linked a shift;
 // a new plan of it: (its line 保存すると、家計簿のバイト（…）の勤務になります under its labels: taken out, 2026-12-16) a shift once saved. つなぐのをやめる: the
 // shifts kept, no line still. Dark, 320 wide: the same, no sideways scroll. The other plan as it was; no errors; the real
 // notification server never asked. (The plans and the バイト先 here are made up; labels 遊び and ゼミ only. The pay to come
@@ -37,7 +37,7 @@ const look = (p) => p.evaluate((src) => {
   let next = box?.nextElementSibling; while (next && !shown(next)) next = next.nextElementSibling;
   return { head: box?.previousElementSibling?.textContent || null, words: (sheet.innerText.match(GONE) || [null])[0], next: next ? next.className || next.tagName : null,
     under: box ? Math.round(document.getElementById("labelsGroup").getBoundingClientRect().bottom - box.getBoundingClientRect().bottom) : null,
-    say: box ? box.querySelector(".cj-say")?.innerText.replace(/\s+/g, "") || null : null, pay: !!box?.querySelector(".cj-pay"),
+    say: box ? box.querySelector(".cj-say")?.innerText.replace(/\s+/g, "") || null : null, text: box ? box.innerText.replace(/\s+/g, "") : "", pay: !!box?.querySelector(".cj-pay"),
     off: shown(document.getElementById("cjOff")), open: shown(document.getElementById("cjOpenJob")),
     wide: document.documentElement.scrollWidth > innerWidth || sheet.scrollWidth > sheet.clientWidth };
 }, GONE.source);
@@ -74,7 +74,7 @@ async function link(p) {
   ok(g.head === "家計簿のバイト" && g.words === null && g.next === null && Number.isFinite(g.under) && g.under <= 1 && !g.wide,
     "2. linked: none of the words, no line under the box, the gear's foot", g);
   // (its pay to come, 「○月分（○/○〜○/○）の見込み ○ 円 ○回・○ 時間」, taken out at the user's call, 2026-12-13)
-  ok(g.say === "ラベル「遊び」の予定は、カフェの勤務になります。" && !g.pay && g.off && g.open, "3. the box as it was: what it says, つなぐのをやめる, 家計簿のバイトを開く (no pay to come)", g);
+  ok(g.say === null && !/の勤務になります/.test(g.text) && !g.pay && g.off && g.open, "3. the box: no 「ラベル「遊び」の予定は、カフェの勤務になります。」 (taken out 2026-12-18); つなぐのをやめる, 家計簿のバイトを開く as before (no pay to come)", g);
 
   // 4. the gear shut and opened again: the same
   await closeSheet(p);
@@ -98,6 +98,8 @@ async function link(p) {
   // 6. つなぐのをやめる: unlinked, the shifts kept, still no line
   await p.click("#calSettings"); await wait(p, 900);
   await p.click("#cjOff"); await wait(p, 900);
+  const told = await p.evaluate(() => [...document.querySelectorAll(".toast")].map((t) => t.innerText).join(" "));
+  ok(!/つなぐのをやめました/.test(told) && !/そのまま残ります/.test(told), "6a. つなぐのをやめる: no 「つなぐのをやめました。勤務になった分は、家計簿にそのまま残ります」 said (taken out 2026-12-18)", told);
   l = (await setting(p, "calendar")).jobLink; shifts = await ls(p, "shifts");
   g = await look(p);
   ok(!l && shifts.some((s) => s.id === "cj-e2-2026-12-11") && shifts.some((s) => s.date === "2026-12-12") && g.words === null && g.next === null && !!(await p.$("#cjBy")),
