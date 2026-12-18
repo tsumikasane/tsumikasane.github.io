@@ -6441,7 +6441,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 .mp-cell { display: grid; gap: 4px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 11px; text-align: center; cursor: pointer; }
 .mp-cell img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: var(--fill); }
 .mp-cell span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#mStartClear { margin-inline-start: 8px; }
+/* (#mStartClear, 始める日's はずす: taken out at the user's call, 2026-12-18, tools/REMOVED.md) */
 .goal-sort:has(#goalListView) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); }
 .goal-sort > span { white-space: nowrap; }
 .goal-sort select { min-width: 0; }
@@ -9951,7 +9951,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <h3 class="group-head" id="mStartHead">始める日</h3>
         <form class="add" id="mStart" autocomplete="off" onsubmit="return false">
           <label class="flabel" for="mStartDay">始める日</label>
-          <div class="ffield"><input type="date" id="mStartDay"><button type="button" class="link-btn" id="mStartClear" hidden>はずす</button></div>
+          <div class="ffield"><input type="date" id="mStartDay"></div>
+          <!-- (its はずす: taken out at the user's call, 2026-12-18, tools/REMOVED.md; the day emptied in the field still takes it off) -->
         </form>
         <p class="group-foot" id="mStartFoot"></p>
         <!-- (目標 その9 ③) the goal to start once this one is achieved -->
@@ -17125,7 +17126,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (goalSix) shown = sixShown(shown); // (目標 その6 ⑥ 分類, ⑦ 並べ方)
     if (goalEight) shown = eightShown(shown); // (目標 その8 ⑨ しまった目標)
     if (goalEighteen) shown = eighteenShown(shown); // (目標 その18 ③ 集中モード)
-    if (!shown.length) { list.append(el("div", { class: "card empty" }, goalSix && goalTagPick ? `「${tagWord(goalTagPick)}」の目標は、ここにはありません。` : goalFilter === "done" ? "達成した目標はまだありません。" : "進行中の目標はありません。")); return; }
+    // (達成 with none to show, 「達成した目標はまだありません。」 and its card: taken out at the user's call, 2026-12-18,
+    // tools/REMOVED.md; the list just stays empty. 進行中's words and the 分類's stay)
+    if (!shown.length) { if (goalSix && goalTagPick || goalFilter !== "done") list.append(el("div", { class: "card empty" }, goalSix && goalTagPick ? `「${tagWord(goalTagPick)}」の目標は、ここにはありません。` : "進行中の目標はありません。")); return; }
     // in sections, each under its name with its count, as ToDo's list (the user's call): 期限切れ, 進行中, then 達成,
     // the order the goals already come in. With only 達成 showing, its name would just say the bar's choice again
     const counts = new Map();
@@ -24930,7 +24933,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 8:09"; // cfc80d94 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 8:19"; // b0d3915a (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -38080,13 +38083,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (document.activeElement !== f) f.value = s;
     f.min = addDays(todayKey, 1);
     if (isDay(g.deadline || "")) f.max = g.deadline;
-    $("mStartClear").hidden = !s;
     const n = s ? daysUntil(s) : null;
     $("mStartFoot").textContent = s && n > 0 ? `あと ${n} 日で始まります。それまでは一覧の「これから」にまとまり、次の一歩にも出ません。その日の朝9時にお知らせします。`
       : "まだ始めない目標は、始める日を決めておくと、一覧の「これから」にまとまります。";
   }
   $("mStartDay").addEventListener("change", (ev) => { const g = goals.get(mandalaGoal); if (g && (isDay(ev.target.value) || !ev.target.value)) setGoalStart(g.id, ev.target.value || null); });
-  $("mStartClear").addEventListener("click", () => { const g = goals.get(mandalaGoal); if (g) setGoalStart(g.id, null); });
+  // (始める日's はずす: taken out at the user's call, 2026-12-18, tools/REMOVED.md)
   function startChip(g) {
     const s = goalSeven && startOf(g);
     return s ? el("span", { class: "goal-start" }, `${fmtMD(s)}から（あと ${daysUntil(s)} 日）`) : null;
@@ -38963,7 +38965,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("button", { type: "button", class: "row-btn nav", "aria-label": `${fmtMDW(x.e.date)}の「${oneLine(x.e.title)}」をカレンダーで見る`, onclick: () => { commitChartText(); closeSheet(true); setTimeout(() => openLink(`./#calendar:${x.e.date}`), 0); } },
         el("span", { class: "gpl-when" }, fmtMD(x.e.date), el("small", {}, x.e.time ? x.e.time : "終日")),
         el("span", { class: "body" }, el("span", { class: "text" }, oneLine(x.e.title)), x.cell !== oneLine(x.e.title) ? el("span", { class: "sub" }, x.cell) : null),
-        el("span", { class: "chev" }, icon("next", 16)))))) : el("p", { class: "sub gtd-foot" }, "これからの予定はありません。"),
+        el("span", { class: "chev" }, icon("next", 16)))))) : null,
+      // (with every plan past, 「これからの予定はありません。」 above the count: taken out at the user's call, 2026-12-18,
+      // tools/REMOVED.md; the count line says it)
       el("p", { class: "sub gtd-foot" }, `これから ${next.length}件` + (past ? `・すんだ予定 ${past}件` : "")));
   }
 

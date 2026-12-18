@@ -78,8 +78,10 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   // ⑧ 始める日 from the sheet
   await p.fill("#mStartDay", "2026-11-20"); await p.dispatchEvent("#mStartDay", "change"); await p.waitForTimeout(400);
   ok((await goal(p, "g1")).startOn === "2026-11-20" && (await txt(p, "#mStartFoot")).startsWith("あと 9 日で始まります"), "⑧ set in the sheet", await txt(p, "#mStartFoot"));
-  await p.click("#mStartClear"); await p.waitForTimeout(400);
-  ok(!(await goal(p, "g1")).startOn, "⑧ はずす");
+  // (its はずす: taken out at the user's call, 2026-12-18, tools/REMOVED.md; the field emptied takes the day off)
+  ok(!(await p.$("#mStartClear")) && !(await txt(p, "#mStart")).includes("はずす"), "⑧ no はずす (2026-12-18)");
+  await p.fill("#mStartDay", ""); await p.dispatchEvent("#mStartDay", "change"); await p.waitForTimeout(400);
+  ok(!(await goal(p, "g1")).startOn, "⑧ the field emptied: the day off");
   await done(p);
 
   ok(!p.errs.length, "no errors", p.errs);

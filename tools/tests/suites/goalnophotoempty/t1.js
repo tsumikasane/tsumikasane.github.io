@@ -60,11 +60,12 @@ async function device(b, data, width = 393) {
   ok(!p.errs.length && !p.real.length, "1–4. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 
-  // 5. a goal under way, 達成 chosen: its empty words kept
+  // 5. a goal under way, 達成 chosen: its empty words and their card taken out too (the user's call, 2026-12-18:
+  // 「36、37、38をお願い」, tools/REMOVED.md); the list just stays empty
   p = await device(b, { goals: [GOAL()] });
   await p.click('#goalFilters button[data-filter="done"]'); await wait(p, 500);
   s = await listState(p);
-  ok(s.empties === 1 && s.text.includes("達成した目標はまだありません。"), "5. 達成 with none done: 「達成した目標はまだありません。」 kept", s);
+  ok(s.empties === 0 && s.kids === 0 && !s.text.includes("達成した目標はまだありません"), "5. 達成 with none done: no card, no 「達成した目標はまだありません。」 (2026-12-18)", s);
   ok(!p.errs.length && !p.real.length, "5. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 
