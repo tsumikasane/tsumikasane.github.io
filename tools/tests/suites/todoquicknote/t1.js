@@ -2,6 +2,7 @@
 // not there (no gap left: スワイプ as far under it as 期限切れ is under スワイプ). Kept: the buttons (あさって・週末・来週のはじめ・
 // 2週間後・月末・来月, off at first; あした at their top, on, since the user's call of 2026-12-01: todoquickd1); 週末 on, kept,
 // by きょう・あした in a new ToDo, and pressed, its 期限 that day; スワイプ after it. No errors
+// (2026-12-18: スワイプ and 左スワイプのボタン taken out at the user's call; the no-gap check is now 前の晩のまとめ right after 期限のボタン)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -21,6 +22,19 @@ const look = (p) => p.evaluate(() => {
   return { head: head?.textContent || "", rows: [...(list?.querySelectorAll("li") || [])].map((li) => [li.querySelector("label")?.textContent, !!li.querySelector("input")?.checked]), sec, text: box.innerText,
     next: next ? `${next.tagName}:${next.textContent}` : null, gapQuick: gap(list, next), swNext: swNext ? `${swNext.tagName}:${swNext.textContent}` : null, gapSwipe: gap(sw, swNext) };
 });
+// 期限のボタン's card to the next heading, and 前の晩のまとめ's block to the next (スワイプ and 左スワイプのボタン, between them before,
+// taken out at the user's call, 2026-12-18: todoswipenote, todoswiperightnote)
+const gapq = (p) => p.evaluate(() => {
+  const quick = document.getElementById("td11QuickList"), box = quick?.closest("dialog") || document.body;
+  const shown = (n) => !n.hidden && getComputedStyle(n).display !== "none";
+  const gapTo = (a) => {
+    let last = a, n = a?.nextElementSibling;
+    while (n && !n.matches("h3.group-head")) { if (shown(n)) last = n; n = n.nextElementSibling; }
+    return n && a ? { next: n.textContent, gap: Math.round(n.getBoundingClientRect().top - last.getBoundingClientRect().bottom) } : null;
+  };
+  const eve = [...box.querySelectorAll("h3.group-head")].find((h) => h.textContent === "前の晩のまとめ");
+  return { q: gapTo(quick), e: gapTo(eve?.nextElementSibling) };
+});
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date(`${DAY}T12:00:00+09:00`), { deviceScaleFactor: 1 });
@@ -30,7 +44,8 @@ const look = (p) => p.evaluate(() => {
   let s = await look(p);
   ok(s.head === "期限のボタン" && JSON.stringify(s.rows) === '[["あした",true],["あさって",false],["週末",false],["来週のはじめ",false],["2週間後",false],["月末",false],["来月",false]]', "1a. 期限のボタン, あした (on) and あさって〜来月 (off at first) still there", { head: s.head, rows: s.rows });
   ok(!s.text.includes(GONE) && !s.sec.includes("となりに出す"), "1b. no 「期限の「きょう・あした」のとなりに出すボタンです。」", s.sec);
-  ok(s.next === "H3:スワイプ" && s.swNext === "H3:左スワイプのボタン" && s.gapQuick >= 0 && s.gapQuick === s.gapSwipe, "1c. スワイプ after it, (左スワイプのボタン now) as far under it as 長く手つかずのToDo (期限切れ and 一覧の文字の大きさ, there before, taken out 2026-12-01) under スワイプ", { next: s.next, gapQuick: s.gapQuick, swNext: s.swNext, gapSwipe: s.gapSwipe });
+  { const g = await gapq(p);
+  ok(g.q?.next === "前の晩のまとめ" && g.e?.next === "1週間の目標" && g.q.gap > 0 && g.q.gap === g.e.gap, "1c. 前の晩のまとめ after it (スワイプ and 左スワイプのボタン taken out 2026-12-18), as far under it as 1週間の目標 under 前の晩のまとめ", g); }
   await p.locator("#td11QuickList").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/todoquicknote.png" });
   // 2. 週末 on: kept, still no words

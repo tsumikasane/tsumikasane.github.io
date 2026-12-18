@@ -5,6 +5,7 @@
 // Kept: その他's other items (使っていないリスト・ラベル with how many), ＋'s new ToDo; 使っていないリスト・ラベル's rows and a
 // label's 削除 (it works); ぜんぶ終えました's words, alone, the list left out; やった時間を足す on a row held; the other swipe
 // buttons; the saved values as they were (the swipe's "free" read as なし, a list put away before still put away).
+// (2026-12-18: the left-swipe buttons and 左スワイプのボタン taken out altogether at the user's call: 4 finds none)
 // No page errors, no real push
 process.env.URL0 = process.env.URL0 || "http://localhost:8765/";
 const { chromium } = require("playwright");
@@ -76,12 +77,13 @@ const closeSheet = async (p) => { await p.evaluate(() => ["sheetDone", "sheetCan
   ok(!xs.some((x) => x.includes("空いている日")) && xs.includes("やった時間を足す"), "3. 例のレポート held: no 空いている日に入れる; やった時間を足す kept", xs);
   await menuNo(p);
 
-  // 4. ⑥③ the swipe: no 空いている日 button on a row, nor as a choice; the saved "free" read as なし, kept as saved
-  const acts = await p.evaluate(() => [...document.querySelectorAll('#todoList [data-check="e"]')].flatMap((c) => [...c.closest("li").querySelectorAll(".swipe-act")].map((x) => x.className.replace("swipe-act", "").trim())));
-  ok(!acts.some((k) => /free/.test(k)) && acts.includes("td16-act-d0") && acts.includes("td16-act-del"), "4. 例のレポート's swipe: きょう and 削除, no 空いている日", acts);
+  // 4. ⑥③ the swipe: no 空いている日 button on a row, nor as a choice (2026-12-18: a row's left-swipe buttons and 左スワイプのボタン
+  // taken out altogether at the user's call, tools/REMOVED.md); the saved "free" kept as saved
+  const acts = await p.evaluate(() => [...document.querySelectorAll('#todoList [data-check="e"]')].flatMap((c) => [...c.closest("li").querySelectorAll(".swipe-act, .swipe-acts")].map((x) => x.className)));
+  ok(!acts.length, "4. 例のレポート: no swipe buttons (no 空いている日)", acts);
   await p.click("#todoSettings"); await wait(p, 900);
-  const sw = await p.evaluate(() => [0, 1, 2].map((i) => { const s = document.getElementById(`td16Swipe${i}`); return s ? { v: s.value, o: [...s.options].map((x) => x.textContent) } : null; }));
-  ok(sw.every((s) => s && !s.o.includes("空いている日") && s.o.includes("きょう") && s.o.includes("削除")) && sw.map((s) => s.v).join() === "d0,,del", "4. 左スワイプのボタン: no 空いている日; the saved one read as なし", sw);
+  const sw = await p.evaluate(() => ({ sels: [0, 1, 2].filter((i) => document.getElementById(`td16Swipe${i}`)).length, words: !!document.getElementById("td11QuickList")?.closest("dialog")?.innerText.match(/左スワイプのボタン|空いている日/) }));
+  ok(!sw.sels && !sw.words, "4. no 左スワイプのボタン (nor 空いている日) in the gear", sw);
   const saved = (await ls(p, "settings")).find((s) => s.id === "td16");
   ok(JSON.stringify(saved?.swipe) === '["d0","free","del"]', "4. the saved choice kept as it was", saved);
   await closeSheet(p);

@@ -5,6 +5,8 @@
 // one pressed moving its 期限; a row swiped right and let go, done; 右にスワイプで完了 (off: not done) and ページに出すもの's
 // スワイプの案内 in the gear; the mark on this device that a row had been swiped, as it was. No errors. (2026-12-17:
 // ページに出すもの's スワイプの案内 switch taken out too at the user's call, tools/REMOVED.md: ⑤ now finds it gone)
+// (2026-12-18, at the user's call 「25、26をお願い」: a row's left-swipe buttons and 右にスワイプで完了 taken out, tools/REMOVED.md:
+// ③ a row swiped left opens nothing, ④ swiped right not done, ⑤ the switch gone, ⑥ nothing opens)
 process.env.URL0 = process.env.URL0 || "http://localhost:8765/";
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -68,48 +70,33 @@ const done = async (p, id) => (await ls(p, "todos")).find((t) => t.id === id)?.d
   ok(!g.card && g.order[g.order.length - 1] === "todoList" && Math.abs(g.under) <= 1, "② no card: the list last, nothing under it", g);
   await p.fill("#todoSearch", ""); await p.waitForTimeout(500);
 
-  // ③ a row swiped left: open on its buttons; きょう pressed, its 期限 moved, said; still no words
+  // ③ a row swiped left (its buttons, きょう・あした, taken out at the user's call, 2026-12-18): nothing opens, its 期限 stays; still no words
   ok((await swipe(p, "c", -200)) === "ok", "③ a row swiped left");
   await p.waitForTimeout(500);
   const open = await p.evaluate(() => {
-    const li = document.querySelector('#todoList [data-check="c"]').closest("#todoList > li"), a = li.querySelector(".swipe-acts");
-    return { swiping: li.classList.contains("swiping"), inert: a?.inert, btns: [...(a?.querySelectorAll("button") || [])].map((x) => x.textContent), w: Math.round(a?.getBoundingClientRect().width || 0) };
+    const li = document.querySelector('#todoList [data-check="c"]').closest("#todoList > li");
+    return { swiping: li.classList.contains("swiping"), acts: !!li.querySelector(".swipe-acts"), btns: [...li.querySelectorAll("button")].map((x) => x.textContent.trim()).filter((t) => /^(きょう|あした)$/.test(t)) };
   });
-  ok(open.swiping && open.inert === false && open.btns.join() === "きょう,あした" && open.w >= 100, "③ open on its buttons (きょう・あした)", open);
-  const btn = await p.evaluateHandle(() => [...document.querySelector('#todoList [data-check="c"]').closest("#todoList > li").querySelectorAll(".swipe-acts button")].find((x) => x.textContent === "きょう"));
-  await btn.asElement().click(); await p.waitForTimeout(700);
-  let st = await status(p);
+  ok(!open.swiping && !open.acts && !open.btns.length, "③ nothing opens (no きょう・あした)", open);
   const c1 = (await ls(p, "todos")).find((t) => t.id === "c");
-  ok(c1?.due === "2026-12-09" && st.includes("「図書館の本を返す」をきょうに移しました"), "③ きょう pressed: its 期限 moved, said", { due: c1?.due, st });
   w = await words(p);
-  ok(!w.found.length && !w.line, "③ still no words", w);
-  await p.waitForTimeout(6500); // (the message gone)
+  ok(!c1?.due && !w.found.length && !w.line, "③ its 期限 stays (none); still no words", { due: c1?.due, w });
 
-  // ④ a row swiped right and let go: done, said
+  // ④ a row swiped right and let go (右にスワイプで完了 taken out, 2026-12-18): not done, nothing said
   ok((await swipe(p, "a", 200)) === "ok", "④ a row swiped right");
-  st = "";
-  for (let i = 0; i < 12 && !st.includes("完了にしました"); i++) { await p.waitForTimeout(250); st = await status(p); }
-  ok((await done(p, "a")) && st.includes("「レポートを出す」を完了にしました"), "④ swiped right: done, said", st);
-  await p.waitForTimeout(6500);
+  await p.waitForTimeout(1200);
+  let st = await status(p);
+  ok(!(await done(p, "a")) && !st.includes("完了にしました"), "④ swiped right: not done, nothing said", st);
 
-  // ⑤ the gear: 右にスワイプで完了 (on) kept, ページに出すもの's スワイプの案内 gone (2026-12-17); 右にスワイプで完了 off: still no words, a row
-  // swiped right not done
+  // ⑤ the gear: スワイプ (右にスワイプで完了) gone (2026-12-18), ページに出すもの's スワイプの案内 gone (2026-12-17)
   await p.click("#todoSettings"); await p.waitForTimeout(900);
-  const gear = await p.evaluate(() => {
-    const on = document.getElementById("td11SwipeOn"), hint = document.getElementById("td9Show_hint");
-    return { on: !!on, onChecked: !!on?.checked, onName: on?.closest("li")?.innerText.trim() || "", hint: !!hint, hintWords: [...document.querySelectorAll("#td9ShowList li")].some((li) => li.innerText.includes("スワイプの案内")) };
-  });
-  ok(gear.on && gear.onChecked && gear.onName === "右にスワイプで完了" && !gear.hint && !gear.hintWords, "⑤ 右にスワイプで完了 (on) still in the gear; スワイプの案内's switch not", gear);
-  await p.locator("#td11SwipeOn").click({ force: true }); await p.waitForTimeout(400);
-  const set = (await ls(p, "settings")).find((x) => x.id === "td11");
+  const gear = await p.evaluate(() => ({ on: !!document.getElementById("td11SwipeOn"), hint: !!document.getElementById("td9Show_hint"),
+    hintWords: [...document.querySelectorAll("#td9ShowList li")].some((li) => li.innerText.includes("スワイプの案内")), text: document.getElementById("td11QuickList")?.closest("dialog")?.innerText.includes("右にスワイプで完了") }));
+  ok(!gear.on && !gear.text && !gear.hint && !gear.hintWords, "⑤ no 右にスワイプで完了, no スワイプの案内 in the gear", gear);
   await closeSheet(p);
   w = await words(p);
-  ok(set?.swipeOff === true && !w.found.length && !w.line, "⑤ 右にスワイプで完了 off: kept, still no words", { set, w });
-  ok((await swipe(p, "b", 200)) === "ok", "⑤ a row swiped right");
-  await p.waitForTimeout(900);
-  ok(!(await done(p, "b")), "⑤ off: swiped right, not done");
   const ts = await ls(p, "todos");
-  ok(ts.length === 3 && ts.find((t) => t.id === "b")?.due === "2026-12-11", "⑤ the ToDos kept (nothing else changed)", ts.map((t) => [t.id, t.due, t.done]));
+  ok(!w.found.length && !w.line && ts.length === 3 && ts.every((t) => !t.done) && ts.find((t) => t.id === "b")?.due === "2026-12-11", "⑤ still no words; the ToDos kept (nothing changed)", { w, ts: ts.map((t) => [t.id, t.due, t.done]) });
   ok(p.errs.length === 0, "no errors", p.errs);
   await p.context().close();
 
@@ -121,8 +108,8 @@ const done = async (p, id) => (await ls(p, "todos")).find((t) => t.id === id)?.d
   ok(!w.found.length && !w.line && (await raw(q, "todoSwiped")) === "1", "⑥ swiped before: no words; the mark kept", { w, mark: await raw(q, "todoSwiped") });
   ok((await swipe(q, "b", -200)) === "ok", "⑥ a row swiped left");
   await q.waitForTimeout(500);
-  const open2 = await q.evaluate(() => { const li = document.querySelector('#todoList [data-check="b"]').closest("#todoList > li"); return { swiping: li.classList.contains("swiping"), inert: li.querySelector(".swipe-acts")?.inert }; });
-  ok(open2.swiping && open2.inert === false && (await raw(q, "todoSwiped")) === "1", "⑥ open on its buttons; the mark as it was", open2);
+  const open2 = await q.evaluate(() => { const li = document.querySelector('#todoList [data-check="b"]').closest("#todoList > li"); return { swiping: li.classList.contains("swiping"), acts: !!li.querySelector(".swipe-acts") }; });
+  ok(!open2.swiping && !open2.acts && (await raw(q, "todoSwiped")) === "1", "⑥ nothing opens (2026-12-18); the mark as it was", open2);
   ok(q.errs.length === 0, "⑥ no errors", q.errs);
   await q.context().close();
 

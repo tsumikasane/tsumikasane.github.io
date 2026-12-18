@@ -78,22 +78,17 @@ async function putBack(p, kept) {
   const lw = await todo(p, "lw");
   ok(lw.due === "2026-11-13" && lw.time === "17:00" && (await status(p)).includes("バイトの前"), "③ its 期限 the shift's day, its start the time", lw);
 
-  // ---- ④ 左スワイプのボタン
+  // ---- ④ 左スワイプのボタン (taken out at the user's call, 2026-12-18, 「25、26をお願い」, tools/REMOVED.md: no 1つ目〜3つ目 in the
+  // gear, no buttons on a row; what was saved kept as it was)
+  await W(p, "setting", "td16", { swipe: ["some", "d1", "del"], updatedAt: 1 }); await p.waitForTimeout(300);
   await p.click("#todoSettings"); await p.waitForTimeout(800);
-  await p.selectOption("#td16Swipe0", "some"); await p.waitForTimeout(150);
-  await p.selectOption("#td16Swipe2", "del"); await p.waitForTimeout(150);
-  ok(JSON.stringify((await W(p, "set")).swipe) === '["some","d1","del"]', "④ kept", await W(p, "set"));
+  const gear4 = await p.evaluate(() => ({ sels: !!document.querySelector("#td16Swipe0, #td16Swipe1, #td16Swipe2, #td16SwipeForm"), words: !!document.getElementById("td11QuickList")?.closest("dialog")?.innerText.includes("左スワイプのボタン") }));
+  ok(!gear4.sels && !gear4.words, "④ no 左スワイプのボタン in the gear", gear4);
   await p.click("#sheetDone"); await p.waitForTimeout(700);
-  const acts = await p.evaluate(() => [...document.querySelector('#todoList [data-check="c"]').closest("li").querySelectorAll(".swipe-acts > button")].map((x) => x.className));
-  ok(JSON.stringify(acts) === '["swipe-act td16-act-some","swipe-act td16-act-d1","swipe-act td16-act-del"]', "④ the row's buttons", acts);
-  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the rest put back, for what follows)
-  const kept4 = await keep(p);
-  await p.evaluate(() => document.querySelector('#todoList [data-check="c"]').closest("li").querySelector(".td16-act-del").click()); await p.waitForTimeout(400);
-  ok(!(await todo(p, "c")), "④ 削除 from the swipe");
-  ok(await noUndo(p), "④ said, with no 元に戻す");
-  await putBack(p, kept4);
-  ok(!!(await todo(p, "c")) && !!(await p.$('#todoList [data-check="c"]')), "④ (put back as it was kept: the page takes it up)");
-  await W(p, "setting", "td16", { swipe: ["d0", "d1", ""], updatedAt: Date.now() }); await p.waitForTimeout(300); // (the first ones again: 来週 taken out, the user's call of 2026-11-18)
+  const acts = await p.evaluate(() => document.querySelector('#todoList [data-check="c"]').closest("li").querySelectorAll(".swipe-acts, .swipe-act").length);
+  ok(acts === 0, "④ no buttons on the row", acts);
+  ok(JSON.stringify((await W(p, "set")).swipe) === '["some","d1","del"]', "④ the saved choice kept as it was", await W(p, "set"));
+  await W(p, "setting", "td16", { swipe: ["d0", "d1", ""], updatedAt: Date.now() }); await p.waitForTimeout(300);
 
   // ---- ⑤ 集中した時間（14日） (taken out with ToDo's 集中, 2026-11-21: the timer's log kept, not drawn here)
   await p.click("#todoMore"); await p.waitForTimeout(300);

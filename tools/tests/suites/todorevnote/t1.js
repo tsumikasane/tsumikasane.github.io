@@ -5,6 +5,7 @@
 // 左スワイプのボタン). Kept: その他's 週のふりかえり (without 「決めた曜日
 // と時刻にお知らせすることもできます」), できることの一覧's 週のふりかえり (without 「「編集」でお知らせも」). No errors
 // (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
+// (2026-12-18: スワイプ and 左スワイプのボタン taken out at the user's call; the no-gap check is now 前の晩のまとめ right after 期限のボタン)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -21,6 +22,19 @@ const look = (p) => p.evaluate(() => {
   const next = vis(some?.nextElementSibling), swNext = vis(sw?.nextElementSibling);
   return { heads: [...box.querySelectorAll("h3.group-head")].map((h) => h.textContent), els: ["td14RevOn", "td14RevForm", "td14RevWd", "td14RevAt"].filter((id) => document.getElementById(id)), text: box.innerText,
     next: next ? `${next.tagName}:${next.textContent}` : null, gapSome: gap(some, next), swNext: swNext ? `${swNext.tagName}:${swNext.textContent}` : null, gapSwipe: gap(sw, swNext) };
+});
+// 期限のボタン's card to the next heading, and 前の晩のまとめ's block to the next (スワイプ and 左スワイプのボタン, between them before,
+// taken out at the user's call, 2026-12-18: todoswipenote, todoswiperightnote)
+const gapq = (p) => p.evaluate(() => {
+  const quick = document.getElementById("td11QuickList"), box = quick?.closest("dialog") || document.body;
+  const shown = (n) => !n.hidden && getComputedStyle(n).display !== "none";
+  const gapTo = (a) => {
+    let last = a, n = a?.nextElementSibling;
+    while (n && !n.matches("h3.group-head")) { if (shown(n)) last = n; n = n.nextElementSibling; }
+    return n && a ? { next: n.textContent, gap: Math.round(n.getBoundingClientRect().top - last.getBoundingClientRect().bottom) } : null;
+  };
+  const eve = [...box.querySelectorAll("h3.group-head")].find((h) => h.textContent === "前の晩のまとめ");
+  return { q: gapTo(quick), e: gapTo(eve?.nextElementSibling) };
 });
 (async () => {
   const b = await chromium.launch();
@@ -42,10 +56,11 @@ const look = (p) => p.evaluate(() => {
   await p.click("#todoSettings"); await p.waitForTimeout(900);
   const s = await look(p);
   ok(!s.els.length && !s.heads.includes("週のふりかえり") && GONE.every((w) => !s.text.includes(w)), "2a. no 週のふりかえり (お知らせ, 曜日, 時刻) in the gear", { els: s.els, heads: s.heads, found: GONE.filter((w) => s.text.includes(w)) });
-  ok(s.next === "H3:左スワイプのボタン" && s.swNext === "H3:前の晩のまとめ" && s.gapSome >= 0 && s.gapSome === s.gapSwipe, "2b. 左スワイプのボタン right after スワイプ (長く手つかずのToDo taken out too), as far under it as 前の晩のまとめ under 左スワイプのボタン", { next: s.next, gapSome: s.gapSome, swNext: s.swNext, gapSwipe: s.gapSwipe });
+  { const g = await gapq(p);
+  ok(g.q?.next === "前の晩のまとめ" && g.e?.next === "1週間の目標" && g.q.gap > 0 && g.q.gap === g.e.gap, "2b. 前の晩のまとめ right after 期限のボタン (スワイプ and 左スワイプのボタン taken out 2026-12-18), as far under it as 1週間の目標 under 前の晩のまとめ", g); }
   const set = (await ls(p, "settings")).find((x) => x.id === "td14");
   ok(set?.review?.on === true && set.review.wd === 2 && set.review.at === "21:00", "2c. its record left as it was", set);
-  await p.locator("#td11SwipeOn").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
+  await p.locator("#td11QuickList").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/todorevnote.png" });
   await closeSheet(p);
   // 3. その他's 週のふりかえり as before, without its お知らせ's words
