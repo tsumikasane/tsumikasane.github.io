@@ -5625,11 +5625,11 @@ ul.list > li.btn-row { padding: 0; }
 .dt11-y-grid { display: flex; gap: 2px; width: max-content; }
 .dt11-y-col { display: grid; grid-template-rows: repeat(7, 11px); gap: 2px; }
 .dt11-y-col i { display: block; width: 11px; height: 11px; border-radius: 2px; background: var(--fill); }
-.dt11-y-col i.down, .dt11-key.down { background: color-mix(in srgb, var(--accent) 70%, var(--surface)); }
-.dt11-y-col i.up, .dt11-key.up { background: color-mix(in srgb, #ff9500 70%, var(--surface)); }
-.dt11-y-col i.same, .dt11-key.same { background: color-mix(in srgb, var(--muted) 45%, var(--surface)); }
+.dt11-y-col i.down { background: color-mix(in srgb, var(--accent) 70%, var(--surface)); }
+.dt11-y-col i.up { background: color-mix(in srgb, #ff9500 70%, var(--surface)); }
+.dt11-y-col i.same { background: color-mix(in srgb, var(--muted) 45%, var(--surface)); }
 .dt11-y-col i.later { background: transparent; }
-.dt11-key { display: inline-block; width: 10px; height: 10px; margin-inline-end: 4px; border-radius: 2px; }
+/* (.dt11-key: 体重の記録の1年の見本「前より軽い・前より重い・同じ」, taken out 2026-12-18) */
 .dt11-goals .card-head { padding: 12px var(--space-2) 4px; }
 .dt11-goals li .num { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dt11-goals li.unset .num { color: var(--muted); font-weight: 400; }
@@ -24933,7 +24933,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 8:19"; // b0d3915a (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 8:40"; // e194b64a (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -53312,7 +53312,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ⑨ 体重の記録の1年: the 53 weeks to today as squares, a day with a weight tinted by its change from the record before it
-  // (down, up or the same), the months above; the days recorded
+  // (down, up or the same), the months above; the days recorded. Its key 「前より軽い・前より重い・同じ」 taken out at the user's call
+  // (2026-12-18, tools/REMOVED.md: the squares and their colours kept)
   function renderDt11Year() {
     let box = $("dt11Year");
     if (!box) { box = el("div", { class: "card pad dt11-year", id: "dt11Year", hidden: true }); ($("bd2Cal") || $("wtStats")).after(box); }
@@ -53335,8 +53336,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
     setChildren(box, el("div", { class: "card-head row-between" }, el("span", {}, "体重の記録の1年"), el("span", { class: "num" }, `${n} 日`)),
       el("div", { class: "dt11-y-scroll" }, el("div", { class: "dt11-y-months", "aria-hidden": "true" }, months.map(([c, m]) => el("span", { style: `left:calc(${c} * var(--dt11-cell))` }, `${m}月`))),
-        el("div", { class: "dt11-y-grid", role: "img", "aria-label": `この1年で体重を記録した日 ${n} 日` }, cols)),
-      el("p", { class: "sub dt4-cal-key", "aria-hidden": "true" }, el("span", { class: "phrase" }, el("i", { class: "dt11-key down" }), "前より軽い"), "・", el("span", { class: "phrase" }, el("i", { class: "dt11-key up" }), "前より重い"), "・", el("span", { class: "phrase" }, el("i", { class: "dt11-key same" }), "同じ")));
+        el("div", { class: "dt11-y-grid", role: "img", "aria-label": `この1年で体重を記録した日 ${n} 日` }, cols)));
     const sc = box.querySelector(".dt11-y-scroll");
     sc.scrollLeft = sc.scrollWidth;
   }

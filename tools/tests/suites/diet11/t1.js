@@ -67,6 +67,8 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   // ⑨ 体重の記録の1年
   r = await txt(p, "#dt11Year");
   ok(/体重の記録の1年 120 日/.test(r) && (await p.locator("#dt11Year .dt11-y-col i").count()) === 371 && (await p.locator("#dt11Year .dt11-y-col i.down, #dt11Year .dt11-y-col i.up, #dt11Year .dt11-y-col i.same").count()) === 120, "⑨ the squares", r);
+  // ⑨ its key 「前より軽い・前より重い・同じ」 taken out at the user's call (2026-12-18, tools/REMOVED.md): no key line, no key squares, no words
+  ok(!/前より軽い|前より重い/.test(r) && (await p.locator("#dt11Year .dt4-cal-key, #dt11Year .dt11-key").count()) === 0, "⑨ (taken out) no key 「前より軽い・前より重い・同じ」", r);
   // ⑦ サイズと体型写真のお知らせ: on, the 15th; the next two months
   await p.click("#wtSettings"); await p.waitForTimeout(500);
   await p.check("#dt11SizeOn"); await p.waitForTimeout(300);
