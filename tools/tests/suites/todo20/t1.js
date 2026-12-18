@@ -45,14 +45,14 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   const p = await open(b, "2026-11-11T08:30:00+09:00");
 
   // ---- ① 次に会う日: on a ToDo's row, taken out at the user's call (2026-12-17, tools/REMOVED.md); 人ごとのToDo's 「次に会う」
-  // heading kept
+  // by each name: taken out too (2026-12-18, 「30、31、32をお願い」); the heading 「山田さん（1件）」 kept
   await W(p, "update", "g", { with: "山田さん" }); await W(p, "update", "a", { from: "田中先生" }); await p.waitForTimeout(400);
   ok(!(await rowSub(p, "g")).includes("会う") && !(await p.$("#todoList .td20-meet")), "① (taken out) not on its row", await rowSub(p, "g"));
   ok(!(await rowSub(p, "a")).includes("会う"), "① (taken out) a shift with them: not either", await rowSub(p, "a"));
   ok(!(await rowSub(p, "c")).includes("会う"), "① none with no one");
   await menu(p, "人ごとのToDo");
   let body = await txt(p, "#tdPanelBody");
-  ok(body.includes("山田さん（1件）次に会うあした・山田さん・佐藤さんと昼食12:00"), "① by each name in 人ごとのToDo", body);
+  ok(body.includes("山田さん（1件）") && !body.includes("次に会う") && !(await p.$("#tdPanelBody .td20-meet-head")), "① 人ごとのToDo: 山田さん's heading kept; no 「次に会う」 (taken out, 2026-12-18)", body);
   await closeSheet(p);
 
   // ---- ② 保存した探し方

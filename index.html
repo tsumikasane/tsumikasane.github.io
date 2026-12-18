@@ -3795,11 +3795,9 @@ ul.list.td21-story > li { display: grid; grid-template-columns: 8.6em minmax(0, 
 .td21-week-bar i { background: var(--c-todo); }
 .td21-steps-note { color: var(--accent); }
 
-/* ToDo その20 ①〜⑩ (2026-11-15): ① 次に会う日 on a row and by a name; ② the ways of looking kept; ③ where the time
-   went; ⑤ 今月やる; ⑥ the tags; ⑦ うながした */
+/* ToDo その20 ①〜⑩ (2026-11-15): ② the ways of looking kept; ③ where the time went; ⑤ 今月やる; ⑥ the tags; ⑦ うながした
+   (① 次に会う日, on a row and by a name: taken out at the user's call, 2026-12-17 and 2026-12-18, tools/REMOVED.md) */
 .td20-month { color: var(--accent); }
-.group-head.td20-who { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-bottom: 6px; }
-.td20-meet-head { flex: none; max-width: 60%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 400; color: var(--accent); }
 .td20-view { font-weight: 600; }
 .td20-save { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--accent); }
 ul.list.td20-time > li { display: grid; grid-template-columns: minmax(0, 7em) minmax(0, 1fr) auto; align-items: center; gap: 10px; }
@@ -4958,7 +4956,6 @@ ul.list.td7-close > li { display: grid; gap: 8px; padding: 12px var(--space-2); 
 .td7-close-row .sub { margin: 0; }
 .td7-close-acts { display: flex; flex-wrap: wrap; gap: 6px; }
 .td7-close-acts .chip-btn { min-height: 34px; background: var(--fill); box-shadow: none; }
-.td7-close-acts .chip-btn.danger { color: var(--warn); }
 /* ⑨ 期限を動かす in 見通し: the piece picked, and ここへ (its button over 見通し's days: taken out, 2026-12-06) */
 .td7-move-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .td7-move-top .link-btn { flex: none; min-height: 36px; }
@@ -12352,7 +12349,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       todoEleven ? td11HoldItems(t, item) : null, // (その11 ⑦ 売り場を変える)
       todoTwelve ? td12HoldItems(t, item) : null, // (その12 ① 固定, ⑧ 関連)
       todoThirteen ? td13HoldItems(t, item) : null, // (その13 ① 時間をおいて知らせる, ② 送る, ③ ひみつ; ⑩ 名前を分ける: gone, 2026-12-17)
-      todoFourteen ? td14HoldItems(t, item) : null, // (その14 ⑥ やった時間を足す, ⑩ もう一度やる; ⑦ 空いている日: gone, 2026-12-17)
+      todoFourteen ? td14HoldItems(t, item) : null, // (その14 ⑥ やった時間を足す; ⑦ 空いている日: gone, 2026-12-17; ⑩ もう一度やる: gone, 2026-12-18)
       todoFifteen ? td15HoldItems(t, item) : null, // (その15 ⑩ つづきを追加)
       todoSixteen ? td16HoldItems(t, item) : null, // (その16 ⑥ 期限を文字で, ③ バイトの前, ⑩ 頼まれごと)
       todoEighteen ? td18HoldItems(t, item) : null, // (その18 ① はかる)
@@ -24954,7 +24951,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月18日 17:39"; // 9b194840 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月18日 20:37"; // 5d544dfa (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -31723,18 +31720,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   });
 
   // ⑤ やめた: one not to be done after all, kept so: done as far as the list goes, but not counted as done (no block on
-  // つみかさね, nothing recorded, no ごほうび, no 紙ふぶき); a repeat goes on to its next turn. 元に戻す takes it back
-  function tdCancel(t) {
-    const x = todos.get(t.id);
-    if (x && !x.done) act(() => setTodoDone(x, true, false, true));
-  }
+  // つみかさね, nothing recorded, no ごほうび, no 紙ふぶき). (Its ways, tdCancel, the last of them きょうのしめくくり's やめる:
+  // taken out at the user's call, 2026-12-18, tools/REMOVED.md; those made so before are shown as before)
   function cancelMark() {
     const s = svgEl("svg", { width: 24, height: 24, viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" });
     s.append(svgEl("circle", { cx: 12, cy: 12, r: 10 }), svgEl("path", { d: "M8.7 8.7 15.3 15.3M15.3 8.7 8.7 15.3" }));
     return s;
   }
   // (from its sheet, このToDoをやめる: taken out at the user's call, 2026-12-13, tools/REMOVED.md; a row's menu's やめる
-  // too, 2026-12-17. きょうのしめくくり's 1件ずつ見直す keeps its やめる)
+  // too, 2026-12-17, and きょうのしめくくり's (1件ずつ見直す), 2026-12-18)
 
   // ⑥ 経過メモ: a line at a time, each with the day it was written, newest first in its sheet; the last under its name on
   // its row. Looked for with the rest; a repeat's next turn and a copy begin without
@@ -42911,13 +42905,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function renderTd7Close() {
     const left = td7Left(), done = td7DoneToday();
     const row = (t) => {
-      const b = (w, go, cls = "") => el("button", { type: "button", class: "chip-btn " + cls, "aria-label": `「${oneLine(t.text)}」を${w}`, onclick: go }, w);
+      const b = (w, go) => el("button", { type: "button", class: "chip-btn", "aria-label": `「${oneLine(t.text)}」を${w}`, onclick: go }, w);
       const rep = t.repeat && isDay(t.due || "");
       return el("li", { class: "td7-close-row" }, el("span", { class: "body" }, el("button", { type: "button", class: "text row-link", onclick: () => tdPanelEdit(t.id) }, t.text),
           el("span", { class: "sub" }, [isDay(t.due || "") ? (t.due < todayKey ? `期限切れ（${fmtDay(t.due)}）` : "期限きょう") : "", t.today === todayKey ? "きょうやる" : "", rep ? "繰り返し" : ""].filter(Boolean).join("・"))),
         el("span", { class: "td7-close-acts" }, b("あした", () => td7ToTomorrow([t])), b("週末", () => td7MoveTo(t, td7Weekend())),
-          rep ? b("この回をとばす", () => { const x = todos.get(t.id); if (x) skipTurn(x); }) : b("期限なし", () => td7MoveTo(t, "")),
-          b("やめる", () => tdCancel(t), "danger")));
+          rep ? b("この回をとばす", () => { const x = todos.get(t.id); if (x) skipTurn(x); }) : b("期限なし", () => td7MoveTo(t, "")))); // (やめる: taken out at the user's call, 2026-12-18, tools/REMOVED.md)
     };
     setChildren($("tdPanelBody"), el("p", { class: "group-foot td-panel-lead" }, done ? el("span", { class: "phrase" }, `きょうは ${done} 件終えました。`) : null, // (「きょう終えたものは、まだありません。」: taken out, 2026-12-18)
        
@@ -45022,26 +45015,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (⑨'s お知らせ, once a week on the weekday and at the time set in 編集 (td14Alarms, in alarmTimes and これから届くお知らせ):
   // taken out at the user's call, 2026-12-01, tools/REMOVED.md; the next list sent to the push server is without them)
 
-  // ⑩ もう一度やる (a done one's menu, not a repeat's turn): the same ToDo again, to do きょう, あした or with no 期限: its
-  // name, list, label, 重要, memo, かかる時間, place and steps (all to do), with 元に戻す
-  function td14AgainAsk(t) {
-    tdAsk(`「${clip(td14Name(t), 24)}」をもう一度やる`, [["きょう", () => td14Again(t, todayKey)], ["あした", () => td14Again(t, addDays(todayKey, 1))], ["期限なしで", () => td14Again(t, "")]]);
-  }
-  function td14Again(t, due) {
-    const x = todos.get(t.id);
-    if (!x) return;
-    const l = todoListOf(x), data = td14Copy(x, { due, ...(l && !l.archived ? { listId: l.id } : {}), createdAt: Date.now() });
-    act(async () => {
-      const id = await todos.add(data);
-      flash(`「${clip(td14Name(x), 30)}」を${due ? `${relLabel(due) || fmtDay(due)}のToDoとして` : "期限なしで"}もう一度追加しました`, () => act(() => todos.restore(todos.items.filter((y) => y.id !== id))));
-      if (tab === "todo") setTimeout(() => spotTodos([id]), 60);
-    });
-  }
+  // (⑩ もう一度やる, a done one's menu: the same ToDo again, to do きょう, あした or with no 期限: taken out at the user's
+  // call, 2026-12-18, tools/REMOVED.md; those added so before stay as they are)
 
   // a row's menu, その他, the panel and its title, the guide
   function td14HoldItems(t, item) {
-    return [item("やった時間を足す", () => td14TimeAsk(t)),
-      t.done && !t.next ? item("もう一度やる", () => td14AgainAsk(t)) : null];
+    return [item("やった時間を足す", () => td14TimeAsk(t))]; // (⑩ もう一度やる: gone, 2026-12-18)
   }
   function td14MoreItems(item) {
     const l = todoTab ? todoLists.get(todoTab) : null, today = todos.items.some((t) => t.done && !t.cancelled && doneDay(t) === todayKey);
@@ -45920,7 +45899,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const ps = td18People(), row = (t, kind) => el("li", {}, el("span", { class: "body" }, el("button", { type: "button", class: "text row-link", onclick: () => tdPanelEdit(t.id) }, clip(td14Name(t), 60)),
       el("span", { class: "sub" }, kind === "from" ? (isDay(t.due || "") ? `頼まれごと・期限 ${fmtDay(t.due)}` : "頼まれごと") : kind === "with" ? (isDay(t.due || "") ? `いっしょにやる・期限 ${fmtDay(t.due)}` : "いっしょにやる") : `返事待ち・${daysBetween(t.wait.since, todayKey) + 1}日目`)));
     setChildren($("tdPanelBody"), el("p", { class: "group-foot td-panel-lead" }, ps.length ? (todoNineteen ? "人ごとの、頼まれごと・返事待ち・いっしょにやるToDoです。" : "人ごとの、頼まれごとと、返事を待っているToDoです。") : "人の名前のあるToDoはありません。"),
-      ps.flatMap((p) => [el("h3", { class: "group-head" + (todoTwenty ? " td20-who" : "") }, el("span", {}, `${p.who}（${p.from.length + p.wait.length + p.with.length} 件）`), todoTwenty ? td20MeetHead(p.who) : null), /* (その20 ① 次に会う日) */ el("ul", { class: "list card td18-people" }, [...p.from.map((t) => row(t, "from")), ...p.wait.map((t) => row(t, "wait")), ...p.with.map((t) => row(t, "with"))])]));
+      ps.flatMap((p) => [el("h3", { class: "group-head" }, el("span", {}, `${p.who}（${p.from.length + p.wait.length + p.with.length} 件）`)), /* (その20 ① 次に会う …, by each name: taken out at the user's call, 2026-12-18, tools/REMOVED.md) */ el("ul", { class: "list card td18-people" }, [...p.from.map((t) => row(t, "from")), ...p.wait.map((t) => row(t, "wait")), ...p.with.map((t) => row(t, "with"))])]));
   }
 
   // ⑨ 完了カレンダー (その他): a month, each day with how many were done then (not やめた), deeper the more; a day pressed
@@ -46300,7 +46279,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // than in it (⑨), and a class's ToDos before it (⑩); ⑨ was taken out at the user's call, 2026-11-21. Function
   // declarations and var, as the page may draw before this runs ----------
   var todoTwenty = false;
-  var td20MeetCache = null;
   // kept with the account (td20): ② the ways of looking kept, ⑧ the evening before (on, at), ⑩ before a class (on, how
   // many minutes); ⑨'s busy (none in the middle of a plan) kept as it is, unused
   function td20Set() {
@@ -46310,29 +46288,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function td20Put(patch) { act(() => settings.set("td20", { ...td20Set(), ...patch, updatedAt: Date.now() })); }
 
-  // ① 次に会う日: the plans of the coming two weeks (and shifts) with someone in them (in the plan's name; its いっしょの
-  // 人 too, till that was taken out at the user's call, 2026-12-03, tools/REMOVED.md);
-  // その18's 人ごとのToDo says by each name the day one meets them next (said on a ToDo's row too, till that was taken
-  // out at the user's call, 2026-12-17, tools/REMOVED.md). Worked out once as the list is drawn
-  function td20Meets() {
-    if (td20MeetCache) return td20MeetCache;
-    const to = addDays(todayKey, 13), out = [];
-    let tb = new Map(), sh = new Map();
-    try { tb = turnsByDay(todayKey, to); } catch {}
-    try { sh = shiftsByDay(todayKey, to); } catch {}
-    for (let d = todayKey; d <= to; d = addDays(d, 1)) {
-      for (const { e, day } of tb.get(d) || []) {
-        if (day !== 0 || e.cand || e.ten || typeof e.title !== "string") continue;
-        out.push({ d, time: isHm(e.time || "") ? e.time : "", n: oneLine(e.title).slice(0, 30), hay: foldText(e.title) });
-      }
-      for (const p of sh.get(d) || []) if (p.first && Array.isArray(p.x.with) && p.x.with.length) out.push({ d, time: isHm(p.x.start || "") ? p.x.start : "", n: td19ShiftName(p.x), hay: foldText(p.x.with.join(" ")) });
-    }
-    return (td20MeetCache = out);
-  }
-  const td20Base = (who) => { const f = foldText(oneLine(who)), b = f.replace(/(さん|くん|君|ちゃん|様|さま|先生)$/, ""); return b.length >= 2 ? b : f; };
-  function td20MeetOf(who) { const b = td20Base(who); return b.length >= 2 ? td20Meets().find((m) => m.hay.includes(b)) || null : null; }
-  const td20When = (m) => (relLabel(m.d) || fmtDay(m.d));
-  function td20MeetHead(who) { const m = td20MeetOf(who); return m ? el("span", { class: "td20-meet-head" }, `次に会う ${td20When(m)}${m.n ? "・" + clip(m.n, 12) : ""}${m.time ? " " + m.time : ""}`) : null; }
+  // (① 次に会う日: the plans of the coming two weeks, and shifts, with someone in them, said by each name in その18's
+  // 人ごとのToDo (「次に会う …」; on a ToDo's row too, till 2026-12-17): taken out at the user's call, 2026-12-18,
+  // tools/REMOVED.md. The plans, the shifts and the names in the ToDos stay as they are)
 
   // ② 保存した探し方: the words in the field (conditions too) kept with a name, from その19's buttons (＋ この探し方を保存);
   // kept ones first among those buttons (★), one pressed puts its words in. その他 takes them off
@@ -46573,10 +46531,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const td20HeadBase = syncSheetHead;
   syncSheetHead = function () { td20HeadBase(); if (todoTwenty && TD20_PANELS[tdPanel] && sheetMode() === "tdpanel") $("sheetTitle").textContent = TD20_PANELS[tdPanel][0]; };
   // (its rows for できることの一覧: gone with it, 2026-12-13)
-
-  // ① worked out afresh each time the list is drawn
-  const td20RenderBase = renderTodos;
-  renderTodos = function () { td20MeetCache = null; td20RenderBase(); };
 
   td20InitSettings();
   todoTwenty = true;
@@ -47222,11 +47176,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ① 行に出すもの (その他, this device's): the details on a ToDo's row, each kind on or off (all on at first); one off is
   // hidden on ToDo's page (with the ・ before it), the row's name, 期限 and time staying
+  // (いっしょにやる人・会う日, which hid nothing since those went from the rows, 2026-12-17: taken out at the user's call,
+  // 2026-12-18, tools/REMOVED.md)
   const TD23_ROW_KEY = LS_PREFIX + "td23Row";
   const TD23_ROW = [["label", "ラベル", ".td-label"], ["memo", "メモ", ".ev-memo"], ["log", "経過メモ", ".td-log"], ["steps", "サブタスク", ".td-steps-btn, .td-steps, .td9-step-next"],
     ["mins", "かかる時間", ".td-mins"], ["focus", "やった時間", ".td-focus"], ["moved", "先送りの回数", ".td-moved"],
     ["place", "場所・雨", ".td5-place, .td16-rain"], ["shop", "数量・値段", ".td4-qty, .td4-price, .td22-last"], ["pct", "進み具合・やっている", ".td6-pct, .td7-doing, .td19-cd, .td19-per"],
-    ["run", "連続", ".td-run, .td18-run"], ["who", "いっしょにやる人・会う日", ".td19-with, .td20-meet"], ["plan", "予定とのつながり", ".td5-by-chip, .td10-plan, .td19-aft"],
+    ["run", "連続", ".td-run, .td18-run"], ["plan", "予定とのつながり", ".td5-by-chip, .td10-plan, .td19-aft"],
     ["start", "開始日", ".td-start"], ["link", "勉強・お金・運動", ".td-subject, .td-money, .td23-move"]];
   function td23RowOff() { const v = lsJson(TD23_ROW_KEY); return new Set(Array.isArray(v?.off) ? v.off.filter((k) => TD23_ROW.some(([x]) => x === k)) : []); }
   function td23RowStyle() {
@@ -47852,7 +47808,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   };
 
   // ③ 終えたら次を決める (a row's menu; not a repeat's): done, a card over the list asks when the next one is (1週間後〜3か月後,
-  // a day picked, or 次はなし), and that one is added as もう一度やる (その14 ⑩) does, asked again in its turn: a repeat of
+  // a day picked, or 次はなし), and that one is added as もう一度やる (その14 ⑩, taken out 2026-12-18) did, asked again in its turn: a repeat of
   // its own pace. そのつど on its row
   const TD25_AGAIN = [["1週間後", (d) => addDays(d, 7)], ["2週間後", (d) => addDays(d, 14)], ["1か月後", (d) => addMonthsDay(d, 1)], ["2か月後", (d) => addMonthsDay(d, 2)], ["3か月後", (d) => addMonthsDay(d, 3)]];
   var td25AgainFor = null;

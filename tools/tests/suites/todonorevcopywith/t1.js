@@ -2,8 +2,8 @@
 // whole of each — その他's 完了のふりかえり (its この1年, はかどる時間帯, 追加と完了 and 見積もりと実際 with it, and 週のふりかえり's
 // step 「今週終えたToDoを見る」), リストの成績 and ToDoの記録; a list tab's 「「…」を複製する」; a row's いっしょにやる人 (in its
 // menu, and 「…と」 on the row) and 次に会う日 (「…に会う」 on the row). Kept: 週のふりかえり (its six steps; five since 期限切れを片づける went, 2026-12-17), 人ごとのToDo
-// with its 「次に会う」 heading, a done one's もう一度やる, a list's メモ, the いっしょにやる人 set
-// before (the data). Nothing out sideways at 320 wide; no errors; the real notification server never asked
+// (its 「次に会う」 by each name and a done one's もう一度やる: taken out too, at the user's call, 2026-12-18, 「30、31、32をお願い」),
+// a list's メモ, the いっしょにやる人 set before (the data). Nothing out sideways at 320 wide; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -72,23 +72,22 @@ async function device(b, width = 393) {
   await shut(p);
   ok((await ls(p, "todos")).find((x) => x.id === "a").with === "例の友だち", "4. the いっしょにやる人 set before kept (the data)");
 
-  // 5. 人ごとのToDo: 例の友だち with 「次に会う あした」 (kept)
+  // 5. 人ごとのToDo: 例の友だち（1件） (kept); its 「次に会う あした」 taken out, 2026-12-18
   await p.locator("#todoTabs button").first().click(); await wait(p, 500);
   await p.click("#todoMore"); await wait(p, 400);
   await p.locator("#todoMenuGroup button", { hasText: "人ごとのToDo" }).first().click(); await wait(p, 900);
   t = await body(p);
-  ok((await title(p)) === "人ごとのToDo" && /例の友だち（1件）次に会うあした/.test(t) && t.includes("例のToDo1"), "5. 人ごとのToDo: its 「次に会う」 kept", t.slice(0, 300));
+  ok((await title(p)) === "人ごとのToDo" && t.includes("例の友だち（1件）") && t.includes("例のToDo1") && !t.includes("次に会う") && !(await p.$("#tdPanelBody .td20-meet-head")), "5. 人ごとのToDo: 例の友だち（1件） kept; no 「次に会う」 (2026-12-18)", t.slice(0, 300));
   await sheetShut(p);
 
-  // 6. a done one's もう一度やる (kept): きょう, a new one to do
+  // 6. a done one's もう一度やる: taken out at the user's call, 2026-12-18; the done one kept, no new one
   await p.click('#todoParts [data-part="done"]'); await wait(p, 600);
   await hold(p, "b");
   m = await items(p);
-  ok(m.includes("もう一度やる"), "6. a done one's menu: もう一度やる kept", m);
-  await p.locator("#todoMenuGroup button", { hasText: "もう一度やる" }).first().click(); await wait(p, 400);
-  await p.locator("#todoMenuGroup button").filter({ hasText: /^きょう$/ }).first().click(); await wait(p, 700);
+  ok(m.length > 0 && !m.includes("もう一度やる") && m.includes("やった時間を足す"), "6. a done one's menu: no もう一度やる (2026-12-18); やった時間を足す kept", m);
+  await shut(p);
   const again = (await ls(p, "todos")).filter((x) => x.text === "例のToDo2");
-  ok(again.length === 2 && again.some((x) => !x.done && x.due === DAY && x.listId === "l1"), "6. もう一度やる: a new one to do today, in its list", again);
+  ok(again.length === 1 && again[0].done === true, "6. the done one kept as it was; no new one", again);
   ok(!p.errs.length && !p.real.length, "1–6. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 

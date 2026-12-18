@@ -157,16 +157,16 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(al.length === 0 && (await W(p, "set")).review?.on === true, "⑨ (お知らせ taken out) its record on: no お知らせ, the record kept", al.slice(0, 2));
   await p.click("#sheetDone"); await p.waitForTimeout(700);
 
-  // ---- ⑩ もう一度やる
+  // ---- ⑩ もう一度やる: taken out at the user's call (2026-12-18, 「30、31、32をお願い」, tools/REMOVED.md); the done one kept
   await p.click("#todoMore"); await p.waitForTimeout(300); await p.click("#todoMenuNo"); await p.waitForTimeout(300);
   await p.click('#todoParts button[data-part="done"]'); await p.waitForTimeout(300); // (the done ones: 完了, the bar at the foot)
   await p.evaluate(() => { const b = [...document.querySelectorAll("#todoList .more-done button")][0]; b?.click(); }); await p.waitForTimeout(400);
   await hold(p, "w1");
-  ok((await items(p)).includes("もう一度やる"), "⑩ in a done one's menu", await items(p));
-  await press(p, "もう一度やる"); await press(p, "きょう");
+  const m10 = await items(p);
+  ok(m10.length > 0 && !m10.includes("もう一度やる") && m10.includes("やった時間を足す"), "⑩ (taken out) not in a done one's menu; やった時間を足す kept", m10);
+  await p.click("#todoMenuNo"); await p.waitForTimeout(300);
   const again = (await byText(p, "洗濯")).filter((t) => !t.done);
-  ok(again.length === 1 && again[0].due === "2026-11-11" && (await status(p)).includes("もう一度追加しました"), "⑩ to do today", again);
-  ok(await noUndo(p), "⑩ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
+  ok(again.length === 0 && (await byText(p, "洗濯")).some((t) => t.id === "w1" && t.done), "⑩ (taken out) no new one to do; the done one kept", await byText(p, "洗濯"));
 
   // (the guide: できることの一覧 taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   ok(!p.errs.length, "no errors", p.errs);

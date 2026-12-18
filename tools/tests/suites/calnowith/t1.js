@@ -1,11 +1,11 @@
 // カレンダー (the user's call, 2026-12-03, asked twice): いっしょの人 taken out, the whole of it — in 新しい予定 and the
 // plan opened, its field under 支度 and the people put in before offered; 「いっしょ：…」 under a plan in a day's list and
-// in 予定を探す; a plan found by it there, in 見つかった予定をまとめて and in 記録's search; ToDo's 次に会う日 by it (on the rows: taken out, 2026-12-17; 人ごとのToDo's kept); the 人
+// in 予定を探す; a plan found by it there, in 見つかった予定をまとめて and in 記録's search; ToDo's 次に会う日 by it (on the rows: taken out, 2026-12-17; 人ごとのToDo's too, 2026-12-18); the 人
 // of カレンダーでできること's 探す (tools/REMOVED.md). None of it in the forms: 費用 right under 支度 (電話 since 費用 was
 // taken out, 2026-12-04; 締め切り since 電話 was, the same day), as far from it as the rows are from each other there; a new plan saved without one. A plan with people with it from before (飲み会 with
-// 田中さん): their names nowhere, not found by them, a change saved from the form keeping them (the data as it was), 複製
-// making a new plan without them; 人ごとのToDo's 次に会う by a plan's name alone (鈴木さんと昼ごはん: あした; 田中さん's
-// ToDo, met only in 飲み会's いっしょの人: none). 待ち合わせの連絡 kept, for today's plan at a place (飲み会, at 居酒屋),
+// 田中さん): their names nowhere, not found by them, a change saved from the form keeping them (the data as it was); no 複製
+// in the long press (taken out, 2026-12-18); 人ごとのToDo with no 次に会う (taken out at the user's call, 2026-12-18; 鈴木さん's and
+// 田中さん's headings kept). 待ち合わせの連絡 kept, for today's plan at a place (飲み会, at 居酒屋),
 // none for one with no place (電話で相談, 佐藤さん with it). The places put in before offered as before; the other plans
 // as they were; 320 wide, no sideways scroll; no errors; the real notification server never asked.
 // (帰る時刻, 支度, 締め切り, 持ち物・準備 and the plan's own 複製 taken out too, at the user's call, 2026-12-07, calnofields,
@@ -129,13 +129,15 @@ const find = async (p, q) => { await p.fill("#findText", q); await wait(p, 500);
   ok(!(await p.$(".cal12-meet")) && !GONE.test(await txt(p, "#daySheet")), "8. 電話で相談 (no place): no 待ち合わせの連絡, no 佐藤さん", await txt(p, ".cal12-meet"));
   await closeSheet(p);
 
-  // 9. 複製 (the long press's; the plan's own taken out, 2026-12-07): 新しい予定 without いっしょの人, saved without it
-  await hold(p, "12月3日", "飲み会", "copy");
-  f = await form(p, "plan");
-  ok((await p.inputValue("#planTitle")) === "飲み会" && !f.with, "9. 複製 (the long press): 新しい予定 with its name, no いっしょの人", f);
-  await p.click("#planSave"); await wait(p, 900);
-  const copy = (await ls(p, "events")).find((e) => e.title === "飲み会" && e.id !== "e1");
-  ok(copy && copy.date === today && copy.place === "居酒屋 2階" && !("with" in copy), "9a. the copy saved: no いっしょの人", copy);
+  // 9. 複製 in the long press: taken out at the user's call (2026-12-18, tools/REMOVED.md; test calnoplancopy): the menu has none;
+  // no copy made, 飲み会 as it was
+  await openDay(p, "12月3日");
+  await p.locator("#calDayList li[data-ev]", { hasText: "飲み会" }).first().dispatchEvent("contextmenu"); await wait(p, 400);
+  const menu9 = await p.evaluate(() => ({ ks: [...document.querySelectorAll("#cal16MenuGroup [data-k]")].map((b) => b.dataset.k), words: document.getElementById("cal16Menu").innerText }));
+  ok(menu9.ks.includes("m-share") && !menu9.ks.includes("m-copy") && !menu9.words.includes("複製"), "9. the long press: no 複製 (taken out, 2026-12-18)", menu9);
+  await p.click("#cal16MenuNo"); await wait(p, 400);
+  const nomi = (await ls(p, "events")).filter((e) => e.title === "飲み会");
+  ok(nomi.length === 1 && nomi[0].id === "e1", "9a. no copy made; 飲み会 as it was", nomi.map((e) => e.id));
   await closeSheet(p);
 
   // 10. 予定を探す: not by the people (田中, 山田先生: nothing, so nothing to change at once); by a place as before
@@ -163,7 +165,7 @@ const find = async (p, q) => { await p.fill("#findText", q); await wait(p, 500);
   await p.click("#recAllClear"); await wait(p, 300);
 
   // 13. ToDo's 次に会う日: on the rows, taken out at the user's call (2026-12-17, tools/REMOVED.md); 人ごとのToDo's 「次に会う」
-  // heading kept: by a plan's name (鈴木さん: あした), not by いっしょの人 (田中さん: none)
+  // by each name: taken out too (2026-12-18, 「30、31、32をお願い」); the headings 「鈴木さん（n件）」 kept
   await go(p, "todo");
   const row = (id) => p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`)?.closest("li")?.innerText.replace(/\s+/g, " ") ?? null, id);
   const t1 = await row("t1"), t2 = await row("t2");
@@ -171,7 +173,7 @@ const find = async (p, q) => { await p.fill("#findText", q); await wait(p, 500);
   await p.click("#todoMore"); await wait(p, 300);
   await p.locator("#todoMenuGroup button", { hasText: "人ごとのToDo" }).first().click(); await wait(p, 700);
   const pb = (await txt(p, "#tdPanelBody")).replace(/\s+/g, "");
-  ok(/鈴木さん（\d+件）次に会うあした/.test(pb) && !/田中さん（\d+件）次に会う/.test(pb), "13. 人ごとのToDo's 「次に会う」 (kept): by a plan's name (鈴木さん: あした), none by いっしょの人 (田中さん)", pb);
+  ok(/鈴木さん（\d+件）/.test(pb) && !pb.includes("次に会う"), "13. 人ごとのToDo: 鈴木さん's heading kept; no 「次に会う」 (taken out, 2026-12-18)", pb);
   await p.evaluate(() => document.getElementById("sheetDone")?.click()); await wait(p, 600);
   await go(p, "calendar");
 

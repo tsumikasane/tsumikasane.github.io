@@ -164,8 +164,10 @@ async function open(b, when) {
   ok((await title(e)) === "きょうのしめくくり" && (await e.$$("#tdPanelBody .td7-close-row")).length === 3, "③ one by one");
   await e.locator('.td7-close-row button[aria-label="「メールに返信」を週末"]').click(); await e.waitForTimeout(500);
   ok((await todo(e, "c")).due === "2026-11-14" && (await e.$$("#tdPanelBody .td7-close-row")).length === 2, "③ 週末: Saturday, out of the rest");
-  await e.locator('.td7-close-row button[aria-label="「薬を飲む」をやめる"]').click(); await e.waitForTimeout(600);
-  ok((await todo(e, "h")).cancelled === true && (await e.$$("#tdPanelBody .td7-close-row")).length === 1, "③ やめる");
+  // (its やめる: taken out at the user's call, 2026-12-18, 「30、31、32をお願い」, tools/REMOVED.md: not on any row; the rest kept)
+  const acts = await e.evaluate(() => [...document.querySelectorAll("#tdPanelBody .td7-close-row button")].map((x) => x.textContent.trim()));
+  ok(!acts.includes("やめる") && !(await e.$('.td7-close-row button[aria-label="「薬を飲む」をやめる"]')) && acts.includes("あした") && acts.includes("週末"), "③ no やめる on the rows (2026-12-18); あした・週末 kept", acts);
+  ok(!(await todo(e, "h")).cancelled && (await e.$$("#tdPanelBody .td7-close-row")).length === 2, "③ 薬を飲む not cancelled; 2 rows left");
   await e.click("#sheetDone"); await e.waitForTimeout(500);
   // (its ×, 「きょうは出さない」: taken out at the user's call, 2026-12-17, tools/REMOVED.md: no × on the card, the card kept)
   ok(await e.isVisible("#td7CloseCard") && (await e.$$('#td7CloseCard button[aria-label="きょうは出さない"], #td7CloseCard .td5-x')).length === 0, "③ no × (きょうは出さない) on the card; the card kept");
