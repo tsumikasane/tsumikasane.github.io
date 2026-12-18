@@ -3467,7 +3467,6 @@ ul.list li.rec8-cmp::before { display: none; }
 .ty-times .bar i { display: block; height: 100%; border-radius: 999px; background: color-mix(in srgb, var(--accent) 45%, var(--surface)); }
 .ty-times li.top .bar i { background: var(--accent); }
 .ty-times .num { text-align: end; font-variant-numeric: tabular-nums; }
-.ty-memos { margin: 0 calc(-1 * var(--space-2)) -6px; }
 /* つみかさね その10 (2026-11-14). (2 時間ごとの積み方, drawn with その8's chart: taken out, 2026-12-01); 9 a year's day heading its blocks */
 #ts10Same > li > .dot, #ts10Kind > li > .dot, #ts10Ago .tsumi-hit > .dot { flex: none; width: 12px; height: 12px; border-radius: 3px; } /* (4's rows: gone with まだ積んだことのない種類, 2026-12-01) */
 #ts10Ago li.dayhead { padding-top: 12px; }
@@ -3563,7 +3562,7 @@ ul.list li.rec8-cmp::before { display: none; }
 .ts-b-now { padding: 1px 7px; border-radius: 999px; background: var(--accent); color: #ffffff; font-size: 11px; font-weight: 600; }
 /* (4 設定の目次's pills at the gear's top: taken out, 2026-11-28) */
 #tsumiGroup .group-head:focus-visible { outline: none !important; } /* (focused for a screen reader, not a control) */
-/* 5 きょうの思い出: when, what, and the two ways on */
+/* 5 きょうの思い出: when, what, and ほかの思い出 (階段で見る: taken out, 2026-12-18) */
 .ts-memory { padding: 12px var(--space-2) 10px; display: flex; flex-direction: column; gap: 6px; }
 .ts-memory p { margin: 0; }
 .ts-mem-when { font-size: var(--t-sub); color: var(--muted); }
@@ -3571,7 +3570,6 @@ ul.list li.rec8-cmp::before { display: none; }
 .ts-mem-what .dot { display: inline-block; width: .6em; height: .6em; margin-inline-end: .35em; border-radius: .18em; vertical-align: .06em; }
 .ts-mem-none { font-size: var(--t-sub); color: var(--muted); }
 .ts-mem-acts { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: 2px; }
-.ts-mem-go { min-height: 40px; }
 /* 8 時間と季節で変わる空: under the stairs' canvas, over 高さで変わる景色 (the wrap's own background) */
 .tsumi-stairs { isolation: isolate; }
 .ts-sky { position: absolute; inset: 0; z-index: -1; border-radius: 12px; overflow: hidden; pointer-events: none; }
@@ -9051,7 +9049,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- (その9 9 期間を再生, この期間を再生・この1週間・今月, the span's blocks dropping in again on the stairs: taken out at
              the user's call, 2026-12-16, tools/REMOVED.md; 実績バッジ right under the card above, as a head under a card) -->
         <!-- (⑤ 記念のブロック, the list here (with ごほうび's rows), its small stars on the stairs and its ★ words in a block's
-             tip: taken out at the user's call, 2026-12-16, tools/REMOVED.md; 節目's gold dot, この年の記念 and the data stay) -->
+             tip: taken out at the user's call, 2026-12-16, tools/REMOVED.md; the data stay. 節目's gold dot and この年の記念: 2026-12-18) -->
         <!-- (その9 2 ゾロ目・連番のブロック, the next one and those passed: taken out at the user's call, 2026-12-01, tools/REMOVED.md) -->
         <!-- 実績バッジ (the user's call): twelve to win -->
         <h3 class="group-head" id="tsumiBadgeHead">実績バッジ</h3>
@@ -23245,9 +23243,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         const ink = b.gone ? colour[b.kind] : tsumiInk(b.kind);
         paintTsumiBlock(x, sq, px, py, size, rad, ink, { gone: b.gone, today, light, dim: on ? 1 : 0.16 });
         if (pattern && size >= 8 && !b.gone) tsPattern(x, sq, px, py, size, rad, b.kind, ink); // 模様 (the user's call)
-        // 節目 (the 100th, the 500th, every 1,000th): a small gold dot at its top right corner (the user's call)
-        // (in from the corner past the 3px frame the shown block wears)
-        if (tsumiMilestone(i + 1) && size >= 6) { const r = Math.max(1.6, size * 0.1), m = Math.max(3.5, size * 0.18); x.fillStyle = "#ffcc00"; x.beginPath(); x.arc(px + size - m - r, py + m + r, r, 0, 2 * Math.PI); x.fill(); }
+        // (節目's small gold dot at its top right corner, the 100th, the 500th, every 1,000th: taken out at the user's call,
+        // 2026-12-18, tools/REMOVED.md; its 紙ふぶき and 「○ こ目の節目」 stay)
         // (⑤ 記念's small star at its lower right: taken out with 記念のブロック, 2026-12-16)
         x.globalAlpha = on ? 1 : light ? 0.3 : 0.16;
         // (the blocks touching now, the frame is just inside the face)
@@ -24241,8 +24238,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // count afresh (the user's call: one read in was said, with 「。。」, and after taking it back no step was said again);
   // one said once isn't said again when a block taken away comes back
   const tsumiRound = (n) => (n >= 1000 ? Math.floor(n / 1000) * 1000 : [500, 300, 200, 100].find((v) => n >= v) || 0);
-  // 節目 (the user's call): the 100th, the 500th and every 1,000th block, celebrated as it goes on (celebrate) and marked on
-  // the stairs with a gold dot
+  // 節目 (the user's call): the 100th, the 500th and every 1,000th block, celebrated as it goes on (celebrate) (its gold dot
+  // on the stairs: taken out at the user's call, 2026-12-18)
   const tsumiMilestone = (n) => n === 100 || n === 500 || (n >= 1000 && n % 1000 === 0);
   // a moment of confetti over the screen (the user's call: 紙ふぶき), never in the way of a press; with less motion none,
   // the message saying it still
@@ -25075,7 +25072,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月18日 9:13"; // 03101647 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月18日 12:39"; // 67f82785 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -29404,7 +29401,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const [d, c] of per) if (!top || c > top[1] || (c === top[1] && d < top[0])) top = [d, c];
     const months = Array.from({ length: 12 }, (_, i) => yb.filter((b) => Number(b.day.slice(5, 7)) === i + 1).length), maxM = Math.max(...months);
     const timed = yb.filter((b) => b.t !== noonOf(b.day) && b.t !== Date.parse(b.day + "T00:00:00")), slots = TS_TIMES.map(([, , f]) => timed.filter((b) => f(new Date(b.t).getHours())).length);
-    const mostSlot = slots.indexOf(Math.max(...slots)), memos = tsMemos().filter((m) => m.day.slice(0, 4) === y).sort((a, b) => b.t - a.t);
+    const mostSlot = slots.indexOf(Math.max(...slots));
     const card = (head, ...body) => el("div", { class: "card ty-card" }, el("h3", { class: "ty-head" }, head), ...body);
     const fact = (name, value, note) => el("li", {}, el("span", { class: "name" }, name), el("span", { class: "value" }, el("b", {}, value), note ? el("small", {}, note) : null));
     setChildren($("tyBody"),
@@ -29433,8 +29430,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("ul", { class: "ty-times" }, TS_TIMES.map(([name, hours], j) => {
           const pct = Math.round((slots[j] / timed.length) * 100);
           return el("li", { class: j === mostSlot ? "top" : null }, el("span", { class: "name" }, name, el("small", {}, hours)), el("span", { class: "bar" }, el("i", { style: `width: ${pct}%` })), el("span", { class: "num" }, `${pct}%`));
-        }))) : null,
-      memos.length ? card("この年の記念", el("ul", { class: "list ty-memos" }, memos.slice(0, 12).map(tsMemoRow))) : null);
+        }))) : null);
+      // (この年の記念, the year's 記念 a press each from its block: taken out at the user's call, 2026-12-18, tools/REMOVED.md;
+      // what it read, tsMemos, stays for きょうの思い出)
   }
   $("tyPrev").addEventListener("click", () => { tyYear = String(Number(tyYear) - 1); renderTsumiYear(); watchTitle(); });
   $("tyNext").addEventListener("click", () => { tyYear = String(Number(tyYear) + 1); renderTsumiYear(); watchTitle(); });
@@ -29556,8 +29554,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑤ 記念 (the user's call): the first of each kind, a goal achieved, a 自己ベスト beaten (as 運動's own message
   // has one: heavier, more 回 at the same weight, more 回 with none, the longest run or the fastest) and the 節目. Each
-  // { key, type, words, day, t }; read for この年の記念 and きょうの思い出 (記念のブロック's list in the gear, its stars on
-  // the stairs and its ★ words, and ごほうび's rows: taken out at the user's call, 2026-12-16)
+  // { key, type, words, day, t }; read for きょうの思い出 (記念のブロック's list in the gear, its stars on the stairs and its
+  // ★ words, and ごほうび's rows: taken out at the user's call, 2026-12-16; この年の記念 on the year page: 2026-12-18)
   const TS_FIRST = { todo: "はじめてToDoを完了", journal: "はじめての日記", meal: "はじめての食事の記録", workout: "はじめての運動", study: "はじめての勉強",
     routine: "はじめてのルーティーン", weight: "はじめてのからだの記録", money: "はじめての家計簿", goal: "はじめて目標のマスを達成" };
   let tsMemoCache = null;
@@ -29610,13 +29608,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return out;
   }
   // (tsMemoWords, the ★ words in a block's tip, and tsMemoMark, the small star on the stairs: taken out with 記念のブロック, 2026-12-16)
-  function tsMemoRow(m) {
-    const v = TSUMI_KINDS[m.kind];
-    return el("li", { class: "btn-row" }, el("button", { type: "button", class: "row-btn tsumi-hit ts-memo", onclick: () => tsGoBlock(m.key) },
-      m.gone ? el("span", { class: "dot gone", style: `color: var(${v.c})` }) : el("span", { class: "dot blk", style: `--k: ${tsumiInk(m.kind)}` }),
-      el("span", { class: "hit-body" }, el("span", { class: "hit-head" }, el("strong", {}, v.label), " ", fmtDayLong(m.day)), el("span", { class: "hit-text ts-memo-text" }, m.words)),
-      icon("next", 16)));
-  }
+  // (tsMemoRow, この年の記念's row: taken out with it, 2026-12-18)
   // (renderTsumiMemos, 記念のブロック's list in the gear: taken out at the user's call, 2026-12-16)
 
   // (⑥ ごほうびの約束, a count and what to give oneself at it (kept with the account, "tsumiRewards"), reached with 紙ふぶき
@@ -30465,8 +30457,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren(box,
       el("p", { class: "ts-mem-when due-line" }, el("span", { class: "due-parts" }, el("span", { class: "phrase" }, fmtDayLong(b.day)), el("span", { class: "phrase" }, tsAgo(b.day)))),
       el("p", { class: "ts-mem-what" }, el("span", { class: "dot blk", style: `--k: ${tsumiInk(b.kind)}` }), el("strong", {}, v.label), " ", b.kind === "journal" ? "日記を書いた日" : b.text),
-      el("div", { class: "ts-mem-acts" }, el("button", { type: "button", class: "link-btn", onclick: () => { tsMemTurn++; renderTsumiMemory(); } }, "ほかの思い出"),
-        el("button", { type: "button", class: "btn ts-mem-go", onclick: () => tsGoBlock(b.key) }, "階段で見る")));
+      // (階段で見る, the memory's block on the stairs: taken out at the user's call, 2026-12-18, tools/REMOVED.md)
+      el("div", { class: "ts-mem-acts" }, el("button", { type: "button", class: "link-btn", onclick: () => { tsMemTurn++; renderTsumiMemory(); } }, "ほかの思い出")));
   }
 
   // 6 ひとことの印と一覧: taken out with ブロックにひとこと (the user's call, 2026-11-18)
@@ -30850,8 +30842,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // looked for with ことばで探す: taken out at the user's call, 2026-11-27, tools/REMOVED.md. ことばで探す stays)
 
   // 8 思い出クイズ: a block of a week ago or before, with its words: what was it? Three to pick from (the others of the
-  // same kind where there are enough); 正解 or not, the block on the stairs a press away, and the next. The score, this
-  // device only
+  // same kind where there are enough); 正解 or not, and the next (the block on the stairs a press away, 階段で見る: taken
+  // out at the user's call, 2026-12-18). The score, this device only
   var ts7Q = null;
   var TS7_QUIZ = LS_PREFIX + "tsumiQuiz";
   function ts7Score() { try { const v = JSON.parse(lsGet(TS7_QUIZ) || "{}"); return { right: num(v.right), all: num(v.all) }; } catch { return { right: 0, all: 0 }; } }
@@ -30882,8 +30874,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         if (ok && tsumiGeo?.nekoAt) petNeko();
       } }, c))),
       done ? el("p", { class: "ts7-said", role: "status" }, q.picked === q.right ? "正解！ よくおぼえていましたね" : `ざんねん。正解は「${q.right}」でした`) : null,
-      done ? el("div", { class: "ts7-quiz-go" }, el("button", { type: "button", class: "link-btn", onclick: () => tsGoBlock(q.key) }, "階段で見る"),
-        el("button", { type: "button", class: "link-btn", onclick: () => { ts7Q = ts7NewQ(); renderTs7Quiz(); $("ts7Quiz").querySelector(".ts7-choice")?.focus(); } }, "次の問題")) : null,
+      // (階段で見る, the block asked about on the stairs: taken out at the user's call, 2026-12-18, tools/REMOVED.md)
+      done ? el("div", { class: "ts7-quiz-go" }, el("button", { type: "button", class: "link-btn", onclick: () => { ts7Q = ts7NewQ(); renderTs7Quiz(); $("ts7Quiz").querySelector(".ts7-choice")?.focus(); } }, "次の問題")) : null,
       s.all ? el("p", { class: "sub" }, `これまで ${fmtN(s.all)} 問のうち ${fmtN(s.right)} 問正解`) : null);
   }
 

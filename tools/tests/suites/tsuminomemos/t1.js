@@ -1,10 +1,11 @@
 // つみかさね (the user's call, 2026-12-16, 「記念のブロックとごほうびの行を消して」): 記念のブロック taken out with what it
 // did: the list in the gear (its rows of ごほうび too), the small star on the stairs and the ★ words in a block's tip. A
 // meal (made up: its kind's first, はじめての食事の記録 before) and a ごほうび given before (made up): the tip without ★
-// nor its words; no star on the stairs (its gold not drawn); the gear without 記念のブロック nor the ごほうび. Kept: この年の
-// 記念 on the year page (はじめての食事の記録, without the ごほうび), a row of it pressed going to its block; 節目's gold dot
-// on the 100th and its 「100 こ目の節目」; the promises with the account. Light, dark, 320 wide; nothing out sideways. No
-// errors; the real notification server never asked
+// nor its words; no star on the stairs (its gold not drawn); the gear without 記念のブロック nor the ごほうび. Kept: the
+// 100th's 「100 こ目の節目」; the promises with the account. (この年の記念 on the year page and 節目's gold dot, kept here
+// before: taken out too at the user's call, 2026-12-18, 「10、11、12をお願い」: the year page without it, no more gold on the
+// stairs with 100 than with 99.) Light, dark, 320 wide; nothing out sideways. No errors; the real notification server
+// never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -41,15 +42,12 @@ async function run(b, name, opts) {
   await p.click("#tsumiSettings"); await wait(p, 900);
   const s = await p.evaluate(() => ({ els: ["tsumiMemos", "tsumiMemoHead"].filter((id) => document.getElementById(id)), text: document.getElementById("tsumiGroup").innerText }));
   ok(!s.els.length && !/記念のブロック|ごほうび|例のごほうび|はじめての食事の記録/.test(s.text), `${name}: the gear without 記念のブロック nor the ごほうび`, s.els);
-  // the year page: この年の記念 kept, without the ごほうび
+  // the year page: (この年の記念: taken out, 2026-12-18) none of it, no ごほうび
   await p.locator("#tsumiYears button").first().click(); await wait(p, 900);
   const y = await p.evaluate(() => ({ shown: !document.getElementById("sec-tsumiyear").hidden, text: document.getElementById("sec-tsumiyear").innerText.replace(/\s+/g, " "),
-    rows: [...document.querySelectorAll("#sec-tsumiyear .ty-memos li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()) }));
-  ok(y.shown && y.text.includes("この年の記念") && y.rows.some((r) => r.includes("はじめての食事の記録")) && !y.text.includes("ごほうび") && !y.text.includes("例のごほうび"), `${name}: この年の記念 kept (はじめての食事の記録), without the ごほうび`, y.rows);
+    memos: !!document.querySelector("#sec-tsumiyear .ty-memos") }));
+  ok(y.shown && !y.text.includes("この年の記念") && !y.memos && !y.text.includes("はじめての食事の記録") && !y.text.includes("ごほうび") && !y.text.includes("例のごほうび"), `${name}: (taken out, 2026-12-18) no この年の記念 on the year page, no ごほうび`, y.text.slice(0, 200));
   const w2 = await wide(p);
-  await p.locator("#sec-tsumiyear .ty-memos button", { hasText: "はじめての食事の記録" }).click(); await wait(p, 900);
-  const back = await p.evaluate(() => ({ tsumi: !document.getElementById("sec-tsumi").hidden, open: !!document.querySelector("dialog[open]"), tip: document.getElementById("tsumiTip").innerText.replace(/\s+/g, " ").trim() }));
-  ok(back.tsumi && !back.open && back.tip.startsWith("食事"), `${name}: a row of it pressed: to its block`, back);
   // the promise kept with the account
   const rw = await p.evaluate((P) => (JSON.parse(localStorage.getItem(P + "settings") || "[]").find((x) => x.id === "tsumiRewards")?.items || []).map((r) => r.text), P);
   ok(rw.join() === "例のごほうび", `${name}: the promise kept with the account`, rw);
@@ -62,7 +60,7 @@ async function run(b, name, opts) {
   await run(b, "light", {});
   await run(b, "dark", { colorScheme: "dark" });
   await run(b, "320", { viewport: { width: 320, height: 700 } });
-  // 節目: the 100th's gold dot and 「100 こ目の節目」 kept (more gold than with 99)
+  // 節目: 「100 こ目の節目」 kept; (its gold dot: taken out, 2026-12-18) no more gold than with 99
   const n = {};
   for (const k of [99, 100]) {
     const p = await device(b, {});
@@ -71,7 +69,7 @@ async function run(b, name, opts) {
     ok(!p.errs.length && !p.real.length, `${k}: no page errors, the real notification server never asked`, { errs: p.errs, real: p.real });
     await p.context().close();
   }
-  ok(n[100].tip.includes("100 こ目の節目") && !n[99].tip.includes("節目") && n[100].gold > n[99].gold + 3, "節目: the 100th's gold dot and 「100 こ目の節目」 kept", n);
+  ok(n[100].tip.includes("100 こ目の節目") && !n[99].tip.includes("節目") && n[100].gold <= n[99].gold + 3, "節目: 「100 こ目の節目」 kept; (taken out, 2026-12-18) no gold dot on the 100th", n);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");
   process.exit(fails ? 1 : 0);
