@@ -59,7 +59,7 @@ async function device(b, width = 393) {
   await p.locator("#todoTabs button", { hasText: "例のリスト" }).first().click(); await wait(p, 600);
   await p.click("#todoMore"); await wait(p, 400);
   m = await items(p);
-  ok(m.includes("「例のリスト」にメモを書く") && !m.some((w) => w.includes("複製")) && !GONE.some((g) => m.includes(g)), "3. 例のリスト's その他: no 複製; its メモ kept", m);
+  ok(m.length > 0 && !m.some((w) => w.includes("メモ")) && !m.some((w) => w.includes("複製")) && !GONE.some((g) => m.includes(g)), "3. 例のリスト's その他: no 複製 (no メモ: taken out, 2026-12-18)", m);
   await shut(p);
   ok((await ls(p, "todoLists")).length === 1, "3. the lists as they were");
 

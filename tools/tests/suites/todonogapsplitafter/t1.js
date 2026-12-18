@@ -1,8 +1,9 @@
 // ToDo (the user's call, 2026-12-17: 「70,71,72やって」, the pending proposals 70–72, tools/REMOVED.md): taken out, the
 // whole of each — その他's 「すき間時間でできるToDo」 and 「きょうの時間割を作る」; a row's long-press 「名前を分ける」; a row's
-// long-press 「このあとにやるToDoを追加」 and the ToDo's sheet's 「前のToDo」 (with its 「このあとにやる」). Kept: きょうやる's card's
-// 「きょうの時間割」 (the same panel), a link set before (「…」のあと, waiting under あとで, つながりで見る's いま / 待ち), and the
-// gear's ToDoの画面に出す欄's 前のToDo. Nothing out sideways at 320 wide; no errors; the real notification server never asked.
+// long-press 「このあとにやるToDoを追加」 and the ToDo's sheet's 「前のToDo」 (with its 「このあとにやる」). Kept: a link set
+// before (「…」のあと, waiting under あとで). (Taken out since, at the user's call of 2026-12-18: きょうやる's card's 「きょうの時間割」,
+// その他's つながりで見る and the gear's ToDoの画面に出す欄's 前のToDo; checked gone here.) Nothing out sideways at 320 wide;
+// no errors; the real notification server never asked.
 // The ToDos are made up
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -44,9 +45,9 @@ async function device(b, width = 393) {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. その他: no すき間時間でできるToDo, no きょうの時間割を作る; つながりで見る kept
+  // 1. その他: no すき間時間でできるToDo, no きょうの時間割を作る (つながりで見る: taken out, 2026-12-18)
   let m = await more(p);
-  ok(m.length > 0 && !GONE_MORE(m) && m.some((w) => w.startsWith("つながりで見る")), "1. その他: no すき間時間でできるToDo, no きょうの時間割を作る; つながりで見る kept", m);
+  ok(m.length > 0 && !GONE_MORE(m) && !m.some((w) => w.startsWith("つながりで見る")), "1. その他: no すき間時間でできるToDo, no きょうの時間割を作る, no つながりで見る", m);
 
   // 2. a row's long press: no 名前を分ける (a name with 、), no このあとにやるToDoを追加; 削除 kept; nothing changed
   for (const id of ["d", "a"]) {
@@ -71,27 +72,22 @@ async function device(b, width = 393) {
   ok((await title(p)) === "新しいToDo" && !(await p.$("#todoAfterNote")) && !(await sheetText(p)).includes("このあとにやる"), "4. 新しいToDo: no 「…」のあとにやります note", await sheetText(p));
   await sheetShut(p);
 
-  // 5. つながりで見る: いま and 待ち, as before
-  await p.click("#todoMore"); await wait(p, 400);
-  await p.locator("#todoMenuGroup button", { hasText: "つながりで見る" }).first().click(); await wait(p, 900);
-  const t5 = await body(p);
-  ok((await title(p)) === "つながりで見る" && t5.includes("いま例のToDo1") && t5.includes("待ち例のToDo2"), "5. つながりで見る: いま 例のToDo1, 待ち 例のToDo2", t5.slice(0, 300));
-  await sheetShut(p);
+  // 5. the link still works: 例のToDo2 waits under あとで, 「例のToDo1」のあと on its row (つながりで見る: taken out, 2026-12-18)
+  await p.click("#todoList .dayhead-btn.later"); await wait(p, 600);
+  const t5 = await p.evaluate(() => document.querySelector('#todoList [data-check="b"]')?.closest("li")?.innerText.replace(/\s+/g, "") ?? "");
+  ok(t5.includes("例のToDo2") && t5.includes("「例のToDo1」のあと"), "5. 例のToDo2 under あとで, 「例のToDo1」のあと", t5);
+  await p.click("#todoList .dayhead-btn.later"); await wait(p, 600);
 
-  // 6. きょうやる's card under きょうやるだけ: its きょうの時間割 kept, the panel opens
+  // 6. きょうやる's card under きょうやるだけ: no きょうの時間割 (taken out, 2026-12-18); 選び直す kept
   await p.locator("#tdFocusCard button", { hasText: "きょうやるだけ表示" }).click(); await wait(p, 1000);
   const c6 = await card(p);
-  ok(!!c6 && c6.includes("きょうの時間割"), "6. きょうやる's card: きょうの時間割 kept", c6);
-  await p.locator("#tdFocusCard button", { hasText: "きょうの時間割" }).click(); await wait(p, 900);
-  const t6 = await body(p);
-  ok((await title(p)) === "きょうの時間割" && t6.includes("例のToDo3"), "6. きょうの時間割: its panel, today's ToDo in it", t6.slice(0, 300));
-  await sheetShut(p);
+  ok(!!c6 && !c6.includes("きょうの時間割") && c6.includes("選び直す"), "6. きょうやる's card: no きょうの時間割; 選び直す kept", c6);
   await p.locator("#tdFocusCard button", { hasText: "すべてのToDoに戻る" }).click(); await wait(p, 800);
 
-  // 7. the gear: ToDoの画面に出す欄's 前のToDo kept
+  // 7. the gear: ToDoの画面に出す欄 has no 前のToDo (taken out, 2026-12-18); 予定 kept
   await p.click("#todoSettings"); await wait(p, 900);
   const f7 = await p.evaluate(() => [...(document.getElementById("td11FieldList")?.querySelectorAll("li label") || [])].map((x) => x.textContent));
-  ok(f7.includes("前のToDo") && f7.includes("予定"), "7. ToDoの画面に出す欄: 前のToDo kept", f7);
+  ok(!f7.includes("前のToDo") && f7.includes("予定"), "7. ToDoの画面に出す欄: no 前のToDo; 予定 kept", f7);
   ok(!p.errs.length && !p.real.length, "1–7. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 

@@ -2,8 +2,8 @@
 // named here): その他's ひな形からリストを作る (ToDo その16 ⑨: a few ready lists, one picked made as a new list with its
 // ToDos) taken out, the whole of it. その他 has no row for it, with すべて showing nor on a list's tab; できることの一覧 has no
 // ひな形からリスト. A list made from one before (大掃除 here) and its ToDos, and the other lists and ToDos, as they were.
-// Kept: その他's 予定の準備を足す and 週のふりかえり; on a list's tab 「…」にメモを書く (リストの成績, ToDoの記録 and
-// 「…」を複製する taken out, 2026-12-17); the guide's メモからサブタスク. No sideways scroll at 320 wide; no errors; the real notification server
+// Kept: その他's 予定の準備を足す and 週のふりかえり (on a list's tab 「…」にメモを書く taken out, 2026-12-18; リストの成績,
+// ToDoの記録 and 「…」を複製する, 2026-12-17); the guide's メモからサブタスク. No sideways scroll at 320 wide; no errors; the real notification server
 // never asked. (The lists and ToDos are made up)
 // (2026-12-13: できることの一覧 taken out at the user's call, tools/REMOVED.md: its checks here are gone)
 const { chromium } = require("playwright");
@@ -53,18 +53,18 @@ const KEEP = ["予定の準備を足す", "週のふりかえり"]; // (ToDoの�
   ok(KEEP.every((k) => xs.includes(k)) && !xs.includes("リストの成績") && !xs.includes("ToDoの記録"), "1. 予定の準備を足す, 週のふりかえり kept (リストの成績, ToDoの記録: taken out, 2026-12-17)", xs);
   await shut(p);
 
-  // 2. 課題's tab: no ひな形からリストを作る; 「課題」にメモを書く and 「課題」を複製する kept
+  // 2. 課題's tab: no ひな形からリストを作る (「課題」にメモを書く: taken out, 2026-12-18; 「課題」を複製する: 2026-12-17)
   await p.click('#todoTabs .td-tab[data-list="l-hw"]'); await wait(p, 600);
   xs = await more(p);
   ok(xs.length > 0 && !xs.some((x) => GONE.test(x)), "2. その他 (課題's tab): no ひな形からリストを作る", xs.filter((x) => GONE.test(x)));
-  ok(xs.includes("「課題」にメモを書く") && !xs.some((x) => x.includes("複製")) && KEEP.every((k) => xs.includes(k)), "2. 「課題」にメモを書く and the others kept (「課題」を複製する: taken out, 2026-12-17)", xs);
+  ok(!xs.some((x) => x.includes("メモ")) && !xs.some((x) => x.includes("複製")) && KEEP.every((k) => xs.includes(k)), "2. the others kept (「課題」にメモを書く: taken out, 2026-12-18; 「課題」を複製する: 2026-12-17)", xs);
   await shut(p);
 
   // 3. 大掃除's tab (a list made from one before): no row for it either; its ToDos there
   await p.click('#todoTabs .td-tab[data-list="l-clean"]'); await wait(p, 600);
   const rows = await p.evaluate(() => [...document.querySelectorAll("#todoList [data-check]")].map((x) => x.dataset.check));
   xs = await more(p);
-  ok(!xs.some((x) => GONE.test(x)) && xs.includes("「大掃除」にメモを書く") && rows.includes("d") && rows.includes("e"), "3. 大掃除's tab: no ひな形からリストを作る; its two ToDos there", { gone: xs.filter((x) => GONE.test(x)), rows });
+  ok(!xs.some((x) => GONE.test(x)) && !xs.some((x) => x.includes("メモ")) && rows.includes("d") && rows.includes("e"), "3. 大掃除's tab: no ひな形からリストを作る; its two ToDos there", { gone: xs.filter((x) => GONE.test(x)), rows });
   await shut(p);
 
   // 4. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)

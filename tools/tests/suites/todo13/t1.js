@@ -82,14 +82,15 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(more5.length > 0 && !more5.includes("ToDoの記録"), "⑤ (taken out) no ToDoの記録 in その他", more5);
   await p.keyboard.press("Escape"); await p.waitForTimeout(400);
 
-  // ---- ⑥ リストなしを整理する
+  // ---- ⑥ リストなしを整理する: taken out at the user's call (2026-12-18, tools/REMOVED.md). With ToDos with no list
+  // still to do, その他 has no such item, and they stay with no list
   const nl = await W(p, "noList");
   ok(nl.length > 3, "⑥ those with no list", nl);
-  await menu(p, `リストのないToDoを整理する（${nl.length} 件）`);
-  const first = await p.evaluate(() => document.querySelector(".td12-late-name").dataset.edit);
-  await p.locator(".td13-lists button", { hasText: "バイト" }).click(); await p.waitForTimeout(400);
-  ok((await todo(p, first)).listId === "l-job" && (await txt(p, "#tdPanelBody")).includes(`${nl.length}件のうち2件目`), "⑥ put in バイト, the next", await todo(p, first));
-  await p.click("#sheetDone"); await p.waitForTimeout(600);
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const more6 = await items(p);
+  ok(more6.length > 0 && !more6.some((x) => x.includes("リストのないToDo")) && !(await p.$(".td13-lists, .td12-late")), "⑥ (taken out) no リストのないToDoを整理する in その他", more6);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  ok(JSON.stringify(await W(p, "noList")) === JSON.stringify(nl), "⑥ (taken out) those with no list as they were");
 
   // ---- ⑦ 同じ名前のToDoをまとめる: taken out at the user's call (2026-12-13, tools/REMOVED.md). With a pair of the same
   // name still to do, その他 has no such item, and both stay

@@ -51,7 +51,7 @@ async function device(b, width = 393) {
   await p.click('#todoTabs [data-list="l1"]'); await wait(p, 600);
   m = await menu(p);
   ok(m.msg === "ToDo（買い物）" && !m.items.some((t) => t.includes("文字で送る")), "2. 買い物's その他: no 「買い物」を文字で送る", m);
-  ok(m.items.includes("「買い物」にメモを書く") && !m.items.some((t) => t.includes("複製")), "2. the list's メモ kept (複製: taken out, 2026-12-17)", m.items);
+  ok(!m.items.some((t) => t.includes("メモ")) && !m.items.some((t) => t.includes("複製")), "2. no メモ nor 複製 (taken out, 2026-12-18 and 2026-12-17)", m.items);
 
   // 3. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   await p.click('#todoTabs [data-list=""], #todoTabs .td-tab:not([data-list]):not(.add)'); await wait(p, 600); // back to ぜんぶ

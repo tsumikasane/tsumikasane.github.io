@@ -92,7 +92,7 @@ const TODOS = [
   let r = await rows(p);
   ok(r.length === 4 && ["a", "b", "c", added.id].every((id) => r.includes(id)), "only today's in the list", r);
   c = await card(p);
-  ok(c.includes("すべてのToDoに戻る") && c.includes("11月11日（水）・4 件中 0 件完了") && c.includes("選び直す") && c.includes("きょうの時間割") && !c.includes("残っています") && !c.includes("きょうも入れる") && !c.includes("ごろに終わります") && !c.includes("入りきりません"), "its head: the day, how far, 選び直す, 時間割, yesterday's (no 終わる時刻: taken off 2026-11-23)", c);
+  ok(c.includes("すべてのToDoに戻る") && c.includes("11月11日（水）・4 件中 0 件完了") && c.includes("選び直す") && !c.includes("きょうの時間割") && !c.includes("残っています") && !c.includes("きょうも入れる") && !c.includes("ごろに終わります") && !c.includes("入りきりません"), "its head: the day, how far, 選び直す, yesterday's (no 終わる時刻: taken off 2026-11-23; no きょうの時間割: taken out 2026-12-18)", c);
   // kept for the day (a reload)
   await p.reload(); await p.waitForTimeout(900);
   ok((await rows(p)).length === 4 && !(await vis(p, "#todoSearchBox")), "kept as the page opens again");

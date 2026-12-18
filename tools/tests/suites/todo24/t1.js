@@ -107,12 +107,10 @@ const saveSheet = async (p) => { await p.click("#recSave"); await p.waitForTimeo
   await p.locator("#todoMenuGroup .td24-emo-btn", { hasText: "📚" }).click(); await p.waitForTimeout(500);
   ok((await todo(p, "c")).emo === "📚" && (await txt(p, '#todoList [data-edit="c"] .td24-emo')) === "📚", "⑤ before its name on its row");
 
-  // ---- ⑥ つながりで見る
-  ok((await moreItems(p)).includes("つながりで見る（順番のあるToDo）"), "⑥ in その他");
-  await menu(p, "つながりで見る");
-  const ch = await p.evaluate(() => [...document.querySelectorAll(".td24-chain li")].map((li) => li.querySelector(".td24-link-mark").textContent + li.querySelector(".td24-link-name").textContent));
-  ok((await sheetTitle(p)) === "つながりで見る" && JSON.stringify(ch) === '["済資料を集める","いま下書き","待ち清書"]', "⑥ the run: done, now, waiting", ch);
-  await closeSheet(p);
+  // ---- ⑥ つながりで見る: taken out at the user's call (2026-12-18, tools/REMOVED.md). With a run one after another, その他
+  // has no such item; the order kept on the ToDos (after) stays
+  ok(!(await moreItems(p)).some((x) => x.includes("つながりで見る")) && !(await p.$(".td24-chain")), "⑥ (taken out) not in その他", await moreItems(p));
+  ok((await ls(p, "todos")).find((t) => t.id === "c3").after === "c2" && (await ls(p, "todos")).find((t) => t.id === "c2").after === "c1", "⑥ (taken out) the order kept on the ToDos");
 
   // ---- (⑦ 使っていないリスト・ラベル taken out at the user's call, 2026-12-18, tools/REMOVED.md: not in その他; the old list and
   // the label no ToDo has both stay)

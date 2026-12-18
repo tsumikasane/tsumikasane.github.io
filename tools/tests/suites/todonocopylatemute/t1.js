@@ -66,10 +66,10 @@ async function device(b, width = 393) {
   ok((await title(p)) === "週のふりかえり" && steps === 5 && /（\d\/5）/.test(t) && !t.includes("期限切れ"), "3. 週のふりかえり: five steps, no 期限切れを片づける", { steps, t: t.slice(0, 300) });
   await sheetShut(p);
 
-  // 4. a list's tab: its その他 has no お知らせを止める / 再開する; its メモ kept
+  // 4. a list's tab: its その他 has no お知らせを止める / 再開する (its メモ: taken out too, 2026-12-18)
   await p.click('#todoTabs [data-list="l1"]'); await wait(p, 600);
   m = await more(p);
-  ok(m.includes("「例のリスト」にメモを書く") && !GONE_MORE(m), "4. 例のリスト's その他: no お知らせを止める; its メモ kept", m);
+  ok(m.length > 0 && !m.some((w) => w.includes("メモ")) && !GONE_MORE(m), "4. 例のリスト's その他: no お知らせを止める (no メモ: taken out, 2026-12-18)", m);
 
   // 5. a list muted before: no 🔕 on its tab, no 再開する; the mute kept in the data
   const t2 = await tabTxt(p, "l2");

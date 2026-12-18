@@ -3,7 +3,7 @@
 //    the month);
 // 29 その他's 使っていないリスト・ラベル（○） and its sheet (the old lists and the labels no ToDo has, a label's 削除 there).
 // Kept: the card, its words and 見直す (opening it still marks the month, so the card goes for it); a month saved before read
-// as it was; the lists and labels themselves; a label's 削除 in the gear's ラベル; その他's つながりで見る.
+// as it was; the lists and labels themselves; a label's 削除 in the gear's ラベル (その他's つながりで見る: taken out, 2026-12-18).
 // No page errors, no real push
 process.env.URL0 = process.env.URL0 || "http://localhost:8765/";
 const { chromium } = require("playwright");
@@ -67,15 +67,12 @@ const closeSheet = async (p) => { await p.evaluate(() => ["sheetDone", "sheetCan
   await p.reload(); await wait(p, 1200);
   ok(!!(await card(p)), "2. a month saved before (2026-11) read as it was: the card again");
 
-  // 3. 29: その他 with no 使っていないリスト・ラベル; つながりで見る kept
+  // 3. 29: その他 with no 使っていないリスト・ラベル (つながりで見る: taken out at the user's call, 2026-12-18)
   await p.click("#todoMore"); await wait(p, 500);
   const xs = await menuItems(p);
   ok(!xs.some((x) => x.includes("使っていない")), "3. その他: no 使っていないリスト・ラベル", xs);
-  ok(xs.includes("つながりで見る（順番のあるToDo）"), "3. その他: つながりで見る kept", xs);
-  await p.locator("#todoMenuGroup button", { hasText: "つながりで見る" }).click(); await wait(p, 800);
-  const chain = (await p.evaluate(() => document.getElementById("tdPanelBody")?.innerText || "")).replace(/\s+/g, "");
-  ok(chain.includes("例のToDo4") && chain.includes("例のToDo5"), "3. つながりで見る opens", chain.slice(0, 80));
-  await closeSheet(p);
+  ok(xs.length > 0 && !xs.some((x) => x.includes("つながりで見る")), "3. その他: no つながりで見る (taken out, 2026-12-18)", xs);
+  await p.click("#todoMenuNo"); await wait(p, 500);
 
   // 4. the old list and the label no ToDo has, kept; the label still deleted from the gear's ラベル
   ok((await ls(p, "todoLists")).some((l) => l.id === "l1" && !l.archived) && (await ls(p, "todoLabels")).some((l) => l.id === "lb1"), "4. 例のリスト and 遊び kept");

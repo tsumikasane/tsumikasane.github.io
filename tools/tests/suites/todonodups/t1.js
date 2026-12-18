@@ -1,6 +1,6 @@
 // ToDo (the user's call, 2026-12-13: 「「同じ名前のToDoをまとめる（1）」機能を削除して」): with two ToDos still to do of
 // the same name, その他 has no 「同じ名前のToDoをまとめる（○）」, with ぜんぶ showing or on a list's tab; its other items
-// (リストのないToDoを整理する and the rest) are kept. できることの一覧 has no 同じ名前 (リストなしの整理 kept). The like
+// are kept (リストのないToDoを整理する: taken out, 2026-12-18). できることの一覧 has no 同じ名前 (リストなしの整理 kept). The like
 // 「同じ名前のまだのToDoがあります」 under a new ToDo's name is kept. The ToDos as they were. No sideways scroll at 320
 // wide; no errors; the real notification server never asked. The ToDos and list are made up
 // (2026-12-17: 「同じ名前のまだのToDoがあります（…）」 and そのToDoを開く under a new ToDo's name taken out at the user's call
@@ -46,7 +46,7 @@ async function device(b, width = 393, o = {}) {
   // 1. ぜんぶ's その他: no 同じ名前のToDoをまとめる with a pair there; the others kept
   let m = await menu(p);
   ok(noDups(m), "1. その他 (ぜんぶ): no 同じ名前のToDoをまとめる", m);
-  ok(m.some((t) => t.startsWith("リストのないToDoを整理する")), "1. その他's others kept (リストのないToDoを整理する)", m);
+  ok(m.length > 0 && !m.some((t) => t.startsWith("リストのないToDoを整理する")), "1. その他's others there (リストのないToDoを整理する: taken out, 2026-12-18)", m);
 
   // 2. a list's tab: none there either
   await p.click('#todoTabs .td-tab[data-list="l1"]'); await wait(p, 600);

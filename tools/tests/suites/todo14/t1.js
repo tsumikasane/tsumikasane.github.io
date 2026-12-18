@@ -101,19 +101,22 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   const nLists = (await W(p, "lists")).length;
   await p.click("#todoMore"); await p.waitForTimeout(300);
   const mi4 = await items(p);
-  ok(!mi4.some((x) => x.includes("複製")) && mi4.some((x) => x.includes("「持ち物」") && x.includes("メモ")), "④ (taken out) no 「持ち物」を複製する; its メモ kept", mi4);
+  ok(!mi4.some((x) => x.includes("複製")) && !mi4.some((x) => x.includes("メモ")), "④ (taken out) no 「持ち物」を複製する (its メモ: taken out too, 2026-12-18)", mi4);
   await p.click("#todoMenuNo"); await p.waitForTimeout(400);
   ok((await W(p, "lists")).length === nLists && !(await W(p, "lists")).some((l) => l.name.includes("（コピー")), "④ (taken out) the lists as they were");
 
-  // ---- ⑤ リストのメモ
+  // ---- ⑤ リストのメモ: taken out at the user's call (2026-12-18, tools/REMOVED.md). On a list's tab, その他 has no
+  // 「…」にメモを書く・のメモを書きなおす, and a memo kept on the list before is shown by nothing (the data stays)
+  await p.evaluate(({ P }) => { const k = P + "todoLists", xs = JSON.parse(localStorage.getItem(k) || "[]"); const l = xs.find((x) => x.id === "l-uni"); if (l) l.memo = "例のメモ https://example.com/portal"; localStorage.setItem(k, JSON.stringify(xs)); }, { P });
+  await p.reload(); await p.waitForTimeout(1200);
   await p.locator("#todoTabs button", { hasText: "大学" }).click(); await p.waitForTimeout(400);
-  await menu(p, "「大学」にメモを書く");
-  await p.fill(".td14-memo-in", "提出物は\nポータルから https://example.com/portal");
-  await p.click(".td14-memo-field .ask-go"); await p.waitForTimeout(500);
-  ok((await W(p, "lists")).find((l) => l.id === "l-uni").memo === "提出物は\nポータルから https://example.com/portal", "⑤ kept on the list");
-  ok(await p.isVisible("#td14ListMemo") && (await p.evaluate(() => document.querySelector("#td14ListMemo a")?.href)) === "https://example.com/portal", "⑤ over its ToDos, its link a link");
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const mi5 = await items(p);
+  ok(mi5.length > 0 && !mi5.some((x) => x.includes("メモ")), "⑤ (taken out) no 「大学」にメモを書く in その他", mi5);
+  await p.click("#todoMenuNo"); await p.waitForTimeout(400);
+  ok(!(await p.$("#td14ListMemo")) && !(await txt(p, "#sec-todo")).includes("例のメモ"), "⑤ (taken out) no memo over its ToDos");
+  ok((await W(p, "lists")).find((l) => l.id === "l-uni").memo === "例のメモ https://example.com/portal", "⑤ (taken out) the memo kept on the list");
   await p.locator("#todoTabs button", { hasText: "ぜんぶ" }).click(); await p.waitForTimeout(400);
-  ok(!(await p.isVisible("#td14ListMemo")), "⑤ not under すべて");
 
   // ---- ⑥ やった時間を足す
   await hold(p, "c"); await press(p, "やった時間を足す");

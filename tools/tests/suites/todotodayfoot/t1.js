@@ -63,7 +63,7 @@ const lum = (s) => { let m = s.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);
   await p.locator("#tdFocusCard button", { hasText: "きょうやるだけ表示" }).click(); await p.waitForTimeout(1200);
   c = await card(p); g = await geo(p); r = await rows(p);
   ok(r.sort().join() === "b,c", "③ today's alone", r);
-  ok(!!c && c.includes("すべてのToDoに戻る") && c.includes("12月9日（水）・2 件中 0 件完了") && c.includes("選び直す") && c.includes("きょうの時間割"), "③ the card: the day, how far, its buttons", c);
+  ok(!!c && c.includes("すべてのToDoに戻る") && c.includes("12月9日（水）・2 件中 0 件完了") && c.includes("選び直す") && !c.includes("きょうの時間割"), "③ the card: the day, how far, its buttons (きょうの時間割: taken out, 2026-12-18)", c);
   ok(g.y === 0 && g.order[0] === "todoList" && g.last === "tdFocusCard" && g.order[g.order.length - 1] === "tdFocusCard" && !!g.list && !!g.card && g.list.bottom <= g.card.top, "③ from the top: today's first, the card under them", g);
   ok(clear(g) && !g.parts, "③ (two of them) the card in sight as it opens, the bar at the foot put away", g);
 

@@ -77,10 +77,10 @@ async function device(b, width = 393) {
   await p.fill("#reText", "レポートを出す（第3章）"); await p.click("#recSave"); await wait(p, 800);
   ok((await ls(p, "todos")).find((t) => t.id === "a")?.text === "レポートを出す（第3章）", "3. a's name changed and saved");
 
-  // 4. a list chosen: no 最近開いたToDo; its メモ and 複製 kept
+  // 4. a list chosen: no 最近開いたToDo (its メモ: taken out, 2026-12-18; 複製: 2026-12-17)
   await p.click('#todoTabs [data-list="l1"]'); await wait(p, 600);
   m = await menu(p);
-  ok(m.msg === "ToDo（買い物）" && noRecent(m) && m.items.includes("「買い物」にメモを書く") && !m.items.some((t) => t.includes("複製")) && !m.items.includes("ToDoの記録"), "4. 買い物's その他: no 「最近開いたToDo」, its メモ kept (複製, ToDoの記録: taken out, 2026-12-17)", m);
+  ok(m.msg === "ToDo（買い物）" && noRecent(m) && !m.items.some((t) => t.includes("メモ")) && !m.items.some((t) => t.includes("複製")) && !m.items.includes("ToDoの記録"), "4. 買い物's その他: no 「最近開いたToDo」 (メモ: taken out, 2026-12-18; 複製, ToDoの記録: 2026-12-17)", m);
 
   // 5. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
   await p.click('#todoTabs [data-list=""], #todoTabs .td-tab:not([data-list]):not(.add)'); await wait(p, 600); // back to ぜんぶ
