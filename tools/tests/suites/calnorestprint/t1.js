@@ -2,8 +2,8 @@
 // (a shift made from a plan given a rest by its length) taken out with what it did, and 「この週を印刷」 (a day's 文字で送る)
 // and 「時間割を印刷」 (under the timetable) taken out. In the gear, a job not linked yet: no such switch or words, what つなぐ
 // will do right under どの予定; つなぐ: the shifts get no rest (7, 9 and 5 hours alike), autoRest set before kept as it was.
-// A day's 文字で送る: no この週を印刷, its other chips kept; the timetable: no 時間割を印刷, 時間割を文字で送る and 時間割を画像で
-// 送る kept; nothing ever printed. Dark at 320 wide: the same, nothing going out sideways. No page errors; the real
+// A day's 文字で送る: no この週を印刷, its other chips kept; the timetable: no 時間割を印刷 (時間割を文字で送る and 時間割を画像で
+// 送る taken out too, 2026-12-18; この週を画像で with them); nothing ever printed. Dark at 320 wide: the same, nothing going out sideways. No page errors; the real
 // notification server never asked. (The job, the plans and the class are made up)
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
@@ -68,13 +68,13 @@ const ttBox = (p) => p.evaluate(() => {
   await p.click('#calGrid .cal-day[aria-label^="12月16日"]'); await wait(p, 900);
   await p.click("#dayShare"); await wait(p, 500);
   const s = await shareChips(p);
-  ok(!s.chips.includes("week-print") && !s.said && ["day", "week", "free", "month", "week-image"].every((k) => s.chips.includes(k)), "4. 文字で送る: no この週を印刷; この日の予定・この週の予定・空き時間・この月の予定・この週を画像で kept", s);
+  ok(!s.chips.includes("week-print") && !s.said && ["day", "week", "free", "month"].every((k) => s.chips.includes(k)) && !s.chips.includes("week-image"), "4. 文字で送る: no この週を印刷; この日の予定・この週の予定・空き時間・この月の予定 kept (この週を画像で taken out, 2026-12-18)", s);
   await p.keyboard.press("Escape"); await wait(p, 700);
-  // 5. the timetable: no 時間割を印刷, 文字で送る and 画像で送る kept
+  // 5. the timetable: no 時間割を印刷 (文字で送る and 画像で送る taken out too, 2026-12-18)
   await p.click("#calSettings"); await wait(p, 900);
   await p.click("#calTTOpen"); await wait(p, 1000);
   const t = await ttBox(p);
-  ok(!t.print && JSON.stringify(t.kept) === '["cal8TTShare","cal15TTImg"]', "5. the timetable: no 時間割を印刷; 時間割を文字で送る・時間割を画像で送る kept", t);
+  ok(!t.print && JSON.stringify(t.kept) === '[]', "5. the timetable: no 時間割を印刷 (時間割を文字で送る・時間割を画像で送る taken out too, 2026-12-18)", t);
   ok((await p.evaluate(() => window.__printed)) === 0, "6. nothing printed");
   ok(!p.errs.length && !p.real.length, "no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
@@ -85,7 +85,7 @@ const ttBox = (p) => p.evaluate(() => {
   ok(!g.rest && g.after === "cjPreview" && !(await wide(p)), "7. dark, 320 wide: the gear without 休憩を長さから, no sideways scroll", g);
   await p.click("#calTTOpen"); await wait(p, 1000);
   const t2 = await ttBox(p);
-  ok(!t2.print && t2.kept.length === 2 && !(await wide(p)), "7. dark, 320 wide: the timetable without 時間割を印刷, no sideways scroll", t2);
+  ok(!t2.print && JSON.stringify(t2.kept) === '[]' && !(await wide(p)), "7. dark, 320 wide: the timetable without 時間割を印刷 (the two 送る taken out too, 2026-12-18), no sideways scroll", t2);
   ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

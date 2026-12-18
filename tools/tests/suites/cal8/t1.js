@@ -110,13 +110,14 @@ let b;
   await closeSheet(p);
   ok(!p.errs.length, "no error on the way", p.errs);
 
-  // ⑥ the timetable as words
+  // ⑥ the timetable as words (時間割を文字で送る): taken out at the user's call (2026-12-18, tools/REMOVED.md): no button
+  // under the timetable, nothing sent; the timetable as it was
   p = await open(makeTT());
   await p.evaluate(() => { window.__shared = null; navigator.share = (d) => { window.__shared = d; return Promise.resolve(); }; });
   await p.evaluate(() => window.__cal8.tt()); await p.waitForTimeout(800);
-  await p.click("#cal8TTShare"); await p.waitForTimeout(400);
-  const shared = await p.evaluate(() => window.__shared);
-  ok(shared && shared.title === "時間割" && shared.text.includes("月曜\n　1限 09:00〜10:30 線形代数（A101）") && shared.text.includes("水曜\n　3限 13:00〜14:30 英語") && shared.text.startsWith("時間割（10/1（木）〜2027/1/31（日））"), "⑥ the timetable as words", shared);
+  const tt6 = await p.evaluate(() => document.getElementById("calPanelBody").innerText);
+  ok(!(await p.$("#cal8TTShare, .tt-share")) && !/時間割を(文字|画像)で送る/.test(tt6) && (await p.evaluate(() => window.__shared)) === null, "⑥ (taken out) 時間割を文字で送る: not under the timetable", tt6);
+  ok(["線形代数", "英語"].every((w) => tt6.includes(w)) && !!(await p.$(".tt-card")), "⑥ the timetable kept as it was", tt6);
   ok(!p.errs.length, "no error in the timetable", p.errs);
 
   await b.close();

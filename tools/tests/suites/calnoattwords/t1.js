@@ -3,8 +3,8 @@
 // the calendar's gear), 出欠's words taken out, and 出欠 itself while no class has counts to go under it — the words alone: a
 // turn marked 出席・遅刻・欠席 in its class's plan, 休める回数 in the class's own fields and the classes' counts under 出欠 all
 // kept. In the sheet: with no class, and with a class with neither 休める回数 nor a turn marked, neither 出欠 nor any of the
-// words; 時間割を文字で送る・画像で送る・印刷 a gap apart from what is over them (時限の時刻を変える, closed or opened), not stuck
-// to it. 休める回数 3 put in: 出欠 back, over the class's counts (月1 統計学 … あと 3回 休めます), none of the words still, the card
+// words; 時間割を文字で送る・画像で送る・印刷 (a gap apart from what was over them) taken out since (印刷 2026-12-16, the other two
+// 2026-12-18): their card not there. 休める回数 3 put in: 出欠 back, over the class's counts (月1 統計学 … あと 3回 休めます), none of the words still, the card
 // under it apart from it. A past turn (12月7日（月）) opened: 出欠（12/7）, 出席・遅刻・欠席 and これまで as before; 欠席 pressed:
 // これまで's counts move on (欠席 1回・あと 2回), and the counts under 出欠 the same. After a reload, and dark at 320 wide: the
 // same, nothing in the sheet going out sideways. No page errors; the real notification server never asked. (The class's name
@@ -50,7 +50,9 @@ const sheet = (p) => p.evaluate(({ WORDS, MORE }) => {
     wide: document.documentElement.scrollWidth > innerWidth || [...body.querySelectorAll("*")].filter(shown).some((x) => { const r = x.getBoundingClientRect(); return r.right > sr.right + 0.5 || r.left < sr.left - 0.5; }) };
 }, { WORDS, MORE });
 const kept = (t) => t.open && t.title === "授業の時間割" && t.periods > 0 && t.times === "時限の時刻を変える";
-const apart = (t) => J(t.more) === J(MORE) && Number.isFinite(t.gap) && t.gap >= 8;
+// (時間割を文字で送る・画像で送る taken out at the user's call, 2026-12-18, tools/REMOVED.md: their card, a gap apart from what
+// was over it, gone; checked as gone)
+const apart = (t) => !t.more.length && t.gap === null && t.over === null;
 // the plan opened: 出欠（M/D）, the three buttons, which is pressed, and これまで
 const plan = (p) => p.evaluate(() => {
   const c = document.querySelector(".cal3-att"), seg = c ? [...c.querySelectorAll(".cal3-att-seg button")] : [];
@@ -94,12 +96,12 @@ const limit = async (p, n) => {
   await putIn(p);
   const said = await toast(p);
   t = await sheet(p);
-  ok(said.includes("月曜 1限に「統計学」を入れました") && kept(t) && !t.said.length && !t.att && apart(t) && t.over === "details.tt-times",
-    "2. a class, nothing marked: neither 出欠 nor its words; 時間割を文字で送る・画像で送る・印刷 a gap apart from 時限の時刻を変える", { said, words: t.said, att: t.att, more: t.more, over: t.over, gap: t.gap });
+  ok(said.includes("月曜 1限に「統計学」を入れました") && kept(t) && !t.said.length && !t.att && apart(t),
+    "2. a class, nothing marked: neither 出欠 nor its words; 時間割を文字で送る・画像で送る・印刷 not there (taken out)", { said, words: t.said, att: t.att, more: t.more, over: t.over, gap: t.gap });
   await times(p, true);
   const t3 = await sheet(p);
   await times(p, false);
-  ok(!t3.said.length && !t3.att && apart(t3) && t3.over === "details.tt-times", "3. 時限の時刻を変える opened: its card and 送る・印刷's card apart, not stuck together", { over: t3.over, gap: t3.gap });
+  ok(!t3.said.length && !t3.att && apart(t3), "3. 時限の時刻を変える opened: 送る・印刷's card not there (taken out)", { over: t3.over, gap: t3.gap });
 
   // 4–5. 休める回数 3: 出欠 back, over the class's counts; none of the words still; the card under it apart from it
   const lim = await limit(p, 3);
@@ -107,7 +109,7 @@ const limit = async (p, n) => {
   const row = (t.rows || [])[0] || "";
   ok(lim && t.att && t.rows?.length === 1 && row.startsWith("月1 統計学") && row.includes("出席 0回") && row.includes("欠席 0回") && row.includes("あと 3回 休めます") && !t.said.length,
     "4. 休める回数 3 (its own field kept): 出欠 back, over 月1 統計学 … あと 3回 休めます; none of the words", { lim, att: t.att, rows: t.rows, said: t.said });
-  ok(apart(t) && t.over === "ul.list.card", "5. the classes' counts and 送る・印刷's card apart, not stuck together", { over: t.over, gap: t.gap });
+  ok(apart(t) && t.att, "5. the classes' counts; 送る・印刷's card not there (taken out)", { over: t.over, gap: t.gap });
   await closeSheet(p);
 
   // 6–8. a past turn (12月7日（月）) opened: 出欠（12/7）, 出席・遅刻・欠席 and これまで as before; 欠席 pressed: the counts move on,
@@ -127,7 +129,7 @@ const limit = async (p, n) => {
   t = await sheet(p);
   const row2 = (t.rows || [])[0] || "";
   ok(t.att && t.rows?.length === 1 && row2.startsWith("月1 統計学") && row2.includes("欠席 1回") && row2.includes("あと 2回 休めます") && !t.said.length && apart(t),
-    "8. the timetable: 出欠 over 月1 統計学 … 欠席 1回・あと 2回 休めます; none of the words; 送る・印刷 apart", { rows: t.rows, said: t.said, over: t.over, gap: t.gap });
+    "8. the timetable: 出欠 over 月1 統計学 … 欠席 1回・あと 2回 休めます; none of the words; 送る・印刷 not there", { rows: t.rows, said: t.said, over: t.over, gap: t.gap });
   await closeSheet(p);
 
   // 9. after a reload: the same
@@ -143,11 +145,11 @@ const limit = async (p, n) => {
   await openTT(p);
   await putIn(p);
   t = await sheet(p);
-  ok(kept(t) && !t.att && !t.said.length && apart(t) && !t.wide, "10. dark, 320 wide, a class: neither 出欠 nor its words, 送る・印刷 apart, nothing going out sideways",
+  ok(kept(t) && !t.att && !t.said.length && apart(t) && !t.wide, "10. dark, 320 wide, a class: neither 出欠 nor its words, 送る・印刷 not there, nothing going out sideways",
     { att: t.att, said: t.said, over: t.over, gap: t.gap, wide: t.wide });
   await limit(p, 3);
   t = await sheet(p);
-  ok(t.att && ((t.rows || [])[0] || "").includes("あと 3回 休めます") && !t.said.length && apart(t) && !t.wide, "11. dark, 320 wide, 休める回数 3: 出欠 over the counts, none of the words, apart, nothing going out sideways",
+  ok(t.att && ((t.rows || [])[0] || "").includes("あと 3回 休めます") && !t.said.length && apart(t) && !t.wide, "11. dark, 320 wide, 休める回数 3: 出欠 over the counts, none of the words, 送る not there, nothing going out sideways",
     { rows: t.rows, said: t.said, over: t.over, gap: t.gap, wide: t.wide });
   errs.push(...p.errs); real.push(...p.real);
   await p.context().close();

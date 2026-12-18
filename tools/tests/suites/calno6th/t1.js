@@ -1,6 +1,6 @@
 // カレンダー (the user's call, 2026-12-09: 「授業の時間割の「6限」を削除して」): 授業の時間割 (the sheet opened from the
 // calendar's gear) runs 1限〜5限: its grid five rows (no 6限 row, none of its cells), 時限の時刻を変える five periods (no 6限
-// and its two times); and so does what is made from it: 時間割を画像で送る (no 6限 drawn), 時間割を印刷 (five rows; taken out itself, 2026-12-16), 週's 時限の
+// and its two times); and so does what is made from it: 時間割を画像で送る (no 6限 drawn; taken out itself, 2026-12-18), 時間割を印刷 (five rows; taken out itself, 2026-12-16), 週's 時限の
 // 帯 (five on a day of the term) and a class's 補講・振替 (five periods to pick). A class put in 6限 before stays, with its
 // plans (made at 6限's time, read off the sheet), and 6限 shows while it is there (its own 補講 at 6限); この授業を消す: 6限
 // gone. One in Saturday's 6限 with 土曜日も使う off doesn't bring it back (kept), 土曜日も使う on shows it. After a reload, and
@@ -38,8 +38,9 @@ const sheet = (p) => p.evaluate(() => {
 const five = (t, cols) => t.open && t.title === "授業の時間割" && J(t.nums) === J(NUMS(5)) && t.cells === 5 * cols && t.p6 === 0 && J(t.times) === J(FIVE) && t.fields === 10 && !t.six;
 const sixOn = (t, cols) => t.open && J(t.nums) === J(NUMS(6)) && t.cells === 6 * cols && t.p6 === cols && J(t.times) === J(SIX) && t.fields === 12;
 const putIn = async (p, wd, per, name) => { await p.click(`#tt-${wd}-${per}`); await wait(p, 300); await p.fill("#ttName", name); await p.click("#ttSave"); await wait(p, 900); };
-// 時間割を画像で送る: the words drawn on the picture (kept as it is made into a file)
-const picture = async (p) => { await p.evaluate(() => { window.__pic = undefined; }); await p.click("#cal15TTImg"); await wait(p, 900); return p.evaluate(() => window.__pic ?? null); };
+// 時間割を画像で送る (taken out at the user's call, 2026-12-18, tools/REMOVED.md): neither it nor 時間割を文字で送る under
+// the timetable
+const noPicture = (p) => p.evaluate(() => !document.querySelector("#cal15TTImg, #cal8TTShare, .tt-share") && !/時間割を(画像|文字)で送る/.test(document.getElementById("calPanelBody").innerText));
 // a class's turn opened from the month (its day, then the class in the day's list): 補講・振替's periods and the one picked
 const makeup = async (p, md, name) => {
   await p.evaluate((d) => [...document.querySelectorAll(".cal-day")].find((x) => (x.getAttribute("aria-label") || "").startsWith(d)).click(), md); await wait(p, 800);
@@ -84,10 +85,8 @@ async function device(b, data = {}, o = {}) {
   const k2 = await kept(p);
   ok(five(t, 5) && J(t.has) === J(["tt-1-1:統計学"]) && five(t2, 5) && !t2.wide && k2.length === 1 && k2[0].endsWith(":1-1"), "2. 統計学 put in (月曜 1限): the same, 時限の時刻を変える opened too", { t, t2, kept: k2 });
 
-  // 3. 時間割を画像で送る: 1限〜5限 drawn with 統計学, no 6限
-  const pic = await picture(p);
-  ok(Array.isArray(pic) && FIVE.every((x) => pic.includes(x)) && !pic.includes("6限") && pic.some((x) => x.startsWith("統計学")), "3. 時間割を画像で送る: 1限〜5限 drawn with 統計学, no 6限",
-    pic && pic.filter((x) => /限$|統計学/.test(x)));
+  // 3. 時間割を画像で送る: taken out (2026-12-18), with 時間割を文字で送る
+  ok(await noPicture(p), "3. 時間割を画像で送る・文字で送る: taken out (2026-12-18)");
 
   // 4. 時間割を印刷: taken out at the user's call (2026-12-16, tools/REMOVED.md; calnorestprint): not under the timetable
   ok(await p.evaluate(() => !document.getElementById("cal18TTPrint") && !/時間割を印刷/.test(document.getElementById("daySheet").innerText)), "4. 時間割を印刷: taken out (2026-12-16)");

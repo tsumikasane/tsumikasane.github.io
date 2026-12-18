@@ -4108,7 +4108,7 @@ ul.td-week > li.none { color: var(--muted); }
 .tt-edit form.add { background: transparent; }
 .tt-edit-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 0 var(--space-2) 14px; }
 .tt-times { margin-top: 12px; }
-.tt-share { margin-top: 12px; } /* (送る・印刷, apart from the card over it: 出欠's words, once between them, taken out 2026-12-09) */
+/* (.tt-share, the card of 時間割を文字で送る・画像で送る: taken out with them at the user's call, 2026-12-18, tools/REMOVED.md) */
 .tt-times summary { padding: 10px var(--space-2); color: var(--accent); font-weight: 600; cursor: pointer; }
 .tt-time { display: flex; align-items: center; gap: 6px; }
 .tt-time input { flex: 1 1 0; min-width: 0; }
@@ -25072,7 +25072,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月18日 13:18"; // adffadfb (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月18日 14:29"; // 83b78aa7 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -32308,9 +32308,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // はじまり's card right under the sheet's name, as 新しい予定's form is)
     setChildren($("calPanelBody"),
       ttForm(recRow("学期のはじまり", from), recRow("学期のおわり", to), el("label", { class: "flabel", for: "ttSat" }, "土曜日も使う"), el("div", { class: "ffield" }, sat), calThree ? cal3TTHolRow() : null),
-      el("div", { class: "card tt-card" }, grid), ttSel ? ttCellEditor(tt, ttSel[0], ttSel[1]) : null, times, calThree ? cal3AttSummary(tt) : null, cal8TTShare(tt)); // (カレンダー その3 ③⑧, その8 ⑥)
+      el("div", { class: "card tt-card" }, grid), ttSel ? ttCellEditor(tt, ttSel[0], ttSel[1]) : null, times, calThree ? cal3AttSummary(tt) : null); // (カレンダー その3 ③⑧; その8 ⑥ 時間割を文字で送る taken out, 2026-12-18)
     cal12TT(); // (カレンダー その12 ④ いまの授業・次の授業)
-    cal15TT(); // (カレンダー その15 ⑩ 時間割を画像で)
+    // (カレンダー その15 ⑩ 時間割を画像で送る: taken out at the user's call, 2026-12-18, tools/REMOVED.md)
     cal16TT(); // (カレンダー その16 ⑧ 単位の合計)
     // (カレンダー その18 ⑤ 時間割を印刷: taken out, 2026-12-16)
     if (keep && $(keep)) $(keep).focus();
@@ -33472,31 +33472,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     v.append(svgEl("use", { href: "#lc-" + x[0] }));
     return v;
   }
-  // a sprite's Lucide icon on a canvas (the week's picture, ⑨): its parts read off the symbol as Path2D, at x, y (its top
-  // left), size across, 2 wide round lines in color
-  function lcDraw(g, name, x, y, size, color) {
-    const sym = document.getElementById("lc-" + name);
-    if (!sym || typeof Path2D !== "function") return false;
-    g.save(); g.translate(x, y); g.scale(size / 24, size / 24);
-    g.strokeStyle = color; g.fillStyle = color; g.lineWidth = 2; g.lineCap = "round"; g.lineJoin = "round";
-    for (const n of sym.children) {
-      const a = (q) => Number(n.getAttribute(q) || 0), tag = n.tagName.toLowerCase();
-      const path = tag === "path" ? new Path2D(n.getAttribute("d") || "") : new Path2D();
-      if (tag === "circle") path.arc(a("cx"), a("cy"), a("r"), 0, Math.PI * 2);
-      else if (tag === "ellipse") path.ellipse(a("cx"), a("cy"), a("rx"), a("ry"), 0, 0, Math.PI * 2);
-      else if (tag === "rect") { if (a("rx") && path.roundRect) path.roundRect(a("x"), a("y"), a("width"), a("height"), a("rx")); else path.rect(a("x"), a("y"), a("width"), a("height")); }
-      else if (tag === "line") { path.moveTo(a("x1"), a("y1")); path.lineTo(a("x2"), a("y2")); }
-      else if (tag === "polyline" || tag === "polygon") {
-        const pts = (n.getAttribute("points") || "").trim().split(/[\s,]+/).map(Number);
-        for (let i = 0; i + 1 < pts.length; i += 2) { if (i) path.lineTo(pts[i], pts[i + 1]); else path.moveTo(pts[i], pts[i + 1]); }
-        if (tag === "polygon") path.closePath();
-      }
-      if (n.getAttribute("fill") === "currentColor") g.fill(path);
-      g.stroke(path);
-    }
-    g.restore();
-    return true;
-  }
+  // (lcDraw, a sprite's Lucide icon on a canvas: drawn with by the week's picture (その9 ⑨) alone, taken out with it,
+  // 2026-12-18)
   function cal7MarkOf(e) { return calSeven && typeof e?.mark === "string" && CAL7_MARKS.includes(e.mark) ? e.mark : ""; }
   for (const f of ["plan", "ed"]) {
     const box = el("div", { class: "cal7-marks", id: f + "Marks", role: "group", "aria-labelledby": f + "MarkLabel", "data-v": "" },
@@ -33572,21 +33549,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // 2026-12-03, tools/REMOVED.md, with its words with no labels (「ラベルを作ると、ラベルごとに1週間の時間の目安を決められ
   // ます。」); the 目安 put in stay with the calendar's settings (labelGoals) as they were)
 
-  // ⑥ 時間割を文字で送る: under the timetable, the classes by weekday with their times and rooms, and the term
-  function cal8TTText(tt) {
-    const lines = [`時間割（${fmtDay(tt.from)}〜${fmtDay(tt.to)}）`];
-    for (const wd of tt.sat ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5]) {
-      const xs = tt.items.filter((x) => x.wd === wd).sort((a, b) => a.p - b.p);
-      if (!xs.length) continue;
-      lines.push(`${WD[wd]}曜`);
-      for (const x of xs) { const p = tt.periods[x.p - 1]; lines.push(`　${x.p}限 ${p ? `${p.from}〜${p.to} ` : ""}${x.name}${x.room ? `（${x.room}）` : ""}`); }
-    }
-    return lines.join("\n");
-  }
-  function cal8TTShare(tt) {
-    if (!calEight || !tt.items.length) return null;
-    return el("div", { class: "card tt-share" }, el("button", { type: "button", class: "link-btn sheet-row", id: "cal8TTShare", onclick: () => calShare("時間割", cal8TTText(ttGet())) }, "時間割を文字で送る"));
-  }
+  // (⑥ 時間割を文字で送る: under the timetable, the classes by weekday with their times and rooms, and the term, sent as
+  // words: taken out at the user's call, 2026-12-18, tools/REMOVED.md, with 時間割を画像で送る (その15 ⑩) under it. The
+  // timetable stays as it was)
 
   // ⑦ キーボード (a computer's). The calendar's page, nothing open over it and no field in use: N 新しい予定, / 探す, ← → 前・
   // 次, T きょう, M W D 月・週・1日 (Y 年 taken out with it, 2026-11-24; 日 as 週's 1日, 2026-11-27), ? the list
@@ -33802,51 +33767,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // 予定, 戻す): taken out with the day's よく使う at the user's call, 2026-12-09, tools/REMOVED.md. Those left out stay in
   // the calendar's settings as they were (oftenHide), unused. 整理, in the new plan's よく使う, went with it, 2026-11-18)
 
-  // ⑨ この週を画像で (文字で送る): the week of the day open as a picture (each day its plans and shifts, in their labels'
-  // colours), to send or keep
-  function cal9Color(v) { const s = el("span", { style: `color: ${v}` }); document.body.append(s); const c = getComputedStyle(s).color; s.remove(); return c; }
-  function cal9WeekCanvas(d) {
-    const ws = weekStart(), first = addDays(d, -((parseYmd(d).getDay() - ws + 7) % 7)), last = addDays(first, 6), hidden = calHidden(), tb = turnsByDay(first, last), sb = shiftsByDay(first, last);
-    const days = Array.from({ length: 7 }, (_, i) => addDays(first, i)).map((x) => ({ d: x, lines: [
-      ...(tb.get(x) || []).filter((t) => onCalendar(t.e, hidden) && !t.e.cand && !cal4Cx(t.e, t.start)).map((t) => ({ k: turnTime(t), w: `${turnTimeText(t)}  ${cal4Name(t)}`, c: labelHue(labelOf(t.e)), m: calFour ? cal7MarkOf(t.e) : "" })),
-      ...(sb.get(x) || []).filter((p) => p.first).map((p) => ({ k: p.x.start, w: `${shiftText(p.x)}  ${shiftName(p.x)}`, c: cjHue(p.x) }))].sort((a, b) => a.k.localeCompare(b.k)) }));
-    const W = 1080, P = 60, LH = 48, HH = 64, TH = 120, H = TH + days.reduce((s, x) => s + HH + Math.max(1, x.lines.length) * LH + 18, 0) + P;
-    const cv = document.createElement("canvas");
-    cv.width = W; cv.height = H;
-    const g = cv.getContext("2d"), font = (w, px) => `${w} ${px}px -apple-system, "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif`, drawn = [];
-    const say = (text, x, y, color, f) => { g.fillStyle = color; g.font = f; g.fillText(text, x, y); drawn.push(text); };
-    g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H);
-    say(`${fmtMD(first)}〜${fmtMD(last)}の予定`, P, 84, "#1c1c1e", font(700, 46));
-    let y = TH;
-    for (const x of days) {
-      const wd = parseYmd(x.d).getDay(), hol = calHolName(x.d), red = wd === 0 || !!hol;
-      g.fillStyle = "#e5e5ea"; g.fillRect(P, y, W - 2 * P, 2);
-      say(`${fmtMDW(x.d)}${hol ? "  " + hol : ""}`, P, y + 46, red ? "#d70015" : wd === 6 ? "#0040dd" : "#1c1c1e", font(700, 32));
-      y += HH;
-      if (!x.lines.length) { say("予定なし", P + 24, y + 30, "#8e8e93", font(400, 30)); y += LH; }
-      for (const l of x.lines) {
-        g.fillStyle = cal9Color(l.c); g.fillRect(P + 4, y + 6, 8, 32);
-        const at = l.m ? l.w.indexOf(l.m) : -1, ic = at < 0 ? null : cal7MarkIc(l.m); // (その7 ⑩ its mark: Lucide's icon, 2026-11-23)
-        if (!ic) say(l.w, P + 28, y + 32, "#1c1c1e", font(400, 30));
-        else {
-          const pre = l.w.slice(0, at), x0 = P + 28 + (g.font = font(400, 30), g.measureText(pre).width);
-          say(pre, P + 28, y + 32, "#1c1c1e", font(400, 30));
-          lcDraw(g, ic[0], x0 + 2, y + 7, 28, "#1c1c1e");
-          say(l.w.slice(at + l.m.length), x0 + 34, y + 32, "#1c1c1e", font(400, 30));
-        }
-        y += LH;
-      }
-      y += 18;
-    }
-    cv.drawn = drawn;
-    cv.first = first;
-    return cv;
-  }
-  async function cal9WeekImage(d) {
-    const cv = cal9WeekCanvas(d);
-    await savePicture(cv, `tsumikasane-week-${cv.first}.png`, "1週間の予定");
-  }
-  $("dayShareBox").append(el("button", { type: "button", class: "chip-btn", "data-share": "week-image", onclick: () => { $("dayShareBox").hidden = true; cal9WeekImage(calDay); } }, "この週を画像で"));
+  // (⑨ この週を画像で, in a day's 文字で送る: the week of the day open as a picture, to send or keep: taken out at the
+  // user's call, 2026-12-18, tools/REMOVED.md. 文字で送る's この日の予定・この週の予定・空き時間・この月の予定 stay)
 
   // ⑩ この日の記録: in a day's sheet (today and before), the day's 日記, 食事, 運動, 体重, 勉強 and 支出 in a line each;
   // pressed, that page on that day
@@ -34982,67 +34904,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // (⑨ 年の大事な予定 taken out with 大事な予定: the user's call, 2026-11-23, tools/REMOVED.md)
 
-  // ⑩ 時間割を画像で送る (under 文字で送る): the classes by weekday and period as a picture, each its name and room, with the
-  // periods' times and the term, to send or keep
-  // (the lines of a name in a cell, as wide as it is, the last cut short with … when there is more)
-  function cal15Wrap(g, text, w, max) {
-    const out = [];
-    let cur = "";
-    for (const ch of [...String(text)]) {
-      if (cur && g.measureText(cur + ch).width > w) {
-        out.push(cur); cur = "";
-        if (out.length === max) break;
-      }
-      cur += ch;
-    }
-    if (out.length < max) { if (cur) out.push(cur); return out; }
-    let last = out[max - 1];
-    while (last && g.measureText(last + "…").width > w) last = [...last].slice(0, -1).join("");
-    out[max - 1] = last + "…";
-    return out;
-  }
-  function cal15TTCanvas(tt) {
-    const wds = tt.sat ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5], byCell = new Map(tt.items.map((x) => [x.wd + "-" + x.p, x])), n = ttCount(tt);
-    const P = 48, PW = 124, CW = Math.floor((1080 - 2 * P - PW) / wds.length), HH = 60, RH = 132, TH = 140;
-    const W = 2 * P + PW + CW * wds.length, H = TH + HH + RH * n + P;
-    const cv = document.createElement("canvas");
-    cv.width = W; cv.height = H;
-    const g = cv.getContext("2d"), font = (w, px) => `${w} ${px}px -apple-system, "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif`, drawn = [];
-    const say = (text, x, y, color, f, align = "center") => { g.fillStyle = color; g.font = f; g.textAlign = align; g.fillText(text, x, y); drawn.push(text); };
-    g.textBaseline = "alphabetic";
-    g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H);
-    say("時間割", P, 76, "#1c1c1e", font(700, 46), "left");
-    say(`${fmtDay(tt.from)}〜${fmtDay(tt.to)}`, P, 116, "#636366", font(400, 26), "left");
-    const x0 = P + PW, y0 = TH;
-    wds.forEach((wd, i) => say(WD[wd], x0 + CW * i + CW / 2, y0 + 40, wd === 6 ? "#0040dd" : "#1c1c1e", font(700, 30)));
-    for (let p = 0; p < n; p++) {
-      const y = y0 + HH + RH * p, per = tt.periods[p] || {};
-      g.fillStyle = "#e5e5ea"; g.fillRect(P, y, W - 2 * P, 2);
-      say(`${p + 1}限`, P + PW / 2, y + 50, "#1c1c1e", font(700, 30));
-      if (isHm(per.from)) say(per.from, P + PW / 2, y + 84, "#636366", font(400, 22));
-      if (isHm(per.to)) say(`〜${per.to}`, P + PW / 2, y + 112, "#636366", font(400, 22));
-      wds.forEach((wd, i) => {
-        const x = byCell.get(wd + "-" + (p + 1));
-        if (!x) return;
-        const cx = x0 + CW * i + 5, cy = y + 8, w = CW - 10, h = RH - 14;
-        g.fillStyle = "#f3e6f6";
-        if (g.roundRect) { g.beginPath(); g.roundRect(cx, cy, w, h, 14); g.fill(); } else g.fillRect(cx, cy, w, h);
-        g.font = font(700, 26);
-        const lines = cal15Wrap(g, oneLine(x.name), w - 20, x.room ? 2 : 3);
-        lines.forEach((l, k) => say(l, cx + w / 2, cy + 40 + k * 34, "#1c1c1e", font(700, 26)));
-        if (x.room) { g.font = font(400, 21); say(cal15Wrap(g, oneLine(x.room), w - 20, 1)[0], cx + w / 2, cy + h - 18, "#636366", font(400, 21)); }
-      });
-    }
-    g.fillStyle = "#e5e5ea"; g.fillRect(P, y0 + HH + RH * n, W - 2 * P, 2);
-    cv.drawn = drawn;
-    return cv;
-  }
-  function cal15TT() {
-    if (!calFifteen) return;
-    const b = $("cal8TTShare");
-    if (!b || $("cal15TTImg")) return;
-    b.after(el("button", { type: "button", class: "link-btn sheet-row", id: "cal15TTImg", onclick: () => savePicture(cal15TTCanvas(ttGet()), `tsumikasane-timetable-${todayKey}.png`, "時間割") }, "時間割を画像で送る"));
-  }
+  // (⑩ 時間割を画像で送る, under 時間割を文字で送る: the classes by weekday and period as a picture, to send or keep: taken
+  // out with it at the user's call, 2026-12-18, tools/REMOVED.md)
   calFifteen = true;
 
   // ---------- カレンダー その16 ①〜⑩ (the user's calls, 2026-11-16): a plan held down in a day's list for its menu (①), a
@@ -38805,7 +38668,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // (⑥ 宣言カード: the goal, its 達成基準, 期限, why and how far it has got, on a card in its colour, saved as a picture
   // (「宣言カードを画像で保存」): taken out at the user's call, 2026-12-05, tools/REMOVED.md. What it drew with (goalRgb,
-  // lcDraw, the icons) stays: other places draw with them)
+  // the icons) stays: other places draw with them. lcDraw went with この週を画像で, 2026-12-18)
 
   // ⑨ しまう (g.shelf: when): an achieved goal (or one given up) put away, out of 達成's list until 「しまった目標」 is opened
   // under it; still counted in 成績表 and found by 探す

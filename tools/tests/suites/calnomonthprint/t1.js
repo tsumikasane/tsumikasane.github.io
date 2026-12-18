@@ -72,8 +72,8 @@ const sheetOpen = (p) => p.evaluate(() => document.getElementById("daySheet").op
   await p.evaluate(() => [...document.querySelectorAll(".cal-day")].find((x) => (x.getAttribute("aria-label") || "").startsWith("12月2日")).click()); await p.waitForTimeout(700);
   await p.evaluate(() => document.getElementById("dayShare").click()); await p.waitForTimeout(300);
   const chips = await p.evaluate(() => [...document.querySelectorAll("#dayShareBox [data-share]")].map((b) => b.dataset.share));
-  ok(!chips.includes("week-print") && !/この週を印刷/.test(await p.evaluate(() => document.getElementById("dayShareBox").innerText)) && chips.includes("week") && chips.includes("week-image"),
-    "8. この週を印刷: taken out too (2026-12-16); この週の予定・この週を画像で kept", chips);
+  ok(!chips.includes("week-print") && !/この週を印刷/.test(await p.evaluate(() => document.getElementById("dayShareBox").innerText)) && chips.includes("week") && !chips.includes("week-image"),
+    "8. この週を印刷: taken out too (2026-12-16); この週の予定 kept (この週を画像で taken out, 2026-12-18)", chips);
   ok(!(await p.evaluate(() => window.__prints.length || !!document.getElementById("cal8Print"))), "9. nothing printed, no paper in the page", await p.evaluate(() => window.__prints));
 
   // 10. the plans and shifts, kept as they were

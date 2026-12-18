@@ -128,13 +128,13 @@ let b;
   ok((await ev(p, "e2")).travel === 30 && e3t.travel === 15 && e3t.travelBack === 20, "⑧ the plans' 移動時間 and 帰りの移動時間 kept", e3t);
   await closeSheet(p);
 
-  // ⑩ the timetable as a picture
+  // ⑩ the timetable as a picture (時間割を画像で送る): taken out with 時間割を文字で送る at the user's call (2026-12-18,
+  // tools/REMOVED.md): neither under the timetable, nothing to draw it with; the timetable as it was
   await p.evaluate(() => window.__cal15.tt()); await p.waitForTimeout(800);
-  ok((await txt(p, "#cal15TTImg")) === "時間割を画像で送る", "⑩ under 文字で送る");
-  const drawn = await p.evaluate(() => window.__cal15.ttDrawn());
-  ok(["時間割", "10/1（木）〜2027/2/10（水）", "月", "金", "1限", "線形代数", "A101", "B202"].every((w) => drawn.includes(w)) && drawn.some((w) => w.startsWith("英語")), "⑩ drawn", drawn);
-  const [img] = await Promise.all([p.waitForEvent("download", { timeout: 5000 }), p.click("#cal15TTImg")]);
-  ok(img.suggestedFilename() === "tsumikasane-timetable-2026-11-16.png", "⑩ saved", img.suggestedFilename());
+  const sheet10 = await txt(p, "#calPanelBody");
+  ok(!(await p.$("#cal15TTImg, #cal8TTShare, .tt-share")) && !/時間割を(画像|文字)で送る/.test(sheet10), "⑩ (taken out) 時間割を画像で送る・文字で送る: not under the timetable", sheet10);
+  ok((await p.evaluate(() => window.__cal15.ttDrawn())) === null, "⑩ (taken out) nothing to draw the picture with");
+  ok(["線形代数", "英語"].every((w) => sheet10.includes(w)) && !!(await p.$(".tt-card")), "⑩ the timetable kept as it was", sheet10);
   ok(!p.errs.length, "no error on the way", p.errs);
 
   // ① none for a turn called off or a 仮 plan

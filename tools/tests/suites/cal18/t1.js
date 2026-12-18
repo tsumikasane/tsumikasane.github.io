@@ -129,10 +129,10 @@ let b;
   await closeSheet(p);
 
   // ⑤ 時間割を印刷: taken out at the user's call (2026-12-16, tools/REMOVED.md; calnorestprint): no button under the
-  // timetable, 時間割を文字で送る and 時間割を画像で送る kept
+  // timetable; 時間割を文字で送る and 時間割を画像で送る taken out too (2026-12-18, calnottshare)
   await p.evaluate(() => window.__cal18.tt()); await p.waitForTimeout(800);
-  ok(await p.evaluate(() => !document.getElementById("cal18TTPrint") && !/時間割を印刷/.test(document.getElementById("daySheet").innerText) && !!document.getElementById("cal8TTShare") && !!document.getElementById("cal15TTImg")),
-    "⑤ taken out (2026-12-16): no 時間割を印刷; 文字で送る and 画像で送る kept");
+  ok(await p.evaluate(() => !document.getElementById("cal18TTPrint") && !/時間割を印刷/.test(document.getElementById("daySheet").innerText) && !document.getElementById("cal8TTShare") && !document.getElementById("cal15TTImg") && !/時間割を(文字|画像)で送る/.test(document.getElementById("daySheet").innerText)),
+    "⑤ taken out (2026-12-16): no 時間割を印刷; 文字で送る and 画像で送る taken out too (2026-12-18)");
   await closeSheet(p);
 
   ok(!p.errs.length, "no error", p.errs);

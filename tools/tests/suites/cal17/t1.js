@@ -90,8 +90,8 @@ let b;
   await p.evaluate(() => { window.__printed = null; window.print = () => { window.__printed = "printed"; }; });
   await tap(p, "#dayShare"); await p.waitForTimeout(300);
   const chips = await p.evaluate(() => [...document.querySelectorAll("#dayShareBox [data-share]")].map((b) => b.dataset.share));
-  ok(!chips.includes("week-print") && !/この週を印刷/.test(await txt(p, "#dayShareBox")) && ["day", "week", "free", "month", "week-image"].every((k) => chips.includes(k)) && (await p.evaluate(() => window.__printed)) === null,
-    "⑦ taken out (2026-12-16): no この週を印刷; the other chips kept", chips);
+  ok(!chips.includes("week-print") && !/この週を印刷/.test(await txt(p, "#dayShareBox")) && ["day", "week", "free", "month"].every((k) => chips.includes(k)) && !chips.includes("week-image") && !/この週を画像で/.test(await txt(p, "#dayShareBox")) && (await p.evaluate(() => window.__printed)) === null,
+    "⑦ taken out (2026-12-16): no この週を印刷 (nor この週を画像で, taken out 2026-12-18); the other chips kept", chips);
   await tap(p, "#dayShare"); await p.waitForTimeout(300);
 
   // ⑧ the class's other turns: those with a 回のメモ (a turn's ふりかえり, 11/2's, there too till the plan's ふりかえり was

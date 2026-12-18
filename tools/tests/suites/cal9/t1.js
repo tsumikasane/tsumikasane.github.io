@@ -117,12 +117,13 @@ let b;
   ok(JSON.stringify((await setting(p, "calendar")).oftenHide) === JSON.stringify(["ジム\u000118:00\u000119:00\u0001"]), "⑧ the one left out kept in the settings", await setting(p, "calendar"));
   await closeSheet(p);
 
-  // ⑨ the week as a picture
-  const pic = await p.evaluate(() => window.__cal9.weekCanvas("2026-11-16"));
-  ok(pic.w === 1080 && pic.h > 600 && pic.drawn.includes("11/15〜11/21の予定") && pic.drawn.includes("11月16日（月）") && pic.drawn.includes("10:00〜11:30  ゼミ") && pic.drawn.includes("09:00〜18:00  授業"), "⑨ the week drawn", pic);
+  // ⑨ the week as a picture (この週を画像で): taken out at the user's call (2026-12-18, tools/REMOVED.md): not in 文字で送る,
+  // nothing to draw it with; 文字で送る's other chips kept
+  ok((await p.evaluate(() => window.__cal9.weekCanvas("2026-11-16"))) === null, "⑨ (taken out) nothing to draw the week's picture with");
   await openDayOf(p, "11月16日");
   await p.click("#dayShare"); await p.waitForTimeout(200);
-  ok(await p.isVisible('#dayShareBox [data-share="week-image"]'), "⑨ この週を画像で in 文字で送る");
+  const chips9 = await p.evaluate(() => [...document.querySelectorAll("#dayShareBox [data-share]")].map((b) => b.dataset.share));
+  ok(!chips9.includes("week-image") && !/この週を画像で/.test(await p.evaluate(() => document.getElementById("dayShareBox").innerText)) && ["day", "week", "free", "month"].every((k) => chips9.includes(k)), "⑨ (taken out) この週を画像で: not in 文字で送る; the other chips kept", chips9);
   await closeSheet(p);
 
   ok(!p.errs.length, "no error on the way", p.errs);
