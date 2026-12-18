@@ -2,10 +2,12 @@
 // ⑥① その他's 「やったことを記録」 (it opened the new ToDo, as ＋ does);
 // ⑥② a list's しまう: 使っていないリスト・ラベル's しまう on a list's row, and ぜんぶ終えました's 「リストをしまう」;
 // ⑥③ 空いている日に入れる: on a row held, and as a left-swipe button (its choice in 左スワイプのボタン).
-// Kept: その他's other items (使っていないリスト・ラベル with how many), ＋'s new ToDo; 使っていないリスト・ラベル's rows and a
-// label's 削除 (it works); ぜんぶ終えました's words, alone, the list left out; やった時間を足す on a row held; the other swipe
-// buttons; the saved values as they were (the swipe's "free" read as なし, a list put away before still put away).
+// Kept: その他's other items, ＋'s new ToDo; a label's 削除 (it works); ぜんぶ終えました's words, alone, the list left out;
+// やった時間を足す on a row held; the other swipe buttons; the saved values as they were (the swipe's "free" read as なし, a
+// list put away before still put away).
 // (2026-12-18: the left-swipe buttons and 左スワイプのボタン taken out altogether at the user's call: 4 finds none)
+// (2026-12-18: その他's 使っていないリスト・ラベル and its sheet taken out at the user's call: 1 and 2 find it gone, the old list and
+// the unused label kept, the label deleted from the gear's ラベル)
 // No page errors, no real push
 process.env.URL0 = process.env.URL0 || "http://localhost:8765/";
 const { chromium } = require("playwright");
@@ -47,27 +49,22 @@ const closeSheet = async (p) => { await p.evaluate(() => ["sheetDone", "sheetCan
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
   await seed(p, DATA, "todo"); await wait(p, 1000);
 
-  // 1. ⑥① その他: no やったことを記録; 使っていないリスト・ラベル（2） and the others kept; ＋ still opens the new ToDo
+  // 1. ⑥① その他: no やったことを記録 (2026-12-18: nor 使っていないリスト・ラベル); ＋ still opens the new ToDo
   let xs = await more(p);
-  ok(xs.length > 1 && !xs.some((x) => x.includes("やったことを記録")), "1. その他: no 「やったことを記録」", xs);
-  ok(xs.includes("使っていないリスト・ラベル（2）"), "1. その他: 使っていないリスト・ラベル（2） kept", xs);
+  ok(xs.length >= 1 && !xs.some((x) => x.includes("やったことを記録")), "1. その他: no 「やったことを記録」", xs);
+  ok(!xs.some((x) => x.includes("使っていないリスト")), "1. その他: no 使っていないリスト・ラベル (2026-12-18)", xs);
   await menuNo(p);
   await p.click("#todoAdd"); await wait(p, 800);
   ok(await p.evaluate(() => !!document.getElementById("todoText") && document.getElementById("todoText").getClientRects().length > 0), "1. ＋: the new ToDo opens");
   await closeSheet(p);
 
-  // 2. ⑥② 使っていないリスト・ラベル: the list's row with no しまう; the label's 削除 kept, and it works
-  await more(p);
-  await p.locator("#todoMenuGroup button", { hasText: "使っていないリスト・ラベル" }).first().click(); await wait(p, 800);
-  const idle = await p.evaluate(() => {
-    const body = document.getElementById("tdPanelBody"), rows = [...(body?.querySelectorAll(".td24-idle li") || [])];
-    const row = (w) => rows.find((li) => li.innerText.includes(w));
-    return { text: (body?.innerText || "").replace(/\s+/g, ""), list: row("例のリスト2")?.querySelectorAll("button").length ?? -1,
-      label: [...(row("遊び")?.querySelectorAll("button") || [])].map((x) => x.textContent.trim()), shelve: rows.some((li) => /しまう/.test(li.innerText)) };
-  });
-  ok(idle.text.includes("例のリスト2") && idle.text.includes("完了1件") && idle.list === 0 && !idle.shelve, "2. 例のリスト2's row: kept, with no しまう", idle);
-  ok(idle.label.includes("削除"), "2. 遊び's 削除 kept", idle);
-  await p.locator(".td24-idle li", { hasText: "遊び" }).locator("button", { hasText: "削除" }).click(); await wait(p, 600);
+  // 2. ⑥② (使っていないリスト・ラベル, and so its しまう, gone altogether, 2026-12-18): the old list and the unused label kept;
+  // the label still deleted from the gear's ラベル, 例のリスト2 not put away
+  ok((await ls(p, "todoLabels")).some((l) => l.id === "lb1") && (await ls(p, "todoLists")).some((l) => l.id === "l2" && !l.archived), "2. 遊び and 例のリスト2 kept");
+  await p.click("#todoSettings"); await wait(p, 900);
+  const del = p.locator('#todoLabelList li[data-id="lb1"] button.del');
+  ok((await del.count()) === 1 && (await del.getAttribute("aria-label")) === "「遊び」を削除", "2. the gear's ラベル: 遊び with 削除", await p.evaluate(() => document.getElementById("todoLabelList")?.innerText));
+  await del.click(); await wait(p, 300); await del.click(); await wait(p, 600);
   ok(!(await ls(p, "todoLabels")).some((l) => l.id === "lb1") && !(await ls(p, "todoLists")).find((l) => l.id === "l2").archived, "2. 削除: the label gone; 例のリスト2 not put away");
   await closeSheet(p);
 

@@ -3712,7 +3712,6 @@ ul.list.td24-chain > li { gap: 10px; padding-inline-start: calc(var(--space-2) +
 .td24-link-name { flex: 1; min-width: 0; text-align: start; }
 .td24-link.done .td24-link-name { color: var(--muted); text-decoration: line-through; }
 .td24-link-due { flex: none; }
-ul.list.td24-idle > li { gap: 10px; }
 .td24-times { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: -4px; }
 .td24-times[hidden] { display: none; }
 .td24-times-head { margin-inline-end: 2px; font-size: var(--t-foot); color: var(--muted); }
@@ -4866,8 +4865,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .td5-ck-bar { display: block; height: 6px; }
 .td5-ck-bar i { background: var(--c-todo); }
 /* (⑥ 間に合うかチェック, .td5-risk*: its card 間に合わないかも and its sheet, gone with it at the user's call, 2026-12-13,
-   tools/REMOVED.md) .td5-x, the card's ×, is the other cards' too */
-.td5-x { margin-inline-start: auto; width: 32px; height: 32px; color: var(--muted); }
+   tools/REMOVED.md. .td5-x, a card's ×, gone with the last, いつかやるの見直し's, 2026-12-18) */
 /* ⑦ すっきり: a line each, the name and its 期限 (with its label and time); the rest when it is opened */
 #todoList.td5-compact > li { min-height: 44px; padding-block: 7px; }
 #todoList.td5-compact .ev-memo, #todoList.td5-compact .td-log, #todoList.td5-compact .td-steps-btn, #todoList.td5-compact .td-steps, #todoList.td5-compact .td-thumbs,
@@ -11996,7 +11994,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       td10MoreItems(item), // (その10 ④ 繰り返しのToDo; ⑤ これから届くお知らせ: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
       // (その11 ⑨ さっきの操作: taken out at the user's call, 2026-12-06, tools/REMOVED.md)
       todoTwentyFive ? td25MoreItems(item) : null, // (その25 ⑧ 来週やる)
-      todoTwentyFour ? td24MoreItems(item) : null, // (その24 ⑥ つながりで見る, ⑦ 使っていないリスト・ラベル)
+      todoTwentyFour ? td24MoreItems(item) : null, // (その24 ⑥ つながりで見る; ⑦ 使っていないリスト・ラベル: gone, 2026-12-18)
       todoTwentyThree ? td23MoreItems(item) : null, // (その23 ① 行に出すもの, ⑤ 期間で見る, ⑦ 画像で送る, ③ 見出しの順番)
       todoTwentyTwo ? td22MoreItems(item) : null, // (その22 ④ くらべて並べる; ⑦ 寄るところを地図で taken out, 2026-12-17)
       todoTwentyOne ? td21MoreItems(item) : null, // (その21 ⑥ 予算, ⑤ 古い完了; ④ お知らせを止める: gone 2026-12-17)
@@ -24956,7 +24954,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月18日 16:54"; // 6676d3bc (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月18日 17:39"; // 9b194840 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -43258,8 +43256,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const box = $("td8SomeCard"), ym = todayKey.slice(0, 7), list = td8SomeList();
     const due = !todoTab && !td4Looking() && lsJson(TD8_SOME_KEY) !== ym && list.some((t) => ymd(new Date(num(t.someAt) || num(t.createdAt) || Date.now())).slice(0, 7) < ym);
     if (!due) { box.hidden = true; box.replaceChildren(); return; }
-    setChildren(box, el("div", { class: "td-fc-head" }, el("span", { class: "td8-mark", "aria-hidden": "true" }, icon("list", 18)), el("h3", { class: "td-fc-title" }, "いつかやるの見直し"),
-        el("button", { type: "button", class: "icon-btn td5-x", "aria-label": "この月は出さない", onclick: () => { lsJsonPut(TD8_SOME_KEY, ym); td8SomeCard(); flash("「いつかやるの見直し」は、この月は出しません", () => { lsJsonPut(TD8_SOME_KEY, null); td8SomeCard(); }); } }, icon("close", 18))),
+    setChildren(box, el("div", { class: "td-fc-head" }, el("span", { class: "td8-mark", "aria-hidden": "true" }, icon("list", 18)), el("h3", { class: "td-fc-title" }, "いつかやるの見直し")),
+      // (its × この月は出さない: taken out at the user's call, 2026-12-18, tools/REMOVED.md; 見直す still marks the month)
       el("p", { class: "td-fc-text" }, el("span", { class: "phrase" }, `「いつかやる」が ${list.length} 件あります。`), el("span", { class: "phrase" }, "いま始めるものは、ありますか？")),
       el("div", { class: "td-fc-acts" }, el("button", { type: "button", class: "btn sm", "aria-haspopup": "dialog", onclick: (ev) => openTdPanel("some8", ev.detail === 0) }, "見直す")));
     box.hidden = false;
@@ -47728,32 +47726,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       }))));
   }
 
-  // ⑦ 使っていないリスト・ラベル (その他, while there are some): lists with nothing to do and nothing added or done for 30
-  // days (not 買い物リスト nor checklists), shown; labels no ToDo has, to delete. (The lists' しまう: taken out at the
-  // user's call, 2026-12-17, tools/REMOVED.md; a list put away before stays put away)
-  function td24Idle() {
-    const cut = Date.now() - 30 * 864e5, lists = [], labels = [];
-    for (const l of todoLists.items) {
-      if (!l || l.archived || l.shop || l.check || typeof l.name !== "string") continue;
-      const xs = todos.items.filter((t) => t.listId === l.id);
-      if (xs.some((t) => !t.done)) continue;
-      const last = Math.max(num(l.createdAt), ...xs.map((t) => Math.max(num(t.createdAt), num(t.doneAt))));
-      if (last < cut) lists.push({ l, n: xs.length });
-    }
-    for (const b of todoLabels.items) if (b && typeof b.name === "string" && !todos.items.some((t) => t.labelId === b.id)) labels.push(b);
-    return { lists, labels };
-  }
-  function renderTd24Idle() {
-    const { lists, labels } = td24Idle(), body = $("tdPanelBody");
-    if (!lists.length && !labels.length) { setChildren(body, el("div", { class: "card empty" }, "使っていないリスト・ラベルはありません。")); return; }
-    const ago = (x) => { const at = Math.max(num(x.l.createdAt), ...todos.items.filter((t) => t.listId === x.l.id).map((t) => Math.max(num(t.createdAt), num(t.doneAt)))); return at > 0 ? `${daysBetween(ymd(new Date(at)), todayKey)} 日前から動きなし` : "動きなし"; };
-    setChildren(body, el("p", { class: "group-foot td-panel-lead" }, "しばらく使っていないリストと、どのToDoにも付いていないラベルです。"),
-      lists.length ? [el("h3", { class: "group-head" }, "リスト（30日まだのToDoがない）"), el("ul", { class: "list card td24-idle" }, lists.map((x) => el("li", {},
-        el("span", { class: "body" }, el("span", { class: "text" }, x.l.name), el("span", { class: "sub" }, keepUnits(`${x.n ? `完了 ${x.n} 件・` : "ToDoなし・"}${ago(x)}`))))))] : null,
-      labels.length ? [el("h3", { class: "group-head" }, "ラベル（どのToDoにもない）"), el("ul", { class: "list card td24-idle" }, labels.map((b) => el("li", {},
-        el("span", { class: "body" }, el("span", { class: "text" }, b.name)),
-        el("button", { type: "button", class: "chip-btn", onclick: () => removeWithUndo(todoLabels, b.id, `ラベル「${clip(b.name, 16)}」を削除しました`) }, "削除"))))] : null);
-  }
+  // (⑦ 使っていないリスト・ラベル, その他's and its sheet: taken out at the user's call, 2026-12-18, tools/REMOVED.md. The
+  // lists and labels stay; a label is deleted in the gear's ラベル)
 
   // (⑧ 休みの日にやる・平日にやる was taken out: the user's call, 2026-11-18. A ToDo's dayType stays on it, unused)
 
@@ -47806,10 +47780,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // the panels (⑥⑦), a row's menu, その他, the guide, ④⑧ on a row, ⑤⑧ as the list is drawn, ⑤ and the rows' picker of
   // その23
-  const TD24_PANELS = { chain24: "つながりで見る", idle24: "使っていないリスト・ラベル" };
+  const TD24_PANELS = { chain24: "つながりで見る" };
   const td24PanelBase = renderTdPanel;
   renderTdPanel = function () {
-    if (todoTwentyFour && sheetEl.open && TD24_PANELS[tdPanel]) { if (tdPanel === "chain24") renderTd24Chains(); else renderTd24Idle(); return; }
+    if (todoTwentyFour && sheetEl.open && TD24_PANELS[tdPanel]) { renderTd24Chains(); return; }
     td24PanelBase();
   };
   const td24HeadBase = syncSheetHead;
@@ -47820,9 +47794,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       item(td24Emo(t) ? `絵文字（${td24Emo(t)}）` : "絵文字を付ける", () => td24EmoAsk(t))];
   }
   function td24MoreItems(item) {
-    const idle = td24Idle(), n = idle.lists.length + idle.labels.length;
-    return [td24Chains().length ? item("つながりで見る（順番のあるToDo）", () => openTdPanel("chain24", false)) : null,
-      n ? item(`使っていないリスト・ラベル（${n}）`, () => openTdPanel("idle24", false)) : null];
+    return td24Chains().length ? item("つながりで見る（順番のあるToDo）", () => openTdPanel("chain24", false)) : null;
   }
   // (its rows for できることの一覧: gone with it, 2026-12-13)
 

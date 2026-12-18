@@ -114,15 +114,10 @@ const saveSheet = async (p) => { await p.click("#recSave"); await p.waitForTimeo
   ok((await sheetTitle(p)) === "つながりで見る" && JSON.stringify(ch) === '["済資料を集める","いま下書き","待ち清書"]', "⑥ the run: done, now, waiting", ch);
   await closeSheet(p);
 
-  // ---- ⑦ 使っていないリスト・ラベル
-  ok((await moreItems(p)).includes("使っていないリスト・ラベル（2）"), "⑦ in その他, with how many", await moreItems(p));
-  await menu(p, "使っていないリスト・ラベル");
-  ok((await txt(p, "#tdPanelBody")).includes("去年のサークル") && (await txt(p, "#tdPanelBody")).includes("未使用") && !(await txt(p, "#tdPanelBody")).includes("家"), "⑦ the old list and the label no ToDo has", await txt(p, "#tdPanelBody"));
-  // (the list's しまう taken out at the user's call, 2026-12-17, tools/REMOVED.md: the row stays, with no button; the list stays out)
-  ok((await p.locator(".td24-idle li", { hasText: "去年のサークル" }).locator("button").count()) === 0 && !(await W(p, "lists")).find((l) => l.id === "l-club").archived, "⑦ no しまう on the list's row");
-  await p.locator(".td24-idle li", { hasText: "未使用" }).locator("button", { hasText: "削除" }).click(); await p.waitForTimeout(500);
-  ok(!(await W(p, "labels")).some((l) => l.id === "lb-x") && (await W(p, "labels")).some((l) => l.id === "lb-y"), "⑦ 削除 (only the unused one)");
-  await closeSheet(p);
+  // ---- (⑦ 使っていないリスト・ラベル taken out at the user's call, 2026-12-18, tools/REMOVED.md: not in その他; the old list and
+  // the label no ToDo has both stay)
+  ok(!(await moreItems(p)).some((x) => x.includes("使っていないリスト")), "⑦ gone: not in その他", await moreItems(p));
+  ok((await W(p, "lists")).some((l) => l.id === "l-club" && !l.archived) && (await W(p, "labels")).some((l) => l.id === "lb-x") && (await W(p, "labels")).some((l) => l.id === "lb-y"), "⑦ gone: the old list and both labels kept");
 
   // ---- (the guide: できることの一覧 taken out at the user's call, 2026-12-13, tools/REMOVED.md)
 
