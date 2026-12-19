@@ -1,7 +1,7 @@
 // 家計簿 (the user's call, 2026-12-14: 「「支出」の文言を表示する機能を削除して」, 数字は○にしています):
 // まとめ's 毎月の固定費, its 「1か月あたり」 line shows only the amount (「○ 円」), no 「支出 ○ 円」.
-// Kept: each 固定費's line (its name, 毎月○日, amount); 「収入 ○ 円」 when there is a 固定費 of 収入 (「○ 円・収入 ○ 円」, and
-// 「収入 ○ 円」 alone); the saved 固定費; one line, no sideways scroll; 320 wide and dark too; no errors; the real notification
+// Kept: each 固定費's line (its name, 毎月○日, amount); the 収入's amount when there is a 固定費 of 収入 (its 「収入」 word taken
+// off at the user's call, 2026-12-19, the amount then with a + as the 収入 rows: 「○ 円・+○ 円」, and 「+○ 円」 alone); the saved 固定費; one line, no sideways scroll; 320 wide and dark too; no errors; the real notification
 // server never asked.
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -58,25 +58,25 @@ const saved = (p) => p.evaluate((P) => ((JSON.parse(localStorage.getItem(P + "se
   ok(!p.errs.length && !p.real.length, "1–4. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 
-  // 5. with a 固定費 of 収入: 「1,500 円・収入 3,000 円」 (収入 kept)
+  // 5. with a 固定費 of 収入: 「1,500 円・+3,000 円」 (its 「収入」: taken off, 2026-12-19)
   p = await device(b, [...OUT, IN]);
   const a5 = await look(p);
-  ok(a5.amount === "1,500 円・収入 3,000 円" && !/支出/.test(a5.row) && a5.rows.some((r) => r.includes("例の収入") && r.includes("+3,000 円")), "5. with 収入: 「1,500 円・収入 3,000 円」", a5);
+  ok(a5.amount === "1,500 円・+3,000 円" && !/支出|収入/.test(a5.row) && a5.rows.some((r) => r.includes("例の収入") && r.includes("+3,000 円")), "5. with 収入: 「1,500 円・+3,000 円」, no 「収入」", a5);
   ok(a5.oneLine && !a5.wide, "5. one line, no sideways scroll", a5);
   ok(!p.errs.length && !p.real.length, "5. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 
-  // 6. 収入 only: 「収入 3,000 円」
+  // 6. 収入 only: 「+3,000 円」
   p = await device(b, [IN]);
   const a6 = await look(p);
-  ok(a6.amount === "収入 3,000 円" && !/支出/.test(a6.row), "6. 収入 only: 「収入 3,000 円」", a6);
+  ok(a6.amount === "+3,000 円" && !/支出|収入/.test(a6.row), "6. 収入 only: 「+3,000 円」, no 「収入」", a6);
   ok(!p.errs.length && !p.real.length, "6. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 
   // 7. 320 wide and dark: the same, one line, no sideways scroll
   p = await device(b, [...OUT, IN], { viewport: { width: 320, height: 700 }, colorScheme: "dark" });
   const a7 = await look(p), dark = await p.evaluate(() => matchMedia("(prefers-color-scheme: dark)").matches);
-  ok(dark && a7.amount === "1,500 円・収入 3,000 円" && !/支出/.test(a7.row) && a7.inside && !a7.wide, "7. 320 wide and dark: 「1,500 円・収入 3,000 円」, no sideways scroll", a7);
+  ok(dark && a7.amount === "1,500 円・+3,000 円" && !/支出|収入/.test(a7.row) && a7.inside && !a7.wide, "7. 320 wide and dark: 「1,500 円・+3,000 円」, no sideways scroll", a7);
   ok(!p.errs.length && !p.real.length, "7. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 

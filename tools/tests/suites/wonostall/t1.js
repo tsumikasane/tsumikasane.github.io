@@ -1,7 +1,7 @@
 // 運動's page (the user's call, 2026-12-17, 保留中の修正案の124, tools/REMOVED.md): 「伸び悩みの種目」 (a 筋トレ move with a weight
 // done on 2 days or more in the 4 weeks to the day shown and in the 4 before, whose best 推定1RM hadn't gone over that of the 4
 // before, with what to try) taken out, card and all. Here スクワット and ベンチプレス at the same weight in both 4 weeks (both
-// would have been in it), the day 12/17: no card, nor its words, on 運動. Kept: 推定1RM (its card, the two moves) and 自己ベスト.
+// would have been in it), the day 12/17: no card, nor its words, on 運動. Kept: 自己ベスト (推定1RM's card, kept at first, taken out 2026-12-19).
 // A すきま運動 recorded (スクワット 10): in, still no card; the records as they were. After a reload the same. 393 light and
 // 320 dark: no sideways scroll; no errors; the real notification server never asked. (All here made up)
 const { chromium } = require("playwright");
@@ -44,7 +44,7 @@ const look = (p) => p.evaluate(() => {
   const part = document.getElementById("part-workout"), rm = document.getElementById("dt5RmCard"), best = document.getElementById("woBestCard");
   const shown = (e) => !!e && !e.hidden && e.getClientRects().length > 0;
   return { shown: shown(part), text: part ? part.innerText.replace(/\s+/g, " ") : "", card: !!document.querySelector("#dt13Stall, #part-workout .dt13-stall"),
-    rm: shown(rm) ? rm.innerText.replace(/\s+/g, " ") : null, best: shown(best) ? best.innerText.replace(/\s+/g, " ") : null,
+    rm: shown(rm) ? rm.innerText.replace(/\s+/g, " ") : null, rmEl: !!document.querySelector("#dt5RmCard, .dt5-rm"), best: shown(best) ? best.innerText.replace(/\s+/g, " ") : null,
     side: document.documentElement.scrollWidth - innerWidth };
 });
 const gone = (s) => s.shown && !s.card && !GONE.test(s.text) && s.text.length > 0 && s.side <= 0;
@@ -52,7 +52,8 @@ const gone = (s) => s.shown && !s.card && !GONE.test(s.text) && s.text.length > 
 async function check(p, tag) {
   const s = await look(p);
   ok(gone(s), `${tag}: no 伸び悩みの種目 on 運動, nor its words`, { card: s.card, m: (s.text.match(GONE) || [])[0], side: s.side });
-  ok(/推定1RM/.test(s.rm || "") && /スクワット/.test(s.rm || "") && /53\.5 kg/.test(s.rm || "") && /ベンチプレス/.test(s.rm || "") && /40 kg/.test(s.rm || ""), `${tag}: 推定1RM kept (スクワット 53.5 kg, ベンチプレス 40 kg)`, s.rm);
+  // (推定1RM's card, kept here at first: taken out at the user's call, 2026-12-19, tools/REMOVED.md: none now)
+  ok(s.rm === null && !s.rmEl, `${tag}: no 推定1RM card (taken out 2026-12-19)`, s.rm);
   ok(/自己ベスト/.test(s.best || "") && /40 kg × 10 回/.test(s.best || ""), `${tag}: 自己ベスト kept`, s.best);
   return s;
 }

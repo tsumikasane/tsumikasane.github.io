@@ -39,10 +39,10 @@ async function part(p, k) { await p.evaluate(({ P, k }) => localStorage.setItem(
   await p.reload(); await p.waitForTimeout(900);
   r = await txt(p, "#dt5WoGoal");
   ok(/3 \/ 3 日/.test(r) && /今週の目標に届きました/.test(r) && /2 週続けて達成/.test(r), "⑤ 3 / 3, two weeks before too", r);
-  // ④ 推定1RM: 60 kg × 5 → 70 kg in the card; its line under 種目 as it was typed (推定1RM ○ kg・目安 …): taken out at the
-  // user's call (2026-12-17, tools/REMOVED.md)
-  r = await txt(p, "#dt5RmCard");
-  ok(/ベンチプレス/.test(r) && /70 kg/.test(r) && !/プランク/.test(r), "④ the card", r);
+  // ④ 推定1RM: its line under 種目 as it was typed (推定1RM ○ kg・目安 …): taken out at the user's call (2026-12-17,
+  // tools/REMOVED.md); its card (推定1RM（1回だけ挙げられる重さ）): taken out at the user's call (2026-12-19): none, nor its words
+  r = await p.evaluate(() => ({ card: !!document.querySelector("#dt5RmCard, .dt5-rm"), words: /1回だけ挙げられる重さ|1〜12回のセットから計算した目安/.test(document.getElementById("part-workout").innerText) }));
+  ok(!r.card && !r.words, "④ no 推定1RM card (taken out 2026-12-19)", r);
   await p.selectOption("#woType", "筋トレ"); await p.fill("#woExercise", "ベンチプレス"); await p.waitForTimeout(200);
   r = await p.evaluate(() => ({ line: !!document.querySelector("#dt5RmLine, .dt5-rm-line"), words: /推定1RM|目安 5回|10回 [\d.]+ kg/.test(document.getElementById("workoutForm").innerText) }));
   ok(!r.line && !r.words, "④ nothing under 種目 (taken out 2026-12-17)", r);

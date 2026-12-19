@@ -3,7 +3,8 @@
 // no plan added; the gear's よく使うに出さない予定 (戻す) gone with it, 日のスタンプ right under 新しい予定と
 // 表示 with no extra room (これから届く予定のお知らせ, there till then, taken out 2026-12-10). What was left out before kept in the calendar's settings as it was (another setting changed
 // too); the plans as they were. Kept: the day's 予定を追加 and きょうの記録 (right under the day's card), and the like ones:
-// the new plan's よく使う時刻 and 前と同じにする, 家計簿's よく使う. 320 wide, no sideways scroll; no errors; the real
+// the new plan's よく使う時刻 and 前と同じにする (家計簿's よく使う, kept here at first: taken out at the user's call, 2026-12-19,
+// none now). 320 wide, no sideways scroll; no errors; the real
 // notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
@@ -107,13 +108,11 @@ async function device(b, o = {}) {
   await closeSheet(p);
   ok(JSON.stringify(await ls(p, "events")) === JSON.stringify(EVENTS), "5c. nothing saved: the plans as they were");
 
-  // 6. 家計簿's よく使う kept (バス 400 円, put in twice), its look as it was
+  // 6. 家計簿's よく使う (バス 400 円, put in twice, would have been in it), kept here at first: taken out at the user's call,
+  // 2026-12-19, tools/REMOVED.md: none now
   await p.evaluate(() => { location.hash = "money"; }); await p.reload(); await wait(p, 1200);
-  const m = await p.evaluate(() => {
-    const box = document.getElementById("exOften"), chip = box?.querySelector(".chip-btn.often");
-    return { shown: !!box && !box.hidden && !!box.getClientRects().length, text: box ? box.innerText.replace(/\s+/g, " ") : null, flex: box ? getComputedStyle(box).display : null, chipH: chip ? getComputedStyle(chip).minHeight : null };
-  });
-  ok(m.shown && m.text.includes("よく使う") && m.text.includes("バス") && m.flex === "flex" && m.chipH === "36px", "6. 家計簿's よく使う there (バス), as it was", m);
+  const m = await p.evaluate(() => ({ box: !!document.getElementById("exOften"), chips: document.querySelectorAll("#moneyBook .chip-btn.often").length, words: /よく使う/.test(document.getElementById("moneyBook").innerText), book: !!document.getElementById("moneyBook")?.getClientRects().length }));
+  ok(m.book && !m.box && !m.chips && !m.words, "6. 家計簿's よく使う: none (taken out 2026-12-19)", m);
   ok(!p.errs.length && !p.real.length, "no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // 7. 320 wide: the day's sheet and the gear, no sideways scroll

@@ -2,7 +2,8 @@
 // まとめ nor in 貯金の目標's settings; いつもとくらべる (till 2 months are there) and タグごとの支出 (till a tag is written),
 // nothing but those words before, away as cards till then and back after; what stays stays (the totals under the
 // calendar, the five 大きな支出, the budget's months and 終わった ○ か月のうち, 貯金の目標を決める, the まとめ's line of how a
-// goal stands, 金額を入れると… for a goal with no amount); the records and settings as they were; no errors
+// goal stands; 金額を入れると… for a goal with no amount, kept here at first, taken out at the user's call, 2026-12-19: none
+// now); the records and settings as they were; no errors
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
 const { stepMoneyMonth } = require("../r17/moneymonth");
@@ -40,13 +41,13 @@ async function stats(b, data) {
   const bud = await txt(p, "#mo3Bud");
   ok(/^11月/.test(bud) && !bud.includes("終わった") && (await p.locator("#mo3Bud .mo3-bud-row").count()) === 1, "予算を守れた月: this month's bar alone (no month over yet)", bud);
   ok((await txt(p, "#saveList")) === "貯金の目標を決める" && (await p.locator("#saveList .link-btn").count()) === 1, "貯金の目標: 貯金の目標を決める alone", await txt(p, "#saveList"));
-  // a goal: no amount yet, its note as before; an amount and a 期限, no note (まとめ says how it stands)
+  // a goal: no amount yet, no note (its 金額を入れると…: taken out, 2026-12-19); an amount and a 期限, no note (まとめ says how it stands)
   await p.locator("#saveList .link-btn").click(); await p.waitForTimeout(600);
   await p.locator("#saveAdd").click(); await p.waitForTimeout(300);
   const fid = await p.evaluate(() => document.querySelector("#saveForms [data-save]").dataset.save);
-  ok((await txt(p, `[data-save="${fid}"] .save-when`)) === "金額を入れると、まとめに進み具合が出ます。" && await p.isVisible(`[data-save="${fid}"] .save-when`), "a goal with no amount: 金額を入れると… as before");
+  ok(!(await p.$(`[data-save="${fid}"] .save-when`)) && !(await txt(p, "#saveForms")).includes("金額を入れると"), "a goal with no amount: no 金額を入れると… (taken out 2026-12-19)");
   await p.fill(`#svName-${fid}`, "旅行"); await p.fill(`#svTarget-${fid}`, "1000000"); await p.selectOption(`#svUntil-${fid}`, "2027-12"); await p.waitForTimeout(800);
-  ok(await p.isHidden(`[data-save="${fid}"] .save-when`) && gone(await txt(p, "#saveForms")).length === 0 && !(await txt(p, "#saveForms")).includes("ずつ"), "with an amount and a 期限: no いま ○ 円（○%）・毎月 ○ 円 ずつ", await txt(p, "#saveForms"));
+  ok(!(await p.$(`[data-save="${fid}"] .save-when`)) && gone(await txt(p, "#saveForms")).length === 0 && !(await txt(p, "#saveForms")).includes("ずつ"), "with an amount and a 期限: no いま ○ 円（○%）・毎月 ○ 円 ずつ", await txt(p, "#saveForms"));
   await p.locator("#sheetDone").click(); await p.waitForTimeout(800);
   const sv = (await ls(p, "settings")).find((s) => s.id === "savings");
   ok(sv?.items.length === 1 && sv.items[0].target === 1000000 && sv.items[0].until === "2027-12", "the goal kept", sv);

@@ -119,14 +119,15 @@ const DATA = {
   await p.locator("#saveAdd").click(); await p.waitForTimeout(300);
   const fid = await p.evaluate(() => document.querySelector("#saveForms [data-save]").dataset.save);
   ok(await p.evaluate(() => document.activeElement.id.startsWith("svName-")), "⑨ a new one, its name to type");
-  ok((await txt(p, `[data-save="${fid}"] .save-when`)) === "金額を入れると、まとめに進み具合が出ます。", "⑨ no amount yet: its note as before", await txt(p, `[data-save="${fid}"] .save-when`));
+  // (no amount yet: its note 「金額を入れると、まとめに進み具合が出ます。」: taken out at the user's call, 2026-12-19, with its line)
+  ok(!(await p.$(`[data-save="${fid}"] .save-when`)) && !(await txt(p, `[data-save="${fid}"]`)).includes("金額を入れると"), "⑨ no amount yet: no note (taken out 2026-12-19)", await txt(p, `[data-save="${fid}"]`));
   await p.fill(`#svName-${fid}`, "旅行"); await p.fill(`#svTarget-${fid}`, "300000"); await p.selectOption(`#svSince-${fid}`, "2026-09"); await p.fill(`#svBase-${fid}`, "10000");
   await p.waitForTimeout(800);
   // (with an amount, its note 「いま ○ 円（○%）。」 and how it stands: taken off at the user's call, 2026-11-27,
   // tools/REMOVED.md; the まとめ's card says how it stands, below)
-  ok(await p.isHidden(`[data-save="${fid}"] .save-when`) && !(await txt(p, `[data-save="${fid}"]`)).includes("いま "), "⑨ its note: gone", await txt(p, `[data-save="${fid}"]`));
+  ok(!(await p.$(`[data-save="${fid}"] .save-when`)) && !(await txt(p, `[data-save="${fid}"]`)).includes("いま "), "⑨ its note: gone", await txt(p, `[data-save="${fid}"]`));
   await p.selectOption(`#svUntil-${fid}`, "2027-03"); await p.waitForTimeout(500);
-  ok(await p.isHidden(`[data-save="${fid}"] .save-when`) && !(await txt(p, `[data-save="${fid}"]`)).includes("ずつ"), "⑨ with 期限: still none", await txt(p, `[data-save="${fid}"]`));
+  ok(!(await p.$(`[data-save="${fid}"] .save-when`)) && !(await txt(p, `[data-save="${fid}"]`)).includes("ずつ"), "⑨ with 期限: still none", await txt(p, `[data-save="${fid}"]`));
   await p.locator("#sheetDone").click(); await p.waitForTimeout(800);
   const sv = (await ls(p, "settings")).find((s) => s.id === "savings");
   ok(sv && sv.items.length === 1 && sv.items[0].name === "旅行" && sv.items[0].target === 300000 && sv.items[0].since === "2026-09" && sv.items[0].base === 10000 && sv.items[0].until === "2027-03", "⑨ kept: " + JSON.stringify(sv?.items));

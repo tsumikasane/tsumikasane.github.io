@@ -51,17 +51,11 @@ const DATA = {
   ok(food.includes("4,200 円") && food.includes("前月より +2,400 円") && food.includes("予算 10,000 円・残り 5,800 円"), "② 食費: " + food);
   ok(party.includes("予算 3,000 円 を 1,000 円 超過") && await p.locator("#catList .cat-note.warn").count() === 1, "② 交際費 over: " + party);
   ok(beauty && beauty.includes("0 円") && beauty.includes("予算 2,000 円・残り 2,000 円"), "② 美容 with a budget, nothing spent: " + beauty);
-  // ⑤ よく使う: コンビニ昼 600 (3 times) (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back as it
-  // was kept, for what follows)
-  const often = await txt(p, "#exOften");
-  ok(often === "よく使う コンビニ昼 600 円", "⑤ よく使う: " + often);
-  const kept5 = await keep(p);
-  await p.locator("#exOften .often").first().click(); await p.waitForTimeout(500);
-  let ex = (await ls(p, "expenses")).filter((e) => e.memo === "コンビニ昼" && e.date === today);
-  ok(ex.length === 1 && ex[0].amount === 600 && ex[0].category === "食費" && ex[0].method === "qr", "⑤ one press: put in today " + JSON.stringify(ex[0]));
-  ok(await noUndo(p), "⑤ said, with no 元に戻す");
-  await putBack(p, kept5);
-  ok(!(await ls(p, "expenses")).some((e) => e.memo === "コンビニ昼" && e.date === today), "⑤ (put back as it was kept)");
+  // ⑤ よく使う (コンビニ昼 600, 3 times, would have been in it): taken out at the user's call, 2026-12-19, tools/REMOVED.md:
+  // none over the form, nor its words; the 支出 it would have drawn from kept as they were
+  const often = await p.evaluate(() => ({ box: !!document.getElementById("exOften"), chips: document.querySelectorAll("#moneyBook .ex-often, #moneyBook .chip-btn.often").length, words: /よく使う/.test(document.getElementById("moneyBook").innerText) }));
+  ok(!often.box && !often.chips && !often.words, "⑤ no よく使う (taken out 2026-12-19): " + JSON.stringify(often));
+  ok((await ls(p, "expenses")).filter((e) => e.memo === "コンビニ昼").length === 3, "⑤ the コンビニ昼 支出 kept (3)");
   // ⑤ メモ's suggestions and its fill
   const hints = await p.evaluate(() => [...document.querySelectorAll("#exMemoHints option")].map((o) => o.value));
   ok(hints.includes("シャツ") && hints.includes("定期") && hints[0] === "シャツ", "⑤ メモ's suggestions, newest first: " + hints.slice(0, 4).join(","));

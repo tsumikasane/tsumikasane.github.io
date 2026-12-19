@@ -1467,8 +1467,7 @@ button.cat-row:active { background: var(--fill-press); }
 .cat-bud { flex: none; width: 4.5em; height: 4px; border-radius: 2px; background: var(--fill-press); overflow: hidden; }
 .cat-bud i { display: block; height: 100%; background: var(--c-money); }
 .cat-bud i.over { background: var(--warn); }
-/* ⑤ よく使う, over the form */
-.ex-often { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 var(--space-2); }
+.ex-often { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 var(--space-2); } /* (家計簿's ⑤ よく使う, over the form: taken out 2026-12-19; this row, .often-head and .chip-btn.often stay for 食事's よく食べる・きのうと同じ・いつもの) */
 .often-head { font-size: var(--t-sub); color: var(--muted); }
 .chip-btn.often { min-height: 36px; }
 /* ⑥ 明細's words to look for, and what it is narrowed to */
@@ -2559,7 +2558,6 @@ a.bt17-app { text-decoration: none; }
 /* 家計簿 その2 ①〜⑩ (2026-11-13). The parts' cards apart from each other, as the page's own were before 家計簿 and バイト
    were put in parts (#moneyBook's block had them touching) */
 #moneyBook, #moneyStats, #moneyJob { display: flex; flex-direction: column; gap: var(--space-2); }
-#moneyBook .ex-often { margin: 0; }
 /* (① ひとことで追加, its field and 追加 in a row under the form, 追加 in 家計簿's orange, and what it read as under them:
    taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
 /* ② the receipt's other 費目, each a row of its own under 費目 */
@@ -5449,7 +5447,7 @@ ul.list > li.btn-row { padding: 0; }
 .dt5-key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
 /* (.dt5-rm-line: その5 ④'s line under 種目, 推定1RM ○ kg・目安…, taken out 2026-12-17) */
 .dt5-card-foot { margin: 0; padding: 4px var(--space-2) 12px; }
-.dt5-rm .num { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* (.dt5-rm: その5 ④'s card 推定1RM（1回だけ挙げられる重さ）, taken out 2026-12-19) */
 .dt5-goal-bar { flex: none; }
 .dt5-goal-ask { margin-top: 10px; }  /* (週の目標を決める, a tinted capsule: as far from the week as 月の目標を決める from its head, 2026-12-12) */
 .dt5-goal-bar i.done { background: var(--accent); }
@@ -8174,8 +8172,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         </form>
         <!-- ((家計簿 その2 ①) ひとことで追加, メモ and amount in a line put in as it is, with what it read as under it: taken
              out at the user's call, 2026-11-30, tools/REMOVED.md. The 支出 and 収入 it put in are kept as they are) -->
-        <!-- ⑤ よく使う (the user's call, 2026-11-10): what is put in again and again, put in with one press -->
-        <div class="ex-often" id="exOften" hidden></div>
+        <!-- (⑤ よく使う (the user's call, 2026-11-10), what was put in again and again put in with one press: taken out at the
+             user's call, 2026-12-19, tools/REMOVED.md. The 支出 it put in are kept as they are) -->
         <div class="card pad mo-sum-card">
           <div class="money-sum" id="moneySum"></div>
           <div class="budget-line" id="budgetLine"></div>
@@ -16321,29 +16319,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const list = [...days].sort();
     return { last: [...list].reverse().find((d) => d <= todayKey) || null, next: list.find((d) => d > todayKey) || null };
   }
-  // ⑤ よく使う (the user's call): the 支出 put in twice or more in the last half year with the same 費目, メモ, amount and way
-  // of paying, most often first (6 at most); pressed, one more on the form's day, with 元に戻す
-  function oftenList() {
-    const since = addDays(todayKey, -180), by = new Map();
-    for (const e of expenses.items) {
-      if (e.kind === "in" || e.fixed || !e.memo || e.date < since || e.date > todayKey) continue;
-      const k = [e.category, e.memo, num(e.amount), e.method || ""].join("\u0001"), x = by.get(k) || { category: e.category, memo: e.memo, amount: num(e.amount), method: e.method || "", n: 0, last: "" };
-      x.n++; if (e.date > x.last) x.last = e.date;
-      by.set(k, x);
-    }
-    return [...by.values()].filter((x) => x.n >= 2).sort((a, b) => b.n - a.n || b.last.localeCompare(a.last)).slice(0, 6);
-  }
-  function renderOften() {
-    const list = oftenList();
-    $("exOften").hidden = !list.length;
-    setChildren($("exOften"), list.length ? [el("span", { class: "often-head" }, "よく使う"),
-      ...list.map((x) => el("button", { type: "button", class: "chip-btn often", "aria-label": `${x.memo} ${fmtYen(x.amount)}（${x.category}${x.method ? "・" + payName(x.method) : ""}）を追加`, onclick: () => addOften(x) }, `${x.memo} ${fmtYen(x.amount)}`))] : null);
-  }
-  function addOften(x) {
-    const date = isDay(exDate.value) ? exDate.value : todayKey;
-    const added = mo2AddNow([{ date, kind: "out", category: x.category, amount: x.amount, memo: x.memo, ...(x.method ? { method: x.method } : {}), createdAt: Date.now() }]);
-    mo2Speak(added, `「${x.memo} ${fmtYen(x.amount)}」を${date === todayKey ? "" : fmtMD(date) + "に"}追加しました`, mo2TakeBack(added)); // (家計簿 その2 ④ 声かけ)
-  }
+  // (⑤ よく使う, the 支出 put in twice or more in the last half year with the same 費目, メモ, amount and way of paying, a
+  // button each over the form, pressed one more on the form's day: taken out at the user's call, 2026-12-19,
+  // tools/REMOVED.md. The 支出 it put in are kept as they are)
   // メモ's words of before as suggestions; one of them typed in full (or picked) with the amount still empty fills the
   // amount and 費目 of the last time (its way of paying, with the form's 支払い: taken out, 2026-11-27, tools/REMOVED.md)
   function renderMemoHints() {
@@ -16464,10 +16442,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // amount is being typed)
   let fixedSaveTimer = 0;
   // (with an amount, its words 「毎月○日に支出 ○ 円（次は ○月○日（○））」: taken out at the user's call, 2026-12-12,
-  // tools/REMOVED.md; with nothing left to say, the line is hidden, so no gap is left under the form)
-  function fixedNote(f) {
-    return num(f.amount) > 0 ? "" : "金額を入れると、決めた日に明細に入ります。";
-  }
+  // tools/REMOVED.md. Without one, its words 「金額を入れると、決めた日に明細に入ります。」: taken out at the user's call,
+  // 2026-12-19, with the line under the form; a 固定費 still goes in on its day once it has an amount)
   function renderFixedForms() {
     setChildren($("fixedForms"), fixedList().map((f) => {
       const id = (k) => `fx${k}-${f.id}`, kind = f.kind === "in" ? "in" : "out", cats = [...new Set([...exCats(kind), ...(f.category ? [f.category] : [])])];
@@ -16485,7 +16461,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           el("div", { class: "form-rows", hidden: kind === "in" }, recRow("支払い", method)),
           recRow("毎月", day),
           recRow("いつから", el("input", { type: "date", id: id("Since"), "data-f": "since", value: f.since || todayKey }))),
-        el("p", { class: "group-foot fixed-when", hidden: !fixedNote(f) }, fixedNote(f)),
         el("div", { class: "label-tools fx-drop" }, el("button", { type: "button", class: "btn tint danger", onclick: () => dropFixed(f.id) }, icon("trash", 18), el("span", {}, `「${f.name || "この固定費"}」を削除`))));
     }));
   }
@@ -16514,9 +16489,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     renderFixedForms();
     $(`fxName-${f.id}`)?.focus();
   });
-  $("fixedForms").addEventListener("input", (ev) => {
-    const box = ev.target.closest(".fixed-edit"), f = box && fixedList().find((x) => x.id === box.dataset.fixed);
-    if (f) { const w = box.querySelector(".fixed-when"), say = fixedNote(fixedFromForm(box, f)); w.textContent = say; w.hidden = !say; }
+  $("fixedForms").addEventListener("input", () => {
     clearTimeout(fixedSaveTimer); fixedSaveTimer = setTimeout(saveFixed, 600);
   });
   $("fixedForms").addEventListener("change", (ev) => {
@@ -16719,9 +16692,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return list;
   }
   // (with an amount, its words 「いま ○ 円（○%）。」 and how it stands, 「2027年12月までに、毎月 ○ 円 ずつ」 and the like:
-  // taken off at the user's call, 2026-11-27, tools/REMOVED.md; the まとめ's card says how it stands)
-  function saveNote(g) { return num(g.target) > 0 ? "" : "金額を入れると、まとめに進み具合が出ます。"; }
-  function saveNoteIn(box, g) { const w = box.querySelector(".save-when"), say = saveNote(g); setChildren(w, say); w.hidden = !say; }
+  // taken off at the user's call, 2026-11-27, tools/REMOVED.md; the まとめ's card says how it stands. Without one, its words
+  // 「金額を入れると、まとめに進み具合が出ます。」: taken off at the user's call, 2026-12-19, with the line under the form)
   function renderSaveForms() {
     setChildren($("saveForms"), saveGoals().map((g) => {
       const id = (k) => `sv${k}-${g.id}`;
@@ -16735,7 +16707,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           recRow("始める月", since),
           recRow("はじめの額", el("input", { type: "number", id: id("Base"), "data-f": "base", value: num(g.base) > 0 ? g.base : "", min: 0, max: 999999999, step: 1, inputmode: "numeric", placeholder: "0" }), { unit: "円", opt: true }),
           recRow("期限", until, { opt: true })),
-        el("p", { class: "group-foot save-when", hidden: !saveNote(g) }, saveNote(g)),
         // (its 「…」を削除 the same light red capsule as the 固定費's: the user's call, 2026-12-14)
         el("div", { class: "label-tools fx-drop" }, el("button", { type: "button", class: "btn tint danger", onclick: () => dropSaveGoal(g.id) }, icon("trash", 18), el("span", {}, `「${g.name || "この目標"}」を削除`))));
     }));
@@ -16765,20 +16736,17 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     renderSaveForms();
     $(`svName-${g.id}`)?.focus();
   });
-  $("saveForms").addEventListener("input", (ev) => {
-    const box = ev.target.closest(".fixed-edit"), g = box && saveGoals().find((x) => x.id === box.dataset.save);
-    if (g) saveNoteIn(box, saveFromForm(box, g));
+  $("saveForms").addEventListener("input", () => {
     clearTimeout(saveTimer); saveTimer = setTimeout(saveSavings, 600);
   });
-  $("saveForms").addEventListener("change", (ev) => {
-    const box = ev.target.closest(".fixed-edit"), g = box && saveGoals().find((x) => x.id === box.dataset.save);
-    if (g) saveNoteIn(box, saveFromForm(box, g));
+  $("saveForms").addEventListener("change", () => {
     clearTimeout(saveTimer); saveTimer = setTimeout(saveSavings, 300);
   });
 
   // まとめ (the user's calls, 2026-11-10): the fixed ones with what they come to a month (the month's 支出 by how it was
   // paid before them: taken out, 2026-11-30)
-  // (the 「支出」 before 1か月あたり's amount of the fixed ones: taken off at the user's call, 2026-12-14, tools/REMOVED.md)
+  // (the 「支出」 before 1か月あたり's amount of the fixed ones: taken off at the user's call, 2026-12-14, tools/REMOVED.md; the
+  // 「収入」 before its 収入's: taken off at the user's call, 2026-12-19, its amount then with a + as the 収入 rows over it have)
   function renderMoneyStats(m) {
     draw(renderTrend); draw(() => renderExCal(m)); draw(renderSavings);
     // (支払い方法ごと, each way of paying's 支出 with its bar and %, and 「カードの ○円 は、○月ごろに引き落とされる見込みです。」:
@@ -16788,7 +16756,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ...fx.map((f) => el("li", {}, el("span", { class: "chip", style: `--chip-c: ${f.kind === "in" ? "var(--accent)" : "var(--c-money)"}` }, f.category || ""),
         el("span", { class: "body" }, el("span", {}, f.name || f.category || "固定費"), el("span", { class: "sub" }, [fixedWhen(f), payName(f.method)].filter(Boolean).join("・"))),
         el("span", { class: "amount" + (f.kind === "in" ? " in" : "") }, (f.kind === "in" ? "+" : "") + fmtYen(f.amount)))),
-      el("li", { class: "fixed-sum" }, el("span", { class: "body" }, "1か月あたり"), el("span", { class: "amount" }, [sumOf("out") ? fmtYen(sumOf("out")) : null, sumOf("in") ? `収入 ${fmtYen(sumOf("in"))}` : null].filter(Boolean).join("・"))),
+      el("li", { class: "fixed-sum" }, el("span", { class: "body" }, "1か月あたり"), el("span", { class: "amount" }, [sumOf("out") ? fmtYen(sumOf("out")) : null, sumOf("in") ? `+${fmtYen(sumOf("in"))}` : null].filter(Boolean).join("・"))),
     ] : el("li", { class: "empty" }, // (its words 「家賃・スマホ代・サブスクなどを決めておくと、…」 taken off at the user's call, 2026-11-27)
       el("button", { type: "button", class: "link-btn", onclick: (ev) => openSettings(ev.detail === 0, "money", $("fixedAdd")) }, "固定費を決める")));
   }
@@ -16842,7 +16810,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       // 「給料日からの予算 …」: taken out at the user's call, 2026-11-27, tools/REMOVED.md. The bar stays, red when over)
       bl.append(el("div", { class: "bar-track" }, el("i", { class: remaining < 0 ? "over" : "", style: `width:${pct}%` })));
     } else bl.append(el("button", { type: "button", class: "link-btn", onclick: (ev) => openSettings(ev.detail === 0, "money", budgetInput) }, "月の予算を決める"));
-    renderOften(); renderMemoHints();
+    renderMemoHints(); // (renderOften, ⑤ よく使う: taken out, 2026-12-19)
     // 費目ごとの支出 (expenses only): each with its change from the month before (③), its own budget's rest (②) and, pressed,
     // 明細 narrowed to it (⑥); a 費目 with a budget shows though nothing went on it yet
     const prev = monthSummary(addMonths(viewMonth, -1)), prevBy = new Map(), catBud = bset.cats && typeof bset.cats === "object" ? bset.cats : {};
@@ -24903,7 +24871,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 12:35"; // ed83b97c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 12:52"; // 2b3d2e3d (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -52057,9 +52025,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ③ the day's 食事 as words to copy (「この日の食事を文字でコピー」 under the day's total, 区分 by 区分 with kcal and the day's
   // PFC): taken out at the user's call (2026-12-06, tools/REMOVED.md). The 食事 stay as they were
 
-  // ④ 推定1RM (Epley: 重さ × (1 + 回数 / 30)), from sets of 1〜12 回 with a weight (秒 not); the best of a move, the moves'
-  // in a card under 自己ベスト. (Its line under 種目 as it was typed, 推定1RM ○ kg・目安 5回 ○ kg・8回・10回: taken out at the
-  // user's call, 2026-12-17, tools/REMOVED.md; the card kept)
+  // ④ 推定1RM (Epley: 重さ × (1 + 回数 / 30)), from sets of 1〜12 回 with a weight (秒 not); the best of a move. (Its line under
+  // 種目 as it was typed, 推定1RM ○ kg・目安 5回 ○ kg・8回・10回: taken out at the user's call, 2026-12-17, tools/REMOVED.md;
+  // its card: taken out, 2026-12-19)
   const dt5Rm = (kg, reps) => (kg > 0 && reps >= 1 && reps <= 12 ? (reps === 1 ? kg : kg * (1 + reps / 30)) : 0);
   const dt5Half = (v) => Math.round(v * 2) / 2;
   function dt5Rms(upTo = todayKey) {
@@ -52075,19 +52043,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
     return by;
   }
-  function renderDt5RmCard() {
-    let box = $("dt5RmCard");
-    if (!box) { box = el("div", { class: "card dt5-rm", id: "dt5RmCard", hidden: true }, el("div", { class: "card-head" }, "推定1RM（1回だけ挙げられる重さ）"), el("ul", { class: "list" }), el("p", { class: "sub dt5-card-foot" })); $("woBestCard").after(box); }
-    const now = dt5Rms(), was = dt5Rms(addDays(todayKey, -30)), list = [...now.values()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
-    box.hidden = !list.length;
-    if (!list.length) return;
-    setChildren(box.querySelector("ul"), list.map((b) => {
-      const old = was.get(woKey(b.name)), up = old && b.rm - old.rm >= 0.5 ? dt5Half(b.rm - old.rm) : 0;
-      return el("li", {}, el("span", { class: "body" }, el("span", {}, b.name), el("span", { class: "sub" }, phrases([keepUnits(`${woDayWord(b.date)} ${fmtNum(b.kg)} kg × ${b.reps} 回から`), up ? `30日前より +${fmtNum(up)} kg` : null]))),
-        el("span", { class: "num" }, `${fmtNum(dt5Half(b.rm))} kg`));
-    }));
-    box.querySelector(".dt5-card-foot").textContent = "1〜12回のセットから計算した目安です。実際に1回の重さを試すときは、補助についてもらいましょう。";
-  }
+  // (Its card under 自己ベスト, 推定1RM（1回だけ挙げられる重さ） with the moves' best, ○ kg × ○ 回から, 30日前より +○ kg and
+  // its words under it: taken out at the user's call, 2026-12-19, tools/REMOVED.md. The records kept as they are; dt5Rms
+  // stays for その9 ④ 体重あたりの強さ (not named))
 
   // ⑤ 運動の週の目標 (settings woDaysGoal, with the account): the days of 運動 this week (as the calendar starts it) against
   // the goal, the week's days in a row, and the weeks in a row before this one that reached it
@@ -52167,7 +52125,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // as each part is drawn
   function renderDt5Meal() { draw(renderDt5Rank); draw(renderDt5Slots); } // (③ この日の食事を文字でコピー: taken out, 2026-12-06)
-  function renderDt5Wo() { draw(renderDt5WoGoal); draw(renderDt5RmCard); draw(renderDt5WoSettings); } // (④'s line under 種目: taken out, 2026-12-17)
+  function renderDt5Wo() { draw(renderDt5WoGoal); draw(renderDt5WoSettings); } // (④'s line under 種目: taken out, 2026-12-17; its card, 2026-12-19)
   function renderDt5Body() { draw(renderDt5Wd); draw(renderDt5Ago); }
   function renderDt5WoSettings() { const sel = $("dt5WoDays"); if (document.activeElement !== sel) sel.value = String(dt5DaysGoal()); }
   // (④'s line under 種目, drawn again as 種目 or the kind was changed: taken out with it, 2026-12-17)
@@ -52834,7 +52792,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const DT9_LEVELS = ["初心者", "初級", "中級", "上級", "エリート"];
   function renderDt9Rel() {
     let box = $("dt9Rel");
-    if (!box) { box = el("div", { class: "card dt9-rel", id: "dt9Rel", hidden: true }, el("div", { class: "card-head" }, "体重あたりの強さ"), el("ul", { class: "list" }), el("p", { class: "sub dt5-card-foot" })); ($("dt5RmCard") || $("woBestCard")).after(box); }
+    if (!box) { box = el("div", { class: "card dt9-rel", id: "dt9Rel", hidden: true }, el("div", { class: "card-head" }, "体重あたりの強さ"), el("ul", { class: "list" }), el("p", { class: "sub dt5-card-foot" })); ($("dt8Prs") || $("woBestCard")).after(box); } // (after 自己ベストの更新, as it was with その5 ④'s card between: taken out, 2026-12-19)
     const kg = bodyKgOn(todayKey), sex = bodyProfile().sex, rms = [...dt5Rms().values()], rows = [];
     for (const [re, name, m, f] of DT9_LIFTS) {
       const b = rms.filter((x) => re.test(x.name) && !/ダンベル|マシン|スミス|ブルガリアン|ゴブレット|ルーマニアン/.test(x.name)).sort((p, q) => q.rm - p.rm)[0];
@@ -61371,7 +61329,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ---------- 記録のボタン (the user's call, 2026-11-27: 「記録を確定するボタンのエフェクトについて、UI UX animation を
   // ふんだんに」, asked twice) ----------
   // The buttons that put a record in — 食事's 追加 (its screen's) and its よく食べる・きのうと同じ・いつもの, 運動's, 勉強's and
-  // からだ's 追加・記録する, 家計簿's 支出を入力する and よく使う (ひとことで追加's: taken out with it, 2026-11-30), a record's
+  // からだ's 追加・記録する, 家計簿's 支出を入力する (よく使う: taken out, 2026-12-19; ひとことで追加's, with it, 2026-11-30), a record's
   // sheet's 保存, すきま運動's — answer each
   // press and tell what came of it, as 動き's HIG would have it (with a purpose, quick and springy, never in the way):
   //  - pressed: a ripple spreads from the finger over the button
@@ -61389,7 +61347,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (todoForm: ToDo's 追加 in its sheet, which stays for the next one, the user's call, 2026-11-27; a 予定 and the day's 日記
   // land with rfxSpot, below)
   var RFX_FORMS = { mealForm: "meal", workoutForm: "workout", studyForm: "study", wtForm: "weight", wtKcalForm: "weight", exForm: "money", recForm: "", todoForm: "todo" }; // (wtKcalForm: からだ's カロリー, recorded on its own, 2026-12-07)
-  var RFX_CHIPS = [["#dt13Quick .dt13-quick-pick", "workout"], ["#mealOften .often, #mealYesterday .often, #dt4Sets .often:not(.dt4-set-make)", "meal"], ["#exOften .often", "money"]];
+  var RFX_CHIPS = [["#dt13Quick .dt13-quick-pick", "workout"], ["#mealOften .often, #mealYesterday .often, #dt4Sets .often:not(.dt4-set-make)", "meal"]];  // (家計簿's よく使う, #exOften .often: taken out, 2026-12-19)
   var RFX_SEL = Object.keys(RFX_FORMS).map((id) => `#${id} [type="submit"], [form="${id}"][type="submit"]`).concat(RFX_CHIPS.map(([q]) => q)).join(", ");
   function rfxOn() { return typeof moOn === "function" && moOn(); }
   function rfxKindOf(b) {

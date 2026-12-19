@@ -1,7 +1,7 @@
 // 家計簿's ひとことで追加 (the user's call, 2026-11-30: 「家計簿の家計簿ページの「ひとことで追加」機能を削除して」, asked
 // twice): its line (ひとことで追加 and 追加) and what it read as under it, taken out. None on 家計簿, nor anywhere on the page;
-// the form straight over よく使う. The form still puts a 支出 in, よく使う one more at a press; what ひとことで追加 put in
-// before kept in 明細. The words for a 費目 (MO2_WORDS) kept in the code; カレンダー's 費用, which read them to put it in
+// the form straight over よく使う (よく使う itself taken out at the user's call, 2026-12-19: the form straight over the card of
+// the month's totals now, no よく使う). The form still puts a 支出 in; what ひとことで追加 put in before kept in 明細. The words for a 費目 (MO2_WORDS) kept in the code; カレンダー's 費用, which read them to put it in
 // 家計簿 (病院 → 医療費, 電車 → 交通費), taken out at the user's call, 2026-12-04 (tools/REMOVED.md): no 費用 and no
 // 家計簿に入れる in those plans opened, nothing put in 家計簿, their 費用 kept; no errors
 const { chromium } = require("playwright");
@@ -34,14 +34,14 @@ const closeSheet = async (p) => { for (let i = 0; i < 4 && (await p.evaluate(() 
       attrs: [...document.querySelectorAll("*")].filter(said).map((n) => n.outerHTML.slice(0, 80)), text: document.body.innerText.includes("ひとことで追加"), cls: document.querySelectorAll(".mo2-quick, .mo2-quick-row, .mo2-quick-say").length };
   });
   ok(!gone.ids.length && !gone.attrs.length && !gone.text && !gone.cls && JSON.stringify(gone.forms) === '["exForm"]', "1. ひとことで追加: gone (its line, 追加, what it read as), 家計簿's one form the 入力", gone);
-  // 2. the form straight over よく使う (バス 400 円, put in twice)
-  const order = await p.evaluate(() => ({ next: document.getElementById("exForm").nextElementSibling?.id, often: document.getElementById("exOften").hidden ? null : document.getElementById("exOften").innerText.replace(/\s+/g, " ") }));
-  ok(order.next === "exOften" && !!order.often && order.often.includes("よく使う") && order.often.includes("バス"), "2. straight under the form: よく使う (ひとことで追加 between them before)", order);
+  // 2. the form straight over the month's totals (よく使う, there till 2026-12-19, taken out: none, バス put in twice not offered)
+  const order = await p.evaluate(() => { let nx = document.getElementById("exForm").nextElementSibling; while (nx && nx.nodeType === 1 && (nx.hidden || !nx.getClientRects().length)) nx = nx.nextElementSibling;
+    return { next: nx ? nx.id || nx.className : null, often: !!document.getElementById("exOften"), words: /よく使う/.test(document.getElementById("moneyBook").innerText) }; });
+  ok(/mo-sum-card/.test(order.next || "") && !order.often && !order.words, "2. straight under the form: the month's totals, no よく使う (taken out 2026-12-19)", order);
   await p.locator("#moneyBook").screenshot({ path: out + "/moneyquick-book.png" }).catch(() => {});
-  // 3. よく使う: one more バス at a press
-  await p.locator("#exOften .often", { hasText: "バス" }).first().click(); await p.waitForTimeout(600);
+  // 3. (よく使う, one more バス at a press: taken out, 2026-12-19) the バス put in before kept, none more
   let ex = await ls(p, "expenses");
-  ok(ex.filter((e) => e.memo === "バス" && e.amount === 400).length === 3 && ex.some((e) => e.memo === "バス" && e.date === today), "3. よく使う: バス put in once more", ex.filter((e) => e.memo === "バス"));
+  ok(ex.filter((e) => e.memo === "バス" && e.amount === 400).length === 2 && !ex.some((e) => e.memo === "バス" && e.date === today), "3. the バス put in before kept (2), none added", ex.filter((e) => e.memo === "バス"));
   // 4. the form still puts a 支出 in
   await p.fill("#exMemo", "パン"); await p.fill("#exAmount", "300"); await p.locator('#exTiles button[data-cat="食費"]').click();
   await p.click("#exGo"); await p.waitForTimeout(600);

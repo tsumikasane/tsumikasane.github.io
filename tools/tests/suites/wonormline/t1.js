@@ -2,7 +2,7 @@
 // is typed, 「推定1RM ○ kg・目安 5回 ○ kg・8回 ○ kg・10回 ○ kg」, taken out with what drew it. Here スクワット and ベンチプレス
 // done before: 筋トレ, スクワット typed: no such line, nor its words, in the form; 「同じ部位（脚）のほかの種目」 just under 種目
 // (where the line was) with its buttons, kept; one pressed puts its name in 種目, as before. 推定1RM's card (スクワット 53.5 kg)
-// kept. A 筋トレ added: in, the records from before as they were. After a reload the same. 393 light and 320 dark: no
+// kept at first; taken out at the user's call, 2026-12-19: none now. A 筋トレ added: in, the records from before as they were. After a reload the same. 393 light and 320 dark: no
 // sideways scroll; no errors; the real notification server never asked. (All here made up)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -41,7 +41,7 @@ const look = (p) => p.evaluate(() => {
   let nx = row.nextElementSibling;
   while (nx && !shown(nx)) nx = nx.nextElementSibling;
   return { form: f.innerText.replace(/\s+/g, " "), line: !!document.querySelector("#dt5RmLine, .dt5-rm-line"), next: nx ? nx.id || nx.className : null,
-    alt: shown(alt) ? alt.innerText.replace(/\s+/g, " ") : null, rm: shown(rm) ? rm.innerText.replace(/\s+/g, " ") : null, side: document.documentElement.scrollWidth - innerWidth };
+    alt: shown(alt) ? alt.innerText.replace(/\s+/g, " ") : null, rm: shown(rm) ? rm.innerText.replace(/\s+/g, " ") : null, rmEl: !!document.querySelector("#dt5RmCard, .dt5-rm"), side: document.documentElement.scrollWidth - innerWidth };
 });
 
 async function check(p, tag) {
@@ -49,7 +49,8 @@ async function check(p, tag) {
   const s = await look(p);
   ok(!s.line && !GONE.test(s.form) && s.side <= 0, `${tag}: スクワット typed: no 推定1RM line under 種目, nor its words`, { line: s.line, m: (s.form.match(GONE) || [])[0], side: s.side });
   ok(s.next === "dt12Alt" && /同じ部位（脚）のほかの種目/.test(s.alt || "") && /レッグプレス/.test(s.alt || ""), `${tag}: 同じ部位（脚）のほかの種目 kept, just under 種目`, { next: s.next, alt: s.alt });
-  ok(/推定1RM/.test(s.rm || "") && /スクワット/.test(s.rm || "") && /53\.5 kg/.test(s.rm || ""), `${tag}: 推定1RM's card kept (スクワット 53.5 kg)`, s.rm);
+  // (推定1RM's card, kept here at first: taken out at the user's call, 2026-12-19, tools/REMOVED.md: none now)
+  ok(s.rm === null && !s.rmEl, `${tag}: no 推定1RM card (taken out 2026-12-19)`, s.rm);
   return s;
 }
 
