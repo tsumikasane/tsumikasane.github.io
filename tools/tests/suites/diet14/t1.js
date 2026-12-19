@@ -28,9 +28,10 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   const page = await txt(p, "#part-meal");
   ok(!(await p.$("#dt14Reset")) && !(await p.$("#dt14Over")) && !/食べすぎのリセットプラン|食べすぎやすい日|少なめにすると戻せます|ほかの日より 1日/.test(page) && (await p.evaluate(() => Object.keys(window.__dt14)).then((k) => !k.includes("over") && !k.includes("reset"))), "② and ① gone", page);
   let r;
-  // ③ 塩分の目安
-  r = await txt(p, "#dt14Salt");
-  ok(/塩分の目安（この7日） 1日 6\.8 g 目安の 7\.5 g 未満に入っています。 多かったのは 定食（4 g × 6）・ラーメン（6 g × 2）・トースト（0\.8 g × 6）/.test(r) && /目安のわかった食事 14 \/ 21 件/.test(r), "③ the salt", r);
+  // ③ 塩分の目安: taken out with its card at the user's call (2026-12-19, tools/REMOVED.md): no card, nor its words on 食事's
+  // page; the meals it was made from kept as they were
+  r = await txt(p, "#part-meal");
+  ok(!(await p.$("#dt14Salt, .dt14-salt")) && !/塩分の目安|目安のわかった食事|多かったのは/.test(r) && r.length > 0 && (await ls(p, "meals")).length === D.meals().length && (await p.evaluate(() => !Object.keys(window.__dt14).includes("salt"))), "③ gone, the meals kept", r.slice(0, 160));
 
   // ⑥ メニューの達成率: 29% of the sets and 50% of the km each week before this one
   await part(p, "workout");
@@ -40,6 +41,9 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   // (its words under the weeks, 今週の前の○週の平均 and メニューにある種目の…くらべています。: taken out at the user's call,
   // 2026-12-10, tools/REMOVED.md)
   ok(/9\/27〜 29% 50%/.test(r) && /今週 0% 0%/.test(r) && !/今週の前の|平均|メニューにある種目|くらべています/.test(r), "⑥ said, without its words under the weeks", r);
+  // (「8週」 by its head and the key 「筋トレ（セット）・ラン（km）」 under it: taken out at the user's call, 2026-12-19,
+  // tools/REMOVED.md; the bars and the % kept)
+  ok(/^メニューの達成率 /.test(r) && !/8週|筋トレ（セット）|ラン（km）/.test(r) && !(await p.$("#dt14Menu .dt14-m-keys")), "⑥ no 「8週」 nor its key", r);
   // ⑦ 歩数の目標の見直し: taken out at the user's call (2026-12-17, tools/REMOVED.md): no card, nor its words on 運動's page;
   // 歩数 and the goal (8,000 歩, in 設定) kept as they were
   r = await p.evaluate(() => document.getElementById("part-workout")?.innerText || "");

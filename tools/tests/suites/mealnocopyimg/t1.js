@@ -21,8 +21,9 @@ const MEALS = DAYS.flatMap((d, i) => [M("b" + i, d, "朝食", "みそ汁", 40, "
 // (a run on 12/3 too: the day stays where the wheels left it)
 const WORKOUTS = [{ id: "w1", date: "2026-12-03", type: "ランニング", km: 5, minutes: 30, createdAt: T("2026-12-03", "07:00") }, { id: "w2", date: DAY, type: "ランニング", km: 5, minutes: 30, createdAt: T(DAY, "07:00") }];
 const WEIGHTS = [{ id: "2026-12-01", date: "2026-12-01", kg: 60.4, createdAt: T("2026-12-01", "07:00") }, { id: DAY, date: DAY, kg: 60, createdAt: T(DAY, "07:00") }];
-// the 食事 page's cards showing on 12/6, in order: as before, the two gone (they sat between dt12NoKcal and dt14Salt)
-const CARDS = ["mealGoalCard", "mealSlots", "mealList", "mealTotal", "dt12NoKcal", "dt14Salt", "dt17Fry", "dt16Snack", "dt15Trend", "dt13Table",
+// the 食事 page's cards showing on 12/6, in order: as before, the two gone (they sat between dt12NoKcal and dt14Salt; dt14Salt,
+// 塩分の目安, taken out itself at the user's call, 2026-12-19: test mealsaltstockgone)
+const CARDS = ["mealGoalCard", "mealSlots", "mealList", "mealTotal", "dt12NoKcal", "dt17Fry", "dt16Snack", "dt15Trend", "dt13Table",
   "dt5Rank", "dt12Swap", "dt5Slots", "dt15Kinds", "dt7MealCal", "dt9MealMonth", "dt10Split"];
 const GONE = ["この日の食事を文字でコピー", "この日の食事を画像にする"];
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
@@ -55,8 +56,8 @@ async function open(b, o = {}) {
   ok(none(t), "1. no 「この日の食事を文字でコピー」, no 「この日の食事を画像にする」, no picture's view", t);
   ok(/4 回/.test(await txt(p, "#mealTotal")) && /kcal 未入力 1 件/.test(await txt(p, "#mealTotal")), "1. the day's total as it was", await txt(p, "#mealTotal"));
   ok(J(await cards(p)) === J(CARDS), "1. the 食事 page's other cards, the same ones in the same order", await cards(p));
-  ok((await txt(p, "#dt12NoKcal summary"))?.includes("カロリーを入れ忘れた食事") && (await txt(p, "#dt14Salt .card-head"))?.includes("塩分の目安"),
-    "1. those after them (カロリーを入れ忘れた食事・塩分の目安) as they were", [await txt(p, "#dt12NoKcal summary"), await txt(p, "#dt14Salt .card-head")]);
+  ok((await txt(p, "#dt12NoKcal summary"))?.includes("カロリーを入れ忘れた食事") && (await txt(p, "#dt17Fry .card-head"))?.length > 0 && !(await p.$("#dt14Salt")),
+    "1. those after them (カロリーを入れ忘れた食事・揚げ物) as they were (塩分の目安: taken out 2026-12-19)", [await txt(p, "#dt12NoKcal summary"), await txt(p, "#dt17Fry .card-head")]);
 
   // 2. 12/3 picked on the wheels: still none
   await goDay(p, "2026-12-03", "#sec-diet"); await p.waitForTimeout(500);

@@ -43,26 +43,14 @@ const avg7 = (d) => { const xs = ws.filter((w) => w.id <= d && w.id >= D.addDays
   await seed(p, base(), "diet");
   await part(p, "meal");
 
-  // ① 作りおきの残り: カレー 2 left from 11/13 (its 4th day), one eaten (the message's 元に戻す: taken out at the user's call,
-  // 2026-12-02; put back as it was kept, for what follows), 冷凍した, another made
+  // ① 作りおきの残り: taken out with its card at the user's call (2026-12-19, tools/REMOVED.md): no card in 手作り料理's
+  // panel, nor its words (レシピで作ったら, 1人分 食べた, 冷凍した, なくなった); the 手作り料理のカロリー card kept with the
+  // レシピ; what was put in (settings mealStock, the レシピ, meals) kept as it was
   await rec(p, null, "recipe");
-  let r = await txt(p, "#dt19Stock");
-  ok(/^作りおきの残り 2 人分 カレー 1人分 350 kcal 残り 2 \/ 4 11\/13（金）に作った・作って4日目です。きょうのうちに食べるか、冷凍しましょう。 1人分 食べた 冷凍した なくなった レシピで作ったら： ＋ カレー（4 人分）$/.test(r) && (await p.locator("#dt19Stock .sub.warn").count()) === 1, "① what is left", r);
-  const slot = await p.evaluate(() => document.querySelector('input[name="mealSlot"]:checked')?.value || "朝食");
-  const kept1 = await keep(p);
-  await p.click('#dt19Stock button[aria-label="「カレー」を1人分食べた"]'); await p.waitForTimeout(400);
-  let m = (await ls(p, "meals")).filter((x) => x.text === "カレー");
-  let st = (await setting(p, "mealStock"))?.list || [];
-  ok(m.length === 1 && m[0].kcal === 350 && m[0].slot === slot && m[0].date === D.DAY && st.length === 1 && st[0].left === 1 && /残り 1 \/ 4/.test(await txt(p, "#dt19Stock")), "① one eaten", [m, st]);
-  ok(await noUndo(p), "① said, with no 元に戻す");
-  await putBack(p, kept1);
-  ok(!(await ls(p, "meals")).some((x) => x.text === "カレー") && ((await setting(p, "mealStock"))?.list || [])[0]?.left === 2 && /残り 2 \/ 4/.test(await txt(p, "#dt19Stock")), "① (put back as it was kept)", await txt(p, "#dt19Stock"));
-  await p.click('#dt19Stock button:has-text("冷凍した")'); await p.waitForTimeout(400);
-  st = (await setting(p, "mealStock"))?.list || [];
-  ok(st[0].frozen === D.DAY && /冷凍中（11\/16から）。1か月ほどが目安です。/.test(await txt(p, "#dt19Stock")) && (await p.getAttribute("#dt19Stock .dt19-st-ice", "aria-pressed")) === "true", "① 冷凍した", st);
-  await p.click('#dt19Stock button[aria-label="「カレー」を 4 人分 作った"]'); await p.waitForTimeout(400);
-  st = (await setting(p, "mealStock"))?.list || [];
-  ok(st.length === 2 && st[1].left === 4 && st[1].made === D.DAY && st[1].rid === "r1" && /^作りおきの残り 6 人分/.test(await txt(p, "#dt19Stock")), "① another made", st);
+  let r = await txt(p, "#mealRec");
+  const st0 = (await setting(p, "mealStock"))?.list || [];
+  ok(!(await p.$("#dt19Stock, .dt19-stock")) && !/作りおきの残り|レシピで作ったら|1人分 食べた|冷凍した|なくなった|冷凍中/.test(r) && await p.isVisible("#dt18Recipe") && /^手作り料理のカロリー/.test(await txt(p, "#dt18Recipe")) && (await txt(p, "#dt18Recipe")).includes("カレー")
+    && st0.length === 1 && st0[0].left === 2 && st0[0].rid === "r1" && ((await setting(p, "recipes"))?.list || []).length === 1 && (await ls(p, "meals")).length === D.meals().length, "① gone, the recipe card and what was put in kept", [r.slice(0, 200), st0]);
   await unrec(p);
   // ② 食べすぎたあとの戻り (11/2, 11/8 and 11/13 eaten over, the weights after them kept): taken out at the user's call,
   // 2026-12-17, tools/REMOVED.md, 「ふえた分の多くは…」 with it

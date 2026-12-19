@@ -1,6 +1,7 @@
 // 運動's メニューの達成率: under its 8 weeks, 「今週の前の○週の平均・筋トレ ○%・ラン ○%」 and 「メニューにある種目のセット数と、
 // ランの距離を、メニューの1週間ぶんとくらべています。」: taken out at the user's call, 2026-12-10 (the words only). The card, its
-// 8 weeks' bars and %, and its keys as they were; under the bars, the card's own padding only (no gap left); the records and
+// 8 weeks' bars and %, and its keys as they were (「8週」 by its head and the keys 「筋トレ（セット）・ラン（km）」: taken out
+// themselves at the user's call, 2026-12-19: checked gone; test mealsaltstockgone); under the bars, the card's own padding only (no gap left); the records and
 // the menu as they were, after a reload too. 320 wide and dark: the same. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -20,11 +21,11 @@ const look = (p) => p.evaluate(() => {
   if (!c || c.hidden) return null;
   const ul = c.querySelector(".dt14-m-list"), r = c.getBoundingClientRect();
   return { text: c.innerText.replace(/\s+/g, " ").trim(), rows: c.querySelectorAll(".dt14-m-list li").length, bars: c.querySelectorAll(".dt14-m-bar").length,
-    paras: c.querySelectorAll("p").length, last: c.lastElementChild === ul,
+    paras: c.querySelectorAll("p").length, last: c.lastElementChild === ul, keys: c.querySelectorAll(".dt14-m-keys").length,
     under: Math.round(r.bottom - ul.getBoundingClientRect().bottom), pad: Math.round(parseFloat(getComputedStyle(c).paddingBottom) + parseFloat(getComputedStyle(c).borderBottomWidth)),
     side: document.documentElement.scrollWidth - innerWidth };
 });
-const good = (g) => !!g && g.rows === 8 && g.bars === 16 && /^メニューの達成率 8週 筋トレ（セット） ラン（km）/.test(g.text) && /今週 100% 0%/.test(g.text) && /11\/29〜 100% 100%/.test(g.text)
+const good = (g) => !!g && g.rows === 8 && g.bars === 16 && /^メニューの達成率 /.test(g.text) && !/8週|筋トレ（セット）|ラン（km）/.test(g.text) && !g.keys && /今週 100% 0%/.test(g.text) && /11\/29〜 100% 100%/.test(g.text)
   && !WORDS.test(g.text) && !g.paras && g.last && Math.abs(g.under - g.pad) <= 1 && g.side <= 0;
 async function device(b, o = {}) {
   const p = await phone(b, new Date("2026-12-10T10:00:00+09:00"), { deviceScaleFactor: 1, ...o });
@@ -44,7 +45,7 @@ const kept = (p) => p.evaluate((P) => [JSON.parse(localStorage.getItem(P + "work
 
   // 1. the card, its weeks and keys; neither line of words under them; the card's padding only below the bars
   let g = await look(p);
-  ok(good(g), "1. メニューの達成率: 8 weeks, bars and %, keys; no words under them, no gap", g);
+  ok(good(g), "1. メニューの達成率: 8 weeks, bars and %; no 「8週」 nor keys; no words under them, no gap", g);
   // 2. the records and the menu as they were, after a reload too
   await p.reload(); await wait(p, 1300);
   g = await look(p);

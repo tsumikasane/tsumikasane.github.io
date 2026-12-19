@@ -63,11 +63,11 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   await p.selectOption("#woChartPick", "dt10run"); await p.waitForTimeout(300);
   ok(/この月 \d+ km・前の月 \d+ km/.test(await txt(p, "#woChartNote")) && (await p.locator("#woChart .wo-bar").count()) >= 3, "⑤ ランの距離（月ごと）", await txt(p, "#woChartNote"));
   // 運動の時間: no words under it (時間の書いていない筋トレは、1セット2.5分として数えています。: taken out at the user's call,
-  // 2026-12-17, tools/REMOVED.md (wominnonote)); 消費カロリー's still said
+  // 2026-12-17, tools/REMOVED.md (wominnonote)); 消費カロリー's taken out too (2026-12-19, tools/REMOVED.md)
   await p.selectOption("#woChartPick", "dt10min"); await p.waitForTimeout(300);
   ok((await txt(p, "#woChartNote")) === "" && (await p.locator("#woChart .wo-bar").count()) >= 3, "⑤ 運動の時間: no words under it", await txt(p, "#woChartNote"));
   await p.selectOption("#woChartPick", "dt10kcal"); await p.waitForTimeout(300);
-  ok(/1セット2.5分/.test(await txt(p, "#woChartNote")), "⑤ 消費カロリー: its words kept", await txt(p, "#woChartNote"));
+  ok((await txt(p, "#woChartNote")) === "" && (await p.locator("#woChart .wo-bar").count()) >= 3, "⑤ 消費カロリー: no words under it, its bars kept", await txt(p, "#woChartNote"));
   // ⑥ ストレッチ: taken out at the user's call (2026-12-04, tools/REMOVED.md): no card, nor its スタート
   ok(!(await p.$("#dt10Stretch")) && !(await p.evaluate(() => [...document.querySelectorAll("#part-workout button")].some((b) => b.textContent.trim() === "スタート"))), "⑥ gone");
 

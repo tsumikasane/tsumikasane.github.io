@@ -2,7 +2,7 @@
 // 設定's 基礎代謝の計算, 性別: 男性・女性・カスタム in a row, カスタム right of 女性; picked, kept at once and as the app opens
 // again. With カスタム, what goes by 性別 takes the middle of 男性's and 女性's: 基礎代謝 (60 kg, 170 cm, 30 歳: 1,374 kcal, 男性
 // 1,440, 女性 1,309), the メンテナンスカロリー worked out with 活動レベル, 体脂肪率の判定 (16 / 28.5 / 33.5 at 30), ウエスト・ヒップ
-// 比's line (0.88), 塩分の目安 (7 g), 体重あたりの強さ's steps. 男性 and 女性 as before. No sideways scroll at 320 wide; no errors;
+// 比's line (0.88), 体重あたりの強さ's steps (塩分の目安, 7 g then: taken out with its card, 2026-12-19, checked gone). 男性 and 女性 as before. No sideways scroll at 320 wide; no errors;
 // the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -86,10 +86,10 @@ async function pick(p, word) { await gear(p); await p.locator("#bodyForm label",
   ok(g.on === "x" && (await setting(p, "body"))?.sex === "x", "4. opened again: カスタム still picked", g.on);
   await p.click("#sheetDone"); await wait(p, 700);
 
-  // 5. 食事: 塩分の目安 against 7 g (1日 6.8 g, under it)
+  // 5. 食事: 塩分の目安, taken out with its card at the user's call (2026-12-19, tools/REMOVED.md): no card, nor its words
   await part(p, "meal");
-  const salt = await card(p, "dt14Salt");
-  ok(!!salt && salt.includes("1日 6.8 g") && salt.includes("目安の 7 g 未満に入っています。"), "5. 塩分の目安: 1日 6.8 g, under the 7 g", salt);
+  const salt = await p.evaluate(() => ({ card: !!document.getElementById("dt14Salt"), said: /塩分の目安/.test(document.getElementById("part-meal")?.innerText || "") }));
+  ok(!salt.card && !salt.said, "5. 塩分の目安 gone", salt);
 
   // 6. 運動: 体重あたりの強さ, ベンチプレス 1.17 倍 中級 (the steps between 男性's and 女性's), 上級まで あと 約 12.5 kg
   await part(p, "workout");
@@ -97,13 +97,13 @@ async function pick(p, word) { await gear(p); await p.locator("#bodyForm label",
   ok(!!rel && /ベンチプレス 推定1RM 70 kg ÷ 体重 60(\.0)? kg・上級まで あと 約 12\.5 kg 1\.17 倍 中級/.test(rel) && rel.includes("段階は、筋トレをしている人のよくある目安です。") && !rel.includes("性別を入れると"),
     "6. 体重あたりの強さ: 1.17 倍 中級, 上級まで あと 約 12.5 kg", rel);
 
-  // 7. 男性, then 女性: as before (基礎代謝, 体脂肪率の判定, ウエスト・ヒップ比; 塩分 and 強さ for 男性)
+  // 7. 男性, then 女性: as before (基礎代謝, 体脂肪率の判定, ウエスト・ヒップ比; 強さ for 男性; 塩分, taken out 2026-12-19: gone)
   await part(p, "weight");
   await pick(p, "男性");
   s = await body(p);
   ok((await setting(p, "body"))?.sex === "m" && s.bmr === loc(bmr(60, 1)) && s.fat === "30%・高い" && J(s.keys) === J(["11", "22", "27"]) && !!s.whr && s.whr.includes("0.90 未満で、内臓脂肪型ではありません。"), `7. 男性: ${loc(bmr(60, 1))}, 30%・高い, 0.90 as before`, s);
   await part(p, "meal");
-  ok((await card(p, "dt14Salt"))?.includes("目安の 7.5 g 未満に入っています。"), "7. 男性: 塩分 against 7.5 g as before", await card(p, "dt14Salt"));
+  ok(!(await p.$("#dt14Salt")), "7. 男性: 塩分の目安 gone");
   await part(p, "workout");
   ok(/1\.17 倍 初級/.test((await card(p, "dt9Rel")) || "") && (await card(p, "dt9Rel")).includes("中級まで あと 約 5 kg"), "7. 男性: 1.17 倍 初級 as before", await card(p, "dt9Rel"));
   await part(p, "weight");

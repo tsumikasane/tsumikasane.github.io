@@ -1,8 +1,9 @@
 // 運動's 記録の推移, 「運動の時間（週ごと）」 (the user's call, 2026-12-17, 保留中の修正案の111, tools/REMOVED.md): the words under
 // it, 「時間の書いていない筋トレは、1セット2.5分として数えています。」, taken out. Here runs and 筋トレ (no time written) over 12
 // weeks: picked, the chart says none of it, its note empty and taking no room (数字で見る right under the chart). Kept: the
-// chart's bars and its table as before (a 筋トレ week counted 2.5 分 a set), 「消費カロリー（週ごと）」 still saying the same words,
-// 「ランの距離（月ごと）」 its この月・前の月. 393 light and 320 dark: no sideways scroll; no errors; the real notification server
+// chart's bars and its table as before (a 筋トレ week counted 2.5 分 a set), 「ランの距離（月ごと）」 its この月・前の月.
+// (「消費カロリー（週ごと）」's same words: taken out there too at the user's call, 2026-12-19 (保留中の修正案の50): its note empty
+// and taking no room, its bars as before; test mealsaltstockgone) 393 light and 320 dark: no sideways scroll; no errors; the real notification server
 // never asked. (All here made up)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -53,11 +54,11 @@ async function run(b, tag, o) {
   const gapMin = s.gap;
   ok(s.bars >= 10 && /^12\/13〜12\/19 ?35 ?分$/.test(s.first || ""), `${tag}: 運動の時間: the bars as before, the table's week 12/13〜 35 分 (a run of 25 分 and 4 sets × 2.5 分)`, { bars: s.bars, first: s.first });
   ok(s.side <= 0, `${tag}: nothing out sideways`, s.side);
-  // 2. 消費カロリー（週ごと）: its words kept
+  // 2. 消費カロリー（週ごと）: its words gone too (2026-12-19), no room for them; the bars as before
   await pick(p, "dt10kcal");
   s = await look(p);
-  ok(s.note === NOTE && s.noteH > 0 && s.bars >= 10, `${tag}: 消費カロリー: 「${NOTE}」 still under it`, { note: s.note, bars: s.bars });
-  ok(s.gap > gapMin, `${tag}: 消費カロリー: its words between the chart and 数字で見る (運動の時間's room gone)`, { kcal: s.gap, min: gapMin });
+  ok(s.pick === "dt10kcal" && s.note === "" && s.noteH === 0 && !s.text.includes("1セット2.5分") && s.bars >= 10, `${tag}: 消費カロリー: no 「${NOTE}」 either, the bars as before`, { note: s.note, h: s.noteH, bars: s.bars });
+  ok(s.gap === gapMin, `${tag}: 消費カロリー: no room left between the chart and 数字で見る`, { kcal: s.gap, min: gapMin });
   // 3. ランの距離（月ごと）: この月・前の月 kept; back to 運動の時間: none again
   await pick(p, "dt10run");
   s = await look(p);
