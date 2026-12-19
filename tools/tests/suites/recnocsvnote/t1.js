@@ -5,6 +5,8 @@
 // heading, the span of days and its words, the eight kinds with how many, a kind written out as a table (日記: its CSV, said; a
 // kind with none: said so). Dark and 320 wide: the same, nothing out sideways. No errors; the real
 // notification server never asked. The records are made up
+// 2026-12-19 (the user's call, 「118,119,120をお願い」, tools/REMOVED.md): with no span picked, the span's 「期間を選ぶと、その間の
+// 記録だけを書き出します。選ばなければ、ぜんぶです。」 taken out too: its line hidden, no words
 const { chromium } = require("playwright");
 const fs = require("fs");
 const { at, phone, seed } = require("./lib");
@@ -49,17 +51,18 @@ const look = (p) => p.evaluate((GONE) => {
   const next = vis(list.nextElementSibling), card = document.getElementById("recCardList"), bk = vis(card.nextElementSibling);
   const said = (document.body.innerText + "\n" + g.textContent).replace(/\s+/g, "");
   const lr = list.getBoundingClientRect(), gr = g.getBoundingClientRect();
-  return { open: !!sh?.open && !g.hidden, head: head?.textContent.trim() ?? null, span: document.getElementById("rec3RangeFoot").innerText.trim(),
+  return { open: !!sh?.open && !g.hidden, head: head?.textContent.trim() ?? null, span: document.getElementById("rec3RangeFoot").textContent.trim(), spanShown: !!document.getElementById("rec3RangeFoot").getClientRects().length,
     kinds: [...list.querySelectorAll("button")].map((x) => x.innerText.replace(/\s+/g, " ").trim()),
     raw: name(list.nextElementSibling), next: name(next), gap: gap(list, next), ref: gap(card, bk),
     inside: lr.left >= gr.left - 1 && lr.right <= gr.right + 1,
     words: GONE.filter((w) => said.includes(w.replace(/\s+/g, ""))), side: Math.max(document.documentElement.scrollWidth - innerWidth, sh ? sh.scrollWidth - sh.clientWidth : 0) };
 }, GONE);
 const KINDS = J(["家計簿 0 件", "からだ 0 件", "勉強 0 件", "運動 0 件", "食事 0 件", "日記 1 件", "ルーティーン 0 件", "ToDo 1 件"]);
-const SPAN = "期間を選ぶと、その間の記録だけを書き出します。選ばなければ、ぜんぶです。";
+const SPAN = "期間を選ぶと、その間の記録だけを書き出します。選ばなければ、ぜんぶです。"; // (taken out 2026-12-19)
+GONE.push(SPAN);
 // (日記を1冊に, after the list before: taken out at the user's call, 2026-12-16; Claudeに送る after it now)
 const BOOKHEAD = "H3:Claudeに送る";
-const good = (s) => !!s && s.open && s.head === "表にして書き出す（CSV）" && s.span === SPAN && J(s.kinds) === KINDS && s.raw === BOOKHEAD && s.next === BOOKHEAD
+const good = (s) => !!s && s.open && s.head === "表にして書き出す（CSV）" && s.span === "" && !s.spanShown && J(s.kinds) === KINDS && s.raw === BOOKHEAD && s.next === BOOKHEAD
   && s.ref >= 20 && s.ref <= 28 && Math.abs(s.gap - s.ref) <= 1 && s.inside && !s.words.length && s.side <= 0;
 
 (async () => {
@@ -68,7 +71,7 @@ const good = (s) => !!s && s.open && s.head === "表にして書き出す（CSV�
   // ---- 1–3. light, 393 wide
   const p = await device(b);
   await gear(p);
-  ok(good(await look(p)), "1. nothing under the list of kinds (no 「Excel・Numbers・…」), Claudeに送る 24px under it, as バックアップ under カード's list; the heading, the span's words and the kinds kept", await look(p));
+  ok(good(await look(p)), "1. nothing under the list of kinds (no 「Excel・Numbers・…」), Claudeに送る 24px under it, as バックアップ under カード's list; the heading and the kinds kept; no 「期間を選ぶと、…」 under the span (taken out 2026-12-19)", await look(p));
   const f = await download(p, () => p.click('#csvList [data-csv="journal"]'));
   await wait(p, 300);
   const said = await toast(p);

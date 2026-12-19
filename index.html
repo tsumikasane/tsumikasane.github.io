@@ -8789,7 +8789,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <div class="ts-span-pick"><input type="date" id="rec3From" aria-label="書き出すのはこの日から"><span>〜</span><input type="date" id="rec3To" aria-label="この日まで"></div>
           <button type="button" class="link-btn" id="rec3RangeClear" hidden>期間をはずす</button>
         </div>
-        <p class="group-foot" id="rec3RangeFoot"></p>
+        <p class="group-foot" id="rec3RangeFoot" hidden></p>
         <ul class="list card" id="csvList"></ul>
         <!-- (the words under the list, 「Excel・Numbers・Googleスプレッドシートで開けます。読み込みには使えないので、バックアップには
              上の「記録を書き出す」を使ってください。」: taken out at the user's call, 2026-12-09, tools/REMOVED.md. The group under
@@ -8831,7 +8831,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
              Firebase の両方にあります。」 (the line hidden then: renderBackup); 「この端末で使っている量：○ MB（ブラウザの上限はおよそ
              5 MB）」 (the line left only to say a kind was moved to the bigger storage, or that it is near full: renderUsage); and
              「アプリの版：…」 (the line gone; APP_VERSION kept for tools/make-test.py) -->
-        <p class="group-foot" id="storeNote" hidden></p>
+        <!-- (the line where the records are, 「この画面では記録が保存されません。」 the last left in it: taken out at the user's call,
+             2026-12-19, 「118,119,120をお願い」, tools/REMOVED.md) -->
         <p class="group-foot usage-line" id="usageLine" hidden></p>
         <p class="group-foot policy-link"><a href="./privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a></p>
         <input type="file" id="importFile" accept=".json,application/json" hidden>
@@ -24729,13 +24730,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ? `最後に書き出した日：${fmtMDW(ymd(new Date(last)))}` + (days ? `（${days} 日前）` : "（きょう）") + (added ? `。そのあと記録が ${fmtN(added)} 件ふえています` : "")
       : "");
     $("backupLast").classList.toggle("due", due && enough);
-    // where the records are: signed in to 同期, 「記録はこの端末と、同期先の Firebase の両方にあります。」 (taken out at the user's
-    // call, 2026-12-09), and not, 「記録はこの端末のブラウザにだけあります。書き出したファイルを iCloud Drive などに置いておけば、
-    // …」 with 「ブラウザには、記録を消さないよう頼んであります。」 (2026-12-19, 「116,117をお願い」), both tools/REMOVED.md: nothing
-    // then, the line hidden. Where nothing can be kept, still said
-    const where = canStoreLocal ? "" : "この画面では記録が保存されません。";
-    $("storeNote").textContent = where;
-    $("storeNote").hidden = !where;
+    // (where the records are, under データの削除: signed in to 同期, 「記録はこの端末と、同期先の Firebase の両方にあります。」
+    // (taken out at the user's call, 2026-12-09), and not, 「記録はこの端末のブラウザにだけあります。書き出したファイルを iCloud
+    // Drive などに置いておけば、…」 with 「ブラウザには、記録を消さないよう頼んであります。」 (2026-12-19, 「116,117をお願い」), and
+    // where nothing can be kept, 「この画面では記録が保存されません。」 (2026-12-19, 「118,119,120をお願い」), all tools/REMOVED.md:
+    // the line gone, プライバシーポリシー right under the list)
     const snoozed = b.snoozeUntil && b.snoozeUntil > todayKey;
     $("backupNudge").hidden = !(canStoreLocal && due && !snoozed && enough);
     $("backupNudgeText").textContent = (!last ? "まだ一度も記録を書き出していません。"
@@ -24829,7 +24828,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 17:37"; // 252f46e1 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 17:50"; // c013e3f0 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -24848,15 +24847,16 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     } catch {}
     return n * 2;
   }
+  // 「入りきらない○○は、もっと大きい置き場所に移して保存しています。」 and 「上限に近づいています。いっぱいになったら、記録はもっと
+  // 大きい置き場所に移して保存します。」: taken out at the user's call, 2026-12-19, 「118,119,120をお願い」 (tools/REMOVED.md); the
+  // moving itself stays (saveBig). Left: near full where nothing can be moved (no IndexedDB), the warning in red
   function renderUsage() {
     const line = $("usageLine");
-    const near = canStoreLocal && storageUsed() > STORAGE_LIMIT * 0.6;
-    const moved = canStoreLocal ? ALL_STORES.filter((s) => s.big) : [], roomy = !!window.indexedDB;
-    const said = moved.length ? `入りきらない${moved.map((s) => STORE_NAMES[s.name] || { settings: "設定", deleted: "削除した記録" }[s.name]).join("・")}は、もっと大きい置き場所に移して保存しています。`
-      : near ? (roomy ? "上限に近づいています。いっぱいになったら、記録はもっと大きい置き場所に移して保存します。" : "上限に近づいています。いまのうちに記録を書き出しておいてください。") : "";
+    const near = canStoreLocal && storageUsed() > STORAGE_LIMIT * 0.6, roomy = !!window.indexedDB;
+    const said = near && !roomy ? "上限に近づいています。いまのうちに記録を書き出しておいてください。" : "";
     line.textContent = said;
     line.hidden = !said;
-    line.classList.toggle("due", near && !roomy && !moved.length);
+    line.classList.toggle("due", !!said);
   }
   // at start: a draft too old to put back goes (the text kept aside for a store that couldn't be read stays: asideNote)
   function tidyStorage() {
@@ -26997,9 +26997,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   for (const id of ["rec3From", "rec3To"]) $(id).addEventListener("change", () => { rec3From = $("rec3From").value; rec3To = $("rec3To").value; renderRecSettings(); });
   $("rec3RangeClear").addEventListener("click", () => { rec3From = rec3To = ""; $("rec3From").value = $("rec3To").value = ""; renderRecSettings(); });
+  // with no span chosen, 「期間を選ぶと、その間の記録だけを書き出します。選ばなければ、ぜんぶです。」: taken out at the user's call,
+  // 2026-12-19, 「118,119,120をお願い」 (tools/REMOVED.md); the line hidden then, the list right under the span
   function rec3RangeFoot() {
     $("rec3RangeClear").hidden = !rec3Ranged();
-    $("rec3RangeFoot").textContent = rec3Ranged() ? `${rec3From ? fmtDayLong(rec3From) : "はじめ"}から${rec3To ? fmtDayLong(rec3To) : "いま"}までを書き出します（ToDoは完了した日で）。` : "期間を選ぶと、その間の記録だけを書き出します。選ばなければ、ぜんぶです。";
+    $("rec3RangeFoot").textContent = rec3Ranged() ? `${rec3From ? fmtDayLong(rec3From) : "はじめ"}から${rec3To ? fmtDayLong(rec3To) : "いま"}までを書き出します（ToDoは完了した日で）。` : "";
+    $("rec3RangeFoot").hidden = !rec3Ranged();
   }
 
   // ---------- 記録 その4 ①〜⑩ (the user's calls, 2026-11-14): in a kind's list, a span of days to narrow it to (①), how
