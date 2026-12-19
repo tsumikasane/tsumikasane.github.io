@@ -267,6 +267,10 @@ html.td-focusing #todoParts { display: none !important; }
 .cal-cd-w { display: grid; min-width: 0; text-align: start; line-height: 1.15; }
 .cal-cd-w small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 500; color: var(--muted); }
 .cal-cd-w b { white-space: nowrap; font-size: 14px; font-variant-numeric: tabular-nums; }
+/* no plan ahead: 予定はまだ／ありません, a little smaller, on two lines (the user's call, 2026-12-19); the button never narrower
+   than its words then (on a narrow phone they stuck out of it), 月・週 a little narrower for it */
+.cal-cd-none b { font-size: 13px; line-height: 1.2; }
+#calViews .cal-cd.cal-cd-empty { min-width: max-content; }
 /* its own page (the user's call, 2026-12-03: pressed, a page in place of the list rising from below): its name in the top
    bar from the start, as ランレベル's; the nearest large, the days left in big figures, the rest in a list under it with
    their labels' colours, the days at the right */
@@ -3076,6 +3080,13 @@ ul.list li.rec3-on { background: color-mix(in srgb, var(--accent) 16%, var(--sur
 .rec3-num { display: flex; align-items: center; gap: 6px; margin: -6px 0 2px; padding: 0 var(--space-2); font-size: var(--t-sub); }
 /* (letters of 16px: under that an iPhone zooms the page in as the field is tapped; as wide as with the smaller ones) */
 .rec3-num input { width: calc(6.5 * var(--t-sub)); min-height: 40px; padding: 4px 8px; border: 1px solid var(--separator); border-radius: 10px; background: var(--surface); color: var(--fg); font: inherit; font-size: max(16px, 1em); font-variant-numeric: tabular-nums; }
+/* 数でしぼる's 1日の合計で: on a line of its own under the two fields, at its own width, never squeezed to a letter a line (the
+   user's call, 2026-12-19, 「132,133,134,135をお願い」: it was drawn upright, a character a line, beside kcal). A grid: the
+   two fields, each with its unit, stay on one line, narrower when the screen is (as wide as before when there is room); the
+   last column, empty above, takes the button's width so the units' columns keep their own */
+#rec3NumBox { display: grid; grid-template-columns: minmax(0, calc(6.5 * var(--t-sub))) auto auto minmax(0, calc(6.5 * var(--t-sub))) auto minmax(0, 1fr); }
+#rec3NumBox input { width: 100%; min-width: 0; }
+#rec3NumBox .rec11-daynum { grid-column: 1 / -1; justify-self: start; white-space: nowrap; }
 .rec3-sug { display: flex; gap: 6px; overflow-x: auto; margin-top: calc(-1 * var(--space-1)); padding: 2px var(--space-2); scrollbar-width: none; }
 .rec3-sug::-webkit-scrollbar { display: none; }
 .rec3-sug .chip-btn { flex: none; min-height: 34px; background: var(--fill); box-shadow: none; white-space: nowrap; }
@@ -17178,7 +17189,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     el("optgroup", { label: "完了した日から数える" }, AFTER_DONE.map(([k, name]) => el("option", { value: k, selected: k === current }, name))), ...(todoEight ? td8RepeatOpts(current) : [])]; // (その8 ① 間隔を決める…)
   const nthOf = (d) => Math.ceil(Number(d.slice(8, 10)) / 7); // which of its weekday in the month a day is: 2 for the second Monday
   // a repeat in words: short in the lists (毎週, 毎月第2月曜), and in the forms' menus with the day the plan's date gives it
-  // (毎週（月曜日）, 毎月（第2月曜日）, 毎年（11月9日）). A ToDo's (todo) 31st is 月末 and its fifth weekday 最終, which
+  // (毎週月曜日, 毎月第2月曜日, 毎年11月9日: bare, no （）, since the user's call, 2026-12-19, 「132,133,134,135をお願い」;
+  // 平日（月〜金）, 毎週（月曜日）… till then, tools/REMOVED.md). A ToDo's (todo) 31st is 月末 and its fifth weekday 最終, which
   // is what its turns are (turnStarts' toEnd)
   function repeatName(r, date, long, todo = false, days = null) {
     if (afterDone(r)) return afterDone(r)[1]; // 完了から2週間後, the same in a list and a menu
@@ -17187,12 +17199,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const dt = date ? parseYmd(date) : null, wd = dt ? WD[dt.getDay()] : "";
     if (!dt) return (REPEATS.find(([k]) => k === r) || REPEATS[0])[1];
     const nth = todo && nthOf(date) === 5 ? "最終" : `第${nthOf(date)}`;
-    // a weekly ToDo's own days (repeatDays), in the calendar's week order: 毎週月・木, 毎週（月・木曜日）
-    if (r === "weekly" && days?.length) { const ws = weekStart(), ds = [...days].sort((a, b) => ((a - ws + 7) % 7) - ((b - ws + 7) % 7)).map((d) => WD[d]).join("・"); return long ? `毎週（${ds}曜日）` : `毎週${ds}`; }
+    // a weekly ToDo's own days (repeatDays), in the calendar's week order: 毎週月・木, 毎週月・木曜日
+    if (r === "weekly" && days?.length) { const ws = weekStart(), ds = [...days].sort((a, b) => ((a - ws + 7) % 7) - ((b - ws + 7) % 7)).map((d) => WD[d]).join("・"); return long ? `毎週${ds}曜日` : `毎週${ds}`; }
     if (!long) return r === "monthlyNth" ? `毎月${nth}${wd}曜` : (REPEATS.find(([k]) => k === r) || REPEATS[0])[1];
-    return { "": "しない", daily: "毎日", weekdays: "平日（月〜金）", weekly: `毎週（${wd}曜日）`, biweekly: `隔週（${wd}曜日）`,
-      monthly: todo && dt.getDate() === 31 ? "毎月（月末）" : `毎月（${dt.getDate()}日）`,
-      monthlyNth: `毎月（${nth}${wd}曜日）`, yearly: `毎年（${dt.getMonth() + 1}月${dt.getDate()}日）` }[r] || "しない";
+    return { "": "しない", daily: "毎日", weekdays: "平日", weekly: `毎週${wd}曜日`, biweekly: `隔週${wd}曜日`,
+      monthly: todo && dt.getDate() === 31 ? "毎月月末" : `毎月${dt.getDate()}日`,
+      monthlyNth: `毎月${nth}${wd}曜日`, yearly: `毎年${dt.getMonth() + 1}月${dt.getDate()}日` }[r] || "しない";
   }
   const extraDays = (e) => (e.endDate && e.endDate > e.date ? daysBetween(e.date, e.endDate) : 0);
   // the first days of e's turns that reach into from … to
@@ -18027,7 +18039,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $(f + "UntilRow").hidden = !rep; $(f + "Until").disabled = !rep;
     if (!rep) $(f + "Until").value = "";
     $(f + "Until").min = date;
-    // the menu's words follow the day: 毎週（月曜日）, 毎月（第2月曜日）
+    // the menu's words follow the day: 毎週月曜日, 毎月第2月曜日
     for (const o of $(f + "Repeat").options) o.textContent = repeatName(o.value, date, true);
     syncWhen(f);
     calSyncTen(f); // (カレンダー その2 ④: not for a repeat)
@@ -21633,11 +21645,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const b = $("calCd");
     if (!b) return;
     const { cds, near } = calCdNow(), x = cds[0], d = x ? x.d : near ? near.d : null, name = x ? oneLine(x.e.title) : near ? oneLine(near.t.e.title) : "カウントダウン";
-    const left = d ? calCdLeft(d) : "予定なし", sig = name + "|" + left;
-    b.setAttribute("aria-label", "カウントダウン：" + (d ? `${x ? "" : "次の予定"}「${name}」${left === "きょう" ? "は、きょう" : `まで${left}`}` : "これからの予定はありません") + "。押すと一覧");
+    // no plan ahead: 予定はまだ／ありません on two lines alone, as its page has (the user's call, 2026-12-19, 「132,133,134,135をお願い」:
+    // the small カウントダウン over 予定なし till then, read aloud これからの予定はありません)
+    const left = d ? calCdLeft(d) : "予定はまだありません", sig = name + "|" + left;
+    b.classList.toggle("cal-cd-empty", !d);
+    b.setAttribute("aria-label", "カウントダウン：" + (d ? `${x ? "" : "次の予定"}「${name}」${left === "きょう" ? "は、きょう" : `まで${left}`}` : left) + "。押すと一覧");
     if (b.dataset.sig === sig) return;
     b.dataset.sig = sig;
-    setChildren(b, icon("timer", 20), el("span", { class: "cal-cd-w", "aria-hidden": "true" }, el("small", {}, name), el("b", {}, left)));
+    setChildren(b, icon("timer", 20), d ? el("span", { class: "cal-cd-w", "aria-hidden": "true" }, el("small", {}, name), el("b", {}, left))
+      : el("span", { class: "cal-cd-w cal-cd-none", "aria-hidden": "true" }, el("b", {}, "予定はまだ", el("br"), "ありません")));
   }
   // pressed, a page of their own (the user's call, 2026-12-03: in place of the list rising from below, tdAsk): the nearest
   // large with the days left in big figures, the rest in a list under it, each with its label's colour, its day and time;
@@ -24805,7 +24821,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 21:31"; // 250abd1f (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 21:55"; // d8446df3 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -32143,9 +32159,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
   }
   function cal3RepName(r, date, long) {
-    if (r === "monthlyEnd") return long ? "毎月（月末）" : "毎月月末";
+    if (r === "monthlyEnd") return "毎月月末"; // (毎月（月末） in the menus till the user's call, 2026-12-19)
     const w = date ? WD[parseYmd(date).getDay()] : "";
-    return long ? `毎月（最終${w}曜日）` : `毎月最終${w}曜`;
+    return long ? `毎月最終${w}曜日` : `毎月最終${w}曜`;
   }
   const cal3EndOk = (d) => isDay(d) && Number(d.slice(8, 10)) === daysInMonth(d.slice(0, 7));
   const cal3LastOk = (d) => isDay(d) && monthOf(addDays(d, 7)) !== monthOf(d);
@@ -33521,7 +33537,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
     cal10NthWas[f] = own;
     const ns = on ? cal10Picked(f) : [], o = [...sel.options].find((x) => x.value === "monthlyNth");
-    if (o && on && ns.length >= 2) o.textContent = `毎月（${cal10NthWords(ns, date)}曜日）`;
+    if (o && on && ns.length >= 2) o.textContent = `毎月${cal10NthWords(ns, date)}曜日`; // (毎月（第2・第4月曜日） till the user's call, 2026-12-19)
   }
   function cal10FillNths(f, e) {
     const ns = e && e.repeat === "monthlyNth" ? cal10Nths(e) || [] : [];
@@ -50469,8 +50485,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       if (f) { f.focus({ preventScroll: true }); try { f.setSelectionRange(f.value.length, f.value.length); } catch {} }
     };
     // (with nothing written, 書く alone: 「買うものや、わすれないことを書いておけます」 over it taken out at the user's call,
-    // 2026-12-07, tools/REMOVED.md)
-    if (!text) return tile("h4memo", null, null, null, el("div", { class: "h3-btns" }, el("button", { type: "button", class: "chip-btn h4-memo-write", onclick: edit }, "書く")));
+    // 2026-12-07, tools/REMOVED.md). 書く a light green capsule as リンク's 編集 (the user's call, 2026-12-19, 「132,133,134,135をお願い」; grey till then)
+    if (!text) return tile("h4memo", null, null, null, el("div", { class: "h3-btns" }, el("button", { type: "button", class: "btn tint h4-memo-write", onclick: edit }, "書く")));
     return tile("h4memo", null, null, null, [el("p", { class: "h4-memo-text" }, text), el("div", { class: "h3-btns" },
       el("button", { type: "button", class: "chip-btn h4-memo-write", onclick: edit }, "なおす"),
       el("button", { type: "button", class: "link-btn h4-memo-clear", onclick: () => { h4MemoPut(""); flash("メモを消しました", () => h4MemoPut(text)); } }, "消す"))]);
@@ -50623,9 +50639,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("div", { class: "h3-btns" }, el("button", { type: "button", class: "chip-btn h5-done", onclick: () => { h5SinceEdit = false; tsTilesRender(); } }, "完了")))); // (on つみかさね's page: tsTilesRender. 「おわる」 before: the user's call, 2026-12-19, 「128,129,130,131をお願い」)
     }
     // 足す, with none and the form's, a ＋ button as リンク's (the user's call, 2026-12-10: 「あの日からの「足す」の文言を「＋」に
-    // 変え、＋ボタンに変更して」; 「足す」 till then); 編集 as before
+    // 変え、＋ボタンに変更して」; 「足す」 till then); 編集 a light green capsule as リンク's (the user's call, 2026-12-19, 「132,133,134,135をお願い」; green
+    // words till then)
     const open = () => { h5SinceEdit = true; tsTilesRender(); $("h5SinceName")?.focus(); };
-    const edit = l.length ? el("button", { type: "button", class: "link-btn h5-edit-btn", onclick: open }, "編集")
+    const edit = l.length ? el("button", { type: "button", class: "btn tint h5-edit-btn", onclick: open }, "編集")
       : el("button", { type: "button", class: "chip-btn h5-edit-btn h5-plus", "aria-label": "日を足す", onclick: open }, icon("plus", 20));
     // (with none, the words under its name, 「「禁煙」「つきあって」など、ある日から何日たったかを数えられます」: taken out at
     // the user's call, 2026-12-09, tools/REMOVED.md: its name and 足す alone then, no line left where they were)

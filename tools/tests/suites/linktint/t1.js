@@ -91,9 +91,9 @@ async function device(b, size, dark) {
   g = await look(p);
   ok(g && !g.form && g.rows.length === 3 && g.rows.every((r) => capsule(r.a, g)) && capsule(g.edit, g), "⑤ キャンセル: the capsules and 編集 again", g);
 
-  // ⑥ あの日から's 編集 as before (words)
+  // ⑥ あの日から's 編集 a light green capsule too (the user's call, 2026-12-19, 「132,133,134,135をお願い」; green words till then)
   const since = await p.evaluate(() => { const e = document.querySelector('#tsTiles > .tile[data-tile="h5since"] .h5-edit-btn'); return e ? { text: e.textContent, cls: e.className } : null; });
-  ok(since && since.text === "編集" && /\blink-btn\b/.test(since.cls) && !/\btint\b/.test(since.cls), "⑥ あの日から's 編集 as before", since);
+  ok(since && since.text === "編集" && /\bbtn\b/.test(since.cls) && /\btint\b/.test(since.cls) && !/link-btn|chip-btn/.test(since.cls), "⑥ あの日から's 編集 a light green capsule too", since);
   ok(!p.errs.length && !p.real.length && p.sites.every((u) => u === LINKS[1].url), "no page errors there, the real notification server never asked, no site but the one pressed", { errs: p.errs, real: p.real, sites: p.sites });
 
   // ⑦ none: the ＋ as before

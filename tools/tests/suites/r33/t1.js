@@ -144,7 +144,8 @@ async function putBack(p, kept) {
   // ⑧ 繰り返しの提案: ゴミ出し on four Mondays
   const rep = await W(p, "rep");
   ok(rep?.repeat === "weekly" && JSON.stringify(rep.wds) === "[1]" && rep.n === 4 && rep.next === "2026-11-16", "⑧ found: every Monday, next 11/16", rep);
-  ok((await txt(p, "#td4RepCard")).startsWith("「ゴミ出し」を、4 回（毎週（月曜日））手で追加しています。"), "⑧ offered over the list", await txt(p, "#td4RepCard"));
+  // (毎週月曜日 with no （） since the user's call, 2026-12-19; 毎週（月曜日） till then)
+  ok((await txt(p, "#td4RepCard")).startsWith("「ゴミ出し」を、4 回（毎週月曜日）手で追加しています。"), "⑧ offered over the list", await txt(p, "#td4RepCard"));
   const kept8 = await keep(p);
   await p.locator("#td4RepCard .btn").click(); await p.waitForTimeout(600);
   const gd = (await byText(p, "ゴミ出し")).find((t) => !t.done);

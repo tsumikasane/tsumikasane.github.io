@@ -33,7 +33,8 @@ let b;
   await p.click('#edScope [data-scope="all"]'); await p.waitForTimeout(300);
   const picked = await p.evaluate(() => [...document.querySelectorAll("#edNths input")].map((x) => (x.checked ? "x" : "-") + (x.disabled ? "d" : "")).join(" "));
   ok(await p.isVisible("#edNths") && picked === "- xd - x -", "① すべての回: 第2 (its own) and 第4", picked);
-  ok((await p.evaluate(() => document.getElementById("edRepeat").selectedOptions[0].textContent)) === "毎月（第2・第4月曜日）", "① the menu says so");
+  // (毎月第2・第4月曜日 with no （） since the user's call, 2026-12-19; 毎月（第2・第4月曜日） till then)
+  ok((await p.evaluate(() => document.getElementById("edRepeat").selectedOptions[0].textContent)) === "毎月第2・第4月曜日", "① the menu says so");
   await closeSheet(p);
   // a new one on the 1st and 3rd Mondays
   await p.click("#calAdd"); await p.waitForTimeout(700);

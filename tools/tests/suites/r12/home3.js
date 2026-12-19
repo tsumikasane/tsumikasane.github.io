@@ -118,7 +118,8 @@ function forecast() {
   await p.close();
   p = await phone(b, at("10:00"));
   await seed(p, {});
-  ok((await cdBar(p)).text === "カウントダウン予定なし" && (await cdBar(p)).label === "カウントダウン：これからの予定はありません。押すと一覧" && (await cdList(p)).length === 0, "⑩ no plan at all", await cdBar(p));
+  // (予定はまだありません, since the user's call, 2026-12-19; カウントダウン over 予定なし, read out これからの予定はありません, till then)
+  ok((await cdBar(p)).text === "予定はまだありません" && (await cdBar(p)).label === "カウントダウン：予定はまだありません。押すと一覧" && (await cdList(p)).length === 0, "⑩ no plan at all", await cdBar(p));
   // the plan forms: カウントダウン on a new plan, then off in its edit form
   await p.goto(URL0 + "#calendar"); await p.reload(); await p.waitForTimeout(700);
   await p.locator("#calAdd").click(); await p.waitForTimeout(500);

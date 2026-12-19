@@ -71,9 +71,10 @@ const change = (p, op, x) => p.evaluate(({ P, op, x }) => { const k = P + "event
 (async () => {
   const b = await chromium.launch();
   let p = await device(b, []);
-  // 1. kept: the button at 月・週's right with no plan (カウントダウン, 予定なし; read out, これからの予定はありません)
+  // 1. the button at 月・週's right with no plan: 予定はまだありません alone, read out the same (the user's call, 2026-12-19,
+  // 「132,133,134,135をお願い」: カウントダウン over 予定なし, read out これからの予定はありません, till then)
   const btn = await p.evaluate(() => { const x = document.getElementById("calCd"); return { text: x.textContent, label: x.getAttribute("aria-label") }; });
-  ok(btn.text === "カウントダウン予定なし" && btn.label === "カウントダウン：これからの予定はありません。押すと一覧", "1. the button at 月・週's right with no plan as before (カウントダウン, 予定なし)", btn);
+  ok(btn.text === "予定はまだありません" && btn.label === "カウントダウン：予定はまだありません。押すと一覧", "1. the button at 月・週's right with no plan: 予定はまだありません alone", btn);
   // 2. pressed, no plan at all: 「予定はまだありません」 alone, in a card, in the middle, muted, read out, on one line; none of the old words
   let v = await toPage(p);
   ok(words(v), "2. no plan: 「予定はまだありません」 alone in a card (in the middle, muted, read out, one line); none of the old words", brief(v));
