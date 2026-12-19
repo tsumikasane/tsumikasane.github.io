@@ -70,9 +70,9 @@ const pick = (l, ns) => ns.map((n) => l.days[n]).join(" ");
   await p.locator('#rtCalNav button[aria-label="前の月"]').click(); await wait(p, 400);
   const l5 = await look(p);
   ok(l5.mo === "2026年11月" && l5.days["20"] === "lv4:達成" && l5.days["21"] === "lv4:達成" && l5.days["19"] === "lv0:" && !l5.steps && !l5.rates && l5.key === "達成", "5. 11月: 20日 (1 of 3) and 21日 (all) 達成, 19日 nothing", { mo: l5.mo, d: [l5.days["19"], l5.days["20"], l5.days["21"]], key: l5.key });
-  // 6. この1年 as before: its steps by how much was done (1日 one of three the lightest, 3日 all the darkest)
+  // 6. この1年 one colour too (the user's call, 2026-12-19, 「154,155をお願い」): 1日 (one of three) and 3日 (all) both lv4
   const y = await p.evaluate(() => { const c = (d) => document.querySelector(`#rt3YearWrap [data-d="${d}"]`)?.className || null; return { card: !!document.getElementById("rt3YearCard"), one: c("2026-12-01"), all: c("2026-12-03") }; });
-  ok(!y.card || (/\blv1\b/.test(y.one || "") && /\blv4\b/.test(y.all || "")), "6. この1年 as before (1日 lv1, 3日 lv4)", y);
+  ok(!y.card || (/\blv4\b/.test(y.one || "") && /\blv4\b/.test(y.all || "")), "6. この1年 one colour too (1日 and 3日 lv4)", y);
   // 7. the records as they were (today's check put back)
   const kept = await p.evaluate(() => JSON.parse(localStorage.getItem("tsumikasane:routineDays") || "[]").filter((d) => d.date !== "2026-12-13").map((d) => [d.date, [...d.done].sort().join("+"), !!d.rest]).sort());
   ok(JSON.stringify(kept) === JSON.stringify(DAYS.map((d) => [d.date, [...d.done].sort().join("+"), !!d.rest]).sort()), "7. the records as they were", kept);
