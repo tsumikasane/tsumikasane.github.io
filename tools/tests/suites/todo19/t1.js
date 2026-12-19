@@ -9,6 +9,7 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
 const todo = async (p, id) => (await ls(p, "todos")).find((t) => t.id === id);
 const byText = async (p, text) => (await ls(p, "todos")).filter((t) => t.text === text);
 const flat = (s) => (s ?? "").replace(/[\s   ]+/g, "");
+const ico = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.querySelector("svg.lc use")?.getAttribute("href") ?? null, sel); // (その24 ⑤ / その19 ⑤ / その21 ⑨ as Lucide icons, 2026-12-19)
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText ?? null, sel).then(flat);
 const status = (p) => p.evaluate(() => [document.getElementById("status")?.textContent || "", document.getElementById("sheetStatus").textContent].join("｜")).then(flat);
 const W = (p, f, ...a) => p.evaluate(({ f, a }) => window.__td19[f](...a), { f, a });
@@ -99,16 +100,20 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   // ---- ⑤ リストの絵文字
   await p.locator("#todoTabs button", { hasText: "大学" }).click(); await p.waitForTimeout(400);
   await menu(p, "「大学」に絵文字を付ける");
-  await p.locator("#todoMenuGroup .emo-btn", { hasText: "📚" }).click(); await p.waitForTimeout(500);
+  ok(await p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup .emo-btn")].every((b) => b.querySelector("svg.lc use") && /^絵文字 ./.test(b.getAttribute("aria-label")))), "⑤ the picker: Lucide icons, named");
+  await p.click('#todoMenuGroup .emo-btn[aria-label="絵文字 本"]'); await p.waitForTimeout(500);
   ok((await W(p, "lists")).find((l) => l.id === "l-uni").emo === "📚", "⑤ kept with the list");
-  ok((await txt(p, '#todoTabs [data-list="l-uni"]')).startsWith("📚大学"), "⑤ on its tab", await txt(p, '#todoTabs [data-list="l-uni"]'));
-  ok(!(await rowSub(p, "a")).includes("📚"), "⑤ not on a row in its own list", await rowSub(p, "a"));
+  ok((await txt(p, '#todoTabs [data-list="l-uni"]')).startsWith("大学") && (await ico(p, '#todoTabs [data-list="l-uni"] .td19-emo')) === "#lc-book-open", "⑤ on its tab (its icon)", await txt(p, '#todoTabs [data-list="l-uni"]'));
+  ok(!(await p.$('#todoList li:has([data-check="a"]) .td19-list')), "⑤ not on a row in its own list", await rowSub(p, "a"));
   await p.locator("#todoTabs button", { hasText: "ぜんぶ" }).click(); await p.waitForTimeout(400);
-  ok((await rowSub(p, "a")).includes("📚大学"), "⑤ on its rows under すべて", await rowSub(p, "a"));
+  ok((await rowSub(p, "a")).includes("大学") && (await ico(p, '#todoList li:has([data-check="a"]) .td19-list')) === "#lc-book-open", "⑤ on its rows under すべて (its icon)", await rowSub(p, "a"));
   await p.locator("#todoTabs button", { hasText: "大学" }).click(); await p.waitForTimeout(400);
-  ok((await moreItems(p)).includes("「大学」の絵文字を変える（いま📚）"), "⑤ and changed");
+  ok((await moreItems(p)).includes("「大学」の絵文字を変える（いま）"), "⑤ and changed");
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].some((b) => b.textContent.includes("の絵文字を変える") && b.querySelector('svg.lc[role="img"][aria-label="本"] use[href="#lc-book-open"]'))), "⑤ its icon in その他, named");
+  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
   await menu(p, "「大学」の絵文字を変える"); await press(p, "絵文字をはずす");
-  ok(!(await W(p, "lists")).find((l) => l.id === "l-uni").emo && !(await txt(p, '#todoTabs [data-list="l-uni"]')).includes("📚"), "⑤ taken off");
+  ok(!(await W(p, "lists")).find((l) => l.id === "l-uni").emo && !(await p.$('#todoTabs [data-list="l-uni"] .td19-emo')), "⑤ taken off");
   await p.locator("#todoTabs button", { hasText: "ぜんぶ" }).click(); await p.waitForTimeout(400);
 
   // ---- ⑥ 探す条件のボタン

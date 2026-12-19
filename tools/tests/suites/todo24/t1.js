@@ -9,6 +9,7 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
 const todo = async (p, id) => (await ls(p, "todos")).find((t) => t.id === id);
 const byText = async (p, text) => (await ls(p, "todos")).filter((t) => t.text === text);
 const flat = (s) => (s ?? "").replace(/[\s   ]+/g, "");
+const ico = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.querySelector("svg.lc use")?.getAttribute("href") ?? null, sel); // (その24 ⑤ / その19 ⑤ / その21 ⑨ as Lucide icons, 2026-12-19)
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText ?? null, sel).then(flat);
 const status = (p) => p.evaluate(() => [document.getElementById("status")?.textContent || "", document.getElementById("sheetStatus").textContent].join("｜")).then(flat);
 const W = (p, f, ...a) => p.evaluate(({ f, a }) => window.__td24[f](...a), { f, a });
@@ -104,8 +105,9 @@ const saveSheet = async (p) => { await p.click("#recSave"); await p.waitForTimeo
 
   // ---- ⑤ 絵文字
   await hold(p, "c"); await press(p, "絵文字を付ける");
-  await p.locator("#todoMenuGroup .td24-emo-btn", { hasText: "📚" }).click(); await p.waitForTimeout(500);
-  ok((await todo(p, "c")).emo === "📚" && (await txt(p, '#todoList [data-edit="c"] .td24-emo')) === "📚", "⑤ before its name on its row");
+  ok(await p.evaluate(() => { const bs = [...document.querySelectorAll("#todoMenuGroup .td24-emo-btn")]; return bs.length === 24 && bs.every((b) => b.querySelector("svg.lc use") && /^絵文字 ./.test(b.getAttribute("aria-label"))); }), "⑤ the picker: 24 Lucide icons, named");
+  await p.click('#todoMenuGroup .td24-emo-btn[aria-label="絵文字 本"]'); await p.waitForTimeout(500);
+  ok((await todo(p, "c")).emo === "📚" && (await ico(p, '#todoList [data-edit="c"] .td24-emo')) === "#lc-book-open", "⑤ before its name on its row (its icon; the mark kept)");
 
   // ---- ⑥ つながりで見る: taken out at the user's call (2026-12-18, tools/REMOVED.md). With a run one after another, その他
   // has no such item; the order kept on the ToDos (after) stays

@@ -9,6 +9,7 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
 const todo = async (p, id) => (await ls(p, "todos")).find((t) => t.id === id);
 const byText = async (p, text) => (await ls(p, "todos")).filter((t) => t.text === text);
 const flat = (s) => (s ?? "").replace(/[\s   ]+/g, "");
+const ico = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.querySelector("svg.lc use")?.getAttribute("href") ?? null, sel); // (その24 ⑤ / その19 ⑤ / その21 ⑨ as Lucide icons, 2026-12-19)
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText ?? null, sel).then(flat);
 const status = (p) => p.evaluate(() => [document.getElementById("status")?.textContent || "", document.getElementById("sheetStatus").textContent].join("｜")).then(flat);
 const W = (p, f, ...a) => p.evaluate(({ f, a }) => window.__td21[f](...a), { f, a });
@@ -122,14 +123,15 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   // ---- ⑨ 終えたときの気分
   await p.click('#todoParts button[data-part="done"]'); await p.waitForTimeout(300); // (the done ones: 完了, the bar at the foot)
   await hold(p, "x1"); await press(p, "終えたときの気分");
-  await p.locator("#todoMenuGroup .td21-mood", { hasText: "😄" }).click(); await p.waitForTimeout(400);
+  ok(JSON.stringify(await p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup .td21-mood")].map((b) => [b.getAttribute("aria-label"), b.querySelector("svg.lc use")?.getAttribute("href")]))) === JSON.stringify([["よかった", "#lc-laugh"], ["まあまあ", "#lc-smile"], ["ふつう", "#lc-meh"], ["たいへんだった", "#lc-frown"]]), "⑨ the 4 faces as Lucide icons");
+  await p.click('#todoMenuGroup .td21-mood[aria-label="よかった"]'); await p.waitForTimeout(400);
   ok((await todo(p, "x1")).mood === 1, "⑨ kept", await todo(p, "x1"));
   await W(p, "update", "x1", { doneNote: "3行だけ" }); await p.waitForTimeout(300);
   await menu(p, "ひとことの一覧");
-  ok((await txt(p, "#td19NoteList")).includes("😄「3行だけ」"), "⑨ in ひとことの一覧", await txt(p, "#td19NoteList"));
+  ok((await txt(p, "#td19NoteList")).includes("「3行だけ」") && (await ico(p, "#td19NoteList .td19-note")) === "#lc-laugh", "⑨ in ひとことの一覧 (its icon)", await txt(p, "#td19NoteList"));
   await closeSheet(p);
   await menu(p, "完了カレンダー"); await p.locator('.td18-cd[aria-label^="11/10、"]').click(); await p.waitForTimeout(400);
-  ok((await txt(p, ".td18-day")).includes("日記を書く😄"), "⑨ in 完了カレンダー", await txt(p, ".td18-day"));
+  ok((await txt(p, ".td18-day")).includes("日記を書く") && (await p.$('.td18-day svg.lc[role="img"][aria-label="よかった"] use[href="#lc-laugh"]')), "⑨ in 完了カレンダー (its icon, named)", await txt(p, ".td18-day"));
   await closeSheet(p);
   await W(p, "ask", true); await p.waitForTimeout(300); // (その9 ⑧'s 「ひとことを聞く」 on before: taken out, 2026-11-21)
   await p.click('#todoParts button[data-part="open"]'); await p.waitForTimeout(300);
