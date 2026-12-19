@@ -43,11 +43,11 @@ const tileText = (p, key) => p.evaluate((key) => { const t = document.querySelec
   // つみかさね's page, 2026-12-09)
   ok(order === "todo,journal,study,routine,diet,move,okane,goal", "order with a saved one (calendar in it, read past; お金 where 家計簿 was, 2026-12-10): " + order);
   // ① 予定: きょうの予定's tile taken out (2026-12-03); the plans in きょうのタイムライン (on つみかさね's page since
-  // 2026-12-09), the hour now among them
+  // 2026-12-09), the hour now among them (the 「いま」 under the one going on: taken out at the user's call, 2026-12-18)
   await p.click('.menu button[data-tab="tsumi"]'); await p.waitForTimeout(700);
   const tl = await tileText(p, "h3line");
   await p.click('.menu button[data-tab="home"]'); await p.waitForTimeout(700);
-  ok(!(await p.$('.tile[data-tile="calendar"]')) && !!tl && ["14:00研究室いま・15:00まで", "15:00面談", "17:00カフェ〜22:00", "18:30サークル〜20:00", "終日レポート締め切り"].every((w) => tl.includes(w)) && !tl.includes("朝ゼミ"),
+  ok(!(await p.$('.tile[data-tile="calendar"]')) && !!tl && ["14:00研究室15:00まで", "15:00面談", "17:00カフェ〜22:00", "18:30サークル〜20:00", "終日レポート締め切り"].every((w) => tl.includes(w)) && !tl.includes("朝ゼミ"),
     "① no きょうの予定 (taken out); the plans in きょうのタイムライン (研究室 going on, big; 朝ゼミ over, on the band alone): " + tl);
   // ② バイト (お金's バイト column, since 2026-12-10; 「次のバイト」 under the three taken out at the user's call, 2026-12-13,
   // tools/REMOVED.md, homeokanenoshift: not there)
@@ -65,7 +65,7 @@ const tileText = (p, key) => p.evaluate((key) => { const t = document.querySelec
   ok(w.length === 1 && w[0].exercise === "レッグプレス" && w[0].kg === 40 && w[0].reps === 20 && w[0].sets === 3 && w[0].date === "2026-11-09" && !("minutes" in w[0]), "③ recorded: " + JSON.stringify(w[0]));
   mv = await tileText(p, "move");
   const msg = await p.evaluate(() => document.querySelector("#status.show, #sheetStatus.show")?.textContent || "");
-  ok(mv.includes("1/4") && await p.locator('.mv-tile li.done .mv-row[data-mv="m0"]').count() === 1 && msg.startsWith("運動を記録しました"), "③ checked: " + mv.slice(0, 20) + " | " + msg);
+  ok(mv.includes("1/4") && await p.locator('.mv-tile li.done .mv-row[data-mv="m0"]').count() === 1 && !/記録しました/.test(msg), "③ checked (運動を記録しました: taken out 2026-12-19): " + mv.slice(0, 20) + " | " + msg);
   // プランク: 60 秒 × 3, nothing to type
   await p.locator('.mv-row[data-mv="m2"]').click(); await p.waitForTimeout(500);
   sh = await p.evaluate(() => ({ ex: reExercise.value, reps: reReps.value, per: rePer.value, sets: reSets.value }));

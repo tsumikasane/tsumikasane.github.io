@@ -106,7 +106,7 @@ async function addMeal(p, text = "おにぎり") {
   ok(after.anim === 2231 && after.pick === null, "③ shown dropping in, though a block was picked", after);
   await p.waitForTimeout(400);
   const t1 = await toast(p);
-  ok(t1.includes("食事を記録しました") && !t1.includes("ごほうびの時間です"), "⑥ (taken out) a promise's count reached: nothing said of it", t1);
+  ok(!t1.includes("記録しました") && !t1.includes("ごほうびの時間です"), "⑥ (taken out) a promise's count reached: nothing said of it (食事を記録しました: taken out 2026-12-19)", t1);
   ok(!(await p.evaluate(() => !!document.querySelector("canvas.confetti"))), "⑥ (taken out) no 紙ふぶき for it");
   await p.waitForTimeout(300);
   rw = (await setting(p, "tsumiRewards")).items;
@@ -134,7 +134,7 @@ async function addMeal(p, text = "おにぎり") {
   await p.locator("#tsumiYears button", { hasText: "2026年" }).click(); await p.waitForTimeout(900);
   const y26 = await p.evaluate(() => window.__ts.list().filter((b) => b.day.startsWith("2026")).length);
   const yt = await txt(p, "#tyBody");
-  ok(await tabNow(p) === "tsumiyear" && (await txt(p, "#tyTitle")) === "2026年のつみかさね" && yt.startsWith(`${y26.toLocaleString("ja-JP")}こ 2025年より +`) && yt.includes("段のぼりました（34 段 → 66 段）") && yt.includes("いちばん長く続いた 314 日（1/1〜11/10）") && yt.includes("いちばん積んだのは") && yt.includes("夜（17〜23時）に積むことが、いちばん多い年でした") && yt.includes("目標を達成：TOEIC 800点"), "① 2026's page", yt.slice(0, 500));
+  ok(await tabNow(p) === "tsumiyear" && (await txt(p, "#tyTitle")) === "2026年のつみかさね" && yt.startsWith(`${y26.toLocaleString("ja-JP")}こ 2025年より +`) && yt.includes("段のぼりました（34 段 → 66 段）") && yt.includes("いちばん長く続いた 314 日（1/1〜11/10）") && yt.includes("いちばん積んだのは") && yt.includes("夜（17〜23時）に積むことが、いちばん多い年でした") && !yt.includes("目標を達成"), "① 2026's page (「この年の記念」: taken out 2026-12-18)", yt.slice(0, 500));
   ok(await p.isDisabled("#tyNext") && !(await p.isDisabled("#tyPrev")) && (await p.getAttribute("#backBtn", "aria-label")) === "つみかさねに戻る", "① ‹ › and back");
   // 月のひとこと: written on the year's page now (under the calendar view's month, till that was taken out, 2026-11-21)
   await p.locator("#tyBody .ts-month-note button", { hasText: "11月にひとこと" }).click(); await p.waitForTimeout(300);

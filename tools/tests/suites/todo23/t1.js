@@ -64,7 +64,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await p.click('#todoList [data-check="ja"]'); await p.waitForTimeout(1200);
   const wo = (await W(p, "wo")).find((w) => w.note === "ジョギング");
   ok(wo?.type === "ランニング" && wo.minutes === 30 && wo.date === "2026-11-11" && (await todo(p, "ja")).woMade === wo.id, "② done: in 運動, 30 minutes", wo);
-  ok((await status(p)).includes("運動（ランニング）に30分を記録しました"), "② said", await status(p));
+  ok(!(await status(p)).includes("を記録しました"), "② not said (taken out 2026-12-19)", await status(p));
   ok(await noUndo(p), "② said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.click("#todoAdd"); await p.waitForTimeout(700);
   ok(await p.isHidden("#td23MoveRow"), "② the new ToDo's row: not for any name");

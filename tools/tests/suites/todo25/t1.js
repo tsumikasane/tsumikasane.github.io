@@ -124,7 +124,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await W(p, "stop"); await p.waitForTimeout(300);
   await W(p, "put", { kind: "work", todoId: null, len: 25, end: NOW + 13 * MIN, left: null, at: NOW - 12 * MIN }); await p.waitForTimeout(400);
   await p.click("#focusStop"); await p.waitForTimeout(500);
-  ok((await status(p)).includes("集中した12分を記録しました") && !(await p.locator("#status button", { hasText: "ToDoにつける" }).count()), "⑩ ended early: none either", await status(p));
+  ok((await status(p)).includes("集中タイマーを終えました") && !(await status(p)).includes("記録しました") && !(await p.locator("#status button", { hasText: "ToDoにつける" }).count()), "⑩ ended early: none either", await status(p));
   await W(p, "set25", { ask: true }); await p.waitForTimeout(300); // (one turned on before)
   await check(p, "c");
   ok(!(await p.$("#td25TimeCard")) && !(await txt(p, "#todoList")).includes("どれくらいかかりましたか"), "② not asked", await todo(p, "c"));

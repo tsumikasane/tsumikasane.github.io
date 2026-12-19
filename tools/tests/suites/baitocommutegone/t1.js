@@ -65,7 +65,7 @@ async function check(p, when) {
   let p = await device(b);
   await check(p, "はじめ");
 
-  // 79. a shift past the week's 上限: 勤務を記録しました only
+  // 79. a shift past the week's 上限: nothing said (勤務を記録しました: taken out 2026-12-19)
   await p.click('#bt6Cal button[data-day="2026-12-17"]'); await wait(p, 300);
   await p.locator("#bt6Cal .bt6-cal-day button", { hasText: "この日に勤務を入れる" }).click(); await wait(p, 500);
   await p.fill("#reStart", "17:00"); await p.fill("#reEnd", "22:00"); await p.fill("#reRest", "0");
@@ -73,7 +73,7 @@ async function check(p, when) {
   const nw = (await ls(p, "shifts")).find((x) => x.date === "2026-12-17");
   const said = await txt(p, "#status");
   ok(nw && nw.start === "17:00" && nw.end === "22:00", "79. 上限を超える勤務も入る", nw);
-  ok(/^勤務を記録しました/.test(said) && !/上限|時間を超え/.test(said), "79. 勤務を入れたときに「○〜○の週は ○ 時間で、上限の ○ 時間を超えています」が出ない", said);
+  ok(!/記録しました/.test(said) && !/上限|時間を超え/.test(said), "79. 勤務を入れたときに「○〜○の週は ○ 時間で、上限の ○ 時間を超えています」が出ない", said);
   ok(!(await page(p)).hit, "79. 勤務を入れたあとも、ページに「今週…上限」が出ない", await page(p));
 
   // the settings: no 1週間の上限, no 通勤・早めに着く

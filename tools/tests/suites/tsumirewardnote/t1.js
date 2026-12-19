@@ -53,7 +53,7 @@ const look = (p) => p.evaluate(() => {
   for (let i = 0; i < 12; i++) { await p.waitForTimeout(150); t1 += " " + await toast(p); confetti = confetti || await p.evaluate(() => !!document.querySelector("canvas.confetti")); }
   const n = await p.evaluate(() => window.__ts?.shown?.().length ?? null).catch(() => null);
   const rw = (await setting(p, "tsumiRewards"))?.items || [];
-  ok(t1.includes("食事を記録しました") && !t1.includes("ごほうびの時間です") && !confetti, "2a. its count reached: no 「ごほうびの時間です」, no 紙ふぶき", { t1: t1.trim().slice(0, 120), confetti, n });
+  ok(!t1.includes("記録しました") && !t1.includes("ごほうびの時間です") && !confetti, "2a. its count reached: no 「ごほうびの時間です」, no 紙ふぶき", { t1: t1.trim().slice(0, 120), confetti, n });
   ok(rw.length === 2 && !rw.find((r) => r.id === "r1")?.got && rw.find((r) => r.id === "r2")?.got === YDAY, "2b. the promises kept as they were (not marked given)", rw);
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();

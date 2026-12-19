@@ -47,7 +47,7 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   const nw = (await ls(p, "shifts")).find((x) => x.date === "2026-11-26");
   ok(nw && nw.start === "17:00" && nw.end === "20:00" && nw.wage === 1200 && nw.tentative === true && nw.memo === "ヘルプ" && nw.jobId === "j1", "3. put in: 17:00〜20:00, 時給 1,200, 仮, メモ", nw);
   const said = await txt(p, "#status");
-  ok(/^勤務を記録しました/.test(said) && !/上限の 10\s時間|時間で、上限の/.test(said), "3. 勤務を記録しました; the week over 10 時間: not said (taken out 2026-12-19)", said);
+  ok(!/記録しました/.test(said) && !/上限の 10\s時間|時間で、上限の/.test(said), "3. 勤務を記録しました and the week over 10 時間: not said (both taken out 2026-12-19)", said);
   ok((await ls(p, "settings")).find((x) => x.id === "bt3").weekMax === 10, "3. the 10 時間 set stays saved", (await ls(p, "settings")).find((x) => x.id === "bt3"));
   // 4. 日給 in the sheet too
   await p.click('#bt6Cal button[data-day="2026-11-27"]'); await p.waitForTimeout(300);

@@ -62,9 +62,9 @@ async function putBack(p, kept) {
   await p.locator("#mMenu .chip-btn", { hasText: /^30\s?分$/ }).click(); await p.waitForTimeout(500);
   let c = (await goal(p, "g1")).mandala[0].c[1];
   ok(c.mins === 125 && c.tlog["2026-11-11"] === 75, "② 30分 put in: 2時間5分 on it, 75 today", [c.mins, c.tlog]);
-  ok((await status(p)).replace(/\s/g, "").includes("「単語帳2周」に30分を記録しました") && (await txt(p, '.m-cell[data-k="1"] .m-top')).replace(/\s/g, "").includes("2時間5分"), "② said, and over its words", await status(p));
+  ok(!(await status(p)).includes("を記録しました") && (await txt(p, '.m-cell[data-k="1"] .m-top')).replace(/\s/g, "").includes("2時間5分"), "② not said (taken out 2026-12-19), and over its words", await status(p));
   // (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back as it was kept, for what follows)
-  ok(await noUndo(p), "② said, with no 元に戻す");
+  ok(await p.evaluate(() => ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す"))), "② no 元に戻す (nothing said since 2026-12-19)");
   await putBack(p, kept2);
   ok((await goal(p, "g1")).mandala[0].c[1].mins === 95, "② (put back as it was kept: 1時間35分)");
   // the focus timer from the cell: its end puts its minutes on the cell

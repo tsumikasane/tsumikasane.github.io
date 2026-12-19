@@ -89,7 +89,7 @@ async function open(b, data, when = `${DAY}T12:00:00+09:00`) {
   await p.click('#mealSlots .meal-plan-list[aria-label="昼食の予定"] .meal-plan-eat'); await p.waitForTimeout(600);
   let ms = await meals(p);
   ok(ms.some((m) => m.date === DAY && m.slot === "昼食" && m.text === "おにぎり" && m.kcal === 180 && m.at === "12:00") && (await plans(p)).length === 1, "食べた (きょうの記録): put in at 12:00, the plan off", ms.map((m) => [m.date, m.slot, m.text, m.at]));
-  ok(/昼食 おにぎり 180 kcal/.test(await card(p)) && !(await p.$('#mealSlots .meal-plan-list[aria-label="昼食の予定"]')) && (await status(p)).includes("予定の「おにぎり」を昼食に記録しました"), "昼食 eaten, said", await card(p));
+  ok(/昼食 おにぎり 180 kcal/.test(await card(p)) && !(await p.$('#mealSlots .meal-plan-list[aria-label="昼食の予定"]')) && !(await status(p)).includes("を昼食に記録しました"), "昼食 eaten; 「予定の「おにぎり」を昼食に記録しました」: not said (taken out 2026-12-19)", await card(p));
   // 食べた on 夕食's screen: in 夕食, shown with what the 区分 has, the plan off
   await openSlot(p, "夕食");
   await p.click("#mealRecPlan .meal-plan-eat"); await p.waitForTimeout(600);

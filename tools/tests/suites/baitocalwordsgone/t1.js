@@ -57,10 +57,10 @@ async function openCalDay(p, label) {
 }
 (async () => {
   const b = await chromium.launch();
-  // ── 70. a shift right after 例の予定B (〜16:50), the way there 30 分: 勤務を記録しました alone
+  // ── 70. a shift right after 例の予定B (〜16:50), the way there 30 分: nothing said (勤務を記録しました: taken out 2026-12-19)
   let p = await device(b);
   let said = await addShift(p, "2026-12-23");
-  ok(said === "勤務を記録しました", "70. 勤務を入れる（例の予定Bのすぐあと）：「勤務を記録しました」だけ", said);
+  ok(!/記録しました/.test(said), "70. 勤務を入れる（例の予定Bのすぐあと）：「勤務を記録しました」も出ない（2026-12-19「125の残りをお願い」で消した）", said);
   ok(!/より短いです|（〜16:50）のあと|通勤の/.test(said), "70. 「○○（〜○:○○）のあと ○ で、通勤の ○ より短いです」がない", said);
   const sh = (await ls(p, "shifts")).find((x) => x.date === "2026-12-23");
   ok(sh && sh.start === "17:00" && sh.end === "22:00" && sh.jobId === "j1", "70. 勤務は記録された", sh);

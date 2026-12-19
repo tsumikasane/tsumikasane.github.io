@@ -59,7 +59,8 @@ async function pickSubject(p, name) {
   const cp = (await ls(p, "study")).filter((x) => x.date === "2026-11-12");
   ok(cp.length === 2 && cp.some((x) => x.mat === "bk" && !x.upto && x.subjectId === "en") && cp.some((x) => x.subjectId === "ma" && x.note === "問題集"), "③ both copied (not how far)", cp);
   // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the day put back as it was kept, for ⑩'s week below)
-  ok(await noUndo(p), "③ said, with no 元に戻す");
+  // (「○と同じ ○ 件を記録しました」: taken out at the user's call, 2026-12-19, 「125の残りをお願い」: nothing said)
+  ok(await p.evaluate(() => !(document.querySelector("#status.show")?.textContent || "").includes("記録しました") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す"))), "③ not said (taken out 2026-12-19), no 元に戻す");
   await putBack(p, kept3);
   ok(!(await ls(p, "study")).some((x) => x.date === "2026-11-12") && await shown(p, "#st2Copy"), "③ (put back as it was kept: offered again)");
   await goDay(p, "2026-11-14", "#sec-study"); // (勉強's きょうへ: taken out at the user's call, 2026-12-19; today picked on the wheels)

@@ -7,6 +7,8 @@ let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
 const toast = (p) => p.evaluate(() => [...document.querySelectorAll(".toast.show")].map((x) => x.innerText.replace(/\s+/g, " ")).join(" / "));
+// a message still up from before, put away, so that only what comes next is read (2026-12-19: some say nothing now)
+const hush = (p) => p.evaluate(() => document.querySelectorAll(".toast.show").forEach((x) => x.classList.remove("show")));
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const todo = async (p, id) => (await ls(p, "todos")).find((t) => t.id === id);
 const setting = async (p, id) => (await ls(p, "settings")).find((x) => x.id === id) || null;
@@ -60,11 +62,13 @@ let b;
     "① the next morning (today's 7:00 has gone): what is due by then, those past their 期限 said, the waiting one left out", mo[0]);
   const sig0 = await p.evaluate(() => window.__td.sig());
   // ⑤ 家計簿: done, in 家計簿; checked back on, taken back
-  await check(p, "b"); await p.waitForTimeout(300);
+  await hush(p); await check(p, "b"); await p.waitForTimeout(300);
   let ex = await ls(p, "expenses");
   r = await todo(p, "b");
   ok(ex.length === 1 && ex[0].amount === 5000 && ex[0].category === "水道光熱費" && ex[0].kind === "out" && ex[0].date === today && ex[0].memo === "電気代を払う" && r.exMade === ex[0].id, "⑤ done: 5,000 円 in 家計簿", ex);
-  ok((await toast(p)).includes("「電気代を払う」を完了しました。家計簿に 5,000 円（水道光熱費）を記録しました"), "⑤ said", await toast(p));
+  // (「家計簿に ○ 円を記録しました」: taken out 2026-12-19, 「125の残りをお願い」; with nothing more to say, nothing said, as for any
+  // ToDo done: the 「「○○」を完了しました」 before those words went with them)
+  ok(!(await toast(p)).includes("記録しました"), "⑤ not said (家計簿に ○ 円を記録しました: taken out 2026-12-19)", await toast(p));
   ok(await p.evaluate(() => window.__td.sig()) !== sig0, "① sent again as one is done");
   await check(p, "b"); await p.waitForTimeout(300);
   ok((await ls(p, "expenses")).length === 0 && !(await todo(p, "b")).exMade && !(await todo(p, "b")).done, "⑤ checked back on: taken back");
@@ -72,7 +76,7 @@ let b;
   await p.evaluate(() => window.__td.credit("a", 25)); await p.waitForTimeout(400);
   let st = await ls(p, "study");
   ok(st.length === 1 && st[0].minutes === 25 && st[0].subjectId === "sb1" && st[0].date === today && (await todo(p, "a")).studied === 25 && (await todo(p, "a")).focus === 25, "④ the focus timer's 25 minutes in 勉強 (数学)", st);
-  ok((await toast(p)).includes("勉強（数学）に 25 分を記録しました"), "④ said", await toast(p));
+  ok(!(await toast(p)).includes("記録しました"), "④ not said (taken out 2026-12-19)", await toast(p));
   await p.evaluate(() => window.__td.credit("a", 20)); await p.waitForTimeout(300);
   await check(p, "a"); await p.waitForTimeout(300);
   st = await ls(p, "study");
@@ -85,7 +89,7 @@ let b;
   p = await open(F);
   await check(p, "f"); await p.waitForTimeout(300);
   st = await ls(p, "study");
-  ok(st.length === 1 && st[0].minutes === 20 && st[0].subjectId === "sb2" && (await todo(p, "f")).studyMade === st[0].id && (await toast(p)).includes("勉強（英語）に 20 分を記録しました"), "④ done: its かかる時間 in 勉強 (英語)", [st, await toast(p)]);
+  ok(st.length === 1 && st[0].minutes === 20 && st[0].subjectId === "sb2" && (await todo(p, "f")).studyMade === st[0].id && !(await toast(p)).includes("記録しました"), "④ done: its かかる時間 in 勉強 (英語), not said (taken out 2026-12-19)", [st, await toast(p)]);
   await check(p, "f"); await p.waitForTimeout(300);
   ok((await ls(p, "study")).length === 0, "④ checked back on: taken back");
   // ② everything due by today done: 紙ふぶき and its word, once
@@ -93,8 +97,8 @@ let b;
   ok(!(await toast(p)).includes("ぜんぶ終えました"), "② not yet (英単語 due today too)", await toast(p));
   await check(p, "f"); await p.waitForTimeout(400);
   ok((await toast(p)).includes("きょうまでのToDoを、ぜんぶ終えました！") && await p.evaluate(() => !!document.querySelector("canvas.confetti")), "② the last one: 紙ふぶき and its word", await toast(p));
-  await check(p, "f"); await p.waitForTimeout(300); await check(p, "f"); await p.waitForTimeout(300);
-  ok(!(await toast(p)).includes("ぜんぶ終えました"), "② once a day");
+  await hush(p); await check(p, "f"); await p.waitForTimeout(300); await check(p, "f"); await p.waitForTimeout(300);
+  ok(!(await toast(p)).includes("ぜんぶ終えました"), "② once a day", await toast(p));
   await p.close();
 
   // ③ 並べ替え: the order kept (rank), before 重要 and the 期限. (その他's 並べ替える, ≡ and its keys ↑↓: taken off at the
@@ -187,7 +191,7 @@ let b;
   await check(p, "r"); await p.waitForTimeout(400);
   nt = (await ls(p, "todos")).find((t) => t.text === "家賃を払う" && !t.done);
   ok(nt && nt.due === "2026-12-11" && nt.amount === 60000 && nt.cat === "雑費" && nt.rank === 3 && (await ls(p, "expenses")).length === 1, "⑤ a repeat: its next turn keeps its 金額, 費目 and place; this turn's in 家計簿", nt);
-  ok((await toast(p)).includes("の次は") && (await toast(p)).includes("家計簿に 60,000 円（雑費）を記録しました"), "⑤ said with its next", await toast(p));
+  ok((await toast(p)).includes("の次は") && !(await toast(p)).includes("記録しました"), "⑤ its next said (家計簿に ○ 円を記録しました: taken out 2026-12-19)", await toast(p));
   await check(p, "r"); await p.waitForTimeout(400);
   ok((await ls(p, "expenses")).length === 0 && !(await ls(p, "todos")).some((t) => t.text === "家賃を払う" && t.due === "2026-12-11"), "⑤ checked back on: the next turn and the spending taken back");
   ok(!p.errs.length, "no error", p.errs);

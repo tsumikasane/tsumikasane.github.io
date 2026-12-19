@@ -99,16 +99,16 @@ async function addShift(p, day) {
   await pickMoneyMonth(p, "2026-12"); await wait(p, 400);
   n = await nav(p);
   ok(n.btn === "2026年12月" && n.buttons.length === 1, "64. ドラムロールで今月に戻る", n);
-  // ── 65. a shift put in: 勤務を記録しました alone (no 次の日の…); the plan before it said as before
+  // ── 65. a shift put in: nothing said (no 次の日の…; 勤務を記録しました taken out 2026-12-19); the plan before it said as before
   let said = await addShift(p, "2026-12-21");
-  ok(said === "勤務を記録しました", "65. 勤務を入れる（次の日の朝に予定）：「勤務を記録しました」だけ", said);
+  ok(!/記録しました/.test(said), "65. 勤務を入れる（次の日の朝に予定）：「勤務を記録しました」も出ない（2026-12-19「125の残りをお願い」で消した）", said);
   ok(!/次の日|家に着いてから|例の予定A/.test(said), "65. 「次の日の○○（○:○○）まで、家に着いてから ○ です」がない", said);
   // (the plan before, on another device: the clock stands still in these tests, so a second shift here would be read as
   // the first)
   const q = await device(b);
   await part(q, "job");
   said = await addShift(q, "2026-12-23");
-  ok(said === "勤務を記録しました" && !/より短いです|（〜16:50）のあと|次の日|家に着いてから/.test(said), "65. 前の予定のお知らせも出ない（2026-12-19「70をお願い」で消した）：「勤務を記録しました」だけ", said);
+  ok(!/記録しました/.test(said) && !/より短いです|（〜16:50）のあと|次の日|家に着いてから/.test(said), "65. 前の予定のお知らせも出ない（2026-12-19「70をお願い」で消した）：「勤務を記録しました」も出ない", said);
   const sh = [...(await ls(p, "shifts")), ...(await ls(q, "shifts"))].filter((x) => ["2026-12-21", "2026-12-23"].includes(x.date));
   ok(sh.length === 2 && sh.every((x) => x.start === "17:00" && x.end === "22:00"), "65. 勤務は2つとも記録された", sh);
   ok(!q.errs.length && !q.real.length, "65. エラーなし・本物の通知サーバーに聞いていない", [q.errs, q.real]);

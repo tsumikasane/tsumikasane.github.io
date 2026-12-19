@@ -91,7 +91,7 @@ const jpeg = async (p) => Buffer.from(await p.evaluate(() => { const c = documen
   await p.evaluate(({ P }) => { const v = JSON.parse(localStorage.getItem(P + "focus")); v.end = Date.now() + 13 * 60e3; localStorage.setItem(P + "focus", JSON.stringify(v)); }, { P });
   await p.click("#focusStop"); await p.waitForTimeout(500);
   let log = (await ls(p, "settings")).find((x) => x.id === "focusLog");
-  ok(await p.isHidden("#focusBar") && log.days[today] === 12 && (await toast(p)).includes("集中した 12 分を記録しました"), "timer: ended at 12 minutes, kept", { log, t: await toast(p) });
+  ok(await p.isHidden("#focusBar") && log.days[today] === 12 && (await toast(p)).includes("集中タイマーを終えました") && !(await toast(p)).includes("記録しました"), "timer: ended at 12 minutes, kept (集中した 12 分を記録しました: taken out 2026-12-19)", { log, t: await toast(p) });
   ok(!(await txt(p, "#todoList")).includes("集中"), "timer: nothing of it on ToDo's rows");
   // over while the app was away: 25 minutes kept, then 休憩, then done
   await p.evaluate(({ P }) => localStorage.setItem(P + "focus", JSON.stringify({ kind: "work", todoId: null, len: 25, end: Date.now() - 2 * 60e3, left: null, at: Date.now() - 27 * 60e3 })), { P });

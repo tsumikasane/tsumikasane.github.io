@@ -20439,11 +20439,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     let id = null;
     act(async () => { id = await nw.add(dropUndef(patch)); });
     if (recFromDay) backFromRec(); else closeSheet(); // (① a shift added from a day's sheet: back to its list)
-    const up = kind === "workout" && runLevelOf(runKm()) > lv ? `。走った距離が${rlNamed(RUN_LEVELS[runLevelOf(runKm())])}に届きました` : "";
+    const up = kind === "workout" && runLevelOf(runKm()) > lv ? `走った距離が${rlNamed(RUN_LEVELS[runLevelOf(runKm())])}に届きました` : "";
     // a shift: what the バイト page's form said as one went in from it (its week over the limit, a 試験 near, the last train…),
     // said here since the form was taken out at the user's call, 2026-11-30 (bt3ShiftSaid)
     const said = kind === "shift" ? bt3ShiftSaid() : "";
-    flash(`${nw.what}を記録しました${up}${said ? "。" + said : ""}`, () => act(async () => { if (id) await st.remove(id); flash("元に戻しました"); }), said ? 8000 : undefined);
+    // (「明細を記録しました」「勤務を記録しました」 and the like before these: taken out at the user's call, 2026-12-19, 「125の残りをお願い」, tools/REMOVED.md; these said alone)
+    const say = [up, said].filter(Boolean).join("。");
+    if (say) flash(say, () => act(async () => { if (id) await st.remove(id); flash("元に戻しました"); }), said ? 8000 : undefined);
   }
   let recSets = null; // an entry of 筋トレ's sets one by one, in its edit form (setsEditor)
   // item: a ルーティーン item to light, the one a block of つみかさね was (the user's call: its day's items opened, none
@@ -24810,7 +24812,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 18:30"; // e23ceab5 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 21:13"; // 742f8ba5 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -26109,7 +26111,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const mins = v.kind === "work" ? focusDone(v) : 0;
     if (mins) focusCredit(v, mins);
     focusPut(null);
-    flash(mins ? `集中した ${mins} 分を記録しました` : "集中タイマーを終えました");
+    flash("集中タイマーを終えました"); // (「集中した ○ 分を記録しました」: taken out at the user's call, 2026-12-19, 「125の残りをお願い」, tools/REMOVED.md)
   });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") focusTick(); });
   // its end, to this device only (pushSend): 集中 over, then 休憩 over
@@ -29528,14 +29530,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       return xs.length > 0 && { label: `きょうも同じ食事を記録（${xs.length} 回）`, go: async () => {
         const ids = [];
         for (const [i, m] of xs.entries()) ids.push(await meals.add({ date: todayKey, ...keep(m, ["slot", "text", "kcal", "p", "f", "c"]), createdAt: now + i }));
-        flash(`${xs.length} 回の食事をきょうに記録しました`, () => takeBack(meals, ids));
+        // (「○ 回の食事をきょうに記録しました」: taken out at the user's call, 2026-12-19, 「125の残りをお願い」, tools/REMOVED.md)
       } };
     }
     if (!o || o.page) return null;
-    if (o.kind === "meal") { const m = meals.get(o.id); return m && { label: "きょうも同じ食事を記録", go: async () => { const id = await meals.add({ date: todayKey, ...keep(m, ["slot", "text", "kcal", "p", "f", "c"]), createdAt: now }); flash(`「${clip(oneLine(m.text), 20)}」をきょうの食事に記録しました`, () => takeBack(meals, [id])); } }; }
-    if (o.kind === "workout") { const w = workouts.get(o.id); if (!w) return null; const { id: _i, date: _d, createdAt: _c, updatedAt: _u, live: _l, ...rest } = w; return { label: "きょうも同じ運動を記録", go: async () => { const id = await workouts.add({ ...rest, date: todayKey, createdAt: now }); flash(`${w.type || "運動"}をきょうも記録しました`, () => takeBack(workouts, [id])); } }; }
-    if (o.kind === "study") { const x = study.get(o.id); return x && { label: "きょうも同じ勉強を記録", go: async () => { const id = await study.add({ date: todayKey, ...keep(x, ["minutes", "subjectId", "note"]), createdAt: now }); flash(`勉強 ${num(x.minutes)} 分をきょうも記録しました`, () => takeBack(study, [id])); } }; }
-    if (o.kind === "money") { const e = expenses.get(o.id); return e && !e.fixed && { label: "きょうも同じものを家計簿に", go: async () => { const id = await expenses.add({ date: todayKey, ...keep(e, ["kind", "category", "amount", "memo", "method"]), createdAt: now }); flash(`${expenseCat(e) || "明細"} ${fmtYen(num(e.amount))} をきょうも記録しました`, () => takeBack(expenses, [id])); } }; }
+    if (o.kind === "meal") { const m = meals.get(o.id); return m && { label: "きょうも同じ食事を記録", go: async () => { await meals.add({ date: todayKey, ...keep(m, ["slot", "text", "kcal", "p", "f", "c"]), createdAt: now }); } }; }
+    if (o.kind === "workout") { const w = workouts.get(o.id); if (!w) return null; const { id: _i, date: _d, createdAt: _c, updatedAt: _u, live: _l, ...rest } = w; return { label: "きょうも同じ運動を記録", go: async () => { await workouts.add({ ...rest, date: todayKey, createdAt: now }); } }; }
+    if (o.kind === "study") { const x = study.get(o.id); return x && { label: "きょうも同じ勉強を記録", go: async () => { await study.add({ date: todayKey, ...keep(x, ["minutes", "subjectId", "note"]), createdAt: now }); } }; }
+    if (o.kind === "money") { const e = expenses.get(o.id); return e && !e.fixed && { label: "きょうも同じものを家計簿に", go: async () => { await expenses.add({ date: todayKey, ...keep(e, ["kind", "category", "amount", "memo", "method"]), createdAt: now }); } }; }
     if (o.kind === "routine") {
       const ids = [...new Set(routineDays.get(o.id)?.done || [])].filter((id) => routines.get(id)), { day, done, at, counts } = rtDayEdit(todayKey), more = ids.filter((id) => !done.has(id));
       if (!more.length) return null;
@@ -31286,12 +31288,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const patch = {}, words = [], sub = t.subject && subjects.get(t.subject), mins = Math.round(num(t.mins));
     if (sub && !(num(t.studied) > 0) && mins > 0) {
       patch.studyMade = await study.add({ date: todayKey, minutes: mins, subjectId: sub.id, note: clip(oneLine(t.text), 60), createdAt: Date.now() });
-      words.push(`勉強（${oneLine(sub.name)}）に ${durText(mins)}を記録しました`);
+      // (「勉強（○）に ○分を記録しました」: taken out at the user's call, 2026-12-19, 「125の残りをお願い」, tools/REMOVED.md)
     }
     if (num(t.amount) > 0) {
       const cat = t.cat && exCats("out", true).includes(t.cat) ? t.cat : t.cat || exCats("out")[0], m = lastMethod();
       patch.exMade = await expenses.add({ date: todayKey, kind: "out", category: cat, amount: Math.round(num(t.amount)), memo: clip(oneLine(t.text), 60), ...(m ? { method: m } : {}), createdAt: Date.now() });
-      words.push(`家計簿に ${fmtN(Math.round(num(t.amount)))} 円（${cat}）を記録しました`);
+      // (「家計簿に ○ 円（○）を記録しました」: taken out at the user's call, 2026-12-19, 「125の残りをお願い」, tools/REMOVED.md)
     }
     if (mins > 0 && num(t.focus) >= 1) words.push(`見積もり ${durText(mins)} → 実際 ${durText(Math.round(num(t.focus)))}`);
     return { patch, words };
@@ -31305,7 +31307,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const sub = t.subject && subjects.get(t.subject), m = Math.round(mins);
     if (!sub || m < 1) return {};
     await study.add({ date: day, minutes: m, subjectId: sub.id, note: clip(oneLine(t.text), 60), createdAt: Date.now() });
-    tdSay(`勉強（${oneLine(sub.name)}）に ${durText(m)}を記録しました`);
+    // (「勉強（○）に ○分を記録しました」: taken out at the user's call, 2026-12-19, 「125の残りをお願い」, tools/REMOVED.md)
     return { studied: num(t.studied) + m };
   }
   // the new ToDo's form: 勉強の科目 (while there are 科目), 金額, and its 費目 once a 金額 is put in; t: a copy's to begin from
@@ -33680,7 +33682,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!e || !(mins > 0) || e.studyMade?.[d]) return;
     const sid = await study.add({ date: d, minutes: mins, ...(subId && subjects.get(subId) ? { subjectId: subId } : {}), note: clip(oneLine(e.title), 60), createdAt: Date.now() });
     await events.update(id, { studyMade: { ...(e.studyMade || {}), [d]: sid } });
-    flash(`勉強に ${durText(mins)}を記録しました`, () => act(() => cal11UndoStudy(id, d)));
+    // (「勉強に ○分を記録しました」: taken out at the user's call, 2026-12-19, 「125の残りをお願い」, tools/REMOVED.md; the plan's own card says it, with 取り消す)
   }
   async function cal11UndoStudy(id, d) {
     const e = events.get(id), sid = e?.studyMade?.[d];
@@ -36578,7 +36580,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       if (c?.t?.trim()) { for (const key of ["mins", "tlog", "tt"]) if (was[key] === undefined) delete c[key]; else c[key] = was[key]; saveChart(x, ch); }
       if (sid) takeBack(study, [sid]);
     };
-    saveChart(g, chart, quiet ? {} : { said: `「${name}」に ${durText(mins)}を記録しました` + (st ? "（勉強の記録にも）" : ""), undo });
+    saveChart(g, chart, quiet ? {} : { undo }); // (「「○」に ○分を記録しました（勉強の記録にも）」: taken out at the user's call, 2026-12-19, 「125の残りをお願い」, tools/REMOVED.md)
     if (st) act(async () => { sid = await study.add({ date: day, minutes: mins, ...(sub ? { subjectId: sub.id } : {}), note: clip(`${oneLine(g.title)}：${oneLine(cell.t)}`, 60), createdAt: Date.now() }); });
   }
   function goalTime(g) {
@@ -36819,7 +36821,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const before = m.target !== null && m.log.some((x) => (m.up ? x.v >= m.target : x.v <= m.target));
     const entry = { id: uid(), day, v, at: Date.now() }, log = [...(g.metric.log || []), entry].slice(-500), next = { ...g.metric, log };
     const mm = goalMetric({ metric: next }), reached = !before && mm.target !== null && (mm.up ? v >= mm.target : v <= mm.target);
-    setMetric(id, next, `${m.name} ${fmtV(v)}${m.unit}を記録しました` + (reached ? "。目標の値に届きました！" : ""), g.metric);
+    setMetric(id, next, reached ? "目標の値に届きました！" : "", g.metric); // (「○ ○を記録しました」 before it: taken out at the user's call, 2026-12-19, 「125の残りをお願い」, tools/REMOVED.md)
     if (reached) setTimeout(celebrate, 200);
   }
   const MV_W = 320, MV_H = 140, MV_L = 40, MV_R = 12, MV_T = 12, MV_B = 20;
@@ -38246,7 +38248,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     act(async () => {
       if (cat) { try { item.ex = await expenses.add({ date: x.day, kind: "out", category: cat, amount: x.amt, memo: clip(`${oneLine(g.title)}${x.memo ? "：" + x.memo : ""}`, 60), ...(lastMethod() ? { method: lastMethod() } : {}), createdAt: Date.now() }); } catch {} }
       await goals.update(gid, { spend: [...(was || []), item].slice(-200) });
-      flash(`${fmtYen(x.amt)}を記録しました` + (item.ex ? `（家計簿にも${cat}で）` : ""), () => act(async () => { if (item.ex) takeBack(expenses, [item.ex]); await goals.update(gid, { spend: was }); }));
+      // (「○円を記録しました（家計簿にも○で）」: taken out at the user's call, 2026-12-19, 「125の残りをお願い」, tools/REMOVED.md)
     });
   }
   function dropGoalSpend(gid, sid) {
@@ -46928,7 +46930,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const mins = num(t.focus) >= 1 ? Math.round(num(t.focus)) : Math.round(num(t.mins));
     if (!(mins >= 1)) { r.words.push(`運動（${m}）に記録するには、かかる時間を入れてください`); return r; }
     r.patch.woMade = await workouts.add({ date: todayKey, type: m, minutes: Math.min(1440, mins), note: clip(oneLine(t.text), 60), createdAt: Date.now() });
-    r.words.push(`運動（${m}）に ${durText(Math.min(1440, mins))}を記録しました`);
+    // (「運動（○）に ○分を記録しました」: taken out at the user's call, 2026-12-19, 「125の残りをお願い」, tools/REMOVED.md)
     return r;
   };
   const td23UndoBase = tdUndoRecords;
@@ -52207,7 +52209,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     act(async () => {
       const ids = await meals.addMany([{ date: p.date, slot: p.slot, text: p.text, ...(typeof p.kcal === "number" ? { kcal: p.kcal } : {}), ...pfcClean(p), ...(at ? { at } : {}), createdAt: Date.now() }]);
       await dt7PutPlans(was.filter((x) => x.id !== p.id));
-      flash(`予定の「${p.text}」を${p.slot}に記録しました`, () => act(async () => { takeBack(meals, ids); await dt7PutPlans(was); flash("元に戻しました"); }));
+      // (「予定の「○」を○に記録しました」: taken out at the user's call, 2026-12-19, 「125の残りをお願い」, tools/REMOVED.md)
     });
   }
   function dt7DropPlan(p) {
@@ -55204,7 +55206,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren(box, el("button", { type: "button", class: "chip-btn", onclick: () => {
       const date = viewDate, ids = [];
       act(async () => { for (const x of xs) { const it = { date, minutes: num(x.minutes), createdAt: Date.now() }; if (x.subjectId && subjects.get(x.subjectId)) it.subjectId = x.subjectId; if (x.note) it.note = x.note; if (x.mat && stMatOf(x.mat)) it.mat = x.mat; ids.push(await study.add(it)); } });
-      flash(`${relLabel(before) || fmtMD(before)}と同じ ${xs.length} 件を記録しました`, () => { takeBack(study, ids); flash("元に戻しました"); });
+      // (「○と同じ ○ 件を記録しました」: taken out at the user's call, 2026-12-19, 「125の残りをお願い」, tools/REMOVED.md)
     } }, `${relLabel(before) || fmtMDW(before)}と同じにする`),
       el("span", { class: "muted small" }, xs.map((x) => `${stName(subjectOf(x))} ${stDur(num(x.minutes))}`).join("・")));
   }
@@ -55396,7 +55398,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (sub) item.subjectId = sub.id;
     if (mat) item.mat = mat.id;
     act(() => study.add(item));
-    tdSay(`勉強${sub ? `（${oneLine(sub.name)}）` : ""}に ${durText(m)}を記録しました`); // (after the timer's own words)
+    // (「勉強（○）に ○分を記録しました」, after the timer's own words: taken out at the user's call, 2026-12-19, 「125の残りをお願い」, tools/REMOVED.md)
   }
   var stTmTimer = 0;
   function stTmGet() {
@@ -55529,7 +55531,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // near, (その11 ① the gap after the last: taken out at the user's call, 2026-12-12,) その12 ⑦ a day the shop is closed, その15 ①⑨ the last train and the plans around
   // it, その16 ⑩ times that look mistyped (その17 ④ over the month's cap: taken out at the user's call, 2026-12-12): said as one went in from the バイト page's form,
   // and since the form was taken out at the user's call (2026-11-30, tools/REMOVED.md) as one goes in from シフトを追加
-  // (saveRecNew), with 勤務を記録しました. The one just put in: the newest, of the last moment
+  // (saveRecNew), said alone (勤務を記録しました before it: taken out at the user's call, 2026-12-19, 「125の残りをお願い」,
+  // tools/REMOVED.md). The one just put in: the newest, of the last moment
   function bt3ShiftSaid() {
     const last = [...shifts.items].sort((a, b) => num(b.createdAt) - num(a.createdAt))[0], fresh = last && Date.now() - num(last.createdAt) < 3000 ? last : null;
     if (!fresh) return "";
@@ -59235,7 +59238,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   // (said as a shift goes in, bt15AroundWarn: the next day's, 「次の日の○○（○:○○）まで、家に着いてから ○ です」, taken out at
   // the user's call, 2026-12-19, 「65をお願い」; the plan before it, 「○○（〜○:○○）のあと ○ で、通勤の ○ より短いです」, taken out
-  // at the user's call, 2026-12-19, 「70をお願い」, tools/REMOVED.md. 勤務を記録しました and the other words kept; the plans,
+  // at the user's call, 2026-12-19, 「70をお願い」, tools/REMOVED.md. The other words kept (勤務を記録しました: taken out since,
+  // 2026-12-19, 「125の残りをお願い」); the plans,
   // the shift and the job's 通勤 as they were)
 
   // ⑩ 目標に届く入れ方: the month's aim (その3 ⑤) not yet reached; the main job's usual shift (the most common times of its

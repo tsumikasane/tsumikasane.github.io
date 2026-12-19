@@ -36,7 +36,7 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   // it goes in, as the form said it
   await addShift(p, "2026-11-14", { start: "09:00", end: "19:00", rest: 60 });
   ok(!(await p.$("#shiftForm")) && (await ls(p, "shifts")).some((x) => x.date === "2026-11-14" && x.start === "09:00" && x.end === "19:00" && x.rest === 60 && x.jobId === "j1"), "④ 11/14 9-19 put in (シフトを追加; the form gone)");
-  ok(/^勤務を記録しました/.test(await txt(p, "#status")) && !/上限の 20\s時間を超えています|時間で、上限の/.test(await txt(p, "#status")), "④ (taken out, 2026-12-19) over the limit: not said", await txt(p, "#status"));
+  ok(!/記録しました/.test(await txt(p, "#status")) && !/上限の 20\s時間を超えています|時間で、上限の/.test(await txt(p, "#status")), "④ (taken out, 2026-12-19) over the limit, and 勤務を記録しました (2026-12-19): not said", await txt(p, "#status"));
   // ⑥ the pay as it came
   await p.evaluate((P) => { const e = JSON.parse(localStorage.getItem(P + "expenses") || "[]"); e.push({ id: "pay1", date: "2026-11-25", kind: "in", category: "給与", amount: 70000, pay: "j1|2026-11", createdAt: 1 }); localStorage.setItem(P + "expenses", JSON.stringify(e)); }, P);
   await p.reload(); await p.waitForTimeout(800);
