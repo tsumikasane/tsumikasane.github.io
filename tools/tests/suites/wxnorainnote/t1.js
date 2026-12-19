@@ -10,6 +10,7 @@
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const D = require("../weather7/data");
+const { sent } = require("../weather7/sent");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const wait = (p, ms) => p.waitForTimeout(ms);
@@ -58,10 +59,11 @@ async function look(p) {
   }, GONE);
 }
 const bare = (s) => !!s && s.head === "雨のお知らせ" && s.row === "降り出す前いつやむとき" && s.last && s.notes === 0 && s.next === "外の予定のお知らせ" && s.gap >= 6 && s.gap <= 10 && !s.words.length;
-// これから届く天気のお知らせ: each one's time and words, the rain's alone; 雨のお知らせ as kept, the switches
-const told = (p) => p.evaluate((P) => ({ list: [...document.querySelectorAll("#wx6NextList li")].map((li) => `${li.querySelector(".wx6-nt")?.textContent || ""} ${li.querySelector(".wx6-nn")?.textContent || ""}`).filter((x) => /雨が降りそうです|雨がやみそうです/.test(x)),
-  kept: JSON.parse(localStorage.getItem(P + "wxRainAlert") || "null"), on: document.getElementById("wx3RainOn")?.checked ?? null, before: document.getElementById("wx3RainBefore")?.value ?? null,
-  shut: document.getElementById("wx3RainBefore")?.disabled ?? null, end: document.getElementById("wx4RainEnd")?.checked ?? null }), P);
+// the notifications to come, as sent to the notification server (the list これから届く天気のお知らせ taken out at the user's call,
+// 2026-12-19): each one's time and words, the rain's alone; 雨のお知らせ as kept, the switches
+const told = async (p) => { const s = await sent(p); return { list: s.list.filter((x) => /雨が降りそうです|雨がやみそうです/.test(x)),
+  ...(await p.evaluate((P) => ({ kept: JSON.parse(localStorage.getItem(P + "wxRainAlert") || "null"), on: document.getElementById("wx3RainOn")?.checked ?? null, before: document.getElementById("wx3RainBefore")?.value ?? null,
+  shut: document.getElementById("wx3RainBefore")?.disabled ?? null, end: document.getElementById("wx4RainEnd")?.checked ?? null }), P)) }; };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const ENDS = ["きょう 16:50 まもなく雨がやみそうです", "あした 6:50 まもなく雨がやみそうです", "あした 12:50 まもなく雨がやみそうです"];
 const sorted = (l) => [...l].sort((a, b) => { const k = (x) => (x.startsWith("きょう") ? 0 : 1) * 10000 + (+/(\d+):(\d+)/.exec(x)[1]) * 60 + +/(\d+):(\d+)/.exec(x)[2]; return k(a) - k(b); });

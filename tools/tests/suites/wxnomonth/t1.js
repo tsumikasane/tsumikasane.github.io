@@ -67,7 +67,7 @@ const settingOf = (p, id) => p.evaluate(({ P, id }) => (JSON.parse(localStorage.
   const p = await open(b);
   let s = await look(p);
   ok(bare(s), "1. no この1か月: no heading, lines, calendar or words; not in the chips, 表示する項目 or ページの出し方", s && { heads: s.heads, els: s.els, words: s.words, chips: s.chips, show: s.show, order: s.order });
-  ok(!!s && s.heads.at(-1) === "ほかの場所の1週間" && J(s.order.slice(-2)) === J(["other:ほかの場所", "records:天気と記録"]) && s.chips.at(-2) === "other:ほかの場所", "1. the sections end with ほかの場所の1週間 (the page, the chips; in ページの出し方, 天気と記録 next)", s && { heads: s.heads, order: s.order, chips: s.chips });
+  ok(!!s && s.heads.at(-1) === "ほかの場所の1週間" && J(s.order.slice(-2)) === J(["other:ほかの場所", "records:天気と記録"]) && J(s.chips) === J(["simple:かんたん表示"]), "1. the sections end with ほかの場所の1週間 (the page; in ページの出し方, 天気と記録 next; the chips at the top taken out at the user's call, 2026-12-19: only かんたん表示)", s && { heads: s.heads, order: s.order, chips: s.chips });
   ok(!!s && s.showSum === "天気のページに出す項目を選ぶ" && s.reset === true && s.side <= 0, "1. nothing hidden, the order the page's own; no sideways scroll", s && { sum: s.showSum, reset: s.reset, side: s.side });
 
   // 2. kept: the month gone by, asked for (past_days=31) and kept on this device

@@ -44,7 +44,8 @@ async function open(b, when, more = {}, o = {}) {
   ok(!(await p.$("#wx8Out")) && !(await p.$("#wx8OutDay")) && !(await p.$("#wx7-outing")), "③ gone");
   // ① ⑩ ③ none in the chips (taken out: ③ おでかけ 2026-11-24, ① 持ち物 and ⑩ ことば 2026-11-25)
   const chips = await p.$$eval("#wx7Jump button", (l) => l.map((x) => x.textContent));
-  ok(!chips.includes("持ち物") && !chips.includes("おでかけ") && !chips.includes("ことば") && chips.includes("1週間"), "①⑩③ not in the chips", chips);
+  // (the chips themselves taken out at the user's call, 「113,114,115をお願い」, 2026-12-19: only かんたん表示 is left)
+  ok(!chips.includes("持ち物") && !chips.includes("おでかけ") && !chips.includes("ことば") && JSON.stringify(chips) === JSON.stringify(["かんたん表示"]), "①⑩③ not in the chips", chips);
   // ⑩ the words: taken out at the user's call (2026-11-25, tools/REMOVED.md)
   ok(!(await p.$("#wx8Words")) && !(await p.$$eval("#calPanelBody > h3.group-head", (l) => l.some((x) => x.textContent === "天気のことば"))), "⑩ 天気のことば gone");
 

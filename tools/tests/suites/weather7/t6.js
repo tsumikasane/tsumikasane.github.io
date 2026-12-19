@@ -75,17 +75,10 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   ok(p.calls.some((u) => u.includes("latitude=34.69") && u.includes("forecast_days=3") && u.includes("hourly=weather_code,precipitation,wind_speed_10m,wind_gusts_10m,snowfall")) && al.length === 1 && al[0].at === T("20:00") && al[0].title === "大阪：あしたは雷・激しい雨の予報です" && al[0].body === "15時ごろから。見守りの場所のお知らせです。連絡してみては"
     && (await txt(p, "#wx12WatchNote")) === flat("あした：雷・激しい雨（15時ごろから）"), "⑨ 大阪's thunder told at 20:00", [al, await txt(p, "#wx12WatchNote")]);
   await p.screenshot({ path: out + "/wx12-watch.png" });
-  // ⑩ one stopped from the list, then back
-  await p.locator("#wx6Next summary").scrollIntoViewIfNeeded();
-  await p.click("#wx6Next summary"); await p.waitForTimeout(200);
-  const before = await txt(p, "#wx6NextList .wx6-nn");
-  ok(before.includes("あしたは雪の予報です（4時ごろから）") && !(await p.isVisible("#wx12Unmute")), "⑩ the snow's in the list", before);
-  await p.click('#wx6NextList [aria-label="「あしたは雪の予報です（4時ごろから）」を止める"]'); await p.waitForTimeout(400);
-  ok(!(await txt(p, "#wx6NextList .wx6-nn")).includes("雪の予報") && !(await W(p, "alarms", T("10:00"))).some((a) => a.tag === "wx-snow:2026-11-17") && JSON.stringify(Object.keys(await ls(p, "wxMuted"))) === JSON.stringify(["wx-snow:2026-11-17"])
-    && (await txt(p, "#wx12Unmute")) === "止めたお知らせ（1件）を、もとにもどす", "⑩ the snow's stopped", await ls(p, "wxMuted"));
-  await p.screenshot({ path: out + "/wx12-mute.png" });
-  await p.click("#wx12Unmute"); await p.waitForTimeout(400);
-  ok((await ls(p, "wxMuted")) === null && (await W(p, "alarms", T("10:00"))).some((a) => a.tag === "wx-snow:2026-11-17") && !(await p.isVisible("#wx12Unmute")), "⑩ and back");
+  // ⑩ the list of the coming notifications, with its 止める and もとにもどす: taken out at the user's call
+  // (「113,114,115をお願い」, 2026-12-19, tools/REMOVED.md): none on the page; the snow is still told
+  ok(!(await p.$("#wx6Next")) && !(await p.$("#wx6NextList")) && !(await p.$("#wx12Unmute")) && !(await txt(p, "#wxMoreBox")).includes("これから届く")
+    && (await W(p, "alarms", T("10:00"))).some((a) => a.tag === "wx-snow:2026-11-17") && (await ls(p, "wxMuted")) === null, "⑩ no list; the snow still told");
   ok(await p.evaluate(() => document.getElementById("daySheet").scrollWidth <= document.getElementById("daySheet").clientWidth + 1), "no sideways scroll");
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();

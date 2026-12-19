@@ -34,9 +34,9 @@ const W = (p, f, ...a) => p.evaluate(({ f, a }) => window.__wx2[f](...a), { f, a
   // ⑥ the plans
   const plans = await p.$$eval(".wx2-plans li", (l) => l.map((x) => [x.className, x.textContent.replace(/\s+/g, "")]));
   ok(plans.length === 2 && plans[0][1].startsWith("11:00買い物") && !plans[0][0] && plans[1][1].includes("映画") && plans[1][1].endsWith("70%傘を") && plans[1][0] === "wet", "⑥ the plans with their hours' weather", plans);
-  // ⑤ the moon (kept for 夕焼け・星空's notification); its line in 夜の空, the night's moon and clouds, taken out with that
-  // section at the user's call (2026-12-10, tools/REMOVED.md)
-  ok((await W(p, "moon", "2026-11-24")).name === "満月" && (await W(p, "moon", "2026-11-09")).name === "新月" && (await W(p, "moon", "2026-11-17")).name === "上弦の月", "⑤ the moon's age", [await W(p, "moon", "2026-11-24"), await W(p, "moon", "2026-11-09")]);
+  // ⑤ the moon: its line in 夜の空, the night's moon and clouds, taken out with that section at the user's call (2026-12-10,
+  // tools/REMOVED.md); the moon's age itself (kept till then for 夕焼け・星空's notification) taken out with that notification
+  // at the user's call (「113,114,115をお願い」, 2026-12-19)
   ok(!(await p.$(".wx2-night")) && !(await p.$$eval("#calPanelBody h3.group-head", (l) => l.some((x) => x.textContent === "夜の空"))), "⑤ tonight's line and 夜の空 gone (taken out 2026-12-10)");
   // ⑩ the week's bars
   const bars = await p.$$eval(".wx-days .wx2-range > span", (l) => l.map((x) => x.getAttribute("style")));

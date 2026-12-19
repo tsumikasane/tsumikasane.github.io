@@ -2,13 +2,14 @@
 // お知らせは、そのままです）。」の文言を削除して」, the words alone): under the weather page, おやすみ時間 (夜は鳴らさない,
 // この時刻から, この時刻まで) with nothing under it, the next heading (行きと帰りの天気) 8px under its card, as after the
 // cards there; the words nowhere (on the page, shown or hidden). Kept, as before (天気 その10 ⑩): 夜は鳴らさない on, 22:00
-// to 6:00: the weather's own in those hours not to come (the morning's at 5:30 not in これから届く天気のお知らせ); turned
+// to 6:00: the weather's own in those hours not to come (the morning's at 5:30 not sent to the notification server; これから届く天気のお知らせ, where it was listed, taken out 2026-12-19); turned
 // off, they come; この時刻まで 5:00: those at 5:30 come again; the calendar's own (a plan at 23:30, told then) still to
 // come, sent to the notification server (これから届く予定のお知らせ, where it was listed, taken out 2026-12-10). 320 wide: the same, no sideways scroll. On weather7's forecast; no errors; the real
 // notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const D = require("../weather7/data");
+const { sent } = require("../weather7/sent");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 // what this device sends the notification server (the test's own) with its notifications on: its alarms (listed in the
@@ -61,9 +62,10 @@ async function look(p) {
   }, GONE);
 }
 const bare = (s) => !!s && s.head === "おやすみ時間" && s.row === "夜は鳴らさないこの時刻からこの時刻まで" && s.last && s.notes === 0 && s.next === "行きと帰りの天気" && s.gap >= 6 && s.gap <= 10 && !s.words.length;
-// これから届く天気のお知らせ: the count in its summary, each one's time and words; 夜は鳴らさない as kept
-const told = (p) => p.evaluate((P) => ({ sum: document.getElementById("wx6NextSum")?.textContent || "", list: [...document.querySelectorAll("#wx6NextList li")].map((li) => ({ t: li.querySelector(".wx6-nt")?.textContent || "", n: li.querySelector(".wx6-nn")?.textContent || "" })),
-  calm: JSON.parse(localStorage.getItem(P + "wxNightQuiet") || "null"), on: document.getElementById("wx10CalmOn")?.checked ?? null }), P);
+// the weather's notifications to come, as sent to the notification server (the list これから届く天気のお知らせ taken out at the
+// user's call, 2026-12-19): how many, each one's time and words (the first 12); 夜は鳴らさない as kept
+const told = async (p) => { const s = await sent(p); return { count: s.count, list: s.list.map((a) => { const m = /^(\S+ \d+:\d+) (.*)$/.exec(a); return { t: m ? m[1] : "", n: m ? m[2] : a }; }),
+  ...(await p.evaluate((P) => ({ calm: JSON.parse(localStorage.getItem(P + "wxNightQuiet") || "null"), on: document.getElementById("wx10CalmOn")?.checked ?? null }), P)) }; };
 const morn = (x) => x.list.filter((a) => a.n.startsWith("きょうの天気：") && a.t.endsWith(" 5:30"));
 const night = (x, from, to) => x.list.filter((a) => { const m = /(\d+):(\d+)$/.exec(a.t), v = m ? +m[1] * 60 + +m[2] : -1; return v >= 0 && (from > to ? v >= from || v < to : v >= from && v < to); });
 (async () => {
@@ -79,7 +81,7 @@ const night = (x, from, to) => x.list.filter((a) => { const m = /(\d+):(\d+)$/.e
 
   // 2. 夜は鳴らさない on, 22:00 to 6:00: none of the weather's own in those hours to come, the morning's at 5:30 among them
   let x = await told(p);
-  ok(x.on === true && !morn(x).length && !night(x, 22 * 60, 6 * 60).length && x.sum.startsWith("これから届く天気のお知らせ（"), "2. on (22:00〜6:00): no weather notification between 22:00 and 6:00 to come (the morning's at 5:30 not listed)", x);
+  ok(x.on === true && !morn(x).length && !night(x, 22 * 60, 6 * 60).length, "2. on (22:00〜6:00): no weather notification between 22:00 and 6:00 to come (the morning's at 5:30 not listed)", x);
 
   // 3. turned off: the morning's at 5:30 come
   await p.click("#wx10CalmOn"); await wait(p, 500);

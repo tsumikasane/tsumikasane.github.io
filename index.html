@@ -2117,8 +2117,7 @@ ul.tp-due > li { display: grid; gap: 2px; align-content: center; }
 .wx12-dark { display: flex; align-items: flex-start; gap: 8px; margin: 10px 4px 0; font-size: var(--t-sub); }
 .wx12-dark .icon { flex: none; margin-top: 3px; color: var(--muted); }
 .wx12-dark small { color: var(--muted); font-size: var(--t-foot); }
-.wx6-next li .wx12-mute { flex: none; align-self: center; margin-inline-start: auto; min-height: 32px; padding: 0 12px; font-size: var(--t-foot); }
-#wx12Unmute { min-height: 44px; }
+/* (.wx12-mute, the list's 止める, and #wx12Unmute, もとにもどす: taken out with これから届く天気のお知らせ, 2026-12-19) */
 /* 天気 その11 */
 /* (.wx11-rest: 休みの天気, taken out 2026-11-30; .wx11-past-row, the row of 日付 that 先の日の天気 was the last to use:
    taken out with it, 2026-12-02) */
@@ -2148,7 +2147,7 @@ ul.tp-due > li { display: grid; gap: 2px; align-content: center; }
 .wx7-jump { display: flex; gap: 6px; overflow-x: auto; margin: 0 -2px 10px; padding: 2px; scrollbar-width: none; }
 .wx7-jump::-webkit-scrollbar { display: none; }
 .wx7-jump .chip-btn { flex: none; min-height: 32px; padding: 0 12px; font-size: var(--t-sub); }
-.wx7-target, #wxMoreBox { scroll-margin-top: 64px; }
+/* (.wx7-target and #wxMoreBox's scroll-margin-top, for the 目次's chips: taken out with them, 2026-12-19) */
 /* きょうの記録 and the 3 moved with it to つみかさね's page (2026-11-26): scrolled to from 毎日の記録のお知らせ, clear of the top bar */
 #tsTiles > .tile { scroll-margin-top: calc(44px + env(safe-area-inset-top, 0px) + 8px); }
 .wx7-sum { margin: 0; line-height: 1.5; }
@@ -2173,8 +2172,7 @@ ul.wx7-rainplans li { display: grid; grid-template-columns: 6.8em minmax(0, 1fr)
 .wx6-next { margin: 4px 0 12px; }
 .wx6-next > summary { display: flex; align-items: center; min-height: 44px; color: var(--accent); cursor: pointer; }
 .wx6-next li { display: flex; gap: 10px; align-items: baseline; font-size: var(--t-sub); }
-.wx6-next .wx6-nt { flex: none; min-width: 7.6em; color: var(--muted); font-variant-numeric: tabular-nums; }
-.wx6-next .wx6-nn { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+/* (.wx6-nt and .wx6-nn, これから届く天気のお知らせ's time and words: taken out with it, 2026-12-19) */
 /* 天気 その5 */
 .wx5-speak { min-height: 32px; font-size: var(--t-sub); }
 .wx5-now dd small { display: block; }
@@ -24837,7 +24835,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 16:42"; // 6ec79e5c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 17:16"; // e554641b (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -48026,7 +48024,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (wxFour) out.push(...wx4PushParts()); // (天気 その4 ④⑩)
     // (天気 その5 ②③: taken out, 2026-12-02)
     if (wxNine) out.push(...wx9PushParts()); // (天気 その9 ①②)
-    if (wxTen) out.push(...wx10PushParts()); // (天気 その10 ④⑤⑥⑦⑩)
+    if (wxTen) out.push(...wx10PushParts()); // (天気 その10 ④⑥⑦⑩)
     if (wxEleven) out.push(...wx11PushParts()); // (天気 その11 ①②⑦)
     if (wxTwelve) out.push(...wx12PushParts()); // (天気 その12 ⑦⑧⑨⑩)
     if (wxThirteen) out.push(...wx13PushParts()); // (天気 その13 ④⑤⑥)
@@ -48127,7 +48125,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (i0 < 0) return [];
     return H.time.slice(i0, i0 + n).map((t, k) => ({ t, d: t.slice(0, 10), h: Number(t.slice(11, 13)), v: H[key][i0 + k] == null ? null : num(H[key][i0 + k]) }));
   }
-  const wx2DayH = (key, day) => wx2H(key, day + "T00:00", 24).filter((x) => x.d === day && x.v !== null);
+  // (wx2DayH, the day's hours of one kind: read by 夕焼け・星空's notification alone at the end, taken out with it, 2026-12-19)
   const wx2From = (day) => (day === todayKey ? `${todayKey}T${pad(new Date().getHours())}:00` : day + "T00:00");
 
   // ① the hours as a graph: the temperature's line (its highest and lowest marked), rain's chance as bars under it
@@ -48189,15 +48187,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!w) return null;
     return [w.dir ? dl(day === todayKey ? "風向き（いま）" : "風向き", `${w.dir}の風`) : null, w.gust != null ? dl("突風", `${w.gust} m/s`, w.gustWord) : null];
   }
-  // ⑤ the moon (its age at 21時 of the day, from a new moon known), for 夕焼け・星空's notification (その10). (Its line in
-  // 夜の空, the night's moon and clouds 20時〜24時 (wx2Night), taken out with that section at the user's call,
-  // 2026-12-10, tools/REMOVED.md)
-  function wx2Moon(day) {
-    const p = parseYmd(day), t = new Date(p.getFullYear(), p.getMonth(), p.getDate(), 21).getTime();
-    const S = 29.530588853, age = ((((t - Date.UTC(2000, 0, 6, 18, 14)) / 86400000) % S) + S) % S;
-    const name = age < 1.5 || age >= 28.5 ? "新月" : age < 5 ? "三日月" : age < 9 ? "上弦の月" : age < 13.5 ? "満ちていく月" : age < 16 ? "満月" : age < 21 ? "欠けていく月" : age < 24 ? "下弦の月" : "明け方の細い月";
-    return { age: Math.round(age * 10) / 10, name };
-  }
+  // (⑤ the moon (its age at 21時 of the day), kept for 夕焼け・星空's notification (その10) once its line in 夜の空 was taken
+  // out, 2026-12-10: taken out with that notification at the user's call, 2026-12-19, tools/REMOVED.md)
   // ⑥ the day's plans with the weather at their hours (the calendar's own, as きょうの準備 had them; nothing changed there)
   function wx2Plans(day) {
     let turns = [];
@@ -48254,7 +48245,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // the sun's radiation); the choices on this device, as its place is. Function declarations and var ----------
   var wxThree = false, wx3Busy = false, wx3FailedAt = 0, wx3AutoBusy = false;
   const wx3Line = (ic, words, sub, cls) => el("div", { class: "wx-line" + (cls ? " " + cls : "") }, icon(ic, 18), el("p", {}, words, sub ? el("span", { class: "sub" }, el("br"), sub) : null));
-  const wx3Hm = (m) => `${Math.floor(m / 60)}:${pad(m % 60)}`;
+  // (wx3Hm, minutes as ○:○○: read by 夕焼け・星空's notification alone at the end, taken out with it, 2026-12-19)
   const wx3Min = (s) => (typeof s === "string" && s.length >= 16 ? Number(s.slice(11, 13)) * 60 + Number(s.slice(14, 16)) : null);
   // (the hours' value of a field, by the hour, for a day: from now for today)
   function wx3Hours(key, day, all = false) { return wx2H(key, all ? day + "T00:00" : wx2From(day), 24).filter((x) => x.d === day && x.v !== null); }
@@ -48359,20 +48350,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return el("div", {}, el("dt", {}, "日の長さ"), el("dd", { "aria-label": say ? `${v}、${say}` : v }, v, say ? el("small", { "aria-hidden": "true" }, ` ${x.diff < 0 ? "−" : "+"}${Math.abs(x.diff)}分`) : null));
   }
 
-  // ⑤ the glow, by the clouds at the hour (low ones hide it; middle and high ones catch the light): the evening's, for
-  // 夕焼け・星空's notification (その10). The section, 朝焼け・夕焼け (朝焼け：… 日の出 ○, 夕焼け：… 日の入り ○。○ごろから、光が
-  // やわらかくなります, and ④'s solstice), taken out at the user's call, 2026-12-07, tools/REMOVED.md
-  function wx3GlowAt(day, hm) {
-    const m = wx3Min(hm);
-    if (m == null) return null;
-    const h = Math.min(23, Math.round(m / 60)), at = (k) => { const x = wx2H(k, `${day}T${pad(h)}:00`, 1)[0]; return x && x.d === day ? x.v : null; };
-    const low = at("cloud_cover_low"), mid = at("cloud_cover_mid"), high = at("cloud_cover_high"), all = at("cloud_cover"), rain = (wxHours(`${day}T${pad(h)}:00`, 1)[0] || {}).rain;
-    if (low == null && all == null) return null;
-    const mh = mid != null && high != null ? (mid + high) / 2 : null;
-    return rain >= 50 || (low != null && low >= 70) || (low == null && all >= 85) ? "見えにくそう（雲が厚い）"
-      : mh != null && mh >= 20 && mh <= 75 && (low == null || low < 40) ? "きれいに色づきそう"
-      : all != null && all < 15 ? "雲が少なく、すっきりした空" : "雲が多め";
-  }
+  // (⑤ the glow, by the clouds at the hour, kept for 夕焼け・星空's notification (その10) once its section, 朝焼け・夕焼け, was
+  // taken out, 2026-12-07: taken out with that notification at the user's call, 2026-12-19, tools/REMOVED.md)
 
   // ⑥ thunder (its weather 95〜99) and ⑦ snow (cm), the day's from now, with the rain
   function wx3Spans(l, ok) {
@@ -48786,8 +48765,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // (⑨ the sky's events in the 40 days ahead, 空のイベント (full and new moons, the meteor showers' nights, with the night's
   // clouds and the moon: wx5Phases, wx5NightOf, wx5SkyWords, wx5Events): taken out at the user's call, 2026-12-10,
-  // tools/REMOVED.md. The showers' nights kept for 夕焼け・星空's notification (その10))
-  const WX5_SHOWERS = [["01-04", "しぶんぎ座流星群", 1], ["04-22", "こと座流星群", 0], ["05-06", "みずがめ座η流星群", 0], ["08-13", "ペルセウス座流星群", 1], ["10-21", "オリオン座流星群", 0], ["11-17", "しし座流星群", 0], ["12-14", "ふたご座流星群", 1]];
+  // tools/REMOVED.md. The showers' nights, kept for 夕焼け・星空's notification (その10), taken out with it, 2026-12-19)
   // (⑩ きのうの答え合わせ, yesterday's forecast against what came: taken out at the user's call, 2026-12-02,
   // tools/REMOVED.md. The forecasts it kept on this device (wxGuess) left as they are, read and written no more)
 
@@ -48871,25 +48849,19 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // (⑩ the notifications paused until a day: taken out at the user's call, 2026-11-22, tools/REMOVED.md; its date wxQuiet kept on the device)
 
-  // ⑨ under the page, after 雨のお知らせ (after 体調のお知らせ till it was taken out, 2026-12-02): the notifications coming
-  // (this device's, the next 12)
+  // (⑨ under the page, after 雨のお知らせ: the notifications coming, これから届く天気のお知らせ（○件） (this device's, the next
+  // 12, each with its 止める (その12 ⑩), いまは、届く予定のお知らせはありません when none): taken out at the user's call
+  // 「113,114,115をお願い」, 2026-12-19, tools/REMOVED.md; the notifications themselves as before. Its box kept, empty, as the
+  // place the boxes after it are put by, hidden)
   function wx6MoreBuild() {
     if ($("wx6Box") || !$("wx3RainBox")) return;
-    $("wx3RainBox").after(el("div", { id: "wx6Box" },
-      el("details", { class: "wx6-next", id: "wx6Next" }, el("summary", { id: "wx6NextSum" }), el("ul", { class: "list card", id: "wx6NextList" }))));
+    $("wx3RainBox").after(el("div", { id: "wx6Box", hidden: true }));
   }
-  function wx6MoreSync() {
-    wx6MoreBuild();
-    if (!$("wx6Box")) return;
-    const list = wxAlarms(Date.now()).sort((a, b) => a.at - b.at);
-    $("wx6NextSum").textContent = `これから届く天気のお知らせ（${list.length}件）`;
-    const when = (ms) => { const t = new Date(ms), d = ymd(t); return `${wx6Day(d)} ${t.getHours()}:${pad(t.getMinutes())}`; };
-    setChildren($("wx6NextList"), list.length ? list.slice(0, 12).map((a) => el("li", {}, el("span", { class: "wx6-nt" }, when(a.at)), el("span", { class: "wx6-nn" }, a.title), wxTwelve ? wx12MuteBtn(a) : null)) // (天気 その12 ⑩)
-      : el("li", { class: "wx6-none" }, "いまは、届く予定のお知らせはありません"));
-  }
+  function wx6MoreSync() { wx6MoreBuild(); }
   wxSix = true;
 
-  // ---------- 天気 その7 ①〜⑩ (the user's calls, 2026-11-15): the page's sections to jump to (①) and those to show (②),
+  // ---------- 天気 その7 ①〜⑩ (the user's calls, 2026-11-15): the page's sections to jump to (①; its chips taken out,
+  // 2026-12-19, tools/REMOVED.md) and those to show (②),
   // the day in a sentence or two (③), the week's plans on its rainy days (④), the light: dawn and dusk (⑤), the wind's way
   // as arrows (⑥), what changed since the forecast was seen before (⑦; taken out 2026-11-26, tools/REMOVED.md), the
   // weather and the runs of the month gone by (⑧),
@@ -48916,8 +48888,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     act(() => (l.size ? settings.set("wxHide", { keys: [...l], updatedAt: Date.now() }) : settings.remove("wxHide")));
     wx4Redraw();
   }
-  // (once the page is drawn: each section from its heading to the next, those hidden taken out, the rest's chips at the top;
-  // the page's foot, that ended the last, taken out with きのうの答え合わせ, 2026-12-02)
+  // (once the page is drawn: each section from its heading to the next, those hidden taken out; the page's foot, that ended
+  // the last, taken out with きのうの答え合わせ, 2026-12-02)
   function wx7Arrange(body) {
     const hide = wxTen ? wx10Hide(new Set(wx7Hidden())) : new Set(wx7Hidden()), found = []; // (天気 その10 ① かんたん表示)
     let cur = null;
@@ -48927,13 +48899,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
     for (const s of found) if (hide.has(s.key)) for (const n of s.nodes) n.remove();
     const shown = wxEleven ? wx11Sort(found.filter((s) => !hide.has(s.key))) : found.filter((s) => !hide.has(s.key)); // (天気 その11 ⑥ the user's order)
-    for (const s of shown) { s.h.id = "wx7-" + s.key; s.h.classList.add("wx7-target"); }
+    for (const s of shown) s.h.id = "wx7-" + s.key;
+    // (the 目次 at the top: the sections' chips, 1時間ごと・雨・外の注意…, and お知らせ・場所 after them, each a press to its
+    // place on the page (wx7Go): taken out at the user's call 「113,114,115をお願い」, 2026-12-19, tools/REMOVED.md. その10 ①'s
+    // かんたん表示 kept there alone, whenever the page has its sections)
     const line = body.querySelector(".wx-place-line");
-    if (line && shown.length >= 3) line.after(el("nav", { class: "wx7-jump", id: "wx7Jump", "aria-label": "天気のページの目次" }, wxTen ? wx10Chip() : null,
-      shown.map((s) => el("button", { type: "button", class: "chip-btn", "data-key": s.key, onclick: () => wx7Go(s.h) }, s.label)),
-      el("button", { type: "button", class: "chip-btn", "data-key": "more", onclick: () => wx7Go($("wxMoreBox")) }, "お知らせ・場所")));
+    if (line && wxTen && found.length) line.after(el("nav", { class: "wx7-jump", id: "wx7Jump", "aria-label": "天気のページの出し方" }, wx10Chip()));
   }
-  function wx7Go(n) { if (n) n.scrollIntoView({ block: "start", behavior: reduceMotion.matches ? "auto" : "smooth" }); }
 
   // ③ the day in a sentence or two: its weather and warmth, rain, what to wear, the first caution, the umbrella
   function wx7Summary(day) {
@@ -49278,8 +49250,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   wxNine = true;
 
   // ---------- 天気 その10 ①〜⑩ (the user's calls, 2026-11-16): the page in brief (①), yesterday, today and tomorrow side
-  // by side (②), tomorrow first in the evening (③), a notification to drink on a hot day (④), the sky's: a glowing
-  // sunset, a starry night, a meteor shower (⑤), rain on the way back (⑥), (⑦ a trip's place in the morning: taken out, 2026-11-22), (⑧ which
+  // by side (②), tomorrow first in the evening (③), a notification to drink on a hot day (④), (⑤ the sky's, 夕焼け・星空:
+  // taken out, 2026-12-19), rain on the way back (⑥), (⑦ a trip's place in the morning: taken out, 2026-11-22), (⑧ which
   // umbrella: taken out, 2026-11-25), the first snow and the first frost (⑨), and quiet hours for the notifications (⑩). All from the
   // forecast kept; the choices on this device. Function declarations
   // and var ----------
@@ -49330,24 +49302,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return out.slice(0, 12);
   }
 
-  // ⑤ the sky: a sunset to glow (30 minutes before it), a meteor shower's clear night, or a starry one (the moon thin,
-  // the sky clear 20時〜24時, no rain), at 20:00 (this device's)
-  function wx10SkyAlarms(now) {
-    if (!wx10Flag("wxSkyAlert")) return [];
-    const out = [];
-    for (let i = 0; i < WX_DAYS; i++) {
-      const d = addDays(todayKey, i), m = wxDayMore(d), set = m ? wx3Min(m.sunset) : null;
-      if (set != null && wx3GlowAt(d, m.sunset) === "きれいに色づきそう") {
-        const at = wx10At(d, 0) + (set - 30) * 60000;
-        if (at > now + 5000) out.push({ at, title: "夕焼けがきれいに見えそうです", body: `日の入りは ${wxHm(m.sunset)}。${wx3Hm(Math.max(0, set - 30))}ごろから、西の空を見てみて`, tag: `wx-glow:${d}`, url: "./#weather" });
-      }
-      const cs = wx2DayH("cloud_cover", d).filter((x) => x.h >= 20), c = cs.length ? sum(cs, (x) => x.v) / cs.length : 100, at = wx10At(d, 20), age = wx2Moon(d).age, shower = WX5_SHOWERS.find(([md]) => md === d.slice(5));
-      if (c >= 30 || wxRainSpans(d, 20).length || at <= now + 5000) continue;
-      if (shower) out.push({ at, title: `今夜は${shower[1]}`, body: "雲が少なく、見えやすそう。夜おそくから明け方が見ごろです", tag: `wx-sky:${d}`, url: "./#weather" });
-      else if (age < 4 || age > 26) out.push({ at, title: "今夜は星がよく見えそうです", body: "月明かりが少なく、雲も少ない夜です", tag: `wx-sky:${d}`, url: "./#weather" });
-    }
-    return out.slice(0, 6);
-  }
+  // (⑤ the sky, 夕焼け・星空: a sunset to glow (30 minutes before it), a meteor shower's clear night, or a starry one (the
+  // moon thin, the sky clear 20時〜24時, no rain), at 20:00: taken out at the user's call 「113,114,115をお願い」, 2026-12-19,
+  // tools/REMOVED.md, with its switch under ほかのお知らせ and its row in 天気のお知らせの一覧 (wx10SkyAlarms; wx3GlowAt,
+  // wx2Moon, WX5_SHOWERS, wx2DayH and wx3Hm, read by it alone). Its switch kept on this device (wxSkyAlert), read by nothing now)
 
   // ⑥ rain on the way back (その4 ③'s 帰り): 30 minutes before it (this device's)
   function wx10BackAlarms(now) {
@@ -49381,11 +49339,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   // (the alarms' last word: その6's pause, then the quiet hours)
   function wx10Fin(list) { let l = list; if (wxTen) l = wx10CalmOut(l); if (wxTwelve) l = wx12MuteOut(l); return l; } // (その12 ⑩ those stopped one by one)
-  function wx10Alarms(now) { return [...wx10DrinkAlarms(now), ...wx10SkyAlarms(now), ...wx10BackAlarms(now)]; }
+  function wx10Alarms(now) { return [...wx10DrinkAlarms(now), ...wx10BackAlarms(now)]; } // (⑤'s, 夕焼け・星空: taken out, 2026-12-19)
   function wx10PushParts() {
     const now = Date.now(), c = wx10Calm(), out = [];
     if (wx10Flag("wxDrink")) out.push(["wxDrink", wx10DrinkAlarms(now).map((a) => a.at)]);
-    if (wx10Flag("wxSkyAlert")) out.push(["wxSky", wx10SkyAlarms(now).map((a) => [a.at, a.title])]);
     if (wx10Flag("wxBackRain")) out.push(["wxBack", wx10BackAlarms(now).map((a) => [a.at, a.body])]);
     if (c.on) out.push(["wxNightQuiet", c.from, c.to]);
     return out;
@@ -49398,7 +49355,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const form = (...rows) => el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() }, ...rows);
     const tm = (id, put) => el("input", { type: "time", id, onchange: (ev) => { if (isHm(ev.target.value)) put(ev.target.value); } });
     $("wx9Box").after(el("div", { id: "wx10NoteBox" }, el("h3", { class: "group-head" }, "ほかのお知らせ"),
-      form(recRow("水分補給", wx10Sw("wx10DrinkOn", (on) => wx10FlagPut("wxDrink", on))), recRow("夕焼け・星空", wx10Sw("wx10SkyOn", (on) => wx10FlagPut("wxSkyAlert", on))))));
+      form(recRow("水分補給", wx10Sw("wx10DrinkOn", (on) => wx10FlagPut("wxDrink", on))))));
+    // (夕焼け・星空's switch after 水分補給: taken out with ⑤ at the user's call, 2026-12-19, tools/REMOVED.md)
     // (the words under ほかのお知らせ, 「水分補給は、暑さ指数が28以上になる日の10・12・14・16時に。夕焼け・星空は、…」 with 荒れた天気's,
     // 雪's, 休みの前の晩's and 空気's after them: taken out at the user's call, 2026-11-30, tools/REMOVED.md)
     $("wx6Box").after(el("div", { id: "wx10CalmBox" }, el("h3", { class: "group-head" }, "おやすみ時間"),
@@ -49414,7 +49372,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     wx10MoreBuild();
     if (!$("wx10NoteBox")) return;
     const c = wx10Calm(), com = wxFour && wx4Com().on;
-    $("wx10DrinkOn").checked = wx10Flag("wxDrink"); $("wx10SkyOn").checked = wx10Flag("wxSkyAlert");
+    $("wx10DrinkOn").checked = wx10Flag("wxDrink");
     $("wx10BackOn").checked = wx10Flag("wxBackRain"); $("wx10BackOn").disabled = !com;
     $("wx10CalmOn").checked = c.on; $("wx10CalmFrom").value = c.from; $("wx10CalmTo").value = c.to; $("wx10CalmFrom").disabled = $("wx10CalmTo").disabled = !c.on;
     $("wx10SimpleOn").checked = wx10Simple(); $("wx10EveOn").checked = wx10EveFirst();
@@ -49696,16 +49654,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }).filter(Boolean);
   }
 
-  // ⑩ the notifications to come stopped one by one (その6 ⑨'s list): their tags kept till their time (this device's)
+  // ⑩ the notifications to come stopped one by one: their tags kept till their time (this device's). (Its 止める in その6 ⑨'s
+  // list, and 止めたお知らせ（○件）を、もとにもどす under it: taken out with that list at the user's call 「113,114,115をお願い」,
+  // 2026-12-19, tools/REMOVED.md (wx12MutePut, wx12MuteBtn); those stopped before stay so till their time, then go)
   function wx12Muted() { const v = lsJson(LS_PREFIX + "wxMuted"), now = Date.now(); return v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([, at]) => num(at) > now)) : {}; }
-  function wx12MutePut(m) { lsJsonPut(LS_PREFIX + "wxMuted", Object.keys(m).length ? m : null); wxShare(); pushSoon(); wxMoreSync(); }
   function wx12MuteOut(list) { const m = wx12Muted(); return Object.keys(m).length ? list.filter((a) => !m[a.tag]) : list; }
-  function wx12MuteBtn(a) {
-    return el("button", { type: "button", class: "chip-btn wx12-mute", "aria-label": `「${a.title}」を止める`, onclick: () => {
-      wx12MutePut({ ...wx12Muted(), [a.tag]: a.at });
-      flash("このお知らせを止めました", () => { const m = wx12Muted(); delete m[a.tag]; wx12MutePut(m); });
-    } }, "止める");
-  }
 
   // (the notifications: ⑧⑨; ⑦ 洗濯物, started from a button in 暮らしのひとこと, taken out with it, 2026-11-18)
   function wx12Alarms(now) { return [...wx12SnowAlarms(now), ...wx12WatchAlarms(now)]; }
@@ -49717,9 +49670,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return out;
   }
 
-  // (under the page: 雪 with ほかのお知らせ, 見守りの場所 after ほかのお知らせ, もとにもどす under これから届くお知らせ)
+  // (under the page: 雪 with ほかのお知らせ, 見守りの場所 after ほかのお知らせ. (もとにもどす under これから届くお知らせ: taken out
+  // with it, 2026-12-19))
   function wx12MoreBuild() {
-    if ($("wx12WatchBox") || !$("wx10NoteBox") || !$("wx11Order") || !$("wx6NextList")) return;
+    if ($("wx12WatchBox") || !$("wx10NoteBox") || !$("wx11Order")) return;
     const form = (...rows) => el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() }, ...rows);
     $("wx10DrinkOn").closest("form").append(...recRow("雪", wx10Sw("wx12SnowOn", (on) => wx10FlagPut("wxSnowAlert", on))));
     // (its words under ほかのお知らせ, 「雪は、…」: taken out with them, 2026-11-30)
@@ -49727,12 +49681,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       form(recRow("お知らせ", wx10Sw("wx12WatchOn", (on) => wx12WatchPut({ on }))),
         recRow("場所", el("select", { id: "wx12WatchPlace", onchange: (ev) => { const p = wxPlaces()[Number(ev.target.value)]; wx12WatchPut({ place: p ? { name: p.name, lat: p.lat, lon: p.lon } : null }); } }))),
       el("p", { class: "group-foot", id: "wx12WatchNote" })));
-    $("wx6NextList").after(el("button", { type: "button", class: "link-btn", id: "wx12Unmute", onclick: () => { const m = wx12Muted(); wx12MutePut({}); flash("止めたお知らせを、もとにもどしました", () => wx12MutePut(m)); } }));
   }
   function wx12MoreSync() {
     wx12MoreBuild();
     if (!$("wx12WatchBox")) return;
-    const w = wx12WatchRaw(), l = wxPlaces(), m = Object.keys(wx12Muted()).length;
+    const w = wx12WatchRaw(), l = wxPlaces();
     $("wx12SnowOn").checked = wx10Flag("wxSnowAlert");
     $("wx12WatchOn").checked = !!w.on;
     setChildren($("wx12WatchPlace"), el("option", { value: "" }, "えらぶ"), l.map((p, i) => el("option", { value: i, selected: !!w.place && p.lat === w.place.lat && p.lon === w.place.lon }, p.name)));
@@ -49744,7 +49697,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       : !ok ? [wx4Ph("実家など、登録した場所を選ぶと、そこで雷・強い雨・強い風・大雪になりそうなとき、前の日の20時にお知らせします。")]
       : days.length ? days.map((x) => wx4Ph(`${wx6Day(x.d)}：${x.words.join("・")}${x.h != null ? `（${x.h}時ごろから）` : ""}　`))
       : wx4Ph(`${ok.place.name}は、きょうとあした、荒れた天気の予報はありません。`));
-    $("wx12Unmute").hidden = !m; $("wx12Unmute").textContent = `止めたお知らせ（${m}件）を、もとにもどす`;
   }
   wxTwelve = true;
 
@@ -49943,9 +49895,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ⑦ the weather's notifications in one list: each on or off as its switch is, a press away from it (気圧が下がる前 and
   // 熱中症・凍結: taken out with 体調のお知らせ, 2026-12-02; 日の出, 日の入り, 週の天気, 季節の変わり目: taken out with
-  // ②⑥⑨, 2026-12-07)
+  // ②⑥⑨, 2026-12-07; 夕焼け・星空: taken out with その10 ⑤, 2026-12-19)
   const WX14_NOTES = [["wxMornOn", "朝の天気"], ["wx4EveOn", "あしたの天気（夜）"], ["wx3RainOn", "雨の降り出す前"], ["wx4RainEnd", "雨がやむとき"],
-    ["wx9OutOn", "外の予定と雨"], ["wx9UmbOn", "出かける前に傘"], ["wx10BackOn", "帰りが雨なら"], ["wx10DrinkOn", "水分補給"], ["wx10SkyOn", "夕焼け・星空"],
+    ["wx9OutOn", "外の予定と雨"], ["wx9UmbOn", "出かける前に傘"], ["wx10BackOn", "帰りが雨なら"], ["wx10DrinkOn", "水分補給"], // (夕焼け・星空: taken out, 2026-12-19)
     ["wx11StormOn", "荒れた天気"], ["wx11UmbOn", "傘の忘れもの"], ["wx12SnowOn", "雪"], ["wx12WatchOn", "見守りの場所"],
     ["wx13RestOn", "休みの前の晩"], ["wx13AirOn", "空気（黄砂など）"]];
   function wx14Go(id) { const x = $(id); if (!x) return; x.scrollIntoView({ block: "center", behavior: reduceMotion.matches ? "auto" : "smooth" }); setTimeout(() => x.focus({ preventScroll: true }), 300); }

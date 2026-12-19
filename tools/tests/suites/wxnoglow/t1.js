@@ -3,8 +3,8 @@
 // (its heading; 朝焼け：… 日の出 ○, 夕焼け：… 日の入り ○。○ごろから、光がやわらかくなります; 冬至（○/○）まで、日は短くなっていきます
 // あと○日; 天気 その3 ⑤④) gone, today and on a day ahead; nor its chip at the top, nor in 表示する項目 and ページの出し方 under
 // the page (the one before, then 1週間; 空のイベント till it was taken out, 2026-12-10). The account's settings from before (朝焼け・夕焼け hidden, put up in the order) kept as they
-// were, counted nowhere, the rest drawn in their order. Kept: the day card's 日の出・日の入り and 日の長さ; 夕焼け・星空's
-// notification (夕焼けがきれいに見えそうです, today at 16:04, in これから届く天気のお知らせ). 320 wide: the same, no sideways
+// were, counted nowhere, the rest drawn in their order. Kept: the day card's 日の出・日の入り and 日の長さ (夕焼け・星空's
+// notification too, till it was taken out at the user's call, 2026-12-19: none of it to come). 320 wide: the same, no sideways
 // scroll. On weather7's forecast; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -52,14 +52,17 @@ async function look(p) {
 // none of it: no heading, lines or words; not in the chips, 表示する項目, ページの出し方
 const bare = (s) => !!s && !s.heads.includes("朝焼け・夕焼け") && !s.els.length && !s.words && !s.chips.some((c) => c.startsWith("glow:") || c.includes("朝焼け"))
   && s.show.length > 5 && !s.show.some((x) => x.includes("朝焼け")) && s.order.length > 5 && !s.order.some((x) => x.startsWith("glow:") || x.includes("朝焼け"));
-// no gap: 1週間 right after the one before it, on the page and in the chips; in ページの出し方, right after 予定の天気
+// no gap: 1週間 right after the one before it, on the page (the chips at the top taken out at the user's call, 「113,114,115を
+// お願い」, 2026-12-19: only かんたん表示 there); in ページの出し方, right after 予定の天気
 // (空のイベント, then 1週間, till 夜の空 and 空のイベント were taken out at the user's call, 2026-12-10)
-const closed = (s) => { if (!s) return false; const i = s.heads.indexOf("1週間"), k = s.keys[i - 1], c = (x) => s.chips.findIndex((y) => y.startsWith(x + ":"));
-  return i > 0 && !!k && c("week") >= 0 && c("week") === c(k) + 1 && s.order.indexOf("week:1週間") === s.order.indexOf("plans:予定の天気") + 1; };
+const closed = (s) => { if (!s) return false; const i = s.heads.indexOf("1週間"), k = s.keys[i - 1];
+  return i > 0 && !!k && JSON.stringify(s.chips) === JSON.stringify(["simple:かんたん表示"]) && s.order.indexOf("week:1週間") === s.order.indexOf("plans:予定の天気") + 1; };
 // the day card's 日の出 6:18・日の入り 16:34 and 日の長さ
 const kept = (s) => !!s && /日の出 6:18/.test(s.card) && /日の入り 16:34/.test(s.card) && /日の長さ \d+時間\d+分/.test(s.card);
-// これから届く天気のお知らせ: each one's time and title
-const told = (p) => p.$$eval("#wx6NextList li", (l) => l.map((li) => `${li.querySelector(".wx6-nt")?.textContent || ""} ${li.querySelector(".wx6-nn")?.textContent || ""}`));
+// the weather's notifications to come (as 「これから届く天気のお知らせ」 had them, till it was taken out at the user's call,
+// 2026-12-19): each one's day, time and title, from what this device sends the notification server
+const { sent } = require("../weather7/sent");
+const told = async (p) => (await sent(p)).list;
 const settingOf = (p, id) => p.evaluate(({ P, id }) => (JSON.parse(localStorage.getItem(P + "settings") || "[]").find((x) => x.id === id) || null), { P, id });
 (async () => {
   const b = await chromium.launch();
@@ -69,7 +72,7 @@ const settingOf = (p, id) => p.evaluate(({ P, id }) => (JSON.parse(localStorage.
   const p = await open(b);
   let s = await look(p);
   ok(bare(s), "1. no 朝焼け・夕焼け: no heading, lines or words; not in the chips, 表示する項目 or ページの出し方", s && { heads: s.heads, els: s.els, words: s.words, chips: s.chips, show: s.show, order: s.order });
-  ok(closed(s), "1. 1週間 right after the one before (the page, the chips; after 予定の天気 in ページの出し方)", s && { heads: s.heads, order: s.order });
+  ok(closed(s), "1. 1週間 right after the one before (the page; after 予定の天気 in ページの出し方)", s && { heads: s.heads, order: s.order });
   ok(!!s && s.showSum === "天気のページに出す項目を選ぶ" && s.reset === true && s.side <= 0, "1. nothing hidden, the order the page's own; no sideways scroll", s && { sum: s.showSum, reset: s.reset, side: s.side });
 
   // 2. kept: the day card's 日の出・日の入り and 日の長さ
@@ -81,15 +84,10 @@ const settingOf = (p, id) => p.evaluate(({ P, id }) => (JSON.parse(localStorage.
   ok(bare(s) && /日の出 \d+:\d\d/.test(s.card), "3. 11/17: no 朝焼け・夕焼け (no 朝焼け：…, 夕焼け：…, nor the solstice); its day card there", s && { heads: s.heads, els: s.els, words: s.words });
   await p.click(".wx-days li:nth-child(1) button"); await wait(p, 500);
 
-  // 4. kept: 夕焼け・星空 on, 夕焼けがきれいに見えそうです today at 16:04 among those to come; off again, gone
-  await p.locator("#wx10SkyOn").scrollIntoViewIfNeeded();
-  ok((await told(p)).every((x) => !x.includes("夕焼け")), "4. 夕焼け・星空 off: none to come", await told(p));
-  await p.click("#wx10SkyOn"); await wait(p, 600);
-  let l = await told(p);
-  ok(l.some((x) => /16:04/.test(x) && x.includes("夕焼けがきれいに見えそうです")), "4. 夕焼け・星空 on: 夕焼けがきれいに見えそうです today at 16:04 (kept)", l);
-  await p.click("#wx10SkyOn"); await wait(p, 600);
-  l = await told(p);
-  ok(l.every((x) => !x.includes("夕焼け")), "4. off again: gone", l);
+  // 4. 夕焼け・星空's notification (kept here till then) taken out at the user's call (「113,114,115をお願い」, 2026-12-19,
+  // tools/REMOVED.md): no switch; none of it to come
+  const l = await told(p);
+  ok(!(await p.$("#wx10SkyOn")) && l.every((x) => !x.includes("夕焼け")), "4. 夕焼け・星空 gone: no switch, none to come", l);
 
   // 5. the settings from before (朝焼け・夕焼け hidden, put up in the order): kept as they were, counted nowhere; 1週間 first,
   // then the rest in the page's order; はじめの順番にもどす there

@@ -21,7 +21,7 @@ const GONE_WORDS = /日の出・日の入りと、季節のお知らせ|週の�
 const GONE_TAG = /^wx-(sun|week|season):/, GONE_TITLE = /(まもなく|あと(10分|30分|1時間)で)日の(出|入り)|来週の天気|そろそろ(冬|夏)物を出す時期です|(暖房|冷房)を使いはじめる時期です/;
 const gone = (l) => l.filter((a) => GONE_TAG.test(a.tag || "") || GONE_TITLE.test(a.title || ""));
 const HEADS = ["朝の天気のお知らせ", "あしたの天気のお知らせ", "雨のお知らせ", "外の予定のお知らせ", "ほかのお知らせ", "見守りの場所のお知らせ", "おやすみ時間", "行きと帰りの天気", "場所", "表示する項目", "ページの出し方"];
-const NOTES = ["朝の天気", "あしたの天気（夜）", "雨の降り出す前", "雨がやむとき", "外の予定と雨", "出かける前に傘", "帰りが雨なら", "水分補給", "夕焼け・星空", "荒れた天気", "傘の忘れもの", "雪", "見守りの場所", "休みの前の晩", "空気（黄砂など）"];
+const NOTES = ["朝の天気", "あしたの天気（夜）", "雨の降り出す前", "雨がやむとき", "外の予定と雨", "出かける前に傘", "帰りが雨なら", "水分補給", "荒れた天気", "傘の忘れもの", "雪", "見守りの場所", "休みの前の晩", "空気（黄砂など）"];
 // the 16 days: 14〜18° / 5〜8°
 const long = () => { const time = Array.from({ length: 16 }, (_, i) => new Date(Date.UTC(2026, 10, 16 + i)).toISOString().slice(0, 10)); return { daily: { time, weather_code: time.map(() => 1), temperature_2m_max: time.map((d, i) => 14 + (i % 5)), temperature_2m_min: time.map((d, i) => 5 + (i % 4)), precipitation_probability_max: time.map(() => 10) } }; };
 async function open(b, o = {}) {
@@ -69,22 +69,21 @@ const kept = (s) => !!s && /日の出 6:18/.test(s.card) && /日の入り 16:34/
   // 2. kept: the day card's 日の出 6:18, 日の入り 16:34 and their bearing; 空の色 (on), 行く方角
   ok(kept(s), "2. kept: the day card's 日の出・日の入り and 日の出・入りの方角; 空の色, 行く方角", s && { card: s.card.slice(0, 400), sky: s.sky, way: s.way });
 
-  // 3. the list of the weather's notifications: 15 rows, none of 日の出・日の入り・週の天気・季節の変わり目; 朝の天気 on
+  // 3. the list of the weather's notifications: 14 rows (夕焼け・星空 taken out at the user's call, 2026-12-19), none of
+  // 日の出・日の入り・週の天気・季節の変わり目; 朝の天気 on
   await p.locator("#wx14Notes summary").scrollIntoViewIfNeeded();
   await p.click("#wx14Notes summary"); await wait(p, 200);
   const list = await p.evaluate(() => ({ names: [...document.querySelectorAll("#wx14NoteList .wx14-nl")].map((x) => x.textContent), on: [...document.querySelectorAll("#wx14NoteList li.on .wx14-nl")].map((x) => x.textContent), sum: document.getElementById("wx14NotesSum")?.textContent }));
-  ok(J(list.names) === J(NOTES) && J(list.on) === J(["朝の天気"]) && list.sum === "天気のお知らせの一覧（オン 1個）", "3. the list: 15 rows, no 日の出・日の入り・週の天気・季節の変わり目; 朝の天気 on", list);
+  ok(J(list.names) === J(NOTES) && J(list.on) === J(["朝の天気"]) && list.sum === "天気のお知らせの一覧（オン 1個）", "3. the list: 14 rows, no 日の出・日の入り・週の天気・季節の変わり目; 朝の天気 on", list);
 
-  // 4. これから届く天気のお知らせ: none of theirs (the mornings there)
-  await p.locator("#wx6Next summary").scrollIntoViewIfNeeded();
-  await p.click("#wx6Next summary"); await wait(p, 300);
-  const next = await p.evaluate(() => document.getElementById("wx6NextList").innerText.replace(/\s+/g, " "));
-  ok(!GONE_TITLE.test(next) && /きょうの天気/.test(next), "4. これから届く天気のお知らせ: none of 日の出・日の入り・来週の天気・季節の変わり目's", next.slice(0, 300));
+  // 4. これから届く天気のお知らせ: the list itself taken out at the user's call (「113,114,115をお願い」, 2026-12-19,
+  // tools/REMOVED.md); none of theirs among those to come (5: what is sent)
+  ok(!(await p.$("#wx6Next")) && !(await p.$("#wx6NextList")), "4. これから届く天気のお知らせ: no list (taken out)");
 
   // 5. sent to the notification server (this device's notifications on) and handed to the other devices: none of theirs
   await p.evaluate((P) => localStorage.setItem(P + "push", JSON.stringify({ id: "dev1", endpoint: "https://web.push.apple.com/x" })), P);
-  await p.locator("#wx10SkyOn").scrollIntoViewIfNeeded();
-  await p.click("#wx10SkyOn"); await wait(p, 300); await p.click("#wx10SkyOn"); // (夕焼け・星空 on and off again: the notifications go)
+  await p.locator("#wx10DrinkOn").scrollIntoViewIfNeeded();
+  await p.click("#wx10DrinkOn"); await wait(p, 300); await p.click("#wx10DrinkOn"); // (水分補給 on and off again: the notifications go; 夕焼け・星空's switch, pressed for it till then, taken out 2026-12-19)
   await wait(p, 3500);
   const last = p.put.filter((x) => x.path === "/d/dev1").pop(), sent = last ? JSON.parse(last.body).alarms || [] : null;
   ok(!!sent && sent.some((a) => (a.tag || "").startsWith("wx-morning:")) && !gone(sent).length, "5. sent to the notification server: 朝の天気 and the rest, none of theirs", sent ? gone(sent) : p.put.map((x) => x.path));

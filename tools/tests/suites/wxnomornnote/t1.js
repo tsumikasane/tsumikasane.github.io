@@ -10,6 +10,7 @@
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const D = require("../weather7/data");
+const { sent } = require("../weather7/sent");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const wait = (p, ms) => p.waitForTimeout(ms);
@@ -50,9 +51,10 @@ async function look(p) {
 // off: お知らせ・時刻・雨の日だけ・土日・祝日は別・土日・祝日・その日の注意も, nothing under them (the note hidden and empty),
 // あしたの天気のお知らせ 8px under the card
 const bare = (s) => !!s && s.head && s.row === "お知らせ時刻雨の日だけ土日・祝日は別土日・祝日その日の注意も" && s.hidden === true && !s.shown && s.note === "" && s.next === "あしたの天気のお知らせ" && s.gap >= 6 && s.gap <= 10 && !s.words.length;
-// これから届く天気のお知らせ: the morning's (きょうの天気：…), each one's time and words; as kept
-const told = (p) => p.evaluate((P) => ({ list: [...document.querySelectorAll("#wx6NextList li")].map((li) => `${li.querySelector(".wx6-nt")?.textContent || ""} ${li.querySelector(".wx6-nn")?.textContent || ""}`).filter((x) => x.includes("きょうの天気：")),
-  kept: JSON.parse(localStorage.getItem(P + "wxMorning") || "null"), on: document.getElementById("wxMornOn")?.checked ?? null }), P);
+// the notifications to come, as sent to the notification server (the list これから届く天気のお知らせ taken out at the user's call,
+// 2026-12-19): the morning's (きょうの天気：…), each one's time and words; as kept
+const told = async (p) => { const s = await sent(p); return { list: s.list.filter((x) => x.includes("きょうの天気：")),
+  ...(await p.evaluate((P) => ({ kept: JSON.parse(localStorage.getItem(P + "wxMorning") || "null"), on: document.getElementById("wxMornOn")?.checked ?? null }), P)) }; };
 (async () => {
   const b = await chromium.launch();
 

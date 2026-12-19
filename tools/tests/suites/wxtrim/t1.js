@@ -36,7 +36,7 @@ const json = (body) => ({ status: 200, contentType: "application/json", headers:
   await p.screenshot({ path: out + "/wxtrim-com.png" });
   // 6. ほかのお知らせ (the user's call, 2026-11-30, later the same day): its switches, no words under it (「水分補給は、…」「荒れた
   // 天気は、…」「雪は、…」「休みの前の晩は、…」「空気は、…」)
-  const notes = await p.evaluate(() => { const x = document.getElementById("wx10NoteBox"); return x ? { foot: !!x.querySelector(".group-foot"), text: x.innerText.replace(/\s+/g, " "), rows: ["wx10DrinkOn", "wx10SkyOn", "wx11StormOn", "wx12SnowOn", "wx13RestOn", "wx13AirOn"].filter((id) => !document.getElementById(id)) } : null; });
+  const notes = await p.evaluate(() => { const x = document.getElementById("wx10NoteBox"); return x ? { foot: !!x.querySelector(".group-foot"), text: x.innerText.replace(/\s+/g, " "), rows: ["wx10DrinkOn", "wx11StormOn", "wx12SnowOn", "wx13RestOn", "wx13AirOn"].filter((id) => !document.getElementById(id)) } : null; });
   ok(!!notes && !notes.foot && !/水分補給は、|夕焼け・星空は、|荒れた天気は、|雪は、|休みの前の晩は、|空気は、/.test(notes.text) && !notes.rows.length, "6. ほかのお知らせ: its switches, no words", notes);
   await p.locator("#wx10NoteBox").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/wxtrim-notes.png" });

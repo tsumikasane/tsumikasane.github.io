@@ -47,7 +47,8 @@ const kept = (p) => p.evaluate((P) => ({ guess: localStorage.getItem(P + "wxGues
   let p = await open(b);
   const a = await look(p);
   ok(!a.heads.includes("きのうの答え合わせ") && !a.els.length && !GONE.test(a.text), "1. no きのうの答え合わせ (its heading, card, words), no foot under the page", { heads: a.heads, els: a.els, said: (a.text.match(GONE) || [])[0] });
-  ok(a.chips.length >= 3 && !a.chips.some((c) => c.includes("答え合わせ") || c.startsWith("check:")) && a.chips.some((c) => c.startsWith("hours:")) && a.chips.some((c) => c.startsWith("week:")), "2. the chips at the top: no 答え合わせ (1時間ごと, 1週間 there)", a.chips);
+  // (the sections' chips themselves taken out at the user's call, 「113,114,115をお願い」, 2026-12-19: only かんたん表示 there)
+  ok(!a.chips.some((c) => c.includes("答え合わせ") || c.startsWith("check:")) && JSON.stringify(a.chips) === JSON.stringify(["simple:かんたん表示"]), "2. the chips at the top: no 答え合わせ (only かんたん表示)", a.chips);
   ok(a.heads.includes("1週間") && a.heads.some((h) => h.startsWith("1時間ごと")) && a.heads.includes("雨"), "3. the rest of the page there (1時間ごと, 雨, 1週間)", a.heads);
   // 表示する項目 and the order under the page: no 答え合わせ
   const lists = await p.evaluate(() => ({ show: document.getElementById("wx7ShowList")?.textContent ?? null, order: document.getElementById("wx11OrderList")?.textContent ?? null,

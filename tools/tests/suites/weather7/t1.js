@@ -38,12 +38,10 @@ async function open(b, when, more = {}, o = {}) {
   ok(!(await p.$("#wx7Diff")) && !(await p.$(".wx7-diff")) && !(await p.evaluate(() => document.getElementById("daySheet").innerText)).includes("予報が変わりました"), "⑦ 予報の変化: gone");
   await W(p, "redraw"); await p.waitForTimeout(300);
   ok(!(await p.$("#wx7Diff")) && (await seenAt()) === Date.parse("2026-11-15T21:00:00+09:00"), "⑦ none as the page is drawn again; wxSeen kept as it was", await seenAt());
-  // ① the chips
-  const chips = await p.$$eval('#wx7Jump button:not([data-key="simple"])', (l) => l.map((x) => x.textContent)); // (その10 ① puts かんたん表示 first)
-  ok(chips[0] === "1時間ごと" && chips.includes("1週間") && chips.includes("雨の日の予定") && chips.at(-1) === "お知らせ・場所", "① the sections' chips", chips);
-  await p.click('#wx7Jump [data-key="week"]'); await p.waitForTimeout(900);
-  const y = await p.evaluate(() => { const h = document.getElementById("wx7-week").getBoundingClientRect().top, s = document.getElementById("daySheet").getBoundingClientRect().top; return h - s; });
-  ok(y > 0 && y < 140, "① 1週間 pressed: its heading at the top", y);
+  // ① the sections' chips (the 目次): taken out at the user's call (「113,114,115をお願い」, 2026-12-19, tools/REMOVED.md):
+  // only かんたん表示 is left in #wx7Jump; the sections themselves stay
+  const chips = await p.$$eval("#wx7Jump button", (l) => l.map((x) => x.dataset.key));
+  ok(JSON.stringify(chips) === JSON.stringify(["simple"]) && !!(await p.$("#wx7-week")), "① only かんたん表示 above the page (the 目次 taken out)", chips);
   // ④ the week's rainy days with plans
   ok((await txt(p, "#wx7RainPlans li")) === "11/19（木）雨12〜21時10:00授業、17:00バイト｜11/20（金）雨70%15:00歯医者", "④ 11/19 and 11/20 (not 11/18)", await txt(p, "#wx7RainPlans li"));
   // ⑧ the weather and the runs (天気とラン（この1か月）): taken out at the user's call (2026-11-30, tools/REMOVED.md)

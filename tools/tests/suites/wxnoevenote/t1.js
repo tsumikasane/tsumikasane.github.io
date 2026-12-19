@@ -9,6 +9,7 @@
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const D = require("../weather7/data");
+const { sent } = require("../weather7/sent");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const wait = (p, ms) => p.waitForTimeout(ms);
@@ -49,10 +50,11 @@ async function look(p) {
 }
 // off: お知らせ・時刻・変わる日だけ, nothing under them (the note hidden and empty), 雨のお知らせ 8px under the card
 const bare = (s) => !!s && s.head === "あしたの天気のお知らせ" && s.row === "お知らせ時刻変わる日だけ" && s.hidden === true && !s.shown && s.note === "" && s.next === "雨のお知らせ" && s.gap >= 6 && s.gap <= 10 && !s.words.length;
-// これから届く天気のお知らせ: the evening's (あしたの天気：…), each one's time and words; as kept
-const told = (p) => p.evaluate((P) => ({ list: [...document.querySelectorAll("#wx6NextList li")].map((li) => `${li.querySelector(".wx6-nt")?.textContent || ""} ${li.querySelector(".wx6-nn")?.textContent || ""}`).filter((x) => x.includes("あしたの天気：")),
-  kept: JSON.parse(localStorage.getItem(P + "wxEvening") || "null"), on: document.getElementById("wx4EveOn")?.checked ?? null, at: document.getElementById("wx4EveAt")?.value ?? null,
-  change: document.getElementById("wx4EveChange")?.checked ?? null }), P);
+// the notifications to come, as sent to the notification server (the list これから届く天気のお知らせ taken out at the user's call,
+// 2026-12-19): the evening's (あしたの天気：…), each one's time and words; as kept
+const told = async (p) => { const s = await sent(p); return { list: s.list.filter((x) => x.includes("あしたの天気：")),
+  ...(await p.evaluate((P) => ({ kept: JSON.parse(localStorage.getItem(P + "wxEvening") || "null"), on: document.getElementById("wx4EveOn")?.checked ?? null, at: document.getElementById("wx4EveAt")?.value ?? null,
+  change: document.getElementById("wx4EveChange")?.checked ?? null }), P)) }; };
 (async () => {
   const b = await chromium.launch();
 

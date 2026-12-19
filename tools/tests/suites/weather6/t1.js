@@ -55,21 +55,23 @@ const pick = async (p, n) => { await p.click(`.wx-days li:nth-child(${n}) button
   ok((await txt(p, "#wx6Out .wx6-frost")) === "霜がおりそうです（朝の最低-1°、晴れて風が弱い）車の窓の霜や、植物に気をつけて", "⑤ 11/19's frost", await txt(p, "#wx6Out"));
   await pick(p, 1);
 
-  // ⑨ the notifications coming, ⑩ paused
+  // ⑨ the notifications coming, ⑩ paused. ⑨'s list, これから届く天気のお知らせ（○件）: taken out at the user's call
+  // (「113,114,115をお願い」, 2026-12-19, tools/REMOVED.md): not there; the notifications themselves as before: 6 of them, by when
   await p.locator("#wxMornOn").scrollIntoViewIfNeeded();
   await p.click("#wxMornOn"); await p.waitForTimeout(400);
-  ok((await txt(p, "#wx6NextSum")) === "これから届く天気のお知らせ（6件）", "⑨ the count", await txt(p, "#wx6NextSum"));
-  await p.click("#wx6NextSum"); await p.waitForTimeout(200);
-  // (each row's time and words; その12 ⑩ puts a 止める button after them)
-  const nexts = await p.$$eval("#wx6NextList li", (l) => l.map((x) => [...x.querySelectorAll(".wx6-nt, .wx6-nn")].map((y) => y.textContent).join("")).join("｜")).then(flat);
-  ok(nexts.startsWith("あした7:00きょうの天気：晴れ16°/6°｜11/18（水）7:00きょうの天気：くもり14°/5°"), "⑨ the next, by when", nexts);
+  ok(!(await p.$("#wx6Next")) && !(await p.$("#wx6NextSum")) && !(await p.$("#wx6NextList")) && !(await txt(p, "#wxMoreBox")).includes("これから届く"), "⑨ これから届く天気のお知らせ: gone", await txt(p, "#wxMoreBox"));
+  const day = (k) => new Date(Date.parse(`${D.DAY}T00:00:00Z`) + k * 864e5).toISOString().slice(0, 10);
+  const nexts = (await W(p, "alarms", T("10:00"))).sort((a, b) => a.at - b.at);
+  ok(nexts.length === 6, "⑨ the count: 6", nexts.length);
+  ok(nexts.length > 1 && nexts[0].at === T("07:00", day(1)) && flat(nexts[0].title) === "きょうの天気：晴れ16°/6°" && nexts[1].at === T("07:00", day(2)) && flat(nexts[1].title) === "きょうの天気：くもり14°/5°",
+    "⑨ the next, by when: tomorrow's at 7:00 (晴れ 16°/6°), then 11/18's (くもり 14°/5°)", nexts.slice(0, 2).map((a) => [new Date(a.at).toISOString(), a.title]));
   // ⑩ お知らせを休む: taken out (the user's call, 2026-11-22, tools/REMOVED.md): no day to pick; a pause kept from
   // before (wxQuiet) is left as it is and pauses nothing
   ok(!(await p.$("#wx6QuietUntil")) && !(await p.$("#wx6QuietOff")) && !(await p.$("#wx6QuietNote")) && !(await txt(p, "#wx6Box")).includes("休む"), "⑩ お知らせを休む: gone", await txt(p, "#wx6Box"));
   await p.evaluate((P) => localStorage.setItem(P + "wxQuiet", JSON.stringify({ until: "2026-11-18" })), P);
   let al = await W(p, "alarms", T("10:00"));
   ok(al.length === 6 && !(await W(p, "parts")).some((x) => x[0] === "wxQuiet") && (await p.evaluate((P) => localStorage.getItem(P + "wxQuiet"), P)) !== null, "⑩ a pause kept from before: all 6 still told, and it is left alone", al.map((a) => a.tag));
-  await p.locator("#wx6Box").scrollIntoViewIfNeeded();
+  await p.locator("#wx3RainBox").scrollIntoViewIfNeeded(); // (#wx6Box kept empty and hidden, 2026-12-19)
   await p.screenshot({ path: out + "/wx6-more.png" });
   ok(!p.errs.length, "no page errors", p.errs);
   await p.close();

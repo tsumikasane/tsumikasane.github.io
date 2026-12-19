@@ -2,8 +2,8 @@
 // 日は、なさそうです。季節のめやす：最高気温が15°を下回る日が続きます。そろそろ冬物（コート）を出す時期です。」が表示される機能を
 // 削除して」, the figures as ○): under 1週間, the week's best (天気 その3 ③: 外に出やすいのは…, 洗濯日和は… or 晴れて乾きやすい日
 // は、なさそうです, この1週間は、雨の日が多そうです) and the season's signs (その8 ⑧: 季節のめやす：…) gone, in a winter week, a
-// summer week and a wet one: the days' list with the next heading just under it. Kept: the days' list (11/19's 冬日), 目次's
-// 1週間, the room before the next section (8px, as between the others) (この1か月 too, till it was taken out at the user's call,
+// summer week and a wet one: the days' list with the next heading just under it. Kept: the days' list (11/19's 冬日) (目次's
+// 1週間 too, till the 目次 was taken out at the user's call, 「113,114,115をお願い」, 2026-12-19: only かんたん表示 there), the room before the next section (8px, as between the others) (この1か月 too, till it was taken out at the user's call,
 // 2026-12-07, wxnomonth). 320 wide: the same, no sideways scroll.
 // On weather7's forecast, the page as it is; no errors; the real notification server never asked
 const { chromium } = require("playwright");
@@ -47,7 +47,7 @@ async function look(p) {
       gap: n ? Math.round(n.getBoundingClientRect().top - ul.getBoundingClientRect().bottom) : null,
       there: ["wx3Best", "wx8Season"].filter((id) => document.getElementById(id)), words: GONE.filter((w) => said.includes(w)),
       cold: ul?.querySelector("li:nth-child(4) .wx8-tag")?.textContent ?? null,
-      chip: [...document.querySelectorAll("#wx7Jump button")].some((x) => x.textContent === "1週間"),
+      chip: JSON.stringify([...document.querySelectorAll("#wx7Jump button")].map((x) => x.dataset.key)) === '["simple"]',
       side: Math.max(sh.scrollWidth - sh.clientWidth, document.documentElement.scrollWidth - innerWidth) };
   }, GONE);
 }
@@ -57,11 +57,11 @@ const kept = (s) => !!s && s.chip;
   const b = await chromium.launch();
 
   // 1. 393 wide, a winter week: under 1週間 the days, the next heading (雨の日の予定) just under them; no 外に出やすいのは…,
-  // no 季節のめやす：…; 11/19's 冬日 kept; 目次's 1週間 kept
+  // no 季節のめやす：…; 11/19's 冬日 kept; only かんたん表示 at the top
   const p = await open(b, winter);
   let s = await look(p);
   ok(bare(s) && s.next.startsWith("H3:雨の日の予定"), "1. winter: 1週間's days, then 雨の日の予定 (8px); no 外に出やすいのは…, no 季節のめやす：…", s);
-  ok(!!s && s.cold === "冬日" && kept(s), "1. kept: 11/19's 冬日, 目次's 1週間", s && { cold: s.cold, chip: s.chip });
+  ok(!!s && s.cold === "冬日" && kept(s), "1. kept: 11/19's 冬日 (the 目次 taken out: only かんたん表示 at the top)", s && { cold: s.cold, chip: s.chip });
   ok(!!s && s.side <= 0, "1. no sideways scroll", s && s.side);
 
   // 2. a summer week (30° / 22°): neither (no 夏物を出す時期, no 冷房が必要な時期, no 外に出やすいのは, no 洗濯日和)

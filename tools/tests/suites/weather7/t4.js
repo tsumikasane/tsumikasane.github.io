@@ -45,7 +45,7 @@ async function open(b, when, more = {}) {
   // ① the page in brief
   await p.click('#wx7Jump [data-key="simple"]'); await p.waitForTimeout(400);
   const chips = await p.$$eval("#wx7Jump button", (l) => l.map((x) => x.textContent));
-  ok(JSON.stringify(chips) === JSON.stringify(["ぜんぶ表示", "1時間ごと", "雨", "1週間", "お知らせ・場所"]) && !(await p.$("#wx6Out")) && !!(await p.$(".wx-hours")), "① かんたん表示: three sections (服装 taken out with 服装のめやす, 2026-11-27; 持ち物 taken out, 2026-11-25)", chips);
+  ok(JSON.stringify(chips) === JSON.stringify(["ぜんぶ表示"]) && !(await p.$("#wx6Out")) && !!(await p.$(".wx-hours")), "① かんたん表示: three sections (服装 taken out with 服装のめやす, 2026-11-27; 持ち物 taken out, 2026-11-25; the sections' chips taken out, 2026-12-19)", chips);
   await p.screenshot({ path: out + "/wx10-simple.png" });
   await p.click('#wx7Jump [data-key="simple"]'); await p.waitForTimeout(400);
   ok(!!(await p.$("#wx6Out")) && (await p.evaluate((P) => localStorage.getItem(P + "wxSimple"), P)) === null, "① ぜんぶ表示 again");
@@ -59,11 +59,9 @@ async function open(b, when, more = {}) {
   await p.click("#wx10DrinkOn"); await p.waitForTimeout(300);
   let al = (await W(p, "alarms", T("10:00"))).filter((a) => a.tag.startsWith("wx-drink:"));
   ok(JSON.stringify(al.map((a) => a.tag)) === JSON.stringify(["wx-drink:2026-11-20:12", "wx-drink:2026-11-20:14"]) && al[0].at === T("12:00", "2026-11-20") && al[0].body === "暑さ指数 31（危険）。水と塩分をとって、すずしい所で休けいを", "④ 12時 and 14時 on the hot day", al);
-  await p.click("#wx10SkyOn"); await p.waitForTimeout(300);
+  // ⑤ 夕焼け・星空: taken out at the user's call (「113,114,115をお願い」, 2026-12-19, tools/REMOVED.md): no switch, none told
   al = (await W(p, "alarms", T("10:00"))).filter((a) => /^wx-(glow|sky):/.test(a.tag));
-  const glow = al.find((a) => a.tag === "wx-glow:2026-11-16"), shower = al.find((a) => a.tag === "wx-sky:2026-11-17");
-  ok(glow && glow.at === T("16:04") && glow.title === "夕焼けがきれいに見えそうです" && glow.body === "日の入りは 16:34。16:04ごろから、西の空を見てみて" && shower && shower.at === T("20:00", "2026-11-17") && shower.title === "今夜はしし座流星群",
-    "⑤ today's sunset, tomorrow's しし座流星群", al.map((a) => [a.tag, a.title]));
+  ok(!(await p.$("#wx10SkyOn")) && !al.length, "⑤ gone", al.map((a) => [a.tag, a.title]));
   await p.locator("#wx10BackOn").scrollIntoViewIfNeeded();
   await p.click("#wx10BackOn"); await p.waitForTimeout(300);
   al = (await W(p, "alarms", T("10:00"))).filter((a) => a.tag.startsWith("wx-back:"));

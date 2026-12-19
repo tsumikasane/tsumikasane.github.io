@@ -44,7 +44,7 @@ const gone = (l) => l.filter((a) => GONE_TAG.test(a.tag || "") || GONE_TITLE.tes
   // 2. the sections under the page as they were, less it: 雨のお知らせ, then 外の予定のお知らせ and the rest
   const order = await p.evaluate(() => [...document.getElementById("wx3RainBox").parentElement.children].map((c) => c.id).filter((id) => /^wx\w*Box$/.test(id)));
   const want = ["wx4EveBox", "wx3RainBox", "wx9Box", "wx10NoteBox", "wx12WatchBox", "wx6Box", "wx10CalmBox", "wx4ComBox"];
-  ok(JSON.stringify(order.slice(0, want.length)) === JSON.stringify(want), "2. the order under the page: 雨のお知らせ, 外の予定のお知らせ, ほかのお知らせ, 見守りの場所, これから届く, おやすみ時間, 行きと帰り", order);
+  ok(JSON.stringify(order.slice(0, want.length)) === JSON.stringify(want), "2. the order under the page: 雨のお知らせ, 外の予定のお知らせ, ほかのお知らせ, 見守りの場所, (これから届く's place, empty and hidden since 2026-12-19), おやすみ時間, 行きと帰り", order);
   await p.locator("#wx3RainBox").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/wxnohealth.png" });
 
@@ -60,11 +60,9 @@ const gone = (l) => l.filter((a) => GONE_TAG.test(a.tag || "") || GONE_TITLE.tes
   // 6. the push's signature: neither
   const parts = await p.evaluate(() => window.__wx5.parts());
   ok(!parts.some((x) => x[0] === "wxPress" || x[0] === "wxHealth"), "6. not in the push's signature", parts.map((x) => x[0]));
-  // 7. これから届く天気のお知らせ: none of them listed (the mornings and 水分補給 there)
-  await p.locator("#wx6Next summary").scrollIntoViewIfNeeded();
-  await p.click("#wx6Next summary"); await p.waitForTimeout(300);
-  const next = await p.evaluate(() => document.getElementById("wx6NextList").innerText.replace(/\s+/g, " "));
-  ok(!GONE_TITLE.test(next) && /きょうの天気/.test(next) && /水分補給の時間です/.test(next), "7. これから届く天気のお知らせ: none of them", next.slice(0, 300));
+  // 7. これから届く天気のお知らせ: the list itself taken out at the user's call (「113,114,115をお願い」, 2026-12-19,
+  // tools/REMOVED.md); none of them among those to come (3, and 9: what is sent)
+  ok(!(await p.$("#wx6Next")) && !(await p.$("#wx6NextList")), "7. これから届く天気のお知らせ: no list (taken out)");
   // 8. the list of the weather's notifications (その14 ⑦): neither row; 朝の天気 and 水分補給 there
   await p.locator("#wx14Notes summary").scrollIntoViewIfNeeded();
   await p.click("#wx14Notes summary"); await p.waitForTimeout(200);

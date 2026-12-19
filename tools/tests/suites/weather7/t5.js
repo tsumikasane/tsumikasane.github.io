@@ -84,8 +84,8 @@ const ah = (rh) => { let s = 0, n = 0; for (let h = 7; h <= 21; h++) { const t =
   h = await heads(p);
   const chips = await p.$$eval("#wx7Jump button", (l) => l.map((x) => x.dataset.key));
   const kept = await setting(p, "wxOrder");
-  ok(h.indexOf("1週間") === h.indexOf(before) - 1 && chips.indexOf("week") < chips.indexOf(beforeKey) && kept && kept.keys.indexOf("week") >= 0 && kept.keys.indexOf("week") < kept.keys.indexOf(beforeKey) && !kept.keys.some((k) => ["night", "events", "glow"].includes(k))
-    && (await p.evaluate(() => document.activeElement && document.activeElement.closest('[data-key="week"]') !== null)), "⑥ 1週間 up past " + before + ": the page, the chips, the account's settings (focus kept)", [h, chips, kept]);
+  ok(h.indexOf("1週間") === h.indexOf(before) - 1 && JSON.stringify(chips) === JSON.stringify(["simple"]) && kept && kept.keys.indexOf("week") >= 0 && kept.keys.indexOf("week") < kept.keys.indexOf(beforeKey) && !kept.keys.some((k) => ["night", "events", "glow"].includes(k))
+    && (await p.evaluate(() => document.activeElement && document.activeElement.closest('[data-key="week"]') !== null)), "⑥ 1週間 up past " + before + ": the page, the account's settings (focus kept; the chips taken out, 2026-12-19)", [h, chips, kept]);
   await p.screenshot({ path: out + "/wx11-order.png" });
   await p.click("#wx11OrderReset"); await p.waitForTimeout(500);
   h = await heads(p);
