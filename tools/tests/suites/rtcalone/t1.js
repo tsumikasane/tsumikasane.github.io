@@ -52,8 +52,8 @@ const pick = (l, ns) => ns.map((n) => l.days[n]).join(" ");
   ok(l1.days["4"] === "lv0:" && l1.days["13"] === "lv0:" && l1.days["5"] === "lv0+rest:休" && l1.days["14"] === "bare:", "1. none done: nothing (4日, today); お休み with none: 休 (5日); days to come bare", [l1.days["4"], l1.days["13"], l1.days["5"], l1.days["14"]]);
   ok(!l1.steps && !l1.rates, "1. no lighter steps, no 〜33%・〜66%・67%〜・ぜんぶ, no m/k", { steps: l1.steps, rates: l1.rates });
   ok(l1.aria["1"].endsWith(" 達成") && l1.aria["3"].endsWith(" 達成") && l1.aria["4"].endsWith(" 未達成") && l1.aria["5"].includes("（お休み）"), "1. VoiceOver: 達成 / 未達成", [l1.aria["1"], l1.aria["3"], l1.aria["4"], l1.aria["5"]]);
-  // 2. the key: one swatch, 達成, in the colour of the days 達成; お休み's days as before
-  ok(l1.key === "達成 お休み 2 日" && l1.swatches.length === 1 && l1.swatches[0][0] === "達成" && /lv4/.test(l1.swatches[0][1]), "2. the key: 達成 alone (and お休み 2 日)", { key: l1.key, sw: l1.swatches });
+  // 2. the key: one swatch, 達成, in the colour of the days 達成 (「お休み ○ 日」 under it: taken out at the user's call, 2026-12-19)
+  ok(l1.key === "達成" && l1.swatches.length === 1 && l1.swatches[0][0] === "達成" && /lv4/.test(l1.swatches[0][1]), "2. the key: 達成 alone (no お休み ○ 日)", { key: l1.key, sw: l1.swatches });
   ok(l1.contrast >= 4.5, "2. a day 達成: its number readable (4.5:1 or more)", l1.contrast);
   // 3. today: one checked, 達成; unchecked, back to nothing
   await p.locator('#rtList li[data-rt="r2"] .check').click(); await wait(p, 400);
@@ -83,7 +83,7 @@ const pick = (l, ns) => ns.map((n) => l.days[n]).join(" ");
   const q = await device(b, { viewport: { width: 320, height: 640 }, colorScheme: "dark" });
   await q.locator("#rtCalCard").scrollIntoViewIfNeeded(); await wait(q, 300);
   const l8 = await look(q);
-  ok(pick(l8, ["1", "2", "3", "6"]) === "lv4:達成 lv4:達成 lv4:達成 lv4:達成" && l8.days["4"] === "lv0:" && l8.key === "達成 お休み 2 日" && l8.contrast >= 4.5 && !l8.wide, "8. 320 wide, dark: the same, readable, no sideways scroll", { d: pick(l8, ["1", "2", "3", "6"]), key: l8.key, contrast: l8.contrast, wide: l8.wide });
+  ok(pick(l8, ["1", "2", "3", "6"]) === "lv4:達成 lv4:達成 lv4:達成 lv4:達成" && l8.days["4"] === "lv0:" && l8.key === "達成" && l8.contrast >= 4.5 && !l8.wide, "8. 320 wide, dark: the same, readable, no sideways scroll", { d: pick(l8, ["1", "2", "3", "6"]), key: l8.key, contrast: l8.contrast, wide: l8.wide });
   ok(!q.errs.length && !q.real.length, "8. no errors; the real notification server never asked", { errs: q.errs, real: q.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK"); process.exit(fails ? 1 : 0);

@@ -1,6 +1,6 @@
 // ルーティーン (the user's call, 2026-12-12: 「「ぜんぶできた日 1 日」この文言を削除して」): the words under 達成カレンダー's key,
 // 「ぜんぶできた日 ○ 日」, taken out (words alone): not under the key; no gap (the card ends with the key: その4 ⑦ 印刷 and その7 ⑨ CSV under it taken out, 2026-12-12).
-// Kept: the days marked ぜんぶ and the key's swatches; a month with お休みの日 says 「お休み ○ 日」 alone (no 「・」 before it).
+// Kept: the days marked ぜんぶ and the key's swatches; a month with お休みの日: nothing under the key (「お休み ○ 日」 taken out at the user's call, 2026-12-19; its 休 days kept).
 // The month before, after a reload, 320 wide and dark the same; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
@@ -42,10 +42,10 @@ const decOk = (l) => l.mo === "2026年12月" && l.key === "達成" && !l.ps && l
   ok(l1.mo === "2026年12月" && !l1.key.includes("ぜんぶできた日") && !l1.ps && l1.steps === STEPS && l1.zenbu === "10,12", "1. 12月: no 「ぜんぶできた日 ○ 日」; the key and the days 達成 (10日 one of two, 12日 both) kept", l1);
   // 2. no gap: the key ends at its swatches, and the card ends with the key
   ok(Math.abs(l1.under) <= 1 && Math.abs(l1.end) <= 1 && l1.lastKey, "2. no gap: the key ends at its swatches, the card ends with it", l1);
-  // 3. the month before (11月, an お休みの日 in it): 「お休み 1 日」 alone, no ぜんぶできた日, no 「・」
+  // 3. the month before (11月, an お休みの日 in it): nothing under the key (no ぜんぶできた日, no お休み ○ 日)
   await p.locator('#rtCalNav button[aria-label="前の月"]').click(); await wait(p, 400);
   const l3 = await look(p);
-  ok(l3.mo === "2026年11月" && l3.key === "達成 お休み 1 日" && l3.ps === 1 && l3.zenbu === "20", "3. 11月: 「お休み 1 日」 alone (no ぜんぶできた日, no 「・」); 20日's ぜんぶ kept", l3);
+  ok(l3.mo === "2026年11月" && l3.key === "達成" && l3.ps === 0 && l3.zenbu === "20", "3. 11月: the key alone (no ぜんぶできた日, no お休み ○ 日); 20日's ぜんぶ kept", l3);
   await p.locator('#rtCalNav button[aria-label="次の月"]').click(); await wait(p, 400);
   ok(decOk(await look(p)), "3. back to 12月: the same as before", await look(p));
   // 4. after a reload: the same

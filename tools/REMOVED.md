@@ -1080,6 +1080,9 @@
 | 2026-12-19 | 勉強 | 教材の「この4週間は進んでいません」（この4週間に進みがない教材に出ていた文。「このペースだと…ごろ終わり」などの見通しと、○ / ○ の進み具合は残す） | 勉強 その2 ⑧ |
 | 2026-12-19 | 勉強 | 置き時計（大きい時計）の日付と曜日（「○月○日（○）」の行。時刻と「閉じる」、置き時計のあいだ画面をつけたままにするのは残す） | つみあげる その6 ⑥ 置き時計（勉強ページのタイル） |
 | 2026-12-19 | 勉強 | 日付の横の「きのう」（前の日を見ているとき）と「きょうへ」（ほかの日を見ているとき、押すときょうへ戻る）。日付のドラムロールは残し、きょうもドラムロールで選ぶ | 日付の切りかえ（日記・からだ・勉強・ルーティーン） |
+| 2026-12-19 | ルーティーン | 「項目をパスする」のシートの上の「○○だけ休む項目を選んでください。パスした項目は、連続が途切れません。」（パスする項目のボタンと「やめる」は残し、パスも今までどおりできる。パスしたあとの「…はパスにしました。連続は途切れません」のお知らせも残す） | ルーティーン その3 ① |
+| 2026-12-19 | ルーティーン | 達成カレンダーの色の見本の下の「お休み ○ 日」（カレンダーの「休」の日と、色の見本「達成」は残す。先月のまとめの「お休み ○日」も残す） | ルーティーン 達成カレンダー |
+| 2026-12-19 | ルーティーン | 項目ごとの記録の「ふだん ○:○○ごろ」（項目の名前・％と棒・達成した節目・「12週の記録を見る」は残す。一覧の下の「ふだんは ○:○○ごろに、ぜんぶ終わっています」も残す） | ルーティーン その4 ④ |
 
 - 天気のページの「次の夏至・冬至」は、暦と同じ太陽の位置の計算（`h4SunLon`・`h4At`）を使っているので、その計算は残してあります。
 - 日記の「季節の言葉」（祝日・二十四節気・雑節）は、別の機能なので残してあります。
@@ -3377,3 +3380,4 @@
 - 2026-12-19：保留中の修正案の86〜89を、使う人の指示（「86、87、88、89をお願い」）で消した。86：renderJn3Hist の「前の版 ○ つ（この端末の中だけ）」、renderJn2Photos の「写真はこの端末の中だけに保存されます。」、renderJn4Voices の「声はこの端末の中だけに保存されます。」（.jn2-photo-note・.jn3-hist-head の CSS も）。87：#jn2Fav の書いていない日の「日記を書くと、お気に入りにできます」（押しても何もしない）。88：日記の設定のテンプレートの下の group-foot。89：renderDateNavs の日記の日付の横の「きょう」（勉強のきのう・きょうへはそのまま）。テストは jnnodevicewords を足し、jnnophotobook・jnoutfoot・jnweekfoot・jnnotoday・jnnosteps・rtdaywheel・daywheel・dietdaywheel・stnodaystep・journal3 を今に合わせた。
 - 2026-12-19：保留中の修正案の91・92を、使う人の指示（「91、92をお願い」）で消した。91：#jnSetGroup の「週のふりかえりのお知らせ」（h3・#jn6WeekOn・#jn6WeekWd・#jn6WeekAt・#jn6WeekFoot）と renderJn6Settings・jn6Week・jn6WeekFor・jn6WeekCount・jn6Alarms・jn6PushParts・saveJn6Week とその呼び出し（alarmTimes・送るものの印・設定のシートを開いたとき）。設定の記録 jnWeekRemind は残す。92：#jn2Tools と #jn3Send、jn3DayText とその押したときの働き、表示の切り替え（renderJn3・日記の欄の input）。テストは jnnoweeksend を足し、jnnophotobook・jnoutfoot・jnweekfoot・jnnodevicewords・journal3・journal6・recremind を今に合わせた（recremind は 2026-12-18 に消したからだの「週のまとめのお知らせ」もあわせて直した）。
 - 2026-12-19：保留中の修正案の93〜96を、使う人の指示（「93、94、95、96をお願い」）で消した。93：renderStCal の記録がない月の p.sub（○年○月の勉強はまだありません。）と、#st2Share の記録がない週の flash（この1週間の勉強はまだありません）。94：st2Pace の「この4週間は進んでいません」（null を返し、行に何も足さない）。95：置き時計の p#h6CDate とそれを書く行、CSS の .h6-c-date。96：renderDateNavs の勉強の分かれ道（relLabel の「きのう」と「きょうへ」のボタン）と CSS の .datenav .rel。これで日記・ダイエット・勉強・ルーティーンの日付の並びは、どれも日付のドラムロールのボタンだけになった。記録（study・studyMats・subjects など）は何も消していない。テストは stnoemptyclock を足し、stnodaystep・daywheel・dietnotoday・study2・home6・stclocknodate・studyclock・clockonly・rtdaywheel・jnnotoday を直した。消す前の版では、stnoemptyclock が消したところだけで落ちることも確かめた。
+- 2026-12-19：保留中の修正案の97・98・100を、使う人の指示（「97、98,100をお願い」）で消した（99 の先月のまとめの「ぜんぶできた日 ○日」は頼まれていないので残す）。97：#rt3PassAsk の p#rt3PassMsg（ダイアログの名前は aria-label「項目をパスする」に）。98：renderRtCal の「お休み ○ 日」の p と、その数を数える rests。100：rt4StatLine・rt4Usual と CSS の .rt4-stat（rt4Ready はほかで使うので残す）。記録（パス・お休みの日・チェックした時刻）はそのまま残る。確かめるテストは tools/tests/suites/rtnopassusual。

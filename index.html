@@ -969,8 +969,7 @@ span.rtc-d { background: transparent; color: var(--muted); cursor: default; }
 .rt4-emoji-pick.none { font-size: var(--t-sub); color: var(--muted); }
 .rt4-emoji-pick[aria-pressed="true"] { background: var(--accent-fill); color: var(--accent-ink); font-weight: 600; } /* the one picked (the field it showed in: taken out, 2026-12-13) */
 /* (③ a day's ひとこと under an item's row: taken out at the user's call, 2026-12-12, tools/REMOVED.md) */
-/* ④⑤ in 項目ごとの記録 (the last ひとこと (③) with them: taken out, 2026-12-12) */
-.rt4-stat { display: grid; gap: 4px; }
+/* (④⑤ in 項目ごとの記録, .rt4-stat: taken out, ⑤ and ③ 2026-12-12, ④ ふだん 2026-12-19) */
 /* ⑥ the 12 weeks' squares pressed, and 期間でまとめてチェック under them */
 .rt2-grid button.rt2-g { width: 100%; padding: 0; border: 0; font: inherit; cursor: pointer; }
 .rt2-grid button.rt2-g:disabled { cursor: default; }
@@ -15152,13 +15151,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("button", { type: "button", class: "icon-btn", "aria-label": "次の月", disabled: ym >= cur, onclick: () => step(1) }, icon("next", 20)));
     const cells = [...Array.from({ length: 7 }, (_, i) => el("span", { class: "excal-wd", "aria-hidden": "true" }, WD[(ws + i) % 7])),
       ...Array.from({ length: lead }, () => el("span", { class: "excal-pad" }))];
-    let rests = 0; // (ぜんぶできた日's count, its words under the key: taken out at the user's call, 2026-12-12)
+    // (ぜんぶできた日's count, its words under the key: taken out at the user's call, 2026-12-12; お休み's, 「お休み ○ 日」: taken
+    // out too, 2026-12-19, 「97、98,100をお願い」, tools/REMOVED.md. The days off still 休 in the calendar)
     for (let i = 1; i <= n; i++) {
       const d = `${ym}-${pad(i)}`;
       if (d > todayKey || d < first) { cells.push(el("span", { class: "rtc-d bare" }, el("span", { class: "dn" }, String(i)))); continue; }
       const st = rtDayState(d, list), rest = rtRest(d), k = st.items.length, m = st.done.length;
       const lv = k && m ? 4 : 0;
-      if (rest) rests++;
       cells.push(el("button", { type: "button", class: `rtc-d lv${lv}` + (rest && !m ? " rest" : "") + (d === todayKey ? " today" : "") + (d === viewDate ? " on" : ""),
         "aria-label": `${fmtMDW(d)}${rest ? "（お休み）" : ""} ` + (k ? (m ? "達成" : "未達成") : "項目なし"),
         onclick: () => { setViewDate(d); window.scrollTo({ top: 0, behavior: reduceMotion.matches ? "auto" : "smooth" }); } },
@@ -15166,9 +15165,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
     setChildren($("rtCal"), cells);
     // (その4 ⑦ この月のチェック表を印刷 under it, and その7 ⑨'s CSV beside it: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
-    setChildren($("rtCalKey"), el("span", { class: "excal-steps" }, el("span", { class: "excal-step" }, el("i", { class: "rtc-sw lv4" }), "達成")),
-      // (「ぜんぶできた日 ○ 日」 under it: taken out at the user's call, 2026-12-12, tools/REMOVED.md; お休み's days kept)
-      rests ? el("p", { class: "sub" }, el("span", { class: "phrase" }, keepUnits(`お休み ${rests} 日`))) : null);
+    // (「ぜんぶできた日 ○ 日」 under it: taken out at the user's call, 2026-12-12, and 「お休み ○ 日」, 2026-12-19, tools/REMOVED.md)
+    setChildren($("rtCalKey"), el("span", { class: "excal-steps" }, el("span", { class: "excal-step" }, el("i", { class: "rtc-sw lv4" }), "達成")));
   }
   // ③ each item's record: the last 30 days (not counting days it wasn't there, お休みの日, or today till it is done), the
   // days in a row now and at most, and every day it was done
@@ -24840,7 +24838,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 15:44"; // ddaccffa (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 15:56"; // 9652cb0c (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -57963,7 +57961,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         draw(() => renderRtStats(sortedRoutines()));
         [...$("rtStats").querySelectorAll(".rt2-grid-btn")].find((b) => b.dataset.id === r.id)?.focus();
       } }, open ? "12週の記録を閉じる" : "12週の記録を見る");
-    return [rt4StatLine(r), ...(rt5StatParts(r) || []), rt7StatWhy(r), el("div", { class: "rt2-stat-foot" }, miles, btn), open ? rt2Grid(r) : null]; // (その7 ① できなかった理由) // (その4 ⑤ 定着度, ④ ふだんの時刻 (③ ひとこと: taken out, 2026-12-12); その5 ⑧ 回数のグラフ, ⑩ ミニ, ③ おまもり; その3 ⑥ its チャレンジ: taken out, 2026-12-13)
+    return [...(rt5StatParts(r) || []), rt7StatWhy(r), el("div", { class: "rt2-stat-foot" }, miles, btn), open ? rt2Grid(r) : null]; // (その7 ① できなかった理由) // (その4 ⑤ 定着度 (③ ひとこと: taken out, 2026-12-12), ④ ふだんの時刻 (taken out, 2026-12-19); その5 ⑧ 回数のグラフ, ⑩ ミニ, ③ おまもり; その3 ⑥ its チャレンジ: taken out, 2026-12-13)
   }
   // ⑩ an item's 12 weeks, a week a column (its first day by the setting) and a day a square: done, not done, お休み, not
   // there (before it was added, or paused), today still to do
@@ -58261,7 +58259,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function rt3PassAsk() {
     let dlg = $("rt3PassAsk");
     if (dlg) return dlg;
-    dlg = el("dialog", { class: "ask", id: "rt3PassAsk", "aria-labelledby": "rt3PassMsg" },
+    dlg = el("dialog", { class: "ask", id: "rt3PassAsk", "aria-label": "項目をパスする" },
       el("div", { class: "ask-group", id: "rt3PassGroup" }),
       el("button", { type: "button", class: "ask-btn ask-keep", onclick: () => dlg.close() }, "やめる"));
     dlg.addEventListener("click", (ev) => { if (ev.target === dlg) dlg.close(); });
@@ -58272,8 +58270,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const left = rtDayState(date).items.filter((r) => !rtDoneOn(r, date));
     if (!left.length) return;
     const dlg = rt3PassAsk();
-    setChildren($("rt3PassGroup"), el("p", { class: "ask-msg", id: "rt3PassMsg" }, `${rtDayName(date)}だけ休む項目を選んでください。パスした項目は、連続が途切れません。`),
-      left.map((r) => el("button", { type: "button", class: "ask-btn", onclick: () => { dlg.close(); rt3Pass(r, date, true); } }, rt4NameEl(r))));
+    // (its words over the items, 「○○だけ休む項目を選んでください。パスした項目は、連続が途切れません。」: taken out at the
+    // user's call, 2026-12-19, 「97、98,100をお願い」, tools/REMOVED.md; the items to pass and やめる kept)
+    setChildren($("rt3PassGroup"), left.map((r) => el("button", { type: "button", class: "ask-btn", onclick: () => { dlg.close(); rt3Pass(r, date, true); } }, rt4NameEl(r))));
     dlg.showModal();
   }
 
@@ -58571,15 +58570,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // written stay with the day (routineDays' notes), kept as the day is written again
   function rt4NotesOf(d) { const x = routineDays.get(d); return x?.notes && typeof x.notes === "object" ? x.notes : {}; }
 
-  // ④ ふだんの時刻: the middle of the times it was checked on its own day (その2 ①) over the last 30 days, three or more
-  function rt4Usual(r) {
-    const ms = [];
-    for (let i = 0; i < 30; i++) { const t = rt2At(r, addDays(todayKey, -i)); if (t) { const x = new Date(t); ms.push(x.getHours() * 60 + x.getMinutes()); } }
-    if (ms.length < 3) return "";
-    ms.sort((a, b) => a - b);
-    const m = ms[Math.floor(ms.length / 2)];
-    return `${Math.floor(m / 60)}:${pad(m % 60)}ごろ`;
-  }
+  // (④ ふだんの時刻, 「ふだん ○:○○ごろ」 in 項目ごとの記録 (rt4Usual, the middle of the times it was checked on its own day over
+  // the last 30 days): taken out at the user's call, 2026-12-19, 「97、98,100をお願い」, tools/REMOVED.md. The times checked stay
+  // with the day)
   // ⑤ 定着度: how settled it is, each day there moving a tenth of the way to done (1) or not (0), from the day it was
   // added; お休み, パス, paused and today still to do leave it as it was. Beside it, the change in a week
   function rt4Strength(r, upto = todayKey) {
@@ -58592,13 +58585,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
     return Math.round(s * 100);
   }
-  // in 項目ごとの記録: ④ ふだんの時刻 on a line (⑤ 定着度's words, 「定着度 ○%（1週間前から ○）」: taken out at the user's call,
-  // 2026-12-12, tools/REMOVED.md, words alone; ③ the last ひとこと under it: taken out, 2026-12-12)
-  function rt4StatLine(r) {
-    if (!rt4Ready) return null;
-    const usual = rt4Usual(r);
-    return usual ? el("div", { class: "rt4-stat" }, el("span", { class: "sub" }, el("span", { class: "phrase" }, `ふだん ${usual}`))) : null;
-  }
+  // (in 項目ごとの記録, rt4StatLine: ④ ふだんの時刻 on a line: taken out, 2026-12-19, as above; ⑤ 定着度's words and ③ the last
+  // ひとこと under it: taken out, 2026-12-12)
 
   // ⑥ 期間でまとめてチェック: an item checked on every day from and to (days gone by; お休みの日 too, as said; not before it was
   // added nor while paused), one counted to its number; with 元に戻す

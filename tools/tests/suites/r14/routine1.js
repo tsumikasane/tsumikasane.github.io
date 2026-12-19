@@ -76,8 +76,8 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   const cal = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#rtCal .rtc-d")].map((c) => [c.querySelector(".dn").textContent, [...c.classList].filter((k) => /^lv|rest|bare/.test(k)).join("+") + ":" + (c.querySelector(".da")?.textContent || "")])));
   // (a day 達成 when one item or more was done: the user's call, 2026-12-13; 〜33%・〜66%・67%〜・ぜんぶ and m/k before)
   ok(cal["10"] === "lv4:達成" && cal["5"] === "lv0+rest:休" && cal["9"] === "lv4:達成" && cal["8"] === "lv4:達成" && cal["11"] === "bare:", "② days: " + JSON.stringify([cal["5"], cal["8"], cal["9"], cal["10"], cal["11"]]));
-  // (「ぜんぶできた日 ○ 日」 under the key: taken out at the user's call, 2026-12-12; お休み's days kept)
-  ok((await txt(p, "#rtCalKey")) === "達成 お休み 1 日" && !(await txt(p, "#rtCalKey")).includes("ぜんぶできた日"), "② key: " + await txt(p, "#rtCalKey"));
+  // (「ぜんぶできた日 ○ 日」 under the key: taken out at the user's call, 2026-12-12; 「お休み ○ 日」 too, 2026-12-19; the 休 days kept)
+  ok((await txt(p, "#rtCalKey")) === "達成" && !(await txt(p, "#rtCalKey")).includes("ぜんぶできた日"), "② key: " + await txt(p, "#rtCalKey"));
   await p.locator('#rtCal .rtc-d:has(.dn:text-is("9"))').click(); await p.waitForTimeout(400);
   ok((await txt(p, "#rtHead")) === "11月9日（月）のルーティーン", "② a day pressed: " + await txt(p, "#rtHead"));
   // ⑧ 11/5, taken off before: お休み as it was (said so, no button to call it off here: taken out, 2026-11-26)
