@@ -612,7 +612,8 @@ textarea.grow { padding: 10px 12px; line-height: 1.3; resize: none; overflow: hi
 #settingsView .label-tools.fx-add { margin-inline-start: 0; padding: 12px 0 6px; border-top: 0; }
 #settingsView .label-tools.lb-add, #dayView .label-tools.lb-add, #exCalDay .label-tools.lb-add { padding-block: 10px; } /* (カレンダーの設定のラベルを追加, the same capsule in the card's last row, 2026-12-14) */
 /* ToDoの設定's ラベルを追加, バイトの設定's バイト先を追加, 勉強の設定's 科目・教材・試験を追加 (運動のメニューの編集's メモを追加 went 2026-12-17) and
-   the day sheet's 予定を追加 the same light green capsule (the user's call, 2026-12-14); the day's row keeps its links beside it;
+   the day sheet's 予定を追加 the same light green capsule (the user's call, 2026-12-14); the day's row kept its links beside it
+   (ToDoを追加・シフトを追加・文字で送る・まとめて入れる the same capsule since, the user's call, 2026-12-20);
    運動のメニューの編集's 種目を追加 and 家計簿's カレンダー's この日に追加 the same (the user's call, 2026-12-14) */
 #dayView .label-tools.lb-add { align-items: center; }
 .link-btn { min-height: 44px; padding: 0 4px; background: transparent; border: 0; color: var(--accent); line-height: 1.2; text-align: left; cursor: pointer; }
@@ -5048,7 +5049,9 @@ form.add.td8-view-form { margin-top: 8px; }
 .label-row select { flex: none; }
 .label-tools { padding: 0 var(--space-2) 6px; }
 #settingsView .label-tools, #dayView .label-tools { margin-inline-start: var(--space-2); padding-inline-start: 0; border-top: .5px solid var(--separator); }
-#dayView .label-tools { display: flex; flex-wrap: wrap; column-gap: var(--space-3); }  /* 予定を追加 and ToDoを追加 */
+#dayView .label-tools { display: flex; flex-wrap: wrap; gap: 8px; }  /* 予定を追加 and ToDoを追加; ToDoを追加・シフトを追加・文字で送る・まとめて入れる
+   light green capsules as 予定を追加 (the user's call, 2026-12-20: 「…のボタンを薄緑色のボタンに修正して」), so 8px between them
+   both ways (links with 24px between them till then) */
 /* large text: the name keeps the first line to itself and the colour and × move under it, so the name stays readable */
 @container (max-width: 17.5em) {
   .label-row { flex-wrap: wrap; row-gap: var(--space-1); }
@@ -8586,7 +8589,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       </div>
       <div class="card">
         <ul class="list" id="calDayList"></ul>
-        <div class="label-tools lb-add"><button type="button" class="btn tint" id="dayAdd"><svg class="icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>予定を追加</button><button type="button" class="link-btn" id="dayTodoAdd"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>ToDoを追加</button><button type="button" class="link-btn" id="dayShiftAdd" hidden><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>シフトを追加</button><button type="button" class="link-btn" id="dayShare" aria-haspopup="true"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-export"/></svg>文字で送る</button></div>
+        <div class="label-tools lb-add"><button type="button" class="btn tint" id="dayAdd"><svg class="icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>予定を追加</button><button type="button" class="btn tint" id="dayTodoAdd"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>ToDoを追加</button><button type="button" class="btn tint" id="dayShiftAdd" hidden><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>シフトを追加</button><button type="button" class="btn tint" id="dayShare" aria-haspopup="true"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-export"/></svg>文字で送る</button></div>
         <div class="cal-share-pick" id="dayShareBox" role="group" aria-label="文字で送るもの" hidden></div>
       </div>
       <!-- (③ the plans made often, one more on this day at a press (the user's call, 2026-11-10): taken out at the user's
@@ -24955,7 +24958,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月20日 7:58"; // 2242a383 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月20日 8:23"; // 68545295 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -33547,7 +33550,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   const cal9BulkBox = el("div", { class: "cal9-bulk", id: "cal9BulkBox", hidden: true });
   $("cal6DayBox").after(cal9BulkBox); // (was after ひな形's box, taken out 2026-12-16)
-  $("dayView").querySelector(".label-tools").append(el("button", { type: "button", class: "link-btn", id: "cal9BulkBtn", "aria-expanded": "false", "aria-controls": "cal9BulkBox",
+  // (a light green capsule as 予定を追加 beside it, with ToDoを追加・シフトを追加・文字で送る: the user's call, 2026-12-20)
+  $("dayView").querySelector(".label-tools").append(el("button", { type: "button", class: "btn tint", id: "cal9BulkBtn", "aria-expanded": "false", "aria-controls": "cal9BulkBox",
     onclick: () => { cal9BulkOpen = !cal9BulkOpen; renderCal9Bulk(); if (cal9BulkOpen) $("cal9BulkText")?.focus(); } }, icon("list", 20), "まとめて入れる"));
   function renderCal9Bulk() {
     const d = calDay;

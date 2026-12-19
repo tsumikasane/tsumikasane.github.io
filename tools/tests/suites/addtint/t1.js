@@ -3,7 +3,7 @@
 // calendar day sheet's 予定を追加, each a light green capsule with its ＋ (as 案B, カレンダーの設定's ラベルを追加 the same),
 // its words as before, a 44px reach, at its row's left, with room over and under it (under its line where it had one).
 // Pressed: one more of each (予定を追加 opens its sheet); the button still the capsule. The day sheet's ToDoを追加 and 文字で送る
-// stay links, in the same row (at 320 wide under it, as before). Dark and 320 wide: the same in the dark green, nothing out sideways. Made-up names only
+// stayed links, in the same row (at 320 wide under it, as before), till they were made capsules too (2026-12-20, daysheettint). Dark and 320 wide: the same in the dark green, nothing out sideways. Made-up names only
 // (labels ゼミ and 遊び, job カフェ, 英語・数学・歴史, 例のメモ, 例の予定A). No errors; the real notification server never asked.
 // Then (the user's call, 2026-12-14: 「両方」) 運動のメニューの編集's 種目を追加 (pressed: one more move) and 家計簿's まとめ's
 // カレンダー's この日に追加 under a day pressed (pressed: 家計簿's input on that day, its amount to be typed) the same capsule
@@ -97,8 +97,9 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no page erro
     const a = await look(p, id);
     ok(capsule(id, a), `${n}a. ${PAGES[id].words}: a light green capsule with ＋, at its row's left, room over and under`, a);
     if (id === "dayAdd") {
-      // the day's other buttons: links as they were, ToDoを追加 beside it in the same row
-      ok(!!a && a.mates[0]?.text === "ToDoを追加" && a.mates.every((m) => m.cls === "link-btn") && a.rowMid <= 1, `${n}b. the day's ToDoを追加 and the rest: links as they were, ToDoを追加 in the same row`, a?.mates);
+      // the day's other buttons: ToDoを追加 beside it in the same row; links as they were till ToDoを追加・文字で送る・まとめて入れる
+      // were made the same light green capsule (the user's call, 2026-12-20; see daysheettint), まとめて動かす still a link
+      ok(!!a && a.mates[0]?.text === "ToDoを追加" && a.mates.every((m) => (m.text === "まとめて動かす" ? m.cls === "link-btn" : m.cls === "btn tint")) && a.rowMid <= 1, `${n}b. the day's ToDoを追加 and the rest: capsules (まとめて動かす a link), ToDoを追加 in the same row`, a?.mates);
       await p.click("#dayAdd"); await wait(p, 800);
       const title = await p.evaluate(() => document.getElementById("sheetTitle").textContent);
       ok(title === "予定を追加", `${n}c. pressed: the 予定を追加 sheet`, title);
