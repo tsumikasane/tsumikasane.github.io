@@ -1,7 +1,7 @@
 // 日記の設定：写真ごと書き出す (the user's call, 2026-12-13: 「日記と写真・絵を、1つのページ（HTML のファイル）にまとめます。…残して
 // おきたいときに使ってください。」の文言を削除して): the words under it are gone, with nothing left in their place. Later the same day
 // 写真ごと書き出す itself, its heading and the three buttons (この月・この年・ぜんぶ), went too at the user's call (jnnophotobook).
-// Kept: 週のふりかえりのお知らせ and the template's words above it, and the 日記. Made-up days and words. No errors; the real
+// Kept: 週のふりかえりのお知らせ and the 日記 (the template's words above it: taken out at the user's call, 2026-12-19, jnnodevicewords). Made-up days and words. No errors; the real
 // notification server never asked
 const { chromium } = require("playwright");
 const { phone, seed } = require("./lib");
@@ -35,9 +35,9 @@ const JOURNAL = [jn("2026-11-20", "11月の例の日記。"), jn("2026-12-05", "
   ok(!a.card, "1. 写真ごと書き出す and この月・この年・ぜんぶ gone too (later the same day)", a);
   ok(a.side <= 0, "1. nothing out sideways", a.side);
 
-  // 2. kept: 週のふりかえりのお知らせ and the template's words above
-  const k = await p.evaluate(() => ({ on: !!document.getElementById("jn6WeekOn"), tpl: [...document.querySelectorAll("p.group-foot")].some((x) => x.textContent === "日記の下の「テンプレート」を押すと、ここに書いた文が入ります。") }));
-  ok(k.on && k.tpl, "2. kept: 週のふりかえりのお知らせ and the template's words", k);
+  // 2. kept: 週のふりかえりのお知らせ; the template's words above it taken out at the user's call (2026-12-19)
+  const k = await p.evaluate(() => ({ on: !!document.getElementById("jn6WeekOn"), tpl: [...document.querySelectorAll("p.group-foot")].some((x) => x.textContent.includes("ここに書いた文が入ります")) }));
+  ok(k.on && !k.tpl, "2. kept: 週のふりかえりのお知らせ; the template's words taken out (2026-12-19, jnnodevicewords)", k);
 
   // 3. the 日記 kept as it was
   const kept = await p.evaluate(() => JSON.parse(localStorage.getItem("tsumikasane:journal") || "[]").map((e) => e.text).sort());

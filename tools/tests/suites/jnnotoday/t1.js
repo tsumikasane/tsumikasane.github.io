@@ -1,6 +1,6 @@
 // 日記's きょうへ on another day: taken out (the user's call, 2026-12-13: 「「きょうへ」ボタンを表示する機能を削除して」,
 // tools/REMOVED.md). (Its 前日, 翌日 and きのう: taken out at the user's call too, 2026-12-13 (jnnosteps): its row the day
-// alone, きょう beside it today.) Today: the day, きょう; the day before on the wheels: that day's 日記, no きょうへ; another
+// alone; きょう beside it today: taken out at the user's call too, 2026-12-19, jnnodevicewords.) Today: the day alone; the day before on the wheels: that day's 日記, no きょうへ; another
 // day on the wheels: that day's 日記, no きょうへ anywhere in 日記's row; back to today on the wheels: today's 日記, the row
 // as today's. 勉強's きょうへ kept (another day: the day and きょうへ; きょうへ back to today); ダイエット's taken out at the
 // user's call too, 2026-12-17, tools/REMOVED.md (dietnotoday): another day the day alone. No errors; the
@@ -37,7 +37,7 @@ async function device(b) {
   await seed(p, DATA, "journal"); await wait(p, 1000);
   // 1. today: as before
   let r = await row(p);
-  ok(r === "button.dp-btn:2026/12/13|span:きょう" && (await p.inputValue("#journalText")) === "例の日記A", "1. today: the day, きょう; today's 日記", r);
+  ok(r === "button.dp-btn:2026/12/13" && (await p.inputValue("#journalText")) === "例の日記A", "1. today: the day alone (its きょう taken out, 2026-12-19); today's 日記", r);
   // 2. the day before on the wheels: no きょうへ
   await goDay(p, "2026-12-12", "#sec-journal"); await wait(p, 400);
   r = await row(p);
@@ -56,7 +56,7 @@ async function device(b) {
   // 5. back to today on the wheels
   await goDay(p, today, "#sec-journal"); await wait(p, 400);
   r = await row(p);
-  ok((await dayOn(p, "#sec-journal")) === today && r === "button.dp-btn:2026/12/13|span:きょう" && (await p.inputValue("#journalText")) === "例の日記A",
+  ok((await dayOn(p, "#sec-journal")) === today && r === "button.dp-btn:2026/12/13" && (await p.inputValue("#journalText")) === "例の日記A",
     "5. today on the wheels: today's row and 日記", r);
   ok(!p.errs.length && !p.real.length, "no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();

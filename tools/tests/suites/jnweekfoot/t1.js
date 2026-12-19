@@ -1,7 +1,7 @@
 // 日記の設定：週のふりかえりのお知らせ (the user's call, 2026-12-13: 「決めた曜日の時刻に、…「今週をひとことで」を書いた週は届きません。」の
 // 文言を削除して): the words under it while off are gone, and nothing is left in their place. Kept: the お知らせ switch, 曜日 and
-// 時刻 (shut while off), what it says while on, the お知らせ itself (its setting saved), and 「日記の下の「テンプレート」を押すと、
-// ここに書いた文が入ります。」 above it. Made-up times. No errors; the real notification server never asked
+// 時刻 (shut while off), what it says while on, the お知らせ itself (its setting saved). 「日記の下の「テンプレート」を押すと、
+// ここに書いた文が入ります。」 above it: taken out at the user's call too, 2026-12-19 (jnnodevicewords), none. Made-up times. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { phone, seed, P } = require("./lib");
 let fails = 0;
@@ -37,12 +37,12 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no page erro
 (async () => {
   const b = await chromium.launch();
 
-  // 1. off (as at first): no words under it, nothing in their place; the switch, 曜日 and 時刻 there (shut); the template's words kept
+  // 1. off (as at first): no words under it, nothing in their place; the switch, 曜日 and 時刻 there (shut); the template's words gone (2026-12-19)
   const p = await device(b, false);
   const a = await look(p);
   ok(a.foot === "" && !a.footShown && a.footH === 0 && !a.gone, "1. off: the words under 週のふりかえりのお知らせ gone, nothing in their place", a);
   ok(a.on === false && a.onShown && a.wdShown && a.atShown && a.wd === true && a.at === true, "1. the お知らせ switch, 曜日 and 時刻 kept (shut while off)", a);
-  ok(a.tplShown && a.tpl === "日記の下の「テンプレート」を押すと、ここに書いた文が入ります。", "1. kept: 「日記の下の「テンプレート」を押すと、ここに書いた文が入ります。」", a.tpl);
+  ok(!a.tplShown && a.tpl === null, "1. 「日記の下の「テンプレート」を押すと、ここに書いた文が入ります。」: taken out (2026-12-19), none", a.tpl);
   ok(a.side <= 0, "1. nothing out sideways", a.side);
 
   // 2. turned on: saved, 曜日 and 時刻 open, something said under it (not the words taken out)

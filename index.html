@@ -1246,7 +1246,7 @@ ul.list.jn-back > li, ul.list.jn-tag-list > li { flex-direction: column; align-i
 .jn2-photos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 4px 0 8px; }
 .jn2-thumbs { margin: 0; }
 .jn2-thumbs.big .td-thumb { width: 72px; height: 72px; border-radius: 10px; }
-.jn2-photo-note { flex-basis: 100%; }
+/* (.jn2-photo-note, the words under 日記's photos and voices: taken out at the user's call, 2026-12-19, tools/REMOVED.md) */
 .jn2-fav[aria-pressed="true"] { color: var(--c-journal); font-weight: 700; }
 .jn2-read-sum { margin: 0; padding: 4px var(--space-2) 8px; font-size: var(--t-sub); color: var(--muted); }
 .jn2-read-acts { display: flex; justify-content: center; padding: 4px var(--space-2) 14px; }
@@ -1262,7 +1262,7 @@ ul.list.jn-back > li, ul.list.jn-tag-list > li { flex-direction: column; align-i
 #sec-journal { --jn-fs: 1; }
 #journalText, .jn2-read-text, #sec-journal .jn-snip, .jn3-hist-text { font-size: calc(1em * var(--jn-fs, 1)); }
 .jn3-hist { margin: 8px 0 4px; padding: 10px 12px; border-radius: 12px; background: var(--fill); }
-.jn3-hist-head { margin: 0 0 6px; font-size: var(--t-sub); color: var(--muted); }
+/* (.jn3-hist-head, 「前の版 ○ つ（この端末の中だけ）」: taken out at the user's call, 2026-12-19, tools/REMOVED.md) */
 .jn3-hist-list { list-style: none; margin: 0; padding: 0; }
 .jn3-hist-list > li { padding: 8px 0; border-top: .5px solid var(--separator); }
 .jn3-hist-list > li:first-child { border-top: 0; }
@@ -9090,7 +9090,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <textarea id="jnTpl" rows="5" maxlength="1000"></textarea>
           <div class="row-between"><span class="muted small" id="jnTplState"></span></div>
         </div>
-        <p class="group-foot">日記の下の「テンプレート」を押すと、ここに書いた文が入ります。</p>
+        <!-- (under it, 「日記の下の「テンプレート」を押すと、ここに書いた文が入ります。」: taken out at the user's call, 2026-12-19, tools/REMOVED.md) -->
         <!-- (⑨ 書く時間のお知らせ: in つみかさね's 毎日の記録のお知らせ since 2026-11-23, the user's call) -->
         <!-- (日記 その6 ⑩ 週のふりかえりのお知らせ) -->
         <h3 class="group-head">週のふりかえりのお知らせ</h3>
@@ -11429,11 +11429,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         setChildren(nav, day(), rel && rel !== "きょう" ? el("span", { class: "rel" }, rel) : null, toToday());
         return;
       }
-      // 日記's: the day alone, pressed for it on wheels as since 2026-12-03 (openDayPicker), and きょう beside it today. (Its
+      // 日記's: the day alone, pressed for it on wheels as since 2026-12-03 (openDayPicker). (きょう beside it today: taken out at
+      // the user's call, 2026-12-19: 「86、87、88、89をお願い」, tools/REMOVED.md. Its
       // きょうへ on another day: taken out at the user's call, 2026-12-13: 「「きょうへ」ボタンを表示する機能を削除して」; its 前日
       // and 翌日, and きのう beside the day before: taken out at the user's call too, 2026-12-13: 「「前日 翌日 きのう」を表示する
       // 機能を削除して。ドラムロール式のやつは残して」, tools/REMOVED.md; any day is picked on the wheels)
-      setChildren(nav, day(), rel === "きょう" ? el("span", { class: "rel" }, rel) : null);
+      setChildren(nav, day());
     });
   }
 
@@ -24851,7 +24852,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 14:58"; // 929991f6 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 15:10"; // b4c57dc2 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -55729,8 +55730,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const d = viewDate, ps = jn2PhotosOf(d), box = $("jn2Photos");
     box.hidden = !ps.length && !jn2Loading;
     if (jn2Same("photos", [d, ps.map((p) => p.id), jn2Loading])) return;
-    setChildren(box, jn2Thumbs(d), jn2Loading ? el("span", { class: "muted small" }, "写真を読み込んでいます…") : null,
-      ps.length ? el("span", { class: "muted small jn2-photo-note" }, "写真はこの端末の中だけに保存されます。") : null);
+    // (under the photos, 「写真はこの端末の中だけに保存されます。」: taken out at the user's call, 2026-12-19, tools/REMOVED.md;
+    // the photos kept where they were)
+    setChildren(box, jn2Thumbs(d), jn2Loading ? el("span", { class: "muted small" }, "写真を読み込んでいます…") : null);
   }
   function jn2Viewer() {
     let d = $("jn2PhotoView");
@@ -55776,7 +55778,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const d = viewDate;
     flushJournal().then(() => {
       const was = journal.get(d);
-      if (!(was?.text || "").trim()) { flash("日記を書くと、お気に入りにできます"); return; }
+      // (on a day not written, nothing; its 「日記を書くと、お気に入りにできます」: taken out at the user's call, 2026-12-19, tools/REMOVED.md)
+      if (!(was?.text || "").trim()) return;
       const on = !was.fav, before = !!was.fav;
       act(() => journal.update(d, { fav: on, updatedAt: Date.now() }));
       flash(on ? "お気に入りにしました" : "お気に入りから外しました", () => act(() => journal.update(d, { fav: before, updatedAt: Date.now() })));
@@ -56315,7 +56318,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     btn.setAttribute("aria-expanded", String(jn3HistOpen && !!list.length));
     box.hidden = !jn3HistOpen || !list.length;
     if (box.hidden || jn3Same("hist", [d, list.map((v) => [v.at, v.t.length]), jn3HistFull])) return;
-    setChildren(box, el("p", { class: "jn3-hist-head" }, `前の版 ${list.length} つ（この端末の中だけ）`), el("ul", { class: "jn3-hist-list" }, list.map((v, i) => {
+    // (its head above the list, 「前の版 ○ つ（この端末の中だけ）」: taken out at the user's call, 2026-12-19 (「86、87、88、89をお願い」),
+    // tools/REMOVED.md; the list, この版に戻す and ぜんぶ読む kept)
+    setChildren(box, el("ul", { class: "jn3-hist-list" }, list.map((v, i) => {
       const at = new Date(num(v.at)), when = (ymd(at) === d ? "" : fmtMD(ymd(at)) + " ") + jn3Hm(v.at), full = jn3HistFull === i;
       return el("li", {},
         el("div", { class: "jn3-hist-top" }, el("strong", {}, `${when} の版`), el("span", { class: "muted small" }, `${fmtN([...v.t].length)} 字`)),
@@ -56791,7 +56796,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       });
       return el("div", { class: "jn4-voice" }, el("span", { class: "jn4-voice-at" }, `${jn3Hm(v.createdAt)}・${jn4Sec(num(v.dur))}`),
         el("audio", { controls: true, preload: "none", src: jn4VUrl(v), "aria-label": `${jn3Hm(v.createdAt)}に残した声` }), del);
-    }), el("span", { class: "muted small jn2-photo-note" }, "声はこの端末の中だけに保存されます。"));
+    })); // (under the voices, 「声はこの端末の中だけに保存されます。」: taken out at the user's call, 2026-12-19, tools/REMOVED.md)
   }
 
   // ④ スライドショー: a month's photos and pictures one after another, every 4 seconds, with its day, its ひとこと and the

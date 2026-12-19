@@ -1069,6 +1069,10 @@
 | 2026-12-19 | バイト | ページの下の「これから届くお知らせ（○）」のカード（開くと出る、この先7日に届くバイトのお知らせの時刻と中身、「この先7日に届くバイトのお知らせはありません。…」、受け取っていないときの「この端末で受け取る」。お知らせそのものは、いままでどおり届く） |
 | 2026-12-19 | バイト | バイトの設定のバイト先の「時間帯の時給アップ（早朝など）」の下の説明の文「決めた時間帯に働いた分は、1時間あたりこの額を足して数えます。」（時給アップの欄と数え方は残す） |
 | 2026-12-19 | バイト | 勤務カレンダーの日の右上の小さな点（予定とちがう時間で働いた勤務がある日）と、読み上げの「・予定とちがう勤務あり」（働いた時間での数え方と予定のデータは残る） |
+| 2026-12-19 | 日記 | 変更の履歴の一覧の上の「前の版 ○ つ（この端末の中だけ）」、写真の下の「写真はこの端末の中だけに保存されます。」、声の下の「声はこの端末の中だけに保存されます。」（一覧・この版に戻す・写真・声は残す） |
+| 2026-12-19 | 日記 | 書いていない日に ☆ を押したときの「日記を書くと、お気に入りにできます」（その日は押しても何もしない。書いた日の ☆ は残す） |
+| 2026-12-19 | 日記 | 日記の設定のテンプレートの下の「日記の下の「テンプレート」を押すと、ここに書いた文が入ります。」（テンプレートは残す） |
+| 2026-12-19 | 日記 | 日付の横の「きょう」（日付のドラムロールは残す。勉強の「きのう」「きょうへ」はそのまま） |
 
 - 天気のページの「次の夏至・冬至」は、暦と同じ太陽の位置の計算（`h4SunLon`・`h4At`）を使っているので、その計算は残してあります。
 - 日記の「季節の言葉」（祝日・二十四節気・雑節）は、別の機能なので残してあります。
@@ -3363,3 +3367,4 @@
 - 2026-12-19：保留中の修正案の79・80を、使う人の指示（「79、80をお願い」）で消した。79：バイトの設定の「1週間の上限」の見出しとbt3WeekForm・bt3WeekMax、bt3Hours・bt3WeekOf・bt3WeekMins・bt3WeekWarn、renderBt3Aim の今週の行、bt3ShiftSaid の上限の知らせを消した（bt3Set は aim だけを返す。settings の bt3.weekMax はそのまま残り、月の目標を保存しても消えない）。80：bt5JobRows の「通勤」の行と bt16JobRows・bt16FromForm（「早めに着く」の行）を消し、bt5FromForm は電話・住所・持ち物だけを読む（jobFromForm が前の値を先に広げるので、job.commute と job.early はそのまま残る）。通勤から出ていた bt5NextMore の「もう家を出る時刻です」、bt11WxMemo〜bt11NextWx の「家に着くのは」、bt5Notes の「移動もふくめると」、renderBt9Cmp の「（移動もふくめると ○円）」と bt16Early・bt16EarlyWord も消した（bt11Span・bt11Hm は残した）。テストは `tools/tests/suites/baitocommutegone` を足し、上限・通勤・早めに着くに触れていたテスト（baitoweekwords・baitonextgone・baitosub・baitopassgone・baitoform・baito3・baito5・baito7・baito11・baito16・baito17 など）を今の形に合わせた。数字は○にしています。
 - 2026-12-19：保留中の修正案の82を、使う人の指示（「82をお願い」）で消した。renderBt10Alarms・bt10Build・renderBt10 とカード（#bt10AlarmsCard・#bt10AlarmsHead・#bt10AlarmsBody）、そのCSS（bt10-alarms・bt10-al-at・bt10-al-t・bt10-push）を消し、renderJob から外した。契約の終わる日のお知らせ（bt10Alarms・bt10Push）と、ほかのバイトのお知らせはそのまま届く。前に「ページに出すカード」でしまった記録（bt16 の hide）もデータに残る。テストは `tools/tests/suites/baitoalarmsgone` を足し、baito10・baito16・baito6・baitomapswapgone・baitonocards を今に合わせた。
 - 2026-12-19：保留中の修正案の84（説明の文だけ）と85を、使う人の指示（「84、85をお願い」）で消した。84：bt4JobRows の「時間帯の時給アップ（早朝など）」の下の group-foot の文だけ（bt4Band・bt4BandMin・bt4PayAdj と欄はそのまま）。85：renderBt6Cal の off のクラスと読み上げの「・予定とちがう勤務あり」、CSS の .bt6-d.off::after（shiftOff と勤務の plan はそのまま）。テストは baitodotgone を足し、baitoactual・baitonoactualrow・baitonoplanword を今に合わせ、古くなっていた baitoplannote も直した。
+- 2026-12-19：保留中の修正案の86〜89を、使う人の指示（「86、87、88、89をお願い」）で消した。86：renderJn3Hist の「前の版 ○ つ（この端末の中だけ）」、renderJn2Photos の「写真はこの端末の中だけに保存されます。」、renderJn4Voices の「声はこの端末の中だけに保存されます。」（.jn2-photo-note・.jn3-hist-head の CSS も）。87：#jn2Fav の書いていない日の「日記を書くと、お気に入りにできます」（押しても何もしない）。88：日記の設定のテンプレートの下の group-foot。89：renderDateNavs の日記の日付の横の「きょう」（勉強のきのう・きょうへはそのまま）。テストは jnnodevicewords を足し、jnnophotobook・jnoutfoot・jnweekfoot・jnnotoday・jnnosteps・rtdaywheel・daywheel・dietdaywheel・stnodaystep・journal3 を今に合わせた。

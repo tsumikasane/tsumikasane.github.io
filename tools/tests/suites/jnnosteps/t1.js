@@ -1,5 +1,5 @@
 // 日記's 前日, 翌日 and きのう: taken out (the user's call, 2026-12-13: 「「前日 翌日 きのう」を表示する機能を削除して。ドラムロール
-// 式のやつは残して」, tools/REMOVED.md). Today: the day alone (2026/12/13) and きょう beside it, no 前日 nor 翌日, the day
+// 式のやつは残して」, tools/REMOVED.md). Today: the day alone (2026/12/13; きょう beside it: taken out, 2026-12-19, jnnodevicewords), no 前日 nor 翌日, the day
 // lined up with the title; the day pressed: 日付を選ぶ on wheels at today, a tap above the sheet as it was (キャンセル: taken out, 2026-12-16); the day before on the
 // wheels: the day alone (no きのう), that day's 日記; another day: the day alone, its 日記; the keyboard: Enter opens it, Esc
 // back on the day; today on the wheels again. The 日記 kept. 320 and dark: inside the page, no sideways scroll; no errors;
@@ -37,7 +37,7 @@ async function open(b, o = {}) {
   const p = await open(b);
   // 1. today: the day and きょう, no 前日 nor 翌日, lined up with the title
   let r = await row(p), h = await head(p);
-  ok(r === "button.dp-btn:2026/12/13|span:きょう" && h.steps === 0 && !/前日|翌日|きのう/.test(h.words) && h.shown && Math.abs(h.left) <= 1 && (await text(p)) === "例の日記A",
+  ok(r === "button.dp-btn:2026/12/13" && h.steps === 0 && !/前日|翌日|きのう/.test(h.words) && h.shown && Math.abs(h.left) <= 1 && (await text(p)) === "例の日記A",
     "1. today: the day (2026/12/13) and きょう, no 前日 nor 翌日, lined up with the title; today's 日記", { r, h });
   // 2. the day pressed: 日付を選ぶ on wheels at today; no キャンセル (2026-12-16, dpnocancel); a tap above the sheet: as it was
   await p.click("#sec-journal .datenav .dp-btn"); await wait(p, 700);
@@ -46,7 +46,7 @@ async function open(b, o = {}) {
   ok(w.open && w.title === "日付を選ぶ" && JSON.stringify(w.band) === '["2026年","12月","13日"]', "2. the day pressed: 日付を選ぶ, the wheels at 2026年12月13日", w);
   const noCancel = (await p.evaluate(() => document.getElementById("sheetCancel").hidden && ![...document.querySelectorAll("#daySheet button")].some((x) => x.offsetParent && /キャンセル/.test(x.textContent))));
   await p.mouse.click(200, 40); await wait(p, 800);
-  ok(noCancel && (await row(p)) === "button.dp-btn:2026/12/13|span:きょう" && (await dayOn(p, "#sec-journal")) === today, "2. no キャンセル (taken out, 2026-12-16); a tap above the sheet: as it was", await row(p));
+  ok(noCancel && (await row(p)) === "button.dp-btn:2026/12/13" && (await dayOn(p, "#sec-journal")) === today, "2. no キャンセル (taken out, 2026-12-16); a tap above the sheet: as it was", await row(p));
   // 3. the day before on the wheels: the day alone, no きのう
   await goDay(p, "2026-12-12", "#sec-journal"); await wait(p, 400);
   r = await row(p); h = await head(p);
@@ -64,7 +64,7 @@ async function open(b, o = {}) {
   ok(kOpen && back, "5. Enter opens it, Esc: the keyboard back on the day", { kOpen, back });
   // 6. today on the wheels again
   await goDay(p, today, "#sec-journal"); await wait(p, 400);
-  ok((await dayOn(p, "#sec-journal")) === today && (await row(p)) === "button.dp-btn:2026/12/13|span:きょう" && (await text(p)) === "例の日記A", "6. today on the wheels: the day, きょう; today's 日記", await row(p));
+  ok((await dayOn(p, "#sec-journal")) === today && (await row(p)) === "button.dp-btn:2026/12/13" && (await text(p)) === "例の日記A", "6. today on the wheels: the day alone; today's 日記", await row(p));
   // 7. the 日記 kept
   const kept = await p.evaluate(() => JSON.parse(localStorage.getItem("tsumikasane:journal") || "[]").map((x) => x.id + ":" + x.text).sort().join(","));
   ok(kept === "2026-11-28:例の日記C,2026-12-12:例の日記B,2026-12-13:例の日記A", "7. the 日記 kept", kept);

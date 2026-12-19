@@ -1,7 +1,8 @@
 // 勉強's date row: its 前日, 翌日 and きょう taken out (the user's call, 2026-12-12: 「「前日 翌日 きょう」を削除して」,
 // tools/REMOVED.md). Today the row is the day alone (2026/12/12), no 前日, 翌日 nor きょう, lined up with the title; the day
 // pressed opens 日付を選ぶ on wheels at it; the day before picked on the wheels: きのう and きょうへ beside it, that day's
-// record; another day: きょうへ alone, that day's record; きょうへ: today again, the day alone. 日記's row: the day, きょう
+// record; another day: きょうへ alone, that day's record; きょうへ: today again, the day alone. 日記's row: the day alone (its きょう: taken out
+// at the user's call, 2026-12-19, jnnodevicewords)
 // (its 前日 and 翌日 taken out at the user's call too, 2026-12-13, tools/REMOVED.md (jnnosteps)). 320 and dark: no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { phone, seed } = require("./lib");
@@ -60,9 +61,9 @@ const fits = (p) => p.evaluate(() => ({ wide: document.documentElement.scrollWid
   // 5. きょうへ: today, the day alone
   await p.click("#sec-study .datenav .chip-btn"); await p.waitForTimeout(600);
   ok((await row(p)) === "button.dp-btn:2026/12/12", "5. きょうへ: today, the day alone", await row(p));
-  // 6. 日記's row: the day, きょう (its 前日 and 翌日 taken out 2026-12-13)
+  // 6. 日記's row: the day alone (its 前日 and 翌日 taken out 2026-12-13, its きょう 2026-12-19)
   const j = await row(p, "#sec-journal");
-  ok(j === "button.dp-btn:2026/12/12|span:きょう", "6. 日記's row: the day, きょう", j);
+  ok(j === "button.dp-btn:2026/12/12", "6. 日記's row: the day alone", j);
   ok(!p.errs.length && !p.real.length, "no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
   // 7. 320 and dark: the row inside the page on the day before too, no sideways scroll

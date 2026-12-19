@@ -154,7 +154,7 @@ async function device(b, hm = "10:00", opts = {}) {
   await q.screenshot({ path: out + "/rtdaywheel-narrow.png" });
   await q.keyboard.press("Escape"); await wait(q, 700);
   const jn = await q.evaluate(() => [...document.querySelectorAll("#sec-journal .datenav > *")].map((x) => x.textContent.trim() || x.value).join("|"));
-  ok(jn === "2026/12/03|きょう", "14. 日記's row: the day (on wheels), きょう (its 前日 and 翌日 taken out 2026-12-13)", jn);
+  ok(jn === "2026/12/03", "14. 日記's row: the day (on wheels) alone (its 前日 and 翌日 taken out 2026-12-13, its きょう 2026-12-19)", jn);
   ok(!q.errs.length && !q.real.length, "no page errors there, the real notification server never asked", { errs: q.errs, real: q.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

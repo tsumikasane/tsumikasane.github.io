@@ -91,7 +91,7 @@ async function putBack(p, kept) {
   ok(h1 && h1["2026-11-13"]?.length === 1 && h1["2026-11-13"][0].t === "あしたは雨。", "① the one before kept", h1);
   ok((await txt(p, "#jn3Times")) === "23:30に書きはじめ・11/1421:00に最後に直しました", "⑦ last put right", await txt(p, "#jn3Times"));
   await p.click("#jn3HistBtn"); await p.waitForTimeout(200);
-  ok((await txt(p, "#jn3Hist")).startsWith("前の版1つ") && (await txt(p, "#jn3Hist")).includes("23:30の版"), "① the list", await txt(p, "#jn3Hist"));
+  ok(!/前の版|この端末/.test(await txt(p, "#jn3Hist")) && (await txt(p, "#jn3Hist")).includes("23:30の版"), "① the list (its head 「前の版 ○ つ（この端末の中だけ）」 taken out, 2026-12-19)", await txt(p, "#jn3Hist"));
   const kept1 = await keep(p);
   await p.locator("#jn3Hist button", { hasText: "この版に戻す" }).click(); await p.waitForTimeout(800);
   ok((await val(p)) === "あしたは雨。" && (await entry(p, "2026-11-13")).text === "あしたは雨。", "① put back", await val(p));

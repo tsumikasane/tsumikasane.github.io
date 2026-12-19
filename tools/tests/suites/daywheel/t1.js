@@ -9,7 +9,7 @@
 // day alone, and きょうへ on another day; its 11月27日 picked on the wheels. 勉強's 前日, 翌日 and きょう: taken out at the
 // user's call too, 2026-12-12, tools/REMOVED.md (stnodaystep): its row the day alone as ダイエット's. 日記's きょうへ: taken out at
 // the user's call, 2026-12-13, tools/REMOVED.md (jnnotoday), and its 前日, 翌日 and きのう too, 2026-12-13 (jnnosteps): its row
-// the day alone (きょう beside it today), its 11月27日 and today picked on the wheels. ダイエット's きょうへ: taken out at
+// the day alone (きょう beside it today: taken out at the user's call too, 2026-12-19, jnnodevicewords), its 11月27日 and today picked on the wheels. ダイエット's きょうへ: taken out at
 // the user's call too, 2026-12-17, tools/REMOVED.md (dietnotoday): its row the day alone on any day, today picked on the
 // wheels; 勉強's きょうへ kept)
 const { chromium } = require("playwright");
@@ -56,15 +56,15 @@ async function device(b, opts = {}) {
     ["study", "#sec-study", "勉強", true, "関係代名詞", "不定詞"]]) {
     const p = await device(b);
     // (no 前日 nor 翌日 on any: ダイエット's taken out 2026-12-04; 勉強's, with its きょう, 2026-12-12; 日記's, with its きのう and
-    // きょうへ, 2026-12-13 — its きょう kept)
+    // きょうへ, 2026-12-13, and its きょう, 2026-12-19)
     const jn = tab === "journal", alone = jn || tab === "diet";
-    const rowToday = "button.dp-btn:2026/12/03" + (jn ? "|span:きょう" : "");
+    const rowToday = "button.dp-btn:2026/12/03";
     await seed(p, DATA, tab); await wait(p, 1000);
     // 1. today: 前日, the day, 翌日, きょう; no date field in any date row
     let r = await row(p, sec);
     const fields = await p.evaluate(() => document.querySelectorAll(".datenav input").length);
     ok(r === rowToday && fields === 0,
-      `1. ${name}: the day (2026/12/03)${jn ? ", きょう" : " alone"}, no 前日 nor 翌日; no date field in any date row`, { r, fields });
+      `1. ${name}: the day (2026/12/03) alone, no 前日 nor 翌日; no date field in any date row`, { r, fields });
     if (tab === "journal") await p.screenshot({ path: out + "/daywheel-journal.png", clip: { x: 0, y: 0, width: 390, height: 300 } });
     // 2. pressed: 日付を選ぶ, the wheels at today, the days past today paler
     await p.click(sec + " .datenav .dp-btn"); await wait(p, 700);

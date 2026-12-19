@@ -1,7 +1,7 @@
 // 日記の設定：写真ごと書き出す (the user's call, 2026-12-13: 「「写真ごと書き出す この月（12月） この年（2026年） ぜんぶ」機能を
 // 削除して」): its heading and the three buttons are gone, with nothing in their place, and nothing writes a page out. Kept: the
 // 日記 and what it holds, 週のふりかえりのお知らせ and the template above it, この日を送る on the 日記's page and つみかさね's 日記を
-// 1冊に. Made-up days and words. No errors; the real notification server never asked
+// 1冊に (the words under the template: taken out at the user's call, 2026-12-19, jnnodevicewords). Made-up days and words. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { phone, seed } = require("./lib");
 let fails = 0;
@@ -26,7 +26,7 @@ const look = (p) => p.evaluate(() => {
     lastIsWeek: !!last && (!!last.querySelector?.("#jn6WeekOn") || last.id === "jn6WeekFoot"), lastTag: last ? last.outerHTML.slice(0, 80) : null,
     words: /この月（|この年（|1つのページ/.test(text),
     week: ["jn6WeekOn", "jn6WeekWd", "jn6WeekAt"].every((id) => vis(document.getElementById(id))), tpl: vis(document.getElementById("jnTpl")),
-    tplFoot: [...view.querySelectorAll("p.group-foot")].some((x) => x.textContent === "日記の下の「テンプレート」を押すと、ここに書いた文が入ります。"),
+    tplFoot: [...view.querySelectorAll("p.group-foot")].some((x) => x.textContent.includes("ここに書いた文が入ります")),
     side: document.documentElement.scrollWidth - innerWidth };
 });
 
@@ -49,7 +49,7 @@ const look = (p) => p.evaluate(() => {
   ok(a.lastIsWeek, "2. nothing in its place: 週のふりかえりのお知らせ is the last thing", a.lastTag);
 
   // 3. kept: 週のふりかえりのお知らせ, the template and its words
-  ok(a.week && a.tpl && a.tplFoot, "3. kept: 週のふりかえりのお知らせ (お知らせ・曜日・時刻) and the template", a);
+  ok(a.week && a.tpl && !a.tplFoot, "3. kept: 週のふりかえりのお知らせ (お知らせ・曜日・時刻) and the template (the words under it taken out, 2026-12-19)", a);
   ok(a.side <= 0, "3. nothing out sideways", a.side);
 
   // 4. nothing written out; the 日記 kept as it was
