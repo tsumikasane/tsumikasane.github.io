@@ -78,12 +78,16 @@ const putPhotos = (p, days) => p.evaluate(({ days, b64 }) => new Promise((res, r
   await p.click('#jn6PhotoCal .jn6-pc.has[aria-label^="11月3日"]'); await p.waitForTimeout(600);
   ok((await val(p)).startsWith("## 文化の日"), "④ pressed: that day", await val(p));
 
-  // ⑩ 週のふりかえりのお知らせ (the week's last day, 土曜 20:00 at first): this week's, then none once its ひとこと is written
+  // ⑩ 週のふりかえりのお知らせ: taken out at the user's call (2026-12-19, tools/REMOVED.md, jnnoweeksend): not under the gear,
+  // and one on from before (its record kept as it was) sends nothing
+  await p.evaluate((P) => { const k = P + "settings", a = JSON.parse(localStorage.getItem(k) || "[]").filter((x) => x.id !== "jnWeekRemind");
+    a.push({ id: "jnWeekRemind", on: true, wd: 6, at: "20:00", updatedAt: 1 }); localStorage.setItem(k, JSON.stringify(a)); }, P);
+  await p.reload(); await p.waitForTimeout(1200);
   await p.click("#jnSettings"); await p.waitForTimeout(800);
-  ok((await p.inputValue("#jn6WeekWd")) === "6", "⑩ 土曜 at first (the week begins on 日曜)");
-  await p.click("#jn6WeekOn"); await p.waitForTimeout(300);
+  ok(!(await p.$("#jn6WeekOn")) && !(await p.$("#jn6WeekWd")) && !(await p.$("#jn6WeekAt")) && !(await p.evaluate(() => document.getElementById("jnSetGroup").innerText.includes("週のふりかえりのお知らせ"))), "⑩ (taken out) not under the gear");
   let al = await p.evaluate((n) => window.__jn6.alarms(n), Date.parse("2026-11-14T06:00:00+09:00"));
-  ok(al.length >= 1 && al[0].at === Date.parse("2026-11-14T20:00:00+09:00") && al[0].body === "今週は 3 日書きました。今週をひとことで、ふりかえってみませんか" && al[0].url === "./#journal", "⑩ today's", al[0]);
+  ok(al.length === 0, "⑩ (taken out) none, though on from before", al);
+  ok((await setting(p, "jnWeekRemind"))?.on === true, "⑩ (its record kept as it was)", await setting(p, "jnWeekRemind"));
   // ⑧⑨ (taken out) nothing for one's own questions under the gear; those of before kept
   ok(!(await p.$("#jn6AskNew")) && !(await p.$("#jn6AskList")) && !(await p.$("#jn6AskMode")) && !(await p.$("#jn6AskOnly")), "⑧⑨ (taken out) not under the gear");
   ok(JSON.stringify((await setting(p, "jnAsk6"))?.mine) === '["自分の問い？"]', "⑨ (one's own questions of before: kept)", await setting(p, "jnAsk6"));
@@ -91,7 +95,7 @@ const putPhotos = (p, days) => p.evaluate(({ days, b64 }) => new Promise((res, r
   await go(p, D.DAY);
   await p.fill("#jn4WeekText", "いい週"); await p.dispatchEvent("#jn4WeekText", "input"); await p.waitForTimeout(1600);
   al = await p.evaluate((n) => window.__jn6.alarms(n), Date.parse("2026-11-14T06:00:00+09:00"));
-  ok(!al.some((a) => a.at === Date.parse("2026-11-14T20:00:00+09:00")) && al[0]?.at === Date.parse("2026-11-21T20:00:00+09:00"), "⑩ not once the week's ひとこと is written", al.map((a) => a.at));
+  ok(al.length === 0, "⑩ (taken out) none with the week's ひとこと written either", al.map((a) => a.at));
   await p.screenshot({ path: "journal6-page.png", fullPage: true });
 
   ok(!p.errs.length, "no errors", p.errs);

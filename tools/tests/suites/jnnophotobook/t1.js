@@ -1,7 +1,8 @@
 // 日記の設定：写真ごと書き出す (the user's call, 2026-12-13: 「「写真ごと書き出す この月（12月） この年（2026年） ぜんぶ」機能を
 // 削除して」): its heading and the three buttons are gone, with nothing in their place, and nothing writes a page out. Kept: the
-// 日記 and what it holds, 週のふりかえりのお知らせ and the template above it, この日を送る on the 日記's page and つみかさね's 日記を
-// 1冊に (the words under the template: taken out at the user's call, 2026-12-19, jnnodevicewords). Made-up days and words. No errors; the real notification server never asked
+// 日記 and what it holds and the template (the words under it: taken out at the user's call, 2026-12-19, jnnodevicewords;
+// 週のふりかえりのお知らせ under it and この日を送る on the 日記's page, kept here before: taken out at the user's call too,
+// 2026-12-19, jnnoweeksend; つみかさね's 日記を1冊に, 2026-12-16). Made-up days and words. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { phone, seed } = require("./lib");
 let fails = 0;
@@ -23,9 +24,9 @@ const look = (p) => p.evaluate(() => {
   return { open: vis(view), heads: [...view.querySelectorAll("h3.group-head")].filter(vis).map((h) => h.textContent),
     gone: !document.querySelector("[data-jn3-out], .jn3-out, #jn3OutMonth, #jn3OutYear") && !document.body.innerText.includes("写真ごと書き出す"),
     btns: [...view.querySelectorAll("button")].filter(vis).map((b) => b.textContent).filter((t) => /この月|この年|ぜんぶ/.test(t)),
-    lastIsWeek: !!last && (!!last.querySelector?.("#jn6WeekOn") || last.id === "jn6WeekFoot"), lastTag: last ? last.outerHTML.slice(0, 80) : null,
+    lastIsTpl: !!last && !!last.querySelector?.("#jnTpl"), lastTag: last ? last.outerHTML.slice(0, 80) : null,
     words: /この月（|この年（|1つのページ/.test(text),
-    week: ["jn6WeekOn", "jn6WeekWd", "jn6WeekAt"].every((id) => vis(document.getElementById(id))), tpl: vis(document.getElementById("jnTpl")),
+    week: ["jn6WeekOn", "jn6WeekWd", "jn6WeekAt", "jn6WeekFoot"].some((id) => document.getElementById(id)), tpl: vis(document.getElementById("jnTpl")),
     tplFoot: [...view.querySelectorAll("p.group-foot")].some((x) => x.textContent.includes("ここに書いた文が入ります")),
     side: document.documentElement.scrollWidth - innerWidth };
 });
@@ -36,20 +37,20 @@ const look = (p) => p.evaluate(() => {
   await guard(p);
   await seed(p, { journal: JOURNAL }, "journal"); await wait(p, 900);
 
-  // 1. the 日記's page as it was: today's 日記, and この日を送る beside it
-  const d = await p.evaluate(() => ({ text: document.getElementById("journalText")?.value, send: !!document.getElementById("jn3Send") && !document.getElementById("jn3Send").hidden }));
-  ok(d.text === "例の日記C。ストレッチをした。" && d.send, "1. the 日記's page as it was: today's 日記 and この日を送る", d);
+  // 1. the 日記's page as it was: today's 日記 (この日を送る beside it: taken out at the user's call, 2026-12-19, jnnoweeksend)
+  const d = await p.evaluate(() => ({ text: document.getElementById("journalText")?.value, send: !!document.getElementById("jn3Send") }));
+  ok(d.text === "例の日記C。ストレッチをした。" && !d.send, "1. the 日記's page as it was: today's 日記 (この日を送る: taken out, 2026-12-19)", d);
 
   // 2. under the gear: 写真ごと書き出す and この月・この年・ぜんぶ gone, nothing in their place
   await p.click("#jnSettings"); await wait(p, 800);
   await p.evaluate(() => { const v = document.getElementById("jnSetGroup"); v.lastElementChild?.scrollIntoView({ block: "end" }); });
   const a = await look(p);
   ok(a.open && a.gone && !a.btns.length && !a.words, "2. 写真ごと書き出す and この月・この年・ぜんぶ gone", a);
-  ok(!a.heads.includes("写真ごと書き出す") && a.heads.includes("週のふりかえりのお知らせ"), "2. its heading gone, 週のふりかえりのお知らせ still there", a.heads);
-  ok(a.lastIsWeek, "2. nothing in its place: 週のふりかえりのお知らせ is the last thing", a.lastTag);
+  ok(!a.heads.includes("写真ごと書き出す") && JSON.stringify(a.heads) === '["テンプレート"]', "2. its heading gone; テンプレート alone (週のふりかえりのお知らせ: taken out, 2026-12-19)", a.heads);
+  ok(a.lastIsTpl, "2. nothing in its place: テンプレート is the last thing", a.lastTag);
 
-  // 3. kept: 週のふりかえりのお知らせ, the template and its words
-  ok(a.week && a.tpl && !a.tplFoot, "3. kept: 週のふりかえりのお知らせ (お知らせ・曜日・時刻) and the template (the words under it taken out, 2026-12-19)", a);
+  // 3. kept: the template (the words under it and 週のふりかえりのお知らせ: taken out, 2026-12-19)
+  ok(!a.week && a.tpl && !a.tplFoot, "3. kept: the template (the words under it and 週のふりかえりのお知らせ taken out, 2026-12-19)", a);
   ok(a.side <= 0, "3. nothing out sideways", a.side);
 
   // 4. nothing written out; the 日記 kept as it was
@@ -69,7 +70,7 @@ const look = (p) => p.evaluate(() => {
   await q.click("#jnSettings"); await wait(q, 800);
   await q.evaluate(() => { const v = document.getElementById("jnSetGroup"); v.lastElementChild?.scrollIntoView({ block: "end" }); });
   const c = await look(q);
-  ok(c.open && c.gone && !c.btns.length && c.lastIsWeek && c.week && c.side <= 0, "6. 320px dark: gone, 週のふりかえりのお知らせ last, nothing out sideways", c);
+  ok(c.open && c.gone && !c.btns.length && c.lastIsTpl && !c.week && c.side <= 0, "6. 320px dark: gone, テンプレート last, nothing out sideways", c);
   ok(!q.errs.length && !q.real.length, "6. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 
   await b.close();

@@ -1073,6 +1073,8 @@
 | 2026-12-19 | 日記 | 書いていない日に ☆ を押したときの「日記を書くと、お気に入りにできます」（その日は押しても何もしない。書いた日の ☆ は残す） |
 | 2026-12-19 | 日記 | 日記の設定のテンプレートの下の「日記の下の「テンプレート」を押すと、ここに書いた文が入ります。」（テンプレートは残す） |
 | 2026-12-19 | 日記 | 日付の横の「きょう」（日付のドラムロールは残す。勉強の「きのう」「きょうへ」はそのまま） |
+| 2026-12-19 | 日記 | 日記の設定の「週のふりかえりのお知らせ」（見出しと、お知らせ（オン・オフ）・曜日・時刻の欄、その下の文。決めた曜日と時刻に届いていた「今週のふりかえり」「先週のふりかえり」のお知らせそのものも。設定の記録 jnWeekRemind はそのまま残し、何も送らない。日記の設定はテンプレートだけになる。日記のページの「今週のふりかえり」のカードは残す） | 日記 その6 ⑩ |
+| 2026-12-19 | 日記 | 日記の欄の下の「この日を送る」（その日の日付と文（と写真）を LINE などに送る、送れないときはコピーする。ボタンの行ごと。日記と写真、テンプレート・縦書きで読む・カードにするは残す） | 日記 その3 ④ |
 
 - 天気のページの「次の夏至・冬至」は、暦と同じ太陽の位置の計算（`h4SunLon`・`h4At`）を使っているので、その計算は残してあります。
 - 日記の「季節の言葉」（祝日・二十四節気・雑節）は、別の機能なので残してあります。
@@ -3368,3 +3370,4 @@
 - 2026-12-19：保留中の修正案の82を、使う人の指示（「82をお願い」）で消した。renderBt10Alarms・bt10Build・renderBt10 とカード（#bt10AlarmsCard・#bt10AlarmsHead・#bt10AlarmsBody）、そのCSS（bt10-alarms・bt10-al-at・bt10-al-t・bt10-push）を消し、renderJob から外した。契約の終わる日のお知らせ（bt10Alarms・bt10Push）と、ほかのバイトのお知らせはそのまま届く。前に「ページに出すカード」でしまった記録（bt16 の hide）もデータに残る。テストは `tools/tests/suites/baitoalarmsgone` を足し、baito10・baito16・baito6・baitomapswapgone・baitonocards を今に合わせた。
 - 2026-12-19：保留中の修正案の84（説明の文だけ）と85を、使う人の指示（「84、85をお願い」）で消した。84：bt4JobRows の「時間帯の時給アップ（早朝など）」の下の group-foot の文だけ（bt4Band・bt4BandMin・bt4PayAdj と欄はそのまま）。85：renderBt6Cal の off のクラスと読み上げの「・予定とちがう勤務あり」、CSS の .bt6-d.off::after（shiftOff と勤務の plan はそのまま）。テストは baitodotgone を足し、baitoactual・baitonoactualrow・baitonoplanword を今に合わせ、古くなっていた baitoplannote も直した。
 - 2026-12-19：保留中の修正案の86〜89を、使う人の指示（「86、87、88、89をお願い」）で消した。86：renderJn3Hist の「前の版 ○ つ（この端末の中だけ）」、renderJn2Photos の「写真はこの端末の中だけに保存されます。」、renderJn4Voices の「声はこの端末の中だけに保存されます。」（.jn2-photo-note・.jn3-hist-head の CSS も）。87：#jn2Fav の書いていない日の「日記を書くと、お気に入りにできます」（押しても何もしない）。88：日記の設定のテンプレートの下の group-foot。89：renderDateNavs の日記の日付の横の「きょう」（勉強のきのう・きょうへはそのまま）。テストは jnnodevicewords を足し、jnnophotobook・jnoutfoot・jnweekfoot・jnnotoday・jnnosteps・rtdaywheel・daywheel・dietdaywheel・stnodaystep・journal3 を今に合わせた。
+- 2026-12-19：保留中の修正案の91・92を、使う人の指示（「91、92をお願い」）で消した。91：#jnSetGroup の「週のふりかえりのお知らせ」（h3・#jn6WeekOn・#jn6WeekWd・#jn6WeekAt・#jn6WeekFoot）と renderJn6Settings・jn6Week・jn6WeekFor・jn6WeekCount・jn6Alarms・jn6PushParts・saveJn6Week とその呼び出し（alarmTimes・送るものの印・設定のシートを開いたとき）。設定の記録 jnWeekRemind は残す。92：#jn2Tools と #jn3Send、jn3DayText とその押したときの働き、表示の切り替え（renderJn3・日記の欄の input）。テストは jnnoweeksend を足し、jnnophotobook・jnoutfoot・jnweekfoot・jnnodevicewords・journal3・journal6・recremind を今に合わせた（recremind は 2026-12-18 に消したからだの「週のまとめのお知らせ」もあわせて直した）。

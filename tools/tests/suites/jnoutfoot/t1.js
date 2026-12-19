@@ -1,7 +1,8 @@
 // 日記の設定：写真ごと書き出す (the user's call, 2026-12-13: 「日記と写真・絵を、1つのページ（HTML のファイル）にまとめます。…残して
 // おきたいときに使ってください。」の文言を削除して): the words under it are gone, with nothing left in their place. Later the same day
 // 写真ごと書き出す itself, its heading and the three buttons (この月・この年・ぜんぶ), went too at the user's call (jnnophotobook).
-// Kept: 週のふりかえりのお知らせ and the 日記 (the template's words above it: taken out at the user's call, 2026-12-19, jnnodevicewords). Made-up days and words. No errors; the real
+// Kept: the 日記 (the template's words: taken out at the user's call, 2026-12-19, jnnodevicewords; 週のふりかえりのお知らせ, kept
+// here before, the same day, jnnoweeksend). Made-up days and words. No errors; the real
 // notification server never asked
 const { chromium } = require("playwright");
 const { phone, seed } = require("./lib");
@@ -29,15 +30,15 @@ const JOURNAL = [jn("2026-11-20", "11月の例の日記。"), jn("2026-12-05", "
     const vis = (e) => !!e && !e.closest("[hidden]") && e.getClientRects().length > 0, last = [...view.children].filter(vis).pop();
     return { foot: !!document.getElementById("jn3OutFoot"), gone: document.body.innerText.includes("1つのページ（HTML のファイル）") || document.body.innerText.includes("残しておきたいときに使ってください"),
       card: !!document.querySelector(".jn3-out, [data-jn3-out]") || document.body.innerText.includes("写真ごと書き出す"),
-      lastIsWeek: !!last && (!!last.querySelector?.("#jn6WeekOn") || last.id === "jn6WeekFoot"), side: document.documentElement.scrollWidth - innerWidth };
+      lastIsTpl: !!last && !!last.querySelector?.("#jnTpl"), side: document.documentElement.scrollWidth - innerWidth };
   });
-  ok(!a.foot && !a.gone && a.lastIsWeek, "1. the words under 写真ごと書き出す gone, nothing in their place", a);
+  ok(!a.foot && !a.gone && a.lastIsTpl, "1. the words under 写真ごと書き出す gone, nothing in their place (テンプレート last)", a);
   ok(!a.card, "1. 写真ごと書き出す and この月・この年・ぜんぶ gone too (later the same day)", a);
   ok(a.side <= 0, "1. nothing out sideways", a.side);
 
-  // 2. kept: 週のふりかえりのお知らせ; the template's words above it taken out at the user's call (2026-12-19)
+  // 2. 週のふりかえりのお知らせ and the template's words: taken out at the user's call (2026-12-19)
   const k = await p.evaluate(() => ({ on: !!document.getElementById("jn6WeekOn"), tpl: [...document.querySelectorAll("p.group-foot")].some((x) => x.textContent.includes("ここに書いた文が入ります")) }));
-  ok(k.on && !k.tpl, "2. kept: 週のふりかえりのお知らせ; the template's words taken out (2026-12-19, jnnodevicewords)", k);
+  ok(!k.on && !k.tpl, "2. 週のふりかえりのお知らせ (jnnoweeksend) and the template's words (jnnodevicewords): taken out, 2026-12-19", k);
 
   // 3. the 日記 kept as it was
   const kept = await p.evaluate(() => JSON.parse(localStorage.getItem("tsumikasane:journal") || "[]").map((e) => e.text).sort());

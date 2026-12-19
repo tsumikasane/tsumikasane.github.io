@@ -109,10 +109,8 @@ async function putBack(p, kept) {
   ok(td.length === 1 && td[0].text === "あしたは雨" && td[0].memo === "11/13の日記から" && !td[0].done, "⑨ a ToDo", td);
   ok(await noUndo(p), "⑨ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
-  // ④ この日を送る (copied: no share sheet here)
-  await p.click("#jn3Send"); await p.waitForTimeout(500);
-  const clip = await p.evaluate(() => navigator.clipboard.readText().catch(() => ""));
-  ok(clip === "2026年11月13日（金）の日記\n\nあしたは雨。追記", "④ the day as words", clip);
+  // ④ この日を送る: taken out at the user's call (2026-12-19, tools/REMOVED.md, jnnoweeksend): no button, nothing copied
+  ok(!(await p.$("#jn3Send")) && !(await p.evaluate(() => document.getElementById("sec-journal").innerText.includes("この日を送る"))), "④ (taken out) no この日を送る");
 
   // ② 絵を描く: taken out (the user's call, 2026-11-19, tools/REMOVED.md): no button, no page to draw on. A picture drawn
   // before stays with the day's photos and under the field

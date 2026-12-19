@@ -91,7 +91,7 @@ async function device(b, o = {}) {
   await p.click("#jnSettings"); await wait(p, 700);
   const s = await p.evaluate(() => { const g = document.querySelector("#jnSetGroup"), card = document.querySelector("#jnTpl").closest(".card");
     return { shown: !g.hidden && !!g.offsetParent, next: card.nextElementSibling ? card.nextElementSibling.tagName + ":" + card.nextElementSibling.textContent.trim().slice(0, 20) : "", text: g.textContent }; });
-  ok(s.shown && s.next === "H3:週のふりかえりのお知らせ" && !/ここに書いた文が入ります/.test(s.text), "5. テンプレート: the field, then the next heading; no words under it", s);
+  ok(s.shown && s.next === "" && !/ここに書いた文が入ります/.test(s.text), "5. テンプレート: the field, the last thing (週のふりかえりのお知らせ after it: taken out, 2026-12-19, jnnoweeksend); no words under it", s);
   await p.fill("#jnTpl", "例のテンプレートA"); await p.dispatchEvent("#jnTpl", "change"); await wait(p, 400);
   ok((await p.textContent("#jnTplState")) === "保存しました", "5. テンプレート: saved, as before", await p.textContent("#jnTplState"));
   await p.click("#sheetDone"); await wait(p, 700);

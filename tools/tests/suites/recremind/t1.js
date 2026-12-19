@@ -161,7 +161,7 @@ const OLD = [
   await p.evaluate(() => document.querySelector('#dietParts button[data-part="weight"]')?.click()); await p.waitForTimeout(400);
   await p.click("#wtSettings"); await p.waitForTimeout(600);
   const bh = await heads("bodyGroup");
-  ok(!bh.includes("測り忘れのお知らせ") && bh.includes("週のまとめのお知らせ"), "からだ's settings: no 測り忘れのお知らせ", bh);
+  ok(!bh.includes("測り忘れのお知らせ") && !bh.includes("週のまとめのお知らせ") && bh.includes("寝る時刻のお知らせ"), "からだ's settings: no 測り忘れのお知らせ (週のまとめのお知らせ: taken out too, 2026-12-18, dietgoalcardsavg)", bh);
   await p.goto(URL0 + "#money"); await reload(p);
   await p.click("#moneySettings"); await p.waitForTimeout(600);
   const oh = await heads("moneyGroup");
@@ -169,7 +169,7 @@ const OLD = [
   await p.goto(URL0 + "#journal"); await reload(p);
   await p.click("#jnSettings"); await p.waitForTimeout(600);
   const jh = await heads("jnSetGroup");
-  ok(!jh.includes("書く時間のお知らせ") && jh.includes("テンプレート") && jh.includes("週のふりかえりのお知らせ"), "日記's settings: no 書く時間のお知らせ", jh);
+  ok(!jh.includes("書く時間のお知らせ") && jh.includes("テンプレート") && !jh.includes("週のふりかえりのお知らせ"), "日記's settings: no 書く時間のお知らせ (週のふりかえりのお知らせ: taken out too, 2026-12-19, jnnoweeksend)", jh);
   ok(!(await p.$("#mealRemindOn, #wtRemindOn, #mo2RemindOn, #jnRemindOn, #tsumiRemindOn")), "none of their switches left");
   ok(!p.errs.length, "no page errors (4, 5)", p.errs);
 
