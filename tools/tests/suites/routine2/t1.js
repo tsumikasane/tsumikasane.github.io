@@ -66,7 +66,7 @@ async function putBack(p, kept) {
   await p.locator("#rtFoot button", { hasText: "1つずつ進める" }).click(); await p.waitForTimeout(300);
   const step = async () => ({ head: await txt(p, "#rt2StepHead"), name: await txt(p, "#rt2StepName"), sub: await txt(p, "#rt2StepSub"), memo: await shown(p, "#rt2StepMemo") ? await txt(p, "#rt2StepMemo") : "", cheer: await shown(p, "#rt2StepCheer") ? await txt(p, "#rt2StepCheer") : "" });
   let s = await step();
-  ok(await shown(p, "#rt2Step") && s.name === "歯みがき" && s.head === "のこり5項目" && !s.sub.includes("約") && s.sub.includes("29日連続中"), "⑤ opens on the first still to do", s);
+  ok(await shown(p, "#rt2Step") && s.name === "歯みがき" && s.head === "のこり5項目" && !s.sub.includes("約") && !s.sub.includes("日連続中"), "⑤ opens on the first still to do (its 「○日連続中」: taken out at the user's call, 2026-12-19)", s);
   await p.click("#rt2StepDone"); await p.waitForTimeout(300);
   s = await step();
   ok(s.name === "薬を飲む" && s.cheer === "「歯みがき」が30日連続になりました" && s.memo === "朝ごはんのあと" && s.sub.includes("目安8:00"), "⑤ できた → the next, ⑥ 30日連続 said in it", s);
@@ -87,7 +87,7 @@ async function putBack(p, kept) {
   await p.click("#rt2StepDone"); await p.waitForTimeout(200);
   ok((await step()).name === "水を飲む" && !(await shown(p, "#rt2StepLater")), "⑤ the last: no あとで");
   await p.click("#rt2StepDone"); await p.waitForTimeout(400);
-  ok(!(await shown(p, "#rt2Step")) && (await toast(p)).includes("きょうのルーティーンをぜんぶできました") && (await day(p)).counts.r5 === 8, "⑤ all done: closed, cheered", await toast(p));
+  ok(!(await shown(p, "#rt2Step")) && !(await toast(p)).includes("ぜんぶできました") && await p.evaluate(() => !!document.querySelector("canvas.confetti")) && (await day(p)).counts.r5 === 8, "⑤ all done: closed, the confetti (its word at the foot: taken out at the user's call, 2026-12-19)", await toast(p));
   // (① the time all were done before it, 「7:30に」: taken out at the user's call, 2026-12-05, tools/REMOVED.md)
   ok(!(await txt(p, "#rtFoot")).includes("ぜんぶできました") && !/\d:\d\dにぜんぶ/.test(await txt(p, "#rtFoot")), "① all done: nothing said under the list (ぜんぶできました taken out at the user's call, 2026-12-13), no time", await txt(p, "#rtFoot"));
   // ③ today's reminder gone once 薬 is done
@@ -118,7 +118,7 @@ async function putBack(p, kept) {
   const kept7 = await keep(p);
   await p.locator("#rtFoot button", { hasText: "のこりをぜんぶチェック" }).click(); await p.waitForTimeout(300);
   let dd = await day(p);
-  ok(dd && dd.done.length === 6 && dd.counts.r5 === 8 && (await toast(p)).includes("のこりの6項目をチェックしました。きょうのルーティーンをぜんぶできました") && (await txt(p, "#rtCount")) === "6/6", "⑦ all checked", { dd, t: await toast(p) });
+  ok(dd && dd.done.length === 6 && dd.counts.r5 === 8 && (await toast(p)).startsWith("のこりの6項目をチェックしました") && !(await toast(p)).includes("ぜんぶできました") && await p.evaluate(() => !!document.querySelector("canvas.confetti")) && (await txt(p, "#rtCount")) === "6/6", "⑦ all checked (「。きょうのルーティーンをぜんぶできました…」 after it: taken out, 2026-12-19), the confetti", { dd, t: await toast(p) });
   ok(await noUndo(p), "⑦ said, with no 元に戻す");
   await putBack(p, kept7);
   ok(!(await day(p)) && (await txt(p, "#rtCount")) === "0/6", "⑦ (put back as it was kept: the page takes it up)", await day(p));

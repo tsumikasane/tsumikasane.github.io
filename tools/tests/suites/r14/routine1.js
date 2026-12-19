@@ -68,7 +68,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   for (let i = 0; i < 5; i++) { await p.locator('#rtList li[data-rt="r2"] .check').click(); await p.waitForTimeout(120); }
   await p.waitForTimeout(300);
   const said = await p.evaluate(() => document.querySelector("#status")?.textContent || "");
-  ok(said.includes("きょうのルーティーンをぜんぶできました"), "⑨ said: " + said);
+  ok(!said.includes("ぜんぶできました") && await p.evaluate(() => !!document.querySelector("canvas.confetti")), "⑨ all done: the confetti, no word at the foot (「…ぜんぶできました（○日連続）」: taken out at the user's call, 2026-12-19): " + said);
   ok(!(await p.locator("#rtFoot .rt-all").count()) && !(await txt(p, "#rtFoot") || "").includes("ぜんぶできました"), "⑨ under the list: 「ぜんぶできました」 no more (the user's call, 2026-12-13)", await txt(p, "#rtFoot"));
   ok((await txt(p, "#rtCount")) === "4 / 4", "4 / 4");
   await p.screenshot({ path: out + "/rt-top.png" });

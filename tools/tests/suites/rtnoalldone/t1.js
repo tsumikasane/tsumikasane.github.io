@@ -1,6 +1,7 @@
 // ルーティーン (the user's call, 2026-12-13: 「「ぜんぶできました（2日連続）」の文言を削除して」): under the list, on a day all
 // done, 「ぜんぶできました（○日連続）」 is no more, today or a day before, nor read by VoiceOver. What is like it stays: the
-// cheer at the bottom when the last is checked (each item's 「○日連続」: taken out too, 2026-12-13), the count. (「のこり ○ 項目・約○分」
+// confetti when the last is checked (its word at the bottom, 「…ぜんぶできました（○日連続）」: taken out too at the user's call,
+// 2026-12-19, 「107、108,109をお願い」; each item's 「○日連続」: taken out too, 2026-12-13), the count. (「のこり ○ 項目・約○分」
 // when an item had its minutes: taken out with かかる時間, 2026-12-13.) The records as they were. 320 wide and dark the same. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
@@ -41,7 +42,7 @@ async function device(b, o = {}) {
   const cnt = await p.evaluate(() => document.getElementById("rtCount")?.innerText.replace(/\s+/g, " ").trim());
   ok(f.line === null && !GONE.test(f.all) && !(await p.locator("#rtFoot .rt-all").count()), "2. all done: no 「ぜんぶできました（3日連続）」 under the list, nor in what VoiceOver reads", f);
   const s = await said(p);
-  ok(s.includes("きょうのルーティーンをぜんぶできました（3日連続）"), "2. the cheer at the bottom kept (a like thing, not asked)", s);
+  ok(!s.includes("ぜんぶできました") && !/（\d+日連続）/.test(s) && await p.evaluate(() => !!document.querySelector("canvas.confetti")), "2. the confetti kept; its word at the bottom (「きょうのルーティーンをぜんぶできました（3日連続）」): taken out too (2026-12-19)", s);
   const r1 = (await row(p, "r1").innerText()).replace(/\s+/g, "");
   ok(cnt === "3 / 3" && !r1.includes("日連続"), "2. the count 3 / 3 kept; no 「3日連続」 on ストレッチ's row", { cnt, r1 });
   // 3. unchecked: still no line; checked again: none

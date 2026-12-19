@@ -1057,10 +1057,7 @@ span.rtc-d { background: transparent; color: var(--muted); cursor: default; }
 .rt6-took { margin: 0; padding: 4px var(--space-2) 0; font-size: var(--t-sub); color: var(--muted); }
 /* ⑧ under 並べ替え */
 .rt6-bytime .label-tools { padding-top: 6px; }
-/* ルーティーン その7: ① 理由 under a row, the one picked in its sheet */
-.rt7-why { color: var(--muted); }
-#rt7WhyAsk .rt7-cur { font-weight: 700; }
-.rt7-yday-why { flex: none; min-height: 36px; margin-inline-end: 4px; font-size: var(--t-sub); color: var(--muted); }
+/* ルーティーン その7: (① 理由 under a row, its sheet and きのうのチェック忘れ's できなかった: taken out with できなかった理由, 2026-12-19) */
 /* ② 数を入れる: +1 … beside the field */
 .ask-field.rt7-count-quick { flex-wrap: wrap; justify-content: center; }
 .rt7-count-quick .chip-btn { min-width: 64px; min-height: 40px; }
@@ -14962,12 +14959,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ⑧ a day taken off: the page's own きょうをお休みにする (お休みをやめる with it, under the list) and つみかさね's お休みの日
   // were taken out at the user's call (2026-11-26, tools/REMOVED.md); days are taken off from the gear's お休みの予定 (その3 ②),
   // and those taken off before stay お休み
-  // ⑨ the last of a day's items done: confetti and a word, with the days in a row it has been so
+  // ⑨ the last of a day's items done: confetti (its word at the foot, 「○○のルーティーンをぜんぶできました（○日連続）」: taken
+  // out at the user's call, 2026-12-19, 「107、108,109をお願い」, tools/REMOVED.md; the days in a row still counted, rtAllRun)
   function cheerRt(date, was) {
     if (was || !rtDayState(date).all) return;
-    const run = rtAllRun(date);
     setTimeout(celebrate, 150);
-    flash(`${rtDayName(date)}のルーティーンをぜんぶできました` + (run >= 2 ? `（${run}日連続）` : ""));
   }
   // ⑩ paused from today (gone from the day's list and きょう's tile, its days and its run kept), or taken up again
   function pauseRoutine(id, on) {
@@ -15069,7 +15065,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // tools/REMOVED.md; the days kept, counted as before for the rest)
   function rtRow(r) {
     const d = viewDate, on = rtDoneOn(r, d), auto = on && !rtChecked(r, d), t = rtTarget(r), n = t ? rtCount(r, d) : 0;
-    const pass = rt3Skipped(r, d), sub = [pass ? el("span", { class: "rt3-pass" }, rt5Charmed(r, d) ? "おまもり" : "パス") : null, t ? rt7CountBtn(r, d, n, t) : null, ...rt2Sub(r, d, on), ...rt5Sub(r, d, on), ...rt7RowSub(r, d, on, pass), r.link ? (auto ? `${rtLinkWords(r, true)}のでチェック` : `${rtLinkWords(r, false)}自動でチェック`) : null].filter(Boolean); // (その5 ③ おまもり, ⑩ ミニ, ④ まで; その3 ⑥ 「◯日チャレンジ ○/○」 and 「○日連続」: taken out, 2026-12-13)
+    const pass = rt3Skipped(r, d), sub = [pass ? el("span", { class: "rt3-pass" }, rt5Charmed(r, d) ? "おまもり" : "パス") : null, t ? rt7CountBtn(r, d, n, t) : null, ...rt2Sub(r, d, on), ...rt5Sub(r, d, on), r.link ? (auto ? `${rtLinkWords(r, true)}のでチェック` : `${rtLinkWords(r, false)}自動でチェック`) : null].filter(Boolean); // (その5 ③ おまもり, ⑩ ミニ, ④ まで; その3 ⑥ 「◯日チャレンジ ○/○」 and 「○日連続」: taken out, 2026-12-13)
     // the line's buttons: − (one counted), パスをやめる (その3 ①), ミニでやった and 参考リンク (その5 ⑩ ⑤). (ひとこと, その4 ③:
     // taken out at the user's call, 2026-12-12, tools/REMOVED.md; the words written kept with the day)
     const tools = [t && n > 0 ? el("button", { type: "button", class: "rt-minus", "aria-label": `「${r.name}」を1つ減らす`, onclick: () => bumpRoutine(r.id, -1) }, icon("minus", 14)) : null,
@@ -24840,7 +24836,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 16:18"; // 58c29e52 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 16:33"; // 62c83f26 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -57893,13 +57889,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     let r = left.find((x) => x.id === run.cur) || left.find(free);
     if (!r) { run.skip = []; r = left[0]; }
     run.cur = r.id;
-    const t = rtTarget(r), n = t ? rtCount(r, run.d) : 0, streak = routineStreak(r.id, run.d), b = rt2By(r), memo = rt2Memo(r);
+    const t = rtTarget(r), n = t ? rtCount(r, run.d) : 0, b = rt2By(r), memo = rt2Memo(r);
     setChildren($("rt2StepHead"), el("span", { class: "phrase" }, `のこり ${left.length} 項目`)); // (・約18分 after it, with かかる時間: taken out, 2026-12-13)
     $("rt2StepCheer").textContent = run.cheer; $("rt2StepCheer").hidden = !run.cheer; run.cheer = "";
     setChildren($("rt2StepName"), rt4NameEl(r)); // (その4 ② 絵文字)
     $("rt2StepMemo").textContent = memo; $("rt2StepMemo").hidden = !memo;
     const sub = [t ? `いま ${n} / ${t}` : null, b ? (rt2Late(r, run.d) ? el("span", { class: "rt2-late" }, `${rt2Clock(b)}を過ぎています`) : `目安 ${rt2Clock(b)}`) : null,
-      r.link ? `${rtLinkWords(r, false)}自動でチェック` : null, streak >= 1 ? `${streak}日連続中` : null].filter(Boolean);
+      r.link ? `${rtLinkWords(r, false)}自動でチェック` : null].filter(Boolean); // (「○日連続中」: taken out at the user's call, 2026-12-19, 「107、108,109をお願い」, tools/REMOVED.md)
     setChildren($("rt2StepSub"), rt2Join(sub)); $("rt2StepSub").hidden = !sub.length;
     $("rt2StepDone").textContent = t ? `できた（${t}）` : "できた"; // (no 単位 in these since it was taken out, 2026-12-13)
     $("rt2StepOne").hidden = !t;
@@ -57964,7 +57960,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         draw(() => renderRtStats(sortedRoutines()));
         [...$("rtStats").querySelectorAll(".rt2-grid-btn")].find((b) => b.dataset.id === r.id)?.focus();
       } }, open ? "12週の記録を閉じる" : "12週の記録を見る");
-    return [...(rt5StatParts(r) || []), rt7StatWhy(r), el("div", { class: "rt2-stat-foot" }, miles, btn), open ? rt2Grid(r) : null]; // (その7 ① できなかった理由) // (その4 ⑤ 定着度 (③ ひとこと: taken out, 2026-12-12), ④ ふだんの時刻 (taken out, 2026-12-19); その5 ⑧ 回数のグラフ, ⑩ ミニ, ③ おまもり; その3 ⑥ its チャレンジ: taken out, 2026-12-13)
+    return [...(rt5StatParts(r) || []), el("div", { class: "rt2-stat-foot" }, miles, btn), open ? rt2Grid(r) : null]; // (その7 ① できなかった理由: taken out, 2026-12-19) // (その4 ⑤ 定着度 (③ ひとこと: taken out, 2026-12-12), ④ ふだんの時刻 (taken out, 2026-12-19); その5 ⑧ 回数のグラフ, ⑩ ミニ, ③ おまもり; その3 ⑥ its チャレンジ: taken out, 2026-12-13)
   }
   // ⑩ an item's 12 weeks, a week a column (its first day by the setting) and a day a square: done, not done, お休み, not
   // there (before it was added, or paused), today still to do
@@ -58005,10 +58001,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const { day, done, at, counts } = rtDayEdit(date), rest = !!day?.rest, back = { done: new Set(done), at: { ...at }, counts: { ...counts } }, now = Date.now();
     for (const r of left) { done.add(r.id); at[r.id] = now; const t = rtTarget(r); if (t) counts[r.id] = Math.max(num(counts[r.id]), t); }
     putRtDay(date, done, at, counts, rest);
-    const all = rtDayState(date).all, run = all ? rtAllRun(date) : 0;
-    if (all) setTimeout(celebrate, 150);
-    flash(`のこりの${left.length}項目をチェックしました` + (all ? `。${rtDayName(date)}のルーティーンをぜんぶできました` + (run >= 2 ? `（${run}日連続）` : "") : ""),
-      () => putRtDay(date, back.done, back.at, back.counts, rest));
+    if (rtDayState(date).all) setTimeout(celebrate, 150);
+    // (「。○○のルーティーンをぜんぶできました（○日連続）」 after it: taken out at the user's call, 2026-12-19, 「107、108,109をお願い」, tools/REMOVED.md)
+    flash(`のこりの${left.length}項目をチェックしました`, () => putRtDay(date, back.done, back.at, back.counts, rest));
     // (rt5After, その5 ① ごほうび: taken out with it, 2026-12-12)
     rt6Feel(date, false); // (その6 ⑩)
   }
@@ -58296,14 +58291,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function renderRt3Yday() {
     const card = $("rt3YdayCard");
     if (!card) return;
-    const y = addDays(todayKey, -1), left = viewDate === todayKey && !rtRest(y) && rt3LsGet(RT3_YDAY) !== y ? rtDayState(y).items.filter((r) => !rtDoneOn(r, y) && !rt7Why(r, y)) : []; // (その7 ① one given its reason: put away)
+    const y = addDays(todayKey, -1), left = viewDate === todayKey && !rtRest(y) && rt3LsGet(RT3_YDAY) !== y ? rtDayState(y).items.filter((r) => !rtDoneOn(r, y)) : []; // (その7 ① できなかった理由, one given it put away: taken out, 2026-12-19; was: one given its reason: put away)
     card.hidden = !left.length;
     if (!left.length || rt3Same("yday", [y, left.map((r) => [r.id, r.name])])) return;
     setChildren(card,
       el("div", { class: "card-head" }, "きのうのチェック忘れはありませんか？"),
       el("p", { class: "rt3-yday-sub" }, `${fmtMDW(y)}に、まだの項目です。やっていたら、チェックしてください。`),
       el("ul", { class: "list" }, left.map((r) => el("li", {}, el("span", { class: "body" }, rt4NameEl(r)),
-        el("button", { type: "button", class: "link-btn rt7-yday-why", "aria-haspopup": "dialog", "aria-label": `きのうの「${r.name}」ができなかった理由を残す`, onclick: () => openRt7Why(r, y) }, "できなかった"), // (その7 ①)
+        // (その7 ① 「できなかった」, its reason given here: taken out at the user's call, 2026-12-19, 「107、108,109をお願い」, tools/REMOVED.md)
         el("button", { type: "button", class: "btn ghost sm", "aria-label": `きのうの「${r.name}」をやった`, onclick: () => rt3YdayDone(r, y) }, "やった")))),
       el("div", { class: "label-tools rt3-yday-tools" },
         left.length >= 2 ? el("button", { type: "button", class: "link-btn", onclick: () => rt2CheckRest(y) }, "ぜんぶやった") : null,
@@ -58312,7 +58307,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function rt3YdayDone(r, y) {
     const { day, done, at, counts } = rtDayEdit(y), back = { done: new Set(done), at: { ...at }, counts: { ...counts } }, f0 = flashed;
     toggleRoutine(r.id, y);
-    const was = flashed && flashed !== f0 ? String(flashed.msg) : ""; // (the day's all done: ⑨ of the first ten)
+    const was = flashed && flashed !== f0 ? String(flashed.msg) : ""; // (a word said as it was checked, if any; ⑨'s ぜんぶできました: taken out, 2026-12-19)
     flash([`きのうの「${oneLine(r.name)}」にチェックしました`, was].filter(Boolean).join("。"), () => putRtDay(y, back.done, back.at, back.counts, !!day?.rest));
   }
 
@@ -58867,10 +58862,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const { day, done, at, counts } = rtDayEdit(d), back = { done: new Set(done), at: { ...at }, counts: { ...counts } }, was = rtDayState(d).all, now = Date.now();
     for (const r of hit) { done.add(r.id); at[r.id] = now; const t = rtTarget(r); if (t) counts[r.id] = Math.max(num(counts[r.id]), t); }
     putRtDay(d, done, at, counts, !!day?.rest);
-    const all = rtDayState(d).all, run = all ? rtAllRun(d) : 0;
-    if (all) setTimeout(celebrate, 150);
-    flash(`${hit.map((r) => `「${oneLine(r.name)}」`).join("")}にチェックしました` + (all ? `。${rtDayName(d)}のルーティーンをぜんぶできました` + (run >= 2 ? `（${run}日連続）` : "") : ""),
-      () => putRtDay(d, back.done, back.at, back.counts, !!day?.rest));
+    if (rtDayState(d).all) setTimeout(celebrate, 150);
+    // (「。○○のルーティーンをぜんぶできました（○日連続）」 after it: taken out at the user's call, 2026-12-19, 「107、108,109をお願い」, tools/REMOVED.md)
+    flash(`${hit.map((r) => `「${oneLine(r.name)}」`).join("")}にチェックしました`, () => putRtDay(d, back.done, back.at, back.counts, !!day?.rest));
     rt6Feel(d, was); // (その6 ⑩; rt5After, ① ごほうび: taken out, 2026-12-12)
   }
   function rt5MicSync() {
@@ -59638,7 +59632,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       !on && !pass && mini ? item(`ミニでやった（${mini}）`, () => rt5CheckMini(r, d)) : null,
       t && rt7Ready ? item("数を入れる", () => openRt7Count(r, d)) : null, // (その7 ②)
       on ? null : item(pass ? "パスをやめる" : `${d === todayKey ? "きょう" : "この日"}はパス`, () => rt3Pass(r, d, !pass)),
-      !on && !pass && rt7Ready ? item(rt7Why(r, d) ? "できなかった理由を変える" : "できなかった理由", () => openRt7Why(r, d)) : null, // (その7 ①)
+      // (できなかった理由・できなかった理由を変える, その7 ①: taken out at the user's call, 2026-12-19, tools/REMOVED.md)
       // (ひとことを書く・書きなおす, その4 ③: taken out at the user's call, 2026-12-12, tools/REMOVED.md)
       on && rt2At(r, d) ? item("やった時刻を直す", () => openRt2At(r, d)) : null,
       url ? item("参考リンクを開く", () => window.open(url, "_blank", "noopener")) : null,
@@ -60051,54 +60045,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // write out (CSV, ⑨, taken out 2026-12-12) and バッジ (⑩). Function declarations and var, as the page may draw before this runs ----------
   var rt7Ready = false, rt7CountFor = null, rt7YenFor = null, rt7BadgeMemo = null, rt7RecapOpen = false;
   var RT7_RECAP = "rt7RecapShut", RT7_BADGES = "rtBadges";
-  var RT7_WHY = [["forgot", "忘れた"], ["busy", "忙しかった"], ["sick", "体調がわるかった"], ["mood", "気分がのらなかった"], ["away", "出かけていた"], ["other", "そのほか"]];
+  // (RT7_WHY, ① できなかった理由's six: taken out with it, 2026-12-19)
   function rt7Short(n) { return n >= 1000 ? `${Math.floor(n / 1000)}k` : String(n); } // (a count in a small ring or square: 8k)
 
-  // ① できなかった理由 (kept on the item, by the day): one still to do on a day (not パス), from its 長押し menu, 理由 under a
-  // day gone by's row, and きのうのチェック忘れ; said under its row that day, and in 項目ごとの記録 the last 90 days' most
-  function rt7Whys(r) { return r?.why && typeof r.why === "object" ? r.why : {}; }
-  function rt7Why(r, d) { const k = rt7Whys(r)[d]; return RT7_WHY.some(([x]) => x === k) && !rtDoneOn(r, d) && !rt3Skipped(r, d) ? k : ""; }
-  function rt7WhyWord(k) { return (RT7_WHY.find(([x]) => x === k) || [])[1] || ""; }
-  function rt7SetWhy(id, d, k) {
-    const r = routines.get(id);
-    if (!r) return;
-    const was = { ...rt7Whys(r) }, next = { ...was };
-    if (k) next[d] = k; else delete next[d];
-    for (const day of Object.keys(next)) if (day < addDays(todayKey, -400)) delete next[day]; // (those over a year old let go)
-    act(() => routines.update(id, { why: Object.keys(next).length ? next : undefined, updatedAt: Date.now() }));
-    flash(k ? `「${oneLine(r.name)}」が${rtDayName(d)}できなかった理由を「${rt7WhyWord(k)}」にしました` : `「${oneLine(r.name)}」の${rtDayName(d)}の理由を消しました`,
-      () => act(() => routines.update(id, { why: Object.keys(was).length ? was : undefined, updatedAt: Date.now() })));
-  }
-  function openRt7Why(r, d) {
-    let dlg = $("rt7WhyAsk");
-    if (!dlg) {
-      dlg = el("dialog", { class: "ask", id: "rt7WhyAsk", "aria-labelledby": "rt7WhyTitle" }, el("div", { class: "ask-group", id: "rt7WhyGroup" }),
-        el("button", { type: "button", class: "ask-btn ask-keep", onclick: () => $("rt7WhyAsk").close() }, "やめる"));
-      dlg.addEventListener("click", (ev) => { if (ev.target === dlg) dlg.close(); });
-      document.body.append(dlg);
-    }
-    const cur = rt7Whys(r)[d] || "", pick = (k) => () => { dlg.close(); rt7SetWhy(r.id, d, k); };
-    setChildren($("rt7WhyGroup"), el("p", { class: "ask-msg", id: "rt7WhyTitle" }, `「${oneLine(r.name)}」が${rtDayName(d)}できなかった理由`),
-      RT7_WHY.map(([k, w]) => el("button", { type: "button", class: "ask-btn" + (k === cur ? " rt7-cur" : ""), "aria-pressed": String(k === cur), onclick: pick(k) }, w)),
-      cur ? el("button", { type: "button", class: "ask-btn danger", onclick: pick("") }, "理由を消す") : null);
-    dlg.showModal();
-    dlg.querySelector("#rt7WhyGroup .ask-btn")?.focus();
-  }
-  // a row's line: 理由：忙しかった, or 理由 to give one on a day gone by
-  function rt7RowSub(r, d, on, pass) {
-    if (!rt7Ready || on || pass || d > todayKey) return [];
-    const k = rt7Why(r, d);
-    if (k) return [el("button", { type: "button", class: "rt2-at rt7-why", "aria-label": `「${r.name}」ができなかった理由：${rt7WhyWord(k)}。押すと変えられます`, onclick: () => openRt7Why(r, d) }, `理由：${rt7WhyWord(k)}`)];
-    return d < todayKey && !rtRest(d) ? [el("button", { type: "button", class: "link-btn rt3-unpass rt7-why-add", "aria-label": `「${r.name}」ができなかった理由を残す`, onclick: () => openRt7Why(r, d) }, "理由")] : [];
-  }
-  function rt7StatWhy(r) {
-    if (!rt7Ready) return null;
-    const by = new Map();
-    for (const [d, k] of Object.entries(rt7Whys(r))) if (isDay(d) && d > addDays(todayKey, -90) && d <= todayKey && rt7Why(r, d)) by.set(k, (by.get(k) || 0) + 1);
-    if (!by.size) return null;
-    const ws = [...by].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${rt7WhyWord(k)} ${n}回`);
-    return el("span", { class: "sub rt7-stat-why" }, el("span", { class: "phrase" }, "できなかった理由（90日）："), rt5Phrases(ws));
-  }
+  // (① できなかった理由: a reason (忘れた・忙しかった…) kept on the item by the day, given from its 長押し menu, 理由 under a day
+  // gone by's row and きのうのチェック忘れ's できなかった; said under its row and in 項目ごとの記録 (90日): taken out at the user's
+  // call, 2026-12-19, 「107、108,109をお願い」, tools/REMOVED.md; the reasons given stay on the items (why), as they were)
 
   // ② 回数を数字で入れる: a counted item's count for the day typed in (8000 歩), or +1 / +5 / +10 on what is in the field,
   // from its count under the name and its 長押し menu; checked as it reaches its number, as one more is. With 元に戻す

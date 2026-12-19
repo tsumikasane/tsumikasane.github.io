@@ -38,8 +38,8 @@ async function device(b) {
   // 2. 長押し: no 複製, the rest as before
   await hold(p, "r2");
   let m = await menu(p);
-  ok(m.open && !m.items.includes("複製") && JSON.stringify(m.items) === JSON.stringify(["やった", "きょうはパス", "できなかった理由", "期間でまとめてチェック", "休止する", "設定", "削除"]),
-    "2. 長押し's menu: no 複製; やった, きょうはパス, できなかった理由, 期間でまとめてチェック, 休止する, 設定, 削除 as before", m);
+  ok(m.open && !m.items.includes("複製") && JSON.stringify(m.items) === JSON.stringify(["やった", "きょうはパス", "期間でまとめてチェック", "休止する", "設定", "削除"]),
+    "2. 長押し's menu: no 複製; やった, きょうはパス, 期間でまとめてチェック, 休止する, 設定, 削除 as before (できなかった理由: taken out, 2026-12-19)", m);
   await p.screenshot({ path: out + "/rtnocopy-menu.png" });
   await p.click("#rt6MenuNo"); await wait(p, 400);
   // 3. right-click: the same

@@ -146,7 +146,7 @@ async function putBack(p, kept) {
   // ② 長押し: 日記を書く held down
   await p.evaluate(() => { window.__buzz = []; });
   await hold(p, "r1");
-  ok(await isOpen(p, "rt6Menu") && (await txt(p, "#rt6MenuMsg")) === "日記を書く" && (await menu(p)) === "やった,きょうはパス,できなかった理由,期間でまとめてチェック,休止する,設定,削除", "② held: its menu (その7 ① できなかった理由 in it)", await menu(p));
+  ok(await isOpen(p, "rt6Menu") && (await txt(p, "#rt6MenuMsg")) === "日記を書く" && (await menu(p)) === "やった,きょうはパス,期間でまとめてチェック,休止する,設定,削除", "② held: its menu (その7 ① できなかった理由: taken out at the user's call, 2026-12-19)", await menu(p));
   ok(await p.evaluate(() => document.querySelector('#rtList li[data-rt="r1"]').classList.contains("rt6-held")) && (await p.evaluate(() => window.__buzz.join())) === "15", "② the row marked, a buzz");
   await p.evaluate(() => document.querySelector('#rtList li[data-rt="r1"] .check').click()); await p.waitForTimeout(200);
   ok(!(await day(p)).done.includes("r1"), "② the finger let go checks nothing");
@@ -205,7 +205,7 @@ async function putBack(p, kept) {
   ok((await p.evaluate(() => window.__tones.length)) === 0 && (await p.evaluate(() => window.__buzz.join())) === "8", "⑩ one more of a counted one: lighter", await p.evaluate(() => [window.__tones, window.__buzz]));
   await p.evaluate(() => { window.__tones = []; window.__buzz = []; });
   await hold(p, "r4"); await p.click("#rt6MenuGroup .ask-btn:has-text('できた')"); await p.waitForTimeout(400);
-  ok((await p.evaluate(() => window.__tones.length)) === 0 && (await p.evaluate(() => JSON.stringify(window.__buzz))) === "[15,[20,50,20,50,40]]" && !(await p.locator(".rt-all").count()) && (await txt(p, "#status")).includes("ぜんぶできました"), "⑩ the last: all done's buzz, no sound", await p.evaluate(() => [window.__tones, window.__buzz]));
+  ok((await p.evaluate(() => window.__tones.length)) === 0 && (await p.evaluate(() => JSON.stringify(window.__buzz))) === "[15,[20,50,20,50,40]]" && !(await p.locator(".rt-all").count()) && !((await txt(p, "#status")) || "").includes("ぜんぶできました") && await p.evaluate(() => !!document.querySelector("canvas.confetti")), "⑩ the last: all done's buzz and the confetti, no sound (its word at the foot: taken out, 2026-12-19)", await p.evaluate(() => [window.__tones, window.__buzz]));
   await p.evaluate(() => { window.__tones = []; window.__buzz = []; });
   await row(p, "r1").locator(".check").click(); await p.waitForTimeout(300);
   ok((await p.evaluate(() => window.__tones.length)) === 0 && (await p.evaluate(() => window.__buzz.length)) === 0, "⑩ none as a check is taken off");

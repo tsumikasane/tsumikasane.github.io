@@ -104,29 +104,21 @@ async function putBack(p, kept) {
   const ics = await p.evaluate(() => [...document.querySelectorAll("#rt7Badges li .e use")].map((u) => u.getAttribute("href").slice(4)).join(","));
   ok(ics === "flame,flame,flame,flame,flame,flame,flame,star,star,star,star,square-check-big,square-check-big,square-check-big,square-check-big,shield,shield,shield,trophy", "⑩ each kind's Lucide icon (in place of the emoji, 2026-12-12)", ics);
 
-  // ① できなかった理由: きのう's ストレッチ, from きのうのチェック忘れ
+  // ① できなかった理由: taken out at the user's call (2026-12-19, 「107、108,109をお願い」, tools/REMOVED.md): no できなかった in
+  // きのうのチェック忘れ (やった kept), no 理由 under a day gone by's rows, none in 項目ごとの記録 nor in the 長押し menu; the
+  // checks as before (a reason given before kept in storage: rtnoalldonewhy)
   const yd = () => p.evaluate(() => [...document.querySelectorAll("#rt3YdayCard li .body")].map((x) => x.textContent).join(","));
   ok((await yd()) === "ストレッチ,日記を書く", "① きのう's still to do", await yd());
-  await p.locator("#rt3YdayCard li", { hasText: "ストレッチ" }).locator("button", { hasText: "できなかった" }).click(); await p.waitForTimeout(300);
-  ok(await isOpen(p, "rt7WhyAsk") && (await txt(p, "#rt7WhyTitle")) === "「ストレッチ」がきのうできなかった理由" && (await p.evaluate(() => [...document.querySelectorAll("#rt7WhyGroup .ask-btn")].map((x) => x.textContent).join(","))) === "忘れた,忙しかった,体調がわるかった,気分がのらなかった,出かけていた,そのほか", "① its reasons");
-  await p.click("#rt7WhyGroup .ask-btn:has-text('忙しかった')"); await p.waitForTimeout(400);
-  ok((await item(p, "r1")).why?.["2026-11-02"] === "busy" && (await yd()) === "日記を書く" && (await toast(p)).includes("「ストレッチ」がきのうできなかった理由を「忙しかった」にしました"), "① given: put away from the card", await yd());
-  ok(flat(await p.locator("#rtStats li.rt-stat", { hasText: "ストレッチ" }).innerText()).includes("できなかった理由（90日）：忙しかった1回"), "① in 項目ごとの記録");
+  const ydBtns = await p.evaluate(() => [...document.querySelectorAll("#rt3YdayCard li")].map((li) => [...li.querySelectorAll("button")].map((x) => x.textContent.trim()).join("/")));
+  ok(ydBtns.join(",") === "やった,やった", "① きのうのチェック忘れ: やった alone, no できなかった", ydBtns);
+  ok(!(await p.$("#rt7WhyAsk")) && !(await p.locator("#rtStats .rt7-why").count()) && !flat(await p.locator("#rtStats li.rt-stat", { hasText: "ストレッチ" }).innerText()).includes("できなかった理由"), "① no できなかった理由 to give, none in 項目ごとの記録", flat(await p.locator("#rtStats li.rt-stat", { hasText: "ストレッチ" }).innerText()));
   await goDay(p, "2026-11-02");
-  ok((await rowText(p, "r1")).includes("理由：忙しかった") && (await rowText(p, "r2")).includes("理由"), "① said under its row that day; 理由 for another", [await rowText(p, "r1"), await rowText(p, "r2")]);
-  await row(p, "r2").locator(".rt7-why-add").click(); await p.waitForTimeout(300);
-  await p.click("#rt7WhyGroup .ask-btn:has-text('忘れた')"); await p.waitForTimeout(300);
-  ok((await rowText(p, "r2")).includes("理由：忘れた"), "① 理由 from a day gone by's row");
-  ok(await noUndo(p), "① said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
-  await row(p, "r1").locator(".rt7-why").click(); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => document.querySelector("#rt7WhyGroup .rt7-cur")?.textContent === "忙しかった") && await shown(p, "#rt7WhyGroup .ask-btn.danger"), "① its own marked; 理由を消す");
-  await p.click("#rt7WhyGroup .ask-btn.danger"); await p.waitForTimeout(300);
-  ok(!(await item(p, "r1")).why && !(await rowText(p, "r1")).includes("理由："), "① 理由を消す");
+  ok(!(await rowText(p, "r1")).includes("理由") && !(await rowText(p, "r2")).includes("理由") && !(await p.locator("#rtList .rt7-why, #rtList .rt7-why-add").count()), "① no 理由 under a day gone by's rows", [await rowText(p, "r1"), await rowText(p, "r2")]);
   await row(p, "r1").locator(".check").click(); await p.waitForTimeout(300);
-  ok(!(await rowText(p, "r1")).includes("理由"), "① none once done");
+  ok((await day(p, "2026-11-02")).done.includes("r1") && !(await rowText(p, "r1")).includes("理由"), "① a day gone by checked as before", await day(p, "2026-11-02"));
   await goDay(p, D.DAY);
   await hold(p, "r2");
-  ok((await menu(p)) === "やった,きょうはパス,できなかった理由,期間でまとめてチェック,休止する,設定,削除", "① in the 長押し menu (its 複製: taken out, 2026-12-03)", await menu(p));
+  ok((await menu(p)) === "やった,きょうはパス,期間でまとめてチェック,休止する,設定,削除", "① not in the 長押し menu (its 複製: taken out, 2026-12-03)", await menu(p));
   await p.click("#rt6MenuNo"); await p.waitForTimeout(300);
 
   // ④ 日記に書き足す (きょうを日記に書き足す, beside 文字で送る): taken out at the user's call (2026-11-28, tools/REMOVED.md):
@@ -134,7 +126,7 @@ async function putBack(p, kept) {
   ok(!(await p.$("#rt7JnBtn")) && !/日記に書き足す/.test(await p.evaluate(() => document.getElementById("sec-routine")?.innerText || "")), "④ 日記に書き足す: gone");
   await row(p, "r2").locator(".check").click(); await p.waitForTimeout(300);
   ok((await day(p)).done.includes("r2") && !(await ls(p, "journal")).some((x) => x.id === D.DAY && /【ルーティーン】/.test(x.text || "")), "④ checked: nothing put in the 日記", await ls(p, "journal"));
-  ok(await noUndo(p), "④ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
+  ok(!(await p.evaluate(() => [...document.querySelectorAll("#status button, #sheetStatus button")].some((x) => x.textContent.includes("元に戻す")))), "④ no 元に戻す (what was said then, 「…ぜんぶできました」 for the last of the day: taken out, 2026-12-19)"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   // ③ 勉強の科目で連携: 英語 not checked by today's 数学; all subjects, it is
   ok((await rowText(p, "r3")).includes("「英語」を30分以上記録したら自動でチェック") && !(await day(p)).done.includes("r3"), "③ 英語's 勉強 alone", await rowText(p, "r3"));
@@ -153,8 +145,9 @@ async function putBack(p, kept) {
   await row(p, "b1").locator(".check").click(); await p.waitForTimeout(500);
   ok((await toast(p)).includes("バッジ「3日連続」をもらいました") && (await ls(p, "settings")).find((x) => x.id === "rtBadges")?.got?.s3 === D.DAY, "⑩ 3日連続: cheered, kept with its day", await toast(p));
   ok(flat(await p.locator("#rt7Badges li").first().innerText()) === "3日連続" && (await p.locator("#rt7Badges li").first().getAttribute("aria-label")) === "3日連続：11/3にもらった", "⑩ its day no more under it (taken out, 2026-12-19); VoiceOver still hears it", await p.locator("#rt7Badges li").first().getAttribute("aria-label"));
+  await p.evaluate(() => document.querySelector("#status")?.classList.remove("show")); // (the バッジ's word put away first)
   await row(p, "b2").locator(".check").click(); await p.waitForTimeout(500);
-  ok((await toast(p)).includes("ぜんぶできました") && !(await toast(p)).includes("バッジ「3日連続」"), "⑩ not again", await toast(p));
+  ok(!(await toast(p)).includes("ぜんぶできました") && !(await toast(p)).includes("バッジ「3日連続」") && await p.evaluate(() => !!document.querySelector("canvas.confetti")), "⑩ not again (all done: the confetti, its word at the foot taken out, 2026-12-19)", await toast(p));
   ok(!p.errs.length, "no error (バッジ)", p.errs);
 
   await b.close();
