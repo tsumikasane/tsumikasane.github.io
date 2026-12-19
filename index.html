@@ -24840,7 +24840,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 16:08"; // 7acc61c0 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 16:18"; // 58c29e52 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -58420,7 +58420,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     at.disabled = !w.on;
     const foot = $("rt3WeekFoot");
     foot.textContent = !w.on ? "" // (the words while off, 「週の終わりの日に、その週の達成率と、ぜんぶできた日の数をお知らせします。」: taken out, 2026-12-12)
-      : st === "on" ? `毎週${WD[(weekStart() + 6) % 7]}曜日の ${w.at} に、この端末に届きます。` : pushWords(st).replace("通知アラーム", "お知らせ");
+      // (the words while on, 「毎週○曜日の ○:○○ に、この端末に届きます。」: taken out at the user's call, 2026-12-19,
+      // 「104,105,106をお願い」, tools/REMOVED.md; what to do when they can't come, kept)
+      : st === "on" ? "" : pushWords(st).replace("通知アラーム", "お知らせ");
     foot.hidden = !foot.textContent; // (nothing to say: no gap left)
     // (renderRt3Rests, ② お休みの予定's list: taken out, 2026-12-12)
   }
@@ -58691,8 +58693,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("rt4GuardOn").checked = g.on;
     if (document.activeElement !== at) at.value = g.at;
     at.disabled = !g.on;
-    $("rt4GuardFoot").textContent = !g.on ? "3日以上続いている項目が、決めた時刻になってもまだのとき、お知らせします。"
-      : st === "on" ? `毎日 ${g.at} に、続いている項目がまだなら、この端末に届きます。お休みの日は届きません。` : pushWords(st).replace("通知アラーム", "お知らせ");
+    const foot = $("rt4GuardFoot");
+    // (the words while off, 「3日以上続いている項目が、決めた時刻になってもまだのとき、お知らせします。」, and while on, 「毎日 ○:○○ に、
+    // 続いている項目がまだなら、この端末に届きます。お休みの日は届きません。」: taken out at the user's call, 2026-12-19,
+    // 「104,105,106をお願い」, tools/REMOVED.md; what to do when they can't come, kept)
+    foot.textContent = g.on && st !== "on" ? pushWords(st).replace("通知アラーム", "お知らせ") : "";
+    foot.hidden = !foot.textContent; // (nothing to say: no gap left)
   }
   function saveRt4Guard(patch) { act(() => settings.set(RT4_GUARD, { ...rt4Guard(), ...patch, updatedAt: Date.now() })); renderRt4Settings(); }
 
@@ -59861,8 +59867,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() },
         el("label", { class: "flabel", for: "rt6BuzzOn" }, "ふるえ"),
         el("div", { class: "ffield" }, switchEl({ id: "rt6BuzzOn", onchange: (ev) => { rt6LsPut(RT6_BUZZ, ev.target.checked); if (ev.target.checked) { try { navigator.vibrate(14); } catch {} } } }))),
-      el("p", { class: "group-foot" }, el("span", { class: "phrase" }, "チェックしたときに短くふるえます。ぜんぶできたときは、ちがうふるえ方です。"),
-        el("span", { class: "phrase" }, "この端末だけの設定です。")));
+      // (its words, 「チェックしたときに短くふるえます。ぜんぶできたときは、ちがうふるえ方です。」: taken out at the user's call, 2026-12-19,
+      // 「104,105,106をお願い」, tools/REMOVED.md; 「この端末だけの設定です。」 kept)
+      el("p", { class: "group-foot" }, el("span", { class: "phrase" }, "この端末だけの設定です。")));
     rt6HoldWire();
   }
   rt6Build();

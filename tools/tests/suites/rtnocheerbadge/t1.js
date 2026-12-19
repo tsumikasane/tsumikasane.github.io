@@ -3,7 +3,8 @@
 // 102 バッジ: under each badge no day (○/○), 「もらった」, 「あと ○日」「あと ○回」「ひと月ぜんぶ」 (its icon and name kept,
 // the count ○ / 19 kept, what a screen reader hears kept); 103 ルーティーンの設定's お知らせ, on (and this device taking them):
 // no 「毎日 ○:○○ になっても、まだの項目があれば、この端末に届きます。ぜんぶできた日と、お休みの日は届きません。」, the line
-// hidden; its switch and 時刻 kept; 週のまとめ's 「毎週○曜日の ○:○○ に、この端末に届きます。」 kept.
+// hidden; its switch and 時刻 kept. (週のまとめ's 「毎週○曜日の ○:○○ に、この端末に届きます。」: taken out too, at the user's call,
+// 2026-12-19, 「104,105,106をお願い」: its line hidden as well.)
 // After a reload, 320 wide and dark the same; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { at, phone, seed, P } = require("./lib");
@@ -61,7 +62,7 @@ const look = (p) => p.evaluate(() => {
 });
 const GONE = /になっても、まだの項目があれば|ぜんぶできた日と、お休みの日は届きません/;
 const remindOk = (g, on = true) => !GONE.test(g.text) && g.foot.hidden && !g.foot.shown && !g.foot.text && g.sw && g.time && g.on === on && g.at === "20:30" && g.atOff === !on
-  && g.week === "毎週土曜日の 21:00 に、この端末に届きます。" && !g.wide;
+  && g.week === null && !g.wide; // (週のまとめ's line: taken out, 2026-12-19, 「104,105,106をお願い」)
 const gear = async (p) => { await p.click("#rtSettings"); await wait(p, 500); await p.locator("#rtRemindForm").scrollIntoViewIfNeeded(); await wait(p, 200); return look(p); };
 const shut = async (p) => { await p.keyboard.press("Escape"); await wait(p, 400); };
 
@@ -89,7 +90,7 @@ const shut = async (p) => { await p.keyboard.press("Escape"); await wait(p, 400)
   // 3. 103: お知らせ on, this device taking them: no 「毎日 20:30 になっても、…」, the line hidden; switch, 時刻, 週のまとめ's line kept
   const g3 = await gear(p);
   ok(!GONE.test(g3.text) && g3.foot.hidden && !g3.foot.text, "3. 103: no 「毎日 20:30 になっても、まだの項目があれば、この端末に届きます。ぜんぶできた日と、お休みの日は届きません。」, the line hidden", g3);
-  ok(remindOk(g3), "3. kept: お知らせ's switch (on) and 時刻 20:30; 週のまとめ's 「毎週土曜日の 21:00 に、この端末に届きます。」", g3);
+  ok(remindOk(g3), "3. kept: お知らせ's switch (on) and 時刻 20:30; 週のまとめ's line hidden (its words taken out, 「104,105,106をお願い」)", g3);
   // off and on again: kept with the account; the line stays hidden
   await p.locator("#rtRemindOn").click(); await wait(p, 600);
   const g4 = await look(p), s4 = (await ls(p, "settings")).find((x) => x.id === "rtRemind");
@@ -115,7 +116,7 @@ const shut = async (p) => { await p.keyboard.press("Escape"); await wait(p, 400)
   const l7 = await badges(q);
   ok(badgesOk(l7), "5. the badges: icon and name alone, inside the card, no sideways scroll", l7);
   const g7 = await gear(q);
-  ok(remindOk(g7), "5. お知らせ on: no words under it; switch, 時刻, 週のまとめ's line kept; no sideways scroll", g7);
+  ok(remindOk(g7), "5. お知らせ on: no words under it; switch, 時刻 kept; 週のまとめ's line hidden; no sideways scroll", g7);
   await shut(q);
   ok(!q.errs.length && !q.real.length, "5. no errors; the real notification server never asked", { errs: q.errs, real: q.real });
   await b.close();
