@@ -114,7 +114,7 @@ const DATA = {
   await p.locator('#moneyParts button[data-part="stats"]').click(); await p.waitForTimeout(300);
   // (its words 「「旅行 10万円」のような目標を決めると、…」: taken off at the user's call, 2026-11-27)
   ok((await txt(p, "#saveList")) === "貯金の目標を決める", "⑨ none yet: the button alone: " + await txt(p, "#saveList"));
-  await p.locator("#saveList .link-btn").click(); await p.waitForTimeout(600);
+  await p.locator("#saveList button").click(); // (a light green capsule since 2026-12-20) await p.waitForTimeout(600);
   ok(await p.isVisible("#saveAdd"), "⑨ the button opens the settings at 貯金の目標");
   await p.locator("#saveAdd").click(); await p.waitForTimeout(300);
   const fid = await p.evaluate(() => document.querySelector("#saveForms [data-save]").dataset.save);

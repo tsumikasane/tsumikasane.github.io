@@ -40,9 +40,9 @@ async function stats(b, data) {
   ok((await p.locator("#mo3Big li").count()) === 5 && (await txt(p, "#mo3Big")).startsWith("1 飲み会"), "大きな支出: the five stay", await txt(p, "#mo3Big"));
   const bud = await txt(p, "#mo3Bud");
   ok(/^11月/.test(bud) && !bud.includes("終わった") && (await p.locator("#mo3Bud .mo3-bud-row").count()) === 1, "予算を守れた月: this month's bar alone (no month over yet)", bud);
-  ok((await txt(p, "#saveList")) === "貯金の目標を決める" && (await p.locator("#saveList .link-btn").count()) === 1, "貯金の目標: 貯金の目標を決める alone", await txt(p, "#saveList"));
+  ok((await txt(p, "#saveList")) === "貯金の目標を決める" && (await p.locator("#saveList button").count()) === 1, "貯金の目標: 貯金の目標を決める alone", await txt(p, "#saveList"));
   // a goal: no amount yet, no note (its 金額を入れると…: taken out, 2026-12-19); an amount and a 期限, no note (まとめ says how it stands)
-  await p.locator("#saveList .link-btn").click(); await p.waitForTimeout(600);
+  await p.locator("#saveList button").click(); // (a light green capsule since 2026-12-20) await p.waitForTimeout(600);
   await p.locator("#saveAdd").click(); await p.waitForTimeout(300);
   const fid = await p.evaluate(() => document.querySelector("#saveForms [data-save]").dataset.save);
   ok(!(await p.$(`[data-save="${fid}"] .save-when`)) && !(await txt(p, "#saveForms")).includes("金額を入れると"), "a goal with no amount: no 金額を入れると… (taken out 2026-12-19)");

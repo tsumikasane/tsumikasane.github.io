@@ -1538,6 +1538,7 @@ button.cat-row:active { background: var(--fill-press); }
 .ch-table { padding: 0 var(--space-2) 8px; font-size: var(--t-sub); }
 .ch-table summary { display: flex; align-items: center; min-height: 44px; color: var(--accent); cursor: pointer; list-style: none; }
 .ch-table summary::-webkit-details-marker { display: none; }
+.ch-table summary.btn.tint { display: inline-flex; width: fit-content; margin: 2px 0 6px; }  /* (家計簿 月ごとの推移's 数字で見る, a light green capsule: the user's call, 2026-12-20) */
 .ch-scroll { overflow-x: auto; }
 .ch-table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .ch-table th, .ch-table td { padding: 6px 4px; text-align: right; white-space: nowrap; border-bottom: .5px solid var(--separator); }
@@ -8226,7 +8227,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
               <div class="tip" id="trendTip" hidden></div>
             </div>
             <div class="trend-notes" id="trendNotes"></div>
-            <details class="ch-table"><summary>数字で見る</summary><div class="ch-scroll"><table id="trendTable"></table></div></details>
+            <!-- (数字で見る a light green capsule, as 案B: the user's call, 2026-12-20: 「「数字で見る」のボタンを薄緑色のボタンに
+                 修正して」; green words till then. 運動's own 数字で見る as it was) -->
+            <details class="ch-table"><summary class="btn tint" id="trendTableBtn">数字で見る</summary><div class="ch-scroll"><table id="trendTable"></table></div></details>
           </div>
           <!-- (家計簿 その3 ①) いつもとくらべる: each 費目 against the 6 months before -->
           <div class="card" id="mo3UsualCard">
@@ -16720,7 +16723,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("div", { class: "save-top" }, el("span", { class: "save-name" }, g.name || "貯金"), el("span", { class: "amount" }, el("span", { class: saved < 0 ? "warn" : "" }, fmtYen(saved)), t > 0 ? el("small", {}, ` / ${fmtYen(t)}`) : null)),
         t > 0 ? el("div", { class: "bar-track", role: "img", "aria-label": `${pct}%` }, el("i", { class: done ? "done" : "", style: `width:${pct}%` })) : null);
     }) : el("li", { class: "empty" }, // (its words 「「旅行 10万円」のような目標を決めると、…」 taken off at the user's call, 2026-11-27)
-      el("button", { type: "button", class: "link-btn", onclick: (ev) => openSettings(ev.detail === 0, "money", $("saveAdd")) }, "貯金の目標を決める")));
+      // (貯金の目標を決める a light green capsule, as 案B: the user's call, 2026-12-20: 「「貯金の目標を決める」のボタンを薄緑色の
+      // ボタンに修正して」; green words till then)
+      el("button", { type: "button", class: "btn tint", onclick: (ev) => openSettings(ev.detail === 0, "money", $("saveAdd")) }, "貯金の目標を決める")));
   }
   // its settings: a form each, as 固定費's are, saved a moment after a change and as the sheet closes
   let saveTimer = 0;
@@ -16800,7 +16805,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("span", { class: "amount" + (f.kind === "in" ? " in" : "") }, (f.kind === "in" ? "+" : "") + fmtYen(f.amount)))),
       el("li", { class: "fixed-sum" }, el("span", { class: "body" }, "1か月あたり"), el("span", { class: "amount" }, [sumOf("out") ? fmtYen(sumOf("out")) : null, sumOf("in") ? `+${fmtYen(sumOf("in"))}` : null].filter(Boolean).join("・"))),
     ] : el("li", { class: "empty" }, // (its words 「家賃・スマホ代・サブスクなどを決めておくと、…」 taken off at the user's call, 2026-11-27)
-      el("button", { type: "button", class: "link-btn", onclick: (ev) => openSettings(ev.detail === 0, "money", $("fixedAdd")) }, "固定費を決める")));
+      // (固定費を決める a light green capsule, as 案B: the user's call, 2026-12-20: 「「固定費を決める」のボタンを薄緑色のボタンに
+      // 修正して」; green words till then)
+      el("button", { type: "button", class: "btn tint", onclick: (ev) => openSettings(ev.detail === 0, "money", $("fixedAdd")) }, "固定費を決める")));
   }
   function monthSummary(ym) {
     const items = expenses.items.filter((e) => monthOf(e.date) === ym);
@@ -24917,7 +24924,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月20日 0:37"; // 7f2b13b3 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月20日 7:24"; // 70274faf (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -55205,8 +55212,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("mo3BudCard").hidden = false;
     if (!(budget > 0)) {
       // (with no budget, 月の予算を決める alone: 「月の予算を決めると、予算内に収まった月が出ます。」 before it taken out at the
-      // user's call, 2026-12-09, tools/REMOVED.md)
-      setChildren(box, el("p", {}, el("button", { type: "button", class: "link-btn", onclick: (ev) => openSettings(ev.detail === 0, "money", budgetInput) }, "月の予算を決める")));
+      // user's call, 2026-12-09, tools/REMOVED.md. 月の予算を決める a light green capsule, as 案B, at the user's call, 2026-12-20:
+      // 「「月の予算を決める」のボタンを薄緑色のボタンに修正して」; green words till then. 家計簿's own 月の予算を決める, under the
+      // month's spending, green words as it was)
+      setChildren(box, el("p", {}, el("button", { type: "button", class: "btn tint", onclick: (ev) => openSettings(ev.detail === 0, "money", budgetInput) }, "月の予算を決める")));
       return;
     }
     const cur = monthOf(todayKey), rows = [];

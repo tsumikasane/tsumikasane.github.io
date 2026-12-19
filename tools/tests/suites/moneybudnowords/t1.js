@@ -38,15 +38,16 @@ const look = (p) => p.evaluate((WORDS) => {
   return {
     shown: !!card.offsetParent, text: box.innerText.replace(/\s+/g, " ").trim(), boxKids: box.children.length,
     kids: line ? [...line.childNodes].map((n) => (n.nodeType === 3 ? "text:" + n.textContent : `${n.tagName}.${n.className}`)) : null,
-    btn: btn ? btn.textContent : null, shift: btn ? left(btn) - left(head) : null,
+    btn: btn ? btn.textContent : null, shift: btn ? Math.round(btn.getBoundingClientRect().left) - left(head) : null, // (the button's own edge: a light green capsule since 2026-12-20)
     lineH: line ? h(line) : null, btnH: btn ? h(btn) : null,
     rows: box.querySelectorAll(".mo3-bud-row").length,
     words: document.body.innerText.includes(WORDS) || document.body.innerText.includes("予算内に収まった月"),
     side: document.documentElement.scrollWidth - document.documentElement.clientWidth,
   };
 }, WORDS);
-// no budget: 月の予算を決める alone, on one line, 0-6px in from the card's name (the link's own side room), nothing else
-const bare = (s) => s.shown && s.text === "月の予算を決める" && s.boxKids === 1 && J(s.kids) === J(["BUTTON.link-btn"]) && s.shift >= 0 && s.shift <= 6 &&
+// no budget: 月の予算を決める alone, on one line, its edge 0-6px in from the card's name, nothing else (a light green
+// capsule, .btn.tint, since the user's call, 2026-12-20; green words, .link-btn, till then)
+const bare = (s) => s.shown && s.text === "月の予算を決める" && s.boxKids === 1 && J(s.kids) === J(["BUTTON.btn tint"]) && s.shift >= 0 && s.shift <= 6 &&
   s.lineH - s.btnH <= 12 && !s.words && s.side <= 0;
 const clean = (p, m) => ok(!p.errs.length && !p.real.length, `${m}: no page errors, the real notification server never asked`, { errs: p.errs, real: p.real });
 const sheetOpen = (p) => p.evaluate(() => document.getElementById("daySheet").open);
