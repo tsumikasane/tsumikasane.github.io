@@ -1,6 +1,7 @@
 // 同期 ③ 退会 (the user's call, 2026-11-20): アカウントを消す, through the fake server (fake.js): the password once more,
 // the account's records and the account deleted at the server, the account's devices forgotten by the notification
 // server, this device's records too or kept (nobody's then)
+// 2026-12-19 (the user's call, 「121,122,123をお願い」): the words under アカウントを消しますか？ (#syncLeaveText) taken out
 const { chromium } = require("playwright");
 const { URL0, P, phone, seed } = require("./lib");
 const FAKE = require("./fake");
@@ -35,7 +36,7 @@ const todoIds = async (p) => ((await ls(p, "todos")) || []).map((x) => x.id);
   // アカウントを消す: the card, the words
   ok(await vis(p, "#syncLeaveOpen") && !(await vis(p, "#syncLeave")), "退会: its link, the card not yet");
   await p.click("#syncLeaveOpen"); await wait(p);
-  ok(await vis(p, "#syncLeave") && (await txt(p, "#syncLeaveText")).startsWith("x@example.com のアカウントと、サーバーにあるこのアカウントの記録をすべて消します。") && await p.isChecked("#syncLeaveWipe"), "退会: asked, with the password and この端末の記録も消す (on)", await txt(p, "#syncLeaveText"));
+  ok(await vis(p, "#syncLeave") && !(await p.$("#syncLeaveText")) && !(await txt(p, "#syncLeave")).includes("サーバーにあるこのアカウントの記録") && await p.isChecked("#syncLeaveWipe"), "退会: asked, with the password and この端末の記録も消す (on), no words under the heading (taken out 2026-12-19)", await txt(p, "#syncLeave"));
   // no password, then a wrong one: nothing goes
   await p.click("#syncLeaveGo"); await wait(p);
   ok((await txt(p, "#syncLeaveError")) === "パスワードを入れてください。", "no password: said");

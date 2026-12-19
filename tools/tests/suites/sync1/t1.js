@@ -1,6 +1,7 @@
 // 同期 ① (the user's call, 2026-11-20: many people, each with an account of their own), through a fake server in place
 // of Firebase (window.__syncRemote: the accounts and their records kept in this page's localStorage, apart from the app's,
 // so they outlive a device let go of) and a fake notification server (window.__pushServer)
+// 2026-12-19 (the user's call, 「121,122,123をお願い」): 「写真とファイルは同期されないので、消すと戻せません。」 taken out of #syncSwitchText
 const { chromium } = require("playwright");
 const { URL0, P, phone, seed } = require("./lib");
 const FAKE = require("./fake");
@@ -54,7 +55,7 @@ const todoIds = async (p) => ((await ls(p, "todos")) || []).map((x) => x.id);
   ok(await vis(p, "#syncSwitch") && !(await vis(p, "#syncOut")) && !(await vis(p, "#syncIn")), "B: この端末の記録をどうしますか？");
   ok(Object.keys(sv.users.u2.docs).length === 0 && st.ask?.uid === "u2" && !st.uid, "B: nothing of A's sent to B", { b: Object.keys(sv.users.u2.docs), st });
   const words = await txt(p, "#syncSwitchText");
-  ok(words.startsWith("b@example.com でログインしました。この端末には、前にログインしていた別のアカウントの記録があります。") && words.includes("ログアウトしたあとに書いたり直したりしたものは") && words.includes("写真とファイルは同期されないので"), "B: the words", words);
+  ok(words.startsWith("b@example.com でログインしました。この端末には、前にログインしていた別のアカウントの記録があります。") && words.includes("ログアウトしたあとに書いたり直したりしたものは") && !words.includes("写真とファイルは同期されないので"), "B: the words (no 「写真とファイルは…」: taken out 2026-12-19)", words);
   ok((await txt(p, "#syncNote")) === "確認待ち" && (await txt(p, "#syncState")) === "確認待ち", "B: 確認待ち on the page and its row");
   ok((await toast(p)).includes("登録しました。この端末の記録をどうするか、選んでください。"), "B: said so as it signed in", await toast(p));
   await goTab(p, "home");

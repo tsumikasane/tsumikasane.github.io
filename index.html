@@ -7490,7 +7490,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- 退会 (the user's call, 2026-11-20): the account and its records at the server, after the password once more -->
         <div class="card pad" id="syncLeave" hidden>
           <p class="sync-leave-head"><strong>アカウントを消しますか？</strong></p>
-          <p class="sync-lead" id="syncLeaveText"></p>
+          <!-- (the words under it, taken out at the user's call, 2026-12-19, tools/REMOVED.md) -->
           <form class="add" id="syncLeaveForm" autocomplete="off" onsubmit="return false">
             <label class="flabel" for="syncLeavePassword">パスワード</label>
             <div class="ffield"><input type="password" id="syncLeavePassword" autocomplete="current-password" minlength="6"></div>
@@ -7525,7 +7525,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <div class="sec-head"><h2><span class="page-mark" role="img" aria-label="端末の中のコピー"><svg class="icon" width="40" height="40" aria-hidden="true" focusable="false"><use href="#i-copies"/></svg></span></h2><p class="sum-since" id="copiesNote"></p></div>
         <div class="card import-ask" id="copyAsk" hidden>
           <strong>このコピーから戻しますか？</strong>
-          <span class="nudge-text" id="copyAskText"></span>
+          <!-- (the words under it, taken out at the user's call, 2026-12-19, tools/REMOVED.md) -->
           <label class="check-line" id="copyAskDeadRow" hidden><input type="checkbox" id="copyAskDead"><span id="copyAskDeadText"></span></label>
           <label class="check-line" id="copyAskDiffRow" hidden><input type="checkbox" id="copyAskDiff"><span id="copyAskDiffText"></span></label>
           <div class="notice-actions">
@@ -8756,15 +8756,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- the last export, on a line of its own under the buttons, as iOS gives the last backup (the user's call: it was
              lost at the end of the explanation) -->
         <p class="group-foot backup-last" id="backupLast" hidden></p>
-        <!-- a file chosen to read in is not read in yet: this asks first, saying how many records it adds (what is on this
-             device stays as it is) -->
+        <!-- a file chosen to read in is not read in yet: this asks first (what is on this device stays as it is) -->
         <div class="card import-ask" id="importAsk" hidden>
           <strong>記録を読み込みますか？</strong>
-          <span class="nudge-text" id="importAskText"></span>
+          <!-- (the words under it, taken out at the user's call, 2026-12-19, tools/REMOVED.md) -->
           <label class="check-line" id="importAskDeadRow" hidden><input type="checkbox" id="importAskDead"><span id="importAskDeadText"></span></label>
           <label class="check-line" id="importAskDiffRow" hidden><input type="checkbox" id="importAskDiff"><span id="importAskDiffText"></span></label>
           <div class="notice-actions">
-            <button type="button" class="btn sm" id="importGo" aria-describedby="importAskText">読み込む</button>
+            <button type="button" class="btn sm" id="importGo">読み込む</button>
             <button type="button" class="link-btn" id="importCancel">やめる</button>
           </div>
         </div>
@@ -24268,14 +24267,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       flash("このアプリより新しい版で書き出したファイルです。アプリを開き直して新しくしてから、もう一度読み込んでください。");
       return;
     }
-    const { add, differ, gone, odd, adds } = mergePlan(payload.data);
+    const { add, differ, gone, odd } = mergePlan(payload.data);
     const leftOut = (gone ? `消した ${gone} 件は、消したままにします。` : "") + (odd ? `中身が読み取れない ${odd} 件は読み込みません。` : "");
     if (!add && !gone && !differ) { flash(leftOut ? "足す記録はありません。" + leftOut : "このファイルの記録は、すべてこの端末にあります。"); return; }
-    const at = new Date(payload.exportedAt);
-    const when = isNaN(at) ? "" : (at.getFullYear() !== new Date().getFullYear() ? `${at.getFullYear()}年` : "") + fmtMDW(ymd(at)) + "に書き出した";
     importPending = payload.data;
-    $("importAskText").textContent = `${when}「${file.name}」から、` + (add ? `この端末にない記録を ${fmtN(add)} 件（${adds.map(([st, n]) => `${STORE_NAMES[st.name]} ${fmtN(n)}`).join("・")}）足します。` : "足す記録はありません。")
-      + (differ ? `この端末にもあって内容のちがう ${fmtN(differ)} 件は、下で選ばないかぎりこの端末のほうを残します。` : "いまある記録は変わりません。") + (odd ? `中身が読み取れない ${odd} 件は読み込みません。` : "");
+    // the words under 「記録を読み込みますか？」 (「○月○日に書き出した「…」から、この端末にない記録を ○ 件（…）足します。いまある記録は
+    // 変わりません。」 and the like): taken out at the user's call, 2026-12-19, 「121,122,123をお願い」 (tools/REMOVED.md); the
+    // choices under it and the records one by one stay
     // the ones deleted can come back too, by choice, as from a copy (the user's call: a file couldn't bring them back)
     $("importAskDeadRow").hidden = !gone;
     $("importAskDead").checked = !add;
@@ -24781,17 +24779,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     rec10KeptDraw(); // (記録 その10 ④ the copies kept)
   }
   async function openCopy(key, given = null) {
-    const day = String(key).replace(FIRST, "");
     let c = given; // (記録 その10 ④ a copy kept, handed over)
     if (!c) try { c = await readCopy(key); } catch {}
     if (!c) { flash("このコピーは読めませんでした。"); return; }
-    const plan = mergePlan(c.data), at = new Date(c.savedAt), when = `${fmtMDW(day)} ${at.getHours()}:${pad(at.getMinutes())}`;
+    const plan = mergePlan(c.data);
     if (!plan.add && !plan.gone && !plan.differ) { flash("このコピーの記録は、すべてこの端末にあります。"); return; }
     copyPending = c;
     $("rec10KeepThis").hidden = !!given; // (記録 その10 ④ kept already)
-    $("copyAskText").textContent = `${when} 時点のコピー（${fmtN(c.count)} 件）から、`
-      + (plan.add ? `この端末にない記録を ${fmtN(plan.add)} 件（${plan.adds.map(([st, n]) => `${STORE_NAMES[st.name]} ${fmtN(n)}`).join("・")}）戻します。` : "この端末にない記録はありません。")
-      + (plan.differ ? "下で選ばないかぎり、いまある記録は変わりません。" : "いまある記録は変わりません。");
+    // the words under 「このコピーから戻しますか？」 (「○月○日 ○:○○ 時点のコピー（○ 件）から、この端末にない記録を ○ 件（…）戻します。
+    // いまある記録は変わりません。」 and the like): taken out at the user's call, 2026-12-19, 「121,122,123をお願い」 (tools/REMOVED.md)
     $("copyAskDeadRow").hidden = !plan.gone;
     $("copyAskDead").checked = !plan.add;
     $("copyAskDeadText").textContent = `この端末で消した ${fmtN(plan.gone)} 件も戻す`;
@@ -24828,7 +24824,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 17:50"; // c013e3f0 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 18:05"; // bacab7ab (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -25356,11 +25352,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("syncVerify").hidden = !on || syncUser.verified !== false; // (メールアドレスの確認, till it is done)
     if (on) $("syncVerifyText").textContent = `メールアドレス（${syncUser.email || ""}）の確認がまだです。届いたメールのリンクを押してから、「確認しました」を押してください。`;
     $("syncNote").textContent = on ? "オン" : ask ? "確認待ち" : "オフ";
+    // 「写真とファイルは同期されないので、消すと戻せません。」: taken out at the user's call, 2026-12-19, 「121,122,123をお願い」 (tools/REMOVED.md)
     if (ask) {
       const e = syncUser.email || "このアカウント";
       $("syncSwitchText").textContent = `${e} でログインしました。この端末には、前にログインしていた別のアカウントの記録があります。`
         + (syncState.ownerDirty ? "ログアウトしたあとに書いたり直したりしたものは、前のアカウントには送られていません。" : "")
-        + `「消して、切りかえる」は、この端末の記録と、写真・ファイル・端末の中のコピーを消してから、${e} の記録を受け取ります。写真とファイルは同期されないので、消すと戻せません。`
+        + `「消して、切りかえる」は、この端末の記録と、写真・ファイル・端末の中のコピーを消してから、${e} の記録を受け取ります。`
         + `「このアカウントに入れる」は、この端末の記録を ${e} に送ります。`;
     }
     if (!on) return;
@@ -25496,7 +25493,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function showLeaveError(msg) { $("syncLeaveError").textContent = msg; $("syncLeaveError").hidden = !msg; }
   $("syncLeaveOpen").addEventListener("click", () => {
     showLeaveError(""); $("syncLeavePassword").value = ""; $("syncLeaveWipe").checked = true;
-    $("syncLeaveText").textContent = `${syncUser?.email || "このアカウント"} のアカウントと、サーバーにあるこのアカウントの記録をすべて消します。消したものは戻せません。ほかの端末にある記録は、その端末に残ります（同期はできなくなります）。確かめるため、パスワードを入れてください。`;
+    // 「○○ のアカウントと、サーバーにあるこのアカウントの記録をすべて消します。…確かめるため、パスワードを入れてください。」: taken out at
+    // the user's call, 2026-12-19, 「121,122,123をお願い」 (tools/REMOVED.md); the password straight under the heading, as パスワードを変える
     $("syncLeave").hidden = false;
     $("syncLeave").scrollIntoView({ block: "center" });
     $("syncLeavePassword").focus();
