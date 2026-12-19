@@ -77,11 +77,11 @@ const base = () => ({ weights: D.weights(), bodyDays: D.bodyDays(), settings: D.
   await q.click("#wtSettings"); await q.waitForTimeout(800);
   await q.fill("#bd2SizeGoal-waist", "78"); await q.dispatchEvent("#bd2SizeGoal-waist", "change"); await q.waitForTimeout(400);
   ok((await ls(q, "settings")).find((x) => x.id === "sizeGoals")?.waist === 78, "⑥ kept");
-  // ⑨ 週のまとめのお知らせ: on; next Monday's says the week before
-  await q.evaluate(() => document.getElementById("bd2WeekOn").scrollIntoView({ block: "center" }));
-  await q.click("#bd2WeekOn"); await q.waitForTimeout(400);
+  // ⑨ 週のまとめのお知らせ: taken out at the user's call, 2026-12-18 (tools/REMOVED.md): not in the gear (お知らせ, 月曜の時刻),
+  // and no Monday's お知らせ (alarmTimes, every お知らせ to come, has none)
+  const wk = await q.evaluate(() => ({ own: document.querySelectorAll("#bd2WeekForm, #bd2WeekOn, #bd2WeekAt, #bd2WeekFoot").length, heads: [...document.querySelectorAll("#bodyGroup .group-head")].map((h) => h.textContent.trim()) }));
   const al = await W(q, "alarms", WHEN.getTime());
-  ok(al[0]?.tag === "bd2-week:2026-11-16" && al[0].title.startsWith("先週の体重：平均") && al[0].body.includes("記録"), "⑨ next Monday's", al[0]);
+  ok(wk.own === 0 && !wk.heads.includes("週のまとめのお知らせ") && !al.some((x) => /^bd2-week/.test(x.tag || "") || /先週の体重/.test(x.title || "")), "⑨ 週のまとめのお知らせ: none in the gear, and no お知らせ", { wk, al: al.map((x) => x.tag) });
   // ⑩ ほかのアプリから取り込む: taken out at the user's call, 2026-12-05 (tools/REMOVED.md): not in the gear, nor its box,
   // 記録のある日も上書きする, 取り込む or its words; 「× を2回押すと、その日の記録を削除します。」 taken out too (the user's
   // call, 2026-12-07), and からだの記録 itself, its head and the list (the user's call, 2026-12-08, tools/REMOVED.md)

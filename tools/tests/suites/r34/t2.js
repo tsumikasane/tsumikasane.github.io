@@ -123,18 +123,11 @@ const base = () => ({ weights: D.weights(), bodyDays: D.bodyDays(), settings: D.
   await q.fill("#bd2SizeGoal-waist", ""); await q.dispatchEvent("#bd2SizeGoal-waist", "change"); await q.waitForTimeout(300);
   ok(!(await ls(q, "settings")).find((x) => x.id === "sizeGoals"), "⑥ emptied: gone");
 
-  // ---- 週のまとめ: off, none; on at 21:30: only the Monday whose week has 2 and more, and the signature carries it; off again
-  ok((await W(q, "alarms", WHEN.getTime())).length === 0, "⑨ off: none");
-  const sig0 = await W(q, "sig");
-  await q.evaluate(() => document.getElementById("bd2WeekOn").scrollIntoView({ block: "center" }));
-  ok(await q.isDisabled("#bd2WeekAt"), "⑨ off: its time can't be set");
-  await q.click("#bd2WeekOn"); await q.waitForTimeout(300);
-  await setTime(q, "#bd2WeekAt", "21:30");
+  // ---- 週のまとめのお知らせ: taken out at the user's call, 2026-12-18 (tools/REMOVED.md): its お知らせ and 月曜の時刻 gone from
+  // the gear, and no Monday's お知らせ among those to come
+  const wk = await q.evaluate(() => ({ own: document.querySelectorAll("#bd2WeekForm, #bd2WeekOn, #bd2WeekAt, #bd2WeekFoot").length, heads: [...document.querySelectorAll("#bodyGroup .group-head")].map((h) => h.textContent.trim()) }));
   const al = await W(q, "alarms", WHEN.getTime());
-  ok(al.length === 1 && al[0].tag === "bd2-week:2026-11-16" && new Date(al[0].at).toISOString() === "2026-11-16T12:30:00.000Z" && al[0].body.startsWith("11/9〜11/15・記録 3 日"), "⑨ on: 11/16 21:30, the week before's", al);
-  ok((await W(q, "sig")) !== sig0, "⑨ on: what's sent changes");
-  await q.click("#bd2WeekOn"); await q.waitForTimeout(300);
-  ok((await W(q, "alarms", WHEN.getTime())).length === 0 && (await W(q, "sig")) === sig0, "⑨ off again: none, what's sent as before");
+  ok(wk.own === 0 && !wk.heads.includes("週のまとめのお知らせ") && !al.some((x) => /^bd2-week/.test(x.tag || "")), "⑨ 週のまとめのお知らせ: none in the gear, nor its お知らせ", { wk, al: al.map((x) => x.tag) });
 
   // ⑩ ほかのアプリから取り込む: taken out at the user's call, 2026-12-05 (tools/REMOVED.md): not in the gear, nor its box,
   // 記録のある日も上書きする, 取り込む or its words; 「× を2回押すと、その日の記録を削除します。」 taken out too (the user's

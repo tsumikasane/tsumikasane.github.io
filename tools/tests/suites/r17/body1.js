@@ -53,13 +53,15 @@ const fmtN = (n) => n.toLocaleString("en-US");
   await seed(p, DATA, "diet"); await p.evaluate((P) => localStorage.setItem(P + "dietPart", "weight"), P); await p.reload(); await p.waitForTimeout(900);
   const stats = await txt(p, "#wtStats");
   // ①
-  ok(await p.locator("#wtChart path.avg-line").count() === 1 && await p.locator("#wtChart path.line.raw").count() === 1 && await p.locator("#fatChart path.avg-line").count() === 1, "① 7日平均 lines on 体重 and 体脂肪率");
-  ok((await txt(p, "#wtLegend")).startsWith("記録 7日平均"), "① the legend: " + await txt(p, "#wtLegend"));
+  // (体重's 7日平均, its line, the legend's 「記録・7日平均」 and the tip's: taken out at the user's call, 2026-12-18,
+  // tools/REMOVED.md; 体脂肪率's kept, and 最新's 「7日平均 ○ kg」)
+  ok(await p.locator("#wtChart path.avg-line").count() === 0 && await p.locator("#wtChart path.line").count() === 1 && await p.locator("#wtChart path.line.raw").count() === 0 && await p.locator("#fatChart path.avg-line").count() === 1, "① no 7日平均 line on 体重 (its line alone); 体脂肪率's kept");
+  ok(!/記録|7日平均/.test(await txt(p, "#wtLegend")), "① the legend: no 「記録・7日平均」: " + await txt(p, "#wtLegend"));
   ok(stats.includes(`最新 ${last.kg.toFixed(1)} kg 7日平均 ${avgLast.toFixed(1)} kg`) && !/(きょう|きのう)の記録/.test(stats), "① 最新 with its 7日平均 " + avgLast.toFixed(2) + " (its 「きょうの記録」 taken out at the user's call, 2026-12-08)", stats);
   ok(stats.includes(`ペース ${fmtPace(paceDay * 7)} 最近4週間の記録から`), "① ペース " + fmtPace(paceDay * 7), stats);
-  // the tip: a point's 7日平均
+  // the tip: a point's value, no 7日平均 (taken out, 2026-12-18)
   await p.locator("#wtChart").hover({ position: { x: (await p.locator("#wtChart").boundingBox()).width - 48, y: 100 } }); await p.waitForTimeout(100);
-  ok((await txt(p, "#wtTip")).includes("7日平均"), "① the tip says the 7日平均: " + await txt(p, "#wtTip"));
+  ok(/ kg /.test(await txt(p, "#wtTip")) && !(await txt(p, "#wtTip")).includes("7日平均"), "① the tip: no 7日平均: " + await txt(p, "#wtTip"));
   // ②
   ok(stats.includes(`目標まで あと ${(last.kg - 62).toFixed(1)} kg 目標 62.0 kg・${when.slice(5).replace(/^0/, "").replace("-0", "/").replace("-", "/")}ごろ`), "② 目標まで with when: " + when, stats);
   let plan = await txt(p, "#wtPlan");

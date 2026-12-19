@@ -35,7 +35,8 @@ const plot = (p, id) => p.evaluate((id) => {
   // a point pressed: its value said, as before
   await p.focus("#wtChart"); await p.keyboard.press("End"); await p.waitForTimeout(200);
   const tip = await p.evaluate(() => { const t = document.getElementById("wtTip"); return t.hidden ? null : t.textContent; });
-  ok(!!tip && tip.includes("88.2 kg") && tip.includes("7日平均"), "a point pressed: 88.2 kg said in its tip", tip);
+  // (its 「7日平均 ○ kg」 taken out with 体重's 7日平均, the user's call, 2026-12-18, tools/REMOVED.md)
+  ok(!!tip && tip.includes("88.2 kg") && !tip.includes("7日平均"), "a point pressed: 88.2 kg said in its tip (no 7日平均)", tip);
   // サイズ's plot keeps its latest value
   const s = await p.evaluate(() => { const box = document.getElementById("sizePlot"); return { shown: !box.hidden, end: [...document.querySelectorAll("#sizeChart .endlabel")].map((t) => t.textContent) }; });
   ok(s.shown && s.end.length === 1 && s.end[0] === "90.5", "サイズ's plot: its latest value kept (90.5)", s);

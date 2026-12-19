@@ -51,12 +51,11 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   ok(!(await p.$("#dt11Bulk")), "③ gone");
 
   await part(p, "weight");
-  // ⑩ 目標の一覧: the goals, set and not; 決める opens where it is set (間食 taken off at the user's call (2026-11-24, tools/REMOVED.md), its goal kept)
-  r = await txt(p, "#dt11Goals");
-  ok(/目標体重 いま \d\d\.\d kg（7日平均） 65\.0 kg 変える/.test(r) && !/間食/.test(r) && (await setting(p, "snackGoal"))?.perWeek === 3 && /たんぱく質 きょう [\d.]+ g 未設定 決める/.test(r), "⑩ the list", r);
-  await p.click('#dt11Goals button[aria-label="たんぱく質を決める"]'); await p.waitForTimeout(700);
-  ok(await p.isVisible("#proteinGoal"), "⑩ 決める opens its setting");
-  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  // ⑩ 目標の一覧: taken out at the user's call, 2026-12-18 (tools/REMOVED.md): no card, nor its 変える・決める; the goals
+  // themselves kept (目標体重 65, 間食's), and 目標までの見通し
+  const body10 = await p.evaluate(() => document.getElementById("part-weight")?.innerText || "");
+  ok(!(await p.$("#dt11Goals, .dt11-goals, .dt11-goal-btn")) && !/目標の一覧/.test(body10) && body10.length > 0 && (await setting(p, "weight"))?.target === 65 && (await setting(p, "snackGoal"))?.perWeek === 3 && await p.isVisible("#wtPlan"),
+    "⑩ 目標の一覧 gone; the goals and 目標までの見通し kept", [await setting(p, "weight"), body10.slice(0, 160)]);
   // ⑥ 減った体重を物にすると: taken out at the user's call (2026-11-30, tools/REMOVED.md); the weights as they were
   ok(!(await p.$("#dt11Things")) && !(await p.evaluate(() => document.body.innerText.includes("減った体重を物にすると"))), "⑥ (taken out) no 減った体重を物にすると");
   // ⑧ 睡眠のリズム: weekends 2.5 hours later

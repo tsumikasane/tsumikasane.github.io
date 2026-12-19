@@ -53,10 +53,11 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok((await W(p, "paces"))?.t5 === 1500, "④ the 5 km pace kept for ランの強さの配分", await W(p, "paces"));
   // ⑤ 体力チェック: taken out at the user's call (2026-11-19, tools/REMOVED.md); settings fitTests stays
   ok(!(await p.$("#dt14Fit")), "⑤ gone");
-  // ⑧ 見通しの変化: slower these 4 weeks, so later each week
+  // ⑧ 見通しの変化: taken out at the user's call, 2026-12-18 (tools/REMOVED.md): no card, nor its words on からだ; 目標までの
+  // 見通し kept
   await part(p, "weight");
-  r = await txt(p, "#dt14Fc");
-  ok(/見通しの変化 目標 66\.0 kg いま 2027年3\/14（日）ごろ 22 日遅く 11\/8（日）の時点 2027年2\/20（土）ごろ/.test(r) && /先週の予想より 22 日遅くなりました。/.test(r), "⑧ the moves", r);
+  const body8 = await p.evaluate(() => document.getElementById("part-weight")?.innerText || "");
+  ok(!(await p.$("#dt14Fc, .dt14-fc")) && !/見通しの変化|先週の予想より|の時点/.test(body8) && body8.length > 0 && await p.isVisible("#wtPlan"), "⑧ 見通しの変化 gone; 目標までの見通し kept", body8.slice(0, 160));
   // ⑨ 睡眠の質: taken out at the user's call (2026-11-24, tools/REMOVED.md): no card, nor its もくじ's line; the nights put in
   // (bodyDays' sleepQ) kept
   // (its name looked for on the からだ part: からだ's もくじ taken out at the user's call, 2026-12-10, tools/REMOVED.md)

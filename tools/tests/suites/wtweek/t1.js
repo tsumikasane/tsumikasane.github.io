@@ -81,7 +81,8 @@ function linesTrue(pl) {
   // the last point's tip
   const bb = await p.locator("#wtChart").boundingBox();
   await p.mouse.move(bb.x + bb.width - 50, bb.y + 100); await p.waitForTimeout(200);
-  ok((await txt(p, "#wtTip")) === `${last.kg.toFixed(1)} kg ${md(last.id)}（${wdOf(last.id)}） 7日平均 ${(() => { const xs = weights.filter((r) => r.id >= addDays(last.id, -6) && r.id <= last.id); return (xs.reduce((s, r) => s + r.kg, 0) / xs.length).toFixed(1); })()} kg`, "the last point: its tip", await txt(p, "#wtTip"));
+  // (its 「7日平均 ○ kg」 taken out with 体重's 7日平均, the user's call, 2026-12-18, tools/REMOVED.md)
+  ok((await txt(p, "#wtTip")) === `${last.kg.toFixed(1)} kg ${md(last.id)}（${wdOf(last.id)}）`, "the last point: its tip (no 7日平均)", await txt(p, "#wtTip"));
 
   // back to 1か月: as it was
   await p.click('#wtRanges button[data-range="30"]'); await p.waitForTimeout(500);

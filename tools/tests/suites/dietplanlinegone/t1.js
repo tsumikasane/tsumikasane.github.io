@@ -3,7 +3,8 @@
 // 予定より ○ kg おくれ・先, 予定では…, ○ 日分おくれています…1日 約 ○ kcal へらすペースです, 今週の目安) gone with what made
 // it, with a goal, its 期限 and the day the diet began set and weights to show it once. Kept: 目標までの見通し and 目標の一覧
 // round where it was, no gap left (the cards as far apart as the others); the goal, its 期限, the day the diet began and
-// the weights as they were. 320 wide and dark: the same, no sideways scroll. No errors; the real notification server never asked
+// the weights as they were. 320 wide and dark: the same, no sideways scroll. No errors; the real notification server never asked.
+// 目標の一覧 taken out itself at the user's call, 2026-12-18 (tools/REMOVED.md): none now, the cards still as far apart
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -30,7 +31,7 @@ const look = (p) => p.evaluate((GONE) => {
   const gaps = [room(cards[i - 1], cards[i]), room(cards[i], cards[i + 1]), room(cards[i + 1], cards[i + 2])];
   return { card: !!document.getElementById("dt18Plan"), svg: !!document.querySelector(".dt18-plan-svg, .dt18-k-plan"), said: GONE.filter((w) => text.includes(w)),
     plan: i >= 0, planText: (document.getElementById("wtPlan")?.innerText || "").replace(/\s+/g, " ").slice(0, 40), next: cards[i + 1]?.id || null,
-    goals: !!document.getElementById("dt11Goals") && !document.getElementById("dt11Goals").hidden, gaps, side: document.documentElement.scrollWidth - innerWidth };
+    goals: !document.getElementById("dt11Goals"), gaps, side: document.documentElement.scrollWidth - innerWidth };
 }, GONE);
 const good = (s) => !s.card && !s.svg && !s.said.length && s.plan && s.goals && s.gaps.every((g) => g !== null && g > 0 && Math.abs(g - s.gaps[0]) <= 1) && s.side <= 0;
 async function device(b, o = {}) {
@@ -48,10 +49,11 @@ async function device(b, o = {}) {
   const p = await device(b); all.push(p);
   const kept = { w: await ls(p, "weights"), s: await ls(p, "settings") };
 
-  // 1. からだ with a goal, its 期限, the day the diet began and weights: no 予定の線, no gap; 目標までの見通し and 目標の一覧 kept
+  // 1. からだ with a goal, its 期限, the day the diet began and weights: no 予定の線, no gap; 目標までの見通し kept (目標の一覧:
+  // taken out, 2026-12-18)
   let s = await look(p);
   ok(!s.card && !s.svg && !s.said.length, "1. no 予定の線: no card, no chart, none of its words", s);
-  ok(good(s), "1. 目標までの見通し and 目標の一覧 kept; the cards as far apart as the others, no gap left", s);
+  ok(good(s), "1. 目標までの見通し kept, no 目標の一覧 (taken out, 2026-12-18); the cards as far apart as the others, no gap left", s);
 
   // 2. opened again: still none
   await p.evaluate(() => window.scrollTo(0, 0));
