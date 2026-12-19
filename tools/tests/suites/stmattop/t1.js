@@ -1,6 +1,7 @@
 // 勉強 (the user's call, 2026-12-13: 「「教材」を科目の上に移して」): the 教材 row first in the form, above 科目, then 時間,
 // タイマー and メモ as they were; label and field on one line. Picking a 教材 still shows どこまで (under タイマー), still
-// picks its 科目, still must be picked before 追加; the 科目 wheel still opens under its own row. No 教材 at all: no row,
+// picks its 科目, still must be picked before 追加; the 科目 wheel still opens under its own row. (どこまで right under 教材
+// since the user's call, 2026-12-19, 「151,152,153をお願い」: it was under タイマー) No 教材 at all: no row,
 // 科目 first. After a reload the same; 320 wide and dark too (each label over its field there); no errors; the real notification server never asked.
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -44,11 +45,11 @@ const ORDER = ["教材", "科目", "時間", "タイマー", "メモ"];
   ok(f.mat && f.pill && f.mat.b <= f.pill.t && f.matL.b <= f.subL.t, "1. 教材 above 科目 on the screen", f);
   ok(same(f.matL, f.mat) && same(f.subL, f.pill), "1. each label beside its field", f);
   ok(f.firstFocus === "stMat", "1. 教材 the first to reach (VoiceOver and the keyboard too)", f.firstFocus);
-  // 2. 単語帳 picked: its 科目 picked (英語), どこまで under タイマー, above メモ
+  // 2. 単語帳 picked: its 科目 picked (英語), どこまで right under 教材, above 科目 (2026-12-19: under タイマー till then)
   await p.selectOption("#stMat", "bk"); await p.dispatchEvent("#stMat", "change"); await wait(p, 400);
   f = await form(p);
   ok(f.pillText.includes("英語"), "2. 単語帳 picked: its 科目 英語 picked", f.pillText);
-  ok(JSON.stringify(f.rows) === JSON.stringify(["教材", "科目", "時間", "タイマー", "どこまで", "メモ"]) && f.upto && f.timer.b <= f.upto.t && f.upto.b <= f.note.t, "2. どこまで under タイマー, above メモ", f);
+  ok(JSON.stringify(f.rows) === JSON.stringify(["教材", "どこまで", "科目", "時間", "タイマー", "メモ"]) && f.upto && f.mat.b <= f.upto.t && f.upto.b <= f.pill.t, "2. どこまで under 教材, above 科目", f);
   // 3. 追加: the record with 単語帳 and 英語
   await add(p, 25);
   let d = await day(p);

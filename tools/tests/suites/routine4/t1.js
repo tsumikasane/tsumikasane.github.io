@@ -63,9 +63,9 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   // beside them: taken out at the user's call (2026-11-28, tools/REMOVED.md): none of the row nor its words on the page
   const page1 = await p.evaluate(() => document.getElementById("sec-routine")?.innerText || "");
   ok(!(await p.$("#rt4Share")) && !(await p.$("#rt4SendDay")) && !(await p.$("#rt4SendWeek")) && !/きょうのルーティーンを文字で送る|この日のルーティーンを文字で送る|この1週間を文字で送る|きょうを画像で送る|この日を画像で送る|この月を画像で送る|きょうを日記に書き足す|この日を日記に書き足す/.test(page1) && page1.includes("項目ごとの記録"), "① 文字で送る and the row beside it: gone", page1.match(/きょうのルーティーンを文字で送る|この日のルーティーンを文字で送る|この1週間を文字で送る|きょうを画像で送る|この日を画像で送る|この月を画像で送る|きょうを日記に書き足す|この日を日記に書き足す/)?.[0]);
-  // ② 絵文字 in ⋯
+  // ② 絵文字 in ⋯ (its heading アイコン, each pick read as アイコン …, since the user's call, 2026-12-19)
   await row(p, "r4").locator(".rt-opts").click(); await p.waitForTimeout(400);
-  await p.locator('.rt4-emoji-pick[aria-label="絵文字 しずく"]').click(); await p.click("#recSave"); await p.waitForTimeout(500);
+  await p.locator('.rt4-emoji-pick[aria-label="アイコン しずく"]').click(); await p.click("#recSave"); await p.waitForTimeout(500);
   ok((await item(p, "r4")).emoji === "💧" && (await ico(row(p, "r4").locator(".rt4-emoji"))) === "#lc-droplet", "② 💧 picked (its icon on the row)", await item(p, "r4"));
   // ⑥ the 12 weeks' squares pressed; 期間でまとめてチェック
   await stat(p, 3).locator(".rt2-grid-btn").click(); await p.waitForTimeout(300);

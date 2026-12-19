@@ -58,15 +58,15 @@ async function device(b, o = {}) {
   ok(g1.rows.r1 === "#lc-flower-2" && g1.rows.r2 === "" && g1.rows.r3 === "" && g1.rows.r4 === "", "1. the rows: 花 on ストレッチ; the typed 😀 🍙 not shown; none", g1.rows);
   ok(JSON.stringify(g1.week) === JSON.stringify([["#lc-flower-2", "ストレッチ"], ["", "読書"], ["", "単語"], ["", "夜ふかし"]]) && JSON.stringify(g1.stats.slice(0, 2)) === JSON.stringify([["#lc-flower-2", "ストレッチ"], ["", "読書"]]) && !TYPED.test(g1.text),
     "1. the week's table and 項目ごとの記録: the icon as before, no typed one anywhere", { week: g1.week, stats: g1.stats });
-  // 2. ⋯ of ストレッチ: 絵文字 (任意) with no field to type in; the 16 icons and なし; 花 marked, it alone
+  // 2. ⋯ of ストレッチ: アイコン (任意; 絵文字 till 2026-12-19) with no field to type in; the 16 icons and なし; 花 marked, it alone
   await openItem(p, "r1");
   const s2 = await sheet(p);
-  ok(s2.label === "絵文字任意" && s2.named && !s2.typed && s2.keptType === "hidden" && !(await p.$("#recForm input[type=text]#rtiEmoji")), "2. 絵文字: no field to type in (the one kept, unseen)", s2);
+  ok(s2.label === "アイコン任意" && s2.named && !s2.typed && s2.keptType === "hidden" && !(await p.$("#recForm input[type=text]#rtiEmoji")), "2. 絵文字: no field to type in (the one kept, unseen)", s2);
   ok(s2.picks.length === 17 && s2.picks[16].what === "なし" && s2.picks.slice(0, 16).every((x) => x.what.startsWith("#lc-")) && JSON.stringify(s2.on) === JSON.stringify(["#lc-flower-2"]) && s2.kept === "🧘",
     "2. the 16 icons and なし; 花 marked, it alone", { on: s2.on, picks: s2.picks.map((x) => x.what) });
   ok(s2.picks.find((x) => x.on).bg !== s2.picks.find((x) => !x.on).bg, "2. the one marked: its own colour", s2.picks.slice(0, 3));
   // 3. 本 picked: it alone marked; saved as 📖 (as before), its icon on the row
-  await p.locator('#recForm .rt4-emoji-pick[aria-label="絵文字 本"]').click(); await wait(p, 200);
+  await p.locator('#recForm .rt4-emoji-pick[aria-label="アイコン 本"]').click(); await wait(p, 200);
   ok(JSON.stringify((await sheet(p)).on) === JSON.stringify(["#lc-book-open"]), "3. 本 picked: it alone marked", (await sheet(p)).on);
   await save(p);
   ok((await kept(p)).r1 === "📖" && (await page(p)).rows.r1 === "#lc-book-open", "3. saved as 📖; the row: 本", await kept(p));
@@ -79,7 +79,7 @@ async function device(b, o = {}) {
   ok(k4.r2 === "😀" && k4.r3 === "🍙" && g4.rows.r2 === "" && !TYPED.test(g4.text), "4. saved: 😀 kept as it was; not shown", { k4, rows: g4.rows });
   // 5. しずく picked for 読書: in place of 😀; なし for ストレッチ: none
   await openItem(p, "r2");
-  await p.locator('#recForm .rt4-emoji-pick[aria-label="絵文字 しずく"]').click(); await wait(p, 200);
+  await p.locator('#recForm .rt4-emoji-pick[aria-label="アイコン しずく"]').click(); await wait(p, 200);
   await save(p);
   await openItem(p, "r1");
   await p.locator("#recForm .rt4-emoji-pick.none").click(); await wait(p, 200);

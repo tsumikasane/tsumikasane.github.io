@@ -67,15 +67,15 @@ const stored = async (p) => Object.fromEntries((await ls(p, "routines")).map((r)
   ok(JSON.stringify(g1.week.slice(0, 2)) === JSON.stringify([["#lc-flower-2", "ストレッチ"], ["#lc-droplet", "水を飲む"]]) && JSON.stringify(g1.stats.slice(0, 2)) === JSON.stringify([["#lc-flower-2", "ストレッチ"], ["#lc-droplet", "水を飲む"]]) && !g1.marks.length,
     "1. the week's table and 項目ごとの記録: the icons before the names; no mark of the 16 on the page", { week: g1.week, stats: g1.stats, marks: g1.marks });
   ok(g1.yday.length >= 2 && g1.yday.some((x) => x[0] === "#lc-flower-2" && x[1] === "ストレッチ" && x[2]) && g1.yday.every((x) => x[2]), "1. きのうのチェック忘れ: the icon on the name's line", g1.yday);
-  // 2. 項目の設定 of 読書 (none): 絵文字, the 16 as Lucide's icons, named, no mark; なし kept
+  // 2. 項目の設定 of 読書 (none): アイコン (絵文字 till 2026-12-19), the 16 as Lucide's icons, named, no mark; なし kept
   await openItem(p, "r4");
   const s2 = await sheet(p);
-  const want = PICKS.map(([, n, w]) => ["#lc-" + n, "絵文字 " + w]).concat([[null, null]]);
-  ok(s2.label === "絵文字任意" && JSON.stringify(s2.picks.map((x) => [x.ico, x.label])) === JSON.stringify(want) && s2.picks.slice(0, 16).every((x) => x.text === "") && s2.picks[16].text === "なし",
-    "2. 絵文字: the 16 as Lucide's icons (しずく…芽), no mark shown; なし kept", s2.picks.map((x) => [x.ico, x.label, x.text]));
+  const want = PICKS.map(([, n, w]) => ["#lc-" + n, "アイコン " + w]).concat([[null, null]]);
+  ok(s2.label === "アイコン任意" && JSON.stringify(s2.picks.map((x) => [x.ico, x.label])) === JSON.stringify(want) && s2.picks.slice(0, 16).every((x) => x.text === "") && s2.picks[16].text === "なし",
+    "2. アイコン: the 16 as Lucide's icons (しずく…芽), no mark shown; なし kept", s2.picks.map((x) => [x.ico, x.label, x.text]));
   ok(s2.value === "" && s2.iconOver === "なし" && !s2.typed && s2.picks.every((x) => x.inside && x.colour), "2. なし marked (no field to type in); the icons inside their buttons, the text's colour", s2);
   // 3. しずく picked: it marked; saved as 💧 (as before); the row's icon
-  await p.locator('.rt4-emoji-pick[aria-label="絵文字 しずく"]').click(); await wait(p, 200);
+  await p.locator('.rt4-emoji-pick[aria-label="アイコン しずく"]').click(); await wait(p, 200);
   const s3 = await sheet(p);
   ok(s3.value === "💧" && s3.iconOver === "#lc-droplet", "3. しずく picked: it marked", s3);
   await p.locator("#recSave").click(); await wait(p, 600);

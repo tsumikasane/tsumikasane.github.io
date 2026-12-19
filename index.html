@@ -5021,7 +5021,7 @@ form.add.td8-view-form { margin-top: 8px; }
 /* event labels: the user's own categories. Wherever a label is picked or listed its name sits next to the colour, so colour
    is never the only cue (HIG); the month grid writes each plan's title in it and has no legend (the user's call). In the
    forms they are one-tap chips; a chosen chip fills with its colour and white text. */
-#edLabelLabel, #planLabelLabel, #reSubjectLabel, #todoListLabel, #todoLabelLabel, #reListLabel, #reLabelLabel { align-self: start; margin-top: 4px; }  /* the chips can wrap, so the label stays with their first row (a ToDo's リスト and ラベル, one over the other, each by its own) */
+#edLabelLabel, #planLabelLabel, #todoListLabel, #todoLabelLabel, #reListLabel, #reLabelLabel { align-self: start; margin-top: 4px; }  /* the chips can wrap, so the label stays with their first row (a ToDo's リスト and ラベル, one over the other, each by its own) */
 .label-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .label-chips label { position: relative; display: grid; cursor: pointer; }
 .label-chips input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -8003,6 +8003,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <!-- (教材 no longer 任意, the user's call, 2026-12-13: with 教材 to pick, one must be picked before 追加) -->
           <label class="flabel" for="stMat" id="stMatLabel" hidden>教材</label>
           <div class="ffield" id="stMatField" hidden><select id="stMat"><option value="">なし</option></select></div>
+          <!-- ⑨ how far the 教材 went, right under its 教材 (the user's call, 2026-12-19, 「151,152,153をお願い」: it was under
+               タイマー) -->
+          <label class="flabel" for="stUpto" id="stUptoLabel" hidden>どこまで <span class="opt">任意</span></label>
+          <div class="ffield st-upto" id="stUptoField" hidden><input type="number" id="stUpto" min="1" max="99999" inputmode="numeric"><span class="unit" id="stUptoUnit"></span><span class="st-upto-now" id="stUptoNow"></span></div>
           <!-- 科目 on a wheel (the user's call, 2026-12-12): a grey capsule, as ランニング's 距離 is, that opens it under its row;
                its ＋ (科目を作る) taken out, so 科目 are made in the settings alone (tools/REMOVED.md) -->
           <label class="flabel" id="stSubjectLabel" for="stSubjectPill">科目</label>
@@ -8014,9 +8018,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <!-- (勉強のタイマー, 2026-11-25: the time studied measured, and put in 時間 above as it is) -->
           <span class="flabel" id="stTimerLabel">タイマー</span>
           <div class="ffield st-timer" id="stTimer" role="group" aria-labelledby="stTimerLabel"></div>
-          <!-- ⑨ how far the 教材 went (its 教材 put first, above 科目) -->
-          <label class="flabel" for="stUpto" id="stUptoLabel" hidden>どこまで <span class="opt">任意</span></label>
-          <div class="ffield st-upto" id="stUptoField" hidden><input type="number" id="stUpto" min="1" max="99999" inputmode="numeric"><span class="unit" id="stUptoUnit"></span><span class="st-upto-now" id="stUptoNow"></span></div>
           <!-- メモ on as many lines as it needs, 改行 a new line in it (the user's call, 2026-12-13: 「「メモ」を改行できるようにして」);
                ③ the memos of before, which its datalist gave while it was one line, as buttons under it while it is typed in -->
           <label class="flabel" for="stNote">メモ <span class="opt">任意</span></label>
@@ -14696,8 +14697,48 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const m = stMatOf($("reMat").value);
     $("reUptoLabel").hidden = $("reUptoField").hidden = !m;
     $("reUptoUnit").textContent = m ? `${stMatUnit(m)}まで` : "";
-    const r = picked && m?.sub && !reSubject && subjects.get(m.sub) && $("recForm").querySelector(`input[name="reSubject"][value="${m.sub}"]`);
-    if (r) { r.checked = true; reSubject = m.sub; }
+    // (a 教材 of a 科目 picked with none picked: that 科目 picked, the wheel turned to it if open)
+    if (picked && m?.sub && !reSubject && $("reSubjectPill") && reSubList.some((s) => s.id === m.sub)) { stReSubPick(m.sub); if (reSubOpen) stReSubDraw(); }
+  }
+  // the edit sheet's 科目 (きょう's 勉強を記録 too) on a wheel, as the page's form's is (the user's call, 2026-12-19,
+  // 「151,152,153をお願い」: they were chips here): a grey capsule with the one picked (なし for none) opens a wheel under its
+  // row, なし then the 科目 offered; the row it comes to rest on is the one picked. The one picked is in a field unseen as
+  // well, so a change counts as one (formState) and one put back does not
+  let reSubOpen = false, reSubList = [];
+  function stReSubRows(subs) {
+    reSubList = subs;
+    const pill = el("button", { type: "button", class: "when-pill st-sub-pill", id: "reSubjectPill", "aria-expanded": "false", "aria-controls": "reSubjectPick",
+      onclick: () => { reSubOpen = !reSubOpen; stReSubDraw(); if (reSubOpen) $("reSubjectPick").scrollIntoView({ block: "nearest", behavior: reduceMotion.matches ? "auto" : "smooth" }); } });
+    stReSubPill(pill);
+    return [el("label", { class: "flabel", id: "reSubjectLabel", for: "reSubjectPill" }, "科目"),
+      el("div", { class: "ffield" }, el("input", { type: "hidden", id: "reSubjectV", value: reSubject }), pill),
+      el("div", { class: "wo-pick st-sub-pick", id: "reSubjectPick", hidden: true })];
+  }
+  function stReSubPill(pill = $("reSubjectPill")) {
+    if (!pill) return;
+    const cur = reSubList.find((s) => s.id === reSubject), name = cur ? cur.name : "なし";
+    pill.replaceChildren(...(cur ? [el("span", { class: "st-sub-dot", style: subjectStyle(cur), "aria-hidden": "true" })] : []), el("span", {}, name));
+    pill.setAttribute("aria-label", `科目、${name}`);
+    pill.setAttribute("aria-expanded", String(reSubOpen));
+  }
+  // its wheel, drawn as it opens (and as the one picked changes from elsewhere); a turn of its own is not drawn again
+  function stReSubDraw() {
+    const p = $("reSubjectPick");
+    if (!p) return;
+    stReSubPill();
+    if (!reSubOpen) { p.hidden = true; p.replaceChildren(); return; }
+    p.hidden = false;
+    const ids = ["", ...reSubList.map((s) => s.id)], names = ["なし", ...reSubList.map((s) => s.name)];
+    const col = wheelCol(ids.map((_, i) => i), Math.max(0, ids.indexOf(reSubject)), { label: "科目", idBase: "reSubW", show: (i) => names[i], loop: false,
+      onTake: (j) => stReSubPick(ids[j]) });
+    p.replaceChildren(el("div", { class: "wheel", role: "group", "aria-label": "科目" }, el("div", { class: "wheel-band" }), col));
+    col.place(); // laid out by now (the box is shown), so it stops on its row
+  }
+  function stReSubPick(v) {
+    reSubject = v;
+    const f = $("reSubjectV");
+    if (f) f.value = v;
+    stReSubPill();
   }
   // one to pick and none picked (the user's call, 2026-12-19): said, and the menu in focus
   function stReMatMissing() {
@@ -20221,12 +20262,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     study: {
       store: study, title: "勉強を編集",
       fields: (x) => {
-        reSubject = subjectOf(x)?.id || "";
-        // with none made yet there is nothing to pick, so no row; (⑩) those put away are left out, but for this one's own
+        reSubject = subjectOf(x)?.id || ""; reSubOpen = false;
+        // with none made yet there is nothing to pick, so no row; (⑩) those put away are left out, but for this one's own.
+        // On a wheel under a capsule, as the page's form has it (the user's call, 2026-12-19: they were chips here)
         const subs = sortedSubjects().filter((s) => !s.shelved || s.id === reSubject);
         return [
-          subs.length ? [el("span", { class: "flabel", id: "reSubjectLabel" }, "科目"),
-            el("div", { class: "ffield" }, tagPicker(subs, null, "", "reSubject", reSubject, (v) => { reSubject = v; }, "reSubjectLabel", subjectStyle))] : null,
+          subs.length ? stReSubRows(subs) : null,
           recRow("時間", recNum("reMin", x.minutes, { min: 1, max: 1440, inputmode: "numeric", required: true }), { unit: "分" }),
           stReMatRows(x), // (⑨ its 教材 and how far)
           recRow("メモ", recNote(x.note), { opt: true }),
@@ -24871,7 +24912,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 23:26"; // 2bc46244 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 23:55"; // 90282646 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -58603,13 +58644,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // what's kept, in a field unseen: the one picked (one typed before: kept as it is, till another or なし is picked)
     const f = el("input", { type: "hidden", id: "rtiEmoji", value: rt4EmojiKept(r) });
     const k = (e) => String(e || "").replace(/\uFE0F/g, "");
-    const picks = [...RT4_EMOJI.map((e) => el("button", { type: "button", class: "rt4-emoji-pick", "data-e": e, "aria-label": `絵文字 ${RT4_ICONS[e][1]}` }, rt4Icon(e, 20))),
+    const picks = [...RT4_EMOJI.map((e) => el("button", { type: "button", class: "rt4-emoji-pick", "data-e": e, "aria-label": `アイコン ${RT4_ICONS[e][1]}` }, rt4Icon(e, 20))),
       el("button", { type: "button", class: "rt4-emoji-pick none", "data-e": "" }, "なし")];
     // the one picked, marked (なし while none of the few is)
     const show = () => { const now = rt4IconOf(rt4Grapheme(f.value)) ? k(rt4Grapheme(f.value)) : ""; for (const b of picks) b.setAttribute("aria-pressed", String(k(b.dataset.e) === now)); };
     for (const b of picks) b.addEventListener("click", () => { f.value = b.dataset.e; show(); });
     show();
-    const row = recRow("絵文字", el("div", { class: "rt4-emoji-picks", role: "group", "aria-labelledby": "rtiEmojiLabel" }, f, picks), { opt: true, below: true });
+    // (its name 「アイコン」, and each pick read as アイコン: 「絵文字」 till the user's call, 2026-12-19, 「151,152,153をお願い」)
+    const row = recRow("アイコン", el("div", { class: "rt4-emoji-picks", role: "group", "aria-labelledby": "rtiEmojiLabel" }, f, picks), { opt: true, below: true });
     row[0].removeAttribute("for"); row[0].id = "rtiEmojiLabel";
     return row;
   }
