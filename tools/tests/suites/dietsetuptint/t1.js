@@ -50,7 +50,7 @@ async function device(b, o = {}) {
   ok(!!g?.run && g.run.pl === "12px" && g.run.pr === "16px", "1. 月の目標を決める: 12 px before its ＋, 16 px after, as it was", g?.run);
   // 2. pressed: the settings at the field; with Enter the same; 記録する: からだ's weight field
   await p.locator('#dt19Setup button[aria-label="目標の期限へ"]').click(); await wait(p, 700);
-  ok(await p.evaluate(() => document.activeElement?.id) === "wtBy", "2. 目標の期限 pressed: the settings at it", await p.evaluate(() => document.activeElement?.id));
+  ok(await p.evaluate(() => document.activeElement?.id) === "wtByPill", "2. 目標の期限 pressed: the settings at it", await p.evaluate(() => document.activeElement?.id));
   await p.locator("#sheetDone").click(); await wait(p, 700);
   await p.locator('#dt19Setup button[aria-label="目標体重へ"]').focus(); await p.keyboard.press("Enter"); await wait(p, 700);
   ok(await p.evaluate(() => document.activeElement?.id) === "wtTarget", "2. 目標体重 with Enter: the settings at it", await p.evaluate(() => document.activeElement?.id));

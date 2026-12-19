@@ -5362,6 +5362,13 @@ ul.list > li.btn-row { padding: 0; }
 /* its label level with the capsule (36px tall, not a field's 44px), はずす under them */
 #dt4StartForm > .flabel { padding-top: 6px; }
 @container (max-width: 19.5em) { #dt4StartForm > .flabel { padding-top: 0; } }
+/* 目標の期限 on the same wheels (the user's call, 2026-12-19), its label level with its capsule; 期限なしにする under them */
+#wtByPick .wheel { gap: 8px; }
+#wtByPick .wheel-col { width: 5.6em; }
+#wtByPick .wheel-col.months, #wtByPick .wheel-col.days { width: 4.2em; }
+#wtTargetForm > .flabel[for="wtByPill"] { padding-top: 6px; }
+@container (max-width: 19.5em) { #wtTargetForm > .flabel[for="wtByPill"] { padding-top: 0; } }
+.wt-by-acts { display: flex; margin-top: 8px; }
 .wo-wheel-unit { position: relative; padding: 0 4px; font-size: 17px; font-weight: 600; color: var(--accent); white-space: nowrap; }
 /* (.wo-balance: ⑩ 食事 − 運動, taken out 2026-12-17; the line kept hidden) */
 /* ⑧ the month's runs */
@@ -9373,9 +9380,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           <label class="flabel" for="wtTarget">目標体重<span class="sr-only">（kg）</span></label>
           <div class="ffield"><input type="number" id="wtTarget" step="0.1" min="20" max="300" placeholder="未設定" inputmode="decimal"><span class="unit">kg</span><button class="btn ghost sm" type="submit">保存</button></div>
           <!-- ②⑧ by when (the user's call, 2026-11-10): the pace a week it takes and a day's 摂取カロリー for it; kept as it is
-               picked (no 保存: the picker has no return key) -->
-          <label class="flabel" for="wtBy">目標の期限</label>
-          <div class="ffield"><input type="date" id="wtBy"></div>
+               picked (no 保存: the picker has no return key). On wheels as ダイエットを始めた日 (the user's call, 2026-12-19:
+               the pending 修正案 145): a grey capsule saying the day, its year, month and day on wheels under it at a press;
+               the field hidden, still the setting's -->
+          <label class="flabel" for="wtByPill">目標の期限</label>
+          <div class="ffield below"><input type="date" id="wtBy" hidden><button type="button" class="when-pill" id="wtByPill" aria-expanded="false" aria-controls="wtByPick">未設定</button></div>
+          <div class="wo-pick" id="wtByPick" hidden></div>
           <!-- 目標体脂肪率 under it (the user's call), a line on 体脂肪率's plot as 目標体重 is on 体重's -->
           <label class="flabel" for="fatTarget">目標体脂肪率<span class="sr-only">（%）</span></label>
           <div class="ffield"><input type="number" id="fatTarget" step="0.1" min="1" max="70" placeholder="未設定" inputmode="decimal"><span class="unit">%</span><button class="btn ghost sm" type="submit">保存</button></div>
@@ -15518,7 +15528,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     renderPal(); // (活動レベル)
     syncWtCalc();
     syncWtSizes(entry, wtTyped.body);
-    if (document.activeElement !== $("wtBy")) $("wtBy").value = wtBy(); // (no min: one gone by would stop the form's 保存)
+    $("wtBy").value = wtBy(); // (no min: one gone by would stop the form's 保存)
+    syncWtByPill(); // (its capsule and wheels, 2026-12-19)
 
     // stats
     const all = sortedWeights();
@@ -15964,7 +15975,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       rows.push(row(`目標 ${fmtKg(fc.target)} kg`, fc.reached ? "達成" : targetText(fc.cur, fc.target),
         fc.reached ? "目標を達成しています。" : !fc.pace ? null // (「1週間以上のあいだに4回ほど記録すると、届く日の予想が出ます。」: taken out at the user's call, 2026-11-30, tools/REMOVED.md)
           : fc.when ? phrases([`${p}なら`, `${fmtWhen(fc.when)}ごろに届きます。`], " ") : fc.far ? `${p}だと、3年以上かかります。` : `${p}では、目標に近づいていません。`,
-        !fc.by ? el("p", { class: "sub" }, setLink("期限を決める", "wtBy"), "と、1週間に必要なペースと1日の摂取カロリーが出ます。")
+        !fc.by ? el("p", { class: "sub" }, setLink("期限を決める", "wtByPill"), "と、1週間に必要なペースと1日の摂取カロリーが出ます。")
           : fc.reached ? null : fc.daysLeft <= 0 ? `期限（${fmtWhen(fc.by)}）を過ぎています。` : null));
       if (fc.by && !fc.reached && fc.daysLeft > 0) {
         const ok = fc.toward && Math.abs(fc.pace.perWeek) >= Math.abs(fc.need);
@@ -18812,7 +18823,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (scope === "routine") { renderRtOrder(); renderRtRemind(); renderRt2Settings(); renderRt3Settings(); renderRt4Settings(); renderRt5Settings(); renderRt6Settings(); } // ルーティーン's order (④), its お知らせ (⑥), (その2 ⑧) できた項目を下へ and (その3) ⑨ 週のまとめ, ② お休みの予定
     if (scope === "workout") renderWoSettings(); // 運動's month's goal (⑧) and rest (⑨)
     if (scope === "meal") renderMealSettings(); // 食事's 目安 and protein goal (⑤)
-    if (scope === "weight") { dt4StartOpen = false; syncDt4StartPill(); } // (はじめた日's wheels shut as the gear opens, 2026-12-08)
+    if (scope === "weight") { dt4StartOpen = false; syncDt4StartPill(); wtByShut(); } // (はじめた日's wheels shut as the gear opens, 2026-12-08; 目標の期限's, 2026-12-19)
     if (scope === "goal") renderGoalSettings(); // 目標's 設定 (⑤ 見直しのお知らせ: taken out, 2026-12-09)
     if (scope === "journal") renderJnSettings(); // (日記 ③; その6 ⑩ taken out 2026-12-19, その3 ⑧ and その5 ⑧⑥ 2026-11-24, その3 ⑤ 2026-12-13)
     if (scope === "todo") { renderTd9Settings(); renderTdMorning(); renderTdEvening(); renderTdBadge(); if (todoSix) renderTd6Quiet(); if (todoEight) renderTd8Settings(); } // (ToDo その2 ① 朝のまとめのお知らせ, その3 ③④)
@@ -24843,7 +24854,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 22:49"; // 36fad216 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 23:05"; // a7e62616 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -36052,7 +36063,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // at the page's foot, under the list (#tdFocusCard; over it till the user's call, 2026-12-09): in the list, きょうやる's
   // card (pick them, or how far they have got and きょうやるだけ表示); under きょうやるだけ, the same, under today's (the day,
-  // how far, 選び直す, すべてのToDoに戻る; its きょうの時間割 taken out at the user's call, 2026-12-18). (Those left from a day
+  // how far, 選び直す, すべてのToDoに戻る; its きょうの時間割 taken out at the user's call, 2026-12-18). きょうやるだけ表示 (filled
+  // green), 選び直す and きょうやるを選ぶ under きょうやるだけ (grey) and its きょうやるを選ぶ with none picked (filled green): light
+  // green capsules as 案B (the user's call, 2026-12-19: the pending 修正案 144; 選び直す beside きょうやるだけ表示 kept as words).
+  // (Those left from a day
   // before, offered again in it with その3 ①'s きょうも入れる・入れない: taken out at the user's call, 2026-11-25)
   function renderTdFocus(looking) {
     const box = $("tdFocusCard"), sec = $("sec-todo");
@@ -36070,7 +36084,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("p", { class: "td-fc-text" }, when),
         st.n ? bar() : null, // (その9 ⑥ 終わる時刻: taken off 2026-11-23)
         st.n && !st.left ? el("p", { class: "td-fc-done", role: "status" }, "きょうやるを、ぜんぶ終えました！") : null,
-        el("div", { class: "td-fc-acts" }, pickBtn(st.n ? "選び直す" : "きょうやるを選ぶ", "chip-btn"))); // (きょうの時間割: gone, 2026-12-18)
+        el("div", { class: "td-fc-acts" }, pickBtn(st.n ? "選び直す" : "きょうやるを選ぶ", "btn tint"))); // (きょうの時間割: gone, 2026-12-18; a light green capsule, 2026-12-19)
       box.hidden = false;
       return;
     }
@@ -36091,13 +36105,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // user's call)
     setChildren(box, head(el("span", { class: "td-fc-n" }, `${st.done}/${st.n}`)), bar(),
       st.left ? null : el("p", { class: "td-fc-text" }, "きょうやるを、ぜんぶ終えました！"),
-      el("div", { class: "td-fc-acts" }, el("button", { type: "button", class: "btn sm", onclick: () => setTdFocus(true) }, "きょうやるだけ表示"), pickBtn("選び直す", "link-btn")));
+      el("div", { class: "td-fc-acts" }, el("button", { type: "button", class: "btn tint", onclick: () => setTdFocus(true) }, "きょうやるだけ表示"), pickBtn("選び直す", "link-btn")));
     box.hidden = false;
   }
   // under きょうやるだけ, with none picked
   function tdFocusEmpty() {
     // (its words, 「きょうやるToDoは、まだありません。」: taken out at the user's call, 2026-12-17, tools/REMOVED.md; its button kept)
-    return [el("span", { class: "td-fc-empty-acts" }, el("button", { type: "button", class: "btn sm", "aria-haspopup": "dialog", onclick: (ev) => openTdPanel("pick", ev.detail === 0) }, "きょうやるを選ぶ"))];
+    return [el("span", { class: "td-fc-empty-acts" }, el("button", { type: "button", class: "btn tint", "aria-haspopup": "dialog", onclick: (ev) => openTdPanel("pick", ev.detail === 0) }, "きょうやるを選ぶ"))];
   }
 
   // きょうやるを選ぶ: everything still to do (not 待ち nor あとで), under its 期限 as in the list, each pressed in or out of
@@ -51868,6 +51882,63 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (v !== dt4Start()) act(() => settings.set("dietStart", { date: v, updatedAt: Date.now() }));
   });
 
+  // 目標の期限 on wheels (the user's call, 2026-12-19: the pending 修正案 145), as ダイエットを始めた日's: in place of its
+  // field, a grey capsule saying the day (2027/03/31; 未設定 till one is set) that opens the year, the month and the day on
+  // wheels under its row and shuts them at another press. Any day, as the field took (this year's to ten years on, and the
+  // one set if earlier); 2月30日 goes to the month's last, those days paler. A turn that comes to rest puts the day in the
+  // field (hidden, still the setting's: saved at its change, as before); with none set they start at today, nothing set by
+  // opening them. 期限なしにする under them while one is set (the field could be emptied before). Open or shut kept on the
+  // capsule's aria-expanded
+  function syncWtByPill() {
+    const v = $("wtBy").value, pill = $("wtByPill"), p = $("wtByPick"), words = v ? v.replaceAll("-", "/") : "未設定";
+    pill.textContent = words;
+    pill.setAttribute("aria-label", `目標の期限、${words}`);
+    if (pill.getAttribute("aria-expanded") !== "true") { if (!p.hidden) { p.hidden = true; p.replaceChildren(); delete p.dataset.v; } return; }
+    p.hidden = false;
+    if (p.dataset.v !== v) drawWtByWheels(p);
+    const clear = p.querySelector(".wt-by-clear");
+    if (clear) clear.hidden = !v;
+  }
+  function wtByShut() { $("wtByPill").setAttribute("aria-expanded", "false"); syncWtByPill(); }
+  function drawWtByWheels(p) {
+    const f = $("wtBy"), v = isDay(f.value) ? f.value : todayKey, [y0, m0, d0] = v.split("-").map(Number);
+    const now = Number(todayKey.slice(0, 4)), from = Math.min(now, y0), to = Math.max(now + 10, y0);
+    const years = Array.from({ length: to - from + 1 }, (_, i) => from + i), months = Array.from({ length: 12 }, (_, i) => i + 1), days = Array.from({ length: 31 }, (_, i) => i + 1);
+    const at = [y0, m0, d0];
+    // the days past the month's last, paler
+    const pale = () => { const last = daysInMonth(`${at[0]}-${pad(at[1])}`); [...cols[2].children].forEach((it, i) => it.classList.toggle("off", (i % 31) + 1 > last)); };
+    // a wheel come to rest: the day it makes (2月30日 back to the month's last, its wheel turned back), in the field
+    const settle = () => {
+      const [y, m, d] = at, d1 = Math.min(d, daysInMonth(`${y}-${pad(m)}`)), day = `${y}-${pad(m)}-${pad(d1)}`;
+      at[2] = d1;
+      if (d1 !== d) cols[2].turn(d1 - 1);
+      pale();
+      p.dataset.v = day; // (its own turn: not drawn again for it)
+      if (f.value !== day) { f.value = day; f.dispatchEvent(new Event("change", { bubbles: true })); }
+      clear.hidden = false;
+    };
+    const cols = [wheelCol(years, years.indexOf(y0), { label: "年", idBase: "wtByY", show: (y) => `${y}年`, loop: false, onTake: (j) => { at[0] = years[j]; settle(); } }),
+      wheelCol(months, m0 - 1, { label: "月", idBase: "wtByM", show: (m) => `${m}月`, cls: "months", onTake: (j) => { at[1] = months[j]; settle(); } }),
+      wheelCol(days, d0 - 1, { label: "日", idBase: "wtByD", show: (d) => `${d}日`, cls: "days", onTake: (j) => { at[2] = days[j]; settle(); } })];
+    // (shut first, then the day taken away: the wheels not drawn again for the empty field, as the page draws itself again,
+    // so no wheel taken off at once has a late turn to give)
+    const clear = el("button", { type: "button", class: "btn tint wt-by-clear", onclick: () => {
+      wtByShut();
+      f.value = ""; f.dispatchEvent(new Event("change", { bubbles: true }));
+      $("wtByPill").focus();
+    } }, "期限なしにする");
+    clear.hidden = !f.value;
+    p.dataset.v = f.value;
+    p.replaceChildren(el("div", { class: "wheel", role: "group", "aria-label": "目標の期限" }, el("div", { class: "wheel-band" }), cols), el("div", { class: "wt-by-acts" }, clear));
+    pale();
+    for (const col of cols) col.place(); // laid out by now (the box is shown), so each stops on its row
+  }
+  $("wtByPill").addEventListener("click", () => {
+    const pill = $("wtByPill"), open = pill.getAttribute("aria-expanded") !== "true";
+    pill.setAttribute("aria-expanded", String(open)); syncWtByPill();
+    if (open) $("wtByPick").scrollIntoView({ block: "nearest", behavior: reduceMotion.matches ? "auto" : "smooth" });
+  });
+
   // ⑩ the weight 目標体脂肪率 comes to while the 除脂肪体重 stays as it is (the latest record with a 体脂肪率). A row of 目標
   // までの見通し (row: its own maker). (Its words 「いまの除脂肪体重 ○ kg（○の記録）のまま、体脂肪率が ○% になる体重です。」 and
   // 「目標体重（○ kg）より ○ kg 重め（軽め）です。」 with the press 「目標体重にする」: taken out at the user's call, 2026-12-08,
@@ -54555,7 +54626,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function dt19Setup() {
     const go = (part, id) => () => { setDietPart(part); window.scrollTo(0, 0); updateBar(); setTimeout(() => { const f = $(id); if (f) { f.scrollIntoView({ block: "center" }); f.focus(); } }, 60); };
     const set = (scope, id) => (ev) => openSettings(ev.detail === 0, scope, $(id));
-    return [["身長・年齢・性別", profileReady(), set("weight", "bodyHeight"), "基礎代謝などの計算に使います"], ["目標体重", wtTarget() > 0, set("weight", "wtTarget"), null], ["目標の期限", !!wtBy(), set("weight", "wtBy"), null],
+    return [["身長・年齢・性別", profileReady(), set("weight", "bodyHeight"), "基礎代謝などの計算に使います"], ["目標体重", wtTarget() > 0, set("weight", "wtTarget"), null], ["目標の期限", !!wtBy(), set("weight", "wtByPill"), null],
       ["食事の目安（1日の kcal）", !!settings.get("kcalGoal"), set("meal", "kcalGoal"), null], ["体重をはじめて記録", weights.items.some((r) => num(r.kg) > 0), go("weight", "wtInput"), null]];
   }
   function renderDt19Setup() {

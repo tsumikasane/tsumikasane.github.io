@@ -91,7 +91,7 @@ const avg7 = (d) => { const xs = ws.filter((w) => w.id <= d && w.id >= D.addDays
   ok(/^はじめにやること 4 \/ 5 ✓ 身長・年齢・性別 できました ✓ 目標体重 できました 目標の期限 決める ✓ 食事の目安（1日の kcal） できました ✓ 体重をはじめて記録 できました/.test(r) && !/食事をはじめて記録|運動をはじめて記録/.test(r)
     && JSON.stringify(await W(p, "setup")) === JSON.stringify([["身長・年齢・性別", true], ["目標体重", true], ["目標の期限", false], ["食事の目安（1日の kcal）", true], ["体重をはじめて記録", true]]), "⑧ the steps", r);
   await p.click('#dt19Setup button[aria-label="目標の期限へ"]'); await p.waitForTimeout(500);
-  ok(await p.evaluate(() => document.activeElement?.id === "wtBy"), "⑧ to the 期限", await p.evaluate(() => document.activeElement?.id));
+  ok(await p.evaluate(() => document.activeElement?.id === "wtByPill"), "⑧ to the 期限", await p.evaluate(() => document.activeElement?.id));
   await p.keyboard.press("Escape"); await p.waitForTimeout(400);
   await p.click('#dt19Setup button:has-text("とじる")'); await p.waitForTimeout(400);
   ok((await setting(p, "dietSetup"))?.closed === true && !(await p.isVisible("#dt19Setup")), "⑧ closed");

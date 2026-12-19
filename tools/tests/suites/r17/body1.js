@@ -98,7 +98,7 @@ const fmtN = (n) => n.toLocaleString("en-US");
   await p.locator("#wtSettings").click(); await p.waitForTimeout(500);
   // ⑥ 測り忘れのお知らせ: in つみかさね's 毎日の記録のお知らせ since 2026-11-23 (the user's call; suites/recremind): none here
   ok(!(await p.$("#wtRemindForm, #wtRemindOn, #wtRemindAt")) && !(await txt(p, "#bodyGroup")).includes("測り忘れのお知らせ"), "⑥ (in 毎日の記録のお知らせ) no 測り忘れのお知らせ here");
-  await p.fill("#wtBy", "2027-01-31"); await p.locator("#wtBy").dispatchEvent("change"); await p.waitForTimeout(200);
+  await p.evaluate(() => { const f = document.getElementById("wtBy"); f.value = "2027-01-31"; f.dispatchEvent(new Event("change", { bubbles: true })); }); // (its date field kept hidden under the wheels since 2026-12-19) await p.waitForTimeout(200);
   let set = await ls(p, "settings");
   ok(set.find((x) => x.id === "weightBy")?.date === "2027-01-31", "②⑧ the 期限 kept", set.find((x) => x.id === "weightBy"));
   await p.locator("#sheetDone").click(); await p.waitForTimeout(500);
