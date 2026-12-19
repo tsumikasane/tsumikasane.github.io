@@ -66,10 +66,11 @@ const gone = (s) => !/に出ると間に合います|休憩 \d+ 分|分ごとに
   ok(!c.text.includes("に出ると間に合います") && !c.go.length, "66. no 「16:20 に出ると間に合います（通勤 30 分・10 分前に着く）」", c);
   // 67. no 「休憩 60 分・仮のシフト」, no line for it
   ok(!c.sub.length && !/休憩|仮のシフト/.test(c.text), "67. no 「休憩 60 分・仮のシフト」, no line", c);
-  // kept: 家に着くのは 22:30 ごろ; まだ仮のシフト with 確定にする; the rest and 仮 as saved; the job's 通勤 and 10 分前
+  // kept: 家に着くのは 22:30 ごろ; the 仮 in 給料の見込み with ぜんぶ確定にする (まだ仮のシフト's card: taken out at the user's call,
+  // 2026-12-19, baitopassgone); the rest and 仮 as saved; the job's 通勤 and 10 分前
   ok(c.home === "家に着くのは 22:30 ごろ", "67. kept: 家に着くのは 22:30 ごろ", c.home);
-  const tent = await txt(p, "#bt16Tent");
-  ok(tent.startsWith("まだ仮のシフト（1）") && tent.includes("12/20") && tent.includes("確定にする"), "67. kept: まだ仮のシフト（1） with 確定にする", tent);
+  const tent = await txt(p, "#jobSum .bt6-tent");
+  ok(!(await p.$("#bt16Tent")) && tent.includes("仮のシフト 1 回をふくみます") && tent.includes("ぜんぶ確定にする"), "67. kept: 仮のシフト 1 回 in 給料の見込み with ぜんぶ確定にする (まだ仮のシフト's card: taken out 2026-12-19)", tent);
   const n1 = (await ls(p, "shifts")).find((x) => x.id === "n1");
   ok(n1 && n1.rest === 60 && n1.tentative === true, "67. kept: the shift's 休憩 60 and 仮, as saved", n1);
   const j1 = (await ls(p, "settings")).find((x) => x.id === "jobs").items[0];

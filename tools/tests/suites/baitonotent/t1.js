@@ -9,6 +9,8 @@
 // (2026-12-12: 家を出る時刻と、前の晩のお知らせ taken out too, at the user's call: 給料日のお知らせ the last in バイトの設定, nothing under it; the other setting changed is 給料日のお知らせ's お知らせ now.)
 // (2026-12-12: 給料日のお知らせ taken out too, at the user's call: 月の目標 the last in バイトの設定, nothing under it; the other setting changed is 出勤前のお知らせ's お知らせ now.)
 // (2026-12-12: 出勤前のお知らせ taken out too, at the user's call: the other setting changed is 1週間の上限's 上限 (typed 25) now.)
+// (2026-12-19: the まだ仮のシフト card taken out too, at the user's call (「78をお願い」, baitopassgone): none on the page; the 仮
+// kept, made 確定 from 給料の見込み's ぜんぶ確定にする instead.)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -49,8 +51,8 @@ const look = (p) => p.evaluate(() => {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. the まだ仮のシフト card on the page, as before
-  ok((await txt(p, "#bt16Tent")) === "まだ仮のシフト（1） 11/28（土） 17:00〜22:00 確定にする", "1. the まだ仮のシフト card kept", await txt(p, "#bt16Tent"));
+  // 1. the まだ仮のシフト card on the page: taken out, 2026-12-19 (baitopassgone); 給料の見込み's 仮のシフト 1 回 kept
+  ok(!(await p.$("#bt16Tent")) && !(await txt(p, "#moneyJob")).includes("まだ仮のシフト") && (await txt(p, "#jobSum .bt6-tent")).includes("仮のシフト 1 回をふくみます"), "1. no まだ仮のシフト card (taken out 2026-12-19); 給料の見込み's kept", await txt(p, "#jobSum .bt6-tent"));
   // 2. バイトの設定: no 仮のシフトのたしかめ, no gap where it was
   await p.click("#moneySettings"); await wait(p, 600);
   const s2 = await look(p);
@@ -62,10 +64,10 @@ const look = (p) => p.evaluate(() => {
   const w3 = await setting(p, "bt3"), s3 = await setting(p, "bt16");
   ok(w3 && w3.weekMax === 25 && JSON.stringify(w3) !== JSON.stringify(w0) && s3 && s3.tentChk === true && JSON.stringify(s3.hide) === "[]", "3. settings saved again: tentChk stays saved", { w0, w3, s3 });
   await p.keyboard.press("Escape"); await wait(p, 500);
-  // 4. 確定にする, as before
-  await p.click('#bt16Tent li[data-shift="t1"] .btn'); await wait(p, 500);
+  // 4. 確定 from 給料の見込み's ぜんぶ確定にする (the card's 確定にする: gone with it, 2026-12-19)
+  await p.click("#jobSum .bt6-tent .link-btn"); await wait(p, 500);
   const t1 = (await ls(p, "shifts")).find((x) => x.id === "t1");
-  ok(t1 && !t1.tentative && (await p.isHidden("#bt16Tent")), "4. 確定にする: made 確定, the card gone", t1);
+  ok(t1 && !t1.tentative && !(await p.$("#jobSum .bt6-tent")), "4. ぜんぶ確定にする: made 確定, its line gone", t1);
   ok(!p.errs.length && !p.real.length, "4. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 

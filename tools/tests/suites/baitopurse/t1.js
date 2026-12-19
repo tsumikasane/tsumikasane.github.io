@@ -33,9 +33,10 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   const gone = await p.evaluate(() => ({ card: document.querySelectorAll("#bt15Purse, .bt15-purse-card, .bt15-purse").length, shown: !document.getElementById("moneyJob").hidden,
     text: (document.getElementById("moneyJob").innerText.match(/やりくり|使えます|足りません|からの収入|からの支出|家計簿の収入と支出で数えています/) || [null])[0] }));
   ok(gone.shown && !gone.card && !gone.text, "1. バイト: no 次の給料日までのやりくり (its card, 1日あたり, 収入・支出・のこり, its words)", gone);
-  // 2. まだ仮のシフト, 定期券の期限, シフト希望を出したか right after 次のバイト, as they were after やりくり
-  const order = await p.evaluate(() => { const ids = [...document.getElementById("bt3Next").parentElement.children].map((e) => e.id), i = ids.indexOf("bt3Next"); return ids.slice(i - 1, i + 4); });
-  ok(JSON.stringify(order) === JSON.stringify(["bt17Anniv", "bt3Next", "bt16Tent", "bt16Pass", "bt16Asked"]), "2. 次のバイト, then まだ仮のシフト・定期券の期限・シフト希望を出したか (in a row)", order);
+  // 2. シフト希望を出したか right after 次のバイト, as it was after やりくり (まだ仮のシフト and 定期券の期限 before it: taken out at
+  // the user's call, 2026-12-19, baitopassgone)
+  const order = await p.evaluate(() => { const ids = [...document.getElementById("bt3Next").parentElement.children].map((e) => e.id), i = ids.indexOf("bt3Next"); return ids.slice(i - 1, i + 2); });
+  ok(JSON.stringify(order) === JSON.stringify(["bt17Anniv", "bt3Next", "bt16Asked"]), "2. 次のバイト, then シフト希望を出したか (まだ仮のシフト・定期券の期限: taken out 2026-12-19)", order);
   // 3. the month's 見込み kept (its 回・時間・給料日 line under the amount: taken out at the user's call, 2026-11-30)
   const sum = await p.evaluate(() => document.getElementById("jobSum").innerText.replace(/\s+/g, " "));
   ok(sum.includes("11月分") && sum.includes("の見込み") && sum.includes("15,000") && !sum.includes("給料日 12月25日"), "3. 11月分の見込み 15,000 円 kept", sum.slice(0, 120));

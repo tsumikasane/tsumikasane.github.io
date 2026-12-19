@@ -9,6 +9,8 @@
 // (2026-12-12: 家を出る時刻と、前の晩のお知らせ taken out too, at the user's call: 給料日のお知らせ the last in バイトの設定, nothing under it; the other setting changed is 給料日のお知らせ's お知らせ now.)
 // (2026-12-12: 給料日のお知らせ taken out too, at the user's call: 月の目標 the last in バイトの設定, nothing under it; the other setting changed is 出勤前のお知らせ's お知らせ now.)
 // (2026-12-12: 出勤前のお知らせ taken out too, at the user's call: the other setting changed is 1週間の上限's 上限 (typed 25) now.)
+// (2026-12-19: the 定期券の期限 card and the job's 定期券の期限 field taken out too, at the user's call (「77をお願い」, baitopassgone):
+// none on the page, none in バイト先の設定; the 期限 kept as saved.)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -47,17 +49,17 @@ const look = (p) => p.evaluate(() => {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. the 定期券の期限 card on the page, as before
-  const card = await p.evaluate(() => document.getElementById("bt16Pass")?.innerText.replace(/\s+/g, " ").trim());
-  ok(card === "定期券の期限 定期券は 11月28日（土）まで（あと 2 日） 買いかえたら、バイト先の設定で次の期限を入れます。", "1. the 定期券の期限 card kept", card);
+  // 1. the 定期券の期限 card on the page: taken out, 2026-12-19 (baitopassgone)
+  const card = await p.evaluate(() => [!!document.getElementById("bt16Pass"), document.getElementById("moneyJob").innerText.includes("定期券")]);
+  ok(JSON.stringify(card) === "[false,false]", "1. no 定期券の期限 card (taken out 2026-12-19)", card);
   // 2. バイトの設定: no 定期券の期限のお知らせ, no gap where it was
   await p.click("#moneySettings"); await wait(p, 600);
   const s2 = await look(p);
   ok(s2.open && !s2.ids.length && !s2.head && !s2.words, "2. no 定期券の期限のお知らせ (heading, switch, words)", s2);
   ok(s2.next && s2.tentWords && s2.gap !== null && s2.other !== null && Math.abs(s2.gap - s2.other) <= 1, "2. 月の目標, the last: nothing under it (週のはじめのお知らせ's words till it was taken out, 2026-12-12)", s2);
-  // 3. a job's 定期券の期限 kept in バイト先の設定
-  const pass = await p.evaluate(() => document.querySelector('#jobForms [data-job="j1"] [data-f="pass"]')?.value);
-  ok(pass === "2026-11-28", "3. 定期券の期限 kept in バイト先の設定", pass);
+  // 3. a job's 定期券の期限 in バイト先の設定: the field taken out, 2026-12-19 (baitopassgone); the 期限 kept as saved
+  const pass = await p.evaluate(() => [!!document.querySelector('#jobForms [data-f="pass"]'), document.getElementById("jobForms").innerText.includes("定期券")]);
+  ok(JSON.stringify(pass) === "[false,false]" && (await setting(p, "jobs")).items[0].pass === "2026-11-28", "3. no 定期券の期限 field (taken out 2026-12-19); the 期限 kept as saved", pass);
   // 4. settings saved again (1週間の上限's 上限 typed (出勤前のお知らせ's お知らせ till it was taken out, 2026-12-12) (家を出る時刻と、前の晩のお知らせ's 前の晩 till 2026-12-12; 週のはじめのお知らせ till it was taken out, 2026-12-12); a card put away, till カードを選ぶ was taken out, 2026-12-12): passChk stays saved on
   const w0 = await setting(p, "bt3");
   await setWeek(p, 25); await wait(p, 500);

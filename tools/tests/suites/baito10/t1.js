@@ -19,11 +19,12 @@ const block = (p, name) => p.evaluate((name) => [...document.querySelectorAll("#
   // ⑥ 次の給料日 (カフェ's 10月分 on 11/25, 配達's 11月分 on 12/10, each 「11月25日（水）（あと 9 日） カフェ：約 10,600 円（10月分）」):
   // taken out at the user's call (2026-11-27, tools/REMOVED.md): no card, no words of it; the cards that came after it (次の
   // 給料日までのやりくり, …) right after 次のバイト, in the order they had (やりくり itself taken out, 2026-11-30: まだ仮のシフト
-  // and the rest right after 次のバイト)
+  // and the rest right after 次のバイト; まだ仮のシフト and 定期券の期限 themselves taken out at the user's call, 2026-12-19,
+  // baitopassgone: シフト希望 right after 次のバイト)
   const job6 = await txt(p, "#moneyJob");
-  const order6 = await p.evaluate(() => { const ids = [...document.getElementById("bt3Next").parentElement.children].map((e) => e.id), i = ids.indexOf("bt3Next"); return ids.slice(i, i + 6); });
+  const order6 = await p.evaluate(() => { const ids = [...document.getElementById("bt3Next").parentElement.children].map((e) => e.id), i = ids.indexOf("bt3Next"); return ids.slice(i, i + 4); });
   ok(!(await p.$("#bt10Next")) && !(await p.$(".bt10-next")) && !/次の給料日(?!まで)|（10月分）|（あと 9 日） カフェ/.test(job6) && (await p.isVisible("#bt3Next")) && (await txt(p, "#bt3Next")).startsWith("いまはバイトの時間です")
-    && JSON.stringify(order6) === JSON.stringify(["bt3Next", "bt16Tent", "bt16Pass", "bt16Asked", "bt14Left", "jobSum"]),
+    && JSON.stringify(order6) === JSON.stringify(["bt3Next", "bt16Asked", "bt14Left", "jobSum"]),
     "⑥ 次の給料日 gone; after 次のバイト as before", [job6.match(/次の給料日(?!まで)|（10月分）|（あと 9 日） カフェ/)?.[0], order6]);
   // ② いっしょに入った人 (the card 「いっしょに入った人（この3か月） 田中 3 回・佐藤 1 回」): taken out at the user's call,
   // 2026-12-19 (「76をお願い」, tools/REMOVED.md, baitomapswapgone): gone, the names on the shifts kept

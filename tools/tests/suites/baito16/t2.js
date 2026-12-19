@@ -27,15 +27,16 @@ async function putBack(p, kept) {
   const p = await phone(b, at("12:00", today));
   await seed(p, DATA, "money");
   await p.evaluate((P) => localStorage.setItem(P + "moneyPart", "job"), P); await p.reload(); await p.waitForTimeout(900);
-  // ② 11/23 確定 (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back as it was kept); then both at once
+  // ② まだ仮のシフト's card, its 確定にする and まとめて確定: taken out at the user's call, 2026-12-19 (「78をお願い」,
+  // tools/REMOVED.md, baitopassgone). The 2 仮 made 確定 from 給料の見込み's ぜんぶ確定にする (その6 ⑧, kept), said with no 元に戻す
+  // (taken out 2026-12-02); put back as it was kept, 仮 again
   const kept2 = await keep(p);
-  await p.click('#bt16Tent li[data-shift="tz1"] .btn'); await p.waitForTimeout(400);
-  ok(!(await ls(p, "shifts")).find((x) => x.id === "tz1").tentative && (await txt(p, "#bt16Tent")).startsWith("まだ仮のシフト（1）") && !(await tags(p)).some((t) => t.startsWith("bt16-tent")), "② 確定 (no お知らせ: taken out 2026-12-12): " + (await txt(p, "#bt16Tent")));
+  ok(!(await p.$("#bt16Tent")) && (await txt(p, "#jobSum .bt6-tent")).includes("仮のシフト 2 回をふくみます"), "② no まだ仮のシフト card; 給料の見込み's 仮のシフト 2 回 kept: " + (await txt(p, "#jobSum .bt6-tent")));
+  await p.click("#jobSum .bt6-tent .link-btn"); await p.waitForTimeout(400);
+  ok(!(await ls(p, "shifts")).some((x) => x.tentative) && !(await tags(p)).some((t) => t.startsWith("bt16-tent")), "② all 確定 from ぜんぶ確定にする (no お知らせ: taken out 2026-12-12)");
   ok(await noUndo(p), "② said, with no 元に戻す");
   await putBack(p, kept2);
-  ok((await ls(p, "shifts")).find((x) => x.id === "tz1").tentative === true && (await txt(p, "#bt16Tent")).startsWith("まだ仮のシフト（2）"), "② (put back as it was kept: 仮 again)", await txt(p, "#bt16Tent"));
-  await p.click("#bt16FixAll"); await p.waitForTimeout(400);
-  ok(!(await ls(p, "shifts")).some((x) => x.tentative) && (await p.isHidden("#bt16Tent")), "② all 確定");
+  ok((await ls(p, "shifts")).filter((x) => x.tentative).length === 2, "② (put back as it was kept: 仮 again)");
   // ④ 出した; 取り消す (the 締め切り's お知らせ, その2 ⑨: taken out at the user's call, 2026-12-12: none either way)
   await p.click("#bt16AskBtn"); await p.waitForTimeout(400);
   ok((await setting(p, "bt16")).asked["2026-12"] === "2026-11-20" && !(await tags(p)).includes("bt2-ask:2026-11-25") && (await txt(p, "#bt16Asked")) === "12月のシフト希望：出しました（11/20） 取り消す", "④ given: " + (await txt(p, "#bt16Asked")));
@@ -45,14 +46,16 @@ async function putBack(p, kept) {
   // in the settings; what was put away (これから届くお知らせ) stays saved
   ok(!(await p.$("#bt16CardsLink")) && !(await p.$("#bt16CardsBox")) && JSON.stringify((await setting(p, "bt16")).hide) === JSON.stringify(["bt10AlarmsCard"]), "① no カードを選ぶ; kept: " + JSON.stringify((await setting(p, "bt16")).hide));
   await p.click("#moneySettings"); await p.waitForTimeout(600);
-  // ⑤ 早めに着く 0, ③ 定期券 12/31 (⑨ 最低賃金 taken out at the user's call, 2026-11-25: its 1,100 円 stays saved)
-  await p.fill('#jobForms [data-job="j1"] [data-f="early"]', ""); await p.fill('#jobForms [data-job="j1"] [data-f="pass"]', "2026-12-31"); await p.waitForTimeout(900);
+  // ⑤ 早めに着く 0 (③ 定期券の期限's field: taken out at the user's call, 2026-12-19, baitopassgone: none to type in; カフェ's
+  // 11/23 kept as saved when the job is saved again; ⑨ 最低賃金 taken out 2026-11-25: its 1,100 円 stays saved)
+  ok(!(await p.$('#jobForms [data-f="pass"]')), "③ no 定期券の期限 field (taken out 2026-12-19)");
+  await p.fill('#jobForms [data-job="j1"] [data-f="early"]', ""); await p.waitForTimeout(900);
   const j1 = await job(p, "j1");
-  ok(!("early" in j1) && j1.pass === "2026-12-31" && (await setting(p, "bt16")).minWage === 1100, "③⑤ kept (⑨'s 1,100 円 too): " + JSON.stringify(j1));
+  ok(!("early" in j1) && j1.pass === "2026-11-23" && (await setting(p, "bt16")).minWage === 1100, "③⑤ saved; ③'s 11/23 kept (⑨'s 1,100 円 too): " + JSON.stringify(j1));
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
   ok((await shown(p, "bt6Cal")) && (await shown(p, "bt10AlarmsCard")), "① on the page: every card (no カードを選ぶ, 2026-12-12)");
   ok(!(await txt(p, "#bt3Next")).includes("に出ると間に合います"), "⑤ no 「16:30 に出ると間に合います」 (taken out 2026-12-19): " + (await txt(p, "#bt3Next")));
-  ok((await p.isHidden("#bt16Pass")) && !(await tags(p)).some((t) => t.startsWith("bt16-pass")), "③ 12/31, no お知らせ (taken out 2026-12-12): " + JSON.stringify(await tags(p)));
+  ok(!(await p.$("#bt16Pass")) && !(await tags(p)).some((t) => t.startsWith("bt16-pass")), "③ no card (taken out 2026-12-19), no お知らせ (taken out 2026-12-12): " + JSON.stringify(await tags(p)));
   ok(!(await p.$("#bt16Min")), "⑨ 最低賃金: gone");
   // ⑩ 9:00〜1:00 (16 時間): said as it goes in, from シフトを追加 (the form under the month taken out at the user's call, 2026-11-30, tools/REMOVED.md; on its row too, till the month's
   // list was taken out, 2026-11-26). 勤務カレンダー on the page for its day (put away and back here till ① was taken out, 2026-12-12)
