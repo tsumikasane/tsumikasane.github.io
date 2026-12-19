@@ -1,8 +1,8 @@
 // 運動's 運動カレンダー (the user's call, 2026-12-17, 保留中の修正案の104・105, tools/REMOVED.md): under the days, no key
 // (数字はランの km・筋トレ・そのほか, with its little marks) and, for a month of none, no 「この月の運動はまだありません」. Here a
 // December of runs, 筋トレ and a walk, and a November of none: neither of them in the card, which ends at the days with no
-// room left. Kept: each day's km and marks, a day pressed (it is the day shown), ‹ ›; the 食事 calendar's own key (目安以内・
-// 目安超え), not asked for; the 運動 as they were. 393 light and 320 dark: no sideways scroll; no errors; the real notification
+// room left. Kept: each day's km and marks, a day pressed (it is the day shown), ‹ ›; the 食事 calendar (its own key, 目安以内・
+// 目安超え, taken out later at the user's call, 2026-12-19, mealcalnokey); the 運動 as they were. 393 light and 320 dark: no sideways scroll; no errors; the real notification
 // server never asked. (All here made up)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -71,10 +71,10 @@ async function run(b, tag, o) {
   await step(p, "次の月");
   s = await look(p);
   ok(s?.ym === "2026年12月" && bare(s) && s.days["2"]?.[0] === "3" && s.side <= 0, `${tag}: › December again: the same, nothing out sideways`, s && { ym: s.ym, side: s.side, after: s.after });
-  // 5. 食事's own calendar key kept (not asked for)
+  // 5. 食事's own calendar kept (its key taken out later, 2026-12-19, at the user's call: mealcalnokey)
   await p.evaluate((P) => localStorage.setItem(P + "dietPart", "meal"), P); await p.reload(); await wait(p, 1200);
-  const mk = await p.evaluate(() => document.querySelector("#dt7MealCal .dt4-cal-key")?.innerText.replace(/\s+/g, " ").trim() ?? null);
-  ok(/目安（2,000 kcal）以内.*目安超え/.test(mk || ""), `${tag}: 食事カレンダー's key kept`, mk);
+  const mk = await p.evaluate(() => { const b = document.getElementById("dt7MealCal"); return b ? { shown: !b.hidden, grid: !!b.querySelector(".bd2-cal-grid"), key: !!b.querySelector(".dt4-cal-key") || /目安超え/.test(b.innerText) } : null; });
+  ok(mk && mk.shown && mk.grid && !mk.key, `${tag}: 食事カレンダー kept, its key taken out (2026-12-19)`, mk);
   ok(J(await ls(p, "workouts")) === J(WO), `${tag}: the 運動 as they were`);
   await done(p);
 }

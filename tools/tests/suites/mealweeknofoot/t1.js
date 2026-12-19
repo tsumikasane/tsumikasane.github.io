@@ -46,8 +46,8 @@ async function open(b, o = {}) {
   ok(t.shown && J(t.days) === J(["11/29（日）", "11/30（月）", "12/1（火）", "12/2（水）", "12/3（木）", "12/4（金）", "12/5（土）"]) && J(t.sums) === J(["", "", "2000", "2200(over)", "300+", "", "300"]) && t.red && J(t.plus) === J(["+"]),
     "1. the table: 12/2 over the 目安 in red, 12/3's +", t);
   ok(!t.said && t.last === "dt13-t-wrap" && t.room >= 10 && t.room <= 20, "1. 目安（○ kcal）を超えた日は赤・… not said; the card ends with the table, room under it", { said: t.said, last: t.last, room: t.room, text: await txt(p, "#dt13Table") });
-  // 食事カレンダー's key kept
-  ok(/目安（2,000 kcal）以内.*目安超え/.test(await txt(p, "#dt7MealCal .dt4-cal-key") || ""), "1. 食事カレンダー's key kept", await txt(p, "#dt7MealCal .dt4-cal-key"));
+  // 食事カレンダー kept; its key (目安（○ kcal）以内・目安超え) taken out at the user's call (2026-12-19, mealcalnokey)
+  ok(await p.evaluate(() => { const b = document.getElementById("dt7MealCal"); return !!b && !b.hidden && !!b.querySelector(".bd2-cal-grid") && !b.querySelector(".dt4-cal-key") && !/目安超え/.test(b.innerText); }), "1. 食事カレンダー kept; its key taken out (2026-12-19)", await txt(p, "#dt7MealCal"));
 
   // 2. a day pressed (12/2): shown; the table to it; still no line
   await p.click('#dt13Table button[aria-label="12/2（水）の食事を見る"]'); await p.waitForTimeout(600);

@@ -1,9 +1,10 @@
 // 食事 (the user's call, 2026-12-05, asked twice: 「食事ページの食事カレンダーの「この月は ○ 日記録」機能を削除して」; the
 // figure is the user's own, written ○ here): under 食事カレンダー (ダイエット その7 ①), the month's line, この月は ○ 日記録・
 // 目安以内 ○ / ○ 日・平均 ○ kcal, gone: not in a month with records (one with days within the 目安 and over it, nor one
-// with a day alone); the calendar ends with its key (目安以内・目安超え). Kept: the calendar (each day's kcal, tinted within
-// the 目安 or over it, ‹ › for the months, a day pressed shows it), この月の食事はまだありません for a month with none, the
-// 食事 as they were, 食事の先月とくらべる. No sideways scroll; no errors; the real notification server never asked
+// with a day alone); the calendar ends with its days (its key, 目安以内・目安超え, and, for a month of none, この月の食事は
+// まだありません: taken out at the user's call, 2026-12-19, tools/REMOVED.md, mealcalnokey). Kept: the calendar (each day's
+// kcal, tinted within the 目安 or over it, ‹ › for the months, a day pressed shows it), the 食事 as they were, 食事の先月と
+// くらべる. No sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -40,26 +41,26 @@ async function open(b, o = {}) {
 }
 (async () => {
   const b = await chromium.launch();
-  // 1. December (records, within and over the 目安): the calendar as it was; no month's line, the key last
+  // 1. December (records, within and over the 目安): the calendar as it was; no month's line, nothing after the days
   let p = await open(b);
   let c = await cal(p);
   const dec = await days(p, ["12/1", "12/2", "12/3", "12/5"]);
   ok(c.shown && c.ym === "2026年12月" && J(dec) === J(["in|2,000", "over|2,200", "-|300", "-|300"]), "1. December: each day's kcal, within and over the 目安", { ym: c.ym, dec });
-  ok(!c.said && J(c.after) === J(["key"]), "1. この月は ○ 日記録・目安以内 ○ / ○ 日・平均 ○ kcal not said; the key last", { after: c.after, text: await txt(p, "#dt7MealCal") });
+  ok(!c.said && J(c.after) === J([]), "1. この月は ○ 日記録・目安以内 ○ / ○ 日・平均 ○ kcal not said; nothing after the days", { after: c.after, text: await txt(p, "#dt7MealCal") });
   // 食事の先月とくらべる kept
   ok(/食事の先月とくらべる/.test(await txt(p, "#dt9MealMonth") || "") && /記録した日/.test(await txt(p, "#dt9MealMonth") || ""), "1. 食事の先月とくらべる kept", await txt(p, "#dt9MealMonth"));
 
   // 2. a day pressed (12/2): shown, the calendar still December, nothing said under it
   await p.click('#dt7MealCal .dt7-cal-day[aria-label^="12/2"]'); await p.waitForTimeout(600);
   c = await cal(p);
-  ok(/12月2日/.test(await txt(p, "#mealGoalCard .card-head")) && c.ym === "2026年12月" && !c.said && J(c.after) === J(["key"]), "2. 12/2 pressed: shown; still no month's line", { head: await txt(p, "#mealGoalCard .card-head"), c: { ym: c.ym, after: c.after } });
+  ok(/12月2日/.test(await txt(p, "#mealGoalCard .card-head")) && c.ym === "2026年12月" && !c.said && J(c.after) === J([]), "2. 12/2 pressed: shown; still no month's line", { head: await txt(p, "#mealGoalCard .card-head"), c: { ym: c.ym, after: c.after } });
 
-  // 3. ‹ November (no records): この月の食事はまだありません kept; ‹ October (one day within): no line, the key last
+  // 3. ‹ November (no records): この月の食事はまだありません taken out too (2026-12-19); ‹ October (one day within): no line
   await prev(p); c = await cal(p);
-  ok(c.ym === "2026年11月" && J(c.after) === J(["key", "この月の食事はまだありません"]) && !c.said, "3. November, none: この月の食事はまだありません kept", c);
+  ok(c.ym === "2026年11月" && J(c.after) === J([]) && !c.said, "3. November, none: nothing after the days (この月の食事はまだありません taken out, 2026-12-19)", c);
   await prev(p); c = await cal(p);
   const oct = await days(p, ["10/15"]);
-  ok(c.ym === "2026年10月" && J(oct) === J(["in|1,700"]) && !c.said && J(c.after) === J(["key"]), "3. October: 10/15 within; no month's line, the key last", { ym: c.ym, oct, after: c.after });
+  ok(c.ym === "2026年10月" && J(oct) === J(["in|1,700"]) && !c.said && J(c.after) === J([]), "3. October: 10/15 within; no month's line, nothing after the days", { ym: c.ym, oct, after: c.after });
   ok(J(await meals(p)) === J(MEALS), "3. the 食事 kept as they were");
   ok(!p.errs.length && !p.real.length && (await side(p)) <= 0, "3. no errors, the real notification server never asked, no sideways scroll", { errs: p.errs, real: p.real });
   await p.context().close();
@@ -67,7 +68,7 @@ async function open(b, o = {}) {
   // 4. 320 wide: December, no month's line, no sideways scroll
   p = await open(b, { viewport: { width: 320, height: 700 } });
   c = await cal(p);
-  ok(c.shown && !c.said && J(c.after) === J(["key"]) && (await side(p)) <= 0 && !p.errs.length && !p.real.length, "4. 320 wide: no month's line; no sideways scroll; no errors; the real notification server never asked", { c: { after: c.after, said: c.said }, side: await side(p), errs: p.errs, real: p.real });
+  ok(c.shown && !c.said && J(c.after) === J([]) && (await side(p)) <= 0 && !p.errs.length && !p.real.length, "4. 320 wide: no month's line; no sideways scroll; no errors; the real notification server never asked", { c: { after: c.after, said: c.said }, side: await side(p), errs: p.errs, real: p.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");
   process.exit(fails ? 1 : 0);
