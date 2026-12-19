@@ -25,7 +25,7 @@ async function device(b, data, o = {}) {
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
   await seed(p, data, "money"); await wait(p, 800);
   await p.click('#moneyParts button[data-part="stats"]'); await wait(p, 500);
-  await p.locator("#mo3BudCard").scrollIntoViewIfNeeded();
+  await p.evaluate(() => document.getElementById("mo3BudCard").scrollIntoView({ block: "center" }));
   return p;
 }
 // the card as it shows: its words, what the line under its name holds, the button's words against the name's, the line's
@@ -80,7 +80,7 @@ const budget = (p) => p.evaluate((P) => (JSON.parse(localStorage.getItem(P + "se
   p = await device(b, { expenses: [], settings: [{ id: "budget", monthly: 20000, updatedAt: T0 }] });
   s = await look(p);
   const gone = await p.evaluate(() => document.body.innerText.includes("記録のある月が出ます"));
-  ok(s.text === "" && s.boxKids === 0 && s.btn === null && !s.words && !gone, "5. a budget, no month recorded: nothing under the card's name (記録のある月が出ます。 gone)", { s, gone });
+  ok(!s.shown && s.text === "" && s.boxKids === 0 && s.btn === null && !s.words && !gone, "5. a budget, no month recorded: the card hidden (2026-12-19; 記録のある月が出ます。 gone)", { s, gone });
   clean(p, "5");
   await p.context().close();
   // 6. dark: the same

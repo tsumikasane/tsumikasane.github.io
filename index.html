@@ -1779,6 +1779,9 @@ button.cat-row:active { background: var(--fill-press); }
    is made for that gap), with no line over 削除 or 追加 where no list is above them */
 #jobForms, .job-edit, #woEditDay { display: flex; flex-direction: column; gap: var(--space-2); }
 #settingsView #jobGroup .label-tools { border-top: 0; }
+/* a job's このバイト先をやめた, then its 削除 as a light red capsule to the left under it (the user's call, 2026-12-19) */
+#settingsView #jobGroup .label-tools.job-drop { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-inline-start: 0; padding: 0 0 6px; }
+#settingsView #jobGroup .job-drop .bt9-end { margin-inline-end: 0; }
 /* 運動のメニューを編集: 月〜日 to pick, then a move in two lines (its 区分 and 種目, then セット・回数 and its buttons) */
 .wo-edit-days { margin-bottom: var(--space-1); }
 .wo-edit-days button { flex: 1 1 0; min-width: 0; }
@@ -6024,6 +6027,8 @@ dialog.meal-rec::backdrop { background: var(--bg); }
 /* (the bar the card's last, with あと ○ kcal under it taken out at the user's call, 2026-12-10: no gap left under it) */
 .meal-goal .bar-track:last-child { margin-bottom: 0; }
 .meal-goal .bar-track i { background: var(--c-meal); }
+/* past the 目安, the bar red (the user's call, 2026-12-19, 「147,148,149,150をお願い」: its own colour above had kept it orange) */
+.meal-goal .bar-track i.over { background: var(--warn); }
 .meal-goal .sub { margin: 0; }
 .meal-pfc { margin-top: 10px; padding-top: 8px; border-top: .5px solid var(--separator); }
 .meal-pfc-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: var(--t-sub); }
@@ -12837,7 +12842,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("div", { class: "bar-track", role: "img", "aria-label": `目安の ${pct}%` }, el("i", { class: left < 0 ? "over" : "", style: `width:${pct}%` })),
       // under the bar: 食事 with no kcal, （カロリー未入力 ○ 件）; else no line. Under it, あと ○ kcal: taken out at the user's
       // call, 2026-12-10, tools/REMOVED.md (the day's ○ / ○ kcal and its bar kept). Past the 目安, 目安を ○ kcal 超えています:
-      // taken out at the user's call too, 2026-12-17, tools/REMOVED.md (the words only; the bar red past it as before)
+      // taken out at the user's call too, 2026-12-17, tools/REMOVED.md (the words only; the bar red past it, 2026-12-19)
       withK.length < items.length ? el("p", { class: "sub" }, el("span", { class: "phrase" }, `（カロリー未入力 ${items.length - withK.length} 件）`)) : null,
       anyPfc || pg ? el("div", { class: "meal-pfc" },
         el("div", { class: "meal-pfc-row" }, el("span", {}, "たんぱく質"), pg ? el("div", { class: "bar-track" }, el("i", { class: pf.p >= pg ? "done" : "", style: `width:${Math.min(100, Math.round((pf.p / pg) * 100))}%` })) : el("span"),
@@ -14080,7 +14085,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           recRow("2回目の締め日", cut2, { opt: true }),
           recRow("2回目の給料日", pay2, { opt: true })),
         // (the line under it, 「○月分（…）は、○月○日（○）に入ります。」: taken out at the user's call, 2026-12-12)
-        el("div", { class: "label-tools" }, bt9EndButton(j), el("button", { type: "button", class: "link-btn danger", onclick: () => dropJob(j.id) }, many ? `「${j.name || "バイト先"}」を削除` : "このバイト先を削除")));
+        // (its 削除 a light red capsule, as 固定費's: the user's call, 2026-12-19, 「147,148,149,150をお願い」; このバイト先をやめた words above it)
+        el("div", { class: "label-tools job-drop" }, bt9EndButton(j), el("button", { type: "button", class: "btn tint danger", onclick: () => dropJob(j.id) }, icon("trash", 18), el("span", {}, many ? `「${j.name || "バイト先"}」を削除` : "このバイト先を削除"))));
     }));
     const wall = $("jobWall");
     if (document.activeElement !== wall) wall.value = num(jobSet().wall) > 0 ? jobSet().wall : "";
@@ -14675,9 +14681,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function stReMatRows(x) {
     const mats = stMats(), cur = x.mat && mats.some((m) => m.id === x.mat) ? x.mat : "";
     if (!mats.length) return null;
-    const sel = el("select", { id: "reMat", onchange: () => stReMatSync(true) }, el("option", { value: "" }, "なし"),
-      mats.filter((m) => m.id === cur || !stMatState(m).done).map((m) => el("option", { value: m.id, selected: m.id === cur }, m.name)));
-    return [el("label", { class: "flabel", for: "reMat" }, "教材 ", el("span", { class: "opt" }, "任意")), el("div", { class: "ffield" }, sel),
+    // (one to be picked while there are any, 「選んでください」 first and no 任意, as the page's form: the user's call,
+    // 2026-12-19, 「147,148,149,150をお願い」; none of them to pick, なし as before)
+    const list = mats.filter((m) => m.id === cur || !stMatState(m).done);
+    const sel = el("select", { id: "reMat", "aria-required": String(!!list.length), onchange: () => stReMatSync(true) }, el("option", { value: "" }, list.length ? "選んでください" : "なし"),
+      list.map((m) => el("option", { value: m.id, selected: m.id === cur }, m.name)));
+    return [el("label", { class: "flabel", for: "reMat" }, "教材"), el("div", { class: "ffield" }, sel),
       el("label", { class: "flabel", for: "reUpto", id: "reUptoLabel", hidden: !cur }, "どこまで ", el("span", { class: "opt" }, "任意")),
       el("div", { class: "ffield", id: "reUptoField", hidden: !cur }, el("input", { type: "number", id: "reUpto", value: cur && num(x.upto) > 0 ? x.upto : "", min: 1, max: 99999, inputmode: "numeric" }),
         el("span", { class: "unit", id: "reUptoUnit" }, cur ? `${stMatUnit(stMatOf(cur))}まで` : ""))];
@@ -14689,6 +14698,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("reUptoUnit").textContent = m ? `${stMatUnit(m)}まで` : "";
     const r = picked && m?.sub && !reSubject && subjects.get(m.sub) && $("recForm").querySelector(`input[name="reSubject"][value="${m.sub}"]`);
     if (r) { r.checked = true; reSubject = m.sub; }
+  }
+  // one to pick and none picked (the user's call, 2026-12-19): said, and the menu in focus
+  function stReMatMissing() {
+    const sel = $("reMat");
+    if (!sel || stMatOf(sel.value) || ![...sel.options].some((o) => o.value)) return false;
+    flash("教材を選んでください。"); sel.focus();
+    return true;
   }
   function stReMatRead() {
     if (!$("reMat")) return {};
@@ -20220,6 +20236,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       read: () => {
         const minutes = Math.round(Number($("reMin").value)), date = recDay();
         if (!(minutes > 0)) return recBad("reMin");
+        if (stReMatMissing()) return null;
         if (!date || date > todayKey) return recBad("reDate");
         return { minutes, subjectId: reSubject && subjects.get(reSubject) ? reSubject : undefined, note: $("reNote").value.trim() || undefined, date, ...stReMatRead() };
       },
@@ -24854,7 +24871,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 23:05"; // a7e62616 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 23:26"; // 2bc46244 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -55135,6 +55152,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ⑧ 予算を守れた月: the 6 months to the one shown, each against the month's budget as it is now (from the 1st)
   function renderMo3Bud() {
     const budget = monthlyBudget(), box = $("mo3Bud");
+    $("mo3BudCard").hidden = false;
     if (!(budget > 0)) {
       // (with no budget, 月の予算を決める alone: 「月の予算を決めると、予算内に収まった月が出ます。」 before it taken out at the
       // user's call, 2026-12-09, tools/REMOVED.md)
@@ -55150,8 +55168,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       rows.push({ ym, out: sum(items.filter((e) => e.kind !== "in"), (e) => e.amount), now: ym === cur });
     }
     // (with no month recorded, the card its heading alone: 「記録のある月が出ます。」 taken out at the user's call, 2026-12-17,
-    // tools/REMOVED.md)
-    if (!rows.length) { setChildren(box); return; }
+    // tools/REMOVED.md; the card itself hidden then, the user's call, 2026-12-19, 「147,148,149,150をお願い」)
+    if (!rows.length) { setChildren(box); $("mo3BudCard").hidden = true; return; }
     const done = rows.filter((r) => !r.now), kept = done.filter((r) => r.out <= budget).length, top = Math.max(budget, ...rows.map((r) => r.out));
     setChildren(box,
       // (「月の予算 ○ 円 でくらべています。」 taken off at the user's call, 2026-11-27, tools/REMOVED.md)
