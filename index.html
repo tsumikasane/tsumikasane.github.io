@@ -2020,6 +2020,7 @@ ul.wx-days > li { padding: 0; }
 .h3-check-w small { font-size: var(--t-foot); color: var(--muted); }
 .h3-check-note { font-size: var(--t-sub); color: var(--muted); white-space: nowrap; }
 .tile .h3-recs-set { position: relative; z-index: 1; display: block; margin-top: 4px; padding-inline: 0; }
+.tile .h3-recs-set.tint { display: flex; width: fit-content; margin-top: 8px; padding-inline: 16px; }  /* (毎日記録するものを選ぶ, a light green capsule: the user's call, 2026-12-19) */
 .h4-memo-in { -webkit-user-select: text; user-select: text; }
 .h4-memo-text { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; }
 .h4-memo-form { margin-top: 6px; }
@@ -24916,7 +24917,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月20日 0:31"; // 4e1b8f7f (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月20日 0:37"; // 7f2b13b3 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -50516,12 +50517,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     else openRecNew(k, byKey);
   }
   // つみかさね's settings opened at 毎日記録するもの
-  const h3RecsSetBtn = (words) => el("button", { type: "button", class: "link-btn h3-recs-set", onclick: (ev) => tsGearAt(ev, "recRemindKindsHead") }, words);
+  // (毎日記録するものを選ぶ a light green capsule, as 案B: the user's call, 2026-12-19: 「「毎日記録するものを選ぶ」のボタンを
+  // 薄緑色のボタンに修正して」; green words till then. 毎日記録するものを変える, under the checklist, green words as it was)
+  const h3RecsSetBtn = (words, tint) => el("button", { type: "button", class: (tint ? "btn tint" : "link-btn") + " h3-recs-set", onclick: (ev) => tsGearAt(ev, "recRemindKindsHead") }, words);
   function h3RecsTile() {
     const l = h3Recs();
     // (nothing kept lately nor picked: 毎日記録するものを選ぶ alone, right under the name; 「記録をはじめると、きょうの分が済んだ
     // かどうかがここに出ます」 over it taken out at the user's call, 2026-12-09, tools/REMOVED.md)
-    if (!l.length) return tile("h3recs", null, null, null, h3RecsSetBtn("毎日記録するものを選ぶ"));
+    if (!l.length) return tile("h3recs", null, null, null, h3RecsSetBtn("毎日記録するものを選ぶ", true));
     const done = l.filter((x) => x.done).length, all = done === l.length ? "きょうの記録はぜんぶ済みました" : null;
     if (l[0].mine) return tile("h3recs", String(done), `/ ${l.length}`, all, [
       el("span", { class: "bar-track h3-checks-bar", role: "img", "aria-label": `${l.length} のうち ${done} 記録しました` }, el("i", { style: `width:${Math.round((done / l.length) * 100)}%` })),
@@ -50534,7 +50537,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           : el("button", { type: "button", class: "btn tint h3-check-go", "data-k": x.k, "aria-label": `${x.name}を${x.go}`, onclick: (ev) => h3RecGo(x.k, ev.detail === 0) }, x.go)))),
       h3RecsSetBtn("毎日記録するものを変える")]);
     return tile("h3recs", String(done), `/ ${l.length}`, all, [el("div", { class: "h3-recs" }, l.map((x) => el("button", { type: "button", class: "h3-rec" + (x.done ? " done" : ""), "data-k": x.k,
-      "aria-label": `${x.name}${x.done ? "（済み）" : "を記録"}`, onclick: (ev) => h3RecGo(x.k, ev.detail === 0) }, x.done ? icon("check", 14) : icon("plus", 14), x.name))), h3RecsSetBtn("毎日記録するものを選ぶ")]);
+      "aria-label": `${x.name}${x.done ? "（済み）" : "を記録"}`, onclick: (ev) => h3RecGo(x.k, ev.detail === 0) }, x.done ? icon("check", 14) : icon("plus", 14), x.name))), h3RecsSetBtn("毎日記録するものを選ぶ", true)]);
   }
 
   // the tiles on きょう (⑩, ⑤, ④, ① and ⑥ on つみかさね's page: tsTilesRender; ⑧ taken out; ⑦ in お金's tile, 2026-12-10):
