@@ -5,6 +5,8 @@
 // Kept: the other switches (one off and on again, saved with the kept "hint"); a step row's check, day and ×, the steps saved
 // in the order they were; the evening card with 残りをあしたに回す and 1件ずつ見直す; the saved values as they were (td9Show's
 // off "hint", the day × was last pressed). 320 wide and dark: no sideways scroll. No page errors, no real push
+// (2026-12-19: きょうのしめくくり itself taken out, its card, its 1件ずつ見直す and its switch here, at the user's call
+// 「140は今日の締めくくりのみ削除して」, tools/REMOVED.md: ① sees five switches, ③④ no card at 20:30; the day saved kept)
 process.env.URL0 = process.env.URL0 || "http://localhost:8765/";
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -61,7 +63,7 @@ const card = (p) => p.evaluate(() => {
     return { rows: [...(list?.querySelectorAll("li") || [])].map((li) => [li.querySelector("label")?.textContent.trim(), !!li.querySelector("input")?.checked]),
       hint: !!document.getElementById("td9Show_hint"), words: box.innerText.includes("スワイプの案内"), head: list?.previousElementSibling?.textContent || "" };
   });
-  ok(g.head === "ページに出すもの" && g.rows.map((r) => r[0]).join() === "きょうやる,今週やる,きょうのしめくくり,繰り返しの提案,リストの期限,いつかやるの見直し" && g.rows.every((r) => r[1]), "① ページに出すもの: the six other switches, all on", g);
+  ok(g.head === "ページに出すもの" && g.rows.map((r) => r[0]).join() === "きょうやる,今週やる,繰り返しの提案,リストの期限,いつかやるの見直し" && g.rows.every((r) => r[1]), "① ページに出すもの: the five other switches, all on (きょうのしめくくり's gone with it, 2026-12-19)", g);
   ok(!g.hint && !g.words, "① no スワイプの案内 switch, nor its words in the sheet", g);
   await p.locator("#td9Show_some").click({ force: true }); await p.waitForTimeout(400);
   let off = (await ls(p, "settings")).find((x) => x.id === "td9Show")?.off || [];
@@ -88,24 +90,20 @@ const card = (p) => p.evaluate(() => {
   errs.push(...p.errs); real.push(...p.real);
   await p.context().close();
 
-  // ③ 60: きょうのしめくくり at 20:30 — no ×; the card shown though × had been pressed today (kept, unread)
+  // ③ 60, and since 2026-12-19 the card itself: no きょうのしめくくり at 20:30; the day × was last pressed kept, unread
   p = await open(b, "20:30");
   let c = await card(p);
-  ok(c.shown && c.text.startsWith("きょうのしめくくり") && c.text.includes("残り 2 件") && c.btns.includes("残りをあしたに回す") && c.btns.includes("1件ずつ見直す"), "③ the evening card with its two buttons", c);
-  ok(c.x === 0 && !c.btns.includes("きょうは出さない"), "③ no × (きょうは出さない) on it", c.btns);
+  ok(!c.shown && !(await p.$("#td7CloseCard")) && !(await p.evaluate(() => [...document.querySelectorAll("#sec-todo button")].some((x) => /残りをあしたに回す|1件ずつ見直す|きょうは出さない/.test(x.textContent)))), "③ no きょうのしめくくり card nor its buttons (2026-12-19)", c);
   ok(JSON.stringify(await ls(p, "td7Close")) === JSON.stringify({ day: DAY }), "③ the day × was last pressed, kept as it was saved", await ls(p, "td7Close"));
   const st = await p.evaluate(() => document.body.innerText);
-  ok(!st.includes("「きょうのしめくくり」は、きょうは出しません"), "③ nothing said of it");
-  await p.locator("#td7CloseCard button", { hasText: "1件ずつ見直す" }).click(); await p.waitForTimeout(700);
-  ok(await p.evaluate(() => document.querySelectorAll("#tdPanelBody .td7-close-row").length) === 2, "③ 1件ずつ見直す: the two left");
-  await shut(p);
+  ok(!st.includes("「きょうのしめくくり」は、きょうは出しません") && !(await p.$(".td7-close-row")), "③ nothing said of it, no 1件ずつ見直す rows");
   errs.push(...p.errs); real.push(...p.real);
   await p.context().close();
 
   // ④ 320 wide, dark: the card with no ×, no sideways scroll; the ToDo's sheet the same
   p = await open(b, "20:30", { viewport: { width: 320, height: 700 }, colorScheme: "dark" });
   c = await card(p);
-  ok(c.shown && c.x === 0 && c.wide <= 0, "④ 320 dark: the card, no ×, no sideways scroll", c);
+  ok(!c.shown && c.wide <= 0, "④ 320 dark: no card (2026-12-19), no sideways scroll", c);
   await p.click('#todoList [data-edit="a"]'); await p.waitForTimeout(900);
   s = await steps(p);
   // (the steps' own box measured: the sheet's 経過メモ part is wider than 320 already, before this change)

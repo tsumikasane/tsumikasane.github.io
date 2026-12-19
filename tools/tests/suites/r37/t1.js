@@ -148,29 +148,14 @@ async function open(b, when) {
   const errs = [...p.errs];
   await p.context().close();
 
-  // ---- ③ きょうのしめくくり (21:30): the card, あしたに回す, one by one, no × (2026-12-17)
+  // ---- ③ きょうのしめくくり: taken out with its card, its 1件ずつ見直す and its switch at the user's call (2026-12-19,
+  // 「140は今日の締めくくりのみ削除して」, tools/REMOVED.md): no card at 21:30 with three left; the ToDos as they were
   const e = await open(b, "2026-11-11T21:30:00+09:00");
-  ok(await e.isVisible("#td7CloseCard") && (await txt(e, "#td7CloseCard .td-fc-text")) === "残り3件：「資料を読む」「薬を飲む」「メールに返信」", "③ the evening's card (a checklist's checks not counted; its 「きょう終えたものは、まだありません。」 taken out, 2026-12-18)", await txt(e, "#td7CloseCard .td-fc-text"));
-  const kept3 = await keep(e);
-  await e.locator("#td7CloseCard button", { hasText: "残りをあしたに回す" }).click(); await e.waitForTimeout(600);
-  let xs = await ls(e, "todos"), due = (id) => xs.find((t) => t.id === id).due;
-  ok(due("e") === "2026-11-12" && due("h") === "2026-11-12" && due("c") === "2026-11-12" && xs.find((t) => t.id === "c").moved === 1 && await e.isHidden("#td7CloseCard") && (await status(e)).includes("3件をあしたに回しました"), "③ the rest to tomorrow (put off once), the card gone");
-  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; put back as kept, for one by one)
-  ok(await noUndo(e), "③ said, with no 元に戻す");
-  await putBack(e, kept3);
-  xs = await ls(e, "todos");
-  ok(due("e") === "2026-11-10" && due("c") === "2026-11-11" && await e.isVisible("#td7CloseCard"), "③ (put back as it was kept: the card again)");
-  await e.locator("#td7CloseCard button", { hasText: "1件ずつ見直す" }).click(); await e.waitForTimeout(600);
-  ok((await title(e)) === "きょうのしめくくり" && (await e.$$("#tdPanelBody .td7-close-row")).length === 3, "③ one by one");
-  await e.locator('.td7-close-row button[aria-label="「メールに返信」を週末"]').click(); await e.waitForTimeout(500);
-  ok((await todo(e, "c")).due === "2026-11-14" && (await e.$$("#tdPanelBody .td7-close-row")).length === 2, "③ 週末: Saturday, out of the rest");
-  // (its やめる: taken out at the user's call, 2026-12-18, 「30、31、32をお願い」, tools/REMOVED.md: not on any row; the rest kept)
-  const acts = await e.evaluate(() => [...document.querySelectorAll("#tdPanelBody .td7-close-row button")].map((x) => x.textContent.trim()));
-  ok(!acts.includes("やめる") && !(await e.$('.td7-close-row button[aria-label="「薬を飲む」をやめる"]')) && acts.includes("あした") && acts.includes("週末"), "③ no やめる on the rows (2026-12-18); あした・週末 kept", acts);
-  ok(!(await todo(e, "h")).cancelled && (await e.$$("#tdPanelBody .td7-close-row")).length === 2, "③ 薬を飲む not cancelled; 2 rows left");
-  await e.click("#sheetDone"); await e.waitForTimeout(500);
-  // (its ×, 「きょうは出さない」: taken out at the user's call, 2026-12-17, tools/REMOVED.md: no × on the card, the card kept)
-  ok(await e.isVisible("#td7CloseCard") && (await e.$$('#td7CloseCard button[aria-label="きょうは出さない"], #td7CloseCard .td5-x')).length === 0, "③ no × (きょうは出さない) on the card; the card kept");
+  const was3 = JSON.stringify(await ls(e, "todos"));
+  ok(!(await e.$("#td7CloseCard")) && !(await e.$(".td7-close-row")) && !(await e.evaluate(() => [...document.querySelectorAll("#sec-todo button")].some((x) => /残りをあしたに回す|1件ずつ見直す/.test(x.textContent)))), "③ no きょうのしめくくり (2026-12-19): no card, no 残りをあしたに回す・1件ずつ見直す");
+  await e.waitForTimeout(600);
+  const xs = await ls(e, "todos"), due = (id) => xs.find((t) => t.id === id).due;
+  ok(JSON.stringify(xs) === was3 && due("e") === "2026-11-10" && due("c") === "2026-11-11", "③ the ToDos as they were (none moved)");
   errs.push(...e.errs);
 
   ok(!errs.length, "no errors", errs);

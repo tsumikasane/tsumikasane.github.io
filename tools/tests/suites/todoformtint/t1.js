@@ -1,7 +1,8 @@
 // ToDo (the user's call, 2026-12-11: 「「予定から選ぶ リストを作る ラベルを作る サブタスクを追加 候補から選ぶ」の全てのボタンを
 // 薄緑色のボタンに変更して」): in a new ToDo and in a ToDo's sheet, 予定から選ぶ, リストを作る and ラベルを作る (with none yet),
 // ＋サブタスクを追加 and ≡ 候補から選ぶ light green capsules, as the other light green buttons (案B), apart from one another
-// (green text links before). Each does as before: 予定から選ぶ opens the plans (one picked, 選びなおす a link as before),
+// (green text links before). Each does as before: 予定から選ぶ opens the plans (one picked, 選びなおす a link as before;
+// a capsule too since 2026-12-19, 「141,142もお願い」, はずす still a link),
 // サブタスクを追加 adds a row, 候補から選ぶ opens the 候補. 320 wide and dark: the same, no sideways scroll (the calendar's
 // ラベルを作る a link as it was: callabelup). No errors; the real notification server never asked
 const { chromium } = require("playwright");
@@ -59,8 +60,8 @@ const shut = async (p) => { for (let i = 0; i < 3 && (await p.evaluate(() => doc
   await by.click(); await wait(p, 400);
   ok((await by.getAttribute("aria-expanded")) === "true" && (await p.locator("#todoByList .td5-by-opt", { hasText: "例の予定" }).count()) === 1, "2. 予定から選ぶ: the plans open");
   await p.locator("#todoByList .td5-by-opt", { hasText: "例の予定" }).click(); await wait(p, 400);
-  const again = await p.evaluate(() => { const x = [...document.querySelectorAll("#todoByBox button")].find((y) => y.textContent.trim() === "選びなおす"); return x ? { link: x.classList.contains("link-btn"), tint: x.classList.contains("tint") } : null; });
-  ok((await p.inputValue("#todoDue")) === "2026-12-14" && again?.link && !again.tint, "2. one picked: its day the 期限, 選びなおす a link as before", { due: await p.inputValue("#todoDue"), again });
+  const again = await p.evaluate(() => { const x = [...document.querySelectorAll("#todoByBox button")].find((y) => y.textContent.trim() === "選びなおす"); const off = [...document.querySelectorAll("#todoByBox button")].find((y) => y.textContent.trim() === "はずす"); return x ? { link: x.classList.contains("link-btn"), tint: x.classList.contains("btn") && x.classList.contains("tint"), offLink: !!off && off.classList.contains("link-btn") } : null; });
+  ok((await p.inputValue("#todoDue")) === "2026-12-14" && !again?.link && again?.tint && again.offLink, "2. one picked: its day the 期限, 選びなおす a light green capsule now (2026-12-19), はずす a link", { due: await p.inputValue("#todoDue"), again });
   await p.locator("#todoByBox button", { hasText: "はずす" }).click(); await wait(p, 300);
   ok((await p.locator("#todoByBox button.btn.tint", { hasText: "予定から選ぶ" }).count()) === 1, "2. はずす: 予定から選ぶ light green again");
   await p.locator("#todoSteps button", { hasText: "サブタスクを追加" }).click(); await wait(p, 300);

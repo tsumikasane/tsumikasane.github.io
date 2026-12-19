@@ -3,6 +3,8 @@
 // 「「…」に合うToDoはありません。」 now, the list hidden then (as with no ToDo at all). Kept: 「きょうは ○ 件終えました。」 once one is
 // done, 残り ○ 件 and its names, 残りをあしたに回す・1件ずつ見直す; 絞り込み with some fitting lists them; taken off, all back. Dark, 320
 // wide: the same, no sideways scroll; no errors; the real notification server never asked. (The ToDo here are made up)
+// (2026-12-19: きょうのしめくくり taken out, its card and its 1件ずつ見直す, at the user's call 「140は今日の締めくくりのみ削除して」,
+// tools/REMOVED.md: 1–5 and 12 now see it not there at 20:00, the ToDos as they were; 絞り込み as before)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -13,7 +15,7 @@ const DATA = () => ({ todos: [todo("a", "例のToDo1", { due: DAY }), todo("b", 
 const GONE1 = "きょう終えたもの", GONE2 = "に合うToDoはありません";
 const wait = (p, ms) => p.waitForTimeout(ms);
 const flat = (s) => (s || "").replace(/\s+/g, "");
-const card = (p) => p.evaluate(() => { const c = document.getElementById("td7CloseCard"); return { shown: !c.hidden && c.getClientRects().length > 0, text: c.innerText.replace(/\s+/g, "") }; });
+const card = (p) => p.evaluate(() => { const c = document.getElementById("td7CloseCard"); return { there: !!c, acts: [...document.querySelectorAll("#sec-todo button")].some((x) => /残りをあしたに回す|1件ずつ見直す/.test(x.textContent)), page: document.getElementById("sec-todo").innerText.replace(/\s+/g, "") }; });
 const look = (p) => p.evaluate(() => {
   const l = document.getElementById("todoList");
   return { hidden: l.hidden || !l.getClientRects().length, rows: [...l.querySelectorAll("li [data-check]")].map((c) => c.dataset.check).sort().join(" "),
@@ -33,23 +35,16 @@ async function device(b, o = {}) {
 (async () => {
   const b = await chromium.launch();
   let p = await device(b);
-  // 1–2. きょうのしめくくり, none done yet
+  // 1–5. きょうのしめくくり (2026-12-19): not there at 20:00 with two left for today, none done or one done
   let c = await card(p);
-  ok(c.shown && !c.text.includes(GONE1), "1. きょうのしめくくり, none done: no 「きょう終えたものは、まだありません。」", c);
-  ok(c.text.includes("残り2件：「例のToDo1」「例のToDo2」") && c.text.includes("残りをあしたに回す") && c.text.includes("1件ずつ見直す"), "2. kept: 残り2件 and their names, 残りをあしたに回す・1件ずつ見直す", c);
-  // 3. 1件ずつ見直す: the same
-  await p.locator("#td7CloseCard button", { hasText: "1件ずつ見直す" }).click(); await wait(p, 700);
-  let lead = flat(await p.evaluate(() => document.querySelector("#tdPanelBody .td-panel-lead")?.innerText));
-  ok(lead === "残りの2件を、どうするか決めましょう。", "3. 1件ずつ見直す, none done: no 「きょう終えたものは、まだありません。」, 残りの 2 件 kept", lead);
-  await p.click("#sheetDone"); await wait(p, 600);
-  // 4–5. one done: 「きょうは 1 件終えました。」 kept, in both
+  ok(!c.there && !c.acts && !c.page.includes("きょうのしめくくり") && !c.page.includes(GONE1), "1. no きょうのしめくくり card, no 残りをあしたに回す・1件ずつ見直す (2026-12-19)", c);
+  ok(!(await p.$(".td7-close-row")), "2. no 1件ずつ見直す rows");
   await p.click('#todoList [data-check="a"]'); await wait(p, 2500);
   c = await card(p);
-  ok(c.shown && c.text.startsWith("きょうのしめくくりきょうは1件終えました。残り1件：「例のToDo2」"), "4. one done: 「きょうは 1 件終えました。」 kept on the card", c);
-  await p.locator("#td7CloseCard button", { hasText: "1件ずつ見直す" }).click(); await wait(p, 700);
-  lead = flat(await p.evaluate(() => document.querySelector("#tdPanelBody .td-panel-lead")?.innerText));
-  ok(lead === "きょうは1件終えました。残りの1件を、どうするか決めましょう。", "5. one done: kept in 1件ずつ見直す too", lead);
-  await p.click("#sheetDone"); await wait(p, 600);
+  const xs = await p.evaluate(({ P }) => JSON.parse(localStorage.getItem(P + "todos") || "[]"), { P });
+  ok(!c.there && !c.acts, "3. one done: still no card", c);
+  ok(xs.find((t) => t.id === "a").done && !xs.find((t) => t.id === "b").done && xs.find((t) => t.id === "b").due === DAY, "4. the ToDos as they were (例のToDo2 still today's)", xs.map((t) => [t.id, t.done, t.due]));
+  ok(!(await p.evaluate(() => document.getElementById("sheetTitle")?.textContent === "きょうのしめくくり")), "5. no 1件ずつ見直す sheet");
   // 6–7. 絞り込み with none fitting: nothing said, the list hidden; its bar kept
   await filter(p, "返事待ちだけ");
   let s = await look(p);
@@ -70,7 +65,7 @@ async function device(b, o = {}) {
   // dark, 320 wide
   p = await device(b, { colorScheme: "dark", viewport: { width: 320, height: 640 } });
   c = await card(p);
-  ok(c.shown && !c.text.includes(GONE1) && c.text.includes("残り2件"), "12. dark, 320 wide: the card the same", c);
+  ok(!c.there && !c.acts, "12. dark, 320 wide: no card either", c);
   await filter(p, "返事待ちだけ");
   s = await look(p);
   ok(s.hidden && s.empties === 0 && !s.page.includes(GONE2) && !(await side(p)), "13. dark, 320 wide: none fitting, nothing said; no sideways scroll", s);

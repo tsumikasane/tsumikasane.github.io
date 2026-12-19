@@ -6,6 +6,8 @@
 // Kept: 人ごとのToDo and its headings 「○○（n件）」; the other switches of 行に出すもの; a row's あした・週末・期限なし; one
 // cancelled before shown as cancelled (やめた); a done one's やった時間を足す, the done one as it was and no new one; the plans.
 // Dark, 320 wide: nothing over the sheet's edge. No page errors, no real push
+// (2026-12-19: きょうのしめくくり itself taken out, its card and its 1件ずつ見直す, at the user's call
+// 「140は今日の締めくくりのみ削除して」, tools/REMOVED.md: 3 and 6 now see it not there at 20:00, the ToDos as they were)
 process.env.URL0 = process.env.URL0 || "http://localhost:8765/";
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -38,7 +40,6 @@ const body = (p) => p.evaluate(() => (document.getElementById("tdPanelBody")?.in
 const closeSheet = async (p) => { for (let i = 0; i < 3 && (await p.evaluate(() => document.getElementById("daySheet").open)); i++) { await p.keyboard.press("Escape"); await wait(p, 700); } };
 const hold = async (p, id) => { await p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`).closest("li").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), id); await wait(p, 500); };
 const row = (p, id) => p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`)?.closest("li")?.innerText.replace(/\s+/g, "") ?? null, id);
-const rows7 = (p) => p.evaluate(() => [...document.querySelectorAll("#tdPanelBody .td7-close-row")].map((r) => ({ t: r.innerText.replace(/\s+/g, " ").trim(), b: [...r.querySelectorAll("button")].map((x) => x.textContent.trim()) })));
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, new Date(`${DAY}T20:00:00+09:00`), { deviceScaleFactor: 1 });
@@ -61,17 +62,10 @@ const rows7 = (p) => p.evaluate(() => [...document.querySelectorAll("#tdPanelBod
   ok(sw.some((x) => x.id === "td23Row-mins"), "2. the others kept (e.g. td23Row-mins)", sw.map((x) => x.id));
   await closeSheet(p);
 
-  // 3. 31: きょうのしめくくり (20:00): 1件ずつ見直す: no やめる on any row; あした・週末・期限なし kept
-  ok(await p.isVisible("#td7CloseCard"), "3. the evening's card");
-  await p.locator("#td7CloseCard button", { hasText: "1件ずつ見直す" }).click(); await wait(p, 800);
-  let rs = await rows7(p);
-  ok((await title(p)) === "きょうのしめくくり" && rs.length === 3, "3. one by one: three rows", rs);
-  ok(rs.every((r) => !r.b.includes("やめる")) && !(await p.$('.td7-close-row button[aria-label$="をやめる"]')), "3. no やめる on the rows", rs.map((r) => r.b));
-  ok(rs.every((r) => r.b.includes("あした") && r.b.includes("週末") && r.b.includes("期限なし")), "3. あした・週末・期限なし kept", rs.map((r) => r.b));
-  await p.locator('.td7-close-row button[aria-label="「例のToDo3」をあした"]').click(); await wait(p, 600);
-  ok((await ls(p, "todos")).find((x) => x.id === "g").due === "2026-12-19" && (await rows7(p)).length === 2, "3. あした still moves it (and out of the rest)");
-  ok((await ls(p, "todos")).filter((x) => x.cancelled).map((x) => x.id).join() === "x", "3. nothing cancelled from here");
-  await closeSheet(p);
+  // 3. 31, and since 2026-12-19 the whole of きょうのしめくくり: no card at 20:00, no 1件ずつ見直す; the ToDos as they were
+  ok(!(await p.$("#td7CloseCard")) && !(await p.$(".td7-close-row")) && !(await p.evaluate(() => [...document.querySelectorAll("#sec-todo button")].some((x) => /残りをあしたに回す|1件ずつ見直す/.test(x.textContent)))), "3. no きょうのしめくくり card nor 1件ずつ見直す (2026-12-19)");
+  ok((await ls(p, "todos")).find((x) => x.id === "g").due === DAY, "3. 例のToDo3 still today's");
+  ok((await ls(p, "todos")).filter((x) => x.cancelled).map((x) => x.id).join() === "x", "3. nothing cancelled");
 
   // 4. 32: a done one's menu: no もう一度やる; やった時間を足す kept; no new one
   await p.click('#todoParts [data-part="done"]'); await wait(p, 600);
@@ -90,16 +84,12 @@ const rows7 = (p) => p.evaluate(() => [...document.querySelectorAll("#tdPanelBod
   ok(!p.errs.length && !p.real.length, "1–5. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 
-  // 6. dark, 320 wide: きょうのしめくくり's one by one, nothing over the edge
+  // 6. dark, 320 wide: no きょうのしめくくり there either (2026-12-19), no sideways scroll
   const q = await phone(b, new Date(`${DAY}T20:00:00+09:00`), { deviceScaleFactor: 1, viewport: { width: 320, height: 700 }, colorScheme: "dark" });
   await guard(q);
   await seed(q, DATA, "todo"); await wait(q, 1000);
-  await q.locator("#td7CloseCard button", { hasText: "1件ずつ見直す" }).click(); await wait(q, 800);
-  const over = await q.evaluate(() => {
-    const s = document.getElementById("tdPanelBody"), r = s.getBoundingClientRect();
-    return [...s.querySelectorAll(".td7-close-row, .td7-close-row *")].filter((e) => { const x = e.getBoundingClientRect(); return x.width && (x.right > r.right + 1 || x.left < r.left - 1); }).length + (document.documentElement.scrollWidth > innerWidth ? 100 : 0);
-  });
-  ok((await rows7(q)).length === 3 && over === 0, "6. dark 320: three rows, nothing over the edge", over);
+  const over = await q.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+  ok(!(await q.$("#td7CloseCard")) && !(await q.$(".td7-close-row")) && !over, "6. dark 320: no card, no sideways scroll", over);
   ok(!q.errs.length && !q.real.length, "6. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

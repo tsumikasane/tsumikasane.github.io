@@ -51,23 +51,12 @@ async function open(b, when, more = {}, hash = "todo") {
     await p.context().close();
   }
 
-  // ---- ③ not before the evening; from 夜のお知らせ's time when it is on; not on a list's tab; a repeat's この回をとばす
+  // ---- ③ きょうのしめくくり: taken out at the user's call (2026-12-19, 「140は今日の締めくくりのみ削除して」, tools/REMOVED.md):
+  // no card from 夜のお知らせ's time either; a repeat for today as it was
   {
-    const p = await open(b, "2026-11-11T18:59:00+09:00");
-    ok(await p.isHidden("#td7CloseCard"), "③ not before 19:00");
-    await p.context().close();
-    const q = await open(b, "2026-11-11T20:30:00+09:00", { settings: [{ id: "tdEvening", on: true, at: "21:00", updatedAt: 1 }], todos: [{ id: "r2", text: "日記を書く", due: "2026-11-11", repeat: "daily", createdAt: T("2026-10-01") }] });
-    ok(await q.isHidden("#td7CloseCard"), "③ 夜のお知らせ at 21:00: not at 20:30");
-    await q.context().close();
     const r = await open(b, "2026-11-11T21:05:00+09:00", { settings: [{ id: "tdEvening", on: true, at: "21:00", updatedAt: 1 }], todos: [{ id: "r2", text: "日記を書く", due: "2026-11-11", repeat: "daily", createdAt: T("2026-10-01") }] });
-    ok(await r.isVisible("#td7CloseCard"), "③ …at 21:05");
-    await r.locator("#todoTabs button", { hasText: "大学" }).click(); await r.waitForTimeout(400);
-    ok(await r.isHidden("#td7CloseCard"), "③ not on a list's tab");
-    await r.locator("#todoTabs button", { hasText: "ぜんぶ" }).click(); await r.waitForTimeout(400);
-    await r.locator("#td7CloseCard button", { hasText: "1件ずつ見直す" }).click(); await r.waitForTimeout(600);
-    ok(!!(await r.$('.td7-close-row button[aria-label="「日記を書く」をこの回をとばす"]')) && !(await r.$('.td7-close-row button[aria-label="「日記を書く」を期限なし"]')), "③ a repeat: この回をとばす, not 期限なし");
-    await r.locator('.td7-close-row button[aria-label="「日記を書く」をこの回をとばす"]').click(); await r.waitForTimeout(500);
-    ok((await todo(r, "r2")).due === "2026-11-12" && !(await todo(r, "r2")).done, "③ この回をとばす: its next turn");
+    ok(!(await r.$("#td7CloseCard")) && !(await r.$(".td7-close-row")), "③ no card at 21:05 with 夜のお知らせ at 21:00 (2026-12-19)");
+    ok((await todo(r, "r2")).due === "2026-11-11" && !(await todo(r, "r2")).done, "③ the repeat as it was");
     errs.push(...r.errs);
     await r.context().close();
   }
