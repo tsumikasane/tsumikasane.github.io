@@ -87,7 +87,7 @@ async function device(b, o = {}) {
       ref: tt && c && c.matches(".card") ? Math.round(tt.getBoundingClientRect().top - c.getBoundingClientRect().bottom) : null };
   });
   ok(!g.box && !g.text && !g.heads.includes("よく使うに出さない予定"), "3. the gear: no よく使うに出さない予定", g);
-  ok(g.heads.indexOf("日のスタンプ") === g.heads.indexOf("新しい予定と表示") + 1 && g.next === "cal17Form" && Number.isFinite(g.gap) && Number.isFinite(g.ref) && Math.abs(g.gap - g.ref) <= 1,
+  ok(g.heads.indexOf("日のスタンプ") === g.heads.indexOf("予定の表示") + 1 && g.next === "cal17Form" && Number.isFinite(g.gap) && Number.isFinite(g.ref) && Math.abs(g.gap - g.ref) <= 1,
     "3a. 日のスタンプ right under 新しい予定と表示, no more room than before 授業の時間割 (after the card above it)", g);
 
   // 4. 英会話, left out before, kept in the calendar's settings as it was, another setting changed too (週・日に時限の帯)

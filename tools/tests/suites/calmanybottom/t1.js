@@ -18,7 +18,9 @@ const EVENTS = [
 // 新しい予定, top to bottom: each row by its field (a label's row by the field beside it)
 const ORDER = ["planTitle", "planWhen", "planPlace", "planMemoBtn", "planLabels", "planRepeat", "planAlarmBtn", "アイコン", "planTen", "planCount", "planMany"];
 // 予定の編集, as it was
-const ED = ["edTitle", "edWhen", "edTen", "edRepeat", "edAlarmBtn", "edLabels", "edCount", "アイコン", "edPlace", "edMemoBtn"];
+// (in 予定を追加's order since the user's call, 2026-12-19, 「136,137,139をお願い」: 仮の予定, 繰り返し, 通知, ラベル,
+// カウントダウン, the アイコン, 場所 and メモ till then)
+const ED = ["edTitle", "edWhen", "edPlace", "edMemoBtn", "edLabels", "edRepeat", "edAlarmBtn", "アイコン", "edTen", "edCount"];
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);

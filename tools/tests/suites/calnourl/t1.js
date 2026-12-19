@@ -69,11 +69,13 @@ const openDay = async (p, md) => { await p.click(`#calGrid .cal-day[aria-label^=
 const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator("#calDayList .row-btn", { hasText: title }).first().click(); await wait(p, 800); };
 const rowsOk = (f, x) => JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify([x + "Place", x + "MemoBtn"]) && f.rows[1].gap > 0 && f.rows[1].gap === f.room;
 // the long press's menu on a plan in the day's list (the plan's own 文字で送る and 複製 taken out, 2026-12-07)
-const hold = async (p, md, title, k) => {
+// (the long press's 複製 taken out too, at the user's call, 2026-12-18: what the menu offers)
+const held = async (p, md, title) => {
   await openDay(p, md);
   await p.locator("#calDayList li[data-ev]", { hasText: title }).first().dispatchEvent("contextmenu"); await wait(p, 400);
-  await p.click(`#cal16Menu [data-k="m-${k}"]`); await wait(p, 800);
+  return p.$$eval("#cal16Menu [data-k]", (a) => a.filter((x) => x.getClientRects().length).map((x) => x.dataset.k));
 };
+const hold = async (p, md, title, k) => { await held(p, md, title); await p.click(`#cal16Menu [data-k="m-${k}"]`); await wait(p, 800); };
 (async () => {
   const b = await chromium.launch();
   const p = await device(b);
@@ -124,13 +126,12 @@ const hold = async (p, md, title, k) => {
   ok(e2 && e2.place === "本社 3階" && e2.url === URL1 && e2.tel === "03-1234-5678" && e2.memo === MEMO, "9. saved from the form: its URL kept as it was", e2);
   await closeSheet(p);
 
-  // 10. 複製 (the long press's): 新しい予定 without a URL, saved without one
-  await hold(p, "12月8日", "面接", "copy");
-  f = await form(p, "plan", URL1);
-  ok((await p.inputValue("#planTitle")) === "面接" && (await p.inputValue("#planPlace")) === "本社 3階" && !f.url, "10. 複製 (the long press): 新しい予定 with its name and place, no URL", f);
-  await p.click("#planSave"); await wait(p, 900);
-  const copy = (await ls(p, "events")).find((e) => e.title === "面接" && e.id !== "e2");
-  ok(copy && copy.date === "2026-12-08" && copy.place === "本社 3階" && !("url" in copy), "10a. the copy saved: no URL", copy);
+  // 10. 複製 (the long press's: 新しい予定 without a URL, saved without one, till it was taken out at the user's call,
+  // 2026-12-18): none in the menu, no copy made
+  const menu = await held(p, "12月8日", "面接");
+  ok(!menu.includes("m-copy") && menu.includes("m-del"), "10. the long press's menu: no 複製 (taken out, 2026-12-18)", menu);
+  await p.click("#cal16MenuNo"); await wait(p, 400);
+  ok((await ls(p, "events")).filter((e) => e.title === "面接").length === 1, "10a. no copy of 面接 made");
   await closeSheet(p);
 
   // 11. よく使う (英会話, twice before: one more on 12/10 at a press, without a URL, till the day's よく使う was taken out at

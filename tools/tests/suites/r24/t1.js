@@ -34,13 +34,10 @@ let b;
   let p = await open();
   ok(!p.errs.length, "the page opens, no error", p.errs);
 
-  // ① what runs into what
-  let c = await p.evaluate(() => window.__cal.clashes("2026-11-12", 14 * 60, 15 * 60, "e2"));
-  ok(c.length === 1 && c[0].name === "歯医者", "① 面接 runs into 歯医者", c);
-  c = await p.evaluate(() => window.__cal.clashes("2026-11-12", 16 * 60 + 30, 17 * 60 + 30, null));
-  ok(c.length === 1 && c[0].name === "バイト", "① a shift counts", c);
-  c = await p.evaluate(() => window.__cal.clashes("2026-11-13", 19 * 60, 20 * 60, null));
-  ok(c.length === 1 && c[0].name === "飲み会（仮）", "① a 仮 one counts, said so", c);
+  // ① what runs into what: the last of its words (仮の予定's candidates, a moved plan's message) taken out at the user's
+  // call, 2026-12-16 (tools/REMOVED.md, calnowagealarmcand), and with them the reckoning itself: none left
+  const c = await p.evaluate(() => window.__cal.clashes("2026-11-12", 14 * 60, 15 * 60, "e2"));
+  ok(c === null, "① (taken out) no reckoning of what runs into what", c);
   // the new plan's form: 14:30 on 11/12, then 16:00
   await openDayOf(p, "11月12日");
   await p.click("#dayAdd"); await p.waitForTimeout(700);

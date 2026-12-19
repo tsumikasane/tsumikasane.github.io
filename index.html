@@ -8569,11 +8569,21 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- (カレンダー その2) ① the time set running into another plan or a shift (its words taken out, 2026-12-13: kept
              hidden and empty, as what is put after it hangs on it); ④ 仮の予定 and its other days -->
         <p class="full plan-clash" id="edClash" role="status" hidden></p>
-        <div class="form-rows" id="edTenRow">
-          <label class="flabel" for="edTen">仮の予定</label>
-          <div class="ffield"><input type="checkbox" id="edTen" class="switch" role="switch"></div>
-        </div>
-        <div class="full cal-cands" id="edCands" hidden></div>
+        <!-- 予定の編集 in 予定を追加's order (the user's call, 2026-12-19, 「136,137,139をお願い」): 場所 and メモ under
+             終日予定, ラベル, 繰り返し, 通知, the アイコン, 仮の予定 (its 候補の日 under it) and カウントダウン, the last.
+             Till then: 仮の予定, 繰り返し, 通知, ラベル, カウントダウン, the アイコン, 場所 and メモ, its foot -->
+        <!-- 場所 over メモ (the user's call: as the iPhone's カレンダー has it). (URL, under it with 開く: taken out at the
+             user's call, 2026-12-03, tools/REMOVED.md; a plan's URL stays in it as it was) -->
+        <input type="text" id="edPlace" class="full" placeholder="場所" aria-label="場所" maxlength="200">
+        <!-- (カレンダー その2 ② 移動時間, how long it takes to get there, with the time to leave under it: taken out at the
+             user's call, 2026-12-03, tools/REMOVED.md; a plan's 移動時間 stays in it as it was) -->
+        <!-- メモ: its first lines here, a press opening its own page to write it large (the user's call: as a calendar app
+             they showed has it); the field itself is there only (openMemo) -->
+        <!-- (カレンダー その2 ⑨ 持ち物・準備, its list here: taken out at the user's call, 2026-12-07, tools/REMOVED.md) -->
+        <button type="button" class="full memo-btn" id="edMemoBtn" aria-label="メモ"><span class="memo-text none" id="edMemoText">メモ</span></button>
+        <textarea id="edMemo" class="full memo-area" aria-label="メモ" maxlength="5000"></textarea>
+        <span class="flabel" id="edLabelLabel">ラベル</span>
+        <div class="ffield" id="edLabels"></div>
         <div class="form-rows" id="edRepeatRows">
           <label class="flabel" for="edRepeat">繰り返し</label>
           <div class="ffield"><select id="edRepeat"></select></div>
@@ -8586,20 +8596,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
              修正して」; 新しい予定's and its page's name the same, カレンダーでできること's too till it was taken out, 2026-12-09) -->
         <span class="flabel" id="edAlarmLabel">通知</span>
         <div class="ffield"><button type="button" class="pick-btn" id="edAlarmBtn" aria-labelledby="edAlarmLabel edAlarmText"><span id="edAlarmText" class="none">なし</span><svg class="icon" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-next"/></svg></button><input type="hidden" id="edAlarms"></div>
-        <span class="flabel" id="edLabelLabel">ラベル</span>
-        <div class="ffield" id="edLabels"></div>
+        <div class="form-rows" id="edTenRow">
+          <label class="flabel" for="edTen">仮の予定</label>
+          <div class="ffield"><input type="checkbox" id="edTen" class="switch" role="switch"></div>
+        </div>
+        <div class="full cal-cands" id="edCands" hidden></div>
         <label class="flabel" for="edCount">カウントダウン</label>
         <div class="ffield"><input type="checkbox" id="edCount" class="switch" role="switch"></div>
-        <!-- 場所 over メモ (the user's call: as the iPhone's カレンダー has it). (URL, under it with 開く: taken out at the
-             user's call, 2026-12-03, tools/REMOVED.md; a plan's URL stays in it as it was) -->
-        <input type="text" id="edPlace" class="full" placeholder="場所" aria-label="場所" maxlength="200">
-        <!-- (カレンダー その2 ② 移動時間, how long it takes to get there, with the time to leave under it: taken out at the
-             user's call, 2026-12-03, tools/REMOVED.md; a plan's 移動時間 stays in it as it was) -->
-        <!-- メモ: its first lines here, a press opening its own page to write it large (the user's call: as a calendar app
-             they showed has it); the field itself is there only (openMemo) -->
-        <!-- (カレンダー その2 ⑨ 持ち物・準備, its list here: taken out at the user's call, 2026-12-07, tools/REMOVED.md) -->
-        <button type="button" class="full memo-btn" id="edMemoBtn" aria-label="メモ"><span class="memo-text none" id="edMemoText">メモ</span></button>
-        <textarea id="edMemo" class="full memo-area" aria-label="メモ" maxlength="5000"></textarea>
       </form>
       <!-- (この予定を複製 and この予定を文字で送る over 削除, each a card, and after them 日にち未定に戻す（延期）
            (カレンダー その14 ⑨) and カレンダーのファイル（.ics）で送る (その6 ⑦): taken out at the user's call, 2026-12-07,
@@ -17392,8 +17395,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     act(() => settings.set("calendar", { ...(settings.get("calendar") || {}), hidden: [...h], updatedAt: Date.now() }));
   }
   // one tap picks a label or a subject (chips, a radio group of their own in each form), or a way to make the first one
+  // with no labels yet, its ラベルを作る a light green capsule, as 案B, in 予定を追加 and 予定の編集 alike (the user's call,
+  // 2026-12-19, 「136,137,139をお願い」: green words till then)
   function labelPicker(name, current, onPick, labelledBy) {
-    return tagPicker(sortedLabels(), makeFirstLabel, "ラベルを作る", name, current, onPick, labelledBy);
+    const p = tagPicker(sortedLabels(), makeFirstLabel, "ラベルを作る", name, current, onPick, labelledBy);
+    if (p.tagName === "BUTTON") p.className = "btn tint cal-make";
+    return p;
   }
   // a ToDo's ラベルを作る and リストを作る (with none yet) light green capsules, as 案B (the user's call, 2026-12-11: 「「予定から選ぶ リストを作る ラベルを作る サブタスクを追加 候補から選ぶ」の全てのボタンを薄緑色のボタンに変更して」; green text links till then)
   function tdTint(b) { if (b.tagName === "BUTTON") b.className = "btn tint td-make"; return b; }
@@ -24821,7 +24828,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 21:55"; // d8446df3 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 22:17"; // d654d9d9 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -33170,11 +33177,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("button", { type: "button", class: "cal7-mark none", "data-mark": "", "aria-pressed": "true", "aria-label": "アイコンなし" }, "なし"),
       CAL7_MARKS.map((m) => el("button", { type: "button", class: "cal7-mark", "data-mark": m, "aria-pressed": "false", "aria-label": `アイコン ${cal7MarkName(m)}` }, cal7MarkIcon(m))));
     box.addEventListener("click", (ev) => { const b = ev.target.closest("button[data-mark]"); if (b) cal7SetMark(f, b.dataset.mark); });
-    // under カウントダウン (大事な予定 taken out); a new plan's over 仮の予定 instead, since 仮の予定 and カウントダウン went
-    // down to its foot at the user's call, 2026-12-09: under 通知 (and its ひとこと), ラベル having gone up under メモ the same
-    // day (under ラベル till then)
+    // over 仮の予定, under 通知 (and its ひとこと), in both forms: a new plan's since 仮の予定 and カウントダウン went down to
+    // its foot at the user's call, 2026-12-09 (ラベル having gone up under メモ the same day; under ラベル till then); 予定の編集's
+    // since it took 予定を追加's order, 2026-12-19 (「136,137,139をお願い」; under カウントダウン till then)
     const row = el("div", { class: "full cal7-marks-row" }, el("span", { class: "cal7-marks-head", id: f + "MarkLabel" }, "アイコン"), box);
-    if (f === "plan") $("planTenRow").before(row); else $(f + "Count").parentElement.after(row);
+    $(f + "TenRow").before(row);
   }
   function cal7SetMark(f, m) {
     const box = $(f + "Marks"), v = CAL7_MARKS.includes(m) ? m : "";
@@ -34881,12 +34888,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // days (メモ：…, pressed to change it): taken out at the user's call, 2026-12-12, tools/REMOVED.md. The words kept stay in
   // the calendar's settings, monthNotes17, as they were)
 
-  // the gear: ⑤ 月のマスに時刻, ④ 時限の帯 (① 新しい予定の長さ: taken out, 2026-12-16)
+  // the gear: ⑤ 月のマスに時刻, ④ 時限の帯 (① 新しい予定の長さ: taken out, 2026-12-16), under 予定の表示 (新しい予定と表示 till
+  // the user's call, 2026-12-19, 「136,137,139をお願い」: no 新しい予定 left in it)
   {
     const bar = switchEl({ id: "cal17BarTime" });
     const bands = switchEl({ id: "cal17Bands" });
     $("cal14DimForm").after(
-      el("h3", { class: "group-head" }, "新しい予定と表示"),
+      el("h3", { class: "group-head" }, "予定の表示"),
       el("form", { class: "add", id: "cal17Form", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() },
         el("label", { class: "flabel", for: "cal17BarTime" }, "月のマスに時刻"), el("div", { class: "ffield" }, bar),
         el("label", { class: "flabel", for: "cal17Bands" }, "週・日に時限の帯"), el("div", { class: "ffield" }, bands)));

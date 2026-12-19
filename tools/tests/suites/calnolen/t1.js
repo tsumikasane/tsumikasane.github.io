@@ -26,7 +26,7 @@ const closeSheet = async (p) => {
 const gearView = (p) => p.evaluate(() => {
   const s = document.getElementById("daySheet"), f = document.getElementById("cal17Form");
   return { text: s.innerText, len: !!document.getElementById("cal17Len"), bar: !!document.getElementById("cal17BarTime"), bands: !!document.getElementById("cal17Bands"),
-    head: [...s.querySelectorAll("h3.group-head")].some((h) => h.textContent === "新しい予定と表示" && h.nextElementSibling === f),
+    head: [...s.querySelectorAll("h3.group-head")].some((h) => h.textContent === "予定の表示" && h.nextElementSibling === f),
     rows: f ? [...f.querySelectorAll(".flabel")].map((x) => x.textContent) : [],
     wide: Math.max(document.documentElement.scrollWidth - innerWidth, s.scrollWidth - s.clientWidth) };
 });

@@ -16,7 +16,7 @@ const TT = { id: "timetable", from: "2026-10-01", to: "2027-02-10", items: [{ id
   await seed(p, { settings: [TT] }, "calendar"); await p.waitForTimeout(900);
   await p.click("#calSettings"); await p.waitForTimeout(900);
   const g = await p.evaluate(() => ({ text: document.body.innerText, kept: ["cal17BarTime", "cal17Bands"].filter((id) => document.getElementById(id)).length, len: !!document.getElementById("cal17Len"),
-    head: [...document.querySelectorAll("h3.group-head")].some((h) => h.textContent === "新しい予定と表示") }));
+    head: [...document.querySelectorAll("h3.group-head")].some((h) => h.textContent === "予定の表示") }));
   ok(!/時限の帯は、時間割の授業がある曜日に|学期のあいだ出ます/.test(g.text), "1. no 「時限の帯は、時間割の授業がある曜日に、学期のあいだ出ます。」");
   ok(g.head && g.kept === 2 && !g.len, "2. 新しい予定と表示 with 月のマスに時刻・週・日に時限の帯 kept (新しい予定の長さ: taken out)", [g.kept, g.len]);
   // (the next heading as near as the others: よく使うに出さない予定, the box under the section (with no plan kept out of

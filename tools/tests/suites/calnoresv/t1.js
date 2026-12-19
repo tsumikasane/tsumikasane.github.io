@@ -60,11 +60,13 @@ async function device(b, o = {}) {
 }
 const rowsOk = (f, x) => JSON.stringify(f.rows.map((r) => r.what)) === JSON.stringify([x + "Place", x + "MemoBtn"]) && f.rows[1].gap > 0 && f.rows[1].gap === f.room;
 // the long press's menu on a plan in the day's list (the plan's own 文字で送る and 複製 taken out, 2026-12-07)
-const hold = async (p, md, title, k) => {
+// (the long press's 複製 taken out too, at the user's call, 2026-12-18: what the menu offers)
+const held = async (p, md, title) => {
   await p.click(`#calGrid .cal-day[aria-label^="${md}"]`); await wait(p, 800);
   await p.locator("#calDayList li[data-ev]", { hasText: title }).first().dispatchEvent("contextmenu"); await wait(p, 400);
-  await p.click(`#cal16Menu [data-k="m-${k}"]`); await wait(p, 800);
+  return p.$$eval("#cal16Menu [data-k]", (a) => a.filter((x) => x.getClientRects().length).map((x) => x.dataset.k));
 };
+const hold = async (p, md, title, k) => { await held(p, md, title); await p.click(`#cal16Menu [data-k="m-${k}"]`); await wait(p, 800); };
 const openPlan = async (p, md, title) => {
   await p.click(`#calGrid .cal-day[aria-label^="${md}"]`); await wait(p, 800);
   await p.locator("#calDayList .row-btn", { hasText: title }).first().click(); await wait(p, 800);
@@ -113,10 +115,11 @@ const openPlan = async (p, md, title) => {
   ok(e2 && e2.place === "本社 3階" && e2.resv === "AB-1234" && e2.tel === "03-1234-5678" && e2.memo === "履歴書を持っていく", "8. saved from the form: its 予約番号 kept as it was", e2);
   await closeSheet(p);
 
-  // 9. 複製 (the long press's): 新しい予定 opened from it, no 予約番号 in it
-  await hold(p, "12月8日", "面接", "copy");
-  f = await form(p, "plan");
-  ok((await p.inputValue("#planTitle")) === "面接" && !(await p.$("#planTel")) && !f.resv, "9. 複製 (the long press): 新しい予定 with its name, no 予約番号 (nor a phone number: taken out)", f);
+  // 9. 複製 (the long press's: 新しい予定 opened from it, no 予約番号 in it, till it was taken out at the user's call,
+  // 2026-12-18): none in the menu
+  const menu = await held(p, "12月8日", "面接");
+  ok(!menu.includes("m-copy") && menu.includes("m-del"), "9. the long press's menu: no 複製 (taken out, 2026-12-18)", menu);
+  await p.click("#cal16MenuNo"); await wait(p, 400);
   await closeSheet(p);
 
   // 10–11. カレンダーでできること: 「場所」 (URL: taken out, 2026-12-03; 電話, 2026-12-04; 締め切り, 2026-12-07); nothing found

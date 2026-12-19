@@ -63,7 +63,7 @@ async function device(b, o = {}, getting = false) {
   await p.click("#calSettings"); await wait(p, 900);
   let g = await look(p);
   ok(!g.there && !g.heads.includes("これから届く予定のお知らせ") && g.said === null && g.plans === null, "1. getting them here: no これから届く予定のお知らせ (no heading, no list, no words, none of the plans)", g);
-  ok(g.heads.indexOf("日のスタンプ") === g.heads.indexOf("新しい予定と表示") + 1 && g.before === "cal17Form", "2. 日のスタンプ right under 新しい予定と表示's card", { heads: g.heads, before: g.before });
+  ok(g.heads.indexOf("日のスタンプ") === g.heads.indexOf("予定の表示") + 1 && g.before === "cal17Form", "2. 日のスタンプ right under 新しい予定と表示's card", { heads: g.heads, before: g.before });
   ok(Number.isFinite(g.gap) && Number.isFinite(g.ref) && Math.abs(g.gap - g.ref) <= 1 && !g.wide, "3. as far from it as a heading after a card there; no sideways scroll", { gap: g.gap, ref: g.ref, wide: g.wide });
 
   // 4. the notifications themselves: 英会話's 通知 (30分前), 説明会's (1日前) and 朝の予定のお知らせ still sent

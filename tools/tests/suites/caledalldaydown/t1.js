@@ -14,7 +14,9 @@ const EVENTS = [
   { id: "e2", title: "例の予定B", date: "2026-12-17", createdAt: 2 },
 ];
 // 予定を編集, top to bottom (the form's rows, as before)
-const ED = ["edTitle", "edWhen", "edTen", "edRepeat", "edAlarmBtn", "edLabels", "edCount", "アイコン", "edPlace", "edMemoBtn"];
+// (in 予定を追加's order since the user's call, 2026-12-19, 「136,137,139をお願い」: 仮の予定, 繰り返し, 通知, ラベル,
+// カウントダウン, the アイコン, 場所 and メモ till then)
+const ED = ["edTitle", "edWhen", "edPlace", "edMemoBtn", "edLabels", "edRepeat", "edAlarmBtn", "アイコン", "edTen", "edCount"];
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
@@ -75,20 +77,21 @@ async function device(b, o = {}) {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. 予定を編集: 開始, 終了, then 終日予定 (off), the lines between as before; 仮の予定 right under it; the form's rows as before
+  // 1. 予定を編集: 開始, 終了, then 終日予定 (off), the lines between as before; 場所 right under it (仮の予定 till 予定の編集 took
+  // 予定を追加's order, 2026-12-19); the form's rows in that order
   await open(p, "12月16日", "例の予定A");
   let w = await when(p, "ed", "evEdit"), x = await look(p, "evEdit");
-  ok(same(w.order, ["開始", "終了", "終日予定"]) && same(w.lines, [false, true, true]) && w.under && w.last && !w.on && w.times === 2 && w.oneLine && w.next === "edTen" && w.gap >= 0,
-    "1. 予定を編集: 開始, 終了, 終日予定 (off) under 終了, a line over 終了 and 終日予定 only; 仮の予定 right under it", w);
-  ok(same(x.order, ED) && !x.wide, "1a. the form's rows as before, no sideways scroll", x);
+  ok(same(w.order, ["開始", "終了", "終日予定"]) && same(w.lines, [false, true, true]) && w.under && w.last && !w.on && w.times === 2 && w.oneLine && w.next === "edPlace" && w.gap >= 0,
+    "1. 予定を編集: 開始, 終了, 終日予定 (off) under 終了, a line over 終了 and 終日予定 only; 場所 right under it", w);
+  ok(same(x.order, ED) && !x.wide, "1a. the form's rows in 予定を追加's order, no sideways scroll", x);
 
-  // 2. Tab: 終了's time → 終日予定 → 仮の予定; Shift+Tab back
+  // 2. Tab: 終了's time → 終日予定 → 場所 (仮の予定 till 2026-12-19); Shift+Tab back
   await p.focus('#edWhen .when-pill[data-key="EndTime"]');
   const tabs = [];
   for (let i = 0; i < 2; i++) { await p.keyboard.press("Tab"); await wait(p, 150); tabs.push(await focusAt(p)); }
   await p.keyboard.press("Shift+Tab"); await wait(p, 150); tabs.push(await focusAt(p));
   await p.keyboard.press("Shift+Tab"); await wait(p, 150); tabs.push(await focusAt(p));
-  ok(same(tabs, ["edAllDay", "edTen", "edAllDay", "EndTime"]), "2. Tab: 終了 → 終日予定 → 仮の予定; Shift+Tab: 終日予定 → 終了", tabs);
+  ok(same(tabs, ["edAllDay", "edPlace", "edAllDay", "EndTime"]), "2. Tab: 終了 → 終日予定 → 場所; Shift+Tab: 終日予定 → 終了", tabs);
 
   // 3. 終日予定 on: no times, still under 終了; off: 14:00 and 15:00 back
   await p.click("#edAllDay"); await wait(p, 400);
@@ -148,8 +151,8 @@ async function device(b, o = {}) {
   await open(q, "12月16日", "例の予定A");
   w = await when(q, "ed", "evEdit"); x = await look(q, "evEdit");
   const dark = await q.evaluate(() => [getComputedStyle(document.getElementById("edAllDayLabel")).color, getComputedStyle(document.getElementById("daySheet")).backgroundColor]);
-  ok(same(w.order, ["開始", "終了", "終日予定"]) && w.oneLine && w.last && w.next === "edTen" && same(x.order, ED) && !x.wide && dark[0] !== dark[1],
-    "9. dark, 320 wide: 終日予定 on one line under 終了, over 仮の予定; no sideways scroll", { w, x, dark });
+  ok(same(w.order, ["開始", "終了", "終日予定"]) && w.oneLine && w.last && w.next === "edPlace" && same(x.order, ED) && !x.wide && dark[0] !== dark[1],
+    "9. dark, 320 wide: 終日予定 on one line under 終了, over 場所; no sideways scroll", { w, x, dark });
   ok(!q.errs.length && !q.real.length, "dark: no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

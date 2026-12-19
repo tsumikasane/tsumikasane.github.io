@@ -135,12 +135,13 @@ const focusId = (p) => p.evaluate(() => document.activeElement?.id || document.a
   await closeSheet(p);
   ok(!(await ls(p, "events")).some((e) => e.title === "相談"), "10a. left without 追加: nothing made");
 
-  // 11. 予定の編集 as it was: 場所 and メモ at its foot, under the アイコン, the plan's own there
+  // 11. 予定の編集: 場所 and メモ under 開始・終了・終日予定, as in 予定を追加 (at its foot, under the アイコン, till the user's
+  // call, 2026-12-19, 「136,137,139をお願い」), the plan's own there
   await openPlan(p, "12月16日", "打ち合わせ");
   x = await look(p, "evEdit");
   const ed = await p.evaluate(() => ({ place: document.getElementById("edPlace").value, memo: document.getElementById("edMemoText").textContent }));
-  ok(same(x.order.slice(-3), ["アイコン", "edPlace", "edMemoBtn"]) && x.order.indexOf("edCount") < x.order.indexOf("アイコン") && ed.place === "会議室" && ed.memo === "資料",
-    "11. 予定の編集 as it was: 場所 and メモ at its foot, under カウントダウン and the アイコン", { x, ed });
+  ok(same(x.order.slice(1, 4), ["edWhen", "edPlace", "edMemoBtn"]) && x.order.indexOf("edMemoBtn") < x.order.indexOf("edLabels") && ed.place === "会議室" && ed.memo === "資料",
+    "11. 予定の編集: 場所 and メモ under 開始・終了, over ラベル (予定を追加's order)", { x, ed });
   await closeSheet(p);
 
   // 12. the other plans as they were

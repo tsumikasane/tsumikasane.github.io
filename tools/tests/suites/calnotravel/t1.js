@@ -90,10 +90,11 @@ async function device(b, hm = "10:00", hash = "calendar", o = {}, more = {}) {
 const openDay = async (p, md) => { await p.click(`#calGrid .cal-day[aria-label^="${md}"]`); await wait(p, 800); };
 const openPlan = async (p, md, title) => { await openDay(p, md); await p.locator("#calDayList .row-btn", { hasText: title }).first().click(); await wait(p, 800); };
 // the long press's menu on a plan in the day's list (the plan's own 複製 taken out, 2026-12-07)
-const hold = async (p, md, title, k) => {
+// (the long press's 複製 taken out too, at the user's call, 2026-12-18: what the menu offers)
+const held = async (p, md, title) => {
   await openDay(p, md);
   await p.locator("#calDayList li[data-ev]", { hasText: title }).first().dispatchEvent("contextmenu"); await wait(p, 400);
-  await p.click(`#cal16Menu [data-k="m-${k}"]`); await wait(p, 800);
+  return p.$$eval("#cal16Menu [data-k]", (a) => a.filter((x) => x.getClientRects().length).map((x) => x.dataset.k));
 };
 (async () => {
   const b = await chromium.launch();
@@ -155,13 +156,12 @@ const hold = async (p, md, title, k) => {
   ok(JSON.stringify(words) === JSON.stringify(["いまから向かいます。", "すみません、10分ほどおくれます（11:40ごろ着きます）。"]), "8a. its words: いまから向かいます。 (no ごろ着きます by its 移動時間), おくれます as before", words);
   await closeSheet(p);
 
-  // 9. 複製 of 買い物 (the long press's; the plan's own taken out, 2026-12-07): 新しい予定 without 移動時間, saved without it
-  await hold(p, "12月4日", "買い物", "copy");
-  f = await form(p, "plan");
-  ok((await p.inputValue("#planTitle")) === "買い物" && (await p.inputValue("#planPlace")) === "モール" && !f.travel, "9. 複製 (the long press): 新しい予定 with its name and place, no 移動時間", f);
-  await p.click("#planSave"); await wait(p, 900);
-  const copy = (await ls(p, "events")).find((e) => e.title === "買い物" && e.id !== "e2");
-  ok(copy && copy.place === "モール" && !("travel" in copy), "9a. the copy saved: no 移動時間", copy);
+  // 9. 複製 of 買い物 (the long press's; the plan's own taken out, 2026-12-07; 新しい予定 without 移動時間, saved without
+  // it, till the long press's was taken out too at the user's call, 2026-12-18): none in the menu, no copy made
+  const menu = await held(p, "12月4日", "買い物");
+  ok(!menu.includes("m-copy") && menu.includes("m-del"), "9. the long press's menu: no 複製 (taken out, 2026-12-18)", menu);
+  await p.click("#cal16MenuNo"); await wait(p, 400);
+  ok((await ls(p, "events")).filter((e) => e.title === "買い物").length === 1, "9a. no copy of 買い物 made");
   await closeSheet(p);
 
   // 10. 前と同じにする (面接): 新しい予定 filled from it (its time and place; its 支度 till that was taken out, 2026-12-07), saved

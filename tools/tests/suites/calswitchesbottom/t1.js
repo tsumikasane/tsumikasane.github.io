@@ -23,7 +23,9 @@ const EVENTS = [
 // 新しい予定, top to bottom: each row by its field (a label's row by the field beside it)
 const ORDER = ["planTitle", "planWhen", "planPlace", "planMemoBtn", "planLabels", "planRepeat", "planAlarmBtn", "アイコン", "planTen", "planCount", "planMany"];
 // 予定の編集, as it was
-const ED = ["edTitle", "edWhen", "edTen", "edRepeat", "edAlarmBtn", "edLabels", "edCount", "アイコン", "edPlace", "edMemoBtn"];
+// (in 予定を追加's order since the user's call, 2026-12-19, 「136,137,139をお願い」: 仮の予定, 繰り返し, 通知, ラベル,
+// カウントダウン, the アイコン, 場所 and メモ till then)
+const ED = ["edTitle", "edWhen", "edPlace", "edMemoBtn", "edLabels", "edRepeat", "edAlarmBtn", "アイコン", "edTen", "edCount"];
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
@@ -116,11 +118,11 @@ const focusId = (p) => p.evaluate(() => document.activeElement?.id || document.a
   await closeSheet(p);
   ok(!(await ls(p, "events")).some((e) => e.title === "練習"), "7a. left without 追加: nothing made");
 
-  // 8. 予定の編集 as it was: 仮の予定 under 終了, カウントダウン under ラベル, then the アイコン, 場所 and メモ
+  // 8. 予定の編集 in 予定を追加's order (2026-12-19): 仮の予定 and カウントダウン at its foot, under the アイコン
   await p.click('#calGrid .cal-day[aria-label^="12月16日"]'); await wait(p, 800);
   await p.locator("#calDayList .row-btn", { hasText: "打ち合わせ" }).first().click(); await wait(p, 800);
   x = await look(p, "evEdit");
-  ok(same(x.order, ED) && !x.wide, "8. 予定の編集 as it was: 仮の予定 under 終了, カウントダウン under ラベル, then the アイコン, 場所 and メモ", x);
+  ok(same(x.order, ED) && !x.wide, "8. 予定の編集 in 予定を追加's order: 場所, メモ, ラベル, 繰り返し, 通知, アイコン, 仮の予定, カウントダウン", x);
   await closeSheet(p);
 
   // 9. the other plans as they were
