@@ -66,13 +66,11 @@ async function putBack(p, kept) {
   await p.locator("#rt6Months .st-day").nth(6).click(); await p.waitForTimeout(500);
   ok((await txt(p, ".rt-cal-mo")) === "2026年6月" && await p.evaluate(() => document.querySelectorAll("#rt6Months .st-day")[6].classList.contains("on")), "⑤ pressed: 達成カレンダー at June", await txt(p, ".rt-cal-mo"));
 
-  // ⑥ かかった時間: today still to do, when they are usually all done; 11/15 all done 7:00〜22:00 (others 7:05〜22:30)
-  ok(await p.evaluate(() => document.querySelector(".rt6-took")?.textContent) === "ふだんは 22:30ごろに、ぜんぶ終わっています", "⑥ today: the usual end", await p.evaluate(() => document.querySelector(".rt6-took")?.textContent));
-  ok(JSON.stringify(await p.evaluate(() => { const x = window.__rt6.span("2026-11-15"), u = window.__rt6.usual("2026-11-15"); return [x.m, u.m, u.end]; })) === "[900,925,1350]", "⑥ the span and the usual");
+  // ⑥ かかった時間: taken out at the user's call (「112をお願い」), 2026-12-19: no line under the list, today still to do
+  // nor on 11/15 all done (the times kept)
+  ok(!(await p.evaluate(() => document.querySelector(".rt6-took"))) && !(await txt(p, "#rtFoot") || "").includes("ぜんぶ終わっています"), "⑥ today: no 「ふだんは …ごろに、ぜんぶ終わっています」", await txt(p, "#rtFoot"));
   await goDay(p, "2026-11-15");
-  ok(await p.evaluate(() => document.querySelector(".rt6-took")?.textContent) === "かかった時間 7:00〜22:00・15時間（ふだんより25分短い）" && !(await p.locator(".rt-all").count()), "⑥ 11/15: from the first to the last, against the usual", await p.evaluate(() => document.querySelector("#rtFoot")?.innerText));
-  await goDay(p, "2026-11-10");
-  ok(!(await p.evaluate(() => document.querySelector(".rt6-took"))), "⑥ none on a day not all done");
+  ok(!(await p.evaluate(() => document.querySelector(".rt6-took"))) && !/\d+:\d\d〜\d+:\d\d|かかった時間|ふだんより|ふだんと同じ/.test(await txt(p, "#rtFoot") || "") && !(await p.locator(".rt-all").count()), "⑥ 11/15 all done: no かかった時間", await txt(p, "#rtFoot"));
   await goDay(p, D.DAY);
 
   // ⑦ チェックした時間帯: the last 30 days' checks by hand, by the part of the day, the items under each

@@ -1053,8 +1053,7 @@ span.rtc-d { background: transparent; color: var(--muted); cursor: default; }
 .rt6-hour .bar-track i { background: var(--c-routine); }
 .rt6-hour.top .st-row-v { color: var(--fg); font-weight: 700; }
 .rt6-hour small { color: var(--muted); }
-/* ⑥ かかった時間, under ぜんぶ */
-.rt6-took { margin: 0; padding: 4px var(--space-2) 0; font-size: var(--t-sub); color: var(--muted); }
+/* (⑥ かかった時間, under the list: taken out at the user's call, 2026-12-19) */
 /* ⑧ under 並べ替え */
 .rt6-bytime .label-tools { padding-top: 6px; }
 /* ルーティーン その7: (① 理由 under a row, its sheet and きのうのチェック忘れ's できなかった: taken out with できなかった理由, 2026-12-19) */
@@ -15098,7 +15097,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // before ぜんぶできました: taken out at the user's call, 2026-12-05, tools/REMOVED.md)
     const tools = st.items.length ? rt2FootButtons(st, today).filter(Boolean) : []; // (その2 ⑤ 1つずつ進める, ⑦ のこりをぜんぶチェック, その3 ① 項目をパスする)
     setChildren($("rtFoot"), tools.length ? el("div", { class: "label-tools" }, tools) : null);
-    rt6FootMore(st); // (その6 ⑥ かかった時間)
+    // (その6 ⑥ かかった時間 under the list, 「○:○○〜○:○○・○分（ふだんより…）」 once all were done and 「ふだんは ○:○○ごろに、
+    // ぜんぶ終わっています」 today still to do: taken out at the user's call (「112をお願い」), 2026-12-19, tools/REMOVED.md;
+    // the times kept as before)
   }
   // ⑩ the items paused, each with 再開
   function renderRtPaused(list) {
@@ -24836,7 +24837,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 16:33"; // 62c83f26 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 16:42"; // 6ec79e5c (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -57723,13 +57724,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // the 12 weeks' rates (⑨) and an item's own 12 weeks (⑩). Function declarations and var, as the page may draw before
   // this runs. (①'s times shown, 「7:12にやった」 on a row and 「7:14に」 before ぜんぶできました: taken out at the user's call,
   // 2026-12-05, tools/REMOVED.md. The times are kept as before, put right from a row's long press, and read by その4 ④
-  // ふだんの時刻, その5 ⑨ タイムライン and その6 ⑥ かかった時間, ⑦ チェックした時間帯, ⑧ ふだんやる時刻の順に) ----------
+  // ふだんの時刻, その5 ⑨ タイムライン and その6 (⑥ かかった時間: taken out 2026-12-19) ⑦ チェックした時間帯, ⑧ ふだんやる時刻の順に) ----------
   var rt2Ready = false, rt2AtFor = null, rt2Run = null, rt2Timer = 0, rt2Open = null, rt2Cheered = null;
   var RT2_MEMO = 200, RT2_DOWN = "rtDoneDown", RT2_MILES = [7, 30, 100, 200, 365, 500, 1000];
   function rt2Hm(t) { const x = new Date(t); return `${x.getHours()}:${pad(x.getMinutes())}`; }
   function rt2MinOf(s) { return /^\d\d:\d\d$/.test(s || "") ? Number(s.slice(0, 2)) * 60 + Number(s.slice(3)) : null; }
   function rt2Clock(s) { return `${Number(s.slice(0, 2))}:${s.slice(3)}`; } // ("08:05" → 8:05)
-  function rt2Dur(m) { return m >= 60 ? `${Math.floor(m / 60)}時間` + (m % 60 ? `${m % 60}分` : "") : `${m}分`; }
+  // (rt2Dur, a span in words: went with その6 ⑥ かかった時間, 2026-12-19)
   // (each part kept whole, so a line breaks between them, its ・ at the end of the line rather than the start: その3)
   function rt2Join(parts) { return parts.flatMap((p, i) => { const sep = i < parts.length - 1 ? "・" : ""; return typeof p === "string" ? [el("span", { class: "phrase" }, p + sep)] : [p, sep]; }); }
 
@@ -59506,7 +59507,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 
   // ---------- ルーティーン その6 ①〜⑩ (the user's calls, 2026-11-16; still daily, no weekdays, no groups): やめる習慣, kept
   // without a check (①), a row held down for its menu (②), items added from lines of words (③, taken out 2026-12-03), an item copied (④), the
-  // 12 months' rates (⑤), how long the day's took (⑥), the parts of the day they are checked in (⑦), the order by the
+  // 12 months' rates (⑤), how long the day's took (⑥, taken out 2026-12-19), the parts of the day they are checked in (⑦), the order by the
   // usual times (⑧), the day or the month as a picture to send (⑨) and a sound and a buzz as one is checked (⑩). Function
   // declarations and var, as the page may draw before this runs ----------
   var rt6Ready = false, rt6Hold = null, rt6MenuDown = false;
@@ -59711,34 +59712,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("rtCalCard").scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "start" });
   }
 
-  // ⑥ かかった時間: a day all done with each checked by hand that day (two or more), from its first check to its last, and
-  // against the middle of the last 30 days' such; today still to do, the time they are usually all done by. Under ぜんぶ
-  function rt6Span(d, list = sortedRoutines()) {
-    const st = rtDayState(d, list), last = rt2AllAt(st, d);
-    if (!last || st.done.length < 2) return null;
-    const first = Math.min(...st.done.map((r) => rt2At(r, d))), m = Math.round((last - first) / 60000);
-    return m >= 1 && m <= 18 * 60 ? { first, last, m } : null;
-  }
-  function rt6Usual(d, list = sortedRoutines()) {
-    const ms = [], ends = [];
-    for (let i = 1; i <= 30; i++) { const x = rt6Span(addDays(d, -i), list); if (x) { ms.push(x.m); ends.push(rt6Min(x.last)); } }
-    return ms.length >= 3 ? { m: rt6Median(ms), end: rt6Median(ends) } : null;
-  }
-  function rt6FootMore(st) {
-    const foot = $("rtFoot");
-    if (!rt6Ready || !foot) return;
-    foot.querySelector(".rt6-took")?.remove();
-    const d = viewDate, list = sortedRoutines(), x = st.all ? rt6Span(d, list) : null, today = d === todayKey;
-    const u = x || (today && !st.all && st.items.length >= 2 && !rtRest(d)) ? rt6Usual(d, list) : null;
-    let w = "";
-    if (x) {
-      const diff = u ? x.m - u.m : 0;
-      w = `${rt2Hm(x.first)}〜${rt2Hm(x.last)}・${rt2Dur(x.m)}` + (!u ? "" : Math.abs(diff) <= 1 ? "（ふだんと同じくらい）" : `（ふだんより${rt2Dur(Math.abs(diff))}${diff < 0 ? "短い" : "長い"}）`);
-    } else if (u) w = `ふだんは ${rt6Hm(u.end)}ごろに、ぜんぶ終わっています`;
-    if (!w) return;
-    const p = el("p", { class: "rt6-took" }, x ? el("span", { class: "sr-only" }, "かかった時間 ") : null, keepUnits(w)), all = foot.querySelector(".rt-all");
-    if (all) all.after(p); else foot.prepend(p);
-  }
+  // (⑥ かかった時間: under the list, a day all done, from its first check to its last against the middle of the last 30
+  // days' (rt6Span, rt6Usual, rt6FootMore), and today still to do 「ふだんは ○:○○ごろに、ぜんぶ終わっています」: taken out at
+  // the user's call (「112をお願い」), 2026-12-19, tools/REMOVED.md. The times each was checked kept as before)
 
   // ⑦ チェックした時間帯: the last 30 days' checks by hand on their own day (その2 ①), by the part of the day, and under each
   // the items checked there most; five checks and more

@@ -1,8 +1,8 @@
 // ルーティーン (the user's call, 2026-12-05: 「ルーティーンページのルーティーンが完了した時間を表示する機能を削除して」): the
 // times shown taken out, 「7:14にやった」 under an item checked (pressed, it put the time right) and 「7:20に」 before
 // ぜんぶできました. The times kept as before, put right from a row's menu (a long press, or a right-click: やった時刻を
-// 直す); no line under an item left empty (its ひとこと: taken out, 2026-12-12); the like kept (きょうのタイムライン, かかった
-// 時間). No errors, the real notification server never asked
+// 直す); no line under an item left empty (its ひとこと: taken out, 2026-12-12); the like kept (きょうのタイムライン; かかった
+// 時間 under the list: taken out at the user's call, 2026-12-19). No errors, the real notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -32,17 +32,17 @@ const data = { routines: [{ id: "r1", name: "読書", createdAt: Date.parse("202
   ok(!(await row(p, "r1").locator(".rt4-note-add").count()) && !r1.includes("ひとこと") && !(await emptySub("r1")), "1. no ひとこと, no empty line under it", r1);
   ok((await day(p)).at?.r1 === T("07:14"), "1. the time it was checked kept", (await day(p)).at);
 
-  // 2. ストレッチ checked at 7:20, all done: no time (「ぜんぶできました」 itself taken out at the user's call, 2026-12-13); the like kept: かかった時間, the timeline
+  // 2. ストレッチ checked at 7:20, all done: no time (「ぜんぶできました」 itself taken out at the user's call, 2026-12-13); the timeline kept (かかった時間: taken out, 2026-12-19)
   await p.context().clock.setFixedTime(new Date(`${DAY}T07:20:00+09:00`));
   await row(p, "r2").locator(".check").click(); await p.waitForTimeout(600);
   ok(!(await p.locator("#rtFoot .rt-all").count()) && !(await txt(p, "#rtFoot")).includes("ぜんぶできました") && !TIME.test(await txt(p, "#rtFoot")), "2. all done: no 「ぜんぶできました」, no time", await txt(p, "#rtFoot"));
   ok(!TIME.test(await rowText(p, "r2")) && (await day(p)).at?.r2 === T("07:20"), "2. ストレッチ: no time under it, its time kept", { row: await rowText(p, "r2"), at: (await day(p)).at });
   const took = await p.evaluate(() => document.querySelector("#rtFoot .rt6-took")?.textContent || "");
-  ok(took === "かかった時間 7:14〜7:20・6分", "2. かかった時間 kept", took);
+  ok(took === "" && !/かかった時間|7:14〜7:20/.test(await txt(p, "#rtFoot")), "2. no かかった時間 (taken out, 2026-12-19)", took);
   const line = await p.evaluate(() => { const c = document.getElementById("rt5LineCard"); return c && !c.hidden ? [...c.querySelectorAll("li")].map((li) => li.innerText.replace(/\s+/g, "")) : null; });
   ok(!!line && line.some((x) => x.startsWith("7:14読書やった")) && line.some((x) => x.startsWith("7:20ストレッチやった")), "2. きょうのタイムライン kept", line);
 
-  // 3. the time put right from the row's menu: 7:10, kept; still no time under it, かかった時間 by it
+  // 3. the time put right from the row's menu: 7:10, kept; still no time under it, nor かかった時間
   await row(p, "r1").locator(".check").click({ button: "right" }); await p.waitForTimeout(400);
   ok(await isOpen(p, "rt6Menu") && (await p.locator("#rt6MenuGroup .ask-btn", { hasText: "やった時刻を直す" }).count()) === 1, "3. the row's menu: やった時刻を直す there");
   await p.click("#rt6MenuGroup .ask-btn:has-text('やった時刻を直す')"); await p.waitForTimeout(300);
@@ -50,7 +50,7 @@ const data = { routines: [{ id: "r1", name: "読書", createdAt: Date.parse("202
   await p.fill("#rt2AtInput", "07:10"); await p.click("#rt2AtSave"); await p.waitForTimeout(500);
   r1 = await rowText(p, "r1");
   ok(!(await isOpen(p, "rt2AtAsk")) && (await day(p)).at?.r1 === T("07:10") && !TIME.test(r1), "3. put right as 7:10, kept, not shown", { at: (await day(p)).at, r1 });
-  ok((await p.evaluate(() => document.querySelector("#rtFoot .rt6-took")?.textContent || "")) === "かかった時間 7:10〜7:20・10分" && !(await p.locator("#rtFoot .rt-all").count()), "3. かかった時間 by it, ぜんぶできました still not there", await txt(p, "#rtFoot"));
+  ok((await p.evaluate(() => document.querySelector("#rtFoot .rt6-took")?.textContent || "")) === "" && !(await p.locator("#rtFoot .rt-all").count()), "3. no かかった時間, ぜんぶできました still not there", await txt(p, "#rtFoot"));
 
   // 4. ストレッチ done: no ひとこと on it (taken out, 2026-12-12), no box for it; no empty line, no time
   const r2 = await p.evaluate(() => { const li = document.querySelector('#rtList li[data-rt="r2"]'); return { subs: [...li.querySelectorAll(".rt-sub")].map((s) => s.innerText.trim()), text: li.innerText.replace(/\s+/g, "") }; });

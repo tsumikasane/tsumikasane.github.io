@@ -2,7 +2,7 @@
 // 97 「項目をパスする」's sheet: 「○○だけ休む項目を選んでください。パスした項目は、連続が途切れません。」 not over the items;
 // 98 達成カレンダー: 「お休み ○ 日」 not under the key; 100 項目ごとの記録: 「ふだん ○:○○ごろ」 not in an item's record.
 // Kept: the items to pass and やめる (a pass works and is kept); the 休 days; each item's % and bar and 12週の記録を見る;
-// the line 「ふだんは ○:○○ごろに、ぜんぶ終わっています」; 先月のまとめ's 「お休み ○日」 and 「ぜんぶできた日 ○日」.
+// 先月のまとめ's 「お休み ○日」 and 「ぜんぶできた日 ○日」.
 // After a reload, 320 wide and dark the same; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { at, phone, seed, P } = require("./lib");
@@ -100,8 +100,9 @@ const sheet = (p) => p.evaluate(() => {
   await p.locator("#rtStats > li").first().locator(".rt2-grid-btn").click(); await wait(p, 300);
   ok(open && !(await p.evaluate(() => !!document.querySelector("#rtStats > li .rt2-grid"))), "4. 12週の記録を見る opens and closes");
 
-  // 5. kept: the line under the list, 「ふだんは 7:10ごろに、ぜんぶ終わっています」; 先月のまとめ's お休み and ぜんぶできた日
-  ok(l4.took === "ふだんは 7:10ごろに、ぜんぶ終わっています", "5. kept: 「ふだんは 7:10ごろに、ぜんぶ終わっています」", l4.took);
+  // 5. the line under the list, 「ふだんは ○:○○ごろに、ぜんぶ終わっています」: taken out, 2026-12-19 (「112をお願い」). Kept:
+  // 先月のまとめ's お休み and ぜんぶできた日
+  ok(l4.took === "", "5. no 「ふだんは ○:○○ごろに、ぜんぶ終わっています」 (taken out, 2026-12-19)", l4.took);
   await p.locator("#rt7RecapRow button").click(); await wait(p, 500);
   const recap = flat(await p.locator("#rt7RecapCard").innerText());
   ok(recap.includes("お休み 1日") && /ぜんぶできた日 \d+日/.test(recap), "5. kept: 先月のまとめ's 「お休み 1日」 and 「ぜんぶできた日 ○日」", recap);
@@ -109,7 +110,7 @@ const sheet = (p) => p.evaluate(() => {
   // 6. after a reload: the same; the pass, the お休みの日 and every day kept
   await p.reload(); await wait(p, 900);
   const l6 = await look(p), all = await ls(p, "routineDays");
-  ok(calOk(l6) && statsOk(l6) && l6.took === "ふだんは 7:10ごろに、ぜんぶ終わっています", "6. after a reload: the same", l6);
+  ok(calOk(l6) && statsOk(l6) && l6.took === "", "6. after a reload: the same", l6);
   ok(all.length === DAYS.length + 1 && JSON.stringify(all.find((x) => x.id === today)?.skip) === '["r2"]' && REST.every((d) => all.find((x) => x.id === d)?.rest === true), "6. kept: the pass, the お休みの日, every day", all.length);
   ok(!p.errs.length && !p.real.length, "6. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();

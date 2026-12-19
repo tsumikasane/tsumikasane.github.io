@@ -1,7 +1,7 @@
 // ルーティーン (the user's call, 2026-12-13: 「「かかる時間」機能を削除して」): 項目の設定 (⋯) has no かかる時間, its field
 // nor its name. Saving there leaves an item's minutes (mins) as they were; the other fields still saved. Nowhere on the
 // page 約○分: not under an item, not under the list (「のこり ○ 項目・約○分」), not in 1つずつ進める (its head 「のこり ○ 項目」
-// kept). What is like it stays (かかった時間 under the list once all are done, 時刻の目安). After a reload the same; 320 wide
+// kept). What is like it stays (時刻の目安; かかった時間 under the list: taken out, 2026-12-19). After a reload the same; 320 wide
 // and dark too; no errors; the real notification server never asked.
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
@@ -66,7 +66,7 @@ async function device(b, o = {}) {
   const step = { open: await p.evaluate(() => !!document.getElementById("rt2Step")?.open), head: await txt(p, "#rt2StepHead"), name: await txt(p, "#rt2StepName"), sub: await txt(p, "#rt2StepSub") };
   ok(step.open && step.name === "ストレッチ" && step.head === "のこり3項目" && !MINS.test(step.head + step.sub), "3. 1つずつ進める: 「のこり 3 項目」, no 約○分 in it", step);
   await p.keyboard.press("Escape"); await wait(p, 300);
-  // 4. all three checked at 7:00, 7:10, 7:20: かかった時間 kept; still no 約○分
+  // 4. all three checked at 7:00, 7:10, 7:20: no かかった時間 (taken out, 2026-12-19); still no 約○分
   for (const [id, hm] of [["r1", "07:00"], ["r2", "07:10"], ["r3", "07:20"]]) {
     await p.context().clock.setFixedTime(new Date(`${today}T${hm}:00+09:00`));
     await row(p, id).locator(".check").first().click(); await wait(p, 450);
@@ -74,7 +74,7 @@ async function device(b, o = {}) {
   const done = (await ls(p, "routineDays")).find((d) => d.id === today) || {};
   const took = await p.evaluate(() => document.querySelector("#rtFoot .rt6-took")?.textContent || "");
   ok([...(done.done || [])].sort().join() === "r1,r2,r3", "4. all three checked", done);
-  ok(took.startsWith("かかった時間 7:00〜7:20・20分"), "4. かかった時間 kept (a like thing, not asked)", took);
+  ok(took === "" && !(await txt(p, "#rtFoot")).includes("かかった時間"), "4. no かかった時間 (taken out, 2026-12-19)", took);
   ok(!MINS.test(await txt(p, "#rtFoot")) && !MINS.test(await txt(p, "#rtList")), "4. no 約○分 under the list nor in it", await txt(p, "#rtFoot"));
   ok(!p.errs.length && !p.real.length, "4. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   // 5. after a reload: the same; the minutes still kept
