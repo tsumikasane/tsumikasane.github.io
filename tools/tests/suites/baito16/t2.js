@@ -54,7 +54,7 @@ async function putBack(p, kept) {
   const j1 = await job(p, "j1");
   ok(j1.tel === "03-0000-0000" && j1.early === 10 && j1.commute === 30 && j1.pass === "2026-11-23" && (await setting(p, "bt16")).minWage === 1100, "③⑤ saved again; 10 分前, 通勤 30 and ③'s 11/23 kept (⑨'s 1,100 円 too): " + JSON.stringify(j1));
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
-  ok((await shown(p, "bt6Cal")) && (await shown(p, "bt10AlarmsCard")), "① on the page: every card (no カードを選ぶ, 2026-12-12)");
+  ok((await shown(p, "bt6Cal")) && !(await p.$("#bt10AlarmsCard")), "① on the page: every card (no カードを選ぶ, 2026-12-12; これから届くお知らせ itself taken out, 2026-12-19, baitoalarmsgone)");
   ok(!(await txt(p, "#bt3Next")).includes("に出ると間に合います"), "⑤ no 「16:30 に出ると間に合います」 (taken out 2026-12-19): " + (await txt(p, "#bt3Next")));
   ok(!(await p.$("#bt16Pass")) && !(await tags(p)).some((t) => t.startsWith("bt16-pass")), "③ no card (taken out 2026-12-19), no お知らせ (taken out 2026-12-12): " + JSON.stringify(await tags(p)));
   ok(!(await p.$("#bt16Min")), "⑨ 最低賃金: gone");

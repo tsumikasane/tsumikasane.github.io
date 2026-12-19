@@ -13,8 +13,9 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   await p.evaluate((P) => localStorage.setItem(P + "moneyPart", "job"), P); await p.reload(); await p.waitForTimeout(900);
   // ① ページに出すカード taken out at the user's call (2026-12-12, tools/REMOVED.md): これから届くお知らせ, put away before (saved as
   // bt16's hide), shows again, as 勤務カレンダー; no 「ページに出すカードを選ぶ」 at the page's foot, no rule to hide cards
-  ok(await p.evaluate(() => getComputedStyle(document.getElementById("bt10AlarmsCard")).display !== "none" && getComputedStyle(document.getElementById("bt6Cal")).display !== "none" &&
-    !document.getElementById("bt16CardsLink") && !document.getElementById("bt16HideCss") && !document.getElementById("moneyJob").innerText.includes("ページに出すカード")), "① no カードを選ぶ: これから届くお知らせ shows again");
+  // (これから届くお知らせ itself taken out at the user's call, 2026-12-19, 「82をお願い」, baitoalarmsgone: no card at all; bt16's hide kept)
+  ok(await p.evaluate(() => !document.getElementById("bt10AlarmsCard") && getComputedStyle(document.getElementById("bt6Cal")).display !== "none" &&
+    !document.getElementById("bt16CardsLink") && !document.getElementById("bt16HideCss") && !document.getElementById("moneyJob").innerText.includes("ページに出すカード")), "① no カードを選ぶ: 勤務カレンダー shows; これから届くお知らせ gone (2026-12-19)");
   // ② まだ仮のシフト（2） and ③ 定期券の期限 (カフェ's, 3 日あと): taken out at the user's call, 2026-12-19 (「77、78をお願い」,
   // tools/REMOVED.md, baitopassgone): no card, no words of them; the 2 仮 and カフェ's 期限 kept as saved
   const kept23 = await p.evaluate((P) => { const g = (k) => JSON.parse(localStorage.getItem(P + k) || "[]"); return [g("shifts").filter((x) => x.tentative).map((x) => x.id).sort().join(), g("settings").find((x) => x.id === "jobs").items[0].pass]; }, P);

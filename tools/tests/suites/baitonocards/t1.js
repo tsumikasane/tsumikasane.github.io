@@ -3,7 +3,8 @@
 // 週のはじめのお知らせ's words, the last, nothing under them (月の時間・週の日数の上限 after them till it was taken out too,
 // 2026-12-12; spaced as 1週間の上限, then 月の目標, till then). バイト's page has
 // no 「ページに出すカードを選ぶ」 at its foot, and no rule to hide cards: those put away before (勤務カレンダー, これから届くお知らせ)
-// show as the others. What was put away (settings bt16: hide) stays saved when another setting is changed. 320 wide and dark
+// show as the others (これから届くお知らせ itself taken out at the user's call, 2026-12-19, baitoalarmsgone: not there at
+// all). What was put away (settings bt16: hide) stays saved when another setting is changed. 320 wide and dark
 // too; no errors; the real notification server never asked.
 // (2026-12-12: 週のはじめのお知らせ taken out too, at the user's call: 家を出る時刻と、前の晩のお知らせ the last in バイトの設定, nothing under it; the other setting changed is 前の晩 now.)
 // (2026-12-12: 家を出る時刻と、前の晩のお知らせ taken out too, at the user's call: 給料日のお知らせ the last in バイトの設定, nothing under it; the other setting changed is 給料日のお知らせ's お知らせ now.)
@@ -57,7 +58,7 @@ const look = (p) => p.evaluate(() => {
   // 1. バイト's page: no 「ページに出すカードを選ぶ」; the cards put away before show
   const g1 = await page(p);
   ok(!g1.link && !g1.rule, "1. no 「ページに出すカードを選ぶ」, no rule to hide cards", g1);
-  ok(g1.cal && g1.alarms, "1. 勤務カレンダー and これから届くお知らせ (put away before) show", g1);
+  ok(g1.cal && !g1.alarms, "1. 勤務カレンダー (put away before) shows (これから届くお知らせ itself taken out, 2026-12-19, baitoalarmsgone)", g1);
   // 2. バイトの設定: no ページに出すカード; 月の目標 kept (週のはじめのお知らせ and 月の時間・週の日数の上限 till they were taken out too, 2026-12-12)
   await p.click("#moneySettings"); await wait(p, 600);
   const s2 = await look(p);
@@ -75,7 +76,7 @@ const look = (p) => p.evaluate(() => {
   const k4 = await setting(p, "bt16");
   ok(k4 && JSON.stringify(k4.hide) === JSON.stringify(["bt6Cal", "bt10AlarmsCard"]), "4. what was put away (bt16's hide) stays saved", k4);
   const g4 = await page(p);
-  ok(g4.cal && g4.alarms && !g4.link, "4. after a reload: the cards show, no link", g4);
+  ok(g4.cal && !g4.alarms && !g4.link, "4. after a reload: the cards show, no link", g4);
   ok(!p.errs.length && !p.real.length, "4. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 
@@ -84,7 +85,7 @@ const look = (p) => p.evaluate(() => {
   const g5 = await page(q);
   await q.click("#moneySettings"); await wait(q, 600);
   const s5 = await look(q);
-  ok(!g5.link && g5.cal && g5.alarms && !g5.wide, "5. 320 wide, dark: the page the same, no sideways scroll", g5);
+  ok(!g5.link && g5.cal && !g5.alarms && !g5.wide, "5. 320 wide, dark: the page the same, no sideways scroll", g5);
   ok(s5.open && !s5.ids.length && !s5.head && !s5.words && s5.kept && s5.after && Math.abs(s5.gap - s5.other) <= 1 && !s5.wide, "5. 320 wide, dark: none in the settings, no gap, no sideways scroll", s5);
   ok(!q.errs.length && !q.real.length, "5. no errors; the real notification server never asked", { errs: q.errs, real: q.real });
   await b.close();

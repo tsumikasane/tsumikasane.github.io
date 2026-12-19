@@ -40,10 +40,9 @@ const block = (p, name) => p.evaluate((name) => [...document.querySelectorAll("#
   ok((await block(p, "カフェ")).includes("契約は 11月27日（金） まで（あと 11 日）"), "⑧ the month: " + (await block(p, "カフェ")));
   const al = await p.evaluate(() => window.__bt10.alarms(Date.now()).filter((a) => a.tag.startsWith("bt10-contract")).map((a) => [a.tag, new Date(a.at).toISOString(), a.title]));
   ok(JSON.stringify(al) === JSON.stringify([["bt10-contract:j1:2026-11-27:7", "2026-11-20T00:00:00.000Z", "契約の終わる日が近づいています"]]), "⑧ alarms: " + JSON.stringify(al));
-  // ③ これから届くお知らせ: the 7 days' of バイト
-  await p.click("#bt10AlarmsCard summary"); await p.waitForTimeout(300);
-  const ab = await txt(p, "#bt10AlarmsBody");
-  ok(ab.includes("11/20（金） 9:00 契約の終わる日が近づいています カフェの契約は 11月27日（金） までです（あと 7 日）") && /^これから届くお知らせ（\d+）$/.test(await txt(p, "#bt10AlarmsHead")), "③ " + ab);
+  // ③ これから届くお知らせ (the card listing the 7 days' of バイト): taken out at the user's call, 2026-12-19 (「82をお願い」,
+  // tools/REMOVED.md, baitoalarmsgone): no card, no words of it; the お知らせ themselves still made (⑧ alarms, above)
+  ok(!(await p.$("#bt10AlarmsCard")) && !(await p.$("#bt10AlarmsBody")) && !(await txt(p, "#moneyJob")).includes("これから届くお知らせ") && al.length === 1, "③ (taken out) no card; ⑧'s お知らせ still made");
   // ⑦⑧ the job's form (① 出勤前・退勤前にやること went with 出勤・退勤)
   await p.click("#moneySettings"); await p.waitForTimeout(500);
   const f = await p.evaluate(() => { const v = (j, k) => document.querySelector(`#jobForms [data-job="${j}"] [data-f="${k}"]`); return [!v("j1", "checksIn") && !v("j1", "checksOut"), v("j1", "contractEnd").value, v("j1", "contractAlarm").checked, v("j2", "unitPrice").value, v("j2", "contractEnd").value]; });

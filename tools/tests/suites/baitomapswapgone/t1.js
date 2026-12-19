@@ -4,7 +4,8 @@
 // 74. no 「代わりの貸し借り（この1年）」; the names a shift was worked for, and who did one for us, kept.
 // 75. the month: no 「行かなかった勤務 ○ 回：○/○ …」 and no もどす; the shifts not gone to kept, still out of the pay and the
 //     shifts; 休業手当 for one the shop called off still said.
-// 76. no 「いっしょに入った人（この3か月）」; the names on the shifts kept; これから届くお知らせ still there and opening.
+// 76. no 「いっしょに入った人（この3か月）」; the names on the shifts kept. (これから届くお知らせ, kept then: taken out itself at the
+//     user's call, 2026-12-19, 「82をお願い」, baitoalarmsgone)
 // After a reload too; dark and 320 wide; no errors; the real notification server never asked. (Made-up job, names and times)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -54,7 +55,7 @@ const page = (p) => p.evaluate(() => {
     with: !!document.getElementById("bt10With") || /いっしょに入った人/.test(t(job)),
     est: (/12月分[^]*?見込み\s*([\d,]+)\s*円/.exec(t(sum)) || [])[1] || null,
     kyugyo: t(sum).includes("休業手当が出ることがあります"),
-    alarms: !!document.getElementById("bt10AlarmsCard") && !document.getElementById("bt10AlarmsCard").hidden,
+    alarms: !!document.getElementById("bt10AlarmsCard"), // (taken out 2026-12-19, baitoalarmsgone)
   };
 });
 async function data(p) {
@@ -74,7 +75,7 @@ async function check(p, when) {
   ok(!g.offs, `75. ${when}：月の「行かなかった勤務 ○ 回：…」と「もどす」がない`);
   ok(g.est === "15,000" && g.kyugyo, `75. ${when}：行かなかった勤務は給料の見込みからはずれたまま（15,000 円）、休業手当のめやすは残る`, g);
   ok(!g.with, `76. ${when}：「いっしょに入った人（この3か月）」がない`);
-  ok(g.alarms, `76. ${when}：「これから届くお知らせ」は残る`);
+  ok(!g.alarms, `82. ${when}：「これから届くお知らせ」のカードもない（2026-12-19に消した）`);
   const d = await data(p);
   ok(JSON.stringify(d) === KEPT, `73〜76. ${when}：住所・代わりの名前・いっしょの名前・行かなかった勤務のデータは残る`, d);
 }
@@ -82,10 +83,7 @@ async function check(p, when) {
   const b = await chromium.launch();
   let p = await device(b);
   await check(p, "はじめ");
-  // これから届くお知らせ opens (its build no longer behind いっしょに入った人)
-  await p.click("#bt10AlarmsCard > summary"); await wait(p, 600);
-  const al = await p.evaluate(() => ({ open: document.getElementById("bt10AlarmsCard").open, body: (document.getElementById("bt10AlarmsBody")?.innerText || "").trim().length }));
-  ok(al.open && al.body > 0, "76. 「これから届くお知らせ」は開いて中身が出る", al);
+  // (これから届くお知らせ, opened here till it was taken out at the user's call, 2026-12-19, baitoalarmsgone)
   // 73. the settings: 住所 as it was
   await p.click("#moneySettings"); await wait(p, 700);
   const addr = await p.inputValue('#jobForms [data-job="j1"] [data-f="addr"]');
@@ -109,7 +107,7 @@ async function check(p, when) {
   // 320 wide, dark
   p = await device(b, DATA, { viewport: { width: 320, height: 700 }, colorScheme: "dark" });
   const g = await page(p);
-  ok(!g.map && !g.swap && !g.offs && !g.with && g.tel && g.alarms, "320幅・ダーク：4つともなく、電話とお知らせは残る", g);
+  ok(!g.map && !g.swap && !g.offs && !g.with && g.tel && !g.alarms, "320幅・ダーク：4つともなく（これから届くお知らせのカードも、2026-12-19に消した）、電話は残る", g);
   ok(!(await wide(p)), "320幅・ダーク：バイトのページは横にはみ出さない");
   await p.click("#moneySettings"); await wait(p, 700);
   ok(!(await wide(p)), "320幅・ダーク：バイトの設定は横にはみ出さない");

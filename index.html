@@ -2403,13 +2403,8 @@ details.bt9-parts > summary { cursor: pointer; color: var(--accent); min-height:
 /* バイト その10: ② いっしょ, ③ お知らせ (① the lists before and after a shift and ⑩ 休憩 went with 出勤・退勤, 2026-11-18; ⑥ 次の給料日 taken out, 2026-11-27) */
 .bt10-items { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .bt10-items li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; }
-#bt10AlarmsBody p { margin: 0; }
-.bt10-alarms { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.bt10-alarms li { display: grid; line-height: 1.45; }
-.bt10-al-at { font-size: var(--t-sub); color: var(--muted); font-variant-numeric: tabular-nums; }
-.bt10-al-t { font-weight: 600; }
-.bt10-push { display: grid; gap: 6px; justify-items: start; }
-.bt10-push p { margin: 0; }
+/* (③ これから届くお知らせ's card, #bt10AlarmsBody / .bt10-alarms / .bt10-al-at / .bt10-al-t / .bt10-push: taken out with it at
+   the user's call, 2026-12-19, tools/REMOVED.md) */
 /* バイト その11: ② the weather there and back, ③ against the シフト希望, ⑥ the times picked, ⑦ the month on paper, ⑨ the colours */
 /* (.bt11-wx, 「家に着くのは ○:○○ ごろ」: taken out with the job's 通勤, 2026-12-19) */
 .job-block.bt11-c .job-name::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: var(--jc); vertical-align: 1px; }
@@ -13955,7 +13950,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     draw(renderBt6); // (バイト その6)
     draw(renderBt7); // (バイト その7)
     draw(renderBt9); // (バイト その9)
-    draw(renderBt10); // (バイト その10)
+    // (バイト その10: renderBt10 went with ③ これから届くお知らせ's card, 2026-12-19, tools/REMOVED.md; nothing else of その10 to draw here)
     // (バイト その11: renderBt11 went with ④ 週のはじめのお知らせ, 2026-12-12, tools/REMOVED.md; nothing else of その11 to draw here)
     // (バイト その12: renderBt12 went with ① 締め日のお知らせ, 2026-12-12, tools/REMOVED.md; nothing else of その12 to draw here)
     // (バイト その13: renderBt13 went with ⑥ 代わりの貸し借り, 2026-12-19, tools/REMOVED.md; nothing else of その13 to draw here)
@@ -24858,7 +24853,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 14:20"; // a93a43bc (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 14:48"; // b3a88f55 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -58166,18 +58161,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function bt10WithWord(x) { return Array.isArray(x.with) && x.with.length ? `いっしょ：${x.with.join("・")}` : null; }
   // (the card 「いっしょに入った人（この3か月）」, the names most often in the last 3 months and 「名前は勤務の編集で入れられます。」:
   // taken out at the user's call, 2026-12-19 (「76をお願い」, tools/REMOVED.md); a shift's with is kept as it is)
-  // ③ これから届くお知らせ: the next 7 days' of バイト, as they are sent
-  function renderBt10Alarms() {
-    const box = $("bt10AlarmsBody"), now = Date.now(), st = pushState();
-    let list = [];
-    try { list = alarmTimes(now).filter((a) => a && a.url === "./#job" && a.at > now && a.at <= now + 7 * 864e5).sort((a, b) => a.at - b.at); } catch { list = []; }
-    const when = (ms) => { const d = new Date(ms), k = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; return `${k === todayKey ? "きょう" : k === addDays(todayKey, 1) ? "あした" : fmtShort(k)} ${d.getHours()}:${pad(d.getMinutes())}`; };
-    setChildren(box, st !== "on" ? el("div", { class: "bt10-push" }, el("p", { class: "sub warn" }, pushWords(st).replaceAll("通知アラーム", "お知らせ")),
-        st === "off" ? el("button", { type: "button", class: "btn ghost sm", onclick: () => pushEnable().then(renderBt10Alarms) }, "この端末で受け取る") : null) : null,
-      list.length ? el("ul", { class: "bt10-alarms" }, list.slice(0, 30).map((a) => el("li", {}, el("span", { class: "bt10-al-at" }, when(a.at)), el("span", { class: "bt10-al-t" }, a.title), a.body ? el("span", { class: "sub" }, a.body) : null)))
-        : el("p", { class: "sub" }, "この先7日に届くバイトのお知らせはありません。どのお知らせを受け取るかは、バイトの設定で決められます。"));
-    $("bt10AlarmsHead").textContent = list.length ? `これから届くお知らせ（${list.length}）` : "これから届くお知らせ";
-  }
+  // (③ これから届くお知らせ, the card at the page's foot: the next 7 days' お知らせ of バイト, each its time, what it says, and
+  // 「この端末で受け取る」 when they were off: taken out at the user's call, 2026-12-19 (「82をお願い」, tools/REMOVED.md). The
+  // お知らせ themselves are sent as before)
 
   // ⑥ 次の給料日 (「次の給料日」 under 次のバイト: each job's soonest 給料日, あと ○ 日 and 約 ○円（○月分）): taken out at the
   // user's call (2026-11-27, tools/REMOVED.md). It kept nothing of its own; the cards after it (次の給料日までのやりくり, itself taken
@@ -58210,21 +58196,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function bt10Push() { const l = bt9Active(jobList()).filter((j) => isDay(j.contractEnd || "") && j.contractAlarm !== false).map((j) => [j.id, j.name || "", j.contractEnd]); return l.length ? [["bt10Contract", l]] : []; }
 
-  // made once into バイト's part: ② after the year's 1年のまとめ (after 働き方 until it was taken off, 2026-11-19), ③ after
-  // メモ (⑥ 次の給料日, under 次のバイト, taken off 2026-11-27; ④⑤ できるようになったこと・就活用のまとめ
-  // and ⑨ 借りているもの taken off 2026-11-18, the user's call; what they kept, j.skills and j.lent, stays with the job)
-  function bt10Build() {
-    if ($("bt10AlarmsCard")) return; // (② いっしょに入った人, after 1年のまとめ: taken out, 2026-12-19)
-    bt9Build(); // (after 有給を使った日 till it was taken out, and バイト先のメモ till it went into the settings, 2026-11-28)
-    $("bt9Cmp").after(el("details", { class: "card bt3-ask", id: "bt10AlarmsCard", hidden: true, ontoggle: () => { if ($("bt10AlarmsCard").open) renderBt10Alarms(); } },
-      el("summary", { id: "bt10AlarmsHead" }, "これから届くお知らせ"), el("div", { class: "bt3-ask-body", id: "bt10AlarmsBody" })));
-  }
-  function renderBt10() {
-    bt10Build();
-    const has = jobList().length > 0;
-    $("bt10AlarmsCard").hidden = !has;
-    if (has && $("bt10AlarmsCard").open) draw(renderBt10Alarms); // (② いっしょに入った人: taken out, 2026-12-19; ⑥ 次の給料日, 2026-11-27)
-  }
+  // (bt10Build and renderBt10: they made and drew ③ これから届くお知らせ's card, after バイト先をくらべる; gone with it, 2026-12-19,
+  // tools/REMOVED.md. ② いっしょに入った人, ④⑤ and ⑨ went before, 2026-11-18 and 2026-12-19; ⑥ 2026-11-27)
 
   // ---------- バイト その11 ①〜⑩ (the user's calls, 2026-11-15): the hours between a day's shift and the next (①, taken out at the user's call 2026-12-12, tools/REMOVED.md), the
   // weather there and back, and home again (②), the shifts against the シフト希望 (③, taken out 2026-11-26), the week's shifts on its first
