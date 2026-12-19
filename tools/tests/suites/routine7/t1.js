@@ -100,7 +100,7 @@ async function putBack(p, kept) {
   const got = (await ls(p, "settings")).find((x) => x.id === "rtBadges")?.got || {};
   ok(Object.keys(got).sort().join() === "a1,a10,c10,c100,q7,s14,s3,s30,s7" && Object.values(got).every((v) => v === "before"), "⑩ those got before: kept, no day", got);
   const bs = await p.evaluate(() => [...document.querySelectorAll("#rt7Badges li")].map((li) => (li.classList.contains("off") ? "-" : "+") + li.innerText.replace(/\s+/g, "")));
-  ok((await txt(p, "#rt7BadgesSum")) === "9/19" && bs.join("|") === "+3日連続もらった|+7日連続もらった|+14日連続もらった|+30日連続もらった|-66日連続あと4日|-100日連続あと38日|-365日連続あと303日|+はじめてのぜんぶもらった|+ぜんぶ10日もらった|-ぜんぶ30日あと9日|-ぜんぶ100日あと79日|+チェック10回もらった|+チェック100回もらった|-チェック500回あと328回|-チェック1000回あと828回|+やめて7日もらった|-やめて30日あと11日|-やめて100日あと81日|-パーフェクトな月ひと月ぜんぶ", "⑩ the card (its marks Lucide's icons, 2026-12-12)", bs);
+  ok((await txt(p, "#rt7BadgesSum")) === "9/19" && bs.join("|") === "+3日連続|+7日連続|+14日連続|+30日連続|-66日連続|-100日連続|-365日連続|+はじめてのぜんぶ|+ぜんぶ10日|-ぜんぶ30日|-ぜんぶ100日|+チェック10回|+チェック100回|-チェック500回|-チェック1000回|+やめて7日|-やめて30日|-やめて100日|-パーフェクトな月", "⑩ the card (its marks Lucide's icons, 2026-12-12)", bs);
   const ics = await p.evaluate(() => [...document.querySelectorAll("#rt7Badges li .e use")].map((u) => u.getAttribute("href").slice(4)).join(","));
   ok(ics === "flame,flame,flame,flame,flame,flame,flame,star,star,star,star,square-check-big,square-check-big,square-check-big,square-check-big,shield,shield,shield,trophy", "⑩ each kind's Lucide icon (in place of the emoji, 2026-12-12)", ics);
 
@@ -152,7 +152,7 @@ async function putBack(p, kept) {
   ok(!(await txt(p, "#status")), "⑩ none at first (a1 got)");
   await row(p, "b1").locator(".check").click(); await p.waitForTimeout(500);
   ok((await toast(p)).includes("バッジ「3日連続」をもらいました") && (await ls(p, "settings")).find((x) => x.id === "rtBadges")?.got?.s3 === D.DAY, "⑩ 3日連続: cheered, kept with its day", await toast(p));
-  ok(flat(await p.locator("#rt7Badges li", { hasText: "3日連続" }).innerText()).endsWith("11/3"), "⑩ its day in the card");
+  ok(flat(await p.locator("#rt7Badges li").first().innerText()) === "3日連続" && (await p.locator("#rt7Badges li").first().getAttribute("aria-label")) === "3日連続：11/3にもらった", "⑩ its day no more under it (taken out, 2026-12-19); VoiceOver still hears it", await p.locator("#rt7Badges li").first().getAttribute("aria-label"));
   await row(p, "b2").locator(".check").click(); await p.waitForTimeout(500);
   ok((await toast(p)).includes("ぜんぶできました") && !(await toast(p)).includes("バッジ「3日連続」"), "⑩ not again", await toast(p));
   ok(!p.errs.length, "no error (バッジ)", p.errs);

@@ -57,10 +57,10 @@ async function putBack(p, kept) {
   ok(!(await rowText(p, "r1")).includes("のあとに") && !(await rowText(p, "r1")).includes("チャレンジ"), "⑤ no 歯みがきのあとに, ⑥ no 7日チャレンジ (taken out)", await rowText(p, "r1"));
   await row(p, "r2").locator(".check").click(); await p.waitForTimeout(300);
   ok(!(await toast(p)).includes("次は") && (await day(p)).done.includes("r2"), "⑤ 歯みがき done: no 次は「ストレッチ」 (taken out)", await toast(p));
-  // ストレッチ: 7日連続 (その2 ⑥); no 7日チャレンジ 達成 (⑥: taken out, 2026-12-13)
+  // ストレッチ: 7日連続 (その2 ⑥: its words taken out, 2026-12-19); no 7日チャレンジ 達成 (⑥: taken out, 2026-12-13)
   await row(p, "r1").locator(".check").click(); await p.waitForTimeout(300);
   let t = await toast(p);
-  ok(t.includes("「ストレッチ」が7日連続になりました") && !t.includes("チャレンジ"), "7日連続, no ⑥ 7日チャレンジ 達成 (taken out)", t);
+  ok(!t.includes("連続になりました") && !t.includes("チャレンジ"), "7日連続: no words (taken out, 2026-12-19), no ⑥ 7日チャレンジ 達成 (taken out)", t);
   ok(!flat(await txt(p, "#rtStats")).includes("チャレンジ") && !(await p.$(".rt3-ch")), "⑥ none in 項目ごとの記録 (taken out)", flat(await txt(p, "#rtStats")));
   // ⑦ 英単語: 自己ベスト
   await row(p, "r3").locator(".check").click(); await p.waitForTimeout(300);

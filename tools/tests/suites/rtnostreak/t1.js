@@ -1,6 +1,6 @@
 // ルーティーン (the user's call, 2026-12-13: 「「2日連続」の文言を表示する機能を削除してほしい」): an item's days in a row,
 // 「○日連続」 on the line under it, no more, today or a day before, checked or not; no empty line left. What is like it
-// stays: the cheer on a 節目 (「…が7日連続になりました」), 1つずつ進める's 「○日連続中」. The records as they were. 320 wide
+// stays: 1つずつ進める's 「○日連続中」 (the cheer on a 節目, 「…が7日連続になりました」: taken out, 2026-12-19). The records as they were. 320 wide
 // and dark the same. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
@@ -39,7 +39,7 @@ async function device(b, o = {}) {
   rs = await rows(p);
   const s = await said(p);
   ok(none(rs), "2. checked: no 「7日連続」 on its row", rs);
-  ok(s.includes("「ストレッチ」が7日連続になりました"), "2. the 節目's cheer at the bottom kept (a like thing, not asked)", s);
+  ok(!s.includes("連続になりました"), "2. the 節目's cheer at the bottom: taken out (2026-12-19)", s);
   // 3. 1つずつ進める: 読書's 「2日連続中」 kept (a like thing, not asked)
   await p.locator("#rtFoot button", { hasText: "1つずつ進める" }).click(); await wait(p, 400);
   const step = await p.evaluate(() => ({ open: !!document.getElementById("rt2Step")?.open, name: document.getElementById("rt2StepName")?.innerText.trim(), sub: document.getElementById("rt2StepSub")?.innerText.replace(/\s+/g, "") }));

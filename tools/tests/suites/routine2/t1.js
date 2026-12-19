@@ -49,7 +49,7 @@ async function putBack(p, kept) {
   // ⑥ ストレッチ checked: 7日連続, and ① its time kept (on the row, 「7:30にやった」 pressed to put it right, till it was
   // taken out at the user's call, 2026-12-05, tools/REMOVED.md)
   await row(p, "r1").locator(".check").click(); await p.waitForTimeout(300);
-  ok((await toast(p)).includes("「ストレッチ」が7日連続になりました"), "⑥ 7日連続 cheered", await toast(p));
+  ok(!(await toast(p)).includes("連続になりました"), "⑥ 7日連続: its words at the foot taken out (2026-12-19)", await toast(p));
   ok(!/\d:\d\dにやった/.test(await rowText(p, "r1")) && !(await row(p, "r1").locator(".rt2-at").count()) && (await day(p)).at.r1 === Date.parse(`${D.DAY}T07:30:00+09:00`), "① its time kept, not on the row", { row: await rowText(p, "r1"), at: (await day(p)).at });
   // ① the time put right: 7:05, from the row's menu (a long press, or a right-click), やった時刻を直す (the message's
   // 元に戻す: taken out at the user's call, 2026-12-02)

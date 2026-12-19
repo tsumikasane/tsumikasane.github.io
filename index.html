@@ -1084,7 +1084,7 @@ span.rtc-d { background: transparent; color: var(--muted); cursor: default; }
 .rt7-badge .e.k-best { color: var(--c-meal); } .rt7-badge .e.k-alls, .rt7-badge .e.k-months { color: var(--c-money); }
 .rt7-badge .e.k-total { color: var(--accent); } .rt7-badge .e.k-quit { color: var(--c-todo); }
 .rt7-badge .n { font-size: var(--t-sub); font-weight: 600; line-height: 1.3; }
-.rt7-badge .s { font-size: var(--t-foot); color: var(--muted); }
+/* (.rt7-badge .s, the words under a badge: taken out with them, 2026-12-19) */
 .rt7-badge.off { opacity: .6; }
 .rt7-badge.off .e { color: var(--muted); opacity: .6; } /* (not got yet: grey, as the emoji were) */
 /* (⑦ the month's チェック表 on paper: taken out at the user's call, 2026-12-12, tools/REMOVED.md) */
@@ -15225,7 +15225,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     at.disabled = !r.on;
     const foot = $("rtRemindFoot");
     foot.textContent = !r.on ? "" // (the words while off, 「決めた時刻になっても、まだの項目があれば、通知でお知らせします。」: taken out, 2026-12-12)
-      : st === "on" ? `毎日 ${r.at} になっても、まだの項目があれば、この端末に届きます。ぜんぶできた日と、お休みの日は届きません。`
+      // (the words while on, 「毎日 ○:○○ になっても、まだの項目があれば、この端末に届きます。ぜんぶできた日と、お休みの日は届きません。」:
+      // taken out at the user's call, 2026-12-19, 「101,102、103をお願い」, tools/REMOVED.md; what to do when they can't come, kept)
+      : st === "on" ? ""
       : pushWords(st).replace("通知アラーム", "お知らせ");
     foot.hidden = !foot.textContent; // (nothing to say: no gap left)
   }
@@ -24838,7 +24840,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 15:56"; // 9652cb0c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 16:08"; // 7acc61c0 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -57944,7 +57946,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     rt2Cheered.add(key);
     const w = `「${oneLine(r.name)}」が${n}日連続になりました`, all = flashed && /ルーティーンをぜんぶ/.test(String(flashed.msg)) ? String(flashed.msg) : "";
     if (!all) setTimeout(celebrate, 150); // (the day's all done has its confetti already)
-    flash(all ? `${w}。${all}` : w);
+    // (its words at the foot of the screen, 「「○○」が○日連続になりました」: taken out at the user's call, 2026-12-19, 「101,102、103
+    // をお願い」, tools/REMOVED.md; the confetti kept, the day's all done said as before, and 1つずつ進める's own line under its item kept)
     if (rt2Run) rt2Run.cheer = w;
   }
   // ③'s record of an item, more: the 節目 its longest run reached and the next from the run now (⑥), and ⑩ its 12 weeks
@@ -60364,9 +60367,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const shown = RT7_BADGE; // (all 19, 2026-12-13)
     const left = (b) => { const n = b[4] - f[b[3]]; return b[3] === "months" ? "ひと月ぜんぶ" : b[3] === "total" ? `あと ${fmtN(n)}回` : `あと ${fmtN(n)}日`; };
     $("rt7BadgesSum").textContent = `${RT7_BADGE.filter((b) => has(b[0])).length} / ${RT7_BADGE.length}`;
+    // (the words under each badge, its day (○/○), 「もらった」 and 「あと ○日」「あと ○回」「ひと月ぜんぶ」: taken out at the user's call,
+    // 2026-12-19, 「101,102、103をお願い」, tools/REMOVED.md, 数字は○にしています; a badge is its icon and its name, a screen reader still
+    // hearing whether it is had)
     setChildren($("rt7Badges"), shown.map((b) => { const on = has(b[0]), day = isDay(got[b[0]] || "") ? got[b[0]] : ""; return el("li", { class: "rt7-badge" + (on ? "" : " off"), "aria-label": `${rt7BadgeName(b)}：` + (on ? (day ? `${fmtMD(day)}にもらった` : "もらった") : `まだ（${left(b)}）`) },
-      el("span", { class: `e k-${b[3]}`, "aria-hidden": "true" }, rt7BadgeIcon(b[1])), el("span", { class: "n", "aria-hidden": "true" }, b[2].split("|").map((w) => el("span", { class: "phrase" }, w))),
-      el("span", { class: "s", "aria-hidden": "true" }, on ? (day ? fmtMD(day) : "もらった") : keepUnits(left(b)))); }));
+      el("span", { class: `e k-${b[3]}`, "aria-hidden": "true" }, rt7BadgeIcon(b[1])), el("span", { class: "n", "aria-hidden": "true" }, b[2].split("|").map((w) => el("span", { class: "phrase" }, w)))); }));
   }
 
   // drawn with the page (renderRoutine): ⑦ (④'s words: taken out with it, 2026-11-28); ⑩'s new ones looked for once the press that made them is done;

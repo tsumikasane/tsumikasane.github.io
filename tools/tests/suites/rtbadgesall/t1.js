@@ -1,7 +1,7 @@
 // ルーティーン (the user's call, 2026-12-13: 「19個達成項目があるみたいだけど5個しか表示されてないのはなぜ？もしシークレットとか
 // なら全部表示して」): the バッジ card shows all 19, in their order (連続 7, ぜんぶ 4, チェック 4, やめて 3 with no やめる習慣 too,
 // パーフェクトな月), not only those got and the next of each kind as before. Those got in their kind's colour, the rest grey
-// with あと ○日; the count (1 / 19) as before. After a reload the same; 320 wide and dark: inside the card, no sideways
+// (あと ○日 under them: taken out, 2026-12-19); the count (1 / 19) as before. After a reload the same; 320 wide and dark: inside the card, no sideways
 // scroll; no errors; the real notification server never asked.
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
@@ -11,10 +11,10 @@ const today = "2026-12-13", T = (d, hm = "09:00") => Date.parse(`${d}T${hm}:00+0
 // ストレッチ alone, done 12/11 and 12/12 (2 in a row, all done 2 days, 2 checks), not yet today; no やめる習慣
 const ITEMS = [{ id: "r1", name: "ストレッチ", order: 0, createdAt: T("2026-12-11") }];
 const DAYS = ["2026-12-11", "2026-12-12"].map((d) => ({ id: d, date: d, done: ["r1"], at: { r1: T(d, "07:10") }, updatedAt: T(d, "07:10") }));
-const ALL = ["-3日連続あと1日", "-7日連続あと5日", "-14日連続あと12日", "-30日連続あと28日", "-66日連続あと64日", "-100日連続あと98日", "-365日連続あと363日",
-  "+はじめてのぜんぶもらった", "-ぜんぶ10日あと8日", "-ぜんぶ30日あと28日", "-ぜんぶ100日あと98日",
-  "-チェック10回あと8回", "-チェック100回あと98回", "-チェック500回あと498回", "-チェック1000回あと998回",
-  "-やめて7日あと7日", "-やめて30日あと30日", "-やめて100日あと100日", "-パーフェクトな月ひと月ぜんぶ"];
+const ALL = ["-3日連続", "-7日連続", "-14日連続", "-30日連続", "-66日連続", "-100日連続", "-365日連続",
+  "+はじめてのぜんぶ", "-ぜんぶ10日", "-ぜんぶ30日", "-ぜんぶ100日",
+  "-チェック10回", "-チェック100回", "-チェック500回", "-チェック1000回",
+  "-やめて7日", "-やめて30日", "-やめて100日", "-パーフェクトな月"];
 const KINDS = ["best", "best", "best", "best", "best", "best", "best", "alls", "alls", "alls", "alls", "total", "total", "total", "total", "quit", "quit", "quit", "months"];
 const ICON = { best: "flame", alls: "star", total: "square-check-big", quit: "shield", months: "trophy" };
 const wait = (p, ms) => p.waitForTimeout(ms);
@@ -42,7 +42,7 @@ const look = (p) => p.evaluate(() => {
 });
 const check = (l, tag) => {
   ok(l.shown && l.tiles.length === 19 && l.sum === "1/19", `${tag}: all 19 shown; 1 / 19`, { n: l.tiles.length, sum: l.sum });
-  ok(JSON.stringify(l.tiles.map((t) => t.text)) === JSON.stringify(ALL), `${tag}: in their order: 連続 7, ぜんぶ 4, チェック 4, やめて 3 (no やめる習慣), パーフェクトな月; もらった・あと ○日`, l.tiles.map((t) => t.text));
+  ok(JSON.stringify(l.tiles.map((t) => t.text)) === JSON.stringify(ALL), `${tag}: in their order: 連続 7, ぜんぶ 4, チェック 4, やめて 3 (no やめる習慣), パーフェクトな月; no もらった・あと ○日 (taken out, 2026-12-19)`, l.tiles.map((t) => t.text));
   ok(JSON.stringify(l.tiles.map((t) => t.kind)) === JSON.stringify(KINDS) && l.tiles.every((t) => t.use === `#lc-${ICON[t.kind]}` && t.colorOk), `${tag}: each kind its icon; はじめてのぜんぶ in colour, the rest grey`, l.tiles.map((t) => [t.kind, t.use, t.colorOk]));
   ok(l.tiles.every((t) => t.inside) && !l.wide, `${tag}: inside the card, no sideways scroll`, l.tiles.map((t) => t.inside));
 };

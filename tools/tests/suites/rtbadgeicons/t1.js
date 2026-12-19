@@ -1,6 +1,6 @@
 // ルーティーン (the user's call, 2026-12-12: 「ルーティーンの達成項目にLucideアイコンを使用して」): the バッジ's marks, Lucide's icons in
 // place of the emoji: flame (連続), star (ぜんぶ), square-check-big (チェック), shield (やめて), trophy (パーフェクトな月); each kind its
-// colour, those not got yet grey; no emoji left; 28px, in the middle; the names and もらった・あと ○日 as they were.
+// colour, those not got yet grey; no emoji left; 28px, in the middle; the names as they were (もらった・あと ○日: taken out, 2026-12-19).
 // Dark: the dark colours. After a reload, 320 wide the same; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
@@ -23,7 +23,7 @@ async function device(b, o = {}) {
   return p;
 }
 const ICON = { best: "flame", alls: "star", total: "square-check-big", quit: "shield", months: "trophy" };
-const TEXT = "+3日連続もらった|+7日連続もらった|-14日連続あと1日|-30日連続あと17日|-66日連続あと53日|-100日連続あと87日|-365日連続あと352日|+はじめてのぜんぶもらった|+ぜんぶ10日もらった|-ぜんぶ30日あと17日|-ぜんぶ100日あと87日|+チェック10回もらった|-チェック100回あと87回|-チェック500回あと487回|-チェック1000回あと987回|+やめて7日もらった|-やめて30日あと18日|-やめて100日あと88日|-パーフェクトな月ひと月ぜんぶ"; // (all 19 since 2026-12-13)
+const TEXT = "+3日連続|+7日連続|-14日連続|-30日連続|-66日連続|-100日連続|-365日連続|+はじめてのぜんぶ|+ぜんぶ10日|-ぜんぶ30日|-ぜんぶ100日|+チェック10回|-チェック100回|-チェック500回|-チェック1000回|+やめて7日|-やめて30日|-やめて100日|-パーフェクトな月"; // (all 19 since 2026-12-13)
 const KINDS = "best,best,best,best,best,best,best,alls,alls,alls,alls,total,total,total,total,quit,quit,quit,months";
 const look = (p) => p.evaluate(() => {
   const card = document.getElementById("rt7BadgesCard"), probe = document.createElement("span"); card.append(probe);
@@ -40,7 +40,7 @@ const look = (p) => p.evaluate(() => {
     }) };
 });
 const check = (l, tag) => {
-  ok(l.tiles.map((t) => t.text).join("|") === TEXT && l.sum === "6/19", `${tag}: the names, もらった・あと ○日 and 6 / 19 as they were`, { t: l.tiles.map((t) => t.text), sum: l.sum });
+  ok(l.tiles.map((t) => t.text).join("|") === TEXT && l.sum === "6/19", `${tag}: the names and 6 / 19 as they were (もらった・あと ○日: taken out, 2026-12-19)`, { t: l.tiles.map((t) => t.text), sum: l.sum });
   ok(l.tiles.map((t) => t.kind).join() === KINDS && l.tiles.every((t) => t.n === 1 && t.use === `#lc-${ICON[t.kind]}`) && l.shield && !l.emoji, `${tag}: each kind its Lucide icon (flame・star・square-check-big・shield・trophy); no emoji left`, l.tiles.map((t) => [t.kind, t.use, t.n]));
   ok(l.tiles.every((t) => t.colorOk && t.op === (t.on ? "1" : "0.6")), `${tag}: those got in their kind's colour, those not yet grey`, l.tiles.map((t) => [t.kind, t.on, t.colorOk, t.op]));
   ok(l.tiles.every((t) => t.w === 28 && t.h === 28 && t.eh === 34 && t.mid <= 1) && !l.wide, `${tag}: 28px, in the middle of each; no sideways scroll`, l.tiles.map((t) => [t.w, t.h, t.eh, t.mid]));
