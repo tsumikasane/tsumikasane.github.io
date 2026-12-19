@@ -17,13 +17,15 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   // ② November: 22,500 of shifts + 有給 5 時間 5,000 = 27,500; その3 ⑦ without the 有給
   const sum = await txt(p, "#jobSum");
   ok(/見込み 27,500\s?円/.test(sum) && /有給 1\s日（5\s時間・\+5,000\s円）/.test(sum), "② 有給 in the month: " + sum);
-  // (その3 ⑦ 1時間あたり 1,125 円, the 有給 aside: taken out at the user's call, 2026-11-30, tools/REMOVED.md; ⑤ 移動もふくめると stays)
-  ok(!/(?<!ふくめると )1時間あたり/.test(sum) && /移動もふくめると 1時間あたり/.test(sum), "② (その3 ⑦ taken out) 1時間あたり gone, ⑤'s kept", sum);
+  // (その3 ⑦ 1時間あたり 1,125 円, the 有給 aside: taken out at the user's call, 2026-11-30, tools/REMOVED.md; ⑤ 移動もふくめると
+  // too, with the job's 通勤, 2026-12-19, baitocommutegone)
+  ok(!/1時間あたり|移動もふくめると/.test(sum), "② (その3 ⑦ taken out) 1時間あたり gone; ⑤'s too (2026-12-19)", sum);
   // ② its card (the days, 有給を使った日を記録): taken out at the user's call (2026-11-28, tools/REMOVED.md); the day put in
   // before (11/5) paid as before, above
   ok(!(await p.$("#bt4Leave")) && !(await txt(p, "#moneyJob")).includes("有給を使った日"), "② the card gone (the day put in before still paid)");
-  // ⑤ with the way there: 22,500 / (20 時間 + 往復 1 時間 × 4)
-  ok(/移動もふくめると 1時間あたり 938\s円（通勤 往復 1\s時間 × 4\s回）/.test(sum), "⑤ " + sum);
+  // ⑤ with the way there (「移動もふくめると 1時間あたり ○円（通勤 往復 ○ × ○ 回）」): taken out with the job's 通勤 at the
+  // user's call, 2026-12-19 (「80をお願い」, tools/REMOVED.md, baitocommutegone)
+  ok(!/移動もふくめると|通勤 往復/.test(sum), "⑤ (taken out, 2026-12-19) no 移動もふくめると", sum);
   // ⑥ 行かなかった勤務 (「行かなかった勤務 1 回：11/12 代わってもらった」 with もどす): taken out at the user's call, 2026-12-19
   // (「75をお願い」, tools/REMOVED.md, baitomapswapgone); n9 still out of the pay (27,500 above) and the shifts
   ok(!/行かなかった勤務|代わってもらった|もどす/.test(sum) && !(await p.$("#jobSum .bt5-off-back")), "⑥ (taken out) not in the month", sum);

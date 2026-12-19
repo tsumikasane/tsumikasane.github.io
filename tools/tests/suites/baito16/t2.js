@@ -46,12 +46,13 @@ async function putBack(p, kept) {
   // in the settings; what was put away (これから届くお知らせ) stays saved
   ok(!(await p.$("#bt16CardsLink")) && !(await p.$("#bt16CardsBox")) && JSON.stringify((await setting(p, "bt16")).hide) === JSON.stringify(["bt10AlarmsCard"]), "① no カードを選ぶ; kept: " + JSON.stringify((await setting(p, "bt16")).hide));
   await p.click("#moneySettings"); await p.waitForTimeout(600);
-  // ⑤ 早めに着く 0 (③ 定期券の期限's field: taken out at the user's call, 2026-12-19, baitopassgone: none to type in; カフェ's
-  // 11/23 kept as saved when the job is saved again; ⑨ 最低賃金 taken out 2026-11-25: its 1,100 円 stays saved)
-  ok(!(await p.$('#jobForms [data-f="pass"]')), "③ no 定期券の期限 field (taken out 2026-12-19)");
-  await p.fill('#jobForms [data-job="j1"] [data-f="early"]', ""); await p.waitForTimeout(900);
+  // ⑤ 早めに着く (its field: taken out with the job's 通勤 at the user's call, 2026-12-19, 「80をお願い」, baitocommutegone:
+  // none to type in) and ③ 定期券の期限's field (taken out at the user's call, 2026-12-19, baitopassgone): the job saved again
+  // (its 電話 typed), カフェ's 10 分前, 通勤 30 and 11/23 kept as saved; ⑨ 最低賃金 taken out 2026-11-25: its 1,100 円 stays saved
+  ok(!(await p.$('#jobForms [data-f="pass"]')) && !(await p.$('#jobForms [data-f="early"]')) && !(await p.$('#jobForms [data-f="commute"]')), "③⑤ no 定期券の期限, 早めに着く or 通勤 field (taken out 2026-12-19)");
+  await p.fill('#jobForms [data-job="j1"] [data-f="tel"]', "03-0000-0000"); await p.waitForTimeout(900);
   const j1 = await job(p, "j1");
-  ok(!("early" in j1) && j1.pass === "2026-11-23" && (await setting(p, "bt16")).minWage === 1100, "③⑤ saved; ③'s 11/23 kept (⑨'s 1,100 円 too): " + JSON.stringify(j1));
+  ok(j1.tel === "03-0000-0000" && j1.early === 10 && j1.commute === 30 && j1.pass === "2026-11-23" && (await setting(p, "bt16")).minWage === 1100, "③⑤ saved again; 10 分前, 通勤 30 and ③'s 11/23 kept (⑨'s 1,100 円 too): " + JSON.stringify(j1));
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
   ok((await shown(p, "bt6Cal")) && (await shown(p, "bt10AlarmsCard")), "① on the page: every card (no カードを選ぶ, 2026-12-12)");
   ok(!(await txt(p, "#bt3Next")).includes("に出ると間に合います"), "⑤ no 「16:30 に出ると間に合います」 (taken out 2026-12-19): " + (await txt(p, "#bt3Next")));

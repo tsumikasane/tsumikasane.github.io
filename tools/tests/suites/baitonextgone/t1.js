@@ -1,6 +1,7 @@
 // バイト, four taken out at the user's call, 2026-12-19 (「66、67、68、69をお願い」):
-// 66. 次のバイト's 「○:○○ に出ると間に合います（通勤 ○ 分）」 before the time to leave: gone. Kept: 「もう家を出る時刻です
-//     （通勤 ○ 分・○ 分前に着く）」 once that time has come, the job's 通勤 and ○ 分前に着く, 家に着くのは ○ ごろ.
+// 66. 次のバイト's 「○:○○ に出ると間に合います（通勤 ○ 分）」 before the time to leave: gone. Kept: the job's 通勤 and
+//     ○ 分前に着く as saved. (「もう家を出る時刻です（通勤 ○ 分・○ 分前に着く）」 and 家に着くのは ○ ごろ, kept then: taken out
+//     with the job's 通勤 and 早めに着く at the user's call, 2026-12-19 (「80をお願い」, baitocommutegone).)
 // 67. 次のバイト's line 「休憩 ○ 分・仮のシフト」: gone, no line left. Kept: the shift's rest and 仮 as saved, まだ仮のシフト
 //     with 確定にする.
 // 68. 給料の見込み's 「○分ごとに数えて：−○分・−○円（本当は1分ごとに払う決まりです）」: gone. Kept: the rounding in the amount,
@@ -66,15 +67,15 @@ const gone = (s) => !/に出ると間に合います|休憩 \d+ 分|分ごとに
   ok(!c.text.includes("に出ると間に合います") && !c.go.length, "66. no 「16:20 に出ると間に合います（通勤 30 分・10 分前に着く）」", c);
   // 67. no 「休憩 60 分・仮のシフト」, no line for it
   ok(!c.sub.length && !/休憩|仮のシフト/.test(c.text), "67. no 「休憩 60 分・仮のシフト」, no line", c);
-  // kept: 家に着くのは 22:30 ごろ; the 仮 in 給料の見込み with ぜんぶ確定にする (まだ仮のシフト's card: taken out at the user's call,
+  // (家に着くのは 22:30 ごろ: taken out with 通勤, 2026-12-19, baitocommutegone); kept: the 仮 in 給料の見込み with ぜんぶ確定にする (まだ仮のシフト's card: taken out at the user's call,
   // 2026-12-19, baitopassgone); the rest and 仮 as saved; the job's 通勤 and 10 分前
-  ok(c.home === "家に着くのは 22:30 ごろ", "67. kept: 家に着くのは 22:30 ごろ", c.home);
+  ok(c.home === "" && !c.text.includes("家に着くのは"), "67. no 家に着くのは 22:30 ごろ (taken out with 通勤, 2026-12-19)", c.home);
   const tent = await txt(p, "#jobSum .bt6-tent");
   ok(!(await p.$("#bt16Tent")) && tent.includes("仮のシフト 1 回をふくみます") && tent.includes("ぜんぶ確定にする"), "67. kept: 仮のシフト 1 回 in 給料の見込み with ぜんぶ確定にする (まだ仮のシフト's card: taken out 2026-12-19)", tent);
   const n1 = (await ls(p, "shifts")).find((x) => x.id === "n1");
   ok(n1 && n1.rest === 60 && n1.tentative === true, "67. kept: the shift's 休憩 60 and 仮, as saved", n1);
   const j1 = (await ls(p, "settings")).find((x) => x.id === "jobs").items[0];
-  ok(j1.commute === 30 && j1.early === 10 && j1.round === 15, "66. kept: the job's 通勤 30, 10 分前, 15分ごと", j1);
+  ok(j1.commute === 30 && j1.early === 10 && j1.round === 15, "66. kept: the job's 通勤 30, 10 分前 (as saved; their fields: taken out 2026-12-19), 15分ごと", j1);
   // 68, 69. 給料の見込み: no 「15分ごとに数えて：…」, no 「去年の12月分より …」; the amount with its rounding, 端数の切り捨て in 内訳
   let e = await est(p);
   ok(e && /^[\d,]+円$/.test(e.pay), "68. kept: the 12月 block and its amount", e);
@@ -88,14 +89,15 @@ const gone = (s) => !/に出ると間に合います|休憩 \d+ 分|分ごとに
   await p.reload(); await wait(p, 900);
   if (!(await p.isVisible("#bt3Next"))) { await p.click('#moneyParts button[data-part="job"]'); await wait(p, 700); }
   c = await card(p); e = await est(p);
-  ok(c && c.shown && gone(c.text) && !c.sub.length && !c.go.length && c.home === "家に着くのは 22:30 ごろ" && e && gone(e.text) && !e.notes15 && !e.notes16, "0. after a reload: the four still gone, the rest kept", { c, e });
+  ok(c && c.shown && gone(c.text) && !c.sub.length && !c.go.length && c.home === "" && e && gone(e.text) && !e.notes15 && !e.notes16, "0. after a reload: the four still gone, the rest kept", { c, e });
   ok(!p.errs.length && !p.real.length, "0. after a reload: no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 
-  // ── 12/20 16:30, past the time to leave (16:20), before the shift: 「もう家を出る時刻です（通勤 30 分・10 分前に着く）」 kept
+  // ── 12/20 16:30, past the time to leave (16:20), before the shift: 「もう家を出る時刻です（通勤 30 分・10 分前に着く）」 gone too
+  //    (kept till 2026-12-19: taken out with 通勤, baitocommutegone)
   p = await device(b, "16:30", "2026-12-20");
   c = await card(p);
-  ok(c && c.shown && c.text.startsWith("次のバイト") && c.go.length === 1 && c.go[0].warn && c.go[0].text === "もう家を出る時刻です（通勤 30 分・10 分前に着く）", "66. kept: もう家を出る時刻です（通勤 30 分・10 分前に着く）, past 16:20", c);
+  ok(c && c.shown && c.text.startsWith("次のバイト") && !c.go.length && !c.text.includes("家を出る時刻"), "66. no もう家を出る時刻です（通勤 30 分・10 分前に着く）, past 16:20 (taken out with 通勤, 2026-12-19)", c);
   ok(!c.text.includes("に出ると間に合います") && !c.sub.length, "66, 67. 16:30: no 「…に出ると間に合います」, no 「休憩 60 分・仮のシフト」", c);
   ok(!p.errs.length && !p.real.length, "66. 16:30: no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();

@@ -4,7 +4,8 @@
 // 約 ○円, 仮のシフト, メモ, 追加); 勤務カレンダー's day's この日に勤務を入れる opens シフトを追加 on that day, where a shift
 // goes in with its 時給, 日給, 仮 and メモ; what the form said as a shift went in (its week over the limit…) said there,
 // after 勤務を記録しました; the shifts of before as they were; 設定's 休憩の目安 kept (till it was taken out too, 2026-12-12,
-// baitonorest: now none); no errors
+// baitonorest: now none); no errors. (2026-12-19: the week over the limit, said there till then, taken out with 1週間の上限 at
+// the user's call, 「79をお願い」: now 勤務を記録しました without it; the 10 時間 set stays saved.)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -39,14 +40,15 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   const sheet = await p.evaluate(() => { const d = document.querySelector("dialog[open]"); return d && { head: d.innerText.includes("シフトを追加"), date: document.getElementById("reDate")?.value,
     fields: ["reStart", "reEnd", "reRest", "reShiftWage", "reShiftDayPay", "reShiftTent", "reShiftMemo"].filter((id) => document.getElementById(id)).length }; });
   ok(!!sheet && sheet.head && sheet.date === "2026-11-26" && sheet.fields === 7, "2. この日に勤務を入れる: シフトを追加 on 11/26 (始まり・終わり・休憩・時給・日給・仮・メモ)", sheet);
-  // 3. a shift put in there with its 時給, 仮 and メモ; what the form said (the week over 10 時間) said after 勤務を記録しました
+  // 3. a shift put in there with its 時給, 仮 and メモ; 勤務を記録しました (the week over 10 時間, said after it till 2026-12-19: taken out)
   await p.fill("#reStart", "17:00"); await p.fill("#reEnd", "20:00"); await p.fill("#reRest", "0"); await p.fill("#reShiftWage", "1200"); await p.fill("#reShiftMemo", "ヘルプ");
   await p.evaluate(() => { document.getElementById("reShiftTent").checked = true; });
   await p.click("#recSave"); await p.waitForTimeout(700);
   const nw = (await ls(p, "shifts")).find((x) => x.date === "2026-11-26");
   ok(nw && nw.start === "17:00" && nw.end === "20:00" && nw.wage === 1200 && nw.tentative === true && nw.memo === "ヘルプ" && nw.jobId === "j1", "3. put in: 17:00〜20:00, 時給 1,200, 仮, メモ", nw);
   const said = await txt(p, "#status");
-  ok(/^勤務を記録しました。.*上限の 10\s時間を超えています/.test(said), "3. said after 勤務を記録しました: the week over 10 時間", said);
+  ok(/^勤務を記録しました/.test(said) && !/上限の 10\s時間|時間で、上限の/.test(said), "3. 勤務を記録しました; the week over 10 時間: not said (taken out 2026-12-19)", said);
+  ok((await ls(p, "settings")).find((x) => x.id === "bt3").weekMax === 10, "3. the 10 時間 set stays saved", (await ls(p, "settings")).find((x) => x.id === "bt3"));
   // 4. 日給 in the sheet too
   await p.click('#bt6Cal button[data-day="2026-11-27"]'); await p.waitForTimeout(300);
   await p.locator("#bt6Cal .bt6-cal-day button", { hasText: "この日に勤務を入れる" }).click(); await p.waitForTimeout(500);

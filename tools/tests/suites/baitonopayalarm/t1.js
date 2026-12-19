@@ -4,6 +4,7 @@
 // Kept: the job's 給料日 and 1週間の上限 (出勤前のお知らせ, till it was taken out, 2026-12-12). 320 wide and dark too; no errors; the real notification server never asked.
 // (What it sent, きょうは給料日: none, in baito3 and baito18.)
 // (2026-12-12: 出勤前のお知らせ taken out too, at the user's call: the other setting changed is 1週間の上限's 上限 (typed 25, in bt3 too) now.)
+// (2026-12-19: 1週間の上限 taken out too, at the user's call (「79をお願い」): the other setting changed is 月の目標 (typed 45000) now.)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -16,7 +17,7 @@ const WORDS = /給料日のお知らせ|給料日の .* に、この端末に届
 const wait = (p, ms) => p.waitForTimeout(ms);
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === id);
-const setWeek = (p, v) => p.$eval("#bt3WeekMax", (e, v) => { e.value = String(v); e.dispatchEvent(new Event("change", { bubbles: true })); }, v);
+const setWeek = (p, v) => p.$eval("#bt3Aim", (e, v) => { e.value = String(v); e.dispatchEvent(new Event("change", { bubbles: true })); }, v);
 async function device(b, o = {}) {
   const p = await phone(b, at("12:00", today), { deviceScaleFactor: 1, ...o });
   p.real = [];
@@ -34,7 +35,7 @@ const look = (p) => p.evaluate((src) => {
   const shown = g ? [...g.children].filter((e) => e.getClientRects().length) : [], last = shown[shown.length - 1];
   return { open: !!dlg, ids: ["bt3PayForm", "bt3PayOn", "bt3PayAt", "bt3PayFoot"].filter((id) => document.getElementById(id)),
     head: heads.some((x) => x.textContent.includes("給料日のお知らせ")), words: !!g && new RegExp(src).test(g.innerText),
-    kept: !!h("月の目標") && !!h("1週間の上限") && !!document.getElementById("bt3WeekMax") /* (出勤前のお知らせ, till it was taken out, 2026-12-12) */ && !!document.querySelector('#jobForms [data-job="j1"] [data-f="payday"]'),
+    kept: !!h("月の目標") /* (出勤前のお知らせ, till it was taken out, 2026-12-12) */ && !!document.querySelector('#jobForms [data-job="j1"] [data-f="payday"]'),
     aim: document.getElementById("bt3Aim")?.value ?? null, payday: document.querySelector('#jobForms [data-job="j1"] [data-f="payday"]')?.value ?? null,
     last: !!form && last === form, end: last ? Math.round(g.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom) : null,
     wide: document.documentElement.scrollWidth > innerWidth };
@@ -48,19 +49,19 @@ const look = (p) => p.evaluate((src) => {
   await p.click("#moneySettings"); await wait(p, 600);
   const s1 = await look(p);
   ok(s1.open && !s1.ids.length && !s1.head && !s1.words, "1. no 給料日のお知らせ (heading, お知らせ, 時刻, words)", s1);
-  ok(s1.kept && s1.aim === "30000" && s1.payday === "25", "1. 月の目標 (30000), 1週間の上限 and the job's 給料日 (25) kept", s1);
+  ok(s1.kept && s1.aim === "30000" && s1.payday === "25", "1. 月の目標 (30000) and the job's 給料日 (25) kept (1週間の上限: taken out, 2026-12-19)", s1);
   // 2. no gap: 月の目標 the last, nothing under it
   ok(s1.last && s1.end === 0, "2. 月の目標, the last: nothing under it", s1);
-  // 3. another setting changed (1週間の上限's 上限 typed, in bt3 too; 出勤前のお知らせ's お知らせ till it was taken out, 2026-12-12): bt3's payOn and payAt stay saved, 月の目標 too, after a reload too
-  await setWeek(p, 25); await wait(p, 600);
+  // 3. another setting changed (月の目標 typed (1週間の上限's 上限 till it was taken out, 2026-12-19), in bt3 too; 出勤前のお知らせ's お知らせ till it was taken out, 2026-12-12): bt3's payOn and payAt stay saved, 月の目標 too, after a reload too
+  await setWeek(p, 45000); await wait(p, 600);
   const c3 = await setting(p, "bt3"), g3 = await setting(p, "bt3"), s3a = await look(p);
-  ok(c3 && c3.weekMax === 25, "3. 1週間の上限's 上限 saved", c3);
-  ok(g3 && g3.payOn === true && g3.payAt === "08:15" && g3.aim === 30000, "3. 給料日のお知らせ's values (on, 08:15) stay saved; 月の目標 too", g3);
+  ok(c3 && c3.aim === 45000, "3. 月の目標 saved (1週間の上限: taken out, 2026-12-19)", c3);
+  ok(g3 && g3.payOn === true && g3.payAt === "08:15" && g3.aim === 45000, "3. 給料日のお知らせ's values (on, 08:15) stay saved; 月の目標 too", g3);
   ok(s3a.last && s3a.end === 0 && !s3a.ids.length && !s3a.words, "3. 月の目標 still the last, nothing under it", s3a);
   await p.keyboard.press("Escape"); await wait(p, 400);
   await p.reload(); await wait(p, 900);
   const r3 = await setting(p, "bt3");
-  ok(r3 && r3.payOn === true && r3.payAt === "08:15" && r3.aim === 30000, "3. after a reload: still saved", r3);
+  ok(r3 && r3.payOn === true && r3.payAt === "08:15" && r3.aim === 45000, "3. after a reload: still saved", r3);
   await p.click("#moneySettings"); await wait(p, 600);
   const s3 = await look(p);
   ok(!s3.ids.length && !s3.head && !s3.words, "3. after a reload: still none in the settings", s3);

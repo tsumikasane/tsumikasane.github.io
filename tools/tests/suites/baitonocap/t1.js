@@ -8,6 +8,7 @@
 // (2026-12-12: 家を出る時刻と、前の晩のお知らせ taken out too, at the user's call: 給料日のお知らせ the last in バイトの設定, nothing under it; the other setting changed is 給料日のお知らせ's お知らせ now.)
 // (2026-12-12: 給料日のお知らせ taken out too, at the user's call: 月の目標 the last in バイトの設定, nothing under it; the other setting changed is 出勤前のお知らせ's お知らせ now.)
 // (2026-12-12: 出勤前のお知らせ taken out too, at the user's call: the other setting changed is 1週間の上限's 上限 (typed 25) now.)
+// (2026-12-19: 1週間の上限 taken out too, at the user's call (「79をお願い」): the other setting changed is 月の目標 (typed 45000) now.)
 const { chromium } = require("playwright");
 const { P, at, phone, seed, addShift } = require("./lib");
 let fails = 0;
@@ -20,7 +21,7 @@ const BT17 = { id: "bt17", monthMax: 20, weekDays: 2, updatedAt: T0 };
 const wait = (p, ms) => p.waitForTimeout(ms);
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === id);
-const setWeek = (p, v) => p.$eval("#bt3WeekMax", (e, v) => { e.value = String(v); e.dispatchEvent(new Event("change", { bubbles: true })); }, v); // (1週間の上限 typed: the other setting changed, since 出勤前のお知らせ was taken out, 2026-12-12)
+const setWeek = (p, v) => p.$eval("#bt3Aim", (e, v) => { e.value = String(v); e.dispatchEvent(new Event("change", { bubbles: true })); }, v); // (1週間の上限 typed: the other setting changed, since 出勤前のお知らせ was taken out, 2026-12-12)
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() || "", sel);
 async function device(b, o = {}) {
   const p = await phone(b, at("12:00", today), { deviceScaleFactor: 1, ...o });
@@ -44,7 +45,7 @@ const look = (p) => p.evaluate(() => {
   const h = (t) => heads.find((x) => x.textContent.trim() === t), wf = document.getElementById("bt3AimForm") /* (月の目標, the last now: bt3PayForm, 給料日のお知らせ's, till it was taken out, 2026-12-12; bt7AlarmForm, 家を出る時刻と、前の晩のお知らせ's, before that) */; // (the last one shown: 月の目標's switch and 時刻, its words hidden while off; 週のはじめのお知らせ's words till it was taken out, 2026-12-12)
   return { open: !!dlg, ids: ["bt17CapForm", "bt17MonthMax", "bt17WeekDays"].filter((id) => document.getElementById(id)),
     head: heads.some((x) => x.textContent.includes("月の時間・週の日数")), words: !!dlg && /決めた上限をこえる勤務|バイト先を合わせて数えます|時間まで|日まで/.test(dlg.innerText),
-    kept: !!h("月の目標") && !!document.getElementById("bt3Aim") && !!h("1週間の上限") && !!document.getElementById("bt3WeekMax"),
+    kept: !!h("月の目標") && !!document.getElementById("bt3Aim"),
     last: !!wf && [...wf.parentElement.children].filter((e) => e.getClientRects().length).pop() === wf, end: wf ? Math.round(wf.parentElement.getBoundingClientRect().bottom - wf.getBoundingClientRect().bottom) : null,
     wide: document.documentElement.scrollWidth > innerWidth };
 });
@@ -60,13 +61,13 @@ const look = (p) => p.evaluate(() => {
   await p.click("#moneySettings"); await wait(p, 600);
   const s2 = await look(p);
   ok(s2.open && !s2.ids.length && !s2.head && !s2.words, "2. no 月の時間・週の日数の上限 (heading, 1か月・1週間, words)", s2);
-  ok(s2.kept, "2. 1週間の上限 and 月の目標 kept", s2);
+  ok(s2.kept, "2. 月の目標 kept (1週間の上限: taken out, 2026-12-19)", s2);
   // 3. no gap: 月の目標 the last, nothing under it (週のはじめのお知らせ's words till it was taken out, 2026-12-12)
   ok(s2.last && s2.end === 0, "3. 月の目標, the last: nothing under it", s2);
-  // 4. another setting changed (1週間の上限's 上限 typed (出勤前のお知らせ's お知らせ till it was taken out, 2026-12-12) (家を出る時刻と、前の晩のお知らせ's 前の晩 till it was taken out, 2026-12-12); 週のはじめのお知らせ till it was taken out, 2026-12-12): 上限 stays saved, after a reload too
-  await setWeek(p, 25); await wait(p, 500);
+  // 4. another setting changed (月の目標 typed (1週間の上限's 上限 till it was taken out, 2026-12-19) (出勤前のお知らせ's お知らせ till it was taken out, 2026-12-12) (家を出る時刻と、前の晩のお知らせ's 前の晩 till it was taken out, 2026-12-12); 週のはじめのお知らせ till it was taken out, 2026-12-12): 上限 stays saved, after a reload too
+  await setWeek(p, 45000); await wait(p, 500);
   const w4 = await setting(p, "bt3"), s4 = await setting(p, "bt17");
-  ok(w4 && w4.weekMax === 25 && s4 && s4.monthMax === 20 && s4.weekDays === 2, "4. another setting changed: 上限 (20 時間・2 日) stays saved", { w4, s4 });
+  ok(w4 && w4.aim === 45000 && s4 && s4.monthMax === 20 && s4.weekDays === 2, "4. another setting changed: 上限 (20 時間・2 日) stays saved", { w4, s4 });
   await p.keyboard.press("Escape"); await wait(p, 400);
   await p.reload(); await wait(p, 900);
   const r4 = await setting(p, "bt17"), g4 = await page(p);

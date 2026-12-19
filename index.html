@@ -2336,7 +2336,7 @@ details.bt3-ask > summary { min-height: 48px; display: flex; align-items: center
 .ffield input#reShiftWage[type="number"] { flex: 0 1 8.5em; } /* (the form's #shiftWage and its words under it: taken out with it, 2026-11-30) */
 .bt5-next-more { display: grid; gap: 4px; margin-top: 2px; }
 .bt5-next-more p { margin: 0; }
-.bt5-go.warn { color: var(--warn); font-weight: 600; }
+/* (.bt5-go, 「もう家を出る時刻です」: taken out with the job's 通勤, 2026-12-19) */
 .bt5-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .bt5-links a { text-decoration: none; }
 .bt5-slip p { margin: 0; }
@@ -2411,8 +2411,7 @@ details.bt9-parts > summary { cursor: pointer; color: var(--accent); min-height:
 .bt10-push { display: grid; gap: 6px; justify-items: start; }
 .bt10-push p { margin: 0; }
 /* バイト その11: ② the weather there and back, ③ against the シフト希望, ⑥ the times picked, ⑦ the month on paper, ⑨ the colours */
-.bt11-wx { margin-top: 6px; display: grid; gap: 2px; line-height: 1.5; }
-.bt11-wx p { margin: 0; }
+/* (.bt11-wx, 「家に着くのは ○:○○ ごろ」: taken out with the job's 通勤, 2026-12-19) */
 .job-block.bt11-c .job-name::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: var(--jc); vertical-align: 1px; }
 .bt11-swatch { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--jc, transparent); box-shadow: inset 0 0 0 1px var(--line); }
 .bt11-dots { display: flex; justify-content: center; gap: 2px; height: 6px; }
@@ -9343,13 +9342,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
              tools/REMOVED.md. What was set, settings bt2Before, stays saved) -->
         <!-- (バイト その2 ⑨ シフト希望の締め切り (お知らせ・毎月・時刻 and its words): taken out at the user's call, 2026-12-12,
              tools/REMOVED.md. What was set, settings bt2Ask, stays saved) -->
-        <!-- (バイト その3 ④) 1週間に働く時間の上限, ⑤ 月の目標 (⑨ 給料日のお知らせ: taken out, 2026-12-12) -->
-        <h3 class="group-head">1週間の上限</h3>
-        <form class="add" id="bt3WeekForm" autocomplete="off" onsubmit="return false">
-          <label class="flabel" for="bt3WeekMax">上限</label>
-          <div class="ffield"><input type="number" id="bt3WeekMax" min="0" max="100" step="1" placeholder="未設定" inputmode="numeric"><span class="unit">時間</span></div>
-        </form>
-        <!-- (1週間の上限's words, 「1週間に働く時間の上限です（留学生は28時間など）。バイトのページに今週の時間が出て、超えるシフトを入れると知らせます。」: taken out at the user's call, 2026-12-12, tools/REMOVED.md) -->
+        <!-- (バイト その3) ⑤ 月の目標 (④ 1週間の上限 (its heading and 上限 ○ 時間), with 「今週（○〜○）は ○ 時間・上限 ○ 時間まで あと ○ 時間」
+             on the バイト page and what was said as a shift went in past it: taken out at the user's call, 2026-12-19 (「79をお願い」,
+             tools/REMOVED.md). What was set, settings bt3's weekMax, stays saved; its words went 2026-12-12. ⑨ 給料日のお知らせ: taken out, 2026-12-12) -->
         <h3 class="group-head">月の目標</h3>
         <form class="add" id="bt3AimForm" autocomplete="off" onsubmit="return false">
           <label class="flabel" for="bt3Aim">目標<span class="sr-only">（円）</span></label>
@@ -14050,7 +14045,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const jobFromForm = (f, j) => {
     const v = (k) => f.querySelector(`[data-f="${k}"]`);
     return { ...j, name: v("name").value.trim(), wage: Math.max(0, Math.round(num(v("wage").value))), fare: Math.max(0, Math.round(num(v("fare").value))),
-      night: v("night").checked, cutoff: clampTo(Math.round(num(v("cutoff").value)), 0, 28), payday: clampTo(Math.round(num(v("payday").value)), 0, 31), ...jobPayTwo(v), plusHol: v("plusHol") ? clampTo(Math.round(num(v("plusHol").value)), 0, 10000) : num(j.plusHol), ...bt4FromForm(f, j), ...bt5FromForm(f, j), ...bt6FromForm(f, j), ...bt7FromForm(f, j), ...bt10FromForm(f, j), ...bt11FromForm(f), ...bt12FromForm(f), ...bt14FromForm(f), ...bt15FromForm(f), ...bt16FromForm(f), ...bt17FromForm(f) }; // (バイト その2 ⑤, その4 ①②③⑥, その5 ④⑤)
+      night: v("night").checked, cutoff: clampTo(Math.round(num(v("cutoff").value)), 0, 28), payday: clampTo(Math.round(num(v("payday").value)), 0, 31), ...jobPayTwo(v), plusHol: v("plusHol") ? clampTo(Math.round(num(v("plusHol").value)), 0, 10000) : num(j.plusHol), ...bt4FromForm(f, j), ...bt5FromForm(f, j), ...bt6FromForm(f, j), ...bt7FromForm(f, j), ...bt10FromForm(f, j), ...bt11FromForm(f), ...bt12FromForm(f), ...bt14FromForm(f), ...bt15FromForm(f), ...bt17FromForm(f) }; // (バイト その2 ⑤, その4 ①②③⑥, その5 ④⑤)
   };
   // the second 締め日 and 給料日 from the form: none (neither kept) unless a 締め日 is picked
   const jobPayTwo = (v) => { const c = v("cutoff2"), d = v("payday2"); return !c || c.value === "" ? { cutoff2: undefined, payday2: undefined } : { cutoff2: clampTo(Math.round(num(c.value)), 0, 28), payday2: d ? clampTo(Math.round(num(d.value)), 0, 31) : 0 }; };
@@ -14076,7 +14071,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           recRow("交通費", el("input", { type: "number", id: id("Fare"), "data-f": "fare", value: num(j.fare) > 0 ? j.fare : "", min: 0, max: 100000, step: 1, inputmode: "numeric" }), { opt: true, unit: "円" }), // (its 「（1回）」 after 円 taken out at the user's call, 2026-12-19, 「71をお願い」, tools/REMOVED.md; the job's 交通費 and 1回ごと・1か月ごと kept)
           el("label", { class: "check-row full", for: id("Night") }, el("input", { type: "checkbox", id: id("Night"), "data-f": "night", checked: j.night !== false }), el("span", {}, "22時〜翌5時は、時給を1.25倍にする")),
           bt4JobRows(j, id), // (バイト その4 ①②③⑥)
-          bt5JobRows(j, id), // (バイト その5 ④⑤)
+          bt5JobRows(j, id), // (バイト その5 ④; ⑤ 通勤: taken out, 2026-12-19)
           bt6JobRows(j, id), // (バイト その6 ③④)
           bt7JobRows(j, id), // (バイト その7 ⑥⑦)
           bt10JobRows(j, id), // (バイト その10 ⑦⑧)
@@ -14084,7 +14079,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           bt12JobRows(j, id), // (バイト その12 ⑦ 定休日)
           bt14JobRows(j, id), // (バイト その14 ② 交通費の上限)
           bt15JobRows(j, id), // (バイト その15 ① 終電, ② 時間の数え方)
-          bt16JobRows(j, id), // (バイト その16 ⑤ 早めに着く; ③ 定期券の期限: taken out, 2026-12-19)
+          // (バイト その16 ⑤ 早めに着く and ③ 定期券の期限: taken out, 2026-12-19)
           bt17JobRows(j, id), // (バイト その17 ① シフトのアプリ, ② 担当, ③ 時給アップ, ⑧ 働き方)
           recRow("締め日", cut),
           recRow("給料日", pay),
@@ -17868,7 +17863,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // (バイト その12 ①: taken out, 2026-12-12)
     // (バイト その13 ①④: taken out, 2026-12-12)
     // (バイト その14 ④: taken out, 2026-12-12)
-    parts.push(...bt16Push()); // (バイト その16 ④ シフト希望, ⑤ 早めに着く)
+    parts.push(...bt16Push()); // (バイト その16 ④ シフト希望; ⑤ 早めに着く: taken out, 2026-12-19)
     // (目標 ⑤: taken out, 2026-12-09)
     // (つみかさね ⑩ 週のまとめ: taken out, 2026-11-28)
     // (つみかさね 1日のまとめ: taken out, 2026-11-27)
@@ -24863,7 +24858,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 13:57"; // 0244fefd (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 14:20"; // a93a43bc (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -55562,12 +55557,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // the estimate (⑥), what an hour came to (⑦) (⑥⑦ taken out at the user's call 2026-11-30, tools/REMOVED.md), シフト希望 made and sent (⑧), お知らせ on 給料日 (⑨: taken out, 2026-12-12), and the month against
   // the one before (⑩). Function declarations and var, as the page may draw before this runs ----------
   // (settings bt3's payOn and payAt, ⑨ 給料日のお知らせ's: stay saved, no longer read, since it was taken out, 2026-12-12)
-  function bt3Set() { const v = settings.get("bt3") || {}; return { weekMax: clampTo(Math.round(num(v.weekMax)), 0, 100), aim: Math.max(0, Math.round(num(v.aim))) }; }
+  // (settings bt3's weekMax, ④ 1週間の上限's: stays saved, read by nothing since it was taken out, 2026-12-19)
+  function bt3Set() { const v = settings.get("bt3") || {}; return { aim: Math.max(0, Math.round(num(v.aim))) }; }
   function bt3Save(patch) { act(() => settings.set("bt3", { ...(settings.get("bt3") || {}), ...patch, updatedAt: Date.now() })); }
   function bt3Ph(...ws) { return ws.filter(Boolean).map((w) => (typeof w === "string" ? el("span", { class: "phrase" }, keepUnits(w)) : w)); }
   function bt3DayWord(d) { return d === todayKey ? "きょう" : d === addDays(todayKey, 1) ? "あした" : d === addDays(todayKey, 2) ? "あさって" : ""; }
   function bt3JobName(x) { const jobs = jobList(), j = jobs.find((y) => y.id === bt2JobIdOf(x)); return jobs.length > 1 && j ? j.name || "バイト先" : ""; }
-  function bt3Hours(min) { const h = min / 60; return `${Number.isInteger(h) ? h : (Math.round(h * 10) / 10).toFixed(1)} 時間`; }
+  // (bt3Hours, ④'s hours in words: went with it, 2026-12-19)
 
   // the cards, made once into バイト's part: ① and ④⑤ over the month (② ひとことでシフト, over the form, and ⑧ シフト希望を
   // 作って送る, under the shifts' card, taken off 2026-11-18, the user's calls)
@@ -55602,8 +55598,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // user's call, 2026-12-19 (「67をお願い」, tools/REMOVED.md); the rest and 仮 kept in the shift, まだ仮のシフト kept)
     setChildren(box, el("strong", { class: "bt2-head" }, n.a <= now ? "いまはバイトの時間です" : "次のバイト"),
       el("p", { class: "bt3-next-main" }, bt3Ph(`${bt3DayWord(n.x.date) ? bt3DayWord(n.x.date) + " " : ""}${fmtShort(n.x.date)} ${n.x.start}〜${n.x.end}`, nm ? `（${nm}）` : "")),
-      bt5NextMore(n), // (その5 ④ 持ち物・電話・地図, ⑤ 家を出る時刻)
-      bt11NextWx(n)); // (その11 ② 家に着く時刻; the weather there and back with its 傘, and その12 ⑤ 遅れる・休む連絡, taken out at the user's call, 2026-11-27)
+      bt5NextMore(n)); // (その5 ④ 持ち物・電話; ⑤ 家を出る時刻 and その11 ② 家に着く時刻, with the job's 通勤: taken out at the user's call, 2026-12-19; the weather there and back with its 傘, and その12 ⑤ 遅れる・休む連絡, 2026-11-27)
   }
 
   // ③ a shift's rest looked over: past 6 hours worked, 45 minutes; past 8, an hour (as the law asks of the place)
@@ -55624,23 +55619,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return best && best.n >= 6 ? best : null;
   }
 
-  // ④ 1週間の上限: this week's hours (the week as the calendar starts it, shifts to come too), against the limit
-  function bt3WeekOf(d) { const ws = weekStart(), from = addDays(d, -((parseYmd(d).getDay() - ws + 7) % 7)); return { from, to: addDays(from, 6) }; }
-  function bt3WeekMins(d) { const w = bt3WeekOf(d); return { ...w, mins: shifts.items.filter((x) => isDay(x.date || "") && x.date >= w.from && x.date <= w.to).reduce((s, x) => s + shiftMinutes(x).all, 0) }; }
-  function bt3WeekWarn(d) {
-    const max = bt3Set().weekMax;
-    if (!(max > 0)) return "";
-    const w = bt3WeekMins(d);
-    return w.mins > max * 60 ? keepUnits(`${fmtMD(w.from)}〜${fmtMD(w.to)}の週は ${bt3Hours(w.mins)}で、上限の ${max} 時間を超えています`) : "";
-  }
+  // (④ 1週間の上限: this week's hours (the week as the calendar starts it, shifts to come too) against the limit, on the
+  // バイト page (「今週（○〜○）は ○ 時間・上限 ○ 時間まで あと ○ 時間」, or 「…を ○ 時間 超えています」) and said as a shift
+  // went in past it (「○〜○の週は ○ 時間で、上限の ○ 時間を超えています」), with 上限 in バイトの設定: taken out at the user's
+  // call, 2026-12-19 (「79をお願い」, tools/REMOVED.md). What was set, settings bt3's weekMax, stays saved)
   // ⑤ 月の目標: the month shown's pay (every job's) against the aim, and the hours left at the first job's 時給
   function renderBt3Aim() {
-    const box = $("bt3Aim2"), jobs = jobList(), s = bt3Set(), parts = [];
-    if (jobs.length && s.weekMax > 0) {
-      const w = bt3WeekMins(todayKey), left = s.weekMax * 60 - w.mins;
-      parts.push(el("p", {}, bt3Ph(`今週（${fmtMD(w.from)}〜${fmtMD(w.to)}）は ${bt3Hours(w.mins)}・`),
-        el("span", { class: "phrase" + (left < 0 ? " warn" : "") }, keepUnits(left >= 0 ? `上限 ${s.weekMax} 時間まで あと ${bt3Hours(left)}` : `上限 ${s.weekMax} 時間を ${bt3Hours(-left)} 超えています`))));
-    }
+    const box = $("bt3Aim2"), jobs = jobList(), s = bt3Set(), parts = []; // (④'s 今週（○〜○）は ○ 時間・上限 …, over it: taken out, 2026-12-19)
     if (jobs.length && s.aim > 0) {
       const got = jobs.reduce((a, j) => a + paySummary(j, viewMonth).amount, 0), left = s.aim - got, wage = bt2WageOn(jobs[0], todayKey);
       parts.push(el("div", { class: "bar-track" }, el("i", { style: `width:${Math.min(100, Math.round((got / s.aim) * 100))}%` })),
@@ -55650,7 +55635,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     box.hidden = !parts.length;
     setChildren(box, parts);
   }
-  // what is said as a shift goes in — ④ its week over the limit, その4 ⑨ the calendar's plans in its way, その7 ⑩ a 試験
+  // what is said as a shift goes in — (④ its week over the limit: taken out at the user's call, 2026-12-19,) その4 ⑨ the calendar's plans in its way, その7 ⑩ a 試験
   // near, (その11 ① the gap after the last: taken out at the user's call, 2026-12-12,) その12 ⑦ a day the shop is closed, その15 ①⑨ the last train and the plans around
   // it, その16 ⑩ times that look mistyped (その17 ④ over the month's cap: taken out at the user's call, 2026-12-12): said as one went in from the バイト page's form,
   // and since the form was taken out at the user's call (2026-11-30, tools/REMOVED.md) as one goes in from シフトを追加
@@ -55658,7 +55643,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function bt3ShiftSaid() {
     const last = [...shifts.items].sort((a, b) => num(b.createdAt) - num(a.createdAt))[0], fresh = last && Date.now() - num(last.createdAt) < 3000 ? last : null;
     if (!fresh) return "";
-    return [isDay(fresh.date || "") ? bt3WeekWarn(fresh.date) : "", bt4Clash(fresh), bt7ExamWord(fresh.date), bt12ClosedWarn(fresh), bt15TrainWarn(fresh), bt16OddWarn(fresh)].filter(Boolean).join("。"); // (その15 ① 終電, その16 ⑩ 時刻; ⑨ 前の予定: taken out, 2026-12-19) // (その7 ⑩ 試験の近く; その11 ① 勤務のあいだ: taken out, 2026-12-12)
+    return [bt4Clash(fresh), bt7ExamWord(fresh.date), bt12ClosedWarn(fresh), bt15TrainWarn(fresh), bt16OddWarn(fresh)].filter(Boolean).join("。"); // (その15 ① 終電, その16 ⑩ 時刻; ⑨ 前の予定: taken out, 2026-12-19) // (その7 ⑩ 試験の近く; その11 ① 勤務のあいだ: taken out, 2026-12-12)
   }
 
   // ③ 6 days or more in a row. (⑥ 実際の給料 ○円（見込みどおり, or 見込みより ±○円）, the pay put in 家計簿 against the
@@ -55688,11 +55673,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (tools/REMOVED.md, 「「給料日のお知らせ お知らせ 時刻」機能を削除して」), with its switch, 時刻 and words in バイトの設定
   function renderBt3Settings() {
     const s = bt3Set();
-    if (document.activeElement !== $("bt3WeekMax")) $("bt3WeekMax").value = s.weekMax > 0 ? s.weekMax : "";
+    // (④ 1週間の上限's 上限: taken out, 2026-12-19)
     if (document.activeElement !== $("bt3Aim")) $("bt3Aim").value = s.aim > 0 ? s.aim : "";
     // (⑨ 給料日のお知らせ's switch, 時刻 and words: taken out, 2026-12-12)
   }
-  $("bt3WeekMax").addEventListener("change", (ev) => { bt3Save({ weekMax: clampTo(Math.round(num(ev.target.value)), 0, 100) || undefined }); renderMoney(); });
   $("bt3Aim").addEventListener("change", (ev) => { bt3Save({ aim: Math.min(99999999, Math.max(0, Math.round(num(ev.target.value)))) || undefined }); renderMoney(); });
   setInterval(() => { if (tab === "money" && moneyPart === "job" && document.visibilityState === "visible") draw(renderBt3Next); }, 60000);
 
@@ -56217,30 +56201,32 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return box;
   }
 
-  // ④⑤ each job's 電話, 住所, 持ち物 and 通勤 (minutes, one way), in its form
+  // ④ each job's 電話, 住所 and 持ち物, in its form (⑤ 通勤 (○ 分（片道）) and what it gave — 「もう家を出る時刻です」 on 次のバイト,
+  // その11 ② 「家に着くのは ○:○○ ごろ」 under it, 「移動もふくめると 1時間あたり ○円」 on 給料の見込み and 「（移動もふくめると ○円）」
+  // in バイト先をくらべる — with その16 ⑤ 早めに着く: taken out at the user's call, 2026-12-19 (「80をお願い」, tools/REMOVED.md);
+  // each job's commute stays saved)
   function bt5JobRows(j, id) {
     return [
       ...recRow("電話", el("input", { type: "tel", id: id("Tel"), "data-f": "tel", value: j.tel || "", maxlength: 20, autocomplete: "off" }), { opt: true }),
       ...recRow("住所", el("input", { type: "text", id: id("Addr"), "data-f": "addr", value: j.addr || "", maxlength: 80 }), { opt: true }),
       ...recRow("持ち物", el("input", { type: "text", id: id("Bring"), "data-f": "bring", value: j.bring || "", maxlength: 60 }), { opt: true }),
-      ...recRow("通勤", el("input", { type: "number", id: id("Commute"), "data-f": "commute", value: num(j.commute) > 0 ? j.commute : "", min: 0, max: 300, step: 1, inputmode: "numeric" }), { opt: true, unit: "分（片道）" }),
     ];
   }
   function bt5FromForm(f, j) {
     const v = (k) => f.querySelector(`[data-f="${k}"]`);
     if (!v("tel")) return {};
-    const t = (k, n) => v(k).value.trim().replace(/\s+/g, " ").slice(0, n) || undefined, c = clampTo(Math.round(num(v("commute").value)), 0, 300);
-    return { tel: t("tel", 20), addr: t("addr", 80), bring: t("bring", 60), commute: c > 0 ? c : undefined };
+    const t = (k, n) => v(k).value.trim().replace(/\s+/g, " ").slice(0, n) || undefined;
+    return { tel: t("tel", 20), addr: t("addr", 80), bring: t("bring", 60) }; // (commute: kept as it was, its field taken out, 2026-12-19)
   }
   // the next shift's card: when to leave, what to bring, its phone (its place on the map, 「地図」 with the job's 住所: taken out
   // at the user's call, 2026-12-19 (「73をお願い」, tools/REMOVED.md); the job's 住所 kept as it is)
   function bt5NextMore(n) {
     const job = jobList().find((j) => j.id === bt2JobIdOf(n.x));
     if (!job) return null;
-    const now = Date.now(), parts = [], go = num(job.commute) > 0 ? n.a - (num(job.commute) + bt16Early(job)) * 60000 : 0; // (その16 ⑤ 早めに着く)
+    const parts = [];
     // (before the time to leave, 「○:○○ に出ると間に合います（通勤 ○ 分）」: taken out at the user's call, 2026-12-19 (「66をお願い」,
-    // tools/REMOVED.md); the job's 通勤 kept, and 「もう家を出る時刻です（通勤 ○ 分）」 once that time has come)
-    if (go && go <= now && n.a > now) parts.push(el("p", { class: "bt5-go warn" }, bt4Ph("もう家を出る時刻です", `（通勤 ${num(job.commute)} 分${bt16EarlyWord(job)}）`)));
+    // tools/REMOVED.md); once that time had come, 「もう家を出る時刻です（通勤 ○ 分・○ 分前に着く）」: taken out with the job's 通勤
+    // and 早めに着く, 2026-12-19 (「80をお願い」))
     if (job.bring) parts.push(el("p", { class: "sub" }, `持ち物：${job.bring}`));
     const tel = String(job.tel || "").replace(/[^\d+]/g, "");
     if (tel || bt17App(job)) parts.push(el("div", { class: "bt5-links" },
@@ -56256,12 +56242,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // "bt5Off", stays as it is, still out of the pay and the hours, and read by その11 ⑤ 休業手当)
   function bt5Offs() { const s = settings.get("bt5Off"); return s && Array.isArray(s.items) ? s.items.filter((x) => x && typeof x.id === "string" && x.shift && typeof x.shift.id === "string" && isDay(x.shift.date || "")) : []; }
 
-  // the month's block: ② 有給, ⑤ an hour with the way there, ③ 給料明細 (⑥ 行かなかった勤務: taken out, 2026-12-19)
+  // the month's block: ② 有給, ③ 給料明細 (⑥ 行かなかった勤務 and ⑤ an hour with the way there, 「移動もふくめると 1時間あたり ○円
+  // （通勤 往復 ○ 時間 × ○ 回）」, with the job's 通勤: taken out, 2026-12-19)
   function bt5Notes(j, p, key, inBook) {
     const out = [], ph = bt4Ph;
     if (p.leave && p.leave.n) out.push(el("p", {}, ph(`有給 ${p.leave.n} 日`, `（${bt4Hours(p.leave.hours * 60)}・+${fmtYen(p.leave.pay)}）`)));
-    const worked = p.amount - (p.leave ? p.leave.pay : 0) - (p.extra ? p.extra.sum : 0), c = num(j.commute) * 2 * p.list.length; // (その7 ⑥ 手当・ボーナスはのぞく)
-    if (c > 0 && p.mins > 0 && worked > 0) out.push(el("p", {}, ph(`移動もふくめると 1時間あたり ${fmtYen(worked / ((p.mins + c) / 60))}`, `（通勤 往復 ${bt4Hours(num(j.commute) * 2)} × ${p.list.length} 回）`)));
     const slip = bt5Slip(key), open = bt5SlipOpen === key, due = inBook || (p.payday ? p.payday <= todayKey : p.end < todayKey);
     if (slip && !open) {
       const net = slip.gross - bt5Taken(slip), d = slip.gross - p.amount, parts = [["所得税", slip.tax], ["保険", slip.ins], ["その他", slip.other]].filter(([, v]) => num(v) > 0);
@@ -57710,8 +57695,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const j of jobList()) {
       const list = jobShifts(j).filter((x) => isDay(x.date || "") && x.date > from && x.date <= todayKey);
       if (!list.length) continue;
-      const mins = sum(list, (x) => shiftMinutes(x).all), pay = sum(list, (x) => shiftPay(x, j)), way = num(j.commute) * 2 * list.length;
-      rows.push({ j, n: list.length, mins, pay, per: mins ? pay / (mins / 60) : 0, perWay: mins ? pay / ((mins + way) / 60) : 0, way });
+      const mins = sum(list, (x) => shiftMinutes(x).all), pay = sum(list, (x) => shiftPay(x, j));
+      rows.push({ j, n: list.length, mins, pay, per: mins ? pay / (mins / 60) : 0 }); // (with the way there, 「（移動もふくめると ○円）」: taken out with the job's 通勤, 2026-12-19)
     }
     box.hidden = rows.length < 2;
     if (box.hidden) { box.replaceChildren(); return; }
@@ -57719,7 +57704,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren(box, el("strong", { class: "bt2-head" }, "バイト先をくらべる（この3か月）"), rows.map((r) => el("div", { class: "bt9-cmp" + (r.per === best ? " best" : "") },
       el("p", { class: "bt9-cmp-name" }, r.j.name || "バイト先", r.per === best ? el("span", { class: "chip", style: "--chip-c: var(--accent)" }, "1時間あたりがいちばん") : null),
       el("p", { class: "sub" }, bt4Ph(`${r.n} 回・${durText(r.mins)}・${fmtYen(r.pay)}`)),
-      el("p", {}, bt4Ph(`1時間あたり ${fmtYen(r.per)}`, r.way ? `（移動もふくめると ${fmtYen(r.perWay)}）` : "")))));
+      el("p", {}, bt4Ph(`1時間あたり ${fmtYen(r.per)}`)))));
   }
 
   // ③ 目安をこえないには、月いくらまで: this year's pay paid so far, the mark less it, over the months to be paid this year
@@ -58266,43 +58251,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // its row (前の勤務から ○（短め）, read by nothing since the month's list went); its これより短いと知らせる ○ 時間 and words in
   // the settings: taken out at the user's call, 2026-12-12, tools/REMOVED.md. The hours saved stay)
 
-  // ② 行き・帰りの天気: 天気's forecast kept (today's or yesterday's), an hour at a time; (傘 where it is 50% or more from
-  // leaving to coming home: went with その7's お知らせ, 2026-12-12); and when home, by the job's 通勤
-  var bt11WxMemo = { raw: null, idx: null };
-  function bt11WxAt(day, hm) {
-    let raw = "";
-    try { raw = localStorage.getItem(WX_DATA) || ""; } catch {}
-    if (raw !== bt11WxMemo.raw) {
-      bt11WxMemo = { raw, idx: null };
-      try { const d = JSON.parse(raw || "null"); if (d && d.hourly && Array.isArray(d.hourly.time) && isDay(d.day || "")) bt11WxMemo = { raw, day: d.day, H: d.hourly, idx: new Map(d.hourly.time.map((t, i) => [t, i])) }; } catch {}
-    }
-    const m = bt11WxMemo;
-    if (!m.idx || m.day < addDays(todayKey, -1)) return null;
-    const i = m.idx.get(`${day}T${pad(Number(String(hm).split(":")[0]))}:00`);
-    if (i == null) return null;
-    const c = m.H.weather_code?.[i];
-    return { code: c == null ? null : num(c), temp: m.H.temperature_2m?.[i], rain: Math.round(num(m.H.precipitation_probability?.[i])) };
-  }
-  function bt11WxWord(c) {
-    return c == null ? "" : c <= 1 ? "晴れ" : c === 2 ? "晴れ時々くもり" : c === 3 ? "くもり" : c === 45 || c === 48 ? "霧" : c >= 51 && c <= 57 ? "小雨"
-      : c === 65 || c === 82 ? "強い雨" : c >= 61 && c <= 67 ? "雨" : c >= 80 && c <= 81 ? "にわか雨" : WX_SNOW(c) ? "雪" : c >= 95 ? "雷雨" : "くもり";
-  }
-  function bt11Trip(x) {
-    const s = bt11Span(x);
-    if (!s) return null;
-    const j = jobOf(x.jobId), c = Math.max(0, num(j && j.commute)), go = bt11Hm(s[0] - (c + bt16Early(j)) * 60e3), back = bt11Hm(s[1]), home = bt11Hm(s[1] + c * 60e3);
-    return { s, c, go, back, home, wGo: bt11WxAt(go.day, `${go.h}:00`), wBack: bt11WxAt(back.day, `${back.h}:00`) };
-  }
-  // (bt11Umbrella and bt11UmbWord, the 「雨の予報です。傘を持っていきましょう」 in その7's お知らせ: went with them, 2026-12-12,
-  // tools/REMOVED.md)
-  function bt11WxText(w) { return `${bt11WxWord(w.code)}${w.temp != null && Number.isFinite(Number(w.temp)) ? ` ${Math.round(Number(w.temp))}℃` : ""}${w.rain >= 30 ? `（雨 ${w.rain}%）` : ""}`; }
-  // ② on 次のバイト: when home is reached, by the job's 通勤 (the weather there and back — 行き ○:○○ 晴れ ○℃・帰り … — and 傘を
-  // 持っていきましょう over it: taken out at the user's call, 2026-11-27, tools/REMOVED.md; the 傘 in その7's お知らせ went with them, 2026-12-12)
-  function bt11NextWx(n) {
-    const t = bt11Trip(n.x);
-    if (!t || !(t.c > 0)) return null;
-    return el("div", { class: "bt11-wx" }, el("p", { class: "sub" }, keepUnits(`家に着くのは ${t.home.hm} ごろ`)));
-  }
+  // (② 行き・帰りの天気: 天気's forecast kept, an hour at a time, for the way there and back by the job's 通勤 (the weather
+  // itself, 行き ○:○○ 晴れ ○℃・帰り …, and 傘を持っていきましょう: taken out at the user's call, 2026-11-27; the 傘 in その7's
+  // お知らせ went with them, 2026-12-12); and on 次のバイト, 「家に着くのは ○:○○ ごろ」: taken out with the job's 通勤 at the user's
+  // call, 2026-12-19 (「80をお願い」, tools/REMOVED.md), and the forecast's reading with it)
 
   // ③ シフト希望とのちがい (under the month's shifts' head, and シフト希望では × on a row): taken out with them at the user's
   // call (2026-11-26, tools/REMOVED.md); the marks kept on this device stay, read by nothing now
@@ -59594,21 +59546,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     flash(on ? `${Number(ym.slice(5))}月のシフト希望を「出した」にしました。締め切りのお知らせは届きません` : "「出した」を取り消しました");
   }
 
-  // ⑤ 早めに着く: the minutes to be there before a shift starts (着替えなど), with the way there wherever the time to leave is
-  // worked out (その5 ⑤ the next shift's card, その11 ② the weather on the way; その7 ① its お知らせ: taken out, 2026-12-12)
-  function bt16Early(j) { return clampTo(Math.round(num(j && j.early)), 0, 60); }
-  function bt16EarlyWord(j) { const e = bt16Early(j); return e ? `・${e} 分前に着く` : ""; }
-  function bt16JobRows(j, id) {
-    return [
-      ...recRow([el("span", { class: "phrase" }, "早めに"), el("span", { class: "phrase" }, "着く")], el("input", { type: "number", id: id("Early"), "data-f": "early", value: bt16Early(j) > 0 ? bt16Early(j) : "", min: 0, max: 60, step: 1, inputmode: "numeric" }), { opt: true, unit: "分前" }),
-    ];
-  }
-  function bt16FromForm(f) {
-    const v = (k) => f.querySelector(`[data-f="${k}"]`);
-    if (!v("early")) return {};
-    const e = Math.round(num(v("early").value));
-    return { early: e > 0 ? Math.min(60, e) : undefined }; // (③ 定期券の期限's field: taken out, 2026-12-19; job.pass kept as it was)
-  }
+  // (⑤ 早めに着く: the minutes to be there before a shift starts (着替えなど), with the way there wherever the time to leave was
+  // worked out, its field 早めに着く ○ 分前 in each バイト先: taken out with その5 ⑤ 通勤 at the user's call, 2026-12-19 (「80をお願い」,
+  // tools/REMOVED.md); each job's early stays saved. ③ 定期券の期限's field went the same day; job.pass kept as it was)
 
   // ⑥ 去年の同じ月 (the month's 「去年の○月分より +○ 回・+○時間・+○円」 on 給料の見込み): taken out at the user's call,
   // 2026-12-19 (「69をお願い」, tools/REMOVED.md); the year's 「去年のこの時期まで」 kept
@@ -59632,11 +59572,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return num(x.rest) > 0 && num(x.rest) * 2 >= s ? `休憩 ${num(x.rest)} 分は、勤務の半分以上です。たしかめてください` : "";
   }
 
-  // what お知らせ hang on (④ the marks, ⑤ the minutes early: その2's and その7's お知らせ change with them); its own お知らせ,
+  // what お知らせ hang on (④ the marks; ⑤ the minutes early: taken out, 2026-12-19); its own お知らせ,
   // ② 仮のシフトのたしかめ and ③ 定期券の期限のお知らせ, taken out at the user's call, 2026-12-12 (tools/REMOVED.md)
   function bt16Push() {
     const s = bt16Set();
-    return [["bt16", Object.keys(s.asked).filter((k) => bt16AskDone(k)).sort(), jobList().map((j) => [j.id, bt16Early(j)])]];
+    return [["bt16", Object.keys(s.asked).filter((k) => bt16AskDone(k)).sort()]];
   }
   // (renderBt16Settings, which drew ①'s cards to choose, and its box's toggle: gone with ①, 2026-12-12)
 

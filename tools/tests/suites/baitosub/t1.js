@@ -1,8 +1,8 @@
-// バイト's month (the user's call, 2026-11-30: 「家計簿のバイトページの「4 回 36 時間 30 分 うち深夜 30 分 給料日 11月30日（月）
-// 実際の給料 49,810 円（見込みどおり） 1時間あたり 1,365 円（交通費をのぞくと 1,204 円）」と「5 回 43 時間 30 分 … 1時間あたり
-// 1,358 円（交通費をのぞくと 1,203 円）」を削除して」, asked twice): in each block of 「○月分の見込み」, the line under the
+// バイト's month (the user's call, 2026-11-30: 「家計簿のバイトページの「○ 回 ○ 時間 ○ 分 うち深夜 ○ 分 給料日 ○月○日（月）
+// 実際の給料 ○ 円（見込みどおり） 1時間あたり ○ 円（交通費をのぞくと ○ 円）」と「○ 回 ○ 時間 ○ 分 … 1時間あたり
+// ○ 円（交通費をのぞくと ○ 円）」を削除して」, asked twice): in each block of 「○月分の見込み」, the line under the
 // amount (○ 回・○ 時間・うち深夜・給料日), 実際の給料 and 1時間あたり taken out. Not in November's block nor October's (its
-// pay in 家計簿); its heading, amount, 給料の内訳, 移動もふくめると 1時間あたり and 収入に入れる (収入に入れました)
+// pay in 家計簿); its heading, amount, 給料の内訳 and 収入に入れる (収入に入れました)
 // kept (先月より, kept then, taken out at the user's call, 2026-12-13: not there); the 給料日 still where 収入に入れる puts the
 // pay; the records as they were; no errors
 const { chromium } = require("playwright");
@@ -36,10 +36,11 @@ const block = (p) => p.evaluate(() => {
   // 1. November: no 回・時間・うち深夜・給料日 line, no 1時間あたり（交通費をのぞくと）
   let k = await block(p);
   ok(!!k && !k.line && !/うち深夜|給料日 \d|(?<!ふくめると )1時間あたり|交通費をのぞくと|実際の給料/.test(k.text), "1. November: the line under the amount, 1時間あたり: gone", k);
-  // 2. kept: the heading, the amount, 給料の内訳, 移動もふくめると 1時間あたり, 収入に入れる (先月より: taken out at the user's
+  // 2. kept: the heading, the amount, 給料の内訳, 収入に入れる (移動もふくめると 1時間あたり, kept then: taken out with the
+  // job's 通勤 at the user's call, 2026-12-19, baitocommutegone) (先月より: taken out at the user's
   // call, 2026-12-13, tools/REMOVED.md)
-  ok(k.head === "11月分（11/1〜11/30）の見込み" && /^\d[\d,]*円$/.test(k.pay) && !/先月より/.test(k.text) && k.parts && /移動もふくめると 1時間あたり/.test(k.text) && k.act === "収入に入れる",
-    "2. kept: 見込み, its amount, 給料の内訳, 移動もふくめると, 収入に入れる; 先月より gone", k);
+  ok(k.head === "11月分（11/1〜11/30）の見込み" && /^\d[\d,]*円$/.test(k.pay) && !/先月より/.test(k.text) && k.parts && !/移動もふくめると/.test(k.text) && k.act === "収入に入れる",
+    "2. kept: 見込み, its amount, 給料の内訳, 収入に入れる; 先月より and 移動もふくめると (2026-12-19) gone", k);
   await p.locator("#jobSum .job-block").first().screenshot({ path: out + "/baitosub-nov.png" }).catch(() => {});
   // 3. October (its pay in 家計簿): no 実際の給料（見込みどおり）, 収入に入れました said
   await stepMoneyMonth(p, -1);

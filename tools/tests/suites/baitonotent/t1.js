@@ -11,6 +11,7 @@
 // (2026-12-12: 出勤前のお知らせ taken out too, at the user's call: the other setting changed is 1週間の上限's 上限 (typed 25) now.)
 // (2026-12-19: the まだ仮のシフト card taken out too, at the user's call (「78をお願い」, baitopassgone): none on the page; the 仮
 // kept, made 確定 from 給料の見込み's ぜんぶ確定にする instead.)
+// (2026-12-19: 1週間の上限 taken out too, at the user's call (「79をお願い」): the other setting changed is 月の目標 (typed 45000) now.)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -22,7 +23,7 @@ const SHIFTS = [{ id: "a1", jobId: "j1", date: "2026-11-20", start: "17:00", end
 const wait = (p, ms) => p.waitForTimeout(ms);
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === id);
-const setWeek = (p, v) => p.$eval("#bt3WeekMax", (e, v) => { e.value = String(v); e.dispatchEvent(new Event("change", { bubbles: true })); }, v); // (1週間の上限 typed: the other setting changed, since 出勤前のお知らせ was taken out, 2026-12-12)
+const setWeek = (p, v) => p.$eval("#bt3Aim", (e, v) => { e.value = String(v); e.dispatchEvent(new Event("change", { bubbles: true })); }, v); // (1週間の上限 typed: the other setting changed, since 出勤前のお知らせ was taken out, 2026-12-12)
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() || "", sel);
 async function device(b, o = {}) {
   const p = await phone(b, at("12:00", today), { deviceScaleFactor: 1, ...o });
@@ -58,11 +59,11 @@ const look = (p) => p.evaluate(() => {
   const s2 = await look(p);
   ok(s2.open && !s2.ids.length && !s2.head && !s2.words, "2. no 仮のシフトのたしかめ (heading, switch, words)", s2);
   ok(s2.next && s2.wallWords && s2.gap !== null && s2.other !== null && Math.abs(s2.gap - s2.other) <= 1, "2. 月の目標, the last: nothing under it (週のはじめのお知らせ's words till it was taken out, 2026-12-12)", s2);
-  // 3. settings saved again (1週間の上限's 上限 typed (出勤前のお知らせ's お知らせ till it was taken out, 2026-12-12) (家を出る時刻と、前の晩のお知らせ's 前の晩 till 2026-12-12; 週のはじめのお知らせ till it was taken out, 2026-12-12); a card put away, till カードを選ぶ was taken out, 2026-12-12): tentChk stays saved on
+  // 3. settings saved again (月の目標 typed (1週間の上限's 上限 till it was taken out, 2026-12-19) (出勤前のお知らせ's お知らせ till it was taken out, 2026-12-12) (家を出る時刻と、前の晩のお知らせ's 前の晩 till 2026-12-12; 週のはじめのお知らせ till it was taken out, 2026-12-12); a card put away, till カードを選ぶ was taken out, 2026-12-12): tentChk stays saved on
   const w0 = await setting(p, "bt3");
-  await setWeek(p, 25); await wait(p, 500);
+  await setWeek(p, 45000); await wait(p, 500);
   const w3 = await setting(p, "bt3"), s3 = await setting(p, "bt16");
-  ok(w3 && w3.weekMax === 25 && JSON.stringify(w3) !== JSON.stringify(w0) && s3 && s3.tentChk === true && JSON.stringify(s3.hide) === "[]", "3. settings saved again: tentChk stays saved", { w0, w3, s3 });
+  ok(w3 && w3.aim === 45000 && JSON.stringify(w3) !== JSON.stringify(w0) && s3 && s3.tentChk === true && JSON.stringify(s3.hide) === "[]", "3. settings saved again: tentChk stays saved", { w0, w3, s3 });
   await p.keyboard.press("Escape"); await wait(p, 500);
   // 4. 確定 from 給料の見込み's ぜんぶ確定にする (the card's 確定にする: gone with it, 2026-12-19)
   await p.click("#jobSum .bt6-tent .link-btn"); await wait(p, 500);

@@ -1,6 +1,7 @@
 // バイト, two taken out at the user's call, 2026-12-19 (「77、78をお願い」):
 // 77. no 「定期券の期限」 card on the page (a job's pass within 14 days), and no 「定期券の期限」 field in バイト先の設定; the
-//     day typed before kept as saved, when the job is saved again too; 早めに着く, next to it, as it was.
+//     day typed before kept as saved, when the job is saved again too; 早めに着く, next to it, as it was (till 2026-12-19:
+//     its field taken out too, at the user's call (「80をお願い」); its 10 kept as saved; the job saved again through 電話).
 // 78. no 「まだ仮のシフト（○）」 card (with 確定にする and まとめて確定); the 仮 kept on the shifts; 給料の見込み's 「仮のシフト ○ 回を
 //     ふくみます。」 with ぜんぶ確定にする kept, and it makes them 確定.
 // 次のバイト and シフト希望を出したか in a row as before. After a reload too; dark and 320 wide; no errors; the real
@@ -61,12 +62,12 @@ async function check(p, when) {
   await check(p, "はじめ");
   // 77. バイト先の設定: no 定期券の期限 field; 早めに着く as it was; saved again, the 期限 kept
   await p.click("#moneySettings"); await wait(p, 700);
-  const f = await p.evaluate(() => { const g = (k) => document.querySelector(`#jobForms [data-job="j1"] [data-f="${k}"]`); return { pass: !!g("pass"), words: document.getElementById("jobForms").innerText.includes("定期券"), early: g("early")?.value ?? null }; });
-  ok(!f.pass && !f.words && f.early === "10", "77. バイト先の設定に「定期券の期限」の欄がない（早めに着くは残る）", f);
+  const f = await p.evaluate(() => { const g = (k) => document.querySelector(`#jobForms [data-job="j1"] [data-f="${k}"]`); return { pass: !!g("pass"), words: document.getElementById("jobForms").innerText.includes("定期券"), early: g("early")?.value ?? null, tel: !!g("tel") }; });
+  ok(!f.pass && !f.words && f.early === null && f.tel, "77. バイト先の設定に「定期券の期限」の欄がない（早めに着くの欄も 2026-12-19 に消した）", f);
   ok(!(await wide(p)), "バイトの設定：横にはみ出さない");
-  await p.fill('#jobForms [data-job="j1"] [data-f="early"]', "15"); await wait(p, 900);
+  await p.fill('#jobForms [data-job="j1"] [data-f="tel"]', "03-0000-0000"); await wait(p, 900);
   const j = ((await setting(p, "jobs")).items || [])[0] || {};
-  ok(j.early === 15 && j.pass === "2026-12-26", "77. バイト先を保存し直しても、定期券の期限のデータは残る", j);
+  ok(j.tel === "03-0000-0000" && j.early === 10 && j.pass === "2026-12-26", "77. バイト先を保存し直しても、定期券の期限と早めに着くのデータは残る", j);
   await p.keyboard.press("Escape"); await wait(p, 500);
   // after a reload: the same
   await p.reload(); await wait(p, 900);

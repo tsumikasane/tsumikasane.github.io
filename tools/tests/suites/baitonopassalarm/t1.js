@@ -11,6 +11,7 @@
 // (2026-12-12: 出勤前のお知らせ taken out too, at the user's call: the other setting changed is 1週間の上限's 上限 (typed 25) now.)
 // (2026-12-19: the 定期券の期限 card and the job's 定期券の期限 field taken out too, at the user's call (「77をお願い」, baitopassgone):
 // none on the page, none in バイト先の設定; the 期限 kept as saved.)
+// (2026-12-19: 1週間の上限 taken out too, at the user's call (「79をお願い」): the other setting changed is 月の目標 (typed 45000) now.)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -21,7 +22,7 @@ const SHIFTS = [{ id: "a1", jobId: "j1", date: "2026-11-20", start: "17:00", end
 const wait = (p, ms) => p.waitForTimeout(ms);
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === id);
-const setWeek = (p, v) => p.$eval("#bt3WeekMax", (e, v) => { e.value = String(v); e.dispatchEvent(new Event("change", { bubbles: true })); }, v); // (1週間の上限 typed: the other setting changed, since 出勤前のお知らせ was taken out, 2026-12-12)
+const setWeek = (p, v) => p.$eval("#bt3Aim", (e, v) => { e.value = String(v); e.dispatchEvent(new Event("change", { bubbles: true })); }, v); // (1週間の上限 typed: the other setting changed, since 出勤前のお知らせ was taken out, 2026-12-12)
 async function device(b, o = {}) {
   const p = await phone(b, at("12:00", today), { deviceScaleFactor: 1, ...o });
   p.real = [];
@@ -60,11 +61,11 @@ const look = (p) => p.evaluate(() => {
   // 3. a job's 定期券の期限 in バイト先の設定: the field taken out, 2026-12-19 (baitopassgone); the 期限 kept as saved
   const pass = await p.evaluate(() => [!!document.querySelector('#jobForms [data-f="pass"]'), document.getElementById("jobForms").innerText.includes("定期券")]);
   ok(JSON.stringify(pass) === "[false,false]" && (await setting(p, "jobs")).items[0].pass === "2026-11-28", "3. no 定期券の期限 field (taken out 2026-12-19); the 期限 kept as saved", pass);
-  // 4. settings saved again (1週間の上限's 上限 typed (出勤前のお知らせ's お知らせ till it was taken out, 2026-12-12) (家を出る時刻と、前の晩のお知らせ's 前の晩 till 2026-12-12; 週のはじめのお知らせ till it was taken out, 2026-12-12); a card put away, till カードを選ぶ was taken out, 2026-12-12): passChk stays saved on
+  // 4. settings saved again (月の目標 typed (1週間の上限's 上限 till it was taken out, 2026-12-19) (出勤前のお知らせ's お知らせ till it was taken out, 2026-12-12) (家を出る時刻と、前の晩のお知らせ's 前の晩 till 2026-12-12; 週のはじめのお知らせ till it was taken out, 2026-12-12); a card put away, till カードを選ぶ was taken out, 2026-12-12): passChk stays saved on
   const w0 = await setting(p, "bt3");
-  await setWeek(p, 25); await wait(p, 500);
+  await setWeek(p, 45000); await wait(p, 500);
   const w4 = await setting(p, "bt3"), s4 = await setting(p, "bt16");
-  ok(w4 && w4.weekMax === 25 && JSON.stringify(w4) !== JSON.stringify(w0) && s4 && s4.passChk === true && JSON.stringify(s4.hide) === "[]", "4. settings saved again: passChk stays saved", { w0, w4, s4 });
+  ok(w4 && w4.aim === 45000 && JSON.stringify(w4) !== JSON.stringify(w0) && s4 && s4.passChk === true && JSON.stringify(s4.hide) === "[]", "4. settings saved again: passChk stays saved", { w0, w4, s4 });
   ok(!p.errs.length && !p.real.length, "4. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 

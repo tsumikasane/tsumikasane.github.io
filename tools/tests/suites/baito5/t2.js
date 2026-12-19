@@ -58,13 +58,14 @@ const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === 
   const slip = (await setting(p, "bt5Slip")).items["j1|2026-10"];
   ok(slip && slip.gross === 10000 && slip.tax === 200 && slip.ins === 60 && !("other" in slip), "③ kept: " + JSON.stringify(slip));
   ok(/手取り 9,740\s円/.test(await txt(p, "#jobSum")), "③ 手取り");
-  // ④⑤ the job's 電話・住所・持ち物・通勤
+  // ④⑤ the job's 電話・住所・持ち物 (its 通勤 field: taken out at the user's call, 2026-12-19, 「80をお願い」, baitocommutegone)
   await p.click("#moneySettings"); await p.waitForTimeout(500);
   const f = '#jobForms [data-job="j1"]';
-  await p.fill(`${f} [data-f="tel"]`, "090-0000-1111"); await p.fill(`${f} [data-f="addr"]`, "駅前ビル 2F"); await p.fill(`${f} [data-f="bring"]`, "エプロン"); await p.fill(`${f} [data-f="commute"]`, "20");
+  ok(!(await p.$(`${f} [data-f="commute"]`)) && !(await p.$(`${f} [data-f="early"]`)), "⑤ (taken out, 2026-12-19) no 通勤, no 早めに着く");
+  await p.fill(`${f} [data-f="tel"]`, "090-0000-1111"); await p.fill(`${f} [data-f="addr"]`, "駅前ビル 2F"); await p.fill(`${f} [data-f="bring"]`, "エプロン");
   await p.waitForTimeout(900);
   const j = (await setting(p, "jobs")).items[0];
-  ok(j.tel === "090-0000-1111" && j.addr === "駅前ビル 2F" && j.bring === "エプロン" && j.commute === 20, "④⑤ saved: " + JSON.stringify(j));
+  ok(j.tel === "090-0000-1111" && j.addr === "駅前ビル 2F" && j.bring === "エプロン" && !("commute" in j), "④⑤ saved: " + JSON.stringify(j));
   await p.fill(`${f} [data-f="addr"]`, ""); await p.waitForTimeout(900);
   ok(!("addr" in (await setting(p, "jobs")).items[0]), "④ emptied: none");
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);

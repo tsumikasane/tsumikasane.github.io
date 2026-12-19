@@ -4,6 +4,7 @@
 // no お知らせ・いつ, no foot, and no gap: 1年の目安's 目安・もう1つ・名前, then 1週間の上限, spaced as another group
 // (1週間の上限's field, then 月の目標). Its on and off, 3. and 4., went with it.) 320 wide and dark too; no errors; the real
 // notification server never asked.
+// (2026-12-19: 1週間の上限 taken out too, at the user's call (「79をお願い」): 1年の目安, then 月の目標 now, spaced as the others.)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -25,14 +26,14 @@ async function device(b, o = {}) {
 }
 const look = (p) => p.evaluate((src) => {
   const dlg = document.querySelector("dialog[open]"), g = document.getElementById("jobGroup"), heads = g ? [...g.querySelectorAll("h3.group-head")] : [];
-  const h = (t) => heads.find((x) => x.textContent.trim() === t), week = h("1週間の上限");
+  const h = (t) => heads.find((x) => x.textContent.trim() === t), week = h("月の目標") /* (1週間の上限, till it was taken out, 2026-12-19) */;
   const last = document.getElementById("jobWallForm") /* (1年の目安's, before 1週間の上限 now: 出勤前のお知らせ's, till it was taken out, 2026-12-12) */;
   const cut = h("月の目標"), oa = document.getElementById("bt3WeekForm") /* (another group: 1週間の上限's field, then 月の目標) */;
   const shown = g ? [...g.children].filter((e) => e.getClientRects().length) : [];
   const gap = (a, b) => a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null;
   return { open: !!dlg, words: !!dlg && new RegExp(src).test(dlg.innerText),
     gone: !heads.some((x) => x.textContent.includes("出勤前")) && !["bt2BeforeForm", "bt2BeforeOn", "bt2BeforeMins", "bt2BeforeFoot"].some((id) => document.getElementById(id)),
-    after: !!last && !!week && shown[shown.indexOf(last) + 1] === week, gap: gap(last, week), other: gap(oa, cut),
+    after: !!last && !!week && shown[shown.indexOf(last) + 1] === week, gap: gap(last, week), other: gap(document.getElementById("bt14PeopleBody"), h("1年の目安")) /* (1週間の上限's field, then 月の目標, till 2026-12-19) */,
     wide: document.documentElement.scrollWidth > innerWidth };
 }, WORDS.source);
 
@@ -45,8 +46,8 @@ const look = (p) => p.evaluate((src) => {
   const s1 = await look(p);
   ok(s1.open && !s1.words, "1. no 「シフトの始まる前に、時刻とバイト先をお知らせします（この先7日のシフト）。」", s1);
   ok(s1.gone, "1. no 出勤前のお知らせ (お知らせ・いつ: taken out, 2026-12-12)", s1);
-  // 2. no gap: 1年の目安, then 1週間の上限, spaced as the others
-  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 1年の目安, then 1週間の上限: spaced as the others", s1);
+  // 2. no gap: 1年の目安, then 月の目標, spaced as the others
+  ok(s1.after && s1.gap !== null && s1.other !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 1年の目安, then 月の目標: spaced as the others", s1);
   // (3., 4. お知らせ turned on and off again: taken out with the switch, 2026-12-12)
   ok(!p.errs.length && !p.real.length, "2. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();

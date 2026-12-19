@@ -11,6 +11,7 @@
 // (2026-12-12: 給料日のお知らせ taken out too, at the user's call: 月の目標 the last, nothing under it; the other setting changed
 // is 出勤前のお知らせ's お知らせ now.)
 // (2026-12-12: 出勤前のお知らせ taken out too, at the user's call: the other setting changed is 1週間の上限's 上限 (typed 25) now.)
+// (2026-12-19: 1週間の上限 taken out too, at the user's call (「79をお願い」): the other setting changed is 月の目標 (typed 45000) now.)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -23,7 +24,7 @@ const WORDS = /バイト先の通勤時間を決めた勤務|出る時刻にお�
 const wait = (p, ms) => p.waitForTimeout(ms);
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === id);
-const setWeek = (p, v) => p.$eval("#bt3WeekMax", (e, v) => { e.value = String(v); e.dispatchEvent(new Event("change", { bubbles: true })); }, v);
+const setWeek = (p, v) => p.$eval("#bt3Aim", (e, v) => { e.value = String(v); e.dispatchEvent(new Event("change", { bubbles: true })); }, v);
 async function device(b, o = {}) {
   const p = await phone(b, at("12:00", today), { deviceScaleFactor: 1, ...o });
   p.real = [];
@@ -54,10 +55,10 @@ const look = (p) => p.evaluate((src) => {
   ok(s1.open && !s1.words && s1.gone, "1. no 「「家を出る時刻」は、…前の晩にお知らせします。」; 家を出る時刻と、前の晩のお知らせ gone too (2026-12-12)", s1);
   // 2. no gap: 月の目標 the last, nothing under it (給料日のお知らせ till 2026-12-12; 家を出る時刻と、前の晩のお知らせ's switches before that)
   ok(s1.after && s1.gap !== null && Math.abs(s1.gap - s1.other) <= 1, "2. 月の目標, the last: nothing under it", s1);
-  // 3. another setting changed (1週間の上限's 上限 typed; 出勤前のお知らせ's お知らせ, 給料日のお知らせ's and 前の晩 till they were taken out, 2026-12-12): bt7 stays saved, after a reload too
-  await setWeek(p, 25); await wait(p, 800);
+  // 3. another setting changed (月の目標 typed (1週間の上限's 上限 till it was taken out, 2026-12-19); 出勤前のお知らせ's お知らせ, 給料日のお知らせ's and 前の晩 till they were taken out, 2026-12-12): bt7 stays saved, after a reload too
+  await setWeek(p, 45000); await wait(p, 800);
   const s3 = await look(p), v3 = await setting(p, "bt3"), g3 = await setting(p, "bt7");
-  ok(v3 && v3.weekMax === 25 && g3 && g3.eveOn === true && g3.eveAt === "21:00", "3. 1週間の上限's 上限 saved; bt7 (前の晩 on, 21:00) stays saved", { v3, g3 });
+  ok(v3 && v3.aim === 45000 && g3 && g3.eveOn === true && g3.eveAt === "21:00", "3. 月の目標 saved (1週間の上限: taken out, 2026-12-19); bt7 (前の晩 on, 21:00) stays saved", { v3, g3 });
   ok(!s3.words && s3.gone && s3.after && Math.abs(s3.gap - s3.other) <= 1, "3. 月の目標 still the last, nothing under it; still none of it", s3);
   await p.keyboard.press("Escape"); await wait(p, 400); await p.reload(); await wait(p, 900);
   const r3 = await setting(p, "bt7");
@@ -66,7 +67,7 @@ const look = (p) => p.evaluate((src) => {
   await p.click("#moneySettings"); await wait(p, 600);
   await setWeek(p, 0); await wait(p, 600);
   const s4 = await look(p), v4 = await setting(p, "bt3");
-  ok(v4 && v4.weekMax === undefined && !s4.words && s4.gone && s4.after && Math.abs(s4.gap - s4.other) <= 1, "4. emptied again: saved; no gap, still none", { v4, s4 });
+  ok(v4 && v4.aim === undefined && !s4.words && s4.gone && s4.after && Math.abs(s4.gap - s4.other) <= 1, "4. emptied again: saved; no gap, still none", { v4, s4 });
   ok(!p.errs.length && !p.real.length, "4. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 

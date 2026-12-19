@@ -16,9 +16,10 @@ const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === 
   await p.evaluate((P) => localStorage.setItem(P + "moneyPart", "job"), P); await p.reload(); await p.waitForTimeout(900);
   // ② 次のバイト: there and back, 傘, home at 23:30
   // (the weather there and back, 行き … ・帰り …, and 傘を持っていきましょう on 次のバイト: taken out at the user's call,
-  // 2026-11-27, tools/REMOVED.md; when home is reached stays; the 傘 in その7's お知らせ went with them, 2026-12-12, below)
-  const wx = await txt(p, "#bt3Next .bt11-wx");
-  ok(wx === "家に着くのは 23:30 ごろ" && !(await p.$("#bt3Next .bt11-wx p.warn")) && !(await txt(p, "#bt3Next")).includes("行き"), "② home at 23:30 alone: " + wx);
+  // 2026-11-27, tools/REMOVED.md; the 傘 in その7's お知らせ went with them, 2026-12-12, below; when home is reached, 家に着くのは
+  // ○ ごろ, kept then: taken out with the job's 通勤 at the user's call, 2026-12-19, 「80をお願い」, baitocommutegone)
+  const wx = await txt(p, "#bt3Next .bt11-wx"), nxt = await txt(p, "#bt3Next");
+  ok(!wx && !(await p.$("#bt3Next .bt11-wx")) && nxt.includes("次のバイト") && !nxt.includes("家に着くのは") && !nxt.includes("行き"), "② (taken out, 2026-12-19) no 家に着くのは 23:30 ごろ; 次のバイト kept: " + nxt);
   // ① 前の勤務から 8 時間（短め） on a shift's row: went with the month's list at the user's call (2026-11-26,
   // tools/REMOVED.md); ① 勤務と勤務のあいだ itself (the setting and the words as a shift goes in): taken out at the user's call,
   // 2026-12-12 (t2, baitonogap)

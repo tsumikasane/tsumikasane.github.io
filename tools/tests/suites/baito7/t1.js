@@ -20,7 +20,7 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   ok(/見込み 26,000\s?円/.test(sum) && /皆勤手当：\+3,000\s円/.test(sum) && /寸志：\+5,000\s円/.test(sum), "⑥ " + sum);
   // (⑥ 1時間あたり 1,200 円 without 手当・ボーナス, and the line under the amount with 給料日 12月28日（月）: taken out at the
   // user's call, 2026-11-30, tools/REMOVED.md. ⑦'s 給料日 looked at below, as 収入に入れる puts it in)
-  ok(!/(?<!ふくめると )1時間あたり/.test(sum) && /移動もふくめると 1時間あたり/.test(sum) && !sum.includes("給料日 12月"), "⑥ (taken out) 1時間あたり and the 給料日 line: gone (移動もふくめると kept)", sum);
+  ok(!/1時間あたり|移動もふくめると/.test(sum) && !sum.includes("給料日 12月"), "⑥ (taken out) 1時間あたり and the 給料日 line: gone (移動もふくめると too, with the job's 通勤, 2026-12-19)", sum);
   // ② これまでのバイト: taken out at the user's call (2026-11-19, tools/REMOVED.md)
   ok(!(await p.$("#bt7Total")), "② これまでのバイト: gone");
   // ①⑧ the お知らせ (そろそろ家を出る時刻です at 16:30 for 11/27's 17:00, and あしたは 17:00 からバイト at 21:00 the night before,
