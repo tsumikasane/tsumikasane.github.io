@@ -97,7 +97,7 @@ const isYear = (s) => base(s) && s.on === "ことし" && !s.line && JSON.stringi
   p = await device(b);
   await seed(p, NOV, "tsumi"); await wait(p, 1200);
   s = await look(p);
-  ok(!!s && s.on === "今週" && s.rows.length === 4 && s.rows[0] === "勉強0分先週と同じ", "5. 今週 with nothing this week: its four rows (0分, 先週と同じ)", s);
+  ok(!!s && s.on === "今週" && s.rows.length === 4 && s.rows[0] === "勉強0分", "5. 今週 with nothing this week: its four rows (0分; 先週と同じ beside it taken out at the user's call, 2026-12-20)", s);
   s = await pick(p, "month");
   ok(!!s && s.on === "今月" && s.kids === 0 && !s.rows.length && !s.line && s.below >= 0 && s.below <= 20 && !s.wide, "5. 今月, nothing this month: nothing under it (as its name alone was), no room left", s);
   s = await pick(p, "year");

@@ -50388,10 +50388,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (its own tile, 今週のまとめ, until the user's call, 2026-12-10: まとめ's 今週 now, as it was under its name: tsSumTile).
   // The rows alone, as 今月's and ことし's (the line over them, 「今週（先週と比べて）」, 「今週の○日間（先週の同じ日までと
   // 比べて）」 before the week's 7th day: taken out at the user's call, 2026-12-15, tools/REMOVED.md, the words alone)
+  // (the same as last week, its 「先週と同じ」 beside the number: taken out at the user's call, 2026-12-20: 「「先週と同じ」を
+  // 4つとも削除して」, tools/REMOVED.md: the number alone then; 先週 ○, when it differs, as it was)
   function h3WeekBody() {
     const { now, was } = h3Week();
     const row = (k, v, w, words, up) => el("li", {}, el("span", { class: "h3-k" }, k), el("span", { class: "h3-v" }, words(v)),
-      el("span", { class: "h3-s" + (v === w ? "" : (v > w) === up ? " good" : " less") }, v === w ? "先週と同じ" : `先週 ${words(w)}`));
+      v === w ? null : el("span", { class: "h3-s" + ((v > w) === up ? " good" : " less") }, `先週 ${words(w)}`));
     return [h3Rows("h3-week", [
       row("勉強", now.study, was.study, (m) => (m ? durText(m) : "0分"), true),
       row("運動", now.move, was.move, (n) => `${n}日`, true),
