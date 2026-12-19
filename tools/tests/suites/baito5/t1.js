@@ -24,14 +24,15 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   ok(!(await p.$("#bt4Leave")) && !(await txt(p, "#moneyJob")).includes("有給を使った日"), "② the card gone (the day put in before still paid)");
   // ⑤ with the way there: 22,500 / (20 時間 + 往復 1 時間 × 4)
   ok(/移動もふくめると 1時間あたり 938\s円（通勤 往復 1\s時間 × 4\s回）/.test(sum), "⑤ " + sum);
-  // ⑥ 行かなかった勤務
-  ok(/行かなかった勤務 1\s回：/.test(sum) && sum.includes("11/12 代わってもらった") && sum.includes("もどす"), "⑥ " + sum);
+  // ⑥ 行かなかった勤務 (「行かなかった勤務 1 回：11/12 代わってもらった」 with もどす): taken out at the user's call, 2026-12-19
+  // (「75をお願い」, tools/REMOVED.md, baitomapswapgone); n9 still out of the pay (27,500 above) and the shifts
+  ok(!/行かなかった勤務|代わってもらった|もどす/.test(sum) && !(await p.$("#jobSum .bt5-off-back")), "⑥ (taken out) not in the month", sum);
   ok(!(await p.$('#moneyJob [data-edit="n9"]')), "⑥ not among the shifts");
-  // ④⑤ 次のバイト: あした 17:00, 持ち物, 電話・地図 (its 「16:30 に出ると間に合います（通勤 30 分）」: taken out at the user's
-  // call, 2026-12-19, tools/REMOVED.md)
+  // ④⑤ 次のバイト: あした 17:00, 持ち物, 電話 (its 「16:30 に出ると間に合います（通勤 30 分）」 and 地図: taken out at the user's
+  // call, 2026-12-19, tools/REMOVED.md; 地図: baitomapswapgone)
   const nx = await txt(p, "#bt3Next");
   ok(!nx.includes("に出ると間に合います") && nx.includes("持ち物：エプロン、名札"), "④⑤ next: " + nx);
-  ok(await p.getAttribute("#bt3Next a[href^='tel:']", "href") === "tel:0312345678" && (await p.getAttribute("#bt3Next a[href*='maps.apple.com']", "href")).includes(encodeURIComponent("東京都新宿区1-2-3")), "④ 電話・地図");
+  ok(await p.getAttribute("#bt3Next a[href^='tel:']", "href") === "tel:0312345678" && !(await p.$("#bt3Next a[href*='maps']")) && !nx.includes("地図"), "④ 電話 (地図: taken out)");
   // ⑦ 週ごとの働いた時間: taken out at the user's call (2026-11-19, tools/REMOVED.md)
   ok(!(await p.$("#bt5Weeks")), "⑦ 週ごとの働いた時間: gone");
   ok(!(await p.$("#bt5Find")), "⑧ 勤務を探す: gone");

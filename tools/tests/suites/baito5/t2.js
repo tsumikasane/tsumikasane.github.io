@@ -33,7 +33,8 @@ const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === 
   ok(!(await p.$("#bt3QuickText")), "① (taken out) ひとことでシフト: gone");
   // ⑥ 行かなかった: its making in the shift's sheet (「この勤務に行かなかったとき」, 休んだ・代わってもらった・なくなった) taken
   // out at the user's call (2026-12-12, tools/REMOVED.md, baitonooff): none in n3's sheet. One made before (n3 休んだ, kept
-  // as the sheet kept it): out of the pay, said in the month; もどす puts it back
+  // as the sheet kept it): out of the pay (said in the month with もどす, putting it back, till it was taken out at the user's
+  // call, 2026-12-19, tools/REMOVED.md, baitomapswapgone: not said, nothing to press, kept as it was)
   const before = await est();
   await openShift(p, "n3");
   ok(!(await p.$("#recForm [data-off]")) && !(await txt(p, "#recForm")).includes("この勤務に行かなかったとき"), "⑥ (taken out) none in the sheet");
@@ -45,11 +46,10 @@ const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === 
   }, P);
   await p.reload(); await p.waitForTimeout(900);
   ok(!(await ls(p, "shifts")).some((x) => x.id === "n3") && (await est()) === before - 5000, "⑥ one made before: out of the pay");
-  ok((await txt(p, "#jobSum")).includes("11/16 休んだ"), "⑥ said in the month");
-  await p.click("#jobSum .bt5-off-back"); await p.waitForTimeout(600);
-  ok((await ls(p, "shifts")).some((x) => x.id === "n3" && x.memo === "研修") && !(await setting(p, "bt5Off")).items.length && (await est()) === before, "⑥ もどす");
+  ok(!/行かなかった勤務|11\/16 休んだ|もどす/.test(await txt(p, "#jobSum")) && !(await p.$("#jobSum .bt5-off-back")), "⑥ (taken out) not said in the month, no もどす");
+  ok(!(await ls(p, "shifts")).some((x) => x.id === "n3") && (await setting(p, "bt5Off")).items.length === 1 && (await est()) === before - 5000, "⑥ kept as it was");
   // ② 有給を使った日を記録: taken out with its card at the user's call (2026-11-28, tools/REMOVED.md): nowhere to put one in
-  ok(!(await p.$("#bt4Leave")) && !(await p.$(".bt5-leave-open")) && !(await txt(p, "#moneyJob")).includes("有給を使った日を記録") && !(await setting(p, "bt5Leave")) && (await est()) === before, "② 有給を使った日を記録: gone");
+  ok(!(await p.$("#bt4Leave")) && !(await p.$(".bt5-leave-open")) && !(await txt(p, "#moneyJob")).includes("有給を使った日を記録") && !(await setting(p, "bt5Leave")) && (await est()) === before - 5000, "② 有給を使った日を記録: gone");
   // ③ October's slip, its 給料日 (11/25) gone by
   await stepMoneyMonth(p, -1);
   await p.click("#jobSum .bt5-slip-open"); await p.waitForTimeout(300);

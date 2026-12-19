@@ -2339,9 +2339,6 @@ details.bt3-ask > summary { min-height: 48px; display: flex; align-items: center
 .bt5-go.warn { color: var(--warn); font-weight: 600; }
 .bt5-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .bt5-links a { text-decoration: none; }
-.bt5-offs { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
-.bt5-off-item { display: inline-flex; align-items: center; gap: 4px; }
-.bt5-off-back { min-height: 32px; }
 .bt5-slip p { margin: 0; }
 .bt5-slip .link-btn { min-height: 32px; margin-inline-start: 8px; }
 .bt5-slip-form { display: grid; gap: 6px; margin-top: 4px; }
@@ -2404,8 +2401,6 @@ details.bt9-parts > summary { cursor: pointer; color: var(--accent); min-height:
 .bt9-parts .warn { color: var(--warn); }
 .bt9-parts-sum { padding-top: 4px; border-top: .5px solid var(--separator); font-weight: 600; }
 /* バイト その10: ② いっしょ, ③ お知らせ (① the lists before and after a shift and ⑩ 休憩 went with 出勤・退勤, 2026-11-18; ⑥ 次の給料日 taken out, 2026-11-27) */
-.bt10-with-card p.bt10-with { margin: 6px 0 4px; } /* (the names, a line: pressed to look them up until 2026-11-18) */
-.bt10-with-card p { margin: 0; line-height: 1.5; }
 .bt10-items { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .bt10-items li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; }
 #bt10AlarmsBody p { margin: 0; }
@@ -2430,10 +2425,6 @@ details.bt9-parts > summary { cursor: pointer; color: var(--accent); min-height:
 .bt12-wd input { width: 18px; height: 18px; margin: 0; accent-color: var(--c-money); }
 /* バイト その13: ⑥ 代わり, ⑦⑧ the record, ⑨ the week by the hour, ⑩ 休憩の長さ. (② 期間の目標's card, its goals with their bars
    and its form: taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
-.bt13-swap-card { display: grid; gap: 6px; }
-.bt13-swap-card p { margin: 0; line-height: 1.5; }
-.bt13-swaps { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.bt13-swaps li { display: grid; gap: 0; line-height: 1.45; }
 /* バイト その14: ⑤ the people, ⑥ the days free, ⑦ もしも, ⑧ after leaving, ⑨ the list in two */
 .bt14-people-job { display: grid; gap: 6px; }
 .bt14-people-job + .bt14-people-job { padding-top: 8px; border-top: .5px solid var(--separator); }
@@ -13974,7 +13965,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     draw(renderBt10); // (バイト その10)
     // (バイト その11: renderBt11 went with ④ 週のはじめのお知らせ, 2026-12-12, tools/REMOVED.md; nothing else of その11 to draw here)
     // (バイト その12: renderBt12 went with ① 締め日のお知らせ, 2026-12-12, tools/REMOVED.md; nothing else of その12 to draw here)
-    draw(renderBt13); // (バイト その13)
+    // (バイト その13: renderBt13 went with ⑥ 代わりの貸し借り, 2026-12-19, tools/REMOVED.md; nothing else of その13 to draw here)
     draw(renderBt14); // (バイト その14)
     draw(renderBt15); // (バイト その15)
     draw(renderBt16); // (バイト その16)
@@ -24874,7 +24865,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 13:35"; // f49a887b (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 13:47"; // d83b584f (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -56243,7 +56234,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const t = (k, n) => v(k).value.trim().replace(/\s+/g, " ").slice(0, n) || undefined, c = clampTo(Math.round(num(v("commute").value)), 0, 300);
     return { tel: t("tel", 20), addr: t("addr", 80), bring: t("bring", 60), commute: c > 0 ? c : undefined };
   }
-  // the next shift's card: when to leave, what to bring, its phone and its place on the map
+  // the next shift's card: when to leave, what to bring, its phone (its place on the map, 「地図」 with the job's 住所: taken out
+  // at the user's call, 2026-12-19 (「73をお願い」, tools/REMOVED.md); the job's 住所 kept as it is)
   function bt5NextMore(n) {
     const job = jobList().find((j) => j.id === bt2JobIdOf(n.x));
     if (!job) return null;
@@ -56253,38 +56245,25 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (go && go <= now && n.a > now) parts.push(el("p", { class: "bt5-go warn" }, bt4Ph("もう家を出る時刻です", `（通勤 ${num(job.commute)} 分${bt16EarlyWord(job)}）`)));
     if (job.bring) parts.push(el("p", { class: "sub" }, `持ち物：${job.bring}`));
     const tel = String(job.tel || "").replace(/[^\d+]/g, "");
-    if (tel || job.addr || bt17App(job)) parts.push(el("div", { class: "bt5-links" },
-      tel ? el("a", { class: "btn ghost sm", href: `tel:${tel}` }, "電話") : null,
-      job.addr ? el("a", { class: "btn ghost sm", href: `https://maps.apple.com/?q=${encodeURIComponent(job.addr)}`, target: "_blank", rel: "noopener" }, "地図") : null, bt17AppLink(job))); // (その17 ① シフトのアプリ)
+    if (tel || bt17App(job)) parts.push(el("div", { class: "bt5-links" },
+      tel ? el("a", { class: "btn ghost sm", href: `tel:${tel}` }, "電話") : null, bt17AppLink(job))); // (その17 ① シフトのアプリ)
     return parts.length ? el("div", { class: "bt5-next-more" }, parts) : null;
   }
 
   // ⑥ 行かなかった勤務: a shift 休んだ, 代わってもらった or なくなった, taken out of the pay and the hours and kept here with
   // the account ([{ id, why, at, shift }]), to be put back. Its making, in the shift's sheet (「この勤務に行かなかったとき」,
   // 代わってくれた人's name, 休んだ・代わってもらった・なくなった): taken out at the user's call, 2026-12-12 (""" + Q + """,
-  // tools/REMOVED.md); the ones made before are kept, in the month's block with もどす
-  var BT5_WHY = { absent: "休んだ", swap: "代わってもらった", cancel: "なくなった" };
+  // tools/REMOVED.md); the ones made before are kept. (In the month's block, 「行かなかった勤務 ○ 回：○/○ 休んだ」 with もどす, putting
+  // one back as a shift: taken out at the user's call, 2026-12-19 (「75をお願い」, tools/REMOVED.md); what was kept, settings
+  // "bt5Off", stays as it is, still out of the pay and the hours, and read by その11 ⑤ 休業手当)
   function bt5Offs() { const s = settings.get("bt5Off"); return s && Array.isArray(s.items) ? s.items.filter((x) => x && typeof x.id === "string" && x.shift && typeof x.shift.id === "string" && isDay(x.shift.date || "")) : []; }
-  function bt5OffBack(offId) {
-    const was = JSON.parse(JSON.stringify(bt5Offs())), o = was.find((y) => y.id === offId);
-    if (!o) return;
-    act(async () => {
-      settings.set("bt5Off", { items: was.filter((y) => y.id !== offId), updatedAt: Date.now() });
-      await shifts.putBack([o.shift]);
-    });
-    flash(`${fmtShort(o.shift.date)} ${o.shift.start}〜${o.shift.end}を勤務にもどしました`);
-  }
 
-  // the month's block: ② 有給, ⑤ an hour with the way there, ⑥ 行かなかった勤務, ③ 給料明細
+  // the month's block: ② 有給, ⑤ an hour with the way there, ③ 給料明細 (⑥ 行かなかった勤務: taken out, 2026-12-19)
   function bt5Notes(j, p, key, inBook) {
     const out = [], ph = bt4Ph;
     if (p.leave && p.leave.n) out.push(el("p", {}, ph(`有給 ${p.leave.n} 日`, `（${bt4Hours(p.leave.hours * 60)}・+${fmtYen(p.leave.pay)}）`)));
     const worked = p.amount - (p.leave ? p.leave.pay : 0) - (p.extra ? p.extra.sum : 0), c = num(j.commute) * 2 * p.list.length; // (その7 ⑥ 手当・ボーナスはのぞく)
     if (c > 0 && p.mins > 0 && worked > 0) out.push(el("p", {}, ph(`移動もふくめると 1時間あたり ${fmtYen(worked / ((p.mins + c) / 60))}`, `（通勤 往復 ${bt4Hours(num(j.commute) * 2)} × ${p.list.length} 回）`)));
-    const offs = bt5Offs().filter((o) => bt2JobIdOf(o.shift) === j.id && o.shift.date >= p.start && o.shift.date <= p.end).sort((a, b) => a.shift.date.localeCompare(b.shift.date));
-    if (offs.length) out.push(el("div", { class: "bt5-offs" }, el("span", {}, keepUnits(`行かなかった勤務 ${offs.length} 回：`)),
-      offs.map((o) => el("span", { class: "bt5-off-item" }, `${fmtMD(o.shift.date)} ${BT5_WHY[o.why] || "休んだ"}`,
-        el("button", { type: "button", class: "link-btn bt5-off-back", "aria-label": `${fmtShort(o.shift.date)} ${o.shift.start}〜${o.shift.end}を勤務にもどす`, onclick: () => bt5OffBack(o.id) }, "もどす")))));
     const slip = bt5Slip(key), open = bt5SlipOpen === key, due = inBook || (p.payday ? p.payday <= todayKey : p.end < todayKey);
     if (slip && !open) {
       const net = slip.gross - bt5Taken(slip), d = slip.gross - p.amount, parts = [["所得税", slip.tax], ["保険", slip.ins], ["その他", slip.other]].filter(([, v]) => num(v) > 0);
@@ -58202,16 +58181,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (the names put in a shift's sheet: 「いっしょに入った人（、で区切る）」 taken out at the user's call, 2026-12-12 (「シフトの編集の
   // 「いっしょに入った人（、で区切る）」を入力する場所を削除して」, tools/REMOVED.md). A shift's with is kept as it is, and read below)
   function bt10WithWord(x) { return Array.isArray(x.with) && x.with.length ? `いっしょ：${x.with.join("・")}` : null; }
-  function renderBt10With() {
-    const box = $("bt10With"), from = addDays(todayKey, -91), by = new Map();
-    for (const x of shifts.items) if (isDay(x.date || "") && x.date > from && x.date <= todayKey && Array.isArray(x.with)) for (const w of x.with) by.set(w, (by.get(w) || 0) + 1);
-    box.hidden = !by.size;
-    if (!by.size) { box.replaceChildren(); return; }
-    const rows = [...by.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8);
-    setChildren(box, el("strong", { class: "bt2-head" }, "いっしょに入った人（この3か月）"),
-      el("p", { class: "bt10-with" }, bt4Ph(...rows.map(([w, n], i) => `${w} ${n} 回${i < rows.length - 1 ? "・" : ""}`))),
-      el("p", { class: "sub" }, "名前は勤務の編集で入れられます。"));
-  }
+  // (the card 「いっしょに入った人（この3か月）」, the names most often in the last 3 months and 「名前は勤務の編集で入れられます。」:
+  // taken out at the user's call, 2026-12-19 (「76をお願い」, tools/REMOVED.md); a shift's with is kept as it is)
   // ③ これから届くお知らせ: the next 7 days' of バイト, as they are sent
   function renderBt10Alarms() {
     const box = $("bt10AlarmsBody"), now = Date.now(), st = pushState();
@@ -58260,8 +58231,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // メモ (⑥ 次の給料日, under 次のバイト, taken off 2026-11-27; ④⑤ できるようになったこと・就活用のまとめ
   // and ⑨ 借りているもの taken off 2026-11-18, the user's call; what they kept, j.skills and j.lent, stays with the job)
   function bt10Build() {
-    if ($("bt10With")) return;
-    $("bt2Year").after(el("div", { class: "card pad bt10-with-card", id: "bt10With", hidden: true }));
+    if ($("bt10AlarmsCard")) return; // (② いっしょに入った人, after 1年のまとめ: taken out, 2026-12-19)
     bt9Build(); // (after 有給を使った日 till it was taken out, and バイト先のメモ till it went into the settings, 2026-11-28)
     $("bt9Cmp").after(el("details", { class: "card bt3-ask", id: "bt10AlarmsCard", hidden: true, ontoggle: () => { if ($("bt10AlarmsCard").open) renderBt10Alarms(); } },
       el("summary", { id: "bt10AlarmsHead" }, "これから届くお知らせ"), el("div", { class: "bt3-ask-body", id: "bt10AlarmsBody" })));
@@ -58270,9 +58240,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     bt10Build();
     const has = jobList().length > 0;
     $("bt10AlarmsCard").hidden = !has;
-    if (!has) { $("bt10With").hidden = true; return; }
-    draw(renderBt10With); // (⑥ 次の給料日: taken out, 2026-11-27)
-    if ($("bt10AlarmsCard").open) draw(renderBt10Alarms);
+    if (has && $("bt10AlarmsCard").open) draw(renderBt10Alarms); // (② いっしょに入った人: taken out, 2026-12-19; ⑥ 次の給料日, 2026-11-27)
   }
 
   // ---------- バイト その11 ①〜⑩ (the user's calls, 2026-11-15): the hours between a day's shift and the next (①, taken out at the user's call 2026-12-12, tools/REMOVED.md), the
@@ -58915,35 +58883,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (its 代わり in the shift's sheet, 「だれの代わりに入ったか」, and 代わってくれた人's name by 「代わってもらった」: taken out at
   // the user's call, 2026-12-12, tools/REMOVED.md; the names put in before are kept, read here as ever)
   function bt13CoverWord(x) { return x.coverFor ? `代わり：${x.coverFor}` : null; }
-  function bt13Who(n) { return String(n).normalize("NFKC").trim().replace(/(さん|くん|ちゃん|様|先輩)$/, "") || String(n); }
-  function renderBt13Swap() {
-    const box = $("bt13Swap"), from = addDays(todayKey, -365), by = new Map();
-    const add = (n, k) => { const w = bt13Who(n), v = by.get(w) || { gave: 0, got: 0 }; v[k]++; by.set(w, v); };
-    for (const x of shifts.items) if (x.coverFor && isDay(x.date || "") && x.date > from && x.date <= todayKey) add(x.coverFor, "gave");
-    for (const o of bt5Offs()) if (o.why === "swap" && o.by && o.shift.date > from && o.shift.date <= todayKey) add(o.by, "got");
-    box.hidden = !by.size;
-    if (!by.size) { box.replaceChildren(); return; }
-    const rows = [...by.entries()].sort((a, b) => b[1].gave + b[1].got - (a[1].gave + a[1].got) || a[0].localeCompare(b[0]));
-    setChildren(box, el("strong", { class: "bt2-head" }, "代わりの貸し借り（この1年）"),
-      el("ul", { class: "bt13-swaps" }, rows.map(([w, v]) => el("li", { "data-who": w }, el("b", {}, w),
-        el("span", {}, keepUnits(`代わりに入った ${v.gave} 回・代わってもらった ${v.got} 回`)),
-        el("span", { class: "sub" }, v.gave === v.got ? "おあいこ" : v.gave > v.got ? `入ったほうが ${v.gave - v.got} 回多い` : `してもらったほうが ${v.got - v.gave} 回多い`)))),
-      el("p", { class: "sub" }, "代わりに入った勤務は、勤務の編集で名前を入れます。代わってもらったときは、勤務の編集の「代わってもらった」の上に名前を入れます。"));
-  }
+  // (the card 「代わりの貸し借り（この1年）」, by person: 代わりに入った ○ 回・代わってもらった ○ 回, おあいこ and its words:
+  // taken out at the user's call, 2026-12-19 (「74をお願い」, tools/REMOVED.md); a shift's coverFor, and who did by
+  // 代わってもらった (settings "bt5Off"), kept as they are)
 
   // ⑦ 休まず続けて and ⑧ 通算の節目 (がんばりの記録), ⑨ 1週間の勤務: taken out at the user's call (2026-11-19, tools/REMOVED.md)
 
-  // made once into バイト's part: ⑥ after いっしょに入った人 (② 期間の目標, after 月の目標: taken out, 2026-11-30)
-  function bt13Build() {
-    if ($("bt13Swap")) return;
-    $("bt10With").after(el("div", { class: "card pad bt13-swap-card", id: "bt13Swap", hidden: true }));
-  }
-  function renderBt13() {
-    bt13Build();
-    const has = jobList().length > 0;
-    if (!has) { $("bt13Swap").hidden = true; return; }
-    draw(renderBt13Swap);
-  }
+  // (made once into バイト's part, ⑥ after いっしょに入った人, and drawn: gone with it, 2026-12-19)
 
   // ---------- ルーティーン その5 ①〜⑩ (the user's calls, 2026-11-15; still daily, no weekdays, no groups): ごほうび for days
   // all done (①), 見なおし (②), おまもり keeping a run (③, taken out 2026-11-25), an item's はじめの日・おわりの日 (④), 参考リンク (⑤), 声でチェック
@@ -60111,7 +60057,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // (bt17Set and bt17Save, ④'s, went with it, 2026-12-12: settings bt17 (④'s monthMax and weekDays, ⑤'s split and ⑥'s
   // annivChk) stays saved, no longer read)
 
-  // ① シフトのアプリ: a job's page or app for its shifts (https only), next to 電話 and 地図 on the next shift's card and in
+  // ① シフトのアプリ: a job's page or app for its shifts (https only), next to 電話 on the next shift's card (地図: taken out, 2026-12-19) and in
   // the month's block
   function bt17App(j) { const u = String((j && j.app) || "").trim(); return /^https:\/\/[^\s"<>]+$/i.test(u) ? u : ""; }
   function bt17AppLink(j) { const u = bt17App(j); return u ? el("a", { class: "btn ghost sm bt17-app", href: u, target: "_blank", rel: "noopener" }, "シフトのアプリ") : null; }

@@ -16,9 +16,11 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   const goal = await p.evaluate((P) => ({ card: [...document.querySelectorAll("#bt13Goal, #bt13GoalAdd, .bt13-goal-card, .bt13-bar")].length, text: /期間の目標|夏休み・春休み|稼ぎたい額を入れ/.test(document.getElementById("moneyJob").innerText),
     kept: (JSON.parse(localStorage.getItem(P + "settings") || "[]").find((s) => s.id === "bt13Goal") || {}).items }), P);
   ok(!goal.card && !goal.text && JSON.stringify(goal.kept) === JSON.stringify([{ id: "g1", name: "冬休み", from: "2026-11-01", to: "2026-11-30", amount: 50000 }]), "② (taken out) 期間の目標: gone, the goal put in kept", goal);
-  // ⑥ 代わりの貸し借り: 田中 1 and 1, 佐藤 1 and 0
-  const sw = await txt(p, "#bt13Swap");
-  ok(sw.startsWith("代わりの貸し借り（この1年） 田中 代わりに入った 1 回・代わってもらった 1 回 おあいこ 佐藤 代わりに入った 1 回・代わってもらった 0 回 入ったほうが 1 回多い"), "⑥ " + sw);
+  // ⑥ 代わりの貸し借り (田中 1 and 1, 佐藤 1 and 0): taken out at the user's call, 2026-12-19 (「74をお願い」,
+  // tools/REMOVED.md, baitomapswapgone): gone, the names put in kept
+  const sw = await p.evaluate((P) => ({ card: !!document.getElementById("bt13Swap"), text: /代わりの貸し借り|代わりに入った|おあいこ/.test(document.getElementById("moneyJob").innerText),
+    cover: JSON.parse(localStorage.getItem(P + "shifts") || "[]").filter((x) => x.coverFor).length }), P);
+  ok(!sw.card && !sw.text && sw.cover > 0, "⑥ (taken out) gone, the names kept", sw);
   // (⑥ 代わり：田中さん on its row: went with the month's list at the user's call, 2026-11-26, tools/REMOVED.md)
   // ⑦⑧ がんばりの記録 and ⑨ 1週間の勤務: taken out at the user's call (2026-11-19, tools/REMOVED.md)
   ok(!(await p.$("#bt13Miles")) && !(await p.$("#bt13Week")), "⑦⑧⑨ がんばりの記録・1週間の勤務: gone");

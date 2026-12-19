@@ -70,9 +70,8 @@ const closeSheet = async (p) => { for (let i = 0; i < 4 && (await p.evaluate(() 
   ok(gone(s5) && even(s5), "5. a shift being put in: no いっしょに入った人, no room left", s5);
   await closeSheet(p);
 
-  // 6. バイト's 「いっしょに入った人（この3か月）」 as it was
-  const card = await txt(p, "#bt10With");
-  ok(card === card0 && card.startsWith("いっしょに入った人（この3か月） 例の人A 1 回・例の人B 1 回"), "6. いっしょに入った人（この3か月）: as it was", { card0, card });
+  // 6. バイト's 「いっしょに入った人（この3か月）」: taken out at the user's call, 2026-12-19 (tools/REMOVED.md, baitomapswapgone)
+  ok(!card0 && !(await p.$("#bt10With")) && !(await txt(p, "#moneyJob")).includes("いっしょに入った人"), "6. (taken out) いっしょに入った人（この3か月）: gone", card0);
   ok((await ls(p, "shifts")).length === 2, "6. no shift made or lost");
   ok(!p.errs.length, "6. no errors", p.errs);
   ok(!p.real.length, "6. the real notification server never asked", p.real);

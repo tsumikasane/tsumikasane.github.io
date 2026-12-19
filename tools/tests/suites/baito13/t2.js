@@ -28,7 +28,8 @@ const tags = (p) => p.evaluate(() => window.__bt13.alarms(Date.now()).filter((a)
   await openShift(p, "r2"); // (from 勤務カレンダー: the month's list was taken out, 2026-11-26)
   ok(!(await p.$("#recForm #reShiftCover, #recForm #bt13SwapBy, #recForm [data-off]")), "⑥ (taken out) nothing of it in the sheet");
   await p.locator("#recSave").click(); await p.waitForTimeout(500);
-  ok((await shift(p, "r2")).coverFor === "佐藤" && (await txt(p, "#bt13Swap")).includes("佐藤"), "⑥ r2's 佐藤 kept, in 代わりの貸し借り");
+  // (代わりの貸し借り, where 佐藤 showed: taken out at the user's call, 2026-12-19, tools/REMOVED.md, baitomapswapgone)
+  ok((await shift(p, "r2")).coverFor === "佐藤" && !(await p.$("#bt13Swap")), "⑥ r2's 佐藤 kept (代わりの貸し借り: taken out)");
   // ① 来週のシフトの入れ忘れ (its お知らせ・曜日・時刻) and ④ バイトのお知らせを休む (its から・まで, 休むのをやめる): taken out at the
   // user's call (2026-12-12, tools/REMOVED.md): nothing to press, no 来週のシフト お知らせ, nothing held, what was set kept
   await p.click("#moneySettings"); await p.waitForTimeout(500);

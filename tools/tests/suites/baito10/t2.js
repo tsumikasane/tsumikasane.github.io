@@ -31,10 +31,9 @@ const shift = async (p, id) => (await ls(p, "shifts")).find((x) => x.id === id);
   await p.fill("#reShiftUnits", "15"); await p.locator("#recSave").click(); await p.waitForTimeout(600);
   ok((await shift(p, "d1")).units === 15, "⑦ kept");
   ok(/出来高 23\s件・\+6,900\s円/.test(await p.evaluate(() => [...document.querySelectorAll("#jobSum .job-block")].find((b) => b.innerText.includes("配達"))?.innerText.replace(/\s+/g, " ") || "")), "⑦ the month again");
-  // ② the names as they were (pressed to look for until 勤務を探す was taken off 2026-11-18; 鈴木, put in from the sheet till
-  // 2026-12-12, no more)
-  const w = await txt(p, "#bt10With p.bt10-with");
-  ok(w === "田中 3 回・佐藤 1 回" && !(await p.$("#bt10With button")), "② the names: " + w);
+  // ② the names (shown in 「いっしょに入った人（この3か月）」 till it was taken out at the user's call, 2026-12-19,
+  // tools/REMOVED.md, baitomapswapgone): no card; c3's 田中 kept, above
+  ok(!(await p.$("#bt10With")) && !(await txt(p, "#moneyJob")).includes("いっしょに入った人"), "② (taken out) no card");
   // ⑦ ひとことで: taken out with ひとことでシフト (2026-11-18, the user's call); 件数 in the sheet is checked above
   ok(!(await p.$("#bt3QuickText")), "⑦ (taken out) ひとことでシフト: gone");
   // as カフェ is left: 借りているもの no more said (消した: 2026-11-18); not left

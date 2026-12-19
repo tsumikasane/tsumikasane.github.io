@@ -25,8 +25,10 @@ const block = (p, name) => p.evaluate((name) => [...document.querySelectorAll("#
   ok(!(await p.$("#bt10Next")) && !(await p.$(".bt10-next")) && !/次の給料日(?!まで)|（10月分）|（あと 9 日） カフェ/.test(job6) && (await p.isVisible("#bt3Next")) && (await txt(p, "#bt3Next")).startsWith("いまはバイトの時間です")
     && JSON.stringify(order6) === JSON.stringify(["bt3Next", "bt16Tent", "bt16Pass", "bt16Asked", "bt14Left", "jobSum"]),
     "⑥ 次の給料日 gone; after 次のバイト as before", [job6.match(/次の給料日(?!まで)|（10月分）|（あと 9 日） カフェ/)?.[0], order6]);
-  // ② いっしょに入った人: 田中 3, 佐藤 1; on the rows
-  ok((await txt(p, "#bt10With")) === "いっしょに入った人（この3か月） 田中 3 回・佐藤 1 回 名前は勤務の編集で入れられます。" && !(await p.$("#bt10With button")), "② (a line: 勤務を探す taken off 2026-11-18) " + (await txt(p, "#bt10With")));
+  // ② いっしょに入った人 (the card 「いっしょに入った人（この3か月） 田中 3 回・佐藤 1 回」): taken out at the user's call,
+  // 2026-12-19 (「76をお願い」, tools/REMOVED.md, baitomapswapgone): gone, the names on the shifts kept
+  const withs = await p.evaluate((P) => JSON.parse(localStorage.getItem(P + "shifts") || "[]").filter((x) => Array.isArray(x.with) && x.with.length).length, P);
+  ok(!(await p.$("#bt10With")) && !(await txt(p, "#moneyJob")).includes("いっしょに入った人") && withs > 0, "② (taken out) the card gone, the names kept", withs);
   // (「いっしょ：田中」 on its row: the month's list was taken out at the user's call, 2026-11-26)
   // ⑦ 出来高: the month (20 件 × 300), its parts (「12 件 × 300円」 on its row went with the month's list, 2026-11-26)
   const dl = await block(p, "配達");

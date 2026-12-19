@@ -68,11 +68,11 @@ const closeSheet = async (p) => { for (let i = 0; i < 4 && (await p.evaluate(() 
   ok(gone(s4) && even(s4), "4. a shift being put in: none of it, no room left", s4);
   await closeSheet(p);
 
-  // 5. what was made before: the month's 行かなかった勤務 with もどす, and 代わりの貸し借り, as they were
+  // 5. what was made before: kept (6. below). The month's 行かなかった勤務 with もどす, and 代わりの貸し借り, that showed it:
+  // taken out at the user's call, 2026-12-19 (tools/REMOVED.md, baitomapswapgone)
   const sum = nos(await txt(p, "#jobSum"));
-  ok(sum.includes("行かなかった勤務1回：") && sum.includes("11/12代わってもらった") && !!(await p.$("#jobSum .bt5-off-back")), "5. the month's 行かなかった勤務 and もどす kept", sum);
-  const sw = nos(await txt(p, "#bt13Swap"));
-  ok(sw.includes("例の人A代わりに入った1回・代わってもらった0回") && sw.includes("例の人B代わりに入った0回・代わってもらった1回"), "5. 代わりの貸し借り kept", sw);
+  ok(!sum.includes("行かなかった勤務") && !sum.includes("もどす") && !(await p.$("#jobSum .bt5-off-back")), "5. (taken out) the month's 行かなかった勤務 and もどす gone", sum);
+  ok(!(await p.$("#bt13Swap")) && !nos(await txt(p, "#moneyJob")).includes("代わりの貸し借り"), "5. (taken out) 代わりの貸し借り gone");
 
   // 6. the data as it was (a1's 休憩 aside)
   const sh = await ls(p, "shifts"), st = (await ls(p, "settings")).find((x) => x.id === "bt5Off");
