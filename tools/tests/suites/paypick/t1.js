@@ -2,7 +2,8 @@
 // No 支払い in the form (支出 nor 収入); a 支出 put in from it has none, though the device kept one picked before and
 // though a メモ of before fills its amount and 費目; a meal's price (食費) none either, the device's one being read no
 // more. What stays stays: the edit sheet's 支払い (and its picking), the 明細's names of them, the 固定費's 支払い; the
-// records' as they were. (設定's 支払い方法 and まとめ's 支払い方法ごと, kept then: taken out at the user's calls, 2026-11-30;
+// records' as they were. (The edit sheet's 支払い and the 固定費's 支払い, kept then: taken out at the user's call, 2026-12-19,
+// 「63をお願い」; the ways of paying kept as they were, the 明細 still saying them. 設定's 支払い方法 and まとめ's 支払い方法ごと, kept then: taken out at the user's calls, 2026-11-30;
 // the ways of paying kept read as before. ひとことで追加, which gave none and kept a way of paying written in its line:
 // taken out at the user's call, 2026-11-30)
 const { chromium } = require("playwright");
@@ -55,23 +56,28 @@ async function open(b, hash) {
   // 4. ひとことで追加 (it gave none, and kept a way of paying written in its line): taken out at the user's call,
   // 2026-11-30, tools/REMOVED.md
   ok(!(await p.$("#mo2Quick, #mo2QuickText, #mo2QuickSay")), "4. (taken out) ひとことで追加: gone");
-  // 5. the 明細 say the ways of paying of before; the edit sheet's 支払い stays and picks
+  // 5. the 明細 say the ways of paying of before; the edit sheet's 支払い (kept then): taken out at the user's call,
+  // 2026-12-19, 「63をお願い」 — a 支出 saved there keeps the way of paying it had
   const row = await p.evaluate(() => [...document.querySelectorAll("#exList li")].find((li) => li.textContent.includes("バス"))?.innerText.replace(/\s+/g, " "));
   ok(row && row.includes("QR決済"), "5. the 明細 says QR決済", row);
-  await p.evaluate(() => [...document.querySelectorAll("#exList li")].find((li) => li.textContent.includes("シャツ")).querySelector("[data-edit], .row-link, button")?.click()); await p.waitForTimeout(500);
-  ok(await p.evaluate(() => { const s = document.getElementById("reMethod"); return !!s && s.value === "" && [...s.options].map((o) => o.textContent).join(",") === "指定なし,現金,カード,QR決済"; }), "5. the edit sheet: 支払い kept (指定なし)", await p.evaluate(() => document.getElementById("reMethod")?.outerHTML.slice(0, 200)));
-  await p.selectOption("#reMethod", "card"); await p.click("#recSave"); await p.waitForTimeout(500);
-  e = await byMemo(p, "シャツ");
-  ok(e.length === 1 && e[0].method === "card", "5. picked in the edit sheet: カード", e);
+  await p.evaluate(() => [...document.querySelectorAll("#exList li")].find((li) => li.textContent.includes("バス")).querySelector("[data-edit], .row-link, button")?.click()); await p.waitForTimeout(500);
+  ok(await p.evaluate(() => !document.getElementById("reMethod") && !document.getElementById("recForm").innerText.includes("支払い")), "5. the edit sheet: no 支払い (2026-12-19)", await p.evaluate(() => document.getElementById("recForm")?.innerText));
+  await p.fill("#reAmount", "450"); await p.click("#recSave"); await p.waitForTimeout(500);
+  e = (await ls(p, "expenses")).filter((x) => x.id === "x1");
+  ok(e.length === 1 && e[0].amount === 450 && e[0].method === "qr", "5. saved there: its QR決済 kept", e);
+  const row2 = await p.evaluate(() => [...document.querySelectorAll("#exList li")].find((li) => li.textContent.includes("バス"))?.innerText.replace(/\s+/g, " "));
+  ok(row2 && row2.includes("QR決済"), "5. the 明細 still says QR決済", row2);
   // 6. まとめ: 支払い方法ごと taken out (2026-11-30, the user's call)
   await p.click('#moneyParts button[data-part="stats"]'); await p.waitForTimeout(500);
   const stats = await txt(p, "#moneyStats");
   ok(!(await p.$("#payCard, #payList")) && !stats.includes("支払い方法ごと") && !stats.includes("引き落とされる見込み") && stats.includes("毎月の固定費"), "6. まとめ's 支払い方法ごと: gone (毎月の固定費 there)");
-  // 7. 設定: 支払い方法 taken out (2026-11-30, the user's call), the 固定費's 支払い kept
+  // 7. 設定: 支払い方法 taken out (2026-11-30, the user's call); the 固定費's 支払い (kept then) taken out too (2026-12-19,
+  // 「63をお願い」), its way of paying kept
   await p.locator("#moneySettings").click(); await p.waitForTimeout(600);
   const heads = await p.evaluate(() => [...document.querySelectorAll("#moneyGroup h3.group-head")].filter((h) => !h.closest("[hidden]")).map((h) => h.textContent));
   ok(!(await p.$("#mo2PayList, #mo2PayAdd, #mo2PayName")) && !heads.includes("支払い方法") && heads.includes("毎月の固定費") && !(await p.evaluate(() => document.getElementById("moneyGroup").innerText)).includes("新しい支払い方法"), "7. 設定's 支払い方法: gone", heads);
-  ok(await p.evaluate(() => document.querySelector('.fixed-edit [data-f="method"]')?.value) === "card", "7. the 固定費's 支払い kept");
+  ok(await p.evaluate(() => !document.querySelector('.fixed-edit [data-f="method"]') && !document.querySelector(".fixed-edit").innerText.includes("支払い")), "7. the 固定費's 支払い: gone (2026-12-19)");
+  ok((await ls(p, "settings")).find((x) => x.id === "fixed")?.items?.[0]?.method === "card", "7. the 固定費's way of paying kept");
   // 8. the records of before as they were
   const all = await ls(p, "expenses");
   ok(all.find((x) => x.id === "x1")?.method === "qr" && all.find((x) => x.id === "x2")?.method === "card", "8. the ways of paying of before kept", all.filter((x) => x.id.startsWith("x")));

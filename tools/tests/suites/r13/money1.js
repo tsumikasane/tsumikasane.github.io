@@ -15,24 +15,22 @@ const opts = (p, sel) => p.evaluate((sel) => [...document.querySelector(sel).opt
     { id: "x1", date: "2026-11-02", kind: "out", category: "食費", amount: 800, createdAt: T0 },
     { id: "x2", date: "2026-11-03", kind: "out", category: "交通費", amount: 400, method: "qr", createdAt: T0 },
   ] }, "money");
-  // ⑩ the form's 支払い: taken out at the user's call (2026-11-27, tools/REMOVED.md): a 支出 put in there has none, and the
-  // edit sheet's 支払い (kept) gives it one
+  // ⑩ the form's 支払い: taken out at the user's call (2026-11-27, tools/REMOVED.md): a 支出 put in there has none. (The
+  // edit sheet's 支払い, kept then, which gave it one: taken out too, at the user's call, 2026-12-19, 「63をお願い」)
   ok(!(await p.locator("#exMethod, #exMethodRow").count()) && !(await p.evaluate(() => document.getElementById("exForm").innerText.includes("支払い"))), "⑩ no 支払い in the form");
   await p.fill("#exAmount", "3000"); await p.selectOption("#exCat", "衣服"); await p.fill("#exMemo", "シャツ");
   await p.locator('#exForm button[type="submit"]').click(); await p.waitForTimeout(500);
   let ex = (await ls(p, "expenses")).find((e) => e.memo === "シャツ");
   ok(ex && !ex.method && ex.amount === 3000, "⑩ recorded with no way of paying: " + JSON.stringify(ex));
-  // its edit sheet: 支払い there (指定なし), gone for 収入; カード picked there
+  // its edit sheet: no 支払い (taken out, 2026-12-19), for 支出 nor 収入; saved as it was
   await p.evaluate(() => [...document.querySelectorAll("#exList li")].find((li) => li.textContent.includes("シャツ")).querySelector("[data-edit], .row-link, button")?.click()); await p.waitForTimeout(500);
-  ok(await p.evaluate(() => document.getElementById("reMethod")?.value) === "", "⑩ the edit sheet has 支払い (指定なし)");
+  ok(!(await p.$("#reMethod")) && !(await p.evaluate(() => document.getElementById("recForm").innerText)).includes("支払い"), "⑩ the edit sheet: no 支払い (2026-12-19)");
   await p.locator('#recForm input[name="reKind"][value="in"]').check({ force: true }); await p.waitForTimeout(200);
-  ok(await p.evaluate(() => document.getElementById("reMethod").closest(".form-rows").hidden), "⑩ hidden when changed to 収入");
+  ok(!(await p.$("#reMethod")) && !(await p.evaluate(() => document.getElementById("recForm").innerText)).includes("支払い"), "⑩ none for 収入 either");
   await p.locator('#recForm input[name="reKind"][value="out"]').check({ force: true }); await p.waitForTimeout(200);
-  await p.selectOption("#reMethod", "card"); await p.click("#recSave"); await p.waitForTimeout(500);
+  await p.click("#recSave"); await p.waitForTimeout(500);
   ex = (await ls(p, "expenses")).find((e) => e.memo === "シャツ");
-  ok(ex && ex.method === "card" && ex.category === "衣服" && ex.amount === 3000, "⑩ カード picked in the edit sheet: " + JSON.stringify(ex));
-  const row = await p.evaluate(() => [...document.querySelectorAll("#exList li")].find((li) => li.textContent.includes("シャツ"))?.innerText.replace(/\s+/g, " "));
-  ok(row && row.includes("カード"), "⑩ 明細 says カード: " + row);
+  ok(ex && !ex.method && ex.category === "衣服" && ex.amount === 3000, "⑩ saved as it was: " + JSON.stringify(ex));
   // ④ 費目の設定
   await p.locator("#moneySettings").click(); await p.waitForTimeout(500);
   // the notes under 予算, 費目ごとの予算, 費目, 毎月の固定費 and 貯金の目標: taken out at the user's call (2026-11-25, tools/REMOVED.md)
@@ -62,7 +60,9 @@ const opts = (p, sel) => p.evaluate((sel) => [...document.querySelector(sel).opt
   await p.locator("#fixedAdd").click(); await p.waitForTimeout(300);
   box = p.locator(".fixed-edit").last();
   await box.locator('[data-f="name"]').fill("動画サブスク"); await box.locator('[data-f="amount"]').fill("980");
-  await box.locator('[data-f="category"]').selectOption("サブスク"); await box.locator('[data-f="method"]').selectOption("card"); await box.locator('[data-f="day"]').selectOption("25");
+  // (its 支払い, カード picked here till then: taken out at the user's call, 2026-12-19, 「63をお願い」)
+  ok(!(await box.locator('[data-f="method"]').count()) && !(await box.innerText()).includes("支払い"), "① no 支払い in the 固定費's form (2026-12-19)");
+  await box.locator('[data-f="category"]').selectOption("サブスク"); await box.locator('[data-f="day"]').selectOption("25");
   await p.waitForTimeout(900);
   await p.locator("#sheetDone").click(); await p.waitForTimeout(800);
   ex = (await ls(p, "expenses")).filter((e) => e.fixed);
@@ -86,7 +86,7 @@ const opts = (p, sel) => p.evaluate((sel) => [...document.querySelector(sel).opt
   await p.locator('#moneyParts button[data-part="book"]').click(); await p.waitForTimeout(400);
   ok((await p.evaluate(() => document.getElementById("exList").innerText)).includes("固定費"), "① 明細 says 固定費");
   await p.locator('#moneyParts button[data-part="stats"]').click(); await p.waitForTimeout(400);
-  await p.locator("#monthNav .chip-btn").click(); await p.waitForTimeout(400);
+  await stepMoneyMonth(p, 1); // (back to 11月 on the wheels: its 今月へ taken out at the user's call, 2026-12-19)
   await p.locator('#moneyParts button[data-part="book"]').click(); await p.waitForTimeout(400);
   // まとめ
   await p.locator('#moneyParts button[data-part="stats"]').click(); await p.waitForTimeout(500);
@@ -95,7 +95,7 @@ const opts = (p, sel) => p.evaluate((sel) => [...document.querySelector(sel).opt
   const stats = await p.evaluate(() => document.getElementById("moneyStats").innerText);
   ok(!(await p.$("#payList")) && !stats.includes("支払い方法ごと") && !stats.includes("引き落とされる"), "⑩ まとめ by method: gone");
   const fx = await p.evaluate(() => document.getElementById("fixedList").innerText.replace(/\s+/g, " "));
-  ok(fx.includes("家賃") && fx.includes("毎月5日") && fx.includes("動画サブスク") && fx.includes("毎月25日・カード") && /1か月あたり 50,980 ?円/.test(fx) && !/支出/.test(fx), "① まとめ's 固定費 (1か月あたり with no 「支出」, 2026-12-14): " + fx);
+  ok(fx.includes("家賃") && fx.includes("毎月5日") && fx.includes("動画サブスク") && fx.includes("毎月25日") && !fx.includes("カード") && /1か月あたり 50,980 ?円/.test(fx) && !/支出/.test(fx), "① まとめ's 固定費 (1か月あたり with no 「支出」, 2026-12-14): " + fx);
   await p.screenshot({ path: out + "/stats-393.png", fullPage: true });
   ok(!p.errs.length, "no page errors", p.errs);
   await p.close();

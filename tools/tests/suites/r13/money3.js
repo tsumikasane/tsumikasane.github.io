@@ -80,9 +80,9 @@ const DATA = {
   await stepMoneyMonth(p, -7);
   const labels3 = await p.evaluate(() => [...document.querySelectorAll("#trendChart text")].map((t) => t.textContent).filter((t) => /^\d+月$/.test(t)));
   ok(labels3.join(",") === "11月,12月,1月,2月,3月,4月" && (await txt(p, "#moneyMonthBtn")) === "2026年4月", "③ 4月 (7 back): " + labels3.join(","));
-  await p.locator("#monthNav .chip-btn").click(); await p.waitForTimeout(300);
+  await stepMoneyMonth(p, 7); await p.waitForTimeout(300); // (back to this month on the wheels: 今月へ taken out at the user's call, 2026-12-19)
   const labels4 = await p.evaluate(() => [...document.querySelectorAll("#trendChart text")].map((t) => t.textContent).filter((t) => /^\d+月$/.test(t)));
-  ok(labels4.join(",") === "6月,7月,8月,9月,10月,11月", "③ 今月へ: " + labels4.join(","));
+  ok(labels4.join(",") === "6月,7月,8月,9月,10月,11月", "③ back to this month: " + labels4.join(","));
   // ⑦ 収入と支出のカレンダー (the 支出のカレンダー until 2026-11-18, the user's call): 30 days, each with its 収入 (+) over its 支出, 固定費 too
   const cells = await p.evaluate(() => [...document.querySelectorAll("#exCal .excal-d")].map((c) => [c.dataset.day.slice(8), c.querySelector(".da.in")?.textContent || "", c.querySelector(".da.out")?.textContent || ""]));
   ok(cells.length === 30, "⑦ 30 days: " + cells.length);

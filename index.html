@@ -16449,16 +16449,16 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       const id = (k) => `fx${k}-${f.id}`, kind = f.kind === "in" ? "in" : "out", cats = [...new Set([...exCats(kind), ...(f.category ? [f.category] : [])])];
       const kindSel = el("select", { id: id("Kind"), "data-f": "kind" }, el("option", { value: "out" }, "支出"), el("option", { value: "in" }, "収入"));
       const cat = el("select", { id: id("Cat"), "data-f": "category" }, cats.map((c) => el("option", { value: c }, c)));
-      const method = el("select", { id: id("Method"), "data-f": "method" }, el("option", { value: "" }, "指定なし"), mo2PayMenu(f.method).map(([k, n]) => el("option", { value: k }, n)));
+      // (its 支払い, how it is paid, picked here: taken out at the user's call, 2026-12-19, 「63をお願い」, tools/REMOVED.md;
+      // a 固定費's way of paying kept as it was, and given to what it puts in as before)
       const day = el("select", { id: id("Day"), "data-f": "day" }, Array.from({ length: 28 }, (_, i) => el("option", { value: i + 1 }, `${i + 1}日`)), el("option", { value: 0 }, "末日"));
-      kindSel.value = kind; cat.value = f.category || cats[0]; method.value = f.method || ""; day.value = String(num(f.day));
+      kindSel.value = kind; cat.value = f.category || cats[0]; day.value = String(num(f.day));
       return el("div", { class: "fixed-edit", "data-fixed": f.id },
         el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); saveFixed(); } },
           recRow("名前", el("input", { type: "text", id: id("Name"), "data-f": "name", value: f.name || "", maxlength: 30 })),
           recRow("種類", kindSel),
           recRow("金額", el("input", { type: "number", id: id("Amount"), "data-f": "amount", value: num(f.amount) > 0 ? f.amount : "", min: 1, max: 99999999, step: 1, inputmode: "numeric", placeholder: "0" }), { unit: "円" }),
           recRow("費目", cat),
-          el("div", { class: "form-rows", hidden: kind === "in" }, recRow("支払い", method)),
           recRow("毎月", day),
           recRow("いつから", el("input", { type: "date", id: id("Since"), "data-f": "since", value: f.since || todayKey }))),
         el("div", { class: "label-tools fx-drop" }, el("button", { type: "button", class: "btn tint danger", onclick: () => dropFixed(f.id) }, icon("trash", 18), el("span", {}, `「${f.name || "この固定費"}」を削除`))));
@@ -16467,7 +16467,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   const fixedFromForm = (box, f) => {
     const v = (k) => box.querySelector(`[data-f="${k}"]`), kind = v("kind").value === "in" ? "in" : "out";
     return { ...f, name: v("name").value.trim(), kind, amount: Math.max(0, Math.round(num(v("amount").value))), category: v("category").value,
-      method: kind === "out" ? v("method").value : "", day: clampTo(Math.round(num(v("day").value)), 0, 28), since: isDay(v("since").value) ? v("since").value : f.since || todayKey };
+      method: kind === "out" ? f.method || "" : "", day: clampTo(Math.round(num(v("day").value)), 0, 28), since: isDay(v("since").value) ? v("since").value : f.since || todayKey };
   };
   function saveFixed() {
     clearTimeout(fixedSaveTimer); fixedSaveTimer = 0;
@@ -16494,7 +16494,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   });
   $("fixedForms").addEventListener("change", (ev) => {
     clearTimeout(fixedSaveTimer);
-    if (ev.target.dataset.f === "kind") { saveFixed(); renderFixedForms(); return; } // (its 費目 and 支払い follow)
+    if (ev.target.dataset.f === "kind") { saveFixed(); renderFixedForms(); return; } // (its 費目 follows)
     fixedSaveTimer = setTimeout(saveFixed, 300);
   });
 
@@ -16776,10 +16776,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const nav = $("monthNav");
     // the month alone, pressed for it on wheels, the calendar's month picker (the user's call, 2026-12-14: 「「前月 翌月」
     // 家計簿まとめバイトページのこの文言を削除して。代わりに「2026年12月」だけ残し、ドラムロール式で月を選択できるようにして」;
-    // ‹ 前月 and 翌月 › either side of it till then: taken out, tools/REMOVED.md). 今月へ as before
+    // ‹ 前月 and 翌月 › either side of it till then: taken out, tools/REMOVED.md). (今月へ beside it, another month shown:
+    // taken out at the user's call, 2026-12-19, 「64をお願い」, tools/REMOVED.md; this month is picked on the wheels)
     setChildren(nav,
-      el("button", { type: "button", class: "dp-btn", id: "moneyMonthBtn", "aria-haspopup": "dialog", "aria-label": "月を選ぶ " + fmtMonth(viewMonth), onclick: (ev) => openMonthPicker(ev.detail === 0, "money") }, fmtMonth(viewMonth)),
-      viewMonth !== monthOf(todayKey) ? el("button", { type: "button", class: "chip-btn", onclick: () => setMoneyMonth(monthOf(todayKey)) }, "今月へ") : null
+      el("button", { type: "button", class: "dp-btn", id: "moneyMonthBtn", "aria-haspopup": "dialog", "aria-label": "月を選ぶ " + fmtMonth(viewMonth), onclick: (ev) => openMonthPicker(ev.detail === 0, "money") }, fmtMonth(viewMonth))
     );
     syncMoneyPart();
     renderJob();
@@ -20250,27 +20250,25 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           cat.value = k === kind && e.category ? e.category : names[0];
         };
         fillCats(kind);
-        // ⑩ how it was paid, for 支出
-        const method = el("select", { id: "reMethod" }, el("option", { value: "" }, "指定なし"), mo2PayMenu(e.method).map(([k, n]) => el("option", { value: k, selected: e.method === k }, n))); // (その2 ③ the menu's, and its own)
-        const methodRow = el("div", { class: "form-rows", hidden: kind === "in" }, recRow("支払い", method));
+        // (⑩ its 支払い, how it was paid, for 支出: taken out at the user's call, 2026-12-19, 「63をお願い」, tools/REMOVED.md;
+        // a 支出's way of paying kept as it was)
         // (家計簿 その2 ⑦) ムダづかいチェック: よかった or ムダだった, for 支出
         const feelRow = el("div", { class: "form-rows", hidden: kind === "in" }, recSeg("reFeel", "ふりかえり", [["", "なし"], ["good", "よかった"], ["bad", "ムダだった"]], e.feel === "good" || e.feel === "bad" ? e.feel : ""));
         return [
-          recSeg("reKind", "種類", [["out", "支出"], ["in", "収入"]], kind, (k) => { fillCats(k); methodRow.hidden = feelRow.hidden = k === "in"; }),
+          recSeg("reKind", "種類", [["out", "支出"], ["in", "収入"]], kind, (k) => { fillCats(k); feelRow.hidden = k === "in"; }),
           recRow("金額", recNum("reAmount", e.amount, { placeholder: "0", min: 1, max: 99999999, step: 1, inputmode: "numeric", required: true }), { unit: "円" }),
           recRow("費目", cat),
-          methodRow,
           recRow("日付", recDate(e.date)),
           el("input", { type: "text", id: "reMemo", class: "full", value: e.memo || "", placeholder: "メモ", "aria-label": "メモ", maxlength: 1000 }),
           feelRow,
         ];
       },
-      read: () => {
+      read: (x) => {
         const amount = Math.round(Number($("reAmount").value)), date = recDay();
         if (!(amount > 0)) return recBad("reAmount");
         if (!date) return recBad("reDate");
         const kind = checkedValue("reKind") === "in" ? "in" : "out";
-        return { kind, category: $("reCat").value || "未分類", amount, date, memo: $("reMemo").value.trim() || undefined, method: kind === "out" ? $("reMethod").value || undefined : undefined, feel: kind === "out" && ["good", "bad"].includes(checkedValue("reFeel")) ? checkedValue("reFeel") : undefined };
+        return { kind, category: $("reCat").value || "未分類", amount, date, memo: $("reMemo").value.trim() || undefined, method: kind === "out" ? x?.method || undefined : undefined, feel: kind === "out" && ["good", "bad"].includes(checkedValue("reFeel")) ? checkedValue("reFeel") : undefined };
       },
     },
     // バイトの勤務: its day, times and rest, and its job when there are more
@@ -24871,7 +24869,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 12:52"; // 2b3d2e3d (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 13:10"; // c976a282 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -54768,6 +54766,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const s = settings.get("payMethods"), list = s && Array.isArray(s.items) ? s.items.filter((x) => x && typeof x.id === "string" && typeof x.name === "string" && x.name.trim()) : [];
     return (list.length ? list : MO2_PAY_DEF).map((x) => ({ ...x }));
   }
+  // (read by nothing since the 固定費's and the edit sheet's 支払い were taken out, 2026-12-19)
   function mo2PayMenu(cur) { return mo2Pays().filter((x) => !x.off || x.id === cur).map((x) => [x.id, x.name]); }
   // (mo2IsCard and mo2CardSum, what まとめ's 支払い方法ごと said the card takes the month after: taken out with it, 2026-11-30)
   function mo2SyncPay() { // (and the form's 支払い's menu with them: taken out, 2026-11-27, tools/REMOVED.md)
@@ -59524,9 +59523,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const r = bt15Around(x, j);
     return r ? [r.before ? `${r.before.name}（〜${r.before.end}）のあと ${durText(r.before.gap)}・通勤 ${durText(r.before.c)}` : "", r.after ? `次の日の${r.after.name}（${r.after.at}）まで ${durText(r.after.gap)}` : ""].filter(Boolean).join("・") : null;
   }
+  // said as a shift goes in: the plan before it, closer than the way there. (The next day's, 「次の日の○○（○:○○）まで、
+  // 家に着いてから ○ です」: taken out at the user's call, 2026-12-19, 「65をお願い」, tools/REMOVED.md)
   function bt15AroundWarn(x) {
     const r = bt15Around(x, jobOf(x.jobId));
-    return r ? [r.before ? `${r.before.name}（〜${r.before.end}）のあと ${durText(r.before.gap)}で、通勤の ${durText(r.before.c)}より短いです` : "", r.after ? `次の日の${r.after.name}（${r.after.at}）まで、家に着いてから ${durText(r.after.gap)}です` : ""].filter(Boolean).join("。") : "";
+    return r?.before ? `${r.before.name}（〜${r.before.end}）のあと ${durText(r.before.gap)}で、通勤の ${durText(r.before.c)}より短いです` : "";
   }
 
   // ⑩ 目標に届く入れ方: the month's aim (その3 ⑤) not yet reached; the main job's usual shift (the most common times of its
