@@ -14001,8 +14001,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         bt10Notes(j, p), // (バイト その10 ⑦ 出来高, ⑧ 契約)
         bt11Notes(j, p), // (バイト その11 ⑤ 休業手当)
         bt14Notes(j, p, key, inBook), // (バイト その14 ① 週40時間, ② 交通費の上限, ③ 給料日をすぎて)
-        bt15Notes(j, p), // (バイト その15 ② 端数の切り捨て)
-        bt16Notes(j, p, key), // (バイト その16 ⑥ 去年の同じ月)
+        // (バイト その15 ② 「○分ごとに数えて：−○分・−○円（本当は1分ごとに払う決まりです）」 and その16 ⑥ 「去年の○月分より
+        // +○ 回・+○時間・+○円」: taken out at the user's call, 2026-12-19, tools/REMOVED.md; the rounding itself and its row in
+        // 給料の内訳 kept)
         bt17Notes(j, p), // (バイト その17 ⑧ 消費の目安, ① シフトのアプリ)
         bt9Notes(j, p), // (バイト その9 ⑨ 給料の内訳)
         bt8Notes(j, p, key, inBook), // (バイト その8 ⑧ 手取りの見込み; ⑤ 予定とのちがい taken out at the user's call)
@@ -24869,7 +24870,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 13:10"; // c976a282 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 13:21"; // 698e54b8 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -55604,11 +55605,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (box.hidden) { box.replaceChildren(); return; }
     const [n] = list, now = Date.now(), nm = bt3JobName(n.x);
     // (○:○○ まで（残り ○ 時間 ○ 分） while the shift goes on, and the shift's memo: taken out at the user's call, 2026-12-12,
-    // tools/REMOVED.md; the memo itself kept in the shift. With 休憩 and 仮のシフト not there either, no line, so no gap)
-    const notes = [num(n.x.rest) > 0 ? `休憩 ${num(n.x.rest)} 分` : "", n.x.tentative ? "仮のシフト" : ""].filter(Boolean); // (その6 ⑧ 仮)
+    // tools/REMOVED.md; the memo itself kept in the shift. The line under the time, 「休憩 ○ 分・仮のシフト」: taken out at the
+    // user's call, 2026-12-19 (「67をお願い」, tools/REMOVED.md); the rest and 仮 kept in the shift, まだ仮のシフト kept)
     setChildren(box, el("strong", { class: "bt2-head" }, n.a <= now ? "いまはバイトの時間です" : "次のバイト"),
       el("p", { class: "bt3-next-main" }, bt3Ph(`${bt3DayWord(n.x.date) ? bt3DayWord(n.x.date) + " " : ""}${fmtShort(n.x.date)} ${n.x.start}〜${n.x.end}`, nm ? `（${nm}）` : "")),
-      notes.length ? el("p", { class: "sub" }, bt3Ph(...notes.map((w, i) => (i ? "・" + w : w)))) : null,
       bt5NextMore(n), // (その5 ④ 持ち物・電話・地図, ⑤ 家を出る時刻)
       bt11NextWx(n)); // (その11 ② 家に着く時刻; the weather there and back with its 傘, and その12 ⑤ 遅れる・休む連絡, taken out at the user's call, 2026-11-27)
   }
@@ -56244,10 +56244,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const job = jobList().find((j) => j.id === bt2JobIdOf(n.x));
     if (!job) return null;
     const now = Date.now(), parts = [], go = num(job.commute) > 0 ? n.a - (num(job.commute) + bt16Early(job)) * 60000 : 0; // (その16 ⑤ 早めに着く)
-    if (go && n.a > now) {
-      const d = new Date(go), hm = `${d.getHours()}:${pad(d.getMinutes())}`;
-      parts.push(el("p", { class: "bt5-go" + (go <= now ? " warn" : "") }, bt4Ph(go <= now ? "もう家を出る時刻です" : `${hm} に出ると間に合います`, `（通勤 ${num(job.commute)} 分${bt16EarlyWord(job)}）`)));
-    }
+    // (before the time to leave, 「○:○○ に出ると間に合います（通勤 ○ 分）」: taken out at the user's call, 2026-12-19 (「66をお願い」,
+    // tools/REMOVED.md); the job's 通勤 kept, and 「もう家を出る時刻です（通勤 ○ 分）」 once that time has come)
+    if (go && go <= now && n.a > now) parts.push(el("p", { class: "bt5-go warn" }, bt4Ph("もう家を出る時刻です", `（通勤 ${num(job.commute)} 分${bt16EarlyWord(job)}）`)));
     if (job.bring) parts.push(el("p", { class: "sub" }, `持ち物：${job.bring}`));
     const tel = String(job.tel || "").replace(/[^\d+]/g, "");
     if (tel || job.addr || bt17App(job)) parts.push(el("div", { class: "bt5-links" },
@@ -59391,13 +59390,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   function bt15RoundCut(x, job) { return bt15Cut(x, job).yen; }
   function bt15Parts(j, p) { const r = bt15Unit(j); return r ? [[`端数の切り捨て（${r}分ごと）`, -sum(p.list, (x) => bt15Cut(x, j).yen)]] : []; }
-  function bt15Notes(j, p) {
-    const r = bt15Unit(j);
-    if (!r) return null;
-    let mins = 0, yen = 0;
-    for (const x of p.list) { const c = bt15Cut(x, j); mins += c.mins; yen += c.yen; }
-    return mins > 0 ? el("div", { class: "bt3-notes bt15-notes" }, el("p", {}, bt4Ph(`${r}分ごとに数えて：−${durText(mins)}・−${fmtYen(yen)}`, "（本当は1分ごとに払う決まりです）"))) : null;
-  }
+  // (bt15Notes, the month's 「○分ごとに数えて：−○分・−○円（本当は1分ごとに払う決まりです）」: taken out at the user's call,
+  // 2026-12-19 (「68をお願い」, tools/REMOVED.md); the rounding kept, and 端数の切り捨て（○分ごと） in 給料の内訳)
 
   // the job's form: ① 終電 and the way to the station, ② how its minutes are counted (⑦ the 扶養控除等申告書 given there: taken
   // off 2026-11-18, the user's call; j.fuyo stays with the job, as the form leaves it alone)
@@ -59698,13 +59692,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return { early: e > 0 ? Math.min(60, e) : undefined, pass: isDay(p) ? p : undefined };
   }
 
-  // ⑥ 去年の同じ月: the month's shifts, hours and pay against the same month a year before, when it had shifts
-  function bt16Notes(j, p, key) {
-    const ym = String(key).split("|")[1] || "", q = /^\d{4}-\d{2}$/.test(ym) ? paySummary(j, addMonths(ym, -12), p.n || 0) : null;
-    if (!q || !q.list.length) return null;
-    const sign = (v, f) => `${v >= 0 ? "+" : "−"}${f(Math.abs(v))}`;
-    return el("div", { class: "bt3-notes bt16-notes" }, el("p", {}, bt4Ph(`去年の${Number(ym.slice(5))}月分より`, `${sign(p.list.length - q.list.length, (v) => `${v} 回`)}・${sign(p.mins - q.mins, bt4Hours)}・${sign(p.amount - q.amount, fmtYen)}`)));
-  }
+  // ⑥ 去年の同じ月 (the month's 「去年の○月分より +○ 回・+○時間・+○円」 on 給料の見込み): taken out at the user's call,
+  // 2026-12-19 (「69をお願い」, tools/REMOVED.md); the year's 「去年のこの時期まで」 kept
 
   // ⑧ バイトの日の支出: taken out at the user's call (2026-11-19, tools/REMOVED.md)
 

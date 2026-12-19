@@ -21,12 +21,12 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   ok((await txt(p, "#bt16Pass")) === "定期券の期限 カフェの定期券は 11月23日（月）まで（あと 3 日） 買いかえたら、バイト先の設定で次の期限を入れます。", "③ " + (await txt(p, "#bt16Pass")));
   // ④ 12月のシフト希望, 11/25 まで
   ok((await txt(p, "#bt16Asked")) === "12月のシフト希望：まだ出していません（締め切り 11月25日（水）） 出した", "④ " + (await txt(p, "#bt16Asked")));
-  // ⑤ 次のバイト: 17:00 − 通勤 30 分 − 10 分前
-  ok((await txt(p, "#bt3Next")).includes("16:20 に出ると間に合います（通勤 30 分・10 分前に着く）"), "⑤ " + (await txt(p, "#bt3Next")));
-  // ⑥ カフェ's 11月 against 去年の11月 (2 回・9 時間・9,000 円)
-  const note = await p.evaluate(() => [...document.querySelectorAll("#jobSum .job-block")].find((x) => x.innerText.includes("カフェ")).querySelector(".bt16-notes")?.innerText.replace(/\s+/g, " ").trim());
-  ok(note === "去年の11月分より +3 回・+16 時間・+16,000 円", "⑥ " + note);
-  ok(!(await p.evaluate(() => [...document.querySelectorAll("#jobSum .job-block")].find((x) => x.innerText.includes("塾"))?.querySelector(".bt16-notes"))), "⑥ none for 塾 (no 去年)");
+  // ⑤ 次のバイト: 17:00 − 通勤 30 分 − 10 分前. Its 「16:20 に出ると間に合います（通勤 30 分・10 分前に着く）」, before that time:
+  // taken out at the user's call, 2026-12-19, tools/REMOVED.md (the 10 分前 kept in the job: in baitonextgone)
+  ok(!(await txt(p, "#bt3Next")).includes("に出ると間に合います"), "⑤ no 「16:20 に出ると間に合います」 (taken out 2026-12-19): " + (await txt(p, "#bt3Next")));
+  // ⑥ カフェ's 11月 against 去年の11月: 「去年の11月分より +3 回・+16 時間・+16,000 円」 taken out at the user's call, 2026-12-19,
+  // tools/REMOVED.md
+  ok(!(await p.$("#jobSum .bt16-notes")) && !(await txt(p, "#jobSum")).includes("月分より"), "⑥ no 去年の11月分より (taken out 2026-12-19)");
   // ⑧ バイトの日の支出: taken out at the user's call (2026-11-19, tools/REMOVED.md)
   ok(!(await p.$("#bt16Spend")), "⑧ バイトの日の支出: gone");
   // ⑨ 最低賃金 taken out at the user's call (2026-11-25, tools/REMOVED.md): no card, though 1,100 円 stays saved

@@ -1,7 +1,7 @@
 // バイト (the user's call, 2026-12-12: the words under 時間の数え方 in a バイト先 of バイトの設定, 「時間の数え方は、出勤を切り上げ・
 // 退勤を切り捨てて数えるお店に合わせます。」, taken out; the values here are made up): not there; no gap (時間の数え方's row, then
 // the next row, spaced as 終電 and お店から駅まで). Kept: 時間の数え方 itself (picked, saved, after a reload too) and what it does,
-// the month's 「○分ごとに数えて：…」 on the バイト page. 320 wide and dark too; no errors; the real notification server never asked.
+// 端数の切り捨て（○分ごと） in 給料の内訳 (the month's 「○分ごとに数えて：…」 taken out too, 2026-12-19). 320 wide and dark too; no errors; the real notification server never asked.
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -39,9 +39,11 @@ const look = (p) => p.evaluate((src) => {
 (async () => {
   const b = await chromium.launch();
   const p = await device(b);
-  // 0. the month's 「10分ごとに数えて：…」 on the バイト page, kept
+  // 0. the month's 「10分ごとに数えて：…」 on the バイト page: taken out at the user's call, 2026-12-19, tools/REMOVED.md; what
+  // 時間の数え方 does kept, 端数の切り捨て（10分ごと） in 給料の内訳
   const sum = await p.evaluate(() => document.getElementById("jobSum")?.innerText.replace(/\s+/g, " ") || "");
-  ok(/10分ごとに数えて：/.test(sum), "0. the month's 「10分ごとに数えて：…」 kept", sum.slice(0, 300));
+  const cut = await p.evaluate(() => [...document.querySelectorAll("#jobSum details.bt9-parts li")].map((li) => li.textContent.replace(/\s+/g, " ").trim()).find((x) => x.startsWith("端数の切り捨て")) || "");
+  ok(!/分ごとに数えて/.test(sum) && /^端数の切り捨て（10分ごと）\s*−[\d,]+\s*円$/.test(cut), "0. no 「10分ごとに数えて：…」 (taken out 2026-12-19); 端数の切り捨て（10分ごと） kept", { sum: sum.slice(0, 300), cut });
   await openSet(p);
 
   // 1. no 「時間の数え方は、出勤を切り上げ・退勤を切り捨てて数えるお店に合わせます。」

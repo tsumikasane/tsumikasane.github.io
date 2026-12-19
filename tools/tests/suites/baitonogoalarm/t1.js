@@ -2,7 +2,7 @@
 // has no 家を出る時刻と、前の晩のお知らせ (its heading, 家を出る時刻 and 前の晩 switches, 時刻, and its words), and no gap where it
 // was: 給料日のお知らせ is the last, nothing under it (its switch and 時刻, its words hidden while off; its words the last while
 // on). What was set (settings bt7: goOn, eveOn, eveAt) stays saved when another setting is changed, after a reload too. Kept:
-// the job's 通勤 and 次のバイト's 「○:○○ に出ると間に合います（通勤 ○ 分）」. 320 wide and dark too; no errors; the real
+// the job's 通勤 (次のバイト's 「○:○○ に出ると間に合います（通勤 ○ 分）」 taken out too, 2026-12-19). 320 wide and dark too; no errors; the real
 // notification server never asked. (What it sent, そろそろ家を出る時刻です and あしたは ○ からバイト: none, in baito7.)
 // (2026-12-12: 給料日のお知らせ taken out too, at the user's call: 月の目標 the last, nothing under it; the other setting changed
 // is 出勤前のお知らせ's お知らせ now.)
@@ -70,9 +70,9 @@ const look = (p) => p.evaluate((src) => {
   const s3 = await look(p);
   ok(!s3.ids.length && !s3.head && !s3.words, "3. after a reload: still none in the settings", s3);
   await p.keyboard.press("Escape"); await wait(p, 400);
-  // 4. kept: 次のバイト's 「16:30 に出ると間に合います（通勤 30 分）」
+  // 4. 次のバイト's 「16:30 に出ると間に合います（通勤 30 分）」: taken out at the user's call, 2026-12-19, tools/REMOVED.md
   const nx = await txt(p, "#bt3Next");
-  ok(nx.includes("16:30 に出ると間に合います（通勤 30 分）"), "4. 次のバイト: 16:30 に出ると間に合います（通勤 30 分） kept", nx);
+  ok(nx.includes("次のバイト") && !nx.includes("に出ると間に合います"), "4. 次のバイト kept, without 16:30 に出ると間に合います (taken out 2026-12-19)", nx);
   ok(!p.errs.length && !p.real.length, "4. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 

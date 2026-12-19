@@ -1,7 +1,7 @@
 // バイト's 「○月分の見込み」: 先月より ±○ 回・±○ 時間・±○ 円 taken out (the user's call, 2026-12-13, the words alone, the
 // figures written ○). A job paid twice (1回目 to the 15th, 2回目 to the month's end) with shifts in the month before, in the
 // same month a year before and 6 days in a row: no block says 先月より, nor the month before's; the heading, the amount,
-// ○ 連勤があります and 去年の○月分より kept; the records as they were; 320 dark, no sideways scroll; no errors; the real
+// ○ 連勤があります kept (去年の○月分より taken out too, 2026-12-19); the records as they were; 320 dark, no sideways scroll; no errors; the real
 // notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -40,11 +40,11 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   // 1. December, paid twice: no block says 先月より
   let k = await blocks(p);
   ok(k.length === 2 && k.every((x) => !/先月より/.test(x.text)), "1. December's 1回目・2回目: no 先月より", k.map((x) => x.text));
-  // 2. kept: the headings, the amounts, 6 連勤 in the 1回目, 去年の12月分より in both
+  // 2. kept: the headings, the amounts, 6 連勤 in the 1回目 (去年の12月分より: taken out at the user's call, 2026-12-19)
   ok(k[0] && k[0].head === "12月分・1回目（12/1〜12/15）の見込み" && k[1] && k[1].head === "12月分・2回目（12/16〜12/31）の見込み", "2. the headings kept", k.map((x) => x.head));
   ok(k.length === 2 && k.every((x) => /^\d[\d,]*円$/.test(x.pay || "")), "2. the amounts kept", k.map((x) => x.pay));
   ok(k[0] && k[0].text.includes("6 連勤があります（12/1〜12/6）"), "2. 6 連勤があります kept", k[0] && k[0].text);
-  ok(k.length === 2 && k.every((x) => /去年の12月分より/.test(x.text)), "2. 去年の12月分より kept", k.map((x) => x.text));
+  ok(k.length === 2 && k.every((x) => !/月分より/.test(x.text)), "2. 去年の12月分より: none (taken out 2026-12-19)", k.map((x) => x.text));
   // 3. the month before (against October): no 先月より either
   await stepMoneyMonth(p, -1);
   k = await blocks(p);

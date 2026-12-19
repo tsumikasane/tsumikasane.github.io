@@ -16,7 +16,9 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   const cafe = await p.evaluate(() => { const b = [...document.querySelectorAll("#jobSum .job-block")].find((x) => x.innerText.includes("カフェ")); const d = b.querySelector("details.bt9-parts"); d.open = true;
     return { pay: b.querySelector(".job-pay").innerText.replace(/\s+/g, ""), notes: b.querySelector(".bt15-notes")?.innerText.replace(/\s+/g, " ").trim(), parts: [...d.querySelectorAll("li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()) }; });
   ok(cafe.pay === "25,625円", "② the month: " + cafe.pay);
-  ok(cafe.notes === "15分ごとに数えて：−19 分・−346 円（本当は1分ごとに払う決まりです）", "② notes: " + cafe.notes);
+  // (the month's 「15分ごとに数えて：−19 分・−346 円（本当は1分ごとに払う決まりです）」: taken out at the user's call, 2026-12-19,
+  // tools/REMOVED.md; the rounding and its row in 給料の内訳 kept)
+  ok(cafe.notes === undefined && !(await p.evaluate(() => document.getElementById("jobSum").innerText.includes("分ごとに数えて"))), "② notes: none (taken out 2026-12-19)", cafe.notes);
   ok(cafe.parts.includes("端数の切り捨て（15分ごと） −346 円") && !cafe.parts.some((x) => x.startsWith("引かれる額")) && cafe.parts.includes("合計 25,625 円"), "② parts: " + JSON.stringify(cafe.parts));
   ok((await shiftRow(p, "c2")).includes("4,750 円"), "② the shift: " + (await shiftRow(p, "c2")));
   // ① 終電 and ⑨ the plans before and after, on the rows to come: went with the month's list at the user's call (2026-11-26,

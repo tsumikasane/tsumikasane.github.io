@@ -51,7 +51,7 @@ async function putBack(p, kept) {
   ok(!("early" in j1) && j1.pass === "2026-12-31" && (await setting(p, "bt16")).minWage === 1100, "③⑤ kept (⑨'s 1,100 円 too): " + JSON.stringify(j1));
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
   ok((await shown(p, "bt6Cal")) && (await shown(p, "bt10AlarmsCard")), "① on the page: every card (no カードを選ぶ, 2026-12-12)");
-  ok((await txt(p, "#bt3Next")).includes("16:30 に出ると間に合います（通勤 30 分）"), "⑤ no minutes early: " + (await txt(p, "#bt3Next")));
+  ok(!(await txt(p, "#bt3Next")).includes("に出ると間に合います"), "⑤ no 「16:30 に出ると間に合います」 (taken out 2026-12-19): " + (await txt(p, "#bt3Next")));
   ok((await p.isHidden("#bt16Pass")) && !(await tags(p)).some((t) => t.startsWith("bt16-pass")), "③ 12/31, no お知らせ (taken out 2026-12-12): " + JSON.stringify(await tags(p)));
   ok(!(await p.$("#bt16Min")), "⑨ 最低賃金: gone");
   // ⑩ 9:00〜1:00 (16 時間): said as it goes in, from シフトを追加 (the form under the month taken out at the user's call, 2026-11-30, tools/REMOVED.md; on its row too, till the month's

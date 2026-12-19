@@ -69,7 +69,7 @@ const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === 
   ok(!("addr" in (await setting(p, "jobs")).items[0]), "④ emptied: none");
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
   const nx = await txt(p, "#bt3Next");
-  ok(nx.includes("16:40 に出ると間に合います（通勤 20 分）") && nx.includes("持ち物：エプロン") && !(await p.$("#bt3Next a[href*='maps']")), "④⑤ next: " + nx);
+  ok(!nx.includes("に出ると間に合います") && nx.includes("持ち物：エプロン") && !(await p.$("#bt3Next a[href*='maps']")), "④⑤ next: " + nx);
   await p.screenshot({ path: (process.argv[2] || __dirname) + "/baito5-form.png", fullPage: true });
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();

@@ -1,7 +1,7 @@
 // バイト (the user's call, 2026-12-12: the line under 「いまはバイトの時間です」, 「○:○○ まで（残り ○ 時間 ○ 分）・○○」 — the time
 // left and the shift's memo — taken out; the numbers and words here are made up): while a shift goes on, no ○ まで（残り …）
 // and no memo; before it (次のバイト), no memo either; with nothing else to say, no line, so no gap (the card's bottom
-// spaced as its top). Kept: 休憩 ○ 分 and 仮のシフト on that line; the memo in the shift (勤務カレンダー's day, its sheet).
+// spaced as its top). (休憩 ○ 分 and 仮のシフト on that line: taken out too, 2026-12-19.) Kept: the memo in the shift (勤務カレンダー's day, its sheet).
 // 320 wide and dark too; no errors; the real notification server never asked.
 const { chromium } = require("playwright");
 const { P, phone, seed, shiftRow, openShift } = require("./lib");
@@ -53,10 +53,11 @@ const look = (p) => p.evaluate((src) => {
   ok(!p.errs.length && !p.real.length, "2. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 
-  // 3. under way with 休憩 45 分 and 仮のシフト: those kept on the line, without the time left or the memo
+  // 3. under way with 休憩 45 分 and 仮のシフト: 「休憩 45 分・仮のシフト」 taken out at the user's call, 2026-12-19
+  // (tools/REMOVED.md), so no line, without the time left or the memo either
   p = await open(b, "12:00", [S("t", "2026-11-27", { memo: "例のメモ", rest: 45, tentative: true })]);
   const l3 = await look(p);
-  ok(l3.shown && JSON.stringify(l3.sub) === JSON.stringify(["休憩 45 分・仮のシフト"]) && !l3.words, "3. 「休憩 45 分・仮のシフト」 kept, nothing else", l3);
+  ok(l3.shown && !l3.sub.length && !l3.words && Math.abs(l3.bottom - l3.top) <= 2, "3. no 「休憩 45 分・仮のシフト」 (taken out 2026-12-19), no line, no gap", l3);
   ok(!p.errs.length && !p.real.length, "3. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 

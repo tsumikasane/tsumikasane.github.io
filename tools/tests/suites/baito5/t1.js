@@ -27,9 +27,10 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   // ⑥ 行かなかった勤務
   ok(/行かなかった勤務 1\s回：/.test(sum) && sum.includes("11/12 代わってもらった") && sum.includes("もどす"), "⑥ " + sum);
   ok(!(await p.$('#moneyJob [data-edit="n9"]')), "⑥ not among the shifts");
-  // ④⑤ 次のバイト: あした 17:00, 16:30 に出る, 持ち物, 電話・地図
+  // ④⑤ 次のバイト: あした 17:00, 持ち物, 電話・地図 (its 「16:30 に出ると間に合います（通勤 30 分）」: taken out at the user's
+  // call, 2026-12-19, tools/REMOVED.md)
   const nx = await txt(p, "#bt3Next");
-  ok(nx.includes("16:30 に出ると間に合います（通勤 30 分）") && nx.includes("持ち物：エプロン、名札"), "④⑤ next: " + nx);
+  ok(!nx.includes("に出ると間に合います") && nx.includes("持ち物：エプロン、名札"), "④⑤ next: " + nx);
   ok(await p.getAttribute("#bt3Next a[href^='tel:']", "href") === "tel:0312345678" && (await p.getAttribute("#bt3Next a[href*='maps.apple.com']", "href")).includes(encodeURIComponent("東京都新宿区1-2-3")), "④ 電話・地図");
   // ⑦ 週ごとの働いた時間: taken out at the user's call (2026-11-19, tools/REMOVED.md)
   ok(!(await p.$("#bt5Weeks")), "⑦ 週ごとの働いた時間: gone");
