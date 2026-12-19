@@ -58,14 +58,14 @@ const look = (p) => p.evaluate((GONE) => {
   const gap = (a, c) => (a && c ? Math.round(c.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null);
   const name = (e) => (e ? e.tagName + ":" + e.textContent.trim() : null);
   const n1 = vis(list.nextElementSibling), n2 = n1 && vis(n1.nextElementSibling), n3 = n2 && vis(n2.nextElementSibling);
-  const span = g.querySelector(".rec3-range"), sfoot = document.getElementById("rec3RangeFoot");
+  const sfoot = document.getElementById("rec3RangeFoot"); // (the span and its line: taken out with 表にして書き出す（CSV）, 2026-12-19)
   const said = (document.body.innerText + "\n" + g.textContent).replace(/\s+/g, "");
   const gr = g.getBoundingClientRect();
   return { open: !!sh?.open && !g.hidden,
     note: seen(note) ? note.textContent.trim() : null, noteText: note ? note.textContent.trim() : "",
     use: seen(use) ? use.textContent.trim() : null, useText: use.textContent.trim(), due: use.classList.contains("due"),
     ver: !!document.getElementById("appVersion"), href: pol?.querySelector("a")?.getAttribute("href") ?? null,
-    seq: [n1, n2, n3].map((e) => name(e || null)), gaps: [gap(list, n1), gap(n1, n2), gap(n2, n3)], spanFoot: seen(sfoot) || sfoot.textContent.trim() !== "",
+    seq: [n1, n2, n3].map((e) => name(e || null)), gaps: [gap(list, n1), gap(n1, n2), gap(n2, n3)], spanFoot: seen(sfoot) || (sfoot?.textContent.trim() ?? "") !== "",
     inside: [note, use, pol].filter(seen).every((x) => { const r = x.getBoundingClientRect(); return r.left >= gr.left - 1 && r.right <= gr.right + 1 && x.scrollWidth <= x.clientWidth + 1; }),
     words: GONE.filter((w) => said.includes(w.replace(/\s+/g, ""))),
     side: Math.max(document.documentElement.scrollWidth - innerWidth, sh ? sh.scrollWidth - sh.clientWidth : 0) };

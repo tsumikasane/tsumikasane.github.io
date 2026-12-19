@@ -3085,8 +3085,7 @@ ul.list li.rec3-none { min-height: 36px; font-size: var(--t-foot); color: var(--
 .rec3-ago .chip-btn { min-height: 34px; background: var(--fill); box-shadow: none; }
 .rec3-kind { font-weight: 600; color: var(--kc, var(--fg)); }
 /* (記録 その3 ⑨ よく記録するもの's card: taken out at the user's call, 2026-11-27, tools/REMOVED.md) */
-.rec3-range { display: flex; flex-direction: column; gap: 4px; }
-.rec3-range .link-btn { align-self: flex-start; min-height: 36px; padding: 0; }
+/* (記録 その3 ⑩ 表にして書き出す（CSV）'s span of days: taken out with it at the user's call, 2026-12-19, tools/REMOVED.md) */
 /* 記録 その4 (2026-11-14). ① the days' fields; ② the days between, over the list and at each day's end; ③ the table's
    button; ④ the words found, marked; ⑤ the day's photos; ⑥ its weather in the line under its date; ⑦ ⑧ its plans and
    goals as its other groups; ⑩ the day sliding in as it is swiped to */
@@ -3235,7 +3234,6 @@ ul.list li.rec8-cmp::before { display: none; }
 #aiKinds li.on .check circle { fill: var(--accent-fill); stroke: var(--accent-fill); }
 #aiKinds li.on .check path { fill: var(--accent-ink); }
 #aiKinds li:not(.on) .tname { color: var(--muted); }
-#csvList .row-count { font-variant-numeric: tabular-nums; }
 /* 目標 ①〜⑩ (2026-11-10). ⑨ what was found, in place of the list: each goal, then its cells that hold the words */
 #goalFindBox { margin-bottom: calc(-1 * var(--space-1)); }
 .goal-found { display: grid; gap: var(--space-2); }
@@ -3324,10 +3322,8 @@ ul.list li.rec8-cmp::before { display: none; }
 .ts-mgoal .bar-track { flex: none; height: 8px; }
 .ts-mgoal .bar-track i { background: var(--accent); }
 .ts-mgoal .link-btn { align-self: flex-start; min-height: 36px; padding: 0; }
-.ts-span { padding: 12px var(--space-2); display: flex; flex-direction: column; gap: 10px; }
-.ts-span-pick { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.ts-span-pick input { min-height: 36px; padding: 2px 8px; border: 0; border-radius: 8px; background: var(--fill); color: var(--fg); font: inherit; font-size: 16px; }
-/* (期間をえらんで数える's count: taken out with it, 2026-12-12; .ts-span and its two days stay, for 表にして書き出す's) */
+/* (期間をえらんで数える's count: taken out with it, 2026-12-12; .ts-span and its two days, kept then for 表にして書き出す's: taken
+   out with 表にして書き出す（CSV）, 2026-12-19) */
 /* 月のひとこと on a year's page: each pressed to change it, and this month's to write (under the calendar view's month
    till that was taken out, 2026-11-21) */
 .ts-month-note { margin: 6px 0 0; }
@@ -8744,8 +8740,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <ul class="list card" id="recCardList"></ul>
         <!-- (the words under the cards' list, 「チェックを付けたカードが、つみかさねの階段の下に出ます。≡ を上下にドラッグすると、
              順番を変えられます。」: taken out at the user's call, 2026-12-09, tools/REMOVED.md. A card checked still shows under
-             つみかさね's stairs, ≡ dragged still puts them in order; バックアップ comes right under the list, 24px, as 表にして書き出す
-             （CSV） under バックアップ's) -->
+             つみかさね's stairs, ≡ dragged still puts them in order; バックアップ comes right under the list, 24px, as Claudeに送る
+             under バックアップ's) -->
         <h3 class="group-head">バックアップ</h3>
         <ul class="list card">
           <li class="btn-row"><button type="button" class="row-btn" id="exportBtn"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-export"/></svg>記録を書き出す</button></li>
@@ -8779,22 +8775,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         </div>
         <!-- (記録 その8 ① 写真とファイル, its heading and 写真とファイルを書き出す・写真とファイルを読み込む, with the count under
              them and the ask before reading one in, what was on this device alone as one ZIP: taken out at the user's call,
-             2026-12-09, tools/REMOVED.md. The photos and files themselves stay where their pages keep them; 表にして書き出す
-             （CSV） right under バックアップ's list, 24px, as the other groups under their lists) -->
-        <!-- ⑧ a kind of record as a table, for Excel or Numbers; ⑩ 日記 as one book (the user's calls, 2026-11-10) -->
-        <h3 class="group-head">表にして書き出す（CSV）</h3>
-        <!-- 記録 その3 ⑩ a span of days for 表 and 日記の本 (the user's call, 2026-11-14) -->
-        <div class="card ts-span rec3-range">
-          <div class="ts-span-pick"><input type="date" id="rec3From" aria-label="書き出すのはこの日から"><span>〜</span><input type="date" id="rec3To" aria-label="この日まで"></div>
-          <button type="button" class="link-btn" id="rec3RangeClear" hidden>期間をはずす</button>
-        </div>
-        <p class="group-foot" id="rec3RangeFoot" hidden></p>
-        <ul class="list card" id="csvList"></ul>
-        <!-- (the words under the list, 「Excel・Numbers・Googleスプレッドシートで開けます。読み込みには使えないので、バックアップには
-             上の「記録を書き出す」を使ってください。」: taken out at the user's call, 2026-12-09, tools/REMOVED.md. The group under
-             it right under the list, 24px, as the other groups under their lists) -->
-        <!-- (日記を1冊に, 日記を1冊にまとめて書き出す and 写真も入れて書き出す（ページ） with the line under them: taken out at the
-             user's call, 2026-12-16, tools/REMOVED.md; the diaries stay. Claudeに送る right under the list above, 24px) -->
+             2026-12-09, tools/REMOVED.md. The photos and files themselves stay where their pages keep them; Claudeに送る
+             right under バックアップ's list, 24px, as the other groups under their lists) -->
+        <!-- (⑧ 表にして書き出す（CSV）, a kind of record as a table: its heading, the span of days (から〜まで, 期間をはずす) and
+             the kinds a row each with their counts: taken out at the user's call, 2026-12-19, 「124、125,127をお願い」, tools/REMOVED.md.
+             The records stay, and 記録's list still writes out what was found as a table (記録 その4 ③). ⑩ 日記を1冊に:
+             taken out 2026-12-16, the diaries stay. Claudeに送る right under バックアップ's list, 24px) -->
         <!-- Claudeに送る (the user's call, 2026-12-12): the records of the last days, the kinds checked, as words to the phone's
              share sheet (the Claude app among them), or copied on a computer; nothing leaves but by that. How long and which
              kinds: this device's -->
@@ -14381,7 +14367,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   $("stMin").addEventListener("input", stSyncMinWords);
 
   // ② what has been recorded twice or more in the last 90 days with the same subject, time and memo: the 6 most often
-  // (then the latest), a press putting one more on the day shown, with 元に戻す. One of a subject put away isn't offered,
+  // (then the latest), a press putting one more on the day shown. One of a subject put away isn't offered,
   // nor those the focus timer made (focus: true, not put in by hand)
   function stOftenList() {
     const since = addDays(todayKey, -90), by = new Map();
@@ -14409,9 +14395,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const date = viewDate, item = { date, minutes: o.minutes, createdAt: Date.now() };
     if (o.sub && subjects.get(o.sub)) item.subjectId = o.sub;
     if (o.note) item.note = o.note;
-    let id = null;
-    act(async () => { id = await study.add(item); });
-    flash(`${stName(subjects.get(o.sub))} ${durText(o.minutes)}を${date === todayKey ? "" : fmtMD(date) + "に"}記録しました`, () => { if (id) takeBack(study, [id]); flash("元に戻しました"); });
+    act(async () => { await study.add(item); });
+    // (the toast under it, 「英語 30分を記録しました」 and the like: taken out at the user's call, 2026-12-19, 「124、125,127をお願い」,
+    // tools/REMOVED.md; the record shows in the day's list)
   }
 
   // ③ the memos of before as suggestions under メモ: the subject picked's (all of them with none picked), the most often
@@ -24824,7 +24810,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 18:05"; // bacab7ab (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 18:30"; // e23ceab5 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -26470,24 +26456,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   ];
   // (in plain letters: some browsers drop a name with Japanese in it, saving it as "download")
   const CSV_FILE = { money: "kakeibo", weight: "karada", study: "benkyo", workout: "undo", meal: "shokuji", journal: "nikki", routine: "routine", todo: "todo" };
-  async function exportCsv(key) {
-    const k = CSV_KINDS.find((x) => x[0] === key);
-    if (!k || !k[2]()) { flash("書き出す記録がありません"); return; }
-    const rows = rec3Rows(key, k[3]()); // (その3 ⑩ the span picked)
-    if (rows.length < 2) { flash("その期間の記録はありません"); return; }
-    const name = `tsumikasane-${CSV_FILE[key]}-${rec3Ranged() ? `${rec3From || "start"}_${rec3To || todayKey}` : todayKey}.csv`, how = await handOut(new Blob([csvOf(rows)], { type: "text/csv" }), name);
-    if (how) flash(how === "shared" ? `${k[1]}を表にして書き出しました` : `「${name}」を書き出しました`);
-  }
-  function renderCsvList() {
-    setChildren($("csvList"), CSV_KINDS.map(([key, label, count]) => el("li", { class: "btn-row" },
-      el("button", { type: "button", class: "row-btn", "data-csv": key, onclick: () => exportCsv(key) }, icon(key === "weight" ? "weight" : key, 22), el("span", {}, label), el("span", { class: "row-count" }, `${fmtN(rec3Ranged() ? rec3Rows(key, CSV_KINDS.find((x) => x[0] === key)[3]()).length - 1 : count())} 件`))))); // (その3 ⑩)
-    rec3RangeFoot();
-  }
+  // (表にして書き出す（CSV）, a kind a row with its count, the span of days picked (その3 ⑩): taken out at the user's call,
+  // 2026-12-19, 「124、125,127をお願い」, tools/REMOVED.md. The kinds' tables above stay, for 記録's list (その4 ③))
 
   // (⑩ 日記 as one book, 日記を1冊に: taken out at the user's call, 2026-12-16, tools/REMOVED.md; the diaries stay)
-  // 記録's 設定: ⑨ the cards, ⑧ the tables (⑩ the book, its count under it: taken out with 日記を1冊に, 2026-12-16)
+  // 記録's 設定: ⑨ the cards (⑧ the tables: taken out 2026-12-19; ⑩ the book, its count under it: taken out with 日記を1冊に, 2026-12-16)
   function renderRecSettings() {
-    renderRecCardList(); renderCsvList(); renderAiSend(); // (Claudeに送る, 2026-12-12)
+    renderRecCardList(); renderAiSend(); // (Claudeに送る, 2026-12-12)
     // (その8 ① 写真とファイル's count: taken out with it, 2026-12-09)
   }
 
@@ -26496,7 +26471,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ②), the ToDos still to do last; only the kinds checked. To the phone's share sheet (the Claude app among them), or
   // copied on a computer (as handOut, a file, goes). Nothing leaves but by that. How long and which kinds: this device's
   // own, not the account's. 予定 (the user's call, 2026-12-12: 「足して」): the plans and shifts too, each day's under its
-  // records, and the next 7 days' after the ToDos still to do
+  // records (the next 7 days' after the ToDos still to do, 【これからの予定】: taken out at the user's call, 2026-12-19,
+  // 「124、125,127をお願い」, tools/REMOVED.md)
   var AI_KEY = LS_PREFIX + "aiSend", AI_SPANS = [7, 14, 30, 90], aiState = null;
   var AI_KINDS = [["journal", "日記"], ["meal", "食事"], ["workout", "運動"], ["study", "勉強"], ["weight", "からだ"], ["routine", "ルーティーン"], ["money", "家計簿"], ["todo", "ToDo"], ["goal", "目標"], ["event", "予定", "calendar"]];
   function aiPrefs() {
@@ -26548,7 +26524,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       byDay[kind] = m;
     }
     const doneTodos = on("todo") ? todos.items.filter((t) => t.done && !t.cancelled && typeof t.text === "string" && inSpan(doneDay(t))) : [];
-    const plans = on("event") ? aiPlans(from, todayKey) : new Map(), ahead = on("event") ? aiPlans(addDays(todayKey, 1), addDays(todayKey, 7)) : new Map();
+    const plans = on("event") ? aiPlans(from, todayKey) : new Map();
     let goals = 0;
     const days = [];
     for (let d = from; d <= todayKey; d = addDays(d, 1)) {
@@ -26572,7 +26548,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
     const open = on("todo") ? todos.items.filter((t) => !t.done && typeof t.text === "string" && t.text.trim())
       .sort((a, b) => (isDay(a.due || "") ? a.due : "9999").localeCompare(isDay(b.due || "") ? b.due : "9999") || num(a.createdAt) - num(b.createdAt)) : [];
-    if (!days.length && !open.length && !ahead.size) return null;
+    if (!days.length && !open.length) return null;
     // what was recorded, added up: the days of each kind, with its total (からだ: the first 体重 and the last)
     const sums = [];
     for (const kind of REC_DAY_KINDS) {
@@ -26598,7 +26574,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       parts.push(`【まだのToDo】 ${fmtN(open.length)} 件\n` + shown.map((t) => `・${oneLine(t.text)}${isDay(t.due || "") ? `（期限 ${fmtDayLong(t.due)}${t.time ? " " + t.time : ""}）` : ""}`).join("\n")
         + (open.length > shown.length ? `\nほか ${fmtN(open.length - shown.length)} 件` : ""));
     }
-    if (ahead.size) parts.push(`【これからの予定】 ${fmtN([...ahead.values()].reduce((n, xs) => n + xs.length, 0))} 件\n` + [...ahead].map(([d, xs]) => xs.map((x) => `・${fmtDayLong(d)} ${x}`).join("\n")).join("\n"));
+    // (【これからの予定】, the next 7 days' plans and shifts: taken out at the user's call, 2026-12-19, 「124、125,127をお願い」)
     return { text: parts.join("\n\n") + "\n", days: days.length };
   }
   function renderAiSend() {
@@ -26983,25 +26959,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ⑨ よく記録するもの (食事's foods and 運動's kinds recorded most, two times or more, three each, pressed to look for them
   // in that kind's list): taken out at the user's call (2026-11-27, tools/REMOVED.md); the records stay as they were
 
-  // ⑩ a span of days for 表 (CSV) and 日記の本: the rows from that day to that day (ToDo by the day it was done), either
-  // end left empty for no limit; counted as it is picked
-  var rec3From = "", rec3To = "";
-  const rec3InRange = (d) => isDay(d || "") && (!rec3From || d >= rec3From) && (!rec3To || d <= rec3To);
-  const rec3Ranged = () => !!(rec3From || rec3To);
-  function rec3Rows(key, rows) {
-    if (!rec3Ranged()) return rows;
-    const col = key === "todo" ? 4 : 0;
-    return [rows[0], ...rows.slice(1).filter((r) => rec3InRange(r[col]))];
-  }
-  for (const id of ["rec3From", "rec3To"]) $(id).addEventListener("change", () => { rec3From = $("rec3From").value; rec3To = $("rec3To").value; renderRecSettings(); });
-  $("rec3RangeClear").addEventListener("click", () => { rec3From = rec3To = ""; $("rec3From").value = $("rec3To").value = ""; renderRecSettings(); });
-  // with no span chosen, 「期間を選ぶと、その間の記録だけを書き出します。選ばなければ、ぜんぶです。」: taken out at the user's call,
-  // 2026-12-19, 「118,119,120をお願い」 (tools/REMOVED.md); the line hidden then, the list right under the span
-  function rec3RangeFoot() {
-    $("rec3RangeClear").hidden = !rec3Ranged();
-    $("rec3RangeFoot").textContent = rec3Ranged() ? `${rec3From ? fmtDayLong(rec3From) : "はじめ"}から${rec3To ? fmtDayLong(rec3To) : "いま"}までを書き出します（ToDoは完了した日で）。` : "";
-    $("rec3RangeFoot").hidden = !rec3Ranged();
-  }
+  // (⑩ a span of days for 表 (CSV), the rows from that day to that day: taken out with 表にして書き出す（CSV） at the user's
+  // call, 2026-12-19, 「124、125,127をお願い」, tools/REMOVED.md)
 
   // ---------- 記録 その4 ①〜⑩ (the user's calls, 2026-11-14): in a kind's list, a span of days to narrow it to (①), how
   // long between the days found (②) and what was found as a table (③); the words looked for marked where they were found

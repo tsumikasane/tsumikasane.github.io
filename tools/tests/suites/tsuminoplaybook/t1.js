@@ -1,7 +1,7 @@
 // つみかさね (the user's call, 2026-12-16: 「22と24消して」): 22, この期間を再生 (この1週間・今月), and 24, 日記を1冊に
 // (日記を1冊にまとめて書き出す・写真も入れて書き出す（ページ）), taken out whole (tools/REMOVED.md). In the gear: no play chips, 実績バッジ
 // right under what is over it, as far as a head under another of the same; the year page's 「この1年を階段で再生」 kept, and
-// playing. In バックアップと記録の設定: no 日記を1冊に (heading, buttons, the line under them), Claudeに送る right under the table
+// playing. In バックアップと記録の設定: no 日記を1冊に (heading, buttons, the line under them), Claudeに送る right under バックアップ's
 // list, as far as バックアップ under カード's list. The 日記 kept. Dark and 320 wide: the same, nothing out sideways. No errors;
 // the real notification server never asked. The records are made up; no pictures taken
 const { chromium } = require("playwright");
@@ -51,23 +51,25 @@ const gearLook = (p) => p.evaluate((PLAYWORDS) => {
     prev: prev ? `${prev.tagName}:${prev.id || prev.className}` : null, gap: gap(prev, badge), ref };
 }, PLAYWORDS);
 const gearOk = (s) => !!s && s.open && s.badge.startsWith("実績バッジ") && !s.ids.length && !s.cls && !s.btns.length && !s.said && !!s.prev && s.ref !== null && s.gap === s.ref;
-// バックアップと記録の設定: the headings that show; what shows right after the table list and how far, against バックアップ under
+// バックアップと記録の設定: the headings that show; what shows right after バックアップ's list and how far, against バックアップ under
 // カード's list; the book's ids and words anywhere
 const recLook = (p) => p.evaluate((BOOKWORDS) => {
-  const g = document.getElementById("backupGroup"), csv = document.getElementById("csvList");
+  const g = document.getElementById("backupGroup");
+  const bkh = [...g.querySelectorAll(":scope > h3.group-head")].find((h) => h.textContent.trim() === "バックアップ"), csv = bkh?.nextElementSibling;
   const vis = (e) => { while (e && !e.getClientRects().length) e = e.nextElementSibling; return e; };
   const gap = (a, c) => (a && c ? Math.round(c.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null);
   const name = (e) => (e ? e.tagName + ":" + e.textContent.trim() : null);
-  const next = vis(csv.nextElementSibling), card = document.getElementById("recCardList"), bk = vis(card.nextElementSibling);
+  const next = csv ? vis(csv.nextElementSibling) : null, card = document.getElementById("recCardList"), bk = vis(card.nextElementSibling);
   const said = (document.body.innerText + "\n" + g.textContent).replace(/\s+/g, "");
   return { open: !!g.closest("dialog")?.open && !g.hidden, heads: [...g.querySelectorAll("h3")].filter((h) => h.getClientRects().length).map((h) => h.textContent.trim()),
     next: name(next), gap: gap(csv, next), ref: gap(card, bk), ids: ["journalBook", "rec7Book", "journalBookFoot"].filter((id) => document.getElementById(id)),
     words: BOOKWORDS.filter((w) => said.includes(w)) };
 }, BOOKWORDS);
-const HEADS = J(["カード", "バックアップ", "表にして書き出す（CSV）", "Claudeに送る", "データの削除"]);
+// (表にして書き出す（CSV）: taken out at the user's call, 2026-12-19; Claudeに送る now right under バックアップ's list)
+const HEADS = J(["カード", "バックアップ", "Claudeに送る", "データの削除"]);
 const recOk = (s) => !!s && s.open && J(s.heads) === HEADS && s.next === "H3:Claudeに送る" && s.ref >= 20 && s.ref <= 28 && Math.abs(s.gap - s.ref) <= 1 && !s.ids.length && !s.words.length;
 const gear = async (p) => { await p.click("#tsumiSettings"); await wait(p, 900); await p.evaluate(() => document.getElementById("tsumiBadgeHead").scrollIntoView({ block: "center" })); await wait(p, 300); };
-const rec = async (p) => { await p.click("#recSettings"); await wait(p, 1200); await p.evaluate(() => document.getElementById("csvList").scrollIntoView({ block: "center" })); await wait(p, 400); };
+const rec = async (p) => { await p.click("#recSettings"); await wait(p, 1200); await p.evaluate(() => document.getElementById("exportBtn").scrollIntoView({ block: "center" })); await wait(p, 400); };
 const toast = (p) => p.evaluate(() => [...document.querySelectorAll(".toast.show")].map((x) => x.innerText.replace(/\s+/g, " ")).join(" / "));
 const kept = (p) => p.evaluate((P) => { try { return JSON.parse(localStorage.getItem(P + "journal") || "[]").filter((j) => /^例の日記/.test(j.text)).length; } catch { return -1; } }, P);
 
@@ -91,11 +93,11 @@ const kept = (p) => p.evaluate((P) => { try { return JSON.parse(localStorage.get
     ok(!p.errs.length && !p.real.length, `${label}: no page errors in the gear, the real notification server never asked`, { errs: p.errs, real: p.real });
     await p.context().close();
 
-    // ---- バックアップと記録の設定: no 日記を1冊に; Claudeに送る right under the table list; the 日記 kept
+    // ---- バックアップと記録の設定: no 日記を1冊に; Claudeに送る right under バックアップ's list; the 日記 kept
     const q = await device(b, o);
     await rec(q);
     const r = await recLook(q);
-    ok(recOk(r) && (await side(q)) <= 0, `${label}: no 日記を1冊に (heading, buttons, the line under them); Claudeに送る right under the table list, as far as バックアップ under カード's list; nothing out sideways`, r);
+    ok(recOk(r) && (await side(q)) <= 0, `${label}: no 日記を1冊に (heading, buttons, the line under them); Claudeに送る right under バックアップ's list, as far as バックアップ under カード's list; nothing out sideways`, r);
     ok((await kept(q)) === DAYS.length, `${label}: the 日記 kept (${DAYS.length})`, await kept(q));
     ok(!q.errs.length && !q.real.length, `${label}: no page errors in the sheet, the real notification server never asked`, { errs: q.errs, real: q.real });
     await q.context().close();

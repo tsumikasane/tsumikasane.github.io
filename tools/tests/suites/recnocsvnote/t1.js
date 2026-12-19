@@ -7,6 +7,9 @@
 // notification server never asked. The records are made up
 // 2026-12-19 (the user's call, 「118,119,120をお願い」, tools/REMOVED.md): with no span picked, the span's 「期間を選ぶと、その間の
 // 記録だけを書き出します。選ばなければ、ぜんぶです。」 taken out too: its line hidden, no words
+// 2026-12-19 (the user's call, 「124、125,127をお願い」, tools/REMOVED.md): 表にして書き出す（CSV） taken out whole, its heading,
+// the span of days and the kinds: none of it there, its words nowhere; Claudeに送る right under バックアップ's list, 24px, as
+// バックアップ under カード's list; the records (a 日記, a ToDo) kept as they were; nothing written out
 const { chromium } = require("playwright");
 const fs = require("fs");
 const { at, phone, seed } = require("./lib");
@@ -34,64 +37,56 @@ async function device(b, o = {}) {
 }
 const gear = async (p) => {
   await p.click("#recSettings"); await wait(p, 1200);
-  await p.evaluate(() => document.getElementById("csvList").scrollIntoView({ block: "center" })); await wait(p, 400);
+  await p.evaluate(() => document.getElementById("exportBtn").scrollIntoView({ block: "center" })); await wait(p, 400);
 };
-const toast = (p) => p.evaluate(() => [...document.querySelectorAll(".toast.show")].map((x) => x.innerText.replace(/\s+/g, " ")).join(" / "));
-const download = async (p, click) => { const [d] = await Promise.all([p.waitForEvent("download"), click()]); return { name: d.suggestedFilename(), text: fs.readFileSync(await d.path(), "utf8") }; };
-// the sheet's 表にして書き出す（CSV）: its heading, the span's words, the kinds; what comes right after the list (hidden too), what
-// shows after it and how far, against how far バックアップ is under カード's list; the words anywhere (the page
-// as it shows, and the group's words, those hidden too); the list within the sheet; sideways scroll
+const kept = (p) => p.evaluate(() => Object.keys(localStorage).filter((k) => /(journal|todos)$/.test(k)).sort().map((k) => localStorage.getItem(k)).join("|"));
+// the sheet: its headings; 表にして書き出す（CSV）'s pieces (none now); what shows right after バックアップ's list and how far,
+// against how far バックアップ is under カード's list; the words anywhere (the page as it shows, and the group's words, those
+// hidden too); sideways scroll
 const look = (p) => p.evaluate((GONE) => {
-  const g = document.getElementById("backupGroup"), list = document.getElementById("csvList"), sh = g.closest("dialog");
+  const g = document.getElementById("backupGroup"), sh = g.closest("dialog");
   const vis = (e) => { while (e && !e.getClientRects().length) e = e.nextElementSibling; return e; };
   const gap = (a, c) => (a && c ? Math.round(c.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null);
   const name = (e) => (e ? e.tagName + ":" + e.textContent.trim() : null);
-  let head = list.previousElementSibling;
-  while (head && head.tagName !== "H3") head = head.previousElementSibling;
-  const next = vis(list.nextElementSibling), card = document.getElementById("recCardList"), bk = vis(card.nextElementSibling);
+  const bkh = [...g.querySelectorAll(":scope > h3.group-head")].find((h) => h.textContent.trim() === "バックアップ"), list = bkh?.nextElementSibling;
+  const next = list ? vis(list.nextElementSibling) : null, card = document.getElementById("recCardList"), bk = vis(card.nextElementSibling);
   const said = (document.body.innerText + "\n" + g.textContent).replace(/\s+/g, "");
-  const lr = list.getBoundingClientRect(), gr = g.getBoundingClientRect();
-  return { open: !!sh?.open && !g.hidden, head: head?.textContent.trim() ?? null, span: document.getElementById("rec3RangeFoot").textContent.trim(), spanShown: !!document.getElementById("rec3RangeFoot").getClientRects().length,
-    kinds: [...list.querySelectorAll("button")].map((x) => x.innerText.replace(/\s+/g, " ").trim()),
-    raw: name(list.nextElementSibling), next: name(next), gap: gap(list, next), ref: gap(card, bk),
-    inside: lr.left >= gr.left - 1 && lr.right <= gr.right + 1,
+  const lr = next?.getBoundingClientRect(), gr = g.getBoundingClientRect();
+  return { open: !!sh?.open && !g.hidden, heads: [...g.querySelectorAll(":scope > h3.group-head")].filter((h) => h.getClientRects().length).map((h) => h.textContent.trim()),
+    ids: ["csvList", "rec3From", "rec3To", "rec3RangeClear", "rec3RangeFoot"].filter((id) => document.getElementById(id)),
+    span: !!g.querySelector(".rec3-range, .ts-span, [data-csv]"), next: name(next), gap: gap(list, next), ref: gap(card, bk), bk: name(bk),
+    inside: !!lr && lr.left >= gr.left - 1 && lr.right <= gr.right + 1,
     words: GONE.filter((w) => said.includes(w.replace(/\s+/g, ""))), side: Math.max(document.documentElement.scrollWidth - innerWidth, sh ? sh.scrollWidth - sh.clientWidth : 0) };
 }, GONE);
-const KINDS = J(["家計簿 0 件", "からだ 0 件", "勉強 0 件", "運動 0 件", "食事 0 件", "日記 1 件", "ルーティーン 0 件", "ToDo 1 件"]);
 const SPAN = "期間を選ぶと、その間の記録だけを書き出します。選ばなければ、ぜんぶです。"; // (taken out 2026-12-19)
-GONE.push(SPAN);
-// (日記を1冊に, after the list before: taken out at the user's call, 2026-12-16; Claudeに送る after it now)
-const BOOKHEAD = "H3:Claudeに送る";
-const good = (s) => !!s && s.open && s.head === "表にして書き出す（CSV）" && s.span === "" && !s.spanShown && J(s.kinds) === KINDS && s.raw === BOOKHEAD && s.next === BOOKHEAD
+GONE.push(SPAN, "表にして書き出す", "書き出すのはこの日から", "期間をはずす");
+// (日記を1冊に, after the list before: taken out at the user's call, 2026-12-16; 表にして書き出す（CSV）: taken out, 2026-12-19)
+const HEADS = J(["カード", "バックアップ", "Claudeに送る", "データの削除"]);
+const good = (s) => !!s && s.open && J(s.heads) === HEADS && !s.ids.length && !s.span && s.next === "H3:Claudeに送る" && s.bk === "H3:バックアップ"
   && s.ref >= 20 && s.ref <= 28 && Math.abs(s.gap - s.ref) <= 1 && s.inside && !s.words.length && s.side <= 0;
 
 (async () => {
   const b = await chromium.launch();
 
-  // ---- 1–3. light, 393 wide
+  // ---- 1–2. light, 393 wide
   const p = await device(b);
+  const before = await kept(p);
+  p.downloads = []; p.on("download", (d) => p.downloads.push(d.suggestedFilename()));
   await gear(p);
-  ok(good(await look(p)), "1. nothing under the list of kinds (no 「Excel・Numbers・…」), Claudeに送る 24px under it, as バックアップ under カード's list; the heading and the kinds kept; no 「期間を選ぶと、…」 under the span (taken out 2026-12-19)", await look(p));
-  const f = await download(p, () => p.click('#csvList [data-csv="journal"]'));
-  await wait(p, 300);
-  const said = await toast(p);
-  ok(f.name === `tsumikasane-nikki-${today}.csv` && f.text === `﻿日付,日記\r\n${today},本を読んだ\r\n` && said.includes(`「tsumikasane-nikki-${today}.csv」を書き出しました`),
-    "2. 日記 as a table: its CSV, said, as before", { name: f.name, text: f.text, said });
-  ok(good(await look(p)), "2. after: the sheet as it was", await look(p));
-  await p.click('#csvList [data-csv="money"]'); await wait(p, 500);
-  ok((await toast(p)).includes("書き出す記録がありません") && good(await look(p)), "3. 家計簿 with none: said so, as before", await toast(p));
+  ok(good(await look(p)), "1. no 表にして書き出す（CSV）: no heading, no span of days, no kinds, its words nowhere; Claudeに送る 24px under バックアップ's list, as バックアップ under カード's list", await look(p));
+  ok(before.includes("本を読んだ") && before.includes("レポートを出す") && (await kept(p)) === before && !p.downloads.length, "2. the 日記 and the ToDo kept as they were; nothing written out", { downloads: p.downloads });
   ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // ---- 4. dark: the same
   const d = await device(b, { colorScheme: "dark" });
   await gear(d);
-  ok(good(await look(d)), "4. dark: nothing under the list, Claudeに送る 24px under it", await look(d));
+  ok(good(await look(d)), "4. dark: no 表にして書き出す（CSV）, Claudeに送る 24px under バックアップ's list", await look(d));
   ok(!d.errs.length && !d.real.length, "dark: no page errors, the real notification server never asked", { errs: d.errs, real: d.real });
 
   // ---- 5. 320 wide: the same, nothing out sideways
   const n = await device(b, { viewport: { width: 320, height: 700 } });
   await gear(n);
-  ok(good(await look(n)), "5. 320 wide: nothing under the list, Claudeに送る 24px under it, nothing out sideways", await look(n));
+  ok(good(await look(n)), "5. 320 wide: no 表にして書き出す（CSV）, Claudeに送る 24px under バックアップ's list, nothing out sideways", await look(n));
   ok(!n.errs.length && !n.real.length, "320 wide: no page errors, the real notification server never asked", { errs: n.errs, real: n.real });
 
   await b.close();

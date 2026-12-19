@@ -1,9 +1,9 @@
 // つみかさね：「Claudeに送る」の送るものに「予定」(the user's call, 2026-12-12: 「足して」, to 「送るものにカレンダーの予定も
 // 足しますか？」). The last of the kinds, checked at first. Each day's plans and shifts under its records, by time, as 記録's
 // day page has them (13:00〜15:00 名前（仮・ラベル・場所）, 終日, a shift as バイト at its バイト先; a plan repeating on each
-// of its days); added up in まとめ (days and plans); the next 7 days' after the days (これからの予定), past them none.
-// Those of a label hidden on the calendar left out. Unchecked: none of it. Only plans to come: still sent. The records
-// stay as they were. No errors; the real notification server never asked. The plans, labels and shifts are made up
+// of its days); added up in まとめ (days and plans). The next 7 days' after the days (【これからの予定】): taken out at the
+// user's call, 2026-12-19 (「124、125,127をお願い」), so plans to come are not in the words; only plans to come: nothing to
+// send, said. Those of a label hidden on the calendar left out. Unchecked: none of it. The records stay as they were. No errors; the real notification server never asked. The plans, labels and shifts are made up
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
 let fails = 0;
@@ -28,7 +28,7 @@ const data = (o = {}) => ({
   settings: [{ id: "jobs", items: [{ id: "j1", name: "カフェ", wage: 1000, fare: 0, night: true, cutoff: 0, payday: 0 }] }, ...(o.settings || [])],
 });
 const HEAD = "記録アプリ「つみかさね」の記録（2026年12月6日（日）〜2026年12月12日（土）、7日間）";
-const AHEAD = ["【これからの予定】 3 件", "・12月13日（日） 17:00〜22:00 カフェ（バイト）", "・12月14日（月） 19:00〜20:30 例の予定D", "・12月15日（火） 10:00 例の予定C"];
+// (【これからの予定】 after the days, the shift on 12/13 and the plans on 12/14 and 12/15: taken out, 2026-12-19)
 // the words, as they should come
 const WEEK = [HEAD, "",
   "【まとめ】", "・日記：1 日", "・予定：4 日・4 件", "",
@@ -36,7 +36,6 @@ const WEEK = [HEAD, "",
   "■ 12月10日（木）", "【予定】 1 件", "・13:00〜15:00 例の予定A（ゼミ・例の場所）", "",
   "■ 12月11日（金）", "【日記】", "本を読んだ", "【予定】 1 件", "・17:00〜22:00 カフェ（バイト）", "",
   "■ 12月12日（土）", "【予定】 1 件", "・終日 例の予定B（仮・遊び）", "",
-  ...AHEAD, "",
 ].join("\n");
 async function device(b, d) {
   const p = await phone(b, at("14:15", today), { deviceScaleFactor: 1 });
@@ -70,10 +69,10 @@ const kept = (p) => p.evaluate(() => ["events", "shifts", "labels", "journal"].m
   // 1. 予定: the last kind, checked, the calendar's icon; 4 日分 (the days with plans counted)
   let s = await look(p);
   ok(s.n === 10 && s.key === "event" && s.name === "予定" && s.on === "true" && s.icon === "#i-calendar" && s.count === "4 日分", "1. 予定 last of the 10 kinds, checked, the calendar's icon; 4 日分", s);
-  // 2. pressed: each day's plans under its records, まとめ with them, これからの予定 (7 days: 12/20 not in it, nor 12/1 before)
+  // 2. pressed: each day's plans under its records, まとめ with them; no 【これからの予定】 (12/13〜12/15 not in it), nor 12/1 before
   const before = await kept(p);
   let t = await press(p);
-  ok(t === WEEK, "2. the words: the plans and shifts each day, by time, 予定 in まとめ, the next 7 days' last", t);
+  ok(t === WEEK && !t.includes("これからの予定") && !t.includes("例の予定D"), "2. the words: the plans and shifts each day, by time, 予定 in まとめ; no 【これからの予定】 (taken out 2026-12-19)", t);
   ok((await kept(p)) === before, "3. the plans, shifts, labels and records as they were");
   // 4. 予定 unchecked: none of it
   await p.click('#aiKinds li[data-key="event"] .tile-pick'); await wait(p, 300);
@@ -92,12 +91,12 @@ const kept = (p) => p.evaluate(() => ["events", "shifts", "labels", "journal"].m
     "6. a label hidden on the calendar: its plans left out, 3 日分", { s, t });
   await p.context().close();
 
-  // 7. only a plan to come (nothing in the week): no count, but sent
+  // 7. only a plan to come (nothing in the week): no count, nothing sent (【これからの予定】 taken out, 2026-12-19), said
   p = await device(b, { events: [data().events[3]] });
   s = await look(p);
   t = await press(p);
-  ok(s.count === "" && t === [HEAD, "", "【これからの予定】 1 件", "・12月14日（月） 19:00〜20:30 例の予定D", ""].join("\n") && (await toast(p)) === "",
-    "7. only a plan to come: sent (これからの予定 alone)", { s, t, toast: await toast(p) });
+  ok(s.count === "" && t === "" && (await toast(p)) === "その期間に送る記録がありません",
+    "7. only a plan to come: nothing sent, 「その期間に送る記録がありません」 (no 【これからの予定】)", { s, t, toast: await toast(p) });
   ok(!p.errs.length && !p.real.length, "8. no errors; the real server never asked", { e: p.errs, r: p.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK"); process.exit(fails ? 1 : 0); })().catch((e) => { console.log("FAIL Error " + e.message); process.exit(1); });

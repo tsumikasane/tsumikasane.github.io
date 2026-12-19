@@ -3,7 +3,8 @@
 // the words under it, for a goal going on (its cells counted, with 期限 and memos, as the table had them) and for one
 // achieved; nothing downloaded. この目標をやめる right under 分割の回数's words now (ファイルで送る, 宣言カードを画像で保存,
 // この目標を複製 and この目標を保留にする, between them, taken out too since, at the user's call, 2026-12-05). 目標でできること without
-// 送る・書き出す (its 表（CSV）, ファイルで送る and 複製 all taken out). 記録's own 表にして書き出す（CSV） kept. The goals kept
+// 送る・書き出す (its 表（CSV）, ファイルで送る and 複製 all taken out). 記録's own 表にして書き出す（CSV）, kept then, taken out too
+// at the user's call, 2026-12-19 (「124、125,127をお願い」). The goals kept
 // as they were. 320 wide, no sideways scroll; no errors; the real notification server never asked
 // (目標でできること, where this looked too, taken out at the user's call, 2026-12-09, tools/REMOVED.md: looked for as gone)
 const { chromium } = require("playwright");
@@ -76,8 +77,8 @@ async function device(b, o = {}) {
   ok(!helpLeft.els && !helpLeft.words, "3. 目標でできること: gone (taken out, 2026-12-09), nothing of it in 設定", helpLeft);
   await closeSheet(p);
 
-  // 4. 記録's own 表にして書き出す（CSV） kept (in 記録's gear); nothing downloaded; the goals as they were
-  ok(await p.evaluate(() => [...document.querySelectorAll("h3.group-head")].some((h) => h.textContent.trim() === "表にして書き出す（CSV）") && !!document.getElementById("csvList")), "4. 記録's 表にして書き出す（CSV） kept");
+  // 4. 記録's own 表にして書き出す（CSV）: taken out too (2026-12-19); nothing downloaded; the goals as they were
+  ok(await p.evaluate(() => ![...document.querySelectorAll("h3.group-head")].some((h) => h.textContent.trim() === "表にして書き出す（CSV）") && !document.getElementById("csvList")), "4. 記録's 表にして書き出す（CSV）: not there either (taken out 2026-12-19)");
   ok(!p.downloads.length, "4. nothing downloaded", p.downloads);
   const gs = await ls(p, "goals");
   ok(J(gs.find((g) => g.id === "g1")) === J(G1) && J(gs.find((g) => g.id === "g2")) === J(G2), "4. the goals: as they were", gs);

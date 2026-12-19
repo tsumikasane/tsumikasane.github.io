@@ -1,6 +1,6 @@
 // つみかさね：バックアップと記録の設定の「Claudeに送る」 (the user's call, 2026-12-12: 「2でお願い」, the second way offered for
-// sending the records to Claude: a button turning the records picked into words). Between 表にして書き出す（CSV） (日記を1冊に
-// there before, taken out at the user's call, 2026-12-16) and データの削除:
+// sending the records to Claude: a button turning the records picked into words). Between バックアップ (表にして書き出す（CSV）
+// there before, taken out at the user's call, 2026-12-19; 日記を1冊に, 2026-12-16) and データの削除:
 // 期間 (この1週間, 2週間, 1か月, 3か月), the kinds to send as checked rows (all at first), and the button with the days it
 // holds. Pressed on a phone: the phone's share sheet gets the words (what was recorded added up, each day under its date,
 // the ToDos still to do last; nothing from outside the span); cancelled, nothing more. On a computer, or with no share
@@ -85,7 +85,7 @@ const look = (p) => p.evaluate(() => {
     inside: br.left >= gr.left - 1 && br.right <= gr.right + 1 && kr.left >= gr.left - 1 && kr.right <= gr.right + 1 && br.width > 0,
     side: Math.max(document.documentElement.scrollWidth - innerWidth, sh ? sh.scrollWidth - sh.clientWidth : 0) };
 });
-const HEADS = J(["カード", "バックアップ", "表にして書き出す（CSV）", "Claudeに送る", "データの削除"]); // (日記を1冊に: taken out, 2026-12-16)
+const HEADS = J(["カード", "バックアップ", "Claudeに送る", "データの削除"]); // (日記を1冊に: taken out, 2026-12-16; 表にして書き出す（CSV）, 2026-12-19)
 const OPTS = J(["7:この1週間", "14:この2週間", "30:この1か月", "90:この3か月"]);
 // (予定 last, added after: the user's call, 2026-12-12, 「足して」; its words in t2.js. These records have no plans)
 const KINDS = ["日記", "食事", "運動", "勉強", "からだ", "ルーティーン", "家計簿", "ToDo", "目標", "予定"];
@@ -99,7 +99,7 @@ const COPIED = "記録をコピーしました。Claudeに貼り付けられま�
   let s = await look(p);
   ok(s.open && J(s.heads) === HEADS && s.label === "期間" && s.span === "7" && J(s.opts) === OPTS && J(s.kinds) === J(KINDS.map((k) => "+" + k))
     && s.btn === "Claudeに送る" && s.count === "6 日分" && s.inside && s.side <= 0,
-    "1. Claudeに送る between 表にして書き出す（CSV） and データの削除: 期間 この1週間 (4 choices), the 10 kinds all checked, the button with 6 日分", s);
+    "1. Claudeに送る between バックアップ and データの削除: 期間 この1週間 (4 choices), the 10 kinds all checked, the button with 6 日分", s);
   // 2. pressed (a phone): the week's words to the share sheet, nothing said; the records as they were
   const before = await kept(p);
   await press(p);

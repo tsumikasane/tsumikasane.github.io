@@ -95,16 +95,9 @@ const download = async (p, click) => { const [d] = await Promise.all([p.waitForE
   ok(shown[0] === "first" && !shown.includes("memory") && shown.length === 10, "⑨ はじめた日 first, 1か月前・1年前のきょう hidden", shown); // (10: 節目, これまでのいちばん, 最近のはじめて and 最近見た日 taken out, 2026-11-18, 書き忘れた日, 2026-11-25, 最近の記録, 2026-11-26, and よく記録するもの, 2026-11-27)
   const pref = (await ls(p, "settings")).find((x) => x.id === "recordCards");
   ok(pref && pref.hidden.includes("memory") && pref.order[0] === "first", "⑨ kept with the account", pref);
-  // ⑧ a kind as a table
+  // (⑧ a kind as a table, 表にして書き出す（CSV）: taken out at the user's call, 2026-12-19, 「124、125,127をお願い」, tools/REMOVED.md)
   await p.click("#recSettings"); await p.waitForTimeout(500);
-  ok((await txt(p, "#csvList")).includes("家計簿 2 件") && (await txt(p, "#csvList")).includes("日記 35 件"), "⑧ each kind with how many", await txt(p, "#csvList"));
-  let f = await download(p, () => p.click('#csvList [data-csv="money"]'));
-  const rows = f.text.replace(/^﻿/, "").trim().split("\r\n");
-  ok(f.name === `tsumikasane-kakeibo-${today}.csv` && f.text.startsWith("﻿") && rows[0] === "日付,区分,費目,金額,メモ,支払い方法" && rows[1].startsWith(`${addDays(today, -2)},支出,日用品,2400,洗剤`) && rows[2].startsWith(`${today},支出,食費,980,ラーメン,`), "⑧ 家計簿 as CSV: the mark for Excel, oldest first", { name: f.name, rows });
-  f = await download(p, () => p.click('#csvList [data-csv="journal"]'));
-  ok(f.text.includes("日付,日記") && f.text.includes('2026-11-05,"日記 2026-11-05　きょうはラーメン, 餃子を食べた"') && f.text.trim().split("\r\n").length === 36, "⑧ 日記 as CSV (a comma inside kept whole)", f.text.split("\r\n").slice(0, 3));
-  f = await download(p, () => p.click('#csvList [data-csv="weight"]'));
-  ok(f.text.replace(/^﻿/, "").startsWith("日付,体重(kg),体脂肪率(%),摂取カロリー(kcal),ウエスト(cm)"), "⑧ からだ's columns, its sizes too");
+  ok(!(await p.$("#csvList")) && !(await p.$("#rec3From")) && !(await txt(p, "#backupGroup")).includes("表にして書き出す"), "⑧ (taken out) no 表にして書き出す（CSV）");
   // (⑩ 日記 as one book, 日記を1冊に: taken out at the user's call, 2026-12-16, tools/tests/suites/tsuminoplaybook)
   ok(!(await p.$("#journalBook")) && !(await p.$("#journalBookFoot")) && !(await txt(p, "#backupGroup")).includes("日記を1冊に"), "⑩ (taken out) no 日記を1冊に");
   await p.keyboard.press("Escape"); await p.waitForTimeout(600);

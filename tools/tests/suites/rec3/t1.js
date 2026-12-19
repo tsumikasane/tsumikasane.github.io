@@ -95,17 +95,11 @@ const DATA = {
   await putBack(p, kept1);
   meals = await ls(p, "meals"); ex = await ls(p, "expenses");
   ok(meals.length === 8 && ex.some((e) => e.id === "ex1"), "① (put back as it was kept)");
-  // ⑩ a span for 表 (and 日記の本, taken out with 日記を1冊に at the user's call, 2026-12-16)
+  // (⑩ a span for 表 (and 日記の本, taken out with 日記を1冊に, 2026-12-16): taken out with 表にして書き出す（CSV） at the user's
+  // call, 2026-12-19, 「124、125,127をお願い」: no span, no table there)
   await p.click("#backBtn"); await wait(p, 700);
   await p.click("#recSettings"); await wait(p, 600);
-  await p.fill("#rec3From", "2026-11-12"); await p.fill("#rec3To", "2026-11-13"); await p.dispatchEvent("#rec3To", "change"); await wait(p, 300);
-  const csv = await txt(p, "#csvList");
-  ok(csv.includes("家計簿 2 件") && csv.includes("食事 2 件") && csv.includes("日記 1 件") && csv.includes("勉強 1 件") && (await txt(p, "#rec3RangeFoot")).startsWith("11月12日（木）から11月13日（金）まで"), "⑩ counted for the span", { csv, foot: await txt(p, "#rec3RangeFoot") });
-  const [dl] = await Promise.all([p.waitForEvent("download"), p.click('#csvList [data-csv="money"]')]);
-  const lines = fs.readFileSync(await dl.path(), "utf8").replace(/^﻿/, "").trim().split("\r\n");
-  ok(dl.suggestedFilename() === "tsumikasane-kakeibo-2026-11-12_2026-11-13.csv" && lines.length === 3 && lines[1].startsWith("2026-11-12,支出,食費,300") && lines[2].startsWith("2026-11-13,支出,食費,900"), "⑩ the table, the span's rows only", { name: dl.suggestedFilename(), lines });
-  await p.click("#rec3RangeClear"); await wait(p, 300);
-  ok((await txt(p, "#csvList")).includes("家計簿 3 件") && await p.isHidden("#rec3RangeClear"), "⑩ the span taken off: all");
+  ok(!(await p.$("#rec3From")) && !(await p.$("#rec3To")) && !(await p.$("#rec3RangeClear")) && !(await p.$("#csvList")), "⑩ (taken out) no span of days, no table");
   await p.keyboard.press("Escape"); await wait(p, 700);
   // ⑤ ⑥ a day's page: the times, a month and a year before
   await p.locator('#sumCards .sum-open[data-kind="meal"]').click(); await wait(p, 800);

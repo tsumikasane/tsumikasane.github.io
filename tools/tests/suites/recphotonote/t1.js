@@ -1,7 +1,7 @@
 // つみかさね：バックアップと記録の設定の写真とファイル, taken out (the user's call, 2026-12-09: 「つみかさねぺーじのバックアップと
 // 記録の設定の「写真とファイル ・写真とファイルを書き出す ・写真とファイルを読み込む」機能を削除して」; before it, 2026-12-09, the
 // words under its buttons): no heading 写真とファイル, no 写真とファイルを書き出す nor 写真とファイルを読み込む, no count under them,
-// no ask, no ZIP to choose; 表にして書き出す（CSV） right under バックアップ's list, 24px, as バックアップ under カード's list; the
+// no ask, no ZIP to choose; Claudeに送る (表にして書き出す（CSV） till 2026-12-19) right under バックアップ's list, 24px, as バックアップ under カード's list; the
 // words nowhere (in the sheet, nor on the page). The photos and files kept on this device stay where they are (日記's photo
 // and a ToDo's file), 日記's photo under its field as before. Dark and 320 wide: the same, nothing out sideways. No errors;
 // the real notification server never asked. The records are made up
@@ -67,9 +67,9 @@ const look = (p) => p.evaluate(({ GONE, IDS }) => {
     words: GONE.filter((w) => said.includes(w)), side: Math.max(document.documentElement.scrollWidth - innerWidth, sh ? sh.scrollWidth - sh.clientWidth : 0) };
 }, { GONE, IDS });
 // (Claudeに送る: put in before データの削除 at the user's call, 2026-12-12)
-const HEADS = J(["カード", "バックアップ", "表にして書き出す（CSV）", "Claudeに送る", "データの削除"]); // (日記を1冊に: taken out at the user's call, 2026-12-16)
+const HEADS = J(["カード", "バックアップ", "Claudeに送る", "データの削除"]); // (日記を1冊に: taken out at the user's call, 2026-12-16; 表にして書き出す（CSV）, 2026-12-19)
 const bare = (s) => !!s && s.open && J(s.heads) === HEADS && !s.ids.length && !s.zip && s.btns.includes("記録を書き出す") && s.btns.includes("記録を読み込む")
-  && s.next === "H3:表にして書き出す（CSV）" && s.ref >= 20 && s.ref <= 28 && Math.abs(s.gap - s.ref) <= 1 && s.inside && !s.words.length && s.side <= 0;
+  && s.next === "H3:Claudeに送る" && s.ref >= 20 && s.ref <= 28 && Math.abs(s.gap - s.ref) <= 1 && s.inside && !s.words.length && s.side <= 0;
 const KEPT = J({ photos: ["jp1:image/png"], files: ["f1:メモ.pdf"] });
 
 (async () => {
@@ -79,7 +79,7 @@ const KEPT = J({ photos: ["jp1:image/png"], files: ["f1:メモ.pdf"] });
   const p = await device(b);
   await gear(p);
   const s = await look(p);
-  ok(bare(s), "1. no 写真とファイル (heading, 書き出す・読み込む, count, ask, ZIP); 表にして書き出す（CSV） 24px under バックアップ's list, as バックアップ under カード's list", s);
+  ok(bare(s), "1. no 写真とファイル (heading, 書き出す・読み込む, count, ask, ZIP); Claudeに送る 24px under バックアップ's list, as バックアップ under カード's list", s);
   ok(J(await kept(p)) === KEPT, "2. the photo and the file kept on this device, as they were", await kept(p));
   await shut(p);
   await p.goto(URL0 + "#journal"); await p.reload(); await wait(p, 1500);
@@ -92,13 +92,13 @@ const KEPT = J({ photos: ["jp1:image/png"], files: ["f1:メモ.pdf"] });
   // ---- 4. dark: the same
   const d = await device(b, { colorScheme: "dark" });
   await gear(d);
-  ok(bare(await look(d)), "4. dark: no 写真とファイル, 表にして書き出す 24px under バックアップ's list", await look(d));
+  ok(bare(await look(d)), "4. dark: no 写真とファイル, Claudeに送る 24px under バックアップ's list", await look(d));
   ok(!d.errs.length && !d.real.length, "no page errors there, the real notification server never asked", { errs: d.errs, real: d.real });
 
   // ---- 5. 320 wide: the same, nothing out sideways
   const n = await device(b, { viewport: { width: 320, height: 700 } });
   await gear(n);
-  ok(bare(await look(n)), "5. 320 wide: no 写真とファイル, 表にして書き出す 24px under バックアップ's list, nothing out sideways", await look(n));
+  ok(bare(await look(n)), "5. 320 wide: no 写真とファイル, Claudeに送る 24px under バックアップ's list, nothing out sideways", await look(n));
   ok(!n.errs.length && !n.real.length, "no page errors there, the real notification server never asked", { errs: n.errs, real: n.real });
 
   await b.close();

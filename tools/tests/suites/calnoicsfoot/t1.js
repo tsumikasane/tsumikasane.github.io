@@ -57,10 +57,11 @@ const wait = (p, ms) => p.waitForTimeout(ms);
   await p.screenshot({ path: out + "/calnoicsfoot.png" });
   // (5–9: the four buttons, each written out or read in, and the words after that: taken out with them, 2026-12-03)
 
-  // 10. 記録's own words under its 表にして書き出す（CSV）: taken out too at the user's call, 2026-12-09 (recnocsvnote); its list kept
+  // 10. 記録's own words under its 表にして書き出す（CSV）: taken out too at the user's call, 2026-12-09 (recnocsvnote); its list,
+  // kept then, taken out with the whole group at the user's call, 2026-12-19 (「124、125,127をお願い」)
   const rec = await p.evaluate(() => ({ words: [...document.querySelectorAll("p.group-foot")].some((x) => x.textContent.includes("Excel・Numbers・Googleスプレッドシートで開けます。")),
     list: !!document.getElementById("csvList") }));
-  ok(!rec.words && rec.list, "10. 記録's 表にして書き出す（CSV）: its words not there (taken out 2026-12-09), its list kept", rec);
+  ok(!rec.words && !rec.list, "10. 記録's 表にして書き出す（CSV）: its words not there (taken out 2026-12-09), nor its list (2026-12-19)", rec);
   // 11. the plans there, as they were
   const evs = await ls(p, "events");
   ok(EVENTS.every((e) => JSON.stringify(evs.find((x) => x.id === e.id)) === JSON.stringify(e)) && evs.length === EVENTS.length, "11. the plans there kept as they were", evs.map((e) => e.title));
