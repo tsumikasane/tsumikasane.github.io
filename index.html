@@ -9233,12 +9233,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
              ます。隠したタイルのページは、つみかさねタブの記録の一覧からも開けます。」: taken out at the user's call, 2026-12-07,
              tools/REMOVED.md. A tile checked still shows on つみあげる, ≡ dragged still puts them in order, and a hidden tile's
              page still opens from つみかさね's list of records; タイルの出し方 (その2) comes right under the list) -->
-        <!-- 天気's place (the user's call, 2026-11-09): where this device was when it was asked, kept on it alone -->
-        <h3 class="group-head">天気</h3>
-        <ul class="list card">
-          <li class="btn-row"><button type="button" class="row-btn" id="wxHere">現在地で天気を出す</button></li>
-          <li class="btn-row" id="wxForgetRow" hidden><button type="button" class="row-btn danger" id="wxForget">天気の場所を消す</button></li>
-        </ul>
+        <!-- (天気's place, its heading and 現在地で天気を出す／現在地にしなおす・天気の場所を消す: moved to 天気's page's 場所 at
+             the user's call, 2026-12-19, 「128,129,130,131をお願い」, tools/REMOVED.md. 現在地にする there asks as 現在地にしなおす did; 天気の場所を消す under it, as here) -->
         <!-- (the words under 天気, 「天気は Open-Meteo から取ります。場所はこの端末にだけ置き、1km ほどの細かさにして送ります。」:
              taken out at the user's call, 2026-12-07, tools/REMOVED.md. The place is still kept on this device alone and sent
              to about 1 km; Open-Meteo is still named in privacy.html (the words under 天気's page's 場所 naming it: taken
@@ -21616,15 +21612,12 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("span", { class: "wx-p", "aria-hidden": "true" }, `${w.rain}%`));
     }));
   }
-  // the place in the tiles' settings: asked again, or forgotten with the forecast
+  // the place: forgotten with the forecast (天気の場所を消す, on 天気's page's 場所 since the user's call, 2026-12-19, 「128,129,130,131をお願い」; in
+  // the tiles' settings with 現在地で天気を出す／現在地にしなおす before, tools/REMOVED.md)
   function syncWxSettings() {
-    $("wxHere").textContent = wxBusy ? "調べています…" : wxPlace() ? "現在地にしなおす" : "現在地で天気を出す";
-    $("wxHere").disabled = wxBusy;
-    $("wxForgetRow").hidden = !wxPlace();
-    wxPageSync(); // (天気 その1: the page, should it be open)
+    wxPageSync(); // (天気 その1: the page, should it be open; 場所's buttons drawn there, wxMoreSync)
   }
-  $("wxHere").addEventListener("click", wxAsk);
-  $("wxForget").addEventListener("click", () => { lsJsonPut(WX_PLACE, null); lsJsonPut(WX_DATA, null); wxError = ""; syncWxSettings(); renderHome(); tsTilesRender(); flash("天気の場所を消しました"); });
+  function wxForget() { lsJsonPut(WX_PLACE, null); lsJsonPut(WX_DATA, null); wxError = ""; syncWxSettings(); renderHome(); tsTilesRender(); flash("天気の場所を消しました"); }
   // カウントダウン at the calendar's foot, at 週's right (the user's call, 2026-11-27: きょう's tile moved there): the plans
   // marked for it (カレンダー その10 ④: each by its next turn, 中止 left out, the nearest first; 予定を探す's list of them
   // taken out, 2026-12-02),
@@ -24812,7 +24805,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 21:13"; // 742f8ba5 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 21:31"; // 250abd1f (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -48007,7 +48000,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); go(); } }, el("label", { class: "flabel", for: "wxFindIn" }, "名前で探す"),
         el("div", { class: "ffield wx-find-row" }, find, el("button", { type: "button", class: "chip-btn", id: "wxFindGo", onclick: go }, "探す"))),
       el("div", { id: "wxFoundBox" }),
-      el("ul", { class: "list card" }, el("li", { class: "btn-row" }, el("button", { type: "button", class: "row-btn", id: "wxHere2", onclick: wxAsk }, "現在地にする"))));
+      el("ul", { class: "list card" }, el("li", { class: "btn-row" }, el("button", { type: "button", class: "row-btn", id: "wxHere2", onclick: wxAsk }, "現在地にする")),
+        // 天気の場所を消す, with a place (from つみあげる's settings, the user's call, 2026-12-19, 「128,129,130,131をお願い」)
+        el("li", { class: "btn-row", id: "wxForgetRow", hidden: true }, el("button", { type: "button", class: "row-btn danger", id: "wxForget", onclick: () => wxForget() }, "天気の場所を消す"))));
     // (the words under 場所, 「探す名前は国土地理院の地名検索に、場所（1km ほどの細かさ）は天気を調べるために Open-Meteo に、
     // 警報・注意報の市区町村を調べるために国土地理院に送ります。」「登録した場所は、この端末にだけ置きます。」: taken out at the
     // user's call, the words alone, 2026-12-07, tools/REMOVED.md. What goes where, and the places kept on this device alone,
@@ -48047,6 +48042,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren($("wxPlaceList"), rows);
     $("wxFindGo").disabled = wxFinding; $("wxFindGo").textContent = wxFinding ? "探しています…" : "探す";
     $("wxHere2").disabled = wxBusy; $("wxHere2").textContent = wxBusy ? "調べています…" : "現在地にする";
+    $("wxForgetRow").hidden = !place;
     setChildren($("wxFoundBox"), wxFindErr ? el("p", { class: "group-foot" }, wxFindErr)
       : wxFound && wxFound.length ? el("ul", { class: "list card wx-places" }, wxFound.map((p) => el("li", {}, el("span", { class: "wx-pname" }, p.name, p.sub ? el("small", {}, p.sub) : null),
         el("button", { type: "button", class: "chip-btn", onclick: () => wxUse(p) }, "使う"), el("button", { type: "button", class: "chip-btn", onclick: () => { wxKeep(p, p.name); wxUse(p); } }, "登録して使う")))) : null);
@@ -50361,8 +50357,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function h3Mine() {
     return recRemind().kinds.map((k) => {
       const done = recHas(k, todayKey), rts = k === "routine" ? rtItemsOn(todayKey) : null, td = k === "todo" ? tdTodayStats() : null, sl = k === "sleep" ? bodyDays.get(todayKey) : null;
-      // (ルーティーン with no items today: 「完了」, 「きょうはありません」 before, the user's call, 2026-12-10)
-      const note = !done ? "" : td ? "ぜんぶ終えました" : k === "goal" ? "進めました" : rts ? (rts.length ? "ぜんぶできました" : "完了") : k === "money" && mo2ZeroDays().has(todayKey) && !expenses.items.some((e) => e.date === todayKey && !e.fixed) ? "使っていない日" : "記録しました";
+      // (ルーティーン with no items today: 「完了」, 「きょうはありません」 before, the user's call, 2026-12-10. きょうやるToDo,
+      // 目標 and ルーティーン done: 「完了」 too, 「ぜんぶ終えました」「進めました」「ぜんぶできました」 before, the user's call, 2026-12-19, 「128,129,130,131をお願い」)
+      const note = !done ? "" : td || k === "goal" || rts ? "完了" : k === "money" && mo2ZeroDays().has(todayKey) && !expenses.items.some((e) => e.date === todayKey && !e.fixed) ? "使っていない日" : "記録しました";
       // (きょうやるToDo: how far, and 選ぶ while none are picked, else 開く; 目標: 開く; 睡眠: which of the two is still to come)
       const sub = done ? "" : td ? (td.n ? `${td.n} 件中 ${td.done} 件` : "まだ選んでいません") : sl && recHm(sl.bed) ? "起きた時刻がまだです" : sl && recHm(sl.wake) ? "寝た時刻がまだです" : "";
       return { k, name: recKindName(k), done, note, sub, go: td ? (td.n ? "開く" : "選ぶ") : k === "goal" ? "開く" : "記録する", mine: true };
@@ -50572,8 +50569,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // h3line, きょうのタイムライン, in シンプル, 予定とToDo and 記録をしっかり, and their names in their words: on つみかさね's
     // page since the user's call, 2026-12-09)
     ["simple", "シンプル", "ToDo", ["todo"]],
-    ["plan", "予定とToDo", "ToDo・お金", ["todo", "okane"]], // (バイト's tile, 「ToDo・バイト」: in お金's since 2026-12-10) // (countdown: at the calendar's foot, 2026-11-27) // (h4week, これから1週間, and h3now, 次にすること: taken out, 2026-11-27)
-    ["rec", "記録をしっかり", "ダイエット・日記・勉強・ルーティーン・お金・睡眠など", ["todo", "diet", "move", "journal", "study", "routine", "okane", "h4sleep"]], // (家計簿's tile, 「…ルーティーン・家計簿・睡眠など」: in お金's since 2026-12-10) // (きょうの記録: on つみかさね's page, 2026-11-26, and 続けている記録, 2026-11-27; つみかさね's tile taken out, 2026-12-05)
+    // (予定とToDo → ToDoとお金, and 記録をしっかり's every tile named, 「ダイエット・日記・勉強・ルーティーン・お金・睡眠など」 before: the user's call, 2026-12-19, 「128,129,130,131をお願い」)
+    ["plan", "ToDoとお金", "ToDo・お金", ["todo", "okane"]], // (バイト's tile, 「ToDo・バイト」: in お金's since 2026-12-10) // (countdown: at the calendar's foot, 2026-11-27) // (h4week, これから1週間, and h3now, 次にすること: taken out, 2026-11-27)
+    ["rec", "記録をしっかり", "ToDo・日記・勉強・ダイエット・きょうの運動・ルーティーン・お金・睡眠", ["todo", "diet", "move", "journal", "study", "routine", "okane", "h4sleep"]], // (家計簿's tile, 「…ルーティーン・家計簿・睡眠など」: in お金's since 2026-12-10) // (きょうの記録: on つみかさね's page, 2026-11-26, and 続けている記録, 2026-11-27; つみかさね's tile taken out, 2026-12-05)
     ["all", "ぜんぶ", "すべてのタイルを出す", null],
   ];
   const H5_ALWAYS = ["tomorrow"]; // (h5yday, きのうのまとめ: taken out, 2026-12-11; prep and missed, 2026-12-15)
@@ -50622,7 +50620,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("ul", { class: "h3-rows h5-rows" }, l.map((x) => el("li", {}, el("span", { class: "h3-k" }, x.name), el("span", { class: "h3-s" }, fmtShort(x.date)),
           el("button", { type: "button", class: "wx-del h5-del", "aria-label": `「${x.name}」を消す`, onclick: () => { h5SincePut(l.filter((y) => y.id !== x.id)); flash(`「${x.name}」を消しました`, () => h5SincePut(l)); } }, icon("close", 16))))),
         el("form", { class: "h5-add", autocomplete: "off", novalidate: true, onsubmit: (ev) => { ev.preventDefault(); add(); } }, name, date, el("button", { type: "submit", class: "chip-btn h5-add-go h5-plus", "aria-label": "日を足す" }, icon("plus", 20))),
-        el("div", { class: "h3-btns" }, el("button", { type: "button", class: "chip-btn h5-done", onclick: () => { h5SinceEdit = false; tsTilesRender(); } }, "おわる")))); // (on つみかさね's page: tsTilesRender)
+        el("div", { class: "h3-btns" }, el("button", { type: "button", class: "chip-btn h5-done", onclick: () => { h5SinceEdit = false; tsTilesRender(); } }, "完了")))); // (on つみかさね's page: tsTilesRender. 「おわる」 before: the user's call, 2026-12-19, 「128,129,130,131をお願い」)
     }
     // 足す, with none and the form's, a ＋ button as リンク's (the user's call, 2026-12-10: 「あの日からの「足す」の文言を「＋」に
     // 変え、＋ボタンに変更して」; 「足す」 till then); 編集 as before

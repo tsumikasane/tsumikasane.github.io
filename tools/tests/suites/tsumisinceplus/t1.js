@@ -51,7 +51,7 @@ async function device(b, size) {
   t = await tileLook(p);
   const focus = await p.evaluate(() => document.activeElement?.id || "");
   const go = await btnLook(p, ".h5-add-go");
-  ok(t && t.form && focus === "h5SinceName" && !!(await p.$("#h5SinceDate")) && t.text.includes("おわる"), "2. ＋ pressed: the form, the name focused, おわる", { t, focus });
+  ok(t && t.form && focus === "h5SinceName" && !!(await p.$("#h5SinceDate")) && t.text.includes("完了") && !t.text.includes("おわる"), "2. ＋ pressed: the form, the name focused, 完了 (おわる before: the user's call, 2026-12-19, 「128,129,130,131をお願い」)", { t, focus });
   ok(plusOk(go) && go.type === "submit" && !t.text.includes("足す"), "2. the form's 足す a ＋ button too, no 「足す」 words", { go, text: t && t.text });
 
   // 3. the form's ＋ puts one in; a return in the name too
@@ -71,14 +71,14 @@ async function device(b, size) {
   t = await tileLook(p);
   ok(t && JSON.stringify(t.rows) === '["はじめた日","引っ越し","入学"]' && f1 === "h5SinceName", "4. no name, a day to come: not put in", { rows: t && t.rows, f1 });
 
-  // 5. おわる: the days, and 編集 in words as before; kept as before
+  // 5. 完了 (おわる before 2026-12-19): the days, and 編集 in words as before; kept as before
   await p.click(`${TILE} .h5-done`); await wait(p, 600);
   t = await tileLook(p); g = await btnLook(p, ".h5-edit-btn");
-  ok(t && JSON.stringify(t.rows) === '["はじめた日","引っ越し","入学"]' && t.text.includes("126日") && t.edit === "編集" && g && !g.cls.includes("h5-plus") && !g.plus && !t.form, "5. おわる: the days and 編集 (words) as before", { t, g });
+  ok(t && JSON.stringify(t.rows) === '["はじめた日","引っ越し","入学"]' && t.text.includes("126日") && t.edit === "編集" && g && !g.cls.includes("h5-plus") && !g.plus && !t.form, "5. 完了: the days and 編集 (words) as before", { t, g });
   const kept = ((await ls(p, "settings")).find((x) => x.id === "h5since") || {}).items || [];
   ok(JSON.stringify(kept.map((x) => [x.name, x.date])) === JSON.stringify([["はじめた日", "2026-08-06"], ["引っ越し", "2025-04-01"], ["入学", "2025-04-07"]]) && kept.every((x) => x.id), "5. kept as before", kept);
 
-  // 6. 編集: its form's 足す the ＋ too; おわる
+  // 6. 編集: its form's 足す the ＋ too; 完了
   await p.click(`${TILE} .h5-edit-btn`); await wait(p, 400);
   ok(plusOk(await btnLook(p, ".h5-add-go")) && !(await tileLook(p)).text.includes("足す"), "6. 編集's form: ＋", await btnLook(p, ".h5-add-go"));
   await p.click(`${TILE} .h5-done`); await wait(p, 600);

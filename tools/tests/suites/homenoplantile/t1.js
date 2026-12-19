@@ -83,8 +83,8 @@ async function device(b, hm) {
   ok(gear.list.length > 5 && !gear.list.some((x) => x[0] === "calendar" || x[1] === "きょうの予定") && !gear.list.some((x) => x[0] === "h3line" || x[0] === "weather")
     && gear.list.some((x) => x[0] === "goal" && x[2] === "false") && gear.list.some((x) => x[0] === "todo" && x[2] === "true"),
     "5. the gear's list of tiles: no きょうの予定 (目標 not checked; きょうのタイムライン and 天気 on つみかさね's page since 2026-12-09)", gear.list);
-  ok(JSON.stringify(gear.sets) === JSON.stringify([["simple", "シンプル", "ToDo"], ["plan", "予定とToDo", "ToDo・お金"], ["rec", "記録をしっかり", "ダイエット・日記・勉強・ルーティーン・お金・睡眠など"], ["all", "ぜんぶ", "すべてのタイルを出す"]])
-    && !gear.text.includes("きょうの予定"), "6. タイルの見本: シンプル 「ToDo」, 予定とToDo 「ToDo・お金」 (天気 and きょうのタイムライン on つみかさね's page since 2026-12-09; お金 since 2026-12-10); no きょうの予定 in the gear's tiles", gear.sets);
+  ok(JSON.stringify(gear.sets) === JSON.stringify([["simple", "シンプル", "ToDo"], ["plan", "ToDoとお金", "ToDo・お金"], ["rec", "記録をしっかり", "ToDo・日記・勉強・ダイエット・きょうの運動・ルーティーン・お金・睡眠"], ["all", "ぜんぶ", "すべてのタイルを出す"]])
+    && !gear.text.includes("きょうの予定"), "6. タイルの見本: シンプル 「ToDo」, ToDoとお金 「ToDo・お金」 (予定とToDo before 2026-12-19), 記録をしっかり 「ToDo・日記・…・睡眠」 (天気 and きょうのタイムライン on つみかさね's page since 2026-12-09; お金 since 2026-12-10); no きょうの予定 in the gear's tiles", gear.sets);
   await p.screenshot({ path: out + "/homenoplantile-gear.png" });
 
   // 7–8. シンプル: ToDo alone (天気 and きょうのタイムライン, put in 2026-12-03, on つみかさね's page since 2026-12-09); ぜんぶ:

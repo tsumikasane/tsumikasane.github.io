@@ -91,13 +91,13 @@ async function device(b, size) {
   ok(t && !t.form && JSON.stringify(t.links) === '["時刻表"]' && t.edit === "編集", "5. キャンセル: 時刻表 kept, 大学 gone (as before)", t);
   ok(JSON.stringify(await saved(p)) === JSON.stringify([["時刻表", "https://example.com/timetable"]]), "5. saved so", await saved(p));
 
-  // 6. あの日から (つみかさね's page): its 「おわる」 as it was
+  // 6. あの日から (つみかさね's page): its 「完了」 (「おわる」 before: the user's call, 2026-12-19, 「128,129,130,131をお願い」)
   await p.click('.menu button[data-tab="tsumi"]'); await wait(p, 700);
   await p.click('.tile[data-tile="h5since"] .h5-edit-btn'); await wait(p, 400);
   const since = await p.evaluate(() => document.querySelector('.tile[data-tile="h5since"] .h5-done')?.textContent ?? null);
-  ok(since === "おわる", "6. あの日から: 「おわる」 as it was", since);
+  ok(since === "完了", "6. あの日から: 「完了」 (「おわる」 before 2026-12-19)", since);
   await p.click('.tile[data-tile="h5since"] .h5-done'); await wait(p, 400);
-  ok(!(await p.$('.tile[data-tile="h5since"] form')), "6. あの日から: おわる shuts its form as before");
+  ok(!(await p.$('.tile[data-tile="h5since"] form')), "6. あの日から: 完了 shuts its form as おわる did");
   await p.click('.menu button[data-tab="home"]'); await wait(p, 700);
   ok(!p.errs.length && !p.real.length && !p.sites.length, "6. no page errors, the real notification server never asked, no site opened", { errs: p.errs, real: p.real, sites: p.sites });
 

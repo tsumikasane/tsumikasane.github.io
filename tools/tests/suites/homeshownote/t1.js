@@ -49,7 +49,9 @@ async function look(p) {
   }, GONE);
 }
 const bare = (s) => !!s && J(s.kids) === J(["H3", "FORM"]) && s.head === "タイルの出し方" && J(s.rows) === J(["済んだタイル", "夜のタイル"]) && !s.words.length
-  && s.next === "タイルの見本" && s.gap >= 20 && s.gap <= 28 && s.wx === "天気" && Math.abs(s.gap - s.gapWx) <= 1 && !s.listFoot;
+  // (天気 under タイルの見本, and its 24px the measure: moved to 天気's page's 場所 at the user's call, 2026-12-19, 「128,129,130,131をお願い」;
+  // nothing comes under タイルの見本 now, and its 20–28px kept)
+  && s.next === "タイルの見本" && s.gap >= 20 && s.gap <= 28 && s.wx === null && !s.listFoot;
 const home = (p) => p.evaluate((P) => JSON.parse(localStorage.getItem(P + "settings") || "[]").find((x) => x.id === "home") || {}, P);
 const gear = async (p) => { await p.click("#homeSettings"); await wait(p, 700); await p.locator("#h2Set").scrollIntoViewIfNeeded(); await wait(p, 300); };
 const shut = async (p) => { await p.locator("#sheetDone").click(); await wait(p, 600); };
@@ -68,7 +70,7 @@ async function mark(p, k) {
   const p = await device(b);
   await gear(p);
   let s = await look(p);
-  ok(bare(s), "1. タイルの出し方: 済んだタイル・夜のタイル (きょうの準備's hours taken out with its tile, 2026-12-15), nothing under them (no 「日記を書いた、…隠したりできます。」); タイルの見本 24px under, as 天気; nothing under つみあげるのタイル's list", s);
+  ok(bare(s), "1. タイルの出し方: 済んだタイル・夜のタイル (きょうの準備's hours taken out with its tile, 2026-12-15), nothing under them (no 「日記を書いた、…隠したりできます。」); タイルの見本 24px under (no 天気 after it, moved to 天気's page 2026-12-19); nothing under つみあげるのタイル's list", s);
   ok(!!s && s.side <= 0, "1. no sideways scroll", s && s.side);
 
   // 2. 夜のタイル 21:00: kept, as before

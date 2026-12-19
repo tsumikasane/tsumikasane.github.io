@@ -75,12 +75,13 @@ function forecast() {
   await p.reload(); await p.waitForTimeout(800);
   wx = await tileText(p, "weather");
   ok(!wx.includes("エアロバイク"), "⑦ the run done: no note about it: " + wx);
-  // the settings: 現在地にしなおす, 天気の場所を消す (in つみあげる's gear)
-  await p.click('.menu button[data-tab="home"]'); await p.waitForTimeout(600);
-  await p.locator("#homeSettings").click(); await p.waitForTimeout(500);
-  const st = await p.evaluate(() => ({ here: wxHere.textContent, forget: !wxForgetRow.hidden }));
-  ok(st.here === "現在地にしなおす" && st.forget, "⑦ in the tiles' settings", st);
-  await p.locator("#wxForget").click(); await p.waitForTimeout(400);
+  // 天気の場所を消す: on 天気's page's 場所, under 現在地にする (in つみあげる's gear with 現在地にしなおす before; moved at the
+  // user's call, 2026-12-19, 「128,129,130,131をお願い」)
+  await toTile(p, "weather");
+  await p.click('#tsTiles > .tile[data-tile="weather"] .tile-head'); await p.waitForTimeout(1000);
+  const st = await p.evaluate(() => ({ here2: document.getElementById("wxHere2")?.textContent ?? null, forget: !!document.getElementById("wxForgetRow") && !document.getElementById("wxForgetRow").hidden, gearHere: !!document.getElementById("wxHere") }));
+  ok(st.here2 === "現在地にする" && st.forget && !st.gearHere, "⑦ on 天気's page: 現在地にする, 天気の場所を消す (none in the gear)", st);
+  await p.locator("#wxForget").scrollIntoViewIfNeeded(); await p.locator("#wxForget").click(); await p.waitForTimeout(400);
   await p.locator("#sheetDone").click(); await p.waitForTimeout(500);
   wx = await tileText(p, "weather");
   ok(wx.includes("天気を出す") && !(await p.evaluate((P) => localStorage.getItem(P + "wxPlace"), P)), "⑦ forgotten: " + wx);

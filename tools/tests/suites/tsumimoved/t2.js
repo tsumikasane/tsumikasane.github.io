@@ -61,14 +61,14 @@ const empty = (p) => p.evaluate(() => {
   const all = await allTiles(p), gr = await gear(p);
   ok(all.length >= 5 && KEYS.every((k) => !all.includes(k)), "1. つみあげる: 天気・きょうのタイムライン・メモ・リンク on neither まだ nor 完了", all);
   ok(gr.keys.length >= 5 && gr.keys.includes("todo") && gr.keys.includes("okane") && KEYS.every((k) => !gr.keys.includes(k)) && !gr.named.length, "2. the gear's つみあげるのタイル: none of the four", gr);
-  ok(J(gr.sets) === J(["シンプルToDo", "予定とToDoToDo・お金", "記録をしっかりダイエット・日記・勉強・ルーティーン・お金・睡眠など", "ぜんぶすべてのタイルを出す"]), "3. タイルの見本: シンプル ToDo, 予定とToDo ToDo・お金 (天気 and きょうのタイムライン gone from their words; お金 since 2026-12-10)", gr.sets);
+  ok(J(gr.sets) === J(["シンプルToDo", "ToDoとお金ToDo・お金", "記録をしっかりToDo・日記・勉強・ダイエット・きょうの運動・ルーティーン・お金・睡眠", "ぜんぶすべてのタイルを出す"]), "3. タイルの見本: シンプル ToDo, ToDoとお金 ToDo・お金 (予定とToDo before 2026-12-19) (天気 and きょうのタイムライン gone from their words; お金 since 2026-12-10)", gr.sets);
   await shut(p);
 
   // ---- 4–6. the sets pressed: none of the four comes back
   const simple = await set(p, "simple");
   ok(simple.includes("todo") && simple.every((k) => k === "todo" || ALWAYS.includes(k)), "4. シンプル: ToDo (and those that come when they have something to say)", simple);
   const plan = await set(p, "plan");
-  ok(plan.includes("todo") && plan.every((k) => ["todo", "okane", ...ALWAYS].includes(k)), "5. 予定とToDo: ToDo and お金", plan);
+  ok(plan.includes("todo") && plan.every((k) => ["todo", "okane", ...ALWAYS].includes(k)), "5. ToDoとお金 (予定とToDo before 2026-12-19): ToDo and お金", plan);
   const every = await set(p, "all");
   ok(every.length >= 8 && every.includes("todo") && every.includes("okane") && every.includes("h4sleep") && KEYS.every((k) => !every.includes(k)), "6. ぜんぶ: every tile back, the four not among them", every);
   await tab(p, "tsumi");

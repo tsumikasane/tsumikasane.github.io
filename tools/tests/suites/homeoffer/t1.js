@@ -70,8 +70,8 @@ const shut = async (p) => { await p.click("#sheetCancel").catch(() => {}); await
   // ---- 6–10. the gear's タイルの見本
   await q.click("#homeSettings"); await wait(q, 700);
   const sets = await q.evaluate(() => [...document.querySelectorAll("#h5Set [data-set]")].map((x) => [x.dataset.set, x.querySelector(".h5-set-name")?.firstChild?.textContent ?? "", x.querySelector("small")?.textContent ?? ""]));
-  ok(JSON.stringify(sets) === JSON.stringify([["simple", "シンプル", "ToDo"], ["plan", "予定とToDo", "ToDo・お金"], ["rec", "記録をしっかり", "ダイエット・日記・勉強・ルーティーン・お金・睡眠など"], ["all", "ぜんぶ", "すべてのタイルを出す"]]),
-    "6. タイルの見本: シンプル 「ToDo」 and 予定とToDo 「ToDo・お金」 (天気 and きょうのタイムライン on つみかさね's page since 2026-12-09; お金 since 2026-12-10), the others as before", sets);
+  ok(JSON.stringify(sets) === JSON.stringify([["simple", "シンプル", "ToDo"], ["plan", "ToDoとお金", "ToDo・お金"], ["rec", "記録をしっかり", "ToDo・日記・勉強・ダイエット・きょうの運動・ルーティーン・お金・睡眠"], ["all", "ぜんぶ", "すべてのタイルを出す"]]),
+    "6. タイルの見本: シンプル 「ToDo」 and ToDoとお金 「ToDo・お金」 (予定とToDo before 2026-12-19), 記録をしっかり 「ToDo・日記・…・睡眠」 (天気 and きょうのタイムライン on つみかさね's page since 2026-12-09; お金 since 2026-12-10), the others as before", sets);
   ok(!(await wide(q)), "6. the gear: no sideways scroll");
   await q.locator("#h5Set").scrollIntoViewIfNeeded();
   await q.screenshot({ path: out + "/homeoffer-sets.png" });

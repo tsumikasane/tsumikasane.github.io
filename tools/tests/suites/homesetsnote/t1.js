@@ -14,7 +14,7 @@ const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undef
 const J = JSON.stringify;
 const wait = (p, ms) => p.waitForTimeout(ms);
 const GONE = ["押すと、その見本のタイルだけを出します。", "出したあとで、上の一覧から1つずつ選びなおせます。", "タイルを長押しすると、名前と数字だけに「たたむ」こともできます。"];
-const SETS = ["シンプル", "予定とToDo", "記録をしっかり", "ぜんぶ"];
+const SETS = ["シンプル", "ToDoとお金", "記録をしっかり", "ぜんぶ"]; // (ToDoとお金: 予定とToDo before 2026-12-19, the user's call 「128,129,130,131をお願い」)
 async function device(b, o = {}) {
   const p = await phone(b, at("10:00"), { deviceScaleFactor: 1, ...o });
   p.real = [];

@@ -46,7 +46,7 @@ const reload = async (p) => { await p.reload(); await p.waitForTimeout(800); };
   await p.evaluate(({ P, day }) => { const s = JSON.parse(localStorage.getItem(P + "settings")); s.push({ id: "moZero", days: [day], updatedAt: 1 }); localStorage.setItem(P + "settings", JSON.stringify(s)); }, { P, day });
   await p.goto(URL0 + "#home"); await reload(p);
   r = await rows(p);
-  ok(r.every((x) => x.ok) && r.find((x) => x.k === "routine").note === "ぜんぶできました" && r.find((x) => x.k === "money").note === "使っていない日" && (await big(p)) === "7/7", "all in: ぜんぶできました, 使っていない日, 7 / 7", r);
+  ok(r.every((x) => x.ok) && r.find((x) => x.k === "routine").note === "完了" && r.find((x) => x.k === "money").note === "使っていない日" && (await big(p)) === "7/7", "all in: 完了 (ぜんぶできました before 2026-12-19), 使っていない日, 7 / 7", r);
   ok((await p.evaluate(() => document.querySelector('[data-tile="h3recs"] .sub')?.textContent)) === "きょうの記録はぜんぶ済みました", "all in: said");
   // no ルーティーン asked of today: 「完了」 (「きょうはありません」 before, the user's call, 2026-12-10)
   await put(p, "routines", []); await put(p, "routineDays", []);
@@ -85,7 +85,7 @@ const reload = async (p) => { await p.reload(); await p.waitForTimeout(800); };
   ok(await p.evaluate(() => location.hash === "#todo" && document.getElementById("sec-todo")?.classList.contains("td-focus")), "開く: ToDo, きょうやるだけ表示");
   await p.evaluate(({ P }) => { const k = P + "todos", l = JSON.parse(localStorage.getItem(k)); l.forEach((t) => { t.done = true; t.doneAt = Date.now(); }); localStorage.setItem(k, JSON.stringify(l)); }, { P });
   await p.goto(URL0 + "#home"); await reload(p);
-  ok((await rows(p)).find((x) => x.k === "todo")?.note === "ぜんぶ終えました", "all done: checked, ぜんぶ終えました");
+  ok((await rows(p)).find((x) => x.k === "todo")?.note === "完了", "all done: checked, 完了 (ぜんぶ終えました before 2026-12-19)");
   await p.evaluate(({ P }) => { const k = P + "todos", l = JSON.parse(localStorage.getItem(k)); l.forEach((t) => { t.today = "2026-11-22"; t.done = false; delete t.doneAt; }); localStorage.setItem(k, JSON.stringify(l)); }, { P });
   await reload(p); await toTs(p);
   ok((await p.evaluate(() => document.querySelector('li[data-k="todo"] .h3-check-w small')?.textContent)) === "まだ選んでいません" && (await p.evaluate(() => document.querySelector('.h3-check-go[data-k="todo"]')?.textContent)) === "選ぶ", "none picked today: 選ぶ");
@@ -123,7 +123,7 @@ const reload = async (p) => { await p.reload(); await p.waitForTimeout(800); };
   await put(p, "bodyDays", [{ id: day, date: day, bed: "23:30", wake: "07:00", createdAt: T - 864e5 }]);
   await p.goto(URL0 + "#home"); await reload(p);
   r = await rows(p);
-  ok(r.find((x) => x.k === "goal")?.note === "進めました" && r.find((x) => x.k === "sleep")?.note === "記録しました", "in: 進めました, 記録しました", r);
+  ok(r.find((x) => x.k === "goal")?.note === "完了" && r.find((x) => x.k === "sleep")?.note === "記録しました", "in: 完了 (進めました before 2026-12-19), 記録しました", r);
   // not in use lately: not put in
   await seed(p, { settings: [{ id: "recRemind", on: true, kinds: ["journal"], times: ["21:00"], updatedAt: 1 }], goals: G([{ t: "単語", d: true, at: Date.parse("2026-10-01T09:00:00+09:00") }]),
     bodyDays: [{ id: "2026-10-01", date: "2026-10-01", bed: "23:00", wake: "07:00", createdAt: T }] }, "home");

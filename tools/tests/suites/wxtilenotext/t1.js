@@ -71,10 +71,10 @@ const alone = (s) => !!s && s.text === "天気 天気を出す" && s.subs === 0 
   ok(!!s && s.text.startsWith("天気 雨 18° / 9° 降水確率 80%") && !s.page && p.asked.length >= 1, "3. 天気を出す: きょうの天気 (雨 18° / 9° 降水確率 80%)", { text: s && s.text, asked: p.asked.length });
   ok(!!kept && kept.lat === 35.68 && kept.lon === 139.77, "3. the place kept on this device", kept);
 
-  // 4. タイルの設定's 天気の場所を消す: the button alone again
-  await p.click('.menu button[data-tab="home"]'); await wait(p, 700); // (the gear: つみあげる's; 天気's tile looked at on つみかさね's page above)
-  await p.locator("#homeSettings").click(); await wait(p, 500);
-  await p.locator("#wxForget").click(); await wait(p, 400);
+  // 4. 天気の場所を消す (on 天気's page's 場所 since 2026-12-19, the user's call 「128,129,130,131をお願い」; in タイルの設定
+  // before): the button alone again
+  await p.click('#tsTiles > .tile[data-tile="weather"] .tile-head'); await wait(p, 1200);
+  await p.locator("#wxForget").scrollIntoViewIfNeeded(); await p.locator("#wxForget").click(); await wait(p, 400);
   await p.locator("#sheetDone").click(); await wait(p, 600);
   s = await look(p);
   const gone = await p.evaluate((P) => localStorage.getItem(P + "wxPlace"), P);
