@@ -4,6 +4,8 @@
 // いたら、何件残っているかをお知らせします。」 taken out: off, not there, the foot hidden. Kept: お知らせ and 時刻 (turned on,
 // kept); on with the notifications not set up, what to do; on with this device getting them, 「毎晩 21:00 に、まだ残っている
 // ToDoがあれば、この端末に届きます。ぜんぶ終わっていれば届きません。」. The notification server here one of the test's own; no errors
+// 2026-12-19 (the user's call, 「116,117をお願い」): what to do when the notifications can't come here taken out too (tools/REMOVED.md):
+// the line under it hidden then as well, no words
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -28,7 +30,7 @@ const foot = (p) => p.evaluate(() => { const f = document.getElementById("tdEven
   await p.click("#tdEveningOn"); await p.waitForTimeout(500);
   f = await foot(p);
   const se = (await ls(p, "settings")).find((x) => x.id === "tdEvening");
-  ok(se?.on === true && f && !f.hidden && f.text.length > 0 && !GONE.test(f.text), "3. turned on (kept); with the notifications not set up here, what to do said", { se, f });
+  ok(se?.on === true && f && f.hidden && f.text === "", "3. turned on (kept); with the notifications not set up here, no words either (what to do taken out, 2026-12-19), the foot hidden", { se, f });
   ok(!p.errs.length, "no page errors", p.errs);
   // ---- this device getting them (the server one of the test's own): on, its own words kept
   const r = await phone(b, new Date(`${DAY}T12:00:00+09:00`), { deviceScaleFactor: 1 });

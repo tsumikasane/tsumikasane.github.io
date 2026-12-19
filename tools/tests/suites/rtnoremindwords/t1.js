@@ -3,6 +3,8 @@
 // follows at an ordinary distance); お知らせ's switch and 時刻 kept, and it still turns on and off with the account; once
 // on, the line under it (when it comes, or what the notifications need) still shows. After a reload,
 // 320 wide and dark the same; no errors; the real notification server never asked
+// 2026-12-19 (the user's call, 「116,117をお願い」): what to do when the notifications can't come here taken out too (tools/REMOVED.md):
+// the line under it hidden then as well, no words
 const { chromium } = require("playwright");
 const { at, phone, seed, P } = require("./lib");
 let fails = 0;
@@ -38,8 +40,8 @@ const look = (p) => p.evaluate(() => {
 // off: the words gone and the line hidden; お知らせ (switch and 時刻) kept; 週のまとめ next, at an ordinary distance
 const goodOff = (g) => !WORDS.test(g.text) && g.foot === null && g.switch && g.time && g.head === "お知らせ,時刻"
   && g.next && g.next.id === "rt3WeekForm" && g.next.gap >= 0 && g.next.gap <= 40 && !g.empty.length && !g.wide;
-// on: the line under it shows words of its own (not the ones taken out)
-const goodOn = (g) => !WORDS.test(g.text) && !!g.foot && g.switch && g.time && g.next && g.next.id === "rtRemindFoot" && !g.empty.length && !g.wide;
+// on: nothing under it either (what to do when the notifications can't come here taken out, 2026-12-19), the line hidden, as off
+const goodOn = (g) => goodOff(g);
 const gear = async (p) => { await p.click("#rtSettings"); await wait(p, 500); await p.locator("#rtRemindForm").scrollIntoViewIfNeeded(); await wait(p, 200); return look(p); };
 const shut = async (p) => { await p.keyboard.press("Escape"); await wait(p, 400); };
 
@@ -53,7 +55,7 @@ const shut = async (p) => { await p.keyboard.press("Escape"); await wait(p, 400)
   // 2. on: kept with the account, and the line under it shows (other words)
   await p.locator("#rtRemindOn").click(); await wait(p, 600);
   const g2 = await look(p);
-  ok((await remindOn(p)) && goodOn(g2), "2. turned on: kept with the account; the line under it shows, not the words taken out", g2);
+  ok((await remindOn(p)) && goodOn(g2), "2. turned on: kept with the account; nothing under it either (2026-12-19), the line hidden", g2);
   // 3. off again: the line hidden again
   await p.locator("#rtRemindOn").click(); await wait(p, 600);
   const g3 = await look(p);
@@ -70,7 +72,7 @@ const shut = async (p) => { await p.keyboard.press("Escape"); await wait(p, 400)
   // 5. on from before, 320 wide, dark: the line under it shows (not the words taken out); off again leaves no gap
   const q = await device(b, [{ id: "rtRemind", on: true, at: "21:00", updatedAt: T("2026-12-01") }], { viewport: { width: 320, height: 640 }, colorScheme: "dark" });
   const g5 = await gear(q);
-  ok(goodOn(g5), "5. 320 wide, dark, on from before: the line under it shows, not the words taken out; no sideways scroll", g5);
+  ok(goodOn(g5), "5. 320 wide, dark, on from before: nothing under it either (2026-12-19), the line hidden; no sideways scroll", g5);
   await q.locator("#rtRemindOn").click(); await wait(q, 600);
   const g6 = await look(q);
   ok(goodOff(g6), "5. turned off: no words, no gap", g6);

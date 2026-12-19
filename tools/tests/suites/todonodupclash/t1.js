@@ -4,6 +4,8 @@
 // ⑶ in the gear, 朝のまとめ・夜・前の晩のまとめ on with this device getting them: 「毎朝／毎晩 ○:○○ に、…この端末に届きます。…」.
 // Kept: the ToDos and plan as they were, the お知らせ switches and times, and what to do when the notifications are not set up.
 // No sideways scroll at 320 wide in the dark; no errors; the real notification server never asked. Made-up values only
+// 2026-12-19 (the user's call, 「116,117をお願い」): what to do when the notifications can't come here taken out too (tools/REMOVED.md):
+// the line under it hidden then as well, no words
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -70,11 +72,11 @@ async function gear(p, on) {
   ok(st.find((x) => x.id === "tdMorning")?.on === true && st.find((x) => x.id === "tdEvening")?.on === true && st.find((x) => x.id === "td20")?.eve?.on === true, "7. the settings as they were");
   ok(!p.errs.length, "no page errors", p.errs);
   ok(!p.real.length, "the real notification server never asked", p.real);
-  // 8. the notifications not set up here: what to do still said under each
+  // 8. the notifications not set up here: no words under any either (what to do taken out, 2026-12-19)
   const q = await open(b, { granted: false });
   await gear(q, false);
   f = await feet(q);
-  ok(f.every((x) => !x.hidden && x.text.length > 0 && !x.text.startsWith("毎") && !GONE.test(x.text)), "8. not set up here: what to do still said under each", f);
+  ok(f.every((x) => x.hidden && x.text === ""), "8. not set up here: no words under any either (what to do taken out, 2026-12-19), the feet hidden", f);
   ok(!q.errs.length && !q.real.length, "no page errors, no real server (not set up)", { errs: q.errs, real: q.real });
   // 9. 320 wide in the dark: no sideways scroll on the list or the gear
   const d = await open(b, { dark: true, w: 320 });

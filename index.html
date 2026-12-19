@@ -8831,7 +8831,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
              Firebase の両方にあります。」 (the line hidden then: renderBackup); 「この端末で使っている量：○ MB（ブラウザの上限はおよそ
              5 MB）」 (the line left only to say a kind was moved to the bigger storage, or that it is near full: renderUsage); and
              「アプリの版：…」 (the line gone; APP_VERSION kept for tools/make-test.py) -->
-        <p class="group-foot" id="storeNote"></p>
+        <p class="group-foot" id="storeNote" hidden></p>
         <p class="group-foot usage-line" id="usageLine" hidden></p>
         <p class="group-foot policy-link"><a href="./privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a></p>
         <input type="file" id="importFile" accept=".json,application/json" hidden>
@@ -15221,9 +15221,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const foot = $("rtRemindFoot");
     foot.textContent = !r.on ? "" // (the words while off, 「決めた時刻になっても、まだの項目があれば、通知でお知らせします。」: taken out, 2026-12-12)
       // (the words while on, 「毎日 ○:○○ になっても、まだの項目があれば、この端末に届きます。ぜんぶできた日と、お休みの日は届きません。」:
-      // taken out at the user's call, 2026-12-19, 「101,102、103をお願い」, tools/REMOVED.md; what to do when they can't come, kept)
-      : st === "on" ? ""
-      : pushWords(st).replace("通知アラーム", "お知らせ");
+      // taken out at the user's call, 2026-12-19, 「101,102、103をお願い」, tools/REMOVED.md; and what to do when they can't come here — 「お知らせを届けるには、この端末で通知を受け取れるようにしてください。」「通知が許可されていません。…」「このブラウザでは通知を受け取れません。」 and the like: taken out at the user's call, 2026-12-19, 「116,117をお願い」, tools/REMOVED.md)
+      : "";
     foot.hidden = !foot.textContent; // (nothing to say: no gap left)
   }
   $("rtRemindOn").addEventListener("change", (ev) => {
@@ -21197,7 +21196,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // 2026-11-30, tools/REMOVED.md; off: 「毎朝、その日の予定とバイトを1つの通知でお知らせします。予定がない日は届きません。」:
     // taken out at the user's call, 2026-12-09, tools/REMOVED.md, the words alone; the foot hidden then. On with this device
     // not getting them, what to do still said)
-    const mornWords = r.on && st !== "on" ? pushWords(st).replace("通知アラーム", "お知らせ") : "";
+    const mornWords = ""; // (what to do when they can't come here: taken out at the user's call, 2026-12-19, 「116,117をお願い」, tools/REMOVED.md)
     $("calMorningFoot").textContent = mornWords; $("calMorningFoot").hidden = !mornWords;
   }
   function saveCalMorning(patch) { act(() => settings.set(CAL_MORNING_ID, { ...calMorning(), ...patch, updatedAt: Date.now() })); renderCalMorning(); }
@@ -23476,9 +23475,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // user's call, 2026-12-09, tools/REMOVED.md: nothing there then, the line hidden; the notifications are as before)
     // (on with none picked, 「毎日記録するものを選んでください。」: taken out at the user's call, 2026-12-15, tools/REMOVED.md:
     // nothing there then, the line hidden)
-    const foot = !r.on || !r.kinds.length ? ""
-      : st === "on" ? ""
-      : pushWords(st).replace("通知アラーム", "お知らせ");
+    const foot = ""; // (what to do when they can't come here: taken out at the user's call, 2026-12-19, 「116,117をお願い」, tools/REMOVED.md)
     $("recRemindFoot").textContent = foot;
     $("recRemindFoot").hidden = !foot;
   }
@@ -24699,14 +24696,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // the backup line on 記録 and the reminder on the home page
   // the browser is asked to keep this site's storage even when the device runs low on space: storage not marked
   // persistent may be cleared then, as on 2026-10-26. It may say no, so the daily copies and the exports stay the real
-  // safeguard; when it says yes, the backup note says so
-  let storageKept = false;
+  // safeguard (what the backup note said of it, 「ブラウザには、記録を消さないよう頼んであります。」: taken out at the user's
+  // call, 2026-12-19, tools/REMOVED.md; the asking kept)
   async function askPersist() {
     try {
       if (!navigator.storage?.persist) return;
-      storageKept = (await navigator.storage.persisted()) || (await navigator.storage.persist());
-    } catch { storageKept = false; }
-    renderBackup();
+      if (!(await navigator.storage.persisted())) await navigator.storage.persist();
+    } catch {}
   }
   // records written or changed since the records were last written out, by their own times (the ones from before
   // records had times aren't counted)
@@ -24733,13 +24729,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ? `最後に書き出した日：${fmtMDW(ymd(new Date(last)))}` + (days ? `（${days} 日前）` : "（きょう）") + (added ? `。そのあと記録が ${fmtN(added)} 件ふえています` : "")
       : "");
     $("backupLast").classList.toggle("due", due && enough);
-    // short (the user's call): where the records are, that they can go, and what a written-out file is for. Signed in to
-    // 同期, nothing, the line hidden (「記録はこの端末と、同期先の Firebase の両方にあります。」 taken out at the user's call, 2026-12-09)
-    const where = canStoreLocal && syncUser && syncState.uid ? ""
-      : canStoreLocal
-      ? "記録はこの端末のブラウザにだけあります。書き出したファイルを iCloud Drive などに置いておけば、消えても読み込んで戻せて、別の端末へも移せます。"
-        + (storageKept ? "ブラウザには、記録を消さないよう頼んであります。" : "")
-      : "この画面では記録が保存されません。";
+    // where the records are: signed in to 同期, 「記録はこの端末と、同期先の Firebase の両方にあります。」 (taken out at the user's
+    // call, 2026-12-09), and not, 「記録はこの端末のブラウザにだけあります。書き出したファイルを iCloud Drive などに置いておけば、
+    // …」 with 「ブラウザには、記録を消さないよう頼んであります。」 (2026-12-19, 「116,117をお願い」), both tools/REMOVED.md: nothing
+    // then, the line hidden. Where nothing can be kept, still said
+    const where = canStoreLocal ? "" : "この画面では記録が保存されません。";
     $("storeNote").textContent = where;
     $("storeNote").hidden = !where;
     const snoozed = b.snoozeUntil && b.snoozeUntil > todayKey;
@@ -24835,7 +24829,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 17:16"; // e554641b (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 17:37"; // 252f46e1 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -26150,7 +26144,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const st = pushState();
     // (this device getting them: 「時刻のないToDoのお知らせ（返事待ち・期限まで毎日など）は、その日の 09:00 に届きます。」: taken out at
     // the user's call, 2026-11-30, tools/REMOVED.md; the foot hidden then)
-    const remindWords = st === "on" ? "" : pushWords(st).replace("通知アラーム", "お知らせ");
+    const remindWords = ""; // (what to do when they can't come here — 「お知らせを届けるには、この端末で通知を受け取れるようにしてください。」「通知が許可されていません。…」「このブラウザでは通知を受け取れません。」 and the like: taken out at the user's call, 2026-12-19, 「116,117をお願い」, tools/REMOVED.md)
     $("tdRemindFoot").textContent = remindWords; $("tdRemindFoot").hidden = !remindWords;
     // (いつものセット's rows: taken out with it, 2026-12-03)
     if (todoEleven) renderTd11Settings(); // (その11 ③⑩②)
@@ -31200,7 +31194,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // (off: 「毎朝、その日までの期限のToDo（期限切れもふくむ）を、1つの通知でお知らせします。」: taken out at the user's call,
     // 2026-11-30, tools/REMOVED.md; and on, this device getting them: 「毎朝 ○:○○ に、この端末に届きます。お知らせを付けた時刻の
     // ないToDoも、この通知にまとまります。」, 2026-12-17, the same; the foot hidden then. What to do when not set up here still said)
-    const mornWords = !r.on || st === "on" ? "" : pushWords(st).replace("通知アラーム", "お知らせ");
+    const mornWords = ""; // (what to do when they can't come here: taken out at the user's call, 2026-12-19, 「116,117をお願い」, tools/REMOVED.md)
     $("tdMorningFoot").textContent = mornWords; $("tdMorningFoot").hidden = !mornWords;
   }
   function saveTdMorning(patch) { act(() => settings.set(TD_MORNING_ID, { ...tdMorning(), ...patch, updatedAt: Date.now() })); renderTdMorning(); }
@@ -31575,7 +31569,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // user's call, 2026-11-30, tools/REMOVED.md; and on, this device getting them: 「毎晩 ○:○○ に、まだ残っているToDoがあれば、
     // この端末に届きます。ぜんぶ終わっていれば届きません。」, 2026-12-17, the same; the foot hidden then. What to do when not set up
     // here still said)
-    const eveWords = !r.on || st === "on" ? "" : pushWords(st).replace("通知アラーム", "お知らせ");
+    const eveWords = ""; // (what to do when they can't come here: taken out at the user's call, 2026-12-19, 「116,117をお願い」, tools/REMOVED.md)
     $("tdEveningFoot").textContent = eveWords; $("tdEveningFoot").hidden = !eveWords;
   }
   function saveTdEvening(patch) { act(() => settings.set("tdEvening", { ...tdEvening(), ...patch, updatedAt: Date.now() })); renderTdEvening(); }
@@ -31594,7 +31588,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // (off: 「ホーム画面のアイコンに、期限切れときょうのToDoの数を出します（つみかさねの「1」のしるしの代わりに）。」: taken out at
     // the user's call, 2026-11-30, tools/REMOVED.md; the foot hidden then)
     const badgeWords = !on ? "" : st === "on" ? "アプリを使ったときと、朝のまとめ・夜のお知らせが届いたときに、数字が変わります。"
-      : st === "denied" || st === "unsupported" ? pushWords(st) : "この端末で通知を受け取れるようにすると、数字が出ます。";
+      : ""; // (not set up here: 「この端末で通知を受け取れるようにすると、数字が出ます。」 and 「通知が許可されていません。…」: taken out at the user's call, 2026-12-19, 「116,117をお願い」, tools/REMOVED.md)
     $("tdBadgeFoot").textContent = badgeWords; $("tdBadgeFoot").hidden = !badgeWords;
   }
   $("tdBadgeOn").addEventListener("change", (ev) => {
@@ -32150,7 +32144,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // (off: 「前の晩に、あしたの予定とバイトを1つの通知でお知らせします。予定がない日は届きません。」: taken out at the user's
     // call, 2026-12-09, tools/REMOVED.md, the words alone; the foot hidden then too. On with this device not getting them,
     // what to do still said)
-    const eveWords = r.on && st !== "on" ? pushWords(st).replace("通知アラーム", "お知らせ") : "";
+    const eveWords = ""; // (what to do when they can't come here: taken out at the user's call, 2026-12-19, 「116,117をお願い」, tools/REMOVED.md)
     $("calEveFoot").textContent = eveWords; $("calEveFoot").hidden = !eveWords;
     const tt = ttGet(), n = tt.items.filter((x) => tt.sat || x.wd !== 6).length;
     setChildren($("calTTOpen"), el("span", { class: "body" }, el("span", { class: "text" }, "授業の時間割"),
@@ -32964,7 +32958,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("cal5WeekWd").disabled = $("cal5WeekAt").disabled = !r.on;
     // (「日曜日の20:00に、次の7日間の予定を1つの通知で届けます。予定がない週は届きません。」: taken out at the user's call,
     // 2026-11-30, tools/REMOVED.md; the foot kept, hidden while it has nothing to say, as what comes after it is put by it)
-    const weekWarn = r.on && st !== "on" ? "通知を受け取る設定が必要です。" : "";
+    const weekWarn = ""; // (「通知を受け取る設定が必要です。」: taken out at the user's call, 2026-12-19, 「116,117をお願い」, tools/REMOVED.md)
     $("cal5WeekFoot").textContent = weekWarn; $("cal5WeekFoot").hidden = !weekWarn;
     cal5SomeDone();
   }
@@ -34039,7 +34033,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // (「カウントダウンにした予定（カレンダーの下の「月・週」の右に「あと何日」が出る予定）を、30日前・7日前・3日前の20:00に通知
     // で届けます。」: taken out at the user's call, 2026-11-30, tools/REMOVED.md; the foot kept, hidden while it has nothing to
     // say, as ゴミの日 is put after it)
-    const countWarn = r.on && pushState() !== "on" ? "通知を受け取るには、この端末で通知をオンにしてください。" : "";
+    const countWarn = ""; // (「通知を受け取るには、この端末で通知をオンにしてください。」: taken out at the user's call, 2026-12-19, 「116,117をお願い」, tools/REMOVED.md)
     $("cal12CountFoot").textContent = countWarn; $("cal12CountFoot").hidden = !countWarn;
   }
   calTwelve = true;
@@ -34270,7 +34264,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // (with none put in yet: 「ゴミを出す曜日を入れると、日のシートに出て、前の日の夜かその日の朝に通知でお知らせできます。」, taken
     // out at the user's call, 2026-12-02, tools/REMOVED.md; the foot hidden then. What it says once some are put in, kept)
     const trashWords = !r.items.length ? ""
-      : `${r.when === "eve" ? "前の日" : "その日"}の${r.at}に「${r.when === "eve" ? "あした" : "きょう"}は〇〇の日」と通知で届けます。` + (r.on ? (st !== "on" ? "通知を受け取るには、この端末で通知をオンにしてください。" : "") : "（お知らせはオフです）");
+      : `${r.when === "eve" ? "前の日" : "その日"}の${r.at}に「${r.when === "eve" ? "あした" : "きょう"}は〇〇の日」と通知で届けます。` + (r.on ? "" : "（お知らせはオフです）"); // (on, not set up here: 「通知を受け取るには、この端末で通知をオンにしてください。」 after it, taken out at the user's call, 2026-12-19, 「116,117をお願い」, tools/REMOVED.md)
     $("cal13TrashFoot").textContent = trashWords; $("cal13TrashFoot").hidden = !trashWords;
     const t = cal13AllDayAt();
     if (document.activeElement !== $("cal13AllDayAt")) $("cal13AllDayAt").value = t;
@@ -42472,7 +42466,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const [id, v] of [["td6QuietFrom", q.from], ["td6QuietTo", q.to]]) { const f = $(id); if (document.activeElement !== f) f.value = v; f.disabled = !q.on; }
     // (off: 「決めた時間に入るToDoのお知らせ（時刻・前もって・返事待ち・朝のまとめなど）を、終わりの時刻にまとめて届けます。その間の
     // 再通知はしません。」: taken out at the user's call, 2026-11-30, tools/REMOVED.md; the foot hidden then)
-    const quietWords = !q.on ? "" : st === "on" ? `${q.from}〜${q.to} に入るToDoのお知らせは、${q.to} にまとめて届きます。その間の再通知はしません。` : pushWords(st).replace("通知アラーム", "お知らせ");
+    const quietWords = !q.on ? "" : st === "on" ? `${q.from}〜${q.to} に入るToDoのお知らせは、${q.to} にまとめて届きます。その間の再通知はしません。` : ""; // (what to do when they can't come here: taken out at the user's call, 2026-12-19, 「116,117をお願い」, tools/REMOVED.md)
     $("td6QuietFoot").textContent = quietWords; $("td6QuietFoot").hidden = !quietWords;
   }
   function saveTd6Quiet(patch) { act(() => settings.set(TD6_QUIET_ID, { ...td6Quiet(), ...patch, updatedAt: Date.now() })); renderTd6Quiet(); }
@@ -46250,7 +46244,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // (off: 「前の晩に、あした期限のToDoをまとめてお知らせします。」: taken out at the user's call, 2026-11-30, tools/REMOVED.md; the
     // foot hidden then, kept as 1週間の目標 comes after it; and on, this device getting them: 「毎晩 ○:○○ に、あした期限のToDoが
     // あれば、この端末に届きます。」, 2026-12-17, the same. What to do when not set up here still said)
-    const eveWords = !s.eve.on || st === "on" ? "" : pushWords(st).replace("通知アラーム", "お知らせ");
+    const eveWords = ""; // (what to do when they can't come here: taken out at the user's call, 2026-12-19, 「116,117をお願い」, tools/REMOVED.md)
     $("td20EveFoot").textContent = eveWords; $("td20EveFoot").hidden = !eveWords;
   }
   const td20SettingsBase = renderTd11Settings;
@@ -48070,8 +48064,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // it, wx8MoreSync); 雨の日だけ and the morning's, 傘を持っていこう on a rainy day, as before (天気 その1 ⑩))
     $("wxMornNote").hidden = !m.on;
     setChildren($("wxMornNote"), m.on ? el("span", { class: "phrase" }, `毎朝 ${Number(m.at.slice(0, 2))}:${m.at.slice(3)} に、その日の天気をお知らせします${m.rainOnly ? "（雨の日だけ）" : ""}。`) : null,
-      m.on && st !== "on" ? [el("br"), el("span", { class: "phrase" }, pushWords(st))] : null,
-      m.on && st === "off" ? el("button", { type: "button", class: "link-btn", onclick: () => pushEnable().then(() => { wxShare(); pushSoon(); wxMoreSync(); }).catch(() => wxMoreSync()) }, "この端末で通知を受け取る") : null);
+      // (what to do when they can't come here — 「お知らせを届けるには、この端末で通知を受け取れるようにしてください。」「通知が許可されていません。…」「このブラウザでは通知を受け取れません。」 and the like: taken out at the user's call, 2026-12-19, 「116,117をお願い」, tools/REMOVED.md); the button to get them here kept, on a line of its own
+      m.on && st === "off" ? [el("br"), el("button", { type: "button", class: "link-btn", onclick: () => pushEnable().then(() => { wxShare(); pushSoon(); wxMoreSync(); }).catch(() => wxMoreSync()) }, "この端末で通知を受け取る")] : null);
     // the places: the one in use first (kept or not), then the others kept
     const curKept = place ? kept.find((x) => wxSame(x, place)) : null;
     const rows = [];
@@ -48698,8 +48692,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // evening's as before (その4 ④))
     $("wx4EveNote").hidden = !e.on;
     setChildren($("wx4EveNote"), e.on ? wx4Ph(`毎晩 ${wx4HmWord(e.at)} に、あしたの天気をお知らせします${e.change ? "（変わる日だけ）" : ""}。`) : null,
-      e.on && st !== "on" ? [el("br"), wx4Ph(pushWords(st))] : null,
-      e.on && st === "off" ? el("button", { type: "button", class: "link-btn", onclick: () => pushEnable().then(() => { wxShare(); pushSoon(); wxMoreSync(); }).catch(() => wxMoreSync()) }, "この端末で通知を受け取る") : null);
+      // (what to do when they can't come here — 「お知らせを届けるには、この端末で通知を受け取れるようにしてください。」「通知が許可されていません。…」「このブラウザでは通知を受け取れません。」 and the like: taken out at the user's call, 2026-12-19, 「116,117をお願い」, tools/REMOVED.md); the button to get them here kept, on a line of its own
+      e.on && st === "off" ? [el("br"), el("button", { type: "button", class: "link-btn", onclick: () => pushEnable().then(() => { wxShare(); pushSoon(); wxMoreSync(); }).catch(() => wxMoreSync()) }, "この端末で通知を受け取る")] : null);
     $("wx4ComOn").checked = c.on; $("wx4ComGo").value = c.go; $("wx4ComBack").value = c.back; $("wx4ComWd").checked = c.weekdays;
     $("wx4ComGo").disabled = $("wx4ComBack").disabled = $("wx4ComWd").disabled = !c.on;
   }
@@ -51261,14 +51255,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return out;
   }
   function renderBd3Settings() {
-    const b = bd3Bed(), st = pushState(), say = (s) => pushWords(s).replace("通知アラーム", "お知らせ");
+    const b = bd3Bed();
     $("bd3BedOn").checked = b.on;
     if (document.activeElement !== $("bd3BedAt")) $("bd3BedAt").value = b.at;
     $("bd3BedAt").disabled = !b.on;
     // (off, what it does: 「決めた時刻に、そろそろ寝る時間だとお知らせします（この7日の平均の睡眠時間つき）。」: taken out at the
     // user's call, 2026-12-06, tools/REMOVED.md; and on, this device getting them: 「毎日 ○:○○ に、この端末に届きます。」,
     // 2026-12-08, the same; the line hidden then. What to do when not set up here still said)
-    const foot = !b.on || st === "on" ? "" : say(st);
+    const foot = ""; // (what to do when they can't come here: taken out at the user's call, 2026-12-19, 「116,117をお願い」, tools/REMOVED.md)
     $("bd3BedFoot").textContent = foot;
     $("bd3BedFoot").hidden = !foot;
   }
@@ -52394,7 +52388,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // この端末に届きます（運動を記録した日は届きません）。」 (毎日の ○:○○ に… with every day), 2026-12-08, the same; the line hidden
     // then. On with no day picked, 「曜日を1つ以上選んでください。」: taken out at the user's call, 2026-12-17, tools/REMOVED.md, the
     // words only, the line hidden then too (the days as they were). What to do when not set up here, still said)
-    const foot = !r.on || !r.days.length || st === "on" ? "" : pushWords(st).replace("通知アラーム", "お知らせ");
+    const foot = ""; // (what to do when they can't come here: taken out at the user's call, 2026-12-19, 「116,117をお願い」, tools/REMOVED.md)
     $("dt7RemindFoot").textContent = foot;
     $("dt7RemindFoot").hidden = !foot;
   }
@@ -53088,7 +53082,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     // (on, this device getting them: 「毎月 ○ 日の ○:○○ に、この端末に届きます。」: taken out at the user's call, 2026-12-05,
     // tools/REMOVED.md; the line hidden then. Off: 「毎月決めた日に、サイズ（ウエストなど）を測って体型の写真を撮るよう、
     // お知らせします。」: taken out at the user's call, 2026-12-08, tools/REMOVED.md, the line hidden then too)
-    const foot = !r.on || st === "on" ? "" : pushWords(st).replace("通知アラーム", "お知らせ");
+    const foot = ""; // (what to do when they can't come here: taken out at the user's call, 2026-12-19, 「116,117をお願い」, tools/REMOVED.md)
     $("dt11SizeFoot").textContent = foot;
     $("dt11SizeFoot").hidden = !foot;
   }
@@ -58369,8 +58363,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const foot = $("rt3WeekFoot");
     foot.textContent = !w.on ? "" // (the words while off, 「週の終わりの日に、その週の達成率と、ぜんぶできた日の数をお知らせします。」: taken out, 2026-12-12)
       // (the words while on, 「毎週○曜日の ○:○○ に、この端末に届きます。」: taken out at the user's call, 2026-12-19,
-      // 「104,105,106をお願い」, tools/REMOVED.md; what to do when they can't come, kept)
-      : st === "on" ? "" : pushWords(st).replace("通知アラーム", "お知らせ");
+      // 「104,105,106をお願い」, tools/REMOVED.md; and what to do when they can't come here — 「お知らせを届けるには、この端末で通知を受け取れるようにしてください。」「通知が許可されていません。…」「このブラウザでは通知を受け取れません。」 and the like: taken out at the user's call, 2026-12-19, 「116,117をお願い」, tools/REMOVED.md)
+      : "";
     foot.hidden = !foot.textContent; // (nothing to say: no gap left)
     // (renderRt3Rests, ② お休みの予定's list: taken out, 2026-12-12)
   }
@@ -58644,8 +58638,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const foot = $("rt4GuardFoot");
     // (the words while off, 「3日以上続いている項目が、決めた時刻になってもまだのとき、お知らせします。」, and while on, 「毎日 ○:○○ に、
     // 続いている項目がまだなら、この端末に届きます。お休みの日は届きません。」: taken out at the user's call, 2026-12-19,
-    // 「104,105,106をお願い」, tools/REMOVED.md; what to do when they can't come, kept)
-    foot.textContent = g.on && st !== "on" ? pushWords(st).replace("通知アラーム", "お知らせ") : "";
+    // 「104,105,106をお願い」, tools/REMOVED.md; and what to do when they can't come here — 「お知らせを届けるには、この端末で通知を受け取れるようにしてください。」「通知が許可されていません。…」「このブラウザでは通知を受け取れません。」 and the like: taken out at the user's call, 2026-12-19, 「116,117をお願い」, tools/REMOVED.md)
+    foot.textContent = "";
     foot.hidden = !foot.textContent; // (nothing to say: no gap left)
   }
   function saveRt4Guard(patch) { act(() => settings.set(RT4_GUARD, { ...rt4Guard(), ...patch, updatedAt: Date.now() })); renderRt4Settings(); }

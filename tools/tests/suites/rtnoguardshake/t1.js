@@ -5,6 +5,8 @@
 // 106 チェックのふるえ: no 「チェックしたときに短くふるえます。ぜんぶできたときは、ちがうふるえ方です。」; its switch and
 // 「この端末だけの設定です。」 kept. Where notifications can't come (not allowed), what to do still shows under both.
 // After a reload, 320 wide and dark the same; no errors; the real notification server never asked
+// 2026-12-19 (the user's call, 「116,117をお願い」): what to do when the notifications can't come here taken out too (tools/REMOVED.md):
+// the line under it hidden then as well, no words
 const { chromium } = require("playwright");
 const { at, phone, seed, P } = require("./lib");
 let fails = 0;
@@ -107,11 +109,11 @@ const shut = async (p) => { await p.keyboard.press("Escape"); await wait(p, 400)
   ok(!p.errs.length && !p.real.length, "5. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 
-  // 6. notifications not allowed here: what to do still shows under 連続を守る and 週のまとめ (kept)
+  // 6. notifications not allowed here: no words under 連続を守る and 週のまとめ either (what to do taken out, 2026-12-19), the lines hidden
   const d = await device(b, {}, { deny: true, settings: [...SETTINGS, { id: "rtStreakGuard", on: true, at: "21:30", updatedAt: T("2026-12-01") }] });
   const g6 = await gear(d);
-  ok(!GONE.test(g6.text) && g6.guard.foot.shown && g6.guard.foot.text.startsWith("通知が許可されていません。") && g6.week.foot.shown && g6.week.foot.text.startsWith("通知が許可されていません。")
-    && g6.buzz.foot === "この端末だけの設定です。" && !g6.empty.length, "6. not allowed: what to do kept under both (not the words taken out)", g6);
+  ok(!GONE.test(g6.text) && !g6.guard.foot.shown && g6.guard.foot.text === "" && !g6.week.foot.shown && g6.week.foot.text === ""
+    && !g6.text.includes("通知が許可されていません。") && g6.buzz.foot === "この端末だけの設定です。" && !g6.empty.length, "6. not allowed: no words under either (what to do taken out, 2026-12-19), the lines hidden", g6);
   await shut(d);
   ok(!d.errs.length && !d.real.length, "6. no errors; the real notification server never asked", { errs: d.errs, real: d.real });
   await d.context().close();

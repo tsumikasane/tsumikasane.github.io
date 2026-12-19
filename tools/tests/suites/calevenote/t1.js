@@ -1,7 +1,8 @@
 // カレンダー (the user's call, 2026-11-30): under 前の晩のお知らせ in the gear, 「あしたに予定がある日は、21:00 にこの端末に届き
 // ます。」 (on, this device getting them) taken out. On so: not there, the foot hidden; the switch and 時刻 kept, and the
 // notification itself (あしたの予定 1件 among those to come); off: the foot hidden too (its own words taken out,
-// 2026-12-09); with the notifications not set up, what to do kept; 来週の予定のお知らせ still after it. The notification server
+// 2026-12-09); with the notifications not set up, what to do kept (till 2026-12-19, 「116,117をお願い」: the foot hidden then
+// too); 来週の予定のお知らせ still after it. The notification server
 // here one of the test's own; no errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -54,13 +55,13 @@ const foot = (p) => p.evaluate(() => { const f = document.getElementById("calEve
   f = await foot(p);
   ok(f && f.hidden && f.text === "", "6. on again: hidden again", f);
   ok(!p.errs.length, "no page errors", p.errs);
-  // ---- the notifications not set up here: what to do, kept
+  // ---- the notifications not set up here: what to do taken out too (2026-12-19), the foot hidden
   const q = await phone(b, new Date(`${DAY}T12:00:00+09:00`), { deviceScaleFactor: 1 });
   await q.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => r.abort());
   await seed(q, DATA, "calendar"); await q.waitForTimeout(600);
   await q.click("#calSettings"); await q.waitForTimeout(900);
   const g = await foot(q);
-  ok(g && !g.hidden && g.text.length > 0 && !GONE.test(g.text), "7. not set up here: what to do still said", g);
+  ok(g && g.hidden && g.text === "", "7. not set up here: no words either (what to do taken out, 2026-12-19), the foot hidden", g);
   ok(!q.errs.length, "no page errors (not set up)", q.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

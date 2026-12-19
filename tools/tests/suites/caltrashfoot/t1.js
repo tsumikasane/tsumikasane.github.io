@@ -5,7 +5,7 @@
 // further off than a heading is elsewhere. One put in (燃えるゴミ, 月・木): what it says then kept (「前の日の20:00に「あしたは
 // 〇〇の日」と通知で届けます。（お知らせはオフです）」), kept in the settings, said in the day's sheet (ゴミの日：燃えるゴミ); taken
 // out again (削除, pressed twice): the foot hidden again. Put in and on from before, the notifications not set up here: what it
-// says then, kept. No sideways scroll; no errors; the real notification server never asked
+// says then, kept, but for what to do (「通知を受け取るには、…」, taken out 2026-12-19, 「116,117をお願い」). No sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -98,7 +98,7 @@ const trashSet = async (p) => (await ls(p, "settings")).find((x) => x.id === "ca
   p = await open(b, { settings: [CAL] });
   await gear(p);
   a = await look(p);
-  ok(a.foot && !a.foot.hidden && a.foot.text === "その日の07:00に「きょうは〇〇の日」と通知で届けます。通知を受け取るには、この端末で通知をオンにしてください。", "10. on from before, not set up here: what it says then, kept", a.foot);
+  ok(a.foot && !a.foot.hidden && a.foot.text === "その日の07:00に「きょうは〇〇の日」と通知で届けます。", "10. on from before, not set up here: what it says then, kept, but no 「通知を受け取るには、…」 (taken out, 2026-12-19)", a.foot);
   ok(a.list && a.list.text.includes("燃えないゴミ") && !GONE.test(await p.evaluate(() => document.body.innerText)), "11. 燃えないゴミ listed; no words of it", a.list);
   ok(JSON.stringify(await trashSet(p)) === JSON.stringify(CAL.trash13), "12. the settings kept as they were", await trashSet(p));
   ok(!p.errs.length && !p.real.length, "D: no page errors, the real notification server never asked", { errs: p.errs, real: p.real });

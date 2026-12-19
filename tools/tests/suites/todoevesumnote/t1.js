@@ -4,6 +4,8 @@
 // (off) taken out: not there, the foot hidden (no gap left: 1週間の目標 as far under it as サブタスク is under 1週間の目標). Kept:
 // お知らせ and 時刻, put on; on, this device getting them, 「毎晩 21:00 に、あした期限のToDoがあれば、この端末に届きます。」; on,
 // the notifications not set up here, what to do. The notification server here one of the test's own; no errors
+// 2026-12-19 (the user's call, 「116,117をお願い」): what to do when the notifications can't come here taken out too (tools/REMOVED.md):
+// the line under it hidden then as well, no words
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -49,7 +51,7 @@ const look = (p) => p.evaluate(() => {
   s = await look(p);
   ok(!s.checked && !s.text.includes(GONE) && s.foot?.hidden && s.foot.text === "", "3. off again: still no words, hidden", s.foot);
   ok(!p.errs.length, "no page errors", p.errs);
-  // ---- the notifications not set up here: on, what to do, kept
+  // ---- the notifications not set up here: on, no words either (what to do taken out, 2026-12-19)
   const q = await phone(b, new Date(`${DAY}T12:00:00+09:00`), { deviceScaleFactor: 1 });
   await q.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (x) => x.abort());
   await seed(q, {}, "todo"); await q.waitForTimeout(600);
@@ -57,7 +59,7 @@ const look = (p) => p.evaluate(() => {
   const g0 = await look(q);
   await q.locator("#td20EveOn").check(); await q.waitForTimeout(800);
   const g = await look(q);
-  ok(!g0.text.includes(GONE) && g0.foot?.hidden && g.foot && !g.foot.hidden && g.foot.text.length > 0 && !g.foot.text.includes(GONE) && !g.foot.text.startsWith("毎晩"), "4. not set up here: off, no words; on, what to do still said", { off: g0.foot, on: g.foot });
+  ok(!g0.text.includes(GONE) && g0.foot?.hidden && g.foot && g.foot.hidden && g.foot.text === "", "4. not set up here: off, no words; on, no words either (what to do taken out, 2026-12-19), the foot hidden", { off: g0.foot, on: g.foot });
   ok(!q.errs.length, "no page errors (not set up)", q.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

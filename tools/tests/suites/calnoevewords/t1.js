@@ -61,11 +61,12 @@ const close = (g) => !!g.next && g.next.tag === "H3" && g.next.to === "来週の
   ok(!g.on && HM.test(at0), "2. お知らせ (off) and 時刻 (the app's own) kept", say(g));
   ok(close(g), "3. 来週の予定のお知らせ right after the card, as far from it as 朝の予定のお知らせ from 表示's card", { next: g.next, ref: g.ref, mor: g.mor });
   ok(g.week === 3, "4. 来週の予定のお知らせ's お知らせ・曜日・時刻 still there", g.week);
-  // turned on: kept, 時刻 open to set; what to do with the notifications not set up here still said
+  // turned on: kept, 時刻 open to set; with the notifications not set up here no words either (what to do taken out,
+  // 2026-12-19, 「116,117をお願い」), the foot hidden
   await p.click("#calEveOn"); await wait(p, 700);
   g = await look(p);
   let s = await saved(p);
-  ok(s?.on === true && g.on && !g.off && !g.words && !g.foot.hidden && g.foot.text.length > 0, "5. on: kept, 時刻 open to set, what to do with the notifications not set up here still said", { s, g: say(g) });
+  ok(s?.on === true && g.on && !g.off && !g.words && g.foot.hidden && g.foot.text === "", "5. on: kept, 時刻 open to set; not set up here, no words either (what to do taken out, 2026-12-19), the foot hidden", { s, g: say(g) });
   // off again
   await p.click("#calEveOn"); await wait(p, 700);
   g = await look(p); s = await saved(p);
@@ -103,7 +104,7 @@ const close = (g) => !!g.next && g.next.tag === "H3" && g.next.to === "来週の
   ok(g.open && none(g) && close(g) && !g.on && HM.test(g.at) && g.week === 3 && !g.wide, "11. dark, 320 wide: no words, the foot hidden, お知らせ and 時刻 there, nothing going out sideways", say(g));
   await p.click("#calEveOn"); await wait(p, 700);
   g = await look(p);
-  ok(g.on && !g.words && !g.foot.hidden && g.foot.text.length > 0 && !g.wide, "12. dark, 320 wide, on: what to do said, nothing going out sideways", say(g));
+  ok(g.on && !g.words && g.foot.hidden && g.foot.text === "" && !g.wide, "12. dark, 320 wide, on: no words either (what to do taken out, 2026-12-19), the foot hidden, nothing going out sideways", say(g));
   errs.push(...p.errs); real.push(...p.real);
   await p.context().close();
 

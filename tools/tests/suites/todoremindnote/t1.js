@@ -2,6 +2,8 @@
 // など）は、その日の 09:00 に届きます。」 (this device getting them) taken out: not there, the foot hidden. Kept: 時刻のないToDo's
 // time (put in, kept); with the notifications not set up, what to do. The notification server here one of the test's own;
 // no errors
+// 2026-12-19 (the user's call, 「116,117をお願い」): what to do when the notifications can't come here taken out too (tools/REMOVED.md):
+// the line under it hidden then as well, no words
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -33,13 +35,13 @@ const setTime = (p, v) => p.evaluate((v) => { const t = document.getElementById(
   f = await foot(p);
   ok((await p.inputValue("#tdRemindAt")) === "08:30" && sr?.at === "08:30" && f && f.hidden && f.text === "", "2. 時刻のないToDo's time kept and put in (08:30), still no words", { sr, f });
   ok(!p.errs.length, "no page errors", p.errs);
-  // ---- the notifications not set up here: what to do, kept
+  // ---- the notifications not set up here: what to do taken out too (2026-12-19), the foot hidden
   const q = await phone(b, new Date(`${DAY}T12:00:00+09:00`), { deviceScaleFactor: 1 });
   await q.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (x) => x.abort());
   await seed(q, {}, "todo"); await q.waitForTimeout(600);
   await q.click("#todoSettings"); await q.waitForTimeout(900);
   const g = await foot(q);
-  ok(g && !g.hidden && g.text.length > 0 && !/時刻のないToDoのお知らせ（返事待ち/.test(g.text), "3. not set up here: what to do still said", g);
+  ok(g && g.hidden && g.text === "", "3. not set up here: no words either (what to do taken out, 2026-12-19), the foot hidden", g);
   ok(!q.errs.length, "no page errors (not set up)", q.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

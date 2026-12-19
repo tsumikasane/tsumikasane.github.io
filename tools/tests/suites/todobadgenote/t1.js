@@ -1,6 +1,7 @@
 // ToDo (the user's call, 2026-11-30): under アイコンの数字 in the gear, off, 「ホーム画面のアイコンに、期限切れときょうのToDoの数を
 // 出します（つみかさねの「1」のしるしの代わりに）。」 taken out: off, not there, the foot hidden. Kept: 数字を出す (turned on,
-// kept); on with the notifications not set up, what to do (「通知が許可されていません。…」 here); on with this device
+// kept); on with the notifications not set up, what to do (「通知が許可されていません。…」 here; till 2026-12-19, 「116,117を
+// お願い」: now the foot hidden then); on with this device
 // getting them, 「アプリを使ったときと、朝のまとめ・夜のお知らせが届いたときに、数字が変わります。」. The notification server here
 // one of the test's own; no errors
 const { chromium } = require("playwright");
@@ -27,8 +28,8 @@ const foot = (p) => p.evaluate(() => { const f = document.getElementById("tdBadg
   await p.click("#tdBadgeOn"); await p.waitForTimeout(500);
   f = await foot(p);
   const sb = (await ls(p, "settings")).find((x) => x.id === "tdBadge");
-  // (turned on, the app asks for the notifications, and this browser says no: what to do then, as before)
-  ok(sb?.on === true && f && !f.hidden && /この端末で通知を受け取れるようにすると、数字が出ます。|通知が許可されていません/.test(f.text) && !GONE.test(f.text), "3. turned on (kept); with the notifications not set up here, what to do said", { sb, f });
+  // (turned on, the app asks for the notifications, and this browser says no: no words under it either, what to do taken out 2026-12-19)
+  ok(sb?.on === true && f && f.hidden && f.text === "", "3. turned on (kept); with the notifications not set up here, no words either (what to do taken out, 2026-12-19), the foot hidden", { sb, f });
   ok(!p.errs.length, "no page errors", p.errs);
   // ---- this device getting them (the server one of the test's own): on, its own words kept
   const r = await phone(b, new Date(`${DAY}T12:00:00+09:00`), { deviceScaleFactor: 1 });

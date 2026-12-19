@@ -4,7 +4,9 @@
 // hidden, no room left), プライバシーポリシー 8px under データの削除's list (as the span's words under the span); no amount, no
 // 「アプリの版：…」; the words nowhere. Near full: 「上限に近づいています。…」 alone right under the list, プライバシーポリシー under
 // it, 8px apart. Signed out (ログアウト): 「記録はこの端末のブラウザにだけあります。…」 back under the list, as before. No errors;
-// neither Firebase nor the real notification server asked
+// neither Firebase nor the real notification server asked.
+// 2026-12-19 (the user's call, 「116,117をお願い」): 「記録はこの端末のブラウザにだけあります。…」 taken out too, so signed out it doesn't come
+// back: nothing there, プライバシーポリシー 8px under the list, as when signed in
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const FAKE = require("../sync1/fake");
@@ -15,6 +17,7 @@ const wait = (p, ms) => p.waitForTimeout(ms);
 const GONE = ["記録はこの端末と、同期先の Firebase の両方にあります。", "同期先の Firebase", "この端末で使っている量", "ブラウザの上限はおよそ 5 MB", "アプリの版"];
 const LOCAL = "記録はこの端末のブラウザにだけあります。書き出したファイルを iCloud Drive などに置いておけば、消えても読み込んで戻せて、別の端末へも移せます。";
 const KEPT = "ブラウザには、記録を消さないよう頼んであります。";
+GONE.push(LOCAL, KEPT); // (taken out 2026-12-19)
 const NEAR = "上限に近づいています。いっぱいになったら、記録はもっと大きい置き場所に移して保存します。";
 const POLICY = "P:プライバシーポリシー";
 const twice = async (p, sel) => { await p.click(sel); await wait(p, 150); await p.click(sel); };
@@ -52,9 +55,9 @@ const by = (s, g) => g !== null && Math.abs(g - s.refFoot) <= 1;
 const inNone = (s) => base(s) && s.signedIn && s.note === null && s.noteText === "" && s.use === null && J(s.seq) === J([POLICY, null, null]) && by(s, s.gaps[0]);
 // signed in, near full: 「上限に近づいています。…」 alone right under the list, プライバシーポリシー under it, 8px apart
 const inFull = (s) => base(s) && s.signedIn && s.note === null && s.use === NEAR && !s.due && J(s.seq) === J(["P:" + NEAR, POLICY, null]) && by(s, s.gaps[0]) && by(s, s.gaps[1]);
-// signed out: 「記録はこの端末のブラウザにだけあります。…」 back, 8px under the list, プライバシーポリシー 8px under it
-const outPlain = (s) => base(s) && !s.signedIn && (s.note === LOCAL || s.note === LOCAL + KEPT) && s.use === null
-  && J(s.seq) === J(["P:" + s.note, POLICY, null]) && by(s, s.gaps[0]) && by(s, s.gaps[1]);
+// signed out: still nothing there (「記録はこの端末のブラウザにだけあります。…」 taken out 2026-12-19), プライバシーポリシー 8px under the list
+const outPlain = (s) => base(s) && !s.signedIn && s.note === null && s.noteText === "" && s.use === null
+  && J(s.seq) === J([POLICY, null, null]) && by(s, s.gaps[0]);
 
 (async () => {
   const b = await chromium.launch();
@@ -80,11 +83,11 @@ const outPlain = (s) => base(s) && !s.signedIn && (s.note === LOCAL || s.note ==
   ok(inFull(await look(p)), "2. signed in, near full: 「上限に近づいています。…」 alone right under the list, プライバシーポリシー under it, 8px apart", await look(p));
   await shut(p); await pad(p, false);
 
-  // 3. ログアウト: 「記録はこの端末のブラウザにだけあります。…」 back, as before
+  // 3. ログアウト: still nothing there (「記録はこの端末のブラウザにだけあります。…」 taken out 2026-12-19)
   await p.evaluate(() => document.getElementById("syncBtn").click()); await wait(p, 600);
   await twice(p, "#syncSignOut"); await wait(p, 1200);
   await gear(p);
-  ok(outPlain(await look(p)), "3. signed out: 「記録はこの端末のブラウザにだけあります。…」 back 8px under the list, プライバシーポリシー 8px under it", await look(p));
+  ok(outPlain(await look(p)), "3. signed out: still no 「記録はこの端末のブラウザにだけあります。…」, プライバシーポリシー 8px under the list", await look(p));
 
   ok(!p.errs.length && !p.real.length, "4. no page errors, neither Firebase nor the real notification server asked", { errs: p.errs, real: p.real });
 

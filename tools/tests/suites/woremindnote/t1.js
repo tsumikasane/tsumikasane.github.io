@@ -7,6 +7,8 @@
 // on with the notifications not set up here, what to do. (With no day, 「曜日を1つ以上選んでください。」: taken out at the
 // user's call, 2026-12-17, 保留中の修正案の118; nothing said then either: woremindnoday.) No sideways scroll at
 // 320 wide. The notification server here one of the test's own; no errors, the real one never asked
+// 2026-12-19 (the user's call, 「116,117をお願い」): what to do when the notifications can't come here taken out too (tools/REMOVED.md):
+// the line under it hidden then as well, no words
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -96,12 +98,12 @@ async function device(b, data, here, o = {}) {
   ok(bare(s), "6. off again: no words, the line hidden, no room left", { foot: s.foot, next: s.next, tail: s.tail });
   ok(!p.errs.length && !p.real.length, "6. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
-  // 7. on from before (06:30, Monday, Wednesday, Friday), the notifications not set up here (320 wide): what to do still said,
-  // kept as it was; no sideways scroll
+  // 7. on from before (06:30, Monday, Wednesday, Friday), the notifications not set up here (320 wide): no words either (what
+  // to do taken out, 2026-12-19), the line hidden; kept as it was; no sideways scroll
   const RM = { id: "woRemind", on: true, at: "06:30", days: [1, 3, 5], updatedAt: T("2026-11-20", "09:00") };
   const q = await device(b, { settings: [RM] }, false, { viewport: { width: 320, height: 700 } });
   s = await look(q);
-  ok(s.on && s.at === "06:30" && s.foot.shown && s.foot.text.length > 0 && !GONE.test(s.text), "7. not set up here: what to do still said", s.foot);
+  ok(s.on && s.at === "06:30" && bare(s), "7. not set up here: no words either (what to do taken out, 2026-12-19), the line hidden", { foot: s.foot, next: s.next, tail: s.tail });
   ok(JSON.stringify(await setting(q, "woRemind")) === JSON.stringify(RM) && s.side <= 0, "7. kept as it was; no sideways scroll at 320 wide", { set: await setting(q, "woRemind"), side: s.side });
   ok(!q.errs.length && !q.real.length, "7. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 

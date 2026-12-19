@@ -1,7 +1,8 @@
 // カレンダー (the user's call, 2026-11-30): under カウントダウンのお知らせ in the gear, 「カウントダウンにした予定（カレンダーの
 // 下の「月・週」の右に「あと何日」が出る予定）を、30日前・7日前・3日前の20:00に通知で届けます。」 taken out. On (this device
 // getting them) and off: not there, the foot hidden; the switch, 時刻 and いつ kept, and the notification itself (「旅行」まで、
-// あと30日 among those to come); with the notifications not set up, what to do kept; ゴミの日 still after it. The
+// あと30日 among those to come); with the notifications not set up, what to do kept (till 2026-12-19, 「116,117をお願い」: now
+// the foot hidden then too); ゴミの日 still after it. The
 // notification server here one of the test's own; no errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -49,13 +50,13 @@ const foot = (p) => p.evaluate(() => { const f = document.getElementById("cal12C
   f = await foot(p);
   ok(f && f.hidden && f.text === "" && !GONE.test(await p.evaluate(() => document.body.innerText)), "5. off: not there either, the foot hidden", f);
   ok(!p.errs.length, "no page errors", p.errs);
-  // ---- the notifications not set up here: what to do, kept
+  // ---- the notifications not set up here: what to do taken out too (2026-12-19), the foot hidden
   const q = await phone(b, new Date(`${DAY}T12:00:00+09:00`), { deviceScaleFactor: 1 });
   await q.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => r.abort());
   await seed(q, DATA, "calendar"); await q.waitForTimeout(600);
   await q.click("#calSettings"); await q.waitForTimeout(900);
   const g = await foot(q);
-  ok(g && !g.hidden && g.text === "通知を受け取るには、この端末で通知をオンにしてください。", "6. not set up here: what to do still said", g);
+  ok(g && g.hidden && g.text === "" && !(await q.evaluate(() => document.body.innerText)).includes("通知を受け取るには、この端末で通知をオンにしてください。"), "6. not set up here: no 「通知を受け取るには、…」 either (taken out, 2026-12-19), the foot hidden", g);
   ok(!q.errs.length, "no page errors (not set up)", q.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

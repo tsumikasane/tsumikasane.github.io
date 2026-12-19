@@ -75,12 +75,12 @@ async function device(b, data, here, o = {}) {
   ok(s.foot.hidden && s.foot.text === "" && !said(s).length && s.next === "H3:サイズと体型写真のお知らせ" && s.gap === s.refGap, "4. off again: no words, the line hidden, no gap", { foot: s.foot, said: said(s), gap: s.gap, refGap: s.refGap });
   ok(!p.errs.length && !p.real.length, "4. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
-  // 5. on from before, the notifications not set up here (320 wide): what to do still said, the reminder kept as it was; no
-  // sideways scroll
+  // 5. on from before, the notifications not set up here (320 wide): no words either (what to do taken out, 2026-12-19,
+  // 「116,117をお願い」), the line hidden; the reminder kept as it was; no sideways scroll
   const BED = { id: "bd3Bed", on: true, at: "23:30", updatedAt: T("2026-11-20", "09:00") };
   const q = await device(b, { settings: [BED] }, false, { viewport: { width: 320, height: 700 } });
   s = await look(q);
-  ok(s.on && s.at === "23:30" && s.foot.shown && s.foot.text.length > 0 && !s.foot.text.startsWith("毎日") && !s.foot.text.includes("この端末に届きます") && !said(s).length, "5. not set up here: what to do still said", s.foot);
+  ok(s.on && s.at === "23:30" && !s.foot.shown && s.foot.hidden && s.foot.text === "" && !said(s).length, "5. not set up here: no words either (what to do taken out, 2026-12-19), the line hidden", s.foot);
   ok(JSON.stringify(await setting(q, "bd3Bed")) === JSON.stringify(BED) && s.side <= 0, "5. the reminder kept as it was; no sideways scroll at 320 wide", { set: await setting(q, "bd3Bed"), side: s.side });
   ok(!q.errs.length && !q.real.length, "5. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 

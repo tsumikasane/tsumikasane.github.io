@@ -3,8 +3,8 @@
 // 届きます。」 gone: the line hidden, 基礎代謝の計算 straight under the fields, as far as under another (no gap left), the day
 // and time changed too. Off, 「毎月決めた日に、サイズ（ウエストなど）を測って体型の写真を撮るよう、お知らせします。」 gone too
 // (the user's call, 2026-12-08: the words only): the line hidden then as well, no gap left. Kept: お知らせ, 日 and 時刻 (kept as
-// set), and on with the notifications not set up here, what to do. The notification server here one of the test's own; no
-// errors, the real one never asked
+// set), and on with the notifications not set up here, what to do (till it was taken out too, 2026-12-19, 「116,117をお願い」:
+// the line hidden then as well). The notification server here one of the test's own; no errors, the real one never asked
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -72,11 +72,11 @@ async function device(b, data, here) {
     "4. off again: kept, still no words, the line hidden, no gap left", { set, foot: s.foot, gap: s.gap, refGap: s.refGap });
   ok(!p.errs.length && !p.real.length, "4. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
-  // 5. on from before, the notifications not set up here: what to do still said, the reminder kept as it was
+  // 5. on from before, the notifications not set up here: no words either (what to do taken out, 2026-12-19), the reminder kept as it was
   const REM = { id: "sizeRemind", on: true, day: 1, at: "08:00", updatedAt: T("2026-11-01", "09:00") };
   const q = await device(b, { settings: [REM] }, false);
   s = await look(q);
-  ok(s.on && s.foot.shown && s.foot.text.length > 0 && !s.foot.text.startsWith("毎月") && !s.foot.text.includes("この端末に届きます"), "5. not set up here: what to do still said", s.foot);
+  ok(s.on && !s.foot.shown && s.foot.hidden && s.foot.text === "", "5. not set up here: no words either (what to do taken out, 2026-12-19), the line hidden", s.foot);
   ok(JSON.stringify(await setting(q, "sizeRemind")) === JSON.stringify(REM), "5. the reminder kept as it was", await setting(q, "sizeRemind"));
   ok(!q.errs.length && !q.real.length, "5. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 

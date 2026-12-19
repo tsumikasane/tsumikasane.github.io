@@ -4,6 +4,8 @@
 // after a reload the same. Kept: お知らせ, 時刻 and the 7 days to be pressed. On with the notifications not set up here: with
 // no day, nothing; a day picked, what to do said. 393 light and 320 dark: no sideways scroll; no errors; the real notification
 // server never asked. (All here made up)
+// 2026-12-19 (the user's call, 「116,117をお願い」): what to do when the notifications can't come here taken out too (tools/REMOVED.md):
+// the line under it hidden then as well, no words
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 let fails = 0;
@@ -75,14 +77,14 @@ async function run(b, tag, o) {
   ok(kept(s, 0) && bare(s) && J((await setting(p, "woRemind"))?.days) === "[]", `${tag} 3. after a reload: the same`, { foot: s.foot, tail: s.tail });
   await done(p);
 
-  // 4. on, no day, the notifications not set up here: nothing (no 「曜日を1つ以上選んでください。」); Friday picked: what to do
-  // said; taken off again: nothing; kept as set
+  // 4. on, no day, the notifications not set up here: nothing (no 「曜日を1つ以上選んでください。」); Friday picked: nothing
+  // either (what to do taken out, 2026-12-19); taken off again: nothing; kept as set
   const q = await device(b, false, o);
   s = await look(q);
   ok(kept(s, 0) && bare(s), `${tag} 4. not set up here, no day: nothing said, the line hidden`, { foot: s.foot, tail: s.tail });
   await day(q, 5);
   s = await look(q);
-  ok(kept(s, 1) && s.foot.shown && s.foot.text.length > 0 && !GONE.test(s.text) && s.side <= 0, `${tag} 4. Friday: what to do said, as before`, s.foot);
+  ok(kept(s, 1) && bare(s), `${tag} 4. Friday: nothing said either (what to do taken out, 2026-12-19), the line hidden`, { foot: s.foot, tail: s.tail });
   await day(q, 5);
   s = await look(q);
   ok(kept(s, 0) && bare(s) && J((await setting(q, "woRemind"))?.days) === "[]", `${tag} 4. taken off again: nothing said; kept (no day)`, { foot: s.foot, tail: s.tail });

@@ -6,7 +6,10 @@
 // and no 「アプリの版：…」 (no such line); the words nowhere (in the sheet, nor on the page). Near full (past 60 %): 「上限に近づいて
 // います。いっぱいになったら、記録はもっと大きい置き場所に移して保存します。」 alone between the two, 8px apart, as before but for the
 // amount; back under it, the line hidden again. Dark and 320 wide: the same, nothing out sideways. No errors; the real
-// notification server never asked. The records are made up
+// notification server never asked. The records are made up.
+// 2026-12-19 (the user's call, 「116,117をお願い」): 「記録はこの端末のブラウザにだけあります。…」 and 「ブラウザには、記録を消さないよう頼んであります。」
+// taken out too: now nothing there (its line hidden, no room left), プライバシーポリシー 8px under the list; near full, the warning
+// alone right under the list, プライバシーポリシー 8px under it; those words nowhere either
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -17,6 +20,7 @@ const today = "2026-12-09", T = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
 const GONE = ["記録はこの端末と、同期先の Firebase の両方にあります。", "同期先の Firebase", "この端末で使っている量", "ブラウザの上限はおよそ 5 MB", "アプリの版"];
 const LOCAL = "記録はこの端末のブラウザにだけあります。書き出したファイルを iCloud Drive などに置いておけば、消えても読み込んで戻せて、別の端末へも移せます。";
 const KEPT = "ブラウザには、記録を消さないよう頼んであります。";
+GONE.push(LOCAL, KEPT); // (taken out 2026-12-19)
 const NEAR = "上限に近づいています。いっぱいになったら、記録はもっと大きい置き場所に移して保存します。";
 const POLICY = "P:プライバシーポリシー";
 const data = { todos: [{ id: "t1", text: "レポートを出す", createdAt: T(today, "09:00") }] };
@@ -63,12 +67,12 @@ const look = (p) => p.evaluate((GONE) => {
     side: Math.max(document.documentElement.scrollWidth - innerWidth, sh ? sh.scrollWidth - sh.clientWidth : 0) };
 }, GONE);
 const base = (s) => !!s && s.open && !s.ver && s.href === "./privacy.html" && s.refFoot >= 4 && s.refFoot <= 12 && s.inside && !s.words.length && s.side <= 0
-  && (s.note === LOCAL || s.note === LOCAL + KEPT);
+  && s.note === null && s.noteText === "";
 const by = (s, g) => g !== null && Math.abs(g - s.refFoot) <= 1;
-// not near full: 「記録はこの端末のブラウザにだけあります。…」 8px under the list, プライバシーポリシー 8px under it; the amount's line hidden
-const plain = (s) => base(s) && s.use === null && s.useText === "" && !s.due && J(s.seq) === J(["P:" + s.note, POLICY, null]) && by(s, s.gaps[0]) && by(s, s.gaps[1]);
-// near full: 「上限に近づいています。…」 alone between the two, 8px apart (not red: the bigger storage is there)
-const full = (s) => base(s) && s.use === NEAR && !s.due && J(s.seq) === J(["P:" + s.note, "P:" + NEAR, POLICY]) && s.gaps.every((g) => by(s, g));
+// not near full: nothing where the records were said to be (since 2026-12-19), プライバシーポリシー 8px under the list; the amount's line hidden
+const plain = (s) => base(s) && s.use === null && s.useText === "" && !s.due && J(s.seq) === J([POLICY, null, null]) && by(s, s.gaps[0]);
+// near full: 「上限に近づいています。…」 alone right under the list, プライバシーポリシー under it, 8px apart (not red: the bigger storage is there)
+const full = (s) => base(s) && s.use === NEAR && !s.due && J(s.seq) === J(["P:" + NEAR, POLICY, null]) && by(s, s.gaps[0]) && by(s, s.gaps[1]);
 
 (async () => {
   const b = await chromium.launch();
@@ -76,9 +80,9 @@ const full = (s) => base(s) && s.use === NEAR && !s.due && J(s.seq) === J(["P:" 
   // ---- 1–3. light, 393 wide
   const p = await device(b);
   await gear(p);
-  ok(plain(await look(p)), "1. 「記録はこの端末のブラウザにだけあります。…」 8px under データの削除, プライバシーポリシー 8px under it; no 「この端末で使っている量：…」, no 「アプリの版：…」", await look(p));
+  ok(plain(await look(p)), "1. no 「記録はこの端末のブラウザにだけあります。…」 (no room left), プライバシーポリシー 8px under データの削除; no 「この端末で使っている量：…」, no 「アプリの版：…」", await look(p));
   await shut(p); await pad(p, true); await gear(p);
-  ok(full(await look(p)), "2. near full: 「上限に近づいています。いっぱいになったら、…」 alone between the two, 8px apart; no amount", await look(p));
+  ok(full(await look(p)), "2. near full: 「上限に近づいています。いっぱいになったら、…」 alone right under the list, プライバシーポリシー under it, 8px apart; no amount", await look(p));
   await shut(p); await pad(p, false); await gear(p);
   ok(plain(await look(p)), "3. back under it: the line hidden again, as at 1", await look(p));
   ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
