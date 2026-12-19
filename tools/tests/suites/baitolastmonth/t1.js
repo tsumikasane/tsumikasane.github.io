@@ -41,14 +41,14 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   let k = await blocks(p);
   ok(k.length === 2 && k.every((x) => !/先月より/.test(x.text)), "1. December's 1回目・2回目: no 先月より", k.map((x) => x.text));
   // 2. kept: the headings, the amounts, 6 連勤 in the 1回目 (去年の12月分より: taken out at the user's call, 2026-12-19)
-  ok(k[0] && k[0].head === "12月分・1回目（12/1〜12/15）の見込み" && k[1] && k[1].head === "12月分・2回目（12/16〜12/31）の見込み", "2. the headings kept", k.map((x) => x.head));
+  ok(k[0] && k[0].head === "12月前半" && k[1] && k[1].head === "12月後半", "2. the headings kept (12月前半・12月後半 since 2026-12-20, the user's call)", k.map((x) => x.head));
   ok(k.length === 2 && k.every((x) => /^\d[\d,]*円$/.test(x.pay || "")), "2. the amounts kept", k.map((x) => x.pay));
   ok(k[0] && k[0].text.includes("6 連勤があります（12/1〜12/6）"), "2. 6 連勤があります kept", k[0] && k[0].text);
   ok(k.length === 2 && k.every((x) => !/月分より/.test(x.text)), "2. 去年の12月分より: none (taken out 2026-12-19)", k.map((x) => x.text));
   // 3. the month before (against October): no 先月より either
   await stepMoneyMonth(p, -1);
   k = await blocks(p);
-  ok(k.length === 2 && k[0].head.startsWith("11月分・1回目") && k.every((x) => !/先月より/.test(x.text)), "3. November: no 先月より", k.map((x) => x.text));
+  ok(k.length === 2 && k[0].head === "11月前半" && k.every((x) => !/先月より/.test(x.text)), "3. November: no 先月より", k.map((x) => x.text));
   // 4. the records as they were
   const sh = await ls(p, "shifts");
   ok(sh.length === SHIFTS.length && SHIFTS.every((x) => sh.some((y) => y.id === x.id && y.date === x.date)), "4. the shifts as they were", sh.length);

@@ -5,7 +5,7 @@
 // B. 家計簿: 「よく使う」 over the 支出 form taken out (the form straight over the card of the month's totals), the form still
 //    putting a 支出 in, the 支出 from before kept. 家計簿の設定: no 「金額を入れると、決めた日に明細に入ります。」 (a 固定費 with
 //    no amount) nor 「金額を入れると、まとめに進み具合が出ます。」 (a 貯金の目標 with none), nor a line under their forms; what is
-//    typed still saved. まとめ's 「1か月あたり」: 「○ 円・+○ 円」, no 「収入」 (nor 「支出」). After a reload the same; 320 wide and
+//    typed still saved. まとめ's 「合計」 (「1か月あたり」 till 2026-12-20): 「○ 円・+○ 円」, no 「収入」 (nor 「支出」). After a reload the same; 320 wide and
 //    dark too. No errors; the real notification server never asked. (All here made up)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -102,7 +102,7 @@ const lookSum = (p) => p.evaluate(() => {
     row: sum ? sum.innerText.replace(/\s+/g, " ").trim() : "", save: sl ? sl.innerText.replace(/\s+/g, " ").trim() : "", words: /金額を入れると/.test(document.body.innerText),
     side: document.documentElement.scrollWidth - innerWidth };
 });
-const sumOk = (s, save) => s.body === "1か月あたり" && s.amount === "1,000 円・+3,000 円" && !/収入|支出/.test(s.row) && !s.words && s.side <= 0 && s.save.includes("例の貯金") && (!save || s.save.includes(save));
+const sumOk = (s, save) => s.body === "合計" && s.amount === "1,000 円・+3,000 円" && !/収入|支出/.test(s.row) && !s.words && s.side <= 0 && s.save.includes("例の貯金") && (!save || s.save.includes(save));
 const settingsOf = async (p, id) => ((await ls(p, "settings")).find((s) => s.id === id) || { items: [] }).items;
 const mine = (xs) => xs.filter((e) => !e.fixed);
 
@@ -151,10 +151,10 @@ const mine = (xs) => xs.filter((e) => !e.fixed);
   ok(setOk(await lookSet(p)), "B4. still no 「金額を入れると、…」, no line", await lookSet(p));
   await p.locator("#sheetDone").click(); await wait(p, 800);
 
-  // B5. まとめ: 「1か月あたり 1,000 円・+3,000 円」, no 「収入」; the 貯金の目標 there
+  // B5. まとめ: 「合計 1,000 円・+3,000 円」 (「1か月あたり」 till 2026-12-20), no 「収入」; the 貯金の目標 there
   await toPart(p, "stats");
   const s5 = await lookSum(p);
-  ok(sumOk(s5, "50,000 円"), "B5. まとめ: 「1か月あたり 1,000 円・+3,000 円」, no 「収入」; 貯金の目標 / 50,000 円", s5);
+  ok(sumOk(s5, "50,000 円"), "B5. まとめ: 「合計 1,000 円・+3,000 円」, no 「収入」; 貯金の目標 / 50,000 円", s5);
 
   // B6. after a reload: the same, and the 支出 kept
   await p.reload(); await wait(p, 1200);

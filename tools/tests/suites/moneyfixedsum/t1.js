@@ -1,5 +1,6 @@
 // 家計簿 (the user's call, 2026-12-14: 「「支出」の文言を表示する機能を削除して」, 数字は○にしています):
-// まとめ's 毎月の固定費, its 「1か月あたり」 line shows only the amount (「○ 円」), no 「支出 ○ 円」.
+// まとめ's 毎月の固定費, its 「合計」 line (「1か月あたり」 till the user's call, 2026-12-20) shows only the amount (「○ 円」),
+// no 「支出 ○ 円」.
 // Kept: each 固定費's line (its name, 毎月○日, amount); the 収入's amount when there is a 固定費 of 収入 (its 「収入」 word taken
 // off at the user's call, 2026-12-19, the amount then with a + as the 収入 rows: 「○ 円・+○ 円」, and 「+○ 円」 alone); the saved 固定費; one line, no sideways scroll; 320 wide and dark too; no errors; the real notification
 // server never asked.
@@ -39,10 +40,10 @@ const saved = (p) => p.evaluate((P) => ((JSON.parse(localStorage.getItem(P + "se
 
 (async () => {
   const b = await chromium.launch();
-  // 1. 支出 only: 「1か月あたり」 and 「1,500 円」, no 「支出」
+  // 1. 支出 only: 「合計」 (「1か月あたり」 till 2026-12-20) and 「1,500 円」, no 「支出」, no 「1か月あたり」
   let p = await device(b, OUT);
   const a1 = await look(p);
-  ok(a1.sum && a1.body === "1か月あたり" && a1.amount === "1,500 円" && !/支出/.test(a1.row), "1. 「1か月あたり 1,500 円」, no 「支出」", a1);
+  ok(a1.sum && a1.body === "合計" && a1.amount === "1,500 円" && !/支出/.test(a1.row), "1. 「合計 1,500 円」, no 「支出」 or 「1か月あたり」", a1);
   // 2. each 固定費's line kept
   ok(a1.rows.length === 2 && a1.rows[0].includes("例のサブスク") && a1.rows[0].includes("毎月10日") && a1.rows[0].includes("1,000 円")
     && a1.rows[1].includes("例の固定費") && a1.rows[1].includes("500 円"), "2. each 固定費's line kept", a1.rows);

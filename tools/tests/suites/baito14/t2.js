@@ -55,7 +55,8 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR
   await p.click("#bt7PhotoView .bt7-photo-close"); await p.waitForTimeout(200);
   // (給料明細 kept apart from シフト表 in 記録's 写真とファイルを書き出す: that taken out at the user's call, 2026-12-09; the
   // words under the photos no longer name it)
-  ok((await p.evaluate(() => document.querySelector("#bt14Slips p.sub")?.textContent)) === "写真はこの端末だけに残ります（同期はしません）。", "⑩ the words under the photos: no 「写真とファイルを書き出す」", await p.evaluate(() => document.querySelector("#bt14Slips p.sub")?.textContent));
+  // (「写真はこの端末だけに残ります（同期はしません）。」 under the photos: taken out at the user's call, 2026-12-20)
+  ok(!(await p.$("#bt14Slips p.sub")) && !(await txt(p, "#bt14Slips")).includes("この端末だけ"), "⑩ no words under the photos (「写真はこの端末だけに…」 taken out 2026-12-20)", await txt(p, "#bt14Slips"));
   // ② the cap taken off; ④ 年の目安のお知らせ: taken out at the user's call (2026-12-12, tools/REMOVED.md): no switch, what was set kept
   await p.click("#moneySettings"); await p.waitForTimeout(500);
   await p.fill('#jobForms [data-job="j1"] [data-f="fareMax"]', ""); await p.waitForTimeout(900);

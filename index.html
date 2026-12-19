@@ -1771,6 +1771,7 @@ button.cat-row:active { background: var(--fill-press); }
 .job-year .sub.warn { color: var(--warn); }
 .job-year .bar-track { flex: none; margin: -6px 0; }
 .job-year > .job-wall-ask { align-self: flex-start; }  /* 1年の目安を決める: a light green capsule as wide as its words (2026-12-12) */
+.job-sum > .job-start-ask { align-self: flex-start; }  /* バイト先を決める: a light green capsule as wide as its words (2026-12-20) */
 .job-sum .job-act { margin-top: 2px; min-height: 44px; padding: 0; text-align: start; }
 .job-start { margin: 0 0 var(--space-2); line-height: 1.5; }
 .check-row { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
@@ -1779,8 +1780,9 @@ button.cat-row:active { background: var(--fill-press); }
    is made for that gap), with no line over 削除 or 追加 where no list is above them */
 #jobForms, .job-edit, #woEditDay { display: flex; flex-direction: column; gap: var(--space-2); }
 #settingsView #jobGroup .label-tools { border-top: 0; }
-/* a job's このバイト先をやめた, then its 削除 as a light red capsule to the left under it (the user's call, 2026-12-19) */
-#settingsView #jobGroup .label-tools.job-drop { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-inline-start: 0; padding: 0 0 6px; }
+/* a job's このバイト先をやめた, then its 削除 as a light red capsule to the left under it (the user's call, 2026-12-19); やめた a
+   light green capsule since 2026-12-20 (the user's call), the two 8px apart (4px while やめた was words alone) */
+#settingsView #jobGroup .label-tools.job-drop { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-inline-start: 0; padding: 0 0 6px; }
 #settingsView #jobGroup .job-drop .bt9-end { margin-inline-end: 0; }
 /* 運動のメニューを編集: 月〜日 to pick, then a move in two lines (its 区分 and 種目, then セット・回数 and its buttons) */
 .wo-edit-days { margin-bottom: var(--space-1); }
@@ -2351,6 +2353,7 @@ details.bt3-ask > summary { min-height: 48px; display: flex; align-items: center
 .bt5-slip-row input { min-height: 40px; min-width: 0; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background-color: var(--surface); color: var(--fg); font: inherit; text-align: right; font-variant-numeric: tabular-nums; }
 .bt5-slip-acts { display: flex; align-items: center; gap: 12px; }
 .bt5-slip-open, .bt7-extra-open { justify-self: start; min-height: 36px; }
+.bt7-extra-open.btn.tint { margin-top: 6px; }  /* (その月だけの手当・ボーナスを入れる: a light green capsule, 2026-12-20) */
 /* バイト その6 */
 .bt6-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin-top: 8px; }
 .bt6-wd { font-size: var(--t-foot); color: var(--muted); text-align: center; }
@@ -2483,9 +2486,9 @@ details.bt9-parts > summary { cursor: pointer; color: var(--accent); min-height:
 a.bt17-app { text-decoration: none; }
 /* 家計簿の入力 (the user's call, 2026-11-18, as the picture they sent): 支出・収入 on top, rows with lines between, the date
    and the amount on a pale tint, the 費目 as tiles with pictures, a large orange button */
-#moneyBook { --ex-acc: #d36d1b; --ex-ink: #b85a0c; --ex-tint: #fdf4e3; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #moneyBook { --ex-acc: #e07a26; --ex-ink: #ffa45e; --ex-tint: rgba(255, 170, 70, .14); } }
-:root[data-theme="dark"] #moneyBook { --ex-acc: #e07a26; --ex-ink: #ffa45e; --ex-tint: rgba(255, 170, 70, .14); }
+#moneyBook { --ex-acc: #d36d1b; --ex-ink: #b85a0c; --ex-tint: #fdf4e3; --ex-go-ink: #a04e0a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #moneyBook { --ex-acc: #e07a26; --ex-ink: #ffa45e; --ex-tint: rgba(255, 170, 70, .14); --ex-go-ink: #ffa45e; } }
+:root[data-theme="dark"] #moneyBook { --ex-acc: #e07a26; --ex-ink: #ffa45e; --ex-tint: rgba(255, 170, 70, .14); --ex-go-ink: #ffa45e; }
 .ex2 { display: grid; padding: 10px var(--space-2) 12px; }
 .ex2-kind { justify-self: center; display: grid; grid-template-columns: 1fr 1fr; width: min(100%, 290px); margin-bottom: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
 .ex2-kind label { position: relative; display: flex; }
@@ -2520,11 +2523,14 @@ a.bt17-app { text-decoration: none; }
 .ex2-tile:focus-visible { outline: 2px solid var(--ex-acc); outline-offset: 1px; }
 .ex2-more { color: var(--muted); }
 .ex2 .ex2-more .icon { width: 22px; height: 22px; color: var(--muted); }
-.ex2 .ex2-more span { font-size: 11.5px; letter-spacing: -.02em; } /* (編集・追加 › in a tile 4 a row) */
+.ex2 .ex2-more span { font-size: 11.5px; letter-spacing: -.02em; } /* (追加 ›, 編集・追加 › till 2026-12-20, in a tile 4 a row) */
 .ex2 .mo2-split { padding-top: 4px; }
 .ex2 .mo2-split:empty { display: none; }
 /* (.ex2-method, the form's 支払い: taken out at the user's call, 2026-11-27, tools/REMOVED.md) */
-.ex2-go { margin-top: 10px; min-height: 48px; border: 0; border-radius: 999px; background: var(--ex-acc); color: #fff; font: inherit; font-size: 18px; font-weight: 700; letter-spacing: .04em; box-shadow: 0 2px 6px rgba(0, 0, 0, .12); cursor: pointer; }
+/* (支出を入力する a light orange bar, its words orange, as the light green capsules are green: the user's call, 2026-12-20:
+   「「支出を入力する」のボタンを薄いオレンジ色のボタンに修正して」; white words on deep orange, with a shadow, till then.
+   --ex-go-ink a shade deeper than --ex-ink on light, for its words to read on the light orange: 4.9 to 1) */
+.ex2-go { margin-top: 10px; min-height: 48px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--ex-acc) 16%, transparent); color: var(--ex-go-ink); font: inherit; font-size: 18px; font-weight: 700; letter-spacing: .04em; cursor: pointer; }
 .ex2-go:active { transform: translateY(1px); filter: brightness(.95); }
 /* 家計簿 shorter (the user's call, 2026-11-19): 収入・支出・収支 side by side; the 明細's days and rows, 費目ごと closer */
 #moneySum.money-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block: -4px; }
@@ -2556,7 +2562,7 @@ a.bt17-app { text-decoration: none; }
 .mo2-split-row .icon-btn { margin: 0 -8px 0 -4px; color: var(--muted); }
 .mo2-split-rest { margin: 0; }
 .mo2-split-rest.warn { color: var(--warn); font-weight: 400; }
-.mo2-split-add { justify-self: start; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; }
+.mo2-split-add { justify-self: start; }  /* (費目を分ける: a light green capsule as wide as its words, .btn.tint, 2026-12-20) */
 /* (③ 支払い方法 in the settings, #mo2PayList and #mo2PayAdd: taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
 /* (⑥ きょうは使っていない, under the budget's line: taken out at the user's call, 2026-11-27, tools/REMOVED.md. ⑤ 月末の見込み:
    taken out, 2026-11-26) */
@@ -8203,11 +8209,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <div class="card">
           <div class="card-head">明細</div>
           <!-- ⑥ (the user's call, 2026-11-10): words looked for in every month, or one 費目 pressed above -->
-          <div class="ex-find"><input type="search" id="exFind" placeholder="メモや費目で探す（すべての月）" aria-label="明細を探す" enterkeyhint="search"></div>
+          <!-- (its words in the field, 「メモや費目で探す（すべての月）」: taken out at the user's call, 2026-12-20, tools/REMOVED.md;
+               the field, its magnifier and the looking as they were. 明細を探す, said to a screen reader, kept) -->
+          <div class="ex-find"><input type="search" id="exFind" aria-label="明細を探す" enterkeyhint="search"></div>
           <!-- (家計簿 その3 ③) 並べ方, kept on this device; ④ 選ぶ: several 明細 at once (費目を変える・削除) -->
           <div class="mo3-tools">
             <select id="mo3Sort" aria-label="明細の並べ方"><option value="">日付の新しい順</option><option value="amt">金額の大きい順</option></select>
-            <button type="button" class="link-btn" id="mo3Pick" aria-pressed="false">選ぶ</button>
+            <!-- (選ぶ a light green capsule, as 案B: the user's call, 2026-12-20: 「「選ぶ」のボタンを薄緑色のボタンに修正して」;
+                 green words till then. 選ぶのをやめる, its words while choosing, the same button) -->
+            <button type="button" class="btn tint" id="mo3Pick" aria-pressed="false">選ぶ</button>
           </div>
           <div class="mo3-sel" id="mo3Sel" hidden></div>
           <div class="ex-filter" id="exFilter" hidden></div>
@@ -13972,16 +13982,22 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("jobYear").hidden = !jobs.length;
     if (!jobs.length) {
       setChildren($("jobSum"), el("p", { class: "job-start" }, el("span", { class: "phrase" }, "時給や締め日を決めると、"), el("span", { class: "phrase" }, "働いた時間から給料の見込みが出ます。")),
-        el("button", { type: "button", class: "btn", onclick: (ev) => openSettings(ev.detail === 0, "job") }, "バイト先を決める"));
+        // (バイト先を決める a light green capsule, as 案B, as wide as its words: the user's call, 2026-12-20: 「「バイト先を決める」の
+        // ボタンを薄緑色のボタンに修正して」; a deep green bar across the card till then)
+        el("button", { type: "button", class: "btn tint job-start-ask", onclick: (ev) => openSettings(ev.detail === 0, "job") }, "バイト先を決める"));
       return;
     }
     const sums = jobs.map((j) => [j, paySummary(j, viewMonth)]).filter(([j, p]) => !bt9Hide(j, p)); // (バイト その9 ⑦ やめたあとの月は出さない)
     // (a block a pay: the month's, or each part's when it is paid twice, 1回目 and 2回目)
-    setChildren($("jobSum"), sums.flatMap(([j]) => payParts(j, viewMonth).map((p, i, all) => [j, p, all.length > 1 ? `・${i + 1}回目` : ""])).map(([j, p, nth]) => {
+    // (paid twice, its heading 「○月前半」「○月後半」 at the user's call, 2026-12-20: 「「○月分・1回目（○/○〜○/○）の見込み」を
+    // 「○月前半」、「○月分・2回目（○/○〜○/○）の見込み」を「○月後半」に文言を修正して」 (the figures written ○); those words till
+    // then. Paid once, 「○月分（○/○〜○/○）の見込み」 as it was; the pay and all under it the same)
+    const half = `${Number(viewMonth.slice(5))}月`;
+    setChildren($("jobSum"), sums.flatMap(([j]) => payParts(j, viewMonth).map((p, i, all) => [j, p, all.length > 1 ? (i ? "後半" : "前半") : ""])).map(([j, p, nth]) => {
       const key = p.key, inBook = expenses.items.some((e) => e.pay === key);
       return el("div", { class: "job-block" + (bt11Key(j) ? " bt11-c" : ""), style: bt11Style(j), "data-pay": key }, // (バイト その11 ⑨ 色)
         many ? el("div", { class: "job-name" }, j.name || "バイト先") : null,
-        el("div", { class: "job-period" }, `${mo}${nth}（${fmtMD(p.start)}〜${fmtMD(p.end)}）の見込み`),
+        el("div", { class: "job-period" }, nth ? half + nth : `${mo}（${fmtMD(p.start)}〜${fmtMD(p.end)}）の見込み`),
         el("div", { class: "job-pay" }, fmtN(p.amount), el("small", {}, "円")),
         // (○ 回・○ 時間 ○ 分・うち深夜 ○ 分・給料日 ○月○日（○）, under the amount: taken out at the user's call, 2026-11-30,
         // tools/REMOVED.md. The 給料日 is as it was where it is used: 収入に入れる's date, its お知らせ, the year's pay)
@@ -16285,7 +16301,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren(box, [...exCat.options].map((o) => {
       const c = o.value, ic = ex2Icon(c);
       return el("button", { type: "button", class: "ex2-tile", "aria-pressed": String(c === cur), "data-cat": c, style: `--ex-cl:${ic.l};--ex-cd:${ic.d}`, onclick: () => ex2Pick(c) }, icon("ex-" + ic.name, 34), el("span", {}, c));
-    }), el("button", { type: "button", class: "ex2-tile ex2-more", onclick: (ev) => { catEditKind = kind; openSettings(ev.detail === 0, "money", $("catAddName")); } }, icon("plus", 26), el("span", {}, "編集・追加 ›")));
+    // (the last tile's words 「追加 ›」: 「編集・追加 ›」 till the user's call, 2026-12-20, 「「編集・追加」を「追加」に修正して」;
+    // pressed, the settings' 費目, its name ready to type, as it was)
+    }), el("button", { type: "button", class: "ex2-tile ex2-more", onclick: (ev) => { catEditKind = kind; openSettings(ev.detail === 0, "money", $("catAddName")); } }, icon("plus", 26), el("span", {}, "追加 ›")));
   }
   function ex2Pick(c) { exCat.value = c; exCat.dispatchEvent(new Event("change", { bubbles: true })); }
   function ex2Sync() {
@@ -16576,7 +16594,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       svg.append(svgEl("line", { class: "gridline", x1: padL, x2: W - padR, y1: y(v), y2: y(v) }));
       svg.append(svgEl("text", { class: "axis-text", x: W - padR + 6, y: y(v) + 4 }, fmtMan(v)));
     }
-    svg.append(svgEl("text", { class: "axis-text", x: W - padR + 6, y: base + 36 }, "収支"));
+    // (「収支」 at the right of the months' 収支 row: taken out at the user's call, 2026-12-20, 「「収支」の文言を削除して」,
+    // tools/REMOVED.md; each month's 収支 under its name, and 収支 in the line under the chart, as they were)
     trendPts = data.map((d, i) => {
       const cx = padL + gw * (i + 0.5);
       if (d.out > 0) svg.append(svgEl("path", { class: "ch-bar out", d: barPath(cx - 1 - bw, y(d.out), bw, base - y(d.out)) }));
@@ -16603,7 +16622,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       had.length > 1 ? line("sub", `記録のある${had.length}か月の平均`, [`支出 ${fmtYen(sum(had, (d) => d.out) / had.length)}・`, "", true], [`収入 ${fmtYen(sum(had, (d) => d.inn) / had.length)}`]) : null);
     // (the numbers bare, 円 said once over them, so the four fit a phone's width; the year where it isn't this one's)
     const yen = (v) => (v < 0 ? "−" : "") + fmtN(Math.abs(Math.round(v)));
-    setChildren($("trendTable"), el("caption", {}, "単位：円"), el("thead", {}, el("tr", {}, ["月", "支出", "収入", "収支"].map((h) => el("th", { scope: "col" }, h)))),
+    // (its caption 「単位：円」 over the table: taken out at the user's call, 2026-12-20, 「「単位：円」の文言を削除して」,
+    // tools/REMOVED.md; the table as it was)
+    setChildren($("trendTable"), el("thead", {}, el("tr", {}, ["月", "支出", "収入", "収支"].map((h) => el("th", { scope: "col" }, h)))),
       el("tbody", {}, data.map((d) => el("tr", { class: d.ym === viewMonth ? "cur" : "" }, el("th", { scope: "row" }, d.ym.slice(0, 4) === cur.slice(0, 4) ? `${Number(d.ym.slice(5))}月` : fmtMonth(d.ym)),
         el("td", { class: d.any ? "ch-out-t" : "" }, d.any ? yen(d.out) : "—"), el("td", {}, d.any ? yen(d.inn) : "—"), el("td", { class: d.net < 0 ? "warn" : "" }, d.any ? (d.net > 0 ? "+" : "") + yen(d.net) : "—")))));
   }
@@ -16678,7 +16699,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("span", { class: "phrase" }, el("span", { class: "in" }, keepUnits(`収入 +${fmtYen(m.inn)}`)), "・"),
         el("span", { class: "phrase" }, el("span", { class: "out" }, keepUnits(`支出 ${fmtYen(m.out)}`)), "・"),
         el("span", { class: "phrase" }, keepUnits(`収支 ${net > 0 ? "+" : ""}${fmtYen(net)}`)))
-      : el("p", { class: "sub" }, upTo ? `${fmtMonth(ym)}の記録はまだありません。` : "日付を押すと、その日の明細が出ます。"));
+      : upTo ? null : el("p", { class: "sub" }, "日付を押すと、その日の明細が出ます。"));
+    // (a month up to today with none: 「○年○月の記録はまだありません。」 under the days, taken out at the user's call,
+    // 2026-12-20, 「「2026年12月の記録はまだありません。」の文言を削除して」, tools/REMOVED.md; the days as they were.
+    // 日付を押すと、その日の明細が出ます。, a month ahead with none, kept)
     // the day pressed: its entries (収入 and 固定費 too), each opening to be changed, and 追加 on that day
     const box = $("exCalDay");
     if (!exCalPick) { box.hidden = true; box.replaceChildren(); return; }
@@ -16803,7 +16827,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       ...fx.map((f) => el("li", {}, el("span", { class: "chip", style: `--chip-c: ${f.kind === "in" ? "var(--accent)" : "var(--c-money)"}` }, f.category || ""),
         el("span", { class: "body" }, el("span", {}, f.name || f.category || "固定費"), el("span", { class: "sub" }, [fixedWhen(f), payName(f.method)].filter(Boolean).join("・"))),
         el("span", { class: "amount" + (f.kind === "in" ? " in" : "") }, (f.kind === "in" ? "+" : "") + fmtYen(f.amount)))),
-      el("li", { class: "fixed-sum" }, el("span", { class: "body" }, "1か月あたり"), el("span", { class: "amount" }, [sumOf("out") ? fmtYen(sumOf("out")) : null, sumOf("in") ? `+${fmtYen(sumOf("in"))}` : null].filter(Boolean).join("・"))),
+      // (the line under them: 「合計」, 「1か月あたり」 till the user's call, 2026-12-20, 「「1か月あたり」を「合計」に変更して」,
+      // tools/REMOVED.md; its amount as it was)
+      el("li", { class: "fixed-sum" }, el("span", { class: "body" }, "合計"), el("span", { class: "amount" }, [sumOf("out") ? fmtYen(sumOf("out")) : null, sumOf("in") ? `+${fmtYen(sumOf("in"))}` : null].filter(Boolean).join("・"))),
     ] : el("li", { class: "empty" }, // (its words 「家賃・スマホ代・サブスクなどを決めておくと、…」 taken off at the user's call, 2026-11-27)
       // (固定費を決める a light green capsule, as 案B: the user's call, 2026-12-20: 「「固定費を決める」のボタンを薄緑色のボタンに
       // 修正して」; green words till then)
@@ -16838,10 +16864,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     draw(() => renderMo3(m)); // (家計簿 その3 ①〜⑩)
     renderMoneyStats(m);
     const net = m.inn - m.out;
+    // (under each, its words, 収入's and 支出's 「○ 件」 and 収支's 「黒字」 or 「赤字」: taken out at the user's call, 2026-12-20,
+    // 「「0 件」「0 件」「黒字」の文言を表示する機能を削除して」, tools/REMOVED.md; each sum, 収支 in its colour, as it was.
+    // まとめ's 1年のまとめ keeps its own)
     $("moneySum").replaceChildren(
-      stat("収入", fmtYen(m.inn), `${m.ins.length} 件`),
-      stat("支出", fmtYen(m.out), `${m.outs.length} 件`),
-      stat("収支", el("span", { class: net > 0 ? "good" : net < 0 ? "warn" : "" }, (net > 0 ? "+" : "") + fmtYen(net)), net >= 0 ? "黒字" : "赤字")
+      stat("収入", fmtYen(m.inn)),
+      stat("支出", fmtYen(m.out)),
+      stat("収支", el("span", { class: net > 0 ? "good" : net < 0 ? "warn" : "" }, (net > 0 ? "+" : "") + fmtYen(net)))
     );
     // budget: the month's, or (⑧, the user's call) from the last 給料日 to the next. (⑧'s 月末まで1日あたり, and 給料日（…）まで
     // あと N 日 with its 1日あたり, under it: taken out at the user's call, 2026-11-26, tools/REMOVED.md)
@@ -16898,7 +16927,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         found ? `・${[foundOut ? `支出 ${fmtYen(foundOut)}` : null, foundIn ? `収入 ${fmtYen(foundIn)}` : null].filter(Boolean).join("・")}` : ""),
       el("button", { type: "button", class: "link-btn", onclick: () => { moneyCat = null; moneyQuery = ""; $("exFind").value = ""; renderMoney(); } }, "すべて表示")] : null);
     mo3SelSync(items); // (その3 ④)
-    if (!items.length) { list.append(el("li", { class: "empty" }, q ? "見つかりませんでした。" : `${fmtMonth(viewMonth)}の記録はまだありません。上の欄から追加できます。`)); return; }
+    // (a month with none: 「○年○月の記録はまだありません。上の欄から追加できます。」 taken out at the user's call, 2026-12-20,
+    // tools/REMOVED.md; nothing under 並べ方 then. 見つかりませんでした。, for a look that finds none, kept)
+    if (!items.length) { if (q) list.append(el("li", { class: "empty" }, "見つかりませんでした。")); return; }
     let curDate = null;
     for (const e of items) {
       if (!mo3ByAmt() && e.date !== curDate) { // (その3 ③: in order of amount, each says its day instead)
@@ -24924,7 +24955,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月20日 7:24"; // 70274faf (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月20日 7:58"; // 2242a383 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -54884,7 +54915,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (box.dataset.built) return;
     box.dataset.built = "1";
     box.append(el("div", { class: "mo2-split-rows" }), el("p", { class: "mo2-split-rest sub", role: "status" }),
-      el("button", { type: "button", class: "link-btn mo2-split-add", onclick: () => mo2SplitAdd() }, icon("plus", 18), el("span", {}, "費目を分ける")));
+      // (費目を分ける a light green capsule with its ＋, as 案B: the user's call, 2026-12-20: 「「費目を分ける」のボタンを薄緑色に
+      // 修正して」; green words till then. もう1つ分ける, the same button's words once a row is there, with it)
+      el("button", { type: "button", class: "btn tint mo2-split-add", onclick: () => mo2SplitAdd() }, icon("plus", 18), el("span", {}, "費目を分ける")));
   }
   function mo2SplitAdd() {
     mo2SplitBuild();
@@ -55007,7 +55040,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         q.length > 1 ? el("p", { class: "sub" }, keepUnits(`この30日で、まだの支出 ${q.length} 件`)) : null));
     } else {
       const any = expenses.items.some((e) => e.kind !== "in" && !e.fixed && e.date >= addDays(todayKey, -30) && e.date <= todayKey);
-      parts.push(el("p", { class: "sub" }, any ? "この30日の支出は、ぜんぶふりかえりました。" : "支出を記録すると、ここで1つずつ「よかった」か「ムダだった」かをふりかえれます。"));
+      // (none spent in the 30 days: 「支出を記録すると、ここで1つずつ「よかった」か「ムダだった」かをふりかえれます。」 taken out at
+      // the user's call, 2026-12-20, 「「…」の文言を削除して」, tools/REMOVED.md; nothing under ムダづかいチェック then.
+      // この30日の支出は、ぜんぶふりかえりました。, all of them looked back on, kept)
+      if (any) parts.push(el("p", { class: "sub" }, "この30日の支出は、ぜんぶふりかえりました。"));
     }
     if (good.length || bad.length) {
       const gs = sum(good, (e) => e.amount), bs = sum(bad, (e) => e.amount);
@@ -55026,7 +55062,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function renderMo2Year() {
     const y = viewMonth.slice(0, 4), items = expenses.items.filter((e) => (e.date || "").slice(0, 4) === y), box = $("mo2Year");
     $("mo2YearHead").textContent = `${Number(y)}年のまとめ`;
-    if (!items.length) { setChildren(box, el("p", { class: "sub mo2-year-none" }, `${Number(y)}年の記録はまだありません。`)); return; }
+    // (a year with none: 「○年の記録はまだありません。」 taken out at the user's call, 2026-12-20, 「「2026年の記録はまだありません」
+    // の文言を削除して」, tools/REMOVED.md; 「○年のまとめ」 above it as it was)
+    if (!items.length) { setChildren(box); return; }
     const outs = items.filter((e) => e.kind !== "in"), out = sum(outs, (e) => e.amount), inn = sum(items.filter((e) => e.kind === "in"), (e) => e.amount), net = inn - out;
     const byM = new Map(), byC = new Map();
     for (const e of outs) { const k = monthOf(e.date), c = expenseCat(e) || "未分類"; byM.set(k, (byM.get(k) || 0) + num(e.amount)); byC.set(c, (byC.get(c) || 0) + num(e.amount)); }
@@ -55197,7 +55235,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // ⑦ 大きな支出: the month shown's five biggest (固定費 aside), each opening to be changed, and their part of the month
   function renderMo3Big(m) {
     const list = m.outs.filter(mo3Outs).sort((a, b) => num(b.amount) - num(a.amount) || a.date.localeCompare(b.date)).slice(0, 5), box = $("mo3Big");
-    if (!list.length) { setChildren(box, el("p", {}, `${fmtMonth(viewMonth)}の支出はまだありません。`)); return; }
+    // (a month with none: 「○年○月の支出はまだありません。」 taken out at the user's call, 2026-12-20, 「「2026年12月の支出は
+    // まだありません。」の文言を削除して」, tools/REMOVED.md; 大きな支出 above it as it was)
+    if (!list.length) { setChildren(box); return; }
     // (under them 「この ○ 件で ○ 円、○月の支出の ○% です。」: taken off at the user's call, 2026-11-27, tools/REMOVED.md)
     setChildren(box,
       el("ul", { class: "list" }, list.map((e, i) => el("li", {},
@@ -56602,8 +56642,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         onclick: () => { bt6CalPick = bt6CalPick === day ? null : day; renderBt6Cal(); } },
         el("span", { class: "dn" }, String(d)), m ? el("span", { class: "dh" }, `${Math.round((m / 60) * 10) / 10}h`) : null, bt11CalDots(list))); // (その11 ⑨ 色)
     }
-    const parts = [el("strong", { class: "bt2-head" }, `${Number(ym.slice(5))}月の勤務カレンダー`), el("div", { class: "bt6-cal" }, cells),
-      by.size ? null : el("p", { class: "sub" }, "この月の勤務はまだありません。"), bt8OffNext(ym)];
+    // (with no shift in the month, 「この月の勤務はまだありません。」 under it: taken out at the user's call, 2026-12-20,
+    // tools/REMOVED.md; the calendar and a day pressed the same)
+    const parts = [el("strong", { class: "bt2-head" }, `${Number(ym.slice(5))}月の勤務カレンダー`), el("div", { class: "bt6-cal" }, cells), bt8OffNext(ym)];
     // (the month's ○ 日・○ 時間・○ 円（カレンダーの月で数えています） under it, and その8 ⑦ 休みの日's ○月の休み ○ 日 and 次の休みは
     // ○ から（この先の勤務はまだ入っていません）: taken out at the user's call, 2026-11-27, tools/REMOVED.md; 次の休みは ○ から ○ 連休
     // and 次の休みは ○ back the same day, bt8OffNext)
@@ -57428,12 +57469,16 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const x of ex.mine) out.push(el("p", { class: "bt7-extra" }, bt4Ph(`${x.name || "ボーナス"}：+${fmtYen(x.amount)}`),
       el("button", { type: "button", class: "icon-btn bt4-adv-x", "aria-label": `${x.name || "ボーナス"}を消す`, onclick: () => bt7ExtraDrop(key, x.id) }, icon("close", 16))));
     const open = bt7ExtraOpen === key;
-    out.push(el("button", { type: "button", class: "link-btn bt7-extra-open", "aria-expanded": String(open), onclick: () => { bt7ExtraOpen = open ? "" : key; renderMoney(); if (!open) $("jobSum").querySelector(`[data-extra="${CSS.escape(key)}"] input`)?.focus(); } }, "その月だけの手当・ボーナスを入れる"));
+    // (a light green capsule as 案B, as wide as its words: the user's call, 2026-12-20: 「「その月だけの手当・ボーナスを入れる」の
+    // ボタンを薄緑色のボタンに修正して」; green words alone till then. Its opening the name, the amount and 入れる the same)
+    out.push(el("button", { type: "button", class: "btn tint bt7-extra-open", "aria-expanded": String(open), onclick: () => { bt7ExtraOpen = open ? "" : key; renderMoney(); if (!open) $("jobSum").querySelector(`[data-extra="${CSS.escape(key)}"] input`)?.focus(); } }, "その月だけの手当・ボーナスを入れる"));
     if (open) {
       const box = el("div", { class: "bt4-adv-form", "data-extra": key },
         el("input", { type: "text", "data-a": "name", maxlength: 20, placeholder: "名前", "aria-label": "名前" }),
         el("input", { type: "number", "data-a": "amount", min: 1, max: 9999999, step: 1, inputmode: "numeric", placeholder: "0", "aria-label": "金額（円）" }), el("span", { class: "unit" }, "円"),
-        el("button", { type: "button", class: "btn sm", onclick: () => bt7ExtraAdd(key, box) }, "入れる"));
+        // (入れる a light green capsule as 案B: the user's call, 2026-12-20: 「「入れる」のボタンを薄緑色のボタンに修正して」; a deep
+        // green one, .btn.sm, till then. What it does the same)
+        el("button", { type: "button", class: "btn tint bt7-extra-add", onclick: () => bt7ExtraAdd(key, box) }, "入れる"));
       out.push(box);
     }
     return el("div", { class: "bt3-notes bt7-notes" }, out);
@@ -57727,7 +57772,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function bt9EndButton(j) {
     const name = j.name || "このバイト先", ended = isDay(j.ended || "");
     const set = (v) => { saveJobs(); act(() => settings.set("jobs", { ...jobSet(), items: jobList().map((x) => (x.id === j.id ? { ...x, ended: v || undefined } : x)), updatedAt: Date.now() })); renderJobForms(); };
-    return el("button", { type: "button", class: "link-btn bt9-end", onclick: () => {
+    // (a light green capsule as 案B, as wide as its words: the user's call, 2026-12-20: 「「このバイト先をやめた」のボタンを薄緑色の
+    // ボタンに修正して」; green words alone till then. やめたのを取り消す（…） the same capsule; what each does the same)
+    return el("button", { type: "button", class: "btn tint bt9-end", onclick: () => {
       if (ended) { set(null); flash(`「${name}」を、いまのバイト先にもどしました`); return; }
       askFirst(`「${name}」をやめたことにしますか？これまでの勤務と給料の記録は残ります。勤務を入れる欄には出なくなります。`, "やめた", () => { set(todayKey); flash(`「${name}」を、やめたバイト先にしました`, () => set(null)); });
     } }, ended ? `やめたのを取り消す（${bt4Ymd(j.ended)}にやめた）` : "このバイト先をやめた");
@@ -59216,7 +59263,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     setChildren(box, list.length ? list.map((x) => el("div", { class: "bt7-photo" },
       el("button", { type: "button", class: "bt7-photo-open", "aria-label": `${jobs.length > 1 ? (jobOf(x.jobId)?.name || "バイト先") + "の" : ""}給料明細の写真を大きく見る`, onclick: () => bt14SlipShow(x) }, el("img", { src: bt7Url(x), alt: "" })),
       jobs.length > 1 ? el("span", { class: "sub" }, jobOf(x.jobId)?.name || "バイト先") : null,
-      delButton(() => bt14SlipDrop(x.id), "削除", "この写真"))) : el("p", { class: "sub" }, "まだありません。紙の給料明細を撮っておくと、ここで見返せます。"));
+      delButton(() => bt14SlipDrop(x.id), "削除", "この写真"))) : null);
+    // (with none, 「まだありません。紙の給料明細を撮っておくと、ここで見返せます。」: taken out at the user's call, 2026-12-20,
+    // tools/REMOVED.md; the list hidden then, no gap over 写真を入れる)
+    box.hidden = !list.length;
     const pick = $("bt14SlipJob");
     pick.hidden = jobs.length < 2;
     if (jobs.length > 1 && pick.options.length !== jobs.length) setChildren(pick, jobs.map((j) => el("option", { value: j.id }, j.name || "バイト先")));
@@ -59256,8 +59306,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     $("bt6Cal").before(el("details", { class: "card bt3-ask bt7-photos", id: "bt14Slips", hidden: true, ontoggle: () => { if ($("bt14Slips").open) renderBt14Slips(); } },
       el("summary", { id: "bt14SlipHead" }, "給料明細の写真"),
       el("div", { class: "bt3-ask-body" }, el("div", { class: "bt7-photo-list", id: "bt14SlipList" }),
-        el("div", { class: "bt3-ask-row" }, el("select", { id: "bt14SlipJob", "aria-label": "どのバイト先の明細か", hidden: true }), el("button", { type: "button", class: "btn sm", onclick: () => file.click() }, "写真を入れる"), file),
-        el("p", { class: "sub" }, "写真はこの端末だけに残ります（同期はしません）。"))));
+        // (写真を入れる a light green capsule as 案B: the user's call, 2026-12-20: 「「写真を入れる」のボタンを薄緑色のボタンに修正して」;
+        // a deep green one, .btn.sm, till then. What it does the same: the picker for a photo)
+        el("div", { class: "bt3-ask-row" }, el("select", { id: "bt14SlipJob", "aria-label": "どのバイト先の明細か", hidden: true }), el("button", { type: "button", class: "btn tint bt14-slip-add", onclick: () => file.click() }, "写真を入れる"), file))));
+    // (under it, 「写真はこの端末だけに残ります（同期はしません）。」: taken out at the user's call, 2026-12-20, tools/REMOVED.md;
+    // the photos still kept on this device alone, as before)
   }
   function renderBt14() {
     bt14Build(); // (renderBt14Settings went with ④ 年の目安のお知らせ, 2026-12-12)

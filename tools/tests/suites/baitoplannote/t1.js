@@ -39,7 +39,7 @@ const dayRow = (p, id) => p.evaluate((id) => document.querySelector(`#bt6Cal li:
   let p = await open(b);
   // 1. December's 1回目・2回目: neither 予定より … 働きました nor 自動で収入に入ります
   let k = await blocks(p);
-  ok(k.length === 2 && k[0].head.startsWith("12月分・1回目") && k[1].head.startsWith("12月分・2回目"), "1. December paid twice: 1回目 and 2回目", k.map((x) => x.head));
+  ok(k.length === 2 && k[0].head === "12月前半" && k[1].head === "12月後半", "1. December paid twice: 12月前半 and 12月後半 (1回目・2回目 till 2026-12-20)", k.map((x) => x.head));
   ok(k.length === 2 && k.every((x) => !NO.test(x.text)), "1. no 予定より … 働きました, no 自動で収入に入ります", k.map((x) => x.text));
   ok(!NO.test(await p.evaluate(() => document.getElementById("jobSum").innerText)), "1. nor anywhere in the month's pay");
   // 2. the shifts' 予定 and 実際 as they were; the day list still says the plan and the difference

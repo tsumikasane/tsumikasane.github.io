@@ -43,7 +43,8 @@ const DATA = {
   const said = /予算 [\d,]+ 円 のうち|残り [\d,]+ 円（|% 使用|円 超えています|給料日からの予算/; // (費目ごとの 予算 ○円 を ○円 超過 stays)
   let bl = await bar(p);
   ok(bl.words === "" && bl.w === "44%" && !bl.over && !said.test(await txt(p, "#sec-money")), "⑧ monthly: the bar (44%), no words", bl);
-  ok(/^収入 80,000 円 1 件 支出 13,200 円 5 件 収支 \+66,800 円 黒字$/.test(bl.card), "⑧ the card kept: 収入・支出・収支", bl.card);
+  // (the words under each, 「1 件」「5 件」「黒字」: taken out at the user's call, 2026-12-20, tools/REMOVED.md; the sums kept)
+  ok(/^収入 80,000 円 支出 13,200 円 収支 \+66,800 円$/.test(bl.card), "⑧ the card kept: 収入・支出・収支, no 件 or 黒字 under them", bl.card);
   // ② and ③: 費目ごとの支出
   const rows = await p.evaluate(() => [...document.querySelectorAll("#catList .cat-row")].map((r) => r.innerText.replace(/\s+/g, " ").trim()));
   ok(rows[0].startsWith("衣服 5,000 円") && rows[0].includes("前月より +5,000 円"), "③ 衣服: " + rows[0]);
