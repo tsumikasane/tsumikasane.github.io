@@ -1,6 +1,6 @@
 // バイト 勤務を編集 (the user's call, 2026-12-18: 「勤務を編集の「実際 任意」の項目を削除して」): the 「実際 任意」 row (実際の始まり〜
 // 実際の終わり) is gone from the sheet, and from この日に勤務を入れる (シフトを追加) too. Kept: 予定 始まり〜終わり on one line,
-// changed and saved; a shift with 実際 put in before, saved as it is, keeps its times worked, its plan, its pay and its day's mark.
+// changed and saved; a shift with 実際 put in before, saved as it is, keeps its times worked, its plan and its pay (its day's mark in 勤務カレンダー: taken out at the user's call, 2026-12-19, 「84、85をお願い」).
 // 320 wide and dark: nothing out sideways. No errors; the real notification server never asked. The shifts and the job are made up
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -58,7 +58,7 @@ const dayRow = (p, id) => p.evaluate((id) => document.querySelector(`#bt6Cal li:
   await save(p);
   const w = (await shiftsOf(p)).find((x) => x.id === "w"), c = await cell(p, "2026-12-05"), row = await dayRow(p, "w");
   ok(w.start === "17:00" && w.end === "22:30" && w.plan?.start === "17:00" && w.plan?.end === "22:00" && !w.changes, "3. saved as it is: 17:00〜22:30 worked, 予定 17:00〜22:00, no 変更", w);
-  ok(c.off && /予定とちがう勤務あり/.test(c.label || "") && row.startsWith("17:00〜22:30") && row.includes("5,625 円"), "3. its day still marked, 5,625 円 by the time worked", { c, row });
+  ok(!c.off && !/予定とちがう/.test(c.label || "") && row.startsWith("17:00〜22:30") && row.includes("5,625 円"), "3. its day not marked (taken out 2026-12-19), 5,625 円 by the time worked", { c, row });
   // 4. この日に勤務を入れる (12/10): no 実際 row; 10:00〜14:00 saved as is
   await pick(p, "2026-12-10");
   await p.locator("#bt6Cal .bt6-cal-day button", { hasText: "この日に勤務を入れる" }).click(); await p.waitForTimeout(600);

@@ -1,6 +1,6 @@
 // バイト: a shift's 予定 and 実際 (the user's call, 2026-12-12: 「バイトのシフトについて、シフト予定時間と実働時間の違いを記録する
 // 機能を実装して」, 案A). The sheet's 実際 row (「実際 任意」): taken out at the user's call, 2026-12-18, tools/REMOVED.md: the sheet
-// has 予定 alone. What 実際 kept before stays: the pay by the time worked, the plan beside it, 勤務カレンダー's mark on the day (its
+// has 予定 alone. What 実際 kept before stays: the pay by the time worked, the plan beside it (勤務カレンダー's mark on the day, its dot and 「・予定とちがう勤務あり」: taken out at the user's call, 2026-12-19, 「84、85をお願い」: not there; its
 // day list's 「予定 ○:○○〜○:○○（＋○ 分）」: taken out at the user's call, 2026-12-16: not said), the calendar's day list with the time
 // worked and the pay (its 「予定 ○・実際 ○（＋○ 分）」: taken out at the user's call, 2026-12-19, 「72をお願い」: not said); the month's 予定より 長く・短く not said (taken out at the user's call, 2026-12-13). Saved as it is, all kept;
 // the plan changed, 変更の記録 with the plan before and the time worked kept; the plan made the same as worked, none kept; 始まり
@@ -50,7 +50,7 @@ const dayRow = (p, id) => p.evaluate((id) => document.querySelector(`#bt6Cal li:
   // 1. 勤務カレンダー: 12/12 (実際 17:00〜22:30 put in before, 予定 17:00〜22:00) marked, its row by the time worked (5,000 + 30 分 night 625)
   await pickDay(p, "2026-12-12");
   let c = await cell(p, "2026-12-12"), row = await dayRow(p, "a");
-  ok(c.off && /予定とちがう勤務あり/.test(c.label) && c.dot === '""' && parseFloat(c.dotW) >= 4, "1. the day marked (a dot, and said)", c);
+  ok(!c.off && !/予定とちがう/.test(c.label) && c.dot === "none", "1. the day not marked: no dot, nothing said (taken out 2026-12-19)", c);
   ok(row.startsWith("17:00〜22:30") && !row.includes("予定") && !row.includes("（＋") && row.includes("5 時間 30 分") && row.includes("5,625 円"), "1. its row: 17:00〜22:30, 5 時間 30 分, 5,625 円; no 予定 17:00〜22:00（＋30 分） (taken out 2026-12-16)", row);
   c = await cell(p, "2026-12-05");
   ok(!c.off && !/予定とちがう/.test(c.label) && c.dot === "none", "1. a day as planned: no mark", c);
@@ -64,7 +64,7 @@ const dayRow = (p, id) => p.evaluate((id) => document.querySelector(`#bt6Cal li:
   await save(p);
   let a = (await shiftsOf(p)).find((x) => x.id === "a");
   ok(a.start === "17:00" && a.end === "22:30" && a.plan?.start === "17:00" && a.plan?.end === "22:00" && !a.changes, "3. saved as it is: 17:00〜22:30 worked, 予定 17:00〜22:00, no 変更", a);
-  ok((await cell(p, "2026-12-12")).off && (await dayRow(p, "a")).includes("5,625 円"), "3. still marked, 5,625 円");
+  ok(!(await cell(p, "2026-12-12")).off && (await dayRow(p, "a")).includes("5,625 円"), "3. no mark (taken out 2026-12-19), 5,625 円");
   // 4. the plan changed (18:00〜22:00): the time worked kept, 変更の記録 with the plan before (17:00〜22:00)
   await openShift(p, "a", "2026-12-12"); await p.fill("#reStart", "18:00"); await save(p);
   a = (await shiftsOf(p)).find((x) => x.id === "a");

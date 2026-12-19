@@ -1,6 +1,6 @@
 // バイト (the user's call, 2026-12-16, 保留中の修正案の43: 勤務カレンダーの日の一覧の「予定 17:00〜22:00（＋30 分）」を機能ごと
 // 削除): a day pressed in 勤務カレンダー lists its shifts without the plan nor the difference (longer: （＋○ 分）, shorter:
-// （−○ 分）); the time worked and the pay kept. Kept too: the day's mark (予定とちがう勤務あり), the shift opened (予定; its 実際 row taken out 2026-12-18),
+// （−○ 分）); the time worked and the pay kept. Kept too (the day's mark, 予定とちがう勤務あり: taken out at the user's call, 2026-12-19, 「84、85をお願い」): the shift opened (予定; its 実際 row taken out 2026-12-18),
 // and each shift's plan as it was. (The calendar's own day list's 予定 ○・実際 ○（＋○ 分）: taken out too at the user's call,
 // 2026-12-19, 「72をお願い」: the time worked and the pay there.) Dark at 320 wide, nothing going out
 // sideways. No page errors; the real notification server never asked. (The job and its times are made up)
@@ -42,9 +42,9 @@ const noPlan = (row) => !row.includes("予定") && !row.includes("（＋") && !r
   await pickDay(p, "2026-12-14");
   let row = await dayRow(p, "s1");
   ok(row.startsWith("17:00〜22:30") && noPlan(row) && row.includes("5 時間 30 分") && row.includes("5,625 円"), "1. 12/14: 17:00〜22:30・5 時間 30 分・5,625 円, no 予定 …（＋30 分）", row);
-  // 2. its day still marked
+  // 2. its day: no mark (taken out 2026-12-19)
   let c = await cell(p, "2026-12-14");
-  ok(c.off && /予定とちがう勤務あり/.test(c.label || ""), "2. 12/14 still marked: 予定とちがう勤務あり", c);
+  ok(!c.off && !/予定とちがう/.test(c.label || ""), "2. 12/14 not marked: no dot, no 予定とちがう勤務あり (taken out 2026-12-19)", c);
   // 3. 12/10 (worked 30 分 shorter): 17:00〜21:30, 4,500 円; no 予定 …（−30 分）. 12/11 (as planned): nothing about a plan, no mark
   await pickDay(p, "2026-12-10");
   row = await dayRow(p, "s4");

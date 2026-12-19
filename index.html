@@ -2358,9 +2358,7 @@ details.bt3-ask > summary { min-height: 48px; display: flex; align-items: center
 .bt6-d.tent { outline: 1.5px dashed var(--c-money); outline-offset: -2px; background: var(--fill); color: var(--fg); }
 .bt6-d.today .dn { font-weight: 700; text-decoration: underline; }
 .bt6-d.on { box-shadow: inset 0 0 0 2px var(--accent); }
-/* a day with a shift worked other than planned (2026-12-12): a small dot in its corner, in its own ink */
-.bt6-d { position: relative; }
-.bt6-d.off::after { content: ""; position: absolute; top: 4px; right: 4px; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+/* (the dot in a day's corner for a shift worked other than planned, .bt6-d.off::after: taken out at the user's call, 2026-12-19, tools/REMOVED.md) */
 .bt6-cal-card p { margin: 6px 0 0; }
 .bt6-cal-day { margin-top: 8px; padding-top: 8px; border-top: .5px solid var(--separator); }
 .bt6-cal-day ul.list > li { padding-inline: 0; }
@@ -24853,7 +24851,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 14:48"; // b3a88f55 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 14:58"; // 929991f6 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -55996,8 +55994,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         el("div", { class: "bt4-band-row" },
           el("input", { type: "time", id: id("BandFrom"), "data-f": "bandFrom", value: isHm(b.from || "") ? b.from : "", "aria-label": "時給アップの始まり" }), el("span", {}, "〜"),
           el("input", { type: "time", id: id("BandTo"), "data-f": "bandTo", value: isHm(b.to || "") ? b.to : "", "aria-label": "時給アップの終わり" }), el("span", {}, "＋"),
-          el("input", { type: "number", id: id("BandPlus"), "data-f": "bandPlus", value: num(b.plus) > 0 ? b.plus : "", min: 0, max: 10000, step: 1, inputmode: "numeric", "aria-label": "1時間あたり何円アップ" }), el("span", {}, "円")),
-        el("p", { class: "group-foot" }, "決めた時間帯に働いた分は、1時間あたりこの額を足して数えます。")),
+          el("input", { type: "number", id: id("BandPlus"), "data-f": "bandPlus", value: num(b.plus) > 0 ? b.plus : "", min: 0, max: 10000, step: 1, inputmode: "numeric", "aria-label": "1時間あたり何円アップ" }), el("span", {}, "円"))),
+      // (the note under it, 「決めた時間帯に働いた分は、1時間あたりこの額を足して数えます。」: taken out at the user's call, 2026-12-19
+      // (「84、85をお願い」), tools/REMOVED.md. The 時給アップ itself is kept and counted as before)
       // (③ 1回ごとに引かれる額, its field and its taking the amount off each shift's pay (in 給料の見込み, its 内訳 and the month's
       // block): taken out at the user's call, 2026-12-14 (「「1回ごとに引かれる額」を入力できる機能を削除して」), tools/REMOVED.md.
       // A job's deduct stays saved, no longer read)
@@ -56513,9 +56512,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const cells = [...Array.from({ length: 7 }, (_, i) => el("span", { class: "bt6-wd", "aria-hidden": "true" }, WD[(ws + i) % 7])), ...Array.from({ length: lead }, () => el("span", {}))];
     for (let d = 1; d <= n; d++) {
       const day = `${ym}-${pad(d)}`, list = by.get(day) || [], m = sum(list, (x) => shiftMinutes(x).all), lv = !m ? 0 : m <= 240 ? 1 : m <= 420 ? 2 : 3, tent = list.length && list.every((x) => x.tentative);
-      const off = list.some((x) => shiftOff(x) !== null); // (a shift worked other than planned: a small mark, 2026-12-12)
-      cells.push(el("button", { type: "button", class: `bt6-d lv${lv}` + (tent ? " tent" : "") + (off ? " off" : "") + (day === todayKey ? " today" : "") + (bt6CalPick === day ? " on" : ""), "data-day": day, "aria-pressed": String(bt6CalPick === day),
-        "aria-label": `${fmtMDW(day)}${list.length ? ` 勤務 ${list.length} 回・${durText(m)}${tent ? "（仮）" : ""}${off ? "・予定とちがう勤務あり" : ""}` : " 勤務なし"}`,
+      // (the small dot in the day's corner for a shift worked other than planned, and its 「・予定とちがう勤務あり」 said: taken out at
+      // the user's call, 2026-12-19 (「84、85をお願い」), tools/REMOVED.md. What was worked and planned stays saved and counted)
+      cells.push(el("button", { type: "button", class: `bt6-d lv${lv}` + (tent ? " tent" : "") + (day === todayKey ? " today" : "") + (bt6CalPick === day ? " on" : ""), "data-day": day, "aria-pressed": String(bt6CalPick === day),
+        "aria-label": `${fmtMDW(day)}${list.length ? ` 勤務 ${list.length} 回・${durText(m)}${tent ? "（仮）" : ""}` : " 勤務なし"}`,
         onclick: () => { bt6CalPick = bt6CalPick === day ? null : day; renderBt6Cal(); } },
         el("span", { class: "dn" }, String(d)), m ? el("span", { class: "dh" }, `${Math.round((m / 60) * 10) / 10}h`) : null, bt11CalDots(list))); // (その11 ⑨ 色)
     }

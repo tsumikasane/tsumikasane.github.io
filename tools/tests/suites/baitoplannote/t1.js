@@ -1,7 +1,7 @@
 // バイト's 「○月分の見込み」: 予定より 長く・短く ○ 時間 ○ 分（○ 回） 働きました and ○/○ に、自動で収入に入ります taken out
 // (the user's call, 2026-12-13, their showing; the figures written ○). A job paid twice (1回目 to the 15th, paid on the 25th;
 // 2回目 to the month's end, paid on the 10th after), 自動で収入に入れる on, a shift 30 分 longer and one 30 分 shorter than
-// planned: no block says either; the shifts' 予定 and 実際 as they were, 勤務カレンダー's day list still says 予定 …（＋30 分）;
+// planned: no block says either; the shifts' 予定 and 実際 as they were, 勤務カレンダー's day list by the time worked (its 予定 …（＋30 分）: taken out 2026-12-16);
 // November's 2回目 (paid 12/10) put in 家計簿 by itself as before; 320 dark, no sideways scroll; no errors; the real
 // notification server never asked
 const { chromium } = require("playwright");
@@ -46,9 +46,9 @@ const dayRow = (p, id) => p.evaluate((id) => document.querySelector(`#bt6Cal li:
   const sh = await ls(p, "shifts"), a = sh.find((x) => x.id === "a"), bb = sh.find((x) => x.id === "b");
   ok(sh.length === SHIFTS.length && a && a.end === "22:30" && a.plan?.end === "22:00" && bb && bb.end === "21:30" && bb.plan?.end === "22:00", "2. the shifts' 予定 and 実際 kept", { a, bb });
   await pickDay(p, "2026-12-05"); let row = await dayRow(p, "a");
-  ok(row.includes("予定 17:00〜22:00（＋30 分）"), "2. 勤務カレンダー 12/5: 予定 17:00〜22:00（＋30 分） kept", row);
+  ok(row.startsWith("17:00〜22:30") && row.includes("5,625 円") && !row.includes("予定"), "2. 勤務カレンダー 12/5: 17:00〜22:30・5,625 円, no 予定 …（＋30 分） (taken out 2026-12-16)", row);
   await pickDay(p, "2026-12-12"); row = await dayRow(p, "b");
-  ok(row.includes("予定 17:00〜22:00（−30 分）"), "2. 勤務カレンダー 12/12: 予定 17:00〜22:00（−30 分） kept", row);
+  ok(row.startsWith("17:00〜21:30") && row.includes("4,500 円") && !row.includes("予定"), "2. 勤務カレンダー 12/12: 17:00〜21:30・4,500 円, no 予定 …（−30 分） (taken out 2026-12-16)", row);
   // 3. 自動で収入に入れる kept: November's 2回目 (11/16〜11/30, paid 12/10) put in 家計簿 by itself, 5,000 円
   const ex = await ls(p, "expenses"), auto = ex.find((e) => e.id === "pay-j1-2026-11-2");
   ok(!!auto && auto.kind === "in" && auto.date === "2026-12-10" && auto.amount === 5000, "3. November's 2回目 put in by itself on 12/10 (kept)", ex);
