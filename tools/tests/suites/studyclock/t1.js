@@ -1,8 +1,9 @@
 // 勉強's 置き時計 (the user's call, 2026-12-05: 「つみあげるページのその他の「置き時計」について、勉強ページにタイルとして
 // 移してほしい」, sent twice, done once): a tile on 勉強's page, under the day's records and above the cards, a whole row: its
 // name with the clock's icon, the time (the date with its day of the week under it: taken out, 2026-12-12). Pressed (anywhere on it), the clock as it
-// was (the time large, the date, the screen kept on; 閉じる lets it go). Kept to the minute as it turns (the tile there,
-// its words alone written anew), and the clock to the day past midnight. つみあげる: no その他 under the date (its one item was
+// was (the time large, the screen kept on; 閉じる lets it go; its date under the time: taken out at the user's call,
+// 2026-12-19, stnoemptyclock). Kept to the minute as it turns (the tile there, its words alone written anew), and past
+// midnight too. つみあげる: no その他 under the date (its one item was
 // 置き時計), that line not shown, no 置き時計 there. The 勉強 recorded as it was; no sideways scroll at 320; no errors; the
 // real notification server never asked
 const { chromium } = require("playwright");
@@ -59,7 +60,7 @@ const pressMiddle = async (p) => { const r = await p.$eval('#stTiles > .tile[dat
   // 4. pressed (in its middle): the clock, the screen kept on; 閉じる lets it go
   await pressMiddle(p);
   let c = await clock(p);
-  ok(c.open && c.time === "14:16" && c.date === "12月5日（土）" && c.wake === "on:screen", "4. pressed: the clock (the time, the date), the screen kept on", c);
+  ok(c.open && c.time === "14:16" && c.date === undefined && c.wake === "on:screen", "4. pressed: the clock (the time alone, no date), the screen kept on", c);
   await p.click("#h6CClose"); await p.waitForTimeout(400);
   c = await clock(p);
   ok(!c.open && c.wake === "on:screen,off", "4. 閉じる: closed, let go", c);
@@ -78,16 +79,16 @@ const pressMiddle = async (p) => { const r = await p.$eval('#stTiles > .tile[dat
   await p.context().close();
 
   // 7. past midnight: the day anew on the tile and on the clock. The clock left open across midnight (the app, which starts
-  // afresh at midnight, waits while it shows): the new day's date on it, and on the tile under it (the same tile)
+  // afresh at midnight, waits while it shows): 0:00 on it (no date since 2026-12-19), and on the tile under it (the same tile)
   p = await open(b, at("2026-12-05T23:59:59"), "study");
   a = await look(p);
   ok(a.big === "23:59" && a.sub === undefined, "7. 23:59 (no date on the tile)", a);
   await pressMiddle(p);
   c = await clock(p);
-  ok(c.open && c.time === "23:59" && c.date === "12月5日（土）", "7. the clock opened at 23:59", c);
+  ok(c.open && c.time === "23:59" && c.date === undefined, "7. the clock opened at 23:59 (no date)", c);
   await p.clock.setFixedTime(at("2026-12-06T00:00:01")); await p.waitForTimeout(2000);
   c = await clock(p);
-  ok(c.open && c.time === "0:00" && c.date === "12月6日（日）", "7. midnight past, the clock still open: 0:00, the new day's date", c);
+  ok(c.open && c.time === "0:00" && c.date === undefined, "7. midnight past, the clock still open: 0:00 (no date)", c);
   a2 = await look(p);
   ok(a2.big === "0:00" && a2.sub === undefined && a2.mark === a.mark, "7. the tile under it: 0:00 (no date), the same tile", a2);
   await p.click("#h6CClose"); await p.waitForTimeout(300);

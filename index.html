@@ -388,7 +388,7 @@ section { display: flex; flex-direction: column; gap: var(--space-2); }
 
 /* date / month navigation: plain tint buttons, as in iOS */
 .datenav, .monthnav { display: flex; align-items: center; gap: 4px var(--space-1); flex-wrap: wrap; margin-inline-start: -8px; }
-.datenav .rel { padding-inline-start: 8px; font-size: var(--t-sub); font-weight: 600; color: var(--muted); }
+/* (.datenav .rel, 勉強's きのう beside the day: taken out at the user's call, 2026-12-19, tools/REMOVED.md) */
 /* (Chrome sizes a date field with a max for a 4-digit year, closer to its icon than before: the room it had kept) */
 .datenav input[type="date"]::-webkit-calendar-picker-indicator { margin-inline-start: 1.1em; }
 /* the -8px above lines the buttons' text up with the title; these two can wrap to a row of their own, so they step back in */
@@ -2075,7 +2075,7 @@ dialog.h6-clock { inset: 0; width: 100%; height: 100%; max-width: none; max-heig
 dialog.h6-clock[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
 dialog.h6-clock::backdrop { background: #000; }
 .h6-c-time { margin: 0; font-size: min(30vw, 46vh); font-weight: 200; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-.h6-c-date { margin: 0; font-size: min(7vw, 9vh); font-weight: 500; }
+/* (.h6-c-date: the clock's date with its day of the week, taken out at the user's call, 2026-12-19, tools/REMOVED.md) */
 /* (.h6-c-wx, .h6-c-next: the weather and the plan under the date, taken out at the user's call, 2026-11-30, tools/REMOVED.md) */
 .h6-c-close { margin-top: 24px; min-height: 44px; padding: 0 24px; border: 1px solid #48484a; border-radius: 999px; background: transparent; color: #fff; font: inherit; cursor: pointer; }
 /* (.h6-guide-body, .h6-guide-head, .h6-about: a tile's このタイルについて, taken out at the user's call, 2026-12-07, and
@@ -11388,7 +11388,6 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function renderDateNavs() {
     if (lastNavDate === viewDate) return;
     lastNavDate = viewDate;
-    const rel = relLabel(viewDate);
     // the day as the date field showed it (2026/12/03), pressed for the year, the month and the day on wheels (openDayPicker):
     // ルーティーン's (the user's call, 2026-12-03), and 日記・からだ・勉強's in place of their date field (the user's call too,
     // 2026-12-03: 「全部やって」 to the offers, one of them to pick their day on wheels as ルーティーン's)
@@ -11403,23 +11402,19 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         setChildren(nav, day());
         return;
       }
-      const toToday = () => viewDate !== todayKey ? el("button", { type: "button", class: "chip-btn", onclick: () => setViewDate(todayKey) }, "きょうへ") : null;
       // ダイエット's, one date for からだ・運動・食事 (the user's call, 2026-12-04: 「からだページ、運動ページ、食事ページの「<前日
       // 翌日>」を削除し、2026/12/04の日付変更のボタンをドラムロール式に修正して」, tools/REMOVED.md): no 前日 and 翌日; the day
       // alone, pressed for it on wheels as since 2026-12-03 (openDayPicker). (No きょう or きのう beside it, as からだ's had none:
       // the user's call. Its きょうへ on another day: taken out at the user's call, 2026-12-17, tools/REMOVED.md; today is
-      // picked on the wheels as any day. 勉強's きょうへ kept)
+      // picked on the wheels as any day)
       if (nav.closest("#sec-diet")) {
         setChildren(nav, day());
         return;
       }
       // 勉強's (the user's call, 2026-12-12: 「「前日 翌日 きょう」を削除して」, tools/REMOVED.md): no 前日 and 翌日, nor きょう
-      // beside the day; the day alone, pressed for it on wheels as since 2026-12-03 (openDayPicker). きのう beside it on the
-      // day before, and きょうへ on another day, as before
-      if (nav.closest("#sec-study")) {
-        setChildren(nav, day(), rel && rel !== "きょう" ? el("span", { class: "rel" }, rel) : null, toToday());
-        return;
-      }
+      // beside the day; the day alone, pressed for it on wheels as since 2026-12-03 (openDayPicker). (きのう beside it on the
+      // day before, and きょうへ on another day: taken out at the user's call, 2026-12-19: 「93、94、95、96をお願い」,
+      // tools/REMOVED.md; today is picked on the wheels as any day.) The same as 日記's below
       // 日記's: the day alone, pressed for it on wheels as since 2026-12-03 (openDayPicker). (きょう beside it today: taken out at
       // the user's call, 2026-12-19: 「86、87、88、89をお願い」, tools/REMOVED.md. Its
       // きょうへ on another day: taken out at the user's call, 2026-12-13: 「「きょうへ」ボタンを表示する機能を削除して」; its 前日
@@ -14518,7 +14513,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
     setChildren($("stCal"), cells);
     setChildren($("stCalKey"), el("span", { class: "excal-steps" }, [["〜30分", 1], ["〜1時間", 2], ["〜2時間", 3], ["2時間〜", 4]].map(([w, lv]) => el("span", { class: "excal-step" }, el("i", { class: `stc-sw lv${lv}` }), w))),
-      el("p", { class: "sub" }, days ? dotParts([`勉強した日 ${days} 日`, `合計 ${durText(total)}`]) : `${fmtMonth(ym)}の勉強はまだありません。`));
+      // (on a month with nothing studied, 「2026年12月の勉強はまだありません。」 under the key: taken out at the user's call,
+      // 2026-12-19: 「93、94、95、96をお願い」, tools/REMOVED.md; nothing under it then)
+      days ? el("p", { class: "sub" }, dotParts([`勉強した日 ${days} 日`, `合計 ${durText(total)}`])) : null);
   }
 
   // ⑥ 科目ごとの時間: over 7 days or 30 (up to the day shown) or all of it, the most first, each with its share, its days,
@@ -24843,7 +24840,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 15:25"; // 12b8ebb9 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 15:44"; // ddaccffa (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -50972,15 +50969,15 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // taken out at the user's call, 2026-12-02, tools/REMOVED.md, the tiles as they are. What a device kept of it (h6hide)
   // left as it is, read by nothing)
 
-  // ⑥ a clock to stand the phone up with: the time large and the date with its day of the week (the weather and the plan
-  // now or next under them: taken out at the user's call, 2026-11-30, tools/REMOVED.md, the time, the date and the day
-  // alone); the screen kept on (where the browser can) while it shows, 閉じる (or a press round it) to leave. Opened from
+  // ⑥ a clock to stand the phone up with: the time large (the date with its day of the week under it: taken out at the
+  // user's call, 2026-12-19, tools/REMOVED.md; the weather and the plan now or next under them: taken out at the user's
+  // call, 2026-11-30, tools/REMOVED.md; the time alone); the screen kept on (where the browser can) while it shows, 閉じる (or a press round it) to leave. Opened from
   // 勉強's page's tile, 置き時計 (the user's call, 2026-12-05; from つみあげる's その他 under the date till then)
   function h6ClockOpen() {
     let d = $("h6Clock");
     if (!d) {
       d = el("dialog", { class: "h6-clock", id: "h6Clock", "aria-label": "置き時計" },
-        el("p", { class: "h6-c-time", id: "h6CTime" }), el("p", { class: "h6-c-date", id: "h6CDate" }),
+        el("p", { class: "h6-c-time", id: "h6CTime" }), // (the date with its day of the week under it, h6CDate: taken out, 2026-12-19)
         el("button", { type: "button", class: "h6-c-close", id: "h6CClose", onclick: () => d.close() }, "閉じる"));
       d.addEventListener("click", (ev) => { if (ev.target === d) d.close(); });
       d.addEventListener("close", () => { clearInterval(h6ClockTimer); h6ClockTimer = 0; if (h6Wake) { h6Wake.release?.().catch?.(() => {}); h6Wake = null; } });
@@ -50997,13 +50994,14 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function h6ClockDraw() {
     const n = new Date();
     $("h6CTime").textContent = `${n.getHours()}:${pad(n.getMinutes())}`;
-    $("h6CDate").textContent = fmtMDW(ymd(n)); // (11月30日（月）: the date and its day of the week, as the clock reads it: past midnight, the new day's)
+    // (the date and its day of the week under the time, 12月18日（金）: taken out at the user's call, 2026-12-19: 「93、94、95、96
+    // をお願い」, tools/REMOVED.md; the time alone)
     // (the weather, 晴れ 16° / 4°・降水確率 0%, and the plan, いま「…」 or 次は 15:00「…」（あと …）: taken out, 2026-11-30)
   }
   // 勉強's page's tile, 置き時計 (the user's call, 2026-12-05: 「つみあげるページのその他の「置き時計」について、勉強ページに
   // タイルとして移してほしい」; in つみあげる's その他 till then): a whole row under the day's records, the time as the clock has
   // it, kept to the minute (the date with its day of the week under it, 12月12日（土）: taken out at the user's call, 2026-12-12,
-  // tools/REMOVED.md; the clock it opens keeps its own); pressed (anywhere on it), the clock above as it was.
+  // tools/REMOVED.md; the clock it opens had its own till 2026-12-19); pressed (anywhere on it), the clock above as it was.
   // Function declarations, as the page may draw before this part has run
   function stTile(key) { return key === "stclock" ? { key, label: "置き時計", color: "var(--c-study)", icon: "clock", open: h6ClockOpen } : undefined; }
   function stTilesRender() {
@@ -55429,7 +55427,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const from = addDays(todayKey, -28), xs = study.items.filter((x) => x.mat === m.id && num(x.upto) > 0 && isDay(x.date || ""));
     const before = Math.max(0, ...xs.filter((x) => x.date < from).map((x) => num(x.upto)));
     const inside = xs.filter((x) => x.date >= from && x.date <= todayKey);
-    if (!inside.length) return "この4週間は進んでいません";
+    // (not moved on in the last 28 days: 「この4週間は進んでいません」 under it, taken out at the user's call, 2026-12-19,
+    // tools/REMOVED.md; nothing under it then)
+    if (!inside.length) return null;
     const first = inside.map((x) => x.date).sort()[0], span = Math.max(7, daysBetween(before ? from : first, todayKey) + 1), gain = st.upto - before;
     if (!(gain > 0)) return null;
     const left = Math.ceil(((st.total - st.upto) / gain) * span), end = addDays(todayKey, left);
@@ -55463,7 +55463,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
   $("st2Share").addEventListener("click", async () => {
     const text = st2WeekText();
-    if (!text) { flash("この1週間の勉強はまだありません"); return; }
+    // (nothing studied in those 7 days: 「この1週間の勉強はまだありません」 said, taken out at the user's call, 2026-12-19,
+    // tools/REMOVED.md; nothing is sent then, nor said)
+    if (!text) return;
     await sendText(text, "勉強", "この1週間の勉強");
   });
   // (a record's 始め〜終わり and 復習 on its row in the day's list: went with ① and ②, 2026-11-19)

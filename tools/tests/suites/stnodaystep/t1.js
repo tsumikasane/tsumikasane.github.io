@@ -1,7 +1,8 @@
 // 勉強's date row: its 前日, 翌日 and きょう taken out (the user's call, 2026-12-12: 「「前日 翌日 きょう」を削除して」,
 // tools/REMOVED.md). Today the row is the day alone (2026/12/12), no 前日, 翌日 nor きょう, lined up with the title; the day
-// pressed opens 日付を選ぶ on wheels at it; the day before picked on the wheels: きのう and きょうへ beside it, that day's
-// record; another day: きょうへ alone, that day's record; きょうへ: today again, the day alone. 日記's row: the day alone (its きょう: taken out
+// pressed opens 日付を選ぶ on wheels at it; the day before picked on the wheels: the day alone (its きのう and きょうへ beside
+// it: taken out at the user's call, 2026-12-19, stnoemptyclock), that day's record; another day: the day alone, that day's
+// record; today picked on the wheels: the day alone. 日記's row: the day alone (its きょう: taken out
 // at the user's call, 2026-12-19, jnnodevicewords)
 // (its 前日 and 翌日 taken out at the user's call too, 2026-12-13, tools/REMOVED.md (jnnosteps)). 320 and dark: no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
@@ -49,18 +50,18 @@ const fits = (p) => p.evaluate(() => ({ wide: document.documentElement.scrollWid
   const noCancel = (await p.evaluate(() => document.getElementById("sheetCancel").hidden && ![...document.querySelectorAll("#daySheet button")].some((x) => x.offsetParent && /キャンセル/.test(x.textContent))));
   await p.mouse.click(200, 40); await p.waitForTimeout(800);
   ok(noCancel && (await row(p)) === "button.dp-btn:2026/12/12", "2. no キャンセル (taken out, 2026-12-16); a tap above the sheet: as it was", await row(p));
-  // 3. the day before, picked on the wheels: きのう and きょうへ beside it, its record
+  // 3. the day before, picked on the wheels: the day alone (its きのう and きょうへ: taken out, 2026-12-19), its record
   await goDay(p, "2026-12-11", "#sec-study");
   r = await row(p); let l = await list(p);
-  ok(r === "button.dp-btn:2026/12/11|span:きのう|button:きょうへ" && /45 分/.test(l), "3. 12/11 on the wheels: the day, きのう, きょうへ; its record", { r, l: l.slice(0, 120) });
+  ok(r === "button.dp-btn:2026/12/11" && /45 分/.test(l), "3. 12/11 on the wheels: the day alone (no きのう nor きょうへ); its record", { r, l: l.slice(0, 120) });
   ok((await head(p)).steps === 0, "3. still no 前日 nor 翌日");
-  // 4. another day: きょうへ alone, its record
+  // 4. another day: the day alone (no きょうへ), its record
   await goDay(p, "2026-12-05", "#sec-study");
   r = await row(p); l = await list(p);
-  ok(r === "button.dp-btn:2026/12/05|button:きょうへ" && /30 分/.test(l) && !/45 分/.test(l), "4. 12/05 on the wheels: the day and きょうへ; its record", { r, l: l.slice(0, 120) });
-  // 5. きょうへ: today, the day alone
-  await p.click("#sec-study .datenav .chip-btn"); await p.waitForTimeout(600);
-  ok((await row(p)) === "button.dp-btn:2026/12/12", "5. きょうへ: today, the day alone", await row(p));
+  ok(r === "button.dp-btn:2026/12/05" && /30 分/.test(l) && !/45 分/.test(l), "4. 12/05 on the wheels: the day alone (no きょうへ); its record", { r, l: l.slice(0, 120) });
+  // 5. today picked on the wheels: the day alone
+  await goDay(p, "2026-12-12", "#sec-study");
+  ok((await row(p)) === "button.dp-btn:2026/12/12", "5. today on the wheels: the day alone", await row(p));
   // 6. 日記's row: the day alone (its 前日 and 翌日 taken out 2026-12-13, its きょう 2026-12-19)
   const j = await row(p, "#sec-journal");
   ok(j === "button.dp-btn:2026/12/12", "6. 日記's row: the day alone", j);
@@ -72,7 +73,7 @@ const fits = (p) => p.evaluate(() => ({ wide: document.documentElement.scrollWid
   ok(!f.wide && f.inside && Math.abs(h2.left) <= 1, "7. 320 dark, today: inside the page, lined up with the title", { f, h2 });
   await goDay(d, "2026-12-11", "#sec-study");
   f = await fits(d);
-  ok(!f.wide && f.inside && (await row(d)) === "button.dp-btn:2026/12/11|span:きのう|button:きょうへ", "7. 320 dark, 12/11: the day, きのう, きょうへ inside the page", { f, r: await row(d) });
+  ok(!f.wide && f.inside && (await row(d)) === "button.dp-btn:2026/12/11", "7. 320 dark, 12/11: the day alone inside the page", { f, r: await row(d) });
   ok(!d.errs.length && !d.real.length, "no page errors there, the real notification server never asked", { errs: d.errs, real: d.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

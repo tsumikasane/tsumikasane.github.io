@@ -11,7 +11,8 @@
 // the user's call, 2026-12-13, tools/REMOVED.md (jnnotoday), and its 前日, 翌日 and きのう too, 2026-12-13 (jnnosteps): its row
 // the day alone (きょう beside it today: taken out at the user's call too, 2026-12-19, jnnodevicewords), its 11月27日 and today picked on the wheels. ダイエット's きょうへ: taken out at
 // the user's call too, 2026-12-17, tools/REMOVED.md (dietnotoday): its row the day alone on any day, today picked on the
-// wheels; 勉強's きょうへ kept)
+// wheels. 勉強's きのう and きょうへ: taken out at the user's call too, 2026-12-19, tools/REMOVED.md (stnoemptyclock): its row
+// the day alone on any day, as the others)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { goDay, dayOn } = require("../rtdaywheel/pick");
@@ -57,7 +58,8 @@ async function device(b, opts = {}) {
     const p = await device(b);
     // (no 前日 nor 翌日 on any: ダイエット's taken out 2026-12-04; 勉強's, with its きょう, 2026-12-12; 日記's, with its きのう and
     // きょうへ, 2026-12-13, and its きょう, 2026-12-19)
-    const jn = tab === "journal", alone = jn || tab === "diet";
+    // (勉強's きょうへ: taken out at the user's call, 2026-12-19, tools/REMOVED.md (stnoemptyclock): the day alone on all three)
+    const jn = tab === "journal", alone = true;
     const rowToday = "button.dp-btn:2026/12/03";
     await seed(p, DATA, tab); await wait(p, 1000);
     // 1. today: 前日, the day, 翌日, きょう; no date field in any date row

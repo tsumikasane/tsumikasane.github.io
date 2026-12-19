@@ -1,6 +1,6 @@
 // 勉強's 置き時計 tile without its date (the user's call, 2026-12-12: 「「12月12日（土）」を削除して」): the tile shows the time
 // alone, large; no date line under it and no room left for one; the minute turns on the same tile; pressed, the clock opens
-// with the time and the date as before; 320 dark, no sideways scroll; no errors; the real notification server never asked
+// with the time alone (its date and day of the week: taken out at the user's call too, 2026-12-19, stnoemptyclock); 320 dark, no sideways scroll; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { URL0, P, phone, seed } = require("./lib");
 let fails = 0;
@@ -38,11 +38,11 @@ const look = (p) => p.evaluate(() => {
   await p.clock.setFixedTime(at("2026-12-12T14:16:01")); await p.waitForTimeout(1600);
   const a2 = await look(p);
   ok(a2.big === "14:16" && a2.mark === a.mark && a2.sub === 0, "3. 14:16 on the same tile, no date", a2);
-  // 4. pressed: the clock with the time and the date as before
+  // 4. pressed: the clock with the time alone (its date: taken out, 2026-12-19)
   const r = await p.$eval('#stTiles > .tile[data-tile="stclock"]', (t) => { t.scrollIntoView({ block: "center" }); const q = t.getBoundingClientRect(); return { x: q.x + q.width / 2, y: q.y + q.height / 2 }; });
   await p.mouse.click(r.x, r.y); await p.waitForTimeout(500);
   const c = await p.evaluate(() => ({ open: !!document.getElementById("h6Clock")?.open, time: document.getElementById("h6CTime")?.textContent, date: document.getElementById("h6CDate")?.textContent }));
-  ok(c.open && c.time === "14:16" && c.date === "12月12日（土）", "4. the clock: the time and the date", c);
+  ok(c.open && c.time === "14:16" && c.date === undefined && !/\d+月\d+日|（[日月火水木金土]）/.test(await p.textContent("#h6Clock")), "4. the clock: the time alone, no date", c);
   ok(p.errs.length === 0 && p.real.length === 0, "5. no errors, the real server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
   // 6. 320 dark

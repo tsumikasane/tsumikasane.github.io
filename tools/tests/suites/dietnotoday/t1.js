@@ -1,8 +1,8 @@
 // ダイエット (からだ・運動・食事, one date for all three; the user's call, 2026-12-17, 保留中の修正案の98, tools/REMOVED.md):
 // きょうへ beside the day on another day taken out, with what it did (back to today). Today and on another day picked on
 // the wheels, the date row is the day alone on からだ, 運動 and 食事, no きょうへ anywhere in ダイエット; each page at that
-// day (its weight, its meal); today picked on the wheels as any day. 勉強's きょうへ kept (another day: the day and きょうへ;
-// きょうへ back to today). 393 light and 320 dark: the row inside the page, no sideways scroll. The records as they were; no
+// day (its weight, its meal); today picked on the wheels as any day. 勉強's きょうへ: taken out too, 2026-12-19
+// (stnoemptyclock): another day the day alone, today picked on the wheels. 393 light and 320 dark: the row inside the page, no sideways scroll. The records as they were; no
 // errors; the real notification server never asked. (The values here are made up)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -77,14 +77,14 @@ const PARTS = [["weight", "からだ"], ["workout", "運動"], ["meal", "食事"
   ok(!p.errs.length && !p.real.length, "4. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 
-  // 5. 勉強's きょうへ kept: another day the day and きょうへ; きょうへ back to today
+  // 5. 勉強's きょうへ: taken out at the user's call too, 2026-12-19 (stnoemptyclock): another day the day alone; today on the wheels
   const q = await device(b);
   await seed(q, DATA, "study"); await wait(q, 1000);
   await goDay(q, "2026-12-05", "#sec-study");
   const r1 = await row(q, "#sec-study");
-  await q.click("#sec-study .datenav .chip-btn"); await wait(q, 600);
+  await goDay(q, today, "#sec-study");
   const r2 = await row(q, "#sec-study");
-  ok(r1 === "button.dp-btn:2026/12/05|button:きょうへ" && r2 === "button.dp-btn:2026/12/10", "5. 勉強: another day the day and きょうへ; きょうへ back to today, kept", { r1, r2 });
+  ok(r1 === "button.dp-btn:2026/12/05" && r2 === "button.dp-btn:2026/12/10", "5. 勉強: another day the day alone (no きょうへ); today on the wheels", { r1, r2 });
   ok(!q.errs.length && !q.real.length, "5. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
   await q.context().close();
 

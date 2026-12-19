@@ -62,7 +62,7 @@ async function pickSubject(p, name) {
   ok(await noUndo(p), "③ said, with no 元に戻す");
   await putBack(p, kept3);
   ok(!(await ls(p, "study")).some((x) => x.date === "2026-11-12") && await shown(p, "#st2Copy"), "③ (put back as it was kept: offered again)");
-  await p.locator("#sec-study .datenav .chip-btn", { hasText: "きょうへ" }).click(); await p.waitForTimeout(500);
+  await goDay(p, "2026-11-14", "#sec-study"); // (勉強's きょうへ: taken out at the user's call, 2026-12-19; today picked on the wheels)
 
   // ④ 12 weeks
   const wk = await p.evaluate(() => [...document.querySelectorAll("#st2Weeks .st-day")].map((b) => b.getAttribute("aria-label")));

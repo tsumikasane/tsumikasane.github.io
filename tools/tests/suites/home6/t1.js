@@ -85,8 +85,8 @@ async function open(b, when) {
   // ⑥ the clock, from 勉強's page's tile (moved there from つみあげる's その他 at the user's call, 2026-12-05)
   await toPage(p, "study");
   await p.click('#stTiles [data-tile="stclock"] .tile-head'); await p.waitForTimeout(500);
-  ok(await p.evaluate(() => document.getElementById("h6Clock").open) && (await p.textContent("#h6CTime")) === "10:00" && (await p.textContent("#h6CDate")) === "11月14日（土）"
-    && !(await p.$("#h6CWx, #h6CNext")) && !/次は|いま「|降水確率/.test(await p.textContent("#h6Clock")), "⑥ the time and the date (its weather and next plan: taken out at the user's call, 2026-11-30)", [await p.textContent("#h6CTime"), await p.textContent("#h6Clock")]);
+  ok(await p.evaluate(() => document.getElementById("h6Clock").open) && (await p.textContent("#h6CTime")) === "10:00" && !(await p.$("#h6CDate")) && !/11月14日|（土）/.test(await p.textContent("#h6Clock"))
+    && !(await p.$("#h6CWx, #h6CNext")) && !/次は|いま「|降水確率/.test(await p.textContent("#h6Clock")), "⑥ the time alone (its date and day of the week: taken out at the user's call, 2026-12-19; its weather and next plan, 2026-11-30)", [await p.textContent("#h6CTime"), await p.textContent("#h6Clock")]);
   ok((await p.evaluate(() => window.__wake.join(","))) === "on:screen", "⑥ the screen kept on");
   await p.screenshot({ path: out + "/h6-clock.png" });
   await p.click("#h6CClose"); await p.waitForTimeout(300);
