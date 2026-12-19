@@ -14084,7 +14084,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
           recRow("名前", el("input", { type: "text", id: id("Name"), "data-f": "name", value: j.name || "", maxlength: 30 }), { opt: true }),
           recRow("時給", el("input", { type: "number", id: id("Wage"), "data-f": "wage", value: num(j.wage) > 0 ? j.wage : "", min: 0, max: 100000, step: 1, inputmode: "numeric", placeholder: "未設定" }), { unit: "円" }),
           recRow([el("span", { class: "phrase" }, "土日祝の"), el("span", { class: "phrase" }, "時給アップ")], el("input", { type: "number", id: id("Plus"), "data-f": "plusHol", value: num(j.plusHol) > 0 ? j.plusHol : "", min: 0, max: 10000, step: 1, inputmode: "numeric" }), { opt: true, unit: "円", long: true }), // (バイト その2 ⑤)
-          recRow("交通費", el("input", { type: "number", id: id("Fare"), "data-f": "fare", value: num(j.fare) > 0 ? j.fare : "", min: 0, max: 100000, step: 1, inputmode: "numeric" }), { opt: true, unit: "円（1回）" }),
+          recRow("交通費", el("input", { type: "number", id: id("Fare"), "data-f": "fare", value: num(j.fare) > 0 ? j.fare : "", min: 0, max: 100000, step: 1, inputmode: "numeric" }), { opt: true, unit: "円" }), // (its 「（1回）」 after 円 taken out at the user's call, 2026-12-19, 「71をお願い」, tools/REMOVED.md; the job's 交通費 and 1回ごと・1か月ごと kept)
           el("label", { class: "check-row full", for: id("Night") }, el("input", { type: "checkbox", id: id("Night"), "data-f": "night", checked: j.night !== false }), el("span", {}, "22時〜翌5時は、時給を1.25倍にする")),
           bt4JobRows(j, id), // (バイト その4 ①②③⑥)
           bt5JobRows(j, id), // (バイト その5 ④⑤)
@@ -20933,7 +20933,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const keptNote = kept ? el("li", { class: "empty" }, `隠しているラベルの予定が ${kept} 件あります。`) : null;
     if (!evs.length && !dueCount && !dayShifts.length && !dayExams.length) { list.append(keptNote || el("li", { class: "empty" }, "この日の予定はありません。")); return; }
     // the plans and the shifts by time (終日 ones first)
-    const rows = [...evs.map((t) => [cal14SortKey(t), () => planRow(t, () => editEvent(t.e.id, t.start), "を編集")]), ...dayShifts.map((p) => [p.x.start, () => shiftRow(p.x, () => openShiftFromDay(p.x.id))])];
+    const rows = [...evs.map((t) => [cal14SortKey(t), () => planRow(t, () => editEvent(t.e.id, t.start), "を編集")]), ...dayShifts.map((p) => [p.x.start, () => shiftRow(p.x, () => openShiftFromDay(p.x.id), true)])];
     for (const [, row] of rows.sort((a, b) => a[0].localeCompare(b[0]))) list.append(row());
     for (const x of dayExams) list.append(cxExamRow(x, calDay)); // (勉強の試験)
     // in the order ToDo's page has them (期限切れ first, one done today in its place, those
@@ -21007,7 +21007,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     return d === null ? [shiftText(x)] : [`予定 ${p.start}〜${p.end}`, `実際 ${x.start}〜${x.end}${d ? `（${offText(d)}）` : ""}`];
   }
   // (under the time worked in 勤務カレンダー's list of a day, 「予定 17:00〜22:00（＋30 分）」, shiftPlanWord: taken out at the
-  // user's call, 2026-12-16, tools/REMOVED.md. The day's list in the calendar keeps 予定 …・実際 …, and 勤務カレンダー its mark)
+  // user's call, 2026-12-16, tools/REMOVED.md. 勤務カレンダー keeps its mark)
+  // the calendar's day list: a shift worked other than planned without 予定 …・実際 …（＋○ 分） (taken out at the user's call,
+  // 2026-12-19, 「72をお願い」, tools/REMOVED.md; the shift's 予定 and 実際 kept, 記録's day page keeps the words); one as
+  // planned keeps its 17:00〜22:00
+  const shiftCalTimes = (x) => (shiftOff(x) === null ? [shiftText(x)] : []);
   // the sheet's row: 予定 始まり〜終わり. (Its 実際 row under it, 「実際 任意」 with 実際の始まり〜実際の終わり (empty, as planned):
   // taken out at the user's call, 2026-12-18 (「勤務を編集の「実際 任意」の項目を削除して」), tools/REMOVED.md. 実際 put in
   // before stays on the shift as it was (its start and end, the plan beside them), still what its pay is counted by)
@@ -21037,8 +21041,8 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     for (const list of by.values()) list.sort((a, b) => a.s - b.s);
     return by;
   }
-  function shiftRow(x, onclick) {
-    const m = shiftMinutes(x), name = shiftName(x), sub = [...shiftTimeParts(x), durText(m.all), num(x.rest) > 0 ? `休憩 ${num(x.rest)} 分` : null, cjPayText(x)].filter(Boolean); // (バイトを家計簿へ: its pay)
+  function shiftRow(x, onclick, inCal) {
+    const m = shiftMinutes(x), name = shiftName(x), sub = [...(inCal ? shiftCalTimes(x) : shiftTimeParts(x)), durText(m.all), num(x.rest) > 0 ? `休憩 ${num(x.rest)} 分` : null, cjPayText(x)].filter(Boolean); // (バイトを家計簿へ: its pay)
     return el("li", { class: "btn-row", style: `--lc: ${cjHue(x)}` },
       el("button", { type: "button", class: "row-btn nav", "aria-label": `${name}の勤務（${sub.join("・")}）を編集`, onclick },
         el("span", { class: "chip when", style: `--chip-c: ${cjHue(x)}` }, x.start),
@@ -24870,7 +24874,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月19日 13:21"; // 698e54b8 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月19日 13:35"; // f49a887b (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -55665,7 +55669,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   function bt3ShiftSaid() {
     const last = [...shifts.items].sort((a, b) => num(b.createdAt) - num(a.createdAt))[0], fresh = last && Date.now() - num(last.createdAt) < 3000 ? last : null;
     if (!fresh) return "";
-    return [isDay(fresh.date || "") ? bt3WeekWarn(fresh.date) : "", bt4Clash(fresh), bt7ExamWord(fresh.date), bt12ClosedWarn(fresh), bt15TrainWarn(fresh), bt15AroundWarn(fresh), bt16OddWarn(fresh)].filter(Boolean).join("。"); // (その15 ① 終電, ⑨ 前後の予定, その16 ⑩ 時刻) // (その7 ⑩ 試験の近く; その11 ① 勤務のあいだ: taken out, 2026-12-12)
+    return [isDay(fresh.date || "") ? bt3WeekWarn(fresh.date) : "", bt4Clash(fresh), bt7ExamWord(fresh.date), bt12ClosedWarn(fresh), bt15TrainWarn(fresh), bt16OddWarn(fresh)].filter(Boolean).join("。"); // (その15 ① 終電, その16 ⑩ 時刻; ⑨ 前の予定: taken out, 2026-12-19) // (その7 ⑩ 試験の近く; その11 ① 勤務のあいだ: taken out, 2026-12-12)
   }
 
   // ③ 6 days or more in a row. (⑥ 実際の給料 ○円（見込みどおり, or 見込みより ±○円）, the pay put in 家計簿 against the
@@ -59517,12 +59521,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const r = bt15Around(x, j);
     return r ? [r.before ? `${r.before.name}（〜${r.before.end}）のあと ${durText(r.before.gap)}・通勤 ${durText(r.before.c)}` : "", r.after ? `次の日の${r.after.name}（${r.after.at}）まで ${durText(r.after.gap)}` : ""].filter(Boolean).join("・") : null;
   }
-  // said as a shift goes in: the plan before it, closer than the way there. (The next day's, 「次の日の○○（○:○○）まで、
-  // 家に着いてから ○ です」: taken out at the user's call, 2026-12-19, 「65をお願い」, tools/REMOVED.md)
-  function bt15AroundWarn(x) {
-    const r = bt15Around(x, jobOf(x.jobId));
-    return r?.before ? `${r.before.name}（〜${r.before.end}）のあと ${durText(r.before.gap)}で、通勤の ${durText(r.before.c)}より短いです` : "";
-  }
+  // (said as a shift goes in, bt15AroundWarn: the next day's, 「次の日の○○（○:○○）まで、家に着いてから ○ です」, taken out at
+  // the user's call, 2026-12-19, 「65をお願い」; the plan before it, 「○○（〜○:○○）のあと ○ で、通勤の ○ より短いです」, taken out
+  // at the user's call, 2026-12-19, 「70をお願い」, tools/REMOVED.md. 勤務を記録しました and the other words kept; the plans,
+  // the shift and the job's 通勤 as they were)
 
   // ⑩ 目標に届く入れ方: the month's aim (その3 ⑤) not yet reached; the main job's usual shift (the most common times of its
   // last 20) on the days left in its pay period with no shift (none on its 定休日; its usual weekdays first, those with

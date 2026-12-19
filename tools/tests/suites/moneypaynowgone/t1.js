@@ -2,8 +2,9 @@
 // 63. the 支払い (how it is paid) in a 固定費's form and in 明細を編集: gone, for 支出 and 収入; a 支出 or a 固定費 saved
 //     there keeps the way of paying it had; the 明細 still says it; a 固定費 still gives it to what it puts in.
 // 64. 今月へ beside the month (まとめ and バイト), another month shown: gone; this month picked on the wheels.
-// 65. as a shift goes in, 「次の日の○○（○:○○）まで、家に着いてから ○ です」: no more said; 勤務を記録しました, and the plan
-//     before it closer than the way there, said as before.
+// 65. as a shift goes in, 「次の日の○○（○:○○）まで、家に着いてから ○ です」: no more said; 勤務を記録しました said as before
+//     (the plan before it closer than the way there, 「○○（〜○:○○）のあと ○ で、通勤の ○ より短いです」: taken out too at the
+//     user's call, 2026-12-19, 「70をお願い」: not said either).
 // After a reload too; dark and 320 wide; no errors; the real notification server never asked. (Made-up names, amounts,
 // job and plans)
 const { chromium } = require("playwright");
@@ -107,7 +108,7 @@ async function addShift(p, day) {
   const q = await device(b);
   await part(q, "job");
   said = await addShift(q, "2026-12-23");
-  ok(/^勤務を記録しました。/.test(said) && said.includes("例の予定B（〜16:50）のあと 10 分で、通勤の 30 分より短いです") && !/次の日|家に着いてから/.test(said), "65. 前の予定のお知らせは残る（例の予定B（〜16:50）のあと 10 分で、通勤の 30 分より短いです）", said);
+  ok(said === "勤務を記録しました" && !/より短いです|（〜16:50）のあと|次の日|家に着いてから/.test(said), "65. 前の予定のお知らせも出ない（2026-12-19「70をお願い」で消した）：「勤務を記録しました」だけ", said);
   const sh = [...(await ls(p, "shifts")), ...(await ls(q, "shifts"))].filter((x) => ["2026-12-21", "2026-12-23"].includes(x.date));
   ok(sh.length === 2 && sh.every((x) => x.start === "17:00" && x.end === "22:00"), "65. 勤務は2つとも記録された", sh);
   ok(!q.errs.length && !q.real.length, "65. エラーなし・本物の通知サーバーに聞いていない", [q.errs, q.real]);

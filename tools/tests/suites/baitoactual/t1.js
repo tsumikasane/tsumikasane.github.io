@@ -1,8 +1,8 @@
 // バイト: a shift's 予定 and 実際 (the user's call, 2026-12-12: 「バイトのシフトについて、シフト予定時間と実働時間の違いを記録する
 // 機能を実装して」, 案A). The sheet's 実際 row (「実際 任意」): taken out at the user's call, 2026-12-18, tools/REMOVED.md: the sheet
 // has 予定 alone. What 実際 kept before stays: the pay by the time worked, the plan beside it, 勤務カレンダー's mark on the day (its
-// day list's 「予定 ○:○○〜○:○○（＋○ 分）」: taken out at the user's call, 2026-12-16: not said), the calendar's day list with the plan
-// and the difference; the month's 予定より 長く・短く not said (taken out at the user's call, 2026-12-13). Saved as it is, all kept;
+// day list's 「予定 ○:○○〜○:○○（＋○ 分）」: taken out at the user's call, 2026-12-16: not said), the calendar's day list with the time
+// worked and the pay (its 「予定 ○・実際 ○（＋○ 分）」: taken out at the user's call, 2026-12-19, 「72をお願い」: not said); the month's 予定より 長く・短く not said (taken out at the user's call, 2026-12-13). Saved as it is, all kept;
 // the plan changed, 変更の記録 with the plan before and the time worked kept; the plan made the same as worked, none kept; 始まり
 // the same as 終わり, not saved; a shift as planned follows its 予定; a new shift as planned; 320 dark; no errors
 const { chromium } = require("playwright");
@@ -97,11 +97,11 @@ const dayRow = (p, id) => p.evaluate((id) => document.querySelector(`#bt6Cal li:
   ok(n && n.start === "10:00" && n.end === "14:00" && !n.plan && !n.changes && !(await cell(p, "2026-12-10")).off, "8. kept: 10:00〜14:00, no plan, no mark", n);
   ok(p.errs.length === 0 && p.real.length === 0, "8. no errors, the real server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
-  // 9. the calendar's day list: 予定 17:00〜22:00・実際 17:00〜22:30（＋30 分）
+  // 9. the calendar's day list: 5 時間 30 分・5,625 円, without 予定 ○・実際 ○（＋○ 分） (taken out 2026-12-19)
   p = await open(b, {}, "calendar");
   await p.locator('.cal-day[aria-label^="12月12日"]').first().click(); await p.waitForTimeout(600);
   const day = await txt(p, "#calDayList");
-  ok(day.includes("予定 17:00〜22:00・実際 17:00〜22:30（＋30 分）・5 時間 30 分"), "9. the calendar's day: 予定 17:00〜22:00・実際 17:00〜22:30（＋30 分）・5 時間 30 分", day);
+  ok(day.includes("5 時間 30 分・5,625 円") && !/予定|実際|（＋/.test(day), "9. the calendar's day: 5 時間 30 分・5,625 円, no 予定 ○・実際 ○（＋30 分）", day);
   ok(p.errs.length === 0 && p.real.length === 0, "9. no errors, the real server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
   // 10. 320 dark: 予定's pair on one line inside the sheet, no 実際, no sideways scroll

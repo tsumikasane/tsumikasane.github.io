@@ -1,7 +1,8 @@
 // バイト (the user's call, 2026-12-16, 保留中の修正案の43: 勤務カレンダーの日の一覧の「予定 17:00〜22:00（＋30 分）」を機能ごと
 // 削除): a day pressed in 勤務カレンダー lists its shifts without the plan nor the difference (longer: （＋○ 分）, shorter:
 // （−○ 分）); the time worked and the pay kept. Kept too: the day's mark (予定とちがう勤務あり), the shift opened (予定; its 実際 row taken out 2026-12-18),
-// the calendar's own day list (予定 ○・実際 ○（＋○ 分）), and each shift's plan as it was. Dark at 320 wide, nothing going out
+// and each shift's plan as it was. (The calendar's own day list's 予定 ○・実際 ○（＋○ 分）: taken out too at the user's call,
+// 2026-12-19, 「72をお願い」: the time worked and the pay there.) Dark at 320 wide, nothing going out
 // sideways. No page errors; the real notification server never asked. (The job and its times are made up)
 const { chromium } = require("playwright");
 const { URL0, P, phone, seed } = require("./lib");
@@ -62,11 +63,11 @@ const noPlan = (row) => !row.includes("予定") && !row.includes("（＋") && !r
   ok(s1?.plan?.start === "17:00" && s1?.plan?.end === "22:00" && s1?.end === "22:30" && s4?.plan?.end === "22:00" && s4?.end === "21:30", "5. the plans kept as they were", { s1, s4 });
   ok(p.errs.length === 0 && p.real.length === 0, "5. no errors, the real server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
-  // 6. the calendar's own day list: 予定 17:00〜22:00・実際 17:00〜22:30（＋30 分） kept
+  // 6. the calendar's own day list: no 予定 ○・実際 ○（＋○ 分） either (taken out 2026-12-19); 5 時間 30 分 kept
   p = await open(b, {}, "calendar");
   await p.locator('.cal-day[aria-label^="12月14日"]').first().click(); await p.waitForTimeout(600);
   const day = await txt(p, "#calDayList");
-  ok(day.includes("予定 17:00〜22:00・実際 17:00〜22:30（＋30 分）"), "6. the calendar's day list: 予定 17:00〜22:00・実際 17:00〜22:30（＋30 分） kept", day);
+  ok(day.includes("5 時間 30 分") && !/予定|実際|（＋/.test(day), "6. the calendar's day list: 5 時間 30 分, no 予定 17:00〜22:00・実際 17:00〜22:30（＋30 分）", day);
   ok(p.errs.length === 0 && p.real.length === 0, "6. no errors, the real server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
   // 7. dark at 320 wide: the same, no sideways scroll
