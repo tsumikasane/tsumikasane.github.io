@@ -1,10 +1,11 @@
 // 全体：はじめての設定と使い方 (the user's call, 2026-12-20), when it comes and how it is left. A browser driven by a
 // program gets no setup by itself without asking (window.__onboard: the other suites are as they were), though the row
 // in 記録's 設定 still opens it. Asked for: a device with records gets none, and is marked as having seen it without a
-// word. Left half-way (the app shut on 家計簿): the next launch carries on at that step with the kinds picked, what was
+// word. Left half-way (the app shut on 月の予算): the next launch carries on at that step with the kinds picked, what was
 // typed and not yet left not kept. とじる, or the Esc key: gone, said once where it can be had again, not opened by
-// itself after. Every step passed with nothing typed: nothing kept but the kinds picked (no バイト先 made, no 体重, no
-// 科目), あとで見る ends it without the tour. お知らせ: the phone saying no is said once (its own words), the press after
+// itself after. Every step passed with nothing typed (2026-12-20: sixteen of them with every kind picked): nothing kept
+// but the kinds picked (no バイト先, 固定費, 目標, ラベル made, no 体重, no 科目, the tiles as they were), and とじる at its end
+// ends it without the tour. お知らせ: the phone saying no is said once (its own words), the press after
 // goes on, and the step is no longer one to go back to. すべてのデータを削除: the setup comes as on a first launch, saying
 // what was done; signed in to 同期 (本番: the account stays signed in, shown on アカウント; テスト版: signed out, its
 // form). 同期's この端末の記録を消す: no setup. On a computer's width: a card in the middle, not the whole screen. No
@@ -59,11 +60,11 @@ async function wipe(p) {
   await p.click("#obKind_money");
   await next(p);
   s = await st(p);
-  ok(s.title === "家計簿" && J(await flag(p)) === J({ step: "money", kinds: ["money"] }), "3. はじめる, あとで, 家計簿 picked, 次へ: 家計簿; where it is, kept", { s, flag: await flag(p) });
+  ok(s.title === "月の予算" && s.group === "家計簿" && J(await flag(p)) === J({ step: "money", kinds: ["money"] }), "3. はじめる, あとで, 家計簿 picked, 次へ: 月の予算 (under 家計簿); where it is, kept", { s, flag: await flag(p) });
   await p.fill("#obBudget", "30000"); // (typed, the step not left)
   await again(p);
   s = await st(p);
-  ok(s.open && s.title === "家計簿" && s.back && (await p.inputValue("#obBudget")) === "" && (await setting(p, "budget")) === null, "3. the app opened again: the setup at 家計簿; what was typed and not left, not kept", s);
+  ok(s.open && s.title === "月の予算" && s.back && (await p.inputValue("#obBudget")) === "" && (await setting(p, "budget")) === null, "3. the app opened again: the setup at 月の予算; what was typed and not left, not kept", s);
   await p.click("#obBack"); await wait(p);
   const pressed = await p.evaluate(() => [...document.querySelectorAll('#obMain .ob-kind[aria-pressed="true"]')].map((x) => x.id.slice(7)));
   ok((await st(p)).title === "記録するもの" && J(pressed) === J(["money"]), "3. 戻る: 記録するもの, 家計簿 still picked", pressed);
@@ -86,28 +87,31 @@ async function wipe(p) {
   await next(p); await next(p);
   for (const k of ["journal", "weight", "meal", "workout", "study", "routine", "money", "job"]) await p.click("#obKind_" + k);
   const seenSteps = [];
-  for (let i = 0; i < 12; i++) { await next(p); const x = await st(p); seenSteps.push(x.title); if (x.title === "準備ができました") break; }
-  ok(J(seenSteps) === J(["からだ", "からだの目標", "勉強", "ルーティーン", "家計簿", "バイト", "天気の場所", "お知らせ", "準備ができました"]), "5. every kind picked, 次へ with nothing typed: each step in turn to 準備ができました", seenSteps);
+  for (let i = 0; i < 20; i++) { await next(p); const x = await st(p); seenSteps.push(x.title); if (x.title === "準備ができました" || x.say) break; }
+  ok(J(seenSteps) === J(["からだ", "からだの目標", "運動の目標", "日記のテンプレート", "科目・教材・試験", "毎日の項目", "月の予算", "固定費と貯金", "バイト先", "カレンダー", "ToDo", "目標", "タイル", "天気の場所", "お知らせ", "準備ができました"]), "5. every kind picked, 次へ with nothing typed: each step in turn to 準備ができました, none of them stopping it", seenSteps);
   const set = await ids(p, "settings"), rr = await setting(p, "recRemind");
-  ok(J(set.filter((id) => !OWN.includes(id))) === J(["recRemind"]) && J(rr.kinds) === J(["journal", "weight", "meal", "workout", "study", "routine", "money"]) && rr.on === false, "5. nothing kept but the kinds picked (no からだ, 目標, 予算, バイト先; お知らせ off)", { set, rr });
-  ok(!(await ids(p, "weights")).length && !(await ids(p, "subjects")).length && !(await ids(p, "routines")).length && (await ls(p, "wxPlace")) === null && (await p.evaluate(() => window.__asked)) === 0, "5. no 体重, 科目 nor 項目, no place; the phone not asked about notifications");
-  await p.click("#obAlt"); await wait(p, 500);
+  ok(J(set.filter((id) => !OWN.includes(id))) === J(["recRemind"]) && J(rr.kinds) === J(["journal", "weight", "meal", "workout", "study", "routine", "money"]) && rr.on === false, "5. nothing kept but the kinds picked (no からだ, 目標, 運動の目標, テンプレート, 予算, 固定費, バイト先, 週のはじまり, 1日の目標, タイル; お知らせ off)", { set, rr });
+  ok(!(await ids(p, "weights")).length && !(await ids(p, "subjects")).length && !(await ids(p, "routines")).length && !(await ids(p, "goals")).length && !(await ids(p, "labels")).length && !(await ids(p, "todoLabels")).length && !(await ids(p, "todoLists")).length && !(await ids(p, "expenses")).length && (await ls(p, "wxPlace")) === null && (await p.evaluate(() => window.__asked)) === 0, "5. no 体重, 科目, 項目, 目標, ラベル, リスト nor 支出, no place; the phone not asked about notifications");
   s = await st(p);
-  ok(!s.open && !s.tour && s.toast === AGAIN && s.tab === "home", "5. あとで見る: gone without the tour, where it can be had again said", s);
+  const unset = await p.evaluate(() => [...document.querySelectorAll("#obSum .ob-sum-v.muted")].map((x) => x.textContent.trim() === "未設定" && x.parentElement.querySelector(".ob-sum-t").textContent.trim()));
+  ok(s.next === "次へ" && !s.alt && J(unset) === J(["アカウント", "からだ", "からだの目標", "日記のテンプレート", "科目・教材・試験", "毎日の項目", "月の予算", "固定費と貯金", "バイト先", "ToDo", "目標", "天気の場所", "お知らせ"]), "5. 準備ができました: 次へ only; the steps left empty said as 未設定 (運動の目標, カレンダー and タイル: as they are)", { s, unset });
+  await p.click("#obShut"); await wait(p, 500);
+  s = await st(p);
+  ok(!s.open && !s.tour && s.toast === AGAIN && s.tab === "home", "5. とじる there: gone without the tour, where it can be had again said", s);
 
   // ---- 6. お知らせ, the phone saying no
   p = await dev({ grant: "denied" });
   await open(p, {});
-  await next(p); await next(p); await next(p); await next(p);
+  for (let i = 0; i < 8; i++) await next(p);
   s = await st(p);
-  ok(s.title === "お知らせ" && s.dots === 6 && s.at === 5, "6. no kind picked: アカウント, 記録するもの, 天気の場所, then お知らせ (six steps in all)", s);
+  ok(s.title === "お知らせ" && s.dots === 10 && s.at === 9, "6. no kind picked: アカウント, 記録するもの, カレンダー, ToDo, 目標, タイル, 天気の場所, then お知らせ (ten steps in all)", s);
   await p.check("#obRemindOn", { force: true });
   await next(p, 1200);
   s = await st(p);
   ok(s.title === "お知らせ" && s.say === "通知が許可されていません。ブラウザの設定で、このサイトの通知を許可してください。" && !s.toast && (await p.evaluate(() => window.__asked)) === 1, "6. on, 次へ, the phone saying no: its own words at the foot, still on the step", s);
   await next(p, 800);
   s = await st(p);
-  ok(s.title === "準備ができました" && s.dots === 5 && (await p.evaluate(() => window.__asked)) === 1, "6. 次へ once more: 準備ができました (the phone not asked again)", s);
+  ok(s.title === "準備ができました" && s.dots === 9 && s.at === 9 && (await p.evaluate(() => window.__asked)) === 1, "6. 次へ once more: 準備ができました, 9 / 9 (the phone not asked again)", s);
   await p.click("#obBack"); await wait(p);
   ok((await st(p)).title === "天気の場所", "6. 戻る: 天気の場所 (お知らせ is no longer a step here)", await st(p));
 

@@ -44,14 +44,33 @@ const signedIn = (p) => p.evaluate(() => localStorage.getItem("__fake:auth"));
 // the setup as it stands: open or not, its step's name, the words at its foot, its buttons
 const st = (p) => p.evaluate(() => {
   const $ = (id) => document.getElementById(id), seen = (e) => !!e && !e.hidden && e.getClientRects().length > 0, d = $("obDlg"), say = $("obSay");
+  // which step of how many: "n / N" at its head (the bar under it only shows how far)
+  const m = ($("obCount")?.textContent || "").match(/(\d+)\s*\/\s*(\d+)/) || [];
   return { open: d.open, tour: $("obTour").open, title: $("obTitle").textContent.trim(), say: seen(say) ? say.textContent.trim() : "", quiet: say.classList.contains("quiet"),
     back: seen($("obBack")), next: $("obNext").textContent.trim(), ghost: $("obNext").classList.contains("ghost"), alt: seen($("obAlt")) ? $("obAlt").textContent.trim() : "",
-    dots: $("obDots").children.length, at: [...$("obDots").children].findIndex((x) => x.classList.contains("on")) + 1, main: $("obMain").innerText.replace(/\s+/g, " ").trim(),
+    dots: +m[2] || 0, at: +m[1] || 0, group: seen($("obGroup")) ? $("obGroup").textContent.trim() : "", where: seen($("obWhere")) ? $("obWhere").textContent.trim() : "",
+    main: $("obMain").innerText.replace(/\s+/g, " ").trim(),
     tab: document.documentElement.dataset.tab, toast: $("status").classList.contains("show") ? $("status").textContent.trim() : "" };
 });
+// the tour as it stands: its chapter, title, words, "n / m", its buttons, and (the 目次) the chapters listed
+const tip = (p) => p.evaluate(() => {
+  const $ = (id) => document.getElementById(id), seen = (e) => !!e && !e.hidden && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden";
+  return { open: $("obTour").open, ch: seen($("obTipCh")) ? $("obTipCh").textContent.trim() : "", title: $("obTipTitle").textContent.trim(), text: $("obTipText").innerText.replace(/\s+/g, " ").trim(),
+    count: $("obTipCount").textContent.trim(), next: $("obTourNext").textContent.trim(), end: seen($("obTourEnd")) ? $("obTourEnd").textContent.trim() : "", back: seen($("obTourBack")),
+    toc: seen($("obTourToc")), try: seen($("obTourTry")), hole: seen($("obHole")), list: seen($("obTipList")) ? [...$("obTipList").querySelectorAll("button")].map((x) => (x.querySelector(".t") || x).textContent.trim()) : [],
+    resume: seen($("obResume")), tab: document.documentElement.dataset.tab };
+});
+// the lit spot sits on `sel` (within 6px) and the words do not cover it
+const lit = (p, sel) => p.evaluate((sel) => {
+  const t = document.querySelector(sel), h = document.getElementById("obHole"), w = document.getElementById("obTip");
+  if (!t || !h) return "none"; const a = t.getBoundingClientRect(), b = h.getBoundingClientRect(), c = w.getBoundingClientRect();
+  if (Math.abs(a.left - b.left) > 6 + 8 || Math.abs(a.top - b.top) > 6 + 8 || b.width < a.width - 2) return `off ${Math.round(a.left)},${Math.round(a.top)} vs ${Math.round(b.left)},${Math.round(b.top)}`;
+  if (c.bottom > b.top + 2 && c.top < b.bottom - 2 && c.right > b.left + 2 && c.left < b.right - 2) return "covered";
+  return "ok";
+}, sel);
 const next = async (p, ms = 400) => { await p.click("#obNext"); await wait(p, ms); };
 const seen = (p, sel) => p.evaluate((sel) => { const e = document.querySelector(sel); return !!e && !e.hidden && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== "hidden"; }, sel);
 const rect = (p, sel) => p.evaluate((sel) => { const e = document.querySelector(sel); if (!e) return null; const b = e.getBoundingClientRect(); return { x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height) }; }, sel);
 // a radio of the setup's (a capsule: the input itself is under its words)
 const pick = (p, name, v) => p.evaluate(({ name, v }) => { const i = document.querySelector(`#obDlg input[name="${name}"][value="${v}"]`); i.checked = true; i.dispatchEvent(new Event("change", { bubbles: true })); }, { name, v });
-module.exports = { URL0, P, DAY, J, wait, device, open, again, ls, flag, setting, server, signedIn, st, next, seen, rect, pick, T: (d, hm) => Date.parse(`${d}T${hm}:00+09:00`) };
+module.exports = { URL0, P, DAY, J, wait, device, open, again, ls, flag, setting, server, signedIn, st, tip, lit, next, seen, rect, pick, T: (d, hm) => Date.parse(`${d}T${hm}:00+09:00`) };

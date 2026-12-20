@@ -6952,11 +6952,18 @@ dialog.ob::backdrop { background: rgba(0, 0, 0, .32); }
 .ob-top .link-btn { padding: 0 6px; }
 .ob-top #obBack { grid-column: 1; justify-self: start; }
 .ob-top #obShut { grid-column: 3; justify-self: end; }
-.ob-dots { grid-column: 2; display: flex; align-items: center; gap: 6px; }
-.ob-dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--separator); }
-.ob-dots i.on { width: 18px; background: var(--accent); }
-.ob-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px var(--space-2) var(--space-3); }
-.ob-title { margin: 0 0 var(--space-2); font-size: var(--t-title1); line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
+.ob-count { grid-column: 2; font-size: var(--t-foot); color: var(--muted); font-variant-numeric: tabular-nums; }
+/* how far along: a line under the top, filled so far (the steps are too many for a dot each since 2026-12-20) */
+.ob-prog { flex: none; height: 3px; margin: 2px var(--space-2) 0; border-radius: 2px; background: var(--separator); overflow: hidden; }
+.ob-prog i { display: block; width: 0; height: 100%; border-radius: 2px; background: var(--accent); transition: width .25s; }
+@media (prefers-reduced-motion: reduce) { .ob-prog i { transition: none; } }
+.ob-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px var(--space-2) var(--space-3); }
+/* the step: the part of the setup it belongs to, its name, what it is for, its fields, and where it is changed later */
+.ob-group { margin: 0 0 2px; font-size: var(--t-foot); line-height: 1.3; font-weight: 600; color: var(--accent); }
+.ob-title { margin: 0 0 8px; font-size: var(--t-title1); line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
+.ob-lead { margin: 0; line-height: 1.5; }
+.ob-main { margin-top: var(--space-2); }
+.ob-where { margin: var(--space-2) 0 0; font-size: var(--t-foot); line-height: 1.4; color: var(--muted); }
 .ob-title:focus-visible { outline: none !important; }  /* focused as each step comes, so screen readers start there; not a control */
 .ob-main { display: flex; flex-direction: column; gap: var(--space-2); }
 .ob-main > p { margin: 0; line-height: 1.5; }
@@ -6994,19 +7001,69 @@ dialog.ob::backdrop { background: rgba(0, 0, 0, .32); }
 .ob-by-pick .wheel-col { width: 5.6em; }
 .ob-by-pick .wheel-col.months, .ob-by-pick .wheel-col.days { width: 4.2em; }
 .ob-place-now { margin: 0; }
+.ob-kind > span:not(.ob-tick) small { display: block; margin-top: 2px; font-size: var(--t-foot); line-height: 1.3; font-weight: 400; color: var(--muted); }
+.ob-plan { list-style: none; counter-reset: ob; display: grid; gap: 12px; margin: 0; padding: 0; }
+.ob-plan li { counter-increment: ob; display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 12px; row-gap: 1px; }
+.ob-plan li::before { content: counter(ob); grid-row: 1 / span 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 13%, var(--surface)); color: var(--accent); font-size: var(--t-sub); font-weight: 700; }
+.ob-plan b { font-weight: 600; line-height: 1.3; }
+.ob-plan span { font-size: var(--t-sub); line-height: 1.4; color: var(--muted); }
+.ob-steps { display: grid; gap: 8px; margin: 0; padding-left: 1.4em; line-height: 1.5; }
+.ob-note { margin: 0; font-size: var(--t-sub); line-height: 1.5; color: var(--muted); }
+.ob-card { display: flex; flex-direction: column; gap: 10px; }
+.ob-card form.ob-inner { padding: 0; background: transparent; border-radius: 0; }  /* a form in a card: no card of its own */
+.ob-choices { display: grid; gap: 8px; }
+.ob-choice { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 14px; border-radius: 14px; background: var(--surface); cursor: pointer; }
+.ob-choice input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.ob-choice > span { display: grid; gap: 2px; min-width: 0; line-height: 1.3; }
+.ob-choice small { font-size: var(--t-foot); color: var(--muted); }
+.ob-choice:has(input:checked) { box-shadow: inset 0 0 0 2px var(--accent); }
+.ob-alarm-name small { display: block; margin-top: 1px; font-size: var(--t-foot); line-height: 1.3; font-weight: 400; color: var(--muted); }
+.ob-alarm { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.ob-alarm input[type="time"] { flex: none; width: 7.4em; min-width: 7.4em; }
+.ob-main { container-type: inline-size; }
+#obAlarmForm { grid-template-columns: minmax(0, 1fr) auto; }
+@container (max-width: 19.5em) { #obAlarmForm { grid-template-columns: minmax(0, 1fr); } }
+.ob-sum-row { display: grid; gap: 1px; min-width: 0; text-align: left; }
+.ob-sum-t { font-weight: 600; }
+.ob-sum-v { font-size: var(--t-sub); line-height: 1.4; overflow-wrap: anywhere; }
+.ob-made { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--accent); font-weight: 600; }
 @media (prefers-contrast: more) { .ob-kind, .ob-tip { outline: 1px solid var(--line); outline-offset: -1px; } }
 /* 使い方: over the page itself, the place spoken of left clear and the rest dimmed (the hole's own shadow), its words in
-   a card over or under it */
+   a card over or under it: the chapter, the stop's name, a line or two, ためしてみる, and its buttons; the 目次 is the
+   same card with the chapters listed in it */
 dialog.ob-tour { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--fg); overflow: hidden; }
 dialog.ob-tour::backdrop { background: transparent; }
 .ob-hole { position: absolute; border-radius: 16px; box-shadow: 0 0 0 2px var(--accent), 0 0 0 200vmax rgba(0, 0, 0, .56); pointer-events: none; transition: left .28s, top .28s, width .28s, height .28s; }
-.ob-tip { position: absolute; left: 12px; right: 12px; max-width: 420px; margin: 0 auto; padding: 14px var(--space-2) 8px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); }
+.ob-tip { position: absolute; left: 12px; right: 12px; max-width: 420px; max-height: calc(100dvh - 16px); margin: 0 auto; padding: 14px var(--space-2) 8px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); overflow-y: auto; overscroll-behavior: contain; }
+.ob-tip-ch { margin: 0 0 2px; font-size: var(--t-foot); line-height: 1.3; font-weight: 600; color: var(--accent); }
 .ob-tip-title { margin: 0 0 4px; font-size: var(--t-body); line-height: 1.3; font-weight: 700; }
 .ob-tip-title:focus-visible { outline: none !important; }
-.ob-tip-text { margin: 0; line-height: 1.5; }
-.ob-tip-acts { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+.ob-tip-text { display: grid; gap: 2px; }
+.ob-tip-text p { margin: 0; line-height: 1.5; }
+.ob-tip-list { list-style: none; display: grid; gap: 6px; margin: 10px 0 4px; padding: 0; }
+.ob-tip-list[hidden] { display: none; }
+.ob-tip-list button { display: grid; gap: 1px; width: 100%; min-height: 48px; padding: 6px 12px; border: 0; border-radius: 12px; background: var(--fill); color: var(--fg); font: inherit; line-height: 1.3; text-align: left; cursor: pointer; }
+.ob-tip-list button .t { font-weight: 600; }
+.ob-tip-list button .s { font-size: var(--t-foot); color: var(--muted); }
+.ob-tip-list button:active { opacity: .7; }
+.ob-tip-try { margin-top: 10px; }
+.ob-tip-try[hidden] { display: none; }
+.ob-tip-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; margin-top: 4px; }
+.ob-tip-acts .link-btn, .ob-tip-acts .btn, .ob-tip-count { flex: none; white-space: nowrap; }
 .ob-tip-acts .link-btn { padding: 0 6px; }
+.ob-tip-go { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+@media (max-width: 359px) { .ob-tip-acts, .ob-tip-go { column-gap: 2px; } .ob-tip-acts .link-btn { padding: 0 3px; } .ob-tip-acts .ob-tip-count { margin-inline: auto 2px; } }
 .ob-tip-count { margin-inline: auto 6px; font-size: var(--t-foot); color: var(--muted); font-variant-numeric: tabular-nums; }
+.ob-tip-count:not([hidden]) ~ #obTourBack { margin-left: 0; }
+.ob-tip.toc .ob-tip-acts { margin-top: 8px; }
+.ob-tip.toc #obTourNext { margin-left: auto; }
+/* 使い方にもどる (ためしてみる pressed): a capsule over the page at its foot, on the ＋'s side and above it, under any dialog */
+.ob-resume { position: fixed; z-index: 29; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(var(--tabbar) + max(12px, env(safe-area-inset-bottom, 0px)) + var(--space-1) + var(--pagebar) + 80px); display: flex; align-items: center; border-radius: 999px; background: var(--accent-fill); color: var(--accent-ink); box-shadow: var(--shadow); }
+.ob-resume[hidden] { display: none; }
+.ob-resume button { min-height: 44px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.ob-resume-go { padding: 0 4px 0 16px; font-weight: 600; }
+.ob-resume-x { display: grid; place-items: center; width: 40px; padding: 0; border-radius: 50%; }
+@media (min-width: 768px) { .ob-resume { bottom: calc(max(var(--space-2), env(safe-area-inset-bottom, 0px)) + var(--pagebar) + 80px); } }
 @media (prefers-reduced-motion: reduce) { .ob-hole { transition: none; } }
 </style>
 </head>
@@ -10300,12 +10357,16 @@ dialog.ob-tour::backdrop { background: transparent; }
 <dialog class="ob" id="obDlg" aria-labelledby="obTitle">
   <div class="ob-top">
     <button type="button" class="link-btn" id="obBack">戻る</button>
-    <div class="ob-dots" id="obDots" role="img"></div>
+    <span class="ob-count" id="obCount"></span>
     <button type="button" class="link-btn" id="obShut">とじる</button>
   </div>
+  <div class="ob-prog" id="obDots" role="img"><i></i></div>
   <div class="ob-body" id="obBody">
+    <p class="ob-group" id="obGroup" hidden></p>
     <h2 class="ob-title" id="obTitle" tabindex="-1"></h2>
+    <p class="ob-lead" id="obLead" hidden></p>
     <div class="ob-main" id="obMain"></div>
+    <p class="ob-where" id="obWhere" hidden></p>
   </div>
   <div class="ob-foot">
     <p class="ob-say" id="obSay" role="alert" hidden></p>
@@ -10313,20 +10374,30 @@ dialog.ob-tour::backdrop { background: transparent; }
     <button type="button" class="btn tint" id="obAlt" hidden></button>
   </div>
 </dialog>
-<!-- 使い方 (the same call): the pages one by one, the place spoken of lit through the hole and the rest dimmed -->
+<!-- 使い方 (the same call; thicker at the second, 2026-12-20): chapters of stops, the place spoken of lit through the hole
+     and the rest dimmed; its 目次 (obTipList) first. ためしてみる puts it away, obResume (under the dialogs, at the foot
+     of the page) brings it back -->
 <dialog class="ob-tour" id="obTour" aria-labelledby="obTipTitle" aria-describedby="obTipText">
   <div class="ob-hole" id="obHole"></div>
   <div class="ob-tip" id="obTip">
+    <p class="ob-tip-ch" id="obTipCh" hidden></p>
     <h2 class="ob-tip-title" id="obTipTitle" tabindex="-1"></h2>
-    <p class="ob-tip-text" id="obTipText"></p>
+    <div class="ob-tip-text" id="obTipText"></div>
+    <ul class="ob-tip-list" id="obTipList" hidden></ul>
+    <button type="button" class="btn tint sm ob-tip-try" id="obTourTry">ためしてみる</button>
     <div class="ob-tip-acts">
       <button type="button" class="link-btn" id="obTourEnd">スキップ</button>
+      <button type="button" class="link-btn" id="obTourToc">目次</button>
       <span class="ob-tip-count" id="obTipCount"></span>
-      <button type="button" class="link-btn" id="obTourBack">戻る</button>
-      <button type="button" class="btn sm" id="obTourNext">次へ</button>
+      <span class="ob-tip-go"><button type="button" class="link-btn" id="obTourBack">戻る</button>
+      <button type="button" class="btn sm" id="obTourNext">次へ</button></span>
     </div>
   </div>
 </dialog>
+<div class="ob-resume" id="obResume" role="group" aria-label="使い方" hidden>
+  <button type="button" class="ob-resume-go" id="obResumeGo">使い方にもどる</button>
+  <button type="button" class="ob-resume-x" id="obResumeX" aria-label="使い方をおわる"><svg class="icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
+</div>
 <script>
 (() => {
   "use strict";
@@ -25073,7 +25144,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月20日 13:39"; // ea995c90 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月20日 22:03"; // 520a1d39 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -61439,22 +61510,70 @@ dialog.ob-tour::backdrop { background: transparent; }
   const obHasRecords = () => ALL_STORES.some((st) => remembers(st) && st.items.length > 0);
   const obPicked = (name) => obDlg.querySelector(`input[name="${name}"]:checked`)?.value || "";
   const obLc = (name) => { const v = svgEl("svg", { class: "lc", width: 24, height: 24, viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" }); v.append(svgEl("use", { href: "#lc-" + name })); return v; };
-  // the kinds asked about: 毎日記録するもの's first seven (recRemind's) and バイト, which is not one of those
-  const OB_KINDS = [["journal", "日記", "journal"], ["weight", "からだ", "weight"], ["meal", "食事", "meal"], ["workout", "運動", "workout"],
-    ["study", "勉強", "study"], ["routine", "ルーティーン", "routine"], ["money", "家計簿", "money"], ["job", "バイト", ""]];
+  // the kinds asked about: 毎日記録するもの's first seven (recRemind's) and バイト, which is not one of those; each with what
+  // it keeps in a few words (thicker at the user's second call, 2026-12-20)
+  const OB_KINDS = [["journal", "日記", "journal", "1日のひとこと"], ["weight", "からだ", "weight", "体重・睡眠"], ["meal", "食事", "meal", "食べたものとカロリー"],
+    ["workout", "運動", "workout", "ラン・筋トレ・歩数"], ["study", "勉強", "study", "時間・科目・教材"], ["routine", "ルーティーン", "routine", "毎日のチェック"],
+    ["money", "家計簿", "money", "支出・収入・予算"], ["job", "バイト", "", "シフトと給料"]];
+  // (an account in use elsewhere came: what its settings hold is not asked again)
+  const obNew = () => !ob.old;
+  // ホーム画面に追加: asked on a phone while the app is opened in its browser (iPhone's お知らせ come only to the one added)
+  const obHomeAsk = () => !asApp && (onIOS || /Android/i.test(navigator.userAgent));
+  // each step: its part of the setup (group), what it is for (lead), where it is changed later (where), and what is set,
+  // for 準備ができました's list (sum: "" when nothing is)
   const OB_STEPS = [
-    { key: "hello", title: "つみかさねへようこそ", draw: obDrawHello, main: "はじめる", alt: ["使い方だけ見る", () => obFinish(true)] },
-    { key: "account", title: "アカウント", show: () => syncReady(), draw: obDrawAccount, main: () => (obSignedIn() ? "次へ" : "あとで"), ghost: () => !obSignedIn() },
-    { key: "kinds", title: "記録するもの", show: () => !ob.old, draw: obDrawKinds, save: obSaveKinds },
-    { key: "body", title: "からだ", show: () => !ob.old && obWants("weight", "meal", "workout"), draw: obDrawBody, save: obSaveBody },
-    { key: "bodygoal", title: "からだの目標", show: () => !ob.old && obWants("weight", "meal", "workout"), draw: obDrawBodyGoal, save: obSaveBodyGoal },
-    { key: "study", title: "勉強", show: () => !ob.old && obWants("study"), draw: obDrawStudy, save: obSaveStudy },
-    { key: "routine", title: "ルーティーン", show: () => !ob.old && obWants("routine"), draw: obDrawRoutine, save: obSaveRoutine },
-    { key: "money", title: "家計簿", show: () => !ob.old && obWants("money"), draw: obDrawMoney, save: obSaveMoney },
-    { key: "job", title: "バイト", show: () => !ob.old && obWants("job"), draw: obDrawJob, save: obSaveJob },
-    { key: "place", title: "天気の場所", draw: obDrawPlace },
-    { key: "remind", title: "お知らせ", show: () => ["off", "on"].includes(pushState()), draw: obDrawRemind, save: obSaveRemind, backKeeps: false },
-    { key: "done", title: "準備ができました", draw: (box) => setChildren(box), main: "使い方を見る", go: () => obFinish(true), alt: ["あとで見る", () => obFinish(false)] },
+    { key: "hello", title: "つみかさねへようこそ", lead: "毎日の記録を1つずつブロックにして、階段のようにつみかさねていくアプリです。はじめに、使うための準備をします。",
+      draw: obDrawHello, main: "はじめる", alt: ["使い方だけ見る", () => obFinish(true)] },
+    { key: "home", group: "はじめに", title: "ホーム画面に追加",
+      lead: () => (onIOS ? "iPhoneでは、ホーム画面に追加したつみかさねで使うのがおすすめです。お知らせは、ホーム画面から開いたつみかさねにだけ届きます。" : "ホーム画面に追加すると、アプリのように全画面で開けます。"),
+      show: obHomeAsk, draw: obDrawHome, main: "このまま続ける" },
+    { key: "account", group: "はじめに", title: "アカウント",
+      lead: () => (obSignedIn() ? "このアカウントで、記録がほかの端末と同期されます。" : "アカウントを作ると、記録がインターネット上にも保存されて、機種変更のときや、ほかの端末でも同じ記録を使えます。作らなくても、この端末だけで使えます。"),
+      where: "つみかさね → バックアップと記録の設定 → 同期", show: () => syncReady(), draw: obDrawAccount, main: () => (obSignedIn() ? "次へ" : "あとで"), ghost: () => !obSignedIn(),
+      sum: () => (obSignedIn() ? `${syncUser.email || "アカウント"} でログイン` : "") },
+    { key: "kinds", group: "記録するもの", title: "記録するもの", lead: "記録したいものを、いくつでも選んでください。選んだものだけ、このあと準備をします。毎日の記録のお知らせも、選んだものについて届きます。",
+      where: "つみかさね → 右上の歯車 → 毎日記録するもの", show: obNew, draw: obDrawKinds, save: obSaveKinds,
+      sum: () => OB_KINDS.filter(([k]) => ob.kinds.has(k)).map(([, n]) => n).join("、") },
+    { key: "body", group: "ダイエット", title: "からだ", lead: "基礎代謝と、1日に使うカロリー（メンテナンスカロリー）を出すのに使います。わかるところだけでかまいません。",
+      where: "ダイエット → からだ → 右上の歯車", show: () => obNew() && obWants("weight", "meal", "workout"), draw: obDrawBody, save: obSaveBody, sum: obSumBody },
+    { key: "bodygoal", group: "ダイエット", title: "からだの目標", lead: "目標体重を決めると、体重のグラフに目標の線が出ます。摂取カロリーの目安は、食事のページの「きょうの食事」の目安になります。",
+      where: "ダイエット → からだ → 右上の歯車 → 目標", show: () => obNew() && obWants("weight", "meal", "workout"), draw: obDrawBodyGoal, save: obSaveBodyGoal, sum: obSumBodyGoal },
+    { key: "workout", group: "ダイエット", title: "運動の目標", lead: "運動のページの「今週の運動」「○月のラン」と、歩数の目標です。",
+      where: "ダイエット → 運動 → 右上の歯車", show: () => obNew() && obWants("workout"), draw: obDrawWorkout, save: obSaveWorkout, sum: obSumWorkout },
+    { key: "journal", group: "日記", title: "日記のテンプレート", lead: "毎日おなじ見出しで書きたいときに使います。日記の欄の下の「テンプレート」を押すと、ここに書いた文が入ります。なくてもかまいません。",
+      where: "日記 → 右上の歯車", show: () => obNew() && obWants("journal"), draw: obDrawJournal, save: obSaveJournal, sum: () => (jnTpl() ? "テンプレートあり" : "") },
+    { key: "study", group: "勉強", title: "科目・教材・試験", lead: "勉強を記録するときに選ぶ科目と教材、近い試験を入れておきます。名前を入れて「追加」を押すと、下に並びます。",
+      where: "勉強 → 右上の歯車", show: () => obNew() && obWants("study"), draw: obDrawStudy, save: obSaveStudy, sum: obSumStudy },
+    { key: "routine", group: "ルーティーン", title: "毎日の項目", lead: "毎日チェックしたいことを、1つずつ入れて「追加」を押してください。",
+      where: "ルーティーン → 下の欄（アイコンや時刻は、項目の ⋯ の「項目の設定」）", show: () => obNew() && obWants("routine"), draw: obDrawRoutine, save: obSaveRoutine,
+      sum: () => { const n = routines.items.filter((r) => !r.quit).length; return n ? `${n} 項目` : ""; } },
+    { key: "money", group: "家計簿", title: "月の予算", lead: "月の予算を決めると、家計簿のページで、予算に対してどれだけ使ったかがわかります。",
+      where: "家計簿 → 右上の歯車 → 月の予算", show: () => obNew() && obWants("money"), draw: obDrawMoney, save: obSaveMoney,
+      sum: () => { const v = num((settings.get("budget") || {}).monthly); return v > 0 ? `月 ${fmtYen(v)}` : ""; } },
+    { key: "fixed", group: "家計簿", title: "固定費と貯金", lead: "毎月決まって出ていくお金（家賃・スマホ代など）と、貯金の目標です。固定費は、決めた日に家計簿へ自動で入ります。",
+      where: "家計簿 → 右上の歯車 → 毎月の固定費・貯金の目標", show: () => obNew() && obWants("money"), draw: obDrawFixed, save: obSaveFixed, sum: obSumFixed },
+    { key: "job", group: "バイト", title: "バイト先", lead: "シフトを入れると、時給から給料の見込みが出ます。締め日と給料日は、給料の期間を区切るのに使います。",
+      where: "家計簿 → 上の「バイト」 → 右上の歯車 → バイト先（2回目の締め日・給料日や、ほかのバイト先も）", show: () => obNew() && obWants("job"), draw: obDrawJob, save: obSaveJob,
+      sum: () => { const j = jobList()[0]; return !j ? "" : j.name || (num(j.wage) > 0 ? `時給 ${fmtN(j.wage)} 円` : "バイト先"); } },
+    { key: "calendar", group: "予定・ToDo・目標", title: "カレンダー", lead: "カレンダーの週のはじまりと、予定を色で分けるラベルを決めます。",
+      where: "カレンダー → 右上の歯車", show: obNew, draw: obDrawCal, save: obSaveCal,
+      sum: () => [weekStart() === 1 ? "月曜はじまり" : "日曜はじまり", labels.items.length ? `ラベル ${labels.items.length}` : ""].filter(Boolean).join("・") },
+    { key: "todo", group: "予定・ToDo・目標", title: "ToDo", lead: "ToDoを分けるリストとラベル、1日に終える数の目標を決めます。どれもなくても使えます。",
+      where: "ToDo → 右上の歯車", show: obNew, draw: obDrawTodo, save: obSaveTodo, sum: obSumTodo },
+    { key: "goal", group: "予定・ToDo・目標", title: "目標", lead: "大きな目標を1つ決めて、マンダラチャートのように小さく分けていきます。作ったあと、目標のページで中のマスを書いていけます。",
+      where: "目標 → 右上の＋（分割の数も、ここで決められます）", show: obNew, draw: obDrawGoal, save: obSaveGoal,
+      sum: () => { const n = goals.items.filter((g) => !g.done).length; return n ? `${n} こ` : ""; } },
+    { key: "tiles", group: "つみあげる", title: "タイル", lead: "最初のページ「つみあげる」に出すタイルを、見本から選べます。あとで1つずつ出したり隠したりもできます。",
+      where: "つみあげる → 右上の「タイルの設定」", show: obNew, draw: obDrawTiles, save: obSaveTiles, sum: () => (ob.tileSet ? (H5_SETS.find(([x]) => x === ob.tileSet) || [, ""])[1] : "いまのまま") },
+    { key: "place", group: "天気とお知らせ", title: "天気の場所", lead: "つみかさねのページに、この場所の天気が出ます。この端末だけの設定です。",
+      where: "つみかさね → 天気のカード", draw: obDrawPlace, sum: () => wxPlace()?.name || (wxPlace() ? "現在地" : "") },
+    { key: "remind", group: "天気とお知らせ", title: "お知らせ", lead: "決めた時刻に、この端末にお知らせが届きます。",
+      where: "つみかさね → 右上の歯車 → 毎日の記録のお知らせ（ほかのお知らせは、それぞれのページの歯車）", show: () => ["off", "on"].includes(pushState()), draw: obDrawRemind, save: obSaveRemind, backKeeps: false,
+      sum: obSumRemind },
+    // (its 次へ: 使い方 straight on, from its first place, nothing to pick (the user's call, 2026-12-20: 「「はじめる」の後に
+    //  「使い方を見る」の機能が自動で行われるようにして」); 使い方を見る and あとで見る were its two buttons till then)
+    { key: "done", title: "準備ができました", lead: "入れたことは、それぞれのページの右上の歯車から、いつでも変えられます。行を押すと、そのステップに戻って直せます。このあと、そのまま使い方の案内が始まります。",
+      draw: obDrawDone, go: () => obFinish(true, true) },
   ];
   const obShown = () => OB_STEPS.filter((s) => !s.show || s.show());
   const obStep = () => OB_STEPS.find((s) => s.key === ob.key) || OB_STEPS[0];
@@ -61470,7 +61589,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (sheetEl.open) closeSheet(true);
     const mine = OB_KINDS.map(([k]) => k);
     obQuiet();
-    ob = { key, again, old: false, busy: false, kinds: new Set(Array.isArray(kinds) ? kinds.filter((k) => mine.includes(k)) : obKindsNow()) };
+    obTourLetGo(); // (使い方, put away for ためしてみる: let go)
+    ob = { key, again, old: false, busy: false, toDone: false, kinds: new Set(Array.isArray(kinds) ? kinds.filter((k) => mine.includes(k)) : obKindsNow()) };
     obHold(false); // (none of its buttons left held from the last time)
     obDlg.showModal();
     obDraw();
@@ -61481,9 +61601,14 @@ dialog.ob-tour::backdrop { background: transparent; }
     const i = Math.max(0, steps.findIndex((s) => s.key === ob.key)), s = steps[i];
     ob.key = s.key;
     $("obTitle").textContent = s.title;
+    const lead = typeof s.lead === "function" ? s.lead() : s.lead || "";
+    $("obGroup").textContent = s.group || ""; $("obGroup").hidden = !s.group;
+    $("obLead").textContent = lead; $("obLead").hidden = !lead;
+    $("obWhere").textContent = s.where ? `あとで変えるとき：${s.where}` : ""; $("obWhere").hidden = !s.where;
     obSay("");
     $("obBack").hidden = i === 0;
-    setChildren($("obDots"), steps.map((x, j) => el("i", { class: j === i ? "on" : null })));
+    $("obCount").textContent = `${i + 1} / ${steps.length}`;
+    $("obDots").firstElementChild.style.width = `${Math.round(((i + 1) / steps.length) * 100)}%`;
     $("obDots").setAttribute("aria-label", `${steps.length} のうち ${i + 1}`);
     s.draw($("obMain"));
     obFoot();
@@ -61494,13 +61619,15 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   function obFoot() {
     const s = obStep();
-    $("obNext").textContent = typeof s.main === "function" ? s.main() : s.main || "次へ";
+    // (come from 準備ができました's list: back to it)
+    $("obNext").textContent = ob.toDone && s.key !== "done" ? "まとめにもどる" : typeof s.main === "function" ? s.main() : s.main || "次へ";
     $("obNext").classList.toggle("ghost", !!(s.ghost && s.ghost()));
     $("obAlt").hidden = !s.alt;
     if (s.alt) $("obAlt").textContent = s.alt[0];
   }
   function obHold(on) { if (!ob) return; ob.busy = on; for (const b of obDlg.querySelectorAll("button")) b.disabled = on; }
-  // the step's fields kept (what it says is wrong with them, said and stayed on), then the one after it
+  // the step's fields kept (what it says is wrong with them, said and stayed on), then the one after it (準備ができました,
+  // come from its list)
   async function obNext() {
     if (!ob || ob.busy) return;
     const s = obStep();
@@ -61513,26 +61640,29 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (!ob) return;
     obHold(false);
     if (bad) { obSay(bad); return; }
-    ob.key = obAfter(s.key).key;
+    ob.key = ob.toDone ? "done" : obAfter(s.key).key;
+    ob.toDone = false;
     obDraw();
   }
   // 戻る: what is typed and right is kept too (a step that asks the phone something, not), then the step before
   async function obBack() {
     if (!ob || ob.busy) return;
     const s = obStep();
+    ob.toDone = false;
     if (s.save && s.backKeeps !== false) { obHold(true); try { await s.save(); } catch (e) { console.error(e); } if (!ob) return; obHold(false); }
     const prev = obBefore(s.key);
     if (prev) { ob.key = prev.key; obDraw(); }
   }
   // through, or shut: not opened by itself again. 使い方 after it, or the page as it was
-  function obFinish(tour) {
+  // (first: 使い方 from its first place, not its 目次)
+  function obFinish(tour, first) {
     lsJsonPut(OB_KEY, { done: Date.now() });
     const again = !!ob?.again;
     obHold(false); // (shut while it waited, for 同期's question: its buttons let go)
     if (obDlg.open) obDlg.close();
     ob = null;
     obQuiet();
-    if (tour) obTourOpen();
+    if (tour) obTourOpen(-1, first);
     else if (!again) flash("はじめての設定と使い方は、つみかさねの「バックアップと記録の設定」からもう一度できます。");
   }
   $("obNext").addEventListener("click", obNext);
@@ -61542,7 +61672,24 @@ dialog.ob-tour::backdrop { background: transparent; }
   obDlg.addEventListener("cancel", (ev) => { ev.preventDefault(); if (ob && !ob.busy) obFinish(false); }); // (Esc: とじる)
   $("obOpen").addEventListener("click", () => obOpen("hello", null, true));
 
-  function obDrawHello(box) { setChildren(box, el("p", {}, syncReady() ? "はじめに、アカウントと、記録するものを決めます。" : "はじめに、記録するものを決めます。")); }
+  // a card of its own in a step: its heading, a line on it, then its fields
+  const obCard = (head, note, ...kids) => el("div", { class: "card pad ob-card" }, el("h3", { class: "ob-sub" }, head), note ? el("p", { class: "ob-note" }, note) : null, ...kids);
+  // what the setup goes through, in order
+  function obDrawHello(box) {
+    const parts = [syncReady() ? ["アカウント", "記録をほかの端末と同期するとき"] : null, ["記録するもの", "日記・ダイエット・勉強・家計簿など、使うものを選びます"],
+      ["記録の準備", "選んだものの目標や項目を、先に入れておきます"], ["予定・ToDo・目標", "カレンダーのラベル、ToDoのリスト、最初の目標"],
+      ["つみあげる", "最初のページに出すタイル"], ["天気とお知らせ", "天気を出す場所と、お知らせの時刻"]].filter(Boolean);
+    setChildren(box, el("ol", { class: "ob-plan", id: "obPlan" }, parts.map(([t, s]) => el("li", {}, el("b", {}, t), el("span", {}, s)))),
+      el("p", { class: "ob-note" }, "どれも、あとからそれぞれのページの設定で変えられます。わからないところは、何も入れずに「次へ」でかまいません。"));
+  }
+  // ホーム画面に追加: how, on this phone (the browser's own menu: a page can't add itself)
+  function obDrawHome(box) {
+    const steps = onIOS ? ["Safariの共有ボタン（四角から矢印が出ているマーク）を押します。見当たらないときは、画面の下の「…」の中にあります。",
+      "「ホーム画面に追加」を押します（一覧を下にずらすと出てきます）。", "右上の「追加」を押します。", "ホーム画面にできた「つみかさね」から開きます。"]
+      : ["ブラウザのメニュー（︙）を押します。", "「ホーム画面に追加」か「アプリをインストール」を押します。", "ホーム画面にできた「つみかさね」から開きます。"];
+    setChildren(box, el("ol", { class: "ob-steps", id: "obHomeSteps" }, steps.map((t) => el("li", {}, t))),
+      onIOS ? el("p", { class: "ob-note" }, "Safariで入れた記録は、ホーム画面のつみかさねには入らないことがあります。先にホーム画面に追加して、そちらで設定するのがおすすめです。") : null);
+  }
   // アカウント: 同期's own sign-in (the same account, the same words when it fails). Signed in, who; a new account's mail to
   // confirm the address has gone by then (remote.signUp sends it)
   function obDrawAccount(box) {
@@ -61607,17 +61754,18 @@ dialog.ob-tour::backdrop { background: transparent; }
   function obAuthSeen() { if (ob && !ob.busy && obDlg.open && ob.key === "account" && !!$("obWho") !== obSignedIn()) obDraw(); }
   // 記録するもの: 毎日記録するもの's kinds (the settings' own list, recRemind) and バイト; they say which steps come next
   function obDrawKinds(box) {
-    setChildren(box, el("div", { class: "ob-kinds", role: "group", "aria-label": "記録するもの" }, OB_KINDS.map(([k, name, ic]) =>
+    setChildren(box, el("div", { class: "ob-kinds", role: "group", "aria-label": "記録するもの" }, OB_KINDS.map(([k, name, ic, words]) =>
       el("button", { type: "button", class: "ob-kind", id: "obKind_" + k, "aria-pressed": String(ob.kinds.has(k)),
         onclick: (ev) => { const on = !ob.kinds.has(k); if (on) ob.kinds.add(k); else ob.kinds.delete(k); ev.currentTarget.setAttribute("aria-pressed", String(on)); } },
-        ic ? icon(ic, 24) : obLc("briefcase"), el("span", {}, name), el("span", { class: "ob-tick", "aria-hidden": "true" }, icon("check", 14))))));
+        ic ? icon(ic, 24) : obLc("briefcase"), el("span", {}, name, el("small", {}, words)), el("span", { class: "ob-tick", "aria-hidden": "true" }, icon("check", 14))))));
   }
   function obSaveKinds() {
     const r = recRemind(), mine = OB_KINDS.map(([k]) => k);
     const next = [...r.kinds.filter((k) => !mine.includes(k)), ...mine.filter((k) => k !== "job" && ob.kinds.has(k))];
     if ([...next].sort().join() !== [...r.kinds].sort().join()) recRemindPut({ kinds: next });
   }
-  // からだ: 身長・年齢・性別 and 活動レベル (基礎代謝 and メンテナンスカロリー are worked out from them), and きょう's 体重
+  // からだ: 身長・年齢・性別 and 活動レベル (基礎代謝 and メンテナンスカロリー are worked out from them), and きょう's 体重 with its
+  // 体脂肪率 (in the same record, as からだ's own form keeps them)
   function obDrawBody(box) {
     const p = bodyProfile(), pal = palNow(), w = weights.get(todayKey);
     setChildren(box, el("form", { class: "add", id: "obBodyForm", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); obNext(); } },
@@ -61625,27 +61773,34 @@ dialog.ob-tour::backdrop { background: transparent; }
       recRow("年齢", el("input", { type: "number", id: "obAge", value: num(p.age) > 0 ? p.age : "", min: 10, max: 120, step: 1, inputmode: "numeric" }), { unit: "歳" }),
       recSeg("obSex", "性別", [["m", "男性"], ["f", "女性"], ["x", "カスタム"]], sexSet(p.sex) ? p.sex : ""),
       recSeg("obPal", "活動レベル", palLevels().map(([k, name]) => [k, name]), pal ? pal[0] : ""),
-      recRow("いまの体重", el("input", { type: "number", id: "obKg", value: num(w?.kg) > 0 ? w.kg : "", min: 20, max: 300, step: 0.1, inputmode: "decimal" }), { unit: "kg" })));
+      recRow("いまの体重", el("input", { type: "number", id: "obKg", value: num(w?.kg) > 0 ? w.kg : "", min: 20, max: 300, step: 0.1, inputmode: "decimal" }), { unit: "kg" }),
+      recRow("体脂肪率", el("input", { type: "number", id: "obFat", value: num(w?.fat) > 0 ? fmtFat(w.fat) : "", min: 1, max: 70, step: 0.1, inputmode: "decimal" }), { unit: "%", opt: true })));
   }
   async function obSaveBody() {
-    const h = obNumOf("obHeight", 100, 250), a = obNumOf("obAge", 10, 120), kg = obNumOf("obKg", 20, 300);
+    const h = obNumOf("obHeight", 100, 250), a = obNumOf("obAge", 10, 120), kg = obNumOf("obKg", 20, 300), fat = obNumOf("obFat", 1, 70);
     if (Number.isNaN(h)) return "身長は 100〜250 の範囲で入力してください";
     if (Number.isNaN(a)) return "年齢は 10〜120 の範囲で入力してください";
     if (Number.isNaN(kg)) return "体重は 20〜300 の範囲で入力してください";
+    if (Number.isNaN(fat)) return "体脂肪率は 1〜70 の範囲で入力してください";
+    const was = weights.get(todayKey), had = num(was?.kg) > 0 ? was : null;
+    if (fat != null && kg == null && !had) return "体脂肪率は、体重といっしょに入れてください";
     const cur = bodyProfile(), lv = obPicked("obPal");
     const next = dropUndef({ height: h == null ? cur.height : Math.round(h * 10) / 10, age: a == null ? cur.age : Math.round(a), sex: obPicked("obSex") || cur.sex });
     if (Object.keys(next).length && (next.height !== cur.height || next.age !== cur.age || next.sex !== cur.sex)) await act(() => settings.set("body", { ...next, updatedAt: Date.now() }));
     if (lv && lv !== palNow()?.[0]) await act(() => settings.set("activity", { level: lv, updatedAt: Date.now() }));
-    if (kg == null) return "";
-    // きょう's 体重, as からだ's own form records it (its 基礎代謝 with it; what else the day holds stays)
-    const v = Math.round(kg * 10) / 10, was = weights.get(todayKey), had = num(was?.kg) > 0 ? was : null;
-    if (had && num(had.kg) === v) return "";
+    // きょう's 体重 (and 体脂肪率), as からだ's own form records it (its 基礎代謝 with it; what else the day holds stays)
+    const v = kg != null ? Math.round(kg * 10) / 10 : had ? num(had.kg) : null, f = fat != null ? Math.round(fat * 10) / 10 : null;
+    if (v == null || (had && num(had.kg) === v && (f == null || num(had.fat) === f))) return "";
     const bmr = dayBmr(v, was);
-    await act(() => weights.write(todayKey, { ...wtWithout(was, ["kg", "bmr", ...WT_KCAL]), date: todayKey, kg: v, ...bmr, ...wtKeepKcal(was, bmr.bmr),
+    await act(() => weights.write(todayKey, { ...wtWithout(was, ["kg", "bmr", ...WT_KCAL]), date: todayKey, kg: v, ...(f != null ? { fat: f } : {}), ...bmr, ...wtKeepKcal(was, bmr.bmr),
       createdAt: had ? had.createdAt || noonOf(todayKey) : Date.now(), updatedAt: Date.now() }));
     return "";
   }
-  // からだの目標: 目標体重, its 期限 (on wheels, as からだ's settings have it) and 摂取カロリーの目安
+  function obSumBody() {
+    const p = bodyProfile(), w = weights.get(todayKey), sex = { m: "男性", f: "女性", x: "カスタム" }[p.sex];
+    return [num(p.height) > 0 ? `${p.height} cm` : "", num(p.age) > 0 ? `${p.age}歳` : "", sex || "", num(w?.kg) > 0 ? `${fmtKg(w.kg)} kg` : ""].filter(Boolean).join("・");
+  }
+  // からだの目標: 目標体重, its 期限 (on wheels, as からだ's settings have it), 目標体脂肪率 and 摂取カロリーの目安
   function obDrawBodyGoal(box) {
     setChildren(box, el("form", { class: "add", id: "obGoalForm", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); obNext(); } },
       recRow("目標体重", el("input", { type: "number", id: "obGoalKg", value: wtTarget() > 0 ? wtTarget() : "", min: 20, max: 300, step: 0.1, inputmode: "decimal" }), { unit: "kg" }),
@@ -61654,6 +61809,7 @@ dialog.ob-tour::backdrop { background: transparent; }
         el("button", { type: "button", class: "when-pill", id: "obByPill", "aria-expanded": "false", "aria-controls": "obByPick",
           onclick: (ev) => { const b = ev.currentTarget; b.setAttribute("aria-expanded", String(b.getAttribute("aria-expanded") !== "true")); obByDraw(); } })),
       el("div", { class: "wo-pick ob-by-pick", id: "obByPick", hidden: true }),
+      recRow("目標体脂肪率", el("input", { type: "number", id: "obFatGoal", value: fatTarget() > 0 ? fmtFat(fatTarget()) : "", min: 1, max: 70, step: 0.1, inputmode: "decimal" }), { unit: "%", opt: true, long: true }),
       recRow("摂取カロリーの目安", el("input", { type: "number", id: "obKcal", value: num(settings.get("kcalGoal")?.target) > 0 ? settings.get("kcalGoal").target : "", min: 500, max: 9999, step: 1, inputmode: "numeric" }), { unit: "kcal", long: true })));
     obByDraw();
   }
@@ -61690,40 +61846,104 @@ dialog.ob-tour::backdrop { background: transparent; }
     for (const col of cols) col.place(); // (laid out by now, so each stops on its row)
   }
   async function obSaveBodyGoal() {
-    const kg = obNumOf("obGoalKg", 20, 300), kcal = obNumOf("obKcal", 500, 9999), by = $("obBy").value;
+    const kg = obNumOf("obGoalKg", 20, 300), kcal = obNumOf("obKcal", 500, 9999), fat = obNumOf("obFatGoal", 1, 70), by = $("obBy").value;
     if (Number.isNaN(kg)) return "目標体重は 20〜300 の範囲で入力してください";
+    if (Number.isNaN(fat)) return "目標体脂肪率は 1〜70 の範囲で入力してください";
     if (Number.isNaN(kcal)) return "摂取カロリーの目安は 500〜9999 の範囲で入力してください";
     if (kg != null && Math.round(kg * 10) / 10 !== wtTarget()) await act(() => settings.set("weight", { target: Math.round(kg * 10) / 10, updatedAt: Date.now() }));
     if (by === "" ? !!wtBy() : isDay(by) && by !== wtBy()) await act(() => (by === "" ? settings.remove("weightBy") : settings.set("weightBy", { date: by, updatedAt: Date.now() })));
+    if (fat != null && Math.round(fat * 10) / 10 !== fatTarget()) await act(() => settings.set("fat", { target: Math.round(fat * 10) / 10, updatedAt: Date.now() }));
     if (kcal != null && Math.round(kcal) !== num(settings.get("kcalGoal")?.target)) await act(() => settings.set("kcalGoal", { target: Math.round(kcal), updatedAt: Date.now() }));
     return "";
   }
-  // names typed one by one (科目, 教材, ルーティーンの項目): 追加 or the return key puts one under the field as a capsule with
-  // its ×; those there already are shown, not taken away from here. What is still in the field counts as the step is left
-  function obNames(id, label, have) {
+  function obSumBodyGoal() {
+    const k = num(settings.get("kcalGoal")?.target);
+    return [wtTarget() > 0 ? `${fmtKg(wtTarget())} kg` : "", wtBy() ? `${wtBy().replaceAll("-", "/")}まで` : "", fatTarget() > 0 ? `${fmtFat(fatTarget())} %` : "", k > 0 ? `${fmtN(k)} kcal` : ""].filter(Boolean).join("・");
+  }
+  // 運動の目標: 週の目標 (運動する日), 歩数's 1日の目標, 月の距離目標 (ランの目標), as 運動's settings keep them; and, while the
+  // menu is the one the app comes with, whether to keep it or start from an empty week (the app's own menu stays as it is)
+  function obDrawWorkout(box) {
+    const days = el("select", { id: "obWoDays" }, el("option", { value: 0 }, "目標なし"), [1, 2, 3, 4, 5, 6].map((n) => el("option", { value: n }, `週 ${n} 日`)), el("option", { value: 7 }, "毎日"));
+    const steps = el("select", { id: "obSteps" }, DT4_STEP_GOALS.map((n) => el("option", { value: n }, `${fmtN(n)} 歩`)));
+    days.value = String(dt5DaysGoal()); steps.value = String(dt4StepGoal());
+    setChildren(box, el("form", { class: "add", id: "obWoForm", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); obNext(); } },
+      recRow("運動する日", days),
+      recRow("1日の歩数", steps),
+      recRow("月のラン", el("input", { type: "number", id: "obRunKm", value: runGoal() > 0 ? runGoal() : "", min: 1, max: 9999, step: 0.1, inputmode: "decimal" }), { unit: "km", opt: true }),
+      woEdited() ? null : recSeg("obWoMenu", "運動のメニュー", [["keep", "見本のまま"], ["none", "空にする"]], ob.woMenu || "keep"),
+      woEdited() ? null : el("p", { class: "full ob-note" }, "運動のページに、曜日ごとのメニューの見本が入っています。空にすると、運動のページの「編集」で自分のメニューを作れます。")));
+  }
+  async function obSaveWorkout() {
+    const days = clampTo(Math.round(num($("obWoDays").value)), 0, 7), steps = Number($("obSteps").value), km = obNumOf("obRunKm", 1, 9999), menu = obPicked("obWoMenu");
+    if (Number.isNaN(km)) return "月のランの目標は 1〜9999 km の範囲で入力してください";
+    if (days !== dt5DaysGoal()) await act(() => (days ? settings.set("woDaysGoal", { days, updatedAt: Date.now() }) : settings.remove("woDaysGoal")));
+    if (DT4_STEP_GOALS.includes(steps) && steps !== dt4StepGoal()) await act(() => settings.set("stepGoal", { steps, updatedAt: Date.now() }));
+    if (km != null && Math.round(km * 10) / 10 !== runGoal()) await act(() => settings.set("runGoal", { km: Math.round(km * 10) / 10, updatedAt: Date.now() }));
+    if (menu) ob.woMenu = menu;
+    // (an empty week: 7 days by getDay(), none with a run or a move, as 運動のメニューを編集 keeps them)
+    if (menu === "none" && !woEdited()) await act(() => settings.set("woMenu", { days: Array.from({ length: 7 }, () => ({ theme: "", km: 0, run: "", moves: [] })), notes: [], updatedAt: Date.now() }));
+    return "";
+  }
+  function obSumWorkout() {
+    const d = dt5DaysGoal();
+    return [d ? (d === 7 ? "毎日" : `週 ${d} 日`) : "", `${fmtN(dt4StepGoal())} 歩`, runGoal() > 0 ? `月 ${runGoal()} km` : ""].filter(Boolean).join("・");
+  }
+  // 日記のテンプレート (日記's settings' own, one text): emptied here, the one there stays
+  function obDrawJournal(box) {
+    setChildren(box, el("form", { class: "add", id: "obJnForm", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() },
+      el("label", { class: "flabel full", for: "obJnTpl" }, "テンプレート"),
+      el("textarea", { id: "obJnTpl", class: "full", rows: 6, maxlength: 1000 }, jnTpl())));
+  }
+  async function obSaveJournal() {
+    const t = String($("obJnTpl").value || "").slice(0, 1000);
+    if (!t.trim() || t === jnTpl()) return "";
+    await act(() => settings.set("jnTemplate", { text: t, updatedAt: Date.now() }));
+    return "";
+  }
+  // names typed one by one (科目, 教材, ルーティーンの項目, ラベル, リスト): 追加 or the return key puts one under the field as
+  // a capsule with its ×; those there already are shown, not taken away from here. What is still in the field counts as the
+  // step is left. (max: the page's own field's length)
+  function obNames(id, label, have, max = 40) {
     const names = [], box = el("div", { class: "ob-names", id: id + "List" });
-    const input = el("input", { type: "text", id, maxlength: 40, "aria-label": label, placeholder: label, enterkeyhint: "done", autocomplete: "off" });
+    const input = el("input", { type: "text", id, maxlength: max, "aria-label": label, placeholder: label, enterkeyhint: "done", autocomplete: "off" });
     const show = () => setChildren(box, have.map((n) => el("span", { class: "ob-name had" }, n)),
       names.map((n, i) => el("span", { class: "ob-name" }, n, el("button", { type: "button", class: "ob-name-x", "aria-label": `「${n}」を消す`, onclick: () => { names.splice(i, 1); show(); input.focus(); } }, icon("close", 14)))));
-    const add = () => { const v = oneLine(input.value).slice(0, 40); input.value = ""; if (v && !have.includes(v) && !names.includes(v)) names.push(v); show(); };
+    const add = () => { const v = oneLine(input.value).slice(0, max); input.value = ""; if (v && !have.includes(v) && !names.includes(v)) names.push(v); show(); };
     input.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.isComposing && ev.keyCode !== 229) { ev.preventDefault(); add(); } });
     show();
     return { nodes: [el("div", { class: "ob-add-row" }, input, el("button", { type: "button", class: "btn tint", id: id + "Add", onclick: () => { add(); input.focus(); } }, "追加")), box], take: () => { add(); return names.splice(0); } };
   }
   let obLists = {};
-  // 勉強: its 科目 and 教材 (勉強's settings keep them: a 科目 with the next colour free, a 教材 in ページ)
+  // a label (科目, 予定のラベル, ToDo's ラベル) as the settings' own 追加 makes one: the next colour free
+  async function obTag(store, name, i) {
+    const used = new Set(store.items.map((l) => l.color)), color = (LABEL_COLORS.find(([k]) => !used.has(k)) || LABEL_COLORS[0])[0];
+    await act(() => store.add({ name, ...(color ? { color } : {}), createdAt: Date.now() + i }));
+  }
+  // 勉強: its 科目, 教材 (in ページ) and a 試験 to come (a name and its day), as 勉強's settings keep them
   function obDrawStudy(box) {
-    obLists = { sub: obNames("obSubject", "科目", stUsed().map((s) => s.name)), mat: obNames("obMat", "教材", stMats().map((m) => m.name)) };
-    setChildren(box, el("div", { class: "card pad" }, el("h3", { class: "ob-sub" }, "科目"), obLists.sub.nodes), el("div", { class: "card pad" }, el("h3", { class: "ob-sub" }, "教材"), obLists.mat.nodes));
+    obLists = { sub: obNames("obSubject", "科目", stUsed().map((s) => s.name), 20), mat: obNames("obMat", "教材", stMats().map((m) => m.name)) };
+    const exams = stExams().filter((e) => e.date >= todayKey).sort((a, b) => a.date.localeCompare(b.date));
+    setChildren(box, obCard("科目", "記録するときに選びます。色は自動で決まります。", obLists.sub.nodes),
+      obCard("教材", "教材を作ると、記録するときに教材を選んで、どこまで進んだかを入れるようになります。", obLists.mat.nodes),
+      obCard("試験", "勉強のページに、試験まであと何日かが出ます。カレンダーにも出ます。",
+        exams.length ? el("div", { class: "ob-names" }, exams.map((e) => el("span", { class: "ob-name had" }, `${e.name}（${fmtShort(e.date)}）`))) : null,
+        el("form", { class: "add ob-inner", id: "obExamForm", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); obNext(); } },
+          recRow("名前", el("input", { type: "text", id: "obExamName", maxlength: 40 })),
+          recRow("日", el("input", { type: "date", id: "obExamDate", min: todayKey })))));
   }
   async function obSaveStudy() {
+    const en = oneLine($("obExamName").value).slice(0, 40), ed = $("obExamDate").value;
+    if (en && !isDay(ed)) return "試験の日を入れてください";
+    if (!en && ed) return "試験の名前を入れてください";
     const subs = obLists.sub.take(), mats = obLists.mat.take();
-    for (const [i, name] of subs.entries()) {
-      const used = new Set(subjects.items.map((l) => l.color)), color = (LABEL_COLORS.find(([k]) => !used.has(k)) || LABEL_COLORS[0])[0];
-      await act(() => subjects.add({ name, color, createdAt: Date.now() + i }));
-    }
+    for (const [i, name] of subs.entries()) await obTag(subjects, name, i);
     if (mats.length) await saveStMats([...stMats(), ...mats.map((name, i) => ({ id: uid(), name, unit: "ページ", createdAt: Date.now() + i }))]);
+    if (en) { await saveStExams([...stExams(), { id: uid(), name: en, date: ed, createdAt: Date.now() }]); $("obExamName").value = ""; $("obExamDate").value = ""; }
     return "";
+  }
+  function obSumStudy() {
+    const n = stUsed().length, m = stMats().length, e = stExams().filter((x) => x.date >= todayKey).length;
+    return [n ? `科目 ${n}` : "", m ? `教材 ${m}` : "", e ? `試験 ${e}` : ""].filter(Boolean).join("・");
   }
   // ルーティーン: its 項目 (after those put in order, once any are, as its own form adds them)
   function obDrawRoutine(box) {
@@ -61737,20 +61957,62 @@ dialog.ob-tour::backdrop { background: transparent; }
     }
     return "";
   }
-  // 家計簿: 月の予算 (its 費目ごと and the rest stay in 家計簿's own settings)
+  // 家計簿: 月の予算 and, once a バイト先 has a 給料日, 予算の区切り (its 費目ごと and the rest stay in 家計簿's own settings)
+  const obHasPay = () => jobList().some((j) => jobPairs(j).some((x) => x.pay > 0));
   function obDrawMoney(box) {
     const b = settings.get("budget") || {};
     setChildren(box, el("form", { class: "add", id: "obMoneyForm", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); obNext(); } },
-      recRow("月の予算", el("input", { type: "number", id: "obBudget", value: num(b.monthly) > 0 ? b.monthly : "", min: 1, max: 99999999, step: 1, inputmode: "numeric" }), { unit: "円" })));
+      recRow("月の予算", el("input", { type: "number", id: "obBudget", value: num(b.monthly) > 0 ? b.monthly : "", min: 1, max: 99999999, step: 1, inputmode: "numeric" }), { unit: "円" }),
+      obHasPay() ? recSeg("obBudgetStart", "予算の区切り", [["day1", "毎月1日から"], ["pay", "給料日から"]], b.start === "pay" ? "pay" : "day1") : null));
   }
   async function obSaveMoney() {
-    const v = obNumOf("obBudget", 1, 99999999), was = settings.get("budget") || {};
+    const v = obNumOf("obBudget", 1, 99999999), was = settings.get("budget") || {}, pick = obPicked("obBudgetStart");
     if (Number.isNaN(v)) return "月の予算は 1 円以上で入力してください";
-    if (v != null && Math.round(v) !== num(was.monthly)) await act(() => settings.set("budget", { ...dropUndef({ monthly: Math.round(v), cats: was.cats, start: was.start }), updatedAt: Date.now() }));
+    const monthly = v != null ? Math.round(v) : was.monthly, start = pick ? (pick === "pay" ? "pay" : undefined) : was.start;
+    if ((v != null && Math.round(v) !== num(was.monthly)) || start !== was.start) await act(() => settings.set("budget", { ...dropUndef({ monthly, cats: was.cats, start }), updatedAt: Date.now() }));
     return "";
   }
-  // バイト: the first バイト先's 名前・時給・交通費・締め日・給料日 (the one there, or a new one once anything is typed); the rest of it
-  // and more バイト先 in バイト's own settings
+  // 固定費と貯金: one 毎月の固定費 (名前・金額・費目・毎月の日, a 支出 from today) and one 貯金の目標 (名前・目標の額・期限), as
+  // 家計簿's settings make them; those there already listed above them
+  function obDrawFixed(box) {
+    const cats = exCats("out"), cat = el("select", { id: "obFxCat" }, cats.map((c) => el("option", { value: c }, c)));
+    const day = el("select", { id: "obFxDay" }, Array.from({ length: 28 }, (_, i) => el("option", { value: i + 1 }, `${i + 1}日`)), el("option", { value: 0 }, "末日"));
+    const until = el("select", { id: "obSvUntil" }, el("option", { value: "" }, "なし"), saveMonths({ until: "" }, true).map((ym) => el("option", { value: ym }, fmtMonth(ym))));
+    const had = (names) => (names.length ? el("div", { class: "ob-names" }, names.map((n) => el("span", { class: "ob-name had" }, n))) : null);
+    setChildren(box,
+      obCard("毎月の固定費", "家賃・スマホ代・サブスクなど。名前を入れると作られます。", had(fixedList().map((f) => f.name || "固定費")),
+        el("form", { class: "add ob-inner", id: "obFxForm", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); obNext(); } },
+          recRow("名前", el("input", { type: "text", id: "obFxName", maxlength: 30 })),
+          recRow("金額", el("input", { type: "number", id: "obFxAmount", min: 1, max: 99999999, step: 1, inputmode: "numeric" }), { unit: "円" }),
+          recRow("費目", cat),
+          recRow("毎月", day))),
+      obCard("貯金の目標", "家計簿のまとめに、目標までの進み具合が出ます。", had(saveGoals().map((g) => g.name || "貯金の目標")),
+        el("form", { class: "add ob-inner", id: "obSvForm", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); obNext(); } },
+          recRow("名前", el("input", { type: "text", id: "obSvName", maxlength: 30 })),
+          recRow("目標の額", el("input", { type: "number", id: "obSvTarget", min: 1, max: 999999999, step: 1, inputmode: "numeric" }), { unit: "円" }),
+          recRow("期限", until, { opt: true }))));
+  }
+  async function obSaveFixed() {
+    const fn = obRaw("obFxName").slice(0, 30), fa = obNumOf("obFxAmount", 1, 99999999), sn = obRaw("obSvName").slice(0, 30), st = obNumOf("obSvTarget", 1, 999999999), until = $("obSvUntil").value;
+    if (Number.isNaN(fa)) return "固定費の金額は 1 円以上で入力してください";
+    if (fa != null && !fn) return "固定費の名前を入れてください";
+    if (Number.isNaN(st)) return "貯金の目標の額は 1 円以上で入力してください";
+    if (st != null && !sn) return "貯金の目標の名前を入れてください";
+    if (fn) {
+      const cats = exCats("out"), c = $("obFxCat").value;
+      const f = { ...newFixed(), name: fn, amount: fa == null ? 0 : Math.round(fa), category: cats.includes(c) ? c : cats[0], day: clampTo(Math.round(num($("obFxDay").value)), 0, 28) };
+      await act(() => settings.set("fixed", { ...fixedSet(), items: [...fixedList(), f], updatedAt: Date.now() }));
+      runFixed(); // in at once when its day has come, as the settings sheet does on closing
+    }
+    if (sn) {
+      const g = { ...newSaveGoal(), name: sn, target: st == null ? 0 : Math.round(st), until: isYm(until) ? until : "" };
+      await act(() => settings.set("savings", { ...saveSet(), items: [...saveGoals(), g], updatedAt: Date.now() }));
+    }
+    return "";
+  }
+  function obSumFixed() { const n = fixedList().length, m = saveGoals().length; return [n ? `固定費 ${n}` : "", m ? `貯金の目標 ${m}` : ""].filter(Boolean).join("・"); }
+  // バイト: the first バイト先's 名前・時給・交通費・深夜の時給・締め日・給料日 (the one there, or a new one once anything is typed);
+  // the rest of it and more バイト先 in バイト's own settings
   function obDrawJob(box) {
     const j = jobList()[0] || newJob(), days = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => el("option", { value: from + i }, `${from + i}日`));
     const cut = el("select", { id: "obJobCut" }, el("option", { value: 0 }, "末日"), days(1, 28)), pay = el("select", { id: "obJobPay" }, el("option", { value: 0 }, "決めない"), days(1, 31));
@@ -61759,18 +62021,90 @@ dialog.ob-tour::backdrop { background: transparent; }
       recRow("名前", el("input", { type: "text", id: "obJobName", value: j.name || "", maxlength: 30 })),
       recRow("時給", el("input", { type: "number", id: "obJobWage", value: num(j.wage) > 0 ? j.wage : "", min: 0, max: 100000, step: 1, inputmode: "numeric" }), { unit: "円" }),
       recRow("交通費", el("input", { type: "number", id: "obJobFare", value: num(j.fare) > 0 ? j.fare : "", min: 0, max: 100000, step: 1, inputmode: "numeric" }), { unit: "円" }),
+      el("label", { class: "check-row full", for: "obJobNight" }, el("input", { type: "checkbox", id: "obJobNight", checked: j.night !== false }), el("span", {}, "22時〜翌5時は、時給を1.25倍にする")),
       recRow("締め日", cut),
       recRow("給料日", pay)));
   }
   async function obSaveJob() {
-    const wage = obNumOf("obJobWage", 0, 100000), fare = obNumOf("obJobFare", 0, 100000), name = obRaw("obJobName").slice(0, 30), cutoff = clampTo(Math.round(num($("obJobCut").value)), 0, 28), payday = clampTo(Math.round(num($("obJobPay").value)), 0, 31);
+    const wage = obNumOf("obJobWage", 0, 100000), fare = obNumOf("obJobFare", 0, 100000), name = obRaw("obJobName").slice(0, 30), cutoff = clampTo(Math.round(num($("obJobCut").value)), 0, 28), payday = clampTo(Math.round(num($("obJobPay").value)), 0, 31), night = $("obJobNight").checked;
     if (Number.isNaN(wage)) return "時給は 0〜100000 の範囲で入力してください";
     if (Number.isNaN(fare)) return "交通費は 0〜100000 の範囲で入力してください";
     const list = jobList(), was = list[0];
     if (!was && !name && !(wage > 0) && !(fare > 0) && !cutoff && !payday) return ""; // (nothing typed: no バイト先 made)
-    const j = { ...(was || newJob()), name, wage: wage == null ? num(was?.wage) : Math.round(wage), fare: fare == null ? num(was?.fare) : Math.round(fare), cutoff, payday };
+    const j = { ...(was || newJob()), name, wage: wage == null ? num(was?.wage) : Math.round(wage), fare: fare == null ? num(was?.fare) : Math.round(fare), night, cutoff, payday };
     if (was && JSON.stringify(j) === JSON.stringify(was)) return "";
     await act(() => settings.set("jobs", { ...jobSet(), items: was ? [j, ...list.slice(1)] : [j], updatedAt: Date.now() }));
+    return "";
+  }
+  // カレンダー: 週のはじまり (カレンダー's settings' own, kept in its "calendar") and the plans' ラベル
+  function obDrawCal(box) {
+    obLists = { lb: obNames("obCalLabel", "ラベルの名前", labels.items.map((l) => l.name), 20) };
+    setChildren(box,
+      el("form", { class: "add", id: "obCalForm", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); obNext(); } },
+        recSeg("obWeek", "週のはじまり", [["0", "日曜"], ["1", "月曜"]], String(weekStart()))),
+      obCard("予定のラベル", "予定に付けて、色で分けます。色は自動で決まり、あとで変えられます。", obLists.lb.nodes));
+  }
+  async function obSaveCal() {
+    const ws = obPicked("obWeek");
+    if ((ws === "0" || ws === "1") && Number(ws) !== weekStart()) await act(() => settings.set("calendar", { ...(settings.get("calendar") || {}), weekStart: Number(ws), updatedAt: Date.now() }));
+    for (const [i, name] of obLists.lb.take().entries()) await obTag(labels, name, i);
+    return "";
+  }
+  // ToDo: its リスト (the tabs over its list), its ラベル and, with ToDo その8, 1日の目標's 終える数
+  const obTd8 = () => typeof todoEight !== "undefined" && todoEight;
+  function obDrawTodo(box) {
+    obLists = { ls: obNames("obTodoList", "リストの名前", todoLists.items.map((l) => l.name), 20), lb: obNames("obTodoLabel", "ラベルの名前", todoLabels.items.map((l) => l.name), 20) };
+    const goal = obTd8() ? el("select", { id: "obTd8Goal" }, el("option", { value: 0 }, "決めない"), TD8_GOALS.map((n) => el("option", { value: n }, `${n}件`))) : null;
+    if (goal) goal.value = String(td8Goal());
+    setChildren(box, obCard("リスト", "ToDoのページの上に、タブのように並びます。", obLists.ls.nodes),
+      obCard("ラベル", "ToDoに付けて、色で見分けます。", obLists.lb.nodes),
+      goal ? obCard("1日の目標", "ToDoのページに、きょう終えた数と目標が出ます。", el("form", { class: "add ob-inner", id: "obTd8Form", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); obNext(); } }, recRow("終える数", goal))) : null);
+  }
+  async function obSaveTodo() {
+    for (const [i, name] of obLists.ls.take().entries()) await act(() => todoLists.add({ name, createdAt: Date.now() + i }));
+    for (const [i, name] of obLists.lb.take().entries()) await obTag(todoLabels, name, i);
+    const g = $("obTd8Goal");
+    if (g) { const v = Number(g.value), n = TD8_GOALS.includes(v) ? v : 0; if (n !== td8Goal()) await act(() => settings.set(TD8_GOAL_ID, { n, updatedAt: Date.now() })); }
+    return "";
+  }
+  function obSumTodo() {
+    const n = todoLists.items.length, m = todoLabels.items.length, g = obTd8() ? td8Goal() : 0;
+    return [n ? `リスト ${n}` : "", m ? `ラベル ${m}` : "", g ? `1日 ${g}件` : ""].filter(Boolean).join("・");
+  }
+  // 目標: a first goal, as 目標's ＋ makes one (its name, 達成基準 and 期限 all needed; 分割 2): made once, then said
+  function obDrawGoal(box) {
+    const made = ob.goalMade ? goals.get(ob.goalMade) : null;
+    setChildren(box, made ? el("p", { class: "ob-made", id: "obGoalMade" }, icon("check", 18), el("span", {}, `「${oneLine(made.title)}」を作りました。`)) : null,
+      el("form", { class: "add", id: "obGoalNew", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); obNext(); } },
+        el("label", { class: "flabel full", for: "obGoalTitle" }, made ? "もう1つ作るとき" : "目標"),
+        el("textarea", { id: "obGoalTitle", class: "full", rows: 2, maxlength: 200 }),
+        el("label", { class: "flabel", for: "obGoalCrit" }, "達成基準"),
+        el("div", { class: "ffield" }, el("textarea", { id: "obGoalCrit", rows: 1, maxlength: 100 })),
+        recRow("期限", el("input", { type: "date", id: "obGoalBy" }))));
+  }
+  async function obSaveGoal() {
+    const title = obRaw("obGoalTitle"), criterion = obRaw("obGoalCrit"), deadline = $("obGoalBy").value;
+    if (!title && !criterion && !deadline) return "";
+    if (!title || !criterion || !isDay(deadline)) return "目標を作るには、目標・達成基準・期限の3つを入れてください";
+    let id = null;
+    await act(async () => { id = await goals.add({ title, criterion, deadline, depth: 2, done: false, createdAt: Date.now() }); });
+    if (id) ob.goalMade = id;
+    return "";
+  }
+  // タイル: つみあげる's タイルの見本 (h5ApplySet's way, the tiles of the one picked shown and the rest hidden), or as they are;
+  // only as picked here
+  function obDrawTiles(box) {
+    const cur = ob.tileSet || "";
+    setChildren(box, el("div", { class: "ob-choices", role: "radiogroup", "aria-label": "タイルの見本" },
+      [["", "いまのまま", "いま出ているタイル"], ...H5_SETS.map(([id, name, words]) => [id, name, words])].map(([id, name, words]) =>
+        el("label", { class: "ob-choice" }, el("input", { type: "radio", name: "obTiles", value: id, checked: id === cur }), el("span", {}, el("b", {}, name), el("small", {}, words))))));
+  }
+  function obSaveTiles() {
+    const id = obPicked("obTiles"), s = H5_SETS.find(([x]) => x === id);
+    ob.tileSet = s ? id : "";
+    if (!s) return "";
+    const keep = s[3] ? new Set([...s[3], ...H5_ALWAYS]) : null, hidden = keep ? homeTileOrder().filter((k) => !keep.has(k)) : [];
+    if (JSON.stringify([...(homePrefs().hidden || [])].sort()) !== JSON.stringify([...hidden].sort())) saveHomePrefs({ hidden });
     return "";
   }
   // 天気の場所 (this device's own, as 天気's page keeps it): 現在地, or a place looked for by its name (天気's own search)
@@ -61811,19 +62145,43 @@ dialog.ob-tour::backdrop { background: transparent; }
     obSay(wxFindErr); wxFindErr = "";
     obDrawPlace($("obMain"));
   }
-  // お知らせ: 毎日の記録のお知らせ (つみかさね's settings' own switch and its first time). On, this device is asked to let them
-  // come, in the press itself (iPhone asks only in a press)
+  // お知らせ: 毎日の記録のお知らせ (つみかさね's settings' own switch and its first time), and the other pages' own, each its
+  // switch and time as that page's settings keep them (朝の予定 and 朝のToDo for every one; ルーティーン, 運動 and 寝る時刻
+  // for the kinds picked). One turned on, this device is asked to let them come, in the press itself (iPhone asks only in
+  // a press)
+  const OB_ALARMS = [
+    ["calMorning", "朝の予定", "予定がある日の朝に", () => calMorning(), () => true],
+    [TD_MORNING_ID, "朝のToDo", "期限のToDoがある日の朝に", () => tdMorning(), () => true],
+    [RT_REMIND_ID, "ルーティーン", "まだの項目があるとき", () => rtRemind(), () => obWants("routine")],
+    ["woRemind", "運動", "運動する時間に", () => dt7Remind(), () => obWants("workout")],
+    ["bd3Bed", "寝る時刻", "そろそろ寝る時間に", () => bd3Bed(), () => obWants("weight") && bodyTwo],
+  ];
   function obDrawRemind(box) {
-    const r = recRemind();
-    setChildren(box, el("form", { class: "add", id: "obRemindForm", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); obNext(); } },
-      el("label", { class: "flabel", for: "obRemindOn" }, "毎日の記録のお知らせ"),
-      el("div", { class: "ffield" }, switchEl({ id: "obRemindOn", checked: r.on, onchange: (ev) => { $("obRemindAt").disabled = !ev.target.checked; } })),
-      recRow("時刻", el("input", { type: "time", id: "obRemindAt", value: r.times[0], disabled: !r.on }))));
+    const r = recRemind(), list = OB_ALARMS.filter(([, , , , show]) => show());
+    const kinds = OB_KINDS.filter(([k]) => k !== "job" && ob.kinds.has(k)).map(([k]) => k);
+    setChildren(box,
+      el("form", { class: "add", id: "obRemindForm", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); obNext(); } },
+        el("label", { class: "flabel", for: "obRemindOn" }, "毎日の記録のお知らせ"),
+        el("div", { class: "ffield" }, switchEl({ id: "obRemindOn", checked: r.on, onchange: (ev) => { $("obRemindAt").disabled = !ev.target.checked; } })),
+        recRow("時刻", el("input", { type: "time", id: "obRemindAt", value: r.times[0], disabled: !r.on })),
+        el("p", { class: "full ob-note", id: "obRemindWhat" }, kinds.length ? `${recNames(kinds)}のうち、その日まだ記録していないものがあると届きます。` : "毎日記録するものを選ぶと、その日まだ記録していないものがあるときに届きます。")),
+      list.length ? el("h3", { class: "ob-sub" }, "ほかのお知らせ") : null,
+      list.length ? el("form", { class: "add ob-alarms", id: "obAlarmForm", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); obNext(); } }, list.flatMap(([id, name, words, get]) => {
+        const v = get();
+        return [el("label", { class: "flabel ob-alarm-name", for: "obAl_" + id }, name, el("small", {}, words)),
+          el("div", { class: "ffield ob-alarm" }, el("input", { type: "time", id: "obAlAt_" + id, value: v.at, disabled: !v.on, "aria-label": `${name}のお知らせの時刻` }),
+            switchEl({ id: "obAl_" + id, checked: v.on, onchange: (ev) => { $("obAlAt_" + id).disabled = !ev.target.checked; } }))];
+      })) : null);
   }
   function obSaveRemind() {
     const r = recRemind(), on = $("obRemindOn").checked, t = $("obRemindAt").value, times = recHm(t) ? [t, ...r.times.slice(1).filter((x) => x !== t)] : r.times;
-    const asked = on && pushState() === "off" ? pushEnable() : null; // (first of all: nothing waited for before it)
+    const alarms = OB_ALARMS.filter(([id]) => $("obAl_" + id)).map(([id, , , get]) => ({ id, was: get(), on: $("obAl_" + id).checked, at: $("obAlAt_" + id).value }));
+    const asked = (on || alarms.some((a) => a.on)) && pushState() === "off" ? pushEnable() : null; // (first of all: nothing waited for before it)
     if (on !== r.on || times.join() !== r.times.join()) recRemindPut({ on, times });
+    for (const a of alarms) {
+      const at = isHm(a.at) ? a.at : a.was.at;
+      if (a.on !== a.was.on || at !== a.was.at) act(() => settings.set(a.id, { ...a.was, on: a.on, at, updatedAt: Date.now() }));
+    }
     if (!asked) return "";
     // this device not let get them: said here once (pushEnable's own toast is under the setup), and the press after it goes on
     return asked.then((ok) => {
@@ -61834,55 +62192,182 @@ dialog.ob-tour::backdrop { background: transparent; }
         : "通知をオンにできませんでした。インターネットにつながっているか確かめて、もう一度ためしてください。";
     });
   }
+  function obSumRemind() {
+    const r = recRemind(), more = OB_ALARMS.filter(([, , , get, show]) => show() && get().on).map(([, name]) => name);
+    return [r.on ? `毎日 ${r.times.join("・")}` : "", ...more].filter(Boolean).join("・");
+  }
+  // 準備ができました: each step gone through, with what is set (未設定 when nothing is); a row pressed goes back to it, and
+  // its 次へ (まとめにもどる) comes back here
+  function obDrawDone(box) {
+    setChildren(box, el("ul", { class: "list card ob-sum", id: "obSum" }, obShown().filter((s) => s.sum).map((s) => {
+      const v = s.sum();
+      return el("li", { class: "btn-row" }, el("button", { type: "button", class: "row-btn nav", "data-step": s.key, onclick: () => { if (!ob || ob.busy) return; ob.toDone = true; ob.key = s.key; obDraw(); } },
+        el("span", { class: "ob-sum-row" }, el("span", { class: "ob-sum-t" }, s.title), el("span", { class: "ob-sum-v" + (v ? "" : " muted") }, v || "未設定"))));
+    })));
+  }
 
-  // 使い方: each stop a page (shown under it) and the place on it its words are about. 次へ, 戻る, スキップ (Esc too); at
-  // its end つみあげる again, at its top
+  // 使い方 (thicker at the user's second call, 2026-12-20: 「初めての設定とチュートリアルをもっと厚みを持たせて。内容をより
+  // 濃くして欲しい」): chapters, a page each; in a chapter its stops, each a place on the page lit (the rest dimmed) and
+  // what is done there in a line or two. It opens on its 目次: a chapter pressed starts there, はじめから見る goes through
+  // them in order (the record pages: those of the kinds in use, all of them when none is). ためしてみる puts it away so
+  // the page itself can be tried, a capsule at the foot bringing it back to the same stop. 次へ, 戻る, 目次, スキップ (Esc
+  // too); at its end つみあげる again, at its top
   const obSeen = (e) => (e && e.getClientRects().length ? e : null);
   // a message still showing goes as the setup or the tour comes (it would sit under them, and keeps ToDo's ＋ at the foot away)
   function obQuiet() { clearTimeout(statusTimer); statusEl.classList.remove("show"); sheetStatus.classList.remove("show"); flashed = null; }
-  const OB_STOPS = [
-    { tab: "home", at: () => $("homeTiles"), title: "つみあげる", text: "タイルを押すと、その記録のページが開きます。" },
-    { tab: "home", at: () => $("menu"), title: "メニュー", text: "ページは、ここで切りかえます。", tall: .8 },
-    { tab: "calendar", at: () => $("calGrid"), title: "カレンダー", text: "日を押すと、その日の予定を入れられます。" },
-    { tab: "todo", at: () => obSeen($("td23Fab")) || $("todoAdd"), title: "ToDo", text: "＋ で、やることを足します。" },
-    { tab: "goal", at: () => $("goalAdd"), title: "目標", text: "＋ で、目標と期限を決めます。" },
-    { tab: "tsumi", at: () => $("tsumiWrap"), title: "つみかさね", text: "記録するたびに、ブロックが積みあがります。" },
-    { tab: "tsumi", at: () => $("recSettings"), title: "設定", text: "バックアップや同期、はじめての設定は、ここから。" },
+  const obIn = (sec, sel) => $("sec-" + sec)?.querySelector(sel) || null;
+  // (kinds: the kinds of record a chapter, or a stop of it, is for; go: the page's part put up before its place is looked for)
+  const OB_TOUR = [
+    { key: "home", title: "つみあげる", sub: "きょうの記録をするページ", stops: [
+      { tab: "home", at: () => $("homeTiles"), title: "きょうのタイル", lines: ["きょうの記録が、種類ごとのタイルで並びます。", "タイルを押すと、その記録のページが、きょうの日付で開きます。"] },
+      { tab: "home", at: () => obSeen($("homeTiles").querySelector(":scope > .tile")) || $("homeTiles"), title: "タイルを長押し", lines: ["タイルを長く押すと、そのタイルのメニューが出ます。", "大きさ（横いっぱい・半分）、たたむ、出す時間帯（朝だけ・平日だけなど）、隠す、を選べます。"] },
+      { tab: "home", at: () => $("homeParts"), title: "「まだ」と「完了」", lines: ["きょうの分が済んだタイルは「完了」に移ります。", "次の日には、また「まだ」に戻ります。"] },
+      { tab: "home", at: () => $("homeSettings"), title: "タイルの設定", lines: ["歯車で、出すタイルと並び順、大きさを変えられます。", "「タイルの見本」から、シンプル・ToDoとお金・記録をしっかり・ぜんぶ、をまとめて選ぶこともできます。", "ほかのページも、右上の歯車がそのページの設定です。"] },
+      { tab: "home", at: () => $("menu"), title: "メニュー", lines: ["ページは、ここで切りかえます。"], tall: .8, try: false },
+    ] },
+    { key: "calendar", title: "カレンダー", sub: "予定を入れるページ", stops: [
+      { tab: "calendar", at: () => $("calGrid"), title: "日を押す", lines: ["日を押すと、その日の予定が下から開きます。", "そこから予定やToDoを足したり、日にスタンプを押したりできます。「前の日」「次の日」で日を移れます。"] },
+      { tab: "calendar", at: () => $("calAdd"), title: "予定を追加", lines: ["右上の ＋ でも、予定を足せます。", "時刻、くり返し、通知、ラベル、アイコンをつけられます。「ほかの日にも入れる」で、同じ予定を何日かにまとめて入れられます。"] },
+      { tab: "calendar", at: () => $("calMonthBtn"), title: "月を選ぶ・予定を探す", lines: ["月の名前を押すと、ほかの月へすぐ移れます。", "虫めがねのボタンで、予定を名前やラベルで探せます。"] },
+      { tab: "calendar", at: () => $("calViews"), title: "月・週・カウントダウン", lines: ["下のバーで、月と週の表示を切りかえます。週では、7日・5日・3日・1日を選べます。", "「カウントダウン」には、予定まであと何日かが出ます。予定の「カウントダウン」をオンにすると、その予定が出ます。"] },
+      { tab: "calendar", at: () => $("calSettings"), title: "カレンダーの設定", lines: ["歯車で、週のはじまり、ラベル、朝や前の晩の予定のお知らせを決められます。", "ゴミの日や授業の時間割も、ここで入れておけます。"] },
+    ] },
+    { key: "todo", title: "ToDo", sub: "やることを書いておくページ", stops: [
+      { tab: "todo", at: () => obSeen($("td23Fab")) || $("todoAdd"), title: "ToDoを追加", lines: ["＋ を押すと、やることを足せます。", "期限（きょう・あした）、時刻、くり返し、リスト、ラベル、サブタスクをつけられます。", "何行か書いたときは、「1行目を名前、残りをサブタスクにする」も選べます。"] },
+      { tab: "todo", at: () => $("todoTabs"), title: "リスト", lines: ["ToDoは、リストに分けておけます。", "＋ のタブで、新しいリストを作ります。「ぜんぶ」には、すべてのリストのToDoが出ます。"] },
+      { tab: "todo", at: () => obSeen($("todoSearchBox")) || $("todoTabs"), title: "探す・絞り込み", lines: ["名前やメモで、ToDoを探せます。", "となりのボタンで、絞り込みと並べ方を変えられます。"] },
+      { tab: "todo", at: () => obSeen($("todoWeek")?.parentElement) || $("todoWeek"), title: "見通し・編集・その他", lines: ["「見通し」で、これから1週間・1か月のToDoを見られます。", "「編集」はToDoの設定（ラベル、お知らせなど）です。「その他」からは、きょうやる・あしたやるをまとめて選べます。"] },
+      { tab: "todo", at: () => $("todoParts"), title: "完了と長押し", lines: ["終わったToDoは、丸を押して完了にします。完了にしたものは「完了」で見られます。", "ToDoを長押しすると、きょうやるに入れる・いつかやるに移す・削除、などが選べます。"] },
+    ] },
+    { key: "goal", title: "目標", sub: "目標と期限を決めるページ", stops: [
+      { tab: "goal", at: () => $("goalAdd"), title: "目標を追加", lines: ["＋ で、目標と期限、達成基準を決めます。", "「分割」の回数だけ、目標を8つずつのマスに分けて、少しずつ進められます。"] },
+      { tab: "goal", at: () => $("goalFilters"), title: "マスと「進行中」「達成」", lines: ["マスを押すと、書いたり、達成にしたりできます。長押しすると、メモ・期限・入れ替え・ToDo、などができます。", "達成した目標は「達成」に移ります。"] },
+      { tab: "goal", at: () => $("goalSettings"), title: "目標の設定", lines: ["歯車で、マスを押したときの動き（書く・達成にする）や、目標のページに出すカードを決めます。"] },
+    ] },
+    { key: "journal", title: "日記", sub: "一日のできごとを書く", kinds: ["journal"], stops: [
+      { tab: "journal", at: () => $("jnCard"), title: "日記を書く", lines: ["その日のできごとを、ひとことでも書きます。", "書いて少しすると、自動で保存されます。保存のボタンはありません。"] },
+      { tab: "journal", at: () => obSeen(obIn("journal", ".jn-tool-row")) || obSeen(obIn("journal", "#jnTools .chip-btn")) || $("jnCard"), title: "テンプレートとタグ", lines: ["「テンプレート」で、決めておいた文を入れられます。", "文の中に「#ことば」と書くと、タグになって、あとでまとめて読み返せます。"] },
+      { tab: "journal", at: () => obIn("journal", ".dp-btn"), title: "日付", lines: ["日付を押すと、ほかの日を開けます。", "ダイエット・勉強・ルーティーンのページも同じです。"] },
+      { tab: "journal", at: () => $("jnSettings"), title: "日記の設定", lines: ["歯車で、テンプレートの文を決めます。"] },
+    ] },
+    { key: "diet", title: "ダイエット", sub: "からだ・食事・運動を記録する", kinds: ["weight", "meal", "workout"], stops: [
+      { tab: "diet", at: () => $("dietParts"), title: "からだ・食事・運動", lines: ["下のバーで、からだ・食事・運動を切りかえます。", "日付は3つで同じです。"] },
+      { tab: "diet", go: () => setDietPart("weight"), at: () => $("wtForm"), title: "体重", kinds: ["weight"], lines: ["きょうの体重を入れて「記録する」を押します。", "体脂肪率やウエストも、いっしょに記録できます。"] },
+      { tab: "diet", go: () => setDietPart("weight"), at: () => $("wtKcalForm"), title: "カロリー", kinds: ["weight"], lines: ["基礎代謝は、身長・年齢・性別と体重から自動で出ます。", "食べた量（摂取カロリー）を入れると、メンテナンスカロリーより多いか少ないかが出ます。"] },
+      { tab: "diet", go: () => setDietPart("weight"), at: () => $("bd2Daily"), title: "睡眠", kinds: ["weight"], lines: ["寝た時刻と起きた時刻を入れておくと、睡眠も記録できます。"] },
+      { tab: "diet", go: () => setDietPart("meal"), at: () => $("mealSlots"), title: "食事", kinds: ["meal"], lines: ["朝食・昼食・夕食・間食を押すと、記録の画面が開きます。", "料理名で探すとカロリーが入ります。写真や成分表示からも入れられます。"] },
+      { tab: "diet", go: () => setDietPart("meal"), at: () => $("mealGoalCard"), title: "きょうの食事", kinds: ["meal"], lines: ["きょうの合計と、目安のカロリーが出ます。"] },
+      { tab: "diet", go: () => setDietPart("workout"), at: () => $("woMenu"), title: "メニュー", kinds: ["workout"], lines: ["きょうのメニューの名前を押すと、下の欄に入ります。「＋1」で1セットをすぐ記録できます。", "メニューは「編集」で、曜日ごとに変えられます。"] },
+      { tab: "diet", go: () => setDietPart("workout"), at: () => $("workoutForm"), title: "運動を記録", kinds: ["workout"], lines: ["ランニングは距離と時間、筋トレは種目・重さ・回数・セットを入れて「追加」を押します。"] },
+      { tab: "diet", go: () => setDietPart("workout"), at: () => $("runLevelCard"), title: "ランレベル", kinds: ["workout"], lines: ["走った距離をこれまで全部足して、レベルが上がっていきます。", "押すと、レベルの一覧が開きます。"] },
+      { tab: "diet", go: () => setDietPart("weight"), at: () => $("wtSettings"), title: "ダイエットの設定", lines: ["歯車で、目標体重や摂取カロリーの目安を決めます。", "食事・運動を開いているときは、それぞれの設定（たんぱく質の目標、歩数の目標など）になります。"] },
+    ] },
+    { key: "study", title: "勉強", sub: "勉強した時間を記録する", kinds: ["study"], stops: [
+      { tab: "study", at: () => $("studyForm"), title: "勉強を記録", lines: ["科目を選んで、時間（分）を入れて「追加」を押します。", "教材を作ったときは、教材を選んでから追加します。「どこまで」進んだかも入れられます。"] },
+      { tab: "study", at: () => $("stTimer"), title: "タイマー", lines: ["「スタート」で時間を計って、「時間に入れる」で時間の欄に入ります。"] },
+      { tab: "study", at: () => $("studySettings"), title: "勉強の設定", lines: ["歯車で、科目・教材・試験を決めます。", "試験の日は、勉強のページに「あと何日」と出て、カレンダーにも出ます。"] },
+    ] },
+    { key: "routine", title: "ルーティーン", sub: "毎日やることをチェックする", kinds: ["routine"], stops: [
+      { tab: "routine", at: () => $("rtForm"), title: "項目を追加", lines: ["毎日やることを、名前を入れて「追加」で足します。", "その下の「やめる習慣を追加」で、やめたいことも記録できます。"] },
+      { tab: "routine", at: () => obSeen(obIn("routine", "#rtList > li[data-rt]")) || $("rtForm"), title: "チェック", lines: ["できた項目は、左の丸を押してチェックします。", "行を長押しすると、「きょうはパス」なども選べます。"] },
+      { tab: "routine", at: () => obSeen(obIn("routine", "#rtList .rt-opts")) || obSeen(obIn("routine", "#rtList > li[data-rt]")) || $("rtForm"), title: "項目の設定", lines: ["行の「⋯」で、回数や時刻の目安、その時刻のお知らせを決められます。"] },
+      { tab: "routine", at: () => $("rtSettings"), title: "ルーティーンの設定", lines: ["歯車で、並べ替えや、まだの項目があるときのお知らせを決めます。"] },
+    ] },
+    { key: "money", title: "家計簿・バイト", sub: "お金の出入りと給料を記録する", kinds: ["money", "job"], stops: [
+      { tab: "money", go: () => setMoneyPart("book"), at: () => $("moneyParts"), title: "家計簿・まとめ・バイト", lines: ["上の切りかえで、家計簿・まとめ・バイトを行き来します。"] },
+      { tab: "money", go: () => setMoneyPart("book"), at: () => $("exForm"), title: "支出を入力", kinds: ["money"], lines: ["支出か収入を選んで、金額とカテゴリーを選び、下のボタンを押します。", "1枚のレシートを分けるときは「費目を分ける」を押します。"] },
+      { tab: "money", go: () => setMoneyPart("book"), at: () => obSeen(obIn("money", ".mo-sum-card")) || $("exForm"), title: "今月の合計", kinds: ["money"], lines: ["今月の収入と支出が出ます。月の予算を決めると、残りの棒も出ます。", "その下の明細の行を押すと、直したり削除したりできます。"] },
+      { tab: "money", go: () => setMoneyPart("stats"), at: () => obSeen($("trendCard")) || $("moneyParts"), title: "まとめ", kinds: ["money"], lines: ["月ごとの収入と支出のグラフ、カレンダー、固定費や貯金の目標が見られます。"] },
+      { tab: "money", go: () => setMoneyPart("job"), at: () => obSeen($("jobSum")) || $("moneyParts"), title: "バイト", kinds: ["job"], lines: ["シフトを入れると、時給から給料の見込みが出ます。", "シフトは、カレンダーの日を押して「シフトを追加」から入れます。見込みは「収入に入れる」で家計簿に入れられます。"] },
+      { tab: "money", go: () => setMoneyPart("book"), at: () => $("moneySettings"), title: "家計簿の設定", lines: ["歯車で、月の予算・費目・固定費・貯金の目標を決めます。", "バイトを開いているときの歯車は、バイト先の設定です。"] },
+    ] },
+    { key: "tsumi", title: "つみかさね", sub: "つみあげた記録をふりかえるページ", stops: [
+      { tab: "tsumi", at: () => $("tsumiWrap"), title: "ブロック", lines: ["記録するたびに、ブロックが1こ積みあがります。", "ブロックがあると、上に見え方（階段・種類など）を切りかえるボタンが出ます。", "右上の ＋ からも、記録するものを選んで、そのページを開けます。"] },
+      { tab: "tsumi", at: () => obSeen(obIn("tsumi", '[data-tile="h3recs"]')) || $("tsTiles"), title: "きょうの記録", lines: ["「毎日記録するもの」を選んでおくと、きょうの分が済んだかがわかります。"] },
+      { tab: "tsumi", at: () => obSeen(obIn("tsumi", '[data-tile="tssum"]')) || $("tsTiles"), title: "まとめと続けている記録", lines: ["「まとめ」で、今週・今月・ことしの記録をふりかえれます。", "「あの日から」には決めた日からの日数、「続けている記録」には何日続いているかが出ます。"] },
+      { tab: "tsumi", at: () => obSeen(obIn("tsumi", '[data-tile="weather"]')) || $("tsTiles"), title: "天気", lines: ["天気のタイルを押すと、天気のページが開きます。", "場所を変えたいときも、そのページで探せます。"] },
+      { tab: "tsumi", at: () => obSeen(obIn("tsumi", '[data-tile="h4memo"]')) || $("tsTiles"), title: "メモとリンク", lines: ["「メモ」には、ちょっとしたことを書いておけます。", "「リンク」には、よく開くサイトを並べておけます。"] },
+      { tab: "tsumi", at: () => $("recAllBox"), title: "記録を探す", lines: ["すべての記録から、ことばで探せます。", "よく探すことばは、「この探し方を保存」で残しておけます。"] },
+      { tab: "tsumi", at: () => $("tsumiSettings"), title: "つみかさねの設定", lines: ["歯車で、毎日記録するもの、種類ごとの週の目標、チャレンジ、記録のお知らせなどを決めます。"] },
+    ] },
+    { key: "settings", title: "設定とバックアップ", sub: "記録を守る・もう一度見る", stops: [
+      { tab: "tsumi", at: () => $("recSettings"), title: "バックアップと記録の設定", lines: ["記録の書き出しと読み込み、同期、最近削除した項目は、ここにあります。", "はじめての設定と使い方も、ここからもう一度できます。"] },
+      { tab: "home", at: () => null, title: "おわりです", lines: ["まずは、つみあげるのタイルから、きょうの記録をしてみてください。"], try: false },
+    ] },
   ];
-  let obTourAt = 0, obTourTimer = 0, obTourTick = 0;
-  function obTourOpen() {
+  let obStops = [], obTourAt = -1, obTourTimer = 0, obTourTick = 0, obTourHeld = null, obTourParts = null;
+  // every stop in order with its chapter (ci); on: in はじめから見る's path
+  function obTourBuild() {
+    const kinds = obKindsNow(), mine = (ks) => !ks || !kinds.length || ks.some((k) => kinds.includes(k));
+    obStops = OB_TOUR.flatMap((c, ci) => c.stops.map((s) => ({ ...s, ci, on: mine(c.kinds) && mine(s.kinds) })));
+  }
+  // the stop after one in the path (d: 1), or before it (-1); none: -1 (before the first: the 目次)
+  const obTourStep = (from, d) => { for (let j = from + d; j >= 0 && j < obStops.length; j += d) if (obStops[j].on) return j; return -1; };
+  // the page under a stop, at once (not slid in as a page opened from つみあげる is: the tour's card would slide with it)
+  // (a record page opened at today, as from the side menu)
+  function obTourGo(key) { if (tab === key) return; ++navSeq; delete document.documentElement.dataset.nav; startAtToday(key); setTab(key); }
+  // opened on its 目次 (at: -1), or where ためしてみる left it
+  function obTourOpen(at = -1, first = false) {
     if (obTour.open || obDlg.open) return;
     if (sheetEl.open) closeSheet(true);
-    obTourAt = 0;
+    obTourDrop();
+    if (at < 0 || !obStops[at]) { obTourBuild(); at = first ? obTourStep(-1, 1) : -1; obTourParts = { diet: dietPart, money: moneyPart }; } // (put back at the end)
+    obTourAt = at;
     obQuiet();
     obTour.showModal();
     clearInterval(obTourTick); obTourTick = setInterval(() => obTourPlace(false), 400); // (a place that comes late, as ToDo's ＋ at the foot, or moves)
     obTourShow();
   }
   function obTourShow() {
-    const s = OB_STOPS[obTourAt], last = obTourAt === OB_STOPS.length - 1;
-    if (tab !== s.tab) showTab(s.tab);
-    $("obTipTitle").textContent = s.title;
-    $("obTipText").textContent = s.text;
-    $("obTipCount").textContent = `${obTourAt + 1} / ${OB_STOPS.length}`;
-    $("obTourBack").hidden = obTourAt === 0;
+    const toc = obTourAt < 0, s = toc ? null : obStops[obTourAt], last = !toc && obTourStep(obTourAt, 1) < 0;
+    if (toc) {
+      $("obTipTitle").textContent = "使い方";
+      setChildren($("obTipText"), el("p", {}, "見たいところを押すと、そこから始まります。"));
+      setChildren($("obTipList"), OB_TOUR.map((c, ci) => el("li", {}, el("button", { type: "button", onclick: () => obTourJump(ci) },
+        el("span", { class: "t" }, c.title), el("span", { class: "s" }, c.sub)))));
+    } else {
+      obTourGo(s.tab);
+      if (s.go) draw(s.go);
+      const mine = obStops.map((x, j) => (x.ci === s.ci && x.on ? j : -1)).filter((j) => j >= 0);
+      $("obTipCh").textContent = OB_TOUR[s.ci].title;
+      $("obTipTitle").textContent = s.title;
+      setChildren($("obTipText"), s.lines.map((t) => el("p", {}, t)));
+      setChildren($("obTipList"));
+      $("obTipCount").textContent = `${mine.indexOf(obTourAt) + 1} / ${mine.length}`;
+    }
+    $("obTip").classList.toggle("toc", toc);
+    $("obTipCh").hidden = toc;
+    $("obTipList").hidden = !toc;
+    $("obTourTry").hidden = toc || s.try === false;
+    $("obTourToc").hidden = toc;
+    $("obTipCount").hidden = toc;
+    $("obTourBack").hidden = toc;
     $("obTourEnd").hidden = last;
-    $("obTourNext").textContent = last ? "おわる" : "次へ";
+    $("obTourEnd").textContent = toc ? "とじる" : "スキップ";
+    $("obTourNext").textContent = toc ? "はじめから見る" : last ? "おわる" : "次へ";
+    $("obTip").scrollTop = 0;
     obTourPlace(true);
     clearTimeout(obTourTimer); obTourTimer = setTimeout(() => obTourPlace(true), 120); // (once the page under it is laid out)
     $("obTipTitle").focus({ preventScroll: true });
   }
+  // 目次's chapter pressed: from its first stop, all of its stops (a kind's not in use too), the rest as the kinds in use say
+  function obTourJump(ci) {
+    obTourBuild();
+    for (const x of obStops) if (x.ci === ci) x.on = true;
+    obTourAt = obStops.findIndex((x) => x.ci === ci);
+    obTourShow();
+  }
   // the hole over the stop's place (the page moved to bring it into sight; one taller than half the screen, its top: the
-  // menu down a wide screen's side, most of it), the
-  // card under it, or over it where there is more room; no place in sight: the card in the middle, all dimmed
+  // menu down a wide screen's side, most of it), the card under it, or over it where there is more room; no place in
+  // sight (the 目次, the last words): the card in the middle, all dimmed
   function obTourPlace(move) {
     if (!obTour.open) return;
-    const t = obSeen(OB_STOPS[obTourAt].at()), hole = $("obHole"), tip = $("obTip"), vw = obTour.clientWidth || innerWidth, vh = obTour.clientHeight || innerHeight;
+    const s = obTourAt < 0 ? null : obStops[obTourAt], t = s ? obSeen(s.at()) : null, hole = $("obHole"), tip = $("obTip"), vw = obTour.clientWidth || innerWidth, vh = obTour.clientHeight || innerHeight;
     let r = null;
     if (t) {
       let b = t.getBoundingClientRect();
       if (move && getComputedStyle(t).position !== "fixed" && !t.closest(".menu") && (b.top < 64 || b.bottom > vh - 64)) { window.scrollBy(0, Math.round(b.top - Math.min(140, vh * .2))); b = t.getBoundingClientRect(); }
-      const top = Math.max(6, b.top - 6), left = Math.max(6, b.left - 6), right = Math.min(vw - 6, b.right + 6), bottom = Math.min(vh - 6, b.bottom + 6, top + Math.max(96, vh * (OB_STOPS[obTourAt].tall || .46)));
+      const top = Math.max(6, b.top - 6), left = Math.max(6, b.left - 6), right = Math.min(vw - 6, b.right + 6), bottom = Math.min(vh - 6, b.bottom + 6, top + Math.max(96, vh * (s.tall || .46)));
       if (right - left > 12 && bottom - top > 12) r = { left, top, width: right - left, height: bottom - top };
     }
     Object.assign(hole.style, r ? { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" } : { left: vw / 2 + "px", top: vh / 2 + "px", width: "0px", height: "0px" });
@@ -61891,15 +62376,41 @@ dialog.ob-tour::backdrop { background: transparent; }
     const y = !r ? (vh - h) / 2 : under >= h + 24 ? r.top + r.height + 12 : over >= h + 24 ? r.top - h - 12 : under >= over ? vh - h - 12 : 12;
     tip.style.top = Math.round(clampTo(y, 8, Math.max(8, vh - h - 8))) + "px";
   }
+  // ためしてみる: the tour put away for the page itself to be tried; the capsule (使い方にもどる) brings it back to the
+  // same stop, its × lets it go
+  function obTourPause() {
+    if (!obTour.open || obTourAt < 0) return;
+    const at = obTourAt;
+    clearTimeout(obTourTimer); clearInterval(obTourTick);
+    obTour.close();
+    obTourHeld = at;
+    $("obResume").hidden = false;
+  }
+  function obTourDrop() { obTourHeld = null; $("obResume").hidden = true; }
+  // the tour let go of (its end, the capsule's ×, the setup opened while it is put away): ダイエット's and 家計簿's parts
+  // as they were before it
+  function obTourLetGo() {
+    obTourDrop();
+    if (obTourParts) {
+      if (dietPart !== obTourParts.diet) setDietPart(obTourParts.diet);
+      if (moneyPart !== obTourParts.money) setMoneyPart(obTourParts.money);
+      obTourParts = null;
+    }
+  }
   function obTourEnd() {
     clearTimeout(obTourTimer); clearInterval(obTourTick);
     if (obTour.open) obTour.close();
-    showTab("home");
+    obTourLetGo();
+    obTourGo("home");
     window.scrollTo(0, 0);
   }
-  $("obTourNext").addEventListener("click", () => { if (obTourAt >= OB_STOPS.length - 1) obTourEnd(); else { obTourAt++; obTourShow(); } });
-  $("obTourBack").addEventListener("click", () => { if (obTourAt > 0) { obTourAt--; obTourShow(); } });
+  $("obTourNext").addEventListener("click", () => { if (obTourAt < 0) obTourBuild(); const j = obTourStep(obTourAt, 1); if (j < 0) obTourEnd(); else { obTourAt = j; obTourShow(); } });
+  $("obTourBack").addEventListener("click", () => { if (obTourAt >= 0) { obTourAt = obTourStep(obTourAt, -1); obTourShow(); } });
+  $("obTourToc").addEventListener("click", () => { obTourAt = -1; obTourShow(); });
+  $("obTourTry").addEventListener("click", obTourPause);
   $("obTourEnd").addEventListener("click", obTourEnd);
+  $("obResumeGo").addEventListener("click", () => { const at = obTourHeld; if (at == null) obTourDrop(); else obTourOpen(at); });
+  $("obResumeX").addEventListener("click", obTourLetGo);
   obTour.addEventListener("cancel", (ev) => { ev.preventDefault(); obTourEnd(); });
   window.addEventListener("resize", () => obTourPlace(false));
   window.addEventListener("scroll", () => obTourPlace(false), { passive: true });

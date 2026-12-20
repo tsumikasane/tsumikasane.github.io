@@ -134,6 +134,9 @@ for change in ("deleteUser", "updatePassword"):
     if change in page:
         sys.exit(f"make-test: the page could still change the real account ({change}); the test version wasn't made")
 page = swap(page, r'<p class="sync-lead">[^<]*</p>', '<p class="sync-lead">テスト版です。本番と同じメールアドレスとパスワードで「ログイン」すると、本番の記録がここにも届きます。ここで書いたり消したりしたものは、本番には送りません。</p>', "sync's lead", regex=True)
+# はじめての設定's アカウント: no account made here (its 新しく登録する hidden below), nothing of its kept online
+page = swap(page, "アカウントを作ると、記録がインターネット上にも保存されて、機種変更のときや、ほかの端末でも同じ記録を使えます。作らなくても、この端末だけで使えます。",
+            "テスト版です。本番と同じメールアドレスとパスワードで「ログイン」すると、本番の記録がここにも届きます。ここで書いたり消したりしたものは、本番には送りません。ログインしなくても使えます。", "the setup's アカウント words")
 page = swap(page, '''    "auth/operation-not-allowed": ''', '''    "auth/unauthorized-domain": "テスト版のアドレスが、Firebase の「承認済みドメイン」にまだ入っていません。",
     "auth/operation-not-allowed": ''', "sync's error words")
 page = swap(page, "<title>つみかさね</title>", "<title>つみかさね テスト版</title>", "the title")

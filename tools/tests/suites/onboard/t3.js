@@ -7,7 +7,7 @@
 // Another account's records on the device (signed out of the first, the setup had again from 記録's 設定, ログイン to a
 // second): the setup goes and 同期's page asks what becomes of the records, as it does from there; nothing sent
 // meanwhile. ログイン to an account with its kinds picked and no record yet: 記録するもの comes with those picked, and 次へ
-// leaves them as they were. No errors; the real notification server never asked
+// leaves them as they were (2026-12-20: the steps of every part come after it, カレンダー, ToDo and the rest too). No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { URL0, J, wait, device, open, again, ls, flag, server, signedIn, st, next, seen, T } = require("./kit");
 let fails = 0;
@@ -117,7 +117,7 @@ const ids = async (p, k) => ((await ls(p, k)) || []).map((x) => x.id).sort();
   ok(s.title === "記録するもの" && J(had) === J(["journal", "money"]), "5. ログイン to an account with kinds picked and no record yet: 記録するもの comes, the account's kinds picked", { title: s.title, had });
   await next(p);
   const now = ((await ls(p, "settings")) || []).find((x) => x.id === "recRemind");
-  ok((await st(p)).title === "家計簿" && J(now?.kinds) === J(["journal", "money"]), "5. 次へ: its step (家計簿), the kinds as the account had them", now);
+  ok((await st(p)).title === "日記のテンプレート" && J(now?.kinds) === J(["journal", "money"]), "5. 次へ: the first of its kinds' steps (日記のテンプレート), the kinds as the account had them", now);
 
   ok(all.every((x) => x.errs.length === 0), "no errors", all.map((x) => x.errs));
   ok(all.every((x) => x.real.length === 0), "the real notification server never asked", all.map((x) => x.real));
