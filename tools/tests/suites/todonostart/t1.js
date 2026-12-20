@@ -27,7 +27,7 @@ const closeSheet = async (p) => {
   await seed(p, { todos: TODOS }, "todo"); await p.waitForTimeout(800);
 
   // 1. the new ToDo's form: no 開始日, no 開始日なしにする
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   let ls1 = await labels(p, "#todoForm");
   const formText = await p.evaluate(() => document.getElementById("todoForm").innerText);
   ok(ls1.includes("期限 任意") && !ls1.some((x) => x.startsWith("開始日")) && !(await p.$("#todoStart, #todoStartClear")) && !formText.includes("開始日なしにする"), "1. 新しいToDo: no 開始日, no 開始日なしにする", ls1);
@@ -73,7 +73,7 @@ const closeSheet = async (p) => {
   const fields = await p.evaluate(() => [...document.querySelectorAll("#td11FieldList li")].map((x) => x.innerText.trim()));
   ok(fields.includes("開始日") && (await p.evaluate(() => document.getElementById("td11Field_start")?.checked === false)), "5. ToDoの画面に出す欄: 開始日 (off)", fields);
   await closeSheet(p);
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   const more = await p.evaluate(() => { const m = document.getElementById("td11NewMore"); return m ? { hidden: m.hidden, text: m.innerText } : null; });
   ok(!more || more.hidden, "5. 新しいToDo: ほかの欄も出す not for 開始日", more);
   await p.click("#sheetCancel"); await p.waitForTimeout(700);

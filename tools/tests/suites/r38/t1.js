@@ -45,7 +45,7 @@ async function open(b, when, o = {}) {
   let p = await open(b, "2026-11-11T08:30:00+09:00");
 
   // ---- ① 繰り返しの間隔: the new form's menu, 間隔を決める…, its turns
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   await p.fill("#todoText", "水やり"); await p.dispatchEvent("#todoText", "input");
   await p.fill("#todoDue", "2026-11-11"); await p.dispatchEvent("#todoDue", "change"); await p.waitForTimeout(200);
   ok(await p.evaluate(() => [...document.querySelectorAll("#todoRepeat option")].some((o) => o.textContent === "間隔を決める…")), "① 間隔を決める… in the new form's menu");
@@ -81,7 +81,7 @@ async function open(b, when, o = {}) {
   ok((await todo(p, rp.id)).repeat === "every2m", "① changed in its sheet: 2か月ごと", (await todo(p, rp.id)).repeat);
   ok((await W(p, "next", rp.id)) === "2027-01-14", "① 2か月ごと's next", await W(p, "next", rp.id));
   // a few words; kept when coming back (最近削除, a file)
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   await p.fill("#todoText", "コンタクトを替える 3か月ごと"); await p.dispatchEvent("#todoText", "input"); await p.waitForTimeout(300);
   ok((await txt(p, "#todoParse")).includes("3か月ごと"), "① a few words: 3か月ごと read", await txt(p, "#todoParse"));
   await p.click("#todoParse button"); await p.waitForTimeout(300);
@@ -155,7 +155,7 @@ async function open(b, when, o = {}) {
   await p.context().clock.setFixedTime(new Date("2026-11-11T08:43:00+09:00")); await p.waitForTimeout(800); // (the clock as the rest of it has it)
 
   // ---- ⑥ サブタスクの候補
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   await p.fill("#todoText", "レポートを書く（経済学）"); await p.dispatchEvent("#todoText", "input");
   await p.locator("#todoSteps .td8-ideas-btn, .td-steps-edit .td8-ideas-btn").first().click(); await p.waitForTimeout(300);
   let sets = await p.evaluate(() => [...document.querySelectorAll(".td8-idea-set")].map((d) => ({ t: d.querySelector("summary").textContent, open: d.open })));
@@ -167,7 +167,7 @@ async function open(b, when, o = {}) {
   await p.click("#sheetCancel"); await p.waitForTimeout(600);
   ok(((await byText(p, "レポートを書く（経済学）"))[0]?.steps || []).length === 6, "⑥ kept with it");
   // in its own sheet: the last one of the same name's, those there left unchecked
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   await p.fill("#todoText", "レポートを書く（経済学）"); await p.dispatchEvent("#todoText", "input");
   await p.locator(".td-steps-edit .td8-ideas-btn").first().click(); await p.waitForTimeout(300);
   sets = await p.evaluate(() => [...document.querySelectorAll(".td8-idea-set")].map((d) => d.querySelector("summary").textContent));

@@ -68,8 +68,8 @@ async function device(b, day, o = {}) {
 
   // 2. 今週のメニュー: no テーマ on a row, nor read out; 月 as ラン 3 km・2種目, 金 (a テーマ and nothing else) as メニューなし
   let w = await week(p);
-  ok(w.rows[1] === "月 12/7 ラン 3 km・2種目 まだ" && w.rows[5] === "金 12/11 メニューなし" && w.subs === 0, "2. 今週のメニュー: 月 ラン 3 km・2種目, 金 メニューなし, a line a day", w.rows);
-  ok(!has(w.text).length && !w.labels.some((l) => has(l).length) && w.labels[1] === "12月7日（月）：ラン 3 km・2種目。まだ", "2. no テーマ on the rows nor in what is read out", { gone: has(w.text), labels: w.labels });
+  ok(w.rows[1] === "月 12/7 ラン 3 km・2種目" /* (「まだ」: taken out, 2026-12-20) */ && w.rows[5] === "金 12/11 メニューなし" && w.subs === 0, "2. 今週のメニュー: 月 ラン 3 km・2種目, 金 メニューなし, a line a day", w.rows);
+  ok(!has(w.text).length && !w.labels.some((l) => has(l).length) && w.labels[1] === "12月7日（月）：ラン 3 km・2種目。", "2. no テーマ on the rows nor in what is read out", { gone: has(w.text), labels: w.labels });
 
   // 3. 運動のメニューを編集 (月): its ラン alone, no テーマ and no 走り方, no gap where they were; the メモ as made
   await p.click("#woMenu .wo-edit"); await wait(p, 900);

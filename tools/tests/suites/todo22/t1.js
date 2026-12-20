@@ -195,7 +195,7 @@ async function putBack(p, kept) {
   await W(p, "edit", "r1"); await p.waitForTimeout(900);
   ok((await txt(p, "#reMonths22Say")) === "4〜9月だけ" && (await p.isVisible("#reMonths22")), "⑨ opened again: as kept");
   await closeSheet(p);
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   await p.fill("#todoText", "花粉の薬"); await p.dispatchEvent("#todoText", "input"); await p.selectOption("#todoRepeat", "daily"); await p.waitForTimeout(300);
   ok(await p.isVisible("#td22MonthsRow"), "⑨ in the new ToDo's form too");
   await p.locator("#td22MonthsRow .td22-month-open").click(); await p.waitForTimeout(200);

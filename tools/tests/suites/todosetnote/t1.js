@@ -71,7 +71,7 @@ async function device(b, width = 393) {
   ok((await sw.isChecked()) === was && JSON.stringify(mid) === JSON.stringify(SETS), "2. a switch changed and back: the sets kept as they were", mid);
   await closeSheet(p);
   // 3. the new ToDo's sheet: no set's chips, with no 期限 nor with one
-  await p.click("#todoAdd"); await wait(p, 800);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await wait(p, 800);
   await p.fill("#todoDue", ""); await p.dispatchEvent("#todoDue", "change"); await wait(p, 200);
   let t = await sheetLook(p);
   ok(!t.pick && !t.sets.length && !t.wide, "3a. no 期限: no set's chips (いつものセット taken out, 2026-12-03)", t);
@@ -89,7 +89,7 @@ async function device(b, width = 393) {
   await q.click("#todoSettings"); await wait(q, 900);
   const s5 = await look(q);
   await closeSheet(q);
-  await q.click("#todoAdd"); await wait(q, 800);
+  await q.click("#td23Fab:visible, #todoAdd:visible"); await wait(q, 800);
   const t5 = await sheetLook(q);
   ok(!s5.wide && !t5.wide && !s5.rows && !t5.pick, "5. at 320 wide: no sideways scroll, no いつものセット", { s5: s5.wide, t5: t5.wide });
   ok(!q.errs.length && !q.real.length, "5. no page errors there", { errs: q.errs, real: q.real });

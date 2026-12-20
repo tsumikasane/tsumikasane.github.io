@@ -47,7 +47,7 @@ async function device(b, width = 393) {
   const p = await device(b);
   // 1. a list pasted in: 追加 as it is, no 「○ 行を、それぞれ別のToDoとして追加します。」 nor 1件にまとめる; one ToDo, its lines
   // run into one name (the ・ they begin with taken off), the message its name
-  await p.click("#todoAdd"); await wait(p, 800);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await wait(p, 800);
   await paste(p, "・牛乳\n・卵\n・パン"); await wait(p, 300);
   let f = await form(p);
   ok(f.save === "追加" && !f.off && !f.note && !f.join && !f.gone.length, "1a. three lines pasted: 追加 as it is (no 「3 件を追加」), no words for a ToDo a line, no 1件にまとめる", f);
@@ -60,7 +60,7 @@ async function device(b, width = 393) {
   const milk = await byText(p, "牛乳 卵 パン");
   ok(milk.length === 1 && !(await byText(p, "牛乳")).length && !(await byText(p, "卵")).length && !(await byText(p, "パン")).length, "1d. one ToDo, 牛乳 卵 パン; none a line", (await ls(p, "todos")).map((t) => t.text));
   // 2. 1行目を名前、残りをサブタスクにする: as before
-  await p.click("#todoAdd"); await wait(p, 800);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await wait(p, 800);
   await paste(p, "買い物\n・洗剤\n・電池"); await wait(p, 300);
   await p.click("#todoAsSteps"); await wait(p, 300);
   ok((await p.inputValue("#todoText")) === "買い物", "2a. 1行目を名前: the name its first line", await p.inputValue("#todoText"));
@@ -69,7 +69,7 @@ async function device(b, width = 393) {
   const shop = (await byText(p, "買い物"))[0];
   ok(shop && JSON.stringify((shop.steps || []).map((s) => s.text)) === '["洗剤","電池"]' && !(await byText(p, "洗剤")).length, "2b. the rest its steps, as before", shop?.steps);
   // 3. with a 期限: one ToDo too
-  await p.click("#todoAdd"); await wait(p, 800);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await wait(p, 800);
   await paste(p, "- 傘を返す\n- 本を返す"); await wait(p, 200);
   await setDue(p, "2026-12-05"); await wait(p, 300);
   f = await form(p);
@@ -79,7 +79,7 @@ async function device(b, width = 393) {
   const ret = await byText(p, "傘を返す 本を返す");
   ok(ret.length === 1 && ret[0].due === "2026-12-05" && !(await byText(p, "傘を返す")).length, "3b. one ToDo with its 期限", ret);
   // 4. a line alone: as before (what it begins with kept)
-  await p.click("#todoAdd"); await wait(p, 800);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await wait(p, 800);
   await paste(p, "・図書館に本を返す"); await wait(p, 300);
   f = await form(p);
   ok(f.save === "追加" && !f.asSteps && !f.note, "4a. a line alone: 追加, nothing under the name", f);
@@ -95,7 +95,7 @@ async function device(b, width = 393) {
   ok(!p.errs.length && !p.real.length, "no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   // 7. at 320 wide: the new ToDo's sheet with a list pasted, without sideways scroll
   const q = await device(b, 320);
-  await q.click("#todoAdd"); await wait(q, 800);
+  await q.click("#td23Fab:visible, #todoAdd:visible"); await wait(q, 800);
   await paste(q, "・とても長い名前の買い物リストの1行目\n・とても長い名前の買い物リストの2行目\n・3行目"); await wait(q, 300);
   const f7 = await form(q);
   ok(!f7.wide && f7.save === "追加" && f7.asSteps, "7. at 320 wide: no sideways scroll, 追加 as it is", f7);

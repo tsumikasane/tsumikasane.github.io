@@ -29,7 +29,7 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
 
   // ---- ToDo's 追加: in its sheet, as the others; no block (a ToDo is one once done) ----
   let p = await open(b, "todo");
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   await p.fill("#todoText", "牛乳を買う"); await p.dispatchEvent("#todoText", "input"); await p.waitForTimeout(200);
   await tap(p, "#todoSave"); await p.waitForTimeout(200);
   let f = await fx(p);
@@ -74,7 +74,7 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   // ---- Reduce Motion, and a test program's browser: none, all kept ----
   for (const [o, name] of [[{ reduce: true }, "Reduce Motion"], [{ plain: true }, "a test program's browser (no __moForce)"]]) {
     p = await open(b, "todo", o);
-    await p.click("#todoAdd"); await p.waitForTimeout(700);
+    await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
     await p.fill("#todoText", "宿題"); await p.dispatchEvent("#todoText", "input"); await p.waitForTimeout(200);
     await tap(p, "#todoSave"); await p.waitForTimeout(200);
     ok((await fx(p)).length === 0 && (await ls(p, "todos")).length === 1 && !p.errs.length, `${name}: ToDo kept, nothing laid over`, await fx(p));

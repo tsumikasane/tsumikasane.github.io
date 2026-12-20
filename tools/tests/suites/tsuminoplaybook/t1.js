@@ -84,11 +84,9 @@ const kept = (p) => p.evaluate((P) => { try { return JSON.parse(localStorage.get
     ok(gearOk(g) && (await side(p)) <= 0, `${label}: the gear has no この期間を再生 (この1週間・今月); 実績バッジ right under what is over it, as far as a head under another of the same; nothing out sideways`, g);
     if (label === "light") {
       await p.locator("#tsumiYears button").first().click(); await wait(p, 900);
-      const play = p.locator("#sec-tsumiyear .ty-play");
-      const there = (await play.count()) === 1 && (await play.innerText()).includes("この1年を階段で再生");
-      if (there) { await play.click(); await wait(p, 900); }
-      const said = await toast(p);
-      ok(there && said.includes("2026年のブロック") && said.includes("こを再生します"), "light: the year page's 「この1年を階段で再生」 kept, and it plays", { there, said });
+      // (「この1年を階段で再生」: taken out at the user's call, 2026-12-20, tools/tests/suites/tsuminoyearcards)
+      const yp = await p.evaluate(() => { const s = document.getElementById("sec-tsumiyear"); return { shown: !s.hidden, play: !!s.querySelector(".ty-play"), text: s.innerText.includes("階段で再生") }; });
+      ok(yp.shown && !yp.play && !yp.text, "light: the year page, with no 「この1年を階段で再生」 (2026-12-20)", yp);
     }
     ok(!p.errs.length && !p.real.length, `${label}: no page errors in the gear, the real notification server never asked`, { errs: p.errs, real: p.real });
     await p.context().close();

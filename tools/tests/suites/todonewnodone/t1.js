@@ -46,7 +46,7 @@ async function device(b, width = 393) {
   const p = await device(b);
 
   // 1. ＋'s new ToDo, nothing typed: no やったこととして記録 (nor its row and style)
-  await p.click("#todoAdd"); await wait(p, 800);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await wait(p, 800);
   let s = await sheet(p);
   ok(s.up && s.name === "" && !s.row && !s.said, "1. ＋'s new ToDo, nothing typed: no やったこととして記録", s);
 
@@ -80,7 +80,7 @@ async function device(b, width = 393) {
 
   // 7. 320 wide: a name typed in the new ToDo, none there, no sideways scroll
   const z = await device(b, 320);
-  await z.click("#todoAdd"); await wait(z, 800);
+  await z.click("#td23Fab:visible, #todoAdd:visible"); await wait(z, 800);
   await z.fill("#todoText", "図書館の本を返す"); await wait(z, 300);
   const s2 = await sheet(z), w = await side(z);
   ok(s2.up && !s2.row && !s2.said && w <= 0, "7. 320 wide: no やったこととして記録, no sideways scroll", { s2, w });

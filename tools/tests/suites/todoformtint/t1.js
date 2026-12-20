@@ -51,7 +51,7 @@ const shut = async (p) => { for (let i = 0; i < 3 && (await p.evaluate(() => doc
   const p = await device(b); all.push(p);
 
   // 1. a new ToDo, no lists, labels nor steps yet: the five light green capsules
-  await p.click("#todoAdd"); await wait(p, 800);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await wait(p, 800);
   let s = await look(p, NEW);
   ok(good(s), "1. a new ToDo: 予定から選ぶ・リストを作る・ラベルを作る・サブタスクを追加・候補から選ぶ light green capsules, apart", s);
 
@@ -83,7 +83,7 @@ const shut = async (p) => { for (let i = 0; i < 3 && (await p.evaluate(() => doc
 
   // 5. 320 wide and dark: the same, no sideways scroll
   const q = await device(b, { viewport: { width: 320, height: 800 }, colorScheme: "dark" }); all.push(q);
-  await q.click("#todoAdd"); await wait(q, 800);
+  await q.click("#td23Fab:visible, #todoAdd:visible"); await wait(q, 800);
   s = await look(q, NEW);
   ok(good(s), "5. 320 dark, a new ToDo: the five light green capsules, no sideways scroll", s);
   await shut(q);

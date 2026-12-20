@@ -42,7 +42,7 @@ const shut = async (p) => { for (let i = 0; i < 3 && (await p.evaluate(() => doc
   const p = await device(b); all.push(p);
 
   // 1. a new ToDo: no 期限, no button; あした pressed: a light green capsule under きょう・あした
-  await p.click("#todoAdd"); await wait(p, 800);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await wait(p, 800);
   let s = await look(p, "#todoDue");
   ok(s.due === "" && !s.shown, "1. a new ToDo with no 期限: 期限なしにする not shown", s);
   await quick(p, "#todoQuick", "あした");
@@ -66,7 +66,7 @@ const shut = async (p) => { for (let i = 0; i < 3 && (await p.evaluate(() => doc
 
   // 4. 320 wide and dark: the same, no sideways scroll
   const q = await device(b, { viewport: { width: 320, height: 700 }, colorScheme: "dark" }); all.push(q);
-  await q.click("#todoAdd"); await wait(q, 800);
+  await q.click("#td23Fab:visible, #todoAdd:visible"); await wait(q, 800);
   await quick(q, "#todoQuick", "あした");
   s = await look(q, "#todoDue");
   ok(good(s), "4. 320 wide and dark: the same light green capsule, no sideways scroll", s);

@@ -30,7 +30,7 @@ const T = Date.parse("2026-11-20T09:00:00+09:00");
   await seed(p, { todos }, "todo"); await p.waitForTimeout(500);
 
   // the new ToDo's form: ① 予定から選ぶ; ②③④ none
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   const labels = await p.evaluate(() => [...document.querySelectorAll("#todoForm .flabel")].filter((x) => x.offsetParent).map((x) => x.textContent.trim()));
   ok(labels.includes("予定 任意") && !labels.some((x) => /授業|重要|お知らせ|再通知|前もって/.test(x)), "the form's rows: 予定, no 重要・お知らせ・再通知・前もって", labels);
   ok((await p.textContent("#todoByBox button")) === "予定から選ぶ" && (await p.getAttribute("#todoByList", "aria-label")) === "予定から選ぶ", "① 予定から選ぶ");

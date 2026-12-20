@@ -33,7 +33,7 @@ const look = (p) => p.evaluate(() => {
   ok(s2.names[1] === "レポート・課題" && s2.reset && s3.names[0] === "レポート・課題" && !s3.reset && !s3.text.includes(LEAD), "2. ↓: moved, はじめの候補に戻す there; pressed, as at first; still no words", { moved: s2.names.slice(0, 2), back: s3.names.slice(0, 2) });
   await closeSheet(p);
   // 3. a new ToDo's own 候補を編集: still those words
-  await p.click("#todoAdd"); await p.waitForTimeout(800);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(800);
   await p.click("#todoForm .td8-ideas-btn"); await p.waitForTimeout(400);
   await p.click("#todoForm .td8-ideas-edit"); await p.waitForTimeout(400);
   const formLead = await p.evaluate(() => [...document.querySelectorAll("#todoForm .td8-ed .td8-ideas-lead")].map((x) => x.textContent));

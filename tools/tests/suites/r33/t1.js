@@ -89,7 +89,7 @@ async function putBack(p, kept) {
 
   // ⑨ やったこととして記録 (put in as done at once, under the name: taken off at the user's call, 2026-12-09,
   // tools/REMOVED.md, suites/todonewnodone): not there, a name typed or not; 追加 puts it in to do, as ever
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   ok(!(await p.$("#todoDoneRow")) && !(await p.$("#todoDoneNow")), "⑨ nothing typed: no やったこととして記録 (taken off)");
   await p.fill("#todoText", "切符を買う"); await p.waitForTimeout(200);
   ok(!(await p.$("#todoDoneNow")) && !(await p.evaluate(() => document.getElementById("todoForm").innerText.includes("やったこととして記録"))), "⑨ a name typed: none either");
@@ -99,7 +99,7 @@ async function putBack(p, kept) {
   await p.click("#sheetCancel"); await p.waitForTimeout(500);
 
   // ⑦ 入力の候補: ゼミ → ゼミの発表スライド; 英単語 50語 (the same) carries 15分, 学校
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   await p.fill("#todoText", "ゼミ"); await p.waitForTimeout(300);
   ok((await txt(p, "#todoSuggest")).includes("ゼミの発表スライド"), "⑦ offered as it is typed", await txt(p, "#todoSuggest"));
   await p.fill("#todoText", "英単語 50語"); await p.waitForTimeout(300);
@@ -125,7 +125,7 @@ async function putBack(p, kept) {
   const ex = (await ls(p, "expenses")).find((e) => e.amount === 500);
   ok(ex?.category === "食費" && ex.memo === "買い物：牛乳、卵" && ex.date === "2026-11-11" && (await todo(p, "s1")).paid === ex.id, "⑥ in 家計簿 as one; they paid", ex);
   ok(!(await rows(p)).includes("s1") && !(await rows(p)).includes("s2") && !(await txt(p, "#td4ShopCard")).includes("カゴ"), "⑥ gone from the list, the basket empty", await rows(p));
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   ok(!(await p.evaluate(() => document.getElementById("todoShopRows").hidden)), "⑥ a new one in it: 数量 and 値段");
   await p.fill("#todoText", "トマト"); await p.fill("#todoQty", "3"); await p.fill("#todoPrice", "300"); await p.click("#todoSave"); await p.waitForTimeout(600);
   x = (await byText(p, "トマト"))[0];

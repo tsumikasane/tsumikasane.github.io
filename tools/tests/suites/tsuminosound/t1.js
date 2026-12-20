@@ -5,6 +5,8 @@
 // 2026-12-16: この期間を再生 (この1週間・今月) taken out at the user's call (tools/tests/suites/tsuminoplaybook): the replay
 // played here is the year's (この1年を階段で再生, on the year's page from the gear), its four blocks as the week's were
 // 2026-12-13: つみねこのほめことば taken out at the user's call (tools/tests/suites/tsuminopraise): not in 見え方と音 now
+// 2026-12-20: この1年を階段で再生 (the one replay left) taken out at the user's call (tools/tests/suites/tsuminoyearcards): 4 and 5, the
+// replay rung and silent, now the year page with nothing to play and no sound; 再生の音楽 kept as it was set
 const { chromium } = require("playwright");
 const { URL0, P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -13,8 +15,6 @@ const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undef
 const DAY = "2026-12-02";
 const T = (d, h) => Date.parse(`${d}T${String(h).padStart(2, "0")}:00:00+09:00`);
 const wait = (p, ms) => p.waitForTimeout(ms);
-// the year's replay, from the gear (open): the year's page, この1年を階段で再生 (この1週間 taken out, 2026-12-16)
-const playYear = async (p) => { await p.locator("#tsumiYears button").first().click(); await wait(p, 900); await p.locator("#sec-tsumiyear .ty-play").click(); await wait(p, 4000); };
 const tones = (p) => p.evaluate(() => window.__tones.slice());
 const lsGet = (p, k) => p.evaluate(({ P, k }) => localStorage.getItem(P + k), { P, k });
 const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone", "sheetCancel"].map((id) => document.getElementById(id)).find((x) => x && !x.hidden); b?.click(); }); await wait(p, 700); };
@@ -60,18 +60,13 @@ const look = (p) => p.evaluate(() => {
   const on = await lsGet(p, "tsumiSound"), t3 = (await tones(p)).slice(n3);
   ok(off === "0" && on === "1" && (await look(p)).sound, "3. 再生の音楽 off, then on: kept", { off, on });
   ok(!t3.length, "3. no sound at the press (the knock it gave, gone)", t3);
-  // 4. 再生に音楽, kept: the year replayed (4 blocks) rings their notes, no knock among them
-  await playYear(p);
-  const t4 = (await tones(p)).slice(n3);
-  ok(t4.filter((x) => x === "sine").length >= 3 && !t4.includes("triangle"), "4. 再生の音楽 on: the year's replay rings its notes", t4);
-  // 5. 再生の音楽 off: the replay, silent
-  await p.click("#tsumiSettings"); await wait(p, 800);
-  await flip(p, "tsumiSound");
-  ok((await lsGet(p, "tsumiSound")) === "0", "5. 再生の音楽 off");
-  const n5 = (await tones(p)).length;
-  await playYear(p);
-  const t5 = (await tones(p)).slice(n5);
-  ok(!t5.length && (await p.evaluate(() => document.documentElement.dataset.tab)) === "tsumi", "5. off: the year's replay, no sound", t5);
+  // 4. (この1年を階段で再生, the one replay left: taken out at the user's call, 2026-12-20, tools/tests/suites/tsuminoyearcards):
+  // the year's page with nothing to play, 再生の音楽 kept as it was, and no sound
+  const n4 = (await tones(p)).length;
+  await p.locator("#tsumiYears button").first().click(); await wait(p, 900);
+  const yp = await p.evaluate(() => { const s = document.getElementById("sec-tsumiyear"); return { shown: !s.hidden, play: !!s.querySelector(".ty-play"), text: s.innerText.includes("階段で再生") }; });
+  ok(yp.shown && !yp.play && !yp.text && !(await tones(p)).slice(n4).length, "4. the year's page: no この1年を階段で再生, no sound", yp);
+  ok((await look(p)).sound && (await lsGet(p, "tsumiSound")) === "1", "4. 再生の音楽: kept, on as it was set");
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

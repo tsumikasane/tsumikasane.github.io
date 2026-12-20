@@ -86,7 +86,7 @@ async function putBack(p, kept) {
   const SETS = { id: "todoSets", list: [{ id: "s1", name: "買い出し", items: [{ text: "牛乳を買う", listId: "L1" }, { text: "卵を買う", listId: "L1" }] }], updatedAt: 1 };
   await p.evaluate(({ P, SETS }) => { const s = JSON.parse(localStorage.getItem(P + "settings") || "[]").filter((x) => x.id !== "todoSets"); s.push(SETS); localStorage.setItem(P + "settings", JSON.stringify(s)); }, { P, SETS });
   await p.reload(); await p.waitForTimeout(700);
-  await p.click("#todoAdd"); await p.waitForTimeout(500);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(500);
   ok(!(await p.$("#todoSetPick")) && !(await p.evaluate(() => document.getElementById("todoForm").innerText.includes("いつものセット"))), "⑥ the new ToDo's sheet: no いつものセット's chips (taken out, 2026-12-03)");
   await p.keyboard.press("Escape"); await p.waitForTimeout(600);
   await p.click("#todoSettings"); await p.waitForTimeout(500);

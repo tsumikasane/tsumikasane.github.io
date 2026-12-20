@@ -39,7 +39,7 @@ async function putBack(p, kept) {
 
   // ② 予定から選ぶ (授業・予定から選ぶ till 2026-11-23): 英語's next class (tomorrow 10:40) puts in the 期限, its time and its
   // room; 前日にする; kept, said on the row
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   await p.locator("#todoByBox button", { hasText: "予定から選ぶ" }).click(); await p.waitForTimeout(300);
   const opts = await p.evaluate(() => [...document.querySelectorAll("#todoByList .td5-by-opt")].map((x) => x.innerText.replace(/\s+/g, " ").trim()));
   ok(opts[0] === "英語 あした 10:40" && opts.includes("ゼミ 11/18（水） 08:00") && opts.includes("面接 11/18（水） 14:00") && !opts.some((x) => x.startsWith("ゼミ きょう")), "② the next classes, then plans (today's ゼミ begun)", opts);
@@ -66,7 +66,7 @@ async function putBack(p, kept) {
 
   // ③ 再通知 (and お知らせ): off the forms since 2026-11-23 (the user's call; the user's answer: the fields alone). One kept
   // (h: お知らせ, 30分ごと) is told as before, five more after; its sheet saved keeps it; done, they stop
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   ok(!(await p.$("#todoNagRow")) && !(await p.$("#todoNag")) && !(await p.$("#todoRemind")), "③ no お知らせ nor 再通知 in the new form");
   await p.click("#sheetCancel"); await p.waitForTimeout(500);
   const nh = (await W(p, "nag", WHEN.getTime())).filter((a) => a.tag.startsWith("todo-nag:h:"));
@@ -150,7 +150,7 @@ async function putBack(p, kept) {
   // kept as they were, their days before (off) too
   await p.locator("#todoTabs button", { hasText: "ぜんぶ" }).click(); await p.waitForTimeout(400);
   const setsBefore = (await ls(p, "settings")).find((x) => x.id === "todoSets");
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   await p.fill("#todoDue", ""); await p.dispatchEvent("#todoDue", "change"); await p.waitForTimeout(200);
   ok(!(await p.$("#todoSetPick")) && !(await p.$("#td5SetDay")) && !(await p.evaluate(() => document.getElementById("todoForm").innerText.includes("いつものセット"))), "⑩ no 期限 in: no set's chips (taken out, 2026-12-03)");
   await p.fill("#todoDue", "2026-11-14"); await p.dispatchEvent("#todoDue", "change"); await p.waitForTimeout(200);

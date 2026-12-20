@@ -61,7 +61,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   const nextTurn = (await byText(p, "月曜のゴミ")).find((t) => !t.done);
   ok(nextTurn && nextTurn.due === "2026-11-30" && nextTurn.noHol === true, "② done: the next turn on 11/30, still skipping", nextTurn);
   // the new form: shown while it repeats
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   ok(!(await p.isVisible("#td15Hol")), "② hidden with no repeat");
   await p.fill("#todoText", "週の振り返り"); await p.dispatchEvent("#todoText", "input");
   await p.fill("#todoDue", "2026-11-16"); await p.dispatchEvent("#todoDue", "change");
@@ -80,7 +80,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(!(await p.$("#reClash15")) && !(await p.evaluate(() => document.body.innerText.includes("と重なっています"))) && (await p.inputValue("#reTime")) === "20:00", "③ (taken out) nothing under its time, the time kept");
   await closeSheet(p);
   // (the new form has no 時刻 since the user's call of 2026-11-19: no note there; a class's, in a sheet)
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   ok(!(await p.$("#td15Clash")) && await p.isHidden("#todoTime"), "③ (taken out) the new form: no time, so no note");
   await p.click("#sheetCancel"); await p.waitForTimeout(500);
   await p.click('#todoList [data-edit="h"]'); await p.waitForTimeout(800);

@@ -58,7 +58,7 @@ async function device(b, width = 393, o = {}) {
   // 3. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
 
   // 4. a new ToDo: 追加 as ever
-  await p.click("#todoAdd"); await wait(p, 800);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await wait(p, 800);
   await p.fill("#todoText", "本棚を買う"); await wait(p, 300);
   await p.click("#todoSave"); await wait(p, 800);
   await shut(p);

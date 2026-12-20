@@ -54,7 +54,7 @@ const closeSheet = async (p) => { await p.evaluate(() => ["sheetDone", "sheetCan
   ok(xs.length >= 1 && !xs.some((x) => x.includes("やったことを記録")), "1. その他: no 「やったことを記録」", xs);
   ok(!xs.some((x) => x.includes("使っていないリスト")), "1. その他: no 使っていないリスト・ラベル (2026-12-18)", xs);
   await menuNo(p);
-  await p.click("#todoAdd"); await wait(p, 800);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await wait(p, 800);
   ok(await p.evaluate(() => !!document.getElementById("todoText") && document.getElementById("todoText").getClientRects().length > 0), "1. ＋: the new ToDo opens");
   await closeSheet(p);
 

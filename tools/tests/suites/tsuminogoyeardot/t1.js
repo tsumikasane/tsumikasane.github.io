@@ -53,7 +53,7 @@ async function run(b, name, opts) {
   await p.locator("#tsumiYears button").first().click(); await wait(p, 1200);
   const y = await p.evaluate(() => { const s = document.getElementById("sec-tsumiyear");
     return { shown: !s.hidden, text: s.innerText.replace(/\s+/g, " "), memos: !!s.querySelector(".ty-memos"), heads: [...s.querySelectorAll(".ty-head")].map((h) => h.textContent) }; });
-  ok(y.shown && !y.text.includes("この年の記念") && !y.memos && ["日ごと", "1年の草", "月ごと", "曜日ごと", "積んだ時間帯"].every((h) => y.heads.includes(h)), `${name}: 11 the year page without この年の記念 (日ごと, 1年の草, 月ごと, 曜日ごと, 積んだ時間帯 kept)`, y.heads);
+  ok(y.shown && !y.text.includes("この年の記念") && !y.memos && ["日ごと", "1年の草", "月ごと", "積んだ時間帯"].every((h) => y.heads.includes(h)) && !y.heads.includes("曜日ごと") && !y.heads.includes("月のひとこと"), `${name}: 11 the year page without この年の記念 (日ごと, 1年の草, 月ごと, 積んだ時間帯 kept)`, y.heads);
   const w2 = await wide(p);
   ok(!w1 && !w2, `${name}: nothing out sideways`);
   ok(!p.errs.length && !p.real.length, `${name}: no page errors, the real notification server never asked`, { errs: p.errs, real: p.real });

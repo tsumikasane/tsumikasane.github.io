@@ -32,7 +32,7 @@ const look = (p) => p.evaluate(() => {
   ok(s.last === "td-tools", "① no room left: 見通し・編集・その他 the last thing shown", s.last);
 
   // ② ＋ to add one: the list shows it
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   await p.fill("#todoText", "洗濯");
   await p.click("#todoSave"); await p.waitForTimeout(700);
   await p.click("#sheetCancel"); await p.waitForTimeout(500);

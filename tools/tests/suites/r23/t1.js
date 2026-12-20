@@ -167,7 +167,7 @@ let b;
   // ④⑤ 科目 and 金額 (out of the new ToDo's form since the user's call of 2026-11-19: put in from its own sheet), a copy, and a
   // repeat's next turn
   p = await open();
-  await p.click("#todoAdd"); await p.waitForTimeout(600);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(600);
   ok(await p.isHidden("#todoSubjectRow") && await p.isHidden("#todoAmount") && await p.isHidden("#todoCatRow"), "④⑤ (taken out) not in the new ToDo's form");
   await p.fill("#todoText", "参考書を買う"); await p.click("#todoSave"); await p.waitForTimeout(500);
   await closeSheet(p);

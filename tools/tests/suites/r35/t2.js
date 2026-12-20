@@ -33,7 +33,7 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00");
   await e.locator(".td5-week-seg button", { hasText: "1か月" }).click(); await e.waitForTimeout(400);
   ok((await txt(e, ".td5-cal-sum")) === null && !(await txt(e, "#tdPanelBody")).includes("この月に期限のToDoはありません") && (await e.$$(".td5-cal-c")).length === 0, "⑧ an empty month: no line (「この月に期限のToDoはありません」 taken out, 2026-12-06)");
   await e.click("#sheetDone"); await e.waitForTimeout(400);
-  await e.click("#todoAdd"); await e.waitForTimeout(600);
+  await e.click("#td23Fab:visible, #todoAdd:visible"); await e.waitForTimeout(600);
   await e.locator("#todoByBox button", { hasText: "予定から選ぶ" }).click(); await e.waitForTimeout(300);
   // (「30日先までに、授業や予定がありません。…」 said so here till the user's call of 2026-12-09, off the new ToDo's form;
   // kept in the ToDo's own form: todobynowords)
@@ -78,7 +78,7 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00");
   ok(JSON.stringify(dn) === '["00:30","01:00","01:30","02:00","02:30"]', "③ no time: after 9:00 (JST 9:30〜11:30)", dn);
   // ③④ a repeat's next turn takes them on (場所 from its own sheet: 時刻 and 場所 left the new form, the user's call of
   // 2026-11-19; お知らせ and 再通知 kept from before they left the forms, 2026-11-23)
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   await p.fill("#todoText", "植木に水"); await p.fill("#todoDue", "2026-11-11"); await p.dispatchEvent("#todoDue", "change");
   await p.selectOption("#todoRepeat", "daily"); await p.click("#todoSave"); await p.waitForTimeout(600);
   await p.click("#sheetCancel"); await p.waitForTimeout(500);
@@ -149,7 +149,7 @@ const WHEN = new Date("2026-11-11T08:30:00+09:00");
 
   // ---- (⑩ sets — the words read, made with one 期限, a set with none: taken out with いつものセット at the user's call,
   // 2026-12-03, tools/REMOVED.md) no set's chip for a 期限 put in
-  await p.click("#todoAdd"); await p.waitForTimeout(600);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(600);
   await p.fill("#todoText", ""); await p.fill("#todoDue", "2026-11-20"); await p.dispatchEvent("#todoDue", "change"); await p.waitForTimeout(200);
   ok(!(await p.$("#todoSetPick")) && !(await p.evaluate(() => document.getElementById("todoForm").innerText.includes("旅行の準備"))), "⑩ no set's chips (taken out, 2026-12-03)");
   ok(!(await ls(p, "todos")).some((x) => ["宿を予約", "荷物をまとめる"].includes(x.text)), "⑩ none of a set's ToDos added");

@@ -64,7 +64,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(!(await p.$("#td17DefFlag")), "③ no 重要 to give (taken off with it, 2026-11-23)");
   ok(JSON.stringify((await W(p, "lists")).find((l) => l.id === "l-uni").def) === '{"due":"1","flag":false,"label":""}', "③ kept on the list", (await W(p, "lists")).find((l) => l.id === "l-uni").def);
   await closeSheet(p);
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   ok((await txt(p, "#td17DefNote")).includes("「大学」の決まり：期限はあした（"), "③ said in the new form", await txt(p, "#td17DefNote"));
   await p.fill("#todoText", "課題を出す"); await p.dispatchEvent("#todoText", "input");
   await p.click("#todoSave"); await p.waitForTimeout(700);

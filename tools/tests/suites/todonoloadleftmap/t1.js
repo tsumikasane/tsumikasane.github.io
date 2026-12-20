@@ -73,7 +73,7 @@ const kept = async (p) => J((await ls(p, "todos")).map((t) => [t.id, t.text, t.d
   ok(xs.length > 0 && !xs.some((x) => x.includes("寄るところ") || x.includes("地図")), "3. その他: no 「寄るところを地図で」", xs);
 
   // 4. 55: a new ToDo, あした (two ToDos of that day, one plan): nothing under 期限
-  await p.click("#todoAdd"); await wait(p, 800);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await wait(p, 800);
   await p.fill("#todoDue", NEXT); await p.dispatchEvent("#todoDue", "change"); await wait(p, 500);
   let u = await under(p, "#todoDue");
   ok(u.due === NEXT && !u.line && !u.count, "4. a new ToDo due あした: no 「あしたは ToDo 2 件（30 分）・予定 1 件」", u);
@@ -106,7 +106,7 @@ const kept = async (p) => J((await ls(p, "todos")).map((t) => [t.id, t.text, t.d
   const d = await device(b, "14:20", { viewport: { width: 320, height: 700 }, colorScheme: "dark" }); all.push(d);
   r = await row(d, "a");
   ok(r && r.time === "15:00" && !LEFT.test(r.text) && r.place?.tag === "SPAN" && (await side(d)) <= 0, "9. 320 wide and dark: the row the same, no sideways scroll", r);
-  await d.click("#todoAdd"); await wait(d, 800);
+  await d.click("#td23Fab:visible, #todoAdd:visible"); await wait(d, 800);
   await d.fill("#todoDue", NEXT); await d.dispatchEvent("#todoDue", "change"); await wait(d, 500);
   u = await under(d, "#todoDue");
   ok(!u.line && !u.count && (await side(d)) <= 0, "9. 320 wide and dark: nothing under 期限, no sideways scroll", u);

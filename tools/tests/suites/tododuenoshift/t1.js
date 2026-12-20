@@ -45,7 +45,7 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   const p = await device(b);
 
   // 1. a new ToDo, きょう (バイト alone that day): nothing under 期限, no gap, no shift's times
-  await p.click("#todoAdd"); await wait(p, 800);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await wait(p, 800);
   await quick(p, "#todoQuick", "きょう");
   let s = await look(p, "#todoDue");
   ok(s.due === DAY && blank(s), "1. a new ToDo, きょう with バイト alone: nothing under 期限 (no 「きょうは バイト …」), no gap", s);

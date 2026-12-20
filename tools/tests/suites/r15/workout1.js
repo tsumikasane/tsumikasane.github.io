@@ -57,7 +57,7 @@ const DATA = {
   // ⑥ the week (日 11/8 〜 土 11/14)
   const wk = await p.evaluate(() => [...document.querySelectorAll("#woWeekList li")].map((li) => li.innerText.replace(/\s+/g, " ").trim()));
   // (a day partly done, its 「○ / ○」: taken out at the user's call, 2026-12-17, tools/REMOVED.md (woweeknopart): nothing said)
-  ok(wk.length === 7 && wk[0].startsWith("日 11/8") && !/\d \/ \d|できなかった|まだ/.test(wk[0] + wk[1]) && wk[2].endsWith("まだ") && !/\d \/ \d$|まだ$/.test(wk[3]), "⑥ days: " + wk.join(" | "));
+  ok(wk.length === 7 && wk[0].startsWith("日 11/8") && !/\d \/ \d|できなかった|まだ/.test(wk.join("")) /* (「まだ」「できなかった」: taken out, 2026-12-20, woweekdoneword) */, "⑥ days: " + wk.join(" | "));
   ok(!(await p.$("#woWeekSum")) && (await p.evaluate(() => document.getElementById("woWeekCard").lastElementChild.id)) === "woWeekList", "⑥ sums: none under the days (taken out at the user's call, 2026-12-10; its test is wonoweeksum)");
   ok(await p.isDisabled("#woWeekList li:nth-child(5) button") && (await p.getAttribute("#woWeekList li:nth-child(3)", "class")).includes("cur"), "⑥ days to come can't be pressed; today marked");
   // ⑦ sets by 部位 (11/4〜11/10)

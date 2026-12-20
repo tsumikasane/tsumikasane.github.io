@@ -57,7 +57,7 @@ async function device(b, width = 393, o = {}) {
   // 3. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
 
   // 4. (taken out, 2026-12-17) a new ToDo's name the same as one still to do: nothing said under it
-  await p.click("#todoAdd"); await wait(p, 700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await wait(p, 700);
   await p.fill("#todoText", "例のレポート"); await p.dispatchEvent("#todoText", "input"); await wait(p, 300);
   const dup = await p.evaluate(() => { const x = document.getElementById("todoDup"); return x && !x.hidden ? x.textContent : ""; });
   ok(dup === "" && !(await p.evaluate(() => document.body.innerText.includes("同じ名前のまだのToDo"))), "4. 新しいToDo: 同じ名前のまだのToDoがあります taken out (2026-12-17)", dup);

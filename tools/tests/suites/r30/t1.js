@@ -110,7 +110,7 @@ const TODOS = [
   await p.click(`#todoList [data-check="${added.id}"]`); await p.waitForTimeout(500);
   ok(!(await status(p)).includes("きょうやるを、ぜんぶ終えました"), "not said twice in a day", await status(p));
   // ＋ under きょうやるだけ: a new one goes into it
-  await p.click("#todoAdd"); await p.waitForTimeout(600);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(600);
   ok(await p.evaluate(() => document.getElementById("todoToday").checked), "＋: きょうやる on at first");
   await p.fill("#todoText", "メールを返す"); await p.click("#todoSave"); await p.waitForTimeout(700);
   ts = await ls(p, "todos");

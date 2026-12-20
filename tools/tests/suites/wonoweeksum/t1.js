@@ -1,8 +1,8 @@
 // 運動 (the user's call, 2026-12-10: 「ラン ○ / ○ km・筋トレ ○ / ○ セット・メニューをぜんぶできた日 ○ 日」の文言を削除して, the words
 // only; the numbers as ○): 今週のメニュー has nothing under its days: no run's km and sets against the menu's, no
 // メニューをぜんぶできた日; the card its head and its 7 rows, the last row at its bottom (no gap), that row's colour, today's
-// or pressed, keeping to the card's round corners. Kept: each day's row (曜日, 日付, ラン ○ km・○種目, できた with its ✓ /
-// できなかった / まだ, days to come greyed), a day pressed shown. 320 wide and dark: no sideways scroll. No errors; the real
+// or pressed, keeping to the card's round corners. Kept: each day's row (曜日, 日付, ラン ○ km・○種目, a day all done 「完了」 (its ✓ till
+// 2026-12-20; できなかった / まだ taken out then, the user's call), days to come greyed), a day pressed shown. 320 wide and dark: no sideways scroll. No errors; the real
 // notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -50,8 +50,8 @@ async function device(b, day, o = {}) {
   const p = await device(b, "2026-12-09"); all.push(p);
   let g = await look(p);
   ok(quiet(g), "1. 今週のメニュー: its head and its days alone (no ラン ○ / ○ km, no 筋トレ ○ / ○ セット, no メニューをぜんぶできた日)", g);
-  ok(!!g && J(g.rows) === J(["日 12/6 メニューなし", "月 12/7 ラン 3 km・2種目", "火 12/8 メニューなし", "水 12/9 ラン 3 km・2種目", "木 12/10 メニューなし", "金 12/11 ラン 3 km・2種目", "土 12/12 ラン 3 km・2種目"]),
-    "1. its days as before (月 done with its ✓, 水 partly done: nothing said, its 「1 / 3」 taken out 2026-12-17, the days to come)", g?.rows);
+  ok(!!g && J(g.rows) === J(["日 12/6 メニューなし", "月 12/7 ラン 3 km・2種目 完了", "火 12/8 メニューなし", "水 12/9 ラン 3 km・2種目", "木 12/10 メニューなし", "金 12/11 ラン 3 km・2種目", "土 12/12 ラン 3 km・2種目"]),
+    "1. its days as before (月 done: 「完了」 in words where its ✓ was, 2026-12-20; 水 partly done: nothing said, its 「1 / 3」 taken out 2026-12-17, the days to come)", g?.rows);
   ok(!!g && J(g.done) === J([false, true, false, false, false, false, false]) && g.cur === 3, "1. 月 marked done, 水 the day shown", g && { done: g.done, cur: g.cur });
   ok(!!g && g.gap === 0, "1. no gap: the last row at the card's bottom", g?.gap);
 

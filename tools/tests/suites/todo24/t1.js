@@ -58,7 +58,7 @@ const saveSheet = async (p) => { await p.click("#recSave"); await p.waitForTimeo
   ok(!(await p.$("#td24ContCard")) && !(await txt(p, "#sec-todo")).includes("きのうのつづき"), "⑨ no card");
 
   // ---- ① かかる時間を名前から (⑩ よく使う時刻 went with the new form's 時刻, the user's call of 2026-11-19)
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   ok(!(await p.$("#td24Times")) && await p.isHidden("#todoTime"), "⑩ (taken out) no よく使う時刻: the new form has no 時刻");
   await p.fill("#todoText", "英単語 30分"); await p.dispatchEvent("#todoText", "input"); await p.waitForTimeout(200);
   ok((await txt(p, "#td24MinsNote")) === "かかる時間を30分にします（名前からはずします）", "① said under the name", await txt(p, "#td24MinsNote"));

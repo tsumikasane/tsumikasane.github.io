@@ -15,7 +15,7 @@ async function open(b, data, when = "08:30") {
   await seed(p, data, "todo");
   return p;
 }
-const newTodo = async (p) => { await p.click("#todoAdd"); await p.waitForTimeout(500); };
+const newTodo = async (p) => { await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(500); };
 const todoBy = async (p, text) => (await ls(p, "todos")).find((t) => t.text === text);
 
 (async () => {

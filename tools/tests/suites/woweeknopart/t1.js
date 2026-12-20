@@ -4,6 +4,8 @@
 // its ✓ (できた), 水 none done still できなかった, 金 メニューなし, 土 to come greyed. The rest of 木's menu done (as if recorded):
 // its ✓. The records as they were. 393 light and 320 dark: no sideways scroll; no errors; the real notification server never
 // asked. (All here made up)
+// (2026-12-20, the user's call: 「できなかった」「まだ」 taken out, a day all done its 「完了」 in words where its ✓ was: 火 says 完了,
+// 水 nothing; its own test is woweekdoneword)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -21,7 +23,7 @@ const ST = (date, exercise, reps) => ({ id: "w" + ++n, date, type: "筋トレ", 
 const WO = [RUN("2026-12-13"), RUN("2026-12-14"), ST("2026-12-14", "スクワット", 15),
   RUN("2026-12-15"), ST("2026-12-15", "スクワット", 15), ST("2026-12-15", "腕立て伏せ", 10), RUN(DAY0)];
 const PART = /\d+ \/ \d+/; // (as 「1 / 3」 was said; a date, 12/13, not)
-const ROWS = ["日 12/13 ラン 3 km・2種目", "月 12/14 ラン 3 km・2種目", "火 12/15 ラン 3 km・2種目", "水 12/16 ラン 3 km・2種目 できなかった",
+const ROWS = ["日 12/13 ラン 3 km・2種目", "月 12/14 ラン 3 km・2種目", "火 12/15 ラン 3 km・2種目 完了", "水 12/16 ラン 3 km・2種目",
   "木 12/17 ラン 3 km・2種目", "金 12/18 メニューなし", "土 12/19 ラン 3 km・2種目"];
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const errs = [], real = [];
@@ -50,9 +52,9 @@ async function run(b, tag, o) {
   const p = await device(b, { settings: [MENU], workouts: WO }, o);
   let g = await look(p);
   ok(J(g.rows) === J(ROWS) && !PART.test(g.card), `${tag}: the days partly done (日・月・木) say nothing after their menu: no 「○ / ○」`, g.rows);
-  ok(J(g.state) === J(["", "", "✓", "できなかった", "", "", ""]), `${tag}: 火 still its ✓, 水 still できなかった, the rest nothing`, g.state);
+  ok(J(g.state) === J(["", "", "完了", "", "", "", ""]), `${tag}: 火 完了 (2026-12-20), 水 nothing now, the rest nothing`, g.state);
   ok(g.aria.every((a) => !PART.test(a)) && g.aria[0] === "12月13日（日）：ラン 3 km・2種目。" && g.aria[4] === "12月17日（木）：ラン 3 km・2種目。"
-    && g.aria[2].endsWith("。できた") && g.aria[3].endsWith("。できなかった") && g.aria[6].endsWith("。これから"), `${tag}: read out the same: nothing for a day partly done`, g.aria);
+    && g.aria[2].endsWith("。完了") && g.aria[3] === "12月16日（水）：ラン 3 km・2種目。" && g.aria[6].endsWith("。これから"), `${tag}: read out the same: nothing for a day partly done`, g.aria);
   ok(J(g.done) === J([false, false, true, false, false, false, false]) && J(g.future) === J([false, false, false, false, false, true, true]), `${tag}: 火 done, 金・土 to come`, g);
   ok(g.side <= 0, `${tag}: no sideways scroll`, g.side);
   ok(J(await ls(p, "workouts")) === J(WO), `${tag}: the records as they were`);
@@ -61,7 +63,7 @@ async function run(b, tag, o) {
     { P, add: [ST(DAY0, "スクワット", 15), ST(DAY0, "腕立て伏せ", 10)] });
   await p.reload(); await wait(p, 1500);
   g = await look(p);
-  ok(g.state[4] === "✓" && g.done[4] && g.aria[4].endsWith("。できた") && g.rows[4] === "木 12/17 ラン 3 km・2種目", `${tag}: 木 all done: its ✓`, g);
+  ok(g.state[4] === "完了" && g.done[4] && g.aria[4].endsWith("。完了") && g.rows[4] === "木 12/17 ラン 3 km・2種目 完了", `${tag}: 木 all done: 完了`, g);
   ok(J(g.state.slice(0, 2)) === J(["", ""]) && !PART.test(g.card), `${tag}: 日・月 still nothing`, g.state);
   await done(p);
 }

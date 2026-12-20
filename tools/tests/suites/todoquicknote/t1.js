@@ -55,7 +55,7 @@ const gapq = (p) => p.evaluate(() => {
   ok(JSON.stringify(set?.quick) === '["wkend"]' && s.rows[2][1] === true && !s.text.includes(GONE), "2. 週末 on: kept, still no words", { set, rows: s.rows });
   await closeSheet(p);
   // 3. a new ToDo: 週末 by きょう・あした; pressed, its 期限 the 5th
-  await p.click("#todoAdd"); await p.waitForTimeout(800);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(800);
   const qs = await p.evaluate(() => [...document.querySelectorAll("#todoQuick .td11-q")].map((x) => [x.textContent, x.dataset.day]));
   await p.locator("#todoQuick .td11-q", { hasText: "週末" }).first().click(); await p.waitForTimeout(300);
   const due = await p.inputValue("#todoDue");

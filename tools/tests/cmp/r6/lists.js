@@ -82,7 +82,7 @@ const ok = (c, m, x) => { if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') +
 
   // ---- the new ToDo's form: リスト over ラベル, the tab's list picked
   await tapTab('買い物'); await p.waitForTimeout(200);
-  await p.tap('#todoAdd'); await p.waitForTimeout(600);
+  await p.tap('#td23Fab:visible, #todoAdd:visible'); await p.waitForTimeout(600);
   let f = await p.evaluate(() => ({ labels: [...document.querySelectorAll('#todoForm .flabel')].map((x) => x.textContent.trim()), lists: [...todoListPick.querySelectorAll('label')].map((x) => [x.textContent, x.querySelector('input').checked]), dot: getComputedStyle(todoListPick.querySelector('label:not(.none) span'), '::before').display, pickedBg: getComputedStyle(todoListPick.querySelector('input:checked + span')).backgroundColor, todoBg: (() => { const d = document.createElement('div'); d.style.background = 'var(--f-todo)'; document.body.append(d); const c = getComputedStyle(d).backgroundColor; d.remove(); return c; })() }));
   ok(f.labels.indexOf('リスト') >= 0 && f.labels.indexOf('リスト') + 1 === f.labels.indexOf('ラベル'), 'the form: リスト just over ラベル', f.labels);
   ok(JSON.stringify(f.lists.find((x) => x[1])) === JSON.stringify(['買い物', true]), 'the tab showing is the list picked', f.lists);
@@ -106,7 +106,7 @@ const ok = (c, m, x) => { if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') +
   ok((await rows()).includes('卵を買う') && !(await rows()).includes('レポートを出す'), '買い物 shows its new one only');
   // under ぜんぶ the form starts with no list
   await tapTab('ぜんぶ'); await p.waitForTimeout(200);
-  await p.tap('#todoAdd'); await p.waitForTimeout(600);
+  await p.tap('#td23Fab:visible, #todoAdd:visible'); await p.waitForTimeout(600);
   ok(await p.evaluate(() => todoListPick.querySelector('input:checked')?.value === ''), 'under ぜんぶ: なし picked');
   await p.tap('#sheetCancel'); await p.waitForTimeout(500);
 

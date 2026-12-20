@@ -136,15 +136,9 @@ async function addMeal(p, text = "おにぎり") {
   const yt = await txt(p, "#tyBody");
   ok(await tabNow(p) === "tsumiyear" && (await txt(p, "#tyTitle")) === "2026年のつみかさね" && yt.startsWith(`${y26.toLocaleString("ja-JP")}こ 2025年より +`) && yt.includes("段のぼりました（34 段 → 66 段）") && yt.includes("いちばん長く続いた 314 日（1/1〜11/10）") && yt.includes("いちばん積んだのは") && yt.includes("夜（17〜23時）に積むことが、いちばん多い年でした") && !yt.includes("目標を達成"), "① 2026's page (「この年の記念」: taken out 2026-12-18)", yt.slice(0, 500));
   ok(await p.isDisabled("#tyNext") && !(await p.isDisabled("#tyPrev")) && (await p.getAttribute("#backBtn", "aria-label")) === "つみかさねに戻る", "① ‹ › and back");
-  // 月のひとこと: written on the year's page now (under the calendar view's month, till that was taken out, 2026-11-21)
-  await p.locator("#tyBody .ts-month-note button", { hasText: "11月にひとこと" }).click(); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => document.getElementById("tsTextAsk").open), "月のひとこと: 11月にひとこと, on the year's page");
-  await p.fill("#tsTextInput", "よく積んだ月"); await p.click("#tsTextSave"); await p.waitForTimeout(500);
-  const notes = await p.evaluate(() => [...document.querySelectorAll("#tyBody .ty-notes li")].map((li) => li.querySelector(".m").textContent + "|" + li.querySelector("button")?.textContent));
-  ok((await setting(p, "tsumiMonthNotes"))?.words?.["2026-11"] === "よく積んだ月" && JSON.stringify(notes) === '["11月|よく積んだ月"]' && !(await p.$("#tyBody .ts-month-note")), "月のひとこと: kept, listed, this month's written", notes);
-  await p.locator("#tyBody .ty-notes button").click(); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => document.getElementById("tsTextAsk").open) && (await p.inputValue("#tsTextInput")) === "よく積んだ月", "月のひとこと: pressed, to change it");
-  await p.click("#tsTextNo"); await p.waitForTimeout(300);
+  // 月のひとこと (a line for each month, 「○月にひとこと」) and 曜日ごと (「○曜日がいちばん多い年です」 over the weekdays' bars):
+  // taken out at the user's call, 2026-12-20 (tools/tests/suites/tsuminoyearcards)
+  ok(!yt.includes("月のひとこと") && !yt.includes("にひとこと") && !(await p.$("#tyBody .ts-month-note")) && !(await p.$("#tyBody .ty-notes")) && !yt.includes("曜日ごと") && !yt.includes("曜日がいちばん多い") && !(await p.$("#tyBody .ty-week")), "① no 月のひとこと, no 曜日ごと (2026-12-20)");
   await p.click("#tyPrev"); await p.waitForTimeout(300);
   ok((await txt(p, "#tyTitle")) === "2025年のつみかさね" && (await txt(p, "#tyBody")).startsWith("618こ") && await p.isDisabled("#tyPrev"), "① 2025's");
   await p.click("#tyNext"); await p.waitForTimeout(300);
@@ -153,12 +147,9 @@ async function addMeal(p, text = "おにぎり") {
   ok(await tabNow(p) === "tsumi" && aug[0] && aug[0] === aug[1] && await p.evaluate(() => window.__ts.cal()) === false && await p.isVisible("#tsumiCanvas"), "① a month's bar: the stairs at its first block (at the calendar, till that was taken out, 2026-11-21)", aug);
   await p.click("#tsumiSettings"); await p.waitForTimeout(600);
   await p.locator("#tsumiYears button", { hasText: "2026年" }).click(); await p.waitForTimeout(900);
-  await p.click(".ty-play"); await p.waitForTimeout(1000);
-  const ra = await p.evaluate(() => { const a = window.__ts.anim(), s = window.__ts.shown(); return a && { from: a.from, to: a.to, replay: a.replay, first: s.findIndex((b) => b.t >= Date.parse("2026-01-01T00:00:00+09:00")), n: s.length }; });
-  ok(await tabNow(p) === "tsumi" && ra && ra.replay && ra.from === ra.first && ra.to === ra.n && (await toast(p)).includes("2026年のブロック"), "① この1年を階段で再生: the year's blocks drop in again", ra);
+  // (この1年を階段で再生, the year's blocks dropping in again: taken out at the user's call, 2026-12-20, tools/tests/suites/tsuminoyearcards)
+  ok(await tabNow(p) === "tsumiyear" && !(await p.$("#tyBody .ty-play")) && !(await txt(p, "#tyBody")).includes("階段で再生"), "① no この1年を階段で再生 (2026-12-20)");
   ok(!(await p.$("#tsumiPlay")), "① ▶ (and ■) by the gear: taken out (2026-11-21)");
-  await p.click("#tsumiCanvas", { position: { x: 4, y: 4 } }); await p.waitForTimeout(200);
-  ok(!(await p.evaluate(() => window.__ts.anim())), "① the stairs pressed: the year's replay stops");
   ok(!p.errs.length, "no error", p.errs);
   await p.close();
 
@@ -167,9 +158,10 @@ async function addMeal(p, text = "おにぎり") {
   await seed(p, make(), "tsumi"); await p.waitForTimeout(1500);
   await p.click("#tsumiSettings"); await p.waitForTimeout(600);
   await p.locator("#tsumiYears button", { hasText: "2025年" }).click(); await p.waitForTimeout(900);
-  await p.click(".ty-play"); await p.waitForTimeout(800);
-  const rb = await p.evaluate(() => { const a = window.__ts.anim(); return a && { from: a.from, to: a.to }; });
-  ok(rb && rb.from === 0 && rb.to === 618, "① 2025 played: 0 to 618, the rest held back", rb);
+  // (2025 played from its 「この1年を階段で再生」, 0 to 618 with the rest held back: taken out with the button at the user's
+  // call, 2026-12-20; a past year's page has no such button either, and nothing plays)
+  const rb = await p.evaluate(() => ({ tab: document.documentElement.dataset.tab, play: !!document.querySelector("#tyBody .ty-play"), text: document.getElementById("tyBody").innerText.includes("階段で再生"), anim: !!(window.__ts.anim && window.__ts.anim()) }));
+  ok(rb.tab === "tsumiyear" && !rb.play && !rb.text && !rb.anim, "① 2025's page: no この1年を階段で再生, nothing playing (2026-12-20)", rb);
   ok(!p.errs.length, "no error", p.errs);
   await p.close();
 

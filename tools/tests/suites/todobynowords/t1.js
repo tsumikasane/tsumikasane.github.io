@@ -35,7 +35,7 @@ const page = (p) => p.evaluate(() => document.body.innerText.replace(/\s+/g, "")
   // ① 新しいToDo, no class nor plan to pick: 予定から選ぶ opens nothing, no words, no room
   const p = await phone(b, when, { deviceScaleFactor: 1 });
   await seed(p, { todos: TODOS }, "todo"); await p.waitForTimeout(900);
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   const s0 = await picker(p, "todoByBox", "todoByList");
   ok(!!s0 && !s0.shown && s0.expanded === "false", "① 予定から選ぶ there, shut", s0);
   await press(p, "todoByBox");
@@ -63,7 +63,7 @@ const page = (p) => p.evaluate(() => document.body.innerText.replace(/\s+/g, "")
   // ③ 新しいToDo with a plan: 予定から選ぶ as it was (opens, one picked is the 期限, saved with it)
   const r = await phone(b, when, { deviceScaleFactor: 1 });
   await seed(r, { todos: TODOS, events: EVENTS }, "todo"); await r.waitForTimeout(900);
-  await r.click("#todoAdd"); await r.waitForTimeout(700);
+  await r.click("#td23Fab:visible, #todoAdd:visible"); await r.waitForTimeout(700);
   await press(r, "todoByBox");
   s = await picker(r, "todoByBox", "todoByList");
   ok(s.shown && s.words.includes("予定（30日先まで）") && s.words.includes("歯医者") && !s.words.includes(GONE) && s.expanded === "true", "③ a plan to pick: the list opens with it", s);

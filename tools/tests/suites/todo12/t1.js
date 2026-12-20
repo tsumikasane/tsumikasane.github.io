@@ -61,7 +61,7 @@ async function putBack(p, kept) {
   // ---- ② 自動で振り分け: taken out at the user's call (2026-11-27, tools/REMOVED.md). A rule kept from before puts a new
   // ToDo nowhere (nothing said of 振り分け); 編集 has no rules, ルールを追加 nor their words; the rules stay in the setting
   await W(p, "setting", "td12", { rules: [{ w: "買う", list: "l-job", label: "", flag: true }], carry: false, updatedAt: Date.now() }); await p.waitForTimeout(300);
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   await p.fill("#todoText", "電池を買う"); await p.dispatchEvent("#todoText", "input");
   await p.click("#todoSave"); await p.waitForTimeout(700);
   ok(!(await status(p)).includes("振り分け"), "② nothing said of 振り分け", await status(p));
@@ -70,7 +70,7 @@ async function putBack(p, kept) {
   ok(nb && !nb.listId && !nb.flag, "② put by no rule (no list)", nb);
   // a list picked in the form: as ever
   await W(p, "tab", "l-uni"); await p.waitForTimeout(300);
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   await p.fill("#todoText", "本を買う"); await p.dispatchEvent("#todoText", "input");
   await p.click("#todoSave"); await p.waitForTimeout(700);
   await p.click("#sheetCancel"); await p.waitForTimeout(600);
@@ -92,7 +92,7 @@ async function putBack(p, kept) {
   ok(more.length > 3 && !more.some((w) => w.includes("読み上げ")) && !more.some((w) => w.includes("印刷")) && !more.includes("ToDoの記録") && more.includes("週のふりかえり"), "③ not in その他 (taken out), nor ⑦ 印刷 (taken out 2026-12-06), nor ToDoの記録 (taken out 2026-12-17); 週のふりかえり still there", more);
 
   // ---- ④ 数える: from its sheet (out of the new form since the user's call of 2026-11-19), on the row, ＋1 to the end
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   await p.fill("#todoText", "腕立て10回"); await p.dispatchEvent("#todoText", "input");
   ok(!(await p.$("#td12Goal")), "④ (taken out) not in the new form");
   await p.click("#todoSave"); await p.waitForTimeout(700);

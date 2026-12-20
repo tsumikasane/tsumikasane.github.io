@@ -108,7 +108,7 @@ async function device(b, data, width = 393) {
   await p.click('#todoTabs .td-tab:not([data-list]):not(.add)'); await wait(p, 500);
 
   // 4. the new ToDo's sheet: the ＋ among the list chips asks the name over it, and picks the new one; the ToDo added in it
-  await p.click("#todoAdd"); await wait(p, 800);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await wait(p, 800);
   await p.click("#todoListPick .chip-add"); await wait(p, 500);
   a = await ask(p);
   ok(a.open && a.sheet && a.title === "新しいリストの名前" && a.go === "追加", "4a. the chips' ＋: its name asked over the sheet", a);
@@ -138,7 +138,7 @@ async function device(b, data, width = 393) {
 
   // 7. 320 wide, no list yet: リストを作る asks the name over the new ToDo, picks it; no sideways scroll; its tab after
   const z = await device(b, { todos: [todo("a", "レポートを出す")] }, 320);
-  await z.click("#todoAdd"); await wait(z, 800);
+  await z.click("#td23Fab:visible, #todoAdd:visible"); await wait(z, 800);
   const first = z.locator("#todoListPick button", { hasText: "リストを作る" });
   ok(await first.count() === 1, "7a. no list: リストを作る in the new ToDo");
   await first.click(); await wait(z, 500);

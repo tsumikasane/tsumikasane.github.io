@@ -233,7 +233,7 @@ async function putBack(p, kept) {
   ok((await p.inputValue("#reMins")) === "50" && await p.isHidden("#reLastFocus button"), "⑨ 50分にする");
   await p.click("#recSave"); await p.waitForTimeout(600);
   ok((await todo(p, "b")).mins === 50, "⑨ kept");
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   await p.fill("#todoText", "英単語を覚える"); await p.waitForTimeout(300);
   ok(await p.isHidden("#todoLastFocus") && await p.isHidden("#todoMins"), "⑨ (taken out of the new form with かかる時間, the user's call of 2026-11-19) in its sheet alone");
   await p.click("#sheetCancel"); await p.waitForTimeout(500);

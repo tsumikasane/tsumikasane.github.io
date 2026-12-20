@@ -43,7 +43,7 @@ const shut = async (p) => { for (let i = 0; i < 3 && (await p.evaluate(() => doc
   const p = await device(b); all.push(p);
 
   // 1. a new ToDo, あした (nothing else that day): nothing under 期限, no gap
-  await p.click("#todoAdd"); await wait(p, 800);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await wait(p, 800);
   await quick(p, "#todoQuick", "あした");
   let s = await look(p, "#todoDue");
   ok(s.due === "2026-12-12" && blank(s), "1. a new ToDo, あした with nothing else: no words under 期限, no gap", s);
@@ -69,7 +69,7 @@ const shut = async (p) => { for (let i = 0; i < 3 && (await p.evaluate(() => doc
 
   // 5. 320 wide and dark: the same, no sideways scroll
   const q = await device(b, { viewport: { width: 320, height: 700 }, colorScheme: "dark" }); all.push(q);
-  await q.click("#todoAdd"); await wait(q, 800);
+  await q.click("#td23Fab:visible, #todoAdd:visible"); await wait(q, 800);
   await quick(q, "#todoQuick", "あした");
   s = await look(q, "#todoDue");
   ok(s.due === "2026-12-12" && blank(s), "5. 320 wide and dark, あした: nothing, no gap, no sideways scroll", s);

@@ -42,7 +42,7 @@ const shut = async (p) => { for (let i = 0; i < 3 && (await p.evaluate(() => doc
   const p = await device(b); all.push(p);
 
   // 1. a new ToDo, no 期限 yet: bare names
-  await p.click("#todoAdd"); await wait(p, 800);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await wait(p, 800);
   let m = await menu(p, "#todoRepeat");
   ok(bare(m) && m.picked === "しない", "1. a new ToDo, no 期限: しない・毎日・平日・毎週・隔週・毎月・毎月・毎年, no （）; 完了した日から数える as before", m);
   // 2. あした (a Saturday) picked: still bare (毎週（土曜日）… before)
@@ -74,7 +74,7 @@ const shut = async (p) => { for (let i = 0; i < 3 && (await p.evaluate(() => doc
 
   // 5. 320 wide and dark: the same, no sideways scroll
   const q = await device(b, { viewport: { width: 320, height: 700 }, colorScheme: "dark" }); all.push(q);
-  await q.click("#todoAdd"); await wait(q, 800);
+  await q.click("#td23Fab:visible, #todoAdd:visible"); await wait(q, 800);
   await q.locator("#todoQuick button", { hasText: "あした" }).click(); await wait(q, 400);
   await q.selectOption("#todoRepeat", "biweekly"); await wait(q, 300);
   m = await menu(q, "#todoRepeat");

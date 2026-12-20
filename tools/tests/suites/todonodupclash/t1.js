@@ -45,7 +45,7 @@ async function gear(p, on) {
   const b = await chromium.launch();
   const p = await open(b);
   // 1. a new ToDo with the name of one still to do: nothing said under it
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   await p.fill("#todoText", "例のレポート"); await p.dispatchEvent("#todoText", "input"); await p.waitForTimeout(400);
   const dup = await p.evaluate(() => { const x = document.getElementById("todoDup"); return x ? { hidden: x.hidden, text: x.textContent } : null; });
   ok((!dup || (dup.hidden && dup.text === "")) && !GONE.test(await p.evaluate(() => document.body.innerText)), "1. 新しいToDo: no 「同じ名前のまだのToDoがあります（…）」 or そのToDoを開く", dup);

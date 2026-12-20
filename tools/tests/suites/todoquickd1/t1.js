@@ -24,7 +24,7 @@ const gear = async (p) => { await p.click("#todoSettings"); await p.waitForTimeo
   await p.screenshot({ path: out + "/todoquickd1.png" });
   await closeSheet(p);
   // 2. on: by きょう in a new ToDo; pressed, its 期限 tomorrow
-  await p.click("#todoAdd"); await p.waitForTimeout(800);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(800);
   const q2 = await shownQuick(p, "#todoQuick");
   await p.locator("#todoQuick button", { hasText: "あした" }).click(); await p.waitForTimeout(300);
   const due2 = await p.inputValue("#todoDue");
@@ -38,7 +38,7 @@ const gear = async (p) => { await p.click("#todoSettings"); await p.waitForTimeo
   r = await rows(p);
   ok(set?.d1Off === true && JSON.stringify(set?.quick) === '["wkend"]' && r[0][1] === false && r[2][1] === true, "3a. あした off, 週末 on: kept", { set, r: r.slice(0, 3) });
   await closeSheet(p);
-  await p.click("#todoAdd"); await p.waitForTimeout(800);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(800);
   const q3 = await shownQuick(p, "#todoQuick");
   await closeSheet(p);
   await p.click('#todoList [data-edit="t1"]'); await p.waitForTimeout(800);
@@ -50,7 +50,7 @@ const gear = async (p) => { await p.click("#todoSettings"); await p.waitForTimeo
   await p.locator("#td11Quick_d1").click({ force: true }); await p.waitForTimeout(300);
   const set4 = (await ls(p, "settings")).find((x) => x.id === "td11");
   await closeSheet(p);
-  await p.click("#todoAdd"); await p.waitForTimeout(800);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(800);
   const q4 = await shownQuick(p, "#todoQuick");
   await closeSheet(p);
   await p.click('#todoList [data-edit="t1"]'); await p.waitForTimeout(800);

@@ -68,7 +68,7 @@ async function device(b, width = 393) {
   ok(td.find((t) => t.id === "b").after === "a", "3. the link set before kept in the data");
 
   // 4. the new ToDo's form: no note of the one it comes after
-  await p.click("#todoAdd"); await wait(p, 800);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await wait(p, 800);
   ok((await title(p)) === "新しいToDo" && !(await p.$("#todoAfterNote")) && !(await sheetText(p)).includes("このあとにやる"), "4. 新しいToDo: no 「…」のあとにやります note", await sheetText(p));
   await sheetShut(p);
 

@@ -36,7 +36,7 @@ const altKey = async (p, sel, i, key) => { await p.locator(`${sel} .td-step-name
   await seed(p, { todos: TODOS }, "todo"); await p.waitForTimeout(900);
 
   // ① 新しいToDo: three steps written; no 並べ替える, no ↑↓; the head as with none
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   let s = await steps(p, "#todoSteps");
   const h0 = s.headH;
   ok(!!s && s.head === "サブタスク" && s.names.length === 0 && !s.sort, "① none yet: the head サブタスク alone", s);

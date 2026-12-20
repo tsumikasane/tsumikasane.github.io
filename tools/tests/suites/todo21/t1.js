@@ -106,7 +106,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(await noUndo(p), "⑤ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   // ---- ⑦ 前回のサブタスクも
-  await p.click("#todoAdd"); await p.waitForTimeout(700);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   await p.fill("#todoText", "旅行の"); await p.waitForTimeout(400);
   await p.locator(".td4-sug", { hasText: "旅行の準備" }).click(); await p.waitForTimeout(400);
   ok(JSON.stringify(await W(p, "steps")) === JSON.stringify([["宿を予約", false], ["切符を買う", false]]), "⑦ its steps too, all to do", await W(p, "steps"));

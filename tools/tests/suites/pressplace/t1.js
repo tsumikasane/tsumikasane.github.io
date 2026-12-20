@@ -183,7 +183,20 @@ const high = (p, sel) => p.evaluate((sel) => Math.round(document.querySelector(s
   z = await at(p, ".td-pick-btn", 2);
   const quick = await quickH();
   ok(quick - quick0 > 20 && (await p.evaluate(() => document.querySelectorAll('.td-pick-btn[aria-checked="true"]').length)) === 1, "③ the row picked, a line of buttons more above it", [quick0, quick]);
-  ok(Math.abs(z.top - a.top) <= 2 && Math.abs((z.box - a.box) - (quick - quick0)) <= 2, "③ the row where it was on the screen (the sheet down by what came in above)", [a, z, quick - quick0]);
+  // (2026-12-20: with the words above them taken out, 2026-12-13, the buttons that come in are the sheet's first thing.
+  // At the sheet's top they are kept in sight (what a press opens above is not sent off the top), the row down by no
+  // more than they took; with the sheet scrolled down past them, the row stays under the finger, the sheet down by
+  // what came in above)
+  const qTop = await p.evaluate(() => Math.round(document.querySelector(".td-pick-quick").getBoundingClientRect().top - document.getElementById("daySheet").getBoundingClientRect().top));
+  ok(z.top - a.top >= -2 && z.top - a.top <= quick - quick0 + 2 && qTop >= 0, "③ at the sheet's top: the buttons that came in kept in sight, the row down by no more than they took", [a, z, quick - quick0, qTop]);
+  await tap(p, ".td-pick-btn", 2); await p.waitForTimeout(900); // (unpicked again)
+  await putAt(p, ".td-pick-btn", 8, 400, "#daySheet"); await p.waitForTimeout(300);
+  a = await at(p, ".td-pick-btn", 8);
+  const quick1 = await quickH();
+  await tap(p, ".td-pick-btn", 8); await p.waitForTimeout(900);
+  z = await at(p, ".td-pick-btn", 8);
+  const quick2 = await quickH();
+  ok(a.box > 60 && quick2 - quick1 > 20 && Math.abs(z.top - a.top) <= 2 && Math.abs((z.box - a.box) - (quick2 - quick1)) <= 2, "③ the sheet scrolled down: the row where it was on the screen (the sheet down by what came in above)", [a, z, quick2 - quick1]);
   await p.keyboard.press("Escape"); await p.waitForTimeout(500);
 
   // ④ カレンダーの設定: a 削除 pressed once gets smaller where it is (it asks once more): the sheet where it was
@@ -229,7 +242,7 @@ const high = (p, sel) => p.evaluate((sel) => Math.round(document.querySelector(s
   // ⑨ 新しいToDo, its メモ long, the sheet at its foot: a letter typed there leaves the sheet where it is (the field was
   // made short for a moment to be measured, the sheet with it, and the browser brought the sheet up)
   await seed(p, "todo");
-  await tap(p, "#todoAdd"); await p.waitForTimeout(700);
+  await tap(p, "#td23Fab"); await p.waitForTimeout(700);
   ok((await sheetOpen(p)) && (await p.locator("#todoMemo").isVisible()), "⑨ 新しいToDo, its メモ");
   await tap(p, "#todoMemo"); await p.waitForTimeout(300);
   await p.keyboard.insertText(Array.from({ length: 60 }, (_, i) => "例のメモ " + (i + 1)).join("\n")); await p.waitForTimeout(400);
@@ -252,7 +265,7 @@ const high = (p, sel) => p.evaluate((sel) => Math.round(document.querySelector(s
     await sweep(h);
     if (h === "money") for (const part of ["job", "stats", "book"]) { await tap(p, `#moneyParts button[data-part="${part}"]`); await p.waitForTimeout(500); await sweep("money " + part); }
   }
-  for (const [h, sel, text] of [["calendar", "#calAdd"], ["calendar", "#calSettings"], ["todo", "#todoAdd"], ["todo", "#todoSettings"], ["goal", "#goalSettings"], ["goal", ".row-btn.nav", "ストレッチ"], ["money", "#moneySettings"], ["tsumi", "#tsumiSettings"], ["routine", "#rtSettings"], ["study", "#studySettings"], ["weight", "#wtSettings"], ["journal", "#jnSettings"]]) {
+  for (const [h, sel, text] of [["calendar", "#calAdd"], ["calendar", "#calSettings"], ["todo", "#td23Fab"], ["todo", "#todoSettings"], ["goal", "#goalSettings"], ["goal", ".row-btn.nav", "ストレッチ"], ["money", "#moneySettings"], ["tsumi", "#tsumiSettings"], ["routine", "#rtSettings"], ["study", "#studySettings"], ["weight", "#wtSettings"], ["journal", "#jnSettings"]]) {
     await show(p, h);
     if (text) { await putAt(p, sel, 0, 400, "", text); await p.waitForTimeout(200); }
     await tap(p, sel, 0, text || ""); await p.waitForTimeout(800);

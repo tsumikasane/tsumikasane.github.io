@@ -38,7 +38,7 @@ const look = (p) => p.evaluate(() => {
   await p.screenshot({ path: out + "/todoideasnote.png" });
   await closeSheet(p);
   // 2. a new ToDo: 候補から選ぶ, レポート・課題 picked, its steps in
-  await p.click("#todoAdd"); await p.waitForTimeout(800);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(800);
   await p.click("#todoForm .td8-ideas-btn"); await p.waitForTimeout(400);
   const picks = await p.evaluate(() => [...document.querySelectorAll("#todoForm .td8-idea-set summary")].map((x) => x.textContent));
   const set = p.locator("#todoForm .td8-idea-set", { hasText: "レポート・課題" }).first();

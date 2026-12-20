@@ -45,7 +45,7 @@ const form = (p) => p.evaluate(() => {
   ok(JSON.stringify(set?.off) === '["repeat"]' && GONE.every((w) => !s.text.includes(w)) && s.foot?.hidden, "2. 繰り返し off: kept, still no words", { set, foot: s.foot });
   await closeSheet(p);
   // 3. a new ToDo: no 繰り返し, ほかの欄も出す（1）; pressed, 繰り返し there
-  await p.click("#todoAdd"); await p.waitForTimeout(800);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(800);
   const f1 = await form(p);
   await p.locator("#td11NewMore button").click(); await p.waitForTimeout(400);
   const f2 = await form(p);

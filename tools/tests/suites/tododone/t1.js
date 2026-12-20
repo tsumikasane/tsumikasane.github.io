@@ -80,7 +80,7 @@ async function open(b, data) {
   await p.fill("#todoSearch", ""); await p.waitForTimeout(400);
   // a new one from 完了: すべて, where it is
   await part(p, "done");
-  await p.click("#todoAdd"); await p.waitForTimeout(600);
+  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(600);
   await p.fill("#todoText", "牛乳を買う"); await p.click("#todoSave"); await p.waitForTimeout(600);
   if (await p.evaluate(() => document.getElementById("daySheet")?.open)) { await p.click("#sheetCancel"); await p.waitForTimeout(500); }
   w = await bar(p); r = await rows(p);
