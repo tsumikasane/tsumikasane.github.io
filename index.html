@@ -1592,6 +1592,7 @@ button.cat-row:active { background: var(--fill-press); }
 .save-goal .bar-track i.done { background: var(--accent); }
 .budget-line { display: flex; flex-direction: column; gap: var(--space-1); }
 .budget-line .bar-track { flex: none; }  /* (flex: 1 is for a track in a row: in this column it took the 8px away) */
+.budget-line > .budget-ask { align-self: flex-start; }  /* 月の予算を決める: a light green capsule as wide as its words (2026-12-20) */
 
 /* goals: each one a block of its own that opens its mandala chart, with how far the chart has got, apart from the others
    as きょう's tiles are (the user's call: they ran together in one card, a line between them) */
@@ -1774,6 +1775,8 @@ button.cat-row:active { background: var(--fill-press); }
 .job-year > .job-wall-ask { align-self: flex-start; }  /* 1年の目安を決める: a light green capsule as wide as its words (2026-12-12) */
 .job-sum > .job-start-ask { align-self: flex-start; }  /* バイト先を決める: a light green capsule as wide as its words (2026-12-20) */
 .job-sum .job-act { margin-top: 2px; min-height: 44px; padding: 0; text-align: start; }
+.job-sum .job-act.btn.tint { min-height: 40px; margin-top: 12px; padding: 0 16px; }  /* 収入に入れる: a light green capsule
+   (2026-12-20), 12px under 給料の内訳 or 手当・ボーナスを入れる as they are apart */
 .job-start { margin: 0 0 var(--space-2); line-height: 1.5; }
 .check-row { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
 .check-row input { flex: none; width: 22px; height: 22px; min-height: 0; margin: 0; accent-color: var(--accent); }
@@ -2334,7 +2337,7 @@ details.bt3-ask > summary { min-height: 48px; display: flex; align-items: center
 .bt4-advs { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .bt4-adv { display: inline-flex; align-items: center; gap: 2px; }
 .bt4-adv-x { width: 32px; height: 32px; min-width: 32px; min-height: 32px; margin: -6px 0; color: var(--muted); }
-.bt4-adv-open { justify-self: start; min-height: 36px; }
+/* (.bt4-adv-open, 前払いを記録: taken out at the user's call, 2026-12-20, tools/REMOVED.md) */
 .bt4-adv-form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 2px; }
 .bt4-adv-form input { min-height: 40px; min-width: 0; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background-color: var(--surface); color: var(--fg); font: inherit; font-size: max(16px, 1em); }
 .bt4-adv-form input[type="number"] { flex: 0 1 7em; text-align: right; font-variant-numeric: tabular-nums; }
@@ -2402,7 +2405,9 @@ dialog.bt7-photo-view img { display: block; width: 100%; height: calc(100% - 60p
 .bt9-cap { margin: 6px 0 0 !important; }
 .bt9-cap.warn { color: var(--warn); }
 details.bt9-parts { margin-top: 6px; }
-details.bt9-parts > summary { cursor: pointer; color: var(--accent); min-height: 32px; display: flex; align-items: center; }
+details.bt9-parts > summary.btn.tint { display: inline-flex; list-style: none; }  /* 給料の内訳: a light green capsule as wide as its
+   words (2026-12-20; green words, 32px high, till then) */
+details.bt9-parts > summary.btn.tint::-webkit-details-marker { display: none; }
 .bt9-parts ul { display: grid; gap: 2px; margin: 4px 0 0; padding: 0; list-style: none; font-size: var(--t-sub); }
 .bt9-parts li { display: flex; justify-content: space-between; gap: 12px; }
 .bt9-parts .warn { color: var(--warn); }
@@ -3544,14 +3549,7 @@ ul.list li.rec8-cmp::before { display: none; }
 .ts-b-now { padding: 1px 7px; border-radius: 999px; background: var(--accent); color: #ffffff; font-size: 11px; font-weight: 600; }
 /* (4 設定の目次's pills at the gear's top: taken out, 2026-11-28) */
 #tsumiGroup .group-head:focus-visible { outline: none !important; } /* (focused for a screen reader, not a control) */
-/* 5 きょうの思い出: when, what, and ほかの思い出 (階段で見る: taken out, 2026-12-18) */
-.ts-memory { padding: 12px var(--space-2) 10px; display: flex; flex-direction: column; gap: 6px; }
-.ts-memory p { margin: 0; }
-.ts-mem-when { font-size: var(--t-sub); color: var(--muted); }
-.ts-mem-what { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.45; }
-.ts-mem-what .dot { display: inline-block; width: .6em; height: .6em; margin-inline-end: .35em; border-radius: .18em; vertical-align: .06em; }
-.ts-mem-none { font-size: var(--t-sub); color: var(--muted); }
-.ts-mem-acts { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-top: 2px; }
+/* (5 きょうの思い出's card, .ts-memory and .ts-mem-*: taken out at the user's call, 2026-12-20, tools/REMOVED.md) */
 /* 8 時間と季節で変わる空: under the stairs' canvas, over 高さで変わる景色 (the wrap's own background) */
 .tsumi-stairs { isolation: isolate; }
 .ts-sky { position: absolute; inset: 0; z-index: -1; border-radius: 12px; overflow: hidden; pointer-events: none; }
@@ -8904,9 +8902,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <!-- ① each year's own page (the user's call, 2026-11-10) -->
         <h3 class="group-head" id="tsumiYearsHead">ふりかえり</h3>
         <ul class="list card" id="tsumiYears"></ul>
-        <!-- その5 5 きょうの思い出 (the user's call, 2026-11-13): a block of a month ago or more, one a day -->
-        <h3 class="group-head" id="tsumiMemoryHead">きょうの思い出</h3>
-        <div class="card ts-memory" id="tsumiMemory"></div>
+        <!-- (その5 5 きょうの思い出 (the user's call, 2026-11-13), a block of a month ago or more, one a day, with its day, how
+             long ago, ほかの思い出, and 「30日より前のブロックができると、ここに毎日ひとつ、思い出が出ます。」 while there was none:
+             taken out at the user's call, 2026-12-20 (「…機能を削除して」), tools/REMOVED.md. The blocks are as they were) -->
         <!-- その10 9 1年前のきょうのブロック (the user's call, 2026-11-14) -->
         <h3 class="group-head" id="ts10AgoHead" hidden>1年前のきょうのブロック</h3>
         <ul class="list card tsumi-found" id="ts10Ago" hidden></ul>
@@ -14020,7 +14018,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         bt4Notes(j, p, key, inBook), // (バイト その4 ①②③ 内わけ, ⑥ 自動で収入, ⑦ 前払い)
         !(num(j.wage) > 0) ? el("button", { type: "button", class: "link-btn job-act", onclick: (ev) => openSettings(ev.detail === 0, "job", $("jobForms").querySelector(`[data-job="${j.id}"] [data-f="wage"]`)) }, "時給を決める")
           : inBook ? el("p", { class: "sub job-act" }, "収入に入れました")
-          : p.amount > 0 ? el("button", { type: "button", class: "link-btn job-act", onclick: () => payToIncome(j, p, key) }, "収入に入れる") : null);
+          // (収入に入れる a light green capsule as 案B, as wide as its words, at the user's call, 2026-12-20: 「「収入に入れる」の
+          // ボタンを薄緑色のボタンに修正して」; green words till then. What it puts in the same. 時給を決める green words as it was)
+          : p.amount > 0 ? el("button", { type: "button", class: "btn tint job-act", onclick: () => payToIncome(j, p, key) }, "収入に入れる") : null);
     }));
     // (the month's shifts, newest first, each with its pay and its words, その14 ⑨ これからとすんだ over its parts: taken out
     // with their card at the user's call, 2026-11-26, tools/REMOVED.md. The words' helpers (bt2PlanWords, bt3RestWord,
@@ -16890,7 +16890,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       // (the words under the bar, 「予算 ○円 のうち 残り ○円（○% 使用）」, over it 「予算 ○円 を ○円 超えています」, and from 給料日
       // 「給料日からの予算 …」: taken out at the user's call, 2026-11-27, tools/REMOVED.md. The bar stays, red when over)
       bl.append(el("div", { class: "bar-track" }, el("i", { class: remaining < 0 ? "over" : "", style: `width:${pct}%` })));
-    } else bl.append(el("button", { type: "button", class: "link-btn", onclick: (ev) => openSettings(ev.detail === 0, "money", budgetInput) }, "月の予算を決める"));
+    // (月の予算を決める, with no budget: a light green capsule as 案B, as wide as its words, at the user's call, 2026-12-20:
+    // 「「月の予算を決める」のボタンを薄緑色のボタンに修正して」; green words till then. What it opens the same)
+    } else bl.append(el("button", { type: "button", class: "btn tint budget-ask", onclick: (ev) => openSettings(ev.detail === 0, "money", budgetInput) }, "月の予算を決める"));
     renderMemoHints(); // (renderOften, ⑤ よく使う: taken out, 2026-12-19)
     // 費目ごとの支出 (expenses only): each with its change from the month before (③), its own budget's rest (②) and, pressed,
     // 明細 narrowed to it (⑥); a 費目 with a budget shows though nothing went on it yet
@@ -24958,7 +24960,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月20日 8:23"; // 68545295 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月20日 10:55"; // 91f4dd93 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -30290,10 +30292,10 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // 5 きょうの思い出: a block of 30 days ago or before, one a day (記念 come up more often; one with nothing to say, less;
-  // お気に入り and ひとこと, which came up more often too, taken out at the user's call, 2026-11-18), with its words and how
-  // long ago; ほかの思い出 picks another, 階段で見る shows it there, lit
-  let tsMemTurn = 0, tsMemLast = null; // (tsMemLast: { turn, key } of the one shown, so another press gives another)
-  function tsMemoryPick(turn = tsMemTurn) {
+  // お気に入り and ひとこと, which came up more often too, taken out at the user's call, 2026-11-18). Its card in the gear, with
+  // its words, how long ago and ほかの思い出: taken out at the user's call, 2026-12-20, tools/REMOVED.md; the pick stays for
+  // つみねこ's 「○か月前の「…」、おぼえてる？」 (nekoMemoryLine)
+  function tsMemoryPick(turn = 0) {
     const all = tsumiList(), cut = addDays(todayKey, -30), memo = tsMemoKeys(), pool = [];
     let total = 0;
     for (const b of all) {
@@ -30314,19 +30316,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     const [y0, m0, d0] = d.split("-").map(Number), [y1, m1, d1] = todayKey.split("-").map(Number), months = (y1 - y0) * 12 + (m1 - m0) - (d1 < d0 ? 1 : 0);
     return months >= 12 ? `${Math.floor(months / 12)}年前` : months >= 1 ? `${months}か月前` : `${daysBetween(d, todayKey)}日前`;
   }
-  function renderTsumiMemory() {
-    const box = $("tsumiMemory");
-    let b = tsMemoryPick();
-    if (b && tsMemLast && tsMemLast.turn !== tsMemTurn) for (let i = 0; i < 6 && b.key === tsMemLast.key; i++) { tsMemTurn++; b = tsMemoryPick(); }
-    tsMemLast = b ? { turn: tsMemTurn, key: b.key } : null;
-    if (!b) { setChildren(box, el("p", { class: "ts-mem-none" }, "30日より前のブロックができると、ここに毎日ひとつ、思い出が出ます。")); return; }
-    const v = TSUMI_KINDS[b.kind];
-    setChildren(box,
-      el("p", { class: "ts-mem-when due-line" }, el("span", { class: "due-parts" }, el("span", { class: "phrase" }, fmtDayLong(b.day)), el("span", { class: "phrase" }, tsAgo(b.day)))),
-      el("p", { class: "ts-mem-what" }, el("span", { class: "dot blk", style: `--k: ${tsumiInk(b.kind)}` }), el("strong", {}, v.label), " ", b.kind === "journal" ? "日記を書いた日" : b.text),
-      // (階段で見る, the memory's block on the stairs: taken out at the user's call, 2026-12-18, tools/REMOVED.md)
-      el("div", { class: "ts-mem-acts" }, el("button", { type: "button", class: "link-btn", onclick: () => { tsMemTurn++; renderTsumiMemory(); } }, "ほかの思い出")));
-  }
+  // (renderTsumiMemory, きょうの思い出's card in the gear: taken out at the user's call, 2026-12-20, tools/REMOVED.md)
 
   // 6 ひとことの印と一覧: taken out with ブロックにひとこと (the user's call, 2026-11-18)
 
@@ -30383,7 +30373,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // 2026-11-25, tools/REMOVED.md. 毎日の記録のお知らせ and the まとめ are sent as they were: alarmTimes makes them)
 
   // the gear's and the card's parts of these, drawn with the others
-  function renderTsumiGear5() { renderTsumiMemory(); renderTsumiBest(); renderTsumiKindGoals(); } // (renderTsumiStartFoot: taken out, 2026-12-01)
+  function renderTsumiGear5() { renderTsumiBest(); renderTsumiKindGoals(); } // (renderTsumiStartFoot: taken out, 2026-12-01; renderTsumiMemory, 2026-12-20)
   function renderTsumiFoot5() { renderTsumiKindGoalLine(); renderTsumiStartLine(); }
   // said once, as つみかさね is drawn: はじめてからの記念日 (with 紙ふぶき, unless a 記念日 had it), a kind's week reached
   function tsDailyChecks5(said, mark) {
@@ -55258,7 +55248,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
       // (with no budget, 月の予算を決める alone: 「月の予算を決めると、予算内に収まった月が出ます。」 before it taken out at the
       // user's call, 2026-12-09, tools/REMOVED.md. 月の予算を決める a light green capsule, as 案B, at the user's call, 2026-12-20:
       // 「「月の予算を決める」のボタンを薄緑色のボタンに修正して」; green words till then. 家計簿's own 月の予算を決める, under the
-      // month's spending, green words as it was)
+      // month's spending, green words till it too was made one, the same day)
       setChildren(box, el("p", {}, el("button", { type: "button", class: "btn tint", onclick: (ev) => openSettings(ev.detail === 0, "money", budgetInput) }, "月の予算を決める")));
       return;
     }
@@ -56193,27 +56183,13 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   }
 
   // ⑦ 前払い: taken from a month's pay ([{ id, jobId, ym, date, amount, ex }], with the account), each put in 家計簿 as 収入
-  // that day; the month's pay then says what is left for 給料日, and 収入に入れる puts in that
+  // that day; the month's pay then says what is left for 給料日, and 収入に入れる puts in that. (Recording one, 前払いを記録:
+  // taken out at the user's call, 2026-12-20; those put in before stay, each with its ×)
   function bt4Advs() { const s = settings.get("bt4Adv"); return s && Array.isArray(s.items) ? s.items.filter((x) => x && typeof x.id === "string" && num(x.amount) > 0) : []; }
   function bt4AdvSum(job, ym) { return job ? sum(bt4Advs().filter((x) => x.jobId === job.id && x.ym === ym), (x) => x.amount) : 0; }
   function bt4SaveAdvs(items) { act(() => settings.set("bt4Adv", { items, updatedAt: Date.now() })); }
-  var bt4AdvOpen = "";
-  function bt4AdvAdd(job, ym, box) {
-    const amt = Math.round(num(box.querySelector("[data-a='amount']").value)), date = box.querySelector("[data-a='date']").value;
-    if (!(amt >= 1 && amt <= 99999999)) { box.querySelector("[data-a='amount']").focus(); return; }
-    if (!isDay(date)) { box.querySelector("[data-a='date']").focus(); return; }
-    const cats = exCats("in"), n = expenses.items.length, mo = `${Number(ym.slice(5))}月分`;
-    act(() => expenses.add({ date, kind: "in", category: cats.includes("給与") ? "給与" : cats[0] || "給与", amount: amt, memo: `${job.name ? job.name + "の" : "バイトの"}前払い（${mo}）`, createdAt: Date.now() }));
-    const ex = expenses.items.slice(n)[0]?.id, was = JSON.parse(JSON.stringify(bt4Advs()));
-    bt4SaveAdvs([...was, dropUndef({ id: uid(), jobId: job.id, ym, date, amount: amt, ex })]);
-    bt4AdvOpen = "";
-    renderMoney();
-    flash(keepUnits(`${mo}の給料から 前払い ${fmtYen(amt)} を記録して、家計簿の収入に入れました`), () => {
-      act(() => settings.set("bt4Adv", { items: was, updatedAt: Date.now() }));
-      if (ex) takeBack(expenses, [ex]);
-      flash("元に戻しました");
-    }, 8000);
-  }
+  // (bt4AdvOpen and bt4AdvAdd, 前払いを記録's form and what it put in: taken out with it at the user's call, 2026-12-20,
+  // tools/REMOVED.md)
   function bt4AdvDrop(id) {
     const was = JSON.parse(JSON.stringify(bt4Advs())), x = was.find((y) => y.id === id), e = x && x.ex ? expenses.get(x.ex) : null, before = e ? JSON.parse(JSON.stringify(e)) : null;
     if (!x) return;
@@ -56226,7 +56202,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }));
   }
 
-  // the month's block: ①②③ what they came to, ⑥ the pay to go in by itself, ⑦ 前払い
+  // the month's block: ①②③ what they came to, ⑦ 前払い put in before (前払いを記録 taken out, 2026-12-20)
   function bt4Notes(j, p, key, inBook) {
     const ym = key.split("|")[1], out = [], list = p.list;
     let ot = 0, otYen = 0, band = 0, bandYen = 0;
@@ -56246,17 +56222,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     }
     // (⑥'s ○/○ に、自動で収入に入ります, said under a block to go in by itself: taken out at the user's call, 2026-12-13, the
     // words and their showing, tools/REMOVED.md; the pay still goes in by itself on its 給料日, as 自動で収入に入れる says)
-    if (!inBook && p.amount > 0 && p.last !== false) { // (前払い: a month's, from its last part)
-      const open = bt4AdvOpen === key;
-      out.push(el("button", { type: "button", class: "link-btn bt4-adv-open", "aria-expanded": String(open), onclick: () => { bt4AdvOpen = open ? "" : key; renderMoney(); if (!open) $("jobSum").querySelector(`[data-adv="${CSS.escape(key)}"] [data-a='amount']`)?.focus(); } }, "前払いを記録"));
-      if (open) {
-        const box = el("div", { class: "bt4-adv-form", "data-adv": key },
-          el("input", { type: "number", "data-a": "amount", min: 1, max: 99999999, step: 1, inputmode: "numeric", placeholder: "0", "aria-label": "前払いの金額（円）" }), el("span", { class: "unit" }, "円"),
-          el("input", { type: "date", "data-a": "date", value: todayKey, "aria-label": "前払いを受け取った日" }),
-          el("button", { type: "button", class: "btn sm", onclick: () => bt4AdvAdd(j, ym, box) }, "記録"));
-        out.push(box);
-      }
-    }
+    // (前払いを記録, under a month not yet put in, opening the amount, the day and 記録 (each put in 家計簿 as 収入 that day):
+    // taken out at the user's call, 2026-12-20 (「「前払いを記録」機能を削除して」, tools/REMOVED.md). 前払い put in before stay:
+    // shown above with their ×, taken from what 収入に入れる and 自動で収入に入れる put in, as they were)
     return out.length ? el("div", { class: "bt3-notes bt4-notes" }, out) : null;
   }
 
@@ -57855,7 +57823,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (!p.amount && !p.list.length) return null;
     const parts = bt9Parts(j, p);
     if (!parts.length) return null;
-    return el("details", { class: "bt9-parts" }, el("summary", {}, "給料の内訳"),
+    // (its 給料の内訳 a light green capsule as 案B, as wide as its words, at the user's call, 2026-12-20: 「「給料の内訳」のボタンを
+    // 薄緑色のボタンに修正して」; green words till then. Pressed, the parts open under it as they did)
+    return el("details", { class: "bt9-parts" }, el("summary", { class: "btn tint" }, "給料の内訳"),
       el("ul", {}, parts.map(([k, v]) => el("li", {}, el("span", {}, k), el("span", { class: "amount" + (v < 0 ? " warn" : "") }, `${v < 0 ? "−" : ""}${fmtYen(Math.abs(Math.round(v)))}`))),
         el("li", { class: "bt9-parts-sum" }, el("span", {}, "合計"), el("span", { class: "amount" }, fmtYen(p.amount)))));
   }

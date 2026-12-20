@@ -50,13 +50,22 @@ const job = async (p, id) => (await setting(p, "jobs")).items.find((j) => j.id =
   ok(!(await p.$("#bt4AutoRest")) && !(await p.$("#shiftRest")), "⑤ still no switch, no form's 休憩");
   // ⑤④ ひとことで: taken out with ひとことでシフト (2026-11-18, the user's call); 休憩 and メモ are checked above
   ok(!(await p.$("#bt3QuickText")), "⑤④ (taken out) ひとことでシフト: gone");
-  // ⑦ 前払い: 5,000 from November's; what is left for 給料日; 収入に入れる puts in that; deleted with its 収入
+  // ⑦ 前払い: its 前払いを記録 (the button and its form) taken out at the user's call, 2026-12-20 (tools/REMOVED.md); one put in
+  // before stays: 5,000 from November's; what is left for 給料日; 収入に入れる puts in that; deleted with its 収入
   const blk = '#jobSum .job-block';
   const before = await txt(p, blk);
+  ok(!(await p.$(`${blk} .bt4-adv-open`)) && !(await p.$(`${blk} .bt4-adv-form`)) && !before.includes("前払いを記録"), "⑦ 前払いを記録: gone", before);
   const m = /見込み\s*([\d,]+)\s*円/.exec(before), est = Number(m[1].replace(/,/g, ""));
-  await p.click(`${blk} .bt4-adv-open`); await p.waitForTimeout(300);
-  await p.fill(`${blk} [data-a="amount"]`, "5000");
-  await p.click(`${blk} .bt4-adv-form .btn`); await p.waitForTimeout(500);
+  // (one recorded before the button went: put in as it saved them)
+  await p.evaluate(({ P, today }) => {
+    const st = JSON.parse(localStorage.getItem(P + "settings") || "[]").filter((x) => x.id !== "bt4Adv");
+    st.push({ id: "bt4Adv", items: [{ id: "adv1", jobId: "j1", ym: "2026-11", date: today, amount: 5000, ex: "advx1" }], updatedAt: Date.now() });
+    localStorage.setItem(P + "settings", JSON.stringify(st));
+    const ex = JSON.parse(localStorage.getItem(P + "expenses") || "[]");
+    ex.push({ id: "advx1", date: today, kind: "in", category: "給与", amount: 5000, memo: "カフェの前払い（11月分）", createdAt: Date.now() });
+    localStorage.setItem(P + "expenses", JSON.stringify(ex));
+  }, { P, today });
+  await p.reload(); await p.waitForTimeout(800);
   const adv = (await setting(p, "bt4Adv")).items[0], inc = (await ls(p, "expenses")).find((e) => e.id === adv.ex);
   ok(adv.jobId === "j1" && adv.ym === "2026-11" && adv.amount === 5000 && adv.date === today && inc && inc.kind === "in" && inc.amount === 5000 && inc.memo === "カフェの前払い（11月分）", "⑦ kept: " + JSON.stringify([adv, inc]));
   const after = await txt(p, blk), left = (est - 5000).toLocaleString("en-US");

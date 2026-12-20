@@ -32,13 +32,9 @@ async function run(b, name, opts) {
   const p = await device(b, opts);
   await seed(p, { journal, meals }, "tsumi"); await wait(p, 1500);
   await p.click("#tsumiSettings"); await wait(p, 900);
-  // 10 きょうの思い出: ほかの思い出 alone
-  const mem = await p.evaluate(() => { const box = document.getElementById("tsumiMemory");
-    return { text: box.innerText.replace(/\s+/g, " ").trim(), btns: [...box.querySelectorAll("button")].map((x) => x.textContent.trim()), go: !!document.querySelector(".ts-mem-go") }; });
-  ok(mem.btns.join() === "ほかの思い出" && !mem.text.includes("階段で見る") && !mem.go && mem.text.includes("例の日記") === false && /前/.test(mem.text), `${name}: 10 きょうの思い出 with ほかの思い出 alone, no 「階段で見る」`, mem);
-  await p.locator("#tsumiMemory button", { hasText: "ほかの思い出" }).click(); await wait(p, 300);
-  const mem2 = await txt(p, "#tsumiMemory");
-  ok(/前/.test(mem2) && mem2.endsWith("ほかの思い出") && !mem2.includes("階段で見る"), `${name}: 10 ほかの思い出 pressed: another, still no 「階段で見る」`, mem2);
+  // 10 きょうの思い出: the card itself taken out at the user's call, 2026-12-20 (tools/REMOVED.md, tsuminomemory): no card, no heading
+  const mem = await p.evaluate(() => ({ box: !!document.getElementById("tsumiMemory"), head: [...document.querySelectorAll("#tsumiGearSheet h3, dialog h3, h3")].some((h) => h.textContent.trim() === "きょうの思い出"), go: !!document.querySelector(".ts-mem-go") }));
+  ok(!mem.box && !mem.head && !mem.go, `${name}: 10 きょうの思い出 (taken out 2026-12-20): no card, no heading`, mem);
   // 10 思い出クイズ: answered, 次の問題 alone; the score kept
   await p.locator("#ts7Quiz").scrollIntoViewIfNeeded(); await wait(p, 300);
   await p.locator("#ts7Quiz .ts7-choice").first().click(); await wait(p, 400);

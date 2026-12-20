@@ -3,7 +3,7 @@
 // 「数字で見る」 (「「…」のボタンを薄緑色のボタンに修正して」 each). Each: the same ground and ink as the app's other light green
 // capsules, at least 40px high, inside its card; pressed, what it did before (家計簿's settings at the budget, ready to type
 // in; at 貯金の目標; at 毎月の固定費; 数字で見る the table unfolded). 家計簿's own 月の予算を決める, under the month's spending
-// on its first part, green words as it was. 320 wide and dark: the same, nothing out sideways. No errors; the real
+// on its first part, green words till it too was made a light green capsule the same day (2026-12-20, moneybudtint). 320 wide and dark: the same, nothing out sideways. No errors; the real
 // notification server never asked. The records are made up
 const { chromium } = require("playwright");
 const { phone, seed, T0 } = require("./lib");
@@ -77,10 +77,10 @@ const shown = (p, id) => p.evaluate((id) => { const x = document.getElementById(
   clean(p, "2");
   await p.context().close();
 
-  // 3. 家計簿's first part: its own 月の予算を決める green words as it was
+  // 3. 家計簿's first part: its own 月の予算を決める a light green capsule too (the user's call, 2026-12-20; moneybudtint)
   p = await device(b, {}, false);
   const own = await p.evaluate(() => { const x = document.querySelector("#budgetLine button"); return x ? { words: x.textContent.trim(), cls: x.className, bg: getComputedStyle(x).backgroundColor } : null; });
-  ok(!!own && own.words === "月の予算を決める" && own.cls === "link-btn" && own.bg === "rgba(0, 0, 0, 0)", "3. 家計簿's own 月の予算を決める: green words as it was", own);
+  ok(!!own && own.words === "月の予算を決める" && own.cls === "btn tint budget-ask" && own.bg !== "rgba(0, 0, 0, 0)", "3. 家計簿's own 月の予算を決める: a light green capsule too", own);
   clean(p, "3");
   await p.context().close();
 
