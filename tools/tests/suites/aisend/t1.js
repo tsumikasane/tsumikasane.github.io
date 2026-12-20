@@ -85,7 +85,7 @@ const look = (p) => p.evaluate(() => {
     inside: br.left >= gr.left - 1 && br.right <= gr.right + 1 && kr.left >= gr.left - 1 && kr.right <= gr.right + 1 && br.width > 0,
     side: Math.max(document.documentElement.scrollWidth - innerWidth, sh ? sh.scrollWidth - sh.clientWidth : 0) };
 });
-const HEADS = J(["カード", "バックアップ", "Claudeに送る", "データの削除"]); // (日記を1冊に: taken out, 2026-12-16; 表にして書き出す（CSV）, 2026-12-19)
+const HEADS = J(["カード", "バックアップ", "Claudeに送る", "はじめに", "データの削除"]); // (日記を1冊に: taken out, 2026-12-16; 表にして書き出す（CSV）, 2026-12-19; はじめに, はじめての設定と使い方: put in before データの削除, 2026-12-20)
 const OPTS = J(["7:この1週間", "14:この2週間", "30:この1か月", "90:この3か月"]);
 // (予定 last, added after: the user's call, 2026-12-12, 「足して」; its words in t2.js. These records have no plans)
 const KINDS = ["日記", "食事", "運動", "勉強", "からだ", "ルーティーン", "家計簿", "ToDo", "目標", "予定"];

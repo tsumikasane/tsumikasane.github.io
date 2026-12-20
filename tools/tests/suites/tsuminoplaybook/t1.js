@@ -66,7 +66,7 @@ const recLook = (p) => p.evaluate((BOOKWORDS) => {
     words: BOOKWORDS.filter((w) => said.includes(w)) };
 }, BOOKWORDS);
 // (表にして書き出す（CSV）: taken out at the user's call, 2026-12-19; Claudeに送る now right under バックアップ's list)
-const HEADS = J(["カード", "バックアップ", "Claudeに送る", "データの削除"]);
+const HEADS = J(["カード", "バックアップ", "Claudeに送る", "はじめに", "データの削除"]); // (はじめに, はじめての設定と使い方: put in before データの削除, 2026-12-20)
 const recOk = (s) => !!s && s.open && J(s.heads) === HEADS && s.next === "H3:Claudeに送る" && s.ref >= 20 && s.ref <= 28 && Math.abs(s.gap - s.ref) <= 1 && !s.ids.length && !s.words.length;
 const gear = async (p) => { await p.click("#tsumiSettings"); await wait(p, 900); await p.evaluate(() => document.getElementById("tsumiBadgeHead").scrollIntoView({ block: "center" })); await wait(p, 300); };
 const rec = async (p) => { await p.click("#recSettings"); await wait(p, 1200); await p.evaluate(() => document.getElementById("exportBtn").scrollIntoView({ block: "center" })); await wait(p, 400); };

@@ -113,7 +113,7 @@ async function ask(p) { await p.click("#wipeBtn"); await wait(p, 300); await p.l
   // 1. 記録's settings: at the end, データの削除 and すべてのデータを削除 in red; nothing asked yet
   await gear(p);
   let s = await look(p);
-  ok(s.head === "データの削除" && s.row === "すべてのデータを削除" && s.red && s.heads.at(-1) === "データの削除" && s.heads.at(-2) === "Claudeに送る", "1. the sheet's last group: データの削除, すべてのデータを削除 in red (under Claudeに送る, put in before it 2026-12-12)", { head: s.head, row: s.row, red: s.red, heads: s.heads.slice(-2) });
+  ok(s.head === "データの削除" && s.row === "すべてのデータを削除" && s.red && s.heads.at(-1) === "データの削除" && s.heads.at(-2) === "はじめに" && s.heads.at(-3) === "Claudeに送る", "1. the sheet's last group: データの削除, すべてのデータを削除 in red (under Claudeに送る, put in before it 2026-12-12, and はじめに, between them since 2026-12-20)", { head: s.head, row: s.row, red: s.red, heads: s.heads.slice(-3) });
   ok(!s.card && s.expanded === "false", "1. nothing asked yet", { card: s.card, expanded: s.expanded });
 
   // 2. pressed: asked, the question alone (its words taken out, 2026-12-10), すべて削除 and やめる (やめる in focus); nothing to tick

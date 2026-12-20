@@ -61,7 +61,7 @@ const look = (p) => p.evaluate((GONE) => {
 const SPAN = "期間を選ぶと、その間の記録だけを書き出します。選ばなければ、ぜんぶです。"; // (taken out 2026-12-19)
 GONE.push(SPAN, "表にして書き出す", "書き出すのはこの日から", "期間をはずす");
 // (日記を1冊に, after the list before: taken out at the user's call, 2026-12-16; 表にして書き出す（CSV）: taken out, 2026-12-19)
-const HEADS = J(["カード", "バックアップ", "Claudeに送る", "データの削除"]);
+const HEADS = J(["カード", "バックアップ", "Claudeに送る", "はじめに", "データの削除"]); // (はじめに, はじめての設定と使い方: put in before データの削除, 2026-12-20)
 const good = (s) => !!s && s.open && J(s.heads) === HEADS && !s.ids.length && !s.span && s.next === "H3:Claudeに送る" && s.bk === "H3:バックアップ"
   && s.ref >= 20 && s.ref <= 28 && Math.abs(s.gap - s.ref) <= 1 && s.inside && !s.words.length && s.side <= 0;
 

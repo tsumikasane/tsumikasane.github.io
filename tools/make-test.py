@@ -8,7 +8,7 @@ https://tsumikasane-test.github.io/ (the orange icon), from the repo tsumikasane
 - its own address, so its records, its worker and its copies for offline use are its own
 - sync one way only, 本番 → テスト (the user's call, 2026-11-08): signed in with the same account it gets the real
   records, but nothing is ever sent from it (its push does nothing and no write to Firestore is left in it), so whatever
-  is tried in it never reaches the real records; 新しく登録する isn't offered there
+  is tried in it never reaches the real records; 新しく登録する isn't offered there (nor in はじめての設定's アカウント)
 - its すべてのデータを削除 deletes what is on it alone: signed in with the real account, it signs out instead of deleting
   the account's records, and what the notification server keeps for the real devices is left alone
 - its 通知アラーム (when the app has them) go to its own device only: the real devices' ids that come down with the real
@@ -140,8 +140,11 @@ page = swap(page, "<title>つみかさね</title>", "<title>つみかさね テ�
 page = swap(page, '<meta name="apple-mobile-web-app-title" content="つみかさね">', '<meta name="apple-mobile-web-app-title" content="テスト版">', "the home-screen name")
 page = swap(page, "</head>", '''<style>/* テスト版: an orange mark at the top of every page, so it is never taken for the real one */
 body::after { content: "テスト版"; position: fixed; z-index: 2147483647; top: env(safe-area-inset-top, 0px); left: 50%; transform: translateX(-50%); padding: 1px 10px 2px; border-radius: 0 0 8px 8px; background: #ff9f0a; color: #000; font: 700 11px/1.4 -apple-system, system-ui, sans-serif; pointer-events: none; }
-/* no new accounts made from it, nor the real one let go of: it only gets the real records */
-#syncSignUp, #syncLeaveOpen, #syncPwOpen { display: none !important; }
+/* (はじめての設定と使い方 are over the whole screen, the page's mark under them: the same mark on them) */
+dialog.ob[open]::after, dialog.ob-tour[open]::after { content: "テスト版"; position: fixed; top: env(safe-area-inset-top, 0px); left: 50%; transform: translateX(-50%); padding: 1px 10px 2px; border-radius: 0 0 8px 8px; background: #ff9f0a; color: #000; font: 700 11px/1.4 -apple-system, system-ui, sans-serif; pointer-events: none; }
+/* no new accounts made from it, nor the real one let go of: it only gets the real records (はじめての設定's アカウント too:
+   its 新しく登録する and the words on agreeing by pressing it) */
+#syncSignUp, #syncLeaveOpen, #syncPwOpen, #obSignUp, #obPolicy { display: none !important; }
 </style>
 </head>''', "the head's end")
 (OUT / "index.html").write_text(page, encoding="utf-8", newline="\n")

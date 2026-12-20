@@ -15,7 +15,7 @@ const J = JSON.stringify;
 const wait = (p, ms) => p.waitForTimeout(ms);
 const today = "2026-12-16", T = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
 const GONE = ["日記を1冊に", "1冊にまとめて書き出す", "写真も入れて書き出す", "ここから1冊にまとめて書き出せます", "古い日から順に1つのテキストファイルにします"];
-const HEADS = J(["カード", "バックアップ", "Claudeに送る", "データの削除"]); // (表にして書き出す（CSV）: taken out, 2026-12-19)
+const HEADS = J(["カード", "バックアップ", "Claudeに送る", "はじめに", "データの削除"]); // (表にして書き出す（CSV）: taken out, 2026-12-19; はじめに, はじめての設定と使い方: put in before データの削除, 2026-12-20)
 // a ToDo, and (with) a 日記 of today
 const data = (withJ) => ({
   todos: [{ id: "t1", text: "例のレポート", createdAt: T(today, "09:00") }],

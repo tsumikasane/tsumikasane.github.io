@@ -73,7 +73,7 @@ const look = (p) => p.evaluate((GONE) => {
     span: !!g.querySelector(".rec3-range, .ts-span, [data-csv]"), next: name(next), gap: gap(list, next), ref: gap(card, bk), bk: name(bk),
     words: GONE.filter((w) => said.includes(w.replace(/\s+/g, ""))), rec4: !!document.getElementById("rec4CsvBtn") };
 }, GONE);
-const HEADS = J(["カード", "バックアップ", "Claudeに送る", "データの削除"]);
+const HEADS = J(["カード", "バックアップ", "Claudeに送る", "はじめに", "データの削除"]); // (はじめに, はじめての設定と使い方: put in before データの削除, 2026-12-20)
 const good = (s) => !!s && s.open && J(s.heads) === HEADS && !s.ids.length && !s.span && s.next === "H3:Claudeに送る" && s.bk === "H3:バックアップ"
   && s.ref >= 20 && s.ref <= 28 && Math.abs(s.gap - s.ref) <= 1 && !s.words.length && s.rec4;
 

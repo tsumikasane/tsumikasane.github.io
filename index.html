@@ -6935,6 +6935,79 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 .g20-sq.goal { background: color-mix(in srgb, var(--warn) 14%, var(--surface)); }
 .g20-sq.goal.done { background: var(--c-goal); }
 .g20-sq.empty { visibility: hidden; }
+/* ---------- はじめての設定と使い方 (the user's call, 2026-12-20) ----------
+   「まず初めに入力する項目を全部最初に入力してチュートリアルで基本的なアプリの使い方を学べる機能を実装して。そこでアプリと
+   メールの連携とかアカウント作成みたいなこともやってほしい」. The setup: over the whole screen on a phone, a card in the
+   middle of a wide one; its top (戻る, the steps as dots, とじる), the step (its title and fields, scrolling between the
+   two) and the buttons at its foot */
+dialog.ob { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--fg); overflow: hidden; }
+dialog.ob[open] { display: flex; flex-direction: column; }
+dialog.ob::backdrop { background: rgba(0, 0, 0, .32); }
+@media (min-width: 600px) and (min-height: 600px) {
+  dialog.ob { width: 520px; height: min(760px, calc(100dvh - 48px)); margin: auto; border-radius: var(--radius); box-shadow: var(--shadow); }
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.ob, .ob-tour) { --bg: #1c1c1e; --surface: #2c2c2e; } }
+:root[data-theme="dark"] :is(.ob, .ob-tour) { --bg: #1c1c1e; --surface: #2c2c2e; }
+.ob-top { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 48px; padding: env(safe-area-inset-top, 0px) 12px 0; }
+.ob-top .link-btn { padding: 0 6px; }
+.ob-top #obBack { grid-column: 1; justify-self: start; }
+.ob-top #obShut { grid-column: 3; justify-self: end; }
+.ob-dots { grid-column: 2; display: flex; align-items: center; gap: 6px; }
+.ob-dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--separator); }
+.ob-dots i.on { width: 18px; background: var(--accent); }
+.ob-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px var(--space-2) var(--space-3); }
+.ob-title { margin: 0 0 var(--space-2); font-size: var(--t-title1); line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
+.ob-title:focus-visible { outline: none !important; }  /* focused as each step comes, so screen readers start there; not a control */
+.ob-main { display: flex; flex-direction: column; gap: var(--space-2); }
+.ob-main > p { margin: 0; line-height: 1.5; }
+.ob-main a { color: var(--accent); }
+.ob-sub { margin: 0; font-size: var(--t-sub); line-height: 1.3; font-weight: 600; }
+.ob-foot { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 8px var(--space-2) max(var(--space-2), env(safe-area-inset-bottom, 0px)); }
+.ob-foot .btn { width: 100%; }
+.ob-say { margin: 0; color: var(--warn); font-size: var(--t-sub); line-height: 1.4; font-weight: 600; }
+.ob-say.quiet { color: var(--muted); font-weight: 400; }
+/* 記録するもの: two in a row, each pressed in or out (the tint and a tick while in) */
+.ob-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ob-kind { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 56px; padding: 0 12px; border: 0; border-radius: 16px; background: var(--surface); color: var(--fg); font: inherit; line-height: 1.2; text-align: left; cursor: pointer; }
+.ob-kind > .icon, .ob-kind > .lc { flex: none; width: 24px; height: 24px; color: var(--muted); }
+.ob-kind > span:not(.ob-tick) { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.ob-kind .ob-tick { position: absolute; top: 5px; right: 7px; display: grid; color: var(--accent); visibility: hidden; }  /* in the corner: a long name keeps to one line */
+.ob-kind[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 13%, var(--surface)); box-shadow: inset 0 0 0 2px var(--accent); font-weight: 600; }
+.ob-kind[aria-pressed="true"] > .icon, .ob-kind[aria-pressed="true"] > .lc { color: var(--accent); }
+.ob-kind[aria-pressed="true"] .ob-tick { visibility: visible; }
+.ob-kind:active { opacity: .75; }
+/* names typed one by one (科目, 教材, ルーティーンの項目): the field with 追加, then each as a capsule with its × */
+.ob-add-row { display: flex; align-items: center; gap: 8px; }
+.ob-add-row input { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 12px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 12px; line-height: 1.3; }
+.ob-add-row .btn { flex: none; }
+.ob-names { display: flex; flex-wrap: wrap; gap: 8px; }
+.ob-names:empty { display: none; }
+.ob-name { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; min-height: 34px; padding: 0 4px 0 12px; border-radius: 999px; background: var(--fill); font-size: var(--t-sub); line-height: 1.2; overflow-wrap: anywhere; }
+.ob-name.had { padding-right: 12px; color: var(--muted); }
+.ob-name-x { position: relative; flex: none; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
+.ob-name-x::after { content: ""; position: absolute; inset: -8px; }  /* a 44px reach */
+/* アカウント's two buttons, one over the other; 目標の期限's wheels as からだ's own */
+.ob-acts { display: flex; flex-direction: column; gap: 10px; }
+.ob-acts .btn { width: 100%; }
+.ob-acts .link-btn { align-self: center; text-align: center; }
+.ob-by-pick .wheel { gap: 8px; }
+.ob-by-pick .wheel-col { width: 5.6em; }
+.ob-by-pick .wheel-col.months, .ob-by-pick .wheel-col.days { width: 4.2em; }
+.ob-place-now { margin: 0; }
+@media (prefers-contrast: more) { .ob-kind, .ob-tip { outline: 1px solid var(--line); outline-offset: -1px; } }
+/* 使い方: over the page itself, the place spoken of left clear and the rest dimmed (the hole's own shadow), its words in
+   a card over or under it */
+dialog.ob-tour { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--fg); overflow: hidden; }
+dialog.ob-tour::backdrop { background: transparent; }
+.ob-hole { position: absolute; border-radius: 16px; box-shadow: 0 0 0 2px var(--accent), 0 0 0 200vmax rgba(0, 0, 0, .56); pointer-events: none; transition: left .28s, top .28s, width .28s, height .28s; }
+.ob-tip { position: absolute; left: 12px; right: 12px; max-width: 420px; margin: 0 auto; padding: 14px var(--space-2) 8px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); }
+.ob-tip-title { margin: 0 0 4px; font-size: var(--t-body); line-height: 1.3; font-weight: 700; }
+.ob-tip-title:focus-visible { outline: none !important; }
+.ob-tip-text { margin: 0; line-height: 1.5; }
+.ob-tip-acts { display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+.ob-tip-acts .link-btn { padding: 0 6px; }
+.ob-tip-count { margin-inline: auto 6px; font-size: var(--t-foot); color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .ob-hole { transition: none; } }
 </style>
 </head>
 <body>
@@ -8847,6 +8920,11 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
         <ul class="list card">
           <li class="btn-row"><button type="button" class="row-btn" id="aiSend"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-export"/></svg><span>Claudeに送る</span><span class="row-count" id="aiSendCount"></span></button></li>
         </ul>
+        <!-- はじめての設定と使い方 (the user's call, 2026-12-20): the first launch's setup and its tour, again from here -->
+        <h3 class="group-head">はじめに</h3>
+        <ul class="list card">
+          <li class="btn-row"><button type="button" class="row-btn nav" id="obOpen" aria-haspopup="dialog"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-flag"/></svg><span>はじめての設定と使い方</span><span class="row-count"></span><span class="chev"><svg class="icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-next"/></svg></span></button></li>
+        </ul>
         <!-- すべてのデータを削除 (the user's call, 2026-12-07): every record and setting, the photos and files, and the
              account's when signed in; the app itself and the sign-in stay (wipeAway, syncWipe) -->
         <h3 class="group-head">データの削除</h3>
@@ -10215,6 +10293,40 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
 <!-- (⑨ 運動's rest between sets, counted down over every page with ＋30秒 and おわり (2026-11-10): taken out with 休憩タイマー,
      2026-12-04, tools/REMOVED.md; its look, .rest-bar, stays the focus timer's) -->
 
+<!-- はじめての設定 (the user's call, 2026-12-20: 「まず初めに入力する項目を全部最初に入力してチュートリアルで基本的なアプリの
+     使い方を学べる機能を実装して。そこでアプリとメールの連携とかアカウント作成みたいなこともやってほしい」): on a device with no
+     record yet the first launch opens it, a step at a time (アカウント, 記録するもの, what those need set first, 天気の場所,
+     お知らせ); each step is drawn into obMain. From 記録's 設定 again (バックアップと記録の設定's はじめての設定と使い方, obOpen) -->
+<dialog class="ob" id="obDlg" aria-labelledby="obTitle">
+  <div class="ob-top">
+    <button type="button" class="link-btn" id="obBack">戻る</button>
+    <div class="ob-dots" id="obDots" role="img"></div>
+    <button type="button" class="link-btn" id="obShut">とじる</button>
+  </div>
+  <div class="ob-body" id="obBody">
+    <h2 class="ob-title" id="obTitle" tabindex="-1"></h2>
+    <div class="ob-main" id="obMain"></div>
+  </div>
+  <div class="ob-foot">
+    <p class="ob-say" id="obSay" role="alert" hidden></p>
+    <button type="button" class="btn" id="obNext">次へ</button>
+    <button type="button" class="btn tint" id="obAlt" hidden></button>
+  </div>
+</dialog>
+<!-- 使い方 (the same call): the pages one by one, the place spoken of lit through the hole and the rest dimmed -->
+<dialog class="ob-tour" id="obTour" aria-labelledby="obTipTitle" aria-describedby="obTipText">
+  <div class="ob-hole" id="obHole"></div>
+  <div class="ob-tip" id="obTip">
+    <h2 class="ob-tip-title" id="obTipTitle" tabindex="-1"></h2>
+    <p class="ob-tip-text" id="obTipText"></p>
+    <div class="ob-tip-acts">
+      <button type="button" class="link-btn" id="obTourEnd">スキップ</button>
+      <span class="ob-tip-count" id="obTipCount"></span>
+      <button type="button" class="link-btn" id="obTourBack">戻る</button>
+      <button type="button" class="btn sm" id="obTourNext">次へ</button>
+    </div>
+  </div>
+</dialog>
 <script>
 (() => {
   "use strict";
@@ -24961,7 +25073,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月20日 12:07"; // 8e456bdb (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月20日 13:39"; // ea995c90 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -61301,6 +61413,511 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     try { if (navigator.vibrate) navigator.vibrate([26, 50, 26]); } catch {}
   }
 
+  // ---------- はじめての設定と使い方 (the user's call, 2026-12-20) ----------
+  // 「まず初めに入力する項目を全部最初に入力してチュートリアルで基本的なアプリの使い方を学べる機能を実装して。そこでアプリと
+  // メールの連携とかアカウント作成みたいなこともやってほしい」. On a device with no record of the app yet, the first launch
+  // opens the setup over the page, a step at a time: アカウント (同期's own: the address and a password, 新しく登録する or
+  // ログイン; the mail to confirm the address goes as it does from 同期's page), 記録するもの, then what those need set
+  // first (からだ and its 目標, 勉強, ルーティーン, 家計簿, バイト), 天気の場所 and お知らせ. Every step can be passed with
+  // nothing typed; what is typed is kept as its step is left, where the pages themselves keep it (the same settings and
+  // records, so their own settings show it and change it afterwards). After it 使い方: the pages one by one, the place
+  // spoken of lit and the rest dimmed. Both come again from 記録's 設定 (バックアップと記録の設定: はじめての設定と使い方). Whether they were
+  // seen is this device's own (OB_KEY: { step, kinds } while the setup is half-way, so it carries on at the next launch;
+  // { done } once it is through or shut), let go of with すべてのデータを削除, after which the setup comes as on a first
+  // launch
+  const OB_KEY = LS_PREFIX + "onb";
+  const obDlg = $("obDlg"), obTour = $("obTour");
+  let ob = null; // the setup while it is open: { key (its step), kinds (the kinds picked), again (from 記録's 設定), old (an account with records came), pushTried (お知らせ's ask failed once), busy }
+  const obFlag = () => { const f = lsJson(OB_KEY); return f && typeof f === "object" ? f : null; };
+  const obSay = (msg, quiet = false) => { const p = $("obSay"); p.textContent = msg || ""; p.hidden = !msg; p.classList.toggle("quiet", quiet); };
+  const obRaw = (id) => String($(id)?.value ?? "").trim();
+  // a number typed: null left empty, NaN out of its range
+  const obNumOf = (id, min, max) => { const raw = obRaw(id); if (raw === "") return null; const v = Number(raw); return v >= min && v <= max ? v : NaN; };
+  const obUntil = (ok, ms) => new Promise((done) => { const t0 = Date.now(); (function tick() { if (ok() || Date.now() - t0 > ms) done(!!ok()); else setTimeout(tick, 80); })(); });
+  const obWants = (...ks) => ks.some((k) => ob.kinds.has(k));
+  const obSignedIn = () => !!(syncUser && syncState.uid);
+  const obHasRecords = () => ALL_STORES.some((st) => remembers(st) && st.items.length > 0);
+  const obPicked = (name) => obDlg.querySelector(`input[name="${name}"]:checked`)?.value || "";
+  const obLc = (name) => { const v = svgEl("svg", { class: "lc", width: 24, height: 24, viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" }); v.append(svgEl("use", { href: "#lc-" + name })); return v; };
+  // the kinds asked about: 毎日記録するもの's first seven (recRemind's) and バイト, which is not one of those
+  const OB_KINDS = [["journal", "日記", "journal"], ["weight", "からだ", "weight"], ["meal", "食事", "meal"], ["workout", "運動", "workout"],
+    ["study", "勉強", "study"], ["routine", "ルーティーン", "routine"], ["money", "家計簿", "money"], ["job", "バイト", ""]];
+  const OB_STEPS = [
+    { key: "hello", title: "つみかさねへようこそ", draw: obDrawHello, main: "はじめる", alt: ["使い方だけ見る", () => obFinish(true)] },
+    { key: "account", title: "アカウント", show: () => syncReady(), draw: obDrawAccount, main: () => (obSignedIn() ? "次へ" : "あとで"), ghost: () => !obSignedIn() },
+    { key: "kinds", title: "記録するもの", show: () => !ob.old, draw: obDrawKinds, save: obSaveKinds },
+    { key: "body", title: "からだ", show: () => !ob.old && obWants("weight", "meal", "workout"), draw: obDrawBody, save: obSaveBody },
+    { key: "bodygoal", title: "からだの目標", show: () => !ob.old && obWants("weight", "meal", "workout"), draw: obDrawBodyGoal, save: obSaveBodyGoal },
+    { key: "study", title: "勉強", show: () => !ob.old && obWants("study"), draw: obDrawStudy, save: obSaveStudy },
+    { key: "routine", title: "ルーティーン", show: () => !ob.old && obWants("routine"), draw: obDrawRoutine, save: obSaveRoutine },
+    { key: "money", title: "家計簿", show: () => !ob.old && obWants("money"), draw: obDrawMoney, save: obSaveMoney },
+    { key: "job", title: "バイト", show: () => !ob.old && obWants("job"), draw: obDrawJob, save: obSaveJob },
+    { key: "place", title: "天気の場所", draw: obDrawPlace },
+    { key: "remind", title: "お知らせ", show: () => ["off", "on"].includes(pushState()), draw: obDrawRemind, save: obSaveRemind, backKeeps: false },
+    { key: "done", title: "準備ができました", draw: (box) => setChildren(box), main: "使い方を見る", go: () => obFinish(true), alt: ["あとで見る", () => obFinish(false)] },
+  ];
+  const obShown = () => OB_STEPS.filter((s) => !s.show || s.show());
+  const obStep = () => OB_STEPS.find((s) => s.key === ob.key) || OB_STEPS[0];
+  // the step shown after one, and before it (by their order, so one that is no longer shown itself still leads on: お知らせ,
+  // once the phone has said no)
+  const obAfter = (key) => OB_STEPS.slice(OB_STEPS.findIndex((s) => s.key === key) + 1).find((s) => !s.show || s.show()) || OB_STEPS[OB_STEPS.length - 1];
+  const obBefore = (key) => OB_STEPS.slice(0, Math.max(0, OB_STEPS.findIndex((s) => s.key === key))).reverse().find((s) => !s.show || s.show()) || null;
+  // the kinds in use: 毎日記録するもの's, and バイト with a バイト先
+  const obKindsNow = () => { const mine = OB_KINDS.map(([k]) => k); return [...recRemind().kinds.filter((k) => mine.includes(k)), ...(jobList().length ? ["job"] : [])]; };
+  // opened: by itself on a first launch (obBoot), or from 記録's 設定 (again), where the kinds in use are the ones picked
+  function obOpen(key = "hello", kinds = null, again = false) {
+    if (obDlg.open || obTour.open) return;
+    if (sheetEl.open) closeSheet(true);
+    const mine = OB_KINDS.map(([k]) => k);
+    obQuiet();
+    ob = { key, again, old: false, busy: false, kinds: new Set(Array.isArray(kinds) ? kinds.filter((k) => mine.includes(k)) : obKindsNow()) };
+    obHold(false); // (none of its buttons left held from the last time)
+    obDlg.showModal();
+    obDraw();
+  }
+  function obDraw() {
+    const steps = obShown();
+    if (!steps.some((s) => s.key === ob.key)) ob.key = obAfter(ob.key).key; // (its step no longer shown: the one after it)
+    const i = Math.max(0, steps.findIndex((s) => s.key === ob.key)), s = steps[i];
+    ob.key = s.key;
+    $("obTitle").textContent = s.title;
+    obSay("");
+    $("obBack").hidden = i === 0;
+    setChildren($("obDots"), steps.map((x, j) => el("i", { class: j === i ? "on" : null })));
+    $("obDots").setAttribute("aria-label", `${steps.length} のうち ${i + 1}`);
+    s.draw($("obMain"));
+    obFoot();
+    $("obBody").scrollTop = 0;
+    // (a first launch's, left half-way: from this step the next time)
+    if (!ob.again && s.key !== "hello") lsJsonPut(OB_KEY, { step: s.key, kinds: [...ob.kinds] });
+    $("obTitle").focus({ preventScroll: true });
+  }
+  function obFoot() {
+    const s = obStep();
+    $("obNext").textContent = typeof s.main === "function" ? s.main() : s.main || "次へ";
+    $("obNext").classList.toggle("ghost", !!(s.ghost && s.ghost()));
+    $("obAlt").hidden = !s.alt;
+    if (s.alt) $("obAlt").textContent = s.alt[0];
+  }
+  function obHold(on) { if (!ob) return; ob.busy = on; for (const b of obDlg.querySelectorAll("button")) b.disabled = on; }
+  // the step's fields kept (what it says is wrong with them, said and stayed on), then the one after it
+  async function obNext() {
+    if (!ob || ob.busy) return;
+    const s = obStep();
+    obSay("");
+    if (s.go) { s.go(); return; }
+    let bad = "";
+    const kept = s.save ? s.save() : null; // (begun in the press itself: お知らせ's asks the phone at once)
+    obHold(true);
+    try { bad = (await kept) || ""; } catch (e) { console.error(e); bad = "保存できませんでした。"; }
+    if (!ob) return;
+    obHold(false);
+    if (bad) { obSay(bad); return; }
+    ob.key = obAfter(s.key).key;
+    obDraw();
+  }
+  // 戻る: what is typed and right is kept too (a step that asks the phone something, not), then the step before
+  async function obBack() {
+    if (!ob || ob.busy) return;
+    const s = obStep();
+    if (s.save && s.backKeeps !== false) { obHold(true); try { await s.save(); } catch (e) { console.error(e); } if (!ob) return; obHold(false); }
+    const prev = obBefore(s.key);
+    if (prev) { ob.key = prev.key; obDraw(); }
+  }
+  // through, or shut: not opened by itself again. 使い方 after it, or the page as it was
+  function obFinish(tour) {
+    lsJsonPut(OB_KEY, { done: Date.now() });
+    const again = !!ob?.again;
+    obHold(false); // (shut while it waited, for 同期's question: its buttons let go)
+    if (obDlg.open) obDlg.close();
+    ob = null;
+    obQuiet();
+    if (tour) obTourOpen();
+    else if (!again) flash("はじめての設定と使い方は、つみかさねの「バックアップと記録の設定」からもう一度できます。");
+  }
+  $("obNext").addEventListener("click", obNext);
+  $("obBack").addEventListener("click", obBack);
+  $("obAlt").addEventListener("click", () => { if (ob && !ob.busy) obStep().alt?.[1](); });
+  $("obShut").addEventListener("click", () => { if (ob && !ob.busy) obFinish(false); });
+  obDlg.addEventListener("cancel", (ev) => { ev.preventDefault(); if (ob && !ob.busy) obFinish(false); }); // (Esc: とじる)
+  $("obOpen").addEventListener("click", () => obOpen("hello", null, true));
+
+  function obDrawHello(box) { setChildren(box, el("p", {}, syncReady() ? "はじめに、アカウントと、記録するものを決めます。" : "はじめに、記録するものを決めます。")); }
+  // アカウント: 同期's own sign-in (the same account, the same words when it fails). Signed in, who; a new account's mail to
+  // confirm the address has gone by then (remote.signUp sends it)
+  function obDrawAccount(box) {
+    if (obSignedIn()) {
+      setChildren(box, el("div", { class: "card pad" }, el("p", { id: "obWho" }, `${syncUser.email || "このアカウント"} でログインしています。`),
+        syncUser.verified === false ? el("p", { class: "muted small", id: "obVerify" }, "確認のメールを送りました。メールの中のリンクを押してください。") : null));
+      return;
+    }
+    setChildren(box,
+      el("form", { class: "add", id: "obAccount", autocomplete: "on", onsubmit: (ev) => { ev.preventDefault(); obAuth("in"); } },
+        el("label", { class: "flabel", for: "obEmail" }, "メールアドレス"),
+        el("div", { class: "ffield" }, el("input", { type: "email", id: "obEmail", autocomplete: "username", autocapitalize: "off", spellcheck: "false" })),
+        el("label", { class: "flabel", for: "obPassword" }, "パスワード"),
+        el("div", { class: "ffield" }, el("input", { type: "password", id: "obPassword", autocomplete: "current-password", minlength: 6, placeholder: "6文字以上" }))),
+      el("div", { class: "ob-acts" },
+        el("button", { type: "button", class: "btn", id: "obSignUp", onclick: () => obAuth("up") }, "新しく登録する"),
+        el("button", { type: "button", class: "btn tint", id: "obSignIn", onclick: () => obAuth("in") }, "ログイン"),
+        el("button", { type: "button", class: "link-btn", id: "obForgot", onclick: obForgot }, "パスワードを忘れたとき")),
+      el("p", { class: "muted small", id: "obPolicy" }, "「新しく登録する」を押すと、", el("a", { href: "./privacy.html", target: "_blank", rel: "noopener" }, "プライバシーポリシー"), "に同意したことになります。"));
+  }
+  async function obAuth(kind) {
+    if (!ob || ob.busy) return;
+    const email = obRaw("obEmail"), pw = $("obPassword")?.value || "";
+    obSay("");
+    if (!remote) { obSay("同期の準備ができていません。インターネットにつないで、アプリを開き直してください。"); return; }
+    if (!email || !pw) { obSay("メールアドレスとパスワードを入れてください。"); return; }
+    obHold(true);
+    try {
+      await (kind === "up" ? remote.signUp(email, pw) : remote.signIn(email, pw));
+      await obUntil(() => !!syncUser, 10000); // (the account, as it comes: startSync's onAuth)
+      if (!ob) return;
+      // another account's records are on this device: what becomes of them is asked on 同期's page, as from there
+      if (syncAsking()) { obFinish(false); openSync(); return; }
+      if (!obSignedIn()) { obSay("うまくいきませんでした。もう一度ためしてください。"); return; }
+      if (kind === "in") {
+        // an account in use elsewhere: its records and settings come first, and what they hold is not asked again
+        obSay("記録を受け取っています…", true);
+        await Promise.race([syncNow(), new Promise((r) => setTimeout(r, 15000))]);
+        if (!ob) return;
+        ob.old = obHasRecords();
+        if (!ob.kinds.size) ob.kinds = new Set(obKindsNow()); // (none picked here yet: the account's own, so 次へ on 記録するもの doesn't empty them)
+      }
+      obHold(false);
+      obDraw();
+    } catch (e) {
+      obSay(SYNC_ERRORS[e?.code] || `うまくいきませんでした（${e?.code || e?.message || "不明"}）。`);
+    } finally { if (ob) obHold(false); }
+  }
+  // パスワードを忘れたとき: 同期's own mail, to the address typed
+  async function obForgot() {
+    if (!ob || ob.busy) return;
+    const email = obRaw("obEmail");
+    obSay("");
+    if (!remote) { obSay("同期の準備ができていません。インターネットにつないで、アプリを開き直してください。"); return; }
+    if (!email) { obSay("メールアドレスを入れてから押してください。"); return; }
+    obHold(true);
+    try { await remote.reset(email); obSay("パスワードを決め直すメールを送りました。メールのリンクから、新しいパスワードを決めてください。", true); }
+    catch (e) { obSay(SYNC_ERRORS[e?.code] || `うまくいきませんでした（${e?.code || e?.message || "不明"}）。`); }
+    finally { if (ob) obHold(false); }
+  }
+  // the account come or gone while its step is up (signed in already as the app opened, say): the step as it is now
+  function obAuthSeen() { if (ob && !ob.busy && obDlg.open && ob.key === "account" && !!$("obWho") !== obSignedIn()) obDraw(); }
+  // 記録するもの: 毎日記録するもの's kinds (the settings' own list, recRemind) and バイト; they say which steps come next
+  function obDrawKinds(box) {
+    setChildren(box, el("div", { class: "ob-kinds", role: "group", "aria-label": "記録するもの" }, OB_KINDS.map(([k, name, ic]) =>
+      el("button", { type: "button", class: "ob-kind", id: "obKind_" + k, "aria-pressed": String(ob.kinds.has(k)),
+        onclick: (ev) => { const on = !ob.kinds.has(k); if (on) ob.kinds.add(k); else ob.kinds.delete(k); ev.currentTarget.setAttribute("aria-pressed", String(on)); } },
+        ic ? icon(ic, 24) : obLc("briefcase"), el("span", {}, name), el("span", { class: "ob-tick", "aria-hidden": "true" }, icon("check", 14))))));
+  }
+  function obSaveKinds() {
+    const r = recRemind(), mine = OB_KINDS.map(([k]) => k);
+    const next = [...r.kinds.filter((k) => !mine.includes(k)), ...mine.filter((k) => k !== "job" && ob.kinds.has(k))];
+    if ([...next].sort().join() !== [...r.kinds].sort().join()) recRemindPut({ kinds: next });
+  }
+  // からだ: 身長・年齢・性別 and 活動レベル (基礎代謝 and メンテナンスカロリー are worked out from them), and きょう's 体重
+  function obDrawBody(box) {
+    const p = bodyProfile(), pal = palNow(), w = weights.get(todayKey);
+    setChildren(box, el("form", { class: "add", id: "obBodyForm", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); obNext(); } },
+      recRow("身長", el("input", { type: "number", id: "obHeight", value: num(p.height) > 0 ? p.height : "", min: 100, max: 250, step: 0.1, inputmode: "decimal" }), { unit: "cm" }),
+      recRow("年齢", el("input", { type: "number", id: "obAge", value: num(p.age) > 0 ? p.age : "", min: 10, max: 120, step: 1, inputmode: "numeric" }), { unit: "歳" }),
+      recSeg("obSex", "性別", [["m", "男性"], ["f", "女性"], ["x", "カスタム"]], sexSet(p.sex) ? p.sex : ""),
+      recSeg("obPal", "活動レベル", palLevels().map(([k, name]) => [k, name]), pal ? pal[0] : ""),
+      recRow("いまの体重", el("input", { type: "number", id: "obKg", value: num(w?.kg) > 0 ? w.kg : "", min: 20, max: 300, step: 0.1, inputmode: "decimal" }), { unit: "kg" })));
+  }
+  async function obSaveBody() {
+    const h = obNumOf("obHeight", 100, 250), a = obNumOf("obAge", 10, 120), kg = obNumOf("obKg", 20, 300);
+    if (Number.isNaN(h)) return "身長は 100〜250 の範囲で入力してください";
+    if (Number.isNaN(a)) return "年齢は 10〜120 の範囲で入力してください";
+    if (Number.isNaN(kg)) return "体重は 20〜300 の範囲で入力してください";
+    const cur = bodyProfile(), lv = obPicked("obPal");
+    const next = dropUndef({ height: h == null ? cur.height : Math.round(h * 10) / 10, age: a == null ? cur.age : Math.round(a), sex: obPicked("obSex") || cur.sex });
+    if (Object.keys(next).length && (next.height !== cur.height || next.age !== cur.age || next.sex !== cur.sex)) await act(() => settings.set("body", { ...next, updatedAt: Date.now() }));
+    if (lv && lv !== palNow()?.[0]) await act(() => settings.set("activity", { level: lv, updatedAt: Date.now() }));
+    if (kg == null) return "";
+    // きょう's 体重, as からだ's own form records it (its 基礎代謝 with it; what else the day holds stays)
+    const v = Math.round(kg * 10) / 10, was = weights.get(todayKey), had = num(was?.kg) > 0 ? was : null;
+    if (had && num(had.kg) === v) return "";
+    const bmr = dayBmr(v, was);
+    await act(() => weights.write(todayKey, { ...wtWithout(was, ["kg", "bmr", ...WT_KCAL]), date: todayKey, kg: v, ...bmr, ...wtKeepKcal(was, bmr.bmr),
+      createdAt: had ? had.createdAt || noonOf(todayKey) : Date.now(), updatedAt: Date.now() }));
+    return "";
+  }
+  // からだの目標: 目標体重, its 期限 (on wheels, as からだ's settings have it) and 摂取カロリーの目安
+  function obDrawBodyGoal(box) {
+    setChildren(box, el("form", { class: "add", id: "obGoalForm", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); obNext(); } },
+      recRow("目標体重", el("input", { type: "number", id: "obGoalKg", value: wtTarget() > 0 ? wtTarget() : "", min: 20, max: 300, step: 0.1, inputmode: "decimal" }), { unit: "kg" }),
+      el("label", { class: "flabel", for: "obByPill" }, "目標の期限"),
+      el("div", { class: "ffield below" }, el("input", { type: "date", id: "obBy", value: wtBy(), hidden: true }),
+        el("button", { type: "button", class: "when-pill", id: "obByPill", "aria-expanded": "false", "aria-controls": "obByPick",
+          onclick: (ev) => { const b = ev.currentTarget; b.setAttribute("aria-expanded", String(b.getAttribute("aria-expanded") !== "true")); obByDraw(); } })),
+      el("div", { class: "wo-pick ob-by-pick", id: "obByPick", hidden: true }),
+      recRow("摂取カロリーの目安", el("input", { type: "number", id: "obKcal", value: num(settings.get("kcalGoal")?.target) > 0 ? settings.get("kcalGoal").target : "", min: 500, max: 9999, step: 1, inputmode: "numeric" }), { unit: "kcal", long: true })));
+    obByDraw();
+  }
+  // 目標の期限's capsule and, open, its year, month and day on wheels (drawWtByWheels's way: a turn come to rest is the day;
+  // 2月30日 goes back to the month's last; 期限なしにする while one is set)
+  function obByDraw() {
+    const f = $("obBy"), pill = $("obByPill"), p = $("obByPick"), words = f.value ? f.value.replaceAll("-", "/") : "未設定";
+    pill.textContent = words;
+    pill.setAttribute("aria-label", `目標の期限、${words}`);
+    const open = pill.getAttribute("aria-expanded") === "true";
+    if (!open) { p.hidden = true; p.replaceChildren(); return; }
+    if (!p.hidden && p.children.length) { const c = p.querySelector(".wt-by-clear"); if (c) c.hidden = !f.value; return; } // (its own turn: not drawn again for it)
+    p.hidden = false;
+    const v = isDay(f.value) ? f.value : todayKey, [y0, m0, d0] = v.split("-").map(Number);
+    const now = Number(todayKey.slice(0, 4)), from = Math.min(now, y0), to = Math.max(now + 10, y0);
+    const years = Array.from({ length: to - from + 1 }, (_, i) => from + i), months = Array.from({ length: 12 }, (_, i) => i + 1), days = Array.from({ length: 31 }, (_, i) => i + 1);
+    const at = [y0, m0, d0];
+    const pale = () => { const last = daysInMonth(`${at[0]}-${pad(at[1])}`); [...cols[2].children].forEach((it, i) => it.classList.toggle("off", (i % 31) + 1 > last)); };
+    const settle = () => {
+      const [y, m, d] = at, d1 = Math.min(d, daysInMonth(`${y}-${pad(m)}`));
+      at[2] = d1;
+      if (d1 !== d) cols[2].turn(d1 - 1);
+      pale();
+      f.value = `${y}-${pad(m)}-${pad(d1)}`;
+      obByDraw();
+    };
+    const cols = [wheelCol(years, years.indexOf(y0), { label: "年", idBase: "obByY", show: (y) => `${y}年`, loop: false, onTake: (j) => { at[0] = years[j]; settle(); } }),
+      wheelCol(months, m0 - 1, { label: "月", idBase: "obByM", show: (m) => `${m}月`, cls: "months", onTake: (j) => { at[1] = months[j]; settle(); } }),
+      wheelCol(days, d0 - 1, { label: "日", idBase: "obByD", show: (d) => `${d}日`, cls: "days", onTake: (j) => { at[2] = days[j]; settle(); } })];
+    const clear = el("button", { type: "button", class: "btn tint wt-by-clear", id: "obByClear", onclick: () => { f.value = ""; pill.setAttribute("aria-expanded", "false"); obByDraw(); pill.focus(); } }, "期限なしにする");
+    clear.hidden = !f.value;
+    p.replaceChildren(el("div", { class: "wheel", role: "group", "aria-label": "目標の期限" }, el("div", { class: "wheel-band" }), cols), el("div", { class: "wt-by-acts" }, clear));
+    pale();
+    for (const col of cols) col.place(); // (laid out by now, so each stops on its row)
+  }
+  async function obSaveBodyGoal() {
+    const kg = obNumOf("obGoalKg", 20, 300), kcal = obNumOf("obKcal", 500, 9999), by = $("obBy").value;
+    if (Number.isNaN(kg)) return "目標体重は 20〜300 の範囲で入力してください";
+    if (Number.isNaN(kcal)) return "摂取カロリーの目安は 500〜9999 の範囲で入力してください";
+    if (kg != null && Math.round(kg * 10) / 10 !== wtTarget()) await act(() => settings.set("weight", { target: Math.round(kg * 10) / 10, updatedAt: Date.now() }));
+    if (by === "" ? !!wtBy() : isDay(by) && by !== wtBy()) await act(() => (by === "" ? settings.remove("weightBy") : settings.set("weightBy", { date: by, updatedAt: Date.now() })));
+    if (kcal != null && Math.round(kcal) !== num(settings.get("kcalGoal")?.target)) await act(() => settings.set("kcalGoal", { target: Math.round(kcal), updatedAt: Date.now() }));
+    return "";
+  }
+  // names typed one by one (科目, 教材, ルーティーンの項目): 追加 or the return key puts one under the field as a capsule with
+  // its ×; those there already are shown, not taken away from here. What is still in the field counts as the step is left
+  function obNames(id, label, have) {
+    const names = [], box = el("div", { class: "ob-names", id: id + "List" });
+    const input = el("input", { type: "text", id, maxlength: 40, "aria-label": label, placeholder: label, enterkeyhint: "done", autocomplete: "off" });
+    const show = () => setChildren(box, have.map((n) => el("span", { class: "ob-name had" }, n)),
+      names.map((n, i) => el("span", { class: "ob-name" }, n, el("button", { type: "button", class: "ob-name-x", "aria-label": `「${n}」を消す`, onclick: () => { names.splice(i, 1); show(); input.focus(); } }, icon("close", 14)))));
+    const add = () => { const v = oneLine(input.value).slice(0, 40); input.value = ""; if (v && !have.includes(v) && !names.includes(v)) names.push(v); show(); };
+    input.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.isComposing && ev.keyCode !== 229) { ev.preventDefault(); add(); } });
+    show();
+    return { nodes: [el("div", { class: "ob-add-row" }, input, el("button", { type: "button", class: "btn tint", id: id + "Add", onclick: () => { add(); input.focus(); } }, "追加")), box], take: () => { add(); return names.splice(0); } };
+  }
+  let obLists = {};
+  // 勉強: its 科目 and 教材 (勉強's settings keep them: a 科目 with the next colour free, a 教材 in ページ)
+  function obDrawStudy(box) {
+    obLists = { sub: obNames("obSubject", "科目", stUsed().map((s) => s.name)), mat: obNames("obMat", "教材", stMats().map((m) => m.name)) };
+    setChildren(box, el("div", { class: "card pad" }, el("h3", { class: "ob-sub" }, "科目"), obLists.sub.nodes), el("div", { class: "card pad" }, el("h3", { class: "ob-sub" }, "教材"), obLists.mat.nodes));
+  }
+  async function obSaveStudy() {
+    const subs = obLists.sub.take(), mats = obLists.mat.take();
+    for (const [i, name] of subs.entries()) {
+      const used = new Set(subjects.items.map((l) => l.color)), color = (LABEL_COLORS.find(([k]) => !used.has(k)) || LABEL_COLORS[0])[0];
+      await act(() => subjects.add({ name, color, createdAt: Date.now() + i }));
+    }
+    if (mats.length) await saveStMats([...stMats(), ...mats.map((name, i) => ({ id: uid(), name, unit: "ページ", createdAt: Date.now() + i }))]);
+    return "";
+  }
+  // ルーティーン: its 項目 (after those put in order, once any are, as its own form adds them)
+  function obDrawRoutine(box) {
+    obLists = { rt: obNames("obRoutine", "項目", routines.items.filter((r) => !r.quit).map((r) => r.name)) };
+    setChildren(box, el("div", { class: "card pad" }, obLists.rt.nodes));
+  }
+  async function obSaveRoutine() {
+    for (const [i, name] of obLists.rt.take().entries()) {
+      const top = Math.max(-1, ...routines.items.filter(rtHasOrder).map((r) => r.order));
+      await act(() => routines.add({ name, createdAt: Date.now() + i, ...(top >= 0 ? { order: top + 1 } : {}) }));
+    }
+    return "";
+  }
+  // 家計簿: 月の予算 (its 費目ごと and the rest stay in 家計簿's own settings)
+  function obDrawMoney(box) {
+    const b = settings.get("budget") || {};
+    setChildren(box, el("form", { class: "add", id: "obMoneyForm", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); obNext(); } },
+      recRow("月の予算", el("input", { type: "number", id: "obBudget", value: num(b.monthly) > 0 ? b.monthly : "", min: 1, max: 99999999, step: 1, inputmode: "numeric" }), { unit: "円" })));
+  }
+  async function obSaveMoney() {
+    const v = obNumOf("obBudget", 1, 99999999), was = settings.get("budget") || {};
+    if (Number.isNaN(v)) return "月の予算は 1 円以上で入力してください";
+    if (v != null && Math.round(v) !== num(was.monthly)) await act(() => settings.set("budget", { ...dropUndef({ monthly: Math.round(v), cats: was.cats, start: was.start }), updatedAt: Date.now() }));
+    return "";
+  }
+  // バイト: the first バイト先's 名前・時給・交通費・締め日・給料日 (the one there, or a new one once anything is typed); the rest of it
+  // and more バイト先 in バイト's own settings
+  function obDrawJob(box) {
+    const j = jobList()[0] || newJob(), days = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => el("option", { value: from + i }, `${from + i}日`));
+    const cut = el("select", { id: "obJobCut" }, el("option", { value: 0 }, "末日"), days(1, 28)), pay = el("select", { id: "obJobPay" }, el("option", { value: 0 }, "決めない"), days(1, 31));
+    cut.value = String(num(j.cutoff)); pay.value = String(num(j.payday));
+    setChildren(box, el("form", { class: "add", id: "obJobForm", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); obNext(); } },
+      recRow("名前", el("input", { type: "text", id: "obJobName", value: j.name || "", maxlength: 30 })),
+      recRow("時給", el("input", { type: "number", id: "obJobWage", value: num(j.wage) > 0 ? j.wage : "", min: 0, max: 100000, step: 1, inputmode: "numeric" }), { unit: "円" }),
+      recRow("交通費", el("input", { type: "number", id: "obJobFare", value: num(j.fare) > 0 ? j.fare : "", min: 0, max: 100000, step: 1, inputmode: "numeric" }), { unit: "円" }),
+      recRow("締め日", cut),
+      recRow("給料日", pay)));
+  }
+  async function obSaveJob() {
+    const wage = obNumOf("obJobWage", 0, 100000), fare = obNumOf("obJobFare", 0, 100000), name = obRaw("obJobName").slice(0, 30), cutoff = clampTo(Math.round(num($("obJobCut").value)), 0, 28), payday = clampTo(Math.round(num($("obJobPay").value)), 0, 31);
+    if (Number.isNaN(wage)) return "時給は 0〜100000 の範囲で入力してください";
+    if (Number.isNaN(fare)) return "交通費は 0〜100000 の範囲で入力してください";
+    const list = jobList(), was = list[0];
+    if (!was && !name && !(wage > 0) && !(fare > 0) && !cutoff && !payday) return ""; // (nothing typed: no バイト先 made)
+    const j = { ...(was || newJob()), name, wage: wage == null ? num(was?.wage) : Math.round(wage), fare: fare == null ? num(was?.fare) : Math.round(fare), cutoff, payday };
+    if (was && JSON.stringify(j) === JSON.stringify(was)) return "";
+    await act(() => settings.set("jobs", { ...jobSet(), items: was ? [j, ...list.slice(1)] : [j], updatedAt: Date.now() }));
+    return "";
+  }
+  // 天気の場所 (this device's own, as 天気's page keeps it): 現在地, or a place looked for by its name (天気's own search)
+  function obDrawPlace(box) {
+    const p = wxPlace(), q = $("obPlaceQ")?.value || "";
+    setChildren(box,
+      p ? el("p", { class: "ob-place-now", id: "obPlaceNow" }, `いまの場所：${p.name || "現在地"}`) : null,
+      el("div", { class: "ob-acts" }, el("button", { type: "button", class: "btn tint", id: "obPlaceHere", onclick: obPlaceHere }, icon("place", 18), el("span", {}, "現在地を使う"))),
+      el("form", { class: "ob-add-row", id: "obPlaceForm", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); obPlaceFind(); } },
+        el("input", { type: "search", id: "obPlaceQ", value: q, maxlength: 60, "aria-label": "場所の名前", placeholder: "市区町村や駅の名前", enterkeyhint: "search" }),
+        el("button", { type: "submit", class: "btn tint", id: "obPlaceGo" }, "探す")),
+      Array.isArray(ob.found) && ob.found.length ? el("ul", { class: "list card", id: "obPlaceFound" }, ob.found.map((x) =>
+        el("li", { class: "btn-row" }, el("button", { type: "button", class: "row-btn nav", onclick: () => { ob.found = null; wxUse(x); obDrawPlace(box); } },
+          icon("place", 22), el("span", {}, x.name, x.sub ? el("span", { class: "muted small" }, `　${x.sub}`) : null))))) : null);
+  }
+  async function obPlaceHere() {
+    if (!ob || ob.busy) return;
+    obSay("現在地をしらべています…", true);
+    obHold(true);
+    wxAsk();
+    await obUntil(() => !wxBusy, 21000);
+    if (!ob) return;
+    obHold(false);
+    obSay(wxBusy ? "現在地がわかりませんでした" : wxError);
+    ob.found = null;
+    obDrawPlace($("obMain"));
+  }
+  async function obPlaceFind() {
+    if (!ob || ob.busy) return;
+    const q = obRaw("obPlaceQ");
+    if (!q) return;
+    obSay("探しています…", true);
+    obHold(true);
+    await wxFind(q);
+    if (!ob) return;
+    obHold(false);
+    ob.found = wxFound; wxFound = null; wxMoreSync();
+    obSay(wxFindErr); wxFindErr = "";
+    obDrawPlace($("obMain"));
+  }
+  // お知らせ: 毎日の記録のお知らせ (つみかさね's settings' own switch and its first time). On, this device is asked to let them
+  // come, in the press itself (iPhone asks only in a press)
+  function obDrawRemind(box) {
+    const r = recRemind();
+    setChildren(box, el("form", { class: "add", id: "obRemindForm", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); obNext(); } },
+      el("label", { class: "flabel", for: "obRemindOn" }, "毎日の記録のお知らせ"),
+      el("div", { class: "ffield" }, switchEl({ id: "obRemindOn", checked: r.on, onchange: (ev) => { $("obRemindAt").disabled = !ev.target.checked; } })),
+      recRow("時刻", el("input", { type: "time", id: "obRemindAt", value: r.times[0], disabled: !r.on }))));
+  }
+  function obSaveRemind() {
+    const r = recRemind(), on = $("obRemindOn").checked, t = $("obRemindAt").value, times = recHm(t) ? [t, ...r.times.slice(1).filter((x) => x !== t)] : r.times;
+    const asked = on && pushState() === "off" ? pushEnable() : null; // (first of all: nothing waited for before it)
+    if (on !== r.on || times.join() !== r.times.join()) recRemindPut({ on, times });
+    if (!asked) return "";
+    // this device not let get them: said here once (pushEnable's own toast is under the setup), and the press after it goes on
+    return asked.then((ok) => {
+      obQuiet();
+      if (ok || !ob || ob.pushTried) return "";
+      ob.pushTried = true;
+      return pushState() === "denied" ? pushWords("denied") : Notification.permission === "default" ? "通知が許可されませんでした。"
+        : "通知をオンにできませんでした。インターネットにつながっているか確かめて、もう一度ためしてください。";
+    });
+  }
+
+  // 使い方: each stop a page (shown under it) and the place on it its words are about. 次へ, 戻る, スキップ (Esc too); at
+  // its end つみあげる again, at its top
+  const obSeen = (e) => (e && e.getClientRects().length ? e : null);
+  // a message still showing goes as the setup or the tour comes (it would sit under them, and keeps ToDo's ＋ at the foot away)
+  function obQuiet() { clearTimeout(statusTimer); statusEl.classList.remove("show"); sheetStatus.classList.remove("show"); flashed = null; }
+  const OB_STOPS = [
+    { tab: "home", at: () => $("homeTiles"), title: "つみあげる", text: "タイルを押すと、その記録のページが開きます。" },
+    { tab: "home", at: () => $("menu"), title: "メニュー", text: "ページは、ここで切りかえます。", tall: .8 },
+    { tab: "calendar", at: () => $("calGrid"), title: "カレンダー", text: "日を押すと、その日の予定を入れられます。" },
+    { tab: "todo", at: () => obSeen($("td23Fab")) || $("todoAdd"), title: "ToDo", text: "＋ で、やることを足します。" },
+    { tab: "goal", at: () => $("goalAdd"), title: "目標", text: "＋ で、目標と期限を決めます。" },
+    { tab: "tsumi", at: () => $("tsumiWrap"), title: "つみかさね", text: "記録するたびに、ブロックが積みあがります。" },
+    { tab: "tsumi", at: () => $("recSettings"), title: "設定", text: "バックアップや同期、はじめての設定は、ここから。" },
+  ];
+  let obTourAt = 0, obTourTimer = 0, obTourTick = 0;
+  function obTourOpen() {
+    if (obTour.open || obDlg.open) return;
+    if (sheetEl.open) closeSheet(true);
+    obTourAt = 0;
+    obQuiet();
+    obTour.showModal();
+    clearInterval(obTourTick); obTourTick = setInterval(() => obTourPlace(false), 400); // (a place that comes late, as ToDo's ＋ at the foot, or moves)
+    obTourShow();
+  }
+  function obTourShow() {
+    const s = OB_STOPS[obTourAt], last = obTourAt === OB_STOPS.length - 1;
+    if (tab !== s.tab) showTab(s.tab);
+    $("obTipTitle").textContent = s.title;
+    $("obTipText").textContent = s.text;
+    $("obTipCount").textContent = `${obTourAt + 1} / ${OB_STOPS.length}`;
+    $("obTourBack").hidden = obTourAt === 0;
+    $("obTourEnd").hidden = last;
+    $("obTourNext").textContent = last ? "おわる" : "次へ";
+    obTourPlace(true);
+    clearTimeout(obTourTimer); obTourTimer = setTimeout(() => obTourPlace(true), 120); // (once the page under it is laid out)
+    $("obTipTitle").focus({ preventScroll: true });
+  }
+  // the hole over the stop's place (the page moved to bring it into sight; one taller than half the screen, its top: the
+  // menu down a wide screen's side, most of it), the
+  // card under it, or over it where there is more room; no place in sight: the card in the middle, all dimmed
+  function obTourPlace(move) {
+    if (!obTour.open) return;
+    const t = obSeen(OB_STOPS[obTourAt].at()), hole = $("obHole"), tip = $("obTip"), vw = obTour.clientWidth || innerWidth, vh = obTour.clientHeight || innerHeight;
+    let r = null;
+    if (t) {
+      let b = t.getBoundingClientRect();
+      if (move && getComputedStyle(t).position !== "fixed" && !t.closest(".menu") && (b.top < 64 || b.bottom > vh - 64)) { window.scrollBy(0, Math.round(b.top - Math.min(140, vh * .2))); b = t.getBoundingClientRect(); }
+      const top = Math.max(6, b.top - 6), left = Math.max(6, b.left - 6), right = Math.min(vw - 6, b.right + 6), bottom = Math.min(vh - 6, b.bottom + 6, top + Math.max(96, vh * (OB_STOPS[obTourAt].tall || .46)));
+      if (right - left > 12 && bottom - top > 12) r = { left, top, width: right - left, height: bottom - top };
+    }
+    Object.assign(hole.style, r ? { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" } : { left: vw / 2 + "px", top: vh / 2 + "px", width: "0px", height: "0px" });
+    hole.style.borderRadius = r && t && /%|999/.test(getComputedStyle(t).borderRadius) ? "999px" : ""; // (round a round thing: ToDo's ＋)
+    const h = tip.offsetHeight, under = r ? vh - (r.top + r.height) : 0, over = r ? r.top : 0;
+    const y = !r ? (vh - h) / 2 : under >= h + 24 ? r.top + r.height + 12 : over >= h + 24 ? r.top - h - 12 : under >= over ? vh - h - 12 : 12;
+    tip.style.top = Math.round(clampTo(y, 8, Math.max(8, vh - h - 8))) + "px";
+  }
+  function obTourEnd() {
+    clearTimeout(obTourTimer); clearInterval(obTourTick);
+    if (obTour.open) obTour.close();
+    showTab("home");
+    window.scrollTo(0, 0);
+  }
+  $("obTourNext").addEventListener("click", () => { if (obTourAt >= OB_STOPS.length - 1) obTourEnd(); else { obTourAt++; obTourShow(); } });
+  $("obTourBack").addEventListener("click", () => { if (obTourAt > 0) { obTourAt--; obTourShow(); } });
+  $("obTourEnd").addEventListener("click", obTourEnd);
+  obTour.addEventListener("cancel", (ev) => { ev.preventDefault(); obTourEnd(); });
+  window.addEventListener("resize", () => obTourPlace(false));
+  window.addEventListener("scroll", () => obTourPlace(false), { passive: true });
+  // as the app opens: the setup by itself on a device with nothing yet (no record of any kind, no account signed in, not
+  // just emptied by 同期's ログアウトして消す or 消して切りかえる, no copy of lost records offered back), carried on where it was
+  // left; a device in use is marked as having seen it, without a word. すべてのデータを削除 just done, it comes as on a first
+  // launch, signed in or not (the account, emptied, stays). A browser driven by a program (the tests) gets none of this
+  // but by asking (window.__onboard)
+  function obBoot() {
+    if (!canStoreLocal || (navigator.webdriver && window.__onboard !== true)) return;
+    const f = obFlag();
+    if (f?.done) return;
+    if (f?.step) { obOpen(f.step, f.kinds); return; }
+    if (deviceWiped !== "all" && (obHasRecords() || deviceWiped === "1" || syncState.uid || syncState.email || restoreCandidate)) { lsJsonPut(OB_KEY, { done: Date.now() }); return; }
+    obOpen("hello");
+    if (deviceWiped === "all") obSay("すべてのデータを削除しました。", true); // (its toast being under the setup)
+  }
+
   // ---------- boot ----------
   function renderAll() {
     tsumiTallied = null; tsumiStale = true; tsumiGen++; rtIdx = null; // つみかさね's tally counted afresh, records read in from another tab too (the user's call: きょう's tile stayed behind)
@@ -61314,6 +61931,7 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     if (tab === "copies") draw(renderCopies);
     if (tab === "sync") draw(renderSync);
     if (tab === "tsumi") draw(renderUsage);
+    draw(obAuthSeen); // (はじめての設定's アカウント, should the account come while it is up)
   }
   // the safeguards first, so a page that can't be drawn doesn't keep them from running; a kind of record moved to the
   // bigger storage is read in before all of it
@@ -61324,7 +61942,9 @@ html[data-nav="pop"]::view-transition-old(root) { animation-name: nav-out-to-rig
     splitTodoLabels();
     splitTodoLists();
     showMode();
-    checkRestore().then(() => saveCopy());
+    const restoreChecked = checkRestore();
+    restoreChecked.then(() => saveCopy());
+    restoreChecked.finally(() => draw(obBoot)); // (はじめての設定: once it is known whether lost records are offered back)
     askPersist();
     // started afresh at midnight (turnDay): said so
     try { if (sessionStorage.getItem(DAY_TURNED)) { sessionStorage.removeItem(DAY_TURNED); setTimeout(() => flash("日付が変わったので、きょうの日付にしました"), 300); } } catch {}
