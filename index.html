@@ -4319,6 +4319,10 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cj-list .cj-more { color: var(--muted); }
 /* (.cj-pay, the pay to come in カレンダー's 家計簿のバイト: taken out, 2026-12-13) */
 .cj-form .cj-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 0; }
+/* つなぐのをやめる as a light red capsule (the user's call, 2026-12-21: 案B), on the left as before; 家計簿のバイトを開く as a light
+   green one (the same day). Side by side where they fit; where not, one over the other, both to the left */
+.cj-form .actions:has(> #cjOff) { justify-content: space-between; gap: 8px; }
+.cj-form .actions > #cjOff, .cj-form .actions > #cjOpenJob { padding: 0 14px; }
 /* 目標 その2 ①〜⑩ (2026-11-11). ① a counted cell: its ring (a press counts one) and the count by it, the cell filling
    from its foot as the count goes up; ⑦ an element's own colour: its cell tinted, with a line of it along the top */
 .m-cell[data-k] { --m-bg: var(--surface); }
@@ -25139,7 +25143,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月21日 16:18"; // 7c523ad5 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月21日 18:50"; // 5c929297 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -35472,8 +35476,8 @@ dialog.ob-tour::backdrop { background: transparent; }
       ...(num(j.wage) > 0 ? [] : cjWageRow(j, "cjWage")),
       kept.length ? el("p", { class: "full cj-line" }, el("span", {}, `予定のまま残したバイト ${kept.length}件`),
         el("button", { type: "button", class: "link-btn", id: "cjRedo", onclick: () => act(() => events.updateMany(kept.map((e) => [e.id, { jobNo: undefined }]))) }, "勤務にする")) : null,
-      el("div", { class: "actions" }, el("button", { type: "button", class: "link-btn danger", id: "cjOff", onclick: cjTurnOff }, "つなぐのをやめる"),
-        el("button", { type: "button", class: "btn sm", id: "cjOpenJob", onclick: () => openLink("./#job") }, "家計簿のバイトを開く")));
+      el("div", { class: "actions" }, el("button", { type: "button", class: "btn tint danger", id: "cjOff", onclick: cjTurnOff }, "つなぐのをやめる"),
+        el("button", { type: "button", class: "btn tint", id: "cjOpenJob", onclick: () => openLink("./#job") }, "家計簿のバイトを開く")));
   }
   // (the new plan's form: a line under ラベル while what was typed was one of the link's, 「保存すると、家計簿のバイト（○○）の
   // 勤務になります」 or 「始まりと終わりの時刻を入れると、家計簿のバイトの勤務になります」: taken out at the user's call, 2026-12-16,
