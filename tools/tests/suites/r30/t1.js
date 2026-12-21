@@ -121,7 +121,7 @@ const TODOS = [
   r = await rows(p);
   ok(await vis(p, "#todoSearchBox") && !r.includes("a") && !r.includes("c") && r.includes("d") && r.includes("h"), "back: today's out of the list, the rest there", r);
   c = await card(p);
-  ok(c.startsWith("きょうやる 4/5") && !c.includes("のこり") && !c.includes("ごろに終わります") && !c.includes("入りきりません") && c.includes("きょうやるだけ表示") && c.includes("選び直す"), "the card: 4/5, its buttons (のこり and 終わる時刻 taken off at the user's call, 2026-11-23)", c);
+  ok(c.startsWith("きょうやる 4/5") && !c.includes("のこり") && !c.includes("ごろに終わります") && !c.includes("入りきりません") && c.includes("きょうやるだけ表示") && !c.includes("選び直す"), "the card: 4/5, its button (のこり and 終わる時刻 taken off at the user's call, 2026-11-23; 選び直す beside きょうやるだけ表示, 2026-12-21)", c);
   // words looked for: today's found too, no card
   await p.fill("#todoSearch", "銀行"); await p.waitForTimeout(400);
   ok((await rows(p)).includes("c") && (await card(p)) === null, "looking: today's found, the card away");

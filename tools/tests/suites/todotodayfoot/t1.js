@@ -52,7 +52,7 @@ const lum = (s) => { let m = s.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);
   for (const id of ["b", "c"]) { await p.click(`[data-pick="${id}"]`); await p.waitForTimeout(300); }
   await p.evaluate(() => { const s = document.getElementById("daySheet"); if (s.open) s.close(); }); await p.waitForTimeout(600);
   c = await card(p); g = await geo(p);
-  ok(!!c && c.startsWith("きょうやる 0/2") && c.includes("きょうやるだけ表示") && c.includes("選び直す"), "② picked: how far, its buttons", c);
+  ok(!!c && c.startsWith("きょうやる 0/2") && c.includes("きょうやるだけ表示") && !c.includes("選び直す"), "② picked: how far, its button (選び直す beside it: taken out, 2026-12-21)", c);
   ok(g.last === "tdFocusCard" && g.order[0] === "todoSearchBox" && g.order.slice(-2).join() === FOOT, "② still at the foot", g.order);
   let r = await rows(p);
   ok(!r.includes("b") && !r.includes("c") && r.includes("a") && r.includes("d"), "② today's out of the list, as before", r);

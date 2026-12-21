@@ -75,14 +75,17 @@ async function device(b, hm, o = {}) {
   await p.click('#tdPanelBody [data-pick="a"]'); await p.waitForTimeout(400);
   await closeSheet(p);
   c = await card(p);
-  ok(!!c && c.text.includes("0/1") && c.buttons.includes("きょうやるだけ表示") && c.buttons.includes("選び直す"), "② one picked: the card shows how far, as it did", c);
+  ok(!!c && c.text.includes("0/1") && c.buttons.includes("きょうやるだけ表示") && !c.buttons.includes("選び直す"), "② one picked: the card shows how far, as it did (選び直す beside きょうやるだけ表示: taken out, 2026-12-21)", c);
   const ts = await ls(p, "todos");
   ok(J(ts.map((t) => [t.id, t.today || null, t.done])) === J([["a", DAY, false], ["b", null, false], ["c", null, false]]), "② the ToDos as they were, but the one picked", ts.map((t) => [t.id, t.today, t.done]));
 
-  // ③ 選び直す, the one picked taken out: the offer again, without the words
+  // ③ 選び直す (under きょうやるだけ since 2026-12-21, the one beside きょうやるだけ表示 taken out), the one picked taken out,
+  // back to the whole list: the offer again, without the words
+  await p.locator("#tdFocusCard button", { hasText: "きょうやるだけ表示" }).click(); await p.waitForTimeout(900);
   await p.locator("#tdFocusCard button", { hasText: "選び直す" }).click(); await p.waitForTimeout(700);
   await p.click('#tdPanelBody [data-pick="a"]'); await p.waitForTimeout(400);
   await closeSheet(p);
+  await p.locator("#tdFocusCard button", { hasText: "すべてのToDoに戻る" }).click(); await p.waitForTimeout(900);
   c = await card(p); found = await inPage(p);
   ok(!(await ls(p, "todos")).find((t) => t.id === "a").today && offer(c) && !found.length, "③ none picked again: the offer, without the words", { c, found });
 

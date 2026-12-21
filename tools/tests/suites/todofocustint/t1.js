@@ -5,6 +5,8 @@
 // don't fit), never over the words. Pressed, each does as it did (選び直す: the sheet to pick; すべてのToDoに戻る: back to
 // the whole list). 320 wide, dark: inside the card, nothing out sideways. No page errors; the real notification server
 // never asked. (The ToDos are made up)
+// 2026-12-21, later (the user's call, IMG_1521): 選び直す beside きょうやるだけ表示 in the list taken out; the one under
+// きょうやるだけ kept (a light green capsule, pressed: the sheet to pick).
 const { chromium } = require("playwright");
 const { phone, seed } = require("./lib");
 let fails = 0;
@@ -50,16 +52,12 @@ async function device(b, o = {}) {
 }
 const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 async function run(p, m, narrow) {
-  // in the list, one picked: きょうやるだけ表示 and 選び直す
+  // in the list, one picked: きょうやるだけ表示 alone (選び直す beside it: taken out, 2026-12-21)
   let g = await look(p);
-  ok(capsule(g.again, g.acc), `${m}: 選び直す a light green capsule`, g.again);
+  ok(!g.again, `${m}: no 選び直す beside きょうやるだけ表示 (taken out)`, g.again);
   ok(capsule(g.only, g.acc), `${m}: きょうやるだけ表示 a light green capsule, as before`, g.only);
-  ok(inside(g.again, g.card) && inside(g.only, g.card) && apart(g.only, g.again), `${m}: both inside the card, apart`, { card: g.card, only: g.only, again: g.again });
-  if (!narrow) ok(Math.abs(g.only.t - g.again.t) <= 1 && Math.abs(g.again.l - g.only.r - 8) <= 1, `${m}: side by side, 8px apart`, { only: g.only, again: g.again });
+  ok(inside(g.only, g.card), `${m}: it inside the card`, { card: g.card, only: g.only });
   await shot(p, `todofocustint-${m.replace(/\W+/g, "-")}-list`);
-  await p.locator("#tdFocusCard button", { hasText: "選び直す" }).click(); await wait(p, 700);
-  ok(await sheetTitle(p) === "きょうやるを選ぶ", `${m}: 選び直す pressed: the sheet to pick, as before`, await sheetTitle(p));
-  await shut(p);
   // under きょうやるだけ: すべてのToDoに戻る at the head's right
   await p.locator("#tdFocusCard button", { hasText: "きょうやるだけ表示" }).click(); await wait(p, 1000);
   g = await look(p);
@@ -67,9 +65,12 @@ async function run(p, m, narrow) {
   ok(inside(g.back, g.card) && Math.abs(g.back.r - g.card.inner) <= 2 && apart(g.back, g.title), `${m}: すべてのToDoに戻る at the head's right, inside the card, not over its words`, { card: g.card, back: g.back, title: g.title });
   if (!narrow) ok(Math.abs((g.back.t + g.back.b) / 2 - (g.title.t + g.title.b) / 2) <= 4, `${m}: on the head's line`, { back: g.back, title: g.title });
   else ok(g.back.t >= g.title.t - 12, `${m}: on the head's line or the one under it`, { back: g.back, title: g.title });
-  ok(capsule(g.again, g.acc), `${m}: its 選び直す a light green capsule, as before`, g.again);
+  ok(capsule(g.again, g.acc), `${m}: its 選び直す a light green capsule, as before (kept)`, g.again);
   ok(g.side <= 0, `${m}: nothing out sideways`, g.side);
   await shot(p, `todofocustint-${m.replace(/\W+/g, "-")}-focus`);
+  await p.locator("#tdFocusCard button", { hasText: "選び直す" }).click(); await wait(p, 700);
+  ok(await sheetTitle(p) === "きょうやるを選ぶ", `${m}: its 選び直す pressed: the sheet to pick, as before`, await sheetTitle(p));
+  await shut(p);
   await p.locator("#tdFocusCard button", { hasText: "すべてのToDoに戻る" }).click(); await wait(p, 900);
   g = await look(p);
   ok(!g.focus && !!g.only, `${m}: すべてのToDoに戻る pressed: the whole list again, as before`, { focus: g.focus });

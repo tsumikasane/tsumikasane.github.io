@@ -71,10 +71,10 @@ const device = async (b, when, o = {}, mark = null) => {
   await q.click('#tdPanelBody [data-pick="a"]'); await q.waitForTimeout(400);
   await shut(q);
   c = await card(q);
-  ok(!!c && c.text.includes("0/1") && c.buttons.includes("きょうやるだけ表示") && c.buttons.includes("選び直す") && !c.buttons.includes(GONE), "④ one picked: how far, its buttons, as they were", c);
+  ok(!!c && c.text.includes("0/1") && c.buttons.includes("きょうやるだけ表示") && !c.buttons.includes("選び直す") && !c.buttons.includes(GONE), "④ one picked: how far, its buttons (選び直す beside きょうやるだけ表示: taken out, 2026-12-21)", c);
   await q.locator("#tdFocusCard button", { hasText: "きょうやるだけ表示" }).click(); await q.waitForTimeout(1000);
   c = await card(q);
-  ok(!!c && c.buttons.includes("すべてのToDoに戻る") && !(await inPage(q)), "④ きょうやるだけ表示: today's alone, as it was", c);
+  ok(!!c && c.buttons.includes("すべてのToDoに戻る") && c.buttons.includes("選び直す") && !(await inPage(q)), "④ きょうやるだけ表示: today's alone, as it was (its 選び直す kept)", c);
   await q.locator("#tdFocusCard button", { hasText: "すべてのToDoに戻る" }).click(); await q.waitForTimeout(1000);
   c = await card(q);
   ok(!!c && c.text.includes("0/1") && c.buttons.includes("きょうやるだけ表示"), "④ すべてのToDoに戻る: the list, the card at its foot", c);
