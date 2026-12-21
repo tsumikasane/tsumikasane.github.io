@@ -114,12 +114,10 @@ const DATA = {
   await p.click("#recDayPrev"); await wait(p, 200);
   for (let i = 0; i < 400 && (await txt(p, "#recDayTitle")) !== "11月13日（金）"; i++) await p.click("#recDayNext");
   await wait(p, 300);
-  await p.click("#rec3DayJn"); await wait(p, 800);
-  let jn = (await ls(p, "journal")).find((j) => (j.date || j.id) === "2026-11-13");
-  ok(jn && jn.text === "この日の記録\n【食事】 合計 800 kcal\n・夕食 カレー 800 kcal\n【勉強】 合計 30 分\n・科目なし 30 分 数学\n【家計簿】 支出 900 円\n・食費 ラーメン 900 円" && (await toast(p)).includes("11月13日（金）の記録を日記に書き足しました"), "⑦ onto that day's 日記", jn?.text);
-  await wait(p, 3000);
-  await p.click("#rec3DayJn"); await wait(p, 500);
-  ok((await toast(p)).includes("もう日記に入っています"), "⑦ again: already there", await toast(p));
+  // (⑦ この日の記録を日記に書き足す: taken out at the user's call, 2026-12-21, tools/REMOVED.md): no button, nothing in its 日記
+  const links = await p.evaluate(() => [...document.querySelectorAll("#sec-recday p.rec2-share")].filter((x) => !x.hidden).map((x) => x.textContent.trim()));
+  ok(!(await p.$("#rec3DayJn")) && !links.some((x) => x.includes("日記に書き足す")) && links.includes("ほかの日とくらべる") && !(await ls(p, "journal")).some((j) => (j.date || j.id) === "2026-11-13"),
+    "⑦ (taken out) no 「この日の記録を日記に書き足す」; its 日記 not written", links);
   ok(!p.errs.length, "no errors: " + p.errs.join(" | "));
   await b.close();
   console.log(fails ? `${fails} FAILED` : "ALL OK");

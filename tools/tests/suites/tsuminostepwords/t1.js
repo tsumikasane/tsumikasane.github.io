@@ -1,7 +1,8 @@
 // つみかさね (the user's call, 2026-12-15, 「13、14、15を消して」, 14): a block at the top of its column, looked at, said
 // 「○ 段目を仕上げた」; taken out. Ten days of 日記 (made up): blocks 1, 3, 6 and 10 finish a step. Each looked at (the newest
 // as it opens, then ‹ back to the first): no 「段目を仕上げた」, nothing left in its place (no empty part, no doubled 「・」);
-// kept: 日記, the day, 「その日 1 こ」, 「○ こ目」, 「いちばん新しいブロック」 on the newest, 「その日をまとめて見る」.
+// kept: 日記 and 「その日をまとめて見る」. (The day, 「その日 1 こ」, 「○ こ目」 and 「いちばん新しいブロック」 on the newest: taken out at
+// the user's call, 2026-12-21, 「…ここに文言が表示される機能を削除して」: none, and no empty line in their place.)
 // Light, dark, 320 wide; nothing out sideways. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
@@ -27,6 +28,7 @@ const look = (p) => p.evaluate(() => {
   return {
     text: tip.innerText.replace(/\s+/g, " ").trim(),
     parts: parts.map((x) => x.textContent.trim()),
+    empty: !tip.querySelector(".when"), // (no line left under the words)
     acts: [...document.querySelectorAll(".tsumi-acts button")].filter((x) => !x.hidden && x.getClientRects().length).map((x) => x.textContent.trim()),
     wide: document.documentElement.scrollWidth > innerWidth,
   };
@@ -40,9 +42,9 @@ async function run(b, name, opts) {
     seen.push(s);
     const top = TOPS.includes(i), last = i === N - 1;
     ok(!s.text.includes("段目") && !s.text.includes("仕上げた"), `${name}: block ${i + 1}${top ? " (finishes a step)" : ""}: no 「段目を仕上げた」`, s.text);
-    ok(s.text.startsWith("日記") && s.parts.includes("その日 1 こ") && s.parts.includes(`${i + 1} こ目`)
-      && s.parts.every((x) => x.length) && !s.text.includes("・・") && (last ? s.parts.includes("いちばん新しいブロック") : !s.text.includes("いちばん新しい")),
-      `${name}: block ${i + 1}: 日記, その日 1 こ, ${i + 1} こ目${last ? ", いちばん新しいブロック" : ""} kept, nothing empty`, s.parts);
+    ok(s.text.startsWith("日記") && !/\d+月\d+日/.test(s.text) && !s.text.includes("その日") && !s.text.includes("こ目") && !s.text.includes("いちばん新しい")
+      && s.parts.every((x) => x.length) && !s.text.includes("・・") && (i === 0 || s.empty),
+      `${name}: block ${i + 1}: 日記 kept; no day, その日 1 こ, ${i + 1} こ目${last ? ", いちばん新しいブロック" : ""} (2026-12-21); nothing empty`, s);
     if (i) { await p.click("#tsumiPrev"); await wait(p, 350); }
   }
   ok(seen.some((s) => s.acts.includes("その日をまとめて見る")) && !seen.some((s) => s.wide), `${name}: 「その日をまとめて見る」 kept; nothing out sideways`, seen.map((s) => ({ acts: s.acts, wide: s.wide })));

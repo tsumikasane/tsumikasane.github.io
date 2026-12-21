@@ -49,8 +49,9 @@ async function addMeal(p, text = "おにぎり") {
   const bx = await p.evaluate(() => { const g = window.__ts.geo(), r = document.getElementById("tsumiCanvas").getBoundingClientRect(); return { x: r.left + g.ox + g.pitch * 0.5, y: r.top + g.gridH - g.pitch * 0.5 }; });
   await p.mouse.click(bx.x, bx.y); await p.waitForTimeout(250);
   ok(!(await p.isVisible("#nekoSay")), "⑧ a press elsewhere: no words");
-  // ⑦ 高さくらべ: taken out at the user's call (2026-11-21, tools/REMOVED.md): 「N こ目」 a word again, no press for the height
-  ok(await p.locator("#tsumiTip button", { hasText: "こ目" }).count() === 0 && (await txt(p, "#tsumiTip")).includes("こ目") && !(await p.$("#tsumiInfo")), "⑦ 「N こ目」: no press for the height", await txt(p, "#tsumiTip"));
+  // ⑦ 高さくらべ: taken out at the user's call (2026-11-21, tools/REMOVED.md); 「N こ目」 itself taken out at the user's call
+  // (2026-12-21, tools/REMOVED.md): neither the word nor a press for the height
+  ok(await p.locator("#tsumiTip button", { hasText: "こ目" }).count() === 0 && !(await txt(p, "#tsumiTip")).includes("こ目") && !(await p.$("#tsumiInfo")), "⑦ no 「N こ目」 (2026-12-21), no press for the height", await txt(p, "#tsumiTip"));
   await p.click("#tsumiSettings"); await p.waitForTimeout(700);
   ok(await sheetOpen(p) && !(await p.$("#tsumiHeight")) && !(await txt(p, "#tsumiGroup")).includes("高さくらべ"), "⑦ the gear: no 高さくらべ");
   // ③ (2026-11-21) the gear's ten taken out at the user's call: none of them, and its contents without 手紙 and つみねこ

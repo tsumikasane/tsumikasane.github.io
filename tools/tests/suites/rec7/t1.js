@@ -90,8 +90,9 @@ const DATA = {
   const years = await rows(p, "#recDayBody .rec7-years .rec-row-btn");
   ok(years.length === 2 && years[0] === "1年前・2025年11月15日（土） 1年前のきょう 公園に行った" && years[1] === "2年前・2024年11月15日（金） 2年前のきょう"
     && await p.evaluate(() => document.querySelector('#recDayBody ul[data-kind="journal"]').nextElementSibling?.classList.contains("rec7-years")), "① the years before, after its 日記", years);
-  await p.click("#rec7Mark"); await wait(p, 400);
-  ok((await p.getAttribute("#rec7Mark", "aria-pressed")) === "true" && JSON.stringify((await ls(p, "settings")).find((x) => x.id === "recMarks")?.days) === JSON.stringify([today]) && (await toast(p)).includes("しおりを付けました"), "⑦ しおり on today", await toast(p));
+  // ⑦ しおり: taken out at the user's call (2026-12-21, tools/REMOVED.md): 前の日 and 次の日 only between them
+  const steps = await p.evaluate(() => [...document.querySelectorAll("#sec-recday .rec-day-steps > *")].map((x) => x.textContent.trim()));
+  ok(!(await p.$("#rec7Mark")) && JSON.stringify(steps) === JSON.stringify(["前の日", "次の日"]), "⑦ (taken out) no しおり: 前の日 and 次の日 only", steps);
   await p.locator("#recDayBody .rec7-day-tools .link-btn").click(); await wait(p, 400);
   const line = await rows(p, "#recDayBody .rec7-time > li");
   ok(JSON.stringify(line) === JSON.stringify(["08:00 食事 朝食 パン 300 kcal", "12:15 食事 昼食 カレー 800 kcal", "12:20 家計簿 食費 カレー 900 円", "20:00 目標 「単語帳1周」を達成（「TOEIC 800点」のマス）", "21:00 日記 きょうの日記 2行目"])
@@ -102,9 +103,13 @@ const DATA = {
   await p.locator("#recDayBody .rec7-day-tools .link-btn").click(); await wait(p, 400);
   ok((await p.locator("#recDayBody .rec7-time").count()) === 0 && await p.isVisible('#recDayBody ul[data-kind="meal"]'), "⑥ by kind again");
   await p.locator("#recDayBody .rec7-years .rec-row-btn").first().click(); await wait(p, 500);
-  ok((await txt(p, "#recDayTitle")) === "2025年11月15日（土）" && (await p.getAttribute("#rec7Mark", "aria-pressed")) === "false", "① pressed: that day (no しおり)", await txt(p, "#recDayTitle"));
+  ok((await txt(p, "#recDayTitle")) === "2025年11月15日（土）", "① pressed: that day", await txt(p, "#recDayTitle"));
   await p.click("#backBtn"); await wait(p, 600); await p.click("#backBtn"); await wait(p, 800);
-  ok((await txt(p, '#sumCards [data-card="marks"] .rec-row-btn')).startsWith("きょう・11月15日（日） きょうの日記 2行目"), "⑦ しおりの日", await txt(p, '#sumCards [data-card="marks"]'));
+  // (a day kept before it was taken out: no card for it; the days stay in the settings)
+  await p.evaluate(({ P, today }) => { const s = JSON.parse(localStorage.getItem(P + "settings") || "[]"); s.push({ id: "recMarks", days: [today], updatedAt: Date.now() }); localStorage.setItem(P + "settings", JSON.stringify(s)); }, { P, today });
+  await p.reload(); await wait(p, 1500);
+  ok(!(await p.$('#sumCards [data-card="marks"]')) && !!(await p.$('#sumCards [data-card="first"]')) && !((await txt(p, "#sumCards")) || "").includes("しおり")
+    && JSON.stringify((await ls(p, "settings")).find((x) => x.id === "recMarks")?.days) === JSON.stringify([today]), "⑦ (taken out) no しおりの日, a day kept before too; its days kept", await txt(p, "#sumCards"));
 
   // ⑧ 日記を1冊に (with its photos) is taken out (2026-12-16, tools/REMOVED.md): no button; ⑨ a file's records one by one
   await p.click("#recSettings"); await wait(p, 700);

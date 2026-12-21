@@ -3165,10 +3165,9 @@ ul.list li.rec6-quiet { min-height: 40px; font-size: var(--t-sub); color: var(--
 #trashList > li.rec6-soon .sub { color: var(--warn); }
 .rec6-copy { display: flex; flex-direction: column; gap: var(--space-2); }
 .rec6-copy .rec-search { margin: 0; }
-/* 記録 その7 (2026-11-15). ⑦ しおり between 前の日 and 次の日; ① the day in the years before; ⑥ by time: each with
-   its kind; ⑤ the weather's chips; ④ the breakdown; ② a day's kinds in 記録's search by day */
-.rec7-mark { display: inline-flex; align-items: center; gap: 4px; min-height: 34px; background: var(--fill); box-shadow: none; }
-.rec7-mark[aria-pressed="true"] { background: var(--accent-fill); color: var(--accent-ink); }
+/* 記録 その7 (2026-11-15). ① the day in the years before; ⑥ by time: each with its kind; ⑤ the weather's chips; ④ the
+   breakdown; ② a day's kinds in 記録's search by day (⑦ しおり between 前の日 and 次の日: taken out at the user's call,
+   2026-12-21, tools/REMOVED.md) */
 .rec7-years .rec-row-main span { white-space: pre-line; }
 .rec7-years .rec-rows { display: grid; margin: 0; padding: 0; list-style: none; }  /* (as the cards' rows, .rec-extra's) */
 .rec7-years .rec-rows > li + li { border-top: .5px solid var(--separator); }
@@ -5583,11 +5582,13 @@ ul.list > li.btn-row { padding: 0; }
 /* (⑥ ストレッチ's .dt10-st-now, -name and -left: taken out with it, 2026-12-04, tools/REMOVED.md) */
 .dt10-movekg > .sub { margin: 8px 0 0; }
 .dt10-movekg .num, .dt10-ch .num, .dt10-fat .num { font-weight: 700; font-variant-numeric: tabular-nums; }
-/* 30日チャレンジの項目: a 箇条書き, an item a line, never side by side though there is room (the user's call, 2026-11-30) */
-.dt10-ch-picks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+/* 30日チャレンジの項目: a 箇条書き, an item a line, never side by side though there is room (the user's call, 2026-11-30);
+   each a light green capsule since the user's call (2026-12-21: 「このボタンを薄緑色のボタンに修正して」, 案B; green words
+   across the row till then), as long as its words, to the left, the ・ by its middle, room between, as リンク's links */
+.dt10-ch-picks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .dt10-ch-picks li { display: flex; align-items: center; }
 .dt10-ch-picks li::before { content: "・"; flex: none; width: 1em; color: var(--muted); }
-.dt10-ch-pick { flex: 1; min-width: 0; min-height: 40px; padding: 0; background: transparent; border: 0; color: var(--accent); font-size: var(--t-body); font-weight: 600; line-height: 1.3; text-align: left; cursor: pointer; }
+.btn.tint.dt10-ch-pick { flex: 0 1 auto; min-width: 0; max-width: calc(100% - 1em); justify-content: flex-start; padding-block: 8px; line-height: 1.3; text-align: start; }
 .dt10-ch-name { margin: 0; font-weight: 600; }
 .dt10-ch-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px; }
 .dt10-ch-grid li { display: grid; place-items: center; aspect-ratio: 1; border-radius: 6px; background: var(--fill); color: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
@@ -7534,8 +7535,8 @@ dialog.ob-tour::backdrop { background: transparent; }
         <div class="sec-head"><h2 id="recDayTitle"></h2><p class="sum-since" id="recDayNote"></p></div>
         <div class="rec-day-steps">
           <button type="button" class="navbtn" id="recDayPrev"><svg class="icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-prev"/></svg>前の日</button>
-          <!-- 記録 その7 ⑦ この日にしおり (the user's call, 2026-11-15) -->
-          <button type="button" class="chip-btn rec7-mark" id="rec7Mark" aria-pressed="false"><svg class="icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg><span>しおり</span></button>
+          <!-- (記録 その7 ⑦ この日にしおり, between 前の日 and 次の日: taken out at the user's call, 2026-12-21, tools/REMOVED.md;
+               the days kept stay in the settings, recMarks, unused) -->
           <button type="button" class="navbtn" id="recDayNext">次の日<svg class="icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-next"/></svg></button>
         </div>
         <!-- 記録 その2 ① the nearest days with records, past the days with none (the user's call, 2026-11-14) -->
@@ -7545,8 +7546,8 @@ dialog.ob-tour::backdrop { background: transparent; }
         <div class="rec-groups" id="recDayBody"></div>
         <!-- (記録 その2 ② この日の記録を文字で送る and その9 ⑩ この日の記録を画像で送る: taken out at the user's call, 2026-12-15, tools/REMOVED.md) -->
         <!-- (記録 その11 ④ the day read aloud: taken out at the user's call (2026-11-24, tools/REMOVED.md)) -->
-        <!-- 記録 その3 ⑦ (the user's call, 2026-11-14) -->
-        <p class="rec-page rec2-share"><button type="button" class="link-btn" id="rec3DayJn"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-journal"/></svg>この日の記録を日記に書き足す</button></p>
+        <!-- (記録 その3 ⑦ この日の記録を日記に書き足す: taken out at the user's call, 2026-12-21, tools/REMOVED.md; what it wrote
+             into a day's 日記 stays as it is) -->
         <!-- 記録 その4 ⑨ the day on つみかさね's stairs (the user's call, 2026-11-14) -->
         <p class="rec-page rec2-share" hidden><button type="button" class="link-btn" id="rec4DayStairs"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-stairs"/></svg><span id="rec4DayStairsText"></span></button></p>
         <!-- 記録 その8 ④ another day beside this one (the user's call, 2026-11-16) -->
@@ -23579,8 +23580,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     label.style.left = lx + "px";
     label.style.top = ly + "px";
   }
-  // under the stairs: the block shown (at first the newest): its kind and what it holds in two lines at most, its day, the
-  // day it was stacked when that was later (the user's call: a day gone by on top looked out of place) (「この記録を開く」:
+  // under the stairs: the block shown (at first the newest): its kind and what it holds in two lines at most, the
+  // day it was stacked when that was later than its own (the user's call: a day gone by on top looked out of place) (「この記録を開く」:
   // taken out, 2026-11-25)
   function sayTsumi() {
     const n = tsumiShown.length, tip = $("tsumiTip"), open = $("tsumiOpen");
@@ -23603,28 +23604,11 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (tsGhostKey) { sayTsumiGhost(); return; } // (その5 1)
     if (i < 0) { tip.replaceChildren(); return; }
     const b = tsumiShown[i], v = TSUMI_KINDS[b.kind], part = (s) => el("span", { class: "phrase" }, s), made = ymd(new Date(b.t));
-    // its date, the next part drawn in over the half em its （曜日） ends with, so the ・ doesn't stand an em off (the user's call)
-    const dayWd = (d) => el("span", { class: "phrase day" }, fmtDayLong(d));
-    // how many went on its day (the user's call). (The step it finished when it is the top of its column, 「○ 段目を仕上げた」:
-    // taken out at the user's call, 2026-12-15, tools/REMOVED.md)
-    const [lo, hi] = tsumiDayRun(i);
-    const newest = i === n - 1 ? "いちばん新しいブロック" : tsumiOnly && i === lastIn() ? `いちばん新しい${onlyLabel()}` : null;
-    // its place among them all, or, with its kind pressed, among that kind's, as the count over the stairs is then
-    const mine = tsumiOnly && tsumiIn(b), nthN = mine ? tsumiShown.slice(0, i + 1).filter(tsumiIn).length : i + 1;
-    const nth = mine ? `${tsumiGoneOnly ? "" : onlyLabel() + "の "}${fmtN(nthN)} こ目` : `${fmtN(nthN)} こ目${tsumiMilestone(i + 1) ? "の節目" : ""}`;
-    // (「N こ目」 a press for how high they would stand, till 高さくらべ was taken out, 2026-11-21; ⑤ 記念's ★ words after it:
-    // taken out with 記念のブロック, 2026-12-16)
-    const nthPart = part(nth);
-    // its day's first block (of the kind pressed) a press away, when this isn't it (the user's call: 「きょう ＋N こ」 could be
-    // pressed, this couldn't)
-    let dayFirst = lo;
-    if (tsumiOnly) { dayFirst = -1; for (let j = lo; j <= hi && dayFirst < 0; j++) if (tsumiIn(tsumiShown[j])) dayFirst = j; }
-    // with a kind pressed, its own that day, as the month's count and the number are (the user's call: 「その日 12 こ」 had 2 of it);
-    // none with ルーティーン, 勉強, 運動 or 家計簿 pressed, a day's one block, its count of items in its words (「1 こ」
-    // read as one done)
-    const dayWords = tsumiOnly && !tsumiGoneOnly && ["routine", "study", "workout", "money"].includes(b.kind) ? null
-      : tsumiOnly ? `その日${tsumiGoneOnly ? "" : "の" + onlyLabel()} ${tsumiShown.slice(lo, hi + 1).filter(tsumiIn).length} こ` : `その日 ${hi - lo + 1} こ`;
-    const dayPart = !dayWords ? null : dayFirst >= 0 && dayFirst < i ? el("button", { type: "button", class: "phrase tsumi-today", onclick: () => showTsumiBlock(dayFirst) }, dayWords) : part(dayWords);
+    // (its day 「○月○日（○）」, how many went on its day 「その日 ○ こ」 (a press to that day's first block), its place among them
+    // all 「○ こ目」 and 「いちばん新しいブロック」 (and, with a kind pressed, 「その日の○○ ○ こ」「○○の ○ こ目」「いちばん新しい○○」):
+    // taken out at the user's call, 2026-12-21, tools/REMOVED.md. A 節目's 「○ こ目の節目」 kept)
+    const nthPart = !(tsumiOnly && tsumiIn(b)) && tsumiMilestone(i + 1) ? part(`${fmtN(i + 1)} こ目の節目`) : null;
+    const [lo, hi] = tsumiDayRun(i); // (the day's blocks: a month's count not said when the day holds all of it)
     // the first block of its month (of the kind pressed), as a month's name shows it: what that month holds (the user's
     // call: a month's name pressed didn't say)
     let monthWords = null;
@@ -23638,9 +23622,10 @@ dialog.ob-tour::backdrop { background: transparent; }
       }
       break;
     }
+    const whenParts = [made > b.day ? part(`${made.slice(0, 4) === todayKey.slice(0, 4) ? fmtMD(made) : `${Number(made.slice(0, 4))}/${fmtMD(made)}`} に積んだ`) : null,
+      monthWords ? part(monthWords) : null, nthPart, b.gone && !tsumiGoneOnly ? part(b.kind === "goal" ? "削除した目標" : "削除したToDo") : null].filter(Boolean);
     setChildren(tip, el("span", { class: "what" }, b.gone ? el("span", { class: "dot gone", style: `color: var(${v.c})` }) : el("span", { class: "dot blk", style: `--k: ${tsumiInk(b.kind)}` }), el("strong", {}, v.label), " ", b.text || ""),
-      el("span", { class: "when" }, el("span", { class: "due-parts" }, dayWd(b.day), made > b.day ? part(`${made.slice(0, 4) === todayKey.slice(0, 4) ? fmtMD(made) : `${Number(made.slice(0, 4))}/${fmtMD(made)}`} に積んだ`) : null,
-        monthWords ? part(monthWords) : null, dayPart, nthPart, newest ? part(newest) : null, b.gone && !tsumiGoneOnly ? part(b.kind === "goal" ? "削除した目標" : "削除したToDo") : null)));
+      whenParts.length ? el("span", { class: "when" }, el("span", { class: "due-parts" }, ...whenParts)) : null);
     // (a ToDo or goal deleted, 最近削除したToDoで見る / 最近削除した項目で見る, to 最近削除した項目 with it lit: taken out at
     // the user's call, 2026-12-15, tools/REMOVED.md. Its record opened, 「この記録を開く」, and a day's block's 「この日の記録を開く」: taken out at the
     // user's call, 2026-11-25, tools/REMOVED.md)
@@ -24423,7 +24408,7 @@ dialog.ob-tour::backdrop { background: transparent; }
         rtDays.length ? `${rtDays.length} 日チェック` : "まだチェックしていません", "list", topList(byRoutine, () => "var(--c-routine)", (n) => `${n} 回`), "routine"), "routine"),
       money: () => withStreak(sumCard("var(--c-money)", "money", "家計簿", fmtN(Math.round(out)), "円 支出", `収入 ${fmtYen(inn)}・収支 ${net > 0 ? "+" : ""}${fmtYen(net)}`, "list",
         topList(byCat, () => "var(--c-money)", fmtYen), "money"), "money"),
-      memory: recMemoryCard, first: rec2FirstCard, pick: rec5PickCard, marks: rec7MarksCard, tags: rec8TagsCard, // (その5 ⑨, その7 ⑦, その8 ⑦; その3 ⑧ 最近の記録: taken out, 2026-11-26, and ⑨ よく記録するもの, 2026-11-27)
+      memory: recMemoryCard, first: rec2FirstCard, pick: rec5PickCard, tags: rec8TagsCard, // (その5 ⑨, その8 ⑦; その7 ⑦ しおりの日: taken out, 2026-12-21; その3 ⑧ 最近の記録: taken out, 2026-11-26, and ⑨ よく記録するもの, 2026-11-27)
     };
     const hidden = recCardHidden();
     setChildren($("sumCards"), recCardOrder().filter((k) => !hidden.has(k) && cards[k]).map((k) => cards[k]()).filter(Boolean));
@@ -25144,7 +25129,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月20日 22:03"; // 520a1d39 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月21日 14:01"; // 5e867aa8 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -26716,8 +26701,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     { key: "study", label: "勉強", icon: "study" }, { key: "routine", label: "ルーティーン", icon: "routine" }, { key: "money", label: "家計簿", icon: "money" },
     { key: "first", label: "はじめた日", icon: "flag" }, // (その2 ⑨)
     { key: "pick", label: "ふりかえる日", icon: "calendar" }, // (その5 ⑨)
-    { key: "marks", label: "しおりの日", icon: "pin" }, // (その7 ⑦)
     { key: "tags", label: "タグ", icon: "search" }, // (その8 ⑦)
+    // (その7 ⑦ しおりの日: taken out with しおり at the user's call, 2026-12-21, tools/REMOVED.md)
     // (⑤ 節目, ⑥ これまでのいちばん, その9 ⑧ 最近のはじめて and その10 ⑩ 最近見た日: taken out at the user's call, 2026-11-18,
     // tools/REMOVED.md, ⑦ 書き忘れた日, 2026-11-25, その3 ⑧ 最近の記録, 2026-11-26, and その3 ⑨ よく記録するもの, 2026-11-27;
     // their keys in a saved order or 出さないカード are passed over)
@@ -27254,40 +27239,10 @@ dialog.ob-tour::backdrop { background: transparent; }
     setChildren($("rec3Ago"), bits.map(([x, word]) => el("button", { type: "button", class: "chip-btn", "aria-label": `${word}、${fmtDayLong(x)}へ`, onclick: () => { recDayAt = x; renderRecDay(); } }, `${word}（${shortDay(x)}）`)));
   }
 
-  // ⑦ the day's records (not its 日記) onto the day's 日記, as つみかさね's きょうのつみかさね is; written again, the part
-  // written before is put right; 元に戻す
-  function rec3JnText(d) {
-    const lines = [];
-    for (const kind of REC_DAY_KINDS) {
-      if (kind === "journal") continue;
-      if (kind === "routine") lines.push(...rec5BodyLines(d)); // (その5 ⑥)
-      const spec = RECORD_LISTS[kind], xs = spec.items().filter((x) => x.date === d);
-      if (!xs.length) continue;
-      const total = spec.total?.(xs), sorted = kind === "meal" ? [...xs].sort((a, b) => SLOTS.indexOf(a.slot) - SLOTS.indexOf(b.slot) || num(a.createdAt) - num(b.createdAt)) : byCreated(xs);
-      lines.push(`【${spec.label}】${total ? " " + total : ""}`, ...sorted.map((x) => rec2Line(kind, x)));
-    }
-    const done = todos.items.filter((t) => t.done && !t.cancelled && doneDay(t) === d && typeof t.text === "string").sort((a, b) => num(a.doneAt) - num(b.doneAt));
-    if (done.length) lines.push(`【完了したToDo】 ${done.length} 件`, ...done.map((t) => `✓ ${oneLine(t.text)}`));
-    const gs = rec4GoalLines(d); // (その4 ⑧)
-    if (gs.length) lines.push(`【目標】 ${gs.length} 件`, ...gs.map((g) => "・" + g));
-    return lines.length ? ["この日の記録", ...lines].join("\n") : null;
-  }
-  var REC3_JN = /この日の記録(\n(【|・|✓)[^\n]*)+/;
-  async function rec3ToJournal() {
-    const d = recDayAt;
-    await flushJournal();
-    const add = rec3JnText(d);
-    if (!add) { flash("日記に書き足す記録がありません"); return; }
-    const was = journal.get(d), cur = (was?.text || "").trimEnd();
-    if (cur.includes(add)) { flash("この日の記録は、もう日記に入っています"); return; }
-    const text = REC3_JN.test(cur) ? cur.replace(REC3_JN, add) : (cur ? cur + "\n\n" : "") + add;
-    await act(() => journal.write(d, { ...was, date: d, text, createdAt: was?.createdAt || Date.now(), updatedAt: Date.now() }));
-    if (viewDate === d && !journalDirty) loadJournalForm();
-    renderRecDay();
-    flash(`${fmtMDW(d)}の記録を日記に書き足しました`, () => act(async () => { if (was) await journal.write(d, was); else takeBack(journal, [d]); if (viewDate === d && !journalDirty) loadJournalForm(); if (tab === "recday") renderRecDay(); }));
-  }
-  $("rec3DayJn").addEventListener("click", () => rec3ToJournal());
-  function rec3DayExtras(d) { if (!REC3_JN) return; rec3DayTimes(d); rec3Ago(d); $("rec3DayJn").closest("p").hidden = !rec3JnText(d); }
+  // (⑦ the day's records onto the day's 日記, この日の記録を日記に書き足す: taken out at the user's call, 2026-12-21,
+  // tools/REMOVED.md; what it wrote into a day's 日記 stays as it is)
+  var REC3_READY = true; // (the day's page drawn before this part of the app is set up: its extras after)
+  function rec3DayExtras(d) { if (!REC3_READY) return; rec3DayTimes(d); rec3Ago(d); }
 
   // ⑧ 最近の記録 (the records written or put right lately, across the kinds, eight, each with when and whether it was put
   // right, pressed to open): taken out at the user's call (2026-11-26, tools/REMOVED.md); the records stay as they were
@@ -27994,39 +27949,13 @@ dialog.ob-tour::backdrop { background: transparent; }
     for (const ul of groups) { ul.hidden = true; if (ul.previousElementSibling?.matches("h3")) ul.previousElementSibling.hidden = true; }
   }
 
-  // ⑦ しおり: a day kept to come back to (with the account), pressed on its page; the days kept as a card on 記録, the
-  // latest first (five, all at a press), each with its 日記's first words or how much there was
-  var rec7MarksAll = false;
-  function rec7Marks() { const v = settings.get("recMarks")?.days; return Array.isArray(v) ? [...new Set(v.filter((d) => isDay(d || "")))] : []; }
-  function rec7MarkPaint(d) {
-    const on = rec7Marks().includes(d);
-    $("rec7Mark").setAttribute("aria-pressed", String(on));
-    $("rec7Mark").setAttribute("aria-label", on ? "この日のしおりを外す" : "この日にしおりを付ける");
-  }
-  $("rec7Mark").addEventListener("click", () => {
-    const d = recDayAt, list = rec7Marks(), on = list.includes(d);
-    act(() => settings.set("recMarks", { days: on ? list.filter((x) => x !== d) : [...list, d].sort(), updatedAt: Date.now() }));
-    rec7MarkPaint(d);
-    flash(on ? `${fmtDayLong(d)}のしおりを外しました` : `${fmtDayLong(d)}にしおりを付けました。つみかさねのページの「しおりの日」から開けます`);
-  });
-  function rec7MarksCard() {
-    if (!rec7Ready) return null;
-    const days = rec7Marks().sort().reverse();
-    if (!days.length) return null;
-    return el("div", { class: "card sum-card wide rec-extra", "data-card": "marks", style: "--sum-c: var(--accent)" },
-      el("h3", { class: "sum-head" }, icon("pin", 18), el("span", {}, "しおりの日")),
-      el("ul", { class: "rec-rows" }, (rec7MarksAll ? days : days.slice(0, 5)).map((d) => {
-        const s = recDaySummary(d);
-        return el("li", {}, el("button", { type: "button", class: "rec-row-btn", "aria-label": `${fmtDayLong(d)}の記録を見る`, onclick: () => openRecDay(d, "records") },
-          el("span", { class: "rec-row-main" }, el("small", {}, dayLabel(d)), el("span", {}, s ? s.text : "この日の記録はありません"), s?.more ? el("small", {}, s.more) : null), icon("next", 16)));
-      })),
-      days.length > 5 ? el("button", { type: "button", class: "link-btn more", "aria-expanded": String(rec7MarksAll), onclick: () => { rec7MarksAll = !rec7MarksAll; renderSummary(); } }, rec7MarksAll ? "しまう" : `すべてのしおり（${days.length}）`) : null);
-  }
+  // (⑦ しおり: a day kept to come back to, pressed on its page, and the days kept as a card on 記録, しおりの日: taken out at
+  // the user's call, 2026-12-21, tools/REMOVED.md; the days kept stay in the settings, recMarks, unused)
 
-  // a day's page, drawn: ① the years before, ⑥ by time, ⑦ its しおり
+  // a day's page, drawn: ① the years before, ⑥ by time
   function rec7DayExtras(d) {
     if (!rec7Ready) return;
-    rec7Years(d); rec7Time(d); rec7MarkPaint(d);
+    rec7Years(d); rec7Time(d);
   }
 
   // ② 記録's search by day: the days found the latest first (twenty, more at a press), each with its kinds' records under
@@ -53290,7 +53219,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const c = dt10Ch();
     if (!c) {
       setChildren(box, el("div", { class: "card-head" }, "30日チャレンジ"),
-        el("ul", { class: "dt10-ch-picks" }, DT10_CH.map(([k, w]) => el("li", {}, el("button", { type: "button", class: "dt10-ch-pick", onclick: () => { act(() => settings.set("dietChallenge", { kind: k, start: todayKey, updatedAt: Date.now() })); flash(`「${w}」のチャレンジを始めました`); } }, w)))));
+        el("ul", { class: "dt10-ch-picks" }, DT10_CH.map(([k, w]) => el("li", {}, el("button", { type: "button", class: "btn tint dt10-ch-pick", onclick: () => { act(() => settings.set("dietChallenge", { kind: k, start: todayKey, updatedAt: Date.now() })); flash(`「${w}」のチャレンジを始めました`); } }, w)))));
       return;
     }
     const [, word, test] = DT10_CH.find(([k]) => k === c.kind), days = Array.from({ length: 30 }, (_, i) => addDays(c.start, i));
@@ -54869,11 +54798,12 @@ dialog.ob-tour::backdrop { background: transparent; }
   // ⑧ はじめにやること (settings dietSetup: { closed }): 身長・年齢・性別, the goal and its 期限, 食事's 目安 and a first
   // weight: each done or a press that goes to it; over the parts, till all are done or とじる is pressed (食事をはじめて記録
   // and 運動をはじめて記録 taken out at the user's call, 2026-11-22, tools/REMOVED.md); 決める・記録する as 運動's 月の目標を決める, a
-  // tinted capsule (the user's call, 2026-12-10)
+  // tinted capsule (the user's call, 2026-12-10). (身長・年齢・性別's 「基礎代謝などの計算に使います」 under it: taken out at the
+  // user's call, 2026-12-21, tools/REMOVED.md)
   function dt19Setup() {
     const go = (part, id) => () => { setDietPart(part); window.scrollTo(0, 0); updateBar(); setTimeout(() => { const f = $(id); if (f) { f.scrollIntoView({ block: "center" }); f.focus(); } }, 60); };
     const set = (scope, id) => (ev) => openSettings(ev.detail === 0, scope, $(id));
-    return [["身長・年齢・性別", profileReady(), set("weight", "bodyHeight"), "基礎代謝などの計算に使います"], ["目標体重", wtTarget() > 0, set("weight", "wtTarget"), null], ["目標の期限", !!wtBy(), set("weight", "wtByPill"), null],
+    return [["身長・年齢・性別", profileReady(), set("weight", "bodyHeight"), null], ["目標体重", wtTarget() > 0, set("weight", "wtTarget"), null], ["目標の期限", !!wtBy(), set("weight", "wtByPill"), null],
       ["食事の目安（1日の kcal）", !!settings.get("kcalGoal"), set("meal", "kcalGoal"), null], ["体重をはじめて記録", weights.items.some((r) => num(r.kg) > 0), go("weight", "wtInput"), null]];
   }
   function renderDt19Setup() {

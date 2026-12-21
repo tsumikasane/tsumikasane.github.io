@@ -86,7 +86,7 @@ const download = async (p, click) => { const [d] = await Promise.all([p.waitForE
   // ⑨ the cards: hidden and moved, kept
   await p.click("#recSettings"); await p.waitForTimeout(500);
   const names = await p.evaluate(() => [...document.querySelectorAll("#recCardList .tname")].map((x) => x.textContent));
-  ok(names.join(",") === "続けた日,1か月前・1年前のきょう,日記,食事,運動,からだ,勉強,ルーティーン,家計簿,はじめた日,ふりかえる日,しおりの日,タグ", "⑨ the cards in 設定", names);
+  ok(names.join(",") === "続けた日,1か月前・1年前のきょう,日記,食事,運動,からだ,勉強,ルーティーン,家計簿,はじめた日,ふりかえる日,タグ", "⑨ the cards in 設定 (しおりの日: taken out with しおり, 2026-12-21)", names);
   await p.locator("#recCardList li", { hasText: "1か月前・1年前のきょう" }).locator(".tile-pick").click(); await p.waitForTimeout(300);
   await p.locator("#recCardList li", { hasText: "はじめた日" }).locator(".grip").focus();
   for (let i = 0; i < 11; i++) { await p.keyboard.press("ArrowUp"); await p.waitForTimeout(80); }

@@ -35,7 +35,7 @@ async function run(b, name, opts) {
   await seed(p, DATA(), "tsumi"); await wait(p, 1500);
   // the tip and the stairs
   const t = await tip(p), g = await gold(p);
-  ok(t.text.startsWith("食事") && t.text.includes("1 こ目") && !t.text.includes("★") && !t.text.includes("はじめての食事の記録") && !t.memo, `${name}: the tip without ★ nor 「はじめての食事の記録」`, t);
+  ok(t.text.startsWith("食事") && !t.text.includes("こ目") && !t.text.includes("★") && !t.text.includes("はじめての食事の記録") && !t.memo, `${name}: the tip without ★ nor 「はじめての食事の記録」`, t);
   ok(g < 40, `${name}: no star on the stairs (gold pixels ${g})`, g);
   const w1 = await wide(p);
   // the gear: no 記念のブロック, no ごほうび

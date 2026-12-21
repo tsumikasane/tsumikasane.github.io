@@ -36,7 +36,7 @@ async function run(b, name, opts) {
   const w1 = await wide(p);
   await p.locator("#tsumiCal .ts-pillar", { hasText: "日記" }).click(); await wait(p, 900);
   const tip = await p.evaluate(() => document.getElementById("tsumiTip").innerText.replace(/\s+/g, " ").trim());
-  ok(await shown(p, "#tsumiCanvas") && !(await shown(p, "#tsumiCal .ts-pillars")) && tip.startsWith("日記") && tip.includes("その日の日記 1 こ"), `${name}: a pillar pressed still lights its kind on the stairs`, tip);
+  ok(await shown(p, "#tsumiCanvas") && !(await shown(p, "#tsumiCal .ts-pillars")) && tip.startsWith("日記") && !tip.includes("その日") && !tip.includes("こ目") && !tip.includes("いちばん新しい"), `${name}: a pillar pressed still lights its kind on the stairs (no 「その日の日記 ○ こ」「日記の ○ こ目」「いちばん新しい日記」, 2026-12-21)`, tip);
   // the gear's 1日のタイムライン: its rows read aloud without 「。階段で見る」; pressed, still its block on the stairs
   await p.click("#tsumiSettings"); await wait(p, 600);
   const rows = await p.evaluate(() => [...document.querySelectorAll("#ts6DayList button.row-btn")].map((x) => x.getAttribute("aria-label")));

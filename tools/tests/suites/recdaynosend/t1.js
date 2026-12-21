@@ -1,7 +1,7 @@
 // 記録の日のページ (the user's call, 2026-12-15, 「16、17、18を消して」, 17): 「この日の記録を文字で送る」 and 「この日の記録を
 // 画像で送る」, taken out with what they did. The day opened from つみかさね's block (その日をまとめて見る): neither there, nor
-// their words; the day's records shown as before, and kept: 「この日の記録を日記に書き足す」, 「つみかさねの階段でこの日を
-// 見る」, the ‹ › between days. 日記 and 食事 (made up). Light, dark, 320 wide; nothing out sideways. No errors; the real
+// their words; the day's records shown as before, and kept: 「つみかさねの階段でこの日を見る」, the ‹ › between days
+// (「この日の記録を日記に書き足す」: taken out at the user's call, 2026-12-21: none). 日記 and 食事 (made up). Light, dark, 320 wide; nothing out sideways. No errors; the real
 // notification server never asked
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
@@ -38,7 +38,7 @@ async function run(b, name, opts) {
   let s = await look(p);
   ok(s.shown && s.title.startsWith("12月15日") && s.text.includes("例の日記") && s.text.includes("カレー"), `${name}: the day's records shown as before`, s);
   ok(s.gone && !s.text.includes("文字で送る") && !s.text.includes("画像で送る"), `${name}: no 「この日の記録を文字で送る」「この日の記録を画像で送る」`, s.links);
-  ok(s.links[0] === "この日の記録を日記に書き足す" && s.links.some((x) => x.startsWith("つみかさねの階段でこの日を見る")), `${name}: 日記に書き足す and つみかさねの階段でこの日を見る kept`, s.links);
+  ok(!s.links.some((x) => x.includes("日記に書き足す")) && s.links.some((x) => x.startsWith("つみかさねの階段でこの日を見る")), `${name}: つみかさねの階段でこの日を見る kept (日記に書き足す: taken out, 2026-12-21)`, s.links);
   await p.click("#recDayPrev"); await wait(p, 700);
   s = await look(p);
   ok(s.title.startsWith("12月14日") && s.text.includes("うどん") && s.gone && !s.text.includes("で送る"), `${name}: the day before (‹): the same, no 送る`, { title: s.title, links: s.links });

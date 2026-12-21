@@ -101,7 +101,7 @@ const DATA = { meals, study, workouts, settings, tsumiPets: { day: today, n: 0, 
   ok(JSON.stringify(await rows(p, "#ts8Runs")) === JSON.stringify(["1位 10/16〜10/25 10 日", "2位 11/5〜11/9 5 日", "3位 11/1〜11/2 2 日"]), "7 the longest first", await rows(p, "#ts8Runs"));
   ok(await p.isHidden("#ts8Type") && await p.isHidden("#ts8TypeHead"), "3 none with under 20 blocks");
   await p.locator("#ts8Runs .row-btn").first().click(); await wait(p, 900);
-  ok(!(await p.evaluate(() => document.getElementById("daySheet").open)) && (await txt(p, "#tsumiTip")).includes("10月16日"), "7 pressed: its first day on the stairs", await txt(p, "#tsumiTip"));
+  ok(!(await p.evaluate(() => document.getElementById("daySheet").open)) && (await txt(p, "#tsumiMonthText")).includes("10月16日") && !(await txt(p, "#tsumiTip")).includes("10月16日"), "7 pressed: its first day on the stairs (its day over the words, not under them: 2026-12-21)", [await txt(p, "#tsumiMonthText"), await txt(p, "#tsumiTip")]);
   if (p.errs.length) errs.push(...p.errs);
   ok(!errs.length, "no errors: " + errs.join(" | "));
   await b.close();
