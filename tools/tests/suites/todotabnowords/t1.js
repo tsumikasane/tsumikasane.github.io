@@ -79,7 +79,9 @@ async function device(b, width = 393, data = DATA()) {
   s = await look(p);
   ok(s.tab === "買い物" && none(s), "4. the search cleared: nothing again", s);
 
-  // 5. ＋ on 買い物's tab: the new ToDo in 買い物, shown there
+  // 5. ＋ on 買い物's tab: the new ToDo in 買い物, shown there (the search left first, as with the keyboard put away: the ＋
+  // at the foot is out of the way while a field is typed in)
+  await p.evaluate(() => document.activeElement?.blur()); await wait(p, 400);
   await p.click("#td23Fab:visible, #todoAdd:visible"); await wait(p, 800);
   ok((await picked(p, "todoListPick")) === "買い物", "5. ＋: 買い物 picked in the new ToDo", await picked(p, "todoListPick"));
   await p.fill("#todoText", "牛乳を買う"); await p.click("#todoSave"); await wait(p, 900);

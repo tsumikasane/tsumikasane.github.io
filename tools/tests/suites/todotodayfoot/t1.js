@@ -59,12 +59,14 @@ const lum = (s) => { let m = s.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);
   await toEnd(p); g = await geo(p);
   ok(clear(g), "② at the end: wholly in sight", g);
 
-  // ③ きょうやるだけ表示 pressed there: today's alone, from the top; the card under them (the day, how far, すべてのToDoに戻る)
+  // ③ きょうやるだけ表示 pressed there: today's alone, from the top; the card over them, at the page's top (the user's call,
+  // 2026-12-21; under them till then) (how far as a bar, すべてのToDoに戻る; its line of the day and how many done taken out
+  // at the user's call, 2026-12-21)
   await p.locator("#tdFocusCard button", { hasText: "きょうやるだけ表示" }).click(); await p.waitForTimeout(1200);
   c = await card(p); g = await geo(p); r = await rows(p);
   ok(r.sort().join() === "b,c", "③ today's alone", r);
-  ok(!!c && c.includes("すべてのToDoに戻る") && c.includes("12月9日（水）・2 件中 0 件完了") && c.includes("選び直す") && !c.includes("きょうの時間割"), "③ the card: the day, how far, its buttons (きょうの時間割: taken out, 2026-12-18)", c);
-  ok(g.y === 0 && g.order[0] === "todoList" && g.last === "tdFocusCard" && g.order[g.order.length - 1] === "tdFocusCard" && !!g.list && !!g.card && g.list.bottom <= g.card.top, "③ from the top: today's first, the card under them", g);
+  ok(!!c && c.includes("すべてのToDoに戻る") && !c.includes("12月9日") && !c.includes("件中") && c.includes("選び直す") && !c.includes("きょうの時間割"), "③ the card: its buttons (the day and how many done: taken out, 2026-12-21; きょうの時間割: taken out, 2026-12-18)", c);
+  ok(g.y === 0 && g.order[0] === "tdFocusCard" && g.order[g.order.length - 1] === "todoList" && !!g.list && !!g.card && g.card.bottom <= g.list.top, "③ from the top: the card first, today's under it (under them till 2026-12-21)", g);
   ok(clear(g) && !g.parts, "③ (two of them) the card in sight as it opens, the bar at the foot put away", g);
 
   // ④ すべてのToDoに戻る pressed there: the list as it was, the card at the foot again

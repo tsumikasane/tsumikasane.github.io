@@ -92,13 +92,15 @@ const TODOS = [
   let r = await rows(p);
   ok(r.length === 4 && ["a", "b", "c", added.id].every((id) => r.includes(id)), "only today's in the list", r);
   c = await card(p);
-  ok(c.includes("すべてのToDoに戻る") && c.includes("11月11日（水）・4 件中 0 件完了") && c.includes("選び直す") && !c.includes("きょうの時間割") && !c.includes("残っています") && !c.includes("きょうも入れる") && !c.includes("ごろに終わります") && !c.includes("入りきりません"), "its head: the day, how far, 選び直す, yesterday's (no 終わる時刻: taken off 2026-11-23; no きょうの時間割: taken out 2026-12-18)", c);
+  ok(c.includes("すべてのToDoに戻る") && !c.includes("11月11日") && !c.includes("件中") && c.includes("選び直す") && !c.includes("きょうの時間割") && !c.includes("残っています") && !c.includes("きょうも入れる") && !c.includes("ごろに終わります") && !c.includes("入りきりません"), "its head: 選び直す, yesterday's (its line of the day and how many done: taken out at the user's call, 2026-12-21; no 終わる時刻: taken off 2026-11-23; no きょうの時間割: taken out 2026-12-18)", c);
   // kept for the day (a reload)
   await p.reload(); await p.waitForTimeout(900);
   ok((await rows(p)).length === 4 && !(await vis(p, "#todoSearchBox")), "kept as the page opens again");
   // checked off: how far goes up; the last one: 紙ふぶき, said
   for (const id of ["b", "c", "a"]) { await p.click(`#todoList [data-check="${id}"]`); await p.waitForTimeout(500); }
-  ok((await card(p)).includes("4 件中 3 件完了"), "3 of 4 done", await card(p));
+  // (how far, said in its line till the user's call, 2026-12-21: in its bar now, for a reader)
+  const fcBar = () => p.evaluate(() => { const b = document.querySelector("#tdFocusCard .td-fc-bar"); return b ? b.getAttribute("aria-label") + "|" + b.querySelector("i").style.width : null; });
+  ok((await fcBar()) === "4 件中 3 件完了|75%" && !(await card(p)).includes("件中"), "3 of 4 done: its bar", await fcBar());
   await p.click(`#todoList [data-check="${added.id}"]`); await p.waitForTimeout(500);
   ok((await status(p)).includes("きょうやるを、ぜんぶ終えました！"), "the last one: said", await status(p));
   ok(await p.evaluate(() => !!document.querySelector("canvas.confetti")), "紙ふぶき");

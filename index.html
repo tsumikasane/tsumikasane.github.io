@@ -4416,8 +4416,8 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .m-record-acts .link-btn { min-height: 40px; }
 /* ToDo: きょうやるを朝に選んで集中する (2026-11-11). A card of its own at the page's foot, under the list (the user's call,
    2026-12-09; over the list, with this room under it, till then) (picked: how many done, a bar, what is left; none yet:
-   the offer to pick them); under きょうやるだけ the same card, under today's, the search, the tabs and the tools put away
-   so only today's are there */
+   the offer to pick them); under きょうやるだけ the same card, at the page's top over today's (the user's call, 2026-12-21),
+   the search, the tabs and the tools put away so only today's are there */
 .td-focus-card { display: grid; gap: 8px; margin-top: var(--space-2); padding: 12px var(--space-2) 14px; background: color-mix(in srgb, var(--c-meal) 9%, var(--surface)); }
 .td-focus-card[hidden] { display: none; }
 .td-fc-head { display: flex; align-items: center; gap: 6px; min-height: 28px; }
@@ -7463,7 +7463,8 @@ dialog.ob-tour::backdrop { background: transparent; }
              user's call, 2026-12-09, tools/REMOVED.md; the swipes stay) -->
         <!-- (きょうやるを朝に選ぶ, the user's call 2026-11-11) きょうやる's card; under きょうやるだけ, the same, under today's.
              At the page's foot, under the list (the user's call, 2026-12-09: 「この今日やるのタイルを
-             ToDoページの一番下に移して」; over the search till then) -->
+             ToDoページの一番下に移して」; over the search till then). Under きょうやるだけ, moved to the page's top, right
+             under its head (the user's call, 2026-12-21; renderTdFocus) -->
         <div class="card td-focus-card" id="tdFocusCard" hidden></div>
       </section>
 
@@ -25141,7 +25142,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月21日 20:28"; // 8bf76c11 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月21日 21:17"; // 36bbe095 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -36247,8 +36248,9 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
 
   // at the page's foot, under the list (#tdFocusCard; over it till the user's call, 2026-12-09): in the list, きょうやる's
-  // card (pick them, or how far they have got and きょうやるだけ表示); under きょうやるだけ, the same, under today's (the day,
-  // how far, 選び直す, すべてのToDoに戻る; its きょうの時間割 taken out at the user's call, 2026-12-18). きょうやるだけ表示 (filled
+  // card (pick them, or how far they have got and きょうやるだけ表示); under きょうやるだけ, the same, at the page's top over
+  // today's (the user's call, 2026-12-21) (how far as a bar, 選び直す, すべてのToDoに戻る; its line of the day and how many
+  // done taken out at the user's call, 2026-12-21; its きょうの時間割 taken out at the user's call, 2026-12-18). きょうやるだけ表示 (filled
   // green), 選び直す and きょうやるを選ぶ under きょうやるだけ (grey) and its きょうやるを選ぶ with none picked (filled green): light
   // green capsules as 案B (the user's call, 2026-12-19: the pending 修正案 144); すべてのToDoに戻る at the head's right
   // under きょうやるだけ as well (the user's call, 2026-12-21). (選び直す beside きょうやるだけ表示 in the list: taken out at the
@@ -36261,14 +36263,19 @@ dialog.ob-tour::backdrop { background: transparent; }
     const focus = tdFocusOn();
     sec.classList.toggle("td-focus", focus);
     document.documentElement.classList.toggle("td-focusing", focus); // (the bar at the foot put away with the tools)
+    // under きょうやるだけ, at the page's top, right under its head where the search and the tabs are put away (the user's
+    // call, 2026-12-21: 「…をページの上に持ってきて」); in the list, at the foot still
+    const top = sec.querySelector(":scope > .sec-head");
+    if (focus && top) { if (top.nextElementSibling !== box) top.after(box); }
+    else if (sec.lastElementChild !== box) sec.append(box);
     const st = tdTodayStats(), open = todos.items.some((t) => !t.done && typeof t.text === "string" && !tdLater(t) && !tdWaiting(t));
     const bar = () => el("span", { class: "bar-track td-fc-bar", role: "img", "aria-label": `${st.n} 件中 ${st.done} 件完了` }, el("i", { style: `width:${st.n ? Math.round((st.done / st.n) * 100) : 0}%` }));
     const pickBtn = (words, cls = "btn sm") => el("button", { type: "button", class: cls, "aria-haspopup": "dialog", onclick: (ev) => openTdPanel("pick", ev.detail === 0) }, words);
     const head = (...more) => el("div", { class: "td-fc-head" }, el("span", { class: "td-fc-sun", "aria-hidden": "true" }, icon("sun", 20)), el("h3", { class: "td-fc-title" }, "きょうやる"), ...more);
     if (focus) {
-      const when = [fmtMDW(todayKey), st.n ? `${st.n} 件中 ${st.done} 件完了` : "", st.mins && st.left ? `のこり ${keepUnits(durText(st.mins))}` : ""].filter(Boolean).join("・");
+      // (its line under the head, the day, 「N 件中 M 件完了」 and のこり: taken out at the user's call, 2026-12-21,
+      // 「「12月21日（月）・10 件中 0 件完了」の文言を削除して。」, tools/REMOVED.md; the bar kept, its words for a reader)
       setChildren(box, head(el("button", { type: "button", class: "btn tint td-fc-back", onclick: () => setTdFocus(false) }, "すべてのToDoに戻る")),
-        el("p", { class: "td-fc-text" }, when),
         st.n ? bar() : null, // (その9 ⑥ 終わる時刻: taken off 2026-11-23)
         st.n && !st.left ? el("p", { class: "td-fc-done", role: "status" }, "きょうやるを、ぜんぶ終えました！") : null,
         el("div", { class: "td-fc-acts" }, pickBtn(st.n ? "選び直す" : "きょうやるを選ぶ", "btn tint"))); // (きょうの時間割: gone, 2026-12-18; a light green capsule, 2026-12-19)
