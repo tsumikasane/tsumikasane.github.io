@@ -1,7 +1,8 @@
 // ToDo's きょうやる (the user's call, 2026-12-19: 「144,145をお願い」, the pending 修正案 144, tools/REMOVED.md): its
 // buttons light green capsules as 案B (class btn tint: the accent at a little behind its words in the accent, round ends,
 // 40 high), in place of the filled green and the grey ones:
-// 144-1 in the list, one picked: 「きょうやるだけ表示」 (was filled green); 「選び直す」 beside it kept as words (link-btn).
+// 144-1 in the list, one picked: 「きょうやるだけ表示」 (was filled green); 「選び直す」 beside it kept as words (link-btn)
+// till 2026-12-21, a capsule too since then (the user's call, IMG_1497; under きょうやるだけ, すべてのToDoに戻る as well, IMG_1496).
 // 144-2 under きょうやるだけ: its card's 「選び直す」 (was grey).
 // 144-3 under きょうやるだけ, none picked: 「きょうやるを選ぶ」 in the list (was filled green) and in the card (was grey).
 // With none picked in the list, its きょうやるを選ぶ a capsule as before (2026-12-14). Pressed, each does as it did (きょうやる
@@ -68,14 +69,14 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no page erro
   g = await look(p);
   ok(JSON.stringify(g.card?.map((x) => x.text)) === JSON.stringify(["きょうやるだけ表示", "選び直す"]) && capsule(find(g, "きょうやるだけ表示"), g.accent),
     "2. 144-1 one picked: きょうやるだけ表示 a light green capsule (no longer the filled green)", g.card);
-  ok(words(find(g, "選び直す")) && find(g, "選び直す").pop === "dialog", "3. 144-1 選び直す beside it: kept as words", find(g, "選び直す"));
+  ok(capsule(find(g, "選び直す"), g.accent) && find(g, "選び直す").pop === "dialog", "3. 144-1 選び直す beside it: a light green capsule too (2026-12-21)", find(g, "選び直す"));
 
   // 4–5. 144-2: きょうやるだけ表示 pressed: today's alone, as before; its card's 選び直す a capsule (not the grey one);
   // すべてのToDoに戻る kept as words
   await p.locator("#tdFocusCard button", { hasText: "きょうやるだけ表示" }).click(); await wait(p, 1000);
   g = await look(p);
   ok(g.focus && JSON.stringify(g.card?.map((x) => x.text)) === JSON.stringify(["すべてのToDoに戻る", "選び直す"]), "4. きょうやるだけ表示 pressed: today's alone, as before", g);
-  ok(capsule(find(g, "選び直す"), g.accent) && find(g, "選び直す").pop === "dialog" && words(find(g, "すべてのToDoに戻る")), "5. 144-2 its 選び直す: a light green capsule (no longer grey); すべてのToDoに戻る words", g.card);
+  ok(capsule(find(g, "選び直す"), g.accent) && find(g, "選び直す").pop === "dialog" && capsule(find(g, "すべてのToDoに戻る"), g.accent), "5. 144-2 its 選び直す: a light green capsule (no longer grey); すべてのToDoに戻る a capsule too (2026-12-21)", g.card);
 
   // 6–8. 144-3: 選び直す pressed: the sheet, as before; the one picked taken out: under きょうやるだけ, none picked: きょうやる
   // を選ぶ a capsule in the list (not the filled green) and in the card (not the grey one)
@@ -84,7 +85,7 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no page erro
   await p.click('#tdPanelBody [data-pick="a"]'); await wait(p, 400); await shut(p);
   g = await look(p);
   ok(g.focus && g.empty?.text === "きょうやるを選ぶ" && capsule(g.empty, g.accent) && g.empty.pop === "dialog", "7. 144-3 none picked under きょうやるだけ: the list's きょうやるを選ぶ a light green capsule (no longer the filled green)", g.empty);
-  ok(capsule(find(g, "きょうやるを選ぶ"), g.accent) && words(find(g, "すべてのToDoに戻る")), "8. 144-3 the card's きょうやるを選ぶ: a light green capsule (no longer grey)", g.card);
+  ok(capsule(find(g, "きょうやるを選ぶ"), g.accent) && capsule(find(g, "すべてのToDoに戻る"), g.accent), "8. 144-3 the card's きょうやるを選ぶ: a light green capsule (no longer grey); すべてのToDoに戻る too", g.card);
   // 9. the list's one pressed: the sheet, as before; the card's too
   await p.locator("#todoList .td-fc-empty-acts button").click(); await wait(p, 700);
   const t1 = await sheetTitle(p); await shut(p);
@@ -100,10 +101,10 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no page erro
   // 11–13. dark, 320 wide, one picked: the same capsules, inside the card, no sideways scroll
   const q = await device(b, true, { viewport: { width: 320, height: 640 }, colorScheme: "dark" });
   g = await look(q);
-  ok(capsule(find(g, "きょうやるだけ表示"), g.accent) && words(find(g, "選び直す")) && g.side <= 0, "11. dark, 320: きょうやるだけ表示 a capsule in the dark green, 選び直す words", g);
+  ok(capsule(find(g, "きょうやるだけ表示"), g.accent) && capsule(find(g, "選び直す"), g.accent) && g.side <= 0, "11. dark, 320: きょうやるだけ表示 and 選び直す capsules in the dark green", g);
   await q.locator("#tdFocusCard button", { hasText: "きょうやるだけ表示" }).click(); await wait(q, 1000);
   g = await look(q);
-  ok(g.focus && capsule(find(g, "選び直す"), g.accent) && g.side <= 0, "12. dark, 320, under きょうやるだけ: 選び直す a capsule", g);
+  ok(g.focus && capsule(find(g, "選び直す"), g.accent) && capsule(find(g, "すべてのToDoに戻る"), g.accent) && g.side <= 0, "12. dark, 320, under きょうやるだけ: 選び直す and すべてのToDoに戻る capsules", g);
   await q.evaluate(({ P, DAY }) => { const k = P + "todos", a = JSON.parse(localStorage.getItem(k)); a.forEach((t) => { if (t.today === DAY) delete t.today; }); localStorage.setItem(k, JSON.stringify(a)); }, { P, DAY });
   await q.reload(); await wait(q, 1200);
   g = await look(q);

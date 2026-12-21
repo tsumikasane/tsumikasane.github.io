@@ -70,7 +70,7 @@ const KEPT = JSON.stringify({ addr: "例の場所A", n1: ["例の人B", "例の�
 async function check(p, when) {
   const g = await page(p);
   ok(!g.map, `73. ${when}：次のバイトに「地図」がない`, g.next);
-  ok(g.tel === "tel:0300000000" && g.app === "https://example.com/shift" && g.next.includes("持ち物：エプロン"), `73. ${when}：電話・シフトのアプリ・持ち物は残る`, g);
+  ok(g.tel === "tel:0300000000" && g.app === null && !g.next.includes("シフトのアプリ") && g.next.includes("持ち物：エプロン"), `73. ${when}：電話・持ち物は残る（シフトのアプリは2026-12-21に消した）`, g);
   ok(!g.swap, `74. ${when}：「代わりの貸し借り（この1年）」がない`);
   ok(!g.offs, `75. ${when}：月の「行かなかった勤務 ○ 回：…」と「もどす」がない`);
   ok(g.est === "15,000" && g.kyugyo, `75. ${when}：行かなかった勤務は給料の見込みからはずれたまま（15,000 円）、休業手当のめやすは残る`, g);

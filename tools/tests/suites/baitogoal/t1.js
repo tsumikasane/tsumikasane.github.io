@@ -35,9 +35,9 @@ const setting = async (p, id) => (await ls(p, "settings")).find((s) => s.id === 
   // 2. 月の目標 kept
   const aim = await p.evaluate(() => { const a = document.getElementById("bt3Aim2"); return a && !a.hidden ? a.innerText.replace(/\s+/g, " ") : null; });
   ok(!!aim && aim.includes("11月分の目標 50,000 円"), "2. 月の目標 kept", aim);
-  // 3. the cards round it in the order they had, 時給アップまで where 期間の目標 was
-  const order = await p.evaluate(() => { const ids = [...document.getElementById("bt3Aim2").parentElement.children].map((e) => e.id), i = ids.indexOf("bt3Aim2"); return ids.slice(i, i + 3); });
-  ok(JSON.stringify(order) === JSON.stringify(["bt3Aim2", "bt15Reach", "bt17Raise"]), "3. 月の目標, 目標に届く入れ方, 時給アップまで (in a row; 月の上限・週の日数 after 月の目標 till it was taken out, 2026-12-12)", order);
+  // 3. the cards round it in the order they had (時給アップまで, where 期間の目標 was, taken out at the user's call, 2026-12-21)
+  const order = await p.evaluate(() => { const ids = [...document.getElementById("bt3Aim2").parentElement.children].map((e) => e.id), i = ids.indexOf("bt3Aim2"); return [ids.slice(i, i + 2), !document.getElementById("bt17Raise")]; });
+  ok(JSON.stringify(order) === JSON.stringify([["bt3Aim2", "bt15Reach"], true]), "3. 月の目標, 目標に届く入れ方 (in a row; 月の上限・週の日数 after 月の目標 till it was taken out, 2026-12-12; 時給アップまで after them till 2026-12-21)", order);
   await p.locator("#bt3Aim2").screenshot({ path: out + "/baitogoal-aim.png" }).catch(() => {});
   // 4. the goal put in, and the card hidden before: kept as they were
   const g = await setting(p, "bt13Goal"), h = await setting(p, "bt16");

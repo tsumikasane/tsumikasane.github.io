@@ -1,4 +1,4 @@
-// バイト その17 ②④⑤: what is pressed and typed (④ 月の上限・週の日数 taken out at the user's call, 2026-12-12: nothing said, what was set kept) (⑨ と ⑩ 写真を見ながら入れる は使う人が消した: 2026-11-18)
+// バイト その17 ②④⑤: what is pressed and typed (② 担当 taken out at the user's call, 2026-12-21: no pick, what a shift had kept) (④ 月の上限・週の日数 taken out at the user's call, 2026-12-12: nothing said, what was set kept) (⑨ と ⑩ 写真を見ながら入れる は使う人が消した: 2026-11-18)
 process.env.URL0 = process.env.URL0 || "http://localhost:8879/";
 const { chromium } = require("playwright");
 const { P, at, phone, seed, openShift, addShift } = require("./lib");
@@ -20,15 +20,18 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR
   // カフェ's as its job was picked: the form under the month taken out at the user's call, 2026-11-30, tools/REMOVED.md)
   ok(!(await p.$("#bt17RoleRow")) && !(await p.$("#shiftForm")), "② the form's 担当: gone with it");
   await p.clock.setFixedTime(at("12:01", today));
-  await addShift(p, "2026-11-19", { job: "j1", start: "17:00", end: "22:00", rest: 0, role: "キッチン" });
+  // (② 担当 in the shift's sheet: taken out with the job's 担当 at the user's call, 2026-12-21, tools/REMOVED.md: no pick, the
+  // role a shift had kept on it)
+  await addShift(p, "2026-11-19", { job: "j1", start: "17:00", end: "22:00", rest: 0 });
   const nw = (await ls(p, "shifts")).find((x) => x.date === "2026-11-19");
-  ok(nw && nw.role === "キッチン" && nw.jobId === "j1", "② kept: " + JSON.stringify(nw));
+  ok(nw && !nw.role && nw.jobId === "j1", "② in: no 担当: " + JSON.stringify(nw));
   ok(!/上限の 20 時間|上限の 2 日/.test(await txt(p, "#status")), "④ not said: " + (await txt(p, "#status")));
   // ② under the edit: 11/9 キッチン → レジ
   await openShift(p, "n2"); // (from 勤務カレンダー: the month's list was taken out, 2026-11-26)
-  ok((await p.inputValue("#reShiftRole")) === "キッチン", "② in the sheet");
-  await p.selectOption("#reShiftRole", "レジ"); await p.locator("#recSave").click(); await p.waitForTimeout(600);
-  ok((await ls(p, "shifts")).find((x) => x.id === "n2").role === "レジ", "② changed");
+  ok(!(await p.$("#reShiftRole")) && !(await p.evaluate(() => /担当/.test(document.getElementById("reShiftMemo").closest("dialog")?.innerText || ""))), "② no 担当 in the sheet");
+  await p.fill("#reShiftMemo", "例のメモ"); await p.locator("#recSave").click(); await p.waitForTimeout(600);
+  const n2 = (await ls(p, "shifts")).find((x) => x.id === "n2");
+  ok(n2.memo === "例のメモ" && n2.role === "キッチン", "② saved with a メモ, its キッチン kept: " + JSON.stringify(n2));
   // ④ the settings: none (taken out at the user's call, 2026-12-12; ⑤ 給料の使いみち and ⑥'s お知らせ, 2026-11-25); another setting
   // changed (月の目標 typed (1週間の上限's 上限 till it was taken out, 2026-12-19); 出勤前のお知らせ's お知らせ, 給料日のお知らせ's, 前の晩 and 週のはじめのお知らせ till they were taken out too,
   // 2026-12-12): what was set stays saved

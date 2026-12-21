@@ -1,6 +1,6 @@
 // バイト (the user's call, 2026-12-12: the words under 時間の数え方 in a バイト先 of バイトの設定, 「時間の数え方は、出勤を切り上げ・
 // 退勤を切り捨てて数えるお店に合わせます。」, taken out; the values here are made up): not there; no gap (時間の数え方's row, then
-// the next row, spaced as 終電 and お店から駅まで). Kept: 時間の数え方 itself (picked, saved, after a reload too) and what it does,
+// the next row, spaced as 終電 and 時間の数え方 (お店から駅まで between them till 2026-12-21)). Kept: 時間の数え方 itself (picked, saved, after a reload too) and what it does,
 // 端数の切り捨て（○分ごと） in 給料の内訳 (the month's 「○分ごとに数えて：…」 taken out too, 2026-12-19). 320 wide and dark too; no errors; the real notification server never asked.
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -30,9 +30,9 @@ const look = (p) => p.evaluate((src) => {
   const row = (f) => { const fld = box.querySelector(`[data-f="${f}"]`), ff = fld.closest(".ffield"), lb = box.querySelector(`label[for="${fld.id}"]`);
     const a = ff.getBoundingClientRect(), c = lb.getBoundingClientRect(); return { top: Math.min(a.top, c.top), bottom: Math.max(a.bottom, c.bottom), ff }; };
   const rd = row("round"), nextLabel = rd.ff.nextElementSibling, nl = nextLabel.getBoundingClientRect(), nf = nextLabel.nextElementSibling.getBoundingClientRect();
-  const tr = row("lastTrain"), st = row("toStation");
+  const tr = row("lastTrain"); // (お店から駅まで, the row between them: taken out, 2026-12-21)
   return { open: !!dlg, box: true, words: new RegExp(src).test(box.innerText), note: !!box.querySelector(".bt15-form-note"),
-    next: nextLabel.className, after: Math.round(Math.min(nl.top, nf.top) - rd.bottom), usual: Math.round(st.top - tr.bottom),
+    next: nextLabel.className, after: Math.round(Math.min(nl.top, nf.top) - rd.bottom), usual: Math.round(rd.top - tr.bottom),
     wide: document.documentElement.scrollWidth > innerWidth };
 }, WORDS.source);
 
@@ -49,7 +49,7 @@ const look = (p) => p.evaluate((src) => {
   // 1. no 「時間の数え方は、出勤を切り上げ・退勤を切り捨てて数えるお店に合わせます。」
   const l1 = await look(p);
   ok(l1.open && l1.box && !l1.words && !l1.note, "1. no 「時間の数え方は、…お店に合わせます。」", l1);
-  // 2. no gap: 時間の数え方's row, then the next row (a label), spaced as 終電 and お店から駅まで
+  // 2. no gap: 時間の数え方's row, then the next row (a label), spaced as 終電 and 時間の数え方
   ok(/flabel/.test(l1.next) && Math.abs(l1.after - l1.usual) <= 1, "2. no gap: the next row right under it", l1);
   // 3. 時間の数え方 kept: its value shown, another picked and saved, after a reload too
   ok((await p.inputValue('#jobForms [data-job="j1"] [data-f="round"]')) === "10", "3. 時間の数え方 kept: 10分ごと");

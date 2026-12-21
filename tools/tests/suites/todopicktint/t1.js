@@ -1,7 +1,7 @@
 // ToDo's きょうやる (the user's call, 2026-12-14: 「「今日やるを選ぶ」のボタンを薄緑色のボタンに修正して」): with none
 // picked, its 「きょうやるを選ぶ」 a light green capsule (as 案B), not the filled green one: its words as before, the accent
 // colour on a little of it, round ends, 40 high with a 44px reach, at the card's left under its head, inside the card.
-// Pressed: the sheet to pick, as before; one picked, the card's きょうやるだけ表示 (a light green capsule since 2026-12-19) and 選び直す (a link).
+// Pressed: the sheet to pick, as before; one picked, the card's きょうやるだけ表示 (a light green capsule since 2026-12-19) and 選び直す (a link till 2026-12-21, a light green capsule since).
 // Dark and 320 wide: the same in the dark green, nothing out sideways. Made-up ToDos only. No errors; the real notification
 // server never asked
 const { chromium } = require("playwright");
@@ -59,8 +59,8 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no page erro
   await p.click('#tdPanelBody [data-pick="a"]'); await p.waitForTimeout(400);
   await p.evaluate(() => { const s = document.getElementById("daySheet"); if (s.open) s.close(); }); await p.waitForTimeout(600);
   const c = await look(p);
-  const want = JSON.stringify([{ text: "きょうやるだけ表示", cls: "btn tint" }, { text: "選び直す", cls: "link-btn" }]); // きょうやるだけ表示 a light green capsule since 2026-12-19 (suites/pend144)
-  ok(!!c && JSON.stringify(c.all) === want, "② one picked: きょうやるだけ表示 (a light green capsule, 2026-12-19) and 選び直す (a link)", c?.all);
+  const want = JSON.stringify([{ text: "きょうやるだけ表示", cls: "btn tint" }, { text: "選び直す", cls: "btn tint" }]); // きょうやるだけ表示 a light green capsule since 2026-12-19 (suites/pend144), 選び直す since 2026-12-21
+  ok(!!c && JSON.stringify(c.all) === want, "② one picked: きょうやるだけ表示 (a light green capsule, 2026-12-19) and 選び直す (a light green capsule, 2026-12-21)", c?.all);
   clean(p, "①②");
   await p.context().close();
   // ③ 320 wide, dark: the same capsule, nothing out sideways

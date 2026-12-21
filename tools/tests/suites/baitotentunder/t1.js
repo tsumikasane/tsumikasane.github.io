@@ -1,6 +1,6 @@
 // バイト 勤務を編集 (the user's call, 2026-12-18: 「勤務の編集の「仮のシフト（まだ確定していない）」を「メモ」の下に移して」):
 // 仮のシフト right under メモ (メモ under 場所 since the same day), the last in the sheet's card; no longer between 時給 and
-// 日給. Kept: its words, its tick as the shift has it, saved as before (on and off). With a 担当, 担当 under it. この日に勤務を
+// 日給. Kept: its words, its tick as the shift has it, saved as before (on and off). With a 担当, the last still (担当 under it till 2026-12-21). この日に勤務を
 // 入れる (シフトを追加) the same order, its tick saved with the new shift. 320 wide and dark: nothing out sideways. No errors;
 // the real notification server never asked. The shifts, the job, the memo, the place, the role and the times are made up
 const { chromium } = require("playwright");
@@ -68,11 +68,11 @@ const under = (s, lastOne = true) => { const o = s.order, i = o.indexOf("reShift
   await p.click("#reShiftTent"); await p.click("#recSave"); await p.waitForTimeout(700);
   a = (await shiftsOf(p)).find((x) => x.id === "a");
   ok(a && a.tentative === true, "2. ticked on again and saved: 仮 again", a);
-  // 3. a shift with a 担当: 仮のシフト still right under メモ, 担当 under it
+  // 3. a shift with a 担当: 仮のシフト still right under メモ, the last (担当's pick under it taken out with the job's 担当 at the
+  // user's call, 2026-12-21)
   await openShift(p, DAY2, "b");
   s = await look(p);
-  ok(under(s, false) && !s.on && s.order[s.order.length - 1] === "reShiftRole" && s.order.indexOf("reShiftRole") === s.order.indexOf("reShiftTent") + 1,
-    "3. with a 担当: 仮のシフト right under メモ, 担当 under it", s);
+  ok(under(s) && !s.on && !s.order.includes("reShiftRole"), "3. with a 担当 on the shift: 仮のシフト right under メモ, the last; no 担当 to pick", s);
   await p.click("#sheetCancel"); await p.waitForTimeout(600);
   // 4. この日に勤務を入れる (シフトを追加): the same order; its tick saved with the new shift
   await pick(p, FREE);

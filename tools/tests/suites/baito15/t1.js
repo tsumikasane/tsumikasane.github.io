@@ -45,10 +45,10 @@ const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerTe
   ok((await txt(p, "#bt15Reach")) === "目標に届く入れ方 いつもの 17:00〜22:00（カフェ）で あと 2 回入れると届きます 11/23（月）・11/30（月） この日を仮のシフトで入れる", "⑩ " + (await txt(p, "#bt15Reach")));
   // ③ the card (⑧ バイト探し taken out at the user's call, 2026-11-19)
   ok(!(await p.$("#bt15Tpl")) && !(await p.$("#bt15Hunt")), "③⑧ gone");
-  // ①②⑧ the settings (⑦'s rows no more)
+  // ①②⑧ the settings (⑦'s rows no more; ① お店から駅まで taken out at the user's call, 2026-12-21: its row gone)
   await p.click("#moneySettings"); await p.waitForTimeout(500);
-  const f = await p.evaluate(() => { const g = (k, id = "j1") => document.querySelector(`#jobForms [data-job="${id}"] [data-f="${k}"]`); return [g("lastTrain").value, g("toStation").value, g("round").value, g("round", "j2").value, !document.getElementById("bt15HuntChk"), !g("fuyo") && !document.getElementById("bt15TaxChk")]; });
-  ok(JSON.stringify(f) === JSON.stringify(["23:40", "15", "15", "0", true, true]), "①② the settings (⑧'s switch gone): " + JSON.stringify(f));
+  const f = await p.evaluate(() => { const g = (k, id = "j1") => document.querySelector(`#jobForms [data-job="${id}"] [data-f="${k}"]`); return [g("lastTrain").value, !g("toStation") && !document.querySelector("#jobForms").innerText.includes("駅まで"), g("round").value, g("round", "j2").value, !document.getElementById("bt15HuntChk"), !g("fuyo") && !document.getElementById("bt15TaxChk")]; });
+  ok(JSON.stringify(f) === JSON.stringify(["23:40", true, "15", "0", true, true]), "①② the settings (⑧'s switch gone, お店から駅まで gone): " + JSON.stringify(f));
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");
