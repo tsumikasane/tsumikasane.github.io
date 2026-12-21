@@ -44,7 +44,7 @@ async function device(b, width = 393) {
   // 1. ぜんぶ: no ToDoを文字で送る; きょうやったことを送る, きょうのToDoを画像で送る and the others kept
   let m = await menu(p);
   ok(m.msg === "ToDo" && m.items.length > 0 && !m.items.some((t) => t.includes("文字で送る")), "1. ぜんぶ's その他: no ToDoを文字で送る", m);
-  ok(["きょうやったことを送る", "きょうのToDoを画像で送る", "週のふりかえり"].every((w) => m.items.includes(w)) && !m.items.includes("完了のふりかえり") && !m.items.some((t) => t.startsWith("最近削除したToDo")), "1. those like it and the others kept (no 最近削除したToDo: taken off, 2026-12-09; 完了のふりかえり, 2026-12-17)", m.items);
+  ok(["きょうのToDoを画像で送る", "週のふりかえり"].every((w) => m.items.includes(w)) && !m.items.includes("きょうやったことを送る") /* (taken out, 2026-12-21) */ && !m.items.includes("完了のふりかえり") && !m.items.some((t) => t.startsWith("最近削除したToDo")), "1. those like it and the others kept (no 最近削除したToDo: taken off, 2026-12-09; 完了のふりかえり, 2026-12-17)", m.items);
   ok(!(await p.evaluate(() => document.getElementById("todoMenu").open)), "1. その他 closed again");
 
   // 2. a list chosen: no 「買い物」を文字で送る; its メモ and 複製 kept, the words at the top its name

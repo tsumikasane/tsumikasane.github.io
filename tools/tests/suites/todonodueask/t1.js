@@ -41,7 +41,7 @@ async function device(b, width = 393, o = {}) {
   // 1. その他: no 期限なしを整理する with two ToDos of no 期限; かかる時間をまとめて入れる and 予定の準備を足す still
   let m = await menu(p);
   ok(m.length > 0 && !m.some((t) => t.includes("期限なしを整理")), "1. その他: no 期限なしを整理する", m);
-  ok(m.some((t) => t.startsWith("かかる時間をまとめて入れる")) && m.includes("予定の準備を足す") && !m.includes("リストの成績"), "1. その他's others kept (リストの成績: taken out, 2026-12-17)", m);
+  ok(m.includes("予定の準備を足す") && !m.includes("リストの成績") && !m.some((t) => t.startsWith("かかる時間をまとめて入れる")), "1. その他's others kept (リストの成績: taken out, 2026-12-17; かかる時間をまとめて入れる, 2026-12-21)", m);
   ok(!(await p.evaluate(() => document.getElementById("todoMenu").open)), "1. その他 closed again");
 
   // 2. (できることの一覧: taken out at the user's call, 2026-12-13, tools/REMOVED.md)

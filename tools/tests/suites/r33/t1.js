@@ -157,21 +157,20 @@ async function putBack(p, kept) {
   await p.locator("#td4RepCard button", { hasText: "しない" }).click(); await p.waitForTimeout(500);
   ok((await W(p, "rep")) === null && await p.evaluate(() => document.getElementById("td4RepCard").hidden), "⑧ しない: not offered again");
 
-  // ⑩ 日記: today's done ones, written in at a press
-  ok((await W(p, "jn", "2026-11-11")).startsWith("きょうできたこと\n・レポートの資料集め\n・ジムに行く"), "⑩ the words", await W(p, "jn", "2026-11-11"));
-  // (its part under 日記's writing: taken out at the user's call, 2026-11-24, tools/REMOVED.md)
+  // ⑩ 日記: today's done ones written onto today's 日記 from ToDo's その他: taken out at the user's call (2026-12-21, IMG_1557,
+  // tools/REMOVED.md), so none in その他 though some were done today; the 日記 not written; the ToDos kept. (Its part under
+  // 日記's writing: taken out at the user's call, 2026-11-24)
   await p.goto(process.env.URL0 + "#journal"); await p.reload(); await p.waitForTimeout(1500);
   ok(!(await p.$("#td4JnTodos")) && !(await p.evaluate(() => /終えたToDo/.test(document.getElementById("sec-journal").innerText))), "⑩ not under 日記's writing (taken out)");
-
-  // ⑩ from ToDo's その他, on a fresh day's 日記
   const q = await phone(b, new Date("2026-11-11T21:30:00+09:00"), { deviceScaleFactor: 1 });
   await seed(q, base(), "todo"); await q.waitForTimeout(900);
-  await menu(q, "きょう終えたToDoを日記に書き足す");
-  const j2 = (await ls(q, "journal")).find((j) => j.date === "2026-11-11");
-  ok(j2?.text.startsWith("きょうできたこと\n・レポートの資料集め") && (await status(q)).includes("日記に書き足しました"), "⑩ from その他: today's 日記", j2);
   await q.click("#todoMore"); await q.waitForTimeout(300);
-  await q.locator("#todoMenuGroup button", { hasText: "きょう終えたToDoを日記に書き足す" }).click(); await q.waitForTimeout(500);
-  ok((await status(q)).includes("もう日記に入っています"), "⑩ not twice", await status(q));
+  const more10 = await q.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent.replace(/\s+/g, "")));
+  await q.keyboard.press("Escape"); await q.waitForTimeout(400);
+  const done10 = (await ls(q, "todos")).filter((t) => t.done && !t.cancelled).map((t) => t.text);
+  ok(more10.length > 0 && !more10.some((x) => x.includes("日記に書き足す")) && done10.includes("レポートの資料集め") && done10.includes("ジムに行く"),
+    "⑩ (taken out) no きょう終えたToDoを日記に書き足す in その他, though two were done today", { more10, done10 });
+  ok(!(await ls(q, "journal")).some((j) => j.date === "2026-11-11" && /きょうできたこと/.test(j.text || "")), "⑩ today's 日記 not written");
   ok(p.errs.length === 0 && q.errs.length === 0, "no errors on the page", [...p.errs, ...q.errs]);
   await b.close();
   console.log(fails ? `${fails} FAILED` : "ALL OK");

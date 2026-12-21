@@ -26,7 +26,8 @@ const DATA = {
 };
 // last month's alone: nothing this month (nor this week)
 const NOV = { study: [{ id: "s0", date: "2026-11-20", minutes: 90, createdAt: T("2026-11-20") }], journal: [{ id: "2026-11-21", date: "2026-11-21", text: "例の日記", createdAt: T("2026-11-21") }] };
-const WEEK = { line: null, rows: ["勉強1時間30分先週45分", "運動2日先週1日", "ToDo2件完了先週1件完了", "支出2,000円先週3,000円"] };
+// (ToDo's 「先週 ○件 完了」 and 支出's 「先週 ○ 円」: taken out at the user's call, 2026-12-21, IMG_1562 and IMG_1563; 勉強's and 運動's kept)
+const WEEK = { line: null, rows: ["勉強1時間30分先週45分", "運動2日先週1日", "ToDo2件完了", "支出2,000円"] };
 const MONTH = ["記録した日5日", "勉強2時間15分", "運動した日3日ラン5km", "日記2日", "ToDo3件完了", "支出5,000円", "体重−0.3kg12/1（火）から"];
 const YEAR = ["記録した日12日", "勉強8時間15分", "運動した日5日ラン14km", "日記3日", "ToDo5件完了", "体重−1.8kg1/5（月）から"];
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });

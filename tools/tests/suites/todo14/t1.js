@@ -132,12 +132,13 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(!opts.some((x) => x.includes("空いている日")) && opts.some((x) => x.includes("やった時間を足す")), "⑦ a row held: no 空いている日に入れる; やった時間を足す kept", opts);
   await p.click("#todoMenuNo"); await p.waitForTimeout(400);
 
-  // ---- ⑧ きょうやったことを送る
-  const dt = await W(p, "dayText");
-  ok(dt.startsWith("11月11日（水）にやったこと") && dt.includes("✓ 鍵") && dt.includes("あしたやること") && dt.includes("□ レポートを書く"), "⑧ its words", dt);
-  await p.evaluate(() => { window.__sent = []; navigator.share = async (x) => { window.__sent.push(x); }; });
-  await menu(p, "きょうやったことを送る");
-  ok((await p.evaluate(() => window.__sent[0]?.text || "")).includes("✓ 鍵"), "⑧ sent");
+  // ---- ⑧ きょうやったことを送る: taken out at the user's call (2026-12-21, IMG_1554, tools/REMOVED.md), so none in その他,
+  // though one was done today (鍵); the ToDos kept
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const more8 = (await items(p)).map(flat);
+  ok(more8.length > 0 && !more8.some((x) => x.includes("きょうやったこと")) && more8.includes("週のふりかえり"), "⑧ (taken out) no きょうやったことを送る in その他", more8);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  ok((await ls(p, "todos")).some((t) => t.done && t.text === "鍵"), "⑧ the ToDo done today kept");
 
   // ---- ⑨ 週のふりかえり
   await menu(p, "週のふりかえり");

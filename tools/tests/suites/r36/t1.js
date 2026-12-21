@@ -205,26 +205,22 @@ async function putBack(p, kept) {
   const xs7 = await ls(p, "todos"), due7 = (id) => xs7.find((t) => t.id === id).due;
   ok(due7("a") === "2026-11-12" && due7("f") === "2026-11-13" && due7("b") === "2026-11-20" && !due7("p3"), "⑦ the 期限 as they were", xs7.filter((t) => "afb".includes(t.id)).map((t) => t.id + ":" + t.due));
 
-  // ---- ⑧ 通知の静かな時間: in 編集; 19:00〜21:00: 薬を飲む at 20:00 and メールに返信 at 19:30 come at 21:00 as one, 再通知 at 20:30 not sent
+  // ---- ⑧ 通知の静かな時間: taken out at the user's call (2026-12-21, IMG_1560, tools/REMOVED.md): none in 編集; with it on in
+  // the account from before (19:00〜21:00), 薬を飲む at 20:00 and メールに返信 at 19:30 come at their own times, as with it off
   await p.evaluate(({ P }) => { const k = P + "todos", xs = JSON.parse(localStorage.getItem(k)); const c = xs.find((t) => t.id === "c"); c.time = "19:30"; c.remind = true; localStorage.setItem(k, JSON.stringify(xs)); }, { P });
   await p.reload(); await p.waitForTimeout(1200);
   const before = await W(p, "alarms", WHEN.getTime());
   ok(before.some((a) => a.tag === "todo:h:2026-11-11" && a.at === at("2026-11-11", "20:00")) && before.some((a) => a.tag === "todo:c:2026-11-11"), "⑧ (before: at their times)");
   await p.click("#todoSettings"); await p.waitForTimeout(800);
-  // (off, its words 「決めた時間に入るToDoのお知らせ（…）を、終わりの時刻にまとめて届けます。その間の再通知はしません。」: taken out at
-  // the user's call, 2026-11-30, tools/REMOVED.md; the foot hidden)
-  ok(!(await p.isChecked("#td6QuietOn")) && (await p.isDisabled("#td6QuietFrom")) && !(await p.evaluate(() => document.body.innerText.includes("決めた時間に入るToDoのお知らせ"))) && (await p.isHidden("#td6QuietFoot")), "⑧ in 編集, off at first (no words under it)");
-  const sig0 = await W(p, "sig");
-  await p.click("#td6QuietOn"); await p.waitForTimeout(300);
-  await p.fill("#td6QuietFrom", "19:00"); await p.dispatchEvent("#td6QuietFrom", "change");
-  await p.fill("#td6QuietTo", "21:00"); await p.dispatchEvent("#td6QuietTo", "change"); await p.waitForTimeout(300);
-  const qs = (await ls(p, "settings")).find((x) => x.id === "todoQuiet");
-  ok(qs && qs.on === true && qs.from === "19:00" && qs.to === "21:00" && (await W(p, "sig")) !== sig0, "⑧ kept with the account; the notifications go again", qs);
-  const quiet = await W(p, "alarms", WHEN.getTime()), nine = at("2026-11-11", "21:00");
-  const one = quiet.find((a) => a.tag === `todo-quiet:${nine}`);
-  ok(one && one.at === nine && one.title === "ToDoのお知らせ 2件" && one.body === "メールに返信、薬を飲む" && !quiet.some((a) => a.tag === "todo:h:2026-11-11" || a.tag === "todo:c:2026-11-11"), "⑧ at the end, as one", one);
-  ok(!quiet.some((a) => a.tag.startsWith("todo-nag:h:") && a.at === at("2026-11-11", "20:30")) && quiet.some((a) => a.tag.startsWith("todo-nag:h:") && a.at === at("2026-11-11", "21:30")), "⑧ no 再通知 in them; after, as before");
+  ok(!(await p.$("#td6QuietForm, #td6QuietOn, #td6QuietFrom, #td6QuietTo, #td6QuietFoot")) && !(await p.evaluate(() => document.getElementById("daySheet").innerText.includes("通知の静かな時間"))),
+    "⑧ (taken out) no 通知の静かな時間 (静かにする・はじまり・おわり) in 編集");
   await p.click("#sheetDone"); await p.waitForTimeout(500);
+  await p.evaluate(({ P }) => { const k = P + "settings", xs = JSON.parse(localStorage.getItem(k) || "[]"); xs.push({ id: "todoQuiet", on: true, from: "19:00", to: "21:00", updatedAt: 1 }); localStorage.setItem(k, JSON.stringify(xs)); }, { P });
+  await p.reload(); await p.waitForTimeout(1200);
+  const quiet = await W(p, "alarms", WHEN.getTime()), key8 = (xs) => xs.filter((a) => /^(?:todo[-:]|td-)/.test(a.tag || "")).map((a) => a.tag + "@" + a.at).sort();
+  ok(JSON.stringify(key8(quiet)) === JSON.stringify(key8(before)) && quiet.some((a) => a.tag === "todo:h:2026-11-11" && a.at === at("2026-11-11", "20:00")) && !quiet.some((a) => a.tag.startsWith("todo-quiet:")),
+    "⑧ with it on from before: ToDo's お知らせ at their own times, as without it; none gathered", { quiet: key8(quiet), before: key8(before) });
+  ok((await ls(p, "settings")).some((x) => x.id === "todoQuiet" && x.on), "⑧ what the account kept, left alone");
 
   // ---- ⑨ 前回の実際の時間: 英単語を覚える (52 minutes last time) in its sheet (in the new form too, till 2026-11-19)
   await p.click('#todoList [data-edit="b"]'); await p.waitForTimeout(700);

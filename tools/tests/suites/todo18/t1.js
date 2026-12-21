@@ -125,18 +125,16 @@ async function putBack(p, kept) {
   await p.locator("#todoTabs button", { hasText: "ぜんぶ" }).click(); await p.waitForTimeout(500);
   ok(!(await moreItems(p)).some((x) => x.includes("毎朝リセット")), "③ only on a checklist's tab");
 
-  // ---- ④ コンパクト表示
-  const hA = () => p.evaluate(() => document.querySelector('#todoList [data-check="a"]').closest("li").getBoundingClientRect().height);
+  // ---- ④ コンパクト表示: taken out at the user's call (2026-12-21, IMG_1553, tools/REMOVED.md): neither コンパクトに表示する
+  // nor ふつうの表示に戻す in その他, and the list as it is, even with what this device kept from before (td18Compact)
   const memoShown = () => p.evaluate(() => { const m = document.querySelector('#todoList [data-check="a"]').closest("li").querySelector(".ev-memo"); return !!m && getComputedStyle(m).display !== "none"; });
-  const h0 = await hA();
-  ok(await memoShown(), "④ a memo on its row at first");
-  await menu(p, "コンパクトに表示する");
-  ok(await p.evaluate(() => document.getElementById("sec-todo").classList.contains("td18-compact")), "④ the list compact");
-  ok(!(await memoShown()) && (await hA()) < h0, "④ its memo left out, the row lower", [h0, await hA()]);
-  ok((await p.evaluate((P) => localStorage.getItem(P + "td18Compact"), P)) === "true", "④ kept on this device");
-  ok((await moreItems(p)).includes("ふつうの表示に戻す"), "④ and back");
-  await menu(p, "ふつうの表示に戻す");
-  ok((await memoShown()) && !(await p.evaluate(() => document.getElementById("sec-todo").classList.contains("td18-compact"))), "④ back as it was");
+  ok(await memoShown(), "④ a memo on its row");
+  const more4 = await moreItems(p);
+  ok(more4.length > 0 && !more4.includes("コンパクトに表示する") && !more4.includes("ふつうの表示に戻す"), "④ (taken out) neither コンパクトに表示する nor ふつうの表示に戻す in その他", more4);
+  await p.evaluate((P) => localStorage.setItem(P + "td18Compact", "true"), P);
+  await p.locator("#todoTabs button", { hasText: "ぜんぶ" }).click(); await p.waitForTimeout(500);
+  ok((await memoShown()) && !(await p.evaluate(() => document.getElementById("sec-todo").classList.contains("td18-compact"))), "④ the list as it is, with td18Compact kept from before");
+  await p.evaluate((P) => localStorage.removeItem(P + "td18Compact"), P);
 
   // ---- ⑤ 前回のこと
   await W(p, "edit", "r1"); await p.waitForTimeout(900);

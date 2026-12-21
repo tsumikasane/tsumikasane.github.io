@@ -73,23 +73,15 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(kd && kd.listId === "l-uni" && kd.due === "2026-11-12" && !kd.flag, "③ given what the list says", kd);
   await p.locator("#todoTabs button", { hasText: "ぜんぶ" }).click(); await p.waitForTimeout(400);
 
-  // ---- ④ この1週間にやったこと
-  const wt = await W(p, "weekText");
-  ok(wt.startsWith("11/5（木）〜11/11（水）にやったこと") && !wt.includes("集中"), "④ day by day (not the time focused: taken out with ToDo's 集中, 2026-11-21)", wt);
-  ok(wt.includes("✓ 洗濯"), "④ the done ones", wt);
-  await p.evaluate(() => { window.__sent = []; navigator.share = async (x) => { window.__sent.push(x); }; });
-  await menu(p, "この1週間にやったことを送る");
-  ok((await p.evaluate(() => window.__sent[0]?.text || "")).includes("✓ 洗濯"), "④ sent");
-
-  // ---- ⑤ かかる時間をまとめて入れる
-  await menu(p, "かかる時間をまとめて入れる");
-  const n0 = await p.evaluate(() => document.querySelectorAll(".td17-mins > li").length);
-  const firstName = await p.evaluate(() => document.querySelector(".td17-mins-name").textContent);
-  await p.locator(".td17-mins > li").first().locator("button").filter({ hasText: /^30\s*分$/ }).click(); await p.waitForTimeout(400);
-  const got = (await ls(p, "todos")).find((t) => t.text === firstName && !t.done);
-  ok(got?.mins === 30 && (await p.evaluate(() => document.querySelectorAll(".td17-mins > li").length)) === n0 - 1, "⑤ 30 minutes, gone from the list", [got, n0]);
-  ok(await noUndo(p), "⑤ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
-  await closeSheet(p);
+  // ---- ④ この1週間にやったことを送る and ⑤ かかる時間をまとめて入れる: taken out at the user's call (2026-12-21, IMG_1555 and
+  // IMG_1552, tools/REMOVED.md), so neither in その他, though one was done this week and some have no かかる時間; the ToDos kept
+  await p.click("#todoMore"); await p.waitForTimeout(300);
+  const more45 = (await items(p)).map(flat);
+  ok(more45.length > 0 && !more45.some((x) => x.startsWith("この1週間にやったこと")) && !more45.some((x) => x.startsWith("かかる時間をまとめて")) && more45.includes("予定の準備を足す"),
+    "④⑤ (taken out) neither この1週間にやったことを送る nor かかる時間をまとめて入れる in その他", more45);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(400);
+  const all45 = await ls(p, "todos");
+  ok(all45.some((t) => t.done && t.text === "洗濯") && all45.some((t) => !t.done && !(Number(t.mins) > 0)) && !(await p.$(".td17-mins")), "④⑤ none of them left; the ToDos kept as they were");
 
   // ---- ⑥ リストの成績: taken out at the user's call (2026-12-17, tools/REMOVED.md), so none in その他; the lists kept
   await p.click("#todoMore"); await p.waitForTimeout(300);

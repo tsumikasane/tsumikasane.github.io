@@ -17,7 +17,8 @@ const DATA = {
   expenses: [["2026-12-08", 1200], ["2026-12-01", 3000]].map(([d, a], i) => ({ id: "x" + i, date: d, kind: "out", category: "食費", amount: a, createdAt: T(d) })),
 };
 // (運動 and ToDo the same as last week: their 「先週と同じ」 taken out at the user's call, 2026-12-20, the number alone)
-const ROWS = ["勉強1時間30分先週45分", "運動1日", "ToDo1件完了", "支出1,200円先週3,000円"];
+// (支出's 「先週 ○ 円」, and ToDo's 「先週 ○件 完了」: taken out at the user's call, 2026-12-21, IMG_1563 and IMG_1562)
+const ROWS = ["勉強1時間30分先週45分", "運動1日", "ToDo1件完了", "支出1,200円"];
 const GONE = /先週と比べて|先週の同じ日まで|今週の\d+日間|今週（/;
 async function device(b, day, opts = {}) {
   const p = await phone(b, at("14:15", day), { deviceScaleFactor: 1, ...opts });

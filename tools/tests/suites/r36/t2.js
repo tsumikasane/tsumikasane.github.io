@@ -117,26 +117,21 @@ async function open(b, when, more = {}, hash = "todo") {
     await p.context().close();
   }
 
-  // ---- ⑧ across midnight (23:00〜7:00): one at 23:30 comes at 7:00 the next day, one at 6:00 at 7:00; 朝のまとめ on its own; the timer's not moved
+  // ---- ⑧ 通知の静かな時間: taken out at the user's call (2026-12-21, IMG_1560, tools/REMOVED.md). With it on in the account from
+  // before (23:00〜7:00): one at 23:30 and one at 6:00 at their own times, 朝のまとめ at 6:30; none gathered at 7:00
   {
     const p = await open(b, "2026-11-11T08:30:00+09:00", { todos: [
       { id: "l1", text: "夜の薬", due: "2026-11-11", time: "23:30", remind: true, createdAt: T("2026-10-01") },
       { id: "l2", text: "朝のゴミ出し", due: "2026-11-12", time: "06:00", remind: true, createdAt: T("2026-10-01") }],
       settings: [{ id: "todoQuiet", on: true, from: "23:00", to: "07:00", updatedAt: 1 }, { id: "tdMorning", on: true, at: "06:30", updatedAt: 1 }] });
     const n = Date.parse("2026-11-11T08:30:00+09:00");
-    ok((await W(p, "inQuiet", at("2026-11-11", "23:30"))) && (await W(p, "inQuiet", at("2026-11-12", "06:59"))) && !(await W(p, "inQuiet", at("2026-11-12", "07:00"))) && !(await W(p, "inQuiet", at("2026-11-11", "22:59"))), "⑧ in the hours: 23:00 up to 7:00");
-    ok((await W(p, "quietEnd", at("2026-11-11", "23:30"))) === at("2026-11-12", "07:00") && (await W(p, "quietEnd", at("2026-11-12", "06:00"))) === at("2026-11-12", "07:00"), "⑧ their end: the next morning, or the same");
     const al = await W(p, "alarms", n), seven = at("2026-11-12", "07:00");
-    const mg = al.find((a) => a.tag === `todo-quiet:${seven}`), mo = al.find((a) => a.tag.startsWith("td-morning:2026-11-12"));
-    ok(mg && mg.title === "ToDoのお知らせ 2件" && mg.body === "夜の薬、朝のゴミ出し", "⑧ 23:30 and 6:00 at 7:00 as one", al.filter((a) => a.at === seven).map((a) => [a.tag, a.title, a.body]));
-    ok(mo && mo.at === seven, "⑧ 朝のまとめ (6:30) at 7:00, on its own (with the icon's number)", mo);
+    const l1 = al.find((a) => a.tag === "todo:l1:2026-11-11"), l2 = al.find((a) => a.tag === "todo:l2:2026-11-12"), mo = al.find((a) => a.tag.startsWith("td-morning:2026-11-12"));
+    ok(l1 && l1.at === at("2026-11-11", "23:30") && l2 && l2.at === at("2026-11-12", "06:00") && !al.some((a) => a.tag.startsWith("todo-quiet:") || (a.at === seven && /^todo/.test(a.tag))),
+      "⑧ (taken out) 23:30 and 6:00 at their own times, none gathered at 7:00", al.map((a) => [a.tag, a.at, a.title]));
+    ok(mo && mo.at === at("2026-11-12", "06:30"), "⑧ 朝のまとめ at 6:30, its own time", mo);
     errs.push(...p.errs);
     await p.context().close();
-    // from = to: none quiet
-    const q = await open(b, "2026-11-11T08:30:00+09:00", { settings: [{ id: "todoQuiet", on: true, from: "22:00", to: "22:00", updatedAt: 1 }] });
-    ok(!(await W(q, "inQuiet", at("2026-11-11", "22:00"))) && (await W(q, "alarms", n)).some((a) => a.tag === "todo:h:2026-11-11" && a.at === at("2026-11-11", "20:00")), "⑧ the same start and end: nothing quiet");
-    errs.push(...q.errs);
-    await q.context().close();
   }
 
   // (⑩ ほかのアプリから取り込む and how it read what was pasted: taken out at the user's call, 2026-12-13, tools/REMOVED.md;
