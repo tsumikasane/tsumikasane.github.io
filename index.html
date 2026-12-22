@@ -801,11 +801,10 @@ li.done .text { color: var(--muted); }  /* done: grey, as Reminders has it */
 .rt-tile li.done .check circle { fill: var(--f-routine); stroke: var(--f-routine); }
 .rt-tile li.done .check path { fill: #ffffff; }
 .rt-tile li.done .rt-label { color: var(--muted); }
-/* ルーティーン's tile in half a row (the user's call: squares): each on one line, cut short, as ToDo's tile has them; and
-   目標's line three lines at most */
+/* ルーティーン's tile in half a row (the user's call: squares): each on one line, cut short, as ToDo's tile has them (目標's
+   line, three lines at most: gone with its tile, on つみかさね's page, a whole row, since 2026-12-22) */
 #homeTiles > .tile:not(.wide) .rt-tile .rt-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #homeTiles > .tile:not(.wide) .rt-tile .rt-row { min-height: 36px; gap: 8px; }
-#homeTiles > .tile[data-tile="goal"]:not(.wide) .sub { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 /* ToDo's tile: each on one line (cut short in half a row), the check in ToDo's colour, done ones grey as on the page, and
    one past its 期限 in red */
 .td-tile .rt-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -9962,7 +9961,7 @@ dialog.ob-tour::backdrop { background: transparent; }
         <div class="card pad m-progress" id="mProgress"></div>
         <!-- (目標 その4 ⑥) a goal put first: over the rest of the list, and on きょう's tile -->
         <div class="card" id="mFocusCard"><button type="button" class="link-btn sheet-del" id="mFocus">☆ 重点目標にする</button></div>
-        <p class="group-foot" id="mFocusFoot">いま力を入れる目標です。一覧のいちばん上と、つみあげるのページのタイルに出ます。</p>
+        <p class="group-foot" id="mFocusFoot">いま力を入れる目標です。一覧のいちばん上と、つみかさねのページのタイルに出ます。</p>
         <!-- the goal itself, changed in place (the user's call: goals can be put right after they're made) -->
         <!-- 達成 by hand, for a goal whose 達成基準 is met with cells still left (the user's call), and undoing it -->
         <div class="card"><button type="button" class="link-btn sheet-del" id="mAchieve">この目標を達成にする</button></div>
@@ -10574,6 +10573,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   const WIPE_KEY = LS_PREFIX + "wipe";
   const WIPE_DBS = ["tsumikasane-records", "tsumikasane-copies", "tsumikasane-kept", "tsumikasane-photos", "tsumikasane-plan-photos", "tsumikasane-files", "tsumikasane-baito-photos"];
   let deviceWiped = ""; // ("all": すべてのデータを削除; "1": 同期's)
+  const OB_KEY = LS_PREFIX + "onb"; // はじめての設定's own (its words: はじめての設定と使い方, far below)
   (() => {
     let mark = "";
     try { mark = localStorage.getItem(WIPE_KEY) || ""; } catch { return; }
@@ -10584,6 +10584,9 @@ dialog.ob-tour::backdrop { background: transparent; }
       // (any other of the app's a later version may have made)
       try { indexedDB.databases?.().then((l) => { for (const d of l || []) if (d.name?.startsWith("tsumikasane-") && !WIPE_DBS.includes(d.name)) indexedDB.deleteDatabase(d.name); }, () => {}); } catch {}
     }
+    // (すべてのデータを削除: はじめての設定 is to come, kept at once, so the app shut before it is through still has it at the
+    // next launch; the account stays signed in, which else marks it as seen: the user's call, 2026-12-22)
+    if (mark === "all") try { localStorage.setItem(OB_KEY, JSON.stringify({ step: "hello" })); } catch {}
     deviceWiped = mark; // (said as the page is up)
   })();
   // つみかさね's last tally (tsumiBlocks, mode "tally"), kept till a record or a setting is saved next
@@ -21729,7 +21732,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     // (tsumi, つみかさね: the steps stacked, with つみねこ in its corner, taken out at the user's call, 2026-12-05,
     // tools/REMOVED.md. つみかさね's page and its blocks kept, the page from the menu; a saved order, hidden list or fold list
     // naming it left as it was, read past)
-    { key: "goal", label: "目標", color: "var(--c-goal)" },
+    // (goal, 目標: on つみかさね's page now, the user's call, 2026-12-22: TS_TILES. Its key left in a saved order, hidden list,
+    // fold list or 完了 is passed over)
   ];
   const tileIcon = (key) => (homeTile(key) || tsTile(key) || stTile(key)).icon || PAGES.find((p) => p.key === key).icon;
   const EVENING = 20 * 60; // ⑧⑨ from 20:00
@@ -22038,10 +22042,6 @@ dialog.ob-tour::backdrop { background: transparent; }
     const mealKcal = ms.filter((m) => typeof m.kcal === "number"), wToday = weights.get(todayKey);
     const kcalNow = mealKcal.length ? sum(mealKcal, (m) => m.kcal) : typeof wToday?.intake === "number" ? wToday.intake : null;
     const mon = monthSummary(monthOf(todayKey)), bal = Math.round(mon.inn - mon.out);
-    // the goal due soonest; one made before 期限 was needed may have none, so those come last
-    const active = goals.items.filter((g) => !g.done && !goalOff(g)); // (その4 ⑦ not one given up) (保留中, none but those on hold: taken out with 保留, 2026-12-05)
-    const nearest = (goalFour && active.find((g) => g.focus)) || [...active].sort((a, b) => (a.deadline || "9999").localeCompare(b.deadline || "9999"))[0]; // (その4 ⑥ 重点目標 first)
-    const left = nearest?.deadline ? daysUntil(nearest.deadline) : null;
     // (today's plans, evToday and evNow, read for きょうの予定's tile alone: gone with it, 2026-12-03)
     // ③ きょうの運動 (the user's call): the day's menu, its run and its moves, each checked once done and pressed to record
     // it, the form filled from the menu (重さ to type in). (Each row's 回数・強度 on its right, the run's 走り方 and a move's
@@ -22147,14 +22147,7 @@ dialog.ob-tour::backdrop { background: transparent; }
           !spend ? null : spend.left < 0 ? (spend.next ? ph("給料日までの", "予算を", "こえています") : ph("今月の予算を", "こえています")) : spend.next ? ph("給料日", `（${fmtMD(spend.next)}）まで`, "あと使える") : null),
         moneyCol("job", "ex-side", "バイト", "job", moBig[2], jobs.length ? "円" : null, jobs.length ? ph(`${Number(jobYm.slice(5))}月分の`, "見込み") : null)),
       ]),
-      // 目標: no counts, as on its page (the user's call); the goal due soonest and the days left to it. With no goal at all,
-      // まだ alone (the words under it, 「目標を立ててみましょう。」: taken out at the user's call, 2026-12-07, tools/REMOVED.md;
-      // 「新しい目標を立ててみましょう。」, with goals and none of them to come, kept)
-      tile("goal",
-        !nearest ? ((goalFour ? goals.items.some((g) => g.done) : goals.items.length) ? "すべて達成" : "まだ") : left === null ? "期限なし" : left < 0 ? "期限切れ" : left === 0 ? "きょう" : String(left),
-        left > 0 ? "日" : null,
-        !nearest ? (goals.items.length ? "新しい目標を立ててみましょう。" : null)
-          : `「${nearest.title}」` + (left > 0 ? "の期限まで" : left === 0 ? "の期限です" : ""), goalThree ? goalTileNext() : null), // (目標 その3 ⑥ 次の一歩)
+      // (目標, goalTile: on つみかさね's page since the user's call, 2026-12-22, tsTilesRender)
       ...(homeThree ? h3Tiles() : []), // (きょう その3 ①⑥⑦)
       ...(homeFour ? h4Tiles() : []), // (きょう その4 ③④⑥⑦⑧⑩)
       ...(homeFive ? h5Tiles() : []), // (きょう その5 ④⑤⑥⑦⑩)
@@ -25124,7 +25117,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月21日 22:04"; // bbace089 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月22日 15:35"; // 0f224d32 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -36631,7 +36624,21 @@ dialog.ob-tour::backdrop { background: transparent; }
     } });
   }
 
-  // ⑥ きょう's tile: the next step (③ of その2), checked there (a counted one, one more), with 元に戻す
+  // 目標's tile (on つみかさね's page since the user's call, 2026-12-22; on つみあげる till then): no counts, as on its page (the
+  // user's call); the goal due soonest and the days left to it, 重点目標 first (その4 ⑥), one made before 期限 was needed, with
+  // none, last. With no goal at all, まだ alone (the words under it, 「目標を立ててみましょう。」: taken out at the user's call,
+  // 2026-12-07, tools/REMOVED.md; 「新しい目標を立ててみましょう。」, with goals and none of them to come, kept)
+  function goalTile() {
+    const active = goals.items.filter((g) => !g.done && !goalOff(g)); // (その4 ⑦ not one given up) (保留中, none but those on hold: taken out with 保留, 2026-12-05)
+    const nearest = (goalFour && active.find((g) => g.focus)) || [...active].sort((a, b) => (a.deadline || "9999").localeCompare(b.deadline || "9999"))[0];
+    const left = nearest?.deadline ? daysUntil(nearest.deadline) : null;
+    return tile("goal",
+      !nearest ? ((goalFour ? goals.items.some((g) => g.done) : goals.items.length) ? "すべて達成" : "まだ") : left === null ? "期限なし" : left < 0 ? "期限切れ" : left === 0 ? "きょう" : String(left),
+      left > 0 ? "日" : null,
+      !nearest ? (goals.items.length ? "新しい目標を立ててみましょう。" : null)
+        : `「${nearest.title}」` + (left > 0 ? "の期限まで" : left === 0 ? "の期限です" : ""), goalTileNext());
+  }
+  // ⑥ its next step (③ of その2), checked there (a counted one, one more), with 元に戻す
   function goalTileNext() {
     if (!goalThree) return null;
     const pin = goalFour ? pinnedGoal() : null, x = (pin && goalNextFor(pin).find((s) => s.rank < 4)) || goalNextAll(1)[0]; // (その4 ⑥ the goal put first)
@@ -37117,7 +37124,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const g = goals.get(id);
     if (!g || !!g.focus === on) return;
     act(() => goals.update(id, { focus: on || undefined }));
-    flash(on ? "重点目標にしました。一覧のいちばん上と、つみあげるのページに出ます" : "重点目標をはずしました", () => act(() => goals.update(id, { focus: on ? undefined : true })));
+    flash(on ? "重点目標にしました。一覧のいちばん上と、つみかさねのページに出ます" : "重点目標をはずしました", () => act(() => goals.update(id, { focus: on ? undefined : true })));
   }
 
   // ⑦ a goal given up (g.quit: { at, why }), kept rather than deleted: off all that is under way (as on hold), under 達成's
@@ -51137,7 +51144,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (k === "okane") return mo2ZeroDays().has(d) || expenses.items.some((x) => x.date === d && !x.fixed) || shifts.items.some((x) => hpToday(x.createdAt)); // (家計簿's, a 固定費 put in by itself not one, or バイト's シフト: お金's three in one, 2026-12-10)
     if (k === "todo") return todos.items.some((t) => t.done && doneDay(t) === d);
     // (calendar, きょうの予定's, a plan put in today: gone with its tile, 2026-12-03)
-    if (k === "goal") return goals.items.some((g) => hpToday(g.createdAt) || moveDays(g).has(d));
+    // (goal, 目標's, one made or moved on today: gone with its tile, on つみかさね's page since 2026-12-22)
     // (prep, きょうの準備, by its 持ち物・準備 checked today: taken out with it, 2026-12-07)
     if (k === "h4sleep") { const x = bd2Day(d), n = bd2Day(addDays(d, 1)); return !!(x && isHm(x.wake || "")) || !!(n && isHm(n.bed || "")); } // (this morning's wake, or tonight's bed, the next day's, both put in in からだ since おはよう and おやすみ were taken out (2026-11-25, 2026-11-26): last night's, on today's, was put in yesterday)
     if (k === "h4memo" || k === "h5links") return hpToday(settings.get(k)?.updatedAt);
@@ -60384,7 +60391,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // 続けている記録タイルをつみかさねページの方に移してほしい」; and 2026-12-09: 「つみあげるページにある円状の2026年の進み具合を
   // 見ることができるタイルをつみかさねページに移して」; and 2026-12-09: 「つみあげるページのメモタイルとリンクタイルをつみかさね
   // ページのほうに移して」「天気タイルをつみかさねぺーじのほうに移して」「きょうのタイムラインのタイルをつみかさねぺーじのほうに
-  // 移して」) ----------
+  // 移して」; and 2026-12-22: 「つみあげるページの目標タイルをつみかさねページに移して」) ----------
   // Six of きょう's tiles, on つみかさね's page now, under the stairs, each a whole row as it was on きょう: きょうの記録
   // (きょう その3 ⑩: the day's records, a check each and 記録する), 今週のまとめ (その3 ⑤), ことしのまとめ (その5 ⑩),
   // あの日から (その5 ④, added to and taken from here), 続けている記録 (その3 ④: over 記録's 続けた日) and the year's ring,
@@ -60392,7 +60399,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // (made here, 2026-12-09). Under them four more of つみあげる's (2026-12-09), in the order they had there, each a whole
   // row as it was: 天気 (its head opening its page, as before; the place still set in つみあげる's gear), きょうのタイムライン
   // (its head opening the calendar at today), メモ and リンク (written on the tile, each drawn again by itself as it is: the
-  // page leaves a tile with a field in use as it is). Drawn as they were (h3RecsTile and the rest), with the page's
+  // page leaves a tile with a field in use as it is). Last, 目標 (2026-12-22: goalTile). Drawn as they were (h3RecsTile and the rest), with the page's
   // other parts (renderAll); no longer among きょう's tiles, nor in its settings' list, its sets or its guide. What was kept
   // (あの日から's days, in 設定; the 毎日記録するもの) stays as it was. 毎日の記録のお知らせ for two kinds or more opens here
   // (#tsumi:recs). Function declarations and var, as the page may draw before this part has run
@@ -60409,6 +60416,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     { key: "h3line", label: "きょうのタイムライン", color: "var(--c-cal)", icon: "clock", open: "calendar", wide: true }, // (its icon a clock with 案C, 2026-12-10)
     { key: "h4memo", label: "メモ", color: "var(--c-journal)", icon: "clip", open: false, wide: true },
     { key: "h5links", label: "リンク", color: "var(--accent)", icon: "export", open: false, wide: true },
+    { key: "goal", label: "目標", color: "var(--c-goal)", wide: true }, // (from つみあげる's too, 2026-12-22, as it was there: its head opens 目標's page)
   ];
   function tsTile(key) { return typeof TS_TILES === "undefined" || !TS_TILES ? undefined : TS_TILES.find((t) => t.key === key); }
   // (redo, a tile's key: that one drawn anew even with a field on it in use, as its own 保存 or キャンセル is pressed)
@@ -60416,7 +60424,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const box = $("tsTiles");
     if (!box || typeof TS_TILES === "undefined" || !TS_TILES || !homeThree || !homeFour || !homeFive) return;
     const made = { h3recs: h3RecsTile, tssum: tsSumTile, h5since: h5SinceTile, h3streak: h3StreakTile, h3time: h3TimeTile,
-      weather: weatherTile, h3line: h3LineTile, h4memo: h4MemoTile, h5links: h5LinksTile };
+      weather: weatherTile, h3line: h3LineTile, h4memo: h4MemoTile, h5links: h5LinksTile, goal: goalTile };
     const make = (k) => { const t = made[k](); t.classList.add("wide"); return t; };
     // (a field on one being typed in, あの日から's: that tile left as it is, its words and its caret with it)
     const a = document.activeElement, typing = a && box.contains(a) && a.matches("input, textarea, select") ? a.closest(".tile") : null;
@@ -61249,9 +61257,8 @@ dialog.ob-tour::backdrop { background: transparent; }
   // records, so their own settings show it and change it afterwards). After it 使い方: the pages one by one, the place
   // spoken of lit and the rest dimmed. Both come again from 記録's 設定 (バックアップと記録の設定: はじめての設定と使い方). Whether they were
   // seen is this device's own (OB_KEY: { step, kinds } while the setup is half-way, so it carries on at the next launch;
-  // { done } once it is through or shut), let go of with すべてのデータを削除, after which the setup comes as on a first
-  // launch
-  const OB_KEY = LS_PREFIX + "onb";
+  // { done } once it is through or shut), started over by すべてのデータを削除 (its first step kept, at the top), after which the
+  // setup comes as on a first launch
   const obDlg = $("obDlg"), obTour = $("obTour");
   let ob = null; // the setup while it is open: { key (its step), kinds (the kinds picked), again (from 記録's 設定), old (an account with records came), pushTried (お知らせ's ask failed once), busy }
   const obFlag = () => { const f = lsJson(OB_KEY); return f && typeof f === "object" ? f : null; };
@@ -62171,16 +62178,16 @@ dialog.ob-tour::backdrop { background: transparent; }
   window.addEventListener("scroll", () => obTourPlace(false), { passive: true });
   // as the app opens: the setup by itself on a device with nothing yet (no record of any kind, no account signed in, not
   // just emptied by 同期's ログアウトして消す or 消して切りかえる, no copy of lost records offered back), carried on where it was
-  // left; a device in use is marked as having seen it, without a word. すべてのデータを削除 just done, it comes as on a first
-  // launch, signed in or not (the account, emptied, stays). A browser driven by a program (the tests) gets none of this
+  // left; a device in use is marked as having seen it, without a word. After すべてのデータを削除 it comes as on a first
+  // launch, signed in or not (the account, emptied, stays), and till it is through or shut at every launch. A browser driven by a program (the tests) gets none of this
   // but by asking (window.__onboard)
   function obBoot() {
     if (!canStoreLocal || (navigator.webdriver && window.__onboard !== true)) return;
     const f = obFlag();
     if (f?.done) return;
-    if (f?.step) { obOpen(f.step, f.kinds); return; }
-    if (deviceWiped !== "all" && (obHasRecords() || deviceWiped === "1" || syncState.uid || syncState.email || restoreCandidate)) { lsJsonPut(OB_KEY, { done: Date.now() }); return; }
-    obOpen("hello");
+    if (f?.step) obOpen(f.step, f.kinds);
+    else if (deviceWiped !== "all" && (obHasRecords() || deviceWiped === "1" || syncState.uid || syncState.email || restoreCandidate)) { lsJsonPut(OB_KEY, { done: Date.now() }); return; }
+    else obOpen("hello");
     if (deviceWiped === "all") obSay("すべてのデータを削除しました。", true); // (its toast being under the setup)
   }
 

@@ -11,7 +11,7 @@ const { P, at, phone, seed } = require("./lib");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const today = "2026-12-10", T = (d, hm = "12:00") => Date.parse(`${d}T${hm}:00+09:00`);
-const ORDER = "h3recs,tssum,h5since,h3streak,h3time,weather,h3line,h4memo,h5links";
+const ORDER = "h3recs,tssum,h5since,h3streak,h3time,weather,h3line,h4memo,h5links,goal";
 const DATA = {
   study: [["2026-12-08", 60], ["2026-12-09", 30], ["2026-12-01", 45], ["2026-11-10", 120], ["2026-10-05", 90], ["2026-06-12", 150]]
     .map(([d, m], i) => ({ id: "s" + i, date: d, minutes: m, createdAt: T(d) })),

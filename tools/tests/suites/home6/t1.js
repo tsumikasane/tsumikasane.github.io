@@ -126,14 +126,14 @@ async function open(b, when) {
   await closeSheet(p);
 
   // ⑨ the place on きょう kept: カレンダー and back (きょう shorter since 天気・きょうのタイムライン・メモ・リンク went to
-  // つみかさね's page, 2026-12-09: scrolled as far as it goes)
+  // つみかさね's page, 2026-12-09, and 目標 on 2026-12-22: scrolled as far as it goes)
   await p.evaluate(() => window.scrollTo(0, 1500)); await p.waitForTimeout(300);
   const y0 = await p.evaluate(() => window.scrollY);
   await p.click('.menu button[data-tab="calendar"]'); await p.waitForTimeout(700);
   ok((await H(p, "tab")) === "calendar", "⑨ カレンダー opened");
   await p.click('.menu button[data-tab="home"]'); await p.waitForTimeout(700);
   const y1 = await p.evaluate(() => window.scrollY);
-  ok(y0 > 300 && Math.abs(y1 - y0) < 5, "⑨ back where it was", [y0, y1]);
+  ok(y0 > 150 && Math.abs(y1 - y0) < 5, "⑨ back where it was", [y0, y1]);
   ok(!p.errs.length, "no page errors", p.errs);
   await p.close();
 

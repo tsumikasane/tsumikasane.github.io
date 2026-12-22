@@ -32,7 +32,7 @@ async function device(b, data, o = {}) {
 async function goalTile(p) {
   const part = await toTile(p, "goal");
   const t = await p.evaluate((GONE) => {
-    const x = document.querySelector('#homeTiles > .tile[data-tile="goal"]');
+    const x = document.querySelector('#tsTiles > .tile[data-tile="goal"]');
     if (!x) return null;
     const big = x.querySelector(":scope > .big");
     return { kids: [...x.children].map((c) => c.classList[0]), name: x.querySelector(".tile-head .lbl")?.textContent || null,
@@ -53,7 +53,7 @@ const bare = (t) => !!t && J(t.kids) === J(["tile-head", "big"]) && t.name === "
   ok(bare(t), "1. no goal: 目標's tile, まだ alone (no 「目標を立ててみましょう。」)", t);
 
   // 2. its head pressed: 目標's page, as before
-  await p.click('#homeTiles > .tile[data-tile="goal"] .tile-head'); await wait(p, 800);
+  await p.click('#tsTiles > .tile[data-tile="goal"] .tile-head'); await wait(p, 800);
   const tab = await p.evaluate(() => document.documentElement.dataset.tab);
   ok(tab === "goal", "2. its head: 目標's page", tab);
 

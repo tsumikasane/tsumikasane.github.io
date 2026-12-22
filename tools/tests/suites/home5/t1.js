@@ -93,7 +93,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   // ② a set (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.click("#homeSettings"); await p.waitForTimeout(700);
   await p.click('#h5Set [data-set="simple"]'); await p.waitForTimeout(500);
-  ok((await H(p, "prefs")).hidden?.includes("goal"), "② シンプル: the others hidden");
+  ok((await H(p, "prefs")).hidden?.includes("journal"), "② シンプル: the others hidden");
   ok(await noUndo(p), "② said, with no 元に戻す");
   await p.click("#h5AnnivOn"); await p.waitForTimeout(200);
   ok((await H(p, "prefs")).noAnniv === true, "⑨ off in the gear's sheet");

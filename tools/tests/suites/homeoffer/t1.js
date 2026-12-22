@@ -94,7 +94,7 @@ const shut = async (p) => { await p.click("#sheetCancel").catch(() => {}); await
   await q.click('#h5Set [data-set="all"]'); await wait(q, 500);
   await shut(q);
   const every = await allTiles(q);
-  ok(["todo", "journal", "study", "routine", "okane", "goal"].every((k) => every.includes(k)) && !["h3time", "weather", "h3line"].some((k) => every.includes(k)), "10. ぜんぶ pressed: every tile back (the year's ring, 天気 and きょうのタイムライン on つみかさね's page since 2026-12-09)", every);
+  ok(["todo", "journal", "study", "routine", "okane"].every((k) => every.includes(k)) && !["h3time", "weather", "h3line", "goal"].some((k) => every.includes(k)), "10. ぜんぶ pressed: every tile back (the year's ring, 天気 and きょうのタイムライン on つみかさね's page since 2026-12-09, 目標 since 2026-12-22)", every);
   ok(!q.errs.length && !q.real.length, "no page errors there, the real notification server never asked", { errs: q.errs, real: q.real });
 
   // ---- 11. 2026-12-31 22:00, the year's last day: 「99%」 alone, no 「きょうが最後の日」 (the tile on つみかさね's page since

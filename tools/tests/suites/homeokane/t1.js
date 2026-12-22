@@ -125,16 +125,16 @@ async function press(p, sel) { await toTile(p, "okane"); await p.click(`${TILE} 
   t = await okane(q);
   ok(!!t && t.part === "done" && J(of(t, "big")) === J(["+12,000", "17,700", "41,200"]), "11. a record in 家計簿 today: お金 in 完了 (+12,000 / 17,700)", t);
 
-  // 12. a saved order: お金 where the first of the three was (goal, money, todo, …)
-  const ORDER = ["goal", "money", "todo", "journal", "study", "routine", "diet", "move", "job", "h3spend", "h4sleep"];
+  // 12. a saved order: お金 where the first of the three was (study, money, todo, …)
+  const ORDER = ["study", "money", "todo", "journal", "routine", "diet", "move", "job", "h3spend", "h4sleep"];
   // (in タイルの設定's list: on the page, tiles a row and half a row are packed, so not in it as they are)
   const r = await device(b, withSet(MADE, { id: "home", order: ORDER, hidden: ["job"], updatedAt: T(DAY, "08:00") }));
   await r.click("#homeSettings"); await wait(r, 700);
   const list = await r.$$eval("#tileList li[data-key]", (l) => l.map((li) => li.dataset.key));
   await r.keyboard.press("Escape"); await wait(r, 500);
   const shown = await allTiles(r), ix = list.indexOf("okane");
-  ok(ix > 0 && list[ix - 1] === "goal" && list[ix + 1] === "todo" && !OLD.some((k) => list.includes(k) || shown.includes(k)) && shown.includes("okane"),
-    "12. a saved order: お金 where 家計簿 was (between 目標 and ToDo); バイト alone hidden, お金 shown", { list, shown });
+  ok(ix > 0 && list[ix - 1] === "study" && list[ix + 1] === "todo" && !OLD.some((k) => list.includes(k) || shown.includes(k)) && shown.includes("okane"),
+    "12. a saved order: お金 where 家計簿 was (between 勉強 and ToDo); バイト alone hidden, お金 shown", { list, shown });
 
   // 13. all three hidden: お金 hidden
   const s = await device(b, withSet(MADE, { id: "home", hidden: OLD, updatedAt: T(DAY, "08:00") }));

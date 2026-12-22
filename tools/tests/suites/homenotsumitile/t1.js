@@ -36,9 +36,9 @@ async function device(b, hm) {
 (async () => {
   const b = await chromium.launch();
   // ---- 14:15, with what was saved before naming it: an order, a hidden list, a fold list and today's opened tiles
-  const HOME = { id: "home", order: ["weather", "todo", "journal", "study", "diet", "move", "routine", "money", "job", "tsumi", "goal"], hidden: ["goal", "tsumi"], fold: ["tsumi"], updatedAt: Y };
+  const HOME = { id: "home", order: ["weather", "todo", "journal", "study", "diet", "move", "routine", "money", "job", "tsumi", "goal"], hidden: ["goal", "study", "tsumi"], fold: ["tsumi"], updatedAt: Y };
   const p = await device(b, "14:15");
-  await seed(p, { meals: MEALS, journal: JOURNAL, settings: [HOME, { id: "homeDone", day: today, keys: ["tsumi", "h4sleep"], updatedAt: T("09:00") }] }, "home"); await wait(p, 1200);
+  await seed(p, { meals: MEALS, journal: JOURNAL, settings: [HOME, { id: "homeDone", day: today, keys: ["tsumi", "journal"], updatedAt: T("09:00") }] }, "home"); await wait(p, 1200);
 
   // 1–2. not on つみあげる; what was saved read past
   await part(p, "todo"); const todo = await tilesNow(p);
@@ -48,11 +48,11 @@ async function device(b, hm) {
   ok(all.length > 5 && !all.some((t) => t.k === "tsumi" || t.name === "つみかさね"), "1. no つみかさね tile on つみあげる, neither in まだ nor in 完了", all.map((t) => t.k + ":" + t.name));
   const corner = await p.evaluate(() => ({ cat: document.querySelectorAll("#homeTiles svg.neko").length, words: /ブロックが積みあがります/.test(document.getElementById("homeTiles").innerText) }));
   ok(!corner.cat && !corner.words, "1. no つみねこ in a tile's corner, no 「記録すると、ブロックが積みあがります」", corner);
-  ok(mainOf(todo.map((t) => t.k)).join(",") === "todo,journal,study,routine,diet,move,okane" && done.map((t) => t.k).join(",") === "h4sleep" && !all.some((t) => t.k === "goal"),
-    "2. an order, a hidden list and today's opened tiles naming it: the others in their order, 目標 (hidden) hidden, 睡眠 (opened today) in 完了", { todo: todo.map((t) => t.k), done: done.map((t) => t.k) });
+  ok(mainOf(todo.map((t) => t.k)).join(",") === "todo,routine,diet,move,okane" && done.map((t) => t.k).join(",") === "journal" && !all.some((t) => t.k === "goal"),
+    "2. an order, a hidden list and today's opened tiles naming it: the others in their order, 勉強 (hidden) hidden, 目標 on つみかさね's page, 日記 (opened today) in 完了", { todo: todo.map((t) => t.k), done: done.map((t) => t.k) });
   ok(!(await p.$("#homeTiles > .tile.h5-fold")), "2. a fold list naming it alone: none folded");
   const dock = await p.evaluate(() => [...document.querySelectorAll("#h2Dock [data-dock]")].map((x) => x.dataset.dock + ":" + x.textContent.trim()));
-  ok(dock.some((x) => x.startsWith("goal:")) && !dock.some((x) => x.startsWith("tsumi:") || x.includes("つみかさね")), "2. ほかのページ (the hidden tiles' pages): 目標's, not つみかさね's", dock);
+  ok(dock.some((x) => x.startsWith("study:")) && !dock.some((x) => x.startsWith("tsumi:") || x.startsWith("goal:") || x.includes("つみかさね")), "2. ほかのページ (the hidden tiles' pages): 勉強's, not つみかさね's nor (its tile there now) 目標's", dock);
   const kept = (await ls(p, "settings")).find((x) => x.id === "home");
   ok(JSON.stringify(kept?.order) === JSON.stringify(HOME.order) && JSON.stringify(kept?.hidden) === JSON.stringify(HOME.hidden) && JSON.stringify(kept?.fold) === JSON.stringify(HOME.fold), "2. the saved order, hidden list and fold list left as they were", kept);
   ok(!(await wide(p)), "no sideways scroll");
@@ -81,8 +81,8 @@ async function device(b, hm) {
   const q = await device(b, "14:15");
   await seed(q, { meals: MEALS }, "home"); await wait(q, 1200);
   const fresh = await allTiles(q);
-  ok(fresh.length > 5 && !fresh.includes("tsumi") && mainOf(fresh).join(",") === "todo,journal,study,routine,diet,move,okane,goal" && !fresh.includes("weather"),
-    "6. nothing saved: the app's order without it (家計簿 left without a partner before バイト: 目標 up beside it; 天気 on つみかさね's page)", fresh);
+  ok(fresh.length > 5 && !fresh.includes("tsumi") && mainOf(fresh).join(",") === "todo,journal,study,routine,diet,move,okane" && !fresh.includes("weather"),
+    "6. nothing saved: the app's order without it (天気 and 目標 on つみかさね's page)", fresh);
   ok(!(await wide(q)) && !q.errs.length && !q.real.length, "no sideways scroll, no page errors there, the real notification server never asked", { errs: q.errs, real: q.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

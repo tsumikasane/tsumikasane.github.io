@@ -185,7 +185,7 @@ async function device(b, o = {}) {
   l = await list(p, NAMES);
   ok(l.sec["ギターで1曲弾く"] === "進行中" && !l.page, "12. under 進行中 still", l.sec);
 
-  // 13. つみあげる's 目標 tile with only the one put on hold before: its 期限, never 保留中
+  // 13. 目標's tile (on つみかさね's page since 2026-12-22) with only the one put on hold before: its 期限, never 保留中
   await seed(p, { goals: [G3] }, "home"); await wait(p, 800);
   await toTile(p, "goal");
   const tile = await txt(p, '.tile[data-tile="goal"]');

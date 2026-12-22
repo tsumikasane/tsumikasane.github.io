@@ -16,7 +16,7 @@ let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const J = JSON.stringify, wait = (p, ms) => p.waitForTimeout(ms);
 const DAY = "2026-12-09", T = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
-const KEYS = ["weather", "h3line", "h4memo", "h5links"], NAMES = ["天気", "きょうのタイムライン", "メモ", "リンク"], ALWAYS = ["tomorrow", "prep", "missed", "h5yday"];
+const KEYS = ["weather", "h3line", "h4memo", "h5links", "goal"], NAMES = ["天気", "きょうのタイムライン", "メモ", "リンク", "目標"], ALWAYS = ["tomorrow", "prep", "missed", "h5yday"];
 const ONE = { journal: [{ id: "2026-12-08", date: "2026-12-08", text: "書いた" }] };
 async function device(b, data = {}, o = {}, hash = "home", when = new Date(T(DAY, "14:15"))) {
   const p = await phone(b, when, { deviceScaleFactor: 1, ...o });
@@ -34,7 +34,7 @@ async function device(b, data = {}, o = {}, hash = "home", when = new Date(T(DAY
   return p;
 }
 const tab = (p, k) => p.click(`.menu button[data-tab="${k}"]`).then(() => wait(p, 900));
-const onTs = (p) => p.$$eval("#tsTiles > .tile", (l) => l.map((t) => t.dataset.tile).slice(-4).join());
+const onTs = (p) => p.$$eval("#tsTiles > .tile", (l) => l.map((t) => t.dataset.tile).slice(-5).join());
 // the gear's つみあげるのタイル: the tiles' rows, the sets' words; a set pressed, つみあげる's tiles then
 async function gear(p) {
   await p.click("#homeSettings"); await wait(p, 700);
@@ -59,8 +59,8 @@ const empty = (p) => p.evaluate(() => {
   // ---- 1–3. つみあげる: the four on neither part, not in the gear's list; タイルの見本's words
   const p = await device(b, ONE);
   const all = await allTiles(p), gr = await gear(p);
-  ok(all.length >= 5 && KEYS.every((k) => !all.includes(k)), "1. つみあげる: 天気・きょうのタイムライン・メモ・リンク on neither まだ nor 完了", all);
-  ok(gr.keys.length >= 5 && gr.keys.includes("todo") && gr.keys.includes("okane") && KEYS.every((k) => !gr.keys.includes(k)) && !gr.named.length, "2. the gear's つみあげるのタイル: none of the four", gr);
+  ok(all.length >= 5 && KEYS.every((k) => !all.includes(k)), "1. つみあげる: 天気・きょうのタイムライン・メモ・リンク・目標 on neither まだ nor 完了", all);
+  ok(gr.keys.length >= 5 && gr.keys.includes("todo") && gr.keys.includes("okane") && KEYS.every((k) => !gr.keys.includes(k)) && !gr.named.length, "2. the gear's つみあげるのタイル: none of the five", gr);
   ok(J(gr.sets) === J(["シンプルToDo", "ToDoとお金ToDo・お金", "記録をしっかりToDo・日記・勉強・ダイエット・きょうの運動・ルーティーン・お金・睡眠", "ぜんぶすべてのタイルを出す"]), "3. タイルの見本: シンプル ToDo, ToDoとお金 ToDo・お金 (予定とToDo before 2026-12-19) (天気 and きょうのタイムライン gone from their words; お金 since 2026-12-10)", gr.sets);
   await shut(p);
 
@@ -70,20 +70,20 @@ const empty = (p) => p.evaluate(() => {
   const plan = await set(p, "plan");
   ok(plan.includes("todo") && plan.every((k) => ["todo", "okane", ...ALWAYS].includes(k)), "5. ToDoとお金 (予定とToDo before 2026-12-19): ToDo and お金", plan);
   const every = await set(p, "all");
-  ok(every.length >= 8 && every.includes("todo") && every.includes("okane") && every.includes("h4sleep") && KEYS.every((k) => !every.includes(k)), "6. ぜんぶ: every tile back, the four not among them", every);
+  ok(every.length >= 8 && every.includes("todo") && every.includes("okane") && every.includes("h4sleep") && KEYS.every((k) => !every.includes(k)), "6. ぜんぶ: every tile back, the five not among them", every);
   await tab(p, "tsumi");
   ok(await onTs(p) === KEYS.join(), "6. on つみかさね's page still", await onTs(p));
   ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // ---- 7. their keys kept from before (first in the saved order, hidden, sizes, folded, in 完了): passed over
-  const KEEP = [{ id: "home", order: ["weather", "h4memo", "todo", "h3line", "h5links", "h3spend", "h4sleep"], hidden: ["h4memo", "h3line"], size: { weather: "wide", h5links: "wide" }, fold: ["h5links"], updatedAt: T(DAY, "09:00") },
-    { id: "homeDone", day: DAY, keys: ["weather", "h3line", "h4memo"], updatedAt: T(DAY, "09:30") }];
+  const KEEP = [{ id: "home", order: ["weather", "h4memo", "goal", "todo", "h3line", "h5links", "h3spend", "h4sleep"], hidden: ["h4memo", "h3line", "goal"], size: { weather: "wide", h5links: "wide" }, fold: ["h5links"], updatedAt: T(DAY, "09:00") },
+    { id: "homeDone", day: DAY, keys: ["weather", "h3line", "h4memo", "goal"], updatedAt: T(DAY, "09:30") }];
   const q = await device(b, { ...ONE, settings: KEEP });
   const qa = await allTiles(q), qg = (await gear(q)).keys.filter((k) => !ALWAYS.includes(k)), ix = (k) => qg.indexOf(k); // (the gear's list: those that come when they have something to say first, then the saved order)
   await shut(q);
   ok(qa.length >= 5 && qa[0] === "todo" && qa.includes("okane") && ix("todo") === 0 && ix("okane") > 0 && ix("okane") < ix("h4sleep") && KEYS.every((k) => !qa.includes(k) && !qg.includes(k)), "7. kept from before: passed over, つみあげる as before (ToDo first, the saved order kept: お金 in 予算の残り's place, before 睡眠, in the gear's list)", { qa, qg });
   await tab(q, "tsumi");
-  ok(await onTs(q) === KEYS.join(), "7. the four on つみかさね's page", await onTs(q));
+  ok(await onTs(q) === KEYS.join(), "7. the five on つみかさね's page", await onTs(q));
   ok(!q.errs.length && !q.real.length, "no page errors there, the real notification server never asked", { errs: q.errs, real: q.real });
 
   // ---- 8–10. no records at all: 同期する・読み込む on つみかさね's page, under the stairs, over the tiles; ファイルから読み込む:

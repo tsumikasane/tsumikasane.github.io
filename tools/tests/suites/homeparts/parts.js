@@ -8,8 +8,8 @@ const part = async (p, w) => {
 const partNow = (p) => p.evaluate(() => document.querySelector('#homeParts [aria-pressed="true"]')?.dataset.part || "todo");
 // the part with the tile k showing (the one showing first, then まだ, then 完了), or null
 // (天気・きょうのタイムライン・メモ・リンク: on つみかさね's page since the user's call, 2026-12-09: looked for there, つみかさね's
-// page shown, "tsumi" for the part)
-const MOVED = ["weather", "h3line", "h4memo", "h5links"];
+// page shown, "tsumi" for the part; 目標 since 2026-12-22)
+const MOVED = ["weather", "h3line", "h4memo", "h5links", "goal"];
 async function toTile(p, k) {
   if (MOVED.includes(k)) {
     if ((await p.evaluate(() => document.documentElement.dataset.tab)) !== "tsumi") { await p.click('.menu button[data-tab="tsumi"]'); await p.waitForTimeout(800); }

@@ -14,7 +14,7 @@ const today = "2026-12-09", T = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
 const WORDS = "記録すると、2026年の合計がここに出ます";
 const MEALS = [{ id: "m1", date: today, slot: "朝食", text: "パンとたまご", createdAt: T(today, "08:00") }];
 const JOURNAL = [{ id: "2026-12-07", date: "2026-12-07", text: "よく歩いた", createdAt: T("2026-12-07", "21:00") }];
-const ORDER = "h3recs,tssum,h5since,h3streak,h3time,weather,h3line,h4memo,h5links"; // (h5month, 今月のまとめ: added 2026-12-09, tsumimonth; tssum, まとめ: 今週・今月・ことしのまとめ in one, 2026-12-10, tsumisum; h3time, the year's ring: from つみあげる, the same day, tsumiyearring; 天気・きょうのタイムライン・メモ・リンク: from つみあげる, 2026-12-09, tsumimoved)
+const ORDER = "h3recs,tssum,h5since,h3streak,h3time,weather,h3line,h4memo,h5links,goal"; // (h5month, 今月のまとめ: added 2026-12-09, tsumimonth; tssum, まとめ: 今週・今月・ことしのまとめ in one, 2026-12-10, tsumisum; h3time, the year's ring: from つみあげる, the same day, tsumiyearring; 天気・きょうのタイムライン・メモ・リンク: from つみあげる, 2026-12-09, tsumimoved)
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
 async function device(b, opts = {}) {

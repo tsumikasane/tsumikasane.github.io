@@ -50,6 +50,7 @@ const MOVES = (items) => items.filter((x) => x === "前へ" || x === "後ろへ"
 
   // 2. an order made before: kept, the tiles in it
   const REV = [...vis].reverse();
+  if (REV[0] === "h4sleep") REV.push(REV.shift()); // (half a row: last, not alone over a whole one, where the next half would come up beside it; 目標 was beside it till 2026-12-22)
   const q = await device(b, { settings: [{ id: "home", order: REV, updatedAt: Date.parse(`${DAY}T09:00:00+09:00`) }] });
   let now = await tiles(q);
   ok(J(now) === J(REV) && J(await order(q)) === J(REV), "2. an order made before: kept, the tiles in it", { now, order: await order(q) });

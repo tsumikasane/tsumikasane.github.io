@@ -6,7 +6,8 @@
 // come under it, the one over on the band alone (案C since the user's call, 2026-12-10: tsumilinec), its head opening the
 // calendar at today; メモ written, kept, put right (the caret after what is written), let be (やめる) and taken
 // away; リンク put in by ＋ and by Enter (the list there at once), taken away by ×, the form shut by キャンセル. Dark and 320
-// wide: as they are, no sideways scroll. No errors; the real notification server never asked (the records made up)
+// wide: as they are, no sideways scroll. And 目標, moved there on 2026-12-22 (「つみあげるページの目標タイルをつみかさねページに移して」),
+// last: the days left to the goal due soonest, its next step checked there, its head opening 目標's page. No errors; the real notification server never asked (the records made up)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const W = require("../weather2/data");
@@ -18,8 +19,8 @@ const flat = (s) => (s ?? "").replace(/[\s  ]+/g, "");
 // plan over, on the band alone). (The minutes to it, 「あと45分」, taken out at the user's call, 2026-12-17, tools/REMOVED.md)
 const LINE = "きょうのタイムライン15:00テストのToDo612182418:30夜の予定〜20:00";
 const DAY = "2026-12-09", T = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
-const ORDER = "h3recs,tssum,h5since,h3streak,h3time,weather,h3line,h4memo,h5links"; // (tssum, まとめ: 今週・今月・ことしのまとめ in one, 2026-12-10, tsumisum)
-const MOVED = [["weather", "天気"], ["h3line", "きょうのタイムライン"], ["h4memo", "メモ"], ["h5links", "リンク"]];
+const ORDER = "h3recs,tssum,h5since,h3streak,h3time,weather,h3line,h4memo,h5links,goal"; // (goal, 目標: 2026-12-22) (tssum, まとめ: 今週・今月・ことしのまとめ in one, 2026-12-10, tsumisum)
+const MOVED = [["weather", "天気"], ["h3line", "きょうのタイムライン"], ["h4memo", "メモ"], ["h5links", "リンク"], ["goal", "目標"]];
 // two plans today (one over), a ToDo at 15:00, a record (no つみかさね's empty card)
 const DATA = {
   events: [{ id: "e1", date: DAY, title: "テストの予定", time: "10:00", endTime: "11:00", createdAt: T("2026-12-01", "09:00") }, { id: "e2", date: DAY, title: "夜の予定", time: "18:30", endTime: "20:00", createdAt: T("2026-12-01", "09:00") }],
@@ -59,9 +60,9 @@ const placed = (g) => !!g && g.order === ORDER && g.tiles.every((t, i) => t && t
   // open their pages (buttons), メモ's and リンク's don't (as on つみあげる)
   const p = await device(b, new Date(T(DAY, "14:15")), DATA);
   const g = await look(p);
-  ok(g.tab === "tsumi" && g.order === ORDER, "1. つみかさね's tiles: 天気・きょうのタイムライン・メモ・リンク under the year's ring, in that order", g.order);
+  ok(g.tab === "tsumi" && g.order === ORDER, "1. つみかさね's tiles: 天気・きょうのタイムライン・メモ・リンク・目標 under the year's ring, in that order", g.order);
   ok(placed(g), "2. each a whole row as きょうの記録 is, its name as on つみあげる", g.tiles);
-  ok(g.tiles[0]?.button && g.tiles[1]?.button && !g.tiles[2]?.button && !g.tiles[3]?.button, "3. 天気's and きょうのタイムライン's heads open their pages; メモ's and リンク's are names alone", g.tiles.map((t) => t && t.button));
+  ok(g.tiles[0]?.button && g.tiles[1]?.button && !g.tiles[2]?.button && !g.tiles[3]?.button && g.tiles[4]?.button, "3. 天気's, きょうのタイムライン's and 目標's heads open their pages; メモ's and リンク's are names alone", g.tiles.map((t) => t && t.button));
 
   // ---- 4–5. きょうのタイムライン (案C since 2026-12-10, tsumilinec): the ToDo next, big, the minutes to it; the plan to come
   // under it; the one over faded on the band alone; its head opening the calendar at today
@@ -138,6 +139,20 @@ const placed = (g) => !!g && g.order === ORDER && g.tiles.every((t, i) => t && t
   const ng = await look(n);
   ok(placed(ng) && ng.tiles.every((t) => t.right <= 320), "19. 320 wide: as they are, within the page, no sideways scroll", ng);
   ok(!n.errs.length && !n.real.length, "no page errors there, the real notification server never asked", { errs: n.errs, real: n.real });
+
+  // ---- 20–22. 目標 (2026-12-22): the goal due soonest, its days left and its next step, checked on the tile; its head
+  const cell = (t, d) => ({ t, ...(d ? { d: true, at: T("2026-12-05", "09:00") } : {}) });
+  const GOALS = [{ id: "g1", title: "例の目標A", deadline: "2026-12-19", criterion: "例の基準", depth: 1, mandala: [cell("例のマス1", 1), cell("例のマス2"), cell("例のマス3")], done: false, createdAt: T("2026-12-01", "09:00") },
+    { id: "g2", title: "例の目標B", deadline: "2027-03-31", criterion: "例の基準", depth: 1, mandala: [cell("例のマス4")], done: false, createdAt: T("2026-12-01", "09:00") }];
+  const go = await device(b, new Date(T(DAY, "14:15")), { ...DATA, goals: GOALS });
+  const gt = await tileTxt(go, "goal");
+  ok(gt === "目標10日「例の目標A」の期限まで例のマス2次の一歩・例の目標A", "20. 目標: the days left to the goal due soonest, and its next step", gt);
+  await go.click('#tsTiles .tile[data-tile="goal"] .gl-tile .rt-row'); await wait(go, 700);
+  const cells = await go.evaluate((P) => JSON.parse(localStorage.getItem(P + "goals")).find((x) => x.id === "g1").mandala.map((c) => !!c?.d), P);
+  ok(JSON.stringify(cells.slice(0, 3)) === "[true,true,false]" && (await tileTxt(go, "goal")).includes("例のマス3次の一歩"), "21. the step pressed: done, the next one on the tile", { cells, t: await tileTxt(go, "goal") });
+  await go.click('#tsTiles .tile[data-tile="goal"] .tile-head'); await wait(go, 900);
+  ok((await go.evaluate(() => document.documentElement.dataset.tab)) === "goal", "22. its head: 目標's page");
+  ok(!go.errs.length && !go.real.length, "no page errors there, the real notification server never asked", { errs: go.errs, real: go.real });
 
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

@@ -121,7 +121,7 @@ async function wipe(p) {
   ok(!(await st(p)).open && typeof (await flag(p))?.done === "number", "7. a device in use: no setup");
   await wipe(p);
   s = await st(p);
-  ok(s.open && s.title === "つみかさねへようこそ" && s.say === "すべてのデータを削除しました。" && s.quiet && !s.toast && (await flag(p)) === null && !(await ids(p, "todos")).length, "7. すべてのデータを削除: the setup as on a first launch, saying what was done", s);
+  ok(s.open && s.title === "つみかさねへようこそ" && s.say === "すべてのデータを削除しました。" && s.quiet && !s.toast && J(await flag(p)) === J({ step: "hello" }) && !(await ids(p, "todos")).length, "7. すべてのデータを削除: the setup as on a first launch, saying what was done", s);
   // signed in to 同期
   p = await dev();
   await p.goto(URL0);

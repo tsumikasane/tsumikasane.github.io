@@ -58,6 +58,7 @@ async function gear(p) {
 
   // 2. an order made before: the tiles in it; kept after every menu opened and shut
   const REV = [...vis].reverse();
+  if (REV[0] === "h4sleep") REV.push(REV.shift()); // (half a row: last, not alone over a whole one, where the next half would come up beside it; 目標 was beside it till 2026-12-22)
   const q = await device(b, { settings: [{ id: "home", order: REV, updatedAt: Date.parse(`${DAY}T09:00:00+09:00`) }] });
   ok(J(await tiles(q)) === J(REV) && J(await order(q)) === J(REV), "2. an order made before: the tiles in it", { now: await tiles(q), order: await order(q) });
   for (const k of REV.slice(1)) { const m = await held(q, k); ok(!m.items.includes("いちばん前へ"), `2. ${k} (not first) held down: no いちばん前へ`, m.items); await shut(q); }

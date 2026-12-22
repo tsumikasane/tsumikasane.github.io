@@ -14,7 +14,7 @@ const J = JSON.stringify;
 const wait = (p, ms) => p.waitForTimeout(ms);
 const DAY = "2026-11-14";
 const USES = { journal: 5, todo: 3 }; // (what this device counted before)
-const HEADS = ["つみあげるのタイル", "タイルの出し方", "タイルの見本", "天気"];
+const HEADS = ["つみあげるのタイル", "タイルの出し方", "タイルの見本"]; // (天気's places: in 天気's own settings since 2026-12-19)
 const GONE = /よく使う順|この端末でよく押すタイル|押した回数/;
 async function device(b, data = {}, o = {}) {
   const p = await phone(b, at("10:00", DAY), { deviceScaleFactor: 1, ...o });
@@ -51,11 +51,11 @@ async function press(p, k) {
 (async () => {
   const b = await chromium.launch();
 
-  // 1. the gear's sheet: no よく使う順 and nothing of it; タイルの見本 then 天気; the tiles' list there
+  // 1. the gear's sheet: no よく使う順 and nothing of it; タイルの見本 last; the tiles' list there
   const p = await device(b);
   let g = await gear(p);
   ok(J(g.heads) === J(HEADS) && !GONE.test(g.text) && !g.text.includes("タイルを、よく使う順に並べる") && !g.els.length, "1. the gear's sheet: no よく使う順 (nor タイルを、よく使う順に並べる, nor the counts under it)", { heads: g.heads, els: g.els });
-  ok(g.after === "H3:天気" && g.list.length >= 5, "1. 天気 right after タイルの見本's group; the tiles' list there", { after: g.after, list: g.list.length });
+  ok(g.after === null && g.list.length >= 5, "1. nothing after タイルの見本's group; the tiles' list there", { after: g.after, list: g.list.length });
   ok(g.side <= 0, "1. no sideways scroll", g.side);
   const DEF = g.list;
   await shut(p);

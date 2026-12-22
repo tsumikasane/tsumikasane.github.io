@@ -39,7 +39,7 @@ async function look(p) {
       side: Math.max(document.documentElement.scrollWidth - innerWidth, sh ? sh.scrollWidth - sh.clientWidth : 0) };
   }, GONE);
 }
-const bare = (s) => !!s && s.head === "つみあげるのタイル" && s.rows > 10 && s.after === "h2Set" && s.h2 === "タイルの出し方" && !s.words.length
+const bare = (s) => !!s && s.head === "つみあげるのタイル" && s.rows >= 8 && s.after === "h2Set" && s.h2 === "タイルの出し方" && !s.words.length
   && s.gap >= 20 && s.gap <= 28 && Math.abs(s.gap - s.gap5) <= 1;
 const home = (p) => p.evaluate((P) => JSON.parse(localStorage.getItem(P + "settings") || "[]").find((x) => x.id === "home") || {}, P);
 const gear = async (p) => { await p.click("#homeSettings"); await wait(p, 700); await p.locator("#tileList").scrollIntoViewIfNeeded(); await wait(p, 300); };

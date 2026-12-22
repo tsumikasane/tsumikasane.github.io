@@ -69,16 +69,16 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no page erro
   const s1 = await look(p);
   ok(bare(s1, ["sec-head"]), "1. 完了 with none yet: no tile, no card (no 「きょう完了したタイルは、…」), the grid hidden, nothing under the page's head", s1);
 
-  // ---- 2. a tile opened (目標's head, to 目標, and back; きょうのタイムライン's, to カレンダー, till it went to つみかさね's page,
-  // 2026-12-09): in 完了, the grid back, no card; not in まだ
+  // ---- 2. a tile opened (日記's head, to 日記, and back; 目標's till it went to つみかさね's page, 2026-12-22, きょうのタイムライン's
+  // till 2026-12-09): in 完了, the grid back, no card; not in まだ
   await part(p, "todo");
-  await p.click('#homeTiles > .tile[data-tile="goal"] .tile-head'); await wait(p, 700);
+  await p.click('#homeTiles > .tile[data-tile="journal"] .tile-head'); await wait(p, 700);
   const cal = await p.evaluate(() => document.documentElement.dataset.tab);
   await p.click('.menu button[data-tab="home"]'); await wait(p, 2600);
   const t2 = await look(p);
   await part(p, "done");
   const d2 = await look(p);
-  ok(cal === "goal" && !t2.tiles.includes("goal") && t2.tiles.length === todo.tiles.length - 1 && J(d2.tiles) === '["goal"]' && d2.shows && !d2.hidden && d2.card === null && !d2.words && d2.side <= 0,
+  ok(cal === "journal" && !t2.tiles.includes("journal") && t2.tiles.length === todo.tiles.length - 1 && J(d2.tiles) === '["journal"]' && d2.shows && !d2.hidden && d2.card === null && !d2.words && d2.side <= 0,
     "2. a tile opened: in 完了, the grid back, no card (as before)", { cal, todo: t2.tiles, done: d2 });
   await part(p, "todo");
   clean(p, "1–2");
