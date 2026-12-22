@@ -14,6 +14,86 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <style>
+/* ---------- 骨組みの画面 (skeleton screen, the user's call, 2026-12-22: 「つみかさねアプリにskeleton screenを実装して」) ----------
+   What shows while the app is still being read in and drawn, where the screen was empty: the page to come as grey bones
+   on its cards, a light passing over them, until the page itself is there (index.html's first lines, and the script at
+   骨組みの画面). These few rules come before the app's own style, which is long and follows the bones in the body, so the
+   bones are up before it has come: their colours are therefore written here again (--sk-bg as --bg, --sk-card as
+   --surface). */
+:root { --sk-bg: #f2f2f7; --sk-card: #ffffff; --sk-bone: rgba(118, 118, 128, .15); --sk-light: rgba(255, 255, 255, .65); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --sk-bg: #000000; --sk-card: #1c1c1e; --sk-bone: rgba(118, 118, 128, .3); --sk-light: rgba(255, 255, 255, .09); }
+}
+:root[data-theme="dark"] { --sk-bg: #000000; --sk-card: #1c1c1e; --sk-bone: rgba(118, 118, 128, .3); --sk-light: rgba(255, 255, 255, .09); }
+.skel { position: fixed; inset: 0; z-index: 35; overflow: hidden; background: var(--sk-bg); pointer-events: none; }
+/* the bones as this device last saw the page: its cards (b) and what is on them (i), each kind one shape cut out of a
+   sheet of its colour; first the page's, then those fixed at the screen's foot, measured from there */
+.sk-own { position: absolute; inset: 0; }
+.sk-own + .sk-own { top: auto; height: 200px; }
+.skel.def .sk-own, .skel:not(.def) .sk-def { display: none; }
+.sk-own u, .sk-own b, .sk-own i { position: absolute; inset: 0; }
+.sk-own b { background: var(--sk-card); }
+.sk-own + .sk-own u { filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .14)); } /* (the bars and the ＋, over the page's cards) */
+.sk-own i { overflow: hidden; background: var(--sk-bone); }
+/* and any page's, where it hasn't seen it yet (or not at this width) */
+.sk-def { position: absolute; inset: 0; display: grid; align-content: start; grid-auto-rows: max-content; gap: 12px; padding: calc(env(safe-area-inset-top, 0px) + 48px) 16px 0; }
+.sk-def > div { position: relative; overflow: hidden; display: grid; gap: 14px; padding: 18px 16px 20px; border-radius: 22px; background: var(--sk-card); }
+.sk-def i { height: 13px; border-radius: 7px; background: var(--sk-bone); }
+.sk-def > i { width: 36px; height: 36px; margin-bottom: 12px; border-radius: 10px; }
+.sk-def > div > i:first-child { width: 34%; height: 15px; margin-bottom: 4px; }
+.sk-def > div > i:nth-child(2) { width: 82%; }
+.sk-def > div > i:nth-child(3) { width: 61%; }
+.sk-def > .sk-tabs { position: absolute; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom, 0px)); display: flex; justify-content: space-around; align-items: center; box-sizing: border-box; height: 62px; max-width: 440px; margin: 0 auto; padding: 0; border-radius: 31px; }
+.sk-def > .sk-tabs > i:nth-child(n) { width: 26px; height: 26px; margin: 0; border-radius: 8px; }
+@media (min-width: 768px) {
+  .sk-def { padding-left: 304px; padding-right: 32px; }
+  .sk-def > .sk-tabs { top: max(12px, env(safe-area-inset-top, 0px)); bottom: 12px; right: auto; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 18px; width: 260px; height: auto; margin: 0; padding: 64px 18px; border-radius: 26px; }
+}
+/* the light: a band moved by the compositor alone, so it goes on while the script is read (the page can do nothing else
+   then) */
+.sk-own i::after, .sk-def > div::after, .sk-box::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, transparent, var(--sk-light) 50%, transparent); transform: translateX(-100%); animation: sk-light 1.5s ease-in-out infinite; }
+@keyframes sk-light { 60%, 100% { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .sk-own i::after, .sk-def > div::after, .sk-box::after { content: none; } }
+/* (letters nobody sees: Safari shows nothing of a page being read before it has more than 200 of them) */
+.sk-ink { position: absolute; left: 0; top: 0; width: 100%; margin: 0; font-size: 1px; line-height: 1; color: transparent; }
+</style>
+</head>
+<body>
+<!-- 骨組みの画面 (skeleton screen: the style above): up from here until the page is drawn (skAway, at the end of the script).
+     Which page is to open is read from its address, as boot does; its bones as last seen here (skKeep) are cut out of the
+     sheets of colour (b its cards, i what is on them: x, y, width, height and corner of each), the first ones of the day
+     if the day is another. Gone too should the script fail. (Kept under 1,024 letters, and before the letters nobody
+     sees: Safari stops for a first look at the page ahead of a longer one, and would show the plain bones there) -->
+<div class="skel def" id="skel" aria-hidden="true">
+  <div class="sk-def"><i></i><div><i></i><i></i><i></i></div><div><i></i><i></i><i></i></div><div><i></i><i></i><i></i></div><div><i></i><i></i><i></i></div><div><i></i><i></i><i></i></div><div class="sk-tabs"><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="sk-own"><u><b class="k"></b></u><i class="k"></i></div><div class="sk-own"><u><b class="k"></b></u><i class="k"></i></div>
+  <script>(() => {
+const S = document.getElementById("skel"), at = location.hash.slice(1).split(":")[0];
+const page = /^(wea|re|ts|tr|cop|sy)/.test(at) ? "tsumi" : /^(wei|mea|wo)/.test(at) ? "diet" : /^(job|bo)/.test(at) ? "money" : at || "home";
+const put = () => {
+let D;
+try {
+const k = JSON.parse(localStorage["tsumikasane:skel:" + page]);
+if (k.w === innerWidth) D = k.d === new Date().toDateString() ? k.z : k.a || k.z;
+} catch {}
+S.classList.toggle("def", !D);
+D?.forEach((d, j) => {
+let p = "M0 0", i = 0;
+while (i < d.length) {
+const [x, y, w, h, r] = d.slice(i, i += 5), s = r + r, a = `a${r} ${r} 0 0 1 `;
+p += `M${x + r} ${y}h${w - s}${a + r} ${r}v${h - s}${a + -r} ${r}h${s - w}${a + -r} ${-r}v${s - h}${a + r} ${-r}z`;
+}
+S.querySelectorAll(".k")[j].style.clipPath = `path("${p}")`;
+});
+};
+put();
+addEventListener("resize", () => S.isConnected && put());
+addEventListener("error", () => S.remove());
+requestAnimationFrame(() => S.seen = 1);
+})()</script>
+  <p class="sk-ink">・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・・</p>
+</div>
+<style>
 /* Design follows Apple's Human Interface Guidelines, iPhone first. Where they disagree with the Digital Agency (DADS) rules
    this app followed before, HIG wins (the user's call); what both ask for stays: text at 4.5:1, marks and field edges at
    3:1, 44 × 44px targets. */
@@ -677,6 +757,16 @@ ul.list li.more-done .link-btn { width: 100%; }
   ul.list > li:has(> .chip, > .datecell, > .num, > .amount) > .del { margin-inline-start: auto; }
 }
 .empty { display: block; padding: var(--space-3) var(--space-2); text-align: center; color: var(--muted); }
+/* 骨組みの画面, inside a page (skeleton screen, the user's call, 2026-12-22; its colours and light: the few rules at this
+   file's top): what is still on its way stands there as it will be, a bar in place of its words and a square of its marks */
+.sk-box { position: relative; overflow: hidden; }
+.sk-box * { min-width: 0; } /* (a bar no wider than a narrow phone's card) */
+.sk-box .wx-icon { flex: none; }
+.group-head:has(+ .sk-box) { position: relative; z-index: 1; } /* (over the card it meets, as over the real one) */
+.sk { display: inline-block; max-width: 100%; height: .72em; border-radius: .36em; background: var(--sk-bone); }
+.sk.sq { display: block; border-radius: 24%; }
+.tile.sk-box > .tile-head { z-index: 1; } /* (its name over the light) */
+.ts-album.sk-box > .sk { height: auto; aspect-ratio: 1; border-radius: 10px; }
 .phrase { display: inline-block; }  /* a sentence kept whole, so the line breaks between sentences */
 /* a 期限 in parts (4 日過ぎています, 10/27（火）, a repeat), a narrow row breaking between them. The ・ before each part is
    its own, a whole em with the dot in its middle as in running text, and sits in a margin the line cuts off, so a part
@@ -1906,7 +1996,7 @@ ul.list > li.wo-edit-move { display: grid; grid-template-columns: auto minmax(0,
 .wx-temp { font-weight: 600; }
 .wx-rain { color: var(--muted); font-size: var(--t-sub); }
 .wx-note { margin: 2px 0 0; font-size: var(--t-sub); line-height: 1.35; }
-.wx-ask { align-self: flex-start; margin-top: 4px; }
+.wx-ask { position: relative; align-self: flex-start; margin-top: 4px; } /* (over the head's reach, the whole tile: もう一度 opened 天気's page instead, 2026-12-22) */
 /* 1週間の天気予報 (2026-11-12): the 7 days from today, a column each, under the day's weather */
 .wx-week { list-style: none; margin: 10px 0 0; padding: 8px 0 0; border-top: .5px solid var(--separator); display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; font-variant-numeric: tabular-nums; }
 .wx-week li { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; text-align: center; }
@@ -7064,8 +7154,6 @@ dialog.ob-tour::backdrop { background: transparent; }
 @media (min-width: 768px) { .ob-resume { bottom: calc(max(var(--space-2), env(safe-area-inset-bottom, 0px)) + var(--pagebar) + 80px); } }
 @media (prefers-reduced-motion: reduce) { .ob-hole { transition: none; } }
 </style>
-</head>
-<body>
 
 <!-- icons: chevrons, close and plus come from the Digital Agency's example components (MIT); minus and the gear are drawn to match;
      the tab and record icons are drawn for this app in the filled style HIG asks for in tab bars (SF Symbols may only
@@ -11517,6 +11605,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (key === "copies") draw(renderCopies);
     if (key === "sync") draw(renderSync);
     moPage(key); // (動き: its cards rise in, its charts are drawn)
+    skSoon(); // (骨組みの画面: measured once it stands still)
   }
   $("backBtn").addEventListener("click", () => { const up = parentOf(tab); if (up) showTab(up); });
   // a swipe in from the screen's left edge, rightwards, goes back as on iPhone (the user's call: the home-screen app has no
@@ -21924,7 +22013,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     // call, 2026-12-07, tools/REMOVED.md)
     if (!wxPlace()) return tile("weather", null, null, wxError || null, ask("天気を出す"));
     const w0 = wxDay(todayKey);
-    if (!w0) { wxFetch(); return tile("weather", null, null, wxError || "天気を調べています…", wxError ? el("button", { type: "button", class: "link-btn wx-ask", onclick: () => wxFetch(true) }, "もう一度") : null); }
+    // (still coming: its bones, 骨組みの画面; もう一度 shows them too)
+    if (!w0) { wxFetch(); return !wxError ? skWxTile() : tile("weather", null, null, wxError, el("button", { type: "button", class: "link-btn wx-ask", onclick: () => { wxError = ""; wxFetch(true); tsTilesRender(); } }, "もう一度")); }
     wxFetch(); // (an hour on, afresh)
     // (きょう その2 ⑧) from the evening's hour tomorrow's weather first, and the temperature now
     const tmr = homeTwo ? h2WxTomorrow() : null, w = tmr ? wxDay(tmr) : w0, now = homeTwo ? h2WxNow() : null;
@@ -25124,7 +25214,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月22日 17:32"; // 49cde4a9 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月22日 19:12"; // b1dfe668 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -25855,6 +25945,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (id) await soon(pushCall("DELETE", "/d/" + id).catch(() => {}));
     if (pushSupported()) await soon((async () => { const sub = await (await swReady()).pushManager.getSubscription(); await sub?.unsubscribe(); })().catch(() => {}));
     try { localStorage.setItem(WIPE_KEY, mark); } catch {}
+    skDrop(); // (骨組みの画面: up again before the rest goes, it shows none of the pages that were)
     location.reload();
   }
   // drawn before the page slides in, so it arrives whole
@@ -30099,10 +30190,12 @@ dialog.ob-tour::backdrop { background: transparent; }
   // one pressed shows its block
   let tsAlbumLoading = false;
   function renderTsumiAlbum() {
-    const box = $("tsumiAlbum");
-    if (!(tdPhotos && goalPhotos && photos)) {
+    const box = $("tsumiAlbum"), wait = !(tdPhotos && goalPhotos && photos);
+    box.classList.toggle("sk-box", wait);
+    if (wait) {
       if (!tsAlbumLoading) { tsAlbumLoading = true; Promise.all([tdPhotos || loadTdPhotos(), goalPhotos || loadGoalPhotos(), photos || loadPhotos()]).catch(() => {}).then(() => { tsAlbumLoading = false; renderTsumiGear(); }); }
-      setChildren(box, el("p", { class: "ts-album-none" }, "写真を読みこんでいます…")); return;
+      box.classList.add("ts-album");
+      setChildren(box, skSay("写真を読みこんでいます…"), [1, 2, 3].map(() => el("i", { class: "sk" }))); return; // (骨組みの画面)
     }
     const items = [];
     for (let i = tsumiShown.length - 1; i >= 0 && items.length < 60; i--) { const b = tsumiShown[i]; for (const p of tsPhotosOf(b)) if (items.length < 60) items.push({ b, p }); }
@@ -47972,12 +48065,19 @@ dialog.ob-tour::backdrop { background: transparent; }
     const body = $("calPanelBody"), place = wxPlace();
     $("wxMoreBox").hidden = false;
     wxMoreSync();
-    if (!place) { setChildren(body, el("p", { class: "group-foot td-panel-lead" }, wxBusy ? "現在地を調べています…" : wxError || "天気を出す場所を決めてください。下の「場所」から、現在地か、名前で探して決められます。")); return; }
+    // (still coming: the page's bones, 骨組みの画面, under its place and 更新)
+    const bones = (...top) => { setChildren(body, ...top, skWxPage()); if (wxSeven) wx7Arrange(body); };
+    if (!place) {
+      const p = el("p", { class: "group-foot td-panel-lead" }, wxBusy ? "現在地を調べています…" : wxError || "天気を出す場所を決めてください。下の「場所」から、現在地か、名前で探して決められます。");
+      if (wxBusy) bones(p); else setChildren(body, p);
+      return;
+    }
     const sel = wxSel && wxDay(wxSel) ? wxSel : todayKey, w = wxDay(sel), m = wxDayMore(sel), data = lsJson(WX_DATA);
+    if (!w && !wxBusy) wxFetch(); // (asked for before it is drawn, so the page says what came of it: with no network, that straight away)
     const head = el("p", { class: "wx-place-line" }, el("span", { class: "wx-pl" }, icon("place", 15), place.name || "現在地"), wxEight ? wx8PicBtn() : null, // (天気 その8 ②; その2 ⑨ 文字で送る taken out 2026-11-25)
       data && data.at ? el("span", {}, `${new Date(data.at).getHours()}:${pad(new Date(data.at).getMinutes())} に更新`) : null,
       el("button", { type: "button", class: "link-btn", disabled: wxBusy, onclick: () => { wxError = ""; wxFetch(true); renderWxPage(); } }, wxBusy ? "更新しています…" : "更新"));
-    if (!w) { setChildren(body, head, el("div", { class: "card empty" }, wxBusy ? "天気を調べています…" : wxError || "天気を調べています…")); if (!wxBusy) wxFetch(); return; }
+    if (!w) { if (wxBusy) bones(head, skSay("天気を調べています…")); else setChildren(body, head, el("div", { class: "card empty" }, wxError || "天気を調べています…")); return; }
     const now = new Date(), nowH = `${todayKey}T${pad(now.getHours())}:00`;
     // ③⑥⑦ the day
     const curH = sel === todayKey ? wxHours(nowH, 1)[0] : null, dayHs = wxHours(sel + "T00:00", 24).filter((x) => x.d === sel && x.h >= 9 && x.h <= 18);
@@ -48389,7 +48489,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (l.length < 2) return null;
     const kept = lsJson(LS_PREFIX + "wxPlacesData"), ok = kept && kept.key === wx3PlacesKey(l) && kept.day === todayKey && Array.isArray(kept.list);
     wx3PlacesFetch();
-    if (!ok) return [el("h3", { class: "group-head" }, "登録した場所のきょう"), el("div", { class: "card empty" }, wx3Busy ? "調べています…" : "天気を調べています…")];
+    if (!ok) return [el("h3", { class: "group-head" }, "登録した場所のきょう"), ...(wx3Busy ? [skWxPlaces(l), skSay("天気を調べています…")] : [el("div", { class: "card empty" }, "天気を調べています…")])];
     return [el("h3", { class: "group-head" }, "登録した場所のきょう"), el("ul", { class: "list card wx3-places" }, l.map((p, i) => {
       const x = kept.list[i] || {}, using = wxSame(p, place), ic = wxIconOf(x.code);
       return el("li", {}, el("button", { type: "button", class: "wx3-place", "aria-pressed": String(using), "aria-label": `${p.name}、${wx3Word(x.code)}、最高${x.hi}度、最低${x.lo}度、降水確率${x.rain}%${using ? "、いま使っている場所" : "。押すとこの場所にします"}`, onclick: () => { if (!using) wxUse(p); } },
@@ -48899,7 +48999,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const pick = el("select", { id: "wx6OtherSel", "aria-label": "見る場所", onchange: (ev) => { const p = l[Number(ev.target.value)]; if (p) { lsJsonPut(LS_PREFIX + "wxOtherPick", { lat: p.lat, lon: p.lon }); wx4Redraw(); } } },
       l.map((p, i) => el("option", { value: i, selected: wxSame(p, o) }, p.name)));
     const head = [el("h3", { class: "group-head" }, "ほかの場所の1週間"), el("form", { class: "add wx6-pick", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() }, recRow("場所", pick))];
-    if (!k || k.day !== todayKey || !Array.isArray(k.time)) return [...head, el("div", { class: "card empty" }, "天気を調べています…")];
+    if (!k || k.day !== todayKey || !Array.isArray(k.time)) return [...head, ...(wx4Jobs.wxOther && wx4Jobs.wxOther.busy ? [skWxWeek(), skSay("天気を調べています…")] : [el("div", { class: "card empty" }, "天気を調べています…")])];
     const n = (a, i) => (Array.isArray(a) && a[i] != null ? num(a[i]) : null);
     const rows = k.time.map((d, i) => ({ d, c: n(k.code, i), hi: n(k.hi, i), lo: n(k.lo, i), r: n(k.rain, i) })).filter((x) => x.d >= todayKey && x.c != null && x.hi != null && x.lo != null).slice(0, WX_DAYS);
     if (!rows.length) return null;
@@ -51415,7 +51515,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const box = $("dt4PhotoField"), p = dt4NewPhoto, sig = p ? p.id : dt4NewWait ? "wait" : "-";
     if (!box || box.dataset.sig === sig) return;
     box.dataset.sig = sig;
-    if (!p && dt4NewWait) { setChildren(box, el("span", { class: "muted small" }, "写真を読み込んでいます…")); return; }
+    if (!p && dt4NewWait) { setChildren(box, el("span", { class: "td-thumb dt4-new-thumb sk-box" }, skSay("写真を読み込んでいます…"))); return; } // (where the photo will be: 骨組みの画面)
     if (p) {
       setChildren(box, el("span", { class: "td-thumb dt4-new-thumb" }, el("img", { src: dt4Url(p), alt: "付ける写真" })),
         el("button", { type: "button", class: "link-btn", onclick: () => { dt4Forget(p); dt4NewPhoto = null; dt4PhotoField(); } }, "外す"));
@@ -60437,16 +60537,17 @@ dialog.ob-tour::backdrop { background: transparent; }
     const sec = $("sec-" + key);
     MO.sec = sec;
     if (!moOn() || !moShown(sec)) return;
-    const nav = document.documentElement.dataset.nav;
-    if (!nav) moEnter(sec); // (a push or a pop slides the page in already: a push's figures count up as it comes)
+    const nav = document.documentElement.dataset.nav, still = !nav && skUp();
+    if (!nav) moEnter(sec, still); // (a push or a pop slides the page in already: a push's figures count up as it comes)
     else if (nav === "push") for (const n of moFigs(sec)) if (moInView(n)) moCount(n, performance.now() + 160, 900, null, moFigKey(n));
-    moScan(sec);
+    moScan(sec, still);
     const top = parentOf(key) || key;
     if (MO.tab && MO.tab !== top) { const mi = document.querySelector(".menu button.on .mi"); if (mi) moAnim(mi, [{ transform: "scale(.72)" }, { transform: "none" }], { duration: 560, easing: MO_BOUNCE }); }
     MO.tab = top;
   }
   function moSheet() { if (typeof MO !== "undefined" && MO) { MO.sheet++; MO.flip = null; } }
-  function moEnter(root) {
+  // (still: out of the bones as the app opens, 骨組みの画面, where it stands: its figures alone count up, its charts are drawn)
+  function moEnter(root, still) {
     const H = innerHeight, kf = [{ opacity: 0, transform: "translateY(18px) scale(.985)" }, { opacity: 1, transform: "none" }];
     let i = 0;
     for (const b of root.querySelectorAll(MO_BLOCK)) {
@@ -60454,6 +60555,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       if ((up && root.contains(up)) || b.closest(".menu, .pagebar, dialog") || !b.getClientRects().length) continue;
       const r = b.getBoundingClientRect();
       if (r.bottom <= 0) continue;
+      if (r.top < H && still) { for (const n of moFigs(b)) moCount(n, performance.now() + 110, 900, null, moFigKey(n)); continue; }
       if (r.top < H) {
         const d = Math.min(i++, 10) * 45;
         MO.delay.set(b, d);
@@ -60473,13 +60575,13 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
 
   // ---- the charts, in a part of the page drawn anew (or the page shown) ----
-  function moScan(root) {
+  function moScan(root, still) {
     if (!moOn() || !root || root.nodeType !== 1 || !moShown(root)) return;
     for (const s of root.tagName.toLowerCase() === "svg" ? [root] : root.querySelectorAll("svg")) if (moIsChart(s)) moChart(s);
     const bars = root.matches('[style*="%"]') ? [root] : [];
     for (const x of root.querySelectorAll('[style*="%"]')) bars.push(x);
     if (bars.length) moBars(bars);
-    for (const g of root.matches(MO_GRID) ? [root, ...root.querySelectorAll(MO_GRID)] : root.querySelectorAll(MO_GRID)) if (moIsGrid(g)) moGrid(g);
+    for (const g of root.matches(MO_GRID) ? [root, ...root.querySelectorAll(MO_GRID)] : root.querySelectorAll(MO_GRID)) if (moIsGrid(g)) moGrid(g, still);
     for (const n of moFigs(root)) moFigure(n);
   }
   function moIsChart(s) {
@@ -60589,9 +60691,10 @@ dialog.ob-tour::backdrop { background: transparent; }
     const c = g.getAttribute("class") || "";
     return g.childElementCount >= 7 && /(?:grid|cal|heat|year|weeks|days|grass|months)(?:\s|$)/.test(c) && !g.closest(".menu, .pagebar");
   }
-  function moGrid(g) {
+  function moGrid(g, still) {
     if (!moShown(g)) return;
     const k = moKey(g, "grid");
+    if (still && moInView(g)) { MO.seen.set(k, moScope(g)); MO.at.set(k, -1e6); return; } // (out of the bones: there already)
     if (!moFirst(k, moScope(g))) return;
     const kids = [...g.children].filter((x) => x.getClientRects().length), n = kids.length;
     if (!n) return;
@@ -62066,6 +62169,163 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (deviceWiped === "all") obSay("すべてのデータを削除しました。", true); // (its toast being under the setup)
   }
 
+  // ---------- 骨組みの画面 (skeleton screen, the user's call, 2026-12-22: 「つみかさねアプリにskeleton screenを実装して」) ----------
+  // As the app opens, or is read in again (a new day, a newer version), its page shows as bones till it is drawn: they are
+  // up from the first lines of this file (the style, the few lines of script and the markup at its top). They are this
+  // device's own: each page a launch can open is measured as it is shown and as the app goes away, its cards and what
+  // stands on them (lines of words, icons, buttons, pictures), as places and sizes alone, no word or figure of a record.
+  // So they fit the tiles picked, their order and what is in them, and follow the page as it changes. Of a page starting
+  // afresh each day two are kept: as last seen, for the same day, and as first seen that day, for a day after (つみあげる's
+  // tiles are back under まだ then). Not kept with the account; gone with すべてのデータを削除. Under a test program neither they nor
+  // the change to the page are used, unless the test asks for it (window.__skel: the suite skeleton)
+  const SK_KEY = LS_PREFIX + "skel:";
+  var skTimer = 0, skAt = 0;
+  function skOn() { return canStoreLocal && (!navigator.webdriver || !!window.__skel); }
+  // up, and drawn on the screen once: the page then comes out of them where it stands (moEnter), instead of up from below
+  function skUp() { const s = $("skel"); return !!s && !!s.seen && skOn() && moOn(); }
+  // the page drawn: they let it through, and are gone
+  function skAway() {
+    const s = $("skel");
+    if (!s || s.going) return;
+    const a = skUp() ? moAnim(s, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "ease-out", fill: "forwards" }) : null;
+    if (!a) { s.remove(); return; }
+    s.going = true;
+    a.onfinish = a.oncancel = () => s.remove();
+    setTimeout(() => s.remove(), 900);
+  }
+  // a page a launch can open, as it opens: its first part, the calendar at today (one looked through further keeps the bones
+  // it had), the keyboard down
+  const skFit = () => (PAGES.some((x) => x.key === tab) || tab === "runlevel" || tab === "countdown")
+    && (tab !== "home" || homePart === "todo") && (tab !== "todo" || todoPart === "open") && (tab !== "goal" || goalFilter === "active") && (tab !== "calendar" || (calView === "month" ? calMonth === monthOf(todayKey) : viewDays().includes(todayKey)))
+    && !document.documentElement.classList.contains("kb") && !$("skel");
+  // measured once the page stands still (its cards risen, its charts drawn), and as the app goes away
+  function skSoon() { clearTimeout(skTimer); skTimer = skOn() ? setTimeout(skKeep, 1600) : 0; }
+  function skKeep() {
+    clearTimeout(skTimer); skTimer = 0;
+    if (!skOn() || !skFit()) return;
+    try { if (localStorage.getItem(WIPE_KEY)) return; } catch { return; }
+    skAt = performance.now();
+    let z = null;
+    try { z = skBones(); } catch {} // (bones missing are no loss: the page is what counts)
+    if (!z || !z[1].length) return;
+    const key = SK_KEY + tab, was = lsJson(key), d = new Date().toDateString(), same = was && was.w === innerWidth && was.d === d && /^(home|journal|diet|study|routine)$/.test(tab);
+    const first = same ? was.a || was.z : z, now = { w: innerWidth, d, z };
+    if (JSON.stringify(first) !== JSON.stringify(z)) now.a = first;
+    if (JSON.stringify(now) !== JSON.stringify(was)) lsJsonPut(key, now);
+  }
+  function skDrop() { try { for (const k of Object.keys(localStorage)) if (k.startsWith(SK_KEY)) localStorage.removeItem(k); } catch {} }
+  // (as the app goes away, after what is to be saved: at the end of the script. A page just come up, still moving: measured the next time)
+  function skLeave() { if (!skTimer && performance.now() - skAt > 500) skKeep(); }
+  // the first screenful of the page, as it is at its top: [its cards, what is on them, the bars at the screen's foot, what is
+  // on those], each a row of x, y, width, height, corner. Those at the foot are measured from 200px above it
+  function skBones() {
+    const W = innerWidth, H = innerHeight, app = document.querySelector(".app"), Y = app.getBoundingClientRect().top, out = [[], [], [], []], MOST = [60, 260, 60, 60];
+    const rg = document.createRange(), clear = (c) => !c || c === "transparent" || /, 0\)$|\/ 0\)$/.test(c), probe = el("i", { style: "background:var(--surface)" });
+    document.body.append(probe);
+    const CARD = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    // one put down, cut to what shows of it (a strip scrolled sideways, a name cut short); a card on a card can't be seen
+    const put = (k, foot, clip, l, t, r, b, round, thin = 3) => {
+      l = Math.max(l, clip.l); r = Math.min(r, clip.r); t = Math.max(t, clip.t); b = Math.min(b, clip.b);
+      const top = foot ? 200 - H : -clip.y, a = out[(foot ? 2 : 0) + k], x = Math.round(l), y = Math.round(t + top), w = Math.round(r) - x, h = Math.round(b + top) - y;
+      if (w < thin || h < thin || y + h <= 0 || y >= (foot ? 200 : H) || a.length >= MOST[(foot ? 2 : 0) + k] * 5) return;
+      if (!k) for (let i = 0; i < a.length; i += 5) if (a[i] <= x && a[i + 1] <= y && a[i] + a[i + 2] >= x + w && a[i + 1] + a[i + 3] >= y + h) return;
+      a.push(x, y, w, h, Math.round(Math.min(round, w / 2, h / 2)));
+    };
+    // a line of words: a bar of their height without the room above and below, one with the words beside them
+    const line = (r, foot, clip) => {
+      const h = Math.max(4, Math.min(r.height * .56, 26)), t = r.top + (r.height - h) / 2, a = out[foot ? 3 : 1], n = a.length - 5, x = Math.round(Math.max(r.left, clip.l)), y = Math.round(t + (foot ? 200 - H : -clip.y));
+      if (n >= 0 && a.words === n && Math.abs(a[n + 1] - y) < 4 && x - (a[n] + a[n + 2]) < 9 && x >= a[n]) {
+        a[n + 2] = Math.max(a[n + 2], Math.round(Math.min(r.right, clip.r)) - a[n]); // (12 and 件, a name and its mark)
+        return;
+      }
+      put(1, foot, clip, r.left, t, r.right, t + h, h / 2);
+      if (a.length - 5 > n) a.words = a.length - 5;
+    };
+    // カレンダー: the lines between 月's days, or 週's days and hours
+    const rule = (grid, r, clip) => {
+      const days = [...grid.children].filter((x) => x.matches(".cal-day, .tg-col")).map((x) => x.getBoundingClientRect());
+      const down = (x, y) => put(1, false, clip, x, y, x + 1, r.bottom, 0, 1), across = (x, y) => put(1, false, clip, x, y, r.right, y + 1, 0, 1);
+      if (grid.id === "calGrid") {
+        for (const d of days.slice(0, 6)) down(d.right - 1, $("calWeek").getBoundingClientRect().top);
+        for (let i = 0; i < days.length; i += 7) across(r.left, days[i].top - 1);
+      } else if (days.length) {
+        for (const d of days) down(d.left, r.top);
+        for (let i = 0; i < 24; i++) across(days[0].left, r.top + r.height * i / 24);
+      }
+    };
+    const walk = (from, foot, clip, under, bar) => {
+      for (const c of from.childNodes) {
+        if (c.nodeType === 3) {
+          if (!/\S/.test(c.data)) continue;
+          rg.selectNodeContents(c);
+          for (const r of rg.getClientRects()) if (r.width > 2) line(r, foot, clip);
+          continue;
+        }
+        // (the page's name in the top bar: there from the start where the page has no mark of its own)
+        if (c.nodeType !== 1 || (c.id === "navTitle" && document.querySelector(`#sec-${tab} .page-mark`)) || /^(script|style|template|dialog|br)$/i.test(c.tagName) || (from.tagName === "DETAILS" && !from.open && c.tagName !== "SUMMARY")) continue;
+        const s = getComputedStyle(c);
+        if (s.display === "none" || s.visibility === "hidden" || Number(s.opacity) < .05) continue;
+        if (s.display === "contents") { walk(c, foot, clip, under, bar); continue; }
+        const r = c.getBoundingClientRect();
+        let f = foot, k = clip;
+        // (fixed on the screen: at its foot, or at its top, where the page's own top bar is too)
+        if (s.position === "fixed" || c.id === "navbar" || c.className === "side") { f = r.top > H / 2; k = { l: 0, r: W, t: -1e6, b: 1e6, y: 0 }; }
+        const top = f ? r.top + 200 - H : r.top - k.y;
+        if (r.width < 3 || r.height < 3 || r.right <= k.l || r.left >= k.r || top >= (f ? 200 : H) || top + r.height <= 0) continue;
+        const round = (parseFloat(s.borderTopLeftRadius) || 0) * (/%/.test(s.borderTopLeftRadius) ? r.width / 100 : 1), big = r.width >= 120 && r.height >= 56;
+        // (a picture or a box to fill in, as one; a mark, its corners rounded; ○, as it is)
+        if (/^(svg|img|canvas|video|input|select|progress|meter)$/i.test(c.tagName)) { put(1, f, k, r.left, r.top, r.right, r.bottom, from.className === "check" ? 99 : round || Math.min(9, r.height / 3)); continue; }
+        const bg = s.backgroundColor, filled = !bar && c.id !== "navbar" && ((!clear(bg) && bg !== under) || s.backgroundImage !== "none");
+        const ring = !bar && r.width <= 48 && r.height <= 48 && (/inset/.test(s.boxShadow) || (parseFloat(s.borderTopWidth) >= 1 && parseFloat(s.borderLeftWidth) >= 1 && !clear(s.borderTopColor)));
+        const isBar = c.matches(".menu, .pagebar") && s.position === "fixed";
+        if (isBar || (filled && (big || bg === CARD))) put(0, f, k, r.left, r.top, r.right, r.bottom, round);
+        else if (ring || (filled && r.height < 60)) { // (one taller is a day picked in a row of days: what is in it, then)
+          if (f) put(0, f, k, r.left, r.top, r.right, r.bottom, round); // (ToDo's ＋, over the page)
+          put(1, f, k, r.left, r.top, r.right, r.bottom, round || 3);
+          continue;
+        }
+        if (c.id === "calGrid" || c.id === "tgBody") rule(c, r, k);
+        if (c.tagName === "TEXTAREA") { line({ left: r.left + 12, top: r.top + 10, width: r.width * .4, height: 22, right: r.left + r.width * .4 }, f, k); continue; }
+        if (/hidden|clip|auto|scroll/.test(s.overflowX + s.overflowY)) k = { ...k, l: Math.max(k.l, r.left), r: Math.min(k.r, r.right), t: Math.max(k.t, r.top), b: Math.min(k.b, r.bottom) };
+        walk(c, f, k, filled && !clear(bg) ? bg : under, bar || isBar);
+      }
+    };
+    const all = { l: 0, r: W, t: -1e6, b: 1e6, y: Y }, base = getComputedStyle(document.body).backgroundColor;
+    walk(app, false, all, base, false);
+    const fab = $("td23Fab");
+    if (fab && !fab.hidden) walk({ childNodes: [fab] }, false, all, base, false);
+    return out.map((a) => [...a]);
+  }
+  // Inside a page, what is still on its way (天気 from its server, the photos out of the device's storage) stands there as
+  // bones too, where 「天気を調べています…」 stood: its own classes with a bar in place of the words (w em long) and a square
+  // in place of a mark (px a side), so that nothing moves as it comes. Those words are still read aloud
+  function skT(w) { return el("i", { class: "sk", style: `width:${w}em` }); }
+  function skSq(px) { return el("span", { class: "wx-icon" }, el("i", { class: "sk sq", style: `width:${px}px;height:${px}px` })); }
+  function skSay(words) { return el("span", { class: "sr-only" }, words); }
+  function skBox(tag, cls, ...kids) { return el(tag, { class: cls + " sk-box", "aria-hidden": "true" }, ...kids); }
+  function skBit(cls, w) { return el("span", { class: cls }, skT(w)); }
+  function skEach(n, fn) { return Array.from({ length: n }, (_, i) => fn(i)); }
+  function skWxTile() {
+    const t = tile("weather", skT(2.2), null, null, [skSay("天気を調べています…"),
+      el("div", { class: "wx-row", "aria-hidden": "true" }, skSq(28), skBit("wx-temp", 4), skBit("wx-rain", 6), skBit("wx-now", 3)),
+      el("ul", { class: "wx-week", "aria-hidden": "true" }, skEach(WX_DAYS, () => el("li", {}, skBit("wx-d", 1.8), skSq(20), skBit("wx-hi", 1.5), skBit("wx-lo", 1.3), skBit("wx-p", 1.9))))]);
+    t.classList.add("sk-box");
+    return t;
+  }
+  // 天気's page: its day, its hours under their switch (which is there to press already), 雨 and 1週間
+  function skWxPage() {
+    return [skBox("div", "card wx-daycard", el("p", { class: "wx-dayhead" }, skT(8)), el("p", { class: "wx7-sum" }, skT(17), " ", skT(12)),
+        el("div", { class: "wx-big" }, skSq(40), el("span", { class: "wx-word" }, el("strong", {}, skT(2.2)), el("span", {}, skT(6))), skBit("wx-hl", 4)),
+        el("dl", { class: "wx-dl" }, skEach(15, (i) => el("div", {}, el("dt", {}, skT([4, 2, 5][i % 3])), el("dd", {}, skT([3, 4, 3.4][i % 3])))))),
+      wxThree ? wx3HourSeg() : null,
+      skBox("div", "card wx-hours", skEach(9, () => el("div", {}, el("span", { class: "wx4-hb" }, skBit("wx-h", 1.8), skSq(22), skBit("wx-t", 1.5), skBit("wx-p", 1.9))))),
+      el("h3", { class: "group-head" }, "雨"), skBox("div", "card wx-lines", [16, 10, 13].map((w) => el("div", { class: "wx-line" }, skSq(18), el("p", {}, skT(w))))),
+      el("h3", { class: "group-head" }, "1週間"), skWxWeek(49)];
+  }
+  function skWxWeek(h = 44) { return skBox("ul", "list card wx5-long", skEach(WX_DAYS, () => el("li", { style: `min-height:${h}px` }, skBit("wx-d", 4), skSq(20), skBit("wx-w", 2.2), skBit("wx-hl", 4.2), skBit("wx-p", 1.9)))); }
+  function skWxPlaces(l) { return skBox("ul", "list card wx3-places", l.map((p) => el("li", {}, el("div", { class: "wx3-place" }, skBit("wx3-pn", Math.min(9, p.name.length)), skSq(20), skBit("wx3-now", 1.5), skBit("wx-hl", 4.2), skBit("wx-p", 1.9))))); }
+
   // ---------- boot ----------
   function renderAll() {
     tsumiTallied = null; tsumiStale = true; tsumiGen++; rtIdx = null; // つみかさね's tally counted afresh, records read in from another tab too (the user's call: きょう's tile stayed behind)
@@ -62131,9 +62391,13 @@ dialog.ob-tour::backdrop { background: transparent; }
     syncBooted = true;
     startSync();
   }
-  if (ALL_STORES.some((s) => s.big)) loadBig().finally(boot); else boot();
+  // (骨組みの画面: the page takes the bones' place, whatever of it could be drawn; should the bigger storage not answer, too)
+  function start() { try { boot(); } finally { skAway(); } }
+  setTimeout(skAway, 8000);
+  if (ALL_STORES.some((s) => s.big)) loadBig().finally(start); else start();
   // what is still to be written there goes as the app goes away
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushBig(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { flushBig(); skLeave(); } });
+  addEventListener("pagehide", skLeave); // (骨組みの画面)
   // iOS only shows :active (the pressed look HIG asks for) once the page listens for touches
   document.addEventListener("touchstart", () => {}, { passive: true });
 
