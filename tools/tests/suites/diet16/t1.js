@@ -64,7 +64,7 @@ const off = (p, id) => p.evaluate((id) => document.getElementById(id)?.classList
   await part(p, "workout");
   let y = await W(p, "year");
   r = await txt(p, "#dt16Year");
-  ok(y.km === 230 && r.includes(`2026年のラン 230 km このペースなら年末に ${N.format(y.pace)} km。`), "④ none set", [y, r]);
+  ok(y.km === 230 && r.includes(`2026年のラン 230 km 1年の目標`) && !/年末に|予定とくらべ/.test(r), "④ none set", [y, r]);
   await p.selectOption("#dt16Year select", "500"); await p.waitForTimeout(400);
   y = await W(p, "year"); r = await txt(p, "#dt16Year");
   ok((await setting(p, "yearKm"))?.km === 500 && y.should === Math.round((500 * y.done) / y.days) && r.includes(`230 / 500 km`) && !/予定より/.test(r) && r.includes(`このペースなら年末に ${N.format(y.pace)} km`) && r.includes("あと 1か月") && !!(await p.$("#dt16Year .dt16-y-bar b")), "④ against 500 (予定より ○ km おくれ: taken out at the user's call, 2026-12-17, tools/REMOVED.md; the mark on the bar kept)", [y, r]);

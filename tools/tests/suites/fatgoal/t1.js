@@ -1,5 +1,6 @@
 // からだ's 目標体脂肪率, set from the page (the user's call, 2026-11-23: 目標体脂肪率を設定できるように): the card by 体脂肪率's
-// says 未設定 and 目標を決める, or how far the latest is from it and 変える; a press opens the settings at 目標体脂肪率
+// says 未設定 and 目標を決める, or how far the latest is from it; a press opens the settings at 目標体脂肪率
+// (「目標 ○%・変える」 under it: taken out at the user's call, 2026-12-23, tools/REMOVED.md; the card still pressed to change it)
 process.env.URL0 = process.env.URL0 || "http://localhost:8765/";
 const { chromium } = require("playwright");
 const { URL0, P, phone, seed } = require("./lib");
@@ -32,11 +33,11 @@ async function open(b, data) {
   await p.keyboard.type("18"); await p.click("#sheetDone"); await p.waitForTimeout(700);
   c = await card(p);
   ok((await fatGoal(p))?.target === 18, "kept: 18%", await fatGoal(p));
-  ok(c && c.k === "体脂肪率の目標まで" && c.v === "あと 4.5%" && c.d === "目標 18.0%・変える", "set: 体脂肪率の目標まで あと 4.5%, 目標 18.0%・変える", c);
-  // 変える: its 保存 (the return key) keeps the new one
+  ok(c && c.k === "体脂肪率の目標まで" && c.v === "あと 4.5%" && c.d === undefined && c.btn, "set: 体脂肪率の目標まで あと 4.5% alone, no 「目標 18.0%・変える」, still a button", c);
+  // pressed again: its 保存 (the return key) keeps the new one
   await p.locator("#wtStats button.stat").click(); await p.waitForTimeout(700);
   await p.fill("#fatTarget", "20"); await p.press("#fatTarget", "Enter"); await p.waitForTimeout(400);
-  ok((await fatGoal(p))?.target === 20, "変える: 20% kept by 保存", await fatGoal(p));
+  ok((await fatGoal(p))?.target === 20, "changed: 20% kept by 保存", await fatGoal(p));
   await p.click("#sheetDone"); await p.waitForTimeout(700);
   ok((await card(p))?.v === "あと 2.5%", "and the card follows", await card(p));
   // emptied: the goal goes, 未設定 again
@@ -51,7 +52,7 @@ async function open(b, data) {
   await p.close();
   p = await open(b, { weights: weights(false), settings: [{ id: "fat", target: 18, updatedAt: 1 }] });
   c = await card(p);
-  ok(c && c.v === "—" && c.d === "目標 18.0%・変える", "a goal, no 体脂肪率 yet: its goal, —", c);
+  ok(c && c.v === "—" && c.d === undefined && c.btn, "a goal, no 体脂肪率 yet: — alone, a button", c);
   ok(!p.errs.length, "no page errors", p.errs);
   await p.close();
   await b.close();

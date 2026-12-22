@@ -69,11 +69,12 @@ async function gear(p) { await p.click("#wtSettings"); await wait(p, 900); await
   // 4. under メンテナンスカロリーの計算: nothing (「選ぶと、…自動で出します。」 taken out at the user's call, 2026-12-10)
   ok(g.palFoot === "" && !g.sheet.includes("基礎代謝×活動レベルで自動で出します"), "4. under メンテナンスカロリーの計算: no 「選ぶと、…基礎代謝 × 活動レベルで自動で出します。」 (taken out, 2026-12-10)", { palFoot: g.palFoot });
 
-  // 5. the からだ page: 基礎代謝 from the day's weight and them, BMI from 身長 (21.5, 普通体重, 標準体重 63.6 kg), as before
+  // 5. the からだ page: 基礎代謝 from the day's weight and them, BMI from 身長 (21.5; its class and 標準体重 under it: taken
+  // out at the user's call, 2026-12-23), as before
   await p.click("#sheetDone"); await wait(p, 900);
   s = await page(p);
   ok(s.bmr === bmr(62).toLocaleString("en-US") && s.set === null, `5. 基礎代謝 ${bmr(62).toLocaleString("en-US")} kcal (62.0 kg), as before`, s);
-  ok(s.bmi === "21.5" && s.bmiSub && s.bmiSub.includes("普通体重") && s.bmiSub.includes("標準体重63.6kg"), "5. BMI 21.5 (普通体重, 標準体重 63.6 kg), as before", s);
+  ok(s.bmi === "21.5" && !s.bmiSub, "5. BMI 21.5, no line under it (taken out, 2026-12-23)", s);
   ok(!p.errs.length && !p.real.length, "5. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // 6. 身長・年齢・性別 set before (158 cm, 25 歳, 女性): in their fields, no words under them; kept as they were

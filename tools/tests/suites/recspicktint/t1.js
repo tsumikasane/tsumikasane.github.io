@@ -2,7 +2,8 @@
 // 薄緑色のボタンに修正して」): a light green capsule as 案B (.btn.tint, green words till then), the same ground and ink as the
 // app's other light green capsules, under the tile's name, inside the tile; both where it shows (nothing kept nor picked, and
 // the kinds kept lately). Pressed: つみかさね's settings at 毎日記録するもの, as before. 毎日記録するものを変える, under the
-// checklist once kinds are picked, green words as it was. 320 wide and dark: the same, no sideways scroll. No errors; the
+// checklist once kinds are picked, moved to the settings (the user's call, 2026-12-23): not on the tile; there, each kind's
+// switch as before, one turned on and one off seen on the tile. 320 wide and dark: the same, no sideways scroll. No errors; the
 // real notification server never asked. The records are made up
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
@@ -65,12 +66,23 @@ const placed = (v) => !!v && v.top >= v.headBot && v.l >= v.tl && v.rt <= v.tr &
   ok(tint(w, "毎日記録するものを選ぶ") && placed(w) && w.kinds === "journal,meal", "3. kinds kept lately: the kinds as before, 毎日記録するものを選ぶ the same light green capsule, inside the tile", w);
   await shot(q, TILE, "recspicktint-kept");
 
-  // 4. kinds picked: the checklist, and 毎日記録するものを変える green words as it was (no ground)
+  // 4. kinds picked: the checklist, 毎日記録するものを変える nowhere on the tile or the page, nothing left under the last row
   const r = await device(b, { settings: PICKED });
-  const x = await look(r);
-  ok(!!x && x.words === "毎日記録するものを変える" && /\blink-btn\b/.test(x.cls) && !/\btint\b/.test(x.cls) && x.bg === "rgba(0, 0, 0, 0)" && x.checks >= 2 && x.side <= 0,
-    "4. kinds picked: the checklist, 毎日記録するものを変える green words as it was", x);
+  const list = () => r.evaluate((TILE) => { const t = document.querySelector(TILE), l = t?.querySelector(".h3-checks"), q = l?.getBoundingClientRect(); return !l ? null : { kinds: [...l.children].map((x) => x.dataset.k).join(), set: !!t.querySelector(".h3-recs-set"), words: document.body.innerText.includes("毎日記録するものを変える"), last: l === t.lastElementChild || l === l.parentElement.lastElementChild, below: Math.round(t.getBoundingClientRect().bottom - q.bottom), side: document.documentElement.scrollWidth - innerWidth }; }, TILE);
+  const x = await list();
+  ok(!!x && x.kinds === "journal,meal" && !x.set && !x.words && x.last && x.below >= 8 && x.below <= 28 && x.side <= 0, "4. kinds picked: the checklist alone, 毎日記録するものを変える not there", x);
   await shot(r, TILE, "recspicktint-picked");
+  // ... the settings by the gear: 毎日記録するもの, a switch for each kind, those picked on; 食事 off and 勉強 on: the tile so
+  await r.evaluate(() => document.getElementById("tsumiSettings").scrollIntoView({ block: "center" }));
+  await r.click("#tsumiSettings"); await wait(r, 700);
+  await r.evaluate(() => document.getElementById("recRemindKindsHead").scrollIntoView()); await wait(r, 300);
+  const set = await r.evaluate(() => { const h = document.getElementById("recRemindKindsHead"), q = h.getBoundingClientRect(); return { head: h.textContent, seen: q.height > 0 && q.top >= 0 && q.bottom <= innerHeight, on: [...document.querySelectorAll("#recRemindKinds input")].filter((i) => i.checked).map((i) => i.id).join() }; });
+  ok(set.head === "毎日記録するもの" && set.seen && set.on === "recKind_journal,recKind_meal", "4. the settings: 毎日記録するもの, those picked on", set);
+  await shot(r, "#daySheet", "recspicktint-settings");
+  await r.click("label[for=recKind_meal]"); await r.click("label[for=recKind_study]"); await wait(r, 300);
+  await r.click("#sheetDone"); await wait(r, 700);
+  const x2 = await list();
+  ok(x2?.kinds === "journal,study", "4. 食事 off and 勉強 on there: the tile so", x2);
 
   // 5. 320 wide, dark: the same light green capsule, its own dark ground or ink, inside the tile
   const s = await device(b, {}, { viewport: { width: 320, height: 640 }, colorScheme: "dark" });

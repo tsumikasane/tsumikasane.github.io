@@ -104,10 +104,8 @@ async function putBack(p, kept) {
 
   // ⑥ ランの距離の増やし方 (12, 14, 15, 16 km before, 10 km this week): taken out at the user's call, 2026-12-10 (worundistgone)
   ok((await txt(p, "#dt12Run")) === null && !/ランの距離の増やし方|km までが目安/.test(await txt(p, "#part-workout")), "⑥ ランの距離の増やし方: no card (taken out)");
-  // ⑦ 休養日: 8 days in a row
-  r = await txt(p, "#dt12Rest");
-  ok(/休養日 8 日続けて運動 8 日続けて運動しています。週に1〜2日は休むと/.test(r) && (await p.locator("#dt12Rest .dt12-rest-days i.wo").count()) === 8 + 2, "⑦ said", r);
-  ok(JSON.stringify(await W(p, "rest")).includes('"run":8'), "⑦ worked out");
+  // ⑦ 休養日 (8 days in a row): taken out at the user's call (2026-12-23, tools/REMOVED.md): no card, nor its words
+  ok(!(await p.$("#dt12Rest")) && !/休養日|日続けて運動|週に1〜2日は休むと/.test(await txt(p, "#part-workout")), "⑦ gone");
   // another run of 9 km today (what was over the 目安): kept, still no card
   const wo0 = (await ls(p, "workouts")).length;
   await p.selectOption("#woType", "ランニング"); await runIn(p, 9, 54); await p.click('#workoutForm button[type="submit"]'); await p.waitForTimeout(500);

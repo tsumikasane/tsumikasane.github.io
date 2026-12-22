@@ -115,8 +115,8 @@ async function addMeal(p, text = "おにぎり") {
   ok(!(await p.evaluate(() => window.__ts.alarms(Date.now()).filter((a) => a.tag.startsWith("tsumi-week:")).length)), "⑩ (taken out) none sent as a block goes on either");
   // ④ a block with no photo: no 写真; ② その日をまとめて見る, and back
   ok(!(await p.isVisible("#tsumiPhoto")) && await p.isVisible("#tsumiDayAll"), "② ④ under the stairs: その日をまとめて見る, no 写真");
-  // (この記録を開く under a block, and a ToDo's 同じToDoをきょうも入れる: taken out at the user's call (2026-11-25, tools/REMOVED.md); 食事's きょうも同じ… stays)
-  ok(await p.isHidden("#tsumiOpen") && (await txt(p, "#tsumiAgain")) === "きょうも同じ食事を記録", "no この記録を開く; 食事's きょうも同じ食事を記録 still", await txt(p, ".tsumi-acts"));
+  // (この記録を開く under a block, and a ToDo's 同じToDoをきょうも入れる: taken out at the user's call (2026-11-25, tools/REMOVED.md); 食事's きょうも同じ食事を記録: 2026-12-23)
+  ok(await p.isHidden("#tsumiOpen") && await p.isHidden("#tsumiAgain") && !(await txt(p, ".tsumi-acts")).includes("同じ食事"), "no この記録を開く, no きょうも同じ食事を記録", await txt(p, ".tsumi-acts"));
   const pickedDay = await p.evaluate(() => { const s = window.__ts.shown(); return s[s.length - 1].day; });
   await p.click("#tsumiPrev"); await p.waitForTimeout(150);
   const pk = await p.evaluate(() => window.__ts.pick());

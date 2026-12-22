@@ -29,7 +29,7 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
 
   // ② PFCバランス: today's トースト alone has PFC (P 40・F 45・C 200 kcal)
   let r = await txt(p, "#mealGoalCard .dt8-pfc");
-  ok(/たんぱく質 14%/.test(r) && /脂質 16%/.test(r) && /炭水化物 70%/.test(r) && /脂質が少なめ・炭水化物が多め/.test(r) && /PFCのある 1 \/ 2 品から/.test(r), "② the shares and the words", r);
+  ok(/たんぱく質 14%/.test(r) && /脂質 16%/.test(r) && /炭水化物 70%/.test(r) && !/多め|少なめ/.test(r) && /PFCのある 1 \/ 2 品から/.test(r), "② the shares, and no 多め・少なめ (taken out, 2026-12-23)", r);
   // ③ 食事の記録 (the days on end, of 30, 3食そろった日, 朝食を抜いた日): taken out at the user's call (2026-11-24, tools/REMOVED.md): no card, nor its もくじ's line
   ok(!(await p.$("#dt8Log")) && !(await p.evaluate(() => [...document.querySelectorAll("#dt16Toc-meal .dt16-toc-go")].some((b) => ["dt8Log"].includes(b.dataset.id)))), "③ gone");
   // ① 文でまとめて入れる: the words parsed (区分, kcal given, kcal guessed), then put in, no time

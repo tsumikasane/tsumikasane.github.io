@@ -82,11 +82,10 @@ async function device(b, o = {}, part = "workout") {
 (async () => {
   const b = await chromium.launch();
 
-  // 1. これまでのあゆみ (からだ): 5 km's first and its best to the second
+  // 1. これまでのあゆみ (からだ; 5 km's first and its best to the second): taken out at the user's call, 2026-12-23
+  // (tools/REMOVED.md). A run's best to the second is in 運動's 自己ベスト (2., below)
   const s0 = await device(b, {}, "weight");
-  const story = await s0.evaluate(() => [...document.querySelectorAll("#dt19Story li")].map((li) => li.innerText)).then((xs) => xs.map(sp));
-  ok(story.some((x) => x.includes("はじめて 5 km を走った（30:00）")) && story.some((x) => x.includes("5 km の自己ベスト 25:30（−4:30）")) && !story.some((x) => x.includes("26:10")),
-    "1. これまでのあゆみ: 5 km first 30:00, its best 25:30 (−4:30)", story);
+  ok(!(await s0.$("#dt19Story")) && !/これまでのあゆみ/.test(await txt(s0, "#part-weight") || ""), "1. これまでのあゆみ gone (2026-12-23)");
   ok(!s0.errs.length && !s0.real.length, "1. no page errors, the real notification server never asked", { errs: s0.errs, real: s0.real });
   await s0.context().close();
 

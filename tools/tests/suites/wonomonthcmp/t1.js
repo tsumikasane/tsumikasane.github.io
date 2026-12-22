@@ -74,10 +74,9 @@ async function run(b, tag, o) {
   ok(mine.length === 1 && mine[0].exercise === "スクワット" && mine[0].reps === 10 && J(ws.filter((w) => w.date !== DAY)) === J(WO), `${tag}: a すきま運動 recorded (スクワット 10), the records from before as they were`, mine);
   await check(p, `${tag} (after recording)`);
 
-  // 食事's 食事の先月とくらべる kept
+  // (食事's 食事の先月とくらべる, kept then: taken out itself at the user's call, 2026-12-23: test mealnosums)
   await part(p, "meal");
-  const mm = await p.evaluate(() => { const e = document.getElementById("dt9MealMonth"); return e && !e.hidden ? e.innerText.replace(/\s+/g, " ") : null; });
-  ok(/食事の先月とくらべる/.test(mm || "") && /12月1〜17日と、11月1〜17日/.test(mm || "") && /記録した日/.test(mm || ""), `${tag}: 食事の先月とくらべる kept`, mm);
+  ok(!(await p.$("#dt9MealMonth")), `${tag}: 食事の先月とくらべる: taken out since (2026-12-23)`);
   ok(J(await ls(p, "meals")) === J(MEALS), `${tag}: the 食事 as they were`);
 
   // after a reload: the same

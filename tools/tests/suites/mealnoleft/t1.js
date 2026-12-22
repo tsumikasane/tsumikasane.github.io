@@ -69,7 +69,7 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
   // 5. たんぱく質 in, a protein goal: たんぱく質 ○ / ○ g and 脂質・炭水化物 under the bar, as before; no あと
   p = await device(b, [meal("m5", "朝食", "ヨーグルト", 200, "07:40", { p: 10, f: 3, c: 30 })], [GOAL, { id: "pfcGoal", p: 80, updatedAt: 1 }]);
   g = await look(p);
-  ok(g.text.startsWith("きょうの食事 200 / 1,800 kcal たんぱく質 10 g / 80 g 脂質 3 g・炭水化物 30 g") && !g.left && g.kids.indexOf("meal-pfc") === 2, "5. たんぱく質: straight under the bar, 10 g / 80 g and 脂質・炭水化物 kept; no あと", g);
+  ok(g.text.startsWith("きょうの食事 200 / 1,800 kcal たんぱく質 10 g / 80 g PFCバランス") && !g.left && g.kids.indexOf("meal-pfc") === 2, "5. たんぱく質: straight under the bar, 10 g / 80 g (脂質・炭水化物 under it: taken out 2026-12-23); no あと", g);
   await done(p);
 
   // 6. 320 wide, dark: no あと, the card ending at the bar, nothing out sideways

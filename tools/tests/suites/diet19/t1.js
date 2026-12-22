@@ -75,16 +75,9 @@ const avg7 = (d) => { const xs = ws.filter((w) => w.id <= d && w.id >= D.addDays
   await part(p, "weight");
   const toc6 = await txt(p, "#part-weight"), nights = (await ls(p, "bodyDays")).filter((x) => x.night > 0).map((x) => x.id).sort();
   ok(!(await p.$("#dt19Night")) && !/夜の体重/.test(toc6) && toc6.length > 0 && nights.length === 7 && nights[0] === "2026-11-09" && nights[6] === "2026-11-15", "⑥ 夜の体重 gone, the nights put in kept", [nights, toc6]);
-  // ⑦ これまでのあゆみ: the start, the whole kg, the runs, the ウエスト and ベルト
-  const story = await W(p, "story"), kgs = [];
-  let mark = Math.floor(avg7("2026-10-01"));
-  for (const w of ws.filter((x) => x.id > "2026-10-01")) { const v = avg7(w.id); while (v < mark) { kgs.push(`${w.id} 7日平均が ${mark} kg を切った`); mark--; } }
-  const want = ["2026-11-16 はじめて 10 km を走った（1:00:00）", "2026-11-15 ウエスト 83.6 cm（はじめから −2.4 cm）", "2026-11-12 5 km の自己ベスト 28:00（−2:00）", "2026-11-10 はじめて 5 km を走った（30:00）", "2026-11-08 ベルトの穴がひとつ縮んだ", "2026-11-05 ウエスト 84.8 cm（はじめから −1.2 cm）", ...kgs, "2026-10-01 ダイエットをはじめた（7日平均 71.0 kg）"];
-  const got = story.map((x) => `${x.d} ${x.text}`), sorted = [...want].sort((x, y) => y.slice(0, 10).localeCompare(x.slice(0, 10)));
-  ok(got.length === want.length && sorted.every((x) => got.includes(x)) && got.every((x, i) => i === 0 || got[i - 1].slice(0, 10) >= x.slice(0, 10)), "⑦ the events", [got, sorted]);
-  r = await txt(p, "#dt19Story");
-  ok(r.startsWith("これまでのあゆみ 47 日目 走 11/16（月） はじめて 10 km を走った（1:00:00） 測 11/15（日） ウエスト 83.6 cm") && (await p.locator("#dt19Story li").count()) === Math.min(8, got.length), "⑦ the newest 8", r);
-  if (got.length > 8) { await p.click('#dt19Story button:has-text("ぜんぶ見る")'); await p.waitForTimeout(200); ok((await p.locator("#dt19Story li").count()) === got.length, "⑦ ぜんぶ見る"); }
+  // ⑦ これまでのあゆみ: taken out at the user's call (2026-12-23, tools/REMOVED.md): no card, nor its words; the changes written
+  // before (settings nsv) kept
+  ok(!(await p.$("#dt19Story, .dt19-story")) && !/これまでのあゆみ|ダイエットをはじめた|を走った（|の自己ベスト \d/.test(await txt(p, "#part-weight")), "⑦ gone", (await txt(p, "#part-weight")).match(/これまでのあゆみ|ダイエットをはじめた/)?.[0]);
   // ⑧ はじめにやること: 4 of 5 (no 期限); 決める opens the settings at it; とじる. 食事をはじめて記録 and 運動をはじめて記録:
   // taken out at the user's call (2026-11-22, tools/REMOVED.md)
   r = await txt(p, "#dt19Setup");
@@ -100,7 +93,7 @@ const avg7 = (d) => { const xs = ws.filter((w) => w.id <= d && w.id >= D.addDays
   // からだ's 2026-12-10, tools/REMOVED.md): a card put up before (dietPin) back in its own place, the setting as it was
   await p.evaluate((P) => { const s = JSON.parse(localStorage.getItem(P + "settings") || "[]"); s.push({ id: "dietPin", list: [{ id: "dt7MealCal", name: "食事カレンダー", part: "meal" }], updatedAt: 1 }); localStorage.setItem(P + "settings", JSON.stringify(s)); }, P);
   await part(p, "meal");
-  ok(!(await p.$("#dt16Toc-meal")) && (await p.evaluate(() => document.getElementById("mealTotal").nextElementSibling?.id)) !== "dt7MealCal" && !(await p.evaluate(() => document.getElementById("dt7MealCal").classList.contains("dt19-pinned"))) && (await pins(p)).some((x) => x.id === "dt7MealCal"),
+  ok(!(await p.$("#dt16Toc-meal")) && (await p.evaluate(() => document.getElementById("mealList").nextElementSibling?.id)) !== "dt7MealCal" && !(await p.evaluate(() => document.getElementById("dt7MealCal").classList.contains("dt19-pinned"))) && (await pins(p)).some((x) => x.id === "dt7MealCal"),
     "⑨ no もくじ on 食事: 食事カレンダー put up before, in its own place (dietPin kept)");
   await p.evaluate((P) => { const s = JSON.parse(localStorage.getItem(P + "settings") || "[]").filter((x) => x.id !== "dietPin"); localStorage.setItem(P + "settings", JSON.stringify(s)); }, P);
   // (運動: no もくじ, nor 上に; 運動と睡眠 put up before, in its own place, dietPin kept)

@@ -21,8 +21,8 @@ const SETTINGS = [{ id: "kcalGoal", target: 1800, updatedAt: 1 }];
 // the 食事 page's cards showing, in order, as before この1週間 was taken out (it sat between dt17Fry and dt15Trend); this
 // day's 「この日の食事を文字でコピー」 and 「この日の食事を画像にする」 (dt5Copy, dt9DayImg) taken out after it (2026-12-06);
 // 食べすぎのリセットプラン (dt14Reset, under the 目安) taken out after it too (2026-12-17)
-const CARDS = ["mealGoalCard", "mealSlots", "mealList", "mealTotal", "dt17Fry",
-  "dt15Trend", "dt13Table", "dt5Rank", "dt5Slots", "dt13ProtSrc", "dt7MealCal", "dt9MealMonth", "dt10Split"];
+const CARDS = ["mealGoalCard", "mealSlots", "mealList", "dt17Fry",
+  "dt15Trend", "dt13Table", "dt5Rank", "dt5Slots", "dt13ProtSrc", "dt7MealCal", "dt10Split"];
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
 const side = (p) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);

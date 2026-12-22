@@ -23,8 +23,8 @@ const WORKOUTS = [{ id: "w1", date: "2026-12-03", type: "ランニング", km: 5
 const WEIGHTS = [{ id: "2026-12-01", date: "2026-12-01", kg: 60.4, createdAt: T("2026-12-01", "07:00") }, { id: DAY, date: DAY, kg: 60, createdAt: T(DAY, "07:00") }];
 // the 食事 page's cards showing on 12/6, in order: as before, the two gone (they sat between dt12NoKcal and dt14Salt; dt14Salt,
 // 塩分の目安, taken out itself at the user's call, 2026-12-19: test mealsaltstockgone)
-const CARDS = ["mealGoalCard", "mealSlots", "mealList", "mealTotal", "dt12NoKcal", "dt17Fry", "dt16Snack", "dt15Trend", "dt13Table",
-  "dt5Rank", "dt12Swap", "dt5Slots", "dt15Kinds", "dt7MealCal", "dt9MealMonth", "dt10Split"];
+const CARDS = ["mealGoalCard", "mealSlots", "mealList", "dt12NoKcal", "dt17Fry", "dt16Snack", "dt15Trend", "dt13Table",
+  "dt5Rank", "dt12Swap", "dt5Slots", "dt15Kinds", "dt7MealCal", "dt10Split"];
 const GONE = ["この日の食事を文字でコピー", "この日の食事を画像にする"];
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);
@@ -49,12 +49,12 @@ async function open(b, o = {}) {
 (async () => {
   const b = await chromium.launch();
   // 1. 12/6, its 食事 there: no 「この日の食事を文字でコピー」, no 「この日の食事を画像にする」 (no button, no picture's view);
-  // the day's total as it was; the other cards the same ones in the same order, カロリーを入れ忘れた食事 and 塩分の目安 straight
-  // under the total
+  // the day's total as it was; the other cards the same ones in the same order, カロリーを入れ忘れた食事 straight under the
+  // list (its ○ 回・合計 ○ kcal, under it before: taken out 2026-12-23)
   let p = await open(b);
   let t = await two(p, GONE);
   ok(none(t), "1. no 「この日の食事を文字でコピー」, no 「この日の食事を画像にする」, no picture's view", t);
-  ok(/4 回/.test(await txt(p, "#mealTotal")) && /kcal 未入力 1 件/.test(await txt(p, "#mealTotal")), "1. the day's total as it was", await txt(p, "#mealTotal"));
+  ok(/1,240 \/ 1,800 kcal/.test(await txt(p, "#mealGoalCard")) && /カロリー未入力 1 件/.test(await txt(p, "#mealGoalCard")), "1. the day's total as it was, in the 目安's card (the line under the list: taken out 2026-12-23)", await txt(p, "#mealGoalCard"));
   ok(J(await cards(p)) === J(CARDS), "1. the 食事 page's other cards, the same ones in the same order", await cards(p));
   ok((await txt(p, "#dt12NoKcal summary"))?.includes("カロリーを入れ忘れた食事") && (await txt(p, "#dt17Fry .card-head"))?.length > 0 && !(await p.$("#dt14Salt")),
     "1. those after them (カロリーを入れ忘れた食事・揚げ物) as they were (塩分の目安: taken out 2026-12-19)", [await txt(p, "#dt12NoKcal summary"), await txt(p, "#dt17Fry .card-head")]);
@@ -62,7 +62,7 @@ async function open(b, o = {}) {
   // 2. 12/3 picked on the wheels: still none
   await goDay(p, "2026-12-03", "#sec-diet"); await p.waitForTimeout(500);
   t = await two(p, GONE);
-  ok(/4 回/.test(await txt(p, "#mealTotal") || "") && !/kcal 未入力/.test(await txt(p, "#mealTotal") || ""), "2. 12/3 shown (its 4 食事, all with kcal)", await txt(p, "#mealTotal"));
+  ok((await p.locator("#mealList > li:not(.empty)").count()) === 4 && !/未入力/.test(await txt(p, "#mealGoalCard") || "未入力"), "2. 12/3 shown (its 4 食事, all with kcal)", await txt(p, "#mealGoalCard"));
   ok(none(t), "2. 12/3: still none", t);
 
   // 3. those like them kept: からだ's 週のまとめ's 「文字でコピー」 (kept then, taken out 2026-12-17 at the user's call: test

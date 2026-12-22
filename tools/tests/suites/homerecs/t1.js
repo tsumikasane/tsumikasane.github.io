@@ -10,6 +10,8 @@ const day = "2026-11-23", T = Date.parse(`${day}T08:00:00+09:00`);
 const ALL = ["journal", "weight", "meal", "workout", "study", "routine", "money"];
 // (the tile where it is: つみかさね's page, since 2026-11-26)
 const toTs = async (p) => { if (await p.evaluate(() => document.documentElement.dataset.tab !== "tsumi")) { await p.click('.menu button[data-tab="tsumi"]'); await p.waitForTimeout(500); } };
+// つみかさね's settings by its gear, down to 毎日記録するもの
+const gear = async (p) => { await p.evaluate(() => document.getElementById("tsumiSettings").scrollIntoView({ block: "center" })); await p.click("#tsumiSettings"); await p.waitForTimeout(700); await p.evaluate(() => document.getElementById("recRemindKindsHead").scrollIntoView()); await p.waitForTimeout(300); };
 const rows = async (p) => (await toTs(p), p.evaluate(() => [...document.querySelectorAll('[data-tile="h3recs"] .h3-checks li')].map((li) => ({
   k: li.dataset.k, ok: li.classList.contains("ok"), name: li.querySelector(".h3-check-w")?.firstChild?.textContent,
   note: li.querySelector(".h3-check-note")?.textContent || null, go: !!li.querySelector(".h3-check-go"), mark: !!li.querySelector(".h3-check-mark svg") }))));
@@ -55,10 +57,12 @@ const reload = async (p) => { await p.reload(); await p.waitForTimeout(800); };
   ok((({ ok, note, go, mark }) => ok && note === "完了" && !go && mark)(r.find((x) => x.k === "routine") || {}), "no ルーティーン today: checked, 「完了」, no button", r.find((x) => x.k === "routine"));
   ok(!p.errs.length, "no page errors (1)", p.errs);
 
-  // 毎日記録するものを変える: つみかさね's settings at the kinds (as near the top as the sheet goes: at its end, the whole
-  // list in view, since 目標's row was taken out, 2026-12-22); one off, gone from the tile
-  await toTs(p); await p.click('[data-tile="h3recs"] .h3-recs-set'); await p.waitForTimeout(900);
-  ok(await p.evaluate(() => { const h = document.getElementById("recRemindKindsHead"), r = h?.getBoundingClientRect(), s = document.getElementById("daySheet"), l = document.getElementById("recRemindKinds")?.getBoundingClientRect(); return !!h && r.top > 0 && (r.top < 320 || (s.scrollTop + s.clientHeight >= s.scrollHeight - 1 && l.bottom <= innerHeight)); }), "毎日記録するものを変える: the settings, at 毎日記録するもの");
+  // 毎日記録するものを変える, under the checklist, moved to the settings (the user's call, 2026-12-23): not on the tile; the
+  // gear, 毎日記録するもの there; one off, gone from the tile
+  await toTs(p);
+  ok(await p.evaluate(() => !document.querySelector('[data-tile="h3recs"] .h3-recs-set') && !document.querySelector('[data-tile="h3recs"]').innerText.includes("毎日記録するもの")), "毎日記録するものを変える: not on the tile");
+  await gear(p);
+  ok(await p.evaluate(() => { const h = document.getElementById("recRemindKindsHead"), r = h?.getBoundingClientRect(), s = document.getElementById("daySheet"), l = document.getElementById("recRemindKinds")?.getBoundingClientRect(); return !!h && r.top > 0 && (r.top < 320 || (s.scrollTop + s.clientHeight >= s.scrollHeight - 1 && l.bottom <= innerHeight)); }), "the gear: the settings, 毎日記録するもの with its list");
   await p.click("label[for=recKind_money]"); await p.waitForTimeout(300);
   await p.click("#sheetDone"); await p.waitForTimeout(600);
   r = await rows(p);
@@ -94,7 +98,7 @@ const reload = async (p) => { await p.reload(); await p.waitForTimeout(800); };
   await reload(p);
   ok((({ ok, note, go, mark }) => ok && note === "完了" && !go && mark)((await rows(p)).find((x) => x.k === "todo") || {}), "one finished today, not one of those picked: checked, 完了", (await rows(p)).find((x) => x.k === "todo"));
   // turned off: kept so
-  await toTs(p); await p.click('[data-tile="h3recs"] .h3-recs-set'); await p.waitForTimeout(900);
+  await toTs(p); await gear(p);
   await p.evaluate(() => document.getElementById("recKind_todo").scrollIntoView({ block: "center" })); await p.waitForTimeout(300);
   ok((await p.evaluate(() => document.querySelector("label[for=recKind_todo]").textContent)) === "ToDo" && !(await p.$("#recKind_goal")), "the settings: ToDo in the list, no 目標");
   await p.click("label[for=recKind_todo]"); await p.waitForTimeout(300);

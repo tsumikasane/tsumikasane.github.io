@@ -109,7 +109,7 @@ const DATA = {
   ok((await ls(p, "meals")).some((m) => m.text === "ランチ") && (await ls(p, "expenses")).some((e) => e.memo === "ランチ") && (await p.locator("#mealList li", { hasText: "ランチ" }).count()) === 1, "⑨ (put back as it was kept: both)");
   // ⑤ the day's PFC, then a protein goal
   g = await txt(p, "#mealGoalCard");
-  ok(g.includes("たんぱく質 22 g") && g.includes("脂質 1.5 g・炭水化物 3 g"), "⑤ " + g);
+  ok(g.includes("たんぱく質 22 g") && !/脂質 [\d.]+ g|炭水化物 [\d.]+ g/.test(g), "⑤ " + g);
   await p.locator("#wtSettings").click(); await p.waitForTimeout(600);
   // (the line under it saying what the 目安 is, 「筋トレをしている人の目安は、体重 1 kg あたり 1.6 g ほど（… g）です。」: taken out at
   // the user's call, 2026-12-06, tools/REMOVED.md; suites/mealprotnote: hidden with a weight. The line itself taken out with

@@ -1,7 +1,8 @@
 // 運動's 「運動のガイドライン」 (the week's 有酸素 minutes out of 150 and 筋トレ days out of 2 as bars, 「1週間に有酸素150分（ランは
 // 1分を2分として）と、筋トレ2日が目安です（WHO・厚生労働省）。」 and 「今週はガイドラインに届いています」): taken out at the
 // user's call, 2026-12-10. With enough 運動 this week to reach it (a run counted twice, a walk, 筋トレ on 2 days) and the weeks
-// before: no card, none of its words; the cards all as near to each other as before (no gap left); 休養日 still there
+// before: no card, none of its words; the cards all as near to each other as before (no gap left); 今週の運動 still there (休養日, kept then,
+// taken out itself at the user's call, 2026-12-23)
 // (トレーニングの負荷: taken out itself at the user's call, 2026-12-17, tools/REMOVED.md (wonoload): not there); the records as they were, after a reload too. 320 wide and dark: the same. No errors; the real
 // notification server never asked
 const { chromium } = require("playwright");
@@ -29,7 +30,7 @@ const look = (p) => p.evaluate(() => {
     side: document.documentElement.scrollWidth - innerWidth };
 });
 const gone = (g) => !!g && !g.guide && !WORDS.test(g.text) && g.cards > 5 && Math.max(...g.gaps) - Math.min(...g.gaps) <= 1 && g.side <= 0;
-const kept = (g) => g.rest && !g.load && /休養日/.test(g.text) && !/トレーニングの負荷/.test(g.text);
+const kept = (g) => /今週の運動/.test(g.text) && !g.rest && !g.load && !/休養日|トレーニングの負荷/.test(g.text);
 async function device(b, o = {}) {
   const p = await phone(b, new Date("2026-12-10T10:00:00+09:00"), { deviceScaleFactor: 1, ...o });
   p.real = [];
@@ -49,7 +50,7 @@ async function device(b, o = {}) {
   let g = await look(p);
   ok(gone(g), "1. no 運動のガイドライン nor its words; the cards as near to each other as before", g);
   // 2. the like cards kept
-  ok(kept(g), "2. 休養日 still there (トレーニングの負荷: taken out itself, 2026-12-17)", g);
+  ok(kept(g), "2. 今週の運動 still there (トレーニングの負荷 and 休養日: taken out themselves, 2026-12-17 and 12-23)", g);
   // 3. the records as they were, after a reload too
   await p.reload(); await wait(p, 1300);
   const ws = await p.evaluate((P) => JSON.parse(localStorage.getItem(P + "workouts") || "[]").map((w) => w.id).sort().join(), P);

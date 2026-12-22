@@ -64,8 +64,8 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
   const PFC = [meal("m5", "夕食", "ラーメン", 2100, "19:00", { p: 30, f: 40, c: 250 })];
   p = await device(b, PFC, [GOAL, { id: "pfcGoal", p: 80, updatedAt: 1 }]);
   g = await look(p);
-  ok(g.text.startsWith("きょうの食事 2,100 / 1,800 kcal たんぱく質 30 g / 80 g 脂質 40 g・炭水化物 250 g") && !g.said && g.over && g.kids.indexOf("meal-pfc") === 2,
-    "3. たんぱく質: straight under the bar (marked past the 目安), 30 g / 80 g and 脂質・炭水化物 kept; no 超えています", g);
+  ok(g.text.startsWith("きょうの食事 2,100 / 1,800 kcal たんぱく質 30 g / 80 g PFCバランス") && !g.said && g.over && g.kids.indexOf("meal-pfc") === 2,
+    "3. たんぱく質: straight under the bar (marked past the 目安), 30 g / 80 g (脂質・炭水化物 under it: taken out 2026-12-23); no 超えています", g);
   await done(p);
 
   // 4. under the 目安, as before: no words under the bar, the bar not marked

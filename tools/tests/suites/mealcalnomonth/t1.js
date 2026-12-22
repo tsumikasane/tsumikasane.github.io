@@ -47,8 +47,8 @@ async function open(b, o = {}) {
   const dec = await days(p, ["12/1", "12/2", "12/3", "12/5"]);
   ok(c.shown && c.ym === "2026年12月" && J(dec) === J(["in|2,000", "over|2,200", "-|300", "-|300"]), "1. December: each day's kcal, within and over the 目安", { ym: c.ym, dec });
   ok(!c.said && J(c.after) === J([]), "1. この月は ○ 日記録・目安以内 ○ / ○ 日・平均 ○ kcal not said; nothing after the days", { after: c.after, text: await txt(p, "#dt7MealCal") });
-  // 食事の先月とくらべる kept
-  ok(/食事の先月とくらべる/.test(await txt(p, "#dt9MealMonth") || "") && /記録した日/.test(await txt(p, "#dt9MealMonth") || ""), "1. 食事の先月とくらべる kept", await txt(p, "#dt9MealMonth"));
+  // (食事の先月とくらべる, kept then: taken out itself at the user's call, 2026-12-23: test mealnosums)
+  ok(!(await p.$("#dt9MealMonth")), "1. 食事の先月とくらべる: taken out since (2026-12-23)");
 
   // 2. a day pressed (12/2): shown, the calendar still December, nothing said under it
   await p.click('#dt7MealCal .dt7-cal-day[aria-label^="12/2"]'); await p.waitForTimeout(600);

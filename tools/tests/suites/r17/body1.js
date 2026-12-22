@@ -63,11 +63,11 @@ const fmtN = (n) => n.toLocaleString("en-US");
   await p.locator("#wtChart").hover({ position: { x: (await p.locator("#wtChart").boundingBox()).width - 48, y: 100 } }); await p.waitForTimeout(100);
   ok(/ kg /.test(await txt(p, "#wtTip")) && !(await txt(p, "#wtTip")).includes("7日平均"), "① the tip: no 7日平均: " + await txt(p, "#wtTip"));
   // ②
-  ok(stats.includes(`目標まで あと ${(last.kg - 62).toFixed(1)} kg 目標 62.0 kg・${when.slice(5).replace(/^0/, "").replace("-0", "/").replace("-", "/")}ごろ`), "② 目標まで with when: " + when, stats);
+  ok(stats.includes(`目標まで あと ${(last.kg - 62).toFixed(1)} kg ${when.slice(5).replace(/^0/, "").replace("-0", "/").replace("-", "/")}ごろ`), "② 目標まで with when: " + when, stats);
   let plan = await txt(p, "#wtPlan");
   ok(plan.includes(`今のペース（${fmtPace(paceDay * 7)}）なら ${short(when)}ごろに届きます。`) && plan.includes("期限を決めると"), "② the plan says when, and asks for a 期限", plan);
   // ③
-  ok(stats.includes(`BMI ${(last.kg / 2.89).toFixed(1)} 普通体重・標準体重 63.6 kg`), "③ BMI", stats);
+  ok(stats.includes(`BMI ${(last.kg / 2.89).toFixed(1)}`) && !/目標 62\.0 kg|標準体重|普通体重・/.test(stats), "③ BMI; no 目標 ○ kg, class nor 標準体重 (taken out, 2026-12-23)", stats);
   ok(await p.locator("#wtChart rect.band").count() === 0, "③ no band when all of the plot is inside 普通体重");
   // ④
   const lastFat = recs.filter((r) => r.fat).pop();
@@ -171,7 +171,7 @@ const fmtN = (n) => n.toLocaleString("en-US");
   await p.evaluate((P) => { const k = P + "settings", list = JSON.parse(localStorage.getItem(k)); list.find((x) => x.id === "body").height = 160; localStorage.setItem(k, JSON.stringify(list)); }, P);
   await p.reload(); await p.waitForTimeout(900);
   ok(await p.locator("#wtChart rect.band").count() === 1 && (await txt(p, "#wtLegend")).includes("普通体重（BMI 18.5〜25）"), "③ the band where 25 is inside the plot");
-  ok((await txt(p, "#wtStats")).includes("肥満（1度）") || (await txt(p, "#wtStats")).includes("普通体重"), "③ the class at 160 cm");
+  ok(!/肥満|普通体重|標準体重/.test(await txt(p, "#wtStats")), "③ no class at 160 cm (taken out, 2026-12-23)", await txt(p, "#wtStats"));
 
   ok(!p.errs.length, "no page errors: " + p.errs.join(" | "));
   // dark

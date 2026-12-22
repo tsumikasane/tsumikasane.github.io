@@ -1,7 +1,7 @@
 // 運動's page (the user's call, 2026-12-17, 保留中の修正案の126, tools/REMOVED.md): 「トレーニングの負荷」 (the 7 days' minutes
 // against the 28 days' average week, on a scale with a word: 急に増えています… and the like) taken out, card and all. Here runs and
 // 筋トレ from November, more of them this week (the card would have been there), the day 12/17: no card, nor its words, on 運動;
-// 曜日のくせ followed by the card that came after it (メニュー); 休養日 and 今週のメニュー kept. A すきま運動 recorded (スクワット 10):
+// 曜日のくせ followed by the card that came after it (メニュー); 今週のメニュー kept (休養日 too then: taken out 2026-12-23). A すきま運動 recorded (スクワット 10):
 // in, still no card; the records as they were. After a reload the same. 393 light and 320 dark: no sideways scroll; no errors;
 // the real notification server never asked. (All here made up)
 const { chromium } = require("playwright");
@@ -55,7 +55,7 @@ async function check(p, tag) {
   const s = await look(p);
   ok(gone(s), `${tag}: no トレーニングの負荷 on 運動, nor its words`, { card: s.card, m: (s.text.match(GONE) || [])[0], side: s.side });
   ok(s.wd && s.next === "woMenu", `${tag}: after 曜日のくせ, the card that came after トレーニングの負荷 (メニュー)`, { wd: s.wd, next: s.next });
-  ok(/休養日/.test(s.rest || "") && /今週のメニュー/.test(s.week || ""), `${tag}: 休養日 and 今週のメニュー kept`, { rest: s.rest, week: s.week });
+  ok(s.rest === null && !/休養日/.test(s.text) && /今週のメニュー/.test(s.week || ""), `${tag}: 今週のメニュー kept (休養日: taken out itself, 2026-12-23)`, { rest: s.rest, week: s.week });
   return s;
 }
 

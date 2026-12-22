@@ -69,10 +69,8 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   ok(!(await p.$(".dt9-why-edit")) && !(await p.evaluate(() => document.body.innerText.includes("食べた理由"))), "① none in 食事を編集");
   await p.keyboard.press("Escape"); await p.waitForTimeout(400);
   ok(!(await p.$("#dt9WhyCard")) && !(await p.evaluate(() => document.getElementById("sec-diet").innerText.includes("食べた理由"))), "① no card of the 30 days'");
-  // ③ 食事の先月とくらべる: fewer late days than October
-  r = await txt(p, "#dt9MealMonth");
-  ok(/11月1〜14日と、10月1〜14日/.test(r) && /記録した日 14 日 ±0/.test(r) && /21時以降に食べた日 0 日 −7 日 10月 7 日/.test(r), "③ the rows", r);
-  ok(await p.evaluate(() => [...document.querySelectorAll("#dt9MealMonth .dt8-month-row")].find((x) => /21時以降/.test(x.textContent))?.querySelector(".dt8-delta.up") != null), "③ fewer late days, said as better");
+  // ③ 食事の先月とくらべる: taken out at the user's call (2026-12-23, tools/REMOVED.md): no card, nor its words
+  ok(!(await p.$("#dt9MealMonth")) && !/先月とくらべる|21時以降に食べた日 0 日/.test(await p.evaluate(() => document.getElementById("part-meal").innerText.replace(/\s+/g, " "))), "③ gone");
   // ② the day's 食事 as a picture (「この日の食事を画像にする」, its view with 共有・保存・閉じる): taken out at the user's call
   // (2026-12-06, tools/REMOVED.md)
   ok(!(await p.$("#dt9DayImg")) && !(await p.$("#dt9ImgView")) && !(await p.evaluate(() => document.getElementById("part-meal").innerText.includes("この日の食事を画像にする"))), "② gone");
@@ -81,9 +79,8 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   // ④ 体重あたりの強さ: ベンチプレス 70 kg ÷ 67.2 kg
   r = await txt(p, "#dt9Rel");
   ok(/ベンチプレス 推定1RM 70 kg ÷ 体重 67\.2 kg・中級まで あと 約 1\d(\.5)? kg 1\.04 倍 初級/.test(r) && /スクワット/.test(r) && /デッドリフト/.test(r), "④ the lifts", r);
-  // ⑤ 日本を旅する: 191 km, between 静岡 and 浜松
-  r = await txt(p, "#dt9Trip");
-  ok(/191 km/.test(r) && /いま 静岡と浜松のあいだ/.test(r) && /浜松まで あと 59 km/.test(r) && /通った町：横浜（10\/2）・小田原（10\/2）・静岡（11\/5）/.test(r), "⑤ where", r);
+  // ⑤ 走って日本を旅する: taken out at the user's call (2026-12-23, tools/REMOVED.md): no card, nor its words
+  ok(!(await p.$("#dt9Trip")) && !/日本を旅する|のあいだ|鹿児島/.test(await txt(p, "#part-workout")), "⑤ gone");
   // ⑥ 距離ごとのベスト: taken out at the user's call (2026-11-19, tools/REMOVED.md)
   ok(!(await p.$("#dt9Dist")), "⑥ gone");
   // ⑦ 消費カロリーを食べものに: taken out at the user's call (2026-12-08, tools/REMOVED.md, its words being all it had): no

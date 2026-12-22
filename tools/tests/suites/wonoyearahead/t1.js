@@ -2,7 +2,7 @@
 // 「予定より ○ km 先」・「予定より ○ km おくれ」, taken out. Here runs from 1/2 every 3rd day to 12/17: 4 km each (behind the
 // 500 km goal's plan) and 6.7 km each (ahead of the 800 km goal's): neither says 予定より, nor 先・おくれ. Kept: the head 「2026年のラン ○ / 500 km」,
 // the bar with its mark where the plan is, 「このペースなら年末に ○ km・あと 1か月 ○ km」, the goal reached saying 「目標の 300 km
-// に届きました。」, no goal saying 「…目標を決めると、予定とくらべられます。」, the 1年の目標 choice (500 → 目標なし kept in
+// に届きました。」, with no goal no words of its own (「…目標を決めると、予定とくらべられます。」: taken out 2026-12-23), the 1年の目標 choice (500 → 目標なし kept in
 // settings). 393 light and 320 dark: no sideways scroll; no errors; the real notification server never asked. (All here made up)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
@@ -52,7 +52,7 @@ async function run(b, tag, o) {
   // the choice still sets the goal: 目標なし → the words of none, settings without yearKm; 500 again
   await p.selectOption("#dt16Year select", "0"); await wait(p, 400);
   s = await look(p);
-  ok(!s.bar && s.head === `2026年のラン ${slow} km` && s.sub.length === 1 && /^このペースなら年末に \d+ km。目標を決めると、予定とくらべられます。$/.test(s.sub[0]) && !(await ls(p, "settings")).some((x) => x.id === "yearKm"), `${tag}: 目標なし: as before`, s);
+  ok(!s.bar && s.head === `2026年のラン ${slow} km` && s.sub.length === 0 && !(await ls(p, "settings")).some((x) => x.id === "yearKm"), `${tag}: 目標なし: the km and the choice alone (このペースなら年末に…: taken out, 2026-12-23)`, s);
   await p.selectOption("#dt16Year select", "500"); await wait(p, 400);
   s = await look(p);
   ok(s.bar && !NO.test(s.text) && (await ls(p, "settings")).find((x) => x.id === "yearKm")?.km === 500, `${tag}: 500 again: the bar, no 予定より`, s);

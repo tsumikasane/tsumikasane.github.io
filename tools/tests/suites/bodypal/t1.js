@@ -32,7 +32,7 @@ const setting = async (p, id) => (await ls(p, "settings")).find((x) => x.id === 
 const form = (p) => p.evaluate(() => {
   const v = (id) => document.getElementById(id), shown = (id) => !!v(id) && !v(id).hidden && !!v(id).offsetParent, t = (id) => v(id).innerText.replace(/\s+/g, "");
   return { kg: v("wtInput").value, bmr: v("wtBmr").textContent, maint: v("wtMaint").value, note: shown("wtMaintAutoNote") ? t("wtMaintAutoNote") : null,
-    back: !!v("wtMaintAutoRow") || !!v("wtMaintAuto") || /kcalにする/.test(["wtForm", "wtKcalForm"].map((id) => v(id).innerText).join("").replace(/\s+/g, "")), pal: shown("wtPalRow") ? t("wtPalSet") : null, prev: shown("wtMaintFillRow") ? t("wtMaintFill") : null, bal: t("wtBalance") };
+    back: !!v("wtMaintAutoRow") || !!v("wtMaintAuto") || /kcalにする/.test(["wtForm", "wtKcalForm"].map((id) => v(id).innerText).join("").replace(/\s+/g, "")), pal: shown("wtPalRow") ? t("wtPalSet") : null, prev: shown("wtMaintFillRow") ? t("wtMaintFill") : null, bal: v("wtBalance") ? t("wtBalance") : null };
 });
 // 設定's メンテナンスカロリーの計算: its head, the 活動レベル picked, its choices, the words under it (null when not on show)
 const palGroup = (p) => p.evaluate(() => {
@@ -87,16 +87,19 @@ async function device(b, data) {
   ok((await setting(p, "activity"))?.level === "mid" && g.foot === null, "3. ふつう: kept at once, nothing said under it", { g, set: await setting(p, "activity") });
   await p.click("#sheetDone"); await wait(p, 900);
 
-  // 4. the からだ page: 基礎代謝 × 1.75 put in, following the weight typed (nothing said under it: taken out, 2026-12-05); the balance with it; saved marked so
+  // 4. the からだ page: 基礎代謝 × 1.75 put in, following the weight typed (nothing said under it: taken out, 2026-12-05); no 「メンテナンスカロリーより ○ kcal 少ない」 (taken out at
+  // the user's call, 2026-12-23); saved marked so
   await p.fill("#wtInput", "62.0"); await wait(p, 200);
   s = await form(p);
   ok(s.maint === String(am(62, 1.75)) && s.note === null && s.back === false && s.pal === null && s.prev === null, `4. 62.0 kg: ${am(62, 1.75)} kcal put in (nothing said under it, 2026-12-05)`, s);
   await p.fill("#wtInput", "60.0"); await wait(p, 200);
   s = await form(p);
   ok(s.maint === String(am(60, 1.75)), `4. 60.0 kg: ${am(60, 1.75)} kcal, as the weight is`, s);
-  await p.fill("#wtInput", "62.0"); await p.fill("#wtIntake", "2000"); await wait(p, 200);
+  await p.fill("#wtInput", "62.0");
+  const BAL = /メンテナンスカロリー(より|と同じ)/, balSaid = [];
+  for (const k of [9000, am(62, 1.75), 2000]) { await p.fill("#wtIntake", String(k)); await wait(p, 200); balSaid.push((await p.evaluate(() => document.body.innerText.replace(/\s+/g, ""))).match(BAL)?.[0] ?? null); }
   s = await form(p);
-  ok(s.bal === `メンテナンスカロリーより${n(am(62, 1.75) - 2000)}kcal少ない`, "4. the balance with it", s.bal);
+  ok(s.bal === null && balSaid.every((x) => x === null), "4. more than it, as much and less: no 「メンテナンスカロリーより ○ kcal 多い・少ない」, 「と同じ」 (2026-12-23)", { bal: s.bal, balSaid });
   await p.locator("#wtSubmit").click(); await wait(p, 700);
   await p.locator("#wtKcalSubmit").click(); await wait(p, 700); // (体重 and カロリー each by its own 記録する since 2026-12-07, the user's call)
   let r = await day(p, DAY);

@@ -52,10 +52,10 @@ const sumDays = (from, to) => [...per].filter(([d]) => d >= from && d <= to).red
   await p.click("#ts7HourBtn"); await wait(p, 800);
   ok(await p.evaluate(() => document.getElementById("daySheet").open), "4 pressed: 勉強's sheet");
   await p.keyboard.press("Escape"); await wait(p, 700);
-  // 食事: today's 4 meals one block (the user's call, 2026-11-25): every meal in it, 朝食・昼食・間食 in turn, and きょうも同じ
-  // 食事を記録 for all four
+  // 食事: today's 4 meals one block (the user's call, 2026-11-25): every meal in it, 朝食・昼食・間食 in turn (きょうも同じ
+  // 食事を記録 for all four: taken out at the user's call, 2026-12-23, tools/REMOVED.md)
   for (let i = 0; i < 6 && !(await txt(p, "#tsumiTip") || "").startsWith("食事"); i++) { await p.click("#tsumiPrev"); await wait(p, 200); }
-  ok((await txt(p, "#tsumiTip")).startsWith("食事 4 回・1,600 kcal：朝食 パン、昼食 うどん、間食 カレー、間食 そば") && (await txt(p, "#tsumiAgain")) === "きょうも同じ食事を記録（4 回）", "食事: a day's one block, every meal in it", await txt(p, "#tsumiTip"));
+  ok((await txt(p, "#tsumiTip")).startsWith("食事 4 回・1,600 kcal：朝食 パン、昼食 うどん、間食 カレー、間食 そば") && await p.isHidden("#tsumiAgain"), "食事: a day's one block, every meal in it; no きょうも同じ食事を記録", await txt(p, "#tsumiTip"));
   await p.click("#tsumiToTop").catch(() => {}); await wait(p, 300);
 
   // the gear

@@ -1,8 +1,8 @@
-// からだ (the user's call, 2026-12-08: 「きょうのカラダスコアの「睡眠7時間・歩数の目標・食事の目安・運動で、25点ずつです
-// （半分で13点）。」の文言を削除して」, tools/REMOVED.md): the からだスコア card has no words under its 7 days, nowhere on
-// the page; the card ends right under the 7 days (no room left there), today and another day, and at 320 wide (no sideways
-// scroll). Kept: its name and points, the four rows (睡眠, 歩数, 食事, 運動 with their 25 or 13) and the 7 days. No
-// errors, the real notification server never asked. (The values here are made up)
+// からだ: 「きょうのからだスコア」: its words under the 7 days (「睡眠7時間・歩数の目標・食事の目安・運動で、25点ずつです（半分で
+// 13点）。」) taken out at the user's call, 2026-12-08, and the card itself, 機能ごと, 2026-12-23 (IMG_1623); and the tile
+// ウエスト身長比 (IMG_1624) and the card これまでのあゆみ (IMG_1625), the same day (tools/REMOVED.md): none, nor their words, today, another day and at 320 wide and
+// dark; no gap left where the card was (体重 after 睡眠). Kept: 睡眠's card, the other tiles (続けて記録 last), the ウエスト kept with
+// its graph, the records. No sideways scroll, no errors, the real notification server never asked. (The values here are made up)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 const { goDay } = require("../rtdaywheel/pick");
@@ -12,7 +12,7 @@ const wait = (p, ms) => p.waitForTimeout(ms);
 const J = JSON.stringify;
 const DAY = "2026-12-08", Y1 = "2026-12-05", T = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
 const DATA = {
-  weights: [{ id: Y1, date: Y1, kg: 60.4, createdAt: T(Y1, "07:30") }, { id: DAY, date: DAY, kg: 60.1, createdAt: T(DAY, "07:30") }],
+  weights: [{ id: Y1, date: Y1, kg: 60.4, waist: 90, createdAt: T(Y1, "07:30") }, { id: DAY, date: DAY, kg: 60.1, waist: 88, createdAt: T(DAY, "07:30") }],
   // today: 7時間30分, 9,000 歩 (of 8,000), 1,300 kcal (of 2,000), a run: 25 each. 12/5: 6時間30分, 4,500 歩, 2,100 kcal
   // (within 2,000 × 1.1), none: 13, 13, 13, 0
   bodyDays: [{ id: Y1, date: Y1, bed: "01:00", wake: "07:30", steps: 4500, createdAt: T(Y1, "08:00"), updatedAt: T(Y1, "08:00") },
@@ -22,48 +22,45 @@ const DATA = {
   workouts: [{ id: "w1", date: DAY, type: "ランニング", km: 3, minutes: 20, createdAt: T(DAY, "09:00") }],
   settings: [{ id: "body", height: 170, age: 21, sex: "m", updatedAt: T("2026-11-01", "09:00") }, { id: "kcalGoal", target: 2000, updatedAt: T("2026-11-01", "09:00") }],
 };
-// the card: its head, its rows, its 7 days, what comes last in it, and how far below the 7 days it ends (beyond its own
-// padding and border); the page: the words anywhere, how far it sticks out
 const look = (p) => p.evaluate(() => {
-  const c = document.getElementById("dt6Score"), w = c?.querySelector(".bd3-week"), cs = c && getComputedStyle(c), t = (e) => e?.innerText.replace(/\s+/g, " ").trim() ?? null;
-  return { head: t(c?.querySelector(".card-head")), rows: [...(c?.querySelectorAll(".dt6-score-rows li") || [])].map(t), week: [...(c?.querySelectorAll(".bd3-week .bd3-day b") || [])].map((b) => b.textContent),
-    last: c?.lastElementChild?.className ?? null, p: c ? c.querySelectorAll(":scope > p").length : -1,
-    below: c && w ? Math.round(c.getBoundingClientRect().bottom - w.getBoundingClientRect().bottom - parseFloat(cs.paddingBottom) - parseFloat(cs.borderBottomWidth)) : null,
-    words: /25点ずつ|半分で13点|睡眠7時間・歩数の目標/.test(document.body.innerText), side: document.documentElement.scrollWidth - innerWidth };
+  const part = document.getElementById("part-weight"), kids = [...part.children].filter((e) => !e.hidden && e.getClientRects().length > 0 && !e.classList.contains("sr-only"));
+  const i = kids.findIndex((e) => e.id === "bd2Daily"), r = (e) => e.getBoundingClientRect(), t = (e) => e?.innerText.replace(/\s+/g, " ").trim() ?? null;
+  return { card: !!document.querySelector("#dt6Score, .dt6-score, #dt19Story, .dt19-story"), words: (document.body.innerText.match(/からだスコア|\d+ ?点(?!検)|25点ずつ|半分で13点|ウエスト身長比|おなかまわりに気をつけて|0\.5 未満がめやす|これまでのあゆみ|ダイエットをはじめた|はじめて 3 km を走った/) || [])[0] ?? null,
+    sleep: t(kids[i])?.slice(0, 12) ?? null, room: kids[i + 1] ? Math.round(r(kids[i + 1]).top - r(kids[i]).bottom) : null, own: Math.round(parseFloat(getComputedStyle(part).rowGap)),
+    tiles: [...document.querySelectorAll("#wtStats .stat")].map((e) => t(e).split(" ")[0]), size: /ウエスト/.test(part.innerText), end: kids[kids.length - 1].id || kids[kids.length - 1].className, side: document.documentElement.scrollWidth - innerWidth };
 });
+const gone = (s) => !s.card && !s.words && s.side <= 0;
+const kept = (s) => /^睡眠/.test(s.sleep || "") && s.room === s.own && s.tiles.length > 3 && s.tiles[s.tiles.length - 1] === "続けて記録" && s.size;
 (async () => {
   const b = await chromium.launch();
-  const p = await phone(b, at("10:00", DAY), { deviceScaleFactor: 1 });
+  const p = await phone(b, at("10:00", DAY), { deviceScaleFactor: process.env.SHOTS ? 2 : 1 });
   p.real = [];
   await p.context().addInitScript(() => { window.__pushServer = "https://push.example.test"; });
   await p.context().route("https://push.example.test/**", (r) => r.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
   await seed(p, DATA, "diet"); await p.evaluate((P) => localStorage.setItem(P + "dietPart", "weight"), P); await p.reload(); await wait(p, 1200);
 
-  // 1. today: the card as before (100, its four rows of 25, the 7 days); no words under the 7 days, nowhere on the page; the
-  // card ends right under the 7 days
+  // 1. today
   let s = await look(p);
-  ok(s.head === "きょうのからだスコア 100 点", "1. today: きょうのからだスコア 100 点", s.head);
-  ok(J(s.rows) === J(["睡眠 7時間30分 25", "歩数 9,000 歩 25", "食事 1,300 kcal 25", "運動 した 25"]), "1. its four rows (25 each), as before", s.rows);
-  ok(J(s.week) === J(["—", "—", "—", "39", "—", "—", "100"]), "1. its 7 days, as before", s.week);
-  ok(!s.words && s.p === 0, "1. no 「睡眠7時間・歩数の目標・食事の目安・運動で、25点ずつです（半分で13点）。」, nowhere on the page", s);
-  ok(s.last === "bd3-week" && Math.abs(s.below) <= 1, "1. the card ends right under the 7 days (no room left)", { last: s.last, below: s.below });
+  ok(gone(s), "1. today: no からだスコア, no ウエスト身長比, no これまでのあゆみ, nor their words", s);
+  ok(kept(s), "1. today: 睡眠, the page's own gap under it, the other tiles (続けて記録 last) and ウエスト kept", s);
+  if (process.env.SHOTS) for (const [n, id] of [["score", "bd2Daily"], ["tiles", "wtStats"], ["end", "wtPhotos"]]) { await p.evaluate((id) => scrollBy(0, document.getElementById(id).getBoundingClientRect().top - 110), id); await wait(p, 500); await p.screenshot({ path: `${process.env.SHOTS}/body-${n}.png` }); }
 
-  // 2. 12/5: its own name and points (13, 13, 13, 0: 39); no words, the card ending under the 7 days
+  // 2. 12/5, picked on the wheels
   await goDay(p, Y1, "#sec-diet");
   s = await look(p);
-  ok(s.head === "12/5のからだスコア 39 点" && J(s.rows) === J(["睡眠 6時間30分 13", "歩数 4,500 歩 13", "食事 2,100 kcal 13", "運動 なし 0"]), "2. 12/5: 39 点, its rows (half way: 13)", { head: s.head, rows: s.rows });
-  ok(!s.words && s.p === 0 && s.last === "bd3-week" && Math.abs(s.below) <= 1, "2. 12/5: no words, the card ends under the 7 days", s);
+  ok(gone(s) && kept(s), "2. 12/5: the same", s);
 
-  // 3. 320 wide: no words, the card ending under the 7 days, no sideways scroll
-  await p.setViewportSize({ width: 320, height: 700 }); await wait(p, 500);
+  // 3. 320 wide and dark
+  await p.setViewportSize({ width: 320, height: 700 }); await p.emulateMedia({ colorScheme: "dark" }); await wait(p, 500);
   s = await look(p);
-  ok(!s.words && s.last === "bd3-week" && Math.abs(s.below) <= 1 && s.side <= 0, "3. 320 wide: no words, the card ends under the 7 days, no sideways scroll", { words: s.words, last: s.last, below: s.below, side: s.side });
-  await p.setViewportSize({ width: 393, height: 852 }); await wait(p, 300);
+  ok(gone(s) && kept(s), "3. 320 wide, dark: the same, no sideways scroll", s);
+  await p.setViewportSize({ width: 393, height: 852 }); await p.emulateMedia({ colorScheme: "light" }); await wait(p, 300);
 
   // 4. the records as they were; no errors; the real notification server never asked
-  const kept = await p.evaluate((P) => ["bodyDays", "meals", "workouts"].map((k) => JSON.parse(localStorage.getItem(P + k) || "[]").length), P);
-  ok(J(kept) === J([2, 3, 1]), "4. the records as they were", kept);
+  const recs = await p.evaluate((P) => ["bodyDays", "meals", "workouts", "weights"].map((k) => JSON.parse(localStorage.getItem(P + k) || "[]").length), P);
+  const waist = await p.evaluate((P) => JSON.parse(localStorage.getItem(P + "weights") || "[]").map((x) => x.waist), P);
+  ok(J(recs) === J([2, 3, 1, 2]) && J(waist) === J([90, 88]), "4. the records as they were, ウエスト too", { recs, waist });
   ok(!p.errs.length && !p.real.length, "4. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
   await b.close();
