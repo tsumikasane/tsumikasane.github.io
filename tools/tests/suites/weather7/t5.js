@@ -95,12 +95,11 @@ const ah = (rh) => { let s = 0, n = 0; for (let h = 7; h <= 21; h++) { const t =
   const things = await setting(p, "wxMyThings");
   ok(!(await p.$("#wx11ThingsBox")) && !(await p.$("#wx11ThingName")) && things && things.items.map((x) => x.w).join() === "レインブーツ,水筒", "⑨ 自分の持ち物: gone from under the page, the list kept", things);
 
-  // ① stormy hours: today's thunder at 15時 (told at 14:00), tomorrow's at 3時 (told at 21:00 tonight)
-  await p.locator("#wx10NoteBox").scrollIntoViewIfNeeded();
-  await p.click("#wx11StormOn"); await p.waitForTimeout(300);
+  // ① stormy hours (荒れた天気): taken out with ほかのお知らせ at the user's call (2026-12-22, tools/REMOVED.md): no switch, none
+  // told of today's thunder at 15時 nor tomorrow's at 3時, though on before on this device (wxStorm, kept)
+  await p.evaluate((P) => localStorage.setItem(P + "wxStorm", "1"), P);
   let al = (await W(p, "alarms", T("10:00"))).filter((a) => a.tag.startsWith("wx-storm:"));
-  ok(al.length === 2 && al[0].at === T("14:00") && al[0].title === "きょう15時ごろから、雷の予報です" && al[0].body === "雷が聞こえたら、すぐに建物の中へ"
-    && al[1].at === T("21:00") && al[1].title === "あした3時ごろから、雷・強い雨・強い風の予報です" && al[1].body === "雷が聞こえたら、すぐに建物の中へ。雨は1時間に25mmほど。川や低い土地には近づかないで。風は22m/sほど。飛ばされやすい物は中へ", "① 14:00 today, 21:00 for tomorrow's small hours", al);
+  ok(!(await p.$("#wx10NoteBox, #wx11StormOn")) && !al.length && (await p.evaluate((P) => localStorage.getItem(P + "wxStorm"), P)) === "1", "① 荒れた天気 gone", al);
   // ② a notification on the user's own terms: taken out (the user's call, 2026-11-22, tools/REMOVED.md): no box; terms
   // kept from before (wxMyAlert) are left as they are and tell nothing
   await p.evaluate((P) => localStorage.setItem(P + "wxMyAlert", JSON.stringify({ on: true, lo: 0, hi: 18, at: "21:00" })), P);

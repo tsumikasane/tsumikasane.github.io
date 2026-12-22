@@ -1,8 +1,8 @@
 // 128–131 (the user's call, 2026-12-19, 「128,129,130,131をお願い」):
 // 128: つみあげる's gear has no 天気 (its heading, 現在地で天気を出す／現在地にしなおす, 天気の場所を消す); 天気's page's 場所 has
 //      現在地にする and, with a place, 天気の場所を消す under it in the same card, which forgets the place
-// 129: きょうの記録's notes for きょうやるToDo, 目標 and ルーティーン done: 完了 (ぜんぶ終えました, 進めました, ぜんぶできました
-//      before); 記録しました as before
+// 129: きょうの記録's notes for ToDo (きょうやるToDo till 2026-12-22, 目標 with them till then, the user's call) and
+//      ルーティーン done: 完了 (ぜんぶ終えました, 進めました, ぜんぶできました before); 記録しました as before
 // 130: タイルの見本: ToDoとお金 「ToDo・お金」 (予定とToDo before); 記録をしっかり 「ToDo・日記・勉強・ダイエット・
 //      ルーティーン・お金・睡眠」
 // 131: あの日から's form: 完了 (おわる before), which shuts it as before
@@ -67,7 +67,7 @@ const place = (p) => p.evaluate((P) => JSON.parse(localStorage.getItem(P + "wxPl
   const tileAsk = await p.evaluate(() => !!document.querySelector('#tsTiles > .tile[data-tile="weather"] .wx-ask'));
   ok(tileAsk, "128. the tile: 天気を出す again");
 
-  // 129. きょうの記録: ToDo (きょうやる all done), 目標 (moved on today), ルーティーン (all done): 完了; 日記: 記録しました
+  // 129. きょうの記録: ToDo (finished today), ルーティーン (all done): 完了; 日記: 記録しました; no 目標, though moved on today
   const R = (id, name) => ({ id, name, createdAt: T - 30 * 864e5 });
   await seed(p, {
     settings: [{ id: "recRemind", on: true, kinds: ["journal", "routine"], times: ["21:00"], updatedAt: 1 }],
@@ -78,7 +78,7 @@ const place = (p) => p.evaluate((P) => JSON.parse(localStorage.getItem(P + "wxPl
   }, "home"); await wait(p, 800);
   const r = await rows(p);
   const note = (k) => r.find((x) => x.k === k)?.note;
-  ok(note("todo") === "完了" && note("goal") === "完了" && note("routine") === "完了", "129. きょうの記録: きょうやるToDo, 目標, ルーティーン done: 完了", r);
+  ok(note("todo") === "完了" && note("routine") === "完了" && !r.some((x) => x.k === "goal"), "129. きょうの記録: ToDo, ルーティーン done: 完了; no 目標", r);
   ok(note("journal") === "記録しました" && !r.some((x) => ["ぜんぶ終えました", "進めました", "ぜんぶできました"].includes(x.note)), "129. 日記: 記録しました as before; no ぜんぶ終えました／進めました／ぜんぶできました", r);
 
   // 131. あの日から: its form's 完了 (おわる before), shutting it

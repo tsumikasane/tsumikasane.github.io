@@ -73,18 +73,19 @@ const setting = (p, id) => p.evaluate(({ P, id }) => (JSON.parse(localStorage.ge
   await p.evaluate((P) => { localStorage.setItem(P + "wxSunAlert", JSON.stringify({ rise: true, set: true, before: 30 })); localStorage.setItem(P + "wxSeasonAlert", "1"); localStorage.setItem(P + "wxWeekAlert", "1"); }, P);
   const al = await W(p, "alarms", T("10:00"));
   ok(!al.some((a) => /^wx-(sun|season|week):/.test(a.tag)), "②⑥⑨ (taken out) none of their notifications, though on before", al.map((a) => a.tag));
-  // ⑦ the list: 1 on (雪, as the switches are); 雪's setting a press away. 14 rows (気圧が下がる前 and 熱中症・凍結
+  // ⑦ the list: 1 on (外の予定と雨, as the switches are); its setting a press away. 9 rows (気圧が下がる前 and 熱中症・凍結
   // taken out with 体調のお知らせ, 2026-12-02; 日の出, 日の入り, 週の天気, 季節の変わり目 with ②⑥⑨, 2026-12-07;
-  // 夕焼け・星空 at the user's call, 「113,114,115をお願い」, 2026-12-19)
-  await p.locator("#wx12SnowOn").scrollIntoViewIfNeeded();
-  await p.click("#wx12SnowOn"); await p.waitForTimeout(300);
+  // 夕焼け・星空 at the user's call, 「113,114,115をお願い」, 2026-12-19; 水分補給, 荒れた天気, 雪, 休みの前の晩, 空気 with
+  // ほかのお知らせ, 2026-12-22)
+  await p.locator("#wx9OutOn").scrollIntoViewIfNeeded();
+  await p.click("#wx9OutOn"); await p.waitForTimeout(300);
   await p.locator("#wx14Notes summary").scrollIntoViewIfNeeded();
   await p.click("#wx14Notes summary"); await p.waitForTimeout(200);
-  const ons = await p.$$eval("#wx14NoteList li.on .wx14-nl", (l) => l.map((x) => x.textContent));
-  ok((await txt(p, "#wx14NotesSum")) === flat("天気のお知らせの一覧（オン 1個）") && (await p.$$eval("#wx14NoteList li", (l) => l.length)) === 14 && !/夕焼け・星空|旅行先の天気|自分で決めるお知らせ|^持ち物$|^気圧が下がる前$|^熱中症・凍結$|^日の出$|^日の入り$|^週の天気$|^季節の変わり目$/m.test((await p.$$eval("#wx14NoteList .wx14-nl", (l) => l.map((x) => x.textContent))).join("\n")) && JSON.stringify(ons) === JSON.stringify(["雪"]), "⑦ 1 on, 14 rows", [await txt(p, "#wx14NotesSum"), ons]);
+  const ons = await p.$$eval("#wx14NoteList li.on .wx14-nl", (l) => l.map((x) => x.textContent)), names = await p.$$eval("#wx14NoteList .wx14-nl", (l) => l.map((x) => x.textContent));
+  ok((await txt(p, "#wx14NotesSum")) === flat("天気のお知らせの一覧（オン 1個）") && JSON.stringify(names) === JSON.stringify(["朝の天気", "あしたの天気（夜）", "雨の降り出す前", "雨がやむとき", "外の予定と雨", "出かける前に傘", "帰りが雨なら", "傘の忘れもの", "見守りの場所"]) && JSON.stringify(ons) === JSON.stringify(["外の予定と雨"]), "⑦ 1 on, 9 rows", [await txt(p, "#wx14NotesSum"), names, ons]);
   await p.screenshot({ path: out + "/wx14-notes.png" });
-  await p.click('#wx14NoteList [aria-label="雪の設定へ"]'); await p.waitForTimeout(900);
-  ok((await p.evaluate(() => document.activeElement && document.activeElement.id)) === "wx12SnowOn", "⑦ to 雪's switch");
+  await p.click('#wx14NoteList [aria-label="外の予定と雨の設定へ"]'); await p.waitForTimeout(900);
+  ok((await p.evaluate(() => document.activeElement && document.activeElement.id)) === "wx9OutOn", "⑦ to 外の予定と雨's switch");
   ok(await p.evaluate(() => document.getElementById("daySheet").scrollWidth <= document.getElementById("daySheet").clientWidth + 1), "no sideways scroll");
   ok(!p.errs.length, "no page errors", p.errs);
   await p.close();

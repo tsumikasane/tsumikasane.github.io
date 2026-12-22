@@ -18,7 +18,8 @@ const wait = (p, ms) => p.waitForTimeout(ms);
 const json = (body) => ({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body) });
 const GONE = ["夕焼け・星空", "これから届く天気のお知らせ", "止めたお知らせ", "もとにもどす"];
 const SKY = /夕焼け|流星群|星空/;
-const KEPT = ["wx10DrinkOn", "wx11StormOn", "wx12SnowOn", "wx13RestOn", "wx13AirOn"];
+// (水分補給, 荒れた天気, 雪, 休みの前の晩 and 空気 next to it till they were taken out with ほかのお知らせ, the user's call, 2026-12-22)
+const KEPT = ["wx9OutOn", "wx9UmbOn", "wx12WatchOn", "wx10BackOn", "wx11UmbOn"];
 // 夕焼け・星空 on from before; 朝の天気 at 7:00; 11/17's morning stopped from the list before (till 11/18)
 const MORE = { wxSkyAlert: 1, wxMorning: { on: true, at: "07:00" }, wxMuted: { "wx-morning:2026-11-17": Date.parse("2026-11-18T00:00:00+09:00") } };
 // the 16 days: 14〜18° / 5〜8°
@@ -40,7 +41,7 @@ async function open(b, o = {}) {
   await p.click('.tile[data-tile="weather"]'); await wait(p, 2200);
   return p;
 }
-// the page: the words anywhere (as shown, and hidden), the switches under ほかのお知らせ, the list's rows, the 目次's buttons,
+// the page: the words anywhere (as shown, and hidden), the other notifications' switches, the list's rows, the 目次's buttons,
 // the sections' headings, 止める's buttons; sideways scroll
 async function look(p) {
   return p.evaluate(({ GONE, KEPT }) => {
@@ -71,10 +72,10 @@ const openList = async (p) => {
   ok(bare(s), "1. no 夕焼け・星空, no これから届く天気のお知らせ (nor 止める・もとにもどす), only かんたん表示 at the top; the other switches and the sections kept", s);
   ok(!!s && s.side <= 0, "1. no sideways scroll", s && s.side);
 
-  // 2. 天気のお知らせの一覧: 14 rows, none of 夕焼け・星空; 水分補給 and 空気 there
+  // 2. 天気のお知らせの一覧: 9 rows (14 till ほかのお知らせ was taken out, 2026-12-22), none of 夕焼け・星空; 外の予定と雨 and 見守りの場所 there
   await openList(p);
   s = await look(p);
-  ok(!!s && s.rows.length === 14 && !s.rows.some((x) => SKY.test(x)) && s.rows.includes("水分補給") && s.rows.includes("荒れた天気") && s.rows.includes("休みの前の晩") && s.rows.some((x) => x.startsWith("空気")), "2. the list: 14 rows, no 夕焼け・星空", s && s.rows);
+  ok(!!s && s.rows.length === 9 && !s.rows.some((x) => SKY.test(x)) && s.rows.includes("外の予定と雨") && s.rows.includes("見守りの場所"), "2. the list: 9 rows, no 夕焼け・星空", s && s.rows);
 
   // 3. sent to the notification server: 朝の天気 (11/18 on; 11/17's, stopped before, still not), none of 夕焼け・星空's
   // (wxSkyAlert on from before, kept as it was)
@@ -101,7 +102,7 @@ const openList = async (p) => {
   ok(bare(s), "5. reloaded: the same", s);
   await openList(p);
   s = await look(p);
-  ok(!!s && s.rows.length === 14 && !s.rows.some((x) => SKY.test(x)), "5. reloaded: the list's 14 rows", s && s.rows);
+  ok(!!s && s.rows.length === 9 && !s.rows.some((x) => SKY.test(x)), "5. reloaded: the list's 9 rows", s && s.rows);
 
   // 6. 320 wide, dark: the same; no sideways scroll
   const r = await open(b, { viewport: { width: 320, height: 700 }, colorScheme: "dark" });

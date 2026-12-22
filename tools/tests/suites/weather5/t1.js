@@ -36,14 +36,14 @@ async function open(b, when, more = {}, o = {}) {
   ok(!(await p.$(".wx5-moon, .wx5-ev, #wx5Events")) && !(await p.$$eval("#calPanelBody h3.group-head", (l) => l.some((x) => x.textContent === "夜の空" || x.textContent === "空のイベント"))),
     "⑧⑨ gone: no 月の出・月の入り, no 空のイベント");
   // ① the days 8 to 16 ahead: taken out at the user's call (2026-11-25, tools/REMOVED.md). 休みの天気 (その11 ⑥), whose
-  // 3連休 runs past the week to 11/23: taken out at the user's call (2026-11-30); the 16 days are asked for while 休みの前の
-  // 晩 is on (below)
+  // 3連休 runs past the week to 11/23: taken out at the user's call (2026-11-30); 休みの前の晩, the last to ask for the 16 days:
+  // taken out too (2026-12-22): none told, nor the 16 days asked for, though on before (below)
   ok(!(await p.$("#wx5Long")) && !(await p.$("#wx14Long")) && !(await p.$$eval("#calPanelBody > h3.group-head", (l) => l.some((x) => x.textContent.startsWith("2週間")))), "① 2週間（8日目から） gone");
-  ok(!(await p.$("#wx11Rest, #wx11RestSay")) && !(await p.$$eval("h3.group-head", (l) => l.some((x) => x.textContent === "休みの天気"))) && !p.calls.some((u) => u.includes("forecast_days=16")), "休みの天気 gone (taken out 2026-11-30); the 16 days not asked for while 休みの前の晩 is off");
+  ok(!(await p.$("#wx11Rest, #wx11RestSay")) && !(await p.$$eval("h3.group-head", (l) => l.some((x) => x.textContent === "休みの天気"))) && !p.calls.some((u) => u.includes("forecast_days=16")), "休みの天気 gone (taken out 2026-11-30); the 16 days not asked for");
   {
     const q = await open(b, "2026-11-16T10:00:00+09:00", { wxRestAlert: 1 });
     const rest = (await q.evaluate((n) => window.__wx5.alarms(n), Date.parse("2026-11-16T10:00:00+09:00"))).find((a) => /連休|お休み/.test(a.title || ""));
-    ok(q.calls.some((u) => u.includes("forecast_days=16")) && !!rest && rest.body.includes("11/23") && !rest.body.includes("まだ予報がありません"), "休みの前の晩 on: the 16 days still asked for, 11/23 from them", rest);
+    ok(!q.calls.some((u) => u.includes("forecast_days=16")) && !rest && (await q.evaluate((P) => localStorage.getItem(P + "wxRestAlert"), P)) === "1", "休みの前の晩 on before (kept): none told, the 16 days not asked for", rest);
     await q.context().close();
   }
   // ⑩ yesterday's forecast against what came (きのうの答え合わせ): taken out at the user's call (2026-12-02,

@@ -57,9 +57,10 @@ const empty = (s) => !!s && s.tab === "tsumi" && !s.words && !s.sub && !s.big &&
   await seed(p, {}, "tsumi"); await wait(p, 1200);
   let s = await look(p);
   ok(empty(s), "1. light, nothing kept nor picked: no words nor their line; 毎日記録するものを選ぶ right under the name; 続けている記録 and ことしのまとめ their names alone (their like words taken out too)", s);
-  // 2. 毎日記録するものを選ぶ pressed: つみかさね's settings at 毎日記録するもの
+  // 2. 毎日記録するものを選ぶ pressed: つみかさね's settings at 毎日記録するもの (as near the top as the sheet goes: at its end, the
+  // whole list in view, since 目標's row was taken out, 2026-12-22)
   await p.click('#tsTiles [data-tile="h3recs"] .h3-recs-set'); await wait(p, 900);
-  const there = await p.evaluate(() => { const h = document.getElementById("recRemindKindsHead"), r = h?.getBoundingClientRect(); return !!h && r.top > 0 && r.top < 320; });
+  const there = await p.evaluate(() => { const h = document.getElementById("recRemindKindsHead"), r = h?.getBoundingClientRect(), s = document.getElementById("daySheet"), l = document.getElementById("recRemindKinds")?.getBoundingClientRect(); return !!h && r.top > 0 && (r.top < 320 || (s.scrollTop + s.clientHeight >= s.scrollHeight - 1 && l.bottom <= innerHeight)); });
   ok(there, "2. 毎日記録するものを選ぶ pressed: つみかさね's settings, at 毎日記録するもの");
   ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();

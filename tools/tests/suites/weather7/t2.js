@@ -33,8 +33,9 @@ async function open(b, when, more = {}, o = {}) {
 
   // ① what to take: taken out at the user's call (2026-11-25, tools/REMOVED.md): the section, then the picture's 持ち物 line (②)
   ok(!(await p.$("#wx8Take")) && !(await p.$$eval("#calPanelBody > h3.group-head", (l) => l.some((x) => x.textContent === "持ち物"))), "① 持ち物 gone from the page");
-  // ⑤ the air asks for ozone, for 空気のお知らせ (⑤'s line in 体調と空気 and ⑥ to sunburn in 暮らしのひとこと: taken out 2026-11-18)
-  ok(p.calls.some((u) => u.includes("air-quality-api") && u.includes("hourly=pm2_5,dust,ozone")), "⑤ the air asks for ozone");
+  // ⑤ the air (ozone with it) was asked for for 空気のお知らせ alone (⑤'s line in 体調と空気 and ⑥ to sunburn in 暮らしのひとこと:
+  // taken out 2026-11-18): taken out with ほかのお知らせ at the user's call (2026-12-22, tools/REMOVED.md)
+  ok(p.calls.length > 0 && !p.calls.some((u) => u.includes("air-quality-api")), "⑤ the air no longer asked for", p.calls);
   // ⑧ the season's signs (季節のめやす), under 1週間: taken out at the user's call (2026-12-07, tools/REMOVED.md; wxnobestseason)
   ok(!(await p.$("#wx8Season")) && !(await txt(p, "#daySheet")).includes("季節のめやす"), "⑧ (taken out) no 季節のめやす", await txt(p, "#wx8Season"));
   // ④ the days' names

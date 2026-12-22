@@ -49,7 +49,9 @@ const kept = (p) => p.evaluate((P) => ({ guess: localStorage.getItem(P + "wxGues
   ok(!a.heads.includes("きのうの答え合わせ") && !a.els.length && !GONE.test(a.text), "1. no きのうの答え合わせ (its heading, card, words), no foot under the page", { heads: a.heads, els: a.els, said: (a.text.match(GONE) || [])[0] });
   // (the sections' chips themselves taken out at the user's call, 「113,114,115をお願い」, 2026-12-19: only かんたん表示 there)
   ok(!a.chips.some((c) => c.includes("答え合わせ") || c.startsWith("check:")) && JSON.stringify(a.chips) === JSON.stringify(["simple:かんたん表示"]), "2. the chips at the top: no 答え合わせ (only かんたん表示)", a.chips);
-  ok(a.heads.includes("1週間") && a.heads.some((h) => h.startsWith("1時間ごと")) && a.heads.includes("雨"), "3. the rest of the page there (1時間ごと, 雨, 1週間)", a.heads);
+  // (1時間ごと: 気温・風・湿度・雨量 over its hours, its heading and graph taken out at the user's call, 2026-12-22)
+  const hours = await p.evaluate(() => ({ seg: !!document.querySelector("#calPanelBody #wx3Seg"), n: document.querySelectorAll("#calPanelBody .wx-hours [role=listitem]").length }));
+  ok(a.heads.includes("1週間") && hours.seg && hours.n > 0 && a.heads.includes("雨"), "3. the rest of the page there (1時間ごと, 雨, 1週間)", { heads: a.heads, hours });
   // 表示する項目 and the order under the page: no 答え合わせ
   const lists = await p.evaluate(() => ({ show: document.getElementById("wx7ShowList")?.textContent ?? null, order: document.getElementById("wx11OrderList")?.textContent ?? null,
     more: document.getElementById("wxMoreBox")?.textContent || "" }));

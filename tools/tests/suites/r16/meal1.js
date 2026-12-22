@@ -133,7 +133,7 @@ const DATA = {
   ok(row.includes("22:15（21時以降）"), "⑧ " + row);
   ok((await p.inputValue("#mealAt")) === "", "⑧ another day: no time put in");
   ok(!p.errs.length, "no page errors: " + p.errs.join(" | "));
-  await p.locator("#sec-diet .datenav .chip-btn").click(); await p.waitForTimeout(300);
+  await goDay(p, today, "#sec-diet"); // (きょうへ beside the day: taken out at the user's call, 2026-12-17)
   await p.evaluate(() => window.scrollTo(0, 0));
   await p.screenshot({ path: out + "/meal-top.png", fullPage: true });
   const d = await phone(b, at("12:00", today), { colorScheme: "dark" });

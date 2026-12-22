@@ -37,9 +37,9 @@ async function open(b, when, more = {}) {
     { id: "wxHide", keys: ["take", "long", "words", "ahead"], updatedAt: 1 }] }); // (the three hidden before they were taken out, 2026-11-25; 先の日, 2026-12-02)
   ok((await txt(p, "#wx7ShowSum")) === "天気のページに出す項目を選ぶ" && (await p.$$eval("#wx7ShowList input", (l) => l.every((x) => x.checked))), "sections taken out but kept hidden in the settings: not counted", await txt(p, "#wx7ShowSum"));
 
-  // ② the day before, the day and the day after
-  const three = await p.$$eval("#wx10Three [role=listitem]", (l) => l.map((x) => x.getAttribute("aria-label")));
-  ok(JSON.stringify(three) === JSON.stringify(["きのう、くもり、最高16度、最低8度、降水確率20%", "きょう、晴れ、最高15度、最低7度、降水確率40%", "あした、晴れ、最高16度、最低6度、降水確率10%"]), "② きのう・きょう・あした", three);
+  // ② the day before, the day and the day after (きのう・きょう・あした side by side): taken out at the user's call (2026-12-22,
+  // tools/REMOVED.md)
+  ok(!(await p.$("#wx10Three, .wx10-three")) && !(await txt(p, "#calPanelBody")).includes("きのう16°"), "② きのう・きょう・あした gone");
   // ⑨ the first frost, in 1週間's words: taken out with them at the user's call (2026-11-30, tools/REMOVED.md)
   ok(!(await p.$("#wx6Story")), "⑨ (taken out with 1週間's words)");
   // ① the page in brief
@@ -55,10 +55,11 @@ async function open(b, when, more = {}) {
   await p.click(".wx-days li:nth-child(1) button"); await p.waitForTimeout(400);
 
   // ④⑤⑥ the notifications
-  await p.locator("#wx10NoteBox").scrollIntoViewIfNeeded();
-  await p.click("#wx10DrinkOn"); await p.waitForTimeout(300);
+  // ④ 水分補給: taken out with ほかのお知らせ at the user's call (2026-12-22, tools/REMOVED.md): no switch, none told on the hot
+  // day, though on before on this device (wxDrink, kept)
+  await p.evaluate((P) => localStorage.setItem(P + "wxDrink", "1"), P);
   let al = (await W(p, "alarms", T("10:00"))).filter((a) => a.tag.startsWith("wx-drink:"));
-  ok(JSON.stringify(al.map((a) => a.tag)) === JSON.stringify(["wx-drink:2026-11-20:12", "wx-drink:2026-11-20:14"]) && al[0].at === T("12:00", "2026-11-20") && al[0].body === "暑さ指数 31（危険）。水と塩分をとって、すずしい所で休けいを", "④ 12時 and 14時 on the hot day", al);
+  ok(!(await p.$("#wx10NoteBox, #wx10DrinkOn")) && !al.length && (await p.evaluate((P) => localStorage.getItem(P + "wxDrink"), P)) === "1", "④ 水分補給 gone, with ほかのお知らせ", al);
   // ⑤ 夕焼け・星空: taken out at the user's call (「113,114,115をお願い」, 2026-12-19, tools/REMOVED.md): no switch, none told
   al = (await W(p, "alarms", T("10:00"))).filter((a) => /^wx-(glow|sky):/.test(a.tag));
   ok(!(await p.$("#wx10SkyOn")) && !al.length, "⑤ gone", al.map((a) => [a.tag, a.title]));
@@ -72,12 +73,15 @@ async function open(b, when, more = {}) {
   await p.evaluate((P) => localStorage.setItem(P + "wxTrip", JSON.stringify({ on: true, place: { name: "大阪", lat: 34.69, lon: 135.5 }, from: "2026-11-20", to: "2026-11-21" })), P);
   al = (await W(p, "alarms", T("10:00"))).filter((a) => a.tag.startsWith("wx-trip:"));
   ok(!al.length && (await p.evaluate((P) => localStorage.getItem(P + "wxTrip"), P)) !== null, "⑦ a trip kept from before: nothing told, and it is left alone", al);
-  // ⑩ quiet hours: 11:00 to 13:00, the 12時 水分補給 not sent (14時's and 帰り's stay)
+  // ⑩ quiet hours: 17:00 to 18:00, 帰り's at 17:30 not sent; 11:00 to 13:00, sent
   await p.locator("#wx10CalmBox").scrollIntoViewIfNeeded();
   await p.click("#wx10CalmOn"); await p.waitForTimeout(200);
+  await p.fill("#wx10CalmFrom", "17:00"); await p.fill("#wx10CalmTo", "18:00"); await p.waitForTimeout(400);
+  let all = await W(p, "alarms", T("10:00"));
+  ok(!all.some((a) => a.tag.startsWith("wx-back:")), "⑩ none between 17:00 and 18:00 (帰り's at 17:30)", all.map((a) => a.tag));
   await p.fill("#wx10CalmFrom", "11:00"); await p.fill("#wx10CalmTo", "13:00"); await p.waitForTimeout(400);
-  const all = await W(p, "alarms", T("10:00"));
-  ok(!all.some((a) => a.tag === "wx-drink:2026-11-20:12") && all.some((a) => a.tag === "wx-drink:2026-11-20:14") && all.some((a) => a.tag.startsWith("wx-back:")), "⑩ none between 11:00 and 13:00 (14時's and 帰り's stay)", all.map((a) => a.tag));
+  all = await W(p, "alarms", T("10:00"));
+  ok(all.some((a) => a.tag.startsWith("wx-back:")), "⑩ 11:00 to 13:00: 帰り's stays", all.map((a) => a.tag));
   await p.screenshot({ path: out + "/wx10-more.png" });
   ok(!p.errs.length, "no page errors", p.errs);
   await p.close();

@@ -2,7 +2,8 @@
 // 決める・記録する (class btn tint: the tint at 13% behind it, its words in the tint and bold; filled green before), round at
 // its ends, 40 px tall at least, on one line, its words in the middle, at the right of its row and not over the words;
 // its words and its name for a screen reader as they were. Those in: 記録しました, no button, as before. Pressed or with
-// Enter: where it went before (勉強: its sheet; 目標: its page; 日記: its page). 320 wide and dark: the same, no sideways
+// Enter: where it went before (勉強: its sheet; ToDo: its page; 日記: its page; 目標 and きょうやるToDo's 選ぶ there till
+// 2026-12-22, the user's call). 320 wide and dark: the same, no sideways
 // scroll. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -10,7 +11,7 @@ let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const wait = (p, ms) => p.waitForTimeout(ms);
 const day = "2026-12-11", T = Date.parse(`${day}T08:00:00+09:00`);
-const KINDS = ["journal", "weight", "meal", "study", "money", "todo", "goal", "sleep"];
+const KINDS = ["journal", "weight", "meal", "study", "money", "todo", "sleep"];
 const toTs = async (p) => { if (await p.evaluate(() => document.documentElement.dataset.tab !== "tsumi")) { await p.click('.menu button[data-tab="tsumi"]'); await wait(p, 600); } };
 const look = async (p) => (await toTs(p), p.evaluate(() => {
   const tl = document.querySelector('[data-tile="h3recs"]'), ul = tl?.querySelector("ul.h3-checks");
@@ -33,7 +34,7 @@ const look = async (p) => (await toTs(p), p.evaluate(() => {
         right: Math.round(lr.right - q.right), clear: q.left >= w.right } };
     }) };
 }));
-const GO = { journal: ["日記", "記録する"], meal: ["食事", "記録する"], study: ["勉強", "記録する"], money: ["家計簿", "記録する"], todo: ["きょうやるToDo", "選ぶ"], goal: ["目標", "開く"], sleep: ["睡眠", "記録する"] };
+const GO = { journal: ["日記", "記録する"], meal: ["食事", "記録する"], study: ["勉強", "記録する"], money: ["家計簿", "記録する"], todo: ["ToDo", "開く"], sleep: ["睡眠", "記録する"] };
 const tinted = (g) => !!g && g.rows.map((x) => x.k).join() === KINDS.join() && g.tint.bg !== "rgba(0, 0, 0, 0)" && g.tint.bg !== g.cardBg && g.side <= 0
   && g.rows.every((x) => x.k === "weight" ? !x.bt && x.note === "記録しました"
     : !!x.bt && !x.note && x.bt.cls === "btn tint h3-check-go" && x.bt.words === GO[x.k][1] && x.bt.label === `${GO[x.k][0]}を${GO[x.k][1]}` && x.bt.dk === x.k
@@ -63,8 +64,8 @@ async function device(b, o = {}) {
   await toTs(p); await p.click('.h3-check-go[data-k="study"]'); await wait(p, 700);
   ok(await p.evaluate(() => document.getElementById("sheetTitle")?.textContent) === "勉強を記録", "2. 勉強's 記録する pressed: its sheet", await p.evaluate(() => document.getElementById("sheetTitle")?.textContent));
   await p.keyboard.press("Escape"); await wait(p, 500);
-  await toTs(p); await p.click('.h3-check-go[data-k="goal"]'); await wait(p, 800);
-  ok(await p.evaluate(() => location.hash) === "#goal", "2. 目標's 開く pressed: 目標", await p.evaluate(() => location.hash));
+  await toTs(p); await p.click('.h3-check-go[data-k="todo"]'); await wait(p, 800);
+  ok(await p.evaluate(() => location.hash) === "#todo" && !(await p.$("dialog[open]")), "2. ToDo's 開く pressed: ToDo, no sheet", await p.evaluate(() => location.hash));
   await toTs(p); await p.focus('.h3-check-go[data-k="journal"]'); await p.keyboard.press("Enter"); await wait(p, 800);
   ok(await p.evaluate(() => location.hash) === "#journal", "2. 日記's 記録する with Enter: 日記", await p.evaluate(() => location.hash));
   g = await look(p);

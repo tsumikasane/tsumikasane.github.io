@@ -53,9 +53,10 @@ const placed = (v) => !!v && v.top >= v.headBot && v.l >= v.tl && v.rt <= v.tr &
   ok(placed(v), "1. under the tile's name, inside the tile, no sideways scroll", v);
   await shot(p, TILE, "recspicktint-empty");
 
-  // 2. pressed: つみかさね's settings at 毎日記録するもの, as before
+  // 2. pressed: つみかさね's settings at 毎日記録するもの, as before (as near the top as the sheet goes: at its end, the whole
+  // list in view, since 目標's row was taken out, 2026-12-22)
   await p.click(`${TILE} .h3-recs-set`); await wait(p, 900);
-  const there = await p.evaluate(() => { const h = document.getElementById("recRemindKindsHead"), r = h?.getBoundingClientRect(); return !!h && r.top > 0 && r.top < 320; });
+  const there = await p.evaluate(() => { const h = document.getElementById("recRemindKindsHead"), r = h?.getBoundingClientRect(), s = document.getElementById("daySheet"), l = document.getElementById("recRemindKinds")?.getBoundingClientRect(); return !!h && r.top > 0 && (r.top < 320 || (s.scrollTop + s.clientHeight >= s.scrollHeight - 1 && l.bottom <= innerHeight)); });
   ok(there, "2. pressed: つみかさね's settings, at 毎日記録するもの, as before");
 
   // 3. kinds kept lately (日記, 食事), none picked: the kinds as before and the same light green capsule

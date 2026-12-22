@@ -11,7 +11,8 @@ let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const today = "2026-12-09";
 const ALL = ["journal", "weight", "meal", "workout", "study", "routine", "money", "todo", "goal", "sleep"];
-const NAMES = "日記・からだ・食事・運動・勉強・ルーティーン・家計簿・きょうやるToDo・目標・睡眠";
+// (きょうやるToDo before, and 目標 after it, till 2026-12-22, the user's call)
+const NAMES = "日記・からだ・食事・運動・勉強・ルーティーン・家計簿・ToDo・睡眠";
 const setting = (p) => p.evaluate((P) => JSON.parse(localStorage.getItem(P + "settings") || "[]").find((x) => x.id === "recRemind") || null, P);
 const wait = (p, ms) => p.waitForTimeout(ms);
 async function device(b, opts = {}) {

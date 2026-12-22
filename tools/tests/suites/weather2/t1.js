@@ -20,10 +20,12 @@ const W = (p, f, ...a) => p.evaluate(({ f, a }) => window.__wx2[f](...a), { f, a
   ok(calls.some((u) => u.includes("pressure_msl") && u.includes("wind_gusts_10m_max") && u.includes("precipitation_sum") && u.includes("cloud_cover")), "the forecast asks for その2's more", calls[0]);
   await p.click('.tile[data-tile="weather"] .tile-head, .tile[data-tile="weather"]'); await p.waitForTimeout(1200);
   ok((await p.textContent("#sheetTitle")) === "天気", "天気's page open");
-  ok(calls.some((u) => u.includes("air-quality-api") && u.includes("pm2_5,dust")), "⑦ the air asked for", calls);
-  // ① the graph
-  ok(await p.$$eval(".wx2-graph .wx2-temp", (x) => x.length) === 1 && (await txt(p, ".wx2-graph .wx2-tl"))=== "19°｜8°", "① the temperature's line (48 hours), its highest marked", await txt(p, ".wx2-graph .wx2-tl"));
-  ok((await p.$$eval(".wx2-graph .wx2-bar.wet", (x) => x.length)) === 4 && (await txt(p, ".wx2-graph .wx2-hl")).startsWith("いま"), "① rain's bars (4 wet hours), いま first", await txt(p, ".wx2-graph .wx2-hl"));
+  // (⑦ the air: asked for for 空気のお知らせ alone, the last to read it, taken out with ほかのお知らせ, 2026-12-22)
+  ok(!calls.some((u) => u.includes("air-quality-api")), "⑦ the air no longer asked for", calls);
+  // ① the graph of the 48 hours (its heading, the temperature's line, rain's bars, what they are): taken out at the user's
+  // call (2026-12-22, tools/REMOVED.md); 気温・風・湿度・雨量・紫外線 and the hours under it as they were
+  ok(!(await p.$(".wx2-graph, .wx2-legend")) && !(await p.$$eval("#calPanelBody h3.group-head", (l) => l.some((x) => x.textContent.startsWith("1時間ごと"))))
+    && (await txt(p, "#wx3Seg button")) === "気温｜風｜湿度｜雨量｜紫外線" && (await p.$$eval(".wx-hours [role=listitem]", (l) => l.length)) === 48, "① the graph and its heading gone; the 48 hours and what they show kept", [await txt(p, "#wx3Seg button"), await p.$$eval(".wx-hours [role=listitem]", (l) => l.length)]);
   // ④ the wind
   const dl = await txt(p, ".wx-dl");
   ok(dl.includes("風向き（いま）北西の風") && dl.includes("突風16m/s強い"), "④ wind direction now and gusts", dl);

@@ -83,15 +83,12 @@ const rd = [["2026-11-14", ["r1", "r2"]], ["2026-11-09", ["r1"]], ["2026-11-10",
   await p.evaluate((P) => localStorage.setItem(P + "wxTakeAlert", JSON.stringify({ on: true, at: "07:30" })), P);
   let al = (await W(p, "alarms", T("10:00"))).filter((a) => a.tag.startsWith("wx-take:"));
   ok(!(await p.$("#wx13TakeBox")) && !(await p.$("#wx13TakeOn")) && !al.length && !(await p.$("#wx8Take")), "④ 持ち物のお知らせ: gone, nothing told (持ち物 itself taken out too, 2026-11-25)", al);
-  // ⑤ the 3連休 told at 20:00 on 11/20
-  await p.locator("#wx10NoteBox").scrollIntoViewIfNeeded();
-  await p.click("#wx13RestOn"); await p.waitForTimeout(300);
-  al = (await W(p, "alarms", T("10:00"))).filter((a) => a.tag.startsWith("wx-rest:"));
-  ok(al.length === 1 && al[0].at === T("20:00", "2026-11-20") && al[0].title === "あしたから3連休です" && al[0].body === "11/21（土） 晴れ 18°/8°、11/22（日） 晴れ 17°/7°、11/23（月） まだ予報がありません", "⑤ 20:00 on 11/20", al);
-  // ⑥ 黄砂 on 11/17, told at 7:00
-  await p.click("#wx13AirOn"); await p.waitForTimeout(300);
-  al = (await W(p, "alarms", T("10:00"))).filter((a) => a.tag.startsWith("wx-air:"));
-  ok(al.length === 1 && al[0].at === T("07:00", "2026-11-17") && al[0].title === "きょうは黄砂に注意" && al[0].body === "外ではマスクを。洗濯物は部屋干しがおすすめ", "⑥ 黄砂 at 7:00 on 11/17", al);
+  // ⑤ the 3連休 (休みの前の晩) and ⑥ 黄砂 on 11/17 (空気): taken out with ほかのお知らせ at the user's call (2026-12-22,
+  // tools/REMOVED.md): no switches, none told, though on before on this device (wxRestAlert, wxAirAlert, kept)
+  await p.evaluate((P) => { localStorage.setItem(P + "wxRestAlert", "1"); localStorage.setItem(P + "wxAirAlert", "1"); }, P);
+  al = (await W(p, "alarms", T("10:00"))).filter((a) => /^wx-(rest|air):/.test(a.tag) || /連休|黄砂|PM2/.test(a.title || ""));
+  ok(!(await p.$("#wx10NoteBox, #wx13RestOn, #wx13AirOn")) && !al.length && (await p.evaluate((P) => localStorage.getItem(P + "wxRestAlert") + localStorage.getItem(P + "wxAirAlert"), P)) === "11", "⑤⑥ 休みの前の晩 and 空気 gone", al);
+  await p.locator("#wx9Box").scrollIntoViewIfNeeded(); await p.waitForTimeout(200);
   await p.screenshot({ path: out + "/wx13-notes.png" });
   ok(await p.evaluate(() => document.getElementById("daySheet").scrollWidth <= document.getElementById("daySheet").clientWidth + 1), "no sideways scroll");
   ok(!p.errs.length, "no page errors", p.errs);

@@ -55,9 +55,10 @@ const reload = async (p) => { await p.reload(); await p.waitForTimeout(800); };
   ok((({ ok, note, go, mark }) => ok && note === "完了" && !go && mark)(r.find((x) => x.k === "routine") || {}), "no ルーティーン today: checked, 「完了」, no button", r.find((x) => x.k === "routine"));
   ok(!p.errs.length, "no page errors (1)", p.errs);
 
-  // 毎日記録するものを変える: つみかさね's settings at the kinds; one off, gone from the tile
+  // 毎日記録するものを変える: つみかさね's settings at the kinds (as near the top as the sheet goes: at its end, the whole
+  // list in view, since 目標's row was taken out, 2026-12-22); one off, gone from the tile
   await toTs(p); await p.click('[data-tile="h3recs"] .h3-recs-set'); await p.waitForTimeout(900);
-  ok(await p.evaluate(() => { const h = document.getElementById("recRemindKindsHead"), r = h?.getBoundingClientRect(); return !!h && r.top > 0 && r.top < 320; }), "毎日記録するものを変える: the settings, at 毎日記録するもの");
+  ok(await p.evaluate(() => { const h = document.getElementById("recRemindKindsHead"), r = h?.getBoundingClientRect(), s = document.getElementById("daySheet"), l = document.getElementById("recRemindKinds")?.getBoundingClientRect(); return !!h && r.top > 0 && (r.top < 320 || (s.scrollTop + s.clientHeight >= s.scrollHeight - 1 && l.bottom <= innerHeight)); }), "毎日記録するものを変える: the settings, at 毎日記録するもの");
   await p.click("label[for=recKind_money]"); await p.waitForTimeout(300);
   await p.click("#sheetDone"); await p.waitForTimeout(600);
   r = await rows(p);
@@ -73,61 +74,59 @@ const reload = async (p) => { await p.reload(); await p.waitForTimeout(800); };
   ok(r.length === 1 && r[0].k === "journal" && !r[0].ok, "not set yet: from the お知らせ of before (日記)", r);
   ok(!p.errs.length, "no page errors (2)", p.errs);
 
-  // ---- きょうやるToDo (the user's call, 2026-11-23): in the list while きょうやる is in use, till the list is set again;
-  // how far and 開く; ぜんぶ終えました once all are done; 選ぶ while none are picked ----
-  const TD = ["つみかさねアプリ整理", "Vポイント獲得", "レポートを書く", "買い物", "洗濯", "メールを返す"].map((text, i) => ({ id: "t" + i, text, today: day, createdAt: T + i, ...(i === 5 ? { done: true, doneAt: T + 3600e3 } : {}) }));
-  await seed(p, { settings: [{ id: "recRemind", on: true, kinds: ALL, times: ["21:00"], updatedAt: 1 }], todos: TD }, "home");
+  // ---- ToDo (the user's call, 2026-12-22, in the place of きょうやるToDo, 2026-11-23): in the list while a ToDo was finished
+  // in the last 14 days, till the list is set again; 開く, to ToDo's page, till one is finished that day, then 「完了」,
+  // whatever is still left of those picked as きょうやる; やめた doesn't count ----
+  const small = () => p.evaluate(() => document.querySelector('li[data-k="todo"] .h3-check-w small')?.textContent ?? null);
+  const TD = (m) => ["例のToDo1", "例のToDo2", "例のToDo3"].map((text, i) => ({ id: "t" + i, text, ...(i < 2 ? { today: day } : {}), createdAt: T - 5 * 864e5 + i, ...(m[i] || {}) }));
+  const BEFORE = { done: true, doneAt: T - 3 * 864e5 }, NOW = { done: true, doneAt: T + 3600e3 };
+  await seed(p, { settings: [{ id: "recRemind", on: true, kinds: ALL, times: ["21:00"], updatedAt: 1 }], todos: TD({ 2: BEFORE }) }, "home");
   r = await rows(p);
   const td = r.find((x) => x.k === "todo");
-  ok(r.length === 8 && r[7].k === "todo" && td.name === "きょうやるToDo" && !td.ok && td.go, "set before it came, きょうやる in use: きょうやるToDo at the end, not yet", r.map((x) => x.k));
-  ok((await p.evaluate(() => document.querySelector('li[data-k="todo"] .h3-check-w small')?.textContent)) === "6 件中 1 件" && (await p.evaluate(() => document.querySelector('.h3-check-go[data-k="todo"]')?.textContent)) === "開く", "how far, and 開く");
+  ok(r.length === 8 && r[7].k === "todo" && td.name === "ToDo" && !td.ok && td.go && !r.some((x) => x.name === "きょうやるToDo"), "set before it came, a ToDo finished lately: ToDo at the end, not yet (none finished today)", r.map((x) => x.name));
+  ok((await small()) === null && (await p.evaluate(() => { const x = document.querySelector('.h3-check-go[data-k="todo"]'); return x && [x.textContent, x.getAttribute("aria-label")].join(); })) === "開く,ToDoを開く", "開く, no count under it", await small());
   await toTs(p); await p.click('.h3-check-go[data-k="todo"]'); await p.waitForTimeout(900);
-  ok(await p.evaluate(() => location.hash === "#todo" && document.getElementById("sec-todo")?.classList.contains("td-focus")), "開く: ToDo, きょうやるだけ表示");
-  await p.evaluate(({ P }) => { const k = P + "todos", l = JSON.parse(localStorage.getItem(k)); l.forEach((t) => { t.done = true; t.doneAt = Date.now(); }); localStorage.setItem(k, JSON.stringify(l)); }, { P });
+  ok(await p.evaluate(() => location.hash === "#todo" && !document.querySelector("dialog[open]") && !document.getElementById("sec-todo")?.classList.contains("td-focus")), "開く: ToDo's page, no sheet, all of them shown");
+  await put(p, "todos", TD({ 0: { done: true, cancelled: true, doneAt: T + 3600e3 }, 2: BEFORE }));
   await p.goto(URL0 + "#home"); await reload(p);
-  ok((await rows(p)).find((x) => x.k === "todo")?.note === "完了", "all done: checked, 完了 (ぜんぶ終えました before 2026-12-19)");
-  await p.evaluate(({ P }) => { const k = P + "todos", l = JSON.parse(localStorage.getItem(k)); l.forEach((t) => { t.today = "2026-11-22"; t.done = false; delete t.doneAt; }); localStorage.setItem(k, JSON.stringify(l)); }, { P });
-  await reload(p); await toTs(p);
-  ok((await p.evaluate(() => document.querySelector('li[data-k="todo"] .h3-check-w small')?.textContent)) === "まだ選んでいません" && (await p.evaluate(() => document.querySelector('.h3-check-go[data-k="todo"]')?.textContent)) === "選ぶ", "none picked today: 選ぶ");
-  await toTs(p); await p.click('.h3-check-go[data-k="todo"]'); await p.waitForTimeout(900);
-  ok((await p.evaluate(() => document.getElementById("sheetTitle")?.textContent)) === "きょうやるを選ぶ", "選ぶ: きょうやるを選ぶ");
-  await p.keyboard.press("Escape"); await p.waitForTimeout(500);
+  ok((await rows(p)).find((x) => x.k === "todo")?.ok === false, "one やめた today: not counted");
+  await put(p, "todos", TD({ 2: NOW }));
+  await reload(p);
+  ok((({ ok, note, go, mark }) => ok && note === "完了" && !go && mark)((await rows(p)).find((x) => x.k === "todo") || {}), "one finished today, not one of those picked: checked, 完了", (await rows(p)).find((x) => x.k === "todo"));
   // turned off: kept so
-  await p.goto(URL0 + "#home"); await reload(p);
   await toTs(p); await p.click('[data-tile="h3recs"] .h3-recs-set'); await p.waitForTimeout(900);
   await p.evaluate(() => document.getElementById("recKind_todo").scrollIntoView({ block: "center" })); await p.waitForTimeout(300);
+  ok((await p.evaluate(() => document.querySelector("label[for=recKind_todo]").textContent)) === "ToDo" && !(await p.$("#recKind_goal")), "the settings: ToDo in the list, no 目標");
   await p.click("label[for=recKind_todo]"); await p.waitForTimeout(300);
   await p.click("#sheetDone"); await p.waitForTimeout(600);
   await reload(p);
   ok(!(await rows(p)).some((x) => x.k === "todo"), "turned off there: gone, and stays gone");
-  // not in use (no きょうやる in the last 14 days): not put in
-  await seed(p, { settings: [{ id: "recRemind", on: true, kinds: ["journal"], times: ["21:00"], updatedAt: 1 }], todos: [{ id: "x", text: "むかしの", today: "2026-10-01", createdAt: T }] }, "home");
-  ok(JSON.stringify((await rows(p)).map((x) => x.k)) === '["journal"]', "きょうやる not in use lately: not put in");
+  // not in use (none finished in the last 14 days, one picked as きょうやる today): not put in
+  await seed(p, { settings: [{ id: "recRemind", on: true, kinds: ["journal"], times: ["21:00"], updatedAt: 1 }], todos: [{ id: "x", text: "例のToDo1", today: day, createdAt: T }, { id: "y", text: "例のToDo2", createdAt: T - 60 * 864e5, done: true, doneAt: Date.parse("2026-10-01T09:00:00+09:00") }] }, "home");
+  ok(JSON.stringify((await rows(p)).map((x) => x.k)) === '["journal"]', "none finished lately: not put in");
+  // きょうやるToDo's switch of before, on: ToDo on
+  await seed(p, { settings: [{ id: "recRemind", on: true, kinds: ["journal", "todo", "goal"], times: ["21:00"], known: [...ALL, "todo", "goal", "sleep"], updatedAt: 1 }] }, "home");
+  ok(JSON.stringify((await rows(p)).map((x) => x.k + ":" + x.name)) === '["journal:日記","todo:ToDo"]', "きょうやるToDo and 目標 on before: ToDo on, 目標 gone", (await rows(p)).map((x) => x.k));
   ok(!p.errs.length, "no page errors (3)", p.errs);
 
-  // ---- 目標 and 睡眠 (the user's call, 2026-11-23): in the list while in use lately; 開く for 目標, 記録する for 睡眠 (からだ's
-  // day at the time still to put in); 進めました, 記録しました ----
+  // ---- 睡眠 (the user's call, 2026-11-23): in the list while in use lately; 記録する: からだ's day at the time still to put
+  // in; 記録しました. 目標 (with it till 2026-12-22, the user's call): not in the list, a goal moved lately or not ----
   const G = (mandala) => [{ id: "g1", title: "英語", depth: 1, mandala, createdAt: T - 30 * 864e5 }];
-  await seed(p, { settings: [{ id: "recRemind", on: true, kinds: ["journal"], times: ["21:00"], updatedAt: 1 }], goals: G([{ t: "単語", d: true, at: T - 864e5 }, { t: "音読" }]),
+  await seed(p, { settings: [{ id: "recRemind", on: true, kinds: ["journal"], times: ["21:00"], updatedAt: 1 }], goals: G([{ t: "単語", d: true, at: T - 864e5 }, { t: "音読", d: true, at: T + 3600e3 }]),
     bodyDays: [{ id: day, date: day, bed: "23:30", createdAt: T - 864e5 }] }, "home");
   r = await rows(p);
-  ok(JSON.stringify(r.map((x) => x.k)) === '["journal","goal","sleep"]' && !r[1].ok && !r[2].ok, "in use lately: 目標 and 睡眠 put in, not yet", r.map((x) => x.k));
-  ok((await p.evaluate(() => document.querySelector('.h3-check-go[data-k="goal"]')?.textContent)) === "開く" && (await p.evaluate(() => document.querySelector('li[data-k="sleep"] .h3-check-w small')?.textContent)) === "起きた時刻がまだです",
-    "目標: 開く; 睡眠: 起きた時刻がまだです");
+  ok(JSON.stringify(r.map((x) => x.k)) === '["journal","sleep"]' && !r[1].ok, "in use lately: 睡眠 put in, not yet; 目標 not", r.map((x) => x.k));
+  ok((await p.evaluate(() => document.querySelector('li[data-k="sleep"] .h3-check-w small')?.textContent)) === "起きた時刻がまだです", "睡眠: 起きた時刻がまだです");
   await toTs(p); await p.click('.h3-check-go[data-k="sleep"]'); await p.waitForTimeout(900);
   ok(await p.evaluate(() => location.hash === "#diet" && document.activeElement?.id === "bd2Wake"), "睡眠's 記録する: からだ, at 起きた時刻");
-  await p.goto(URL0 + "#home"); await reload(p);
-  await toTs(p); await p.click('.h3-check-go[data-k="goal"]'); await p.waitForTimeout(800);
-  ok(await p.evaluate(() => location.hash) === "#goal", "目標's 開く: 目標");
-  await put(p, "goals", G([{ t: "単語", d: true, at: T - 864e5 }, { t: "音読", d: true, at: T + 3600e3 }]));
   await put(p, "bodyDays", [{ id: day, date: day, bed: "23:30", wake: "07:00", createdAt: T - 864e5 }]);
   await p.goto(URL0 + "#home"); await reload(p);
   r = await rows(p);
-  ok(r.find((x) => x.k === "goal")?.note === "完了" && r.find((x) => x.k === "sleep")?.note === "記録しました", "in: 完了 (進めました before 2026-12-19), 記録しました", r);
+  ok(r.find((x) => x.k === "sleep")?.note === "記録しました", "in: 記録しました", r);
   // not in use lately: not put in
-  await seed(p, { settings: [{ id: "recRemind", on: true, kinds: ["journal"], times: ["21:00"], updatedAt: 1 }], goals: G([{ t: "単語", d: true, at: Date.parse("2026-10-01T09:00:00+09:00") }]),
+  await seed(p, { settings: [{ id: "recRemind", on: true, kinds: ["journal"], times: ["21:00"], updatedAt: 1 }],
     bodyDays: [{ id: "2026-10-01", date: "2026-10-01", bed: "23:00", wake: "07:00", createdAt: T }] }, "home");
-  ok(JSON.stringify((await rows(p)).map((x) => x.k)) === '["journal"]', "目標 and 睡眠 not in use lately: not put in");
+  ok(JSON.stringify((await rows(p)).map((x) => x.k)) === '["journal"]', "睡眠 not in use lately: not put in");
   ok(!p.errs.length, "no page errors (4)", p.errs);
   await b.close();
   console.log(fails ? `${fails} FAILED` : "ALL OK");

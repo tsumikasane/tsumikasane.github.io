@@ -63,11 +63,11 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   // is left as it is and not used (today's 40% is no wet day, as at 50%)
   ok(!(await p.$("#wx12UmbBox")) && !(await p.$("#wx12UmbAt")) && !(await txt(p, "#wx7Sum")).includes("傘を持っていこう") && JSON.stringify(await setting(p, "wxUmbAt")).includes('"at":30'),
     "③ 傘の基準: gone, 50% as before (today's 40%: no 傘を持っていこう), the kept 30% left alone", [await txt(p, "#wx7Sum"), await setting(p, "wxUmbAt")]);
-  // ⑧ snow tomorrow from 4時 (6 cm): told at 20:00 tonight
-  await p.locator("#wx10NoteBox").scrollIntoViewIfNeeded();
-  await p.click("#wx12SnowOn"); await p.waitForTimeout(300);
+  // ⑧ snow tomorrow from 4時 (6 cm), 雪: taken out with ほかのお知らせ at the user's call (2026-12-22, tools/REMOVED.md): no
+  // switch, none told, though on before on this device (wxSnowAlert, kept)
+  await p.evaluate((P) => localStorage.setItem(P + "wxSnowAlert", "1"), P);
   let al = (await W(p, "alarms", T("10:00"))).filter((a) => a.tag.startsWith("wx-snow:"));
-  ok(al.length === 1 && al[0].at === T("20:00") && al[0].title === "あしたは雪の予報です（4時ごろから）" && al[0].body === "1日で6cmほど降りそうです。足もとや路面の凍結、交通の乱れに気をつけて", "⑧ 20:00 tonight", al);
+  ok(!(await p.$("#wx10NoteBox, #wx12SnowOn")) && !al.length && (await ls(p, "wxSnowAlert")) === 1, "⑧ 雪 gone", al);
   // ⑨ 大阪 watched over: thunder and 30 mm at 15時 tomorrow
   await p.locator("#wx12WatchBox").scrollIntoViewIfNeeded();
   await p.selectOption("#wx12WatchPlace", "1"); await p.click("#wx12WatchOn"); await p.waitForTimeout(900);
@@ -76,9 +76,9 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
     && (await txt(p, "#wx12WatchNote")) === flat("あした：雷・激しい雨（15時ごろから）"), "⑨ 大阪's thunder told at 20:00", [al, await txt(p, "#wx12WatchNote")]);
   await p.screenshot({ path: out + "/wx12-watch.png" });
   // ⑩ the list of the coming notifications, with its 止める and もとにもどす: taken out at the user's call
-  // (「113,114,115をお願い」, 2026-12-19, tools/REMOVED.md): none on the page; the snow is still told
+  // (「113,114,115をお願い」, 2026-12-19, tools/REMOVED.md): none on the page; 大阪's is still told
   ok(!(await p.$("#wx6Next")) && !(await p.$("#wx6NextList")) && !(await p.$("#wx12Unmute")) && !(await txt(p, "#wxMoreBox")).includes("これから届く")
-    && (await W(p, "alarms", T("10:00"))).some((a) => a.tag === "wx-snow:2026-11-17") && (await ls(p, "wxMuted")) === null, "⑩ no list; the snow still told");
+    && (await W(p, "alarms", T("10:00"))).some((a) => a.tag.startsWith("wx-watch:")) && (await ls(p, "wxMuted")) === null, "⑩ no list; 大阪's still told");
   ok(await p.evaluate(() => document.getElementById("daySheet").scrollWidth <= document.getElementById("daySheet").clientWidth + 1), "no sideways scroll");
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
