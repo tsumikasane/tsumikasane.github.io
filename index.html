@@ -6133,7 +6133,7 @@ dialog.meal-rec::backdrop { background: var(--bg); }
 .chip-btn.meal-pick { min-height: 36px; display: inline-flex; align-items: baseline; gap: 6px; background: var(--fill); box-shadow: none; }  /* (in the card: its grey, as the card is the chips' white) */
 /* the name and its figure on one baseline, the line of them in the middle of the chip (the user's call, 2026-11-27: they sat
    high, baseline alone putting them at the top); wrapped only when wider than the whole row */
-.chip-btn.meal-pick { flex-wrap: wrap; align-content: center; }
+.chip-btn.meal-pick { flex-wrap: wrap; align-content: center; padding-block: 7px; row-gap: 3px; border-radius: 18px; text-align: left; }  /* (a long name over 2 lines: room above and below it, and its kcal under its start, 2026-12-22) */
 .chip-btn.meal-pick small { color: var(--muted); font-variant-numeric: tabular-nums; }
 .meal-fill { margin: -4px 0 0; font-size: var(--t-sub); color: var(--accent); }
 /* ⑤ the three grams: the row's name above them, as three fields beside it would be too narrow for a 3-figure gram */
@@ -12829,6 +12829,12 @@ dialog.ob-tour::backdrop { background: transparent; }
     ["コーヒー（ブラック）", 8, 0.4, 0, 1.4], ["カフェラテ（M）", 150, 7, 8, 11], ["オレンジジュース（200ml）", 90, 1.5, 0.2, 21], ["コーラ（500ml）", 225, 0, 0, 56],
     ["スポーツドリンク（500ml）", 105, 0, 0, 26], ["ビール（350ml）", 140, 1, 0, 11],
   ].map(([name, kcal, p, f, c]) => ({ name, kcal, p, f, c }));
+  // products by name, each with the figures printed on its own label (栄養成分表示), one pack's: not a 目安, so said without 約
+  // (the user's call, 2026-12-22, from photos of the packs). The last is other words it is found by
+  MEAL_FOODS.push(...[
+    ["ザバス ミルクプロテイン 脂肪0 バナナ風味（200ml）", 103, 15, 0, 10.8, "SAVAS MILK PROTEIN 明治"],
+    ["炭火焼サラダチキン ねぎ塩だれ（80g）", 88, 11.8, 3.2, 3.2, "炭火焼き ローソン"],
+  ].map(([name, kcal, p, f, c, also]) => ({ name, kcal, p, f, c, also, label: true })));
   // (katakana as hiragana: かれー, as typed before it is turned into カレー, finds カレーライス)
   const mealKey = (s) => String(s || "").normalize("NFKC").replace(/\s+/g, "").toLowerCase().replace(/[\u30a1-\u30f6]/g, (k) => String.fromCharCode(k.charCodeAt(0) - 0x60));
   const pfcOf = (m) => ({ p: typeof m.p === "number" ? m.p : null, f: typeof m.f === "number" ? m.f : null, c: typeof m.c === "number" ? m.c : null });
@@ -12849,7 +12855,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   function fillMeal(x, said = true) {
     for (const [k, id] of MEAL_NUMS) $(id).value = typeof x[k] === "number" ? x[k] : "";
     mealFilled = Object.fromEntries(MEAL_NUMS.map(([k, id]) => [k, $(id).value]));
-    setChildren($("mealFillNote"), said ? (x.from === "food" ? `料理の目安 約 ${fmtN(x.kcal)} kcal を入れました` : `前回の ${fmtN(x.kcal)} kcal を入れました`) : null);
+    setChildren($("mealFillNote"), said ? (x.from === "food" ? `${x.label ? "成分表示の" : "料理の目安 約"} ${fmtN(x.kcal)} kcal を入れました` : `前回の ${fmtN(x.kcal)} kcal を入れました`) : null);
     $("mealFillNote").hidden = !said;
   }
   function onMealText() {
@@ -12915,12 +12921,12 @@ dialog.ob-tour::backdrop { background: transparent; }
     const seen = new Set(), out = [];
     const past = [...meals.items].filter((m) => typeof m.kcal === "number").sort((a, b) => b.date.localeCompare(a.date) || num(b.createdAt) - num(a.createdAt));
     for (const m of past) { const k = mealKey(m.text); if (k.includes(q) && !seen.has(k)) { seen.add(k); out.push({ name: m.text, kcal: m.kcal, ...pfcOf(m), from: "last" }); } if (out.length >= 3) break; }
-    for (const f of MEAL_FOODS) { const k = mealKey(f.name); if (out.length >= 6) break; if (k.includes(q) && !seen.has(k)) { seen.add(k); out.push({ ...f, from: "food" }); } }
+    for (const f of MEAL_FOODS) { const k = mealKey(f.name); if (out.length >= 6) break; if ((k.includes(q) || (f.also && mealKey(f.also).includes(q))) && !seen.has(k)) { seen.add(k); out.push({ ...f, from: "food" }); } }
     const exact = out.length === 1 && mealKey(out[0].name) === q;
     box.hidden = !out.length || exact;
-    setChildren(box, out.map((x) => el("button", { type: "button", class: "chip-btn meal-pick", "aria-label": `${x.name} ${x.from === "food" ? "約 " : "前回 "}${fmtN(x.kcal)} kcal を入れる`,
+    setChildren(box, out.map((x) => el("button", { type: "button", class: "chip-btn meal-pick", "aria-label": `${x.name} ${x.from !== "food" ? "前回 " : x.label ? "" : "約 "}${fmtN(x.kcal)} kcal を入れる`,
       onclick: () => { $("mealText").value = x.name; fillMeal(x); box.hidden = true; $("mealKcal").focus({ preventScroll: true }); } },
-      el("span", { class: "meal-pick-name" }, x.name), el("small", {}, `${x.from === "food" ? "約 " : ""}${fmtN(x.kcal)} kcal`))));
+      el("span", { class: "meal-pick-name" }, x.name), el("small", {}, `${x.from === "food" && !x.label ? "約 " : ""}${fmtN(x.kcal)} kcal`))));
   }
   // ⑧ when it was eaten, as put in (none for one from before: when it was recorded needn't be when it was eaten, a day's
   // meals often being put in at night)
@@ -25217,7 +25223,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月23日 4:01"; // e761066e (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月23日 4:18"; // 23ab48a3 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
