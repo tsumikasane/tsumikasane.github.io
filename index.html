@@ -2252,7 +2252,7 @@ ul.wx3-places > li { padding: 0; }
 .wx-find-row input { flex: 1; min-width: 0; }
 /* きょう その2 ①〜⑩ (2026-11-13): ① a tile held down (its menu), ② a tile's size in the settings, ③ a tile whose day is
    done, ④ きのうの書き忘れ, ⑤ きょうの準備's checks, ⑦ the pages of the tiles hidden, ⑧ 天気's いま, ⑨ ふりかえり's 文字で
-   送る, ⑩ the page pulled down */
+   送る (⑩ the page pulled down: every page's since 2026-12-22, .ptr) */
 #homeTiles > .tile { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 #homeTiles > .tile.held { box-shadow: 0 0 0 2px var(--tile-c); }
 #homeTiles > .tile.spot { animation: h2-spot 1.4s ease-out; }
@@ -2280,13 +2280,17 @@ ul.wx3-places > li { padding: 0; }
 .wx-now { font-weight: 600; }
 .wx-now small { font-size: var(--t-sub); font-weight: 400; color: var(--muted); }
 /* (.rv-acts, 見直しをする's buttons: taken out with it at the user's call, 2026-12-17, tools/REMOVED.md) */
-html[data-tab="home"] { overscroll-behavior-y: contain; }
-.h2-pull { position: fixed; z-index: 40; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 50%; display: grid; place-items: center; width: 36px; height: 36px; margin-left: -18px; border-radius: 50%; background: var(--surface); color: var(--muted); box-shadow: 0 2px 10px rgba(0, 0, 0, .18); opacity: 0; transform: translateY(-48px); pointer-events: none; }
-.h2-pull.ready { color: var(--accent); }
-.h2-pull.busy { color: var(--accent); }
-.h2-pull.busy .icon { animation: h2-turn .9s linear infinite; }
-@keyframes h2-turn { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .h2-pull.busy .icon { animation: none; } }
+/* a page pulled down from its top (きょう's own since 2026-11-13, every page's since 2026-12-22, the user's call: 「すべてのページに
+   pull to refresh」): the mark that comes down with the finger and turns while everything is got afresh. The browser's own
+   pull is put off for it (the calendar's page, which never moves up and down, keeps its none). In 天気's page, a sheet,
+   the mark comes from under the bar at its top */
+html { overscroll-behavior-y: contain; }
+.ptr { position: fixed; z-index: 40; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 50%; display: grid; place-items: center; width: 36px; height: 36px; margin-left: -18px; border-radius: 50%; background: var(--surface); color: var(--muted); box-shadow: 0 2px 10px rgba(0, 0, 0, .18); opacity: 0; transform: translateY(-48px); pointer-events: none; }
+dialog.sheet > .ptr { position: absolute; z-index: 1; top: 60px; }
+.ptr.ready, .ptr.busy { color: var(--accent); }
+.ptr.busy .icon { animation: ptr-turn .9s linear infinite; }
+@keyframes ptr-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ptr.busy .icon { animation: none; } }
 /* バイト その2 ①〜⑩ (2026-11-13): ① 決まったシフト, ④ the 時給 before, ⑥⑦ the year by months, ⑩ hours of work (③ 出勤・退勤 taken off 2026-11-18, the user's call) */
 .bt2-head { display: block; font-weight: 600; }
 details.bt3-ask > summary { min-height: 48px; display: flex; align-items: center; padding: 0 var(--space-2); font-weight: 600; cursor: pointer; }
@@ -25120,7 +25124,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月22日 16:44"; // ae269aaf (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月22日 17:32"; // 49cde4a9 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -25479,6 +25483,8 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   // down, then up; one run at a time. Offline or failing, the queue stays for the next time (opening the app, coming back
   // to it, a minute later, back online)
+  const syncErrorWords = (e) => e === "offline" ? "インターネットにつながっていません。つながったら同期します。"
+    : e === "denied" ? "Firebase のルールで止められています。Firestore のルールを確かめてください。" : "同期できませんでした。少しあとで、もう一度ためしてください。"; // (いま同期する, and a page pulled down)
   function syncNow(byHand) {
     if (syncHold || !remote || !syncUser || !syncState.uid || ALL_STORES.some((s) => !s.loaded)) return Promise.resolve();
     if (syncBusy) {
@@ -25487,6 +25493,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       return syncBusy.then(() => syncNow(true));
     }
     syncBusy = (async () => {
+      await null; // (a turn later: with no line it ended before it was kept in syncBusy, so it was never let go of, and nothing was synced again till the app was opened anew; found with 下に引っぱって更新, 2026-12-22)
       try {
         if (navigator.onLine === false) throw new Error("offline");
         const got = await pullRemote(), sent = await pushPending();
@@ -25499,8 +25506,7 @@ dialog.ob-tour::backdrop { background: transparent; }
         const denied = e?.code === "permission-denied"; // the project's rules let nothing through
         syncState.error = navigator.onLine === false ? "offline" : denied ? "denied" : "failed";
         saveSyncState();
-        if (byHand) flash(navigator.onLine === false ? "インターネットにつながっていません。つながったら同期します。"
-          : denied ? "Firebase のルールで止められています。Firestore のルールを確かめてください。" : "同期できませんでした。少しあとで、もう一度ためしてください。");
+        if (byHand) flash(syncErrorWords(syncState.error));
       } finally {
         syncBusy = null;
         draw(renderSyncRow);
@@ -49842,10 +49848,11 @@ dialog.ob-tour::backdrop { background: transparent; }
   // a tile half a row or a whole one (②), a tile whose day is done marked (③), what yesterday is missing of what is
   // usually recorded (④), きょうの準備 in the morning and before leaving (⑤) (④⑤ taken out, 2026-12-15), the hours of the morning's and the evening's
   // tiles (⑥), the pages of the tiles hidden at the page's foot (⑦), 天気's tile as the day goes (⑧), (ふりかえり as words
-  // to send (⑨): taken out with its tile, 2026-12-02), and the page pulled down to get everything afresh (⑩).
+  // to send (⑨): taken out with its tile, 2026-12-02), and the page pulled down to get everything afresh (⑩: every page's
+  // since 2026-12-22, 下に引っぱって更新 below).
   // きょう's settings ("home", with the account) keep the choices. Function declarations and var, as the page may draw
   // before this part has run ----------
-  var homeTwo = false, h2Hold = null, h2MenuDown = false, h2PullAt = null, h2Busy = false;
+  var homeTwo = false, h2Hold = null, h2MenuDown = false;
 
   // ⑥ the evening's tile from pmFrom (20:00) (the morning's, きょうの準備, from amFrom to amTo: taken out with it, 2026-12-15;
   // the hours it had kept in the settings as they are, unread)
@@ -50051,61 +50058,130 @@ dialog.ob-tour::backdrop { background: transparent; }
 
   // (⑨ ふりかえり as words to send, 文字で送る on きょうのふりかえり's tile: taken out with the tile, 2026-12-02)
 
-  // ⑩ きょう pulled down from its top (the user's call): the weather got afresh and the records synced now, a mark at the
-  // top turning meanwhile. A finger only, from the page's top, not while a sheet is open
-  const H2_PULL = 70;
-  function h2PullEl() {
-    let p = $("h2Pull");
-    if (!p) { p = el("div", { class: "h2-pull", id: "h2Pull", "aria-hidden": "true" }, icon("sync", 20)); document.body.append(p); }
+  homeTwo = true;
+
+  // ---------- 下に引っぱって更新 (pull to refresh; the user's call, 2026-12-22: 「すべてのページに」; きょう その2 ⑩ before, on
+  // きょう alone): any page, pulled down by a finger from its very top, gets everything afresh: the records synced now, the
+  // weather and the steps from ヘルスケア asked for again, the page drawn anew, and the app itself where a newer version is
+  // out. A mark at the top comes with the finger and turns meanwhile. 天気's page too, a sheet that scrolls by itself. Not
+  // over another sheet or dialog, not while a field is being typed in or the page is pinched larger, and not where the
+  // finger is moving something of its own: a row or a plan lifted, a grip, a wheel, a list scrolled within ----------
+  const PTR_PULL = 70, PTR_WAIT = 15000, PTR_KEEP = "tsumikasane:pulled";
+  let ptrAt = null, ptrBusy = false, ptrGot = null;
+  const ptrTyped = new WeakMap(); // (the fields typed in, and when)
+  document.addEventListener("input", (ev) => ptrTyped.set(ev.target, Date.now()), true);
+  document.addEventListener("submit", (ev) => { for (const f of ev.target.elements) ptrTyped.delete(f); }, true);
+  // the sheet pulled (天気's page), or null for the page; undefined where there is nothing to pull
+  function ptrBox() {
+    const open = document.querySelectorAll("dialog[open]");
+    return !open.length ? null : open.length === 1 && sheetEl.open && !sheetClosing && calPanel === "wx" ? sheetEl : undefined;
+  }
+  function ptrOwn(e, box) {
+    if (e.closest(".wheel-col, input[type=range]")) return true;
+    for (; e && e !== box && e !== document.body; e = e.parentElement) {
+      const c = getComputedStyle(e);
+      if ((c.touchAction === "none" && !e.matches(".tg-ev")) || (e.scrollTop > 0 && /auto|scroll/.test(c.overflowY))) return true; // (a plan in 週 is lifted by a hold alone)
+    }
+    return false;
+  }
+  function ptrEl(box) {
+    let p = $("ptr");
+    if (!p) p = el("div", { class: "ptr", id: "ptr", "aria-hidden": "true" }, icon("sync", 20));
+    if (p.parentNode !== (box || document.body)) (box || document.body).append(p);
     return p;
   }
-  function h2PullShow(d) {
-    const p = h2PullEl(), k = Math.min(1, d / H2_PULL);
-    p.classList.toggle("ready", d >= H2_PULL);
+  function ptrShow(d, box) {
+    const p = ptrEl(box), k = Math.min(1, d / PTR_PULL);
+    p.classList.toggle("ready", d >= PTR_PULL);
     p.style.opacity = String(k);
     p.style.transform = `translateY(${Math.round(Math.min(d, 110) * 0.6 - 40)}px) rotate(${Math.round(k * 270)}deg)`;
   }
-  function h2PullHide() { const p = $("h2Pull"); if (!p) return; p.classList.remove("ready", "busy"); p.style.opacity = ""; p.style.transform = ""; }
-  async function h2Refresh() {
-    if (h2Busy) return;
-    h2Busy = true;
-    const p = h2PullEl();
+  function ptrHide() { const p = $("ptr"); if (!p) return; p.classList.remove("ready", "busy"); p.style.opacity = ""; p.style.transform = ""; }
+  function ptrDrop() { if (ptrAt?.on) ptrHide(); ptrAt = null; }
+  // something typed on a page and not kept yet, which drawing the page anew (in no form kept through it) or loading the app
+  // again (anywhere) would lose
+  function ptrTyping(all) {
+    return [...document.querySelectorAll(".main :is(input, textarea)")].some((f) => isTextField(f) && f.value.trim() && Date.now() - (ptrTyped.get(f) || 0) < 600000
+      && (f !== journalText || journalDirty) && (all || !DRAFT_FORMS[f.form?.id]));
+  }
+  // a newer version of the app out: when its page at the server last changed, if that is after this one did (a browser that
+  // can't tell when this one did says now, and then none is newer); not one it was loaded again for within the 10 minutes a
+  // server on the way may go on giving the old one. Loaded again it shows the same page and days; so not on a page the app
+  // doesn't open at (記録's lists and the rest under つみかさね), nor with something typed
+  async function ptrNewer() {
+    try {
+      const r = await fetch(location.pathname, { method: "HEAD", cache: "no-store" }), at = (r.ok && r.headers.get("last-modified")) || "";
+      return Date.parse(at) > Date.parse(document.lastModified) + 1000 && !(ptrGot?.for === at && Date.now() - ptrGot.now < 600000) ? at : "";
+    } catch { return ""; }
+  }
+  const ptrCanLoad = () => !SUBPAGES.some((p) => p.key === tab && p.parent === "tsumi") && !ptrTyping(true);
+  // (as the app comes up again, before anything is drawn)
+  function ptrBack() {
+    let k = null;
+    try { k = JSON.parse(sessionStorage.getItem(PTR_KEEP) || "null"); sessionStorage.removeItem(PTR_KEEP); } catch {}
+    if (!k) return;
+    ptrGot = k;
+    if (isDay(k.day || "") && k.day <= todayKey) viewDate = k.day;
+    if (isDay(k.cal || "")) { calDay = k.cal; calMonth = k.calMonth || monthOf(k.cal); }
+    if (k.month) viewMonth = k.month;
+    const press = (bar, on) => $(bar).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(on(b))));
+    if (k.home === "done") { homePart = "done"; press("homeParts", (b) => b.dataset.part === "done"); }
+    if (k.goal === "done") { goalFilter = "done"; press("goalFilters", (b) => b.dataset.filter === "done"); }
+    if (k.todo === "done") setTodoPart("done", false);
+    setTimeout(() => flash("更新しました"), 300);
+  }
+  async function ptrRefresh(box) {
+    if (ptrBusy) return;
+    ptrBusy = true;
+    const p = ptrEl(box);
     p.classList.add("busy"); p.style.opacity = "1"; p.style.transform = "translateY(8px)";
-    const jobs = [new Promise((r) => setTimeout(r, 600))]; // (the mark seen turning)
-    if (wxPlace()) { wxError = ""; wxFailedAt = 0; jobs.push(wxFetch(true)); }
-    jobs.push(syncNow(false));
-    await Promise.allSettled(jobs);
-    h2Busy = false; h2PullHide();
-    if (tab === "home") renderHome();
-    flash(wxError || "更新しました");
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    let synced = false, newer = "";
+    const jobs = [wait(600), flushJournal(false), (remote ? syncNow() : startSync()).then(() => { synced = true; }), stepPull(true), ptrNewer().then((v) => { newer = v; })]; // (0.6 s at least: the mark seen turning)
+    if (wxPlace()) { wxError = ""; wxFailedAt = wx3FailedAt = 0; for (const j of Object.values(wx4Jobs)) j.failed = 0; jobs.push(wxFetch(true)); } // (and 天気's other requests that failed, not waited for any longer)
+    await Promise.race([Promise.allSettled(jobs), wait(PTR_WAIT)]); // (a slow line: what comes later is put in place as it comes)
+    if (newer && !box && !document.querySelector("dialog[open]") && ptrCanLoad()) {
+      try { sessionStorage.setItem(PTR_KEEP, JSON.stringify({ for: newer, now: Date.now(), day: viewDate, cal: calDay, calMonth, month: viewMonth, home: homePart, todo: todoPart, goal: goalFilter })); } catch {}
+      flushJournal().finally(() => location.reload()); // (the mark goes on turning till then)
+      return;
+    }
+    ptrBusy = false; ptrHide();
+    if (!ptrTyping()) renderAll();
+    if (box) wxPageSync();
+    // (an error kept from before the account is known again says nothing of this time)
+    const off = navigator.onLine === false, on = !!syncState.uid, err = !on ? "" : off ? "offline" : !synced ? "failed" : !remote || syncUser ? syncState.error : "";
+    flash(off && !on ? "インターネットにつながっていません。" : err ? syncErrorWords(err)
+      : (box || tab === "tsumi") && wxPlace() && (wxError || wxBusy) ? wxError || "天気を取得できませんでした" : "更新しました");
   }
   document.addEventListener("touchstart", (ev) => {
-    h2PullAt = null;
-    if (!homeTwo || tab !== "home" || sheetEl.open || h2Busy || ev.touches.length !== 1 || window.scrollY > 2) return;
-    if (ev.target.closest?.("input, textarea, select, dialog, .wx-hours")) return;
-    h2PullAt = { x: ev.touches[0].clientX, y: ev.touches[0].clientY, d: 0, on: false };
+    ptrDrop();
+    const box = ptrBox(), e = ev.target;
+    if (box === undefined || ptrBusy || ev.touches.length !== 1 || boxY(box) > 2 || (visual && visual.scale > 1.05) || !(e instanceof Element)) return;
+    if (document.activeElement?.matches(TYPED) || ptrOwn(e, box)) return;
+    ptrAt = { x: ev.touches[0].clientX, y: ev.touches[0].clientY, d: 0, on: false, box, e };
   }, { passive: true });
   document.addEventListener("touchmove", (ev) => {
-    const p = h2PullAt;
+    const p = ptrAt;
     if (!p) return;
     const f = ev.touches[0], dy = f.clientY - p.y, dx = f.clientX - p.x;
+    // another finger, the page (or the sheet) scrolled or another opened, or what is under the finger lifted meanwhile
+    if (ev.touches.length !== 1 || boxY(p.box) > 2 || ptrBox() !== p.box || ev.defaultPrevented || p.e.closest(".lifted, .grab")) { ptrDrop(); return; }
     if (!p.on) {
-      if ((Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) || dy < -4 || window.scrollY > 2) { h2PullAt = null; return; } // sideways, or the page scrolled
+      if ((Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) || dy < -4) { ptrAt = null; return; } // sideways, or up
       if (dy < 10) return;
       p.on = true;
       h2Drop(); // (not a tile held down)
     }
     p.d = Math.max(0, dy - 10);
-    h2PullShow(p.d);
+    ptrShow(p.d, p.box);
   }, { passive: true });
   document.addEventListener("touchend", () => {
-    const p = h2PullAt;
-    h2PullAt = null;
+    const p = ptrAt;
+    ptrAt = null;
     if (!p || !p.on) return;
-    if (p.d >= H2_PULL) h2Refresh(); else h2PullHide();
+    if (p.d >= PTR_PULL) ptrRefresh(p.box); else ptrHide();
   }, { passive: true });
-  document.addEventListener("touchcancel", () => { if (h2PullAt?.on) h2PullHide(); h2PullAt = null; }, { passive: true });
-  homeTwo = true;
+  document.addEventListener("touchcancel", ptrDrop, { passive: true });
 
   // ---------- きょう その3 ①〜⑩ (the user's calls, 2026-11-14): new tiles on きょう: the year gone by (①; the day, week
   // and month beside it were taken out at the user's call, 2026-11-23), glasses of water (②), the day's theme set in the morning and looked back on (③), the records kept up day after
@@ -62020,6 +62096,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     askPersist();
     // started afresh at midnight (turnDay): said so
     try { if (sessionStorage.getItem(DAY_TURNED)) { sessionStorage.removeItem(DAY_TURNED); setTimeout(() => flash("日付が変わったので、きょうの日付にしました"), 300); } } catch {}
+    draw(ptrBack); // (a newer version taken in by a pull: the days and the parts looked at, as they were)
     let initial = (location.hash || "").slice(1);
     const linkDay = /^calendar:\d{4}-\d{2}-\d{2}$/.test(initial) ? initial : null; // a notification pressed: its plan's day
     if (linkDay) initial = "calendar";
