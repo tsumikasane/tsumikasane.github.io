@@ -1,5 +1,5 @@
 // つみあげる (the user's call, 2026-12-07: 「（ランの走り方）/ ○回×○セット / ○回×○セット / ○分×○セット の回数や強度を表示する
-// 機能を削除して」, the feature itself; the numbers as ○): きょうの運動's rows, each a check, its 部位 and its name and no more:
+// 機能を削除して」, the feature itself; the numbers as ○; the rows in ダイエット's 運動 since the user's call, 2026-12-22): きょうの運動's rows, each a check, its 部位 and its name and no more:
 // nothing on the right (no run's 走り方, no 「○回 × ○セット」, no .mv-sub), every row one line, a long name cut with …
 // (320 wide too). Kept: the count (0 / 5), a row pressed opening 運動を記録 filled from the menu (回数 and セット, 秒 for a
 // move in 秒, the run's km), a record moving the count on and checking its row; the menu as made (settings' woMenu)
@@ -23,9 +23,9 @@ const DATA = { settings: [MENU] };
 const ROWS = [["", "ラン 3 km"], ["脚", "スクワット"], ["胸", "腕立て伏せ"], ["体幹", "サイドプランク"], ["補助", LONG]];
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const menuNow = async (p) => (await ls(p, "settings")).find((x) => x.id === "woMenu") || null;
-// きょうの運動's tile: its count, each row's 部位 and name, what else is in it, whether the name is its last, its height
+// ダイエット's 運動 (きょうの運動's tile till 2026-12-22): its count, each row's 部位 and name, what else is in it, whether the name is its last, its height
 const look = (p) => p.evaluate(() => {
-  const t = document.querySelector('.tile[data-tile="move"]');
+  const t = document.querySelector('.tile[data-tile="diet"] .dt-wo');
   if (!t) return null;
   const rows = [...t.querySelectorAll(".mv-row")].map((b) => {
     const name = b.querySelector(".mv-name");
@@ -54,7 +54,7 @@ async function press(p, key) { await p.locator(`.mv-row[data-mv="${key}"]`).scro
   // 1. 393 wide: the tile's rows a check, the 部位 and the name, the name the last; nothing on the right; one line each
   const p = await device(b);
   let s = await look(p);
-  ok(!!s && J(s.rows.map((r) => [r.part, r.name])) === J(ROWS) && s.text.startsWith("きょうの運動0/5"), "1. きょうの運動: 0 / 5, the rows' 部位 and names as the menu has them", s && { text: s.text, rows: s.rows.map((r) => [r.part, r.name]) });
+  ok(!!s && J(s.rows.map((r) => [r.part, r.name])) === J(ROWS) && s.text.startsWith("運動0/5"), "1. ダイエット's 運動: 0 / 5, the rows' 部位 and names as the menu has them", s && { text: s.text, rows: s.rows.map((r) => [r.part, r.name]) });
   ok(s && s.subs === 0 && !said(s) && s.rows.every((r) => r.last && r.text === r.part + r.name.replace(/\s+/g, "")), "1. nothing on the right of a row: no 走り方, no 「○回 × ○セット」 (no .mv-sub)", s && { subs: s.subs, text: s.text });
   ok(s && oneLine(s) && s.side <= 0, "1. every row one line; no sideways scroll", s && { h: s.rows.map((r) => r.h), side: s.side });
 
@@ -67,7 +67,7 @@ async function press(p, key) { await p.locator(`.mv-row[data-mv="${key}"]`).scro
   const w = await ls(p, "workouts");
   ok(w.length === 1 && w[0].exercise === "スクワット" && w[0].kg === 20 && w[0].reps === 15 && w[0].sets === 2 && w[0].date === DAY, "2. recorded: スクワット 20 kg × 15 回 × 2 セット", w);
   s = await look(p);
-  ok(s && s.text.startsWith("きょうの運動1/5") && s.rows[1].done && !s.rows[0].done && s.subs === 0 && !said(s), "2. 1 / 5, スクワット's row checked; still nothing on the right", s && { text: s.text, done: s.rows.map((r) => r.done) });
+  ok(s && s.text.startsWith("運動1/5") && s.rows[1].done && !s.rows[0].done && s.subs === 0 && !said(s), "2. 1 / 5, スクワット's row checked; still nothing on the right", s && { text: s.text, done: s.rows.map((r) => r.done) });
 
   // 3. サイドプランク (in 秒): 30 秒 × 2, セット to look at; the run: 3 km, 時間 to type
   await press(p, "m2");

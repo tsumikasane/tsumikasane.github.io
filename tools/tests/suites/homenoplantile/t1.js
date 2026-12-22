@@ -56,11 +56,11 @@ async function device(b, hm) {
   await part(p, "todo");
   const all = [...todo, ...done];
   ok(all.length > 5 && !all.some((t) => t.k === "calendar" || t.name === "きょうの予定"), "1. no きょうの予定 on つみあげる, neither in まだ nor in 完了", all.map((t) => t.k + ":" + t.name));
-  ok(mainOf(todo.map((t) => t.k)).join(",") === "todo,journal,study,routine,diet,move,okane" && done.map((t) => t.k).join(",") === "h4sleep" && !all.some((t) => t.k === "goal"),
+  ok(mainOf(todo.map((t) => t.k)).join(",") === "todo,journal,study,routine,diet,okane" && done.map((t) => t.k).join(",") === "h4sleep" && !all.some((t) => t.k === "goal"),
     "2. an order, a hidden list and today's opened tiles naming it: the others in their order (two to a row, packed), 目標 (its key left hidden) on つみかさね's page, 睡眠 (opened today) in 完了", { todo: todo.map((t) => t.k), done: done.map((t) => t.k) });
   const rows = await p.evaluate(() => { const l = [...document.querySelectorAll("#homeTiles > .tile")].map((t) => ({ k: t.dataset.tile, top: Math.round(t.getBoundingClientRect().top) }));
     const out = []; for (const x of l) { const r = out.find((y) => Math.abs(y.top - x.top) <= 2); if (r) r.ks.push(x.k); else out.push({ top: x.top, ks: [x.k] }); } return out.map((r) => r.ks.join("+")); });
-  ok(["todo+journal", "study+routine", "diet", "move", "okane"].every((r) => rows.includes(r)), "2. two to a row, no gap: ToDo and 日記, 勉強 and ルーティーン; お金 a row (つみかさね's tile taken out, 2026-12-05; 目標 on つみかさね's page)", rows);
+  ok(["todo+journal", "study+routine", "diet", "okane"].every((r) => rows.includes(r)), "2. two to a row, no gap: ToDo and 日記, 勉強 and ルーティーン; お金 a row (つみかさね's tile taken out, 2026-12-05; 目標 on つみかさね's page)", rows);
   ok(!(await p.$("#homeTiles > .tile.h5-fold")), "3. a fold list naming it: none folded");
 
   // 4. きょうのタイムライン kept: each of today's plans, the one going on big, the others to come under it, the one over
@@ -83,7 +83,7 @@ async function device(b, hm) {
   ok(gear.list.length > 5 && !gear.list.some((x) => x[0] === "calendar" || x[1] === "きょうの予定") && !gear.list.some((x) => x[0] === "h3line" || x[0] === "weather")
     && !gear.list.some((x) => x[0] === "goal") && gear.list.some((x) => x[0] === "todo" && x[2] === "true"),
     "5. the gear's list of tiles: no きょうの予定 (きょうのタイムライン and 天気 on つみかさね's page since 2026-12-09, 目標 since 2026-12-22)", gear.list);
-  ok(JSON.stringify(gear.sets) === JSON.stringify([["simple", "シンプル", "ToDo"], ["plan", "ToDoとお金", "ToDo・お金"], ["rec", "記録をしっかり", "ToDo・日記・勉強・ダイエット・きょうの運動・ルーティーン・お金・睡眠"], ["all", "ぜんぶ", "すべてのタイルを出す"]])
+  ok(JSON.stringify(gear.sets) === JSON.stringify([["simple", "シンプル", "ToDo"], ["plan", "ToDoとお金", "ToDo・お金"], ["rec", "記録をしっかり", "ToDo・日記・勉強・ダイエット・ルーティーン・お金・睡眠"], ["all", "ぜんぶ", "すべてのタイルを出す"]])
     && !gear.text.includes("きょうの予定"), "6. タイルの見本: シンプル 「ToDo」, ToDoとお金 「ToDo・お金」 (予定とToDo before 2026-12-19), 記録をしっかり 「ToDo・日記・…・睡眠」 (天気 and きょうのタイムライン on つみかさね's page since 2026-12-09; お金 since 2026-12-10); no きょうの予定 in the gear's tiles", gear.sets);
   await p.screenshot({ path: out + "/homenoplantile-gear.png" });
 
@@ -116,7 +116,7 @@ async function device(b, hm) {
   const q = await device(b, "08:00");
   await seed(q, { events: EVENTS }, "home"); await wait(q, 1200);
   const fresh = await allTiles(q);
-  ok(!fresh.includes("calendar") && mainOf(fresh).join(",") === "todo,journal,study,routine,diet,move,okane" && !fresh.includes("h3line") && !fresh.includes("weather"),
+  ok(!fresh.includes("calendar") && mainOf(fresh).join(",") === "todo,journal,study,routine,diet,okane" && !fresh.includes("h3line") && !fresh.includes("weather"),
     "11. nothing saved: the app's order without it (two to a row, packed); きょうのタイムライン and 天気 on つみかさね's page", fresh);
   ok(!(await wide(q)) && !q.errs.length && !q.real.length, "no sideways scroll, no page errors there, the real notification server never asked", { errs: q.errs, real: q.real });
   await b.close();

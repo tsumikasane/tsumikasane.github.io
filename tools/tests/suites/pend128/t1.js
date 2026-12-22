@@ -3,7 +3,7 @@
 //      現在地にする and, with a place, 天気の場所を消す under it in the same card, which forgets the place
 // 129: きょうの記録's notes for きょうやるToDo, 目標 and ルーティーン done: 完了 (ぜんぶ終えました, 進めました, ぜんぶできました
 //      before); 記録しました as before
-// 130: タイルの見本: ToDoとお金 「ToDo・お金」 (予定とToDo before); 記録をしっかり 「ToDo・日記・勉強・ダイエット・きょうの運動・
+// 130: タイルの見本: ToDoとお金 「ToDo・お金」 (予定とToDo before); 記録をしっかり 「ToDo・日記・勉強・ダイエット・
 //      ルーティーン・お金・睡眠」
 // 131: あの日から's form: 完了 (おわる before), which shuts it as before
 // No errors; the real notification server never asked
@@ -20,7 +20,7 @@ function forecast() {
   for (const d of ["2026-11-23", "2026-11-24"]) for (let h = 0; h < 24; h++) { hours.push(`${d}T${String(h).padStart(2, "0")}:00`); prob.push(5); }
   return { daily: { time: ["2026-11-23", "2026-11-24"], weather_code: [1, 1], temperature_2m_max: [16, 17], temperature_2m_min: [8, 9], precipitation_probability_max: [10, 10] }, hourly: { time: hours, precipitation_probability: prob } };
 }
-const SETS = [["simple", "シンプル", "ToDo"], ["plan", "ToDoとお金", "ToDo・お金"], ["rec", "記録をしっかり", "ToDo・日記・勉強・ダイエット・きょうの運動・ルーティーン・お金・睡眠"], ["all", "ぜんぶ", "すべてのタイルを出す"]];
+const SETS = [["simple", "シンプル", "ToDo"], ["plan", "ToDoとお金", "ToDo・お金"], ["rec", "記録をしっかり", "ToDo・日記・勉強・ダイエット・ルーティーン・お金・睡眠"], ["all", "ぜんぶ", "すべてのタイルを出す"]];
 const toTs = async (p) => { if (await p.evaluate(() => document.documentElement.dataset.tab !== "tsumi")) { await p.click('.menu button[data-tab="tsumi"]'); await wait(p, 500); } };
 const rows = async (p) => (await toTs(p), p.evaluate(() => [...document.querySelectorAll('[data-tile="h3recs"] .h3-checks li')].map((li) => ({ k: li.dataset.k, ok: li.classList.contains("ok"), note: li.querySelector(".h3-check-note")?.textContent || null }))));
 const placeCard = (p) => p.evaluate(() => {
@@ -50,7 +50,7 @@ const place = (p) => p.evaluate((P) => JSON.parse(localStorage.getItem(P + "wxPl
       sets: [...document.querySelectorAll("#h5Set [data-set]")].map((x) => [x.dataset.set, x.querySelector(".h5-set-name")?.firstChild?.textContent ?? "", x.querySelector("small")?.textContent ?? ""]) };
   });
   ok(gear.shown && !gear.heads.includes("天気") && !gear.wx.length && !gear.words.length, "128. the gear: no 天気 (heading, 現在地で天気を出す／現在地にしなおす, 天気の場所を消す)", gear);
-  ok(JSON.stringify(gear.sets) === JSON.stringify(SETS), "130. タイルの見本: ToDoとお金 「ToDo・お金」; 記録をしっかり 「ToDo・日記・勉強・ダイエット・きょうの運動・ルーティーン・お金・睡眠」", gear.sets);
+  ok(JSON.stringify(gear.sets) === JSON.stringify(SETS), "130. タイルの見本: ToDoとお金 「ToDo・お金」; 記録をしっかり 「ToDo・日記・勉強・ダイエット・ルーティーン・お金・睡眠」", gear.sets);
   await p.click("#sheetDone"); await wait(p, 600);
 
   // 128. 天気's page's 場所: 現在地にする, 天気の場所を消す under it, one card; pressed: forgotten, 現在地にする alone

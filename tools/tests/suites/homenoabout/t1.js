@@ -67,7 +67,8 @@ const icon = (p) => p.evaluate(() => {
   const keys = await allTiles(p), menus = {};
   for (const k of keys) menus[k] = await menu(p, k);
   const bad = Object.entries(menus).filter(([, m]) => !plain(m));
-  ok(keys.length >= 8 && !bad.length, `1. every tile's menu (${keys.length} tiles): no このタイルについて, このタイルを隠す・タイルの設定・やめる as before`, { keys, bad });
+  // (きょうの運動, "move", among them till it went into ダイエット's tile, 2026-12-22: homedietmove)
+  ok(keys.length >= 7 && !keys.includes("move") && !bad.length, `1. every tile's menu (${keys.length} tiles): no このタイルについて, このタイルを隠す・タイルの設定・やめる as before`, { keys, bad });
   // (the year's ring, h3time, among them till it went to つみかさね's page, 2026-12-09: tsumiyearring; 天気, メモ and リンク,
   // each with its own words then, and きょうのタイムライン, too, 2026-12-09: tsumimoved. Its tiles there have no menu)
   ok(keys.includes("todo") && !["weather", "h4memo", "h5links", "h3line", "h3time"].some((k) => keys.includes(k)), "1. among them ToDo (天気, メモ and リンク, each with its own words then, on つみかさね's page since 2026-12-09)", keys);

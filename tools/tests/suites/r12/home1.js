@@ -41,7 +41,7 @@ const tileText = (p, key) => p.evaluate((key) => { const t = document.querySelec
   // before ダイエット and つみかさね beside 家計簿 before バイト, one left without a partner before a wide one taking the next;
   // つみかさね's tile taken out at the user's call, 2026-12-05; 目標 on つみかさね's page since 2026-12-22; 天気 first till it went to
   // つみかさね's page, 2026-12-09)
-  ok(order === "todo,journal,study,routine,diet,move,okane", "order with a saved one (calendar in it, read past; お金 where 家計簿 was, 2026-12-10): " + order);
+  ok(order === "todo,journal,study,routine,diet,okane", "order with a saved one (calendar in it, read past; お金 where 家計簿 was, 2026-12-10): " + order);
   // ① 予定: きょうの予定's tile taken out (2026-12-03); the plans in きょうのタイムライン (on つみかさね's page since
   // 2026-12-09), the hour now among them (the 「いま」 under the one going on: taken out at the user's call, 2026-12-18)
   await p.click('.menu button[data-tab="tsumi"]'); await p.waitForTimeout(700);
@@ -53,9 +53,9 @@ const tileText = (p, key) => p.evaluate((key) => { const t = document.querySelec
   // tools/REMOVED.md, homeokanenoshift: not there)
   const job = await tileText(p, "okane");
   ok(job && job.includes("バイト10,800円") && job.includes("11月分の見込み") && !job.includes("次のバイト") && !job.includes("17:00〜22:00") && !job.includes("1年の目安まで"), "② バイト (in お金; no 「次のバイト」): " + job);
-  // ③ きょうの運動 (each row's 回数・強度 on its right, the run's 走り方 and a move's 「○回 × ○セット」, taken out at the
+  // ③ きょうの運動 (in ダイエット's 運動 since the user's call, 2026-12-22, homedietmove; each row's 回数・強度 on its right, the run's 走り方 and a move's 「○回 × ○セット」, taken out at the
   // user's call, 2026-12-07, tools/REMOVED.md: the rows a check, the 部位 and the name; the form still filled from the menu)
-  let mv = await tileText(p, "move");
+  let mv = await tileText(p, "diet");
   ok(mv && mv.includes("0/4") && mv.includes("ラン4km") && mv.includes("脚レッグプレス") && mv.endsWith("体幹プランク") && !/ゆっくり|セット|\d+回|\d+分/.test(mv), "③ きょうの運動 (no 回数・強度): " + mv);
   await p.locator('.mv-row[data-mv="m0"]').click(); await p.waitForTimeout(500);
   let sh = await p.evaluate(() => ({ title: sheetTitle.textContent, save: recSave.textContent, del: recDelete.closest(".card").hidden, type: reType.value, ex: reExercise.value, reps: reReps.value, sets: reSets.value, focus: document.activeElement?.id }));
@@ -63,7 +63,7 @@ const tileText = (p, key) => p.evaluate((key) => { const t = document.querySelec
   await p.keyboard.type("40"); await p.locator("#recSave").click(); await p.waitForTimeout(700);
   const w = await p.evaluate((P) => JSON.parse(localStorage.getItem(P + "workouts") || "[]"), P);
   ok(w.length === 1 && w[0].exercise === "レッグプレス" && w[0].kg === 40 && w[0].reps === 20 && w[0].sets === 3 && w[0].date === "2026-11-09" && !("minutes" in w[0]), "③ recorded: " + JSON.stringify(w[0]));
-  mv = await tileText(p, "move");
+  mv = await tileText(p, "diet");
   const msg = await p.evaluate(() => document.querySelector("#status.show, #sheetStatus.show")?.textContent || "");
   ok(mv.includes("1/4") && await p.locator('.mv-tile li.done .mv-row[data-mv="m0"]').count() === 1 && !/記録しました/.test(msg), "③ checked (運動を記録しました: taken out 2026-12-19): " + mv.slice(0, 20) + " | " + msg);
   // プランク: 60 秒 × 3, nothing to type
@@ -76,7 +76,7 @@ const tileText = (p, key) => p.evaluate((key) => { const t = document.querySelec
   sh = await p.evaluate(() => ({ type: reType.value, km: reDist.value, focus: document.activeElement?.id }));
   ok(sh.type === "ランニング" && sh.km === "4" && sh.focus === "reMin", "③ ラン: 4 km, 時間 to type", sh);
   await p.keyboard.type("28"); await p.locator("#recSave").click(); await p.waitForTimeout(700);
-  mv = await tileText(p, "move");
+  mv = await tileText(p, "diet");
   ok(mv.includes("2/4"), "③ ラン recorded: " + mv.slice(0, 24));
   // ④ すぐに記録 was taken out (the user's call, 2026-11-19)
   ok(!(await p.$('.tile[data-tile="quick"]')) && !(await p.$(".qk")), "④ no すぐに記録 (taken out)");
@@ -95,7 +95,7 @@ const tileText = (p, key) => p.evaluate((key) => { const t = document.querySelec
   await p.click('.menu button[data-tab="home"]'); await p.waitForTimeout(700);
   ok(!(await tileText(p, "okane")).includes("バイト先を決めると"), "② no jobs: お金 says nothing of how to begin (taken out at the user's call, 2026-12-10)");
   const order2 = await p.evaluate(() => [...document.querySelectorAll("#homeTiles > .tile")].map((t) => t.dataset.tile).filter((k) => !/^h\d/.test(k)).join(",")); // (きょう その3's and その4's tiles: home3, home4)
-  ok(order2 === "todo,journal,study,routine,diet,move,okane", "order with none saved (the rows packed, as above): " + order2);
+  ok(order2 === "todo,journal,study,routine,diet,okane", "order with none saved (the rows packed, as above): " + order2);
   await p.screenshot({ path: out + "/home-393-b.png", fullPage: true });
   ok(!p.errs.length, "no page errors", p.errs);
   await p.close();

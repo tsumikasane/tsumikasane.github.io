@@ -1843,6 +1843,17 @@ ul.list > li.wo-edit-move { display: grid; grid-template-columns: auto minmax(0,
 .tile .dt-sub { width: 100%; font-size: var(--t-foot); line-height: 1.35; }
 /* too narrow for three side by side (large text, the narrowest screens): one under another */
 @container (max-width: 19.5em) { .dt-cols { grid-template-columns: minmax(0, 1fr); } }
+/* ダイエット's, きょうの運動's tile in it (the user's call, 2026-12-22: 案A): からだ and 食事 side by side, 運動 the whole row
+   under them, its name and how many of the day's menu are done on a line (pressed, as anywhere on it but its rows, 運動's
+   page), the menu's rows under it */
+.dt-cols.dt-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container (max-width: 14em) { .dt-cols.dt-two { grid-template-columns: minmax(0, 1fr); } }
+.dt-wo { grid-column: 1 / -1; align-items: stretch; padding: 6px 10px; cursor: auto; }
+.dt-wo:active { background: color-mix(in srgb, var(--part-c) 10%, transparent); }
+.dt-wo:has(.dt-wo-head:active) { background: color-mix(in srgb, var(--part-c) 20%, transparent); }
+.dt-wo-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; width: 100%; padding: 0; background: transparent; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.dt-wo-head::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+.dt-wo-head .dt-lbl { align-self: center; }
 /* お金's tile (the user's call, 2026-12-10: 案A): 家計簿's, 今月の予算's and バイト's, side by side as ダイエット's three, the
    amounts a step smaller, and smaller again by the longest of the three (--n, its length) for the column's width, so it
    and its 円 fit a third of the row on one line, the three alike; under them a line a thing (the year's 目安), one too
@@ -1864,11 +1875,11 @@ ul.list > li.wo-edit-move { display: grid; grid-template-columns: auto minmax(0,
    faded. Taken out at the user's call, 2026-12-03, tools/REMOVED.md) */
 /* a name of 7 or more (カウントダウン) a step smaller in half a row, so it stays on one line */
 #homeTiles > .tile:not(.wide) .tile-head .lbl.long { font-size: var(--t-foot); }
-/* a tile whose head opens nothing (きょうの運動, バイト and others) */
+/* a tile whose head opens nothing (メモ, リンク and others) */
 .tile-head.plain { cursor: default; }
 .tile-head.plain::after { content: none; }
 .tile-head.plain:active { opacity: 1; }
-/* きょうの運動: the day's run and moves, each a row to press (over the head's reach, as ルーティーン's are) */
+/* ダイエット's 運動: the day's run and moves, each a row to press (over the head's reach, as ルーティーン's are) */
 .tile ul.mv-tile { display: flex; flex-direction: column; margin: 2px 0 0; }
 .tile ul.mv-tile li { position: relative; z-index: 1; overflow: visible; white-space: normal; line-height: 1.3; }
 .tile ul.mv-tile li::before { content: none; }
@@ -14401,7 +14412,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     $("workoutForm").scrollIntoView({ block: "center", behavior: reduceMotion.matches ? "auto" : "smooth" });
     next?.focus({ preventScroll: true });
   }
-  // a move of the menu as a new record (きょうの運動's rows), as fillWorkout reads it
+  // a move of the menu as a new record (the rows of ダイエット's tile's 運動), as fillWorkout reads it
   function menuMove(name, sets, reps) {
     const n = parseInt(String(reps).match(/\d+/)?.[0] || "", 10), mins = /分/.test(reps);
     return { type: "筋トレ", exercise: name, sets, reps: n > 0 ? (mins ? n * 60 : n) : "", per: /秒|分/.test(reps) ? "sec" : undefined };
@@ -20725,7 +20736,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // 筋トレ takes 種目・回数・セット数; one recorded as 筋トレ before those fields came keeps its minutes instead (a new one,
   // fresh, has none yet)
   const recStrength = (w, type) => type === "筋トレ" && !(w.type === "筋トレ" && !w.exercise && !w.fresh);
-  // a record made from きょう without going to its page (the user's call: ワンタップ記録, and a row of きょうの運動): the
+  // a record made from きょう without going to its page (the user's call: ワンタップ記録, and a row of きょうの運動, in ダイエット's tile since 2026-12-22): the
   // edit sheet's fields for one not there yet, filled from base (fresh), under its own title, and how it goes in; one a
   // day (体重) kept under the day. what: the words its message says it with
   const dropUndef = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
@@ -21703,7 +21714,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // きょう's tiles, in the order they first come in: each opens its page, in the page's colour. ダイエット, with its three,
   // takes a row; the others go two to a row on a phone, squares (the user's call: ルーティーン and 目標 took a row each)
   // a tile not of a page of its own has its icon, and the page (and part) its head opens, or open: false for a head that
-  // opens nothing (the user's call, 2026-11-09: きょうの運動, バイト, and more to come; すぐに記録 was one, taken out 2026-11-19)
+  // opens nothing (the user's call, 2026-11-09: きょうの運動 (in ダイエット's since 2026-12-22), バイト, and more to come; すぐに記録 was one, taken out 2026-11-19)
   // evening: shown from 20:00 (EVENING) to the day's end
   const HOME_TILES = [
     // (review, きょうのふりかえり: taken out at the user's call, 2026-12-02, tools/REMOVED.md)
@@ -21721,9 +21732,10 @@ dialog.ob-tour::backdrop { background: transparent; }
     // (countdown, カウントダウン: at the calendar's foot, at 週's right, since the user's call, 2026-11-27: renderCalCd)
     { key: "journal", label: "日記", color: "var(--c-journal)" },
     { key: "study", label: "勉強", color: "var(--c-study)" },
-    // 食事's, 運動's and からだ's tiles in one (the user's call), the three side by side
+    // 食事's, 運動's and からだ's tiles in one (the user's call), and きょうの運動's (move) in its 運動 (the user's call,
+    // 2026-12-22: 案A, からだ and 食事 side by side, 運動 under them with the day's menu; its key left in a saved order,
+    // hidden list, fold list or 完了 is passed over: ダイエット's place and showing as they were)
     { key: "diet", label: "ダイエット", color: "var(--c-weight)", wide: true },
-    { key: "move", label: "きょうの運動", color: "var(--c-workout)", icon: "workout", open: ["diet", "workout"], wide: true },
     { key: "routine", label: "ルーティーン", color: "var(--c-routine)" },
     // 家計簿's, 今月の予算's and バイト's tiles in one, お金 (the user's call, 2026-12-10: 案A), the three side by side as
     // ダイエット's; its name opens 家計簿 at the part last shown (money, job: their keys left in a saved order, hidden list
@@ -21795,6 +21807,16 @@ dialog.ob-tour::backdrop { background: transparent; }
       el("span", { class: "dt-lbl" }, icon(part, 16), DIET_PARTS.find((p) => p.key === part).label),
       el("span", { class: "dt-val" + (/^[\d.,]+$/.test(big) ? "" : " word") }, big, unit ? el("small", {}, unit) : null),
       sub ? el("span", { class: "sub dt-sub" }, sub) : null);
+  }
+  // its 運動 (きょうの運動's tile till the user's call, 2026-12-22): how many of the day's menu are done (休み with none), and
+  // the menu's rows, each pressed to record it; the rest of it opens 運動's page
+  function dietMoves(rows, list) {
+    const n = rows.length;
+    return el("div", { class: "dt-col dt-wo", style: "--part-c:var(--c-workout)" },
+      el("button", { type: "button", class: "dt-wo-head", onclick: () => openFromHome("diet", "workout") },
+        el("span", { class: "dt-lbl" }, icon("workout", 16), DIET_PARTS.find((p) => p.key === "workout").label),
+        el("span", { class: "dt-val" + (n ? "" : " word") }, n ? String(rows.filter((r) => r.done).length) : "休み", n ? el("small", {}, `/ ${n}`) : null)),
+      list);
   }
   // お金's tile (the user's call, 2026-12-10: 案A): one of its three, its name in 家計簿's colour over what it has, opening
   // 家計簿 at its part (家計簿 and 今月の予算 at 家計簿's, バイト at バイト's), as ダイエット's do theirs
@@ -22043,7 +22065,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const kcalNow = mealKcal.length ? sum(mealKcal, (m) => m.kcal) : typeof wToday?.intake === "number" ? wToday.intake : null;
     const mon = monthSummary(monthOf(todayKey)), bal = Math.round(mon.inn - mon.out);
     // (today's plans, evToday and evNow, read for きょうの予定's tile alone: gone with it, 2026-12-03)
-    // ③ きょうの運動 (the user's call): the day's menu, its run and its moves, each checked once done and pressed to record
+    // ③ きょうの運動 (the user's call; ダイエット's 運動 since 2026-12-22): the day's menu, its run and its moves, each checked once done and pressed to record
     // it, the form filled from the menu (重さ to type in). (Each row's 回数・強度 on its right, the run's 走り方 and a move's
     // 「○回 × ○セット」: taken out at the user's call, 2026-12-07, tools/REMOVED.md. The menu keeps them: the form is
     // filled from them, a move is done at its セット, and 運動's メニュー shows the 「○回 × ○セット」; the 走り方, put in no
@@ -22096,9 +22118,9 @@ dialog.ob-tour::backdrop { background: transparent; }
     ]);
     // (⑩ カウントダウン: at the calendar's foot since the user's call, 2026-11-27: renderCalCd)
     // (きょう その2 ③) the tiles whose day is done: 日記 written, ルーティーン all done, nothing left to do by today in ToDo
-    // with some done today, きょうの運動's menu all done, ダイエット's three, and some 勉強 (きょうの予定's, the plans all over:
-    // gone with its tile, 2026-12-03)
-    const doneOf = { journal: !!j?.text, routine: rts.length > 0 && !rtLeft.length, todo: dueToday + overdue === 0 && todoDone > 0, move: mvRows.length > 0 && mvRows.every((r) => r.done),
+    // with some done today, ダイエット's three, and some 勉強 (きょうの予定's, the plans all over: gone with its tile,
+    // 2026-12-03; きょうの運動's, its menu all done: in ダイエット's, 2026-12-22)
+    const doneOf = { journal: !!j?.text, routine: rts.length > 0 && !rtLeft.length, todo: dueToday + overdue === 0 && todoDone > 0,
       diet: dietDayDone(todayKey), study: stMins > 0 };
 
     const tiles = [
@@ -22107,7 +22129,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       tile("tomorrow", null, null, null, tomorrowRows),
       // (きょう その2 ⑤④, きょうの準備 and きのうの書き忘れ: taken out at the user's call, 2026-12-15, tools/REMOVED.md)
       // (天気, weatherTile: on つみかさね's page since the user's call, 2026-12-09, tsTilesRender)
-      tile("move", mvRows.length ? String(mvRows.filter((r) => r.done).length) : "休み", mvRows.length ? `/ ${mvRows.length}` : null, null, mvList),
+      // (きょうの運動: ダイエット's 運動 since the user's call, 2026-12-22, dietMoves)
       // (バイト: お金's right one since the user's call, 2026-12-10, below)
       // its big number every ToDo to do, as ToDo's ぜんぶ counts them (the user's call, 2026-12-07: what was to do by today
       // till then, 「件 きょうまで」; its きょうまで, and with no ToDo at all the 「まだありません」 under it, taken out,
@@ -22122,13 +22144,14 @@ dialog.ob-tour::backdrop { background: transparent; }
       // field to write in on the tile, and まだ rather than 未記録)
       tile("journal", j?.text ? "記録済み" : "まだ"),
       // ダイエット: からだ, 食事 and 運動 (the user's call: the three in one), each saying only what it must (the user's
-      // calls): からだ the last weight, 食事 whether today's is recorded, 運動 whether today's menu is all done
+      // calls): からだ the last weight, 食事 whether today's is recorded, 運動 the day's menu and how many of it are done
+      // (whether it was all done, 完了 or 未完了, till きょうの運動's tile came into it: the user's call, 2026-12-22, 案A)
       // ⑥ and ⑤ (the user's calls): the last weight against the one a week before it, and the day's 食事 kcal against the
       // goal (the meals' kcal, or the day's 摂取カロリー as typed when they have none)
-      tile("diet", null, null, null, el("div", { class: "dt-cols" },
+      tile("diet", null, null, null, el("div", { class: "dt-cols dt-two" },
         dietCol("weight", wLast ? fmtKg(wLast.kg) : "未記録", wLast ? "kg" : null, wDiff === null ? null : [el("span", { class: "phrase" }, "1週間前から"), " ", el("span", { class: "phrase" }, `${wDiff > 0 ? "+" : wDiff < 0 ? "−" : "±"}${fmtKg(Math.abs(wDiff))} kg`)]),
         dietCol("meal", ms.length ? "記録済み" : "未記録", null, kcalNow === null ? null : [el("span", { class: "phrase" }, fmtN(kcalNow)), " ", el("span", { class: "phrase" }, `/ ${fmtN(kcalGoal())} kcal`)]),
-        dietCol("workout", woMenuDone(todayKey) ? "完了" : "未完了", null))),
+        dietMoves(mvRows, mvList))),
       // 勉強: today's time alone (the user's call: the subjects under it were taken out), まだ before any (the user's call:
       // not 0 分)
       tile("study", stMins > 0 ? String(stMins) : "まだ", stMins > 0 ? "分" : null),
@@ -25117,7 +25140,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月22日 15:35"; // 0f224d32 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月22日 16:11"; // 9fa73bd8 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -50096,9 +50119,9 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
 
   // ② each tile half a row or a whole one (the user's call); those made to take a row (ダイエット's three, お金's (2026-12-10),
-  // the lists of あしたの準備 and きょうの運動; ふりかえり's, till it was taken out, 2026-12-02, and きょうの準備's, 2026-12-15)
+  // the list of あしたの準備; ふりかえり's, till it was taken out, 2026-12-02, きょうの準備's, 2026-12-15, and きょうの運動's, in ダイエット's since 2026-12-22)
   // keep theirs. ToDo, a whole row while it lists them (自動), unless set
-  const H2_FIXED = ["tomorrow", "diet", "move", "okane"];
+  const H2_FIXED = ["tomorrow", "diet", "okane"];
   function h2CanSize(k) { return !!homeTile(k) && !H2_FIXED.includes(k); }
   function h2Size(k) { const v = (homePrefs().size || {})[k]; return v === "wide" || v === "half" ? v : null; }
   function h2Wide(k, dflt) { if (!h2CanSize(k)) return dflt; const v = h2Size(k); return v ? v === "wide" : dflt; }
@@ -50727,7 +50750,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     ["simple", "シンプル", "ToDo", ["todo"]],
     // (予定とToDo → ToDoとお金, and 記録をしっかり's every tile named, 「ダイエット・日記・勉強・ルーティーン・お金・睡眠など」 before: the user's call, 2026-12-19, 「128,129,130,131をお願い」)
     ["plan", "ToDoとお金", "ToDo・お金", ["todo", "okane"]], // (バイト's tile, 「ToDo・バイト」: in お金's since 2026-12-10) // (countdown: at the calendar's foot, 2026-11-27) // (h4week, これから1週間, and h3now, 次にすること: taken out, 2026-11-27)
-    ["rec", "記録をしっかり", "ToDo・日記・勉強・ダイエット・きょうの運動・ルーティーン・お金・睡眠", ["todo", "diet", "move", "journal", "study", "routine", "okane", "h4sleep"]], // (家計簿's tile, 「…ルーティーン・家計簿・睡眠など」: in お金's since 2026-12-10) // (きょうの記録: on つみかさね's page, 2026-11-26, and 続けている記録, 2026-11-27; つみかさね's tile taken out, 2026-12-05)
+    ["rec", "記録をしっかり", "ToDo・日記・勉強・ダイエット・ルーティーン・お金・睡眠", ["todo", "diet", "journal", "study", "routine", "okane", "h4sleep"]], // (家計簿's tile, 「…ルーティーン・家計簿・睡眠など」: in お金's since 2026-12-10) // (きょうの記録: on つみかさね's page, 2026-11-26, and 続けている記録, 2026-11-27; つみかさね's tile taken out, 2026-12-05)
     ["all", "ぜんぶ", "すべてのタイルを出す", null],
   ];
   const H5_ALWAYS = ["tomorrow"]; // (h5yday, きのうのまとめ: taken out, 2026-12-11; prep and missed, 2026-12-15)
@@ -51138,7 +51161,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const d = todayKey;
     if (k === "journal") return !!(journal.get(d)?.text || "").trim();
     if (k === "study") return study.items.some((x) => x.date === d);
-    if (k === "move") return workouts.items.some((w) => w.date === d);
+    // (move, きょうの運動's, a 運動 put in today: in ダイエット's since 2026-12-22, by its three)
     if (k === "diet") return dietDayDone(d); // (its three all done: the user's call, 2026-12-04)
     if (k === "routine") return routineDone(d).size > 0;
     if (k === "okane") return mo2ZeroDays().has(d) || expenses.items.some((x) => x.date === d && !x.fixed) || shifts.items.some((x) => hpToday(x.createdAt)); // (家計簿's, a 固定費 put in by itself not one, or バイト's シフト: お金's three in one, 2026-12-10)

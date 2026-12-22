@@ -2,8 +2,9 @@
 // 送られるように修正して」): ダイエット's tile goes to 完了 once its からだ (today's 体重), 食事 (recorded today) and 運動
 // (today's menu all done) are all done, as its ✓; not by being opened (nor kept as opened), nor by one or two of them, as
 // each took it there before. Taken back, back to まだ; opened before (kept by an earlier version) not read. A day without
-// a menu (its 運動 完了 by itself): 体重 and 食事 enough. Other tiles as before: 日記 by being opened, きょうの運動 by its
-// own record. No errors
+// a menu (its 運動 完了 by itself): 体重 and 食事 enough. Other tiles as before: 日記 by being opened, きょうの運動's
+// tile in ダイエット's 運動 since the user's call, 2026-12-22 (homedietmove): 運動 how many of the menu are done (0 / 4), 休み
+// with no menu, not 未完了 or 完了. No errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const { toTile } = require("../homeparts/parts");
@@ -22,7 +23,7 @@ const drop = (p, k, id) => p.evaluate(({ P, k, id }) => localStorage.setItem(P +
 const again = async (p) => { await p.reload(); await p.waitForTimeout(900); };
 const look = async (p) => ({ part: await toTile(p, "diet"), ...(await p.evaluate(() => {
   const t = document.querySelector('#homeTiles > .tile[data-tile="diet"]');
-  return { cols: t ? [...t.querySelectorAll(".dt-col")].map((c) => c.innerText.replace(/\s+/g, " ").trim()) : null, check: !!t?.classList.contains("h2-done") };
+  return { cols: t ? [...t.querySelectorAll(".dt-col")].map((c) => (c.querySelector(".dt-wo-head") || c).innerText.replace(/\s+/g, " ").trim()) : null, check: !!t?.classList.contains("h2-done") };
 })) });
 async function open(b, data) {
   const p = await phone(b, new Date(`${DAY}T10:00:00+09:00`), { deviceScaleFactor: 1 });
@@ -37,7 +38,7 @@ async function open(b, data) {
 
   // 1. nothing today: まだ
   let s = await look(p);
-  ok(s.part === "todo" && !s.check && s.cols?.[2] === "運動 未完了", "1. nothing today: まだ, no ✓", s);
+  ok(s.part === "todo" && !s.check && s.cols?.[2] === "運動 0/ 4", "1. nothing today: まだ, no ✓", s);
 
   // 2. opened, its head and then its からだ: still まだ, not kept as opened. 日記 opened: 完了 as before (each found in the
   // part it is in before it is pressed)
@@ -55,7 +56,7 @@ async function open(b, data) {
   ok(head === "todo" && s.part === "todo" && !(hd?.keys || []).includes("diet"), "2. ダイエット opened (its head, its からだ): still まだ, not kept as opened", { head, s, hd });
   ok((await toTile(p, "journal")) === "done" && (hd?.keys || []).includes("journal"), "2. 日記 opened: 完了, as before", hd);
 
-  // 3–5. one of them, two, the menu half done: still まだ. きょうの運動 by its own record: 完了, as before
+  // 3–5. one of them, two, the menu half done: still まだ. No きょうの運動 (in ダイエット's 運動, 2026-12-22)
   await add(p, "weights", WEIGHT); await again(p);
   s = await look(p);
   ok(s.part === "todo" && !s.check && s.cols?.[0] === "からだ 61.8kg", "3. today's 体重 alone: still まだ", s);
@@ -64,13 +65,13 @@ async function open(b, data) {
   ok(s.part === "todo" && !s.check && s.cols?.[1] === "食事 記録済み", "4. 体重 and 食事: still まだ", s);
   await add(p, "workouts", RUN); await add(p, "workouts", MOVE("w2", "ヒップアダクション")); await add(p, "workouts", MOVE("w3", "チェストプレス")); await again(p);
   s = await look(p);
-  ok(s.part === "todo" && !s.check && s.cols?.[2] === "運動 未完了", "5. 体重, 食事, the menu half done (運動 未完了): still まだ", s);
-  ok((await toTile(p, "move")) === "done", "5. きょうの運動 by its own record: 完了, as before");
+  ok(s.part === "todo" && !s.check && s.cols?.[2] === "運動 3/ 4", "5. 体重, 食事, the menu half done (運動 3 / 4): still まだ", s);
+  ok((await toTile(p, "move")) === null, "5. no きょうの運動's tile, in まだ or 完了");
 
   // 6. the menu all done: the three done, in 完了 with its ✓
   await add(p, "workouts", MOVE("w4", "アブドミナルクランチ")); await again(p);
   s = await look(p);
-  ok(s.part === "done" && s.check && JSON.stringify(s.cols) === JSON.stringify(["からだ 61.8kg", "食事 記録済み", "運動 完了"]), "6. からだ・食事・運動 all done: 完了, its ✓", s);
+  ok(s.part === "done" && s.check && JSON.stringify(s.cols) === JSON.stringify(["からだ 61.8kg", "食事 記録済み", "運動 4/ 4"]), "6. からだ・食事・運動 all done: 完了, its ✓", s);
 
   // 7. one taken back (the meal): back to まだ, no ✓
   await drop(p, "meals", "m1"); await again(p);
@@ -78,12 +79,12 @@ async function open(b, data) {
   ok(s.part === "todo" && !s.check && s.cols?.[1] === "食事 未記録", "7. the meal taken back: back to まだ", s);
   ok(!p.errs.length && !p.real.length, "7. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
-  // 8. a day without a menu (運動 完了 by itself), ダイエット opened before (an earlier version kept it): 体重 alone still まだ,
+  // 8. a day without a menu (運動 休み, done by itself), ダイエット opened before (an earlier version kept it): 体重 alone still まだ,
   // 体重 and 食事 完了
   const rest = { km: 0, run: "", theme: "", moves: [] };
   const q = await open(b, { weights: [WEIGHT], settings: [{ id: "woMenu", days: Array.from({ length: 7 }, () => rest), updatedAt: T(DAY, "06:00") }, { id: "homeDone", day: DAY, keys: ["diet"], updatedAt: T(DAY, "09:00") }] });
   s = await look(q);
-  ok(s.part === "todo" && !s.check && s.cols?.[2] === "運動 完了", "8. no menu, 体重 alone, opened before: still まだ", s);
+  ok(s.part === "todo" && !s.check && s.cols?.[2] === "運動 休み", "8. no menu, 体重 alone, opened before: still まだ", s);
   await add(q, "meals", MEAL); await again(q);
   s = await look(q);
   ok(s.part === "done" && s.check, "8. no menu: 体重 and 食事, 完了", s);

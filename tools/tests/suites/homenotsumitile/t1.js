@@ -48,7 +48,7 @@ async function device(b, hm) {
   ok(all.length > 5 && !all.some((t) => t.k === "tsumi" || t.name === "つみかさね"), "1. no つみかさね tile on つみあげる, neither in まだ nor in 完了", all.map((t) => t.k + ":" + t.name));
   const corner = await p.evaluate(() => ({ cat: document.querySelectorAll("#homeTiles svg.neko").length, words: /ブロックが積みあがります/.test(document.getElementById("homeTiles").innerText) }));
   ok(!corner.cat && !corner.words, "1. no つみねこ in a tile's corner, no 「記録すると、ブロックが積みあがります」", corner);
-  ok(mainOf(todo.map((t) => t.k)).join(",") === "todo,routine,diet,move,okane" && done.map((t) => t.k).join(",") === "journal" && !all.some((t) => t.k === "goal"),
+  ok(mainOf(todo.map((t) => t.k)).join(",") === "todo,routine,diet,okane" && done.map((t) => t.k).join(",") === "journal" && !all.some((t) => t.k === "goal"),
     "2. an order, a hidden list and today's opened tiles naming it: the others in their order, 勉強 (hidden) hidden, 目標 on つみかさね's page, 日記 (opened today) in 完了", { todo: todo.map((t) => t.k), done: done.map((t) => t.k) });
   ok(!(await p.$("#homeTiles > .tile.h5-fold")), "2. a fold list naming it alone: none folded");
   const dock = await p.evaluate(() => [...document.querySelectorAll("#h2Dock [data-dock]")].map((x) => x.dataset.dock + ":" + x.textContent.trim()));
@@ -66,7 +66,7 @@ async function device(b, hm) {
   await p.click('#h5Set [data-set="rec"]'); await wait(p, 500);
   await p.click("#sheetCancel").catch(() => {}); await p.keyboard.press("Escape"); await wait(p, 700);
   const rec = mainOf(await allTiles(p)).sort();
-  ok(JSON.stringify(rec) === JSON.stringify(["diet", "journal", "move", "okane", "routine", "study", "todo"]), "4. 記録をしっかり pressed: its tiles alone, no つみかさね (天気 among them till it went to つみかさね's page, 2026-12-09)", rec);
+  ok(JSON.stringify(rec) === JSON.stringify(["diet", "journal", "okane", "routine", "study", "todo"]), "4. 記録をしっかり pressed: its tiles alone, no つみかさね (天気 among them till it went to つみかさね's page, 2026-12-09)", rec);
   ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // 5. つみかさね's page kept: from the menu, its stairs; the records as they were
@@ -81,7 +81,7 @@ async function device(b, hm) {
   const q = await device(b, "14:15");
   await seed(q, { meals: MEALS }, "home"); await wait(q, 1200);
   const fresh = await allTiles(q);
-  ok(fresh.length > 5 && !fresh.includes("tsumi") && mainOf(fresh).join(",") === "todo,journal,study,routine,diet,move,okane" && !fresh.includes("weather"),
+  ok(fresh.length > 5 && !fresh.includes("tsumi") && mainOf(fresh).join(",") === "todo,journal,study,routine,diet,okane" && !fresh.includes("weather"),
     "6. nothing saved: the app's order without it (天気 and 目標 on つみかさね's page)", fresh);
   ok(!(await wide(q)) && !q.errs.length && !q.real.length, "no sideways scroll, no page errors there, the real notification server never asked", { errs: q.errs, real: q.real });
   await b.close();
