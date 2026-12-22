@@ -61,7 +61,7 @@ async function save(p, kg) {
 
   // 3. today's weight saved: recorded, no 体組成 made up
   let said = await save(p, "61.8"), r = await day(p, DAY);
-  ok(said === "記録しました" && r && r.kg === 61.8 && !KEYS.some((k) => k in r), "3. today's weight saved, no 体組成 made up", { said, r });
+  ok(said === "" && r && r.kg === 61.8 && !KEYS.some((k) => k in r), "3. today's weight saved, no 体組成 made up", { said, r });
 
   // 4. a day with all five: no fields for them there either; saved with its 体重 changed, the five kept as they were, its
   // 体脂肪率 and ウエスト too
@@ -69,14 +69,14 @@ async function save(p, kg) {
   s = await form(p);
   ok(s.kg === "62.4" && noComp(s), "4. a day with 体組成 (12/2): its 体重 there, no 体組成's fields", s);
   said = await save(p, "62.0"); r = await day(p, Y1);
-  ok(said === "記録しました" && r && r.kg === 62 && JSON.stringify(compOf(r)) === JSON.stringify(COMP) && r.fat === 21 && r.waist === 78,
+  ok(said === "" && r && r.kg === 62 && JSON.stringify(compOf(r)) === JSON.stringify(COMP) && r.fat === 21 && r.waist === 78,
     "4. saved (62.0 kg): 筋肉量・内臓脂肪・体水分率・骨量・体内年齢 kept as they were, 体脂肪率 and ウエスト too", { said, r });
 
   // 5. a day with 筋肉量 alone, saved as it is: its 筋肉量 kept, no others made up
   await goDay(p, Y2, "#sec-diet");
   s = await form(p);
   said = await save(p); r = await day(p, Y2);
-  ok(s.kg === "62.2" && noComp(s) && said === "記録しました" && JSON.stringify(compOf(r)) === JSON.stringify({ muscle: 45.4 }), "5. a day with 筋肉量 alone, saved: kept, none made up", { s, said, r });
+  ok(s.kg === "62.2" && noComp(s) && said === "" && JSON.stringify(compOf(r)) === JSON.stringify({ muscle: 45.4 }), "5. a day with 筋肉量 alone, saved: kept, none made up", { s, said, r });
 
   // 6. 記録's からだの記録を編集 (12/2), as before: its 体組成 fields holding the day's; 筋肉量 put right there, saved
   await p.goto(URL0 + "#records"); await p.reload(); await wait(p, 1200);

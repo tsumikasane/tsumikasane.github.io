@@ -7974,7 +7974,8 @@ dialog.ob-tour::backdrop { background: transparent; }
                  2026-12-17, tools/REMOVED.md; 記録's からだの記録 keeps its own) -->
             <div class="actions">
               <span class="muted small" id="wtState"></span>
-              <button class="btn" type="submit" id="wtSubmit">記録する</button>
+              <!-- (a light green capsule, 案B, 更新する too, as カロリー's below: the user's call, 2026-12-22; filled green till then) -->
+              <button class="btn tint" type="submit" id="wtSubmit">記録する</button>
             </div>
           </form>
           <!-- 基礎代謝・メンテナンスカロリー・摂取カロリー on their own, recorded apart from 体重 and 体脂肪率 (the user's call,
@@ -8004,7 +8005,7 @@ dialog.ob-tour::backdrop { background: transparent; }
                  2026-12-17, tools/REMOVED.md; 記録's からだの記録 keeps its own) -->
             <div class="actions">
               <span class="muted small" id="wtKcalState"></span>
-              <button class="btn" type="submit" id="wtKcalSubmit">記録する</button>
+              <button class="btn tint" type="submit" id="wtKcalSubmit">記録する</button>
             </div>
           </form>
           <!-- (からだ その2 ⑧) the night before's 睡眠 (⑦ 水分 taken out 2026-11-20) -->
@@ -15666,7 +15667,8 @@ dialog.ob-tour::backdrop { background: transparent; }
       await weights.write(date, { date, kg, ...(rawFat !== "" ? { fat: Math.round(f * 10) / 10 } : {}), ...bmr, ...wtKeepKcal(was, bmr.bmr),
         ...sz.sizes, ...wtKeepSizes(was), ...bd3KeepComp(was), ...bd3PartVals(was), ...(bodyTwo ? bd2KeepTags(was) : {}),
         createdAt: had ? had.createdAt || noonOf(date) : Date.now(), updatedAt: Date.now() });
-      if (date === viewDate) wtState.textContent = weights.unsaved ? "保存できませんでした" : "記録しました";
+      // (「記録しました」 beside the button once recorded: taken out at the user's call, 2026-12-22, tools/REMOVED.md; the button says 更新する)
+      if (date === viewDate) wtState.textContent = weights.unsaved ? "保存できませんでした" : "";
       if (bodyTwo && !weights.unsaved) { const ms = bd2Milestone(date, kg, had); if (ms) flash(ms); } // (その2 ⑤)
     });
   });
@@ -15856,7 +15858,6 @@ dialog.ob-tour::backdrop { background: transparent; }
       if (document.activeElement !== wtFat) wtFat.value = num(entry?.fat) > 0 ? fmtFat(entry.fat) : "";
     }
     $("wtSubmit").textContent = hasKg ? "更新する" : "記録する";
-    if (!hasKg && wtState.textContent === "記録しました") wtState.textContent = "";
     $("wtKcalSubmit").textContent = hasKcal ? "更新する" : "記録する";
     if (!hasKcal && wtKcalState.textContent === "記録しました") wtKcalState.textContent = "";
     const target = wtTarget();
@@ -25216,7 +25217,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月23日 3:52"; // 338e04ce (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月23日 4:01"; // e761066e (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -61078,7 +61079,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     return k || (f && f.id === "recForm" && recEdit && recEdit.kind) || "meal";
   }
   function rfxInk(kind) { try { return tsumiInk(kind) || "var(--accent)"; } catch { return "var(--accent)"; } }
-  function rfxSolid(b) { const c = getComputedStyle(b).backgroundColor; return !!c && c !== "transparent" && !/rgba\([^)]*,\s*0\)$/.test(c); }
+  // (a light green capsule isn't: its ripple in its kind's colour, white on it hardly seen; からだ's two, 2026-12-22)
+  function rfxSolid(b) { const c = getComputedStyle(b).backgroundColor; return !b.classList.contains("tint") && !!c && c !== "transparent" && !/rgba\([^)]*,\s*0\)$/.test(c); }
   function rfxTally() { try { return tsumiBlocks(false, "tally").n; } catch { return 0; } }
   // where to draw over a button: in the open sheet it is in (its top layer), else over the page; its box there
   function rfxAt(b, r, dlg = null) {

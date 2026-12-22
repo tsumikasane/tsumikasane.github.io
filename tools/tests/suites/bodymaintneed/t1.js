@@ -95,7 +95,7 @@ async function device(b, data, o = {}) {
   await p.fill("#wtInput", "62.0"); await wait(p, 200);
   await p.locator("#wtSubmit").click(); await wait(p, 900);
   r = await day(p, DAY);
-  ok(r && r.kg === 62 && r.maint === 2450 && r.intake === 1800 && (await form(p)).kgSaid === "記録しました", "5. 体重's card: 62.0 kg recorded, the カロリー kept", r);
+  ok(r && r.kg === 62 && r.maint === 2450 && r.intake === 1800 && (await form(p)).kgSaid === "", "5. 体重's card: 62.0 kg recorded, the カロリー kept", r);
   ok(!p.errs.length && !p.real.length, "5. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // 6. 記録's からだの記録を編集 (つみかさね's ＋「からだを記録」 opens it too): its メンテナンスカロリー 任意, not wanted; emptied,
@@ -119,7 +119,7 @@ async function device(b, data, o = {}) {
   ok(s.maint === String(am(62, 1.75)) && !s.missing, `7. ふつう: ${am(62, 1.75)} kcal put in`, s);
   await q.locator("#wtSubmit").click(); await wait(q, 900);
   r = await day(q, DAY);
-  ok(r && r.kg === 62 && !("maint" in r) && (await form(q)).kgSaid === "記録しました", "7. 体重's card: the weight alone", r);
+  ok(r && r.kg === 62 && !("maint" in r) && (await form(q)).kgSaid === "", "7. 体重's card: the weight alone", r);
   await q.locator("#wtKcalSubmit").click(); await wait(q, 900);
   r = await day(q, DAY);
   ok(r && r.kg === 62 && r.maint === am(62, 1.75) && r.maintAuto === true && (await form(q)).said === "記録しました", "7. カロリー's, nothing more typed: the worked-out one", r);

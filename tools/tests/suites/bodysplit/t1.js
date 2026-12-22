@@ -76,7 +76,7 @@ async function trashRows(p) {
   let r = await day(p, DAY);
   s = await cards(p);
   ok(r && r.kg === 62 && r.fat === 18.5 && r.bmr === bmr(62) && !("maint" in r) && !("intake" in r), "2. 体重's 記録する: 62.0 kg and 18.5 % alone", r);
-  ok(s.w.said === "記録しました" && s.w.btn === "更新する" && !s.w.del && s.k.said === "" && s.k.btn === "記録する" && !s.k.del, "2. 体重's card 記録しました, 更新する; カロリー's still 記録する", { w: s.w, k: s.k });
+  ok(s.w.said === "" && s.w.btn === "更新する" && !s.w.del && s.k.said === "" && s.k.btn === "記録する" && !s.k.del, "2. 体重's card 更新する (its 「記録しました」 taken out, 2026-12-22); カロリー's still 記録する", { w: s.w, k: s.k });
   ok(s.k.intake === "1900" && s.k.bmr === String(bmr(62).toLocaleString("en-US")), "2. the 摂取カロリー typed still there; 基礎代謝 from the weight", s.k);
 
   // 3. カロリー recorded: 2,300 kcal and the 1,900 typed; the weight's part kept
