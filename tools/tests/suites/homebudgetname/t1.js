@@ -1,7 +1,7 @@
 // つみあげる：お金のタイル (the user's call, 2026-12-07: 「つみあげるページの使えるお金タイルの「今月あと使える」の文言を
 // 削除して」, the words alone, and 「つみあげるページのお金タイルのタイトル「使えるお金」を「今月の予算」というタイトルに変更して」):
 // its name 今月の予算, 使えるお金 nowhere (the tile's head, the gear's list of tiles, its menu; このタイルについて taken out, 2026-12-07). With a
-// month's budget, the number alone, no 「今月あと使える」 under it; over it, 「今月の予算をこえています」, and from a payday,
+// month's budget, the number alone, no 「今月あと使える」 under it; over it, the number alone, signed (「今月の予算をこえています」 taken out, 2026-12-23, homeokanenosub), and from a payday,
 // 「給料日（12/25）まであと使える」, kept; with no budget, its name and まだ alone. Its name opens 家計簿. 320 wide: the same,
 // no sideways scroll. No errors; the real notification server never asked. (Its tile: お金's 今月の予算 since the user's
 // call, 2026-12-10, homeokane: 家計簿's, 今月の予算's and バイト's in one, お金 in the gear's list and its menu; looked at
@@ -86,10 +86,10 @@ async function menu(p) {
   const on = await p.evaluate(() => [document.documentElement.dataset.tab, document.querySelector('#moneyParts button[aria-pressed="true"]')?.dataset.part ?? null]);
   ok(J(on) === J(["money", "book"]), "3. 今月の予算 opens 家計簿", on);
 
-  // 4. 70,000 spent: −10,000 円, 「今月の予算をこえています」 kept
+  // 4. 70,000 spent: −10,000 円, the number alone (「今月の予算をこえています」 taken out at the user's call, 2026-12-23)
   const q = await device(b, MONTH(70000));
   t = await money(q);
-  ok(named(t) && t.big === "−10,000" && t.unit === "円" && t.sub === "今月の予算をこえています", "4. over it: −10,000 円, 今月の予算をこえています (kept)", t);
+  ok(named(t) && t.big === "−10,000" && t.unit === "円" && t.sub === null, "4. over it: −10,000 円, the number alone", t);
 
   // 5. a budget from the payday (the 25th): 40,000 円, 「給料日（12/25）まであと使える」 kept
   const r = await device(b, PAY);

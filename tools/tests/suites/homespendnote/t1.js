@@ -1,7 +1,7 @@
 // つみあげる：使えるお金のタイル (the user's call, 2026-12-07: 「つみあげるページの使えるお金タイルの「家計簿で毎月の予算を
 // 決めると、今月あといくら使えるかが出ます」の文言を削除して」, the words alone): with no budget, the tile its name
 // (使えるお金) and まだ alone, the words nowhere on the page; its name opens 家計簿, as before. With a budget, 「○円」 and
-// 「今月あと使える」; over it, 「−○円」 and 「今月の予算をこえています」, as before. Its このタイルについて taken out (the
+// 「今月あと使える」; over it, 「−○円」 (「今月の予算をこえています」 under it: taken out at the user's call, 2026-12-23, homeokanenosub). Its このタイルについて taken out (the
 // user's call, 2026-12-07, homenoabout). 320 wide: the same, no sideways scroll. No errors;
 // the real notification server never asked. (Its name 今月の予算 since, 使えるお金 till then, and with a budget the number
 // alone, 「今月あと使える」 under it taken out: the user's call, 2026-12-07, homebudgetname. Its tile: お金's 今月の予算
@@ -63,10 +63,10 @@ const bare = (t) => !!t && J(t.kids) === J(BARE) && t.name === "今月の予算"
   ok(!!t && J(t.kids) === J(BARE) && t.name === "今月の予算" && t.big === "40,000" && t.unit === "円" && t.sub === null && !t.said && t.side <= 0,
     "3. a budget: 40,000 円", t);
 
-  // 4. 70,000 spent: −10,000 円, 今月の予算をこえています, as before
+  // 4. 70,000 spent: −10,000 円, the number alone
   const r = await device(b, { settings: BUDGET, expenses: spent(70000) });
   t = await spend(r);
-  ok(!!t && t.big === "−10,000" && t.unit === "円" && t.sub === "今月の予算をこえています" && !t.said && t.side <= 0, "4. over it: −10,000 円, 今月の予算をこえています (as before)", t);
+  ok(!!t && t.big === "−10,000" && t.unit === "円" && t.sub === null && !t.said && t.side <= 0, "4. over it: −10,000 円, the number alone", t);
 
   // 5. its menu (its このタイルについて: taken out at the user's call, 2026-12-07, homenoabout)
   await p.click('.menu button[data-tab="home"]'); await wait(p, 800);

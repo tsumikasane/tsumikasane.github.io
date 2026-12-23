@@ -1,6 +1,6 @@
 // つみあげる：お金 (the user's call, 2026-12-10: 「あんAでお願い」, #460's 案A): 家計簿's, 今月の予算's and バイト's tiles in
 // one, お金, a whole row, the three side by side: 家計簿 (this month's 収入 less 支出, signed), 今月の予算 (what can still
-// be spent), バイト (this month's pay as it stands, 「M月分の見込み」 under it); under them the year's 目安 alone (「次のバイト」
+// be spent), バイト (this month's pay as it stands; 「M月分の見込み」 under it, and 「…予算をこえています」 under 今月の予算: taken out at the user's calls, 2026-12-23, homeokanenosub); under them the year's 目安 alone (「次のバイト」
 // with the day and hours of the next shift: taken out at the user's call, 2026-12-13, so nothing with no 目安). A column opens 家計簿 at its part (家計簿 and 今月の予算: 家計簿; バイト: バイト), its name at the
 // part last shown. With nothing, まだ in the three and nothing under them (「バイト先を決めると、給料の見込みが出ます」 taken out
 // at the user's call, 2026-12-10: no gap left under the three). The three old tiles gone; a
@@ -85,8 +85,8 @@ async function press(p, sel) { await toTile(p, "okane"); await p.click(`${TILE} 
   let t = await okane(p);
   ok(!!t && t.name === "お金" && J(of(t, "col")) === J(["book", "budget", "job"]) && J(of(t, "name")) === J(["家計簿", "今月の予算", "バイト"])
     && new Set(of(t, "top")).size === 1 && t.whole && t.part === "todo", "1. お金: a whole row, 家計簿・今月の予算・バイト side by side (in まだ)", t);
-  ok(!!t && J(of(t, "big")) === J(["+12,800", "18,500", "41,200"]) && J(of(t, "unit")) === J(["円", "円", "円"]) && J(of(t, "sub")) === J([null, null, "12月分の見込み"]),
-    "2. +12,800 円 / 18,500 円 / 41,200 円, 「12月分の見込み」 under バイト", t);
+  ok(!!t && J(of(t, "big")) === J(["+12,800", "18,500", "41,200"]) && J(of(t, "unit")) === J(["円", "円", "円"]) && J(of(t, "sub")) === J([null, null, null]),
+    "2. +12,800 円 / 18,500 円 / 41,200 円, no words under them", t);
   ok(!!t && J(t.foot) === J([]) && !t.footBox && Math.abs(t.under) <= 1 && tidy(t), "3. nothing under them (no 「次のバイト 12/14（月） 17:00〜21:00」), no gap; each amount on one line, the same size; nothing sticks out", t);
   const keys = await allTiles(p);
   ok(keys.includes("okane") && !OLD.some((k) => keys.includes(k)), "4. the old 家計簿・今月の予算・バイト tiles gone", keys);
@@ -159,8 +159,8 @@ async function press(p, sel) { await toTile(p, "okane"); await p.click(`${TILE} 
   t = await okane(x);
   ok(!!t && J(of(t, "big")) === J(["+127,600", "−12,400", "96,000"]) && J(of(t, "unit")) === J(["円", "円", "円"]) && tidy(t) && new Set(of(t, "top")).size === 1,
     "16. 375 wide: +127,600 円 / −12,400 円 / 96,000 円, each on one line, the same size", t);
-  ok(!!t && J(of(t, "sub")) === J([null, "給料日までの予算をこえています", "12月分の見込み"]) && J(t.foot) === J([]),
-    "17. 「給料日までの予算をこえています」; nothing under them (no 次のバイト; 1年の目安まで あと ○ 円 taken out, 2026-12-15)", t);
+  ok(!!t && J(of(t, "sub")) === J([null, null, null]) && J(t.foot) === J([]),
+    "17. over a budget to 給料日: no words under the three; nothing under them (no 次のバイト; 1年の目安まで あと ○ 円 taken out, 2026-12-15)", t);
 
   // 18. 320 wide: one column, no sideways scroll, nothing sticking out
   const y = await device(b, BIG, { viewport: { width: 320, height: 700 } });

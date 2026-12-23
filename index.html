@@ -22138,7 +22138,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     // kept for バイト's page's 「○年の給料」; how far there was to it: taken out, 2026-12-15; the next shift, today's first, said under them as 次のバイト きょう ○:○○〜○:○○: taken out at the user's
     // call, 2026-12-13, the words and their showing, tools/REMOVED.md; the shifts kept as they were, バイト's page's own
     // 次のバイト kept)
-    const jobs = jobList(), jobYm = jobs.length ? periodMonthOf(jobs[0], todayKey) : null;
+    const jobs = jobList();
     const jobPay = sum(jobs, (j) => paySummary(j, periodMonthOf(j, todayKey)).amount);
     // (お金's tile, 2026-12-10: 今月の予算's (h3Spend), and nothing under the three (案A's line a thing under them: past the
     // year's 目安, taken out at the user's call, 2026-12-18; how far there was to it, 2026-12-15; the next shift's, with
@@ -22212,13 +22212,15 @@ dialog.ob-tour::backdrop { background: transparent; }
       // お金 (the user's call, 2026-12-10: 案A): 家計簿's, 今月の予算's and バイト's tiles in one, side by side, each opening
       // 家計簿 at its part. 家計簿: this month's balance, 収入 less 支出, signed, and nothing under it (the user's call: the
       // month's 支出 showed, with a line of 支出・収入・きょう); まだ while the month has nothing in it (the user's call: not 0
-      // 円). 今月の予算: what can still be spent, as its tile had it; まだ with no budget. バイト: this month's pay as it
-      // stands, まだ with no バイト先 (the three: moBig, the longest's length --n, sizing them alike). Nothing under them
+      // 円). 今月の予算: what can still be spent, as its tile had it; まだ with no budget; over it, the number alone, signed
+      // (「今月の予算をこえています」・「給料日までの予算をこえています」 under it: taken out at the user's call, 2026-12-23,
+      // tools/REMOVED.md). バイト: this month's pay as it
+      // stands, the number alone (「○月分の見込み」 under it taken out at the user's call, 2026-12-23), まだ with no バイト先 (the three: moBig, the longest's length --n, sizing them alike). Nothing under them
       tile("okane", null, null, null, [el("div", { class: "dt-cols mo-cols", style: `--n:${Math.max(...moBig.map((x) => x.length))}` },
         moneyCol("book", "money", "家計簿", "book", moBig[0], mon.items.length ? "円" : null),
         moneyCol("budget", "cart", ph("今月の", "予算"), "book", moBig[1], spend ? "円" : null,
-          !spend ? null : spend.left < 0 ? (spend.next ? ph("給料日までの", "予算を", "こえています") : ph("今月の予算を", "こえています")) : spend.next ? ph("給料日", `（${fmtMD(spend.next)}）まで`, "あと使える") : null),
-        moneyCol("job", "ex-side", "バイト", "job", moBig[2], jobs.length ? "円" : null, jobs.length ? ph(`${Number(jobYm.slice(5))}月分の`, "見込み") : null)),
+          spend?.next && spend.left >= 0 ? ph("給料日", `（${fmtMD(spend.next)}）まで`, "あと使える") : null),
+        moneyCol("job", "ex-side", "バイト", "job", moBig[2], jobs.length ? "円" : null)),
       ]),
       // (目標, goalTile: on つみかさね's page since the user's call, 2026-12-22, tsTilesRender)
       ...(homeThree ? h3Tiles() : []), // (きょう その3 ①⑥⑦)
@@ -50392,7 +50394,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // (its tile, h3SpendTile: お金's middle one since the user's call, 2026-12-10, saying what it said: まだ with no budget
   // (「家計簿で毎月の予算を決めると、今月あといくら使えるかが出ます」 under it taken out at the user's call, 2026-12-07,
   // tools/REMOVED.md), the number alone with a month's budget (「今月あと使える」 under it taken out then), 「給料日（○/○）
-  // まであと使える」 from a payday's budget, and over it 「…予算をこえています」)
+  // まであと使える」 from a payday's budget, and over it the number alone (「…予算をこえています」 taken out, 2026-12-23))
 
   // ⑧ 次にすること (the one thing to do now: a plan going on or within the hour, else a ToDo late or due today, else what
   // of ルーティーン is left, else ひと休み): taken out at the user's call (2026-11-27, tools/REMOVED.md). It read the records only

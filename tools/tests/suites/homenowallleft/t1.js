@@ -53,7 +53,7 @@ const wallOf = (p) => p.evaluate((P) => (JSON.parse(localStorage.getItem(P + "se
   ok(!!t && !said(t) && J(t.foot) === J([]) && !t.footBox && Math.abs(t.under) <= 1, "1. under the 目安: no 「1年の目安まで あと ○ 円」, nothing under the three, no gap", t);
 
   // 2. kept: the three as they were (家計簿 まだ, 今月の予算 まだ, バイト's 見込み 10,000円 for December)
-  ok(!!t && t.cols === 3 && t.book === "まだ" && t.budget === "まだ" && t.job === "10,000円" && t.text.includes("12月分の見込み"), "2. the three kept as they were", t);
+  ok(!!t && t.cols === 3 && t.book === "まだ" && t.budget === "まだ" && t.job === "10,000円" && !t.text.includes("見込み"), "2. the three kept as they were", t);
 
   // 3. kept: the 目安 set as it was; バイト's page's 「○年の給料」 with its 目安
   ok((await wallOf(p)) === 1030000, "3a. the year's 目安 kept as it was", await wallOf(p));
