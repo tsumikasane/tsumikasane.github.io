@@ -31,10 +31,8 @@ const inMonth = (m, to = "9999") => [...perDay].filter(([d]) => d.startsWith(m) 
   await p.addInitScript(() => { try { delete Navigator.prototype.share; } catch {} }); // (no share sheet here: the words are copied)
   await seed(p, DATA, "tsumi"); await wait(p, 1500);
 
-  // 3 先月の自分とくらべる
-  const diff = inMonth("2026-11") - inMonth("2026-10", "2026-10-14");
-  const last = await txt(p, "#ts6LastBtn");
-  ok(await p.isVisible("#ts6LastLine") && last === (diff > 0 ? `先月の同じころより ${diff} こ多いペースです` : diff < 0 ? `先月の同じころより ${-diff} こ少ないペースです` : "先月の同じころと同じペースです"), "3 先月の同じころと", { last, diff });
+  // 3 先月の自分とくらべる: taken out at the user's call (2026-12-23, tools/REMOVED.md; tsumifootgone)
+  ok(!(await p.$("#ts6LastLine")) && !(await txt(p, "#sec-tsumi")).includes("先月の同じころ"), "3 no 先月の同じころより");
   // 8 つみねこおみくじ: taken out at the user's call (2026-11-18, tools/REMOVED.md)
   ok(!(await p.$("#ts6LuckBtn")) && !(await txt(p, "#sec-tsumi")).includes("おみくじ"), "8 no つみねこおみくじ");
   // 4 ことしの目標: taken out at the user's call (2026-11-21, tools/REMOVED.md)

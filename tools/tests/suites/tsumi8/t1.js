@@ -42,7 +42,6 @@ const DATA = { meals, study, workouts, settings, tsumiPets: { day: today, n: 0, 
   let p = await open(b, DATA, "21:30");
   // 2 きょうのめあて at the card's foot
   ok((await txt(p, "#ts8AimBtn")) === "きょうのめあて 2 / 3：食事 ✓・運動 ✓・日記", "2 the day's めあて, each ✓ once on", await txt(p, "#ts8AimBtn"));
-  ok(await p.isHidden("#ts8BackLine"), "1 no おかえり with no days left out");
 
   await p.click("#tsumiSettings"); await wait(p, 800);
   // 6 この30日の積み方
@@ -89,13 +88,13 @@ const DATA = { meals, study, workouts, settings, tsumiPets: { day: today, n: 0, 
   if (p.errs.length) errs.push(...p.errs);
   await p.close();
 
-  // 1 おかえりなさい, 7 the runs: blocks today, 5〜9, 12〜13 and 20〜29 days back
+  // 1 おかえりなさい (taken out at the user's call, 2026-12-23, tools/REMOVED.md; tsumifootgone), 7 the runs: blocks today, 5〜9, 12〜13 and 20〜29 days back
   const m2 = [];
   for (const i of [0, 5, 6, 7, 8, 9, 12, 13, ...[...Array(10)].map((_, j) => 20 + j)]) m2.push({ id: "q" + i, date: addDays(today, -i), slot: "朝食", text: "パン", createdAt: T(addDays(today, -i), "08:00") });
   p = await open(b, { meals: m2 }, "10:00");
-  ok((await txt(p, "#ts8BackBtn")) === "おかえりなさい！ 5 日ぶりのブロックです。また積んでいこうね", "1 the line", await txt(p, "#ts8BackBtn"));
+  ok(!(await p.$("#ts8BackLine")) && !(await txt(p, "#sec-tsumi")).includes("おかえりなさい"), "1 no おかえりなさい's line");
   await wait(p, 900);
-  ok((await toast(p)).includes("おかえりなさい！ 5 日ぶりのブロックです"), "1 said once", await toast(p));
+  ok(!(await toast(p)).includes("おかえりなさい"), "1 nor said", await toast(p));
   ok(await p.isHidden("#ts8AimLine"), "2 none with no めあて");
   await p.click("#tsumiSettings"); await wait(p, 800);
   ok(JSON.stringify(await rows(p, "#ts8Runs")) === JSON.stringify(["1位 10/16〜10/25 10 日", "2位 11/5〜11/9 5 日", "3位 11/1〜11/2 2 日"]), "7 the longest first", await rows(p, "#ts8Runs"));

@@ -8625,15 +8625,14 @@ dialog.ob-tour::backdrop { background: transparent; }
           <!-- その5 2 種類ごとの週の目標 (the user's call, 2026-11-13) -->
           <p class="tsumi-past" id="tsumiKindGoalLine" hidden><button type="button" class="link-btn" id="tsumiKindGoalBtn"></button></p>
           <p class="tsumi-past" id="tsumiChalLine" hidden><button type="button" class="link-btn" id="tsumiChalBtn"></button></p>
-          <!-- その6 3 先月の自分とくらべる (the user's call, 2026-11-14; 8 つみねこおみくじ taken out at the user's call, 2026-11-18, 4 ことしの目標 2026-11-21) -->
-          <p class="tsumi-past" id="ts6LastLine" hidden><button type="button" class="link-btn" id="ts6LastBtn"></button></p>
+          <!-- (その6's lines, 3 先月の自分とくらべる 「先月の同じころより ○ こ多いペースです」, 4 ことしの目標 and 8 つみねこおみくじ: taken
+               out at the user's calls, 2026-12-23, 2026-11-21 and 2026-11-18, tools/REMOVED.md) -->
           <!-- その7 1 新記録のお祝い, 2 今週の皆勤, 3 連続のピンチ, 4 この時間によく積む記録 (the user's calls, 2026-11-14) -->
           <p class="tsumi-past" id="ts7RecordLine" hidden><button type="button" class="link-btn" id="ts7RecordBtn"></button></p>
           <p class="tsumi-past" id="ts7WeekLine" hidden><button type="button" class="link-btn" id="ts7WeekBtn"></button></p>
           <p class="tsumi-past" id="ts7PinchLine" hidden><button type="button" class="link-btn" id="ts7PinchBtn"></button></p>
           <p class="tsumi-past" id="ts7HourLine" hidden><button type="button" class="link-btn" id="ts7HourBtn"></button></p>
-          <!-- その8 1 おかえりなさい, 2 きょうのめあて (the user's calls, 2026-11-14) -->
-          <p class="tsumi-past" id="ts8BackLine" hidden><button type="button" class="link-btn" id="ts8BackBtn"></button></p>
+          <!-- その8 2 きょうのめあて (the user's call, 2026-11-14; 1 おかえりなさい taken out at the user's call, 2026-12-23) -->
           <p class="tsumi-past" id="ts8AimLine" hidden><button type="button" class="link-btn" id="ts8AimBtn"></button></p>
           <!-- その9 6 いちばん長い連続まで (the user's calls, 2026-11-14; 2 ゾロ目・連番's line: taken out at the user's call,
                2026-12-01, and 1 スタンプカード's, 「スタンプカード ○ 枚目が、いっぱいになりました！」 on the day it fills: taken out
@@ -29648,7 +29647,7 @@ dialog.ob-tour::backdrop { background: transparent; }
 
   // ⑧ つみねこ pressed (the user's call): glad, hearts over it (and a word on how things are going, in a bubble, at each
   // press: taken out at the user's call, 2026-11-30, tools/REMOVED.md). Made glad by 記念日's line, はじめてからの記念日's,
-  // 記録更新's, クイズ answered right and おかえりなさい (say), it still says one, the next one the next time; in a
+  // 記録更新's and クイズ answered right (say), it still says one, the next one the next time; in a
   // bubble on its left (over it where the left has no room), read out too
   let nekoTalk = { at: 0, i: -1 }, nekoSayTimer = 0;
   const tsPetOn = () => !!tsPet && performance.now() < tsPet.end;
@@ -30035,9 +30034,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     $("tsumiChalLine").hidden = !ch || ch.over;
     if (ch && !ch.over) { $("tsumiChalBtn").textContent = `${ch.days}日チャレンジ ${fmtN(ch.n)} / ${ch.days} 日目`; $("tsumiChalBtn").onclick = (ev) => tsGearAt(ev, "tsumiChalHead"); }
     renderTsumiFoot5(); // (その5 2, 7)
-    renderTsumiFoot6(); // (その6 4, 3, 8)
     renderTsumiFoot7(); // (その7 1, 2, 3, 4)
-    renderTsumiFoot8(); // (その8 1, 2)
+    renderTsumiFoot8(); // (その8 2)
     renderTsumiFoot9(); // (その9 1, 2, 6)
     renderTsumiFoot10(); // (その10 1)
     syncTsumiScene();
@@ -30054,7 +30052,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (ch?.ok && !ch.cur.doneAt) { act(() => settings.set(CHAL_ID, { ...tsChal(), cur: { ...ch.cur, doneAt: Date.now() }, updatedAt: Date.now() })); celebrate(); said.push(`${ch.days}日チャレンジを、やりとげました！`); }
     tsDailyChecks5(said, mark); // (その5 7, 2)
     tsDailyChecks7(said, mark); // (その7 1, 2)
-    tsDailyChecks8(said, mark); // (その8 1, 2)
+    tsDailyChecks8(said, mark); // (その8 2)
     tsDailyChecks9(said, mark); // (その9 1, 2)
     const fresh = tsNewBadges();
     if (fresh.length) said.push(`バッジ「${fresh.map((b) => b.label).join("」「")}」をもらいました`);
@@ -30535,7 +30533,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     return m && m.text && m.kind !== "journal" ? `${tsAgo(m.day)}の「${clip(m.text, 14)}」、おぼえてる？` : null;
   }
 
-  // ---------- つみかさね その6 (the user's calls, 2026-11-14): 1 文字で送る (taken out, 2026-12-01), 2 1日のタイムライン, 3 先月の自分とくらべる,
+  // ---------- つみかさね その6 (the user's calls, 2026-11-14): 1 文字で送る (taken out, 2026-12-01), 2 1日のタイムライン, 3 先月の自分とくらべる (taken out, 2026-12-23),
   // 4 ことしの目標 (taken out, 2026-11-21), 5 朝のつみかさね, 6 しばらく積んでいない種類, 7 いっしょに積んでいる種類, 8 つみねこおみくじ (taken out, 2026-11-18),
   // 9 ブロックを表にして書き出す (taken out, 2026-12-01), 10 月のランキング. (var, not const: the gear and the card's foot, above, may be drawn
   // before this runs) ----------
@@ -30565,23 +30563,8 @@ dialog.ob-tour::backdrop { background: transparent; }
   $("ts6DayPrev").addEventListener("click", () => { ts6Day = addDays(ts6Day || todayKey, -1); renderTs6Day(); });
   $("ts6DayNext").addEventListener("click", () => { if ((ts6Day || todayKey) < todayKey) { ts6Day = addDays(ts6Day, 1); renderTs6Day(); } });
 
-  // 3 先月の自分とくらべる: this month's blocks to today's date against last month's to the same date (its last, in a
-  // shorter month)
-  function ts6LastMonth() {
-    const dom = Number(todayKey.slice(8)), lastStart = addMonthsDay(todayKey.slice(0, 8) + "01", -1), lastLen = daysBetween(lastStart, todayKey.slice(0, 8) + "01");
-    const lastTo = addDays(lastStart, Math.min(dom, lastLen) - 1), all = tsumiList();
-    const now = all.filter((b) => b.day.slice(0, 7) === todayKey.slice(0, 7)).length, then = all.filter((b) => b.day >= lastStart && b.day <= lastTo).length;
-    if (!all.some((b) => b.day.slice(0, 7) === lastStart.slice(0, 7))) return null;
-    return { now, then, from: lastStart, to: lastTo, diff: now - then };
-  }
-  function renderTs6Last() {
-    const x = ts6LastMonth();
-    $("ts6LastLine").hidden = !x;
-    if (!x) return;
-    $("ts6LastBtn").textContent = x.diff > 0 ? `先月の同じころより ${fmtN(x.diff)} こ多いペースです` : x.diff < 0 ? `先月の同じころより ${fmtN(-x.diff)} こ少ないペースです` : "先月の同じころと同じペースです";
-    $("ts6LastBtn").setAttribute("aria-label", `今月は ${x.now} こ、先月の${fmtMD(x.from)}〜${fmtMD(x.to)}は ${x.then} こ`);
-    $("ts6LastBtn").onclick = (ev) => tsGearAt(ev, "ts6RankHead");
-  }
+  // 3 先月の自分とくらべる, 「先月の同じころより ○ こ多いペースです」 at the card's foot: taken out at the user's call
+  // (2026-12-23, tools/REMOVED.md)
 
   // 4 ことしの目標: taken out at the user's call (2026-11-21, tools/REMOVED.md); its count (tsumiYearGoal) is left with the
   // account, read by nothing
@@ -30687,7 +30670,6 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
 
   function renderTsumiGear6() { renderTs6Day(); renderTs6Rank(); renderTs6Morn(); renderTs6Idle(); renderTs6Pair(); } // (9's count: gone with it, 2026-12-01)
-  function renderTsumiFoot6() { renderTs6Last(); }
 
   // ---------- つみかさね その7 (the user's calls, 2026-11-14): 1 新記録のお祝い, 2 今週の皆勤, 3 連続のピンチ, 4 この時間に
   // よく積む記録, 5 目標のおすすめ (taken out with the goals, 2026-11-21), 6 今週のふりかえり, 7 よく積んでいることば (taken out,
@@ -30882,31 +30864,14 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (tsumiList().length && ts7WeekDone() && mark(LS_PREFIX + "tsumiWeekAllSeen")) { celebrate(); said.push("今週は皆勤です！"); }
   }
 
-  // ---------- つみかさね その8 (the user's calls, 2026-11-14): 1 おかえりなさい, 2 きょう・あしたのめあて, 3 つみかさね
+  // ---------- つみかさね その8 (the user's calls, 2026-11-14): 1 おかえりなさい (taken out, 2026-12-23), 2 きょう・あしたのめあて, 3 つみかさね
   // タイプ診断, 4 種類ごとのペース, 5 種類ごとのいつもの時間, 6 この30日の積み方, 7 連続の記録ベスト5, 8 よくある積む
   // 順番 (9 ひとこと集を送る: taken out with ブロックにひとこと, the user's call, 2026-11-18; 10 つみねこのなかよし度, 2026-11-21). (var,
   // not const: the gear and the card's foot, above, may be drawn before this runs) ----------
   var ts8Min = (b) => { const t = new Date(b.t), m = t.getHours() * 60 + t.getMinutes(); return m < 240 ? m + 1440 : m; }; // (till 4 in the morning: the night before's)
 
-  // 1 おかえりなさい: today's first blocks after 3 days or more with none (お休み days not counted): a line at the card's
-  // foot all day, and つみねこ says it once
-  function ts8Back() {
-    const per = ts7PerDay();
-    if (!per.get(todayKey)) return null;
-    let last = null;
-    for (const d of per.keys()) if (d < todayKey && (!last || d > last)) last = d;
-    if (!last) return null;
-    let missed = 0;
-    for (let d = addDays(last, 1); d < todayKey; d = addDays(d, 1)) if (!rtRest(d)) missed++;
-    return missed >= 3 ? { missed, last, ago: daysBetween(last, todayKey) } : null;
-  }
-  function renderTs8Back() {
-    const x = ts8Back();
-    $("ts8BackLine").hidden = !x;
-    if (!x) return;
-    $("ts8BackBtn").textContent = `おかえりなさい！ ${fmtN(x.ago)} 日ぶりのブロックです。また積んでいこうね`;
-    $("ts8BackBtn").onclick = () => { if (tsumiGeo?.nekoAt) petNeko(); };
-  }
+  // 1 おかえりなさい, 「おかえりなさい！ ○ 日ぶりのブロックです。また積んでいこうね」 at the card's foot and said once, after 3
+  // days or more with no block: taken out at the user's call (2026-12-23, tools/REMOVED.md)
 
   // 2 きょう・あしたのめあて: the kinds to stack on a day, chosen today for today or tomorrow (kept with the account; the
   // days gone, let go); on that day a line at the card's foot, each kind ✓ once it is on; all of them, 紙ふぶき once
@@ -31099,11 +31064,9 @@ dialog.ob-tour::backdrop { background: transparent; }
   // (tsumiPets) are left in this browser's storage, read by nothing
 
   function renderTsumiGear8() { renderTs8Aim(); renderTs8Chart(); renderTs8Runs(); renderTs8Type(); renderTs8Pace(); renderTs8Usual(); renderTs8Order(); }
-  function renderTsumiFoot8() { renderTs8Back(); renderTs8AimLine(); }
-  // once a day (tsDailyChecks): 1 おかえりなさい, 2 the day's めあて all on
+  function renderTsumiFoot8() { renderTs8AimLine(); }
+  // once a day (tsDailyChecks): 2 the day's めあて all on
   function tsDailyChecks8(said, mark) {
-    const back = ts8Back();
-    if (back && mark(LS_PREFIX + "tsumiBackSeen")) { said.push(`おかえりなさい！ ${fmtN(back.ago)} 日ぶりのブロックです`); if (tsumiGeo?.nekoAt) petNeko(); }
     const st = ts8AimState();
     if (st && st.done.length === st.kinds.length && mark(LS_PREFIX + "tsumiAimSeen")) { celebrate(); said.push("きょうのめあてを、ぜんぶ果たしました！"); }
   }
