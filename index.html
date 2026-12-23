@@ -22387,9 +22387,10 @@ dialog.ob-tour::backdrop { background: transparent; }
       el("span", { class: "name" }, name), el("span", { class: "amount" }, fmt(amt)))));
   }
   // ---------- つみかさね: every record a square block, stacked as stairs (the user's call: one block a record, the stairs
-  // climbing as they pile up, as the app's icon has them). Column c holds c + 1 blocks, in the order they were recorded
-  // (the user's call: one recorded later for a day gone by goes on top too), each column's from the ground up; the column
-  // being built shows its places to come and, on top, the yellow goal ----------
+  // climbing as they pile up, as the app's icon has them). Column c holds c + 1 blocks, in the order of their days
+  // (the user's call, 2026-12-23: one recorded later for a day gone by goes where its day is, not on top; within a day, in
+  // the order they were recorded), each column's from the ground up; the column being built shows its places to come and,
+  // on top, the yellow goal ----------
   const TSUMI_KINDS = {
     todo: { label: "ToDo", c: "--c-todo" }, journal: { label: "日記", c: "--c-journal" }, meal: { label: "食事", c: "--c-meal" },
     workout: { label: "運動", c: "--c-workout" }, study: { label: "勉強", c: "--c-study" }, routine: { label: "ルーティーン", c: "--c-routine" },
@@ -22581,7 +22582,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (k2 < k) said.push(`${fmtN(k)} 段が ${fmtN(k2)} 段になります`);
     return said.map((w) => w + "。").join("");
   }
-  // every record so far as a block, oldest first: a ToDo done, a day's 日記, a day's 食事, a workout, a study, a day's ルーティーン
+  // every record so far as a block, the oldest day's first: a ToDo done, a day's 日記, a day's 食事, a workout, a study, a day's ルーティーン
   // (one, however many are checked), a day's からだ, a 家計簿 entry, an action checked in a goal's chart and a goal reached. Each holds what it
   // says (cut short) and how to open it; words: false leaves the words out. mode "tally" makes no blocks, only { n, today,
   // days }: how many, how many went on today, and the days they are of, without the sort and the dates worked out, and
@@ -22683,7 +22684,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       if (g.done) { const at = realTime(g.doneAt) || made; add("goal:" + g.id, "goal", ymd(new Date(at)), at, () => `「${oneLine(g.title)}」を達成`, { goal: g.id }); }
     }
     keptOf("goal", new Set(goals.items.map((g) => g.id)));
-    return mode === "tally" ? (tsumiTallied = tally) : out.sort((a, b) => a.t - b.t);
+    return mode === "tally" ? (tsumiTallied = tally) : out.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : a.t - b.t));
   }
   const tsumiCol = (i) => Math.floor((Math.sqrt(8 * i + 1) - 1) / 2); // the column block i sits in (column c starts at c(c+1)/2)
   const SEEN_KEY = LS_PREFIX + "tsumiSeen"; // this device's last look at the stairs (the newest block's time then)
@@ -22706,6 +22707,12 @@ dialog.ob-tour::backdrop { background: transparent; }
   const clampTo = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const easeOut = (p) => 1 - Math.pow(1 - p, 3);
   let tsumiShown = [], tsumiGeo = null; // the blocks, and where they were last drawn
+  // the block recorded last: on top, or, one for a day gone by, where its day is (-1: none yet)
+  let tsumiMadeCache = { of: null, i: -1 };
+  function tsumiMadeLast() {
+    if (tsumiMadeCache.of !== tsumiShown) tsumiMadeCache = { of: tsumiShown, i: tsumiShown.reduce((m, b, j) => (m < 0 || b.t >= tsumiShown[m].t ? j : m), -1) };
+    return tsumiMadeCache.i;
+  }
   let tsumiPick = null; // the block pressed (its key), or null for the newest
   let tsumiLost = null; // { key, instead }: the block pressed when its record was deleted, and the one shown in its place
   let tsumiGone = null; // { kind, key }: the kind pressed when its last record was deleted, and the block shown then
@@ -22826,8 +22833,11 @@ dialog.ob-tour::backdrop { background: transparent; }
     const fresh = tsumiStale || !tsumiShown.length, blocks = tsumiShown = fresh ? tsumiBlocks() : tsumiShown, n = blocks.length;
     tsumiStale = false;
     // ③ one recorded from ＋ just now: shown as it drops in, whatever was pressed before (a kind, a block, the calendar)
-    const added = fresh && tsAddAt && Date.now() - tsAddAt < 30 * 60e3 && n && blocks[n - 1].t >= tsAddAt;
-    if (added) { tsAddAt = 0; if (tsumiOnly && !tsumiIn(blocks[n - 1])) { tsumiOnly = null; tsumiGoneOnly = false; } tsumiPick = null; tsumiAnchor = null; if (tsumiCal) { tsumiCal = false; lsPut(CAL_KEY, "0"); } }
+    // (one for a day gone by: shown where its day is, lit)
+    const made = tsumiMadeLast(), madeT = n ? blocks[made].t : 0;
+    const added = fresh && tsAddAt && Date.now() - tsAddAt < 30 * 60e3 && n && madeT >= tsAddAt;
+    let lit = null;
+    if (added) { tsAddAt = 0; if (tsumiOnly && !tsumiIn(blocks[made])) { tsumiOnly = null; tsumiGoneOnly = false; } tsumiPick = lit = made < n - 1 ? blocks[made].key : null; tsumiAnchor = null; if (tsumiCal) { tsumiCal = false; lsPut(CAL_KEY, "0"); } }
     // the block pressed, its record deleted (on its own page, or elsewhere): the one now in its place, of the kind
     // pressed, instead of the newest; and the block itself again when it comes back (元に戻す) while that one is still
     // shown (the user's call: a block deleted, then put back, left the newest shown)
@@ -22875,7 +22885,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (fresh) {
       tsumiMonths = [];
       let was = "";
-      blocks.forEach((b, i) => { const mo = ymd(new Date(b.t)).slice(0, 7); if (mo !== was) tsumiMonths.push([i, mo]); was = mo; });
+      blocks.forEach((b, i) => { const mo = b.day.slice(0, 7); if (mo !== was) tsumiMonths.push([i, mo]); was = mo; });
     }
     $("tsumiCount").textContent = fmtN(mine.length);
     $("tsumiKind").hidden = $("tsumiTotalActs").hidden = $("tsumiTotal").hidden = !v;
@@ -22901,20 +22911,27 @@ dialog.ob-tour::backdrop { background: transparent; }
     $("tsumiCanvas").setAttribute("aria-label", n ? `これまでの記録 ${nf(n)} こが、${k} 段の階段に積みあがっています。${v ? `${onlyLabel()}のブロック ${nf(mine.length)} こだけに色を付けています。` : ""}つぎの段まであと ${left} こ。${!v && today ? `きょうは ${today} こ積みました。` : ""}${!v && (endText || pastText) ? (endText || pastText) + "。" : ""}前と次のボタンや左右の矢印キーで1つずつ、PageUp と PageDown で月ごとに見られます。Enter キーで、見ているブロックの記録が開きます。` : "まだブロックがありません。");
     $("tsumiPrev").hidden = $("tsumiNext").hidden = n < 2;
     renderTsumiPast(); renderTsumiFlagLine(); renderTsumiFoot(); renderRecRemind();
-    // opened with blocks gone on since the last look: the newest (of the kind pressed), where they drop in; else as it was
+    // blocks gone on since the last look: the newest (of the kind pressed) shown, where they drop in; with none of them on
+    // top, all for days gone by, the one recorded last, lit where its day is (since they are in the order of their days)
+    const anew = madeT > tsumiSeen(), late = () => (tsumiSeen() && blocks[n - 1].t <= tsumiSeen() && tsumiIn(blocks[made]) ? blocks[made].key : null);
+    const land = (live) => {
+      if (lit) { drawTsumi(); tsumiFollow(shownIndex()); }
+      startTsumiDrop(live);
+      if (lit && !tsumiCal) flashTsumiBlock(shownIndex());
+    };
     if (opening) {
       tsGhostKey = null; tsumiHoverAt = null; tsumiNeko = null; // (つみねこ where the stairs have it, or where they had it at the last look)
-      if (n && blocks[n - 1].t > tsumiSeen()) { tsumiPick = null; tsumiAnchor = null; }
+      if (anew) { tsumiPick = lit = lit || late(); tsumiAnchor = null; } // (else as it was)
       const refit = fitTsumiOpen();
       if (!tsumiAnchor) placeTsumiView();
       else if (refit) { drawTsumi(); tsumiFollow(shownIndex()); }
-      startTsumiDrop();
+      land();
     } else if (added) {
-      placeTsumiView(); startTsumiDrop(true);
-    } else if (fresh && n && document.visibilityState === "visible" && sawNewest && !tsumiPick && tsumiSeen() && blocks[n - 1].t > tsumiSeen()) {
+      placeTsumiView(); land(true);
+    } else if (fresh && n && document.visibilityState === "visible" && sawNewest && !tsumiPick && tsumiSeen() && anew) {
       // some came while the page was open (another device's, through 同期) and the newest was in sight: they drop in now,
       // and count as seen (the user's call: they came unsaid, then dropped in again the next time the page opened)
-      tsumiAnchor = null; placeTsumiView(); startTsumiDrop(true);
+      tsumiPick = lit = late(); tsumiAnchor = null; placeTsumiView(); land(true);
     }
     drawTsumi(); sayTsumi(); renderTsumiKinds(blocks); tsAfterRender();
     if (opening && innerHeight < 500 && tsumiSideW()) requestAnimationFrame(() => {
@@ -23059,20 +23076,20 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   // blocks recorded since the last look, on this device or another, drop in one by one, where placeTsumiView has 大きく
   // (the user's call: it was a still picture); with less motion they are ringed instead. The first look takes everything
-  // as seen
+  // as seen. (Those for days gone by are in place at once, where their days are: only the ones on top drop in)
   function startTsumiDrop(live = false) {
-    const n = tsumiShown.length, seen = tsumiSeen(), newest = n ? tsumiShown[n - 1].t : 0;
+    const n = tsumiShown.length, seen = tsumiSeen(), newest = n ? tsumiShown[tsumiMadeLast()].t : 0;
     tsumiAnim = null; tsumiFresh = Infinity;
     if (newest) tsumiSaw(newest, !!seen);
     if (!seen || newest <= seen) return;
     let from = n;
     while (from > 0 && tsumiShown[from - 1].t > seen) from--;
     // steps finished since the last look, said once the blocks are down (the user's call: nothing was said on this page)
-    const was = tsumiCol(from), now = tsumiCol(n);
+    const was = tsumiCol(tsumiShown.filter((b) => b.t <= seen).length), now = tsumiCol(n);
     // (ones that came while the page was open: not 「前に見たときから」)
     const say = now > was ? () => { if (tab === "tsumi") { flash(live ? `${now - was > 1 ? `${now - was} 段上がって、` : ""}${now} 段になりました` : `前に見たときから ${now - was} 段上がって、${now} 段になりました`); startTsumiGlow(now - 1); } } : null;
     // (その5 9 つみねこがほめてくれる, its word once the blocks are down: taken out at the user's call, 2026-12-13, tools/REMOVED.md)
-    if (reduceMotion.matches) { tsumiFresh = from; say?.(); return; }
+    if (reduceMotion.matches || from === n) { tsumiFresh = from; say?.(); return; }
     from = Math.max(from, n - 24); // the last 24 at most; any before them are in place already
     const start = performance.now(), step = Math.min(140, 1100 / (n - from));
     const a = tsumiAnim = { from, start, step, end: start + (n - 1 - from) * step + 380 };
@@ -23151,10 +23168,9 @@ dialog.ob-tour::backdrop { background: transparent; }
     x.globalAlpha = grey ? 0.3 : dim;
     if (gone && size >= 5) goneMarks(x, px, py, size, rad, colour, sq);
   }
-  // the blocks stacked the same day as block i, oldest first: [first, last] (they are side by side, the blocks being in
-  // the order they were stacked)
+  // the blocks of block i's day: [first, last] (they are side by side, the blocks being in the order of their days)
   function tsumiDayRun(i) {
-    const dayOf = (j) => ymd(new Date(tsumiShown[j].t)), d = dayOf(i);
+    const dayOf = (j) => tsumiShown[j].day, d = dayOf(i);
     let lo = i, hi = i;
     while (lo > 0 && dayOf(lo - 1) === d) lo--;
     while (hi < tsumiShown.length - 1 && dayOf(hi + 1) === d) hi++;
@@ -23388,7 +23404,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       }
     }
     x.globalAlpha = 1;
-    // 1か月前・1年前の旗 (the user's call): in the block that was the newest then, at its lower left (not while they drop)
+    // 1か月前・1年前の旗 (the user's call): in the last block of the days up to then, at its lower left (not while they drop)
     if (size >= 3 && !a) for (const f of tsFlags()) {
       const c = tsumiCol(f.i), row = f.i - (c * (c + 1)) / 2;
       if (c < cLo || c > cHi || row < lo || row > hi) continue;
@@ -23438,11 +23454,13 @@ dialog.ob-tour::backdrop { background: transparent; }
     // months' names keep clear of
     let neko = null, nekoBox = null;
     if (n) {
+      // (one recorded today for a day gone by, down where its day is, wakes it too)
+      const madeI = tsumiMadeLast(), woke = (d) => d > 0 && (tsumiShown[d - 1].t >= dayStart || (madeI < d && tsumiShown[madeI].t >= dayStart));
       const nt = t || performance.now(), down = a ? clampTo(a.from + Math.floor((nt - a.start - 380) / a.step) + 1, a.from, a.to ?? n) : n;
       const m = nekoStep(tsumiCol(down) - 1, nt), hop = m.hop === null ? -1 : Math.min(1, (nt - m.hop) / NEKO_HOP);
-      const pose = hop >= 0 ? "awake" : m.joy !== null || tsPetOn() ? (n >= 300 ? "cheer" : "glad") : down && tsumiShown[down - 1].t >= dayStart ? "awake" : "asleep";
+      const pose = hop >= 0 ? "awake" : m.joy !== null || tsPetOn() ? (n >= 300 ? "cheer" : "glad") : woke(down) ? "awake" : "asleep";
       const colAt = (px) => Math.floor(c0 + (px - ox) / pitch), spot = (c, p) => nekoSpot(c, k, p, pitch, size, xOf, yOf, colAt);
-      nekoBox = spot(k - 1, tsumiShown[n - 1].t >= dayStart ? "awake" : "asleep").box;
+      nekoBox = spot(k - 1, woke(n) ? "awake" : "asleep").box;
       if (m.col >= 0) {
         neko = { ...spot(m.col, pose), pose, sx: 1, sy: 1 };
         if (hop >= 0) {
@@ -23482,7 +23500,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       let iB = -1;
       for (let c = cHi; c >= cF && iB < 0; c--) { const top = Math.min(hi, c === k ? r - 1 : c); if (top >= lo) iB = (c * (c + 1)) / 2 + top; }
       if (iB >= 0) {
-        const mo = (i) => ymd(new Date(tsumiShown[i].t)).slice(0, 7), A = mo((cF * (cF + 1)) / 2 + lo), B = mo(iB);
+        const mo = (i) => tsumiShown[i].day.slice(0, 7), A = mo((cF * (cF + 1)) / 2 + lo), B = mo(iB);
         const ym = (s) => `${s.slice(0, 4) === todayKey.slice(0, 4) ? "" : Number(s.slice(0, 4)) + "年"}${Number(s.slice(5))}月`;
         // (both years when they differ: the user's call, 「2025年9月〜11月」 ran on to 2026's November)
         const yr = (s) => `${Number(s.slice(0, 4))}年${Number(s.slice(5))}月`;
@@ -25176,7 +25194,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月23日 18:13"; // 59fd1bb7 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月23日 18:56"; // 4ad71580 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -29422,9 +29440,9 @@ dialog.ob-tour::backdrop { background: transparent; }
     $("tyPrev").disabled = !years.length || y <= years[0]; $("tyNext").disabled = !years.length || y >= years[years.length - 1];
     if (!yb.length) { setChildren($("tyBody"), el("div", { class: "card empty" }, "この年のブロックはありません。")); return; }
     const py = String(Number(y) - 1), prevN = all.filter((b) => b.day.slice(0, 4) === py).length;
-    // the steps as the stairs had them when the year began, and as it ended (or now)
-    const t0 = Date.parse(`${y}-01-01T00:00:00`), t1 = Date.parse(`${Number(y) + 1}-01-01T00:00:00`);
-    const k0 = tsumiCol(all.filter((b) => b.t < t0).length), k1 = tsumiCol(all.filter((b) => b.t < t1).length);
+    // the steps the blocks of the days before the year make, and those of the days up to its end (or now): as the stairs
+    // have them, in the order of their days
+    const k0 = tsumiCol(all.filter((b) => b.day < `${y}-01-01`).length), k1 = tsumiCol(all.filter((b) => b.day <= `${y}-12-31`).length);
     const per = new Map();
     for (const b of yb) per.set(b.day, (per.get(b.day) || 0) + 1);
     const first = tsFirstDay(all), from = first > `${y}-01-01` ? first : `${y}-01-01`, span = daysBetween(from, thisYear ? todayKey : `${y}-12-31`) + 1;
@@ -29936,8 +29954,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     act(() => settings.set(id, { words: now, updatedAt: Date.now() }));
     flash(said, () => act(() => settings.set(id, { words: was, updatedAt: Date.now() })));
   }
-  // 1 1か月前・1年前の旗: the block that was the newest at the end of the same day a month ago (the month's last day
-  // when it has none) and a year ago, while some came after it
+  // 1 1か月前・1年前の旗: the last block of the days up to the same day a month ago (the month's last day when it has none)
+  // and a year ago, while some came after it
   let tsFlagCache = { of: null, list: [] };
   function tsFlags() {
     if (tsFlagCache.of === tsumiShown) return tsFlagCache.list;
@@ -29945,9 +29963,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     const dayIn = (yy, mm) => { const last = new Date(yy, mm, 0).getDate(); return ymd(new Date(yy, mm - 1, Math.min(d, last))); };
     const list = [];
     for (const [day, colour, words] of [[mo > 1 ? dayIn(y, mo - 1) : dayIn(y - 1, 12), "#0a84ff", "1か月前"], [dayIn(y - 1, mo), "#ff9f0a", "1年前"]]) {
-      const end = Date.parse(addDays(day, 1) + "T00:00:00");
       let lo = 0, hi = n - 1, i = -1;
-      while (lo <= hi) { const mid = (lo + hi) >> 1; if (tsumiShown[mid].t < end) { i = mid; lo = mid + 1; } else hi = mid - 1; }
+      while (lo <= hi) { const mid = (lo + hi) >> 1; if (tsumiShown[mid].day <= day) { i = mid; lo = mid + 1; } else hi = mid - 1; }
       if (i >= 0 && i < n - 1) list.push({ i, colour, words });
     }
     tsFlagCache = { of: tsumiShown, list };
