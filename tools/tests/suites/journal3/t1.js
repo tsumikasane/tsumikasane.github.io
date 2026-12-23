@@ -81,24 +81,12 @@ async function putBack(p, kept) {
   const refs = await p.evaluate(() => [...document.querySelectorAll("#jn3RefList .jn-back-head span")].map((x) => x.textContent));
   ok(refs.length === 2 && refs[0].startsWith("11月12日") && refs[1].startsWith("11月5日"), "⑩ この日が出てくる日記", refs);
 
-  // ① 変更の履歴: a version kept as the writing begins, and put back (the message's 元に戻す: taken out at the user's call,
-  // 2026-12-02; the 日記 put back as it was kept, for ④ ⑤ below)
+  // ① 変更の履歴 and ⑦ when the day's was begun and last put right: taken out at the user's calls (2026-12-23,
+  // tools/REMOVED.md; jnnohist): nothing over or under the field, no version kept as it is written over
   await go(p, "2026-11-13");
-  ok(!(await shown(p, "#jn3HistBtn")), "① no history yet");
-  ok((await txt(p, "#jn3Times")) === "23:30に書きはじめ", "⑦ the day's begun", await txt(p, "#jn3Times"));
+  ok(!(await p.$("#jn3HistBtn, #jn3Hist, #jn3Times")), "① ⑦ no 変更の履歴, no 「○:○○ に書きはじめ」");
   await p.click("#journalText"); await p.keyboard.press("End"); await p.keyboard.type("追記"); await p.waitForTimeout(1800);
-  const h1 = await ls(p, "jnHist");
-  ok(h1 && h1["2026-11-13"]?.length === 1 && h1["2026-11-13"][0].t === "あしたは雨。", "① the one before kept", h1);
-  ok((await txt(p, "#jn3Times")) === "23:30に書きはじめ・11/1421:00に最後に直しました", "⑦ last put right", await txt(p, "#jn3Times"));
-  await p.click("#jn3HistBtn"); await p.waitForTimeout(200);
-  ok(!/前の版|この端末/.test(await txt(p, "#jn3Hist")) && (await txt(p, "#jn3Hist")).includes("23:30の版"), "① the list (its head 「前の版 ○ つ（この端末の中だけ）」 taken out, 2026-12-19)", await txt(p, "#jn3Hist"));
-  const kept1 = await keep(p);
-  await p.locator("#jn3Hist button", { hasText: "この版に戻す" }).click(); await p.waitForTimeout(800);
-  ok((await val(p)) === "あしたは雨。" && (await entry(p, "2026-11-13")).text === "あしたは雨。", "① put back", await val(p));
-  ok((await ls(p, "jnHist"))["2026-11-13"].length === 2, "① what was there kept too", await ls(p, "jnHist"));
-  ok(await noUndo(p), "① said, with no 元に戻す");
-  await putBack(p, kept1);
-  ok((await val(p)) === "あしたは雨。追記" && (await entry(p, "2026-11-13")).text === "あしたは雨。追記", "① (put back as it was kept: the page takes it up)", await val(p));
+  ok((await val(p)) === "あしたは雨。追記" && (await entry(p, "2026-11-13")).text === "あしたは雨。追記" && !(await ls(p, "jnHist"))["2026-11-13"], "① written on: saved, no version kept", await ls(p, "jnHist"));
 
   // ⑨ the part picked, made a ToDo
   await p.evaluate(() => { const t = document.getElementById("journalText"); t.focus(); t.setSelectionRange(0, 5); t.dispatchEvent(new Event("select")); });

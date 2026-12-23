@@ -106,7 +106,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await back.locator(".jn4-add-text").fill("あとから一言");
   await back.locator(".jn4-add-go").click(); await p.waitForTimeout(700);
   ok((await entry(p, "2026-11-07")).text === "立冬の日。寒くなった。\n\n（2026/11/14 追記）あとから一言", "⑨ added with today's date", (await entry(p, "2026-11-07")).text);
-  ok((await ls(p, "jnHist"))?.["2026-11-07"]?.[0]?.t === "立冬の日。寒くなった。", "⑨ what it was, in 変更の履歴", await ls(p, "jnHist"));
+  ok(!(await ls(p, "jnHist"))?.["2026-11-07"], "⑨ no version kept (変更の履歴 taken out at the user's call, 2026-12-23, jnnohist)", await ls(p, "jnHist"));
   ok(await noUndo(p), "⑨ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
 
   // ⑧ 今週のふりかえり

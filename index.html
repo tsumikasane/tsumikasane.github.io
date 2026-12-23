@@ -1351,22 +1351,13 @@ ul.list.jn-back > li, ul.list.jn-tag-list > li { flex-direction: column; align-i
 .jn2-day-date { font-weight: 700; min-height: 32px; }
 .jn2-star { color: var(--c-journal); }
 .jn2-read-text { margin: 4px 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
-/* 日記 その3: ① 変更の履歴, ⑨ the pick made a ToDo, ⑦ the day's times, ③ 写真と絵, ⑥ the year, ⑧ the letters (sizes as a
+/* 日記 その3: ⑨ the pick made a ToDo, ③ 写真と絵, ⑧ the letters (① 変更の履歴's .jn3-hist… and ⑦'s line under the field,
+   .jn3-times: taken out at the user's calls, 2026-12-23, tools/REMOVED.md; ⑥ the year, 2026-11-27) (sizes as a
    factor; the size and face chosen were taken out 2026-11-24, --jn-fs stays 1), ⑩ a date as a link */
 #sec-journal { --jn-fs: 1; }
-#journalText, .jn2-read-text, #sec-journal .jn-snip, .jn3-hist-text { font-size: calc(1em * var(--jn-fs, 1)); }
-.jn3-hist { margin: 8px 0 4px; padding: 10px 12px; border-radius: 12px; background: var(--fill); }
-/* (.jn3-hist-head, 「前の版 ○ つ（この端末の中だけ）」: taken out at the user's call, 2026-12-19, tools/REMOVED.md) */
-.jn3-hist-list { list-style: none; margin: 0; padding: 0; }
-.jn3-hist-list > li { padding: 8px 0; border-top: .5px solid var(--separator); }
-.jn3-hist-list > li:first-child { border-top: 0; }
-.jn3-hist-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.jn3-hist-text { margin: 4px 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.jn3-hist-text.full { display: block; overflow: visible; }
-.jn3-hist .chip-btn { background: var(--surface); }
+#journalText, .jn2-read-text, #sec-journal .jn-snip { font-size: calc(1em * var(--jn-fs, 1)); }
 .jn3-sel { margin: 8px 0 0; }
 .jn3-sel .chip-btn { background: var(--accent-fill); color: var(--accent-ink); box-shadow: none; }
-.jn3-times { margin: 6px 0 0; font-size: var(--t-foot); color: var(--muted); }
 .jn3-album { padding: 0 var(--space-2) 8px; }
 .jn3-album-month h4 { margin: 10px 0 6px; font-size: var(--t-sub); }
 .jn3-album-month h4 small { color: var(--muted); font-weight: 400; }
@@ -7791,10 +7782,10 @@ dialog.ob-tour::backdrop { background: transparent; }
         <div class="card pad" id="jnCard">
           <!-- (日記 その4 ⑦ 祝日・二十四節気・雑節) -->
           <p class="jn4-season" id="jn4Season" hidden></p>
-          <div class="row-between"><label class="label" for="journalText">ひとこと</label><span class="row-tail"><span class="muted small" id="journalState"></span><button type="button" class="link-btn small" id="journalRevert" hidden>書き直す前に戻す</button><button type="button" class="link-btn small" id="jn3HistBtn" aria-expanded="false" hidden>変更の履歴</button></span></div>
+          <div class="row-between"><label class="label" for="journalText">ひとこと</label><span class="row-tail"><span class="muted small" id="journalState"></span><button type="button" class="link-btn small" id="journalRevert" hidden>書き直す前に戻す</button></span></div>
           <textarea id="journalText" rows="6"></textarea>
-          <!-- (日記 その3 ① 変更の履歴: the versions kept on this device) -->
-          <div class="jn3-hist" id="jn3Hist" hidden></div>
+          <!-- (日記 その3 ① 変更の履歴, its button over the field and the versions under it: taken out at the user's call,
+               2026-12-23, tools/REMOVED.md) -->
           <!-- (日記 その3 ⑨ the part picked, made a ToDo) -->
           <div class="jn3-sel" id="jn3Sel" hidden><button type="button" class="chip-btn" id="jn3SelTodo">選んだところをToDoにする</button><button type="button" class="chip-btn" id="jn4Hide">選んだところを伏せる</button><button type="button" class="chip-btn" id="jn6Mark">マーカーを引く</button><button type="button" class="chip-btn" id="jn5SelCard">カードにする</button></div>
           <!-- (日記 その2 ⑥ the tags of before, offered as # is typed) -->
@@ -7827,8 +7818,8 @@ dialog.ob-tour::backdrop { background: transparent; }
               <button type="button" class="link-btn danger" id="journalDelete">この日の記録を削除</button>
             </span>
           </div>
-          <!-- (日記 その3 ⑦ when the day's was begun and last put right) -->
-          <p class="jn3-times" id="jn3Times" hidden></p>
+          <!-- (日記 その3 ⑦ when the day's was begun and last put right, 「○:○○ に書きはじめ・○:○○ に最後に直しました」: taken out
+               at the user's call, 2026-12-23, tools/REMOVED.md) -->
         </div>
         <!-- (日記 ⑤ 続けて書いた日) -->
         <p class="jn-streak" id="jnStreak" hidden></p>
@@ -12619,7 +12610,6 @@ dialog.ob-tour::backdrop { background: transparent; }
         } else {
           // a mood from before the scale went stays in the entry (and its backups), unseen
           const was = journal.get(date); // first written when (つみかさね's order); one from before that, at its day's noon
-          jn3Keep(date, was); // (その3 ① the 日記 as it was, kept on this device for 変更の履歴)
           // (記録のボタン, the user's call 2026-11-27: the day's first, a block made, lands at 保存済み)
           first = !String(was?.text || "").trim(); n0 = first ? rfxTally() : 0;
           await journal.write(date, { ...was, date, text, createdAt: was?.createdAt || (was ? noonOf(date) : Date.now()), updatedAt: Date.now() });
@@ -25186,7 +25176,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月23日 16:50"; // 6ba0d377 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月23日 18:13"; // 59fd1bb7 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -56108,7 +56098,7 @@ dialog.ob-tour::backdrop { background: transparent; }
 
   // ⑩ 1年のまとめ: taken out at the user's call (2026-11-19, tools/REMOVED.md); so the round has no card of its own left
 
-  // ---------- 日記 その3 ①〜⑩ (the user's calls, 2026-11-14): 変更の履歴 (①), 絵日記 (②), the photos and pictures together
+  // ---------- 日記 その3 ①〜⑩ (the user's calls, 2026-11-14): 変更の履歴 (①: taken out, 2026-12-23), 絵日記 (②), the photos and pictures together
   // (③), a day sent as words (④), the 日記 with its photos written out as one page (⑤), its year (⑥), the hours it is
   // written in (⑦), the letters' size and face (⑧), a part picked made a ToDo (⑨) and the dates in it as links (⑩); ②
   // taken out at the user's call (2026-11-19, tools/REMOVED.md); ⑧ taken out at the user's call (2026-11-24, tools/REMOVED.md). Function declarations and var, as the page may draw before this runs
@@ -56117,33 +56107,11 @@ dialog.ob-tour::backdrop { background: transparent; }
   function jn3Same(k, v) { const t = JSON.stringify(v); if (jn3Sigs.get(k) === t) return true; jn3Sigs.set(k, t); return false; }
   function jn3Hm(ms) { const d = new Date(ms); return `${d.getHours()}:${pad(d.getMinutes())}`; }
 
-  // ① 変更の履歴: the 日記 as it was before something was saved over it, on this device only (never synced): one kept as
-  // a writing begins and then every 3 minutes of it at most (a pause is not a new version), 20 a day; all of them under
-  // 300,000 letters, the oldest going first. Each can be read whole and put back (with 元に戻す)
-  var JN3_HIST = LS_PREFIX + "jnHist", JN3_PER_DAY = 20, JN3_GAP = 3 * 60e3, JN3_CAP = 300000, jn3HistOpen = false, jn3HistFull = null;
+  // ① 変更の履歴, the 日記 as it was before something was saved over it, kept on this device, read and put back (この版に戻す):
+  // taken out at the user's call (2026-12-23, tools/REMOVED.md); none kept any more. The versions kept before stay in this
+  // browser's storage (jnHist), shown nowhere, but for the days below
+  var JN3_HIST = LS_PREFIX + "jnHist";
   function jn3HistAll() { try { const v = JSON.parse(localStorage.getItem(JN3_HIST) || "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch { return {}; } }
-  function jn3HistOf(d) { const l = jn3HistAll()[d]; return Array.isArray(l) ? l.filter((x) => x && typeof x.t === "string" && x.t.trim()) : []; }
-  function jn3Keep(date, was, force = false) {
-    const t = (was?.text || "").trim();
-    if (!t || !isDay(date)) return;
-    try {
-      const all = jn3HistAll(), l = Array.isArray(all[date]) ? all[date] : [], last = l[l.length - 1];
-      if (last && last.t === t) return;
-      if (!force && last && Date.now() - num(last.kept) < JN3_GAP) return;
-      l.push({ t, at: num(was.updatedAt) || num(was.createdAt) || Date.now(), kept: Date.now() });
-      all[date] = l.slice(-JN3_PER_DAY);
-      let size = 0;
-      for (const v of Object.values(all)) if (Array.isArray(v)) for (const x of v) size += String(x?.t || "").length;
-      while (size > JN3_CAP) {
-        let oldest = null;
-        for (const [d, v] of Object.entries(all)) if (Array.isArray(v) && v.length && (!oldest || num(v[0].kept) < num(all[oldest][0].kept))) oldest = d;
-        if (!oldest) break;
-        size -= String(all[oldest].shift()?.t || "").length;
-        if (!all[oldest].length) delete all[oldest];
-      }
-      localStorage.setItem(JN3_HIST, JSON.stringify(all));
-    } catch {}
-  }
   // a day's versions go once its 日記 is gone for good (not here, nor in 最近削除した項目): 完全に削除 leaves none behind
   var jn3Tidied = false;
   function jn3TidyHist() {
@@ -56155,37 +56123,6 @@ dialog.ob-tour::backdrop { background: transparent; }
       for (const d of gone) delete all[d];
       localStorage.setItem(JN3_HIST, JSON.stringify(all));
     } catch {}
-  }
-  $("jn3HistBtn").addEventListener("click", () => { jn3HistOpen = !jn3HistOpen; jn3HistFull = null; jn3Sigs.delete("hist"); draw(renderJn3Hist); });
-  function renderJn3Hist() {
-    const d = viewDate, list = jn3HistOf(d).slice().reverse(), btn = $("jn3HistBtn"), box = $("jn3Hist");
-    if (jn3HistOpen && jn3Sigs.get("histDay") !== d) jn3HistOpen = false;
-    jn3Sigs.set("histDay", d);
-    btn.hidden = !list.length;
-    btn.setAttribute("aria-expanded", String(jn3HistOpen && !!list.length));
-    box.hidden = !jn3HistOpen || !list.length;
-    if (box.hidden || jn3Same("hist", [d, list.map((v) => [v.at, v.t.length]), jn3HistFull])) return;
-    // (its head above the list, 「前の版 ○ つ（この端末の中だけ）」: taken out at the user's call, 2026-12-19 (「86、87、88、89をお願い」),
-    // tools/REMOVED.md; the list, この版に戻す and ぜんぶ読む kept)
-    setChildren(box, el("ul", { class: "jn3-hist-list" }, list.map((v, i) => {
-      const at = new Date(num(v.at)), when = (ymd(at) === d ? "" : fmtMD(ymd(at)) + " ") + jn3Hm(v.at), full = jn3HistFull === i;
-      return el("li", {},
-        el("div", { class: "jn3-hist-top" }, el("strong", {}, `${when} の版`), el("span", { class: "muted small" }, `${fmtN([...v.t].length)} 字`)),
-        el("p", { class: "jn3-hist-text" + (full ? " full" : "") }, v.t),
-        el("div", { class: "jn-back-acts" },
-          el("button", { type: "button", class: "chip-btn", onclick: () => jn3PutBack(d, v) }, "この版に戻す"),
-          el("button", { type: "button", class: "link-btn small", "aria-expanded": String(full), onclick: () => { jn3HistFull = full ? null : i; draw(renderJn3Hist); } }, full ? "たたむ" : "ぜんぶ読む")));
-    })));
-  }
-  function jn3PutBack(d, v) {
-    if (viewDate !== d) return;
-    const cur = journalText.value;
-    jn3Keep(d, { text: cur, updatedAt: Date.now() }, true); // (what is there now stays in the list)
-    journalText.value = v.t;
-    markJournalDirty(); flushJournal();
-    jn3HistOpen = false; jn3Sigs.delete("hist");
-    draw(renderJn3Hist);
-    flash(`${jn3Hm(v.at)} の版に戻しました`, () => { if (viewDate !== d) return; journalText.value = cur; markJournalDirty(); flushJournal(); });
   }
 
   // ② 絵を描く: taken out at the user's call (2026-11-19, tools/REMOVED.md); the pictures drawn before stay with the day's photos
@@ -56222,7 +56159,8 @@ dialog.ob-tour::backdrop { background: transparent; }
   // moving the year: taken out at the user's call, 2026-11-27, tools/REMOVED.md)
 
   // ⑦ 書く時間帯: when the 日記 of the last 90 days were begun (their day, from 4:00 to 4:00 the next), in 朝 昼 夕方 夜 深夜,
-  // and the hour most begun in; and under the field, when the day's was begun and last put right
+  // and the hour most begun in (and under the field, when the day's was begun and last put right, 「○:○○ に書きはじめ」: taken
+  // out at the user's call, 2026-12-23, tools/REMOVED.md; the times kept with the 日記 as they are)
   var JN3_PARTS = [["朝", 5, 11], ["昼", 11, 15], ["夕方", 15, 19], ["夜", 19, 23], ["深夜", 23, 29]];
   function jn3Begun(d) {
     const e = jn2Entry(d), c = num(e?.createdAt);
@@ -56250,13 +56188,6 @@ dialog.ob-tour::backdrop { background: transparent; }
         el("div", { class: "bar-track", role: "img", "aria-label": `${pct}%` }, el("i", { style: `width:${pct}%` })));
     }));
     $("jn3HourFoot").textContent = `いちばん多いのは${top}で、よく書きはじめるのは ${topH}時台です。（書いた ${n} 日から）`;
-  }
-  function renderJn3Times() {
-    const e = jn2Entry(viewDate), box = $("jn3Times"), h = (e?.text || "").trim() ? jn3Begun(viewDate) : null;
-    box.hidden = h === null;
-    if (h === null) return;
-    const c = num(e.createdAt), u = num(e.updatedAt), when = (ms) => (ymd(new Date(ms)) === viewDate ? "" : fmtMD(ymd(new Date(ms))) + " ") + jn3Hm(ms);
-    box.textContent = `${when(c)} に書きはじめ` + (u - c > 60e3 ? `・${when(u)} に最後に直しました` : "");
   }
 
   // ⑧ 文字の大きさと書体 (ふつう・大きめ・特大, ゴシック or 明朝, this device's): taken out at the user's call (2026-11-24,
@@ -56326,7 +56257,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   function renderJn3() {
     if (!jn3Ready) return;
     const days = jnDays();
-    draw(jn3TidyHist); draw(renderJn3Hist); draw(renderJn3Times); draw(() => renderJn3Refs(days)); draw(renderJn3Album); draw(() => renderJn3Hours(days)); // (⑥ 日記の1年: taken out, 2026-11-27)
+    draw(jn3TidyHist); draw(() => renderJn3Refs(days)); draw(renderJn3Album); draw(() => renderJn3Hours(days)); // (⑥ 日記の1年: taken out, 2026-11-27)
   }
   jn3Ready = true;
 
@@ -56772,7 +56703,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
 
   // ⑨ あとから書き足す: under a day read again (読み返す, 月の日記を読む), 書き足す opens a field; its words go at the end of that
-  // day's 日記 with today's date (（2026/11/14 追記）…), what it was kept in 変更の履歴, and 元に戻す
+  // day's 日記 with today's date (（2026/11/14 追記）…), with 元に戻す
   var jn4AddFor = null;
   function jn4AddLater(d, words) {
     const add = String(words || "").trim();
@@ -56780,7 +56711,6 @@ dialog.ob-tour::backdrop { background: transparent; }
     flushJournal().then(() => {
       const was = journal.get(d);
       if (!(was?.text || "").trim()) return;
-      jn3Keep(d, was, true);
       const old = was.text, text = `${old.trimEnd()}\n\n（${todayKey.replace(/-/g, "/")} 追記）${add}`; // (old: the entry itself changes in place)
       jn4AddFor = null;
       act(() => journal.update(d, { text, updatedAt: Date.now() }));

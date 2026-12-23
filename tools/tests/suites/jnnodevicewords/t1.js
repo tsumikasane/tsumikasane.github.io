@@ -2,7 +2,7 @@
 // list (「前の版 ○ つ（この端末の中だけ）」), 「写真はこの端末の中だけに保存されます。」 under the photos and 「声はこの端末の中だけに
 // 保存されます。」 under the voices; 87 「日記を書くと、お気に入りにできます」 from ☆ on a day not written (it does nothing there);
 // 88 the words under テンプレート in 日記の設定; 89 the きょう beside today's date. None of them shows, nor a gap for them.
-// Kept: 変更の履歴 (この版に戻す), the photos, the voices, ☆ on a written day, テンプレート (saved, put in by its chip), the
+// (変更の履歴 itself taken out, 2026-12-23, jnnohist.) Kept: the photos, the voices, ☆ on a written day, テンプレート (saved, put in by its chip), the
 // day on the wheels. 320 wide and dark: nothing wider than the page. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
@@ -57,15 +57,8 @@ async function device(b, o = {}) {
   const r = await row(p);
   ok(r === "button.dp-btn:2026/12/19" && !(await p.$("#sec-journal .datenav .rel")) && (await p.inputValue("#journalText")) === "例の日記A",
     "1. today: the day alone, no きょう beside it; today's 日記", r);
-  // 2. (86) 変更の履歴: the list alone, no head; この版に戻す puts it back
-  await p.click("#jn3HistBtn"); await wait(p, 500);
-  const h = await p.evaluate(() => { const box = document.querySelector("#jn3Hist");
-    return { shown: !box.hidden, first: box.firstElementChild?.className || "", text: box.textContent, head: !!box.querySelector(".jn3-hist-head") }; });
-  ok(h.shown && h.first === "jn3-hist-list" && !h.head && h.text.includes("18:30 の版") && !/前の版|この端末の中だけ/.test(h.text),
-    "2. 変更の履歴: the list first, its 18:30 の版; no 「前の版 ○ つ（この端末の中だけ）」", h);
-  await p.click("#jn3Hist button:has-text('この版に戻す')"); await wait(p, 900);
-  ok((await p.inputValue("#journalText")) === "例の日記Aの古い文" && (await status(p)).includes("18:30 の版に戻しました"), "2. この版に戻す: that version back in the 日記, as before",
-    { t: await p.inputValue("#journalText"), s: await status(p) });
+  // 2. (86) 変更の履歴: taken out whole at the user's call (2026-12-23, jnnohist), the versions kept before shown nowhere
+  ok(!(await p.$("#jn3HistBtn, #jn3Hist")) && !(await p.evaluate(() => document.getElementById("sec-journal").innerText)).includes("変更の履歴"), "2. no 変更の履歴");
   // 3. (86) a photo and a voice on today: there, with no words under them
   await putMedia(p, [{ jnDay: today }, { jnVoiceDay: today }]); await p.reload(); await wait(p, 1400);
   const m = await p.evaluate(() => {
@@ -100,10 +93,9 @@ async function device(b, o = {}) {
   ok(!(await words(p)).length && (await wide(p)) <= 0, "the words nowhere on 日記; nothing wider than the page", { w: await words(p), wide: await wide(p) });
   ok(!p.errs.length && !p.real.length, "no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
-  // 6. 320 wide, dark: the row, 変更の履歴 open and 日記の設定 not wider than the page
+  // 6. 320 wide, dark: the row and 日記の設定 not wider than the page
   const q = await device(b, { viewport: { width: 320, height: 700 }, colorScheme: "dark" });
   await seed(q, DATA, "journal"); await wait(q, 1000);
-  await q.click("#jn3HistBtn"); await wait(q, 500);
   const w1 = await wide(q), r6 = await row(q);
   await q.click("#jnSettings"); await wait(q, 700);
   const w2 = await wide(q);
