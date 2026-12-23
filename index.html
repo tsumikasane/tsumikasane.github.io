@@ -2264,7 +2264,6 @@ ul.tp-due > li { display: grid; gap: 2px; align-content: center; }
 /* (.wx7-target and #wxMoreBox's scroll-margin-top, for the 目次's chips: taken out with them, 2026-12-19) */
 /* きょうの記録 and the 3 moved with it to つみかさね's page (2026-11-26): scrolled to from 毎日の記録のお知らせ, clear of the top bar */
 #tsTiles > .tile { scroll-margin-top: calc(44px + env(safe-area-inset-top, 0px) + 8px); }
-.wx7-sum { margin: 0; line-height: 1.5; }
 .wx7-arrow { fill: var(--sat); }
 ul.wx7-rainplans li { display: grid; grid-template-columns: 6.8em minmax(0, 1fr); gap: 8px; align-items: baseline; }
 .wx7-rainplans .wx7-rd { font-weight: 600; }
@@ -25186,7 +25185,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月23日 4:52"; // 17762582 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月23日 15:54"; // a4620837 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -48049,7 +48048,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const hum = curH && curH.hum != null ? Math.round(num(curH.hum)) : dayHs.length ? Math.round(sum(dayHs, (x) => num(x.hum)) / dayHs.length) : null, uv = wxUv(m && m.uv);
     const dl = (k, v, s) => el("div", {}, el("dt", {}, k), el("dd", {}, v, s ? el("small", {}, " " + s) : null));
     const day = el("div", { class: "card wx-daycard" + (wxFourteen ? wx14SkyClass(sel, w) : "") }, // (天気 その14 ①)
-      el("p", { class: "wx-dayhead" }, `${relLabel(sel) ? relLabel(sel) + "・" : ""}${fmtMDW(sel)}`, wxEight ? wx8Tag(w) : null), wxSeven ? wx7Summary(sel) : null, wxThirteen ? wx13Kotoba(sel) : null, // (天気 その7 ③, その8 ④, その13 ③)
+      el("p", { class: "wx-dayhead" }, `${relLabel(sel) ? relLabel(sel) + "・" : ""}${fmtMDW(sel)}`, wxEight ? wx8Tag(w) : null), wxThirteen ? wx13Kotoba(sel) : null, // (天気 その8 ④, その13 ③)
       el("div", { class: "wx-big" }, el("span", { class: "wx-icon " + w.icon, "aria-hidden": "true" }, icon(w.icon, 40)),
         el("span", { class: "wx-word" }, el("strong", {}, w.word), el("span", {}, `降水確率 ${w.rain}%`)),
         el("span", { class: "wx-hl", "aria-label": `最高 ${w.hi}度、最低 ${w.lo}度` }, `${w.hi}°`, el("small", {}, ` / ${w.lo}°`))),
@@ -48853,7 +48852,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // page): taken out at the user's call, 2026-12-02, tools/REMOVED.md. Their settings on the device, wxPressAlert and
   // wxHealthAlert, kept as they were, read by nothing)
 
-  // the day's highest 暑さ指数 (WBGT), 9時〜18時, and its hour: once ③'s, still the caution in その7 ③'s きょうのまとめ
+  // the day's highest 暑さ指数 (WBGT), 9時〜18時, and its hour: once ③'s, then the caution in その7 ③'s きょうのまとめ too, till 2026-12-23
   // and in その9 ⑩'s その日の注意
   function wx5HeatTop(day) {
     const T = wx3Hours("temperature_2m", day, true), RH = wx3Hours("relative_humidity_2m", day, true), SR = wx3Hours("shortwave_radiation", day, true), WS = wx3Hours("wind_speed_10m", day, true);
@@ -48919,8 +48918,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // first rain in days: taken out at the user's call, 2026-11-30, tools/REMOVED.md)
 
   // ② what to wear by the time of day (朝 7〜9時, 昼 12〜15時, 夜 18〜21時, under 服装のめやす): taken out with it at the
-  // user's call (2026-11-27, tools/REMOVED.md). Its word for a warmth stays: the page's summary (その7 ③) reads it
-  const wx6WearWord = (t) => (t >= 28 ? "半袖で" : t >= 24 ? "半袖か薄い長袖" : t >= 20 ? "長袖1枚" : t >= 16 ? "薄手の上着" : t >= 12 ? "ジャケットなどの上着" : t >= 7 ? "コート" : "厚手のコートとマフラー");
+  // user's call (2026-11-27, tools/REMOVED.md); its word for a warmth, with その7 ③'s summary, the last to read it (2026-12-23)
 
 
   // ④ the air unstable (CAPE 1000 J/kg and more; 500 with rain's chance 30% and more), ⑤ fog (visibility under 1 km) and
@@ -49041,18 +49039,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (line && wxTen && found.length) line.after(el("nav", { class: "wx7-jump", id: "wx7Jump", "aria-label": "天気のページの出し方" }, wx10Chip()));
   }
 
-  // ③ the day in a sentence or two: its weather and warmth, rain, what to wear, the first caution, the umbrella
-  function wx7Summary(day) {
-    const w = wxDay(day), m = wxDayMore(day);
-    if (!w) return null;
-    const who = day === todayKey ? "きょう" : day === addDays(todayKey, 1) ? "あした" : fmtShort(day), fh = m && m.feelHi != null ? Math.round(num(m.feelHi)) : w.hi;
-    const rain = wxRainWords(day), wear = wxSix ? wx6WearWord(fh + (wxFour ? wx4WearShift() : 0)) : (wxWear(day) || {}).main, any = (key, ok) => wx3Hours(key, day).some(ok);
-    const top = wxFive ? wx5HeatTop(day) : null;
-    const caution = any("cape", (x) => x.v >= 1000) ? "急な強い雨や雷に注意" : any("wind_speed_10m", (x) => x.v >= 8) ? "風が強い時間があります" : top && top.v >= 28 ? "熱中症に注意"
-      : any("visibility", (x) => x.v < 1000) ? "霧に注意" : w.lo <= 0 ? "朝は路面の凍結に注意" : "";
-    const more = [rain ? rain.replace(/の予報です$/, "の予報") : "", wear ? `服装は${wear}` : "", caution, w.wet ? "傘を持っていこう" : ""].filter(Boolean);
-    return el("p", { class: "wx7-sum", id: "wx7Sum" }, `${who}は${w.word}、最高 ${w.hi}°・最低 ${w.lo}°。${more.length ? more.join("。") + "。" : ""}`);
-  }
+  // (③ the day in a sentence or two, 「きょうは○、最高 ○°・最低 ○°。…服装は○。…傘を持っていこう。」, over its card: taken out
+  // at the user's call, 2026-12-23, tools/REMOVED.md)
 
   // ④ the week's rainy days with plans in them (the calendar's, as 予定の時間の天気 has them)
   function wx7RainPlans() {
@@ -50788,28 +50776,20 @@ dialog.ob-tour::backdrop { background: transparent; }
   // opened in Safari itself on an iPhone (or iPad) home-screen app (the user's call, 2026-12-12: a job site's マイページ
   // logged in through Safari but not through the app): there a target=_blank link opens in a Safari view inside the app,
   // whose cookies and saved sign-ins are its own, not Safari's, so a site that remembers or checks a login can refuse it.
-  // In the app the link is x-safari-https://… (iOS 17 and later hand that to Safari); if the app is still in front a
-  // moment later (no blur, not hidden: the scheme not taken), the link opens the old way. Other browsers as before
+  // In the app the link is x-safari-https://…, which iOS 17 and later hand to Safari, and nothing more: the address opened in
+  // the app too when it was still in front a moment later came up beside Safari's, and was taken out at the user's call,
+  // 2026-12-23 (tools/REMOVED.md). Before iOS 17, which don't know that address, and in other browsers, as before
   function h5InIosApp() {
     const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     let app = navigator.standalone === true;
     try { app = app || matchMedia("(display-mode: standalone)").matches; } catch {}
-    return apple && app;
+    const v = /\bOS (\d+)_/.exec(navigator.userAgent);
+    return apple && app && !(v && Number(v[1]) < 17);
   }
   function h5LinkA(x) {
     // (a light green capsule, 案B: the user's call, 2026-12-14)
     if (!h5InIosApp()) return el("a", { class: "btn tint h5-link", href: x.url, target: "_blank", rel: "noopener noreferrer" }, x.name);
-    const go = () => {
-      let away = false;
-      const off = () => { away = true; };
-      const hid = () => { if (document.visibilityState === "hidden") away = true; };
-      window.addEventListener("blur", off); window.addEventListener("pagehide", off); document.addEventListener("visibilitychange", hid);
-      setTimeout(() => {
-        window.removeEventListener("blur", off); window.removeEventListener("pagehide", off); document.removeEventListener("visibilitychange", hid);
-        if (!away && document.visibilityState === "visible") window.open(x.url, "_blank", "noopener");
-      }, 900);
-    };
-    return el("a", { class: "btn tint h5-link", href: "x-safari-" + x.url, "data-url": x.url, onclick: go }, x.name);
+    return el("a", { class: "btn tint h5-link", href: "x-safari-" + x.url }, x.name);
   }
 
   // ⑨ birthdays and anniversaries (カレンダー's plans each year): today's and those within a week, with how old or how many
@@ -62142,7 +62122,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   // 天気's page: its day, its hours under their switch (which is there to press already), 雨 and 1週間
   function skWxPage() {
-    return [skBox("div", "card wx-daycard", el("p", { class: "wx-dayhead" }, skT(8)), el("p", { class: "wx7-sum" }, skT(17), " ", skT(12)),
+    return [skBox("div", "card wx-daycard", el("p", { class: "wx-dayhead" }, skT(8)),
         el("div", { class: "wx-big" }, skSq(40), el("span", { class: "wx-word" }, el("strong", {}, skT(2.2)), el("span", {}, skT(6))), skBit("wx-hl", 4)),
         el("dl", { class: "wx-dl" }, skEach(15, (i) => el("div", {}, el("dt", {}, skT([4, 2, 5][i % 3])), el("dd", {}, skT([3, 4, 3.4][i % 3])))))),
       wxThree ? wx3HourSeg() : null,

@@ -61,8 +61,8 @@ const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P 
   ok(!(await p.$("#wx8Take")) && !(await p.$("#wx12PackNote")) && !(await p.$(".wx12-pack")) && JSON.stringify(await ls(p, "wxPacked")) === JSON.stringify({ "2026-11-16": ["折りたたみ傘"] }), "⑤ gone, what was ticked left alone", await ls(p, "wxPacked"));
   // ③ the umbrella's line: taken out (the user's call, 2026-11-22, tools/REMOVED.md): no box; the 30% kept from before
   // is left as it is and not used (today's 40% is no wet day, as at 50%)
-  ok(!(await p.$("#wx12UmbBox")) && !(await p.$("#wx12UmbAt")) && !(await txt(p, "#wx7Sum")).includes("傘を持っていこう") && JSON.stringify(await setting(p, "wxUmbAt")).includes('"at":30'),
-    "③ 傘の基準: gone, 50% as before (today's 40%: no 傘を持っていこう), the kept 30% left alone", [await txt(p, "#wx7Sum"), await setting(p, "wxUmbAt")]);
+  ok(!(await p.$("#wx12UmbBox")) && !(await p.$("#wx12UmbAt")) && !(await txt(p, ".wx-daycard")).includes("傘を持っていこう") && JSON.stringify(await setting(p, "wxUmbAt")).includes('"at":30'),
+    "③ 傘の基準: gone, 50% as before (today's 40%: no 傘を持っていこう), the kept 30% left alone", [await txt(p, ".wx-daycard"), await setting(p, "wxUmbAt")]);
   // ⑧ snow tomorrow from 4時 (6 cm), 雪: taken out with ほかのお知らせ at the user's call (2026-12-22, tools/REMOVED.md): no
   // switch, none told, though on before on this device (wxSnowAlert, kept)
   await p.evaluate((P) => localStorage.setItem(P + "wxSnowAlert", "1"), P);

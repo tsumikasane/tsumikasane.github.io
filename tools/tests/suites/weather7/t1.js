@@ -29,7 +29,8 @@ async function open(b, when, more = {}, o = {}) {
   let p = await open(b, "2026-11-16T10:00:00+09:00");
 
   // ③ the day in a sentence or two
-  ok((await txt(p, "#wx7Sum")) === flat("きょうは晴れ、最高 15°・最低 7°。服装は薄手の上着。急な強い雨や雷に注意。"), "③ today's summary", await txt(p, "#wx7Sum"));
+  // (③ きょうのまとめ, 「きょうは晴れ、最高 15°・最低 7°。服装は…」: taken out at the user's call, 2026-12-23; wxnosum)
+  ok(!(await p.$("#wx7Sum")) && !(await txt(p, ".wx-daycard")).includes("服装は"), "③ today's summary: gone", await txt(p, ".wx-daycard"));
   // ⑤ the light (the reference: 5:50:02 and 17:00:50 in 東京, to the nearest minute)
   ok((await txt(p, ".wx7-light")) === "明るい時間5:50〜17:01", "⑤ dawn to dusk", await txt(p, ".wx7-light"));
   // ⑦ what changed since last night (前に見たとき（…）から、予報が変わりました): taken out at the user's call (2026-11-26,
