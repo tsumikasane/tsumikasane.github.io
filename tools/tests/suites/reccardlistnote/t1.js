@@ -43,7 +43,7 @@ const look = (p) => p.evaluate((GONE) => {
     next: name(next), bkNext: name(bkNext), words: GONE.filter((w) => said.includes(w)), gap: gap(list, next), bkGap: gap(bkList, bkNext),
     side: Math.max(document.documentElement.scrollWidth - innerWidth, sh ? sh.scrollWidth - sh.clientWidth : 0) };
 }, GONE);
-const bare = (s) => !!s && s.open && s.head === "カード" && s.rows === 13 && s.next === "H3:バックアップ" && s.bkNext === "H3:Claudeに送る" && !s.words.length
+const bare = (s) => !!s && s.open && s.head === "カード" && s.rows === 12 && s.next === "H3:バックアップ" && s.bkNext === "H3:Claudeに送る" && !s.words.length
   && s.gap >= 20 && s.gap <= 28 && Math.abs(s.gap - s.bkGap) <= 1 && s.side <= 0;
 const prefs = (p) => p.evaluate((P) => JSON.parse(localStorage.getItem(P + "settings") || "[]").find((x) => x.id === "recordCards") || {}, P);
 // the cards under つみかさね's stairs, in the order they show

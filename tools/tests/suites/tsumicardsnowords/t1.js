@@ -1,7 +1,7 @@
 // つみかさね's page with no records (the user's call, 2026-12-09): 「つみかさねページの「まだ記録がありません。「つみあげる」から
 // 記録すると、ここに積み重なっていきます。」の文言を削除して」 (the words under the search with no records, in a card of their own,
 // on つみかさね's page, the only place they were). Without them: nothing there, no card, no room left where they were (the
-// list 最近削除した項目 where the cards began, the search's own gap under it); light, dark, 320 wide; nothing out sideways. Kept: the
+// list バックアップと記録の設定 where the cards began, the search's own gap under it); light, dark, 320 wide; nothing out sideways. Kept: the
 // search (words typed and taken away, still nothing there); with records, the cards as before (the words not there either);
 // the records as they were. No errors; the real notification server never asked. The records are made up
 const { chromium } = require("playwright");
@@ -23,7 +23,7 @@ async function device(b, opts = {}) {
   return p;
 }
 // the cards' place as it shows: the words anywhere on the page; what it holds, whether it has a box; the search; what comes
-// just above the list under it (最近削除した項目), and how far above, against the search's own gap under it (the page's, less
+// just above the list under it (バックアップと記録の設定), and how far above, against the search's own gap under it (the page's, less
 // what the search takes back: as far as the cards were from it)
 const look = (p) => p.evaluate((W) => {
   const s = document.querySelector("#sumCards"), list = s.nextElementSibling, sec = s.closest("section"), box = document.querySelector("#recAllBox");
@@ -34,9 +34,9 @@ const look = (p) => p.evaluate((W) => {
     searchGap: Math.round(parseFloat(getComputedStyle(sec).rowGap) + parseFloat(getComputedStyle(box).marginBottom)),
     list: list.innerText.replace(/\s+/g, ""), wide: document.documentElement.scrollWidth > innerWidth };
 }, WORDS);
-// with none: nothing there, no box; the search, then 最近削除した項目 where the cards began
+// with none: nothing there, no box; the search, then バックアップと記録の設定 where the cards began
 const empty = (s) => !!s && s.tab === "tsumi" && !s.words && !s.kids && !s.shown && s.search && s.above === "recAllBox" && s.gap === s.searchGap && s.searchGap > 0
-  && s.list.startsWith("最近削除した項目") && !s.wide;
+  && s.list.startsWith("バックアップと記録の設定") && !s.wide;
 const clean = (p) => ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
 (async () => {
   const b = await chromium.launch();
@@ -44,7 +44,7 @@ const clean = (p) => ok(!p.errs.length && !p.real.length, "no page errors there,
   let p = await device(b);
   await seed(p, {}, "tsumi"); await wait(p, 1200);
   let s = await look(p);
-  ok(empty(s), "1. light, none: no words nor their card; the search, then 最近削除した項目 where the cards began", s);
+  ok(empty(s), "1. light, none: no words nor their card; the search, then バックアップと記録の設定 where the cards began", s);
   await p.fill("#recAll", "テスト"); await wait(p, 500);
   s = await look(p);
   ok(!s.shown && !s.words && await p.isVisible("#recFound"), "1. words looked for: what was found in their place, no words", s);
@@ -69,7 +69,7 @@ const clean = (p) => ok(!p.errs.length && !p.real.length, "no page errors there,
     p = await device(b, opts);
     await seed(p, {}, "tsumi"); await wait(p, 1200);
     s = await look(p);
-    ok(empty(s), `${n}, none: no words nor their card; the search, then 最近削除した項目 where the cards began; nothing out sideways`, s);
+    ok(empty(s), `${n}, none: no words nor their card; the search, then バックアップと記録の設定 where the cards began; nothing out sideways`, s);
     clean(p);
     await p.context().close();
   }
