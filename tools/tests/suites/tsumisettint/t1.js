@@ -1,8 +1,8 @@
 // つみかさね's settings (the user's calls, 2026-12-22): 「「＋時刻を追加」ボタンを薄緑色のボタンに修正して」, the same for
-// 「7日・30日・100日チャレンジをはじめる」 (three) and 記念日's 「＋登録する」: each a light green capsule (案B, btn tint: the
+// 「7日・30日・100日チャレンジをはじめる」 (three) and 記念日's 「＋登録する」 (taken out with 記念日, 2026-12-24, tsumiannivnote): each a light green capsule (案B, btn tint: the
 // accent on its tint at 13%, bold), 40 tall with a 44 reach, round, its words whole; and 「「ToDo 日記 食事 運動 勉強
 // ルーティーン からだ 家計簿 目標」のボタンを箇条書きに配置して」: きょう・あしたのめあて's nine kinds a list, the ・ before each, one
-// a line, to the left. Each does as before: a time added (three at most), a challenge begun, a 記念日 put in, a kind picked
+// a line, to the left. Each does as before: a time added (three at most), a challenge begun, a kind picked
 // and taken off. お知らせ off: 時刻を追加 pale, not to be pressed. 320 wide and dark: the same, no sideways scroll. No
 // errors; the real notification server never asked
 const { chromium } = require("playwright");
@@ -59,13 +59,8 @@ async function device(b, data, o = {}) {
   await p.click("#tsumiChal .ts-chal-acts button:nth-child(2)"); await p.waitForTimeout(400);
   const ch = await setting(p, "tsumiChallenge");
   ok(ch?.cur?.days === 30 && ch?.cur?.start === DAY && !(await p.$("#tsumiChal .ts-chal-acts")), "2b. 30日 pressed: begun today, as before", ch);
-  // 3. 記念日's ＋登録する
-  x = (await btns(p, "#tsumiAnnivForm button[type=submit]"))[0];
-  ok(tint(x) && x.words === "登録する", "3a. ＋登録する: a light green capsule", x);
-  await p.click("#tsumiAnnivForm button[type=submit]"); await p.waitForTimeout(300);
-  ok((await p.textContent("#tsumiAnnivFoot")) === "名前を入れてください。" && !(await setting(p, "tsumiAnniv")), "3b. pressed with nothing in: 名前を入れてください。, as before", await p.textContent("#tsumiAnnivFoot"));
-  await p.fill("#tsumiAnnivName", "例の記念日"); await p.fill("#tsumiAnnivDay", "2020-04-01"); await p.click("#tsumiAnnivForm button[type=submit]"); await p.waitForTimeout(400);
-  ok((await p.isVisible("#tsumiAnnivList")) && (await p.textContent("#tsumiAnnivList")).includes("例の記念日"), "3c. a name and a day: put in, as before", await p.textContent("#tsumiAnnivList"));
+  // 3. 記念日's ＋登録する: taken out with 記念日 (the user's call, 2026-12-24)
+  ok(!(await p.$("#tsumiAnnivForm")) && !(await p.locator("#daySheet button", { hasText: "登録する" }).count()), "3. no 記念日, no ＋登録する (taken out, 2026-12-24)");
   // 4. めあて's kinds
   let a = await aims(p);
   ok(listed(a) && a.rows.every((r) => r.on === "false"), "4a. めあて's nine kinds: a list, the ・ before each, one a line, to the left", a);
@@ -81,8 +76,8 @@ async function device(b, data, o = {}) {
   ok(tint(x) && x.off && x.op < 0.6, "6. お知らせ off: 時刻を追加 pale, not to be pressed", x);
   // 7. 320 wide and dark
   const s = await device(b, rem(), { viewport: { width: 320, height: 700 }, colorScheme: "dark" }); all.push(s);
-  l = [...await btns(s, "#recRemindTimes .rec-remind-add"), ...await btns(s, "#tsumiChal .ts-chal-acts button"), ...await btns(s, "#tsumiAnnivForm button[type=submit]")]; a = await aims(s);
-  ok(l.length === 5 && l.every(tint) && listed(a) && (await side(s)) <= 0, "7. 320 wide and dark: the same five capsules and list, whole inside their cards; no sideways scroll", { l, a, side: await side(s) });
+  l = [...await btns(s, "#recRemindTimes .rec-remind-add"), ...await btns(s, "#tsumiChal .ts-chal-acts button")]; a = await aims(s);
+  ok(l.length === 4 && l.every(tint) && listed(a) && (await side(s)) <= 0, "7. 320 wide and dark: the same four capsules and list, whole inside their cards; no sideways scroll", { l, a, side: await side(s) });
   for (const y of all) ok(!y.errs.length && !y.real.length, "no errors; the real notification server never asked", { errs: y.errs, real: y.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK"); process.exit(fails ? 1 : 0);

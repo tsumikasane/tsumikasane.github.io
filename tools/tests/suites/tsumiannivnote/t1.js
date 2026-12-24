@@ -1,55 +1,66 @@
-// つみかさね (the user's call, 2026-12-01): under 記念日 in the gear, 「毎年その日に、つみねこがパーティーの帽子をかぶってお祝いし
-// ます。」 taken out: not there at first nor once one is put in; the foot hidden. Kept: 名前, 日付 and 登録する; with no name or
-// no day, 「名前を入れてください。」 and 「日付を選んでください。」; one put in, kept, said, in the list (毎年 12月24日); 見え方と音
-// right under it (はじめてからの記念日's words, there before, taken out too at the user's call, 2026-12-01: tsumistartnote). No errors
+// つみかさね: 記念日 (a name and a day of the year put in in the gear) taken out whole at the user's call (2026-12-24, 「「記念日 名前 日付
+// 登録する」機能を削除して」; till then this looked at its words alone, taken out 2026-12-01). With one put in before, its day today: in the
+// gear no heading, list nor form, 見え方と音 right under スタンプカード; on the page no line of it, nothing said, つみねこ in no party hat; on
+// 記録's page of the day not named. What was put in stays with the account. Kept: はじめてからの記念日 (the 100th day: its line, pressed,
+// the party hat). 320 wide, dark: the same, no sideways scroll. No errors; the real notification server never asked. Made-up records
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
-const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
-const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
-const DAY = "2026-12-01";
-const T = (h) => Date.parse(`${DAY}T${String(h).padStart(2, "0")}:00:00+09:00`);
-const GONE = "つみねこがパーティーの帽子をかぶってお祝いします";
-const flat = (s) => (s ?? "").replace(/[\s   ]+/g, "");
-const status = (p) => p.evaluate(() => [document.getElementById("status")?.textContent || "", document.getElementById("sheetStatus")?.textContent || ""].join("｜")).then(flat);
-const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone", "sheetCancel"].map((id) => document.getElementById(id)).find((x) => x && !x.hidden); b?.click(); }); await p.waitForTimeout(700); };
-const look = (p) => p.evaluate(() => {
-  const form = document.getElementById("tsumiAnnivForm"), f = document.getElementById("tsumiAnnivFoot"), start = document.getElementById("tsumiStartFoot"), box = form?.closest("dialog") || document.body;
-  const shown = (n) => n && !n.hidden && getComputedStyle(n).display !== "none";
-  const vis = (n) => { while (n && !shown(n)) n = n.nextElementSibling; return n; };
-  const next = vis(form?.nextElementSibling);
-  return { head: document.getElementById("tsumiAnnivHead")?.textContent || "", labels: [...(form?.querySelectorAll("label.flabel") || [])].map((l) => l.textContent), btn: form?.querySelector("button[type=submit]")?.textContent.trim(),
-    foot: f ? { hidden: f.hidden, shown: shown(f), text: f.textContent } : null, start: shown(start) ? start.textContent : null, next: next ? next.id || next.tagName : null,
-    list: shown(document.getElementById("tsumiAnnivList")) ? document.getElementById("tsumiAnnivList").innerText.replace(/\s+/g, " ").trim() : null, text: box.innerText };
+const DAY = "2026-10-08", FIRST = "2026-07-01", T = (d, h) => Date.parse(`${d}T${String(h).padStart(2, "0")}:00:00+09:00`); // (10/8 the 100th day from 7/1; no hat of a season's then)
+const ANNIV = { id: "tsumiAnniv", items: [{ id: "a1", name: "例のお祝い", md: DAY.slice(5) }], updatedAt: 1 };
+const meal = (id, d) => ({ id, date: d, slot: "朝食", text: "例のごはん", createdAt: T(d, 8) });
+const saved = (p) => p.evaluate((P) => (JSON.parse(localStorage.getItem(P + "settings") || "[]")).find((x) => x.id === "tsumiAnniv") || null, P);
+const said = (p) => p.evaluate(() => window.__said.join("｜"));
+const hats = (p) => p.evaluate(() => window.__hat);
+const side = (p) => p.evaluate(() => { const s = document.getElementById("daySheet"); return Math.max(document.documentElement.scrollWidth - innerWidth, s.open ? s.scrollWidth - s.clientWidth : 0); });
+async function device(b, meals, o = {}) {
+  const p = await phone(b, new Date(`${DAY}T12:00:00+09:00`), { deviceScaleFactor: 1, ...o });
+  p.real = [];
+  await p.context().addInitScript(() => {
+    window.__pushServer = "https://push.example.test"; window.__said = []; window.__hat = 0;
+    // what is said at the foot, all of it; and the party hat's fills (its orange) on the stairs
+    addEventListener("DOMContentLoaded", () => { const s = document.getElementById("status"); if (s) new MutationObserver(() => window.__said.push(s.textContent)).observe(s, { childList: true, subtree: true, characterData: true }); });
+    const C = CanvasRenderingContext2D.prototype, fill = C.fill;
+    C.fill = function (...a) { if (this.canvas?.id === "tsumiCanvas" && String(this.fillStyle).toLowerCase() === "#ff9f0a") window.__hat++; return fill.apply(this, a); };
+  });
+  await p.context().route("https://push.example.test/**", (r) => r.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
+  await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
+  await seed(p, { meals, settings: [ANNIV] }, "tsumi"); await p.waitForTimeout(2300);
+  return p;
+}
+const gear = (p) => p.evaluate(() => {
+  const stamp = document.getElementById("ts9Stamp"), shown = (n) => n && !n.hidden && getComputedStyle(n).display !== "none", box = document.getElementById("daySheet");
+  let n = stamp.nextElementSibling; while (n && !shown(n)) n = n.nextElementSibling;
+  const chal = document.getElementById("tsumiChal"), gap = (a, z) => Math.round(z.getBoundingClientRect().top - a.getBoundingClientRect().bottom);
+  return { ids: ["tsumiAnnivHead", "tsumiAnnivList", "tsumiAnnivForm", "tsumiAnnivFoot"].filter((k) => document.getElementById(k)), text: /記念日|例のお祝い|登録する/.test(box.innerText), next: n?.id, gap: gap(stamp, n), ref: gap(chal, document.getElementById("ts9StampHead")) };
 });
 (async () => {
   const b = await chromium.launch();
-  const p = await phone(b, new Date(`${DAY}T12:00:00+09:00`), { deviceScaleFactor: 1 });
-  await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (x) => x.abort());
-  await seed(p, { meals: [{ id: "m0", date: DAY, slot: "朝食", text: "パン", createdAt: T(8) }] }, "tsumi"); await p.waitForTimeout(1500);
+  const p = await device(b, [meal("m0", "2026-10-07"), meal("m1", DAY)]);
+  ok(!(await p.$("#tsumiAnnivLine")) && !(await p.evaluate(() => document.getElementById("sec-tsumi")?.innerText || document.body.innerText)).includes("例のお祝い"), "1. its day today: no line of it on the page");
+  ok(!/例のお祝い|おめでとう/.test(await said(p)), "2. nothing said of it", await said(p));
+  ok((await hats(p)) === 0, "3. つみねこ in no party hat", await hats(p));
   await p.click("#tsumiSettings"); await p.waitForTimeout(800);
-  let s = await look(p);
-  ok(s.head === "記念日" && JSON.stringify(s.labels) === '["名前","日付"]' && s.btn === "登録する", "1a. 記念日, 名前・日付・登録する still there", { head: s.head, labels: s.labels, btn: s.btn });
-  ok(!s.text.includes(GONE) && s.foot && s.foot.hidden && !s.foot.shown && s.foot.text === "", "1b. no 「毎年その日に、つみねこがパーティーの帽子をかぶってお祝いします。」, the foot hidden", s.foot);
-  ok(s.next === "tsumiLookHead" && s.start === null && !s.text.includes("つみかさねをはじめた日は"), "1c. 見え方と音 right under it (はじめてからの記念日's words gone too, 2026-12-01)", { next: s.next, start: s.start });
-  await p.locator("#tsumiAnnivForm").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
-  await p.screenshot({ path: out + "/tsumiannivnote.png" });
-  // 2. no name, then no day: what is missing said
-  await p.locator("#tsumiAnnivForm button[type=submit]").click(); await p.waitForTimeout(300);
-  const f1 = (await look(p)).foot;
-  await p.fill("#tsumiAnnivName", "はじめた記念"); await p.locator("#tsumiAnnivForm button[type=submit]").click(); await p.waitForTimeout(300);
-  const f2 = (await look(p)).foot;
-  ok(f1 && !f1.hidden && f1.text === "名前を入れてください。" && f2 && !f2.hidden && f2.text === "日付を選んでください。", "2. no name: 「名前を入れてください。」; no day: 「日付を選んでください。」 still said", { f1, f2 });
-  // 3. both: kept, said, in the list; the words gone again, still none of the removed
-  await p.fill("#tsumiAnnivDay", "2026-12-24"); await p.locator("#tsumiAnnivForm button[type=submit]").click(); await p.waitForTimeout(500);
-  const set = (await ls(p, "settings")).find((x) => x.id === "tsumiAnniv"), st = await status(p);
-  s = await look(p);
-  ok(set?.items?.some((x) => x.name === "はじめた記念" && x.md === "12-24") && st.includes("「はじめた記念」を記念日にしました") && (s.list || "").includes("はじめた記念") && (s.list || "").includes("毎年 12月24日")
-    && s.foot?.hidden && s.foot.text === "" && !s.text.includes(GONE), "3. put in: kept, said, in the list (毎年 12月24日); no words under it", { items: set?.items, st, list: s.list, foot: s.foot });
-  await closeSheet(p);
-  ok(!p.errs.length, "no page errors", p.errs);
+  const g = await gear(p);
+  ok(!g.ids.length && !g.text, "4. the gear: no 記念日, 名前, 日付, 登録する, nor the one put in", g);
+  ok(g.next === "tsumiLookHead" && g.gap === g.ref, "5. 見え方と音 right under スタンプカード, as far as スタンプカード under 30日チャレンジ", g);
+  await p.click("#sheetDone"); await p.waitForTimeout(600);
+  await p.locator("button", { hasText: "その日をまとめて見る" }).first().click(); await p.waitForTimeout(1000);
+  const note = await p.evaluate(() => document.getElementById("recDayNote")?.innerText ?? null);
+  ok(note !== null && !/記念日|例のお祝い/.test(note), "6. 記録's page of the day: not named", note);
+  ok(JSON.stringify(await saved(p)) === JSON.stringify(ANNIV), "7. what was put in: kept with the account", await saved(p));
+  ok(!p.errs.length && !p.real.length, "no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
+  await p.context().close();
+  // はじめてからの記念日 stays; 320 wide, dark
+  const q = await device(b, [meal("m0", FIRST), meal("m1", DAY)], { viewport: { width: 320, height: 700 }, colorScheme: "dark" });
+  ok((await q.textContent("#tsumiStartBtn")) === "きょうはつみかさねをはじめて100日目。おめでとう！" && (await said(q)).includes("つみかさねをはじめて100日目") && !(await said(q)).includes("例のお祝い") && (await hats(q)) > 0, "8. the 100th day: its line, said, the party hat, as before", [await said(q), await hats(q)]);
+  await q.click("#tsumiStartBtn"); await q.waitForTimeout(400);
+  ok((await q.isVisible("#nekoSay")) && (await q.textContent("#nekoSaySr")).includes("100日目！おめでとう！"), "9. pressed: つみねこ says it, as before", await q.textContent("#nekoSaySr"));
+  await q.click("#tsumiSettings"); await q.waitForTimeout(800);
+  const g2 = await gear(q);
+  ok(!g2.ids.length && !g2.text && g2.next === "tsumiLookHead" && (await side(q)) <= 0, "10. 320 wide, dark: the gear the same, no sideways scroll", [g2, await side(q)]);
+  ok(!q.errs.length && !q.real.length, "no page errors at 320 dark, the real notification server never asked", { errs: q.errs, real: q.real });
   await b.close();
-  console.log(fails ? `FAIL ${fails}` : "ALL OK");
-  process.exit(fails ? 1 : 0);
-})().catch((e) => { console.error(e); process.exit(1); });
+  console.log(fails ? `FAIL ${fails}` : "ALL OK"); process.exit(fails ? 1 : 0);
+})().catch((e) => { console.log("FAIL Error " + e.message); process.exit(1); });

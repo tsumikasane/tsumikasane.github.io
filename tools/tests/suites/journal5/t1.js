@@ -78,23 +78,16 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok((await txt(p, "#jnTagAll")).includes("#喫茶店3") && (await val(p)).endsWith("#喫茶店"), "⑦ the tag card and the field", await txt(p, "#jnTagAll"));
   ok(await noUndo(p), "⑦ said, with no 元に戻す");
 
-  // ③ 飾り in 月の日記を読む (taken out at the user's call (2026-11-25, tools/REMOVED.md): the marks as typed), and ① 縦書きで読む
+  // ③ 飾り in 月の日記を読む (taken out at the user's call (2026-11-25, tools/REMOVED.md): the marks as typed)
   await go(p, "2026-11-01");
   await p.locator("#jn2Read button", { hasText: "続けて読む" }).click(); await p.waitForTimeout(300);
   const deco = await p.evaluate(() => { const a = document.querySelector('#jn2Read .jn2-day[data-day="2026-11-01"]'), t = a.querySelector(".jn2-read-text"); return { marks: !!t.querySelector(".jn5-h, .jn5-b, .jn5-hr, .jn5-link, a[href^='http']"), text: t.textContent, date: a.querySelector(".jn3-date-link")?.textContent }; });
   ok(!deco.marks && deco.text.startsWith("# 11月のはじまり\n**たのしい**一日だった。\n---\nhttps://example.com/page と 11/3 の話。") && deco.date === "11/3", "③ (taken out) no 見出し・太字・区切り線・リンク: the marks as typed (the date still a link)", deco);
   const snip = await p.evaluate(() => [...document.querySelectorAll("#jnTagList .jn-snip, #jnBack .jn-snip")].map((x) => x.textContent).join("|"));
   ok(!snip.includes("たのしい") || snip.includes("**たのしい**"), "③ (taken out) elsewhere too, the marks as typed", snip);
-  await p.click("#jn5Read"); await p.waitForTimeout(400);
-  const rd = await p.evaluate(() => ({ open: document.getElementById("jn5Reader").open, mode: getComputedStyle(document.getElementById("jn5RdBody")).writingMode, title: document.getElementById("jn5RdTitle").textContent, tcy: [...document.querySelectorAll("#jn5RdBody .jn5-tcy")].map((x) => x.textContent).join(","), h: document.querySelector("#jn5RdBody .jn5-h")?.textContent }));
-  ok(rd.open && rd.mode === "vertical-rl" && rd.title === "2026年11月1日（日）" && rd.tcy.startsWith("11") && !rd.h, "① 縦書き, two digits upright (no 見出し: ③ taken out)", rd);
-  await p.click("#jn5RdNext"); await p.waitForTimeout(300);
-  ok((await txt(p, "#jn5RdTitle")) === "2026年11月3日（火）", "① ‹ 次に書いた日", await txt(p, "#jn5RdTitle"));
-
-  // ② the day read out (日記を聞く, and 聞く in the reader): taken out at the user's call (2026-11-24, tools/REMOVED.md)
-  ok(!(await p.$("#jn5RdSpeak")) && !(await p.$("#jn5Speak")) && !(await p.evaluate(() => document.getElementById("jn5Reader").innerText.includes("聞く"))), "② no reading out (taken out)");
-  await p.click("#jn5RdClose"); await p.waitForTimeout(400);
-  ok((await val(p)).startsWith("文化の日"), "① closed on the day read last", await val(p));
+  // ① 縦書きで読む: taken out at the user's call (2026-12-24, tools/REMOVED.md), and ② the day read out (2026-11-24)
+  ok(!(await p.$("#jn5Read, #jn5Reader, #jn5Speak")) && !(await p.locator("#sec-journal button", { hasText: /縦書き|聞く/ }).count()), "①② (taken out) no 縦書きで読む, no reading out");
+  await go(p, "2026-11-03");
 
   // ⑤ コラージュ, of photos already on this device (写真を付ける taken out, 2026-11-19)
   await putPhotos(p, ["2026-11-14", "2026-11-13"]); await p.reload(); await p.waitForTimeout(1200);

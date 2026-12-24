@@ -40,7 +40,7 @@ const look = (p) => p.evaluate(() => {
   ok(s.chalHead === "30日チャレンジ" && ["7日チャレンジをはじめる", "30日チャレンジをはじめる", "100日チャレンジをはじめる"].every((w) => s.chal.includes(w)), "1a. 30日チャレンジ and its card (7・30・100日チャレンジをはじめる) still there", s.chal);
   ok(s.stampShown && flat(s.stamp).includes("1枚目2/30"), "1b. スタンプカード still there: 1 枚目 2 / 30 (two days with blocks)", s.stamp);
   ok(GONE.every((w) => !s.text.includes(w)), "1c. neither 「毎日1こ以上積むチャレンジです。…」 nor 「積んだ日に1つスタンプがたまります。…」", GONE.filter((w) => s.text.includes(w)));
-  ok(s.afterChal === "H3:スタンプカード" && s.afterStamp === "H3:記念日" && s.ref && s.gapChal === s.ref.gap && s.gapStamp === s.ref.gap, "1d. スタンプカード under 30日チャレンジ, 記念日 under it, each as far as under another card", { afterChal: s.afterChal, gapChal: s.gapChal, afterStamp: s.afterStamp, gapStamp: s.gapStamp, ref: s.ref });
+  ok(s.afterChal === "H3:スタンプカード" && s.afterStamp === "H3:見え方と音" && s.ref && s.gapChal === s.ref.gap && s.gapStamp === s.ref.gap, "1d. スタンプカード under 30日チャレンジ, 見え方と音 under it (記念日 taken out, 2026-12-24), each as far as under another card", { afterChal: s.afterChal, gapChal: s.gapChal, afterStamp: s.afterStamp, gapStamp: s.gapStamp, ref: s.ref });
   await p.locator("#tsumiChal").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/tsumichalnote.png" });
   // 2. 30日チャレンジ begun: kept, its day on the card, still no words

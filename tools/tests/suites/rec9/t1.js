@@ -97,7 +97,7 @@ const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwA
 
   // ③ ④ ⑤ ⑥ ② today's page
   await p.locator("#recList .rec-day-open").first().click(); await wait(p, 1200);
-  ok((await txt(p, "#recDayNote")) === "きょう・つきあったの記念日・「禁煙」から 100 日・集中 1 時間 20 分", "③ the day itself: 記念日, あの日から, 集中", await txt(p, "#recDayNote"));
+  ok((await txt(p, "#recDayNote")) === "きょう・「禁煙」から 100 日・集中 1 時間 20 分", "③ the day itself: あの日から, 集中 (no つみかさね's 記念日, one put in before: taken out, 2026-12-24)", await txt(p, "#recDayNote"));
   const meal = await p.evaluate(() => document.querySelector('#recDayBody ul[data-kind="meal"]').previousElementSibling.querySelector(".rec-total").innerText.replace(/\s+/g, " "));
   const wo = await p.evaluate(() => document.querySelector('#recDayBody ul[data-kind="workout"]').previousElementSibling.querySelector(".rec-total").innerText.replace(/\s+/g, " "));
   ok(meal.includes("合計 1,100 kcal") && meal.includes("ふだん 600 kcal") && wo.includes("ふだん 30 分"), "⑥ the usual beside the day's totals", [meal, wo]);

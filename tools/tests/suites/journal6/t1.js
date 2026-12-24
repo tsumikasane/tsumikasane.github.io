@@ -93,9 +93,7 @@ const putPhotos = (p, days) => p.evaluate(({ days, b64 }) => new Promise((res, r
   ok(JSON.stringify((await setting(p, "jnAsk6"))?.mine) === '["自分の問い？"]', "⑨ (one's own questions of before: kept)", await setting(p, "jnAsk6"));
   await p.click("#sheetDone"); await p.waitForTimeout(500);
   await go(p, D.DAY);
-  await p.fill("#jn4WeekText", "いい週"); await p.dispatchEvent("#jn4WeekText", "input"); await p.waitForTimeout(1600);
-  al = await p.evaluate((n) => window.__jn6.alarms(n), Date.parse("2026-11-14T06:00:00+09:00"));
-  ok(al.length === 0, "⑩ (taken out) none with the week's ひとこと written either", al.map((a) => a.at));
+  ok(!(await p.$("#jn4WeekText")), "(今週をひとことで: taken out at the user's call, 2026-12-24)");
   await p.screenshot({ path: "journal6-page.png", fullPage: true });
 
   ok(!p.errs.length, "no errors", p.errs);

@@ -31,7 +31,7 @@ const sheet = (p) => p.evaluate((vs) => {
 const tools = (p) => p.evaluate((vs) => {
   const vis = eval(vs), btns = [...document.querySelectorAll("#sec-journal button")].filter(vis).map((b) => b.textContent.trim());
   return { send: !!document.getElementById("jn3Send"), row: !!document.getElementById("jn2Tools"), btns,
-    tpl: btns.some((t) => t.startsWith("テンプレート")), tate: btns.includes("縦書きで読む"), card: btns.includes("カードにする"), fav: vis(document.getElementById("jn2Fav")) };
+    tpl: btns.some((t) => t.startsWith("テンプレート")), gone: btns.includes("縦書きで読む") || btns.some((t) => t.includes("☆")), card: btns.includes("カードにする") };
 }, vis);
 async function device(b, o = {}) {
   const p = await phone(b, at("21:00", today), { deviceScaleFactor: 1, ...o });
@@ -48,14 +48,14 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no errors, t
   await seed(p, DATA, "journal"); await wait(p, 1000);
   const before = await remind(p);
 
-  // 1. (92) the 日記's page: no この日を送る, nor its row; テンプレート, 縦書きで読む, カードにする and ☆ there
+  // 1. (92) the 日記's page: no この日を送る, nor its row; テンプレート and カードにする there (縦書きで読む and ☆: taken out, 2026-12-24)
   const t = await tools(p);
   ok((await p.inputValue("#journalText")) === "例の日記A" && !t.send && !t.row && !t.btns.includes("この日を送る"), "1. today's 日記, no この日を送る nor its row", t);
-  ok(t.tpl && t.tate && t.card && t.fav, "1. kept: テンプレート, 縦書きで読む, カードにする, ☆", t);
+  ok(t.tpl && t.card && !t.gone, "1. kept: テンプレート, カードにする (縦書きで読む and ☆ taken out, 2026-12-24)", t);
   // typing (which showed it before) brings nothing back
   await p.fill("#journalText", "例の日記A。追記"); await p.dispatchEvent("#journalText", "input"); await wait(p, 400);
   const t2 = await tools(p);
-  ok(!t2.send && !t2.btns.includes("この日を送る") && t2.tate && t2.card, "1. typed: still none", t2);
+  ok(!t2.send && !t2.btns.includes("この日を送る") && !t2.gone && t2.card, "1. typed: still none", t2);
   // back as it was (saved)
   await p.fill("#journalText", "例の日記A"); await p.dispatchEvent("#journalText", "input"); await wait(p, 1600);
   ok(!(await words(p)).length, "1. none of the words taken out on the page", await words(p));
@@ -98,7 +98,7 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no errors, t
   const q = await device(b, { viewport: { width: 320, height: 640 }, colorScheme: "dark" });
   await seed(q, DATA, "journal"); await wait(q, 1000);
   const u = await tools(q);
-  ok(!u.send && !u.row && u.tate && u.card && !(await words(q)).length && (await wide(q)) <= 0, "5. 320 dark: no この日を送る, nothing wider than the page", { u, w: await wide(q) });
+  ok(!u.send && !u.row && !u.gone && u.card && !(await words(q)).length && (await wide(q)) <= 0, "5. 320 dark: no この日を送る, nothing wider than the page", { u, w: await wide(q) });
   await q.click("#jnSettings"); await wait(q, 800);
   const v = await sheet(q);
   ok(v.open && JSON.stringify(v.heads) === '["テンプレート"]' && !v.ids.length && v.lastHasTpl && !(await words(q)).length && (await wide(q)) <= 0, "5. 320 dark: 日記の設定 テンプレート alone, inside the page", v);

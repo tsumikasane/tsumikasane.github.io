@@ -32,22 +32,13 @@ async function open(b, when) {
 }
 // the message's 元に戻す, taken out at the user's call (2026-12-02, tools/REMOVED.md): the message shows, alone
 const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #sheetStatus.show") && ![...document.querySelectorAll("#status button, #sheetStatus button")].some((b) => b.textContent.includes("元に戻す")));
-// what's kept, all of it (keep), put back as it was the way another tab of the app saving would (putBack: its storage
-// listener takes the records up, the page left as it is): what these steps took back with 元に戻す, for the ones after
-const keep = (p) => p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
-async function putBack(p, kept) {
-  const q = await p.context().newPage();
-  await q.goto(new URL("__blank__", p.url()).href); // (the same site, not the app)
-  await q.evaluate((kept) => { const was = new Map(JSON.parse(kept)); for (const k of Object.keys(localStorage)) if (!was.has(k)) localStorage.removeItem(k); for (const [k, v] of was) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); }, kept);
-  await q.close(); await p.waitForTimeout(600);
-}
 (async () => {
   const b = await chromium.launch();
   const p = await open(b, "2026-11-14T21:00:00+09:00");
 
   // ③ the day's weather: taken out (the user's call, 2026-11-19, tools/REMOVED.md): not shown, not kept
   ok(!(await p.$("#jn2Wx")), "③ (taken out) no weather");
-  ok(!(await shown(p, "#jn2Fav")), "② no ★ before anything is written");
+  ok(!(await p.$("#jn2Fav")), "② (its button taken out, the user's call, 2026-12-24) no ☆ お気に入り");
 
   // (a newline typed stays through the save after a pause: it was taken off as the field was saved)
   await p.click("#journalText");
@@ -81,19 +72,12 @@ async function putBack(p, kept) {
   ok(sug2.join() === "#旅行2,#カフェ1,#学校1,#友だち1", "⑥ # alone: all, the most used first", sug2);
   await p.keyboard.press("Backspace"); await p.waitForTimeout(1800);
 
-  // ③ (taken out) saved without the weather; ② ★ for today
+  // ③ (taken out) saved without the weather; ② its list
   const e = await H(p, "entry", D.DAY);
   ok(!("wx" in e) && e.text.startsWith("きょうのこと"), "③ (taken out) saved without the weather", e);
-  ok(await shown(p, "#jn2Fav") && (await txt(p, "#jn2Fav")) === "☆お気に入り", "② ☆ once written", await txt(p, "#jn2Fav"));
-  const kept2 = await keep(p);
-  await p.click("#jn2Fav"); await p.waitForTimeout(500);
-  ok((await H(p, "entry", D.DAY)).fav === true && (await txt(p, "#jn2Fav")) === "★お気に入り", "② ★", await H(p, "entry", D.DAY));
+  ok(!(await p.$("#jn2Fav")), "② (taken out) none once written either");
   const favs = await p.evaluate(() => [...document.querySelectorAll("#jn2FavList .jn-back-head strong")].map((x) => x.textContent));
-  ok(favs.join() === "きょう,きのう", "② the list, the latest first", favs);
-  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; ☆ put back as it was kept, for ⑦ below)
-  ok(await noUndo(p), "② said, with no 元に戻す");
-  await putBack(p, kept2);
-  ok(!(await H(p, "entry", D.DAY)).fav && (await txt(p, "#jn2Fav")) === "☆お気に入り", "② (put back as it was kept: the page takes it up)", await H(p, "entry", D.DAY));
+  ok(favs.join() === "きのう", "② the list of those marked before, as it was", favs);
 
   // ① 写真: 写真を付ける (its button and file field) taken out (the user's call, 2026-11-19). One already on this device
   // still shows under the field, large at a press, deleted (twice; the message's 元に戻す taken out, 2026-12-02)

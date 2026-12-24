@@ -1,5 +1,5 @@
 // つみかさね (the user's call, 2026-12-19, 「154,155をお願い」: ピンクの見直し, the pinks left in the pictures made the labels'
-// new one, as 目標's and マンダラート's): on a 記念日 つみねこ's party hat has its pompom in the new pink (#e00094), the pink
+// new one, as 目標's and マンダラート's): on a はじめてからの記念日 (the 100th day; till 2026-12-24 a 記念日, taken out then) つみねこ's party hat has its pompom in the new pink (#e00094), the pink
 // before (#ff375f) drawn nowhere; on a day not one, no new pink drawn (so the one seen is the hat's). Pressed, its hearts
 // in the new pink, the old nowhere. Dark and 320 wide the same. No errors; the real notification server never asked.
 // Through the hook build at 8982
@@ -28,8 +28,8 @@ async function device(b, anniv, o = {}) {
   await p.context().route("https://push.example.test/**", (r) => r.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
   const meals = [7, 12].map((h, i) => ({ id: "m" + i, date: today, slot: i ? "昼食" : "朝食", text: i ? "例のごはん" : "パン", createdAt: T(h) }));
-  const settings = anniv ? [{ id: "tsumiAnniv", items: [{ id: "a1", name: "例の日", md: today.slice(5) }], updatedAt: 1 }] : [];
-  await seed(p, { meals, settings }, "tsumi"); await wait(p, 1500);
+  if (anniv) meals.unshift({ id: "mf", date: "2026-09-11", slot: "朝食", text: "パン", createdAt: Date.parse("2026-09-11T08:00:00+09:00") }); // (12/19 the 100th day from it)
+  await seed(p, { meals }, "tsumi"); await wait(p, 1500);
   await p.click("#tsumiToTop").catch(() => {}); await wait(p, 400);
   return p;
 }
@@ -62,7 +62,7 @@ async function pet(p, xy) {
 
 (async () => {
   const b = await chromium.launch();
-  // 1. a 記念日: the hat's pompom in the new pink, the old nowhere
+  // 1. the 100th day: the hat's pompom in the new pink, the old nowhere
   const p = await device(b, true);
   const xy = await nekoXY(p);
   ok(!!xy, "1. つみねこ on the stairs", xy);
@@ -79,7 +79,7 @@ async function pet(p, xy) {
   ok(!p.errs.length && !p.real.length, "2. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
 
-  // 3. a day not a 記念日: no new pink drawn till pressed (the pink in 1. the hat's); pressed, the hearts the new pink
+  // 3. a day not one: no new pink drawn till pressed (the pink in 1. the hat's); pressed, the hearts the new pink
   const q = await device(b, false);
   const s3 = sum(await fills(q)), px3 = await pixels(q);
   ok(s3.part === 0 && s3.old === 0 && px3.n === 0 && px3.o === 0, "3. no 記念日: no hat, no pink of either drawn", { s3, px3 });

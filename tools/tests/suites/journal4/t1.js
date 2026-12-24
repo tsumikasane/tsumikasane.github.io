@@ -113,10 +113,9 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok((await txt(p, "#jn4WeekHead")) === "今週のふりかえり" && (await txt(p, "#jn4WeekSum")).startsWith("4日"), "⑧ this week: 4 days", await txt(p, "#jn4WeekSum"));
   const wd = await p.evaluate(() => [...document.querySelectorAll("#jn4WeekDays .jn4-wd")].map((x) => (x.classList.contains("has") ? "●" : "○")).join(""));
   ok(wd === "○○●○●●●", "⑧ the days (Sun〜Sat)", wd);
-  ok((await txt(p, "#jn4WeekPrev")) === "前の週：先週のひとこと", "⑧ last week's", await txt(p, "#jn4WeekPrev"));
-  await p.fill("#jn4WeekText", "いい週だった"); await p.dispatchEvent("#jn4WeekText", "input"); await p.waitForTimeout(1600);
-  const wk = (await ls(p, "settings")).find((s) => s.id === "jnWeek:2026-11-08");
-  ok(wk && wk.text === "いい週だった", "⑧ kept with the account", wk);
+  // 今週をひとことで, and last week's under it: taken out (the user's call, 2026-12-24, tools/REMOVED.md); the ones written kept
+  ok(!(await p.$("#jn4WeekText, #jn4WeekPrev")) && !(await txt(p, "#jn4WeekCard")).includes("ひとこと"), "⑧ (taken out) no 今週をひとことで, no 前の週", await txt(p, "#jn4WeekCard"));
+  ok((await ls(p, "settings")).some((s) => s.id === "jnWeek:2026-11-01" && s.text === "先週のひとこと"), "⑧ last week's words kept with the account");
 
   // ③ 声で残す: taken out (the user's call, 2026-11-19): no button. A voice kept before still has its player under the
   // field (put in with the photos for ⑤ ④ below: their 写真を付ける taken out too)

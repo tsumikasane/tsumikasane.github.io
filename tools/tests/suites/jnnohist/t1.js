@@ -2,7 +2,7 @@
 // field, この版に戻す, and the keeping of a version as the day's is written over — and 「○:○○ に書きはじめ・○:○○ に最後に直しました」 under the
 // day's 日記. On a day with versions kept before and times kept: neither shows, no gap left under the card's last row; written on, it is
 // saved (保存済み) and no version is kept; 書き足す on a day read again keeps none either. What was kept before stays as it was, shown nowhere,
-// but a day's whose 日記 is gone for good, which goes. Kept: the letters' count, ☆ お気に入り, この日の記録を削除, 書く時間帯's card (いちばん
+// but a day's whose 日記 is gone for good, which goes. Kept: この日の記録を削除 (the letters' count and ☆ お気に入り beside it: taken out, 2026-12-24), 書く時間帯's card (いちばん
 // 多いのは…). 320 wide, dark: no wider than the page. No errors; the real notification server never asked. Made-up 日記
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
@@ -36,7 +36,7 @@ async function device(b, o = {}) {
   const p = await device(b);
   let s = await look(p);
   ok(!s.ids.length && !GONE.test(s.text), "1. no 変更の履歴, no 「○:○○ に書きはじめ・…」 on a day with both kept", [s.ids, (s.text.match(GONE) || [])[0]]);
-  ok(/^5 字 ☆ お気に入り この日の記録を削除$/.test(s.last) && Math.abs(s.gap) <= 1, "2. the card ends with the letters' count, ☆ お気に入り and この日の記録を削除, no gap under it", [s.last, s.gap]);
+  ok(/^この日の記録を削除$/.test(s.last) && Math.abs(s.gap) <= 1, "2. the card ends with この日の記録を削除, no gap under it", [s.last, s.gap]);
   ok(/いちばん多いのは夜で、よく書きはじめるのは 21時台です/.test(s.text), "3. 書く時間帯's card as before");
   ok(J(await hist(p)) === J(HIST), "4. the versions kept before as they were, but the day's gone for good", await hist(p));
   await p.click("#journalText"); await p.keyboard.press("Control+End"); await p.keyboard.type("の続き"); await p.waitForTimeout(1900);

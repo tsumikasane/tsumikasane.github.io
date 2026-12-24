@@ -1,6 +1,6 @@
 // つみかさね (the user's call, 2026-12-01): under 記念日 in the gear, 「つみかさねをはじめた日は○月○日（○）。きょうで ○ 日目です。
 // つぎのお祝いは、○日目の○年○月○日（○）です。」 taken out: not there, no gap left (見え方と音 as far under 記念日's form as a head
-// under another form). Kept: 記念日's 名前, 日付 and 登録する; the day itself: on the 100th day, 「きょうはつみかさねをはじめて100
+// under another form; 記念日 itself taken out whole at the user's call, 2026-12-24, tsumiannivnote). Kept: the day itself: on the 100th day, 「きょうはつみかさねをはじめて100
 // 日目。おめでとう！」 on the page. No errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -12,7 +12,7 @@ const T = (d, h) => Date.parse(`${d}T${String(h).padStart(2, "0")}:00:00+09:00`)
 const GONE = ["つみかさねをはじめた日は", "日目です。", "つぎのお祝いは"];
 const closeSheet = async (p) => { await p.evaluate(() => { const b = ["sheetDone", "sheetCancel"].map((id) => document.getElementById(id)).find((x) => x && !x.hidden); b?.click(); }); await p.waitForTimeout(700); };
 const look = (p) => p.evaluate(() => {
-  const form = document.getElementById("tsumiAnnivForm"), box = form?.closest("dialog") || document.body;
+  const form = document.getElementById("tsumiAnnivForm"), box = document.getElementById("daySheet");
   const shown = (n) => n && !n.hidden && getComputedStyle(n).display !== "none";
   const vis = (n) => { while (n && !shown(n)) n = n.nextElementSibling; return n; };
   const gap = (a, b) => (a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null);
@@ -36,10 +36,9 @@ const look = (p) => p.evaluate(() => {
   ok(line === "きょうはつみかさねをはじめて100日目。おめでとう！", "1. the 100th day still said on the page", line);
   await p.click("#tsumiSettings"); await p.waitForTimeout(900);
   const s = await look(p);
-  ok(s.head === "記念日" && JSON.stringify(s.labels) === '["名前","日付"]' && s.btn === "登録する", "2a. 記念日, 名前・日付・登録する still there", { head: s.head, labels: s.labels, btn: s.btn });
+  ok(s.head === "" && !s.labels.length && !s.btn, "2a. 記念日 gone too (the user's call, 2026-12-24)", { head: s.head, labels: s.labels, btn: s.btn });
   ok(GONE.every((w) => !s.text.includes(w)) && !(s.start && s.start.shown), "2b. no 「つみかさねをはじめた日は…。きょうで ○ 日目です。つぎのお祝いは、…です。」", { found: GONE.filter((w) => s.text.includes(w)), start: s.start });
-  ok(s.next === "H3:tsumiLookHead:見え方と音" && s.ref && s.gap === s.ref.gap, "2c. 見え方と音 under 記念日's form, as far as a head under another form", { next: s.next, gap: s.gap, ref: s.ref });
-  await p.locator("#tsumiAnnivForm").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
+  await p.locator("#tsumiLookHead").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/tsumistartnote.png" });
   await closeSheet(p);
   ok(!p.errs.length, "no page errors", p.errs);

@@ -68,17 +68,8 @@ async function device(b, o = {}) {
   });
   ok(m.phShown && m.thumbs === 1 && !m.note && !/この端末/.test(m.phText), "3. the photo: there, no 「写真はこの端末の中だけに保存されます。」 under it", m);
   ok(m.voShown && m.audio === 1 && !m.voExtra, "3. the voice: there, no 「声はこの端末の中だけに保存されます。」 under it", m);
-  // 4. (87) ☆ on a day not written: hidden as before; pressed all the same, nothing (no words, no お気に入り)
-  await goDay(p, "2026-12-18", "#sec-journal"); await wait(p, 600);
-  const hid = await p.evaluate(() => document.querySelector("#jn2Fav").hidden);
-  await p.evaluate(() => { document.querySelector("#jn2Fav").hidden = false; }); await p.click("#jn2Fav"); await wait(p, 900);
-  const st = await status(p), fav18 = await p.evaluate(() => (JSON.parse(localStorage.getItem("tsumikasane:journal") || "[]") || []).find((x) => x && x.id === "2026-12-18") || null);
-  ok(hid && !/お気に入り/.test(st) && !fav18?.fav, "4. ☆ on a day not written: hidden; pressed, no 「日記を書くと、お気に入りにできます」, not お気に入り", { hid, st, fav18 });
-  // ☆ on a written day: as before
-  await goDay(p, "2026-12-17", "#sec-journal"); await wait(p, 600);
-  await p.click("#jn2Fav"); await wait(p, 900);
-  ok((await p.textContent("#jn2Fav")).includes("★") && (await status(p)).includes("お気に入りにしました"), "4. ☆ on a written day: ★, お気に入りにしました, as before",
-    { b: await p.textContent("#jn2Fav"), s: await status(p) });
+  // 4. (87) ☆ お気に入り: its button taken out whole at the user's call (2026-12-24, jnnoextras)
+  ok(!(await p.$("#jn2Fav")) && !(await p.locator("#sec-journal button", { hasText: "お気に入り" }).count()), "4. no ☆ お気に入り button");
   // 5. (88) 日記の設定: テンプレート with no words under it; saved, and put in by its chip
   await goDay(p, today, "#sec-journal"); await wait(p, 600);
   await p.click("#jnSettings"); await wait(p, 700);
@@ -86,7 +77,7 @@ async function device(b, o = {}) {
     return { shown: !g.hidden && !!g.offsetParent, next: card.nextElementSibling ? card.nextElementSibling.tagName + ":" + card.nextElementSibling.textContent.trim().slice(0, 20) : "", text: g.textContent }; });
   ok(s.shown && s.next === "" && !/ここに書いた文が入ります/.test(s.text), "5. テンプレート: the field, the last thing (週のふりかえりのお知らせ after it: taken out, 2026-12-19, jnnoweeksend); no words under it", s);
   await p.fill("#jnTpl", "例のテンプレートA"); await p.dispatchEvent("#jnTpl", "change"); await wait(p, 400);
-  ok((await p.textContent("#jnTplState")) === "保存しました", "5. テンプレート: saved, as before", await p.textContent("#jnTplState"));
+  ok(!(await p.$("#jnTplState")) && !(await p.textContent("#jnSetGroup")).includes("保存しました"), "5. テンプレート: no 「保存しました」 under it (taken out, 2026-12-24)");
   await p.click("#sheetDone"); await wait(p, 700);
   await p.click("#jnTools button:has-text('テンプレート')"); await wait(p, 600);
   ok((await p.inputValue("#journalText")).includes("例のテンプレートA"), "5. its chip puts it in the 日記, as before", await p.inputValue("#journalText"));

@@ -31,13 +31,9 @@ async function open(b, when) {
   // ② いまの時刻: taken out (the user's call, 2026-11-19)
   ok(!(await chip(p, "#jnTools", "いまの時刻").count()), "② (taken out) no いまの時刻");
 
-  // ⑤ the letters, written as typed
-  const n = [...(await p.inputValue("#journalText")).trim()].length;
-  ok((await txt(p, "#jnCount")) === `${n}字` && !(await p.evaluate(() => /書くと自動で保存/.test(document.getElementById("jnCard").innerText))), "⑤ the letters (the words before them taken out, 2026-11-24)", await txt(p, "#jnCount"));
-  // ⑤ the days in a row: 11/9〜11/13 (today written now)
+  // ⑤ the letters, written as typed, and the days in a row: taken out (the user's calls, 2026-12-24, tools/REMOVED.md)
+  ok(!(await p.$("#jnCount, #jnStreak")) && !(await p.evaluate(() => /続けて書いて|\d\s*字/.test(document.getElementById("jnCard").innerText))) && !(await p.evaluate(() => /書くと自動で保存/.test(document.getElementById("jnCard").innerText))), "⑤ (taken out) no letters, no days in a row");
   await p.waitForTimeout(1500);
-  const sk = await txt(p, "#jnStreak");
-  ok(sk.includes("5日続けて書いています") && sk.includes("今月6日") && sk.includes("これまで9日") && sk.includes("最長5日"), "⑤ run, month, all, longest", sk);
 
   // ⑥ #タグ: typed one shows under the field; the card counts them, one pressed lists its days
   await p.keyboard.type(" #大学");
