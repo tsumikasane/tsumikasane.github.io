@@ -1,11 +1,11 @@
 // A block not yet done on つみかさね's stairs (the dashed one: today's ToDo, or today's ルーティーン while none of it is
 // checked), pressed (the user's call, 2026-12-15, 「10-12やって」, 11): its 「完了すると、ここに積みあがります」 and
 // 「チェックすると、ここに積みあがります」 taken out. Kept: what it is (its kind, the ToDo's name; the routine's 「まだの ○ 項目：…」),
-// when (「期限はきょう」, 「きょうのルーティーン」), 「きょう積めるのは あと ○ こ」, 「完了にする」 (pressed, the ToDo done and kept),
-// 「ToDoを開く」 and 「ルーティーンを開く」, ▶ to the next one. Light, dark 320 wide; nothing out sideways. No errors; the real
+// when (「期限はきょう」, 「きょうのルーティーン」), 「きょう積めるのは あと ○ こ」, 「ToDoを開く」 and 「ルーティーンを開く」, ▶ to the next one. (「完了にする」 there: taken out
+// at the user's call, 2026-12-25, suites/tsuminoghostdo.) Light, dark 320 wide; nothing out sideways. No errors; the real
 // notification server never asked. The records are made up
 const { chromium } = require("playwright");
-const { P, at, phone, seed } = require("./lib");
+const { at, phone, seed } = require("./lib");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const today = "2026-12-15", T = (d, hm = "12:00") => Date.parse(`${d}T${hm}:00+09:00`);
@@ -58,20 +58,12 @@ const none = (s) => GONE.every((w) => !s.page.includes(w));
     let s = await look(p);
     ok(found && s.tip.includes("例のレポート") && s.phrases.includes("期限はきょう") && s.phrases.includes("きょう積めるのは あと 2 こ") && s.phrases.length === 2 && none(s) && !s.wide,
       `1. ${n}: today's ToDo pressed: its name, 「期限はきょう」 and 「きょう積めるのは あと 2 こ」; no 「完了すると、ここに積みあがります」; nothing out sideways`, { found, ...s, page: undefined });
-    ok(s.done === "完了にする" && s.open === "ToDoを開く", `1. ${n}: 「完了にする」 and 「ToDoを開く」 kept`, { done: s.done, open: s.open });
+    ok(s.done === false && s.open === "ToDoを開く", `1. ${n}: 「ToDoを開く」 kept; no 「完了にする」`, { done: s.done, open: s.open });
     // 2. ▶: today's ルーティーン
     await p.click("#tsumiNext"); await wait(p, 500);
     s = await look(p);
     ok(s.tip.includes("まだの 1 項目：ストレッチ") && s.phrases.includes("きょうのルーティーン") && s.phrases.includes("きょう積めるのは あと 2 こ") && s.phrases.length === 2 && none(s) && s.done === false && s.open === "ルーティーンを開く" && !s.wide,
       `2. ${n}: ▶ to today's ルーティーン: 「まだの 1 項目：ストレッチ」 and 「きょうのルーティーン」, 「ルーティーンを開く」; no 「チェックすると、ここに積みあがります」`, { ...s, page: undefined });
-    if (n === "light") {
-      // 3. back to the ToDo, 「完了にする」 pressed: done, kept
-      await p.click("#tsumiPrev"); await wait(p, 500);
-      await p.click("#tsumiGhostDo"); await wait(p, 1500);
-      const t = await p.evaluate((P) => JSON.parse(localStorage.getItem(P + "todos") || "[]"), P);
-      ok(t.length === 1 && t[0].id === "t1" && t[0].text === "例のレポート" && t[0].done === true, "3. 「完了にする」 pressed: the ToDo done and kept", t);
-      ok(none(await look(p)), "3. after it: none of the words anywhere");
-    }
     ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
     await p.context().close();
   }

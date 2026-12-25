@@ -8562,7 +8562,7 @@ dialog.ob-tour::backdrop { background: transparent; }
                  right under the words, the room for three lines kept round both, so nothing under them moves from block to block -->
             <div class="tsumi-said">
               <div class="tsumi-tip" id="tsumiTip" aria-live="polite"></div>
-              <div class="tsumi-acts"><button type="button" class="link-btn tsumi-open" id="tsumiGhostDo" hidden>完了にする</button><button type="button" class="link-btn tsumi-open" id="tsumiOpen" hidden></button><button type="button" class="link-btn tsumi-open tsumi-photo-btn" id="tsumiPhoto" aria-haspopup="dialog" hidden></button><!-- (a light green capsule, 案B, where it was: the user's call, 2026-12-23; green words till then) --><button type="button" class="btn tint" id="tsumiDayAll" hidden>その日をまとめて見る</button><button type="button" class="link-btn tsumi-open" id="tsumiAgain" hidden></button><button type="button" class="link-btn danger tsumi-open" id="tsumiDrop" hidden>このブロックを削除</button><p class="tsumi-drop-warn" id="tsumiDropWarn" role="status" hidden></p></div>
+              <div class="tsumi-acts"><!-- (a dashed ToDo's 完了にする: taken out at the user's call, 2026-12-25, tools/REMOVED.md) --><button type="button" class="link-btn tsumi-open" id="tsumiOpen" hidden></button><button type="button" class="link-btn tsumi-open tsumi-photo-btn" id="tsumiPhoto" aria-haspopup="dialog" hidden></button><!-- (a light green capsule, 案B, where it was: the user's call, 2026-12-23; green words till then) --><button type="button" class="btn tint" id="tsumiDayAll" hidden>その日をまとめて見る</button><button type="button" class="link-btn tsumi-open" id="tsumiAgain" hidden></button><button type="button" class="link-btn danger tsumi-open" id="tsumiDrop" hidden>このブロックを削除</button><p class="tsumi-drop-warn" id="tsumiDropWarn" role="status" hidden></p></div>
             </div>
           </div>
           <!-- 30日チャレンジ (the user's call), a line while there is one (つみねこのおねがい taken out at the user's call, 2026-11-19; きょうの目標, 2026-11-21; 記念日's, 2026-12-24) -->
@@ -23593,7 +23593,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // taken out, 2026-11-25)
   function sayTsumi() {
     const n = tsumiShown.length, tip = $("tsumiTip"), open = $("tsumiOpen");
-    open.hidden = true; $("tsumiGhostDo").hidden = true; tsSayMore(null); // (② ④)
+    open.hidden = true; tsSayMore(null); // (② ④)
     const i = shownIndex();
     // ◀ ▶ dimmed where there is none before or after (of the kind pressed)
     const ok = (j) => tsumiIn(tsumiShown[j]);
@@ -25131,7 +25131,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月25日 13:04"; // e983f847 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月25日 17:47"; // 3576d794 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -30151,7 +30151,8 @@ dialog.ob-tour::backdrop { background: transparent; }
   // stairs, to be stacked from there: the ToDos due by today or picked for きょうやる, not done (as ToDo's own count has
   // them: not waiting, not held back), the late ones first, and today's ルーティーン while none of it is checked (not on an
   // お休みの日). Only as many as the step being built has places for; none while a kind is pressed or blocks drop in.
-  // Pressed, what it is under the stairs, with 完了にする (a ToDo) and the way to it; ◀ ▶ go through them
+  // Pressed, what it is under the stairs, with the way to it; ◀ ▶ go through them (完了にする there, a ToDo's: taken out at
+  // the user's call, 2026-12-25, tools/REMOVED.md)
   let tsGhostMemo = null, tsGhostKey = null; // (tsGhostKey: the one pressed, "todo:<id>" or "routine")
   function tsGhosts() {
     if (tsGhostMemo && tsGhostMemo.gen === tsumiGen && tsGhostMemo.day === todayKey) return tsGhostMemo.list;
@@ -30212,7 +30213,6 @@ dialog.ob-tour::backdrop { background: transparent; }
     setChildren(tip, el("span", { class: "what" }, el("span", { class: "dot blk ghost", style: `--k: ${tsumiInk(gb.kind)}` }), el("strong", {}, v.label), " ", gb.kind === "routine" ? `まだの ${gb.left} 項目：${gb.text}` : gb.text),
       el("span", { class: "when" }, el("span", { class: "due-parts" }, part(when), // (「完了すると／チェックすると、ここに積みあがります」: taken out at the user's call, 2026-12-15, tsumighostwords)
         all.length > 1 ? part(`きょう積めるのは あと ${fmtN(all.length)} こ`) : null)));
-    $("tsumiGhostDo").hidden = gb.kind !== "todo";
     open.hidden = false; delete open.dataset.edit;
     open.textContent = gb.kind === "routine" ? "ルーティーンを開く" : "ToDoを開く";
     if (gb.kind === "todo") open.dataset.edit = gb.id;
@@ -30223,19 +30223,6 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (gb?.kind === "todo") openRecEdit("todo", gb.id, byKey);
     else if (gb) showTab("routine");
   }
-  // 完了にする: the ToDo done here, its block dropping in on top as one recorded from ＋ does; 元に戻す in the message (or
-  // in ToDo's own, when it has one: a repeat's next turn)
-  $("tsumiGhostDo").addEventListener("click", () => {
-    const gb = tsGhostsShown()[tsGhostIndex()], t = gb?.kind === "todo" ? todos.get(gb.id) : null;
-    if (!t || t.done) return;
-    tsGhostKey = null; tsAddAt = Date.now();
-    const before = flashed, undo = () => { const x = todos.get(t.id); if (x?.done) act(() => setTodoDone(x, false)); };
-    act(async () => {
-      await setTodoDone(t, true);
-      if (!flashed || flashed === before) flash(`「${clip(oneLine(t.text), 40)}」を完了しました`, undo);
-    });
-  });
-
   // 2 種類ごとの週の目標: for a kind, the days a week to stack it (1 to 7), the week from the calendar's first day; this
   // week's days in its row in the gear and in a line at the card's foot, and said once each week it is reached
   const KGOAL_ID = "tsumiKindGoals";
