@@ -60,7 +60,7 @@ async function device(b, data, o = {}) {
   const shake = await shook(p);
   await wait(p, 600);
   s = await form(p);
-  ok(!(await day(p, DAY)) && s.missing && s.focus === "wtMaint" && s.said !== "記録しました", "2. none: not saved, asked for, the field focused", s);
+  ok(!(await day(p, DAY)) && s.missing && s.focus === "wtMaint" && !/記録|保存/.test(s.said), "2. none: not saved, asked for, the field focused", s);
   ok(shake, "2. 記録する shakes its head", shake);
 
   // 3. asked past the browser: 「メンテナンスカロリーを入力してください」, the field focused, not saved
@@ -78,7 +78,7 @@ async function device(b, data, o = {}) {
   await p.locator("#wtKcalSubmit").click(); await wait(p, 900);
   let r = await day(p, DAY);
   s = await form(p);
-  ok(r && !("kg" in r) && r.maint === 2300 && r.intake === 1800 && !("maintAuto" in r) && s.said === "記録しました", "4. saved: 2,300 kcal, 摂取 1,800 kcal", { r, said: s.said });
+  ok(r && !("kg" in r) && r.maint === 2300 && r.intake === 1800 && !("maintAuto" in r) && s.said === "", "4. saved: 2,300 kcal, 摂取 1,800 kcal", { r, said: s.said });
 
   // 5. the day kept, emptied of it: not saved (the day as it was); one typed (2,450): saved
   const was = r;
@@ -90,7 +90,7 @@ async function device(b, data, o = {}) {
   await p.fill("#wtMaint", "2450"); await wait(p, 200);
   await p.locator("#wtKcalSubmit").click(); await wait(p, 900);
   r = await day(p, DAY);
-  ok(r && !("kg" in r) && r.maint === 2450 && r.intake === 1800 && !("maintAuto" in r) && (await form(p)).said === "記録しました", "5. typed 2,450: saved", r);
+  ok(r && !("kg" in r) && r.maint === 2450 && r.intake === 1800 && !("maintAuto" in r) && (await form(p)).said === "", "5. typed 2,450: saved", r);
   // 体重's card: 62.0 recorded on its own, nothing asked of the メンテナンスカロリー there; the day's カロリー kept
   await p.fill("#wtInput", "62.0"); await wait(p, 200);
   await p.locator("#wtSubmit").click(); await wait(p, 900);
@@ -122,7 +122,7 @@ async function device(b, data, o = {}) {
   ok(r && r.kg === 62 && !("maint" in r) && (await form(q)).kgSaid === "", "7. 体重's card: the weight alone", r);
   await q.locator("#wtKcalSubmit").click(); await wait(q, 900);
   r = await day(q, DAY);
-  ok(r && r.kg === 62 && r.maint === am(62, 1.75) && r.maintAuto === true && (await form(q)).said === "記録しました", "7. カロリー's, nothing more typed: the worked-out one", r);
+  ok(r && r.kg === 62 && r.maint === am(62, 1.75) && r.maintAuto === true && (await form(q)).said === "", "7. カロリー's, nothing more typed: the worked-out one", r);
   ok(!q.errs.length && !q.real.length, "7. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 
   // 8. 320 wide: no 任意, カロリー's not saved without it, no sideways scroll; 体重's saved without it

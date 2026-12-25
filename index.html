@@ -6081,16 +6081,10 @@ dialog.meal-rec::backdrop { background: var(--bg); }
 .meal-pfc-fields input { flex: 1 1 0; width: 0; min-width: 0; text-align: right; font-variant-numeric: tabular-nums; }
 #mealOften .chip-btn small, #mealYesterday .chip-btn small { color: var(--muted); }
 /* (⑦ the week's bars and its 目安 line, 食事's この1週間: taken out at the user's call, 2026-12-06, tools/REMOVED.md) */
-/* からだ ①〜⑩ (2026-11-10): ① the 7日平均 a line over the day's records (a thin line under it), ③ 普通体重 a grey band, and
-   a legend saying which is which; ⑤ the size picked; ②⑦⑧ the plan's rows; ⑨ the table; ⑩ the photos */
+/* からだ ①〜⑩ (2026-11-10): ① the 7日平均 a line over the day's records (a thin line under it) (③ 普通体重 a grey
+   band, and the legend over the plot, .chart-legend: taken out at the user's call, 2026-12-25, tools/REMOVED.md); ⑤ the size picked; ②⑦⑧ the plan's rows; ⑨ the table; ⑩ the photos */
 .chart .line.raw { stroke-width: 1.5; opacity: .45; }
 .chart .avg-line { fill: none; stroke: var(--c-weight); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.chart .band { fill: var(--fill); }
-.chart-legend { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0; padding: 8px 20px 0; font-size: var(--t-foot); line-height: 1.35; color: var(--muted); }
-.chart-legend .lg { display: inline-flex; align-items: center; gap: 6px; }
-.chart-legend i { display: inline-block; flex: none; }
-/* (.lg-dot, .lg-line: the legend's 「記録・7日平均」, taken out with the 体重 plot's 7日平均 2026-12-18) */
-.lg-band { width: 14px; height: 10px; border-radius: 3px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--separator); }
 .size-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 10px 12px 0 0; }
 .size-head .chart-name { padding-top: 0; }
 .size-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
@@ -7955,8 +7949,8 @@ dialog.ob-tour::backdrop { background: transparent; }
                 <button type="button" data-range="0" aria-pressed="false">全部</button>
               </div>
             </div>
-            <!-- ①③ what the marks are: each day's record and its 7日平均, 普通体重's band (the user's calls, 2026-11-10) -->
-            <p class="chart-legend" id="wtLegend" hidden></p>
+            <!-- (①③ what the marks are, over the plot: 「記録・7日平均」 (2026-12-18) and 「普通体重（BMI 18.5〜25）」 with its grey
+                 band on the plot (2026-12-25), taken out at the user's calls, tools/REMOVED.md) -->
             <p class="chart-name" id="wtChartName" hidden>体重（kg）</p>
             <div class="chart-wrap" id="wtChartWrap">
               <svg class="chart" id="wtChart" role="img" tabindex="0" aria-label="体重の推移グラフ。矢印キーで点を移動できます。数値は下の一覧にもあります。"></svg>
@@ -15611,7 +15605,8 @@ dialog.ob-tour::backdrop { background: transparent; }
         ...(am ? { maint: am, maintAuto: true } : { maint: typed, ...(kg > 0 && was?.maintAuto && typed === was.maint ? { maintAuto: true } : {}) }),
         ...(rawIntake !== "" ? { intake: Math.round(i) } : {}),
         createdAt: was?.createdAt || (was ? noonOf(date) : Date.now()), updatedAt: Date.now() });
-      if (date === viewDate) wtKcalState.textContent = weights.unsaved ? "保存できませんでした" : "記録しました";
+      // (「記録しました」 beside its button too: taken out at the user's call, 2026-12-25, tools/REMOVED.md)
+      if (date === viewDate) wtKcalState.textContent = weights.unsaved ? "保存できませんでした" : "";
     });
   });
   // (この日の記録を削除, in either part (体重・体脂肪率's and カロリー's), that part going to 最近削除した項目 with a second press, and
@@ -15774,7 +15769,6 @@ dialog.ob-tour::backdrop { background: transparent; }
     }
     $("wtSubmit").textContent = hasKg ? "更新する" : "記録する";
     $("wtKcalSubmit").textContent = hasKcal ? "更新する" : "記録する";
-    if (!hasKcal && wtKcalState.textContent === "記録しました") wtKcalState.textContent = "";
     const target = wtTarget();
     if (document.activeElement !== wtTargetInput) wtTargetInput.value = target > 0 ? fmtKg(target) : "";
     const fatGoal = fatTarget();
@@ -15887,8 +15881,8 @@ dialog.ob-tour::backdrop { background: transparent; }
   // a Health-style trend chart: 体重's, and 体脂肪率's once one has been recorded (the user's call), each a plot of its own in
   // the card under the one period control. say(v) is a value with its unit, fmt(v) the number alone; target() draws a line
   // across (目標体重 on 体重's, 目標体脂肪率 on 体脂肪率's)
-  function trendChart({ svg, wrap, tip, name, say, fmt, val, target = () => 0, H = 240, avg = false, band = () => null, more = null, endLabel = true }) {
-    const c = { pts: [], hover: -1, overlay: null, avg: null, drew: { avg: false, band: false } };
+  function trendChart({ svg, wrap, tip, name, say, fmt, val, target = () => 0, H = 240, avg = false, more = null, endLabel = true }) {
+    const c = { pts: [], hover: -1, overlay: null, avg: null };
     const nm = () => (typeof name === "function" ? name() : name);
     c.render = () => {
       const W = Math.max(300, Math.round(wrap.clientWidth - 16) || 600);
@@ -15901,7 +15895,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       svg.setAttribute("width", W); svg.setAttribute("height", H);
       svg.replaceChildren();
-      tip.hidden = true; c.hover = -1; c.overlay = null; c.avg = null; c.drew = { avg: false, band: false };
+      tip.hidden = true; c.hover = -1; c.overlay = null; c.avg = null;
       const recs = sortedWeights().filter((r) => r.id >= start && r.id <= todayKey && val(r) > 0);
       const goal = target();
       c.pts = [];
@@ -15930,12 +15924,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       const y = (v) => padT + ((yHi - v) / (yHi - yLo)) * ph;
       const inset = week ? 22 : 0, x = (d) => padL + inset + (daysBetween(start, d) / (spanDays - 1)) * (pw - 2 * inset);
       const dec = step < 1 ? 1 : 0;
-      // ③ 普通体重's band, where it falls inside the plot with an edge of it there (all of the plot inside it says nothing)
-      const bd = band();
-      if (bd) {
-        const top = Math.max(padT, y(bd[1])), bot = Math.min(padT + ph, y(bd[0]));
-        if (bot - top > 1 && (top > padT + 0.5 || bot < padT + ph - 0.5)) { svg.append(svgEl("rect", { class: "band", x: padL, y: top, width: pw, height: bot - top })); c.drew.band = true; }
-      }
+      // (③ 普通体重's band across the plot, grey: taken out at the user's call, 2026-12-25, tools/REMOVED.md)
 
       // y grid + ticks
       const nTicks = Math.round((yHi - yLo) / step);
@@ -15975,7 +15964,7 @@ dialog.ob-tour::backdrop { background: transparent; }
         const lineD = path(pts), avD = av ? path(pts.map((p) => ({ x: p.x, y: y(av.get(p.date)) }))) : lineD;
         svg.append(svgEl("path", { class: "area", d: `${avD} L${pts[pts.length - 1].x.toFixed(1)},${base} L${pts[0].x.toFixed(1)},${base} Z` }));
         svg.append(svgEl("path", { class: av ? "line raw" : "line", d: lineD }));
-        if (av) { svg.append(svgEl("path", { class: "avg-line", d: avD })); c.drew.avg = true; }
+        if (av) svg.append(svgEl("path", { class: "avg-line", d: avD }));
       }
       if (goal > 0) {
         const ty = y(goal);
@@ -16034,7 +16023,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   const wtCharts = [
     trendChart({ svg: $("wtChart"), wrap: $("wtChartWrap"), tip: $("wtTip"), name: "体重", say: (v) => `${fmtKg(v)} kg`, fmt: fmtKg, val: (r) => num(r.kg), target: wtTarget,
-      band: () => bmiBand(), endLabel: false }), // (its latest value over the plot: taken out, 2026-11-27; its 7日平均 (the line, the
+      endLabel: false }), // (its latest value over the plot: taken out, 2026-11-27; its 7日平均 (the line, the
       // legend's 「記録・7日平均」 and the tip's 「7日平均 ○ kg」): taken out at the user's call, 2026-12-18, tools/REMOVED.md. The
       // 体脂肪率 plot's 7日平均 and 最新's 「7日平均 ○ kg」 kept)
     trendChart({ svg: $("fatChart"), wrap: $("fatChartWrap"), tip: $("fatTip"), name: "体脂肪率", say: (v) => `${fmtFat(v)}%`, fmt: fmtFat, val: (r) => num(r.fat), target: fatTarget, H: 200,
@@ -16049,10 +16038,6 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (fat) wtCharts[1].render();
     renderSizePlot(); // ⑤
     renderBd3CompPlot(); // (からだ その3 ① 体組成)
-    // ③ what the band is, once it shows (① 「記録・7日平均」: taken out with the 体重 plot's 7日平均, 2026-12-18, tools/REMOVED.md)
-    const d = wtCharts[0].drew, legend = $("wtLegend");
-    legend.hidden = !d.band;
-    setChildren(legend, d.band ? el("span", { class: "lg" }, el("i", { class: "lg-band" }), "普通体重（BMI 18.5〜25）") : null);
   }
   if ("ResizeObserver" in window) {
     let last = 0;
@@ -16123,15 +16108,13 @@ dialog.ob-tour::backdrop { background: transparent; }
     return out;
   }
   // ③ BMI from 身長. (Its class (普通体重, 肥満（○度）…) and 標準体重 ○ kg under it, and 目標まで's 「目標 ○ kg」: taken out at the
-  // user's call, 2026-12-23, tools/REMOVED.md; the band of 普通体重 on 体重's plot kept)
+  // user's call, 2026-12-23, tools/REMOVED.md; 普通体重's band on 体重's plot, bmiBand, and its legend: 2026-12-25)
   const heightM = () => num(bodyProfile().height) / 100;
   const bmiOf = (kg) => { const m = heightM(); return m > 0 && kg > 0 ? kg / (m * m) : 0; };
   function bmiStat(last) {
     const b = bmiOf(num(last.kg));
     return b ? stat("BMI", b.toFixed(1), null) : null;
   }
-  // 普通体重's kg (BMI 18.5〜25), a band on 体重's plot
-  const bmiBand = () => { const m = heightM(); return m > 0 ? [18.5 * m * m, 25 * m * m] : null; };
   // ④ 除脂肪体重 and 体脂肪量, from a day's weight and 体脂肪率, and how they have gone over the period showing
   const leanKg = (r) => num(r.kg) * (1 - num(r.fat) / 100), fatKg = (r) => (num(r.kg) * num(r.fat)) / 100;
   function leanStats(all, start) {
@@ -25152,7 +25135,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月24日 11:47"; // c2b61790 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月25日 11:41"; // d4728438 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;

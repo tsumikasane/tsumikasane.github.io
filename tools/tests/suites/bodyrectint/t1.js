@@ -1,8 +1,8 @@
 // からだ (the user's calls, 2026-12-22, IMG_1605・1606・1607): 「「記録する」ボタンを薄緑色のボタンに修正して」, 体重's card's and
 // カロリー's each: a light green capsule (案B, btn tint), 40 tall with a 44 reach, to the right in its card as before, and so
 // once it says 更新する; 「「記録しました」の文言を削除して」, 体重's: nothing beside its button once recorded (tools/REMOVED.md).
-// Kept: each records as before; 体重's words for a number out of range, gone once a good one is recorded; カロリー's 「記録しました」
-// (not asked for); a press ripples in からだ's colour (white, as on a filled button, is hardly seen on it). 320 wide and dark: the
+// Kept: each records as before; 体重's words for a number out of range, gone once a good one is recorded
+// (カロリー's 「記録しました」, kept then, taken out too 2026-12-25, bodynoband); a press ripples in からだ's colour (white, as on a filled button, is hardly seen on it). 320 wide and dark: the
 // same, no sideways scroll. No errors; the real notification server never asked. (The figures here are made up)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -47,10 +47,10 @@ async function run(b, tag, o) {
   await p.fill("#wtInput", "60.1"); await p.click("#wtSubmit"); await wait(p, 700);
   w = await look(p, "wtSubmit"); r = await day(p);
   ok(r?.kg === 60.1 && w.row === "更新する", `${tag} 2. 更新する pressed: the day's changed, nothing said beside it`, [r, w.row]);
-  // 3. カロリー's: recorded, its own words kept
+  // 3. カロリー's: recorded, nothing said beside it (2026-12-25)
   await p.fill("#wtMaint", "2300"); await p.click("#wtKcalSubmit"); await wait(p, 700);
   k = await look(p, "wtKcalSubmit"); r = await day(p);
-  ok(r?.maint === 2300 && r.kg === 60.1 && k.row === "記録しました 更新する" && tint(k), `${tag} 3. カロリー's recorded, its words as before, 更新する light green`, [r, k]);
+  ok(r?.maint === 2300 && r.kg === 60.1 && k.row === "更新する" && tint(k), `${tag} 3. カロリー's recorded, 更新する light green, nothing beside it`, [r, k]);
   ok(!p.errs.length && !p.real.length, `${tag} no errors, the real server never asked`, [p.errs, p.real]);
   await p.context().close();
 }

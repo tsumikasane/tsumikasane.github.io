@@ -85,7 +85,7 @@ async function trashRows(p) {
   r = await day(p, DAY);
   s = await cards(p);
   ok(r && r.kg === 62 && r.fat === 18.5 && r.maint === 2300 && r.intake === 1900, "3. カロリー's 記録する: 2,300 and 1,900 kcal, the weight kept", r);
-  ok(s.k.said === "記録しました" && s.k.btn === "更新する" && !s.k.del && !s.w.del && s.w.kg === "62.0" && s.w.fat === "18.5" && s.w.btn === "更新する", "3. カロリー's card 記録しました, 更新する; 体重's as it was", { w: s.w, k: s.k });
+  ok(s.k.said === "" && s.k.btn === "更新する" && !s.k.del && !s.w.del && s.w.kg === "62.0" && s.w.fat === "18.5" && s.w.btn === "更新する", "3. カロリー's card 更新する (its 「記録しました」 taken out too, 2026-12-25); 体重's as it was", { w: s.w, k: s.k });
 
   // 4. the other way: 63.0 typed in 体重's card (not recorded), the 摂取カロリー 2,000 recorded: the weight 62.0 still the
   // day's, the 63.0 typed still there; reloaded, the day's own

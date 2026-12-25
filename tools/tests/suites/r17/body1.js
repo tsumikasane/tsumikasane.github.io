@@ -56,7 +56,7 @@ const fmtN = (n) => n.toLocaleString("en-US");
   // (体重's 7日平均, its line, the legend's 「記録・7日平均」 and the tip's: taken out at the user's call, 2026-12-18,
   // tools/REMOVED.md; 体脂肪率's kept, and 最新's 「7日平均 ○ kg」)
   ok(await p.locator("#wtChart path.avg-line").count() === 0 && await p.locator("#wtChart path.line").count() === 1 && await p.locator("#wtChart path.line.raw").count() === 0 && await p.locator("#fatChart path.avg-line").count() === 1, "① no 7日平均 line on 体重 (its line alone); 体脂肪率's kept");
-  ok(!/記録|7日平均/.test(await txt(p, "#wtLegend")), "① the legend: no 「記録・7日平均」: " + await txt(p, "#wtLegend"));
+  ok(await p.locator("#wtLegend").count() === 0, "① no legend over the plot (「記録・7日平均」 taken out 2026-12-18, 「普通体重（BMI 18.5〜25）」 2026-12-25)");
   ok(stats.includes(`最新 ${last.kg.toFixed(1)} kg 7日平均 ${avgLast.toFixed(1)} kg`) && !/(きょう|きのう)の記録/.test(stats), "① 最新 with its 7日平均 " + avgLast.toFixed(2) + " (its 「きょうの記録」 taken out at the user's call, 2026-12-08)", stats);
   ok(stats.includes(`ペース ${fmtPace(paceDay * 7)} 最近4週間の記録から`), "① ペース " + fmtPace(paceDay * 7), stats);
   // the tip: a point's value, no 7日平均 (taken out, 2026-12-18)
@@ -68,7 +68,7 @@ const fmtN = (n) => n.toLocaleString("en-US");
   ok(plan.includes(`今のペース（${fmtPace(paceDay * 7)}）なら ${short(when)}ごろに届きます。`) && plan.includes("期限を決めると"), "② the plan says when, and asks for a 期限", plan);
   // ③
   ok(stats.includes(`BMI ${(last.kg / 2.89).toFixed(1)}`) && !/目標 62\.0 kg|標準体重|普通体重・/.test(stats), "③ BMI; no 目標 ○ kg, class nor 標準体重 (taken out, 2026-12-23)", stats);
-  ok(await p.locator("#wtChart rect.band").count() === 0, "③ no band when all of the plot is inside 普通体重");
+  ok(await p.locator("#wtChart rect.band").count() === 0, "③ no band");
   // ④
   const lastFat = recs.filter((r) => r.fat).pop();
   ok(stats.includes(`除脂肪体重 ${(lastFat.kg * (1 - lastFat.fat / 100)).toFixed(1)} kg`) && stats.includes(`体脂肪量 ${(lastFat.kg * lastFat.fat / 100).toFixed(1)} kg`), "④ 除脂肪体重 and 体脂肪量", stats);
@@ -167,10 +167,10 @@ const fmtN = (n) => n.toLocaleString("en-US");
   ok(await p.locator("#photoCompare figure").count() === 1, "⑩ a picked one let go: one shown");
   await p.screenshot({ path: out + "/body-photos.png" });
 
-  // ③ the band, with an edge of it inside the plot (160 cm: 25 at 64.0 kg)
+  // ③ at 160 cm (25 at 64.0 kg, inside the plot): no band there either (taken out at the user's call, 2026-12-25)
   await p.evaluate((P) => { const k = P + "settings", list = JSON.parse(localStorage.getItem(k)); list.find((x) => x.id === "body").height = 160; localStorage.setItem(k, JSON.stringify(list)); }, P);
   await p.reload(); await p.waitForTimeout(900);
-  ok(await p.locator("#wtChart rect.band").count() === 1 && (await txt(p, "#wtLegend")).includes("普通体重（BMI 18.5〜25）"), "③ the band where 25 is inside the plot");
+  ok(await p.locator("#wtChart rect.band").count() === 0 && await p.locator("#wtLegend").count() === 0 && await p.locator("#wtChart circle.dot").count() > 1, "③ (taken out, 2026-12-25) no band, no 普通体重 over the plot; the points there");
   ok(!/肥満|普通体重|標準体重/.test(await txt(p, "#wtStats")), "③ no class at 160 cm (taken out, 2026-12-23)", await txt(p, "#wtStats"));
 
   ok(!p.errs.length, "no page errors: " + p.errs.join(" | "));
