@@ -1,11 +1,11 @@
 // 目標 (the user's call, 2026-12-05, asked twice: 「目標ページの「この目標を保留にする 保留にした目標は一覧の「保留」にまとまり、
 // 期限切れにもなりません。 期間を決めて保留： 1週間 2週間 1か月」機能を削除して」): a goal's chart without この目標を保留にする,
-// the words under it nor 期間を決めて保留 (1週間・2週間・1か月), for a goal going on and for one achieved; この目標をやめる right
-// under 分割の回数's words. The list without its 「保留」 section: the goals put on hold before (one for a while, its day to come
+// the words under it nor 期間を決めて保留 (1週間・2週間・1か月), for a goal going on and for one achieved; この目標を削除 right
+// under 分割の回数. The list without its 「保留」 section: the goals put on hold before (one for a while, its day to come
 // back kept) listed under 進行中 as any other, nothing of 保留 on their blocks, their charts open to changes, their records kept
 // as they were (pausedAt, pauseFor, resumeOn), and not taken back by themselves when that day comes. Nothing of 保留 elsewhere:
 // まとめて選ぶ's bar, しばらく進めていない目標, a goal past its 期限's card, 目標でできること (its 期間を決めて保留 gone, the two
-// rows that said 保留 without it), つみあげる's 目標 tile. やめた (その4 ⑦, the same record) kept: やめる, under 達成's やめた,
+// rows that said 保留 without it), つみあげる's 目標 tile. やめた (その4 ⑦, the same record) kept, for those given up before: under 達成's やめた,
 // 再開する. 320 wide, no sideways scroll; no errors; the real notification server never asked
 // (目標でできること, where this looked too, taken out at the user's call, 2026-12-09, tools/REMOVED.md: looked for as gone)
 const { chromium } = require("playwright");
@@ -56,10 +56,10 @@ const list = (p, NAMES) => p.evaluate((NAMES) => {
 // the chart's sheet: anything of 保留, what comes under 分割の回数's words, この目標をやめる, the words under 期限
 const look = (p) => p.evaluate(() => {
   const d = document.getElementById("daySheet"), vis = (x) => !!x && x.getClientRects().length > 0;
-  const foot = [...d.querySelectorAll("p.group-foot")].find((x) => x.textContent.startsWith("減らしても"));
+  const foot = d.querySelector(".card.m-split"); // (its words and この目標をやめる: taken out at the user's call, 2026-12-25, tools/REMOVED.md)
   let n = foot?.nextElementSibling; while (n && !vis(n)) n = n.nextElementSibling;
   return { ids: ["mPause", "mPauseFoot", "mPauseFor"].filter((id) => document.getElementById(id)), hold: /保留|に再開/.test(d.innerText),
-    foot: !!foot, after: n?.id || null, quit: vis(document.getElementById("mQuitCard")) ? document.getElementById("mQuitCard").textContent.trim() : null,
+    foot: !!foot, after: n?.querySelector(":scope > #mDelete") ? "mDelete" : n?.id || null, quit: !!document.getElementById("mQuitCard") || d.innerText.includes("この目標をやめる"),
     note: document.getElementById("mDeadlineNote")?.textContent.trim() ?? null, quitInfo: vis(document.getElementById("mQuitInfo")),
     readOnly: [...document.querySelectorAll("#mandalaView .m-cell textarea")].filter((t) => t.readOnly).length };
 });
@@ -104,17 +104,17 @@ async function device(b, o = {}) {
   ok((await txt(p, "#goalPickBar .gpk-head strong")) === "2件を選んでいます" && bar.length > 0 && !bar.some((t) => t.includes("保留")), "3. まとめて選ぶ: no 保留 on the bar", bar);
   await p.click("#goalPickEnd"); await wait(p, 300);
 
-  // 4. a goal going on: no この目標を保留にする, not the words under it, no 期間を決めて保留; この目標をやめる right under 分割の回数's words
+  // 4. a goal going on: no この目標を保留にする, not the words under it, no 期間を決めて保留; この目標を削除 right under 分割の回数
   await open(p, "TOEIC 800点をとる");
   let s = await look(p);
   ok(!s.ids.length && !s.hold, "4. going on: no この目標を保留にする, not its words, no 期間を決めて保留", s);
-  ok(s.foot && s.after === "mQuitCard" && s.quit === "この目標をやめる", "4. この目標をやめる right under 分割の回数's words", s);
+  ok(s.foot && s.after === "mDelete" && !s.quit, "4. この目標を削除 right under 分割の回数", s);
   await closeSheet(p);
 
-  // 5. the one put on hold before: nothing of 保留 over its chart, its 期限 said as any other's, この目標をやめる; a check takes
+  // 5. the one put on hold before: nothing of 保留 over its chart, its 期限 said as any other's; a check takes
   await open(p, "簿記3級に合格する");
   s = await look(p);
-  ok(!s.ids.length && !s.hold && !s.quitInfo && s.quit === "この目標をやめる" && !s.readOnly && !!s.note && !s.note.includes("保留"), "5. put on hold before: nothing of 保留, open to changes", s);
+  ok(!s.ids.length && !s.hold && !s.quitInfo && !s.quit && !s.readOnly && !!s.note && !s.note.includes("保留"), "5. put on hold before: nothing of 保留, open to changes", s);
   await p.click('.m-cell[data-k="1"] [data-role="check"]', { force: true }); await wait(p, 500);
   let g = await goal(p, "g3");
   ok(g.mandala[1].d === true && !!g.mandala[1].at && g.pausedAt === G3.pausedAt, "5. a check takes (過去問 達成); the day it was put on hold kept in its record", g);
@@ -123,7 +123,7 @@ async function device(b, o = {}) {
   // 6. the one on hold for a while before: nothing of 期間を決めて保留 nor of the day it was to come back
   await open(p, "ギターで1曲弾く");
   s = await look(p);
-  ok(!s.ids.length && !s.hold && s.quit === "この目標をやめる", "6. on hold for a while before: nothing of it over its chart", s);
+  ok(!s.ids.length && !s.hold && !s.quit, "6. on hold for a while before: nothing of it over its chart", s);
   await closeSheet(p);
 
   // 7. a goal past its 期限: its card without 保留にする
@@ -147,16 +147,19 @@ async function device(b, o = {}) {
   ok(!helpLeft.els && !helpLeft.words, "9. 目標でできること: gone (taken out, 2026-12-09), nothing of it in 設定", helpLeft);
   await closeSheet(p);
 
-  // 10. やめた kept: やめる (with why), under 達成's やめた with the one given up before, 再開する
+  // 10. やめた kept: one given up (with why), under 達成's やめた with the one given up before, 再開する
+  // (この目標をやめる taken out at the user's call, 2026-12-25: given up in the record, as one before was)
+  await p.evaluate((P) => {
+    const gs = JSON.parse(localStorage.getItem(P + "goals")), g = gs.find((x) => x.id === "g1"), at = Date.now();
+    Object.assign(g, { quit: { at, why: "ほかの目標を先にするため" }, pausedAt: at }); localStorage.setItem(P + "goals", JSON.stringify(gs));
+  }, P);
+  await p.reload(); await wait(p, 1500);
+  await p.click('#goalFilters [data-filter="done"]'); await wait(p, 400);
   await open(p, "TOEIC 800点をとる");
-  await p.click("#mQuitCard button"); await wait(p, 300);
-  await p.fill("#mQuitWhy", "ほかの目標を先にするため");
-  await p.locator("#mQuitCard .m-quit-ask button", { hasText: "やめる" }).first().click(); await wait(p, 600);
-  g = await goal(p, "g1");
-  ok(g.quit?.at > 0 && g.quit.why === "ほかの目標を先にするため" && g.pausedAt === g.quit.at, "10. やめる: given up, why kept", g.quit);
   s = await look(p);
-  ok(s.quitInfo && (await txt(p, "#mQuitInfo")).includes("にやめた目標です") && !s.hold, "10. its sheet says so", await txt(p, "#mQuitInfo"));
+  ok(s.quitInfo && (await txt(p, "#mQuitInfo")).includes("にやめた目標です") && !s.hold && !s.quit, "10. its sheet says so", await txt(p, "#mQuitInfo"));
   await closeSheet(p);
+  await p.click('#goalFilters [data-filter="active"]'); await wait(p, 400);
   l = await list(p, NAMES);
   ok(!("TOEIC 800点をとる" in l.sec), "10. no longer among those going on", l.sec);
   await p.click('#goalFilters [data-filter="done"]'); await wait(p, 400);
@@ -198,7 +201,7 @@ async function device(b, o = {}) {
   ok(!l.heads.includes("保留") && !l.page && (await side(q)) <= 0, "14. 320 wide: the list without 保留, no sideways scroll", { heads: l.heads, side: await side(q) });
   await open(q, "簿記3級に合格する");
   s = await look(q);
-  ok(!s.ids.length && !s.hold && s.after === "mQuitCard" && (await side(q)) <= 0, "14. 320 wide: its chart without 保留, no sideways scroll", { s, side: await side(q) });
+  ok(!s.ids.length && !s.hold && s.after === "mDelete" && (await side(q)) <= 0, "14. 320 wide: its chart without 保留, no sideways scroll", { s, side: await side(q) });
   ok(!q.errs.length && !q.real.length, "14. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 
   await b.close();

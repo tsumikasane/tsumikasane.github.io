@@ -1,7 +1,7 @@
 // 目標 (the user's call, 2026-12-05, asked twice: 「目標ページの「表（CSV）で書き出す マスを1行ずつ、段・達成した日・期限・数・
 // メモなどと一緒に、表計算のアプリで開ける形で書き出します。」機能を削除して」): a goal's chart without 表（CSV）で書き出す nor
 // the words under it, for a goal going on (its cells counted, with 期限 and memos, as the table had them) and for one
-// achieved; nothing downloaded. この目標をやめる right under 分割の回数's words now (ファイルで送る, 宣言カードを画像で保存,
+// achieved; nothing downloaded. この目標を削除 right under 分割の回数 now (ファイルで送る, 宣言カードを画像で保存,
 // この目標を複製 and この目標を保留にする, between them, taken out too since, at the user's call, 2026-12-05). 目標でできること without
 // 送る・書き出す (its 表（CSV）, ファイルで送る and 複製 all taken out). 記録's own 表にして書き出す（CSV）, kept then, taken out too
 // at the user's call, 2026-12-19 (「124、125,127をお願い」). The goals kept
@@ -27,10 +27,10 @@ const J = JSON.stringify;
 // the chart's sheet: anything of 表（CSV）で書き出す, and what is kept
 const look = (p, GONE) => p.evaluate((GONE) => {
   const d = document.getElementById("daySheet"), vis = (x) => !!x && x.getClientRects().length > 0, t = (id) => document.getElementById(id)?.textContent.trim();
-  const foot = [...d.querySelectorAll("p.group-foot")].find((x) => x.textContent.startsWith("減らしても"));
+  const foot = d.querySelector(".card.m-split"); // (its words and この目標をやめる: taken out at the user's call, 2026-12-25, tools/REMOVED.md)
   return { btn: !!document.getElementById("mCsv"), words: GONE.filter((w) => d.innerText.includes(w)),
     copy: !!document.getElementById("mCopy"), pause: !!document.getElementById("mPause"),
-    afterSplit: !!foot && (() => { let n = foot.nextElementSibling; while (n && !vis(n)) n = n.nextElementSibling; return n?.id === "mQuitCard"; })() };
+    afterSplit: !!foot && (() => { let n = foot.nextElementSibling; while (n && !vis(n)) n = n.nextElementSibling; return !!n?.querySelector(":scope > #mDelete"); })() };
 }, GONE);
 const side = (p) => p.evaluate(() => { const d = document.getElementById("daySheet"); return Math.max(document.documentElement.scrollWidth - innerWidth, d.open ? d.scrollWidth - d.clientWidth : 0); });
 const closeSheet = async (p) => {
@@ -54,12 +54,12 @@ async function device(b, o = {}) {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. a goal going on: no 表（CSV）で書き出す, not its words; この目標をやめる right under 分割の回数's words (ファイルで送る,
+  // 1. a goal going on: no 表（CSV）で書き出す, not its words; この目標を削除 right under 分割の回数 (ファイルで送る,
   // 宣言カードを画像で保存, この目標を複製 and 保留 taken out too, 2026-12-05)
   await open(p, "TOEIC 800点をとる");
   let s = await look(p, GONE);
   ok(!s.btn && !s.words.length, "1. going on: no 表（CSV）で書き出す, not the words under it", s);
-  ok(!s.copy && !s.pause && s.afterSplit, "1. この目標をやめる right under 分割の回数's words (ファイルで送る, 宣言カード, 複製 and 保留 taken out too, 2026-12-05)", s);
+  ok(!s.copy && !s.pause && s.afterSplit, "1. この目標を削除 right under 分割の回数 (ファイルで送る, 宣言カード, 複製 and 保留 taken out too, 2026-12-05)", s);
   await closeSheet(p);
 
   // 2. an achieved goal (under 達成): no 表（CSV）で書き出す either

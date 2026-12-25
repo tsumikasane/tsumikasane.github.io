@@ -67,12 +67,12 @@ async function putBack(p, kept) {
   await p.click("#mCrossAll"); await p.waitForTimeout(400);
   await p.locator('.m-cell[data-k="6"]').click(); await p.waitForTimeout(300);
   ok(await p.evaluate(() => document.activeElement?.dataset?.k !== "6" && getComputedStyle(document.querySelector('.m-cell[data-k="6"]'), "::before").content !== "none"), "tapped: no writing (the user's call), the × stays");
-  await p.click("#mHint"); await p.waitForTimeout(400);
+  await p.locator("#mRoot .group-head").first().click(); await p.waitForTimeout(400);
   ok((await chart(p))[6]?.x === true, "left empty: still crossed");
   await hold(p, '.m-cell[data-k="7"]'); await p.waitForTimeout(300);
   await p.locator("#mMenu button", { hasText: "×をはずす" }).first().click(); await p.waitForTimeout(400);
   await p.locator('.m-cell[data-k="7"]').click(); await p.waitForTimeout(300);
-  await p.keyboard.type("過去問"); await p.click("#mHint"); await p.waitForTimeout(500);
+  await p.keyboard.type("過去問"); await p.locator("#mRoot .group-head").first().click(); await p.waitForTimeout(500);
   m = await chart(p);
   ok(JSON.stringify(m[7]) === '{"t":"過去問"}' && !(await p.evaluate(() => document.querySelector('.m-cell[data-k="7"]').classList.contains("crossed"))), "written in: an ordinary cell", m[7]);
   // inside 単語: its five empty ones

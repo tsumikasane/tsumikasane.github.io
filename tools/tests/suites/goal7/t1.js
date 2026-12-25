@@ -59,7 +59,8 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
 
   // in the chart: 長押し's いまやる, あとで, 順番
   await open(p, "TOEIC");
-  ok((await txt(p, "#mWhen")).startsWith("よく進めるのは"), "⑥ the days and times", await txt(p, "#mWhen"));
+  // ⑥ よく進める曜日・時間帯: taken out at the user's call (2026-12-25, tools/REMOVED.md)
+  ok(await p.evaluate(() => !document.getElementById("mWhen") && !document.getElementById("daySheet").innerText.includes("よく進める")), "⑥ (taken out) no よく進める曜日・時間帯");
   ok(await p.evaluate(() => document.getElementById("mPhotos").hidden && document.getElementById("mPhotosHead").hidden), "⑤ no photos, no card");
   await p.click('.m-cell[data-k="0"] [data-role="open"]'); await p.waitForTimeout(500);
   await menuOf(p, 2); await p.waitForTimeout(300);

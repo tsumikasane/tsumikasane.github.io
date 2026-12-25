@@ -1,7 +1,7 @@
 // 目標 (the user's call, 2026-12-05: 「目標ページの「手ごたえ 達成したマスを長押しして「手ごたえ」を付けると、どの要素が
 // むずかしいかが分かります。」機能を削除して」): a goal's chart without its 手ごたえ (the heading and card under the goal, the
 // words in it, the mark over a cell done, the group in a done cell's 長押し menu), for a goal going on and for one achieved;
-// よく進める曜日・時間帯 followed by マスの写真, and nothing of it in the 目次. The 手ごたえ given before kept in the records. A cell
+// チャートの記録 followed by マスの写真 (よく進める曜日・時間帯, between them, taken out 2026-12-25), and nothing of it in the 目次. The 手ごたえ given before kept in the records. A cell
 // still to do keeps its days over its words and 曜日を変える in its menu. 目標でできること's row reads 写真・重み.
 // 320 wide, no sideways scroll; no errors; the real notification server never asked
 // (目標でできること, where this looked too, taken out at the user's call, 2026-12-09, tools/REMOVED.md: looked for as gone)
@@ -25,13 +25,13 @@ const FEEL = ["かんたん", "ふつう", "むずかしい"];
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const wait = (p, ms) => p.waitForTimeout(ms);
 const J = JSON.stringify;
-// the chart's sheet: anything of the 手ごたえ; the heading after よく進める曜日・時間帯; the 目次; the marks over the cells
+// the chart's sheet: anything of the 手ごたえ; the heading after チャートの記録 (よく進める曜日・時間帯, between them, taken out 2026-12-25); the 目次; the marks over the cells
 const look = (p) => p.evaluate((GONE) => {
   const d = document.getElementById("daySheet");
   const heads = [...document.querySelectorAll("#mRoot h3.group-head")].map((h) => h.textContent.trim());
   return { id: !!document.getElementById("mFeel"),
     parts: document.querySelectorAll(".m-feel, .m-feel-card, .m-menu-feel, .feel-tiles, .feel-tile, .feel-list, .feel-go, [aria-label='手ごたえ'], [title^='手ごたえ']").length,
-    words: GONE.filter((w) => d.innerText.includes(w)), head: heads.includes("手ごたえ"), next: heads[heads.indexOf("よく進める曜日・時間帯") + 1] ?? null,
+    words: GONE.filter((w) => d.innerText.includes(w)), head: heads.includes("手ごたえ"), next: heads[heads.indexOf("チャートの記録") + 1] ?? null,
     toc: [...document.querySelectorAll("#mToc option")].map((o) => o.textContent.trim()).filter((t) => t.includes("手ごたえ")),
     marks: [...document.querySelectorAll("#mGrid .m-cell .m-top")].filter((x) => !x.hidden).map((x) => x.innerText.replace(/\s+/g, " ").trim()).filter((t) => /[易難]/.test(t)) };
 }, GONE);
@@ -67,7 +67,7 @@ async function device(b, o = {}) {
   await open(p, "TOEIC 800点をとる");
   let s = await look(p);
   ok(none(s), "1. going on: no 手ごたえ heading, card, words or marks", s);
-  ok(s.next === "マスの写真", "1. よく進める曜日・時間帯, then マスの写真", s.next);
+  ok(s.next === "マスの写真", "1. チャートの記録, then マスの写真", s.next);
   await menuOf(p, 2); await wait(p, 400);
   let m = await menu(p);
   ok(noFeel(m), "1. 文法 (done)'s 長押し menu: no 手ごたえ, no かんたん・ふつう・むずかしい", m);

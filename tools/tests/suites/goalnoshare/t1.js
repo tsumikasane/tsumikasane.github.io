@@ -1,7 +1,7 @@
 // 目標 (the user's call, 2026-12-05, asked twice: 「目標ページの「文字で送る（LINEなど） 目標・達成基準・期限と、マスを ✅ と ⬜
 // で送れます。人に宣言したいときに。」の機能を削除して」): a goal's chart without 文字で送る（LINEなど） nor the words under it,
-// for a goal going on and for one achieved; nothing handed to the share sheet. この目標をやめる right under 分割の回数's
-// words (表（CSV）で書き出す, ファイルで送る, 宣言カードを画像で保存, この目標を複製 and この目標を保留にする, between them, taken out too since, at the
+// for a goal going on and for one achieved; nothing handed to the share sheet. この目標を削除 right under
+// 分割の回数 (表（CSV）で書き出す, ファイルで送る, 宣言カードを画像で保存, この目標を複製 and この目標を保留にする, between them, taken out too since, at the
 // user's call, 2026-12-05); ふりかえりを文字で送る kept. 目標でできること without 送る・書き出す (its 文字で送る, 表（CSV）,
 // ファイルで送る and 複製 all taken out).
 // The goals kept as they were. 320 wide, no sideways scroll; no errors; the real notification server never asked
@@ -26,10 +26,10 @@ const J = JSON.stringify;
 // the chart's sheet: anything of 文字で送る（LINEなど）, and what is kept
 const look = (p, GONE) => p.evaluate((GONE) => {
   const d = document.getElementById("daySheet"), vis = (x) => !!x && x.getClientRects().length > 0, t = (id) => document.getElementById(id)?.textContent.trim();
-  const foot = [...d.querySelectorAll("p.group-foot")].find((x) => x.textContent.startsWith("減らしても"));
+  const foot = d.querySelector(".card.m-split"); // (its words and この目標をやめる: taken out at the user's call, 2026-12-25, tools/REMOVED.md)
   return { btn: !!document.getElementById("mShare"), words: GONE.filter((w) => d.innerText.includes(w)), shared: window.__shared.length,
     copy: !!document.getElementById("mCopy"), pause: !!document.getElementById("mPause"),
-    afterSplit: !!foot && (() => { let n = foot.nextElementSibling; while (n && !vis(n)) n = n.nextElementSibling; return n?.id === "mQuitCard"; })(),
+    afterSplit: !!foot && (() => { let n = foot.nextElementSibling; while (n && !vis(n)) n = n.nextElementSibling; return !!n?.querySelector(":scope > #mDelete"); })(),
     notes: vis(document.getElementById("mNotesSendBtn")) && t("mNotesSendBtn") };
 }, GONE);
 const side = (p) => p.evaluate(() => { const d = document.getElementById("daySheet"); return Math.max(document.documentElement.scrollWidth - innerWidth, d.open ? d.scrollWidth - d.clientWidth : 0); });
@@ -58,12 +58,12 @@ async function device(b, o = {}) {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. a goal going on: no 文字で送る（LINEなど）, not its words; この目標をやめる under 分割の回数's words (この目標を複製
+  // 1. a goal going on: no 文字で送る（LINEなど）, not its words; この目標を削除 right under 分割の回数 (この目標を複製
   // and 保留 taken out too, 2026-12-05); ふりかえりを文字で送る kept
   await open(p, "英検2級に合格する");
   let s = await look(p, GONE);
   ok(!s.btn && !s.words.length, "1. going on: no 文字で送る（LINEなど）, not the words under it", s);
-  ok(!s.copy && !s.pause && s.afterSplit, "1. この目標をやめる under 分割の回数's words (表（CSV）で書き出す, ファイルで送る, 宣言カード, 複製 and 保留 taken out too, 2026-12-05)", s);
+  ok(!s.copy && !s.pause && s.afterSplit, "1. この目標を削除 right under 分割の回数 (表（CSV）で書き出す, ファイルで送る, 宣言カード, 複製 and 保留 taken out too, 2026-12-05)", s);
   ok(s.notes === "ふりかえりを文字で送る（1件）", "1. ふりかえりを文字で送る kept", s);
   ok(!s.shared, "1. nothing handed to the share sheet", s);
   await closeSheet(p);

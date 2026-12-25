@@ -1,7 +1,7 @@
 // 目標 (the user's call, 2026-12-17: 「79、80、81をお願い」, tools/REMOVED.md): in a goal's sheet, 見直しをする（この1週間）
 // taken out, the feature with it (前回の見直し under it, 「見直しから ○日」 over the goal in the list), and each goal's own
 // お知らせ: しばらく進めていないお知らせ and 取り組む時間のお知らせ (with the hint under よく進める曜日・時間帯 that pointed to it).
-// None of them there, in the sheet or the list. Kept: 週のノルマ, マスの期限, よく進める曜日・時間帯, and the goal's data as it
+// None of them there, in the sheet or the list. Kept: 週のノルマ, マスの期限 (よく進める曜日・時間帯 taken out since, 2026-12-25), and the goal's data as it
 // was (when it was last looked over, its お知らせ's settings). 320 wide and dark: no sideways scroll; no errors; the real
 // notification server never asked. (The values here are made up)
 const { chromium } = require("playwright");
@@ -26,7 +26,7 @@ const look = (p) => p.evaluate(({ src, ids }) => {
   const s = document.getElementById("daySheet"), shown = (n) => !!n && !n.hidden && n.getClientRects().length > 0;
   const heads = [...s.querySelectorAll("h3.group-head")].filter(shown).map((h) => h.textContent.trim());
   return { open: shown(s), heads, left: ids.filter((id) => document.getElementById(id)), said: s.innerText.match(new RegExp(src))?.[0] ?? null,
-    quota: shown(document.getElementById("mQuota")), spread: !!document.getElementById("mSpread"), when: document.getElementById("mWhen")?.textContent.includes("よく進めるのは") || false,
+    quota: shown(document.getElementById("mQuota")), spread: !!document.getElementById("mSpread"), when: !!document.getElementById("mWhen"),
     side: Math.max(document.documentElement.scrollWidth - innerWidth, s.scrollWidth - s.clientWidth) };
 }, { src: GONE.source, ids: IDS });
 (async () => {
@@ -45,7 +45,7 @@ const look = (p) => p.evaluate(({ src, ids }) => {
     const s = await look(p);
     ok(s.open && !s.left.length, `${n}. the sheet${w}: no 見直しをする, しばらく進めていないお知らせ, 取り組む時間のお知らせ`, s.left);
     ok(!s.said && !s.heads.some((h) => GONE.test(h)), `${n}. nor their words (前回の見直し, the hint under よく進める曜日・時間帯)`, s);
-    ok(s.heads.includes("週のノルマ") && s.quota && s.heads.includes("マスの期限") && s.spread && s.when, `${n}. kept: 週のノルマ, マスの期限, よく進める曜日・時間帯`, s);
+    ok(s.heads.includes("週のノルマ") && s.quota && s.heads.includes("マスの期限") && s.spread && !s.when, `${n}. kept: 週のノルマ, マスの期限 (よく進める曜日・時間帯 taken out since, 2026-12-25)`, s);
     ok(s.side <= 0, `${n}. no sideways scroll`, s.side);
     await p.click("#sheetDone"); await wait(p, 600);
     const g = (await goals(p)).find((x) => x.id === "g1") || {};

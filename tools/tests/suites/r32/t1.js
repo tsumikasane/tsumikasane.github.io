@@ -132,16 +132,21 @@ async function putBack(p, kept) {
   ok(JSON.stringify((await goal(p, "g1")).study) === '{"on":true,"sub":"s1"}', "② 勉強 joined", (await goal(p, "g1")).study);
   await done(p);
 
-  // ⑦ やめる: 体重, with why; under 達成 in its own section; 再開する
+  // ⑦ やめた: 社会人, given up before with why (この目標をやめる, the button that did it, taken out at the user's call,
+  // 2026-12-25, tools/REMOVED.md: put in the record here); under 達成 in its own section; 再開する
+  await p.evaluate((P) => {
+    const gs = JSON.parse(localStorage.getItem(P + "goals")), g = gs.find((x) => x.id === "g2"), at = Date.now();
+    Object.assign(g, { quit: { at, why: "ほかの目標にしぼるため" }, pausedAt: at }); localStorage.setItem(P + "goals", JSON.stringify(gs));
+  }, P);
+  await p.goto(process.env.URL0 + "#goal"); await p.reload(); await p.waitForTimeout(1300);
+  let g2;
+  await p.click('#goalFilters button[data-filter="done"]'); await p.waitForTimeout(500);
   await open(p, "社会人");
-  await p.evaluate(() => document.getElementById("mQuitCard").scrollIntoView({ block: "center" }));
-  await p.locator("#mQuitCard button", { hasText: "この目標をやめる" }).click(); await p.waitForTimeout(300);
-  await p.fill("#mQuitWhy", "ほかの目標にしぼるため"); await p.locator("#mQuitCard button", { hasText: "やめる" }).first().click(); await p.waitForTimeout(500);
-  let g2 = await goal(p, "g2");
-  ok(g2.quit?.why === "ほかの目標にしぼるため" && g2.pausedAt === g2.quit.at, "⑦ given up, why kept", g2.quit);
+  ok(await p.evaluate(() => !document.getElementById("mQuitCard") && !document.getElementById("daySheet").innerText.includes("この目標をやめる")), "⑦ no この目標をやめる");
   ok(!(await p.evaluate(() => document.getElementById("mQuitInfo").hidden)) && (await txt(p, "#mQuitInfo")).includes("にやめた目標です") && await p.evaluate(() => !document.getElementById("mPause")), "⑦ its sheet says so, no 保留");
   ok((await txt(p, "#mDeadlineNote")) === "11/11（水）にやめた", "⑦ under its 期限: やめた, not 保留中", await txt(p, "#mDeadlineNote"));
   await done(p);
+  await p.click('#goalFilters button[data-filter="active"]'); await p.waitForTimeout(400);
   ok(!(await p.evaluate(() => [...document.querySelectorAll(".goal")].some((x) => x.textContent.includes("社会人")))), "⑦ off 進行中");
   await p.click('#goalFilters button[data-filter="done"]'); await p.waitForTimeout(500);
   const dh = await p.evaluate(() => [...document.querySelectorAll("#goalList .goal-head span:first-child")].map((x) => x.textContent));

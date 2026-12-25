@@ -64,17 +64,17 @@ const allRight = (marks) => marks.length > 0 && marks.every((m) => m.alone && m.
     const range = document.createRange(); range.selectNodeContents(t); const first = [...range.getClientRects()].find((x) => x.width > 0 && x.left > r.right - 1);
     return { text: t.textContent, size: r.height / f, mid: Math.abs((r.top + r.bottom) / 2 - (first.top + first.bottom) / 2), next: first.left - r.right, colour: getComputedStyle(s).color === getComputedStyle(t).color }; });
   ok(line.text === "TOEIC 800点" && line.size > 0.9 && line.size < 1.2 && line.mid <= 3 && line.next >= 2 && line.next <= 8 && line.colour, "1. TOEIC's block: the icon as tall as its letters, on their line, before them, in their colour", line);
-  // 2. its chart: the 24 icons under 絵文字, the one picked pressed; the heading and the line under it as they were
+  // 2. its chart: the 24 icons under 絵文字, the one picked pressed; the heading as it was
   await p.locator(".goal-open", { hasText: "TOEIC" }).first().click(); await wait(p, 900);
   const pick = await p.evaluate(() => { const box = document.getElementById("mEmo"), bs = [...box.querySelectorAll(".emo-btn")];
     return { group: box.querySelector(".emo-pick")?.getAttribute("aria-label"), names: bs.map((x) => x.getAttribute("aria-label")), icons: bs.map((x) => x.querySelector("svg.lc use")?.getAttribute("href")),
       drawn: bs.every((x) => { const u = x.querySelector("use"), s = u && document.querySelector(u.getAttribute("href")); return x.children.length === 1 && !!s && s.children.length > 0 && x.querySelector("svg").getAttribute("aria-hidden") === "true"; }),
       letters: bs.map((x) => x.textContent).join(""), pressed: bs.filter((x) => x.getAttribute("aria-pressed") === "true").map((x) => x.getAttribute("aria-label")),
-      head: box.previousElementSibling?.textContent, foot: box.nextElementSibling?.textContent }; });
+      head: box.previousElementSibling?.textContent, foot: box.nextElementSibling?.matches(".group-foot") ? box.nextElementSibling.textContent : null }; });
   ok(pick.names.length === 24 && J(pick.names) === J(NAMES.map((n) => `絵文字 ${n}`)) && pick.group === "目標の絵文字", "2. 絵文字: 24, each named (本, えんぴつ, …)", pick.names);
   ok(J(pick.icons) === J(ICONS.map((n) => `#lc-${n}`)) && pick.drawn && pick.letters === "", "2. each a Lucide icon of the sprite, no emoji", pick);
   ok(J(pick.pressed) === J(["絵文字 話す"]), "2. the one picked before (🗣️): 話す pressed", pick.pressed);
-  ok(pick.head === "絵文字" && pick.foot === "目標のブロックの名前の前に出ます。もう一度押すとはずせます。", "2. the heading and the line under it as they were", pick);
+  ok(pick.head === "絵文字" && pick.foot === null, "2. the heading as it was, no line under it (taken out at the user's call, 2026-12-25, tools/REMOVED.md)", pick);
   // 3. 本 pressed: picked (kept as 📚), said; pressed again: taken off; 話す again
   await p.locator('#mEmo .emo-btn[aria-label="絵文字 本"]').click(); await wait(p, 500);
   ok((await goal(p, "g1")).emo === "📚" && (await status(p)).includes("絵文字を「本」にしました"), "3. 本: kept as 📚, said 「絵文字を「本」にしました」", [(await goal(p, "g1")).emo, await status(p)]);
