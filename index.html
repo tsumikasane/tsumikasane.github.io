@@ -9841,6 +9841,10 @@ dialog.ob-tour::backdrop { background: transparent; }
         <label class="flabel" for="goalCriterion">達成基準</label>
         <!-- 達成基準 on as many lines as wanted, 改行 a new line in it (the user's call, 2026-12-04) -->
         <div class="ffield"><textarea id="goalCriterion" class="grow keep-lines" rows="1" maxlength="100" required></textarea></div>
+        <!-- 始めた日 (the user's call, 2026-12-26: 「目標を始めた日を設定できる機能」): today till another is picked, for a goal
+             begun before it is written here -->
+        <label class="flabel" for="goalBegun">始めた日</label>
+        <div class="ffield"><input type="date" id="goalBegun"></div>
         <label class="flabel" for="goalDeadline">期限</label>
         <div class="ffield"><input type="date" id="goalDeadline" required></div>
         <!-- (目標 その13 ③ 期限の候補 under its 期限, 1か月後 to 年度末: taken out of a new goal's form at the user's call,
@@ -9966,6 +9970,9 @@ dialog.ob-tour::backdrop { background: transparent; }
           <textarea id="mTitle" class="full grow" rows="1" aria-label="目標の名前" maxlength="200" enterkeyhint="done" required></textarea>
           <label class="flabel" for="mCriterion">達成基準</label>
           <div class="ffield"><textarea id="mCriterion" class="grow keep-lines" rows="1" maxlength="100" required></textarea></div>
+          <!-- 始めた日 (the user's call, 2026-12-26): the day it was made till another is picked; not there while 始める日 is ahead -->
+          <label class="flabel" for="mBegun" id="mBegunLabel">始めた日</label>
+          <div class="ffield" id="mBegunField"><input type="date" id="mBegun"></div>
           <label class="flabel" for="mDeadline">期限</label>
           <div class="ffield"><input type="date" id="mDeadline" required></div>
           <span class="sub field-note" id="mDeadlineNote"></span>
@@ -17194,7 +17201,15 @@ dialog.ob-tour::backdrop { background: transparent; }
   const GOAL_MAX_DEPTH = 9;
   const syncGoalSave = () => { $("goalSave").disabled = goalFields.some((id) => !$(id).value.trim()); };
   for (const id of goalFields) for (const type of ["input", "change"]) $(id).addEventListener(type, syncGoalSave);
-  function clearGoalForm() { $("goalForm").reset(); goalSplitNew = 2; showGoalSplit(); syncGoalSave(); growField($("goalTitle")); growField($("goalCriterion")); }
+  function clearGoalForm() { $("goalForm").reset(); goalSplitNew = 2; showGoalSplit(); freshGoalBegun(true); syncGoalSave(); growField($("goalTitle")); growField($("goalCriterion")); }
+  // its 始めた日 (the user's call, 2026-12-26): today, as the form is empty, till another is picked; a day to come goes back to
+  // today (one not begun yet has 始める日 in its own sheet)
+  function freshGoalBegun(always) {
+    const f = $("goalBegun");
+    f.max = todayKey;
+    if (always || !isDay(f.value) || f.value > todayKey || goalFields.every((id) => !$(id).value.trim())) f.value = todayKey;
+  }
+  $("goalBegun").addEventListener("change", (ev) => { if (!isDay(ev.target.value) || ev.target.value > todayKey) ev.target.value = todayKey; });
   // a new goal's 分割, with − ＋ beside it, 2 at first
   let goalSplitNew = 2;
   function showGoalSplit() { $("goalSplitValue").textContent = `${goalSplitNew}回`; $("goalSplitMinus").disabled = goalSplitNew <= 1; $("goalSplitPlus").disabled = goalSplitNew >= GOAL_MAX_DEPTH; }
@@ -17203,11 +17218,11 @@ dialog.ob-tour::backdrop { background: transparent; }
   $("goalAdd").addEventListener("click", (ev) => openNewGoal(ev.detail === 0));
   $("goalForm").addEventListener("submit", (ev) => {
     ev.preventDefault();
-    const title = $("goalTitle").value.trim(), criterion = $("goalCriterion").value.trim(), deadline = $("goalDeadline").value;
+    const title = $("goalTitle").value.trim(), criterion = $("goalCriterion").value.trim(), deadline = $("goalDeadline").value, begun = $("goalBegun").value;
     if (!title || !criterion || !deadline) return;
-    const depth = goalSplitNew;
+    const depth = goalSplitNew, startOn = isDay(begun) && begun < todayKey ? { startOn: begun } : {}; // (begun today: the day it is made, nothing kept)
     act(async () => {
-      const id = await goals.add({ title, criterion, deadline, depth, done: false, createdAt: Date.now() });
+      const id = await goals.add({ title, criterion, deadline, ...startOn, depth, done: false, createdAt: Date.now() });
       clearGoalForm();
       showNewChart(id); // the new goal's chart takes the sheet, to write its elements in straight away
     });
@@ -19114,7 +19129,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   function openNewGoal(byKey) {
     if (sheetEl.open) return;
     resetSheet();
-    goalNew = true; syncSheetHead(); syncGoalSave();
+    goalNew = true; freshGoalBegun(); syncSheetHead(); syncGoalSave();
     presentSheet(byKey, "goal", $("goalTitle"));
   }
   // a new plan: its text ready to type in. What was typed stays if the sheet is pulled away; a fresh form starts on the
@@ -25131,7 +25146,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月25日 17:47"; // 3576d794 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月26日 12:17"; // ac4af9be (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -28938,7 +28953,13 @@ dialog.ob-tour::backdrop { background: transparent; }
   // steps taken (③), ふりかえり (④), 見直しのお知らせ (⑤: taken out at the user's call, 2026-12-09), a copy (⑥), a cell's
   // memo (⑦), a photo (⑧), goals and cells looked for (⑨), and 雛形 to begin from (⑩: its chips taken out at the user's
   // call, 2026-12-04, its words kept for ⑥ マスの候補). No 次にやること (the user's call before) ----------
-  const goalStartDay = (g) => (isDay(g.link?.since || "") ? g.link.since : num(g.createdAt) > 0 ? ymd(new Date(num(g.createdAt))) : todayKey);
+  const goalMadeDay = (g) => (num(g.createdAt) > 0 ? ymd(new Date(num(g.createdAt))) : "");
+  const goalStartDay = (g) => (isDay(g.link?.since || "") ? g.link.since : goalMadeDay(g) || todayKey);
+  // 始めた日 (the user's call, 2026-12-26): g.startOn once it has come (その7 ⑧ keeps the day to come in it, 始める日), set in the
+  // goal's 目標の内容 or as it is made; "" with none set, or one after the day it was achieved. goalFromDay: the day its
+  // time is reckoned from, that one, else as before (its records' 数え始め, the day it was made)
+  const goalBegunOn = (g) => (goalSeven && isDay(g.startOn || "") && g.startOn <= (g.done && num(g.doneAt) ? ymd(new Date(num(g.doneAt))) : todayKey) ? g.startOn : "");
+  const goalFromDay = (g) => goalBegunOn(g) || goalStartDay(g);
 
   // ① a goal joined to the app's records: 勉強 (a subject or all), 運動, ラン, 体重, 収支, 日記, ToDo, ルーティーン, counted
   // from its 数え始め (the day the goal was made, at first) to today, against the number set; its progress worked out from
@@ -29003,7 +29024,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (!g) return;
     const was = g.link || {}, link = { ...was, ...patch };
     if (!link.kind) { act(() => goals.update(g.id, { link: undefined })); return; }
-    if (link.kind !== was.kind) { link.since = was.since || goalStartDay(g); if (link.kind !== "study") delete link.sub; if (was.kind) delete link.target; }
+    if (link.kind !== was.kind) { link.since = was.since || goalFromDay(g); if (link.kind !== "study") delete link.sub; if (was.kind) delete link.target; }
     act(() => goals.update(g.id, { link: dropUndef(link) }));
   }
   $("mLinkKind").addEventListener("change", (ev) => saveGoalLink({ kind: ev.target.value }));
@@ -29021,9 +29042,9 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   function goalPace(g) {
     if (g.done || goalOff(g) || !isDay(g.deadline || "") || g.deadline < todayKey || (goalSeven && startOf(g))) return null; // (その7 ⑧ none before it starts)
-    const start = goalStartDay(g), total = daysBetween(start, g.deadline);
-    if (total <= 0) return null;
     const ls = goalLinkState(g), lv = goalLeaves(g), byLink = !!ls?.ready && ls.now !== null;
+    const start = byLink ? goalStartDay(g) : goalFromDay(g), total = daysBetween(start, g.deadline); // (its records': from the day they are counted from)
+    if (total <= 0) return null;
     if (!byLink && !lv.n) return null;
     const p = byLink ? ls.ratio : lv.done / lv.n, f = Math.max(0, Math.min(1, daysBetween(start, todayKey) / total)), weeks = Math.max(1, daysUntil(g.deadline) + 1) / 7;
     if (p >= 1) return { cls: "ok", word: "達成ペース", need: "" };
@@ -29032,7 +29053,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (byLink && ls.unit === "kg") need = `1週間に ${(Math.abs(ls.now - ls.target) / Math.max(1, weeks)).toFixed(1)} kg`;
     else if (byLink) { const left = Math.max(0, ls.target - ls.now) / Math.max(1, weeks); need = `1週間に ${ls.unit === "時間" ? keepUnits(durText(Math.max(1, Math.ceil(left * 60)))) : `${fmtGoalNum(left, ls.unit)} ${ls.unit}`}`; }
     else need = `1週間に ${Math.max(1, Math.ceil((lv.n - lv.done) / Math.max(1, weeks)))} マス`;
-    return { cls, word, need, p, f };
+    return { cls, word, need, p, f, total };
   }
 
   // ③ the steps taken: each cell checked (the smallest ones; a cell done by those inside it has no day of its own), and
@@ -35790,7 +35811,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   function renderMoves(g) {
     const box = $("mMoves");
     if (!box) return;
-    const days = moveDays(g), wk0 = gwStart(todayKey), first = addDays(wk0, -7 * (MV_WEEKS - 1)), born = num(g.createdAt) ? ymd(new Date(num(g.createdAt))) : first;
+    const days = moveDays(g), wk0 = gwStart(todayKey), first = addDays(wk0, -7 * (MV_WEEKS - 1)), born = goalBegunOn(g) || goalMadeDay(g) || first;
     let total = 0, cellsAll = 0;
     for (const [d, n] of days) if (d >= first && d <= todayKey) { total++; cellsAll += n; }
     const weekSum = (s) => { let n = 0; for (let i = 0; i < 7; i++) n += days.get(addDays(s, i)) || 0; return n; };
@@ -36019,7 +36040,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // ⑨ 達成の記録: an achieved goal's card over its chart: the days it took, the cells done, the days it moved on, the best
   // week, and its last ふりかえり; kept as a picture too
   function goalRecord(g) {
-    const made = num(g.createdAt) ? ymd(new Date(num(g.createdAt))) : goalStartDay(g), end = num(g.doneAt) ? ymd(new Date(num(g.doneAt))) : todayKey;
+    const made = goalBegunOn(g) || goalMadeDay(g) || goalStartDay(g), end = num(g.doneAt) ? ymd(new Date(num(g.doneAt))) : todayKey;
     const leaves = goalLeaves2(g), days = moveDays(g), weeks = new Map();
     for (const [d, n] of days) weeks.set(gwStart(d), (weeks.get(gwStart(d)) || 0) + n);
     let best = null;
@@ -36421,9 +36442,10 @@ dialog.ob-tour::backdrop { background: transparent; }
     };
     return prog({ c: g.mandala }, goalDepth(g));
   }
-  // the day it began (its making, or the first cell done before that)
+  // the day it began (its 始めた日, or its making; or the first cell done before that)
   function goalBegan(g) {
-    let first = num(g.createdAt) || Date.now();
+    const begun = goalBegunOn(g);
+    let first = begun ? parseYmd(begun).getTime() : num(g.createdAt) || Date.now();
     const walk = (cells) => { for (const c of cells || []) { if (!c) continue; if (c.d && num(c.at) > 0 && num(c.at) < first) first = num(c.at); if (c.log && typeof c.log === "object") for (const d of Object.keys(c.log)) if (isDay(d) && dayEnd(d) < first) first = parseYmd(d).getTime(); walk(c.c); } };
     walk(g.mandala);
     return ymd(new Date(first));
@@ -36453,7 +36475,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const began = goalBegan(g), doneDay = g.done && num(g.doneAt) ? ymd(new Date(num(g.doneAt))) : null, last = doneDay || todayKey;
     const f = goalForecast(g), dl = isDay(g.deadline || "") ? g.deadline : null;
     let to = [last, dl, f && !f.none ? f.day : null].filter(Boolean).sort().pop();
-    if (daysBetween(began, to) > 730) to = addDays(began, 730); // (two years across at most)
+    if (daysBetween(began, to) > 730) to = [last, addDays(began, 730)].sort().pop(); // (two years across at most; more for one begun before that, 始めた日)
     const span = Math.max(1, daysBetween(began, to)), have = Math.max(0, daysBetween(began, last)), step = Math.max(1, Math.ceil(have / 90));
     const pts = [];
     for (let i = 0; i <= have; i += step) pts.push([i, i === have && !g.done ? cellProgress(nodeAt(g, []), depth) : progressAt(g, addDays(began, i))]);
@@ -36659,8 +36681,8 @@ dialog.ob-tour::backdrop { background: transparent; }
   // ⑩ the goals achieved, over 達成's list: how many, how long they took on average, how many by their 期限; by the year
   function goalStatsData(list) {
     const rows = list.map((g) => {
-      const at = num(g.doneAt), made = num(g.createdAt), end = at ? ymd(new Date(at)) : null;
-      return { y: at ? new Date(at).getFullYear() : null, days: at && made ? Math.max(1, daysBetween(ymd(new Date(made)), end) + 1) : null, onTime: end && isDay(g.deadline || "") ? end <= g.deadline : null };
+      const at = num(g.doneAt), made = goalBegunOn(g) || goalMadeDay(g), end = at ? ymd(new Date(at)) : null;
+      return { y: at ? new Date(at).getFullYear() : null, days: at && made ? Math.max(1, daysBetween(made, end) + 1) : null, onTime: end && isDay(g.deadline || "") ? end <= g.deadline : null };
     });
     const sumUp = (rs) => { const ds = rs.filter((r) => r.days), ts = rs.filter((r) => r.onTime !== null); return { n: rs.length, avg: ds.length ? Math.round(ds.reduce((s, r) => s + r.days, 0) / ds.length) : null, on: ts.filter((r) => r.onTime).length, of: ts.length }; };
     const years = [...new Set(rows.map((r) => r.y).filter(Boolean))].sort((a, b) => b - a).map((y) => ({ y, ...sumUp(rows.filter((r) => r.y === y)) }));
@@ -38082,16 +38104,43 @@ dialog.ob-tour::backdrop { background: transparent; }
     const g = goals.get(id);
     if (!g) return;
     const was = g.startOn, next = isDay(d || "") ? d : undefined;
-    if (was === next) return;
+    if (was === next || (!next && !startOf(g))) return; // (emptied with none ahead: its 始めた日 stays)
+    if (next && next <= todayKey) { $("mStartDay").value = ""; setGoalBegun(id, next); return; } // (a day come already: its 始めた日)
     act(() => goals.update(id, { startOn: next }));
     flash(next ? `始める日を ${fmtMDW(next)}にしました` : "始める日をはずしました", () => act(() => goals.update(id, { startOn: was })));
   }
+  // 始めた日 (the user's call, 2026-12-26), in its 目標の内容: g.startOn, a day come already; the field emptied, the day it was made
+  // again. Its records' 数え始め, where it was the day it began, goes with it
+  const begunShown = (g) => goalBegunOn(g) || goalMadeDay(g);
+  function setGoalBegun(id, d) {
+    const g = goals.get(id);
+    if (!g) return;
+    const patch = { startOn: d || undefined }, to = d || goalMadeDay(g);
+    if (g.link?.kind && to && g.link.since === begunShown(g)) patch.link = { ...g.link, since: to };
+    act(() => goals.update(id, patch));
+    flash(d ? `始めた日を ${fmtDayLong(d)}にしました` : "始めた日を、目標を作った日に戻しました");
+  }
+  function renderBegun(g) {
+    const f = $("mBegun");
+    $("mBegunLabel").hidden = $("mBegunField").hidden = !!startOf(g);
+    if (f.dataset.goal !== g.id || document.activeElement !== f) f.value = begunShown(g);
+    f.dataset.goal = g.id;
+    f.max = g.done && num(g.doneAt) ? ymd(new Date(num(g.doneAt))) : todayKey;
+  }
+  $("mBegun").addEventListener("change", (ev) => {
+    const f = ev.target, g = goals.get(mandalaGoal), v = f.value;
+    if (!g || f.dataset.goal !== g.id) return;
+    if (v && (!isDay(v) || v > f.max)) { f.value = begunShown(g); return; } // (a day to come, or after it was achieved: back to the one there was)
+    if (v !== begunShown(g) && (v || goalBegunOn(g))) setGoalBegun(g.id, v);
+    if (!v) f.value = goalMadeDay(g);
+  });
   function renderStart(g) {
     const box = $("mStart");
     if (!box) return;
+    renderBegun(g);
     $("mStartHead").hidden = box.hidden = $("mStartFoot").hidden = !!g.done;
     if (g.done) return;
-    const s = isDay(g.startOn || "") ? g.startOn : "", f = $("mStartDay");
+    const s = startOf(g) || "", f = $("mStartDay"); // (one come already: 始めた日, in 目標の内容)
     if (document.activeElement !== f) f.value = s;
     f.min = addDays(todayKey, 1);
     if (isDay(g.deadline || "")) f.max = g.deadline;
@@ -38222,7 +38271,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const gs = goalFilter === "done" || foldText(goalQuery.trim()) ? [] : goalGroups().active.filter((g) => live7(g) && isDay(g.deadline || ""));
     box.hidden = !gs.length;
     if (!gs.length) { box.replaceChildren(); return; }
-    const from0 = (g) => startOf(g) || goalStartDay(g);
+    const from0 = (g) => startOf(g) || goalFromDay(g);
     let lo = todayKey, hi = todayKey;
     for (const g of gs) { const f = from0(g); if (f < lo) lo = f; if (g.deadline > hi) hi = g.deadline; }
     const span = Math.max(1, daysBetween(lo, hi)), X = (d) => (Math.min(span, Math.max(0, daysBetween(lo, d))) / span) * 100;
@@ -39213,7 +39262,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // and in its progress under the chart); none once achieved, given up, not yet begun, or with no 期限
   function elapsedOf(g) {
     if (g.done || goalOff(g) || !isDay(g.deadline || "") || (goalSeven && startOf(g))) return null;
-    const s = goalSeven && isDay(g.startOn || "") && g.startOn <= todayKey ? g.startOn : goalStartDay(g), total = daysBetween(s, g.deadline);
+    const s = goalFromDay(g), total = daysBetween(s, g.deadline);
     return total > 0 ? Math.max(0, Math.min(100, Math.round((daysBetween(s, todayKey) / total) * 100))) : null;
   }
   function twelveChips(g) {
@@ -39639,7 +39688,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   function lastMoved(g) { let last = null; for (const d of moveDays(g).keys()) if (!last || d > last) last = d; return last; }
   function staleGoals() {
     return goals.items.filter((g) => live7(g) && !(goalFour && g.quit) && !(goalSeven && startOf(g)))
-      .map((g) => { const last = lastMoved(g); return { g, last, n: daysBetween(last || goalStartDay(g), todayKey) }; })
+      .map((g) => { const last = lastMoved(g); return { g, last, n: daysBetween(last || [goalStartDay(g), goalFromDay(g)].sort().pop(), todayKey) }; }) // (never moved on: since it began, or was made when 始めた日 is before that)
       .filter((x) => x.n >= G14_STALE).sort((a, b) => b.n - a.n);
   }
   function renderStale() {
@@ -39985,7 +40034,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     box.querySelector(".m-30")?.remove();
     if (g.done) return;
     const now = Math.floor(cellProgress(nodeAt(g, []), goalDepth(g)) * 100), back = addDays(todayKey, -30), parts = [];
-    if (goalStartDay(g) <= back && kidsOf(nodeAt(g, []), goalDepth(g)).length) { const then = Math.floor(progressAt(g, back) * 100), d = now - then; parts.push(`30日前 ${then}% → いま ${now}%（${d >= 0 ? "+" : ""}${d}%）`); }
+    if (goalFromDay(g) <= back && kidsOf(nodeAt(g, []), goalDepth(g)).length) { const then = Math.floor(progressAt(g, back) * 100), d = now - then; parts.push(`30日前 ${then}% → いま ${now}%（${d >= 0 ? "+" : ""}${d}%）`); }
     if (isDay(g.deadline || "") && g.deadline >= todayKey) { const w = weekendsLeft(g.deadline); parts.push(w ? `期限まで 週末はあと ${w}回` : "期限までに週末はありません"); }
     if (!parts.length) return;
     const p = el("p", { class: "sub m-30" }, parts.join("・")), after = box.querySelector(".m-elapsed-say") || box.querySelector(".m-prow");
@@ -40681,8 +40730,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // block and its 進み具合)
   function lagDays(g, pace) {
     if (!goalEighteen || !pace || !(pace.p >= 0) || !(pace.f >= 0) || !isDay(g.deadline || "")) return 0;
-    const total = daysBetween(goalStartDay(g), g.deadline);
-    return total > 0 ? Math.round((pace.p - pace.f) * total) : 0;
+    return pace.total > 0 ? Math.round((pace.p - pace.f) * pace.total) : 0;
   }
   const lagShort = (g, pace) => { const n = lagDays(g, pace); return n <= -1 ? `（${-n}日分おくれ）` : n >= 1 ? `（${n}日分先）` : ""; };
   const lagLong = (g, pace) => { const n = lagDays(g, pace); return n <= -1 ? `（予定より ${-n}日分おくれています）` : n >= 1 ? `（予定より ${n}日分先を進んでいます）` : ""; };
