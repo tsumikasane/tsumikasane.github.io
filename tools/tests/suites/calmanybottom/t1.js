@@ -119,8 +119,8 @@ const toFoot = (p) => p.evaluate(() => { const s = document.getElementById("dayS
   await toFoot(p); await wait(p, 300);
   await p.click("#planTen"); await wait(p, 1000);
   x = await look(p, "planForm");
-  ok(same(x.order.slice(-3), ["planTen", "planCands", "planCount"]) && !x.order.includes("planMany") && evenly(x, ["planTen", "planCands", "planCount"]),
-    "6. 仮の予定 on: no ほかの日にも入れる; 候補の日, then カウントダウン the last, no room left", x);
+  ok(same(x.order.slice(-2), ["planTen", "planCount"]) && !x.order.includes("planMany") && evenly(x, ["planTen", "planCount"]),
+    "6. 仮の予定 on: no ほかの日にも入れる; カウントダウン the last (候補の日 between them: taken out, 2026-12-26), no room left", x);
   await p.click("#planTen"); await wait(p, 600);
   x = await look(p, "planForm");
   ok(same(x.order, ORDER) && evenly(x, ["planTen", "planCount", "planMany"]), "6a. 仮の予定 off: ほかの日にも入れる back under カウントダウン, as far apart", x);

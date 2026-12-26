@@ -3,7 +3,8 @@
 // 家計簿のバイトを開く as before. つなぐのをやめる: no 「つなぐのをやめました。勤務になった分は、家計簿にそのまま残ります」 said;
 // the link gone, the shifts kept, the choice back. ⑮ 仮の予定's 候補から決める: under the all-day days, no 「この日の予定：○○」
 // nor 「この日は、ほかの予定がありません」; the days, 開いている日 and この日に決める as before, one picked: the plan on that day, the
-// others gone. Dark, 320 wide: the same, no sideways scroll; no errors; the real notification server never asked.
+// others gone (the days, 候補から決める, themselves taken out at the user's call, 2026-12-26, calnocands: none in the plan,
+// the others kept in it). Dark, 320 wide: the same, no sideways scroll; no errors; the real notification server never asked.
 // (The labels, the job and the plans here are made up)
 const { chromium } = require("playwright");
 const { P, at, phone, seed, T0 } = require("./lib");
@@ -33,10 +34,8 @@ const said = (p) => p.evaluate(() => window.__said.slice());
 const wide = (p) => p.evaluate(() => { const s = document.getElementById("daySheet"); return Math.max(document.documentElement.scrollWidth - innerWidth, s && s.open ? s.scrollWidth - s.clientWidth : 0); });
 const box = (p) => p.evaluate(() => { const b = document.getElementById("cjBox"), shown = (x) => !!x && !x.hidden && x.getClientRects().length > 0;
   return { text: b ? b.innerText.replace(/\s+/g, "") : "", say: b ? b.querySelectorAll(".cj-say").length : -1, off: shown(document.getElementById("cjOff")), open: shown(document.getElementById("cjOpenJob")), by: !!document.getElementById("cjBy") }; });
-const decide = (p) => p.evaluate(() => { const c = document.querySelector(".cal-decide");
-  return { head: [...document.querySelectorAll("h3.group-head")].some((h) => h.textContent.trim() === "仮の予定：候補から決める"), n: c ? c.querySelectorAll("li").length : 0,
-    notes: c ? c.querySelectorAll(".cal15-cand").length : -1, subs: c ? [...c.querySelectorAll(".sub")].map((s) => s.textContent.trim()) : [], go: c ? c.querySelectorAll(".cal-decide-go").length : 0,
-    rows: c ? [...c.querySelectorAll("li .text")].map((t) => t.textContent.trim()) : [], text: c ? c.innerText : "" }; });
+const decide = (p) => p.evaluate(() => ({ title: document.getElementById("edTitle").value, ten: document.getElementById("edTen").checked, n: document.querySelectorAll(".cal-decide, .cal-decide-go").length,
+  text: document.getElementById("daySheet").innerText }));
 async function device(b, o = {}) {
   const p = await phone(b, at("10:30", today), { deviceScaleFactor: 1, ...o });
   p.real = []; p.errs = p.errs || [];
@@ -89,15 +88,12 @@ async function link(p) {
   await openDay(p, "12月19日");
   await p.locator("#calDayList .row-btn", { hasText: "例の予定E" }).first().click(); await wait(p, 900);
   let d = await decide(p);
-  ok(d.head && d.n === 3 && d.go === 3 && d.rows.every((r) => / 終日$/.test(r)), "⑮ 7. 仮の予定：候補から決める as before: the 3 days, all day, each この日に決める", d);
-  ok(d.notes === 0 && !NOTE.test(d.text), "⑮ 8. under the days: no 「この日の予定：例の予定F」, no 「この日は、ほかの予定がありません」 (taken out)", { ...d, text: nos(d.text) });
-  ok(JSON.stringify(d.subs) === '["開いている日"]', "⑮ 9. 開いている日 under the day opened, as before", d.subs);
+  ok(d.title === "例の予定E" && d.ten && d.n === 0 && !/候補|この日に決める/.test(d.text), "⑮ 7. 仮の予定：候補から決める: taken out (2026-12-26)", { ...d, text: nos(d.text) });
+  ok(!NOTE.test(d.text), "⑮ 8. no 「この日の予定：例の予定F」, no 「この日は、ほかの予定がありません」 (taken out)", nos(d.text));
   ok(!(await wide(p)), "⑮ 10. no sideways scroll");
-  await p.locator('.cal-decide button[aria-label^="12月20日"]').first().click(); await wait(p, 900);
-  const e1 = (await ls(p, "events")).find((e) => e.id === "e1");
-  ok(e1 && e1.date === "2026-12-20" && !e1.ten && !e1.cands, "⑮ 11. この日に決める as before: 例の予定E on 12/20, the other days gone", e1);
   await closeSheet(p);
   const evs = await ls(p, "events");
+  ok(JSON.stringify(evs.find((e) => e.id === "e1")) === JSON.stringify(EVENTS[0]), "⑮ 11. 例の予定E as it was, its other days kept in it", evs);
   ok(JSON.stringify(evs.find((e) => e.id === "e2")) === JSON.stringify(EVENTS[1]), "12. 例の予定F as it was", evs);
   ok(!p.errs.length && !p.real.length, "13. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   // dark, 320 wide
@@ -109,7 +105,7 @@ async function link(p) {
   await openDay(q, "12月19日");
   await q.locator("#calDayList .row-btn", { hasText: "例の予定E" }).first().click(); await wait(q, 900);
   d = await decide(q);
-  ok(d.n === 3 && d.notes === 0 && !NOTE.test(d.text) && d.go === 3 && !(await wide(q)), "15. dark, 320 wide: the 3 days, nothing under them; no sideways scroll", { ...d, text: nos(d.text) });
+  ok(d.title === "例の予定E" && d.n === 0 && !NOTE.test(d.text) && !d.text.includes("候補") && !(await wide(q)), "15. dark, 320 wide: no days to pick from; no sideways scroll", { ...d, text: nos(d.text) });
   ok(!q.errs.length && !q.real.length, "16. dark: no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

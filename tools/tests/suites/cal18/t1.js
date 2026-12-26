@@ -80,11 +80,9 @@ let b;
     "① (taken out) the plan opened: not at its top, not in its form", await txt(p, "#daySheet"));
   await closeSheet(p);
 
-  // ⑧ 打ち合わせ's days as words
+  // ⑧ 打ち合わせ's days as words (候補日を文字で送る): taken out with 候補の日 at the user's call, 2026-12-26 (calnocands)
   await openPlan(p, "11月19日", "打ち合わせ");
-  await p.evaluate(() => { window.__shared = []; navigator.share = (d) => { window.__shared.push(d); return Promise.resolve(); }; });
-  await p.click('[data-k="cand-share"]'); await p.waitForTimeout(300);
-  ok((await p.evaluate(() => window.__shared))[0]?.text === "「打ち合わせ」の候補日です。\n・11月19日（木） 15:00〜16:00\n・11月20日（金） 10:00〜11:00\n・11月21日（土） 終日\nご都合のよい日を教えてください。", "⑧ sent", await p.evaluate(() => window.__shared));
+  ok((await p.inputValue("#edTitle")) === "打ち合わせ" && !(await p.$('[data-k="cand-share"], .cal-decide')) && !(await txt(p, "#daySheet")).includes("候補"), "⑧ (taken out) no 候補日を文字で送る in the plan", await txt(p, "#daySheet"));
   await closeSheet(p);
 
   // ③ ② (ラベルごとの既定: taken out at the user's call, 2026-12-10): a new plan: no label from the words in its name, and

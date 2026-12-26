@@ -52,10 +52,11 @@ let b;
   // ⑨ 持ち物・準備: taken out at the user's call (2026-12-07, tools/REMOVED.md, calnofields): none in the new plan's form
   ok(!(await p.$("#planChecks, #planSets")), "⑨ (taken out) no 持ち物・準備 in the new plan's form");
   await p.check("#planTen"); await p.waitForTimeout(200);
-  ok(await p.isVisible("#planCands") && (await p.locator("#planCandList li").count()) === 1 && (await p.inputValue("#planCandList .cand-date")) === "2026-11-13" && (await p.inputValue("#planCandList .cand-time")) === "16:00", "④ 仮の予定: one more day made, the next day at the same time");
+  // (its other days, 候補の日: taken out at the user's call, 2026-12-26, tools/REMOVED.md, calnocands)
+  ok((await p.isChecked("#planTen")) && !(await p.$("#planCands, #planCandList")) && !(await txt(p, "#planForm")).includes("候補"), "④ 仮の予定 on: no 候補の日 (taken out)");
   await p.click("#planSave"); await p.waitForTimeout(700);
   let made = (await ls(p, "events")).find((e) => e.title === "打ち合わせ");
-  ok(made && !("travel" in made) && made.ten === true && made.cands?.length === 1 && made.cands[0].date === "2026-11-13" && made.cands[0].endTime === "17:00" && !("checks" in made), "④ saved with them (② no travel, ⑨ no 持ち物・準備: taken out)", made);
+  ok(made && !("travel" in made) && made.ten === true && !("cands" in made) && !("checks" in made), "④ saved 仮 (② no travel, ⑨ no 持ち物・準備: taken out)", made);
   // ② the free hours: busy from each start (the way there left out till 移動時間 was taken out, 2026-12-03: 面接's 40 分
   // kept, not used)
   let free = await p.evaluate(() => window.__cal.free("2026-11-12"));
@@ -105,19 +106,20 @@ let b;
   ok(!(await p.evaluate(() => window.__cal.turns("2027-02-01"))).includes("線形代数"), "⑧ not after the term");
   await p.close();
 
-  // ④ a 仮 plan: its other days, no alarm, decided (the message's 元に戻す: taken out at the user's call, 2026-12-02)
+  // ④ a 仮 plan: dashed, no alarm, decided with 仮の予定 taken off it. Its other days (候補の日), and この日に決める: taken out at
+  // the user's call, 2026-12-26 (calnocands); those of a plan before then kept in it while it is 仮
   const D = make();
   D.events.find((e) => e.id === "e4").alarms = [10];
   p = await open(D);
-  ok((await p.evaluate(() => window.__cal.turns("2026-11-14"))).includes("飲み会#1") && (await p.evaluate(() => window.__cal.turns("2026-11-15"))).includes("飲み会#2"), "④ its other days among the turns");
-  ok(await p.evaluate(() => [...document.querySelectorAll(".cal-day")].filter((c) => c.querySelector(".bar.ten")).length === 3), "④ dashed on its 3 days in the month");
+  ok(!(await p.evaluate(() => window.__cal.turns("2026-11-14"))).some((t) => t.includes("飲み会")) && !(await p.evaluate(() => window.__cal.turns("2026-11-15"))).some((t) => t.includes("飲み会")), "④ (taken out) nothing on its other days");
+  ok(await p.evaluate(() => [...document.querySelectorAll(".cal-day")].filter((c) => c.querySelector(".bar.ten")).length === 1), "④ dashed on its day in the month");
   ok(!(await alarms(p)).some((a) => a.tag.startsWith("e4:")), "④ its 通知アラーム wait until it is decided");
-  await openPlan(p, "11月14日", "飲み会");
-  ok((await p.locator("#edCards .cal-decide li").count()) === 3 && (await txt(p, "#edCards .cal-decide li.here")).startsWith("11月14日（土） 19:00〜21:00"), "④ the plan opened: its 3 days to pick from, the one opened marked");
-  await p.click('#edCards [data-k="decide-1"]'); await p.waitForTimeout(600);
+  await openPlan(p, "11月13日", "飲み会");
+  ok((await p.inputValue("#edTitle")) === "飲み会" && (await p.locator("#edCards .cal-decide").count()) === 0, "④ (taken out) the plan opened: no days to pick from");
+  await p.uncheck("#edTen"); await p.click("#sheetSave"); await p.waitForTimeout(600);
   let e4 = await ev(p, "e4");
-  ok(e4.date === "2026-11-14" && e4.time === "19:00" && !e4.ten && !e4.cands && (await toast(p)).includes("「飲み会」を11月14日（土） 19:00に決めました"), "④ この日に決める", e4);
-  ok((await p.evaluate(() => window.__cal.turns("2026-11-13"))).length === 0 && (await alarms(p)).some((a) => a.tag === "e4:2026-11-14"), "④ decided: one day, its alarm back");
+  ok(e4.date === "2026-11-13" && e4.time === "19:00" && !e4.ten && !e4.cands && (await toast(p)).includes("予定を保存しました"), "④ 仮の予定 off, 保存: decided", e4);
+  ok((await alarms(p)).some((a) => a.tag === "e4:2026-11-13"), "④ decided: its alarm back", await alarms(p));
   ok(await noUndo(p), "④ said, with no 元に戻す");
   await p.close();
 

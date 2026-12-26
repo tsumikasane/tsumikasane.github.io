@@ -105,11 +105,10 @@ let b;
   ok(e2s.place === "本社 3階" && e2s.resv === "AB-1234", "⑦ a change saved from the form: the plan's 予約番号 kept as it was", e2s);
   await closeSheet(p);
 
-  // ③ 仮の予定's days: under a day with a time, nothing (its 「…と重なっています」「ほかの予定と重なりません」: taken out at the
-  // user's call, 2026-12-16); under the all-day one, nothing too (its 「この日の予定：○○」: taken out, 2026-12-18)
+  // ③ 仮の予定's days to pick from (候補から決める): taken out at the user's call, 2026-12-26, tools/REMOVED.md (calnocands)
+  // (what was said under them: 2026-12-16 and 2026-12-18)
   await openPlan(p, "11月19日", "打ち合わせ");
-  const cands = await txts(p, ".cal-decide .cal15-cand");
-  ok(JSON.stringify(cands) === "[]" && !/重な|この日の予定|ほかの予定がありません/.test(await txt(p, ".cal-decide")) && (await p.locator(".cal-decide li").count()) === 3, "③ (taken out) under the days nothing, the all-day one too (2026-12-18); the 3 days there", cands);
+  ok((await p.inputValue("#edTitle")) === "打ち合わせ" && (await p.isChecked("#edTen")) && !(await p.$(".cal-decide")) && !/候補|この日に決める/.test(await txt(p, "#daySheet")), "③ (taken out) 打ち合わせ opened, 仮: no days to pick from", await txt(p, "#daySheet"));
   await closeSheet(p);
 
   // ⑤ 11/18's plans called off at once (the message's 元に戻す: taken out at the user's call, 2026-12-02)

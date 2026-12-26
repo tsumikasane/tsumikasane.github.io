@@ -3,7 +3,7 @@
 // 「時刻のないバイトの予定 ○件は、勤務になっていません。…」; its 時給 row there as before (a wage put in, saved). ㉙ a plan's 通知:
 // no 「通知は最大3つまで設定可能です。」 over them, no 「終日の予定は、その日の ○:○○ を予定時間として通知します。」 under them
 // (for an all-day plan too); three at most as before (a fourth: no 「通知は最大3つまでです。…」 either, 2026-12-18), 時刻で決める right under the list. ㉚ 仮の予定's days: under a day with a time,
-// no 「○:○○〜○:○○の「○○」と重なっています」 nor 「ほかの予定と重なりません」 (an all-day one's 「この日の予定：…」 too, 2026-12-18);
+// no 「○:○○〜○:○○の「○○」と重なっています」 nor 「ほかの予定と重なりません」 (an all-day one's 「この日の予定：…」 too, 2026-12-18; the days themselves, 2026-12-26, calnocands);
 // a plan moved in 7日 onto another: 「…に移しました」 with nothing after it. The other plans as they were; dark, 320 wide, no
 // sideways scroll; no errors; the real notification server never asked. (The labels, the job and the plans here are made up)
 const { chromium } = require("playwright");
@@ -107,8 +107,8 @@ async function device(b, settings, o = {}) {
   // ㉚ 仮の予定 例の予定E opened: its days
   await openDay(p, "12月17日");
   await p.locator("#calDayList .row-btn", { hasText: "例の予定E" }).first().click(); await wait(p, 900);
-  const dec = await p.evaluate(() => ({ n: document.querySelectorAll(".cal-decide li").length, notes: [...document.querySelectorAll(".cal-decide .cal15-cand")].map((x) => x.innerText.trim()), text: document.querySelector(".cal-decide")?.innerText || "" }));
-  ok(dec.n === 4 && JSON.stringify(dec.notes) === "[]" && !/この日の予定|ほかの予定がありません/.test(dec.text) && !GONE.test(dec.text), "㉚ 12. 仮の予定's 4 days: nothing under any (taken out; the all-day one's 「この日の予定：例の予定C」 too, 2026-12-18)", { ...dec, text: nos(dec.text) });
+  const dec = await p.evaluate(() => ({ title: document.getElementById("edTitle").value, n: document.querySelectorAll(".cal-decide li").length, text: document.getElementById("daySheet").innerText }));
+  ok(dec.title === "例の予定E" && dec.n === 0 && !/この日の予定|ほかの予定がありません|候補/.test(dec.text) && !GONE.test(dec.text), "㉚ 12. 仮の予定 opened: its days to pick from taken out (2026-12-26), and what was said under them", { ...dec, text: nos(dec.text) });
   await closeSheet(p);
 
   // ㉚ 7日: 例の予定D held and moved up two hours onto 例の予定E (仮, 13:00〜14:00)
