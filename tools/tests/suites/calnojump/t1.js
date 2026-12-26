@@ -52,7 +52,7 @@ const sheetOpen = (p) => p.evaluate(() => document.getElementById("daySheet").op
   await p.screenshot({ path: out + "/calnojump.png" });
 
   // 5. the wheels turned (11月): still none; 6. 完了 goes there
-  await p.click("#mpM-11"); await p.waitForTimeout(600);
+  await p.click("#mpYM-2026-11"); await p.waitForTimeout(600);
   a = await look(p);
   ok(a.open && !a.els && !GONE.test(a.text), "5. the wheels turned to 11月: still no 日数で探す", { els: a.els, said: a.text.match(GONE)?.[0] });
   await p.click("#sheetDone"); await p.waitForTimeout(800);
@@ -60,7 +60,7 @@ const sheetOpen = (p) => p.evaluate(() => document.getElementById("daySheet").op
   // 7. (今月に戻る: taken out too, 2026-12-03, tools/REMOVED.md): not there; back to 2026年12月 by the wheels (12月, 完了)
   await p.click("#calMonthBtn"); await p.waitForTimeout(800);
   ok(!(await p.$("#mpToday")) && !/今月に戻る/.test((await look(p)).text), "7. (今月に戻る: taken out too) not there", (await look(p)).text.slice(-120));
-  await p.click("#mpM-12"); await p.waitForTimeout(600);
+  await p.click("#mpYM-2026-12"); await p.waitForTimeout(600);
   await p.click("#sheetDone"); await p.waitForTimeout(800);
   ok((await month(p) || "").includes("2026年12月") && !(await sheetOpen(p)), "7. back to 2026年12月 by the wheels (12月, 完了)", await month(p));
 

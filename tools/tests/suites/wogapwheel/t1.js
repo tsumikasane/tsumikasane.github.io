@@ -77,7 +77,8 @@ const status = async (p) => ((await p.textContent("#status")) || "").trim();
   ok(r.group === "スクワットの回数" && r.list === "listbox" && r.listName === "回数", "2. named for screen readers", [r.group, r.list, r.listName]);
 
   // 3. a flick that comes to rest on 23; the arrow keys (24), PageDown (29), up (28), Home (1), End (100); a row pressed (3)
-  await p.evaluate(() => { document.querySelector("#dt13QuickWheel0 .wheel-col").scrollTop = 22 * 40; }); await wait(p, 500);
+  await p.evaluate(() => { document.querySelector("#dt13QuickWheel0 .wheel-col").scrollTop = 22 * 54; // (a row 54 high since 2026-12-27, 案B; 40 before)
+    }); await wait(p, 500);
   r = await row(p, 0);
   ok(r.on === 23 && r.inBand && r.text === "23回" && r.label === "スクワットの回数、23回", "3. a flick come to rest: 23 picked", [r.on, r.inBand, r.text]);
   await p.focus("#dt13QuickWheel0 .wheel-col");

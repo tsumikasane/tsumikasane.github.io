@@ -569,16 +569,31 @@ form.add > .full, form.add > .actions, form.add .form-rows > .full { grid-column
   form.add > .when > .when-switch > input.switch { justify-self: start; }
 }
 @container (max-width: 19.5em) { form.add > .when > .when-switch { display: flex; justify-content: space-between; } }
-/* the wheels: the hour and the minute (every 5), the one in the band picked; a flick turns them, as the iPhone's do */
+/* the wheels: the hour and the minute (every 5), the one in the band picked; a flick turns them, as the iPhone's do.
+   All as 案B since 2026-12-27 (the user's calls: 「案bで」 to the four drawn for 日付を選ぶ, then 「つみかさねアプリのドラムロールを
+   全てこのB案の形式に合わせて」): rows of 54px (40 before; ROW_H), the band a light green, the row in it larger, bold and in
+   the text's own colour (green before); a day on two, 年月 and 日（曜日） (.wheel.day, dayWheels) */
 .wheel { position: relative; display: flex; justify-content: center; align-items: center; gap: 2px; }
-.wheel-band { position: absolute; left: 0; right: 0; top: 50%; height: 40px; margin-top: -20px; border-radius: 12px; background: var(--fill); pointer-events: none; }
-.wheel-col { position: relative; width: 4.2em; height: 200px; padding: 80px 0; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; outline: none; touch-action: pan-y;
+.wheel-band { position: absolute; left: 0; right: 0; top: 50%; height: 54px; margin-top: -27px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 12%, transparent); pointer-events: none; }
+.wheel-col { position: relative; width: 4.2em; height: 270px; padding: 108px 0; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; outline: none; touch-action: pan-y;
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 68%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 32%, #000 68%, transparent); }
 .wheel-col::-webkit-scrollbar { display: none; }
 .wheel-col:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; border-radius: 12px; }
-.wheel-item { display: grid; place-items: center; height: 40px; scroll-snap-align: center; font-size: 22px; font-variant-numeric: tabular-nums; color: var(--muted); cursor: pointer; user-select: none; -webkit-user-select: none; }
-.wheel-item.on { color: var(--accent); font-weight: 600; }
-.wheel-sep { position: relative; font-size: 22px; font-weight: 600; color: var(--accent); }
+.wheel-item { display: flex; align-items: center; justify-content: center; height: 54px; scroll-snap-align: center; font-size: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); cursor: pointer; user-select: none; -webkit-user-select: none; }
+.wheel-item.on { color: var(--fg); font-size: 23px; font-weight: 700; }
+.wheel-sep { position: relative; font-size: 23px; font-weight: 700; color: var(--fg); }
+/* a plan's time: the hour and the minute each half of the row, to take hold of anywhere, their figures by the ":" */
+.wheel.time { gap: 0; }
+.wheel.time .wheel-col { flex: 1 1 0; width: auto; min-width: 0; }
+.wheel.time .wheel-item { justify-content: flex-end; padding: 0 18px; }
+.wheel.time .wheel-sep ~ .wheel-col .wheel-item { justify-content: flex-start; }
+/* a day: 年月 and 日（曜日）, the row's width between them; 土 blue and 日 red, as on the calendar */
+.wheel.day { gap: 0; }
+.wheel.day .wheel-col { flex: 1 1 0; width: auto; min-width: 0; }
+.wheel.day .wheel-col.ym { flex-grow: 1.12; }
+.wheel-item .sat { color: var(--sat); }
+.wheel-item .sun { color: var(--warn); }
+@media (max-width: 359px) { .wheel.day .wheel-item { font-size: 17px; } .wheel.day .wheel-item.on { font-size: 20px; } }
 /* the month: its name between ‹ ›, the weekdays in the calendar's order, and its days; the day picked filled, today in the tint */
 .mc-head { display: flex; align-items: center; justify-content: space-between; padding: 0 0 4px; }
 .mc-title { font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -5156,16 +5171,10 @@ dialog.ask::backdrop { background: rgba(0, 0, 0, .2); }
 .sheet-btn:disabled { color: var(--muted); opacity: .6; cursor: default; }  /* 追加 before the new goal has a name */
 .sheet-body { padding: 4px var(--space-2) max(var(--space-3), env(safe-area-inset-bottom, 0px)); container-type: inline-size; }
 .sheet-view { display: flex; flex-direction: column; gap: var(--space-2); }
-/* the month picker: the year and the month on wheels side by side, as the iPhone's date picker has them (the user's
-   call), the ones in the band picked; and a way back to this month */
-.mp-wheels { padding: 12px var(--space-2); }
-.mp-wheels .wheel { gap: 8px; }
-.mp-wheels .wheel-col { width: 5.6em; }
-.mp-wheels .wheel-col.months { width: 4.2em; }
-/* ルーティーン's day picker (the user's call, 2026-12-03): the day beside them, as narrow as the month; a day it can't go to
-   (past today, or one the month hasn't) paler, as iPhone's are, a turn that comes to rest there going back */
-.mp-wheels .wheel-col.days { width: 4.2em; }
-.wheel-item.off { opacity: .35; }
+/* the month picker: 年月 on one wheel, as wide as the card (案B's left one, the user's call, 2026-12-27; the year and the
+   month side by side before), the one in the band picked; the day picker: 年月 and 日（曜日） (.wheel.day) */
+.mp-wheels { padding: 12px; }
+.mp-wheels .wheel-col { width: 100%; }
 .sheet-del, .sheet-row { display: block; width: 100%; min-height: 50px; padding: 0 var(--space-2); text-align: center; }
 .sheet-del:not([hidden]) + .sheet-del, .sheet-row:not([hidden]) + .sheet-row { border-top: .5px solid var(--separator); }  /* two in one card */
 .row-btn > .chip { min-width: 4.6em; text-align: center; }  /* the times line up in a column */
@@ -5390,32 +5399,24 @@ ul.list > li.btn-row { padding: 0; }
    that opens its wheels under its row: 距離 its km, the point and its two places, 時間 its hours, minutes and seconds
    (2026-12-05), each unit beside the band (すきま運動's 回 too); the places and 時間's three narrower, for them to fit a phone */
 .wo-pick { grid-column: 1 / -1; padding: 0 0 6px; }
-.wo-pick .wheel { gap: 4px; }
-.wo-pick .wheel-col { width: 3.4em; }
-.wo-pick .wheel-col.digit { width: 2.6em; }
+.wo-pick .wheel:not(.day) { gap: 4px; }
+.wo-pick .wheel:not(.day) .wheel-col { flex: 0 1 4.4em; width: auto; min-width: 0; }
+.wo-pick .wheel:not(.day) .wheel-col.digit { flex-basis: 3.4em; min-width: 2.2em; }
 /* 勉強's 科目 on a wheel (the user's call, 2026-12-12): in its capsule the subject's colour as a dot and its name; on the
    wheel a wide row each, a long name cut short */
 .st-sub-pill { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
 .st-sub-pill > span:last-child { overflow: hidden; text-overflow: ellipsis; }
 .st-sub-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--lc); }
-.st-sub-pick .wheel-col { width: min(100%, 14em); }
-.st-sub-pick .wheel-item { display: block; padding: 0 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 20px; line-height: 40px; text-align: center; }
-/* ダイエットを始めた日 on wheels (the user's call, 2026-12-08), under its capsule: the year, the month and the day, as wide
-   as ルーティーン's day picker has them */
-#dt4StartPick .wheel { gap: 8px; }
-#dt4StartPick .wheel-col { width: 5.6em; }
-#dt4StartPick .wheel-col.months, #dt4StartPick .wheel-col.days { width: 4.2em; }
-/* its label level with the capsule (36px tall, not a field's 44px), はずす under them */
+.st-sub-pick .wheel-col { flex: 1 1 auto; }
+.st-sub-pick .wheel-item { display: block; padding: 0 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 54px; text-align: center; }
+/* ダイエットを始めた日 on wheels (the user's call, 2026-12-08), under its capsule (.wheel.day); its label level with the capsule (36px tall, not a field's 44px), はずす under them */
 #dt4StartForm > .flabel { padding-top: 6px; }
 @container (max-width: 19.5em) { #dt4StartForm > .flabel { padding-top: 0; } }
 /* 目標の期限 on the same wheels (the user's call, 2026-12-19), its label level with its capsule; 期限なしにする under them */
-#wtByPick .wheel { gap: 8px; }
-#wtByPick .wheel-col { width: 5.6em; }
-#wtByPick .wheel-col.months, #wtByPick .wheel-col.days { width: 4.2em; }
 #wtTargetForm > .flabel[for="wtByPill"] { padding-top: 6px; }
 @container (max-width: 19.5em) { #wtTargetForm > .flabel[for="wtByPill"] { padding-top: 0; } }
 .wt-by-acts { display: flex; margin-top: 8px; }
-.wo-wheel-unit { position: relative; padding: 0 4px; font-size: 17px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+.wo-wheel-unit { position: relative; padding: 0 4px; font-size: 17px; font-weight: 600; color: var(--fg); white-space: nowrap; }
 /* (.wo-balance: ⑩ 食事 − 運動, taken out 2026-12-17; the line kept hidden) */
 /* ⑧ the month's runs */
 .run-month .card-head { padding: 0; }
@@ -5728,7 +5729,7 @@ form.add .dt12-alt { grid-column: 1 / -1; margin-top: -4px; } /* (in 筋トレ's
 .dt13-quick-in .btn { flex: none; min-height: 44px; padding: 0 12px; }
 .dt13-quick-wheel { flex: 0 0 100%; padding: 2px 0 6px; }
 .dt13-quick-wheel .wheel { gap: 4px; }
-.dt13-quick-wheel .wheel-col { width: 3.4em; }
+.dt13-quick-wheel .wheel-col { width: 4.4em; }
 @media (max-width: 359px) { .dt13-quick-name { flex-basis: 100%; } }
 .dt13-wd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .dt13-wd-list li { display: grid; grid-template-columns: 1.4em minmax(0, 1fr) 3.2em auto; align-items: center; gap: 8px; font-size: var(--t-sub); }
@@ -6993,9 +6994,6 @@ dialog.ob::backdrop { background: rgba(0, 0, 0, .32); }
 .ob-acts { display: flex; flex-direction: column; gap: 10px; }
 .ob-acts .btn { width: 100%; }
 .ob-acts .link-btn { align-self: center; text-align: center; }
-.ob-by-pick .wheel { gap: 8px; }
-.ob-by-pick .wheel-col { width: 5.6em; }
-.ob-by-pick .wheel-col.months, .ob-by-pick .wheel-col.days { width: 4.2em; }
 .ob-place-now { margin: 0; }
 .ob-kind > span:not(.ob-tick) small { display: block; margin-top: 2px; font-size: var(--t-foot); line-height: 1.3; font-weight: 400; color: var(--muted); }
 .ob-plan { list-style: none; counter-reset: ob; display: grid; gap: 12px; margin: 0; padding: 0; }
@@ -9684,15 +9682,15 @@ dialog.ob-tour::backdrop { background: transparent; }
       </div>
       <div class="find-groups" id="findList"></div>
     </div>
-    <!-- another month, from the month's name on the calendar: the year and the month on wheels (the user's call: as a
-         calendar app they showed), 完了 alone on the bar going there; the sheet put away (pulled down, a tap above it, Esc)
+    <!-- another month, from the month's name on the calendar: 年月 on a wheel (the user's call: as a calendar app they
+         showed; the year and the month on one of their own each till 2026-12-27), 完了 alone on the bar going there; the sheet put away (pulled down, a tap above it, Esc)
          leaves it as it was (キャンセル on the bar's left, doing the same: taken out at the user's call, 2026-12-09; 今月に戻る
          under them, back to this month: taken out at the user's call, 2026-12-03; tools/REMOVED.md) -->
     <div class="sheet-view" id="monthView" hidden>
       <div class="card mp-wheels" id="mpWheels"></div>
     </div>
-    <!-- ルーティーン's day, from the day on its page: the year, the month and the day on wheels (the user's call, 2026-12-03:
-         「2026/12/03はドラムロール式にしてほしい」), 完了 on the bar going there and キャンセル leaving it as it was -->
+    <!-- a page's day, from the day on it: 年月 and 日（曜日） on two wheels (案B, the user's call, 2026-12-27; the year, the
+         month and the day on three since 2026-12-03: 「2026/12/03はドラムロール式にしてほしい」), 完了 on the bar going there -->
     <div class="sheet-view" id="dayPickView" hidden>
       <div class="card mp-wheels" id="dpWheels"></div>
     </div>
@@ -13149,7 +13147,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       pill.setAttribute("aria-expanded", String(open));
       if (!open) { if (!p.hidden) { p.hidden = true; p.replaceChildren(); delete p.dataset.v; } continue; }
       p.hidden = false;
-      if (p.dataset.v !== woWheelKey(k)) woDrawWheels(k, p);
+      if (p.dataset.v !== woWheelKey(k) || !p.firstChild) woDrawWheels(k, p); // (none in it: shut while one was still turning, its row taken after)
     }
   }
   function woDrawWheels(k, p) {
@@ -14527,7 +14525,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     pill.setAttribute("aria-expanded", String(stSubOpen));
     if (!stSubOpen) { if (!p.hidden) { p.hidden = true; p.replaceChildren(); delete p.dataset.v; } return; }
     p.hidden = false;
-    if (p.dataset.v === stSubKey()) return;
+    if (p.dataset.v === stSubKey() && p.firstChild) return; // (none in it: shut while it was still turning, its row taken after)
     const ids = ["", ...subs.map((s) => s.id)], names = ["なし", ...subs.map((s) => s.name)];
     const col = wheelCol(ids.map((_, i) => i), Math.max(0, ids.indexOf(stSubjectChoice)), { label: "科目", idBase: "stSubW", show: (i) => names[i], loop: false,
       onTake: (j) => stPickSubject(ids[j]) });
@@ -18479,51 +18477,96 @@ dialog.ob-tour::backdrop { background: transparent; }
   // going round as the iPhone's do (55 over 00, 23 over 0): the list five times over, the middle one read out, and put
   // back on it once a turn comes to rest. A flick turns one and it stops on the row in the band, which is the time; a row
   // pressed turns to it, the arrow keys a row at a time. Each a list for screen readers, the row picked read as chosen
-  const ROW_H = 40, LAPS = 5;
-  // one wheel: its rows (items), the one in the band to start with (start); onTake(j) as it comes to rest on another.
-  // One that goes round (loop) is its list five times over, the middle one read out, and put back on it once a turn
-  // comes to rest; one that doesn't (a year) stops at its ends. place() turns it to its row once it is laid out
-  function wheelCol(items, start, { label, idBase, show = String, loop = true, onTake, cls = "" }) {
-    const len = items.length, laps = loop ? LAPS : 1, mid = loop ? 2 * len : 0;
+  const ROW_H = 54, LAPS = 5; // (ROW_H: .wheel-item's height)
+  // one wheel: its rows (items), the one in the band to start with (start); onTake(j) as it comes to rest on another,
+  // onSee(j) as each passes the band on the way there. One that goes round (loop) is its list five times over, the middle
+  // one read out, and put back on it once a turn comes to rest; one that doesn't (a day, a subject) stops at its ends.
+  // place() turns it to its row once it is laid out; stop() takes the row in the band at once, before it has come to rest
+  // (完了 pressed while it turns)
+  function wheelCol(items, start, { label, idBase, show = String, loop = true, onTake, onSee, cls = "" }) {
+    const laps = loop ? LAPS : 1, mid = loop ? 2 * items.length : 0;
+    let len = items.length;
     const of = (i) => (loop ? ((i % len) + len) % len : clampTo(i, 0, len - 1));
     const col = el("div", { class: "wheel-col" + (cls ? " " + cls : ""), role: "listbox", tabindex: 0, "aria-label": label });
-    let at = start, pos = -1, chosen = null, rest = null;
+    let at = start, pos = -1, chosen = null, rest = null, going = -1; // going: the row it is on its own way to, else -1
+    const under = () => clampTo(Math.round(col.scrollTop / ROW_H), 0, len * laps - 1);
     const turnTo = (i, smooth) => col.scrollTo({ top: i * ROW_H, behavior: smooth && !reduceMotion.matches ? "smooth" : "auto" });
-    const take = (i) => { if (of(i) !== at) { at = of(i); onTake(at); } };
+    const take = (i) => { if (of(i) !== at) { at = of(i); onTake?.(at); } };
     const light = (i) => {
       if (i === pos) return;
       col.children[pos]?.classList.remove("on"); col.children[i]?.classList.add("on"); pos = i;
       const row = col.children[mid + of(i)];
       if (chosen !== row) { chosen?.setAttribute("aria-selected", "false"); row.setAttribute("aria-selected", "true"); chosen = row; col.setAttribute("aria-activedescendant", row.id); }
     };
+    // to a row by itself: that row lit at once, the ones it passes not
+    const go = (i, smooth) => { light(i); turnTo(i, smooth); going = under() === i ? -1 : i; };
     // back onto the middle lap, where it can go as far either way
     const recentre = () => { if (loop && (pos < mid || pos >= mid + len)) { const i = mid + of(pos); col.scrollTop = i * ROW_H; light(i); } };
-    for (let lap = 0; lap < laps; lap++) items.forEach((x, j) => {
+    const settle = () => {
+      clearTimeout(rest); rest = null;
+      if (going >= 0) { const i = going; going = -1; if (under() !== i) turnTo(i, false); }
+      take(pos); recentre();
+    };
+    const draw = () => { for (let lap = 0; lap < laps; lap++) items.forEach((x, j) => {
       const i = lap * len + j;
       col.append(el("div", { class: "wheel-item", ...(lap === (loop ? 2 : 0) ? { role: "option", id: `${idBase}-${x}`, "aria-selected": "false" } : { "aria-hidden": "true" }),
-        onclick: () => { turnTo(i, true); light(i); take(i); } }, show(x)));
-    });
+        onclick: () => { go(i, true); take(i); } }, show(x)));
+    }); };
+    draw();
     col.addEventListener("scroll", () => {
-      const i = clampTo(Math.round(col.scrollTop / ROW_H), 0, len * laps - 1);
-      light(i);
-      clearTimeout(rest); rest = setTimeout(() => { take(i); recentre(); }, 120); // once it comes to rest
+      const i = under();
+      if (going < 0 && i !== pos) { light(i); onSee?.(of(i)); }
+      clearTimeout(rest); rest = setTimeout(settle, 120); // once it comes to rest
     }, { passive: true });
+    for (const type of ["touchstart", "wheel"]) col.addEventListener(type, () => { going = -1; }, { passive: true }); // (taken hold of on its way: the person's turn from there)
     col.addEventListener("keydown", (ev) => {
       const by = { ArrowUp: -1, ArrowDown: 1, PageUp: -5, PageDown: 5 }[ev.key];
       if (by === undefined && ev.key !== "Home" && ev.key !== "End") return;
       ev.preventDefault();
       const i = ev.key === "Home" ? mid : ev.key === "End" ? mid + len - 1 : clampTo(pos + by, 0, len * laps - 1);
-      turnTo(i, false); light(i); take(i); recentre();
+      go(i, false); take(i); recentre();
     });
-    col.place = () => { const i = mid + at; turnTo(i, false); light(i); };
-    // turned to its row j from outside (ルーティーン's day picker putting a day back), smoothly from the middle lap, without
-    // taking it as a turn of its own
-    col.turn = (j) => {
-      if (j === at && pos === mid + j) return;
-      if (loop && (pos < mid || pos >= mid + len)) col.scrollTop = (mid + of(pos)) * ROW_H;
-      at = j; const i = mid + j; turnTo(i, true); light(i);
-    };
+    col.place = () => go(mid + at, false);
+    col.stop = () => { if (rest !== null) settle(); };
+    // turned to its row j from outside (年月 following the day), without taking it as a turn of its own
+    col.turn = (j, smooth) => { at = j; if (pos !== mid + j) go(mid + j, smooth); };
+    // other rows in place of its own (one that doesn't go round), at the row j
+    col.fill = (list, j) => { items = list; len = list.length; at = j; pos = -1; chosen = null; col.replaceChildren(); draw(); go(j, false); };
     return col;
+  }
+  // a day on two wheels: 年月, and 日（曜日） going on from a month to the next, the 年月 following it (案B, the user's call,
+  // 2026-12-27: 「案bで」; the year, the month and the day on one each before, a day there isn't put back to one there is).
+  // from–to the days there are, none past them; 年月 turned keeps the day of the month (its last, when it hasn't that one).
+  // onTake(day) as one comes to rest on another day; box the two in their band, place() once laid out, now() the day in the
+  // band (one still turning stopped there). The days are a year either side of the month, drawn again round another as
+  // half of that is gone through (at rest, no finger on it), for a phone not to hold thirty years of them
+  function dayWheels({ day, from, to, label, idBase, onTake }) {
+    const yms = [];
+    for (let ym = monthOf(from); ym <= monthOf(to); ym = addMonths(ym, 1)) yms.push(ym);
+    let list = [], mid = yms.indexOf(monthOf(day)), held = false;
+    const ymAt = (d) => yms.indexOf(monthOf(d));
+    const daysRound = (m) => {
+      const a = yms[Math.max(0, m - 12)] + "-01", z = yms[Math.min(yms.length - 1, m + 12)], out = [];
+      for (let d = a < from ? from : a; monthOf(d) <= z && d <= to; d = addDays(d, 1)) out.push(d);
+      return out;
+    };
+    const redraw = () => { mid = ymAt(day); list = daysRound(mid); days.fill(list, list.indexOf(day)); };
+    const see = (j) => { day = list[j]; months.turn(ymAt(day), true); };
+    const months = wheelCol(yms, mid, { label: "年月", idBase: idBase + "YM", loop: false, cls: "ym", show: (ym) => fmtMonth(ym),
+      onTake: (j) => {
+        const ym = yms[j], d = `${ym}-${pad(Math.min(Number(day.slice(8)), daysInMonth(ym)))}`;
+        day = d < from ? from : d > to ? to : d;
+        if (Math.abs(j - mid) >= 6) redraw(); else days.turn(list.indexOf(day), false);
+        onTake?.(day);
+      } });
+    list = daysRound(mid);
+    const days = wheelCol(list, list.indexOf(day), { label: "日", idBase: idBase + "D", loop: false, onSee: see,
+      show: (d) => { const w = parseYmd(d).getDay(); return [`${Number(d.slice(8))}日`, el("span", { class: w === 0 ? "sun" : w === 6 ? "sat" : null }, `（${WD[w]}）`)]; },
+      onTake: (j) => { see(j); if (!held && Math.abs(ymAt(day) - mid) >= 6) redraw(); onTake?.(day); } });
+    days.addEventListener("touchstart", () => { held = true; }, { passive: true });
+    for (const type of ["touchend", "touchcancel"]) days.addEventListener(type, () => { held = false; }, { passive: true });
+    return { box: el("div", { class: "wheel day", role: "group", "aria-label": label }, el("div", { class: "wheel-band" }), months, days),
+      place: () => { months.place(); days.place(); }, now: () => { months.stop(); days.stop(); return day; } };
   }
   function drawWheels(f, p, k) {
     const v = $(f + k).value || $(f + "Time").value || nextHour(), [h0, m0] = v.split(":").map(Number);
@@ -18532,7 +18575,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const write = () => putWhen(f, k, `${pad(lists[0][at[0]])}:${pad(lists[1][at[1]])}`);
     const cols = lists.map((items, c) => wheelCol(items, at[c], { label: `${WHEN_NAMES[k]}の${c ? "分" : "時"}`, idBase: `${f}${k}${c}`, show: c ? pad : String,
       onTake: (j) => { at[c] = j; write(); } }));
-    p.replaceChildren(el("div", { class: "wheel", role: "group", "aria-label": WHEN_NAMES[k] },
+    p.replaceChildren(el("div", { class: "wheel time", role: "group", "aria-label": WHEN_NAMES[k] },
       el("div", { class: "wheel-band" }), cols[0], el("span", { class: "wheel-sep", "aria-hidden": "true" }, ":"), cols[1]));
     for (const col of cols) col.place(); // laid out by now (the box is shown), so each stops on its row
   }
@@ -18729,7 +18772,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // call, 2026-12-02, tools/REMOVED.md)
   let monthPick = false; // the sheet holds the month picker, opened from the month's name
   let dayPick = false; // the sheet holds the day picker, opened from the day on ルーティーン's page, 日記's, ダイエット's or 勉強's (2026-12-03)
-  let pickYMD = null, dpCols = null; // its [year, month, day] in the wheels' band, and its three wheels
+  let dpWheel = null; // its two wheels (dayWheels), the day in their band now()
   let todoNew = false; // the sheet holds a new ToDo's form, opened from the ＋ beside ToDo's title
   let alarmFor = null; // the sheet holds a plan's 通知アラーム, over its form: "plan" (a new one) or "ed" (one being changed)
   let todoAdded = false; // a ToDo has been added from it since it opened, so its キャンセル reads 閉じる
@@ -18796,7 +18839,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     sheetEl.style.transform = "";
     commitChartText(); // a cell's unsaved text goes in before the chart lets go
     dropKeptDue();
-    alarmFor = null; tdPanel = null; calPanel = null; $("dayShareBox").hidden = true; noteFor = null; stepsAll = false; $("mNote").hidden = true; gridEdit = false; memoFor = null; $("planView").classList.remove("memo-open"); $("editView").classList.remove("memo-open"); editingId = null; settingsFrom = null; goalNew = false; planNew = false; planFromDay = false; planFromTodo = false; monthPick = false; dayPick = false; dpCols = null; findOpen = false; dayFromFind = false; todoNew = false; todoAdded = false; todoNewIds = []; todoFromDay = false; recEdit = null; recShown = null; recFromDay = false; mandalaGoal = null; mPath = []; mEditGoal = null; chartFromDay = false; mOverview = false; mWholeFrom = []; mSwap = null; menuFor = null; $("mMenu").hidden = true;
+    alarmFor = null; tdPanel = null; calPanel = null; $("dayShareBox").hidden = true; noteFor = null; stepsAll = false; $("mNote").hidden = true; gridEdit = false; memoFor = null; $("planView").classList.remove("memo-open"); $("editView").classList.remove("memo-open"); editingId = null; settingsFrom = null; goalNew = false; planNew = false; planFromDay = false; planFromTodo = false; monthPick = false; dayPick = false; dpWheel = null; findOpen = false; dayFromFind = false; todoNew = false; todoAdded = false; todoNewIds = []; todoFromDay = false; recEdit = null; recShown = null; recFromDay = false; mandalaGoal = null; mPath = []; mEditGoal = null; chartFromDay = false; mOverview = false; mWholeFrom = []; mSwap = null; menuFor = null; $("mMenu").hidden = true;
     disarmDelete(); disarmGoalDelete(); disarmRecDelete(); syncSheetHead();
   }
   // a grey day of the month before or after opens its sheet too, without turning the month (the user's call)
@@ -18996,85 +19039,59 @@ dialog.ob-tour::backdrop { background: transparent; }
   $("findClear").addEventListener("click", () => { $("findText").value = ""; $("findClear").hidden = true; renderFind(); $("findText").focus(); });
   $("dayAdd").addEventListener("click", openPlanFromDay);
   $("dayTodoAdd").addEventListener("click", openNewTodoFromDay);
-  // the month picker: the year and the month on wheels (the user's call: as a calendar app they showed), starting at the
+  // the month picker: 年月 on a wheel (the user's call: as a calendar app they showed; as 案B's since 2026-12-27, the user's
+  // call: 「つみかさねアプリのドラムロールを全てこのB案の形式に合わせて」, the year and the month one each before), starting at the
   // month on show; 完了 goes there (in 週 and 日, to its 1st, or today in this month), the sheet put away (pulled down, a
   // tap above it, Esc) leaves the calendar as it was (キャンセル on its bar, doing the same: taken out at the user's call,
   // 2026-12-09; 今月に戻る, back to today: taken out at the user's call, 2026-12-03; tools/REMOVED.md). The years run thirty
   // either side of this one (and as far as the month on show, should it be further)
   // 家計簿's month too, over まとめ and バイト (the user's call, 2026-12-14, its 前月 and 翌月 taken out): 完了 goes there
-  let pickYM = null, monthPickFor = "cal"; // [year, month] in the wheels' band; whose month it is ("cal" or "money")
+  let pickYM = null, monthPickFor = "cal"; // the month in the wheel's band (now(): the wheel still turning stopped there); whose it is ("cal" or "money")
   function openMonthPicker(byKey, forWhat = "cal") {
     if (sheetEl.open) return;
     resetSheet();
     monthPick = true; monthPickFor = forWhat;
-    const [y0, m0] = (forWhat === "money" ? viewMonth : calMonth).split("-").map(Number), now = Number(todayKey.slice(0, 4));
-    const years = Array.from({ length: Math.max(now + 30, y0) - Math.min(now - 30, y0) + 1 }, (_, i) => Math.min(now - 30, y0) + i);
-    const months = Array.from({ length: 12 }, (_, i) => i + 1);
-    pickYM = [y0, m0];
+    const ym0 = forWhat === "money" ? viewMonth : calMonth, y0 = Number(ym0.slice(0, 4)), now = Number(todayKey.slice(0, 4)), yms = [];
+    for (let y = Math.min(now - 30, y0); y <= Math.max(now + 30, y0); y++) for (let m = 1; m <= 12; m++) yms.push(`${y}-${pad(m)}`);
+    let ym = ym0;
     // (その6 ② the month in the band summed up under the wheels as they turned: taken out at the user's call, 2026-12-02,
     // tools/REMOVED.md; the month in the band still kept, for 完了. その8's この月を印刷・PDFにする, which printed it: taken
     // out too, 2026-12-02)
-    const cols = [wheelCol(years, years.indexOf(y0), { label: "年", idBase: "mpY", show: (y) => `${y}年`, loop: false, onTake: (j) => { pickYM[0] = years[j]; } }),
-      wheelCol(months, m0 - 1, { label: "月", idBase: "mpM", show: (m) => `${m}月`, cls: "months", onTake: (j) => { pickYM[1] = months[j]; } })];
-    setChildren($("mpWheels"), el("div", { class: "wheel", role: "group", "aria-label": "年と月" }, el("div", { class: "wheel-band" }), cols));
+    const col = wheelCol(yms, yms.indexOf(ym0), { label: "年月", idBase: "mpYM", show: (x) => fmtMonth(x), loop: false, cls: "ym", onTake: (j) => { ym = yms[j]; } });
+    pickYM = () => { col.stop(); return ym; };
+    setChildren($("mpWheels"), el("div", { class: "wheel", role: "group", "aria-label": "年月" }, el("div", { class: "wheel-band" }), col));
     syncSheetHead();
     presentSheet(byKey, forWhat === "money" ? "moneymonth" : "month");
-    for (const col of cols) col.place(); // laid out by now (the sheet is open), so each stops on its row
+    col.place(); // laid out by now (the sheet is open), so it stops on its row
   }
   // 完了: the calendar (or 家計簿) at the month in the band
   function pickMonth() {
     if (!pickYM) return;
-    const ym = `${pickYM[0]}-${pad(pickYM[1])}`;
+    const ym = pickYM();
     if (monthPickFor === "money") { if (ym !== viewMonth) setMoneyMonth(ym); return; }
     if (calView === "month") { calMonth = ym; renderCalendar(); } else setCalDay(ym === monthOf(todayKey) ? todayKey : ym + "-01");
   }
   $("calMonthBtn").addEventListener("click", (ev) => openMonthPicker(ev.detail === 0));
-  // ルーティーン's day picker (the user's call, 2026-12-03: 「2026/12/03はドラムロール式にしてほしい」): the year, the month and
-  // the day on wheels, as the month picker's, starting at the day on show; 完了 goes there, the sheet put away leaves the
-  // page as it was (キャンセル on its bar did the same: taken out at the user's call, 2026-12-16, tools/REMOVED.md). No day past today, as before (a record made there counted nowhere): a turn that comes to
-  // rest past today goes back to today, and on a day its month hasn't (2月30日) back to the month's last, as iPhone's
-  // wheels do; those days (and the months past this one) paler. The years run thirty back from this one (and as far as
-  // the day on show, should it be further)
-  // the day the wheels can stop on for a year, a month and a day: the month's last at most, today at most
-  function dpDay(y, m, d) {
-    const ym = `${y}-${pad(m)}`, s = `${ym}-${pad(Math.min(d, daysInMonth(ym)))}`;
-    return s > todayKey ? todayKey : s;
-  }
-  // the months past this one, and the days past today or past the month's last, paler
-  function dpPale() {
-    if (!dpCols || !pickYMD) return;
-    const [y, m] = pickYMD, [ty, tm, td] = todayKey.split("-").map(Number), last = daysInMonth(`${y}-${pad(m)}`);
-    [...dpCols[1].children].forEach((it, i) => it.classList.toggle("off", y === ty && (i % 12) + 1 > tm));
-    [...dpCols[2].children].forEach((it, i) => { const d = (i % 31) + 1; it.classList.toggle("off", d > last || (y === ty && (m > tm || (m === tm && d > td)))); });
-  }
+  // the pages' day picker (the user's call, 2026-12-03, for ルーティーン: 「2026/12/03はドラムロール式にしてほしい」; 日記's,
+  // ダイエット's and 勉強's too): 年月 and 日（曜日） on two wheels (案B, the user's call, 2026-12-27: 「案bで」, to 「このドラムロール
+  // 使いずらいからさ」; the year, the month and the day on three before), starting at the day on show; 完了 goes there, the
+  // sheet put away leaves the page as it was (キャンセル on its bar did the same: taken out at the user's call, 2026-12-16,
+  // tools/REMOVED.md). No day past today, as before (a record made there counted nowhere): the wheels end at it. They go
+  // thirty years back from this one (and as far as the day on show, should it be further)
+  const dpFrom = (day) => `${Math.min(Number(todayKey.slice(0, 4)) - 30, Number(day.slice(0, 4)))}-01-01`;
   function openDayPicker(byKey) {
     if (sheetEl.open) return;
     resetSheet();
     dayPick = true;
-    const [y0, m0, d0] = viewDate.split("-").map(Number), now = Number(todayKey.slice(0, 4)), from = Math.min(now - 30, y0);
-    const years = Array.from({ length: now - from + 1 }, (_, i) => from + i);
-    const months = Array.from({ length: 12 }, (_, i) => i + 1), days = Array.from({ length: 31 }, (_, i) => i + 1);
-    pickYMD = [y0, m0, d0];
-    // a wheel come to rest: the day it makes, put back to one it can be (turning back the wheels that moved)
-    const settle = () => {
-      const [y, m, d] = pickYMD, [y1, m1, d1] = dpDay(y, m, d).split("-").map(Number);
-      pickYMD = [y1, m1, d1];
-      if (y1 !== y) cols[0].turn(years.indexOf(y1));
-      if (m1 !== m) cols[1].turn(m1 - 1);
-      if (d1 !== d) cols[2].turn(d1 - 1);
-      dpPale();
-    };
-    const cols = dpCols = [wheelCol(years, years.indexOf(y0), { label: "年", idBase: "dpY", show: (y) => `${y}年`, loop: false, onTake: (j) => { pickYMD[0] = years[j]; settle(); } }),
-      wheelCol(months, m0 - 1, { label: "月", idBase: "dpM", show: (m) => `${m}月`, cls: "months", onTake: (j) => { pickYMD[1] = months[j]; settle(); } }),
-      wheelCol(days, d0 - 1, { label: "日", idBase: "dpD", show: (d) => `${d}日`, cls: "days", onTake: (j) => { pickYMD[2] = days[j]; settle(); } })];
-    setChildren($("dpWheels"), el("div", { class: "wheel", role: "group", "aria-label": "日付" }, el("div", { class: "wheel-band" }), cols));
-    dpPale();
+    const day = viewDate > todayKey ? todayKey : viewDate;
+    dpWheel = dayWheels({ day, from: dpFrom(day), to: todayKey, label: "日付", idBase: "dp" });
+    setChildren($("dpWheels"), dpWheel.box);
     syncSheetHead();
     presentSheet(byKey, "dayp");
-    for (const col of cols) col.place(); // laid out by now (the sheet is open), so each stops on its row
+    dpWheel.place(); // laid out by now (the sheet is open), so each stops on its row
   }
   // 完了: the page (ルーティーン, 日記, ダイエット or 勉強) at the day in the band
-  function pickDay() { if (pickYMD) setViewDate(dpDay(...pickYMD)); }
+  function pickDay() { if (dpWheel) setViewDate(dpWheel.now()); }
   // (the month picker's 今月に戻る, today's month at a press: taken out at the user's call, 2026-12-03, tools/REMOVED.md)
   // the settings open in the same sheet: the calendar's labels from its gear or from a day's sheet, 勉強's subjects and
   // きょう's tiles from their own gears
@@ -25128,7 +25145,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月27日 1:01"; // f7e91de8 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月27日 1:38"; // 1d02ea05 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -51621,9 +51638,8 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   // ダイエットを始めた日 on wheels (the user's call, 2026-12-08: 「ダイエットを始めた日の日にち設定ボタンをドラムロール式にして」):
   // in place of its field, a grey capsule saying the day as the pages' day buttons do (2026/11/01; 未設定 till one is set),
-  // that opens the year, the month and the day on wheels under its row and closes them at another press. The wheels as ルーティーン's day picker has them: no day past
-  // today (one that comes to rest past it goes back to today, 2月30日 to the month's last, those days paler). A turn that
-  // comes to rest puts the day in the field (hidden, still the setting's: saved at its change, as before); with none set
+  // that opens 年月 and 日（曜日） on two wheels (dayWheels, 2026-12-27; the year, the month and the day before) under its row
+  // and closes them at another press, as the pages' day picker has them: no day past today. A turn that comes to rest puts the day in the field (hidden, still the setting's: saved at its change, as before); with none set
   // they start at the day it is counted from (the first weight's, else today), nothing set by opening them. (はずす under
   // the capsule while they were open, taking the day away: taken out at the user's call, 2026-12-17, tools/REMOVED.md)
   let dt4StartOpen = false;
@@ -51634,37 +51650,18 @@ dialog.ob-tour::backdrop { background: transparent; }
     pill.setAttribute("aria-expanded", String(dt4StartOpen));
     if (!dt4StartOpen) { if (!p.hidden) { p.hidden = true; p.replaceChildren(); delete p.dataset.v; } return; }
     p.hidden = false;
-    if (p.dataset.v !== v) drawDt4StartWheels(p);
+    if (p.dataset.v !== v || !p.firstChild) drawDt4StartWheels(p); // (none in it: shut while one was still turning, its row taken after)
   }
   function drawDt4StartWheels(p) {
-    const f = $("dt4Start"), v = f.value || sortedWeights()[0]?.id || todayKey, [y0, m0, d0] = (v > todayKey ? todayKey : v).split("-").map(Number);
-    const now = Number(todayKey.slice(0, 4)), from = Math.min(now - 30, y0);
-    const years = Array.from({ length: now - from + 1 }, (_, i) => from + i), months = Array.from({ length: 12 }, (_, i) => i + 1), days = Array.from({ length: 31 }, (_, i) => i + 1);
-    const at = [y0, m0, d0];
-    // the months past this one, and the days past today or past the month's last, paler (as dpPale)
-    const pale = () => {
-      const [y, m] = at, [ty, tm, td] = todayKey.split("-").map(Number), last = daysInMonth(`${y}-${pad(m)}`);
-      [...cols[1].children].forEach((it, i) => it.classList.toggle("off", y === ty && (i % 12) + 1 > tm));
-      [...cols[2].children].forEach((it, i) => { const d = (i % 31) + 1; it.classList.toggle("off", d > last || (y === ty && (m > tm || (m === tm && d > td)))); });
-    };
-    // a wheel come to rest: the day it makes, put back to one it can be (turning back the wheels that moved), in the field
-    const settle = () => {
-      const [y, m, d] = at, day = dpDay(y, m, d), [y1, m1, d1] = day.split("-").map(Number);
-      at.splice(0, 3, y1, m1, d1);
-      if (y1 !== y) cols[0].turn(years.indexOf(y1));
-      if (m1 !== m) cols[1].turn(m1 - 1);
-      if (d1 !== d) cols[2].turn(d1 - 1);
-      pale();
-      p.dataset.v = day; // (its own turn: not drawn again for it)
-      if (f.value !== day) { f.value = day; f.dispatchEvent(new Event("change", { bubbles: true })); }
-    };
-    const cols = [wheelCol(years, years.indexOf(y0), { label: "年", idBase: "dt4StartY", show: (y) => `${y}年`, loop: false, onTake: (j) => { at[0] = years[j]; settle(); } }),
-      wheelCol(months, m0 - 1, { label: "月", idBase: "dt4StartM", show: (m) => `${m}月`, cls: "months", onTake: (j) => { at[1] = months[j]; settle(); } }),
-      wheelCol(days, d0 - 1, { label: "日", idBase: "dt4StartD", show: (d) => `${d}日`, cls: "days", onTake: (j) => { at[2] = days[j]; settle(); } })];
+    const f = $("dt4Start"), v = f.value || sortedWeights()[0]?.id || todayKey, day0 = v > todayKey ? todayKey : v;
+    const w = dayWheels({ day: day0, from: dpFrom(day0), to: todayKey, label: "ダイエットを始めた日", idBase: "dt4Start",
+      onTake: (day) => {
+        p.dataset.v = day; // (its own turn: not drawn again for it)
+        if (f.value !== day) { f.value = day; f.dispatchEvent(new Event("change", { bubbles: true })); }
+      } });
     p.dataset.v = f.value;
-    p.replaceChildren(el("div", { class: "wheel", role: "group", "aria-label": "ダイエットを始めた日" }, el("div", { class: "wheel-band" }), cols));
-    pale();
-    for (const col of cols) col.place(); // laid out by now (the box is shown), so each stops on its row
+    p.replaceChildren(w.box);
+    w.place(); // laid out by now (the box is shown), so each stops on its row
   }
   $("dt4StartPill").addEventListener("click", () => {
     dt4StartOpen = !dt4StartOpen; syncDt4StartPill();
@@ -51679,9 +51676,9 @@ dialog.ob-tour::backdrop { background: transparent; }
   });
 
   // 目標の期限 on wheels (the user's call, 2026-12-19: the pending 修正案 145), as ダイエットを始めた日's: in place of its
-  // field, a grey capsule saying the day (2027/03/31; 未設定 till one is set) that opens the year, the month and the day on
-  // wheels under its row and shuts them at another press. Any day, as the field took (this year's to ten years on, and the
-  // one set if earlier); 2月30日 goes to the month's last, those days paler. A turn that comes to rest puts the day in the
+  // field, a grey capsule saying the day (2027/03/31; 未設定 till one is set) that opens 年月 and 日（曜日） on two wheels
+  // (dayWheels, 2026-12-27; the year, the month and the day before) under its row and shuts them at another press. Any
+  // day, as the field took (this year's to ten years on, and the one set if earlier). A turn that comes to rest puts the day in the
   // field (hidden, still the setting's: saved at its change, as before); with none set they start at today, nothing set by
   // opening them. 期限なしにする under them while one is set (the field could be emptied before). Open or shut kept on the
   // capsule's aria-expanded
@@ -51691,31 +51688,24 @@ dialog.ob-tour::backdrop { background: transparent; }
     pill.setAttribute("aria-label", `目標の期限、${words}`);
     if (pill.getAttribute("aria-expanded") !== "true") { if (!p.hidden) { p.hidden = true; p.replaceChildren(); delete p.dataset.v; } return; }
     p.hidden = false;
-    if (p.dataset.v !== v) drawWtByWheels(p);
+    if (p.dataset.v !== v || !p.firstChild) drawWtByWheels(p); // (as ダイエットを始めた日's)
     const clear = p.querySelector(".wt-by-clear");
     if (clear) clear.hidden = !v;
   }
   function wtByShut() { $("wtByPill").setAttribute("aria-expanded", "false"); syncWtByPill(); }
+  // the day its wheels start at, and the days there are (はじめての設定's 目標の期限 too)
+  function goalByDays(v) {
+    const day = isDay(v) ? v : todayKey, y = Number(day.slice(0, 4)), now = Number(todayKey.slice(0, 4));
+    return { day, from: `${Math.min(now, y)}-01-01`, to: `${Math.max(now + 10, y)}-12-31` };
+  }
   function drawWtByWheels(p) {
-    const f = $("wtBy"), v = isDay(f.value) ? f.value : todayKey, [y0, m0, d0] = v.split("-").map(Number);
-    const now = Number(todayKey.slice(0, 4)), from = Math.min(now, y0), to = Math.max(now + 10, y0);
-    const years = Array.from({ length: to - from + 1 }, (_, i) => from + i), months = Array.from({ length: 12 }, (_, i) => i + 1), days = Array.from({ length: 31 }, (_, i) => i + 1);
-    const at = [y0, m0, d0];
-    // the days past the month's last, paler
-    const pale = () => { const last = daysInMonth(`${at[0]}-${pad(at[1])}`); [...cols[2].children].forEach((it, i) => it.classList.toggle("off", (i % 31) + 1 > last)); };
-    // a wheel come to rest: the day it makes (2月30日 back to the month's last, its wheel turned back), in the field
-    const settle = () => {
-      const [y, m, d] = at, d1 = Math.min(d, daysInMonth(`${y}-${pad(m)}`)), day = `${y}-${pad(m)}-${pad(d1)}`;
-      at[2] = d1;
-      if (d1 !== d) cols[2].turn(d1 - 1);
-      pale();
-      p.dataset.v = day; // (its own turn: not drawn again for it)
-      if (f.value !== day) { f.value = day; f.dispatchEvent(new Event("change", { bubbles: true })); }
-      clear.hidden = false;
-    };
-    const cols = [wheelCol(years, years.indexOf(y0), { label: "年", idBase: "wtByY", show: (y) => `${y}年`, loop: false, onTake: (j) => { at[0] = years[j]; settle(); } }),
-      wheelCol(months, m0 - 1, { label: "月", idBase: "wtByM", show: (m) => `${m}月`, cls: "months", onTake: (j) => { at[1] = months[j]; settle(); } }),
-      wheelCol(days, d0 - 1, { label: "日", idBase: "wtByD", show: (d) => `${d}日`, cls: "days", onTake: (j) => { at[2] = days[j]; settle(); } })];
+    const f = $("wtBy");
+    const w = dayWheels({ ...goalByDays(f.value), label: "目標の期限", idBase: "wtBy",
+      onTake: (day) => {
+        p.dataset.v = day; // (its own turn: not drawn again for it)
+        if (f.value !== day) { f.value = day; f.dispatchEvent(new Event("change", { bubbles: true })); }
+        clear.hidden = false;
+      } });
     // (shut first, then the day taken away: the wheels not drawn again for the empty field, as the page draws itself again,
     // so no wheel taken off at once has a late turn to give)
     const clear = el("button", { type: "button", class: "btn tint wt-by-clear", onclick: () => {
@@ -51725,9 +51715,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     } }, "期限なしにする");
     clear.hidden = !f.value;
     p.dataset.v = f.value;
-    p.replaceChildren(el("div", { class: "wheel", role: "group", "aria-label": "目標の期限" }, el("div", { class: "wheel-band" }), cols), el("div", { class: "wt-by-acts" }, clear));
-    pale();
-    for (const col of cols) col.place(); // laid out by now (the box is shown), so each stops on its row
+    p.replaceChildren(w.box, el("div", { class: "wt-by-acts" }, clear));
+    w.place(); // laid out by now (the box is shown), so each stops on its row
   }
   $("wtByPill").addEventListener("click", () => {
     const pill = $("wtByPill"), open = pill.getAttribute("aria-expanded") !== "true";
@@ -60962,8 +60951,8 @@ dialog.ob-tour::backdrop { background: transparent; }
       recRow("摂取カロリーの目安", el("input", { type: "number", id: "obKcal", value: num(settings.get("kcalGoal")?.target) > 0 ? settings.get("kcalGoal").target : "", min: 500, max: 9999, step: 1, inputmode: "numeric" }), { unit: "kcal", long: true })));
     obByDraw();
   }
-  // 目標の期限's capsule and, open, its year, month and day on wheels (drawWtByWheels's way: a turn come to rest is the day;
-  // 2月30日 goes back to the month's last; 期限なしにする while one is set)
+  // 目標の期限's capsule and, open, its 年月 and 日（曜日） on two wheels (drawWtByWheels's way: a turn come to rest is the day;
+  // 期限なしにする while one is set)
   function obByDraw() {
     const f = $("obBy"), pill = $("obByPill"), p = $("obByPick"), words = f.value ? f.value.replaceAll("-", "/") : "未設定";
     pill.textContent = words;
@@ -60972,27 +60961,11 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (!open) { p.hidden = true; p.replaceChildren(); return; }
     if (!p.hidden && p.children.length) { const c = p.querySelector(".wt-by-clear"); if (c) c.hidden = !f.value; return; } // (its own turn: not drawn again for it)
     p.hidden = false;
-    const v = isDay(f.value) ? f.value : todayKey, [y0, m0, d0] = v.split("-").map(Number);
-    const now = Number(todayKey.slice(0, 4)), from = Math.min(now, y0), to = Math.max(now + 10, y0);
-    const years = Array.from({ length: to - from + 1 }, (_, i) => from + i), months = Array.from({ length: 12 }, (_, i) => i + 1), days = Array.from({ length: 31 }, (_, i) => i + 1);
-    const at = [y0, m0, d0];
-    const pale = () => { const last = daysInMonth(`${at[0]}-${pad(at[1])}`); [...cols[2].children].forEach((it, i) => it.classList.toggle("off", (i % 31) + 1 > last)); };
-    const settle = () => {
-      const [y, m, d] = at, d1 = Math.min(d, daysInMonth(`${y}-${pad(m)}`));
-      at[2] = d1;
-      if (d1 !== d) cols[2].turn(d1 - 1);
-      pale();
-      f.value = `${y}-${pad(m)}-${pad(d1)}`;
-      obByDraw();
-    };
-    const cols = [wheelCol(years, years.indexOf(y0), { label: "年", idBase: "obByY", show: (y) => `${y}年`, loop: false, onTake: (j) => { at[0] = years[j]; settle(); } }),
-      wheelCol(months, m0 - 1, { label: "月", idBase: "obByM", show: (m) => `${m}月`, cls: "months", onTake: (j) => { at[1] = months[j]; settle(); } }),
-      wheelCol(days, d0 - 1, { label: "日", idBase: "obByD", show: (d) => `${d}日`, cls: "days", onTake: (j) => { at[2] = days[j]; settle(); } })];
+    const w = dayWheels({ ...goalByDays(f.value), label: "目標の期限", idBase: "obBy", onTake: (day) => { f.value = day; obByDraw(); } });
     const clear = el("button", { type: "button", class: "btn tint wt-by-clear", id: "obByClear", onclick: () => { f.value = ""; pill.setAttribute("aria-expanded", "false"); obByDraw(); pill.focus(); } }, "期限なしにする");
     clear.hidden = !f.value;
-    p.replaceChildren(el("div", { class: "wheel", role: "group", "aria-label": "目標の期限" }, el("div", { class: "wheel-band" }), cols), el("div", { class: "wt-by-acts" }, clear));
-    pale();
-    for (const col of cols) col.place(); // (laid out by now, so each stops on its row)
+    p.replaceChildren(w.box, el("div", { class: "wt-by-acts" }, clear));
+    w.place(); // (laid out by now, so each stops on its row)
   }
   async function obSaveBodyGoal() {
     const kg = obNumOf("obGoalKg", 20, 300), kcal = obNumOf("obKcal", 500, 9999), fat = obNumOf("obFatGoal", 1, 70), by = $("obBy").value;

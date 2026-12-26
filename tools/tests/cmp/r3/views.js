@@ -123,7 +123,7 @@ const ok = (c, m, x) => { if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') +
   ok((await st()).title === await p.evaluate(() => { const d = new Date(); return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日(${'日月火水木金土'[d.getDay()]})`; }), 'the tab again: today', (await st()).title);
   // the month picker in 日: December → its 1st
   await p.tap('#calMonthBtn'); await p.waitForTimeout(500);
-  await p.evaluate(() => { mpWheels.querySelectorAll('.wheel-col')[1].scrollTop += 40; }); await p.waitForTimeout(500); // (11月 → 12月 on the wheel)
+  await p.evaluate(() => { const c = mpWheels.querySelectorAll('.wheel-col'); c[c.length - 1].scrollTop += c[0].querySelector('.wheel-item').offsetHeight; }); await p.waitForTimeout(500); // (11月 → 12月 on the wheel, a row down: the month's own, or 年月's since 2026-12-27)
   await p.tap('#sheetDone'); await p.waitForTimeout(600);
   ok((await st()).title === '2026年12月1日(火)', 'a month picked in 日: its 1st', (await st()).title);
   // swipe right in 日: the day before

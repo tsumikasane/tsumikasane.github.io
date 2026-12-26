@@ -59,7 +59,7 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
   ok(a.label === "月を選ぶ" && (await named(p, "月を選ぶ")) === 1, "2. a screen reader still names the sheet 月を選ぶ", { label: a.label, named: await named(p, "月を選ぶ") });
   await p.screenshot({ path: out + "/picker-393.png" });
   // 3. turned to 2027年3月: still nothing between them; 完了 goes there
-  await p.click("#mpY-2027"); await wait(p, 500); await p.click("#mpM-3"); await wait(p, 600);
+  await p.click("#mpYM-2027-03"); await wait(p, 600);
   a = await bar(p);
   ok(bare(a), "3. turned to 2027年3月: still 完了 alone on the bar", a);
   await p.click("#sheetDone"); await wait(p, 800);
@@ -67,7 +67,7 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
   // 4. a tap above it leaves it as it was (キャンセル, which did the same: taken out, 2026-12-09)
   a = await openPicker(p);
   ok(bare(a), "4. opened again: 完了 alone on the bar", a);
-  await p.click("#mpM-8"); await wait(p, 600);
+  await p.click("#mpYM-2027-08"); await wait(p, 600);
   await p.mouse.click(200, 40); await wait(p, 800);
   ok((await month(p)).includes("2027年3月") && !(await sheetOpen(p)), "4. a tap above it: as it was (2027年3月)", await month(p));
   // 5. by keys: Enter on the month's name opens it, the title focused (no words, still named); Esc leaves it as it was
@@ -78,7 +78,7 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
   await p.keyboard.press("Escape"); await wait(p, 800);
   ok((await month(p)).includes("2027年3月") && !(await sheetOpen(p)), "5. Esc: as it was (2027年3月)", await month(p));
   // 6. back to this month by the wheels; from 週 too, 完了 alone
-  await openPicker(p); await p.click("#mpY-2026"); await wait(p, 500); await p.click("#mpM-11"); await wait(p, 600);
+  await openPicker(p); await p.click("#mpYM-2026-11"); await wait(p, 600);
   await p.click("#sheetDone"); await wait(p, 800);
   ok((await month(p)).includes("2026年11月"), "6. back to 2026年11月 by the wheels", await month(p));
   await p.click('#calViews button[data-view="week"]'); await wait(p, 600);

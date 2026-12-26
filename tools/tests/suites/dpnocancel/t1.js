@@ -44,15 +44,15 @@ const press = async (p, sec) => { await p.waitForFunction(() => !document.getEle
     // 1. the day pressed: 日付を選ぶ, 完了 alone on its bar, no キャンセル
     await press(p, sec);
     let s = await sheet(p);
-    ok(s.open && s.title === "日付を選ぶ" && JSON.stringify(s.words) === '["日付を選ぶ","完了"]' && !s.cancel && JSON.stringify(s.band) === '["2026年","12月","16日"]',
+    ok(s.open && s.title === "日付を選ぶ" && JSON.stringify(s.words) === '["日付を選ぶ","完了"]' && !s.cancel && JSON.stringify(s.band) === '["2026年12月","16日（水）"]',
       `1. ${name}: 日付を選ぶ, 完了 alone on its bar, no キャンセル; the wheels at 2026年12月16日`, s);
     // 2. turned to 10日, a tap above the sheet: put away, the day as it was
-    await turn(p, "dpD-10"); await wait(p, 500);
+    await turn(p, "dpD-2026-12-10"); await wait(p, 500);
     await p.mouse.click(200, 40); await wait(p, 800);
     ok(!(await isOpen(p)) && (await dayOn(p, sec)) === DAY, `2. ${name}: turned, then a tap above the sheet: put away, the day as it was`, await dayOn(p, sec));
     // 3. turned to 10日, Esc: the same
     await press(p, sec);
-    await turn(p, "dpD-10"); await wait(p, 500);
+    await turn(p, "dpD-2026-12-10"); await wait(p, 500);
     await p.keyboard.press("Escape"); await wait(p, 800);
     ok(!(await isOpen(p)) && (await dayOn(p, sec)) === DAY, `3. ${name}: turned, then Esc: put away, the day as it was`, await dayOn(p, sec));
     // 4. turned and 完了: that day

@@ -1,9 +1,9 @@
 // からだ's 設定 (the user's call, 2026-12-19: 「144,145をお願い」, the pending 修正案 145, tools/REMOVED.md): 目標の期限 on
 // wheels as ダイエットを始めた日 is. In place of its date field a grey capsule saying the day (2027/02/28; 未設定 till one
-// is set), 目標の期限 naming it and level with it; pressed, the year, the month and the day on wheels under it (each on the
-// day set, else today, in the band), nothing saved by opening; pressed again, shut; shut too as the gear opens. A wheel
-// come to rest saves the day (settings' weightBy, as the field did), the wheels not drawn again; 2月31日 goes back to 2月28日,
-// the days it can't be paler; the keys turn a wheel too. Under the wheels, with a day set, 「期限なしにする」 (a light green
+// is set), 目標の期限 naming it and level with it; pressed, the 年月 and the 日（曜日） on two wheels under it (案B, the user's call,
+// 2026-12-27; the year, the month and the day on three before; each on the day set, else today, in the band), nothing saved by opening; pressed again, shut; shut too as the gear opens. A wheel
+// come to rest saves the day (settings' weightBy, as the field did), the wheels not drawn again; 年月 turned to 2月 on a 31日:
+// 2月28日; ten years on; the keys turn a wheel too. Under the wheels, with a day set, 「期限なしにする」 (a light green
 // capsule): the day taken away, as emptying the date field did, the capsule 未設定 and focused. 目標までの見通し's 期限を決める:
 // the gear, the capsule focused. Dark, 320 wide: the wheels inside the form, no sideways scroll. No page errors; the real
 // notification server never asked. (The weights and the target are made up)
@@ -23,7 +23,7 @@ async function turn(p, id) {
   await wait(p, 600);
 }
 // 目標の期限: its label and what it names, a date field seen or not, the capsule, the wheels (each one's day, in the band or
-// not, its paler days), 期限なしにする, where they sit, how level the label is with the capsule, focus, sideways scroll
+// not, its last row), 期限なしにする, where they sit, how level the label is with the capsule, focus, sideways scroll
 const look = (p) => p.evaluate(() => {
   const shown = (n) => !!n && !n.hidden && getComputedStyle(n).display !== "none" && n.getClientRects().length > 0;
   const rr = (n) => { if (!n) return null; const r = n.getBoundingClientRect(); return { l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom) }; };
@@ -33,7 +33,7 @@ const look = (p) => p.evaluate(() => {
   const cols = [...pick.querySelectorAll(".wheel-col")].map((c) => {
     const on = c.querySelector('[aria-selected="true"]'), r = on?.getBoundingClientRect(), mid = r ? (r.top + r.bottom) / 2 : null;
     return { label: c.getAttribute("aria-label"), role: c.getAttribute("role"), on: on?.id ?? null, inBand: !!band && mid !== null && mid > band.top && mid < band.bottom,
-      off: [...c.querySelectorAll('[role="option"].off')].map((x) => x.textContent) };
+      last: c.lastElementChild?.id ?? null };
   });
   const label = form.querySelector('label[for="wtByPill"]'), clear = pick.querySelector(".wt-by-clear");
   const lv = (l, b) => { const g = document.createRange(); g.selectNodeContents(l); const a = g.getBoundingClientRect(), r = b.getBoundingClientRect(); return Math.round(((a.top + a.bottom) - (r.top + r.bottom)) / 2); };
@@ -72,37 +72,37 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no page erro
   ok(s.pill.shown && s.pill.cls === "when-pill" && s.pill.text === "未設定" && s.pill.aria === "目標の期限、未設定" && s.pill.open === "false" && s.pill.controls === "wtByPick", "2. the capsule: 未設定, shut", s.pill);
   ok(Math.abs(s.level) <= 2 && s.wheels === null && s.empty && s.clear === null, "2. level with its label; no wheels, no 期限なしにする", { level: s.level, wheels: s.wheels, clear: s.clear });
 
-  // 3. pressed: 年・月・日 on wheels under it, on today (none set), in the band; nothing saved; no 期限なしにする (none set)
+  // 3. pressed: 年月 and 日 on wheels under it, on today (none set), in the band; nothing saved; no 期限なしにする (none set)
   await p.click("#wtByPill"); await wait(p, 600);
   s = await look(p);
-  ok(s.pill.open === "true" && s.wheels?.length === 3 && J(s.wheels.map((c) => c.label)) === J(["年", "月", "日"]) && s.wheels.every((c) => c.role === "listbox"), "3. pressed: 年・月・日 on wheels", s.wheels);
-  ok(J(s.wheels?.map((c) => c.on)) === J(["wtByY-2026", "wtByM-12", "wtByD-16"]) && s.wheels.every((c) => c.inBand), "3. each on today (2026年12月16日), in the band", s.wheels);
+  ok(s.pill.open === "true" && s.wheels?.length === 2 && J(s.wheels.map((c) => c.label)) === J(["年月", "日"]) && s.wheels.every((c) => c.role === "listbox"), "3. pressed: 年月 and 日 on wheels", s.wheels);
+  ok(J(s.wheels?.map((c) => c.on)) === J(["wtByYM-2026-12", "wtByD-2026-12-16"]) && s.wheels.every((c) => c.inBand), "3. each on today (2026年12月16日), in the band", s.wheels);
   ok(s.at.wheel?.t >= s.at.pill.b && s.at.wheel.t - s.at.pill.b <= 16 && s.at.wheel.l >= s.at.form.l && s.at.wheel.r <= s.at.form.r && s.side <= 0, "3. the wheels straight under the capsule, inside the form", s.at);
   ok((await setting(p, "weightBy")) === null && s.value === "" && s.pill.text === "未設定" && s.clear === null, "3. nothing saved by opening; no 期限なしにする", { set: await setting(p, "weightBy"), clear: s.clear });
 
-  // 4. the year turned to 2027: 2027-12-16 kept (weightBy), the capsule says 2027/12/16, the wheels as turned (not drawn
+  // 4. 年月 turned to 2027年12月: 2027-12-16 kept (weightBy), the capsule says 2027/12/16, the wheels as turned (not drawn
   // again); 期限なしにする under them, a light green capsule
   await p.evaluate(() => { document.querySelector("#wtByPick .wheel").dataset.mark = "1"; });
-  await turn(p, "wtByY-2027");
+  await turn(p, "wtByYM-2027-12");
   s = await look(p);
   const same = await p.evaluate(() => document.querySelector("#wtByPick .wheel")?.dataset.mark === "1");
-  ok((await setting(p, "weightBy"))?.date === "2027-12-16" && s.value === "2027-12-16" && s.pill.text === "2027/12/16" && s.pill.aria === "目標の期限、2027/12/16", "4. 2027年: 2027-12-16 kept, the capsule says 2027/12/16", { set: await setting(p, "weightBy"), pill: s.pill });
-  ok(same && J(s.wheels?.map((c) => c.on)) === J(["wtByY-2027", "wtByM-12", "wtByD-16"]) && s.wheels.every((c) => c.inBand), "4. the wheels as turned, not drawn again", { same, wheels: s.wheels });
+  ok((await setting(p, "weightBy"))?.date === "2027-12-16" && s.value === "2027-12-16" && s.pill.text === "2027/12/16" && s.pill.aria === "目標の期限、2027/12/16", "4. 2027年12月: 2027-12-16 kept, the capsule says 2027/12/16", { set: await setting(p, "weightBy"), pill: s.pill });
+  ok(same && J(s.wheels?.map((c) => c.on)) === J(["wtByYM-2027-12", "wtByD-2027-12-16"]) && s.wheels.every((c) => c.inBand), "4. the wheels as turned, not drawn again", { same, wheels: s.wheels });
   ok(s.clear?.text === "期限なしにする" && s.clear.cls.split(" ").includes("tint") && s.clear.h >= 40 && s.clear.radius >= s.clear.h / 2 - 1 && s.at.clear.t >= s.at.wheel.b && s.at.clear.l >= s.at.form.l,
     "4. 期限なしにする under the wheels, a light green capsule", { clear: s.clear, at: s.at });
 
-  // 5. the day turned to 31日, then the month to 2月: 2027-02-28 (31日 back to the month's last), the day's wheel turned back;
-  // 29日〜31日 paler
-  await turn(p, "wtByD-31"); await turn(p, "wtByM-2"); await wait(p, 600);
+  // 5. the day turned to 12月31日, then 年月 to 2027年2月: 2027-02-28 (the month's last), the day's wheel on it; the 年月 go to
+  // ten years on
+  await turn(p, "wtByD-2027-12-31"); await turn(p, "wtByYM-2027-02"); await wait(p, 600);
   s = await look(p);
-  ok((await setting(p, "weightBy"))?.date === "2027-02-28" && s.pill.text === "2027/02/28" && J(s.wheels?.map((c) => c.on)) === J(["wtByY-2027", "wtByM-2", "wtByD-28"]),
-    "5. 2月31日: back to 2027/02/28, the day's wheel turned back", { set: await setting(p, "weightBy"), wheels: s.wheels });
-  ok(J(s.wheels?.[2].off) === J(["29日", "30日", "31日"]), "5. 29日〜31日 paler", s.wheels?.[2].off);
+  ok((await setting(p, "weightBy"))?.date === "2027-02-28" && s.pill.text === "2027/02/28" && J(s.wheels?.map((c) => c.on)) === J(["wtByYM-2027-02", "wtByD-2027-02-28"]),
+    "5. 年月 to 2月 on a 31日: 2027/02/28, the day's wheel on it", { set: await setting(p, "weightBy"), wheels: s.wheels });
+  ok(s.wheels?.[0].last === "wtByYM-2036-12", "5. the 年月 to 2036年12月", s.wheels?.[0].last);
 
-  // 6. the keys: the month's wheel, ↓: 2027-03-28
-  await p.focus("#wtByPick .wheel-col.months"); await p.keyboard.press("ArrowDown"); await wait(p, 500);
+  // 6. the keys: 年月's wheel, ↓: 2027-03-28
+  await p.focus("#wtByPick .wheel-col.ym"); await p.keyboard.press("ArrowDown"); await wait(p, 500);
   s = await look(p);
-  ok((await setting(p, "weightBy"))?.date === "2027-03-28" && s.pill.text === "2027/03/28", "6. ↓ on the month's wheel: 2027/03/28", await setting(p, "weightBy"));
+  ok((await setting(p, "weightBy"))?.date === "2027-03-28" && s.pill.text === "2027/03/28", "6. ↓ on 年月's wheel: 2027/03/28", await setting(p, "weightBy"));
 
   // 7. pressed again: shut; the day kept. 完了 and the gear again: shut as it opens, the capsule saying the day
   await p.click("#wtByPill"); await wait(p, 400);
@@ -117,13 +117,13 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no page erro
   // 8. 期限なしにする: the day taken away (weightBy gone, as emptying the field did), the capsule 未設定, shut, focused
   await p.click("#wtByPill"); await wait(p, 600);
   s = await look(p);
-  ok(J(s.wheels?.map((c) => c.on)) === J(["wtByY-2027", "wtByM-3", "wtByD-28"]) && s.clear?.text === "期限なしにする", "8. opened: on the day set, 期限なしにする there", s);
+  ok(J(s.wheels?.map((c) => c.on)) === J(["wtByYM-2027-03", "wtByD-2027-03-28"]) && s.clear?.text === "期限なしにする", "8. opened: on the day set, 期限なしにする there", s);
   await p.locator("#wtByPick .wt-by-clear").click(); await wait(p, 600);
   s = await look(p);
   ok((await setting(p, "weightBy")) === null && s.value === "" && s.pill.text === "未設定" && s.pill.open === "false" && s.wheels === null && s.focus === "wtByPill", "8. 期限なしにする: none set, 未設定, shut, the capsule focused", { set: await setting(p, "weightBy"), s });
   await p.click("#wtByPill"); await wait(p, 600);
   s = await look(p);
-  ok(s.clear === null && J(s.wheels?.map((c) => c.on)) === J(["wtByY-2026", "wtByM-12", "wtByD-16"]), "8. opened again: on today, no 期限なしにする", s.wheels);
+  ok(s.clear === null && J(s.wheels?.map((c) => c.on)) === J(["wtByYM-2026-12", "wtByD-2026-12-16"]), "8. opened again: on today, no 期限なしにする", s.wheels);
   clean(p, "1–8");
   await p.context().close();
 
@@ -135,7 +135,7 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no page erro
   ok(s.pill.text === "2027/06/30" && s.pill.open === "false" && s.dates === 0, "9. dark, 320: the capsule says 2027/06/30", s.pill);
   await q.click("#wtByPill"); await wait(q, 600);
   s = await look(q);
-  ok(J(s.wheels?.map((c) => c.on)) === J(["wtByY-2027", "wtByM-6", "wtByD-30"]) && s.wheels.every((c) => c.inBand) && s.at.wheel.l >= s.at.form.l && s.at.wheel.r <= s.at.form.r
+  ok(J(s.wheels?.map((c) => c.on)) === J(["wtByYM-2027-06", "wtByD-2027-06-30"]) && s.wheels.every((c) => c.inBand) && s.at.wheel.l >= s.at.form.l && s.at.wheel.r <= s.at.form.r
     && s.at.clear && s.at.clear.r <= s.at.form.r && s.side <= 0 && s.sheetSide <= 0, "9. dark, 320: on the day, inside the form, no sideways scroll", s);
   clean(q, "9");
   await q.context().close();

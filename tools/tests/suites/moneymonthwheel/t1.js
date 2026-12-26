@@ -1,6 +1,6 @@
 // 家計簿's month over まとめ and バイト (the user's call, 2026-12-14: 「「前月 翌月」家計簿まとめバイトページのこの文言を削除して。
 // 代わりに「2026年12月」だけ残し、ドラムロール式で月を選択できるようにして」): ‹ 前月 and 翌月 › gone, the month alone, a
-// button; pressed, the wheels (年・月) at the month shown; 完了 goes to the month picked, putting the sheet away keeps it;
+// button; pressed, the wheel (年月) at the month shown; 完了 goes to the month picked, putting the sheet away keeps it;
 // 今月へ (kept then): taken out at the user's call, 2026-12-19, 「64をお願い」, the month picked on the wheels alone; バイト's 勤務カレンダー follows; none over 家計簿's own part (as before); by the keyboard, back on the button;
 // dark and 320 wide; no errors; the real notification server never asked. (Made-up amounts, notes and job)
 const { chromium } = require("playwright");
@@ -24,7 +24,7 @@ const nav = (p) => p.evaluate(() => {
     color: cs?.color, bg: cs?.backgroundColor, wide: document.scrollingElement.scrollWidth };
 });
 const sheet = (p) => p.evaluate(() => ({ open: !!document.getElementById("daySheet")?.open, wheels: !!document.querySelector("#mpWheels")?.getClientRects().length,
-  y: document.querySelector('#mpWheels [id^="mpY-"][aria-selected="true"]')?.id || null, m: document.querySelector('#mpWheels [id^="mpM-"][aria-selected="true"]')?.id || null }));
+  m: document.querySelector('#mpWheels [id^="mpYM-"][aria-selected="true"]')?.id || null })); // (年月 on one wheel since 2026-12-27, 案B; a year's and a month's before)
 const statsText = (p) => p.evaluate(() => document.getElementById("moneyStats").innerText);
 const part = async (p, x) => { await p.click(`#moneyParts button[data-part="${x}"]`); await wait(p, 500); };
 async function device(b, o = {}) {
@@ -47,17 +47,17 @@ async function device(b, o = {}) {
   // 2. pressed: the wheels at the month shown
   await p.click("#moneyMonthBtn"); await wait(p, 600);
   let s = await sheet(p);
-  ok(s.open && s.wheels && s.y === "mpY-2026" && s.m === "mpM-12", "2. 押すと年・月のドラムロール（2026年12月から）", s);
+  ok(s.open && s.wheels && s.m === "mpYM-2026-12", "2. 押すと年月のドラムロール（2026年12月から）", s);
   // 3. 11月 picked, 完了: the month moves, まとめ with it; no 今月へ (taken out, 2026-12-19)
-  await p.click("#mpM-11"); await wait(p, 550); await p.click("#sheetDone"); await wait(p, 700);
+  await p.click("#mpYM-2026-11"); await wait(p, 550); await p.click("#sheetDone"); await wait(p, 700);
   n = await nav(p); let t = await statsText(p);
   ok(!(await sheet(p)).open && n.btn === "2026年11月" && n.buttons.length === 1 && !n.text.includes("今月へ") && !/前月|翌月/.test(n.text), "3. 11月を選んで完了 → 2026年11月（今月へは出ない）", n);
   ok(t.includes("例のメモB"), "3. まとめも11月に", t.slice(0, 200));
   // 4. put away without 完了: the month kept
   await p.click("#moneyMonthBtn"); await wait(p, 600);
   s = await sheet(p);
-  ok(s.y === "mpY-2026" && s.m === "mpM-11", "4. 開き直すと11月から", s);
-  await p.click("#mpM-9"); await wait(p, 550); await p.keyboard.press("Escape"); await wait(p, 800);
+  ok(s.m === "mpYM-2026-11", "4. 開き直すと11月から", s);
+  await p.click("#mpYM-2026-09"); await wait(p, 550); await p.keyboard.press("Escape"); await wait(p, 800);
   n = await nav(p);
   ok(!(await sheet(p)).open && n.btn === "2026年11月", "4. 9月を回しても、完了せずに閉じれば11月のまま", n.btn);
   // 5. back to this month on the wheels (今月へ taken out, 2026-12-19)
@@ -72,7 +72,7 @@ async function device(b, o = {}) {
   const calMonth = () => p.evaluate(() => document.querySelector("#bt6Cal button[data-day]")?.dataset.day.slice(0, 7) || null);
   const cal0 = await calMonth();
   await p.click("#moneyMonthBtn"); await wait(p, 600);
-  await p.click("#mpY-2027"); await wait(p, 450); await p.click("#mpM-1"); await wait(p, 550); await p.click("#sheetDone"); await wait(p, 700);
+  await p.click("#mpYM-2027-01"); await wait(p, 550); await p.click("#sheetDone"); await wait(p, 700);
   n = await nav(p);
   ok(cal0 === "2026-12" && n.btn === "2027年1月" && (await calMonth()) === "2027-01", "6. バイト: 2027年1月を選ぶと勤務カレンダーも1月", [cal0, n.btn, await calMonth()]);
   await part(p, "stats");
@@ -86,7 +86,7 @@ async function device(b, o = {}) {
   await part(p, "stats");
   await p.focus("#moneyMonthBtn"); await p.keyboard.press("Enter"); await wait(p, 600);
   s = await sheet(p);
-  ok(s.open && s.m === "mpM-12", "8. キーボード：Enterで開く", s);
+  ok(s.open && s.m === "mpYM-2026-12", "8. キーボード：Enterで開く", s);
   await p.keyboard.press("Escape"); await wait(p, 800);
   ok(!(await sheet(p)).open && (await p.evaluate(() => document.activeElement?.id)) === "moneyMonthBtn", "8. Escapeで閉じて、月のボタンに戻る", await p.evaluate(() => document.activeElement?.id));
   ok(!p.errs.length && !p.real.length, "1〜8 エラーなし・本物の通知サーバーに聞いていない", [p.errs, p.real]);
@@ -97,12 +97,12 @@ async function device(b, o = {}) {
   ok(n.btn === "2026年12月" && n.color !== n.bg, "9. ダーク：月のボタンが見える", n);
   await d.click("#moneyMonthBtn"); await wait(d, 600);
   s = await sheet(d);
-  ok(s.open && s.wheels && s.m === "mpM-12", "9. ダーク：ドラムロールが開く", s);
+  ok(s.open && s.wheels && s.m === "mpYM-2026-12", "9. ダーク：ドラムロールが開く", s);
   ok(!d.errs.length && !d.real.length, "9. エラーなし・本物の通知サーバーに聞いていない", [d.errs, d.real]);
   // 10. 320 wide, on another month (no 今月へ beside it, 2026-12-19): on one line, no sideways scroll
   const w = await device(b, { viewport: { width: 320, height: 700 } });
   await part(w, "stats");
-  await w.click("#moneyMonthBtn"); await wait(w, 600); await w.click("#mpM-11"); await wait(w, 550); await w.click("#sheetDone"); await wait(w, 700);
+  await w.click("#moneyMonthBtn"); await wait(w, 600); await w.click("#mpYM-2026-11"); await wait(w, 550); await w.click("#sheetDone"); await wait(w, 700);
   n = await nav(w);
   const chip = await w.evaluate(() => { const c = document.querySelector("#monthNav .chip-btn")?.getBoundingClientRect(), b = document.getElementById("moneyMonthBtn").getBoundingClientRect(); return c ? { top: Math.round(c.top - b.top), right: Math.round(c.right) } : null; });
   ok(n.btn === "2026年11月" && n.h < 60 && n.right <= 320 && n.wide <= 320 && chip === null && n.buttons.length === 1, "10. 320の幅：1行に収まり、横にはみ出さない（今月へなし）", [n, chip]);

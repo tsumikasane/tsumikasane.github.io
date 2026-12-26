@@ -67,10 +67,10 @@ const errs = [], real = [];
     ok(s.pill === "2026/11/01" && s.open === "false" && !s.clear && !s.wheels, `${name} 2. shut: 2026/11/01, no はずす`, s);
     await p.click("#dt4StartPill"); await wait(p, 600);
     s = await start(p);
-    ok(s.open === "true" && s.wheels === 3 && !s.clear && s.gap >= 0 && s.gap <= 16 && s.inside && s.side <= 0 && s.sheetSide <= 0, `${name} 2. open: no はずす, the wheels straight under the capsule, no sideways scroll`, s);
+    ok(s.open === "true" && s.wheels === 2 && !s.clear && s.gap >= 0 && s.gap <= 16 && s.inside && s.side <= 0 && s.sheetSide <= 0, `${name} 2. open: no はずす, the wheels straight under the capsule, no sideways scroll`, s);
 
     // 3. a wheel turned (10日): kept; shut: still 2026-11-10, still no はずす; はじめてから from 11月10日（火）, 29日目
-    await turn(p, "dt4StartD-10");
+    await turn(p, "dt4StartD-2026-11-10");
     await p.click("#dt4StartPill"); await wait(p, 400);
     s = await start(p);
     ok((await setting(p, "dietStart"))?.date === "2026-11-10" && s.value === "2026-11-10" && s.pill === "2026/11/10" && s.open === "false" && !s.clear, `${name} 3. turned to 10日 and shut: 2026-11-10 kept, no はずす`, { set: await setting(p, "dietStart"), s });

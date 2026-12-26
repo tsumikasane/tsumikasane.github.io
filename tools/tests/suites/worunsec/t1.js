@@ -56,7 +56,7 @@ const st = (p) => p.evaluate(() => {
 });
 // a wheel turned as a flick does (scrolled to its row, come to rest)
 const turn = async (p, pick, c, v) => {
-  await p.evaluate(({ pick, c, v }) => { const col = document.querySelectorAll(`#${pick} .wheel-col`)[c], len = col.querySelectorAll('[role="option"]').length; col.scrollTop = ((col.children.length > len ? 2 * len : 0) + v) * 40; }, { pick, c, v });
+  await p.evaluate(({ pick, c, v }) => { const col = document.querySelectorAll(`#${pick} .wheel-col`)[c], len = col.querySelectorAll('[role="option"]').length; col.scrollTop = ((col.children.length > len ? 2 * len : 0) + v) * 54; }, { pick, c, v });
   await wait(p, 450);
 };
 const time = async (p, h, m, s) => { await turn(p, "woMinPick", 0, h); await turn(p, "woMinPick", 1, m); await turn(p, "woMinPick", 2, s); };

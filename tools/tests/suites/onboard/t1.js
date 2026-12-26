@@ -103,13 +103,13 @@ const at = async (p, title, group, i, where) => {
   const wheels = await p.evaluate(() => document.querySelectorAll("#obByPick .wheel-col").length);
   await p.locator("#obByPick .wheel-col").first().press("ArrowDown"); await wait(p, 500);
   const by = (await p.locator("#obByPill").innerText()).trim();
-  ok(none === "未設定" && wheels === 3 && by === "2027/12/20" && await seen(p, "#obByClear"), "5. 目標の期限: 未設定, its year, month and day on wheels; a year on: 2027/12/20 (期限なしにする there)", { none, wheels, by });
+  ok(none === "未設定" && wheels === 2 && by === "2027/01/20" && await seen(p, "#obByClear"), "5. 目標の期限: 未設定, its 年月 and day on two wheels (案B, 2026-12-27; three before); a month on: 2027/01/20 (期限なしにする there)", { none, wheels, by });
   await p.fill("#obFatGoal", "80");
   await next(p);
   ok((await st(p)).say === "目標体脂肪率は 1〜70 の範囲で入力してください", "5. 目標体脂肪率 out of its range: said", (await st(p)).say);
   await p.fill("#obFatGoal", "18"); await p.fill("#obKcal", "2200");
   await next(p);
-  ok(await at(p, "運動の目標", "ダイエット", 6, "ダイエット → 運動 → 右上の歯車") && (await setting(p, "weight"))?.target === 62 && (await setting(p, "weightBy"))?.date === "2027-12-20" && (await setting(p, "fat"))?.target === 18 && (await setting(p, "kcalGoal"))?.target === 2200, "5. 次へ: 運動の目標; 目標体重, its 期限, 目標体脂肪率 and 摂取カロリーの目安 kept", { s: await st(p), by: await setting(p, "weightBy") });
+  ok(await at(p, "運動の目標", "ダイエット", 6, "ダイエット → 運動 → 右上の歯車") && (await setting(p, "weight"))?.target === 62 && (await setting(p, "weightBy"))?.date === "2027-01-20" && (await setting(p, "fat"))?.target === 18 && (await setting(p, "kcalGoal"))?.target === 2200, "5. 次へ: 運動の目標; 目標体重, its 期限, 目標体脂肪率 and 摂取カロリーの目安 kept", { s: await st(p), by: await setting(p, "weightBy") });
 
   // ---- 6. 運動の目標
   const wo = await p.evaluate(() => ({ days: [...document.querySelectorAll("#obWoDays option")].map((o) => o.textContent), steps: document.getElementById("obSteps").value, menu: document.querySelector('#obDlg input[name="obWoMenu"]:checked')?.value }));
@@ -248,7 +248,7 @@ const at = async (p, title, group, i, where) => {
 
   // ---- 19. 準備ができました: what is set, a row to go back by
   const sum = () => p.evaluate(() => [...document.querySelectorAll("#obSum button[data-step]")].map((x) => [x.querySelector(".ob-sum-t").textContent.trim(), x.querySelector(".ob-sum-v").textContent.trim()]));
-  const SUM = [["アカウント", "taro@example.com でログイン"], ["記録するもの", "日記、からだ、食事、運動、勉強、ルーティーン、家計簿、バイト"], ["からだ", "170 cm・20歳・男性・65.5 kg"], ["からだの目標", "62.0 kg・2027/12/20まで・18.0 %・2,200 kcal"],
+  const SUM = [["アカウント", "taro@example.com でログイン"], ["記録するもの", "日記、からだ、食事、運動、勉強、ルーティーン、家計簿、バイト"], ["からだ", "170 cm・20歳・男性・65.5 kg"], ["からだの目標", "62.0 kg・2027/01/20まで・18.0 %・2,200 kcal"],
     ["運動の目標", "週 3 日・10,000 歩・月 30 km"], ["日記のテンプレート", "テンプレートあり"], ["科目・教材・試験", "科目 2・教材 1・試験 1"], ["毎日の項目", "2 項目"], ["月の予算", "月 50,000 円"], ["固定費と貯金", "固定費 1・貯金の目標 1"],
     ["バイト先", "例のバイト先"], ["カレンダー", "月曜はじまり・ラベル 2"], ["ToDo", "リスト 1・ラベル 1・1日 3件"], ["目標", "1 こ"], ["タイル", "シンプル"], ["天気の場所", "例の場所A"], ["お知らせ", "毎日 20:30・朝の予定"]];
   ok(J(await sum()) === J(SUM), "19. each step with what is set in it", await sum());
@@ -307,7 +307,7 @@ const at = async (p, title, group, i, where) => {
   ok(J(filled) === J(["170", "20", "m", "mid", "65.5", "20.5"]), "22. からだ: what is set, filled in", filled);
   await next(p);
   const filled2 = await p.evaluate(() => [document.getElementById("obGoalKg").value, document.getElementById("obByPill").textContent.trim(), document.getElementById("obFatGoal").value, document.getElementById("obKcal").value]);
-  ok(J(filled2) === J(["62", "2027/12/20", "18.0", "2200"]), "22. からだの目標: what is set, filled in", filled2);
+  ok(J(filled2) === J(["62", "2027/01/20", "18.0", "2200"]), "22. からだの目標: what is set, filled in", filled2);
   await next(p);
   const filled3 = await p.evaluate(() => [document.getElementById("obWoDays").value, document.getElementById("obSteps").value, document.getElementById("obRunKm").value, !!document.querySelector('#obDlg input[name="obWoMenu"]')]);
   ok(J(filled3) === J(["3", "10000", "30", false]), "22. 運動の目標: what is set, filled in (the menu no longer the app's own: not asked)", filled3);

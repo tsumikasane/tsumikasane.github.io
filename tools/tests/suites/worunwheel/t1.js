@@ -41,7 +41,7 @@ const st = (p) => p.evaluate(() => {
 const J = JSON.stringify;
 // a wheel turned as a flick does (scrolled to its row, come to rest), or a row at a time with the arrow keys
 const turn = async (p, pick, c, v) => {
-  await p.evaluate(({ pick, c, v }) => { const col = document.querySelectorAll(`#${pick} .wheel-col`)[c], len = col.querySelectorAll('[role="option"]').length; col.scrollTop = ((col.children.length > len ? 2 * len : 0) + v) * 40; }, { pick, c, v });
+  await p.evaluate(({ pick, c, v }) => { const col = document.querySelectorAll(`#${pick} .wheel-col`)[c], len = col.querySelectorAll('[role="option"]').length; col.scrollTop = ((col.children.length > len ? 2 * len : 0) + v) * 54; }, { pick, c, v });
   await wait(p, 450);
 };
 const keys = async (p, pick, label, key, n) => { await p.focus(`#${pick} .wheel-col[aria-label="${label}"]`); for (let i = 0; i < n; i++) await p.keyboard.press(key); await wait(p, 250); };

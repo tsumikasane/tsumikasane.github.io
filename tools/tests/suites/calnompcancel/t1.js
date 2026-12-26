@@ -41,7 +41,7 @@ const month = (p) => p.evaluate(() => document.getElementById("calMonthName")?.t
 const sheetOpen = (p) => p.evaluate(() => document.getElementById("daySheet").open);
 const weekDays = (p) => p.evaluate(() => [...document.querySelectorAll("#tgBody .tg-col")].map((c) => c.dataset.day));
 const openPicker = async (p) => { await p.click("#calMonthBtn"); await wait(p, 800); return bar(p); };
-const turn = async (p, y, m) => { await p.click(`#mpY-${y}`); await wait(p, 500); await p.click(`#mpM-${m}`); await wait(p, 600); };
+const turn = async (p, y, m) => { await p.click(`#mpYM-${y}-${String(m).padStart(2, "0")}`); await wait(p, 600); }; // (年月 on one wheel since 2026-12-27, 案B)
 // pulled down by its bar (where no button is), as a finger does on iPhone
 const pullDown = async (p) => {
   const h = await p.locator("#sheetHead").boundingBox();
@@ -67,13 +67,13 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
     let p = await device(b);
     // 1. from 月 (2026年12月): 完了 alone on the bar, on the right; no キャンセル on the sheet; the bar and the wheels as before
     let a = await openPicker(p);
-    ok(bare(a) && JSON.stringify(a.band) === '["2026年","12月"]', "1. 月: 完了 alone on the bar, on the right, no キャンセル on the sheet; the wheels at 2026年12月", a);
+    ok(bare(a) && JSON.stringify(a.band) === '["2026年12月"]', "1. 月: 完了 alone on the bar, on the right, no キャンセル on the sheet; the wheels at 2026年12月", a);
     ok(a.head >= 52 && a.head <= 64 && a.wheelsTop >= 0 && a.wheelsTop <= 24 && a.whole && !a.wide, "1. the bar as high as before, the wheels under it and whole on screen, no sideways scroll", a);
     ok(a.label === "月を選ぶ" && (await named(p, "月を選ぶ")) === 1, "1. a screen reader still names the sheet 月を選ぶ", { label: a.label, named: await named(p, "月を選ぶ") });
     // 2. turned to 2027年3月: still no キャンセル; pulled down by its bar: put away, the calendar as it was
     await turn(p, 2027, 3);
     a = await bar(p);
-    ok(bare(a) && JSON.stringify(a.band) === '["2027年","3月"]', "2. turned to 2027年3月: still 完了 alone on the bar", a);
+    ok(bare(a) && JSON.stringify(a.band) === '["2027年3月"]', "2. turned to 2027年3月: still 完了 alone on the bar", a);
     await pullDown(p);
     ok(!(await sheetOpen(p)) && (await month(p)).includes("2026年12月"), "2. pulled down by its bar: put away, as it was (2026年12月)", await month(p));
     // 3. a tap above it: put away, as it was

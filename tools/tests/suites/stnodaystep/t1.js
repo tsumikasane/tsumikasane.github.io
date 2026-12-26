@@ -46,7 +46,7 @@ const fits = (p) => p.evaluate(() => ({ wide: document.documentElement.scrollWid
   await p.click("#sec-study .datenav .dp-btn"); await p.waitForTimeout(700);
   const w = await p.evaluate(() => ({ open: !!document.getElementById("daySheet")?.open && !document.getElementById("dayPickView").hidden, title: document.getElementById("sheetTitle").textContent,
     band: [...document.querySelectorAll("#dpWheels .wheel-col")].map((c) => c.querySelector(".wheel-item.on")?.textContent ?? null) }));
-  ok(w.open && w.title === "日付を選ぶ" && JSON.stringify(w.band) === '["2026年","12月","12日"]', "2. the day pressed: 日付を選ぶ, the wheels at 2026年12月12日", w);
+  ok(w.open && w.title === "日付を選ぶ" && JSON.stringify(w.band) === '["2026年12月","12日（土）"]', "2. the day pressed: 日付を選ぶ, the wheels at 2026年12月12日", w);
   const noCancel = (await p.evaluate(() => document.getElementById("sheetCancel").hidden && ![...document.querySelectorAll("#daySheet button")].some((x) => x.offsetParent && /キャンセル/.test(x.textContent))));
   await p.mouse.click(200, 40); await p.waitForTimeout(800);
   ok(noCancel && (await row(p)) === "button.dp-btn:2026/12/12", "2. no キャンセル (taken out, 2026-12-16); a tap above the sheet: as it was", await row(p));

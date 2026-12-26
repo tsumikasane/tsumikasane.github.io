@@ -1,7 +1,7 @@
 // からだ・運動・食事's day (the user's call, 2026-12-04: 「からだページ、運動ページ、食事ページの「<前日 翌日>」を削除し、
 // 2026/12/04の日付変更のボタンをドラムロール式に修正して」, tools/REMOVED.md). ダイエット's date row, one for its three pages:
 // no 前日 and 翌日, the day alone (2026/12/04) lined up with the title, on からだ, 運動 and 食事 alike; pressed, 日付を選ぶ
-// with the year, the month and the day on wheels at the day on show (as since 2026-12-03), the days past today paler;
+// with the 年月 and the 日（曜日） on two wheels at the day on show, none past today (案B, 2026-12-27; three wheels since 2026-12-03);
 // a tap above the sheet leaves it (キャンセル: taken out, 2026-12-16); turned to 11月28日 and 完了, each page at that day (its weight, its run (食事 − 運動 since the day's list
 // was taken out, 2026-12-10), its meal), the row the day alone (its きょうへ on another day: taken out at the user's call,
 // 2026-12-17, tools/REMOVED.md (dietnotoday)); today again on the wheels; opened by the keyboard and shut with Esc, the keyboard back on the day. 日記's and 勉強's
@@ -38,7 +38,7 @@ const said = { weight: (p) => p.inputValue("#wtInput"), workout: (p) => p.evalua
 const wheels = (p) => p.evaluate(() => { const cols = [...document.querySelectorAll("#dpWheels .wheel-col")], s = document.getElementById("daySheet");
   return { open: !!s?.open && !document.getElementById("dayPickView").hidden, title: document.getElementById("sheetTitle").textContent,
     labels: cols.map((c) => c.getAttribute("aria-label")), band: cols.map((c) => c.querySelector(".wheel-item.on")?.textContent ?? null),
-    paleDays: [...document.querySelectorAll('#dpWheels [id^="dpD-"]')].filter((x) => x.classList.contains("off")).map((x) => Number(x.id.slice(4))),
+    last: [...document.querySelectorAll('#dpWheels [id^="dpD-"]')].pop()?.id.slice(4) ?? null,
     wide: document.documentElement.scrollWidth > innerWidth || s.scrollWidth > s.clientWidth + 1 }; });
 // the records, as kept: each weight, run and meal by what it holds
 const kept = async (p) => [(await ls(p, "weights")).map((w) => `${w.id}:${w.kg}`).sort().join(","),
@@ -68,13 +68,13 @@ async function device(b, opts = {}) {
       `1. ${name}: the day alone (2026/12/04), no 前日 and 翌日, lined up with the title; today's there`, { r, h, s: String(s).slice(0, 120) });
   }
 
-  // 2. pressed (on 運動): 日付を選ぶ, the wheels at today, the days past today paler; no sideways scroll
+  // 2. pressed (on 運動): 日付を選ぶ, the wheels at today, the last day there; no sideways scroll
   await part(p, "workout");
   await p.click("#sec-diet .datenav .dp-btn"); await wait(p, 700);
   let w = await wheels(p);
-  ok(w.open && w.title === "日付を選ぶ" && JSON.stringify(w.labels) === '["年","月","日"]' && JSON.stringify(w.band) === '["2026年","12月","4日"]'
-    && JSON.stringify(w.paleDays) === JSON.stringify(Array.from({ length: 27 }, (_, i) => i + 5)) && !w.wide,
-    "2. the day pressed: 日付を選ぶ, the year, the month and the day on wheels at 2026年12月4日, 5日〜31日 paler, no sideways scroll", w);
+  ok(w.open && w.title === "日付を選ぶ" && JSON.stringify(w.labels) === '["年月","日"]' && JSON.stringify(w.band) === '["2026年12月","4日（金）"]'
+    && w.last === today && !w.wide,
+    "2. the day pressed: 日付を選ぶ, the 年月 and the day on wheels at 2026年12月4日, no day past it, no sideways scroll", w);
   // 3. no キャンセル (taken out at the user's call, 2026-12-16, tools/REMOVED.md; dpnocancel); a tap above the sheet: as it was
   const noCancel = (await p.evaluate(() => document.getElementById("sheetCancel").hidden && ![...document.querySelectorAll("#daySheet button")].some((x) => x.offsetParent && /キャンセル/.test(x.textContent))));
   await p.mouse.click(200, 40); await wait(p, 800);
@@ -118,7 +118,7 @@ async function device(b, opts = {}) {
   const nw = await wheels(n);
   const fit = await n.evaluate(() => { const c = document.getElementById("dpWheels").getBoundingClientRect();
     return [...document.querySelectorAll("#dpWheels .wheel-col")].every((x) => { const r = x.getBoundingClientRect(); return r.left >= c.left - 1 && r.right <= c.right + 1; }); });
-  ok(!nr.wide && nr.n === 1 && nr.inside && nr.line && JSON.stringify(nw.band) === '["2026年","11月","28日"]' && fit && !nw.wide,
+  ok(!nr.wide && nr.n === 1 && nr.inside && nr.line && JSON.stringify(nw.band) === '["2026年11月","28日（土）"]' && fit && !nw.wide,
     "9. a narrow screen: the day alone inside the page, the wheels inside it, no sideways scroll", { nr, band: nw.band, fit, wide: nw.wide });
   ok(!n.errs.length && !n.real.length, "no page errors there, the real notification server never asked", { errs: n.errs, real: n.real });
   await b.close();

@@ -59,7 +59,7 @@ const month = (p) => txt(p, "#calMonthName");
 
   // 5. the wheels turned to 11月: still nothing of the まとめ (6. この月を印刷・PDFにする, which printed the month in the band:
   // taken out too, 2026-12-02)
-  await p.click("#mpM-11"); await p.waitForTimeout(600);
+  await p.click("#mpYM-2026-11"); await p.waitForTimeout(600);
   a = await look(p);
   ok(a.open && !a.sum && !GONE.test(a.text), "5. the wheels turned to 11月: still no まとめ", { sum: a.sum, said: a.text.match(GONE)?.[0] });
   ok(!(await p.$("#cal8PrintBtn")) && !/この月を印刷|PDFにする/.test(a.text), "6. (この月を印刷・PDFにする: taken out too) not there", a.text.slice(-120));
@@ -71,7 +71,7 @@ const month = (p) => txt(p, "#calMonthName");
   // 8. (今月に戻る: taken out too, 2026-12-03, tools/REMOVED.md): not there; back to 2026年12月 by the wheels (12月, 完了)
   await p.click("#calMonthBtn"); await p.waitForTimeout(800);
   ok(!(await p.$("#mpToday")) && !/今月に戻る/.test((await look(p)).text), "8. (今月に戻る: taken out too) not there", (await look(p)).text.slice(-120));
-  await p.click("#mpM-12"); await p.waitForTimeout(600);
+  await p.click("#mpYM-2026-12"); await p.waitForTimeout(600);
   await p.click("#sheetDone"); await p.waitForTimeout(800);
   ok((await month(p) || "").includes("2026年12月") && !(await p.evaluate(() => document.getElementById("daySheet").open)), "8. back to 2026年12月 by the wheels (12月, 完了)", await month(p));
 

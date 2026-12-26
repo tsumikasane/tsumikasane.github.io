@@ -1,7 +1,7 @@
 // 日記・からだ・勉強's day on wheels (the user's call, 2026-12-03: 「全部やって」 to the offers, one of them 「日記・からだ・勉強
 // の日付も、ドラムロールで選ぶ形にするか」). On each of the three pages the date row is 前日, the day as a button (2026/12/03),
-// 翌日 and きょう (none on ダイエット's), and no date field in any date row; the day pressed opens 日付を選ぶ with the year,
-// the month and the day on wheels at the day on show, the days past today paler; turned and 完了, the page is at that day
+// 翌日 and きょう (none on ダイエット's), and no date field in any date row; the day pressed opens 日付を選ぶ with the 年月
+// and the 日（曜日） on two wheels at the day on show, none past today (案B, 2026-12-27; three wheels before); turned and 完了, the page is at that day
 // (that day's 日記, weight, 勉強), its row 前日, the day, 翌日 and きょうへ; 前日, 翌日 and きょうへ as before; a tap above the sheet
 // leaves it as it was (キャンセル, which did the same: taken out, 2026-12-16); opened by the keyboard and shut with Esc, the keyboard back on that page's day. ルーティーン's day on wheels
 // as before. A narrow screen too: no sideways scroll; no errors; the real notification server never asked. (ダイエット's
@@ -39,7 +39,7 @@ const said = {
 };
 const wheels = (p) => p.evaluate(() => ({ open: !!document.getElementById("daySheet")?.open && !document.getElementById("dayPickView").hidden, title: document.getElementById("sheetTitle").textContent,
   band: [...document.querySelectorAll("#dpWheels .wheel-col")].map((c) => c.querySelector(".wheel-item.on")?.textContent ?? null),
-  paleDays: [...document.querySelectorAll('#dpWheels [id^="dpD-"]')].filter((x) => x.classList.contains("off")).length, wide: document.documentElement.scrollWidth > innerWidth }));
+  last: [...document.querySelectorAll('#dpWheels [id^="dpD-"]')].pop()?.id.slice(4) ?? null, wide: document.documentElement.scrollWidth > innerWidth }));
 async function device(b, opts = {}) {
   const p = await phone(b, at("10:00", today), { deviceScaleFactor: 1, ...opts });
   p.real = [];
@@ -68,10 +68,10 @@ async function device(b, opts = {}) {
     ok(r === rowToday && fields === 0,
       `1. ${name}: the day (2026/12/03) alone, no 前日 nor 翌日; no date field in any date row`, { r, fields });
     if (tab === "journal") await p.screenshot({ path: out + "/daywheel-journal.png", clip: { x: 0, y: 0, width: 390, height: 300 } });
-    // 2. pressed: 日付を選ぶ, the wheels at today, the days past today paler
+    // 2. pressed: 日付を選ぶ, the wheels at today, the last day there
     await p.click(sec + " .datenav .dp-btn"); await wait(p, 700);
     let w = await wheels(p);
-    ok(w.open && w.title === "日付を選ぶ" && JSON.stringify(w.band) === '["2026年","12月","3日"]' && w.paleDays === 28 && !w.wide, `2. ${name}: the day pressed opens 日付を選ぶ, the wheels at 2026年12月3日, the days past it paler`, w);
+    ok(w.open && w.title === "日付を選ぶ" && JSON.stringify(w.band) === '["2026年12月","3日（木）"]' && w.last === today && !w.wide, `2. ${name}: the day pressed opens 日付を選ぶ, the wheels at 2026年12月3日, no day past it`, w);
     if (tab === "diet") await p.screenshot({ path: out + "/daywheel-diet-sheet.png" });
     // 3. no キャンセル (taken out at the user's call, 2026-12-16, tools/REMOVED.md; dpnocancel); a tap above the sheet: as it was
     const noCancel = (await p.evaluate(() => document.getElementById("sheetCancel").hidden && ![...document.querySelectorAll("#daySheet button")].some((x) => x.offsetParent && /キャンセル/.test(x.textContent))));
@@ -116,7 +116,7 @@ async function device(b, opts = {}) {
   await n.click("#sec-study .datenav .dp-btn"); await wait(n, 700);
   const nw = await wheels(n);
   const fit = await n.evaluate(() => { const c = document.getElementById("dpWheels").getBoundingClientRect(); return [...document.querySelectorAll("#dpWheels .wheel-col")].every((x) => { const r = x.getBoundingClientRect(); return r.left >= c.left - 1 && r.right <= c.right + 1; }); });
-  ok(!nr.wide && nr.kids && JSON.stringify(nw.band) === '["2026年","12月","2日"]' && fit && !nw.wide, "8. a narrow screen: the row inside the page, the wheels inside the card, no sideways scroll", { nr, band: nw.band, fit, wide: nw.wide });
+  ok(!nr.wide && nr.kids && JSON.stringify(nw.band) === '["2026年12月","2日（水）"]' && fit && !nw.wide, "8. a narrow screen: the row inside the page, the wheels inside the card, no sideways scroll", { nr, band: nw.band, fit, wide: nw.wide });
   await n.screenshot({ path: out + "/daywheel-narrow.png" });
   ok(!n.errs.length && !n.real.length && !q.errs.length && !q.real.length, "no page errors there, the real notification server never asked", { errs: [...n.errs, ...q.errs], real: [...n.real, ...q.real] });
   await b.close();

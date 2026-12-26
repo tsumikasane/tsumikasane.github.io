@@ -43,7 +43,7 @@ async function open(b, o = {}) {
   await p.click("#sec-journal .datenav .dp-btn"); await wait(p, 700);
   const w = await p.evaluate(() => ({ open: !!document.getElementById("daySheet")?.open && !document.getElementById("dayPickView").hidden, title: document.getElementById("sheetTitle").textContent,
     band: [...document.querySelectorAll("#dpWheels .wheel-col")].map((c) => c.querySelector(".wheel-item.on")?.textContent ?? null) }));
-  ok(w.open && w.title === "日付を選ぶ" && JSON.stringify(w.band) === '["2026年","12月","13日"]', "2. the day pressed: 日付を選ぶ, the wheels at 2026年12月13日", w);
+  ok(w.open && w.title === "日付を選ぶ" && JSON.stringify(w.band) === '["2026年12月","13日（日）"]', "2. the day pressed: 日付を選ぶ, the wheels at 2026年12月13日", w);
   const noCancel = (await p.evaluate(() => document.getElementById("sheetCancel").hidden && ![...document.querySelectorAll("#daySheet button")].some((x) => x.offsetParent && /キャンセル/.test(x.textContent))));
   await p.mouse.click(200, 40); await wait(p, 800);
   ok(noCancel && (await row(p)) === "button.dp-btn:2026/12/13" && (await dayOn(p, "#sec-journal")) === today, "2. no キャンセル (taken out, 2026-12-16); a tap above the sheet: as it was", await row(p));

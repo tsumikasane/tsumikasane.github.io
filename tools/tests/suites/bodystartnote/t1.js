@@ -57,7 +57,7 @@ async function turn(p, id) {
   ok(g.foot === null && g.footText === "" && !GONE.some((x) => g.sheet.includes(x)), "2. no 「からだの「はじめてから」は、この日から数えます。空にすると、…」, its line hidden", { foot: g.foot, footText: g.footText });
 
   // 3. the day changed (2026-11-10, its wheel turned): kept; still no words under it; はじめてから from it
-  await p.click("#dt4StartPill"); await wait(p, 600); await turn(p, "dt4StartD-10");
+  await p.click("#dt4StartPill"); await wait(p, 600); await turn(p, "dt4StartD-2026-11-10");
   g = await group(p);
   ok((await setting(p, "dietStart"))?.date === "2026-11-10" && g.foot === null && !GONE.some((x) => g.sheet.includes(x)), "3. changed to 2026-11-10: kept, still no words under it", { g: g.foot, set: await setting(p, "dietStart") });
   await p.click("#sheetDone"); await wait(p, 700);
