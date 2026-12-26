@@ -119,18 +119,16 @@ async function putBack(p, kept) {
   ok((await setting(p, "keepRange"))?.kg === 0.5, "⑧ the range kept");
   r = await txt(p, "#dt12Keep");
   ok(/範囲（65\.5〜66\.5 kg）に入った日 \d+ \/ 27 日/.test(r) && !/27 \/ 27/.test(r), "⑧ against the new range", r);
-  // ⑨ 体重が増えたとき: +0.8; the night's sleep, the day before's kcal, late, 筋トレ (お酒 taken off at the user's call (2026-11-24, tools/REMOVED.md): not said, 3 杯 as they are;
-  // あったこと's tags, 2026-11-25: not said, 塩分多め・外食 kept on the day)
-  r = await txt(p, "#dt12Gain");
-  ok(/体重が増えたときのヒント \+0\.8 kg 前の記録（11\/14（土））より 0\.8 kg 増えました。/.test(r) && /睡眠が 5 時間と短め 前の日は摂取カロリーが目安より 800 kcal 多め 前の日は21時以降に食べた 前の日は筋トレ/.test(r) && !/塩分多め|外食/.test(r)
-    && /7日平均で見ると \+0\.1 kg/.test(r) && !/お酒/.test(r), "⑨ the reasons", r);
+  // ⑨ 体重が増えたときのヒント (+0.8, with the night's sleep, the day before's kcal, late, 筋トレ): taken out at the user's
+  // call (2026-12-27, tools/REMOVED.md): no card, nor its words (dietnogain)
+  ok(!(await p.$("#dt12Gain")) && !/増えたときのヒント|思いあたること|7日平均で見ると/.test(await txt(p, "#part-weight")), "⑨ gone");
   // ⑩ 体重を測る時刻: 7:10, 12 in the evening and heavier
   r = await txt(p, "#dt12When");
   ok(/体重を測る時刻 7:10 ごろ/.test(r) && /この60日 60 回・朝 48 回・夜 12 回/.test(r) && /夜に測った日は、朝より 0\.\d kg ほど重めに出ています（12 回）/.test(r), "⑩ the times", r);
   ok((await p.locator("#dt12When .dt12-when-axis i").count()) === 60, "⑩ the dots");
-  // an earlier day: no gain, and the cards hold
+  // an earlier day: the cards hold
   await goDay(p, "2026-11-14", "#sec-diet"); // (ダイエット's 前日 and 翌日: taken out at the user's call, 2026-12-04; the day on wheels)
-  ok(await p.isHidden("#dt12Gain"), "⑨ a day without a gain: hidden");
+  ok(await p.isVisible("#dt12When") && !(await p.$("#dt12Gain")), "an earlier day: ⑩ shows, no ⑨");
 
   const wide = await p.evaluate(() => document.documentElement.scrollWidth);
   ok(wide <= 393, "no sideways scroll", wide);
