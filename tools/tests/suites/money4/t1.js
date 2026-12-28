@@ -15,7 +15,8 @@ const DATA = { settings: [{ id: "exCats", out: OUT, in: ["給与", "副収入", 
   await seed(p, DATA, "money");
   await p.evaluate((P) => localStorage.setItem(P + "moneyPart", "book"), P); await p.reload(); await p.waitForTimeout(900);
   // the 入力 first on the page, 支出 picked, today written out
-  ok(await p.evaluate(() => document.querySelector("#moneyBook > *").id === "exForm"), "the 入力 comes first");
+  // (the first thing shown: 始める日's card, hidden till a start day is set, lies before it since 2026-12-26)
+  ok(await p.evaluate(() => [...document.querySelectorAll("#moneyBook > *")].find((e) => !e.hidden && e.getClientRects().length).id === "exForm"), "the 入力 comes first");
   ok((await txt(p, "#exDateText")) === "2026年11月18日(水)" && (await txt(p, "#exAmountLabel")) === "支出" && (await txt(p, "#exGo")) === "支出を入力する", "支出, today: " + (await txt(p, "#exDateText")));
   // the tiles: each 費目 with its picture, the user's own by their words (推し活) or a tag (サブスク), and 追加 (編集・追加 till
   // the user's call, 2026-12-20)

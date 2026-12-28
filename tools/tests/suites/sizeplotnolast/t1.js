@@ -70,7 +70,9 @@ async function device(b, data, o = {}) {
   s = await look(q);
   ok(s.shown && J(s.picks) === J(["ウエスト", "二の腕"]) && s.pressed === "ウエスト" && s.dots === 4, "3. the plot: ウエスト and 二の腕 to pick, ウエスト's 4 points", { picks: s.picks, pressed: s.pressed, dots: s.dots });
   ok(s.note.shown && s.note.words === `1か月で${M}1.5cm・目標75.0cmまで、あと7.5cm` && !said(s), "3. under it: 「1か月で −1.5 cm・目標 75.0 cm まで、あと 7.5 cm」 alone", s.note);
-  ok(s.body.replace(/\s+/g, "").includes(`ウエスト82.9cm（はじめから${M}1.1cm）`), "3. ストーリー's 「ウエスト 82.9 cm（はじめから −1.1 cm）」 kept", s.body.match(/.{0,20}はじめから.{0,12}/g));
+  // (the story card, これまでのあゆみ, was taken out at the user's call on 2026-12-23, tools/REMOVED.md: its ウエスト line is
+  //  not on the page now)
+  ok(!s.body.replace(/\s+/g, "").includes("（はじめから"), "3. ストーリー's 「ウエスト 82.9 cm（はじめから −1.1 cm）」: gone with its card", s.body.match(/.{0,20}はじめから.{0,12}/g));
 
   // 4. 二の腕 (28.0 → 27.6, no goal): 「1か月で −0.4 cm」 alone, kept
   await q.locator('#sizePick button:has-text("二の腕")').click(); await wait(q, 300);

@@ -252,6 +252,9 @@ html.own-place, html.own-place * { overflow-anchor: none; }
 /* room at the foot of the page, or of a sheet, that a press or a letter typed made shorter than where it is scrolled
    to: a mark put as far down as it is to reach (the script: rooms) */
 .foot-room { position: absolute; left: 0; top: 0; width: 1px; height: 1px; pointer-events: none; }
+/* (the two lists that scroll inside their dialog, 食事の記録's and the first setup's, hold such room too: it is placed
+   from the list it is in, which it was not, so it gave them none: 2026-12-29) */
+.mr-body, .ob-body { position: relative; }
 input, select, textarea, button { font: inherit; color: inherit; letter-spacing: inherit; }
 button { touch-action: manipulation; transition: opacity .2s; }
 :focus-visible { outline: 3px solid var(--focus) !important; outline-offset: 2px !important; }
@@ -270,6 +273,13 @@ button { touch-action: manipulation; transition: opacity .2s; }
 .chip-btn::after, .seg button::after, .btn.sm::after, .del::after {
   content: ""; position: absolute; inset: 0; margin: auto; height: 44px;
 }
+/* (the pressable things under 32px tall, found by measuring every page, 2026-12-29: the user's call,
+   「ボタンが押しやすいかどうか…重点的にチェックしてバグ修正」. Looks kept where the thing is words: 目標's fold heads (18px tall)
+   are reached 10px past their words; the four bare fields (26–30px tall: 運動's グラフにするもの,
+   明細を探す, 費目を分ける's two) stand 36px tall, as the fields beside them) */
+.g18-fold-head { position: relative; }
+.g18-fold-head::before { content: ""; position: absolute; inset: -10px 0; }
+.wo-chart-pick select, .ex-find input, .mo2-split-row select, .mo2-split-row input { min-height: 36px; }
 /* pressed states (HIG: every custom button shows one): plain buttons dim, rows and cards darken. iOS only shows :active
    once the page listens for touches, which the script does. */
 button:active:not(:disabled) { opacity: .5; transition: none; }
@@ -523,6 +533,9 @@ section { display: flex; flex-direction: column; gap: var(--space-2); }
 .title-row { align-self: stretch; display: flex; align-items: center; gap: var(--space-1); }
 /* two buttons at a title's end (ToDo's gear and ＋): side by side there, as the calendar's are */
 .title-row .icon-btn + .icon-btn { margin-inline-start: calc(-1 * var(--space-1)); }
+/* (the first of the two kept its -11px at the right, so the second lay 11px over it and a press on the gear's right side
+   opened the other: its box is its own now, as the month bar's, 2026-12-29) */
+.title-row .icon-btn:has(+ .icon-btn) { margin-inline-end: 0; }
 @media (hover: none), (pointer: coarse) {
   .monthbar .navbtn:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-width: 0; min-height: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
 }
@@ -932,7 +945,8 @@ li.done .text { color: var(--muted); }  /* done: grey, as Reminders has it */
 .wo-each-plus { grid-column: 1 / -1; justify-self: center; display: grid; place-items: center; width: 56px; height: 56px; margin-top: 4px; padding: 0; border: 0; border-radius: 50%; background: var(--f-workout); color: #ffffff; cursor: pointer; box-shadow: 0 2px 8px color-mix(in srgb, var(--f-workout) 35%, transparent); }
 .wo-each-add { grid-column: 1 / -1; justify-self: end; text-align: right; }
 /* an item's name is typed over where it stands, as in Reminders; it reads as plain text until tapped */
-.rt-name { display: block; width: calc(100% + 12px); min-width: 0; margin: -4px -6px; padding: 4px 6px; border: 0; border-radius: 8px; background: transparent; color: var(--fg); font: inherit; line-height: 1.3; }
+/* (the name's field 36px tall, 30px till 2026-12-29: 3px more to press above and below the words, the row no taller) */
+.rt-name { display: block; width: calc(100% + 12px); min-width: 0; margin: -7px -6px; padding: 7px 6px; border: 0; border-radius: 8px; background: transparent; color: var(--fg); font: inherit; line-height: 1.3; }
 .rt-name:focus { background: var(--fill); }
 /* ルーティーン's rows: the check (a ring for one counted, ⑤), the name and a line under it, ⋯ (its settings) and ×. One
    another page's record checked (⑦) has its check filled a step lighter, and can't be unchecked */
@@ -981,7 +995,7 @@ li.done .text { color: var(--muted); }  /* done: grey, as Reminders has it */
 .rt-cell-n { display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid var(--f-routine); border-radius: 50%; font-size: 11px; font-weight: 700; color: var(--fg); }
 /* ② 達成カレンダー: as 家計簿's, in ルーティーン's olive; today ringed, the day shown ringed in the text's colour */
 .rt-cal-nav { display: inline-flex; align-items: center; gap: 2px; font-weight: 400; }
-.rt-cal-nav .icon-btn { margin: -8px 0; }
+.rt-cal-nav .icon-btn { position: relative; z-index: 1; margin: -8px 0; } /* (over the weekday row its -8px reaches into: the whole of the 44px presses it, 2026-12-29) */
 .rt-cal-mo { font-size: var(--t-sub); font-variant-numeric: tabular-nums; }
 .rtc-d { min-width: 0; min-height: 48px; padding: 4px 1px; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
   border: 0; border-radius: 8px; background: var(--fill); color: var(--fg); font: inherit; font-variant-numeric: tabular-nums; cursor: pointer; }
@@ -1101,6 +1115,7 @@ span.rtc-d { background: transparent; color: var(--muted); cursor: default; }
 #rtList.rt4-compact li.rt2-late-row .rt-name { color: var(--warn); }
 /* ルーティーン その5 (the user's calls, 2026-11-15): ⑥ 声でチェック by the day's count; ⑩ ミニ and ⑤ 参考 on a row */
 .rt5-head-tools { display: inline-flex; align-items: center; gap: 2px; }
+.rt5-head-tools .icon-btn { position: relative; z-index: 1; } /* (the mic, 44px in a 24px line: the first row of the list lay over its last 8px, 2026-12-29) */
 .rt5-mic { margin: -10px 0; color: var(--accent); }
 .rt5-mic.on { color: var(--warn); }
 .rt5-mini-on { color: var(--accent); font-weight: 600; }
@@ -1924,6 +1939,9 @@ ul.list > li.wo-edit-move { display: grid; grid-template-columns: auto minmax(0,
 .wo-move-btns { flex: none; display: flex; align-items: center; }
 .wo-move-btns .up .icon, .wo-move-btns .down .icon { transform: rotate(90deg); }
 .wo-move-btns .icon-btn:disabled { opacity: .3; }
+/* (上へ and 下へ lay 11px over each other, so the right side of 上へ pressed 下へ: each has its own box now (33px wide, 44px tall), the
+   pair no wider than before, 2026-12-29) */
+.wo-move-btns .icon-btn { width: 33px; margin: -6px 0; border-radius: 12px; }
 .wo-menu .card-head .wo-edit { margin-inline-start: auto; min-height: 44px; padding: 0; }
 /* the goal's own part, under its chart */
 .m-split { padding: 0 var(--space-2); }
@@ -4853,7 +4871,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .bd2-pl-tips { margin: 0; padding-inline-start: 1.2em; font-size: var(--t-sub); color: var(--muted); line-height: 1.6; }
 /* ④ 体重カレンダー */
 .bd2-cal-nav { display: inline-flex; align-items: center; gap: 2px; }
-.bd2-cal-nav .icon-btn { width: 36px; height: 36px; }
+.bd2-cal-nav .icon-btn { position: relative; z-index: 1; width: 36px; height: 36px; } /* (over the month's name, which lay on its right 9px: 2026-12-29) */
 .bd2-cal-ym { min-width: 6.5em; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
 .bd2-cal-wd, .bd2-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .bd2-cal-wd { margin: 6px 0 2px; font-size: var(--t-foot); color: var(--muted); text-align: center; }
@@ -4921,7 +4939,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .td5-week-seg { margin: 0 0 var(--space-2); }
 .td5-cal { padding: 10px 10px 8px; }
 .td5-cal-top { display: flex; align-items: center; justify-content: center; gap: 4px; }
-.td5-cal-top .icon-btn { width: 40px; height: 40px; }
+.td5-cal-top .icon-btn { position: relative; z-index: 1; width: 40px; height: 40px; } /* (over the month's name, which lay on its right side: 2026-12-29) */
 .td5-cal-ym { min-width: 7em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
 .td5-cal-wd, .td5-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .td5-cal-wd { margin: 4px 0 2px; font-size: var(--t-foot); color: var(--muted); text-align: center; }
@@ -11047,10 +11065,23 @@ dialog.ob-tour::backdrop { background: transparent; }
   // the keyboard up (iPhone) covers the foot of the screen, where messages show: how far up it reaches, from the visual
   // viewport, so a message can sit just above it (html.kb, --kb). A page zoomed in has no keyboard to keep clear of
   const visual = window.visualViewport;
+  // (typing in a dialog, further down: on in the test version alone for now, tools/make-test.py turns it on there; a
+  //  test asks for it with window.__kbSteady. How tall this phone's keyboard was when last seen, the letters' and the
+  //  numbers' each, is kept on this device alone)
+  const KB_STEADY = false;
+  const kbOn = (KB_STEADY || (navigator.webdriver && window.__kbSteady === true)) && /iPhone|iPod/.test(navigator.userAgent) && !!visual;
+  const KB_KEY = LS_PREFIX + "kbTall";
+  let kbTall = (() => {
+    const o = {};
+    try { const v = JSON.parse(localStorage.getItem(KB_KEY) || "{}"); for (const k of ["txt", "num", "txtw", "numw"]) if (Number.isFinite(v?.[k]) && v[k] > 100 && v[k] < 700) o[k] = Math.round(v[k]); } catch { /* none kept */ }
+    return o;
+  })();
+  let kbUp = 0, kbHold = null, kbGlide = 0, kbGlideBox = null, kbNote = 0;
   function syncKeyboard() {
     const kb = visual && visual.scale < 1.05 ? Math.max(0, Math.round(innerHeight - visual.height - visual.offsetTop)) : 0;
     document.documentElement.classList.toggle("kb", kb > 80);
     document.documentElement.style.setProperty("--kb", kb + "px");
+    if (kbOn) kbSeen(visual.scale < 1.05 ? Math.max(0, Math.round(innerHeight - visual.height)) : 0);
   }
   visual?.addEventListener("resize", syncKeyboard);
   visual?.addEventListener("scroll", syncKeyboard);
@@ -11213,7 +11244,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     const to = roomOf(box);
     if (!to) return;
     if (longOf(box) > to + 0.5) { roomSet(box, 0); return; }
-    const need = Math.ceil((box ? box.scrollTop : scrollY) + viewOf(box));
+    // (nor less than the field with the keyboard needs to come back to its place above it: typing in a dialog, below)
+    const need = Math.max(Math.ceil((box ? box.scrollTop : scrollY) + viewOf(box)), kbHold && kbHold.box === box ? kbHold.room : 0);
     if (need < to - 0.5) roomSet(box, need);
   }
   const isTextField = (e) => !!e?.matches?.("select, textarea, [contenteditable], input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]):not([type=file]):not([type=color])");
@@ -11256,12 +11288,22 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   // where a box is, and the things of the press in it: how far down each is with those before it in its holder (told
   // where the holder got longer by: grewAt), the foot of the one before it (wentDown), and what it is told by (keyOf)
+  // (a thing the press took out of the page has no place to measure: reading one threw, and stopped the keeping for that
+  //  press, at 目標's まとめて選ぶ and 家計簿の設定's 固定費を追加. Its notes stay as they were taken, moved by as much as
+  //  its holder moved, so the one drawn in its place a frame later is not counted twice: 2026-12-29)
   function pressTops(lv) {
     lv.y = boxY(lv.box);
-    for (const x of lv.chain) {
-      const pv = before(x.el);
+    let moved = 0;
+    for (let i = lv.chain.length - 1; i >= 0; i--) { // (from the outermost in)
+      const x = lv.chain[i];
+      if (!x.el.isConnected || !x.el.parentNode) {
+        if (moved && x.tops) { x.tops = x.tops.map((t) => t + moved); x.top += moved; if (x.foot !== null && x.foot !== undefined) x.foot += moved; }
+        continue;
+      }
+      const pv = before(x.el), was = x.top;
       x.tops = topsTo(x.el, lv.box);
       x.top = x.tops[x.tops.length - 1];
+      moved = was === undefined ? 0 : x.top - was;
       x.foot = pv ? footOf(pv, lv.box) : null;
       x.key = keyOf(x.el);
       x.seq = x.key ? seqTo(x.el, x.key, lv.box) : null;
@@ -11415,6 +11457,143 @@ dialog.ob-tour::backdrop { background: transparent; }
       if (f && isTextField(f) && parseFloat(getComputedStyle(f).fontSize) < 16) f.style.setProperty("font-size", "16px", "important");
     };
     for (const type of ["pointerdown", "focusin"]) document.addEventListener(type, big, { capture: true, passive: true });
+  }
+  // ---------- typing in a dialog (iPhone): the screen kept still as the keyboard comes up ----------
+  // An iPhone wants the field that takes the cursor in the middle of what stays in sight above the keyboard, and slides
+  // the whole screen up for it, then back down as the keyboard goes: a sheet went up with its bar (キャンセル・保存) off
+  // the top of the screen as one typed low in it, and came back after, the screen shaking (the user's call, 2026-12-29:
+  // 「文字を入力する際にキーボードが出てくる動きで画面が大きくブレないか」). So the list inside the dialog is moved first,
+  // at once, by as much as the iPhone would slide the screen: it finds the field in its place and leaves the screen
+  // alone. A dialog with no list of its own (the one line asked for at the screen's foot) is lifted whole instead.
+  // Room is given at the list's foot where it does not reach that far, kept while the field has the keyboard, and taken
+  // away as the keyboard goes, the list gliding back to its own foot.
+  // (The iPhone's rule, from WebKit's -[WKWebView _zoomToFocusRect:…]: the field's middle to the middle of the height
+  //  above the keyboard; a field taller than that with its top in the upper half. It measures the field after the
+  //  handlers of the tap have run, so what is moved here at once is in what it measures. Moved at the tap's mouseup:
+  //  moved at the focus, what lies under the finger would be another thing by the mouseup, and the click given to
+  //  what holds both, the dialog itself, which closes one. Not where the app asks for no move (preventScroll), nor
+  //  for a field at or above that middle (the screen stays for those), nor on an iPad, which leaves a field in sight
+  //  where it is. The keyboard's height is the one last seen on this phone; before any is seen, a tall one is taken,
+  //  which leaves the field a little higher and the screen still. It cannot be tried on an iPhone from where this is
+  //  written: on in the test version alone till the user has tried it there.)
+  // (the letters' keyboard and the numbers' differ in height, and each again with the phone on its side: "w")
+  const kbWide = () => innerWidth > innerHeight;
+  const kbKind = (f) => (/numeric|decimal|tel/.test(f.getAttribute("inputmode") || "") || f.type === "tel" ? "num" : "txt") + (kbWide() ? "w" : "");
+  const kbFor = (f) => Math.max(kbUp, kbTall[kbKind(f)] || (kbWide() ? Math.max(kbTall.txtw || 0, kbTall.numw || 0, Math.round(innerHeight * 0.6)) : Math.max(kbTall.txt || 0, kbTall.num || 0, Math.round(innerHeight * 0.46))));
+  const kbPut = (box, v) => { if (setTop) setTop.call(box, v); else box.scrollTop = v; };
+  const kbTyped = (f) => f instanceof HTMLElement && f.matches(TYPED) && !f.readOnly && !f.disabled && f.getAttribute("inputmode") !== "none";
+  // how far a box goes by itself, the room at its foot aside (its place as it was once looked at)
+  function farBare(box) {
+    const r = rooms.get(box);
+    if (!r || !r.el.isConnected) return farOf(box);
+    const y = box.scrollTop;
+    r.el.hidden = true;
+    const far = farOf(box);
+    r.el.hidden = false;
+    if (Math.abs(box.scrollTop - y) >= 0.5) kbPut(box, y);
+    return far;
+  }
+  function kbSteady(f) {
+    if (!kbOn || document.activeElement !== f || !kbTyped(f) || visual.scale > 1.05) return;
+    const dlg = f.closest("dialog[open]");
+    if (!dlg) return;
+    kbGlideEnd(); // (before anything is measured: ending it moves the list)
+    let box = null; // (the outermost that scrolls: the dialog's own list, not a row that slides sideways nor a short list in a card)
+    for (let p = f.parentElement; p; p = p === dlg ? null : p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY) && p.clientHeight > innerHeight / 3) box = p;
+    const r = f.getBoundingClientRect(), tall = innerHeight - kbFor(f), mid = visual.offsetTop + tall / 2;
+    if (tall < 120 || !r.height) return;
+    // (no higher than under the bar at the list's top, nor the dialog lifted off the screen's top)
+    const least = box ? box.getBoundingClientRect().top + barUnder(box) + 8 : r.top - dlg.getBoundingClientRect().top + 8;
+    const by = Math.ceil(Math.min(r.height < tall ? r.top + r.height / 2 - mid : r.top - mid, r.top - least));
+    const same = !!kbHold && kbHold.dlg === dlg && kbHold.box === box;
+    if (by < 1) { if (same) kbHold.field = f; return; }
+    if (kbHold && !same) kbDrop();
+    if (box) {
+      const y = box.scrollTop; // (read first: without its room the box may not reach this far)
+      roomSet(box, 0);
+      const to = y + by, room = to > farOf(box) + 0.5 ? Math.ceil(to + viewOf(box)) : 0;
+      if (room) roomSet(box, room);
+      kbPut(box, to);
+      kbHold = { dlg, box, field: f, room, lift: 0 };
+    } else {
+      const lift = (same ? kbHold.lift : 0) + by;
+      dlg.style.transition = "none";
+      dlg.style.translate = `0 ${-lift}px`;
+      kbHold = { dlg, box: null, field: f, room: 0, lift };
+    }
+  }
+  // the glide back stopped where it is, its room taken at once
+  function kbGlideEnd() {
+    if (!kbGlide) return;
+    cancelAnimationFrame(kbGlide); kbGlide = 0;
+    if (kbGlideBox?.isConnected) roomSet(kbGlideBox, 0);
+    kbGlideBox = null;
+  }
+  // what was moved for the keyboard let go at once (its dialog closed, or another's field has the keyboard)
+  function kbDrop() {
+    const h = kbHold; kbHold = null;
+    if (!h) return;
+    if (h.box) { if (h.box.isConnected) roomSet(h.box, 0); }
+    else { h.dlg.style.translate = ""; h.dlg.style.transition = ""; }
+  }
+  // the keyboard gone: the list back to its own foot, gliding, its room taken; the dialog lifted, back down
+  function kbBack() {
+    const h = kbHold; kbHold = null;
+    if (!h) return;
+    if (!h.box) {
+      h.dlg.style.transition = reduceMotion.matches ? "none" : "translate .25s ease";
+      h.dlg.style.translate = "";
+      setTimeout(() => { if (!kbHold || kbHold.dlg !== h.dlg) h.dlg.style.transition = ""; }, 320);
+      return;
+    }
+    const box = h.box;
+    if (!box.isConnected || !roomOf(box)) return;
+    const from = box.scrollTop, to = Math.min(from, farBare(box));
+    if (from - to < 1 || reduceMotion.matches) { if (from - to >= 1) kbPut(box, to); roomSet(box, 0); return; }
+    const t0 = performance.now();
+    const step = (now) => {
+      const t = Math.min(1, Math.max(0, now - t0) / 240);
+      kbPut(box, from + (to - from) * (1 - (1 - t) ** 3));
+      if (t < 1) kbGlide = requestAnimationFrame(step); else { kbGlide = 0; kbGlideBox = null; roomSet(box, 0); }
+    };
+    kbGlideBox = box; kbGlide = requestAnimationFrame(step);
+  }
+  // the keyboard as the screen reports it (syncKeyboard): how tall it is, kept for its kind once it has settled
+  function kbSeen(tall) {
+    const was = kbUp;
+    kbUp = tall > 80 ? tall : 0;
+    clearTimeout(kbNote);
+    if (!kbUp) { if (was) kbBack(); return; }
+    kbNote = setTimeout(() => {
+      const f = document.activeElement;
+      if (!kbUp || !kbTyped(f)) return;
+      const k = kbKind(f);
+      if (kbTall[k] === kbUp) return;
+      kbTall = { ...kbTall, [k]: kbUp };
+      try { localStorage.setItem(KB_KEY, JSON.stringify(kbTall)); } catch { /* not kept: taken as seen for now */ }
+    }, 400);
+  }
+  if (kbOn) {
+    const focus = HTMLElement.prototype.focus;
+    let quiet = false, tap = null;
+    HTMLElement.prototype.focus = function (...a) { const was = quiet; quiet = !!a[0]?.preventScroll; try { return focus.apply(this, a); } finally { quiet = was; } };
+    const tapEnd = () => { const t = tap; tap = null; if (t?.f) kbSteady(t.f); };
+    addEventListener("mousedown", () => { tap = { at: performance.now(), f: null }; }, true);
+    addEventListener("mouseup", tapEnd, true);
+    addEventListener("click", tapEnd, true);
+    document.addEventListener("focusin", (ev) => {
+      const f = ev.target;
+      if (!kbTyped(f)) return;
+      if (quiet) { if (kbHold?.dlg.contains(f)) kbHold.field = f; return; }
+      if (tap && performance.now() - tap.at < 700) { tap.f = f; setTimeout(() => { if (tap && tap.f === f) tapEnd(); }, 80); return; } // (a mouseup that never comes: moved all the same)
+      kbSteady(f);
+    }, true);
+    // (no keyboard came, or it stays for another's field: the cursor gone from the dialog's fields lets go too)
+    document.addEventListener("focusout", (ev) => {
+      if (!kbHold || ev.target !== kbHold.field) return;
+      setTimeout(() => { const a = document.activeElement; if (kbHold && !kbUp && !(kbTyped(a) && kbHold.dlg.contains(a))) kbBack(); }, 400);
+    }, true);
+    document.addEventListener("close", (ev) => { kbGlideEnd(); if (kbHold && kbHold.dlg === ev.target) kbDrop(); }, true);
   }
   // the field the next entry starts in, the cursor put back in it only where it is in sight (above the keyboard on a
   // phone), the page not moved for it (the user's call: a record put in moved the page to its top or near it)
@@ -19463,6 +19642,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     field?.focus();
     if (!reduceMotion.matches) sheetEl.animate(wideScreen.matches
       ? [{ opacity: 0, transform: "scale(.96)" }, { opacity: 1, transform: "none" }]
+      : field && kbOn ? [{ opacity: 0 }, { opacity: 1 }] // (typing in a dialog: the field measured in its place, not 40px under it)
       : field ? [{ opacity: 0, transform: "translateY(40px)" }, { opacity: 1, transform: "none" }]
       : [{ transform: "translateY(100%)" }, { transform: "none" }], { duration: 320, easing: "cubic-bezier(.25, .9, .3, 1)" });
   }
@@ -24220,7 +24400,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     }));
   }
   $("tsumiFind").addEventListener("input", renderTsumiFind);
-  $("tsumiFind").addEventListener("keydown", (ev) => { if (ev.key === "Enter") ev.currentTarget.blur(); }); // (the keyboard away, the list in sight)
+  $("tsumiFind").addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.isComposing && ev.keyCode !== 229) ev.currentTarget.blur(); }); // (the keyboard away, the list in sight; not for the Enter that settles a conversion, 2026-12-29)
   $("tsumiFindClear").addEventListener("click", () => { $("tsumiFind").value = ""; renderTsumiFind(); $("tsumiFind").focus(); });
   // how many of each kind went in; one pressed keeps only its blocks in colour, and the line under the stairs and its
   // steps keep to them; pressed again, all of them (the user's call: some colours are hard to tell apart)
@@ -25522,7 +25702,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月29日 4:35"; // 0614bff9 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月29日 8:13"; // d9659f16 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;

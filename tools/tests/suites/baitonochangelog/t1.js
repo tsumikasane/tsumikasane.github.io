@@ -43,7 +43,8 @@ const look = (p) => p.evaluate(() => {
     side: document.documentElement.scrollWidth - document.documentElement.clientWidth };
 });
 const plain = (s) => s.shown && !s.changes && s.words.length === 0 && s.last === "reShiftTent" && s.room >= 0 && s.room <= 24 && s.out === 0 && s.side <= 0 &&
-  ["日付", "予定", "実際 任意", "休憩", "時給 任意", "日給 任意", "交通費 任意"].every((l) => s.labels.includes(l));
+  // (「実際 任意」 was among them: its row was taken out at the user's call on 2026-12-18, tools/REMOVED.md; not there now)
+  ["日付", "予定", "休憩", "時給 任意", "日給 任意", "交通費 任意"].every((l) => s.labels.includes(l)) && !s.labels.includes("実際 任意");
 (async () => {
   const b = await chromium.launch();
   const all = [];
