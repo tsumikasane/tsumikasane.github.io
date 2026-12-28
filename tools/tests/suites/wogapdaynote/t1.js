@@ -44,7 +44,7 @@ const look = (p) => p.evaluate((src) => {
     line: box.querySelector(":scope > p")?.textContent ?? null, after, lastIsList: last === list,
     tail: Math.round((r(box).bottom - parseFloat(cs(box).paddingBottom) - parseFloat(cs(box).borderBottomWidth) - r(last).bottom - parseFloat(cs(last).marginBottom)) * 10) / 10,
     said: document.body.innerText.replace(/\s+/g, " ").match(new RegExp(src))?.[0] ?? null,
-    moves: [...list.querySelectorAll(":scope > li")].map((li) => [li.querySelector(".dt13-quick-name")?.textContent, li.querySelector(".dt13-quick-pill")?.getAttribute("aria-label")?.replace(/、.*$/, ""),
+    moves: [...list.querySelectorAll(":scope > li")].map((li) => [[...(li.querySelector(".dt13-quick-name")?.childNodes || [])].filter((n) => !n.classList?.contains("dt13-quick-way")).map((n) => n.textContent).join(""), li.querySelector(".dt13-quick-pill")?.getAttribute("aria-label")?.replace(/、.*$/, ""),
       li.querySelector(".dt13-quick-pick")?.textContent, li.querySelector(".dt13-quick-pick")?.getAttribute("aria-label")]),
     side: document.documentElement.scrollWidth - innerWidth };
 }, GONE.source);

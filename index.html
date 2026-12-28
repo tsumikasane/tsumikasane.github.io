@@ -5709,12 +5709,23 @@ form.add .dt12-alt { grid-column: 1 / -1; margin-top: -4px; } /* (in 筋トレ's
    call: 「すきま運動の運動回数入力はドラムロール式に修正して」, asked twice; typed in till then): the name, then at the row's
    end a grey capsule, as ランニング's 距離 and 時間 are (.when-pill), 回数 in grey till one is picked, and 記録 (under the
    name, at its end, when the row is too narrow for them all; on a narrow phone, every row so, alike); the capsule pressed,
-   its wheel under the row, 回 beside the band */
+   its wheel under the row, 回 beside the band. Under the name the 強度 picked (the user's call, 2026-12-29: 「すきま運動に
+   運動強度別の選択肢を選べるようにして。例えば腕立て伏せなら膝付き腕立て伏せと普通の腕立て伏せと壁つき腕立て伏せみたいに」),
+   膝つき or ふつう, with a small ⌄; the ways to do the move, light to heavy, each with its dots, over the wheel. A long name
+   goes over two lines beside its capsule, rather than over it */
 .dt13-quick-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--t-body); }
 .dt13-quick-list li { display: flex; align-items: baseline; }  /* (the dot on the name's line, not the row's middle) */
 .dt13-quick-list li::before { content: "・"; flex: none; width: 1em; color: var(--muted); }
 .dt13-quick-row { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.dt13-quick-name { flex: 1 1 auto; min-width: 0; line-height: 1.3; }
+.dt13-quick-name { flex: 1 1 0; min-width: 5.5em; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; cursor: pointer; }
+.dt13-quick-way { display: flex; align-items: center; gap: 3px; margin-top: 1px; color: var(--accent); font-size: var(--t-foot); font-weight: 600; line-height: 1.3; }
+.dt13-quick-way::after { content: ""; flex: none; width: 5px; height: 5px; margin: -3px 0 0 2px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.dt13-quick-row.open .dt13-quick-way::after { margin-top: 3px; transform: rotate(225deg); }
+.dt13-quick-ways { margin: 4px 0 8px; border-radius: 16px; }
+.dt13-quick-ways button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 48px; padding: 0 2px; border-radius: 14px; white-space: nowrap; }
+.dt13-quick-dots { display: flex; gap: 3px; }
+.dt13-quick-dots i { width: 5px; height: 5px; border-radius: 50%; background: color-mix(in srgb, var(--fg) 20%, transparent); }
+.dt13-quick-dots i.on { background: var(--c-workout); }
 .dt13-quick-in { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
 .dt13-quick-pill { flex: none; min-width: 4.4em; }
 .dt13-quick-pill.none { color: var(--muted); }
@@ -5722,7 +5733,10 @@ form.add .dt12-alt { grid-column: 1 / -1; margin-top: -4px; } /* (in 筋トレ's
 .dt13-quick-wheel { flex: 0 0 100%; padding: 2px 0 6px; }
 .dt13-quick-wheel .wheel { gap: 4px; }
 .dt13-quick-wheel .wheel-col { width: 4.4em; }
-@media (max-width: 359px) { .dt13-quick-name { flex-basis: 100%; } }
+@media (max-width: 359px) {
+  .dt13-quick-name { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+  .dt13-quick-ways button { flex: 1 1 auto; }
+}
 .dt13-wd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .dt13-wd-list li { display: grid; grid-template-columns: 1.4em minmax(0, 1fr) 3.2em auto; align-items: center; gap: 8px; font-size: var(--t-sub); }
 .dt13-wd-k { font-weight: 600; text-align: center; }
@@ -13865,7 +13879,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const from = addDays(viewDate, -6), done = new Map();
     for (const w of workouts.items) {
       if (!w.exercise || !isDay(w.date) || w.date > viewDate) continue;
-      const part = partOf.get(woKey(w.exercise)) || "その他";
+      const k = woKey(w.exercise), part = partOf.get(k) || partOf.get(woKey(dt13QuickBase(k))) || "その他"; // (a すきま運動's other way, 膝つき腕立て伏せ: its move's)
       if (w.date >= from) done.set(part, (done.get(part) || 0) + num(w.sets));
     }
     const parts = [...WO_PARTS, ...(done.has("その他") ? ["その他"] : [])];
@@ -25507,7 +25521,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月28日 19:05"; // 14ac5578 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月29日 4:27"; // 26cca3f0 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -53063,6 +53077,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (!k) return "";
     for (const d of woDays()) for (const [part, n] of d.moves || []) if (WO_PARTS.includes(part) && woKey(n) === k) return part;
     for (const [part, xs] of Object.entries(DT12_MOVES)) if (xs.some((x) => woKey(x) === k)) return part;
+    const base = dt13QuickBase(k);
+    if (base && woKey(base) !== k) return dt12PartOf(base); // (a すきま運動's other way: its move's, スーパーマン's too)
     let best = ["", 0]; // (a name with more to it: the longest of the list's within it)
     for (const [part, xs] of Object.entries(DT12_MOVES)) for (const x of xs) { const kx = woKey(x); if (kx.length >= 3 && k.includes(kx) && kx.length > best[1]) best = [part, kx.length]; }
     return best[0];
@@ -53291,34 +53307,63 @@ dialog.ob-tour::backdrop { background: transparent; }
   // in before, past it, too), on the one picked, else the move's last put in, else 10, taken as it opens; a turn that
   // comes to rest picks its row. 記録 puts the one picked in and puts the wheel away, the count kept for the next set;
   // with none picked, it asks for one and opens the wheel)
-  const DT13_QUICK = [["スクワット", ""], ["腕立て伏せ", ""], ["クランチ", ""], ["ランジ", ""],
+  // (each move's 強度, at the user's call, 2026-12-29: 「すきま運動に運動強度別の選択肢を選べるようにして。例えば腕立て伏せなら
+  // 膝付き腕立て伏せと普通の腕立て伏せと壁つき腕立て伏せみたいに強度を変えた選択肢を選べるようにして」. The ways to do it, light to
+  // heavy, each [what the button says, the 種目 it is put in as]; ふつう the move itself, as it was put in before. (膝つき
+  // 腕立て, taken off as a row of its own, 2026-11-27, is back as one of these at that call; ナロー腕立て isn't.) The one
+  // picked is said under the name; the row pressed (its name, or its capsule), they are over the wheel. Till one is picked
+  // it is the way last put in, else ふつう: so it stays as it was left, on another device too, with nothing more kept)
+  const DT13_QUICK = [
+    ["スクワット", "", [["椅子", "椅子スクワット"], ["ふつう", "スクワット"], ["ジャンプ", "ジャンプスクワット"]]],
+    ["腕立て伏せ", "", [["壁つき", "壁つき腕立て伏せ"], ["膝つき", "膝つき腕立て伏せ"], ["ふつう", "腕立て伏せ"], ["足上げ", "足上げ腕立て伏せ"]]],
+    ["クランチ", "", [["ニータッチ", "ニータッチクランチ"], ["ふつう", "クランチ"], ["バイシクル", "バイシクルクランチ"]]],
+    ["ランジ", "", [["バック", "バックランジ"], ["ふつう", "ランジ"], ["ジャンプ", "ジャンプランジ"]]],
     // (8 more at the user's call, 2026-11-27, in the order they were asked for; プランク, クランチ and スクワット of that list
     // were here before. 合掌プレス (in 秒), ナロー腕立て and フロントレイズ of them taken off, 2026-12-02)
-    ["バックエクステンション", ""], ["レッグレイズ", ""], ["カーフレイズ", ""], ["ヒップリフト", ""]];
+    ["バックエクステンション", "", [["手つき", "手つきバックエクステンション"], ["ふつう", "バックエクステンション"], ["スーパーマン", "スーパーマン"]]],
+    ["レッグレイズ", "", [["膝曲げ", "膝曲げレッグレイズ"], ["ふつう", "レッグレイズ"], ["V字", "V字腹筋"]]],
+    ["カーフレイズ", "", [["座って", "座ってカーフレイズ"], ["ふつう", "カーフレイズ"], ["片足", "片足カーフレイズ"]]],
+    ["ヒップリフト", "", [["ハーフ", "ハーフヒップリフト"], ["ふつう", "ヒップリフト"], ["片足", "片足ヒップリフト"]]]];
+  // the move a way of it is (スーパーマン: バックエクステンション), else "": its 部位 is that move's
+  const dt13QuickBase = (k) => (DT13_QUICK.find(([, , ways]) => ways.some(([, n]) => woKey(n) === k)) || [""])[0];
   const dt13QuickUnit = (per) => (per === "sec" ? "秒" : per === "min" ? "分" : "回");
   const dt13QuickWord = (per) => (per === "sec" ? "秒数" : per === "min" ? "分数" : "回数");
   // the wheel's last row: 100回 (300秒, 60分, should a move so come); one put in before, past it, too
   const dt13QuickMost = (per) => (per === "sec" ? 300 : per === "min" ? 60 : 100);
-  const dt13QuickPicked = new Map(); // a move's name → the count picked on its wheel (kept as the card is drawn again)
+  const dt13QuickPicked = new Map(); // a way's 種目 → the count picked on its wheel (kept as the card is drawn again)
+  const dt13QuickWay = new Map(); // a row → the way picked of its move (0 the lightest)
   let dt13QuickOpen = null; // the row whose wheel is open, or none
-  // the move's last put in (a 1 セット of it, or its 分, as the day's line counted them till it was taken out, 2026-12-08), for
-  // its wheel to start on
-  function dt13QuickLast([name, per]) {
+  let dt13QuickTurned = false; // the open wheel turned by hand: its count then kept as another way is picked
+  // the last put in of the 種目 given (a 1 セット of one, or its 分, as the day's line counted them till it was taken out,
+  // 2026-12-08), for the wheel to start on, and the way to be the one last done
+  function dt13QuickLast(names, per) {
     let last = null;
     for (const w of workouts.items) {
-      const v = per === "min" ? (w.type === "その他" && w.note === name ? num(w.minutes) : 0) : w.exercise === name && num(w.sets) === 1 ? num(w.reps) : 0, d = w.date || "";
-      if (Number.isInteger(v) && v > 0 && (!last || d > last.d || (d === last.d && num(w.createdAt) >= last.at))) last = { d, at: num(w.createdAt), v };
+      const name = per === "min" ? (w.type === "その他" ? w.note : "") : num(w.sets) === 1 ? w.exercise : "";
+      if (!names.includes(name)) continue;
+      const v = num(per === "min" ? w.minutes : w.reps), d = w.date || "";
+      if (Number.isInteger(v) && v > 0 && (!last || d > last.d || (d === last.d && num(w.createdAt) >= last.at))) last = { d, at: num(w.createdAt), v, name };
     }
-    return last ? last.v : null;
+    return last;
+  }
+  // the way a row is on: the one picked, else the one last put in, else ふつう
+  function dt13QuickWayAt(i) {
+    const [name, per, ways] = DT13_QUICK[i], at = (n) => ways.findIndex((w) => w[1] === n);
+    return dt13QuickWay.get(i) ?? at(dt13QuickLast(ways.map((w) => w[1]), per)?.name ?? name);
   }
   // the capsules as the counts picked have them; the open one's wheel under its row (drawn as it opens; it turns itself
   // after), the others' put away
   function dt13QuickSync() {
-    DT13_QUICK.forEach(([name, per], i) => {
+    DT13_QUICK.forEach(([, per, ways], i) => {
       const pill = $(`dt13QuickPill${i}`), p = $(`dt13QuickWheel${i}`);
       if (!pill || !p) return;
       if (dt13QuickOpen !== i) { if (!p.hidden) { p.hidden = true; p.replaceChildren(); } }
       else if (p.hidden) { p.hidden = false; dt13QuickDraw(i, p); }
+      const way = dt13QuickWayAt(i), [word, name] = ways[way], row = pill.closest(".dt13-quick-row");
+      row.classList.toggle("open", dt13QuickOpen === i);
+      row.querySelector(".dt13-quick-way").textContent = word;
+      row.querySelector(".dt13-quick-pick").setAttribute("aria-label", `${name}を記録する`);
+      p.querySelectorAll(".dt13-quick-ways button").forEach((b, j) => b.setAttribute("aria-pressed", String(j === way)));
       const n = dt13QuickPicked.get(name), words = n ? `${n}${dt13QuickUnit(per)}` : "なし";
       pill.textContent = n ? words : dt13QuickWord(per);
       pill.classList.toggle("none", !n);
@@ -53328,25 +53373,39 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   function dt13QuickOpenAt(i) {
     dt13QuickOpen = i;
+    dt13QuickTurned = false;
+    if (i !== null) dt13QuickWay.set(i, dt13QuickWayAt(i)); // (the one shown, kept: records coming in don't change it under the wheel)
     dt13QuickSync();
     if (i !== null) $(`dt13QuickWheel${i}`)?.scrollIntoView({ block: "nearest", behavior: reduceMotion.matches ? "auto" : "smooth" });
   }
-  // a move's wheel: 1 to its last row (and the count it starts on, past it), the one in the band picked, as it opens too
+  // a move's ways, light to heavy, and its wheel under them: 1 to its last row (and the count it starts on, past it), the
+  // one in the band picked, as it opens too. Another way pressed, the wheel is that one's: on its own count (the one
+  // picked, else its last put in), else the count it was on, as when the wheel was turned by hand before the way was picked
   function dt13QuickDraw(i, p) {
-    const [name, per] = DT13_QUICK[i], start = dt13QuickPicked.get(name) ?? dt13QuickLast(DT13_QUICK[i]) ?? 10;
-    const items = Array.from({ length: Math.max(dt13QuickMost(per), start) }, (_, j) => j + 1);
-    dt13QuickPicked.set(name, start);
-    const col = wheelCol(items, start - 1, { label: dt13QuickWord(per), idBase: `dt13QuickW${i}`, loop: false,
-      onTake: (j) => { dt13QuickPicked.set(name, items[j]); dt13QuickSync(); } });
-    p.replaceChildren(el("div", { class: "wheel", role: "group", "aria-label": `${name}の${dt13QuickWord(per)}` }, el("div", { class: "wheel-band" }), col,
-      el("span", { class: "wo-wheel-unit", "aria-hidden": "true" }, dt13QuickUnit(per))));
-    col.place(); // laid out by now (the box is shown), so it stops on its row
+    const [move, per, ways] = DT13_QUICK[i];
+    let now = 10, col = null;
+    const wheel = () => {
+      const name = ways[dt13QuickWayAt(i)][1], start = dt13QuickTurned ? now : dt13QuickPicked.get(name) ?? dt13QuickLast([name], per)?.v ?? now;
+      const items = Array.from({ length: Math.max(dt13QuickMost(per), start) }, (_, j) => j + 1);
+      dt13QuickPicked.set(name, now = start);
+      col = wheelCol(items, start - 1, { label: dt13QuickWord(per), idBase: `dt13QuickW${i}`, loop: false,
+        onTake: (j) => { dt13QuickPicked.set(name, now = items[j]); dt13QuickTurned = true; dt13QuickSync(); } });
+      p.querySelector(".wheel")?.remove();
+      p.append(el("div", { class: "wheel", role: "group", "aria-label": `${name}の${dt13QuickWord(per)}` }, el("div", { class: "wheel-band" }), col,
+        el("span", { class: "wo-wheel-unit", "aria-hidden": "true" }, dt13QuickUnit(per))));
+      col.place(); // laid out by now (the box is shown), so it stops on its row
+    };
+    p.replaceChildren(el("div", { class: "seg dt13-quick-ways", role: "group", "aria-label": `${move}の強度` }, ways.map(([word, name], j) =>
+      el("button", { type: "button", "aria-label": `${name}、強度${ways.length}段階の${j + 1}`, "aria-pressed": "false",
+        onclick: () => { if (dt13QuickWayAt(i) === j) return; col.stop(); dt13QuickWay.set(i, j); wheel(); dt13QuickSync(); } },
+        el("span", {}, word), el("span", { class: "dt13-quick-dots", "aria-hidden": "true" }, ways.map((_, k) => el("i", { class: k <= j ? "on" : "" })))))));
+    wheel();
   }
   // 記録: the count picked on the move's wheel put in, the wheel put away (the count kept, for the next set); none picked,
   // nothing put in: asked for, its wheel opened, and the button shaking its head. (Put in, 「○○ ○回を記録しました」 said at the
   // foot: taken out at the user's call, 2026-12-17, tools/REMOVED.md; the record, and the button's fill, as they were)
   function dt13QuickAdd(i, b) {
-    const [name, per] = DT13_QUICK[i], n = dt13QuickPicked.get(name);
+    const [, per, ways] = DT13_QUICK[i], name = ways[dt13QuickWayAt(i)][1], n = dt13QuickPicked.get(name);
     if (!n) { flash(`${dt13QuickWord(per)}を選んでください。`); dt13QuickOpenAt(i); if (rfxOn()) rfxNo(b); return; } // (the shake: with 動き only, as the other buttons)
     if (dt13QuickOpen !== null) dt13QuickOpenAt(null);
     const item = per === "min" ? { date: viewDate, type: "その他", minutes: n, note: name, createdAt: Date.now() } : { date: viewDate, type: "筋トレ", exercise: name, reps: n, sets: 1, ...(per === "sec" ? { per: "sec" } : {}), createdAt: Date.now() };
@@ -53361,14 +53420,14 @@ dialog.ob-tour::backdrop { background: transparent; }
         // the moves a 箇条書き, a move a line, never side by side (the user's call, 2026-12-04, asked twice; chips side by
         // side till then); each its name, the capsule of its 回数 and 記録, its wheel under them
         el("ul", { class: "dt13-quick-list" }, DT13_QUICK.map(([name], i) => el("li", {}, el("div", { class: "dt13-quick-row" },
-          el("label", { class: "dt13-quick-name", for: `dt13QuickPill${i}` }, name), // (its name pressed, the capsule)
+          el("label", { class: "dt13-quick-name", for: `dt13QuickPill${i}` }, name.split(/(?=エクステ)/).flatMap((t, k) => (k ? [el("wbr"), t] : [t])), el("span", { class: "dt13-quick-way" })), // (its name pressed, the capsule; a long one over two lines at its words; under it, the 強度 it is on)
           el("span", { class: "dt13-quick-in" },
             el("button", { type: "button", class: "when-pill dt13-quick-pill", id: `dt13QuickPill${i}`, "aria-expanded": "false", "aria-controls": `dt13QuickWheel${i}`,
               onclick: () => dt13QuickOpenAt(dt13QuickOpen === i ? null : i) }),
             el("button", { type: "button", class: "btn ghost sm dt13-quick-pick", "aria-label": `${name}を記録する`, onclick: (ev) => dt13QuickAdd(i, ev.currentTarget) }, "記録")),
           el("div", { class: "dt13-quick-wheel", id: `dt13QuickWheel${i}`, hidden: true }))))));
-      dt13QuickSync();
     }
+    dt13QuickSync(); // (each time: the way last put in is the one shown, as records come in)
     const d = viewDate;
     box.querySelector(".dt13-quick-day").textContent = d === todayKey ? "きょう" : fmtShort(d);
     // (the day's line under the moves, the moves put in that day and their 回数 (きょうのすきま運動：○ ○回・…; この日の

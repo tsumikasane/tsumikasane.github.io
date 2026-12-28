@@ -51,7 +51,7 @@ const state = (p, name) => p.evaluate(({ name, b }) => {
 
   // 1. no figure shown; each its capsule of 回数, none picked, and 記録; what was put in before kept; no day's line
   const rows = await p.evaluate(() => [...document.querySelectorAll("#dt13Quick .dt13-quick-list li")].map((li) => ({
-    name: li.querySelector(".dt13-quick-name")?.textContent, pill: li.querySelector(".dt13-quick-pill")?.textContent, plabel: li.querySelector(".dt13-quick-pill")?.getAttribute("aria-label"), fields: li.querySelectorAll("input").length,
+    name: [...(li.querySelector(".dt13-quick-name")?.childNodes || [])].filter((n) => !n.classList?.contains("dt13-quick-way")).map((n) => n.textContent).join(""), pill: li.querySelector(".dt13-quick-pill")?.textContent, plabel: li.querySelector(".dt13-quick-pill")?.getAttribute("aria-label"), fields: li.querySelectorAll("input").length,
     button: li.querySelector(".dt13-quick-pick")?.textContent, label: li.querySelector(".dt13-quick-pick")?.getAttribute("aria-label"), text: li.innerText.replace(/\s+/g, " ").trim() })));
   ok(J(rows.map((r) => r.name)) === J(MOVES), "1. the 8 moves, in order", rows.map((r) => r.name));
   ok(rows.every((r) => !/[0-9０-９]/.test(r.text)), "1. no figure shown by any (スクワット 20回 and so on gone)", rows.map((r) => r.text));

@@ -38,7 +38,7 @@ const look = (p) => p.evaluate(() => {
   const items = [...list.children].map((li) => {
     const b = li.querySelector(".dt13-quick-pick"), c = li.querySelector(".dt13-quick-pill"), w = li.querySelector(".dt13-quick-wheel"), nm = li.querySelector(".dt13-quick-name"), r = li.getBoundingClientRect();
     const br = b?.getBoundingClientRect(), cr = c?.getBoundingClientRect(), nr = nm?.getBoundingClientRect(), a = c ? getComputedStyle(c, "::after") : null;
-    return { tag: li.tagName, buttons: li.querySelectorAll("button").length, fields: li.querySelectorAll("input").length, word: nm ? nm.innerText.trim() : null, label: b?.getAttribute("aria-label") ?? null,
+    return { tag: li.tagName, buttons: li.querySelectorAll("button").length, fields: li.querySelectorAll("input").length, word: nm ? [...(nm.childNodes)].filter((n) => !n.classList?.contains("dt13-quick-way")).map((n) => n.textContent).join("") : null, label: b?.getAttribute("aria-label") ?? null,
       clabel: c?.getAttribute("aria-label") ?? null, ctext: c?.textContent ?? null, btext: b?.innerText.trim() ?? null, digits: (li.innerText.match(/[0-9０-９]+/g) || []).join(","), bullet: getComputedStyle(li, "::before").content,
       top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: br ? Math.round(br.right) : null, bh: br ? Math.round(br.height) : 0, ch: cr ? Math.round(cr.height - parseFloat(a.top) - parseFloat(a.bottom)) : 0,
       one: !!(br && cr && Math.abs(mid(cr) - mid(br)) <= 2 && cr.right <= br.left + 1),

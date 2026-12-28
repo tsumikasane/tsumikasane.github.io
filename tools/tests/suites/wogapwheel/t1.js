@@ -36,7 +36,7 @@ const row = (p, i) => p.evaluate((i) => {
   const sel = col ? [...col.querySelectorAll('[role="option"][aria-selected="true"]')].map((o) => o.textContent) : [];
   const mid = (r) => (r.top + r.bottom) / 2, probe = document.body.appendChild(Object.assign(document.createElement("div"), { style: "background: var(--fill)" })), fill = getComputedStyle(probe).backgroundColor;
   probe.remove();
-  return { name: li.querySelector(".dt13-quick-name").textContent, text: b.textContent, label: b.getAttribute("aria-label"), expanded: b.getAttribute("aria-expanded"), controls: b.getAttribute("aria-controls"), boxId: w.id,
+  return { name: [...(li.querySelector(".dt13-quick-name")?.childNodes || [])].filter((n) => !n.classList?.contains("dt13-quick-way")).map((n) => n.textContent).join(""), text: b.textContent, label: b.getAttribute("aria-label"), expanded: b.getAttribute("aria-expanded"), controls: b.getAttribute("aria-controls"), boxId: w.id,
     grey: getComputedStyle(b).backgroundColor === fill, muted: b.classList.contains("none"),
     reach: Math.round(br.height - parseFloat(a.top) - parseFloat(a.bottom)), recH: Math.round(rr.height), oneLine: Math.abs(mid(br) - mid(rr)) <= 2 && br.right <= rr.left, rec: rec.textContent,
     open: !w.hidden, kids: w.children.length, rows: col ? [...col.querySelectorAll('[role="option"]')].map((o) => Number(o.textContent)) : null, sel, on: on ? Number(on.textContent) : null,
