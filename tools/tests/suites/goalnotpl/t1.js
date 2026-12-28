@@ -52,11 +52,12 @@ async function device(b, o = {}) {
   const b = await chromium.launch();
   const p = await device(b);
 
-  // 1. 新しい目標 (＋): no ひな形から始める, none of the six; the name's field first, it and 達成基準 empty
+  // 1. 新しい目標 (＋): no ひな形から始める, none of the six; which form of goal first (マンダラチャート or シンプル, the user's
+  // call, 2026-12-28), then the name's field, it and 達成基準 empty
   await p.click("#goalAdd"); await wait(p, 800);
   let f = await form(p);
   ok(!f.box && !f.words && !f.six.length, "1. ＋: no ひな形から始める, none of 資格試験・ダイエット・貯金・語学・就活・筋トレ", f);
-  ok(f.first === "goalForm" && f.top === "goalTitle" && f.title === "" && f.crit === "", "1. ＋: the name's field first, it and 達成基準 empty", f);
+  ok(f.first === "goalForm" && f.top === "goalKind" && f.title === "" && f.crit === "", "1. ＋: マンダラチャート・シンプル first (the user's call, 2026-12-28), the name's field and 達成基準 empty", f);
 
   // 2. added as typed: its chart empty, joined to nothing
   await p.fill("#goalTitle", "TOEIC 800点をとる"); await p.fill("#goalCriterion", "TOEIC 800点"); await p.fill("#goalDeadline", "2027-03-31"); await p.dispatchEvent("#goalDeadline", "change"); await wait(p, 200);
@@ -104,11 +105,11 @@ async function device(b, o = {}) {
   await closeSheet(p);
   ok(!p.errs.length && !p.real.length, "5. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
-  // 6. 320 wide: no ひな形から始める, the name's field first, no sideways scroll
+  // 6. 320 wide: no ひな形から始める, which form of goal first, no sideways scroll
   const q = await device(b, { viewport: { width: 320, height: 700 } });
   await q.click("#goalAdd"); await wait(q, 800);
   f = await form(q);
-  ok(!f.box && !f.words && !f.six.length && f.first === "goalForm" && f.top === "goalTitle" && (await side(q)) <= 0, "6. 320 wide: no ひな形から始める, the name's field first, no sideways scroll", { f, side: await side(q) });
+  ok(!f.box && !f.words && !f.six.length && f.first === "goalForm" && f.top === "goalKind" && (await side(q)) <= 0, "6. 320 wide: no ひな形から始める, マンダラチャート・シンプル first, no sideways scroll", { f, side: await side(q) });
   ok(!q.errs.length && !q.real.length, "6. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 
   await b.close();

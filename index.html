@@ -1831,6 +1831,54 @@ button.cat-row:active { background: var(--fill-press); }
 #mandalaView.tinted { --c-goal: var(--goal-c); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) :is(.goal.tinted, #mandalaView.tinted) { --c-goal: color-mix(in srgb, var(--goal-c) 70%, #fff); --sec-c: color-mix(in srgb, var(--goal-c) 70%, #fff); } }
 :root[data-theme="dark"] :is(.goal.tinted, #mandalaView.tinted) { --c-goal: color-mix(in srgb, var(--goal-c) 70%, #fff); --sec-c: color-mix(in srgb, var(--goal-c) 70%, #fff); }
+/* a シンプル goal (the user's call, 2026-12-28, 案C): its 達成基準 written in rows (.sg-list), and the goal open (#mSimple) with
+   its % over a bar and a row for each, a 数字's bar and 「＋ 記録」 under its name */
+#goalForm.simple > .chart-only { display: none; }
+#mandalaView.simple > :not(#mSimple), #mandalaView:not(.simple) > #mSimple { display: none; }
+.sg-crits { display: grid; gap: 10px; min-width: 0; }
+.sg-list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.sg-list > li { display: grid; gap: 8px; }
+.sg-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sg-line > .sg-name { flex: 1; min-width: 0; }
+.sg-line > .td-step-del { margin-inline-end: -10px; }
+.sg-line.by { flex-wrap: wrap; }
+.sg-line > .seg { flex: none; width: 156px; }
+#goalKind button, .sg-line > .seg button { padding: 0 4px; white-space: nowrap; }
+.sg-nu { flex: 1 1 164px; display: flex; gap: 8px; min-width: 0; }  /* the number and its unit, under the switch together where there is no room beside it */
+.sg-nu > input { min-width: 0; font-variant-numeric: tabular-nums; }
+.sg-nu > .sg-n { flex: 0 1 100px; width: 100px; }
+.sg-nu > .sg-u { flex: 0 1 68px; width: 68px; }
+.sg-line > .sg-v { flex: 0 1 100px; width: 100px; font-variant-numeric: tabular-nums; }
+.sg-add { justify-self: start; }
+.sg-big { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; }
+.sg-big strong { font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
+.sg-big small { font-size: 20px; }
+.sg-big > span { color: var(--muted); font-size: var(--t-sub); }
+#mSimple .bar-track i { background: var(--c-goal); }
+#mSimple .bar-track { flex: 1; min-width: 0; }
+.sg-big + .bar-track { flex: none !important; }
+.sg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 -8px; padding: 0 0 0 var(--space-2); }
+.sg-head h3 { margin: 0; padding: 0; }
+.sg-head .btn { min-height: 34px; padding: 0 14px; }
+.sg-edit:focus { outline: none; }
+.sg-card { padding: 0 var(--space-2) 14px; }
+.sg-rows { margin: 0; padding: 0; list-style: none; }
+.sg-rows > li { display: grid; gap: 8px; padding: 12px 0; }
+.sg-rows > li + li { border-top: .5px solid var(--separator); }
+.sg-rows > li.spot { border-radius: 8px; animation: m-spot 1.8s ease-out; }
+@media (prefers-reduced-motion: reduce) { .sg-rows > li.spot { animation: none; background: color-mix(in srgb, var(--accent) 12%, transparent); } }
+.sg-top { display: flex; align-items: center; gap: 12px; min-height: 28px; }
+.sg-top .nm { flex: 1; min-width: 0; line-height: 1.4; overflow-wrap: anywhere; }
+.sg-top .v { flex: none; max-width: 60%; color: var(--muted); font-size: var(--t-sub); font-variant-numeric: tabular-nums; text-align: end; }
+.sg-top .v b { color: var(--fg); font-size: var(--t-body); }
+.sg-top .check, .sg-top .check svg { width: 26px; height: 26px; }
+.sg-top .check.on circle { fill: var(--c-goal); stroke: var(--c-goal); }
+.sg-top .check.on path { fill: #ffffff; }
+.sg-low { display: flex; align-items: center; gap: 12px; min-height: 40px; }
+.sg-low .btn { flex: none; }
+.sg-rec { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sg-rec input { width: 104px; min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--fg); font: inherit; font-variant-numeric: tabular-nums; }
+.sg-rec .unit { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .goal-palette { padding: 12px var(--space-2); }
 .goal-palette .pal { display: flex; flex-wrap: wrap; gap: 10px; }
 .goal-palette .pal-c { width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: var(--k); cursor: pointer; }
@@ -9781,22 +9829,30 @@ dialog.ob-tour::backdrop { background: transparent; }
            分割 is how many levels the goal's mandala chart goes down (the user's call: chosen per goal) -->
       <!-- (⑩ ひな形から始める, a goal begun from a 雛形: taken out at the user's call, 2026-12-04, tools/REMOVED.md) -->
       <form class="add" id="goalForm" autocomplete="off">
+        <!-- its kind (the user's call, 2026-12-28, 案C): マンダラチャート as before, or シンプル, a goal with its 達成基準 and how far
+             each has got alone, no 期限 and no 分割 (its rows, #goalCrits; the others are .chart-only) -->
+        <div class="seg full" role="group" aria-label="目標の形" id="goalKind">
+          <button type="button" data-kind="chart" aria-pressed="true">マンダラチャート</button>
+          <button type="button" data-kind="simple" aria-pressed="false">シンプル</button>
+        </div>
         <textarea id="goalTitle" class="full grow" rows="1" placeholder="新たな目標" aria-label="新たな目標" maxlength="200" required></textarea>
         <!-- (目標 その14 ⑥⑤) one like it already; the goals under way at their limit -->
         <p class="full sub goal-similar" id="goalSimilar" role="status" hidden></p>
-        <label class="flabel" for="goalCriterion">達成基準</label>
+        <div class="full sg-crits" id="goalCrits" role="group" aria-labelledby="goalCritsLabel" hidden><span id="goalCritsLabel">達成基準</span></div>
+        <input type="hidden" id="goalSimpleData">
+        <label class="flabel chart-only" for="goalCriterion">達成基準</label>
         <!-- 達成基準 on as many lines as wanted, 改行 a new line in it (the user's call, 2026-12-04) -->
-        <div class="ffield"><textarea id="goalCriterion" class="grow keep-lines" rows="1" maxlength="100" required></textarea></div>
+        <div class="ffield chart-only"><textarea id="goalCriterion" class="grow keep-lines" rows="1" maxlength="100" required></textarea></div>
         <!-- 始めた日 (the user's call, 2026-12-26: 「目標を始めた日を設定できる機能」): today till another is picked, for a goal
              begun before it is written here; a day to come too, 2026-12-28, the row's name 始める日 then -->
-        <label class="flabel" for="goalBegun" id="goalBegunLabel">始めた日</label>
-        <div class="ffield"><input type="date" id="goalBegun"></div>
-        <label class="flabel" for="goalDeadline">期限</label>
-        <div class="ffield"><input type="date" id="goalDeadline" required></div>
+        <label class="flabel chart-only" for="goalBegun" id="goalBegunLabel">始めた日</label>
+        <div class="ffield chart-only"><input type="date" id="goalBegun"></div>
+        <label class="flabel chart-only" for="goalDeadline">期限</label>
+        <div class="ffield chart-only"><input type="date" id="goalDeadline" required></div>
         <!-- (目標 その13 ③ 期限の候補 under its 期限, 1か月後 to 年度末: taken out of a new goal's form at the user's call,
              2026-12-04, tools/REMOVED.md; a goal's own 目標の内容 keeps them) -->
-        <span class="flabel" id="goalSplitLabel">分割</span>
-        <div class="ffield">
+        <span class="flabel chart-only" id="goalSplitLabel">分割</span>
+        <div class="ffield chart-only">
           <div class="split-step">
             <output id="goalSplitValue" aria-live="polite">2回</output>
             <div class="stepper" role="group" aria-labelledby="goalSplitLabel">
@@ -9824,6 +9880,11 @@ dialog.ob-tour::backdrop { background: transparent; }
     <!-- a goal's mandala chart, from the goal's row in the list (the user's call: break a goal down like マンダラチャート and
          get it done one cell at a time). The goal's own part (達成基準, 期限, 分割, delete) shows under its first chart -->
     <div class="sheet-view" id="mandalaView" hidden>
+      <!-- a シンプル goal (the user's call, 2026-12-28, 案C), in place of all the rest here: its %, its 達成基準 (paintSimple) -->
+      <div class="sheet-view" id="mSimple">
+        <div class="sheet-view" id="mSimpleBox"></div>
+        <div class="card"><button type="button" class="link-btn danger sheet-del" id="mSimpleDelete">この目標を削除</button></div>
+      </div>
       <p class="m-trail" id="mTrail" hidden></p>
       <!-- the eight around the goal to write in, or the whole chart at a glance (the user's call); from 分割 2回, at the
            goal's own level -->
@@ -17145,9 +17206,10 @@ dialog.ob-tour::backdrop { background: transparent; }
   const goalFields = ["goalTitle", "goalCriterion", "goalDeadline"];
   // 分割: 1 to 9 times (the user's call: any number, 4 and more too; 1 to 3 before)
   const GOAL_MAX_DEPTH = 9;
-  const syncGoalSave = () => { $("goalSave").disabled = goalFields.some((id) => !$(id).value.trim()); };
+  let goalKind = "chart"; // the new goal's kind: マンダラチャート, or シンプル (setGoalKind)
+  const syncGoalSave = () => { $("goalSave").disabled = goalKind === "simple" ? !$("goalTitle").value.trim() || !goalCrits.ready() : goalFields.some((id) => !$(id).value.trim()); };
   for (const id of goalFields) for (const type of ["input", "change"]) $(id).addEventListener(type, syncGoalSave);
-  function clearGoalForm() { $("goalForm").reset(); goalSplitNew = 2; showGoalSplit(); freshGoalBegun(true); syncGoalSave(); growField($("goalTitle")); growField($("goalCriterion")); }
+  function clearGoalForm() { $("goalForm").reset(); goalCrits.fill([]); setGoalKind("chart"); goalSplitNew = 2; showGoalSplit(); freshGoalBegun(true); syncGoalSave(); growField($("goalTitle")); growField($("goalCriterion")); }
   // its 始めた日 (the user's call, 2026-12-26): today, as the form is empty, till another is picked. A day to come too (the
   // user's call, 2026-12-28; it went back to today till then), up to its 期限: the row says 始める日 then, and the goal is
   // under これから until that day, as with 始める日 in its own sheet
@@ -17172,6 +17234,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   $("goalAdd").addEventListener("click", (ev) => openNewGoal(ev.detail === 0));
   $("goalForm").addEventListener("submit", (ev) => {
     ev.preventDefault();
+    if (goalKind === "simple") { addSimpleGoal(); return; }
     const title = $("goalTitle").value.trim(), criterion = $("goalCriterion").value.trim(), deadline = $("goalDeadline").value, begun = $("goalBegun").value;
     if (!title || !criterion || !deadline) return;
     const depth = goalSplitNew, startOn = isDay(begun) && begun !== todayKey ? { startOn: begun } : {}; // (begun today: the day it is made, nothing kept)
@@ -17181,6 +17244,208 @@ dialog.ob-tour::backdrop { background: transparent; }
       showNewChart(id); // the new goal's chart takes the sheet, to write its elements in straight away
     });
   });
+
+  // ---------- シンプルな目標 (the user's calls, 2026-12-28: 「マンダラチャート形式の他に目標と達成基準と達成基準の進捗のみを管理できる
+  // シンプル版の目標を目標ページに選択式として実装して欲しい」, and 案C of the three shown) ----------
+  // chosen over a new goal's form. One has its name and its 達成基準 alone (SG_MAX of them at most), each a チェック or a 数字 to
+  // reach (15 / 30 冊), no 期限 and no 分割. They are kept as the cells around the goal of a chart split once, a 数字 as a counted
+  // cell (その2 ①: n, v, u, log), so its %, 達成, 紙ふぶき, つみかさね's blocks and 同期 go the way they did, and an app from before
+  // shows it as a chart; g.simple says to draw it its own way (paintSimple)
+  const SG_MAX = 8, SG_NUM = 9999999; // (the last: a 数字 at most, as 貯金 needs more than a counted cell's own form lets in)
+  function isSimple(g) { return !!g?.simple; }
+  const sgPad = (cells) => Array.from({ length: Math.max(8, cells.length) }, (_, i) => cells[i] || null);
+  const sgCrit = (cells) => cells.filter((c) => c?.t?.trim()).map((c) => oneLine(c.t)).join("・");
+  const sgRound = (v) => Math.round(v * 100) / 100;
+  const sgTarget = (v) => { const n = Math.round(Number(v)); return String(v).trim() && n >= 1 && n <= SG_NUM ? n : 0; };
+  const sgUnit = (cell) => (typeof cell?.u === "string" ? cell.u.trim() : ""); // (none given: none said)
+  const sgNow = (cell) => sgRound(Math.min(cntOf(cell), Math.max(0, num(cell?.v))));
+
+  // the 達成基準 to write, in the new goal's form and in a goal made (now): a row each, its words, チェック or 数字 with the
+  // number and its unit, × once there are two; 達成基準を追加 under them. now: how far a 数字 has got too, to put a 記録 right
+  function sgEditor({ now = false, onchange = () => {} } = {}) {
+    const list = el("ul", { class: "sg-list" });
+    const rows = () => [...list.children].map((li) => li.sg);
+    const add = el("button", { type: "button", class: "btn tint sg-add", onclick: () => { const r = row({}); changed(); r.name.focus(); } }, icon("plus", 18), "達成基準を追加");
+    const changed = () => {
+      const rs = rows();
+      add.hidden = rs.length >= SG_MAX;
+      rs.forEach((r, i) => {
+        r.name.setAttribute("aria-label", `達成基準 ${i + 1}`);
+        r.del.hidden = rs.length < 2;
+        for (const x of [r.nu, r.vLine]) if (x) x.hidden = !r.on;
+        r.seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.by === "num") === r.on)));
+      });
+      onchange();
+    };
+    // d: { t, on, n, u } as typed; of a goal made, its cell and where it stands (at)
+    function row(d, cell = null, at = -1) {
+      const kind = (by, word) => el("button", { type: "button", "data-by": by, onclick: () => { if (r.on === (by === "num")) return; r.on = by === "num"; changed(); if (r.on && r.name.value.trim() && !r.n.value) r.n.focus(); } }, word);
+      const enter = (ev, go) => { if (ev.key !== "Enter" || ev.isComposing || ev.keyCode === 229) return; ev.preventDefault(); go(); }; // (改行 goes on, never the form in)
+      const name = el("textarea", { class: "grow sg-name", rows: 1, maxlength: 60, enterkeyhint: "next" }, d.t || "");
+      const n = el("input", { type: "number", class: "sg-n", inputmode: "numeric", min: 1, max: SG_NUM, step: 1, value: d.n || null, placeholder: "数", "aria-label": "目標の数", enterkeyhint: "done" });
+      const u = el("input", { type: "text", class: "sg-u", maxlength: 6, value: d.u || null, placeholder: "単位", "aria-label": "単位", enterkeyhint: "done" });
+      const v = now ? el("input", { type: "number", class: "sg-v", inputmode: "decimal", min: 0, max: SG_NUM, step: "any", value: String(cell ? sgNow(cell) : 0), enterkeyhint: "done" }) : null;
+      const seg = el("div", { class: "seg", role: "group", "aria-label": "進み具合の付け方" }, kind("check", "チェック"), kind("num", "数字"));
+      const del = el("button", { type: "button", class: "td-step-del", "aria-label": "この達成基準を削除", onclick: () => { li.remove(); changed(); } }, icon("close", 16));
+      const nu = el("span", { class: "sg-nu" }, n, u), vLine = v ? el("label", { class: "sg-line" }, el("span", {}, "いまの数"), v) : null;
+      const li = el("li", {}, el("div", { class: "sg-line" }, name, del), el("div", { class: "sg-line by" }, seg, nu), vLine);
+      const r = li.sg = { li, name, n, u, v, nu, vLine, seg, del, on: !!d.on, cell, at, v0: v?.value };
+      name.addEventListener("input", () => { if (/[\r\n]/.test(name.value)) name.value = name.value.replace(/\s*[\r\n]+\s*/g, " "); growField(name); onchange(); });
+      name.addEventListener("keydown", (ev) => enter(ev, () => { const next = li.nextElementSibling?.sg; if (r.on && !r.n.value) r.n.focus(); else if (next) next.name.focus(); else name.blur(); }));
+      for (const x of [n, u, v]) if (x) { x.addEventListener("input", onchange); x.addEventListener("keydown", (ev) => enter(ev, () => x.blur())); }
+      list.append(li);
+      growField(name);
+      return r;
+    }
+    const begun = (r) => !!r.name.value.trim() || (r.on && !!r.n.value), whole = (r) => !!r.name.value.trim() && (!r.on || !!sgTarget(r.n.value));
+    return {
+      parts: [list, add],
+      fill(ds) { list.replaceChildren(); ds.forEach((d) => row(d)); changed(); },
+      fillCells(cells) { list.replaceChildren(); cells.forEach(([c, k]) => row({ t: c.t, on: !!cntOf(c), n: cntOf(c) || "", u: sgUnit(c) }, c, k)); changed(); },
+      add() { add.click(); },
+      size: () => list.children.length,
+      grow() { for (const r of rows()) growField(r.name); },
+      typed: () => rows().map((r) => ({ t: r.name.value, on: r.on, n: r.n.value, u: r.u.value })),
+      // every row begun is whole, and there is one: 追加 (or 保存) can be pressed; else the field to go on with
+      ready: () => rows().some(begun) && rows().filter(begun).every(whole),
+      next() { const r = rows().find((x) => !whole(x)); if (r) (r.name.value.trim() ? r.n : r.name).focus(); },
+      // the cells the rows make, those with no words left out. was: the goal's own cells as they are now, so what was
+      // counted meanwhile stays; a 数字 put down takes what it loses off today's
+      read(was = []) {
+        return rows().filter((r) => r.name.value.trim()).map((r) => {
+          const seen = r.at >= 0 ? was[r.at] : null, base = seen && seen.t === r.cell?.t ? seen : r.cell || {}, c = { ...base, t: r.name.value.trim() };
+          const n = r.on ? sgTarget(r.n.value) || cntOf(base) : 0, had = Math.max(0, num(base.v)), u = r.u.value.trim();
+          r.made = c;
+          if (!n) { delete c.n; delete c.v; return c; } // (a チェック: what was counted each day stays, as a cell's 数えるのをやめる)
+          const x = r.v?.value.trim() && r.v.value !== r.v0 ? sgRound(Math.max(0, num(Number(r.v.value)))) : had;
+          c.n = n; c.v = Math.min(n, x);
+          if (r.at >= 0 && x > had) c.vt = Date.now(); // (put right to more: it has been moved on)
+          if (u) c.u = u; else delete c.u;
+          if (c.v >= n) { if (!c.d) { c.d = true; c.at = Date.now(); } } else { delete c.d; delete c.at; }
+          if (x < had && c.log && num(c.log[todayKey]) > 0) { c.log = { ...c.log, [todayKey]: sgRound(num(c.log[todayKey]) - (had - x)) }; if (!(c.log[todayKey] > 0)) delete c.log[todayKey]; }
+          return c;
+        });
+      },
+      kept() { rows().filter((r) => r.name.value.trim()).forEach((r, i) => { r.cell = r.made; r.at = i; r.v0 = r.v?.value; }); }, // saved, and still being written
+    };
+  }
+
+  // the new goal's own: what is typed in its rows is kept in one hidden field (書きかけ keeps the form's fields by their id)
+  const goalCrits = sgEditor({ onchange: () => { sgKeepTyped(); syncGoalSave(); } });
+  $("goalCrits").append(...goalCrits.parts);
+  function sgKeepTyped() {
+    const typed = goalCrits.typed(), some = goalKind === "simple" || typed.some((r) => r.t.trim() || r.n);
+    $("goalSimpleData").value = some ? JSON.stringify({ kind: goalKind, rows: typed }) : "";
+  }
+  function setGoalKind(kind) {
+    goalKind = kind === "simple" ? "simple" : "chart";
+    const simple = goalKind === "simple", f = $("goalForm");
+    f.classList.toggle("simple", simple);
+    f.noValidate = simple; // (the chart's own fields, needed there, are out of sight)
+    $("goalKind").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kind === goalKind)));
+    $("goalCrits").hidden = !simple;
+    if (simple) { $("goalCheckNew").hidden = true; if (!goalCrits.size()) goalCrits.fill([{}]); goalCrits.grow(); } else growField($("goalCriterion"));
+    sgKeepTyped(); syncGoalSave();
+  }
+  $("goalKind").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { $("goalForm").dataset.typed = "1"; setGoalKind(b.dataset.kind); }));
+  $("goalSimpleData").addEventListener("change", () => { // put back by 書きかけ
+    let d = null;
+    try { d = JSON.parse($("goalSimpleData").value); } catch {}
+    if (!d || !Array.isArray(d.rows)) return;
+    goalCrits.fill(d.rows.filter((r) => r && typeof r === "object").slice(0, SG_MAX).map((r) => ({ t: String(r.t || ""), on: !!r.on, n: r.n || "", u: String(r.u || "") })));
+    setGoalKind(d.kind);
+  });
+  function addSimpleGoal() {
+    const title = $("goalTitle").value.trim(), cells = goalCrits.read();
+    if (!title || !goalCrits.ready() || !cells.length) return;
+    act(async () => {
+      const id = await goals.add({ title, simple: true, criterion: sgCrit(cells), depth: 1, mandala: sgPad(cells), done: false, createdAt: Date.now() });
+      clearGoalForm();
+      showNewChart(id);
+    });
+  }
+
+  // the goal open, in the sheet: its %, then its 達成基準: a チェック checked there, a 数字 with how far it has got and 「＋ 記録」, which
+  // opens a field for how many more. 編集 (and 達成基準を追加): its name and its 達成基準 as fields, in the same place
+  let sgRec = null, sgEdit = null; // the 達成基準 a 記録 is being typed for; the goal's fields being written ({ id, form, title, crits })
+  const sgKids = (g) => (g.mandala || []).map((c, k) => [c, k]).filter(([c]) => c?.t?.trim());
+  function paintSimple(g) {
+    const box = $("mSimpleBox"), at = document.activeElement;
+    if (sgEdit?.id === g.id && box.contains(sgEdit.form)) return; // being written: left as it is
+    if (sgRec !== null && box.querySelector(".sg-rec")?.contains(at)) return; // and so is a 記録
+    const keep = box.contains(at) ? { k: at.closest("[data-k]")?.dataset.k, role: at.dataset.role } : null;
+    const depth = goalDepth(g), kids = sgKids(g), pct = g.done ? 100 : Math.floor(cellProgress(nodeAt(g, []), depth) * 100);
+    const bar = (p) => el("span", { class: "bar-track" }, el("i", { style: `width:${p}%` }));
+    const row = ([c, k]) => {
+      const name = oneLine(c.t), n = cntOf(c), done = cellDone(c, depth - 1);
+      if (!n) return el("li", { "data-k": k }, el("div", { class: "sg-top" },
+        el("button", { type: "button", class: "check" + (done ? " on" : ""), "data-role": "check", "aria-label": done ? `「${name}」の達成を取り消す` : `「${name}」を達成にする`, onclick: () => toggleCell(k) }, checkMark()),
+        el("span", { class: "nm" }, name)));
+      const v = done ? n : sgNow(c), u = sgUnit(c);
+      return el("li", { "data-k": k }, el("div", { class: "sg-top" }, el("span", { class: "nm" }, name), el("span", { class: "v" }, el("b", {}, fmtN(v)), ` / ${fmtN(n)}${u ? " " + u : ""}`)),
+        el("div", { class: "sg-low" }, bar(Math.floor((v / n) * 100)), done ? el("span", { class: "chip", style: "--chip-c: var(--c-goal)" }, "達成")
+          : sgRec === k ? null : el("button", { type: "button", class: "btn tint", "data-role": "rec", "aria-label": `「${name}」を記録する`, onclick: () => sgRecord(k) }, icon("plus", 18), "記録")),
+        !done && sgRec === k ? sgRecForm(k, u) : null);
+    };
+    setChildren(box,
+      el("div", { class: "card pad" }, el("p", { class: "sg-big" }, el("strong", {}, String(pct), el("small", {}, "%")), el("span", {}, g.done ? doneText(g) || "達成" : kids.length > 1 ? `${kids.length}つの平均` : "")), bar(pct)),
+      el("div", { class: "sg-head" }, el("h3", { class: "group-head" }, "達成基準"), el("button", { type: "button", class: "btn tint sm", "data-role": "edit", onclick: () => sgOpenEdit() }, "編集")),
+      el("div", { class: "card sg-card" }, el("ul", { class: "sg-rows" }, kids.map(row)),
+        kids.length < SG_MAX ? el("button", { type: "button", class: "btn tint sg-add", "data-role": "add", onclick: () => sgOpenEdit(true) }, icon("plus", 18), "達成基準を追加") : null,
+        g.done && g.doneByHand ? el("button", { type: "button", class: "btn tint sg-add", onclick: () => { const x = goals.get(g.id); if (x) saveChart(x, editChart(x), { byHand: false }); } }, "達成を取り消す") : null));
+    if (keep?.role) (box.querySelector(`${keep.k ? `[data-k="${keep.k}"] ` : ""}[data-role="${keep.role}"]`) || box.querySelector('[data-role="edit"]'))?.focus({ preventScroll: true });
+  }
+  function sgRecord(k) {
+    sgRec = k;
+    paintSimple(goals.get(mandalaGoal));
+    const f = $("mSimpleBox").querySelector(".sg-rec input");
+    f?.focus(); f?.select();
+  }
+  function sgRecForm(k, u) {
+    const f = el("input", { type: "number", inputmode: "decimal", min: 0, max: SG_NUM, step: "any", value: "1", "aria-label": "増やす数", enterkeyhint: "done" });
+    const close = () => { sgRec = null; f.blur(); paintSimple(goals.get(mandalaGoal)); $("mSimpleBox").querySelector(`[data-k="${k}"] [data-role]`)?.focus({ preventScroll: true }); };
+    return el("form", { class: "sg-rec", novalidate: true, autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); const x = sgRound(num(Number(f.value))); if (!(x > 0)) { f.focus(); return; } sgRec = null; f.blur(); sgAdd(k, x); } },
+      f, el("span", { class: "unit" }, u), el("button", { type: "submit", class: "btn tint" }, "記録する"),
+      el("button", { type: "button", class: "td-step-del", "aria-label": "記録をやめる", onclick: close }, icon("close", 16)));
+  }
+  // so many more, up to the number itself, which checks it (as cntPlus does)
+  function sgAdd(k, x) {
+    const g = goals.get(mandalaGoal), chart = g && editChart(g), cell = chart?.[k], n = cntOf(cell);
+    if (!n || cell.d) { if (g) paintSimple(g); return; }
+    const log = cell.log && typeof cell.log === "object" && !Array.isArray(cell.log) ? cell.log : {}, had = Math.max(0, num(cell.v)), name = clip(oneLine(cell.t), 20), u = sgUnit(cell);
+    cell.v = sgRound(Math.min(n, had + x));
+    cell.log = { ...log, [todayKey]: sgRound(num(log[todayKey]) + cell.v - had) };
+    cell.vt = Date.now();
+    if (cell.v >= n) { cell.d = true; cell.at = Date.now(); }
+    saveChart(g, chart, { said: cell.d ? `「${name}」を達成しました` : `「${name}」${fmtN(cell.v)} / ${fmtN(n)}${u ? " " + u : ""}` });
+  }
+  function sgOpenEdit(more) {
+    const g = goals.get(mandalaGoal);
+    if (!g) return;
+    const save = el("button", { type: "submit", class: "btn" }, "保存"), sync = () => { save.disabled = !title.value.trim() || !crits.ready(); };
+    const title = el("textarea", { class: "full grow", rows: 1, maxlength: 200, "aria-label": "目標の名前", enterkeyhint: "done" }, g.title);
+    const crits = sgEditor({ now: true, onchange: () => sync() });
+    title.addEventListener("input", () => { if (/[\r\n]/.test(title.value)) title.value = title.value.replace(/\s*[\r\n]+\s*/g, " "); growField(title); sync(); });
+    title.addEventListener("keydown", (ev) => { if (ev.key !== "Enter" || ev.isComposing || ev.keyCode === 229) return; ev.preventDefault(); title.blur(); });
+    const form = el("form", { class: "add sg-edit", tabindex: -1, novalidate: true, autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); if (save.disabled) return; sgSaveEdit(); sgEdit = null; const x = goals.get(mandalaGoal); if (x) paintSimple(x); $("mSimpleBox").querySelector('[data-role="edit"]')?.focus({ preventScroll: true }); } },
+      title, el("div", { class: "full sg-crits", role: "group", "aria-label": "達成基準" }, el("span", {}, "達成基準"), crits.parts), el("div", { class: "actions" }, save));
+    sgRec = null; sgEdit = { id: g.id, form, title, crits };
+    setChildren($("mSimpleBox"), form);
+    crits.fillCells(sgKids(g)); growField(title);
+    if (more) crits.add(); else form.focus({ preventScroll: true }); // (no field yet: the keyboard would cover them)
+  }
+  // the fields go in (保存, the sheet put away, the app left): a name left empty keeps the old one, and so do the 達成基準 with
+  // no words in any
+  function sgSaveEdit() {
+    const ed = sgEdit, g = ed && goals.get(ed.id);
+    if (!g) return;
+    const title = ed.title.value.trim() || g.title, cells = ed.crits.read(g.mandala || []), chart = cells.length ? sgPad(cells) : editChart(g), more = {};
+    if (title !== g.title) more.title = title;
+    if (criterionText(g) !== sgCrit(chart)) more.criterion = sgCrit(chart);
+    if (more.title || more.criterion || JSON.stringify(chart) !== JSON.stringify(sgPad(sgKids(g).map(([c]) => c)))) saveChart({ ...g, title }, chart, { more });
+    if (cells.length) ed.crits.kept();
+    syncSheetHead(); // the bar's title is the goal's name
+  }
 
   // 目標 as a mandala chart (the user's call: break a goal down like マンダラチャート and get it done one cell at a time).
   // The goal sits in the middle with eight cells around it; each of those can hold eight more, and so on as many times as
@@ -17313,7 +17578,7 @@ dialog.ob-tour::backdrop { background: transparent; }
               g.done ? el("span", { class: "chip", style: "--chip-c: var(--c-goal)" }, "達成") : null),
             when || crit ? el("span", { class: "goal-meta" }, when, crit ? el("span", { class: "sub phrase crit-text" }, `達成基準：${crit}`) : null) : null,
             el("span", { class: "progress" }, el("span", { class: "bar-track" }, el("i", { style: `width:${pct}%` })), el("span", { class: "pct" }, `${pct}%`),
-              els.length ? el("span", { class: "els" }, `要素 ${els.filter((x) => cellDone(x, depth - 1)).length}/${els.length}`) : null), ex.lines))));
+              els.length ? el("span", { class: "els" }, `${isSimple(g) ? "達成" : "要素"} ${els.filter((x) => cellDone(x, depth - 1)).length}/${els.length}`) : null), isSimple(g) ? null : ex.lines)))); // (a シンプル one: its 達成基準 met, nothing more)
     }
   }
 
@@ -18812,6 +19077,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (tileDrag) endTileDrag({ type: "pointercancel" }); // a tile's row let go of, should the sheet go mid-drag
     sheetEl.style.transform = "";
     commitChartText(); // a cell's unsaved text goes in before the chart lets go
+    sgEdit = null; sgRec = null;
     dropKeptDue();
     alarmFor = null; tdPanel = null; calPanel = null; $("dayShareBox").hidden = true; noteFor = null; stepsAll = false; $("mNote").hidden = true; gridEdit = false; memoFor = null; $("planView").classList.remove("memo-open"); $("editView").classList.remove("memo-open"); editingId = null; settingsFrom = null; goalNew = false; planNew = false; planFromDay = false; planFromTodo = false; monthPick = false; dayPick = false; dpWheel = null; findOpen = false; dayFromFind = false; todoNew = false; todoAdded = false; todoNewIds = []; todoFromDay = false; recEdit = null; recShown = null; recFromDay = false; mandalaGoal = null; mPath = []; mEditGoal = null; chartFromDay = false; mOverview = false; mWholeFrom = []; mSwap = null; menuFor = null; $("mMenu").hidden = true;
     disarmDelete(); disarmGoalDelete(); disarmRecDelete(); syncSheetHead();
@@ -19146,7 +19412,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   // the cell a block of つみかさね was checked in, lit for a moment (the user's call: it didn't stand out)
   function spotCell(k) {
-    const box = mGrid.querySelector(`.m-cell[data-k="${k}"]`);
+    const box = isSimple(goals.get(mandalaGoal)) ? $("mSimpleBox").querySelector(`li[data-k="${k}"]`) : mGrid.querySelector(`.m-cell[data-k="${k}"]`);
     if (!box) return;
     box.classList.add("spot");
     setTimeout(() => box.classList.remove("spot"), 1800);
@@ -19280,6 +19546,8 @@ dialog.ob-tour::backdrop { background: transparent; }
   // cell being typed in keeps its text, caret and keyboard
   function buildChart() {
     mSwap = null; mGrid.classList.remove("swapping"); closeMenu();
+    sgEdit = null; sgRec = null; $("mSimpleBox").replaceChildren();
+    if (isSimple(goals.get(mandalaGoal))) { mPath = []; mOverview = false; mList = false; mGrid.replaceChildren(); paintChart(); return; } // (no cells to write in)
     mGrid.classList.toggle("whole", mOverview);
     if (goalFive) fiveShowList(); // (目標 その5 ① リスト in the grid's place; ⑩)
     if (mOverview || mList) { paintChart(); return; } // 全体 is drawn whole each time (paintWhole), リスト too
@@ -19309,6 +19577,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     const gc = (goalTwo && elColour(g, mPath)) || goalColour(g), view = $("mandalaView"); // (目標 その2 ⑦ inside an element: its own colour)
     view.classList.toggle("tinted", !!gc);
     if (gc) view.style.setProperty("--goal-c", gc); else view.style.removeProperty("--goal-c");
+    view.classList.toggle("simple", isSimple(g));
+    if (isSimple(g)) { paintSimple(g); return; }
     // 全体 wherever two levels lie below: the goal's own, and inside a cell of a goal split three times (the user's call:
     // the third level was out of sight)
     const canWhole = left >= 2;
@@ -19619,6 +19889,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       if (ta.form?.id === "todoForm") { if (!$("todoSave").disabled) $("todoSave").click(); }
       else if (ta.form?.id !== "goalForm") { saveGoalEdit(); ta.blur(); }
       else if (!$("goalSave").disabled) $("goalSave").click();
+      else if (goalKind === "simple") goalCrits.next();
       else $(goalFields.find((id) => !$(id).value.trim()))?.focus();
     });
   }
@@ -19635,10 +19906,10 @@ dialog.ob-tour::backdrop { background: transparent; }
   // given before the cell was split came back when 分割 went down). `said`: what the change did, with its 元に戻す
   // `byHand`: achieved by hand (goal.doneByHand, the user's call: a goal whose 達成基準 is met with cells still left), which
   // lasts until it is taken back or the cells achieve the goal themselves
-  function saveChart(g, chart, { selfDone = !!g.done, depth = goalDepth(g), byHand = !!g.doneByHand, said = "", undo } = {}) {
+  function saveChart(g, chart, { selfDone = !!g.done, depth = goalDepth(g), byHand = !!g.doneByHand, said = "", undo, more = {} } = {}) {
     dropOwnChecks(chart, depth - 1);
     const byCells = cellDone({ d: selfDone, c: chart }, depth), done = byHand || byCells;
-    const patch = { mandala: chart, depth, done }, keep = byHand && !byCells && kidsOf({ c: chart }, depth).length > 0;
+    const patch = { ...more, mandala: chart, depth, done }, keep = byHand && !byCells && kidsOf({ c: chart }, depth).length > 0;
     if (keep || g.doneByHand) patch.doneByHand = keep;
     if (done && goalOff(g)) patch.pausedAt = null; // achieved, it is given up no more (one put on hold before 保留 was taken out, 2026-12-05: its pausedAt kept)
     if (done && !g.done) { patch.doneAt = Date.now(); said = (said ? said + "。" : "") + `「${oneLine(g.title)}」を達成しました`; setTimeout(celebrate, 200); } // (confetti: the user's call; その3 ⑧ its ごほうび taken out, 2026-11-25)
@@ -19864,6 +20135,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // what is typed in a cell is saved after a short pause (not in the middle of a kana conversion), on leaving the cell,
   // and before anything else in the chart changes
   function commitChartText() {
+    if (sgEdit) sgSaveEdit(); // (a シンプル goal's fields)
     if (!chartDraft) return;
     clearTimeout(chartDraft.timer);
     const { k, text } = chartDraft;
@@ -20104,9 +20376,8 @@ dialog.ob-tour::backdrop { background: transparent; }
   $("mSplitMinus").addEventListener("click", () => stepChartSplit(-1));
   $("mSplitPlus").addEventListener("click", () => stepChartSplit(1));
   // the goal goes with a second press, as an event does
-  function disarmGoalDelete() { clearTimeout(mDelTimer); $("mDelete").classList.remove("armed"); $("mDelete").textContent = "この目標を削除"; }
-  $("mDelete").addEventListener("click", () => {
-    const b = $("mDelete");
+  function disarmGoalDelete() { clearTimeout(mDelTimer); for (const b of [$("mDelete"), $("mSimpleDelete")]) { b.classList.remove("armed"); b.textContent = "この目標を削除"; } }
+  for (const b of [$("mDelete"), $("mSimpleDelete")]) b.addEventListener("click", () => { // (its chart's, a シンプル one's)
     if (!b.classList.contains("armed")) {
       b.classList.add("armed"); b.textContent = "もう一度押すと削除します";
       mDelTimer = setTimeout(disarmGoalDelete, 4000);
@@ -22605,7 +22876,7 @@ dialog.ob-tour::backdrop { background: transparent; }
           if (!c) return;
           // the cell, then the goal's name, which is the one cut short when long (the user's call: which goal a cell was of
           // didn't show)
-          if (c.d) { const at = realTime(c.at) || made; add(`goal:${g.id}:${[...path, i].join(".")}`, "goal", ymd(new Date(at)), at, () => `「${oneLine(c.t)}」を達成（「${oneLine(g.title)}」のマス）`, { goal: g.id, path, spot: i }); }
+          if (c.d) { const at = realTime(c.at) || made; add(`goal:${g.id}:${[...path, i].join(".")}`, "goal", ymd(new Date(at)), at, () => `「${oneLine(c.t)}」を達成（「${oneLine(g.title)}」の${isSimple(g) ? "達成基準" : "マス"}）`, { goal: g.id, path, spot: i }); }
           walk(c.c, [...path, i]);
         });
       })(g.mandala, []);
@@ -25220,7 +25491,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月28日 17:27"; // d6187aaf (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月28日 18:14"; // 62cad776 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -35676,11 +35947,11 @@ dialog.ob-tour::backdrop { background: transparent; }
       const elName = clip(oneLine(g.mandala?.[e]?.t), 12), first = s.left.find((l) => num(l.cell.v) > 0) || s.left[0];
       if (s.n >= 2 && s.done >= 1 && s.left.length <= 2) put(first, 1, s.left.length, `あと ${s.left.length} マスで「${elName}」が終わります`);
       const since = s.last || made, idle = since ? daysBetween(ymd(new Date(since)), todayKey) : 0;
-      if (idle >= 7) put(first, 2, -idle, s.last ? `「${elName}」は ${idle} 日進めていません` : `「${elName}」はまだ1マスも進めていません`);
+      if (idle >= 7) put(first, 2, -idle, isSimple(g) ? (s.last ? `${idle} 日進めていません` : "まだ進めていません") : s.last ? `「${elName}」は ${idle} 日進めていません` : `「${elName}」はまだ1マスも進めていません`); // (a シンプル one's 達成基準 is itself the row's name)
     }
     for (const l of leaves) if (!l.cell.d && cntOf(l.cell) && num(l.cell.v) > 0) put(l, 3, -num(l.cell.v) / cntOf(l.cell), `あと ${cntOf(l.cell) - num(l.cell.v)}${cntUnit(l.cell)}（いま ${cntWords(l.cell)}）`);
     const first = leaves.find((l) => !l.cell.d);
-    if (first) put(first, 4, 0, "次のマス");
+    if (first) put(first, 4, 0, isSimple(g) ? "次の達成基準" : "次のマス");
     return out.sort((a, b) => a.rank - b.rank || a.sort - b.sort);
   }
   function goalNextAll(max = 3) {
@@ -35708,11 +35979,11 @@ dialog.ob-tour::backdrop { background: transparent; }
     const list = goalFilter === "done" || words.length || !goals.items.length ? [] : goalNextAll();
     box.hidden = !list.length;
     if (!list.length) { box.replaceChildren(); return; }
-    setChildren(box, el("div", { class: "goal-head" }, el("span", {}, "次の一歩"), el("span", {}, "押すとマスが開きます")),
+    setChildren(box, el("div", { class: "goal-head" }, el("span", {}, "次の一歩"), el("span", {}, list.every((x) => isSimple(x.g)) ? "押すと目標が開きます" : "押すとマスが開きます")),
       el("ul", { class: "list card goal-next-list" }, list.map((x) => {
         const co = elCo(x.g.mandala?.[x.el]) || goalColour(x.g) || GOAL_MINT;
         return el("li", { class: "btn-row" }, el("button", { type: "button", class: "row-btn nav", "data-goal": x.g.id,
-          "aria-label": `${x.name}。${x.why}。「${oneLine(x.g.title)}」のチャートで開く`,
+          "aria-label": `${x.name}。${x.why}。「${oneLine(x.g.title)}」${isSimple(x.g) ? "を" : "のチャートで"}開く`,
           onclick: (ev) => openChart(x.g.id, ev.detail === 0, x.path.slice(0, -1), x.path[x.path.length - 1]) },
           el("span", { class: "gn-dot", style: `--k: ${co}`, "aria-hidden": "true" }),
           el("span", { class: "body" }, el("span", { class: "text" }, x.name), el("span", { class: "sub" }, `${x.why}・${clip(oneLine(x.g.title), 16)}`), goalSeventeen ? stepLine(nodeAt(x.g, x.path)) : null), // (目標 その17 ③ 小さな一歩)
@@ -36522,8 +36793,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     const nearest = [...active].sort((a, b) => (a.deadline || "9999").localeCompare(b.deadline || "9999"))[0];
     const left = nearest?.deadline ? daysUntil(nearest.deadline) : null;
     return tile("goal",
-      !nearest ? ((goalFour ? goals.items.some((g) => g.done) : goals.items.length) ? "すべて達成" : "まだ") : left === null ? "期限なし" : left < 0 ? "期限切れ" : left === 0 ? "きょう" : String(left),
-      left > 0 ? "日" : null,
+      !nearest ? ((goalFour ? goals.items.some((g) => g.done) : goals.items.length) ? "すべて達成" : "まだ") : left === null ? (isSimple(nearest) ? String(goalPct(nearest)) : "期限なし") : left < 0 ? "期限切れ" : left === 0 ? "きょう" : String(left),
+      left > 0 ? "日" : left === null && isSimple(nearest) ? "%" : null, // (a シンプル one has no 期限: how far it has got)
       !nearest ? (goals.items.length ? "新しい目標を立ててみましょう。" : null)
         : `「${nearest.title}」` + (left > 0 ? "の期限まで" : left === 0 ? "の期限です" : ""), goalTileNext());
   }
@@ -36532,10 +36803,14 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (!goalThree) return null;
     const x = goalNextAll(1)[0];
     if (!x) return null;
-    const cell = nodeAt(x.g, x.path), n = cntOf(cell), v = Math.min(n, Math.max(0, num(cell?.v)));
+    const cell = nodeAt(x.g, x.path), n = cntOf(cell), v = Math.min(n, Math.max(0, num(cell?.v))), sg = isSimple(x.g);
+    // (a シンプル goal's 数字: how many more is typed, so it opens the goal with its 記録 begun)
+    const ring = n ? rtRing(v, n, false) : null;
+    if (sg && ring && String(v).length > 2) ring.querySelector("text")?.remove();
     return el("ul", { class: "rt-tile gl-tile" }, el("li", {},
-      el("button", { type: "button", class: "rt-row", "aria-label": n ? `「${x.name}」を1つ進める（いま ${v} / ${n}${cntUnit(cell)}）` : `「${x.name}」を達成にする（「${oneLine(x.g.title)}」のマス）`, onclick: () => goalHomeStep(x) },
-        el("span", { class: "check" + (n ? " ring" : ""), "aria-hidden": "true" }, n ? rtRing(v, n, false) : checkMark()),
+      el("button", { type: "button", class: "rt-row", "aria-label": n && sg ? `「${x.name}」を記録する（いま ${fmtN(v)} / ${fmtN(n)}${sgUnit(cell)}）` : n ? `「${x.name}」を1つ進める（いま ${v} / ${n}${cntUnit(cell)}）` : `「${x.name}」を達成にする（「${oneLine(x.g.title)}」の${sg ? "達成基準" : "マス"}）`,
+        onclick: (ev) => { if (n && sg) { openChart(x.g.id, ev.detail === 0); sgRecord(x.path[0]); } else goalHomeStep(x); } },
+        el("span", { class: "check" + (n ? " ring" : ""), "aria-hidden": "true" }, ring || checkMark()),
         el("span", { class: "rt-label", title: x.name }, x.name)),
       el("span", { class: "gl-why" }, `次の一歩・${clip(oneLine(x.g.title), 12)}`)));
   }
@@ -37082,7 +37357,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const box = $("goalCheckNew");
     if (!box || !goalFour) return;
     const title = $("goalTitle").value;
-    const cs = (title.trim() ? goalChecks({ title, criterion: $("goalCriterion").value, deadline: $("goalDeadline").value }).filter((x) => !x.ok) : []).slice(0, 2).filter((x) => x.tip !== NUM_TIP);
+    const cs = (title.trim() && goalKind !== "simple" ? goalChecks({ title, criterion: $("goalCriterion").value, deadline: $("goalDeadline").value }).filter((x) => !x.ok) : []).slice(0, 2).filter((x) => x.tip !== NUM_TIP);
     box.hidden = !cs.length;
     setChildren(box, cs.map((x) => el("span", { class: "phrase" }, `${x.tip}。`)));
   }
@@ -37227,7 +37502,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     })(g.mandala, [], 1);
     // another goal not achieved nor given up, never one this cell would lead back to through the goals it stands for
     const links = [...fiveLinks(nodeAt(g, src))];
-    const others = goals.items.filter((x) => x.id !== g.id && !x.done && !x.quit && typeof x.title === "string" && !links.some((l) => l === x.id || linkReach(l).has(x.id)));
+    const others = goals.items.filter((x) => x.id !== g.id && !isSimple(x) && !x.done && !x.quit && typeof x.title === "string" && !links.some((l) => l === x.id || linkReach(l).has(x.id)));
     for (const x of others) spot(x.id, [], 0, oneLine(x.title), false, x.mandala, { goal: x });
     return out;
   }
@@ -39315,7 +39590,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   function copyToMenu(k) {
     const g = goals.get(mandalaGoal), cell = g && nodeAt(g, mPath)?.c?.[k], menu = $("mMenu");
     if (!cell?.t?.trim()) return;
-    const others = goals.items.filter((x) => x.id !== g.id && typeof x.title === "string" && !x.done && !(goalFour && x.quit));
+    const others = goals.items.filter((x) => x.id !== g.id && !isSimple(x) && typeof x.title === "string" && !x.done && !(goalFour && x.quit));
     const why = (x) => (fiveFree(x.mandala) < 0 ? "（空きなし）" : ""); // (（ロック中）: gone with the lock, 2026-12-05)
     setChildren(menu, el("p", { class: "m-menu-head pad" }, `「${clip(oneLine(cell.t), 12)}」をどの目標に？`),
       others.length ? others.slice(0, 12).map((x) => el("button", { type: "button", role: "menuitem", disabled: !!why(x), onclick: () => { closeMenu(); copyToGoal(k, x.id); } }, clip(oneLine(x.title), 18) + why(x)))
@@ -39549,7 +39824,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (!list.length) { box.replaceChildren(); return; }
     setChildren(box, el("div", { class: "goal-head" }, el("span", {}, "あと少しの目標"), el("span", {}, `${list.length} 件`)),
       el("ul", { class: "card g13-near" }, list.slice(0, 4).map((x) => el("li", {},
-        el("div", { class: "g13-near-head" }, el("strong", {}, emoPre(x.g), oneLine(x.g.title)), el("span", { class: "g13-left" }, `あと ${x.left.length}マス`)),
+        el("div", { class: "g13-near-head" }, el("strong", {}, emoPre(x.g), oneLine(x.g.title)), el("span", { class: "g13-left" }, `あと ${x.left.length}${isSimple(x.g) ? "つ" : "マス"}`)),
         el("div", { class: "six-tags" }, x.left.map((l) => el("button", { type: "button", class: "chip-btn", "aria-label": `「${oneLine(x.g.title)}」の「${l.name}」を開く`, onclick: (ev) => openChart(x.g.id, ev.detail === 0, l.path.slice(0, -1), l.path[l.path.length - 1]) }, clip(l.name, 14))))))));
   }
 
