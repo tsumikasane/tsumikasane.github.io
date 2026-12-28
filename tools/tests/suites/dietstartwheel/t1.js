@@ -3,7 +3,7 @@
 // buttons do (2026/11/01; 未設定 till one is set), the label naming it and level with it; pressed, the 年月 and the 日（曜日） on
 // two wheels under it (案B, the user's call, 2026-12-27; the year, the month and the day on three before; each on the day, in the band),
 // nothing saved by opening; pressed again, shut; shut too as the gear opens. A wheel come to rest saves the day (はじめてから
-// counted from it), the wheels not drawn again; no day past today on them, 年月 turned to a month without that day, its
+// counted from it), the wheels not drawn again; days past today on them too (the user's call, 2026-12-28, dietstartahead), 年月 turned to a month without that day, its
 // last, one far away as well; the keys turn a wheel too. はずす (under the capsule while open, with a day set, taking the day away): taken out at
 // the user's call, 2026-12-17, tools/REMOVED.md: none, open or shut, the wheels straight under the capsule, a day set kept as
 // the wheels leave it. With none set (未設定, はじめてから from the first
@@ -103,17 +103,19 @@ async function gear(p) { await p.click("#wtSettings"); await wait(p, 900); await
   let c = await since(p);
   ok(c && c.startsWith("はじめてから25日目") && c.includes("11月10日（火）から数えています。") && c.includes("始めた日を変える"), "3. はじめてから: from 11月10日（火）, 25日目", c);
 
-  // 4. the gear again: shut as it opens. Opened, 年月 turned to 12月 (12月10日, past today): today, 2026/12/04, the
-  // last day there is
+  // 4. the gear again: shut as it opens. Opened, 年月 turned to 12月: 12月10日, past today, kept (the user's call,
+  // 2026-12-28, dietstartahead; today, the last day there was, before); then today, 2026/12/04
   await gear(p);
   s = await look(p);
   ok(s.pill.open === "false" && s.wheels === null, "4. the gear again: shut as it opens", s.pill);
   await p.click("#dt4StartPill"); await wait(p, 600);
   await turn(p, "dt4StartYM-2026-12"); await wait(p, 500);
   s = await look(p);
+  ok((await setting(p, "dietStart"))?.date === "2026-12-10" && s.pill.text === "2026/12/10" && s.wheels?.every((c) => c.inBand && !c.off), "4. 12月10日, past today: kept, none paler", { set: await setting(p, "dietStart"), wheels: s.wheels });
+  await turn(p, "dt4StartD-2026-12-04"); await wait(p, 500);
+  s = await look(p);
   ok((await setting(p, "dietStart"))?.date === DAY && s.pill.text === "2026/12/04" && J(s.wheels?.map((c) => c.on)) === J(["dt4StartYM-2026-12", "dt4StartD-2026-12-04"]) && s.wheels.every((c) => c.inBand),
-    "4. 12月10日, past today: 2026/12/04, the day's wheel on it", { set: await setting(p, "dietStart"), wheels: s.wheels });
-  ok(J(s.wheels?.map((c) => c.last)) === J(["dt4StartYM-2026-12", `dt4StartD-${DAY}`]) && s.wheels.every((c) => !c.off), "4. today the last row, none past it, none paler", s.wheels);
+    "4. today: 2026/12/04, the wheels on it", { set: await setting(p, "dietStart"), wheels: s.wheels });
 
   // 5. 2月 (2026-02-04 kept, ten months away); 1月31日 on the days, the 年月 following; then 年月 to 2月 (28 days): 2026/02/28
   await turn(p, "dt4StartYM-2026-02"); await wait(p, 300);

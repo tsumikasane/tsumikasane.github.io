@@ -25304,7 +25304,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月28日 14:30"; // f1f0c673 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月28日 15:07"; // f6fc8f99 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -51761,11 +51761,24 @@ dialog.ob-tour::backdrop { background: transparent; }
   // ⑨ はじめてから: from the day the diet began (settings dietStart; the first weight's day till one is set), how many days,
   // what has changed since (体重, 体脂肪率, ウエスト: the first record from that day against the latest), the days of 運動
   // with the runs' km, and the days 食事 was recorded
-  function dt4Start() { const d = settings.get("dietStart")?.date; return isDay(d || "") && d <= todayKey ? d : ""; }
+  // The day may be one to come (the user's call, 2026-12-28: 「「はじめた日」を未来の任意の日付も選択できるようしてほしい」,
+  // IMG_2157): dt4StartDay the day set, whichever; dt4Start what is counted from, none before the day comes. Till then the
+  // card says how many days are left and the day, nothing counted
+  function dt4StartDay() { const d = settings.get("dietStart")?.date; return isDay(d || "") ? d : ""; }
+  function dt4Start() { const d = dt4StartDay(); return d <= todayKey ? d : ""; }
   function renderDt4Since() {
     let box = $("dt4Since");
     if (!box) { box = el("div", { class: "card pad dt4-since", id: "dt4Since", hidden: true }); $("wtStats").after(box); }
-    const start = dt4Start() || sortedWeights()[0]?.id || "";
+    const change = (words) => el("button", { type: "button", class: "link-btn", onclick: (ev) => openSettings(ev.detail === 0, "weight", $("dt4StartPill")) }, words);
+    const head = (words) => el("div", { class: "card-head row-between" }, el("span", {}, "はじめてから"), el("span", { class: "num" }, words));
+    const set = dt4StartDay();
+    if (set > todayKey) { // (a day to come, 2026-12-28)
+      box.hidden = false;
+      setChildren(box, head(`あと${fmtN(daysBetween(todayKey, set))}日`),
+        el("p", { class: "sub" }, el("span", { class: "phrase" }, `${fmtDayLong(set)}から始めます。`), " ", change("始める日を変える")));
+      return;
+    }
+    const start = set || sortedWeights()[0]?.id || "";
     if (!start || start > todayKey) { box.hidden = true; box.replaceChildren(); return; }
     box.hidden = false;
     const from = sortedWeights().filter((r) => r.id >= start && r.id <= todayKey);
@@ -51774,19 +51787,17 @@ dialog.ob-tour::backdrop { background: transparent; }
     const wos = workouts.items.filter((w) => isDay(w.date || "") && w.date >= start && w.date <= todayKey), km = Math.round(sum(wos.filter((w) => w.type === "ランニング"), (w) => num(w.km)) * 10) / 10;
     const mealDays = new Set(meals.items.filter((m) => isDay(m.date || "") && m.date >= start && m.date <= todayKey).map((m) => m.date)).size;
     const row = (k, v, sub) => el("div", { class: "dt4-since-row" }, el("span", { class: "k" }, k), el("span", { class: "num" }, v), sub ? el("span", { class: "sub" }, keepUnits(sub)) : null);
-    setChildren(box, el("div", { class: "card-head row-between" }, el("span", {}, "はじめてから"), el("span", { class: "num" }, `${fmtN(daysBetween(start, todayKey) + 1)}日目`)),
+    setChildren(box, head(`${fmtN(daysBetween(start, todayKey) + 1)}日目`),
       kg ? row("体重", `${signed(kg.d)} kg`, `${fmtKg(kg.a)} → ${fmtKg(kg.b)} kg`) : row("体重", "—", from.length ? "2回以上記録すると、変化が出ます" : "この日からの記録が、まだありません"),
       fat ? row("体脂肪率", `${signed(fat.d)}%`, `${fmtFat(fat.a)} → ${fmtFat(fat.b)}%`) : null,
       waist ? row("ウエスト", `${signed(waist.d)} cm`, `${fmtCm(waist.a)} → ${fmtCm(waist.b)} cm`) : null,
       row("運動した日", `${fmtN(new Set(wos.map((w) => w.date)).size)}日`, km > 0 ? `ラン 合計 ${fmtNum(km)} km` : null),
       row("食事を記録した日", `${fmtN(mealDays)}日`, null),
-      el("p", { class: "sub" }, el("span", { class: "phrase" }, `${fmtDayLong(start)}から数えています。`), " ",
-        el("button", { type: "button", class: "link-btn", onclick: (ev) => openSettings(ev.detail === 0, "weight", $("dt4StartPill")) }, dt4Start() ? "始めた日を変える" : "始めた日を決める")));
+      el("p", { class: "sub" }, el("span", { class: "phrase" }, `${fmtDayLong(start)}から数えています。`), " ", change(set ? "始めた日を変える" : "始めた日を決める")));
   }
   function renderDt4StartSet() {
     const f = $("dt4Start");
-    if (document.activeElement !== f) f.value = dt4Start();
-    f.max = todayKey;
+    if (document.activeElement !== f) f.value = dt4StartDay();
     // (with a day set, none: its words, 「からだの「はじめてから」は、この日から数えます。空にすると、最初に体重を記録した日から
     // になります。」, taken out at the user's call, 2026-12-05, tools/REMOVED.md; the line hidden then. With none set, 「決める
     // までは、最初に体重を記録した日（○月○日（○））から数えます。」: taken out at the user's call, 2026-12-08, tools/REMOVED.md;
@@ -51799,7 +51810,8 @@ dialog.ob-tour::backdrop { background: transparent; }
   // ダイエットを始めた日 on wheels (the user's call, 2026-12-08: 「ダイエットを始めた日の日にち設定ボタンをドラムロール式にして」):
   // in place of its field, a grey capsule saying the day as the pages' day buttons do (2026/11/01; 未設定 till one is set),
   // that opens 年月 and 日（曜日） on two wheels (dayWheels, 2026-12-27; the year, the month and the day before) under its row
-  // and closes them at another press, as the pages' day picker has them: no day past today. A turn that comes to rest puts the day in the field (hidden, still the setting's: saved at its change, as before); with none set
+  // and closes them at another press, as the pages' day picker has them; to ten years on
+  // (the user's call, 2026-12-28; no day past today before). A turn that comes to rest puts the day in the field (hidden, still the setting's: saved at its change, as before); with none set
   // they start at the day it is counted from (the first weight's, else today), nothing set by opening them. (はずす under
   // the capsule while they were open, taking the day away: taken out at the user's call, 2026-12-17, tools/REMOVED.md)
   let dt4StartOpen = false;
@@ -51813,8 +51825,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (p.dataset.v !== v || !p.firstChild) drawDt4StartWheels(p); // (none in it: shut while one was still turning, its row taken after)
   }
   function drawDt4StartWheels(p) {
-    const f = $("dt4Start"), v = f.value || sortedWeights()[0]?.id || todayKey, day0 = v > todayKey ? todayKey : v;
-    const w = dayWheels({ day: day0, from: dpFrom(day0), to: todayKey, label: "ダイエットを始めた日", idBase: "dt4Start",
+    const f = $("dt4Start"), v = f.value || sortedWeights()[0]?.id || todayKey;
+    const w = dayWheels({ day: v, from: dpFrom(v), to: goalByDays(v).to, label: "ダイエットを始めた日", idBase: "dt4Start",
       onTake: (day) => {
         p.dataset.v = day; // (its own turn: not drawn again for it)
         if (f.value !== day) { f.value = day; f.dispatchEvent(new Event("change", { bubbles: true })); }
@@ -51831,8 +51843,8 @@ dialog.ob-tour::backdrop { background: transparent; }
   $("dt4Start").addEventListener("change", (ev) => {
     const v = ev.target.value;
     if (v === "") { if (settings.get("dietStart")) act(() => settings.remove("dietStart")); return; }
-    if (!isDay(v) || v > todayKey) { ev.target.value = dt4Start(); return; } // (a day to come: back to the one there was)
-    if (v !== dt4Start()) act(() => settings.set("dietStart", { date: v, updatedAt: Date.now() }));
+    if (!isDay(v)) { ev.target.value = dt4StartDay(); return; } // (a day to come taken too, 2026-12-28)
+    if (v !== dt4StartDay()) act(() => settings.set("dietStart", { date: v, updatedAt: Date.now() }));
   });
 
   // 目標の期限 on wheels (the user's call, 2026-12-19: the pending 修正案 145), as ダイエットを始めた日's: in place of its
