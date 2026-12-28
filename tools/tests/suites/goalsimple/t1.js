@@ -137,7 +137,7 @@ const block = (p, name) => p.evaluate((name) => { const b = [...document.querySe
     g = await named(p, "例の目標T");
     ok(g.mandala.filter(Boolean).length === 4 && g.mandala[3].t === "例の基準4" && g.mandala[0].v === 12, `${w}8. 完了 pressed: kept`, g.mandala);
     let s = await block(p, "例の目標T");
-    ok(/達成基準：例の基準1改/.test(s) && /達成 1\/4/.test(s) && /37%/.test(s) && !/期限|時間\d|ペース|要素/.test(s), `${w}8. its block in the list: 達成基準, %, 達成 1/4, no 期限`, s);
+    ok(/達成 1\/4/.test(s) && /37%/.test(s) && !/達成基準|例の基準|期限|時間\d|ペース|要素/.test(s), `${w}8. its block in the list: %, 達成 1/4, no 達成基準 (2026-12-28), no 期限`, s);
     await shot("list");
     await open(p, "例の目標T");
     await p.click('#mSimple [data-role="edit"]'); await wait(p, 200); await edit(p, 3).locator(".td-step-del").click();

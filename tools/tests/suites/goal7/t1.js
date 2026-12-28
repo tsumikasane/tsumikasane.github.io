@@ -22,10 +22,10 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) p.errs.push("console: " + m.text().slice(0, 200)); });
   await seed(p, { goals: all(), settings }, "goal"); await p.waitForTimeout(1000);
 
-  // ⑧ これから: its own section, its day on the block, no pace, no 次の一歩, a notification that morning
+  // ⑧ これから: its own section, no pace (its day on the block: taken out at the user's call, 2026-12-28, tools/REMOVED.md), no 次の一歩, a notification that morning
   const heads = await p.evaluate(() => [...document.querySelectorAll("#goalList .goal-head span:first-child")].map((x) => x.textContent));
   ok(heads.join() === "進行中,これから", "⑧ これから after 進行中", heads);
-  ok(await p.evaluate(() => { const x = [...document.querySelectorAll(".goal")].find((x) => x.textContent.includes("ハーフマラソン")); return x.querySelector(".goal-start")?.textContent === "12/1から（あと 20 日）" && !x.querySelector(".goal-pace"); }), "⑧ its day, and no pace");
+  ok(await p.evaluate(() => { const x = [...document.querySelectorAll(".goal")].find((x) => x.textContent.includes("ハーフマラソン")); return !x.querySelector(".goal-start") && !/12\/1|から（|あと/.test(x.textContent) && !x.querySelector(".goal-pace"); }), "⑧ no day on its block, and no pace");
   ok(!(await W(p, "next")).includes("走る"), "⑧ no 次の一歩 from it", await W(p, "next"));
   const st = (await W(p, "alarms", await p.evaluate(() => Date.now()))) /* (the page's clock, not the real one) */.find((a) => a.tag === "goal-start:g7:2026-12-01");
   ok(st && new Date(st.at).toISOString() === "2026-12-01T00:00:00.000Z" && st.url === "./#goal:g7" && st.body.startsWith("きょうから始める目標です。"), "⑧ 9:00 on 12/1", st);
