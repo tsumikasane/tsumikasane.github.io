@@ -191,7 +191,7 @@ async function open(b, when, o = {}) {
   ok((await tabs(p)).join() === "ぜんぶ,大学,持ち物,バイト", "⑦⑧ the tabs (not 前期の授業)", await tabs(p));
   await p.click("#todoSettings"); await p.waitForTimeout(800);
   ok(await p.evaluate(() => !document.getElementById("todoListRows") && !document.getElementById("todoListAdd") && !document.querySelector(".td8-list-row, .td8-shelf-head, .td8-shelve, .td8-unshelve")
-    && document.querySelector("#todoLabelsGroup h3")?.textContent === "ラベル"), "⑦⑧ no lists in 編集 (taken out, 2026-12-09): ラベル first");
+    && document.querySelector("#todoLabelsGroup h3:not(.rec-start-set h3)")?.textContent === "ラベル"), "⑦⑧ no lists in 編集 (taken out, 2026-12-09): ラベル first");
   await p.click("#sheetDone"); await p.waitForTimeout(500);
   await W(p, "list", "l-pack", { order: 0 }); await W(p, "list", "l-uni", { order: 1, color: "blue" }); await W(p, "list", "l-job", { order: 2 }); await p.waitForTimeout(400);
   ok((await W(p, "lists")).map((l) => l.name).join() === "持ち物,大学,バイト,前期の授業" && (await W(p, "lists")).find((l) => l.id === "l-uni").color === "blue", "⑦ an order and a colour given: kept", await W(p, "lists"));

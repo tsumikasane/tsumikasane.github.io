@@ -22,7 +22,7 @@ const DATA = {
   await p.click("#todoSettings"); await p.waitForTimeout(800);
   const g = await txt(p, "#todoLabelsGroup");
   ok(await p.isVisible("#todoLabelsGroup") && !GONE.test(g), "the words under リスト: gone", g?.match(GONE)?.[0]);
-  ok(!(await p.$("#todoListRows, #todoListAdd")) && g.startsWith("ラベル ") && !g.includes("リストを追加"), "no リスト in the settings (taken out, 2026-12-09): ラベル first", g.slice(0, 40));
+  ok(!(await p.$("#todoListRows, #todoListAdd")) && g.startsWith("始める日 先の日から始める ラベル ") && !g.includes("リストを追加"), "no リスト in the settings (taken out, 2026-12-09): ラベル first", g.slice(0, 40));
   ok(!g.includes("ToDoに付けて色分けできます。") && !g.includes("ラベルを消すと、付いていたToDoは「ラベルなし」になります。") && !g.includes("「旅行の持ち物」のような決まった何件かを、"), "the words under ラベル and いつものセット: gone too (the user's calls, 2026-12-01)");
   // the lists kept: their tabs as before
   await p.click("#sheetDone"); await p.waitForTimeout(500);

@@ -39,7 +39,7 @@ const look = (p) => p.evaluate(() => {
   ok(GONE.every((w) => !s.text.includes(w)), "1b. no 「ToDoに付けて色分けできます。カレンダーの予定のラベルとは別です。ラベルを消すと、…「ラベルなし」になります。」", GONE.filter((w) => s.text.includes(w)));
   // (いつものセット: taken out at the user's call, 2026-12-03, todosetnote: ページに出すもの right under the labels' card now)
   ok(s.next === "H3:ページに出すもの" && /^H3:/.test(s.ref.at || "") && s.gap === s.ref.gap, "1c. ページに出すもの right under the labels' card, as far as the head under ページに出すもの's list (the lists' card taken out, 2026-12-09)", { next: s.next, gap: s.gap, ref: s.ref });
-  ok(s.heads[0] === "ラベル" && !s.heads.includes("リスト") && !s.heads.includes("いつものセット") && !s.text.includes("「旅行の持ち物」のような決まった何件かを、"), "1d. ラベル first (リスト taken out of the gear, 2026-12-09); no いつものセット (taken out, 2026-12-03)", s.heads);
+  ok(s.heads[0] === "始める日" && s.heads[1] === "ラベル" && !s.heads.includes("リスト") && !s.heads.includes("いつものセット") && !s.text.includes("「旅行の持ち物」のような決まった何件かを、"), "1d. ラベル first (リスト taken out of the gear, 2026-12-09); no いつものセット (taken out, 2026-12-03)", s.heads);
   await p.locator("#todoLabelList").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/todolabelnote.png" });
   // 2. a label added as before, with a colour

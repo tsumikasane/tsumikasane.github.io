@@ -57,7 +57,7 @@ const tones = (a, b) => b.tones.slice(a.tones.length), buzz = (a, b) => b.buzz.s
     return { shown: !!v && !v.hidden, heads: [...(v?.querySelectorAll(".group-head") || [])].map((h) => h.textContent.trim()), text: (v?.textContent || "").replace(/\s+/g, " "),
       ids: ["restSec", "restForm"].filter((id) => document.getElementById(id)), opts: [...(v?.querySelectorAll("select option") || [])].map((o) => o.textContent.trim()) };
   });
-  ok(g.shown && J(g.heads) === J(["月の距離目標", "歩数", "ヘルスケアから自動で入れる（iPhone）", "週の目標", "運動のお知らせ"]), "1. the gear: its parts, 休憩タイマー not among them", g.heads);
+  ok(g.shown && J(g.heads) === J(["始める日", "月の距離目標", "歩数", "ヘルスケアから自動で入れる（iPhone）", "週の目標", "運動のお知らせ"]), "1. the gear: its parts, 休憩タイマー not among them", g.heads);
   const gone = ["休憩タイマー", "休憩の時間", "メニューの「＋1」を押すと", "この時間を数えます", "音と振動で知らせます", "iPhoneは音だけで", "マナーモード"];
   ok(!g.ids.length && !gone.some((x) => g.text.includes(x)) && !g.opts.some((o) => /^(60秒|90秒|2分|3分)$/.test(o)), "1. no 休憩の時間, its 60秒・90秒・2分・3分, nor its words",
     { ids: g.ids, words: gone.filter((x) => g.text.includes(x)), opts: g.opts });

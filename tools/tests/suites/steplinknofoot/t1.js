@@ -14,7 +14,7 @@ const today = "2026-12-08", NOW = new Date(`${today}T19:00:00+09:00`);
 const addDays = (d, n) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const T = (d, h = 12) => Date.parse(`${d}T${String(h).padStart(2, "0")}:00:00+09:00`);
 const GONE = /手で入れた日の歩数は上書きしません|自動にしたい日は|通知サーバーを通ります|パスワードのように/;
-const HEADS = ["月の距離目標", "歩数", "ヘルスケアから自動で入れる（iPhone）", "週の目標", "運動のお知らせ"];
+const HEADS = ["始める日", "月の距離目標", "歩数", "ヘルスケアから自動で入れる（iPhone）", "週の目標", "運動のお知らせ"];
 const LINKED = ["LABEL", "DIV", "DIV"]; // (none come yet: 「まだ届いていません。…」 and the 4 steps taken out, 2026-12-17; steplinknohow)
 const LINKED_LAST = ["P#stepLinkLast", "LABEL", "DIV", "DIV"];
 const hand = addDays(today, -2);

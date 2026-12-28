@@ -14,7 +14,7 @@ const today = "2026-12-08", NOW = new Date(`${today}T19:00:00+09:00`);
 const T = (d, h = 9) => Date.parse(`${d}T${String(h).padStart(2, "0")}:00:00+09:00`);
 const GOAL = { id: "stepGoal", steps: 10000, updatedAt: T("2026-11-20") };
 const GONE = /運動のページで、その日の歩数を|その日の歩数を入れられます/;
-const HEADS = ["月の距離目標", "歩数", "ヘルスケアから自動で入れる（iPhone）", "週の目標", "運動のお知らせ"];
+const HEADS = ["始める日", "月の距離目標", "歩数", "ヘルスケアから自動で入れる（iPhone）", "週の目標", "運動のお知らせ"];
 const CHOICES = ["3,000 歩", "5,000 歩", "6,000 歩", "7,000 歩", "8,000 歩", "9,000 歩", "10,000 歩", "12,000 歩", "15,000 歩"];
 const HEALTH = "H3:ヘルスケアから自動で入れる（iPhone）";
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });

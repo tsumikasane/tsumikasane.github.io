@@ -65,7 +65,7 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no errors, t
   await p.click("#jnSettings"); await wait(p, 800);
   await p.evaluate(() => document.getElementById("jnSetGroup").lastElementChild?.scrollIntoView({ block: "end" }));
   const s = await sheet(p);
-  ok(s.open && JSON.stringify(s.heads) === '["テンプレート"]' && !s.ids.length && !s.forms, "2. 日記の設定: テンプレート alone; no お知らせ, 曜日, 時刻", s);
+  ok(s.open && JSON.stringify(s.heads) === '["始める日","テンプレート"]' && !s.ids.length && s.forms === 1, "2. 日記の設定: テンプレート alone; no お知らせ, 曜日, 時刻", s);
   ok(s.lastHasTpl, "2. nothing after テンプレート", s.lastTag);
   ok(!(await words(p)).length, "2. none of the words taken out", await words(p));
   ok((await wide(p)) <= 0, "2. nothing wider than the page", await wide(p));
@@ -101,7 +101,7 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no errors, t
   ok(!u.send && !u.row && !u.gone && u.card && !(await words(q)).length && (await wide(q)) <= 0, "5. 320 dark: no この日を送る, nothing wider than the page", { u, w: await wide(q) });
   await q.click("#jnSettings"); await wait(q, 800);
   const v = await sheet(q);
-  ok(v.open && JSON.stringify(v.heads) === '["テンプレート"]' && !v.ids.length && v.lastHasTpl && !(await words(q)).length && (await wide(q)) <= 0, "5. 320 dark: 日記の設定 テンプレート alone, inside the page", v);
+  ok(v.open && JSON.stringify(v.heads) === '["始める日","テンプレート"]' && !v.ids.length && v.lastHasTpl && !(await words(q)).length && (await wide(q)) <= 0, "5. 320 dark: 日記の設定 テンプレート alone, inside the page", v);
   clean(q, "5");
   await q.close();
 

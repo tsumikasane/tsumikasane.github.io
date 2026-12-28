@@ -13,7 +13,7 @@ const today = "2026-12-08", NOW = new Date(`${today}T19:00:00+09:00`);
 const addDays = (d, n) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const T = (d, h = 18) => Date.parse(`${d}T${String(h).padStart(2, "0")}:00:00+09:00`);
 const GONE = /運動のページの「今週の運動」で|運動した日を数えます/;
-const HEADS = ["月の距離目標", "歩数", "ヘルスケアから自動で入れる（iPhone）", "週の目標", "運動のお知らせ"];
+const HEADS = ["始める日", "月の距離目標", "歩数", "ヘルスケアから自動で入れる（iPhone）", "週の目標", "運動のお知らせ"];
 const CHOICES = ["目標なし", "週 1 日", "週 2 日", "週 3 日", "週 4 日", "週 5 日", "週 6 日", "毎日"];
 // 運動 yesterday and today: 2 days this week, as the week starts on Sunday or Monday
 const Y = addDays(today, -1);

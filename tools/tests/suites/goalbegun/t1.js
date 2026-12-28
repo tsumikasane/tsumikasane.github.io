@@ -1,6 +1,7 @@
 // 目標 (the user's call, 2026-12-26: 「目標ページの目標を始めた日を設定できる機能」): 始めた日, over 期限 in 目標を追加 and in a goal's
 // 目標の内容 (g.startOn, a day come already; 始める日 keeps the days to come). Its time is reckoned from it: 時間の経過, the pace,
-// 期限の見通し, 推移, 進めた日, かかった日数. None set: as before. (The values here are made up)
+// 期限の見通し, 推移, 進めた日, かかった日数. 目標を追加 takes a day to come
+// too (2026-12-28). None set: as before. (The values here are made up)
 const { chromium } = require("playwright");
 const { P, at, phone, seed } = require("./lib");
 let fails = 0;
@@ -134,7 +135,7 @@ const look = (p) => p.evaluate(() => {
       return f;
     };
     let f = await add("例の新しい目標1");
-    ok(f.v === today && f.max === today && JSON.stringify(f.labels) === JSON.stringify(["達成基準", "始めた日", "期限", "分割"]) && f.side <= 0, `${w}7. 目標を追加: 始めた日 over 期限, today in it`, f);
+    ok(f.v === today && f.max === "" && JSON.stringify(f.labels) === JSON.stringify(["達成基準", "始めた日", "期限", "分割"]) && f.side <= 0, `${w}7. 目標を追加: 始めた日 over 期限, today in it`, f);
     let g = (await goalsOf(p)).find((x) => x.title === "例の新しい目標1");
     ok(g && !("startOn" in g) && g.depth === 2, `${w}7. left at today: nothing kept`, g);
     await close(p);
@@ -145,7 +146,8 @@ const look = (p) => p.evaluate(() => {
     await close(p);
     f = await add("例の新しい目標3", "2027-01-10");
     g = (await goalsOf(p)).find((x) => x.title === "例の新しい目標3");
-    ok(f.now === today && g && !("startOn" in g), `${w}7. a day to come: today again`, { f, g });
+    // (a day to come too, up to 期限: the user's call, 2026-12-28 「すべての記録機能に、任意の未来の日付を設定して」)
+    ok(f.now === "2027-01-10" && g?.startOn === "2027-01-10", `${w}7. a day to come: kept as 始める日`, { f, g });
     await close(p);
 
     ok(!p.errs.length && !p.real.length, `${w}no page errors; the real notification server never asked`, { errs: p.errs, real: p.real });

@@ -13,7 +13,7 @@ const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undef
 const J = JSON.stringify;
 const today = "2026-12-08", NOW = new Date(`${today}T19:00:00+09:00`);
 const GONE = /ショートカット」アプリから|ヘルスケアの歩数を、その日の歩数に自動で入れます/;
-const HEADS = ["月の距離目標", "歩数", "ヘルスケアから自動で入れる（iPhone）", "週の目標", "運動のお知らせ"];
+const HEADS = ["始める日", "月の距離目標", "歩数", "ヘルスケアから自動で入れる（iPhone）", "週の目標", "運動のお知らせ"];
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const link = async (p) => (await ls(p, "settings")).find((x) => x.id === "stepLink") || null;
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);

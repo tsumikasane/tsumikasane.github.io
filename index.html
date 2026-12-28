@@ -5395,6 +5395,14 @@ ul.list > li.btn-row { padding: 0; }
 .wo-last { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; font-size: var(--t-sub); color: var(--muted); }
 .wo-last .wo-up { flex-basis: 100%; font-weight: 400; }
 .wo-kcal-hint { grid-column: 1 / -1; margin: -4px 0 0; font-size: var(--t-sub); color: var(--muted); }
+/* 始める日 (the user's call, 2026-12-28): the card at a page's top until the day comes, the day and 変える; in the gear a
+   switch, and once on the day's capsule with its wheels, as 目標の期限's */
+.rec-start { padding: 10px var(--space-2); display: grid; gap: 6px; }
+.rec-start-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; }
+.rec-start-row > p { margin: 0; font-weight: 600; line-height: 1.4; }
+.rec-start-row > .btn { flex: none; }
+.rec-start-set { display: contents; }
+.h3-checks li.wait .h3-check-w { color: var(--muted); }
 /* ランニング's 距離 and 時間 on wheels (the user's call, 2026-12-04): each a grey capsule, as a plan's time is (.when-pill),
    that opens its wheels under its row: 距離 its km, the point and its two places, 時間 its hours, minutes and seconds
    (2026-12-05), each unit beside the band (すきま運動's 回 too); the places and 時間's three narrower, for them to fit a phone */
@@ -7395,6 +7403,8 @@ dialog.ob-tour::backdrop { background: transparent; }
         <div class="sec-head">
           <div class="title-row"><h2><span class="page-mark" role="img" aria-label="ToDo"><svg class="icon" width="40" height="40" aria-hidden="true" focusable="false"><use href="#i-todo"/></svg></span></h2><button type="button" class="icon-btn" id="todoAdd" aria-label="ToDoを追加" aria-haspopup="dialog"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></button></div>
         </div>
+        <!-- 始める日 (the user's call, 2026-12-28): until it comes, the day said here, 変える opening the gear at it -->
+        <div class="card rec-start" data-start="todo" hidden></div>
         <!-- (きょうやる's card, here over the search till the user's call, 2026-12-09: moved down to the page's foot, under
              the list) -->
         <!-- the list narrowed to the words typed (the user's call), in a ToDo's name or memo, as 記録's lists have it -->
@@ -7722,6 +7732,8 @@ dialog.ob-tour::backdrop { background: transparent; }
           <div class="title-row"><h2><span class="page-mark" role="img" aria-label="日記" style="--mark-c: var(--c-journal)"><svg class="icon" width="40" height="40" aria-hidden="true" focusable="false"><use href="#i-journal"/></svg></span></h2><button type="button" class="icon-btn" id="jnSettings" aria-label="日記の設定" aria-haspopup="dialog"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-gear"/></svg></button></div>
           <div class="datenav"></div>
         </div>
+        <!-- 始める日 (the user's call, 2026-12-28): until it comes, the day said here, 変える opening the gear at it -->
+        <div class="card rec-start" data-start="journal" hidden></div>
         <!-- (日記 その4 ⑩ 次に書いた日; 前に書いた日 taken out at the user's call, 2026-11-28) -->
         <div class="jn4-hop" id="jn4Hop" hidden></div>
         <div class="card pad" id="jnCard">
@@ -7857,6 +7869,8 @@ dialog.ob-tour::backdrop { background: transparent; }
         <!-- からだ: 体重, and 体脂肪率 with it (the part's name, the user's call; its fields and plots keep 体重) -->
         <div class="diet-part" id="part-weight" style="--sec-c: var(--c-weight)">
           <h3 class="sr-only">からだ</h3>
+          <!-- 始める日 (the user's call, 2026-12-28): until it comes, the day said here, 変える opening the gear at it -->
+          <div class="card rec-start" data-start="weight sleep" hidden></div>
           <form class="add" id="wtForm" autocomplete="off">
             <label class="flabel" for="wtInput" id="wtFormLabel">きょうの体重</label>
             <div class="ffield"><input type="number" id="wtInput" step="0.1" min="20" max="300" placeholder="65.0" inputmode="decimal" required><span class="unit">kg</span></div>
@@ -7981,6 +7995,8 @@ dialog.ob-tour::backdrop { background: transparent; }
         </div>
         <div class="diet-part" id="part-meal" style="--sec-c: var(--c-meal)" hidden>
           <h3 class="sr-only">食事</h3>
+          <!-- 始める日 (the user's call, 2026-12-28): until it comes, the day said here, 変える opening the gear at it -->
+          <div class="card rec-start" data-start="meal" hidden></div>
           <!-- ④⑤ the day against its 目安, and its PFC (the user's calls, 2026-11-10) -->
           <div class="card pad meal-goal" id="mealGoalCard"></div>
           <!-- 食事の記録: the 区分, each opening its own 記録画面 (the user's call, 2026-11-18: as the picture sent) -->
@@ -7995,6 +8011,8 @@ dialog.ob-tour::backdrop { background: transparent; }
         </div>
         <div class="diet-part" id="part-workout" style="--sec-c: var(--c-workout)" hidden>
           <h3 class="sr-only">運動</h3>
+          <!-- 始める日 (the user's call, 2026-12-28): until it comes, the day said here, 変える opening the gear at it -->
+          <div class="card rec-start" data-start="workout" hidden></div>
           <!-- ランレベル: the distance run so far as a level (the user's call: as a running app has them), each a famous
                distance reached, as a milestone, with its medal (2026-11-27, in place of the gems), a press away from all -->
           <button type="button" class="card rl-card" id="runLevelCard"></button>
@@ -8120,6 +8138,8 @@ dialog.ob-tour::backdrop { background: transparent; }
           <div class="title-row"><h2><span class="page-mark" role="img" aria-label="勉強" style="--mark-c: var(--c-study)"><svg class="icon" width="40" height="40" aria-hidden="true" focusable="false"><use href="#i-study"/></svg></span></h2><button type="button" class="icon-btn" id="studySettings" aria-label="勉強の設定" aria-haspopup="dialog"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-gear"/></svg></button></div>
           <div class="datenav"></div>
         </div>
+        <!-- 始める日 (the user's call, 2026-12-28): until it comes, the day said here, 変える opening the gear at it -->
+        <div class="card rec-start" data-start="study" hidden></div>
         <!-- ② what is recorded again and again, put in with one press (a line that scrolls sideways) -->
         <div class="st-often" id="stOften" hidden></div>
         <form class="add" id="studyForm" autocomplete="off">
@@ -8214,6 +8234,8 @@ dialog.ob-tour::backdrop { background: transparent; }
           <div class="title-row"><h2><span class="page-mark" role="img" aria-label="ルーティーン" style="--mark-c: var(--c-routine)"><svg class="icon" width="40" height="40" aria-hidden="true" focusable="false"><use href="#i-routine"/></svg></span></h2><button type="button" class="icon-btn" id="rtSettings" aria-label="ルーティーンの設定" aria-haspopup="dialog"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-gear"/></svg></button></div>
           <div class="datenav"></div>
         </div>
+        <!-- 始める日 (the user's call, 2026-12-28): until it comes, the day said here, 変える opening the gear at it -->
+        <div class="card rec-start" data-start="routine" hidden></div>
         <div class="card">
           <div class="card-head row-between"><span id="rtHead">きょうのルーティーン</span><span class="muted small" id="rtCount"></span></div>
           <!-- ⑧ お休みの日 (the user's call, 2026-11-10): no run of days is broken by it. Days are taken off from the gear's
@@ -8265,6 +8287,8 @@ dialog.ob-tour::backdrop { background: transparent; }
           <button type="button" data-part="job" aria-pressed="false">バイト</button>
         </div>
         <div id="moneyBook">
+        <!-- 始める日 (the user's call, 2026-12-28): until it comes, the day said here, 変える opening the gear at it -->
+        <div class="card rec-start" data-start="money" hidden></div>
         <!-- 入力 (the user's call, 2026-11-18, from a picture of another app they sent): 支出 or 収入 on top, 日付 with the day
              before and after, メモ, the amount large, the 費目 as tiles with pictures (the menu kept behind them), a large button -->
         <form class="card ex2" id="exForm" autocomplete="off">
@@ -8411,6 +8435,8 @@ dialog.ob-tour::backdrop { background: transparent; }
         <!-- バイト: each job's month as its 締め日 has it (its pay worked out from 時給, and 収入に入れる) and the year's pay
              against a mark (the month's shifts: taken out, 2026-11-26; the form for a shift, 2026-11-30) -->
         <div id="moneyJob" hidden>
+        <!-- 始める日 (the user's call, 2026-12-28): until it comes, the day said here, 変える opening the gear at it -->
+        <div class="card rec-start" data-start="job" hidden></div>
           <div class="card pad job-sum" id="jobSum"></div>
           <!-- (the form for a shift — バイト先 when there are more, 日付, 始まり, 終わり, 休憩, 時給 (この回だけ) or 日給で入れる,
                この勤務は 約 ○円（○ 時間）, 仮のシフト, 担当, メモ and 追加: taken out at the user's call, 2026-11-30,
@@ -8829,6 +8855,8 @@ dialog.ob-tour::backdrop { background: transparent; }
       </div>
       <!-- ToDo's own labels (the user's call: they were the calendar's), from ToDo's 編集 -->
       <div class="sheet-view" id="todoLabelsGroup" hidden>
+        <!-- 始める日 (the user's call, 2026-12-28), made by recStartSets -->
+        <div class="rec-start-set" data-kind="todo"></div>
         <!-- (リスト — ToDo's lists, the tabs over its list: each one's name, colour, ↑↓ and しまう, しまったリスト with 戻す, and
              リストを追加 — taken out at the user's call, 2026-12-09, tools/REMOVED.md. The lists stay, with their tabs and ToDos;
              one is made from the tabs' ＋ or a ToDo's リストを作る, its name asked. Its words, 「ToDoページの上に並ぶタブです。
@@ -9202,6 +9230,8 @@ dialog.ob-tour::backdrop { background: transparent; }
       </div>
       <!-- ルーティーンの設定 (its gear): ④ the order, ≡ dragged, and ⑥ the reminder (the user's calls, 2026-11-10) -->
       <div class="sheet-view" id="rtGroup" hidden>
+        <!-- 始める日 (the user's call, 2026-12-28), made by recStartSets -->
+        <div class="rec-start-set" data-kind="routine"></div>
         <h3 class="group-head">並べ替え</h3>
         <ul class="list card" id="rtOrderList"></ul>
         <!-- (the words under 並べ替え, 「≡ を上下にドラッグすると、順番を変えられます。つみあげるのページのタイルには、上の3つが出ます。」:
@@ -9217,6 +9247,8 @@ dialog.ob-tour::backdrop { background: transparent; }
       </div>
       <!-- 日記の設定 (its gear): ③ テンプレート (① 問いかけ, その6 ⑧⑨, その2 ⑨⑩ taken out, 2026-11-19; ⑨ 書く時間のお知らせ in つみかさね's 毎日の記録のお知らせ, 2026-11-23) -->
       <div class="sheet-view" id="jnSetGroup" hidden>
+        <!-- 始める日 (the user's call, 2026-12-28), made by recStartSets -->
+        <div class="rec-start-set" data-kind="journal"></div>
         <h3 class="group-head">テンプレート</h3>
         <div class="card pad">
           <label class="sr-only" for="jnTpl">テンプレート</label>
@@ -9238,6 +9270,8 @@ dialog.ob-tour::backdrop { background: transparent; }
       <!-- 運動の設定 (the gear while 運動 shows): ⑧ the month's distance goal (the user's call, 2026-11-10; ⑨ the rest's time went
            with its timer, 2026-12-04) -->
       <div class="sheet-view" id="woSetGroup" hidden>
+        <!-- 始める日 (the user's call, 2026-12-28), made by recStartSets -->
+        <div class="rec-start-set" data-kind="workout"></div>
         <h3 class="group-head">月の距離目標</h3>
         <form class="add" id="runGoalForm" autocomplete="off">
           <label class="flabel" for="runGoal">ランの目標<span class="sr-only">（km）</span></label>
@@ -9289,6 +9323,8 @@ dialog.ob-tour::backdrop { background: transparent; }
       </div>
       <!-- 食事の設定 (the gear while 食事 shows, the user's calls, 2026-11-10): the 目安 (からだ's own), ⑤ the protein goal, ⑩ お知らせ -->
       <div class="sheet-view" id="mealSetGroup" hidden>
+        <!-- 始める日 (the user's call, 2026-12-28), made by recStartSets -->
+        <div class="rec-start-set" data-kind="meal"></div>
         <h3 class="group-head">目安</h3>
         <form class="add" id="mealGoalForm" autocomplete="off">
           <label class="flabel" for="mealKcalGoal">摂取カロリーの目安<span class="sr-only">（kcal）</span></label>
@@ -9358,6 +9394,8 @@ dialog.ob-tour::backdrop { background: transparent; }
         <!-- (目標 その14 ⑤ 進行中の目標の上限: taken out at the user's call, 2026-11-25, tools/REMOVED.md) -->
       </div>
       <div class="sheet-view" id="subjectsGroup" hidden>
+        <!-- 始める日 (the user's call, 2026-12-28), made by recStartSets -->
+        <div class="rec-start-set" data-kind="study"></div>
         <h3 class="group-head">科目</h3>
         <div class="card">
           <ul class="list" id="subjectList"></ul>
@@ -9396,6 +9434,8 @@ dialog.ob-tour::backdrop { background: transparent; }
              out too, 2026-12-07)) -->
       </div>
       <div class="sheet-view" id="moneyGroup" hidden>
+        <!-- 始める日 (the user's call, 2026-12-28), made by recStartSets -->
+        <div class="rec-start-set" data-kind="money"></div>
         <!-- (the notes under 予算, 費目ごとの予算, 費目, 毎月の固定費 and 貯金の目標: taken out at the user's call, 2026-11-25, tools/REMOVED.md) -->
         <h3 class="group-head">予算</h3>
         <form class="add" id="budgetForm" autocomplete="off">
@@ -9432,6 +9472,8 @@ dialog.ob-tour::backdrop { background: transparent; }
       </div>
       <!-- バイトの設定 (家計簿's gear with バイト showing): each job's 時給 and days, and the year's mark -->
       <div class="sheet-view" id="jobGroup" hidden>
+        <!-- 始める日 (the user's call, 2026-12-28), made by recStartSets -->
+        <div class="rec-start-set" data-kind="job"></div>
         <div id="jobForms"></div>
         <div class="label-tools job-add lb-add"><button type="button" class="btn tint" id="jobAdd"><svg class="icon" width="18" height="18" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>バイト先を追加</button></div>
         <!-- (バイト その6 ⑩) バイト先のメモ: each job's notes, kept a moment after typing. A card on バイト's page (under 有給を
@@ -9495,6 +9537,9 @@ dialog.ob-tour::backdrop { background: transparent; }
              call, 2026-12-22, tools/REMOVED.md; an edit is still saved at once) -->
       </div>
       <div class="sheet-view" id="bodyGroup" hidden>
+        <!-- 始める日 (the user's call, 2026-12-28), made by recStartSets -->
+        <div class="rec-start-set" data-kind="weight"></div>
+        <div class="rec-start-set" data-kind="sleep"></div>
         <h3 class="group-head">目標</h3>
         <form class="add" id="wtTargetForm" autocomplete="off">
           <label class="flabel" for="wtTarget">目標体重<span class="sr-only">（kg）</span></label>
@@ -9823,8 +9868,8 @@ dialog.ob-tour::backdrop { background: transparent; }
         <!-- 達成基準 on as many lines as wanted, 改行 a new line in it (the user's call, 2026-12-04) -->
         <div class="ffield"><textarea id="goalCriterion" class="grow keep-lines" rows="1" maxlength="100" required></textarea></div>
         <!-- 始めた日 (the user's call, 2026-12-26: 「目標を始めた日を設定できる機能」): today till another is picked, for a goal
-             begun before it is written here -->
-        <label class="flabel" for="goalBegun">始めた日</label>
+             begun before it is written here; a day to come too, 2026-12-28, the row's name 始める日 then -->
+        <label class="flabel" for="goalBegun" id="goalBegunLabel">始めた日</label>
         <div class="ffield"><input type="date" id="goalBegun"></div>
         <label class="flabel" for="goalDeadline">期限</label>
         <div class="ffield"><input type="date" id="goalDeadline" required></div>
@@ -15102,7 +15147,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   const rtPauses = (r) => (Array.isArray(r.pauses) ? r.pauses.filter((p) => p && isDay(p.from)) : []);
   const rtPausedNow = (r) => rtPauses(r).some((p) => !isDay(p.to));
   const rtPausedOn = (r, d) => rtPauses(r).some((p) => d >= p.from && !(isDay(p.to) && d >= p.to));
-  const rtActive = (r, d) => d >= rtBorn(r) && !rtPausedOn(r, d) && rt5InSpan(r, d); // (その5 ④ はじめの日・おわりの日)
+  const rtActive = (r, d) => d >= rtBorn(r) && !rtPausedOn(r, d) && rt5InSpan(r, d) && !rtWaits(d); // (その5 ④ はじめの日・おわりの日; 始める日, 2026-12-28)
   // the days by date, and the days each page has records on (⑦), made once after each change (rtIdx)
   function rtIndex() {
     if (rtIdx) return rtIdx;
@@ -15116,9 +15161,11 @@ dialog.ob-tour::backdrop { background: transparent; }
     for (const x of weights.items) if (num(x.kg) > 0) weight.add(x.id);
     const todo = new Set(); // (その4 ⑩ a ToDo checked off that day, not one called off)
     for (const t of todos.items) if (t.done && !t.cancelled && doneDay(t)) todo.add(doneDay(t));
-    return (rtIdx = { days, studyMin, studySub, workout, meal, money, journal: jn, weight, todo });
+    return (rtIdx = { days, studyMin, studySub, workout, meal, money, journal: jn, weight, todo, waits: recStartSpans("routine") });
   }
   const rtDay = (d) => rtIndex().days.get(d);
+  // 始める日 (the user's call, 2026-12-28): a day before ルーティーン begins, from the day that was set: no item asked, no run broken
+  const rtWaits = (d) => rtIndex().waits.some((s) => d >= s.from && d < s.on);
   // ⑧ a day taken off: no run of days is broken by it
   const rtRest = (d) => !!rtDay(d)?.rest;
   // ⑤ an item counted up to a number (2 and more), in what it counts by (杯, 回), and the day's count
@@ -15162,7 +15209,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     let n = 0;
     for (let d = !rtDoneOn(r, date) && date === todayKey ? addDays(date, -1) : date; d >= from; d = addDays(d, -1)) {
       if (rtDoneOn(r, d)) n++;
-      else if (!rtRest(d) && !rtPausedOn(r, d) && !rt3Skipped(r, d)) break; // (その3 ① パス: nothing either)
+      else if (!rtRest(d) && !rtPausedOn(r, d) && !rt3Skipped(r, d) && !rtWaits(d)) break; // (その3 ① パス: nothing either; nor before 始める日)
     }
     return n;
   }
@@ -15308,6 +15355,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const rows = list.filter((r) => rtActive(r, viewDate)), passed = rows.length - st.items.length; // (その3 ① those パス stay in the list, as they stand)
     $("rtCount").textContent = [rest ? "お休み" : null, st.items.length ? `${st.done.length} / ${st.items.length}` : null, passed ? `パス ${passed}` : null].filter(Boolean).join("・");
     $("rtRestNote").hidden = !rest;
+    $("rtHead").closest(".card").hidden = !rows.length && rtWaits(viewDate); // (始める日, 2026-12-28: no empty list till then, the items under 期間の外の項目)
     const ul = $("rtList");
     ul.replaceChildren();
     // with no item at all, the list empty: its words 「まだ項目がありません。下の欄から、毎日やることを追加してください。」 taken
@@ -17183,14 +17231,22 @@ dialog.ob-tour::backdrop { background: transparent; }
   const syncGoalSave = () => { $("goalSave").disabled = goalFields.some((id) => !$(id).value.trim()); };
   for (const id of goalFields) for (const type of ["input", "change"]) $(id).addEventListener(type, syncGoalSave);
   function clearGoalForm() { $("goalForm").reset(); goalSplitNew = 2; showGoalSplit(); freshGoalBegun(true); syncGoalSave(); growField($("goalTitle")); growField($("goalCriterion")); }
-  // its 始めた日 (the user's call, 2026-12-26): today, as the form is empty, till another is picked; a day to come goes back to
-  // today (one not begun yet has 始める日 in its own sheet)
+  // its 始めた日 (the user's call, 2026-12-26): today, as the form is empty, till another is picked. A day to come too (the
+  // user's call, 2026-12-28; it went back to today till then), up to its 期限: the row says 始める日 then, and the goal is
+  // under これから until that day, as with 始める日 in its own sheet
   function freshGoalBegun(always) {
     const f = $("goalBegun");
-    f.max = todayKey;
-    if (always || !isDay(f.value) || f.value > todayKey || goalFields.every((id) => !$(id).value.trim())) f.value = todayKey;
+    if (always || !isDay(f.value) || goalFields.every((id) => !$(id).value.trim())) f.value = todayKey;
+    syncGoalBegun();
   }
-  $("goalBegun").addEventListener("change", (ev) => { if (!isDay(ev.target.value) || ev.target.value > todayKey) ev.target.value = todayKey; });
+  function syncGoalBegun() {
+    const f = $("goalBegun"), end = $("goalDeadline").value;
+    if (!isDay(f.value)) f.value = todayKey;
+    f.max = isDay(end) && end > todayKey ? end : "";
+    if (f.value > todayKey && f.max && f.value > f.max) f.value = f.max;
+    $("goalBegunLabel").textContent = f.value > todayKey ? "始める日" : "始めた日";
+  }
+  for (const id of ["goalBegun", "goalDeadline"]) $(id).addEventListener("change", syncGoalBegun);
   // a new goal's 分割, with − ＋ beside it, 2 at first
   let goalSplitNew = 2;
   function showGoalSplit() { $("goalSplitValue").textContent = `${goalSplitNew}回`; $("goalSplitMinus").disabled = goalSplitNew <= 1; $("goalSplitPlus").disabled = goalSplitNew >= GOAL_MAX_DEPTH; }
@@ -17201,7 +17257,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     ev.preventDefault();
     const title = $("goalTitle").value.trim(), criterion = $("goalCriterion").value.trim(), deadline = $("goalDeadline").value, begun = $("goalBegun").value;
     if (!title || !criterion || !deadline) return;
-    const depth = goalSplitNew, startOn = isDay(begun) && begun < todayKey ? { startOn: begun } : {}; // (begun today: the day it is made, nothing kept)
+    const depth = goalSplitNew, startOn = isDay(begun) && begun !== todayKey ? { startOn: begun } : {}; // (begun today: the day it is made, nothing kept)
     act(async () => {
       const id = await goals.add({ title, criterion, deadline, ...startOn, depth, done: false, createdAt: Date.now() });
       clearGoalForm();
@@ -17999,11 +18055,12 @@ dialog.ob-tour::backdrop { background: transparent; }
     // ⑥ ルーティーンのお知らせ (the user's call): each day at the time set, but today's not once its items are all done or it
     // is お休み (sent again then, pushSig); today's says what is left. Pressed, ルーティーン
     const rr = rtRemind();
-    if (rr.on && routines.items.some((r) => !r.quit && rtActive(r, todayKey))) { // (その6 ① not for a やめる習慣) // (those パス today among them: the days after still get theirs, その3 ①)
+    const rtOn = recStartDay("routine") || todayKey; // (始める日, 2026-12-28: none for the days before it)
+    if (rr.on && routines.items.some((r) => !r.quit && rtActive(r, rtOn))) { // (その6 ① not for a やめる習慣) // (those パス today among them: the days after still get theirs, その3 ①)
       const [h, mi] = rr.at.split(":").map(Number), left = rtDayState(todayKey).items.filter((r) => !rtDoneOn(r, todayKey));
       for (let i = 0; i <= PUSH_AHEAD; i++) {
         const d = addDays(todayKey, i), p = parseYmd(d), at = new Date(p.getFullYear(), p.getMonth(), p.getDate(), h, mi).getTime();
-        if (at <= now + 5000 || at > now + PUSH_AHEAD * 864e5 || (i === 0 && !left.length) || rtRest(d)) continue; // (none on an お休みの日, その3 ② お休みの予定's too)
+        if (at <= now + 5000 || at > now + PUSH_AHEAD * 864e5 || (i === 0 && !left.length) || rtRest(d) || rtWaits(d)) continue; // (none on an お休みの日, その3 ② お休みの予定's too)
         out.push({ at, title: "ルーティーン", body: i === 0 ? `まだの項目：${left.map((r) => oneLine(r.name)).join("・")}`.slice(0, 280) : "きょうのルーティーンは、ぜんぶできましたか？", tag: `rt-remind:${d}`, url: "./#routine" });
       }
     }
@@ -18090,6 +18147,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // what the alarms are made from, short: when it changes (or the day turns, or half a day has gone by) they go again
   function pushSig() {
     const parts = [todayKey];
+    parts.push(...recStartParts()); // (始める日: none for the days before it)
     parts.push(...recRemindParts()); // (毎日の記録のお知らせ: today's says what is still to be recorded; お休みの日)
     const rr = rtRemind(); // (ルーティーン's: today's goes once all are done or it is お休み, and says what is left)
     if (rr.on) parts.push(["rtRemind", rr.at, rtRest(todayKey), rtItemsOn(todayKey).filter((r) => !rtDoneOn(r, todayKey)).map((r) => r.name), routineDays.items.filter((x) => x.rest && x.date > todayKey).map((x) => x.date)]); // (その3 ② お休みの予定)
@@ -19097,6 +19155,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // きょう's tiles from their own gears
   function openSettings(byKey, scope = "calendar", field = null) {
     settingsScope = scope;
+    recStartShut(); // (始める日's wheels, 2026-12-28)
     if (scope === "records") { draw(renderUsage); draw(renderRecSettings); } // 記録's バックアップ, the amount used as it is now; ⑧⑨⑩
     if (scope === "tsumi") { $("tsumiFind").value = ""; renderTsumiFind(); if (tsumiPaletteFor) { tsumiPaletteFor = null; renderTsumiKinds(tsumiShown); } renderTsumiGear(true); } // ことばで探す empty, the colours shut, each time
     if (scope === "woMenu") { woDraft = null; renderWoEdit(); }
@@ -21801,12 +21860,12 @@ dialog.ob-tour::backdrop { background: transparent; }
   // its 運動 (きょうの運動's tile till the user's call, 2026-12-22): how many of the day's menu are done (休み with none), and
   // the menu's rows, each pressed to record it; the rest of it opens 運動's page
   function dietMoves(rows, list) {
-    const n = rows.length;
+    const n = rows.length, wait = recStartWord("workout"); // (始める日, 2026-12-28: the day alone till then, no menu)
     return el("div", { class: "dt-col dt-wo", style: "--part-c:var(--c-workout)" },
       el("button", { type: "button", class: "dt-wo-head", onclick: () => openFromHome("diet", "workout") },
         el("span", { class: "dt-lbl" }, icon("workout", 16), DIET_PARTS.find((p) => p.key === "workout").label),
-        el("span", { class: "dt-val" + (n ? "" : " word") }, n ? String(rows.filter((r) => r.done).length) : "休み", n ? el("small", {}, `/ ${n}`) : null)),
-      list);
+        el("span", { class: "dt-val" + (n && !wait ? "" : " word") }, wait || (n ? String(rows.filter((r) => r.done).length) : "休み"), n && !wait ? el("small", {}, `/ ${n}`) : null)),
+      wait ? null : list);
   }
   // お金's tile (the user's call, 2026-12-10: 案A): one of its three, its name in 家計簿's colour over what it has, opening
   // 家計簿 at its part (家計簿 and 今月の予算 at 家計簿's, バイト at バイト's), as ダイエット's do theirs
@@ -21819,7 +21878,8 @@ dialog.ob-tour::backdrop { background: transparent; }
   // ダイエット's three done for the day, as its tile's columns say them: からだ's 体重 put in, 食事 recorded, 運動's menu all
   // done. Its ✓ (きょう その2 ③) and its going to 完了 (きょう まだ・完了: the user's call, 2026-12-04) both by it
   function dietDayDone(d) {
-    return num(weights.get(d)?.kg) > 0 && meals.items.some((m) => m.date === d) && woMenuDone(d);
+    const w = recWaits("weight", d), m = recWaits("meal", d), o = recWaits("workout", d); // (始める日, 2026-12-28: one still to begin not asked)
+    return !(w && m && o) && (w || num(weights.get(d)?.kg) > 0) && (m || meals.items.some((x) => x.date === d)) && (o || woMenuDone(d));
   }
   // a day's menu (運動のメニュー) all done: its run as far as it says (one recorded without a distance counts), and every move
   // as many sets as it says, by the 種目's name recorded (the user's call: きょう's tile says only whether)
@@ -22086,8 +22146,9 @@ dialog.ob-tour::backdrop { background: transparent; }
     // 次のバイト, 2026-12-13, tools/REMOVED.md). With no バイト先, 「バイト先を決めると、給料の見込みが出ます」: taken out at the user's call, 2026-12-10,
     // tools/REMOVED.md; バイト's まだ above stays)
     const spend = h3Spend(), ph1 = (x) => el("span", { class: "phrase" }, x), ph = (...l) => l.map(ph1);
-    const moBig = [mon.items.length ? (bal > 0 ? "+" : bal < 0 ? "−" : "") + fmtN(Math.abs(bal)) : "まだ",
-      !spend ? "まだ" : spend.left < 0 ? "−" + fmtN(-spend.left) : fmtN(spend.left), jobs.length ? fmtN(jobPay) : "まだ"];
+    const jobWait = !!recStartDay("job") && !(jobPay > 0); // (始める日, 2026-12-28)
+    const moBig = [mon.items.length ? (bal > 0 ? "+" : bal < 0 ? "−" : "") + fmtN(Math.abs(bal)) : recStartWord("money") || "まだ",
+      !spend ? "まだ" : spend.left < 0 ? "−" + fmtN(-spend.left) : fmtN(spend.left), jobWait ? recStartWord("job") : jobs.length ? fmtN(jobPay) : "まだ"];
     // (the steps done, read for つみかさね's tile alone: gone with it, 2026-12-05)
     // ⑨ あしたの準備 (the user's call), from 20:00: a line a kind, [what, words] (⑧ きょうのふりかえり with it: taken out at
     // the user's call, 2026-12-02)
@@ -22104,7 +22165,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       // (持ち物, what was still to take or do (カレンダー その2 ⑨ 持ち物・準備): taken out with it at the user's call, 2026-12-07)
       // (バイト, tomorrow's shifts 「○:○○〜○:○○」: taken out at the user's call, 2026-12-15, tools/REMOVED.md; still on
       //  あしたの準備's page, tpRender)
-      num(mT.km) > 0 || mT.moves?.length ? ["運動", [num(mT.km) > 0 ? `ラン ${mT.km} km` : null, ...(mT.moves || []).map(([, name]) => name)].filter(Boolean)] : null,
+      !recWaits("workout", tmr) && (num(mT.km) > 0 || mT.moves?.length) ? ["運動", [num(mT.km) > 0 ? `ラン ${mT.km} km` : null, ...(mT.moves || []).map(([, name]) => name)].filter(Boolean)] : null,
       wxT ? ["天気", [`${wxT.word} ${wxT.hi}° / ${wxT.lo}°`, `降水確率 ${wxT.rain}%`]] : null,
     ]);
     // (⑩ カウントダウン: at the calendar's foot since the user's call, 2026-11-27: renderCalCd)
@@ -22126,29 +22187,29 @@ dialog.ob-tour::backdrop { background: transparent; }
       // till then, 「件 きょうまで」; its きょうまで, and with no ToDo at all the 「まだありません」 under it, taken out,
       // tools/REMOVED.md); 期限切れ under it, すべて完了 with none left; the lines kept short enough for half a row
       tile("todo", String(todoAll), "件",
-        todoAll ? todoTileSub(overdue, undone.length - dueToday - overdue) : todos.items.length ? "すべて完了" : null,
+        recStartDay("todo") ? recStartWord("todo") : todoAll ? todoTileSub(overdue, undone.length - dueToday - overdue) : todos.items.length ? "すべて完了" : null,
         todoTileList(top)),
       // (きょうの予定: today's plans, their number (なし with none) and three of them, the ones to come first, the next
       // counting down (あと45分), one going on saying いま, the ones over faded: taken out at the user's call, 2026-12-03,
       // tools/REMOVED.md. きょうのタイムライン kept, with the plans, バイト and the ToDos with a time)
       // 日記: 記録済み once the day is written, not its words (the user's call), まだ before then (the user's call: no
       // field to write in on the tile, and まだ rather than 未記録)
-      tile("journal", j?.text ? "記録済み" : "まだ"),
+      tile("journal", j?.text ? "記録済み" : recStartWord("journal") || "まだ"),
       // ダイエット: からだ, 食事 and 運動 (the user's call: the three in one), each saying only what it must (the user's
       // calls): からだ the last weight, 食事 whether today's is recorded, 運動 the day's menu and how many of it are done
       // (whether it was all done, 完了 or 未完了, till きょうの運動's tile came into it: the user's call, 2026-12-22, 案A)
       // ⑥ and ⑤ (the user's calls): the last weight against the one a week before it, and the day's 食事 kcal against the
       // goal (the meals' kcal, or the day's 摂取カロリー as typed when they have none)
       tile("diet", null, null, null, el("div", { class: "dt-cols dt-two" },
-        dietCol("weight", wLast ? fmtKg(wLast.kg) : "未記録", wLast ? "kg" : null, wDiff === null ? null : [el("span", { class: "phrase" }, "1週間前から"), " ", el("span", { class: "phrase" }, `${wDiff > 0 ? "+" : wDiff < 0 ? "−" : "±"}${fmtKg(Math.abs(wDiff))} kg`)]),
-        dietCol("meal", ms.length ? "記録済み" : "未記録", null, kcalNow === null ? null : [el("span", { class: "phrase" }, fmtN(kcalNow)), " ", el("span", { class: "phrase" }, `/ ${fmtN(kcalGoal())} kcal`)]),
+        dietCol("weight", wLast ? fmtKg(wLast.kg) : recStartWord("weight") || "未記録", wLast ? "kg" : null, recStartDay("weight") ? (wLast ? recStartWord("weight") : null) : wDiff === null ? null : [el("span", { class: "phrase" }, "1週間前から"), " ", el("span", { class: "phrase" }, `${wDiff > 0 ? "+" : wDiff < 0 ? "−" : "±"}${fmtKg(Math.abs(wDiff))} kg`)]),
+        dietCol("meal", ms.length ? "記録済み" : recStartWord("meal") || "未記録", null, kcalNow === null ? null : [el("span", { class: "phrase" }, fmtN(kcalNow)), " ", el("span", { class: "phrase" }, `/ ${fmtN(kcalGoal())} kcal`)]),
         dietMoves(mvRows, mvList))),
       // 勉強: today's time alone (the user's call: the subjects under it were taken out), まだ before any (the user's call:
       // not 0 分)
-      tile("study", stMins > 0 ? String(stMins) : "まだ", stMins > 0 ? "分" : null),
+      tile("study", stMins > 0 ? String(stMins) : recStartWord("study") || "まだ", stMins > 0 ? "分" : null),
       // 「0 / 3」 alone, without 「できた」 (the user's call); with none today, nothing in the big place (its 「まだ」: taken out
       // at the user's call, 2026-12-03, tools/REMOVED.md), the tile its head alone
-      tile("routine", rts.length ? String(rts.length - rtLeft.length) : null, rts.length ? `/ ${rts.length}` : null,
+      tile("routine", rts.length ? String(rts.length - rtLeft.length) : recStartWord("routine") || null, rts.length ? `/ ${rts.length}` : null,
         null, routineTileList(rts, rtDone)),
       // お金 (the user's call, 2026-12-10: 案A): 家計簿's, 今月の予算's and バイト's tiles in one, side by side, each opening
       // 家計簿 at its part. 家計簿: this month's balance, 収入 less 支出, signed, and nothing under it (the user's call: the
@@ -22161,7 +22222,7 @@ dialog.ob-tour::backdrop { background: transparent; }
         moneyCol("book", "money", "家計簿", "book", moBig[0], mon.items.length ? "円" : null),
         moneyCol("budget", "cart", ph("今月の", "予算"), "book", moBig[1], spend ? "円" : null,
           spend?.next && spend.left >= 0 ? ph("給料日", `（${fmtMD(spend.next)}）まで`, "あと使える") : null),
-        moneyCol("job", "ex-side", "バイト", "job", moBig[2], jobs.length ? "円" : null)),
+        moneyCol("job", "ex-side", "バイト", "job", moBig[2], jobs.length && !jobWait ? "円" : null)),
       ]),
       // (目標, goalTile: on つみかさね's page since the user's call, 2026-12-22, tsTilesRender)
       ...(homeThree ? h3Tiles() : []), // (きょう その3 ①⑥⑦)
@@ -23731,9 +23792,107 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (k === "sleep") { const x = bodyDays.get(d); return !!x && recHm(x.bed) && recHm(x.wake); } // (睡眠: the night before's bed and the morning's wake)
     return true;
   }
+  // ---------- 始める日 (the user's call, 2026-12-28: 「すべての記録機能に「何日から始める」というような、明日だったり任意の未来の
+  // 日付を設定してその日から記録できるような機能をすべての記録機能に実装してほしい」): a day to come each of the records is begun
+  // on — 日記・からだ・睡眠・食事・運動・勉強・ルーティーン・家計簿・バイト・ToDo (目標: each goal's own) — set in its page's gear.
+  // Kept with the account, one to a kind (settings "recStart:" + kind): spans of { from: the day it was set, on: the day it
+  // begins }, the last the one to come, those gone by kept for ルーティーン's runs. Until the day its page says it, きょうの記録
+  // and つみあげる's tiles say 「1/1から」 where まだ was, and no お知らせ of it comes. Nothing recorded is touched, and a record
+  // may still be put in before it. From the day on, all as it is without one
+  // Function declarations, as the page may draw before this part has run
+  function recStartSpans(k) {
+    const v = settings.get("recStart:" + k);
+    return (Array.isArray(v?.spans) ? v.spans : []).filter((s) => s && isDay(s.from || "") && isDay(s.on || "") && s.from < s.on);
+  }
+  function recStartDay(k) { return recStartSpans(k).map((s) => s.on).filter((d) => d > todayKey).sort()[0] || null; }
+  function recWaits(k, d) { return recStartSpans(k).some((s) => d >= s.from && d < s.on); }
+  // 「1/1から」; a year or more ahead, with its year
+  function recStartFar(d) { return d >= addMonthsDay(todayKey, 12) ? d.slice(0, 4) : ""; }
+  function recStartWord(k) { const d = recStartDay(k), y = d && recStartFar(d); return d ? `${y ? y + "/" : ""}${fmtMD(d)}から` : ""; }
+  // set to a day to come, or (null) begun now: the days it waited till today stay so
+  function recStartPut(k, day) {
+    const all = recStartSpans(k), now = all.find((s) => s.on > todayKey), from = now ? now.from : todayKey;
+    const spans = [...all.filter((s) => s.on <= todayKey), ...(day ? [{ from, on: day }] : from < todayKey ? [{ from, on: todayKey }] : [])].slice(-20);
+    act(() => (spans.length ? settings.set("recStart:" + k, { spans, updatedAt: Date.now() }) : settings.remove("recStart:" + k)));
+  }
+  // for pushSig: those still to begin
+  function recStartParts() {
+    const on = recStartKinds().map(([k]) => [k, recStartDay(k)]).filter(([, d]) => d);
+    return on.length ? [["recStart", on]] : [];
+  }
+  // each kind: its name, the gear it is set in, the setting's heading
+  function recStartKinds() {
+    return [["journal", "日記", "journal"], ["weight", "からだ", "weight", "からだを始める日"], ["sleep", "睡眠", "weight", "睡眠を始める日"], ["meal", "食事", "meal"], ["workout", "運動", "workout"],
+      ["study", "勉強", "study"], ["routine", "ルーティーン", "routine"], ["money", "家計簿", "money"], ["job", "バイト", "job"], ["todo", "ToDo", "todo"]];
+  }
+  // in the gear: 先の日から始める, a switch (on: from tomorrow, the wheels open to pick another; off: begun now), and the
+  // day under it, a grey capsule that opens 年月 and 日（曜日） on two wheels (dayWheels), as 目標の期限 is; tomorrow to ten
+  // years on. Open or shut kept on the capsule's aria-expanded
+  function recStartSets() {
+    for (const [k, name, , head = "始める日"] of recStartKinds()) {
+      const box = document.querySelector(`.rec-start-set[data-kind="${k}"]`);
+      if (!box || box.firstChild) continue;
+      const on = "recStartOn_" + k, pill = "recStartPill_" + k, pick = "recStartPick_" + k;
+      box.append(el("h3", { class: "group-head" }, head), el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() },
+        el("label", { class: "flabel", for: on }, "先の日から始める"),
+        el("div", { class: "ffield" }, switchEl({ id: on, "aria-label": `${name}を先の日から始める`, onchange: (ev) => {
+          const go = ev.target.checked;
+          $(pill).setAttribute("aria-expanded", String(go)); // (off: the wheels shut first, none left with a late turn to give)
+          if (!go) syncRecStart(k, true);
+          recStartPut(k, go ? addDays(todayKey, 1) : null);
+          syncRecStart(k);
+          if (go) $(pick).scrollIntoView({ block: "nearest", behavior: reduceMotion.matches ? "auto" : "smooth" });
+        } })),
+        el("label", { class: "flabel", for: pill }, "始める日"),
+        el("div", { class: "ffield below" }, el("button", { type: "button", class: "when-pill", id: pill, "aria-expanded": "false", "aria-controls": pick, onclick: (ev) => {
+          const open = ev.currentTarget.getAttribute("aria-expanded") !== "true";
+          ev.currentTarget.setAttribute("aria-expanded", String(open)); syncRecStart(k);
+          if (open) $(pick).scrollIntoView({ block: "nearest", behavior: reduceMotion.matches ? "auto" : "smooth" });
+        } })),
+        el("div", { class: "wo-pick", id: pick, hidden: true })));
+    }
+  }
+  function syncRecStart(k, shut = false) {
+    const pill = $("recStartPill_" + k), p = $("recStartPick_" + k), day = recStartDay(k);
+    if (!pill) return;
+    $("recStartOn_" + k).checked = !!day && !shut;
+    if (!day || shut) pill.setAttribute("aria-expanded", "false");
+    pill.closest(".ffield").hidden = pill.closest(".ffield").previousElementSibling.hidden = !day || shut;
+    pill.textContent = day ? day.replaceAll("-", "/") : "";
+    if (day) pill.setAttribute("aria-label", `始める日、${pill.textContent}`);
+    if (pill.getAttribute("aria-expanded") !== "true") { if (!p.hidden) { p.hidden = true; p.replaceChildren(); delete p.dataset.v; } return; }
+    p.hidden = false;
+    if (p.dataset.v === day && p.firstChild) return;
+    const y = Math.max(Number(todayKey.slice(0, 4)) + 10, Number(day.slice(0, 4)));
+    const w = dayWheels({ day, from: addDays(todayKey, 1), to: `${y}-12-31`, label: "始める日", idBase: "recStart_" + k,
+      onTake: (d) => { if (!p.contains(w.box) || p.dataset.v === d) return; p.dataset.v = d; recStartPut(k, d); } });
+    p.dataset.v = day;
+    p.replaceChildren(w.box);
+    w.place(); // laid out by now (the box is shown), so each stops on its row
+  }
+  // as a gear opens: the days shut; from a card's 変える, that one's open
+  function recStartShut() { for (const [k] of recStartKinds()) { $("recStartPill_" + k)?.setAttribute("aria-expanded", "false"); syncRecStart(k); } }
+  function recStartOpen(ev, k) {
+    openSettings(ev.detail === 0, recStartKinds().find(([x]) => x === k)[2], $("recStartPill_" + k));
+    $("recStartPill_" + k).setAttribute("aria-expanded", "true"); syncRecStart(k);
+  }
+  // the pages' cards, and the gears' rows, drawn with the rest
+  function renderRecStarts() {
+    recStartSets();
+    for (const box of document.querySelectorAll(".rec-start")) {
+      const rows = box.dataset.start.split(" ").map((k) => [k, recStartDay(k)]).filter(([, d]) => d);
+      box.hidden = !rows.length;
+      setChildren(box, rows.map(([k, d]) => el("div", { class: "rec-start-row", "data-k": k },
+        el("p", {}, el("span", { class: "phrase" }, (k === "sleep" ? "睡眠は" : "") + (recStartFar(d) ? `${recStartFar(d)}年` : "") + fmtMDW(d)), el("span", { class: "phrase" }, "から始めます")),
+        el("button", { type: "button", class: "btn tint", "aria-haspopup": "dialog", "aria-label": `${recStartName(k)}を始める日を変える`, onclick: (ev) => recStartOpen(ev, k) }, "変える"))));
+    }
+    for (const [k] of recStartKinds()) syncRecStart(k);
+  }
+  function recAllWait() { const l = recRemind().kinds; return l.length > 0 && l.every((k) => recWaits(k, todayKey)); }
+  function recStartName(k) { return recStartKinds().find(([x]) => x === k)[1]; }
   // what the notification says: 「きょうは日記と食事の記録がまだです」
   function recRemindBody(miss) { return `きょうは${recNames(miss)}の記録がまだです`; }
-  function recMissing(d, r = recRemind()) { return r.kinds.filter((k) => !recHas(k, d)); }
+  function recMissing(d, r = recRemind()) { return r.kinds.filter((k) => !recWaits(k, d) && !recHas(k, d)); }
   // the notifications: each day at each time, the kinds not in yet (today's as they are now, a day to come all of them);
   // pressed, the page of the one, or きょう for two or more. One a day on the device (the later in the place of the
   // earlier); on a day with no block yet, the 1 on the app's icon comes with it as 積み忘れ's did (its tag; not while
@@ -23743,7 +23902,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (!r.on || !r.kinds.length) return out;
     const todayMiss = recMissing(todayKey, r), noBlock = tsumiBlocks(false, "tally").today === 0, badge = !tdBadgeOn();
     for (let i = 0; i <= PUSH_AHEAD; i++) {
-      const d = addDays(todayKey, i), miss = i === 0 ? todayMiss : r.kinds, p = parseYmd(d);
+      const d = addDays(todayKey, i), miss = i === 0 ? todayMiss : r.kinds.filter((k) => !recWaits(k, d)), p = parseYmd(d);
       if (!miss.length || rtRest(d)) continue; // (none on an お休みの日)
       for (const t of r.times) {
         const [h, mi] = t.split(":").map(Number), at = new Date(p.getFullYear(), p.getMonth(), p.getDate(), h, mi).getTime();
@@ -25145,7 +25304,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月27日 1:38"; // 1d02ea05 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月28日 14:30"; // f1f0c673 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -29730,7 +29889,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   let tsBadge = null;
   function syncTsumiBadge() {
     // (ToDo その3 ④ with ToDo's number on: how many are 期限切れ or due きょう, in its place)
-    const want = tdBadgeOn() ? Math.min(tdDueCount(), 999) : !rtRest(todayKey) && tsumiBlocks(false, "tally").today === 0 ? 1 : 0;
+    const want = tdBadgeOn() ? Math.min(tdDueCount(), 999) : !rtRest(todayKey) && tsumiBlocks(false, "tally").today === 0 && !recAllWait() ? 1 : 0; // (始める日: none while all of 毎日記録するもの are still to begin)
     if (want === tsBadge) return;
     tsBadge = want;
     try { const p = want ? navigator.setAppBadge?.(want) : navigator.clearAppBadge?.(); p?.catch?.(() => {}); } catch {}
@@ -50245,6 +50404,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // today), each done or to record now
   function h3Mine() {
     return recRemind().kinds.map((k) => {
+      if (recWaits(k, todayKey)) return { k, name: recKindName(k), done: false, wait: recStartWord(k), mine: true }; // (始める日, 2026-12-28: 「1/1から」, not counted)
       const done = recHas(k, todayKey), rts = k === "routine" ? rtItemsOn(todayKey) : null, sl = k === "sleep" ? bodyDays.get(todayKey) : null;
       // (ルーティーン with no items today: 「完了」, 「きょうはありません」 before, the user's call, 2026-12-10. ToDo and
       // ルーティーン done: 「完了」 too, 「ぜんぶできました」 before, the user's call, 2026-12-19, 「128,129,130,131をお願い」)
@@ -50258,7 +50418,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const mine = h3Mine();
     if (mine.length) return mine;
     const from = addDays(todayKey, -14), seen = (k) => { for (let d = from; d < todayKey; d = addDays(d, 1)) if (h3Has(k, d)) return true; return false; };
-    const l = H3_KINDS.filter(([k]) => k !== "money" && (seen(k) || h3Has(k, todayKey))).map(([k, name]) => ({ k, name, done: h3Has(k, todayKey) }));
+    const l = H3_KINDS.filter(([k]) => k !== "money" && !recWaits(k, todayKey) && (seen(k) || h3Has(k, todayKey))).map(([k, name]) => ({ k, name, done: h3Has(k, todayKey) }));
     const rts = rtItemsOn(todayKey);
     if (rts.length) { const dn = routineDone(todayKey); l.push({ k: "routine", name: "ルーティーン", done: rts.every((r) => dn.has(r.id)) }); }
     return l;
@@ -50285,13 +50445,13 @@ dialog.ob-tour::backdrop { background: transparent; }
     // (nothing kept lately nor picked: 毎日記録するものを選ぶ alone, right under the name; 「記録をはじめると、きょうの分が済んだ
     // かどうかがここに出ます」 over it taken out at the user's call, 2026-12-09, tools/REMOVED.md)
     if (!l.length) return tile("h3recs", null, null, null, h3RecsSetBtn());
-    const done = l.filter((x) => x.done).length, all = done === l.length ? "きょうの記録はぜんぶ済みました" : null;
-    if (l[0].mine) return tile("h3recs", String(done), `/ ${l.length}`, all, [
-      el("span", { class: "bar-track h3-checks-bar", role: "img", "aria-label": `${l.length} のうち ${done} 記録しました` }, el("i", { style: `width:${Math.round((done / l.length) * 100)}%` })),
-      el("ul", { class: "h3-checks" }, l.map((x) => el("li", { class: x.done ? "ok" : "", "data-k": x.k },
+    const of = l.filter((x) => !x.wait).length, done = l.filter((x) => x.done).length, all = of && done === of ? "きょうの記録はぜんぶ済みました" : null; // (of: those begun, 始める日)
+    if (l[0].mine) return tile("h3recs", of ? String(done) : null, of ? `/ ${of}` : null, all, [
+      of ? el("span", { class: "bar-track h3-checks-bar", role: "img", "aria-label": `${of} のうち ${done} 記録しました` }, el("i", { style: `width:${Math.round((done / of) * 100)}%` })) : null,
+      el("ul", { class: "h3-checks" }, l.map((x) => el("li", { class: x.done ? "ok" : x.wait ? "wait" : "", "data-k": x.k },
         el("span", { class: "h3-check-mark", "aria-hidden": "true" }, x.done ? icon("check", 14) : null),
-        el("span", { class: "h3-check-w" }, x.name, x.sub ? el("small", {}, x.sub) : null, el("span", { class: "sr-only" }, x.done ? `（${x.note}）` : "（まだ）")),
-        x.done ? el("span", { class: "h3-check-note", "aria-hidden": "true" }, x.note)
+        el("span", { class: "h3-check-w" }, x.name, x.sub ? el("small", {}, x.sub) : null, el("span", { class: "sr-only" }, x.done ? `（${x.note}）` : x.wait ? `（${x.wait}）` : "（まだ）")),
+        x.done || x.wait ? el("span", { class: "h3-check-note", "aria-hidden": "true" }, x.wait || x.note)
           // (記録する・開く as a tinted capsule, as からだ's はじめにやること's 決める・記録する: the user's call, 2026-12-11;
           // filled green till then)
           : el("button", { type: "button", class: "btn tint h3-check-go", "data-k": x.k, "aria-label": `${x.name}を${x.go}`, onclick: (ev) => h3RecGo(x.k, ev.detail === 0) }, x.go))))]);
@@ -50388,7 +50548,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // out at the user's call, 2026-11-26, tools/REMOVED.md. Both times are put in in からだ's 睡眠, where they stay)
   function h4SleepTile() {
     const mins = bd2SleepMins(bd2Day(todayKey));
-    return tile("h4sleep", mins ? String(Math.floor(mins / 60)) : "まだ", mins ? `時間${mins % 60 ? mins % 60 + "分" : ""}` : null);
+    return tile("h4sleep", mins ? String(Math.floor(mins / 60)) : recStartWord("sleep") || "まだ", mins ? `時間${mins % 60 ? mins % 60 + "分" : ""}` : null);
   }
 
   function h4Tiles() {
@@ -50967,7 +51127,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const about = [
       wx ? ["天気", [`${wx.word} ${wx.hi}° / ${wx.lo}°`, `降水確率 ${wx.rain}%`, ...(wx.wet ? ["傘を持っていこう"] : [])]] : null,
       sh.length ? ["バイト", sh.map((x) => `${x.start}〜${x.end}` + (shiftName(x) !== "バイト" ? ` ${shiftName(x)}` : "")), "、"] : null,
-      num(mt.km) > 0 || mt.moves?.length ? ["運動", [num(mt.km) > 0 ? `ラン ${mt.km} km` : null, ...(mt.moves || []).map(([, name]) => name)].filter(Boolean)] : null,
+      !recWaits("workout", d) && (num(mt.km) > 0 || mt.moves?.length) ? ["運動", [num(mt.km) > 0 ? `ラン ${mt.km} km` : null, ...(mt.moves || []).map(([, name]) => name)].filter(Boolean)] : null,
     ].filter(Boolean);
     // the plans (in the calendar's order) (what they ask for, on their first day: taken out with 持ち物・準備, 2026-12-07)
     const turns = turnsByDay(d, d).get(d) || [];
@@ -51085,7 +51245,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       const avg = bd2SleepAvg(todayKey);
       for (let i = 0; i < 7; i++) {
         const d = addDays(todayKey, i), at = dayAt(d, b.at);
-        if (at > now + 5000) out.push({ at, title: "そろそろ寝る時間です", body: avg ? `この7日の睡眠は、平均 ${durText(avg)}です` : "あしたのために、ゆっくり休みましょう", tag: `bd3-bed:${d}`, url: "./#weight" });
+        if (at > now + 5000 && !recWaits("sleep", d)) out.push({ at, title: "そろそろ寝る時間です", body: avg ? `この7日の睡眠は、平均 ${durText(avg)}です` : "あしたのために、ゆっくり休みましょう", tag: `bd3-bed:${d}`, url: "./#weight" });
       }
     }
     return out;
@@ -52201,7 +52361,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (!r.on || !r.days.length) return out;
     for (let i = 0; i < 7; i++) {
       const d = addDays(todayKey, i);
-      if (!r.days.includes(parseYmd(d).getDay()) || (i === 0 && workouts.items.some((w) => w.date === d))) continue;
+      if (!r.days.includes(parseYmd(d).getDay()) || (i === 0 && workouts.items.some((w) => w.date === d)) || recWaits("workout", d)) continue;
       const at = dayAt(d, r.at);
       if (at > now + 5000) out.push({ at, title: "運動の時間です", body: dt7MenuWords(d), tag: `dt7-wo:${d}`, url: "./#workout" });
     }
@@ -52854,7 +53014,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const ym = todayKey.slice(0, 7);
     for (let i = 0; i < 3; i++) {
       const m = addMonths(ym, i), d = `${m}-${pad(r.day)}`, at = dayAt(d, r.at);
-      if (at > now + 5000) out.push({ at, title: "サイズと体型写真の日です", body: dt11RemindBody(), tag: `dt11-size:${m}`, url: "./#weight" });
+      if (at > now + 5000 && !recWaits("weight", d)) out.push({ at, title: "サイズと体型写真の日です", body: dt11RemindBody(), tag: `dt11-size:${m}`, url: "./#weight" });
     }
     return out.slice(0, 2);
   }
@@ -57784,7 +57944,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   function renderRt3Yday() {
     const card = $("rt3YdayCard");
     if (!card) return;
-    const y = addDays(todayKey, -1), left = viewDate === todayKey && !rtRest(y) && rt3LsGet(RT3_YDAY) !== y ? rtDayState(y).items.filter((r) => !rtDoneOn(r, y)) : []; // (その7 ① できなかった理由, one given it put away: taken out, 2026-12-19; was: one given its reason: put away)
+    const y = addDays(todayKey, -1), left = viewDate === todayKey && !rtRest(y) && !rtWaits(todayKey) && rt3LsGet(RT3_YDAY) !== y ? rtDayState(y).items.filter((r) => !rtDoneOn(r, y)) : []; // (none before 始める日, 2026-12-28) (その7 ① できなかった理由, one given it put away: taken out, 2026-12-19; was: one given its reason: put away)
     card.hidden = !left.length;
     if (!left.length || rt3Same("yday", [y, left.map((r) => [r.id, r.name])])) return;
     setChildren(card,
@@ -57892,7 +58052,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const out = [], h = Number(w.at.slice(0, 2)), mi = Number(w.at.slice(3)), w0 = rt3WeekStart(todayKey);
     for (let i = 0; i <= PUSH_AHEAD; i++) {
       const d = addDays(todayKey, i), s = rt3WeekStart(d);
-      if (addDays(s, 6) !== d) continue;
+      if (addDays(s, 6) !== d || rtWaits(d)) continue; // (始める日: no week before it)
       const p = parseYmd(d), at = new Date(p.getFullYear(), p.getMonth(), p.getDate(), h, mi).getTime();
       if (at <= now + 5000 || at > now + PUSH_AHEAD * 864e5) continue;
       out.push({ at, title: "ルーティーンの週のまとめ", body: s === w0 ? rt3WeekWords(w0) : "今週のルーティーンをふりかえりましょう", tag: `rt3-week:${d}`, url: "./#routine" });
@@ -58162,7 +58322,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const out = [], h = Number(g.at.slice(0, 2)), mi = Number(g.at.slice(3)), risk = rt4AtRisk(), going = routines.items.some((r) => !rtPausedNow(r) && routineStreak(r.id, todayKey) >= 2);
     for (let i = 0; i <= PUSH_AHEAD; i++) {
       const d = addDays(todayKey, i), p = parseYmd(d), at = new Date(p.getFullYear(), p.getMonth(), p.getDate(), h, mi).getTime();
-      if (at <= now + 5000 || at > now + PUSH_AHEAD * 864e5 || rtRest(d)) continue;
+      if (at <= now + 5000 || at > now + PUSH_AHEAD * 864e5 || rtRest(d) || rtWaits(d)) continue;
       if (i === 0) {
         if (!risk.length) continue;
         const [r, n] = risk[0];
@@ -58259,10 +58419,12 @@ dialog.ob-tour::backdrop { background: transparent; }
   function renderRt5Span(list) {
     const card = $("rt5SpanCard");
     if (!card) return;
-    const xs = list.filter((r) => !rtPausedNow(r) && !rt5InSpan(r, todayKey));
+    const wait = recStartDay("routine"), xs = list.filter((r) => !rtPausedNow(r) && (wait || !rt5InSpan(r, todayKey))); // (before 始める日, 2026-12-28: every one of them, with the later of the two days)
+    const from = (r) => { const own = isDay(r.start || "") && r.start > todayKey ? r.start : ""; return wait && wait > own ? wait : own; };
+    const over = (r) => isDay(r.until || "") && r.until < (from(r) || todayKey);
     card.hidden = !xs.length;
     setChildren($("rt5SpanList"), xs.map((r) => el("li", {},
-      el("span", { class: "body" }, el("span", {}, rt4NameEl(r)), el("span", { class: "sub" }, isDay(r.start || "") && r.start > todayKey ? `${fmtDayLong(r.start)}から` : `${fmtDayLong(r.until)}でおわり`)),
+      el("span", { class: "body" }, el("span", {}, rt4NameEl(r)), el("span", { class: "sub" }, from(r) && !over(r) ? `${fmtDayLong(from(r))}から` : `${fmtDayLong(r.until)}でおわり`)),
       el("button", { type: "button", class: "icon-btn rt-opts", "aria-label": `「${r.name}」の設定`, "aria-haspopup": "dialog", onclick: (ev) => openRecEdit("rtItem", r.id, ev.detail === 0) }, icon("more", 22)))));
   }
 
@@ -61711,7 +61873,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // ---------- boot ----------
   function renderAll() {
     tsumiTallied = null; tsumiStale = true; tsumiGen++; rtIdx = null; // つみかさね's tally counted afresh, records read in from another tab too (the user's call: きょう's tile stayed behind)
-    for (const fn of [renderDateNavs, renderHome, renderTodos, renderJournal, renderMeals, renderWorkouts, renderRunLevel, renderStudy, renderRoutine, renderWeight, renderMoney, renderGoals, renderCalendar, renderLabels, renderTileList, renderBackup, renderRecSettings, renderTrashRow, renderCopyRow, renderSyncRow, renderEmptyHint, renderSummary, tsTilesRender, renderTsumi, noteTsumiStep, paintChart, renderPushStates]) draw(fn); // (tsTilesRender: きょう's 4 tiles on つみかさね's page, 2026-11-26)
+    for (const fn of [renderDateNavs, renderHome, renderTodos, renderJournal, renderMeals, renderWorkouts, renderRunLevel, renderStudy, renderRoutine, renderWeight, renderMoney, renderGoals, renderCalendar, renderLabels, renderTileList, renderBackup, renderRecSettings, renderTrashRow, renderCopyRow, renderSyncRow, renderEmptyHint, renderSummary, renderRecStarts, tsTilesRender, renderTsumi, noteTsumiStep, paintChart, renderPushStates]) draw(fn); // (tsTilesRender: きょう's 4 tiles on つみかさね's page, 2026-11-26)
     pushSoon(); // the plans' 通知アラーム to the server, should they have changed
     syncTsumiBadge(); // (アイコンのしるし)
     if (tab === "reclist") draw(renderRecList);

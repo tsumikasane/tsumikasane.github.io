@@ -68,7 +68,7 @@ async function device(b, data, width = 393) {
   // 1. ToDo's 編集: no リスト; ラベル first, its rows and ラベルを追加 kept
   await p.click("#todoSettings"); await wait(p, 900);
   let g = await gear(p);
-  ok(g.shown && g.heads[0] === "ラベル" && !g.heads.includes("リスト") && !g.rows && !g.add, "1a. 編集: no リスト (its heading, the rows, リストを追加); ラベル first", { heads: g.heads.slice(0, 3), rows: g.rows, add: g.add });
+  ok(g.shown && g.heads[0] === "始める日" && g.heads[1] === "ラベル" && !g.heads.includes("リスト") && !g.rows && !g.add, "1a. 編集: no リスト (its heading, the rows, リストを追加); ラベル first", { heads: g.heads.slice(0, 3), rows: g.rows, add: g.add });
   ok(!/リストを追加|しまったリスト|しまう|戻す/.test(g.sheet) && !g.names.some((n) => ["買い物", "旅行", "引っ越し"].includes(n)),
     "1b. no list's name, colour, ↑↓, しまう or 戻す there, nor リストを追加", { names: g.names, words: g.sheet.match(/リストを追加|しまったリスト|しまう|戻す/g) });
   ok(g.labels.join() === "大学" && g.labelAdd, "1c. ラベル kept: its row and ラベルを追加", { labels: g.labels, add: g.labelAdd });

@@ -53,7 +53,7 @@ async function settings(p) { await p.click("#wtSettings"); await wait(p, 900); }
   const p = await device(b, []);
   await settings(p);
   let s = await look(p);
-  ok(s.shown && J(s.heads) === J(["目安"]) && s.ph === "未設定" && s.sheet.includes("摂取カロリーの目安") && s.sheet.includes("たんぱく質の目標"), "1. 目安: its fields, 未設定 in たんぱく質の目標, as before", { heads: s.heads, ph: s.ph });
+  ok(s.shown && J(s.heads) === J(["始める日", "目安"]) && s.ph === "未設定" && s.sheet.includes("摂取カロリーの目安") && s.sheet.includes("たんぱく質の目標"), "1. 目安: its fields, 未設定 in たんぱく質の目標, as before", { heads: s.heads, ph: s.ph });
   ok(!said(s).length && !s.sheet.includes(HEAD) && !s.feet.length && !s.form && !s.list, "1. no 「体重を記録すると、目安が出ます。」, no いつもの組み合わせ, no 「食事を記録した日を…」", { said: said(s), feet: s.feet, form: s.form, list: s.list });
   ok(s.last === "mealGoalForm" && s.end === 0, "1. 目安's fields the last in the group, nothing left under them (no gap)", { last: s.last, end: s.end });
   ok(!p.errs.length && !p.real.length, "1. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
@@ -62,7 +62,7 @@ async function settings(p) { await p.click("#wtSettings"); await wait(p, 900); }
   const z = await device(b, [], { viewport: { width: 320, height: 700 } });
   await settings(z);
   s = await look(z);
-  ok(J(s.heads) === J(["目安"]) && !said(s).length && !s.sheet.includes(HEAD) && s.last === "mealGoalForm" && s.end === 0 && s.side <= 0, "2. 320 wide: none of the three, nothing left under 目安, no sideways scroll", { heads: s.heads, said: said(s), last: s.last, end: s.end, side: s.side });
+  ok(J(s.heads) === J(["始める日", "目安"]) && !said(s).length && !s.sheet.includes(HEAD) && s.last === "mealGoalForm" && s.end === 0 && s.side <= 0, "2. 320 wide: none of the three, nothing left under 目安, no sideways scroll", { heads: s.heads, said: said(s), last: s.last, end: s.end, side: s.side });
   ok(!z.errs.length && !z.real.length, "2. no page errors, the real notification server never asked", { errs: z.errs, real: z.real });
 
   // 3. 12/6 with its 食事: いつもの組み合わせ, もとにする食事 朝食 (2品) and 昼食 (1品), 名前, つくる, as before; still neither line.
@@ -70,7 +70,7 @@ async function settings(p) { await p.click("#wtSettings"); await wait(p, 900); }
   const q = await device(b, MEALS);
   await settings(q);
   s = await look(q);
-  ok(J(s.heads) === J(["目安", HEAD]) && s.form && s.from.length === 2 && /朝食（2品）/.test(s.from[0]) && /昼食（1品）/.test(s.from[1]) && s.last === "dt4SetForm", "3. a day with 食事: いつもの組み合わせ, もとにする食事 朝食（2品）・昼食（1品）, as before", { heads: s.heads, form: s.form, from: s.from, last: s.last });
+  ok(J(s.heads) === J(["始める日", "目安", HEAD]) && s.form && s.from.length === 2 && /朝食（2品）/.test(s.from[0]) && /昼食（1品）/.test(s.from[1]) && s.last === "dt4SetForm", "3. a day with 食事: いつもの組み合わせ, もとにする食事 朝食（2品）・昼食（1品）, as before", { heads: s.heads, form: s.form, from: s.from, last: s.last });
   ok(!said(s).length && !s.feet.length, "3. still no 「体重を記録すると…」 nor 「食事を記録した日を…」", { said: said(s), feet: s.feet });
   await q.selectOption("#dt4SetFrom", "朝食"); await q.fill("#dt4SetName", "朝ごはん"); await q.click('#dt4SetForm button[type="submit"]'); await wait(q, 300);
   const said3 = await status(q);
@@ -95,14 +95,14 @@ async function settings(p) { await p.click("#wtSettings"); await wait(p, 900); }
   await goDay(q, "2026-12-04", "#sec-diet"); await wait(q, 500);
   await settings(q);
   s = await look(q);
-  ok(J(s.heads) === J(["目安", HEAD]) && s.list && J(s.made) === J(["朝ごはん"]) && !s.form && s.last === "dt4SetList" && !said(s).length && !s.feet.length, "5. a day without 食事, one made: いつもの組み合わせ over the list, no 「食事を記録した日を…」", { heads: s.heads, list: s.list, made: s.made, form: s.form, last: s.last, said: said(s) });
+  ok(J(s.heads) === J(["始める日", "目安", HEAD]) && s.list && J(s.made) === J(["朝ごはん"]) && !s.form && s.last === "dt4SetList" && !said(s).length && !s.feet.length, "5. a day without 食事, one made: いつもの組み合わせ over the list, no 「食事を記録した日を…」", { heads: s.heads, list: s.list, made: s.made, form: s.form, last: s.last, said: said(s) });
 
   // 6. 朝ごはん taken away (× twice): nothing under いつもの組み合わせ, so the head gone too; 目安 the last in the group again
   await q.locator("#dt4SetList li button.del").first().click(); await wait(q, 300);
   await q.locator("#dt4SetList li button.del").first().click(); await wait(q, 700);
   sets = (await ls(q, "settings")).find((x) => x.id === "mealSets")?.list || [];
   s = await look(q);
-  ok(!sets.length && J(s.heads) === J(["目安"]) && !s.list && !s.form && s.last === "mealGoalForm" && s.end === 0 && !said(s).length && !s.sheet.includes(HEAD), "6. taken away: no いつもの組み合わせ head over nothing, 目安 the last again", { sets, heads: s.heads, last: s.last, end: s.end, said: said(s) });
+  ok(!sets.length && J(s.heads) === J(["始める日", "目安"]) && !s.list && !s.form && s.last === "mealGoalForm" && s.end === 0 && !said(s).length && !s.sheet.includes(HEAD), "6. taken away: no いつもの組み合わせ head over nothing, 目安 the last again", { sets, heads: s.heads, last: s.last, end: s.end, said: said(s) });
   ok((await ls(q, "meals")).length === 3, "6. the 食事 as they were", (await ls(q, "meals")).length);
   ok(!q.errs.length && !q.real.length, "6. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 

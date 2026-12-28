@@ -34,7 +34,7 @@ const closeSheet = async (p) => {
 // the open 設定: what shows first in its group, and how far under the sheet's head it starts; for 目標's, anything of できること
 const look = (p, group) => p.evaluate((group) => {
   const g = document.getElementById(group), d = document.getElementById("daySheet"), body = d.querySelector(".sheet-body"), vis = (x) => !!x && x.getClientRects().length > 0;
-  const first = [...g.children].find(vis);
+  const first = [...g.children].flatMap((x) => x.matches(".rec-start-set") ? [...x.children] : [x]).find(vis); // (始める日's own holder takes no room of its own)
   return { open: d.open && vis(g), first: first ? `${first.tagName.toLowerCase()}.${first.className}｜${first.textContent.trim()}` : null,
     above: first ? Math.round(first.getBoundingClientRect().top - g.getBoundingClientRect().top - parseFloat(getComputedStyle(first).marginTop)) : null,
     from: first ? Math.round(first.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop) : null,

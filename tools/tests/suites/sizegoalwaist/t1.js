@@ -1,6 +1,6 @@
 // からだ (the user's call, 2026-12-09: 「からだページの設定の「胸囲 cm ヒップ cm 二の腕 cm 太もも cm」の機能を削除して。
 // ウエストは残して。」, tools/REMOVED.md): the gear's サイズの目標 has ウエスト alone: no 胸囲, ヒップ, 二の腕 nor 太もも (their
-// names, their fields), right under its field 週のまとめのお知らせ's head, as close as はじめた日's head is to 目標's fields (no
+// names, their fields), right under its field 寝る時刻のお知らせ's head, as close as はじめた日's head is to 目標's fields (no
 // room left); light, dark, 320 wide; nothing out sideways. Their goals set before do nothing now: with one of the four picked
 // on サイズ's plot, its records shown but no goal's line and no 「目標 ○ cm まで、あと ○ cm」 (the change over the period
 // kept). Kept: ウエスト's goal (set, out of range not kept, emptied, set again), its line and its 「目標 ○ cm まで、あと ○ cm」;
@@ -42,9 +42,9 @@ const gear = (p) => p.evaluate((four) => {
     four: four.filter(([k, name]) => document.getElementById("bd2SizeGoal-" + k) || text.includes(name)).map(([, name]) => name),
     next: n ? n.textContent.trim() : null, gap: gap(f), tNext: next(t)?.textContent.trim() ?? null, tGap: gap(t), side: document.documentElement.scrollWidth - innerWidth };
 }, FOUR);
-// ウエスト alone (its goal as kept); none of the four; 週のまとめのお知らせ's head right under, no room left; nothing out sideways
+// ウエスト alone (its goal as kept); none of the four; 寝る時刻のお知らせ's head right under, no room left; nothing out sideways
 const waistAlone = (s, v) => s.open && s.head === "サイズの目標" && J(s.names) === J(["ウエスト"]) && J(s.fields) === J(["bd2SizeGoal-waist"]) && s.waist === v && !s.four.length
-  && s.next === "週のまとめのお知らせ" && s.tNext === "はじめた日" && s.gap === s.tGap && s.side <= 0;
+  && s.next === "寝る時刻のお知らせ" && s.tNext === "はじめた日" && s.gap === s.tGap && s.side <= 0;
 // サイズ's plot: the one pressed, its name, its points (the records', not the one shown on a press), the goal's line (and 目標
 // on the plot), the words under it
 const plot = (p) => p.evaluate(() => {
@@ -70,11 +70,11 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
 (async () => {
   const b = await chromium.launch();
 
-  // 1. light, 393 wide: サイズの目標 with ウエスト alone (75.0 as set); no 胸囲, ヒップ, 二の腕 nor 太もも; 週のまとめのお知らせ's
+  // 1. light, 393 wide: サイズの目標 with ウエスト alone (75.0 as set); no 胸囲, ヒップ, 二の腕 nor 太もも; 寝る時刻のお知らせ's
   // head right under, no room left; nothing out sideways
   let p = await device(b);
   let s = await openGear(p);
-  ok(waistAlone(s, "75.0"), "1. light: サイズの目標 ウエスト alone (75.0); no 胸囲, ヒップ, 二の腕, 太もも; 週のまとめのお知らせ right under, no room left", s);
+  ok(waistAlone(s, "75.0"), "1. light: サイズの目標 ウエスト alone (75.0); no 胸囲, ヒップ, 二の腕, 太もも; 寝る時刻のお知らせ right under, no room left", s);
 
   // 2. ウエスト's goal: set (74), kept; 5 not (its field back to 74.0); emptied, gone; set again (75), kept. The four's (and the
   // part's) kept as they were all along

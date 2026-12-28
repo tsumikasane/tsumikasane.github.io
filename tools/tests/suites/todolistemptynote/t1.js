@@ -17,7 +17,7 @@ const GONE = "リストはまだありません";
   // 1. no list: the words gone, and no リスト there (taken out, 2026-12-09): ラベル first
   let g = await txt(p, "#todoLabelsGroup");
   ok(await p.isVisible("#todoLabelsGroup") && !g.includes(GONE) && !g.includes("下の「リストを追加」から作れます"), "1a. no list: the words gone", g.slice(0, 80));
-  ok(!(await p.$("#todoListRows, #todoListAdd")) && g.startsWith("ラベル ") && !g.includes("リストを追加"), "1b. no リスト in the gear (taken out, 2026-12-09): ラベル first", g.slice(0, 40));
+  ok(!(await p.$("#todoListRows, #todoListAdd")) && g.startsWith("始める日 先の日から始める ラベル ") && !g.includes("リストを追加"), "1b. no リスト in the gear (taken out, 2026-12-09): ラベル first", g.slice(0, 40));
   // 2. ラベル's words with none: kept
   ok(g.includes("ラベルはまだありません。下の「ラベルを追加」から作れます。"), "2. ラベル's words with none kept");
   // 3. a list still made, from the tabs' ＋ (its name asked): the gear as it was, the words not back
@@ -27,7 +27,7 @@ const GONE = "リストはまだありません";
   const lists = await ls(p, "todoLists");
   await p.click("#todoSettings"); await p.waitForTimeout(800);
   g = await txt(p, "#todoLabelsGroup");
-  ok(lists.length === 1 && lists[0].name === "買い物" && !g.includes(GONE) && g.startsWith("ラベル "), "3. a list made from the tabs' ＋; the words not back", { lists: lists.map((l) => l.name), g: g.slice(0, 40) });
+  ok(lists.length === 1 && lists[0].name === "買い物" && !g.includes(GONE) && g.startsWith("始める日 先の日から始める ラベル "), "3. a list made from the tabs' ＋; the words not back", { lists: lists.map((l) => l.name), g: g.slice(0, 40) });
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();
   console.log(fails ? `${fails} FAILED` : "all OK");

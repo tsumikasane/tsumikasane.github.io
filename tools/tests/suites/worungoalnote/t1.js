@@ -14,7 +14,7 @@ const T = (d, h = 9) => Date.parse(`${d}T${String(h).padStart(2, "0")}:00:00+09:
 const GOAL = { id: "runGoal", km: 50, updatedAt: T("2026-11-20") };
 const RUN = { id: "r1", date: "2026-12-05", type: "ランニング", km: 5.2, minutes: 30, createdAt: T("2026-12-05", 7) };
 const GONE = /毎月のランニングの距離の目標です|空にすると、目標なしになります/;
-const HEADS = ["月の距離目標", "歩数", "ヘルスケアから自動で入れる（iPhone）", "週の目標", "運動のお知らせ"];
+const HEADS = ["始める日", "月の距離目標", "歩数", "ヘルスケアから自動で入れる（iPhone）", "週の目標", "運動のお知らせ"];
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const goal = async (p) => (await ls(p, "settings")).find((x) => x.id === "runGoal") || null;
 const txt = (p, sel) => p.evaluate((sel) => document.querySelector(sel)?.innerText.replace(/\s+/g, " ").trim() ?? null, sel);

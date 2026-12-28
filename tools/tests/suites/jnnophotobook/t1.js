@@ -46,7 +46,7 @@ const look = (p) => p.evaluate(() => {
   await p.evaluate(() => { const v = document.getElementById("jnSetGroup"); v.lastElementChild?.scrollIntoView({ block: "end" }); });
   const a = await look(p);
   ok(a.open && a.gone && !a.btns.length && !a.words, "2. 写真ごと書き出す and この月・この年・ぜんぶ gone", a);
-  ok(!a.heads.includes("写真ごと書き出す") && JSON.stringify(a.heads) === '["テンプレート"]', "2. its heading gone; テンプレート alone (週のふりかえりのお知らせ: taken out, 2026-12-19)", a.heads);
+  ok(!a.heads.includes("写真ごと書き出す") && JSON.stringify(a.heads) === '["始める日","テンプレート"]', "2. its heading gone; テンプレート alone under 始める日 (週のふりかえりのお知らせ: taken out, 2026-12-19)", a.heads);
   ok(a.lastIsTpl, "2. nothing in its place: テンプレート is the last thing", a.lastTag);
 
   // 3. kept: the template (the words under it and 週のふりかえりのお知らせ: taken out, 2026-12-19)
