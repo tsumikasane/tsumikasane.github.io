@@ -13879,7 +13879,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     const from = addDays(viewDate, -6), done = new Map();
     for (const w of workouts.items) {
       if (!w.exercise || !isDay(w.date) || w.date > viewDate) continue;
-      const k = woKey(w.exercise), part = partOf.get(k) || partOf.get(woKey(dt13QuickBase(k))) || "その他"; // (a すきま運動's other way, 膝つき腕立て伏せ: its move's)
+      const k = woKey(w.exercise), base = dt13QuickBase(k); // (a すきま運動's other way, 膝つき腕立て伏せ: its move's)
+      const part = partOf.get(k) || partOf.get(woKey(base)) || (base === "ヒップリフト" ? "脚" : "その他"); // (ヒップリフト: 脚, the user's call, 2026-12-29)
       if (w.date >= from) done.set(part, (done.get(part) || 0) + num(w.sets));
     }
     const parts = [...WO_PARTS, ...(done.has("その他") ? ["その他"] : [])];
@@ -25521,7 +25522,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月29日 4:27"; // 26cca3f0 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月29日 4:35"; // 0614bff9 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -53068,7 +53069,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // at the user's call, 2026-12-17, tools/REMOVED.md; the order as it was)
   const DT12_MOVES = { 胸: ["ベンチプレス", "ダンベルプレス", "インクラインベンチプレス", "チェストプレス", "ダンベルフライ", "ペックフライ", "ケーブルクロスオーバー", "ディップス", "腕立て伏せ"],
     背中: ["ラットプルダウン", "懸垂", "シーテッドロー", "ベントオーバーロー", "ワンハンドロー", "デッドリフト", "バックエクステンション"],
-    脚: ["スクワット", "レッグプレス", "ブルガリアンスクワット", "ランジ", "レッグエクステンション", "レッグカール", "ヒップスラスト", "カーフレイズ"],
+    脚: ["スクワット", "レッグプレス", "ブルガリアンスクワット", "ランジ", "レッグエクステンション", "レッグカール", "ヒップスラスト", "カーフレイズ", "ヒップリフト"], // (ヒップリフト: the user's call, 2026-12-29; in none before)
     肩: ["ショルダープレス", "ダンベルショルダープレス", "サイドレイズ", "フロントレイズ", "リアレイズ", "アップライトロー"],
     腕: ["アームカール", "ダンベルカール", "ハンマーカール", "トライセプスエクステンション", "プレスダウン", "フレンチプレス", "ナローベンチプレス"],
     体幹: ["プランク", "サイドプランク", "クランチ", "レッグレイズ", "アブローラー", "ロシアンツイスト"] };
