@@ -4,7 +4,8 @@
 //     and its switch in ページに出すもの. Kept: 今週やる where it was; the other switches; a saved "close" in td9Show's off
 //     and the day kept under td7Close, as they were saved; the ToDos as they were.
 // 141 a ToDo's own sheet: 時刻なしにする a light green capsule (案B), on a line of its own under the time; hidden with no
-//     time; pressing it empties the time (as before).
+//     time; pressing it empties the time (as before). (2026-12-28: 時刻 taken out of the sheet with it, the user's call,
+//     IMG_2159, tools/REMOVED.md: neither there; the time kept, out of sight, till the 期限 goes)
 // 142 the same sheet's 予定 row: 選びなおす and 前日にする (当日にする) light green capsules; はずす a text link as before.
 //     Each does as before: 前日にする puts the 期限 the day before the plan, saved so; 当日にする puts it back; はずす.
 // Dark, 320 wide: nothing over the sheet's edge, no sideways scroll. No page errors; the real notification server never
@@ -74,12 +75,10 @@ const pressBy = async (p, words) => { await p.locator("#reByBox button", { hasTe
   // 4–7. 141: a ToDo's own sheet: 時刻なしにする a light green capsule on a line of its own under the time
   await p.click('#todoList [data-edit="a"]'); await wait(p, 900);
   let f = await form(p);
-  ok(f.time === "10:00" && f.clear?.shown && f.clear.tint && !f.clear.link, "4. 時刻なしにする: a light green capsule (btn tint, no link)", f.clear);
-  ok(f.clear?.below >= 0 && f.clear.below <= 16 && Math.abs(f.clear.left) <= 2 && f.clear.h >= 36, "5. under the time, at its left, on a line of its own; a capsule's height", f.clear);
-  ok(!!f.clear && f.clear.bg !== "rgba(0, 0, 0, 0)", "6. its light green ground", f.clear?.bg);
-  await p.locator("dialog[open] button:not(#todoTimeClear)", { hasText: "時刻なしにする" }).click(); await wait(p, 400);
-  f = await form(p);
-  ok(f.time === "" && !f.clear?.shown, "7. pressed: the time emptied, the capsule hidden (as before)", f);
+  ok(f.time === "10:00" && !f.clear, "4. (taken out 2026-12-28) no 時刻なしにする", f.clear);
+  ok(!(await p.locator("button", { hasText: "時刻なしにする" }).count()), "5. nor in the new ToDo's form");
+  ok(await p.isHidden("#reTime") && !(await p.evaluate(() => [...document.querySelectorAll("dialog[open] label, dialog[open] .flabel")].some((x) => x.getClientRects().length && x.textContent.includes("時刻")))), "6. no 時刻 row");
+  ok(f.time === "10:00", "7. its time carried, out of sight", f);
 
   // 8–13. 142: the 予定 row: 予定から選ぶ, then 選びなおす and 前日にする capsules, はずす a link; each as before
   await pressBy(p, "予定から選ぶ");
@@ -94,7 +93,7 @@ const pressBy = async (p, words) => { await p.locator("#reByBox button", { hasTe
   ok(f.due === "2026-12-19" && f.by.find((x) => x.t === "当日にする")?.tint, "11. 前日にする: the day before; then 当日にする, a capsule too", f);
   await p.click("#recSave"); await wait(p, 800);
   const a = (await ls(p, "todos")).find((t) => t.id === "a");
-  ok(a.due === "2026-12-19" && a.by?.pre === 1 && a.by?.n === "例の予定A" && !a.time, "12. saved so: the day before, the plan with it, no time", a);
+  ok(a.due === "2026-12-19" && a.by?.pre === 1 && a.by?.n === "例の予定A" && !a.time, "12. saved so: the day before, the plan with it, no time (前日にする empties it, as before)", a);
   await p.click('#todoList [data-edit="a"]'); await wait(p, 900);
   f = await form(p);
   ok(f.by.find((x) => x.t === "当日にする")?.tint && f.by.find((x) => x.t === "選びなおす")?.tint && f.by.find((x) => x.t === "はずす")?.link, "13. opened again: 当日にする and 選びなおす capsules, はずす a link", f.by);
@@ -122,7 +121,7 @@ const pressBy = async (p, words) => { await p.locator("#reByBox button", { hasTe
   await shut(p);
   await p.click('#todoList [data-edit="a"]'); await wait(p, 900);
   f = await form(p);
-  ok(f.clear?.shown && f.clear.tint && !f.clear.past && !f.wide, "19. dark 320: 時刻なしにする within the sheet, no sideways scroll", f.clear);
+  ok(!f.clear && !f.wide, "19. dark 320: no 時刻なしにする (taken out 2026-12-28), no sideways scroll", f.clear);
   await pressBy(p, "予定から選ぶ");
   await p.locator("#reByList .td5-by-opt", { hasText: "例の予定A" }).click(); await wait(p, 400);
   f = await form(p);

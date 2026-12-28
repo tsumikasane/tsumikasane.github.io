@@ -27,7 +27,7 @@ async function open(b, when, o = {}) {
   const data = D.all();
   // ② ジョギング (30 minutes); ⑤ a span with a step's 期限
   data.todos = [...data.todos,
-    { id: "ja", text: "ジョギング", due: "2026-11-12", mins: 30, createdAt: T("2026-11-08") },
+    { id: "ja", text: "ジョギング", due: "2026-11-12", mins: 30, move: "ランニング", createdAt: T("2026-11-08") },
     { id: "pj", text: "中間発表の準備", start: "2026-11-13", due: "2026-11-24", flag: true, listId: "l-uni", steps: [{ id: "q1", text: "スライド", due: "2026-11-18" }, { id: "q2", text: "練習" }], createdAt: T("2026-11-08") }];
   await seed(p, data, "todo"); await p.waitForTimeout(1200);
   return p;
@@ -56,22 +56,20 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await closeSheet(p);
   ok(await p.locator('#todoList [data-check="c"]').locator("xpath=ancestor::li[1]").locator(".td-mins").isVisible(), "① すべて出す: back");
 
-  // ---- ② 運動とつなぐ
+  // ---- ② 運動とつなぐ: taken out at the user's call (2026-12-28, IMG_2164, tools/REMOVED.md): 運動に記録 in no form, not on a
+  // row; what was picked before (move) kept, and nothing put in 運動 as it is done
+  ok(!(await row(p, "ja")).includes("運動"), "② (taken out) not on its row", await row(p, "ja"));
   await W(p, "edit", "ja"); await p.waitForTimeout(900);
-  ok(await p.isVisible("#reMove23"), "② 運動に記録 in its sheet");
-  await p.selectOption("#reMove23", "ランニング"); await saveSheet(p);
-  ok((await todo(p, "ja")).move === "ランニング" && (await row(p, "ja")).includes("運動：ランニング"), "② kept, on its row", await row(p, "ja"));
+  ok(!(await p.$("#reMove23")) && !(await txt(p, "#recForm")).includes("運動に記録"), "② (taken out) not in its sheet");
+  await saveSheet(p);
+  ok((await todo(p, "ja")).move === "ランニング", "② what was picked kept", await todo(p, "ja"));
   await p.click('#todoList [data-check="ja"]'); await p.waitForTimeout(1200);
-  const wo = (await W(p, "wo")).find((w) => w.note === "ジョギング");
-  ok(wo?.type === "ランニング" && wo.minutes === 30 && wo.date === "2026-11-11" && (await todo(p, "ja")).woMade === wo.id, "② done: in 運動, 30 minutes", wo);
-  ok(!(await status(p)).includes("を記録しました"), "② not said (taken out 2026-12-19)", await status(p));
-  ok(await noUndo(p), "② said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
+  ok((await todo(p, "ja")).done && !(await todo(p, "ja")).woMade && !(await W(p, "wo")).some((w) => w.note === "ジョギング"), "② done: nothing put in 運動", await todo(p, "ja"));
   await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
-  ok(await p.isHidden("#td23MoveRow"), "② the new ToDo's row: not for any name");
   await p.fill("#todoText", "朝ラン"); await p.dispatchEvent("#todoText", "input"); await p.waitForTimeout(200);
-  ok(await p.isVisible("#td23MoveRow"), "② a 運動's name: offered");
-  await p.selectOption("#td23Move", "ランニング"); await p.click("#todoSave"); await p.waitForTimeout(800);
-  ok((await byText(p, "朝ラン"))[0]?.move === "ランニング", "② added with it", (await byText(p, "朝ラン"))[0]);
+  ok(!(await p.$("#td23MoveRow, #td23Move")) && !(await txt(p, "#todoForm")).includes("運動に記録"), "② (taken out) not in the new form, for a 運動's name either");
+  await p.click("#todoSave"); await p.waitForTimeout(800);
+  ok((await byText(p, "朝ラン")).length === 1 && (await byText(p, "朝ラン"))[0].move === undefined, "② added without it", (await byText(p, "朝ラン"))[0]);
 
   // ---- ⑥ @リスト
   await p.fill("#todoText", "資料を印刷 @大"); await p.dispatchEvent("#todoText", "input"); await p.waitForTimeout(200);

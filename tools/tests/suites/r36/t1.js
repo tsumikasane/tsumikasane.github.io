@@ -152,21 +152,17 @@ async function putBack(p, kept) {
   ok(!(await items(p)).includes("繰り返しを休む"), "④ not for one that doesn't repeat");
   await p.click("#todoMenuNo"); await p.waitForTimeout(300);
 
-  // ---- ⑤ 進み具合: on a row, from the menu, in its sheet; what is left counts (in 月's load; 間に合うかチェック too, till 2026-12-13)
-  ok((await txt(p, '#todoList li:has([data-check="e"]) .td6-pct')) === "進み具合40%" && (await p.evaluate(() => document.querySelector('#todoList li:has([data-check="e"]) .td6-pct-bar i').style.width)) === "40%", "⑤ on its row: a bar and 40%");
-  await hold(p, "c"); await press(p, "進み具合を入れる");
-  ok((await p.$$("#todoMenuGroup .td6-pct-opt")).length === 9, "⑤ 10〜90%");
-  await p.locator("#todoMenuGroup .td6-pct-opt", { hasText: "30%" }).click(); await p.waitForTimeout(500);
-  ok((await todo(p, "c")).pct === 30 && (await status(p)).includes("進み具合を 30% にしました".replace(/\s/g, "")), "⑤ 30%, said", await status(p));
+  // ---- ⑤ 進み具合: taken out at the user's call (2026-12-28, IMG_2162, tools/REMOVED.md): no bar on a row, not in the menu nor
+  // in a sheet; one put in before (pct) kept, and all of its かかる時間 counted
+  ok(!(await p.$("#todoList .td6-pct, #todoList .td6-pct-bar")) && !(await txt(p, '#todoList li:has([data-check="e"])')).includes("進み具合"), "⑤ (taken out) no bar on its row");
   await hold(p, "c");
-  ok((await items(p)).includes("進み具合を変える（30%）"), "⑤ the menu says how far", await items(p));
-  await press(p, "進み具合を変える"); await press(p, "進み具合を消す");
-  ok(!(await todo(p, "c")).pct, "⑤ 消す");
-  ok((await W(p, "est", "e")) === 72, "⑤ what is left counts (72 of 120 minutes)");
+  ok(!(await items(p)).some((x) => x.includes("進み具合")), "⑤ (taken out) not in the menu", await items(p));
+  await p.click("#todoMenuNo"); await p.waitForTimeout(300);
+  ok((await W(p, "est", "e")) === 120, "⑤ all of its かかる時間 counted (120 minutes)", await W(p, "est", "e"));
   await p.click('#todoList [data-edit="e"]'); await p.waitForTimeout(700);
-  ok((await p.inputValue("#reProg")) === "40", "⑤ in its sheet");
-  await p.selectOption("#reProg", "60"); await p.click("#recSave"); await p.waitForTimeout(600);
-  ok((await todo(p, "e")).pct === 60 && (await W(p, "est", "e")) === 48, "⑤ changed there; 48 minutes left");
+  ok(!(await p.$("#reProg")) && !(await txt(p, "#recForm")).includes("進み具合"), "⑤ (taken out) not in its sheet");
+  await p.click("#recSave"); await p.waitForTimeout(600);
+  ok((await todo(p, "e")).pct === 40, "⑤ the one put in before kept", await todo(p, "e"));
 
   // ---- ⑥ 人に頼む: sent from the share sheet, then 返事待ち on whom; cancelled, nothing; no share sheet, copied
   await p.evaluate(() => { window.__shared = []; navigator.share = async (d) => { window.__shared.push(d); }; });

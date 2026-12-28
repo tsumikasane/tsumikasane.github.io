@@ -91,40 +91,25 @@ async function putBack(p, kept) {
   await p.keyboard.press("Escape"); await p.waitForTimeout(300);
   ok(more.length > 3 && !more.some((w) => w.includes("読み上げ")) && !more.some((w) => w.includes("印刷")) && !more.includes("ToDoの記録") && more.includes("週のふりかえり"), "③ not in その他 (taken out), nor ⑦ 印刷 (taken out 2026-12-06), nor ToDoの記録 (taken out 2026-12-17); 週のふりかえり still there", more);
 
-  // ---- ④ 数える: from its sheet (out of the new form since the user's call of 2026-11-19), on the row, ＋1 to the end
+  // ---- ④ 数える: taken out at the user's call (2026-12-28, IMG_2161, tools/REMOVED.md): not in the new form nor in a sheet, no
+  // ○/○回 and no ＋1 on a row; the numbers put in before (goalN, cnt) kept as its ToDo is saved, a check doing it at once
   await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   await p.fill("#todoText", "腕立て10回"); await p.dispatchEvent("#todoText", "input");
   ok(!(await p.$("#td12Goal")), "④ (taken out) not in the new form");
   await p.click("#todoSave"); await p.waitForTimeout(700);
   await p.click("#sheetCancel"); await p.waitForTimeout(600);
-  let ct = (await byText(p, "腕立て10回"))[0];
+  const ct = (await byText(p, "腕立て10回"))[0];
+  await W(p, "update", ct.id, { goalN: 3, cnt: 2 }); await p.waitForTimeout(400);
+  ok(!/\d\/\d回|＋1/.test(await rowSub(p, ct.id) || "") && !(await p.$("#todoList .td12-plus")), "④ (taken out) no 2/3回, no ＋1 on its row", await rowSub(p, ct.id));
   await p.click(`#todoList [data-edit="${ct.id}"]`); await p.waitForTimeout(800);
-  await p.fill("#reGoal12", "3"); await p.click("#recSave"); await p.waitForTimeout(700);
-  ct = await todo(p, ct.id);
-  ok(ct && ct.goalN === 3 && !ct.cnt, "④ 3 回 from its sheet", ct);
-  ok((await rowSub(p, ct.id)).includes("0/3回＋1"), "④ on its row", await rowSub(p, ct.id));
-  const plus = async () => { await p.locator(`#todoList [data-check="${ct.id}"]`).locator("xpath=..").locator(".td12-plus").click({ timeout: 3000 }); await p.waitForTimeout(400); };
-  await plus(); await plus();
-  ok((await todo(p, ct.id)).cnt === 2 && (await rowSub(p, ct.id)).includes("2/3回"), "④ ＋1 twice: 2/3", await todo(p, ct.id));
-  // (the message's 元に戻す: taken out at the user's call, 2026-12-02; the rest put back, for what follows)
-  const kept4 = await keep(p);
-  await plus();
-  ok((await todo(p, ct.id)).done === true && (await status(p)).includes("3回で完了にしました"), "④ the third: done", [await todo(p, ct.id), await status(p)]);
-  ok(await noUndo(p), "④ said, with no 元に戻す");
-  await putBack(p, kept4);
-  ok(!(await todo(p, ct.id)).done && (await todo(p, ct.id)).cnt === 2, "④ (put back as it was kept): to do, 2 回", await todo(p, ct.id));
-  // in its sheet: changed to 5, the count to 4
-  await p.waitForTimeout(1600);
-  await p.click(`#todoList [data-edit="${ct.id}"]`); await p.waitForTimeout(800);
-  ok((await p.inputValue("#reGoal12")) === "3" && (await p.inputValue("#reCnt12")) === "2", "④ its sheet: 3 and 2");
-  await p.click("#sheetCancel"); await p.waitForTimeout(500);
-  ok(!(await p.evaluate(() => document.getElementById("discardAsk").open)), "④ nothing changed: no question as it closes");
-  await p.evaluate(() => { if (document.getElementById("discardAsk").open) document.getElementById("discardYes").click(); });
-  await p.waitForTimeout(500);
-  await p.click(`#todoList [data-edit="${ct.id}"]`); await p.waitForTimeout(800);
-  await p.fill("#reGoal12", "5"); await p.fill("#reCnt12", "4");
+  ok(!(await p.$("#reGoal12, #reCnt12")) && !(await p.evaluate(() => /数える|回で完了/.test(document.getElementById("recForm").innerText))), "④ (taken out) not in its sheet");
   await p.click("#recSave"); await p.waitForTimeout(700);
-  ok((await todo(p, ct.id)).goalN === 5 && (await todo(p, ct.id)).cnt === 4, "④ saved from its sheet", await todo(p, ct.id));
+  ok((await todo(p, ct.id)).goalN === 3 && (await todo(p, ct.id)).cnt === 2, "④ the numbers kept as it is saved", await todo(p, ct.id));
+  const kept4 = await keep(p);
+  await p.click(`#todoList [data-check="${ct.id}"]`); await p.waitForTimeout(700);
+  ok((await todo(p, ct.id)).done === true && !(await status(p)).includes("回で完了にしました"), "④ a check does it at once", [await todo(p, ct.id), await status(p)]);
+  await putBack(p, kept4);
+  ok(!(await todo(p, ct.id)).done, "④ (put back as it was kept)", await todo(p, ct.id));
 
   // ---- ⑧ 関連するToDo
   await p.click('#todoList [data-edit="a"]'); await p.waitForTimeout(800);

@@ -51,8 +51,8 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   // ④ the days since
   ok(JSON.stringify(await H(p, "since", { date: "2026-08-06" })) === JSON.stringify({ n: 100, now: "きょうで100日" }), "④ 100 days today");
   ok(JSON.stringify(await H(p, "since", { date: "2025-11-14" })) === JSON.stringify({ n: 365, now: "きょうで1年" }), "④ a year today");
-  ok(JSON.stringify(await H(p, "since", { date: "2026-10-01" })) === JSON.stringify({ n: 44, next: "あと56日で100日" }), "④ the next round number");
-  ok(JSON.stringify(await H(p, "since", { date: "2025-11-20" })) === JSON.stringify({ n: 359, next: "あと6日で1年" }), "④ a year coming before 400 days");
+  ok(JSON.stringify(await H(p, "since", { date: "2026-10-01" })) === JSON.stringify({ n: 44 }), "④ its days alone (the next round number to come: taken out, 2026-12-28, IMG_2171, tools/REMOVED.md)");
+  ok(JSON.stringify(await H(p, "since", { date: "2025-11-20" })) === JSON.stringify({ n: 359 }), "④ nor the year to come");
   await p.click('.menu button[data-tab="tsumi"]'); await p.waitForTimeout(600); // (on つみかさね's page since 2026-11-26)
   await p.click('.tile[data-tile="h5since"] .h5-edit-btn'); await p.waitForTimeout(300);
   await p.fill("#h5SinceName", "禁煙"); await p.fill("#h5SinceDate", "2026-08-06"); await p.click(".h5-add-go"); await p.waitForTimeout(400);

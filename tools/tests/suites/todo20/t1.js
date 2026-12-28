@@ -79,7 +79,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok((await sheetTitle(p)) === "時間の使いかた" && body.includes("あわせて1時間22分です"), "③ all of it", body);
   ok(/リストごとのやった時間リストなし.*52分大学30分/.test(body) && !body.includes("集中"), "③ by list (やった時間: 集中 no more, 2026-11-21)", body);
   ok(!body.includes("ラベルごと"), "③ not by label with none");
-  ok(/残りのかかる時間リストなし8時間15分大学8時間12分/.test(body), "③ what is left, by list", body);
+  ok(/残りのかかる時間大学9時間リストなし8時間15分/.test(body), "③ what is left, by list (進み具合 taken out, 2026-12-28, IMG_2162: one kept from before not counted)", body);
   await closeSheet(p);
 
   // ---- ④ ほかのToDoのサブタスクにする

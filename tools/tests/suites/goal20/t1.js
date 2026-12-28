@@ -41,10 +41,11 @@ async function putBack(p, kept) {
   ok((await txt(p, "#goalHabitTable .goal-head")) === "習慣のチェック表 11/2〜きょう", "③ the last two weeks", await txt(p, "#goalHabitTable .goal-head"));
   let hb = await habit(p);
   ok(hb[0] === "単語帳2周 ○ - ○ - ○ - - ● ● ● - ● ● - 5" && hb[1] === "シャドーイング - - ○ - - - - - - ○ - - - - 0" && hb.length === 2, "③ ● moved on, ○ its day missed", hb);
-  // ⑧ 急ぎ × 大事
+  // ⑧ 急ぎ × 大事 (大事 by the weight 大 and いまやる alone: 重点目標, TOEIC here, taken out at the user's call, 2026-12-28,
+  // tools/REMOVED.md, its cells no longer 大事 for it)
   let q = await quad(p);
-  ok(q[0] === "急ぎで大事 2マス・まずこれ 毎日30語 模試2回目" && q[1] === "大事・急がない 5マス・時間を取っておく 単語帳2周 模試3回目 毎日15分 ほか 2" && q[2] === "急ぎ・大事ではない 1マス・さっと済ませる 本棚"
-    && q[3].startsWith("どちらでもない 5マス・あとで "), "⑧ in four", q);
+  ok(q[0] === "急ぎで大事 0マス・まずこれ" && q[1] === "大事・急がない 2マス・時間を取っておく 単語帳2周 毎日15分" && q[2] === "急ぎ・大事ではない 3マス・さっと済ませる 毎日30語 模試2回目 本棚"
+    && q[3].startsWith("どちらでもない 8マス・あとで "), "⑧ in four", q);
   // ④ ブロックの小さなグラフ
   ok((await blockText(p, "TOEIC 800点")).endsWith("30日で +14%") && (await block(p, "TOEIC 800点").locator(".g20-spark").getAttribute("aria-label")) === "この30日：33% → 47%", "④ the last 30 days, as a line", await blockText(p, "TOEIC 800点"));
   ok(!(await block(p, "ハーフマラソンを走る").locator(".g20-spark").count()), "④ none for a goal that has not moved");

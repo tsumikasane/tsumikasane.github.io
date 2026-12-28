@@ -37,10 +37,10 @@ async function menu(p) {
 }
 const noRecent = (m) => m.items.length > 0 && !m.items.some((t) => t.includes("最近開いた"));
 const side = (p) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-// a ToDo's sheet opened from the list: its name, 数える (still to do) and 関連 there; then shut
+// a ToDo's sheet opened from the list: its name, メモ (数える till it was taken out, 2026-12-28) and 関連 there; then shut
 async function sheet(p, id) {
   await p.click(`#todoList [data-edit="${id}"]`); await wait(p, 800);
-  return p.evaluate(() => ({ open: document.getElementById("daySheet").open, name: document.getElementById("reText")?.value ?? null, count: !!document.getElementById("reGoal12"), rel: !!document.getElementById("reRel12") }));
+  return p.evaluate(() => ({ open: document.getElementById("daySheet").open, name: document.getElementById("reText")?.value ?? null, memo: !!document.getElementById("reMemo"), rel: !!document.getElementById("reRel12") }));
 }
 async function device(b, width = 393) {
   const p = await phone(b, new Date(`${DAY}T12:00:00+09:00`), { deviceScaleFactor: 1, viewport: { width, height: 852 } });
@@ -63,7 +63,7 @@ async function device(b, width = 393) {
 
   // 2. ToDos opened: their sheets as before; noted no more (td12Recent as it was); その他 still without it
   const sa = await sheet(p, "a");
-  ok(sa.open && sa.name === "レポートを出す" && sa.count && sa.rel, "2. a's sheet as before (its name, 数える, 関連)", sa);
+  ok(sa.open && sa.name === "レポートを出す" && sa.memo && sa.rel, "2. a's sheet as before (its name, メモ, 関連)", sa);
   await p.click("#sheetCancel"); await wait(p, 600);
   const sb = await sheet(p, "b");
   ok(sb.open && sb.name === "牛乳を買う", "2. b's sheet as before", sb);

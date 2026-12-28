@@ -26,7 +26,7 @@ const jpeg = async (p) => Buffer.from(await p.evaluate(() => { const c = documen
     todo("a", "申込書", { due: addDays(today, -1), moved: 2 }),
     todo("b", "年末調整", { due: "2026-12-10", start: "2026-12-01" }),
     todo("c", "ゴミ出し", { due: today, repeat: "weekly", repeatDays: [2, 5], time: "07:30", remind: true, mins: 10, steps: [{ id: "x", text: "分ける", done: true }, { id: "y", text: "出す", done: true }], start: addDays(today, -1) }),
-    todo("d", "本を読む"),
+    todo("d", "本を読む", { start: addDays(today, -3) }),
   ], settings: SPLIT }, "todo");
   // ⑨ waiting for its 開始日: folded under あとで, not counted
   let list = await txt(p, "#todoList");
@@ -60,16 +60,17 @@ const jpeg = async (p) => Buffer.from(await p.evaluate(() => { const c = documen
   await p.click("#recSave"); await p.waitForTimeout(400);
   await editRow(p, "本を読む");
   await p.fill("#reDue", addDays(today, 5)); await p.dispatchEvent("#reDue", "change");
-  // ⑨ a 開始日 after the 期限 comes back to it
-  await p.fill("#reStart", addDays(today, 9)); await p.dispatchEvent("#reStart", "change");
+  // ⑨ (開始日 taken out of the sheet, 2026-12-28, the user's call, IMG_2160: one put in before kept as it is saved)
+  ok(!(await p.$("#reStart")), "⑨ (taken out) no 開始日 in its sheet");
   await p.click("#recSave"); await p.waitForTimeout(400);
   const d = (await ls(p, "todos")).find((t) => t.id === "d");
-  ok(d.due === addDays(today, 5) && d.moved === 1 && d.start === addDays(today, 5), "⑧ the form: 期限 later is put off (none to a day isn't); ⑨ 開始日 after it comes back", d);
+  ok(d.due === addDays(today, 5) && d.moved === 1 && d.start === addDays(today, -3), "⑧ the form: 期限 later is put off (none to a day isn't); ⑨ the 開始日 from before kept", d);
 
-  // a repeat checked off: the next turn has its time, お知らせ, how long, its steps all to do, its 開始日 as far before
+  // a repeat checked off: the next turn has its time, お知らせ, how long, its steps all to do (its 開始日 as far before, till
+    // that was taken out, 2026-12-28)
   await p.locator("#todoList li", { hasText: "ゴミ出し" }).locator(".check").click(); await p.waitForTimeout(2200);
   const td = await ls(p, "todos"), was = td.find((t) => t.id === "c"), next = td.find((t) => t.id === was.next);
-  ok(was.done && next && next.due === "2026-11-13" && next.time === "07:30" && next.remind === true && next.mins === 10 && next.steps.every((s) => !s.done) && next.steps.length === 2 && next.start === "2026-11-12", "repeat: the next turn carries them on", next);
+  ok(was.done && next && next.due === "2026-11-13" && next.time === "07:30" && next.remind === true && next.mins === 10 && next.steps.every((s) => !s.done) && next.steps.length === 2 && next.start === undefined, "repeat: the next turn carries them on", next);
   // taken back (in 完了, the bar at the foot's other half): the fields back on it
   await p.click('#todoParts button[data-part="done"]'); await p.waitForTimeout(300);
   await p.locator("#todoList li.done", { hasText: "ゴミ出し" }).locator(".check").click(); await p.waitForTimeout(600);

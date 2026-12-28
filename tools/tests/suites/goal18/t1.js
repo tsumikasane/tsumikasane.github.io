@@ -66,14 +66,10 @@ async function putBack(p, kept) {
   ok(JSON.stringify(await order(p)) === '["goalDayPace","goalNow","goalNext","goalDue"]', "② はじめの順にもどす");
   await done(p);
 
-  // ③ 集中モード: TOEIC put first
-  await p.click("#goalFocusBtn"); await p.waitForTimeout(400);
-  const titles = await p.$$eval("#goalList .title", (xs) => xs.map((x) => x.textContent));
-  const nextGoals = await p.$$eval("#goalNext .sub", (xs) => xs.map((x) => x.textContent.split("・").pop()));
-  ok(JSON.stringify(titles) === '["TOEIC 800点"]' && nextGoals.every((x) => x === "TOEIC 800点") && (await txt(p, "#goalFocusLine")) === "🎯 集中モード：重点目標（TOEIC 800点）だけを出しています やめる"
-    && (await p.getAttribute("#goalFocusBtn", "aria-pressed")) === "true", "③ the goal put first only", [titles, nextGoals]);
-  await p.click("#goalFocusLine .link-btn"); await p.waitForTimeout(400);
-  ok((await p.$$eval("#goalList .title", (xs) => xs.length)) > 1 && !(await shown(p, "goalFocusLine")), "③ やめる: all again");
+  // ③ 集中モード（重点目標だけ）: gone with 重点目標 at the user's call (2026-12-28, tools/REMOVED.md), one put first before
+  // (TOEIC) and the mode left on this device or not: every goal in the list, none under 重点
+  await p.evaluate((P) => localStorage.setItem(P + "goalFocusOnly", "1"), P); await p.reload(); await p.waitForTimeout(1300);
+  ok(!(await p.$("#goalFocusBtn, #goalFocusLine")) && (await p.$$eval("#goalList .title", (xs) => xs.length)) > 1 && !/集中モード|重点/.test(await txt(p, "#sec-goal")), "③ (taken out) no 集中モード, all the goals", await txt(p, "#goalG18Row"));
   // ⑥ 待ち: シャドーイング not among 次の一歩's (毎日15分 is)
   ok(!(await txt(p, "#goalNext")).includes("シャドーイング"), "⑥ a cell waiting: not among 次の一歩");
 
@@ -125,23 +121,20 @@ async function putBack(p, kept) {
   ok(al.length === 0, "④ (taken out) none, moved on today or not", al);
 
   // ⑨ 目標の棚卸し: taken out at the user's call (2026-11-27, tools/REMOVED.md): no 「目標の棚卸し（進行中 ○）」 over the
-  // list, no card, not in 目標でできること (the list itself taken out since, 2026-12-09); the row's 集中モード (and シンプル表示) kept,
-  // at the row's start as before
+  // list, no card, not in 目標でできること (the list itself taken out since, 2026-12-09); the row's シンプル表示 kept, at its
+  // start (集中モード before it till 2026-12-28)
   const row = await txt(p, "#goalG18Row");
   ok(!(await p.locator("#goalTanaStart, #goalTana").count()) && !(await p.evaluate(() => document.getElementById("sec-goal").innerText.includes("棚卸し"))), "⑨ no 目標の棚卸し on the page", row);
-  // (シンプル表示 right after 集中モード on its line, or at the start of the next when the two don't fit; on a wide screen
-  // both on one line, side by side at the start)
   const lay = () => p.evaluate(() => {
-    const row = document.getElementById("goalG18Row"), r = row.getBoundingClientRect(), f = document.getElementById("goalFocusBtn")?.getBoundingClientRect(), s = document.getElementById("goalSimpleBtn")?.getBoundingClientRect();
-    const same = f && s ? Math.abs(s.top - f.top) < 4 : null;
-    return { row: !row.hidden, focus: f ? Math.round(f.left - r.left) : null, same, simple: s ? Math.round(same ? s.left - f.right : s.left - r.left) : null };
+    const row = document.getElementById("goalG18Row"), r = row.getBoundingClientRect(), s = document.getElementById("goalSimpleBtn")?.getBoundingClientRect();
+    return { row: !row.hidden, simple: s ? Math.round(s.left - r.left) : null, kids: row.children.length };
   });
-  const okLay = (x) => x.row && x.focus === 0 && (x.simple === null || (x.same ? x.simple >= 0 && x.simple <= 12 : x.simple === 0));
+  const okLay = (x) => x.row && x.simple === 0 && x.kids === 1;
   const l1 = await lay();
-  ok(row.includes("集中モード") && okLay(l1), "⑨ the row's 集中モード kept, at its start (シンプル表示 next to it)", [row, l1]);
+  ok(!row.includes("集中モード") && okLay(l1), "⑨ the row's シンプル表示 kept, at its start", [row, l1]);
   await p.setViewportSize({ width: 760, height: 852 }); await p.waitForTimeout(300);
   const l2 = await lay();
-  ok(okLay(l2) && (l2.simple === null || l2.same), "⑨ on a wide screen: side by side at the start", l2);
+  ok(okLay(l2), "⑨ on a wide screen: the same", l2);
   await p.setViewportSize({ width: 393, height: 852 }); await p.waitForTimeout(300);
   await p.click("#goalSettings"); await p.waitForTimeout(600);
   // ⑨ ⑩ in 目標でできること: the list itself taken out since (the user's call, 2026-12-09, tools/REMOVED.md)

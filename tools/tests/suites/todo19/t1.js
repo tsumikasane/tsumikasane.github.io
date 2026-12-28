@@ -76,7 +76,10 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
 
   // ---- ③ これからかかるお金
   ok(!(await moreItems(p)).includes("これからかかるお金"), "③ not offered with no money");
-  await W(p, "update", "f", { amount: 1200 }); await W(p, "update", "j1", { amount: 3000 }); await W(p, "update", "sd2", { price: 500 }); await p.waitForTimeout(300);
+  // (金額 taken out at the user's call, 2026-12-28, IMG_2163, tools/REMOVED.md: one put in before counted no more, 買い物's prices only)
+  await W(p, "update", "a", { amount: 800 }); await p.waitForTimeout(300);
+  ok(!(await moreItems(p)).includes("これからかかるお金"), "③ nor with a 金額 from before alone");
+  await W(p, "update", "f", { price: 1200 }); await W(p, "update", "j1", { price: 3000, amount: 9000 }); await W(p, "update", "sd2", { price: 500 }); await p.waitForTimeout(300);
   await menu(p, "これからかかるお金");
   let body = await txt(p, "#tdPanelBody");
   ok((await sheetTitle(p)) === "これからかかるお金" && body.startsWith("まだのToDo3件で4,700円"), "③ all of it", body);
@@ -145,7 +148,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok((await W(p, "per", "a")) === 150 && (await rowSub(p, "a")).includes("1日約2時間30分"), "⑦ what is left over the days to its 期限", await rowSub(p, "a"));
   ok((await W(p, "per", "g")) === 45 && (await W(p, "per", "b")) === 0 && (await W(p, "per", "k8")) === 0, "⑦ not under ten minutes a day, nor for one due today");
   await W(p, "update", "a", { pct: 50 }); await p.waitForTimeout(300);
-  ok((await W(p, "per", "a")) === 75, "⑦ less its 進み具合");
+  ok((await W(p, "per", "a")) === 150, "⑦ (進み具合 taken out, 2026-12-28: one kept from before not counted)", await W(p, "per", "a"));
   await W(p, "update", "a", { pct: undefined }); await p.waitForTimeout(300);
 
   // ---- ⑧ いっしょにやる人: its item in a row's menu and the 「…と」 on the row taken out at the user's call (2026-12-17,

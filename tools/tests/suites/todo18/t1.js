@@ -139,7 +139,7 @@ async function putBack(p, kept) {
   // ---- ⑤ 前回のこと
   await W(p, "edit", "r1"); await p.waitForTimeout(900);
   const prev = await txt(p, "#rePrev18");
-  ok(prev && prev === "前回11/9（月）：ひとこと「袋が足りなかった」・経過メモ「分別を確認」", "⑤ in the repeat's sheet", prev);
+  ok(prev && prev === "前回11/9（月）：ひとこと「袋が足りなかった」", "⑤ in the repeat's sheet (its 経過メモ: taken out, 2026-12-28)", prev);
   await closeSheet(p);
   await W(p, "edit", "c"); await p.waitForTimeout(900);
   ok((await p.$("#rePrev18")) === null, "⑤ not on one with no turn before");

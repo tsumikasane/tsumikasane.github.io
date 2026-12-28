@@ -85,7 +85,9 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   await p.click("#sheetCancel"); await p.waitForTimeout(500);
   await p.click('#todoList [data-edit="h"]'); await p.waitForTimeout(800);
   await p.fill("#reDue", "2026-11-12"); await p.dispatchEvent("#reDue", "change");
-  await p.fill("#reTime", "11:00"); await p.dispatchEvent("#reTime", "change"); await p.waitForTimeout(200);
+  // (its 時刻 row: taken out, 2026-12-28, IMG_2159: its time carried hidden; 予定から選ぶ sets it so)
+  ok(await p.isHidden("#reTime"), "③ (taken out 2026-12-28) no 時刻 to put in");
+  await p.evaluate(() => { const x = document.getElementById("reTime"); x.value = "11:00"; x.dispatchEvent(new Event("change", { bubbles: true })); }); await p.waitForTimeout(200);
   ok(!(await p.$("#reClash15")) && !(await p.evaluate(() => document.body.innerText.includes("と重なっています"))), "③ (taken out) a class's time (英語 on Thursday): nothing said");
   await p.click("#sheetCancel"); await p.waitForTimeout(500);
   await p.evaluate(() => { if (document.getElementById("discardAsk")?.open) document.getElementById("discardYes").click(); }); await p.waitForTimeout(300);

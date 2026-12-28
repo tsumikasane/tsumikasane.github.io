@@ -154,36 +154,18 @@ async function open(b, when, o = {}) {
   ok(await p.evaluate(() => !document.querySelector("#td6NowCard .td8-five-btn") && !document.getElementById("td8FiveCard")), "⑤ not in いまやるなら, no card");
   await p.context().clock.setFixedTime(new Date("2026-11-11T08:43:00+09:00")); await p.waitForTimeout(800); // (the clock as the rest of it has it)
 
-  // ---- ⑥ サブタスクの候補
+  // ---- ⑥ サブタスクの候補: taken out at the user's call (2026-12-28, IMG_2169, tools/REMOVED.md): no 候補から選ぶ in the new
+  // form nor in a ToDo's sheet; サブタスクを追加 there in both
   await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
-  await p.fill("#todoText", "レポートを書く（経済学）"); await p.dispatchEvent("#todoText", "input");
-  await p.locator("#todoSteps .td8-ideas-btn, .td-steps-edit .td8-ideas-btn").first().click(); await p.waitForTimeout(300);
-  let sets = await p.evaluate(() => [...document.querySelectorAll(".td8-idea-set")].map((d) => ({ t: d.querySelector("summary").textContent, open: d.open })));
-  ok(sets[0].t === "レポート・課題おすすめ" && sets[0].open && sets.length === 8 && !sets[1].open, "⑥ the sets, what fits first and open", sets);
-  await p.locator(".td8-idea-set[open] .td8-idea-go").first().click(); await p.waitForTimeout(300);
-  const stepsNew = await p.evaluate(() => [...document.querySelectorAll(".td-steps-edit .td-step-name")].map((x) => x.value));
-  ok(stepsNew.join("/") === "テーマ・条件を確かめる/資料を集める/構成を決める/下書きを書く/見直す/提出する" && !(await p.$(".td8-ideas")), "⑥ put in", stepsNew);
+  await p.fill("#todoText", "レポートを書く（経済学）"); await p.dispatchEvent("#todoText", "input"); await p.waitForTimeout(200);
+  const noIdeas = () => p.evaluate(() => !document.querySelector(".td8-ideas-btn, .td8-ideas, .td8-idea-set") && !/候補から選ぶ|よくある手順/.test(document.body.innerText));
+  ok((await noIdeas()) && (await p.locator("#todoSteps button", { hasText: "サブタスクを追加" }).count()) === 1, "⑥ (taken out) not in the new form");
   await p.click("#todoSave"); await p.waitForTimeout(700);
   await p.click("#sheetCancel"); await p.waitForTimeout(600);
-  ok(((await byText(p, "レポートを書く（経済学）"))[0]?.steps || []).length === 6, "⑥ kept with it");
-  // in its own sheet: the last one of the same name's, those there left unchecked
-  await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
-  await p.fill("#todoText", "レポートを書く（経済学）"); await p.dispatchEvent("#todoText", "input");
-  await p.locator(".td-steps-edit .td8-ideas-btn").first().click(); await p.waitForTimeout(300);
-  sets = await p.evaluate(() => [...document.querySelectorAll(".td8-idea-set")].map((d) => d.querySelector("summary").textContent));
-  ok(sets[0] === "前の「レポートを書く（経済学）」のサブタスクおすすめ", "⑥ the last one of the same name's, first", sets);
-  await p.click("#sheetCancel"); await p.waitForTimeout(600);
+  ok(!((await byText(p, "レポートを書く（経済学）"))[0]?.steps || []).length, "⑥ added, with no steps of its own accord");
   await p.click('#todoList [data-edit="b"]'); await p.waitForTimeout(800);
-  ok(!(await p.$("#todoSteps .td8-ideas")), "⑥ the new form's panel gone with its sheet");
-  await p.locator("#reSteps .td8-ideas-btn").click(); await p.waitForTimeout(300);
-  ok((await txt(p, "#reSteps .td8-ideas-lead")) === "よくある手順から選んで入れられます。" && !(await p.$("#reSteps .td8-idea-set[open]")), "⑥ nothing fits: all closed", await txt(p, "#reSteps .td8-ideas-lead"));
-  await p.locator("#reSteps .td8-idea-set summary", { hasText: "テスト勉強" }).click(); await p.waitForTimeout(200);
-  const set2 = p.locator("#reSteps .td8-idea-set", { hasText: "テスト勉強" });
-  await set2.locator("input").nth(0).uncheck(); await set2.locator("input").nth(1).uncheck();
-  await set2.locator(".td8-idea-go").click(); await p.waitForTimeout(300);
-  await p.click("#recSave"); await p.waitForTimeout(700);
-  const bs = (await todo(p, "b")).steps.map((s) => s.text);
-  ok(bs.length === 7 && bs[3] === "苦手なところを洗い出す" && (await todo(p, "b")).steps[0].done, "⑥ some of a set, after those there (their checks kept)", bs);
+  ok((await noIdeas()) && (await p.locator("#reSteps button", { hasText: "サブタスクを追加" }).count()) === 1, "⑥ (taken out) not in its sheet");
+  await p.click("#sheetCancel"); await p.waitForTimeout(600);
 
   // ---- ⑦ 並べ替えと色, ⑧ しまう (the lists in ToDo's 編集 — their ↑↓, colour, しまう and 戻す — taken out at the user's
   // call, 2026-12-09, tools/REMOVED.md: 編集 without them; an order, a colour, a list put away or back, given elsewhere

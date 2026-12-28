@@ -2,6 +2,7 @@
 // では、何か入っているときだけ出ます。どちらも「ほかの欄も出す」で出せます。」 taken out: not there, its foot hidden (no gap left:
 // サブタスクの候補 as far under it as スワイプ is under 期限のボタン). Kept: a switch for each field (all on at first); 繰り返し off,
 // kept, not on a new ToDo's form, ほかの欄も出す（1） there and pressed, it is; サブタスクの候補 after it. No errors
+// (2026-12-28: サブタスクの候補 and 開始日's switch taken out at the user's calls, IMG_2160 and IMG_2169: 期限のボタン after the switches)
 // (2026-12-18: スワイプ and 左スワイプのボタン taken out at the user's call; the no-gap check is now 前の晩のまとめ right after 期限のボタン)
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -33,9 +34,9 @@ const form = (p) => p.evaluate(() => {
   await p.click("#todoSettings"); await p.waitForTimeout(900);
   let s = await look(p);
   const names = s.rows.map((r) => r[0]);
-  ok(s.head === "ToDoの画面に出す欄" && ["予定", "繰り返し", "開始日", "リスト", "ラベル", "サブタスク"].every((n) => names.includes(n)) && s.rows.every((r) => r[1]), "1a. ToDoの画面に出す欄, a switch for each field (all on at first) still there", { head: s.head, rows: s.rows });
+  ok(s.head === "ToDoの画面に出す欄" && names.join() === "予定,繰り返し,リスト,ラベル,サブタスク" && s.rows.every((r) => r[1]), "1a. ToDoの画面に出す欄, a switch for each field (all on at first) still there", { head: s.head, rows: s.rows });
   ok(GONE.every((w) => !s.text.includes(w)) && s.foot && s.foot.hidden && !s.foot.shown && s.foot.text === "", "1b. no 「オフにした欄は、…「ほかの欄も出す」で出せます。」, its foot hidden", { foot: s.foot, found: GONE.filter((w) => s.text.includes(w)) });
-  ok(s.next === "H3:サブタスクの候補" && s.qNext === "H3:前の晩のまとめ" && s.gapFields >= 0 && s.gapFields === s.gapQuick, "1c. サブタスクの候補 after it, as far under it as 前の晩のまとめ under 期限のボタン (スワイプ, there before, taken out 2026-12-18)", { next: s.next, gapFields: s.gapFields, qNext: s.qNext, gapQuick: s.gapQuick });
+  ok(s.next === "H3:期限のボタン" && s.qNext === "H3:前の晩のまとめ" && s.gapFields >= 0 && s.gapFields === s.gapQuick, "1c. 期限のボタン after it (サブタスクの候補 between them, taken out 2026-12-28), as far under it as 前の晩のまとめ under 期限のボタン (スワイプ, there before, taken out 2026-12-18)", { next: s.next, gapFields: s.gapFields, qNext: s.qNext, gapQuick: s.gapQuick });
   await p.locator("#td11FieldList").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/todofieldsnote.png" });
   // 2. 繰り返し off: kept, still no words

@@ -33,9 +33,9 @@ async function putBack(p, kept) {
   p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) p.errs.push("console: " + m.text().slice(0, 200)); });
   await seed(p, { goals: all(), subjects: [{ id: "s1", name: "英語", createdAt: T("2026-09-01") }] }, "goal"); await p.waitForTimeout(1000);
 
-  // ⑥ 重点: its own section first; ⑧ weights in its %
+  // ⑥ 重点: taken out at the user's call (2026-12-28, tools/REMOVED.md): no section of its own, the mark kept, unread; ⑧ weights in its %
   const heads = await p.evaluate(() => [...document.querySelectorAll("#goalList .goal-head span:first-child")].map((x) => x.textContent));
-  ok(heads[0] === "重点" && heads.includes("進行中") && !heads.includes("保留") && !heads.includes("やめた"), "⑥ 重点 first; ⑦ the one given up not under 進行中", heads);
+  ok(!heads.includes("重点") && heads.includes("進行中") && !heads.includes("保留") && !heads.includes("やめた"), "⑥ no 重点 (taken out); ⑦ the one given up not under 進行中", heads);
   ok((await W(p, "pct", "g1")) === 40, "⑧ the weights count (模試 大, 語彙アプリ 小): 40%, not 46%", await W(p, "pct", "g1"));
   ok(await p.evaluate(() => [...document.querySelectorAll(".goal")].find((x) => x.textContent.includes("TOEIC"))?.querySelector(".goal-metric")?.textContent === "模試の点数 720点 / 800点"), "① its number on its block");
   ok(await p.evaluate(() => { const x = [...document.querySelectorAll(".goal")].find((x) => x.textContent.includes("TOEIC"))?.querySelector(".goal-metric .phrase"); return x?.textContent === "720点 / 800点" && x.getClientRects().length === 1; }), "① its number kept on one line");
@@ -118,13 +118,8 @@ async function putBack(p, kept) {
   // ⑩ the check: 測れる missing (達成基準 the same as its name)
   const chk = await txt(p, "#mCheck");
   ok(chk.startsWith("6つ中 5つ OK") && chk.includes("測れる：まだ"), "⑩ 5 of 6, 測れる to look at", chk);
-  // ⑥ put first: taken off and on
-  await p.evaluate(() => document.getElementById("mFocus").scrollIntoView({ block: "center" }));
-  ok((await p.evaluate(() => document.getElementById("mFocus").textContent)) === "★ 重点目標をはずす", "⑥ its button says so");
-  await p.click("#mFocus"); await p.waitForTimeout(400);
-  ok(!(await goal(p, "g1")).focus, "⑥ taken off");
-  await p.click("#mFocus"); await p.waitForTimeout(400);
-  ok((await goal(p, "g1")).focus === true, "⑥ put on again");
+  // ⑥ put first: taken out at the user's call (2026-12-28, tools/REMOVED.md): no button; the mark put on before kept
+  ok(!(await p.$("#mFocus")) && !(await p.evaluate(() => document.getElementById("daySheet").textContent.includes("重点"))) && (await goal(p, "g1")).focus === true, "⑥ (taken out) no 重点目標にする in its sheet; its mark kept");
   // ② 勉強の記録にも: on, then time put in goes there too
   await p.evaluate(() => document.getElementById("mTime").scrollIntoView({ block: "center" }));
   await p.click("#mStudyOn"); await p.waitForTimeout(300);
@@ -174,11 +169,12 @@ async function putBack(p, kept) {
   ok(await p.evaluate(() => document.getElementById("goalCheckNew").hidden), "⑩ a new form: nothing said");
   await p.evaluate(() => document.getElementById("daySheet").close()); await p.waitForTimeout(400);
 
-  // ⑥ きょう's tile: the goal put first, and its next step
+  // ⑥ the tile: the goal due soonest (TOEIC) and the first of all the goals' next steps, as with none put first (重点目標 taken
+  // out at the user's call, 2026-12-28, tools/REMOVED.md: TOEIC, marked, no longer goes before the rest)
   await p.goto(process.env.URL0 + "#home"); await p.reload(); await p.waitForTimeout(1300);
   await toTile(p, "goal");
   const tile = await txt(p, '.tile[data-tile="goal"]');
-  ok(tile.includes("「TOEIC 800点」の期限まで") && tile.includes("次の一歩・TOEIC"), "⑥ the tile: TOEIC, its next step", tile);
+  ok(tile.includes("「TOEIC 800点」の期限まで") && tile.includes("FP3級 次の一歩・社会人になるまでに"), "⑥ the tile: TOEIC, due soonest; the first next step of them all", tile);
   // ⑦ きょう's tile with only a goal given up (and one achieved, then none): neither 保留中 nor, with none achieved, すべて達成
   const quitOnly = all().filter((g) => g.id === "g3");
   await seed(p, { goals: [...quitOnly, ...all().filter((g) => g.done).slice(0, 1)] }, "home"); await p.waitForTimeout(800);

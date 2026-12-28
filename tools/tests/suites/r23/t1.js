@@ -27,7 +27,7 @@ let b;
   // ④⑤⑥ on the rows, ⑥ 待ち
   const list = await txt(p, "#todoList");
   ok(list.includes("数学の課題 30 分・ 数学") || /数学の課題 30 分.*数学/.test(list), "④ a 科目 on its row", list);
-  ok(list.includes("電気代を払う 5,000 円"), "⑤ a 金額 on its row");
+  ok(list.includes("電気代を払う") && !list.includes("5,000 円"), "⑤ (金額 taken out, 2026-12-28, IMG_2163, tools/REMOVED.md) not on its row");
   ok(/待ち 1 件 先生にメール あしたまで・? ?待ち 3日目・先生の返事/.test(list) || (list.includes("待ち 1 件 先生にメール") && list.includes("待ち 3日目・先生の返事")), "⑥ 待ち: its heading, how long", list);
   // ⑥ from the row's menu: set and let go (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.locator("#todoList > li", { hasText: "レポートを出す" }).dispatchEvent("contextmenu"); await p.waitForTimeout(250);
@@ -38,15 +38,15 @@ let b;
   await p.locator("#todoList > li", { hasText: "レポートを出す" }).dispatchEvent("contextmenu"); await p.waitForTimeout(250);
   await p.locator("#todoMenuGroup .ask-btn", { hasText: "返事待ちをやめる" }).click(); await p.waitForTimeout(400);
   ok(!(await todo(p, "c")).wait, "⑥ 返事待ちをやめる");
-  // ⑥ the edit form: what is waited for, and when
+  // ⑥ the edit form: 返事待ち taken out of it at the user's call (2026-12-28, IMG_2165, tools/REMOVED.md); the one put on from
+  // the row's menu kept as it is saved, and told of as before
   await p.locator("#todoList .row-link", { hasText: "先生にメール" }).click(); await p.waitForTimeout(600);
-  ok(await p.isChecked("#reWait") && await p.inputValue("#reWaitWho") === "先生の返事" && await p.inputValue("#reWaitDays") === "3", "⑥ its form");
-  await p.fill("#reWaitWho", "教授の返事"); await p.selectOption("#reWaitDays", "2");
+  ok(!(await p.$("#reWait, #reWaitWho, #reWaitDays")) && !(await txt(p, "#recForm")).includes("返事待ち"), "⑥ (taken out) not in its form");
   await p.click("#recSave"); await p.waitForTimeout(500);
   r = await todo(p, "d");
-  ok(r.wait.who === "教授の返事" && r.wait.days === 2 && r.wait.since === "2026-11-09", "⑥ kept, since as it was", r.wait);
+  ok(r.wait?.who === "先生の返事" && r.wait.days === 3 && r.wait.since === "2026-11-09", "⑥ kept as it was", r.wait);
   let al = await p.evaluate(() => window.__td.alarms(Date.now()).filter((a) => a.tag.startsWith("td-wait:")));
-  ok(al.length === 3 && al[0].tag === "td-wait:d:2026-11-13" && al[1].tag === "td-wait:d:2026-11-15" && al[0].body === "教授の返事を待って 4 日です。確認してみましょう" && al[0].title === "返事待ち：先生にメール", "⑥ told to look again every 2 days from 11/9 (the next three; 11/11 9:00 gone by)", al.map((a) => a.tag + " " + a.body));
+  ok(al.length === 3 && al[0].tag === "td-wait:d:2026-11-12" && al[1].tag === "td-wait:d:2026-11-15" && al[0].body === "先生の返事を待って 3 日です。確認してみましょう" && al[0].title === "返事待ち：先生にメール", "⑥ told to look again every 3 days from 11/9 (the next three)", al.map((a) => a.tag + " " + a.body));
   // ① 朝のまとめのお知らせ
   await p.click("#todoSettings"); await p.waitForTimeout(600);
   // (off, its words 「毎朝、その日までの期限のToDo（期限切れもふくむ）を、1つの通知でお知らせします。」: taken out at the user's call,
@@ -61,17 +61,15 @@ let b;
   ok(mo.length >= 5 && mo[0].tag === "td-morning:2026-11-12" && mo[0].title === "きょうのToDo 5件（期限切れ 4件）" && mo[0].body.startsWith("ESを書く、レポートを出す、数学の課題、電気代を払う") && mo[0].url === "./#todo:pick", // (2026-11-11 きょうやるを朝に選ぶ: the morning's opens the sheet to pick)
     "① the next morning (today's 7:00 has gone): what is due by then, those past their 期限 said, the waiting one left out", mo[0]);
   const sig0 = await p.evaluate(() => window.__td.sig());
-  // ⑤ 家計簿: done, in 家計簿; checked back on, taken back
+  // ⑤ 金額: taken out (2026-12-28): one put in before makes no record as its ToDo is done, and stays on it
   await hush(p); await check(p, "b"); await p.waitForTimeout(300);
   let ex = await ls(p, "expenses");
   r = await todo(p, "b");
-  ok(ex.length === 1 && ex[0].amount === 5000 && ex[0].category === "水道光熱費" && ex[0].kind === "out" && ex[0].date === today && ex[0].memo === "電気代を払う" && r.exMade === ex[0].id, "⑤ done: 5,000 円 in 家計簿", ex);
-  // (「家計簿に ○ 円を記録しました」: taken out 2026-12-19, 「125の残りをお願い」; with nothing more to say, nothing said, as for any
-  // ToDo done: the 「「○○」を完了しました」 before those words went with them)
-  ok(!(await toast(p)).includes("記録しました"), "⑤ not said (家計簿に ○ 円を記録しました: taken out 2026-12-19)", await toast(p));
+  ok(ex.length === 0 && r.done && r.exMade === undefined && r.amount === 5000 && r.cat === "水道光熱費", "⑤ done: nothing in 家計簿, what was put in kept", [ex, r]);
+  ok(!(await toast(p)).includes("記録しました"), "⑤ nothing said of it", await toast(p));
   ok(await p.evaluate(() => window.__td.sig()) !== sig0, "① sent again as one is done");
   await check(p, "b"); await p.waitForTimeout(300);
-  ok((await ls(p, "expenses")).length === 0 && !(await todo(p, "b")).exMade && !(await todo(p, "b")).done, "⑤ checked back on: taken back");
+  ok((await ls(p, "expenses")).length === 0 && !(await todo(p, "b")).done, "⑤ checked back on: to do again");
   // ④⑦ 勉強: the focus timer's time in 勉強, then done: no more (it is there already), the time against the guess
   await p.evaluate(() => window.__td.credit("a", 25)); await p.waitForTimeout(400);
   let st = await ls(p, "study");
@@ -172,13 +170,11 @@ let b;
   await p.fill("#todoText", "参考書を買う"); await p.click("#todoSave"); await p.waitForTimeout(500);
   await closeSheet(p);
   await p.locator("#todoList .row-link", { hasText: "参考書を買う" }).click(); await p.waitForTimeout(600);
-  ok(await p.isVisible("#reSubject") && await p.isHidden("#reCatRow"), "④ its sheet: 科目 there (there are 科目), 費目 only once a 金額 is in");
-  await p.selectOption("#reSubject", "sb2"); await p.fill("#reAmount", "1800"); await p.waitForTimeout(100);
-  ok(await p.isVisible("#reCatRow"), "⑤ 費目 shown");
-  await p.selectOption("#reCat", "教育費");
+  ok(await p.isVisible("#reSubject") && !(await p.$("#recForm #reAmount, #recForm #reCat")) && !(await txt(p, "#recForm")).includes("金額"), "④ its sheet: 科目 there (there are 科目); ⑤ (taken out 2026-12-28) no 金額 nor 費目");
+  await p.selectOption("#reSubject", "sb2");
   await p.click("#recSave"); await p.waitForTimeout(500);
   let nt = (await ls(p, "todos")).find((t) => t.text === "参考書を買う");
-  ok(nt && nt.subject === "sb2" && nt.amount === 1800 && nt.cat === "教育費", "④⑤ kept from its sheet", nt);
+  ok(nt && nt.subject === "sb2" && nt.amount === undefined && nt.cat === undefined, "④ kept from its sheet", nt);
   await closeSheet(p);
   await p.locator("#todoList > li", { hasText: "参考書を買う" }).dispatchEvent("contextmenu"); await p.waitForTimeout(250);
   // (a row's 複製: taken out at the user's call, 2026-12-17, tools/REMOVED.md: not in its menu; 削除 kept)
@@ -190,10 +186,10 @@ let b;
   await p.close(); p = await open(R);
   await check(p, "r"); await p.waitForTimeout(400);
   nt = (await ls(p, "todos")).find((t) => t.text === "家賃を払う" && !t.done);
-  ok(nt && nt.due === "2026-12-11" && nt.amount === 60000 && nt.cat === "雑費" && nt.rank === 3 && (await ls(p, "expenses")).length === 1, "⑤ a repeat: its next turn keeps its 金額, 費目 and place; this turn's in 家計簿", nt);
+  ok(nt && nt.due === "2026-12-11" && nt.amount === undefined && nt.cat === undefined && nt.rank === 3 && (await ls(p, "expenses")).length === 0, "⑤ a repeat: its next turn keeps its place; no 金額 handed on, nothing in 家計簿 (taken out 2026-12-28)", nt);
   ok((await toast(p)).includes("の次は") && !(await toast(p)).includes("記録しました"), "⑤ its next said (家計簿に ○ 円を記録しました: taken out 2026-12-19)", await toast(p));
   await check(p, "r"); await p.waitForTimeout(400);
-  ok((await ls(p, "expenses")).length === 0 && !(await ls(p, "todos")).some((t) => t.text === "家賃を払う" && t.due === "2026-12-11"), "⑤ checked back on: the next turn and the spending taken back");
+  ok((await ls(p, "expenses")).length === 0 && !(await ls(p, "todos")).some((t) => t.text === "家賃を払う" && t.due === "2026-12-11"), "⑤ checked back on: the next turn taken back");
   ok(!p.errs.length, "no error", p.errs);
   await p.close();
 

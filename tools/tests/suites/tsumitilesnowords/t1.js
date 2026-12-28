@@ -66,8 +66,8 @@ const clean = (p) => ok(!p.errs.length && !p.real.length, "no page errors there,
   p = await device(b);
   await seed(p, { journal: JOURNAL, settings: [{ id: "h5since", items: SINCE, updatedAt: T("2026-12-01", "10:00") }] }, "tsumi"); await wait(p, 1200);
   s = await look(p);
-  ok(!!s.since && !!s.streak && s.since.text === "あの日からテスト125日あと75日で200日編集" && s.streak.text === "続けている記録日記2日きょうも記録" && !s.words && s.order === ORDER && !s.wide,
-    "2. with a day and records two days running: the tiles as before", s);
+  ok(!!s.since && !!s.streak && s.since.text === "あの日からテスト125日編集" && s.streak.text === "続けている記録日記2日きょうも記録" && !s.words && s.order === ORDER && !s.wide,
+    "2. with a day and records two days running: the tiles as before (「あと75日で200日」 taken out, 2026-12-28)", s);
   const journal = await ls(p, "journal"), set2 = (await ls(p, "settings")).find((x) => x.id === "h5since");
   ok(journal.length === 2 && journal[1].text === "本を読んだ" && JSON.stringify(set2?.items) === JSON.stringify(SINCE), "2. the records and the days as they were", { journal, set2 });
   clean(p);

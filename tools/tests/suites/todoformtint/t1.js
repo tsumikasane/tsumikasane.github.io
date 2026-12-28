@@ -5,6 +5,7 @@
 // a capsule too since 2026-12-19, 「141,142もお願い」, はずす still a link),
 // サブタスクを追加 adds a row, 候補から選ぶ opens the 候補. 320 wide and dark: the same, no sideways scroll (the calendar's
 // ラベルを作る a link as it was: callabelup). No errors; the real notification server never asked
+// (2026-12-28: 候補から選ぶ itself taken out, the user's call, IMG_2169, tools/REMOVED.md: the four others, and no 候補 button)
 const { chromium } = require("playwright");
 const { phone, seed } = require("./lib");
 let fails = 0;
@@ -15,7 +16,7 @@ const DATA = () => ({
   todos: [{ id: "a", text: "例のメモ", done: false, due: DAY, createdAt: T0 }],
   events: [{ id: "ev1", title: "例の予定", date: "2026-12-14", time: "10:00", endTime: "11:00", createdAt: T0 }],
 });
-const WORDS = ["予定から選ぶ", "リストを作る", "ラベルを作る", "サブタスクを追加", "候補から選ぶ"];
+const WORDS = ["予定から選ぶ", "リストを作る", "ラベルを作る", "サブタスクを追加"];
 // the five in the form the boxes given (by, lists, labels, steps): each one's look against a light green button of the app's own
 const look = (p, boxes) => p.evaluate(({ boxes, WORDS }) => {
   const ref = document.createElement("button"); ref.className = "btn tint"; ref.textContent = "例"; document.body.append(ref);
@@ -34,7 +35,7 @@ const look = (p, boxes) => p.evaluate(({ boxes, WORDS }) => {
   out.overlap = rs2.some((a, i) => rs2.some((b, j) => j > i && a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]));
   return out;
 }, { boxes, WORDS });
-const good = (s) => s.side <= 0 && !s.overlap && s.btns.length === 5 && s.btns.every((x) => !x.none && x.shown && x.tint && x.same && x.h >= 40 && x.round && x.inside && x.narrow);
+const good = (s) => s.side <= 0 && !s.overlap && s.btns.length === 4 && s.btns.every((x) => !x.none && x.shown && x.tint && x.same && x.h >= 40 && x.round && x.inside && x.narrow);
 async function device(b, o = {}) {
   const p = await phone(b, new Date(`${DAY}T12:00:00+09:00`), { deviceScaleFactor: 1, ...o });
   p.real = [];
@@ -53,7 +54,7 @@ const shut = async (p) => { for (let i = 0; i < 3 && (await p.evaluate(() => doc
   // 1. a new ToDo, no lists, labels nor steps yet: the five light green capsules
   await p.click("#td23Fab:visible, #todoAdd:visible"); await wait(p, 800);
   let s = await look(p, NEW);
-  ok(good(s), "1. a new ToDo: 予定から選ぶ・リストを作る・ラベルを作る・サブタスクを追加・候補から選ぶ light green capsules, apart", s);
+  ok(good(s), "1. a new ToDo: 予定から選ぶ・リストを作る・ラベルを作る・サブタスクを追加 light green capsules, apart", s);
 
   // 2. each does as before
   const by = p.locator("#todoByBox button", { hasText: "予定から選ぶ" });
@@ -66,11 +67,9 @@ const shut = async (p) => { for (let i = 0; i < 3 && (await p.evaluate(() => doc
   ok((await p.locator("#todoByBox button.btn.tint", { hasText: "予定から選ぶ" }).count()) === 1, "2. はずす: 予定から選ぶ light green again");
   await p.locator("#todoSteps button", { hasText: "サブタスクを追加" }).click(); await wait(p, 300);
   ok((await p.locator("#todoSteps .td-step-name").count()) === 1, "2. サブタスクを追加: a row added");
-  const ideas = p.locator("#todoSteps .td8-ideas-btn");
-  await ideas.click(); await wait(p, 400);
-  ok((await ideas.getAttribute("aria-expanded")) === "true" && (await p.locator("#todoSteps .td8-ideas").count()) === 1, "2. 候補から選ぶ: the 候補 open");
+  ok(!(await p.locator("#todoSteps button", { hasText: "候補から選ぶ" }).count()) && !(await p.locator(".td8-ideas-btn, .td8-ideas").count()), "2. (taken out 2026-12-28) no 候補から選ぶ");
   s = await look(p, NEW);
-  ok(s.side <= 0 && s.btns.filter((x) => /サブタスク|候補/.test(x.w)).every((x) => x.tint && x.same), "2. with a row and the 候補 open: the two still light green, no sideways scroll", s);
+  ok(s.side <= 0 && s.btns.filter((x) => /サブタスク/.test(x.w)).every((x) => x.tint && x.same), "2. with a row: still light green, no sideways scroll", s);
   await shut(p);
 
   // 3. a ToDo's sheet: the same five

@@ -62,15 +62,16 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   ok(!(await items(p)).map(flat).some((w) => w.includes("次の期限を聞く")), "③ not for a repeat");
   await p.keyboard.press("Escape"); await p.waitForTimeout(300);
 
-  // ---- ⑨ 完了基準 (終わりの目安 until 2026-11-18, renamed at the user's call)
-  await W(p, "edit", "a"); await p.waitForTimeout(900);
-  ok(await p.isVisible("#reFin25"), "⑨ in its sheet");
-  await p.fill("#reFin25", "3ページ書けたら終わり"); await saveSheet(p);
-  ok((await todo(p, "a")).finish === "3ページ書けたら終わり", "⑨ kept", await todo(p, "a"));
+  // ---- ⑨ 完了基準: taken out at the user's call (2026-12-28, IMG_2158, tools/REMOVED.md): not in a sheet, nowhere said; one
+  // written before kept as its ToDo is saved, not handed on to a repeat's next turn
+  await W(p, "edit", "r1"); await p.waitForTimeout(900);
+  ok(!(await p.$("#reFin25")) && !(await p.evaluate(() => /完了基準|袋を2つ出したら/.test(document.body.innerText))), "⑨ (taken out) not in its sheet");
+  await saveSheet(p);
   const r1 = await todo(p, "r1");
+  ok(r1.finish === "袋を2つ出したら" && !(await row(p, "r1")).includes("袋を2つ"), "⑨ (taken out) what was written kept, not shown", r1);
   await check(p, "r1");
   const next = (await byText(p, "ゴミ出し")).find((t) => !t.done && t.id !== "r1");
-  ok(r1 && next && next.finish === "袋を2つ出したら", "⑨ handed on to a repeat's next turn", next);
+  ok(r1 && next && next.finish === undefined, "⑨ (taken out) not on a repeat's next turn", next);
 
   // ---- ⑦ サブタスクのかかる時間
   ok((await W(p, "stepMins", "先生に質問 10時30分")) === 0 && (await W(p, "stepMins", "見直し20分")) === 20 && (await W(p, "stepMins", "問題を解く（1時間）")) === 60 && (await W(p, "stepMins", "第2章 1時間半")) === 90 && (await W(p, "stepMins", "半分")) === 0,

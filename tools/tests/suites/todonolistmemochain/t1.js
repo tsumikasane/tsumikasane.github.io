@@ -5,7 +5,7 @@
 // 34 きょうやる's card's 「きょうの時間割」 (its sheet, この時間割で予定を ○ 件入れる);
 // 35 その他's 「つながりで見る（順番のあるToDo）」 and the gear's ToDoの画面に出す欄's 「前のToDo」.
 // Kept: the ToDos with no list as they were; a memo kept on a list (the data, now shown by nothing); きょうやる's card and its
-// 選び直す; a ToDo after another under あとで with 「…」のあと (after, in the data); the gear's other fields (予定, 開始日).
+// 選び直す; a ToDo after another under あとで with 「…」のあと (after, in the data); the gear's other fields (予定, サブタスク).
 // Dark, 320 wide: nothing out sideways. No page errors, no real push. The ToDos and the list are made up
 process.env.URL0 = process.env.URL0 || "http://localhost:8765/";
 const { chromium } = require("playwright");
@@ -80,10 +80,10 @@ async function device(b, opts = {}) {
   ok(!(await p.$("#tdPanelBody .td-plan, ul.td-plan")), "4. no timetable rows anywhere");
   await p.locator("#tdFocusCard button", { hasText: "すべてのToDoに戻る" }).click(); await wait(p, 800);
 
-  // 5. 35: the gear's ToDoの画面に出す欄: no 前のToDo; 予定 and 開始日 kept
+  // 5. 35: the gear's ToDoの画面に出す欄: no 前のToDo; 予定 and サブタスク kept (開始日's: taken out, 2026-12-28)
   await p.click("#todoSettings"); await wait(p, 900);
   const f = await p.evaluate(() => [...(document.getElementById("td11FieldList")?.querySelectorAll("li label") || [])].map((x) => x.textContent.trim()));
-  ok(f.length >= 3 && !f.includes("前のToDo") && f.includes("予定") && f.includes("開始日") && !(await p.$("#td11Field_after")), "5. ToDoの画面に出す欄: no 前のToDo; 予定, 開始日 kept", f);
+  ok(f.length >= 3 && !f.includes("前のToDo") && f.includes("予定") && f.includes("サブタスク") && !(await p.$("#td11Field_after")), "5. ToDoの画面に出す欄: no 前のToDo; 予定, サブタスク kept", f);
   await closeSheet(p);
   ok(!p.errs.length && !p.real.length, "1–5. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();

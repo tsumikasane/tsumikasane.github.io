@@ -52,7 +52,7 @@ async function putBack(p, kept) {
   let f = await todo(p, "f");
   ok(f.due === "2026-11-12" && f.dueLog?.length === 1 && f.dueLog[0].from === "2026-11-13" && f.dueLog[0].to === "2026-11-12", "① a move kept with when", f.dueLog);
   await p.click('#todoList [data-edit="f"]'); await p.waitForTimeout(800);
-  ok((await txt(p, "#reLog16")).includes("期限を1回動かしました：11/13→11/12（きょうに）"), "① said under the 期限", await txt(p, "#reLog16"));
+  ok(!(await p.$("#reLog16")) && !(await txt(p, "#recForm")).includes("動かしました"), "① (under the 期限, 「期限を1回動かしました：…」: taken out, 2026-12-28, IMG_2170, tools/REMOVED.md)");
   await p.fill("#reDue", "2026-11-20"); await p.dispatchEvent("#reDue", "change");
   await p.click("#recSave"); await p.waitForTimeout(700);
   f = await todo(p, "f");
