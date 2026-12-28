@@ -159,7 +159,7 @@ const OLD = [
   await p.evaluate(() => document.querySelector('#dietParts button[data-part="weight"]')?.click()); await p.waitForTimeout(400);
   await p.click("#wtSettings"); await p.waitForTimeout(600);
   const bh = await heads("bodyGroup");
-  ok(!bh.includes("測り忘れのお知らせ") && !bh.includes("週のまとめのお知らせ") && bh.includes("寝る時刻のお知らせ"), "からだ's settings: no 測り忘れのお知らせ (週のまとめのお知らせ: taken out too, 2026-12-18, dietgoalcardsavg)", bh);
+  ok(!bh.includes("測り忘れのお知らせ") && !bh.includes("週のまとめのお知らせ") && !bh.includes("寝る時刻のお知らせ") && (await heads("sleepSetGroup")).includes("寝る時刻のお知らせ"), "からだ's settings: no 測り忘れのお知らせ; 寝る時刻のお知らせ in 睡眠's (2026-12-28) (週のまとめのお知らせ: taken out too, 2026-12-18, dietgoalcardsavg)", bh);
   await p.goto(URL0 + "#money"); await reload(p);
   await p.click("#moneySettings"); await p.waitForTimeout(600);
   const oh = await heads("moneyGroup");

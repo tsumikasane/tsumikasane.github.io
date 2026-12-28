@@ -58,7 +58,9 @@ async function part(p, k) { await p.evaluate(({ P, k }) => localStorage.setItem(
   // (the 2,000 ml kept from before too) as they were
   ok(!(await p.$("#dt6Score")) && !/からだスコア/.test(await txt(p, "#part-weight")) && (await day(p, D.DAY))?.water === 2000 && (await day(p, D.DAY))?.steps === 10000, "⑧ gone, the day's records kept", await day(p, D.DAY));
   // ⑨ short nights' mornings up 0.4, the others down 0.2
-  r = await txt(p, "#dt6Sleep");
+  // (on 睡眠's part since 2026-12-28)
+  await part(p, "sleep");
+  r = await txt(p, "#dt6Sleep"); await part(p, "weight");
   ok(/6時間未満の次の朝 \+0\.40 kg/.test(r) && /7時間以上の次の朝 −0\.(19|20|21) kg/.test(r), "⑨", r);
   // ⑩ ごほうび: taken out at the user's call (2026-11-24, tools/REMOVED.md): no card, nor its もくじ's line, nor its place in
   // からだ's settings; those set (settings dietRewards) kept

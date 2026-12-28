@@ -55,9 +55,9 @@ const store = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem
   // 1. the one tile: two side by side, 運動 the whole row under them with 0 / 4 and the four rows
   const p = await device(b);
   let s = await look(p);
-  ok(!!s && J(s.cells.map((c) => c.text)) === J(["からだ 60.2kg 1週間前から −0.6 kg", "食事 記録済み 1,180 / 2,500 kcal", "運動 0/ 4"]), "1. からだ, 食事, 運動 0 / 4", s?.cells);
-  const [a, m, w] = s?.cells || [];
-  ok(!!w && a.t === m.t && m.l > a.r && Math.abs(a.w - m.w) <= 1 && w.t > Math.max(a.b, m.b) && w.l === a.l && w.r === m.r, "1. からだ and 食事 side by side, the same width; 運動 the whole row under them", s?.cells);
+  ok(!!s && J(s.cells.map((c) => c.text)) === J(["からだ 60.2kg 1週間前から −0.6 kg", "食事 記録済み 1,180 / 2,500 kcal", "睡眠 未記録", "運動 0/ 4"]), "1. からだ, 食事, 睡眠 (2026-12-28), 運動 0 / 4", s?.cells);
+  const [a, m, z, w] = s?.cells || [];
+  ok(!!w && a.t === m.t && z.t === m.t && m.l > a.r && z.l > m.r && Math.abs(a.w - m.w) <= 1 && Math.abs(z.w - m.w) <= 1 && w.t > Math.max(a.b, m.b, z.b) && w.l === a.l && w.r === z.r, "1. からだ, 食事 and 睡眠 side by side, the same width; 運動 the whole row under them", s?.cells);
   ok(!!s && J(s.rows.map((r) => [r.part, r.name])) === J(ROWS) && s.under && s.rows.every((r) => !r.done && r.h >= 40 && r.h <= 44), "1. the day's menu under it, a row each, tall enough to press", s?.rows);
   ok(!!s && !s.nest && !s.out && s.side <= 0, "1. no button in a button; nothing sticking out; no sideways scroll", s && { nest: s.nest, out: s.out, side: s.side });
 
@@ -78,7 +78,7 @@ const store = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem
   const ws = await store(p, "workouts");
   ok(ws.length === 1 && ws[0].exercise === "例の種目A" && ws[0].kg === 20 && ws[0].sets === 2 && ws[0].date === DAY, "3. recorded as before", ws);
   s = await look(p);
-  ok(s?.cells[2].text === "運動 1/ 4" && J(s.rows.map((r) => r.done)) === J([false, true, false, false]), "3. 1 / 4, its row alone checked", s);
+  ok(s?.cells[3].text === "運動 1/ 4" && J(s.rows.map((r) => r.done)) === J([false, true, false, false]), "3. 1 / 4, its row alone checked", s);
   await wait(p, 2500);
   ok((await toTile(p, "diet")) === "todo", "3. some of the menu left: ダイエット still in まだ");
 
@@ -96,16 +96,16 @@ const store = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem
   const foc = await p.evaluate(() => document.activeElement?.dataset?.mv || document.activeElement?.id || document.activeElement?.tagName);
   ok(opened === "例の種目B" && foc === "m1", "4. from a keyboard: the row's sheet, and back on the row", { opened, foc });
 
-  // 5. all of it done, with 体重 and 食事: 4 / 4, in 完了 with its ✓
-  await p.evaluate(({ P, DAY, LONG }) => { const l = JSON.parse(localStorage.getItem(P + "workouts") || "[]"), at = Date.now(); l.push({ id: "r1", date: DAY, type: "ランニング", km: 3, minutes: 18, createdAt: at }, { id: "r2", date: DAY, type: "筋トレ", exercise: "例の種目B", sets: 3, reps: 10, kg: 20, createdAt: at }, { id: "r3", date: DAY, type: "筋トレ", exercise: LONG, sets: 1, reps: 12, kg: 5, createdAt: at }); localStorage.setItem(P + "workouts", JSON.stringify(l)); }, { P, DAY, LONG });
+  // 5. all of it done, with 体重, 食事 and 睡眠: 4 / 4, in 完了 with its ✓
+  await p.evaluate(({ P, DAY, LONG }) => { const l = JSON.parse(localStorage.getItem(P + "workouts") || "[]"), at = Date.now(); l.push({ id: "r1", date: DAY, type: "ランニング", km: 3, minutes: 18, createdAt: at }, { id: "r2", date: DAY, type: "筋トレ", exercise: "例の種目B", sets: 3, reps: 10, kg: 20, createdAt: at }, { id: "r3", date: DAY, type: "筋トレ", exercise: LONG, sets: 1, reps: 12, kg: 5, createdAt: at }); localStorage.setItem(P + "workouts", JSON.stringify(l)); localStorage.setItem(P + "bodyDays", JSON.stringify([{ id: DAY, date: DAY, bed: "23:30", wake: "07:00", createdAt: at }])); }, { P, DAY, LONG });
   await p.reload(); await wait(p, 1000);
   const part = await toTile(p, "diet"); s = await look(p);
-  ok(part === "done" && s?.cells[2].text === "運動 4/ 4" && s.rows.every((r) => r.done) && (await p.$(`${TILE}.h2-done`)), "5. the three done: 4 / 4, every row checked, in 完了 with its ✓", { part, s });
+  ok(part === "done" && s?.cells[3].text === "運動 4/ 4" && s.rows.every((r) => r.done) && (await p.$(`${TILE}.h2-done`)), "5. the four done: 4 / 4, every row checked, in 完了 with its ✓", { part, s });
 
   // 6. a day with no menu: 休み, no rows, no gap under it
   const q = await device(b, { ...DATA, settings: [{ ...MENU, days: Array.from({ length: 7 }, () => REST) }], meals: [] });
   s = await look(q);
-  ok(s?.cells[2].text === "運動 休み" && !s.rows.length && !(await q.$(`${TILE} .mv-tile`)) && s.cells[2].b - s.cells[2].t < 48, "6. no menu: 休み, nothing under it", s?.cells);
+  ok(s?.cells[3].text === "運動 休み" && !s.rows.length && !(await q.$(`${TILE} .mv-tile`)) && s.cells[3].b - s.cells[3].t < 48, "6. no menu: 休み, nothing under it", s?.cells);
   ok(s?.cells[1].text === "食事 未記録", "6. 食事 as before", s?.cells);
 
   // 7. a saved order with move before ダイエット, move hidden and folded, opened today: ダイエット where it was, showing, in まだ
@@ -125,7 +125,7 @@ const store = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem
   // 9. dark; 320 wide; large text: nothing sticking out, no sideways scroll, a long name cut with … on its one line
   for (const [n, o] of [["dark", { colorScheme: "dark" }], ["320", { viewport: { width: 320, height: 700 } }], ["768", { viewport: { width: 768, height: 1024 } }]]) {
     const d = await device(b, DATA, o); s = await look(d);
-    ok(!!s && s.cells.length === 3 && s.cells[0].t === s.cells[1].t && s.cells[2].t > s.cells[1].b && !s.out && s.side <= 0 && new Set(s.rows.map((x) => x.h)).size === 1 && (n !== "320" || s.rows[3].cut), `9. ${n}: the two side by side, 運動 under them, every row one line, nothing sticking out`, s);
+    ok(!!s && s.cells.length === 4 && s.cells[0].t === s.cells[1].t && (n === "320" ? s.cells[2].t > s.cells[1].b : s.cells[2].t === s.cells[1].t) && s.cells[3].t > Math.max(s.cells[1].b, s.cells[2].b) && !s.out && s.side <= 0 && new Set(s.rows.map((x) => x.h)).size === 1 && (n !== "320" || s.rows[3].cut), `9. ${n}: からだ and 食事 side by side, 睡眠 beside them (320: under), 運動 under them, every row one line, nothing sticking out`, s);
   }
   ok(pages.every((x) => !x.errs.length && !x.real.length), "10. no page errors, the real notification server never asked", pages.map((x) => [x.errs, x.real]));
 

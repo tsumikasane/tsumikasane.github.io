@@ -18,8 +18,9 @@ const { chromium } = require("playwright");
 const { URL0, DAY, J, wait, device, open, again, ls, flag, setting, server, signedIn, st, tip, next, seen, rect, pick } = require("./kit");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + J(x) : "")); if (!c) fails++; };
-const KINDS = [["日記", "1日のひとこと"], ["からだ", "体重・睡眠"], ["食事", "食べたものとカロリー"], ["運動", "ラン・筋トレ・歩数"], ["勉強", "時間・科目・教材"], ["ルーティーン", "毎日のチェック"], ["家計簿", "支出・収入・予算"], ["バイト", "シフトと給料"]];
-const ALL = ["journal", "weight", "meal", "workout", "study", "routine", "money", "job"];
+const KINDS = [["日記", "1日のひとこと"], ["からだ", "体重・体脂肪率"], ["食事", "食べたものとカロリー"], ["運動", "ラン・筋トレ・歩数"], ["睡眠", "寝た時刻と起きた時刻"], ["勉強", "時間・科目・教材"], ["ルーティーン", "毎日のチェック"], ["家計簿", "支出・収入・予算"], ["バイト", "シフトと給料"]];
+// (睡眠: a kind of its own since 2026-12-28, the user's call)
+const ALL = ["journal", "weight", "meal", "workout", "sleep", "study", "routine", "money", "job"];
 const STEPS = ["つみかさねへようこそ", "アカウント", "記録するもの", "からだ", "からだの目標", "運動の目標", "日記のテンプレート", "科目・教材・試験", "毎日の項目", "月の予算", "固定費と貯金", "バイト先", "カレンダー", "ToDo", "目標", "タイル", "天気の場所", "お知らせ", "準備ができました"];
 const N = STEPS.length; // (19: no ホーム画面に追加 on this browser)
 const names = async (p, k) => ((await ls(p, k)) || []).map((x) => x.name);
@@ -72,10 +73,10 @@ const at = async (p, title, group, i, where) => {
   await next(p);
   s = await st(p);
   const kinds = await p.evaluate(() => [...document.querySelectorAll("#obMain .ob-kind")].map((x) => [x.querySelector("span").firstChild.textContent.trim(), x.querySelector("small").textContent.trim(), x.getAttribute("aria-pressed")]));
-  ok(s.title === "記録するもの" && s.group === "記録するもの" && s.at === 3 && s.dots === 10 && s.where === "あとで変えるとき：つみかさね → 右上の歯車 → 毎日記録するもの" && J(kinds.map((k) => [k[0], k[1]])) === J(KINDS) && kinds.every((k) => k[2] === "false"), "3. 次へ: 記録するもの, the eight kinds each with its few words, none picked yet", kinds);
+  ok(s.title === "記録するもの" && s.group === "記録するもの" && s.at === 3 && s.dots === 10 && s.where === "あとで変えるとき：つみかさね → 右上の歯車 → 毎日記録するもの" && J(kinds.map((k) => [k[0], k[1]])) === J(KINDS) && kinds.every((k) => k[2] === "false"), "3. 次へ: 記録するもの, the nine kinds each with its few words, none picked yet", kinds);
   await p.click("#obKind_journal"); await p.click("#obKind_journal"); // (in, and out again)
   for (const k of ALL) await p.click("#obKind_" + k);
-  ok(J(await pressed(p)) === J(ALL), "3. all eight picked (日記 in, out and in again)", await pressed(p));
+  ok(J(await pressed(p)) === J(ALL), "3. all nine picked (日記 in, out and in again)", await pressed(p));
   await next(p);
   ok(await at(p, "からだ", "ダイエット", 4, "ダイエット → からだ → 右上の歯車") && J((await setting(p, "recRemind"))?.kinds) === J(ALL.filter((k) => k !== "job")), "3. 次へ: からだ, under ダイエット, 4 / 19 (a step for each kind now); the kinds are 毎日記録するもの's (バイト is not one of those)", { s: await st(p), kinds: (await setting(p, "recRemind"))?.kinds });
 
@@ -231,7 +232,7 @@ const at = async (p, title, group, i, where) => {
   const alarms = await p.evaluate(() => [...document.querySelectorAll("#obAlarmForm .ob-alarm-name")].map((x) => x.firstChild.textContent.trim()));
   ok(await at(p, "お知らせ", "天気とお知らせ", 18) && !(await p.isChecked("#obRemindOn")) && await p.isDisabled("#obRemindAt") && (await p.inputValue("#obRemindAt")) === "21:00", "18. 次へ: お知らせ (毎日の記録のお知らせ off, its 時刻 21:00 not to be set yet)", s);
   ok(J(alarms) === J(["朝の予定", "朝のToDo", "ルーティーン", "運動", "寝る時刻"]) && (await p.inputValue("#obAlAt_calMorning")) === "07:00" && await p.isDisabled("#obAlAt_calMorning"), "18. ほかのお知らせ: 朝の予定, 朝のToDo, and for the kinds picked ルーティーン, 運動, 寝る時刻 (each off, its time as the page has it)", alarms);
-  ok((await p.locator("#obRemindWhat").innerText()).trim() === "日記・からだ・食事・運動・勉強・ルーティーン・家計簿のうち、その日まだ記録していないものがあると届きます。" || /のうち、その日まだ記録していないものがあると届きます。$/.test((await p.locator("#obRemindWhat").innerText()).trim()), "18. what it is about: the kinds picked", (await p.locator("#obRemindWhat").innerText()).trim());
+  ok((await p.locator("#obRemindWhat").innerText()).trim() === "日記・からだ・食事・運動・睡眠・勉強・ルーティーン・家計簿のうち、その日まだ記録していないものがあると届きます。" || /のうち、その日まだ記録していないものがあると届きます。$/.test((await p.locator("#obRemindWhat").innerText()).trim()), "18. what it is about: the kinds picked", (await p.locator("#obRemindWhat").innerText()).trim());
   await p.check("#obRemindOn", { force: true });
   await p.fill("#obRemindAt", "20:30");
   await p.check("#obAl_calMorning", { force: true });
@@ -248,7 +249,7 @@ const at = async (p, title, group, i, where) => {
 
   // ---- 19. 準備ができました: what is set, a row to go back by
   const sum = () => p.evaluate(() => [...document.querySelectorAll("#obSum button[data-step]")].map((x) => [x.querySelector(".ob-sum-t").textContent.trim(), x.querySelector(".ob-sum-v").textContent.trim()]));
-  const SUM = [["アカウント", "taro@example.com でログイン"], ["記録するもの", "日記、からだ、食事、運動、勉強、ルーティーン、家計簿、バイト"], ["からだ", "170 cm・20歳・男性・65.5 kg"], ["からだの目標", "62.0 kg・2027/01/20まで・18.0 %・2,200 kcal"],
+  const SUM = [["アカウント", "taro@example.com でログイン"], ["記録するもの", "日記、からだ、食事、運動、睡眠、勉強、ルーティーン、家計簿、バイト"], ["からだ", "170 cm・20歳・男性・65.5 kg"], ["からだの目標", "62.0 kg・2027/01/20まで・18.0 %・2,200 kcal"],
     ["運動の目標", "週 3 日・10,000 歩・月 30 km"], ["日記のテンプレート", "テンプレートあり"], ["科目・教材・試験", "科目 2・教材 1・試験 1"], ["毎日の項目", "2 項目"], ["月の予算", "月 50,000 円"], ["固定費と貯金", "固定費 1・貯金の目標 1"],
     ["バイト先", "例のバイト先"], ["カレンダー", "月曜はじまり・ラベル 2"], ["ToDo", "リスト 1・ラベル 1・1日 3件"], ["目標", "1 こ"], ["タイル", "シンプル"], ["天気の場所", "例の場所A"], ["お知らせ", "毎日 20:30・朝の予定"]];
   ok(J(await sum()) === J(SUM), "19. each step with what is set in it", await sum());

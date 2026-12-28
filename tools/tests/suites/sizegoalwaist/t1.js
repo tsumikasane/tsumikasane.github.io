@@ -44,7 +44,7 @@ const gear = (p) => p.evaluate((four) => {
 }, FOUR);
 // ウエスト alone (its goal as kept); none of the four; 寝る時刻のお知らせ's head right under, no room left; nothing out sideways
 const waistAlone = (s, v) => s.open && s.head === "サイズの目標" && J(s.names) === J(["ウエスト"]) && J(s.fields) === J(["bd2SizeGoal-waist"]) && s.waist === v && !s.four.length
-  && s.next === "寝る時刻のお知らせ" && s.tNext === "はじめた日" && s.gap === s.tGap && s.side <= 0;
+  && s.next === "サイズと体型写真のお知らせ" && s.tNext === "はじめた日" && s.gap === s.tGap && s.side <= 0;
 // サイズ's plot: the one pressed, its name, its points (the records', not the one shown on a press), the goal's line (and 目標
 // on the plot), the words under it
 const plot = (p) => p.evaluate(() => {
@@ -74,7 +74,7 @@ const done = async (p) => { errs.push(...p.errs); real.push(...p.real); await p.
   // head right under, no room left; nothing out sideways
   let p = await device(b);
   let s = await openGear(p);
-  ok(waistAlone(s, "75.0"), "1. light: サイズの目標 ウエスト alone (75.0); no 胸囲, ヒップ, 二の腕, 太もも; 寝る時刻のお知らせ right under, no room left", s);
+  ok(waistAlone(s, "75.0"), "1. light: サイズの目標 ウエスト alone (75.0); no 胸囲, ヒップ, 二の腕, 太もも; サイズと体型写真のお知らせ right under (寝る時刻のお知らせ in 睡眠's settings since 2026-12-28), no room left", s);
 
   // 2. ウエスト's goal: set (74), kept; 5 not (its field back to 74.0); emptied, gone; set again (75), kept. The four's (and the
   // part's) kept as they were all along

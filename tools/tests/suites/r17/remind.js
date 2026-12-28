@@ -32,7 +32,7 @@ const rec = (p) => p.evaluate(() => window.__alarmTimes(Date.now()).filter((x) =
   const b2 = await chromium.launch();
   const q = await phone(b2, at("08:00", today));
   await q.goto("http://localhost:8765/#weight"); await q.waitForTimeout(900);
-  ok(await q.evaluate(() => !document.querySelector("#part-weight").hidden && document.querySelector('[data-part="weight"]')?.getAttribute("aria-pressed") === "true"), "⑥ ./#weight opens からだ");
+  ok(await q.evaluate(() => !document.querySelector("#part-weight").hidden && document.querySelector('#dietParts [data-part="weight"]')?.getAttribute("aria-pressed") === "true"), "⑥ ./#weight opens からだ");
   await b2.close();
   console.log(fails ? `${fails} FAILED` : "ALL OK");
 })();

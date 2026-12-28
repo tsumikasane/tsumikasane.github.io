@@ -29,7 +29,10 @@ const base = () => ({ weights: D.weights(), bodyDays: D.bodyDays(), settings: D.
   const e = await mk();
   await seed(e, {}, "weight"); await e.waitForTimeout(900);
   const vis = await e.evaluate(() => ["bd2Plateau", "bd2Cal", "bd2Daily"].map((id) => { const x = document.getElementById(id); return !x.hidden && x.offsetHeight > 0; }));
-  ok(JSON.stringify(vis) === "[false,false,true]" && !(await e.$("#bd2Quick")), "nothing yet: only 睡眠 (① 前回の体重から入れる: taken out 2026-11-26)", vis);
+  ok(JSON.stringify(vis) === "[false,false,false]" && !(await e.$("#bd2Quick")), "nothing yet: none of them on からだ (① 前回の体重から入れる: taken out 2026-11-26)", vis);
+  // 睡眠 on its own part since 2026-12-28 (the user's call)
+  await e.click('#dietParts button[data-part="sleep"]'); await e.waitForTimeout(500);
+  ok(await e.isVisible("#bd2Daily"), "nothing yet: 睡眠's card on 睡眠");
   // (睡眠's words before 3 nights, 「きょうの朝までの夜です。3日以上つけると、7日の平均が出ます。」: taken out at the user's call,
   // 2026-11-27, tools/REMOVED.md; the line hidden till the week's mean shows)
   ok(!(await e.$(".bd2-water-v")) && (await txt(e, ".bd2-sleep-v")) === "—" && (await txt(e, ".bd2-sleep-note")) === "" && await e.isHidden(".bd2-sleep-note")
@@ -47,6 +50,7 @@ const base = () => ({ weights: D.weights(), bodyDays: D.bodyDays(), settings: D.
   await setTime(e, "#bd2Bed", ""); await setTime(e, "#bd2Wake", "");
   ok(!(await bday(e, "2026-11-11")), "⑧ both emptied: the day's gone", await bday(e, "2026-11-11"));
   // ⑤ no goal: a first weight crosses nothing
+  await e.click('#dietParts button[data-part="weight"]'); await e.waitForTimeout(500);
   await e.fill("#wtInput", "70.0"); await e.fill("#wtMaint", "2200"); await e.click("#wtSubmit"); await e.waitForTimeout(800);
   ok((await wt(e, "2026-11-11"))?.kg === 70 && !/kg台|半分|届きました/.test(await status(e)), "⑤ a first weight, no goal: nothing said", await status(e));
   ok(await e.isVisible("#bd2Cal") && !(await e.$("#bd2Effects")), "④ one weight: the calendar (② あったことと、次の日の体重: taken out 2026-11-25)");

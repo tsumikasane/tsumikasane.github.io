@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>つみかさね</title>
-<meta name="description" content="ToDo・予定・目標と、日記・ダイエット（からだ・食事・運動）・勉強・ルーティーン・家計簿の毎日の記録を、ひとつの場所でつみかさねていくアプリ">
+<meta name="description" content="ToDo・予定・目標と、日記・ダイエット（からだ・食事・運動・睡眠）・勉強・ルーティーン・家計簿の毎日の記録を、ひとつの場所でつみかさねていくアプリ">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -139,6 +139,7 @@ requestAnimationFrame(() => S.seen = 1);
   --c-study: #e00094;       /* pink: the labels' pinker one, told from red (the user's call, 2026-12-08, tools/REMOVED.md;
                                it was #e7124d, #ff375f in the dark and #ff8aa9 in the dark at Increase Contrast) */
   --c-weight: #564ade;      /* indigo */
+  --c-sleep: #8036cf;       /* violet: 睡眠, a part of its own (the user's call, 2026-12-28) */
   --c-money: #a16a00;       /* yellow */
   --c-goal: #008575;        /* mint */
   --c-routine: #4f7a00;     /* olive (lime) */
@@ -199,7 +200,7 @@ requestAnimationFrame(() => S.seen = 1);
     --thumb: #636366; --glass: rgba(30, 30, 32, .78); --glass-solid: #1c1c1e; --glass-edge: rgba(255, 255, 255, .12); --pill: rgba(255, 255, 255, .14);
     --shadow: 0 6px 24px rgba(0, 0, 0, .5); --toast-bg: rgba(58, 58, 60, .96);
     --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.5 4.5 6 2l2.5 2.5M3.5 7.5 6 10l2.5-2.5' fill='none' stroke='%2398989f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    --c-todo: #0091ff; --c-cal: #db34f2; --c-journal: #b78a66; --c-meal: #ff9230; --c-workout: #3cd3fe; --c-study: #ff70bb; --c-weight: #6d7cff; --c-money: #ffd600; --c-goal: #00dac3; --c-routine: #9ad23a; --sat: #5cb8ff; --ch-out: #ff453a; --ch-in: #4c8dff; --ch-out-t: #ff6165; --heat1: #6a550f; --heat2: #83670a; --heat3: #9d7a05; --heat4: #b88d00; --rheat1: #495e28; --rheat2: #607e2d; --rheat3: #7aa433; --rheat4: #9ad23a; --rheat-ink-lo: #ffffff; --rheat-ink-hi: #000000;
+    --c-todo: #0091ff; --c-cal: #db34f2; --c-journal: #b78a66; --c-meal: #ff9230; --c-workout: #3cd3fe; --c-study: #ff70bb; --c-weight: #6d7cff; --c-sleep: #b085ff; --c-money: #ffd600; --c-goal: #00dac3; --c-routine: #9ad23a; --sat: #5cb8ff; --ch-out: #ff453a; --ch-in: #4c8dff; --ch-out-t: #ff6165; --heat1: #6a550f; --heat2: #83670a; --heat3: #9d7a05; --heat4: #b88d00; --rheat1: #495e28; --rheat2: #607e2d; --rheat3: #7aa433; --rheat4: #9ad23a; --rheat-ink-lo: #ffffff; --rheat-ink-hi: #000000;
     --lc-red: #ff4245; --lc-orange: #ff9230; --lc-yellow: #ffd600; --lc-green: #30d158; --lc-cyan: #3cd3fe; --lc-blue: #0091ff; --lc-purple: #db34f2; --lc-pink: #ff70bb; --lc-brown: #b78a66; --lc-gray: #8e8e93;
     color-scheme: dark;
   }
@@ -211,7 +212,7 @@ requestAnimationFrame(() => S.seen = 1);
   --thumb: #636366; --glass: rgba(30, 30, 32, .78); --glass-solid: #1c1c1e; --glass-edge: rgba(255, 255, 255, .12); --pill: rgba(255, 255, 255, .14);
   --shadow: 0 6px 24px rgba(0, 0, 0, .5); --toast-bg: rgba(58, 58, 60, .96);
   --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3.5 4.5 6 2l2.5 2.5M3.5 7.5 6 10l2.5-2.5' fill='none' stroke='%2398989f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  --c-todo: #0091ff; --c-cal: #db34f2; --c-journal: #b78a66; --c-meal: #ff9230; --c-workout: #3cd3fe; --c-study: #ff70bb; --c-weight: #6d7cff; --c-money: #ffd600; --c-goal: #00dac3; --c-routine: #9ad23a; --sat: #5cb8ff; --ch-out: #ff453a; --ch-in: #4c8dff; --ch-out-t: #ff6165; --heat1: #6a550f; --heat2: #83670a; --heat3: #9d7a05; --heat4: #b88d00; --rheat1: #495e28; --rheat2: #607e2d; --rheat3: #7aa433; --rheat4: #9ad23a; --rheat-ink-lo: #ffffff; --rheat-ink-hi: #000000;
+  --c-todo: #0091ff; --c-cal: #db34f2; --c-journal: #b78a66; --c-meal: #ff9230; --c-workout: #3cd3fe; --c-study: #ff70bb; --c-weight: #6d7cff; --c-sleep: #b085ff; --c-money: #ffd600; --c-goal: #00dac3; --c-routine: #9ad23a; --sat: #5cb8ff; --ch-out: #ff453a; --ch-in: #4c8dff; --ch-out-t: #ff6165; --heat1: #6a550f; --heat2: #83670a; --heat3: #9d7a05; --heat4: #b88d00; --rheat1: #495e28; --rheat2: #607e2d; --rheat3: #7aa433; --rheat4: #9ad23a; --rheat-ink-lo: #ffffff; --rheat-ink-hi: #000000;
   --lc-red: #ff4245; --lc-orange: #ff9230; --lc-yellow: #ffd600; --lc-green: #30d158; --lc-cyan: #3cd3fe; --lc-blue: #0091ff; --lc-purple: #db34f2; --lc-pink: #ff70bb; --lc-brown: #b78a66; --lc-gray: #8e8e93;
   color-scheme: dark;
 }
@@ -223,7 +224,7 @@ requestAnimationFrame(() => S.seen = 1);
 @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --muted: #c7c7cc; --done-fg: #aeaeb2; --line: #aeaeb2; --accent: #4ad968;
-    --c-todo: #5cb8ff; --c-cal: #ea8dff; --c-journal: #dba679; --c-meal: #ffa056; --c-workout: #6dd9ff; --c-study: #ff85c2; --c-weight: #a7aaff; --c-money: #fedf43; --c-goal: #54dfcb; --c-routine: #b5e46a;
+    --c-todo: #5cb8ff; --c-cal: #ea8dff; --c-journal: #dba679; --c-meal: #ffa056; --c-workout: #6dd9ff; --c-study: #ff85c2; --c-weight: #a7aaff; --c-sleep: #cdb2ff; --c-money: #fedf43; --c-goal: #54dfcb; --c-routine: #b5e46a;
   }
 }
 
@@ -336,9 +337,12 @@ html.td-focusing #todoParts { display: none !important; }
 #homeParts button.hp-bump { animation: hp-bump .6s ease-out; }
 @keyframes hp-bump { 35% { transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { #homeParts button.hp-bump { animation: none; } }
-/* ダイエット's: each of からだ・食事・運動 with its symbol beside its name, as the tab bar's pages have theirs */
+/* ダイエット's: each of からだ・食事・運動・睡眠 with its symbol beside its name, as the tab bar's pages have theirs; the
+   four closer together on a phone (睡眠 the fourth: the user's call, 2026-12-28), the symbol over the name on the narrowest */
 #dietParts button, #calViews button { display: flex; align-items: center; justify-content: center; gap: 6px; }
 #dietParts .icon, #calViews .icon { flex: none; width: 20px; height: 20px; }
+#dietParts button { gap: 4px; padding: 0 4px; white-space: nowrap; }
+@media (max-width: 359px) { #dietParts .icon { width: 17px; height: 17px; } #dietParts button { gap: 3px; padding: 0 2px; font-size: 13px; } }
 /* カウントダウン at 週's right (the user's call, 2026-11-27: きょう's tile moved here): the plan's name small over the days
    left, after a thin line, as it is no view to pick */
 #calViews .cal-cd { position: relative; padding: 0 10px 0 12px; }
@@ -1966,11 +1970,11 @@ ul.list > li.wo-edit-move { display: grid; grid-template-columns: auto minmax(0,
 .tile .dt-sub { width: 100%; font-size: var(--t-foot); line-height: 1.35; }
 /* too narrow for three side by side (large text, the narrowest screens): one under another */
 @container (max-width: 19.5em) { .dt-cols { grid-template-columns: minmax(0, 1fr); } }
-/* ダイエット's, きょうの運動's tile in it (the user's call, 2026-12-22: 案A): からだ and 食事 side by side, 運動 the whole row
-   under them, its name and how many of the day's menu are done on a line (pressed, as anywhere on it but its rows, 運動's
+/* ダイエット's, きょうの運動's tile in it (the user's call, 2026-12-22: 案A): からだ, 食事 and 睡眠 (the fourth: the user's call,
+   2026-12-28) side by side, 睡眠 a row under the two where it is too narrow for three, 運動 the whole row under them, its name and how many of the day's menu are done on a line (pressed, as anywhere on it but its rows, 運動's
    page), the menu's rows under it */
-.dt-cols.dt-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@container (max-width: 14em) { .dt-cols.dt-two { grid-template-columns: minmax(0, 1fr); } }
+@container (max-width: 19.5em) { .dt-cols.dt-four { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dt-four > [data-part="sleep"] { grid-column: 1 / -1; } }
+@container (max-width: 14em) { .dt-cols.dt-four { grid-template-columns: minmax(0, 1fr); } }
 .dt-wo { grid-column: 1 / -1; align-items: stretch; padding: 6px 10px; cursor: auto; }
 .dt-wo:active { background: color-mix(in srgb, var(--part-c) 10%, transparent); }
 .dt-wo:has(.dt-wo-head:active) { background: color-mix(in srgb, var(--part-c) 20%, transparent); }
@@ -5735,7 +5739,7 @@ form.add .dt12-alt { grid-column: 1 / -1; margin-top: -4px; } /* (in 筋トレ's
 .dt13-debt-col small { font-size: 11px; color: var(--muted); }
 .dt13-debt-col.today small { color: var(--fg); font-weight: 700; }
 .dt13-debt-bar { display: flex; align-items: flex-end; width: 100%; max-width: 28px; height: 100%; border-radius: 6px; background: var(--fill); overflow: hidden; }
-.dt13-debt-bar i { display: block; width: 100%; border-radius: 6px 6px 0 0; background: color-mix(in srgb, #5e5ce6 70%, var(--surface)); }
+.dt13-debt-bar i { display: block; width: 100%; border-radius: 6px 6px 0 0; background: color-mix(in srgb, var(--c-sleep) 70%, var(--surface)); }
 .dt13-debt-bar i.short { background: color-mix(in srgb, var(--warn) 70%, var(--surface)); }
 .dt13-flip-frame { display: flex; justify-content: center; align-items: center; aspect-ratio: 3 / 4; max-height: 60vh; border-radius: 12px; background: var(--fill); overflow: hidden; }
 .dt13-flip-img { width: 100%; height: 100%; object-fit: contain; }
@@ -7835,8 +7839,9 @@ dialog.ob-tour::backdrop { background: transparent; }
         </div>
       </section>
 
-      <!-- ダイエット: からだ・食事・運動 in one page (the user's call), one of them showing at a time, picked from the bar at
-           the foot (#dietParts) as the tab bar picks a page; one date for the three. The gear holds からだ's goals, the
+      <!-- ダイエット: からだ・食事・運動・睡眠 in one page (the user's call; 睡眠 a part of its own, out of からだ's, since
+           2026-12-28), one of them showing at a time, picked from the bar at the foot (#dietParts) as the tab bar picks a
+           page; one date for the four. The gear holds からだ's goals, the
            身長・年齢・性別 its 基礎代謝 is worked out from, and its records -->
       <section id="sec-diet" hidden>
         <div class="sec-head">
@@ -7847,7 +7852,7 @@ dialog.ob-tour::backdrop { background: transparent; }
         <div class="diet-part" id="part-weight" style="--sec-c: var(--c-weight)">
           <h3 class="sr-only">からだ</h3>
           <!-- 始める日 (the user's call, 2026-12-28): until it comes, the day said here, 変える opening the gear at it -->
-          <div class="card rec-start" data-start="weight sleep" hidden></div>
+          <div class="card rec-start" data-start="weight" hidden></div>
           <form class="add" id="wtForm" autocomplete="off">
             <label class="flabel" for="wtInput" id="wtFormLabel">きょうの体重</label>
             <div class="ffield"><input type="number" id="wtInput" step="0.1" min="20" max="300" placeholder="65.0" inputmode="decimal" required><span class="unit">kg</span></div>
@@ -7899,8 +7904,7 @@ dialog.ob-tour::backdrop { background: transparent; }
               <button class="btn tint" type="submit" id="wtKcalSubmit">記録する</button>
             </div>
           </form>
-          <!-- (からだ その2 ⑧) the night before's 睡眠 (⑦ 水分 taken out 2026-11-20) -->
-          <div class="card pad bd2-daily" id="bd2Daily"></div>
+          <!-- (からだ その2 ⑧ 睡眠, here till the user's call, 2026-12-28: #part-sleep now) -->
           <!-- Health-style chart card: the period control on top, then the plot (HIG charts) -->
           <div class="card">
             <div class="chart-head">
@@ -8079,6 +8083,15 @@ dialog.ob-tour::backdrop { background: transparent; }
             <div class="card-head">自己ベスト</div>
             <ul class="list" id="woBestList"></ul>
           </div>
+        </div>
+        <!-- 睡眠 (the user's call, 2026-12-28: 「からだページにある「睡眠」をダイエットタイルにからだ食事運動に加えて4つ目の分類
+             として独立させて」), out of からだ's: the night before the day (からだ その2 ⑧), then its cards (睡眠負債, 寝る時刻の
+             目標, 睡眠のリズム, 睡眠と次の日の体重), each once there is enough to say -->
+        <div class="diet-part" id="part-sleep" style="--sec-c: var(--c-sleep)" hidden>
+          <h3 class="sr-only">睡眠</h3>
+          <!-- 始める日 (the user's call, 2026-12-28): until it comes, the day said here, 変える opening the gear at it -->
+          <div class="card rec-start" data-start="sleep" hidden></div>
+          <div class="card pad bd2-daily" id="bd2Daily"></div>
         </div>
       </section>
 
@@ -8660,7 +8673,8 @@ dialog.ob-tour::backdrop { background: transparent; }
       <button type="button" data-part="todo" aria-pressed="true">まだ</button>
       <button type="button" data-part="done" aria-pressed="false">完了</button>
     </div>
-    <!-- ダイエット's: which of からだ・食事・運動 shows (the user's call: the three in a row at the foot, as the tab bar has) -->
+    <!-- ダイエット's: which of からだ・食事・運動・睡眠 shows (the user's call: the three in a row at the foot, as the tab bar has;
+         睡眠, a card on からだ's till then, the fourth: the user's call, 2026-12-28) -->
     <!-- the calendar's 月・週 (the user's call: as a calendar app they showed, at the foot; 日 is 週's 1日 since the user's
          call, 2026-11-27) -->
     <div class="pagebar" role="group" aria-label="カレンダーの表示の切り替え" id="calViews">
@@ -8675,6 +8689,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       <button type="button" data-part="weight" aria-pressed="true"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-weight"/></svg>からだ</button>
       <button type="button" data-part="meal" aria-pressed="false"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-meal"/></svg>食事</button>
       <button type="button" data-part="workout" aria-pressed="false"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-workout"/></svg>運動</button>
+      <button type="button" data-part="sleep" aria-pressed="false"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg>睡眠</button>
     </div>
   </main>
 </div>
@@ -9326,6 +9341,20 @@ dialog.ob-tour::backdrop { background: transparent; }
              the line with them) -->
         <!-- (ダイエット その4 ③ 食事の間隔's 夜のあいだの目標: taken off 2026-11-23, the user's call; the card itself, 2026-11-27) -->
       </div>
+      <!-- 睡眠の設定 (the gear while 睡眠 shows, a part of its own since the user's call, 2026-12-28; both in からだ's before) -->
+      <div class="sheet-view" id="sleepSetGroup" hidden>
+        <!-- 始める日 (the user's call, 2026-12-28), made by recStartSets -->
+        <div class="rec-start-set" data-kind="sleep"></div>
+        <!-- (からだ その3 ④) 寝る時刻のお知らせ -->
+        <h3 class="group-head">寝る時刻のお知らせ</h3>
+        <form class="add" id="bd3BedForm" autocomplete="off" onsubmit="return false">
+          <label class="flabel" for="bd3BedOn">お知らせ</label>
+          <div class="ffield"><input type="checkbox" id="bd3BedOn" class="switch" role="switch"></div>
+          <label class="flabel" for="bd3BedAt">時刻</label>
+          <div class="ffield"><input type="time" id="bd3BedAt" value="23:00"></div>
+        </form>
+        <p class="group-foot" id="bd3BedFoot"></p>
+      </div>
       <!-- 目標's 設定 (its gear) -->
       <div class="sheet-view" id="goalSetGroup" hidden>
         <!-- (目標 その14 ① 目標でできること, what 目標 can do listed and looked for, opened from 「目標でできること（88）」:
@@ -9514,7 +9543,6 @@ dialog.ob-tour::backdrop { background: transparent; }
       <div class="sheet-view" id="bodyGroup" hidden>
         <!-- 始める日 (the user's call, 2026-12-28), made by recStartSets -->
         <div class="rec-start-set" data-kind="weight"></div>
-        <div class="rec-start-set" data-kind="sleep"></div>
         <h3 class="group-head">目標</h3>
         <form class="add" id="wtTargetForm" autocomplete="off">
           <label class="flabel" for="wtTarget">目標体重<span class="sr-only">（kg）</span></label>
@@ -9558,15 +9586,7 @@ dialog.ob-tour::backdrop { background: transparent; }
         <!-- (⑥ 測り忘れのお知らせ: in つみかさね's 毎日の記録のお知らせ since 2026-11-23, the user's call) -->
         <!-- (からだ その2 ⑨ 週のまとめのお知らせ: お知らせ, 月曜の時刻 and the line under them, with the お知らせ itself, taken
              out at the user's call, 2026-12-18, tools/REMOVED.md; what was set (settings bd2Week) kept) -->
-        <!-- (からだ その3 ④) 寝る時刻のお知らせ -->
-        <h3 class="group-head">寝る時刻のお知らせ</h3>
-        <form class="add" id="bd3BedForm" autocomplete="off" onsubmit="return false">
-          <label class="flabel" for="bd3BedOn">お知らせ</label>
-          <div class="ffield"><input type="checkbox" id="bd3BedOn" class="switch" role="switch"></div>
-          <label class="flabel" for="bd3BedAt">時刻</label>
-          <div class="ffield"><input type="time" id="bd3BedAt" value="23:00"></div>
-        </form>
-        <p class="group-foot" id="bd3BedFoot"></p>
+        <!-- (からだ その3 ④ 寝る時刻のお知らせ, and 睡眠を始める日: in 睡眠's own 設定 since 2026-12-28, #sleepSetGroup) -->
         <!-- (からだ その3 ⑤ 水分のお知らせ: お知らせ, はじまり, おわり, 間隔 and the words under them, taken out at the user's
              call, 2026-12-05, tools/REMOVED.md; what was set (settings bd3Water) kept) -->
         <!-- (ダイエット その11 ⑦) サイズと体型写真のお知らせ, each month -->
@@ -11436,13 +11456,13 @@ dialog.ob-tour::backdrop { background: transparent; }
   let lastRecord = null; // the record page the きょう tab returns to (HIG: a tab keeps its place while you visit others)
   let recListKind = null; // the record whose entries show under 記録; the 記録 tab returns to them the same way
   let recQuery = ""; // the words those entries are narrowed to, each of them in an entry (none: all of them)
-  // ダイエット's part showing: からだ, 食事 or 運動 (the user's call: one page, a bar at its foot picking which), kept for
-  // the next time it opens
-  const DIET_PARTS = [{ key: "weight", label: "からだ" }, { key: "meal", label: "食事" }, { key: "workout", label: "運動" }];
+  // ダイエット's part showing: からだ, 食事, 運動 or 睡眠 (the user's call: one page, a bar at its foot picking which; 睡眠 out
+  // of からだ's, the fourth: the user's call, 2026-12-28), kept for the next time it opens
+  const DIET_PARTS = [{ key: "weight", label: "からだ" }, { key: "meal", label: "食事" }, { key: "workout", label: "運動" }, { key: "sleep", label: "睡眠", icon: "moon" }];
   const isDietPart = (k) => DIET_PARTS.some((p) => p.key === k);
   const DIET_KEY = LS_PREFIX + "dietPart";
   let dietPart = (() => { try { const k = localStorage.getItem(DIET_KEY); return isDietPart(k) ? k : "weight"; } catch { return "weight"; } })();
-  // the page a kind of record is made on: 食事's, 運動's and からだ's is ダイエット
+  // the page a kind of record is made on: 食事's, 運動's, からだ's and 睡眠's is ダイエット
   const pageOf = (k) => (isDietPart(k) ? "diet" : k);
   function menuButton(p) {
     return el("button", { type: "button", "data-tab": p.key, style: `--item-f:${p.fill}`, onclick: () => openTab(p.key) },
@@ -11578,7 +11598,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   function syncDietPart() {
     for (const p of DIET_PARTS) $("part-" + p.key).hidden = p.key !== dietPart;
     $("dietParts").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.part === dietPart)));
-    $("wtSettings").setAttribute("aria-label", dietPart === "workout" ? "運動の設定" : dietPart === "meal" ? "食事の設定" : "ダイエットの設定");
+    $("wtSettings").setAttribute("aria-label", dietPart === "workout" ? "運動の設定" : dietPart === "meal" ? "食事の設定" : dietPart === "sleep" ? "睡眠の設定" : "ダイエットの設定");
     if (tab === "diet" && dietPart === "weight") draw(renderWeightChart);
   }
   $("dietParts").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
@@ -15765,7 +15785,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // the period's first day (全部: the first record's) and how many days it spans
   const rangeStart = () => (wtRange ? addDays(todayKey, -(wtRange - 1)) : sortedWeights()[0]?.id || todayKey);
   const rangeDays = () => daysBetween(rangeStart(), todayKey) + 1;
-  $("wtSettings").addEventListener("click", (ev) => openSettings(ev.detail === 0, dietPart === "workout" ? "workout" : dietPart === "meal" ? "meal" : "weight")); // (運動's and 食事's own while they show)
+  $("wtSettings").addEventListener("click", (ev) => openSettings(ev.detail === 0, dietPart)); // (each part's own: からだ's is "weight")
 
   function renderWeight() {
     const entry = weights.get(viewDate), hasKg = num(entry?.kg) > 0, hasKcal = wtHasKcal(entry);
@@ -18999,7 +19019,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   let editingId = null, editingStart = null, editScope = "one", editBase = "", editDays = "", edLabelChoice = "", sheetByKey = false, sheetClosing = false, sheetAnims = [], closeTimer = null, drag = null, delTimer = null;
   let settingsFrom = null; // the settings showing: "gear" when opened from the month bar, "day" when from a day's sheet
   let sheetOpener = "day"; // what keyboard focus goes back to when the sheet closes: the day, the calendar's gear or ＋, 勉強's, きょう's or からだ's gear, ToDo's (or the top bar's) or 目標's ＋
-  let settingsScope = "calendar"; // whose settings: つみかさね's つみあげた記録 ("tsumi"), 記録's バックアップ ("records"), the calendar's labels, 勉強's subjects, きょう's tiles ("home"), ダイエット's goals, 身長・年齢・性別 and records ("weight") or 家計簿's budget ("money")
+  let settingsScope = "calendar"; // whose settings: つみかさね's つみあげた記録 ("tsumi"), 記録's バックアップ ("records"), the calendar's labels, 勉強's subjects, きょう's tiles ("home"), ダイエット's goals, 身長・年齢・性別 and records ("weight"), 睡眠's ("sleep") or 家計簿's budget ("money")
   let tileDrag = null; // きょう's tile whose row is being dragged by its grip in the settings
   let goalNew = false; // the sheet holds a new goal's form, opened from 目標's ＋
   let planNew = false; // the sheet holds a new plan's form, opened from the ＋ beside the calendar's gear
@@ -19044,7 +19064,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const mode = sheetMode(), adding = mode === "goal" || mode === "plan" || mode === "todo", changing = mode === "edit" || mode === "rec";
     for (const [m, id] of Object.entries(SHEET_VIEWS)) $(id).hidden = m !== mode;
     sheetEl.classList.toggle("compact", mode === "month" || mode === "dayp");
-    $("labelsGroup").hidden = settingsScope !== "calendar"; $("todoLabelsGroup").hidden = settingsScope !== "todo"; $("subjectsGroup").hidden = settingsScope !== "study"; $("tilesGroup").hidden = settingsScope !== "home"; $("bodyGroup").hidden = settingsScope !== "weight"; $("moneyGroup").hidden = settingsScope !== "money"; $("woMenuGroup").hidden = settingsScope !== "woMenu"; $("jobGroup").hidden = settingsScope !== "job"; $("backupGroup").hidden = settingsScope !== "records"; $("tsumiGroup").hidden = settingsScope !== "tsumi"; $("rtGroup").hidden = settingsScope !== "routine"; $("woSetGroup").hidden = settingsScope !== "workout"; $("mealSetGroup").hidden = settingsScope !== "meal"; $("goalSetGroup").hidden = settingsScope !== "goal"; $("jnSetGroup").hidden = settingsScope !== "journal"; // (日記の設定)
+    $("labelsGroup").hidden = settingsScope !== "calendar"; $("todoLabelsGroup").hidden = settingsScope !== "todo"; $("subjectsGroup").hidden = settingsScope !== "study"; $("tilesGroup").hidden = settingsScope !== "home"; $("bodyGroup").hidden = settingsScope !== "weight"; $("moneyGroup").hidden = settingsScope !== "money"; $("woMenuGroup").hidden = settingsScope !== "woMenu"; $("jobGroup").hidden = settingsScope !== "job"; $("backupGroup").hidden = settingsScope !== "records"; $("tsumiGroup").hidden = settingsScope !== "tsumi"; $("rtGroup").hidden = settingsScope !== "routine"; $("woSetGroup").hidden = settingsScope !== "workout"; $("mealSetGroup").hidden = settingsScope !== "meal"; $("sleepSetGroup").hidden = settingsScope !== "sleep"; $("goalSetGroup").hidden = settingsScope !== "goal"; $("jnSetGroup").hidden = settingsScope !== "journal"; // (日記の設定)
     $("sheetDone").hidden = changing || adding || mode === "alarm"; $("sheetSave").hidden = mode !== "edit"; $("recSave").hidden = mode !== "rec";
     $("recSave").textContent = mode === "rec" && recEdit.fresh ? "追加" : "保存"; // (a new one from きょう)
     $("goalSave").hidden = mode !== "goal"; $("planSave").hidden = mode !== "plan"; $("todoSave").hidden = mode !== "todo";
@@ -19345,6 +19365,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (scope === "routine") { renderRtOrder(); renderRtRemind(); renderRt2Settings(); renderRt3Settings(); renderRt4Settings(); renderRt5Settings(); renderRt6Settings(); } // ルーティーン's order (④), its お知らせ (⑥), (その2 ⑧) できた項目を下へ and (その3) ⑨ 週のまとめ, ② お休みの予定
     if (scope === "workout") renderWoSettings(); // 運動's month's goal (⑧) and rest (⑨)
     if (scope === "meal") renderMealSettings(); // 食事's 目安 and protein goal (⑤)
+    if (scope === "sleep") renderBd3Settings(); // 睡眠's 寝る時刻のお知らせ (からだ その3 ④)
     if (scope === "weight") { dt4StartOpen = false; syncDt4StartPill(); wtByShut(); } // (はじめた日's wheels shut as the gear opens, 2026-12-08; 目標の期限's, 2026-12-19)
     if (scope === "goal") renderGoalSettings(); // 目標's 設定 (⑤ 見直しのお知らせ: taken out, 2026-12-09)
     if (scope === "journal") renderJnSettings(); // (日記 ③; その6 ⑩ taken out 2026-12-19, その3 ⑧ and その5 ⑧⑥ 2026-11-24, その3 ⑤ 2026-12-13)
@@ -22037,10 +22058,11 @@ dialog.ob-tour::backdrop { background: transparent; }
       sub ? el("div", { class: "sub" }, parts) : null,
       extra);
   }
-  // ダイエット's tile: one of its three, its name in its colour over what it has today, opening the page at that part
+  // ダイエット's tile: one of its four, its name in its colour over what it has today, opening the page at that part
   function dietCol(part, big, unit, sub) {
-    return el("button", { type: "button", class: "dt-col", style: `--part-c:var(--c-${part})`, onclick: () => openFromHome("diet", part) },
-      el("span", { class: "dt-lbl" }, icon(part, 16), DIET_PARTS.find((p) => p.key === part).label),
+    const p = DIET_PARTS.find((x) => x.key === part);
+    return el("button", { type: "button", class: "dt-col", "data-part": part, style: `--part-c:var(--c-${part})`, onclick: () => openFromHome("diet", part) },
+      el("span", { class: "dt-lbl" }, icon(p.icon || part, 16), p.label),
       el("span", { class: "dt-val" + (/^[\d.,]+$/.test(big) ? "" : " word") }, big, unit ? el("small", {}, unit) : null),
       sub ? el("span", { class: "sub dt-sub" }, sub) : null);
   }
@@ -22062,11 +22084,11 @@ dialog.ob-tour::backdrop { background: transparent; }
       el("span", { class: "dt-val" + (/^[+−]?[\d.,]+$/.test(big) ? "" : " word") }, big, unit ? el("small", {}, unit) : null),
       sub ? el("span", { class: "sub dt-sub" }, sub) : null);
   }
-  // ダイエット's three done for the day, as its tile's columns say them: からだ's 体重 put in, 食事 recorded, 運動's menu all
-  // done. Its ✓ (きょう その2 ③) and its going to 完了 (きょう まだ・完了: the user's call, 2026-12-04) both by it
+  // ダイエット's four done for the day, as its tile's columns say them: からだ's 体重 put in, 食事 recorded, 運動's menu all
+  // done, 睡眠's bed and wake both in (the fourth since the user's call, 2026-12-28). Its ✓ (きょう その2 ③) and its going to 完了 (きょう まだ・完了: the user's call, 2026-12-04) both by it
   function dietDayDone(d) {
-    const w = recWaits("weight", d), m = recWaits("meal", d), o = recWaits("workout", d); // (始める日, 2026-12-28: one still to begin not asked)
-    return !(w && m && o) && (w || num(weights.get(d)?.kg) > 0) && (m || meals.items.some((x) => x.date === d)) && (o || woMenuDone(d));
+    const w = recWaits("weight", d), m = recWaits("meal", d), o = recWaits("workout", d), sl = recWaits("sleep", d); // (始める日, 2026-12-28: one still to begin not asked)
+    return !(w && m && o && sl) && (w || num(weights.get(d)?.kg) > 0) && (m || meals.items.some((x) => x.date === d)) && (o || woMenuDone(d)) && (sl || recHas("sleep", d));
   }
   // a day's menu (運動のメニュー) all done: its run as far as it says (one recorded without a distance counts), and every move
   // as many sets as it says, by the 種目's name recorded (the user's call: きょう's tile says only whether)
@@ -22309,6 +22331,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     // filled from them, a move is done at its セット, and 運動's メニュー shows the 「○回 × ○セット」; the 走り方, put in no
     // more, shown nowhere since 2026-12-10)
     const mm = woDays()[parseYmd(todayKey).getDay()], wt = woTally(todayKey), mKm = num(mm.km);
+    const slMins = bd2SleepMins(bd2Day(todayKey)); // 睡眠's, the night before (the user's call, 2026-12-28)
     const mvRows = [
       mKm > 0 ? { key: "run", name: `ラン ${mKm} km`, done: wt.ran, go: (k) => openRecNew("workout", k, { type: "ランニング", km: mKm }, "reMin") } : null,
       ...(mm.moves || []).map(([part, name, sets, reps], i) => {
@@ -22387,9 +22410,11 @@ dialog.ob-tour::backdrop { background: transparent; }
       // (whether it was all done, 完了 or 未完了, till きょうの運動's tile came into it: the user's call, 2026-12-22, 案A)
       // ⑥ and ⑤ (the user's calls): the last weight against the one a week before it, and the day's 食事 kcal against the
       // goal (the meals' kcal, or the day's 摂取カロリー as typed when they have none)
-      tile("diet", null, null, null, el("div", { class: "dt-cols dt-two" },
+      // 睡眠, last night's hours, beside からだ and 食事 (the user's call, 2026-12-28: the fourth), 運動 under them with its menu
+      tile("diet", null, null, null, el("div", { class: "dt-cols dt-four" },
         dietCol("weight", wLast ? fmtKg(wLast.kg) : recStartWord("weight") || "未記録", wLast ? "kg" : null, recStartDay("weight") ? (wLast ? recStartWord("weight") : null) : wDiff === null ? null : [el("span", { class: "phrase" }, "1週間前から"), " ", el("span", { class: "phrase" }, `${wDiff > 0 ? "+" : wDiff < 0 ? "−" : "±"}${fmtKg(Math.abs(wDiff))} kg`)]),
         dietCol("meal", ms.length ? "記録済み" : recStartWord("meal") || "未記録", null, kcalNow === null ? null : [el("span", { class: "phrase" }, fmtN(kcalNow)), " ", el("span", { class: "phrase" }, `/ ${fmtN(kcalGoal())} kcal`)]),
+        dietCol("sleep", slMins ? String(Math.floor(slMins / 60)) : recStartWord("sleep") || "未記録", slMins ? `時間${slMins % 60 ? slMins % 60 + "分" : ""}` : null, null),
         dietMoves(mvRows, mvList))),
       // 勉強: today's time alone (the user's call: the subjects under it were taken out), まだ before any (the user's call:
       // not 0 分)
@@ -23933,7 +23958,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // were on and 積み忘れ's time)
   const REC_REMIND_ID = "recRemind", REC_REMIND_MAX = 3;
   const REC_KINDS = [["journal", "日記"], ["weight", "からだ"], ["meal", "食事"], ["workout", "運動"], ["study", "勉強"], ["routine", "ルーティーン"], ["money", "家計簿"], ["todo", "ToDo"], ["sleep", "睡眠"]]; // (睡眠: 2026-11-23, the user's call)
-  const REC_PAGES = { journal: "journal", weight: "weight", meal: "meal", workout: "workout", study: "study", routine: "routine", money: "book", todo: "todo", sleep: "weight" };
+  const REC_PAGES = { journal: "journal", weight: "weight", meal: "meal", workout: "workout", study: "study", routine: "routine", money: "book", todo: "todo", sleep: "sleep" };
   // (目標, a goal moved that day, taken out, and ToDo, one finished that day, in the place of きょうやるToDo, those picked as
   // きょうやる all done: the user's calls, 2026-12-22, tools/REMOVED.md. ToDo keeps きょうやるToDo's key, so its switch is as
   // that one was left; a list kept with "goal" in it is read without it)
@@ -24009,7 +24034,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   // each kind: its name, the gear it is set in, the setting's heading
   function recStartKinds() {
-    return [["journal", "日記", "journal"], ["weight", "からだ", "weight", "からだを始める日"], ["sleep", "睡眠", "weight", "睡眠を始める日"], ["meal", "食事", "meal"], ["workout", "運動", "workout"],
+    return [["journal", "日記", "journal"], ["weight", "からだ", "weight", "からだを始める日"], ["sleep", "睡眠", "sleep"], ["meal", "食事", "meal"], ["workout", "運動", "workout"],
       ["study", "勉強", "study"], ["routine", "ルーティーン", "routine"], ["money", "家計簿", "money"], ["job", "バイト", "job"], ["todo", "ToDo", "todo"]];
   }
   // in the gear: 先の日から始める, a switch (on: from tomorrow, the wheels open to pick another; off: begun now), and the
@@ -24070,7 +24095,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       const rows = box.dataset.start.split(" ").map((k) => [k, recStartDay(k)]).filter(([, d]) => d);
       box.hidden = !rows.length;
       setChildren(box, rows.map(([k, d]) => el("div", { class: "rec-start-row", "data-k": k },
-        el("p", {}, el("span", { class: "phrase" }, (k === "sleep" ? "睡眠は" : "") + (recStartFar(d) ? `${recStartFar(d)}年` : "") + fmtMDW(d)), el("span", { class: "phrase" }, "から始めます")),
+        el("p", {}, el("span", { class: "phrase" }, (recStartFar(d) ? `${recStartFar(d)}年` : "") + fmtMDW(d)), el("span", { class: "phrase" }, "から始めます")),
         el("button", { type: "button", class: "btn tint", "aria-haspopup": "dialog", "aria-label": `${recStartName(k)}を始める日を変える`, onclick: (ev) => recStartOpen(ev, k) }, "変える"))));
     }
     for (const [k] of recStartKinds()) syncRecStart(k);
@@ -25491,7 +25516,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月28日 18:14"; // 62cad776 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月28日 18:46"; // e49a72b2 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -27944,11 +27969,13 @@ dialog.ob-tour::backdrop { background: transparent; }
       num(x.temp) > 0 ? `体温 ${num(x.temp).toFixed(1)}℃` : null, bp ? `血圧 ${num(x.sys)}/${num(x.dia)}` + (num(x.pulse) > 0 ? `（脈拍 ${num(x.pulse)}）` : "") : null,
       num(x.veg) > 0 ? `野菜 ${fmtN(num(x.veg))} 皿` : null].filter(Boolean);
   }
+  // (its 睡眠 a row of its own, opening 睡眠's part: out of からだ's since the user's call, 2026-12-28)
   function rec5DayBody(d) {
-    const bits = rec5BodyBits(d);
-    if (!bits.length) return [];
+    const all = rec5BodyBits(d), night = all.filter((w) => w.startsWith("睡眠 ")), bits = all.filter((w) => !night.includes(w));
+    if (!all.length) return [];
+    const row = (ws, part, page) => (ws.length ? el("li", {}, el("button", { type: "button", class: "row-link rec-what", "aria-label": `${ws.join("、")}。${page}のページで開く`, onclick: () => openKindOnDay(part, d) }, phrasesOf(ws))) : null);
     return [el("h3", { class: "group-head rec-day-head" }, el("span", { class: "rec-day-kind", style: "--kc: var(--c-weight)" }, icon("weight", 16), "からだのこと")),
-      el("ul", { class: "list card rec-list rec5-body" }, el("li", {}, el("button", { type: "button", class: "row-link rec-what", "aria-label": `${bits.join("、")}。からだのページで開く`, onclick: () => openKindOnDay("weight", d) }, phrasesOf(bits))))];
+      el("ul", { class: "list card rec-list rec5-body" }, row(bits, "weight", "からだ"), row(night, "sleep", "睡眠"))];
   }
   function rec5BodyLines(d) { const bits = rec5BodyBits(d); return bits.length ? ["【からだのこと】", "・" + bits.join("・")] : []; }
 
@@ -50209,9 +50236,9 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   function h3RecGo(k, byKey) {
     homeReturn = `.h3-rec[data-k="${k}"], .h3-check-go[data-k="${k}"]`;
-    if (k === "sleep") { // (睡眠: からだ's day, at the time still to put in)
+    if (k === "sleep") { // (睡眠: its own part of ダイエット, からだ's till 2026-12-28, at the time still to put in)
       const x = bodyDays.get(todayKey);
-      openFromHome("diet", "weight");
+      openFromHome("diet", "sleep");
       setTimeout(() => { const f = $(x && recHm(x.bed) ? "bd2Wake" : "bd2Bed"); if (f) { f.scrollIntoView({ block: "center" }); f.focus({ preventScroll: true }); } }, 120);
       return;
     }
@@ -50273,7 +50300,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // declarations and var, as the page may draw before this part has run ----------
   var homeFour = false, h4MemoEdit = false, h4MemoDraft = "";
   const H4_TILES = [
-    { key: "h4sleep", label: "睡眠", color: "var(--c-weight)", icon: "moon", open: ["diet", "weight"] },
+    { key: "h4sleep", label: "睡眠", color: "var(--c-sleep)", icon: "moon", open: ["diet", "sleep"] },
     // (④ h4memo, メモ: on つみかさね's page now, the user's call, 2026-12-09: TS_TILES. Its key left in a saved order, hidden
     // list or fold list is passed over)
   ];
@@ -50780,7 +50807,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // it is opened (its page, or a sheet, opened from it; a link on it; a press on a part of it with nothing to press) or its
   // own record is put in today (日記 written, a 勉強, a ルーティーン checked, a ToDo done, a 予定 or a シフト put in, a goal
   // moved, and the like); the next day every tile is まだ again (the app starts afresh as the day turns). ダイエット goes
-  // once its からだ・食事・運動 are all done, as its ✓ (dietDayDone), and by that alone: not opened, nor by one of them (the
+  // once its からだ・食事・運動・睡眠 are all done, as its ✓ (dietDayDone), and by that alone: not opened, nor by one of them (the
   // user's call, 2026-12-04: its 体重, 食事 or 運動 put in, or it opened, took it to 完了 before). The tiles opened are
   // kept with the account (設定 "homeDone": the day and their keys, so another device has them too); the records are read
   // as they are, so one taken back (元に戻す) takes its tile back to まだ. A tile in use on
@@ -50794,7 +50821,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   function hpOpen(k) {
     const s = hpOpened();
-    if (!homeTile(k) || k === "diet" || s.has(k)) return; // (ダイエット not kept as opened: by its three alone)
+    if (!homeTile(k) || k === "diet" || s.has(k)) return; // (ダイエット not kept as opened: by its four alone)
     s.add(k);
     act(() => settings.set("homeDone", { day: todayKey, keys: [...s], updatedAt: Date.now() }));
   }
@@ -50805,7 +50832,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (k === "journal") return !!(journal.get(d)?.text || "").trim();
     if (k === "study") return study.items.some((x) => x.date === d);
     // (move, きょうの運動's, a 運動 put in today: in ダイエット's since 2026-12-22, by its three)
-    if (k === "diet") return dietDayDone(d); // (its three all done: the user's call, 2026-12-04)
+    if (k === "diet") return dietDayDone(d); // (its four all done: the user's call, 2026-12-04)
     if (k === "routine") return routineDone(d).size > 0;
     if (k === "okane") return mo2ZeroDays().has(d) || expenses.items.some((x) => x.date === d && !x.fixed) || shifts.items.some((x) => hpToday(x.createdAt)); // (家計簿's, a 固定費 put in by itself not one, or バイト's シフト: お金's three in one, 2026-12-10)
     if (k === "todo") return todos.items.some((t) => t.done && doneDay(t) === d);
@@ -51026,7 +51053,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       const avg = bd2SleepAvg(todayKey);
       for (let i = 0; i < 7; i++) {
         const d = addDays(todayKey, i), at = dayAt(d, b.at);
-        if (at > now + 5000 && !recWaits("sleep", d)) out.push({ at, title: "そろそろ寝る時間です", body: avg ? `この7日の睡眠は、平均 ${durText(avg)}です` : "あしたのために、ゆっくり休みましょう", tag: `bd3-bed:${d}`, url: "./#weight" });
+        if (at > now + 5000 && !recWaits("sleep", d)) out.push({ at, title: "そろそろ寝る時間です", body: avg ? `この7日の睡眠は、平均 ${durText(avg)}です` : "あしたのために、ゆっくり休みましょう", tag: `bd3-bed:${d}`, url: "./#sleep" });
       }
     }
     return out;
@@ -51933,7 +51960,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   function renderDt6Sleep() {
     let box = $("dt6Sleep");
-    if (!box) { box = el("div", { class: "card pad dt6-sleep", id: "dt6Sleep", hidden: true }); ($("dt5Ago") || $("dt4Since") || $("wtStats")).after(box); }
+    if (!box) { box = el("div", { class: "card pad dt6-sleep", id: "dt6Sleep", hidden: true }); $("bd2Daily").after(box); } // (on 睡眠's part, the last of its cards, 2026-12-28)
     const r = dt6SleepKg();
     if (r.short < 3 || r.enough < 3) { box.hidden = true; box.replaceChildren(); return; }
     box.hidden = false;
@@ -52533,7 +52560,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   function renderDt9Badges() {
     let box = $("dt9Badges");
-    if (!box) { box = el("div", { class: "card pad dt9-badges", id: "dt9Badges" }); ($("dt6Sleep") || $("wtStats")).after(box); }
+    if (!box) { box = el("div", { class: "card pad dt9-badges", id: "dt9Badges" }); ($("dt5Ago") || $("dt4Since") || $("wtStats")).after(box); }
     const list = dt9Badges(), got = list.filter((b) => b.ok), seenSet = settings.get("dietBadgesSeen"), seen = new Set(Array.isArray(seenSet?.ids) ? seenSet.ids : []);
     // (the first time, those there are taken as seen; kept after this drawing, not in it)
     const fresh = seenSet ? got.filter((b) => !seen.has(b.id)) : [];
@@ -52672,7 +52699,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   function renderDt10MoveKg() {
     let box = $("dt10MoveKg");
-    if (!box) { box = el("div", { class: "card pad dt10-movekg", id: "dt10MoveKg", hidden: true }); ($("dt6Sleep") || $("dt5Ago") || $("wtStats")).after(box); }
+    if (!box) { box = el("div", { class: "card pad dt10-movekg", id: "dt10MoveKg", hidden: true }); ($("dt5Ago") || $("dt4Since") || $("wtStats")).after(box); }
     const r = dt10MoveKg(), wo = r.did >= 5 && r.not >= 5, st = r.su >= 5 && r.sd >= 5;
     if (!wo && !st) { box.hidden = true; box.replaceChildren(); return; }
     box.hidden = false;
@@ -52848,7 +52875,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   function renderDt11Sleep() {
     let box = $("dt11Sleep");
-    if (!box) { box = el("div", { class: "card pad dt11-sleep", id: "dt11Sleep", hidden: true }); ($("dt6Sleep") || $("dt5Ago") || $("wtStats")).after(box); }
+    if (!box) { box = el("div", { class: "card pad dt11-sleep", id: "dt11Sleep", hidden: true }); $("bd2Daily").after(box); } // (on 睡眠's part, over 睡眠と次の日の体重)
     const r = dt11Sleep();
     if (!r) { box.hidden = true; box.replaceChildren(); return; }
     box.hidden = false;
@@ -53400,7 +53427,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   function renderDt13Debt() {
     let box = $("dt13Debt");
-    if (!box) { box = el("div", { class: "card pad dt13-debt", id: "dt13Debt", hidden: true }); ($("dt11Sleep") || $("dt6Sleep") || $("wtStats")).after(box); }
+    if (!box) { box = el("div", { class: "card pad dt13-debt", id: "dt13Debt", hidden: true }); $("bd2Daily").after(box); } // (on 睡眠's part, the first of its cards)
     const r = dt13Debt();
     if (!r) { box.hidden = true; box.replaceChildren(); return; }
     box.hidden = false;
@@ -53628,7 +53655,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   function renderDt15Bed() {
     let box = $("dt15Bed");
-    if (!box) { box = el("div", { class: "card pad dt15-bed", id: "dt15Bed", hidden: true }); ($("dt13Debt") || $("wtStats")).after(box); }
+    if (!box) { box = el("div", { class: "card pad dt15-bed", id: "dt15Bed", hidden: true }); ($("dt13Debt") || $("bd2Daily")).after(box); }
     const r = dt15Bed();
     if (r.had < 3) { box.hidden = true; box.replaceChildren(); return; }
     box.hidden = false;
@@ -53636,7 +53663,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     setChildren(box, el("div", { class: "card-head row-between" }, el("span", {}, "寝る時刻の目標"), el("span", { class: "num" }, `${r.at} まで`)),
       el("div", { class: "dt15-bed-dots", role: "img", "aria-label": `この14日 守れた日 ${r.kept} / ${r.had} 日` }, r.nights.map((n) => el("i", { class: (n.late === null ? "" : n.late > 15 ? "late" : "ok") + (n.d === viewDate ? " today" : ""), title: n.late === null ? `${fmtShort(n.d)} 記録なし` : `${fmtShort(n.d)} ${n.bed}` }))),
       el("p", { class: "sub" }, phrases([`守れた日 ${r.kept} / ${r.had} 日`, r.lateAvg ? `おそくなった日は平均 ${durText(r.lateAvg)} おそい` : null])),
-      el("p", { class: "sub" }, el("button", { type: "button", class: "link-btn", onclick: (ev) => openSettings(ev.detail === 0, "weight", $(b.on ? "bd3BedAt" : "bd3BedOn")) }, b.on ? "目標の時刻を変える" : "寝る時刻のお知らせを使う"), b.on ? "（寝る時刻のお知らせの時刻です）" : "と、この時刻に通知が来ます。"));
+      el("p", { class: "sub" }, el("button", { type: "button", class: "link-btn", onclick: (ev) => openSettings(ev.detail === 0, "sleep", $(b.on ? "bd3BedAt" : "bd3BedOn")) }, b.on ? "目標の時刻を変える" : "寝る時刻のお知らせを使う"), b.on ? "（寝る時刻のお知らせの時刻です）" : "と、この時刻に通知が来ます。"));
   }
 
   // ⑨ 記録のチェック: the 90 days to today's records that look mistyped: a weight 3 kg off the middle of the others within 4
@@ -53664,7 +53691,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       if (!isDay(x.date || x.id || "") || (x.date || x.id) < from || (x.date || x.id) > todayKey) continue;
       const d = x.date || x.id, sl = bd2SleepMins(x);
       if (num(x.steps) > 60000) out.push({ key: `b:${d}:steps`, d, part: "workout", what: "歩数", v: `${fmtN(num(x.steps))} 歩`, why: "6万歩より多い" });
-      if (sl > 0 && sl < 120) out.push({ key: `b:${d}:sleep`, d, part: "weight", what: "睡眠", v: `${x.bed}〜${x.wake}`, why: "2時間より短い" });
+      if (sl > 0 && sl < 120) out.push({ key: `b:${d}:sleep`, d, part: "sleep", what: "睡眠", v: `${x.bed}〜${x.wake}`, why: "2時間より短い" });
     }
     return out.filter((x) => !ok.has(x.key)).sort((a, b) => b.d.localeCompare(a.d));
   }
@@ -60603,10 +60630,10 @@ dialog.ob-tour::backdrop { background: transparent; }
   const obHasRecords = () => ALL_STORES.some((st) => remembers(st) && st.items.length > 0);
   const obPicked = (name) => obDlg.querySelector(`input[name="${name}"]:checked`)?.value || "";
   const obLc = (name) => { const v = svgEl("svg", { class: "lc", width: 24, height: 24, viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false" }); v.append(svgEl("use", { href: "#lc-" + name })); return v; };
-  // the kinds asked about: 毎日記録するもの's first seven (recRemind's) and バイト, which is not one of those; each with what
+  // the kinds asked about: 毎日記録するもの's first seven and 睡眠 (recRemind's; 睡眠 one of its own since 2026-12-28) and バイト, which is not one of those; each with what
   // it keeps in a few words (thicker at the user's second call, 2026-12-20)
-  const OB_KINDS = [["journal", "日記", "journal", "1日のひとこと"], ["weight", "からだ", "weight", "体重・睡眠"], ["meal", "食事", "meal", "食べたものとカロリー"],
-    ["workout", "運動", "workout", "ラン・筋トレ・歩数"], ["study", "勉強", "study", "時間・科目・教材"], ["routine", "ルーティーン", "routine", "毎日のチェック"],
+  const OB_KINDS = [["journal", "日記", "journal", "1日のひとこと"], ["weight", "からだ", "weight", "体重・体脂肪率"], ["meal", "食事", "meal", "食べたものとカロリー"],
+    ["workout", "運動", "workout", "ラン・筋トレ・歩数"], ["sleep", "睡眠", "moon", "寝た時刻と起きた時刻"], ["study", "勉強", "study", "時間・科目・教材"], ["routine", "ルーティーン", "routine", "毎日のチェック"],
     ["money", "家計簿", "money", "支出・収入・予算"], ["job", "バイト", "", "シフトと給料"]];
   // (an account in use elsewhere came: what its settings hold is not asked again)
   const obNew = () => !ob.old;
@@ -61231,7 +61258,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     [TD_MORNING_ID, "朝のToDo", "期限のToDoがある日の朝に", () => tdMorning(), () => true],
     [RT_REMIND_ID, "ルーティーン", "まだの項目があるとき", () => rtRemind(), () => obWants("routine")],
     ["woRemind", "運動", "運動する時間に", () => dt7Remind(), () => obWants("workout")],
-    ["bd3Bed", "寝る時刻", "そろそろ寝る時間に", () => bd3Bed(), () => obWants("weight") && bodyTwo],
+    ["bd3Bed", "寝る時刻", "そろそろ寝る時間に", () => bd3Bed(), () => obWants("sleep") && bodyTwo],
   ];
   function obDrawRemind(box) {
     const r = recRemind(), list = OB_ALARMS.filter(([, , , , show]) => show());
@@ -61327,17 +61354,17 @@ dialog.ob-tour::backdrop { background: transparent; }
       { tab: "journal", at: () => obIn("journal", ".dp-btn"), title: "日付", lines: ["日付を押すと、ほかの日を開けます。", "ダイエット・勉強・ルーティーンのページも同じです。"] },
       { tab: "journal", at: () => $("jnSettings"), title: "日記の設定", lines: ["歯車で、テンプレートの文を決めます。"] },
     ] },
-    { key: "diet", title: "ダイエット", sub: "からだ・食事・運動を記録する", kinds: ["weight", "meal", "workout"], stops: [
-      { tab: "diet", at: () => $("dietParts"), title: "からだ・食事・運動", lines: ["下のバーで、からだ・食事・運動を切りかえます。", "日付は3つで同じです。"] },
+    { key: "diet", title: "ダイエット", sub: "からだ・食事・運動・睡眠を記録する", kinds: ["weight", "meal", "workout", "sleep"], stops: [
+      { tab: "diet", at: () => $("dietParts"), title: "からだ・食事・運動・睡眠", lines: ["下のバーで、からだ・食事・運動・睡眠を切りかえます。", "日付は4つで同じです。"] },
       { tab: "diet", go: () => setDietPart("weight"), at: () => $("wtForm"), title: "体重", kinds: ["weight"], lines: ["きょうの体重を入れて「記録する」を押します。", "体脂肪率やウエストも、いっしょに記録できます。"] },
       { tab: "diet", go: () => setDietPart("weight"), at: () => $("wtKcalForm"), title: "カロリー", kinds: ["weight"], lines: ["基礎代謝は、身長・年齢・性別と体重から自動で出ます。", "食べた量（摂取カロリー）も、いっしょに記録できます。"] },
-      { tab: "diet", go: () => setDietPart("weight"), at: () => $("bd2Daily"), title: "睡眠", kinds: ["weight"], lines: ["寝た時刻と起きた時刻を入れておくと、睡眠も記録できます。"] },
       { tab: "diet", go: () => setDietPart("meal"), at: () => $("mealSlots"), title: "食事", kinds: ["meal"], lines: ["朝食・昼食・夕食・間食を押すと、記録の画面が開きます。", "料理名で探すとカロリーが入ります。写真や成分表示からも入れられます。"] },
       { tab: "diet", go: () => setDietPart("meal"), at: () => $("mealGoalCard"), title: "きょうの食事", kinds: ["meal"], lines: ["きょうの合計と、目安のカロリーが出ます。"] },
       { tab: "diet", go: () => setDietPart("workout"), at: () => $("woMenu"), title: "メニュー", kinds: ["workout"], lines: ["きょうのメニューの名前を押すと、下の欄に入ります。「＋1」で1セットをすぐ記録できます。", "メニューは「編集」で、曜日ごとに変えられます。"] },
       { tab: "diet", go: () => setDietPart("workout"), at: () => $("workoutForm"), title: "運動を記録", kinds: ["workout"], lines: ["ランニングは距離と時間、筋トレは種目・重さ・回数・セットを入れて「追加」を押します。"] },
       { tab: "diet", go: () => setDietPart("workout"), at: () => $("runLevelCard"), title: "ランレベル", kinds: ["workout"], lines: ["走った距離をこれまで全部足して、レベルが上がっていきます。", "押すと、レベルの一覧が開きます。"] },
-      { tab: "diet", go: () => setDietPart("weight"), at: () => $("wtSettings"), title: "ダイエットの設定", lines: ["歯車で、目標体重や摂取カロリーの目安を決めます。", "食事・運動を開いているときは、それぞれの設定（たんぱく質の目標、歩数の目標など）になります。"] },
+      { tab: "diet", go: () => setDietPart("sleep"), at: () => $("bd2Daily"), title: "睡眠", kinds: ["sleep"], lines: ["寝た時刻と起きた時刻を入れると、睡眠の長さが出ます。"] },
+      { tab: "diet", go: () => setDietPart("weight"), at: () => $("wtSettings"), title: "ダイエットの設定", lines: ["歯車で、目標体重や摂取カロリーの目安を決めます。", "食事・運動・睡眠を開いているときは、それぞれの設定（たんぱく質の目標、歩数の目標、寝る時刻のお知らせなど）になります。"] },
     ] },
     { key: "study", title: "勉強", sub: "勉強した時間を記録する", kinds: ["study"], stops: [
       { tab: "study", at: () => $("studyForm"), title: "勉強を記録", lines: ["科目を選んで、時間（分）を入れて「追加」を押します。", "教材を作ったときは、教材を選んでから追加します。「どこまで」進んだかも入れられます。"] },

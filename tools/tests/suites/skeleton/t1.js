@@ -24,6 +24,9 @@ const all = async (list, n, fn) => { const q = [...list]; await Promise.all(Arra
     const R = await real(p), K = await kept(p), k = K[key];
     ok(k && k.w === p.viewportSize().width && k.z.length === 4 && k.z[0].length > 0, `${key}${tag}: kept once it stands`, k && [k.w, k.z.map((a) => a.length)]);
     ok(!!k && k.z.flat().every((n) => Number.isInteger(n)) && Object.keys(k).every((x) => "wdza".includes(x)) && JSON.stringify(k).length < 8000, `${key}${tag}: places and sizes alone, no word of a record`, k && JSON.stringify(k).length);
+    // (this test program's browser says it has a mouse for the moment a page goes away, and 月's ‹ › come out for one: what
+    // it kept then is no phone's, so not kept here, 2026-12-28)
+    if (key === "calendar") await p.evaluate(() => { window.__skel = false; });
     await serve(p, "cut"); await p.reload(); await p.waitForTimeout(250);
     const pts = [...R.cards, ...R.words, ...R.gaps], B = await bones(p, pts);
     if (!B) { ok(false, `${key}${tag}: bones up before the script`); await p.context().close(); return; }

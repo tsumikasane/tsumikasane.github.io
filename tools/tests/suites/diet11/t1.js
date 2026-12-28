@@ -61,7 +61,9 @@ async function unrec(p) { if (await p.evaluate(() => document.getElementById("me
   // ⑧ 睡眠のリズム: weekends 2.5 hours later
   const sl = await W(p, "sleep");
   ok(sl && sl.lag === 150 && sl.n === 30, "⑧ worked out", sl);
-  r = await txt(p, "#dt11Sleep");
+  // (on 睡眠's part since 2026-12-28)
+  await p.click('#dietParts button[data-part="sleep"]'); await p.waitForTimeout(500);
+  r = await txt(p, "#dt11Sleep"); await p.click('#dietParts button[data-part="weight"]'); await p.waitForTimeout(500);
   ok(/週末と平日のずれ 2 時間 30 分 週末は遅く寝て起きています/.test(r), "⑧ said", r);
   // ⑨ 体重の記録の1年
   r = await txt(p, "#dt11Year");

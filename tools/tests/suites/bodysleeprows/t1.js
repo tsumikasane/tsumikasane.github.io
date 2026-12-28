@@ -41,7 +41,7 @@ async function device(b, o = {}, data = { weights: D.weights(), bodyDays: D.body
   const p = await phone(b, WHEN, { deviceScaleFactor: 1, ...o });
   p.real = [];
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (x) => { p.real.push(x.request().url()); return x.abort(); });
-  await seed(p, data, "weight"); await wait(p, 1000);
+  await seed(p, data, "sleep"); await wait(p, 1000);
   await p.locator("#bd2Daily").scrollIntoViewIfNeeded(); await wait(p, 200);
   return p;
 }
@@ -78,10 +78,12 @@ async function device(b, o = {}, data = { weights: D.weights(), bodyDays: D.body
   await setTime(p, "#bd2Wake", "06:30");
   s = await look(p);
   ok(s.lines[1].time === "06:30" && !s.lines[1].none && s.lines[1].color !== muted, "4a. put in again: 06:30, not grey", s.lines[1]);
-  // 5. from the keyboard: Tab from 記録する (カロリー's, the last before 睡眠 since 2026-12-07) onto 寝た's field, the ring round its capsule
-  await p.focus("#wtKcalSubmit"); await p.keyboard.press("Tab"); await wait(p, 200);
+  // 5. from the keyboard: Shift+Tab from 起きた onto 寝た's field (the first on 睡眠's part, 2026-12-28), the ring round its capsule
+  // (the field's own clock button comes first from this side, with no ring, as before: on to the time itself)
+  const onBed = () => p.evaluate(() => document.activeElement?.id === "bd2Bed" && document.activeElement.matches(":focus-visible"));
+  await p.focus("#bd2Wake"); for (let i = 0; i < 4 && !(await onBed()); i++) { await p.keyboard.press("Shift+Tab"); await wait(p, 200); }
   const ring = await p.evaluate(() => { const f = document.activeElement, pill = f?.closest(".bd2-sleep-pill"); return { id: f?.id, style: pill ? getComputedStyle(pill).outlineStyle : null, w: pill ? getComputedStyle(pill).outlineWidth : null }; });
-  ok(ring.id === "bd2Bed" && ring.style === "solid" && parseFloat(ring.w) >= 2, "5. Tab from 記録する: 寝た's field, the ring round its capsule", ring);
+  ok(ring.id === "bd2Bed" && ring.style === "solid" && parseFloat(ring.w) >= 2, "5. Shift+Tab from 起きた: 寝た's field, the ring round its capsule", ring);
   await p.evaluate(() => document.activeElement?.blur());
   ok(!p.errs.length && !p.real.length, "no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   // 6. a day with nothing yet: both --:--, no length, no words under them

@@ -32,7 +32,7 @@ const look = (p) => p.evaluate(() => {
   const gap = (a, b) => (a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null);
   const sheet = document.getElementById("daySheet"), bf0 = document.getElementById("bd3BedFoot"), bf = shown(bf0) ? bf0 : document.getElementById("bd3BedForm"), bn = vis(bf.nextElementSibling);
   const sf0 = document.getElementById("dt11SizeFoot"), sf = shown(sf0) ? sf0 : document.getElementById("dt11SizeForm"), sn = vis(sf.nextElementSibling);
-  return { heads: [...sheet.querySelectorAll("h3")].map((h) => h.textContent.trim()), own: ["bd3WaterForm", "bd3WaterOn", "bd3WaterFrom", "bd3WaterTo", "bd3WaterEvery", "bd3WaterFoot"].filter((id) => document.getElementById(id)),
+  return { heads: [...sheet.querySelectorAll("h3")].map((h) => h.textContent.trim()), seen: [...sheet.querySelectorAll("h3")].filter((h) => h.getClientRects().length).map((h) => h.textContent.trim()), own: ["bd3WaterForm", "bd3WaterOn", "bd3WaterFrom", "bd3WaterTo", "bd3WaterEvery", "bd3WaterFoot"].filter((id) => document.getElementById(id)),
     text: sheet.innerText.replace(/\s+/g, ""), bed: { on: document.getElementById("bd3BedOn").checked, at: document.getElementById("bd3BedAt").value, foot: bf0.textContent, shown: shown(bf0) },
     next: bn ? `${bn.tagName}:${bn.textContent.trim()}` : null, gap: gap(bf, bn), ref: sn ? `${sn.tagName}:${sn.textContent.trim()}` : null, refGap: gap(sf, sn) };
 });
@@ -47,15 +47,19 @@ const look = (p) => p.evaluate(() => {
   await seed(p, DATA, "diet"); await p.evaluate((P) => localStorage.setItem(P + "dietPart", "weight"), P); await p.reload(); await wait(p, 1200);
   // (this device's subscription put in once the page is up, as the app keeps it: a reload would look for the browser's own)
   await p.evaluate((P) => localStorage.setItem(P + "push", JSON.stringify({ id: "dev1", endpoint: "https://web.push.apple.com/x" })), P);
+  await p.click("#wtSettings"); await wait(p, 900);
+  // (寝る時刻のお知らせ in 睡眠's own settings since 2026-12-28: からだ's looked at for 水分 alone, then 睡眠's)
+  const body = await look(p);
+  await p.keyboard.press("Escape"); await wait(p, 600); await p.click('#dietParts button[data-part="sleep"]'); await wait(p, 500);
   await p.click("#wtSettings"); await wait(p, 900); await p.locator("#bd3BedForm").scrollIntoViewIfNeeded(); await wait(p, 300);
 
   // 1. the gear: no 水分のお知らせ (head, お知らせ, はじまり, おわり, 間隔, the words under them), set on before as it was; 寝る時刻の
   // お知らせ as before (its line hidden: 「毎日 ○:○○ に、この端末に届きます。」 taken out, 2026-12-08), サイズと体型写真の
   // お知らせ straight under its fields, as far as 基礎代謝の計算 is under サイズと体型写真のお知らせ's last piece
   let s = await look(p);
-  ok(!s.heads.includes("水分のお知らせ") && !s.own.length && !WORDS.some((w) => s.text.includes(w)), "1. no 水分のお知らせ (お知らせ, はじまり, おわり, 間隔, 「決めた時間のあいだ、…もう届きません。」)", { heads: s.heads, own: s.own, words: WORDS.filter((w) => s.text.includes(w)) });
+  ok(!body.heads.includes("水分のお知らせ") && !s.heads.includes("水分のお知らせ") && !s.own.length && !WORDS.some((w) => body.text.includes(w) || s.text.includes(w)), "1. no 水分のお知らせ (お知らせ, はじまり, おわり, 間隔, 「決めた時間のあいだ、…もう届きません。」)", { heads: s.heads, own: s.own, words: WORDS.filter((w) => s.text.includes(w)) });
   ok(s.heads.includes("寝る時刻のお知らせ") && s.bed.on && s.bed.at === "23:30" && !s.bed.shown && s.bed.foot === "" && !s.text.includes("この端末に届きます"), "1. 寝る時刻のお知らせ as before (on, 23:30), no 「毎日 23:30 に、この端末に届きます。」", s.bed);
-  ok(s.next === "H3:サイズと体型写真のお知らせ" && s.ref === "H3:基礎代謝の計算" && s.gap === s.refGap, "1. サイズと体型写真のお知らせ straight under 寝る時刻のお知らせ, no gap left", { next: s.next, gap: s.gap, ref: s.ref, refGap: s.refGap });
+  ok(body.seen.includes("サイズと体型写真のお知らせ") && !body.seen.includes("寝る時刻のお知らせ") && s.seen.includes("寝る時刻のお知らせ") && !s.seen.includes("サイズと体型写真のお知らせ") && s.next === null, "1. 寝る時刻のお知らせ the last of 睡眠's settings, none of it in からだ's; サイズと体型写真のお知らせ still there", { body: body.seen, sleep: s.seen, next: s.next });
 
   // 2. sent to the notification server (寝る時刻 off and on: the alarms go): no 水分をとりましょう; 寝る時刻's 7 nights there
   await p.locator("#bd3BedOn").click({ force: true }); await wait(p, 300); await p.locator("#bd3BedOn").click({ force: true });

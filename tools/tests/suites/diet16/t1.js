@@ -57,7 +57,7 @@ const off = (p, id) => p.evaluate((id) => document.getElementById(id)?.classList
   ok(!(await p.$("#dt16Toc-weight")) && !(await p.$(".dt16-toc, .dt16-toc-go, .dt16-toc-hide, .dt19-pin, .dt19-find-in"))
     && bdWords.length > 0 && !/もくじ|かくしたカード|名前を押すと、そのカードへ行きます|このページから外せます|よく見るカードは/.test(bdWords), "⑨ no もくじ on からだ", bdWords.slice(0, 120));
   ok(!(await off(p, "dt16Whr")) && await p.isVisible("#dt16Whr") && ((await setting(p, "dietHide"))?.list || []).some((x) => x.id === "dt16Whr"), "⑩ からだ's card hidden before: shown, dietHide kept");
-  ok(await p.isVisible("#bd2Daily") && await p.isVisible("#wtPhotos") && await p.isVisible("#dt16Whr"), "⑨ the cards still there");
+  ok((await p.$("#part-sleep > #bd2Daily")) && await p.isVisible("#wtPhotos") && await p.isVisible("#dt16Whr"), "⑨ the cards still there (睡眠's on its own part since 2026-12-28)");
   await p.evaluate((P) => { const s = JSON.parse(localStorage.getItem(P + "settings") || "[]").filter((x) => x.id !== "dietHide"); localStorage.setItem(P + "settings", JSON.stringify(s)); }, P);
 
   // ④ 1年の距離の目標: none, then 500 km

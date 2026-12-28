@@ -21,11 +21,11 @@ const DATA = {
 };
 const GONE = /のタイムライン|体重と運動は、記録した時刻です|時刻のないもの/;
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
-// the からだ part: any timeline card or its words, the form's weight and 体脂肪率, 睡眠's card shown
+// the からだ part: any timeline card or its words, the form's weight and 体脂肪率, 睡眠's card (睡眠's part, 2026-12-28)
 const look = (p) => p.evaluate((re) => {
   const r = new RegExp(re), part = document.getElementById("part-weight"), shown = (e) => !!e && !e.hidden && !!e.offsetParent;
   return { own: document.querySelectorAll("#dt10Line, .dt10-line, .dt10-l-list").length, cards: [...part.querySelectorAll(".card")].filter((c) => r.test(c.innerText || c.textContent)).map((c) => c.id || c.className),
-    text: r.test(part.innerText), kg: document.getElementById("wtInput").value, fat: document.getElementById("wtFat").value, sleep: shown(document.getElementById("bd2Daily")) };
+    text: r.test(part.innerText), kg: document.getElementById("wtInput").value, fat: document.getElementById("wtFat").value, sleep: !!document.getElementById("bd2Daily")?.closest("#part-sleep") && /睡眠/.test(document.getElementById("bd2Daily").textContent) };
 }, GONE.source);
 (async () => {
   const b = await chromium.launch();

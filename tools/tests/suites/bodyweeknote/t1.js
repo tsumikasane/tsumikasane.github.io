@@ -25,7 +25,7 @@ const look = (p) => p.evaluate(() => {
   const gap = (a, b) => (a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null);
   const size = document.getElementById("bd2SizeGoalForm"), next = vis(size.nextElementSibling);
   const ref = document.getElementById("bodyForm"), refNext = vis(ref.nextElementSibling);
-  return { own: document.querySelectorAll("#bd2WeekForm, #bd2WeekOn, #bd2WeekAt, #bd2WeekFoot").length, heads: [...document.querySelectorAll("#bodyGroup .group-head")].map((h) => h.textContent.trim()),
+  return { bed: document.getElementById("bd3BedForm")?.parentElement.id ?? null, own: document.querySelectorAll("#bd2WeekForm, #bd2WeekOn, #bd2WeekAt, #bd2WeekFoot").length, heads: [...document.querySelectorAll("#bodyGroup .group-head")].map((h) => h.textContent.trim()),
     next: next ? `${next.tagName}:${next.textContent.trim()}` : null, gap: gap(size, next), ref: refNext ? `${refNext.tagName}:${refNext.textContent.trim()}` : null, refGap: gap(ref, refNext),
     sheet: document.getElementById("daySheet").innerText.replace(/\s+/g, ""), side: document.documentElement.scrollWidth - innerWidth };
 });
@@ -50,8 +50,9 @@ async function device(b, data, here, o = {}) {
   // under サイズの目標, as far as メンテナンスカロリーの計算 is under 基礎代謝の計算's fields
   let s = await look(p);
   ok(s.own === 0 && !s.heads.includes("週のまとめのお知らせ") && !said(s).length, "1. no 週のまとめのお知らせ (お知らせ, 月曜の時刻, the line), nor its words", { own: s.own, heads: s.heads, said: said(s) });
-  ok(s.heads.includes("寝る時刻のお知らせ") && s.heads.includes("サイズの目標"), "1. サイズの目標 and 寝る時刻のお知らせ kept", s.heads);
-  ok(s.next === "H3:寝る時刻のお知らせ" && s.ref === "H3:メンテナンスカロリーの計算" && s.gap === s.refGap, "1. 寝る時刻のお知らせ straight under サイズの目標, no gap left", { next: s.next, gap: s.gap, ref: s.ref, refGap: s.refGap });
+  // (寝る時刻のお知らせ in 睡眠's own settings since 2026-12-28: サイズと体型写真のお知らせ next here)
+  ok(s.heads.includes("サイズの目標") && s.bed === "sleepSetGroup", "1. サイズの目標 and 寝る時刻のお知らせ kept", { heads: s.heads, bed: s.bed });
+  ok(s.next === "H3:サイズと体型写真のお知らせ" && s.ref === "H3:メンテナンスカロリーの計算" && s.gap === s.refGap, "1. サイズと体型写真のお知らせ straight under サイズの目標, no gap left", { next: s.next, gap: s.gap, ref: s.ref, refGap: s.refGap });
   ok(!(await setting(p, "bd2Week")), "1. nothing set by the page", await setting(p, "bd2Week"));
   ok(!p.errs.length && !p.real.length, "1. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 

@@ -131,8 +131,11 @@ async function putBack(p, kept) {
   ok(!(await p.$("#dt13Sim")) && !(await p.evaluate(() => [...document.querySelectorAll("#part-weight .card")].some((c) => c.innerText.includes("もし1日")))), "⑧ もし1日 ○ kcal なら: gone");
   ok((await setting(p, "kcalGoal"))?.target === 1800, "⑧ the 目安 as it was");
   // ⑨ 睡眠負債: 5 時間
+  // (on 睡眠's part since 2026-12-28)
+  await part(p, "sleep");
   r = await txt(p, "#dt13Debt");
   ok(/睡眠負債（この7日） 5 時間/.test(r) && /平均 6 時間 17 分・6時間未満 2 日 週末の寝だめでは取り戻しきれません/.test(r) && (await p.locator("#dt13Debt .dt13-debt-bar i.short").count()) === 2, "⑨ the debt", r);
+  await part(p, "weight");
   // ⑩ 写真をパラパラ見る: 3 photos, played to the end
   ok(await p.isHidden("#dt13Flip"), "⑩ none yet: hidden");
   for (const [d, c] of [[D.addDays(DAY, -20), "#c33"], [D.addDays(DAY, -10), "#3c3"], [DAY, "#33c"]]) await W(p, "addPhoto", d, c);

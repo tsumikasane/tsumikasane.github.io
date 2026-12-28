@@ -55,7 +55,7 @@ async function gear(p) { await p.click("#wtSettings"); await wait(p, 900); await
   let s = await look(p);
   ok(s.shown && s.head === "サイズの目標" && J(s.goals) === J(GOAL_KINDS) && s.waist === "76.0", "1. サイズの目標: its head and ウエスト (76.0), as before", { head: s.head, goals: s.goals, waist: s.waist });
   ok(!said(s), "1. no 「決めたサイズは、サイズのグラフに線で出て、あと何 cm かがわかります。」");
-  ok(s.next?.cls === "group-head" && s.next.text === "寝る時刻のお知らせ" && s.tNext === "はじめた日" && s.gap === s.tGap, "1. right under its fields, 寝る時刻のお知らせ's head, as close as はじめた日's is to 目標's (no room left)", { next: s.next, gap: s.gap, tNext: s.tNext, tGap: s.tGap });
+  ok(s.next?.cls === "group-head" && s.next.text === "サイズと体型写真のお知らせ" && s.tNext === "はじめた日" && s.gap === s.tGap, "1. right under its fields, サイズと体型写真のお知らせ's head (寝る時刻のお知らせ in 睡眠's settings since 2026-12-28), as close as はじめた日's is to 目標's (no room left)", { next: s.next, gap: s.gap, tNext: s.tNext, tGap: s.tGap });
   ok(s.side <= 0, "1. no sideways scroll", s.side);
 
   // 2. the goal set (ウエスト 74): kept; emptied: gone, the words not back; set again (76): kept
@@ -79,7 +79,7 @@ async function gear(p) { await p.click("#wtSettings"); await wait(p, 900); await
   await gear(q);
   s = await look(q);
   ok(s.shown && s.head === "サイズの目標" && J(s.goals) === J(GOAL_KINDS) && s.waist === "76.0" && !said(s), "4. 320 wide: サイズの目標's head and ウエスト (76.0), no 「決めたサイズは、…」", { head: s.head, goals: s.goals, waist: s.waist, said: said(s) });
-  ok(s.next?.cls === "group-head" && s.next.text === "寝る時刻のお知らせ" && s.gap === s.tGap && s.side <= 0, "4. 320 wide: 寝る時刻のお知らせ's head right under, no room left; no sideways scroll", { next: s.next, gap: s.gap, tGap: s.tGap, side: s.side });
+  ok(s.next?.cls === "group-head" && s.next.text === "サイズと体型写真のお知らせ" && s.gap === s.tGap && s.side <= 0, "4. 320 wide: サイズと体型写真のお知らせ's head right under, no room left; no sideways scroll", { next: s.next, gap: s.gap, tGap: s.tGap, side: s.side });
 
   // 5. no errors; the real notification server never asked
   ok(!p.errs.length && !q.errs.length && !p.real.length && !q.real.length, "5. no page errors, the real notification server never asked", { errs: [...p.errs, ...q.errs], real: [...p.real, ...q.real] });

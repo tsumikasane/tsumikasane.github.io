@@ -14,7 +14,7 @@ const { URL0, J, wait, device, open, again, st, tip, next, rect } = require("./k
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + J(x) : "")); if (!c) fails++; };
 const PARTS = [["つみあげる", "きょうの記録をするページ"], ["カレンダー", "予定を入れるページ"], ["ToDo", "やることを書いておくページ"], ["目標", "目標と期限を決めるページ"], ["日記", "一日のできごとを書く"],
-  ["ダイエット", "からだ・食事・運動を記録する"], ["勉強", "勉強した時間を記録する"], ["ルーティーン", "毎日やることをチェックする"], ["家計簿・バイト", "お金の出入りと給料を記録する"], ["つみかさね", "つみあげた記録をふりかえるページ"], ["設定とバックアップ", "記録を守る・もう一度見る"]];
+  ["ダイエット", "からだ・食事・運動・睡眠を記録する"], ["勉強", "勉強した時間を記録する"], ["ルーティーン", "毎日やることをチェックする"], ["家計簿・バイト", "お金の出入りと給料を記録する"], ["つみかさね", "つみあげた記録をふりかえるページ"], ["設定とバックアップ", "記録を守る・もう一度見る"]];
 // every stop: its part, title, page, and where its place is (the first of these on the page)
 const STOPS = [
   ["つみあげる", "きょうのタイル", "home", ["#homeTiles"]], ["つみあげる", "タイルを長押し", "home", ["#homeTiles > .tile", "#homeTiles"]], ["つみあげる", "「まだ」と「完了」", "home", ["#homeParts"]], ["つみあげる", "タイルの設定", "home", ["#homeSettings"]], ["つみあげる", "メニュー", "home", ["#menu"]],
@@ -22,8 +22,8 @@ const STOPS = [
   ["ToDo", "ToDoを追加", "todo", ["#td23Fab", "#todoAdd"]], ["ToDo", "リスト", "todo", ["#todoTabs"]], ["ToDo", "探す・絞り込み", "todo", ["#todoSearchBox", "#todoTabs"]], ["ToDo", "見通し・編集・その他", "todo", ["*:has(> #todoWeek)", "#todoWeek"]], ["ToDo", "完了と長押し", "todo", ["#todoParts"]],
   ["目標", "目標を追加", "goal", ["#goalAdd"]], ["目標", "マスと「進行中」「達成」", "goal", ["#goalFilters"]], ["目標", "目標の設定", "goal", ["#goalSettings"]],
   ["日記", "日記を書く", "journal", ["#jnCard"]], ["日記", "テンプレートとタグ", "journal", ["#sec-journal .jn-tool-row", "#sec-journal #jnTools .chip-btn", "#jnCard"]], ["日記", "日付", "journal", ["#sec-journal .dp-btn"]], ["日記", "日記の設定", "journal", ["#jnSettings"]],
-  ["ダイエット", "からだ・食事・運動", "diet", ["#dietParts"]], ["ダイエット", "体重", "diet", ["#wtForm"]], ["ダイエット", "カロリー", "diet", ["#wtKcalForm"]], ["ダイエット", "睡眠", "diet", ["#bd2Daily"]], ["ダイエット", "食事", "diet", ["#mealSlots"]],
-  ["ダイエット", "きょうの食事", "diet", ["#mealGoalCard"]], ["ダイエット", "メニュー", "diet", ["#woMenu"]], ["ダイエット", "運動を記録", "diet", ["#workoutForm"]], ["ダイエット", "ランレベル", "diet", ["#runLevelCard"]], ["ダイエット", "ダイエットの設定", "diet", ["#wtSettings"]],
+  ["ダイエット", "からだ・食事・運動・睡眠", "diet", ["#dietParts"]], ["ダイエット", "体重", "diet", ["#wtForm"]], ["ダイエット", "カロリー", "diet", ["#wtKcalForm"]], ["ダイエット", "食事", "diet", ["#mealSlots"]],
+  ["ダイエット", "きょうの食事", "diet", ["#mealGoalCard"]], ["ダイエット", "メニュー", "diet", ["#woMenu"]], ["ダイエット", "運動を記録", "diet", ["#workoutForm"]], ["ダイエット", "ランレベル", "diet", ["#runLevelCard"]], ["ダイエット", "睡眠", "diet", ["#bd2Daily"]], ["ダイエット", "ダイエットの設定", "diet", ["#wtSettings"]],
   ["勉強", "勉強を記録", "study", ["#studyForm"]], ["勉強", "タイマー", "study", ["#stTimer"]], ["勉強", "勉強の設定", "study", ["#studySettings"]],
   ["ルーティーン", "項目を追加", "routine", ["#rtForm"]], ["ルーティーン", "チェック", "routine", ["#sec-routine #rtList > li[data-rt]", "#rtForm"]], ["ルーティーン", "項目の設定", "routine", ["#sec-routine #rtList .rt-opts", "#sec-routine #rtList > li[data-rt]", "#rtForm"]], ["ルーティーン", "ルーティーンの設定", "routine", ["#rtSettings"]],
   ["家計簿・バイト", "家計簿・まとめ・バイト", "money", ["#moneyParts"]], ["家計簿・バイト", "支出を入力", "money", ["#exForm"]], ["家計簿・バイト", "今月の合計", "money", ["#sec-money .mo-sum-card", "#exForm"]], ["家計簿・バイト", "まとめ", "money", ["#trendCard", "#moneyParts"]], ["家計簿・バイト", "バイト", "money", ["#jobSum", "#moneyParts"]], ["家計簿・バイト", "家計簿の設定", "money", ["#moneySettings"]],
@@ -123,7 +123,7 @@ async function fromSettings(p) {
   await p.click("#obTourNext"); await wait(p, 700);
   t = await tip(p);
   const shown = await pressedPart(p);
-  ok(first === "からだ・食事・運動" && t.title === "体重" && t.count === "2 / 10" && shown === "weight", "4. ダイエット pressed: からだ・食事・運動, then 体重 with からだ put up", { first, t, shown });
+  ok(first === "からだ・食事・運動・睡眠" && t.title === "体重" && t.count === "2 / 10" && shown === "weight", "4. ダイエット pressed: からだ・食事・運動・睡眠, then 体重 with からだ put up", { first, t, shown });
   await p.click("#obTourEnd"); await wait(p, 600);
   await again(p, "diet");
   ok(was === "meal" && (await pressedPart(p)) === "meal" && !(await tip(p)).open, "4. スキップ: ダイエット's part as before the tour (食事)", await pressedPart(p));
@@ -155,7 +155,7 @@ async function fromSettings(p) {
   }
   const chs = [...new Set(path.map((x) => x[0]))], diet = path.filter((x) => x[0] === "ダイエット");
   ok(J(chs) === J(["つみあげる", "カレンダー", "ToDo", "目標", "日記", "ダイエット", "つみかさね", "設定とバックアップ"]) && path.length === 35, "5. 日記 and 食事 picked: はじめから見る goes through つみあげる, カレンダー, ToDo, 目標, 日記, ダイエット, つみかさね, 設定とバックアップ (35 stops)", { chs, n: path.length });
-  ok(J(diet) === J([["ダイエット", "からだ・食事・運動", "1 / 4"], ["ダイエット", "食事", "2 / 4"], ["ダイエット", "きょうの食事", "3 / 4"], ["ダイエット", "ダイエットの設定", "4 / 4"]]), "5. in ダイエット, 食事's stops only (and those for all of it)", diet);
+  ok(J(diet) === J([["ダイエット", "からだ・食事・運動・睡眠", "1 / 4"], ["ダイエット", "食事", "2 / 4"], ["ダイエット", "きょうの食事", "3 / 4"], ["ダイエット", "ダイエットの設定", "4 / 4"]]), "5. in ダイエット, 食事's stops only (and those for all of it)", diet);
   await p.click("#obTourToc"); await wait(p, 600);
   await p.click("#obTipList li:nth-child(7) button"); await wait(p, 700);
   t = await tip(p);

@@ -24,13 +24,13 @@ const DATA = {
 };
 const look = (p) => p.evaluate(() => {
   const part = document.getElementById("part-weight"), kids = [...part.children].filter((e) => !e.hidden && e.getClientRects().length > 0 && !e.classList.contains("sr-only"));
-  const i = kids.findIndex((e) => e.id === "bd2Daily"), r = (e) => e.getBoundingClientRect(), t = (e) => e?.innerText.replace(/\s+/g, " ").trim() ?? null;
+  const nap = document.querySelector("#part-sleep > #bd2Daily"), r = (e) => e.getBoundingClientRect(), t = (e) => e?.innerText.replace(/\s+/g, " ").trim() ?? null;
   return { card: !!document.querySelector("#dt6Score, .dt6-score, #dt19Story, .dt19-story"), words: (document.body.innerText.match(/からだスコア|\d+ ?点(?!検)|25点ずつ|半分で13点|ウエスト身長比|おなかまわりに気をつけて|0\.5 未満がめやす|これまでのあゆみ|ダイエットをはじめた|はじめて 3 km を走った/) || [])[0] ?? null,
-    sleep: t(kids[i])?.slice(0, 12) ?? null, room: kids[i + 1] ? Math.round(r(kids[i + 1]).top - r(kids[i]).bottom) : null, own: Math.round(parseFloat(getComputedStyle(part).rowGap)),
+    sleep: nap?.textContent.replace(/\s+/g, " ").trim().slice(0, 12) ?? null, onBody: !!part.querySelector("#bd2Daily"), gaps: kids.slice(1).map((e, i) => Math.round(r(e).top - r(kids[i]).bottom)), own: Math.round(parseFloat(getComputedStyle(part).rowGap)),
     tiles: [...document.querySelectorAll("#wtStats .stat")].map((e) => t(e).split(" ")[0]), size: /ウエスト/.test(part.innerText), end: kids[kids.length - 1].id || kids[kids.length - 1].className, side: document.documentElement.scrollWidth - innerWidth };
 });
 const gone = (s) => !s.card && !s.words && s.side <= 0;
-const kept = (s) => /^睡眠/.test(s.sleep || "") && s.room === s.own && s.tiles.length > 3 && s.tiles[s.tiles.length - 1] === "続けて記録" && s.size;
+const kept = (s) => /^睡眠/.test(s.sleep || "") && !s.onBody && s.gaps.length > 2 && s.gaps.every((g) => g === s.own) && s.tiles.length > 3 && s.tiles[s.tiles.length - 1] === "続けて記録" && s.size;
 (async () => {
   const b = await chromium.launch();
   const p = await phone(b, at("10:00", DAY), { deviceScaleFactor: process.env.SHOTS ? 2 : 1 });
@@ -43,7 +43,7 @@ const kept = (s) => /^睡眠/.test(s.sleep || "") && s.room === s.own && s.tiles
   // 1. today
   let s = await look(p);
   ok(gone(s), "1. today: no からだスコア, no ウエスト身長比, no これまでのあゆみ, nor their words", s);
-  ok(kept(s), "1. today: 睡眠, the page's own gap under it, the other tiles (続けて記録 last) and ウエスト kept", s);
+  ok(kept(s), "1. today: 睡眠 (its own part, 2026-12-28), the page's own gap between からだ's cards, the other tiles (続けて記録 last) and ウエスト kept", s);
   if (process.env.SHOTS) for (const [n, id] of [["score", "bd2Daily"], ["tiles", "wtStats"], ["end", "wtPhotos"]]) { await p.evaluate((id) => scrollBy(0, document.getElementById(id).getBoundingClientRect().top - 110), id); await wait(p, 500); await p.screenshot({ path: `${process.env.SHOTS}/body-${n}.png` }); }
 
   // 2. 12/5, picked on the wheels

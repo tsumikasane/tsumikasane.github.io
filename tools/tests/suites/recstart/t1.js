@@ -12,7 +12,7 @@ const J = JSON.stringify, wait = (p, ms) => p.waitForTimeout(ms), DAY = "2026-12
 const span = (k, on, from = DAY) => ({ id: "recStart:" + k, spans: [{ from, on }], updatedAt: T(from) });
 const KINDS = ["journal", "weight", "sleep", "meal", "workout", "study", "routine", "money", "job", "todo"];
 // where each kind's card is: the page, its part, the words before the day, and its gear's heading
-const WHERE = { journal: ["journal"], weight: ["diet", "weight", "", "からだを始める日"], sleep: ["diet", "weight", "睡眠は", "睡眠を始める日"], meal: ["diet", "meal"], workout: ["diet", "workout"], study: ["study"], routine: ["routine"],
+const WHERE = { journal: ["journal"], weight: ["diet", "weight", "", "からだを始める日"], sleep: ["diet", "sleep"], meal: ["diet", "meal"], workout: ["diet", "workout"], study: ["study"], routine: ["routine"],
   money: ["money", "book"], job: ["money", "job"], todo: ["todo"] };
 const BASE = { subjects: [{ id: "en", name: "英語", color: "blue", order: 0, createdAt: T("2026-08-01") }], routines: [{ id: "r1", name: "例の習慣", order: 0, createdAt: T("2026-08-01") }],
   todos: [{ id: "t1", text: "例のToDo1", createdAt: T("2026-12-20"), done: false }] };
@@ -93,7 +93,7 @@ async function everyKind(b, o, w) {
     ok(/1\/1から$/.test((await t("journal")) || "") && /1\/1から$/.test((await t("study")) || "") && /1\/1から$/.test((await t("routine")) || ""), "2. 日記・勉強・ルーティーン: 1/1から", [await t("journal"), await t("study"), await t("routine")]);
     ok(/^ToDo1件1\/1から/.test((await t("todo")) || "") && /例のToDo1/.test((await t("todo")) || ""), "2. ToDo: its count and list, 1/1から", await t("todo"));
     const diet = await seen(p, '.tile[data-tile="weight"] .dt-val, .tile[data-tile="diet"] .dt-val');
-    ok(diet.length === 3 && diet.every((x) => x === "1/1から"), "2. ダイエット: からだ・食事・運動, 1/1から each", diet);
+    ok(diet.length === 4 && diet.every((x) => x === "1/1から"), "2. ダイエット: からだ・食事・睡眠・運動, 1/1から each", diet);
     const money = await tile(p, "okane");
     ok((money.match(/1\/1から/g) || []).length === 2, "2. お金: 家計簿・バイト, 1/1から", money);
     ok((await side(p)) <= 0, "2. つみあげる: no sideways scroll");
@@ -102,7 +102,7 @@ async function everyKind(b, o, w) {
     const [tab, part, pre = "", head = "始める日"] = WHERE[k];
     await page(p, tab, part);
     const l = await cards(p);
-    ok(l.includes(`${pre}1月1日（金）から始めます`) && l.length === (tab === "diet" && part === "weight" ? 2 : 1) && (await side(p)) <= 0, `2. ${w}${k}: the day on its page, no other's`, { l, side: await side(p) });
+    ok(l.includes(`${pre}1月1日（金）から始めます`) && l.length === 1 && (await side(p)) <= 0, `2. ${w}${k}: the day on its page, no other's`, { l, side: await side(p) });
     const btn = p.locator(`.rec-start-row[data-k="${k}"] .btn:visible`);
     const row = await btn.evaluate((x) => { const r = x.getBoundingClientRect(), c = x.closest(".card").getBoundingClientRect(); return { in: r.right <= c.right && r.left >= c.left, h: r.height }; });
     await btn.click(); await wait(p, 900);

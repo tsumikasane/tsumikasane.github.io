@@ -14,17 +14,16 @@ const wait = (p, ms) => p.waitForTimeout(ms);
 const DAY = "2026-12-06", T = (d, hm) => Date.parse(`${d}T${hm}:00+09:00`);
 const GONE = ["決めた時刻に、そろそろ寝る時間だとお知らせします", "この7日の平均の睡眠時間つき"];
 const setting = (p, id) => p.evaluate(({ P, id }) => (JSON.parse(localStorage.getItem(P + "settings") || "[]").find((x) => x.id === id) || null), { P, id });
-// 寝る時刻のお知らせ: its head, the switch, 時刻, the line under it, what's next and how far, the sheet's words; and, for the
-// gap, 基礎代謝の計算's fields with メンテナンスカロリーの計算 straight under them
+// 寝る時刻のお知らせ: its head, the switch, 時刻, the line under it, what's next, whose 設定 it is in and that
+// 設定's headings (睡眠's own since the user's call, 2026-12-28; からだ's before), the sheet's words
 const look = (p) => p.evaluate(() => {
   const shown = (n) => !!n && !n.hidden && getComputedStyle(n).display !== "none";
   const vis = (n) => { while (n && !shown(n)) n = n.nextElementSibling; return n; };
-  const gap = (a, b) => (a && b ? Math.round(b.getBoundingClientRect().top - a.getBoundingClientRect().bottom) : null);
   const form = document.getElementById("bd3BedForm"), f = document.getElementById("bd3BedFoot"), next = vis(form.nextElementSibling);
-  const ref = document.getElementById("bodyForm"), refNext = vis(ref.nextElementSibling);
+  const view = form.closest(".sheet-view");
   return { head: form.previousElementSibling?.textContent.trim(), on: document.getElementById("bd3BedOn").checked, at: document.getElementById("bd3BedAt").value,
     off: document.getElementById("bd3BedAt").disabled, foot: { hidden: f.hidden, shown: shown(f), text: f.textContent }, next: next ? `${next.tagName}:${next.textContent.trim()}` : null,
-    gap: gap(form, next), ref: refNext ? `${refNext.tagName}:${refNext.textContent.trim()}` : null, refGap: gap(ref, refNext), sheet: document.getElementById("daySheet").innerText.replace(/\s+/g, ""),
+    where: view.id, heads: [...view.querySelectorAll(".group-head")].filter((h) => h.getClientRects().length).map((h) => h.textContent.trim()).join("・"), sheet: document.getElementById("daySheet").innerText.replace(/\s+/g, ""),
     side: document.documentElement.scrollWidth - innerWidth };
 });
 const said = (s) => [...GONE.filter((w) => s.sheet.includes(w)), ...(s.sheet.match(/毎日\d{1,2}:\d{2}に、この端末に届きます/g) || [])];
@@ -34,7 +33,7 @@ async function device(b, data, here, o = {}) {
   await p.context().addInitScript((here) => { window.__pushServer = "https://push.example.test"; if (here) try { Object.defineProperty(Notification, "permission", { get: () => "granted" }); } catch {} }, here);
   await p.context().route("https://push.example.test/**", (r) => (here ? r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true,"sub":true,"alarms":0}' }) : r.fulfill({ status: 404, contentType: "application/json", body: "{}" })));
   await p.context().route("https://tsumikasane-push.tsumikasane-app.workers.dev/**", (r) => { p.real.push(r.request().url()); return r.abort(); });
-  await seed(p, data, "diet"); await p.evaluate((P) => localStorage.setItem(P + "dietPart", "weight"), P); await p.reload(); await wait(p, 1200);
+  await seed(p, data, "diet"); await p.evaluate((P) => localStorage.setItem(P + "dietPart", "sleep"), P); await p.reload(); await wait(p, 1200);
   // (this device's subscription put in once the page is up, as the app keeps it: a reload would look for the browser's own)
   if (here) await p.evaluate((P) => localStorage.setItem(P + "push", JSON.stringify({ id: "dev1", endpoint: "https://web.push.apple.com/x" })), P);
   await p.click("#wtSettings"); await wait(p, 900); await p.locator("#bd3BedForm").scrollIntoViewIfNeeded(); await wait(p, 300);
@@ -45,34 +44,32 @@ async function device(b, data, here, o = {}) {
   const p = await device(b, { weights: [{ id: DAY, date: DAY, kg: 62.0, createdAt: T(DAY, "07:30") }] }, true);
 
   // 1. off at first: お知らせ off, 23:00 (not to be changed till on); no 「決めた時刻に、そろそろ寝る時間だとお知らせします
-  // （この7日の平均の睡眠時間つき）。」, the line hidden; サイズと体型写真のお知らせ straight under, as far as メンテナンスカロリーの
-  // 計算 is under 基礎代謝の計算's fields
+  // （この7日の平均の睡眠時間つき）。」, the line hidden; the last of 睡眠's 設定, nothing under it
   let s = await look(p);
   ok(s.head === "寝る時刻のお知らせ" && !s.on && s.at === "23:00" && s.off, "1. off: お知らせ, 23:00, as before", { head: s.head, on: s.on, at: s.at, off: s.off });
   ok(s.foot.hidden && !s.foot.shown && s.foot.text === "" && !said(s).length, "1. no 「決めた時刻に、そろそろ寝る時間だとお知らせします（この7日の平均の睡眠時間つき）。」, the line hidden", { foot: s.foot, said: said(s) });
-  ok(s.next === "H3:サイズと体型写真のお知らせ" && s.ref === "H3:メンテナンスカロリーの計算" && s.gap === s.refGap, "1. サイズと体型写真のお知らせ straight under, no gap left", { next: s.next, gap: s.gap, ref: s.ref, refGap: s.refGap });
+  ok(s.next === null && s.where === "sleepSetGroup" && s.heads === "始める日・寝る時刻のお知らせ", "1. the last of 睡眠's own 設定 (out of からだ's, the user's call, 2026-12-28), nothing under it", { next: s.next, where: s.where, heads: s.heads });
 
-  // 2. on (this device getting them): kept; no 「毎日 23:00 に、この端末に届きます。」, the line hidden; サイズと体型写真のお知らせ
-  // straight under, no gap left
+  // 2. on (this device getting them): kept; no 「毎日 23:00 に、この端末に届きます。」, the line hidden; nothing under it
   await p.locator("#bd3BedOn").click({ force: true }); await wait(p, 600);
   let set = await setting(p, "bd3Bed");
   s = await look(p);
   ok(set?.on === true && (set.at ?? "23:00") === "23:00" && s.on && !s.off, "2. on: kept (23:00)", set);
   ok(s.foot.hidden && !s.foot.shown && s.foot.text === "" && !said(s).length, "2. on: no 「毎日 23:00 に、この端末に届きます。」, the line hidden", { foot: s.foot, said: said(s) });
-  ok(s.next === "H3:サイズと体型写真のお知らせ" && s.gap === s.refGap, "2. on: サイズと体型写真のお知らせ straight under, no gap left", { next: s.next, gap: s.gap, refGap: s.refGap });
+  ok(s.next === null, "2. on: nothing under it", { next: s.next });
 
   // 3. at 22:30: kept; still no words, the line hidden
   await p.fill("#bd3BedAt", "22:30"); await p.dispatchEvent("#bd3BedAt", "change"); await wait(p, 500);
   set = await setting(p, "bd3Bed");
   s = await look(p);
-  ok(set?.on === true && set.at === "22:30" && s.foot.hidden && s.foot.text === "" && !said(s).length && s.gap === s.refGap, "3. 22:30: kept; no 「毎日 22:30 に、この端末に届きます。」, no gap", { set, foot: s.foot, said: said(s) });
+  ok(set?.on === true && set.at === "22:30" && s.foot.hidden && s.foot.text === "" && !said(s).length && s.next === null, "3. 22:30: kept; no 「毎日 22:30 に、この端末に届きます。」, nothing under it", { set, foot: s.foot, said: said(s) });
 
-  // 4. off again: kept (22:30); still no words, the line hidden, no gap
+  // 4. off again: kept (22:30); still no words, the line hidden, nothing under it
   await p.locator("#bd3BedOn").click({ force: true }); await wait(p, 600);
   set = await setting(p, "bd3Bed");
   s = await look(p);
   ok(set?.on === false && set.at === "22:30" && !s.on && s.at === "22:30" && s.off, "4. off again: kept (22:30)", set);
-  ok(s.foot.hidden && s.foot.text === "" && !said(s).length && s.next === "H3:サイズと体型写真のお知らせ" && s.gap === s.refGap, "4. off again: no words, the line hidden, no gap", { foot: s.foot, said: said(s), gap: s.gap, refGap: s.refGap });
+  ok(s.foot.hidden && s.foot.text === "" && !said(s).length && s.next === null, "4. off again: no words, the line hidden, nothing under it", { foot: s.foot, said: said(s), next: s.next });
   ok(!p.errs.length && !p.real.length, "4. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
 
   // 5. on from before, the notifications not set up here (320 wide): no words either (what to do taken out, 2026-12-19,

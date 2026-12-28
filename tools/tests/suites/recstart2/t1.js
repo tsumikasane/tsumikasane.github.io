@@ -57,10 +57,10 @@ const daysOf = async (p) => { const o = {}; for (const [t, title, , tag] of awai
 
   // ダイエット's day: the parts begun alone
   const meal = [{ id: "m1", date: DAY, kind: "lunch", text: "例のごはん", createdAt: T(DAY) }];
-  const diet = await open(b, { settings: [span("weight"), span("workout")], meals: meal });
-  ok((await diet.evaluate((d) => window.__rs.diet(d), DAY)) === true, "4. ダイエット: からだ and 運動 to begin, 食事 recorded: done");
-  const none = await open(b, { settings: [span("weight"), span("workout"), span("meal")], meals: meal });
-  ok((await none.evaluate((d) => window.__rs.diet(d), DAY)) === false, "4. ダイエット: all three to begin: not done");
+  const diet = await open(b, { settings: [span("weight"), span("workout"), span("sleep")], meals: meal });
+  ok((await diet.evaluate((d) => window.__rs.diet(d), DAY)) === true, "4. ダイエット: からだ, 運動 and 睡眠 to begin, 食事 recorded: done");
+  const none = await open(b, { settings: [span("weight"), span("workout"), span("meal"), span("sleep")], meals: meal });
+  ok((await none.evaluate((d) => window.__rs.diet(d), DAY)) === false, "4. ダイエット: all four to begin: not done");
   const part = await open(b, { settings: [span("workout")], meals: meal });
   ok((await part.evaluate((d) => window.__rs.diet(d), DAY)) === false, "4. ダイエット: からだ begun and not recorded: not done");
 

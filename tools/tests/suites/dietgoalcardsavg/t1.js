@@ -35,7 +35,7 @@ const look = (p) => p.evaluate(() => {
     side: document.documentElement.scrollWidth - innerWidth };
 });
 const gear = (p) => p.evaluate(() => ({ own: document.querySelectorAll("#bd2WeekForm, #bd2WeekOn, #bd2WeekAt, #bd2WeekFoot").length,
-  heads: [...document.querySelectorAll("#bodyGroup .group-head")].map((h) => h.textContent.trim()), bed: !!document.getElementById("bd3BedForm"),
+  heads: [...document.querySelectorAll("#bodyGroup .group-head")].map((h) => h.textContent.trim()), bed: document.querySelector("#sleepSetGroup #bd3BedForm") ? [...document.querySelectorAll("#sleepSetGroup .group-head")].map((h) => h.textContent.trim()) : [],
   sheet: document.getElementById("daySheet").innerText, side: document.documentElement.scrollWidth - innerWidth }));
 async function device(b, width = 393, dark = false) {
   const p = await phone(b, new Date(`${DAY}T10:00:00+09:00`), { deviceScaleFactor: 1, viewport: { width, height: 852 }, colorScheme: dark ? "dark" : "light" });
@@ -64,7 +64,7 @@ async function device(b, width = 393, dark = false) {
   await p.click("#wtSettings"); await wait(p, 900);
   const g = await gear(p);
   ok(g.own === 0 && !g.heads.includes("週のまとめのお知らせ") && !/週のまとめのお知らせ|月曜の時刻/.test(g.sheet), "3. no 週のまとめのお知らせ in the gear", { own: g.own, heads: g.heads });
-  ok(g.bed && g.heads.includes("寝る時刻のお知らせ"), "3. 寝る時刻のお知らせ kept", g.heads);
+  ok(g.bed.includes("寝る時刻のお知らせ"), "3. 寝る時刻のお知らせ kept (in 睡眠's settings since 2026-12-28)", g.bed);
   const wk = await setting(p, "bd2Week"), wt = await setting(p, "weight");
   ok(wk && wk.on === true && wk.at === "07:30" && wt && wt.target === 58 && wt.by === "2027-03-01", "3. bd2Week and the goal kept as set", { wk, wt });
   ok(!p.sent.some((x) => /bd2Week|bd2-week|先週の体重/.test(x)), "3. nothing of 週のまとめ sent", p.sent);

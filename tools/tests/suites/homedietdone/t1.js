@@ -15,6 +15,8 @@ const DAY = "2026-12-04", Y = "2026-12-03", T = (d, hm) => Date.parse(`${d}T${hm
 const RUN = { id: "w1", date: DAY, type: "ランニング", km: 4, minutes: 26, createdAt: T(DAY, "07:00") };
 const MOVE = (id, exercise) => ({ id, date: DAY, type: "筋トレ", exercise, sets: 3, kg: 20, reps: 20, createdAt: T(DAY, "18:00") });
 const WEIGHT = { id: DAY, date: DAY, kg: 61.8, createdAt: T(DAY, "07:30") };
+// 睡眠: ダイエット's 4th part since 2026-12-28 (the user's call), so done with it too
+const SLEEP = { id: DAY, date: DAY, bed: "23:30", wake: "07:00", createdAt: T(DAY, "07:00") };
 const MEAL = { id: "m1", date: DAY, slot: "朝食", text: "パンとたまご", createdAt: T(DAY, "08:00") };
 const setting = (p, id) => p.evaluate(({ P, id }) => JSON.parse(localStorage.getItem(P + "settings") || "[]").find((x) => x.id === id) || null, { P, id });
 const add = (p, k, rec) => p.evaluate(({ P, k, rec }) => { const l = JSON.parse(localStorage.getItem(P + k) || "[]"); l.push(rec); localStorage.setItem(P + k, JSON.stringify(l)); }, { P, k, rec });
@@ -38,7 +40,7 @@ async function open(b, data) {
 
   // 1. nothing today: まだ
   let s = await look(p);
-  ok(s.part === "todo" && !s.check && s.cols?.[2] === "運動 0/ 4", "1. nothing today: まだ, no ✓", s);
+  ok(s.part === "todo" && !s.check && s.cols?.[3] === "運動 0/ 4", "1. nothing today: まだ, no ✓", s);
 
   // 2. opened, its head and then its からだ: still まだ, not kept as opened. 日記 opened: 完了 as before (each found in the
   // part it is in before it is pressed)
@@ -65,13 +67,19 @@ async function open(b, data) {
   ok(s.part === "todo" && !s.check && s.cols?.[1] === "食事 記録済み", "4. 体重 and 食事: still まだ", s);
   await add(p, "workouts", RUN); await add(p, "workouts", MOVE("w2", "ヒップアダクション")); await add(p, "workouts", MOVE("w3", "チェストプレス")); await again(p);
   s = await look(p);
-  ok(s.part === "todo" && !s.check && s.cols?.[2] === "運動 3/ 4", "5. 体重, 食事, the menu half done (運動 3 / 4): still まだ", s);
+  ok(s.part === "todo" && !s.check && s.cols?.[3] === "運動 3/ 4", "5. 体重, 食事, the menu half done (運動 3 / 4): still まだ", s);
   ok((await toTile(p, "move")) === null, "5. no きょうの運動's tile, in まだ or 完了");
 
-  // 6. the menu all done: the three done, in 完了 with its ✓
+  // 6. the menu all done, 睡眠 still to come: まだ; 睡眠 too: the four done, in 完了 with its ✓
   await add(p, "workouts", MOVE("w4", "アブドミナルクランチ")); await again(p);
   s = await look(p);
-  ok(s.part === "done" && s.check && JSON.stringify(s.cols) === JSON.stringify(["からだ 61.8kg", "食事 記録済み", "運動 4/ 4"]), "6. からだ・食事・運動 all done: 完了, its ✓", s);
+  ok(s.part === "todo" && !s.check && s.cols?.[2] === "睡眠 未記録" && s.cols?.[3] === "運動 4/ 4", "6. からだ・食事・運動 done, 睡眠 not: still まだ", s);
+  await add(p, "bodyDays", { ...SLEEP, wake: "" }); await again(p);
+  s = await look(p);
+  ok(s.part === "todo" && !s.check, "6. 寝た alone: still まだ", s);
+  await drop(p, "bodyDays", DAY); await add(p, "bodyDays", SLEEP); await again(p);
+  s = await look(p);
+  ok(s.part === "done" && s.check && JSON.stringify(s.cols) === JSON.stringify(["からだ 61.8kg", "食事 記録済み", s.cols?.[2], "運動 4/ 4"]) && /^睡眠 7時間30分/.test(s.cols?.[2].replace(/\s+(?=[時分\d])/g, "").replace(/^睡眠/, "睡眠 ")), "6. からだ・食事・運動・睡眠 all done: 完了, its ✓", s);
 
   // 7. one taken back (the meal): back to まだ, no ✓
   await drop(p, "meals", "m1"); await again(p);
@@ -82,12 +90,12 @@ async function open(b, data) {
   // 8. a day without a menu (運動 休み, done by itself), ダイエット opened before (an earlier version kept it): 体重 alone still まだ,
   // 体重 and 食事 完了
   const rest = { km: 0, run: "", theme: "", moves: [] };
-  const q = await open(b, { weights: [WEIGHT], settings: [{ id: "woMenu", days: Array.from({ length: 7 }, () => rest), updatedAt: T(DAY, "06:00") }, { id: "homeDone", day: DAY, keys: ["diet"], updatedAt: T(DAY, "09:00") }] });
+  const q = await open(b, { weights: [WEIGHT], bodyDays: [SLEEP], settings: [{ id: "woMenu", days: Array.from({ length: 7 }, () => rest), updatedAt: T(DAY, "06:00") }, { id: "homeDone", day: DAY, keys: ["diet"], updatedAt: T(DAY, "09:00") }] });
   s = await look(q);
-  ok(s.part === "todo" && !s.check && s.cols?.[2] === "運動 休み", "8. no menu, 体重 alone, opened before: still まだ", s);
+  ok(s.part === "todo" && !s.check && s.cols?.[3] === "運動 休み", "8. no menu, 体重 and 睡眠, opened before: still まだ", s);
   await add(q, "meals", MEAL); await again(q);
   s = await look(q);
-  ok(s.part === "done" && s.check, "8. no menu: 体重 and 食事, 完了", s);
+  ok(s.part === "done" && s.check, "8. no menu: 体重, 睡眠 and 食事, 完了", s);
   ok(!q.errs.length && !q.real.length, "8. no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
 
   await b.close();

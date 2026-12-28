@@ -145,7 +145,9 @@ async function open(b, when, d = data(), o = {}) {
   // another device's: the tiles it opened (synced as 設定), in 完了 here too; all in 完了: まだ says so. (ダイエット goes by its
   // からだ・食事・運動 all done today alone, not by being opened (the user's call, 2026-12-04): today's 体重, a meal, and the
   // Wednesday's menu, a run of 5 km and its three moves of 3 sets, put in)
+  // (and 睡眠, ダイエット's 4th part since 2026-12-28)
   const diet3 = {
+    bodyDays: [{ id: DAY, date: DAY, bed: "23:30", wake: "07:00", createdAt: T(DAY, "07:00") }],
     weights: [{ id: DAY, date: DAY, kg: 61.8, createdAt: T(DAY, "07:30") }],
     meals: [{ id: "m1", date: DAY, slot: "朝食", text: "パンとたまご", createdAt: T(DAY, "08:00") }],
     workouts: [{ id: "w1", date: DAY, type: "ランニング", km: 5, minutes: 32, createdAt: T(DAY, "07:00") },
