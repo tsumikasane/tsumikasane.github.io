@@ -66,7 +66,7 @@ const store = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem
   await p.click("#homeSettings"); await wait(p, 700);
   const gear = await p.evaluate(() => ({ list: [...document.querySelectorAll("#tileList > li")].map((li) => li.dataset.key), text: document.querySelector("dialog[open], .sheet[open]")?.innerText || document.body.innerText, rec: document.querySelector('#h5Set [data-set="rec"]')?.innerText.replace(/\s+/g, "") }));
   ok(!all.includes("move") && all.includes("diet") && !gear.list.includes("move") && gear.list.includes("diet") && !/きょうの運動/.test(gear.text), "2. no きょうの運動 in まだ, 完了 or the gear's list", { all, list: gear.list });
-  ok(gear.rec === "記録をしっかりToDo・日記・勉強・ダイエット・ルーティーン・お金・睡眠", "2. 記録をしっかり: its words without きょうの運動", gear.rec);
+  ok(gear.rec === "記録をしっかりToDo・日記・勉強・ダイエット・ルーティーン・お金", "2. 記録をしっかり: its words without きょうの運動", gear.rec);
   await p.keyboard.press("Escape"); await wait(p, 500);
   ok(!/きょうの運動/.test(await p.evaluate(() => document.getElementById("homeTiles").innerText)), "2. nor its name on the page");
 

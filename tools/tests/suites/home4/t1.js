@@ -9,6 +9,7 @@ let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const flat = (s) => (s ?? "").replace(/[\s  ]+/g, "");
 const tileTxt = (p, k) => p.evaluate((k) => document.querySelector(`.tile[data-tile="${k}"]`)?.innerText ?? null, k).then(flat);
+const sleepOf = (p) => p.evaluate(() => document.querySelector('.tile[data-tile="diet"] .dt-col[data-part="sleep"]')?.innerText ?? null).then(flat); // (last night's hours: on ダイエット's tile; 睡眠's tile: taken out at the user's call, 2026-12-29)
 const H = (p, f, ...a) => p.evaluate(({ f, a }) => window.__h4[f](...a), { f, a });
 const lsOf = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const setOf = async (p, id) => (await lsOf(p, "settings")).find((x) => x.id === id);
@@ -29,7 +30,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   const b = await chromium.launch();
   let p = await open(b, "2026-11-14T07:30:00+09:00");
   const keys = await p.$$eval("#homeTiles > .tile", (l) => l.map((t) => t.dataset.tile));
-  ok(keys.includes("h4sleep") && !["h4memo", "h4mood", "h4watch", "h4breath", "h4week"].some((k) => keys.includes(k)), "the tiles on きょう (気分・時間をはかる・ひと息 taken out, and これから1週間, 2026-11-27; メモ on つみかさね's page, 2026-12-09)", keys);
+  ok(!["h4sleep", "h4memo", "h4mood", "h4watch", "h4breath", "h4week"].some((k) => keys.includes(k)), "the tiles on きょう (気分・時間をはかる・ひと息 taken out, and これから1週間, 2026-11-27; メモ on つみかさね's page, 2026-12-09; 睡眠, 2026-12-29)", keys);
 
   // ①② すぐに記録 (its line and its buttons) was taken out (the user's call, 2026-11-19): no tile, nothing for it in the gear's sheet
   ok(!keys.includes("quick") && !(await p.$("#h4LineIn")), "①② no すぐに記録 (taken out)", keys);
@@ -73,15 +74,15 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
 
   // ⑩ the morning: おはよう (the wake recorded at a press) and the night's 寝た → 起きた under the hours taken out at the
   // user's call (2026-11-25, tools/REMOVED.md): last night's 23:30 alone, まだ, with no button and no times
-  ok((await tileTxt(p, "h4sleep")) === "睡眠まだ" && !(await p.$('.h4-wake, .tile[data-tile="h4sleep"] .h3-btns')), "⑩ the morning: まだ, no おはよう, no 23:30", await tileTxt(p, "h4sleep"));
-  // the wake put in in からだ's 睡眠 (the tile opens it): the hours alone on the tile, in 完了 now (opened, and its record put in)
+  await toTile(p, "diet"); ok((await sleepOf(p)) === "睡眠未記録" && !(await p.$('.h4-wake, .tile[data-tile="h4sleep"]')), "⑩ the morning: 未記録 on ダイエット's tile, no おはよう, no 23:30", await sleepOf(p));
+  // the wake put in in からだ's 睡眠 (ダイエット's 睡眠 opens it): the hours alone on the tile, in 完了 now (opened, and its record put in)
   await p.clock.setFixedTime(new Date("2026-11-14T07:45:00+09:00"));
-  await p.click('.tile[data-tile="h4sleep"] .tile-head'); await p.waitForTimeout(2200); // (a tile pressed stays where it was for 2 s)
+  await p.click('.tile[data-tile="diet"] .dt-col[data-part="sleep"]'); await p.waitForTimeout(2200);
   await p.fill("#bd2Wake", "07:45"); await p.dispatchEvent("#bd2Wake", "change"); await p.waitForTimeout(400);
   const bd = (await lsOf(p, "bodyDays")).find((x) => x.id === D.DAY);
   ok(bd && bd.wake === "07:45" && bd.bed === "23:30", "⑩ the wake in からだ's record, the bed kept", bd);
   await p.click('.menu button[data-tab="home"]'); await p.waitForTimeout(800);
-  ok((await toTile(p, "h4sleep")) === "done" && (await tileTxt(p, "h4sleep")) === "睡眠8時間15分" && !!(await p.$('.tile[data-tile="h4sleep"].h2-done')), "⑩ last night's hours, they alone (no 23:30 → 07:45)", await tileTxt(p, "h4sleep"));
+  await toTile(p, "diet"); ok((await sleepOf(p)) === "睡眠8時間15分", "⑩ last night's hours, they alone (no 23:30 → 07:45)", await sleepOf(p));
   await part(p, "todo");
   await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(200);
   await p.screenshot({ path: out + "/h4-home.png", fullPage: true });
@@ -90,7 +91,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
 
   // the evening: no おやすみ (taken out at the user's call, 2026-11-26: the bed is put in in からだ's 睡眠)
   p = await open(b, "2026-11-14T22:40:00+09:00");
-  ok(!(await p.$(".h4-bed")) && !(await p.$('.tile[data-tile="h4sleep"] .h3-btns')) && !(await tileTxt(p, "h4sleep")).includes("おやすみ") && !(await lsOf(p, "bodyDays")).some((x) => x.id === "2026-11-15"), "⑩ no おやすみ at night, nothing put in", await tileTxt(p, "h4sleep"));
+  await toTile(p, "diet"); ok(!(await p.$(".h4-bed")) && !(await sleepOf(p)).includes("おやすみ") && !(await lsOf(p, "bodyDays")).some((x) => x.id === "2026-11-15"), "⑩ no おやすみ at night, nothing put in", await sleepOf(p));
   ok(!(await p.$(".h4-wake")), "⑩ no おはよう at night (nor in the morning: taken out, 2026-11-25)");
   await p.emulateMedia({ colorScheme: "dark" }); await p.goto(process.env.URL0 + "#home"); await p.waitForTimeout(900);
   await p.screenshot({ path: out + "/h4-dark.png", fullPage: true });
@@ -101,7 +102,7 @@ const noUndo = (p) => p.evaluate(() => !!document.querySelector("#status.show, #
   const q = await phone(b, new Date("2026-11-14T13:00:00+09:00"), { deviceScaleFactor: 1 });
   q.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) q.errs.push("console: " + m.text().slice(0, 200)); });
   await seed(q, { ...D.all(), bodyDays: [] }, "home"); await q.waitForTimeout(900);
-  ok((await tileTxt(q, "h4sleep")) === "睡眠まだ" && !(await q.$('.tile[data-tile="h4sleep"] .h3-btns')), "⑩ nothing yet: まだ alone", await tileTxt(q, "h4sleep"));
+  await toTile(q, "diet"); ok((await sleepOf(q)) === "睡眠未記録", "⑩ nothing yet: 未記録 alone", await sleepOf(q));
   ok(!q.errs.length, "no page errors (nothing yet)", q.errs);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

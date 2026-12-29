@@ -58,7 +58,7 @@ const right = (g) => !!g && g.order === ORDER && g.text === "2026年93%" && g.na
 // つみあげる's tiles that show (まだ's), where お金 (今月の予算's tile till 2026-12-10) and 睡眠 are, the grid's width, any ring on the page
 const home = (p) => p.evaluate(() => {
   const at = (k) => { const t = document.querySelector(`#homeTiles > .tile[data-tile="${k}"]`); if (!t) return null; const r = t.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.left), Math.round(r.width)]; };
-  return { keys: [...document.querySelectorAll("#homeTiles > .tile")].map((t) => t.dataset.tile), ring: !!document.querySelector("#homeTiles .h3-ring"), okane: at("okane"), sleep: at("h4sleep"), grid: Math.round(document.getElementById("homeTiles").clientWidth),
+  return { keys: [...document.querySelectorAll("#homeTiles > .tile")].map((t) => t.dataset.tile), ring: !!document.querySelector("#homeTiles .h3-ring"), okane: at("okane"), half: at("journal"), sleep: at("h4sleep"), grid: Math.round(document.getElementById("homeTiles").clientWidth),
     none: document.querySelector("#homeTiles .tiles-none")?.textContent ?? null, side: document.documentElement.scrollWidth - innerWidth };
 });
 // the gear's つみあげるのタイル: the tiles' rows
@@ -86,7 +86,7 @@ const shut = async (p) => { await p.click("#sheetCancel").catch(() => {}); await
   await tab(p, "home");
   const all = await allTiles(p), h = await home(p);
   ok(all.length > 5 && !all.includes("h3time") && !h.ring, "4. つみあげる: no 2026年 tile (まだ nor 完了), no ring on the page", { all, ring: h.ring });
-  ok(!!h.okane && !!h.sleep && h.okane[2] > h.sleep[2] * 1.8 && h.okane[2] >= h.grid - 2 && h.side <= 0, "5. お金 a whole row and 睡眠 there, where the ring was (今月の予算 and 睡眠 side by side till お金, 2026-12-10)", h);
+  ok(!!h.okane && !!h.half && !h.sleep && h.okane[2] > h.half[2] * 1.8 && h.okane[2] >= h.grid - 2 && h.side <= 0, "5. お金 a whole row there, where the ring was (日記 half of one; 今月の予算 and 睡眠 side by side till お金, 2026-12-10, and 睡眠's tile till 2026-12-29)", h);
   const l = await listed(p);
   ok(l.keys.length > 5 && l.keys.includes("okane") && l.keys.includes("todo") && !l.keys.includes("h3time") && !l.old, "6. the gear's つみあげるのタイル: no 2026年 row, the others there", l);
   await p.click('#h5Set [data-set="all"]'); await wait(p, 500);
@@ -110,7 +110,7 @@ const shut = async (p) => { await p.click("#sheetCancel").catch(() => {}); await
   // (allTiles: まだ's, then 完了's; 日記, first in the saved order, in 完了; the saved order itself in the gear's list, お金 in
   // 予算の残り's place, since 2026-12-10)
   const ql = await listed(q), ix = (k) => ql.keys.indexOf(k);
-  ok(qa.length > 5 && qa[0] === "todo" && qa.includes("okane") && qa.includes("h4sleep") && ix("todo") < ix("okane") && ix("okane") < ix("h4sleep") && !qa.includes("h3time") && !qh.ring && JSON.stringify(done) === '["journal"]' && qh.side <= 0,
+  ok(qa.length > 5 && qa[0] === "todo" && qa.includes("okane") && !qa.includes("h4sleep") && ix("todo") < ix("okane") && ix("h4sleep") < 0 && !qa.includes("h3time") && !qh.ring && JSON.stringify(done) === '["journal"]' && qh.side <= 0,
     "8. kept from before (its key first in the order, hidden, a size, folded, in 完了): passed over, つみあげる as before (the saved order kept: ToDo first in まだ, 日記 in 完了 alone)", { qa, gear: ql.keys, done, ring: qh.ring });
   await shut(q);
   await tab(q, "tsumi");

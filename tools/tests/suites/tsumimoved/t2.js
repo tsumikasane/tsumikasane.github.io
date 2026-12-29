@@ -61,7 +61,7 @@ const empty = (p) => p.evaluate(() => {
   const all = await allTiles(p), gr = await gear(p);
   ok(all.length >= 5 && KEYS.every((k) => !all.includes(k)), "1. つみあげる: 天気・きょうのタイムライン・メモ・リンク・目標 on neither まだ nor 完了", all);
   ok(gr.keys.length >= 5 && gr.keys.includes("todo") && gr.keys.includes("okane") && KEYS.every((k) => !gr.keys.includes(k)) && !gr.named.length, "2. the gear's つみあげるのタイル: none of the five", gr);
-  ok(J(gr.sets) === J(["シンプルToDo", "ToDoとお金ToDo・お金", "記録をしっかりToDo・日記・勉強・ダイエット・ルーティーン・お金・睡眠", "ぜんぶすべてのタイルを出す"]), "3. タイルの見本: シンプル ToDo, ToDoとお金 ToDo・お金 (予定とToDo before 2026-12-19) (天気 and きょうのタイムライン gone from their words; お金 since 2026-12-10)", gr.sets);
+  ok(J(gr.sets) === J(["シンプルToDo", "ToDoとお金ToDo・お金", "記録をしっかりToDo・日記・勉強・ダイエット・ルーティーン・お金", "ぜんぶすべてのタイルを出す"]), "3. タイルの見本: シンプル ToDo, ToDoとお金 ToDo・お金 (予定とToDo before 2026-12-19) (天気 and きょうのタイムライン gone from their words; お金 since 2026-12-10)", gr.sets);
   await shut(p);
 
   // ---- 4–6. the sets pressed: none of the four comes back
@@ -70,8 +70,8 @@ const empty = (p) => p.evaluate(() => {
   const plan = await set(p, "plan");
   ok(plan.includes("todo") && plan.every((k) => ["todo", "okane", ...ALWAYS].includes(k)), "5. ToDoとお金 (予定とToDo before 2026-12-19): ToDo and お金", plan);
   const every = await set(p, "all");
-  // (seven since きょうの運動 went into ダイエット, the user's call, 2026-12-22; eight before)
-  ok(every.length >= 7 && every.includes("todo") && every.includes("okane") && every.includes("h4sleep") && ["move", ...KEYS].every((k) => !every.includes(k)), "6. ぜんぶ: every tile back, the five (nor きょうの運動) not among them", every);
+  // (six since 睡眠's was taken out, the user's call, 2026-12-29; seven since きょうの運動 went into ダイエット, 2026-12-22; eight before)
+  ok(every.length >= 6 && every.includes("todo") && every.includes("okane") && every.includes("diet") && ["h4sleep", "move", ...KEYS].every((k) => !every.includes(k)), "6. ぜんぶ: every tile back, the five (nor きょうの運動, 睡眠) not among them", every);
   await tab(p, "tsumi");
   ok(await onTs(p) === KEYS.join(), "6. on つみかさね's page still", await onTs(p));
   ok(!p.errs.length && !p.real.length, "no page errors there, the real notification server never asked", { errs: p.errs, real: p.real });
@@ -82,7 +82,7 @@ const empty = (p) => p.evaluate(() => {
   const q = await device(b, { ...ONE, settings: KEEP });
   const qa = await allTiles(q), qg = (await gear(q)).keys.filter((k) => !ALWAYS.includes(k)), ix = (k) => qg.indexOf(k); // (the gear's list: those that come when they have something to say first, then the saved order)
   await shut(q);
-  ok(qa.length >= 5 && qa[0] === "todo" && qa.includes("okane") && ix("todo") === 0 && ix("okane") > 0 && ix("okane") < ix("h4sleep") && KEYS.every((k) => !qa.includes(k) && !qg.includes(k)), "7. kept from before: passed over, つみあげる as before (ToDo first, the saved order kept: お金 in 予算の残り's place, before 睡眠, in the gear's list)", { qa, qg });
+  ok(qa.length >= 5 && qa[0] === "todo" && qa.includes("okane") && ix("todo") === 0 && ix("okane") > 0 && ix("h4sleep") < 0 && KEYS.every((k) => !qa.includes(k) && !qg.includes(k)), "7. kept from before: passed over, つみあげる as before (ToDo first, the saved order kept: お金 in 予算の残り's place, in the gear's list; 睡眠's key passed over too)", { qa, qg });
   await tab(q, "tsumi");
   ok(await onTs(q) === KEYS.join(), "7. the five on つみかさね's page", await onTs(q));
   ok(!q.errs.length && !q.real.length, "no page errors there, the real notification server never asked", { errs: q.errs, real: q.real });

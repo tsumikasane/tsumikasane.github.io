@@ -8621,9 +8621,9 @@ dialog.ob-tour::backdrop { background: transparent; }
           <strong>同期する・読み込む</strong>
           <div class="notice-actions">
             <!-- (the user's call: a new phone, or Safari's records gone, came back by signing in, which it didn't say) -->
-            <button type="button" class="btn sm" id="emptySync" hidden>同期でログインする</button>
+            <button type="button" class="btn tint" id="emptySync" hidden>同期でログインする</button>
             <!-- (ファイルから読み込む a light green capsule, as 案B: the user's call, 2026-12-19: 「「ファイルから読み込む」のボタンを
-                 薄緑色のボタンに修正して」; the filled green one till then; 同期でログインする as it was) -->
+                 薄緑色のボタンに修正して」; the filled green one till then; 同期でログインする too since 2026-12-29: 「10と12をお願い。…」) -->
             <button type="button" class="btn tint" id="emptyImport">ファイルから読み込む</button>
           </div>
         </div>
@@ -12674,7 +12674,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       td10HoldItems(t, item), // (その10 ③ あしたやる, ② 終えた日を変える)
       todoSix ? td6HoldWeek(t, item) : null, // (その6 ② 今週やる)
       t.done ? null : [[0, "きょう"], [1, "あした"], [7, "来週"]].filter(([d]) => t.due !== addDays(todayKey, d)).map(([d, name]) => item(`${name}に移す`, () => putOff(t, d))),
-      t.done ? null : item(tdWaiting(t) ? "返事待ちをやめる" : "返事待ちにする", () => tdSetWait(t, !tdWaiting(t))), // (その2 ⑥)
+      tdWaiting(t) ? item("返事待ちをやめる", () => tdWaitOff(t)) : null, // (その2 ⑥; 返事待ちにする: taken out at the user's call, 2026-12-29, tools/REMOVED.md: put on by 人に頼む alone)
       todoSix ? td6HoldItems(t, item) : null, // (その6 ③ あとで, ⑥ 人に頼む, ④ 繰り返しを休む)
       todoSeven ? td7HoldItems(t, item) : null, // (その7 ① やっている, ⑤ サブタスクをToDoに)
       todoEight ? td8HoldItems(t, item) : null, // (その8 ② いつかやる)
@@ -22614,7 +22614,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       ]),
       // (目標, goalTile: on つみかさね's page since the user's call, 2026-12-22, tsTilesRender)
       ...(homeThree ? h3Tiles() : []), // (きょう その3 ①⑥⑦)
-      ...(homeFour ? h4Tiles() : []), // (きょう その4 ③④⑥⑦⑧⑩)
+      // (きょう その4's, 睡眠 the last of them: taken out, 2026-12-29)
       ...(homeFive ? h5Tiles() : []), // (きょう その5 ④⑤⑥⑦⑩)
       // (つみかさね's: the steps done, or まだ with 「記録すると、ブロックが積みあがります」, つみねこ in its corner: taken out at the
       // user's call, 2026-12-05)
@@ -25674,7 +25674,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月29日 20:05"; // 606650d7 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月30日 0:36"; // 6d60a688 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -31944,7 +31944,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     return subject ? { subject } : {};
   }
   // the edit form's: ④ 勉強の科目 (⑤ 金額 and 費目, and ⑥ 返事待ち with 待っているもの and 確認のお知らせ: taken out at the user's
-  // calls, 2026-12-28, IMG_2163 and IMG_2165, tools/REMOVED.md; 返事待ち is still put on and off from a row's menu)
+  // calls, 2026-12-28, IMG_2163 and IMG_2165, tools/REMOVED.md; 返事待ち is still put off from a row's menu, and on by its 人に頼む alone since 2026-12-29)
   function tdMoreRows(t) {
     const out = [];
     if (subjects.items.length) {
@@ -31963,12 +31963,14 @@ dialog.ob-tour::backdrop { background: transparent; }
   // ⑥ 返事待ち (the user's call): one waiting on someone (先生の返事), under 待ち, with how many days it has waited; told
   // to look again when the days set have gone by (the morning's time for ToDos with no time), up to three times
   function tdWaiting(t) { return !t.done && !!t.wait && isDay(t.wait.since || ""); }
-  function tdSetWait(t, on) {
+  // put off from a row's menu (返事待ちにする there: taken out at the user's call, 2026-12-29, 「…11は返事待ちにするの削除だけやって」,
+  // tools/REMOVED.md; put on by 人に頼む, その6 ⑥)
+  function tdWaitOff(t) {
     const x = todos.get(t.id);
     if (!x || x.done) return;
     const was = x.wait;
-    act(() => todos.update(x.id, { wait: on ? { since: todayKey, days: 3 } : undefined }));
-    flash(on ? `「${clip(x.text, 40)}」を返事待ちにしました。3日後に確認のお知らせが届きます` : `「${clip(x.text, 40)}」の返事待ちをやめました`, () => act(() => todos.update(x.id, { wait: was })));
+    act(() => todos.update(x.id, { wait: undefined }));
+    flash(`「${clip(x.text, 40)}」の返事待ちをやめました`, () => act(() => todos.update(x.id, { wait: was })));
   }
   function tdWaitAlarms(now) {
     const out = [], am = tdRemindAt();
@@ -50370,11 +50372,9 @@ dialog.ob-tour::backdrop { background: transparent; }
   // the breaths are kept in 設定 (synced), water and sleep in からだ's own record, the stopwatch on this device. Function
   // declarations and var, as the page may draw before this part has run ----------
   var homeFour = false, h4MemoEdit = false, h4MemoDraft = "";
-  const H4_TILES = [
-    { key: "h4sleep", label: "睡眠", color: "var(--c-sleep)", icon: "moon", open: ["diet", "sleep"] },
-    // (④ h4memo, メモ: on つみかさね's page now, the user's call, 2026-12-09: TS_TILES. Its key left in a saved order, hidden
-    // list or fold list is passed over)
-  ];
+  // (H4_TILES, their list, 睡眠's (h4sleep) the last in it: taken out at the user's call, 2026-12-29 (「10と12をお願い。…」, tools/REMOVED.md),
+  // last night's hours being on ダイエット's tile since 2026-12-28. ④ h4memo, メモ: on つみかさね's page since the user's call,
+  // 2026-12-09, TS_TILES. Their keys left in a saved order, hidden list or fold list are passed over)
   const H4_FIXED = []; // (④ メモ's: on つみかさね's page since 2026-12-09, where every tile is a whole row) (⑧ これから1週間, fixed wide too: taken out, 2026-11-27; its key in a saved order or 出さないタイル is passed over)
 
   // (h4Grab, the memo's field typed in kept through きょう's tiles being drawn anew, its focus and caret put back by
@@ -50424,20 +50424,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     setChildren(box);
   }
 
-  // ⑩ 睡眠 in からだ's record (その2 ⑧: a day's bed is the night before it, and its wake): last night's hours on the tile,
-  // they alone. (おはよう in the morning, the wake recorded at a press, and the night's 寝た → 起きた under the hours: taken
-  // out at the user's call, 2026-11-25; おやすみ from 18:00, the bed recorded at a press, with its words on the tile: taken
-  // out at the user's call, 2026-11-26, tools/REMOVED.md. Both times are put in in からだ's 睡眠, where they stay)
-  function h4SleepTile() {
-    const mins = bd2SleepMins(bd2Day(todayKey));
-    return tile("h4sleep", mins ? String(Math.floor(mins / 60)) : recStartWord("sleep") || "まだ", mins ? `時間${mins % 60 ? mins % 60 + "分" : ""}` : null);
-  }
-
-  function h4Tiles() {
-    const ts = [h4SleepTile()]; // (④ メモ on つみかさね's page: tsTilesRender)
-    if (homeTwo) { const x = bd2Day(todayKey); h2Mark(ts, { h4sleep: !!(x && isHm(x.bed || "") && isHm(x.wake || "")) }); }
-    return ts;
-  }
+  // (⑩ 睡眠's tile, last night's hours from からだ's record: taken out at the user's call, 2026-12-29 (「10と12をお願い。…」, tools/REMOVED.md); its
+  // おはよう and おやすみ 2026-11-25 and 2026-11-26. The hours are put in in ダイエット's 睡眠, and on ダイエット's tile)
 
   // ② the place in the gear's sheet that 「すぐに記録のボタン」 had (taken out with すぐに記録, the user's call 2026-11-19),
   // kept: その5's part is built after it
@@ -50445,9 +50433,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     if ($("h4Set") || !$("h3Set")) return;
     $("h3Set").after(el("div", { id: "h4Set" }));
   }
-  HOME_TILES.push(...H4_TILES);
   H2_FIXED.push(...H4_FIXED);
-  H2_NO_PAGE.push(...H4_TILES.map((t) => t.key)); // (none is a page of its own)
   homeFour = true;
   if (tab === "home") draw(() => renderHome());
 
@@ -50502,7 +50488,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     ["simple", "シンプル", "ToDo", ["todo"]],
     // (予定とToDo → ToDoとお金, and 記録をしっかり's every tile named, 「ダイエット・日記・勉強・ルーティーン・お金・睡眠など」 before: the user's call, 2026-12-19, 「128,129,130,131をお願い」)
     ["plan", "ToDoとお金", "ToDo・お金", ["todo", "okane"]], // (バイト's tile, 「ToDo・バイト」: in お金's since 2026-12-10) // (countdown: at the calendar's foot, 2026-11-27) // (h4week, これから1週間, and h3now, 次にすること: taken out, 2026-11-27)
-    ["rec", "記録をしっかり", "ToDo・日記・勉強・ダイエット・ルーティーン・お金・睡眠", ["todo", "diet", "journal", "study", "routine", "okane", "h4sleep"]], // (家計簿's tile, 「…ルーティーン・家計簿・睡眠など」: in お金's since 2026-12-10) // (きょうの記録: on つみかさね's page, 2026-11-26, and 続けている記録, 2026-11-27; つみかさね's tile taken out, 2026-12-05)
+    ["rec", "記録をしっかり", "ToDo・日記・勉強・ダイエット・ルーティーン・お金", ["todo", "diet", "journal", "study", "routine", "okane"]], // (睡眠 in ダイエット's, its own tile taken out, 2026-12-29) // (家計簿's tile, 「…ルーティーン・家計簿・睡眠など」: in お金's since 2026-12-10) // (きょうの記録: on つみかさね's page, 2026-11-26, and 続けている記録, 2026-11-27; つみかさね's tile taken out, 2026-12-05)
     ["all", "ぜんぶ", "すべてのタイルを出す", null],
   ];
   const H5_ALWAYS = ["tomorrow"]; // (h5yday, きのうのまとめ: taken out, 2026-12-11; prep and missed, 2026-12-15)
@@ -50910,7 +50896,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     // (calendar, きょうの予定's, a plan put in today: gone with its tile, 2026-12-03)
     // (goal, 目標's, one made or moved on today: gone with its tile, on つみかさね's page since 2026-12-22)
     // (prep, きょうの準備, by its 持ち物・準備 checked today: taken out with it, 2026-12-07)
-    if (k === "h4sleep") { const x = bd2Day(d), n = bd2Day(addDays(d, 1)); return !!(x && isHm(x.wake || "")) || !!(n && isHm(n.bed || "")); } // (this morning's wake, or tonight's bed, the next day's, both put in in からだ since おはよう and おやすみ were taken out (2026-11-25, 2026-11-26): last night's, on today's, was put in yesterday)
+    // (h4sleep, 睡眠's, by this morning's wake or tonight's bed: gone with its tile, 2026-12-29; in ダイエット's four)
     if (k === "h4memo" || k === "h5links") return hpToday(settings.get(k)?.updatedAt);
     return false;
   }

@@ -51,7 +51,7 @@ async function open(b, when, d = data(), o = {}) {
   ok(bar.on === "flex" && bar.words === "まだ*|完了" && bar.label === "つみあげるのタイルの表示の切り替え" /* (the page called つみあげる since 2026-11-30, the user's call) */ && bar.barBottom <= bar.tabTop, "the bar: まだ・完了 over the tab bar, まだ at first", bar);
   // every tile まだ at first: nothing of today's yet (yesterday's 日記 and 勉強, a 固定費, last night's おやすみ don't count)
   const all0 = await shown(p);
-  ok(["journal", "study", "okane", "h4sleep", "todo", "routine"].every((k) => all0.includes(k)) && !["weather", "h3line", "h4memo", "h5links", "goal", "money", "h3spend", "job"].some((k) => all0.includes(k)),
+  ok(["journal", "study", "okane", "todo", "routine"].every((k) => all0.includes(k)) && !["h4sleep", "weather", "h3line", "h4memo", "h5links", "goal", "money", "h3spend", "job"].some((k) => all0.includes(k)),
     "まだ: every tile at first (yesterday's, a 固定費, last night's おやすみ: not today's put in; 天気・きょうのタイムライン・メモ・リンク・目標 on つみかさね's page)", all0);
   await part(p, "done");
   // (完了 with none yet: nothing there, the grid hidden; its words, 「きょう完了したタイルは、まだありません。…」: taken out at the
@@ -73,12 +73,12 @@ async function open(b, when, d = data(), o = {}) {
   ok(!(await shown(p)).includes("study") && (await toTile(p, "study")) === "done", "back on きょう: 勉強 in 完了");
   await part(p, "todo");
 
-  // another opened: 睡眠's head, ダイエット's からだ (天気's, its page a sheet, till its tile went to つみかさね's page,
+  // another opened: お金's head (睡眠's till its tile was taken out, 2026-12-29; 天気's, its page a sheet, till its tile went to つみかさね's page,
   // 2026-12-09)
-  await p.click('#homeTiles > .tile[data-tile="h4sleep"] .tile-head'); await p.waitForTimeout(700);
-  ok((await p.evaluate(() => document.documentElement.dataset.tab)) === "diet", "睡眠's head: ダイエット");
+  await p.click('#homeTiles > .tile[data-tile="okane"] .tile-head'); await p.waitForTimeout(700);
+  ok((await p.evaluate(() => document.documentElement.dataset.tab)) === "money", "お金's head: 家計簿・バイト");
   await p.click('.menu button[data-tab="home"]'); await p.waitForTimeout(2600);
-  ok(!(await shown(p)).includes("h4sleep") && JSON.stringify((await setting(p, "homeDone")).keys) === '["study","h4sleep"]', "睡眠: in 完了", (await setting(p, "homeDone")).keys);
+  ok(!(await shown(p)).includes("okane") && JSON.stringify((await setting(p, "homeDone")).keys) === '["study","okane"]', "お金: in 完了", (await setting(p, "homeDone")).keys);
 
   // (a press that opens nothing, メモ's 書く then やめる, not counted, and a plain tile looked at, リンク's name, counted: here
   // till メモ and リンク went to つみかさね's page, 2026-12-09; a plain tile's name, きのうの書き忘れ's, the next morning below)
@@ -113,7 +113,7 @@ async function open(b, when, d = data(), o = {}) {
   ok((await partNow(p)) === "todo" && !(await shown(p)).includes("journal"), "日記 written today: not in まだ (まだ, as the app opens)");
   await part(p, "done");
   const done1 = await shown(p);
-  ok(["study", "h4sleep", "todo", "journal"].every((k) => done1.includes(k)) && !done1.includes("routine"), "完了: the ones opened and the ones recorded", done1);
+  ok(["study", "okane", "todo", "journal"].every((k) => done1.includes(k)) && !done1.includes("routine"), "完了: the ones opened and the ones recorded", done1);
   await p.screenshot({ path: out + "/hp-done.png" });
   await part(p, "todo");
   await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(400);
@@ -133,7 +133,7 @@ async function open(b, when, d = data(), o = {}) {
   await p.context().clock.setFixedTime(new Date("2026-11-26T08:00:00+09:00"));
   await p.reload(); await p.waitForTimeout(900);
   const next = await shown(p);
-  ok(["study", "h4sleep", "todo", "journal", "routine"].every((k) => next.includes(k)) && (await setting(p, "homeDone")).day === DAY, "the next day: every tile まだ again", next);
+  ok(["study", "okane", "todo", "journal", "routine"].every((k) => next.includes(k)) && (await setting(p, "homeDone")).day === DAY, "the next day: every tile まだ again", next);
   await part(p, "done");
   ok((await shown(p)).length === 0, "the next day: 完了 empty");
   // (a plain tile looked at counting: きのうの書き忘れ's name, till it was taken out at the user's call, 2026-12-15;

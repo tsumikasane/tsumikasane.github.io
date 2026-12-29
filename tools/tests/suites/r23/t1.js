@@ -31,9 +31,11 @@ let b;
   ok(/待ち 1 件 先生にメール あしたまで・? ?待ち 3日目・先生の返事/.test(list) || (list.includes("待ち 1 件 先生にメール") && list.includes("待ち 3日目・先生の返事")), "⑥ 待ち: its heading, how long", list);
   // ⑥ from the row's menu: set and let go (the message's 元に戻す: taken out at the user's call, 2026-12-02)
   await p.locator("#todoList > li", { hasText: "レポートを出す" }).dispatchEvent("contextmenu"); await p.waitForTimeout(250);
-  await p.locator("#todoMenuGroup .ask-btn", { hasText: "返事待ちにする" }).click(); await p.waitForTimeout(400);
-  let r = await todo(p, "c");
-  ok(r.wait?.since === today && r.wait.days === 3 && (await toast(p)).includes("返事待ちにしました。3日後に確認のお知らせ"), "⑥ 返事待ちにする: since today, 3 days", r.wait);
+  // (返事待ちにする in it: taken out at the user's call, 2026-12-29, tools/REMOVED.md; put on here as it saved it, as 人に頼む does)
+  ok(!(await p.locator("#todoMenuGroup .ask-btn", { hasText: "返事待ちにする" }).count()) && (await p.locator("#todoMenuGroup .ask-btn", { hasText: "人に頼む" }).count()) === 1, "⑥ (taken out) no 返事待ちにする in the menu; 人に頼む kept");
+  await p.evaluate(({ P, today }) => { const k = P + "todos", l = JSON.parse(localStorage.getItem(k)); const x = l.find((t) => t.id === "c"); x.wait = { since: today, days: 3 }; x.updatedAt = Date.now(); localStorage.setItem(k, JSON.stringify(l)); }, { P: process.env.PFX || "tsumikasane:", today });
+  await p.reload(); await p.waitForTimeout(900);
+  let r;
   ok((await txt(p, "#todoList")).includes("待ち 2 件"), "⑥ it is under 待ち");
   await p.locator("#todoList > li", { hasText: "レポートを出す" }).dispatchEvent("contextmenu"); await p.waitForTimeout(250);
   await p.locator("#todoMenuGroup .ask-btn", { hasText: "返事待ちをやめる" }).click(); await p.waitForTimeout(400);

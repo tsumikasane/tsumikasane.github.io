@@ -123,7 +123,7 @@ async function device(b, o = {}) {
   // 8. a row's menu; 9. このToDoの歩み
   const hold = async (id) => { await p.evaluate((id) => document.querySelector(`#todoList [data-check="${id}"]`).closest("li").dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })), id); await wait(p, 400); return p.evaluate(() => [...document.querySelectorAll("#todoMenuGroup button")].map((x) => x.textContent.trim())); };
   const items = await hold("b");
-  ok(items.length > 3 && !items.some((x) => x.includes("進み具合")) && items.includes("返事待ちにする") && items.includes("きょうやるに入れる"), "8. a row's menu: no 進み具合; 返事待ちにする and きょうやるに入れる kept", items);
+  ok(items.length > 3 && !items.some((x) => x.includes("進み具合")) && !items.includes("返事待ちにする") && items.includes("きょうやるに入れる"), "8. a row's menu: no 進み具合, no 返事待ちにする (taken out, 2026-12-29); きょうやるに入れる kept", items);
   await p.keyboard.press("Escape"); await wait(p, 500);
   await hold("a"); await p.locator("#todoMenuGroup button", { hasText: "このToDoの歩み" }).first().click(); await wait(p, 800);
   const story = await p.evaluate(() => document.getElementById("tdPanelBody").innerText);

@@ -1,7 +1,7 @@
 // 始める日 (the user's call, 2026-12-28), what goes by it out of sight: no お知らせ of a kind on the days before it (毎日の記録・
 // ルーティーン's five・寝る時刻・運動・サイズと体型写真) and all of them from the day on, the notification server told when it is set or
 // changed; 毎日の記録's missing kinds; ダイエット's day done without the parts still to begin; ルーティーン's run of days not broken
-// by the days it waited; 睡眠's tile. None set: all as before. (The values here are made up; on the hooked copy at 8983)
+// by the days it waited; 睡眠 on ダイエット's tile (its own till 2026-12-29). None set: all as before. (The values here are made up; on the hooked copy at 8983)
 process.env.URL0 = process.env.URL0 || "http://localhost:8983/";
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
@@ -48,7 +48,7 @@ const daysOf = async (p) => { const o = {}; for (const [t, title, , tag] of awai
   const sig = async (d) => { await plain.evaluate((d) => window.__rs.put("sleep", d), d); await plain.waitForTimeout(400); return plain.evaluate(() => window.__rs.sig()); };
   ok((await sig(ON)) !== sig0 && (await sig(null)) === sig0, "2. told when one is set; begun now, as it was before");
   ok(J(await all.evaluate(() => [window.__rs.miss("2026-12-29"), window.__rs.miss("2027-01-02"), window.__rs.miss("2027-01-03"), window.__rs.miss("2026-12-20")])) === J([[], ["meal"], ["journal", "meal"], ["journal", "meal"]]), "2. missing: from its own day, and the days before it was set as they were", await all.evaluate(() => [window.__rs.miss("2026-12-29"), window.__rs.miss("2027-01-02")]));
-  ok(/1\/1から/.test(await all.evaluate(() => window.__rs.sleep())), "2. 睡眠's tile: 1/1から", await all.evaluate(() => window.__rs.sleep()));
+  ok(/1\/1から/.test(await all.evaluate(() => window.__rs.sleep())), "2. 睡眠 on ダイエット's tile: 1/1から", await all.evaluate(() => window.__rs.sleep()));
 
   // one of two: the other asked alone
   const one = await open(b, { settings: [...REM, span("journal")], routines: RT });

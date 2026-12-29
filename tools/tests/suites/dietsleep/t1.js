@@ -103,8 +103,7 @@ const tile = (p) => p.evaluate((q) => {
   await p.locator(`${TILE} .dt-col[data-part="sleep"]`).click(); await wait(p, 800);
   ok(J((await page(p)).on) === J(["part-sleep"]), "4. 睡眠 pressed: its page", (await page(p)).on);
   await p.click('.menu button[data-tab="home"]'); await wait(p, 900);
-  await toTile(p, "h4sleep"); await p.click('.tile[data-tile="h4sleep"] .tile-head'); await wait(p, 800);
-  ok(J((await page(p)).on) === J(["part-sleep"]), "4. つみあげる's 睡眠 tile: its page too", (await page(p)).on);
+  ok((await toTile(p, "h4sleep")) === null, "4. つみあげる's own 睡眠 tile: none (睡眠's tile: taken out at the user's call, 2026-12-29)");
   ok(!p.errs.length && !p.real, "4. no errors", p.errs);
   await p.context().close();
   // 5. to 完了 once the four are in, 睡眠 among them; one still to begin not waited for

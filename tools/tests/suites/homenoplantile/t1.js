@@ -47,7 +47,7 @@ async function device(b, hm) {
   const p = await device(b, "14:15");
   await seed(p, { events: EVENTS, settings: [
     { id: "home", order: ["weather", "todo", "calendar", "journal", "study", "diet", "move", "routine", "money", "job", "tsumi", "goal"], hidden: ["calendar", "goal"], fold: ["calendar"], updatedAt: Y },
-    { id: "homeDone", day: today, keys: ["calendar", "h4sleep"], updatedAt: Date.parse(`${today}T08:00:00+09:00`) },
+    { id: "homeDone", day: today, keys: ["calendar", "h4sleep", "okane"], updatedAt: Date.parse(`${today}T08:00:00+09:00`) },
   ] }, "home"); await wait(p, 1200);
 
   // 1–3. not on つみあげる; what was saved read past
@@ -56,11 +56,11 @@ async function device(b, hm) {
   await part(p, "todo");
   const all = [...todo, ...done];
   ok(all.length > 5 && !all.some((t) => t.k === "calendar" || t.name === "きょうの予定"), "1. no きょうの予定 on つみあげる, neither in まだ nor in 完了", all.map((t) => t.k + ":" + t.name));
-  ok(mainOf(todo.map((t) => t.k)).join(",") === "todo,journal,study,routine,diet,okane" && done.map((t) => t.k).join(",") === "h4sleep" && !all.some((t) => t.k === "goal"),
-    "2. an order, a hidden list and today's opened tiles naming it: the others in their order (two to a row, packed), 目標 (its key left hidden) on つみかさね's page, 睡眠 (opened today) in 完了", { todo: todo.map((t) => t.k), done: done.map((t) => t.k) });
+  ok(mainOf(todo.map((t) => t.k)).join(",") === "todo,journal,study,routine,diet" && done.map((t) => t.k).join(",") === "okane" && !all.some((t) => t.k === "goal" || t.k === "h4sleep"),
+    "2. an order, a hidden list and today's opened tiles naming it: the others in their order (two to a row, packed), 目標 (its key left hidden) on つみかさね's page, お金 (opened today) in 完了; 睡眠's key passed over (睡眠's tile: taken out at the user's call, 2026-12-29)", { todo: todo.map((t) => t.k), done: done.map((t) => t.k) });
   const rows = await p.evaluate(() => { const l = [...document.querySelectorAll("#homeTiles > .tile")].map((t) => ({ k: t.dataset.tile, top: Math.round(t.getBoundingClientRect().top) }));
     const out = []; for (const x of l) { const r = out.find((y) => Math.abs(y.top - x.top) <= 2); if (r) r.ks.push(x.k); else out.push({ top: x.top, ks: [x.k] }); } return out.map((r) => r.ks.join("+")); });
-  ok(["todo+journal", "study+routine", "diet", "okane"].every((r) => rows.includes(r)), "2. two to a row, no gap: ToDo and 日記, 勉強 and ルーティーン; お金 a row (つみかさね's tile taken out, 2026-12-05; 目標 on つみかさね's page)", rows);
+  ok(["todo+journal", "study+routine", "diet"].every((r) => rows.includes(r)) && rows.length === 3, "2. two to a row, no gap: ToDo and 日記, 勉強 and ルーティーン; ダイエット a row (つみかさね's tile taken out, 2026-12-05; 目標 on つみかさね's page)", rows);
   ok(!(await p.$("#homeTiles > .tile.h5-fold")), "3. a fold list naming it: none folded");
 
   // 4. きょうのタイムライン kept: each of today's plans, the one going on big, the others to come under it, the one over
@@ -83,8 +83,8 @@ async function device(b, hm) {
   ok(gear.list.length > 5 && !gear.list.some((x) => x[0] === "calendar" || x[1] === "きょうの予定") && !gear.list.some((x) => x[0] === "h3line" || x[0] === "weather")
     && !gear.list.some((x) => x[0] === "goal") && gear.list.some((x) => x[0] === "todo" && x[2] === "true"),
     "5. the gear's list of tiles: no きょうの予定 (きょうのタイムライン and 天気 on つみかさね's page since 2026-12-09, 目標 since 2026-12-22)", gear.list);
-  ok(JSON.stringify(gear.sets) === JSON.stringify([["simple", "シンプル", "ToDo"], ["plan", "ToDoとお金", "ToDo・お金"], ["rec", "記録をしっかり", "ToDo・日記・勉強・ダイエット・ルーティーン・お金・睡眠"], ["all", "ぜんぶ", "すべてのタイルを出す"]])
-    && !gear.text.includes("きょうの予定"), "6. タイルの見本: シンプル 「ToDo」, ToDoとお金 「ToDo・お金」 (予定とToDo before 2026-12-19), 記録をしっかり 「ToDo・日記・…・睡眠」 (天気 and きょうのタイムライン on つみかさね's page since 2026-12-09; お金 since 2026-12-10); no きょうの予定 in the gear's tiles", gear.sets);
+  ok(JSON.stringify(gear.sets) === JSON.stringify([["simple", "シンプル", "ToDo"], ["plan", "ToDoとお金", "ToDo・お金"], ["rec", "記録をしっかり", "ToDo・日記・勉強・ダイエット・ルーティーン・お金"], ["all", "ぜんぶ", "すべてのタイルを出す"]])
+    && !gear.text.includes("きょうの予定"), "6. タイルの見本: シンプル 「ToDo」, ToDoとお金 「ToDo・お金」 (予定とToDo before 2026-12-19), 記録をしっかり 「ToDo・日記・…・お金」 (睡眠 in ダイエット's since 2026-12-29) (天気 and きょうのタイムライン on つみかさね's page since 2026-12-09; お金 since 2026-12-10); no きょうの予定 in the gear's tiles", gear.sets);
   await p.screenshot({ path: out + "/homenoplantile-gear.png" });
 
   // 7–8. シンプル: ToDo alone (天気 and きょうのタイムライン, put in 2026-12-03, on つみかさね's page since 2026-12-09); ぜんぶ:
