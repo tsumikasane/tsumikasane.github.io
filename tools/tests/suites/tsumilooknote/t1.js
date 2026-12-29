@@ -6,6 +6,7 @@
 // 時間と季節の空 (on at first), each put in and kept; 景色 and 空 behind the stairs as before (地面; 昼・雪 at noon on 12/1),
 // gone when turned off. No errors
 // 2026-12-13: つみねこのほめことば taken out at the user's call (tools/tests/suites/tsuminopraise): four switches now
+// 2026-12-29: 再生の音楽 taken out too at the user's call (「4、5、6をお願い」, tools/tests/suites/tsuminosound): three
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const out = process.argv[2] || __dirname + "/shots";
@@ -31,7 +32,7 @@ const look = (p) => p.evaluate(() => {
   }
   const sw = (id) => !!document.getElementById(id)?.checked;
   return { head: head?.textContent || "", labels: [...(form?.querySelectorAll("label.flabel") || [])].map((x) => x.textContent),
-    on: { pattern: sw("tsumiPattern"), sound: sw("tsumiSound"), scene: sw("tsumiScene"), sky: sw("tsumiSkyOn") },
+    on: { pattern: sw("tsumiPattern"), scene: sw("tsumiScene"), sky: sw("tsumiSkyOn") },
     text: box.innerText, next: next ? `${next.tagName}:${next.className}` : null, gapLook: gap(form, next), ref };
 });
 const stairs = (p) => p.evaluate(() => ({ scene: document.getElementById("tsumiWrap")?.dataset.scene || "", time: document.getElementById("tsumiSky")?.dataset.time || "", season: document.getElementById("tsumiSky")?.dataset.season || "" }));
@@ -46,16 +47,16 @@ const flip = async (p, id) => { await p.locator("#" + id).click({ force: true })
   ok(st0.scene === "ground" && st0.time === "day" && st0.season === "snow", "0. 景色 and 空 behind the stairs (地面; 昼・雪)", st0);
   await p.click("#tsumiSettings"); await p.waitForTimeout(800);
   let s = await look(p);
-  ok(s.head === "見え方と音" && JSON.stringify(s.labels) === '["模様","再生の音楽","高さで変わる景色","時間と季節の空"]' && JSON.stringify(s.on) === '{"pattern":false,"sound":false,"scene":true,"sky":true}', "1a. 見え方と音 and its four switches (as at first) still there (つみねこのほめことば taken out, 2026-12-13)", { head: s.head, labels: s.labels, on: s.on });
+  ok(s.head === "見え方と音" && JSON.stringify(s.labels) === '["模様","高さで変わる景色","時間と季節の空"]' && JSON.stringify(s.on) === '{"pattern":false,"scene":true,"sky":true}', "1a. 見え方と音 and its three switches (as at first) still there", { head: s.head, labels: s.labels, on: s.on });
   ok(GONE.every((w) => !s.text.includes(w)), "1b. none of the four lines of words", GONE.filter((w) => s.text.includes(w)));
   ok(s.next && s.next.startsWith("H3:") && s.gapLook >= 0 && s.ref && s.gapLook === s.ref.gap, "1c. the next head as far under it as under another card", { next: s.next, gapLook: s.gapLook, ref: s.ref });
   await p.locator("#tsumiLookForm").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/tsumilooknote.png" });
   // 2. each put in and kept, still no words
-  await flip(p, "tsumiPattern"); await flip(p, "tsumiSound"); await flip(p, "tsumiScene"); await flip(p, "tsumiSkyOn");
-  const set = (await ls(p, "settings")).find((x) => x.id === "tsumiLook"), snd = await p.evaluate((P) => localStorage.getItem(P + "tsumiSound"), P);
+  await flip(p, "tsumiPattern"); await flip(p, "tsumiScene"); await flip(p, "tsumiSkyOn");
+  const set = (await ls(p, "settings")).find((x) => x.id === "tsumiLook");
   s = await look(p);
-  ok(set?.pattern === true && set.scene === false && set.sky === false && snd === "1" && GONE.every((w) => !s.text.includes(w)), "2. 模様・音 on, 景色・空 off: kept, still no words", { set, snd });
+  ok(set?.pattern === true && set.scene === false && set.sky === false && GONE.every((w) => !s.text.includes(w)), "2. 模様 on, 景色・空 off: kept, still no words", { set });
   await closeSheet(p);
   // 3. 景色 and 空 off: not behind the stairs; on again, back
   const st1 = await stairs(p);

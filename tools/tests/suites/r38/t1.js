@@ -136,7 +136,7 @@ async function open(b, when, o = {}) {
   ok(await p.isHidden("#td8GoalCard"), "④ none at first");
   await p.click("#todoSettings"); await p.waitForTimeout(800);
   await p.selectOption("#td8Goal", "3"); await p.waitForTimeout(500);
-  ok((await txt(p, "#td8GoalFoot")).startsWith("1日に3件終えるのが目標です"), "④ set", await txt(p, "#td8GoalFoot"));
+  ok((await p.inputValue("#td8Goal")) === "3" && !(await p.$("#td8GoalFoot")), "④ set (its words under it, 「1日に3件終えるのが目標です。…」: taken out at the user's call, 2026-12-29)");
   await p.click("#sheetDone"); await p.waitForTimeout(500);
   ok((await txt(p, "#td8GoalCard .td-fc-n")) === "2/3" && (await txt(p, "#td8GoalCard .td-fc-text")) === "あと1件で達成です。きのうまで1日連続で達成しています。", "④ the card (2 checked off in ①)", await txt(p, "#td8GoalCard"));
   await p.evaluate(() => { window.__said = []; new MutationObserver(() => window.__said.push(document.getElementById("status").textContent)).observe(document.getElementById("status"), { childList: true, subtree: true, characterData: true }); });

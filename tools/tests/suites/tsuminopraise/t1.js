@@ -16,7 +16,7 @@ const lsGet = (p, k) => p.evaluate(({ P, k }) => localStorage.getItem(P + k), { 
 const PRAISE = ["こも積んだね", "こ目だよ", "ToDoをひとつ終えたね", "完了、おつかれさま", "日記を書いたんだね", "きょうのこと、残せたね", "ごはんの記録、えらい",
   "食べたもの、ちゃんと残したね", "運動おつかれさま", "体を動かしたね", "勉強えらい", "コツコツ勉強", "ルーティーンできたね", "いつものこと、きょうもできたね",
   "からだの記録、ありがとう", "はかるのも、えらいよ", "家計簿えらい", "お金の記録、ばっちり", "目標のマス、達成", "目標にまた近づいたね", "えらい！"];
-const LOOK = ["模様", "再生の音楽", "高さで変わる景色", "時間と季節の空"];
+const LOOK = ["模様", "高さで変わる景色", "時間と季節の空"] /* (再生の音楽 taken out at the user's call, 2026-12-29) */;
 // a meal yesterday; a meal and a 日記 today (a block each: a day's meals are one); つみねこのほめことば on as it was kept
 const meals = [["2026-12-12", 12, "昼食", "うどん"], [DAY, 7, "朝食", "パン"]].map(([d, h, slot, text], i) => ({ id: "m" + i, date: d, slot, text, createdAt: T(d, h) }));
 const journal = [{ id: DAY, date: DAY, text: "きょうの日記", createdAt: T(DAY, 11) }];
@@ -68,7 +68,7 @@ const STEP = "前に見たときから 1 段上がって、2 段になりまし�
   await p.click("#tsumiSettings"); await wait(p, 800);
   const g = await p.evaluate(() => ({ labels: [...document.querySelectorAll("#tsumiLookForm label.flabel")].map((x) => x.textContent),
     sw: !!document.getElementById("tsumiPraiseOn"), text: document.querySelector("dialog[open]")?.innerText || document.body.innerText }));
-  ok(JSON.stringify(g.labels) === JSON.stringify(LOOK) && !g.sw && !g.text.includes("つみねこのほめことば") && !g.text.includes("ほめことば"), "3. 見え方と音: no つみねこのほめことば; 模様・再生の音楽・景色・空 kept", g.labels);
+  ok(JSON.stringify(g.labels) === JSON.stringify(LOOK) && !g.sw && !g.text.includes("つみねこのほめことば") && !g.text.includes("ほめことば"), "3. 見え方と音: no つみねこのほめことば; 模様・景色・空 kept", g.labels);
   await p.locator("#tsumiPattern").click({ force: true }); await wait(p, 400);
   const set = JSON.parse((await lsGet(p, "settings")) || "[]").find((x) => x.id === "tsumiLook");
   ok(set?.pattern === true && set.praise === true, "3. 模様 turned on: kept, and ほめことば's setting kept in the data as it was", set);
