@@ -1,6 +1,6 @@
 // つみかさね's まとめ, 今週: the line over its rows, 「今週（先週と比べて）」 (the week's 7th day) and 「今週の○日間（先週の同じ日まで
 // と比べて）」 (before it), taken out at the user's call (2026-12-15: 「4と5をお願い」), the words alone. On the week's 4th day
-// and its 7th: no line over 今週's rows, none of its words in the tile; the rows (勉強, 運動, ToDo, 支出, each with 先週's) as
+// and its 7th: no line over 今週's rows, none of its words in the tile; the rows (勉強, 運動, ToDo, 支出, the numbers alone) as
 // they were; from the parts to pick to the first row, the same space as under 今月; 320 wide and dark: nothing cut or out
 // sideways; no errors; the real notification server never asked. The records are made up
 const { chromium } = require("playwright");
@@ -17,8 +17,9 @@ const DATA = {
   expenses: [["2026-12-08", 1200], ["2026-12-01", 3000]].map(([d, a], i) => ({ id: "x" + i, date: d, kind: "out", category: "食費", amount: a, createdAt: T(d) })),
 };
 // (運動 and ToDo the same as last week: their 「先週と同じ」 taken out at the user's call, 2026-12-20, the number alone)
-// (支出's 「先週 ○ 円」, and ToDo's 「先週 ○件 完了」: taken out at the user's call, 2026-12-21, IMG_1563 and IMG_1562)
-const ROWS = ["勉強1時間30分先週45分", "運動1日", "ToDo1件完了", "支出1,200円"];
+// (支出's 「先週 ○ 円」, and ToDo's 「先週 ○件 完了」: taken out at the user's call, 2026-12-21, IMG_1563 and IMG_1562; 勉強's
+// 「先週 ○分」 and 運動's 「先週 ○日」 on 2026-12-29, 「1、2、3をお願い」)
+const ROWS = ["勉強1時間30分", "運動1日", "ToDo1件完了", "支出1,200円"];
 const GONE = /先週と比べて|先週の同じ日まで|今週の\d+日間|今週（/;
 async function device(b, day, opts = {}) {
   const p = await phone(b, at("14:15", day), { deviceScaleFactor: 1, ...opts });
@@ -50,7 +51,7 @@ const pick = async (p, k) => { await p.click(`#tsTiles [data-tile="tssum"] [data
     const p = await device(b, day);
     const w = await look(p);
     ok(!!w && w.on === "今週" && w.week && !w.line && !GONE.test(w.words), `${n}. ${day}: 今週 with no line over its rows (no 「今週の○日間（先週の同じ日までと比べて）」, no 「今週（先週と比べて）」)`, w);
-    ok(!!w && J(w.rows) === J(rows), `${n}. ${day}: 今週's rows as they were (勉強・運動・ToDo・支出, each with 先週's)`, w && w.rows);
+    ok(!!w && J(w.rows) === J(rows), `${n}. ${day}: 今週's rows as they were (勉強・運動・ToDo・支出, the numbers alone)`, w && w.rows);
     const m = await pick(p, "month");
     ok(!!w && !!m && m.on === "今月" && w.space !== null && Math.abs(w.space - m.space) <= 1, `${n}. ${day}: from the parts to pick to the first row, 今週 as 今月`, { week: w && w.space, month: m && m.space });
     const back = await pick(p, "week");

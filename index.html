@@ -1552,7 +1552,6 @@ button.card.stat { width: 100%; border: 0; font: inherit; color: inherit; text-a
 .money-sum .stat { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-1); padding: 8px 0; background: transparent; border-radius: 0; }
 .money-sum .stat + .stat { border-top: .5px solid var(--separator); }
 .money-sum .stat .k { order: 0; font-size: var(--t-body); font-weight: 400; color: var(--fg); }
-.money-sum .stat .d { order: 1; }
 .money-sum .stat .v { order: 2; margin-inline-start: auto; font-size: var(--t-title3); overflow-wrap: break-word; }
 /* 費目ごとの支出: each a button (its 明細 alone), its 前月比 and budget under it; the one pressed tinted */
 button.cat-row { width: 100%; background: transparent; border: 0; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
@@ -2113,7 +2112,6 @@ ul.wx-days > li { padding: 0; }
 .h3-rows .h3-k { color: var(--muted); font-size: var(--t-sub); }
 .h3-rows .h3-v { font-weight: 600; }
 .h3-rows .h3-s { overflow: hidden; text-overflow: ellipsis; font-size: var(--t-sub); color: var(--muted); }
-.h3-rows .h3-s.good { color: var(--accent); }
 /* ① 時間の進み (named by the year now, 「2026年」: 2026-12-07): the year as a ring, how much of it is gone in the middle
    (きょう・今週・今月's bars were taken out: the user's call, 2026-11-23; the year under the per cent and the days left
    under the ring: the user's call, 2026-12-03) */
@@ -12480,14 +12478,14 @@ dialog.ob-tour::backdrop { background: transparent; }
       // its memo under the 期限, two lines at most; the check and × say which ToDo they are for, as on きょう's tile (the
       // user's call: VoiceOver read every one as just 完了にする and 削除). A repeat's row in 完了: its check takes the last
       // turn back, and × deletes every turn it stands for. In 完了 a row is one line (the user's call: two each took half of
-      // すべて), the day it was done small at its end (きょう, きのう, 10/27（火）), a repeat's how many times before it
+      // すべて), a repeat's how many times small at its end
       // A checklist's checked one, in its place (kept): its name and its label. A done one keeps its label and its
       // label's colour (the user's call: they went as it was checked): in its place under its name, as before; in 完了 on
       // its one line, after the name
       const turns = group.get(t) || [t], n = turns.length, filed = todoPlaced(t).done, kept = filed && section !== "完了";
-      // (under 完了 and きょう the day it was done is said once, in its heading, not on the row; one done today, 「きょう」 at its
-      // end: taken out at the user's call, 2026-12-20, tools/REMOVED.md. きのう and the days before it are said as they were)
-      const when = kept ? "" : doneDay(t) ? (todoFilter === "all" && doneDay(t) !== todayKey ? relLabel(doneDay(t)) || fmtDay(doneDay(t)) : "") : t.due ? `期限 ${fmtDay(t.due)}` : "";
+      // (the day it was done at its end, 「きょう」, 「きのう」 or 「10/27（火）」: 「きょう」 taken out at the user's call, 2026-12-20, and
+      // the other two on 2026-12-29, 「1、2、3をお願い」, tools/REMOVED.md; one from before that day was kept says its 期限 as it did)
+      const when = kept || doneDay(t) || !t.due ? "" : `期限 ${fmtDay(t.due)}`;
       const lab = todoLabelOf(t), due = filed ? null : dueText(todoPlaced(t), section);
       if (due && t.due) due.querySelector(".due-parts > .phrase:not(.td-label):not(.td-x)")?.prepend(el("span", { class: "td-cal", "aria-hidden": "true" }, icon("calendar", 14)));
       const tag = !filed || !lab ? null : kept ? labelPart(t)
@@ -25703,7 +25701,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月29日 11:49"; // 6485202a (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月29日 16:02"; // 51f1e141 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -50284,17 +50282,15 @@ dialog.ob-tour::backdrop { background: transparent; }
       el("span", { class: "h3-k" }, x.name), el("span", { class: "h3-v" }, `${x.n}日`), el("span", { class: "h3-s" }, x.today ? "きょうも記録" : `きょう記録すると ${x.n + 1}日`)))));
   }
 
-  // ⑤ this week to today against last week to the same day: 勉強, 運動 (the days of it), 支出, ToDo done
+  // ⑤ this week to today: 勉強, 運動 (the days of it), 支出, ToDo done
   function h3Week() {
-    const back = (parseYmd(todayKey).getDay() - weekStart() + 7) % 7, a = addDays(todayKey, -back), pa = addDays(a, -7), pb = addDays(todayKey, -7);
-    const inR = (d, x, y) => d >= x && d <= y;
-    const of = (x, y) => ({
-      study: sum(study.items.filter((s) => inR(s.date, x, y)), (s) => s.minutes),
-      move: new Set(workouts.items.filter((w) => inR(w.date, x, y)).map((w) => w.date)).size,
-      spend: sum(expenses.items.filter((e) => e.kind !== "in" && inR(e.date, x, y)), (e) => num(e.amount)),
-      done: todos.items.filter((t) => t.done && !t.cancelled && inR(doneDay(t), x, y)).length,
-    });
-    return { now: of(a, todayKey), was: of(pa, pb) };
+    const back = (parseYmd(todayKey).getDay() - weekStart() + 7) % 7, a = addDays(todayKey, -back), inR = (d) => d >= a && d <= todayKey;
+    return {
+      study: sum(study.items.filter((s) => inR(s.date)), (s) => s.minutes),
+      move: new Set(workouts.items.filter((w) => inR(w.date)).map((w) => w.date)).size,
+      spend: sum(expenses.items.filter((e) => e.kind !== "in" && inR(e.date)), (e) => num(e.amount)),
+      done: todos.items.filter((t) => t.done && !t.cancelled && inR(doneDay(t))).length,
+    };
   }
   // (its own tile, 今週のまとめ, until the user's call, 2026-12-10: まとめ's 今週 now, as it was under its name: tsSumTile).
   // The rows alone, as 今月's and ことし's (the line over them, 「今週（先週と比べて）」, 「今週の○日間（先週の同じ日までと
@@ -50302,16 +50298,14 @@ dialog.ob-tour::backdrop { background: transparent; }
   // (the same as last week, its 「先週と同じ」 beside the number: taken out at the user's call, 2026-12-20: 「「先週と同じ」を
   // 4つとも削除して」, tools/REMOVED.md: the number alone then; 先週 ○, when it differs, as it was). ToDo's 「先週 ○件 完了」
   // and 支出's 「先週 ○ 円」 beside the number: taken out at the user's call, 2026-12-21, IMG_1562 and IMG_1563, tools/REMOVED.md:
-  // the number alone (勉強's and 運動's, as they were)
+  // the number alone; 勉強's 「先週 ○分」 and 運動's 「先週 ○日」 too on 2026-12-29, 「1、2、3をお願い」: no last week's left
   function h3WeekBody() {
-    const { now, was } = h3Week();
-    const row = (k, v, w, words, up, last = true) => el("li", {}, el("span", { class: "h3-k" }, k), el("span", { class: "h3-v" }, words(v)),
-      !last || v === w ? null : el("span", { class: "h3-s" + ((v > w) === up ? " good" : " less") }, `先週 ${words(w)}`));
+    const now = h3Week(), row = (k, v) => el("li", {}, el("span", { class: "h3-k" }, k), el("span", { class: "h3-v" }, v));
     return [h3Rows("h3-week", [
-      row("勉強", now.study, was.study, (m) => (m ? durText(m) : "0分"), true),
-      row("運動", now.move, was.move, (n) => `${n}日`, true),
-      row("ToDo", now.done, was.done, (n) => `${n}件 完了`, true, false),
-      row("支出", now.spend, was.spend, (n) => fmtYen(n), false, false)])];
+      row("勉強", now.study ? durText(now.study) : "0分"),
+      row("運動", `${now.move}日`),
+      row("ToDo", `${now.done}件 完了`),
+      row("支出", fmtYen(now.spend))])];
   }
 
   // ⑥ the day's hours: its plans, バイト and the ToDos with a time (on つみかさね's page since the user's call, 2026-12-09:
@@ -54789,6 +54783,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     // (a year with none: 「○年の記録はまだありません。」 taken out at the user's call, 2026-12-20, 「「2026年の記録はまだありません」
     // の文言を削除して」, tools/REMOVED.md; 「○年のまとめ」 above it as it was)
     if (!items.length) { setChildren(box); return; }
+    // (「○ 件」 beside 収入 and 支出 and 「黒字」/「赤字」 beside 収支, as the month's own went on 2026-12-20: taken out at the
+    // user's call, 2026-12-29, 「1、2、3をお願い」, tools/REMOVED.md; the sums and their colours as they were)
     const outs = items.filter((e) => e.kind !== "in"), out = sum(outs, (e) => e.amount), inn = sum(items.filter((e) => e.kind === "in"), (e) => e.amount), net = inn - out;
     const byM = new Map(), byC = new Map();
     for (const e of outs) { const k = monthOf(e.date), c = expenseCat(e) || "未分類"; byM.set(k, (byM.get(k) || 0) + num(e.amount)); byC.set(c, (byC.get(c) || 0) + num(e.amount)); }
@@ -54798,8 +54794,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     const line = (...ws) => el("p", {}, ws.filter(Boolean).map((w) => el("span", { class: "phrase" }, keepUnits(w))));
     const rows = [...byC.entries()].sort((a, b) => b[1] - a[1]), top = Math.max(1, ...rows.map(([, v]) => v));
     setChildren(box,
-      el("div", { class: "money-sum" }, stat("収入", fmtYen(inn), `${items.length - outs.length} 件`), stat("支出", el("span", { class: "ch-out-t" }, fmtYen(out)), `${outs.length} 件`),
-        stat("収支", el("span", { class: net > 0 ? "good" : net < 0 ? "warn" : "" }, (net > 0 ? "+" : "") + fmtYen(net)), net >= 0 ? "黒字" : "赤字")),
+      el("div", { class: "money-sum" }, stat("収入", fmtYen(inn)), stat("支出", el("span", { class: "ch-out-t" }, fmtYen(out))),
+        stat("収支", el("span", { class: net > 0 ? "good" : net < 0 ? "warn" : "" }, (net > 0 ? "+" : "") + fmtYen(net)))),
       el("div", { class: "mo2-year-notes" },
         months ? line(`ひと月の支出は 平均 ${fmtYen(pastOut / months)}`, `（記録のある ${months} か月）`) : null,
         most && most[1] > 0 ? line(`いちばん使ったのは ${Number(most[0].slice(5))}月（${fmtYen(most[1])}）`) : null,

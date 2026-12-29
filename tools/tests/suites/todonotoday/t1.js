@@ -1,6 +1,7 @@
 // ToDo (the user's call, 2026-12-20: 「「きょう」を表示する機能を削除して」, IMG_1473): a ToDo done today said 「きょう」 small at
 // the end of its row in 完了. Taken out: done today, the row has no day at its end; a repeat's 「○ 回」, its label, its check
-// and × kept. Done yesterday 「きのう」 and before it the day (12/10（木）) are said as they were, in 完了 below; in すべて the
+// and × kept. Done yesterday 「きのう」 and before it the day (12/10（木）), said as they were till then: taken out too
+// at the user's call, 2026-12-29 (「1、2、3をお願い」); one from before the day was kept says its 期限 as it did. In すべて the
 // one still to do as it was. 320 wide, dark: the same, nothing out sideways. The values are
 // made up (例のToDoA/B, 英語, 数学, 単語帳, the label ゼミ). No errors; the real notification server never asked
 const { chromium } = require("playwright");
@@ -20,6 +21,7 @@ const todos = [
   { id: "r2", text: "単語帳", done: true, doneAt: T(today, "08:00"), repeat: "weekly", repeatDays: [0], due: today, next: "r3", ...base },
   { id: "r3", text: "単語帳", repeat: "weekly", repeatDays: [0], due: "2026-12-27", ...base },
   { id: "d", text: "数学", due: today, ...base },
+  { id: "e", text: "例のToDoE", done: true, due: "2026-11-20", ...base }, // (done before the day was kept)
 ];
 const todoLabels = [{ id: "tl1", name: "ゼミ", color: "blue", createdAt: base.createdAt }];
 async function device(b, opts = {}) {
@@ -43,9 +45,11 @@ const find = (rs, w) => rs.find((r) => r.text.includes(w));
 function check(rs, m) {
   const a = find(rs, "例のToDoA"), bb = find(rs, "例のToDoB"), c = find(rs, "英語"), r = find(rs, "単語帳") && rs.find((x) => x.text.includes("単語帳") && x.done);
   ok(a && a.done && !a.text.includes("きょう") && a.day === null && a.label === "ゼミ" && a.check && a.del, `${m}: done today, no 「きょう」 at its end; its label, check and × kept`, a);
-  ok(r && /2\s回/.test(r.day || "") && !r.text.includes("きょう"), `${m}: a repeat done today, 「2 回」 kept, no 「きょう」`, r);
-  ok(bb && bb.day === "きのう", `${m}: done yesterday, 「きのう」 as it was`, bb);
-  ok(c && c.day === "12/10（木）", `${m}: done 12/10, 「12/10（木）」 as it was`, c);
+  ok(r && /^2\s回$/.test(r.day || "") && !r.text.includes("きょう"), `${m}: a repeat done today, 「2 回」 kept, no 「きょう」`, r);
+  ok(bb && bb.done && bb.day === null && !bb.text.includes("きのう") && bb.check && bb.del, `${m}: done yesterday, no 「きのう」 at its end; its check and × kept`, bb);
+  ok(c && c.done && c.day === null && !/\d\/\d/.test(c.text), `${m}: done 12/10, no day at its end`, c);
+  const e = find(rs, "例のToDoE");
+  ok(e && e.done && e.day === "期限 11/20（金）", `${m}: done before the day was kept, its 期限 as it was`, e);
   return { a, bb, c, r };
 }
 const clean = (p, m) => ok(!p.errs.length && !p.real.length, `${m}: no page errors, the real notification server never asked`, { errs: p.errs, real: p.real });

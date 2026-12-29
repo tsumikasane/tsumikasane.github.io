@@ -6,7 +6,8 @@
 //  - 費目's last tile: 「追加 ›」, 「編集・追加 ›」 till then (「「編集・追加」を「追加」に修正して」); pressed, the settings'
 //    費目, its name ready to type, as before; 収入's the same
 //  - まとめ's 1年のまとめ, a year with none: 「○年の記録はまだありません。」 gone (「…の文言を削除して」); its head 「○年の
-//    まとめ」 as it was, and a year with records its sums, 件 and 黒字 as they were
+//    まとめ」 as it was, and a year with records its sums alone (「○ 件」 and 「黒字」/「赤字」 beside them, as they were till
+//    2026-12-29: taken out at the user's call, 「1、2、3をお願い」), 収支 green above 0 and red below
 //  - まとめ's ムダづかいチェック, none spent in the 30 days: 「支出を記録すると、ここで1つずつ「よかった」か「ムダだった」か
 //    をふりかえれます。」 gone (「…の文言を削除して」); its head as it was; the 支出 to look back on as before, and
 //    この30日の支出は、ぜんぶふりかえりました。 when all are, kept
@@ -47,6 +48,7 @@ const list = (p) => p.evaluate(() => {
 });
 const tile = (p) => p.evaluate(() => { const t = document.querySelector("#exTiles .ex2-more"); return { words: t?.innerText.replace(/\s+/g, " ").trim(), last: t === document.querySelector("#exTiles").lastElementChild }; });
 const year = (p) => p.evaluate(() => ({ head: document.getElementById("mo2YearHead").textContent.trim(), text: document.getElementById("mo2Year").innerText.replace(/\s+/g, " ").trim(),
+  d: document.querySelectorAll("#mo2Year .stat .d").length, net: document.querySelector("#mo2Year .money-sum .stat:last-child .v span")?.className || "",
   shown: !!document.getElementById("mo2YearCard").getClientRects().length, page: document.getElementById("sec-money").innerText }));
 const clean = (p, m) => ok(!p.errs.length && !p.real.length, `${m}: no page errors, the real notification server never asked`, { errs: p.errs, real: p.real });
 const NOMONTH = /記録はまだありません。上の欄から追加できます|上の欄から追加できます/;
@@ -109,7 +111,7 @@ const NOMONTH = /記録はまだありません。上の欄から追加できま
   ok((await tile(p)).words === "追加 ›", "2. 収入's last tile: 「追加 ›」 too");
   await p.click('#moneyParts button[data-part="stats"]'); await wait(p, 700);
   const y1 = await year(p);
-  ok(y1.head === "2026年のまとめ" && /収入 5,000 円 1 件/.test(y1.text) && /支出 1,500 円 1 件/.test(y1.text) && /収支 \+3,500 円 黒字/.test(y1.text), "2. 1年のまとめ, a year with records: its sums, 件 and 黒字 as they were", y1.text.slice(0, 120));
+  ok(y1.head === "2026年のまとめ" && /収入 5,000 円 支出 1,500 円 収支 \+3,500 円(?! 黒字)/.test(y1.text) && y1.d === 0 && y1.net === "good", "2. 1年のまとめ, a year with records: its sums alone, 収支 in green, no 「1 件」「黒字」 beside them (taken out at the user's call, 2026-12-29)", y1.text.slice(0, 120));
   const f1 = await p.evaluate(() => document.getElementById("mo2Feel").innerText);
   ok(f1.includes("「パン」") && f1.includes("よかった") && f1.includes("ムダだった"), "2. ムダづかいチェック: the パン 支出 to look back on, as before", f1.slice(0, 80));
   const g1 = await p.evaluate(() => document.getElementById("mo3Big").innerText.replace(/\s+/g, " ").trim());
@@ -127,6 +129,9 @@ const NOMONTH = /記録はまだありません。上の欄から追加できま
   ok(s3.text === "収入 0 円 支出 800 円 収支 -800 円" || s3.text === "収入 0 円 支出 800 円 収支 −800 円", "3. 収支 below 0: 収入 0 円・支出 800 円・収支 −800 円", s3);
   ok(s3.d === 0 && s3.net === "warn" && !/赤字|件/.test(s3.text) && s3.side <= 0, "3. 320 wide, dark: 収支 in red, no 「赤字」 or 「件」, nothing out sideways", s3);
   await shot(p, ".mo-sum-card", "moneyemptynowords-dark");
+  await p.click('#moneyParts button[data-part="stats"]'); await wait(p, 700);
+  const y3 = await year(p);
+  ok(/^収入 0 円 支出 800 円 収支 [-−]800 円(?! 赤字)/.test(y3.text) && y3.d === 0 && y3.net === "warn", "3. 320 wide, dark: 1年のまとめ, below 0: 収支 in red, no 「1 件」「赤字」 beside them", y3.text.slice(0, 120));
   await p.click('#moneyParts button[data-part="stats"]'); await wait(p, 700);
   const f3 = await p.evaluate(() => document.getElementById("mo2Feel").innerText.trim());
   ok(f3.startsWith("この30日の支出は、ぜんぶふりかえりました。"), "3. ムダづかいチェック, all looked back on: この30日の支出は、ぜんぶふりかえりました。 as before", f3.slice(0, 80));

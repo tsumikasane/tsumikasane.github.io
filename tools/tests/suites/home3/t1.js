@@ -55,9 +55,9 @@ const lsOf = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(
   // ⑤ week (Sunday first, as the app starts): 11/08〜11/14 against 11/01〜11/07 (how many days of the week, days, is no
   // more given since the line over the rows, 「今週の○日間…」, was taken out at the user's call, 2026-12-15)
   const wk = await H(p, "week");
-  ok(wk.days === undefined && wk.now.study === 90 && wk.was.study === 45 && wk.now.move === 2 && wk.was.move === 1 && wk.now.spend === 800 && wk.was.spend === 20000 && wk.now.done === 1, "⑤ this week and last", wk);
+  ok(wk.days === undefined && wk.was === undefined && wk.study === 90 && wk.move === 2 && wk.spend === 800 && wk.done === 1, "⑤ this week, no last week's beside it (taken out at the user's call, 2026-12-29)", wk);
   // (its tile, まとめ's 今週 since the user's call, 2026-12-10: 今週・今月・ことしのまとめ in one, 今週 at first, tsumisum)
-  ok((await tileTxt(p, "tssum")).includes("勉強1時間30分先週45分"), "⑤ its tile, まとめ's 今週", await tileTxt(p, "tssum"));
+  ok((await tileTxt(p, "tssum")).includes("勉強1時間30分運動2日") && !(await tileTxt(p, "tssum")).includes("先週"), "⑤ its tile, まとめ's 今週: this week's alone, no 先週", await tileTxt(p, "tssum"));
   // ⑥ timeline
   const ln = await tileTxt(p, "h3line");
   // (案C since the user's call, 2026-12-10, tsumilinec: the next big, the others to come under it; the minutes to it,
