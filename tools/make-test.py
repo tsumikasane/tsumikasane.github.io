@@ -139,9 +139,8 @@ page = swap(page, "アカウントを作ると、記録がインターネット�
             "テスト版です。本番と同じメールアドレスとパスワードで「ログイン」すると、本番の記録がここにも届きます。ここで書いたり消したりしたものは、本番には送りません。ログインしなくても使えます。", "the setup's アカウント words")
 page = swap(page, '''    "auth/operation-not-allowed": ''', '''    "auth/unauthorized-domain": "テスト版のアドレスが、Firebase の「承認済みドメイン」にまだ入っていません。",
     "auth/operation-not-allowed": ''', "sync's error words")
-# (typing in a dialog on an iPhone, the screen kept still as the keyboard comes up: on in the test version only, until it
-#  has been tried on a real iPhone: 2026-12-29, the user's call 「文字を入力する際にキーボードが出てくる動きで画面が大きくブレないか」)
-page = swap(page, "  const KB_STEADY = false;", "  const KB_STEADY = true;", "the keyboard switch")
+# (the keyboard switch KB_STEADY was turned on here, for the test version alone, on 2026-12-29: it is on in the app
+#  itself since the same day, the user's call 「問題なかったので本番でもオンにして」, so there is nothing to swap)
 page = swap(page, "<title>つみかさね</title>", "<title>つみかさね テスト版</title>", "the title")
 page = swap(page, '<meta name="apple-mobile-web-app-title" content="つみかさね">', '<meta name="apple-mobile-web-app-title" content="テスト版">', "the home-screen name")
 page = swap(page, "</head>", '''<style>/* テスト版: an orange mark at the top of every page, so it is never taken for the real one */

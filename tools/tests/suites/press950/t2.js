@@ -3,7 +3,8 @@
 // to the middle of what the keyboard leaves in sight by moving the whole screen (the sheet with it) when the field is
 // lower than that; so the field is put there first, inside the sheet, and the screen has nothing left to move.
 // Chromium has no keyboard: the visual viewport is a made-up one the test moves, and an iPhone's UA is given.
-// On in the test version only for now (tools/make-test.py turns KB_STEADY on): case 4 holds on both.
+// On everywhere since 2026-12-29 (the user's call 「問題なかったので本番でもオンにして」; in the test version only till then,
+// where tools/make-test.py turned KB_STEADY on): case 4.
 const { chromium } = require("playwright");
 const { phone, seed, P, URL0 } = require("./lib");
 const { NOW, data: mk } = require("./seed");
@@ -84,11 +85,10 @@ const look = (p, sel) => p.evaluate((sel) => {
   ok(m3.rooms === 0 && m3.top <= m3.far, "3 keyboard down: the room is gone", m3);
   ok(!p.errs.length, "no page errors", p.errs);
 
-  // 4. the switch: one line in the page, and without the test's own switch the field moves only where that line says so
+  // 4. the switch: one line in the page, on (2026-12-29), so without the test's own switch the field is moved all the same
   const src = await p.evaluate(() => fetch(location.origin + location.pathname).then((r) => r.text()));
   const sw = src.match(/^  const KB_STEADY = (true|false);$/gm) || [];
-  ok(sw.length === 1, "4 the page has the one switch line", sw);
-  const on = sw.length === 1 && /true/.test(sw[0]);
+  ok(sw.length === 1 && /true/.test(sw[0]), "4 the page has the one switch line, and it is on", sw);
   const q = await mkPage(null);
   await seed(q, d, "diet");
   await open(q, "diet", "dietPart", "weight");
@@ -96,7 +96,7 @@ const look = (p, sel) => p.evaluate((sel) => {
   await foot(q, "#bodyAge");
   await q.tap("#bodyAge"); await q.waitForTimeout(300);
   const g = await look(q, "#bodyAge");
-  ok(g.active && (g.mid <= MID) === on && (g.rooms === 1) === on, "4 without the test's switch, the field is moved only when the page's switch is on (" + on + ")", g);
+  ok(g.active && g.mid <= MID && g.rooms === 1, "4 without the test's switch, the field is moved all the same", g);
   ok(!q.errs.length, "no page errors (4)", q.errs);
   await b.close();
   console.log(fails ? "FAIL " + fails : "ALL OK");
