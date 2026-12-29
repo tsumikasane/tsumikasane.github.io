@@ -79,18 +79,13 @@ let b;
   ok(nos(await txt(p, ".cal14-class")).startsWith("授業のこと先生：田中先生メモ：教科書：線形代数入門"), "③ in the class opened", await txt(p, ".cal14-class"));
   await closeSheet(p);
 
-  // ④ 旅行's days
+  // ④ 旅行's days (しおり and しおりを文字で送る): taken out at the user's call, 2026-12-29 (「7、8、9をお願い」); what was written kept
   await openPlan(p, "11月20日", "旅行");
-  ok((await p.evaluate(() => document.querySelectorAll(".cal14-trip-row").length)) === 3 && (await p.inputValue("#cal14Trip0")) === "移動・ホテル", "④ a line a day");
-  await p.fill("#cal14Trip1", "京都観光"); await p.press("#cal14Trip1", "Enter"); await p.waitForTimeout(600);
-  ok((await ev(p, "e7")).trip["2026-11-21"] === "京都観光", "④ kept", (await ev(p, "e7")).trip);
-  await p.evaluate(() => { window.__shared = []; navigator.share = (d) => { window.__shared.push(d); return Promise.resolve(); }; });
-  await p.click('[data-k="trip-share"]'); await p.waitForTimeout(300);
-  const tripText = (await p.evaluate(() => window.__shared))[0]?.text;
-  ok(tripText === "旅行（11/20〜11/22）\n1日目 11/20（金） 移動・ホテル\n2日目 11/21（土） 京都観光\n3日目 11/22（日）", "④ sent as words", tripText);
+  ok(!(await p.$('.cal14-trip, .cal14-trip-row, #cal14Trip0, [data-k="trip-share"]')) && !/しおり|日ごとのメモ/.test(await txt(p, "#daySheet")), "④ (taken out) no しおり");
+  ok((await ev(p, "e7")).trip["2026-11-20"] === "移動・ホテル", "④ what was written kept", (await ev(p, "e7")).trip);
   await closeSheet(p);
-  await openDayOf(p, "11月21日");
-  ok(nos(await txt(p, "#calDayList")).includes("2日目：京都観光"), "④ that day's line in its list", await txt(p, "#calDayList"));
+  await openDayOf(p, "11月20日");
+  ok(nos(await txt(p, "#calDayList")).includes("旅行") && !/移動・ホテル|1日目：/.test(await txt(p, "#calDayList")), "④ (taken out) not in that day's list", await txt(p, "#calDayList"));
   await closeSheet(p);
 
   // ⑦ the notifications (② 出発の前にも, まもなく出発: taken out at the user's call with 出発のお知らせ, 2026-11-30,

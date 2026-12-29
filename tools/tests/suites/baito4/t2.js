@@ -51,7 +51,8 @@ const job = async (p, id) => (await setting(p, "jobs")).items.find((j) => j.id =
   // ⑤④ ひとことで: taken out with ひとことでシフト (2026-11-18, the user's call); 休憩 and メモ are checked above
   ok(!(await p.$("#bt3QuickText")), "⑤④ (taken out) ひとことでシフト: gone");
   // ⑦ 前払い: its 前払いを記録 (the button and its form) taken out at the user's call, 2026-12-20 (tools/REMOVED.md); one put in
-  // before stays: 5,000 from November's; what is left for 給料日; 収入に入れる puts in that; deleted with its 収入
+  // before stays, 5,000 from November's, and 収入に入れる puts in what is left; its showing (「前払い ○/○ ○円 ×」,
+  // 「給料日（○/○）に入るのは 約○円」): taken out at the user's call, 2026-12-29 (「7、8、9をお願い」)
   const blk = '#jobSum .job-block';
   const before = await txt(p, blk);
   ok(!(await p.$(`${blk} .bt4-adv-open`)) && !(await p.$(`${blk} .bt4-adv-form`)) && !before.includes("前払いを記録"), "⑦ 前払いを記録: gone", before);
@@ -68,8 +69,8 @@ const job = async (p, id) => (await setting(p, "jobs")).items.find((j) => j.id =
   await p.reload(); await p.waitForTimeout(800);
   const adv = (await setting(p, "bt4Adv")).items[0], inc = (await ls(p, "expenses")).find((e) => e.id === adv.ex);
   ok(adv.jobId === "j1" && adv.ym === "2026-11" && adv.amount === 5000 && adv.date === today && inc && inc.kind === "in" && inc.amount === 5000 && inc.memo === "カフェの前払い（11月分）", "⑦ kept: " + JSON.stringify([adv, inc]));
-  const after = await txt(p, blk), left = (est - 5000).toLocaleString("en-US");
-  ok(after.includes("前払い 11/26 5,000 円") && after.includes(`給料日（12/25）に入るのは 約 ${left} 円`), "⑦ said: " + after);
+  const after = await txt(p, blk);
+  ok(!/前払い|に入るのは/.test(after) && !(await p.$(`${blk} .bt4-adv-x`)), "⑦ not said, no ×: " + after);
   await p.click(`${blk} .job-act`); await p.waitForTimeout(500);
   ok((await p.inputValue("#exAmount")) === String(est - 5000), "⑦ 収入に入れる: what is left " + (await p.inputValue("#exAmount")));
   await p.locator('#exForm button[type="submit"]').click(); await p.waitForTimeout(500);
@@ -78,8 +79,7 @@ const job = async (p, id) => (await setting(p, "jobs")).items.find((j) => j.id =
   await stepMoneyMonth(p, -1); // (収入に入れる went to 12月, the month of 給料日)
   // (その3 ⑥ 実際の給料, against what was left after the 前払い: taken out at the user's call, 2026-11-30, tools/REMOVED.md)
   ok(!(await txt(p, blk)).includes("実際の給料") && (await txt(p, blk)).includes("収入に入れました"), "⑦ the pay in: 収入に入れました (その3 ⑥ 実際の給料 gone)", await txt(p, blk));
-  await p.click(`${blk} .bt4-adv-x`); await p.waitForTimeout(500);
-  ok(!(await setting(p, "bt4Adv")).items.length && !(await ls(p, "expenses")).some((e) => e.id === adv.ex), "⑦ deleted with its 収入");
+  ok((await setting(p, "bt4Adv")).items.length === 1 && (await ls(p, "expenses")).some((e) => e.id === adv.ex), "⑦ still kept, with its 収入");
   await p.screenshot({ path: (process.argv[2] || __dirname) + "/baito4-form.png", fullPage: true });
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();

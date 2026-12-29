@@ -2470,10 +2470,9 @@ details.bt3-ask > summary { min-height: 48px; display: flex; align-items: center
 .bt4-band-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .bt4-band-row input[type="time"] { flex: 0 1 8em; min-width: 0; }
 .bt4-band-row input[type="number"] { flex: 0 1 5em; min-width: 0; text-align: right; }
-.bt4-advs { display: flex; flex-wrap: wrap; gap: 4px 12px; }
-.bt4-adv { display: inline-flex; align-items: center; gap: 2px; }
 .bt4-adv-x { width: 32px; height: 32px; min-width: 32px; min-height: 32px; margin: -6px 0; color: var(--muted); }
-/* (.bt4-adv-open, 前払いを記録: taken out at the user's call, 2026-12-20, tools/REMOVED.md) */
+/* (.bt4-adv-open, 前払いを記録, and .bt4-advs, the 前払い put in before: taken out at the user's calls, 2026-12-20 and
+   2026-12-29, tools/REMOVED.md. .bt4-adv-x and .bt4-adv-form are used by others) */
 .bt4-adv-form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 2px; }
 .bt4-adv-form input { min-height: 40px; min-width: 0; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background-color: var(--surface); color: var(--fg); font: inherit; font-size: max(16px, 1em); }
 .bt4-adv-form input[type="number"] { flex: 0 1 7em; text-align: right; font-variant-numeric: tabular-nums; }
@@ -4341,15 +4340,10 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .cal13-link-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .cal13-link-list .link-btn { min-height: 36px; padding-inline: 0; overflow-wrap: anywhere; text-align: start; }
 /* (⑧ 予定の写真 in the plan opened, its photos, 写真を追加 and the photo large: taken out at the user's call, 2026-12-07, tools/REMOVED.md) */
-/* カレンダー その14: ③ 授業のこと, ④ しおり, ⑤ 経路, ⑥ 中止・削除した回, ⑧ 過ぎた日 */
-.cal14-class, .cal14-trip, .cal14-gone { display: grid; gap: 6px; margin-bottom: 12px; }
+/* カレンダー その14: ③ 授業のこと (④ しおり: taken out, 2026-12-29), ⑤ 経路, ⑥ 中止・削除した回, ⑧ 過ぎた日 */
+.cal14-class, .cal14-gone { display: grid; gap: 6px; margin-bottom: 12px; }
 .cal14-class p { margin: 0; overflow-wrap: anywhere; }
 .cal14-class .sub, .cal14-gone .sub { color: var(--muted); font-size: var(--t-sub); }
-.cal14-trip-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.cal14-trip-day { flex: none; display: grid; width: 4.4em; font-weight: 600; line-height: 1.2; }
-.cal14-trip-day small { color: var(--muted); font-size: var(--t-foot); font-weight: 400; }
-.cal14-trip-row input { flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); }
-.cal14-trip .link-btn { justify-self: start; min-height: 40px; padding-inline: 0; }
 .cal14-gone-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .cal14-gone-list li { display: flex; align-items: center; gap: 10px; min-height: 40px; }
 .cal14-gone-list .text { font-variant-numeric: tabular-nums; }
@@ -14412,7 +14406,7 @@ dialog.ob-tour::backdrop { background: transparent; }
         bt8Notes(j, p, key, inBook), // (バイト その8 ⑧ 手取りの見込み; ⑤ 予定とのちがい taken out at the user's call)
         p.last ? bt7Notes(j, p, payKey(j, viewMonth)) : null, // (バイト その7 ⑥ 手当・ボーナス: the month's, in its last part)
         bt6Notes(j, p, key), // (バイト その6 ③ 交通費, ⑧ 仮)
-        bt4Notes(j, p, key, inBook), // (バイト その4 ①②③ 内わけ, ⑥ 自動で収入, ⑦ 前払い)
+        bt4Notes(j, p), // (バイト その4 ①②③ 内わけ)
         !(num(j.wage) > 0) ? el("button", { type: "button", class: "link-btn job-act", onclick: (ev) => openSettings(ev.detail === 0, "job", $("jobForms").querySelector(`[data-job="${j.id}"] [data-f="wage"]`)) }, "時給を決める")
           : inBook ? el("p", { class: "sub job-act" }, "収入に入れました")
           // (収入に入れる a light green capsule as 案B, as wide as its words, at the user's call, 2026-12-20: 「「収入に入れる」の
@@ -24078,29 +24072,13 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (tsGhostKey && tsGhostIndex() < 0) tsGhostKey = null; // (its ToDo done, or gone)
     if (tsGhostKey) { sayTsumiGhost(); return; } // (その5 1)
     if (i < 0) { tip.replaceChildren(); return; }
-    const b = tsumiShown[i], v = TSUMI_KINDS[b.kind], part = (s) => el("span", { class: "phrase" }, s), made = ymd(new Date(b.t));
+    const b = tsumiShown[i], v = TSUMI_KINDS[b.kind];
     // (its day 「○月○日（○）」, how many went on its day 「その日 ○ こ」 (a press to that day's first block), its place among them
     // all 「○ こ目」 and 「いちばん新しいブロック」 (and, with a kind pressed, 「その日の○○ ○ こ」「○○の ○ こ目」「いちばん新しい○○」):
-    // taken out at the user's call, 2026-12-21, tools/REMOVED.md. A 節目's 「○ こ目の節目」 kept)
-    const nthPart = !(tsumiOnly && tsumiIn(b)) && tsumiMilestone(i + 1) ? part(`${fmtN(i + 1)} こ目の節目`) : null;
-    const [lo, hi] = tsumiDayRun(i); // (the day's blocks: a month's count not said when the day holds all of it)
-    // the first block of its month (of the kind pressed), as a month's name shows it: what that month holds (the user's
-    // call: a month's name pressed didn't say)
-    let monthWords = null;
-    for (let m = tsumiMonths.length - 1; m >= 0; m--) {
-      if (tsumiMonths[m][0] > i) continue;
-      if (tsumiMonthBlock(m) === i) {
-        const [s0, mo] = tsumiMonths[m], cnt = tsumiShown.slice(s0, tsumiMonths[m + 1]?.[0] ?? n).filter(tsumiIn).length;
-        // this month's said as so far, the year left to the date before it (the user's calls: this month's read as done; the
-        // year came twice); none when the day holds all the month has (the user's call: 1 was said three times over)
-        if (tsumiOnly || cnt !== hi - lo + 1) monthWords = `${Number(mo.slice(5))}月${tsumiOnly && !tsumiGoneOnly ? `の${onlyLabel()}` : ""}は${mo === todayKey.slice(0, 7) ? "ここまで" : ""} ${fmtN(cnt)} こ`;
-      }
-      break;
-    }
-    const whenParts = [made > b.day ? part(`${made.slice(0, 4) === todayKey.slice(0, 4) ? fmtMD(made) : `${Number(made.slice(0, 4))}/${fmtMD(made)}`} に積んだ`) : null,
-      monthWords ? part(monthWords) : null, nthPart, b.gone && !tsumiGoneOnly ? part(b.kind === "goal" ? "削除した目標" : "削除したToDo") : null].filter(Boolean);
-    setChildren(tip, el("span", { class: "what" }, b.gone ? el("span", { class: "dot gone", style: `color: var(${v.c})` }) : el("span", { class: "dot blk", style: `--k: ${tsumiInk(b.kind)}` }), el("strong", {}, v.label), " ", b.text || ""),
-      whenParts.length ? el("span", { class: "when" }, el("span", { class: "due-parts" }, ...whenParts)) : null);
+    // taken out at the user's call, 2026-12-21, tools/REMOVED.md. The four words kept then, 「○ こ目の節目」, 「○/○ に積んだ」 (one
+    // recorded later than its day), 「○月は（ここまで） ○ こ」 (a month's first) and 「削除したToDo」「削除した目標」: taken out too at
+    // the user's call, 2026-12-29 (「7、8、9をお願い」, tools/REMOVED.md). A block deleted is still striped, on the stairs and here)
+    setChildren(tip, el("span", { class: "what" }, b.gone ? el("span", { class: "dot gone", style: `color: var(${v.c})` }) : el("span", { class: "dot blk", style: `--k: ${tsumiInk(b.kind)}` }), el("strong", {}, v.label), " ", b.text || ""));
     // (a ToDo or goal deleted, 最近削除したToDoで見る / 最近削除した項目で見る, to 最近削除した項目 with it lit: taken out at
     // the user's call, 2026-12-15, tools/REMOVED.md. Its record opened, 「この記録を開く」, and a day's block's 「この日の記録を開く」: taken out at the
     // user's call, 2026-11-25, tools/REMOVED.md)
@@ -25696,7 +25674,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月29日 19:49"; // 6bc6c826 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月29日 20:05"; // 606650d7 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -34798,33 +34776,9 @@ dialog.ob-tour::backdrop { background: transparent; }
       el("p", { class: "sub" }, "時間割のマスから直せます。"));
   }
 
-  // ④ しおり (a plan of more than one day): a line for each of its days (1日目 移動・ホテル), in a day's list on that day,
-  // and sent as words
-  function cal14TripDays(e) { const n = extraDays(e) + 1; return calFourteen && !e.repeat && n > 1 && isDay(e.date || "") ? Array.from({ length: Math.min(n, 14) }, (_, i) => addDays(e.date, i)) : []; }
-  const cal14TripOf = (e, d) => (calFourteen && e?.trip && typeof e.trip[d] === "string" ? oneLine(e.trip[d]) : "");
-  function cal14SetTrip(id, d, v) {
-    const e = events.get(id);
-    if (!e) return;
-    const trip = { ...(e.trip || {}) }, t = oneLine(v).slice(0, 200);
-    if (t) trip[d] = t; else delete trip[d];
-    act(() => events.update(id, { trip: Object.keys(trip).length ? trip : undefined }));
-  }
-  function cal14TripText(e) {
-    const days = cal14TripDays(e);
-    return [`${oneLine(e.title)}（${fmtMD(days[0])}〜${fmtMD(addDays(e.date, extraDays(e)))}）`, ...days.map((d, i) => `${i + 1}日目 ${fmtShort(d)}${cal14TripOf(e, d) ? " " + cal14TripOf(e, d) : ""}`)].join("\n");
-  }
-  function cal14TripCard(e) {
-    const days = cal14TripDays(e);
-    if (!days.length) return null;
-    return el("div", { class: "card pad cal14-trip" }, el("p", { class: "cal12-head" }, "しおり（日ごとのメモ）"),
-      days.map((d, i) => {
-        const input = el("input", { type: "text", id: "cal14Trip" + i, value: cal14TripOf(e, d), maxlength: 200, autocomplete: "off", enterkeyhint: "done", "aria-label": `${i + 1}日目（${fmtShort(d)}）のメモ` });
-        input.addEventListener("change", () => cal14SetTrip(e.id, d, input.value));
-        input.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.isComposing) { ev.preventDefault(); input.blur(); } });
-        return el("label", { class: "cal14-trip-row" }, el("span", { class: "cal14-trip-day" }, `${i + 1}日目`, el("small", {}, fmtShort(d))), input);
-      }),
-      el("button", { type: "button", class: "link-btn", "data-k": "trip-share", onclick: () => calShare(oneLine(e.title), cal14TripText(events.get(e.id) || e)) }, "しおりを文字で送る"));
-  }
+  // ④ しおり (a plan of more than one day: a line for each of its days, shown in a day's list on that day, and しおりを文字で
+  // 送る): taken out at the user's call, 2026-12-29 (「7、8、9をお願い」, tools/REMOVED.md). What was written stays with the
+  // plan (trip), read by nothing
 
   // (⑤ 前の予定からの経路: the plan opened, with a place, the plan before it that day at another place: 「前の「○○」（○○）
   // からの経路」, the way between them in the map app: taken out at the user's call, 2026-12-16, tools/REMOVED.md. 場所
@@ -34903,18 +34857,17 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (!calFourteen) return;
     $(f + "PartRow").hidden = isHm($(f + "Time").value) || $(f + "EndDate").value > $(f + "Date").value || !isDay($(f + "Date").value);
   }
-  // a plan's row (a day's list, 予定を探す): ③ 先生, ④ that day's しおり
+  // a plan's row (a day's list, 予定を探す): ③ 先生 (④ that day's しおり: taken out, 2026-12-29)
   function cal14RowMore(t) {
     if (!calFourteen) return null;
-    const parts = [], x = t.day === 0 ? cal14TTItem(t.e) : null, trip = t.days > 1 ? cal14TripOf(t.e, addDays(t.start, t.day)) : "";
+    const parts = [], x = t.day === 0 ? cal14TTItem(t.e) : null;
     if (x?.teacher) parts.push(`先生：${oneLine(x.teacher)}`);
-    if (trip) parts.push(`${t.day + 1}日目：${trip}`);
     return parts.length ? el("span", { class: "sub cal-more" }, phrasesOf(parts)) : null;
   }
-  // the plan opened: ③④⑥ after the others (⑤, near the top: taken out, 2026-12-16)
+  // the plan opened: ③⑥ after the others (⑤, near the top: taken out, 2026-12-16)
   function cal14EditCards(e) {
     if (!calFourteen) return null;
-    return [cal14ClassCard(e), cal14TripCard(e), cal14GoneCard(e)];
+    return [cal14ClassCard(e), cal14GoneCard(e)];
   }
   // (the notifications: ⑦ 1日のふりかえり, taken out 2026-12-03, and ② まもなく出発, 2026-11-30: none left here)
 
@@ -55826,24 +55779,12 @@ dialog.ob-tour::backdrop { background: transparent; }
   // taken out at the user's call, 2026-12-20; those put in before stay, each with its ×)
   function bt4Advs() { const s = settings.get("bt4Adv"); return s && Array.isArray(s.items) ? s.items.filter((x) => x && typeof x.id === "string" && num(x.amount) > 0) : []; }
   function bt4AdvSum(job, ym) { return job ? sum(bt4Advs().filter((x) => x.jobId === job.id && x.ym === ym), (x) => x.amount) : 0; }
-  function bt4SaveAdvs(items) { act(() => settings.set("bt4Adv", { items, updatedAt: Date.now() })); }
   // (bt4AdvOpen and bt4AdvAdd, 前払いを記録's form and what it put in: taken out with it at the user's call, 2026-12-20,
-  // tools/REMOVED.md)
-  function bt4AdvDrop(id) {
-    const was = JSON.parse(JSON.stringify(bt4Advs())), x = was.find((y) => y.id === id), e = x && x.ex ? expenses.get(x.ex) : null, before = e ? JSON.parse(JSON.stringify(e)) : null;
-    if (!x) return;
-    bt4SaveAdvs(was.filter((y) => y.id !== id));
-    if (e) act(() => expenses.removeMany([e.id]));
-    flash(e ? "前払いと、その収入を削除しました" : "前払いを削除しました", () => act(async () => {
-      settings.set("bt4Adv", { items: was, updatedAt: Date.now() });
-      if (before) await expenses.putBack([before]);
-      flash("元に戻しました");
-    }));
-  }
+  // tools/REMOVED.md. bt4AdvDrop, the × of one put in before, and its showing: the user's call, 2026-12-29)
 
-  // the month's block: ①②③ what they came to, ⑦ 前払い put in before (前払いを記録 taken out, 2026-12-20)
-  function bt4Notes(j, p, key, inBook) {
-    const ym = key.split("|")[1], out = [], list = p.list;
+  // the month's block: ①②③ what they came to
+  function bt4Notes(j, p) {
+    const out = [], list = p.list;
     let ot = 0, otYen = 0, band = 0, bandYen = 0;
     for (const x of list) {
       const m = shiftMinutes(x), wage = bt5Wage(x, j); // (その5 ① この回だけの時給)
@@ -55853,17 +55794,12 @@ dialog.ob-tour::backdrop { background: transparent; }
     const ph = bt4Ph, hm = (t) => t.replace(/^0(\d)/, "$1");
     if (ot > 0) out.push(el("p", {}, ph("8時間をこえた分：", `${bt4Hours(ot)}・+${fmtYen(otYen)}`)));
     if (band > 0) { const b = bt4Band(j); out.push(el("p", {}, ph(`${hm(b.from)}〜${hm(b.to)}の時給アップ：`, `${bt4Hours(band)}・+${fmtYen(bandYen)}`))); }
-    const advs = payAdvOf(j, key) ? bt4Advs().filter((x) => x.jobId === j.id && x.ym === ym).sort((a, b) => String(a.date).localeCompare(String(b.date))) : [], adv = sum(advs, (x) => x.amount); // (a month paid twice: in its last part)
-    if (advs.length) {
-      out.push(el("div", { class: "bt4-advs" }, advs.map((x) => el("span", { class: "bt4-adv" }, keepUnits(`前払い ${fmtMD(x.date)} ${fmtYen(x.amount)}`),
-        el("button", { type: "button", class: "icon-btn bt4-adv-x", "aria-label": `${fmtMD(x.date)}の前払い ${fmtYen(x.amount)}を削除`, onclick: () => bt4AdvDrop(x.id) }, icon("close", 16))))));
-      if (!inBook) out.push(el("p", {}, ph(p.payday ? `給料日（${fmtMD(p.payday)}）に入るのは` : "あとで入るのは", `約 ${fmtYen(Math.max(0, p.amount - adv))}`)));
-    }
     // (⑥'s ○/○ に、自動で収入に入ります, said under a block to go in by itself: taken out at the user's call, 2026-12-13, the
     // words and their showing, tools/REMOVED.md; the pay still goes in by itself on its 給料日, as 自動で収入に入れる says)
     // (前払いを記録, under a month not yet put in, opening the amount, the day and 記録 (each put in 家計簿 as 収入 that day):
-    // taken out at the user's call, 2026-12-20 (「「前払いを記録」機能を削除して」, tools/REMOVED.md). 前払い put in before stay:
-    // shown above with their ×, taken from what 収入に入れる and 自動で収入に入れる put in, as they were)
+    // taken out at the user's call, 2026-12-20 (「「前払いを記録」機能を削除して」, tools/REMOVED.md). Those put in before, 「前払い ○/○ ○円 ×」 and
+    // 「給料日（○/○）に入るのは 約○円」: taken out too at the user's call, 2026-12-29 (「7、8、9をお願い」, tools/REMOVED.md);
+    // they stay with the account, and are taken from what 収入に入れる and 自動で収入に入れる put in, as they were)
     return out.length ? el("div", { class: "bt3-notes bt4-notes" }, out) : null;
   }
 

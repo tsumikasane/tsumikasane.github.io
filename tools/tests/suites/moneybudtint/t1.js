@@ -5,8 +5,9 @@
 // 1. 家計簿, 393 light: 月の予算を決める the same ground and ink as the app's other light green capsules, at least 40px high
 // with a 44px reach, as wide as its words at the card's left, inside its card; pressed, 家計簿's settings, the budget ready to
 // type in. 2. バイト: each block's 給料の内訳 a light green capsule (inline, no marker), opening the parts as before; 収入に入れる a
-// light green capsule; 12px between the capsules. 3. no 前払いを記録 (its button nor its form); the 前払い put in before shown
-// with its ×, 給料日に入るのは what is left, and 収入に入れる puts in what is left. 4. 320 wide, dark: the same capsules with their
+// light green capsule; 12px between the capsules. 3. no 前払いを記録 (its button nor its form); the 前払い put in before not
+// shown either, nor 給料日に入るのは what is left (taken out at the user's call, 2026-12-29 (「7、8、9をお願い」)), 収入に入れる still puts in
+// what is left. 4. 320 wide, dark: the same capsules with their
 // own dark ground or ink, nothing out sideways. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { phone, seed } = require("./lib");
@@ -91,7 +92,7 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, `${m}: no page erro
   const g1 = await gaps(p, "j1|2026-12"), g2 = await gaps(p, "j1|2026-12|2");
   ok(JSON.stringify(g1.map((x) => x[0])) === JSON.stringify(["給料の内訳→収入に入れる"]) && g1.every((x) => Math.abs(x[1] - 12) <= 1), "2. 12月前半: 12px from 給料の内訳 to 収入に入れる", g1);
   ok(g2.length === 2 && g2[0][0] === "給料の内訳→その月だけの手当・ボーナスを入れる" && Math.abs(g2[0][1] - 12) <= 1 && /→収入に入れる$/.test(g2[1][0]) && g2[1][1] >= 8,
-    "2. 12月後半: 12px from 給料の内訳 to 手当・ボーナス, and room before 収入に入れる (the 前払い between)", g2);
+    "2. 12月後半: 12px from 給料の内訳 to 手当・ボーナス, and room before 収入に入れる", g2);
   await shot(p, "#jobSum", "moneybudtint-job");
   // 給料の内訳 pressed: the parts open under it, as before
   await p.locator('#jobSum .job-block[data-pay="j1|2026-12"] summary', { hasText: "給料の内訳" }).click(); await wait(p, 400);
@@ -102,11 +103,12 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, `${m}: no page erro
   ok(tint(still), "2. 給料の内訳, open: still the same light green capsule", still);
   await shot(p, "#jobSum", "moneybudtint-open");
 
-  // 3. 前払いを記録: gone; the 前払い put in before shown with its ×, and taken from what goes in
+  // 3. 前払いを記録: gone; the 前払い put in before not shown, still kept and taken from what goes in
   const t = await p.evaluate(() => ({ open: !!document.querySelector(".bt4-adv-open"), form: !!document.querySelector("#jobSum .bt4-adv-form"), word: document.body.innerText.includes("前払いを記録"),
     last: document.querySelector('#jobSum .job-block[data-pay="j1|2026-12|2"]').innerText.replace(/\s+/g, " "), x: document.querySelectorAll('#jobSum .job-block[data-pay="j1|2026-12|2"] .bt4-adv-x').length }));
   ok(!t.open && !t.form && !t.word, "3. 前払いを記録 (its button and its form): gone", t);
-  ok(/前払い 12\/18 2,000 ?円/.test(t.last) && t.x === 1 && /給料日（1\/10）に入るのは 約 2,000 ?円/.test(t.last), "3. the 前払い put in before: shown with its ×, 給料日（1/10）に入るのは 約 2,000 円 (4,000 − 2,000)", t);
+  const kept = await p.evaluate(() => JSON.parse(localStorage.getItem("tsumikasane:settings") || "[]").find((x) => x.id === "bt4Adv")?.items?.length);
+  ok(!/前払い|に入るのは/.test(t.last) && t.x === 0 && kept === 1, "3. the 前払い put in before: not shown, no ×, no 給料日（…）に入るのは; kept", { t, kept });
   await p.locator('#jobSum .job-block[data-pay="j1|2026-12|2"] button', { hasText: "収入に入れる" }).click(); await wait(p, 600);
   ok((await p.inputValue("#exAmount")) === "2000", "3. 12月後半's 収入に入れる: what is left after the 前払い (2,000) in the amount, as before", await p.inputValue("#exAmount"));
   await p.click('#moneyParts button[data-part="job"]').catch(() => {}); await wait(p, 600);

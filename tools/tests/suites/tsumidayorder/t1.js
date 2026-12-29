@@ -1,5 +1,6 @@
 // つみかさね's stairs (the user's call, 2026-12-23): the blocks in the order of their days, not of when they were recorded.
-// One recorded today for a day of November is the first (the bottom), 「○/○ に積んだ」 still said; within a day, in the order
+// One recorded today for a day of November is the first (the bottom) (its 「○/○ に積んだ」, and a month's first's 「○月は ○ こ」:
+// taken out at the user's call, 2026-12-29 (「7、8、9をお願い」)); within a day, in the order
 // they were recorded; ‹ ›, Home, End and PageUp / PageDown go through them so, each month's blocks together. Opened after one
 // for a day gone by was recorded: that one shown where it is; with one of today's too: today's, on top. ＋ with a day gone by
 // picked: the block shown where its day is. The 1か月前 line and the year page's 段 go by the days too. 393 and 320 wide, no
@@ -40,12 +41,12 @@ const clean = (p, n) => ok(!p.errs.length && !p.real.length, `${n} no page error
   for (const w of [393, 320]) {
     const p = await device(b, { meals: meals(DEC), expenses: late }, w === 393 ? {} : { viewport: { width: 320, height: 640 } }), n = `1. ${w} wide:`;
     const open = await now(p);
-    ok(open.day === "12月15日" && /2,222/.test(open.tip) && /12\/23 に積んだ/.test(open.tip), `${n} opened: the one recorded last shown, where its day is, 「12/23 に積んだ」 said`, open);
+    ok(open.day === "12月15日" && /2,222/.test(open.tip) && !/に積んだ/.test(open.tip), `${n} opened: the one recorded last shown, where its day is (no 「12/23 に積んだ」)`, open);
     const all = await walk(p), want = ["11月30日", ...DEC.flatMap((d) => (d === "2026-12-15" ? [md(d), md(d)] : [md(d)]))];
     ok(J(all.map((x) => x.day)) === J(want), `${n} the blocks in the order of their days, November's first`, all.map((x) => x.day));
-    ok(all[0].first && /1,111/.test(all[0].tip) && /12\/23 に積んだ/.test(all[0].tip), `${n} the first: November's, recorded today`, all[0]);
+    ok(all[0].first && /1,111/.test(all[0].tip) && !/に積んだ/.test(all[0].tip), `${n} the first: November's, recorded today (not said)`, all[0]);
     ok(/例のごはん/.test(all[5].tip) && /2,222/.test(all[6].tip), `${n} within a day, in the order they were recorded`, [all[5].tip, all[6].tip]);
-    ok(/12月はここまで 13 こ/.test(all[1].tip), `${n} December's first says all December holds, the ones recorded late with them`, all[1].tip);
+    ok(all.every((x) => !/月は/.test(x.tip)), `${n} no month's count at its first block`, all.map((x) => x.tip));
     const up = await key(p, "PageUp"), up2 = await key(p, "PageUp"), down = await key(p, "PageDown");
     ok(up.day === "11月30日" && up2.day === "11月30日" && down.day === "12月11日", `${n} PageUp, PageDown: a month a press, each month's blocks together`, [up.day, up2.day, down.day]);
     ok(open.side <= 0 && down.side <= 0, `${n} no sideways scroll`, [open.side, down.side]);

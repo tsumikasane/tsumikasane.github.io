@@ -2,7 +2,7 @@
 // did: the list in the gear (its rows of ごほうび too), the small star on the stairs and the ★ words in a block's tip. A
 // meal (made up: its kind's first, はじめての食事の記録 before) and a ごほうび given before (made up): the tip without ★
 // nor its words; no star on the stairs (its gold not drawn); the gear without 記念のブロック nor the ごほうび. Kept: the
-// 100th's 「100 こ目の節目」; the promises with the account. (この年の記念 on the year page and 節目's gold dot, kept here
+// 100th's 「100 こ目の節目」 (taken out too, 2026-12-29); the promises with the account. (この年の記念 on the year page and 節目's gold dot, kept here
 // before: taken out too at the user's call, 2026-12-18, 「10、11、12をお願い」: the year page without it, no more gold on the
 // stairs with 100 than with 99.) Light, dark, 320 wide; nothing out sideways. No errors; the real notification server
 // never asked
@@ -60,7 +60,7 @@ async function run(b, name, opts) {
   await run(b, "light", {});
   await run(b, "dark", { colorScheme: "dark" });
   await run(b, "320", { viewport: { width: 320, height: 700 } });
-  // 節目: 「100 こ目の節目」 kept; (its gold dot: taken out, 2026-12-18) no more gold than with 99
+  // 節目: (「100 こ目の節目」: taken out, 2026-12-29; its gold dot: taken out, 2026-12-18) no more gold than with 99
   const n = {};
   for (const k of [99, 100]) {
     const p = await device(b, {});
@@ -69,7 +69,7 @@ async function run(b, name, opts) {
     ok(!p.errs.length && !p.real.length, `${k}: no page errors, the real notification server never asked`, { errs: p.errs, real: p.real });
     await p.context().close();
   }
-  ok(n[100].tip.includes("100 こ目の節目") && !n[99].tip.includes("節目") && n[100].gold <= n[99].gold + 3, "節目: 「100 こ目の節目」 kept; (taken out, 2026-12-18) no gold dot on the 100th", n);
+  ok(n[100].tip === "ToDo 例のToDo99" && !n[99].tip.includes("節目") && n[100].gold <= n[99].gold + 3, "節目: (taken out) no 「100 こ目の節目」, no gold dot on the 100th", n);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");
   process.exit(fails ? 1 : 0);

@@ -1,7 +1,7 @@
 // つみかさね (the user's call, 2026-12-15, 「16、17、18を消して」, 18): a deleted ToDo's block, looked at, had 「最近削除した
 // ToDoで見る」 (a goal's, 「最近削除した項目で見る」), opening 最近削除した項目 with it lit; taken out with what it did. A ToDo
 // and a goal deleted (made up), their blocks still on the stairs: neither button there, Enter on the stairs opens
-// nothing; kept: 「削除したToDo」「削除した目標」 on the blocks, 「その日をまとめて見る」, 「このブロックを削除」, and 記録's
+// nothing; kept: (「削除したToDo」「削除した目標」 on the blocks: taken out too, 2026-12-29) 「その日をまとめて見る」, 「このブロックを削除」, and 記録's
 // 最近削除した項目 with both in it (none lit), back to つみかさね; the deleted ones and the blocks as they were. Light,
 // dark, 320 wide; nothing out sideways. No errors; the real notification server never asked
 const { chromium } = require("playwright");
@@ -51,13 +51,13 @@ async function run(b, name, opts) {
   await seed(p, DATA(), "tsumi"); await wait(p, 1500);
   // the newest: the deleted ToDo's block
   const t = await look(p);
-  ok(t.text.startsWith("ToDo 例のレポート") && t.parts.includes("削除したToDo"), `${name}: the deleted ToDo's block, 「削除したToDo」 kept`, t);
+  ok(t.text.startsWith("ToDo 例のレポート") && !t.parts.length && !t.text.includes("削除した") && t.drop, `${name}: the deleted ToDo's block, no 「削除したToDo」; このブロックを削除`, t);
   ok(!t.open && !t.acts.some((x) => x.includes("最近削除")), `${name}: no 「最近削除したToDoで見る」`, t.acts);
   ok(t.acts.includes("その日をまとめて見る") && t.drop, `${name}: その日をまとめて見る and このブロックを削除 kept`, { acts: t.acts, drop: t.drop });
   // the one before: the deleted goal's block
   await p.click("#tsumiPrev"); await wait(p, 400);
   const g = await look(p);
-  ok(g.text.startsWith("目標") && g.text.includes("例の目標") && g.parts.includes("削除した目標"), `${name}: the deleted goal's block, 「削除した目標」 kept`, g);
+  ok(g.text.startsWith("目標") && g.text.includes("例の目標") && !g.parts.length && !g.text.includes("削除した") && g.drop, `${name}: the deleted goal's block, no 「削除した目標」; このブロックを削除`, g);
   ok(!g.open && !g.acts.some((x) => x.includes("最近削除")) && g.drop, `${name}: no 「最近削除した項目で見る」; このブロックを削除 kept`, g.acts);
   // Enter on the stairs: nothing opened
   await p.focus("#tsumiCanvas"); await p.keyboard.press("Enter"); await wait(p, 600);

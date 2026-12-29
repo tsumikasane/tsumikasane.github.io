@@ -1,7 +1,7 @@
 // つみかさね (the user's call, 2026-12-18, 「10、11、12をお願い」, 保留中の修正案の10〜12): 10 the gear's きょうの思い出 and
 // 思い出クイズ without 「階段で見る」 (ほかの思い出, 次の問題, the quiz and its score kept; この30日の積み方's 「階段で見る」
 // kept); 11 the year page without この年の記念 (its other cards kept); 12 no gold dot on a 節目's block (the 100th: no more
-// gold on the stairs than with 99; its 「100 こ目の節目」 kept). Light, dark, 320 wide; nothing out sideways. No errors; the
+// gold on the stairs than with 99; its 「100 こ目の節目」 taken out too, 2026-12-29). Light, dark, 320 wide; nothing out sideways. No errors; the
 // real notification server never asked
 const { chromium } = require("playwright");
 const { at, phone, seed } = require("./lib");
@@ -64,7 +64,7 @@ async function run(b, name, opts) {
   await run(b, "light", {});
   await run(b, "dark", { colorScheme: "dark" });
   await run(b, "320", { viewport: { width: 320, height: 700 } });
-  // 12 the 100th: no gold dot (no more gold than with 99), 「100 こ目の節目」 kept in its tip
+  // 12 the 100th: no gold dot (no more gold than with 99), nor 「100 こ目の節目」 in its tip (taken out too, 2026-12-29)
   const n = {};
   for (const k of [99, 100]) {
     const p = await device(b, {});
@@ -73,7 +73,7 @@ async function run(b, name, opts) {
     ok(!p.errs.length && !p.real.length, `${k}: no page errors, the real notification server never asked`, { errs: p.errs, real: p.real });
     await p.context().close();
   }
-  ok(n[100].tip.includes("100 こ目の節目") && !n[99].tip.includes("節目") && n[100].gold <= n[99].gold + 3, "12 the 100th: no gold dot; 「100 こ目の節目」 kept", n);
+  ok(n[100].tip === "ToDo 例のToDo99" && !n[99].tip.includes("節目") && n[100].gold <= n[99].gold + 3, "12 the 100th: no gold dot, no 「100 こ目の節目」", n);
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");
   process.exit(fails ? 1 : 0);
