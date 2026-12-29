@@ -98,8 +98,8 @@ const clean = (p, m) => ok(!p.errs.length && !p.real.length, m + ": no page erro
     ok(capsule(id, a), `${n}a. ${PAGES[id].words}: a light green capsule with ＋, at its row's left, room over and under`, a);
     if (id === "dayAdd") {
       // the day's other buttons: ToDoを追加 beside it in the same row; links as they were till ToDoを追加・文字で送る・まとめて入れる
-      // were made the same light green capsule (the user's call, 2026-12-20; see daysheettint), まとめて動かす still a link
-      ok(!!a && a.mates[0]?.text === "ToDoを追加" && a.mates.every((m) => (m.text === "まとめて動かす" ? m.cls === "link-btn" : m.cls === "btn tint")) && a.rowMid <= 1, `${n}b. the day's ToDoを追加 and the rest: capsules (まとめて動かす a link), ToDoを追加 in the same row`, a?.mates);
+      // were made the same light green capsule (the user's call, 2026-12-20; see daysheettint), and まとめて動かす 2026-12-29
+      ok(!!a && a.mates[0]?.text === "ToDoを追加" && a.mates.every((m) => m.cls === "btn tint") && a.rowMid <= 1, `${n}b. the day's ToDoを追加 and the rest: capsules, ToDoを追加 in the same row`, a?.mates);
       await p.click("#dayAdd"); await wait(p, 800);
       const title = await p.evaluate(() => document.getElementById("sheetTitle").textContent);
       ok(title === "予定を追加", `${n}c. pressed: the 予定を追加 sheet`, title);

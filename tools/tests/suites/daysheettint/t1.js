@@ -4,8 +4,8 @@
 // both ways, none over another, the first of each line at 予定を追加's left, all inside the card. Pressed, each does as before:
 // ToDoを追加 the new ToDo on that day, シフトを追加 the new shift on that day, 文字で送る its choices (pressed again, gone),
 // まとめて入れる its box with the words to type (pressed again, gone); still the capsule after. With no job, シフトを追加 isn't
-// there and the rest are the same. まとめて動かす (only on a day with plans, between 文字で送る and まとめて入れる) wasn't asked
-// for and stays the link it was, in the same lines. Dark and 320 wide: the same in the dark green, nothing out sideways. Made-up names only
+// there and the rest are the same. まとめて動かす (only on a day with plans, between 文字で送る and まとめて入れる): the same capsule
+// since the user's call, 2026-12-29 (「13、14、15をお願い」; a link till then), pressed its box (pressed again, gone). Dark and 320 wide: the same in the dark green, nothing out sideways. Made-up names only
 // (label ゼミ, 例の予定A, job カフェ). No errors; the real notification server never asked.
 const { chromium } = require("playwright");
 const { phone, seed } = require("./lib");
@@ -13,8 +13,8 @@ let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const wait = (p, ms) => p.waitForTimeout(ms);
 const DAY = "2026-12-09";
-const IDS = ["dayAdd", "dayTodoAdd", "dayShiftAdd", "dayShare", "cal9BulkBtn"];
-const WORDS = { dayAdd: "予定を追加", dayTodoAdd: "ToDoを追加", dayShiftAdd: "シフトを追加", dayShare: "文字で送る", cal9BulkBtn: "まとめて入れる" };
+const IDS = ["dayAdd", "dayTodoAdd", "dayShiftAdd", "dayShare", "cal6DayBtn", "cal9BulkBtn"];
+const WORDS = { dayAdd: "予定を追加", dayTodoAdd: "ToDoを追加", dayShiftAdd: "シフトを追加", dayShare: "文字で送る", cal6DayBtn: "まとめて動かす", cal9BulkBtn: "まとめて入れる" };
 const CAL = { labels: [{ id: "l1", name: "ゼミ", color: "blue", createdAt: 1 }],
   events: [{ id: "e1", title: "例の予定A", date: DAY, time: "13:00", endTime: "14:00", labelId: "l1", createdAt: 1 }] };
 const JOB = { settings: [{ id: "jobs", items: [{ id: "j1", name: "カフェ", wage: 1000, fare: 0, cutoff: 0, payday: 25 }], updatedAt: 1 }] };
@@ -54,15 +54,14 @@ const look = (p) => p.evaluate((IDS) => {
     title: document.getElementById("sheetTitle")?.textContent };
 }, IDS);
 const rgb = (hex) => { const n = parseInt(hex.replace("#", ""), 16); return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${(n >> 0) & 255})`; };
-// the five (or four, with no job): capsules as 予定を追加 is, laid out in lines with room between, inside the card
+// the six (or five, with no job): capsules as 予定を追加 is, laid out in lines with room between, inside the card
 function check(n, L, shift) {
   const want = IDS.filter((id) => shift || id !== "dayShiftAdd");
   const all = L.btns.filter((x) => x.shown), shown = all.filter((x) => IDS.includes(x.id)), ref = shown.find((x) => x.id === "dayAdd");
-  const order = want.slice(); order.splice(order.indexOf("cal9BulkBtn"), 0, "cal6DayBtn");
-  ok(L.row.join() === order.join() && shown.map((x) => x.id).join() === want.join() && shown.every((x) => x.inRow && x.text === WORDS[x.id]),
-    `${n}a. the row: ${want.map((id) => WORDS[id]).join("・")}, in that order (まとめて動かす before まとめて入れる)${shift ? "" : " (no シフトを追加 with no job)"}`, { row: L.row, btns: L.btns.map((x) => [x.id, x.shown, x.text]) });
+  ok(L.row.join() === want.join() && shown.map((x) => x.id).join() === want.join() && shown.every((x) => x.inRow && x.text === WORDS[x.id]),
+    `${n}a. the row: ${want.map((id) => WORDS[id]).join("・")}, in that order${shift ? "" : " (no シフトを追加 with no job)"}`, { row: L.row, btns: L.btns.map((x) => [x.id, x.shown, x.text]) });
   const move = all.find((x) => x.id === "cal6DayBtn");
-  ok(!!move && move.text === "まとめて動かす" && /\blink-btn\b/.test(move.cls) && !/\btint\b/.test(move.cls), `${n}a2. まとめて動かす (not asked for): the link it was`, move);
+  ok(!!move && move.text === "まとめて動かす" && !/\blink-btn\b/.test(move.cls) && /\btint\b/.test(move.cls), `${n}a2. まとめて動かす: a light green capsule too`, move);
   ok(!!ref && ref.color === rgb(L.accent), `${n}b. 予定を追加 the light green capsule it was (the accent colour)`, ref);
   const bad = shown.filter((x) => !(/\bbtn\b/.test(x.cls) && /\btint\b/.test(x.cls) && !/\blink-btn\b/.test(x.cls) && !/\bdanger\b/.test(x.cls)
     && x.bg === ref.bg && x.color === ref.color && x.h === 40 && x.reach >= 44 && x.radius >= x.h / 2 - 1 && x.iconW === 18 && Math.abs(x.stretch) <= 1));
@@ -99,6 +98,11 @@ const tintNow = async (p, id) => p.evaluate((id) => { const x = document.getElem
   await p.click("#dayShare"); await wait(p, 400);
   ok(await p.evaluate(() => document.getElementById("dayShareBox").hidden), "1g. pressed again: its choices gone");
   // まとめて入れる: its box, the words to type; again: gone
+  await p.click("#cal6DayBtn"); await wait(p, 500);
+  s = await p.evaluate(() => ({ exp: document.getElementById("cal6DayBtn").getAttribute("aria-expanded"), open: !document.getElementById("cal6DayBox").hidden, focus: document.activeElement?.id }));
+  ok(s.exp === "true" && s.open && s.focus === "cal6DayTo" && await tintNow(p, "cal6DayBtn"), "1g2. まとめて動かす pressed: its box open, the day to pick; still the capsule", s);
+  await p.click("#cal6DayBtn"); await wait(p, 400);
+  ok(await p.evaluate(() => document.getElementById("cal6DayBox").hidden && document.getElementById("cal6DayBtn").getAttribute("aria-expanded") === "false"), "1g3. pressed again: gone");
   await p.click("#cal9BulkBtn"); await wait(p, 500);
   s = await p.evaluate(() => ({ exp: document.getElementById("cal9BulkBtn").getAttribute("aria-expanded"), open: !document.getElementById("cal9BulkBox").hidden, focus: document.activeElement?.id }));
   ok(s.exp === "true" && s.open && s.focus === "cal9BulkText" && await tintNow(p, "cal9BulkBtn"), "1h. まとめて入れる pressed: its box open, the words to type; still the capsule", s);

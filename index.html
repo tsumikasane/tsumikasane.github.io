@@ -722,7 +722,7 @@ textarea.grow { padding: 10px 12px; line-height: 1.3; resize: none; overflow: hi
 #settingsView .label-tools.lb-add, #dayView .label-tools.lb-add, #exCalDay .label-tools.lb-add { padding-block: 10px; } /* (カレンダーの設定のラベルを追加, the same capsule in the card's last row, 2026-12-14) */
 /* ToDoの設定's ラベルを追加, バイトの設定's バイト先を追加, 勉強の設定's 科目・教材・試験を追加 (運動のメニューの編集's メモを追加 went 2026-12-17) and
    the day sheet's 予定を追加 the same light green capsule (the user's call, 2026-12-14); the day's row kept its links beside it
-   (ToDoを追加・シフトを追加・文字で送る・まとめて入れる the same capsule since, the user's call, 2026-12-20);
+   (ToDoを追加・シフトを追加・文字で送る・まとめて入れる the same capsule since, the user's call, 2026-12-20; まとめて動かす 2026-12-29);
    運動のメニューの編集's 種目を追加 and 家計簿's カレンダー's この日に追加 the same (the user's call, 2026-12-14) */
 #dayView .label-tools.lb-add { align-items: center; }
 ul.list > li.wo-edit-reset { padding-block: 10px; }  /* (運動のメニューの編集's はじめのメニューに戻す, the same capsule in its card, in line with 種目を追加: the user's call, 2026-12-22) */
@@ -1631,7 +1631,7 @@ button.cat-row:active { background: var(--fill-press); }
 .ch-table { padding: 0 var(--space-2) 8px; font-size: var(--t-sub); }
 .ch-table summary { display: flex; align-items: center; min-height: 44px; color: var(--accent); cursor: pointer; list-style: none; }
 .ch-table summary::-webkit-details-marker { display: none; }
-.ch-table summary.btn.tint { display: inline-flex; width: fit-content; margin: 2px 0 6px; }  /* (家計簿 月ごとの推移's 数字で見る, a light green capsule: the user's call, 2026-12-20) */
+.ch-table summary.btn.tint { display: inline-flex; width: fit-content; margin: 2px 0 6px; }  /* (家計簿 月ごとの推移's 数字で見る, a light green capsule: the user's call, 2026-12-20; 運動 記録の推移's, 2026-12-29) */
 .ch-scroll { overflow-x: auto; }
 .ch-table table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .ch-table th, .ch-table td { padding: 6px 4px; text-align: right; white-space: nowrap; border-bottom: .5px solid var(--separator); }
@@ -2602,7 +2602,8 @@ details.bt9-parts > summary.btn.tint::-webkit-details-marker { display: none; }
 .bt15-bars { display: grid; gap: 2px; }
 .bt15-bars i { display: block; height: 6px; border-radius: 0 4px 4px 0; background: var(--bt15-job); }
 .bt15-bars i.st { background: var(--bt15-st); }
-.bt15-table > summary { display: flex; align-items: center; min-height: 32px; color: var(--accent); cursor: pointer; font-size: var(--t-foot); }
+.bt15-table > summary { display: inline-flex; width: fit-content; margin: 6px 0 4px; cursor: pointer; list-style: none; }  /* (a light green capsule, .btn.tint, as 月ごとの推移's: the user's call, 2026-12-29 (「13、14、15をお願い」); small green words till then) */
+.bt15-table > summary::-webkit-details-marker { display: none; }
 .bt15-table table { width: 100%; margin-top: 6px; border-collapse: collapse; font-size: var(--t-foot); font-variant-numeric: tabular-nums; }
 .bt15-table :is(th, td) { padding: 3px 4px; border-bottom: .5px solid var(--separator); text-align: right; font-weight: 400; }
 .bt15-table :is(th[scope="row"], thead th:first-child) { text-align: left; }
@@ -8097,7 +8098,7 @@ dialog.ob-tour::backdrop { background: transparent; }
               <div class="tip" id="woChartTip" hidden></div>
             </div>
             <p class="sub wo-chart-note" id="woChartNote"></p>
-            <details class="ch-table"><summary>数字で見る</summary><div class="ch-scroll"><table id="woChartTable"></table></div></details>
+            <details class="ch-table"><summary class="btn tint" id="woChartTableBtn">数字で見る</summary><div class="ch-scroll"><table id="woChartTable"></table></div></details>
           </div>
           <!-- ③ 自己ベスト -->
           <div class="card" id="woBestCard" hidden>
@@ -8390,7 +8391,8 @@ dialog.ob-tour::backdrop { background: transparent; }
             </div>
             <div class="trend-notes" id="trendNotes"></div>
             <!-- (数字で見る a light green capsule, as 案B: the user's call, 2026-12-20: 「「数字で見る」のボタンを薄緑色のボタンに
-                 修正して」; green words till then. 運動's own 数字で見る as it was) -->
+                 修正して」; green words till then. 運動's own 数字で見る and バイトと勉強の時間's the same since 2026-12-29:
+                 「13、14、15をお願い」) -->
             <details class="ch-table"><summary class="btn tint" id="trendTableBtn">数字で見る</summary><div class="ch-scroll"><table id="trendTable"></table></div></details>
           </div>
           <!-- (家計簿 その3 ①) いつもとくらべる: each 費目 against the 6 months before -->
@@ -25674,7 +25676,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月30日 0:36"; // 6d60a688 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月30日 1:14"; // 56554ba7 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -33470,7 +33472,8 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   const cal6DayBox = el("div", { class: "cal6-day", id: "cal6DayBox", hidden: true });
   $("dayShareBox").after(cal6DayBox);
-  $("dayView").querySelector(".label-tools").append(el("button", { type: "button", class: "link-btn", id: "cal6DayBtn", "aria-expanded": "false", "aria-controls": "cal6DayBox", hidden: true,
+  // (a light green capsule as the ones beside it: the user's call, 2026-12-29 (「13、14、15をお願い」); a link till then)
+  $("dayView").querySelector(".label-tools").append(el("button", { type: "button", class: "btn tint", id: "cal6DayBtn", "aria-expanded": "false", "aria-controls": "cal6DayBox", hidden: true,
     onclick: () => { cal6DayOpen = !cal6DayOpen; renderCal6Day(); if (cal6DayOpen) $("cal6DayTo")?.focus(); } }, icon("calendar", 20), "まとめて動かす"));
   function renderCal6Day() {
     const d = calDay, turns = cal6DayTurns(d), btn = $("cal6DayBtn");
@@ -54780,7 +54783,8 @@ dialog.ob-tour::backdrop { background: transparent; }
         outs.length ? `・支出 ${fmtYen(sum(outs, (e) => e.amount))}` : "", ins.length ? `・収入 ${fmtYen(sum(ins, (e) => e.amount))}` : "")),
       el("div", { class: "mo3-sel-acts" }, cat,
         el("button", { type: "button", class: "btn ghost sm", id: "mo3SelDel", disabled: !picked.length, onclick: () => mo3Del(picked) }, "削除"),
-        items.length ? el("button", { type: "button", class: "link-btn", onclick: () => { if (all) mo3Picked.clear(); else items.forEach((e) => mo3Picked.add(e.id)); renderMoney(); } }, all ? "選ぶのを外す" : "ぜんぶ選ぶ") : null));
+        // (a light green capsule as 選ぶ: the user's call, 2026-12-29 (「13、14、15をお願い」); green words till then)
+        items.length ? el("button", { type: "button", class: "btn tint", id: "mo3SelAll", onclick: () => { if (all) mo3Picked.clear(); else items.forEach((e) => mo3Picked.add(e.id)); renderMoney(); } }, all ? "選ぶのを外す" : "ぜんぶ選ぶ") : null));
   }
   function mo3SetCat(picked, c) {
     const was = picked.map((e) => [e.id, { category: e.category }]), n = picked.length;
@@ -58857,7 +58861,7 @@ dialog.ob-tour::backdrop { background: transparent; }
         el("span", { class: "bt15-bars", "aria-hidden": "true" }, el("i", { class: "job", style: `width:${pct(w.job)}` + (w.job ? "" : ";visibility:hidden") }), el("i", { class: "st", style: `width:${pct(w.st)}` + (w.st ? "" : ";visibility:hidden") }))))),
       el("p", {}, bt4Ph("この4週間の平均：", `バイト 週 ${h(aj)}・`, `勉強 週 ${h(as)}`)),
       el("p", { class: "sub" }, bt4Ph(`今週（ここまで）：バイト ${h(now.job)}・`, `勉強 ${h(now.st)}`)),
-      el("details", { class: "bt15-table" }, el("summary", {}, "数字で見る"),
+      el("details", { class: "bt15-table" }, el("summary", { class: "btn tint" }, "数字で見る"),
         el("table", {}, el("thead", {}, el("tr", {}, el("th", { scope: "col" }, "週"), el("th", { scope: "col" }, "バイト"), el("th", { scope: "col" }, "勉強"))),
           el("tbody", {}, ws.map((w) => el("tr", {}, el("th", { scope: "row" }, w.cur ? "今週" : `${fmtMD(w.from)}〜${fmtMD(w.to)}`), el("td", {}, h(w.job)), el("td", {}, h(w.st))))))));
   }
