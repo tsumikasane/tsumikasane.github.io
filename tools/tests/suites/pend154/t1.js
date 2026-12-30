@@ -65,7 +65,7 @@ const look = (p, days) => p.evaluate((days) => {
   const l5b = await look(p, [today]);
   ok(l5b.of[today]?.lv === "lv0", "5. unchecked: none again", l5b.of[today]);
   // 6. a day pressed: that day
-  await p.locator('#rt3YearWrap [data-d="2026-12-02"]').click(); await wait(p, 600);
+  await p.locator('#rt3YearWrap [data-d="2026-12-02"]').click(); await wait(p, 150); await p.locator('#rt3YearWrap button[data-d="2026-12-02"]').click(); await wait(p, 600);
   ok((await p.textContent("#rtHead")) === "12月2日（水）のルーティーン", "6. 2日 pressed: that day", await p.textContent("#rtHead"));
   await shot(p, "#rt3YearCard", "pend154-year");
   ok(!p.errs.length && !p.real.length, "6. no errors; the real notification server never asked", { errs: p.errs, real: p.real });

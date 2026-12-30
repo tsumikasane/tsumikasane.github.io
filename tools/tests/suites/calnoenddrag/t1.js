@@ -93,7 +93,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   // 5. a finger drawn down from 英会話's foot (a repeat's turn, 11/9): the repeat as it was, no plan made
   const y2 = '#tgBody .tg-ev[data-ev="e2|2026-11-09"]';
   f = await foot(p, y2);
-  await finger(p, f.x, f.y, { dy: f.hour / 2 });
+  await finger(p, f.x, f.y, { dy: f.hour * 0.75 }); // (22px: half an hour is 14.9px since 2026-12-30, under the 15px a browser takes for a tap)
   let all = await evs(p);
   ok(same(all.find((e) => e.id === "e2"), DATA.events[1]) && all.length === 4 && !/にしました/.test(await said(p)) && !(await sheetOpen(p)), "5. a finger drawn down from a repeat's turn: the repeat as it was, no plan made", all.map((e) => [e.id, e.time, e.endTime, e.skip]));
   // 6. 1日 (the day opened last, 11/10): no line at ゼミ's foot either; a finger drawn down from it changes nothing

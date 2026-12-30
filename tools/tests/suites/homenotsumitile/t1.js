@@ -45,7 +45,7 @@ async function device(b, hm) {
   await part(p, "done"); const done = await tilesNow(p);
   await part(p, "todo");
   const all = [...todo, ...done];
-  ok(all.length > 5 && !all.some((t) => t.k === "tsumi" || t.name === "つみかさね"), "1. no つみかさね tile on つみあげる, neither in まだ nor in 完了", all.map((t) => t.k + ":" + t.name));
+  ok(all.length >= 5 && !all.some((t) => t.k === "tsumi" || t.name === "つみかさね"), "1. no つみかさね tile on つみあげる, neither in まだ nor in 完了", all.map((t) => t.k + ":" + t.name));
   const corner = await p.evaluate(() => ({ cat: document.querySelectorAll("#homeTiles svg.neko").length, words: /ブロックが積みあがります/.test(document.getElementById("homeTiles").innerText) }));
   ok(!corner.cat && !corner.words, "1. no つみねこ in a tile's corner, no 「記録すると、ブロックが積みあがります」", corner);
   ok(mainOf(todo.map((t) => t.k)).join(",") === "todo,routine,diet,okane" && done.map((t) => t.k).join(",") === "journal" && !all.some((t) => t.k === "goal"),

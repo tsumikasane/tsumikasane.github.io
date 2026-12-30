@@ -110,7 +110,7 @@ const allRight = (marks) => marks.length > 0 && marks.every((m) => m.alone && m.
       return { same: cs.every((c) => c === fg), light: lum(cs[0]), inside: bs.every((x) => { const a = x.getBoundingClientRect(), s = x.querySelector("svg").getBoundingClientRect(); return s.left >= a.left && s.right <= a.right && s.top >= a.top && s.bottom <= a.bottom && a.left >= box.left && a.right <= box.right; }),
         size: Math.round(bs[0].querySelector("svg").getBoundingClientRect().width), rows: new Set(bs.map((x) => Math.round(x.getBoundingClientRect().top))).size, side: document.documentElement.scrollWidth - innerWidth }; });
     if (k.startsWith("6")) ok(blk && r.same && r.light > 0.7, "6. dark: the icons in the text's colour, light", { blk, ...r });
-    else ok(blk && r.inside && r.size === 22 && r.rows === 3 && r.side <= 0, "7. 320 wide: 24 icons in three rows of eight, each inside its button, no sideways scroll", r);
+    else ok(blk && r.inside && r.size === 22 && r.rows === 5 && r.side <= 0, "7. 320 wide: 24 icons 44px wide, in five rows, each inside its button, no sideways scroll", r);
     ok(!p.errs.length && !p.real.length, `${k.split(" ")[0]} no page errors, the real notification server never asked`, { errs: p.errs, real: p.real });
     await p.close();
   }

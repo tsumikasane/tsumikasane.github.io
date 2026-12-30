@@ -60,7 +60,7 @@ async function run(b, tag, o) {
   ok((await txt(p, "#mealFillNote")) === "料理の目安 約 110 kcal を入れました" && JSON.stringify(await form(p)) === '["110","24","1.2","0.5"]', `${tag} a dish: 料理の目安 約, as before`, [await txt(p, "#mealFillNote"), await form(p)]);
   await type(p, "プロテイン");
   const d = (await picks(p)).find((s) => s.name === "プロテイン（1杯 30g）");
-  ok(d && d.h === 36 && d.kcal === "約 115 kcal" && d.label === "プロテイン（1杯 30g） 約 115 kcal を入れる", `${tag} a dish's chip: 約, as before`, await picks(p));
+  ok(d && d.h === 44 && d.kcal === "約 115 kcal" && d.label === "プロテイン（1杯 30g） 約 115 kcal を入れる", `${tag} a dish's chip: 約, as before`, await picks(p));
   ok(!p.errs.length && !p.real.length, `${tag} no page errors, the real server never asked`, [p.errs, p.real]);
   await p.context().close();
 }

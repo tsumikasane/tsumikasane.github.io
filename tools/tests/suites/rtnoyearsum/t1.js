@@ -50,7 +50,7 @@ const good = (l) => l.shown && !WORDS.test(l.text) && !l.sum && l.kids.length ==
   // 3. kept: the days, today's mark, and what VoiceOver reads
   ok(l1.days > 0 && l1.today === 1 && l1.label === LABEL, "3. kept: the months' days and what VoiceOver reads (この1年で、ぜんぶできた日 10 日、チェックした日 11 日)", l1);
   // 4. a day pressed: that day
-  await p.evaluate(() => document.querySelector('#rt3YearWrap [data-d="2026-12-05"]').click()); await wait(p, 400);
+  await p.evaluate(() => document.querySelector('#rt3YearWrap [data-d="2026-12-05"]').click()); await p.waitForTimeout(150); await p.evaluate(() => document.querySelector('#rt3YearWrap button[data-d="2026-12-05"]').click()); await wait(p, 400);
   ok((await p.evaluate(() => document.querySelector("#sec-routine .datenav .dp-btn")?.textContent.trim().replaceAll("/", "-"))) === "2026-12-05", "4. a day pressed: that day");
   // 5. after a reload: the same
   await p.goto(p.url().split("#")[0] + "#routine"); await p.reload(); await wait(p, 900);
