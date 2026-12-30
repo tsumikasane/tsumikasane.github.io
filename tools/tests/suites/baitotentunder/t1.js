@@ -76,7 +76,7 @@ const under = (s, lastOne = true) => { const o = s.order, i = o.indexOf("reShift
   await p.click("#sheetCancel"); await p.waitForTimeout(600);
   // 4. この日に勤務を入れる (シフトを追加): the same order; its tick saved with the new shift
   await pick(p, FREE);
-  await p.locator("#bt6Cal .link-btn", { hasText: "この日に勤務を入れる" }).click(); await p.waitForTimeout(700);
+  await p.locator("#bt6Cal .bt6-cal-day > button", { hasText: "この日に勤務を入れる" }).click(); await p.waitForTimeout(700);
   s = await look(p);
   ok(under(s) && !s.on, "4. この日に勤務を入れる: 仮のシフト under メモ too (the last, off)", s);
   await p.click("#reShiftTent"); await p.click("#recSave"); await p.waitForTimeout(700);

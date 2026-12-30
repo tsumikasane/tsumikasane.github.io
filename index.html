@@ -2492,7 +2492,7 @@ details.bt3-ask > summary { min-height: 48px; display: flex; align-items: center
 .bt5-slip-row input { min-height: 40px; min-width: 0; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background-color: var(--surface); color: var(--fg); font: inherit; text-align: right; font-variant-numeric: tabular-nums; }
 .bt5-slip-acts { display: flex; align-items: center; gap: 12px; }
 .bt5-slip-open, .bt7-extra-open { justify-self: start; min-height: 36px; }
-.bt7-extra-open.btn.tint { margin-top: 6px; }  /* (その月だけの手当・ボーナスを入れる: a light green capsule, 2026-12-20) */
+.bt5-slip-open.btn.tint, .bt7-extra-open.btn.tint { margin-top: 6px; }  /* (その月だけの手当・ボーナスを入れる: a light green capsule, 2026-12-20; 給料明細を入れる 2026-12-30) */
 /* バイト その6 */
 .bt6-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin-top: 8px; }
 .bt6-wd { font-size: var(--t-foot); color: var(--muted); text-align: center; }
@@ -2508,6 +2508,7 @@ details.bt3-ask > summary { min-height: 48px; display: flex; align-items: center
 /* (the dot in a day's corner for a shift worked other than planned, .bt6-d.off::after: taken out at the user's call, 2026-12-19, tools/REMOVED.md) */
 .bt6-cal-card p { margin: 6px 0 0; }
 .bt6-cal-day { margin-top: 8px; padding-top: 8px; border-top: .5px solid var(--separator); }
+.bt6-cal-day > .btn.tint { margin-top: 6px; }  /* (この日に勤務を入れる, a light green capsule: the user's call, 2026-12-30 (「16、17、18をお願い」)) */
 .bt6-cal-day ul.list > li { padding-inline: 0; }
 .bt6-cal-dayhead { font-weight: 600; }
 .bt6-note textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background-color: var(--surface); color: var(--fg); font: inherit; line-height: 1.5; resize: vertical; }
@@ -5323,13 +5324,15 @@ ul.list > li.btn-row { padding: 0; }
 /* the block's record opened; on a wide page right under the words it opens (the user's call: on a PC it was at the card's
    far end) */
 .tsumi-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; column-gap: var(--space-3); }
-#tsumiDayAll { flex: none; margin-block: 2px; } /* (a capsule since 2026-12-23: 40px and 2px either side, the 44px the links have) */
+#tsumiDayAll, #tsumiAgain { flex: none; margin-block: 2px; } /* (a capsule since 2026-12-23: 40px and 2px either side, the 44px the links have) */
 @media (min-width: 768px) { .tsumi-acts { justify-content: flex-start; } }
 /* the words and the link as one: on a wide page the room for three lines is kept round both, so the link comes right under
    the words (the user's call: it floated a blank line under two) and nothing under them moves */
 .tsumi-said { display: flex; flex-direction: column; gap: 4px; }
 /* what taking a block off takes with it, said as it is armed (the user's call: the days on end went down unsaid) */
 .tsumi-drop-warn { flex-basis: 100%; margin: 0 0 var(--space-2); font-size: var(--t-sub); line-height: 1.4; color: var(--warn); text-align: end; }
+#tsumiAgain { flex: 0 1 auto; max-width: 100%; padding-block: 6px; line-height: 1.35; white-space: normal; text-wrap: balance; }  /* (its longest words, きょうも同じ項目にチェック（○ 項目）, over two lines on a narrow screen) */
+.tsumi-acts:has(> #tsumiAgain:not([hidden])) { row-gap: 4px; }  /* (きょうも同じ…, a light green capsule as その日をまとめて見る over it: the user's call, 2026-12-30 (「16、17、18をお願い」)) */
 .tsumi-acts .link-btn { text-align: end; }
 @media (min-width: 768px) { .tsumi-acts .link-btn, .tsumi-drop-warn { text-align: start; } }
 /* しぼりをはずす, and まとめて削除 under it with only the deleted ones pressed, at the count's right */
@@ -8582,7 +8585,7 @@ dialog.ob-tour::backdrop { background: transparent; }
                  right under the words, the room for three lines kept round both, so nothing under them moves from block to block -->
             <div class="tsumi-said">
               <div class="tsumi-tip" id="tsumiTip" aria-live="polite"></div>
-              <div class="tsumi-acts"><!-- (a dashed ToDo's 完了にする: taken out at the user's call, 2026-12-25, tools/REMOVED.md) --><button type="button" class="link-btn tsumi-open" id="tsumiOpen" hidden></button><button type="button" class="link-btn tsumi-open tsumi-photo-btn" id="tsumiPhoto" aria-haspopup="dialog" hidden></button><!-- (a light green capsule, 案B, where it was: the user's call, 2026-12-23; green words till then) --><button type="button" class="btn tint" id="tsumiDayAll" hidden>その日をまとめて見る</button><button type="button" class="link-btn tsumi-open" id="tsumiAgain" hidden></button><button type="button" class="link-btn danger tsumi-open" id="tsumiDrop" hidden>このブロックを削除</button><p class="tsumi-drop-warn" id="tsumiDropWarn" role="status" hidden></p></div>
+              <div class="tsumi-acts"><!-- (a dashed ToDo's 完了にする: taken out at the user's call, 2026-12-25, tools/REMOVED.md) --><button type="button" class="link-btn tsumi-open" id="tsumiOpen" hidden></button><button type="button" class="link-btn tsumi-open tsumi-photo-btn" id="tsumiPhoto" aria-haspopup="dialog" hidden></button><!-- (a light green capsule, 案B, where it was: the user's call, 2026-12-23; green words till then) --><button type="button" class="btn tint" id="tsumiDayAll" hidden>その日をまとめて見る</button><!-- (きょうも同じ…: the same since the user's call, 2026-12-30 (「16、17、18をお願い」)) --><button type="button" class="btn tint" id="tsumiAgain" hidden></button><button type="button" class="link-btn danger tsumi-open" id="tsumiDrop" hidden>このブロックを削除</button><p class="tsumi-drop-warn" id="tsumiDropWarn" role="status" hidden></p></div>
             </div>
           </div>
           <!-- 30日チャレンジ (the user's call), a line while there is one (つみねこのおねがい taken out at the user's call, 2026-11-19; きょうの目標, 2026-11-21; 記念日's, 2026-12-24) -->
@@ -14409,7 +14412,8 @@ dialog.ob-tour::backdrop { background: transparent; }
         p.last ? bt7Notes(j, p, payKey(j, viewMonth)) : null, // (バイト その7 ⑥ 手当・ボーナス: the month's, in its last part)
         bt6Notes(j, p, key), // (バイト その6 ③ 交通費, ⑧ 仮)
         bt4Notes(j, p), // (バイト その4 ①②③ 内わけ)
-        !(num(j.wage) > 0) ? el("button", { type: "button", class: "link-btn job-act", onclick: (ev) => openSettings(ev.detail === 0, "job", $("jobForms").querySelector(`[data-job="${j.id}"] [data-f="wage"]`)) }, "時給を決める")
+        // (時給を決める: a light green capsule: the user's call, 2026-12-30 (「16、17、18をお願い」); green words till then)
+        !(num(j.wage) > 0) ? el("button", { type: "button", class: "btn tint job-act", onclick: (ev) => openSettings(ev.detail === 0, "job", $("jobForms").querySelector(`[data-job="${j.id}"] [data-f="wage"]`)) }, "時給を決める")
           : inBook ? el("p", { class: "sub job-act" }, "収入に入れました")
           // (収入に入れる a light green capsule as 案B, as wide as its words, at the user's call, 2026-12-20: 「「収入に入れる」の
           // ボタンを薄緑色のボタンに修正して」; green words till then. What it puts in the same. 時給を決める green words as it was)
@@ -25676,7 +25680,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月30日 1:14"; // 56554ba7 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月30日 16:40"; // 2c52cfb4 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -55926,7 +55930,7 @@ dialog.ob-tour::backdrop { background: transparent; }
           el("button", { type: "button", class: "link-btn", onclick: () => { bt5SlipOpen = key; renderMoney(); } }, "明細を直す"),
           el("button", { type: "button", class: "link-btn danger", onclick: () => bt5SlipDrop(key) }, "消す"))));
     } else if (open) out.push(bt5SlipForm(key, slip));
-    else if (due && p.amount > 0) out.push(el("button", { type: "button", class: "link-btn bt5-slip-open", onclick: () => { bt5SlipOpen = key; renderMoney(); $("jobSum").querySelector(`[data-slip="${CSS.escape(key)}"] input`)?.focus(); } }, "給料明細を入れる"));
+    else if (due && p.amount > 0) out.push(el("button", { type: "button", class: "btn tint bt5-slip-open", onclick: () => { bt5SlipOpen = key; renderMoney(); $("jobSum").querySelector(`[data-slip="${CSS.escape(key)}"] input`)?.focus(); } }, "給料明細を入れる"));
     return out.length ? el("div", { class: "bt3-notes bt5-notes" }, out) : null;
   }
 
@@ -56129,7 +56133,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       const list = (by.get(bt6CalPick) || []).sort((a, b) => String(a.start).localeCompare(String(b.start)));
       parts.push(el("div", { class: "bt6-cal-day" }, el("p", { class: "bt6-cal-dayhead" }, fmtMDW(bt6CalPick)),
         list.length ? el("ul", { class: "list" }, list.map((x) => { const nm = `${x.start}〜${x.end}`; return el("li", {}, el("span", { class: "body" }, editLink("shift", x.id, nm, `${fmtShort(x.date)} ${nm}`), el("span", { class: "sub" }, dotParts([bt3JobName(x), durText(shiftMinutes(x).all), x.tentative ? "仮" : null, x.memo || null]))), el("span", { class: "amount" }, fmtYen(shiftPay(x, jobOf(x.jobId))))); })) : null,
-        el("button", { type: "button", class: "link-btn", onclick: (ev) => openRecNew("shift", ev.detail === 0, { date: bt6CalPick }) }, "この日に勤務を入れる"))); // (the form, filled with the day: taken out at the user's call, 2026-11-30; the sheet シフトを追加, as from the calendar's day)
+        el("button", { type: "button", class: "btn tint", onclick: (ev) => openRecNew("shift", ev.detail === 0, { date: bt6CalPick }) }, "この日に勤務を入れる"))); // (the form, filled with the day: taken out at the user's call, 2026-11-30; the sheet シフトを追加, as from the calendar's day)
     }
     setChildren(box, parts);
   }

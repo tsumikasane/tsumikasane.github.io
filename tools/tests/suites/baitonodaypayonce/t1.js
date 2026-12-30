@@ -57,7 +57,7 @@ const plain = (s) => s.day === "円" && !s.once && s.wage === "円" && s.fare ==
   await p.click("#sheetCancel"); await p.waitForTimeout(600);
   // 3. この日に勤務を入れる (シフトを追加): the same
   await pick(p, FREE);
-  await p.locator("#bt6Cal .link-btn", { hasText: "この日に勤務を入れる" }).click(); await p.waitForTimeout(700);
+  await p.locator("#bt6Cal .bt6-cal-day > button", { hasText: "この日に勤務を入れる" }).click(); await p.waitForTimeout(700);
   s = await look(p);
   ok(plain(s), "3. この日に勤務を入れる: 日給 reads 「円」 too", s);
   // 4. 320 wide and dark: the same, nothing out sideways

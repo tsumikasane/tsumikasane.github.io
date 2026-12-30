@@ -70,7 +70,7 @@ const under = (s) => { const f = s.order.filter((n) => n.startsWith("re")), i = 
   await p.click("#sheetCancel"); await p.waitForTimeout(600);
   // 3. この日に勤務を入れる (シフトを追加): the same order; its メモ saved with the new shift
   await pick(p, FREE);
-  await p.locator("#bt6Cal .link-btn", { hasText: "この日に勤務を入れる" }).click(); await p.waitForTimeout(700);
+  await p.locator("#bt6Cal .bt6-cal-day > button", { hasText: "この日に勤務を入れる" }).click(); await p.waitForTimeout(700);
   s = await look(p);
   ok(under(s) && s.memoV === "", "3. この日に勤務を入れる: メモ under 場所 too (empty)", s);
   await p.fill("#reShiftMemo", "例のメモ3"); await p.click("#recSave"); await p.waitForTimeout(700);
