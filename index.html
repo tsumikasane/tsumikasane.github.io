@@ -25737,7 +25737,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月30日 16:40"; // 2c52cfb4 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月30日 18:33"; // 3244e74d (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -60806,7 +60806,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // records, so their own settings show it and change it afterwards). After it 使い方: the pages one by one, the place
   // spoken of lit and the rest dimmed. Both come again from 記録's 設定 (バックアップと記録の設定: はじめての設定と使い方). Whether they were
   // seen is this device's own (OB_KEY: { step, kinds } while the setup is half-way, so it carries on at the next launch;
-  // { done } once it is through or shut), started over by すべてのデータを削除 (its first step kept, at the top), after which the
+  // { done } once it is through or shut, with tour while 使い方 is half-way, for the same: obTourKeep), started over by すべてのデータを削除 (its first step kept, at the top), after which the
   // setup comes as on a first launch
   const obDlg = $("obDlg"), obTour = $("obTour");
   let ob = null; // the setup while it is open: { key (its step), kinds (the kinds picked), again (from 記録's 設定), old (an account with records came), pushTried (お知らせ's ask failed once), busy }
@@ -61590,9 +61590,10 @@ dialog.ob-tour::backdrop { background: transparent; }
       { tab: "home", at: () => null, title: "おわりです", lines: ["まずは、つみあげるのタイルから、きょうの記録をしてみてください。"], try: false },
     ] },
   ];
-  let obStops = [], obTourAt = -1, obTourTimer = 0, obTourTick = 0, obTourHeld = null, obTourParts = null;
+  let obStops = [], obTourAt = -1, obTourTimer = 0, obTourTick = 0, obTourHeld = null, obTourParts = null, obTourAll = "";
   // every stop in order with its chapter (ci); on: in はじめから見る's path
   function obTourBuild() {
+    obTourAll = "";
     const kinds = obKindsNow(), mine = (ks) => !ks || !kinds.length || ks.some((k) => kinds.includes(k));
     obStops = OB_TOUR.flatMap((c, ci) => c.stops.map((s) => ({ ...s, ci, on: mine(c.kinds) && mine(s.kinds) })));
   }
@@ -61601,12 +61602,35 @@ dialog.ob-tour::backdrop { background: transparent; }
   // the page under a stop, at once (not slid in as a page opened from つみあげる is: the tour's card would slide with it)
   // (a record page opened at today, as from the side menu)
   function obTourGo(key) { if (tab === key) return; ++navSeq; delete document.documentElement.dataset.nav; startAtToday(key); setTab(key); }
+  // where 使い方 is, kept on this device till it is through or let go of, so that the app shut half-way carries on there at the
+  // next launch as the setup does (the user's call, 2026-12-30, 「27をお願い」): the stop by its chapter and title (c and t; none:
+  // the 目次, gone back to from a stop), the chapter begun from the 目次 (all), ダイエット's and 家計簿's parts from before it, and
+  // held as ためしてみる put it away. Not kept on the 目次 it opens on, nor at its last stop
+  function obTourKeep(held = false) {
+    const f = obFlag(), s = obStops[obTourAt];
+    if (!s && !f?.tour) return;
+    if (s && obTourStep(obTourAt, 1) < 0) { obTourForget(); return; }
+    lsJsonPut(OB_KEY, { ...(f || { done: Date.now() }), tour: { ...(s ? { c: OB_TOUR[s.ci].key, t: s.title } : {}), all: obTourAll, parts: obTourParts, held } });
+  }
+  function obTourForget() { const f = obFlag(); if (f?.tour) { delete f.tour; lsJsonPut(OB_KEY, f); } }
+  // carried on as the app opens (a stop no longer there: its chapter's first, else the 目次); one put away for ためしてみる: its
+  // capsule, 使い方にもどる
+  function obTourResume(m) {
+    obTourBuild();
+    const of = (key) => obStops.findIndex((x) => OB_TOUR[x.ci].key === key), was = m.parts || {};
+    if (of(m.all) >= 0) { obTourAll = m.all; for (const x of obStops) if (OB_TOUR[x.ci].key === m.all) x.on = true; }
+    const same = obStops.findIndex((x) => OB_TOUR[x.ci].key === m.c && x.title === m.t), at = same >= 0 ? same : of(m.c);
+    const parts = { diet: isDietPart(was.diet) ? was.diet : dietPart, money: ["book", "stats", "job"].includes(was.money) ? was.money : moneyPart };
+    if (m.held && at >= 0) { obTourParts = parts; obTourHeld = at; $("obResume").hidden = false; }
+    else obTourOpen(at, false, parts);
+  }
   // opened on its 目次 (at: -1), or where ためしてみる left it
-  function obTourOpen(at = -1, first = false) {
+  function obTourOpen(at = -1, first = false, parts = null) {
     if (obTour.open || obDlg.open) return;
     if (sheetEl.open) closeSheet(true);
     obTourDrop();
     if (at < 0 || !obStops[at]) { obTourBuild(); at = first ? obTourStep(-1, 1) : -1; obTourParts = { diet: dietPart, money: moneyPart }; } // (put back at the end)
+    if (parts) obTourParts = parts;
     obTourAt = at;
     obQuiet();
     obTour.showModal();
@@ -61641,6 +61665,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     $("obTourEnd").textContent = toc ? "とじる" : "スキップ";
     $("obTourNext").textContent = toc ? "はじめから見る" : last ? "おわる" : "次へ";
     $("obTip").scrollTop = 0;
+    obTourKeep();
     obTourPlace(true);
     clearTimeout(obTourTimer); obTourTimer = setTimeout(() => obTourPlace(true), 120); // (once the page under it is laid out)
     $("obTipTitle").focus({ preventScroll: true });
@@ -61649,6 +61674,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   function obTourJump(ci) {
     obTourBuild();
     for (const x of obStops) if (x.ci === ci) x.on = true;
+    obTourAll = OB_TOUR[ci].key;
     obTourAt = obStops.findIndex((x) => x.ci === ci);
     obTourShow();
   }
@@ -61680,12 +61706,14 @@ dialog.ob-tour::backdrop { background: transparent; }
     obTour.close();
     obTourHeld = at;
     $("obResume").hidden = false;
+    obTourKeep(true);
   }
   function obTourDrop() { obTourHeld = null; $("obResume").hidden = true; }
   // the tour let go of (its end, the capsule's ×, the setup opened while it is put away): ダイエット's and 家計簿's parts
   // as they were before it
   function obTourLetGo() {
     obTourDrop();
+    obTourForget();
     if (obTourParts) {
       if (dietPart !== obTourParts.diet) setDietPart(obTourParts.diet);
       if (moneyPart !== obTourParts.money) setMoneyPart(obTourParts.money);
@@ -61717,7 +61745,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   function obBoot() {
     if (!canStoreLocal || (navigator.webdriver && window.__onboard !== true)) return;
     const f = obFlag();
-    if (f?.done) return;
+    if (f?.done) { if (f.tour && typeof f.tour === "object") obTourResume(f.tour); return; }
     if (f?.step) obOpen(f.step, f.kinds);
     else if (deviceWiped !== "all" && (obHasRecords() || deviceWiped === "1" || syncState.uid || syncState.email || restoreCandidate)) { lsJsonPut(OB_KEY, { done: Date.now() }); return; }
     else obOpen("hello");
