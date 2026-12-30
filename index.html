@@ -5348,6 +5348,26 @@ ul.list > li.btn-row { padding: 0; }
 .tsumi-jumps .link-btn, .tsumi-open { min-height: 44px; }
 .tsumi-jumps .link-btn { line-height: 1.25; text-align: end; } /* two lines in the 44px when the month is beside ◀ ▶ */
 @media (min-width: 768px) { .tsumi-jumps .link-btn { text-align: start; } }
+/* (the user's call, 2026-12-30: 「32と34をお願い」: 「てっぺんへ」 stood in three lines on a 320px page.) Never broken inside, and
+   on a page too narrow for the row its words a step smaller, ◀ out to the card's edge and the gaps shut; いちばん新しい/ブロックへ,
+   which broke inside 「新しい」 beside a day of two figures and two, a step smaller on a phone, so it keeps to its two lines;
+   beside them a day of another year has its year over it. With text set so large that they still don't fit: under ◀ ▶ */
+@media (max-width: 767px) {
+  .tsumi-nav { flex-wrap: wrap; }
+  .tsumi-jumps #tsumiToTop, .tsumi-jumps .phrase { white-space: nowrap; }
+  .tsumi-jumps #tsumiToNew { font-size: var(--t-sub); }
+  .tsumi-nav:has(> .tsumi-jumps:not([hidden])) .tsumi-month { line-height: 1.2; }
+  .tsumi-nav:has(> .tsumi-jumps:not([hidden])) .tsumi-month .yr { display: block; }
+}
+@media (max-width: 389px) { .tsumi-jumps #tsumiToNew { font-size: var(--t-foot); } }
+@media (max-width: 374px) {
+  .tsumi-nav { gap: 0; }
+  .tsumi-nav #tsumiPrev { margin-inline-start: -12px; }
+  .tsumi-nav .tsumi-month { padding: 0 4px; font-size: var(--t-sub); }
+  .tsumi-jumps { margin-inline-end: -4px; }
+  .tsumi-jumps #tsumiToTop { font-size: var(--t-sub); }
+}
+@media (max-width: 340px) { .tsumi-jumps #tsumiToNew { padding-inline-start: 0; letter-spacing: -.04em; } }
 /* what the block holds, two lines at most (the user's call: a long 日記 ran on and on), then its day */
 .tsumi-tip { min-height: calc(3 * 1.4em); font-size: var(--t-sub); line-height: 1.4; overflow-wrap: anywhere; }
 .tsumi-tip .what { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -5504,7 +5524,7 @@ ul.list > li.btn-row { padding: 0; }
 .wo-part.none .sub { color: var(--warn); }
 /* ⑤ the chart, in 運動's colour (4.5:1 on cards: its line and dots and bars) */
 .wo-chart-pick { padding: 0 var(--space-2); }
-.wo-chart-pick select { width: 100%; }
+.wo-chart-pick select { width: 100%; padding: 0 10px; background-color: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: var(--fg); font-size: max(16px, var(--t-sub)); } /* 家計簿の明細の並べ方's frame, not the browser's own square one (the user's call, 2026-12-30: 「32と34をお願い」) */
 .chart .wo-line { stroke: var(--c-workout); }
 .chart .wo-dot { fill: var(--c-workout); }
 .chart .wo-bar { fill: var(--c-workout); }
@@ -8629,7 +8649,7 @@ dialog.ob-tour::backdrop { background: transparent; }
                    then a day was wanted, where a month was picked) -->
               <label class="tsumi-month" id="tsumiMonthBox" hidden><span id="tsumiMonthText" aria-hidden="true"></span><svg class="icon" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-next"/></svg><input type="date" id="tsumiDate" aria-label="日を選んで、その日のブロックへ"></label>
               <div class="tsumi-jumps" id="tsumiJumps" hidden>
-                <button type="button" class="link-btn" id="tsumiToNew">いちばん新しいブロックへ</button>
+                <button type="button" class="link-btn" id="tsumiToNew"><span class="phrase">いちばん新しい</span><span class="phrase">ブロックへ</span></button>
                 <button type="button" class="link-btn" id="tsumiToTop">てっぺんへ</button>
               </div>
               <!-- (a PC) the mouse on ◀ ▶: what they do -->
@@ -24964,7 +24984,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     const b = tsumiShown[Math.max(0, shownIndex())];
     pick.min = tsumiShown.reduce((m, x) => (x.day < m ? x.day : m), todayKey); pick.max = todayKey;
     if (document.activeElement !== pick) pick.value = b.day;
-    $("tsumiMonthText").textContent = dayPickName(b.day);
+    const name = dayPickName(b.day), y = name.indexOf("年") + 1; // (another year's: the year in a span of its own, over the day beside 「てっぺんへ」 on a phone)
+    if ($("tsumiMonthText").textContent !== name) setChildren($("tsumiMonthText"), y ? [el("span", { class: "yr" }, name.slice(0, y)), name.slice(y)] : name);
   }
   $("tsumiDate").addEventListener("change", (ev) => { if (isDay(ev.target.value)) goTsumiDay(ev.target.value); });
   // (a PC: the calendar opens from a click anywhere on it, not only on the field's own button)
@@ -25869,7 +25890,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月30日 20:09"; // c7c3b85c (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月30日 20:31"; // 23d728ed (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
