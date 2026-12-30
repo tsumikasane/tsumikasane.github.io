@@ -2127,6 +2127,9 @@ ul.list > li.wo-edit-move { display: grid; grid-template-columns: auto minmax(0,
 ul.wx-days > li { padding: 0; }
 .wx-days button { display: grid; grid-template-columns: 6.6em 22px minmax(0, 1fr) auto auto; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 var(--space-2); border: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; font-variant-numeric: tabular-nums; }
 .wx-days button[aria-pressed="true"] { background: var(--fill); }
+/* (the shade of the one picked, inside the round corners of its card, the first or the last of the list, 2026-12-30) */
+:is(.wx-days, .wx3-places) > li:first-child, :is(.wx-days, .wx3-places) > li:first-child > button { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+:is(.wx-days, .wx3-places) > li:last-child, :is(.wx-days, .wx3-places) > li:last-child > button { border-end-start-radius: inherit; border-end-end-radius: inherit; }
 .wx-days .wx-d.sun { color: var(--warn); }
 .wx-days .wx-d.sat { color: var(--sat); }
 .wx-days .wx-w { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: var(--t-sub); }
@@ -2672,6 +2675,12 @@ details.bt9-parts > summary.btn.tint::-webkit-details-marker { display: none; }
 .ex2-date { display: grid; grid-template-columns: 32px minmax(0, 1fr) 32px; align-items: center; gap: 2px; }
 .ex2-step { display: grid; place-items: center; width: 32px; height: 44px; padding: 0; border: 0; background: none; color: var(--fg); cursor: pointer; }
 .ex2-day { position: relative; display: grid; place-items: center; min-height: 44px; padding: 0 6px; border-radius: 8px; background: var(--ex-tint); color: var(--fg); font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* on a narrow screen (under 375px) the date ran over the › and out of the card: this year's goes without its year there,
+   another year's has it on a line of its own (the user's call, 2026-12-30, 「22,23、24をお願い」) */
+@media (max-width: 374px) {
+  .ex2-day .ex2-y { display: none; }
+  .ex2-day .ex2-y.far { display: block; font-size: 12px; line-height: 14px; text-align: center; }
+}
 .ex2-day input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
 .ex2-day:focus-within { outline: 2px solid var(--ex-acc); outline-offset: 2px; }
 .ex2-memo { width: 100%; min-height: 40px; padding: 0 4px; border: 0; border-radius: 6px; background: transparent; color: var(--fg); font: inherit; font-size: 17px; }
@@ -6258,6 +6267,10 @@ ul.list.rec-list > li.one { flex-wrap: wrap; column-gap: 12px; }
 @container (min-width: 20em) and (max-width: 33.99em) { #sumCards > .sum-card.list { grid-column: 1 / -1; } }
 .group-head { margin: var(--space-1) 0 -8px; padding: 0 var(--space-2); font-size: var(--t-foot); line-height: 1.35; font-weight: 600; color: var(--muted); }
 .group-head.warn { color: var(--warn); }
+/* 天気, its 設定 and あしたの準備 stand one under the other with no gap of their own: a heading there makes the room it has on the
+   other pages, 24px over it and 8px under (its foot lay 8px over the card, the user's call, 2026-12-30, 「22,23、24をお願い」) */
+#calPanelBody > .group-head, #wxMoreBox .group-head { margin: 24px 0 8px; }
+#calPanelBody > .group-head:first-child { margin-top: 8px; }
 .group-foot { margin: -8px 0 0; padding: 0 var(--space-2); font-size: var(--t-foot); line-height: 1.4; color: var(--muted); }
 /* a sentence a line, broken between its short parts when the text is large (the user's call: 「す。」 alone on a line) */
 .foot-line { display: block; }
@@ -14087,18 +14100,19 @@ dialog.ob-tour::backdrop { background: transparent; }
     });
     setChildren($("woWeekList"), rows);
   }
-  // ⑦ the 7 days up to the day shown, sets by 部位 (a move's 部位 as the menu has it; one not in it, その他), against the
-  // menu's week. (Under each bar, the day it was last done, 最後はこの日・最後は○日前・しばらくやっていません: taken out
+  // ⑦ the 7 days up to the day shown, sets by 部位 (a move's 部位 as the table under it finds it, dt12PartOf: the menu's, else
+  // that of a common move, カーフレイズ 脚 and クランチ 体幹; その他 for one in neither. The user's call, 2026-12-30, 「22,23、24をお願い」;
+  // before, any not in the menu but ヒップリフト was その他), against the menu's week. (Under each bar, the day it was last done, 最後はこの日・最後は○日前・しばらくやっていません: taken out
   // at the user's call, 2026-12-17, tools/REMOVED.md; one never done, まだやっていません, before it, 2026-12-02)
   function renderWoParts() {
     const partOf = new Map(), plan = new Map();
-    for (const d of woDays()) for (const [part, name, sets] of d.moves || []) { if (WO_PARTS.includes(part)) { partOf.set(woKey(name), part); plan.set(part, (plan.get(part) || 0) + num(sets)); } }
+    for (const d of woDays()) for (const [part, , sets] of d.moves || []) { if (WO_PARTS.includes(part)) plan.set(part, (plan.get(part) || 0) + num(sets)); }
     const from = addDays(viewDate, -6), done = new Map();
     for (const w of workouts.items) {
-      if (!w.exercise || !isDay(w.date) || w.date > viewDate) continue;
-      const k = woKey(w.exercise), base = dt13QuickBase(k); // (a すきま運動's other way, 膝つき腕立て伏せ: its move's)
-      const part = partOf.get(k) || partOf.get(woKey(base)) || (base === "ヒップリフト" ? "脚" : "その他"); // (ヒップリフト: 脚, the user's call, 2026-12-29)
-      if (w.date >= from) done.set(part, (done.get(part) || 0) + num(w.sets));
+      if (!w.exercise || !isDay(w.date) || w.date > viewDate || w.date < from) continue;
+      const k = woKey(w.exercise);
+      if (!partOf.has(k)) partOf.set(k, dt12PartOf(w.exercise) || "その他");
+      done.set(partOf.get(k), (done.get(partOf.get(k)) || 0) + num(w.sets));
     }
     const parts = [...WO_PARTS, ...(done.has("その他") ? ["その他"] : [])];
     if (!workouts.items.some((w) => w.exercise) && !plan.size) { $("woPartsCard").hidden = true; return; }
@@ -16723,7 +16737,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   Object.defineProperty(exDate, "value", { configurable: true, get() { return ex2InVal.get.call(this); }, set(v) { ex2InVal.set.call(this, v); ex2DateText(); } });
   function ex2DateText() {
     const d = ex2InVal.get.call(exDate), t = $("exDateText");
-    if (t) t.textContent = /^\d{4}-\d{2}-\d{2}$/.test(d || "") ? `${d.slice(0, 4)}年${Number(d.slice(5, 7))}月${Number(d.slice(8))}日(${WD[parseYmd(d).getDay()]})` : "日付を選ぶ";
+    if (t) t.replaceChildren(...(/^\d{4}-\d{2}-\d{2}$/.test(d || "") ? [el("span", { class: "ex2-y" + (d.slice(0, 4) === todayKey.slice(0, 4) ? "" : " far") }, `${d.slice(0, 4)}年`), `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日(${WD[parseYmd(d).getDay()]})`] : ["日付を選ぶ"]));
   }
   function ex2Step(n) { exDate.value = addDays(/^\d{4}-\d{2}-\d{2}$/.test(exDate.value) ? exDate.value : todayKey, n); exDate.dispatchEvent(new Event("change", { bubbles: true })); }
   function ex2Tiles() {

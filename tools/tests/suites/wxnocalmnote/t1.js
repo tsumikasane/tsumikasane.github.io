@@ -1,6 +1,6 @@
 // 天気 (the user's call, 2026-12-07: 「天気ページの設定の「この時間帯にあたる天気のお知らせは、届きません（ほかのページの
 // お知らせは、そのままです）。」の文言を削除して」, the words alone): under the weather page, おやすみ時間 (夜は鳴らさない,
-// この時刻から, この時刻まで) with nothing under it, the next heading (行きと帰りの天気) 8px under its card, as after the
+// この時刻から, この時刻まで) with nothing under it, the next heading (行きと帰りの天気) 24px under its card, as after the
 // cards there; the words nowhere (on the page, shown or hidden). Kept, as before (天気 その10 ⑩): 夜は鳴らさない on, 22:00
 // to 6:00: the weather's own in those hours not to come (the morning's at 5:30 not sent to the notification server; これから届く天気のお知らせ, where it was listed, taken out 2026-12-19); turned
 // off, they come; この時刻まで 5:00: those at 5:30 come again; the calendar's own (a plan at 23:30, told then) still to
@@ -61,7 +61,7 @@ async function look(p) {
       words: GONE.filter((w) => said.includes(w)), side: Math.max(document.documentElement.scrollWidth - innerWidth, sh ? sh.scrollWidth - sh.clientWidth : 0) };
   }, GONE);
 }
-const bare = (s) => !!s && s.head === "おやすみ時間" && s.row === "夜は鳴らさないこの時刻からこの時刻まで" && s.last && s.notes === 0 && s.next === "行きと帰りの天気" && s.gap >= 6 && s.gap <= 10 && !s.words.length;
+const bare = (s) => !!s && s.head === "おやすみ時間" && s.row === "夜は鳴らさないこの時刻からこの時刻まで" && s.last && s.notes === 0 && s.next === "行きと帰りの天気" && s.gap >= 22 && s.gap <= 26 && !s.words.length;
 // the weather's notifications to come, as sent to the notification server (the list これから届く天気のお知らせ taken out at the
 // user's call, 2026-12-19): how many, each one's time and words (the first 12); 夜は鳴らさない as kept
 const told = async (p) => { const s = await sent(p); return { count: s.count, list: s.list.map((a) => { const m = /^(\S+ \d+:\d+) (.*)$/.exec(a); return { t: m ? m[1] : "", n: m ? m[2] : a }; }),
@@ -71,12 +71,12 @@ const night = (x, from, to) => x.list.filter((a) => { const m = /(\d+):(\d+)$/.e
 (async () => {
   const b = await chromium.launch();
 
-  // 1. 393 wide: おやすみ時間 (夜は鳴らさない, この時刻から, この時刻まで), nothing under its card: 行きと帰りの天気 next, 8px under
+  // 1. 393 wide: おやすみ時間 (夜は鳴らさない, この時刻から, この時刻まで), nothing under its card: 行きと帰りの天気 next, 24px under
   // it; the words nowhere
   const p = await open(b);
   await p.locator("#wx10CalmOn").scrollIntoViewIfNeeded();
   let s = await look(p);
-  ok(bare(s), "1. おやすみ時間: 夜は鳴らさない・この時刻から・この時刻まで, nothing under them (no 「この時間帯にあたる天気のお知らせは、届きません（…）。」); 行きと帰りの天気 8px under", s);
+  ok(bare(s), "1. おやすみ時間: 夜は鳴らさない・この時刻から・この時刻まで, nothing under them (no 「この時間帯にあたる天気のお知らせは、届きません（…）。」); 行きと帰りの天気 24px under", s);
   ok(!!s && s.side <= 0, "1. no sideways scroll", s && s.side);
 
   // 2. 夜は鳴らさない on, 22:00 to 6:00: none of the weather's own in those hours to come, the morning's at 5:30 among them
@@ -109,7 +109,7 @@ const night = (x, from, to) => x.list.filter((a) => { const m = /(\d+):(\d+)$/.e
   const t = await open(b, { viewport: { width: 320, height: 700 } });
   await t.locator("#wx10CalmOn").scrollIntoViewIfNeeded();
   s = await look(t);
-  ok(bare(s) && s.side <= 0, "6. 320 wide: おやすみ時間 with nothing under it, 行きと帰りの天気 8px under; no sideways scroll", s);
+  ok(bare(s) && s.side <= 0, "6. 320 wide: おやすみ時間 with nothing under it, 行きと帰りの天気 24px under; no sideways scroll", s);
 
   // 7. no errors; the real notification server never asked
   const pages = [p, c, t];

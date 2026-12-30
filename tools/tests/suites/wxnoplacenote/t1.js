@@ -1,7 +1,7 @@
 // 天気 (the user's call, 2026-12-07: 「天気ページの設定の「探す名前は国土地理院の地名検索に、場所（1km ほどの細かさ）は天気を
 // 調べるために Open-Meteo に、警報・注意報の市区町村を調べるために国土地理院に送ります。登録した場所は、この端末にだけ置き
 // ます。」の文言を削除して」, the words alone): under the weather page, 場所 (its places, 名前で探す, 現在地にする) with nothing
-// under it, the next heading (表示する項目) 12px under 現在地にする's card, as under the cards there; the words nowhere (on the
+// under it, the next heading (表示する項目) 24px under 現在地にする's card, as under the cards there; the words nowhere (on the
 // page, shown or hidden). Kept, as before: a name looked for at 国土地理院's 地名検索 (the name typed sent there); 登録して使う,
 // the place used and kept on this device alone (its wxPlaces; none of it in the account's settings), the weather asked of
 // Open-Meteo and the 市区町村 of 国土地理院 to about 1 km (0.01°); 現在地にする, where the phone is, to about 1 km; nothing
@@ -55,16 +55,16 @@ async function look(p) {
       words: GONE.filter((w) => said.includes(w)), side: document.documentElement.scrollWidth - innerWidth };
   }, GONE);
 }
-const bare = (s) => !!s && s.shown && s.place && s.find && s.here === "現在地にする" && s.after === "next" && s.next === "表示する項目" && s.gap >= 10 && s.gap <= 14 && !s.words.length;
+const bare = (s) => !!s && s.shown && s.place && s.find && s.here === "現在地にする" && s.after === "next" && s.next === "表示する項目" && s.gap >= 22 && s.gap <= 26 && !s.words.length;
 const kept = (p) => p.evaluate((P) => ({ place: JSON.parse(localStorage.getItem(P + "wxPlace") || "null"), places: JSON.parse(localStorage.getItem(P + "wxPlaces") || "[]"), settings: localStorage.getItem(P + "settings") || "" }), P);
 (async () => {
   const b = await chromium.launch();
 
-  // 1. 393 wide: 場所 (名前で探す, 現在地にする), nothing under 現在地にする's card: 表示する項目 next, 12px under it; the words nowhere
+  // 1. 393 wide: 場所 (名前で探す, 現在地にする), nothing under 現在地にする's card: 表示する項目 next, 24px under it; the words nowhere
   const p = await open(b);
   await p.locator("#wxHere2").scrollIntoViewIfNeeded();
   let s = await look(p);
-  ok(bare(s), "1. 場所: 名前で探す, 現在地にする, nothing under them (no 「探す名前は国土地理院の地名検索に、…」「登録した場所は、この端末にだけ置きます。」); 表示する項目 12px under", s);
+  ok(bare(s), "1. 場所: 名前で探す, 現在地にする, nothing under them (no 「探す名前は国土地理院の地名検索に、…」「登録した場所は、この端末にだけ置きます。」); 表示する項目 24px under", s);
   ok(!!s && s.side <= 0, "1. no sideways scroll", s && s.side);
 
   // 2. 名前で探す 「名古屋」: the name sent to 国土地理院's 地名検索, 愛知県名古屋市 found; 登録して使う: used and kept on this
@@ -95,7 +95,7 @@ const kept = (p) => p.evaluate((P) => ({ place: JSON.parse(localStorage.getItem(
   const r = await open(b, { viewport: { width: 320, height: 700 } });
   await r.locator("#wxHere2").scrollIntoViewIfNeeded();
   s = await look(r);
-  ok(bare(s) && s.side <= 0, "4. 320 wide: 場所 with nothing under it, 表示する項目 12px under; no sideways scroll", s);
+  ok(bare(s) && s.side <= 0, "4. 320 wide: 場所 with nothing under it, 表示する項目 24px under; no sideways scroll", s);
 
   // 5. no errors; the real notification server never asked
   const all = [p, r];

@@ -1,7 +1,7 @@
 // 天気 (the user's call, 2026-12-07: 「天気ページの設定の「きょうとあした、雨や雪が降り出す前と、やむ少し前（10分前）に
 // お知らせします（6時〜22時）。アプリを開いたときの予報から決めるので、ときどき開いてください。」の文言を削除して」, the
 // words alone): under the weather page, 雨のお知らせ (降り出す前, いつ, やむとき) with nothing under it, the next heading (外の予定
-// のお知らせ) 8px under its card, as after the cards there; the words nowhere (on the page, shown or hidden). Kept, as before
+// のお知らせ) 24px under its card, as after the cards there; the words nowhere (on the page, shown or hidden). Kept, as before
 // (天気 その3 ①, その4 ⑩): rain today 15時〜17時, tomorrow at 6時 and at 12時: in これから届く天気のお知らせ, 1時間ほどで雨が
 // 降りそうです at 14:00 and at 11:00 tomorrow (not at 5:00, before 6時), まもなく雨がやみそうです 10 minutes before each end
 // (16:50, 6:50 and 12:50 tomorrow); 降り出す前 off: those before gone (いつ not to be chosen), やむとき still; on again, 30分前:
@@ -58,7 +58,7 @@ async function look(p) {
       words: GONE.filter((w) => said.includes(w)), side: Math.max(document.documentElement.scrollWidth - innerWidth, sh ? sh.scrollWidth - sh.clientWidth : 0) };
   }, GONE);
 }
-const bare = (s) => !!s && s.head === "雨のお知らせ" && s.row === "降り出す前いつやむとき" && s.last && s.notes === 0 && s.next === "外の予定のお知らせ" && s.gap >= 6 && s.gap <= 10 && !s.words.length;
+const bare = (s) => !!s && s.head === "雨のお知らせ" && s.row === "降り出す前いつやむとき" && s.last && s.notes === 0 && s.next === "外の予定のお知らせ" && s.gap >= 22 && s.gap <= 26 && !s.words.length;
 // the notifications to come, as sent to the notification server (the list これから届く天気のお知らせ taken out at the user's call,
 // 2026-12-19): each one's time and words, the rain's alone; 雨のお知らせ as kept, the switches
 const told = async (p) => { const s = await sent(p); return { list: s.list.filter((x) => /雨が降りそうです|雨がやみそうです/.test(x)),
@@ -70,12 +70,12 @@ const sorted = (l) => [...l].sort((a, b) => { const k = (x) => (x.startsWith("�
 (async () => {
   const b = await chromium.launch();
 
-  // 1. 393 wide: 雨のお知らせ (降り出す前, いつ, やむとき), nothing under its card: 外の予定のお知らせ next, 8px under it; the words
+  // 1. 393 wide: 雨のお知らせ (降り出す前, いつ, やむとき), nothing under its card: 外の予定のお知らせ next, 24px under it; the words
   // nowhere
   const p = await open(b);
   await p.locator("#wx3RainOn").scrollIntoViewIfNeeded();
   let s = await look(p);
-  ok(bare(s), "1. 雨のお知らせ: 降り出す前・いつ・やむとき, nothing under them (no 「きょうとあした、雨や雪が降り出す前と、…ときどき開いてください。」); 外の予定のお知らせ 8px under", s);
+  ok(bare(s), "1. 雨のお知らせ: 降り出す前・いつ・やむとき, nothing under them (no 「きょうとあした、雨や雪が降り出す前と、…ときどき開いてください。」); 外の予定のお知らせ 24px under", s);
   ok(!!s && s.side <= 0, "1. no sideways scroll", s && s.side);
 
   // 2. as kept (on, 1時間前, やむとき on): 1時間ほどで雨が降りそうです at 14:00 today and at 11:00 tomorrow (the 6時 rain's at
@@ -106,7 +106,7 @@ const sorted = (l) => [...l].sort((a, b) => { const k = (x) => (x.startsWith("�
   const t = await open(b, { viewport: { width: 320, height: 700 } });
   await t.locator("#wx3RainOn").scrollIntoViewIfNeeded();
   s = await look(t);
-  ok(bare(s) && s.side <= 0, "6. 320 wide: 雨のお知らせ with nothing under it, 外の予定のお知らせ 8px under; no sideways scroll", s);
+  ok(bare(s) && s.side <= 0, "6. 320 wide: 雨のお知らせ with nothing under it, 外の予定のお知らせ 24px under; no sideways scroll", s);
 
   // 7. no errors; the real notification server never asked
   const pages = [p, t];

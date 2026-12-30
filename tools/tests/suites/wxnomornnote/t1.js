@@ -1,7 +1,7 @@
 // 天気 (the user's call, 2026-12-07: 「天気ページの設定の「毎朝決めた時刻に、その日の天気をお知らせします。雨の日は、雨の時間と
 // 「傘を持っていこう」が出ます。」の文言を削除して」, the words alone): under the weather page, 朝の天気のお知らせ off (お知らせ,
 // 時刻, 雨の日だけ, 土日・祝日は別, 土日・祝日, その日の注意も) with nothing under it, the next heading (あしたの天気のお知らせ)
-// 8px under its card, as after the cards there; the words nowhere (on the page, shown or hidden), on or off. Kept, as before:
+// 24px under its card, as after the cards there; the words nowhere (on the page, shown or hidden), on or off. Kept, as before:
 // on, 「毎朝 7:00 に、その日の天気をお知らせします。」 under it, and きょうの天気：… at 7:00 every morning in これから届く天気の
 // お知らせ (天気 その1 ⑩); 時刻 6:30: at 6:30; 雨の日だけ: 「…（雨の日だけ）。」, fewer mornings; 土日・祝日は別: 「土日・祝日は 9:00 にお知らせ
 // します。」 after it, the weekend's at 9:00; off again: none, nothing under it. (傘を持っていこう in a rainy morning's own words:
@@ -49,8 +49,8 @@ async function look(p) {
   }, GONE);
 }
 // off: お知らせ・時刻・雨の日だけ・土日・祝日は別・土日・祝日・その日の注意も, nothing under them (the note hidden and empty),
-// あしたの天気のお知らせ 8px under the card
-const bare = (s) => !!s && s.head && s.row === "お知らせ時刻雨の日だけ土日・祝日は別土日・祝日その日の注意も" && s.hidden === true && !s.shown && s.note === "" && s.next === "あしたの天気のお知らせ" && s.gap >= 6 && s.gap <= 10 && !s.words.length;
+// あしたの天気のお知らせ 24px under the card
+const bare = (s) => !!s && s.head && s.row === "お知らせ時刻雨の日だけ土日・祝日は別土日・祝日その日の注意も" && s.hidden === true && !s.shown && s.note === "" && s.next === "あしたの天気のお知らせ" && s.gap >= 22 && s.gap <= 26 && !s.words.length;
 // the notifications to come, as sent to the notification server (the list これから届く天気のお知らせ taken out at the user's call,
 // 2026-12-19): the morning's (きょうの天気：…), each one's time and words; as kept
 const told = async (p) => { const s = await sent(p); return { list: s.list.filter((x) => x.includes("きょうの天気：")),
@@ -59,11 +59,11 @@ const told = async (p) => { const s = await sent(p); return { list: s.list.filte
   const b = await chromium.launch();
 
   // 1. 393 wide, off (as at first): 朝の天気のお知らせ (お知らせ, 時刻, 雨の日だけ, 土日・祝日は別, 土日・祝日, その日の注意も), nothing
-  // under its card: あしたの天気のお知らせ next, 8px under it; the words nowhere; none of the morning's to come
+  // under its card: あしたの天気のお知らせ next, 24px under it; the words nowhere; none of the morning's to come
   const p = await open(b);
   await p.locator("#wxMornOn").scrollIntoViewIfNeeded();
   let s = await look(p);
-  ok(bare(s), "1. off: 朝の天気のお知らせ: お知らせ・時刻・雨の日だけ・土日・祝日は別・土日・祝日・その日の注意も, nothing under them (no 「毎朝決めた時刻に、…」「雨の日は、雨の時間と「傘を持っていこう」が出ます。」); あしたの天気のお知らせ 8px under", s);
+  ok(bare(s), "1. off: 朝の天気のお知らせ: お知らせ・時刻・雨の日だけ・土日・祝日は別・土日・祝日・その日の注意も, nothing under them (no 「毎朝決めた時刻に、…」「雨の日は、雨の時間と「傘を持っていこう」が出ます。」); あしたの天気のお知らせ 24px under", s);
   ok(!!s && s.side <= 0, "1. no sideways scroll", s && s.side);
   let x = await told(p);
   ok(x.on === false && !x.list.length, "1. off: none of the morning's to come", x);
@@ -108,7 +108,7 @@ const told = async (p) => { const s = await sent(p); return { list: s.list.filte
   const t = await open(b, { viewport: { width: 320, height: 700 } });
   await t.locator("#wxMornOn").scrollIntoViewIfNeeded();
   s = await look(t);
-  ok(bare(s) && s.side <= 0, "7. 320 wide: 朝の天気のお知らせ with nothing under it, あしたの天気のお知らせ 8px under; no sideways scroll", s);
+  ok(bare(s) && s.side <= 0, "7. 320 wide: 朝の天気のお知らせ with nothing under it, あしたの天気のお知らせ 24px under; no sideways scroll", s);
 
   // 8. no errors; the real notification server never asked
   const pages = [p, t];

@@ -1,6 +1,6 @@
 // 天気 (the user's call, 2026-12-07: 「天気ページの設定の「場所を登録すると、見守りの場所に選べます。」の文言を削除して」, the
 // words alone): under the weather page, 見守りの場所のお知らせ with no place kept: nothing under its card (its note hidden and
-// empty), the next heading (おやすみ時間) 8px under it, as after the cards there (これから届く天気のお知らせ, 4px under it, till the
+// empty), the next heading (おやすみ時間) 24px under it, as after the cards there (これから届く天気のお知らせ, 4px under it, till the
 // user's call took it out, 2026-12-19); the words nowhere (on the page, shown or
 // hidden). Kept, as before (天気 その12 ⑨): a place registered (名古屋, from none): to be chosen, 「実家など、登録した場所を選ぶ
 // と、…前の日の20時にお知らせします。」 under the card; with places kept, the same words; 大阪 chosen and on: 「あした：雷・激しい
@@ -66,9 +66,9 @@ async function look(p) {
       words: GONE.filter((w) => said.includes(w)), side: Math.max(document.documentElement.scrollWidth - innerWidth, sh ? sh.scrollWidth - sh.clientWidth : 0) };
   }, GONE);
 }
-// no place: お知らせ・場所 (えらぶ alone), the note hidden and empty, おやすみ時間 next, 8px under the card
+// no place: お知らせ・場所 (えらぶ alone), the note hidden and empty, おやすみ時間 next, 24px under the card
 const bare = (s) => !!s && s.head === "見守りの場所のお知らせ" && s.row === "お知らせ場所" && JSON.stringify(s.places) === '["えらぶ"]' && s.hidden === true && !s.shown && s.note === ""
-  && s.next === "h3:おやすみ時間" && s.gap >= 6 && s.gap <= 10 && !s.words.length;
+  && s.next === "h3:おやすみ時間" && s.gap >= 22 && s.gap <= 26 && !s.words.length;
 // the notifications to come, as sent to the notification server (the list これから届く天気のお知らせ taken out at the user's call,
 // 2026-12-19): each one's time and words; the watch as kept
 const told = async (p) => { const s = await sent(p); return { list: s.list, ...(await p.evaluate((P) => ({
@@ -77,11 +77,11 @@ const told = async (p) => { const s = await sent(p); return { list: s.list, ...(
   const b = await chromium.launch();
 
   // 1. 393 wide, no place kept: 見守りの場所のお知らせ (お知らせ, 場所 with えらぶ alone), nothing under its card: おやすみ時間
-  // next, 8px under it; the words nowhere
+  // next, 24px under it; the words nowhere
   const p = await open(b, { wxPlaces: [] });
   await p.locator("#wx12WatchOn").scrollIntoViewIfNeeded();
   let s = await look(p);
-  ok(bare(s), "1. no place: 見守りの場所のお知らせ (お知らせ・場所), nothing under it (no 「場所を登録すると、見守りの場所に選べます。」); おやすみ時間 8px under", s);
+  ok(bare(s), "1. no place: 見守りの場所のお知らせ (お知らせ・場所), nothing under it (no 「場所を登録すると、見守りの場所に選べます。」); おやすみ時間 24px under", s);
   ok(!!s && s.side <= 0, "1. no sideways scroll", s && s.side);
 
   // 2. a place registered (名前で探す 「名古屋」, 登録して使う): to be chosen; 「実家など、…」 under the card; the words nowhere
@@ -112,7 +112,7 @@ const told = async (p) => { const s = await sent(p); return { list: s.list, ...(
   const t = await open(b, { wxPlaces: [] }, { viewport: { width: 320, height: 700 } });
   await t.locator("#wx12WatchOn").scrollIntoViewIfNeeded();
   s = await look(t);
-  ok(bare(s) && s.side <= 0, "5. 320 wide, no place: nothing under 見守りの場所のお知らせ, おやすみ時間 8px under; no sideways scroll", s);
+  ok(bare(s) && s.side <= 0, "5. 320 wide, no place: nothing under 見守りの場所のお知らせ, おやすみ時間 24px under; no sideways scroll", s);
 
   // 6. no errors; the real notification server never asked
   const pages = [p, q, t];

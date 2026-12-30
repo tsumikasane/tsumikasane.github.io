@@ -130,11 +130,11 @@ const open = async (b, opt = {}) => {
   r = await row(p, 4);
   ok((await added(p)).length === 4 && ((await p.textContent("#status")) || "").trim() === "回数を選んでください。" && r.open && r.on === 10 && J(onWay(r)) === J(["スーパーマン"]), "6. none picked: nothing in, asked for, opened on its 10", r);
 
-  // 7. a way's sets in its move's 部位: the 7 days (the menu's 部位): 胸 4 of 3 (膝つき, 壁つき, and ふつう twice), 背中 1 of 3
+  // 7. a way's sets in its move's 部位 (those not in the menu too since 2026-12-30): the 7 days (the menu's 部位): 胸 4 of 3 (膝つき, 壁つき, and ふつう twice), 背中 1 of 3
   // (スーパーマン), the ones not in the menu その他, as before (5); the 8 weeks' this week: 脚 3 (片足カーフレイズ), 胸 4, 背中 1,
   // 体幹 2 (クランチ both ways)
   const seven = await p.$$eval("#woPartsList .wo-part", (l) => Object.fromEntries(l.map((x) => [x.querySelector(".wo-part-name").textContent, x.querySelector(".num").textContent])));
-  ok(seven["胸"] === "4 / 3 セット" && seven["背中"] === "1 / 3 セット" && seven["その他"] === "5 セット", "7. 部位ごとのセット数（7日間）: each way in its move's 部位", seven);
+  ok(seven["胸"] === "4 / 3 セット" && seven["背中"] === "1 / 3 セット" && seven["体幹"] === "2 セット" && seven["脚"] === "3 セット" && !("その他" in seven), "7. 部位ごとのセット数（7日間）: each way in its move's 部位", seven);
   const eight = await p.$$eval("#dt16Parts tbody tr", (l) => Object.fromEntries(l.map((x) => [x.querySelector("th").textContent, x.querySelector("td.now").textContent])));
   ok(eight["胸"] === "4" && eight["背中"] === "1" && eight["体幹"] === "2" && eight["脚"] === "3", "7. 部位ごとのセット数の推移: so too", eight);
   ok(!p.errs.length && !p.real.length, "7. no page errors, the real notification server never asked", { errs: p.errs, real: p.real });

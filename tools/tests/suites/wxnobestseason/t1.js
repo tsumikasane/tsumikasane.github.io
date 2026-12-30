@@ -51,7 +51,7 @@ async function look(p) {
       side: Math.max(sh.scrollWidth - sh.clientWidth, document.documentElement.scrollWidth - innerWidth) };
   }, GONE);
 }
-const bare = (s) => !!s && s.head === "1週間" && s.days >= 5 && /^H3:/.test(s.next || "") && s.gap >= 6 && s.gap <= 10 && !s.there.length && !s.words.length;
+const bare = (s) => !!s && s.head === "1週間" && s.days >= 5 && /^H3:/.test(s.next || "") && s.gap >= 22 && s.gap <= 26 && !s.there.length && !s.words.length;
 const kept = (s) => !!s && s.chip;
 (async () => {
   const b = await chromium.launch();
@@ -60,7 +60,7 @@ const kept = (s) => !!s && s.chip;
   // no 季節のめやす：…; 11/19's 冬日 kept; only かんたん表示 at the top
   const p = await open(b, winter);
   let s = await look(p);
-  ok(bare(s) && s.next.startsWith("H3:雨の日の予定"), "1. winter: 1週間's days, then 雨の日の予定 (8px); no 外に出やすいのは…, no 季節のめやす：…", s);
+  ok(bare(s) && s.next.startsWith("H3:雨の日の予定"), "1. winter: 1週間's days, then 雨の日の予定 (24px); no 外に出やすいのは…, no 季節のめやす：…", s);
   ok(!!s && s.cold === "冬日" && kept(s), "1. kept: 11/19's 冬日 (the 目次 taken out: only かんたん表示 at the top)", s && { cold: s.cold, chip: s.chip });
   ok(!!s && s.side <= 0, "1. no sideways scroll", s && s.side);
 
