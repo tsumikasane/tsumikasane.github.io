@@ -5217,6 +5217,7 @@ dialog.ask::backdrop { background: rgba(0, 0, 0, .2); }
    month side by side before), the one in the band picked; the day picker: 年月 and 日（曜日） (.wheel.day) */
 .mp-wheels { padding: 12px; }
 .mp-wheels .wheel-col { width: 100%; }
+.mp-wheels .wheel + .wheel { margin-top: 12px; } /* (a day and its time: ToDo's あとで) */
 .sheet-del, .sheet-row { display: block; width: 100%; min-height: 50px; padding: 0 var(--space-2); text-align: center; }
 .sheet-del:not([hidden]) + .sheet-del, .sheet-row:not([hidden]) + .sheet-row { border-top: .5px solid var(--separator); }  /* two in one card */
 .row-btn > .chip { min-width: 4.6em; text-align: center; }  /* the times line up in a column */
@@ -8647,7 +8648,7 @@ dialog.ob-tour::backdrop { background: transparent; }
               <button type="button" class="icon-btn" id="tsumiNext" aria-label="次のブロック"><svg class="icon" width="22" height="22" aria-hidden="true" focusable="false"><use href="#i-next"/></svg></button>
               <!-- a day picked: its first block (the user's calls: a phone couldn't go month by month, as a PC's PageUp/PageDown do;
                    then a day was wanted, where a month was picked) -->
-              <label class="tsumi-month" id="tsumiMonthBox" hidden><span id="tsumiMonthText" aria-hidden="true"></span><svg class="icon" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-next"/></svg><input type="date" id="tsumiDate" aria-label="日を選んで、その日のブロックへ"></label>
+              <label class="tsumi-month" id="tsumiMonthBox" hidden><span id="tsumiMonthText" aria-hidden="true"></span><svg class="icon" width="14" height="14" aria-hidden="true" focusable="false"><use href="#i-next"/></svg><input type="date" id="tsumiDate" data-name="日付" aria-label="日を選んで、その日のブロックへ"></label>
               <div class="tsumi-jumps" id="tsumiJumps" hidden>
                 <button type="button" class="link-btn" id="tsumiToNew"><span class="phrase">いちばん新しい</span><span class="phrase">ブロックへ</span></button>
                 <button type="button" class="link-btn" id="tsumiToTop">てっぺんへ</button>
@@ -16783,7 +16784,6 @@ dialog.ob-tour::backdrop { background: transparent; }
   $("exDateNext").addEventListener("click", () => ex2Step(1));
   exDate.addEventListener("input", ex2DateText);
   exDate.addEventListener("change", ex2DateText);
-  exDate.addEventListener("click", () => { try { exDate.showPicker(); } catch {} });
   ex2DateText();
   function syncExCats() {
     const kind = exKind();
@@ -19106,25 +19106,38 @@ dialog.ob-tour::backdrop { background: transparent; }
     p.replaceChildren(w.box);
     w.place(); // laid out by now (the box is shown), so each stops on its row
   }
-  // ---------- a time field pressed: the same two wheels, in a sheet of their own over what it is in (the user's call,
-  // 2026-12-30, 「29、30、31をお願い」; the iPhone's own wheels before) ----------
-  // Every input of type time, wherever it is: the press is taken before the field gets it, so the phone's own don't come;
+  // ---------- a time or a day field pressed: the same two wheels, in a sheet of their own over what it is in (the user's
+  // calls, 2026-12-30: a time's, 「29、30、31をお願い」; a day's, 「日付の欄もドラムロールにそろえるのをお願い」; the iPhone's own
+  // wheels and calendar before) ----------
+  // Every input of type time or date, wherever it is: the press is taken before the field gets it, so the phone's own don't come;
   // its label pressed too. 完了 puts the time in the band in the field, as if picked there (input and change); the sheet put
   // away (pulled down, a tap above it, Esc) leaves it as it was. お知らせ and the like go every 5 minutes; those of what was
   // done, of the classes, the shifts and 終電 every minute, as they were (TIME_FINE). One that may be left empty has 消す on
-  // the left once it has a time (TIME_OPT: the iPhone's リセット did it). Reached by the keyboard, a field is typed in as before
-  const TIME_FIELD = 'input[type="time"]';
+  // the left once it has a time (TIME_OPT: the iPhone's リセット did it). Reached by the keyboard, a field is typed in as before.
+  // A day (年月 and 日（曜日）, dayWheels) goes from the field's min to its max, else 30 years back and 10 on; あの日から's a
+  // hundred back. ToDo's あとで, a day with a time, has the two wheels of each
+  const TIME_FIELD = 'input:is([type="time"], [type="date"], [type="datetime-local"])';
   const TIME_FINE = '#mealAt, #reAt, #reStart, #reEnd, #bd2Bed, #bd2Wake, #rt2AtInput, [id^="ttP"], [data-f="lastTrain"]';
-  const TIME_OPT = '#mealAt, #reAt, #bd2Bed, #bd2Wake, #rtiBy, [data-f="lastTrain"], [data-f="bandFrom"], [data-f="bandTo"]';
-  let timeSheet = null; // { f: the field, name, wheels }
+  const TIME_OPT = '#mealAt, #reAt, #bd2Bed, #bd2Wake, #rtiBy, [data-f="lastTrain"], [data-f="bandFrom"], [data-f="bandTo"], '
+    + '#rec4From, #rec4To, #rec7From, #rec7To, #rec8WithDay, #edUntil, #planUntil, #todoDue, #todoUntil, #reDue, #reUntil, .td-step-due, '
+    + '#mStartDay, #rtiStart, #rtiUntil, #obExamDate, #obGoalBy, [data-f="contractEnd"], [aria-label="時給アップの終わりの日"]';
+  let timeSheet = null; // { f: the field, nth: which of those of its name, wheels }
   // its name, over the wheels: the field's own, else its label's (任意 left out)
   function timeName(f) {
-    const l = f.labels?.[0], own = f.getAttribute("aria-label");
-    if (own || !l) return own || "時刻";
-    return [...l.childNodes].filter((n) => !(n instanceof Element && n.matches(".opt, input"))).map((n) => n.textContent).join("").trim() || "時刻";
+    const l = document.getElementById(f.getAttribute("aria-labelledby") || "") || f.labels?.[0], own = f.dataset.name || f.getAttribute("aria-label"), none = f.type === "time" ? "時刻" : "日付";
+    if (own || !l) return own || none;
+    return [...l.childNodes].filter((n) => !(n instanceof Element && n.matches(".opt, input"))).map((n) => n.textContent).join("").trim() || none;
   }
   // the field as it is now: drawn anew while the wheels were open, the one in its place
-  const timeLive = (f) => (f.isConnected ? f : f.id ? document.getElementById(f.id) : [...document.querySelectorAll(TIME_FIELD)].find((x) => !x.id && x.getAttribute("aria-label") === f.getAttribute("aria-label")));
+  const timeAlike = (f) => [...document.querySelectorAll(TIME_FIELD)].filter((x) => !x.id && x.getAttribute("aria-label") === f.getAttribute("aria-label"));
+  const timeLive = (f, nth) => (f.isConnected ? f : f.id ? document.getElementById(f.id) : timeAlike(f)[Math.max(0, nth)]);
+  // a day's wheels for a field, from its min to its max (a day it has already kept within them)
+  function dayField(f, had, label) {
+    const min = f.min.slice(0, 10), max = f.max.slice(0, 10), least = (...a) => a.filter(isDay).sort()[0], most = (...a) => a.filter(isDay).sort().pop();
+    const day = isDay(had) ? had : isDay(min) && todayKey < min ? min : isDay(max) && todayKey > max ? max : todayKey, y = Number(todayKey.slice(0, 4));
+    return dayWheels({ day, from: isDay(min) ? least(min, day) : f.id === "h5SinceDate" ? `${y - 100}-01-01` : dpFrom(day),
+      to: isDay(max) ? most(max, day) : most(`${y + 10}-12-31`, day), label, idBase: "timeW" });
+  }
   function timeDlg() {
     let dlg = $("timeDlg");
     if (dlg) return dlg;
@@ -19164,18 +19177,21 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   function openTimeSheet(field) {
     if (timeSheet) return;
+    const nth = timeAlike(field).indexOf(field);
     // the field being typed in is left first (the keyboard goes down, and doesn't come up again after); what that saves may
     // draw the time's anew
     if (document.activeElement !== document.body) document.activeElement?.blur?.();
-    const f = timeLive(field);
+    const f = timeLive(field, nth);
     if (!f || f.disabled || f.readOnly) return;
-    const dlg = timeDlg(), name = timeName(f), step = f.matches(TIME_FINE) ? 1 : 5, had = /^\d\d:\d\d/.test(f.value) ? f.value.slice(0, 5) : "", now = new Date();
-    const wheels = timeWheels({ at: had || `${pad(now.getHours())}:${pad(now.getMinutes() - now.getMinutes() % step)}`, step, label: name, idBase: "timeW" });
-    timeSheet = { f, wheels };
+    const dlg = timeDlg(), name = timeName(f), step = f.matches(TIME_FINE) ? 1 : 5, had = f.value, hm = f.type === "time" ? had.slice(0, 5) : had.slice(11, 16), now = new Date();
+    const days = f.type === "time" ? null : dayField(f, had.slice(0, 10), name);
+    const times = f.type === "date" ? null : timeWheels({ at: isHm(hm) ? hm : `${pad(now.getHours())}:${pad(now.getMinutes() - now.getMinutes() % step)}`, step, label: name, idBase: "timeW" });
+    const both = [days, times].filter(Boolean), wheels = { place: () => { for (const w of both) w.place(); }, now: () => both.map((w) => w.now()).join("T") };
+    timeSheet = { f, nth, wheels };
     f.classList.add("picking"); // (the field the wheels are for: 睡眠's capsule in the tint)
     $("timeTitle").textContent = name;
     $("timeClear").hidden = !had || !f.matches(TIME_OPT);
-    $("timeWheels").replaceChildren(wheels.box);
+    $("timeWheels").replaceChildren(...both.map((w) => w.box));
     dlg.showModal();
     wheels.place(); // laid out by now, so each stops on its row
     if (!reduceMotion.matches) dlg.animate(wideScreen.matches
@@ -19194,9 +19210,9 @@ dialog.ob-tour::backdrop { background: transparent; }
     anims.push(away);
     away.onfinish = away.oncancel = () => { away.onfinish = away.oncancel = null; dlg.close(); for (const a of anims) a.cancel(); };
   }
-  // the time (or "", 消す) in the field, as picked there
+  // the time or the day (or "", 消す) in the field, as picked there
   function timePut(v) {
-    const f = timeSheet && timeLive(timeSheet.f);
+    const f = timeSheet && timeLive(timeSheet.f, timeSheet.nth);
     timeShut();
     if (!f || f.value === v) return;
     f.value = v;
@@ -19209,6 +19225,13 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (!f) return;
     ev.preventDefault(); // (the field not focused, its own wheels not opened)
     if (type === "click" && !f.disabled) openTimeSheet(f);
+  }, true);
+  // (a form sent with a day it needs still empty: its wheels, not the browser's own words with its own calendar)
+  document.addEventListener("invalid", (ev) => {
+    const f = ev.target;
+    if (!f.matches?.(TIME_FIELD) || f.form?.querySelector("input:invalid, select:invalid, textarea:invalid") !== f) return;
+    ev.preventDefault();
+    openTimeSheet(f);
   }, true);
   // (iPhone) the keyboard's ⌃ and ⌄, field to field, go past them, or the phone's own wheels would come
   if (appleTouch) document.addEventListener("focusin", (ev) => { if (isTextField(ev.target) && !ev.target.matches(TIME_FIELD)) for (const f of document.querySelectorAll(TIME_FIELD + ":not([tabindex])")) f.tabIndex = -1; });
@@ -24988,8 +25011,6 @@ dialog.ob-tour::backdrop { background: transparent; }
     if ($("tsumiMonthText").textContent !== name) setChildren($("tsumiMonthText"), y ? [el("span", { class: "yr" }, name.slice(0, y)), name.slice(y)] : name);
   }
   $("tsumiDate").addEventListener("change", (ev) => { if (isDay(ev.target.value)) goTsumiDay(ev.target.value); });
-  // (a PC: the calendar opens from a click anywhere on it, not only on the field's own button)
-  $("tsumiDate").addEventListener("click", (ev) => { try { ev.currentTarget.showPicker?.(); } catch {} });
   // このブロックを削除: the block shown, taken off; the one now in its place is shown (renderTsumi), and 元に戻す puts it back.
   // Pressed once, it says what goes with it (dropCost); in 最近削除した項目 after (trashDrops)
   const dropBtn = $("tsumiDrop"), dropWarn = $("tsumiDropWarn");
@@ -25890,7 +25911,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月30日 20:31"; // 23d728ed (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月30日 20:57"; // 63298670 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -33692,7 +33713,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   $("dayShareBox").after(cal6DayBox);
   // (a light green capsule as the ones beside it: the user's call, 2026-12-29 (「13、14、15をお願い」); a link till then)
   $("dayView").querySelector(".label-tools").append(el("button", { type: "button", class: "btn tint", id: "cal6DayBtn", "aria-expanded": "false", "aria-controls": "cal6DayBox", hidden: true,
-    onclick: () => { cal6DayOpen = !cal6DayOpen; renderCal6Day(); if (cal6DayOpen) $("cal6DayTo")?.focus(); } }, icon("calendar", 20), "まとめて動かす"));
+    onclick: () => { cal6DayOpen = !cal6DayOpen; renderCal6Day(); if (cal6DayOpen && !appleTouch) $("cal6DayTo")?.focus(); } }, icon("calendar", 20), "まとめて動かす"));
   function renderCal6Day() {
     const d = calDay, turns = cal6DayTurns(d), btn = $("cal6DayBtn");
     if (cal6DayFor !== d || !sheetEl.open) { cal6DayOpen = false; cal6DayFor = d; } // (closed again for another day, or the sheet opened afresh)
@@ -37170,7 +37191,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     setChildren(box, el("p", { class: "m-od-lead" }, el("strong", {}, `期限の ${fmtShort(g.deadline)} を ${n}日過ぎています。`), el("span", { class: "phrase" }, "どうするか決めましょう。")),
       el("div", { class: "m-od-acts" },
         chip("1週間延ばす", () => extendGoal(g.id, 7)), chip("1か月延ばす", () => extendGoal(g.id, 30)),
-        chip("日付を決める", () => { const f = $("mDeadline"); f.scrollIntoView({ block: "center", behavior: reduceMotion.matches ? "auto" : "smooth" }); f.focus(); try { f.showPicker?.(); } catch {} }),
+        chip("日付を決める", () => { const f = $("mDeadline"); f.scrollIntoView({ block: "center", behavior: reduceMotion.matches ? "auto" : "smooth" }); openTimeSheet(f); }),
         chip("達成基準を見直す", () => { const f = $("mCriterion"); f.scrollIntoView({ block: "center", behavior: reduceMotion.matches ? "auto" : "smooth" }); f.focus(); }),
         chip("達成にする", () => $("mAchieve").click()))); // (保留にする: taken out with 保留, 2026-12-05)
   }
@@ -38279,7 +38300,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const pct = el("select", { class: "m-cnt-in", "aria-label": "その日までの進み具合" }, Array.from({ length: 10 }, (_, i) => (i + 1) * 10).map((v) => el("option", { value: v, selected: v === next }, `${v}%`)));
     const form = !g.done && list.length < MS_MAX ? el("form", { class: "six-add ms-add", autocomplete: "off", onsubmit: (ev) => {
       ev.preventDefault();
-      if (!isDay(day.value)) { day.focus(); return; }
+      if (!isDay(day.value)) { openTimeSheet(day); return; }
       sixBlur(); addMs(g.id, day.value, Number(pct.value));
     } }, day, el("span", { class: "sub" }, "までに"), pct, el("button", { type: "submit", class: "btn sm" }, "足す")) : null;
     setChildren(box, rows.length ? el("ul", { class: "six-list ms-list" }, rows) : el("p", { class: "sub" }, "期限までの途中に「いつまでに何%」の区切りを置くと、遅れに早く気づけます。"), form);
@@ -41432,7 +41453,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const id = g.id, path = [...mPath, k], save = (d) => { closeMenu(); setCellDo(id, path, d); };
     const day = el("input", { type: "date", class: "m-cnt-in", min: todayKey, value: isDay(cell.doOn || "") ? cell.doOn : "", "aria-label": "やる日" });
     const picks = [["きょう", todayKey], ["あした", addDays(todayKey, 1)], ["土曜", nextWd(6)], ["日曜", nextWd(0)]].filter(([, d], i, a) => a.findIndex((x) => x[1] === d) === i);
-    setChildren(menu, el("form", { class: "m-menu-cnt", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); if (isDay(day.value)) save(day.value); else day.focus(); } },
+    setChildren(menu, el("form", { class: "m-menu-cnt", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); if (isDay(day.value)) save(day.value); else openTimeSheet(day); } },
       el("p", { class: "m-menu-head" }, `「${clip(oneLine(cell.t), 14)}」をやる日`),
       el("div", { class: "m-cnt-units" }, picks.map(([w, d]) => el("button", { type: "button", class: "chip-btn", "data-do": d, onclick: () => save(d) }, `${w} ${fmtMD(d)}`))),
       el("div", { class: "m-cnt-row g17-step-row" }, day, el("span", { class: "m-cnt-acts" }, el("button", { type: "submit", class: "btn sm" }, "決める")))),
@@ -42955,7 +42976,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const x = todos.get(t.id);
     if (!x || x.done) return;
     const pick = el("input", { type: "datetime-local", value: `${addDays(todayKey, 1)}T${tdRemindAt()}`, min: `${todayKey}T00:00`, "aria-label": "一覧に戻す日時" });
-    const go = () => { const at = Date.parse(pick.value); if (!(at > Date.now() + 60e3)) { pick.focus(); return; } todoMenu.close(); td6Snooze(x, at); };
+    const go = () => { const at = Date.parse(pick.value); if (!(at > Date.now() + 60e3)) { openTimeSheet(pick); return; } todoMenu.close(); td6Snooze(x, at); };
     tdAsk(`「${clip(oneLine(x.text), 30)}」を、いつまであとでにしますか？`, [...td6SnoozeTimes().map(([at, words]) => [words, () => td6Snooze(x, at)]),
       el("div", { class: "ask-field" }, pick, el("button", { type: "button", class: "ask-go", onclick: go }, "この時刻まで"))]);
   }
@@ -42999,7 +43020,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const x = todos.get(t.id);
     if (!x || x.done || !x.repeat || !x.due) return;
     const day = el("input", { type: "date", value: addDays(todayKey, 14), min: addDays(todayKey, 1), "aria-label": "再開する日" });
-    const go = () => { if (!isDay(day.value) || day.value <= todayKey) { day.focus(); return; } todoMenu.close(); td6Rest(x, day.value); };
+    const go = () => { if (!isDay(day.value) || day.value <= todayKey) { openTimeSheet(day); return; } todoMenu.close(); td6Rest(x, day.value); };
     tdAsk(`「${clip(oneLine(x.text), 30)}」の繰り返しを、どのくらい休みますか？`, [["1週間", () => td6Rest(x, addDays(todayKey, 7))], ["2週間", () => td6Rest(x, addDays(todayKey, 14))], ["1か月", () => td6Rest(x, addMonthsDay(todayKey, 1))],
       el("div", { class: "ask-field" }, day, el("button", { type: "button", class: "ask-go", onclick: go }, "この日から再開"))]);
   }
@@ -43231,7 +43252,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   function td7ListDueAsk(l) {
     const day = el("input", { type: "date", value: isDay(l.due || "") ? l.due : addDays(todayKey, 14), min: todayKey, "aria-label": "リストの期限" });
-    const go = () => { if (!isDay(day.value)) { day.focus(); return; } todoMenu.close(); td7SetListDue(l, day.value); };
+    const go = () => { if (!isDay(day.value)) { openTimeSheet(day); return; } todoMenu.close(); td7SetListDue(l, day.value); };
     tdAsk(`「${clip(l.name, 20)}」の期限（このリストのToDoをぜんぶ終えたい日）`, [el("div", { class: "ask-field" }, day, el("button", { type: "button", class: "ask-go", onclick: go }, "この日にする")),
       l.due ? ["期限をなくす", () => td7SetListDue(l, "")] : null]);
   }
@@ -43918,8 +43939,8 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   function td9StepDueField(s) {
     const has = isDay(s.due || ""), input = el("input", { type: "date", class: "td-step-due", value: has ? s.due : "", "aria-label": "サブタスクの期限", hidden: !has });
-    const cal = el("button", { type: "button", class: "td9-step-cal", "aria-label": "サブタスクに期限を付ける", hidden: has, onclick: () => { cal.hidden = true; input.hidden = false; input.focus(); try { input.showPicker?.(); } catch {} } }, icon("calendar", 18));
-    input.addEventListener("change", () => { if (!input.value) { input.hidden = true; cal.hidden = false; } });
+    const cal = el("button", { type: "button", class: "td9-step-cal", "aria-label": "サブタスクに期限を付ける", hidden: has, onclick: () => openTimeSheet(input) }, icon("calendar", 18));
+    input.addEventListener("change", () => { input.hidden = !input.value; cal.hidden = !!input.value; });
     const f = document.createDocumentFragment();
     f.append(cal, input);
     return f;
@@ -46159,7 +46180,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   function td19Resting() { return todoSix ? todos.items.filter((x) => typeof x.text === "string" && td6Resting(x)) : []; }
   function td19RestAsk() {
     const xs = td19Repeats(), day = el("input", { type: "date", value: addDays(todayKey, 7), min: addDays(todayKey, 1), "aria-label": "再開する日" });
-    const go = () => { if (!isDay(day.value) || day.value <= todayKey) { day.focus(); return; } todoMenu.close(); td19RestAll(day.value); };
+    const go = () => { if (!isDay(day.value) || day.value <= todayKey) { openTimeSheet(day); return; } todoMenu.close(); td19RestAll(day.value); };
     tdAsk(`繰り返しのToDo ${xs.length} 件を、まとめて休みます。いつまで休みますか？`, [["1週間", () => td19RestAll(addDays(todayKey, 7))], ["2週間", () => td19RestAll(addDays(todayKey, 14))],
       el("div", { class: "ask-field" }, day, el("button", { type: "button", class: "ask-go", onclick: go }, "この日から再開"))]);
   }
@@ -47797,7 +47818,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const base = doneDay(t) || todayKey, day = el("input", { type: "date", id: "td25AgainDay", min: addDays(todayKey, 1), "aria-label": "次の期限の日" });
     setChildren(box, el("p", { class: "td9-ask-q" }, `「${clip(td14Name(t), 24)}」の次は、いつにしますか？`),
       el("div", { class: "td25-times", role: "group", "aria-label": "次の期限" }, TD25_AGAIN.map(([w, f]) => el("button", { type: "button", class: "chip-btn", onclick: () => td25AgainGo(t.id, f(base)) }, w))),
-      el("div", { class: "td9-ask-row td25-again-day" }, day, el("button", { type: "button", class: "btn sm", onclick: () => { if (isDay(day.value)) td25AgainGo(t.id, day.value); else day.focus(); } }, "この日にする")),
+      el("div", { class: "td9-ask-row td25-again-day" }, day, el("button", { type: "button", class: "btn sm", onclick: () => { if (isDay(day.value)) td25AgainGo(t.id, day.value); else openTimeSheet(day); } }, "この日にする")),
       el("button", { type: "button", class: "link-btn", onclick: () => { td25AgainFor = null; td25AgainCard(); } }, "次はなし"));
     box.dataset.for = t.id;
     box.hidden = false;
@@ -50745,7 +50766,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       const add = () => {
         const nm = oneLine(name.value).slice(0, 20), d = date.value;
         if (!nm) { name.focus(); return; }
-        if (!isDay(d) || d > todayKey) { date.focus(); flash("きょうまでの日を選んでください"); return; }
+        if (!isDay(d) || d > todayKey) { openTimeSheet(date); flash("きょうまでの日を選んでください"); return; }
         h5SincePut([...l, { id: uid(), name: nm, date: d }].slice(-8));
         name.value = "";
         // drawn again at once, as リンク's (2026-12-10): put in with a return, the name still in use, the tile was left as it
@@ -56364,8 +56385,8 @@ dialog.ob-tour::backdrop { background: transparent; }
       plus = el("input", { type: "number", min: 1, max: 10000, step: 1, inputmode: "numeric", "aria-label": "1時間あたり何円アップ" });
     const add = () => {
       const a = from.value, b = to.value || from.value, v = Math.round(num(plus.value));
-      if (!isDay(a)) { from.focus(); return; }
-      if (!isDay(b) || b < a) { to.focus(); return; }
+      if (!isDay(a)) { openTimeSheet(from); return; }
+      if (!isDay(b) || b < a) { openTimeSheet(to); return; }
       if (!(v > 0)) { plus.focus(); return; }
       saveJobs();
       const cur = jobList().find((x) => x.id === j.id);
@@ -58433,7 +58454,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     $("rt4RangeTitle").textContent = `「${oneLine(r.name)}」を、この期間の毎日にチェックします`;
     for (const [id, v] of [["rt4RangeFrom", addDays(todayKey, -6)], ["rt4RangeTo", addDays(todayKey, -1)]]) { $(id).value = v; $(id).max = todayKey; }
     dlg.showModal();
-    $("rt4RangeFrom").focus();
+    if (!appleTouch) $("rt4RangeFrom").focus(); // (on an iPhone its own calendar would come with it)
   }
   function rt4CheckRange(id, from, to) {
     const r = routines.get(id);
@@ -59405,7 +59426,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const go = () => {
       const name = [...$("rt6QuitName").value.trim()].slice(0, 40).join(""), from = $("rt6QuitFrom").value;
       if (!name) { $("rt6QuitName").focus(); return; }
-      if (!isDay(from) || from > todayKey) { $("rt6QuitFrom").focus(); return; }
+      if (!isDay(from) || from > todayKey) { openTimeSheet($("rt6QuitFrom")); return; }
       dlg.close();
       act(async () => {
         const id = await routines.add({ name, quit: from, createdAt: Date.now() });

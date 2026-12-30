@@ -139,7 +139,8 @@ async function everyKind(p, tag, skip) {
   // 日付へ移る: a press anywhere on the capsule lands on its date field; a day picked, that day's row lit
   const go = g.bs[0];
   await p.mouse.click(go.left + 20, go.top + go.h / 2); await wait(p, 300);
-  ok(await p.evaluate(() => document.activeElement?.id === "rec2Go"), "393: 「日付へ移る」のカレンダーの絵のあたりを押しても、日付の欄に届く");
+  ok(await p.evaluate(() => document.getElementById("timeDlg")?.open && document.getElementById("timeTitle").textContent === "日付へ移る"), "393: 「日付へ移る」のカレンダーの絵のあたりを押しても、日付のドラムロールが出る");
+  await p.keyboard.press("Escape"); await wait(p, 400);
   await p.keyboard.press("Escape"); await wait(p, 200);
   const lim = await p.evaluate(() => ({ min: document.getElementById("rec2Go").min, max: document.getElementById("rec2Go").max }));
   ok(lim.min === "2026-12-08" && lim.max === today, "393: 選べる日は、いちばん古い記録の日からきょうまで（前のとおり）", lim);

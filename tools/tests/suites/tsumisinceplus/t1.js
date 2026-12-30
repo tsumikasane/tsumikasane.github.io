@@ -68,6 +68,7 @@ async function device(b, size) {
   await p.fill("#h5SinceName", ""); await p.click(`${TILE} .h5-add-go`); await wait(p, 300);
   const f1 = await p.evaluate(() => document.activeElement?.id || "");
   await p.fill("#h5SinceName", "まだ先"); await p.fill("#h5SinceDate", "2026-12-20"); await p.click(`${TILE} .h5-add-go`); await wait(p, 400);
+  ok(await p.evaluate(() => !!document.getElementById("timeDlg")?.open), "4. a day to come: its day asked on the wheels"); await p.keyboard.press("Escape"); await wait(p, 400);
   t = await tileLook(p);
   ok(t && JSON.stringify(t.rows) === '["はじめた日","引っ越し","入学"]' && f1 === "h5SinceName", "4. no name, a day to come: not put in", { rows: t && t.rows, f1 });
 

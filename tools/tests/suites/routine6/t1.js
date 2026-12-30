@@ -122,7 +122,8 @@ async function putBack(p, kept) {
   ok((await quits()).map((x) => x.name).join() === "夜ふかし,おやつ" && (await q()).length === 2, "① (put back as it was kept: the page takes it up)", await q());
   await p.click(".rt6-add-tools button:has-text('やめる習慣を追加')"); await p.waitForTimeout(300);
   ok(await isOpen(p, "rt6QuitAsk"), "① also from under the form");
-  await p.fill("#rt6QuitFrom", "2026-12-01"); await p.fill("#rt6QuitName", "未来"); await p.click("#rt6QuitAsk .ask-go"); await p.waitForTimeout(200);
+  await p.fill("#rt6QuitFrom", "2026-12-01"); await p.fill("#rt6QuitName", "未来"); await p.click("#rt6QuitAsk .ask-go"); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => !!document.getElementById("timeDlg")?.open), "① a day to come: its day asked on the wheels"); await p.keyboard.press("Escape"); await p.waitForTimeout(400);
   ok(await isOpen(p, "rt6QuitAsk") && (await quits()).length === 2, "① not from a day to come");
   await p.click("#rt6QuitAsk .ask-keep"); await p.waitForTimeout(200);
 
