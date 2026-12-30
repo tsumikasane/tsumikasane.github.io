@@ -1,10 +1,14 @@
 // つみかさね service worker: keeps the app usable offline.
 // The page itself is fetched fresh whenever there is a connection, so an update shows up the next time the app opens
+// (on a line so weak that it doesn't come in a few seconds, the copy kept on the device opens instead: WAIT, WHOLE below)
 // (GitHub Pages lets a copy stand for 10 minutes, so the page is asked for with "no-cache": the server is checked every
 // time, and answers a cheap 304 when nothing changed); the manifest and icons are served from the cache once loaded.
 // Bump CACHE when the icons or the manifest change, so phones drop the old ones.
 const CACHE = "tsumikasane-v4"; // v4: the manifest's description as the app is now (v3: the 「日々のマス」 icon)
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
+// how long the app's page is waited for, with a copy on the device: for the server to answer, and for all of it to be here
+// (the user's call, 2026-12-30, 「28をお願い」; before, a weak line was waited for to the end, and the copy was for no line at all)
+const WAIT = 3000, WHOLE = 6000;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(CORE)).then(() => self.skipWaiting()));
@@ -26,25 +30,31 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin && url.hostname !== "www.gstatic.com") return;
 
-  // the page: network first, checked with the server past any copy the browser keeps; the last copy when offline.
+  // the page: network first, checked with the server past any copy the browser keeps; the last copy when offline, or when
+  // the page isn't here in time. One that comes late, or breaks off, is waited for behind the copy shown and kept for the
+  // next time the app opens. With no copy yet, it is waited for as long as it takes.
   // (A navigation request can't be copied with new options, so it is asked for again by its address; should that end in
   // a redirect, the plain request is sent instead, as a page may not be answered with a redirected response.)
   // Only the app's own page is kept as the app (another page of the site, such as privacy.html, is just itself: kept as
   // the app, it would open offline in the app's place)
   if (req.mode === "navigate") {
     const app = /\/(index\.html)?$/.test(url.pathname);
-    event.respondWith(
-      fetch(req.url, { cache: "no-cache", credentials: "same-origin" })
-        .then((res) => (res.redirected ? fetch(req) : res))
-        .then((res) => {
-          if (res.ok && app) {
-            const copy = res.clone();
-            caches.open(CACHE).then((cache) => cache.put("./index.html", copy));
-          }
-          return res;
-        })
-        .catch(() => (app ? caches.match("./index.html") : caches.match(req)))
-    );
+    let begun = false, kept = null;
+    const net = fetch(req.url, { cache: "no-cache", credentials: "same-origin" })
+      .then((res) => (res.redirected ? fetch(req) : res))
+      .then(async (res) => {
+        begun = true;
+        if (!res.ok || !app) return res;
+        const copy = res.clone();
+        await res.clone().arrayBuffer(); // (all of it here; broken off half-way, it counts as not come)
+        kept = caches.open(CACHE).then((cache) => cache.put("./index.html", copy)).catch(() => {});
+        return res;
+      });
+    event.waitUntil(net.then(() => kept, () => {}));
+    const late = new Promise((go) => { if (app) setTimeout(() => { if (begun) setTimeout(go, WHOLE - WAIT); else go(); }, WAIT); });
+    event.respondWith(Promise.race([net.catch(() => null), late])
+      .then((res) => res || caches.match(app ? "./index.html" : req))
+      .then((res) => res || net));
     return;
   }
 
