@@ -68,7 +68,7 @@ const STEP = "前に見たときから 1 段上がって、2 段になりまし�
   await p.click("#tsumiSettings"); await wait(p, 800);
   const g = await p.evaluate(() => ({ labels: [...document.querySelectorAll("#tsumiLookForm label.flabel")].map((x) => x.textContent),
     sw: !!document.getElementById("tsumiPraiseOn"), text: document.querySelector("dialog[open]")?.innerText || document.body.innerText }));
-  ok(JSON.stringify(g.labels) === JSON.stringify(LOOK) && !g.sw && !g.text.includes("つみねこのほめことば") && !g.text.includes("ほめことば"), "3. 見え方と音: no つみねこのほめことば; 模様・景色・空 kept", g.labels);
+  ok(JSON.stringify(g.labels) === JSON.stringify(LOOK) && !g.sw && !g.text.includes("つみねこのほめことば") && !g.text.includes("ほめことば"), "3. 見え方: no つみねこのほめことば; 模様・景色・空 kept", g.labels);
   await p.locator("#tsumiPattern").click({ force: true }); await wait(p, 400);
   const set = JSON.parse((await lsGet(p, "settings")) || "[]").find((x) => x.id === "tsumiLook");
   ok(set?.pattern === true && set.praise === true, "3. 模様 turned on: kept, and ほめことば's setting kept in the data as it was", set);

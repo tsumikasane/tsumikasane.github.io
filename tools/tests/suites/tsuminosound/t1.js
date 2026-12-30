@@ -50,7 +50,7 @@ const look = (p) => p.evaluate(() => {
   // 2. the gear: no 積んだときの音, nor its switch as 再生の音楽
   await p.click("#tsumiSettings"); await wait(p, 800);
   let s = await look(p);
-  ok(s.head === "見え方と音" && JSON.stringify(s.labels) === '["模様","高さで変わる景色","時間と季節の空"]' && !s.sound, "2. 見え方と音: 模様・景色・空, no 再生の音楽", { head: s.head, labels: s.labels, sound: s.sound });
+  ok(s.head === "見え方" && JSON.stringify(s.labels) === '["模様","高さで変わる景色","時間と季節の空"]' && !s.sound, "2. 見え方: 模様・景色・空, no 再生の音楽", { head: s.head, labels: s.labels, sound: s.sound });
   ok(!s.text.includes("積んだときの音") && !s.text.includes("再生の音楽"), "2. no 積んだときの音 nor 再生の音楽 in the gear");
   await p.locator("#tsumiLookForm").scrollIntoViewIfNeeded(); await wait(p, 300);
   await p.screenshot({ path: out + "/tsuminosound.png" });

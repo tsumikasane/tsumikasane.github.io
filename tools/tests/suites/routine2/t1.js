@@ -56,6 +56,7 @@ async function putBack(p, kept) {
   await row(p, "r1").locator(".check").click({ button: "right" }); await p.waitForTimeout(300);
   await p.click("#rt6MenuGroup .ask-btn:has-text('やった時刻を直す')"); await p.waitForTimeout(300);
   ok(await shown(p, "#rt2AtAsk") && (await p.inputValue("#rt2AtInput")) === "07:30" && (await txt(p, "#rt2AtTitle")).includes("「ストレッチ」をやった時刻"), "① the time asked", await txt(p, "#rt2AtTitle"));
+  ok(await shown(p, "#timeDlg"), "① on the wheels at once"); await p.keyboard.press("Escape"); await p.waitForTimeout(400);
   await p.fill("#rt2AtInput", "09:00"); await p.click("#rt2AtSave"); await p.waitForTimeout(200);
   ok(await shown(p, "#rt2AtAsk") && (await txt(p, "#rt2AtTitle")).includes("まだ来ていない時刻"), "① not one still to come", await txt(p, "#rt2AtTitle"));
   await p.fill("#rt2AtInput", "07:05"); await p.click("#rt2AtSave"); await p.waitForTimeout(300);

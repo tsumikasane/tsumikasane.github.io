@@ -44,7 +44,7 @@ const gear = (p) => p.evaluate(() => {
   await p.click("#tsumiSettings"); await p.waitForTimeout(800);
   const g = await gear(p);
   ok(!g.ids.length && !g.text, "4. the gear: no 記念日, 名前, 日付, 登録する, nor the one put in", g);
-  ok(g.next === "tsumiLookHead" && g.gap === g.ref, "5. 見え方と音 right under スタンプカード, as far as スタンプカード under 30日チャレンジ", g);
+  ok(g.next === "tsumiLookHead" && g.gap === g.ref, "5. 見え方 right under スタンプカード, as far as スタンプカード under 30日チャレンジ", g);
   await p.click("#sheetDone"); await p.waitForTimeout(600);
   await p.locator("button", { hasText: "その日をまとめて見る" }).first().click(); await p.waitForTimeout(1000);
   const note = await p.evaluate(() => document.getElementById("recDayNote")?.innerText ?? null);

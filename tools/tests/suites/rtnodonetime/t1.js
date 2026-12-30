@@ -47,6 +47,7 @@ const data = { routines: [{ id: "r1", name: "読書", createdAt: Date.parse("202
   ok(await isOpen(p, "rt6Menu") && (await p.locator("#rt6MenuGroup .ask-btn", { hasText: "やった時刻を直す" }).count()) === 1, "3. the row's menu: やった時刻を直す there");
   await p.click("#rt6MenuGroup .ask-btn:has-text('やった時刻を直す')"); await p.waitForTimeout(300);
   ok(await isOpen(p, "rt2AtAsk") && (await p.inputValue("#rt2AtInput")) === "07:14", "3. its time asked", await p.inputValue("#rt2AtInput").catch(() => null));
+  ok(await isOpen(p, "timeDlg"), "3. on the wheels at once"); await p.keyboard.press("Escape"); await p.waitForTimeout(400);
   await p.fill("#rt2AtInput", "07:10"); await p.click("#rt2AtSave"); await p.waitForTimeout(500);
   r1 = await rowText(p, "r1");
   ok(!(await isOpen(p, "rt2AtAsk")) && (await day(p)).at?.r1 === T("07:10") && !TIME.test(r1), "3. put right as 7:10, kept, not shown", { at: (await day(p)).at, r1 });

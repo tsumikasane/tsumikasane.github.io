@@ -47,7 +47,7 @@ const flip = async (p, id) => { await p.locator("#" + id).click({ force: true })
   ok(st0.scene === "ground" && st0.time === "day" && st0.season === "snow", "0. 景色 and 空 behind the stairs (地面; 昼・雪)", st0);
   await p.click("#tsumiSettings"); await p.waitForTimeout(800);
   let s = await look(p);
-  ok(s.head === "見え方と音" && JSON.stringify(s.labels) === '["模様","高さで変わる景色","時間と季節の空"]' && JSON.stringify(s.on) === '{"pattern":false,"scene":true,"sky":true}', "1a. 見え方と音 and its three switches (as at first) still there", { head: s.head, labels: s.labels, on: s.on });
+  ok(s.head === "見え方" && JSON.stringify(s.labels) === '["模様","高さで変わる景色","時間と季節の空"]' && JSON.stringify(s.on) === '{"pattern":false,"scene":true,"sky":true}', "1a. 見え方 and its three switches (as at first) still there", { head: s.head, labels: s.labels, on: s.on });
   ok(GONE.every((w) => !s.text.includes(w)), "1b. none of the four lines of words", GONE.filter((w) => s.text.includes(w)));
   ok(s.next && s.next.startsWith("H3:") && s.gapLook >= 0 && s.ref && s.gapLook === s.ref.gap, "1c. the next head as far under it as under another card", { next: s.next, gapLook: s.gapLook, ref: s.ref });
   await p.locator("#tsumiLookForm").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);

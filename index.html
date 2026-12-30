@@ -4941,7 +4941,7 @@ li.cal4-cx .text { color: var(--muted); text-decoration: line-through; }
 .bd2-sleep-name .icon { flex: none; color: var(--muted); }
 .bd2-sleep-pill { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 5.4em; min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--fill); color: var(--fg); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
 .bd2-sleep-pill.none { color: var(--muted); font-variant-numeric: normal; }  /* (--:-- close together, not spaced out as figures are) */
-.bd2-sleep-pill:has(input:focus) { color: var(--accent); }
+.bd2-sleep-pill:has(input:focus, input.picking) { color: var(--accent); }
 .bd2-sleep-pill:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 .bd2-sleep-pill:active { background: var(--fill-press); }
 /* (its field over it, a 44px reach, unseen; 16px so the iPhone doesn't zoom in on it) */
@@ -5206,7 +5206,7 @@ dialog.ask::backdrop { background: rgba(0, 0, 0, .2); }
 }
 .sheet-head::before { content: ""; position: absolute; top: 6px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: color-mix(in srgb, var(--muted) 55%, transparent); }
 .sheet-title { grid-column: 2; margin: 0; font-size: var(--t-body); line-height: 1.3; font-weight: 600; text-align: center; overflow-wrap: anywhere; }
-.sheet-title:focus-visible { outline: none !important; }  /* focused as the sheet opens, so screen readers start here; not a control */
+.sheet-title:focus-visible, .ask-msg:focus-visible { outline: none !important; }  /* focused as the sheet opens, so screen readers start here; not a control */
 .sheet-btn { grid-row: 1; min-height: 44px; padding: 0 8px; background: transparent; border: 0; color: var(--accent); line-height: 1.2; white-space: nowrap; cursor: pointer; }  /* kept whole: the title gives way */
 .sheet-btn.start { grid-column: 1; justify-self: start; }
 .sheet-btn.end { grid-column: 3; justify-self: end; font-weight: 600; }
@@ -9243,8 +9243,9 @@ dialog.ob-tour::backdrop { background: transparent; }
         <!-- ⑨ つみねこの着せかえ: taken out at the user's call, 2026-11-21 (what it wears by the season and its count stays) -->
         <!-- 模様 (the user's call). 積んだときの音, a soft knock as blocks land: taken out at the user's call (2026-12-02,
              tools/REMOVED.md); its switch, left for 再生に音楽 as 再生の音楽, taken out too (2026-12-29, 「4、5、6をお願い」, tools/REMOVED.md):
-             no replay was left for it to sound in since 2026-12-20. This device's setting, "tsumiSound", is left, unread -->
-        <h3 class="group-head" id="tsumiLookHead">見え方と音</h3>
+             no replay was left for it to sound in since 2026-12-20. This device's setting, "tsumiSound", is left, unread.
+             The heading: 見え方と音 till 2026-12-30 (the user's call, 「29、30、31をお願い」), no sound left under it -->
+        <h3 class="group-head" id="tsumiLookHead">見え方</h3>
         <form class="add" id="tsumiLookForm" autocomplete="off" onsubmit="return false">
           <label class="flabel" for="tsumiPattern">模様</label>
           <div class="ffield"><input type="checkbox" id="tsumiPattern" class="switch" role="switch"></div>
@@ -18490,6 +18491,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const out = [], to = addDays(todayKey, PUSH_AHEAD + 15); // a 2週間前 of a plan 54 days on comes within the 40
     // (目標の期限の通知, a goal's 期限 a week before and the day before at 9:00: taken out at the user's call, 2026-12-17,
     // tools/REMOVED.md; the 期限 themselves stay)
+    out.push(...recStartAlarms(now)); // (始める日の朝, 2026-12-30)
     out.push(...recRemindAlarms(now)); // 毎日の記録のお知らせ (the user's call, 2026-11-23: 積み忘れ's and the four pages' own in one)
     // ⑥ ルーティーンのお知らせ (the user's call): each day at the time set, but today's not once its items are all done or it
     // is お休み (sent again then, pushSig); today's says what is left. Pressed, ルーティーン
@@ -18586,7 +18588,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // what the alarms are made from, short: when it changes (or the day turns, or half a day has gone by) they go again
   function pushSig() {
     const parts = [todayKey];
-    parts.push(...recStartParts()); // (始める日: none for the days before it)
+    parts.push(...recStartParts()); // (始める日: none for the days before it, and its own on the day's morning)
     parts.push(...recRemindParts()); // (毎日の記録のお知らせ: today's says what is still to be recorded; お休みの日)
     const rr = rtRemind(); // (ルーティーン's: today's goes once all are done or it is お休み, and says what is left)
     if (rr.on) parts.push(["rtRemind", rr.at, rtRest(todayKey), rtItemsOn(todayKey).filter((r) => !rtDoneOn(r, todayKey)).map((r) => r.name), routineDays.items.filter((x) => x.rest && x.date > todayKey).map((x) => x.date)]); // (その3 ② お休みの予定)
@@ -19065,17 +19067,131 @@ dialog.ob-tour::backdrop { background: transparent; }
     return { box: el("div", { class: "wheel day", role: "group", "aria-label": label }, el("div", { class: "wheel-band" }), months, days),
       place: () => { months.place(); days.place(); }, now: () => { months.stop(); days.stop(); return day; } };
   }
-  function drawWheels(f, p, k) {
-    const v = $(f + k).value || $(f + "Time").value || nextHour(), [h0, m0] = v.split(":").map(Number);
-    const mins = [...new Set([...Array.from({ length: 12 }, (_, i) => i * 5), m0])].sort((a, b) => a - b);
+  // a time on two wheels: the hours, and the minutes every so many (step) with its own between them. onTake("HH:MM") as one
+  // comes to rest on another; box the two in their band, place() once laid out, now() the time in the band (one still
+  // turning stopped there)
+  function timeWheels({ at: v, step = 5, label, idBase, onTake }) {
+    const [h0, m0] = v.split(":").map(Number);
+    const mins = [...new Set([...Array.from({ length: 60 / step }, (_, i) => i * step), m0])].sort((a, b) => a - b);
     const lists = [Array.from({ length: 24 }, (_, i) => i), mins], at = [h0, mins.indexOf(m0)];
-    const write = () => putWhen(f, k, `${pad(lists[0][at[0]])}:${pad(lists[1][at[1]])}`);
-    const cols = lists.map((items, c) => wheelCol(items, at[c], { label: `${WHEN_NAMES[k]}の${c ? "分" : "時"}`, idBase: `${f}${k}${c}`, show: c ? pad : String,
-      onTake: (j) => { at[c] = j; write(); } }));
-    p.replaceChildren(el("div", { class: "wheel time", role: "group", "aria-label": WHEN_NAMES[k] },
-      el("div", { class: "wheel-band" }), cols[0], el("span", { class: "wheel-sep", "aria-hidden": "true" }, ":"), cols[1]));
-    for (const col of cols) col.place(); // laid out by now (the box is shown), so each stops on its row
+    const say = () => `${pad(lists[0][at[0]])}:${pad(lists[1][at[1]])}`;
+    const cols = lists.map((items, c) => wheelCol(items, at[c], { label: `${label}の${c ? "分" : "時"}`, idBase: `${idBase}${c}`, show: c ? pad : String,
+      onTake: (j) => { at[c] = j; onTake?.(say()); } }));
+    return { box: el("div", { class: "wheel time", role: "group", "aria-label": label },
+      el("div", { class: "wheel-band" }), cols[0], el("span", { class: "wheel-sep", "aria-hidden": "true" }, ":"), cols[1]),
+    place: () => { for (const col of cols) col.place(); }, now: () => { for (const col of cols) col.stop(); return say(); } };
   }
+  function drawWheels(f, p, k) {
+    const w = timeWheels({ at: $(f + k).value || $(f + "Time").value || nextHour(), label: WHEN_NAMES[k], idBase: f + k, onTake: (v) => putWhen(f, k, v) });
+    p.replaceChildren(w.box);
+    w.place(); // laid out by now (the box is shown), so each stops on its row
+  }
+  // ---------- a time field pressed: the same two wheels, in a sheet of their own over what it is in (the user's call,
+  // 2026-12-30, 「29、30、31をお願い」; the iPhone's own wheels before) ----------
+  // Every input of type time, wherever it is: the press is taken before the field gets it, so the phone's own don't come;
+  // its label pressed too. 完了 puts the time in the band in the field, as if picked there (input and change); the sheet put
+  // away (pulled down, a tap above it, Esc) leaves it as it was. お知らせ and the like go every 5 minutes; those of what was
+  // done, of the classes, the shifts and 終電 every minute, as they were (TIME_FINE). One that may be left empty has 消す on
+  // the left once it has a time (TIME_OPT: the iPhone's リセット did it). Reached by the keyboard, a field is typed in as before
+  const TIME_FIELD = 'input[type="time"]';
+  const TIME_FINE = '#mealAt, #reAt, #reStart, #reEnd, #bd2Bed, #bd2Wake, #rt2AtInput, [id^="ttP"], [data-f="lastTrain"]';
+  const TIME_OPT = '#mealAt, #reAt, #bd2Bed, #bd2Wake, #rtiBy, [data-f="lastTrain"], [data-f="bandFrom"], [data-f="bandTo"]';
+  let timeSheet = null; // { f: the field, name, wheels }
+  // its name, over the wheels: the field's own, else its label's (任意 left out)
+  function timeName(f) {
+    const l = f.labels?.[0], own = f.getAttribute("aria-label");
+    if (own || !l) return own || "時刻";
+    return [...l.childNodes].filter((n) => !(n instanceof Element && n.matches(".opt, input"))).map((n) => n.textContent).join("").trim() || "時刻";
+  }
+  // the field as it is now: drawn anew while the wheels were open, the one in its place
+  const timeLive = (f) => (f.isConnected ? f : f.id ? document.getElementById(f.id) : [...document.querySelectorAll(TIME_FIELD)].find((x) => !x.id && x.getAttribute("aria-label") === f.getAttribute("aria-label")));
+  function timeDlg() {
+    let dlg = $("timeDlg");
+    if (dlg) return dlg;
+    const head = el("div", { class: "sheet-head" },
+      el("button", { type: "button", class: "sheet-btn start", id: "timeClear", onclick: () => timePut("") }, "消す"),
+      el("h2", { class: "sheet-title", id: "timeTitle", tabindex: -1, autofocus: true }),
+      el("button", { type: "button", class: "sheet-btn end", id: "timeDone", onclick: () => { if (timeSheet) timePut(timeSheet.wheels.now()); } }, "完了"));
+    dlg = el("dialog", { class: "sheet compact", id: "timeDlg", "aria-labelledby": "timeTitle" }, head,
+      el("div", { class: "sheet-body" }, el("div", { class: "card mp-wheels", id: "timeWheels" })));
+    dlg.addEventListener("click", (ev) => { if (ev.target === dlg) timeShut(); });
+    dlg.addEventListener("cancel", (ev) => { ev.preventDefault(); timeShut(); });
+    dlg.addEventListener("close", () => { timeSheet = null; for (const f of document.querySelectorAll("input.picking")) f.classList.remove("picking"); dlg.style.transform = ""; $("timeWheels").replaceChildren(); });
+    // iPhone: its bar pulled down puts it away, as the sheets' does
+    let pull = null;
+    head.addEventListener("pointerdown", (ev) => {
+      if (wideScreen.matches || ev.button !== 0 || ev.target.closest("button")) return;
+      pull = { y: ev.clientY, t: ev.timeStamp, dy: 0 };
+      head.setPointerCapture(ev.pointerId);
+    });
+    head.addEventListener("pointermove", (ev) => {
+      if (!pull) return;
+      pull.dy = Math.max(0, ev.clientY - pull.y);
+      dlg.style.transform = pull.dy ? `translateY(${pull.dy}px)` : "";
+    });
+    const end = (ev) => {
+      if (!pull) return;
+      const { dy, t } = pull;
+      pull = null;
+      if (dy > dlg.offsetHeight / 4 || (dy > 24 && dy / Math.max(1, ev.timeStamp - t) > .6)) { timeShut(); return; }
+      dlg.style.transform = "";
+      if (dy && !reduceMotion.matches) dlg.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 200, easing: "ease-out" });
+    };
+    head.addEventListener("pointerup", end);
+    head.addEventListener("pointercancel", end);
+    document.body.append(dlg);
+    return dlg;
+  }
+  function openTimeSheet(field) {
+    if (timeSheet) return;
+    // the field being typed in is left first (the keyboard goes down, and doesn't come up again after); what that saves may
+    // draw the time's anew
+    if (document.activeElement !== document.body) document.activeElement?.blur?.();
+    const f = timeLive(field);
+    if (!f || f.disabled || f.readOnly) return;
+    const dlg = timeDlg(), name = timeName(f), step = f.matches(TIME_FINE) ? 1 : 5, had = /^\d\d:\d\d/.test(f.value) ? f.value.slice(0, 5) : "", now = new Date();
+    const wheels = timeWheels({ at: had || `${pad(now.getHours())}:${pad(now.getMinutes() - now.getMinutes() % step)}`, step, label: name, idBase: "timeW" });
+    timeSheet = { f, wheels };
+    f.classList.add("picking"); // (the field the wheels are for: 睡眠's capsule in the tint)
+    $("timeTitle").textContent = name;
+    $("timeClear").hidden = !had || !f.matches(TIME_OPT);
+    $("timeWheels").replaceChildren(wheels.box);
+    dlg.showModal();
+    wheels.place(); // laid out by now, so each stops on its row
+    if (!reduceMotion.matches) dlg.animate(wideScreen.matches
+      ? [{ opacity: 0, transform: "scale(.96)" }, { opacity: 1, transform: "none" }]
+      : [{ transform: "translateY(100%)" }, { transform: "none" }], { duration: 320, easing: "cubic-bezier(.25, .9, .3, 1)" });
+  }
+  // put away: it slides back down first
+  function timeShut() {
+    const dlg = $("timeDlg");
+    if (!dlg?.open || !timeSheet) return;
+    timeSheet = null;
+    if (reduceMotion.matches) { dlg.close(); return; }
+    const opts = { duration: 220, easing: "cubic-bezier(.4, 0, 1, 1)", fill: "forwards" }, anims = [];
+    try { anims.push(dlg.animate([{ opacity: 1 }, { opacity: 0 }], { ...opts, pseudoElement: "::backdrop" })); } catch {}
+    const away = dlg.animate([{ transform: dlg.style.transform || "none" }, wideScreen.matches ? { opacity: 0, transform: "scale(.96)" } : { transform: "translateY(100%)" }], opts);
+    anims.push(away);
+    away.onfinish = away.oncancel = () => { away.onfinish = away.oncancel = null; dlg.close(); for (const a of anims) a.cancel(); };
+  }
+  // the time (or "", 消す) in the field, as picked there
+  function timePut(v) {
+    const f = timeSheet && timeLive(timeSheet.f);
+    timeShut();
+    if (!f || f.value === v) return;
+    f.value = v;
+    f.dispatchEvent(new Event("input", { bubbles: true }));
+    f.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  const timePressed = (t) => (!(t instanceof Element) ? null : t.matches(TIME_FIELD) ? t : t.closest("label")?.control?.matches(TIME_FIELD) && !t.closest("button, a, input, select, textarea") ? t.closest("label").control : null);
+  for (const type of ["mousedown", "click"]) document.addEventListener(type, (ev) => {
+    const f = timePressed(ev.target);
+    if (!f) return;
+    ev.preventDefault(); // (the field not focused, its own wheels not opened)
+    if (type === "click" && !f.disabled) openTimeSheet(f);
+  }, true);
+  // (iPhone) the keyboard's ⌃ and ⌄, field to field, go past them, or the phone's own wheels would come
+  if (appleTouch) document.addEventListener("focusin", (ev) => { if (isTextField(ev.target) && !ev.target.matches(TIME_FIELD)) for (const f of document.querySelectorAll(TIME_FIELD + ":not([tabindex])")) f.tabIndex = -1; });
   buildWhen("plan"); buildWhen("ed");
   // what a form adds to a plan: its last day, its end time and its repeat, each only when it says something
   function planExtras(f, date, time) {
@@ -24253,6 +24369,22 @@ dialog.ob-tour::backdrop { background: transparent; }
     const on = recStartKinds().map(([k]) => [k, recStartDay(k)]).filter(([, d]) => d);
     return on.length ? [["recStart", on]] : [];
   }
+  // the day's morning, 7:00: きょうから始まります, with the names of those begun on it, in one (the user's call, 2026-12-30,
+  // 「29、30、31をお願い」; none came before. A goal's own at 9:00, as it was: goalSevenAlarms); pressed, the page of the one,
+  // or きょうの記録 for two or more. One put off again on the day itself is left out of it
+  function recStartAlarms(now) {
+    const by = new Map(), out = [];
+    for (const [k] of recStartKinds()) {
+      const d = recStartDay(k) || (recStartSpans(k).some((s) => s.on === todayKey) ? todayKey : null);
+      if (d) by.set(d, [...(by.get(d) || []), k]);
+    }
+    for (const [d, ks] of by) {
+      const p = parseYmd(d), at = new Date(p.getFullYear(), p.getMonth(), p.getDate(), 7, 0).getTime();
+      if (at <= now + 5000 || at > now + PUSH_AHEAD * 864e5) continue;
+      out.push({ at, title: "きょうから始まります", body: ks.map(recStartName).join("・"), tag: `rec-start:${d}`, url: ks.length > 1 ? "./#tsumi:recs" : "./#" + (REC_PAGES[ks[0]] || ks[0]) });
+    }
+    return out;
+  }
   // each kind: its name, the gear it is set in, the setting's heading
   function recStartKinds() {
     return [["journal", "日記", "journal"], ["weight", "からだ", "weight", "からだを始める日"], ["sleep", "睡眠", "sleep"], ["meal", "食事", "meal"], ["workout", "運動", "workout"],
@@ -25737,7 +25869,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月30日 18:33"; // 3244e74d (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月30日 20:09"; // c7c3b85c (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -37981,7 +38113,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (!cell?.t?.trim() || !isDay(d)) return;
     const tIn = el("input", { type: "time", class: "m-cnt-in", "aria-label": "始める時刻", step: 300 });
     const go = (t) => { closeMenu(); addCellPlan(k, d, t); };
-    setChildren(menu, el("form", { class: "m-menu-cnt", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); if (isHm(tIn.value)) go(tIn.value); else tIn.focus(); } },
+    setChildren(menu, el("form", { class: "m-menu-cnt", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); if (isHm(tIn.value)) go(tIn.value); else openTimeSheet(tIn); } },
       el("p", { class: "m-menu-head" }, `${fmtMDW(d)}の何時から？（1時間）`),
       el("div", { class: "m-cnt-units" }, ["07:00", "12:00", "19:00", "21:00"].map((t) => el("button", { type: "button", class: "chip-btn", onclick: () => go(t) }, t.replace(/^0/, "")))),
       el("div", { class: "m-cnt-row" }, el("label", {}, el("span", {}, "時刻を選ぶ"), tIn), el("span", { class: "m-cnt-acts" }, el("button", { type: "submit", class: "btn sm" }, "入れる")))),
@@ -40510,7 +40642,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (!cell?.t?.trim() || !ds.length) return;
     const tIn = el("input", { type: "time", class: "m-cnt-in", "aria-label": "始める時刻", step: 300 });
     const go = (t) => { closeMenu(); addWeeklyPlan(k, t); };
-    setChildren(menu, el("form", { class: "m-menu-cnt", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); if (isHm(tIn.value)) go(tIn.value); else tIn.focus(); } },
+    setChildren(menu, el("form", { class: "m-menu-cnt", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); if (isHm(tIn.value)) go(tIn.value); else openTimeSheet(tIn); } },
       el("p", { class: "m-menu-head" }, `毎週${wdWords(ds)}${ds.length === 7 ? "" : "曜日"}の何時から？`),
       el("div", { class: "m-cnt-units" }, ["07:00", "12:00", "19:00", "21:00"].map((t) => el("button", { type: "button", class: "chip-btn", onclick: () => go(t) }, t.replace(/^0/, "")))),
       el("div", { class: "m-cnt-row" }, el("label", {}, el("span", {}, "時刻を選ぶ"), tIn), el("span", { class: "m-cnt-acts" }, el("button", { type: "submit", class: "btn sm" }, "入れる")))));
@@ -42386,9 +42518,8 @@ dialog.ob-tour::backdrop { background: transparent; }
       const save = () => { const y = bd2Day(d), b = isHm(bed.value) ? bed.value : undefined, w = isHm(wake.value) ? wake.value : undefined; if (b !== y?.bed || w !== y?.wake) bd2PutDay(d, { bed: b, wake: w }); };
       bed.addEventListener("change", save); wake.addEventListener("change", save);
       // (the user's call, 2026-12-03: tidied, as a plan's 開始 and 終了 in the calendar) a row each, its mark and word, and
-      // its time a grey capsule with the field over it, unseen: pressed, the time's own picker (as the field opened it before)
+      // its time a grey capsule with the field over it, unseen: pressed, the wheels of a time field (openTimeSheet, 2026-12-30)
       const pill = (f) => {
-        f.addEventListener("click", () => { try { f.showPicker?.(); } catch {} });
         f.addEventListener("input", () => bd2SleepPills(box));
         return el("label", { class: "bd2-sleep-pill" }, el("span", { class: "bd2-sleep-t", "aria-hidden": "true" }), f);
       };
@@ -57411,7 +57542,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (dlg) return dlg;
     dlg = el("dialog", { class: "ask", id: "rt2AtAsk", "aria-labelledby": "rt2AtTitle" },
       el("div", { class: "ask-group" },
-        el("p", { class: "ask-msg", id: "rt2AtTitle" }),
+        el("p", { class: "ask-msg", id: "rt2AtTitle", tabindex: -1, autofocus: true }),
         el("div", { class: "ask-field" },
           el("input", { type: "time", id: "rt2AtInput", "aria-labelledby": "rt2AtTitle", onkeydown: (ev) => { if (ev.key === "Enter") { ev.preventDefault(); saveRt2At(); } } }),
           el("button", { type: "button", class: "ask-go", id: "rt2AtSave", onclick: () => saveRt2At() }, "直す"))),
@@ -57429,14 +57560,14 @@ dialog.ob-tour::backdrop { background: transparent; }
     $("rt2AtTitle").textContent = `「${oneLine(r.name)}」をやった時刻（${rtDayName(d)}）`;
     $("rt2AtInput").value = `${pad(x.getHours())}:${pad(x.getMinutes())}`;
     dlg.showModal();
-    $("rt2AtInput").focus();
+    openTimeSheet($("rt2AtInput"));
   }
   function saveRt2At() {
     const f = rt2AtFor, v = $("rt2AtInput").value, day = f && routineDays.get(f.d), r = f && routines.get(f.id);
     if (!f || !day || !r || !rt2At(r, f.d)) { $("rt2AtAsk").close(); return; }
-    if (!/^\d\d:\d\d$/.test(v)) { $("rt2AtInput").focus(); return; }
+    if (!/^\d\d:\d\d$/.test(v)) { openTimeSheet($("rt2AtInput")); return; }
     const p = parseYmd(f.d), t = new Date(p.getFullYear(), p.getMonth(), p.getDate(), Number(v.slice(0, 2)), Number(v.slice(3))).getTime();
-    if (t > Date.now()) { $("rt2AtTitle").textContent = "まだ来ていない時刻にはできません"; $("rt2AtInput").focus(); return; }
+    if (t > Date.now()) { $("rt2AtTitle").textContent = "まだ来ていない時刻にはできません"; return; }
     const was = { ...(day.at || {}) };
     $("rt2AtAsk").close();
     if (rt2Hm(was[f.id]) === rt2Hm(t)) return;

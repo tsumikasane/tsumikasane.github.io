@@ -64,7 +64,7 @@ async function device(b, o = {}, data = { weights: D.weights(), bodyDays: D.body
   await p.locator(".bd2-sleep-pill").first().click(); await wait(p, 300);
   const accent = await rgb(p, "--accent");
   s = await look(p);
-  ok((await p.evaluate(() => document.activeElement?.id)) === "bd2Bed" && s.lines[0].color === accent && s.lines[1].color !== accent, "2. the capsule pressed: its field taken up, the capsule in the tint", { active: await p.evaluate(() => document.activeElement?.id), color: s.lines[0].color, accent });
+  ok(await p.evaluate(() => document.getElementById("timeDlg")?.open && document.getElementById("timeTitle").textContent === "寝た時刻") && s.lines[0].color === accent && s.lines[1].color !== accent, "2. the capsule pressed: its time on the wheels, the capsule in the tint", { active: await p.evaluate(() => document.activeElement?.id), color: s.lines[0].color, accent });
   await p.keyboard.press("Escape"); await p.evaluate(() => document.activeElement?.blur()); await wait(p, 200);
   // 3. a time changed: kept, in its capsule, the length with it
   await setTime(p, "#bd2Bed", "23:00");
