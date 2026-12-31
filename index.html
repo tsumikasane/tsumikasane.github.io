@@ -11756,6 +11756,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   const yrOpen = new Map(); // (この1年: the month opened large in each year's calendar, yrMonth)
   function setTab(key) {
     const from = tab;
+    if (laterDraws.size) laterNow(); // (a page that was waiting to be drawn is, before it shows)
     if (homeSix && from === "home" && key !== "home") h6KeepScroll(); // (きょう その6 ⑨ 見ていたところ)
     if (tab === "tsumi" && key !== "tsumi" && parentOf(key) === "tsumi") tsKeepBack(); // (記録's lists and the rest under つみかさね: back to the place on the page)
     if (tab === "journal" && key !== "journal") flushJournal();
@@ -25911,7 +25912,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月30日 21:31"; // 42884224 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月31日 12:57"; // 0fa44a72 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -26735,6 +26736,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     try { d = JSON.parse(localStorage.getItem(DRAFT_KEY)); } catch {}
     const since = num(d?.since || d?.at), fresh = Date.now() - since < DRAFT_FRESH * 864e5;
     if (!d || !(d.forms || d.edit) || !(Date.now() - since < DRAFT_DAYS * 864e5)) return;
+    laterNow();
     const ids = Object.keys(d.forms || {}).filter((id) => DRAFT_FORMS[id] && $(id));
     const edited = !!d.edit && reopenEdit(d.edit);
     if (!ids.length && !edited) return;
@@ -50254,12 +50256,13 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   // a newer version of the app out: when its page at the server last changed, if that is after this one did (a browser that
   // can't tell when this one did says now, and then none is newer); not one it was loaded again for within the 10 minutes a
-  // server on the way may go on giving the old one. Loaded again it shows the same page and days; so not on a page the app
+  // server on the way may go on giving the old one, nor one within half a minute of it (the page may have come from app.html,
+  // put out with index.html but not in the same second). Loaded again it shows the same page and days; so not on a page the app
   // doesn't open at (記録's lists and the rest under つみかさね), nor with something typed
   async function ptrNewer() {
     try {
       const r = await fetch(location.pathname, { method: "HEAD", cache: "no-store" }), at = (r.ok && r.headers.get("last-modified")) || "";
-      return Date.parse(at) > Date.parse(document.lastModified) + 1000 && !(ptrGot?.for === at && Date.now() - ptrGot.now < 600000) ? at : "";
+      return Date.parse(at) > Date.parse(document.lastModified) + 30000 && !(ptrGot?.for === at && Date.now() - ptrGot.now < 600000) ? at : "";
     } catch { return ""; }
   }
   const ptrCanLoad = () => !SUBPAGES.some((p) => p.key === tab && p.parent === "tsumi") && !ptrTyping(true);
@@ -62082,10 +62085,39 @@ dialog.ob-tour::backdrop { background: transparent; }
   function skWxWeek(h = 44) { return skBox("ul", "list card wx5-long", skEach(WX_DAYS, () => el("li", { style: `min-height:${h}px` }, skBit("wx-d", 4), skSq(20), skBit("wx-w", 2.2), skBit("wx-hl", 4.2), skBit("wx-p", 1.9)))); }
   function skWxPlaces(l) { return skBox("ul", "list card wx3-places", l.map((p) => el("li", {}, el("div", { class: "wx3-place" }, skBit("wx3-pn", Math.min(9, p.name.length)), skSq(20), skBit("wx3-now", 1.5), skBit("wx-hl", 4.2), skBit("wx-p", 1.9))))); }
 
+  // ---------- the pages not showing, drawn a moment later ----------
+  // Every change to the records draws all the pages anew, and so does each part of the app's start (the page itself, who is
+  // signed in, what came from the other devices): the longer the records, the longer each took, most of it for pages nobody
+  // was looking at (the user's call, 2026-12-31: 「てかなんかアプリの立ち上げ重くない？調べて修正して」). So the heavy ones not
+  // showing wait till the page showing is on the screen, and are then drawn one at a time, once however often they were
+  // asked for meanwhile. Whatever needs them sooner has them drawn first: a page opened (setTab), a button pressed, a
+  // draft put back
+  const laterDraws = new Map();
+  let laterTimer = 0;
+  function drawLater(fn) { laterDraws.set(fn.name, fn); laterTimer ||= setTimeout(laterStep, 30); }
+  function laterStep() {
+    laterTimer = 0;
+    const next = laterDraws.values().next().value;
+    if (!next) return;
+    laterDraws.delete(next.name);
+    draw(next);
+    if (laterDraws.size) laterTimer ||= setTimeout(laterStep, 0);
+  }
+  function laterNow() {
+    clearTimeout(laterTimer); laterTimer = 0;
+    const all = [...laterDraws.values()];
+    laterDraws.clear();
+    for (const fn of all) draw(fn);
+  }
+  for (const kind of ["click", "change", "keydown"]) document.addEventListener(kind, () => { if (laterDraws.size) laterNow(); }, true);
+  const canWait = (fn) => (fn === renderMeals || fn === renderWorkouts || fn === renderWeight ? tab !== "diet" : fn === renderStudy ? tab !== "study"
+    : fn === renderMoney ? tab !== "money" : fn === renderGoals ? tab !== "goal" : fn === renderCalendar ? tab !== "calendar"
+    : fn === renderRecSettings ? tab !== "tsumi" && !document.querySelector("dialog[open]") : false);
+
   // ---------- boot ----------
   function renderAll() {
     tsumiTallied = null; tsumiStale = true; tsumiGen++; rtIdx = null; // つみかさね's tally counted afresh, records read in from another tab too (the user's call: きょう's tile stayed behind)
-    for (const fn of [renderDateNavs, renderHome, renderTodos, renderJournal, renderMeals, renderWorkouts, renderRunLevel, renderStudy, renderRoutine, renderWeight, renderMoney, renderGoals, renderCalendar, renderLabels, renderTileList, renderBackup, renderRecSettings, renderTrashRow, renderCopyRow, renderSyncRow, renderEmptyHint, renderSummary, renderRecStarts, tsTilesRender, renderTsumi, noteTsumiStep, paintChart, renderPushStates]) draw(fn); // (tsTilesRender: きょう's 4 tiles on つみかさね's page, 2026-11-26)
+    for (const fn of [renderDateNavs, renderHome, renderTodos, renderJournal, renderMeals, renderWorkouts, renderRunLevel, renderStudy, renderRoutine, renderWeight, renderMoney, renderGoals, renderCalendar, renderLabels, renderTileList, renderBackup, renderRecSettings, renderTrashRow, renderCopyRow, renderSyncRow, renderEmptyHint, renderSummary, renderRecStarts, tsTilesRender, renderTsumi, noteTsumiStep, paintChart, renderPushStates]) { if (canWait(fn)) drawLater(fn); else { laterDraws.delete(fn.name); draw(fn); } } // (tsTilesRender: きょう's 4 tiles on つみかさね's page, 2026-11-26)
     pushSoon(); // the plans' 通知アラーム to the server, should they have changed
     syncTsumiBadge(); // (アイコンのしるし)
     if (tab === "reclist") draw(renderRecList);
@@ -62169,7 +62201,17 @@ dialog.ob-tour::backdrop { background: transparent; }
   // installed on a home screen: ask the browser to keep these records even when space runs low
   if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) navigator.storage?.persist?.();
   // offline use and the home-screen install need the service worker; file previews can't run one, which is fine
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+    // come back to: a newer version taken in behind the app, once a minute at most, so it is there at once the next time the
+    // app opens (the user's call, 2026-12-31: 「てかなんかアプリの立ち上げ重くない？調べて修正して」)
+    let looked = Date.now();
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible" || Date.now() - looked < 60000) return;
+      looked = Date.now();
+      navigator.serviceWorker.controller?.postMessage({ kind: "look" });
+    });
+  }
 })();
 </script>
 </body>

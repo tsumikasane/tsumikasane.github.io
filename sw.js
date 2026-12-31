@@ -1,17 +1,21 @@
 // つみかさね service worker: keeps the app usable offline.
-// The page itself is fetched fresh whenever there is a connection, so an update shows up the next time the app opens
-// (on a line so weak that it doesn't come in a few seconds, the copy kept on the device opens instead: WAIT, WHOLE below)
-// (GitHub Pages lets a copy stand for 10 minutes, so the page is asked for with "no-cache": the server is checked every
-// time, and answers a cheap 304 when nothing changed); the manifest and icons are served from the cache once loaded.
+// As the app opens, the server is asked whether there is a newer version than the copy kept on the device: none, and that
+// copy opens there and then; one out, and it is there at once, unless the line is too weak for it (WAIT, WHOLE below). The
+// manifest and icons are served from the cache once loaded.
 // Bump CACHE when the icons or the manifest change, so phones drop the old ones.
 const CACHE = "tsumikasane-v4"; // v4: the manifest's description as the app is now (v3: the 「日々のマス」 icon)
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
-// how long the app's page is waited for, with a copy on the device: for the server to answer, and for all of it to be here
-// (the user's call, 2026-12-30, 「28をお願い」; before, a weak line was waited for to the end, and the copy was for no line at all)
-const WAIT = 3000, WHOLE = 6000;
+const CORE = ["./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
+// the app's page: taken from LIGHT (index.html without its comments, a third less to take in: tools/lighter.js), kept as PAGE
+const LIGHT = "./app.html", PAGE = "./index.html";
+// how long the app waits as it opens, with a copy on the device: for the server to say whether there is a newer version,
+// and for all of that version to be here (the user's call, 2026-12-31, 「アプリの立ち上げ重くない？調べて修正して」; 3 and 6 seconds
+// since 「28をお願い」, 2026-12-30, before which a weak line was waited for to the end)
+const WAIT = 700, WHOLE = 2000;
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(CORE)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE)
+    .then((cache) => Promise.all([cache.addAll(CORE), cache.delete("./"), newest(null).then((page) => { if (!page) throw new Error("no page"); return cache.put(PAGE, page()); })])) // ("./": the page a second time, kept by the versions before; never opened)
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -22,6 +26,47 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// the server asked for a page, past any copy the browser keeps (GitHub Pages lets one stand for 10 minutes); with the tag
+// of the copy on the device it answers a bare 304 when that is the newest, whatever the browser itself still has of it
+const ask = (url, tag) => fetch(url, { cache: tag ? "no-store" : "no-cache", credentials: "same-origin", headers: tag ? { "If-None-Match": tag } : {} });
+const copyOf = () => caches.match(PAGE).catch(() => undefined), tagOf = (copy) => (copy && copy.headers.get("etag")) || null;
+// the newest version of the app's page, all of it here, as a function giving it as often as it is needed; null when the
+// copy with this tag is the newest. One that breaks off half-way, or that the server hasn't got, fails. begun: told as the
+// server answers
+async function newest(tag, begun) {
+  let res = await ask(LIGHT, tag);
+  if (res.status === 404) res = await ask(PAGE, tag);
+  if (begun) begun();
+  if (tag && (res.status === 304 || res.headers.get("etag") === tag)) return null;
+  if (!res.ok) throw new Error("the server says " + res.status);
+  const all = await res.arrayBuffer(), headers = {};
+  for (const h of ["content-type", "etag", "last-modified"]) if (res.headers.get(h)) headers[h] = res.headers.get(h);
+  return () => new Response(all, { headers }); // (made here, so it has no address of its own: it is the page asked for)
+}
+const keep = (page) => caches.open(CACHE).then((cache) => cache.put(PAGE, page()));
+// the app opened: the copy on the device when it is the newest, when there is no line, or when the newer one isn't here in
+// time; one that comes late is kept for the next time. With no copy yet, the page as the server gives it, as long as it
+// takes
+async function openApp(req, done) {
+  const copy = await copyOf();
+  if (!copy) {
+    const net = ask(req.url, null).then((res) => (res.redirected ? fetch(req) : res));
+    net.then((res) => { const its = res.clone(); return res.ok && caches.open(CACHE).then((cache) => cache.put(PAGE, its)); }).catch(() => {}).then(done);
+    return net;
+  }
+  let begun = false;
+  const net = newest(tagOf(copy), () => { begun = true; }).catch(() => null);
+  net.then((page) => page && keep(page)).catch(() => {}).then(done);
+  const late = new Promise((go) => { setTimeout(() => { if (begun) setTimeout(go, WHOLE - WAIT); else go(); }, WAIT); });
+  const page = await Promise.race([net, late]);
+  return page ? page() : copy;
+}
+// the app come back to (index.html, its last lines): a newer version is taken in meanwhile, so that it is there at once the
+// next time the app opens
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.kind === "look") event.waitUntil(copyOf().then((copy) => newest(tagOf(copy))).then((page) => page && keep(page)).catch(() => {}));
+});
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
@@ -30,31 +75,16 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin && url.hostname !== "www.gstatic.com") return;
 
-  // the page: network first, checked with the server past any copy the browser keeps; the last copy when offline, or when
-  // the page isn't here in time. One that comes late, or breaks off, is waited for behind the copy shown and kept for the
-  // next time the app opens. With no copy yet, it is waited for as long as it takes.
-  // (A navigation request can't be copied with new options, so it is asked for again by its address; should that end in
-  // a redirect, the plain request is sent instead, as a page may not be answered with a redirected response.)
   // Only the app's own page is kept as the app (another page of the site, such as privacy.html, is just itself: kept as
   // the app, it would open offline in the app's place)
   if (req.mode === "navigate") {
-    const app = /\/(index\.html)?$/.test(url.pathname);
-    let begun = false, kept = null;
-    const net = fetch(req.url, { cache: "no-cache", credentials: "same-origin" })
-      .then((res) => (res.redirected ? fetch(req) : res))
-      .then(async (res) => {
-        begun = true;
-        if (!res.ok || !app) return res;
-        const copy = res.clone();
-        await res.clone().arrayBuffer(); // (all of it here; broken off half-way, it counts as not come)
-        kept = caches.open(CACHE).then((cache) => cache.put("./index.html", copy)).catch(() => {});
-        return res;
-      });
-    event.waitUntil(net.then(() => kept, () => {}));
-    const late = new Promise((go) => { if (app) setTimeout(() => { if (begun) setTimeout(go, WHOLE - WAIT); else go(); }, WAIT); });
-    event.respondWith(Promise.race([net.catch(() => null), late])
-      .then((res) => res || caches.match(app ? "./index.html" : req))
-      .then((res) => res || net));
+    if (/\/((index|app)\.html)?$/.test(url.pathname)) {
+      let done;
+      event.waitUntil(new Promise((go) => { done = go; })); // (a page that comes late is waited for behind the copy shown)
+      event.respondWith(openApp(req, done));
+    } else event.respondWith(ask(req.url, null).then((res) => (res.redirected ? fetch(req) : res)).catch(() => caches.match(req).then((hit) => hit || Response.error())));
+    // (a navigation request can't be copied with new options, so it is asked for again by its address; should that end in
+    // a redirect, the plain request is sent instead, as a page may not be answered with a redirected response)
     return;
   }
 

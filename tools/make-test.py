@@ -18,7 +18,8 @@ https://tsumikasane-test.github.io/ (the orange icon), from the repo tsumikasane
 
 It also keeps アプリの版 the same on both for the same app: when this repo's index.html has changed since its
 APP_VERSION line was set (the line holds the hash of the content it was set for), the line is set to now, here in this
-repo's index.html too, so commit that with the change.
+repo's index.html too, so commit that with the change; and app.html with it, which is made here for both
+(tools/lighter.js).
 
 (The earlier test version at /test/ under this site is no longer used: the user's call on 2026-11-08, 本番 = this site,
 テスト = tsumikasane-test.github.io. Don't bring it back.)
@@ -40,6 +41,7 @@ import json
 import pathlib
 import re
 import shutil
+import subprocess
 import sys
 
 TOP = pathlib.Path(__file__).resolve().parent.parent
@@ -166,6 +168,11 @@ shutil.copyfile(TOP / "privacy.html", OUT / "privacy.html")  # (プライバシ�
 (OUT / ".nojekyll").touch()
 for name in ("apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon.svg"):
     shutil.copyfile(ICONS / name, OUT / "icons" / name)
+# ---- app.html, the page as phones take it in: index.html without its comments (the user's call, 2026-12-31, 「アプリの立ち上げ
+# 重くない？調べて修正して」; tools/lighter.js), here and in the test version, so commit it with the change
+for top in (TOP, OUT):
+    if subprocess.run(["node", str(TOP / "tools" / "lighter.js"), str(top / "index.html"), str(top / "app.html")]).returncode:
+        sys.exit(f"make-test: {top / 'app.html'} wasn't made")
 (OUT / "README.md").write_text("""# つみかさね テスト版
 
 [つみかさね](https://tsumikasane.github.io/) を直したものを、本物に出す前に試すための版です。
@@ -173,4 +180,4 @@ for name in ("apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maska
 - 同期は本番からの一方通行です。本番と同じアカウントでログインすると本番の記録が届きますが、ここで書いたり消したりしたものは本番に送りません。
 - ここのファイルは、本物のリポジトリの tools/make-test.py で作っています。
 """, encoding="utf-8", newline="\n")
-print(f"make-test: the test version is in {OUT}")
+print(f"make-test: the test version is in {OUT}; commit app.html here with index.html (phones take that one)")

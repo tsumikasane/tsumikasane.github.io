@@ -73,7 +73,8 @@
    git -C ../tsumikasane-test-web log -1 --format=%s    # PC の作業中のブランチが入っているか（上の「PC のチャットといっしょに」）
    TZ=Asia/Tokyo python3 tools/make-test.py
    ```
-   `make-test.py` は「アプリの版」（`APP_VERSION` の行）を今の時刻にするので、`index.html` が変わったら、それを手順5のコミットに入れます（`git add index.html && git commit --amend --no-edit`。まだ push していないコミットなので直してかまいません）。
+   `make-test.py` は「アプリの版」（`APP_VERSION` の行）を今の時刻にするので、`index.html` が変わったら、それを手順5のコミットに入れます（`git add index.html app.html && git commit --amend --no-edit`。まだ push していないコミットなので直してかまいません）。
+   **`app.html` を入れ忘れないでください。** `index.html` からメモ書きだけを抜いた軽い版で、使う人の端末は `index.html` でなくこちらを受け取ります（2026-12-31、使う人の指示「アプリの立ち上げ重くない？調べて修正して」。`sw.js`、`tools/lighter.js`）。入れ忘れると、本番に出しても、使う人の画面は前のままです。手では直しません（直すのは `index.html`）。
 8. テスト版を手元で開いて確かめます：`python3 -m http.server 8767 --directory ../tsumikasane-test-web` を立てて、`http://localhost:8767/` をスマホの大きさ（393×852）で開き、タイトルに「テスト版」があること、変えたところが動くこと、エラーが出ないことを見ます。
 9. テスト版を出します：
    ```sh
@@ -93,7 +94,7 @@
 
 ## アプリのつくり
 
-- アプリは `index.html` 1つ（8万行ほど）です。HTML・CSS・JavaScript がすべて入っています。ほかに `sw.js`（オフライン用。電波が弱く、3秒待って返事がない・6秒で全部届かないときも、端末に残っている版で開く）、`manifest.webmanifest`、`icons/` があります。
+- アプリは `index.html` 1つ（8万行ほど）です。HTML・CSS・JavaScript がすべて入っています。ほかに `sw.js`（起動とオフライン用。新しい版がなければ端末に残っている版ですぐ開く。0.7秒待って返事がない・2秒で全部届かないときも、その版で開く）、`app.html`（`index.html` からメモ書きを抜いた軽い版。端末が受け取るのはこちらで、`make-test.py` が作る）、`manifest.webmanifest`、`icons/` があります。
 - JavaScript は、`// ---------- 名前 ----------` の見出しでセクションに分かれています。一覧は `grep -n "^  // ---------- " index.html` で、ページごとには `… | grep ToDo` のように探せます。足した回は「ToDo その11 ①〜⑩」「天気 その1 ①〜⑩」のような見出しです。機能を足すときは、新しいセクションを、同じページのセクションのあとか、`// ---------- boot ----------` の前に足し、前のセクションの関数に手を入れるところは最小限にします。
 - ページ：上のタブ（`TABS`）が きょう（home）・カレンダー（calendar）・ToDo（todo）・目標（goal）・つみかさね（tsumi）、記録のページ（`RECORDS`）が 日記（journal）・ダイエット（diet：からだ・食事・運動・睡眠）・勉強（study）・ルーティーン（routine）・家計簿（money）です。
 - 記録はこの端末の localStorage（大きいものは IndexedDB）に保存し、ログインしていると Firebase（Firestore）で端末どうしを同期します（「storage」「同期」のセクション）。新しい種類の記録や設定を足すときは、今あるものと同じしくみ（`Store`・`settings` など）を使い、同期・書き出し・最近削除した項目にも乗るようにします。

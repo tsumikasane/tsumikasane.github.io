@@ -68,6 +68,10 @@ const twice = async (p, sel) => { await p.click(sel); await wait(p, 150); await 
   // プライバシーポリシー's page; and, once it has been opened, the app's own copy for offline is still the app (sw.js)
   const q = await phone(b, new Date("2026-11-20T10:00:00+09:00"));
   await seed(q, {}, "home");
+  // (its very first start: the worker ready while the page is still loading leaves that one page without it, and has the next
+  // one; so the app is opened once more if need be, 2026-12-31)
+  await q.evaluate(() => Promise.race([navigator.serviceWorker?.ready, new Promise((go) => setTimeout(go, 15000))]));
+  if (!(await q.evaluate(() => !!navigator.serviceWorker?.controller))) await q.reload();
   await q.waitForFunction(() => !!navigator.serviceWorker?.controller, null, { timeout: 15000 }).catch(() => {});
   ok(await q.evaluate(() => !!navigator.serviceWorker?.controller), "the app's worker at work");
   await q.goto(URL0 + "privacy.html"); await wait(q, 800);
