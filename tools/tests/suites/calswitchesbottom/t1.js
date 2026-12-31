@@ -82,13 +82,14 @@ const focusId = (p) => p.evaluate(() => document.activeElement?.id || document.a
   for (let i = 0; i < 3; i++) { await p.keyboard.press("Tab"); await wait(p, 150); tabs.push(await focusId(p)); }
   ok(same(tabs, ["planTen", "planCount", "planManyBtn"]), "2. Tab from the アイコン's last: 仮の予定, カウントダウン, ほかの日にも入れる", tabs);
 
-  // 3. 仮の予定 on, at the form's foot: カウントダウン right under it (its 候補の日 between: taken out, 2026-12-26); no ほかの日にも入れる
+  // 3. 仮の予定 on, at the form's foot: カウントダウン right under it (its 候補の日 between: taken out, 2026-12-26), then ほかの日にも入れる
+  // (the user's call, 2026-12-31; gone with 仮の予定 on till then)
   await p.fill("#planTitle", "合宿の日程"); await setVal(p, "planDate", "2026-12-19"); await setVal(p, "planTime", "10:00"); await setVal(p, "planEndTime", "11:00"); await wait(p, 300);
   await toFoot(p); await wait(p, 400);
   await p.click("#planTen"); await wait(p, 1000);
   x = await look(p, "planForm");
-  ok(same(x.order, ["planTitle", "planWhen", "planPlace", "planMemoBtn", "planLabels", "planRepeat", "planAlarmBtn", "アイコン", "planTen", "planCount"]) && evenly(x, ["planRepeat", "アイコン", "planTen", "planCount"]) && !(await p.$("#planCands")),
-    "3. 仮の予定 on: カウントダウン right under it; no 候補の日, no ほかの日にも入れる, no room left", x);
+  ok(same(x.order, ORDER) && evenly(x, ["planRepeat", "アイコン", "planTen", "planCount", "planMany"]) && !(await p.$("#planCands")),
+    "3. 仮の予定 on: カウントダウン right under it, then ほかの日にも入れる; no 候補の日, no room left", x);
 
   // 4. カウントダウン on, 追加: a 仮 plan, counted down to
   await p.click("#planCount"); await wait(p, 300);
@@ -147,7 +148,7 @@ const focusId = (p) => p.evaluate(() => document.activeElement?.id || document.a
   await toFoot(q); await wait(q, 400);
   await q.click("#planTen"); await wait(q, 1000);
   x = await look(q, "planForm");
-  ok(same(x.order.slice(-2), ["planTen", "planCount"]) && !x.wide, "10a. dark, 320 wide, 仮の予定 on: カウントダウン right under it", x);
+  ok(same(x.order.slice(-3), ["planTen", "planCount", "planMany"]) && !x.wide, "10a. dark, 320 wide, 仮の予定 on: カウントダウン right under it, then ほかの日にも入れる", x);
   ok(!q.errs.length && !q.real.length, "dark: no page errors, the real notification server never asked", { errs: q.errs, real: q.real });
   await b.close();
   console.log(fails ? `FAIL ${fails}` : "ALL OK");

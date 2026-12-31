@@ -20355,7 +20355,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   $("copyCancel").addEventListener("click", () => { copyPending = null; $("copyAsk").hidden = true; rec6CopyClose(); });
   $("copiesBtn").addEventListener("click", async () => { if (sheetEl.open) closeSheet(true); copyPending = null; $("copyAsk").hidden = true; rec6CopyClose(); await renderCopies(); showTab("copies"); });
 
-  const APP_VERSION = "2026年12月31日 12:57";
+  const APP_VERSION = "2026年12月31日 14:15";
 
   const STORAGE_LIMIT = 5 * 1024 * 1024;
   function storageUsed() {
@@ -26368,13 +26368,12 @@ dialog.ob-tour::backdrop { background: transparent; }
     el("div", { class: "cal3-many-pick", id: "planManyPick", hidden: true }),
     el("div", { class: "cal3-many-chips", id: "planManyChips", role: "group", "aria-label": "ほかに入れる日" })));
   function cal3SyncMany() {
-    const d = $("planDate").value, off = !!$("planRepeat").value || $("planTen").checked || !isDay(d);
+    const d = $("planDate").value, off = !!$("planRepeat").value || !isDay(d);
     $("planMany").hidden = off;
     if (off) cal3ManyOpen = false;
     cal3Many.delete(d);
     cal3DrawMany();
   }
-  $("planTen").addEventListener("change", () => { if (calThree) cal3SyncMany(); });
   function cal3DrawMany() {
     const pick = $("planManyPick"), d = $("planDate").value || todayKey, n = cal3Many.size;
     $("planManyWords").textContent = n ? `ほかの日にも入れる（${n}日）` : "ほかの日にも入れる";
@@ -26404,7 +26403,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       onclick: () => { cal3Many.delete(x); cal3DrawMany(); $("planManyBtn").focus(); } }, fmtDay(x), icon("close", 14))));
   }
   function cal3ManyTake(item) {
-    if (!calThree || $("planMany").hidden || item.repeat || item.ten) return [];
+    if (!calThree || $("planMany").hidden || item.repeat) return [];
     return [...cal3Many].filter((x) => isDay(x) && x !== item.date).sort();
   }
   async function cal3AddMany(item, id, more) {

@@ -25912,7 +25912,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月31日 12:57"; // 0fa44a72 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2026年12月31日 14:15"; // 79dc2721 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -33049,7 +33049,9 @@ dialog.ob-tour::backdrop { background: transparent; }
   // ④ one plan on several days at once (the user's call): under a new plan's 開始 and 終了, ほかの日にも入れる opens a month
   // where days are picked (the plan's own day ringed), each picked day a chip to take off again; 追加 makes the plan on
   // each of them too, as it is on its own day (a run as long, the same times, label, place, alarms and the rest; none of
-  // them repeating), with one 元に戻す for them all. Not for one that repeats or a 仮 one, which have days of their own
+  // them repeating), with one 元に戻す for them all. Not for one that repeats, which has days of its own. For a 仮 one too, 仮 on
+  // each of its days (the user's call, 2026-12-31: 「「仮の予定」をオンにしても他の日にも入れるボタンを表示するよう修正して」;
+  // not there till then, as a 仮 one had its own 候補の日, taken out 2026-12-26)
   const cal3Many = new Set();
   // (under カウントダウン, the form's last, since the user's call, 2026-12-10: 「カレンダーの予定の「ほかの日にも入れる」を
   // カウントダウンの下に移して」; its month, opened there at the sheet's foot, brought into sight.
@@ -33065,13 +33067,12 @@ dialog.ob-tour::backdrop { background: transparent; }
     el("div", { class: "cal3-many-pick", id: "planManyPick", hidden: true }),
     el("div", { class: "cal3-many-chips", id: "planManyChips", role: "group", "aria-label": "ほかに入れる日" })));
   function cal3SyncMany() {
-    const d = $("planDate").value, off = !!$("planRepeat").value || $("planTen").checked || !isDay(d);
+    const d = $("planDate").value, off = !!$("planRepeat").value || !isDay(d);
     $("planMany").hidden = off;
     if (off) cal3ManyOpen = false;
     cal3Many.delete(d);
     cal3DrawMany();
   }
-  $("planTen").addEventListener("change", () => { if (calThree) cal3SyncMany(); });
   function cal3DrawMany() {
     const pick = $("planManyPick"), d = $("planDate").value || todayKey, n = cal3Many.size;
     $("planManyWords").textContent = n ? `ほかの日にも入れる（${n}日）` : "ほかの日にも入れる";
@@ -33102,7 +33103,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   // (read as 追加 is pressed, before the form is cleared)
   function cal3ManyTake(item) {
-    if (!calThree || $("planMany").hidden || item.repeat || item.ten) return [];
+    if (!calThree || $("planMany").hidden || item.repeat) return [];
     return [...cal3Many].filter((x) => isDay(x) && x !== item.date).sort();
   }
   async function cal3AddMany(item, id, more) {

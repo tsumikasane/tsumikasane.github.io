@@ -94,8 +94,10 @@ async function lists(b) {
   let p = await device(b, "todo");
   const order = () => p.evaluate(() => [...document.querySelectorAll("#todoList [data-check]")].map((c) => c.dataset.check).join(" "));
   const row = (id) => p.locator(`#todoList [data-check="${id}"]`).evaluate((c) => { const r = c.closest("li").getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) }; });
-  const o0 = await order();
+  const o0 = await order(), p0 = await p.evaluate(() => window.__pulls);
   await quiet(p, "ToDo: a row lifted by a hold and moved: no pull, the rows in their new order", async () => drag(p, await row("t3"), 0, 90, { hold: 650, steps: 10 }), { own: true, more: async () => { const o1 = await order(); return ((await top(p)) === 0 && o1 !== o0) || { o0, o1 }; } });
+  // (the row moved is synced by itself a second and a half later: that is waited for, not to be counted in what follows, 2026-12-31)
+  await p.waitForFunction((n) => window.__pulls > n, p0, { timeout: 6000 }).catch(() => {});
   await p.click("#todoMore"); await wait(p, 500);
   await quiet(p, "ToDo: a menu open: no pull", () => drag(p, { x: 200, y: 300 }, 0, 130), { more: async () => (await dialogs(p)).length === 1 || { d: await dialogs(p) } });
   await p.keyboard.press("Escape"); await wait(p, 400);

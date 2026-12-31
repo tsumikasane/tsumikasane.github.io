@@ -123,15 +123,15 @@ const focusId = (p) => p.evaluate(() => document.activeElement?.id || document.a
   ok(clash.hidden && clash.text === "" && !clash.any && same(x.order, ORDER) && evenly(x, ["planPlace", "planMemoBtn", "planLabels", "planRepeat"]),
     "8. a time running into 歯医者: no line; 場所 and メモ straight under 終了", { clash, x });
 
-  // 9–10. 仮の予定 on: no ほかの日にも入れる, 繰り返し right under メモ; off: ほかの日にも入れる back at the foot
+  // 9–10. 仮の予定 on: 繰り返し right under メモ and ラベル, ほかの日にも入れる at the foot (the user's call, 2026-12-31; gone till then); off: the same
   await p.check("#planTen"); await wait(p, 900);
   x = await look(p, "planForm");
   let i = x.order.indexOf("planMemoBtn");
-  ok(i > 0 && x.order[i + 1] === "planLabels" && x.order[i + 2] === "planRepeat" && !x.order.includes("planMany") && evenly(x, ["planMemoBtn", "planLabels", "planRepeat"]), "9. 仮の予定 on: no ほかの日にも入れる, 繰り返し right under メモ and ラベル, no room left", x);
+  ok(i > 0 && x.order[i + 1] === "planLabels" && x.order[i + 2] === "planRepeat" && x.order[x.order.length - 1] === "planMany" && evenly(x, ["planMemoBtn", "planLabels", "planRepeat"]), "9. 仮の予定 on: 繰り返し right under メモ and ラベル, ほかの日にも入れる at the foot", x);
   await p.uncheck("#planTen"); await wait(p, 400);
   x = await look(p, "planForm");
   i = x.order.indexOf("planMemoBtn");
-  ok(x.order[i + 1] === "planLabels" && x.order[i + 2] === "planRepeat" && x.order[x.order.length - 1] === "planMany", "10. 仮の予定 off: ほかの日にも入れる back at the foot, under カウントダウン", x.order);
+  ok(x.order[i + 1] === "planLabels" && x.order[i + 2] === "planRepeat" && x.order[x.order.length - 1] === "planMany", "10. 仮の予定 off: ほかの日にも入れる at the foot, under カウントダウン", x.order);
   await closeSheet(p);
   ok(!(await ls(p, "events")).some((e) => e.title === "相談"), "10a. left without 追加: nothing made");
 

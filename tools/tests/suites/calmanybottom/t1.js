@@ -2,8 +2,9 @@
 // 新しい予定, ＋ ほかの日にも入れる the last row, under カウントダウン; under ラベル, over 繰り返し, till then. The form top to
 // bottom: 予定の内容, 開始 and 終了, 場所, メモ, ラベル, 繰り返し, 通知, アイコン, 仮の予定, カウントダウン, ほかの日にも入れる,
 // nothing between and as far apart as the rows are. Tab: メモ → ラベル → 繰り返し; カウントダウン → ほかの日にも入れる. Pressed
-// at the sheet's foot: its month opens under it, in sight. A day picked there: 追加 puts the plan on both days. 仮の予定 on
-// or 繰り返し set: no ほかの日にも入れる, カウントダウン the last again, no room left. 予定の編集 as it was (no ほかの日にも入れる
+// at the sheet's foot: its month opens under it, in sight. A day picked there: 追加 puts the plan on both days. 仮の予定
+// on: as it was (the user's call, 2026-12-31, calmanyten; gone till then). 繰り返し set: no ほかの日にも入れる, カウントダウン
+// the last again, no room left. 予定の編集 as it was (no ほかの日にも入れる
 // there); the other plans as they were; dark, 320 wide, no sideways scroll; no errors; the real notification server never
 // asked. (The plans here are made up; no labels)
 const { chromium } = require("playwright");
@@ -114,16 +115,16 @@ const toFoot = (p) => p.evaluate(() => { const s = document.getElementById("dayS
     open: document.getElementById("planManyBtn").getAttribute("aria-expanded"), pick: document.getElementById("planManyPick").hidden }));
   ok(same(x.order, ORDER) && fresh.words === "ほかの日にも入れる" && fresh.chips === 0 && fresh.open === "false" && fresh.pick, "5. 新しい予定 again: nothing picked, shut, the last row", { fresh, order: x.order });
 
-  // 6. 仮の予定 on: no ほかの日にも入れる, カウントダウン the last, no room left; off: back under カウントダウン
+  // 6. 仮の予定 on: ほかの日にも入れる still the last, under カウントダウン (the user's call, 2026-12-31; gone till then); off: the same
   await p.fill("#planTitle", "合宿"); await setVal(p, "planDate", "2026-12-21"); await wait(p, 300);
   await toFoot(p); await wait(p, 300);
   await p.click("#planTen"); await wait(p, 1000);
   x = await look(p, "planForm");
-  ok(same(x.order.slice(-2), ["planTen", "planCount"]) && !x.order.includes("planMany") && evenly(x, ["planTen", "planCount"]),
-    "6. 仮の予定 on: no ほかの日にも入れる; カウントダウン the last (候補の日 between them: taken out, 2026-12-26), no room left", x);
+  ok(same(x.order, ORDER) && evenly(x, ["planTen", "planCount", "planMany"]),
+    "6. 仮の予定 on: ほかの日にも入れる still the last, under カウントダウン (候補の日 between them: taken out, 2026-12-26), as far apart", x);
   await p.click("#planTen"); await wait(p, 600);
   x = await look(p, "planForm");
-  ok(same(x.order, ORDER) && evenly(x, ["planTen", "planCount", "planMany"]), "6a. 仮の予定 off: ほかの日にも入れる back under カウントダウン, as far apart", x);
+  ok(same(x.order, ORDER) && evenly(x, ["planTen", "planCount", "planMany"]), "6a. 仮の予定 off: the same rows, as far apart", x);
 
   // 7. 繰り返し 毎週: no ほかの日にも入れる, カウントダウン the last; しない: back
   await setVal(p, "planRepeat", "weekly"); await wait(p, 400);
