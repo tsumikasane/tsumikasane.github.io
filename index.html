@@ -4195,9 +4195,11 @@ ul.td-week > li.none { color: var(--muted); }
    with 移動時間, 2026-12-03) */
 .cal-travel-foot { margin: -2px 0 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.4; }
 /* ④ 仮の予定: dashed in the month, 週 and 日 (its other days, 候補の日, in the forms and to pick from in the plan: taken out at
-   the user's call, 2026-12-26, tools/REMOVED.md) */
-.cal-day .bar.ten, .tg-bar.ten, .tg-ev.ten { background: color-mix(in srgb, var(--bc) 7%, var(--surface)); outline: 1.5px dashed color-mix(in srgb, var(--bc) 80%, var(--muted)); outline-offset: -1.5px; }
-.tg-ev.ten.plain, .cal-day .bar.ten.plain, .tg-bar.ten.plain { outline-color: var(--muted); }
+   the user's call, 2026-12-26, tools/REMOVED.md). バイト's 仮のシフト the same, and with them a 仮 plan made a shift by
+   the link with バイト, and a 仮 plan over days in the month: drawn as fixed ones till the user's call, 2027-01-01
+   (「バイトをカレンダーと連携させた時に仮の予定ボタンをオンにしてもカレンダー上では枠線が変更されない」) */
+.cal-day .bar.ten, .cal-runs .run.ten, .tg-bar.ten, .tg-ev.ten { background: color-mix(in srgb, var(--bc) 7%, var(--surface)); outline: 1.5px dashed color-mix(in srgb, var(--bc) 80%, var(--muted)); outline-offset: -1.5px; }
+.tg-ev.ten.plain, .cal-day .bar.ten.plain, .cal-runs .run.ten.plain, .tg-bar.ten.plain { outline-color: var(--muted); }
 #edCards:empty { display: none; }
 /* ⑤ what to send, under a day's buttons */
 .cal-share-pick { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 var(--space-2) 10px; }
@@ -21780,9 +21782,9 @@ dialog.ob-tour::backdrop { background: transparent; }
           if (x.p) {
             // ① a shift (a part past midnight on the next day's, which can't be moved)
             const sx = x.p.x, name = shiftName(sx);
-            return el("button", { type: "button", class: "tg-ev shift" + (x.end - x.s <= 45 ? " short" : "") + (blocks.some((y) => y !== x && y.s < x.end && x.s < y.end) ? " clash" : ""),
+            return el("button", { type: "button", class: "tg-ev shift" + (x.end - x.s <= 45 ? " short" : "") + (sx.tentative ? " ten" : "") + (blocks.some((y) => y !== x && y.s < x.end && x.s < y.end) ? " clash" : ""),
               style: `top: ${x.s / 14.4}%; height: ${(Math.min(x.end, 1440) - x.s) / 14.4}%; left: ${(x.c / x.n) * 100}%; width: ${100 / x.n}%; --bc: ${cjHue(sx)}`,
-              "data-shift": x.p.first ? sx.id : null, "aria-label": `${name}の勤務（${shiftText(sx)}）を編集`, onclick: (ev) => openRecEdit("shift", sx.id, ev.detail === 0) },
+              "data-shift": x.p.first ? sx.id : null, "aria-label": `${name}の勤務（${shiftText(sx)}${sx.tentative ? "・仮" : ""}）を編集`, onclick: (ev) => openRecEdit("shift", sx.id, ev.detail === 0) },
               el("span", { class: "t" }, name), n >= 5 && x.end - x.s <= 45 ? null : el("span", { class: "tm" }, tgTime(!x.p.first ? `〜${sx.end}` : shiftText(sx))));
           }
           const e = x.t.e, l = labelOf(e), when = turnTimeText(x.t);
@@ -21890,7 +21892,7 @@ dialog.ob-tour::backdrop { background: transparent; }
         const sh = (shiftBy.get(d) || []).filter((p) => p.first), mk = markBy.get(d);
         const plans = [
           ...[...own.map((t) => ({ k: cal14SortKey(t), text: [cal17BarTime(t), cal4NameEl(t)].flat(), hue: labelHue(labelOf(t.e)), plain: !labelOf(t.e), ten: !!t.e.ten, cx: cal4Cx(t.e, t.start) })), // (カレンダー その4 ①③ ★ and 20歳, ② 中止)
-            ...sh.map((p) => ({ k: p.x.start, text: cal17ShiftTime(p) + shiftName(p.x), hue: cjHue(p.x) }))].sort((a, b) => a.k.localeCompare(b.k)),
+            ...sh.map((p) => ({ k: p.x.start, text: cal17ShiftTime(p) + shiftName(p.x), hue: cjHue(p.x), ten: !!p.x.tentative }))].sort((a, b) => a.k.localeCompare(b.k)),
           ...examsDay.map((x) => ({ text: x.text, hue: x.hue, due: true })), // (勉強の試験)
           ...todosDue.map((t) => ({ text: t.text, hue: "var(--c-todo)", due: true })),
           ...goalsDue.map((g) => ({ text: g.title, hue: goalHue(g), due: true })),
@@ -21919,7 +21921,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       }
       // the runs' bars, over the squares in a grid of their own (not one of the squares, so their order and lines stay)
       const runLayer = el("div", { class: "cal-runs", "aria-hidden": "true", style: `grid-template-rows: repeat(${weeks}, minmax(0, 1fr))` },
-        runs.map((r) => el("span", { class: "run" + (r.from ? " from" : "") + (r.on ? " on" : "") + (labelOf(r.t.e) ? "" : " plain") + (cal4Cx(r.t.e, r.t.start) ? " cx" : ""), "data-cell": r.w * 7 + r.c0, "data-lane": r.lane,
+        runs.map((r) => el("span", { class: "run" + (r.from ? " from" : "") + (r.on ? " on" : "") + (labelOf(r.t.e) ? "" : " plain") + (r.t.e.ten ? " ten" : "") + (cal4Cx(r.t.e, r.t.start) ? " cx" : ""), "data-cell": r.w * 7 + r.c0, "data-lane": r.lane,
           style: `grid-row: ${r.w + 1}; grid-column: ${r.c0 + 1} / span ${r.n}; --bc: ${labelHue(labelOf(r.t.e))}` }, cal4NameEl(r.t))));
       setChildren($("calGrid"), cells, runLayer);
       fitBars();
@@ -22276,7 +22278,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   let gridDrag = null, gridDragged = false;
   $("tgBody").addEventListener("pointerdown", (ev) => {
     const b = ev.target.closest(".tg-ev");
-    if (!b || !ev.isPrimary || (ev.pointerType === "mouse" && ev.button !== 0) || !(b.dataset.ev || b.dataset.shift) || b.classList.contains("ten")) return;
+    if (!b || !ev.isPrimary || (ev.pointerType === "mouse" && ev.button !== 0) || !(b.dataset.ev || b.dataset.shift) || (b.dataset.ev && b.classList.contains("ten"))) return; // (a 仮のシフト moves as the others)
     const r = b.getBoundingClientRect();
     gridDrag = { b, id: ev.pointerId, x: ev.clientX, y: ev.clientY, grab: ev.clientY - r.top, on: false, timer: setTimeout(() => liftDrag(ev.pointerId), 450) };
   });
@@ -26079,7 +26081,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2027年1月1日 13:04"; // e3a89beb (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2027年1月1日 13:17"; // 71f55e2a (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;

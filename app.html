@@ -3296,8 +3296,8 @@ ul.td-week > li.none { color: var(--muted); }
 .plan-clash { margin: -2px 0 0; color: var(--warn); font-size: var(--t-sub); font-weight: 600; line-height: 1.4; }
 .tg-ev.clash::after { content: ""; position: absolute; top: 2px; inset-inline-end: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 1px var(--surface); }
 .cal-travel-foot { margin: -2px 0 0; color: var(--muted); font-size: var(--t-sub); line-height: 1.4; }
-.cal-day .bar.ten, .tg-bar.ten, .tg-ev.ten { background: color-mix(in srgb, var(--bc) 7%, var(--surface)); outline: 1.5px dashed color-mix(in srgb, var(--bc) 80%, var(--muted)); outline-offset: -1.5px; }
-.tg-ev.ten.plain, .cal-day .bar.ten.plain, .tg-bar.ten.plain { outline-color: var(--muted); }
+.cal-day .bar.ten, .cal-runs .run.ten, .tg-bar.ten, .tg-ev.ten { background: color-mix(in srgb, var(--bc) 7%, var(--surface)); outline: 1.5px dashed color-mix(in srgb, var(--bc) 80%, var(--muted)); outline-offset: -1.5px; }
+.tg-ev.ten.plain, .cal-day .bar.ten.plain, .cal-runs .run.ten.plain, .tg-bar.ten.plain { outline-color: var(--muted); }
 #edCards:empty { display: none; }
 .cal-share-pick { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 var(--space-2) 10px; }
 .cal-share-pick .chip-btn { background: var(--fill); box-shadow: none; }
@@ -17126,9 +17126,9 @@ dialog.ob-tour::backdrop { background: transparent; }
         blocks.map((x) => {
           if (x.p) {
             const sx = x.p.x, name = shiftName(sx);
-            return el("button", { type: "button", class: "tg-ev shift" + (x.end - x.s <= 45 ? " short" : "") + (blocks.some((y) => y !== x && y.s < x.end && x.s < y.end) ? " clash" : ""),
+            return el("button", { type: "button", class: "tg-ev shift" + (x.end - x.s <= 45 ? " short" : "") + (sx.tentative ? " ten" : "") + (blocks.some((y) => y !== x && y.s < x.end && x.s < y.end) ? " clash" : ""),
               style: `top: ${x.s / 14.4}%; height: ${(Math.min(x.end, 1440) - x.s) / 14.4}%; left: ${(x.c / x.n) * 100}%; width: ${100 / x.n}%; --bc: ${cjHue(sx)}`,
-              "data-shift": x.p.first ? sx.id : null, "aria-label": `${name}の勤務（${shiftText(sx)}）を編集`, onclick: (ev) => openRecEdit("shift", sx.id, ev.detail === 0) },
+              "data-shift": x.p.first ? sx.id : null, "aria-label": `${name}の勤務（${shiftText(sx)}${sx.tentative ? "・仮" : ""}）を編集`, onclick: (ev) => openRecEdit("shift", sx.id, ev.detail === 0) },
               el("span", { class: "t" }, name), n >= 5 && x.end - x.s <= 45 ? null : el("span", { class: "tm" }, tgTime(!x.p.first ? `〜${sx.end}` : shiftText(sx))));
           }
           const e = x.t.e, l = labelOf(e), when = turnTimeText(x.t);
@@ -17223,7 +17223,7 @@ dialog.ob-tour::backdrop { background: transparent; }
         const sh = (shiftBy.get(d) || []).filter((p) => p.first), mk = markBy.get(d);
         const plans = [
           ...[...own.map((t) => ({ k: cal14SortKey(t), text: [cal17BarTime(t), cal4NameEl(t)].flat(), hue: labelHue(labelOf(t.e)), plain: !labelOf(t.e), ten: !!t.e.ten, cx: cal4Cx(t.e, t.start) })),
-            ...sh.map((p) => ({ k: p.x.start, text: cal17ShiftTime(p) + shiftName(p.x), hue: cjHue(p.x) }))].sort((a, b) => a.k.localeCompare(b.k)),
+            ...sh.map((p) => ({ k: p.x.start, text: cal17ShiftTime(p) + shiftName(p.x), hue: cjHue(p.x), ten: !!p.x.tentative }))].sort((a, b) => a.k.localeCompare(b.k)),
           ...examsDay.map((x) => ({ text: x.text, hue: x.hue, due: true })),
           ...todosDue.map((t) => ({ text: t.text, hue: "var(--c-todo)", due: true })),
           ...goalsDue.map((g) => ({ text: g.title, hue: goalHue(g), due: true })),
@@ -17251,7 +17251,7 @@ dialog.ob-tour::backdrop { background: transparent; }
         ));
       }
       const runLayer = el("div", { class: "cal-runs", "aria-hidden": "true", style: `grid-template-rows: repeat(${weeks}, minmax(0, 1fr))` },
-        runs.map((r) => el("span", { class: "run" + (r.from ? " from" : "") + (r.on ? " on" : "") + (labelOf(r.t.e) ? "" : " plain") + (cal4Cx(r.t.e, r.t.start) ? " cx" : ""), "data-cell": r.w * 7 + r.c0, "data-lane": r.lane,
+        runs.map((r) => el("span", { class: "run" + (r.from ? " from" : "") + (r.on ? " on" : "") + (labelOf(r.t.e) ? "" : " plain") + (r.t.e.ten ? " ten" : "") + (cal4Cx(r.t.e, r.t.start) ? " cx" : ""), "data-cell": r.w * 7 + r.c0, "data-lane": r.lane,
           style: `grid-row: ${r.w + 1}; grid-column: ${r.c0 + 1} / span ${r.n}; --bc: ${labelHue(labelOf(r.t.e))}` }, cal4NameEl(r.t))));
       setChildren($("calGrid"), cells, runLayer);
       fitBars();
@@ -17541,7 +17541,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   let gridDrag = null, gridDragged = false;
   $("tgBody").addEventListener("pointerdown", (ev) => {
     const b = ev.target.closest(".tg-ev");
-    if (!b || !ev.isPrimary || (ev.pointerType === "mouse" && ev.button !== 0) || !(b.dataset.ev || b.dataset.shift) || b.classList.contains("ten")) return;
+    if (!b || !ev.isPrimary || (ev.pointerType === "mouse" && ev.button !== 0) || !(b.dataset.ev || b.dataset.shift) || (b.dataset.ev && b.classList.contains("ten"))) return;
     const r = b.getBoundingClientRect();
     gridDrag = { b, id: ev.pointerId, x: ev.clientX, y: ev.clientY, grab: ev.clientY - r.top, on: false, timer: setTimeout(() => liftDrag(ev.pointerId), 450) };
   });
@@ -20494,7 +20494,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   $("copyCancel").addEventListener("click", () => { copyPending = null; $("copyAsk").hidden = true; rec6CopyClose(); });
   $("copiesBtn").addEventListener("click", async () => { if (sheetEl.open) closeSheet(true); copyPending = null; $("copyAsk").hidden = true; rec6CopyClose(); await renderCopies(); showTab("copies"); });
 
-  const APP_VERSION = "2027年1月1日 13:04";
+  const APP_VERSION = "2027年1月1日 13:17";
 
   const STORAGE_LIMIT = 5 * 1024 * 1024;
   function storageUsed() {
