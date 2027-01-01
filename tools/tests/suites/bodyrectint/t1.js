@@ -34,7 +34,7 @@ async function run(b, tag, o) {
   const p = await device(b, o);
   let w = await look(p, "wtSubmit"), k = await look(p, "wtKcalSubmit");
   ok(tint(w) && w.words === "記録する" && w.row === "記録する", `${tag} 1. 体重's 記録する: a light green capsule, to the right`, w);
-  ok(tint(k) && k.words === "記録する" && k.row === "記録する", `${tag} 1. カロリー's 記録する: the same`, k);
+  ok(tint(k) && k.words === "記録する" && k.row === "きょうは記録しない 記録する", `${tag} 1. カロリー's 記録する: the same`, k); // (きょうは記録しない at its left since 2027-01-01)
   // 2. out of range: said, as before (past the browser's own asking); a good one: recorded, nothing beside the button
   await p.evaluate(() => { document.getElementById("wtForm").noValidate = true; });
   await p.fill("#wtInput", "5"); await p.click("#wtSubmit"); await wait(p, 400);

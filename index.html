@@ -679,6 +679,13 @@ form.add input.switch:checked::before, .cat-edit input.switch:checked::before, #
 .alarm-state .row-btn { padding-inline: 0; min-height: 40px; }
 form.add .actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
 form.add .actions .link-btn { margin-inline-end: auto; }
+/* カロリー's きょうは記録しない at the left of its 記録する, and やっぱり記録する of the 理由's 保存する (2027-01-01) */
+#wtKcalSkip, #wtSkipBack { margin-inline-end: auto; white-space: nowrap; }
+#wtKcalState:empty { display: none; }
+#wtSkipForm { gap: 8px 12px; }
+#wtSkipForm .actions { margin-top: 6px; }
+.wt-skip-head { margin: 0; font-weight: 600; line-height: 1.4; }
+@media (max-width: 359px) { #wtKcalForm .actions > .btn.tint, #wtSkipForm .actions > .btn.tint { padding: 0 10px; } #wtKcalForm .actions { column-gap: 8px; } }
 /* a label beside a field that grows (達成基準), or one with a button under it (期限), stays level with its first line */
 form.add > .flabel:has(+ .ffield > textarea.grow), form.add > .flabel:has(+ .ffield.below) { align-self: start; padding-top: 10px; }
 @container (max-width: 19.5em) {
@@ -717,6 +724,7 @@ textarea.grow { padding: 10px 12px; line-height: 1.3; resize: none; overflow: hi
 .btn.tint::after { content: ""; position: absolute; inset: -2px 0; }  /* a 44px reach */
 /* the same capsule in red, for 家計簿の設定's 固定費 「…」を削除 (the user's call, 2026-12-13: 案B), to the left under the card,
    with no line over it; 貯金の目標's 「…」を削除 the same (the user's call, 2026-12-14) */
+.btn.tint.plain { background: var(--fill); color: var(--fg); }  /* beside a light green one, the lesser of the two (カロリー's きょうは記録しない and やっぱり記録する, 2027-01-01) */
 .btn.tint.danger { background: color-mix(in srgb, var(--warn) 12%, transparent); color: var(--warn); }
 #settingsView .fixed-edit > .label-tools.fx-drop { margin-inline-start: 0; padding: 10px 0 6px; border-top: 0; }
 /* and 固定費を追加 under them as a light green one (the user's call, 2026-12-14: 案B), to the left too, with no line over it;
@@ -8012,9 +8020,24 @@ dialog.ob-tour::backdrop { background: transparent; }
                  at the user's call, 2026-12-23, tools/REMOVED.md) -->
             <!-- (「この日の記録を削除」 here, the day's カロリー part taken away with a second press: taken out at the user's call,
                  2026-12-17, tools/REMOVED.md; 記録's からだの記録 keeps its own) -->
+            <!-- きょうは記録しない, at the left (the user's call, 2027-01-01, IMG_2234: 「このタイルの左下に「きょうは記録しない」
+                 ボタンを実装して欲しい。そのボタンを押したらなぜ記録しないのかの理由を記入できる欄も実装して」); another day's,
+                 この日は記録しない; a day with its カロリー recorded, none -->
             <div class="actions">
+              <button type="button" class="btn tint plain" id="wtKcalSkip">きょうは記録しない</button>
               <span class="muted small" id="wtKcalState"></span>
               <button class="btn tint" type="submit" id="wtKcalSubmit">記録する</button>
+            </div>
+          </form>
+          <!-- a day said not to be recorded, in the place of the tile above: why, in the user's own words (it may stay empty),
+               and back to the fields -->
+          <form class="add" id="wtSkipForm" autocomplete="off" hidden>
+            <p class="full wt-skip-head" id="wtSkipHead">きょうはカロリーを記録しません</p>
+            <label class="flabel full" for="wtSkipWhy">理由 <span class="opt">任意</span></label>
+            <textarea class="grow keep-lines full" id="wtSkipWhy" rows="2" maxlength="500"></textarea>
+            <div class="actions">
+              <button type="button" class="btn tint plain" id="wtSkipBack">やっぱり記録する</button>
+              <button class="btn tint" type="submit" id="wtSkipSave">保存する</button>
             </div>
           </form>
           <!-- (からだ その2 ⑧ 睡眠, here till the user's call, 2026-12-28: #part-sleep now) -->
@@ -15919,6 +15942,46 @@ dialog.ob-tour::backdrop { background: transparent; }
       if (date === viewDate) wtKcalState.textContent = weights.unsaved ? "保存できませんでした" : "";
     });
   });
+  // きょうは記録しない (the user's call, 2027-01-01, IMG_2234): a day's カロリー said not to be recorded, with why in the user's
+  // own words if there are any. Kept with the day (bodyDays noKcal: { on, why }); つみかさね's blocks, the graphs and きょうの記録
+  // as they are without it. やっぱり記録する: the fields again, what was written kept (on: false) and shown if it is pressed
+  // another time. A day with its カロリー recorded (in 記録, or on another device) goes by that
+  function wtSkipOf(d) { const x = bodyDays.get(d)?.noKcal; return x && typeof x === "object" ? { on: !!x.on, why: String(x.why || "") } : null; }
+  function wtSkipPut(d, on, why) { bd2PutDay(d, { noKcal: on || why ? { on, why } : undefined }); }
+  // why, kept for the day it was written for (保存する, the field left, or another day shown with it still open)
+  function wtSkipKeep(d, text) {
+    const was = d ? wtSkipOf(d) : null, why = text.trim();
+    if (was?.on && why !== was.why) wtSkipPut(d, true, why);
+  }
+  function renderWtSkip(hasKcal) {
+    const x = wtSkipOf(viewDate), off = !!x?.on && !hasKcal, ta = $("wtSkipWhy"), day = viewDate === todayKey ? "きょう" : "この日", was = ta.dataset.day, text = ta.value;
+    $("wtKcalForm").hidden = off;
+    $("wtSkipForm").hidden = !off;
+    $("wtKcalSkip").hidden = hasKcal;
+    $("wtKcalSkip").textContent = `${day}は記録しない`;
+    setChildren($("wtSkipHead"), [`${day}は`, "カロリーを", "記録しません"].map((w) => el("span", { class: "phrase" }, w)));
+    $("wtSkipSave").textContent = x?.why ? "更新する" : "保存する";
+    if (was !== viewDate || document.activeElement !== ta) { ta.dataset.day = viewDate; ta.value = x?.why || ""; }
+    if (off) growField(ta);
+    if (was && was !== viewDate) wtSkipKeep(was, text);
+  }
+  $("wtKcalSkip").addEventListener("click", (ev) => {
+    wtKcalState.textContent = "";
+    wtSkipPut(viewDate, true, wtSkipOf(viewDate)?.why || "");
+    if (ev.detail === 0) $("wtSkipWhy").focus(); // (by keys: on to the field; by touch no keyboard till it is asked for)
+  });
+  $("wtSkipBack").addEventListener("click", (ev) => {
+    wtSkipPut(viewDate, false, $("wtSkipWhy").value.trim());
+    if (ev.detail === 0) $("wtKcalSkip").focus();
+  });
+  $("wtSkipWhy").addEventListener("change", (ev) => wtSkipKeep(ev.target.dataset.day, ev.target.value));
+  $("wtSkipForm").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const ta = $("wtSkipWhy");
+    if (!ta.value.trim() && !wtSkipOf(viewDate)?.why) { ta.focus(); return; } // (nothing written yet: to the field)
+    ta.blur();
+    wtSkipKeep(ta.dataset.day, ta.value);
+  });
   // (この日の記録を削除, in either part (体重・体脂肪率's and カロリー's), that part going to 最近削除した項目 with a second press, and
   // wtDropPart with it: taken out at the user's call, 2026-12-17, tools/REMOVED.md; 記録's からだの記録 keeps its own)
   // 目標体重 and 目標体脂肪率 share one form (in the settings under the gear), so either 保存 (or the return key) saves
@@ -16079,6 +16142,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     }
     $("wtSubmit").textContent = hasKg ? "更新する" : "記録する";
     $("wtKcalSubmit").textContent = hasKcal ? "更新する" : "記録する";
+    renderWtSkip(hasKcal); // (きょうは記録しない, 2027-01-01)
     const target = wtTarget();
     if (document.activeElement !== wtTargetInput) wtTargetInput.value = target > 0 ? fmtKg(target) : "";
     const fatGoal = fatTarget();
@@ -25926,7 +25990,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2027年1月1日 9:33"; // 26319c94 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2027年1月1日 10:43"; // fc8f5143 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -42550,7 +42614,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   function bd2PutDay(d, patch, undoWords) {
     const was = bd2Day(d), next = { ...(was || {}), date: d, ...patch, createdAt: was?.createdAt || Date.now(), updatedAt: Date.now() };
     for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
-    const empty = !num(next.water) && !isHm(next.bed || "") && !isHm(next.wake || "") && !num(next.temp) && !next.cond && !next.note && !num(next.steps) && !num(next.sys) && !num(next.dia) && !num(next.pulse) && !num(next.veg) && !num(next.alc) && !num(next.caf) && !(Array.isArray(next.pain) && next.pain.length) && ![1, 2, 3].includes(next.sleepQ) && !next.skip && !num(next.night) && !(Array.isArray(next.skipMeal) && next.skipMeal.length); // (からだ その3 ②③, ダイエット その4 ⑧, その5 ⑧, その6 ①②, その13 ④, その14 ⑨, その15 ⑦, その19 ⑥, 食事の記録画面)
+    const empty = !num(next.water) && !isHm(next.bed || "") && !isHm(next.wake || "") && !num(next.temp) && !next.cond && !next.note && !num(next.steps) && !num(next.sys) && !num(next.dia) && !num(next.pulse) && !num(next.veg) && !num(next.alc) && !num(next.caf) && !(Array.isArray(next.pain) && next.pain.length) && ![1, 2, 3].includes(next.sleepQ) && !next.skip && !next.noKcal && !num(next.night) && !(Array.isArray(next.skipMeal) && next.skipMeal.length); // (からだ その3 ②③, ダイエット その4 ⑧, その5 ⑧, その6 ①②, その13 ④, その14 ⑨, その15 ⑦, その19 ⑥, 食事の記録画面; カロリー's きょうは記録しない 2027-01-01)
     act(async () => { if (empty) { if (was) takeBack(bodyDays, [d]); } else await bodyDays.write(d, next); });
     if (undoWords) flash(undoWords, () => act(async () => { if (was) await bodyDays.write(d, was); else takeBack(bodyDays, [d]); }));
   }

@@ -32,7 +32,7 @@ const plot = (p) => p.evaluate(() => {
   return { words: card.innerText.replace(/\s+/g, " "), band: card.querySelectorAll("rect").length, lg: !!v("wtLegend") || !!card.querySelector(".chart-legend, .lg-band"), dots: svg.querySelectorAll("circle.dot").length, goal: [...svg.querySelectorAll("text")].some((t) => t.textContent.startsWith("目標 62")) && !!svg.querySelector("line.target"),
     name: next.id, gap: Math.round(R(next).top - head.bottom), fat: vis(v("fatPlot")), side: document.documentElement.scrollWidth - innerWidth };
 });
-const kcal = (p) => p.evaluate(() => { const b = document.getElementById("wtKcalSubmit"); return b.closest(".actions").innerText.replace(/\s+/g, " ").trim(); });
+const kcal = (p) => p.evaluate(() => { const b = document.getElementById("wtKcalSubmit"); return b.closest(".actions").innerText.replace(/\s+/g, " ").replace(/^(きょう|この日)は記録しない /, "").trim(); }); // (きょうは記録しない at its left since 2027-01-01, aside)
 async function run(b, tag, o) {
   const p = await device(b, MANY, o);
   // 1. the plot, in every period

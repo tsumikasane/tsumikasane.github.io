@@ -506,6 +506,12 @@ form.add input.switch:checked::before, .cat-edit input.switch:checked::before, #
 .alarm-state .row-btn { padding-inline: 0; min-height: 40px; }
 form.add .actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
 form.add .actions .link-btn { margin-inline-end: auto; }
+#wtKcalSkip, #wtSkipBack { margin-inline-end: auto; white-space: nowrap; }
+#wtKcalState:empty { display: none; }
+#wtSkipForm { gap: 8px 12px; }
+#wtSkipForm .actions { margin-top: 6px; }
+.wt-skip-head { margin: 0; font-weight: 600; line-height: 1.4; }
+@media (max-width: 359px) { #wtKcalForm .actions > .btn.tint, #wtSkipForm .actions > .btn.tint { padding: 0 10px; } #wtKcalForm .actions { column-gap: 8px; } }
 form.add > .flabel:has(+ .ffield > textarea.grow), form.add > .flabel:has(+ .ffield.below) { align-self: start; padding-top: 10px; }
 @container (max-width: 19.5em) {
   form.add { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
@@ -535,6 +541,7 @@ textarea.grow { padding: 10px 12px; line-height: 1.3; resize: none; overflow: hi
 .btn.tint:has(> .icon) { padding-left: 12px; }
 .btn.tint .icon { width: 18px; height: 18px; }
 .btn.tint::after { content: ""; position: absolute; inset: -2px 0; }
+.btn.tint.plain { background: var(--fill); color: var(--fg); }
 .btn.tint.danger { background: color-mix(in srgb, var(--warn) 12%, transparent); color: var(--warn); }
 #settingsView .fixed-edit > .label-tools.fx-drop { margin-inline-start: 0; padding: 10px 0 6px; border-top: 0; }
 #settingsView .label-tools.fx-add { margin-inline-start: 0; padding: 12px 0 6px; border-top: 0; }
@@ -6420,8 +6427,18 @@ dialog.ob-tour::backdrop { background: transparent; }
             <div class="ffield"><input type="number" id="wtIntake" step="1" min="0" max="9999" inputmode="numeric"><span class="unit">kcal</span></div>
             <p class="field-note" id="wtIntakeFillRow" hidden><button type="button" class="link-btn" id="wtIntakeFill"></button></p>
             <div class="actions">
+              <button type="button" class="btn tint plain" id="wtKcalSkip">きょうは記録しない</button>
               <span class="muted small" id="wtKcalState"></span>
               <button class="btn tint" type="submit" id="wtKcalSubmit">記録する</button>
+            </div>
+          </form>
+          <form class="add" id="wtSkipForm" autocomplete="off" hidden>
+            <p class="full wt-skip-head" id="wtSkipHead">きょうはカロリーを記録しません</p>
+            <label class="flabel full" for="wtSkipWhy">理由 <span class="opt">任意</span></label>
+            <textarea class="grow keep-lines full" id="wtSkipWhy" rows="2" maxlength="500"></textarea>
+            <div class="actions">
+              <button type="button" class="btn tint plain" id="wtSkipBack">やっぱり記録する</button>
+              <button class="btn tint" type="submit" id="wtSkipSave">保存する</button>
             </div>
           </form>
           <div class="card">
@@ -12281,6 +12298,41 @@ dialog.ob-tour::backdrop { background: transparent; }
       if (date === viewDate) wtKcalState.textContent = weights.unsaved ? "保存できませんでした" : "";
     });
   });
+  function wtSkipOf(d) { const x = bodyDays.get(d)?.noKcal; return x && typeof x === "object" ? { on: !!x.on, why: String(x.why || "") } : null; }
+  function wtSkipPut(d, on, why) { bd2PutDay(d, { noKcal: on || why ? { on, why } : undefined }); }
+  function wtSkipKeep(d, text) {
+    const was = d ? wtSkipOf(d) : null, why = text.trim();
+    if (was?.on && why !== was.why) wtSkipPut(d, true, why);
+  }
+  function renderWtSkip(hasKcal) {
+    const x = wtSkipOf(viewDate), off = !!x?.on && !hasKcal, ta = $("wtSkipWhy"), day = viewDate === todayKey ? "きょう" : "この日", was = ta.dataset.day, text = ta.value;
+    $("wtKcalForm").hidden = off;
+    $("wtSkipForm").hidden = !off;
+    $("wtKcalSkip").hidden = hasKcal;
+    $("wtKcalSkip").textContent = `${day}は記録しない`;
+    setChildren($("wtSkipHead"), [`${day}は`, "カロリーを", "記録しません"].map((w) => el("span", { class: "phrase" }, w)));
+    $("wtSkipSave").textContent = x?.why ? "更新する" : "保存する";
+    if (was !== viewDate || document.activeElement !== ta) { ta.dataset.day = viewDate; ta.value = x?.why || ""; }
+    if (off) growField(ta);
+    if (was && was !== viewDate) wtSkipKeep(was, text);
+  }
+  $("wtKcalSkip").addEventListener("click", (ev) => {
+    wtKcalState.textContent = "";
+    wtSkipPut(viewDate, true, wtSkipOf(viewDate)?.why || "");
+    if (ev.detail === 0) $("wtSkipWhy").focus();
+  });
+  $("wtSkipBack").addEventListener("click", (ev) => {
+    wtSkipPut(viewDate, false, $("wtSkipWhy").value.trim());
+    if (ev.detail === 0) $("wtKcalSkip").focus();
+  });
+  $("wtSkipWhy").addEventListener("change", (ev) => wtSkipKeep(ev.target.dataset.day, ev.target.value));
+  $("wtSkipForm").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const ta = $("wtSkipWhy");
+    if (!ta.value.trim() && !wtSkipOf(viewDate)?.why) { ta.focus(); return; }
+    ta.blur();
+    wtSkipKeep(ta.dataset.day, ta.value);
+  });
   $("wtTargetForm").addEventListener("submit", (ev) => {
     ev.preventDefault();
     saveBodyTargets();
@@ -12401,6 +12453,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     }
     $("wtSubmit").textContent = hasKg ? "更新する" : "記録する";
     $("wtKcalSubmit").textContent = hasKcal ? "更新する" : "記録する";
+    renderWtSkip(hasKcal);
     const target = wtTarget();
     if (document.activeElement !== wtTargetInput) wtTargetInput.value = target > 0 ? fmtKg(target) : "";
     const fatGoal = fatTarget();
@@ -20366,7 +20419,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   $("copyCancel").addEventListener("click", () => { copyPending = null; $("copyAsk").hidden = true; rec6CopyClose(); });
   $("copiesBtn").addEventListener("click", async () => { if (sheetEl.open) closeSheet(true); copyPending = null; $("copyAsk").hidden = true; rec6CopyClose(); await renderCopies(); showTab("copies"); });
 
-  const APP_VERSION = "2027年1月1日 9:33";
+  const APP_VERSION = "2027年1月1日 10:43";
 
   const STORAGE_LIMIT = 5 * 1024 * 1024;
   function storageUsed() {
@@ -34440,7 +34493,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   function bd2PutDay(d, patch, undoWords) {
     const was = bd2Day(d), next = { ...(was || {}), date: d, ...patch, createdAt: was?.createdAt || Date.now(), updatedAt: Date.now() };
     for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
-    const empty = !num(next.water) && !isHm(next.bed || "") && !isHm(next.wake || "") && !num(next.temp) && !next.cond && !next.note && !num(next.steps) && !num(next.sys) && !num(next.dia) && !num(next.pulse) && !num(next.veg) && !num(next.alc) && !num(next.caf) && !(Array.isArray(next.pain) && next.pain.length) && ![1, 2, 3].includes(next.sleepQ) && !next.skip && !num(next.night) && !(Array.isArray(next.skipMeal) && next.skipMeal.length);
+    const empty = !num(next.water) && !isHm(next.bed || "") && !isHm(next.wake || "") && !num(next.temp) && !next.cond && !next.note && !num(next.steps) && !num(next.sys) && !num(next.dia) && !num(next.pulse) && !num(next.veg) && !num(next.alc) && !num(next.caf) && !(Array.isArray(next.pain) && next.pain.length) && ![1, 2, 3].includes(next.sleepQ) && !next.skip && !next.noKcal && !num(next.night) && !(Array.isArray(next.skipMeal) && next.skipMeal.length);
     act(async () => { if (empty) { if (was) takeBack(bodyDays, [d]); } else await bodyDays.write(d, next); });
     if (undoWords) flash(undoWords, () => act(async () => { if (was) await bodyDays.write(d, was); else takeBack(bodyDays, [d]); }));
   }
