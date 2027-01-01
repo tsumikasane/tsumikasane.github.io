@@ -97,14 +97,15 @@ const shut = async (p) => { await p.click("#sheetCancel").catch(() => {}); await
   ok(["todo", "journal", "study", "routine", "okane"].every((k) => every.includes(k)) && !["h3time", "weather", "h3line", "goal"].some((k) => every.includes(k)), "10. ぜんぶ pressed: every tile back (the year's ring, 天気 and きょうのタイムライン on つみかさね's page since 2026-12-09, 目標 since 2026-12-22)", every);
   ok(!q.errs.length && !q.real.length, "no page errors there, the real notification server never asked", { errs: q.errs, real: q.real });
 
-  // ---- 11. 2026-12-31 22:00, the year's last day: 「99%」 alone, no 「きょうが最後の日」 (the tile on つみかさね's page since
+  // ---- 11. 2026-12-31 22:00, the year's last day: 「99%」 alone in the ring (beside it what is left of the year, 2027-01-01,
+  // tsumiyearleft: left out of the words looked at here), no 「きょうが最後の日」 (the tile on つみかさね's page since
   // 2026-12-09, tsumiyearring)
   const r = await device(b, at("22:00", "2026-12-31"));
   await seed(r, {}, "tsumi"); await wait(r, 1200);
   const e = await r.evaluate(() => { const t = document.querySelector('#tsTiles > .tile[data-tile="h3time"]');
-    return t ? { text: t.innerText.replace(/[\s  ]+/g, ""), last: [...t.children].filter((x) => x.getClientRects().length > 0).pop()?.className ?? null, under: t.querySelectorAll(".h3-ring-left").length,
+    return t ? { text: t.innerText.replace(t.querySelector(".h3-left")?.innerText ?? "", "").replace(/[\s  ]+/g, ""), last: [...t.children].filter((x) => x.getClientRects().length > 0).pop()?.className ?? null, under: t.querySelectorAll(".h3-ring-left").length,
       any: document.body.innerText.includes("きょうが最後の日") } : null; });
-  ok(e && e.text === "2026年99%" && e.last === "h3-ring" && !e.under && !e.any, "11. the year's last day: 「99%」 alone, nothing under the ring, 「きょうが最後の日」 nowhere", e);
+  ok(e && e.text === "2026年99%" && e.last === "h3-year" && !e.under && !e.any, "11. the year's last day: 「99%」 alone, nothing under the ring, 「きょうが最後の日」 nowhere", e);
   ok(!(await wide(r)) && !r.errs.length && !r.real.length, "no sideways scroll, no page errors there, the real notification server never asked", { errs: r.errs, real: r.real });
 
   // ---- 12. 320 wide: no sideways scroll on つみあげる nor in the gear

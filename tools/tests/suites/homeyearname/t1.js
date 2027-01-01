@@ -21,13 +21,14 @@ async function device(b, when, o = {}) {
 }
 // the tile: its name and whether it shows whole, the words under its head (the ring's), the year the ring is read out by
 // and its per cent; 時間の進み anywhere on the page; sideways scroll
+// (what is left of the year beside the ring since 2027-01-01, tsumiyearleft: left out of the words looked at here)
 async function look(p) {
   return p.evaluate((OLD) => {
     const t = document.querySelector('#tsTiles > .tile[data-tile="h3time"]');
     if (!t) return null;
     const l = t.querySelector(".tile-head .lbl"), r = t.querySelector(".h3-ring");
     return { name: l?.textContent ?? null, whole: l ? l.scrollWidth <= l.clientWidth + 1 : null,
-      rest: [...t.children].filter((x) => !x.classList.contains("tile-head")).map((x) => x.innerText).join("").replace(/\s+/g, ""),
+      rest: [...t.children].filter((x) => !x.classList.contains("tile-head")).map((x) => x.innerText).join("").replace(t.querySelector(".h3-left")?.innerText ?? "", "").replace(/\s+/g, ""),
       ring: r?.getAttribute("aria-label") ?? null, now: r?.getAttribute("aria-valuenow") ?? null,
       old: document.body.innerText.includes(OLD), side: document.documentElement.scrollWidth - innerWidth };
   }, OLD);

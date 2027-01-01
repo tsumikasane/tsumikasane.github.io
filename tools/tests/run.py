@@ -170,6 +170,10 @@ def prepare(all_suites, base):
     before = subprocess.run(["git", "-C", str(ROOT), "show", f"{base}:index.html"], capture_output=True)
     if before.returncode:
         sys.exit(f"run.py: no index.html at {base}: {before.stderr.decode().strip()}")
+    # (app.html, the page the worker gives a page opened again (sw.js), made from index.html as it is now: left as it was, a
+    # test could be looking at the app before the change, 2027-01-01)
+    if (ROOT / "app.html").exists() and subprocess.run(["node", str(ROOT / "tools" / "lighter.js"), str(ROOT / "index.html"), str(ROOT / "app.html")]).returncode:
+        sys.exit("run.py: app.html couldn't be made from index.html (tools/lighter.js)")
     (WORK / "base" / "index.html").write_bytes(before.stdout)
     assets(WORK / "base")
     for d in ["suites", "cmp"]:  # (tests write next to themselves: a copy, made afresh)

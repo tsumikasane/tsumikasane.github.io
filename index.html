@@ -2160,6 +2160,19 @@ ul.wx-days > li { padding: 0; }
 /* (.h3-ring-c small, the year under the per cent 「2026年」: taken out at the user's call, 2026-12-03, tools/REMOVED.md) */
 /* (.h3-ring-left, under the ring: the days left 「あと 28 日」 and the year's last day's 「きょうが最後の日」, taken out at the
    user's call, 2026-12-03, tools/REMOVED.md) */
+/* beside the ring, what is left of the year to the second (the user's call, 2027-01-01, 案A: 「「2027年」のサークルの横に残り
+   何時間何分何秒あるかを表示する機能」): the hours large, the minutes and seconds under them; the ring at the row's start (in the
+   middle till then). Words too large for the room beside it go under it */
+.h3-year { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+.h3-year .h3-ring { margin: 0; }
+.h3-left { display: flex; flex-direction: column; gap: 2px; white-space: nowrap; font-size: var(--t-sub); color: var(--muted); font-variant-numeric: tabular-nums; }
+.h3-left b { font-family: var(--font-round); font-weight: 700; }
+.h3-left-h { font-size: var(--t-body); font-weight: 600; line-height: 1.15; color: var(--fg); }
+.h3-left-h b { margin-right: 3px; font-size: var(--t-large); }
+.h3-left-m b { margin-right: 2px; font-size: var(--t-title3); }
+.h3-left-m b + b, .h3-left-m .s { margin-left: 5px; }
+.h3-left-m .s b { display: inline-block; min-width: 2ch; text-align: right; }  /* (秒 stays where it is from 10 to 9) */
+@media (max-width: 359px) { .h3-year { column-gap: 16px; } .h3-left-h b { font-size: var(--t-title1); } }
 .h3-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
 .h3-btns .chip-btn { min-height: 44px; padding-inline: 12px; background: var(--fill); box-shadow: none; display: inline-flex; align-items: center; gap: 2px; }
 .h3-btns .chip-btn[aria-pressed="true"] { background: var(--tile-c); color: #fff; }
@@ -11804,6 +11817,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       draw(() => renderTsumi(!back));
       draw(renderSummary); draw(renderUsage); // 記録, under the stairs
       if (back) { window.scrollTo(0, back.y); updateBar(); }
+      draw(h3LeftGo); // (what is left of the year, counted down while the page is open)
     }
     if (key === "reclist") draw(renderRecList);
     if (key === "recday") draw(renderRecDay); // ①
@@ -25912,7 +25926,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2026年12月31日 14:15"; // 79dc2721 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2027年1月1日 9:33"; // 26319c94 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -50378,14 +50392,42 @@ dialog.ob-tour::backdrop { background: transparent; }
     ring.append(svgEl("circle", { class: "trk", cx: 56, cy: 56, r, "stroke-width": w }));
     // (from the top, clockwise; at the year's very first moment, none)
     if (p.f > 0) ring.append(svgEl("circle", { class: "arc", cx: 56, cy: 56, r, "stroke-width": w, "stroke-dasharray": `${(C * p.f).toFixed(2)} ${C.toFixed(2)}`, transform: "rotate(-90 56 56)" }));
+    // (beside it, what is left of the year: 「残り」, 8,750時間 and under it 46分12秒, counted down by h3LeftGo; read out to the minute)
+    const num = () => el("b", {}, "0"), left = el("div", { class: "h3-left", id: "h3Left", role: "timer", "data-year": p.y },
+      el("span", { "aria-hidden": "true" }, "残り"), el("span", { class: "h3-left-h", "aria-hidden": "true" }, num(), "時間"),
+      el("span", { class: "h3-left-m", "aria-hidden": "true" }, num(), "分", el("span", { class: "s" }, num(), "秒")));
+    h3LeftFill(left, now.getTime());
     return tile("h3time", null, null, null, [
-      el("div", { class: "h3-ring", role: "progressbar", "aria-label": `${p.y}年`, "aria-valuenow": p.year, "aria-valuemin": 0, "aria-valuemax": 100 },
-        ring, el("div", { class: "h3-ring-c", "aria-hidden": "true" }, el("b", {}, `${p.year}%`))),
+      el("div", { class: "h3-year" },
+        el("div", { class: "h3-ring", role: "progressbar", "aria-label": `${p.y}年`, "aria-valuenow": p.year, "aria-valuemin": 0, "aria-valuemax": 100 },
+          ring, el("div", { class: "h3-ring-c", "aria-hidden": "true" }, el("b", {}, `${p.year}%`))),
+        left),
       // (the year under the per cent, 「2026年」, and the days left under the ring, 「あと 28 日」: taken out at the user's
       // call, 2026-12-03, tools/REMOVED.md; the ring still read out by its year. Under the ring on the year's last day,
       // 「きょうが最後の日」: taken out at the user's call too, 2026-12-03, tools/REMOVED.md)
     ], `${p.y}年`); // (its name the ring's year: the year it is, 2026-12-07)
   }
+  // what is left of the year beside its ring (the user's call, 2027-01-01, 案A), to the end of the ring's own year: the second
+  // under way counted whole, as a clock reads it (46分12秒 at 13分48秒 past), so that 0 is the new year itself. The words' own
+  // text changed in place (data, not new nodes: nothing that watches the page for what is drawn anew is woken each second)
+  function h3LeftFill(box, now = Date.now()) {
+    const s = Math.max(0, Math.ceil((new Date(Number(box.dataset.year) + 1, 0, 1).getTime() - now) / 1000));
+    const h = Math.floor(s / 3600).toLocaleString("ja-JP"), m = String(Math.floor(s / 60) % 60);
+    box.querySelectorAll("b").forEach((b, i) => { const v = [h, m, String(s % 60)][i]; if (b.firstChild.data !== v) b.firstChild.data = v; });
+    const said = `${box.dataset.year}年の残り ${h}時間${m}分`;
+    if (box.getAttribute("aria-label") !== said) box.setAttribute("aria-label", said);
+  }
+  // counted down as each second turns, only while つみかさね's page is open and in sight (setTab and the app brought back start
+  // it; it stops by itself). The year over, it stands at 0 till the app starts afresh for the new day (turnDay)
+  var h3LeftTimer = 0;
+  function h3LeftGo() {
+    clearTimeout(h3LeftTimer); h3LeftTimer = 0;
+    if (tab !== "tsumi" || document.visibilityState !== "visible") return;
+    h3LeftTimer = setTimeout(h3LeftGo, 1005 - (Date.now() % 1000));
+    const box = $("h3Left");
+    if (box) h3LeftFill(box);
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") h3LeftGo(); });
 
   // ② 水分 (からだ's water, a cup at a press): taken out at the user's call (2026-11-20, tools/REMOVED.md)
 

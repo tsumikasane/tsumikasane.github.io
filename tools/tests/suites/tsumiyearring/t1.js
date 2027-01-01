@@ -39,22 +39,23 @@ const look = (p) => p.evaluate(() => {
   const R = (e) => e.getBoundingClientRect(), tr = R(t), sr = R(s), head = t.querySelector(".tile-head"), r = t.querySelector(".h3-ring"), c = t.querySelector(".h3-ring-c"), b = c?.querySelector("b");
   const rr = r ? R(r) : null, br = b ? R(b) : null, d = (r?.querySelector(".arc")?.getAttribute("stroke-dasharray") || "0 1").split(" ").map(Number);
   const kids = [...t.children].filter((x) => x.getClientRects().length > 0), rgb = b ? getComputedStyle(b).color.match(/[\d.]+/g).map(Number) : null;
-  return { ...out, text: t.innerText.replace(/\s+/g, ""), name: head?.querySelector(".lbl")?.textContent ?? null, plain: !!head?.classList.contains("plain") && head.tagName === "DIV",
+  return { ...out, text: t.innerText.replace(t.querySelector(".h3-left")?.innerText ?? "", "").replace(/\s+/g, ""), name: head?.querySelector(".lbl")?.textContent ?? null, plain: !!head?.classList.contains("plain") && head.tagName === "DIV",
     icon: head?.querySelector("use")?.getAttribute("href") ?? null, wideCls: t.classList.contains("wide"),
     width: [Math.round(tr.width), Math.round(sr.width)], left: [Math.round(tr.left), Math.round(sr.left)],
     gaps: [Math.round(tr.top - sr.bottom), since ? Math.round(sr.top - R(since).bottom) : null],
     ring: r ? { role: r.getAttribute("role"), label: r.getAttribute("aria-label"), now: r.getAttribute("aria-valuenow"), arc: !!r.querySelector(".arc"), f: d[0] / d[1], w: Math.round(rr.width),
       mid: c ? [...c.children].map((x) => x.tagName.toLowerCase() + ":" + x.textContent) : null,
       off: br ? [Math.abs((br.left + br.right) / 2 - (rr.left + rr.right) / 2), Math.abs((br.top + br.bottom) / 2 - (rr.top + rr.bottom) / 2)] : null,
-      centred: Math.abs((rr.left + rr.right) / 2 - (tr.left + tr.right) / 2), inside: rr.left >= tr.left && rr.right <= tr.right && rr.top >= tr.top && rr.bottom <= tr.bottom } : null,
+      start: Math.round(rr.left - R(head).left), inside: rr.left >= tr.left && rr.right <= tr.right && rr.top >= tr.top && rr.bottom <= tr.bottom } : null,
     last: kids.length ? (kids[kids.length - 1].className || kids[kids.length - 1].tagName) : null, light: rgb ? (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255 : null };
 });
 // the ring's tile as it should show at 14:15 on the 9th: under 続けている記録, a whole row as it is, the year its
-// name, 93% alone in the middle of the ring (as far as the year has gone), nothing under it
+// name, 93% alone in the middle of the ring (as far as the year has gone), nothing under it; the ring at the tile's start,
+// what is left of the year beside it (the user's call, 2027-01-01, tsumiyearleft; its words left out here; in the middle till then)
 const right = (g) => !!g && g.order === ORDER && g.text === "2026年93%" && g.name === "2026年" && g.plain && g.icon === "#i-timer" && g.wideCls
   && Math.abs(g.width[0] - g.width[1]) <= 1 && g.left[0] === g.left[1] && g.gaps[1] !== null && Math.abs(g.gaps[0] - g.gaps[1]) <= 1
   && !!g.ring && g.ring.role === "progressbar" && g.ring.label === "2026年" && g.ring.now === "93" && g.ring.arc && Math.abs(g.ring.f - F) < 1e-3 && g.ring.w === 104
-  && JSON.stringify(g.ring.mid) === JSON.stringify(["b:93%"]) && g.ring.off[0] <= 1.5 && g.ring.off[1] <= 1.5 && g.ring.centred <= 1.5 && g.ring.inside && g.last === "h3-ring" && g.side <= 0;
+  && JSON.stringify(g.ring.mid) === JSON.stringify(["b:93%"]) && g.ring.off[0] <= 1.5 && g.ring.off[1] <= 1.5 && Math.abs(g.ring.start) <= 6 && g.ring.inside && g.last === "h3-year" && g.side <= 0;
 // つみあげる's tiles that show (まだ's), where お金 (今月の予算's tile till 2026-12-10) and 睡眠 are, the grid's width, any ring on the page
 const home = (p) => p.evaluate(() => {
   const at = (k) => { const t = document.querySelector(`#homeTiles > .tile[data-tile="${k}"]`); if (!t) return null; const r = t.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.left), Math.round(r.width)]; };

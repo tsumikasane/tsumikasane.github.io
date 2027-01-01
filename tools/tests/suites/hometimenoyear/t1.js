@@ -16,6 +16,7 @@ const wait = (p, ms) => p.waitForTimeout(ms);
 const flat = (s) => (s ?? "").replace(/[\s  ]+/g, "");
 // the tile: its words as shown, the ring (its name read out, how far, its arc), what is in its middle and where, and what
 // is under the ring
+// (what is left of the year beside the ring since 2027-01-01, tsumiyearleft: left out of the words looked at here)
 const look = (p) => p.evaluate(() => {
   const t = document.querySelector('#tsTiles > .tile[data-tile="h3time"]');
   if (!t) return null;
@@ -23,12 +24,12 @@ const look = (p) => p.evaluate(() => {
   const d = (r?.querySelector(".arc")?.getAttribute("stroke-dasharray") || "0 1").split(" ").map(Number);
   const rr = r?.getBoundingClientRect(), br = b?.getBoundingClientRect(), tr = t.getBoundingClientRect();
   const kids = [...t.children].filter((x) => x.getClientRects().length > 0);
-  return { text: t.innerText.replace(/[\s  ]+/g, ""), mid: c ? [...c.children].map((x) => x.tagName.toLowerCase() + ":" + x.textContent) : null,
+  return { text: t.innerText.replace(t.querySelector(".h3-left")?.innerText ?? "", "").replace(/[\s  ]+/g, ""), mid: c ? [...c.children].map((x) => x.tagName.toLowerCase() + ":" + x.textContent) : null,
     name: r?.getAttribute("aria-label") ?? null, now: r?.getAttribute("aria-valuenow") ?? null, arc: !!r?.querySelector(".arc"), f: d[0] / d[1],
     off: br && rr ? [Math.abs((br.left + br.right) / 2 - (rr.left + rr.right) / 2), Math.abs((br.top + br.bottom) / 2 - (rr.top + rr.bottom) / 2)] : null,
     ringIn: rr ? rr.left >= tr.left && rr.right <= tr.right && rr.bottom <= tr.bottom : null,
     last: kids.length ? (kids[kids.length - 1].className || kids[kids.length - 1].tagName) : null, under: [...t.querySelectorAll(".h3-ring-left")].map((x) => x.textContent),
-    head: t.querySelector(".tile-head .lbl")?.textContent ?? null, rest: [...t.children].filter((x) => !x.classList.contains("tile-head")).map((x) => x.innerText).join("").replace(/[\s  ]+/g, ""),
+    head: t.querySelector(".tile-head .lbl")?.textContent ?? null, rest: [...t.children].filter((x) => !x.classList.contains("tile-head")).map((x) => x.innerText).join("").replace(t.querySelector(".h3-left")?.innerText ?? "", "").replace(/[\s  ]+/g, ""),
     wide: document.documentElement.scrollWidth > innerWidth };
 });
 async function device(b, when) {
@@ -48,7 +49,7 @@ async function device(b, when) {
   let g = await look(p);
   const f = (Date.parse("2026-12-03T10:00:00+09:00") - Date.parse("2026-01-01T00:00:00+09:00")) / (365 * 86400000);
   ok(g && JSON.stringify(g.mid) === JSON.stringify(["b:92%"]) && !/年/.test(g.rest), "1. in the ring 「92%」 alone, no 「2026年」 (the year its name alone)", g && { mid: g.mid, rest: g.rest });
-  ok(g && !g.under.length && !/あと|\d+日/.test(g.text) && g.last === "h3-ring", "2. nothing under the ring: no 「あと 28 日」", g && { under: g.under, last: g.last, text: g.text });
+  ok(g && !g.under.length && !/あと|\d+日/.test(g.text) && g.last === "h3-year", "2. nothing under the ring: no 「あと 28 日」", g && { under: g.under, last: g.last, text: g.text });
   ok(g && g.text === "2026年92%" && g.head === "2026年", "3. the tile: its name, 2026年, and 92%", g && { text: g.text, head: g.head });
   ok(g && g.now === "92" && g.arc && Math.abs(g.f - f) < 1e-3 && g.name === "2026年", "4. the ring as far as the year has gone; read out by its year still", g && { now: g.now, f: g.f, want: f, name: g.name });
   ok(g && g.off && g.off[0] <= 1.5 && g.off[1] <= 1.5 && g.ringIn, "5. 92% in the ring's middle, the ring inside the tile", g && { off: g.off, ringIn: g.ringIn });
@@ -75,7 +76,7 @@ async function device(b, when) {
   // 2026-12-03), no 2026年
   const q = await device(b, at("22:00", "2026-12-31"));
   const e = await look(q);
-  ok(e && e.text === "2026年99%" && e.head === "2026年" && !/年/.test(e.rest) && !e.under.length && e.last === "h3-ring" && JSON.stringify(e.mid) === JSON.stringify(["b:99%"]) && e.arc,
+  ok(e && e.text === "2026年99%" && e.head === "2026年" && !/年/.test(e.rest) && !e.under.length && e.last === "h3-year" && JSON.stringify(e.mid) === JSON.stringify(["b:99%"]) && e.arc,
     "9. the year's last day: 「99%」 alone, nothing under the ring (no 「きょうが最後の日」), 2026年 its name alone", e && { text: e.text, under: e.under, last: e.last, mid: e.mid });
   ok(e && !e.wide && !q.errs.length && !q.real.length, "no sideways scroll, no page errors there, the real notification server never asked", { errs: q.errs, real: q.real });
 

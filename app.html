@@ -1683,6 +1683,16 @@ ul.wx-days > li { padding: 0; }
 .h3-ring .arc { fill: none; stroke: var(--accent); stroke-linecap: round; }
 .h3-ring-c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
 .h3-ring-c b { font-family: var(--font-round); font-size: var(--t-title1); font-weight: 700; font-variant-numeric: tabular-nums; }
+.h3-year { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+.h3-year .h3-ring { margin: 0; }
+.h3-left { display: flex; flex-direction: column; gap: 2px; white-space: nowrap; font-size: var(--t-sub); color: var(--muted); font-variant-numeric: tabular-nums; }
+.h3-left b { font-family: var(--font-round); font-weight: 700; }
+.h3-left-h { font-size: var(--t-body); font-weight: 600; line-height: 1.15; color: var(--fg); }
+.h3-left-h b { margin-right: 3px; font-size: var(--t-large); }
+.h3-left-m b { margin-right: 2px; font-size: var(--t-title3); }
+.h3-left-m b + b, .h3-left-m .s { margin-left: 5px; }
+.h3-left-m .s b { display: inline-block; min-width: 2ch; text-align: right; }
+@media (max-width: 359px) { .h3-year { column-gap: 16px; } .h3-left-h b { font-size: var(--t-title1); } }
 .h3-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
 .h3-btns .chip-btn { min-height: 44px; padding-inline: 12px; background: var(--fill); box-shadow: none; display: inline-flex; align-items: center; gap: 2px; }
 .h3-btns .chip-btn[aria-pressed="true"] { background: var(--tile-c); color: #fff; }
@@ -8983,6 +8993,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       draw(() => renderTsumi(!back));
       draw(renderSummary); draw(renderUsage);
       if (back) { window.scrollTo(0, back.y); updateBar(); }
+      draw(h3LeftGo);
     }
     if (key === "reclist") draw(renderRecList);
     if (key === "recday") draw(renderRecDay);
@@ -20355,7 +20366,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   $("copyCancel").addEventListener("click", () => { copyPending = null; $("copyAsk").hidden = true; rec6CopyClose(); });
   $("copiesBtn").addEventListener("click", async () => { if (sheetEl.open) closeSheet(true); copyPending = null; $("copyAsk").hidden = true; rec6CopyClose(); await renderCopies(); showTab("copies"); });
 
-  const APP_VERSION = "2026年12月31日 14:15";
+  const APP_VERSION = "2027年1月1日 9:33";
 
   const STORAGE_LIMIT = 5 * 1024 * 1024;
   function storageUsed() {
@@ -40924,11 +40935,33 @@ dialog.ob-tour::backdrop { background: transparent; }
     const ring = svgEl("svg", { viewBox: "0 0 112 112", "aria-hidden": "true", focusable: "false" });
     ring.append(svgEl("circle", { class: "trk", cx: 56, cy: 56, r, "stroke-width": w }));
     if (p.f > 0) ring.append(svgEl("circle", { class: "arc", cx: 56, cy: 56, r, "stroke-width": w, "stroke-dasharray": `${(C * p.f).toFixed(2)} ${C.toFixed(2)}`, transform: "rotate(-90 56 56)" }));
+    const num = () => el("b", {}, "0"), left = el("div", { class: "h3-left", id: "h3Left", role: "timer", "data-year": p.y },
+      el("span", { "aria-hidden": "true" }, "残り"), el("span", { class: "h3-left-h", "aria-hidden": "true" }, num(), "時間"),
+      el("span", { class: "h3-left-m", "aria-hidden": "true" }, num(), "分", el("span", { class: "s" }, num(), "秒")));
+    h3LeftFill(left, now.getTime());
     return tile("h3time", null, null, null, [
-      el("div", { class: "h3-ring", role: "progressbar", "aria-label": `${p.y}年`, "aria-valuenow": p.year, "aria-valuemin": 0, "aria-valuemax": 100 },
-        ring, el("div", { class: "h3-ring-c", "aria-hidden": "true" }, el("b", {}, `${p.year}%`))),
+      el("div", { class: "h3-year" },
+        el("div", { class: "h3-ring", role: "progressbar", "aria-label": `${p.y}年`, "aria-valuenow": p.year, "aria-valuemin": 0, "aria-valuemax": 100 },
+          ring, el("div", { class: "h3-ring-c", "aria-hidden": "true" }, el("b", {}, `${p.year}%`))),
+        left),
     ], `${p.y}年`);
   }
+  function h3LeftFill(box, now = Date.now()) {
+    const s = Math.max(0, Math.ceil((new Date(Number(box.dataset.year) + 1, 0, 1).getTime() - now) / 1000));
+    const h = Math.floor(s / 3600).toLocaleString("ja-JP"), m = String(Math.floor(s / 60) % 60);
+    box.querySelectorAll("b").forEach((b, i) => { const v = [h, m, String(s % 60)][i]; if (b.firstChild.data !== v) b.firstChild.data = v; });
+    const said = `${box.dataset.year}年の残り ${h}時間${m}分`;
+    if (box.getAttribute("aria-label") !== said) box.setAttribute("aria-label", said);
+  }
+  var h3LeftTimer = 0;
+  function h3LeftGo() {
+    clearTimeout(h3LeftTimer); h3LeftTimer = 0;
+    if (tab !== "tsumi" || document.visibilityState !== "visible") return;
+    h3LeftTimer = setTimeout(h3LeftGo, 1005 - (Date.now() % 1000));
+    const box = $("h3Left");
+    if (box) h3LeftFill(box);
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") h3LeftGo(); });
 
 
 
