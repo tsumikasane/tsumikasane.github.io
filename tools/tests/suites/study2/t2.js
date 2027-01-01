@@ -29,7 +29,7 @@ async function pickSubject(p, name) {
   await seed(p, D.all(), "study"); await p.waitForTimeout(1000);
 
   // ① 集中タイマー: taken out at the user's call (2026-11-25, tools/REMOVED.md): no 集中タイマーを始める beside 追加
-  ok(!(await p.$("#stFocusGo")) && !(await txt(p, "#studyForm")).includes("集中") && (await p.$$eval("#studyForm .actions button", (l) => l.map((x) => x.textContent.trim()))).join() === "追加",
+  ok(!(await p.$("#stFocusGo")) && !(await txt(p, "#studyForm")).includes("集中") && (await p.$$eval("#studyForm .actions button", (l) => l.map((x) => x.textContent.trim()))).join() === "きょうは記録しない,追加",
     "① 集中タイマーを始める: gone, 追加 alone", await txt(p, "#studyForm"));
   ok(!(await p.isVisible("#focusBar")), "① no 集中タイマー's bar");
 

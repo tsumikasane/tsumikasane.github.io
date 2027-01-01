@@ -36,9 +36,10 @@ const geo = (p) => p.evaluate(() => {
   const shown = (x) => !!x && !x.hidden && getComputedStyle(x).display !== "none" && x.getClientRects().length > 0;
   const sec = document.getElementById("sec-todo"), list = document.getElementById("todoList"), card = document.getElementById("tdFocusCard");
   const r = (x) => { if (!shown(x)) return null; const b = x.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom) }; };
-  const order = [...sec.children].filter((x) => shown(x) && !x.classList.contains("sec-head")).map((x) => x.id || x.className);
-  const under = sec.getBoundingClientRect().bottom - parseFloat(getComputedStyle(sec).paddingBottom) - list.getBoundingClientRect().bottom;
-  return { order, list: r(list), card: r(card), under: Math.round(under) };
+  const order = [...sec.children].filter((x) => shown(x) && !x.matches(".sec-head, .rec-skip-foot")).map((x) => x.id || x.className);
+  const foot = [...sec.querySelectorAll(":scope > .rec-skip-foot")].find(shown) || list; // (きょうは記録しない under the list since 2027-01-01)
+  const under = sec.getBoundingClientRect().bottom - parseFloat(getComputedStyle(sec).paddingBottom) - foot.getBoundingClientRect().bottom;
+  return { order, list: { ...r(list), bottom: r(foot).bottom }, card: r(card), under: Math.round(under) };
 });
 // a finger on a row, moved dx (left: < 0) and let go, as the list reads it (pointer events, a touch)
 const swipe = (p, id, dx) => p.evaluate(({ id, dx }) => {

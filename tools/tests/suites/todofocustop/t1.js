@@ -24,7 +24,7 @@ const look = (p) => p.evaluate(() => {
   const sec = document.getElementById("sec-todo"), box = document.getElementById("tdFocusCard"), head = sec.querySelector(":scope > .sec-head");
   const bar = box?.querySelector(".td-fc-bar");
   return {
-    focus: sec.classList.contains("td-focus"), order: [...sec.children].filter((x) => shown(x) && !x.classList.contains("sec-head")).map((x) => x.id || x.className),
+    focus: sec.classList.contains("td-focus"), order: [...sec.children].filter((x) => shown(x) && !x.matches(".sec-head, .rec-skip-foot")).map((x) => x.id || x.className),
     afterHead: head?.nextElementSibling?.id || "", last: sec.lastElementChild?.id || "",
     card: r(box), list: r(document.getElementById("todoList")), head: r(head), parts: r(document.getElementById("todoParts")),
     text: shown(box) ? box.innerText.replace(/\s+/g, " ").trim() : "", lines: box ? box.querySelectorAll(".td-fc-text").length : -1,

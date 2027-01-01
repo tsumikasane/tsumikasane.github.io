@@ -29,7 +29,7 @@ const look = (p) => p.evaluate(() => {
   let s = await look(p);
   ok(!s.shown && s.rows === 0 && s.empties === 0, "① no ToDo: the list hidden (no white band), no rows", s);
   ok(GONE.every((w) => !s.page.includes(w)), "① 「まだ何もありません。」「右上の＋から追加できます。」 not on the page", s.page);
-  ok(s.last === "td-tools", "① no room left: 見通し・編集・その他 the last thing shown", s.last);
+  ok(s.last === "rec-skip-foot", "① no room left: 見通し・編集・その他 and きょうは記録しない the last things shown", s.last);
 
   // ② ＋ to add one: the list shows it
   await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
@@ -57,7 +57,7 @@ const look = (p) => p.evaluate(() => {
   await p.evaluate((P) => { localStorage.setItem(P + "todos", "[]"); }, P);
   await p.reload(); await p.waitForTimeout(1000);
   s = await look(p);
-  ok(!s.shown && s.empties === 0 && GONE.every((w) => !s.page.includes(w)) && s.last === "td-tools", "④ none again (after a reload): no words, no list", s);
+  ok(!s.shown && s.empties === 0 && GONE.every((w) => !s.page.includes(w)) && s.last === "rec-skip-foot", "④ none again (after a reload): no words, no list", s);
   ok(p.errs.length === 0, "no errors on the page", p.errs);
 
   await b.close();

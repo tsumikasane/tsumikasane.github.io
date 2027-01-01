@@ -61,7 +61,7 @@ const base = () => ({ weights: D.weights(), bodyDays: D.bodyDays(), settings: D.
   await p.goto(process.env.URL0 + "#sleep"); await p.reload(); await p.waitForTimeout(1200); // (睡眠: its own part since 2026-12-28)
   ok(!(await p.$(".bd2-water-v")) && !(await p.$("#bd2WaterGoal")) && !(await p.$("#bd2Daily .bd2-less")) && !(await txt(p, "#bd2Daily")).includes("水分"), "⑦ gone", await txt(p, "#bd2Daily"));
   ok((await ls(p, "bodyDays")).find((x) => x.id === "2026-11-11")?.water === 400, "⑦ the 400 ml put in before stays");
-  ok((await txt(p, ".bd2-sleep-v")).replace(/\s/g, "") === "6時間" && (await txt(p, "#bd2Daily .bd2-sec:last-child .sub")).startsWith("この7日の平均"), "⑧ last night 6 時間, the week's mean", await txt(p, "#bd2Daily .bd2-sec:last-child"));
+  ok((await txt(p, ".bd2-sleep-v")).replace(/\s/g, "") === "6時間" && (await txt(p, "#bd2Daily .bd2-sec:not(:has(~ .bd2-sec)) .sub")).startsWith("この7日の平均"), "⑧ last night 6 時間, the week's mean", await txt(p, "#bd2Daily .bd2-sec:not(:has(~ .bd2-sec))"));
   await p.fill("#bd2Bed", "23:00"); await p.dispatchEvent("#bd2Bed", "change"); await p.waitForTimeout(400);
   ok((await ls(p, "bodyDays")).find((x) => x.id === "2026-11-11")?.bed === "23:00" && (await txt(p, ".bd2-sleep-v")).replace(/\s/g, "") === "7時間30分", "⑧ a time changed: kept, 7時間30分", await txt(p, ".bd2-sleep-v"));
 

@@ -18,7 +18,7 @@ const LAST = { id: "w1", date: "2026-11-27", type: "筋トレ", exercise: "チ�
 const DATA = { settings: [REST, GOAL], workouts: [LAST], weights: [{ id: "2026-12-01", date: "2026-12-01", kg: 60, createdAt: T("2026-12-01", 7) }] };
 const ls = (p, k) => p.evaluate(({ P, k }) => JSON.parse(localStorage.getItem(P + k) || "[]"), { P, k });
 const said = (p) => p.evaluate(() => ["status", "sheetStatus"].map((id) => document.getElementById(id)?.textContent || "").join(" | "));
-const timers = (p) => p.evaluate(() => [...document.querySelectorAll('[role="timer"]')].filter((x) => !x.hidden).map((x) => x.id));
+const timers = (p) => p.evaluate(() => [...document.querySelectorAll('[role="timer"]:not(#h3Left)')].filter((x) => !x.hidden).map((x) => x.id));
 const mine = (p) => ls(p, "workouts").then((ws) => ws.filter((x) => x.exercise === "チェストプレス" && x.date === today));
 // the device's sound and buzz, a stand-in that counts: each sound made ready, each tone's pitch as it starts, each buzz
 function fakeSound() {

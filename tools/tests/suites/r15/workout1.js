@@ -111,7 +111,7 @@ const DATA = {
   await p.locator('#woMenu li:has-text("レッグカール") .wo-plus1').click(); await p.waitForTimeout(400);
   let w = (await ls(p, "workouts")).filter((x) => x.exercise === "レッグカール" && x.date === today);
   ok(w.length === 1 && w[0].kg === 25 && w[0].reps === 20 && w[0].sets === 1 && w[0].live === true, "⑨ a set: " + JSON.stringify(w));
-  ok(!(await p.$("#restBar")) && !(await p.$('[role="timer"]:not([hidden])')), "⑨ no rest counted after it");
+  ok(!(await p.$("#restBar")) && !(await p.$('[role="timer"]:not([hidden], #h3Left)')), "⑨ no rest counted after it");
   said = await p.evaluate(() => document.querySelector("#status").textContent);
   ok(said.startsWith("レッグカール 1セット目を記録") && !said.includes("自己ベスト更新"), "⑨ said: " + said);
   await p.locator('#woMenu li:has-text("レッグカール") .wo-plus1').click(); await p.waitForTimeout(400);
@@ -121,7 +121,7 @@ const DATA = {
   ok(await noUndo(p), "⑨ said, with no 元に戻す");
   await p.locator('#woMenu li:has-text("レッグカール") .wo-plus1').click(); await p.waitForTimeout(300);
   w = (await ls(p, "workouts")).filter((x) => x.exercise === "レッグカール" && x.date === today);
-  ok(w.length === 1 && w[0].sets === 3 && !(await p.$('[role="timer"]:not([hidden])')), "⑨ the third, no rest after it: " + JSON.stringify(w));
+  ok(w.length === 1 && w[0].sets === 3 && !(await p.$('[role="timer"]:not([hidden], #h3Left)')), "⑨ the third, no rest after it: " + JSON.stringify(w));
   // ⑤ the chart: レッグプレス
   await p.locator("#woChartCard").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   const opts = await p.evaluate(() => [...document.querySelectorAll("#woChartPick option")].map((o) => o.textContent));
@@ -146,9 +146,9 @@ const DATA = {
   await q.goto(URL0); await q.evaluate(({ P, DATA }) => { localStorage.clear(); for (const [k, v] of Object.entries(DATA)) localStorage.setItem(P + k, JSON.stringify(v)); localStorage.setItem(P + "dietPart", "workout"); }, { P, DATA });
   await q.goto(URL0 + "#diet"); await q.reload(); await q.clock.runFor(1500);
   await q.locator('#woMenu li:has-text("レッグカール") .wo-plus1').click(); await q.clock.runFor(1000);
-  ok(!(await q.$("#restBar")) && !(await q.$('[role="timer"]:not([hidden])')), "⑨ not counting");
+  ok(!(await q.$("#restBar")) && !(await q.$('[role="timer"]:not([hidden], #h3Left)')), "⑨ not counting");
   await q.clock.runFor(200000);
-  ok(!(await q.$('[role="timer"]:not([hidden])')) && !(await q.evaluate(() => document.querySelector("#status").textContent)).includes("休憩おわり"), "⑨ no end said: " + await q.evaluate(() => document.querySelector("#status").textContent));
+  ok(!(await q.$('[role="timer"]:not([hidden], #h3Left)')) && !(await q.evaluate(() => document.querySelector("#status").textContent)).includes("休憩おわり"), "⑨ no end said: " + await q.evaluate(() => document.querySelector("#status").textContent));
   ok(!q.errs.length, "clock page: no errors: " + q.errs.join(" | "));
   // dark, for the look
   const d = await phone(b, at("12:00", today), { colorScheme: "dark" });

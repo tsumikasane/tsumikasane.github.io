@@ -22,8 +22,8 @@ const geo = (p) => p.evaluate(() => {
   const shown = (x) => !!x && !x.hidden && getComputedStyle(x).display !== "none" && x.getClientRects().length > 0;
   const r = (id) => { const x = document.getElementById(id); if (!shown(x)) return null; const b = x.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom), left: Math.round(b.left), right: Math.round(b.right) }; };
   const sec = document.getElementById("sec-todo");
-  const order = [...sec.children].filter((x) => shown(x) && !x.classList.contains("sec-head")).map((x) => x.id || x.className);
-  return { order, last: sec.lastElementChild.id, card: r("tdFocusCard"), list: r("todoList"), search: r("todoSearchBox"), parts: r("todoParts"), fab: r("td23Fab"), ih: innerHeight, y: Math.round(scrollY) };
+  const order = [...sec.children].filter((x) => shown(x) && !x.matches(".sec-head, .rec-skip-foot")).map((x) => x.id || x.className);
+  return { order, last: sec.lastElementChild.id, card: r("tdFocusCard"), list: r("todoList"), foot: [...sec.querySelectorAll(":scope > .rec-skip-foot")].filter(shown).map((x) => ({ bottom: Math.round(x.getBoundingClientRect().bottom) }))[0], search: r("todoSearchBox"), parts: r("todoParts"), fab: r("td23Fab"), ih: innerHeight, y: Math.round(scrollY) };
 });
 const FOOT = "todoList,tdFocusCard";
 const toEnd = async (p) => { await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(500); };
@@ -41,7 +41,7 @@ const lum = (s) => { let m = s.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);
   // 2026-12-09, todofocusnowords)
   ok(!!c && c.startsWith("きょうやる") && !c.includes("きょうやるToDoを選ぶと、それだけを表示して集中できます。") && c.includes("きょうやるを選ぶ") && !c.includes("きょうは選ばない"), "① the offer to pick (its words past the morning taken out; きょうは選ばない beside it till 2026-12-09)", c);
   ok(g.last === "tdFocusCard" && g.order[0] === "todoSearchBox" && g.order.slice(-2).join() === FOOT, "① at the page's foot, right under the list; the search first under the head", g.order);
-  ok(!!g.card && !!g.list && g.card.top - g.list.bottom >= 28 && g.card.top - g.list.bottom <= 36, "① room over it (as it had under it, over the search)", g);
+  ok(!!g.card && !!g.list && g.card.top - (g.foot || g.list).bottom >= 28 && g.card.top - (g.foot || g.list).bottom <= 36, "① room over it (as it had under it, over the search)", g);
   ok(!!g.search && !!g.list && g.search.top < g.list.top && g.list.bottom <= g.card.top, "① the list over it", g);
   await toEnd(p); g = await geo(p);
   ok(clear(g) && !!g.parts && !!g.fab, "① at the end of the page: wholly in sight, over the bar at the foot and the ＋", g);
@@ -122,7 +122,7 @@ const lum = (s) => { let m = s.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);
   await seed(w, { todos: TODOS }, "todo"); await w.waitForTimeout(900);
   g = await geo(w);
   ok(!!g.card && !g.fab && g.last === "tdFocusCard" && g.order[0] === "todoSearchBox" && g.order.slice(-2).join() === "todoList,tdFocusCard", "⑨ a computer: under the list", g.order);
-  ok(!!g.card && !!g.list && g.card.top - g.list.bottom >= 28 && g.card.top - g.list.bottom <= 36, "⑨ with the room over it", g);
+  ok(!!g.card && !!g.list && g.card.top - (g.foot || g.list).bottom >= 28 && g.card.top - (g.foot || g.list).bottom <= 36, "⑨ with the room over it", g);
   ok(w.errs.length === 0, "⑨ no errors", w.errs);
   await w.context().close();
 

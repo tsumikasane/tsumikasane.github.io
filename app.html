@@ -506,12 +506,23 @@ form.add input.switch:checked::before, .cat-edit input.switch:checked::before, #
 .alarm-state .row-btn { padding-inline: 0; min-height: 40px; }
 form.add .actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
 form.add .actions .link-btn { margin-inline-end: auto; }
-#wtKcalSkip, #wtSkipBack { margin-inline-end: auto; white-space: nowrap; }
-#wtKcalState:empty { display: none; }
-#wtSkipForm { gap: 8px 12px; }
-#wtSkipForm .actions { margin-top: 6px; }
-.wt-skip-head { margin: 0; font-weight: 600; line-height: 1.4; }
-@media (max-width: 359px) { #wtKcalForm .actions > .btn.tint, #wtSkipForm .actions > .btn.tint { padding: 0 10px; } #wtKcalForm .actions { column-gap: 8px; } }
+.rec-skip-btn, .rec-skip-back { margin-inline-end: auto; white-space: nowrap; }
+.rec-skipped { display: none !important; }
+#exForm.rec-skip-part > :not(:has(#exDate)) { display: none; }
+#exForm.rec-skip-part > .ex2-row { border-bottom: 0; }
+#mealSlots.rec-skipped ~ #mealList, #studyForm.rec-skipped ~ #studyList { display: none; }
+#wtState:empty, #wtKcalState:empty { display: none; }
+.actions:has(.rec-skip-btn:not([hidden])) > :is(#wtState, #wtKcalState) { order: -1; flex-basis: 100%; text-align: right; }
+.rec-skip-foot { display: flex; margin-top: 12px; }
+#todoList + .rec-skip-foot { margin-top: 0; }
+#rtCard > .rec-skip-foot { margin: 0; padding: 10px var(--space-2) 14px; }
+.rec-skip { display: grid; gap: 8px; }
+.rec-skip p { margin: 0; }
+.rec-skip-head { font-weight: 600; line-height: 1.4; }
+.rec-skip .opt { margin-inline-start: 2px; font-size: var(--t-foot); color: var(--muted); }
+.rec-skip-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+.bt6-cal-card > .rec-skip { margin-top: 12px; }
+@media (max-width: 359px) { form.add .actions:has(.rec-skip-btn) { column-gap: 8px; } form.add .actions:has(.rec-skip-btn) > .btn { padding: 0 12px; } form.add .actions:has(.rec-skip-btn) > .btn.tint, .rec-skip-act > .btn.tint { padding: 0 10px; } }
 form.add > .flabel:has(+ .ffield > textarea.grow), form.add > .flabel:has(+ .ffield.below) { align-self: start; padding-top: 10px; }
 @container (max-width: 19.5em) {
   form.add { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
@@ -6099,6 +6110,7 @@ dialog.ob-tour::backdrop { background: transparent; }
         <div class="card td4-card" id="td8GoalCard" hidden></div>
         <div class="card td4-card" id="td6WeekCard" hidden></div>
         <ul class="list card" id="todoList"></ul>
+        <div class="rec-skip-foot"><button type="button" class="btn tint plain rec-skip-btn" id="recSkipBtn_todo" data-skip="todo">きょうは記録しない</button></div>
         <div class="card td-focus-card" id="tdFocusCard" hidden></div>
       </section>
 
@@ -6331,6 +6343,7 @@ dialog.ob-tour::backdrop { background: transparent; }
             <button type="button" class="chip-btn" id="jn5DayCard">カードにする</button>
           </div>
           <div class="row-between">
+            <button type="button" class="btn tint plain rec-skip-btn" id="recSkipBtn_journal" data-skip="journal">きょうは記録しない</button>
             <span class="row-tail">
               <button type="button" class="link-btn danger" id="journalDelete">この日の記録を削除</button>
             </span>
@@ -6413,6 +6426,7 @@ dialog.ob-tour::backdrop { background: transparent; }
             <label class="flabel wt-size" for="wtSize-waist" hidden>ウエスト <span class="opt">任意</span></label>
             <div class="ffield wt-size" hidden><input type="number" id="wtSize-waist" step="0.1" min="10" max="300" inputmode="decimal"><span class="unit">cm</span></div>
             <div class="actions">
+              <button type="button" class="btn tint plain rec-skip-btn" id="recSkipBtn_weight" data-skip="weight">きょうは記録しない</button>
               <span class="muted small" id="wtState"></span>
               <button class="btn tint" type="submit" id="wtSubmit">記録する</button>
             </div>
@@ -6427,18 +6441,9 @@ dialog.ob-tour::backdrop { background: transparent; }
             <div class="ffield"><input type="number" id="wtIntake" step="1" min="0" max="9999" inputmode="numeric"><span class="unit">kcal</span></div>
             <p class="field-note" id="wtIntakeFillRow" hidden><button type="button" class="link-btn" id="wtIntakeFill"></button></p>
             <div class="actions">
-              <button type="button" class="btn tint plain" id="wtKcalSkip">きょうは記録しない</button>
+              <button type="button" class="btn tint plain rec-skip-btn" id="recSkipBtn_kcal" data-skip="kcal">きょうは記録しない</button>
               <span class="muted small" id="wtKcalState"></span>
               <button class="btn tint" type="submit" id="wtKcalSubmit">記録する</button>
-            </div>
-          </form>
-          <form class="add" id="wtSkipForm" autocomplete="off" hidden>
-            <p class="full wt-skip-head" id="wtSkipHead">きょうはカロリーを記録しません</p>
-            <label class="flabel full" for="wtSkipWhy">理由 <span class="opt">任意</span></label>
-            <textarea class="grow keep-lines full" id="wtSkipWhy" rows="2" maxlength="500"></textarea>
-            <div class="actions">
-              <button type="button" class="btn tint plain" id="wtSkipBack">やっぱり記録する</button>
-              <button class="btn tint" type="submit" id="wtSkipSave">保存する</button>
             </div>
           </form>
           <div class="card">
@@ -6550,7 +6555,7 @@ dialog.ob-tour::backdrop { background: transparent; }
             <p class="full field-note wo-last" id="woLast" hidden></p>
             <label class="flabel" for="woNote">メモ <span class="opt">任意</span></label>
             <div class="ffield"><input type="text" id="woNote" maxlength="1000"></div>
-            <div class="actions"><button class="btn" type="submit"><svg class="icon" width="24" height="24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>追加</button></div>
+            <div class="actions"><button type="button" class="btn tint plain rec-skip-btn" id="recSkipBtn_workout" data-skip="workout">きょうは記録しない</button><button class="btn" type="submit"><svg class="icon" width="24" height="24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>追加</button></div>
           </form>
           <p class="muted small wo-balance" id="woBalance" hidden></p>
           <div class="card" id="woPartsCard" hidden>
@@ -6612,7 +6617,7 @@ dialog.ob-tour::backdrop { background: transparent; }
           <label class="flabel" for="stNote">メモ <span class="opt">任意</span></label>
           <div class="ffield"><textarea id="stNote" class="grow keep-lines" rows="1" maxlength="1000"></textarea></div>
           <div class="st-note-hints" id="stNoteHints" role="group" aria-label="前のメモ" hidden></div>
-          <div class="actions"><button class="btn" type="submit"><svg class="icon" width="24" height="24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>追加</button></div>
+          <div class="actions"><button type="button" class="btn tint plain rec-skip-btn" id="recSkipBtn_study" data-skip="study">きょうは記録しない</button><button class="btn" type="submit"><svg class="icon" width="24" height="24" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>追加</button></div>
         </form>
         <ul class="list card" id="studyList"></ul>
         <div class="muted small" id="studyTotal"></div>
@@ -6664,11 +6669,12 @@ dialog.ob-tour::backdrop { background: transparent; }
           <div class="datenav"></div>
         </div>
         <div class="card rec-start" data-start="routine" hidden></div>
-        <div class="card">
+        <div class="card" id="rtCard">
           <div class="card-head row-between"><span id="rtHead">きょうのルーティーン</span><span class="muted small" id="rtCount"></span></div>
           <p class="rt-rest-note" id="rtRestNote" hidden>お休みの日です。チェックしなくても、連続は途切れません。</p>
           <ul class="list" id="rtList"></ul>
           <div class="rt-foot" id="rtFoot"></div>
+          <div class="rec-skip-foot"><button type="button" class="btn tint plain rec-skip-btn" id="recSkipBtn_routine" data-skip="routine">きょうは記録しない</button></div>
         </div>
         <div class="card" id="rtPausedCard" hidden>
           <div class="card-head">休止中の項目</div>
@@ -6734,6 +6740,7 @@ dialog.ob-tour::backdrop { background: transparent; }
           </div>
           <div class="mo2-split" id="mo2Split"></div>
           <button class="ex2-go" type="submit" id="exGo">支出を入力する</button>
+          <div class="rec-skip-foot"><button type="button" class="btn tint plain rec-skip-btn" id="recSkipBtn_money" data-skip="money">きょうは記録しない</button></div>
         </form>
         <div class="card pad mo-sum-card">
           <div class="money-sum" id="moneySum"></div>
@@ -9465,6 +9472,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   function renderTodos() {
     if (tdDrag || todoHold?.lifted) { tdRedrawLater = true; return; }
+    renderRecSkips("todo");
     tdRedrawLater = false;
     renderTodoBadge(); renderTodoTabs();
     td9Sync();
@@ -10174,7 +10182,8 @@ dialog.ob-tour::backdrop { background: transparent; }
           el("span", { class: "meal-slot-name" }, s),
           el("span", { class: "meal-slot-what" }, xs.length ? xs.map((m) => m.text).slice(0, 3).join("・") + (xs.length > 3 ? ` ほか ${xs.length - 3} 品` : "") : skip.includes(s) ? "食べなかった" : "まだ記録していません"),
           xs.length && xs.some((m) => typeof m.kcal === "number") ? el("span", { class: "num" }, keepUnits(`${fmtN(k)} kcal`)) : el("span"),
-          el("span", { class: "meal-slot-plus", "aria-hidden": "true" }, icon("plus", 20))), plans ? dt7SlotPlans(d, s) : null); })));
+          el("span", { class: "meal-slot-plus", "aria-hidden": "true" }, icon("plus", 20))), plans ? dt7SlotPlans(d, s) : null); })), recSkipFoot("meal"));
+    renderRecSkips("meal");
   }
   $("mealRecClose").addEventListener("click", mealRecClose);
   $("mealRec").addEventListener("close", () => {
@@ -12298,41 +12307,6 @@ dialog.ob-tour::backdrop { background: transparent; }
       if (date === viewDate) wtKcalState.textContent = weights.unsaved ? "保存できませんでした" : "";
     });
   });
-  function wtSkipOf(d) { const x = bodyDays.get(d)?.noKcal; return x && typeof x === "object" ? { on: !!x.on, why: String(x.why || "") } : null; }
-  function wtSkipPut(d, on, why) { bd2PutDay(d, { noKcal: on || why ? { on, why } : undefined }); }
-  function wtSkipKeep(d, text) {
-    const was = d ? wtSkipOf(d) : null, why = text.trim();
-    if (was?.on && why !== was.why) wtSkipPut(d, true, why);
-  }
-  function renderWtSkip(hasKcal) {
-    const x = wtSkipOf(viewDate), off = !!x?.on && !hasKcal, ta = $("wtSkipWhy"), day = viewDate === todayKey ? "きょう" : "この日", was = ta.dataset.day, text = ta.value;
-    $("wtKcalForm").hidden = off;
-    $("wtSkipForm").hidden = !off;
-    $("wtKcalSkip").hidden = hasKcal;
-    $("wtKcalSkip").textContent = `${day}は記録しない`;
-    setChildren($("wtSkipHead"), [`${day}は`, "カロリーを", "記録しません"].map((w) => el("span", { class: "phrase" }, w)));
-    $("wtSkipSave").textContent = x?.why ? "更新する" : "保存する";
-    if (was !== viewDate || document.activeElement !== ta) { ta.dataset.day = viewDate; ta.value = x?.why || ""; }
-    if (off) growField(ta);
-    if (was && was !== viewDate) wtSkipKeep(was, text);
-  }
-  $("wtKcalSkip").addEventListener("click", (ev) => {
-    wtKcalState.textContent = "";
-    wtSkipPut(viewDate, true, wtSkipOf(viewDate)?.why || "");
-    if (ev.detail === 0) $("wtSkipWhy").focus();
-  });
-  $("wtSkipBack").addEventListener("click", (ev) => {
-    wtSkipPut(viewDate, false, $("wtSkipWhy").value.trim());
-    if (ev.detail === 0) $("wtKcalSkip").focus();
-  });
-  $("wtSkipWhy").addEventListener("change", (ev) => wtSkipKeep(ev.target.dataset.day, ev.target.value));
-  $("wtSkipForm").addEventListener("submit", (ev) => {
-    ev.preventDefault();
-    const ta = $("wtSkipWhy");
-    if (!ta.value.trim() && !wtSkipOf(viewDate)?.why) { ta.focus(); return; }
-    ta.blur();
-    wtSkipKeep(ta.dataset.day, ta.value);
-  });
   $("wtTargetForm").addEventListener("submit", (ev) => {
     ev.preventDefault();
     saveBodyTargets();
@@ -12453,7 +12427,6 @@ dialog.ob-tour::backdrop { background: transparent; }
     }
     $("wtSubmit").textContent = hasKg ? "更新する" : "記録する";
     $("wtKcalSubmit").textContent = hasKcal ? "更新する" : "記録する";
-    renderWtSkip(hasKcal);
     const target = wtTarget();
     if (document.activeElement !== wtTargetInput) wtTargetInput.value = target > 0 ? fmtKg(target) : "";
     const fatGoal = fatTarget();
@@ -13037,6 +13010,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   Object.defineProperty(exCat, "value", { configurable: true, get() { return ex2SelVal.get.call(this); }, set(v) { ex2SelVal.set.call(this, v); ex2Tiles(); } });
   Object.defineProperty(exDate, "value", { configurable: true, get() { return ex2InVal.get.call(this); }, set(v) { ex2InVal.set.call(this, v); ex2DateText(); } });
   function ex2DateText() {
+    renderRecSkips("money");
     const d = ex2InVal.get.call(exDate), t = $("exDateText");
     if (t) t.replaceChildren(...(/^\d{4}-\d{2}-\d{2}$/.test(d || "") ? [el("span", { class: "ex2-y" + (d.slice(0, 4) === todayKey.slice(0, 4) ? "" : " far") }, `${d.slice(0, 4)}年`), `${Number(d.slice(5, 7))}月${Number(d.slice(8))}日(${WD[parseYmd(d).getDay()]})`] : ["日付を選ぶ"]));
   }
@@ -14501,7 +14475,7 @@ dialog.ob-tour::backdrop { background: transparent; }
       const [h, mi] = rr.at.split(":").map(Number), left = rtDayState(todayKey).items.filter((r) => !rtDoneOn(r, todayKey));
       for (let i = 0; i <= PUSH_AHEAD; i++) {
         const d = addDays(todayKey, i), p = parseYmd(d), at = new Date(p.getFullYear(), p.getMonth(), p.getDate(), h, mi).getTime();
-        if (at <= now + 5000 || at > now + PUSH_AHEAD * 864e5 || (i === 0 && !left.length) || rtRest(d) || rtWaits(d)) continue;
+        if (at <= now + 5000 || at > now + PUSH_AHEAD * 864e5 || (i === 0 && !left.length) || rtRest(d) || rtWaits(d) || recSkipped("routine", d)) continue;
         out.push({ at, title: "ルーティーン", body: i === 0 ? `まだの項目：${left.map((r) => oneLine(r.name)).join("・")}`.slice(0, 280) : "きょうのルーティーンは、ぜんぶできましたか？", tag: `rt-remind:${d}`, url: "./#routine" });
       }
     }
@@ -14565,6 +14539,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   function pushSig() {
     const parts = [todayKey];
     parts.push(...recStartParts());
+    parts.push(["recSkip", ...["routine", "workout"].map((k) => bodyDays.items.filter((x) => x.noRec?.[k]?.on && x.id >= todayKey && recSkipped(k, x.id)).map((x) => x.id))]);
     parts.push(...recRemindParts());
     const rr = rtRemind();
     if (rr.on) parts.push(["rtRemind", rr.at, rtRest(todayKey), rtItemsOn(todayKey).filter((r) => !rtDoneOn(r, todayKey)).map((r) => r.name), routineDays.items.filter((x) => x.rest && x.date > todayKey).map((x) => x.date)]);
@@ -17988,13 +17963,13 @@ dialog.ob-tour::backdrop { background: transparent; }
       tile("todo", String(todoAll), "件",
         recStartDay("todo") ? recStartWord("todo") : todoAll ? todoTileSub(overdue, undone.length - dueToday - overdue) : todos.items.length ? "すべて完了" : null,
         todoTileList(top)),
-      tile("journal", j?.text ? "記録済み" : recStartWord("journal") || "まだ"),
+      tile("journal", j?.text ? "記録済み" : recStartWord("journal") || recSkipSay("journal", "まだ")),
       tile("diet", null, null, null, el("div", { class: "dt-cols dt-four" },
         dietCol("weight", wLast ? fmtKg(wLast.kg) : recStartWord("weight") || "未記録", wLast ? "kg" : null, recStartDay("weight") ? (wLast ? recStartWord("weight") : null) : wDiff === null ? null : [el("span", { class: "phrase" }, "1週間前から"), " ", el("span", { class: "phrase" }, `${wDiff > 0 ? "+" : wDiff < 0 ? "−" : "±"}${fmtKg(Math.abs(wDiff))} kg`)]),
-        dietCol("meal", ms.length ? "記録済み" : recStartWord("meal") || "未記録", null, kcalNow === null ? null : [el("span", { class: "phrase" }, fmtN(kcalNow)), " ", el("span", { class: "phrase" }, `/ ${fmtN(kcalGoal())} kcal`)]),
-        dietCol("sleep", slMins ? String(Math.floor(slMins / 60)) : recStartWord("sleep") || "未記録", slMins ? `時間${slMins % 60 ? slMins % 60 + "分" : ""}` : null, null),
+        dietCol("meal", ms.length ? "記録済み" : recStartWord("meal") || recSkipSay("meal", "未記録"), null, kcalNow === null ? null : [el("span", { class: "phrase" }, fmtN(kcalNow)), " ", el("span", { class: "phrase" }, `/ ${fmtN(kcalGoal())} kcal`)]),
+        dietCol("sleep", slMins ? String(Math.floor(slMins / 60)) : recStartWord("sleep") || recSkipSay("sleep", "未記録"), slMins ? `時間${slMins % 60 ? slMins % 60 + "分" : ""}` : null, null),
         dietMoves(mvRows, mvList))),
-      tile("study", stMins > 0 ? String(stMins) : recStartWord("study") || "まだ", stMins > 0 ? "分" : null),
+      tile("study", stMins > 0 ? String(stMins) : recStartWord("study") || recSkipSay("study", "まだ"), stMins > 0 ? "分" : null),
       tile("routine", rts.length ? String(rts.length - rtLeft.length) : recStartWord("routine") || null, rts.length ? `/ ${rts.length}` : null,
         null, routineTileList(rts, rtDone)),
       tile("okane", null, null, null, [el("div", { class: "dt-cols mo-cols", style: `--n:${Math.max(...moBig.map((x) => x.length))}` },
@@ -19268,16 +19243,99 @@ dialog.ob-tour::backdrop { background: transparent; }
     }
     for (const [k] of recStartKinds()) syncRecStart(k);
   }
+  function recSkipKinds() {
+    return [["journal", "日記", "jnCard"], ["weight", "体重", "wtForm"], ["kcal", "カロリー", "wtKcalForm"], ["meal", "食事", "mealSlots"], ["workout", "運動", "workoutForm"],
+      ["sleep", "睡眠", "bd2Daily"], ["study", "勉強", "studyForm"], ["routine", "ルーティーン", "rtCard"], ["money", "家計簿", ""], ["job", "バイト", ""], ["todo", "ToDo", ""]];
+  }
+  function recSkipDay(k) { return k === "todo" ? todayKey : k === "money" ? (isDay($("exDate").value) ? $("exDate").value : todayKey) : k === "job" ? bt6CalPick || todayKey : viewDate; }
+  function recSkipOf(k, d) { const y = bodyDays.get(d), x = k === "kcal" ? y?.noKcal : y?.noRec?.[k]; return x && typeof x === "object" ? { on: !!x.on, why: String(x.why || "") } : null; }
+  function recSkipPut(k, d, on, why) {
+    const v = on || why ? { on, why } : undefined;
+    if (k === "kcal") { bd2PutDay(d, { noKcal: v }); return; }
+    const all = { ...(bodyDays.get(d)?.noRec || {}) };
+    if (v) all[k] = v; else delete all[k];
+    bd2PutDay(d, { noRec: Object.keys(all).length ? all : undefined });
+  }
+  function recSkipHas(k, d) {
+    if (k === "kcal") return wtHasKcal(weights.get(d));
+    if (k === "sleep") { const x = bodyDays.get(d); return !!x && (recHm(x.bed) || recHm(x.wake)); }
+    if (k === "routine") return rtItemsOn(d).some((r) => rtDoneOn(r, d));
+    if (k === "job") return shifts.items.some((x) => x.date === d);
+    return recHas(k, d);
+  }
+  function recSkipped(k, d) { return !!recSkipOf(k, d)?.on && !recSkipHas(k, d); }
+  function recSkipKeep(k, d, text) {
+    const was = d ? recSkipOf(k, d) : null, why = text.trim();
+    if (was?.on && why !== was.why) recSkipPut(k, d, true, why);
+  }
+  function recSkipSay(k, not) { return recSkipped(k, todayKey) ? "記録しない" : not; }
+  function recSkipAway(k) { return k === "todo" && (todoPart === "done" || tdFocusOn()); }
+  function recSkipWord(d) { return d === todayKey ? "きょうは" : "この日は"; }
+  function recSkipFoot(k) { const b = el("button", { type: "button", class: "btn tint plain rec-skip-btn", id: "recSkipBtn_" + k, "data-skip": k }); recSkipBtnSync(b, k); return el("div", { class: "rec-skip-foot", hidden: b.hidden }, b); }
+  function recSkipBtnSync(b, k) {
+    const d = recSkipDay(k), w = recSkipWord(d) + "記録しない";
+    if (b.textContent !== w) b.textContent = w;
+    b.hidden = !!recSkipOf(k, d)?.on || recSkipHas(k, d) || recSkipAway(k) || (k === "routine" && !rtItemsOn(d).length) || (k === "study" && stTmMs(stTmGet()) > 0);
+    if (b.parentElement?.classList.contains("rec-skip-foot")) b.parentElement.hidden = b.hidden;
+  }
+  function recSkipBox(k, tile) {
+    let box = $("recSkip_" + k);
+    if (box) return box;
+    const ta = el("textarea", { class: "grow keep-lines", id: "recSkipWhy_" + k, rows: 2, maxlength: 500, oninput: () => growField(ta), onchange: () => recSkipKeep(k, ta.dataset.day, ta.value) });
+    box = el("div", { class: k === "job" ? "rec-skip" : "card pad rec-skip", id: "recSkip_" + k, "data-k": k, role: "group", "aria-labelledby": "recSkipHead_" + k },
+      el("p", { class: "rec-skip-head", id: "recSkipHead_" + k }), el("label", { for: ta.id }, "理由 ", el("span", { class: "opt" }, "任意")), ta,
+      el("div", { class: "rec-skip-act" },
+        el("button", { type: "button", class: "btn tint plain rec-skip-back", id: "recSkipBack_" + k, onclick: (ev) => {
+          recSkipPut(k, ta.dataset.day, false, ta.value.trim());
+          if (ev.detail === 0) $("recSkipBtn_" + k)?.focus();
+        } }, "やっぱり記録する"),
+        el("button", { type: "button", class: "btn tint", id: "recSkipSave_" + k, onclick: () => {
+          if (!ta.value.trim() && !recSkipOf(k, ta.dataset.day)?.why) { ta.focus(); return; }
+          ta.blur();
+          recSkipKeep(k, ta.dataset.day, ta.value);
+        } }, "保存する")));
+    (tile ? $(tile) : k === "money" ? $("exForm") : $("recSkipBtn_" + k).parentElement).after(box);
+    return box;
+  }
+  var recSkipReady = false;
+  function renderRecSkips(only) {
+    if (!recSkipReady) return;
+    for (const [k, name, tile] of recSkipKinds()) {
+      const b = $("recSkipBtn_" + k);
+      if (!b || (only && only !== k)) continue;
+      const d = recSkipDay(k), x = recSkipOf(k, d), off = recSkipped(k, d) && !recSkipAway(k);
+      recSkipBtnSync(b, k);
+      if (tile) $(tile).classList.toggle("rec-skipped", off); else if (k === "money") $("exForm").classList.toggle("rec-skip-part", off);
+      if (!off && !$("recSkip_" + k)) continue;
+      const box = recSkipBox(k, tile), ta = $("recSkipWhy_" + k), head = $("recSkipHead_" + k), save = $("recSkipSave_" + k), was = ta.dataset.day, text = ta.value, sw = x?.why ? "更新する" : "保存する", hw = [recSkipWord(d), `${name}を`, "記録しません"];
+      box.hidden = !off;
+      if (head.textContent !== hw.join("")) setChildren(head, hw.map((w) => el("span", { class: "phrase" }, w)));
+      if (save.textContent !== sw) save.textContent = sw;
+      if (was !== d || document.activeElement !== ta) { ta.dataset.day = d; if (ta.value !== (x?.why || "")) ta.value = x?.why || ""; }
+      if (off) growField(ta);
+      if (was && was !== d) recSkipKeep(k, was, text);
+    }
+  }
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest?.(".rec-skip-btn");
+    if (!b) return;
+    const k = b.dataset.skip, d = recSkipDay(k);
+    wtState.textContent = wtKcalState.textContent = "";
+    recSkipPut(k, d, true, recSkipOf(k, d)?.why || "");
+    const q = $("recSkip_" + k)?.getBoundingClientRect(), foot = innerHeight - (k === "todo" ? 224 : 150);
+    if (q?.height && (q.top < 110 || q.bottom > foot)) window.scrollBy(0, Math.round(Math.min(q.top - 110, q.bottom - foot)));
+    if (ev.detail === 0) $("recSkipWhy_" + k)?.focus();
+  });
   function recAllWait() { const l = recRemind().kinds; return l.length > 0 && l.every((k) => recWaits(k, todayKey)); }
   function recStartName(k) { return recStartKinds().find(([x]) => x === k)[1]; }
   function recRemindBody(miss) { return `きょうは${recNames(miss)}の記録がまだです`; }
-  function recMissing(d, r = recRemind()) { return r.kinds.filter((k) => !recWaits(k, d) && !recHas(k, d)); }
+  function recMissing(d, r = recRemind()) { return r.kinds.filter((k) => !recWaits(k, d) && !recHas(k, d) && !recSkipped(k, d)); }
   function recRemindAlarms(now) {
     const r = recRemind(), out = [];
     if (!r.on || !r.kinds.length) return out;
     const todayMiss = recMissing(todayKey, r), noBlock = tsumiBlocks(false, "tally").today === 0, badge = !tdBadgeOn();
     for (let i = 0; i <= PUSH_AHEAD; i++) {
-      const d = addDays(todayKey, i), miss = i === 0 ? todayMiss : r.kinds.filter((k) => !recWaits(k, d)), p = parseYmd(d);
+      const d = addDays(todayKey, i), miss = i === 0 ? todayMiss : r.kinds.filter((k) => !recWaits(k, d) && !recSkipped(k, d)), p = parseYmd(d);
       if (!miss.length || rtRest(d)) continue;
       for (const t of r.times) {
         const [h, mi] = t.split(":").map(Number), at = new Date(p.getFullYear(), p.getMonth(), p.getDate(), h, mi).getTime();
@@ -20419,7 +20477,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   $("copyCancel").addEventListener("click", () => { copyPending = null; $("copyAsk").hidden = true; rec6CopyClose(); });
   $("copiesBtn").addEventListener("click", async () => { if (sheetEl.open) closeSheet(true); copyPending = null; $("copyAsk").hidden = true; rec6CopyClose(); await renderCopies(); showTab("copies"); });
 
-  const APP_VERSION = "2027年1月1日 10:43";
+  const APP_VERSION = "2027年1月1日 12:44";
 
   const STORAGE_LIMIT = 5 * 1024 * 1024;
   function storageUsed() {
@@ -34493,7 +34551,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   function bd2PutDay(d, patch, undoWords) {
     const was = bd2Day(d), next = { ...(was || {}), date: d, ...patch, createdAt: was?.createdAt || Date.now(), updatedAt: Date.now() };
     for (const k of Object.keys(next)) if (next[k] === undefined) delete next[k];
-    const empty = !num(next.water) && !isHm(next.bed || "") && !isHm(next.wake || "") && !num(next.temp) && !next.cond && !next.note && !num(next.steps) && !num(next.sys) && !num(next.dia) && !num(next.pulse) && !num(next.veg) && !num(next.alc) && !num(next.caf) && !(Array.isArray(next.pain) && next.pain.length) && ![1, 2, 3].includes(next.sleepQ) && !next.skip && !next.noKcal && !num(next.night) && !(Array.isArray(next.skipMeal) && next.skipMeal.length);
+    const empty = !num(next.water) && !isHm(next.bed || "") && !isHm(next.wake || "") && !num(next.temp) && !next.cond && !next.note && !num(next.steps) && !num(next.sys) && !num(next.dia) && !num(next.pulse) && !num(next.veg) && !num(next.alc) && !num(next.caf) && !(Array.isArray(next.pain) && next.pain.length) && ![1, 2, 3].includes(next.sleepQ) && !next.skip && !next.noKcal && !next.noRec && !num(next.night) && !(Array.isArray(next.skipMeal) && next.skipMeal.length);
     act(async () => { if (empty) { if (was) takeBack(bodyDays, [d]); } else await bodyDays.write(d, next); });
     if (undoWords) flash(undoWords, () => act(async () => { if (was) await bodyDays.write(d, was); else takeBack(bodyDays, [d]); }));
   }
@@ -34526,12 +34584,13 @@ dialog.ob-tour::backdrop { background: transparent; }
       setChildren(box,
         el("div", { class: "bd2-sec" }, el("div", { class: "row-between" }, el("span", { class: "bd2-sec-head" }, "睡眠"), el("span", { class: "bd2-sleep-v" })),
           el("div", { class: "bd2-sleep-rows" }, line("moon", "寝た", bed), line("sun", "起きた", wake)),
-          el("p", { class: "sub bd2-sleep-note" })));
+          el("p", { class: "sub bd2-sleep-note" })), recSkipFoot("sleep"));
     }
     bd2SleepPills(box);
     const mins = bd2SleepMins(x), avg = bd2SleepAvg(d);
     box.querySelector(".bd2-sleep-v").textContent = mins ? keepUnits(durText(mins)) : "—";
     const note = box.querySelector(".bd2-sleep-note");
+    renderRecSkips("sleep");
     note.textContent = avg ? `この7日の平均 ${keepUnits(durText(avg))}${avg < 360 ? "（短め。体重が落ちにくくなることがあります）" : ""}` : "";
     note.hidden = !avg;
   }
@@ -41121,6 +41180,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   function h3Mine() {
     return recRemind().kinds.map((k) => {
       if (recWaits(k, todayKey)) return { k, name: recKindName(k), done: false, wait: recStartWord(k), mine: true };
+      if (recSkipped(k, todayKey)) return { k, name: recKindName(k), done: false, wait: "記録しない", mine: true };
       const done = recHas(k, todayKey), rts = k === "routine" ? rtItemsOn(todayKey) : null, sl = k === "sleep" ? bodyDays.get(todayKey) : null;
       const note = !done ? "" : k === "todo" || rts ? "完了" : k === "money" && mo2ZeroDays().has(todayKey) && !expenses.items.some((e) => e.date === todayKey && !e.fixed) ? "使っていない日" : "記録しました";
       const sub = done ? "" : sl && recHm(sl.bed) ? "起きた時刻がまだです" : sl && recHm(sl.wake) ? "寝た時刻がまだです" : "";
@@ -42620,7 +42680,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (!r.on || !r.days.length) return out;
     for (let i = 0; i < 7; i++) {
       const d = addDays(todayKey, i);
-      if (!r.days.includes(parseYmd(d).getDay()) || (i === 0 && workouts.items.some((w) => w.date === d)) || recWaits("workout", d)) continue;
+      if (!r.days.includes(parseYmd(d).getDay()) || (i === 0 && workouts.items.some((w) => w.date === d)) || recWaits("workout", d) || recSkipped("workout", d)) continue;
       const at = dayAt(d, r.at);
       if (at > now + 5000) out.push({ at, title: "運動の時間です", body: dt7MenuWords(d), tag: `dt7-wo:${d}`, url: "./#workout" });
     }
@@ -45687,7 +45747,7 @@ dialog.ob-tour::backdrop { background: transparent; }
 
   var bt6CalPick = null;
   function renderBt6Cal() {
-    const box = $("bt6Cal"), ym = viewMonth, n = daysInMonth(ym), ws = weekStart(), lead = (parseYmd(ym + "-01").getDay() - ws + 7) % 7, by = new Map();
+    const ym = viewMonth, n = daysInMonth(ym), ws = weekStart(), lead = (parseYmd(ym + "-01").getDay() - ws + 7) % 7, by = new Map();
     for (const x of shifts.items) if (isDay(x.date || "") && monthOf(x.date) === ym) { if (!by.has(x.date)) by.set(x.date, []); by.get(x.date).push(x); }
     if (bt6CalPick && monthOf(bt6CalPick) !== ym) bt6CalPick = null;
     const cells = [...Array.from({ length: 7 }, (_, i) => el("span", { class: "bt6-wd", "aria-hidden": "true" }, WD[(ws + i) % 7])), ...Array.from({ length: lead }, () => el("span", {}))];
@@ -45705,7 +45765,8 @@ dialog.ob-tour::backdrop { background: transparent; }
         list.length ? el("ul", { class: "list" }, list.map((x) => { const nm = `${x.start}〜${x.end}`; return el("li", {}, el("span", { class: "body" }, editLink("shift", x.id, nm, `${fmtShort(x.date)} ${nm}`), el("span", { class: "sub" }, dotParts([bt3JobName(x), durText(shiftMinutes(x).all), x.tentative ? "仮" : null, x.memo || null]))), el("span", { class: "amount" }, fmtYen(shiftPay(x, jobOf(x.jobId))))); })) : null,
         el("button", { type: "button", class: "btn tint", onclick: (ev) => openRecNew("shift", ev.detail === 0, { date: bt6CalPick }) }, "この日に勤務を入れる")));
     }
-    setChildren(box, parts);
+    setChildren($("bt6CalIn"), parts);
+    renderRecSkips("job");
   }
 
   function bt6Periods(job) { return (Array.isArray(job && job.periods) ? job.periods : []).filter((x) => x && isDay(x.from || "") && isDay(x.to || "") && x.from <= x.to && num(x.plus) > 0); }
@@ -45801,7 +45862,7 @@ dialog.ob-tour::backdrop { background: transparent; }
 
   function bt6Build() {
     if ($("bt6Cal")) return;
-    $("jobYear").before(el("div", { class: "card pad bt6-cal-card", id: "bt6Cal", hidden: true }));
+    $("jobYear").before(el("div", { class: "card pad bt6-cal-card", id: "bt6Cal", hidden: true }, el("div", { id: "bt6CalIn" }), recSkipFoot("job")));
   }
   function renderBt6() {
     bt6Build();
@@ -47467,7 +47528,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     const out = [], h = Number(g.at.slice(0, 2)), mi = Number(g.at.slice(3)), risk = rt4AtRisk(), going = routines.items.some((r) => !rtPausedNow(r) && routineStreak(r.id, todayKey) >= 2);
     for (let i = 0; i <= PUSH_AHEAD; i++) {
       const d = addDays(todayKey, i), p = parseYmd(d), at = new Date(p.getFullYear(), p.getMonth(), p.getDate(), h, mi).getTime();
-      if (at <= now + 5000 || at > now + PUSH_AHEAD * 864e5 || rtRest(d) || rtWaits(d)) continue;
+      if (at <= now + 5000 || at > now + PUSH_AHEAD * 864e5 || rtRest(d) || rtWaits(d) || recSkipped("routine", d)) continue;
       if (i === 0) {
         if (!risk.length) continue;
         const [r, n] = risk[0];
@@ -50299,9 +50360,11 @@ dialog.ob-tour::backdrop { background: transparent; }
       const top = Math.max(6, b.top - 6), left = Math.max(6, b.left - 6), right = Math.min(vw - 6, b.right + 6), bottom = Math.min(vh - 6, b.bottom + 6, top + Math.max(96, vh * (s.tall || .46)));
       if (right - left > 12 && bottom - top > 12) r = { left, top, width: right - left, height: bottom - top };
     }
+    const h = tip.offsetHeight;
+    if (r && vh - (r.top + r.height) < h + 24 && r.top < h + 24) { const room = Math.floor(vh - r.top - h - 24); if (room >= 96) r.height = room; }
     Object.assign(hole.style, r ? { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" } : { left: vw / 2 + "px", top: vh / 2 + "px", width: "0px", height: "0px" });
     hole.style.borderRadius = r && t && /%|999/.test(getComputedStyle(t).borderRadius) ? "999px" : "";
-    const h = tip.offsetHeight, under = r ? vh - (r.top + r.height) : 0, over = r ? r.top : 0;
+    const under = r ? vh - (r.top + r.height) : 0, over = r ? r.top : 0;
     const y = !r ? (vh - h) / 2 : under >= h + 24 ? r.top + r.height + 12 : over >= h + 24 ? r.top - h - 12 : under >= over ? vh - h - 12 : 12;
     tip.style.top = Math.round(clampTo(y, 8, Math.max(8, vh - h - 8))) + "px";
   }
@@ -50506,6 +50569,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   function renderAll() {
     tsumiTallied = null; tsumiStale = true; tsumiGen++; rtIdx = null;
     for (const fn of [renderDateNavs, renderHome, renderTodos, renderJournal, renderMeals, renderWorkouts, renderRunLevel, renderStudy, renderRoutine, renderWeight, renderMoney, renderGoals, renderCalendar, renderLabels, renderTileList, renderBackup, renderRecSettings, renderTrashRow, renderCopyRow, renderSyncRow, renderEmptyHint, renderSummary, renderRecStarts, tsTilesRender, renderTsumi, noteTsumiStep, paintChart, renderPushStates]) { if (canWait(fn)) drawLater(fn); else { laterDraws.delete(fn.name); draw(fn); } }
+    draw(renderRecSkips);
     pushSoon();
     syncTsumiBadge();
     if (tab === "reclist") draw(renderRecList);
@@ -50562,7 +50626,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     syncBooted = true;
     startSync();
   }
-  function start() { try { boot(); } finally { skAway(); } }
+  function start() { try { recSkipReady = true; boot(); } finally { skAway(); } }
   setTimeout(skAway, 8000);
   if (ALL_STORES.some((s) => s.big)) loadBig().finally(start); else start();
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { flushBig(); skLeave(); } });

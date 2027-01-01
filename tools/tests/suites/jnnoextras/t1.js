@@ -60,7 +60,7 @@ const even = (s) => s.weekNext === "jn4WeekCard" && s.gaps.every((g) => g === s.
   await p.click("#sheetDone"); await p.waitForTimeout(600);
   // a day of the week before, not written; then one written
   await goDay(p, "2026-12-16", "#sec-journal"); await p.waitForTimeout(700); s = await look(p);
-  ok(clean(s) && even(s) && /のふりかえり 1 日・5 字/.test(s.week) && J(s.btns) === '["テンプレート"]', "9. a day not written, in the week before: none of them, no gap; the week's days", [s.ids, s.week, s.btns, s.gaps]);
+  ok(clean(s) && even(s) && /のふりかえり 1 日・5 字/.test(s.week) && J(s.btns) === '["テンプレート","この日は記録しない"]', "9. a day not written, in the week before: none of them, no gap; the week's days", [s.ids, s.week, s.btns, s.gaps]);
   ok(J((await kept(p, "settings")).filter((x) => x.id.startsWith("jnWeek:"))) === J(WEEKS), "10. the weeks' words of before kept with the account", (await kept(p, "settings")).map((x) => x.id));
   ok(!p.errs.length && !p.real.length, "no page errors, the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();

@@ -104,7 +104,7 @@ const rises = (m) => m.filter((x) => /translateY\(18px\)/.test(x.from));
     part("a script that fails", async () => {
       const p = await open(b, "home", { mo: true });
       await p.reload(); await p.waitForTimeout(2300);
-      const boot = "  function start() { try { boot(); }";
+      const boot = "  function start() { try { recSkipReady = true; boot(); }";
       ok((await page()).includes(boot), "(the app's start, as this test looks for it)");
       await serve(p, (t) => LATE(t).replace("function boot() {", 'function boot() { throw new Error("made by the test");')); await late(p, 100);
       await p.reload(); await p.waitForTimeout(1300);

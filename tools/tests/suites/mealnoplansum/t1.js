@@ -24,7 +24,7 @@ const rows = (p, box, slot) => p.evaluate(({ box, slot }) => [...document.queryS
 // what the sum said: its words (both kinds), its line, and what follows the list of 区分 in きょうの記録
 const sumGone = (p) => p.evaluate(() => {
   const box = document.getElementById("mealSlots"), t = box.innerText;
-  return !/予定をぜんぶ食べると|目安まで あと|kcal 超えます/.test(t) && !box.querySelector(".meal-plan-sum") && box.lastElementChild?.classList.contains("meal-slot-list");
+  return !/予定をぜんぶ食べると|目安まで あと|kcal 超えます/.test(t) && !box.querySelector(".meal-plan-sum") && [...box.children].filter((x) => !x.classList.contains("rec-skip-foot")).pop()?.classList.contains("meal-slot-list");
 });
 const side = (p) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 async function open(b, settings, o = {}) {

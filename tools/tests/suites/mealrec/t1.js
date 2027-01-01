@@ -36,7 +36,7 @@ async function putBack(p, kept) {
   await p.evaluate((P) => localStorage.setItem(P + "dietPart", "meal"), P); await p.reload(); await p.waitForTimeout(1000);
 
   // the 区分 on the page
-  ok((await txt(p, "#mealSlots")) === "きょうの記録 朝食 まだ記録していません 昼食 まだ記録していません 夕食 まだ記録していません 間食 まだ記録していません", "the 区分", await txt(p, "#mealSlots"));
+  ok((await txt(p, "#mealSlots")) === "きょうの記録 朝食 まだ記録していません 昼食 まだ記録していません 夕食 まだ記録していません 間食 まだ記録していません きょうは記録しない", "the 区分", await txt(p, "#mealSlots"));
   // 朝食's screen: the title, the 区分, the tiles, 朝食's past foods, 0 kcal and 食べなかった
   await p.click('#mealSlots button[data-slot="朝食"]'); await p.waitForTimeout(400);
   ok(await open(p) && (await txt(p, "#mealRecTitle")) === "11/18（水） 朝食の記録" && (await p.getAttribute('#mealRecSlots button:has-text("朝食")', "aria-pressed")) === "true", "朝食's screen");
