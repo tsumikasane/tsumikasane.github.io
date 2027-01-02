@@ -45,7 +45,7 @@ const good = (l) => l.heads.every(([, under, over]) => under === 8 && (over === 
     // its 設定, shown under it
     await p.evaluate(() => { document.getElementById("wxMoreBox").hidden = false; }); await p.waitForTimeout(300);
     l = await look(p); const more = l.heads.map((h) => h[0]);
-    ok(["朝の天気のお知らせ", "雨のお知らせ", "場所", "ページの出し方"].every((n) => more.includes(n)) && good(l), `3. ${width}px 天気の設定: so too`, l);
+    ok(["外の予定のお知らせ", "見守りの場所のお知らせ", "場所", "ページの出し方"].every((n) => more.includes(n)) && good(l), `3. ${width}px 天気の設定: so too`, l);
     // あしたの準備, of an evening
     const DAY = "2026-12-15", TMR = "2026-12-16", T0 = Date.parse(`${DAY}T09:00:00+09:00`);
     const q = await open(b, at("20:30", DAY), { events: [{ id: "e1", date: TMR, time: "10:00", endTime: "12:00", title: "例の予定A", createdAt: T0 }], todos: [{ id: "t1", text: "例のレポート", done: false, due: TMR, createdAt: T0 }] }, "home", { viewport: { width, height: 852 } }); all.push(q);

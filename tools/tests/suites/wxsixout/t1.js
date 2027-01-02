@@ -2,12 +2,13 @@
 // 空気（黄砂など）), 1時間ごと（48時間）'s heading and graph, and the three days きのう・きょう・あした, each as a feature; and three
 // notes under 表示する項目 and ページの出し方, the words alone. On a device that had the five notifications on, with weather each
 // would tell of (heat, thunder, snow, days off, 黄砂): none sent to the notification server (the test's own), what the device
-// kept as it was, the others (朝の天気) as before; the air and the 16 days, read by them alone, no longer asked for. Kept:
+// kept as it was, the others (外の予定) as before; the air and the 16 days, read by them alone, no longer asked for. Kept:
 // 気温・風・湿度・雨量・紫外線 and the 48 hours, clear of the card over them; the sections picked and put in order; かんたん表示. 320
 // wide and dark: the same, no sideways scroll. No errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const D = require("../weather7/data");
+const { withOuts } = require("../weather7/outs");
 const { sent } = require("../weather7/sent");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -56,16 +57,16 @@ const good = (x) => !x.out.length && !x.notes.length && !x.heads.some((h) => h =
 const setting = (p, id) => p.evaluate(({ P, id }) => JSON.parse(localStorage.getItem(P + "settings") || "[]").find((x) => x.id === id) || null, { P, id });
 (async () => {
   const b = await chromium.launch(), all = [];
-  const p = await open(b, { ...KEPT, wxMorning: { on: true, at: "07:00" } }); all.push(p);
+  const p = await open(b, withOuts(KEPT)); all.push(p);
   // 1. what was taken out, not there; the hours and what they show, clear of the day's card
   let x = await look(p);
   ok(good(x), "1. no ほかのお知らせ, no graph, no three days, none of the three notes; 気温〜紫外線 and the 48 hours first, clear of the card over them", x);
-  // 2. the five notifications: none sent though on before; 朝の天気 as before; the list of the weather's without them
+  // 2. the five notifications: none sent though on before; 外の予定 as before (朝の天気 till 2027-01-02); the list of the weather's without them
   const l = await sent(p);
-  ok(l.tags.some((t) => t.startsWith("wx-morning:")) && !l.tags.some((t) => FIVE.test(t)), "2a. sent to the notification server: 朝の天気, none of the five", l.tags);
+  ok(l.tags.some((t) => t.startsWith("wx-outplan:")) && !l.tags.some((t) => FIVE.test(t)), "2a. sent to the notification server: 外の予定, none of the five", l.tags);
   await p.locator("#wx14Notes summary").scrollIntoViewIfNeeded(); await p.click("#wx14Notes summary"); await p.waitForTimeout(200);
   const names = await p.$$eval("#wx14NoteList .wx14-nl", (n) => n.map((y) => y.textContent));
-  ok(names.length === 9 && names.includes("朝の天気") && !names.some((n) => ["水分補給", "荒れた天気", "雪", "休みの前の晩", "空気（黄砂など）"].includes(n)), "2b. 天気のお知らせの一覧: the nine there are, none of the five", names);
+  ok(names.length === 5 && names.includes("外の予定と雨") && !names.some((n) => ["水分補給", "荒れた天気", "雪", "休みの前の晩", "空気（黄砂など）"].includes(n)), "2b. 天気のお知らせの一覧: the five there are, none of the five", names);
   const kept = await p.evaluate(({ P, ks }) => ks.map((k) => localStorage.getItem(P + k)), { P, ks: Object.keys(KEPT) });
   ok(kept.every((v) => v === "1"), "2c. what the device kept of them: as it was", kept);
   // 3. asked for: the forecast, neither the air nor the 16 days

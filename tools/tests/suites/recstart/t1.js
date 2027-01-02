@@ -124,7 +124,7 @@ async function days(b) {
   await page(p, "routine");
   let l = await p.evaluate(() => ({ list: document.getElementById("rtList").getClientRects().length > 0, span: [...document.querySelectorAll("#rt5SpanList li .body")].map((x) => x.innerText.replace(/\s+/g, "")), yday: document.getElementById("rt3YdayCard")?.hidden }));
   ok(!l.list && J(l.span) === J(["例の習慣2027年1月1日（金）から"]), "3. ルーティーン: no list till then, the item with its day", l);
-  ok(l.yday === true, "3. ルーティーン: yesterday's not asked", l);
+  ok(l.yday === undefined, "3. ルーティーン: yesterday's not asked", l); // (the card itself: taken out at the user's call, 2027-01-02, tools/REMOVED.md)
   await p.context().close();
   // the day itself
   p = await open(b, {}, "2027-01-01");
@@ -139,7 +139,7 @@ async function days(b) {
   ok(J(await kept(p, "journal")) === J([{ from: DAY, on: "2027-01-01" }]), "3. the days it waited kept");
   await page(p, "routine");
   l = await p.evaluate(() => ({ list: [...document.querySelectorAll("#rtList li")].length, span: document.getElementById("rt5SpanCard").hidden, yday: document.getElementById("rt3YdayCard")?.hidden }));
-  ok(l.list === 1 && l.span && l.yday, "3. ルーティーン on 1月1日: its item to do, the day before not asked", l);
+  ok(l.list === 1 && l.span && l.yday === undefined, "3. ルーティーン on 1月1日: its item to do, the day before not asked", l);
   await p.context().close();
   // begun early, some days on: the days gone by stay
   p = await open(b, {}, "2026-12-30");

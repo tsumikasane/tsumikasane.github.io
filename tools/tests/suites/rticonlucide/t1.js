@@ -3,7 +3,7 @@
 // in a field: the field taken out, 2026-12-13) and kept by its mark as before (the data the same). なし as before; one
 // typed (its field, and one typed shown: taken out at the user's call, 2026-12-13, tools/REMOVED.md): kept, shown
 // nowhere. The name's icon on the
-// row, the week's table, 項目ごとの記録, きのうのチェック忘れ and 1つずつ進める, those picked before too, on the name's line.
+// row, the week's table, 項目ごとの記録 and 1つずつ進める, those picked before too, on the name's line.
 // After a reload the same; 320 wide and dark: the text's colour, inside the buttons, no sideways scroll; no errors; the real
 // notification server never asked.
 const { chromium } = require("playwright");
@@ -43,7 +43,7 @@ const sheet = (p) => p.evaluate(() => {
   return { label: lab?.textContent.replace(/\s+/g, ""), value: f?.value, iconOver: on ? on.querySelector("svg.lc use")?.getAttribute("href") || on.textContent.trim() : null,
     typed: f?.type !== "hidden", picks, wide: document.documentElement.scrollWidth > innerWidth };
 });
-// the page: each row's icon (or mark), the week's names, 項目ごとの記録, きのうのチェック忘れ, and the marks anywhere in it
+// the page: each row's icon (or mark), the week's names, 項目ごとの記録, and the marks anywhere in it
 const page = (p) => p.evaluate(() => {
   const ico = (n) => n?.querySelector("svg.lc use")?.getAttribute("href") || (n?.textContent.trim() || "");
   const oneLine = (n) => { const i = n?.querySelector(".rt4-ico"); if (!i) return true; const a = i.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(n); const rs = [...t.getClientRects()].filter((x) => x.height > 0);
@@ -51,22 +51,21 @@ const page = (p) => p.evaluate(() => {
   const rows = Object.fromEntries([...document.querySelectorAll("#rtList > li[data-rt]")].map((li) => [li.dataset.rt, ico(li.querySelector(".rt4-emoji"))]));
   const week = [...document.querySelectorAll("#rtWeek tbody th")].map((th) => [ico(th.querySelector(".rt4-ico")), th.textContent.trim()]);
   const stats = [...document.querySelectorAll("#rtStats .rt-stat-name")].map((n) => [ico(n.querySelector(".rt4-ico")), n.textContent.trim()]);
-  const yday = [...document.querySelectorAll("#rt3YdayCard li .body")].map((n) => [ico(n.querySelector(".rt4-ico")), n.textContent.trim(), oneLine(n)]);
   const sec = document.getElementById("sec-routine");
-  return { rows, week, stats, yday, marks: (sec?.innerText || "").match(/[💧📖🧘🦷💊🚶🏃💪🧹📝✏😴⏰🎵🍎🌱]/gu) || [], wide: document.documentElement.scrollWidth > innerWidth };
+  return { rows, week, stats, marks: (sec?.innerText || "").match(/[💧📖🧘🦷💊🚶🏃💪🧹📝✏😴⏰🎵🍎🌱]/gu) || [], wide: document.documentElement.scrollWidth > innerWidth };
 });
 const stored = async (p) => Object.fromEntries((await ls(p, "routines")).map((r) => [r.id, r.emoji ?? null]));
 
 (async () => {
   const b = await chromium.launch();
   const p = await device(b);
-  // 1. the page: the icons on the rows, in the week's table, 項目ごとの記録 and きのうのチェック忘れ; one typed (😀): not shown
+  // 1. the page: the icons on the rows, in the week's table and 項目ごとの記録; one typed (😀): not shown
   // (taken out, 2026-12-13)
   const g1 = await page(p);
   ok(g1.rows.r1 === "#lc-flower-2" && g1.rows.r2 === "#lc-droplet" && g1.rows.r3 === "" && g1.rows.r4 === "" && g1.rows.r5 === "#lc-pencil", "1. the rows: 🧘 花, 💧 しずく, ✏ えんぴつ (icons); 😀 typed: not shown; none", g1.rows);
   ok(JSON.stringify(g1.week.slice(0, 2)) === JSON.stringify([["#lc-flower-2", "ストレッチ"], ["#lc-droplet", "水を飲む"]]) && JSON.stringify(g1.stats.slice(0, 2)) === JSON.stringify([["#lc-flower-2", "ストレッチ"], ["#lc-droplet", "水を飲む"]]) && !g1.marks.length,
     "1. the week's table and 項目ごとの記録: the icons before the names; no mark of the 16 on the page", { week: g1.week, stats: g1.stats, marks: g1.marks });
-  ok(g1.yday.length >= 2 && g1.yday.some((x) => x[0] === "#lc-flower-2" && x[1] === "ストレッチ" && x[2]) && g1.yday.every((x) => x[2]), "1. きのうのチェック忘れ: the icon on the name's line", g1.yday);
+  // (きのうのチェック忘れ, its icons: taken out at the user's call, 2027-01-02, tools/REMOVED.md)
   // 2. 項目の設定 of 読書 (none): アイコン (絵文字 till 2026-12-19), the 16 as Lucide's icons, named, no mark; なし kept
   await openItem(p, "r4");
   const s2 = await sheet(p);

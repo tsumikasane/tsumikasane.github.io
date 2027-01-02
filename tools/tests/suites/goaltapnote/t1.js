@@ -1,6 +1,6 @@
 // 目標 (the user's call, 2026-12-01, asked as 天気's; the words are in 目標's gear only): under マスを押したとき, with 書く,
-// 「マスを押すと、そのマスに書けます。押して達成にしたいときは「達成にする」に。この端末だけの設定です。」 taken out: not there, the
-// foot hidden, no gap left. Kept: 書く・達成にする (書く at first, kept on this device); 達成にする's 「マスを押すと達成にします（数える
+// 「マスを押すと、そのマスに書けます。押して達成にしたいときは「達成にする」に。この端末だけの設定です。」 taken out: not there,
+// no gap left. Kept: 書く・達成にする (書く at first, kept on this device). Taken out too, at the user's call (2027-01-02): 達成にする's 「マスを押すと達成にします（数える
 // マスは1つ進み、中にマスがあるマスは開きます）。書きかえるときは、長押しの「書きかえる」から。この端末だけの設定です。」. No errors
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
@@ -34,20 +34,20 @@ const look = (p) => p.evaluate(() => {
   await p.click("#goalSettings"); await p.waitForTimeout(800);
   let s = await look(p);
   ok(s.head === "マスを押したとき" && JSON.stringify(s.btns) === '[["書く","true"],["達成にする","false"]]', "1a. マスを押したとき, 書く・達成にする (書く at first) still there", { head: s.head, btns: s.btns });
-  ok(!s.text.includes(GONE) && s.foot && s.foot.hidden && !s.foot.shown && s.foot.text === "", "1b. 書く: no 「マスを押すと、そのマスに書けます。…この端末だけの設定です。」, the foot hidden", s.foot);
+  ok(!s.text.includes(GONE) && !s.foot, "1b. 書く: no 「マスを押すと、そのマスに書けます。…この端末だけの設定です。」, no foot", s.foot);
   ok(s.next === "H3:目標のページに出すもの" && s.ref && s.gap === s.ref.gap, "1c. 目標のページに出すもの under it, as far as under another card", { next: s.next, gap: s.gap, ref: s.ref });
   await p.locator("#goalTap").scrollIntoViewIfNeeded(); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/goaltapnote.png" });
-  // 2. 達成にする: kept on this device, its words still said
+  // 2. 達成にする: kept on this device; its words taken out too at the user's call (2027-01-02, tools/REMOVED.md)
   await p.locator("#goalTap button", { hasText: "達成にする" }).click(); await p.waitForTimeout(300);
   const k1 = await p.evaluate((P) => localStorage.getItem(P + "goalTap"), P);
   s = await look(p);
-  ok(k1 === "check" && s.btns[1][1] === "true" && s.foot && !s.foot.hidden && s.foot.text === CHECK, "2. 達成にする: kept on this device, 「マスを押すと達成にします（…）。…この端末だけの設定です。」 still said", { k1, foot: s.foot });
+  ok(k1 === "check" && s.btns[1][1] === "true" && !s.foot && !s.text.includes(CHECK) && !/マスを押すと達成にします|書きかえるときは/.test(s.text) && s.next === "H3:目標のページに出すもの" && s.gap === s.ref.gap, "2. 達成にする: kept on this device, no 「マスを押すと達成にします（…）。…この端末だけの設定です。」, no gap left", { k1, foot: s.foot });
   // 3. 書く again: hidden again
   await p.locator("#goalTap button", { hasText: "書く" }).click(); await p.waitForTimeout(300);
   const k2 = await p.evaluate((P) => localStorage.getItem(P + "goalTap"), P);
   s = await look(p);
-  ok(k2 === "write" && s.foot?.hidden && s.foot.text === "" && !s.text.includes(GONE), "3. 書く again: no words, hidden again", { k2, foot: s.foot });
+  ok(k2 === "write" && !s.foot && !s.text.includes(GONE), "3. 書く again: no words", { k2, foot: s.foot });
   await closeSheet(p);
   ok(!p.errs.length, "no page errors", p.errs);
   await b.close();

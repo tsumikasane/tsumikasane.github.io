@@ -26,7 +26,8 @@ const row = (p, id) => p.locator(`#rtList li[data-rt="${id}"]`);
 const rowText = async (p, id) => (await row(p, id).innerText()).replace(/\s+/g, "");
 const routineText = (p) => p.evaluate(() => document.getElementById("sec-routine")?.innerText || "");
 const WHY = /できなかった理由|理由：|できなかった/;
-const yday = (p) => p.evaluate(() => { const c = document.getElementById("rt3YdayCard"); return { shown: !!c && !c.hidden, items: [...(c?.querySelectorAll("li") || [])].map((li) => ({ name: li.querySelector(".body")?.textContent, btns: [...li.querySelectorAll("button")].map((b) => b.textContent.trim()) })), tools: [...(c?.querySelectorAll(".rt3-yday-tools button") || [])].map((b) => b.textContent.trim()), text: c?.innerText || "" }; });
+// (きのうのチェック忘れ: taken out at the user's call, 2027-01-02, tools/REMOVED.md)
+const asked = (p) => p.evaluate(() => !!document.getElementById("rt3YdayCard") || /チェック忘れ|まだの項目です/.test(document.getElementById("sec-routine")?.innerText || ""));
 const hold = async (p, id) => {
   const l = row(p, id).locator(".check").first(); await l.scrollIntoViewIfNeeded();
   const bx = await l.boundingBox();
@@ -47,9 +48,8 @@ async function device(b, o = {}) {
 (async () => {
   const b = await chromium.launch();
   const p = await device(b);
-  // 1. きのうのチェック忘れ: 読書 and 単語 (読書's reason given before puts it away no more), やった alone beside each; とじる kept
-  let y = await yday(p);
-  ok(y.shown && y.items.map((x) => x.name).join(",") === "読書,単語" && y.items.every((x) => x.btns.join() === "やった") && y.tools.join() === "ぜんぶやった,とじる" && !WHY.test(y.text), "1. きのうのチェック忘れ: やった alone (no できなかった), ぜんぶやった・とじる kept", y);
+  // 1. きのうのチェック忘れ (読書 and 単語 still to do): no more
+  ok(!(await asked(p)), "1. きのうのチェック忘れ: no more");
   // 2. 項目ごとの記録 and the page: no できなかった理由, no 理由; the reasons kept in storage
   ok(!WHY.test(await routineText(p)) && !(await p.locator("#sec-routine .rt7-why, #sec-routine .rt7-why-add, #sec-routine .rt7-yday-why").count()) && !(await p.$("#rt7WhyAsk")), "2. no できなかった理由 on the page (項目ごとの記録 too)", (await routineText(p)).match(/.{0,20}理由.{0,20}/g));
   ok(await kept(p), "2. the reasons given before kept in storage", await ls(p, "routines"));
@@ -58,16 +58,17 @@ async function device(b, o = {}) {
   let m = await menu(p);
   ok(m.open && m.items.join(",") === "やった,きょうはパス,期間でまとめてチェック,休止する,設定,削除", "3. 長押し's menu: no できなかった理由", m);
   await p.click("#rt6MenuNo"); await wait(p, 400);
-  // 4. きのう's やった: 読書, then 単語 (the last of the day): just 「きのうの「…」にチェックしました」; the confetti for the last
-  await p.locator("#rt3YdayCard li", { hasText: "読書" }).locator("button", { hasText: "やった" }).click(); await wait(p, 400);
-  ok((await said(p)) === "きのうの「読書」にチェックしました", "4. きのうの「読書」: said as before", await said(p));
-  await hush(p);
-  await p.locator("#rt3YdayCard li", { hasText: "単語" }).locator("button", { hasText: "やった" }).click(); await wait(p, 400);
+  // 4. きのう's, on its own page: 読書, then 単語 (the last of the day): no word of all done, the confetti for the last
+  await goDay(p, "2026-12-18"); await wait(p, 300); await hush(p);
+  await row(p, "r2").locator(".check").first().click(); await wait(p, 400);
+  ok(!(await confetti(p)), "4. きのうの読書: no confetti yet");
+  await row(p, "r3").locator(".check").first().click(); await wait(p, 400);
   const s4 = await said(p);
-  ok(s4 === "きのうの「単語」にチェックしました" && await confetti(p), "4. きのう's last: no 「。きのうのルーティーンをぜんぶできました（4日連続）」, the confetti kept", s4);
+  ok(!/ぜんぶできました/.test(s4) && await confetti(p), "4. きのう's last: no 「きのうのルーティーンをぜんぶできました（4日連続）」, the confetti kept", s4);
   let days = await ls(p, "routineDays");
   const done = (d) => [...(days.find((x) => x.id === d)?.done || [])].sort().join("+");
-  ok(done("2026-12-18") === "r1+r2+r3" && !(await yday(p)).shown, "4. きのう all checked; the card put away", days.map((x) => x.id + ":" + x.done.join("+")));
+  ok(done("2026-12-18") === "r1+r2+r3", "4. きのう all checked", days.map((x) => x.id + ":" + x.done.join("+")));
+  await goDay(p, today); await wait(p, 300);
   // 5. today: ストレッチ checked, no confetti yet; 1つずつ進める: 読書 with no 「○日連続中」 (4 days running before)
   await hush(p);
   await row(p, "r1").locator(".check").first().click(); await wait(p, 400);
@@ -102,13 +103,12 @@ async function device(b, o = {}) {
   ok(await kept(p), "7. the reasons still kept", await ls(p, "routines"));
   // 8. reloaded: the same
   await p.reload(); await wait(p, 900);
-  ok(!WHY.test(await routineText(p)) && !(await yday(p)).shown && await kept(p), "8. reloaded: no できなかった理由, the card put away (きのう all done), the reasons kept");
+  ok(!WHY.test(await routineText(p)) && !(await asked(p)) && await kept(p), "8. reloaded: no できなかった理由, the reasons kept");
   ok(!p.errs.length && !p.real.length, "9. no errors; the real notification server never asked", { errs: p.errs, real: p.real });
   await p.context().close();
-  // 10. 320 wide, dark: the card's やった alone, the last checked: the confetti, no word; no sideways scroll
+  // 10. 320 wide, dark: きのう's not asked, the last checked: the confetti, no word; no sideways scroll
   const q = await device(b, { viewport: { width: 320, height: 640 }, colorScheme: "dark" });
-  y = await yday(q);
-  ok(y.shown && y.items.every((x) => x.btns.join() === "やった") && !WHY.test(y.text), "10. 320 dark: きのうのチェック忘れ, やった alone", y);
+  ok(!(await asked(q)), "10. 320 dark: きのうのチェック忘れ no more");
   for (const id of ["r1", "r2"]) { await q.locator(`#rtList li[data-rt="${id}"] .check`).first().click(); await wait(q, 300); }
   await hush(q);
   await q.locator('#rtList li[data-rt="r3"] .check').first().click(); await wait(q, 400);

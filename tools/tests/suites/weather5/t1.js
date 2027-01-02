@@ -67,7 +67,7 @@ async function open(b, when, more = {}, o = {}) {
     ok(!al.length && !parts.some((x) => x[0] === "wxPress" || x[0] === "wxHealth"), "②③ on before: none made, none in the push's signature", { al, parts: parts.map((x) => x[0]) });
     await q.context().close();
   }
-  await p.locator("#wx3RainBox").scrollIntoViewIfNeeded();
+  await p.locator("#wx9Box").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/wx5-more.png" });
   ok(!p.errs.length, "no page errors", p.errs);
   await p.close();

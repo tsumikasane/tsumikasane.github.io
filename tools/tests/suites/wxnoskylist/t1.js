@@ -3,13 +3,14 @@
 // that had it on (wxSkyAlert, kept as it was), no sunset's or meteor shower's notification sent to the notification server
 // (the test's own). Kept: 水分補給, 荒れた天気, 雪, 休みの前の晩, 空気's switches; the list's 14 rows. ② これから届く天気の
 // お知らせ（○件） (the list, its 止める, 止めたお知らせ（○件）を、もとにもどす): nowhere; the notifications themselves still
-// sent (朝の天気), and one stopped before (wxMuted) still stopped. ③ the 目次 at the top of the page (1時間ごと・雨・…・
+// sent (外の予定), and one stopped before (wxMuted) still stopped. ③ the 目次 at the top of the page (1時間ごと・雨・…・
 // お知らせ・場所): gone, かんたん表示 alone left there (pressed: ぜんぶ表示, and back); the sections themselves kept. The same
 // after a reload; 320 wide and dark: the same, no sideways scroll. On weather7's forecast; no errors; the real notification
 // server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const D = require("../weather7/data");
+const { withOuts, TAGS } = require("../weather7/outs");
 const { sent } = require("../weather7/sent");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -20,8 +21,9 @@ const GONE = ["夕焼け・星空", "これから届く天気のお知らせ", "
 const SKY = /夕焼け|流星群|星空/;
 // (水分補給, 荒れた天気, 雪, 休みの前の晩 and 空気 next to it till they were taken out with ほかのお知らせ, the user's call, 2026-12-22)
 const KEPT = ["wx9OutOn", "wx9UmbOn", "wx12WatchOn", "wx10BackOn", "wx11UmbOn"];
-// 夕焼け・星空 on from before; 朝の天気 at 7:00; 11/17's morning stopped from the list before (till 11/18)
-const MORE = { wxSkyAlert: 1, wxMorning: { on: true, at: "07:00" }, wxMuted: { "wx-morning:2026-11-17": Date.parse("2026-11-18T00:00:00+09:00") } };
+// 夕焼け・星空 on from before; 外の予定's two at 20:00 on 11/18 (朝の天気's till it was taken out, 2027-01-02); the BBQ's stopped
+// from the list before (till 11/19)
+const MORE = withOuts({ wxSkyAlert: 1, wxMuted: { [TAGS[0]]: Date.parse("2026-11-19T00:00:00+09:00") } });
 // the 16 days: 14〜18° / 5〜8°
 const long = () => { const time = Array.from({ length: 16 }, (_, i) => new Date(Date.UTC(2026, 10, 16 + i)).toISOString().slice(0, 10)); return { daily: { time, weather_code: time.map(() => 1), temperature_2m_max: time.map((d, i) => 14 + (i % 5)), temperature_2m_min: time.map((d, i) => 5 + (i % 4)), precipitation_probability_max: time.map(() => 10) } }; };
 async function open(b, o = {}) {
@@ -72,18 +74,18 @@ const openList = async (p) => {
   ok(bare(s), "1. no 夕焼け・星空, no これから届く天気のお知らせ (nor 止める・もとにもどす), only かんたん表示 at the top; the other switches and the sections kept", s);
   ok(!!s && s.side <= 0, "1. no sideways scroll", s && s.side);
 
-  // 2. 天気のお知らせの一覧: 9 rows (14 till ほかのお知らせ was taken out, 2026-12-22), none of 夕焼け・星空; 外の予定と雨 and 見守りの場所 there
+  // 2. 天気のお知らせの一覧: 5 rows (朝の天気 and three more taken out, 2027-01-02; 14 till ほかのお知らせ was taken out, 2026-12-22), none of 夕焼け・星空; 外の予定と雨 and 見守りの場所 there
   await openList(p);
   s = await look(p);
-  ok(!!s && s.rows.length === 9 && !s.rows.some((x) => SKY.test(x)) && s.rows.includes("外の予定と雨") && s.rows.includes("見守りの場所"), "2. the list: 9 rows, no 夕焼け・星空", s && s.rows);
+  ok(!!s && s.rows.length === 5 && !s.rows.some((x) => SKY.test(x)) && s.rows.includes("外の予定と雨") && s.rows.includes("見守りの場所"), "2. the list: 5 rows, no 夕焼け・星空", s && s.rows);
 
-  // 3. sent to the notification server: 朝の天気 (11/18 on; 11/17's, stopped before, still not), none of 夕焼け・星空's
+  // 3. sent to the notification server: 外の予定 (散歩; BBQ's, stopped before, still not), none of 夕焼け・星空's
   // (wxSkyAlert on from before, kept as it was)
   const a = await sent(p);
-  ok(a.count > 0 && a.tags.includes("wx-morning:2026-11-18") && !a.tags.includes("wx-morning:2026-11-17") && !a.tags.some((t) => /^wx-(glow|sky):/.test(t)) && !a.list.some((x) => SKY.test(x)),
-    "3. sent: 朝の天気 (the one stopped before still stopped), none of 夕焼け・星空's", a);
+  ok(a.count > 0 && a.tags.includes(TAGS[1]) && !a.tags.includes(TAGS[0]) && !a.tags.some((t) => /^wx-(glow|sky):/.test(t)) && !a.list.some((x) => SKY.test(x)),
+    "3. sent: 外の予定 (the one stopped before still stopped), none of 夕焼け・星空's", a);
   const st = await stored(p);
-  ok(st[0] === "1" && !!st[1] && st[1].includes("wx-morning:2026-11-17"), "3. kept on the device: wxSkyAlert, wxMuted", st);
+  ok(st[0] === "1" && !!st[1] && st[1].includes(TAGS[0]), "3. kept on the device: wxSkyAlert, wxMuted", st);
 
   // 4. かんたん表示: pressed, ぜんぶ表示 (the page in brief); again, back
   await p.evaluate(() => document.getElementById("daySheet").scrollTo(0, 0)); await wait(p, 200);
@@ -102,7 +104,7 @@ const openList = async (p) => {
   ok(bare(s), "5. reloaded: the same", s);
   await openList(p);
   s = await look(p);
-  ok(!!s && s.rows.length === 9 && !s.rows.some((x) => SKY.test(x)), "5. reloaded: the list's 9 rows", s && s.rows);
+  ok(!!s && s.rows.length === 5 && !s.rows.some((x) => SKY.test(x)), "5. reloaded: the list's 5 rows", s && s.rows);
 
   // 6. 320 wide, dark: the same; no sideways scroll
   const r = await open(b, { viewport: { width: 320, height: 700 }, colorScheme: "dark" });

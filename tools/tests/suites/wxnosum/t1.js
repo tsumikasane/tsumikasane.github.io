@@ -1,12 +1,13 @@
 // 天気 (the user's call, 2026-12-23): the day in a sentence, 「きょうは○、最高 ○°・最低 ○°。…服装は○。…傘を持っていこう。」 (天気 その7 ③),
 // taken out of the day's card: the date and, right under it, the weather's picture and word, 降水確率 and the temperatures, then
 // the grid (風・湿度・紫外線…), for today (this day with its 天気のことば, 小春日和, between them) and a rainy day pressed in
-// 1週間. Kept: 天気のことば (その13 ③) on its days; the grid's figures; 朝の天気のお知らせ's own words
+// 1週間. Kept: 天気のことば (その13 ③) on its days; the grid's figures; 外の予定のお知らせ's own words
 // (きょうの天気：…, on a rainy morning 「…傘を持っていこう」), as sent to the notification server. 320 wide: the same, no sideways
 // scroll. On weather7's forecast; no errors; the real notification server never asked
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const D = require("../weather7/data");
+const { OUTS } = require("../weather7/outs");
 const { sent } = require("../weather7/sent");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -27,7 +28,7 @@ async function open(b, o = {}) {
   await p.route("https://archive-api.open-meteo.com/**", (r) => r.fulfill(json(D.archive(r.request().url()))));
   await p.route("https://air-quality-api.open-meteo.com/**", (r) => r.fulfill(json({ hourly: { time: [], pm2_5: [], dust: [] } })));
   await p.route("https://mreversegeocoder.gsi.go.jp/**", (r) => r.fulfill(json({ results: { muniCd: "13101" } })));
-  await seed(p, D.all(), "tsumi"); await wait(p, 1200); // (天気's tile on つみかさね's page since the user's call, 2026-12-09)
+  await seed(p, D.all({ events: OUTS }), "tsumi"); await wait(p, 1200); // (天気's tile on つみかさね's page since the user's call, 2026-12-09)
   await p.click('.tile[data-tile="weather"]'); await wait(p, 2200);
   return p;
 }
@@ -57,11 +58,11 @@ const GONE = /(きょう|あした|[)）])は(晴れ|くもり|雨|雪)[^。]*�
     ok(!!c && /19/.test(c.head) && !c.sum && !GONE.test(c.text) && !c.between.length && c.gap >= 0 && c.gap <= 16, `${n} 11/19, rain: no sentence either, the weather under the date`, c);
     ok(!!c && /雨/.test(c.word) && c.hl === "9°/-1°", `${n} 11/19: its weather and temperatures`, c && [c.word, c.hl]);
     if (w === 393) {
-      // 3. 朝の天気のお知らせ: its words as before, the umbrella on the rainy morning
-      await p.locator("#wxMornOn").scrollIntoViewIfNeeded(); await p.click("#wxMornOn"); await wait(p, 700);
+      // 3. 外の予定のお知らせ: its words as before (朝の天気のお知らせ's looked at till it was taken out, 2027-01-02)
+      await p.locator("#wx9OutOn").scrollIntoViewIfNeeded(); await p.click("#wx9OutOn"); await wait(p, 700);
       await sent(p);
-      const s = JSON.parse(p.put.filter((x) => x.path === "/d/dev1").pop().body).alarms.filter((a) => /^wx-morning:/.test(a.tag)).map((a) => [a.tag, a.title, a.body]);
-      ok(s.length > 1 && s.every((a) => a[1].startsWith("きょうの天気：")) && s.some((a) => a[0] === "wx-morning:2026-11-19" && a[2].includes("傘を持っていこう")), "朝の天気のお知らせ: its words as before, 傘を持っていこう on the rainy morning", s);
+      const s = JSON.parse(p.put.filter((x) => x.path === "/d/dev1").pop().body).alarms.filter((a) => /^wx-outplan:/.test(a.tag)).map((a) => [a.tag, a.title, a.body]);
+      ok(s.length === 2 && s[0][1] === "あしたの「BBQ」は雨の予報です" && s[0][2].startsWith("12:00ごろの降水確率"), "外の予定のお知らせ: its words as before", s);
     }
     ok(!p.errs.length && !p.real.length, `${n} no page errors, the real notification server never asked`, { errs: p.errs, real: p.real });
     await p.context().close();

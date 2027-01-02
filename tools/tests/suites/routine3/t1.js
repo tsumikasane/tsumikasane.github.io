@@ -3,6 +3,7 @@ process.env.URL0 = process.env.URL0 || "http://localhost:8873/";
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const D = require("./data");
+const { goDay } = require("../rtdaywheel/pick");
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
 const flat = (s) => (s ?? "").replace(/[\s　 ]+/g, "");
@@ -38,17 +39,14 @@ async function putBack(p, kept) {
   let p = await open(b);
   await p.screenshot({ path: "routine3-top.png" });
 
-  // ③ yesterday's still to do: 水 and 日記 (読書 was パス then)
-  const yd = await p.evaluate(() => [...document.querySelectorAll("#rt3YdayCard li .body")].map((x) => x.textContent));
-  ok(await shown(p, "#rt3YdayCard") && yd.join(",") === "水を飲む,日記を書く", "③ yesterday's: 水 and 日記, not 読書 (パス)", yd);
-  await p.locator("#rt3YdayCard li", { hasText: "水を飲む" }).locator("button", { hasText: "やった" }).click(); await p.waitForTimeout(300); // (その7 ①'s できなかった beside it: taken out at the user's call, 2026-12-19)
+  // ③ きのうのチェック忘れ, yesterday's still to do asked over the day's list: taken out at the user's call, 2027-01-02, tools/REMOVED.md; yesterday's 水
+  // checked on its own page, as any day gone by
+  ok(!(await p.$("#rt3YdayCard")) && !/チェック忘れ|まだの項目です/.test(await p.evaluate(() => document.getElementById("sec-routine").innerText)), "③ yesterday's still to do: not asked");
+  await goDay(p, Y); await p.waitForTimeout(300);
+  for (let i = 0; i < 10 && !((await day(p, Y))?.done || []).includes("r5"); i++) { await row(p, "r5").locator(".check").click(); await p.waitForTimeout(150); }
   let yy = await day(p, Y);
-  ok(yy.done.includes("r5") && yy.counts.r5 === 8 && (await toast(p)).includes("きのうの「水を飲む」にチェックしました"), "③ やった: yesterday's 水 to 8", { yy, t: await toast(p) });
-  ok(await noUndo(p), "③ said, with no 元に戻す"); // (the message's 元に戻す: taken out at the user's call, 2026-12-02)
-  await p.locator("#rt3YdayCard button", { hasText: "とじる" }).click(); await p.waitForTimeout(300);
-  ok(!(await shown(p, "#rt3YdayCard")), "③ とじる");
-  await p.reload(); await p.waitForTimeout(800);
-  ok(!(await shown(p, "#rt3YdayCard")), "③ put away for that day, after a reload too");
+  ok(yy.done.includes("r5") && yy.counts.r5 === 8, "③ yesterday's 水 to 8, on its own page", yy);
+  await goDay(p, D.DAY); await p.waitForTimeout(300);
 
   // ① 読書's run goes over yesterday's パス (its 「4日連続」 on the row: taken out at the user's call, 2026-12-13)
   ok(!(await rowText(p, "r4")).includes("日連続"), "① 読書: no 「○日連続」 on the row", await rowText(p, "r4"));

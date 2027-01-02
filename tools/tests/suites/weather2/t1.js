@@ -45,9 +45,8 @@ const W = (p, f, ...a) => p.evaluate(({ f, a }) => window.__wx2[f](...a), { f, a
   ok(bars.length === 7 && bars[0].replace(/\s/g, "").startsWith("left:21.4%;width:57.1%"), "⑩ a bar for each day, on the week's range", bars);
   ok(flat(await p.evaluate(() => document.querySelector(".wx-days li").innerText)) === "きょう雨16°/8°70%", "⑩ the rows' words as before", await p.evaluate(() => document.querySelector(".wx-days li").innerText));
   await p.screenshot({ path: out + "/wx2-top.png", fullPage: false });
-  // ⑨ as words: taken out at the user's call (2026-11-25, tools/REMOVED.md); 画像で送る (その8 ②) stays at the line's end
-  ok(!(await p.$(".wx2-share")) && !(await p.$$eval(".wx-place-line button", (l) => l.some((x) => x.textContent.includes("文字で送る")))) && !!(await p.$(".wx-place-line #wx8Pic"))
-    && (await p.evaluate(() => { const b = document.getElementById("wx8Pic").getBoundingClientRect(), n = document.querySelector(".wx-place-line .wx-pl").getBoundingClientRect(); return b.left - n.right > 60; })), "⑨ 文字で送る gone, 画像で送る kept (at the right)");
+  // ⑨ as words: taken out at the user's call (2026-11-25, tools/REMOVED.md), then 画像で送る (その8 ②), the time and 更新 (2027-01-02)
+  ok(!(await p.$(".wx2-share, #wx8Pic")) && (await p.$$(".wx-place-line button")).length === 0 && !!(await p.$(".wx-place-line .wx-pl")), "⑨ 文字で送る, 画像で送る and 更新 gone, the place's name kept");
   // another day pressed: its own
   await p.locator(".wx-days li button").nth(1).click(); await p.waitForTimeout(500);
   ok((await txt(p, ".wx-dl")).includes("風向き北の風") && !(await p.$(".wx2-plans")) && !(await p.$(".wx2-night")), "another day: its wind, no plans, no 夜の空 (taken out 2026-12-10)", await txt(p, ".wx-dl"));

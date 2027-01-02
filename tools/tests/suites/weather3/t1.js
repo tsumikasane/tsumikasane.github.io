@@ -49,16 +49,9 @@ async function open(b, when, o = {}) {
   await p.click('#wx3Seg [data-view="temp"]'); await p.waitForTimeout(300);
   await p.screenshot({ path: out + "/wx3-top.png" });
 
-  // ① before the rain
-  await p.click("#wx3RainOn"); await p.waitForTimeout(300);
-  let al = (await W(p, "alarms", T("10:00"))).filter((a) => a.tag.startsWith("wx-rain:"));
-  ok(al.length === 1 && al[0].at === T("14:00") && al[0].title === "1時間ほどで雨が降りそうです" && al[0].body === "15時ごろから17時ごろまで、雨の予報です（降水確率 70%）。傘を持っていこう" && al[0].tag === "wx-rain:2026-11-14:15",
-    "① an hour before 15時 (none tomorrow; 11/18's snow beyond)", al);
-  await p.selectOption("#wx3RainBefore", "30"); await p.waitForTimeout(300);
-  al = (await W(p, "alarms", T("10:00"))).filter((a) => a.tag.startsWith("wx-rain:"));
-  ok(al.length === 1 && al[0].at === T("14:30") && al[0].title.startsWith("30分ほどで"), "① 30分前", al);
-  ok(JSON.stringify((await W(p, "parts")).find((x) => x[0] === "wxRain")?.slice(0, 2)) === JSON.stringify(["wxRain", 30]), "① in the push's signature");
-  ok(!(await W(p, "alarms", T("15:30"))).some((a) => a.tag.startsWith("wx-rain:2026-11-14")), "① not once it is raining");
+  // ① before the rain, 雨のお知らせ: taken out at the user's call, 2027-01-02, tools/REMOVED.md: no switch, none told though on before
+  await p.evaluate(([P, o]) => { for (const [k, v] of Object.entries(o)) localStorage.setItem(P + k, JSON.stringify(v)); }, [P, { wxMorning: { on: true, at: "07:00", extra: true, weAt: "09:00" }, wxEvening: { on: true, at: "21:00" }, wxRainAlert: { on: true, before: 30, end: true } }]);
+  ok(!(await p.$("#wx3RainOn, #wx3RainBefore, #wx3RainBox")) && !(await W(p, "alarms", T("10:00"))).some((a) => /^wx-(morning|evening|rain|rainend):/.test(a.tag)) && !(await W(p, "parts")).some((x) => x[0] === "wxRain"), "① 雨のお知らせ (taken out): no switch, none told though on before");
 
   // another day: 11/15 (its dawn's glow, till 朝焼け・夕焼け was taken out), 11/18's snow (11/17's heat was in 体調と空気, taken out 2026-11-18)
   const pick = async (d) => { await p.click(`.wx-days li:nth-child(${d}) button`); await p.waitForTimeout(400); };

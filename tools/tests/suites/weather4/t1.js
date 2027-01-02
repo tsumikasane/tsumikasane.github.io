@@ -1,7 +1,7 @@
 // 天気 その4 ①〜⑩, through the hook build at 8806 and as a user would
 process.env.URL0 = process.env.URL0 || "http://localhost:8806/";
 const { chromium } = require("playwright");
-const { phone, seed } = require("./lib");
+const { P, phone, seed } = require("./lib");
 const D = require("./data");
 const { toTile } = require("../homeparts/parts"); // (きょう まだ・完了, 2026-11-25: a tile with its record put in today, or opened, is in 完了)
 const out = process.argv[2] || __dirname + "/shots";
@@ -62,8 +62,7 @@ const redraw = async (p) => { await W(p, "redraw"); await p.waitForTimeout(200);
   // 戻す, under 服装のめやす) taken out with it at the user's call (2026-11-27, tools/REMOVED.md). What was put in is kept and
   // fits the advice still (きょう's 出かける前, the notifications): two 暑かった, 2° lighter
   ok(!(await p.$("#wx4FbSeg, #wx4FbNote, .wx4-fb")) && !(await txt(p, "#calPanelBody")).includes("服装のめやす") && !(await txt(p, "#calPanelBody")).includes("きょうの服装はどうでしたか"), "⑦ no question nor note (taken out with 服装のめやす)");
-  // (the answers kept no longer fit the advice: リセット at the user's call, 2026-11-27; kept all the same)
-  ok((await W(p, "shift")) === 0 && (await W(p, "wear", D.DAY)).main.startsWith("薄手の上着"), "⑦ the two 暑かった kept fit the advice no more: 体感 17° as it is, 薄手の上着", await W(p, "wear", D.DAY));
+  // (the advice itself, read last by the picture of the day and the notifications, taken out with them, 2027-01-02)
   const fb = await p.evaluate(() => (JSON.parse(localStorage.getItem("tsumikasane:settings") || "[]").find((x) => x.id === "wxWearFb") || {}).list || null);
   ok(JSON.stringify(fb) === JSON.stringify([{ d: "2026-11-12", v: 1 }, { d: "2026-11-13", v: 1 }]), "⑦ what was put in kept", fb);
 
@@ -79,28 +78,11 @@ const redraw = async (p) => { await W(p, "redraw"); await p.waitForTimeout(200);
   await p.click("#wx4ComWd"); await p.waitForTimeout(400);
   ok((await txt(p, "#wx4Com")) === "行き8:0012°10%帰り18:0014°70%傘を", "③ every day: 行き and 帰り, 帰り in the rain", await txt(p, "#wx4Com"));
 
-  // ⑩ as the rain stops, ④ tomorrow's in the evening
-  ok((await txt(p, "#wx3RainBox h3")) === "雨のお知らせ", "⑩ 雨のお知らせ");
-  await p.click("#wx4RainEnd"); await p.waitForTimeout(300);
-  let al = (await W(p, "alarms", T("10:00"))).filter((a) => a.tag.startsWith("wx-rainend:"));
-  ok(al.length === 2 && al[0].at === T("18:50") && al[0].title === "まもなく雨がやみそうです" && al[0].body === "19時ごろには雨がやむ予報です。このあと、きょうはもう降らない予報です" && al[1].at === T("09:50", "2026-11-15") && al[1].tag === "wx-rainend:2026-11-15:10",
-    "⑩ 10 minutes before today's 19時 and tomorrow's 10時", al);
-  ok((await W(p, "parts")).some((x) => x[0] === "wxRainEnd"), "⑩ in the push's signature");
-  await p.click("#wx4EveOn"); await p.waitForTimeout(300);
-  al = (await W(p, "alarms", T("10:00"))).filter((a) => a.tag.startsWith("wx-evening:"));
-  ok(al.length === 6 && al[0].at === T("21:00") && al[0].title === "あしたの天気：雨 13° / 6°" && al[0].body === "7時ごろから10時ごろまで雨の予報です。傘を持っていこう。きょうより最高気温が 5° 低い予報です" && al[0].tag === "wx-evening:2026-11-15",
-    "④ each evening at 21:00, tomorrow's against today's", al[0]);
-  ok(al[1].body === "朝は 2° まで冷えこみます。ジャケットなど、しっかりした上着を", "④ a cold morning", al[1].body);
-  await p.click("#wx4EveChange"); await p.waitForTimeout(300);
-  al = (await W(p, "alarms", T("10:00"))).filter((a) => a.tag.startsWith("wx-evening:"));
-  ok(al.length === 5 && !al.some((a) => a.tag === "wx-evening:2026-11-20"), "④ 変わる日だけ: not 11/19's evening (11/20 as 11/19)", al.map((a) => a.tag));
-  ok(JSON.stringify((await W(p, "parts")).find((x) => x[0] === "wxEvening")?.slice(0, 3)) === JSON.stringify(["wxEvening", "21:00", 1]), "④ in the push's signature");
-  // ③ in the morning's notification (11/15, a Sunday, every day now): 行き in the rain
-  await p.locator("#wxMornOn").scrollIntoViewIfNeeded();
-  await p.click("#wxMornOn"); await p.waitForTimeout(300);
-  const mo = (await W(p, "alarms", T("10:00"))).find((a) => a.tag === "wx-morning:2026-11-15");
-  ok(mo && mo.body === "朝から10時ごろまで雨の予報です。行き（8:00）は降っていそうです。傘を持っていこう", "③ the morning's: 行き in the rain", mo);
-  await p.locator("#wx4EveBox").scrollIntoViewIfNeeded();
+  // ⑩ as the rain stops (雨のお知らせ), ④ tomorrow's in the evening, the morning's (行き in it): taken out at the user's call, 2027-01-02, tools/REMOVED.md: no switch, none told
+  // though on before
+  await p.evaluate(([P, o]) => { for (const [k, v] of Object.entries(o)) localStorage.setItem(P + k, JSON.stringify(v)); }, [P, { wxMorning: { on: true, at: "07:00", extra: true, weAt: "09:00" }, wxEvening: { on: true, at: "21:00" }, wxRainAlert: { on: true, before: 30, end: true } }]);
+  ok(!(await p.$("#wx4RainEnd, #wx4EveOn, #wx4EveBox, #wxMornOn")) && !(await W(p, "alarms", T("10:00"))).some((a) => /^wx-(morning|evening|rain|rainend):/.test(a.tag)) && !(await W(p, "parts")).some((x) => /^wx(Morning|Evening|RainEnd)$/.test(x[0])), "⑩④③ 雨のお知らせ, あしたの天気, 朝の天気 (taken out): no switch, none told though on before");
+  await p.locator("#wx4ComBox").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/wx4-more.png" });
   ok(!p.errs.length, "no page errors", p.errs);
 

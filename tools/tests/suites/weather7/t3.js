@@ -63,7 +63,7 @@ const ev = (date, time, title, i) => ({ id: "x" + i, date, time, title, createdA
   ok(!(await p.$(".wx9-heavy")), "④ 11/19: no 大雨 line (防災 taken out)");
   await p.click(".wx-days li:nth-child(1) button"); await p.waitForTimeout(400);
 
-  // ① ② ⑩ the notifications
+  // ① ② the notifications
   await p.locator("#wx9Box").scrollIntoViewIfNeeded();
   await p.click("#wx9OutOn"); await p.waitForTimeout(300);
   let al = (await W(p, "alarms", T("10:00"))).filter((a) => a.tag.startsWith("wx-outplan:"));
@@ -72,11 +72,8 @@ const ev = (date, time, title, i) => ({ id: "x" + i, date, time, title, createdA
   await p.click("#wx9UmbOn"); await p.waitForTimeout(300);
   al = (await W(p, "alarms", T("10:00"))).filter((a) => a.tag.startsWith("wx-umb:"));
   ok(al.length === 1 && al[0].at === T("07:45", "2026-11-19") && al[0].body === "12時ごろから21時ごろまで雨の予報です。帰り（18:00）は降っていそうです", "② 15 minutes before 行き on 11/19", al);
-  await p.locator("#wxMornOn").scrollIntoViewIfNeeded();
-  await p.click("#wxMornOn"); await p.waitForTimeout(300);
-  await p.click("#wx9MornExtra"); await p.waitForTimeout(300);
-  const mo = (await W(p, "alarms", T("10:00"))).find((a) => a.tag === "wx-morning:2026-11-19");
-  ok(mo && mo.body.endsWith("。傘を持っていこう。注意：路面の凍結"), "⑩ 11/19's morning: frozen roads", mo && mo.body);
+  // (⑩ その日の注意も: taken out at the user's call, 2027-01-02, tools/REMOVED.md, with 朝の天気のお知らせ)
+  ok(!(await p.$("#wxMornOn, #wx9MornExtra")), "⑩ その日の注意も (taken out with 朝の天気のお知らせ)");
   await p.locator("#wx9Box").scrollIntoViewIfNeeded();
   await p.screenshot({ path: out + "/wx9-more.png" });
   ok(await p.evaluate(() => document.getElementById("daySheet").scrollWidth <= document.getElementById("daySheet").clientWidth + 1), "no sideways scroll");

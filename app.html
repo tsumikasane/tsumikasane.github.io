@@ -830,9 +830,6 @@ span.rtc-d { background: transparent; color: var(--muted); cursor: default; }
 .rt3-pass { display: inline-flex; align-items: center; min-height: 20px; padding: 0 6px; border-radius: 6px; background: var(--fill); color: var(--muted); font-size: var(--t-foot); font-weight: 600; }
 .rt-sub .rt3-unpass { min-height: 44px; margin-block: -12px; padding: 0 2px; font-size: var(--t-foot); }
 .rt-cell-pass { font-size: 10px; font-weight: 600; color: var(--muted); }
-.rt3-yday-sub { margin: 0; padding: 0 var(--space-2) 4px; font-size: var(--t-sub); line-height: 1.5; color: var(--muted); }
-.rt3-yday .list .btn { flex: none; }
-.rt3-yday-tools { display: flex; flex-wrap: wrap; column-gap: var(--space-3); }
 .rt3-year-wrap { padding: 4px var(--space-2) 12px; container-type: inline-size; }
 .rt4-emoji { flex: none; width: 26px; font-size: 22px; line-height: 1; text-align: center; }
 .rt4-emoji .lc { display: block; margin: auto; }
@@ -1645,7 +1642,6 @@ ul.list > li.wo-edit-move { display: grid; grid-template-columns: auto minmax(0,
 .wx-week .wx-p { font-size: var(--t-foot); color: var(--sat); }
 .wx-place-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin: 0 0 8px; font-size: var(--t-sub); color: var(--muted); }
 .wx-place-line .wx-pl { display: inline-flex; align-items: center; gap: 4px; color: var(--fg); font-weight: 600; }
-.wx-place-line .link-btn { min-height: 44px; font-size: var(--t-sub); }
 .wx-daycard { display: grid; gap: 10px; padding: 14px var(--space-2); }
 .wx-dayhead { margin: 0; font-size: var(--t-sub); color: var(--muted); }
 .wx-big { display: flex; align-items: center; gap: 12px; }
@@ -1684,7 +1680,6 @@ ul.wx-days > li { padding: 0; }
 .wx-days .wx-p { min-width: 3em; text-align: end; font-size: var(--t-sub); color: var(--sat); }
 #wxMoreBox form.add { margin: 0; }
 #wxMoreBox > ul.list, #wxMoreBox > form.add, #wxFoundBox > ul.list { margin-bottom: 12px; }
-#wxMoreBox > form.add:has(+ #wxMornNote[hidden]) { margin-bottom: 0; }
 .wx-places li { display: flex; align-items: center; gap: 8px; }
 .wx-places .wx-pname { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .wx-places .wx-pname small { display: block; font-size: var(--t-foot); color: var(--muted); }
@@ -1843,9 +1838,6 @@ ul.tp-due > li { display: grid; gap: 2px; align-content: center; }
 #wx11OrderReset { min-height: 44px; }
 .wx7-jump .chip-btn.wx10-simple { background: var(--fill); box-shadow: none; }
 .wx7-jump .chip-btn.wx10-simple[aria-pressed="true"] { background: var(--accent-fill); color: var(--accent-ink); }
-.wx-place-line { column-gap: 6px; }
-.wx-place-line .wx5-speak { min-width: 28px; }
-.wx-place-line .wx8-pic { margin-inline-start: auto; }
 .wx8-tag { margin-inline-start: 6px; padding: 1px 6px; border-radius: 6px; background: var(--fill); font-size: var(--t-foot); font-weight: 600; color: var(--warn); white-space: nowrap; }
 .wx8-tag.cold { color: var(--sat); }
 .wx-days .wx8-tag { grid-column: 1 / 3; grid-row: 2; justify-self: start; margin-inline-start: 0; padding: 0 5px; line-height: 1.4; }
@@ -1872,9 +1864,7 @@ ul.wx7-rainplans li { display: grid; grid-template-columns: 6.8em minmax(0, 1fr)
 .wx6-next { margin: 4px 0 12px; }
 .wx6-next > summary { display: flex; align-items: center; min-height: 44px; color: var(--accent); cursor: pointer; }
 .wx6-next li { display: flex; gap: 10px; align-items: baseline; font-size: var(--t-sub); }
-.wx5-speak { min-height: 44px; font-size: var(--t-sub); }
 .wx5-now dd small { display: block; }
-.wx5-speak { display: inline-grid; place-items: center; min-width: 32px; padding: 0; }
 ul.wx5-long > li { display: grid; grid-template-columns: 6.6em 22px minmax(0, 1fr) auto 3em; align-items: center; gap: 8px; min-height: 44px; font-variant-numeric: tabular-nums; }
 .wx5-long .wx-d.sun { color: var(--warn); }
 .wx5-long .wx-d.sat { color: var(--sat); }
@@ -7370,7 +7360,6 @@ dialog.ob-tour::backdrop { background: transparent; }
       <div class="sheet-view" id="goalSetGroup" hidden>
         <h3 class="group-head" id="goalTapHead">マスを押したとき</h3>
         <div class="card pad goal-tap-card"><div class="seg" role="group" aria-labelledby="goalTapHead" id="goalTap"><button type="button" data-tap="write" aria-pressed="true">書く</button><button type="button" data-tap="check" aria-pressed="false">達成にする</button></div></div>
-        <p class="group-foot" id="goalTapFoot" hidden></p>
         <h3 class="group-head">目標のページに出すもの</h3>
         <div class="card pad goal-show-list" id="goalShowList"></div>
         <h3 class="group-head">カードの並び順</h3>
@@ -12089,7 +12078,6 @@ dialog.ob-tour::backdrop { background: transparent; }
     renderRtFoot(st);
     renderRtPaused(list);
     rt2Wake();
-    rt3Render();
     rt4Render();
     rt5Render(list);
     rt6Render(list);
@@ -20494,7 +20482,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   $("copyCancel").addEventListener("click", () => { copyPending = null; $("copyAsk").hidden = true; rec6CopyClose(); });
   $("copiesBtn").addEventListener("click", async () => { if (sheetEl.open) closeSheet(true); copyPending = null; $("copyAsk").hidden = true; rec6CopyClose(); await renderCopies(); showTab("copies"); });
 
-  const APP_VERSION = "2027年1月1日 13:17";
+  const APP_VERSION = "2027年1月2日 13:11";
 
   const STORAGE_LIMIT = 5 * 1024 * 1024;
   function storageUsed() {
@@ -30678,8 +30666,6 @@ dialog.ob-tour::backdrop { background: transparent; }
   function renderFiveSettings() {
     const tap = fiveTapOn();
     for (const b of $("goalTap").querySelectorAll("button")) b.setAttribute("aria-pressed", String((b.dataset.tap === "check") === tap));
-    const tapWords = tap ? "マスを押すと達成にします（数えるマスは1つ進み、中にマスがあるマスは開きます）。書きかえるときは、長押しの「書きかえる」から。この端末だけの設定です。" : "";
-    $("goalTapFoot").textContent = tapWords; $("goalTapFoot").hidden = !tapWords;
   }
 
   function fivePlanNext(cell) {
@@ -39268,19 +39254,6 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (!s.length) return "";
     return s.slice(0, 2).map(({ a, b }) => `${a <= now ? startWord : a + "時ごろから"}${b >= 24 ? "夜おそくまで" : b + "時ごろまで"}`).join("、") + (w && w.icon === "snow" ? "雪" : "雨") + "の予報です";
   }
-  function wxWear(day) {
-    const w = wxDay(day), m = wxDayMore(day);
-    if (!w) return null;
-    const t = (m && m.feelHi != null ? Math.round(num(m.feelHi)) : w.hi) + (wxFour ? wx4WearShift() : 0);
-    const main = t >= 28 ? "半袖で過ごせる暑さです" : t >= 24 ? "半袖か、薄い長袖がちょうどよさそう" : t >= 20 ? "長袖1枚で。朝晩は羽織るものがあると安心"
-      : t >= 16 ? "薄手の上着（カーディガン・パーカーなど）があると安心" : t >= 12 ? "ジャケットなど、しっかりした上着を" : t >= 7 ? "コートがほしい寒さです" : "厚手のコートに、マフラーや手袋も";
-    const more = [];
-    if (w.hi - w.lo >= 10) more.push(`朝晩と日中の差が ${w.hi - w.lo}° あります。脱ぎ着しやすい服で`);
-    const y = wxDay(addDays(day, -1));
-    if (y) { const dd = w.hi - y.hi; if (Math.abs(dd) >= 3) more.push(`${day === todayKey ? "きのう" : "前の日"}より最高気温が ${Math.abs(dd)}° ${dd < 0 ? "低い" : "高い"}予報です`); }
-    if (w.wet) more.push("傘を持っていこう");
-    return { main, more };
-  }
   function wxUv(u) {
     if (u == null) return null;
     const n = Math.round(num(u));
@@ -39300,9 +39273,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     }
     const sel = wxSel && wxDay(wxSel) ? wxSel : todayKey, w = wxDay(sel), m = wxDayMore(sel), data = lsJson(WX_DATA);
     if (!w && !wxBusy) wxFetch();
-    const head = el("p", { class: "wx-place-line" }, el("span", { class: "wx-pl" }, icon("place", 15), place.name || "現在地"), wxEight ? wx8PicBtn() : null,
-      data && data.at ? el("span", {}, `${new Date(data.at).getHours()}:${pad(new Date(data.at).getMinutes())} に更新`) : null,
-      el("button", { type: "button", class: "link-btn", disabled: wxBusy, onclick: () => { wxError = ""; wxFetch(true); renderWxPage(); } }, wxBusy ? "更新しています…" : "更新"));
+    const head = el("p", { class: "wx-place-line" }, el("span", { class: "wx-pl" }, icon("place", 15), place.name || "現在地"));
     if (!w) { if (wxBusy) bones(head, skSay("天気を調べています…")); else setChildren(body, head, el("div", { class: "card empty" }, wxError || "天気を調べています…")); return; }
     const now = new Date(), nowH = `${todayKey}T${pad(now.getHours())}:00`;
     const curH = sel === todayKey ? wxHours(nowH, 1)[0] : null, dayHs = wxHours(sel + "T00:00", 24).filter((x) => x.d === sel && x.h >= 9 && x.h <= 18);
@@ -39403,23 +39374,9 @@ dialog.ob-tour::backdrop { background: transparent; }
     } catch { wxFindErr = navigator.onLine === false ? "インターネットにつながっていないので、探せません" : "探せませんでした。少しあとで、もう一度"; }
     wxFinding = false; wxMoreSync();
   }
-  function wxMorning() { const v = lsJson(LS_PREFIX + "wxMorning"); return { on: !!(v && v.on), at: v && isHm(v.at || "") ? v.at : "07:00", rainOnly: !!(v && v.rainOnly), weAt: v && isHm(v.weAt || "") ? v.weAt : null, extra: !!(v && v.extra) }; }
-  function wxMorningPut(p) { lsJsonPut(LS_PREFIX + "wxMorning", { ...wxMorning(), ...p }); wxShare(); pushSoon(); wxMoreSync(); }
   function wxAlarms(now) {
-    const m = wxMorning();
     if (!wxPlace()) return [];
-    const more = () => [...(wxThree ? wx3RainAlarms(now) : []), ...(wxFour ? wx4Alarms(now) : []), ...(wxNine ? wx9Alarms(now) : []), ...(wxTen ? wx10Alarms(now) : []), ...(wxEleven ? wx11Alarms(now) : []), ...(wxTwelve ? wx12Alarms(now) : [])];
-    if (!m.on) return wx10Fin(more());
-    const out = [];
-    for (let i = 0; i < WX_DAYS; i++) {
-      const d = addDays(todayKey, i), w = wxDay(d), [h, mi] = (wxEight ? wx8MornAt(m, d) : m.at).split(":").map(Number);
-      if (!w || (m.rainOnly && !w.wet)) continue;
-      const p = parseYmd(d), at = new Date(p.getFullYear(), p.getMonth(), p.getDate(), h, mi).getTime();
-      if (at <= now + 5000) continue;
-      const wear = wxWear(d), rain = w.wet ? wxRainWords(d, h, "朝から") || (w.icon === "snow" ? "雪の予報です" : "雨の予報です") : "";
-      out.push({ at, title: `きょうの天気：${w.word} ${w.hi}° / ${w.lo}°`, body: ((w.wet ? `${rain}${wxFour ? wx4ComWords(d) : ""}。傘を持っていこう` : `降水確率 ${w.rain}%${wear ? "。" + wear.main : ""}`) + (wxNine && m.extra ? wx9Notes(d) : "")).slice(0, 200), tag: `wx-morning:${d}`, url: "./#weather" });
-    }
-    return wx10Fin([...out, ...more()]);
+    return wx10Fin([...(wxNine ? wx9Alarms(now) : []), ...(wxTen ? wx10Alarms(now) : []), ...(wxEleven ? wx11Alarms(now) : []), ...(wxTwelve ? wx12Alarms(now) : [])]);
   }
   function wxShare() {
     const l = pushLocal(), mine = l.endpoint && l.id ? l.id : null;
@@ -39434,11 +39391,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     return more.length ? [...alarms, ...more].sort((a, b) => a.at - b.at).slice(0, 400) : alarms;
   }
   function wxPushParts() {
-    const out = [], m = wxMorning();
-    if (m.on) out.push(["wxMorning", m.at, m.rainOnly ? 1 : 0, wxAlarms(Date.now()).map((a) => [a.at, a.title, a.body])]);
+    const out = [];
     for (const x of settings.items) if (typeof x.id === "string" && x.id.startsWith("wxAlarms:")) out.push([x.id, num(x.updatedAt)]);
-    if (wxThree) out.push(...wx3PushParts());
-    if (wxFour) out.push(...wx4PushParts());
     if (wxNine) out.push(...wx9PushParts());
     if (wxTen) out.push(...wx10PushParts());
     if (wxEleven) out.push(...wx11PushParts());
@@ -39449,16 +39403,11 @@ dialog.ob-tour::backdrop { background: transparent; }
     let box = $("wxMoreBox");
     if (box) return box;
     box = el("div", { class: "td-panel wx-more", id: "wxMoreBox", hidden: true });
-    const on = switchEl({ id: "wxMornOn", onchange: (ev) => wxMorningPut({ on: ev.target.checked }) });
-    const at = el("input", { type: "time", id: "wxMornAt", onchange: (ev) => { if (isHm(ev.target.value)) wxMorningPut({ at: ev.target.value }); } });
-    const rainOnly = switchEl({ id: "wxMornRain", onchange: (ev) => wxMorningPut({ rainOnly: ev.target.checked }) });
     const find = el("input", { type: "search", id: "wxFindIn", maxlength: 60, enterkeyhint: "search", "aria-label": "場所の名前" });
     const go = () => { find.blur(); wxFind(find.value); };
     find.addEventListener("keydown", (ev) => { if (ev.key === "Enter" && !ev.isComposing && ev.keyCode !== 229) { ev.preventDefault(); go(); } });
     box.append(
-      el("h3", { class: "group-head" }, "朝の天気のお知らせ"),
-      el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() }, recRow("お知らせ", on), recRow("時刻", at), recRow("雨の日だけ", rainOnly)),
-      el("p", { class: "group-foot", id: "wxMornNote" }),
+      el("div", { id: "wxNotesTop", hidden: true }),
       el("h3", { class: "group-head" }, "場所"),
       el("ul", { class: "list card wx-places", id: "wxPlaceList" }),
       el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => { ev.preventDefault(); go(); } }, el("label", { class: "flabel", for: "wxFindIn" }, "名前で探す"),
@@ -39470,13 +39419,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     return box;
   }
   function wxMoreSync() {
-    const box = wxMoreBuild(), m = wxMorning(), st = pushState(), place = wxPlace(), kept = wxPlaces();
+    const box = wxMoreBuild(), place = wxPlace(), kept = wxPlaces();
     if (box.hidden) return;
-    $("wxMornOn").checked = m.on; $("wxMornAt").value = m.at; $("wxMornRain").checked = m.rainOnly;
-    $("wxMornAt").disabled = $("wxMornRain").disabled = !m.on;
-    $("wxMornNote").hidden = !m.on;
-    setChildren($("wxMornNote"), m.on ? el("span", { class: "phrase" }, `毎朝 ${Number(m.at.slice(0, 2))}:${m.at.slice(3)} に、その日の天気をお知らせします${m.rainOnly ? "（雨の日だけ）" : ""}。`) : null,
-      m.on && st === "off" ? [el("br"), el("button", { type: "button", class: "link-btn", onclick: () => pushEnable().then(() => { wxShare(); pushSoon(); wxMoreSync(); }).catch(() => wxMoreSync()) }, "この端末で通知を受け取る")] : null);
     const curKept = place ? kept.find((x) => wxSame(x, place)) : null;
     const rows = [];
     if (place && !curKept) {
@@ -39503,7 +39447,6 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (wxFour) wx4MoreSync();
     if (wxSix) wx6MoreSync();
     if (wxSeven) wx7MoreSync();
-    if (wxEight) wx8MoreSync();
     if (wxNine) wx9MoreSync();
     if (wxTen) wx10MoreSync();
     if (wxEleven) wx11MoreSync();
@@ -39578,40 +39521,14 @@ dialog.ob-tour::backdrop { background: transparent; }
   const wx3Min = (s) => (typeof s === "string" && s.length >= 16 ? Number(s.slice(11, 13)) * 60 + Number(s.slice(14, 16)) : null);
   function wx3Hours(key, day, all = false) { return wx2H(key, all ? day + "T00:00" : wx2From(day), 24).filter((x) => x.d === day && x.v !== null); }
 
-  function wx3Rain() { const v = lsJson(LS_PREFIX + "wxRainAlert"); return { on: !!(v && v.on), before: v && v.before === 30 ? 30 : 60, end: !!(v && v.end) }; }
-  function wx3RainPut(p) { lsJsonPut(LS_PREFIX + "wxRainAlert", { ...wx3Rain(), ...p }); wxShare(); pushSoon(); wxMoreSync(); }
-  function wx3RainAlarms(now) {
-    const r = wx3Rain();
-    if (!r.on || !wxPlace()) return [];
-    const out = [];
-    for (const d of [todayKey, addDays(todayKey, 1)]) {
-      const w = wxDay(d), snow = w && w.icon === "snow", nowH = d === todayKey ? new Date(now).getHours() : -1;
-      for (const s of wxRainSpans(d, d === todayKey ? null : 0).slice(0, 2)) {
-        if (s.a <= nowH) continue;
-        const p = parseYmd(d), at = new Date(p.getFullYear(), p.getMonth(), p.getDate(), s.a, 0).getTime() - r.before * 60000, h = new Date(at).getHours();
-        if (at <= now + 5000 || h < 6 || h >= 22) continue;
-        const prob = Math.max(0, ...wxHours(`${d}T${pad(s.a)}:00`, s.b - s.a).filter((x) => x.d === d).map((x) => x.rain));
-        out.push({ at, title: `${r.before === 30 ? "30分" : "1時間"}ほどで${snow ? "雪" : "雨"}が降りそうです`, body: `${s.a}時ごろから${s.b >= 24 ? "夜おそくまで" : s.b + "時ごろまで"}、${snow ? "雪" : "雨"}の予報です（降水確率 ${prob}%）。傘を持っていこう`, tag: `wx-rain:${d}:${s.a}`, url: "./#weather" });
-      }
-    }
-    return out.slice(0, 4);
-  }
-  function wx3PushParts() { const r = wx3Rain(); return r.on ? [["wxRain", r.before, wx3RainAlarms(Date.now()).map((a) => [a.at, a.title])]] : []; }
   function wx3MoreBuild() {
-    if ($("wx3RainBox") || !$("wxMornNote")) return;
-    const on = switchEl({ id: "wx3RainOn", onchange: (ev) => wx3RainPut({ on: ev.target.checked }) });
-    const before = el("select", { id: "wx3RainBefore", "aria-label": "どのくらい前に", onchange: (ev) => wx3RainPut({ before: Number(ev.target.value) }) }, [[60, "1時間前"], [30, "30分前"]].map(([v, w]) => el("option", { value: v }, w)));
+    if ($("wx3AutoOn") || !$("wxPlaceList")) return;
     const auto = switchEl({ id: "wx3AutoOn", onchange: (ev) => { wx3AutoPut(ev.target.checked); if (ev.target.checked) wx3AutoPlace(true); } });
-    const end = switchEl({ id: "wx4RainEnd", onchange: (ev) => wx3RainPut({ end: ev.target.checked }) });
-    $("wxMornNote").after(el("div", { id: "wx3RainBox" }, el("h3", { class: "group-head" }, "雨のお知らせ"),
-      el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() }, recRow("降り出す前", on), recRow("いつ", before), recRow("やむとき", end))));
     $("wxPlaceList").before(el("form", { class: "add wx3-auto", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() }, recRow("現在地に合わせる", auto)));
   }
   function wx3MoreSync() {
     wx3MoreBuild();
-    if (!$("wx3RainBox")) return;
-    const r = wx3Rain();
-    $("wx3RainOn").checked = r.on; $("wx3RainBefore").value = String(r.before); $("wx3RainBefore").disabled = !r.on; $("wx4RainEnd").checked = r.end;
+    if (!$("wx3AutoOn")) return;
     $("wx3AutoOn").checked = wx3Auto();
   }
 
@@ -39842,30 +39759,6 @@ dialog.ob-tour::backdrop { background: transparent; }
     return el("p", { class: "wx-note wx4-tnote" }, wet.length === 2 ? "行きも帰りも雨の予報です。傘を" : `${wet[0][0]}（${wx4HmWord(wet[0][1])}）は雨の予報です。傘を`);
   }
 
-  function wx4Eve() { const v = lsJson(LS_PREFIX + "wxEvening"); return { on: !!(v && v.on), at: v && isHm(v.at || "") ? v.at : "21:00", change: !!(v && v.change) }; }
-  function wx4EvePut(p) { lsJsonPut(LS_PREFIX + "wxEvening", { ...wx4Eve(), ...p }); wxShare(); pushSoon(); wxMoreSync(); }
-  function wx4EveWhy(d, t) {
-    const w0 = wxDay(d), w = wxDay(t);
-    return !w ? [] : [w.wet ? "rain" : "", w0 && Math.abs(w.hi - w0.hi) >= 4 ? "temp" : "", w.lo <= 3 ? "cold" : "", w.hi >= 30 ? "hot" : ""].filter(Boolean);
-  }
-  function wx4EveAlarms(now) {
-    const e = wx4Eve();
-    if (!e.on) return [];
-    const [h, mi] = e.at.split(":").map(Number), out = [];
-    for (let i = 0; i < WX_DAYS - 1; i++) {
-      const d = addDays(todayKey, i), t = addDays(d, 1), w = wxDay(t), w0 = wxDay(d);
-      if (!w || (e.change && !wx4EveWhy(d, t).length)) continue;
-      const p = parseYmd(d), at = new Date(p.getFullYear(), p.getMonth(), p.getDate(), h, mi).getTime();
-      if (at <= now + 5000) continue;
-      const parts = [], wear = wxWear(t), dd = w0 ? w.hi - w0.hi : 0;
-      if (w.wet) parts.push((wxRainWords(t, 0, "朝から") || (w.icon === "snow" ? "雪の予報です" : "雨の予報です")) + "。傘を持っていこう");
-      if (Math.abs(dd) >= 3) parts.push(`きょうより最高気温が ${Math.abs(dd)}° ${dd < 0 ? "低い" : "高い"}予報です`);
-      if (w.lo <= 3) parts.push(`朝は ${w.lo}° まで冷えこみます`);
-      if (!w.wet && wear) parts.push(wear.main);
-      out.push({ at, title: `あしたの天気：${w.word} ${w.hi}° / ${w.lo}°`, body: (parts.join("。") || `降水確率 ${w.rain}%`).slice(0, 200), tag: `wx-evening:${t}`, url: "./#weather" });
-    }
-    return out;
-  }
 
   function wx4HourBtn(x, label, cells, hs) {
     return el("button", { type: "button", class: "wx4-hb", "data-t": x.t, "aria-label": label, "aria-expanded": String(wx4Hour === x.t), "aria-controls": "wx4HourBox", onclick: () => wx4HourPick(wx4Hour === x.t ? null : x.t, hs) }, cells);
@@ -39896,8 +39789,6 @@ dialog.ob-tour::backdrop { background: transparent; }
   WX3_VIEWS.push(["uv", "紫外線"]);
   function wx4UvVal(x) { const y = wx2H("uv_index", x.t, 1)[0]; return y && y.t === x.t && y.v != null ? String(Math.round(y.v)) : "—"; }
 
-  function wx4Fb() { const v = settings.get("wxWearFb"); return Array.isArray(v && v.list) ? v.list.filter((x) => x && typeof x.d === "string" && [-1, 0, 1].includes(x.v)) : []; }
-  function wx4WearShift() { return 0; }
   function wx4Redraw() { const y = sheetEl.scrollTop; renderWxPage(); sheetEl.scrollTop = y; }
 
 
@@ -39919,48 +39810,18 @@ dialog.ob-tour::backdrop { background: transparent; }
       code ? "警報・注意報を見る（気象庁）" : "警報・注意報を見る（気象庁・全国）");
   }
 
-  function wx4EndAlarms(now) {
-    if (!wx3Rain().end || !wxPlace()) return [];
-    const out = [];
-    for (const d of [todayKey, addDays(todayKey, 1)]) {
-      const w = wxDay(d), snow = w && w.icon === "snow", s = wxRainSpans(d, d === todayKey ? null : 0), p = parseYmd(d);
-      s.forEach((x, i) => {
-        if (x.b >= 24) return;
-        const at = new Date(p.getFullYear(), p.getMonth(), p.getDate(), x.b, 0).getTime() - 600000, h = new Date(at).getHours(), next = s[i + 1];
-        if (at <= now + 5000 || h < 6 || h >= 22) return;
-        out.push({ at, title: `まもなく${snow ? "雪" : "雨"}がやみそうです`, body: `${x.b}時ごろには${snow ? "雪" : "雨"}がやむ予報です。${next ? `${next.a}時ごろから、また降りそうです` : "このあと、きょうはもう降らない予報です"}`, tag: `wx-rainend:${d}:${x.b}`, url: "./#weather" });
-      });
-    }
-    return out.slice(0, 4);
-  }
-  function wx4Alarms(now) { return [...wx4EveAlarms(now), ...wx4EndAlarms(now)]; }
-  function wx4PushParts() {
-    const e = wx4Eve(), now = Date.now(), out = [];
-    if (e.on) out.push(["wxEvening", e.at, e.change ? 1 : 0, wx4EveAlarms(now).map((a) => [a.at, a.title, a.body])]);
-    if (wx3Rain().end) out.push(["wxRainEnd", wx4EndAlarms(now).map((a) => [a.at, a.title])]);
-    return out;
-  }
-
   function wx4MoreBuild() {
-    if ($("wx4EveBox") || !$("wxMornNote") || !$("wx3RainBox")) return;
+    if ($("wx4ComBox") || !$("wxNotesTop")) return;
     const sw = (id, put) => switchEl({ id, onchange: (ev) => put(ev.target.checked) });
     const tm = (id, put) => el("input", { type: "time", id, onchange: (ev) => { if (isHm(ev.target.value)) put(ev.target.value); } });
     const form = (...rows) => el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() }, ...rows);
-    $("wxMornNote").after(el("div", { id: "wx4EveBox" }, el("h3", { class: "group-head" }, "あしたの天気のお知らせ"),
-      form(recRow("お知らせ", sw("wx4EveOn", (on) => wx4EvePut({ on }))), recRow("時刻", tm("wx4EveAt", (at) => wx4EvePut({ at }))), recRow("変わる日だけ", sw("wx4EveChange", (change) => wx4EvePut({ change })))),
-      el("p", { class: "group-foot", id: "wx4EveNote" })));
-    $("wx3RainBox").after(el("div", { id: "wx4ComBox" }, el("h3", { class: "group-head" }, "行きと帰りの天気"),
+    $("wxNotesTop").after(el("div", { id: "wx4ComBox" }, el("h3", { class: "group-head" }, "行きと帰りの天気"),
       form(recRow("出す", sw("wx4ComOn", (on) => wx4ComPut({ on }))), recRow("行き", tm("wx4ComGo", (go) => wx4ComPut({ go }))), recRow("帰り", tm("wx4ComBack", (back) => wx4ComPut({ back }))), recRow("平日だけ", sw("wx4ComWd", (weekdays) => wx4ComPut({ weekdays }))))));
   }
   function wx4MoreSync() {
     wx4MoreBuild();
-    if (!$("wx4EveBox")) return;
-    const e = wx4Eve(), c = wx4Com(), st = pushState();
-    $("wx4EveOn").checked = e.on; $("wx4EveAt").value = e.at; $("wx4EveChange").checked = e.change;
-    $("wx4EveAt").disabled = $("wx4EveChange").disabled = !e.on;
-    $("wx4EveNote").hidden = !e.on;
-    setChildren($("wx4EveNote"), e.on ? wx4Ph(`毎晩 ${wx4HmWord(e.at)} に、あしたの天気をお知らせします${e.change ? "（変わる日だけ）" : ""}。`) : null,
-      e.on && st === "off" ? [el("br"), el("button", { type: "button", class: "link-btn", onclick: () => pushEnable().then(() => { wxShare(); pushSoon(); wxMoreSync(); }).catch(() => wxMoreSync()) }, "この端末で通知を受け取る")] : null);
+    if (!$("wx4ComBox")) return;
+    const c = wx4Com();
     $("wx4ComOn").checked = c.on; $("wx4ComGo").value = c.go; $("wx4ComBack").value = c.back; $("wx4ComWd").checked = c.weekdays;
     $("wx4ComGo").disabled = $("wx4ComBack").disabled = $("wx4ComWd").disabled = !c.on;
   }
@@ -40070,8 +39931,8 @@ dialog.ob-tour::backdrop { background: transparent; }
 
 
   function wx6MoreBuild() {
-    if ($("wx6Box") || !$("wx3RainBox")) return;
-    $("wx3RainBox").after(el("div", { id: "wx6Box", hidden: true }));
+    if ($("wx6Box") || !$("wxNotesTop")) return;
+    $("wxNotesTop").after(el("div", { id: "wx6Box", hidden: true }));
   }
   function wx6MoreSync() { wx6MoreBuild(); }
   wxSix = true;
@@ -40207,35 +40068,6 @@ dialog.ob-tour::backdrop { background: transparent; }
   const wx8Hours = (day, a, b) => wxHours(day + "T00:00", 24).filter((x) => x.d === day && x.h >= a && x.h <= b);
 
 
-  function wx8Wrap(g, t, max) { const out = []; let cur = ""; for (const ch of t) { if (cur && g.measureText(cur + ch).width > max) { out.push(cur); cur = ch; } else cur += ch; } if (cur) out.push(cur); return out.slice(0, 3); }
-  async function wx8Picture(day) {
-    const place = wxPlace(), w = wxDay(day);
-    if (!w) return;
-    const W = 720, H = 900, c = document.createElement("canvas");
-    c.width = W; c.height = H;
-    const g = c.getContext("2d"), bg = g.createLinearGradient(0, 0, 0, H), tone = { sun: ["#ffb340", "#ff7a59"], rain: ["#5b7c99", "#2f4a63"], snow: ["#9fc6e8", "#5c86b0"] }[w.icon] || ["#8e9aaf", "#5d6879"];
-    bg.addColorStop(0, tone[0]); bg.addColorStop(1, tone[1]);
-    g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    const font = (px, wt = 400) => `${wt} ${px}px -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif`;
-    g.fillStyle = "#ffffff"; g.textAlign = "center";
-    g.font = font(34, 600); g.fillText(`${(place && place.name) || "現在地"}・${fmtMDW(day)}`, W / 2, 90);
-    g.font = font(160); g.fillText({ sun: "☀️", rain: "☔", snow: "❄️" }[w.icon] || "☁️", W / 2, 300);
-    g.font = font(64, 700); g.fillText(w.word, W / 2, 420);
-    g.font = font(96, 700); g.fillText(`${w.hi}° / ${w.lo}°`, W / 2, 540);
-    g.font = font(38); g.fillText(`降水確率 ${w.rain}%`, W / 2, 610);
-    const rain = wxRainWords(day), wear = wxWear(day);
-    let y = 690;
-    g.font = font(30);
-    for (const t of [rain, wear ? `服装：${wear.main}` : ""].filter(Boolean)) for (const part of wx8Wrap(g, t, W - 120)) { g.fillText(part, W / 2, y); y += 44; }
-    g.font = font(24); g.globalAlpha = 0.8; g.fillText("つみかさね", W / 2, H - 36);
-    const blob = await new Promise((r) => c.toBlob(r, "image/png"));
-    if (!blob) { flash("画像を作れませんでした"); return; }
-    const file = new File([blob], `天気-${day}.png`, { type: "image/png" });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: `${fmtMDW(day)}の天気` }); } catch {} return; }
-    downloadBlob(blob, file.name);
-    flash("天気の画像を保存しました");
-  }
-  function wx8PicBtn() { return el("button", { type: "button", class: "link-btn wx5-speak wx8-pic", id: "wx8Pic", "aria-label": "天気を画像で送る", title: "画像で送る", onclick: () => wx8Picture(wxSel && wxDay(wxSel) ? wxSel : todayKey) }, icon("export", 18)); }
 
 
   function wx8Names(w) {
@@ -40248,22 +40080,6 @@ dialog.ob-tour::backdrop { background: transparent; }
   function wx8Tag(w) { const n = w ? wx8Names(w) : []; return n.length ? el("span", { class: "wx8-tag" + (n.some((x) => x.includes("冬")) ? " cold" : "") }, n.join("・")) : null; }
 
 
-  function wx8MornAt(m, d) { const wd = parseYmd(d).getDay(); return m.weAt && (wd === 0 || wd === 6 || !!holidayName(d)) ? m.weAt : m.at; }
-  function wx8MoreBuild() {
-    if ($("wx8WeOn") || !$("wxMornOn")) return;
-    const on = switchEl({ id: "wx8WeOn", onchange: (ev) => wxMorningPut({ weAt: ev.target.checked ? $("wx8WeAt").value || "09:00" : null }) });
-    const at = el("input", { type: "time", id: "wx8WeAt", value: "09:00", onchange: (ev) => { if (isHm(ev.target.value) && wxMorning().weAt) wxMorningPut({ weAt: ev.target.value }); } });
-    $("wxMornOn").closest("form").append(...recRow("土日・祝日は別", on), ...recRow("土日・祝日", at));
-  }
-  function wx8MoreSync() {
-    wx8MoreBuild();
-    if (!$("wx8WeOn")) return;
-    const m = wxMorning();
-    $("wx8WeOn").checked = !!m.weAt; $("wx8WeOn").disabled = !m.on;
-    if (m.weAt) $("wx8WeAt").value = m.weAt;
-    $("wx8WeAt").disabled = !m.on || !m.weAt;
-    if (m.on && m.weAt) $("wxMornNote").append(wx4Ph(`土日・祝日は ${wx4HmWord(m.weAt)} にお知らせします。`));
-  }
 
   wxEight = true;
 
@@ -40339,40 +40155,20 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
 
 
-  function wx9Drop(day) {
-    const hs = wx2H("pressure_msl", day + "T00:00", 30).filter((x) => x.v !== null);
-    if (!hs.length || hs[0].d !== day) return null;
-    let drop = 0;
-    for (let i = 0; i < hs.length && hs[i].d === day; i++) for (let j = i + 1; j < hs.length && j <= i + 6; j++) drop = Math.max(drop, hs[i].v - hs[j].v);
-    return Math.round(drop * 10) / 10;
-  }
-
-  function wx9Notes(d) {
-    const w = wxDay(d), heat = wxFive ? wx5HeatTop(d) : null, drop = wx9Drop(d), hs = wx8Hours(d, 6, 21), out = [];
-    if (drop != null && drop >= 4) out.push(`気圧が大きく下がります（${drop} hPa）`);
-    if (heat && heat.v >= 28) out.push(`暑さ指数 ${Math.round(heat.v)}`);
-    if (w && w.lo <= 0) out.push("路面の凍結");
-    const wind = Math.max(0, ...hs.map((x) => num(x.wind)));
-    if (wind >= 8) out.push(`強い風（${Math.round(wind)} m/s）`);
-    if (hs.some((x) => x.code != null && x.code >= 95) || wx3Hours("cape", d, true).some((x) => x.h >= 6 && x.v >= 1000)) out.push("雷");
-    return out.length ? `。注意：${out.join("、")}` : "";
-  }
 
   function wx9MoreBuild() {
-    if ($("wx9Box") || !$("wx3RainBox") || !$("wx4ComOn") || !$("wxMornOn")) return;
+    if ($("wx9Box") || !$("wxNotesTop") || !$("wx4ComOn")) return;
     const sw = (id, put) => switchEl({ id, onchange: (ev) => put(ev.target.checked) });
     const words = el("input", { type: "text", id: "wx9Words", maxlength: 200, onchange: (ev) => { const t = oneLine(ev.target.value).slice(0, 200); act(() => (t ? settings.set("wxOutWords", { text: t, updatedAt: Date.now() }) : settings.remove("wxOutWords"))); wxShare(); pushSoon(); wx4Redraw(); } });
-    $("wx3RainBox").after(el("div", { id: "wx9Box" }, el("h3", { class: "group-head" }, "外の予定のお知らせ"),
+    $("wxNotesTop").after(el("div", { id: "wx9Box" }, el("h3", { class: "group-head" }, "外の予定のお知らせ"),
       el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() }, recRow("雨のとき前の晩", sw("wx9OutOn", (on) => { lsJsonPut(LS_PREFIX + "wxOutPlanAlert", on ? 1 : null); wxShare(); pushSoon(); wxMoreSync(); })), recRow("足すことば", words))));
     $("wx4ComOn").closest("form").append(...recRow("出かける前に傘", sw("wx9UmbOn", (on) => { lsJsonPut(LS_PREFIX + "wxUmbAlert", on ? 1 : null); wxShare(); pushSoon(); wxMoreSync(); })));
-    $("wxMornOn").closest("form").append(...recRow("その日の注意も", sw("wx9MornExtra", (extra) => wxMorningPut({ extra }))));
   }
   function wx9MoreSync() {
     wx9MoreBuild();
     if (!$("wx9Box")) return;
-    const v = settings.get("wxOutWords"), m = wxMorning();
+    const v = settings.get("wxOutWords");
     $("wx9OutOn").checked = wx9Out(); $("wx9UmbOn").checked = wx9Umb(); $("wx9UmbOn").disabled = !(wxFour && wx4Com().on);
-    $("wx9MornExtra").checked = !!m.extra; $("wx9MornExtra").disabled = !m.on;
     if (document.activeElement !== $("wx9Words")) $("wx9Words").value = (v && v.text) || "";
   }
   WX7_SECS.push(["outplans", "外の予定", (t) => t === "外の予定と雨"]);
@@ -40744,8 +40540,7 @@ dialog.ob-tour::backdrop { background: transparent; }
 
 
 
-  const WX14_NOTES = [["wxMornOn", "朝の天気"], ["wx4EveOn", "あしたの天気（夜）"], ["wx3RainOn", "雨の降り出す前"], ["wx4RainEnd", "雨がやむとき"],
-    ["wx9OutOn", "外の予定と雨"], ["wx9UmbOn", "出かける前に傘"], ["wx10BackOn", "帰りが雨なら"],
+  const WX14_NOTES = [["wx9OutOn", "外の予定と雨"], ["wx9UmbOn", "出かける前に傘"], ["wx10BackOn", "帰りが雨なら"],
     ["wx11UmbOn", "傘の忘れもの"], ["wx12WatchOn", "見守りの場所"]];
   function wx14Go(id) { const x = $(id); if (!x) return; x.scrollIntoView({ block: "center", behavior: reduceMotion.matches ? "auto" : "smooth" }); setTimeout(() => x.focus({ preventScroll: true }), 300); }
 
@@ -40754,9 +40549,9 @@ dialog.ob-tour::backdrop { background: transparent; }
 
 
   function wx14MoreBuild() {
-    if ($("wx14Notes") || !$("wxMornOn") || !$("wx12WatchBox") || !$("wx4ComOn") || !$("wx10Box")) return;
+    if ($("wx14Notes") || !$("wxNotesTop") || !$("wx12WatchBox") || !$("wx4ComOn") || !$("wx10Box")) return;
     const form = (...rows) => el("form", { class: "add", autocomplete: "off", onsubmit: (ev) => ev.preventDefault() }, ...rows);
-    $("wxMornOn").closest("form").previousElementSibling.before(el("details", { class: "wx6-next wx14-notes", id: "wx14Notes" }, el("summary", { id: "wx14NotesSum" }), el("ul", { class: "list card", id: "wx14NoteList" })));
+    $("wxNotesTop").before(el("details", { class: "wx6-next wx14-notes", id: "wx14Notes" }, el("summary", { id: "wx14NotesSum" }), el("ul", { class: "list card", id: "wx14NoteList" })));
     $("wx4ComOn").closest("form").append(...recRow("行く方角", el("select", { id: "wx14Way", onchange: (ev) => wx14WayPut(ev.target.value === "" ? null : Number(ev.target.value)) }, WX14_WAYS.map(([k, t]) => el("option", { value: k == null ? "" : k }, t)))));
     $("wx10EveOn").closest("form").append(...recRow("空の色", wx10Sw("wx14SkyOn", (on) => { lsJsonPut(LS_PREFIX + "wxSkyColorOff", on ? null : 1); wx4Redraw(); wxMoreSync(); })));
   }
@@ -47204,7 +46999,7 @@ dialog.ob-tour::backdrop { background: transparent; }
 
 
   var rt3Ready = false, rt3Sigs = null;
-  var RT3_WEEK = "rtWeekSum", RT3_YDAY = "rt3YdayShut";
+  var RT3_WEEK = "rtWeekSum";
   function rt3Same(k, v) { if (!rt3Sigs) rt3Sigs = new Map(); const t = JSON.stringify(v); if (rt3Sigs.get(k) === t) return true; rt3Sigs.set(k, t); return false; }
   function rt3LsGet(k) { try { return localStorage.getItem(LS_PREFIX + k) || ""; } catch { return ""; } }
   function rt3LsSet(k, v) { try { localStorage.setItem(LS_PREFIX + k, v); } catch {} }
@@ -47246,27 +47041,6 @@ dialog.ob-tour::backdrop { background: transparent; }
     act(async () => { if (gone.length) await routineDays.removeMany(gone); if (back.length) await routineDays.putMany(back); });
   }
 
-  function renderRt3Yday() {
-    const card = $("rt3YdayCard");
-    if (!card) return;
-    const y = addDays(todayKey, -1), left = viewDate === todayKey && !rtRest(y) && !rtWaits(todayKey) && rt3LsGet(RT3_YDAY) !== y ? rtDayState(y).items.filter((r) => !rtDoneOn(r, y)) : [];
-    card.hidden = !left.length;
-    if (!left.length || rt3Same("yday", [y, left.map((r) => [r.id, r.name])])) return;
-    setChildren(card,
-      el("div", { class: "card-head" }, "きのうのチェック忘れはありませんか？"),
-      el("p", { class: "rt3-yday-sub" }, `${fmtMDW(y)}に、まだの項目です。やっていたら、チェックしてください。`),
-      el("ul", { class: "list" }, left.map((r) => el("li", {}, el("span", { class: "body" }, rt4NameEl(r)),
-        el("button", { type: "button", class: "btn ghost sm", "aria-label": `きのうの「${r.name}」をやった`, onclick: () => rt3YdayDone(r, y) }, "やった")))),
-      el("div", { class: "label-tools rt3-yday-tools" },
-        left.length >= 2 ? el("button", { type: "button", class: "link-btn", onclick: () => rt2CheckRest(y) }, "ぜんぶやった") : null,
-        el("button", { type: "button", class: "link-btn", onclick: () => { rt3LsSet(RT3_YDAY, y); renderRt3Yday(); } }, "とじる")));
-  }
-  function rt3YdayDone(r, y) {
-    const { day, done, at, counts } = rtDayEdit(y), back = { done: new Set(done), at: { ...at }, counts: { ...counts } }, f0 = flashed;
-    toggleRoutine(r.id, y);
-    const was = flashed && flashed !== f0 ? String(flashed.msg) : "";
-    flash([`きのうの「${oneLine(r.name)}」にチェックしました`, was].filter(Boolean).join("。"), () => putRtDay(y, back.done, back.at, back.counts, !!day?.rest));
-  }
 
   function rt3Unchecked(r, date, back, rest) {
     flash(`「${oneLine(r.name)}」のチェックを外しました`, () => putRtDay(date, back.done, back.at, back.counts, rest));
@@ -47361,13 +47135,8 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   function saveRt3Week(patch) { act(() => settings.set(RT3_WEEK, { ...rt3Week(), ...patch, updatedAt: Date.now() })); renderRt3Settings(); }
 
-  function rt3Render() {
-    if (!rt3Ready) return;
-    draw(renderRt3Yday);
-  }
   function rt3Build() {
-    if ($("rt3YdayCard")) return;
-    $("rtList").closest(".card").before(el("div", { class: "card rt3-yday", id: "rt3YdayCard", hidden: true }));
+    if ($("rt3YearCard")) return;
     $("rt2WeeksCard").after(el("div", { class: "card", id: "rt3YearCard", hidden: true },
       el("div", { class: "card-head" }, "1年のカレンダー"),
       el("div", { class: "rt3-year-wrap", id: "rt3YearWrap" })));

@@ -3,6 +3,7 @@ process.env.URL0 = process.env.URL0 || "http://localhost:8808/";
 const { chromium } = require("playwright");
 const { P, phone, seed } = require("./lib");
 const D = require("./data");
+const { withOuts, AT, TAGS } = require("../weather7/outs");
 const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
 const ok = (c, m, x) => { console.log((c ? "OK   " : "FAIL ") + m + (x !== undefined && !c ? "  " + JSON.stringify(x) : "")); if (!c) fails++; };
@@ -28,7 +29,7 @@ async function open(b, when, more = {}, o = {}) {
 const pick = async (p, n) => { await p.click(`.wx-days li:nth-child(${n}) button`); await p.waitForTimeout(400); };
 (async () => {
   const b = await chromium.launch();
-  let p = await open(b, "2026-11-16T10:00:00+09:00");
+  let p = await open(b, "2026-11-16T10:00:00+09:00", withOuts());
   ok(p.calls.some((u) => u.includes("hourly=") && u.includes("cape,visibility,wind_gusts_10m")), "④⑤⑥ the forecast asks for CAPE, visibility and gusts", p.calls[0]);
 
   // ① the week as words, ⑦ the month's coldest and warmest coming: taken out at the user's call (2026-11-30, tools/REMOVED.md);
@@ -56,22 +57,19 @@ const pick = async (p, n) => { await p.click(`.wx-days li:nth-child(${n}) button
   await pick(p, 1);
 
   // ⑨ the notifications coming, ⑩ paused. ⑨'s list, これから届く天気のお知らせ（○件）: taken out at the user's call
-  // (「113,114,115をお願い」, 2026-12-19, tools/REMOVED.md): not there; the notifications themselves as before: 6 of them, by when
-  await p.locator("#wxMornOn").scrollIntoViewIfNeeded();
-  await p.click("#wxMornOn"); await p.waitForTimeout(400);
+  // (「113,114,115をお願い」, 2026-12-19, tools/REMOVED.md): not there; the notifications themselves as before: 外の予定's two
+  // (the morning's 6 till 朝の天気のお知らせ was taken out, 2027-01-02), by when
   ok(!(await p.$("#wx6Next")) && !(await p.$("#wx6NextSum")) && !(await p.$("#wx6NextList")) && !(await txt(p, "#wxMoreBox")).includes("これから届く"), "⑨ これから届く天気のお知らせ: gone", await txt(p, "#wxMoreBox"));
-  const day = (k) => new Date(Date.parse(`${D.DAY}T00:00:00Z`) + k * 864e5).toISOString().slice(0, 10);
   const nexts = (await W(p, "alarms", T("10:00"))).sort((a, b) => a.at - b.at);
-  ok(nexts.length === 6, "⑨ the count: 6", nexts.length);
-  ok(nexts.length > 1 && nexts[0].at === T("07:00", day(1)) && flat(nexts[0].title) === "きょうの天気：晴れ16°/6°" && nexts[1].at === T("07:00", day(2)) && flat(nexts[1].title) === "きょうの天気：くもり14°/5°",
-    "⑨ the next, by when: tomorrow's at 7:00 (晴れ 16°/6°), then 11/18's (くもり 14°/5°)", nexts.slice(0, 2).map((a) => [new Date(a.at).toISOString(), a.title]));
+  ok(nexts.length === 2, "⑨ the count: 2", nexts.length);
+  ok(JSON.stringify(nexts.map((a) => a.tag)) === JSON.stringify(TAGS) && nexts.every((a) => a.at === AT) && nexts[0].title === "あしたの「BBQ」は雨の予報です", "⑨ the evening before, at 20:00: 11/19's BBQ and 散歩", nexts.map((a) => [new Date(a.at).toISOString(), a.title]));
   // ⑩ お知らせを休む: taken out (the user's call, 2026-11-22, tools/REMOVED.md): no day to pick; a pause kept from
   // before (wxQuiet) is left as it is and pauses nothing
   ok(!(await p.$("#wx6QuietUntil")) && !(await p.$("#wx6QuietOff")) && !(await p.$("#wx6QuietNote")) && !(await txt(p, "#wx6Box")).includes("休む"), "⑩ お知らせを休む: gone", await txt(p, "#wx6Box"));
   await p.evaluate((P) => localStorage.setItem(P + "wxQuiet", JSON.stringify({ until: "2026-11-18" })), P);
   let al = await W(p, "alarms", T("10:00"));
-  ok(al.length === 6 && !(await W(p, "parts")).some((x) => x[0] === "wxQuiet") && (await p.evaluate((P) => localStorage.getItem(P + "wxQuiet"), P)) !== null, "⑩ a pause kept from before: all 6 still told, and it is left alone", al.map((a) => a.tag));
-  await p.locator("#wx3RainBox").scrollIntoViewIfNeeded(); // (#wx6Box kept empty and hidden, 2026-12-19)
+  ok(al.length === 2 && !(await W(p, "parts")).some((x) => x[0] === "wxQuiet") && (await p.evaluate((P) => localStorage.getItem(P + "wxQuiet"), P)) !== null, "⑩ a pause kept from before: both still told, and it is left alone", al.map((a) => a.tag));
+  await p.locator("#wx9Box").scrollIntoViewIfNeeded(); // (#wx6Box kept empty and hidden, 2026-12-19)
   await p.screenshot({ path: out + "/wx6-more.png" });
   ok(!p.errs.length, "no page errors", p.errs);
   await p.close();

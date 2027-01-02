@@ -1,7 +1,7 @@
 // 天気 その8 ①〜⑩, through weather7's hook build at 8809 (きょう・天気's ports all taken) and as a user would
 process.env.URL0 = process.env.URL0 || "http://localhost:8809/";
 const { chromium } = require("playwright");
-const { phone, seed } = require("./lib");
+const { P, phone, seed } = require("./lib");
 const D = require("./data");
 const out = process.argv[2] || __dirname + "/shots";
 let fails = 0;
@@ -50,20 +50,12 @@ async function open(b, when, more = {}, o = {}) {
   // ⑩ the words: taken out at the user's call (2026-11-25, tools/REMOVED.md)
   ok(!(await p.$("#wx8Words")) && !(await p.$$eval("#calPanelBody > h3.group-head", (l) => l.some((x) => x.textContent === "天気のことば"))), "⑩ 天気のことば gone");
 
-  // ② the picture: saved where it can't be shared; its lines as drawn (持ち物's line taken out at the user's call, 2026-11-25)
-  await p.evaluate(() => { Object.defineProperty(navigator, "canShare", { value: undefined, configurable: true }); const f = CanvasRenderingContext2D.prototype.fillText; window.__drawn = []; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { window.__drawn.push(String(t)); return f.call(this, t, ...a); }; });
-  const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 10000 }), p.click("#wx8Pic")]);
-  ok(dl.suggestedFilename() === "天気-2026-11-16.png", "② saved as a picture", dl.suggestedFilename());
-  const drawn = await p.evaluate(() => window.__drawn);
-  ok(drawn.some((t) => t.startsWith("服装：")) && drawn.some((t) => t.startsWith("降水確率")) && !drawn.some((t) => t.includes("持ち物")), "② its lines: 服装 and the rest, no 持ち物", drawn);
+  // ② the day as a picture to send: taken out at the user's call (2027-01-02, tools/REMOVED.md)
+  ok(!(await p.$("#wx8Pic")), "② 画像で送る gone");
 
-  // ⑨ the morning on 土日・祝日
-  await p.locator("#wxMornOn").scrollIntoViewIfNeeded();
-  await p.click("#wxMornOn"); await p.waitForTimeout(300);
-  await p.click("#wx8WeOn"); await p.waitForTimeout(300);
-  const al = (await W(p, "alarms", T("10:00"))).filter((a) => a.tag.startsWith("wx-morning:")).map((a) => [a.tag.slice(-5), new Date(a.at).toLocaleTimeString("ja-JP", { timeZone: "Asia/Tokyo", hour: "numeric", minute: "2-digit" })]);
-  ok(JSON.stringify(al) === JSON.stringify([["11-17", "7:00"], ["11-18", "7:00"], ["11-19", "7:00"], ["11-20", "7:00"], ["11-21", "9:00"], ["11-22", "9:00"]]) && (await txt(p, "#wxMornNote")).includes("土日・祝日は9:00にお知らせします。"), "⑨ 7:00 on weekdays, 9:00 on Saturday and Sunday", al);
-  await p.screenshot({ path: out + "/wx8-morning.png" });
+  // ⑨ the morning on 土日・祝日: taken out at the user's call, 2027-01-02, tools/REMOVED.md, with 朝の天気のお知らせ
+  await p.evaluate(([P, o]) => { for (const [k, v] of Object.entries(o)) localStorage.setItem(P + k, JSON.stringify(v)); }, [P, { wxMorning: { on: true, at: "07:00", extra: true, weAt: "09:00" }, wxEvening: { on: true, at: "21:00" }, wxRainAlert: { on: true, before: 30, end: true } }]);
+  ok(!(await p.$("#wxMornOn, #wx8WeOn, #wx8WeAt")) && !(await W(p, "alarms", T("10:00"))).some((a) => /^wx-(morning|evening|rain|rainend):/.test(a.tag)), "⑨ 土日・祝日は別 (taken out with 朝の天気のお知らせ): no switch, none told though on before");
 
   // the top
   await p.evaluate(() => document.getElementById("daySheet").scrollTo(0, 0)); await p.waitForTimeout(200);
