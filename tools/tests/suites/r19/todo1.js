@@ -46,26 +46,25 @@ const todoBy = async (p, text) => (await ls(p, "todos")).find((t) => t.text === 
   r = await pt("牛乳を買う");
   ok(r === null, "③ nothing to read: no chip", r);
 
-  // ③ in the form: the chip, pressed
+  // ③ in the form: the button under the name with what it read, taken out at the user's call (2027-01-02, tools/REMOVED.md):
+  // the name as typed; its 期限 and repeat put in by hand
+  const put = (id, v) => p.evaluate(([id, v]) => { const d = document.getElementById(id); d.value = v; d.dispatchEvent(new Event("input", { bubbles: true })); d.dispatchEvent(new Event("change", { bubbles: true })); }, [id, v]);
   await newTodo(p);
-  await p.fill("#todoText", "毎週月・木 ゴミ出し");
-  ok(await p.isVisible("#todoParse") && (await txt(p, "#todoParse")).includes("「ゴミ出し」にする"), "③ the chip under the name", await txt(p, "#todoParse"));
-  await p.click("#todoParse button");
-  ok(await p.inputValue("#todoText") === "ゴミ出し" && await p.inputValue("#todoDue") === "2026-11-12" && await p.inputValue("#todoRepeat") === "weekly"
-    && JSON.stringify(await p.evaluate(() => [...document.querySelectorAll("#todoDays input:checked")].map((x) => +x.value))) === "[1,4]" && await p.isHidden("#todoParse"), "③ pressed: name, 期限, 毎週 月・木");
+  await p.fill("#todoText", "毎週月・木 ゴミ出し"); await p.waitForTimeout(200);
+  ok(!(await p.$("#todoParse")) && !(await txt(p, "#todoForm")).includes("にする") && await p.inputValue("#todoDue") === "" && await p.inputValue("#todoRepeat") === "", "③ no button under the name, nothing put in by itself", await txt(p, "#todoForm"));
+  await p.fill("#todoText", "ゴミ出し"); await put("todoDue", "2026-11-12"); await put("todoRepeat", "weekly");
+  await p.evaluate(() => { for (const x of document.querySelectorAll("#todoDays input")) x.checked = ["1", "4"].includes(x.value); });
   await p.click("#todoSave"); await p.waitForTimeout(400);
   const gomi = await todoBy(p, "ゴミ出し");
   ok(gomi && gomi.repeat === "weekly" && JSON.stringify(gomi.repeatDays) === "[1,4]" && gomi.due === "2026-11-12", "③ saved so", gomi);
 
   // ① a time with no 期限: today (お知らせ, turned on by it, left the forms 2026-11-23: the user's call). 時刻 and ④ かかる時間
   // left the new form (the user's call of 2026-11-19): the time
-  // from the words (③), how long from 「30分」 at their end (その24 ①)
+  // put in by hand here (from the words (③) till 2027-01-02), how long from 「30分」 at their end (その24 ①)
   await p.click("#todoDueClear").catch(() => {});
   await p.evaluate(() => { const d = document.getElementById("todoDue"); d.value = ""; d.dispatchEvent(new Event("change", { bubbles: true })); });
   ok(await p.isHidden("#todoTime") && await p.isHidden("#todoMins"), "① ④ (taken out) no 時刻 nor かかる時間 in the new form");
-  await p.fill("#todoText", "18:30 電話する 30分"); await p.waitForTimeout(200);
-  await p.click("#todoParse button");
-  ok(await p.inputValue("#todoText") === "電話する" && await p.inputValue("#todoDue") === today && await p.inputValue("#todoTime") === "18:30", "① a time in the words: 期限 today, its time");
+  await p.fill("#todoText", "電話する 30分"); await put("todoDue", today); await put("todoTime", "18:30"); await p.waitForTimeout(200);
   ok(!(await p.$("#todoRemind")) && !(await p.$("#todoRemindNote")) && !(await p.$("#todoNag")) && !(await p.$("#todoPre")), "① no お知らせ, 再通知 nor 前もって in the new form (2026-11-23)");
   // ② steps: 改行 makes the next one
   await p.locator("#todoSteps button", { hasText: "サブタスクを追加" }).click(); // (a light green button since 2026-12-11, todoformtint; its first link-btn was その10's 並べ替える, hidden with no steps: off this form at the user's call, 2026-12-09, todonewnosort)
@@ -79,7 +78,7 @@ const todoBy = async (p, text) => (await ls(p, "todos")).find((t) => t.text === 
   ok(tel && tel.due === today && tel.time === "18:30" && !tel.remind && tel.mins === 30 && tel.steps?.map((s) => s.text).join(",") === "番号を調べる,かける", "① ② ④ saved", tel);
   ok(await p.inputValue("#todoTime") === "" && await p.locator("#todoSteps li").count() === 0 && await p.inputValue("#todoMins") === "", "the form cleared for the next (its 期限 kept)");
   // 期限 emptied: the time goes (the time from the words)
-  await p.fill("#todoText", "9時 掃除"); await p.waitForTimeout(200); await p.click("#todoParse button");
+  await p.fill("#todoText", "掃除"); await put("todoDue", today); await put("todoTime", "09:00"); await p.waitForTimeout(200);
   await p.click("#todoDueClear");
   ok(await p.inputValue("#todoTime") === "", "① 期限なし takes the time");
   // ② the first line the name, the rest steps

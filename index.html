@@ -9876,8 +9876,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     <div class="sheet-view" id="todoView" hidden>
       <form class="add" id="todoForm" autocomplete="off">
         <textarea id="todoText" class="full grow" rows="1" placeholder="やること" aria-label="やること" maxlength="2000" required></textarea>
-        <!-- ③ what a few words say (あした15時 レポート, 毎週月・木 ゴミ出し), put in at a press (the user's call, 2026-11-10) -->
-        <div class="full nl-parse" id="todoParse" hidden></div>
+        <!-- (③ what a few words of its name say (あした15時 レポート, 毎週月・木 ゴミ出し), a button under it putting the 期限, the
+             time, the repeat and the name without them in: taken out at the user's call, 2027-01-02, tools/REMOVED.md) -->
         <!-- (その9 ④) one still to do of the same name -->
         <p class="full td-note td9-dup" id="todoDup" hidden></p>
         <!-- (その4 ⑦) the names of those before holding the words typed -->
@@ -19599,7 +19599,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   function openNewTodoFromDay() {
     if (!$("todoText").value.trim()) clearTodoForm();
     $("todoDue").value = calDay; syncTodoDue();
-    todoNew = true; todoFromDay = true; todoAdded = false; tdNewToday = false; renderTodoLabels(); syncSheetHead(); syncTodoSave(); tdSyncNew(); renderTodoParse(); tdFillNewMore();
+    todoNew = true; todoFromDay = true; todoAdded = false; tdNewToday = false; renderTodoLabels(); syncSheetHead(); syncTodoSave(); tdSyncNew(); tdFillNewMore();
     sheetEl.scrollTop = 0;
     $("todoText").focus();
     growField($("todoText")); growField($("todoMemo"));
@@ -19878,7 +19878,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     // with nothing typed, and again after each one added)
     tdNewToday = !!(todayTwo && opener === "todo" && tdFocusOn());
     if (!$("todoText").value.trim()) $("todoToday").checked = tdNewToday;
-    todoNew = true; renderTodoLabels(); syncSheetHead(); syncTodoSave(); syncTodoDue(); tdSyncNew(); renderTodoParse(); tdFillNewMore();
+    todoNew = true; renderTodoLabels(); syncSheetHead(); syncTodoSave(); syncTodoDue(); tdSyncNew(); tdFillNewMore();
     if (todoFour) { td4SyncShopRows(); td4RenderSug(); } // (その4 ⑥⑦)
     if (todoSix) td6SyncNewLast(); // (その6 ⑨)
     td10NewSync(); // (その10 ⑥)
@@ -26074,7 +26074,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // when the app's content last changed, so 本番 and テスト版 carry the same mark for the same app; tools/make-test.py sets
   // it, and the content it was set for, whenever the content changes. Not shown any more: its line at the foot of 記録's
   // 設定, 「アプリの版：…」, taken out at the user's call, 2026-12-09 (tools/REMOVED.md); the mark kept for tools/make-test.py
-  const APP_VERSION = "2027年1月2日 13:11"; // 5ac234a0 (tools/make-test.py: the content it was set for)
+  const APP_VERSION = "2027年1月2日 13:23"; // f90c8ef3 (tools/make-test.py: the content it was set for)
 
   // ---------- 保存できる量 ----------
   // how much the records take in the browser's storage, against the most a site may keep there (about 5 MB on an iPhone;
@@ -27034,7 +27034,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   // ③ a ToDo from a few words (the user's call): what the calendar's ② reads (きょう・あした, 金曜, 11/12, 15時…), its
   // repeat (毎日, 平日, 毎週月・木, 隔週金曜, 毎月15日, 毎月第2土曜, 毎年), 今週中・来週中・今月中・週末 (重要 by !, 【重要】:
   // taken off with 重要, 2026-11-23).
-  // A repeat with no day starts on its first turn from today. Under the name as it is typed, put in at a press
+  // A repeat with no day starts on its first turn from today. Read by 期限を文字で決める (その16 ⑥) alone since 2027-01-02
   function parseTodo(text, base = todayKey) {
     let s = " " + String(text || "").normalize("NFKC") + " ";
     const got = {};
@@ -27069,28 +27069,8 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (g.repeat === "monthlyNth" && g.nth) return next((d) => dow(d) === g.nth[1] && nthOf(d) === g.nth[0]);
     return base;
   }
-  function renderTodoParse() {
-    const box = $("todoParse"), lines = todoLines(), p = todoNew && lines.length === 1 ? parseTodo(lines[0]) : null;
-    box.hidden = !p;
-    if (!p) { box.replaceChildren(); return; }
-    const rel = relLabel(p.date), when = (rel ? rel + " " : "") + fmtDay(p.date) + (p.time ? " " + p.time : "");
-    const words = [when, p.repeat ? repeatName(p.repeat, p.date, false, true, p.repeatDays) : ""].filter(Boolean).join("・");
-    setChildren(box, el("button", { type: "button", class: "chip-btn nl-pick", onclick: () => tdApplyParse(p) },
-      el("span", { class: "phrase" }, words), " ", el("span", { class: "phrase" }, `「${p.title}」にする`)));
-  }
-  function tdApplyParse(p) {
-    $("todoText").value = p.title;
-    if (p.date) $("todoDue").value = p.date;
-    if (p.time) $("todoTime").value = p.time;
-    if (p.repeat) {
-      if (todoEight) td8EnsureOpt($("todoRepeat"), p.repeat); // (その8 ①)
-      $("todoRepeat").value = p.repeat;
-      if (p.repeat === "weekly") for (const x of todoDaysEl.querySelectorAll("input")) x.checked = (p.days || []).includes(Number(x.value));
-    }
-    syncTodoDue(); tdSyncNew(); syncTodoSave(); renderTodoParse();
-    growField($("todoText"));
-    $("todoText").focus();
-  }
+  // (the button under a new ToDo's name with what it read there, 「○/○（○） 「…」にする」, a press putting it in the form:
+  // taken out at the user's call, 2027-01-02, tools/REMOVED.md: the name stays as typed, its 期限 picked below)
 
   // ④ how long a ToDo takes (かかる時間): on its row, and added up beside the headings of those to do
   const TD_MINS = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300];
@@ -27404,7 +27384,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   const tdNewSteps = tdStepsEditor("todoSteps", []); // (その10 ⑨'s 並べ替える, ↑↓ and Alt+↑↓: off this form at the user's call, 2026-12-09, tools/REMOVED.md)
   $("todoSteps").replaceWith(tdNewSteps);
   const tdNewPhotosBox = tdPhotosEditor("todoPhotos"); // (not shown: 写真 taken out of the forms, the user's call, 2026-11-18)
-  $("todoText").addEventListener("input", () => { renderTodoParse(); }); // (いつものセット's chips with it: taken out, 2026-12-03)
+  // (its words read as they are typed: taken out, 2027-01-02; いつものセット's chips with it, 2026-12-03)
   // a list pasted in: its first line the name, the rest its steps
   $("todoAsSteps").addEventListener("click", () => {
     const lines = todoRawLines();
@@ -27423,7 +27403,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     tdNewPhotosBox.redraw();
     setChildren($("todoMins"), tdMinsOptions(0));
     tdFillNewMore(); // (その2 ④⑤)
-    tdSyncNew(); renderTodoParse();
+    tdSyncNew();
     td10NewSync(); // (その10 ⑥ the form emptied)
   }
   // its photos as it is added (taken out of the form first, which is then cleared), to the first ToDo it made
@@ -42429,7 +42409,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     $("todoQty").value = num(t.qty) > 0 ? String(Math.round(num(t.qty))) : ""; $("todoPrice").value = td4Price(t) ? String(td4Price(t)) : "";
     td4SyncShopRows();
     td4SugOff = foldText($("todoText").value);
-    syncTodoSave(); renderTodoParse(); td4RenderSug();
+    syncTodoSave(); td4RenderSug();
     growField($("todoText"));
     $("todoText").focus();
   }
@@ -44338,7 +44318,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   function td10OftenUse(t) {
     if (todoFour) td4ApplySug(t);
-    else { $("todoText").value = oneLine(t.text); syncTodoSave(); renderTodoParse(); growField($("todoText")); $("todoText").focus(); }
+    else { $("todoText").value = oneLine(t.text); syncTodoSave(); growField($("todoText")); $("todoText").focus(); }
     td10OftenSync(); td9DupSync();
   }
   // (the new form opened or emptied: ⑥ drawn again; ⑦ taken out, 2026-12-17)
@@ -47759,13 +47739,6 @@ dialog.ob-tour::backdrop { background: transparent; }
   parseTodo = function (text, base = todayKey) {
     const d = todoTwentyFour ? td24Dur(text) : null;
     return td24ParseBase(d ? d.rest : text, base);
-  };
-  const td24ApplyBase = tdApplyParse;
-  tdApplyParse = function (p) {
-    const d = todoTwentyFour ? td24Dur(todoLines()[0] || "") : null;
-    const r = td24ApplyBase(p);
-    if (d && !tdMinsOf($("todoMins"))) { setChildren($("todoMins"), tdMinsOptions(d.mins)); td24NoteSync(); }
-    return r;
   };
   function td24NoteSync() {
     const box = $("td24MinsNote");

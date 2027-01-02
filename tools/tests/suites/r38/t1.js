@@ -83,9 +83,7 @@ async function open(b, when, o = {}) {
   // a few words; kept when coming back (最近削除, a file)
   await p.click("#td23Fab:visible, #todoAdd:visible"); await p.waitForTimeout(700);
   await p.fill("#todoText", "コンタクトを替える 3か月ごと"); await p.dispatchEvent("#todoText", "input"); await p.waitForTimeout(300);
-  ok((await txt(p, "#todoParse")).includes("3か月ごと"), "① a few words: 3か月ごと read", await txt(p, "#todoParse"));
-  await p.click("#todoParse button"); await p.waitForTimeout(300);
-  ok((await p.inputValue("#todoRepeat")) === "every3m", "① put in the menu", await p.inputValue("#todoRepeat"));
+  ok(!(await p.$("#todoParse")) && (await p.inputValue("#todoRepeat")) === "", "① a few words in the new form: read no more (the button under the name taken out at the user's call, 2027-01-02)", await p.inputValue("#todoRepeat"));
   await p.click("#sheetCancel"); await p.waitForTimeout(600);
   ok(await W(p, "fits", { text: "x", repeat: "every3d", due: "2026-11-11" }) && await W(p, "fits", { text: "x", repeat: "after10d" }) && !(await W(p, "fits", { text: "x", repeat: "every999d" })), "① kept as records (fits)");
 

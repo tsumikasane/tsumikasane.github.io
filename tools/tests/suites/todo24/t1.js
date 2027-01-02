@@ -66,14 +66,13 @@ const saveSheet = async (p) => { await p.click("#recSave"); await p.waitForTimeo
   const e1 = (await byText(p, "英単語"))[0];
   ok(e1?.mins === 30, "① added: its かかる時間, the words out of its name", e1);
   await p.fill("#todoText", "レポート 2時間"); await p.dispatchEvent("#todoText", "input"); await p.waitForTimeout(200);
-  ok(await p.isHidden("#todoParse") && (await txt(p, "#td24MinsNote")) === "かかる時間を2時間にします（名前からはずします）", "① 2時間 not read as 2:00 any more", await txt(p, "#todoParse"));
-  await p.fill("#todoText", "あした 発表練習 1時間半"); await p.dispatchEvent("#todoText", "input"); await p.waitForTimeout(200);
-  ok((await txt(p, "#todoParse")).includes("あした11/12（木）") && !(await txt(p, "#todoParse")).includes(":") && (await txt(p, "#todoParse")).includes("「発表練習」"), "① with a day: the day read, not a time", await txt(p, "#todoParse"));
-  await p.locator("#todoParse button").first().click(); await p.waitForTimeout(300);
-  ok((await p.inputValue("#todoMins")) === "90", "① the words read: かかる時間 kept", await p.inputValue("#todoMins"));
+  ok(!(await p.$("#todoParse")) && (await txt(p, "#td24MinsNote")) === "かかる時間を2時間にします（名前からはずします）", "① 2時間 not read as 2:00 any more");
+  // (with a day in the words: read no more, the button under the name taken out at the user's call, 2027-01-02, tools/REMOVED.md; the 期限 by hand)
+  await p.fill("#todoText", "発表練習 1時間半"); await p.dispatchEvent("#todoText", "input"); await p.evaluate(() => { const d = document.getElementById("todoDue"); d.value = "2026-11-12"; d.dispatchEvent(new Event("change", { bubbles: true })); }); await p.waitForTimeout(200);
+  ok((await txt(p, "#td24MinsNote")) === "かかる時間を1時間30分にします（名前からはずします）", "① 1時間半 said under the name", await txt(p, "#td24MinsNote"));
   await p.click("#todoSave"); await p.waitForTimeout(800);
   const e2 = (await byText(p, "発表練習"))[0];
-  ok(e2?.mins === 90 && e2.due === "2026-11-12" && !e2.time, "① added with the day and its time", e2);
+  ok(e2?.mins === 90 && e2.due === "2026-11-12" && !e2.time, "① added with the day and its かかる時間", e2);
   await closeSheet(p);
 
   // ---- ② サブタスクで集中 (taken out, 2026-11-21)

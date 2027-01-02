@@ -7548,7 +7548,6 @@ dialog.ob-tour::backdrop { background: transparent; }
     <div class="sheet-view" id="todoView" hidden>
       <form class="add" id="todoForm" autocomplete="off">
         <textarea id="todoText" class="full grow" rows="1" placeholder="やること" aria-label="やること" maxlength="2000" required></textarea>
-        <div class="full nl-parse" id="todoParse" hidden></div>
         <p class="full td-note td9-dup" id="todoDup" hidden></p>
         <div class="full td4-sug-box" id="todoSuggest" hidden></div>
         <div class="full td10-often" id="td10Often" hidden></div>
@@ -15307,7 +15306,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   function openNewTodoFromDay() {
     if (!$("todoText").value.trim()) clearTodoForm();
     $("todoDue").value = calDay; syncTodoDue();
-    todoNew = true; todoFromDay = true; todoAdded = false; tdNewToday = false; renderTodoLabels(); syncSheetHead(); syncTodoSave(); tdSyncNew(); renderTodoParse(); tdFillNewMore();
+    todoNew = true; todoFromDay = true; todoAdded = false; tdNewToday = false; renderTodoLabels(); syncSheetHead(); syncTodoSave(); tdSyncNew(); tdFillNewMore();
     sheetEl.scrollTop = 0;
     $("todoText").focus();
     growField($("todoText")); growField($("todoMemo"));
@@ -15521,7 +15520,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (!$("todoText").value.trim()) todoListChoice = (opener === "todo" || opener === "todonav") && todoTab && todoLists.get(todoTab) ? todoTab : "";
     tdNewToday = !!(todayTwo && opener === "todo" && tdFocusOn());
     if (!$("todoText").value.trim()) $("todoToday").checked = tdNewToday;
-    todoNew = true; renderTodoLabels(); syncSheetHead(); syncTodoSave(); syncTodoDue(); tdSyncNew(); renderTodoParse(); tdFillNewMore();
+    todoNew = true; renderTodoLabels(); syncSheetHead(); syncTodoSave(); syncTodoDue(); tdSyncNew(); tdFillNewMore();
     if (todoFour) { td4SyncShopRows(); td4RenderSug(); }
     if (todoSix) td6SyncNewLast();
     td10NewSync();
@@ -20482,7 +20481,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   $("copyCancel").addEventListener("click", () => { copyPending = null; $("copyAsk").hidden = true; rec6CopyClose(); });
   $("copiesBtn").addEventListener("click", async () => { if (sheetEl.open) closeSheet(true); copyPending = null; $("copyAsk").hidden = true; rec6CopyClose(); await renderCopies(); showTab("copies"); });
 
-  const APP_VERSION = "2027年1月2日 13:11";
+  const APP_VERSION = "2027年1月2日 13:23";
 
   const STORAGE_LIMIT = 5 * 1024 * 1024;
   function storageUsed() {
@@ -21340,28 +21339,6 @@ dialog.ob-tour::backdrop { background: transparent; }
     if (g.repeat === "monthlyNth" && g.nth) return next((d) => dow(d) === g.nth[1] && nthOf(d) === g.nth[0]);
     return base;
   }
-  function renderTodoParse() {
-    const box = $("todoParse"), lines = todoLines(), p = todoNew && lines.length === 1 ? parseTodo(lines[0]) : null;
-    box.hidden = !p;
-    if (!p) { box.replaceChildren(); return; }
-    const rel = relLabel(p.date), when = (rel ? rel + " " : "") + fmtDay(p.date) + (p.time ? " " + p.time : "");
-    const words = [when, p.repeat ? repeatName(p.repeat, p.date, false, true, p.repeatDays) : ""].filter(Boolean).join("・");
-    setChildren(box, el("button", { type: "button", class: "chip-btn nl-pick", onclick: () => tdApplyParse(p) },
-      el("span", { class: "phrase" }, words), " ", el("span", { class: "phrase" }, `「${p.title}」にする`)));
-  }
-  function tdApplyParse(p) {
-    $("todoText").value = p.title;
-    if (p.date) $("todoDue").value = p.date;
-    if (p.time) $("todoTime").value = p.time;
-    if (p.repeat) {
-      if (todoEight) td8EnsureOpt($("todoRepeat"), p.repeat);
-      $("todoRepeat").value = p.repeat;
-      if (p.repeat === "weekly") for (const x of todoDaysEl.querySelectorAll("input")) x.checked = (p.days || []).includes(Number(x.value));
-    }
-    syncTodoDue(); tdSyncNew(); syncTodoSave(); renderTodoParse();
-    growField($("todoText"));
-    $("todoText").focus();
-  }
 
   const TD_MINS = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300];
   const tdMinsOptions = (cur) => [el("option", { value: "" }, "—"), ...[...new Set([...TD_MINS, ...(num(cur) > 0 ? [num(cur)] : [])])].sort((a, b) => a - b)
@@ -21627,7 +21604,6 @@ dialog.ob-tour::backdrop { background: transparent; }
   const tdNewSteps = tdStepsEditor("todoSteps", []);
   $("todoSteps").replaceWith(tdNewSteps);
   const tdNewPhotosBox = tdPhotosEditor("todoPhotos");
-  $("todoText").addEventListener("input", () => { renderTodoParse(); });
   $("todoAsSteps").addEventListener("click", () => {
     const lines = todoRawLines();
     if (lines.length < 2) return;
@@ -21644,7 +21620,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     tdNewPhotosBox.redraw();
     setChildren($("todoMins"), tdMinsOptions(0));
     tdFillNewMore();
-    tdSyncNew(); renderTodoParse();
+    tdSyncNew();
     td10NewSync();
   }
   function tdTakeNewPhotos() { const l = tdNewPhotos; tdNewPhotos = []; return l; }
@@ -34338,7 +34314,7 @@ dialog.ob-tour::backdrop { background: transparent; }
     $("todoQty").value = num(t.qty) > 0 ? String(Math.round(num(t.qty))) : ""; $("todoPrice").value = td4Price(t) ? String(td4Price(t)) : "";
     td4SyncShopRows();
     td4SugOff = foldText($("todoText").value);
-    syncTodoSave(); renderTodoParse(); td4RenderSug();
+    syncTodoSave(); td4RenderSug();
     growField($("todoText"));
     $("todoText").focus();
   }
@@ -35947,7 +35923,7 @@ dialog.ob-tour::backdrop { background: transparent; }
   }
   function td10OftenUse(t) {
     if (todoFour) td4ApplySug(t);
-    else { $("todoText").value = oneLine(t.text); syncTodoSave(); renderTodoParse(); growField($("todoText")); $("todoText").focus(); }
+    else { $("todoText").value = oneLine(t.text); syncTodoSave(); growField($("todoText")); $("todoText").focus(); }
     td10OftenSync(); td9DupSync();
   }
   function td10NewSync() { td10OftenSync(); }
@@ -38825,13 +38801,6 @@ dialog.ob-tour::backdrop { background: transparent; }
   parseTodo = function (text, base = todayKey) {
     const d = todoTwentyFour ? td24Dur(text) : null;
     return td24ParseBase(d ? d.rest : text, base);
-  };
-  const td24ApplyBase = tdApplyParse;
-  tdApplyParse = function (p) {
-    const d = todoTwentyFour ? td24Dur(todoLines()[0] || "") : null;
-    const r = td24ApplyBase(p);
-    if (d && !tdMinsOf($("todoMins"))) { setChildren($("todoMins"), tdMinsOptions(d.mins)); td24NoteSync(); }
-    return r;
   };
   function td24NoteSync() {
     const box = $("td24MinsNote");
